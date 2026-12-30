@@ -10,6 +10,7 @@ module
 public import Domains.Biology.PopulationGenetics.Coalescent.PolyaAeppliFeller
 import Mathlib.Data.Finsupp.Multiset
 import Mathlib.Data.Sym.Card
+import Mathlib.MeasureTheory.Integral.Indicator
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Probability.ProductMeasure
 import MathlibExt.MeasureTheory.Measure.MomentDeterminacy
@@ -61,29 +62,6 @@ private lemma exponent_eq (α t q : ℝ) :
   simp only [fellerLaplaceExponent, laplaceExponent, growth]
   split_ifs <;> ring_nf
 
--- The branching functional on a constant multiple of a measurable set indicator.
-private theorem set_mass_transform {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    {X : Ω → ℝ≥0} {F : Ω → FiniteMeasure ℝ} {α x₀ r s : ℝ}
-    (h : IsFellerFamilyLaw P X F α x₀ r s) {A : Set ℝ} (hA : MeasurableSet A)
-    {B : Set ℝ≥0} (hB : MeasurableSet B) (q : ℝ≥0) :
-    (∫ ω in X ⁻¹' B, exp (-((F ω : Measure ℝ).real A * q)) ∂P) =
-      ∫ ω in X ⁻¹' B, exp (-(volume.real (Ioc 0 (X ω : ℝ) ∩ A) *
-        fellerLaplaceExponent α s q)) ∂P := by
-  let f := A.indicator (fun _ ↦ q)
-  have hf (a : ℝ) : f a ≤ q := by
-    by_cases ha : a ∈ A <;> simp [f, ha]
-  have h₁ : (fun a ↦ (f a : ℝ)) = A.indicator (fun _ ↦ (q : ℝ)) := by
-    funext a
-    by_cases ha : a ∈ A <;> simp [f, ha]
-  have h₂ : (fun a ↦ fellerLaplaceExponent α s (f a)) =
-      A.indicator (fun _ ↦ fellerLaplaceExponent α s q) := by
-    funext a
-    by_cases ha : a ∈ A <;> simp [f, ha, fellerLaplaceExponent]
-  have H := h.2.2.2 f (measurable_const.indicator hA) ⟨q, hf⟩ B hB
-  simp_rw [h₁, h₂, setIntegral_indicator hA, integral_indicator hA, setIntegral_const,
-    smul_eq_mul] at H
-  exact H
-
 private lemma exponent_bounds (α : ℝ) {s : ℝ} (hs : 0 < s) (q : ℝ≥0) :
     0 ≤ fellerLaplaceExponent α s q ∧
       fellerLaplaceExponent α s q ≤ clusterMean (1 / 2) α s := by
@@ -93,151 +71,16 @@ private lemma exponent_bounds (α : ℝ) {s : ℝ} (hs : 0 < s) (q : ℝ≥0) :
   rw [div_le_div_iff₀ (by positivity) (by positivity)]
   nlinarith [exp_pos (α * s)]
 
--- The probability of hitting a set is bounded by its potential ancestor intensity.
-private lemma hit_bound {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {X : Ω → ℝ≥0} {F : Ω → FiniteMeasure ℝ} {α x₀ r s : ℝ}
-    (h : IsFellerFamilyLaw P X F α x₀ r s) (hs : 0 < s) {A : Set ℝ} (hA : MeasurableSet A)
-    (M : ℝ≥0) :
-    (P.restrict (X ⁻¹' Iic M)) {ω | 0 < (F ω : Measure ℝ) A} ≤
-      ENNReal.ofReal (clusterMean (1 / 2) α s) * volume (Ioc 0 (M : ℝ) ∩ A) := by
-  classical
-  let Q := P.restrict (X ⁻¹' Iic M)
-  let m (ω : Ω) := (F ω : Measure ℝ).real A
-  let S := {ω | 0 < (F ω : Measure ℝ) A}
-  let L (x : ℝ≥0) := volume.real (Ioc 0 (x : ℝ) ∩ A)
-  let C := clusterMean (1 / 2) α s
-  have hC : 0 ≤ C := (exponent_bounds α hs 0).1.trans (exponent_bounds α hs 0).2
-  have hL : Monotone L := fun a b hab ↦ measureReal_mono
-    (inter_subset_inter_left A (Ioc_subset_Ioc_right hab))
+-- For a measurable family of finite measures, the mass of a fixed measurable set is measurable.
+private lemma measurable_family_mass {Ω : Type*} [MeasurableSpace Ω] {F : Ω → FiniteMeasure ℝ}
+    (hF : Measurable F) {A : Set ℝ} (hA : MeasurableSet A) : Measurable (fun ω ↦ F ω A) :=
+  ((Measure.measurable_coe hA).comp (measurable_subtype_coe.comp hF)).ennreal_toNNReal
+
+private lemma cell_length_measurable (A : Set ℝ) : Measurable (fun x : ℝ≥0 ↦
+    volume.real (Ioc 0 (x : ℝ) ∩ A)) := by
+  apply Monotone.measurable
+  exact fun a b hab ↦ measureReal_mono (inter_subset_inter_left A (Ioc_subset_Ioc_right hab))
     ((measure_mono inter_subset_left).trans_lt (by simp [Real.volume_Ioc])).ne
-  have hm' := (Measure.measurable_coe hA).comp (measurable_subtype_coe.comp h.2.1)
-  have hm : Measurable m := hm'.ennreal_toReal
-  have hS : MeasurableSet S := measurableSet_lt measurable_const hm'
-  have hconv : Filter.Tendsto (fun n : ℕ ↦ ∫ ω, 1 - exp (-(m ω * n)) ∂Q)
-      Filter.atTop (𝓝 (∫ ω, S.indicator (fun _ ↦ (1 : ℝ)) ω ∂Q)) := by
-    apply tendsto_integral_of_dominated_convergence (fun _ ↦ 1)
-    · intro n
-      exact (measurable_const.sub (hm.mul_const _).neg.exp).aestronglyMeasurable
-    · exact integrable_const _
-    · intro n
-      filter_upwards with ω
-      have hu : exp (-(m ω * n)) ≤ 1 := exp_le_one_iff.mpr (neg_nonpos.mpr (mul_nonneg
-          measureReal_nonneg n.cast_nonneg))
-      rw [Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hu)]
-      linarith [exp_pos (-(m ω * n))]
-    · filter_upwards with ω
-      by_cases hω : ω ∈ S
-      · have hmω : 0 < m ω := ENNReal.toReal_pos (ne_of_gt hω) (measure_ne_top _ _)
-        rw [indicator_of_mem hω]
-        have htop : Filter.Tendsto (fun n : ℕ ↦ m ω * (n : ℝ)) Filter.atTop Filter.atTop :=
-          Filter.Tendsto.const_mul_atTop hmω tendsto_natCast_atTop_atTop
-        simpa only [Function.comp_apply, sub_zero] using
-          (tendsto_exp_neg_atTop_nhds_zero.comp htop).const_sub (1 : ℝ)
-      · have hmω : m ω = 0 := by
-          have : (F ω : Measure ℝ) A = 0 := nonpos_iff_eq_zero.mp (not_lt.mp hω)
-          simp [m, measureReal_def, this]
-        simp [indicator_of_notMem hω, hmω]
-  have hstep (n : ℕ) : (∫ ω, 1 - exp (-(m ω * n)) ∂Q) ≤ C * L M := by
-    have hprob : Q.real univ ≤ 1 := by
-      simpa [Q, measureReal_def] using measureReal_mono (μ := P) (subset_univ (X ⁻¹' Iic M))
-    have hcut : ∀ᵐ ω ∂Q, X ω ≤ M := ae_restrict_mem (h.1 measurableSet_Iic)
-    have hq : 0 ≤ fellerLaplaceExponent α s n ∧ fellerLaplaceExponent α s n ≤ C := by
-      simpa only [NNReal.coe_natCast] using exponent_bounds α hs (n : ℝ≥0)
-    have hinteg : Integrable (fun ω ↦ exp (-(m ω * n))) Q :=
-      (integrable_const (1 : ℝ)).mono' ((hm.mul_const _).neg.exp.aestronglyMeasurable)
-        (.of_forall fun ω ↦ by
-          rw [Real.norm_eq_abs, abs_of_pos (exp_pos _), exp_le_one_iff]
-          exact neg_nonpos.mpr (mul_nonneg measureReal_nonneg n.cast_nonneg))
-    rw [integral_sub (integrable_const _) hinteg]
-    have H := set_mass_transform h hA measurableSet_Iic (n : ℝ≥0) (B := Iic M)
-    simp only [NNReal.coe_natCast] at H
-    change (∫ _ : Ω, (1 : ℝ) ∂Q) -
-      (∫ ω in X ⁻¹' Iic M, exp (-((F ω : Measure ℝ).real A * n)) ∂P) ≤ _
-    rw [H]
-    have hmL : Measurable (fun ω ↦ L (X ω)) := hL.measurable.comp h.1
-    have hR : Integrable (fun ω ↦ exp (-(L (X ω) * fellerLaplaceExponent α s n))) Q :=
-      (integrable_const (1 : ℝ)).mono' ((hmL.mul_const _).neg.exp.aestronglyMeasurable)
-        (.of_forall fun ω ↦ by
-          rw [Real.norm_eq_abs, abs_of_pos (exp_pos _), exp_le_one_iff]
-          exact neg_nonpos.mpr (mul_nonneg measureReal_nonneg hq.1))
-    have hlow : (∫ _ : Ω, 1 - C * L M ∂Q) ≤ ∫ ω, exp (-(L (X ω) *
-        fellerLaplaceExponent α s n)) ∂Q := by
-      apply integral_mono_ae (integrable_const _) hR
-      filter_upwards [hcut] with ω hω
-      have hh := mul_le_mul (hL hω) hq.2 hq.1 (show 0 ≤ L M from measureReal_nonneg)
-      linarith [add_one_le_exp (-(L (X ω) * fellerLaplaceExponent α s n))]
-    simp only [integral_const, smul_eq_mul] at hlow ⊢
-    have hv := mul_le_mul_of_nonneg_right hprob (mul_nonneg hC (show 0 ≤ L M from
-        measureReal_nonneg))
-    linarith
-  have hlim := le_of_tendsto' hconv hstep
-  rw [integral_indicator hS, setIntegral_const, smul_eq_mul, mul_one] at hlim
-  have hfin : volume (Ioc 0 (M : ℝ) ∩ A) ≠ ⊤ :=
-    ((measure_mono inter_subset_left).trans_lt (by simp [Real.volume_Ioc])).ne
-  have hh := ENNReal.ofReal_le_ofReal hlim
-  rw [ENNReal.ofReal_mul hC] at hh
-  simpa only [L, measureReal_def, ENNReal.ofReal_toReal hfin,
-    ENNReal.ofReal_toReal (measure_ne_top Q S)] using hh
-
--- Rational cuts give finite observable partitions separating any finite set of labels.
-private noncomputable def bucket (n : ℕ) (x : ℝ) (i : Fin n) : Bool :=
-  if x ≤ (((Encodable.decode i.val).getD 0 : ℚ) : ℝ) then true else false
-
-private lemma measurable_bucket (n : ℕ) : Measurable (bucket n) := by
-  apply Measurable.of_eval
-  intro i
-  exact Measurable.ite (measurableSet_le measurable_id measurable_const) measurable_const
-    measurable_const
-
-private lemma bucket_eventually_distinct {x y : ℝ} (hxy : x ≠ y) :
-    ∀ᶠ n : ℕ in Filter.atTop, bucket n x ≠ bucket n y := by
-  wlog hlt : x < y generalizing x y
-  · exact (this hxy.symm (lt_of_le_of_ne (le_of_not_gt hlt) hxy.symm)).mono fun _ h ↦ h.symm
-  obtain ⟨q, hxq, hqy⟩ := exists_rat_btwn hlt
-  filter_upwards [Filter.eventually_ge_atTop (Encodable.encode q + 1)] with n hn
-  intro h
-  have he := congrFun h (⟨Encodable.encode q, by omega⟩ : Fin n)
-  simp [bucket, Encodable.encodek, hxq.le, not_le.mpr hqy] at he
-
-private noncomputable def occupied (n : ℕ) (μ : FiniteMeasure ℝ) : ℝ≥0∞ :=
-  ∑ b : Fin n → Bool, if 0 < (μ : Measure ℝ) (bucket n ⁻¹' {b}) then 1 else 0
-
-private lemma measurable_occupied (n : ℕ) : Measurable (occupied n) := by
-  apply Finset.measurable_sum
-  intro b _
-  exact Measurable.ite (measurableSet_lt measurable_const ((Measure.measurable_coe
-    ((measurable_bucket n) (measurableSet_singleton b))).comp measurable_subtype_coe))
-    measurable_const measurable_const
-
-private lemma expected_occupied_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {X : Ω → ℝ≥0} {F : Ω → FiniteMeasure ℝ} {α x₀ r s : ℝ}
-    (h : IsFellerFamilyLaw P X F α x₀ r s) (hs : 0 < s) (M : ℝ≥0) (n : ℕ) :
-    ∫⁻ ω in X ⁻¹' Iic M, occupied n (F ω) ∂P ≤
-      ENNReal.ofReal (clusterMean (1 / 2) α s) * volume (Ioc 0 (M : ℝ)) := by
-  classical
-  let cell (b : Fin n → Bool) := bucket n ⁻¹' {b}
-  let hits (b : Fin n → Bool) := {ω | 0 < (F ω : Measure ℝ) (cell b)}
-  have hm (b) : MeasurableSet (cell b) := measurable_bucket n (measurableSet_singleton b)
-  have hh (b) : MeasurableSet (hits b) := measurableSet_lt measurable_const
-    ((Measure.measurable_coe (hm b)).comp (measurable_subtype_coe.comp h.2.1))
-  let I := Ioc 0 (M : ℝ)
-  let C := ENNReal.ofReal (clusterMean (1 / 2) α s)
-  have hd : Pairwise (fun i j ↦ Disjoint (I ∩ cell i) (I ∩ cell j)) := fun i j hij ↦
-    (Disjoint.preimage (bucket n) (Set.disjoint_singleton.mpr hij)).mono inter_subset_right
-      inter_subset_right
-  have hU : (⋃ b, I ∩ cell b) = I := by ext x; simp [cell, I]
-  calc
-    _ = ∫⁻ ω in X ⁻¹' Iic M, ∑ b, (hits b).indicator (fun _ ↦ 1) ω ∂P := by
-      simp only [occupied, hits, cell, indicator_apply, mem_ofPred_eq]
-    _ = ∑ b, (P.restrict (X ⁻¹' Iic M)) (hits b) := by
-      rw [lintegral_finsetSum _ fun i _ ↦ measurable_const.indicator (hh i)]
-      simp only [lintegral_indicator (hh _), lintegral_const, Measure.restrict_apply_univ, one_mul]
-    _ ≤ ∑ b, C * volume (I ∩ cell b) := Finset.sum_le_sum fun b _ ↦ hit_bound h hs (hm b) M
-    _ = _ := by
-      rw [← Finset.mul_sum]
-      congr 1
-      simpa only [hU, tsum_fintype] using (measure_iUnion (μ := volume) hd
-        (fun b ↦ measurableSet_Ioc.inter (hm b))).symm
 
 private lemma measurable_transition (α s : ℝ) (hs : 0 < s) :
     Measurable (transitionKernel (1 / 2) α s) := by
@@ -245,69 +88,6 @@ private lemma measurable_transition (α s : ℝ) (hs : 0 < s) :
   simp only [transitionKernel, hs, ↓reduceIte]
   exact (Measure.measurable_bind' (measurable_of_countable _)).comp
     (measurable_poissonMeasure.comp (by fun_prop))
-
--- The law of the mass on A, on any event determined by the mass at the cut.
-private theorem set_mass_law {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {X : Ω → ℝ≥0} {F : Ω → FiniteMeasure ℝ} {α x₀ r s : ℝ}
-    (h : IsFellerFamilyLaw P X F α x₀ r s) (hs : 0 < s) {A : Set ℝ} (hA : MeasurableSet A)
-    {B : Set ℝ≥0} (hB : MeasurableSet B) :
-    let Q := P.restrict (X ⁻¹' B)
-    Q.map (fun ω ↦ F ω A) = Q.bind (fun ω ↦ transitionKernel (1 / 2) α s
-      (volume.real (Ioc 0 (X ω : ℝ) ∩ A)).toNNReal) := by
-  intro Q
-  let L (x : ℝ≥0) := volume.real (Ioc 0 (x : ℝ) ∩ A)
-  have hL : Monotone L := fun a b hab ↦ measureReal_mono
-    (inter_subset_inter_left A (Ioc_subset_Ioc_right hab))
-    ((measure_mono inter_subset_left).trans_lt (by simp [Real.volume_Ioc])).ne
-  let K (ω : Ω) := transitionKernel (1 / 2) α s (L (X ω)).toNNReal
-  have hK : Measurable K := (measurable_transition α s hs).comp
-    ((by fun_prop : Measurable Real.toNNReal).comp (hL.measurable.comp h.1))
-  have hp ω := isProbabilityMeasure_transitionKernel (by norm_num : (0 : ℝ) < 1 / 2) α s
-    (L (X ω)).toNNReal
-  have hfin : IsFiniteMeasure (Q.bind K) := by
-    constructor
-    rw [Measure.bind_apply MeasurableSet.univ hK.aemeasurable]
-    simpa only [show ∀ ω, K ω univ = 1 from fun ω ↦ (hp ω).measure_univ, lintegral_one] using
-      measure_lt_top Q univ
-  have hm : Measurable (fun ω ↦ F ω A) :=
-    ((Measure.measurable_coe hA).comp (measurable_subtype_coe.comp h.2.1)).ennreal_toNNReal
-  change Q.map _ = Q.bind K
-  apply ext_laplace_nat
-  intro n
-  let g (x : ℝ≥0) := exp (-(n : ℝ) * x)
-  have hg : Measurable g := by fun_prop
-  have hg0 x : 0 ≤ g x := (exp_pos _).le
-  have hV (ω : Ω) : ∫⁻ y, ENNReal.ofReal (g y) ∂K ω =
-      ENNReal.ofReal (exp (-(L (X ω) * fellerLaplaceExponent α s n))) := by
-    simpa only [K, g, neg_mul, ← exponent_eq, Real.coe_toNNReal _ (show 0 ≤ L (X ω) from
-      measureReal_nonneg)] using lintegral_exp_neg_mul_transitionKernel (b := 1 / 2) (r := α)
-        (by norm_num) hs (L (X ω)).toNNReal (u := n) (by positivity)
-  change (∫ y, g y ∂Q.map _) = ∫ y, g y ∂Q.bind K
-  rw [integral_map hm.aemeasurable hg.aestronglyMeasurable,
-    integral_eq_lintegral_of_nonneg_ae (.of_forall hg0) hg.aestronglyMeasurable,
-    Measure.lintegral_bind (m := Q) (f := fun y ↦ ENNReal.ofReal (g y)) hK.aemeasurable
-      (ENNReal.measurable_ofReal.comp hg).aemeasurable]
-  simp_rw [hV]
-  rw [← integral_eq_lintegral_of_nonneg_ae (f := fun ω ↦ exp (-(L (X ω) * fellerLaplaceExponent α
-      s n)))
-    (.of_forall fun _ ↦ (exp_pos _).le)
-    (((hL.measurable.comp h.1).mul_const _).neg.exp.aestronglyMeasurable)]
-  change (∫ ω in X ⁻¹' B, exp (-(n : ℝ) * (F ω : Measure ℝ).real A) ∂P) = _
-  simp_rw [neg_mul, mul_comm (n : ℝ) ((F _ : Measure ℝ).real A)]
-  simpa only [NNReal.coe_natCast] using set_mass_transform h hA hB (n : ℝ≥0)
-
-private lemma growth_add' (α r s : ℝ) : growth α (r + s) = growth α s + exp (α * s) * growth α
-    r := by
-  by_cases ha : α = 0
-  · simp [growth, ha, add_comm]
-  · simp only [growth, ha, ↓reduceIte, mul_add, exp_add]
-    ring
-
-private lemma mu_eq_clusterMean (α t : ℝ) : fellerMu α t = clusterMean (1 / 2) α t := by
-  rcases eq_or_ne α 0 with rfl | ha
-  · simp [fellerMu, clusterMean, growth, div_eq_mul_inv, mul_comm]
-  · simp only [fellerMu, clusterMean, growth, ha, ↓reduceIte]
-    simp [div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc]
 
 -- On a finite partition the conditional joint Laplace transform factors over the cells.
 private theorem joint_mass_transform {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {P : Measure Ω}
@@ -346,6 +126,311 @@ private theorem joint_mass_transform {Ω ι : Type*} [MeasurableSpace Ω] [Finty
     simp only [setIntegral_indicator (hA _), setIntegral_const, smul_eq_mul]
   simpa only [hleft, hright] using h.2.2.2 f hmeas ⟨_, hbd⟩ B hB
 
+private noncomputable def ltFactor (q : ℕ) (x : ℝ≥0) : ℝ≥0∞ := ENNReal.ofReal (exp (-(q : ℝ) * x))
+
+private lemma ltFactor_bdd (q : ℕ) (x : ℝ≥0) : ltFactor q x ≤ 1 := by
+  rw [ltFactor, ENNReal.ofReal_le_one]; exact exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg
+      (neg_nonpos.mpr q.cast_nonneg) x.2)
+
+private lemma measurable_ltFactor (q : ℕ) : Measurable (ltFactor q) := by unfold ltFactor; fun_prop
+
+-- Two finite measures on the half-line with equal integrals of `exp (-q x)` at every natural `q`
+-- are equal.
+private lemma ext_ltFactor {μ ν : Measure ℝ≥0} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    (h : ∀ q : ℕ, ∫⁻ x, ltFactor q x ∂μ = ∫⁻ x, ltFactor q x ∂ν) : μ = ν := by
+  refine ext_laplace_nat fun q ↦ ?_
+  have hm : Continuous (fun x : ℝ≥0 ↦ exp (-(q : ℝ) * x)) := by fun_prop
+  simpa only [integral_eq_lintegral_of_nonneg_ae (.of_forall fun _ ↦ (exp_pos _).le)
+    hm.aestronglyMeasurable, ltFactor] using congrArg ENNReal.toReal (h q)
+
+-- Replace one coordinate exponential at a time by an arbitrary bounded measurable factor.
+private lemma ext_laplace_product {ι : Type*} [Fintype ι] {μ ν : Measure (ι → ℝ≥0)}
+    [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    (h : ∀ q : ι → ℕ, (∫⁻ x, ∏ i, ltFactor (q i) (x i) ∂μ) = ∫⁻ x, ∏ i, ltFactor (q i) (x i) ∂ν) :
+        μ = ν := by
+  classical
+  have expand (S : Finset ι) : ∀ f : ι → ℝ≥0 → ℝ≥0∞, (∀ j, Measurable (f j)) →
+      (∀ j x, f j x ≤ 1) → (∀ j ∉ S, ∃ q, f j = ltFactor q) →
+      (∫⁻ x, ∏ j, f j (x j) ∂μ) = ∫⁻ x, ∏ j, f j (x j) ∂ν := by
+    induction S using Finset.induction_on with
+    | empty =>
+      intro f _ _ hq
+      choose q hq using (fun i ↦ hq i (Finset.notMem_empty i))
+      simpa only [hq] using h q
+    | @insert i S hi ih =>
+      intro f hf hb hq
+      let T := Finset.univ \ {i}
+      let d (x : ι → ℝ≥0) := ∏ j ∈ T, f j (x j)
+      have hd : Measurable d := Finset.measurable_prod _ fun j _ ↦ (hf j).comp
+          (measurable_pi_apply j)
+      have hfin (ρ : Measure (ι → ℝ≥0)) [IsFiniteMeasure ρ] : IsFiniteMeasure (ρ.withDensity d) :=
+          by
+        constructor
+        rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
+        exact (lintegral_mono (g := fun _ ↦ 1) fun x ↦ Finset.prod_le_one (fun j _ ↦ hb j
+            (x j))).trans_lt (by simp)
+      let M (ρ : Measure (ι → ℝ≥0)) := (ρ.withDensity d).map (fun x ↦ x i)
+      have hμd := hfin μ
+      have hνd := hfin ν
+      have transform (ρ : Measure (ι → ℝ≥0)) (g : ℝ≥0 → ℝ≥0∞) (hg : Measurable g) :
+          (∫⁻ t, g t ∂M ρ) = ∫⁻ x, ∏ j, (Function.update f i g j) (x j) ∂ρ := by
+        dsimp only [M]; rw [lintegral_map (μ := ρ.withDensity d) hg (measurable_pi_apply i),
+            lintegral_withDensity_eq_lintegral_mul (g := fun x ↦ g (x i)) _ hd (hg.comp
+            (measurable_pi_apply i))]
+        apply lintegral_congr; intro x
+        rw [Finset.prod_eq_prod_sdiff_singleton_mul (Finset.mem_univ i) (f := fun j ↦
+            (Function.update f i g j) (x j)), Function.update_self]
+        change (∏ j ∈ T, f j (x j)) * g (x i) = _
+        apply congrArg (fun v ↦ v * g (x i))
+        apply Finset.prod_congr rfl; intro j hj
+        rw [Function.update_of_ne (fun he ↦ (Finset.mem_sdiff.mp hj).2 (Finset.mem_singleton.mpr
+            he))]
+      have hMN : M μ = M ν := by
+        refine ext_ltFactor fun n ↦ ?_
+        have heq := ih (Function.update f i (ltFactor n)) (fun j ↦ by
+          by_cases hij : j = i <;> simp [hij, hf, measurable_ltFactor, Function.update_of_ne])
+          (fun j x ↦ by by_cases hij : j = i <;> simp [hij, hb, ltFactor_bdd,
+              Function.update_of_ne])
+          (fun j hj ↦ by
+            by_cases hij : j = i
+            · subst j; exact ⟨n, Function.update_self ..⟩
+            · rw [Function.update_of_ne hij]; exact hq j (by simp [hij, hj]))
+        rwa [← transform μ _ (measurable_ltFactor n),
+          ← transform ν _ (measurable_ltFactor n)] at heq
+      have hv := congrArg (fun ρ : Measure ℝ≥0 ↦ ∫⁻ t, f i t ∂ρ) hMN
+      simpa only [transform _ _ (hf i), Function.update_eq_self] using hv
+  apply Measure.ext_of_generateFrom_of_iUnion (univ.pi '' univ.pi (fun _ : ι ↦ {s : Set ℝ≥0 |
+      MeasurableSet s}))
+    (fun _ : ℕ ↦ (univ : Set (ι → ℝ≥0))) generateFrom_pi.symm isPiSystem_pi
+    (iUnion_const _) (fun _ ↦ ⟨fun _ : ι ↦ (univ : Set ℝ≥0),
+        (by intro j _; exact (MeasurableSet.univ : MeasurableSet (univ : Set ℝ≥0))),
+        by simp⟩) (fun _ ↦ measure_ne_top _ _)
+  rintro _ ⟨A, hA, rfl⟩
+  have hm j : MeasurableSet (A j) := hA j (mem_univ _)
+  have H := expand Finset.univ (fun j ↦ (A j).indicator (fun _ ↦ 1))
+    (fun j ↦ measurable_const.indicator (hm j)) (fun j x ↦ by by_cases hx : x ∈ A j <;> simp [hx])
+        (by simp)
+  have he x : (∏ j, (A j).indicator (fun _ ↦ (1 : ℝ≥0∞)) (x j)) =
+      (univ.pi A).indicator (fun _ ↦ 1) x := by simp only [indicator_apply, Finset.prod_boole,
+          mem_univ_pi, Finset.mem_univ, true_implies]
+  simpa only [he, lintegral_indicator (MeasurableSet.univ_pi hm), lintegral_const,
+      Measure.restrict_apply_univ, one_mul] using H
+
+private lemma measurable_pi_kernel {Ω ι E : Type*} [MeasurableSpace Ω] [Fintype ι]
+    [MeasurableSpace E]
+    (K : ι → Ω → Measure E) (hm : ∀ i, Measurable (K i)) [∀ i ω, IsProbabilityMeasure (K i ω)] :
+    Measurable fun ω ↦ Measure.pi (fun i ↦ K i ω) := by
+  apply Measurable.measure_of_isPiSystem generateFrom_pi.symm isPiSystem_pi
+  · rintro _ ⟨A, hA, rfl⟩
+    simp_rw [Measure.pi_pi]
+    exact Finset.measurable_prod _ fun i _ ↦ (Measure.measurable_coe (hA i (mem_univ i))).comp
+        (hm i)
+  · simp only [measure_univ, measurable_const]
+
+private lemma integral_ltFactor_prod {ι : Type*} [Fintype ι] (q : ι → ℕ) (μ : Measure (ι → ℝ≥0))
+    [IsFiniteMeasure μ] :
+    (∫⁻ x, ∏ i, ltFactor (q i) (x i) ∂μ) = ENNReal.ofReal (∫ x, ∏ i, exp (-(q i : ℝ) * x i) ∂μ) :=
+        by
+  let f (x : ι → ℝ≥0) := ∏ i, exp (-(q i : ℝ) * x i)
+  have hm : Measurable f := Finset.measurable_prod _ fun i _ ↦ by fun_prop
+  have h0 x : 0 ≤ f x := Finset.prod_nonneg fun i _ ↦ (exp_pos _).le
+  have h1 x : f x ≤ 1 := Finset.prod_le_one₀ (fun i _ ↦ (exp_pos _).le) (fun i _ ↦
+      exp_le_one_iff.mpr
+    (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (q i).cast_nonneg) (x i).2))
+  have hint : Integrable f μ := (integrable_const (1 : ℝ)).mono' hm.aestronglyMeasurable
+    (.of_forall fun x ↦ by rw [Real.norm_eq_abs, abs_of_nonneg (h0 x)]; exact h1 x)
+  rw [ofReal_integral_eq_lintegral_ofReal hint (.of_forall h0)]
+  exact lintegral_congr fun x ↦ (ENNReal.ofReal_prod_of_nonneg (fun i _ ↦ (exp_pos _).le)).symm
+
+-- Under a Feller family law for a probability measure `P` with positive elapsed time, on any
+-- measurable event of the mass at the cut, the vector of masses on a finite disjoint family of
+-- measurable sets has the mixture of independent transition laws, tested against any measurable
+-- `H`.
+private lemma mass_vector_law {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {P : Measure Ω}
+    [IsProbabilityMeasure P] {X : Ω → ℝ≥0} {F : Ω → FiniteMeasure ℝ} {α x₀ r s : ℝ}
+    (h : IsFellerFamilyLaw P X F α x₀ r s) (hs : 0 < s) (A : ι → Set ℝ) (hA : ∀ i,
+        MeasurableSet (A i))
+    (hd : Pairwise fun i j ↦ Disjoint (A i) (A j)) {B : Set ℝ≥0} (hB : MeasurableSet B)
+    {H : (ι → ℝ≥0) → ℝ≥0∞} (hH : Measurable H) :
+    ∫⁻ ω in X ⁻¹' B, H (fun i ↦ F ω (A i)) ∂P =
+      ∫⁻ ω in X ⁻¹' B, ∫⁻ v, H v ∂Measure.pi (fun i ↦ transitionKernel (1 / 2) α s
+        (volume.real (Ioc 0 (X ω : ℝ) ∩ A i)).toNNReal) ∂P := by
+  let Q := P.restrict (X ⁻¹' B)
+  let V (ω : Ω) (i : ι) := F ω (A i)
+  let L (ω : Ω) (i : ι) := volume.real (Ioc 0 (X ω : ℝ) ∩ A i)
+  let K i (ω : Ω) := transitionKernel (1 / 2) α s (L ω i).toNNReal
+  have hmV : Measurable V := Measurable.of_eval fun i ↦ measurable_family_mass h.2.1 (hA i)
+  have hmL i : Measurable (fun ω ↦ L ω i) := (cell_length_measurable _).comp h.1
+  have hmK i : Measurable (K i) := (measurable_transition α s hs).comp ((by fun_prop : Measurable
+      Real.toNNReal).comp (hmL i))
+  have hprob i ω : IsProbabilityMeasure (K i ω) := isProbabilityMeasure_transitionKernel
+      (by norm_num) ..
+  have hprod := measurable_pi_kernel K hmK
+  have hmix : IsFiniteMeasure (Q.bind (fun ω ↦ Measure.pi (fun i ↦ K i ω))) := by
+    constructor; rw [Measure.bind_apply MeasurableSet.univ hprod.aemeasurable]; simp
+  suffices hlaw : Q.map V = Q.bind (fun ω ↦ Measure.pi (fun i ↦ K i ω)) by
+    change ∫⁻ ω, H (V ω) ∂Q = ∫⁻ ω, ∫⁻ v, H v ∂Measure.pi (fun i ↦ K i ω) ∂Q
+    rw [← lintegral_map hH hmV, hlaw,
+      Measure.lintegral_bind hprod.aemeasurable hH.aemeasurable]
+  apply ext_laplace_product; intro q
+  have hm : Measurable (fun x : ι → ℝ≥0 ↦ ∏ i, ltFactor (q i) (x i)) :=
+    Finset.measurable_prod _ fun i _ ↦ (measurable_ltFactor _).comp (measurable_pi_apply i)
+  rw [integral_ltFactor_prod, integral_map hmV.aemeasurable
+    (show Measurable (fun x : ι → ℝ≥0 ↦ ∏ i, exp (-(q i : ℝ) * x i))
+        by fun_prop).aestronglyMeasurable,
+    Measure.lintegral_bind hprod.aemeasurable hm.aemeasurable]
+  let ψ i := fellerLaplaceExponent α s (q i)
+  have hψ i : 0 ≤ ψ i := (exponent_bounds α hs (q i)).1
+  have hval (ω : Ω) : (∫⁻ x, ∏ i, ltFactor (q i) (x i) ∂Measure.pi (fun i ↦ K i ω)) =
+      ENNReal.ofReal (exp (-(∑ i, L ω i * ψ i))) := by
+    rw [integral_ltFactor_prod, integral_fintype_prod_eq_prod (fun i (x : ℝ≥0) ↦ exp (-(q i : ℝ) *
+        x))]
+    have hI i : (∫ x : ℝ≥0, exp (-(q i : ℝ) * x) ∂K i ω) = exp (-(L ω i * ψ i)) := by
+      simpa only [K, ψ, neg_mul, Real.coe_toNNReal _ (show 0 ≤ L ω i from measureReal_nonneg),
+          ← exponent_eq] using
+        integral_exp_neg_mul_transitionKernel (b := 1 / 2) (r := α) (by norm_num) hs.le
+            (L ω i).toNNReal (u := q i) (by positivity)
+    simp_rw [hI, ← Finset.sum_neg_distrib, Real.exp_sum]
+  simp_rw [hval]
+  have hmR : Measurable (fun ω ↦ exp (-(∑ i, L ω i * ψ i))) :=
+    (Finset.measurable_sum _ fun i _ ↦ (hmL i).mul_const _).neg.exp
+  have hIR : Integrable (fun ω ↦ exp (-(∑ i, L ω i * ψ i))) Q :=
+    (integrable_const (1 : ℝ)).mono' hmR.aestronglyMeasurable (.of_forall fun ω ↦ by
+      rw [Real.norm_eq_abs, abs_of_pos (exp_pos _), exp_le_one_iff]; exact neg_nonpos.mpr
+          (Finset.sum_nonneg fun i _ ↦ mul_nonneg measureReal_nonneg (hψ i)))
+  rw [← ofReal_integral_eq_lintegral_ofReal hIR (.of_forall fun _ ↦ (exp_pos _).le)]
+  congr 1
+  have H := joint_mass_transform h A hA hd hB (fun i ↦ (q i : ℝ≥0))
+  simp only [NNReal.coe_natCast] at H
+  simp_rw [← Real.exp_sum, neg_mul, ← Finset.sum_neg_distrib] at *
+  have hV (ω i) : (V ω i : ℝ) = (F ω : Measure ℝ).real (A i) := rfl
+  simpa only [hV, L, ψ, mul_comm] using H
+
+-- The probability of hitting a set is bounded by its potential ancestor intensity.
+private lemma hit_bound {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {X : Ω → ℝ≥0} {F : Ω → FiniteMeasure ℝ} {α x₀ r s : ℝ}
+    (h : IsFellerFamilyLaw P X F α x₀ r s) (hs : 0 < s) {A : Set ℝ} (hA : MeasurableSet A)
+    (M : ℝ≥0) :
+    (P.restrict (X ⁻¹' Iic M)) {ω | 0 < (F ω : Measure ℝ) A} ≤
+      ENNReal.ofReal (clusterMean (1 / 2) α s) * volume (Ioc 0 (M : ℝ) ∩ A) := by
+  let K (ω : Ω) := transitionKernel (1 / 2) α s (volume.real (Ioc 0 (X ω : ℝ) ∩ A)).toNNReal
+  have hp ω : IsProbabilityMeasure (K ω) := isProbabilityMeasure_transitionKernel (by norm_num) ..
+  have hK (ω : Ω) : K ω {0}ᶜ ≤
+      ENNReal.ofReal (clusterMean (1 / 2) α s) * volume (Ioc 0 (X ω : ℝ) ∩ A) := by
+    rw [prob_compl_eq_one_sub (measurableSet_singleton 0),
+      transitionKernel_singleton_zero (by norm_num) hs, Real.coe_toNNReal _ measureReal_nonneg,
+      ← ENNReal.ofReal_one, ← ENNReal.ofReal_sub _ (exp_pos _).le, ← ofReal_measureReal
+        ((measure_mono inter_subset_left).trans_lt (by simp [Real.volume_Ioc])).ne,
+      ← ENNReal.ofReal_mul ((exponent_bounds α hs 0).1.trans (exponent_bounds α hs 0).2)]
+    exact ENNReal.ofReal_le_ofReal (by linarith [add_one_le_exp (-(clusterMean (1 / 2) α s *
+      volume.real (Ioc 0 (X ω : ℝ) ∩ A)))])
+  have hE : MeasurableSet ({0}ᶜ : Set ℝ≥0) := (measurableSet_singleton 0).compl
+  have hS : MeasurableSet {ω | 0 < (F ω : Measure ℝ) A} :=
+    measurableSet_lt measurable_const ((Measure.measurable_coe hA).comp
+      (measurable_subtype_coe.comp h.2.1))
+  have hv := mass_vector_law h hs (fun _ : Unit ↦ A) (fun _ ↦ hA) (by simp [Pairwise])
+    (measurableSet_Iic (a := M)) ((measurable_one.indicator hE).comp (measurable_pi_apply ()))
+  calc
+    _ = ∫⁻ ω in X ⁻¹' Iic M, ({0}ᶜ : Set ℝ≥0).indicator 1 (F ω A) ∂P := by
+      rw [← lintegral_indicator_one hS]
+      congr! 2 with ω
+      simp [indicator_apply, FiniteMeasure.null_iff_toMeasure_null, pos_iff_ne_zero]
+    _ = ∫⁻ ω in X ⁻¹' Iic M, K ω {0}ᶜ ∂P := hv.trans <| lintegral_congr fun ω ↦
+      ((measurePreserving_eval (fun _ : Unit ↦ K ω) ()).lintegral_comp
+        (measurable_one.indicator hE)).trans (lintegral_indicator_one hE)
+    _ ≤ ∫⁻ _ in X ⁻¹' Iic M, ENNReal.ofReal (clusterMean (1 / 2) α s) *
+        volume (Ioc 0 (M : ℝ) ∩ A) ∂P :=
+      setLIntegral_mono' (h.1 measurableSet_Iic) fun ω hω ↦ (hK ω).trans (by gcongr; exact hω)
+    _ ≤ _ := by
+      rw [setLIntegral_const]
+      exact mul_le_of_le_one_right' prob_le_one
+
+-- Rational cuts give finite observable partitions separating any finite set of labels.
+private noncomputable def bucket (n : ℕ) (x : ℝ) (i : Fin n) : Bool :=
+  if x ≤ (((Encodable.decode i.val).getD 0 : ℚ) : ℝ) then true else false
+
+private lemma measurable_bucket (n : ℕ) : Measurable (bucket n) := by
+  apply Measurable.of_eval
+  intro i
+  exact Measurable.ite (measurableSet_le measurable_id measurable_const) measurable_const
+    measurable_const
+
+private lemma bucket_eventually_distinct {x y : ℝ} (hxy : x ≠ y) :
+    ∀ᶠ n : ℕ in Filter.atTop, bucket n x ≠ bucket n y := by
+  wlog hlt : x < y generalizing x y
+  · exact (this hxy.symm (lt_of_le_of_ne (le_of_not_gt hlt) hxy.symm)).mono fun _ h ↦ h.symm
+  obtain ⟨q, hxq, hqy⟩ := exists_rat_btwn hlt
+  filter_upwards [Filter.eventually_ge_atTop (Encodable.encode q + 1)] with n hn
+  intro h
+  have he := congrFun h (⟨Encodable.encode q, by omega⟩ : Fin n)
+  simp [bucket, Encodable.encodek, hxq.le, not_le.mpr hqy] at he
+
+-- Any finite set of labels is eventually separated by the rational cuts.
+private lemma bucket_eventually_injOn {E : Set ℝ} (hE : E.Finite) :
+    ∀ᶠ n in Filter.atTop, E.InjOn (bucket n) := by
+  have := hE.to_subtype
+  have hpair (i j : E) : ∀ᶠ n in Filter.atTop, bucket n i = bucket n j → i = j := by
+    by_cases h : i = j
+    · simp [h]
+    · exact (bucket_eventually_distinct (Subtype.val_injective.ne h)).mono fun _ hi he ↦
+        (hi he).elim
+  filter_upwards [Filter.eventually_all.mpr fun i ↦ Filter.eventually_all.mpr (hpair i)]
+    with n hn x hx y hy heq
+  exact congrArg Subtype.val (hn ⟨x, hx⟩ ⟨y, hy⟩ heq)
+
+private noncomputable def cell (n : ℕ) (b : Fin n → Bool) := bucket n ⁻¹' {b}
+
+private lemma measurable_cell (n : ℕ) (b : Fin n → Bool) : MeasurableSet (cell n b) :=
+  measurable_bucket n (measurableSet_singleton b)
+
+-- The cells of one resolution partition every set, so under any measure their masses add up.
+private lemma sum_measure_cell (μ : Measure ℝ) (A : Set ℝ) (n : ℕ) :
+    ∑ b, μ (A ∩ cell n b) = μ A := by
+  simp_rw [inter_comm A, ← Measure.restrict_apply (measurable_cell n _)]
+  exact (sum_measure_preimage_singleton _ fun b _ ↦ measurable_cell n b).trans (by simp)
+
+private noncomputable def occupied (n : ℕ) (μ : FiniteMeasure ℝ) : ℝ≥0∞ :=
+  ∑ b : Fin n → Bool, if 0 < (μ : Measure ℝ) (bucket n ⁻¹' {b}) then 1 else 0
+
+private lemma measurable_occupied (n : ℕ) : Measurable (occupied n) := by
+  apply Finset.measurable_sum
+  intro b _
+  exact Measurable.ite (measurableSet_lt measurable_const ((Measure.measurable_coe
+    ((measurable_bucket n) (measurableSet_singleton b))).comp measurable_subtype_coe))
+    measurable_const measurable_const
+
+private lemma expected_occupied_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {X : Ω → ℝ≥0} {F : Ω → FiniteMeasure ℝ} {α x₀ r s : ℝ}
+    (h : IsFellerFamilyLaw P X F α x₀ r s) (hs : 0 < s) (M : ℝ≥0) (n : ℕ) :
+    ∫⁻ ω in X ⁻¹' Iic M, occupied n (F ω) ∂P ≤
+      ENNReal.ofReal (clusterMean (1 / 2) α s) * volume (Ioc 0 (M : ℝ)) := by
+  classical
+  let hits (b : Fin n → Bool) := {ω | 0 < (F ω : Measure ℝ) (cell n b)}
+  have hh (b) : MeasurableSet (hits b) := measurableSet_lt measurable_const
+    ((Measure.measurable_coe (measurable_cell n b)).comp (measurable_subtype_coe.comp h.2.1))
+  calc
+    _ = ∫⁻ ω in X ⁻¹' Iic M, ∑ b, (hits b).indicator (fun _ ↦ 1) ω ∂P := by
+      simp only [occupied, hits, cell, indicator_apply, mem_ofPred_eq]
+    _ = ∑ b, (P.restrict (X ⁻¹' Iic M)) (hits b) := by
+      rw [lintegral_finsetSum _ fun i _ ↦ measurable_const.indicator (hh i)]
+      simp only [lintegral_indicator (hh _), lintegral_const, Measure.restrict_apply_univ, one_mul]
+    _ ≤ ∑ b, ENNReal.ofReal (clusterMean (1 / 2) α s) * volume (Ioc 0 (M : ℝ) ∩ cell n b) :=
+      Finset.sum_le_sum fun b _ ↦ hit_bound h hs (measurable_cell n b) M
+    _ = _ := by rw [← Finset.mul_sum, sum_measure_cell]
+
+private lemma growth_add' (α r s : ℝ) : growth α (r + s) = growth α s + exp (α * s) * growth α
+    r := by
+  by_cases ha : α = 0
+  · simp [growth, ha, add_comm]
+  · simp only [growth, ha, ↓reduceIte, mul_add, exp_add]
+    ring
+
+private lemma mu_eq_clusterMean (α t : ℝ) : fellerMu α t = clusterMean (1 / 2) α t := by
+  rcases eq_or_ne α 0 with rfl | ha
+  · simp [fellerMu, clusterMean, growth, div_eq_mul_inv, mul_comm]
+  · simp only [fellerMu, clusterMean, growth, ha, ↓reduceIte]
+    simp [div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc]
+
 -- For flat Dirichlet weights every count vector of fixed total n has the same probability.
 private theorem flat_count_mass {k n : ℕ} (c : Fin (k + 1) → ℕ) (hc : ∑ i, c i = n) :
     (∫⁻ w, ENNReal.ofReal (multinomialReal n w c) ∂dirichletMeasure (fun _ ↦ (1 : ℝ))) =
@@ -360,25 +445,6 @@ private theorem flat_count_mass {k n : ℕ} (c : Fin (k + 1) → ℕ) (hc : ∑ 
   have hd : 0 < (k + 1).ascFactorial n := Nat.ascFactorial_pos _ _
   rw [ENNReal.ofReal_div_of_pos (by exact_mod_cast hd), ENNReal.ofReal_natCast,
     ENNReal.ofReal_natCast]
-
-private lemma geometric_tail_parameter (α : ℝ) {s t : ℝ} (hs : 0 < s) (hst : s ≤ t) :
-    0 ≤ fellerP α s t ∧ fellerP α s t < 1 := by
-  have ht := hs.trans_le hst
-  rcases lt_trichotomy α 0 with ha | rfl | ha
-  · have hs' := exp_lt_one_iff.mpr (mul_neg_of_neg_of_pos ha hs)
-    have ht' := exp_lt_one_iff.mpr (mul_neg_of_neg_of_pos ha ht)
-    have hst' := exp_le_exp.mpr (mul_le_mul_of_nonpos_left hst ha.le)
-    simp only [fellerP, ha.ne, ↓reduceIte]
-    exact ⟨div_nonneg (sub_nonneg.mpr hst') (sub_pos.mpr ht').le,
-      (div_lt_one (sub_pos.mpr ht')).mpr (by linarith)⟩
-  · simp only [fellerP, ite_true]
-    exact ⟨sub_nonneg.mpr ((div_le_one ht).mpr hst), by linarith [div_pos hs ht]⟩
-  · have hs' := one_lt_exp_iff.mpr (mul_pos ha hs)
-    have ht' := one_lt_exp_iff.mpr (mul_pos ha ht)
-    have hst' := exp_le_exp.mpr (mul_le_mul_of_nonneg_left hst ha.le)
-    simp only [fellerP, ha.ne', ↓reduceIte]
-    exact ⟨div_nonneg_of_nonpos (sub_nonpos.mpr hst') (sub_nonpos.mpr ht'.le),
-      (div_lt_iff_of_neg (sub_neg.mpr ht')).mpr (by linarith)⟩
 
 private lemma polya_at_zero (ν : ℝ≥0) : polyaAeppliMeasure ν 0 = poissonMeasure ν := by
   classical
@@ -399,29 +465,6 @@ private theorem founders_from_whole_law {Ω : Type*} [MeasurableSpace Ω] {P : M
     HasLaw (fun ω ↦ wholeAncestorCount (F ω)) (poissonMeasure ν) P := by
   have hp0 : p = 0 := Subtype.ext (by simpa [fellerP, div_self ht.ne'] using hp)
   simpa only [hp0, polya_at_zero] using hlaw
-
--- A set of ancestral labels is missed with the void probability of the claimed Poisson process.
-private theorem void_probability {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {X : Ω → ℝ≥0} {F : Ω → FiniteMeasure ℝ} {α x₀ r s : ℝ}
-    (h : IsFellerFamilyLaw P X F α x₀ r s) (hs : 0 < s) {A : Set ℝ} (hA : MeasurableSet A)
-    {B : Set ℝ≥0} (hB : MeasurableSet B) :
-    (P.restrict (X ⁻¹' B)) {ω | F ω A = 0} = ∫⁻ ω in X ⁻¹' B,
-      ENNReal.ofReal (exp (-(fellerMu α s * volume.real (Ioc 0 (X ω : ℝ) ∩ A)))) ∂P := by
-  let L (x : ℝ≥0) := volume.real (Ioc 0 (x : ℝ) ∩ A)
-  have hL : Monotone L := fun a b hab ↦ measureReal_mono
-    (inter_subset_inter_left A (Ioc_subset_Ioc_right hab))
-    ((measure_mono inter_subset_left).trans_lt (by simp [Real.volume_Ioc])).ne
-  have hK : Measurable (fun ω ↦ transitionKernel (1 / 2) α s
-      (volume.real (Ioc 0 (X ω : ℝ) ∩ A)).toNNReal) := (measurable_transition α s hs).comp
-    ((by fun_prop : Measurable Real.toNNReal).comp (hL.measurable.comp h.1))
-  have hm : Measurable (fun ω ↦ F ω A) :=
-    ((Measure.measurable_coe hA).comp (measurable_subtype_coe.comp h.2.1)).ennreal_toNNReal
-  have H := congrArg (fun ρ : Measure ℝ≥0 ↦ ρ {0}) (set_mass_law h hs hA hB)
-  rw [Measure.map_apply hm (measurableSet_singleton _),
-    Measure.bind_apply (measurableSet_singleton _) hK.aemeasurable] at H
-  have hzero : (fun ω ↦ F ω A) ⁻¹' ({0} : Set ℝ≥0) = {ω | F ω A = 0} := by ext; simp
-  simpa only [hzero, transitionKernel_singleton_zero (by norm_num : (0 : ℝ) < 1 / 2) hs,
-    Real.coe_toNNReal _ measureReal_nonneg, ← mu_eq_clusterMean] using H
 
 -- Almost every label lies in a positive-mass cell at every resolution, simultaneously.
 private def liveLabels (μ : FiniteMeasure ℝ) : Set ℝ :=
@@ -448,23 +491,15 @@ private lemma finite_liveLabels (μ : FiniteMeasure ℝ)
   let e := Set.Infinite.natEmbedding (liveLabels μ) hinf
   let a (i : Fin k) : ℝ := (e i).val
   have ha : Function.Injective a := Subtype.val_injective.comp (e.injective.comp Fin.val_injective)
-  have hsep : ∀ᶠ n in Filter.atTop, ∀ i j : Fin k, i ≠ j → bucket n (a i) ≠ bucket n (a j) := by
-    apply Filter.eventually_all.mpr
-    intro i
-    apply Filter.eventually_all.mpr
-    intro j
-    by_cases hij : i = j
-    · subst j; simp
-    · exact (bucket_eventually_distinct (ha.ne hij)).mono fun _ hn _ ↦ hn
   refine hk.not_ge (Filter.le_liminf_of_le (by isBoundedDefault) ?_)
-  filter_upwards [hsep] with n hn
+  filter_upwards [bucket_eventually_injOn (finite_range a)] with n hn
   rw [occupied, Finset.sum_boole]
   have hh := Finset.card_le_card_of_injOn (s := Finset.univ)
     (t := Finset.univ.filter (fun b ↦ 0 < (μ : Measure ℝ) (bucket n ⁻¹' {b})))
     (fun i : Fin k ↦ bucket n (a i)) (fun i _ ↦ by
       simp only [Finset.coe_filter, Finset.mem_univ, true_and]
       exact (e i).property n)
-    (fun i _ j _ heq ↦ by_contra fun hij ↦ hn i j hij heq)
+    (fun i _ j _ heq ↦ ha (hn (mem_range_self i) (mem_range_self j) heq))
   simpa only [Finset.card_univ, Fintype.card_fin] using (Nat.cast_le (α := ℝ≥0∞)).mpr hh
 
 private theorem pure_atomic_of_liminf (μ : FiniteMeasure ℝ)
@@ -516,6 +551,17 @@ private lemma p_times_growth (α : ℝ) {r s : ℝ} (hr : 0 ≤ r) (hs : 0 < s) 
     rw [mul_add, exp_add]
     ring
 
+private lemma geometric_tail_parameter (α : ℝ) {s t : ℝ} (hs : 0 < s) (hst : s ≤ t) :
+    0 ≤ fellerP α s t ∧ fellerP α s t < 1 := by
+  have hr := sub_nonneg.mpr hst
+  have ht := growth_pos α (hs.trans_le hst)
+  have hp := p_times_growth α hr hs
+  have hadd := growth_add' α (t - s) s
+  rw [sub_add_cancel] at hp hadd
+  have hnn := mul_nonneg (exp_pos (α * s)).le (growth_nonneg α hr)
+  exact ⟨nonneg_of_mul_nonneg_left (hnn.trans_eq hp.symm) ht,
+    lt_of_mul_lt_mul_right (by linarith [growth_pos α hs]) ht.le⟩
+
 private lemma pgf_exponent (α : ℝ) {r s z : ℝ} (hr : 0 ≤ r) (hs : 0 < s) (hz : z ∈ Icc 0 1) :
     fellerLaplaceExponent α r (fellerMu α s * (1 - z)) =
       fellerMu α (r + s) * (1 - z) / (1 - fellerP α s (r + s) * z) := by
@@ -562,16 +608,7 @@ private lemma occupied_eventually_count (μ : FiniteMeasure ℝ) (hf : (ancestor
       obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hb
       exact lt_of_lt_of_le (hf.mem_toFinset.mp hx : 0 < (μ : Measure ℝ) {x})
         (measure_mono (singleton_subset_iff.mpr rfl))
-  have hsep : ∀ᶠ n in Filter.atTop, (S : Set ℝ).InjOn (bucket n) := by
-    have hpair (i j : S) : ∀ᶠ n in Filter.atTop, bucket n i = bucket n j → i = j := by
-      by_cases h : i = j
-      · simp [h]
-      · exact (bucket_eventually_distinct (Subtype.val_injective.ne h)).mono fun _ hi he ↦
-          (hi he).elim
-    have hall := Filter.eventually_all.mpr fun i ↦ Filter.eventually_all.mpr (hpair i)
-    filter_upwards [hall] with n hn x hx y hy heq
-    exact congrArg Subtype.val (hn ⟨x, hx⟩ ⟨y, hy⟩ heq)
-  filter_upwards [hsep] with n hn
+  filter_upwards [bucket_eventually_injOn S.finite_toSet] with n hn
   rw [occupied, Finset.sum_boole]
   have heq : Finset.univ.filter (fun b ↦ 0 < (μ : Measure ℝ) (bucket n ⁻¹' {b})) =
       S.image (bucket n) := by ext b; simp [hlive]
@@ -586,80 +623,6 @@ private lemma count_liminf_ae {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   have he : (fun n ↦ occupied n (F ω)) =ᶠ[Filter.atTop]
       (fun _ ↦ (wholeAncestorCount (F ω) : ℝ≥0∞)) := occupied_eventually_count _ hω.1 hω.2
   exact (tendsto_const_nhds.congr' he.symm).liminf_eq
-
-private lemma cell_length_measurable (A : Set ℝ) : Measurable (fun x : ℝ≥0 ↦
-    volume.real (Ioc 0 (x : ℝ) ∩ A)) := by
-  apply Monotone.measurable
-  exact fun a b hab ↦ measureReal_mono (inter_subset_inter_left A (Ioc_subset_Ioc_right hab))
-    ((measure_mono inter_subset_left).trans_lt (by simp [Real.volume_Ioc])).ne
-
-private lemma void_products {Ω ι : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {X : Ω → ℝ≥0} {F : Ω → FiniteMeasure ℝ} {α x₀ r s : ℝ}
-    (h : IsFellerFamilyLaw P X F α x₀ r s) (hs : 0 < s) (A : ι → Set ℝ)
-    (hA : ∀ i, MeasurableSet (A i)) (hd : Pairwise fun i j ↦ Disjoint (A i) (A j))
-    (T : Finset ι) :
-    (∫⁻ ω, ∏ i ∈ T, (if F ω (A i) = 0 then 1 else 0 : ℝ≥0∞) ∂P) =
-      ∫⁻ ω, ∏ i ∈ T, ENNReal.ofReal (exp (-(fellerMu α s *
-        volume.real (Ioc 0 (X ω : ℝ) ∩ A i)))) ∂P := by
-  classical
-  let U := ⋃ i ∈ T, A i
-  have hu : MeasurableSet U := MeasurableSet.biUnion T.countable_toSet (fun i _ ↦ hA i)
-  have hm : Measurable (fun ω ↦ F ω U) :=
-    ((Measure.measurable_coe hu).comp (measurable_subtype_coe.comp h.2.1)).ennreal_toNNReal
-  have h0 (ω) : F ω U = 0 ↔ ∀ i ∈ T, F ω (A i) = 0 := by
-    have heq (B : Set ℝ) : F ω B = 0 ↔ (F ω : Measure ℝ) B = 0 := by
-      change ((F ω : Measure ℝ) B).toNNReal = 0 ↔ _
-      simp [ENNReal.toNNReal_eq_zero_iff, measure_ne_top]
-    simpa only [heq, U, Finset.mem_coe] using (measure_biUnion_null_iff (μ := (F ω : Measure ℝ))
-      (s := A) T.countable_toSet)
-  have hvol (x : ℝ≥0) : volume.real (Ioc 0 (x : ℝ) ∩ U) =
-      ∑ i ∈ T, volume.real (Ioc 0 (x : ℝ) ∩ A i) := by
-    let I := Ioc 0 (x : ℝ)
-    have he : I ∩ U = ⋃ i ∈ T, I ∩ A i := by simp only [U, inter_iUnion]
-    have hd' : (T : Set ι).PairwiseDisjoint (fun i ↦ I ∩ A i) :=
-      fun i _ j _ hij ↦ (hd hij).mono inter_subset_right inter_subset_right
-    simp only [measureReal_def]
-    rw [he, measure_biUnion_finset hd' (fun i _ ↦ measurableSet_Ioc.inter (hA i)),
-        ENNReal.toReal_sum]
-    exact fun i _ ↦ ((measure_mono inter_subset_left).trans_lt
-      (show volume I < ⊤ by simp [I, Real.volume_Ioc])).ne
-  have hv := void_probability h hs hu (B := univ) MeasurableSet.univ
-  simp only [preimage_univ, Measure.restrict_univ] at hv
-  calc
-    _ = ∫⁻ ω, {ω | F ω U = 0}.indicator (fun _ ↦ (1 : ℝ≥0∞)) ω ∂P := by
-      apply lintegral_congr; intro ω
-      simp only [Finset.prod_boole, indicator_apply, mem_ofPred_eq, h0]
-    _ = P {ω | F ω U = 0} := by
-      have hm0 : MeasurableSet {ω | F ω U = 0} := measurableSet_eq_fun hm measurable_const
-      rw [lintegral_indicator hm0, lintegral_const, Measure.restrict_apply_univ, one_mul]
-    _ = _ := hv.trans (lintegral_congr fun ω ↦ by
-      rw [hvol, Finset.mul_sum, ← Finset.sum_neg_distrib, Real.exp_sum,
-        ENNReal.ofReal_prod_of_nonneg (fun i _ ↦ (exp_pos _).le)])
-
--- Equality of the all-empty-cell moments gives the finite-partition generating function.
-private lemma integral_multiaffine {Ω ι : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    (u v : ι → Ω → ℝ≥0∞) (hu : ∀ i, Measurable (u i)) (hv : ∀ i, Measurable (v i))
-    (h : ∀ T : Finset ι, (∫⁻ ω, ∏ i ∈ T, u i ω ∂P) = ∫⁻ ω, ∏ i ∈ T, v i ω ∂P)
-    (T : Finset ι) (z w : ℝ≥0∞) :
-    (∫⁻ ω, ∏ i ∈ T, (w * u i ω + z) ∂P) = ∫⁻ ω, ∏ i ∈ T, (w * v i ω + z) ∂P := by
-  classical
-  let C (S : Finset ι) := w ^ S.card * z ^ (T \ S).card
-  have compute (f : ι → Ω → ℝ≥0∞) (hf : ∀ i, Measurable (f i)) :
-      (∫⁻ ω, ∏ i ∈ T, (w * f i ω + z) ∂P) =
-        ∑ S ∈ T.powerset, C S * ∫⁻ ω, ∏ i ∈ S, f i ω ∂P := by
-    have he (ω) : ∏ i ∈ T, (w * f i ω + z) = ∑ S ∈ T.powerset, C S * ∏ i ∈ S, f i ω := by
-      rw [Finset.prod_add]
-      apply Finset.sum_congr rfl; intro S _
-      simp [C, Finset.prod_mul_distrib, mul_assoc, mul_comm, mul_left_comm]
-    simp_rw [he]
-    rw [lintegral_finsetSum T.powerset (f := fun S ω ↦ C S * ∏ i ∈ S, f i ω)
-      fun S _ ↦ measurable_const.mul (Finset.measurable_prod _ fun i _ ↦ hf i)]
-    exact Finset.sum_congr rfl fun S _ ↦ lintegral_const_mul _ (Finset.measurable_prod _ fun i _ ↦
-        hf i)
-  rw [compute u hu, compute v hv]
-  simp_rw [h]
-
-private noncomputable def cell (n : ℕ) (b : Fin n → Bool) := bucket n ⁻¹' {b}
 
 private noncomputable def cellCount (n : ℕ) (μ : FiniteMeasure ℝ) : ℕ :=
   (Finset.univ.filter (fun b ↦ 0 < μ (cell n b))).card
@@ -684,29 +647,28 @@ private lemma finite_cell_pgf {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
       ∫⁻ ω, ∏ b, (w * ENNReal.ofReal (exp (-(fellerMu α s *
         volume.real (Ioc 0 (X ω : ℝ) ∩ cell n b)))) + z) ∂P := by
   classical
-  let u (b : Fin n → Bool) (ω : Ω) : ℝ≥0∞ := if F ω (cell n b) = 0 then 1 else 0
-  let v (b : Fin n → Bool) (ω : Ω) := ENNReal.ofReal (exp (-(fellerMu α s *
-    volume.real (Ioc 0 (X ω : ℝ) ∩ cell n b))))
-  have hm (b) : MeasurableSet (cell n b) := measurable_bucket n (measurableSet_singleton b)
-  have hd : Pairwise (fun i j ↦ Disjoint (cell n i) (cell n j)) := fun i j hij ↦
-    Disjoint.preimage _ (Set.disjoint_singleton.mpr hij)
-  have hu (b) : Measurable (u b) := by
-    have hfm : Measurable (fun ω ↦ F ω (cell n b)) :=
-      ((Measure.measurable_coe (hm b)).comp (measurable_subtype_coe.comp h.2.1)).ennreal_toNNReal
-    apply Measurable.ite (measurableSet_eq_fun hfm measurable_const) measurable_const
-        measurable_const
-  have hv (b) : Measurable (v b) := ENNReal.measurable_ofReal.comp
-    (((cell_length_measurable _).comp h.1).const_mul _).neg.exp
-  have hh (ω : Ω) : (∏ i, (w * u i ω + z)) = z ^ cellCount n (F ω) := by
-    have he (i) : w * u i ω + z = if 0 < F ω (cell n i) then z else 1 := by
-      by_cases hi : F ω (cell n i) = 0
-      · simp only [u, hi, ite_true, lt_irrefl, ite_false, mul_one, hzw]
-      · simp only [u, ite_eq_right hi, pos_iff_ne_zero.mpr hi, ite_true, mul_zero, zero_add]
+  let u (x : ℝ≥0) : ℝ≥0∞ := if x = 0 then 1 else z
+  have hu : Measurable u :=
+    .ite (measurableSet_singleton 0) measurable_const measurable_const
+  have hcount (M : FiniteMeasure ℝ) : z ^ cellCount n M = ∏ b, u (M (cell n b)) := by
+    simp [u, cellCount, Finset.prod_ite, pos_iff_ne_zero]
+  have hcell (ν : Measure ℝ≥0) [IsProbabilityMeasure ν] : ∫⁻ x, u x ∂ν = w * ν {0} + z := by
+    have hE := measurableSet_singleton (0 : ℝ≥0)
+    have he x : u x = w * ({0} : Set ℝ≥0).indicator 1 x + z := by
+      by_cases hx : x = 0 <;> simp [u, hx, hzw]
     simp_rw [he]
-    rw [Finset.prod_ite]
-    simp [cellCount]
-  simpa only [hh] using integral_multiaffine P u v hu hv (void_products h hs _ hm hd) Finset.univ
-      z w
+    rw [lintegral_add_right _ measurable_const, lintegral_const_mul _ (measurable_one.indicator hE),
+      lintegral_indicator_one hE, lintegral_const, measure_univ, mul_one]
+  have hv := mass_vector_law h hs (cell n) (measurable_cell n) (pairwise_disjoint_fiber _) .univ
+    (Finset.measurable_prod Finset.univ fun b _ ↦ hu.comp (measurable_pi_apply b))
+  simp only [preimage_univ, Measure.restrict_univ, Function.comp_apply] at hv
+  simp_rw [hcount, hv]
+  refine lintegral_congr fun ω ↦ ?_
+  have hp b := isProbabilityMeasure_transitionKernel (by norm_num : (0 : ℝ) < 1 / 2) α s
+    (volume.real (Ioc 0 (X ω : ℝ) ∩ cell n b)).toNNReal
+  rw [lintegral_fintype_prod_eq_prod fun _ ↦ hu]
+  simp only [hcell, transitionKernel_singleton_zero (by norm_num : (0 : ℝ) < 1 / 2) hs,
+    Real.coe_toNNReal _ measureReal_nonneg, mu_eq_clusterMean]
 
 -- Two independent diffuse labels eventually fall in different cells.
 private lemma cell_real_length_sq_tendsto_zero (x : ℝ≥0) :
@@ -715,8 +677,7 @@ private lemma cell_real_length_sq_tendsto_zero (x : ℝ≥0) :
   classical
   let I := Ioc 0 (x : ℝ)
   let m := volume.restrict I
-  have hm n (b : Fin n → Bool) : MeasurableSet (cell n b) := measurable_bucket n
-      (measurableSet_singleton b)
+  have hm := measurable_cell
   have hmR n b : m.real (cell n b) = volume.real (I ∩ cell n b) := by
     simp only [m, measureReal_def, Measure.restrict_apply (hm n b), inter_comm]
   let f (n : ℕ) (y : ℝ) := m.real (cell n (bucket n y))
@@ -773,19 +734,11 @@ private lemma pgf_factor_error {a w : ℝ} (ha : 0 ≤ a) (hw : w ∈ Icc 0 1) :
 
 private lemma cell_length_sum (x : ℝ≥0) (n : ℕ) :
     (∑ b, volume.real (Ioc 0 (x : ℝ) ∩ cell n b)) = x := by
-  let I := Ioc 0 (x : ℝ)
-  have hm (b) := (measurable_bucket n) (measurableSet_singleton b)
-  have hd : Pairwise fun i j ↦ Disjoint (I ∩ cell n i) (I ∩ cell n j) := fun i j hij ↦
-    (Disjoint.preimage (bucket n) (disjoint_singleton.mpr hij)).mono inter_subset_right
-        inter_subset_right
-  have hU : (⋃ b, I ∩ cell n b) = I := by ext; simp [cell]
-  have H := measure_iUnion (μ := volume) hd (fun b ↦ measurableSet_Ioc.inter (hm b))
-  simp only [hU, tsum_fintype] at H
-  have Hr := congrArg ENNReal.toReal H.symm
-  rw [ENNReal.toReal_sum (fun b _ ↦ ((measure_mono inter_subset_left).trans_lt
-    (show volume I < ⊤ by simp [I, Real.volume_Ioc])).ne)] at Hr
-  exact Hr.trans ((Real.volume_real_Ioc_of_le (a := (0 : ℝ)) (b := (x : ℝ)) x.coe_nonneg).trans
-      (sub_zero _))
+  have hfin : volume (Ioc 0 (x : ℝ)) ≠ ⊤ := by simp [Real.volume_Ioc]
+  simp only [measureReal_def]
+  rw [← ENNReal.toReal_sum fun b _ ↦ ne_top_of_le_ne_top hfin (measure_mono inter_subset_left),
+    sum_measure_cell]
+  simp [Real.volume_Ioc]
 
 private lemma cell_pgf_limit (x : ℝ≥0) {c w : ℝ} (hc : 0 ≤ c) (hw : w ∈ Icc 0 1) :
     Filter.Tendsto (fun n ↦ ∏ b, (w * exp (-(c * volume.real (Ioc 0 (x : ℝ) ∩ cell n b))) +
@@ -814,18 +767,14 @@ private lemma cell_pgf_limit (x : ℝ≥0) {c w : ℝ} (hc : 0 ≤ c) (hw : w �
   simpa only [mul_zero] using (cell_real_length_sq_tendsto_zero x).const_mul (c ^ 2)
 
 private lemma measurable_cellCount (n : ℕ) : Measurable (cellCount n) := by
-  have he : MeasurableEmbedding (Nat.cast : ℕ → ℝ≥0∞) :=
-    (measurable_of_countable _).measurableEmbedding Nat.cast_injective
-  apply he.measurable_comp_iff.mp
+  apply (MeasurableEmbedding.natCast (α := ℝ≥0∞)).measurable_comp_iff.mp
   simpa only [Function.comp_def, cellCount_occupied] using measurable_occupied n
 
 private lemma aeMeasurable_count {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P]
     {X : Ω → ℝ≥0} {F : Ω → FiniteMeasure ℝ} {α x₀ r s : ℝ} (h : IsFellerFamilyLaw P X F α x₀ r s)
     (hs : 0 < s) : AEMeasurable (fun ω ↦ wholeAncestorCount (F ω)) P := by
-  have he : MeasurableEmbedding (Nat.cast : ℕ → ℝ≥0∞) :=
-    (measurable_of_countable _).measurableEmbedding Nat.cast_injective
-  apply he.aemeasurable_comp_iff.mp
+  apply (MeasurableEmbedding.natCast (α := ℝ≥0∞)).aemeasurable_comp_iff.mp
   exact (Measurable.liminf (fun n ↦ (measurable_occupied n).comp h.2.1)).aemeasurable.congr
     (count_liminf_ae h hs)
 
@@ -950,8 +899,7 @@ private lemma polya_pgf (ν : ℝ≥0) (p : unitInterval) (hp : (p : ℝ) < 1) {
 
 private lemma ext_nat_pgf {μ ν : Measure ℕ} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (h : ∀ z ∈ Icc (0 : ℝ) 1, (∫ j, z ^ j ∂μ) = ∫ j, z ^ j ∂ν) : μ = ν := by
-  have he : MeasurableEmbedding (Nat.cast : ℕ → ℝ≥0) :=
-    (measurable_of_countable _).measurableEmbedding Nat.cast_injective
+  have he := MeasurableEmbedding.natCast (α := ℝ≥0)
   apply he.map_injective
   apply ext_laplace_nat
   intro n
@@ -1024,19 +972,7 @@ private lemma survival_cond_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω
 -- Bucketed and real labels eventually induce the same partition of every finite sample.
 private lemma sample_bucket_eventual {n : ℕ} (a : Fin n → ℝ) :
     ∀ᶠ k in Filter.atTop, (range (bucket k ∘ a)).ncard = (range a).ncard := by
-  classical
-  let E := range a
-  have hf : E.Finite := finite_range a
-  have hsep : ∀ᶠ k in Filter.atTop, E.InjOn (bucket k) := by
-    have hpair (i j : E) : ∀ᶠ k in Filter.atTop, bucket k i = bucket k j → i = j := by
-      by_cases h : i = j
-      · simp [h]
-      · exact (bucket_eventually_distinct (Subtype.val_injective.ne h)).mono fun _ hi he ↦
-          (hi he).elim
-    filter_upwards [Filter.eventually_all.mpr (fun i ↦ Filter.eventually_all.mpr (hpair i))] with
-        k hk i hi j hj he
-    exact congrArg Subtype.val (hk ⟨i, hi⟩ ⟨j, hj⟩ he)
-  filter_upwards [hsep] with k hk
+  filter_upwards [bucket_eventually_injOn (finite_range a)] with k hk
   rw [range_comp]; exact hk.ncard_image
 
 private lemma measurable_sample_bucket (n k j : ℕ) :
@@ -1048,29 +984,10 @@ private lemma measurable_sample_bucket (n k j : ℕ) :
 
 private lemma sample_mesh_limit {n j : ℕ} (ρ : Measure (Fin n → ℝ)) [IsFiniteMeasure ρ] :
     Filter.Tendsto (fun k ↦ ρ {a | (range (bucket k ∘ a)).ncard = j}) Filter.atTop
-      (𝓝 (ρ {a | (range a).ncard = j})) := by
-  let B k := {a : Fin n → ℝ | (range (bucket k ∘ a)).ncard = j}
-  let A := {a : Fin n → ℝ | (range a).ncard = j}
-  have hb (a : Fin n → ℝ) : ∀ᶠ k in Filter.atTop, a ∈ B k ↔ a ∈ A := by
-    filter_upwards [sample_bucket_eventual a] with k h
-    exact (h.congr_left : _)
-  have hA : MeasurableSet A := by
-    have hset : A = ⋃ m : ℕ, ⋂ k ≥ m, B k := by
-      ext a; simp only [mem_iUnion, mem_iInter]
-      obtain ⟨m, hm⟩ := Filter.eventually_atTop.mp (hb a)
-      constructor
-      · exact fun ha ↦ ⟨m, fun k hk ↦ (hm k hk).mpr ha⟩
-      · rintro ⟨l, hl⟩; exact (hm (max l m) (le_max_right ..)).mp (hl _ (le_max_left ..))
-    rw [hset]; exact .iUnion fun m ↦ .iInter fun k ↦ .iInter fun _ ↦ measurable_sample_bucket n k j
-  have hh := tendsto_lintegral_of_dominated_convergence (μ := ρ) (bound := fun _ ↦ 1)
-    (F := fun k ↦ (B k).indicator (fun _ ↦ (1 : ℝ≥0∞))) (f := A.indicator (fun _ ↦ 1))
-    (fun k ↦ measurable_const.indicator (measurable_sample_bucket n k j))
-    (fun k ↦ .of_forall fun a ↦ by by_cases h : a ∈ B k <;> simp [h]) (by simp)
-    (.of_forall fun a ↦ tendsto_const_nhds.congr' (by
-      filter_upwards [hb a] with k h; simp only [indicator_apply, h]))
-  have hB (k) : MeasurableSet (B k) := measurable_sample_bucket n k j
-  simpa only [lintegral_indicator (hB _),
-    lintegral_indicator hA, lintegral_const, Measure.restrict_apply_univ, one_mul] using hh
+      (𝓝 (ρ {a | (range a).ncard = j})) :=
+  tendsto_measure_of_tendsto_indicator_of_isFiniteMeasure _ ρ
+    (fun k ↦ measurable_sample_bucket n k j) fun a ↦
+      (sample_bucket_eventual a).mono fun _ h ↦ h.congr_left
 
 private abbrev CountsOn {k : ℕ} (S : Finset (Fin k)) (n : ℕ) :=
   {c : Fin k → ℕ // (∑ i, c i) = n ∧ ∀ i, (i ∈ S ↔ 0 < c i)}
@@ -1125,177 +1042,6 @@ private lemma flat_occupancy_coefficient {k n j : ℕ} (hj : 1 ≤ j) (hjn : j �
   simp only [div_eq_mul_inv]
   ring
 
-private noncomputable def ltFactor (q : ℕ) (x : ℝ≥0) : ℝ≥0∞ := ENNReal.ofReal (exp (-(q : ℝ) * x))
-
-private lemma ltFactor_bdd (q : ℕ) (x : ℝ≥0) : ltFactor q x ≤ 1 := by
-  rw [ltFactor, ENNReal.ofReal_le_one]; exact exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg
-      (neg_nonpos.mpr q.cast_nonneg) x.2)
-
-private lemma measurable_ltFactor (q : ℕ) : Measurable (ltFactor q) := by unfold ltFactor; fun_prop
-
--- Replace one coordinate exponential at a time by an arbitrary bounded measurable factor.
-private lemma ext_laplace_product {ι : Type*} [Fintype ι] {μ ν : Measure (ι → ℝ≥0)}
-    [IsFiniteMeasure μ] [IsFiniteMeasure ν]
-    (h : ∀ q : ι → ℕ, (∫⁻ x, ∏ i, ltFactor (q i) (x i) ∂μ) = ∫⁻ x, ∏ i, ltFactor (q i) (x i) ∂ν) :
-        μ = ν := by
-  classical
-  have expand (S : Finset ι) : ∀ f : ι → ℝ≥0 → ℝ≥0∞, (∀ j, Measurable (f j)) →
-      (∀ j x, f j x ≤ 1) → (∀ j ∉ S, ∃ q, f j = ltFactor q) →
-      (∫⁻ x, ∏ j, f j (x j) ∂μ) = ∫⁻ x, ∏ j, f j (x j) ∂ν := by
-    induction S using Finset.induction_on with
-    | empty =>
-      intro f _ _ hq
-      choose q hq using (fun i ↦ hq i (Finset.notMem_empty i))
-      simpa only [hq] using h q
-    | @insert i S hi ih =>
-      intro f hf hb hq
-      let T := Finset.univ \ {i}
-      let d (x : ι → ℝ≥0) := ∏ j ∈ T, f j (x j)
-      have hd : Measurable d := Finset.measurable_prod _ fun j _ ↦ (hf j).comp
-          (measurable_pi_apply j)
-      have hfin (ρ : Measure (ι → ℝ≥0)) [IsFiniteMeasure ρ] : IsFiniteMeasure (ρ.withDensity d) :=
-          by
-        constructor
-        rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
-        exact (lintegral_mono (g := fun _ ↦ 1) fun x ↦ Finset.prod_le_one (fun j _ ↦ hb j
-            (x j))).trans_lt (by simp)
-      let M (ρ : Measure (ι → ℝ≥0)) := (ρ.withDensity d).map (fun x ↦ x i)
-      have hμd := hfin μ
-      have hνd := hfin ν
-      have transform (ρ : Measure (ι → ℝ≥0)) (g : ℝ≥0 → ℝ≥0∞) (hg : Measurable g) :
-          (∫⁻ t, g t ∂M ρ) = ∫⁻ x, ∏ j, (Function.update f i g j) (x j) ∂ρ := by
-        dsimp only [M]; rw [lintegral_map (μ := ρ.withDensity d) hg (measurable_pi_apply i),
-            lintegral_withDensity_eq_lintegral_mul (g := fun x ↦ g (x i)) _ hd (hg.comp
-            (measurable_pi_apply i))]
-        apply lintegral_congr; intro x
-        rw [Finset.prod_eq_prod_sdiff_singleton_mul (Finset.mem_univ i) (f := fun j ↦
-            (Function.update f i g j) (x j)), Function.update_self]
-        change (∏ j ∈ T, f j (x j)) * g (x i) = _
-        apply congrArg (fun v ↦ v * g (x i))
-        apply Finset.prod_congr rfl; intro j hj
-        rw [Function.update_of_ne (fun he ↦ (Finset.mem_sdiff.mp hj).2 (Finset.mem_singleton.mpr
-            he))]
-      have hMN : M μ = M ν := by
-        apply ext_laplace_nat
-        intro n
-        have heq := ih (Function.update f i (ltFactor n)) (fun j ↦ by
-          by_cases hij : j = i <;> simp [hij, hf, measurable_ltFactor, Function.update_of_ne])
-          (fun j x ↦ by by_cases hij : j = i <;> simp [hij, hb, ltFactor_bdd,
-              Function.update_of_ne])
-          (fun j hj ↦ by
-            by_cases hij : j = i
-            · subst j; exact ⟨n, Function.update_self ..⟩
-            · rw [Function.update_of_ne hij]; exact hq j (by simp [hij, hj]))
-        rw [← transform μ _ (measurable_ltFactor n),
-          ← transform ν _ (measurable_ltFactor n)] at heq
-        have hc : Continuous (fun x : ℝ≥0 ↦ exp (-(n:ℝ) * x)) := by fun_prop
-        rw [integral_eq_lintegral_of_nonneg_ae (μ := M μ) (.of_forall fun _ ↦ (exp_pos _).le)
-            hc.aestronglyMeasurable,
-          integral_eq_lintegral_of_nonneg_ae (μ := M ν) (.of_forall fun _ ↦ (exp_pos _).le)
-              hc.aestronglyMeasurable]
-        exact congrArg ENNReal.toReal heq
-      have hv := congrArg (fun ρ : Measure ℝ≥0 ↦ ∫⁻ t, f i t ∂ρ) hMN
-      simpa only [transform _ _ (hf i), Function.update_eq_self] using hv
-  apply Measure.ext_of_generateFrom_of_iUnion (univ.pi '' univ.pi (fun _ : ι ↦ {s : Set ℝ≥0 |
-      MeasurableSet s}))
-    (fun _ : ℕ ↦ (univ : Set (ι → ℝ≥0))) generateFrom_pi.symm isPiSystem_pi
-    (iUnion_const _) (fun _ ↦ ⟨fun _ : ι ↦ (univ : Set ℝ≥0),
-        (by intro j _; exact (MeasurableSet.univ : MeasurableSet (univ : Set ℝ≥0))),
-        by simp⟩) (fun _ ↦ measure_ne_top _ _)
-  rintro _ ⟨A, hA, rfl⟩
-  have hm j : MeasurableSet (A j) := hA j (mem_univ _)
-  have H := expand Finset.univ (fun j ↦ (A j).indicator (fun _ ↦ 1))
-    (fun j ↦ measurable_const.indicator (hm j)) (fun j x ↦ by by_cases hx : x ∈ A j <;> simp [hx])
-        (by simp)
-  have he x : (∏ j, (A j).indicator (fun _ ↦ (1 : ℝ≥0∞)) (x j)) =
-      (univ.pi A).indicator (fun _ ↦ 1) x := by simp only [indicator_apply, Finset.prod_boole,
-          mem_univ_pi, Finset.mem_univ, true_implies]
-  simpa only [he, lintegral_indicator (MeasurableSet.univ_pi hm), lintegral_const,
-      Measure.restrict_apply_univ, one_mul] using H
-
-private lemma measurable_pi_kernel {Ω ι E : Type*} [MeasurableSpace Ω] [Fintype ι]
-    [MeasurableSpace E]
-    (K : ι → Ω → Measure E) (hm : ∀ i, Measurable (K i)) [∀ i ω, IsProbabilityMeasure (K i ω)] :
-    Measurable fun ω ↦ Measure.pi (fun i ↦ K i ω) := by
-  apply Measurable.measure_of_isPiSystem generateFrom_pi.symm isPiSystem_pi
-  · rintro _ ⟨A, hA, rfl⟩
-    simp_rw [Measure.pi_pi]
-    exact Finset.measurable_prod _ fun i _ ↦ (Measure.measurable_coe (hA i (mem_univ i))).comp
-        (hm i)
-  · simp only [measure_univ, measurable_const]
-
-private lemma integral_ltFactor_prod {ι : Type*} [Fintype ι] (q : ι → ℕ) (μ : Measure (ι → ℝ≥0))
-    [IsFiniteMeasure μ] :
-    (∫⁻ x, ∏ i, ltFactor (q i) (x i) ∂μ) = ENNReal.ofReal (∫ x, ∏ i, exp (-(q i : ℝ) * x i) ∂μ) :=
-        by
-  let f (x : ι → ℝ≥0) := ∏ i, exp (-(q i : ℝ) * x i)
-  have hm : Measurable f := Finset.measurable_prod _ fun i _ ↦ by fun_prop
-  have h0 x : 0 ≤ f x := Finset.prod_nonneg fun i _ ↦ (exp_pos _).le
-  have h1 x : f x ≤ 1 := Finset.prod_le_one₀ (fun i _ ↦ (exp_pos _).le) (fun i _ ↦
-      exp_le_one_iff.mpr
-    (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (q i).cast_nonneg) (x i).2))
-  have hint : Integrable f μ := (integrable_const (1 : ℝ)).mono' hm.aestronglyMeasurable
-    (.of_forall fun x ↦ by rw [Real.norm_eq_abs, abs_of_nonneg (h0 x)]; exact h1 x)
-  rw [ofReal_integral_eq_lintegral_ofReal hint (.of_forall h0)]
-  exact lintegral_congr fun x ↦ (ENNReal.ofReal_prod_of_nonneg (fun i _ ↦ (exp_pos _).le)).symm
-
--- The vector of masses on any finite disjoint family has the mixture of independent transition
--- laws.
-private lemma mass_vector_law {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {P : Measure Ω}
-    [IsProbabilityMeasure P] {X : Ω → ℝ≥0} {F : Ω → FiniteMeasure ℝ} {α x₀ r s : ℝ}
-    (h : IsFellerFamilyLaw P X F α x₀ r s) (hs : 0 < s) (A : ι → Set ℝ) (hA : ∀ i,
-        MeasurableSet (A i))
-    (hd : Pairwise fun i j ↦ Disjoint (A i) (A j)) :
-    P.map (fun ω i ↦ F ω (A i)) = P.bind (fun ω ↦ Measure.pi (fun i ↦ transitionKernel (1 / 2) α s
-      (volume.real (Ioc 0 (X ω : ℝ) ∩ A i)).toNNReal)) := by
-  let V (ω : Ω) (i : ι) := F ω (A i)
-  let L (ω : Ω) (i : ι) := volume.real (Ioc 0 (X ω : ℝ) ∩ A i)
-  let K i (ω : Ω) := transitionKernel (1 / 2) α s (L ω i).toNNReal
-  have hmV : Measurable V := Measurable.of_eval fun i ↦
-    ((Measure.measurable_coe (hA i)).comp (measurable_subtype_coe.comp h.2.1)).ennreal_toNNReal
-  have hmL i : Measurable (fun ω ↦ L ω i) := (cell_length_measurable _).comp h.1
-  have hmK i : Measurable (K i) := (measurable_transition α s hs).comp ((by fun_prop : Measurable
-      Real.toNNReal).comp (hmL i))
-  have hprob i ω : IsProbabilityMeasure (K i ω) := isProbabilityMeasure_transitionKernel
-      (by norm_num) ..
-  have hprod := measurable_pi_kernel K hmK
-  have hmix : IsProbabilityMeasure (P.bind (fun ω ↦ Measure.pi (fun i ↦ K i ω))) := by
-    constructor; rw [Measure.bind_apply MeasurableSet.univ hprod.aemeasurable]; simp
-  change P.map V = P.bind (fun ω ↦ Measure.pi (fun i ↦ K i ω))
-  apply ext_laplace_product; intro q
-  have hm : Measurable (fun x : ι → ℝ≥0 ↦ ∏ i, ltFactor (q i) (x i)) :=
-    Finset.measurable_prod _ fun i _ ↦ (measurable_ltFactor _).comp (measurable_pi_apply i)
-  rw [integral_ltFactor_prod, integral_map hmV.aemeasurable
-    (show Measurable (fun x : ι → ℝ≥0 ↦ ∏ i, exp (-(q i : ℝ) * x i))
-        by fun_prop).aestronglyMeasurable,
-    Measure.lintegral_bind hprod.aemeasurable hm.aemeasurable]
-  let ψ i := fellerLaplaceExponent α s (q i)
-  have hψ i : 0 ≤ ψ i := (exponent_bounds α hs (q i)).1
-  have hval (ω : Ω) : (∫⁻ x, ∏ i, ltFactor (q i) (x i) ∂Measure.pi (fun i ↦ K i ω)) =
-      ENNReal.ofReal (exp (-(∑ i, L ω i * ψ i))) := by
-    rw [integral_ltFactor_prod, integral_fintype_prod_eq_prod (fun i (x : ℝ≥0) ↦ exp (-(q i : ℝ) *
-        x))]
-    have hI i : (∫ x : ℝ≥0, exp (-(q i : ℝ) * x) ∂K i ω) = exp (-(L ω i * ψ i)) := by
-      simpa only [K, ψ, neg_mul, Real.coe_toNNReal _ (show 0 ≤ L ω i from measureReal_nonneg),
-          ← exponent_eq] using
-        integral_exp_neg_mul_transitionKernel (b := 1 / 2) (r := α) (by norm_num) hs.le
-            (L ω i).toNNReal (u := q i) (by positivity)
-    simp_rw [hI, ← Finset.sum_neg_distrib, Real.exp_sum]
-  simp_rw [hval]
-  have hmR : Measurable (fun ω ↦ exp (-(∑ i, L ω i * ψ i))) :=
-    (Finset.measurable_sum _ fun i _ ↦ (hmL i).mul_const _).neg.exp
-  have hIR : Integrable (fun ω ↦ exp (-(∑ i, L ω i * ψ i))) P :=
-    (integrable_const (1 : ℝ)).mono' hmR.aestronglyMeasurable (.of_forall fun ω ↦ by
-      rw [Real.norm_eq_abs, abs_of_pos (exp_pos _), exp_le_one_iff]; exact neg_nonpos.mpr
-          (Finset.sum_nonneg fun i _ ↦ mul_nonneg measureReal_nonneg (hψ i)))
-  rw [← ofReal_integral_eq_lintegral_ofReal hIR (.of_forall fun _ ↦ (exp_pos _).le)]
-  congr 1
-  have H := joint_mass_transform h A hA hd (B := univ) MeasurableSet.univ (fun i ↦ (q i : ℝ≥0))
-  simp only [preimage_univ, Measure.restrict_univ, NNReal.coe_natCast] at H
-  simp_rw [← Real.exp_sum, neg_mul, ← Finset.sum_neg_distrib] at *
-  have hV (ω i) : (V ω i : ℝ) = (F ω : Measure ℝ).real (A i) := rfl
-  simpa only [hV, L, ψ, mul_comm] using H
-
 private lemma erlang_pow_lap {a : ℕ} (ha : 0 < a) {θ : ℝ} (hθ : 0 < θ) (d q : ℕ) :
     let f := fun x : ℝ≥0 ↦ (x : ℝ) ^ d * exp (-(q : ℝ) * x)
     Integrable f (erlang a θ) ∧ (∫ x, f x ∂erlang a θ) =
@@ -1314,6 +1060,21 @@ private lemma erlang_pow_lap {a : ℕ} (ha : 0 < a) {θ : ℝ} (hθ : 0 < θ) (d
     ascPochhammer_nat_eq_natCast_ascFactorial, ← Nat.cast_add, Real.rpow_natCast,
         Real.rpow_natCast]
 
+private lemma erlang_prob (a : ℕ) {θ : ℝ} (hθ : 0 < θ) : IsProbabilityMeasure (erlang a θ) := by
+  rcases Nat.eq_zero_or_pos a with rfl | ha
+  · simp only [erlang, ite_true]; infer_instance
+  · rw [erlang, ite_eq_right ha.ne']; apply (Measure.isProbabilityMeasure_map_iff
+      (by fun_prop)).mpr
+    exact isProbabilityMeasure_gammaMeasure (by exact_mod_cast ha) hθ
+
+private lemma erlang_pos (a : ℕ) (ha : 0 < a) (θ : ℝ) : ∀ᵐ t ∂erlang a θ, t ≠ 0 := by
+  rw [erlang, ite_eq_right ha.ne', ae_map_iff (by fun_prop : AEMeasurable Real.toNNReal
+      (gammaMeasure a θ)) (by measurability)]
+  have h0 : ∀ᵐ t ∂gammaMeasure a θ, t ≠ 0 := (withDensity_absolutelyContinuous ..).ae_le
+    (measure_eq_zero_iff_ae_notMem.mp (measure_singleton (μ := (volume : Measure ℝ)) 0))
+  filter_upwards [ae_nonneg_gammaMeasure (a : ℝ) θ, h0] with t ht hne
+  exact ne_of_gt (Real.toNNReal_pos.mpr (lt_of_le_of_ne ht hne.symm))
+
 private lemma gamma_product_transform {ι : Type*} [Fintype ι] (a d : ι → ℕ) (ha : ∀ i, 0 < a i)
     {θ : ℝ} (hθ : 0 < θ) (q : ℕ) :
     (∫⁻ x, (∏ i, (x i : ℝ≥0∞) ^ (d i)) * ltFactor q (∑ i, x i)
@@ -1321,11 +1082,7 @@ private lemma gamma_product_transform {ι : Type*} [Fintype ι] (a d : ι → �
       ENNReal.ofReal ((∏ i, ((a i).ascFactorial (d i) : ℝ)) * θ ^ (∑ i, a i) /
         (θ + q) ^ ((∑ i, a i) + ∑ i, d i)) := by
   let f (i : ι) (x : ℝ≥0) := (x : ℝ) ^ (d i) * exp (-(q:ℝ) * x)
-  have hp i : IsProbabilityMeasure (erlang (a i) θ) := by
-    rw [erlang, ite_eq_right (ha i).ne']
-    have hγ := isProbabilityMeasure_gammaMeasure (show 0 < (a i : ℝ) by exact_mod_cast ha i) hθ
-    exact (Measure.isProbabilityMeasure_map_iff (by fun_prop : AEMeasurable Real.toNNReal
-        (gammaMeasure (a i) θ))).mpr hγ
+  have hp i := erlang_prob (a i) hθ
   have hn i x : 0 ≤ f i x := by dsimp [f]; positivity
   have hi := Integrable.fintype_prod (fun i ↦ (erlang_pow_lap (ha i) hθ (d i) q).1)
   have he (x : ι → ℝ≥0) : (∏ i, (x i : ℝ≥0∞) ^ (d i)) * ltFactor q (∑ i, x i) =
@@ -1382,24 +1139,17 @@ private lemma exponential_tilt_eq {k n : ℕ} (c : Fin (k + 1) → ℕ) (hc : �
   have hμ := tiltedTotal_finite _ c (fun _ ↦ Nat.zero_lt_one) hθ
   have hν := tiltedTotal_finite (fun _ : Fin 1 ↦ k + 1) (fun _ ↦ n) (fun _ ↦ Nat.succ_pos _) hθ
   let ν := tiltedTotal (fun _ : Fin 1 ↦ k + 1) (fun _ ↦ n) θ
-  have hf : IsFiniteMeasure (ENNReal.ofReal C • ν) := ⟨by
-    rw [smul_apply, smul_eq_mul]; exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top _
-        _)⟩
+  have hf : IsFiniteMeasure (ENNReal.ofReal C • ν) := ν.smul_finite hC'
   change _ = ENNReal.ofReal C • ν
-  apply ext_laplace_nat; intro q
-  have heq : (∫⁻ t, ltFactor q t ∂tiltedTotal (fun _ ↦ 1) c θ) = ∫⁻ t,
-      ltFactor q t ∂(ENNReal.ofReal C • ν) := by
-    rw [tiltedTotal_lt _ c (fun _ ↦ Nat.zero_lt_one) hθ, lintegral_smul_measure, smul_eq_mul]
-    simp only [ν, tiltedTotal_lt _ _ (fun _ ↦ Nat.succ_pos _) hθ, Nat.one_ascFactorial, hc,
-      Finset.sum_const, nsmul_eq_mul, Finset.card_univ, Fintype.card_fin, mul_one,
-      Fin.prod_univ_one, ← ENNReal.ofReal_mul hC]
-    congr 1; dsimp [C]
-    have hdf : 0 < (k + 1).ascFactorial n := Nat.ascFactorial_pos _ _
-    field_simp [show ((k + 1).ascFactorial n : ℝ) ≠ 0 by exact_mod_cast hdf.ne']
-    simp [mul_comm]
-  have hme : Continuous (fun t : ℝ≥0 ↦ exp (-(q:ℝ) * t)) := by fun_prop
-  simpa only [integral_eq_lintegral_of_nonneg_ae (.of_forall fun _ ↦ (exp_pos _).le)
-      hme.aestronglyMeasurable, ltFactor] using congrArg ENNReal.toReal heq
+  refine ext_ltFactor fun q ↦ ?_
+  rw [tiltedTotal_lt _ c (fun _ ↦ Nat.zero_lt_one) hθ, lintegral_smul_measure, smul_eq_mul]
+  simp only [ν, tiltedTotal_lt _ _ (fun _ ↦ Nat.succ_pos _) hθ, Nat.one_ascFactorial, hc,
+    Finset.sum_const, nsmul_eq_mul, Finset.card_univ, Fintype.card_fin, mul_one,
+    Fin.prod_univ_one, ← ENNReal.ofReal_mul hC]
+  congr 1; dsimp [C]
+  have hdf : 0 < (k + 1).ascFactorial n := Nat.ascFactorial_pos _ _
+  field_simp [show ((k + 1).ascFactorial n : ℝ) ≠ 0 by exact_mod_cast hdf.ne']
+  simp [mul_comm]
 
 private lemma exponential_proportions_moment {k n : ℕ} (c : Fin (k + 1) → ℕ) (hc : ∑ i, c i = n)
     {θ : ℝ} (hθ : 0 < θ) :
@@ -1412,19 +1162,8 @@ private lemma exponential_proportions_moment {k n : ℕ} (c : Fin (k + 1) → �
   rw [tiltedTotal_integral _ _ _ f hf, lintegral_smul_measure, smul_eq_mul,
     tiltedTotal_integral _ _ _ f hf] at hH
   simp only [Fin.prod_univ_one, Fin.sum_univ_one] at hH
-  have hEr : IsProbabilityMeasure (erlang (k + 1) θ) := by
-    rw [erlang, ite_eq_right (Nat.succ_ne_zero k)]
-    exact (Measure.isProbabilityMeasure_map_iff (by fun_prop : AEMeasurable Real.toNNReal
-        (gammaMeasure (k + 1 : ℕ) θ))).mpr
-      (isProbabilityMeasure_gammaMeasure (by positivity) hθ)
-  have hpos : ∀ᵐ t ∂erlang (k + 1) θ, t ≠ 0 := by
-    rw [erlang, ite_eq_right (Nat.succ_ne_zero k), ae_map_iff (by fun_prop : AEMeasurable
-        Real.toNNReal (gammaMeasure (k + 1 : ℕ) θ)) (by measurability)]
-    have h0 : ∀ᵐ t ∂gammaMeasure ((k + 1 : ℕ) : ℝ) θ, t ≠ 0 :=
-      (withDensity_absolutelyContinuous ..).ae_le (measure_eq_zero_iff_ae_notMem.mp
-          (measure_singleton (μ := (volume : Measure ℝ)) 0))
-    filter_upwards [ae_nonneg_gammaMeasure ((k + 1 : ℕ):ℝ) θ, h0] with t ht hne
-    exact ne_of_gt (Real.toNNReal_pos.mpr (lt_of_le_of_ne ht hne.symm))
+  have hEr := erlang_prob (k + 1) hθ
+  have hpos := erlang_pos (k + 1) k.succ_pos θ
   have hI : (∫⁻ x : Fin 1 → ℝ≥0, (x 0 : ℝ≥0∞) ^ n * f (x 0) ∂Measure.pi (fun _ ↦ erlang (k + 1)
       θ)) = 1 := by
     have ha := (measurePreserving_eval (fun _ : Fin 1 ↦ erlang (k + 1) θ)
@@ -1582,21 +1321,6 @@ private lemma draw_pad {ι : Type*} [Fintype ι] [DecidableEq ι] {m : ℕ} (S :
   have hcard : (range (I w)).ncard = (range w).ncard := by rw [show I w = E ∘ w from rfl,
       range_comp, he.injOn.ncard_image]
   simp only [term, hcard]; split_ifs <;> simp [I, E, pad]
-
-private lemma erlang_prob (a : ℕ) {θ : ℝ} (hθ : 0 < θ) : IsProbabilityMeasure (erlang a θ) := by
-  rcases Nat.eq_zero_or_pos a with rfl | ha
-  · simp only [erlang, ite_true]; infer_instance
-  · rw [erlang, ite_eq_right ha.ne']; apply (Measure.isProbabilityMeasure_map_iff
-      (by fun_prop)).mpr
-    exact isProbabilityMeasure_gammaMeasure (by exact_mod_cast ha) hθ
-
-private lemma erlang_pos (a : ℕ) (ha : 0 < a) (θ : ℝ) : ∀ᵐ t ∂erlang a θ, t ≠ 0 := by
-  rw [erlang, ite_eq_right ha.ne', ae_map_iff (by fun_prop : AEMeasurable Real.toNNReal
-      (gammaMeasure a θ)) (by measurability)]
-  have h0 : ∀ᵐ t ∂gammaMeasure a θ, t ≠ 0 := (withDensity_absolutelyContinuous ..).ae_le
-    (measure_eq_zero_iff_ae_notMem.mp (measure_singleton (μ := (volume : Measure ℝ)) 0))
-  filter_upwards [ae_nonneg_gammaMeasure (a : ℝ) θ, h0] with t ht hne
-  exact ne_of_gt (Real.toNNReal_pos.mpr (lt_of_le_of_ne ht hne.symm))
 
 private lemma erlang_good_map {ι : Type*} [Fintype ι] [DecidableEq ι] (l : ι → ℕ) (hl : ∀ i,
     l i ≤ 1)
@@ -1777,9 +1501,8 @@ private lemma mixture_error {ι : Type*} [Fintype ι] (rates : ι → ℝ≥0) {
 private noncomputable def evalCells (n : ℕ) (μ : FiniteMeasure ℝ) (b : Fin n → Bool) := μ (cell n
     b)
 
-private lemma meas_evalCells (n : ℕ) : Measurable (evalCells n) := Measurable.of_eval fun b ↦
-  ((Measure.measurable_coe (measurable_bucket n (measurableSet_singleton b))).comp
-      measurable_subtype_coe).ennreal_toNNReal
+private lemma meas_evalCells (n : ℕ) : Measurable (evalCells n) :=
+  .of_eval fun b ↦ measurable_family_mass measurable_id (measurable_cell n b)
 
 -- Discarding partitions with a multiple hit costs at most the sum of squared cell intensities.
 private lemma mesh_compare {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -1816,18 +1539,13 @@ private lemma mesh_compare {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [I
     let K (b : Fin m → Bool) (ω : Ω) := transitionKernel (1 / 2) α s (L m ω b).toNNReal
     have hp b ω : IsProbabilityMeasure (K b ω) := isProbabilityMeasure_transitionKernel
         (by norm_num) ..
-    have hmK b : Measurable (K b) := (measurable_transition α s hs).comp ((by fun_prop :
-        Measurable Real.toNNReal).comp (hmL m b))
-    have hv := mass_vector_law h hs (cell m) (fun b ↦ measurable_bucket m (measurableSet_singleton
-        b))
-      (fun i j hij ↦ Disjoint.preimage _ (disjoint_singleton.mpr hij))
-    have hh (H : ((Fin m → Bool) → ℝ≥0) → ℝ≥0∞) (hm : Measurable H) :
+    have hh {H : ((Fin m → Bool) → ℝ≥0) → ℝ≥0∞} (hm : Measurable H) :
         (∫⁻ ω, H (evalCells m (F ω)) ∂P) = ∫⁻ ω, ∫⁻ v, H v ∂Measure.pi (fun b ↦ K b ω) ∂P := by
-      change P.map (fun ω ↦ evalCells m (F ω)) = P.bind (fun ω ↦ Measure.pi (fun b ↦ K b ω)) at hv
-      rw [← lintegral_map hm (show Measurable (fun ω ↦ evalCells m (F ω)) from (meas_evalCells
-          m).comp h.2.1), hv,
-        Measure.lintegral_bind (measurable_pi_kernel K hmK).aemeasurable hm.aemeasurable]
-    rw [hh _ (hf m), hh _ (hg m), ← lintegral_add_right _ (hmerr m)]
+      have hv := mass_vector_law h hs (cell m) (measurable_cell m)
+        (pairwise_disjoint_fiber _) .univ hm
+      simp only [preimage_univ, Measure.restrict_univ] at hv
+      exact hv
+    rw [hh (hf m), hh (hg m), ← lintegral_add_right _ (hmerr m)]
     apply lintegral_mono; intro ω
     have heq b : K b ω = (poissonMeasure (rates m ω b)).bind (fun l ↦ erlang l (clusterRate
         (1 / 2) α s)) := by
@@ -1842,8 +1560,10 @@ private lemma mesh_compare {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [I
 private noncomputable def normalFamily (μ : FiniteMeasure ℝ) : Measure ℝ := ((μ : Measure ℝ)
     univ)⁻¹ • (μ : Measure ℝ)
 
-private lemma normalFamily_le_one (μ : FiniteMeasure ℝ) : normalFamily μ univ ≤ 1 := by
-  rw [normalFamily, smul_apply, smul_eq_mul, mul_comm]; exact ENNReal.mul_inv_le_one _
+private instance finite_normalFamily (μ : FiniteMeasure ℝ) : IsFiniteMeasure (normalFamily μ) := by
+  constructor
+  rw [normalFamily, smul_apply, smul_eq_mul, mul_comm]
+  exact (ENNReal.mul_inv_le_one _).trans_lt ENNReal.one_lt_top
 
 private noncomputable def sampleValue (μ : FiniteMeasure ℝ) (n j : ℕ) : ℝ≥0∞ :=
   (Measure.pi fun _ : Fin n ↦ normalFamily μ) {a : Fin n → ℝ | (range a).ncard = j}
@@ -1852,17 +1572,10 @@ private lemma draw_cells_measure (M : FiniteMeasure ℝ) (n j m : ℕ) :
     draw n j (evalCells m M) = (Measure.pi fun _ : Fin n ↦ normalFamily M)
       {a : Fin n → ℝ | (range (bucket m ∘ a)).ncard = j} := by
   classical
-  have hν : IsFiniteMeasure (normalFamily M) := ⟨(normalFamily_le_one M).trans_lt
-      ENNReal.one_lt_top⟩
   let V := evalCells m M
   let D := {w : Fin n → (Fin m → Bool) | (range w).ncard = j}
-  have hb (b : Fin m → Bool) : MeasurableSet (cell m b) := measurable_bucket m
-      (measurableSet_singleton b)
   have hsum : ((∑ b, V b : ℝ≥0) : ℝ≥0∞) = (M : Measure ℝ) univ := by
-    have hu : (⋃ b, cell m b) = univ := by ext; simp [cell]
-    have hd : Pairwise fun i j ↦ Disjoint (cell m i) (cell m j) := fun i j hij ↦ Disjoint.preimage
-        _ (disjoint_singleton.mpr hij)
-    rw [← hu, measure_iUnion hd hb, tsum_fintype]; simp [V, evalCells]
+    simpa [V, evalCells] using sum_measure_cell (M : Measure ℝ) univ m
   have hme : Measurable (fun (a : Fin n → ℝ) (i : Fin n) ↦ bucket m (a i)) := Measurable.of_eval
       fun i ↦
     (measurable_bucket m).comp (measurable_pi_apply i)
@@ -1888,8 +1601,6 @@ private lemma draw_cells_measure (M : FiniteMeasure ℝ) (n j m : ℕ) :
 
 private lemma sampleValue_limit (M : FiniteMeasure ℝ) (n j : ℕ) :
     Filter.Tendsto (fun m ↦ draw n j (evalCells m M)) Filter.atTop (𝓝 (sampleValue M n j)) := by
-  have hν : IsFiniteMeasure (normalFamily M) := ⟨(normalFamily_le_one M).trans_lt
-      ENNReal.one_lt_top⟩
   simpa only [draw_cells_measure, sampleValue] using sample_mesh_limit (n := n) (j := j)
       (Measure.pi fun _ : Fin n ↦ normalFamily M)
 
@@ -1934,8 +1645,6 @@ private lemma sampleValue_of_zero_mass (M : FiniteMeasure ℝ) (hM : ¬0 < M.mas
   have hz : (M : Measure ℝ) univ = 0 := by
     change ((M : Measure ℝ) univ).toNNReal = 0 at h0
     simpa only [ENNReal.toNNReal_eq_zero_iff, measure_ne_top, or_false] using h0
-  have hnu : IsFiniteMeasure (normalFamily M) := ⟨(normalFamily_le_one M).trans_lt
-      ENNReal.one_lt_top⟩
   have hp : normalFamily M univ = 0 := by simp [normalFamily, smul_apply, smul_eq_mul, hz]
   apply nonpos_iff_eq_zero.mp
   apply (measure_mono (subset_univ _)).trans
@@ -1953,9 +1662,7 @@ private theorem sample_law {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [I
   let Q := cond P {ω | 0 < N ω}
   let f ω := sampleValue (F ω) n j
   let g ω := occupancyCoeff n j (N ω)
-  have hmass : Measurable (fun ω ↦ (F ω).mass) :=
-    ((Measure.measurable_coe MeasurableSet.univ).comp (measurable_subtype_coe.comp
-        h.2.1)).ennreal_toNNReal
+  have hmass : Measurable (fun ω ↦ (F ω).mass) := measurable_family_mass h.2.1 .univ
   have hA : MeasurableSet A := measurableSet_lt measurable_const hmass
   have h1 : (∫⁻ ω in A, f ω ∂P) = ∫⁻ ω, f ω ∂P := by
     rw [← lintegral_indicator hA]; apply lintegral_congr; intro ω; by_cases ha : ω ∈ A
