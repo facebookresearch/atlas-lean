@@ -54,42 +54,44 @@ example : uniformMachinesWeightedCompletionDec 2
 -- The empty bit string encodes no instance.
 example : uniformMachinesWeightedCompletionDec 2 [] = false := rfl
 
-/-! ### The verifier on encoded certificates -/
+/-! ### The check on decoded certificates -/
 
 -- Two jobs of length `3` and weight `1` on a machine of speed `3/2`, next to a machine of speed
 -- `1`. Run back to back on the first machine they complete at times `2` and `4`, so their total
--- weighted completion time is `6`. The certificate has scale `L = 3 · 1`, scale factors `2` and
--- `3`, and rows `(machine, start, length, weight, suffix sum)` with terms `6` and `12`.
+-- weighted completion time is `6`. The certificate has rows `(machine, start)` with the starts `0`
+-- and `3` in processing units. Over the denominator `L = 3 · 1` the first machine has scale factor
+-- `2`, and the jobs add the terms `6` and `12`.
 
 -- The schedule passes at its exact budget `6`.
-example : checkRaw 2
-    (bitEncode ((([3, 3], [(3, 2), (1, 1)], 6), [1, 1]) :
-      UniformMachinesWeightedCompletionInstance))
-    (bitEncode ((3, [2, 3], [(0, 0, 3, 1, 18), (0, 3, 3, 1, 12)]) :
-      ℕ × List ℕ × List (ℕ × ℕ × ℕ × ℕ × ℕ))) = true := by
+example : check 2 ((([3, 3], [(3, 2), (1, 1)], 6), [1, 1]), [(0, 0), (0, 3)]) = true := by
   decide +kernel
 
 -- The same certificate fails the budget `5`.
-example : checkRaw 2
-    (bitEncode ((([3, 3], [(3, 2), (1, 1)], 5), [1, 1]) :
-      UniformMachinesWeightedCompletionInstance))
-    (bitEncode ((3, [2, 3], [(0, 0, 3, 1, 18), (0, 3, 3, 1, 12)]) :
-      ℕ × List ℕ × List (ℕ × ℕ × ℕ × ℕ × ℕ))) = false := by
+example : check 2 ((([3, 3], [(3, 2), (1, 1)], 5), [1, 1]), [(0, 0), (0, 3)]) = false := by
   decide +kernel
 
--- Starting the second job at `1` overlaps the first job; the suffix sums `14` and `8` are
--- recomputed for the new start and fit the budget, but the rows overlap.
-example : checkRaw 2
-    (bitEncode ((([3, 3], [(3, 2), (1, 1)], 6), [1, 1]) :
-      UniformMachinesWeightedCompletionInstance))
-    (bitEncode ((3, [2, 3], [(0, 0, 3, 1, 14), (0, 1, 3, 1, 8)]) :
-      ℕ × List ℕ × List (ℕ × ℕ × ℕ × ℕ × ℕ))) = false := by
+-- Starting the second job at `1` overlaps the first job; the terms `6` and `8` fit the budget, but
+-- the jobs overlap.
+example : check 2 ((([3, 3], [(3, 2), (1, 1)], 6), [1, 1]), [(0, 0), (0, 1)]) = false := by
   decide +kernel
 
--- A certificate that decodes to nothing fails.
-example : checkRaw 2
-    (bitEncode ((([3, 3], [(3, 2), (1, 1)], 6), [1, 1]) :
-      UniformMachinesWeightedCompletionInstance)) [true] = false := by
+-- Running the second job at time `0` on the second machine, which has scale factor `3`, passes at
+-- the budget `5`: the jobs complete at times `2` and `3`.
+example : check 2 ((([3, 3], [(3, 2), (1, 1)], 5), [1, 1]), [(0, 0), (1, 0)]) = true := by
   decide +kernel
+
+-- There is no third machine.
+example : check 2 ((([3, 3], [(3, 2), (1, 1)], 6), [1, 1]), [(0, 0), (2, 0)]) = false := by
+  decide +kernel
+
+-- The passing certificate shows that the encoded instance is a yes-instance.
+example : uniformMachinesWeightedCompletionDec 2
+    (bitEncode ((([3, 3], [(3, 2), (1, 1)], 6), [1, 1]) :
+      UniformMachinesWeightedCompletionInstance)) = true := by
+  simp only [uniformMachinesWeightedCompletionDec, bitDecode_bitEncode, decide_eq_true_eq]
+  exact check_sound _ [(0, 0), (0, 3)] (by decide +kernel)
+
+-- The bit string `[true]` decodes to no certificate.
+example : bitDecode (α := List (ℕ × ℕ)) [true] = none := by decide
 
 end CSLibExtTest.Complexity.NPComplete.UniformMachinesWeightedCompletionMemNP
