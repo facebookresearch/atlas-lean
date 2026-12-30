@@ -22,16 +22,15 @@ For comparison, these are the second and third conditions in [Strongly type n](s
 
 ## Proof depends on
 
-- [Atiyah–Hirzebruch spectral sequence](../../spectral-sequences/atiyah-hirzebruch-spectral-sequence.md), for the construction; that page computes unreduced cohomology through $X_+$.
-- [Convergence and extensions](../../../../CategoryTheory/homological-algebra/spectral-sequences/convergence-and-extensions.md)
+- [Counting the rank of Morava cohomology over one period](morava-cohomology-rank-in-one-period.md)
 - [The cellular chain complex of a CW complex](../../homology-cohomology/cellular-chain-complex.md)
 - [Morava K-theory](../morava-k-theory.md), for the coefficient grading and graded-field property.
 - [Milnor dual Steenrod algebra](../../stable-homotopy-theory/steenrod-algebra-and-adams-spectral-sequence/milnor-dual-steenrod-algebra.md), for the degree of $\tau_n$.
 
 ## Expansion
 
-- Establish the reduced form of the Atiyah–Hirzebruch spectral sequence for ordinary cohomology and for $K(n)$ alike, or the splitting of the spectral sequence for $X_+$ into that of the base point and a complementary summand: for the suspension spectrum of the based finite CW complex $X$, a spectral sequence with $E_2^{s,t}=\widetilde H^s(X;K(n)^t(\mathrm{pt}))$, differentials $d_r$ of bidegree $(r,1-r)$ and abutment $\widetilde K(n)^{s+t}(X)$. Ravenel states the spectral sequence for a space or a connective spectrum (Theorem A.3.7(b), p. 136) and builds the homology and cohomology of a spectrum from the reduced groups of its spaces (§5.1, p. 48).
+Check the source for the stunting indices and the use of reduced cohomology. Apply the one-period count to the interval from $2$ to $2p^n$. Its width is $2(p^n-1)$, one less than the degree of $Q_n$.
 
 ## Sources
 
-- D. C. Ravenel, [*Nilpotence and Periodicity in Stable Homotopy Theory*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Annals of Mathematics Studies 128, Princeton University Press, 1992, proof of Lemma 6.2.6, pp. 63–64, for both assertions at odd primes; Definition 6.2.3(b,c) and the paragraph following it, p. 62, for the conditions and the interpretation of the rank equality. See also the opening of Chapter 6 for $n>0$, §5.1, pp. 47–48, for suspension spectra and the reduced groups of a spectrum, §6.2, pp. 60–61, for $Q_n$ and its degree, Proposition 1.5.2(iii), p. 8, for the coefficients, and Theorem A.3.7(b), p. 136, for the spectral sequence of a space or connective spectrum. Page numbers refer to the author's posted PDF dated 17 November 2026.
+- D. C. Ravenel, *Nilpotence and Periodicity in Stable Homotopy Theory*, Annals of Mathematics Studies 128, Princeton University Press, 1992.
