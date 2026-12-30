@@ -10,11 +10,7 @@ module
 
 public import Mathlib.GroupTheory.ResiduallyFinite
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.Algebra.Algebra.ZMod
-import Mathlib.RingTheory.Henselian
-import Mathlib.RingTheory.Ideal.NatInt
-import Mathlib.RingTheory.RegularLocalRing.Defs
-import Mathlib.RingTheory.SimpleRing.Principal
+import Mathlib.GroupTheory.FiniteAbelian.Basic
 import MathlibExt.RingTheory.Jacobson.CharZeroFiniteType
 
 @[expose] public section
@@ -28,105 +24,15 @@ Records Malcev's residual finiteness theorem for finitely generated linear group
 
 namespace MathlibExt.GroupTheory.LinearGroupFinitenessWanted
 
-private theorem finite_of_finiteType_int {F : Type*} [Field F] [Algebra ℤ F]
+private theorem finite_of_finiteType_int {F : Type*} [Field F] [hF : Algebra ℤ F]
     [Algebra.FiniteType ℤ F] : Finite F := by
-  have hfin := finite_of_finite_type_of_isJacobsonRing ℤ F
-  have := hfin
-  have hInt : Algebra.IsIntegral ℤ F := Algebra.IsIntegral.of_finite ℤ F
-  have hmax : (RingHom.ker (algebraMap ℤ F)).IsMaximal :=
-    Algebra.ker_algebraMap_isMaximal_of_isIntegral ℤ F
-  have hker : RingHom.ker (algebraMap ℤ F) ≠ ⊥ :=
-    Ring.ne_bot_of_isMaximal_of_not_isField hmax Int.not_isField
-  have := IsPrincipalIdealRing.principal (RingHom.ker (algebraMap ℤ F))
-  have hspan : ℤ ∙ Submodule.IsPrincipal.generator (RingHom.ker (algebraMap ℤ F)) =
-      RingHom.ker (algebraMap ℤ F) :=
-    Submodule.IsPrincipal.span_singleton_generator _
-  have hg0 : Submodule.IsPrincipal.generator (RingHom.ker (algebraMap ℤ F)) ≠ 0 := by
-    intro h0
-    apply hker
-    rw [← hspan, h0]
-    exact (Submodule.span_singleton_eq_bot).mpr rfl
-  have hmpos : 0 < (Submodule.IsPrincipal.generator (RingHom.ker (algebraMap ℤ F))).natAbs :=
-    Int.natAbs_pos.mpr hg0
-  have : CharP F (Submodule.IsPrincipal.generator (RingHom.ker (algebraMap ℤ F))).natAbs :=
-    ⟨fun x => by
-      constructor
-      · intro hx
-        have h1 : algebraMap ℤ F ((x : ℕ) : ℤ) = 0 := by
-          rw [map_natCast]
-          exact hx
-        have hmem : ((x : ℕ) : ℤ) ∈ RingHom.ker (algebraMap ℤ F) :=
-          RingHom.mem_ker.mpr h1
-        rw [← hspan] at hmem
-        have hmem2 : ((x : ℕ) : ℤ) ∈
-            Ideal.span ({Submodule.IsPrincipal.generator (RingHom.ker (algebraMap ℤ F))} : Set ℤ) :=
-          hmem
-        rw [Ideal.mem_span_singleton] at hmem2
-        have h2 : (((Submodule.IsPrincipal.generator (RingHom.ker (algebraMap ℤ F))).natAbs : ℕ) :
-            ℤ) ∣
-            ((x : ℕ) : ℤ) :=
-          dvd_trans Int.natAbs_dvd_self hmem2
-        exact Int.natCast_dvd_natCast.mp h2
-      · intro hdvd
-        have h2 : (((Submodule.IsPrincipal.generator (RingHom.ker (algebraMap ℤ F))).natAbs : ℕ) :
-            ℤ) ∣
-            ((x : ℕ) : ℤ) :=
-          Int.natCast_dvd_natCast.mpr hdvd
-        have h3 : Submodule.IsPrincipal.generator (RingHom.ker (algebraMap ℤ F)) ∣ ((x : ℕ) : ℤ) :=
-          dvd_trans (Int.dvd_natAbs.mpr (dvd_refl _)) h2
-        have hmem : ((x : ℕ) : ℤ) ∈ RingHom.ker (algebraMap ℤ F) := by
-          rw [← hspan]
-          change ((x : ℕ) : ℤ) ∈ Ideal.span _
-          rw [Ideal.mem_span_singleton]
-          exact h3
-        have h4 := RingHom.mem_ker.mp hmem
-        rwa [map_natCast] at h4⟩
-  let := ZMod.algebra F (Submodule.IsPrincipal.generator (RingHom.ker (algebraMap ℤ F))).natAbs
-  have hFT : Algebra.FiniteType ℤ F := inferInstance
-  have hFT' : (algebraMap ℤ F).FiniteType := RingHom.finiteType_algebraMap.mpr hFT
-  have hcomp : (algebraMap (ZMod (Submodule.IsPrincipal.generator
-      (RingHom.ker (algebraMap ℤ F))).natAbs) F).comp
-      (algebraMap ℤ (ZMod (Submodule.IsPrincipal.generator (RingHom.ker (algebraMap ℤ F))).natAbs))
-          =
-      algebraMap ℤ F :=
-    Subsingleton.elim _ _
-  have h2 : ((algebraMap (ZMod (Submodule.IsPrincipal.generator
-      (RingHom.ker (algebraMap ℤ F))).natAbs) F).comp
-      (algebraMap ℤ (ZMod (Submodule.IsPrincipal.generator
-          (RingHom.ker (algebraMap ℤ F))).natAbs))).FiniteType := by
-    rw [hcomp]
-    exact hFT'
-  have hFTZ : Algebra.FiniteType (ZMod
-      (Submodule.IsPrincipal.generator (RingHom.ker (algebraMap ℤ F))).natAbs) F :=
-    RingHom.finiteType_algebraMap.mp (RingHom.FiniteType.of_comp_finiteType h2)
-  have hInt2 : Algebra.IsIntegral
-      (ZMod (Submodule.IsPrincipal.generator (RingHom.ker (algebraMap ℤ F))).natAbs) F := by
-    rw [Algebra.isIntegral_def]
-    intro x
-    obtain ⟨P, hPm, hP0⟩ := (Algebra.isIntegral_def.mp hInt) x
-    refine ⟨P.map (Int.castRingHom (ZMod
-        (Submodule.IsPrincipal.generator (RingHom.ker (algebraMap ℤ F))).natAbs)), hPm.map _, ?_⟩
-    rw [Polynomial.eval₂_map]
-    have hc : ((algebraMap (ZMod (Submodule.IsPrincipal.generator
-        (RingHom.ker (algebraMap ℤ F))).natAbs) F).comp
-        (Int.castRingHom (ZMod (Submodule.IsPrincipal.generator
-            (RingHom.ker (algebraMap ℤ F))).natAbs))) =
-        algebraMap ℤ F :=
-      Subsingleton.elim _ _
-    rw [hc, ← Polynomial.aeval_def]
-    exact hP0
-  have hfin2 : Module.Finite (ZMod
-      (Submodule.IsPrincipal.generator (RingHom.ker (algebraMap ℤ F))).natAbs) F :=
-    Algebra.finite_iff_isIntegral_and_finiteType.mpr ⟨hInt2, hFTZ⟩
-  have hNZ : NeZero (Submodule.IsPrincipal.generator (RingHom.ker (algebraMap ℤ F))).natAbs :=
-    ⟨hmpos.ne'⟩
-  have : Finite (ZMod (Submodule.IsPrincipal.generator (RingHom.ker (algebraMap ℤ F))).natAbs) :=
-    inferInstance
-  have : Module.Finite (ZMod (Submodule.IsPrincipal.generator
-      (RingHom.ker (algebraMap ℤ F))).natAbs) F :=
-    hfin2
-  exact Module.finite_of_finite (ZMod
-      (Submodule.IsPrincipal.generator (RingHom.ker (algebraMap ℤ F))).natAbs)
+  obtain rfl : hF = Ring.toIntAlgebra F := Subsingleton.elim _ _
+  have := finite_of_finite_type_of_isJacobsonRing ℤ F
+  obtain ⟨n, hn, hn0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
+    (Ring.ne_bot_of_isMaximal_of_not_isField
+      (Algebra.ker_algebraMap_isMaximal_of_isIntegral ℤ F) Int.not_isField)
+  refine Module.finite_of_fg_torsion F fun {x} => ⟨⟨n, mem_nonZeroDivisors_of_ne_zero hn0⟩, ?_⟩
+  rw [Submonoid.smul_def, Algebra.smul_def, RingHom.mem_ker.mp hn, zero_mul]
 
 /--
 **Malcev's theorem on linear groups.** Let $K$ be a field and $n$ a natural number. Every finitely
@@ -285,21 +191,9 @@ theorem malcev_residuallyFinite
         exact hcon ⟨J, hJ, hJmem⟩)
     exact hx'
   have := hmax
-  have := Ideal.Quotient.field m
-  have hFTQ : Algebra.FiniteType ℤ (↥R ⧸ m) := by
-    have h1 : (algebraMap ℤ ↥R).FiniteType := RingHom.finiteType_algebraMap.mpr hFT
-    have h2 : (Ideal.Quotient.mk m).FiniteType :=
-      RingHom.FiniteType.of_surjective _ Ideal.Quotient.mk_surjective
-    have hcomp : (Ideal.Quotient.mk m).comp (algebraMap ℤ ↥R) = algebraMap ℤ (↥R ⧸ m) :=
-      Subsingleton.elim _ _
-    have h3 : ((Ideal.Quotient.mk m).comp (algebraMap ℤ ↥R)).FiniteType :=
-      RingHom.FiniteType.comp h2 h1
-    rw [hcomp] at h3
-    exact RingHom.finiteType_algebraMap.mp h3
-  have hFin : Finite (↥R ⧸ m) :=
-    @finite_of_finiteType_int _ (Ideal.Quotient.field m)
-      (Ideal.Quotient.algebra ℤ) hFTQ
-  have := hFin
+  have : Finite (↥R ⧸ m) :=
+    let := Ideal.Quotient.field m
+    finite_of_finiteType_int
   have : Finite (Matrix (Fin n) (Fin n) (↥R ⧸ m)) := Pi.finite
   refine ⟨Matrix.GeneralLinearGroup (Fin n) (↥R ⧸ m), inferInstance, inferInstance,
     ((Ideal.Quotient.mk m).mapMatrix.toMonoidHom.comp liftToMatricesOverR).toHomUnits, ?_⟩
