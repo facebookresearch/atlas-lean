@@ -66,7 +66,7 @@ theorem chernWeilClass_eq_zero_of_isFlat {r : ℕ} {B : SmoothComplexBundle n M 
     {D : SmoothConnection B} (hD : IsFlat B D) (C : SmoothConnection B) (q : ℕ)
     (P : ChernWeilFormSource B C q) : chernWeilClass B P = 0 := by
   let Q : ChernWeilFormSource B D q := ⟨0, fun i x hx v ↦ by
-    rw [chernWeilValue_of_flat B D hD (q + 1) q.succ_pos i x hx]
+    rw [chernWeilValue_of_flat B D (q + 1) q.succ_pos i x (hD i x hx)]
     rfl⟩
   exact (native_chernWeil_class_independence B C D q P Q).trans (map_zero _)
 

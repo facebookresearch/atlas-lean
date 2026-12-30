@@ -38,5 +38,5 @@ example (h : IsFlat B C) : (native_connection_chernWeil_form B C q).form = 0 := 
   intro v
   have hx := B.core.mem_baseSet_at x.val
   have he := (native_connection_chernWeil_form B C q).normalized _ _ hx v
-  rw [chernWeilValue_of_flat B C h _ (Nat.succ_pos q) _ _ hx] at he
+  rw [chernWeilValue_of_flat B C (q + 1) (Nat.succ_pos q) _ _ (h _ _ hx)] at he
   exact he

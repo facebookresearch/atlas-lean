@@ -89,25 +89,31 @@ theorem map_chernWeilSum {V R S : Type*} [CommRing R] [CommRing S] (φ : R →+*
   simp [chernWeilSum, map_sum, map_mul, map_prod, map_intCast]
 
 omit [IsManifold 𝓘(ℝ, Coordinates n) ∞ M] [IsManifold 𝓘(ℂ, Coordinates n) ∞ M] in
-/-- A flat actual connection makes every positive-degree principal-minor term zero. -/
-theorem curvatureMinorValue_of_flat (C : SmoothConnection B) (hC : IsFlat B C)
-    (j : ℕ) (hj : 0 < j) (i : Fin B.count) (x : M) (hx : x ∈ B.core.baseSet i)
+/-- If the curvature of the actual connection vanishes at `x` in the frame `i`, every
+positive-degree principal-minor term there is zero. A flat connection (`h : IsFlat B C`) at a
+point `hx : x ∈ B.core.baseSet i` of the frame domain is the special case `h i x hx`. -/
+theorem curvatureMinorValue_of_flat (C : SmoothConnection B)
+    (j : ℕ) (hj : 0 < j) (i : Fin B.count) (x : M)
+    (hC : ∀ u v, curvatureValue B C.value i x u v = 0)
     (v : Fin (2 * j) → Coordinates n) (f : Fin j ↪ Fin r)
     (τ : Equiv.Perm (Fin j)) (σ : Equiv.Perm (Fin (2 * j))) :
     curvatureMinorValue B C j i x v f τ σ = 0 := by
   have hp : (∏ m : Fin j, curvatureValue B C.value i x
       (v (σ (pairFirst m))) (v (σ (pairSecond m))) (f m) (f (τ m))) = 0 := by
     apply Finset.prod_eq_zero (Finset.mem_univ (⟨0, hj⟩ : Fin j))
-    rw [hC i x hx]
+    rw [hC]
     rfl
   simp only [curvatureMinorValue, hp, mul_zero]
 
 omit [IsManifold 𝓘(ℝ, Coordinates n) ∞ M] [IsManifold 𝓘(ℂ, Coordinates n) ∞ M] in
-/-- Flatness annihilates every actual positive Chern--Weil coefficient. -/
-theorem chernWeilValue_of_flat (C : SmoothConnection B) (hC : IsFlat B C)
-    (j : ℕ) (hj : 0 < j) (i : Fin B.count) (x : M) (hx : x ∈ B.core.baseSet i)
+/-- Vanishing of the curvature at `x` in the frame `i` annihilates every actual positive
+Chern--Weil coefficient there. A flat connection (`h : IsFlat B C`) at a point
+`hx : x ∈ B.core.baseSet i` of the frame domain is the special case `h i x hx`. -/
+theorem chernWeilValue_of_flat (C : SmoothConnection B)
+    (j : ℕ) (hj : 0 < j) (i : Fin B.count) (x : M)
+    (hC : ∀ u v, curvatureValue B C.value i x u v = 0)
     (v : Fin (2 * j) → Coordinates n) : chernWeilValue B C j i x v = 0 := by
-  simp only [chernWeilValue, curvatureMinorValue_of_flat B C hC j hj i x hx,
+  simp only [chernWeilValue, curvatureMinorValue_of_flat B C j hj i x hC,
     Finset.sum_const_zero, mul_zero]
 
 /-- The native de Rham carrier in the actual even degree 2(q+1). -/
@@ -152,8 +158,8 @@ theorem allPositiveDeRhamChernZero_of_flat [ExteriorTheory ℝ (Coordinates n) M
     apply ContinuousAlternatingMap.ext
     intro v
     have he := (S q).normalized (B.core.indexAt x.val) x.val (B.core.mem_baseSet_at x.val) v
-    rw [chernWeilValue_of_flat B C hC (q + 1) (Nat.succ_pos q)
-      (B.core.indexAt x.val) x.val (B.core.mem_baseSet_at x.val)] at he
+    rw [chernWeilValue_of_flat B C (q + 1) (Nat.succ_pos q)
+      (B.core.indexAt x.val) x.val (hC _ _ (B.core.mem_baseSet_at x.val))] at he
     simpa using he
   simp only [chernWeilClass, hz, map_zero]
 
