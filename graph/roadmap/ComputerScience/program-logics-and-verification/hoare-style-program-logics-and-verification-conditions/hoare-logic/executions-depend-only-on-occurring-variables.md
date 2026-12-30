@@ -16,12 +16,12 @@ A terminating execution changes only the assigned variables, and two stores that
 ## Proof depends on
 
 - [Executions of while programs over a first-order structure](executions-of-while-programs-over-a-structure.md)
+- [The value of a term depends only on its variables](../../../../Logic/first-order-logic/first-order-syntax/value-of-a-term-depends-only-on-its-variables.md), for the value of an assigned term in two stores that agree on its variables
+- [Truth depends only on the free variables](../../../../Logic/first-order-logic/first-order-syntax/realize-congr.md), for the truth of a guard in two stores that agree on its free variables
 
 ## Expansion
 
-- Part 1, by induction on the execution.
-- The values of a term and of a formula in a store depend only on the values of the variables that occur in the term or occur free in the formula.
-- Part 2, by induction on the execution, for a fixed set $X$ and all stores $s'$.
+- A published source that states part 1.
 
 ## Sources
 
