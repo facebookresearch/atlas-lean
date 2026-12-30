@@ -163,9 +163,12 @@ def taxonomy_text(taxonomy: dict) -> str:
 
 
 class Fixture:
-    """A repository of a few files, with copies of the real scripts, committed."""
+    """A repository of a few files, with copies of the real scripts, committed. A test that makes one reads nothing else
+    committed: CI leaves it out of a push that touches no tool (ci.yml, `Test the slow graph scripts`)."""
 
     def __init__(self, case: unittest.TestCase) -> None:
+        if os.environ.get("ATLAS_TOOL_TESTS") == "skip":
+            case.skipTest("no tool changed (ATLAS_TOOL_TESTS=skip)")
         self.root = Path(tempfile.mkdtemp(prefix="regroup-fixture-")).resolve()
         case.addCleanup(shutil.rmtree, self.root, True)
         for name in COPIED:
@@ -556,32 +559,6 @@ class Parts(unittest.TestCase):
             regroup.plan("nest", "Algebra/polynomials/topic-a", options(entries=["poly-a1.md"], title="X"))
         self.assertIn("a card", str(raised.exception))
 
-    @unittest.skipUnless((ROOT / "graph" / "taxonomy.json").is_file(), "this checkout has no graph/taxonomy.json")
-    def test_taxonomy_edits_keep_every_other_line(self) -> None:
-        # On the checkout's own taxonomy core, as it is written.
-        text = (ROOT / "graph" / "taxonomy.json").read_text(encoding="utf-8")
-        taxonomy = json.loads(text)
-        subject, spec = next((subject, spec) for subject, entry in taxonomy["subjects"].items()
-                             for spec in entry["fields"] if not spec["subfields"])
-        sub = {"slug": "zz-new", "title": "New", "description": "New."}
-        edited = regroup.with_subfield(text, subject, spec["slug"], sub)
-        self.assertEqual(len(edited.split("\n")), len(text.split("\n")) + 2)
-        subject, spec = next((subject, spec) for subject, entry in taxonomy["subjects"].items()
-                             for spec in entry["fields"] if spec["subfields"])
-        edited = regroup.with_subfield(text, subject, spec["slug"], sub)
-        self.assertEqual(len(edited.split("\n")), len(text.split("\n")) + 1)
-        # A subfield's subfields at depth 3, then 4: each time only the line of its depth-2 ancestor changes.
-        subject, spec, sub2 = next((subject, spec, sub2) for subject, entry in taxonomy["subjects"].items()
-                                   for spec in entry["fields"] for sub2 in spec["subfields"])
-        deeper = regroup.with_subfield(text, subject, f"{spec['slug']}/{sub2['slug']}", sub)
-        self.assertEqual(len(deeper.split("\n")), len(text.split("\n")))
-        self.assertEqual(sum(a != b for a, b in zip(text.split("\n"), deeper.split("\n"))), 1)
-        deepest = regroup.with_subfield(deeper, subject, f"{spec['slug']}/{sub2['slug']}/zz-new",
-                                        {"slug": "zz-newer", "title": "Newer", "description": ""})
-        self.assertEqual(sum(a != b for a, b in zip(text.split("\n"), deepest.split("\n"))), 1)
-        levels = dict(wiki.taxonomy_folders(json.loads(deepest)["subjects"][subject]["fields"]))
-        self.assertIn(f"{spec['slug']}/{sub2['slug']}/zz-new/zz-newer", levels)
-
     def outside(self, data: bytes) -> Path:
         """A file holding *data* outside the fixture's checkout."""
         folder = Path(tempfile.mkdtemp(prefix="regroup-outside-")).resolve()
@@ -645,6 +622,34 @@ class Parts(unittest.TestCase):
         row.symlink_to(outside)
         self.assertEqual(regroup.moved_rows_problems(Namespace(moved=[(page, page, article_id)])),
                          [f"{page}: the file of its row ({article_id}) is a symbolic link, which the sync refuses"])
+
+
+class CommittedTaxonomy(unittest.TestCase):
+    @unittest.skipUnless((ROOT / "graph" / "taxonomy.json").is_file(), "this checkout has no graph/taxonomy.json")
+    def test_taxonomy_edits_keep_every_other_line(self) -> None:
+        # On the checkout's own taxonomy core, as it is written.
+        text = (ROOT / "graph" / "taxonomy.json").read_text(encoding="utf-8")
+        taxonomy = json.loads(text)
+        subject, spec = next((subject, spec) for subject, entry in taxonomy["subjects"].items()
+                             for spec in entry["fields"] if not spec["subfields"])
+        sub = {"slug": "zz-new", "title": "New", "description": "New."}
+        edited = regroup.with_subfield(text, subject, spec["slug"], sub)
+        self.assertEqual(len(edited.split("\n")), len(text.split("\n")) + 2)
+        subject, spec = next((subject, spec) for subject, entry in taxonomy["subjects"].items()
+                             for spec in entry["fields"] if spec["subfields"])
+        edited = regroup.with_subfield(text, subject, spec["slug"], sub)
+        self.assertEqual(len(edited.split("\n")), len(text.split("\n")) + 1)
+        # A subfield's subfields at depth 3, then 4: each time only the line of its depth-2 ancestor changes.
+        subject, spec, sub2 = next((subject, spec, sub2) for subject, entry in taxonomy["subjects"].items()
+                                   for spec in entry["fields"] for sub2 in spec["subfields"])
+        deeper = regroup.with_subfield(text, subject, f"{spec['slug']}/{sub2['slug']}", sub)
+        self.assertEqual(len(deeper.split("\n")), len(text.split("\n")))
+        self.assertEqual(sum(a != b for a, b in zip(text.split("\n"), deeper.split("\n"))), 1)
+        deepest = regroup.with_subfield(deeper, subject, f"{spec['slug']}/{sub2['slug']}/zz-new",
+                                        {"slug": "zz-newer", "title": "Newer", "description": ""})
+        self.assertEqual(sum(a != b for a, b in zip(text.split("\n"), deepest.split("\n"))), 1)
+        levels = dict(wiki.taxonomy_folders(json.loads(deepest)["subjects"][subject]["fields"]))
+        self.assertIn(f"{spec['slug']}/{sub2['slug']}/zz-new/zz-newer", levels)
 
 
 @unittest.skipUnless(shutil.which("git") and shutil.which("grep"), "git and grep are needed")
@@ -1500,7 +1505,7 @@ class SavesDuringTheRun(unittest.TestCase):
                 self.assertIn("links to what this moves; read-backs keep their bytes", result.stdout)
                 self.assertEqual(fixture.read(card), text)
                 trees.append(fixture.graph_files("Algebra/groups/big-topic/nested/README.md"))
-        self.assertEqual(trees[0], trees[1])
+        self.assertEqual(trees[:1], trees[1:])
 
 
 @unittest.skipUnless(shutil.which("git"), "git is needed")

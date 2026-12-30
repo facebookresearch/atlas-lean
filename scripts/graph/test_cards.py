@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import contextlib
 import copy
+import functools
 import hashlib
 import importlib.util
 import io
@@ -30,6 +31,9 @@ from scripts.graph import generate_wiki as wiki
 THEOREM = {"kind": "theorem", "status": "formalized"}
 DEFINITION = {"kind": "def", "status": "formalized"}
 COMMIT = "c7df2d47c165e81f305e67eb4263db54d516aae9"
+# A test that reads nothing committed but the tools, on a wiki of its own making: CI leaves it out of a push that
+# touches no tool (ci.yml, `Test the slow graph scripts`).
+tool_test = unittest.skipIf(os.environ.get("ATLAS_TOOL_TESTS") == "skip", "no tool changed (ATLAS_TOOL_TESTS=skip)")
 
 
 def af(number: int) -> str:
@@ -123,6 +127,7 @@ def site_index(hook) -> dict:
     return {"schema": hook.INDEX_SCHEMA, "nodes": entries}
 
 
+@tool_test
 class Vault(unittest.TestCase):
     """A small graph/ the scripts' paths point into, laid out as lean-facts leaves the build's checkout."""
 
@@ -5984,6 +5989,7 @@ class History:
         return True
 
 
+@tool_test
 class FragmentOrder(unittest.TestCase):
     """A seeded property test of the fragment guard (card_moves.guard) against the checks and the resolver: for
     generated valid histories, each split into fragments, published ones (the base's) and new ones, in which the guard
@@ -6540,6 +6546,7 @@ class ChronologyControls(unittest.TestCase):
         self.assertEqual(len(card_moves.guard([one, two, three], part[:2], {part[2]}, cards.LiveFolders())), 3)
 
 
+@tool_test
 class OccupancyEpochs(unittest.TestCase):
     """The route of an old folder address against a hand-written oracle, when the address had more than one holder: a
     folder that a row moved through it, and folders no article was, which a page's visit made and its leaving
@@ -6946,6 +6953,12 @@ class Layouts(Vault):
                 self.assertIn("holds rows both", errors.getvalue())
 
 
+@functools.cache
+def committed() -> dict[Path, dict]:
+    """The checkout's own annotations, read once for the tests below."""
+    return cards.read_annotations()
+
+
 class RealLinks(unittest.TestCase):
     """On the checkout's own graph/links/, where it has rows: the moves check reads the annotations as
     read_annotations does, and the hook computes the receipt's digest of them."""
@@ -6954,7 +6967,7 @@ class RealLinks(unittest.TestCase):
         snapshot = cards.links_snapshot()
         if not set(snapshot) - {cards.LINKS_DEFAULTS}:
             self.skipTest("this checkout has no rows in graph/links/")
-        self.assertEqual(cards.snapshot_annotations(snapshot), cards.read_annotations())
+        self.assertEqual(cards.snapshot_annotations(snapshot), committed())
         self.assertEqual(cards.links_digest(snapshot), load_hook().links_digest(cards.links_dir()))
 
 
@@ -6964,7 +6977,7 @@ class RealCards(unittest.TestCase):
     the committed taxonomy with the same rule."""
 
     def test_no_real_card_is_a_folder_of_the_taxonomy(self) -> None:
-        folders = cards.card_folders(cards.read_annotations())
+        folders = cards.card_folders(committed())
         if not folders:
             self.skipTest("this checkout has no cards")
         taxonomy = wiki.read_taxonomy()

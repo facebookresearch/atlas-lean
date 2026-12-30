@@ -31,6 +31,9 @@ else:
 
 SCRIPTS = Path(__file__).resolve().parent  # scripts/graph/
 ROOT = SCRIPTS.parents[1]
+# A test that reads nothing committed but the tools, on a repository of its own making: CI leaves it out of a push that
+# touches no tool (ci.yml, `Test the slow graph scripts`).
+tool_test = unittest.skipIf(os.environ.get("ATLAS_TOOL_TESTS") == "skip", "no tool changed (ATLAS_TOOL_TESTS=skip)")
 
 
 def rendered(text: str) -> str:
@@ -2020,6 +2023,7 @@ class SplitConflicts(unittest.TestCase):
         self.git("checkout", "-q", "main")
 
 
+@tool_test
 @unittest.skipUnless(shutil.which("git"), "git is not installed")
 class Batches(unittest.TestCase):
     """make, verify and base on a repository whose main merges pull requests as the merge queue does."""

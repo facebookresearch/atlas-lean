@@ -77,7 +77,11 @@ to fetch: a shallow clone's history that stops on the way from the commit checke
 to their merge base, and an object a partial clone lacks, which nothing here fetches. check --missing prints the ids of
 the objects the check reads that the clone lacks, one a line, and checks nothing, so that they can be fetched together.
 Of a merge with a branch in the legacy layout, it can name the other parent's files the check reads once the legacy
-files it lists first are there, and not before: fetch what it prints until it prints nothing.
+files it lists first are there, and not before: fetch what it prints until it prints nothing. In a clone of the
+history's commits alone (`git fetch --filter=tree:0`), it names the root trees of the commits whose files the check
+compares, before the files that only they tell: of each merge since the base and of its parents, then of a legacy
+branch's merge base. Fetched by its id with `--filter=blob:none`, a tree brings every tree below it and no file. It
+never names trees and files together, as Git, asked for both in one such request, leaves out a file a tree holds too.
 
 new writes the file of a new entity and refuses one that exists: `new links PAGE` a row with a fresh article id for a
 page below graph/roadmap/ that no row names, its uri the page's path with `%`, `#` and `?` percent-quoted; `new
@@ -202,7 +206,8 @@ class SymbolicLinkError(LayoutError):
 
 class MissingObjects(LayoutError):
     """What a command reads of Git's objects that this clone lacks and nothing here fetches: a shallow clone's history
-    past where it is cut, or a partial clone's blobs. The message says what to fetch, and *objects* lists the blobs."""
+    past where it is cut, or a partial clone's blobs or trees. The message says what to fetch, and *objects* lists
+    those objects."""
 
     def __init__(self, message: str, objects=()) -> None:
         super().__init__(message)
@@ -1758,6 +1763,16 @@ def _since(tree, base: Revision) -> tuple[Revision, list[list[str]]] | None:
     return head, [line.split() for line in listing.decode("ascii").splitlines()]
 
 
+def _lacking_trees(git: Revision, commits) -> list[str]:
+    """The root trees of *commits* that this clone lacks, by their ids, none fetched: in a clone of the history's
+    commits alone, those of every commit that no other fetch brought whole."""
+    if not (commits := list(dict.fromkeys(commits))):
+        return []
+    listing = git.git("rev-list", "--no-walk=unsorted", "--no-commit-header", "--format=%T", "--stdin",
+                      data="".join(f"{commit}\n" for commit in commits).encode())
+    return git.missing(listing.decode("ascii").split())
+
+
 def _rules(git: Revision, merges: list[list[str]]):
     """Each merge of *merges* (its id, then its parents') with the rule that checks it, from the trees' names alone:
     (merge, parents, `intent`) for one that holds the fragments, as its parents do; (merge, parents, `replay`, branch,
@@ -1795,6 +1810,10 @@ def _check_history(tree, base: Revision, found: Findings) -> None:
     if (walked := _since(tree, base)) is None:
         return
     git, merges = walked
+    if lacking := _lacking_trees(git, (commit for merge in merges for commit in merge)):
+        raise MissingObjects(f"this clone lacks {len(lacking)} of the trees of the merges since {base.commit[:12]} and "
+                             f"of their parents, the first {lacking[0]}, and nothing here fetches one: fetch them "
+                             "first, as `fragments.py check --missing` lists them", lacking)
     for merge, parents, rule, *sides in _rules(git, merges):
         if rule == "intent":
             _check_merge(git, merge, parents, found)
@@ -1843,6 +1862,10 @@ def _check_replay(git: Revision, merge: str, branch: str, main: str, found: Find
         found.add(GRAPH, f"{name} cannot be checked: its parents have {len(bases)} merge bases, and only a replay of "
                          "the branch from one can be")
         return
+    if lacking := _lacking_trees(git, bases):
+        raise MissingObjects(f"this clone lacks the tree {lacking[0]} of {bases[0][:12]}, the merge base of the "
+                             f"parents of the merge {merge[:12]}, and nothing here fetches it: fetch it first, as "
+                             "`fragments.py check --missing` lists it", lacking)
     if lacking := git.missing(_replay_reads(git, bases[0], branch, main)):
         raise MissingObjects(f"this clone lacks {len(lacking)} of the objects the check of the merge {merge[:12]} "
                              f"reads, the legacy files of its branch and of their merge base, the first {lacking[0]}, "
@@ -2006,9 +2029,14 @@ def missing_objects(tree, base=None) -> list[str]:
     base's rows check --base reads (_base_pages), and, for each merge since the base that holds the fragments with a
     parent in the legacy layout (_replayed), the legacy files of that parent and of their merge base, and the other
     parent's taxonomy core. Once this clone holds those, it adds the other parent's files that the check of that merge
-    reads, which only they tell: so that the list is whole once it lists nothing. MissingObjects when the history
-    check --base walks stops short, in a shallow clone."""
+    reads, which only they tell: so that the list is whole once it lists nothing. The root trees of the commits whose
+    files these are, where this clone lacks them, come before, and alone (see the module's docstring): the commit
+    checked and the base, the merges since the base and their parents, then the merge bases. MissingObjects when the
+    history check --base walks stops short, in a shallow clone."""
     wanted, git = [], tree if isinstance(tree, Revision) else None
+    if (commits := [one for one in (tree, base) if isinstance(one, Revision)]) and (
+            trees := _lacking_trees(commits[0], [one.commit for one in commits])):
+        return trees
     if git is not None:
         ledger = (LEDGER, LEDGER_FRAGMENTS) if base is not None else ()
         read = (f"{GRAPH}/links/_defaults.json", f"{GRAPH}/taxonomy.json", *ledger)
@@ -2025,17 +2053,22 @@ def missing_objects(tree, base=None) -> list[str]:
             wanted += _base_rows(tree, base).values()
         if (walked := _since(tree, base)) is not None:
             git, merges = walked
-            for _, _, rule, *sides in _rules(git, merges):
-                if rule == "replay" and len(bases := _merge_bases(git, *sides)) == 1:
-                    wanted += (reads := _replay_reads(git, bases[0], *sides))
-                    if not git.missing(reads):
-                        try:
-                            with _uncollected():
-                                _replayed(git, bases[0], *sides)
-                        except MissingObjects as error:
-                            wanted += error.objects
-                        except LayoutError:
-                            pass  # the check refuses the merge, and reads nothing more of it
+            if trees := _lacking_trees(git, (commit for merge in merges for commit in merge)):
+                return trees
+            replays = [(bases[0], *sides) for _, _, rule, *sides in _rules(git, merges)
+                       if rule == "replay" and len(bases := _merge_bases(git, *sides)) == 1]
+            if trees := _lacking_trees(git, (replay[0] for replay in replays)):
+                return trees
+            for replay in replays:
+                wanted += (reads := _replay_reads(git, *replay))
+                if not git.missing(reads):
+                    try:
+                        with _uncollected():
+                            _replayed(git, *replay)
+                    except MissingObjects as error:
+                        wanted += error.objects
+                    except LayoutError:
+                        pass  # the check refuses the merge, and reads nothing more of it
     return git.missing(wanted) if git is not None else []
 
 

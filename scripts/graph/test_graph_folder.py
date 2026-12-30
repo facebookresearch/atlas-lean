@@ -156,7 +156,7 @@ class Mirrors(unittest.TestCase):
         self.assertEqual(picker.wiki_folder(checkout), graph_folder.checkout(checkout))
 
     def test_ci_scope_names_both_folders(self):
-        # ci_scope.py runs alone, from a sparse checkout of its one file.
+        # ci_scope.py runs alone, on standard input.
         self.assertEqual(sorted(ci_scope.WIKI_FOLDERS), sorted(f"{name}/" for name in graph_folder.NAMES))
 
 

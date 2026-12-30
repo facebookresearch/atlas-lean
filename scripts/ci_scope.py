@@ -2,10 +2,12 @@
 """Which of CI's checks a pull request needs, from the paths its merge commit changes.
 
     git diff-tree -r -z --no-commit-id --name-only HEAD^1 HEAD -- > PATHS
-    python3 -I scripts/ci_scope.py PATHS >> "$GITHUB_OUTPUT"
+    git show HEAD^1:scripts/ci_scope.py -- | python3 -I - PATHS
 
-.github/workflows/ci.yml and blueprint-pages.yml run it on pull requests only: merge groups, pushes,
-scheduled and manual runs run every check without asking. It prints one line per check it can skip:
+.github/workflows/ci.yml runs the copy of the commit a change is based on, never the change's own, so that no change
+skips its own tests: an edit here counts from the next change on. It asks on pull requests: merge groups, pushes,
+scheduled and manual runs run every check without asking, but for the slow tests of `check the graph`,
+of which a push leaves some out by what changed since its base. It prints one line per check it can skip:
 
 - `build=false` when every changed path is one that the build never reads: graph data (the wiki's
   folder, blueprint/ or graph/, the graph's data files in scripts/ and the card move ledger's
@@ -15,7 +17,7 @@ scheduled and manual runs run every check without asking. It prints one line per
 - `tool_tests=false` when every changed path is graph data, documentation or a Lean source of the nine libraries:
   the tool tests of scripts/test_scripts.sh read only scripts, workflows, the pins and autoform's tree, autoform/,
   which scripts/graph imports (its cards check asks autoform_cli.moved where a moved address leads), so a change
-  there runs them;
+  there runs them; so do the tests of its slow suites marked `tool_test`, which `check the graph` then leaves out;
 - `site_tests=false` when every changed path is documentation or a Lean source of the nine
   libraries, and none of the files in SITE_TEST_READS: the site-script tests of
   .github/workflows/blueprint-pages.yml read the graph's data, their own code, autoform and those
