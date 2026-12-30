@@ -21,8 +21,9 @@ $G_i=H_iK_i$ for all but finitely many $i$. For $I=\varnothing$ there is one dou
 
 ## Expansion
 
-The remaining inputs are the coordinatewise criterion for equality of double cosets in $G$
-and the finiteness criterion for a restricted product of pointed sets.
+Separate the construction of the map on double cosets from the choice of representatives
+for finitely supported families. For finiteness, relate the singleton condition on $D_i$
+to the set product $H_iK_i$.
 
 ## Depends on
 
@@ -33,11 +34,10 @@ and the finiteness criterion for a restricted product of pointed sets.
 
 ## Proof depends on
 
+- [Coordinatewise equality of double cosets in a restricted product](coordinatewise-double-coset-equality.md)
+- [Finiteness of a restricted product of pointed sets](finite-restricted-product-of-pointed-sets.md)
 - [Intersecting double cosets of subgroups coincide](../../../../GroupTheory/group-basics/coset-spaces-and-quotient-groups/double-cosets/intersecting-double-cosets-of-subgroups-coincide.md)
 - [Every element of the restricted product lies in a piece](../../../../Topology/general-topology/restricted-products-of-topological-spaces/mem-xs-of-restricted.md)
-- [The union of two finite sets is finite](../../../../SetTheory/finite-sets/finiteness-of-subsets-and-ranges/finite-union-product-finite.md)
-- [The range of a function on a finite type is finite](../../../../SetTheory/finite-sets/finiteness-of-subsets-and-ranges/finite-range.md)
-- [The Cartesian product of two finite sets is finite](../../../../SetTheory/finite-sets/finite-product-finite.md)
 
 ## Sources
 

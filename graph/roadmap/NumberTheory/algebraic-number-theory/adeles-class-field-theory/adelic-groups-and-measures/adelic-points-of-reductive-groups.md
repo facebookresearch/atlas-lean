@@ -53,7 +53,7 @@ position, hyperspecial at unramified finite places and equal to the integral sub
 - [Compactness by finite subcovers](../../../../Topology/compactness/compact-subsets/finite-subcover.md)
 - [Coinduced topology and the quotient topology](../../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-topology.md)
 - [Maximal compact subgroups of a restricted product](maximal-compact-subgroups-of-a-restricted-product.md)
-- [Double cosets in a restricted product](double-cosets-in-a-restricted-product.md)
+- [Double cosets in a restricted product](restricted-product-double-cosets.md)
 
 ## Sources
 
