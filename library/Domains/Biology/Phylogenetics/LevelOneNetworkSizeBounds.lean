@@ -512,38 +512,27 @@ private theorem exists_isCycle_of_walk {x a b : V} (hab : a ≠ b)
     · exact Or.inr (hPs hy)
     · exact Or.inl rfl
 
-private theorem notMem_support_map_deleteVerts {B : G.toSimpleGraphInclusive.Subgraph} {a : V}
-    {x y : (B.deleteVerts {a}).verts} (p : (B.deleteVerts {a}).coe.Walk x y) :
-    a ∉ (p.map (B.deleteVerts {a}).hom).support := by
-  rw [Walk.support_map, List.mem_map]
-  rintro ⟨z, -, hz⟩
-  have := z.2
-  simp only [Subgraph.deleteVerts_verts, Set.mem_sdiff, Set.mem_singleton_iff] at this
-  exact this.2 hz
-
-private theorem mem_verts_of_mem_support_map {B : G.toSimpleGraphInclusive.Subgraph} {a : V}
-    {x y : (B.deleteVerts {a}).verts} (p : (B.deleteVerts {a}).coe.Walk x y) {z : V}
-    (hz : z ∈ (p.map (B.deleteVerts {a}).hom).support) : z ∈ B.verts := by
-  rw [Walk.support_map, List.mem_map] at hz
-  obtain ⟨w, -, rfl⟩ := hz
-  have := w.2
-  simp only [Subgraph.deleteVerts_verts, Set.mem_sdiff, Set.mem_singleton_iff] at this
-  exact this.1
+/-- Two neighbours of `x` in a biconnected subgraph are joined by a walk whose vertices
+belong to the subgraph and avoid `x`. -/
+private theorem exists_walk_between_neighbors {B : G.toSimpleGraphInclusive.Subgraph}
+    (hB : IsBiconnected B) {x a b : V} (ha : B.Adj x a) (hb : B.Adj x b) :
+    ∃ w : G.toSimpleGraphInclusive.Walk a b, x ∉ w.support ∧ ∀ y ∈ w.support, y ∈ B.verts := by
+  obtain ⟨w, hw⟩ := (Subgraph.preconnected_iff_forall_exists_walk_subgraph _).mp
+    (hB.2 x ha.fst_mem).preconnected (u := a) (v := b)
+    (by simp [ha.snd_mem, ha.ne.symm]) (by simp [hb.snd_mem, hb.ne.symm])
+  have hs := fun y (hy : y ∈ w.support) => hw.1 (w.mem_verts_toSubgraph.mpr hy)
+  exact ⟨w, fun hx => (hs x hx).2 rfl, fun y hy => (hs y hy).1⟩
 
 /-- A cycle through any vertex of a biconnected subgraph that has two distinct neighbours. -/
 private theorem exists_isCycle_of_isBiconnected {B : G.toSimpleGraphInclusive.Subgraph}
     (hB : IsBiconnected B) {x a b : V} (hab : a ≠ b) (ha : B.Adj x a) (hb : B.Adj x b) :
     ∃ c : G.toSimpleGraphInclusive.Walk x x, c.IsCycle ∧ ∀ y ∈ c.support, y ∈ B.verts := by
-  have hD := connected_deleteVerts_singleton hB x
-  have haD : a ∈ (B.deleteVerts {x}).verts := by simp [ha.snd_mem, ha.ne.symm]
-  have hbD : b ∈ (B.deleteVerts {x}).verts := by simp [hb.snd_mem, hb.ne.symm]
-  obtain ⟨w⟩ := hD.preconnected ⟨a, haD⟩ ⟨b, hbD⟩
-  obtain ⟨c, hc, hcs⟩ := exists_isCycle_of_walk hab (B.adj_sub ha) (B.adj_sub hb)
-    (w.map (B.deleteVerts {x}).hom) (notMem_support_map_deleteVerts w)
+  obtain ⟨w, hx, hw⟩ := exists_walk_between_neighbors hB ha hb
+  obtain ⟨c, hc, hcs⟩ := exists_isCycle_of_walk hab (B.adj_sub ha) (B.adj_sub hb) w hx
   refine ⟨c, hc, fun y hy => ?_⟩
   rcases hcs y hy with rfl | hy
   · exact ha.fst_mem
-  · exact mem_verts_of_mem_support_map w hy
+  · exact hw y hy
 
 private theorem notMem_edges_cons {a b w : V} (h : G.toSimpleGraphInclusive.Adj a w)
     (q : G.toSimpleGraphInclusive.Walk w b) (hwb : w ≠ b) (hq : a ∉ q.support) :
@@ -561,13 +550,9 @@ stay joined after deleting it. -/
 private theorem reachable_deleteEdges_of_isBiconnected {B : G.toSimpleGraphInclusive.Subgraph}
     (hB : IsBiconnected B) {a b w : V} (hab : B.Adj a b) (haw : B.Adj a w) (hwb : w ≠ b) :
     (G.toSimpleGraphInclusive.deleteEdges {s(a, b)}).Reachable a b := by
-  have hD := connected_deleteVerts_singleton hB a
-  have hwD : w ∈ (B.deleteVerts {a}).verts := by simp [haw.snd_mem, haw.ne.symm]
-  have hbD : b ∈ (B.deleteVerts {a}).verts := by simp [hab.snd_mem, hab.ne.symm]
-  obtain ⟨p⟩ := hD.preconnected ⟨w, hwD⟩ ⟨b, hbD⟩
+  obtain ⟨p, ha, -⟩ := exists_walk_between_neighbors hB haw hab
   rw [reachable_deleteEdges_iff_exists_walk]
-  exact ⟨Walk.cons (B.adj_sub haw) (p.map (B.deleteVerts {a}).hom),
-    notMem_edges_cons _ _ hwb (notMem_support_map_deleteVerts p)⟩
+  exact ⟨Walk.cons (B.adj_sub haw) p, notMem_edges_cons _ _ hwb ha⟩
 
 /-- Every cycle lies in a maximal biconnected subgraph with more than one edge. -/
 private theorem exists_maximal_of_isCycle [Finite V] {v : V}
@@ -577,11 +562,7 @@ private theorem exists_maximal_of_isCycle [Finite V] {v : V}
   obtain ⟨B, hle, hB⟩ := Finite.exists_le_maximal (isBiconnected_toSubgraph hc)
   refine ⟨B, hB, hle, ?_⟩
   have h3 : 3 ≤ c.edgeSet.ncard := by
-    have : c.edgeSet = (c.edges.toFinset : Set (Sym2 V)) := by
-      ext e
-      simp [Walk.edgeSet]
-    rw [this, Set.ncard_coe_finset, List.toFinset_card_of_nodup hc.edges_nodup,
-      Walk.length_edges]
+    rw [hc.isTrail.ncard_edgeSet]
     exact hc.three_le_length
   have hsub : c.edgeSet ⊆ B.edgeSet := by
     rw [← Walk.edgeSet_toSubgraph]
@@ -623,12 +604,20 @@ private theorem outDegree_eq_card [Fintype V] [DecidableRel G.Adj] (v : V) :
   simp [Digraph.SecondNeighborhood.outNeighborhood]
 
 open Classical in
+/-- In a finite digraph, count arcs with tail in `s` by summing out-degrees over `s`. -/
+private theorem card_arcs_from [Fintype V] (G : Digraph V) (s : Set V) :
+    (Finset.univ.filter fun a : V × V => G.Adj a.1 a.2 ∧ a.1 ∈ s).card =
+      ∑ u ∈ Finset.univ.filter (fun v => v ∈ s), outDegree G u := by
+  rw [Finset.card_filter, Fintype.sum_prod_type, Finset.sum_filter]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  rw [outDegree_eq_card, Finset.card_filter]
+  by_cases hu : u ∈ s <;> simp [hu]
+
+open Classical in
 private theorem card_arcs_eq_sum_out [Fintype V] :
     Nat.card {a : V × V // G.Adj a.1 a.2} = ∑ v, outDegree G v := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.card_filter,
-    Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun v _ => ?_
-  rw [outDegree_eq_card, Finset.card_filter]
+  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+  simpa using card_arcs_from G Set.univ
 
 open Classical in
 private theorem card_arcs_eq_sum_in [Fintype V] :
@@ -681,47 +670,42 @@ private theorem card_arcs_identities [Finite V] (hN : IsNetwork G r) :
     rcases degrees hN v with ⟨rfl, hi, ho⟩ | ⟨hv, hi, ho⟩ | ⟨hv, hi, ho⟩ | ⟨hv, hi, ho⟩ <;>
       simp [*]
 
+open Classical in
+/-- In a digraph, any finite set `s` of neighbours of `v` in a finite set `t` has size at most
+the number of children plus the number of parents of `v` in `t`. -/
+private theorem card_neighbors_le_sum (v : V) (s t : Finset V)
+    (hs : ∀ w ∈ s, w ∈ t ∧ G.toSimpleGraphInclusive.Adj v w) :
+    s.card ≤ (t.filter fun w => G.Adj v w).card + (t.filter fun w => G.Adj w v).card := by
+  refine (Finset.card_le_card ?_).trans (Finset.card_union_le _ _)
+  intro w hw
+  obtain ⟨ht, hadj⟩ := hs w hw
+  simpa only [Finset.mem_union, Finset.mem_filter, ht, true_and] using (adj_iff.mp hadj).2
+
 /-- In a binary network a vertex has at most three neighbours in the underlying graph. -/
 private theorem card_neighbors_le [Finite V] (hN : IsNetwork G r) (v : V) (s : Finset V)
     (hs : ∀ w ∈ s, G.toSimpleGraphInclusive.Adj v w) : s.card ≤ 3 := by
   classical
   have := Fintype.ofFinite V
-  have hsub : s ⊆ (Finset.univ.filter fun w => G.Adj v w) ∪
-      (Finset.univ.filter fun u => G.Adj u v) := by
-    intro w hw
-    rcases (adj_iff.mp (hs w hw)).2 with h | h
-    · exact Finset.mem_union_left _ (by simp [h])
-    · exact Finset.mem_union_right _ (by simp [h])
-  have h1 := Finset.card_le_card hsub
-  have h2 := Finset.card_union_le (Finset.univ.filter fun w => G.Adj v w)
-    (Finset.univ.filter fun u => G.Adj u v)
-  have hout : outDegree G v = (Finset.univ.filter fun w => G.Adj v w).card := outDegree_eq_card v
-  have hin : inDegree G v = (Finset.univ.filter fun u => G.Adj u v).card := inDegree_eq_card v
-  rw [← hout, ← hin] at h2
+  have h : s.card ≤ outDegree G v + inDegree G v := by
+    rw [outDegree_eq_card, inDegree_eq_card]
+    exact card_neighbors_le_sum v s Finset.univ fun w hw => ⟨Finset.mem_univ w, hs w hw⟩
   rcases degrees hN v with ⟨-, hi, ho⟩ | ⟨-, hi, ho⟩ | ⟨-, hi, ho⟩ | ⟨-, hi, ho⟩ <;> omega
+
+/-- In a finite binary network, a vertex of out-degree zero has in-degree one. -/
+private theorem inDegree_of_leaf [Finite V] (hN : IsNetwork G r) {x : V}
+    (hx : outDegree G x = 0) : inDegree G x = 1 := by
+  rcases degrees hN x with ⟨-, hi, ho⟩ | ⟨-, hi, ho⟩ | ⟨-, hi, ho⟩ | ⟨-, hi, ho⟩ <;> omega
 
 /-- A leaf has exactly one parent. -/
 private theorem exists_unique_parent_of_leaf [Finite V] (hN : IsNetwork G r) {x : V}
     (hx : outDegree G x = 0) : ∃ p, G.Adj p x ∧ ∀ q, G.Adj q x → q = p := by
-  classical
-  have := Fintype.ofFinite V
-  have hin : inDegree G x = 1 := by
-    rcases degrees hN x with ⟨-, hi, ho⟩ | ⟨-, hi, ho⟩ | ⟨-, hi, ho⟩ | ⟨-, hi, ho⟩ <;> omega
-  rw [inDegree_eq_card, Finset.card_eq_one] at hin
-  obtain ⟨p, hp⟩ := hin
-  have hpm : p ∈ Finset.univ.filter fun u => G.Adj u x := by
-    rw [hp]
-    exact Finset.mem_singleton_self p
-  refine ⟨p, (Finset.mem_filter.mp hpm).2, fun q hq => ?_⟩
-  have : q ∈ Finset.univ.filter fun u => G.Adj u x := Finset.mem_filter.mpr ⟨Finset.mem_univ q, hq⟩
-  rw [hp] at this
-  exact Finset.mem_singleton.mp this
+  obtain ⟨p, hp⟩ := Nat.card_eq_one_iff_exists.mp (inDegree_of_leaf hN hx)
+  exact ⟨p.1, p.2, fun q hq => congrArg Subtype.val (hp ⟨q, hq⟩)⟩
 
 /-- A leaf is no reticulation. -/
 private theorem not_isReticulation_of_leaf [Finite V] (hN : IsNetwork G r) {x : V}
     (hx : outDegree G x = 0) : ¬ IsReticulation G x := by
-  unfold IsReticulation
-  rcases degrees hN x with ⟨-, hi, ho⟩ | ⟨-, hi, ho⟩ | ⟨-, hi, ho⟩ | ⟨-, hi, ho⟩ <;> omega
+  simp [IsReticulation, inDegree_of_leaf hN hx]
 
 open Classical in
 /-- A vertex of a binary network has in-degree at most one unless it is a reticulation. -/
@@ -856,17 +840,11 @@ private theorem IsGall.counts [Fintype V] (hN : IsLevelOneNetwork G r)
       2 ≤ (S.filter fun w => G.Adj v w).card + (S.filter fun u => G.Adj u v).card := by
     intro v hv
     obtain ⟨a, b, hab, ha, hb⟩ := hC.exists_two_adj ((hmemS v).mp hv)
-    have hsub : ({a, b} : Finset V) ⊆
-        (S.filter fun w => G.Adj v w) ∪ (S.filter fun u => G.Adj u v) := by
-      intro x hx
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-      have hx' : C.Adj v x := by rcases hx with rfl | rfl <;> assumption
-      rcases (adj_iff.mp (C.adj_sub hx')).2 with h | h
-      · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨(hmemS x).mpr hx'.snd_mem, h⟩)
-      · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨(hmemS x).mpr hx'.snd_mem, h⟩)
-    have := Finset.card_le_card hsub
-    rw [Finset.card_pair hab] at this
-    exact this.trans (Finset.card_union_le _ _)
+    rw [← Finset.card_pair hab]
+    refine card_neighbors_le_sum v {a, b} S fun x hx => ?_
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+    have hx' : C.Adj v x := by rcases hx with rfl | rfl <;> assumption
+    exact ⟨(hmemS x).mpr hx'.snd_mem, C.adj_sub hx'⟩
   have hge : S.card ≤ A.card := by
     have h := Finset.sum_le_sum hdeg
     rw [Finset.sum_add_distrib, ← hAout, ← hAin, Finset.sum_const, smul_eq_mul] at h
@@ -932,51 +910,18 @@ private theorem IsGall.outgoingArcCount_add_one [Fintype V] (hN : IsLevelOneNetw
   set S := Finset.univ.filter fun v => v ∈ C.verts
   have hmemS : ∀ v, v ∈ S ↔ v ∈ C.verts := fun v => by simp [S]
   obtain ⟨hR, hA⟩ := hC.counts hN
-  have hout : outgoingArcCount G C =
-      ∑ u ∈ S, (Finset.univ.filter fun w => G.Adj u w ∧ w ∉ C.verts).card := by
-    rw [outgoingArcCount, Nat.card_eq_fintype_card, Fintype.card_subtype]
-    have : (Finset.univ.filter fun a : V × V => G.Adj a.1 a.2 ∧ a.1 ∈ C.verts ∧ a.2 ∉ C.verts) =
-        (S ×ˢ Finset.univ).filter fun a => G.Adj a.1 a.2 ∧ a.2 ∉ C.verts := by
-      ext a
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_product, hmemS,
-        and_true]
-      tauto
-    rw [this, Finset.card_filter, Finset.sum_product]
-    exact Finset.sum_congr rfl fun u _ => (Finset.card_filter _ _).symm
-  have hin : (Finset.univ.filter fun a : V × V => G.Adj a.1 a.2 ∧ a.1 ∈ C.verts ∧ a.2 ∈ C.verts) =
-      (S ×ˢ S).filter fun a => G.Adj a.1 a.2 := by
-    ext a
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_product, hmemS]
-    tauto
-  have hinsum : (Finset.univ.filter fun a : V × V =>
-      G.Adj a.1 a.2 ∧ a.1 ∈ C.verts ∧ a.2 ∈ C.verts).card =
-        ∑ u ∈ S, (S.filter fun w => G.Adj u w).card := by
-    rw [hin, Finset.card_filter, Finset.sum_product]
-    exact Finset.sum_congr rfl fun u _ => (Finset.card_filter _ _).symm
-  have hsplit : ∀ u ∈ S, outDegree G u = (S.filter fun w => G.Adj u w).card +
-      (Finset.univ.filter fun w => G.Adj u w ∧ w ∉ C.verts).card := by
-    intro u _
-    rw [outDegree_eq_card, ← Finset.card_union_of_disjoint]
-    · congr 1
-      ext w
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union, hmemS]
-      tauto
-    · rw [Finset.disjoint_left]
-      intro w hw hw'
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, hmemS] at hw hw'
-      exact hw'.2 hw.1
-  have hsum : ∑ u ∈ S, outDegree G u =
-      (Finset.univ.filter fun a : V × V => G.Adj a.1 a.2 ∧ a.1 ∈ C.verts ∧ a.2 ∈ C.verts).card +
-        outgoingArcCount G C := by
-    rw [Finset.sum_congr rfl hsplit, Finset.sum_add_distrib, hinsum, hout]
+  have hsum : ∑ u ∈ S, outDegree G u = S.card + outgoingArcCount G C := by
+    rw [← card_arcs_from G C.verts, ← hA, outgoingArcCount, Nat.card_eq_fintype_card,
+      Fintype.card_subtype]
+    simpa only [Finset.filter_filter, and_assoc] using
+      (Finset.card_filter_add_card_filter_not
+        (s := Finset.univ.filter fun a : V × V => G.Adj a.1 a.2 ∧ a.1 ∈ C.verts)
+        (fun a => a.2 ∈ C.verts)).symm
   have hdeg : ∑ u ∈ S, (outDegree G u + if IsReticulation G u then 1 else 0) = ∑ _u ∈ S, 2 :=
     Finset.sum_congr rfl fun u hu =>
       outDegree_eq_of_ne_zero hN.1 (hC.outDegree_ne_zero hN.1 ((hmemS u).mp hu))
   rw [Finset.sum_add_distrib, Finset.sum_boole, Nat.cast_id, hR, Finset.sum_const,
     smul_eq_mul] at hdeg
-  have hA' : (Finset.univ.filter fun a : V × V =>
-      G.Adj a.1 a.2 ∧ a.1 ∈ C.verts ∧ a.2 ∈ C.verts).card = S.card := by
-    convert hA
   omega
 
 /-- The underlying graph of a network with one arc deleted. -/
@@ -1039,19 +984,9 @@ private theorem exists_gall_of_not_isCutArc [Finite V] (hN : IsNetwork G r) {u v
 /-- The arc into a leaf is a cut arc. -/
 private theorem isCutArc_of_leaf [Finite V] (hN : IsNetwork G r) {p x : V} (hpx : G.Adj p x)
     (hx : outDegree G x = 0) : IsCutArc G p x := by
-  refine ⟨hpx, fun hconn => ?_⟩
-  rw [toSimpleGraphInclusive_deleteArc (not_adj_of_adj hN hpx)] at hconn
-  obtain ⟨q, -, hq⟩ := exists_unique_parent_of_leaf hN hx
-  obtain ⟨w⟩ := hconn.preconnected x p
-  have hne : x ≠ p := (ne_of_adj hN hpx).symm
-  have hadj := w.adj_snd (w.not_nil_of_ne hne)
-  rw [SimpleGraph.deleteEdges_adj, Set.mem_singleton_iff] at hadj
-  obtain ⟨hadj, hne'⟩ := hadj
-  rcases (adj_iff.mp hadj).2 with h | h
-  · exact not_adj_of_outDegree_eq_zero hx _ h
-  · have h1 := hq _ h
-    have h2 := hq _ hpx
-    exact hne' (by rw [h1, ← h2, Sym2.eq_swap])
+  by_contra hcut
+  obtain ⟨C, hC, -, hxC⟩ := exists_gall_of_not_isCutArc hN hpx hcut
+  exact hC.outDegree_ne_zero hN hxC hx
 
 /-- Each reticulation lies in a gall. -/
 private theorem exists_gall_of_isReticulation [Finite V] (hN : IsNetwork G r) {h : V}
@@ -1104,15 +1039,8 @@ private theorem IsGall.existsUnique_reticulation [Finite V] (hN : IsLevelOneNetw
       ∀ w, w ∈ C.verts → IsReticulation G w → w = v := by
   classical
   have := Fintype.ofFinite V
-  obtain ⟨v, hv⟩ := Finset.card_eq_one.mp (hC.counts hN).1
-  have hvm : v ∈ (Finset.univ.filter fun v => v ∈ C.verts).filter fun v => IsReticulation G v :=
-    by rw [hv]; exact Finset.mem_singleton_self v
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hvm
-  refine ⟨v, hvm.1, hvm.2, fun w hw hwr => ?_⟩
-  have hwm : w ∈ (Finset.univ.filter fun v => v ∈ C.verts).filter fun v => IsReticulation G v :=
-    by simp [hw, hwr]
-  rw [hv] at hwm
-  exact Finset.mem_singleton.mp hwm
+  simpa only [ExistsUnique, Finset.mem_filter, Finset.mem_univ, true_and, and_assoc, and_imp]
+    using Finset.card_eq_one_iff_existsUnique.mp (hC.counts hN).1
 
 /-- In a binary level-1 network the galls are as many as the reticulations. -/
 private theorem gallCount_eq_reticulationCount [Finite V] (hN : IsLevelOneNetwork G r) :
