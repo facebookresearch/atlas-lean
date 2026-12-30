@@ -10,12 +10,10 @@ module
 
 public import PhyslibExt.Chemistry.Kinetics.RateLaws
 public import PhyslibExt.Engineering.Process.CSTR
-import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-import Mathlib.Topology.Order.OrderClosed
-import PhyslibExt.Chemistry.PlugFlow
+import MathlibExt.Analysis.ODE.SteadyCableTransfer
 
 
 /-!
@@ -29,11 +27,10 @@ number, with equality exactly at zero.
 
 ## i. Overview
 
-The volume-coordinate profile converts to residence-time coordinates by
-`Chemistry.PlugFlow.batch_in_residence_time` and agrees with the batch solution by
-Lipschitz uniqueness on the interval; the Damköhler inequality with its equality case
-follows from `x + 1 ≤ exp x`. These are private proof steps: the outlet identity, the
-Damköhler bound, and the restriction of a derivative within `Set.Icc a b` to `Set.Ici t`.
+The volume-coordinate balance makes `c v * exp (k * (v / Q_f))` have zero derivative within
+`Set.Icc 0 V_R`, so it keeps its feed value; this gives the outlet identity. The Damköhler
+inequality with its equality case follows from `x + 1 < exp x` for `x ≠ 0`. These are the
+two private proof steps.
 
 ## ii. Key results
 
@@ -52,109 +49,33 @@ Damköhler bound, and the restriction of a derivative within `Set.Icc a b` to `S
 
 namespace Chemistry.FirstOrderConversionComparisonWanted
 
-/-- A derivative within `Set.Icc a b` restricts to the right half-line `Set.Ici t` at any
-`t ∈ Set.Ico a b`, since the interval is a right neighborhood there. -/
-private lemma hasDerivWithinAt_Ici_of_Icc {f : ℝ → ℝ} {d a b t : ℝ}
-    (h : HasDerivWithinAt f d (Set.Icc a b) t) (ht : t ∈ Set.Ico a b) :
-    HasDerivWithinAt f d (Set.Ici t) t :=
-  h.mono_of_mem_nhdsWithin (Icc_mem_nhdsGE_of_mem ht)
-
 /-- For every nonnegative Damköhler number `d`, `d / (1 + d) ≤ 1 - exp (-d)`, with equality
-exactly at `d = 0`: both claims clear denominators to `(1 + d) * exp (-d) ≤ 1`, which is
-`d + 1 ≤ exp d`, strict for `d ≠ 0`. -/
+exactly at `d = 0`: for `d ≠ 0` the inequality is strict, since `d + 1 < exp d`. -/
 private lemma damkohler_conversion_le (d : ℝ) (hd : 0 ≤ d) :
     d / (1 + d) ≤ 1 - Real.exp (-d) ∧
       (1 - Real.exp (-d) = d / (1 + d) ↔ d = 0) := by
-  have hd1 : (0:ℝ) < 1 + d := by linarith
-  have hd1ne : (1:ℝ) + d ≠ 0 := ne_of_gt hd1
-  have hmul_le : (1 + d) * Real.exp (-d) ≤ 1 := by
-    have h := mul_le_mul_of_nonneg_right (Real.add_one_le_exp d) (Real.exp_pos (-d)).le
-    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero] at h
-    calc (1 + d) * Real.exp (-d) = (d + 1) * Real.exp (-d) := by ring
-      _ ≤ 1 := h
-  have hle : d / (1 + d) ≤ 1 - Real.exp (-d) := by
-    rw [div_le_iff₀ hd1]
-    have hexpand : (1 - Real.exp (-d)) * (1 + d) = (1 + d) - (1 + d) * Real.exp (-d) := by ring
-    rw [hexpand]
-    linarith [hmul_le]
-  have hiff : 1 - Real.exp (-d) = d / (1 + d) ↔ d = 0 := by
-    constructor
-    · intro heq
-      have hmul : (1 - Real.exp (-d)) * (1 + d) = d := by
-        rw [heq]
-        field_simp
-      have hprod : (1 + d) * Real.exp (-d) = 1 := by linarith [hmul]
-      have hexp_eq : Real.exp d = d + 1 := by
-        have hed : Real.exp d ≠ 0 := Real.exp_ne_zero _
-        rw [Real.exp_neg] at hprod
-        field_simp at hprod
-        linarith
-      by_contra hd0
-      have hlt := Real.add_one_lt_exp (x := d) hd0
-      linarith
-    · intro hd0
-      subst hd0
-      simp
-  exact ⟨hle, hiff⟩
+  by_cases h : d = 0
+  · simp [h]
+  suffices H : d / (1 + d) < 1 - Real.exp (-d) from ⟨H.le, iff_of_false H.ne' h⟩
+  rw [Real.exp_neg]
+  field_simp
+  linarith [Real.add_one_lt_exp h]
 
-/-- The plug-flow outlet is the batch endpoint: under the volume-coordinate balance `hc`
-with production law `fun a ↦ -k * a` and feed condition `hc0`, `c V_R` equals
-`Chemistry.Kinetics.firstOrderSol c_Af k (V_R / Q_f)`. The profile in residence-time
-coordinates satisfies the batch balance by `Chemistry.PlugFlow.batch_in_residence_time`,
-hence agrees with the batch solution by Lipschitz uniqueness on the interval. -/
-private lemma outlet_eq_firstOrderSol
-    (k c_Af V_R Q_f : ℝ) (hk : 0 ≤ k)
-    (hV : 0 < V_R) (hQ : 0 < Q_f) (c : ℝ → ℝ) (hc0 : c 0 = c_Af)
+/-- The plug-flow outlet is the batch endpoint: for `0 ≤ V_R`, under the volume-coordinate
+balance `hc` with production law `fun a ↦ -k * a` and the feed condition `hc0`, `c V_R` equals
+`Chemistry.Kinetics.firstOrderSol c_Af k (V_R / Q_f)`. By `hc`, `c v * exp (k * (v / Q_f))` has
+zero derivative within `Set.Icc 0 V_R`, so it is constant there. -/
+private lemma outlet_eq_firstOrderSol (k c_Af V_R Q_f : ℝ) (hV : 0 ≤ V_R) (c : ℝ → ℝ)
+    (hc0 : c 0 = c_Af)
     (hc : ∀ v ∈ Set.Icc 0 V_R,
       HasDerivWithinAt c (Q_f⁻¹ • (-k * c v)) (Set.Icc 0 V_R) v) :
     c V_R = Chemistry.Kinetics.firstOrderSol c_Af k (V_R / Q_f) := by
-  obtain ⟨hiff, hmem, -, -⟩ :=
-    Chemistry.PlugFlow.batch_in_residence_time hQ hV.le (fun a : ℝ ↦ -k * a) c_Af
-  obtain ⟨hC0, hC⟩ := (hiff c).mp ⟨hc0, hc⟩
-  have hL : ∀ t ∈ Set.Ico (0:ℝ) (V_R / Q_f),
-      LipschitzOnWith ⟨k, hk⟩ ((fun _ : ℝ => fun x : ℝ => -k * x) t)
-        ((fun _ : ℝ => Set.univ) t) := by
-    intro t _
-    apply LipschitzOnWith.of_dist_le_mul
-    intro x _ y _
-    simp only []
-    rw [Real.dist_eq, Real.dist_eq]
-    have heq : (-k * x) - (-k * y) = -k * (x - y) := by ring
-    rw [heq, abs_mul, abs_neg, abs_of_nonneg hk]
-    exact le_rfl
-  have hf : ContinuousOn (fun τ ↦ c (Q_f * τ)) (Set.Icc 0 (V_R / Q_f)) := by
-    intro t ht
-    exact (hC t ht).continuousWithinAt
-  have hf' : ∀ t ∈ Set.Ico (0:ℝ) (V_R / Q_f),
-      HasDerivWithinAt (fun τ ↦ c (Q_f * τ))
-        (((fun _ : ℝ => fun x : ℝ => -k * x) t) ((fun τ ↦ c (Q_f * τ)) t))
-        (Set.Ici t) t := by
-    intro t ht
-    exact hasDerivWithinAt_Ici_of_Icc (hC t (Set.Ico_subset_Icc_self ht)) ht
-  have hg : ContinuousOn (Chemistry.Kinetics.firstOrderSol c_Af k)
-      (Set.Icc 0 (V_R / Q_f)) := by
-    intro t _
-    exact (Chemistry.Kinetics.hasDerivAt_firstOrderSol c_Af k t).continuousAt.continuousWithinAt
-  have hg' : ∀ t ∈ Set.Ico (0:ℝ) (V_R / Q_f),
-      HasDerivWithinAt (Chemistry.Kinetics.firstOrderSol c_Af k)
-        (((fun _ : ℝ => fun x : ℝ => -k * x) t)
-          (Chemistry.Kinetics.firstOrderSol c_Af k t))
-        (Set.Ici t) t := by
-    intro t _
-    exact (Chemistry.Kinetics.hasDerivAt_firstOrderSol c_Af k t).hasDerivWithinAt
-  have ha : (fun τ ↦ c (Q_f * τ)) 0 =
-      Chemistry.Kinetics.firstOrderSol c_Af k 0 :=
-    hC0.trans (Chemistry.Kinetics.firstOrderSol_zero c_Af k).symm
-  have hEq := ODE_solution_unique_of_mem_Icc_right
-    (v := fun _ : ℝ => fun x : ℝ => -k * x) (s := fun _ : ℝ => Set.univ)
-    (K := ⟨k, hk⟩) (f := fun τ ↦ c (Q_f * τ))
-    (g := Chemistry.Kinetics.firstOrderSol c_Af k) (a := 0) (b := V_R / Q_f)
-    hL hf hf' (fun t _ ↦ Set.mem_univ _) hg hg' (fun t _ ↦ Set.mem_univ _) ha
-  have hEqPt : c (Q_f * (V_R / Q_f)) =
-      Chemistry.Kinetics.firstOrderSol c_Af k (V_R / Q_f) := hEq hmem.1
-  have hout : c (Q_f * (V_R / Q_f)) = c V_R := hmem.2 c
-  rw [hout] at hEqPt
-  exact hEqPt
+  have h := MathlibExt.Biology.Biophysics.MembraneCable.eq_of_hasDerivWithinAt_zero
+    (fun v hv ↦ ((hc v hv).mul
+      (((hasDerivAt_id' v).div_const Q_f).const_mul k).exp.hasDerivWithinAt).congr_deriv
+      (by simp only [smul_eq_mul, div_eq_mul_inv]; ring)) V_R ⟨hV, le_rfl⟩
+  simpa [Chemistry.Kinetics.firstOrderSol, hc0, Real.exp_neg, ← div_eq_mul_inv,
+    eq_div_iff (Real.exp_ne_zero _)] using h
 
 /-- **First-order conversion: plug flow versus a stirred tank.** For an irreversible
 first-order reaction in a constant-density liquid, let the rate constant be nonnegative,
@@ -197,7 +118,7 @@ public theorem firstOrder_conversion_comparison
   have hτpos : 0 < τ := div_pos hV hQ
   have hDa0 : 0 ≤ Da := mul_nonneg hk hτpos.le
   have hsol : c V_R = Chemistry.Kinetics.firstOrderSol c_Af k τ :=
-    outlet_eq_firstOrderSol k c_Af V_R Q_f hk hV hQ c hc0 hc
+    outlet_eq_firstOrderSol k c_Af V_R Q_f hV.le c hc0 hc
   have hP : xPFR = 1 - Real.exp (-Da) := by
     change 1 - c V_R / c_Af = 1 - Real.exp (-(k * (V_R / Q_f)))
     have hdiv : c V_R / c_Af = Real.exp (-(k * (V_R / Q_f))) := by
