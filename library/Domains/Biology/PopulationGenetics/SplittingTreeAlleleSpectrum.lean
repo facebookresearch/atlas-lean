@@ -105,12 +105,22 @@ private theorem chain_integral {g φ φ' : ℝ → ℝ} (hg : ∀ a c, IntervalI
   rw [hsplit x]
   exact ((hd (Q x)).comp x h1).deriv.symm
 
+private theorem ii_of_bdd {f : ℝ → ℝ} (hm : Measurable f) {C : ℝ} (h : ∀ s, |f s| ≤ C)
+    (a c : ℝ) : IntervalIntegrable f volume a c :=
+  (intervalIntegrable_const (c := C)).mono_fun hm.aestronglyMeasurable
+    (ae_of_all _ fun t => by
+      change ‖f t‖ ≤ ‖C‖
+      rw [Real.norm_eq_abs, Real.norm_eq_abs]; exact (h t).trans (le_abs_self C))
+
+variable {p : ℝ → ℝ} in
+private theorem ii_p (hm : Measurable p) (h0 : ∀ s, 0 ≤ p s) (h1 : ∀ s, p s ≤ 1) (a c : ℝ) :
+    IntervalIntegrable p volume a c :=
+  ii_of_bdd hm (C := 1) (fun s => by rw [abs_of_nonneg (h0 s)]; exact h1 s) a c
+
 private theorem gronwall_zero {δ : ℝ → ℝ} {b : ℝ} (hb : 0 ≤ b) (hm : Measurable δ)
     (h0 : ∀ t, 0 ≤ δ t) (h1 : ∀ t, δ t ≤ 1)
     (h : ∀ t, 0 ≤ t → δ t ≤ b * ∫ s in (0 : ℝ)..t, δ s) (t : ℝ) (ht : 0 ≤ t) : δ t = 0 := by
-  have hi : ∀ a c, IntervalIntegrable δ volume a c := fun a c =>
-    (intervalIntegrable_const (c := (1 : ℝ))).mono_fun hm.aestronglyMeasurable
-      (ae_of_all _ fun t => by simpa [abs_of_nonneg (h0 t)] using h1 t)
+  have hi := ii_p hm h0 h1
   have hind : ∀ n : ℕ, ∀ t, 0 ≤ t → δ t ≤ (b * t) ^ n / n.factorial := by
     intro n
     induction n with
@@ -168,7 +178,6 @@ private theorem coeff_unique {d : ℕ → ℝ} {C : ℝ} (hC : ∀ n, |d n| ≤ 
     (h : ∀ z, 0 ≤ z → z < 1 → HasSum (fun n => d n * z ^ n) 0) (n : ℕ) : d n = 0 := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
-    have hC0 : 0 ≤ C := (abs_nonneg _).trans (hC 0)
     have key : ∀ z, 0 < z → z < 1 → |d n| ≤ C * z * (1 - z)⁻¹ := by
       intro z hz0 hz1
       have h1 : HasSum (fun i => d (i + n) * z ^ (i + n)) 0 := by
@@ -189,17 +198,10 @@ private theorem coeff_unique {d : ℕ → ℝ} {C : ℝ} (hC : ∀ n, |d n| ≤ 
         simpa using this
       have h4 : HasSum (fun i => C * z * z ^ i) (C * z * (1 - z)⁻¹) :=
         (hasSum_geometric_of_lt_one hz0.le hz1).mul_left _
-      rw [← abs_neg, ← h3.tsum_eq, ← h4.tsum_eq, ← Real.norm_eq_abs]
-      refine (norm_tsum_le_tsum_norm ?_).trans ?_
-      · refine h4.summable.of_nonneg_of_le (fun _ => norm_nonneg _) fun i => ?_
-        rw [norm_mul, norm_pow, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hz0, pow_succ']
-        calc _ ≤ C * (z * z ^ i) := by gcongr; exact hC _
-          _ = _ := by ring
-      · refine (h4.summable.of_nonneg_of_le (fun _ => norm_nonneg _) fun i => ?_).tsum_le_tsum
-          (fun i => ?_) h4.summable <;>
-        · rw [norm_mul, norm_pow, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hz0, pow_succ']
-          calc _ ≤ C * (z * z ^ i) := by gcongr; exact hC _
-            _ = _ := by ring
+      rw [← abs_neg, ← Real.norm_eq_abs]
+      refine h3.norm_le_of_bounded h4 fun i => ?_
+      rw [norm_mul, norm_pow, Real.norm_eq_abs, Real.norm_of_nonneg hz0.le, pow_succ', mul_assoc]
+      exact mul_le_mul_of_nonneg_right (hC _) (by positivity)
     have ht : Tendsto (fun z : ℝ => C * z * (1 - z)⁻¹) (𝓝[>] 0) (𝓝 0) := by
       have h5 : Tendsto (fun z : ℝ => C * z * (1 - z)⁻¹) (𝓝 0) (𝓝 (C * 0 * (1 - 0)⁻¹)) :=
         ((continuous_const.mul continuous_id).tendsto 0).mul
@@ -498,18 +500,10 @@ section core
 
 variable {b : ℝ} {p : ℝ → ℝ}
 
-private theorem ii_of_bdd {f : ℝ → ℝ} (hm : Measurable f) {C : ℝ} (h : ∀ s, |f s| ≤ C)
-    (a c : ℝ) : IntervalIntegrable f volume a c :=
-  (intervalIntegrable_const (c := C)).mono_fun hm.aestronglyMeasurable
-    (ae_of_all _ fun t => by
-      change ‖f t‖ ≤ ‖C‖
-      rw [Real.norm_eq_abs, Real.norm_eq_abs]; exact (h t).trans (le_abs_self C))
-
 private theorem continuous_wf (hm : Measurable p) (h0 : ∀ s, 0 ≤ p s) (h1 : ∀ s, p s ≤ 1) :
     Continuous (wf b p) :=
   Real.continuous_exp.comp (intervalIntegral.continuous_primitive
-    (fun a c => (ii_of_bdd hm (C := 1) (fun s => by rw [abs_of_nonneg (h0 s)]; exact h1 s)
-      a c).const_mul b) 0)
+    (fun a c => (ii_p hm h0 h1 a c).const_mul b) 0)
 
 private theorem wf_pos (b : ℝ) (p : ℝ → ℝ) (t : ℝ) : 0 < wf b p t := Real.exp_pos _
 
@@ -521,16 +515,14 @@ private theorem one_le_wf (hb : 0 < b) (h0 : ∀ s, 0 ≤ p s) {t : ℝ} (ht : 0
 
 private theorem wf_mono (hb : 0 < b) (hm : Measurable p) (h0 : ∀ s, 0 ≤ p s)
     (h1 : ∀ s, p s ≤ 1) {s t : ℝ} (hst : s ≤ t) : wf b p s ≤ wf b p t := by
-  have hi := fun a c => (ii_of_bdd hm (C := 1) (fun s => by rw [abs_of_nonneg (h0 s)]; exact h1 s)
-      a c).const_mul b
+  have hi := fun a c => (ii_p hm h0 h1 a c).const_mul b
   refine Real.exp_le_exp.2 ?_
   rw [← intervalIntegral.integral_add_adjacent_intervals (hi 0 s) (hi s t)]
   linarith [intervalIntegral.integral_nonneg (μ := volume) hst fun u _ => mul_nonneg hb.le (h0 u)]
 
 private theorem wf_ftc (hm : Measurable p) (h0 : ∀ s, 0 ≤ p s) (h1 : ∀ s, p s ≤ 1) (a c : ℝ) :
     ∫ s in a..c, b * (wf b p s * p s) = wf b p c - wf b p a := by
-  have hi := fun a c => (ii_of_bdd hm (C := 1) (fun s => by rw [abs_of_nonneg (h0 s)]; exact h1 s)
-      a c).const_mul b
+  have hi := fun a c => (ii_p hm h0 h1 a c).const_mul b
   have := chain_integral hi (fun x => Real.hasDerivAt_exp x) Real.continuous_exp a c
   rw [← show _ = wf b p c - wf b p a from this]
   refine intervalIntegral.integral_congr fun s _ => ?_
@@ -561,8 +553,7 @@ private theorem measurable_fz (hm : Measurable p) (h0 : ∀ s, 0 ≤ p s) (h1 : 
 private theorem exp_fz (hm : Measurable p) (h0 : ∀ s, 0 ≤ p s) (h1 : ∀ s, p s ≤ 1) {z : ℝ}
     (hz : 0 ≤ z) (hz1 : z < 1) (a c : ℝ) :
     Real.exp (-(b * ∫ s in a..c, fz b p z s)) = Gz z (wf b p a) / Gz z (wf b p c) := by
-  have hi := fun a c => (ii_of_bdd hm (C := 1) (fun s => by rw [abs_of_nonneg (h0 s)]; exact h1 s)
-      a c).const_mul b
+  have hi := fun a c => (ii_p hm h0 h1 a c).const_mul b
   have hpos : ∀ x, 0 < Gz z (Real.exp x) := fun x => Gz_pos hz hz1 (Real.exp_pos x)
   have hd : ∀ x, HasDerivAt (fun x => Real.log (Gz z (Real.exp x)))
       ((1 - z) * Real.exp x / Gz z (Real.exp x)) x := fun x => by
@@ -686,11 +677,9 @@ private theorem core_unique (hb : 0 < b) (L : Measure ℝ≥0∞) [IsProbability
       constructor <;> linarith [hF0 z hz hz1 t, hF1 z hz hz1 t, (hf01 t).1, (hf01 t).2]) ?_ t ht
   · exact sub_eq_zero.1 (abs_eq_zero.1 hδ)
   intro t ht
-  have hi1 : ∀ a c, IntervalIntegrable (fun u => 1 - F z u) volume a c :=
-    ii_of_bdd (measurable_const.sub (hFm z)) (C := 1) fun s => by
-      rw [abs_of_nonneg (by linarith [hF1 z hz hz1 s])]; linarith [hF0 z hz hz1 s]
-  have hi2 : ∀ a c, IntervalIntegrable (fz b p z) volume a c :=
-    ii_of_bdd hfm (C := 1) fun s => by rw [abs_of_nonneg (hf01 s).1]; exact (hf01 s).2
+  have hi1 : ∀ a c, IntervalIntegrable (fun u => 1 - F z u) volume a c := fun a c =>
+    intervalIntegrable_const.sub (ii_p (hFm z) (hF0 z hz hz1) (hF1 z hz hz1) a c)
+  have hi2 := ii_p hfm (fun s => (hf01 s).1) (fun s => (hf01 s).2)
   have hi3 : ∀ a c, IntervalIntegrable (fun t => |(1 - F z t) - fz b p z t|) volume a c :=
     fun a c => ((hi1 a c).sub (hi2 a c)).abs
   have hmeas := fun (f : ℝ → ℝ) (_ : Measurable f) hfi =>
@@ -749,10 +738,6 @@ end core
 section analysis
 
 variable {b ν : ℝ} {p : ℝ → ℝ}
-
-private theorem ii_p (hm : Measurable p) (h0 : ∀ s, 0 ≤ p s) (h1 : ∀ s, p s ≤ 1) (a c : ℝ) :
-    IntervalIntegrable p volume a c :=
-  ii_of_bdd hm (C := 1) (fun s => by rw [abs_of_nonneg (h0 s)]; exact h1 s) a c
 
 private theorem exp_mul_wf (hm : Measurable p) (h0 : ∀ s, 0 ≤ p s) (h1 : ∀ s, p s ≤ 1)
     (x t : ℝ) : Real.exp (-(x * t)) * wf b p t = Real.exp (∫ s in (0 : ℝ)..t, (b * p s - x)) := by
@@ -821,19 +806,29 @@ private theorem integrable_exp_wf (hb : 0 < b) (hm : Measurable p) (h0 : ∀ s, 
   rw [← Real.exp_add]
   ring_nf
 
+private theorem measurable_lifetimeKernel (x : ℝ) :
+    Measurable fun r : ℝ≥0∞ => if r = ∞ then 0 else Real.exp (-(x * r.toReal)) :=
+  Measurable.ite (measurableSet_singleton _) measurable_const
+    (Real.measurable_exp.comp (ENNReal.measurable_toReal.const_mul x).neg)
+
+private theorem lifetimeKernel_nonneg (x : ℝ) (r : ℝ≥0∞) :
+    0 ≤ if r = ∞ then 0 else Real.exp (-(x * r.toReal)) := by
+  split <;> positivity
+
+private theorem integrable_lifetimeKernel (PV : Measure ℝ≥0∞) [hfin : IsFiniteMeasure PV]
+    {x : ℝ} (hx : 0 ≤ x) :
+    Integrable (fun r : ℝ≥0∞ => if r = ∞ then 0 else Real.exp (-(x * r.toReal))) PV := by
+  refine Integrable.of_bound (measurable_lifetimeKernel x).aestronglyMeasurable 1
+    (ae_of_all _ fun r => ?_)
+  rw [Real.norm_of_nonneg (lifetimeKernel_nonneg x r)]
+  split
+  · exact zero_le_one
+  · exact Real.exp_le_one_iff.2 (neg_nonpos.2 (mul_nonneg hx r.toReal_nonneg))
+
 private theorem lexp_eq (hb : 0 < b) (PV : Measure ℝ≥0∞) [IsProbabilityMeasure PV] {x : ℝ}
     (hx : 0 ≤ x) : laplaceExponent (ENNReal.ofReal b • PV) x =
       x - b + b * ∫ r, (if r = ∞ then 0 else Real.exp (-(x * r.toReal))) ∂PV := by
-  have hm : Measurable fun r : ℝ≥0∞ => (if r = ∞ then 0 else Real.exp (-(x * r.toReal))) :=
-    Measurable.ite (measurableSet_singleton _) measurable_const
-      (Real.measurable_exp.comp (ENNReal.measurable_toReal.const_mul x).neg)
-  have hi : Integrable (fun r : ℝ≥0∞ => (if r = ∞ then 0 else Real.exp (-(x * r.toReal)))) PV := by
-    refine Integrable.of_bound (C := 1) hm.aestronglyMeasurable (ae_of_all _ fun r => ?_)
-    split_ifs
-    · simp
-    · rw [Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_le_one_iff]
-      have := mul_nonneg hx (ENNReal.toReal_nonneg (a := r))
-      linarith
+  have hi := integrable_lifetimeKernel PV hx
   have h1 : ∀ r : ℝ≥0∞, (if r = ∞ then 1 else 1 - Real.exp (-(x * r.toReal))) =
       1 - (if r = ∞ then 0 else Real.exp (-(x * r.toReal))) := fun r => by split_ifs <;> simp
   rw [laplaceExponent, integral_smul_measure, ENNReal.toReal_ofReal hb.le]
@@ -936,9 +931,7 @@ private theorem laplace_wf (hb : 0 < b) (PV : Measure ℝ≥0∞) [IsProbability
         ∫⁻ r, ENNReal.ofReal (if r = ∞ then 0 else Real.exp (-(x * r.toReal))) ∂PV := by
       rw [lintegral_lintegral_swap hKm.aemeasurable]
       simp_rw [h6]
-      refine lintegral_const_mul _ (Measurable.ennreal_ofReal ?_)
-      exact Measurable.ite (measurableSet_singleton _) measurable_const
-        (Real.measurable_exp.comp (ENNReal.measurable_toReal.const_mul x).neg)
+      exact lintegral_const_mul _ (measurable_lifetimeKernel x).ennreal_ofReal
     have h11 : ∀ t ∈ Ioi (0 : ℝ), ∫⁻ r, K t r ∂PV =
         ENNReal.ofReal (Real.exp (-(x * t)) * wf b p t * (1 - p t)) := by
       intro t ht
@@ -962,17 +955,12 @@ private theorem laplace_wf (hb : 0 < b) (PV : Measure ℝ≥0∞) [IsProbability
     have hL0 : 0 ≤ L := setIntegral_nonneg measurableSet_Ioi fun t _ =>
       mul_nonneg (Real.exp_pos _).le (wf_pos _ _ _).le
     rw [setLIntegral_congr_fun measurableSet_Ioi h11] at h10
-    have hn1 : ∀ r : ℝ≥0∞, 0 ≤ (if r = ∞ then 0 else Real.exp (-(x * r.toReal))) := fun r => by
-      split_ifs
-      · exact le_rfl
-      · exact (Real.exp_pos _).le
     rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun t => mul_nonneg
         (mul_nonneg (Real.exp_pos _).le (wf_pos _ _ _).le) (sub_nonneg.2 (h1 t)))
         ((by fun_prop : Measurable fun t => Real.exp (-(x * t)) * wf b p t * (1 - p t))
           |>.aestronglyMeasurable), h10, ENNReal.toReal_mul, ENNReal.toReal_ofReal hL0,
-      integral_eq_lintegral_of_nonneg_ae (ae_of_all _ hn1) (Measurable.ite
-        (measurableSet_singleton _) measurable_const (Real.measurable_exp.comp
-          (ENNReal.measurable_toReal.const_mul x).neg)).aestronglyMeasurable]
+      integral_eq_lintegral_of_nonneg_ae (ae_of_all _ (lifetimeKernel_nonneg x))
+        (measurable_lifetimeKernel x).aestronglyMeasurable]
   have hC : ∫ t in Ioi 0, Real.exp (-(x * t)) * wf b p t * (1 - p t) =
       L - ∫ t in Ioi 0, Real.exp (-(x * t)) * wf b p t * p t := by
     rw [hL, ← integral_sub hI hIp]
@@ -989,35 +977,22 @@ section growth
 
 variable {b : ℝ} {p : ℝ → ℝ}
 
-private theorem lexp_hasDerivAt (hb : 0 < b) (PV : Measure ℝ≥0∞) [IsProbabilityMeasure PV] {x : ℝ}
-    (hx : 0 < x) : HasDerivAt (laplaceExponent (ENNReal.ofReal b • PV))
-      (1 + b * ∫ r, (if r = ∞ then 0 else -r.toReal * Real.exp (-(x * r.toReal))) ∂PV) x := by
-  have hm : ∀ x : ℝ, Measurable fun r : ℝ≥0∞ =>
-      (if r = ∞ then 0 else Real.exp (-(x * r.toReal))) := fun x =>
-    Measurable.ite (measurableSet_singleton _) measurable_const
-      (Real.measurable_exp.comp (ENNReal.measurable_toReal.const_mul x).neg)
+private theorem lifetimeLaplace_deriv (PV : Measure ℝ≥0∞) [hfin : IsFiniteMeasure PV] {x : ℝ}
+    (hx : 0 < x) :
+    Integrable (fun r => if r = ∞ then 0 else -r.toReal * Real.exp (-(x * r.toReal))) PV ∧
+    HasDerivAt (fun y : ℝ => ∫ r, (if r = ∞ then 0 else Real.exp (-(y * r.toReal))) ∂PV)
+      (∫ r, (if r = ∞ then 0 else -r.toReal * Real.exp (-(x * r.toReal))) ∂PV) x := by
   have hm' : Measurable fun r : ℝ≥0∞ =>
       (if r = ∞ then 0 else -r.toReal * Real.exp (-(x * r.toReal))) :=
     Measurable.ite (measurableSet_singleton _) measurable_const
       (ENNReal.measurable_toReal.neg.mul
         (Real.measurable_exp.comp (ENNReal.measurable_toReal.const_mul x).neg))
-  have h1 := (hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := PV)
+  refine hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (F := fun x (r : ℝ≥0∞) => if r = ∞ then 0 else Real.exp (-(x * r.toReal)))
     (F' := fun x (r : ℝ≥0∞) => if r = ∞ then 0 else -r.toReal * Real.exp (-(x * r.toReal)))
-    (x₀ := x) (s := Ioi (x / 2)) (bound := fun _ => 2 / x) (Ioi_mem_nhds (by linarith))
-    (Eventually.of_forall fun x => (hm x).aestronglyMeasurable) ?_ hm'.aestronglyMeasurable ?_
-    (integrable_const _) ?_).2
-  · have h2 := ((hasDerivAt_id x).sub_const b).add (h1.const_mul b)
-    refine h2.congr_of_eventuallyEq ?_
-    filter_upwards [lt_mem_nhds hx] with y hy
-    rw [lexp_eq hb PV hy.le]
-    rfl
-  · refine Integrable.of_bound (C := 1) (hm x).aestronglyMeasurable (ae_of_all _ fun r => ?_)
-    split_ifs
-    · simp
-    · rw [Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_le_one_iff]
-      have := mul_nonneg hx.le (ENNReal.toReal_nonneg (a := r))
-      linarith
+    (s := Ioi (x / 2)) (bound := fun _ => 2 / x) (Ioi_mem_nhds (half_lt_self hx))
+    (Eventually.of_forall fun y => (measurable_lifetimeKernel y).aestronglyMeasurable)
+    (integrable_lifetimeKernel PV hx.le) hm'.aestronglyMeasurable ?_ (integrable_const _) ?_
   · refine ae_of_all _ fun r y hy => ?_
     have hy' : x / 2 < y := hy
     split_ifs
@@ -1035,36 +1010,21 @@ private theorem lexp_hasDerivAt (hb : 0 < b) (PV : Measure ℝ≥0∞) [IsProbab
       convert h3 using 1
       ring
 
+private theorem lexp_hasDerivAt (hb : 0 < b) (PV : Measure ℝ≥0∞) [IsProbabilityMeasure PV] {x : ℝ}
+    (hx : 0 < x) : HasDerivAt (laplaceExponent (ENNReal.ofReal b • PV))
+      (1 + b * ∫ r, (if r = ∞ then 0 else -r.toReal * Real.exp (-(x * r.toReal))) ∂PV) x := by
+  have hd := (lifetimeLaplace_deriv PV hx).2
+  refine (((hasDerivAt_id x).sub_const b).add (hd.const_mul b)).congr_of_eventuallyEq ?_
+  filter_upwards [lt_mem_nhds hx] with y hy
+  exact lexp_eq hb PV hy.le
+
 private theorem lexp_deriv_pos (hb : 0 < b) (PV : Measure ℝ≥0∞) [IsProbabilityMeasure PV]
     (hPV : PV {0} = 0) {α : ℝ} (hα : 0 < α)
     (h0 : laplaceExponent (ENNReal.ofReal b • PV) α = 0) :
     0 < 1 + b * ∫ r, (if r = ∞ then 0 else -r.toReal * Real.exp (-(α * r.toReal))) ∂PV := by
   rw [lexp_eq hb PV hα.le] at h0
-  have hm : Measurable fun r : ℝ≥0∞ => (if r = ∞ then 0 else Real.exp (-(α * r.toReal))) :=
-    Measurable.ite (measurableSet_singleton _) measurable_const
-      (Real.measurable_exp.comp (ENNReal.measurable_toReal.const_mul α).neg)
-  have hm' : Measurable fun r : ℝ≥0∞ =>
-      (if r = ∞ then 0 else -r.toReal * Real.exp (-(α * r.toReal))) :=
-    Measurable.ite (measurableSet_singleton _) measurable_const
-      (ENNReal.measurable_toReal.neg.mul
-        (Real.measurable_exp.comp (ENNReal.measurable_toReal.const_mul α).neg))
-  have hi : Integrable (fun r : ℝ≥0∞ => (if r = ∞ then 0 else Real.exp (-(α * r.toReal)))) PV := by
-    refine Integrable.of_bound (C := 1) hm.aestronglyMeasurable (ae_of_all _ fun r => ?_)
-    split_ifs
-    · simp
-    · rw [Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_le_one_iff]
-      have := mul_nonneg hα.le (ENNReal.toReal_nonneg (a := r))
-      linarith
-  have hi' : Integrable (fun r : ℝ≥0∞ =>
-      (if r = ∞ then 0 else -r.toReal * Real.exp (-(α * r.toReal)))) PV := by
-    refine Integrable.of_bound (C := 1 / α) hm'.aestronglyMeasurable (ae_of_all _ fun r => ?_)
-    split_ifs
-    · simp only [norm_zero]; positivity
-    · have hr := ENNReal.toReal_nonneg (a := r)
-      rw [norm_mul, norm_neg, Real.norm_of_nonneg hr, Real.norm_of_nonneg (Real.exp_pos _).le,
-        Real.exp_neg, ← div_eq_mul_inv, div_le_div_iff₀ (Real.exp_pos _) hα]
-      have h3 := Real.add_one_le_exp (α * r.toReal)
-      nlinarith
+  have hi := integrable_lifetimeKernel PV hα.le
+  have hi' := (lifetimeLaplace_deriv PV hα).1
   have hpos : 0 < ∫ r, ((1 - (if r = ∞ then 0 else Real.exp (-(α * r.toReal)))) +
       α * (if r = ∞ then 0 else -r.toReal * Real.exp (-(α * r.toReal)))) ∂PV := by
     have hkey : ∀ r : ℝ≥0∞, r ≠ 0 → 0 < (1 - (if r = ∞ then 0 else Real.exp (-(α * r.toReal)))) +
@@ -1104,11 +1064,7 @@ private theorem lexp_pos (hb : 0 < b) (PV : Measure ℝ≥0∞) [IsProbabilityMe
   have h1 : 0 < laplaceExponent (ENNReal.ofReal b • PV) X := by
     rw [lexp_eq hb PV (hx0.le.trans (le_max_left _ _))]
     have h2 : 0 ≤ ∫ r, (if r = ∞ then 0 else Real.exp (-(X * r.toReal))) ∂PV :=
-      integral_nonneg fun r => by
-        simp only [Pi.zero_apply]
-        split_ifs
-        · exact le_rfl
-        · exact (Real.exp_pos _).le
+      integral_nonneg (lifetimeKernel_nonneg X)
     have := le_max_right x (b + 1)
     nlinarith [mul_nonneg hb.le h2]
   have hc : ContinuousOn (laplaceExponent (ENNReal.ofReal b • PV)) (Icc x X) := fun y hy =>
@@ -1649,9 +1605,7 @@ private theorem campbell {r : ℝ} (hr : 0 < r) {h : ℝ → ℝ≥0∞} (hh : M
 private theorem approx {g : ℝ → ℝ} (hm : Measurable g) (h0 : ∀ s, 0 ≤ g s) (h1 : ∀ s, g s ≤ 1) :
     ∃ G : ℕ → ℝ → ℝ, (∀ m, Continuous (G m)) ∧ (∀ m s, 0 ≤ G m s) ∧ (∀ m s, G m s ≤ 1) ∧
       ∀ᵐ s, Tendsto (fun m => G m s) atTop (𝓝 (g s)) := by
-  have hi : ∀ a c, IntervalIntegrable g volume a c := fun a c =>
-    (intervalIntegrable_const (c := (1 : ℝ))).mono_fun hm.aestronglyMeasurable
-      (ae_of_all _ fun t => by simpa [abs_of_nonneg (h0 t)] using h1 t)
+  have hi := ii_p hm h0 h1
   have hloc : LocallyIntegrable g volume :=
     (locallyIntegrable_const (1 : ℝ)).mono hm.aestronglyMeasurable
       (ae_of_all _ fun t => by simpa [abs_of_nonneg (h0 t)] using h1 t)
@@ -1742,9 +1696,7 @@ private theorem pgfl {r : ℝ} (hr : 0 < r) {g : ℝ → ℝ} (hm : Measurable g
     (h1 : ∀ s, g s ≤ 1) {t : ℝ} (ht : 0 ≤ t) :
     ∫⁻ x, ∏ j ∈ Finset.range (cnt x t), ENNReal.ofReal (g (S x (j + 1))) ∂expSeq r =
       ENNReal.ofReal (Real.exp (-(r * ∫ s in (0 : ℝ)..t, (1 - g s)))) := by
-  have hi : ∀ a c, IntervalIntegrable g volume a c := fun a c =>
-    (intervalIntegrable_const (c := (1 : ℝ))).mono_fun hm.aestronglyMeasurable
-      (ae_of_all _ fun t => by simpa [abs_of_nonneg (h0 t)] using h1 t)
+  have hi := ii_p hm h0 h1
   have hU : (⋃ n : ℕ, {x | cnt x t = n}) = univ :=
     eq_univ_of_forall fun x => mem_iUnion.2 ⟨cnt x t, rfl⟩
   rw [← setLIntegral_univ, ← hU, lintegral_iUnion₀ (nullMeasurableSet_cnt hr ht)
@@ -2555,11 +2507,8 @@ private theorem ae_good_fst {b : ℝ} (hb : 0 < b) {β : Type*} [MeasurableSpace
 
 private theorem ii_Fz (s : Set (Option (List ℕ × ℕ))) {z : ℝ} (hz : 0 ≤ z) (hz1 : z ≤ 1)
     (a c : ℝ) : IntervalIntegrable (fun u => 1 - Fz PV hb hν s z u) volume a c :=
-  ii_of_bdd (measurable_const.sub (measurable_Fz PV hb hν s z)) (C := 1) (fun u => by
-    have h0 := Fz_nonneg PV hb hν s z u
-    have h1 := Fz_le_one PV hb hν s hz hz1 u
-    change |1 - Fz PV hb hν s z u| ≤ 1
-    rw [abs_of_nonneg (by linarith)]; linarith) a c
+  intervalIntegrable_const.sub (ii_p (measurable_Fz PV hb hν s z)
+    (Fz_nonneg PV hb hν s z) (Fz_le_one PV hb hν s hz hz1) a c)
 
 private theorem main_eq (s : Set (Option (List ℕ × ℕ))) {κ : ℝ≥0∞ × (ℕ → ℝ) → ℝ≥0∞}
     (hκ : Measurable κ) {z t : ℝ} (hz : 0 ≤ z) (hz1 : z ≤ 1) (ht : 0 ≤ t)
