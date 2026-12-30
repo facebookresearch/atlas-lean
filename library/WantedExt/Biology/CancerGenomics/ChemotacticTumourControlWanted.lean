@@ -26,8 +26,11 @@ on the control (Theorems 4.5 and 4.9), the adjoint system is well posed (Theorem
 optimal control satisfies the first-order condition (5.9) (Theorems 5.1 and 5.4).
 
 `Domains.Biology.CancerGenomics.ChemotacticTumourControlExistsUniqueStateSolution` proves the
-well-posedness of the state system (`exists_unique_stateSolution`, Theorem 2.3). The other results
-remain wanted.
+well-posedness of the state system (`exists_unique_stateSolution`, Theorem 2.3),
+`Domains.Biology.CancerGenomics.ChemotacticTumourControlDerivativesLipschitz` the Lipschitz
+estimates (`derivatives_lipschitz`, Theorems 4.5 and 4.9), and
+`Domains.Biology.CancerGenomics.ChemotacticAdjoint.WellPosedness` the well-posedness of the adjoint
+system (`exists_unique_adjointSolution`, Theorem 5.2). The other results remain wanted.
 
 The control-to-state map is stated with values in `L^∞(Q)³`. The source proves differentiability
 into the smaller space `𝒴` of (4.2), which embeds continuously into `L^∞(Q)³`; the statement here
@@ -102,36 +105,6 @@ public theorem_wanted exists_controlToState_contDiff (M : Model) (hM : M.Assumpt
             ⇑(fderiv ℝ (fderiv ℝ S) ū k h).1 =ᵐ[volume.restrict M.Q] ν ∧
             ⇑(fderiv ℝ (fderiv ℝ S) ū k h).2.1 =ᵐ[volume.restrict M.Q] ψ ∧
             ⇑(fderiv ℝ (fderiv ℝ S) ū k h).2.2 =ᵐ[volume.restrict M.Q] ρ
-
-/-- **Lipschitz dependence of the tumour linearized and bilinearized states on the control.**
-Under `Model.Assumptions`, for every `R` there is `K` such that for controls `u, u' ∈ U_R` with
-strong solutions, directions `h, k ∈ L^∞(Q)²`, linearized solutions `(η, ξ, θ)` at `u` and
-`(η', ξ', θ')` at `u'` in the direction `k`, and bilinearized solutions `(ν, ψ, ρ)` at `u` and
-`(ν', ψ', ρ')` at `u'` in the directions `h, k`:
-`‖(η - η', ξ - ξ', θ - θ')‖_{L²(Q)³} ≤ K ‖u - u'‖_{L²(Q)²} ‖k‖_{L²(Q)²}` and
-`‖(ν - ν', ψ - ψ', ρ - ρ')‖_{L²(Q)³} ≤ K ‖u - u'‖_{L²(Q)²} ‖h‖_{L²(Q)²} ‖k‖_{L²(Q)²}`.
-
-Source: P. Colli, A. Signori and J. Sprekels, arXiv:2009.07574, Theorems 4.5 and 4.9, (4.65)
-and (4.104) (stated there in the norm of the space `𝒱` of (2.3), which bounds the `L²(Q)³`
-norm). -/
-public theorem_wanted derivatives_lipschitz (M : Model) (hM : M.Assumptions) (R : ℝ) :
-    ∃ K : ℝ, ∀ u ∈ M.controlBall R, ∀ u' ∈ M.controlBall R, ∀ h k : Control,
-      MemLp h.1 ⊤ (volume.restrict M.Q) → MemLp h.2 ⊤ (volume.restrict M.Q) →
-      MemLp k.1 ⊤ (volume.restrict M.Q) → MemLp k.2 ⊤ (volume.restrict M.Q) →
-      ∀ μb φb σb μb' φb' σb' : SpaceTime → ℝ, M.IsStateSolution u μb φb σb →
-        M.IsStateSolution u' μb' φb' σb' →
-      ∀ ηh ξh θh ηk ξk θk ηh' ξh' θh' ηk' ξk' θk' : SpaceTime → ℝ,
-        M.IsLinearizedSolution u μb φb σb h ηh ξh θh →
-        M.IsLinearizedSolution u μb φb σb k ηk ξk θk →
-        M.IsLinearizedSolution u' μb' φb' σb' h ηh' ξh' θh' →
-        M.IsLinearizedSolution u' μb' φb' σb' k ηk' ξk' θk' →
-        √(∫ z in M.Q, ((ηk z - ηk' z) ^ 2 + (ξk z - ξk' z) ^ 2 + (θk z - θk' z) ^ 2)) ≤
-            K * √(M.l2NormSq (u - u')) * √(M.l2NormSq k) ∧
-        ∀ ν ψ ρ ν' ψ' ρ' : SpaceTime → ℝ,
-          M.IsBilinearizedSolution u μb φb σb h k ηh ξh θh ηk ξk θk ν ψ ρ →
-          M.IsBilinearizedSolution u' μb' φb' σb' h k ηh' ξh' θh' ηk' ξk' θk' ν' ψ' ρ' →
-          √(∫ z in M.Q, ((ν z - ν' z) ^ 2 + (ψ z - ψ' z) ^ 2 + (ρ z - ρ' z) ^ 2)) ≤
-            K * √(M.l2NormSq (u - u')) * √(M.l2NormSq h) * √(M.l2NormSq k)
 
 /-- **First-order necessary optimality condition for chemotactic tumour control.** Under
 `Model.Assumptions` and (C1)–(C3), if `ū ∈ U_ad` with strong solution `(μ̄, φ̄, σ̄)` minimizes the
