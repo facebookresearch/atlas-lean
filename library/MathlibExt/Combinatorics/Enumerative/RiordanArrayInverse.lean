@@ -13,7 +13,7 @@ public import Mathlib.RingTheory.PowerSeries.Substitution
 import Mathlib.RingTheory.Henselian
 import Mathlib.RingTheory.RegularLocalRing.Defs
 import Mathlib.RingTheory.SimpleRing.Principal
-import Mathlib.Tactic.Ring
+import Mathlib.Tactic.LinearCombination
 
 @[expose] public section
 
@@ -49,104 +49,25 @@ theorem riordan_array_inverse_via_a_and_z_sequences_general
       ((A - PowerSeries.X * Z) *
         ((PowerSeries.C (R := K) d₀₀ * A : PowerSeries K)⁻¹),
         (PowerSeries.X : PowerSeries K) * A⁻¹) := by
-  have hfSubst : PowerSeries.HasSubst f :=
-    PowerSeries.HasSubst.of_constantCoeff_zero' hf₀
-  have hfInvSubst : PowerSeries.HasSubst fInv :=
-    PowerSeries.HasSubst.of_constantCoeff_zero' hfInv₀
+  have hfSubst := PowerSeries.HasSubst.of_constantCoeff_zero' hf₀
+  have hfInvSubst := PowerSeries.HasSubst.of_constantCoeff_zero' hfInv₀
   have hsubst_X_mul (B : PowerSeries K) :
       PowerSeries.subst fInv (PowerSeries.X * PowerSeries.subst f B) = fInv * B := by
     rw [PowerSeries.subst_mul hfInvSubst, PowerSeries.subst_X hfInvSubst,
-      PowerSeries.subst_comp_subst_apply hfSubst hfInvSubst, hcomp_left,
-      PowerSeries.X_subst]
-  have hX_eq : (PowerSeries.X : PowerSeries K) = fInv * A := by
-    rw [← hsubst_X_mul A, ← hA, hcomp_left]
-  have hfInv_eq : fInv = PowerSeries.X * A⁻¹ := by
-    have hAinv : A * A⁻¹ = 1 := PowerSeries.mul_inv_cancel _ hA₀
-    calc fInv = fInv * 1 := (mul_one _).symm
-      _ = fInv * (A * A⁻¹) := by rw [hAinv]
-      _ = (fInv * A) * A⁻¹ := by ring
-      _ = PowerSeries.X * A⁻¹ := by rw [← hX_eq]
-  have hW_ne : PowerSeries.constantCoeff
-      (1 - PowerSeries.X * PowerSeries.subst f Z : PowerSeries K) ≠ 0 := by
-    have hX0 : PowerSeries.constantCoeff (PowerSeries.X : PowerSeries K) = 0 :=
-      PowerSeries.constantCoeff_X
-    simp [hX0]
-  have hCdA_ne : PowerSeries.constantCoeff
-      (PowerSeries.C (R := K) d₀₀ * A : PowerSeries K) ≠ 0 := by
-    have h1 : PowerSeries.constantCoeff
-        (PowerSeries.C (R := K) d₀₀ * A : PowerSeries K)
-        = d₀₀ * PowerSeries.constantCoeff A := by
-      simp [PowerSeries.constantCoeff_C]
-    rw [h1]
-    exact mul_ne_zero hd₀₀_ne hA₀
-  have hS_ne : PowerSeries.constantCoeff (PowerSeries.subst fInv g) ≠ 0 := by
-    have h : MvPowerSeries.constantCoeff fInv = 0 := hfInv₀
-    have hS := PowerSeries.constantCoeff_subst_of_constantCoeff_zero h g
-    have hS2 : MvPowerSeries.constantCoeff (PowerSeries.subst fInv g) = d₀₀ := by
-      simpa [hd₀₀] using hS
-    have hS3 : PowerSeries.constantCoeff (PowerSeries.subst fInv g) = d₀₀ := hS2
-    rw [hS3]
-    exact hd₀₀_ne
-  have hW_inv : (1 - PowerSeries.X * PowerSeries.subst f Z : PowerSeries K)⁻¹
-      * (1 - PowerSeries.X * PowerSeries.subst f Z) = 1 :=
-    PowerSeries.inv_mul_cancel _ hW_ne
-  have hgW : g * (1 - PowerSeries.X * PowerSeries.subst f Z : PowerSeries K)
-      = PowerSeries.C (R := K) d₀₀ := by
-    rw [hZ, mul_assoc, hW_inv, mul_one]
-  have hsubstW : PowerSeries.subst fInv
-      (1 - PowerSeries.X * PowerSeries.subst f Z : PowerSeries K)
-      = 1 - fInv * Z := by
-    have h1 : PowerSeries.subst fInv (1 : PowerSeries K) = 1 := by
-      have hC1 : (PowerSeries.C (R := K) 1) = 1 := map_one _
-      rw [← hC1, PowerSeries.subst_C]
-      exact map_one _
-    rw [PowerSeries.subst_sub hfInvSubst, h1, hsubst_X_mul Z]
-  have hSU0 : PowerSeries.subst fInv g *
-      PowerSeries.subst fInv
-        (1 - PowerSeries.X * PowerSeries.subst f Z : PowerSeries K)
-      = PowerSeries.C (R := K) d₀₀ := by
-    have hsubst_gW : PowerSeries.subst fInv
-        (g * (1 - PowerSeries.X * PowerSeries.subst f Z : PowerSeries K))
-        = PowerSeries.subst fInv (PowerSeries.C (R := K) d₀₀) := by
-      rw [hgW]
-    rw [PowerSeries.subst_mul hfInvSubst, PowerSeries.subst_C] at hsubst_gW
-    exact hsubst_gW
-  have hSU : PowerSeries.subst fInv g * (1 - fInv * Z)
-      = PowerSeries.C (R := K) d₀₀ := by
-    rw [← hsubstW]
-    exact hSU0
-  have hU_eq : (1 - PowerSeries.X * A⁻¹ * Z : PowerSeries K)
-      = (A - PowerSeries.X * Z) * A⁻¹ := by
-    rw [sub_mul, PowerSeries.mul_inv_cancel _ hA₀]
-    ring
-  have hSU2 : PowerSeries.subst fInv g * ((A - PowerSeries.X * Z) * A⁻¹)
-      = PowerSeries.C (R := K) d₀₀ := by
-    rw [← hU_eq, ← hfInv_eq]
-    exact hSU
-  have hSA : PowerSeries.subst fInv g * (A - PowerSeries.X * Z)
-      = PowerSeries.C (R := K) d₀₀ * A := by
-    have h := congrArg (· * A) hSU2
-    rwa [mul_assoc (PowerSeries.subst fInv g) ((A - PowerSeries.X * Z) * A⁻¹) A,
-      mul_assoc (A - PowerSeries.X * Z) A⁻¹ A,
-      PowerSeries.inv_mul_cancel _ hA₀, mul_one] at h
-  have hfirst : (PowerSeries.subst fInv g)⁻¹
-      = (A - PowerSeries.X * Z) *
-        ((PowerSeries.C (R := K) d₀₀ * A : PowerSeries K)⁻¹) := by
-    rw [PowerSeries.inv_eq_iff_mul_eq_one hS_ne]
-    have hCdA : (PowerSeries.C (R := K) d₀₀ * A)
-        * (PowerSeries.C (R := K) d₀₀ * A)⁻¹ = 1 :=
-      PowerSeries.mul_inv_cancel _ hCdA_ne
-    calc (A - PowerSeries.X * Z) * ((PowerSeries.C (R := K) d₀₀ * A)⁻¹)
-          * PowerSeries.subst fInv g
-        = ((A - PowerSeries.X * Z) * PowerSeries.subst fInv g)
-          * (PowerSeries.C (R := K) d₀₀ * A)⁻¹ := by ring
-      _ = (PowerSeries.subst fInv g * (A - PowerSeries.X * Z))
-          * (PowerSeries.C (R := K) d₀₀ * A)⁻¹ := by
-          rw [mul_comm (A - PowerSeries.X * Z) (PowerSeries.subst fInv g)]
-      _ = (PowerSeries.C (R := K) d₀₀ * A)
-          * (PowerSeries.C (R := K) d₀₀ * A)⁻¹ := by rw [hSA]
-      _ = 1 := hCdA
-  exact Prod.ext hfirst hfInv_eq
+      PowerSeries.subst_comp_subst_apply hfSubst hfInvSubst, hcomp_left, PowerSeries.X_subst]
+  have hX : fInv * A = PowerSeries.X := by rw [← hsubst_X_mul A, ← hA, hcomp_left]
+  have hg₀ : PowerSeries.constantCoeff (PowerSeries.subst fInv g) ≠ 0 :=
+    (PowerSeries.constantCoeff_subst_of_constantCoeff_zero hfInv₀ g).trans_ne
+      (hd₀₀.trans_ne hd₀₀_ne)
+  have hgW : PowerSeries.subst fInv g * (1 - fInv * Z) = PowerSeries.C d₀₀ := by
+    rw [PowerSeries.eq_mul_inv_iff_mul_eq (by simp)] at hZ
+    have h := congrArg (PowerSeries.substAlgHom hfInvSubst) hZ
+    rw [map_mul, map_sub, map_one, PowerSeries.coe_substAlgHom, hsubst_X_mul] at h
+    exact h.trans (PowerSeries.subst_C d₀₀)
+  refine Prod.ext ?_ ((PowerSeries.eq_mul_inv_iff_mul_eq hA₀).2 hX)
+  refine (PowerSeries.eq_mul_inv_iff_mul_eq (by simp [hd₀₀_ne, hA₀])).2 ?_
+  linear_combination (1 - fInv * Z) * A * PowerSeries.inv_mul_cancel _ hg₀ -
+    (PowerSeries.subst fInv g)⁻¹ * A * hgW - Z * hX
 
 /-- **Inverse of a Riordan array from its A- and Z-sequences.** Let $K$ be a field, let
 $g, f, A, Z, \bar f$ be formal power series over $K$, and let $d_{00} \in K$ with $d_{00} \ne 0$.
