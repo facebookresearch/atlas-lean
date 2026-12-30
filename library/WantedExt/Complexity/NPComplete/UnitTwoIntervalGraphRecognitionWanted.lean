@@ -76,11 +76,6 @@ reduction `Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`),
 The definitions are in `CSLibExt.Complexity.NPComplete.UnitTwoIntervalGraphRecognitionDefs`.
 -/
 
-/-- **UNIT 2-INTERVAL GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted unitTwoIntervalGraphRecognition_mem_NP :
-    unitTwoIntervalGraphRecognitionDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to UNIT 2-INTERVAL GRAPH RECOGNITION.** The reduction is polynomial-time and
 preserves the decision on every bit string.
 
