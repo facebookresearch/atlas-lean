@@ -492,80 +492,19 @@ private lemma isClosedT1Embedding_of_transfiniteCompositionOfShape_aux
       (Types.FilteredColimit.isColimit_eq_iff'
           (isColimitOfPreserves (forget TopCat.{u}) hc) _ _).1 h
     exact h' _ hk
-  have hX_closed : ∀ (j : J), IsClosedEmbedding (X.map (homOfLE (bot_le : (⊥ : J) ≤ j))).hom :=
-    fun j => (hX j).toIsClosedEmbedding
-  have h_closedEmbedding : IsClosedEmbedding (c.ι.app (⊥ : J)).hom := by
-    have closed {F : Set (X.obj ⊥)} (hF : IsClosed F) : IsClosed (c.ι.app (⊥ : J) '' F) := by
-      rw [isClosed_iff_of_isColimit c hc]
-      intro j
-      have h_eq : (c.ι.app j).hom ⁻¹' (c.ι.app (⊥ : J) '' F) =
-        (X.map (homOfLE (bot_le : (⊥ : J) ≤ j))).hom '' F := by
-        ext x
-        simp only [Set.mem_preimage, Set.mem_image, homOfLE_leOfHom]
-        constructor
-        · rintro ⟨y, hy, h⟩
-          refine ⟨y, hy, inj _ ?_⟩
-          rw [← h]
-          exact ConcreteCategory.congr_hom
-            ((forget TopCat.{u}).congr_map (c.w (homOfLE (bot_le : (⊥ : J) ≤ j)))) y
-        · rintro ⟨y, hy, rfl⟩
-          exact ⟨y, hy, ConcreteCategory.congr_hom
-            ((forget TopCat.{u}).congr_map (c.w (homOfLE (bot_le : (⊥ : J) ≤ j))).symm) y⟩
-      rw [h_eq]
-      exact (hX_closed j).isClosedMap _ hF
-    refine
-      { eq_induced := by
-          rw [TopologicalSpace.ext_iff_isClosed]
-          intro F
-          simp only [isClosed_induced_iff]
-          constructor
-          · intro hF
-            exact ⟨c.ι.app (⊥ : J) '' F, closed hF, (inj ⊥).preimage_image F⟩
-          · rintro ⟨V, hV, rfl⟩
-            exact IsClosed.preimage (by continuity) hV
-        injective := inj ⊥
-        isClosed_range := by simpa using closed isClosed_univ }
-  refine ⟨h_closedEmbedding, ?_⟩
-  intro y hy
-  have h_y_closed : IsClosed ({y} : Set c.pt) := by
-    rw [isClosed_iff_of_isColimit c hc]
-    intro j
-    have h_preimage_subsingleton : Set.Subsingleton ((c.ι.app j).hom ⁻¹' ({y} : Set c.pt)) := by
-      intro x₁ hx₁ x₂ hx₂
-      simp only [Set.mem_preimage, Set.mem_singleton_iff] at hx₁ hx₂
-      have h_eq : (c.ι.app j).hom x₁ = (c.ι.app j).hom x₂ := by rw [hx₁, hx₂]
-      exact inj j h_eq
-    have h_preimage_outside : ∀ x ∈ (c.ι.app j).hom ⁻¹' ({y} : Set c.pt),
-        x ∉ Set.range (X.map (homOfLE (bot_le : (⊥ : J) ≤ j))).hom := by
-      intro x hx
-      simp only [Set.mem_preimage, Set.mem_singleton_iff] at hx
-      intro hx_mem
-      obtain ⟨x₀, hx₀⟩ := hx_mem
-      have h_y_in_range : y ∈ Set.range (c.ι.app (⊥ : J)).hom := by
-        have h_congr :
-          (c.ι.app j).hom ((X.map (homOfLE (bot_le : (⊥ : J) ≤ j))).hom x₀) =
-            (c.ι.app (⊥ : J)).hom x₀ := by
-          have h_w := (forget TopCat.{u}).congr_map (c.w (homOfLE (bot_le : (⊥ : J) ≤ j)))
-          exact ConcreteCategory.congr_hom h_w x₀
-        rw [hx₀] at h_congr
-        rw [hx] at h_congr
-        exact ⟨x₀, h_congr.symm⟩
-      exact hy h_y_in_range
-    rcases Set.eq_empty_or_nonempty ((c.ι.app j).hom ⁻¹' ({y} : Set c.pt)) with h_empty | h_nonempty
-    · rw [h_empty]
-      exact isClosed_empty
-    · obtain ⟨x₀, hx₀⟩ := h_nonempty
-      have h_eq_singleton : (c.ι.app j).hom ⁻¹' ({y} : Set c.pt) = {x₀} := by
-        ext x
-        simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_singleton_iff]
-        constructor
-        · intro hx
-          exact h_preimage_subsingleton hx hx₀
-        · intro hx
-          rw [hx, hx₀]
-      rw [h_eq_singleton]
-      exact (hX j).isClosed_singleton_of_notMem_range x₀ (h_preimage_outside x₀ (by simp [hx₀]))
-  exact h_y_closed
+  have w (j : J) (x : X.obj ⊥) : c.ι.app j (X.map (homOfLE bot_le) x) = c.ι.app ⊥ x :=
+    ConcreteCategory.congr_hom (c.w _) x
+  refine ⟨.of_continuous_injective_isClosedMap (by fun_prop) (inj ⊥) fun F hF => ?_, fun y hy => ?_⟩
+  · refine (isClosed_iff_of_isColimit c hc _).2 fun j => ?_
+    convert (hX j).isClosedMap _ hF
+    ext x
+    exact ⟨fun ⟨y, hy, h⟩ => ⟨y, hy, inj j ((w j y).trans h)⟩,
+      fun ⟨y, hy, h⟩ => ⟨y, hy, h ▸ (w j y).symm⟩⟩
+  · refine (isClosed_iff_of_isColimit c hc _).2 fun j =>
+      (hX j).isClosed_of_finite_disjoint_range ((Set.finite_singleton y).preimage (inj j).injOn)
+        (Set.disjoint_left.2 ?_)
+    rintro _ hx ⟨x, rfl⟩
+    exact hy ⟨x, (w j x).symm.trans hx⟩
 
 /-- A transfinite composition of closed T1-embeddings, indexed by a well-ordered type `J`, is a
 closed T1-embedding. -/
