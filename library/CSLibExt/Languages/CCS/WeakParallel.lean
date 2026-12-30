@@ -172,16 +172,15 @@ theorem rootedComplementary_parallel
     (τSTr.parallelLeft leftSuffix).trans
       (τSTr.parallelRight rightSuffix)⟩
 
-/-- Match one strong transition while preserving the parallel lifting. -/
-private theorem parallelLift_matchStep
+/-- Weak simulation is preserved by the parallel relation lifting. -/
+theorem parallelLift_isWeakSimulation
     {leftRel rightRel : FiniteProcess (Label Name) → FiniteProcess (Label Name) → Prop}
     (hleft : (communicationLTS (Name := Name)).saturate.IsHomSimulation leftRel)
-    (hright : (communicationLTS (Name := Name)).saturate.IsHomSimulation rightRel)
-    {source target next : FiniteProcess (Label Name)} {label : Label Name}
-    (hrel : ParallelLift leftRel rightRel source target)
-    (hstep : (communicationLTS (Name := Name)).Tr source label next) :
-    ∃ next', (communicationLTS (Name := Name)).STr target label next' ∧
-      ParallelLift leftRel rightRel next next' := by
+    (hright : (communicationLTS (Name := Name)).saturate.IsHomSimulation rightRel) :
+    (communicationLTS (Name := Name)).saturate.IsHomSimulation
+      (ParallelLift leftRel rightRel) := by
+  apply _root_.Cslib.LTS.IsSimulation.isSimulation_saturate_left
+  intro source target hrel label next hstep
   cases hrel with
   | left hrel =>
       obtain ⟨next', hnext', hrel'⟩ := hleft hrel label next (STr.single hstep)
@@ -208,43 +207,6 @@ private theorem parallelLift_matchStep
             (sTr_τSTr_iff _).mpr
               (weakComplementary_parallel hleft' hright' complementary),
             .parallel hleftRel' hrightRel'⟩
-
-/-- Match a silent closure while preserving the parallel lifting. -/
-private theorem parallelLift_matchSilent
-    {leftRel rightRel : FiniteProcess (Label Name) → FiniteProcess (Label Name) → Prop}
-    (hleft : (communicationLTS (Name := Name)).saturate.IsHomSimulation leftRel)
-    (hright : (communicationLTS (Name := Name)).saturate.IsHomSimulation rightRel)
-    {source target next : FiniteProcess (Label Name)}
-    (hrel : ParallelLift leftRel rightRel source target)
-    (hclosure : (communicationLTS (Name := Name)).τSTr source next) :
-    ∃ next', (communicationLTS (Name := Name)).τSTr target next' ∧
-      ParallelLift leftRel rightRel next next' := by
-  induction hclosure using Relation.ReflTransGen.head_induction_on generalizing target with
-  | refl => exact ⟨target, Relation.ReflTransGen.refl, hrel⟩
-  | head step _ ih =>
-      change (communicationLTS (Name := Name)).Tr _ .tau _ at step
-      obtain ⟨middle, hmiddle, hrel'⟩ := parallelLift_matchStep hleft hright hrel step
-      obtain ⟨next', htail, hrel''⟩ := ih hrel'
-      exact ⟨next', ((sTr_τSTr_iff _).mp hmiddle).trans htail, hrel''⟩
-
-/-- Weak simulation is preserved by the parallel relation lifting. -/
-theorem parallelLift_isWeakSimulation
-    {leftRel rightRel : FiniteProcess (Label Name) → FiniteProcess (Label Name) → Prop}
-    (hleft : (communicationLTS (Name := Name)).saturate.IsHomSimulation leftRel)
-    (hright : (communicationLTS (Name := Name)).saturate.IsHomSimulation rightRel) :
-    (communicationLTS (Name := Name)).saturate.IsHomSimulation
-      (ParallelLift leftRel rightRel) := by
-  intro source target hrel label next hstep
-  cases hstep with
-  | refl => exact ⟨target, _root_.Cslib.LTS.STr.refl, hrel⟩
-  | tr hprefix hmiddle hsuffix =>
-      obtain ⟨before, hbefore, hrel₁⟩ := parallelLift_matchSilent hleft hright hrel hprefix
-      obtain ⟨after, hafter, hrel₂⟩ := parallelLift_matchStep hleft hright hrel₁ hmiddle
-      obtain ⟨next', hnext', hrel₃⟩ := parallelLift_matchSilent hleft hright hrel₂ hsuffix
-      exact ⟨next',
-        _root_.Cslib.LTS.STr.comp ((sTr_τSTr_iff _).mpr hbefore) hafter
-          ((sTr_τSTr_iff _).mpr hnext'),
-        hrel₃⟩
 
 omit [DecidableEq Name] in
 /-- Reverse a parallel lift whose component relations have been flipped. -/
