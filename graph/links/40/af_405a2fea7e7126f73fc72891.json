@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/zero-divisor-graph/annihilating-ideals-and-chain-conditions/annihilator-reverses-inclusion.md"}], "id": "af_405a2fea7e7126f73fc72891", "extensions": {"org.atlas-wiki": {"kind": "lemma", "counterpart": [{"mathlib": "Submodule.annihilator_mono", "relation": "stronger"}]}}}

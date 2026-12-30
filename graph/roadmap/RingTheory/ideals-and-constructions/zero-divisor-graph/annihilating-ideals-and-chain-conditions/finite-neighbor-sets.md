@@ -16,7 +16,7 @@ Condition 3 asserts finiteness separately for each neighbor set; it does not ass
 ## Proof depends on
 
 - [Descending chains of ideal vertices detect Artinianness](descending-chains.md)
-- [The ideal vertices of an Artinian ring](artinian-vertices.md)
+- [The ideal vertices of an Artinian ring](artinian-ideal-vertices.md)
 - [Finite neighbor sets give finitely many subideals](finite-subideals-from-neighbors.md)
 - [A minimal ideal in a local ring is adjacent to every other vertex](local-minimal-ideal-neighbors.md)
 - [Finite neighbor sets of coordinate ideals give finitely many ideals](product-coordinate-neighbors.md)

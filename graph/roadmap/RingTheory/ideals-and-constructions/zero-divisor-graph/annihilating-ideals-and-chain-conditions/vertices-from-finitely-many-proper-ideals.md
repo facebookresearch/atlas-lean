@@ -10,7 +10,7 @@ Let $R$ be a commutative ring with identity. If the set of ideals $I$ of $R$ sat
 ## Proof depends on
 
 - [Artinian ring](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-ring.md)
-- [The ideal vertices of an Artinian ring](artinian-vertices.md)
+- [The ideal vertices of an Artinian ring](artinian-ideal-vertices.md)
 
 ## Proof
 

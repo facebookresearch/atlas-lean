@@ -10,7 +10,7 @@ Let $R$ be a commutative ring with identity and let $n$ be an integer with $n\ge
 ## Proof depends on
 
 - [A finite nonempty ideal vertex set forces Artinianness](artinian-from-finite-nonempty-vertices.md)
-- [The ideal vertices of an Artinian ring](artinian-vertices.md)
+- [The ideal vertices of an Artinian ring](artinian-ideal-vertices.md)
 - [Finiteness of the nonzero proper ideals makes each a vertex](vertices-from-finitely-many-proper-ideals.md)
 
 ## Proof
