@@ -28,10 +28,25 @@ $$
 - [Lévy–Itô path decomposition](levy-ito-path-decomposition.md)
 - [Poisson random measure of jumps of a Lévy process](poisson-random-measure-of-levy-jumps.md)
 - [Dominated convergence along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Lévy process and characteristic exponent](levy-process-definition.md): item 5 gives almost sure right continuity for the right-endpoint approximation.
+- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): integrate the simple function supported on the first finitely many cells.
+- [Truncated first moment of a Lévy process](truncated-first-moment-of-a-levy-process.md): bound $\mathbb E|f(X_u)|$ for $0<u\le1$.
+- [Monotonicity of the integral almost everywhere](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono-ae.md): compare $|f(X_u)|$ with $C\min(1,|X_u|)$.
+- [Additivity and positive homogeneity of the integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-nonnegative-additive-homogeneous.md): take the constant out of the nonnegative expectation.
+- [Norm of an integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): bound $|\mathbb E f(X_u)|$ by $\mathbb E|f(X_u)|$.
+- [Constant functions are integrable on a finite measure space](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integrable-const.md): the bound $C$ is integrable on the probability space, so pathwise right continuity passes to expectations by dominated convergence.
+- [Regularity of the real exponential](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/cont-diff-exp.md): the exponential weight is continuous at each positive time.
+- [Derivative of the real exponential](../../../Analysis/ordinary-differential-equations/boundary-value-problems-and-sturm-theory/sturm-liouville-dirichlet-problem/green-functions-for-dirichlet-problems/real-exponential-derivative.md): the derivative of the real exponential equals the exponential.
+- [The real exponential function is strictly positive](../../../Biology/biochemistry/molecular-foundations/two-state-unfolding-model/equilibrium-constant-pos.md): the derivative is positive.
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): compare $e^{-qu}$ with $e^{-qt}$ for $u\ge t$.
+- [Euler's gamma integral](../../distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/lintegral-rpow-mul-exp-neg-mul-ioi.md): take $a=1/2$ and $r=q$ for the integrable majorant.
+- [Lebesgue measure of a half-open interval](../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure-of-a-half-open-interval.md): each cell $((k-1)h,kh]$ has length $h$.
+- [Pointwise limits of measurable functions are measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable-of-tendsto-metrizable.md): recover the time integrand as a pointwise limit of measurable step functions.
 
 ## Expansion
 
-- The small-time bound $\mathbb E\min(1,|X_t|)=O(\sqrt t)$ as $t\downarrow 0$, without any moment assumption on the large jumps.
+Formalize the right-endpoint step functions on $(0,\infty)$ and their common
+integrable bound. Compare the time weight with the cited formulas in Sato.
 
 ## Sources
 

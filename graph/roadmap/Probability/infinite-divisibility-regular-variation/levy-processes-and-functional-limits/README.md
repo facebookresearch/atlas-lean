@@ -23,6 +23,7 @@ Continuous-time Lévy processes, multivariate Lévy–Khintchine uniqueness, Poi
 - [Spitzer transforms of random-walk extrema at a geometric time](spitzer-transforms-at-a-geometric-time.md)
 - [Dyadic approximation of Lévy extrema at an exponential time](dyadic-approximation-of-levy-extrema.md)
 - [Weighted Riemann sums for the laws of a Lévy process](weighted-riemann-sums-for-levy-laws.md)
+- [Truncated first moment of a Lévy process](truncated-first-moment-of-a-levy-process.md)
 - [Fristedt–Spitzer formulas for Lévy extrema at an exponential time](fristedt-spitzer-transforms-at-an-exponential-time.md)
 - [Infinite divisibility and Lévy measures of the extrema at an exponential time](infinite-divisibility-of-levy-extrema.md)
 - [Poisson random measure with σ-finite intensity](poisson-random-measure-with-sigma-finite-intensity.md)
