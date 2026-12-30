@@ -14,17 +14,16 @@ product of the reflections in the sides that the path has met in between. The is
 
 ## Depends on
 
+- [Vanishing affine relations](../../../LinearAlgebra/affine-spaces/affine-independence/vanishing-affine-relations.md), for affinely independent vertices
+- [Convex hull as the smallest convex superset](../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/convex-sets-and-convex-hulls/convex-hull-as-the-smallest-convex-superset.md), for the triangle
+- [Interior of a subset](../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md)
 - [Billiard chain in a triangle](billiard-chain-in-a-triangle.md)
+- [The affine isometry reflecting in a subspace](../../../Geometry/euclidean-geometry/distances-and-projections/reflections-in-affine-subspaces/the-affine-isometry-reflecting-in-a-subspace.md),
+  for $\rho_j$, where $\mathbb{C}$ has the real inner product $\operatorname{Re}(\overline{z} \, w)$
 
 ## Proof depends on
 
 None.
-
-## Expansion
-
-A good expansion starts by checking the unfolding of trajectories against the book cited below, where the section and page are still to be
-identified. It then has a page for the reflection $\rho_j$ and its linear part $R_j$, and one for the step from one collision to the next, from which
-the theorem follows by induction.
 
 ## Sources
 
