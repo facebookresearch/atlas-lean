@@ -11,15 +11,11 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.QuadraticProgrammingDefs
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.MapFirst
-import CSLibExt.Computability.Complexity.PolyTime.Arithmetic
 import CSLibExt.Computability.Complexity.PolyTime.Combinators
 import CSLibExt.Computability.Complexity.PolyTime.Fold
-import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Data.List.GetD
 import Mathlib.Data.Nat.Factorial.Basic
@@ -33,19 +29,19 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Topology.Order.Compact
-import MathlibExt.Computability.TuringMachine.Composition
 
 /-!
 # QUADRATIC PROGRAMMING belongs to NP
 
 `MetaMathlibExt.Complexity.NPComplete.QuadraticProgramming.quadraticProgramming_mem_NP` states that
 `MetaMathlibExt.Complexity.NPComplete.QuadraticProgramming.quadraticProgrammingDec` belongs to
-`Cslib.Complexity.NP`. The certificate is a list of codes of rational numbers, the coordinates of a
-point. The verifier checks the constraints and the bound on the objective by exact arithmetic on
-the codes.
+`Cslib.Complexity.NP`. The typed verifier checks that the instance is well formed and the witness
+lists one rational code with positive denominator per coordinate. It checks the constraints and
+the lower bound on the objective by exact arithmetic on the codes.
 
-A feasible instance has a point with coordinates of polynomial bit length. The data are scaled to
-integers by a common denominator, and the box `|yⱼ| ≤ L` is added to the constraints, for an
+Every well-formed instance with a feasible rational point reaching the bound has a witness that
+passes these checks and whose encoded length is at most a polynomial in the encoded instance
+length. Scale the data to integers by a common denominator and add the box `|yⱼ| ≤ L` for an
 integer `L` that is at least an explicit threshold `T` and for which the box contains a given
 feasible point. Among the maximizers of the objective over this compact polyhedron, take one with
 the most tight constraints. It solves a linear system, given by the tight constraints and by the
@@ -785,135 +781,22 @@ open Cslib.Complexity.PolynomialEncoding
 
 /-! ### The verifier runs in polynomial time -/
 
-private theorem polyMul : PolyRaw fun p : RatCode × RatCode => mul p.1 p.2 := by
-  have x := PolyRaw.fst (α := RatCode) (β := RatCode)
-  have y := PolyRaw.snd (α := RatCode) (β := RatCode)
-  have xn := x.comp PolyRaw.fst
-  have yn := y.comp PolyRaw.fst
-  exact ((((xn.comp .fst).natMul (yn.comp .fst)).natAdd ((xn.comp .snd).natMul (yn.comp .snd))).pair
-    (((xn.comp .fst).natMul (yn.comp .snd)).natAdd ((xn.comp .snd).natMul (yn.comp .fst)))).pair
-      ((x.comp .snd).natMul (y.comp .snd))
-
-private theorem polyAdd : PolyRaw fun p : RatCode × RatCode => add p.1 p.2 := by
-  have x := PolyRaw.fst (α := RatCode) (β := RatCode)
-  have y := PolyRaw.snd (α := RatCode) (β := RatCode)
-  have xn := x.comp PolyRaw.fst
-  have yn := y.comp PolyRaw.fst
-  have xd := x.comp PolyRaw.snd
-  have yd := y.comp PolyRaw.snd
-  exact ((((xn.comp .fst).natMul yd).natAdd ((yn.comp .fst).natMul xd)).pair
-    (((xn.comp .snd).natMul yd).natAdd ((yn.comp .snd).natMul xd))).pair (xd.natMul yd)
-
-private theorem polyLe : PolyRaw fun p : RatCode × RatCode => le p.1 p.2 := by
-  have x := PolyRaw.fst (α := RatCode) (β := RatCode)
-  have y := PolyRaw.snd (α := RatCode) (β := RatCode)
-  have xn := x.comp PolyRaw.fst
-  have yn := y.comp PolyRaw.fst
-  have xd := x.comp PolyRaw.snd
-  have yd := y.comp PolyRaw.snd
-  have h := ((((yn.comp .fst).natMul xd).natAdd ((xn.comp .snd).natMul yd)).pair
-    (((xn.comp .fst).natMul yd).natAdd ((yn.comp .snd).natMul xd))).comp PolyRaw.natLt
-  exact h.boolOp (fun b _ => !b) h
-
-private theorem polyDot : PolyRaw fun p : List RatCode × List RatCode => dot p.1 p.2 := by
-  have hs := PolyRaw.foldl polyAdd (Polynomial.C 7 * Polynomial.X + Polynomial.C 3) fun s l => by
+private theorem polyDot {α : Type} [BitstringEncoding α] {u v : α → List RatCode}
+    (hu : PolyRaw u) (hv : PolyRaw v) : PolyRaw fun a => dot (u a) (v a) := by
+  have ha : PolyRaw fun p : RatCode × RatCode => add p.1 p.2 := by unfold add; fun_prop
+  have hs := PolyRaw.foldl ha (Polynomial.C 7 * Polynomial.X + Polynomial.C 3) fun s l => by
     refine ((below_length s).foldl_add l).length_le.trans ?_
     rw [PolyTime.len_pair s l]
     simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X]
     omega
-  exact ((PolyRaw.const ((0, 0), 1)).pair
-    (PolyRaw.zip.listMap (PolyRaw.comp .snd polyMul))).comp hs
+  have hp := ((hu.pair hv).comp PolyRaw.zip).listMap (f := fun _ p => mul p.1 p.2)
+    (by unfold mul; fun_prop)
+  exact ((PolyRaw.const ((0, 0), 1)).pair hp).comp hs
 
-/-- A test of all entries of a list, given with a parameter `a`. It compares the number of entries
-that pass with the length of the list. -/
-private theorem polyAll {α β : Type} [BitstringEncoding α] [BitstringEncoding β] {l : α → List β}
-    {ok : α → β → Bool} (hl : PolyRaw l) (hok : PolyRaw fun p : α × β => ok p.1 p.2) :
-    PolyRaw fun a => (l a).all (ok a) := by
-  have hpass := PolyRaw.listFlatMap (f := fun a b => if ok a b then [true] else []) hl
-    (hok.ite (.const [true]) .nil)
-  have hcount (a : α) (bs : List β) :
-      (bs.flatMap fun b => if ok a b then [true] else []).length = bs.countP (ok a) := by
-    induction bs with
-    | nil => rfl
-    | cons b bs ih =>
-      rw [List.flatMap_cons, List.length_append, ih, List.countP_cons, Nat.add_comm]
-      cases ok a b <;> rfl
-  refine (((hpass.comp .length).pair (hl.comp .length)).comp .natEq).congr fun a => ?_
-  rw [Bool.eq_iff_iff, List.all_eq_true]
-  simp only [hcount, decide_eq_true_eq, List.countP_eq_length]
-
-private theorem polyPos {α : Type} [BitstringEncoding α] {f : α → RatCode} (hf : PolyRaw f) :
-    PolyRaw fun a => decide (0 < (f a).2) :=
-  ((PolyRaw.const 0).pair (hf.comp .snd)).comp .natLt
-
-private theorem polyIsTuple : PolyRaw fun p : ℕ × List RatCode => isTuple p.1 p.2 :=
-  .boolOp (· && ·) (((PolyRaw.snd.comp .length).pair .fst).comp .natEq)
-    (polyAll (ok := fun (_ : ℕ × List RatCode) (q : RatCode) => decide (0 < q.2)) .snd
-      (polyPos .snd))
-
+attribute [local fun_prop] polyDot in
 private theorem polyCheck : PolyRaw check := by
-  have i := PolyRaw.fst (α := Inst) (β := List RatCode)
-  have w := PolyRaw.snd (α := Inst) (β := List RatCode)
-  have m := i.comp .fst
-  have X := i.comp PolyRaw.snd_fst
-  have c := (i.comp PolyRaw.snd_snd).comp .fst
-  have d := (i.comp PolyRaw.snd_snd).comp PolyRaw.snd_fst
-  have B := (i.comp PolyRaw.snd_snd).comp PolyRaw.snd_snd
-  have r := PolyRaw.snd (α := Inst × List RatCode) (β := List RatCode × RatCode)
-  have p := PolyRaw.fst (α := Inst × List RatCode) (β := List RatCode × RatCode)
-  have hwf : PolyRaw fun q : Inst × List RatCode => wellFormed q.1 :=
-    .boolOp (· && ·)
-      (polyAll (ok := fun (q : Inst × List RatCode) (r : List RatCode × RatCode) =>
-        isTuple q.1.1 r.1 && decide (0 < r.2.2)) X
-        (.boolOp (· && ·) (((p.comp m).pair (r.comp .fst)).comp polyIsTuple)
-          (polyPos (r.comp .snd))))
-      (.boolOp (· && ·) ((m.pair c).comp polyIsTuple)
-        (.boolOp (· && ·) ((m.pair d).comp polyIsTuple) (polyPos B)))
-  have hsq : PolyRaw fun q : Inst × List RatCode => q.2.map fun x => mul x x :=
-    w.listMap (f := fun _ x => mul x x) ((PolyRaw.snd.pair .snd).comp polyMul)
-  exact .boolOp (· && ·) (.boolOp (· && ·) hwf ((m.pair w).comp polyIsTuple))
-    (.boolOp (· && ·)
-      (polyAll (ok := fun (q : Inst × List RatCode) (r : List RatCode × RatCode) =>
-        le (dot r.1 q.2) r.2) X
-        (((((r.comp .fst).pair (p.comp w)).comp polyDot).pair (r.comp .snd)).comp polyLe))
-      ((B.pair ((((c.pair hsq).comp polyDot).pair ((d.pair w).comp polyDot)).comp polyAdd)).comp
-        polyLe))
-
-private theorem canonicalInst : PolyCanonical Inst :=
-  have q := polyCanonical_prod (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
-    polyCanonical_nat
-  have l := polyCanonical_list q
-  polyCanonical_prod polyCanonical_nat (polyCanonical_prod
-    (polyCanonical_list (polyCanonical_prod l q)) (polyCanonical_prod l (polyCanonical_prod l q)))
-
-private theorem decodableInst : FrameLoop.PolyDecodable Inst :=
-  have q := FrameLoop.polyDecodable_prod (FrameLoop.polyDecodable_prod FrameLoop.polyDecodable_nat
-    FrameLoop.polyDecodable_nat) FrameLoop.polyDecodable_nat
-  have l := FrameLoop.polyDecodable_list q
-  FrameLoop.polyDecodable_prod FrameLoop.polyDecodable_nat (FrameLoop.polyDecodable_prod
-    (FrameLoop.polyDecodable_list (FrameLoop.polyDecodable_prod l q))
-      (FrameLoop.polyDecodable_prod l (FrameLoop.polyDecodable_prod l q)))
-
-/-- The verifier reads the instance and the list of codes from one bit string and runs `check`;
-it rejects when decoding fails. -/
-private def verifier (p : List Bool × List Bool) : Bool :=
-  (bitDecode (α := Inst × List RatCode) (delimit p.1 ++ p.2)).elim false check
-
-private theorem polyVerifier : IsPolyTime verifier := by
-  have hc := polyCanonical_prod canonicalInst (polyCanonical_list
-    (polyCanonical_prod (polyCanonical_prod polyCanonical_nat polyCanonical_nat) polyCanonical_nat))
-  have hd := FrameLoop.polyDecodable_prod decodableInst (FrameLoop.polyDecodable_list
-    (FrameLoop.polyDecodable_prod (FrameLoop.polyDecodable_prod FrameLoop.polyDecodable_nat
-      FrameLoop.polyDecodable_nat) FrameLoop.polyDecodable_nat))
-  exact (PolyTime.comp2 (PolyTime.fst.comp StreamScan.polyDelimit) PolyTime.snd
-    PolyTime.append).comp (polyCheck.decodeElim hc hd false)
-
-private theorem verifier_eq (x w : List Bool) : verifier (x, w) =
-    (bitDecode (α := Inst) x).elim false fun i =>
-      (bitDecode (α := List RatCode) w).elim false fun l => check (i, l) := by
-  rw [verifier, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
-    Option.bind_some]
-  cases bitDecode (α := Inst) x <;> cases bitDecode (α := List RatCode) w <;> rfl
+  unfold check wellFormed isTuple le add mul
+  fun_prop
 
 /-! ### Short certificates -/
 
@@ -950,15 +833,7 @@ private theorem denominators (l : List RatCode) :
       refine (Nat.mul_le_mul (below_length q).2.2.le ih).trans ?_
       rw [← pow_add]
       exact Nat.pow_le_pow_right (by decide) (by omega)
-  · refine (below_length q).mono ?_
-    induction l with
-    | nil => simp at hq
-    | cons r l ih =>
-      rw [PolyTime.len_cons]
-      rcases List.mem_cons.1 hq with rfl | hq
-      · omega
-      · have := ih hq
-        omega
+  · exact (below_length q).mono (PolyRaw.length_encode_mem_le hq)
 
 /-- The integer `D · ratVal q` for a multiple `D` of the denominator of `q`. -/
 private def scaled (D : ℕ) (q : RatCode) : ℤ := ((q.1.1 : ℤ) - q.1.2) * (D / q.2 : ℕ)
@@ -1054,14 +929,15 @@ private theorem length_pointCode {m s : ℕ} {z : Fin m → ℤ} {Δ : ℤ} (hΔ
     rw [Int.toNat_lt_of_ne_zero (by positivity)]
     push_cast
     exact hv.trans_lt hs
-  have h := MinimumEquivalentDigraph.length_encode_list_le (pointCode z Δ) (7 * (s + 1) + 3)
+  have h := PolyRaw.length_encode_list_le (pointCode z Δ) (7 * (s + 1) + 3)
     (List.forall_mem_ofFn_iff.2 fun j => Below.length_le
       ⟨hb _ (abs_le.1 (hz j)).2, hb _ (by linarith [(abs_le.1 (hz j)).1]), hb _ hΔ⟩)
   refine h.trans_eq ?_
   rw [pointCode, List.length_ofFn]
   ring
 
-/-- A feasible well-formed instance has a short certificate. -/
+/-- If `i` is well formed and feasible and `n` is at least four times its encoded length, some
+witness passes `check` and has encoded length at most `n * (14 * pointBits n + 21)`. -/
 private theorem exists_certificate {i : Inst} (hi : WellFormed i)
     (hf : QuadraticProgrammingFeasible i) {n : ℕ} (hn : 4 * (bitEncode i).length ≤ n) :
     ∃ w, check (i, w) = true ∧ (bitEncode w).length ≤ n * (14 * pointBits n + 21) := by
@@ -1115,7 +991,10 @@ private theorem exists_certificate {i : Inst} (hi : WellFormed i)
 
 /-! ### Membership in NP -/
 
-/-- The bound on the length of a certificate, as a polynomial in the length of an instance. -/
+open FrameLoop
+
+/-- For a well-formed feasible instance of encoded length `l`, the value at `l` bounds the encoded
+length of the witness constructed by `exists_certificate` with `n = 4 * l`. -/
 private noncomputable def certificateBound : Polynomial ℕ :=
   let n := 4 * Polynomial.X
   let N := 4 * n
@@ -1131,26 +1010,28 @@ checkable in polynomial time. -/
 public theorem quadraticProgramming_mem_NP :
     quadraticProgrammingDec ∈ Cslib.Complexity.NP
     := by
-  obtain ⟨C, hC, hCe⟩ := canonicalInst
-  obtain ⟨q, hq⟩ := hC.length_bound
-  refine ⟨certificateBound.comp q, verifier, polyVerifier, fun x => ?_⟩
-  rw [Polynomial.eval_comp, certificateBound_eval]
-  simp only [verifier_eq]
-  cases hx : bitDecode (α := Inst) x with
-  | none => simp [quadraticProgrammingDec, hx]
-  | some i =>
-    simp only [quadraticProgrammingDec, hx, decide_eq_true_eq, Option.elim_some]
-    constructor
-    · rintro ⟨hi, hf⟩
-      have hl := hq x
-      rw [hCe x i hx] at hl
-      obtain ⟨w, hw, hlen⟩ := exists_certificate hi hf (Nat.mul_le_mul_left 4 hl)
-      exact ⟨bitEncode w, hlen, by simpa using hw⟩
-    · rintro ⟨w, -, hw⟩
-      cases hc : bitDecode (α := List RatCode) w with
-      | none => simp [hc] at hw
-      | some l =>
-        obtain ⟨hi, -, h₁, h₂⟩ := (check_iff i l).1 (by simpa [hc] using hw)
-        exact ⟨hi, fun j => ratVal (l.getD j ((0, 0), 1)), h₁, h₂⟩
+  have cCode := polyCanonical_prod (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+    polyCanonical_nat
+  have cList := polyCanonical_list cCode
+  have cRow := polyCanonical_prod cList cCode
+  have cInst : PolyCanonical Inst := polyCanonical_prod polyCanonical_nat
+    (polyCanonical_prod (polyCanonical_list cRow) (polyCanonical_prod cList cRow))
+  have dCode := polyDecodable_prod (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+    polyDecodable_nat
+  have dList := polyDecodable_list dCode
+  have dRow := polyDecodable_prod dList dCode
+  have dInst : PolyDecodable Inst := polyDecodable_prod polyDecodable_nat
+    (polyDecodable_prod (polyDecodable_list dRow) (polyDecodable_prod dList dRow))
+  refine mem_NP_of_polyRaw cInst dInst cList dList
+    (P := fun i => WellFormed i ∧ QuadraticProgrammingFeasible i)
+    ?_ polyCheck ?_ certificateBound ?_
+  · intro x
+    cases hx : bitDecode (α := Inst) x <;> simp [quadraticProgrammingDec, hx]
+  · intro i w hw
+    obtain ⟨hi, -, h₁, h₂⟩ := (check_iff i w).1 hw
+    exact ⟨hi, fun j => ratVal (w.getD j ((0, 0), 1)), h₁, h₂⟩
+  · rintro i ⟨hi, hf⟩
+    rw [certificateBound_eval]
+    exact exists_certificate hi hf le_rfl
 
 end MetaMathlibExt.Complexity.NPComplete.QuadraticProgramming
