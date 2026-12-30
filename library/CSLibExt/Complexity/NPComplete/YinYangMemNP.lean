@@ -10,13 +10,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.YinYangDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 
 /-!
@@ -28,11 +25,9 @@ paths to the one cell of level one of each color.
 
 namespace MetaMathlibExt.Complexity.NPComplete.YinYang
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MaximumWeightConnectedSubgraph (polyNatAdd length_encode_list_le)
+open Cslib.Complexity.PolyTimeKit
 
 /-! ### The checks on a decoded certificate -/
 
@@ -383,282 +378,54 @@ private theorem certB_complete {i : YinYangInstance} (hw : WellFormed i)
     · rw [hlvl false (ρ false), SimpleGraph.dist_self]
     · simp [col, show black (ρ false).1 = false from (ρ false).2]
 
-/-! ### The verifier on bit strings -/
+/-! ### Polynomial time and the size of the witness from completeness -/
 
--- A test on two decoded records, applied to the raw records `a` and `b`.
-private def lift (T : ℕ × ℕ × ℕ × ℕ → ℕ × ℕ × ℕ × ℕ → Bool) (a b : List Bool) : Bool :=
-  T (decodeNat (firstFrame a), decodeNat (firstFrame (afterFrame a)),
-      decodeNat (firstFrame (afterFrame (afterFrame a))),
-      decodeNat (afterFrame (afterFrame (afterFrame a))))
-    (decodeNat (firstFrame b), decodeNat (firstFrame (afterFrame b)),
-      decodeNat (firstFrame (afterFrame (afterFrame b))),
-      decodeNat (afterFrame (afterFrame (afterFrame b))))
+private theorem polyCertB :
+    PolyRaw (fun p : YinYangInstance × List (ℕ × ℕ × ℕ × ℕ) => certB p.1 p.2) := by
+  unfold certB cellB pairB nearB quadB
+  fun_prop
 
--- `cellB` on raw frames; the context is the rows, the width and the certificate.
-private def cellR (ctx a : List Bool) : Bool :=
-  let R := firstFrame ctx
-  let W := decodeNat (firstFrame (afterFrame ctx))
-  let L := afterFrame (afterFrame ctx)
-  let r := decodeNat (firstFrame a)
-  let c := decodeNat (firstFrame (afterFrame a))
-  let k := decodeNat (firstFrame (afterFrame (afterFrame a)))
-  let d := decodeNat (afterFrame (afterFrame (afterFrame a)))
-  let row := frameAt (firstFrame a) R
-  let x := decodeNat (frameAt (firstFrame (afterFrame a)) row)
-  frameLt (firstFrame a) R && (frameLt (firstFrame (afterFrame a)) row &&
-  ((decide (x = 0) || decide (x = k)) && (decide (0 < k) && (decide (k < 3) && (decide (0 < d) &&
-  ((!frameLt (encodeNat (r + 1)) R ||
-      anyF (lift fun e f => decide (e.1 + 1 = f.1) && decide (e.2.1 = f.2.1)) a L) &&
-  ((!decide (decodeNat (encodeNat (c + 1)) < W) ||
-      anyF (lift fun e f => decide (e.1 = f.1) && decide (e.2.1 + 1 = f.2.1)) a L) &&
-  ((decide (d = 1) || anyF (lift fun e f =>
-      nearB e f && (decide (f.2.2.1 = e.2.2.1) && decide (f.2.2.2 < e.2.2.2))) a L) &&
-  (!frameLt (encodeNat (r + 1)) R || (!decide (decodeNat (encodeNat (c + 1)) < W) ||
-      anyF (lift fun e f => quadB e f && !decide (f.2.2.1 = e.2.2.1)) a L))))))))))
-
-private def checkRaw (x w : List Bool) : Bool :=
-  ((bitDecode (α := YinYangInstance) x).isSome &&
-    (bitDecode (α := List (ℕ × ℕ × ℕ × ℕ)) w).isSome) &&
-  (allF (fun W row => frameCountEq W row && allF (fun _ y => decide (decodeNat y < 3)) [] row)
-      (firstFrame x) (afterFrame x) &&
-  (allF cellR (delimit (afterFrame x) ++ (delimit (firstFrame x) ++ w)) w &&
-  (allF (fun l a => allF (lift pairB) a l) w w &&
-  (anyF (fun _ b => lift (fun _ f => decide (f.1 = 0) && decide (f.2.1 = 0)) b b) [] w &&
-  (anyF (fun _ b => lift (fun _ f => decide (f.2.2.2 = 1) && decide (f.2.2.1 = 1)) b b) [] w &&
-    anyF (fun _ b => lift (fun _ f => decide (f.2.2.2 = 1) && decide (f.2.2.1 = 2)) b b) [] w)))))
-
-/-! ### The verifier computes the checks on decoded data -/
-
-private theorem lift_eq (T : ℕ × ℕ × ℕ × ℕ → ℕ × ℕ × ℕ × ℕ → Bool) {a b : List Bool}
-    {e f : ℕ × ℕ × ℕ × ℕ} (ha : bitDecode a = some e) (hb : bitDecode b = some f) :
-    lift T a b = T e f := by
-  obtain ⟨h₁, ha⟩ := decode_pair_fields ha
-  obtain ⟨h₂, ha⟩ := decode_pair_fields ha
-  obtain ⟨h₃, h₄⟩ := decode_pair_fields ha
-  obtain ⟨h₅, hb⟩ := decode_pair_fields hb
-  obtain ⟨h₆, hb⟩ := decode_pair_fields hb
-  obtain ⟨h₇, h₈⟩ := decode_pair_fields hb
-  rw [lift, Option.some.inj h₁, Option.some.inj h₂, Option.some.inj h₃, Option.some.inj h₄,
-    Option.some.inj h₅, Option.some.inj h₆, Option.some.inj h₇, Option.some.inj h₈]
-
-private theorem cell_eq {R W l a : List Bool} {Rv : List (List ℕ)}
-    {L : List (ℕ × ℕ × ℕ × ℕ)} {e : ℕ × ℕ × ℕ × ℕ} (hR : bitDecode R = some Rv)
-    (hl : bitDecode l = some L) (ha : bitDecode a = some e) :
-    cellR (delimit R ++ (delimit W ++ l)) a = cellB (decodeNat W) Rv L e := by
-  obtain ⟨hr, h⟩ := decode_pair_fields ha
-  obtain ⟨hc, h⟩ := decode_pair_fields h
-  obtain ⟨hk, hd⟩ := decode_pair_fields h
-  replace hr : decodeNat (firstFrame a) = e.1 := Option.some.inj hr
-  replace hc : decodeNat (firstFrame (afterFrame a)) = e.2.1 := Option.some.inj hc
-  replace hk : decodeNat (firstFrame (afterFrame (afterFrame a))) = e.2.2.1 := Option.some.inj hk
-  replace hd : decodeNat (afterFrame (afterFrame (afterFrame a))) = e.2.2.2 := Option.some.inj hd
-  have hany (T : ℕ × ℕ × ℕ × ℕ → ℕ × ℕ × ℕ × ℕ → Bool) : anyF (lift T) a l = L.any (T e) :=
-    anyF_decode hl fun b f hb => lift_eq T ha hb
-  unfold cellR cellB
-  simp only [firstFrame_delimit, afterFrame_delimit, frameLt_decode hR, decode_encodeNat, hany,
-    hr, hc, hk, hd]
-  by_cases h1 : e.1 < Rv.length
-  · have hrow : bitDecode (α := List ℕ) (frameAt (firstFrame a) R) = some Rv[e.1] := by
-      have key (n : ℕ) (hn : n < Rv.length) (h : decodeNat (firstFrame a) = n) :
-          bitDecode (α := List ℕ) (frameAt (firstFrame a) R) = some Rv[n] := by
-        subst h
-        exact frameAt_decode hR hn
-      exact key e.1 h1 hr
-    rw [frameLt_decode hrow, hc, List.getD_eq_getElem _ _ h1]
-    by_cases h2 : e.2.1 < Rv[e.1].length
-    · have hx : decodeNat (frameAt (firstFrame (afterFrame a)) (frameAt (firstFrame a) R)) =
-          Rv[e.1][e.2.1] := by
-        have key (n : ℕ) (hn : n < Rv[e.1].length) (h : decodeNat (firstFrame (afterFrame a)) = n) :
-            decodeNat (frameAt (firstFrame (afterFrame a)) (frameAt (firstFrame a) R)) =
-              Rv[e.1][n] := by
-          subst h
-          exact Option.some.inj (frameAt_decode hrow hn)
-        exact key e.2.1 h2 hc
-      rw [hx, List.getD_eq_getElem _ _ h2]
-    · simp [h1, h2]
-  · simp [h1]
-
-private theorem checkRaw_eq {x w : List Bool} {i : YinYangInstance} {L : List (ℕ × ℕ × ℕ × ℕ)}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some L) : checkRaw x w = certB i L := by
-  obtain ⟨wd, R⟩ := i
-  obtain ⟨hW, hR⟩ := decode_pair_fields hx
-  have eW : decodeNat (firstFrame x) = wd := Option.some.inj hW
-  unfold checkRaw certB
-  rw [hx, hw, Option.isSome_some, Option.isSome_some, Bool.true_and, Bool.true_and,
-    allF_decode hR (Q := fun row => decide (row.length = wd) && row.all fun y => decide (y < 3))
-      fun b row hb => by
-        rw [frameCountEq_decode hb, eW, allF_decode hb (Q := fun y => decide (y < 3))
-          fun y n hy => by rw [show decodeNat y = n from Option.some.inj hy]],
-    allF_decode hw (Q := cellB wd R L) fun a e ha => by rw [← eW]; exact cell_eq hR hw ha,
-    allF_decode hw (Q := fun e => L.all (pairB e)) fun a e ha => by
-      exact allF_decode hw fun b f hb => lift_eq pairB ha hb,
-    anyF_decode hw (Q := fun e => decide (e.1 = 0) && decide (e.2.1 = 0))
-      fun b f hb => lift_eq _ hb hb,
-    anyF_decode hw (Q := fun e => decide (e.2.2.2 = 1) && decide (e.2.2.1 = 1))
-      fun b f hb => lift_eq _ hb hb,
-    anyF_decode hw (Q := fun e => decide (e.2.2.2 = 1) && decide (e.2.2.1 = 2))
-      fun b f hb => lift_eq _ hb hb]
-
-/-! ### Polynomial time -/
-
-private theorem polyCheckRaw {X Y : List Bool → List Bool} (hX : IsPolyTime X)
-    (hY : IsPolyTime Y) : IsPolyTime fun s => checkRaw (X s) (Y s) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have one := polyConst [true]
-  -- The fields of the records `firstFrame s` and `afterFrame s`.
-  have r₁ := f.comp f
-  have c₁ := (f.comp g).comp f
-  have k₁ := ((f.comp g).comp g).comp f
-  have d₁ := ((f.comp g).comp g).comp g
-  have r₂ := g.comp f
-  have c₂ := (g.comp g).comp f
-  have k₂ := ((g.comp g).comp g).comp f
-  have d₂ := ((g.comp g).comp g).comp g
-  have hnear : IsPolyTime fun s => lift nearB (firstFrame s) (afterFrame s) :=
-    combine Bool.or
-      (combine Bool.and (combine Bool.or (polyNatAdd r₁ one r₂) (polyNatAdd r₂ one r₁))
-        (polyNatEq c₁ c₂))
-      (combine Bool.and (polyNatEq r₁ r₂) (combine Bool.or (polyNatAdd c₁ one c₂)
-        (polyNatAdd c₂ one c₁)))
-  have hquad : IsPolyTime fun s => lift quadB (firstFrame s) (afterFrame s) :=
-    combine Bool.or
-      (combine Bool.and (polyNatAdd r₁ one r₂) (combine Bool.or (polyNatEq c₁ c₂)
-        (polyNatAdd c₁ one c₂)))
-      (combine Bool.and (polyNatEq r₁ r₂) (polyNatAdd c₁ one c₂))
-  have hpair : IsPolyTime fun s => lift pairB (firstFrame s) (afterFrame s) :=
-    combine Bool.and
-      (combine Bool.or (polyNotB (polyNatEq r₁ r₂)) (combine Bool.or (polyNotB (polyNatEq c₁ c₂))
-        (combine Bool.and (polyNatEq k₁ k₂) (polyNatEq d₁ d₂))))
-      (combine Bool.or (polyNotB (polyNatEq d₁ one)) (combine Bool.or (polyNotB (polyNatEq d₂ one))
-        (combine Bool.or (polyNotB (polyNatEq k₁ k₂))
-          (combine Bool.and (polyNatEq r₁ r₂) (polyNatEq c₁ c₂)))))
-  -- In `cellR`, the context `firstFrame s` holds the rows, the width and the certificate.
-  have hL := (f.comp g).comp g
-  have hrow := polyFrameAt r₂ r₁
-  have hx := polyFrameAt c₂ hrow
-  have hr1 := polyFrameLt (polyEncodeAdd r₂ one) r₁
-  have hc1 := polyNatLt (polyEncodeAdd c₂ one) c₁
-  have hcell : IsPolyTime fun s => cellR (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyFrameLt r₂ r₁) (combine Bool.and (polyFrameLt c₂ hrow)
-    (combine Bool.and (combine Bool.or (polyNatEq hx (polyConst [])) (polyNatEq hx k₂))
-    (combine Bool.and (polyNatLt (polyConst []) k₂)
-    (combine Bool.and (polyNatLt k₂ (polyConst [true, true]))
-    (combine Bool.and (polyNatLt (polyConst []) d₂)
-    (combine Bool.and (combine Bool.or (polyNotB hr1)
-      (polyAnyF (combine Bool.and (polyNatAdd r₁ one r₂) (polyNatEq c₁ c₂)) g hL))
-    (combine Bool.and (combine Bool.or (polyNotB hc1)
-      (polyAnyF (combine Bool.and (polyNatEq r₁ r₂) (polyNatAdd c₁ one c₂)) g hL))
-    (combine Bool.and (combine Bool.or (polyNatEq d₂ one)
-      (polyAnyF (combine Bool.and hnear (combine Bool.and (polyNatEq k₂ k₁) (polyNatLt d₂ d₁)))
-        g hL))
-    (combine Bool.or (polyNotB hr1) (combine Bool.or (polyNotB hc1)
-      (polyAnyF (combine Bool.and hquad (polyNotB (polyNatEq k₂ k₁))) g hL)))))))))))
-  have hnat := polyDecodable_nat
-  have hlist := polyDecodable_list hnat
-  have hi := polyDecodable_prod hnat (polyDecodable_list hlist)
-  have hc := polyDecodable_list (polyDecodable_prod hnat (polyDecodable_prod hnat
-    (polyDecodable_prod hnat hnat)))
-  have hwell := polyAllF (P := fun W row => frameCountEq W row &&
-      allF (fun _ y => decide (decodeNat y < 3)) [] row)
-    (combine Bool.and (polyFrameCountEq f g)
-      (polyAllF (P := fun _ y => decide (decodeNat y < 3)) (polyNatLt g (polyConst [true, true]))
-        (polyConst []) g))
-    (hX.comp f) (hX.comp g)
-  refine combine Bool.and (combine Bool.and (hi _ hX) (hc _ hY)) (combine Bool.and hwell
-    (combine Bool.and (polyAllF hcell (polyPack (hX.comp g) (polyPack (hX.comp f) hY)) hY)
-    (combine Bool.and (polyAllF (P := fun l a => allF (lift pairB) a l)
-      (polyAllF hpair g f) hY hY)
-    (combine Bool.and (polyAnyF (P := fun _ b => lift (fun _ f => decide (f.1 = 0) &&
-        decide (f.2.1 = 0)) b b) (combine Bool.and (polyNatEq r₂ (polyConst []))
-          (polyNatEq c₂ (polyConst []))) (polyConst []) hY)
-    (combine Bool.and (polyAnyF (P := fun _ b => lift (fun _ f => decide (f.2.2.2 = 1) &&
-        decide (f.2.2.1 = 1)) b b) (combine Bool.and (polyNatEq d₂ one) (polyNatEq k₂ one))
-        (polyConst []) hY)
-      (polyAnyF (P := fun _ b => lift (fun _ f => decide (f.2.2.2 = 1) &&
-        decide (f.2.2.1 = 2)) b b)
-        (combine Bool.and (polyNatEq d₂ one) (polyNatEq k₂ (polyConst [false, true])))
-        (polyConst []) hY))))))
-
-/-! ### The size of the certificate -/
-
-private theorem cert_size {x : List Bool} {i : YinYangInstance} (hx : bitDecode x = some i)
-    (hw : WellFormed i) {L : List (ℕ × ℕ × ℕ × ℕ)} (hlen : L.length = i.2.length * i.1)
+private theorem cert_size {i : YinYangInstance} (hw : WellFormed i)
+    {L : List (ℕ × ℕ × ℕ × ℕ)} (hlen : L.length = i.2.length * i.1)
     (hL : ∀ e ∈ L, e.1 < i.2.length ∧ e.2.1 < i.1 ∧ e.2.2.1 < 3 ∧ e.2.2.2 ≤ i.2.length * i.1) :
-    (bitEncode L).length ≤ 25 * (x.length + 1) ^ 4 := by
-  obtain ⟨w, R⟩ := i
-  obtain ⟨-, hR⟩ := decode_pair_fields hx
-  have hh : R.length ≤ x.length := (decoded_list_length_le hR).trans (length_afterFrame_le x)
-  rcases Nat.eq_zero_or_pos R.length with h0 | hpos
-  · have hnil : L = [] := List.eq_nil_of_length_eq_zero (by rw [hlen]; simp [h0])
-    rw [hnil]
-    exact Nat.zero_le _
-  have hwx : w ≤ x.length := by
-    have hsum := sum_le_of_decode List.length (fun b a hb => decoded_list_length_le hb) hR
-    have hmem : R[0] ∈ R := List.getElem_mem hpos
-    have h1 := List.le_sum_of_mem (List.mem_map_of_mem (f := List.length) hmem)
-    have h2 := ((wellFormed_iff _).mp hw _ hmem).1
-    have h3 := length_afterFrame_le x
-    dsimp only at h2
-    omega
-  have hs (n : ℕ) : (bitEncode n).length ≤ n := by
-    rw [BinaryNatEncoding.length_bitEncode]
-    exact Nat.size_le.mpr Nat.lt_two_pow_self
-  have hrec : ∀ e ∈ L, (bitEncode e).length ≤ 12 * (x.length + 1) ^ 2 := by
+    (bitEncode L).length ≤ (bitEncode i).length * (10 * (bitEncode i).length + 15) := by
+  -- Each row has the given width, and the rows use at least one bit per cell.
+  have harea : i.2.length * i.1 ≤ (bitEncode i).length := by
+    have rows : i.2.map List.length = i.2.map (fun _ => i.1) :=
+      List.map_congr_left fun row hrow => ((wellFormed_iff _).mp hw row hrow).1
+    have hsum := sum_le_of_decode List.length (fun _ _ hb => decoded_list_length_le hb)
+      (bitDecode_bitEncode i.2)
+    rw [rows, List.map_const', List.sum_replicate, smul_eq_mul] at hsum
+    rw [length_bitEncode_prod]
+    exact hsum.trans (Nat.le_add_left _ _)
+  have hrec : ∀ e ∈ L, (bitEncode e).length ≤ 5 * L.length + 7 := by
     intro e he
-    obtain ⟨h1, h2, h3, h4⟩ := hL e he
-    have he' : (bitEncode e).length = 2 * (bitEncode e.1).length + 1 +
-        (2 * (bitEncode e.2.1).length + 1 + (2 * (bitEncode e.2.2.1).length + 1 +
-          (bitEncode e.2.2.2).length)) := by
-      change (delimit (bitEncode e.1) ++ (delimit (bitEncode e.2.1) ++
-        (delimit (bitEncode e.2.2.1) ++ bitEncode e.2.2.2))).length = _
-      simp only [List.length_append, length_delimit]
-    have hd : e.2.2.2 ≤ (x.length + 1) * (x.length + 1) :=
-      h4.trans (Nat.mul_le_mul (by dsimp only; omega) (by dsimp only; omega))
-    have := hs e.1
-    have := hs e.2.1
-    have := hs e.2.2.1
-    have := hs e.2.2.2
-    dsimp only at h1 h2
-    rw [he']
-    nlinarith
-  have hLx : L.length ≤ (x.length + 1) * (x.length + 1) := by
-    rw [hlen]
-    exact Nat.mul_le_mul (by dsimp only; omega) (by dsimp only; omega)
-  calc (bitEncode L).length ≤ L.length * (2 * (12 * (x.length + 1) ^ 2) + 1) :=
-        length_encode_list_le _ _ hrec
-    _ ≤ ((x.length + 1) * (x.length + 1)) * (25 * (x.length + 1) ^ 2) :=
-        Nat.mul_le_mul hLx (by nlinarith)
-    _ = 25 * (x.length + 1) ^ 4 := by ring
+    obtain ⟨hr, hc, hk, hd⟩ := hL e he
+    have := Nat.le_mul_of_pos_right i.2.length (by omega : 0 < i.1)
+    have := Nat.le_mul_of_pos_left i.1 (by omega : 0 < i.2.length)
+    have := size_le_self e.1
+    have := size_le_self e.2.1
+    have := size_le_self e.2.2.1
+    have := size_le_self e.2.2.2
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    omega
+  exact (length_bitEncode_list_le hrec).trans (Nat.mul_le_mul (hlen.le.trans harea) (by omega))
 
 /-- **YIN-YANG belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
 polynomial time. -/
 public theorem yinYang_mem_NP :
     yinYangDec ∈ Cslib.Complexity.NP := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  refine ⟨Polynomial.C 25 * (Polynomial.X + 1) ^ 4, fun q => checkRaw q.1 q.2,
-    polyFromRaw (polyCheckRaw (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)) fun q => ?_,
-    fun x => ?_⟩
-  · -- The pair `(x, w)` is encoded as `δ(x̂) ŵ`, where `x̂` and `ŵ` frame the bits of `x` and `w`.
-    change checkRaw (StreamScan.unframeBits (firstFrame (delimit (bitEncode q.1) ++ bitEncode q.2)))
-      (StreamScan.unframeBits (afterFrame (delimit (bitEncode q.1) ++ bitEncode q.2))) = _
-    rw [firstFrame_delimit, afterFrame_delimit, StreamScan.unframeBits_encode,
-      StreamScan.unframeBits_encode]
-  rw [yinYangDec_eq_true_iff]
-  constructor
-  · rintro ⟨i, hx, hw, hf⟩
-    obtain ⟨L, hlen, hL, hcert⟩ := certB_complete hw hf
-    refine ⟨bitEncode L, by simpa using cert_size hx hw hlen hL, ?_⟩
-    change checkRaw x (bitEncode L) = true
-    rw [checkRaw_eq hx (bitDecode_bitEncode _)]
-    exact hcert
-  · rintro ⟨w, -, hv⟩
-    change checkRaw x w = true at hv
-    cases hx : bitDecode (α := YinYangInstance) x with
-    | none => simp [checkRaw, hx] at hv
-    | some i =>
-      cases hw : bitDecode (α := List (ℕ × ℕ × ℕ × ℕ)) w with
-      | none => simp [checkRaw, hw] at hv
-      | some L => exact ⟨i, rfl, certB_sound (checkRaw_eq hx hw ▸ hv)⟩
+  have hc := polyCanonical_nat
+  have hd := polyDecodable_nat
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod hc (polyCanonical_list (polyCanonical_list hc)))
+    (polyDecodable_prod hd (polyDecodable_list (polyDecodable_list hd)))
+    (polyCanonical_list (polyCanonical_prod hc (polyCanonical_prod hc (polyCanonical_prod hc hc))))
+    (polyDecodable_list (polyDecodable_prod hd (polyDecodable_prod hd (polyDecodable_prod hd hd))))
+    yinYangDec_eq_true_iff polyCertB (fun _ _ => certB_sound)
+    (Polynomial.X * (Polynomial.C 10 * Polynomial.X + Polynomial.C 15)) ?_
+  rintro i ⟨hw, hf⟩
+  obtain ⟨L, hlen, hL, hcert⟩ := certB_complete hw hf
+  exact ⟨L, hcert, by simpa using cert_size hw hlen hL⟩
 
 end MetaMathlibExt.Complexity.NPComplete.YinYang
