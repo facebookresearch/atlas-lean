@@ -121,13 +121,22 @@ private theorem jet_compatible (f : SmoothUnitInterval) : Compatible (jet f) := 
     exact (jet_hasDerivWithinAt f n ⟨t, htJ⟩).hasDerivAt (Icc_mem_nhds ht'.1 ht'.2)
 
 private theorem Compatible.hasDerivWithinAt {u : ℕ → C(J, ℝ)} (hu : Compatible u)
-    (n : ℕ) {x : ℝ} (hx : x ∈ J) :
+    (n : ℕ) (x : ℝ) :
     HasDerivWithinAt (extJ (u n)) (extJ (u (n + 1)) x) J x := by
-  have hc := (u (n + 1)).continuous.Icc_extend' (h := (zero_le_one : (0 : ℝ) ≤ 1))
-  have hd := intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable 0 x)
-    hc.stronglyMeasurable.stronglyMeasurableAtFilter hc.continuousAt
-  have heq (t : ℝ) (ht : t ∈ J) := (IccExtend_of_mem zero_le_one (u n) ht).trans (hu n ⟨t, ht⟩)
-  exact (hd.const_add (u n ⟨0, le_rfl, zero_le_one⟩)).hasDerivWithinAt.congr heq (heq x hx)
+  by_cases hx : x ∈ J
+  · have hc := (u (n + 1)).continuous.Icc_extend' (h := (zero_le_one : (0 : ℝ) ≤ 1))
+    have hd := intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable 0 x)
+      hc.stronglyMeasurable.stronglyMeasurableAtFilter hc.continuousAt
+    have heq (t : ℝ) (ht : t ∈ J) :=
+      (IccExtend_of_mem zero_le_one (u n) ht).trans (hu n ⟨t, ht⟩)
+    exact (hd.const_add (u n ⟨0, le_rfl, zero_le_one⟩)).hasDerivWithinAt.congr heq (heq x hx)
+  · -- Off the closed interval `𝓝[J] x = ⊥`, so the slope limit holds trivially.
+    have hcl : x ∉ closure J := by rwa [isClosed_Icc.closure_eq]
+    have hbot : 𝓝[J] x = ⊥ := notMem_closure_iff_nhdsWithin_eq_bot.mp hcl
+    rw [hasDerivWithinAt_iff_tendsto_slope]
+    have hle : 𝓝[J \ {x}] x = ⊥ := le_bot_iff.mp (hbot ▸ nhdsWithin_mono x sdiff_subset)
+    rw [hle]
+    exact tendsto_bot
 
 private theorem Compatible.eq_iterated {u : ℕ → C(J, ℝ)} (hu : Compatible u) (n : ℕ) :
     EqOn (iteratedDerivWithin n (extJ (u 0)) J) (extJ (u n)) J := by
@@ -136,7 +145,7 @@ private theorem Compatible.eq_iterated {u : ℕ → C(J, ℝ)} (hu : Compatible 
   | succ n ih =>
     intro x hx
     rw [iteratedDerivWithin_succ]
-    exact ((hu.hasDerivWithinAt n hx).congr ih (ih hx)).derivWithin (uniqueDiffOn_Icc_zero_one x hx)
+    exact ((hu.hasDerivWithinAt n x).congr ih (ih hx)).derivWithin (uniqueDiffOn_Icc_zero_one x hx)
 
 private theorem range_jet : range jet = {u | Compatible u} := by
   ext u
@@ -151,7 +160,7 @@ private theorem range_jet : range jet = {u | Compatible u} := by
       · intro n _
         exact (u n).continuous.Icc_extend'.continuousOn.congr (hu.eq_iterated n)
       · intro n _ x hx
-        exact ((hu.hasDerivWithinAt n hx).congr (hu.eq_iterated n) (hu.eq_iterated n hx)
+        exact ((hu.hasDerivWithinAt n x).congr (hu.eq_iterated n) (hu.eq_iterated n hx)
           ).differentiableWithinAt
     refine ⟨⟨u 0, hs⟩, ?_⟩
     funext n

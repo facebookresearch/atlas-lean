@@ -25,7 +25,7 @@ example : (1 : ℝ) - lineDeriv ℝ id 0 (-1) = 2 := by
 
 -- For a nonzero gradient the forward implication pins down a maximizing unit direction.
 example (u : ℝ) (hu : ‖u‖ = 1) (h : lineDeriv ℝ id 0 u = 1) : u = 1 := by
-  have H := (lineDeriv_eq_norm_gradient_iff (f := id) (x := (0 : ℝ)) differentiableAt_id hu).mp
+  have H := (lineDeriv_eq_norm_gradient_iff (f := id) (x := (0 : ℝ)) differentiableAt_id hu.le).mp
     (by simpa [gradient_id_zero] using h)
   simpa [gradient_id_zero] using H
 
@@ -43,7 +43,7 @@ example (x : EuclideanSpace ℝ (Fin 2)) : IsGreatest
   have hL : HasGradientAt L v x := (hasGradientAt_iff_hasFDerivAt).mpr L.hasFDerivAt
   have hn : ‖v‖ = 1 := by simp [v]
   have hv : v ≠ 0 := by intro h; simp [h] at hn
-  have H := (isGreatest_unit_lineDeriv hL.differentiableAt (hL.gradient ▸ hv)).1
+  have H := (isGreatest_unit_lineDeriv (hL.gradient ▸ hv)).1
   have heq : (L : EuclideanSpace ℝ (Fin 2) → ℝ) = fun y => y 0 := by
     funext y
     simp [L, v, InnerProductSpace.toDual_apply_apply, EuclideanSpace.inner_single_left]

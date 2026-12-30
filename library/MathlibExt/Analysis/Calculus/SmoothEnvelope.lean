@@ -18,7 +18,7 @@ public import Mathlib.Topology.Order.LocalExtr
 /-!
 # The smooth envelope theorem
 
-If, for parameters near `θ₀`, `xstar θ` maximizes `x ↦ F (x, θ)` over an open choice set, and `F`
+If, for parameters near `θ₀`, `xstar θ` maximizes `x ↦ F (x, θ)` over a choice set, and `F`
 and `xstar` are differentiable, then the value function is differentiable at `θ₀` and its
 derivative is the partial derivative of `F` in the parameter at the optimizer.
 
@@ -27,9 +27,11 @@ derivative is the partial derivative of `F` in the parameter at the optimizer.
 Maximizers are stated with Mathlib's `IsMaxOn` plus membership in the choice set. At an attained
 maximum the value equals the objective at the maximizer (`valueFunction_eq_of_isMaxOn`), so near
 `θ₀` the value function is `θ ↦ F (xstar θ, θ)`. The
-chain rule gives its derivative, and the choice term vanishes by the interior first-order
-condition (`IsLocalMax.hasFDerivAt_eq_zero`). Uniqueness of the maximizer is not needed. No
-nonsmooth or parameter-dependent-feasible-set envelope theorem is claimed.
+chain rule gives its derivative. The choice term vanishes by a first-order condition along the
+maximizer path: `θ ↦ F (xstar θ, θ₀)` has a local maximum at `θ₀`, because `xstar θ` lies in the
+choice set for `θ` near `θ₀` (`IsLocalMax.hasFDerivAt_eq_zero`). The choice set need not be open,
+so the interior optimum of the cited theorem is a special case. Uniqueness of the maximizer is not
+needed. No nonsmooth or parameter-dependent-feasible-set envelope theorem is claimed.
 
 ## ii. Main results
 
@@ -63,26 +65,28 @@ theorem valueFunction_eq_of_isMaxOn {E P : Type*} {F : E × P → ℝ} {U : Set 
     exact isMaxOn_iff.mp h y hyU
   exact IsGreatest.csSup_eq (s := (fun x => F (x, θ)) '' U) (a := F (x, θ)) ⟨hmem, hub⟩
 
-/-- **Smooth envelope theorem.** Let `U` be open, let `xstar θ` maximize `F (·, θ)` on `U` for
+/-- **Smooth envelope theorem.** Let `U` be any set, let `xstar θ` maximize `F (·, θ)` on `U` for
 every `θ` near `θ₀`, and let `F` (jointly, at `(xstar θ₀, θ₀)`) and `xstar` (at `θ₀`) be
 differentiable. Then the value function has derivative `F' ∘ inr` at `θ₀`: only the direct
-effect of the parameter counts, because the choice derivative vanishes at the interior optimum.
+effect of the parameter counts, because the choice derivative vanishes along the maximizer path,
+on which `θ ↦ F (xstar θ, θ₀)` is locally maximal at `θ₀`. The interior optimum over an open
+choice set (Simon–Blume, Theorem 19.4) is a special case; `U` need not be open.
 Uniqueness of the maximizer is not needed; it only makes `xstar` the canonical selection. -/
 theorem hasFDerivAt_valueFunction {E P : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup P] [NormedSpace ℝ P] {F : E × P → ℝ} {U : Set E} {xstar : P → E}
-    {θ₀ : P} {F' : E × P →L[ℝ] ℝ} {xstar' : P →L[ℝ] E} (hU : IsOpen U)
+    {θ₀ : P} {F' : E × P →L[ℝ] ℝ} {xstar' : P →L[ℝ] E}
     (hopt : ∀ᶠ θ in 𝓝 θ₀, xstar θ ∈ U ∧ IsMaxOn (fun y => F (y, θ)) U (xstar θ))
     (hF : HasFDerivAt F F' (xstar θ₀, θ₀)) (hx : HasFDerivAt xstar xstar' θ₀) :
     HasFDerivAt (valueFunction F U) (F'.comp (ContinuousLinearMap.inr ℝ E P)) θ₀ := by
   have heq : valueFunction F U =ᶠ[𝓝 θ₀] fun θ => F (xstar θ, θ) :=
     hopt.mono fun θ hθ => valueFunction_eq_of_isMaxOn hθ.1 hθ.2
   have hmax0 : xstar θ₀ ∈ U ∧ IsMaxOn (fun y => F (y, θ₀)) U (xstar θ₀) := hopt.self_of_nhds
-  have hloc : IsLocalMax (fun x => F (x, θ₀)) (xstar θ₀) :=
-    hmax0.2.isLocalMax (hU.mem_nhds hmax0.1)
-  have hpart : HasFDerivAt (fun x => F (x, θ₀))
-      (F'.comp (ContinuousLinearMap.inl ℝ E P)) (xstar θ₀) :=
-    hF.comp (xstar θ₀) (hasFDerivAt_prodMk_left (xstar θ₀) θ₀)
-  have hFOC : F'.comp (ContinuousLinearMap.inl ℝ E P) = 0 :=
+  have hloc : IsLocalMax (fun θ => F (xstar θ, θ₀)) θ₀ :=
+    hopt.mono fun θ hθ => isMaxOn_iff.mp hmax0.2 _ hθ.1
+  have hpart : HasFDerivAt (fun θ => F (xstar θ, θ₀))
+      (F'.comp (xstar'.prod 0)) θ₀ :=
+    hF.comp (f := fun θ => (xstar θ, θ₀)) θ₀ (hx.prodMk (hasFDerivAt_const θ₀ θ₀))
+  have hFOC : F'.comp (xstar'.prod 0) = 0 :=
     hloc.hasFDerivAt_eq_zero hpart
   have hcongr : F'.comp (xstar'.prod (ContinuousLinearMap.id ℝ P))
       = F'.comp (ContinuousLinearMap.inr ℝ E P) := by
@@ -92,7 +96,7 @@ theorem hasFDerivAt_valueFunction {E P : Type*} [NormedAddCommGroup E] [NormedSp
       ContinuousLinearMap.inr_apply]
     show F' (xstar' p, p) = F' ((0 : E), p)
     have h0 : F' (xstar' p, (0 : P)) = 0 := by
-      have h := congrArg (fun G : E →L[ℝ] ℝ => G (xstar' p)) hFOC
+      have h := congrArg (fun G : P →L[ℝ] ℝ => G p) hFOC
       simpa using h
     have hsplit : (xstar' p, p) = (xstar' p, (0 : P)) + ((0 : E), p) := by
       rw [Prod.mk_add_mk, add_zero, zero_add]
