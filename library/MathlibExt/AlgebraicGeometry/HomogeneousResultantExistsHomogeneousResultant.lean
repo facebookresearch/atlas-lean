@@ -27,7 +27,8 @@ import Mathlib.RingTheory.Polynomial.UniqueFactorization
 # Homogeneous multivariate resultants
 
 `exists_homogeneousResultant` constructs the normalized integral universal resultant of
-`n + 1` homogeneous forms of positive degrees in `n + 1` variables.
+`n + 1` homogeneous forms in `n + 1` variables, of positive degrees when `n > 0`; a single form
+in one variable may have any degree.
 
 The polynomials with integral coefficients that vanish on every system with a common zero in
 the affine chart `x 0 = 1` form a prime ideal. Macaulay determinants show that this ideal
@@ -56,7 +57,7 @@ private theorem degree_fin_one (a : Fin 1 →₀ ℕ) : a.degree = a 0 := by
 private def pureIndex (d : Fin 1 → ℕ) : CoefficientIndex 0 d :=
   ⟨0, Finsupp.single 0 (d 0), Finsupp.sum_single_index (by simp)⟩
 
-private theorem form_fin_one {k : Type*} [CommRing k] {d : Fin 1 → ℕ}
+private theorem form_fin_one {k : Type*} [CommSemiring k] {d : Fin 1 → ℕ}
     (F : Fin 1 → MvPolynomial (Fin 1) k)
     (hF : (F 0).IsWeightedHomogeneous (fun _ ↦ (1 : ℕ)) (d 0)) :
     F 0 = monomial (Finsupp.single 0 (d 0)) (coefficients F (pureIndex d)) := by
@@ -72,18 +73,18 @@ private abbrev DegreeIndex (n t : ℕ) := {b : Fin (n + 1) →₀ ℕ // b.degre
 private noncomputable instance degreeIndexFintype (n t : ℕ) : Fintype (DegreeIndex n t) :=
   @Fintype.ofFinite _ (Finsupp.finite_of_degree_eq (σ := Fin (n + 1)) t).to_subtype
 
-private def formOf {R : Type*} [CommRing R] {n t : ℕ} (c : DegreeIndex n t → R) :
+private def formOf {R : Type*} [CommSemiring R] {n t : ℕ} (c : DegreeIndex n t → R) :
     MvPolynomial (Fin (n + 1)) R :=
   ∑ a, monomial a.val (c a)
 
-private theorem coeff_formOf {R : Type*} [CommRing R] {n t : ℕ}
+private theorem coeff_formOf {R : Type*} [CommSemiring R] {n t : ℕ}
     (c : DegreeIndex n t → R) (a : DegreeIndex n t) :
     (formOf c).coeff a.val = c a := by
   classical
   simp only [formOf, coeff_sum, coeff_monomial, ← Subtype.ext_iff]
   exact Fintype.sum_ite_eq' a c
 
-private theorem formOf_coeff {R : Type*} [CommRing R] {n t : ℕ}
+private theorem formOf_coeff {R : Type*} [CommSemiring R] {n t : ℕ}
     (F : MvPolynomial (Fin (n + 1)) R)
     (hF : F.IsWeightedHomogeneous (fun _ ↦ (1 : ℕ)) t) :
     formOf (fun a : DegreeIndex n t ↦ F.coeff a.val) = F := by
@@ -169,17 +170,17 @@ private theorem rowShift_add {n : ℕ} {d : Fin (n + 1) → ℕ} (i : Fin (n + 1
     rowShift i a + Finsupp.single (chosenIndex i a) (d (chosenIndex i a)) = a.val := by
   exact tsub_add_cancel_of_le (Finsupp.single_le_iff.mpr (chosenIndex_le i a))
 
-private def matrixRow {R : Type*} [CommRing R] {n : ℕ} {d : Fin (n + 1) → ℕ}
+private def matrixRow {R : Type*} [CommSemiring R] {n : ℕ} {d : Fin (n + 1) → ℕ}
     (i : Fin (n + 1)) (F : Fin (n + 1) → MvPolynomial (Fin (n + 1)) R)
     (a : DegreeIndex n (criticalDegree d)) : MvPolynomial (Fin (n + 1)) R :=
   monomial (rowShift i a) 1 * F (chosenIndex i a)
 
-private def macaulayMatrix {R : Type*} [CommRing R] {n : ℕ} {d : Fin (n + 1) → ℕ}
+private def macaulayMatrix {R : Type*} [CommSemiring R] {n : ℕ} {d : Fin (n + 1) → ℕ}
     (i : Fin (n + 1)) (F : Fin (n + 1) → MvPolynomial (Fin (n + 1)) R) :
     Matrix (DegreeIndex n (criticalDegree d)) (DegreeIndex n (criticalDegree d)) R :=
   fun a b ↦ (matrixRow i F a).coeff b.val
 
-private theorem matrixRow_homogeneous {R : Type*} [CommRing R] {n : ℕ}
+private theorem matrixRow_homogeneous {R : Type*} [CommSemiring R] {n : ℕ}
     {d : Fin (n + 1) → ℕ}
     (i : Fin (n + 1)) (F : Fin (n + 1) → MvPolynomial (Fin (n + 1)) R)
     (hF : ∀ i, (F i).IsWeightedHomogeneous (fun _ ↦ (1 : ℕ)) (d i))
@@ -191,7 +192,7 @@ private theorem matrixRow_homogeneous {R : Type*} [CommRing R] {n : ℕ}
   refine (isWeightedHomogeneous_monomial _ (rowShift i a) (1 : R) ?_).mul (hF _)
   rw [Finsupp.degree_eq_weight_one]
 
-private theorem macaulay_pure {R : Type*} [CommRing R] {n : ℕ} (d : Fin (n + 1) → ℕ)
+private theorem macaulay_pure {R : Type*} [CommSemiring R] {n : ℕ} (d : Fin (n + 1) → ℕ)
     (i : Fin (n + 1)) :
     macaulayMatrix (d := d) i (fun i ↦ (X i : MvPolynomial (Fin (n + 1)) R) ^ d i) = 1 := by
   classical
@@ -201,15 +202,33 @@ private theorem macaulay_pure {R : Type*} [CommRing R] {n : ℕ} (d : Fin (n + 1
   simp [Matrix.one_apply, Subtype.ext_iff]
 
 private theorem map_macaulay {R : Type*} [CommRing R] {n : ℕ} {d : Fin (n + 1) → ℕ}
-    (i : Fin (n + 1)) (F : Fin (n + 1) → MvPolynomial (Fin (n + 1)) R)
-    (hF : ∀ i, (F i).IsWeightedHomogeneous (fun _ ↦ (1 : ℕ)) (d i)) :
+    (i : Fin (n + 1)) (F : Fin (n + 1) → MvPolynomial (Fin (n + 1)) R) :
     (macaulayMatrix (d := d) i (genericForm d)).map
       (eval₂Hom (Int.castRingHom R) (coefficients (d := d) F)) = macaulayMatrix (d := d) i F := by
   ext a b
   let φ := eval₂Hom (Int.castRingHom R) (coefficients (d := d) F)
   change φ ((matrixRow i (genericForm d) a).coeff b.val) =
     (monomial (rowShift i a) 1 * F (chosenIndex i a)).coeff b.val
-  rw [← coeff_map, matrixRow, map_mul, map_monomial, map_one, map_genericForm F hF]
+  rw [← coeff_map, matrixRow, map_mul, map_monomial, map_one]
+  classical
+  have hg : map φ (genericForm d (chosenIndex i a)) = formOf
+      (fun c : DegreeIndex n (d (chosenIndex i a)) ↦ (F (chosenIndex i a)).coeff c.val) := by
+    simp only [genericForm, formOf, map_sum, map_monomial]
+    apply Finset.sum_congr rfl
+    intro c _
+    congr 1
+    exact eval₂_X _ _ _
+  rw [hg, coeff_monomial_mul', coeff_monomial_mul']
+  split_ifs with hs
+  · have h1 := congrArg Finsupp.degree (rowShift_add i a)
+    rw [map_add, Finsupp.degree_single, a.property] at h1
+    have h2 : (b.val - rowShift i a).degree + (rowShift i a).degree = b.val.degree := by
+      rw [← map_add, tsub_add_cancel_of_le hs]
+    rw [b.property] at h2
+    have hdeg : (b.val - rowShift i a).degree = d (chosenIndex i a) := by omega
+    rw [one_mul, one_mul]
+    exact coeff_formOf (fun c : DegreeIndex n _ ↦ (F _).coeff c.val) ⟨_, hdeg⟩
+  · rfl
 
 private theorem homogeneousRows_det_eq_zero {k : Type*} [CommRing k] [IsDomain k]
     {n t : ℕ} (G : DegreeIndex n t → MvPolynomial (Fin (n + 1)) k)
@@ -350,7 +369,7 @@ private theorem macaulay_blockDegree {n : ℕ} {d : Fin (n + 1) → ℕ} (i : Fi
   rw [← hcast]
   exact hprod.C_mul _
 
-private theorem formOf_homogeneous {R : Type*} [CommRing R] {n t : ℕ}
+private theorem formOf_homogeneous {R : Type*} [CommSemiring R] {n t : ℕ}
     (c : DegreeIndex n t → R) : (formOf c).IsWeightedHomogeneous (fun _ ↦ (1 : ℕ)) t := by
   unfold formOf
   apply IsWeightedHomogeneous.sum
@@ -359,11 +378,12 @@ private theorem formOf_homogeneous {R : Type*} [CommRing R] {n t : ℕ}
   rw [← Finsupp.degree_eq_weight_one]
   exact a.property
 
-private def chartForm {R : Type*} [CommRing R] {n : ℕ} {d : Fin (n + 1) → ℕ}
+private def chartForm {R : Type*} [CommSemiring R] {n : ℕ} {d : Fin (n + 1) → ℕ}
     (c : CoefficientIndex n d → R) (i : Fin (n + 1)) : MvPolynomial (Fin (n + 1)) R :=
   formOf (fun a : DegreeIndex n (d i) ↦ c ⟨i, a.val, a.property⟩)
 
-private theorem coefficients_chartForm {R : Type*} [CommRing R] {n : ℕ} {d : Fin (n + 1) → ℕ}
+private theorem coefficients_chartForm {R : Type*} [CommSemiring R] {n : ℕ}
+    {d : Fin (n + 1) → ℕ}
     (c : CoefficientIndex n d → R) : coefficients (d := d) (chartForm c) = c := by
   funext a
   exact coeff_formOf _ ⟨a.2.val, a.2.property⟩
@@ -396,7 +416,7 @@ private theorem eval_chartForm_chartCoeffs {R : Type*} [CommRing R] {n : ℕ}
     Finsupp.prod_single_index (h := fun j e ↦ x j ^ e) (pow_zero _),
     hx, one_pow, mul_one, sub_self]
 
-private theorem map_chartForm {R S : Type*} [CommRing R] [CommRing S] {n : ℕ}
+private theorem map_chartForm {R S : Type*} [CommSemiring R] [CommSemiring S] {n : ℕ}
     {d : Fin (n + 1) → ℕ} (φ : R →+* S) (c : CoefficientIndex n d → R) (i : Fin (n + 1)) :
     map φ (chartForm c i) = chartForm (φ ∘ c) i := by
   simp only [chartForm, formOf, map_sum, map_monomial, Function.comp_apply]
@@ -527,31 +547,13 @@ private theorem chartHom_macaulay_zero {n : ℕ} (d : Fin (n + 1) → ℕ) (i p 
   have hx : y ≠ 0 := fun h ↦ one_ne_zero (hy.symm.trans (congrFun h p))
   have hz (j : Fin (n + 1)) : eval y (F j) = 0 :=
     eval_chartForm_chartCoeffs p y hy _ j
-  have hm := map_macaulay i F (fun _ ↦ formOf_homogeneous _)
+  have hm := map_macaulay (d := d) i F
   rw [coefficients_chartForm c] at hm
   rw [RingHom.map_det]
   change ((macaulayMatrix (d := d) i (genericForm d)).map
     (eval₂Hom (Int.castRingHom (ChartRing n d)) c)).det = 0
   rw [hm]
   exact macaulay_det_eq_zero i F (fun _ ↦ formOf_homogeneous _) y hx hz
-
-private theorem exists_irreducible_in_chart_kernel {n : ℕ} {d : Fin (n + 1) → ℕ}
-    (p : Fin (n + 1)) (D : MvPolynomial (CoefficientIndex n d) ℤ)
-    (hD : D ≠ 0) (hDker : chartHom p D = 0) :
-    ∃ Q, Irreducible Q ∧ chartHom p Q = 0 ∧ Q ∣ D := by
-  revert hD hDker
-  induction D using UniqueFactorizationMonoid.induction_on_prime with
-  | h₁ => simp
-  | h₂ a ha =>
-    intro _ hker
-    exact ((ha.map (chartHom p)).ne_zero hker).elim
-  | h₃ a q ha hq ih =>
-    intro _ hker
-    rw [map_mul, mul_eq_zero] at hker
-    rcases hker with hker | hker
-    · exact ⟨q, hq.irreducible, hker, dvd_mul_right _ _⟩
-    · obtain ⟨Q, hQ, hQker, hQdvd⟩ := ih ha hker
-      exact ⟨Q, hQ, hQker, hQdvd.trans (dvd_mul_left _ _)⟩
 
 private theorem macaulay_normalization {n : ℕ} (d : Fin (n + 1) → ℕ) (i : Fin (n + 1)) :
     eval (coefficients (d := d) (fun j ↦ (X j : MvPolynomial (Fin (n + 1)) ℤ) ^ d j))
@@ -572,17 +574,47 @@ private theorem macaulay_normalization {n : ℕ} (d : Fin (n + 1) → ℕ) (i : 
   rw [he, RingHom.map_det]
   change ((macaulayMatrix (d := d) i (genericForm d)).map
     (eval₂Hom (Int.castRingHom ℤ) (coefficients (d := d) F))).det = 1
-  rw [map_macaulay i F hF, macaulay_pure, Matrix.det_one]
+  rw [map_macaulay i F, macaulay_pure, Matrix.det_one]
+
+private theorem exists_irreducible_in_chart_kernel {n : ℕ} {d : Fin (n + 1) → ℕ}
+    (p : Fin (n + 1)) (D : MvPolynomial (CoefficientIndex n d) ℤ)
+    (hDker : chartHom p D = 0) :
+    ∃ Q, Irreducible Q ∧ chartHom p Q = 0 ∧ Q ∣ D := by
+  have key : ∀ D : MvPolynomial (CoefficientIndex n d) ℤ, D ≠ 0 → chartHom p D = 0 →
+      ∃ Q, Irreducible Q ∧ chartHom p Q = 0 ∧ Q ∣ D := by
+    intro D
+    induction D using UniqueFactorizationMonoid.induction_on_prime with
+    | h₁ => simp
+    | h₂ a ha =>
+      intro _ hker
+      exact ((ha.map (chartHom p)).ne_zero hker).elim
+    | h₃ a q ha hq ih =>
+      intro _ hker
+      rw [map_mul, mul_eq_zero] at hker
+      rcases hker with hker | hker
+      · exact ⟨q, hq.irreducible, hker, dvd_mul_right _ _⟩
+      · obtain ⟨Q, hQ, hQker, hQdvd⟩ := ih ha hker
+        exact ⟨Q, hQ, hQker, hQdvd.trans (dvd_mul_left _ _)⟩
+  by_cases hD : D = 0
+  · subst hD
+    have hM : (macaulayMatrix (d := d) 0 (genericForm d)).det ≠ 0 := by
+      intro h
+      have h1 := macaulay_normalization d 0
+      rw [h, map_zero] at h1
+      exact zero_ne_one h1
+    obtain ⟨Q, hQ, hQker, -⟩ := key _ hM (chartHom_macaulay_zero d 0 p)
+    exact ⟨Q, hQ, hQker, dvd_zero Q⟩
+  · exact key D hD hDker
 
 private abbrev MultipleIndex {n : ℕ} (d : Fin (n + 1) → ℕ) (t : ℕ) :=
   Σ j : Fin (n + 1), DegreeIndex n (t - d j)
 
-private def monomialMultiple {R : Type*} [CommRing R] {n t : ℕ} {d : Fin (n + 1) → ℕ}
+private def monomialMultiple {R : Type*} [CommSemiring R] {n t : ℕ} {d : Fin (n + 1) → ℕ}
     (F : Fin (n + 1) → MvPolynomial (Fin (n + 1)) R) (q : MultipleIndex d t) :
     MvPolynomial (Fin (n + 1)) R :=
   monomial q.2.val 1 * F q.1
 
-private def multipleMatrix {R : Type*} [CommRing R] {n t : ℕ} {d : Fin (n + 1) → ℕ}
+private def multipleMatrix {R : Type*} [CommSemiring R] {n t : ℕ} {d : Fin (n + 1) → ℕ}
     (F : Fin (n + 1) → MvPolynomial (Fin (n + 1)) R) (r : DegreeIndex n t → MultipleIndex d t) :
     Matrix (DegreeIndex n t) (DegreeIndex n t) R :=
   fun a b ↦ (monomialMultiple F (r a)).coeff b.val
@@ -601,8 +633,27 @@ private theorem map_multipleMatrix {R : Type*} [CommRing R] {n t : ℕ} {d : Fin
   rw [← coeff_map, monomialMultiple, map_mul, map_monomial, map_one, map_genericForm F hF]
 
 private theorem chartHom_multiple_det_eq_zero {n t : ℕ} {d : Fin (n + 1) → ℕ}
-    (ht : ∀ i, d i ≤ t) (r : DegreeIndex n t → MultipleIndex d t) :
+    (r : DegreeIndex n t → MultipleIndex d t) :
     chartHom 0 (multipleMatrix (genericForm d) r).det = 0 := by
+  by_cases ht : ∀ a, d (r a).1 ≤ t
+  swap
+  · push Not at ht
+    obtain ⟨a, ha⟩ := ht
+    rw [Matrix.det_eq_zero_of_row_eq_zero a, map_zero]
+    intro b
+    change (monomialMultiple (genericForm d) (r a)).coeff b.val = 0
+    have hm : (monomial (r a).2.val
+        (1 : MvPolynomial (CoefficientIndex n d) ℤ)).IsWeightedHomogeneous
+          (fun _ ↦ (1 : ℕ)) (t - d (r a).1) := by
+      apply isWeightedHomogeneous_monomial
+      rw [← Finsupp.degree_eq_weight_one]
+      exact (r a).2.property
+    have hg : (genericForm d (r a).1).IsWeightedHomogeneous (fun _ ↦ (1 : ℕ)) (d (r a).1) := by
+      unfold genericForm
+      exact formOf_homogeneous _
+    apply (hm.mul hg).coeff_eq_zero
+    rw [← Finsupp.degree_eq_weight_one, b.property]
+    omega
   let y : Fin (n + 1) → ChartRing n d := chartPoint 0
   let c : CoefficientIndex n d → ChartRing n d := chartCoeffs 0 y (fun a ↦ X (Sum.inr a))
   let F := chartForm c
@@ -623,7 +674,7 @@ private theorem chartHom_multiple_det_eq_zero {n t : ℕ} {d : Fin (n + 1) → �
       apply isWeightedHomogeneous_monomial
       rw [← Finsupp.degree_eq_weight_one]
       exact (r a).2.property
-    simpa only [monomialMultiple, Nat.sub_add_cancel (ht _)] using ha.mul (hF (r a).1)
+    simpa only [monomialMultiple, Nat.sub_add_cancel (ht a)] using ha.mul (hF (r a).1)
   · intro a
     change eval y (monomial ((r a).2.val) 1 * F (r a).1) = 0
     rw [map_mul, eval_chartForm_chartCoeffs 0 y hy, mul_zero]
@@ -717,12 +768,8 @@ private theorem exists_irreducible_normalized_in_chartKernel (n : ℕ) (d : Fin 
   let D := (macaulayMatrix (d := d) 0 (genericForm d)).det
   let e := eval (coefficients (d := d) (fun i ↦ (X i : MvPolynomial (Fin (n + 1)) ℤ) ^ d i))
   have hDnorm : e D = 1 := macaulay_normalization d 0
-  have hD : D ≠ 0 := by
-    intro h
-    rw [h, map_zero] at hDnorm
-    exact zero_ne_one hDnorm
   have hDker : chartHom 0 D = 0 := chartHom_macaulay_zero d 0 0
-  obtain ⟨Q, hQ, hQker, W, hW⟩ := exists_irreducible_in_chart_kernel 0 D hD hDker
+  obtain ⟨Q, hQ, hQker, W, hW⟩ := exists_irreducible_in_chart_kernel 0 D hDker
   have hprod : e Q * e W = 1 := by
     rwa [hW, map_mul] at hDnorm
   refine ⟨Q * C (e W), (irreducible_mul_isUnit ?_).2 hQ, ?_, ?_⟩
@@ -782,8 +829,8 @@ private theorem chartKer_criterion {k : Type*} [Field k] [IsAlgClosed k] {n : �
   constructor
   · intro h
     by_contra hn
-    obtain ⟨t, ht, r, hr⟩ := exists_nonzero_multiple_det F hF hn
-    have hm := h _ (chartHom_multiple_det_eq_zero ht r)
+    obtain ⟨t, -, r, hr⟩ := exists_nonzero_multiple_det F hF hn
+    have hm := h _ (chartHom_multiple_det_eq_zero r)
     change eval₂Hom (Int.castRingHom k) (coefficients (d := d) F)
       (multipleMatrix (genericForm d) r).det = 0 at hm
     rw [RingHom.map_det] at hm
@@ -799,15 +846,15 @@ private theorem chartKer_criterion {k : Type*} [Field k] [IsAlgClosed k] {n : �
 
 /-! ### A common nonzero zero of `m` forms in `m + 1` variables -/
 
-private def killPrefix {k : Type*} [CommRing k] (m l : ℕ) :
+private def killPrefix {k : Type*} [CommSemiring k] (m l : ℕ) :
     MvPolynomial (Fin (m + 1)) k →ₐ[k] MvPolynomial (Fin (m + 1)) k :=
   aeval (fun j ↦ if j.val < l then 0 else X j)
 
-private theorem killPrefix_X {k : Type*} [CommRing k] (m l : ℕ) (j : Fin (m + 1)) :
+private theorem killPrefix_X {k : Type*} [CommSemiring k] (m l : ℕ) (j : Fin (m + 1)) :
     killPrefix (k := k) m l (X j) = if j.val < l then 0 else X j :=
   aeval_X _ _
 
-private theorem killPrefix_succ_comp {k : Type*} [CommRing k] (m l : ℕ)
+private theorem killPrefix_succ_comp {k : Type*} [CommSemiring k] (m l : ℕ)
     (P : MvPolynomial (Fin (m + 1)) k) :
     killPrefix m (l + 1) (killPrefix m l P) = killPrefix m (l + 1) P := by
   rw [← AlgHom.comp_apply]
@@ -820,7 +867,7 @@ private theorem killPrefix_succ_comp {k : Type*} [CommRing k] (m l : ℕ)
     simp only [h, h', ↓reduceIte, map_zero]
   · simp only [h, ↓reduceIte, killPrefix_X]
 
-private theorem le_height_ker_killPrefix {k : Type*} [Field k] (m : ℕ) :
+private theorem le_height_ker_killPrefix {k : Type*} [CommRing k] [IsDomain k] (m : ℕ) :
     ∀ l ≤ m + 1, (l : ℕ∞) ≤ (RingHom.ker (killPrefix (k := k) m l)).height := by
   intro l
   induction l with
@@ -928,7 +975,7 @@ private theorem topIdx_injective {m : ℕ} {d : Fin (m + 2) → ℕ} :
   · have h2 := congrArg (fun z : CoefficientIndex (m + 1) d ↦ Finsupp.tail z.2.val) h
     simpa only [topIdx, Finsupp.tail_cons] using h2
 
-private theorem eval_cons_chartForm {R : Type*} [CommRing R] {m : ℕ} {d : Fin (m + 2) → ℕ}
+private theorem eval_cons_chartForm {R : Type*} [CommSemiring R] {m : ℕ} {d : Fin (m + 2) → ℕ}
     (c : CoefficientIndex (m + 1) d → R) (j : Fin (m + 1)) (ξ : Fin (m + 1) → R) :
     eval (Fin.cons 0 ξ : Fin (m + 2) → R) (chartForm c j.succ) =
       eval ξ (chartForm (d := fun j ↦ d j.succ) (c ∘ topIdx) j) := by
@@ -980,7 +1027,8 @@ private theorem chartCoeffs_of_eval {R : Type*} [CommRing R] {n : ℕ} {d : Fin 
   · rw [h, sub_zero]
   · exact sub_zero _
 
-private theorem chartHom_rename_eq_zero {m : ℕ} {d : Fin (m + 2) → ℕ} (hd : ∀ i, 0 < d i)
+private theorem chartHom_rename_eq_zero {m : ℕ} {d : Fin (m + 2) → ℕ}
+    (hd : ∀ j : Fin (m + 1), 0 < d j.succ)
     (g : MvPolynomial {a : CoefficientIndex (m + 1) d // a ≠ pureIdx d 0} ℤ)
     (hg : chartHom 0 (rename Subtype.val g) = 0) : g = 0 := by
   classical
@@ -1021,7 +1069,7 @@ private theorem chartHom_rename_eq_zero {m : ℕ} {d : Fin (m + 2) → ℕ} (hd 
       change c (topIdx a) = x (ι' a)
       exact dite_eq_right (ι' a).property
     have hdet : (macaulayMatrix (d := d') 0 T).det ≠ 0 := by
-      rw [← map_macaulay (d := d') 0 T hT]
+      rw [← map_macaulay (d := d') 0 T]
       change (RingHom.mapMatrix (eval₂Hom (Int.castRingHom K) (coefficients (d := d') T))
         (macaulayMatrix (d := d') 0 (genericForm d'))).det ≠ 0
       rw [← RingHom.map_det]
@@ -1032,7 +1080,7 @@ private theorem chartHom_rename_eq_zero {m : ℕ} {d : Fin (m + 2) → ℕ} (hd 
       rw [constantCoeff_eq]
       apply (hF j.succ).coeff_eq_zero
       rw [map_zero]
-      exact (hd j.succ).ne
+      exact (hd j).ne
     obtain ⟨ξ, hξ, hz⟩ := exists_common_nonzero_zero (fun j ↦ F j.succ) hG
     have hξ0 : ξ 0 ≠ 0 := by
       intro h0
@@ -1082,9 +1130,10 @@ private theorem chartHom_rename_eq_zero {m : ℕ} {d : Fin (m + 2) → ℕ} (hd 
 /-! ### The kernel is principal -/
 
 private theorem dvd_of_eval₂_eq_zero {B T : Type*} [CommRing B] [IsDomain B]
-    [UniqueFactorizationMonoid B] [CommRing T] [IsDomain T] (φ : B →+* T)
+    [UniqueFactorizationMonoid B] [CommRing T] (φ : B →+* T)
     (hφ : Function.Injective φ) (θ : T) {q f : Polynomial B} (hq : Irreducible q)
     (hq0 : q.eval₂ φ θ = 0) (hf : f.eval₂ φ θ = 0) : q ∣ f := by
+  classical
   have hdeg : q.natDegree ≠ 0 := by
     intro h
     have hC := Polynomial.eq_C_of_natDegree_eq_zero h
@@ -1092,24 +1141,27 @@ private theorem dvd_of_eval₂_eq_zero {B T : Type*} [CommRing B] [IsDomain B]
     have h0 : q.coeff 0 = 0 := hφ (hq0.trans (map_zero φ).symm)
     exact hq.ne_zero (by rw [hC, h0, map_zero])
   have hprim := hq.isPrimitive hdeg
-  have hg : Function.Injective ((algebraMap T (FractionRing T)).comp φ) :=
-    (IsFractionRing.injective T (FractionRing T)).comp hφ
-  let ψ : FractionRing B →+* FractionRing T := IsFractionRing.lift (K := FractionRing B) hg
-  have hψ : ψ.comp (algebraMap B (FractionRing B)) = (algebraMap T (FractionRing T)).comp φ :=
-    RingHom.ext fun b ↦ IsFractionRing.lift_algebraMap (K := FractionRing B) hg b
-  have hev (p : Polynomial B) :
-      (p.map (algebraMap B (FractionRing B))).eval₂ ψ (algebraMap T (FractionRing T) θ) =
-        algebraMap T (FractionRing T) (p.eval₂ φ θ) := by
-    rw [Polynomial.eval₂_map, hψ, Polynomial.hom_eval₂]
-  have hirr : Irreducible (q.map (algebraMap B (FractionRing B))) :=
-    (hprim.irreducible_iff_irreducible_map_fraction_map (K := FractionRing B)).mp hq
-  apply hprim.dvd_of_fraction_map_dvd_fraction_map (K := FractionRing B)
+  let K := FractionRing B
+  have hirr : Irreducible (q.map (algebraMap B K)) :=
+    (hprim.irreducible_iff_irreducible_map_fraction_map (K := K)).mp hq
+  apply hprim.dvd_of_fraction_map_dvd_fraction_map (K := K)
   by_contra hnd
   obtain ⟨a, b, hab⟩ := (Irreducible.coprime_iff_not_dvd hirr).mpr hnd
-  have h := congrArg (Polynomial.eval₂ ψ (algebraMap T (FractionRing T) θ)) hab
-  rw [Polynomial.eval₂_add, Polynomial.eval₂_mul, Polynomial.eval₂_mul, hev, hev, hq0, hf,
-    map_zero, mul_zero, mul_zero, add_zero, Polynomial.eval₂_one] at h
-  exact zero_ne_one h
+  obtain ⟨ca, hcaM, hA⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors B) a
+  obtain ⟨cb, hcbM, hB⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors B) b
+  have hca0 : ca ≠ 0 := nonZeroDivisors.ne_zero hcaM
+  have hcb0 : cb ≠ 0 := nonZeroDivisors.ne_zero hcbM
+  have hkey : Polynomial.C cb * IsLocalization.integerNormalization (nonZeroDivisors B) a * q +
+      Polynomial.C ca * IsLocalization.integerNormalization (nonZeroDivisors B) b * f =
+      Polynomial.C (ca * cb) := by
+    apply Polynomial.map_injective (algebraMap B K) (IsFractionRing.injective B K)
+    simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C, hA, hB,
+      Algebra.smul_def, Polynomial.algebraMap_apply, map_mul]
+    linear_combination (Polynomial.C (algebraMap B K ca) * Polynomial.C (algebraMap B K cb)) * hab
+  have h := congrArg (Polynomial.eval₂ φ θ) hkey
+  simp only [Polynomial.eval₂_add, Polynomial.eval₂_mul, hq0, hf, mul_zero, add_zero,
+    Polynomial.eval₂_C] at h
+  exact mul_ne_zero hca0 hcb0 (hφ (h.symm.trans (map_zero φ).symm))
 
 private def coeffEquiv {n : ℕ} (d : Fin (n + 1) → ℕ) :
     MvPolynomial (CoefficientIndex n d) ℤ ≃ₐ[ℤ]
@@ -1138,7 +1190,8 @@ private theorem eval₂_coeffEquiv {n : ℕ} (d : Fin (n + 1) → ℕ)
       · simp [coeffEquiv, Equiv.optionSubtypeNe_symm_of_ne ha, optionEquivLeft_X_some]
   exact RingHom.congr_fun h P
 
-private theorem dvd_of_chartHom_eq_zero {m : ℕ} {d : Fin (m + 2) → ℕ} (hd : ∀ i, 0 < d i)
+private theorem dvd_of_chartHom_eq_zero {m : ℕ} {d : Fin (m + 2) → ℕ}
+    (hd : ∀ j : Fin (m + 1), 0 < d j.succ)
     {Q f : MvPolynomial (CoefficientIndex (m + 1) d) ℤ} (hQ : Irreducible Q)
     (hQ0 : chartHom 0 Q = 0) (hf : chartHom 0 f = 0) : Q ∣ f := by
   have hinj : Function.Injective ((chartHom 0).comp (rename (R := ℤ)
@@ -1266,13 +1319,13 @@ private theorem natDegree_eval₂_le {σ R : Type*} [CommRing R] (w : σ → ℕ
   rw [smul_eq_mul]
   exact Nat.mul_le_mul_left _ (hv s)
 
-private theorem prod_erase_le_of_vanishing {n : ℕ} {d : Fin (n + 1) → ℕ} (hd : ∀ i, 0 < d i)
+private theorem prod_erase_le_of_vanishing {n : ℕ} {d : Fin (n + 1) → ℕ}
     (Q : MvPolynomial (CoefficientIndex n d) ℤ)
     (hQ : ∀ F : Fin (n + 1) → MvPolynomial (Fin (n + 1)) (AlgebraicClosure ℚ),
       (∀ i, (F i).IsWeightedHomogeneous (fun _ ↦ (1 : ℕ)) (d i)) →
       (eval₂ (Int.castRingHom _) (coefficients (d := d) F) Q = 0 ↔
         ∃ x : Fin (n + 1) → AlgebraicClosure ℚ, x ≠ 0 ∧ ∀ i, eval x (F i) = 0))
-    (i : Fin (n + 1)) {e : ℕ}
+    (i : Fin (n + 1)) (hd : 0 < d i) {e : ℕ}
     (he : Q.IsWeightedHomogeneous
       (fun a : CoefficientIndex n d ↦ if a.1 = i then (1 : ℕ) else 0) e) :
     ∏ j ∈ Finset.univ.erase i, d j ≤ e := by
@@ -1302,7 +1355,7 @@ private theorem prod_erase_le_of_vanishing {n : ℕ} {d : Fin (n + 1) → ℕ} (
           (fun _ ↦ (1 : ℕ)) (d j - 1) := by
         simpa using (isWeightedHomogeneous_X K (fun _ ↦ (1 : ℕ)) j).pow (d j - 1)
       have h2 := hX2.mul hℓ
-      rw [Nat.sub_add_cancel (hd j)] at h2
+      rw [Nat.sub_add_cancel hd] at h2
       exact (hX1.C_mul t).sub h2
     · simp only [sys, hj, ↓reduceIte]
       have h := IsWeightedHomogeneous.prod (Finset.range (d j))
@@ -1405,11 +1458,11 @@ private theorem prod_erase_le_of_vanishing {n : ℕ} {d : Fin (n + 1) → ℕ} (
       have h3 : x i ^ d i * (-1 - ((∑ j : Fin (n + 1), bs ^ (j : ℕ) * s j : ℕ) : K)) = 0 := by
         rw [← h2]
         have hpow : x i ^ d i = x i ^ (d i - 1) * x i := by
-          rw [← pow_succ, Nat.sub_add_cancel (hd i)]
+          rw [← pow_succ, Nat.sub_add_cancel hd]
         rw [hpow]
         ring
       rcases mul_eq_zero.mp h3 with h4 | h4
-      · exact hxi (pow_eq_zero_iff (hd i).ne' |>.mp h4)
+      · exact hxi (pow_eq_zero_iff hd.ne' |>.mp h4)
       · have h5 : ((∑ j : Fin (n + 1), bs ^ (j : ℕ) * s j + 1 : ℕ) : K) = 0 := by
           rw [Nat.cast_add, Nat.cast_one]
           linear_combination -h4
@@ -1464,15 +1517,21 @@ private theorem prod_erase_le_of_vanishing {n : ℕ} {d : Fin (n + 1) → ℕ} (
 
 end Helpers
 
-/-- Existence of the integral universal resultant with all defining laws. -/
+/-- Existence of the integral universal resultant with all defining laws, for `n + 1` forms in
+`n + 1` variables whose degrees are positive when `n > 0`. A single form in one variable
+(`n = 0`) may have any degree, including `0`. Forms of positive degrees, the setting of GKZ
+Chapter 13, are the special case `fun _ ↦ hd`. For `n > 0` positivity cannot be dropped: two
+binary forms of degrees `0` and `2` have no universal resultant. -/
 public theorem exists_homogeneousResultant (n : ℕ) (d : Fin (n + 1) → ℕ)
-    (hd : ∀ i, 0 < d i) : Nonempty (UniversalResultant.{u} n d)
+    (hd : 0 < n → ∀ i, 0 < d i) : Nonempty (UniversalResultant.{u} n d)
     := by
   cases n with
   | zero => exact exists_homogeneousResultant_zero d
   | succ m =>
+    have hd := hd (Nat.succ_pos m)
     obtain ⟨Q, hQ, hnorm, hQ0⟩ := exists_irreducible_normalized_in_chartKernel (m + 1) d
-    have hdvd : ∀ f, chartHom 0 f = 0 → Q ∣ f := fun f hf ↦ dvd_of_chartHom_eq_zero hd hQ hQ0 hf
+    have hdvd : ∀ f, chartHom 0 f = 0 → Q ∣ f := fun f hf ↦
+      dvd_of_chartHom_eq_zero (fun j ↦ hd j.succ) hQ hQ0 hf
     refine ⟨⟨Q, hQ, ?_, hnorm, fun k _ _ F hF ↦ criterion_of_dvd hQ0 hdvd F hF⟩⟩
     intro i
     obtain ⟨R, hR⟩ := hdvd _ (chartHom_macaulay_zero d i 0)
@@ -1483,7 +1542,7 @@ public theorem exists_homogeneousResultant (n : ℕ) (d : Fin (n + 1) → ℕ)
       exact zero_ne_one h1
     obtain ⟨e, hle, he⟩ :=
       exists_isWeightedHomogeneous_of_mul_eq _ (macaulay_blockDegree i) hD0 hR.symm
-    have hge := prod_erase_le_of_vanishing hd Q (fun F hF ↦ criterion_of_dvd hQ0 hdvd F hF) i he
+    have hge := prod_erase_le_of_vanishing Q (fun F hF ↦ criterion_of_dvd hQ0 hdvd F hF) i (hd i) he
     rwa [← le_antisymm hle hge]
 
 end WantedExt.AlgebraicGeometry.HomogeneousResultantWanted

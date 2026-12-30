@@ -45,7 +45,7 @@ universe u
 variable {n : ℕ} {d : Fin (n + 1) → ℕ}
 
 -- An arbitrary tuple of coefficients is realized by homogeneous forms of the indicated degrees.
-private theorem exists_forms_with_coefficients {k : Type*} [CommRing k]
+private theorem exists_forms_with_coefficients {k : Type*} [CommSemiring k]
     (c : CoefficientIndex n d → k) :
     ∃ F : Fin (n + 1) → MvPolynomial (Fin (n + 1)) k,
       (∀ i, (F i).IsWeightedHomogeneous (fun _ ↦ (1 : ℕ)) (d i)) ∧ coefficients F = c := by

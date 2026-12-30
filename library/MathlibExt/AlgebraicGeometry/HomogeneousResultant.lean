@@ -36,8 +36,9 @@ abbrev CoefficientIndex (n : ℕ) (d : Fin (n + 1) → ℕ) :=
   Σ i : Fin (n + 1), {a : Fin (n + 1) →₀ ℕ |
     a.sum (fun _ e ↦ e) = d i}
 
-/-- Extract the actual coefficient of the indicated input form. -/
-def coefficients {k : Type*} [CommRing k] {n : ℕ}
+/-- Extract the actual coefficient of the indicated input form. The coefficients may lie in any
+commutative semiring; commutative rings are a special case. -/
+def coefficients {k : Type*} [CommSemiring k] {n : ℕ}
     {d : Fin (n + 1) → ℕ} (F : Fin (n + 1) → MvPolynomial (Fin (n + 1)) k)
     (a : CoefficientIndex n d) : k :=
   (F a.1).coeff a.2.val
