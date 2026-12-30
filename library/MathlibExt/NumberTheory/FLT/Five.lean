@@ -225,8 +225,9 @@ private theorem eq_pow_five_of_conj_mul (z : Zphi) (w : ℤ)
 
 end Zphi
 
-/-- The quartic forms `c ^ 4 + 10 * c ^ 2 * d ^ 2 + 5 * d ^ 4` and
-`q ^ 4 + 50 * q ^ 2 * r ^ 2 + 125 * r ^ 4` are fourth powers modulo `5`. -/
+/-- If `5` divides `A`, `B` and `c ^ 4 + A * c ^ 2 * d ^ 2 + B * d ^ 4`, then `5 ∣ c`. This is used
+for the quartic forms `c ^ 4 + 10 * c ^ 2 * d ^ 2 + 5 * d ^ 4` and
+`q ^ 4 + 50 * q ^ 2 * r ^ 2 + 125 * r ^ 4`. -/
 private theorem five_dvd_quartic {A B c d : ℤ} (hA : (5 : ℤ) ∣ A) (hB : (5 : ℤ) ∣ B)
     (h : (5 : ℤ) ∣ c ^ 4 + A * c ^ 2 * d ^ 2 + B * d ^ 4) : (5 : ℤ) ∣ c := by
   rw [Int.dvd_add_left (hB.mul_right _), mul_assoc, Int.dvd_add_left (hA.mul_right _)] at h
@@ -418,7 +419,8 @@ private theorem exists_eq_five_mul {p q n : ℤ} (hpq : IsCoprime p q) (h5n : (5
     (5 : ℤ) ∣ 2 * r * (q ^ 4 + 50 * q ^ 2 * r ^ 2 + 125 * r ^ 4))).resolve_right
     fun h => h5q (five_dvd_quartic (by norm_num) (by norm_num) h)
 
-/-- The size estimate of both descents. -/
+/-- The size estimate of both descents: if `j ≤ 16`, `0 < d`, `0 < d'` and
+`j * d ^ 2 = 5 * d' * (c ^ 4 + 10 * c ^ 2 * d' ^ 2 + 5 * d' ^ 4)`, then `d' < d`. -/
 private theorem descent_lt {j c d d' : ℤ} (hj : j ≤ 16) (hd : 0 < d) (hd' : 0 < d')
     (h : j * d ^ 2 = 5 * d' * (c ^ 4 + 10 * c ^ 2 * d' ^ 2 + 5 * d' ^ 4)) : d' < d := by
   by_contra! hle
@@ -449,8 +451,12 @@ private structure Desc1 where
   hside : IsFifthPower (2 * 5 ^ e * d)
   hquartic : IsFifthPower (c ^ 4 + 10 * c ^ 2 * d ^ 2 + 5 * d ^ 4)
 
-/-- The even descent. It starts from the solution of the equation with `k = 5` and continues
-with `k = 1`. -/
+/-- The even descent. Let `k = 1` or `k = 5`, let `e` be a natural number, and let `c` and `d` be
+coprime with `c + d` odd, `5 ∤ c`, `5 ∣ d` and `d ≠ 0`. If `2 * 5 ^ e * d` and
+`c ^ 4 + 10 * k * c ^ 2 * d ^ 2 + 5 * k ^ 2 * d ^ 4` are both fifth powers, then there is a solution
+`D` of the even descent with
+`2 * k * d ^ 2 = 5 * D.d * (D.c ^ 4 + 10 * D.c ^ 2 * D.d ^ 2 + 5 * D.d ^ 4)`.
+It starts from the solution of the equation with `k = 5` and continues with `k = 1`. -/
 private theorem exists_desc1 {k c d : ℤ} (hk : k = 1 ∨ k = 5) (e : ℕ) (hcop : IsCoprime c d)
     (hodd : Odd (c + d)) (h5c : ¬(5 : ℤ) ∣ c) (h5d : (5 : ℤ) ∣ d) (hd0 : d ≠ 0)
     (hside : IsFifthPower (2 * 5 ^ e * d))
@@ -525,8 +531,12 @@ private structure Desc2 where
   hside : IsFifthPower (5 ^ e * d)
   hquartic : ∃ w : ℤ, c ^ 4 + 10 * c ^ 2 * d ^ 2 + 5 * d ^ 4 = 16 * w ^ 5
 
-/-- The odd descent. It starts from the solution of the equation with `k = 5` and continues
-with `k = 1`. -/
+/-- The odd descent. Let `k = 1` or `k = 5`, let `e` be a natural number, and let `c` and `d` be
+coprime and both odd, with `5 ∤ c` and `5 ∣ d`. If `5 ^ e * d` is a fifth power and
+`c ^ 4 + 10 * k * c ^ 2 * d ^ 2 + 5 * k ^ 2 * d ^ 4` is `16` times a fifth power, then there is a
+solution `D` of the odd descent with
+`16 * k * d ^ 2 = 5 * D.d * (D.c ^ 4 + 10 * D.c ^ 2 * D.d ^ 2 + 5 * D.d ^ 4)`.
+It starts from the solution of the equation with `k = 5` and continues with `k = 1`. -/
 private theorem exists_desc2 {k c d : ℤ} (hk : k = 1 ∨ k = 5) (e : ℕ) (hcop : IsCoprime c d)
     (hc : Odd c) (hd : Odd d) (h5c : ¬(5 : ℤ) ∣ c) (h5d : (5 : ℤ) ∣ d)
     (hside : IsFifthPower (5 ^ e * d))
