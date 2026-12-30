@@ -54,6 +54,10 @@ private theorem mem_primes : P ∈ primes F d ↔ P ∈ monicIrreducible F ∧ P
   rw [primes, Finset.mem_filter, mem_fixedDegreeMonic]
   exact ⟨fun e => ⟨e.2, e.1.2⟩, fun e => ⟨⟨e.1.1, e.2⟩, e.1⟩⟩
 
+private theorem primes_disjoint {s : Set ℕ} : s.PairwiseDisjoint (primes F) :=
+  fun _ _ _ _ hde => Finset.disjoint_left.mpr fun _ hP hQ =>
+    hde ((mem_primes.mp hP).2.symm.trans (mem_primes.mp hQ).2)
+
 private theorem primes_zero : primes F 0 = ∅ :=
   Finset.eq_empty_of_forall_notMem fun _ hP =>
     (mem_primes.mp hP).1.2.natDegree_pos.ne' (mem_primes.mp hP).2
@@ -103,10 +107,7 @@ private theorem sum_degree_primes (hn : n ≠ 0) :
       rw [Finset.sum_congr rfl fun P hP => (mem_primes.mp hP).2, Finset.sum_const, smul_eq_mul,
         mul_comm]
     _ = ∑ P ∈ (normalizedFactors g).toFinset, P.natDegree := by
-      rw [hfac, Finset.sum_biUnion]
-      intro d _ e _ hde
-      exact Finset.disjoint_left.mpr fun P hP hQ =>
-        hde ((mem_primes.mp hP).2.symm.trans (mem_primes.mp hQ).2)
+      rw [hfac, Finset.sum_biUnion primes_disjoint]
     _ = g.natDegree := by
       conv_rhs => rw [← hm.normalize_eq_self, ← prod_normalizedFactors_eq hm.ne_zero]
       rw [natDegree_multiset_prod_of_monic _ fun P hP => (mem_monic hP).1, Finset.sum,
@@ -405,6 +406,11 @@ private theorem card_eq_coeff (R : F[X] → Prop) [DecidablePred R] (n : ℕ) :
   ext f
   simp only [Finset.mem_filter, and_assoc]
 
+private theorem gen_single_prime (hh : 2 ≤ h) (hP : P ∈ monicIrreducible F) :
+    gen F h (fun f => (normalizedFactors f).count P = 1) =
+      dilate P.natDegree (localOne h) * gen F h fun _ => True := by
+  simpa only [true_and] using gen_one hh hP (R := fun _ => True) fun _ _ _ => Iff.rfl
+
 /-- The sum of `ω₁` over the `h`-free polynomials of degree `n`, one prime at a time. -/
 private theorem sum_omega (hh : 2 ≤ h) (n : ℕ) :
     ∑ f ∈ (fixedDegreeMonic F n).filter (· ∈ hFree F h), (omegaMult F 1 f : ℝ) =
@@ -415,8 +421,7 @@ private theorem sum_omega (hh : 2 ≤ h) (n : ℕ) :
     (mem_fixedDegreeMonic.mp (Finset.mem_filter.mp hf).1).2, Finset.sum_comm, Finset.sum_mul,
     map_sum]
   refine Finset.sum_congr rfl fun P hP => ?_
-  rw [card_eq_coeff, ← gen_one hh (mem_primesUpTo.mp hP).1 fun _ _ _ => Iff.rfl]
-  simp only [true_and]
+  rw [card_eq_coeff, gen_single_prime hh (mem_primesUpTo.mp hP).1]
 
 /-- Expand the square of `ω₁` over pairs of primes; the diagonal pairs give the last two sums. -/
 private theorem sum_omega_sq (hh : 2 ≤ h) (n : ℕ) :
@@ -430,20 +435,16 @@ private theorem sum_omega_sq (hh : 2 ≤ h) (n : ℕ) :
         if (normalizedFactors f).count Q = 1 ∧ (normalizedFactors f).count P = 1 then (1 : ℝ)
           else 0) = PowerSeries.coeff n
         ((a P * a Q - (if P = Q then a P ^ 2 - a P else 0)) * gen F h fun _ => True) := by
-    have hone (P : F[X]) (hP : P ∈ primesUpTo F n) :
-        gen F h (fun f => (normalizedFactors f).count P = 1) = a P * gen F h fun _ => True := by
-      rw [← gen_one hh (mem_primesUpTo.mp hP).1 fun _ _ _ => Iff.rfl]
-      simp only [true_and]
     rw [card_eq_coeff]
     split_ifs with e
     · subst e
       simp only [and_self]
-      rw [hone P hP]
+      rw [gen_single_prime hh (mem_primesUpTo.mp hP).1]
       congr 2
       ring
     · rw [gen_one hh (mem_primesUpTo.mp hP).1 fun k f hf => by
         rw [count_pow_mul (mem_primesUpTo.mp hP).1 hf.ne_zero, ite_eq_right e, zero_add],
-        hone Q hQ, sub_zero, mul_assoc]
+        gen_single_prime hh (mem_primesUpTo.mp hQ).1, sub_zero, mul_assoc]
   have hsum : (∑ P ∈ primesUpTo F n, a P) ^ 2 - ∑ P ∈ primesUpTo F n, a P ^ 2 +
       ∑ P ∈ primesUpTo F n, a P = ∑ P ∈ primesUpTo F n, ∑ Q ∈ primesUpTo F n,
         (a P * a Q - (if P = Q then a P ^ 2 - a P else 0)) := by
@@ -476,10 +477,7 @@ private noncomputable def conv (F : Type*) [Field F] [Fintype F] (c : PowerSerie
 private theorem coeff_sum_dilate {c : PowerSeries ℝ} (h0 : PowerSeries.coeff 0 c = 0) {m : ℕ}
     (hmn : m ≤ n) : PowerSeries.coeff m (∑ P ∈ primesUpTo F n, dilate P.natDegree c) =
       PowerSeries.coeff m (conv F c) := by
-  have hdis : ((Finset.range (n + 1) : Finset ℕ) : Set ℕ).PairwiseDisjoint (primes F) :=
-    fun d _ e _ hde => Finset.disjoint_left.mpr fun P hP hQ =>
-      hde ((mem_primes.mp hP).2.symm.trans (mem_primes.mp hQ).2)
-  rw [map_sum, primesUpTo, Finset.sum_biUnion hdis, conv, PowerSeries.coeff_mk,
+  rw [map_sum, primesUpTo, Finset.sum_biUnion primes_disjoint, conv, PowerSeries.coeff_mk,
     Nat.sum_divisorsAntidiagonal fun d j => ((primes F d).card : ℝ) * PowerSeries.coeff j c]
   have hterm (d : ℕ) : ∑ P ∈ primes F d, PowerSeries.coeff m (dilate P.natDegree c) =
       (primes F d).card * PowerSeries.coeff m (dilate d c) := by
@@ -662,30 +660,20 @@ private theorem hasSum_primes {g : ℕ → ℝ} {a : ℝ}
   have hmem (d : ℕ) : deg ⁻¹' {d} = ((primes F d).subtype (· ∈ monicIrreducible F) : Set _) := by
     ext P
     simp [deg, mem_primes]
-  have hcard (d : ℕ) : ((primes F d).subtype (· ∈ monicIrreducible F)).card =
-      (primes F d).card := by
-    rw [Finset.card_subtype, Finset.filter_true_of_mem fun P hP => (mem_primes.mp hP).1]
-  have hsum : Summable fun P : monicIrreducible F => g P.1.natDegree := by
-    refine Summable.of_abs (summable_of_sum_le (c := ∑' d, ((primes F d).card : ℝ) * |g d|)
-      (fun _ => abs_nonneg _) fun u => ?_)
-    rw [← Finset.sum_fiberwise_of_maps_to (s := u) (g := deg)
-      fun P hP => Finset.mem_image_of_mem deg hP]
-    refine (Finset.sum_le_sum fun d _ => ?_).trans
-      (hs.sum_le_tsum (u.image deg) fun _ _ => by positivity)
-    rw [Finset.sum_congr rfl fun P hP => by
-      rw [show P.1.natDegree = d from (Finset.mem_filter.mp hP).2], Finset.sum_const, nsmul_eq_mul]
-    refine mul_le_mul_of_nonneg_right (Nat.cast_le.mpr ?_) (abs_nonneg _)
-    rw [← hcard]
-    refine Finset.card_le_card fun P hP => ?_
-    rw [Finset.mem_subtype, mem_primes]
-    exact ⟨P.2, (Finset.mem_filter.mp hP).2⟩
+  have fiber (w : ℕ → ℝ) (d : ℕ) :
+      ∑' P : deg ⁻¹' {d}, w (deg P) = ((primes F d).card : ℝ) * w d := by
+    rw [tsum_congr (g := fun _ => w d) fun P : deg ⁻¹' {d} => congrArg w (show deg P = d from P.2),
+      tsum_const, nsmul_eq_mul, Nat.card_coe_set_eq, hmem, Set.ncard_coe_finset,
+      Finset.card_subtype, Finset.filter_true_of_mem fun P hP => (mem_primes.mp hP).1]
+  have hsum : Summable fun P : monicIrreducible F => g (deg P) := by
+    refine Summable.of_abs ((summable_partition (s := fun d => deg ⁻¹' {d}) (fun _ => abs_nonneg _)
+      (fun P => ⟨deg P, rfl, fun _ h => Eq.symm h⟩)).mpr ⟨?_, hs.congr fun d =>
+        (fiber (fun i => |g i|) d).symm⟩)
+    intro d
+    rw [hmem]
+    exact (hasSum_fintype _).summable
   convert hsum.hasSum
-  refine ha.unique ((hsum.hasSum.tsum_fiberwise deg).congr_fun fun d => ?_)
-  refine (((tsum_congr_set_coe (fun P => g (deg P)) (hmem d)).trans
-    (Finset.tsum_subtype' _ fun P => g (deg P))).trans ?_).symm
-  rw [Finset.sum_congr rfl fun P hP => by
-    rw [show deg P = d from (mem_primes.mp (Finset.mem_subtype.mp hP)).2], Finset.sum_const,
-    nsmul_eq_mul, hcard]
+  exact ha.unique ((hsum.hasSum.tsum_fiberwise deg).congr_fun fun d => (fiber g d).symm)
 
 /-- Summing a power series without terms below degree two over all primes, at `1 / |P|`, regroups
 into the series `conv F c` at `1 / q`. -/
@@ -718,19 +706,18 @@ private theorem hasSum_conv (F : Type*) [Field F] [Fintype F] {c : ℕ → ℝ} 
     refine (hfib.prod_fiberwise fun d => (hs.prod_factor d).hasSum).congr_fun fun d => ?_
     simp only [g, mul_assoc, tsum_mul_left]
   have habsdeg : Summable fun d => ((primes F d).card : ℝ) * |g d| := by
-    refine habs.prod.of_nonneg_of_le (fun _ => by positivity) fun d => ?_
-    have e (j : ℕ) : ((primes F d).card : ℝ) * |c j| * x ^ (d * j) =
-        ‖((primes F d).card : ℝ) * c j * x ^ (d * j)‖ := by
-      rw [Real.norm_eq_abs, abs_mul, abs_mul, Nat.abs_cast, abs_of_nonneg (pow_nonneg hx _)]
-    calc
-      _ = ‖∑' j, ((primes F d).card : ℝ) * c j * x ^ (d * j)‖ := by
-        simp only [g, mul_assoc, tsum_mul_left, Real.norm_eq_abs, abs_mul, Nat.abs_cast]
-      _ ≤ ∑' j, ‖((primes F d).card : ℝ) * c j * x ^ (d * j)‖ :=
-        norm_tsum_le_tsum_norm ((habs.prod_factor d).congr e)
-      _ = _ := tsum_congr fun j => (e j).symm
+    simpa only [abs_mul, Nat.abs_cast] using hdeg.summable.abs
   refine (hasSum_primes habsdeg hdeg).congr_fun fun P => ?_
   rw [polyNorm_of_ne_zero F P.2.1.ne_zero]
   exact tsum_congr fun j => by rw [← inv_pow, ← pow_mul]
+
+private theorem weighted_coeff_mul (a b : PowerSeries ℝ) (y : ℝ) (n : ℕ) :
+    PowerSeries.coeff n (a * b) * y ^ n = ∑ p ∈ Finset.antidiagonal n,
+      (PowerSeries.coeff p.1 a * y ^ p.1) * (PowerSeries.coeff p.2 b * y ^ p.2) := by
+  rw [PowerSeries.coeff_mul, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun p hp => ?_
+  rw [← Finset.mem_antidiagonal.mp hp, pow_add]
+  ring
 
 private theorem tsum_mul_series {a b : PowerSeries ℝ} {y : ℝ}
     (ha : Summable fun n => ‖PowerSeries.coeff n a * y ^ n‖)
@@ -738,11 +725,7 @@ private theorem tsum_mul_series {a b : PowerSeries ℝ} {y : ℝ}
     (∑' n, PowerSeries.coeff n a * y ^ n) * (∑' n, PowerSeries.coeff n b * y ^ n) =
       ∑' n, PowerSeries.coeff n (a * b) * y ^ n := by
   rw [tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm ha hb]
-  refine tsum_congr fun n => ?_
-  rw [PowerSeries.coeff_mul, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun p hp => ?_
-  rw [← Finset.mem_antidiagonal.mp hp, pow_add]
-  ring
+  exact (tsum_congr (weighted_coeff_mul a b y)).symm
 
 variable {y : ℝ}
 
@@ -823,6 +806,10 @@ private theorem abs_one_div_le (j : ℕ) : |1 / (j : ℝ)| ≤ 1 := by
   · simp
   · exact (div_le_one (by positivity)).mpr (by exact_mod_cast hj)
 
+private theorem abs_coeffDiff_le (h j : ℕ) : |coeffDiff h j| ≤ j + 1 :=
+  abs_sub_le_add_one (by rintro rfl; exact coeffDiff_zero h) (abs_coeffOne_le h j)
+    (abs_one_div_le j)
+
 /-- The constant in the first moment, as a series over the degrees. -/
 private theorem mertens_sub (F : Type*) [Field F] [Fintype F] (hh : 2 ≤ h) :
     functionFieldMertensConstant F - hFreeOmegaOneSum F h = Real.eulerMascheroniConstant +
@@ -866,9 +853,8 @@ private theorem mertens_sub (F : Type*) [Field F] [Fintype F] (hh : 2 ≤ h) :
   rw [functionFieldMertensConstant_eq, hFreeOmegaOneSum_eq, ← tsum_congr e1, ← tsum_congr e2,
     add_sub_assoc, ← s1.tsum_sub s2]
   congr 1
-  have := hasSum_conv F (coeffDiff_zero h) (by simp [coeffDiff, coeffOne_one hh]) fun j =>
-    abs_sub_le_add_one (by rintro rfl; exact coeffDiff_zero h) (abs_coeffOne_le h j)
-      (abs_one_div_le j)
+  have := hasSum_conv F (coeffDiff_zero h) (by simp [coeffDiff, coeffOne_one hh])
+    (abs_coeffDiff_le h)
   rw [← this.tsum_eq]
   refine tsum_congr fun P => ?_
   have hP := prime_inv P
@@ -991,9 +977,8 @@ private noncomputable def err (F : Type*) [Field F] [Fintype F] (h m : ℕ) : �
 private theorem summable_err (F : Type*) [Field F] [Fintype F] (hh : 2 ≤ h) :
     Summable fun m : ℕ => (m : ℝ) ^ 2 * |err F h m| := by
   simp only [err, ← coeff_conv_diff]
-  exact summable_conv F (coeffDiff_zero h) (by simp [coeffDiff, coeffOne_one hh]) fun j =>
-    abs_sub_le_add_one (by rintro rfl; exact coeffDiff_zero h) (abs_coeffOne_le h j)
-      (abs_one_div_le j)
+  exact summable_conv F (coeffDiff_zero h) (by simp [coeffDiff, coeffOne_one hh])
+    (abs_coeffDiff_le h)
 
 /-- Partial sums of the first-moment series, with error `O(1 / n)`. -/
 private theorem partialSum_one (F : Type*) [Field F] [Fintype F] (hh : 2 ≤ h) :
@@ -1158,12 +1143,7 @@ private theorem partialSum_two (F : Type*) [Field F] [Fintype F] (hh : 2 ≤ h) 
   refine ⟨1 + 1 * S + (1 + S) * S, fun n hn => ?_⟩
   have hsq : partialSum F (conv F (localOne h) ^ 2) n =
       ∑ m ∈ Finset.range (n + 1), ∑ p ∈ Finset.antidiagonal m, l p.1 * l p.2 := by
-    rw [partialSum, pow_two]
-    refine Finset.sum_congr rfl fun m _ => ?_
-    rw [PowerSeries.coeff_mul, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun p hp => ?_
-    rw [← Finset.mem_antidiagonal.mp hp, pow_add]
-    ring
+    simp only [partialSum, pow_two, weighted_coeff_mul, l]
   have hsplit : corner l l n = corner η η n + corner η (err F h) n + corner l (err F h) n := by
     rw [corner_comm l (err F h)]
     simp only [corner, ← Finset.sum_add_distrib]
@@ -1253,6 +1233,27 @@ private theorem mean_bound (F : Type*) [Field F] [Fintype F] (hh : 2 ≤ h) :
     exact hl2.trans_eq (by ring)
   · exact (log_shift hn (by omega)).2.2.2.trans_eq (by ring)
 
+private theorem quadratic_error {x B K a : ℝ} (hn : 0 < n) (ha : |a| ≤ 1)
+    (hx : |x - (Real.log n + B)| ≤ K / n) :
+    |x ^ 2 + a * x - ((Real.log n + B) ^ 2 + a * (Real.log n + B))| ≤
+      K * (K + 2 * |B| + 3) * ((1 + Real.log n) / n) := by
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hK : 0 ≤ K := by
+    have := (le_div_iff₀ (by positivity)).mp hx
+    exact le_trans (by positivity) this
+  have hl := Real.log_natCast_nonneg n
+  have hsum : |x + (Real.log n + B) + a| ≤ (K + 2 * |B| + 3) * (1 + Real.log n) := by
+    have h := hx.trans (div_le_self hK hn')
+    rw [abs_le] at h ha ⊢
+    constructor <;> linarith [neg_abs_le B, le_abs_self B, mul_nonneg hK hl,
+      mul_nonneg (abs_nonneg B) hl]
+  calc
+    _ = |(x - (Real.log n + B)) * (x + (Real.log n + B) + a)| := by congr 1; ring
+    _ ≤ K / n * ((K + 2 * |B| + 3) * (1 + Real.log n)) := by
+      rw [abs_mul]
+      exact mul_le_mul hx hsum (abs_nonneg _) (by positivity)
+    _ = _ := by ring
+
 /-- The second moment, with the error `O(log n / n)` and the constants in terms of
 `t = log n + B₁ - T_h`. -/
 private theorem secondMoment_bound (F : Type*) [Field F] [Fintype F] (hh : 2 ≤ h) :
@@ -1265,61 +1266,28 @@ private theorem secondMoment_bound (F : Type*) [Field F] [Fintype F] (hh : 2 ≤
   obtain ⟨K₃, h3⟩ := partialSum_sq F hh
   generalize functionFieldMertensConstant F - hFreeOmegaOneSum F h = B at *
   generalize hFreeOmegaOneSqSum F h = U at *
-  have pos {K x : ℝ} {n : ℕ} (hn : 0 < n) (e : |x| ≤ K / n) : 0 ≤ K := by
-    have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-    exact (div_nonneg_iff.mp ((abs_nonneg x).trans e)).elim And.left
-      fun e => absurd e.2 (not_le.mpr hn')
-  have p1 := pos one_pos (h1 1 one_pos)
-  have p2 := pos one_pos (h2 1 one_pos)
-  have p3 := pos one_pos (h3 1 one_pos)
+  have p1 : 0 ≤ K₁ := by simpa using (abs_nonneg _).trans (h1 1 one_pos)
+  have p2 : 0 ≤ K₂ := by simpa using (abs_nonneg _).trans (h2 1 one_pos)
+  have p3 : 0 ≤ K₃ := by simpa using (abs_nonneg _).trans (h3 1 one_pos)
   simp only [moment_eq, moment_two hh]
   refine transfer F hh (Φ := fun n => (Real.log n + B) ^ 2 + (Real.log n + B) - Real.pi ^ 2 / 6 - U)
     (r := fun n => (1 + Real.log n) / n) (K := K₂ + K₃ + K₁ * (K₁ + 2 * |B| + 3))
-    (K' := 2 * h * (2 * |B| + 3)) (by positivity) (fun n hn => ?_) (fun n hn => ?_) fun n hn => ?_
-  · have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
-    have hl := Real.log_natCast_nonneg n
-    rw [partialSum_add_sub]
-    have e1 := h1 n hn
-    have e2 := h2 n hn
-    have e3 := h3 n hn
-    set T := partialSum F (conv F (localOne h)) n
-    set t := Real.log n + B with ht
-    have e4 : |T + t + 1| ≤ K₁ + 2 * Real.log n + 2 * |B| + 1 := by
-      have := e1.trans (div_le_self p1 hn')
-      rw [abs_le] at this ⊢
-      constructor <;> linarith [neg_abs_le B, le_abs_self B]
-    have e5 : |(T - t) * (T + t + 1)| ≤ K₁ / n * (K₁ + 2 * Real.log n + 2 * |B| + 1) := by
-      rw [abs_mul]
-      exact mul_le_mul e1 e4 (abs_nonneg _) (by positivity)
-    calc
-      _ = |(partialSum F (conv F (localOne h) ^ 2) n - (T ^ 2 - Real.pi ^ 2 / 6)) -
-          (partialSum F (conv F (localOne h ^ 2)) n - U) + (T - t) * (T + t + 1)| := by
-        congr 1
-        ring
-      _ ≤ K₂ / n + K₃ / n + K₁ / n * (K₁ + 2 * Real.log n + 2 * |B| + 1) :=
-        (abs_add_le _ _).trans (add_le_add ((abs_sub _ _).trans (add_le_add e2 e3)) e5)
-      _ = (K₂ + K₃ + K₁ * (K₁ + 2 * Real.log n + 2 * |B| + 1)) / n := by ring
-      _ ≤ (K₂ + K₃ + K₁ * (K₁ + 2 * |B| + 3)) * (1 + Real.log n) / n := by
-        gcongr
-        have := abs_nonneg B
-        nlinarith [mul_nonneg p2 hl, mul_nonneg p3 hl, mul_nonneg p1 hl,
-          mul_nonneg (mul_nonneg p1 p1) hl, mul_nonneg (mul_nonneg p1 this) hl]
-      _ = _ := by ring
-  · obtain ⟨hl0, hl1, hl2, -⟩ := log_shift hn (by omega)
-    have hl := Real.log_natCast_nonneg n
-    have hn' : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-    set s := Real.log (n - h : ℕ)
-    calc
-      _ = |(Real.log n - s) * (Real.log n + s + 2 * B + 1)| := by congr 1; ring
-      _ ≤ 2 * h / n * (2 * Real.log n + 2 * |B| + 1) := by
-        rw [abs_mul, abs_of_nonneg (sub_nonneg.mpr hl1)]
-        refine mul_le_mul hl2 ?_ (abs_nonneg _) (by positivity)
-        rw [abs_le]
-        constructor <;> linarith [neg_abs_le B, le_abs_self B]
-      _ ≤ 2 * h / n * ((2 * |B| + 3) * (1 + Real.log n)) := by
-        gcongr
-        nlinarith [mul_nonneg (abs_nonneg B) hl]
-      _ = _ := by ring
+    (K' := 2 * h * (2 * h + 2 * |B| + 3)) (by positivity) (fun n hn => ?_) (fun n hn => ?_)
+    fun n hn => ?_
+  · have e1 := quadratic_error hn (a := 1) (by simp) (h1 n hn)
+    have widen (K : ℝ) (hK : 0 ≤ K) : K / n ≤ K * ((1 + Real.log n) / n) := by
+      rw [← mul_div_assoc]
+      exact div_le_div_of_nonneg_right (le_mul_of_one_le_right hK
+        (le_add_of_nonneg_right (Real.log_natCast_nonneg n))) (by positivity)
+    rw [partialSum_add_sub, abs_le, add_mul, add_mul]
+    constructor <;> linarith only [abs_le.mp e1, abs_le.mp ((h2 n hn).trans (widen K₂ p2)),
+      abs_le.mp ((h3 n hn).trans (widen K₃ p3))]
+  · obtain ⟨-, hl1, hl2, -⟩ := log_shift hn (by omega)
+    have e : |(Real.log (n - h : ℕ) + B) - (Real.log n + B)| ≤ 2 * h / n := by
+      rw [add_sub_add_right_eq_sub, abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr hl1)]
+      exact hl2
+    rw [sub_sub_sub_cancel_right, sub_sub_sub_cancel_right, abs_sub_comm]
+    simpa only [one_mul] using quadratic_error (by omega) (a := 1) (by simp) e
   · obtain ⟨hl0, hl1, -, hl3⟩ := log_shift hn (by omega)
     calc
       _ = (1 + Real.log (n - h : ℕ)) * (1 / ((n - h : ℕ) : ℝ)) := by ring
@@ -1336,34 +1304,12 @@ private theorem variance_bound (F : Type*) [Field F] [Fintype F] (hh : 2 ≤ h) 
   generalize functionFieldMertensConstant F = B at *
   generalize hFreeOmegaOneSum F h = T at *
   generalize hFreeOmegaOneSqSum F h = U at *
-  refine ⟨C₂ + |C₁| * (|C₁| + 2 * |B - T| + 2), fun n hn => ?_⟩
-  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
-  have hl := Real.log_natCast_nonneg n
+  refine ⟨C₂ + C₁ * (C₁ + 2 * |B - T| + 3), fun n hn => ?_⟩
   have e1 := h1 n hn
-  have e2 := h2 n hn
-  set m := hFreeMoment F h 1 1 n
-  set t := Real.log n + (B - T)
-  have e3 : |m - t| ≤ |C₁| / n := e1.trans (by rw [mul_one_div]; gcongr; exact le_abs_self _)
-  have e4 : |m + t| ≤ |C₁| + 2 * Real.log n + 2 * |B - T| := by
-    have := e3.trans (div_le_self (abs_nonneg _) hn')
-    rw [abs_le] at this ⊢
-    constructor <;> linarith [neg_abs_le (B - T), le_abs_self (B - T)]
-  calc
-    _ = |(hFreeMoment F h 1 2 n - (t ^ 2 + t - Real.pi ^ 2 / 6 - U)) - (m - t) * (m + t)| := by
-      congr 1
-      simp only [t]
-      ring
-    _ ≤ C₂ * ((1 + Real.log n) / n) + |C₁| / n * (|C₁| + 2 * Real.log n + 2 * |B - T|) := by
-      refine (abs_sub _ _).trans (add_le_add e2 ?_)
-      rw [abs_mul]
-      exact mul_le_mul e3 e4 (abs_nonneg _) (by positivity)
-    _ = (C₂ * (1 + Real.log n) + |C₁| * (|C₁| + 2 * Real.log n + 2 * |B - T|)) / n := by ring
-    _ ≤ (C₂ + |C₁| * (|C₁| + 2 * |B - T| + 2)) * (1 + Real.log n) / n := by
-      gcongr
-      nlinarith [mul_nonneg (abs_nonneg C₁) hl, mul_nonneg (mul_nonneg (abs_nonneg C₁)
-        (abs_nonneg C₁)) hl, mul_nonneg (mul_nonneg (abs_nonneg C₁) (abs_nonneg (B - T))) hl,
-        abs_nonneg C₁]
-    _ = _ := by ring
+  rw [mul_one_div] at e1
+  have esq := quadratic_error (by omega) (a := 0) (by simp) e1
+  rw [abs_le, add_mul]
+  constructor <;> linarith only [abs_le.mp esq, abs_le.mp (h2 n hn)]
 
 /-- An error `O(log n / n)` is `O(n ^ (ε - 1))`. -/
 private theorem isBigO_rpow {g : ℕ → ℝ} {C ε : ℝ} (hε : 0 < ε)
