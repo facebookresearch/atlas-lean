@@ -107,39 +107,11 @@ private theorem two_mul_choose_two_succ_cast (R : Type*) [CommSemiring R] (t : �
     (2 : R) * (((t + 1).choose 2 : ℕ) : R) = (t : R) * ((t : R) + 1) := by
   exact_mod_cast congrArg (Nat.cast : ℕ → R) (two_mul_choose_two_succ t)
 
-private theorem five_dvd_two_mul_add_one_of_pentagonal_add_triangle
-    (k : ℤ) (t : ℕ)
-    (h : 5 ∣ pentagonal k + (t + 1).choose 2 + 1) :
-    5 ∣ 2 * t + 1 := by
-  have hcast : (((pentagonal k + (t + 1).choose 2 + 1 : ℕ)) : ZMod 5) = 0 :=
-    (ZMod.natCast_eq_zero_iff _ _).mpr h
-  have h2 : (2 : ZMod 5) * (((pentagonal k + (t + 1).choose 2 + 1 : ℕ)) : ZMod 5) = 0 := by
-    rw [hcast, mul_zero]
-  push_cast at h2
-  have hpent : (2 : ZMod 5) * (((pentagonal k : ℕ)) : ZMod 5)
-      = ((k * (3 * k - 1) : ℤ) : ZMod 5) := by
-    have hpk := two_mul_natCast_pentagonal k
-    have hcc : (((2 * (pentagonal k : ℤ) : ℤ)) : ZMod 5) = (((k * (3 * k - 1) : ℤ)) : ZMod 5) := by
-      rw [hpk]
-    push_cast at hcc
-    simpa using hcc
-  have htri := two_mul_choose_two_succ_cast (ZMod 5) t
-  have h2dist : (2 : ZMod 5) * ((pentagonal k : ℕ) : ZMod 5)
-      + (2 : ZMod 5) * ((((t + 1).choose 2 : ℕ)) : ZMod 5) + 2 = 0 := by
-    have h2copy := h2
-    rw [mul_add, mul_add, mul_one] at h2copy
-    exact h2copy
-  rw [hpent, htri] at h2dist
-  have key : ∀ x y : ZMod 5, x * (3 * x - 1) + y * (y + 1) + 2 = 0 → 2 * y + 1 = 0 := by
-    decide
-  have hcast2 : (((k * (3 * k - 1) : ℤ)) : ZMod 5)
-      = (k : ZMod 5) * (3 * (k : ZMod 5) - 1) := by push_cast; ring
-  rw [hcast2] at h2dist
-  have hfin : (2 * (t : ZMod 5) + 1) = 0 := key _ _ h2dist
-  have hzero : ((((2 * t + 1 : ℕ))) : ZMod 5) = 0 := by
-    push_cast
-    simpa using hfin
-  rwa [ZMod.natCast_eq_zero_iff] at hzero
+private theorem two_mul_add_triangle_mod {a t p m r : ℕ}
+    (h : a + (t + 1).choose 2 = p * m + r) :
+    2 * (a : ZMod p) + (t : ZMod p) * (t + 1) = 2 * r := by
+  rw [← two_mul_choose_two_succ_cast, ← mul_add, ← Nat.cast_add, h, Nat.cast_add,
+    Nat.cast_mul, ZMod.natCast_self, zero_mul, zero_add]
 
 /-- **Jacobi's cube series.** Jacobi's cube series is the formal power series
 $J(X) = \sum_{t \ge 0} (-1)^t (2t+1) X^{t(t+1)/2}$ in $\mathbb{Z}[[X]]$: for each natural
@@ -1233,8 +1205,15 @@ private theorem five_dvd_coeff_pentagonalSeries_pow_four (m : ℕ) :
   by_cases ha : a ∈ Set.range pentagonal
   · obtain ⟨k, rfl⟩ := ha
     refine (dvd_coeff_jacobiCubeSeries 5 b fun t ht => ?_).mul_left _
-    have h5 : 5 ∣ pentagonal k + (t + 1).choose 2 + 1 := by omega
-    exact five_dvd_two_mul_add_one_of_pentagonal_add_triangle k t h5
+    rw [← ht] at hmem
+    have hsum := two_mul_add_triangle_mod hmem
+    have hpent := congrArg (Int.cast : ℤ → ZMod 5) (two_mul_natCast_pentagonal k)
+    rw [← ZMod.natCast_eq_zero_iff]
+    push_cast at hpent ⊢
+    rw [hpent] at hsum
+    have key : ∀ x y : ZMod 5, x * (3 * x - 1) + y * (y + 1) = 2 * 4 → 2 * y + 1 = 0 := by
+      decide
+    exact key _ _ hsum
   · have hE0 : PowerSeries.coeff a (PowerSeries.pentagonalSeries ℤ) = 0 :=
       PowerSeries.coeff_pentagonalSeries_eq_zero ℤ ha
     rw [hE0, zero_mul]
@@ -1369,50 +1348,6 @@ theorem ramanujan_partition_congruence_mod_five (m : ℕ) :
   rw [Nat.modEq_zero_iff_dvd]
   exact h5
 
-private theorem seven_dvd_two_mul_add_one_of_triangle_add_triangle
-    (s t m : ℕ)
-    (h : (s + 1).choose 2 + (t + 1).choose 2 = 7 * m + 5) :
-    7 ∣ 2 * s + 1 := by
-  have htri_s := two_mul_choose_two_succ_cast (ZMod 7) s
-  have htri_t := two_mul_choose_two_succ_cast (ZMod 7) t
-  have hsum : ((((s + 1).choose 2 : ℕ)) : ZMod 7)
-      + ((((t + 1).choose 2 : ℕ)) : ZMod 7) = 5 := by
-    have hcast : ((((s + 1).choose 2 + (t + 1).choose 2 : ℕ)) : ZMod 7)
-        = ((((7 * m + 5 : ℕ))) : ZMod 7) := by
-      rw [h]
-    have hRHS : ((((7 * m + 5 : ℕ))) : ZMod 7) = 5 := by
-      have h7 : (7 : ZMod 7) = 0 := by
-        decide
-      push_cast
-      rw [h7, zero_mul, zero_add]
-    rw [hRHS] at hcast
-    push_cast at hcast
-    simpa using hcast
-  have hsq : (2 * (s : ZMod 7) + 1) ^ 2 + (2 * (t : ZMod 7) + 1) ^ 2
-      = 0 := by
-    have heq : (2 * (s : ZMod 7) + 1) ^ 2 + (2 * (t : ZMod 7) + 1) ^ 2
-        = 8 * ((((s + 1).choose 2 : ℕ)) : ZMod 7)
-          + 8 * ((((t + 1).choose 2 : ℕ)) : ZMod 7) + 2 := by
-      linear_combination -4 * htri_s - 4 * htri_t
-    have heq2 : 8 * ((((s + 1).choose 2 : ℕ)) : ZMod 7)
-          + 8 * ((((t + 1).choose 2 : ℕ)) : ZMod 7) + 2 = 0 := by
-      have h8 : 8 * ((((s + 1).choose 2 : ℕ)) : ZMod 7)
-            + 8 * ((((t + 1).choose 2 : ℕ)) : ZMod 7) + 2
-          = 8 * (((((s + 1).choose 2 : ℕ)) : ZMod 7)
-            + ((((t + 1).choose 2 : ℕ)) : ZMod 7)) + 2 := by
-        ring
-      rw [h8, hsum]
-      decide
-    rw [heq]
-    exact heq2
-  have key : ∀ a b : ZMod 7, a ^ 2 + b ^ 2 = 0 → a = 0 := by
-    decide
-  have hfin : 2 * (s : ZMod 7) + 1 = 0 := key _ _ hsq
-  have hzero : ((((2 * s + 1 : ℕ))) : ZMod 7) = 0 := by
-    push_cast
-    simpa using hfin
-  rwa [ZMod.natCast_eq_zero_iff] at hzero
-
 private theorem seven_dvd_coeff_pentagonalSeries_pow_six (m : ℕ) :
     (7 : ℤ) ∣ PowerSeries.coeff (7 * m + 5)
       (PowerSeries.pentagonalSeries ℤ ^ 6) := by
@@ -1429,7 +1364,15 @@ private theorem seven_dvd_coeff_pentagonalSeries_pow_six (m : ℕ) :
   · obtain ⟨t, rfl⟩ := hj
     refine (dvd_coeff_jacobiCubeSeries 7 i fun s hs => ?_).mul_right _
     rw [← hs] at hmem
-    exact seven_dvd_two_mul_add_one_of_triangle_add_triangle s t m hmem
+    have hsum := two_mul_add_triangle_mod hmem
+    rw [two_mul_choose_two_succ_cast] at hsum
+    have key : ∀ x y : ZMod 7, x ^ 2 + y ^ 2 = 0 → x = 0 := by decide
+    rw [← ZMod.natCast_eq_zero_iff]
+    push_cast
+    apply key _ (2 * t + 1)
+    calc
+      _ = 4 * ((s : ZMod 7) * (s + 1) + t * (t + 1)) + 2 := by ring
+      _ = 0 := by rw [hsum]; decide
   · have hJ0 : PowerSeries.coeff j jacobiCubeSeries = 0 :=
       coeff_jacobiCubeSeries_eq_zero (fun t ht => hj ⟨t, ht⟩)
     rw [hJ0, mul_zero]
