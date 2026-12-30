@@ -76,85 +76,22 @@ private abbrev checks (i : Fin 6) (a x : R i) :=
     (root i a x)^2=1+x*a⁻¹ ∧ (root i a x).val%5=1 ∧ a*(coord i a x)^2=x^3+a*x^2 ∧
     atNode i (coord i a x) ∧ atNode i (back i a x) ∧ back i a (coord i a x)=x ∧ coord i a
       (back i a x)=x
-private lemma coord0 (a x : R 0) (ha : a = 1 ∨ a = 2) (hx : atNode 0 x) : checks 0 a x := by
-  have bound : x.val<5 := x.val_lt
-  let v : Fin 1 := ⟨x.val/5%1,Nat.mod_lt _ (by decide)⟩
-  let w : Fin 1 := ⟨x.val/5,by omega⟩
-  have h : 5*(v.val+1*w.val)=x.val := by dsimp [v,w]; unfold atNode at hx; omega
-  have e : ((5*(v.val+1*w.val):ℕ):R 0)=x := by rw [h,ZMod.natCast_zmod_val]
-  rw [←e]; rcases ha with rfl|rfl
-  · exact (by decide +kernel : ∀ (v:Fin 1) (w:Fin 1),
-      checks 0 1 ((5*(v.val+1*w.val):ℕ):R 0)) v w
-  · exact (by decide +kernel : ∀ (v:Fin 1) (w:Fin 1),
-      checks 0 2 ((5*(v.val+1*w.val):ℕ):R 0)) v w
-private lemma coord1 (a x : R 1) (ha : a = 1 ∨ a = 2) (hx : atNode 1 x) : checks 1 a x := by
-  have bound : x.val<25 := x.val_lt
-  let v : Fin 1 := ⟨x.val/5%1,Nat.mod_lt _ (by decide)⟩
-  let w : Fin 5 := ⟨x.val/5,by omega⟩
-  have h : 5*(v.val+1*w.val)=x.val := by dsimp [v,w]; unfold atNode at hx; omega
-  have e : ((5*(v.val+1*w.val):ℕ):R 1)=x := by rw [h,ZMod.natCast_zmod_val]
-  rw [←e]; rcases ha with rfl|rfl
-  · exact (by decide +kernel : ∀ (v:Fin 1) (w:Fin 5),
-      checks 1 1 ((5*(v.val+1*w.val):ℕ):R 1)) v w
-  · exact (by decide +kernel : ∀ (v:Fin 1) (w:Fin 5),
-      checks 1 2 ((5*(v.val+1*w.val):ℕ):R 1)) v w
-private lemma coord2 (a x : R 2) (ha : a = 1 ∨ a = 2) (hx : atNode 2 x) : checks 2 a x := by
-  have bound : x.val<125 := x.val_lt
-  let v : Fin 5 := ⟨x.val/5%5,Nat.mod_lt _ (by decide)⟩
-  let w : Fin 5 := ⟨x.val/25,by omega⟩
-  have h : 5*(v.val+5*w.val)=x.val := by dsimp [v,w]; unfold atNode at hx; omega
-  have e : ((5*(v.val+5*w.val):ℕ):R 2)=x := by rw [h,ZMod.natCast_zmod_val]
-  rw [←e]; rcases ha with rfl|rfl
-  · exact (by decide +kernel : ∀ (v:Fin 5) (w:Fin 5),
-      checks 2 1 ((5*(v.val+5*w.val):ℕ):R 2)) v w
-  · exact (by decide +kernel : ∀ (v:Fin 5) (w:Fin 5),
-      checks 2 2 ((5*(v.val+5*w.val):ℕ):R 2)) v w
-private lemma coord3 (a x : R 3) (ha : a = 1 ∨ a = 2) (hx : atNode 3 x) : checks 3 a x := by
-  have bound : x.val<625 := x.val_lt
-  let v : Fin 5 := ⟨x.val/5%5,Nat.mod_lt _ (by decide)⟩
-  let w : Fin 25 := ⟨x.val/25,by omega⟩
-  have h : 5*(v.val+5*w.val)=x.val := by dsimp [v,w]; unfold atNode at hx; omega
-  have e : ((5*(v.val+5*w.val):ℕ):R 3)=x := by rw [h,ZMod.natCast_zmod_val]
-  rw [←e]; rcases ha with rfl|rfl
-  · exact (by decide +kernel : ∀ (v:Fin 5) (w:Fin 25),
-      checks 3 1 ((5*(v.val+5*w.val):ℕ):R 3)) v w
-  · exact (by decide +kernel : ∀ (v:Fin 5) (w:Fin 25),
-      checks 3 2 ((5*(v.val+5*w.val):ℕ):R 3)) v w
+/-- For `i<6`, a residue `x` modulo `5^(i+1)` whose least representative is divisible by five
+equals `5*(v+5^(i/2)*w)` for some `v<5^(i/2)` and `w<5^((i+1)/2)`. -/
+private lemma digits {i : Fin 6} {x : R i} (hx : atNode i x) :
+    ∃ (v : Fin (5^(i.val/2))) (w : Fin (5^((i.val+1)/2))),
+      ((5*(v.val+5^(i.val/2)*w.val):ℕ):R i)=x := by
+  refine ⟨⟨x.val/5%5^(i.val/2),Nat.mod_lt _ (by positivity)⟩,
+    ⟨x.val/5/5^(i.val/2),Nat.div_lt_of_lt_mul ?_⟩,?_⟩
+  · have bound := x.val_lt.trans_eq (pow_succ 5 i.val)
+    rw [←pow_add,show i.val/2+(i.val+1)/2=i.val by omega]; omega
+  · rw [Nat.mod_add_div,Nat.mul_div_cancel' (Nat.dvd_of_mod_eq_zero hx),ZMod.natCast_zmod_val]
 set_option maxHeartbeats 1500000 in
--- Both coordinate compositions are verified on all multiples of 5 modulo 3125.
-private lemma coord4 (a x : R 4) (ha : a = 1 ∨ a = 2) (hx : atNode 4 x) : checks 4 a x := by
-  have bound : x.val<3125 := x.val_lt
-  let v : Fin 25 := ⟨x.val/5%25,Nat.mod_lt _ (by decide)⟩
-  let w : Fin 25 := ⟨x.val/125,by omega⟩
-  have h : 5*(v.val+25*w.val)=x.val := by dsimp [v,w]; unfold atNode at hx; omega
-  have e : ((5*(v.val+25*w.val):ℕ):R 4)=x := by rw [h,ZMod.natCast_zmod_val]
-  rw [←e]; rcases ha with rfl|rfl
-  · exact (by decide +kernel : ∀ (v:Fin 25) (w:Fin 25),
-      checks 4 1 ((5*(v.val+25*w.val):ℕ):R 4)) v w
-  · exact (by decide +kernel : ∀ (v:Fin 25) (w:Fin 25),
-      checks 4 2 ((5*(v.val+25*w.val):ℕ):R 4)) v w
-set_option maxHeartbeats 1500000 in
--- Both coordinate compositions are verified on all multiples of 5 modulo 15625.
-private lemma coord5 (a x : R 5) (ha : a = 1 ∨ a = 2) (hx : atNode 5 x) : checks 5 a x := by
-  have bound : x.val<15625 := x.val_lt
-  let v : Fin 25 := ⟨x.val/5%25,Nat.mod_lt _ (by decide)⟩
-  let w : Fin 125 := ⟨x.val/125,by omega⟩
-  have h : 5*(v.val+25*w.val)=x.val := by dsimp [v,w]; unfold atNode at hx; omega
-  have e : ((5*(v.val+25*w.val):ℕ):R 5)=x := by rw [h,ZMod.natCast_zmod_val]
-  rw [←e]; rcases ha with rfl|rfl
-  · exact (by decide +kernel : ∀ (v:Fin 25) (w:Fin 125),
-      checks 5 1 ((5*(v.val+25*w.val):ℕ):R 5)) v w
-  · exact (by decide +kernel : ∀ (v:Fin 25) (w:Fin 125),
-      checks 5 2 ((5*(v.val+25*w.val):ℕ):R 5)) v w
+-- Both coordinate compositions are verified on all multiples of 5 modulo 5^k for 1 ≤ k ≤ 6.
 private lemma coords (i : Fin 6) (a x : R i) (ha : a = 1 ∨ a = 2) (hx : atNode i x) :
     checks i a x := by
-  fin_cases i
-  · exact coord0 a x ha hx
-  · exact coord1 a x ha hx
-  · exact coord2 a x ha hx
-  · exact coord3 a x ha hx
-  · exact coord4 a x ha hx
-  · exact coord5 a x ha hx
+  obtain ⟨v,w,rfl⟩ := digits hx; clear hx
+  rcases ha with rfl|rfl <;> revert v w <;> fin_cases i <;> decide +kernel
 public def nodeCounts (a : ℕ) : Fin 6→ℕ := if a=1 then ![1,25,225,1000,5000,25000] else ![1,
     25,25,0,0,0]
 public def affCounts (a : ℕ) : Fin 6→ℕ := if a=1 then ![4,40,300,1375,6875,34375] else ![6,50,
