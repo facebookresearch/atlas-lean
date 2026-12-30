@@ -40,6 +40,49 @@ open Real
 private theorem natCast_add_one_le_two_pow (n : ℕ) : (n : ℝ) + 1 ≤ 2 ^ n := by
   exact_mod_cast Nat.lt_two_pow_self (n := n)
 
+/-- For `x` in a commutative ring and `n ≥ 1`, the product `(x - 1) Φ_n(x)` telescopes to
+`x ^ (n + 1) - 3 x ^ n + x ^ (n - 1) + 1`. -/
+private theorem sub_one_mul_kPellLucas_poly {R : Type*} [CommRing R] (x : R) {n : ℕ}
+    (hn : 1 ≤ n) :
+    (x - 1) * (x ^ n - 2 * x ^ (n - 1) - ∑ i ∈ Finset.range (n - 1), x ^ i)
+      = x ^ (n + 1) - 3 * x ^ n + x ^ (n - 1) + 1 := by
+  linear_combination -geom_sum_mul x (n - 1) - 2 * mul_pow_sub_one (by omega : n ≠ 0) x
+
+/-- For every complex number `β`, `‖β - 1‖ ≤ ‖β‖ + 1`. -/
+private theorem norm_sub_one_le (β : ℂ) : ‖β - 1‖ ≤ ‖β‖ + 1 := by
+  simpa only [norm_one] using norm_sub_le β 1
+
+/-- For complex numbers `a`, `c`, `d` with `‖a * c‖ < ‖d * c‖`, the quotient `a / d` has norm
+less than one. -/
+private theorem norm_div_lt_one_of_mul {a c d : ℂ} (h : ‖a * c‖ < ‖d * c‖) : ‖a / d‖ < 1 := by
+  rw [norm_mul, norm_mul] at h
+  have h' := lt_of_mul_lt_mul_right h (norm_nonneg c)
+  rw [norm_div]
+  exact (div_lt_one ((norm_nonneg a).trans_lt h')).mpr h'
+
+/-- For every complex number `β` and natural number `n`, the scaled denominator
+`β ^ (n + 1) - β ^ (n - 1) - n` has norm at least `n - (‖β‖ ^ (n + 1) + ‖β‖ ^ (n - 1))`. -/
+private theorem natCast_sub_le_norm_denominator (β : ℂ) (n : ℕ) :
+    (n : ℝ) - (‖β‖ ^ (n + 1) + ‖β‖ ^ (n - 1)) ≤ ‖β ^ (n + 1) - β ^ (n - 1) - n‖ := by
+  have h := norm_sub_norm_le (n : ℂ) (β ^ (n + 1) - β ^ (n - 1))
+  have h' := norm_sub_le (β ^ (n + 1)) (β ^ (n - 1))
+  rw [RCLike.norm_natCast, norm_sub_rev (n : ℂ)] at h
+  rw [norm_pow, norm_pow] at h'
+  linarith only [h, h']
+
+/-- For a natural number `n ≥ 4` and a complex number `β` with `‖β‖ ≤ 1` and `‖β - 1‖ < 2`, the
+scaled numerator `(β - 1) β ^ (n - 1)` is smaller in norm than the scaled denominator
+`β ^ (n + 1) - β ^ (n - 1) - n`. -/
+private theorem norm_numerator_lt_norm_denominator {n : ℕ} (hn : 4 ≤ n) {β : ℂ}
+    (hβ : ‖β‖ ≤ 1) (hβ1 : ‖β - 1‖ < 2) :
+    ‖(β - 1) * β ^ (n - 1)‖ < ‖β ^ (n + 1) - β ^ (n - 1) - n‖ := by
+  have hn4 : (4 : ℝ) ≤ n := by exact_mod_cast hn
+  have hp : ‖β‖ ^ (n - 1) ≤ 1 := pow_le_one₀ (norm_nonneg β) hβ
+  have hq : ‖β‖ ^ (n + 1) ≤ 1 := pow_le_one₀ (norm_nonneg β) hβ
+  rw [norm_mul, norm_pow]
+  linarith only [mul_le_of_le_one_right (norm_nonneg (β - 1)) hp, hβ1, hn4, hp, hq,
+    natCast_sub_le_norm_denominator β n]
+
 /-- **Bounds for the dominant root of the $k$-Pell–Lucas polynomial (Lemma 1).** Let $k \ge 2$ be
 a natural number and let $\alpha > 0$ be a real number with
 $\alpha^k = 2\alpha^{k-1} + \sum_{i=0}^{k-2} \alpha^i$, that is, a positive real root of
@@ -58,8 +101,7 @@ public theorem kPellLucas_dominantRoot_bounds (k : ℕ) (hk : 2 ≤ k) (α : ℝ
         ‖(β - 1) / ((k + 1) * β ^ 2 - 3 * k * β + k - 1)‖ < 1) ∧
     goldenRatio ^ 2 * (1 - (goldenRatio ^ k)⁻¹) < α ∧ α < goldenRatio ^ 2 := by
   have hk1 : 1 ≤ k := by omega
-  have hpow : α ^ k = α ^ (k - 1) * α := by
-    conv_lhs => rw [show k = k - 1 + 1 by omega, pow_succ]
+  have hpow : α ^ k = α ^ (k - 1) * α := (pow_sub_one_mul (by omega) α).symm
   have hroot' := hroot
   rw [hpow] at hroot'
   have hsum : (α - 2) * α ^ (k - 1) = ∑ i ∈ Finset.range (k - 1), α ^ i := by
@@ -71,9 +113,7 @@ public theorem kPellLucas_dominantRoot_bounds (k : ℕ) (hk : 2 ≤ k) (α : ℝ
   have hE : 0 < 1 / α ^ (k - 1) := one_div_pos.mpr (pow_pos hα _)
   have hres : α ^ 2 - 3 * α + 1 = -(1 / α ^ (k - 1)) := by
     rw [← neg_div, eq_div_iff (pow_ne_zero _ hα.ne')]
-    calc (α ^ 2 - 3 * α + 1) * α ^ (k - 1)
-        = ((α - 2) * α ^ (k - 1)) * (α - 1) - α ^ (k - 1) := by ring
-      _ = -1 := by rw [hsum, geom_sum_mul]; ring
+    linear_combination (α - 1) * hroot + (3 - α) * hpow - sub_one_mul_kPellLucas_poly α hk1
   have hkle : (k : ℝ) ≤ 2 ^ (k - 1) := by
     have h := natCast_add_one_le_two_pow (k - 1)
     rw [Nat.cast_sub hk1, Nat.cast_one] at h
@@ -163,31 +203,9 @@ public theorem kPellLucas_dominantRoot_bounds (k : ℕ) (hk : 2 ≤ k) (α : ℝ
       _ = α - 1 := one_mul _
   refine ⟨⟨hg_lo, hg_hi, ?_⟩, hlb, hub⟩
   intro β hβ
-  have hβ0 : β ≠ 0 := by
-    rintro rfl
-    have hk0 : k ≠ 0 := by omega
-    have hk1' : k - 1 ≠ 0 := by omega
-    rw [zero_pow hk0, zero_pow hk1', mul_zero, zero_add] at hβ
-    have h0 : ∀ b ∈ Finset.range (k - 1), b ≠ 0 → (0 : ℂ) ^ b = 0 :=
-      fun b _ hb ↦ zero_pow hb
-    have h1 : 0 ∉ Finset.range (k - 1) → (0 : ℂ) ^ (0 : ℕ) = 0 :=
-      fun h ↦ absurd (Finset.mem_range.mpr (by omega)) h
-    have hsum : ∑ i ∈ Finset.range (k - 1), (0 : ℂ) ^ i = 1 :=
-      calc ∑ i ∈ Finset.range (k - 1), (0 : ℂ) ^ i = (0 : ℂ) ^ (0 : ℕ) :=
-              Finset.sum_eq_single 0 h0 h1
-        _ = 1 := pow_zero _
-    rw [hsum] at hβ
-    exact zero_ne_one hβ
-  have h1 : β ^ (k + 1) = β * β ^ k := pow_succ' β k
-  have hk1eq : k = k - 1 + 1 := by omega
-  have h2 : β * β ^ (k - 1) = β ^ k := by
-    conv_rhs => rw [hk1eq]
-    rw [pow_succ']
-  have hgeom : (β - 1) * ∑ i ∈ Finset.range (k - 1), β ^ i = β ^ (k - 1) - 1 := by
-    rw [mul_comm]
-    exact geom_sum_mul β (k - 1)
+  have h2 : β * β ^ (k - 1) = β ^ k := mul_pow_sub_one (by omega) β
   have hf : β ^ (k + 1) - 3 * β ^ k + β ^ (k - 1) + 1 = 0 := by
-    linear_combination h1 + (β - 1) * hβ + 2 * h2 + hgeom
+    linear_combination (β - 1) * hβ - sub_one_mul_kPellLucas_poly β hk1
   have ea : β ^ 2 * β ^ (k - 1) = β ^ (k + 1) := by
     rw [pow_two, mul_assoc, h2, ← pow_succ']
   have hident1 : ((k + 1) * β ^ 2 - 3 * k * β + k - 1) * β ^ (k - 1)
@@ -196,23 +214,6 @@ public theorem kPellLucas_dominantRoot_bounds (k : ℕ) (hk : 2 ≤ k) (α : ℝ
   have hident2 : ((k + 1) * β ^ 2 - 3 * k * β + k - 1) * β ^ (k - 1)
       = (3 * β - 2) * β ^ (k - 1) - (k + 1) := by
     linear_combination ((k : ℂ) + 1) * hf + ((k : ℂ) + 1) * ea - (3 * (k : ℂ) + 3) * h2
-  have heN : β ^ (k - 1) * (β - 1) = β ^ k - β ^ (k - 1) := by
-    linear_combination h2
-  have hBk : β ^ (k - 1) ≠ 0 := pow_ne_zero _ hβ0
-  have hg1 : (β - 1) / ((k + 1) * β ^ 2 - 3 * k * β + k - 1)
-      = (β ^ k - β ^ (k - 1)) / (β ^ (k + 1) - β ^ (k - 1) - k) := by
-    calc (β - 1) / ((k + 1) * β ^ 2 - 3 * k * β + k - 1)
-        = ((β - 1) * β ^ (k - 1)) / (((k + 1) * β ^ 2 - 3 * k * β + k - 1) * β ^ (k - 1)) :=
-          (mul_div_mul_right (β - 1) ((k + 1) * β ^ 2 - 3 * k * β + k - 1) hBk).symm
-      _ = (β ^ k - β ^ (k - 1)) / (β ^ (k + 1) - β ^ (k - 1) - k) := by
-          rw [mul_comm (β - 1), heN, hident1]
-  have hg2 : (β - 1) / ((k + 1) * β ^ 2 - 3 * k * β + k - 1)
-      = (β ^ (k - 1) * (β - 1)) / ((3 * β - 2) * β ^ (k - 1) - (k + 1)) := by
-    calc (β - 1) / ((k + 1) * β ^ 2 - 3 * k * β + k - 1)
-        = ((β - 1) * β ^ (k - 1)) / (((k + 1) * β ^ 2 - 3 * k * β + k - 1) * β ^ (k - 1)) :=
-          (mul_div_mul_right (β - 1) ((k + 1) * β ^ 2 - 3 * k * β + k - 1) hBk).symm
-      _ = (β ^ (k - 1) * (β - 1)) / ((3 * β - 2) * β ^ (k - 1) - (k + 1)) := by
-          rw [mul_comm (β - 1), hident2]
   rcases (by omega : k = 2 ∨ k = 3 ∨ 4 ≤ k) with rfl | rfl | h4
   · -- k = 2: the denominator equals 4 on every root.
     intro _
@@ -235,29 +236,14 @@ public theorem kPellLucas_dominantRoot_bounds (k : ℕ) (hk : 2 ≤ k) (α : ℝ
       push Not at hcon
       have h9 := mul_nonneg (sub_nonneg.mpr hcon) (show (0 : ℝ) ≤ ‖β‖ + 1 by positivity)
       linarith [hr2, h9]
-    have hsub4 : ‖β - 1‖ < 4 := by
-      calc ‖β - 1‖ ≤ ‖β‖ + ‖(1 : ℂ)‖ := norm_sub_le _ _
-        _ = ‖β‖ + 1 := by rw [norm_one]
-        _ < 4 := by linarith [hr3]
+    have hsub4 : ‖β - 1‖ < 4 := by linarith only [norm_sub_one_le β, hr3]
     have n4 : ‖(4 : ℂ)‖ = 4 := by simp
     rw [hD2, hden2, norm_div, n4, div_lt_one (by norm_num)]
     exact hsub4
   · -- k = 3: factor off the dominant root.
     intro hne
     have e31 : (3 : ℕ) - 1 = 2 := rfl
-    have e31' : (3 : ℕ) + 1 = 4 := rfl
-    rw [e31] at hβ hroot hf heN hident1 hident2 hg1 hg2
-    rw [e31'] at hf hident1 hg1
-    have hSβ : ∑ i ∈ Finset.range 2, β ^ i = β + 1 := by
-      simp only [show (2 : ℕ) = 1 + 1 from rfl, Finset.sum_range_succ,
-        Finset.sum_range_zero, pow_zero, pow_one]
-      ring
-    have hSα : ∑ i ∈ Finset.range 2, α ^ i = α + 1 := by
-      simp only [show (2 : ℕ) = 1 + 1 from rfl, Finset.sum_range_succ,
-        Finset.sum_range_zero, pow_zero, pow_one]
-      ring
-    rw [hSβ] at hβ
-    rw [hSα] at hroot
+    rw [e31, geom_sum_two] at hβ hroot
     have hroot3c : ((α : ℂ)) ^ 3 = 2 * (α : ℂ) ^ 2 + ((α : ℂ) + 1) := by
       exact_mod_cast hroot
     have hfac : (β - α) * (β ^ 2 + (α - 2) * β + (α ^ 2 - 2 * α - 1)) = 0 := by
@@ -320,55 +306,19 @@ public theorem kPellLucas_dominantRoot_bounds (k : ℕ) (hk : 2 ≤ k) (α : ℝ
       have hr212 : ‖β‖ ^ 2 < 1 / 2 := by
         rw [hnorm2]
         exact one_div_lt_one_div_of_lt (by norm_num) hα₂
-      have hr1 : ‖β‖ < 1 := by
-        by_contra hcon
-        push Not at hcon
-        have h1 : (1 : ℝ) ≤ ‖β‖ ^ 2 := by
-          have h := mul_nonneg (sub_nonneg.mpr hcon) (show (0 : ℝ) ≤ ‖β‖ + 1 by positivity)
-          linarith [h]
-        linarith [hr212, h1]
-      have hnum : ‖β ^ 3 - β ^ 2‖ < 1 := by
-        have e : ‖β ^ 3 - β ^ 2‖ = ‖β‖ ^ 2 * ‖β - 1‖ := by
-          rw [← heN, norm_mul, norm_pow]
-        rw [e]
-        have hle : ‖β - 1‖ ≤ ‖β‖ + 1 := by
-          calc ‖β - 1‖ ≤ ‖β‖ + ‖(1 : ℂ)‖ := norm_sub_le _ _
-            _ = ‖β‖ + 1 := by rw [norm_one]
-        have h2le : ‖β - 1‖ ≤ 2 := by linarith [hle, hr1]
-        calc ‖β‖ ^ 2 * ‖β - 1‖ ≤ ‖β‖ ^ 2 * 2 :=
-              mul_le_mul_of_nonneg_left h2le (pow_nonneg (norm_nonneg β) 2)
-          _ < (1 / 2) * 2 := mul_lt_mul_of_pos_right hr212 (by norm_num)
-          _ = 1 := by norm_num
-      have hden : (9 / 4 : ℝ) < ‖β ^ 4 - β ^ 2 - (((3 : ℕ)) : ℂ)‖ := by
-        have hTk : ((((3 : ℕ))) : ℂ) = (β ^ 4 - β ^ 2) - (β ^ 4 - β ^ 2 - (((3 : ℕ)) : ℂ)) := by
-          ring
-        have hsub : ‖(((3 : ℕ)) : ℂ)‖
-            ≤ ‖β ^ 4 - β ^ 2‖ + ‖β ^ 4 - β ^ 2 - (((3 : ℕ)) : ℂ)‖ := by
-          conv_lhs => rw [hTk]
-          exact norm_sub_le _ _
-        have hknorm : ‖(((3 : ℕ)) : ℂ)‖ = (3 : ℝ) := RCLike.norm_natCast 3
-        have hle : ‖β ^ 4 - β ^ 2‖ ≤ ‖β‖ ^ 4 + ‖β‖ ^ 2 := by
-          calc ‖β ^ 4 - β ^ 2‖ ≤ ‖β ^ 4‖ + ‖β ^ 2‖ := norm_sub_le _ _
-            _ = ‖β‖ ^ 4 + ‖β‖ ^ 2 := by simp only [norm_pow]
-        have hr4 : ‖β‖ ^ 4 < 1 / 4 := by
-          calc ‖β‖ ^ 4 = (‖β‖ ^ 2) ^ 2 := by rw [← pow_mul, show (2 : ℕ) * 2 = 4 from rfl]
-            _ < (1 / 2) ^ 2 := pow_lt_pow_left₀ hr212 (by positivity) (by norm_num)
-            _ = 1 / 4 := by norm_num
-        rw [hknorm] at hsub
-        have hA : ‖β ^ 4 - β ^ 2‖ < 3 / 4 := lt_of_le_of_lt hle (by linarith [hr4, hr212])
-        by_contra hcon
-        push Not at hcon
-        have hsum : ‖β ^ 4 - β ^ 2‖ + ‖β ^ 4 - β ^ 2 - (((3 : ℕ)) : ℂ)‖ < 3 := by
-          calc ‖β ^ 4 - β ^ 2‖ + ‖β ^ 4 - β ^ 2 - (((3 : ℕ)) : ℂ)‖
-              < 3 / 4 + 9 / 4 := add_lt_add_of_lt_of_le hA hcon
-            _ = 3 := by norm_num
-        linarith [hsub, hsum]
-      have hlt : ‖β ^ 3 - β ^ 2‖ < ‖β ^ 4 - β ^ 2 - (((3 : ℕ)) : ℂ)‖ :=
-        lt_trans hnum (lt_trans (by norm_num) hden)
-      have hpos : 0 < ‖β ^ 4 - β ^ 2 - (((3 : ℕ)) : ℂ)‖ :=
-        lt_trans (by norm_num) hden
-      rw [hg1, norm_div]
-      exact (div_lt_one hpos).mpr hlt
+      have hr1 : ‖β‖ < 1 :=
+        lt_of_pow_lt_pow_left₀ 2 zero_le_one (by linarith only [hr212])
+      have hr4 : ‖β‖ ^ 4 < 1 / 4 := by
+        calc ‖β‖ ^ 4 = (‖β‖ ^ 2) ^ 2 := by rw [← pow_mul]
+          _ < (1 / 2) ^ 2 := pow_lt_pow_left₀ hr212 (by positivity) (by norm_num)
+          _ = 1 / 4 := by norm_num
+      have hnum : ‖β - 1‖ * ‖β‖ ^ 2 ≤ 2 * ‖β‖ ^ 2 :=
+        mul_le_mul_of_nonneg_right (by linarith only [norm_sub_one_le β, hr1]) (sq_nonneg _)
+      have hden := natCast_sub_le_norm_denominator β 3
+      refine norm_div_lt_one_of_mul (c := β ^ (3 - 1)) ?_
+      rw [hident1, norm_mul, norm_pow]
+      norm_num only [Nat.cast_ofNat] at hden ⊢
+      linarith only [hnum, hden, hr212, hr4]
   · -- k ≥ 4: split on the size of β.
     intro _
     have h4r : (4 : ℝ) ≤ k := by exact_mod_cast h4
@@ -376,50 +326,10 @@ public theorem kPellLucas_dominantRoot_bounds (k : ℕ) (hk : 2 ≤ k) (α : ℝ
       linear_combination -hf
     rcases lt_trichotomy ‖β‖ 1 with hr | hr | hr
     · -- |β| < 1: the first identity form gives |g| < 2 / 2.
-      have hnum : ‖β ^ k - β ^ (k - 1)‖ < 2 := by
-        have hnum1 : ‖β ^ k - β ^ (k - 1)‖ = ‖β ^ (k - 1)‖ * ‖β - 1‖ := by
-          rw [← heN, norm_mul]
-        have hpow1 : ‖β ^ (k - 1)‖ ≤ 1 := by
-          rw [norm_pow]
-          exact pow_le_one₀ (norm_nonneg β) hr.le
-        have hsub2 : ‖β - 1‖ < 2 := by
-          calc ‖β - 1‖ ≤ ‖β‖ + ‖(1 : ℂ)‖ := norm_sub_le _ _
-            _ = ‖β‖ + 1 := by rw [norm_one]
-            _ < 2 := by linarith only [hr]
-        calc ‖β ^ k - β ^ (k - 1)‖ = ‖β ^ (k - 1)‖ * ‖β - 1‖ := hnum1
-          _ ≤ 1 * ‖β - 1‖ := mul_le_mul_of_nonneg_right hpow1 (norm_nonneg _)
-          _ = ‖β - 1‖ := one_mul _
-          _ < 2 := hsub2
-      have hden : (2 : ℝ) < ‖β ^ (k + 1) - β ^ (k - 1) - k‖ := by
-        have hTk : ((k : ℂ)) = (β ^ (k + 1) - β ^ (k - 1))
-            - (β ^ (k + 1) - β ^ (k - 1) - k) := by ring
-        have hsub : ‖((k : ℂ))‖
-            ≤ ‖β ^ (k + 1) - β ^ (k - 1)‖ + ‖β ^ (k + 1) - β ^ (k - 1) - k‖ := by
-          conv_lhs => rw [hTk]
-          exact norm_sub_le _ _
-        have hknorm : ‖((k : ℂ))‖ = (k : ℝ) := RCLike.norm_natCast k
-        rw [hknorm] at hsub
-        have hle : ‖β ^ (k + 1) - β ^ (k - 1)‖ ≤ ‖β‖ ^ (k + 1) + ‖β‖ ^ (k - 1) := by
-          calc ‖β ^ (k + 1) - β ^ (k - 1)‖ ≤ ‖β ^ (k + 1)‖ + ‖β ^ (k - 1)‖ :=
-                norm_sub_le _ _
-            _ = ‖β‖ ^ (k + 1) + ‖β‖ ^ (k - 1) := by simp only [norm_pow]
-        have hplt1 : ‖β‖ ^ (k + 1) < 1 := pow_lt_one₀ (norm_nonneg β) hr (by omega)
-        have hplt2 : ‖β‖ ^ (k - 1) < 1 := pow_lt_one₀ (norm_nonneg β) hr (by omega)
-        have hA : ‖β ^ (k + 1) - β ^ (k - 1)‖ < 2 :=
-          lt_of_le_of_lt hle (by linarith only [hplt1, hplt2])
-        by_contra hcon
-        push Not at hcon
-        have hsum : ‖β ^ (k + 1) - β ^ (k - 1)‖ + ‖β ^ (k + 1) - β ^ (k - 1) - k‖ < 4 := by
-          calc ‖β ^ (k + 1) - β ^ (k - 1)‖ + ‖β ^ (k + 1) - β ^ (k - 1) - k‖
-              < 2 + 2 := add_lt_add_of_lt_of_le hA hcon
-            _ = 4 := by norm_num
-        have hkk : (k : ℝ) < 4 := lt_of_le_of_lt hsub hsum
-        linarith only [h4r, hkk]
-      have hlt : ‖β ^ k - β ^ (k - 1)‖ < ‖β ^ (k + 1) - β ^ (k - 1) - k‖ :=
-        lt_trans hnum hden
-      have hpos : 0 < ‖β ^ (k + 1) - β ^ (k - 1) - k‖ := lt_trans (by norm_num) hden
-      rw [hg1, norm_div]
-      exact (div_lt_one hpos).mpr hlt
+      refine norm_div_lt_one_of_mul (c := β ^ (k - 1)) ?_
+      rw [hident1]
+      exact norm_numerator_lt_norm_denominator h4 hr.le
+        (by linarith only [norm_sub_one_le β, hr])
     · -- |β| = 1: β = -1 is impossible, and otherwise |β - 1| < 2.
       have hr1 : ‖β‖ = 1 := hr
       have hβm1 : β ≠ -1 := by
@@ -472,41 +382,9 @@ public theorem kPellLucas_dominantRoot_bounds (k : ℕ) (hk : 2 ≤ k) (α : ℝ
         apply hβm1
         rw [Complex.ext_iff]
         constructor <;> simp [hre3, him0]
-      have hnum1 : ‖β ^ k - β ^ (k - 1)‖ = ‖β - 1‖ := by
-        have e : ‖β ^ k - β ^ (k - 1)‖ = ‖β ^ (k - 1)‖ * ‖β - 1‖ := by
-          rw [← heN, norm_mul]
-        have e2 : ‖β ^ (k - 1)‖ = 1 := by rw [norm_pow, hr1, one_pow]
-        rw [e, e2, one_mul]
-      have hden : (2 : ℝ) ≤ ‖β ^ (k + 1) - β ^ (k - 1) - k‖ := by
-        have hTk : ((k : ℂ)) = (β ^ (k + 1) - β ^ (k - 1))
-            - (β ^ (k + 1) - β ^ (k - 1) - k) := by ring
-        have hsub : ‖((k : ℂ))‖
-            ≤ ‖β ^ (k + 1) - β ^ (k - 1)‖ + ‖β ^ (k + 1) - β ^ (k - 1) - k‖ := by
-          conv_lhs => rw [hTk]
-          exact norm_sub_le _ _
-        have hknorm : ‖((k : ℂ))‖ = (k : ℝ) := RCLike.norm_natCast k
-        rw [hknorm] at hsub
-        have hle : ‖β ^ (k + 1) - β ^ (k - 1)‖ ≤ 2 := by
-          calc ‖β ^ (k + 1) - β ^ (k - 1)‖ ≤ ‖β ^ (k + 1)‖ + ‖β ^ (k - 1)‖ :=
-                norm_sub_le _ _
-            _ = 1 + 1 := by simp only [norm_pow, hr1, one_pow]
-            _ = 2 := by norm_num
-        by_contra hcon
-        push Not at hcon
-        have hsum : ‖β ^ (k + 1) - β ^ (k - 1)‖ + ‖β ^ (k + 1) - β ^ (k - 1) - k‖ < 4 := by
-          calc ‖β ^ (k + 1) - β ^ (k - 1)‖ + ‖β ^ (k + 1) - β ^ (k - 1) - k‖
-              < 2 + 2 := add_lt_add_of_le_of_lt hle hcon
-            _ = 4 := by norm_num
-        have hkk : (k : ℝ) < 4 := lt_of_le_of_lt hsub hsum
-        linarith only [h4r, hkk]
-      have hlt : ‖β ^ k - β ^ (k - 1)‖ < ‖β ^ (k + 1) - β ^ (k - 1) - k‖ := by
-        calc ‖β ^ k - β ^ (k - 1)‖ < 2 := by rw [hnum1]; exact hsub2
-          _ ≤ ‖β ^ (k + 1) - β ^ (k - 1) - k‖ := hden
-      have hpos : 0 < ‖β ^ (k + 1) - β ^ (k - 1) - k‖ := by
-        calc (0 : ℝ) < 2 := by norm_num
-          _ ≤ ‖β ^ (k + 1) - β ^ (k - 1) - k‖ := hden
-      rw [hg1, norm_div]
-      exact (div_lt_one hpos).mpr hlt
+      refine norm_div_lt_one_of_mul (c := β ^ (k - 1)) ?_
+      rw [hident1]
+      exact norm_numerator_lt_norm_denominator h4 hr1.le hsub2
     · -- 1 < |β|: split at 2.
       by_cases hr2 : ‖β‖ < 2
       · -- 1 < r < 2 is impossible since f(r) < 0 there.
@@ -514,15 +392,8 @@ public theorem kPellLucas_dominantRoot_bounds (k : ℕ) (hk : 2 ≤ k) (α : ℝ
           have n3 : ‖(3 : ℂ)‖ = 3 := by norm_num
           calc 3 * ‖β‖ ^ k = ‖3 * β ^ k‖ := by rw [norm_mul, norm_pow, n3]
             _ = ‖β ^ (k + 1) + β ^ (k - 1) + 1‖ := by rw [h3eq]
-            _ ≤ ‖β‖ ^ (k + 1) + ‖β‖ ^ (k - 1) + 1 := by
-                have h1 : ‖β ^ (k + 1) + β ^ (k - 1) + 1‖
-                    ≤ ‖β ^ (k + 1) + β ^ (k - 1)‖ + 1 := by
-                  have h := norm_add_le (β ^ (k + 1) + β ^ (k - 1)) (1 : ℂ)
-                  rwa [norm_one] at h
-                have h2 : ‖β ^ (k + 1) + β ^ (k - 1)‖ ≤ ‖β‖ ^ (k + 1) + ‖β‖ ^ (k - 1) := by
-                  have h := norm_add_le (β ^ (k + 1)) (β ^ (k - 1))
-                  rwa [norm_pow, norm_pow] at h
-                exact le_trans h1 (add_le_add_left h2 1)
+            _ ≤ ‖β ^ (k + 1)‖ + ‖β ^ (k - 1)‖ + ‖(1 : ℂ)‖ := norm_add₃_le
+            _ = ‖β‖ ^ (k + 1) + ‖β‖ ^ (k - 1) + 1 := by simp only [norm_pow, norm_one]
         have hrr : (0 : ℝ) < ‖β‖ := lt_trans (by norm_num) hr
         have hmul_neg : ‖β‖ ^ (k - 1) * (‖β‖ - 2) < 0 :=
           mul_neg_of_pos_of_neg (pow_pos hrr _) (by linarith only [hr2])
@@ -530,26 +401,15 @@ public theorem kPellLucas_dominantRoot_bounds (k : ℕ) (hk : 2 ≤ k) (α : ℝ
           have h := Finset.single_le_sum (f := fun i : ℕ => ‖β‖ ^ i)
             (fun i _ => pow_nonneg hrr.le i) (Finset.mem_range.mpr (by omega : 0 < k - 1))
           simpa using h
-        have hrk0 : ‖β‖ * ‖β‖ ^ (k - 1) = ‖β‖ ^ k := by
-          conv_rhs => rw [show k = (k - 1) + 1 by omega]
-          rw [pow_succ']
+        have hrk : ‖β‖ * ‖β‖ ^ (k - 1) = ‖β‖ ^ k := mul_pow_sub_one (by omega) ‖β‖
         have hΦ : ‖β‖ ^ k - 2 * ‖β‖ ^ (k - 1) - ∑ i ∈ Finset.range (k - 1), ‖β‖ ^ i < 0 := by
           have e : ‖β‖ ^ k - 2 * ‖β‖ ^ (k - 1) = ‖β‖ ^ (k - 1) * (‖β‖ - 2) := by
-            rw [← hrk0]
+            rw [← hrk]
             ring
           rw [e]
           linarith only [hmul_neg, hsum_ge]
-        have hff : ‖β‖ ^ (k + 1) - 3 * ‖β‖ ^ k + ‖β‖ ^ (k - 1) + 1
-            = (‖β‖ - 1) * (‖β‖ ^ k - 2 * ‖β‖ ^ (k - 1)
-              - ∑ i ∈ Finset.range (k - 1), ‖β‖ ^ i) := by
-          have hg : (∑ i ∈ Finset.range (k - 1), ‖β‖ ^ i) * (‖β‖ - 1)
-              = ‖β‖ ^ (k - 1) - 1 := geom_sum_mul _ _
-          have hrk : ‖β‖ * ‖β‖ ^ (k - 1) = ‖β‖ ^ k := by
-            conv_rhs => rw [show k = (k - 1) + 1 by omega]
-            rw [pow_succ']
-          linear_combination hg + 2 * hrk
         have hneg : ‖β‖ ^ (k + 1) - 3 * ‖β‖ ^ k + ‖β‖ ^ (k - 1) + 1 < 0 := by
-          rw [hff]
+          rw [← sub_one_mul_kPellLucas_poly ‖β‖ hk1]
           exact mul_neg_of_pos_of_neg (sub_pos.mpr hr) hΦ
         linarith only [htri, hneg]
       · -- 2 ≤ r: the second identity form gives |g| < 1.
@@ -565,44 +425,19 @@ public theorem kPellLucas_dominantRoot_bounds (k : ℕ) (hk : 2 ≤ k) (α : ℝ
             conv_lhs => rw [show k - 1 = (k - 2) + 1 by omega, pow_succ']
           rw [e]
           linarith only [h10, h4r]
-        have hnum_le : ‖β ^ (k - 1) * (β - 1)‖ ≤ ‖β‖ ^ (k - 1) * (‖β‖ + 1) := by
-          have e : ‖β ^ (k - 1) * (β - 1)‖ = ‖β‖ ^ (k - 1) * ‖β - 1‖ := by
-            rw [norm_mul, norm_pow]
-          have hle : ‖β - 1‖ ≤ ‖β‖ + 1 := by
-            calc ‖β - 1‖ ≤ ‖β‖ + ‖(1 : ℂ)‖ := norm_sub_le _ _
-              _ = ‖β‖ + 1 := by rw [norm_one]
-          rw [e]
-          exact mul_le_mul_of_nonneg_left hle (pow_nonneg (norm_nonneg β) _)
+        have hnum_le : ‖(β - 1) * β ^ (k - 1)‖ ≤ (‖β‖ + 1) * ‖β‖ ^ (k - 1) := by
+          rw [norm_mul, norm_pow]
+          exact mul_le_mul_of_nonneg_right (norm_sub_one_le β) (pow_nonneg (norm_nonneg β) _)
         have h3β : (3 : ℝ) * ‖β‖ - 2 ≤ ‖3 * β - 2‖ := by
-          have h : ‖3 * β‖ ≤ ‖3 * β - 2‖ + ‖(2 : ℂ)‖ := by
-            have hTk : (3 : ℂ) * β = (3 * β - 2) + 2 := by ring
-            conv_lhs => rw [hTk]
-            exact norm_add_le _ _
-          have n2 : ‖(2 : ℂ)‖ = 2 := RCLike.norm_natCast 2
-          rw [n2] at h
-          have e : ‖3 * β‖ = 3 * ‖β‖ := by
-            have n3 : ‖(3 : ℂ)‖ = 3 := by norm_num
-            rw [norm_mul, n3]
-          rw [e] at h
-          rw [sub_le_iff_le_add]
-          exact h
-        have hden_ge : (3 * ‖β‖ - 2) * ‖β‖ ^ (k - 1)
-            ≤ ‖(3 * β - 2) * β ^ (k - 1) - (k + 1)‖ + ((k : ℝ) + 1) := by
-          have hsub : ‖(3 * β - 2) * β ^ (k - 1)‖
-              ≤ ‖(3 * β - 2) * β ^ (k - 1) - (k + 1)‖ + ‖((k : ℂ) + 1)‖ := by
-            have hTk : (3 * β - 2) * β ^ (k - 1)
-                = ((3 * β - 2) * β ^ (k - 1) - (k + 1)) + (k + 1) := by ring
-            conv_lhs => rw [hTk]
-            exact norm_add_le _ _
-          have hkn : ‖((k : ℂ) + 1)‖ ≤ (k : ℝ) + 1 := by
-            calc ‖((k : ℂ) + 1)‖ ≤ ‖(k : ℂ)‖ + ‖(1 : ℂ)‖ := norm_add_le _ _
-              _ = (k : ℝ) + 1 := by rw [RCLike.norm_natCast k, norm_one]
-          have hmul : ‖(3 * β - 2) * β ^ (k - 1)‖ = ‖3 * β - 2‖ * ‖β‖ ^ (k - 1) := by
-            rw [norm_mul, norm_pow]
-          have hmain : (3 * ‖β‖ - 2) * ‖β‖ ^ (k - 1) ≤ ‖(3 * β - 2) * β ^ (k - 1)‖ := by
-            rw [hmul]
-            exact mul_le_mul_of_nonneg_right h3β (pow_nonneg (norm_nonneg β) _)
-          exact le_trans hmain (le_trans hsub (add_le_add_right hkn _))
+          simpa using norm_sub_norm_le (3 * β) 2
+        have hden_ge : (3 * ‖β‖ - 2) * ‖β‖ ^ (k - 1) - ((k : ℝ) + 1)
+            ≤ ‖(3 * β - 2) * β ^ (k - 1) - (k + 1)‖ := by
+          have hsub := norm_sub_norm_le ((3 * β - 2) * β ^ (k - 1)) ((k : ℂ) + 1)
+          have hkn := norm_add_le (k : ℂ) 1
+          rw [RCLike.norm_natCast, norm_one] at hkn
+          rw [norm_mul, norm_pow] at hsub
+          linarith only [hsub, hkn,
+            mul_le_mul_of_nonneg_right h3β (pow_nonneg (norm_nonneg β) (k - 1))]
         have hkey : (k : ℝ) + 1 < ‖β‖ ^ (k - 1) * (2 * ‖β‖ - 3) := by
           have hpowge : (2 : ℝ) ^ (k - 1) ≤ ‖β‖ ^ (k - 1) :=
             pow_le_pow_left₀ (by norm_num) hr2 _
@@ -610,18 +445,8 @@ public theorem kPellLucas_dominantRoot_bounds (k : ℕ) (hk : 2 ≤ k) (α : ℝ
             _ = 2 ^ (k - 1) * 1 := (mul_one _).symm
             _ ≤ ‖β‖ ^ (k - 1) * (2 * ‖β‖ - 3) :=
                 mul_le_mul hpowge (by linarith only [hr2]) (by positivity) (by positivity)
-        have hmid : ‖β‖ ^ (k - 1) * (‖β‖ + 1)
-            < (3 * ‖β‖ - 2) * ‖β‖ ^ (k - 1) - ((k : ℝ) + 1) := by
-          linarith only [hkey]
-        have hmid2 : (3 * ‖β‖ - 2) * ‖β‖ ^ (k - 1) - ((k : ℝ) + 1)
-            ≤ ‖(3 * β - 2) * β ^ (k - 1) - (k + 1)‖ := by
-          rw [sub_le_iff_le_add]
-          exact hden_ge
-        have hlt : ‖β ^ (k - 1) * (β - 1)‖ < ‖(3 * β - 2) * β ^ (k - 1) - (k + 1)‖ :=
-          lt_of_le_of_lt hnum_le (lt_of_lt_of_le hmid hmid2)
-        have hpos : 0 < ‖(3 * β - 2) * β ^ (k - 1) - (k + 1)‖ :=
-          lt_of_le_of_lt (norm_nonneg _) hlt
-        rw [hg2, norm_div]
-        exact (div_lt_one hpos).mpr hlt
+        refine norm_div_lt_one_of_mul (c := β ^ (k - 1)) ?_
+        rw [hident2]
+        linarith only [hnum_le, hden_ge, hkey]
 
 end MetaMathlibExt
