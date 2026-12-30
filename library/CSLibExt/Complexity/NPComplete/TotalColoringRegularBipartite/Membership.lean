@@ -9,155 +9,124 @@ module
 
 public import CSLibExt.Complexity.NPComplete.TotalColoringRegularBipartiteDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.TotalColoringRegularBipartite.Scans
 import CSLibExt.Complexity.NPComplete.TotalColoringMemNP
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Preimage
-import CSLibExt.Computability.Complexity.Consequences
+import CSLibExt.Computability.Complexity.PairedCertificates
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # Checking the restriction to nonempty regular bipartite graphs
 
-Use the total-coloring verifier and the ordinary graph-coloring verifier for two colors.
+Use the total-coloring verifier and a check on the decoded graph, whose certificate lists the
+vertices on one side of the bipartition.
 Positive regular degree bounds the vertex count by twice the length of the edge list.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.TotalColoringRegularBipartite
 
 open TotalColoring MetaMathlibExt.ComplexityTheory MetaMathlibExt.BitstringEncoding
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polySize polyLengthLe polyEncode)
-
--- Enforce each verifier's bound separately, not just the combined witness bound.
-private theorem both {L M : DecisionProblem} (hl : L ∈ NP) (hm : M ∈ NP) :
-    (fun x => L x && M x) ∈ NP := by
-  obtain ⟨p, U, hu, hU⟩ := hl
-  obtain ⟨q, V, hv, hV⟩ := hm
-  let R (z : List Bool × List Bool) :=
-    decide (z.2.length ≤ p.eval z.1.length) && U z
-  let S (z : List Bool × List Bool) :=
-    decide (z.2.length ≤ q.eval z.1.length) && V z
-  have hr : IsPolyTime R := by
-    simpa [R, Function.comp_def] using
-      polyCombinePair ((polySize p).map_fst.comp polyLengthLe) hu
-  have hs : IsPolyTime S := by
-    simpa [S, Function.comp_def] using
-      polyCombinePair ((polySize q).map_fst.comp polyLengthLe) hv
-  have proj (f : List Bool → List Bool) (hf : IsPolyTime f) :
-      IsPolyTime (fun z : List Bool × List Bool => (z.1, f z.2)) :=
-    (PolyRaw.fst.pair (PolyRaw.snd.comp (PolyRaw.of_bits hf))).isPolyTime
-  refine ⟨2 * p + 1 + q, _, polyCombinePair ((proj _ polyFirstFrame).comp hr)
-    ((proj _ polyAfterFrame).comp hs), fun x => ?_⟩
-  rw [Bool.and_eq_true, hU, hV]
-  constructor
-  · rintro ⟨⟨a, ha, hua⟩, ⟨b, hb, hvb⟩⟩
-    refine ⟨delimit a ++ b, ?_, ?_⟩
-    · simp only [List.length_append, length_delimit, Polynomial.eval_add, Polynomial.eval_mul,
-        Polynomial.eval_ofNat, Polynomial.eval_one]
-      omega
-    · simp [R, S, ha, hb, hua, hvb]
-  · rintro ⟨w, _, h⟩
-    simp only [Function.comp_apply, R, S, Bool.and_eq_true, decide_eq_true_eq] at h
-    exact ⟨⟨_, h.1⟩, ⟨_, h.2⟩⟩
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 private abbrev Inst := TotalColoringInstance
 
-private def clock (i : Inst) := List.range (i.2.1 ++ i.2.1).length
+-- The vertices, provided that there are at most twice as many of them as listed edges.
+private def verts (i : Inst) := (List.range (i.2.1 ++ i.2.1).length).take i.1
 
-private def near (i : Inst) (v w : ℕ) : Prop :=
-  w < i.1 ∧ ¬v = w ∧ ((v, w) ∈ i.2.1 ∨ (w, v) ∈ i.2.1)
+private def neighbors (i : Inst) (v : ℕ) :=
+  (verts i).filter fun w => !decide (v = w) &&
+    (decide ((v, w) ∈ i.2.1) || decide ((w, v) ∈ i.2.1))
 
-private noncomputable def neighbors (i : Inst) (v : ℕ) :=
-  (clock i).filter (fun w => flag (near i v w))
+-- The list `z.2` holds the vertices on one side of the bipartition.
+private def check (k : ℕ) (z : Inst × List ℕ) : Bool :=
+  decide (z.1.2.2 = k + 1) && decide (0 < z.1.1) &&
+    !decide ((z.1.2.1 ++ z.1.2.1).length < z.1.1) && (verts z.1).all fun v =>
+      decide ((neighbors z.1 v).length = k) &&
+        (neighbors z.1 v).all fun w => !decide (decide (v ∈ z.2) = decide (w ∈ z.2))
 
-open Classical in
-private theorem neighbor_count (i : Inst) (h : i.1 ≤ (i.2.1 ++ i.2.1).length) (v : Fin i.1) :
-    (neighbors i v).length = (Graph i).degree v := by
-  classical
-  have he : (neighbors i v).toFinset = ((Graph i).neighborFinset v).image Fin.val := by
-    ext w
-    simp only [neighbors, List.mem_toFinset, List.mem_filter, clock, List.mem_range, flag_true,
-      near, Finset.mem_image, SimpleGraph.mem_neighborFinset]
-    simp only [Graph, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj]
-    constructor
-    · rintro ⟨_, hw, hne, hadj⟩
-      exact ⟨⟨w, hw⟩, ⟨ne_of_apply_ne Fin.val hne, hadj⟩, rfl⟩
-    · rintro ⟨w, ⟨hne, hadj⟩, rfl⟩
-      exact ⟨w.isLt.trans_le h, w.isLt, Fin.val_injective.ne hne, hadj⟩
-  have hn : (neighbors i v).Nodup := List.nodup_range.filter _
-  rw [← List.toFinset_card_of_nodup hn, he, Finset.card_image_of_injective _ Fin.val_injective,
-    SimpleGraph.card_neighborFinset_eq_degree]
+private theorem polyRaw_check (k : ℕ) : PolyRaw (check k) := by
+  unfold check neighbors verts
+  fun_prop
 
 open Classical in
-private theorem check_degree (k : ℕ) (hk : 0 < k) :
-    ∃ f : Inst → Bool, PolyRaw f ∧ ∀ i,
-      (f i = true ↔ i.2.2 = k + 1 ∧ 0 < i.1 ∧ (Graph i).IsRegularOfDegree k) := by
-  classical
-  let ok (i : Inst) := i.2.2 = k + 1 ∧ 0 < i.1 ∧ ¬(i.2.1 ++ i.2.1).length < i.1 ∧
-    ∀ v ∈ clock i, ¬(v < i.1 ∧ ¬(neighbors i v).length = k)
-  have edges : PolyRaw (fun i : Inst => i.2.1) := PolyRaw.snd.comp PolyRaw.fst
-  have hc : PolyRaw clock := (edges.append edges).comp PolyRaw.rangeLength
-  have hv : PolyRaw (fun z : Inst × ℕ => neighbors z.1 z.2) := by
-    apply Scan.filter (r := fun z w => near z.1 z.2 w) (PolyRaw.fst.comp hc)
-    have x : PolyRaw (fun z : (Inst × ℕ) × ℕ => z.1.1) := PolyRaw.fst.comp PolyRaw.fst
-    have v : PolyRaw (fun z : (Inst × ℕ) × ℕ => z.1.2) := PolyRaw.fst.comp PolyRaw.snd
-    have w : PolyRaw (fun z : (Inst × ℕ) × ℕ => z.2) := PolyRaw.snd
-    exact (Scan.lt w (x.comp PolyRaw.fst)).and ((Scan.eq v w).neg.and
-      ((Scan.contains (v.pair w) (x.comp edges)).or (Scan.contains (w.pair v) (x.comp edges))))
-  have hs : Scan ok := by
-    unfold ok
-    refine (Scan.eq (PolyRaw.snd.comp PolyRaw.snd) (PolyRaw.const (k + 1))).and
-      ((Scan.lt (PolyRaw.const 0) PolyRaw.fst).and
-        ((Scan.lt ((edges.append edges).comp PolyRaw.length) PolyRaw.fst).neg.and ?_))
-    apply Scan.all hc
-    exact ((Scan.lt PolyRaw.snd (PolyRaw.fst.comp PolyRaw.fst)).and
-      (Scan.eq (hv.comp PolyRaw.length) (PolyRaw.const k)).neg).neg
-  refine ⟨_, hs, fun i => ?_⟩
-  rw [flag_true]
-  simp only [ok, not_lt, not_and, not_not]
-  refine and_congr_right fun _ => and_congr_right fun _ => ?_
-  constructor
-  · rintro ⟨hb, ht⟩ v
-    rw [← neighbor_count i hb]
-    exact ht v (List.mem_range.mpr (v.isLt.trans_le hb)) v.isLt
-  intro hreg
-  have hb : i.1 ≤ (i.2.1 ++ i.2.1).length := by
-    let ends := i.2.1.map Prod.fst ++ i.2.1.map Prod.snd
-    have sub : Finset.range i.1 ⊆ ends.toFinset := by
-      intro v hv
-      let x : Fin i.1 := ⟨v, Finset.mem_range.mp hv⟩
-      obtain ⟨w, hw⟩ := ((Graph i).degree_pos_iff_exists_adj x).mp (by rw [hreg x]; exact hk)
-      rcases (SimpleGraph.fromRel_adj _ _ _).mp hw with ⟨_, he | he⟩
-      · exact List.mem_toFinset.mpr (List.mem_append_left _ (List.mem_map_of_mem he))
-      · exact List.mem_toFinset.mpr (List.mem_append_right _ (List.mem_map_of_mem he))
-    simpa [ends] using (Finset.card_le_card sub).trans ends.toFinset_card_le
-  exact ⟨hb, fun v _ hv => (neighbor_count i hb ⟨v, hv⟩).trans (hreg _)⟩
+private theorem check_iff {k : ℕ} {i : Inst} {S : List ℕ} : check k (i, S) = true ↔
+    i.2.2 = k + 1 ∧ 0 < i.1 ∧ i.1 ≤ (i.2.1 ++ i.2.1).length ∧ (Graph i).IsRegularOfDegree k ∧
+      ∀ v w, (Graph i).Adj v w → ¬(v.val ∈ S ↔ w.val ∈ S) := by
+  simp only [check, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
+    decide_eq_true_eq, List.all_eq_true, not_lt, and_assoc, decide_eq_decide]
+  refine and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun h => ?_
+  have hv : verts i = List.range i.1 := by rw [verts, List.take_range, min_eq_left h]
+  have mem (v : Fin i.1) (w : ℕ) : w ∈ neighbors i v ↔ ∃ u, (Graph i).Adj v u ∧ u.val = w := by
+    simp [neighbors, hv, Graph, Cslib.Complexity.Karp.edgeGraph, Fin.exists_iff, Fin.ext_iff,
+      and_assoc, and_comm (a := w < i.1)]
+  have count (v : Fin i.1) : (neighbors i v).length = (Graph i).degree v := by
+    have he : (neighbors i v).toFinset = ((Graph i).neighborFinset v).map Fin.valEmbedding :=
+      Finset.ext fun w => by simp [mem]
+    have hn : (neighbors i v).Nodup := (hv ▸ List.nodup_range).filter _
+    rw [← List.toFinset_card_of_nodup hn, he, Finset.card_map,
+      SimpleGraph.card_neighborFinset_eq_degree]
+  simp only [hv, List.mem_range]
+  refine (Fin.forall_iff (p := fun v => (neighbors i v).length = k ∧
+    ∀ w ∈ neighbors i v, ¬(v.val ∈ S ↔ w ∈ S))).symm.trans ?_
+  simp only [forall_and, count, mem]
+  exact and_congr_right fun _ => ⟨fun h v w hw => h v _ ⟨w, hw, rfl⟩,
+    fun h v _ ⟨w, hw, e⟩ => e ▸ h v w hw⟩
+
+open Classical in
+private theorem card_le {k : ℕ} (hk : 0 < k) {i : Inst} (hr : (Graph i).IsRegularOfDegree k) :
+    i.1 ≤ (i.2.1 ++ i.2.1).length := by
+  have sub : Finset.range i.1 ⊆ (i.2.1.map Prod.fst ++ i.2.1.map Prod.snd).toFinset := by
+    intro v hv
+    obtain ⟨w, hw⟩ := ((Graph i).degree_pos_iff_exists_adj ⟨v, Finset.mem_range.mp hv⟩).mp
+      (hk.trans_eq (hr _).symm)
+    simp only [List.mem_toFinset, List.mem_append, List.mem_map]
+    exact ((SimpleGraph.fromRel_adj _ _ _).mp hw).2.imp (⟨_, ·, rfl⟩) (⟨_, ·, rfl⟩)
+  simpa using (Finset.card_le_card sub).trans (List.toFinset_card_le _)
 
 /-- For positive fixed `k`, total coloring of nonempty `k`-regular bipartite graphs with
 `k + 1` colors is in NP, including the checks on the input graph. -/
 public theorem regularBipartite_mem_NP (k : ℕ) (hk : 0 < k) :
     totalColoringRegularBipartiteDec k ∈ NP := by
   classical
-  obtain ⟨f, hf, he⟩ := check_degree k hk
-  have two : PolyRaw (fun i : Inst => (i.1, i.2.1, (2 : ℕ))) :=
-    PolyRaw.fst.pair ((PolyRaw.snd.comp PolyRaw.fst).pair (PolyRaw.const 2))
-  have h := both totalColoring_mem_NP (both
-    (Cslib.Complexity.P_subset_NP (decode_graph hf false))
-    (comp_mem_NP GraphColoring.Verification.graphColoringDec_mem_NP
-      ((decode_graph two (0, [], 2)).comp polyEncode)))
-  refine Eq.mpr (congrArg (fun L => L ∈ NP) ?_) h
-  funext x
-  apply Bool.eq_iff_iff.mpr
+  let P (i : Inst) := i.2.2 = k + 1 ∧ 0 < i.1 ∧ (Graph i).IsRegularOfDegree k ∧
+    (Graph i).IsBipartite
+  have hP : (fun x => (bitDecode x).elim false fun i : Inst => decide (P i)) ∈ NP := by
+    refine mem_NP_of_polyRaw (α := Inst) (β := List ℕ) (P := P)
+      (polyCanonical_prod polyCanonical_nat (polyCanonical_prod (polyCanonical_list
+        (polyCanonical_prod polyCanonical_nat polyCanonical_nat)) polyCanonical_nat))
+      (polyDecodable_prod polyDecodable_nat (polyDecodable_prod (polyDecodable_list
+        (polyDecodable_prod polyDecodable_nat polyDecodable_nat)) polyDecodable_nat))
+      (polyCanonical_list polyCanonical_nat) (polyDecodable_list polyDecodable_nat)
+      (fun x => by cases h : bitDecode (α := Inst) x <;> simp) (polyRaw_check k)
+      (fun i S h => ?_) (2 * .X * (2 * (2 * .X) + 1)) fun i ⟨hc, hn, hr, ⟨C⟩⟩ => ?_
+    · obtain ⟨hc, hn, -, hr, hs⟩ := check_iff.mp h
+      exact ⟨hc, hn, hr, (SimpleGraph.Coloring.mk (fun v => decide (v.val ∈ S))
+        fun {v w} hvw => by simpa using hs v w hvw).colorable⟩
+    · have hb := card_le hk hr
+      let S := (List.range i.1).filter fun v => ∃ h : v < i.1, C ⟨v, h⟩ = 0
+      have hS (v : Fin i.1) : v.val ∈ S ↔ C v = 0 := by simp [S]
+      refine ⟨S, check_iff.mpr ⟨hc, hn, hb, hr, fun v w hvw => ?_⟩, ?_⟩
+      · rw [hS, hS]
+        have := C.valid hvw
+        omega
+      have hl : S.length ≤ i.1 := (List.length_filter_le _ _).trans_eq List.length_range
+      have he := (PolyRaw.length_le_encode_list i.2.1).trans
+        ((PolyRaw.length_encode_fst_le i.2).trans (PolyRaw.length_encode_snd_le i))
+      rw [List.length_append] at hb
+      have hm : i.1 ≤ 2 * (bitEncode i).length := by omega
+      refine (PolyRaw.length_encode_list_le S (2 * (bitEncode i).length) fun v hv => ?_).trans ?_
+      · rw [BinaryNatEncoding.length_bitEncode]
+        exact (Nat.size_le.mpr Nat.lt_two_pow_self).trans
+          ((List.mem_range.mp (List.mem_of_mem_filter hv)).le.trans hm)
+      · simpa only [Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_X,
+          Polynomial.eval_ofNat, Polynomial.eval_one] using Nat.mul_le_mul_right _ (hl.trans hm)
+  refine Eq.mpr (congrArg (· ∈ NP) (funext fun x => Bool.eq_iff_iff.mpr ?_))
+    (Cslib.Complexity.and_mem_NP totalColoring_mem_NP hP)
   cases hx : bitDecode (α := Inst) x with
   | none => simp [totalColoringRegularBipartiteDec, totalColoringDec, hx]
   | some i =>
-    simp only [totalColoringRegularBipartiteDec, totalColoringDec, hx, decide_eq_true_eq,
-      Function.comp_apply, Option.elim_some, GraphColoring.graphColoringDec, bitDecode_bitEncode,
-      Bool.and_eq_true, he]
-    simp only [WellFormed, TotalColoring.WellFormed, GraphColoring.WellFormed,
-      GraphColoring.GraphColoringFeasible, GraphColoring.Graph, Graph, SimpleGraph.IsBipartite]
-    tauto
+    simp only [totalColoringRegularBipartiteDec, totalColoringDec, hx, Option.elim_some,
+      Bool.and_eq_true, decide_eq_true_eq, P]
+    exact and_right_comm
 
 end MetaMathlibExt.Complexity.NPComplete.TotalColoringRegularBipartite
