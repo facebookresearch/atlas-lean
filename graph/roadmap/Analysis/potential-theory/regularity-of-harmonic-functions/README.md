@@ -28,6 +28,7 @@ one point, and sequences bounded in $L^1$ on compact sets have subsequences conv
 - [Compactness of sequences of harmonic functions bounded in $L^1$ on compact sets](compactness-of-locally-integrable-bounded-harmonic-sequences.md)
 - [Radius derivative of the spherical mean](spherical-mean-radius-derivative.md)
 - [One-point tests for convergence of nonnegative harmonic functions](one-point-tests-for-convergence-of-nonnegative-harmonic-functions.md)
+- [The circular mean square of a harmonic function on a disk is the sum of those of its homogeneous components, and each component is the best approximation of its degree](circular-mean-squares-of-harmonic-components.md)
 
 ## Related topics
 
