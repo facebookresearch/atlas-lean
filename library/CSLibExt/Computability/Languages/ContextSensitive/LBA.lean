@@ -398,60 +398,9 @@ omit _instDecidableEqQ _instDecidableEqG in
 nonterminal on its left side and does not shrink. -/
 theorem lbaGrammar_contextSensitive : IsContextSensitive M.lbaGrammar := by
   intro r hr
-  rw [lbaGrammar, allRules] at hr
-  obtain hr | hconv := List.mem_append.mp hr
-  · obtain hr | hleft := List.mem_append.mp hr
-    · obtain hr | hright := List.mem_append.mp hr
-      · obtain hr | hstay := List.mem_append.mp hr
-        · obtain hgen | hact := List.mem_append.mp hr
-          · rw [genRules, List.mem_flatMap] at hgen
-            obtain ⟨a, -, hgen⟩ := hgen
-            simp only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false]
-              at hgen
-            rcases hgen with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
-              simp [Symbol.isNonterminal]
-          · rw [activateRules, List.mem_flatMap] at hact
-            obtain ⟨⟨a, cur, st, bnd⟩, -, hact⟩ := hact
-            rw [List.mem_singleton] at hact
-            obtain ⟨rfl, rfl⟩ := hact
-            simp [Symbol.isNonterminal]
-        · rw [simStayRules, List.mem_flatMap] at hstay
-          obtain ⟨⟨q, read, orig, bnd⟩, -, hstay⟩ := hstay
-          rw [List.mem_flatMap] at hstay
-          obtain ⟨⟨q', write, mv⟩, -, hstay⟩ := hstay
-          cases mv with
-          | stay =>
-            rw [List.mem_singleton] at hstay
-            obtain ⟨rfl, rfl⟩ := hstay
-            simp [Symbol.isNonterminal]
-          | left => simp at hstay
-          | right => simp at hstay
-      · rw [simRightRules, List.mem_flatMap] at hright
-        obtain ⟨⟨q, read, orig, orig₂, cur₂, bnd, bnd₂⟩, -, hright⟩ := hright
-        rw [List.mem_flatMap] at hright
-        obtain ⟨⟨q', write, mv⟩, -, hright⟩ := hright
-        cases mv with
-        | left => simp at hright
-        | stay => simp at hright
-        | right =>
-          rw [List.mem_singleton] at hright
-          obtain ⟨rfl, rfl⟩ := hright
-          simp [Symbol.isNonterminal]
-    · rw [simLeftRules, List.mem_flatMap] at hleft
-      obtain ⟨⟨q, read, orig, orig₂, cur₂, bnd, bnd₂⟩, -, hleft⟩ := hleft
-      rw [List.mem_flatMap] at hleft
-      obtain ⟨⟨q', write, mv⟩, -, hleft⟩ := hleft
-      cases mv with
-      | left =>
-        rw [List.mem_singleton] at hleft
-        obtain ⟨rfl, rfl⟩ := hleft
-        simp [Symbol.isNonterminal]
-      | stay => simp at hleft
-      | right => simp at hleft
-  · rw [convRules, List.mem_flatMap] at hconv
-    obtain ⟨⟨a, cur, bnd⟩, -, hconv⟩ := hconv
-    simp only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hconv
-    rcases hconv with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp [Symbol.isNonterminal]
+  simp only [lbaGrammar, allRules, genRules, activateRules, simStayRules, simRightRules,
+    simLeftRules, convRules, List.mem_append, List.mem_flatMap] at hr
+  grind [Symbol.isNonterminal]
 
 /-! ### Configurations as sentential forms -/
 
@@ -694,14 +643,9 @@ theorem mem_rule_sim_stay {q q' : Q} {read write : Option Γ} {orig : Γ}
     ([cellSym orig read (some q) true bnd],
       [cellSym orig write (some q') true bnd]) ∈
       M.lbaGrammar.rules := by
-  simp only [lbaGrammar, allRules]
-  apply List.mem_append_left; apply List.mem_append_left; apply List.mem_append_left
-  apply List.mem_append_right
-  rw [simStayRules]
-  apply List.mem_flatMap.mpr
-  refine ⟨⟨q, read, orig, bnd⟩, Finset.mem_toList.mpr (Finset.mem_univ _), ?_⟩
-  apply List.mem_flatMap.mpr
-  exact ⟨⟨q', write, LBAMove.stay⟩, Finset.mem_toList.mpr h, by simp⟩
+  simp only [lbaGrammar, allRules, simStayRules, List.mem_append, List.mem_flatMap]
+  exact .inl (.inl (.inl (.inr ⟨⟨q, read, orig, bnd⟩, by simp, ⟨q', write, .stay⟩,
+    by simpa using h, by simp⟩)))
 
 omit _instDecidableEqQ _instDecidableEqG in
 /-- A right transition gives a simulation rule. -/
@@ -711,15 +655,9 @@ theorem mem_rule_sim_right {q q' : Q} {read write : Option Γ} {orig orig₂ : �
     ([cellSym orig read (some q) true bnd, cellSym orig₂ cur₂ none true bnd₂],
       [cellSym orig write none true bnd, cellSym orig₂ cur₂ (some q') true bnd₂]) ∈
       M.lbaGrammar.rules := by
-  simp only [lbaGrammar, allRules]
-  apply List.mem_append_left; apply List.mem_append_left
-  apply List.mem_append_right
-  rw [simRightRules]
-  apply List.mem_flatMap.mpr
-  refine ⟨⟨q, read, orig, orig₂, cur₂, bnd, bnd₂⟩,
-    Finset.mem_toList.mpr (Finset.mem_univ _), ?_⟩
-  apply List.mem_flatMap.mpr
-  exact ⟨⟨q', write, LBAMove.right⟩, Finset.mem_toList.mpr h, by simp⟩
+  simp only [lbaGrammar, allRules, simRightRules, List.mem_append, List.mem_flatMap]
+  exact .inl (.inl (.inr ⟨⟨q, read, orig, orig₂, cur₂, bnd, bnd₂⟩, by simp, ⟨q', write, .right⟩,
+    by simpa using h, by simp⟩))
 
 omit _instDecidableEqQ _instDecidableEqG in
 /-- A left transition gives a simulation rule. -/
@@ -729,15 +667,9 @@ theorem mem_rule_sim_left {q q' : Q} {read write : Option Γ} {orig orig₂ : Γ
     ([cellSym orig₂ cur₂ none true bnd₂, cellSym orig read (some q) true bnd],
       [cellSym orig₂ cur₂ (some q') true bnd₂, cellSym orig write none true bnd]) ∈
       M.lbaGrammar.rules := by
-  simp only [lbaGrammar, allRules]
-  apply List.mem_append_left
-  apply List.mem_append_right
-  rw [simLeftRules]
-  apply List.mem_flatMap.mpr
-  refine ⟨⟨q, read, orig, orig₂, cur₂, bnd, bnd₂⟩,
-    Finset.mem_toList.mpr (Finset.mem_univ _), ?_⟩
-  apply List.mem_flatMap.mpr
-  exact ⟨⟨q', write, LBAMove.left⟩, Finset.mem_toList.mpr h, by simp⟩
+  simp only [lbaGrammar, allRules, simLeftRules, List.mem_append, List.mem_flatMap]
+  exact .inl (.inr ⟨⟨q, read, orig, orig₂, cur₂, bnd, bnd₂⟩, by simp, ⟨q', write, .left⟩,
+    by simpa using h, by simp⟩)
 
 omit _instDecidableEqQ _instDecidableEqG in
 /-- The accepting conversion rule is a rule of the grammar. -/
@@ -848,12 +780,7 @@ theorem derives_gen_activate : ∀ w : List Γ,
 /-- A list splits at two consecutive positions. -/
 theorem take_append_two {α : Type*} {l : List α} {i : ℕ} (hi : i + 1 < l.length) :
     l = List.take i l ++ [l[i]'(by omega), l[i + 1]'hi] ++ List.drop (i + 2) l := by
-  have h1 : l = List.take i l ++ [l[i]'(by omega)] ++ List.drop (i + 1) l := by
-    rw [List.take_append_getElem (by omega : i < l.length), List.take_append_drop]
-  have h2 : List.drop (i + 1) l = l[i + 1]'hi :: List.drop (i + 2) l :=
-    List.drop_eq_getElem_cons (by omega)
-  rw [h2] at h1
-  exact h1.trans (by simp only [List.append_assoc, List.cons_append, List.nil_append])
+  simp
 
 omit _instDecidableEqQ _instDecidableEqG in
 /-- A single-cell replacement that is a production is a derivation step. -/
@@ -861,13 +788,10 @@ theorem derives_set_single {u : List (Symbol Γ (LBANT Γ Q))} {i : ℕ}
     {y : Symbol Γ (LBANT Γ Q)} (hi : i < u.length)
     (hrule : ([u[i]'hi], [y]) ∈ M.lbaGrammar.rules) :
     Derives M.lbaGrammar u (u.set i y) := by
-  have hdec : u = List.take i u ++ [u[i]'hi] ++ List.drop (i + 1) u := by
-    rw [List.take_append_getElem hi, List.take_append_drop]
   have hset : u.set i y = List.take i u ++ [y] ++ List.drop (i + 1) u := by
-    simpa [hi] using List.set_eq_take_append_cons_drop (l := u) (i := i) (a := y)
+    simp [List.set_eq_take_append_cons_drop, hi]
   rw [hset]
-  exact derives_replace_list (p := List.take i u) (q := List.drop (i + 1) u)
-    (lhs := [u[i]'hi]) (rhs := [y]) (hu := hdec) hrule
+  exact derives_replace_list (by simp) hrule
 
 /-- Dropping past a set position is unaffected by the set. -/
 theorem drop_set_of_gt {α : Type*} {l : List α} {i : ℕ} {y : α} (hi : i < l.length) :
@@ -875,11 +799,7 @@ theorem drop_set_of_gt {α : Type*} {l : List α} {i : ℕ} {y : α} (hi : i < l
   induction l generalizing i with
   | nil => simp at hi
   | cons x l ih =>
-    cases i with
-    | zero => rfl
-    | succ j =>
-      change List.drop (j + 2) (l.set j y) = List.drop (j + 2) l
-      exact ih (i := j) (by simp only [List.length_cons] at hi; omega)
+    cases i <;> grind
 
 /-- Taking past a set position keeps the new value at that position. -/
 theorem take_set {α : Type*} {l : List α} {i : ℕ} {y : α} (hi : i < l.length) :
@@ -887,11 +807,7 @@ theorem take_set {α : Type*} {l : List α} {i : ℕ} {y : α} (hi : i < l.lengt
   induction l generalizing i with
   | nil => simp at hi
   | cons x l ih =>
-    cases i with
-    | zero => rfl
-    | succ j =>
-      change x :: List.take (j + 1) (l.set j y) = (x :: List.take j l) ++ [y]
-      rw [ih (i := j) (by simp only [List.length_cons] at hi; omega), List.cons_append]
+    cases i <;> grind
 
 omit _instDecidableEqQ _instDecidableEqG in
 /-- A two-cell replacement that is a production is a derivation step. -/
@@ -899,23 +815,13 @@ theorem derives_set_two {u : List (Symbol Γ (LBANT Γ Q))} {i : ℕ}
     {y₁ y₂ : Symbol Γ (LBANT Γ Q)} (hi : i + 1 < u.length)
     (hrule : ([u[i]'(by omega), u[i + 1]'hi], [y₁, y₂]) ∈ M.lbaGrammar.rules) :
     Derives M.lbaGrammar u ((u.set i y₁).set (i + 1) y₂) := by
-  have hdec : u = List.take i u ++ [u[i]'(by omega), u[i + 1]'hi] ++ List.drop (i + 2) u :=
-    take_append_two hi
   have hset : (u.set i y₁).set (i + 1) y₂ =
       List.take i u ++ [y₁, y₂] ++ List.drop (i + 2) u := by
-    have h1 : (u.set i y₁).set (i + 1) y₂ =
-        List.take (i + 1) (u.set i y₁) ++ [y₂] ++ List.drop (i + 2) (u.set i y₁) := by
-      simpa [List.length_set, hi] using
-        List.set_eq_take_append_cons_drop (l := u.set i y₁) (i := i + 1) (a := y₂)
-    have hdrop : List.drop (i + 2) (u.set i y₁) = List.drop (i + 2) u :=
-      drop_set_of_gt (by omega)
-    have htake : List.take (i + 1) (u.set i y₁) = List.take i u ++ [y₁] :=
-      take_set (by omega)
-    rw [h1, hdrop, htake]
-    simp only [List.append_assoc, List.cons_append, List.nil_append]
+    rw [List.set_eq_take_append_cons_drop, ite_eq_left (by simpa using hi), take_set (by omega),
+      drop_set_of_gt (by omega)]
+    simp
   rw [hset]
-  exact derives_replace_list (p := List.take i u) (q := List.drop (i + 2) u)
-    (lhs := [u[i]'(by omega), u[i + 1]'hi]) (rhs := [y₁, y₂]) (hu := hdec) hrule
+  exact derives_replace_list (take_append_two hi) hrule
 
 omit _instDecidableEqQ _instDecidableEqG in
 /-- A two-cell replacement at positions `i` and `j = i + 1`. -/
@@ -932,8 +838,7 @@ omit _instDecidableEqQ _instDecidableEqG _instFintypeQ _instFintypeG in
 /-- The encoding of a configuration has as many cells as the input word. -/
 theorem length_encodeCfg {w : List Γ} {cfg : LBAConfig Q Γ}
     (hl : cfg.tape.length = w.length) : (encodeCfg M w cfg).length = w.length := by
-  simp only [encodeCfg, List.length_map,
-    length_encodeCellsAux (by rw [hl] : w.length = cfg.tape.length)]
+  simp [encodeCfg, length_encodeCellsAux hl.symm]
 
 omit _instDecidableEqQ _instDecidableEqG _instFintypeQ _instFintypeG in
 /-- The `i`-th cell of the encoding. -/
@@ -944,23 +849,7 @@ theorem getElem_encodeCfg {w : List Γ} {cfg : LBAConfig Q Γ} {i : ℕ}
       cellSym (w[i]'hi) ((cfg.tape[i]?).join)
         (if i = cfg.head then some cfg.state else none) true
         (LBABoundary.ofHead i w.length) := by
-  have hlen : w.length = cfg.tape.length := hl.symm
-  have hget := getElem_encodeCellsAux (w := w) (tape := cfg.tape)
-    (h := if cfg.head < w.length then some cfg.head else none) (q := cfg.state)
-    (start := 0) (total := w.length) hlen hi
-  rw [ite_eq_left hhead] at hget
-  have hgoal : (encodeCfg M w cfg)[i]'(by rw [length_encodeCfg hl]; exact hi) =
-      cellTupleSym ((encodeCellsAux w cfg.tape
-        (if cfg.head < w.length then some cfg.head else none) cfg.state 0 w.length)[i]'
-        (by rw [length_encodeCellsAux hlen]; exact hi)) := by
-    simp only [encodeCfg, List.getElem_map]
-  rw [hgoal, ite_eq_left hhead, hget]
-  by_cases hihead : i = cfg.head
-  · subst hihead
-    simp only [cellTupleSym, ite_eq_left rfl, Nat.zero_add]
-  · have hne1 : (some cfg.head : Option ℕ) ≠ some i := by simp [Ne.symm hihead]
-    have hne2 : i ≠ cfg.head := hihead
-    simp only [cellTupleSym, ite_eq_right hne1, ite_eq_right hne2, Nat.zero_add]
+  simp [encodeCfg, getElem_encodeCellsAux hl.symm hi, hhead, cellTupleSym, eq_comm]
 
 omit _instDecidableEqQ _instDecidableEqG _instFintypeQ _instFintypeG in
 /-- One step preserves the tape length. -/
@@ -984,18 +873,8 @@ theorem reachable_tape_length {w : List Γ} {c : LBAConfig Q Γ} (hw : w ≠ [])
     (h : Relation.ReflTransGen M.Step (M.initCfg w) c) :
     c.tape.length = w.length ∧ c.head < c.tape.length := by
   induction h with
-  | refl =>
-    constructor
-    · simp [LinearBoundedAutomaton.initCfg]
-    · cases w with
-      | nil => contradiction
-      | cons a w =>
-        simp only [LinearBoundedAutomaton.initCfg]
-        exact Nat.zero_lt_succ _
-  | tail _ hstep ih =>
-    obtain ⟨hl, hhead⟩ := ih
-    refine ⟨(step_tape_length hstep).trans hl, ?_⟩
-    exact step_head_lt hstep hhead
+  | refl => simp [initCfg, List.length_pos_iff, hw]
+  | tail _ hstep ih => exact ⟨(step_tape_length hstep).trans ih.1, step_head_lt hstep ih.2⟩
 
 omit _instDecidableEqQ _instDecidableEqG _instFintypeQ _instFintypeG in
 /-- Writing `b'` at the head, moving the head to `h'` and entering state `q'`
@@ -1012,21 +891,7 @@ private theorem encodeCfg_write_move {w : List Γ} {c : LBAConfig Q Γ} {q' : Q}
         (cellSym (w[h']'hnew) ((c.tape.set c.head b')[h']?).join (some q') true
           (LBABoundary.ofHead h' w.length)) := by
   have hl' : (c.tape.set c.head b').length = w.length := by rw [List.length_set]; exact hl
-  apply List.ext_getElem
-  · simp only [List.length_set, length_encodeCfg hl,
-      length_encodeCfg (cfg := ⟨q', c.tape.set c.head b', h'⟩) hl']
-  · intro i hi _
-    have hi' : i < w.length := by
-      rwa [length_encodeCfg (cfg := ⟨q', c.tape.set c.head b', h'⟩) hl'] at hi
-    rw [getElem_encodeCfg hl' hnew hi', List.getElem_set, List.getElem_set,
-      getElem_encodeCfg hl hhead hi']
-    by_cases hih' : i = h'
-    · subst hih'
-      simp
-    · by_cases hih : i = c.head
-      · subst hih
-        simp [hih', Ne.symm hih', List.getElem?_set_self (show c.head < c.tape.length by omega)]
-      · simp [hih, hih', Ne.symm hih, Ne.symm hih', List.getElem?_set_ne (Ne.symm hih)]
+  apply List.ext_getElem <;> grind [length_encodeCfg, getElem_encodeCfg]
 
 omit _instDecidableEqQ _instDecidableEqG in
 /-- One machine step is one grammar derivation step on encodings. -/
@@ -1035,56 +900,25 @@ theorem derives_encodeCfg_step {w : List Γ} {c c' : LBAConfig Q Γ}
     (hl : c.tape.length = w.length) (hhead : c.head < c.tape.length) :
     Derives M.lbaGrammar (encodeCfg M w c) (encodeCfg M w c') := by
   obtain ⟨q', b', mv, hmem, rfl, hlegal⟩ := hstep
-  have hbnd : LBABoundary.ofHead c.head c.tape.length =
-      LBABoundary.ofHead c.head w.length := by rw [hl]
-  rw [hbnd] at hmem
-  have hlen' : (encodeCfg M w c).length = w.length := length_encodeCfg hl
-  have htape : (c.tape.set c.head b').length = c.tape.length := List.length_set
-  have hhead_w : c.head < w.length := by rw [← hl]; exact hhead
-  have hheadm1_w : c.head - 1 < w.length := by rw [← hl]; omega
+  rw [hl] at hmem hhead hlegal
+  have hlen : (encodeCfg M w c).length = w.length := length_encodeCfg hl
   cases mv with
   | stay =>
-    simp only [LBAMove.moveHead]
-    rw [encodeCfg_write_move hl hhead_w hhead_w, List.set_set, List.getElem?_set_self hhead,
-      Option.join_some]
-    apply derives_set_single (hi := by rw [hlen']; exact hhead_w)
-    rw [getElem_encodeCfg hl hhead_w (by rw [← hl]; exact hhead)]
-    simp only [ite_eq_left rfl]
-    exact mem_rule_sim_stay (q := c.state) (q' := q') (read := (c.tape[c.head]?).join)
-      (write := b') (orig := w[c.head]'hhead_w)
-      (bnd := LBABoundary.ofHead c.head w.length) hmem
+    rw [LBAMove.moveHead, encodeCfg_write_move hl hhead hhead, List.set_set]
+    refine derives_set_single (hlen ▸ hhead) ?_
+    simpa [getElem_encodeCfg hl hhead, hl, hhead] using mem_rule_sim_stay hmem
   | right =>
-    have hhead1 : c.head + 1 < c.tape.length := hlegal
-    have hhead1_w : c.head + 1 < w.length := by rw [← hl]; exact hlegal
-    simp only [LBAMove.moveHead]
-    rw [encodeCfg_write_move hl hhead_w hhead1_w,
-      List.getElem?_set_ne (show c.head ≠ c.head + 1 by omega)]
-    apply derives_set_two (hi := by rw [hlen']; omega)
-    rw [getElem_encodeCfg hl hhead_w (by rw [← hl]; exact hhead),
-      getElem_encodeCfg hl hhead_w (by rw [← hl]; exact hhead1)]
-    simp only [ite_eq_left rfl, ite_eq_right (show c.head + 1 ≠ c.head by omega)]
-    exact mem_rule_sim_right (q := c.state) (q' := q')
-      (read := (c.tape[c.head]?).join) (write := b') (orig := w[c.head]'hhead_w)
-      (orig₂ := w[c.head + 1]'hhead1_w) (cur₂ := ((c.tape[c.head + 1]?).join))
-      (bnd := LBABoundary.ofHead c.head w.length)
-      (bnd₂ := LBABoundary.ofHead (c.head + 1) w.length) hmem
+    have hright : c.head + 1 < w.length := hlegal
+    rw [LBAMove.moveHead, encodeCfg_write_move hl hhead hright]
+    refine derives_set_two (hlen ▸ hright) ?_
+    simpa [getElem_encodeCfg hl hhead, hhead, hright] using mem_rule_sim_right hmem
   | left =>
     obtain ⟨hpos, -⟩ := hlegal
-    have hhead1 : c.head - 1 < c.tape.length := by omega
     have hne : c.head ≠ c.head - 1 := by omega
-    simp only [LBAMove.moveHead]
-    rw [encodeCfg_write_move hl hhead_w hheadm1_w, List.getElem?_set_ne hne,
-      List.set_comm _ _ hne]
-    apply derives_set_two' (i := c.head - 1) (j := c.head)
-      (hi := by rw [hlen']; omega) (hj := by omega)
-    rw [getElem_encodeCfg hl hhead_w (by rw [← hl]; exact hhead1),
-      getElem_encodeCfg hl hhead_w (by rw [← hl]; exact hhead)]
-    simp only [ite_eq_right (show c.head - 1 ≠ c.head by omega), ite_eq_left rfl]
-    exact mem_rule_sim_left (q := c.state) (q' := q')
-      (read := (c.tape[c.head]?).join) (write := b') (orig := w[c.head]'hhead_w)
-      (orig₂ := w[c.head - 1]'hheadm1_w) (cur₂ := ((c.tape[c.head - 1]?).join))
-      (bnd := LBABoundary.ofHead c.head w.length)
-      (bnd₂ := LBABoundary.ofHead (c.head - 1) w.length) hmem
+    have hleft : c.head - 1 < w.length := by omega
+    rw [LBAMove.moveHead, encodeCfg_write_move hl hhead hleft, List.set_comm _ _ hne]
+    refine derives_set_two' (by omega) (by omega) ?_
+    simpa [getElem_encodeCfg hl hhead, hhead, hleft, hne, hne.symm] using mem_rule_sim_left hmem
 
 /-! ### Conversion and completeness -/
 
@@ -1097,13 +931,7 @@ private theorem encodeCellsAux_state_active {w : List Γ} {tape : List (Option �
   induction w generalizing tape h start with
   | nil => simp [encodeCellsAux] at hmem
   | cons a w ih =>
-    cases tape with
-    | nil => simp [encodeCellsAux] at hmem
-    | cons cur tape =>
-      rw [encodeCellsAux_cons_cons, List.mem_cons] at hmem
-      rcases hmem with rfl | hmem
-      · split_ifs <;> simp
-      · exact ih hmem
+    cases tape <;> grind [encodeCellsAux, encodeCellsAux_cons_cons]
 
 omit _instDecidableEqQ _instDecidableEqG _instFintypeQ _instFintypeG in
 /-- Every cell of an encoding has head state `none` or the given state. -/
@@ -1149,24 +977,11 @@ theorem derives_convert_cells :
   | nil => intro _; exact Cslib.Decidability.Rewriting.Derives.refl _
   | cons cell cells ih =>
     intro hcell
-    have hhead : (cell.2.2.1 = none ∨ cell.2.2.1 = some M.qAcc) ∧
-        cell.2.2.2.1 = true :=
-      hcell _ List.mem_cons_self
-    have htail : ∀ cell' ∈ cells,
-        (cell'.2.2.1 = none ∨ cell'.2.2.1 = some M.qAcc) ∧ cell'.2.2.2.1 = true :=
-      fun cell' hmem ↦ hcell _ (List.mem_cons_of_mem _ hmem)
     obtain ⟨a, cur, st, active, bnd⟩ := cell
-    obtain ⟨hst, hact⟩ := hhead
-    simp only [List.map_cons]
-    have hact' : active = true := hact
-    subst hact'
-    have hst' : st = none ∨ st = some M.qAcc := hst
-    have hstep : Derives M.lbaGrammar
-        [cellSym a cur st true bnd] [termSym a] := by
-      rcases hst' with rfl | rfl
-      · exact derives_singleton_cell (mem_rule_conv_none a cur bnd)
-      · exact derives_singleton_cell (mem_rule_conv_acc a cur bnd)
-    exact derives_append hstep (ih htail)
+    simp only [List.forall_mem_cons] at hcell
+    obtain ⟨⟨rfl | rfl, rfl⟩, htail⟩ := hcell
+    · exact derives_append (derives_singleton_cell (mem_rule_conv_none a cur bnd)) (ih htail)
+    · exact derives_append (derives_singleton_cell (mem_rule_conv_acc a cur bnd)) (ih htail)
 
 omit _instDecidableEqQ _instDecidableEqG in
 /-- Derivations along a run, keeping the tape length and head on the tape. -/
@@ -1174,18 +989,13 @@ theorem derives_encodeCfg_reflTransGen {w : List Γ} {c : LBAConfig Q Γ} (hw : 
     (h : Relation.ReflTransGen M.Step (M.initCfg w) c) :
     c.tape.length = w.length ∧ c.head < c.tape.length ∧
       Derives M.lbaGrammar (encodeCfg M w (M.initCfg w)) (encodeCfg M w c) := by
+  rw [← and_assoc]
+  refine ⟨reachable_tape_length hw h, ?_⟩
   induction h with
-  | refl =>
-    refine ⟨by simp [LinearBoundedAutomaton.initCfg], ?_, ?_⟩
-    · cases w with
-      | nil => contradiction
-      | cons a w => simp only [LinearBoundedAutomaton.initCfg]; exact Nat.zero_lt_succ _
-    · exact Cslib.Decidability.Rewriting.Derives.refl _
-  | tail _ hstep ih =>
-    obtain ⟨hl, hhead, hder⟩ := ih
-    refine ⟨(step_tape_length hstep).trans hl, ?_, ?_⟩
-    · exact step_head_lt hstep hhead
-    · exact derives_trans hder (derives_encodeCfg_step hstep hl hhead)
+  | refl => exact Cslib.Decidability.Rewriting.Derives.refl _
+  | tail hrun hstep ih =>
+    obtain ⟨hl, hhead⟩ := reachable_tape_length hw hrun
+    exact derives_trans ih (derives_encodeCfg_step hstep hl hhead)
 
 omit _instDecidableEqQ _instDecidableEqG in
 /-- **If the LBA accepts a nonempty word, the grammar derives it.** This is
@@ -1198,15 +1008,9 @@ theorem lba_accepts_implies_grammar_derives {w : List Γ} (hw : w ≠ [])
       (encodeCfg M w (M.initCfg w)) :=
     derives_trans (derives_start_genEncode w hw) (derives_gen_activate w)
   have hconv : Derives M.lbaGrammar (encodeCfg M w c) (w.map (termSym (Q := Q))) := by
-    have hconv' := derives_convert_cells (M := M)
-      (encodeCellsAux w c.tape (if c.head < w.length then some c.head else none) c.state
-        0 w.length) (fun _ hmem ↦ by simpa only [hstate] using encodeCellsAux_state_active hmem)
-    rw [map_orig_encodeCellsAux (by rw [hl] : w.length = c.tape.length)] at hconv'
-    exact hconv'
-  have hfinal : Derives M.lbaGrammar [startSym (Γ := Γ) (Q := Q)]
-      (w.map (termSym (Q := Q))) :=
-    derives_trans hgen (derives_trans hder hconv)
-  exact hfinal
+    rw [← map_orig_encodeCellsAux hl.symm]
+    exact derives_convert_cells _ fun _ hmem ↦ hstate ▸ encodeCellsAux_state_active hmem
+  exact derives_trans hgen (derives_trans hder hconv)
 
 end LinearBoundedAutomaton
 
