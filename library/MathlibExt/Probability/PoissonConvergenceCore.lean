@@ -134,13 +134,6 @@ private abbrev esymmSum {k : ℕ → ℕ} {n : ℕ} (q : Fin (k n) → ℝ) (j :
 /-- The `m`-th power sum of a row. -/
 private abbrev psumSum {k : ℕ → ℕ} {n : ℕ} (q : Fin (k n) → ℝ) (m : ℕ) : ℝ := ∑ i, (q i) ^ m
 
-/-- Elementary symmetric sums are nonnegative for nonnegative rows. -/
-private theorem esymmSum_nonneg {k : ℕ → ℕ} {n : ℕ} {q : Fin (k n) → ℝ}
-    (hp : ∀ i, 0 ≤ q i) (j : ℕ) : 0 ≤ esymmSum q j := by
-  apply Finset.sum_nonneg
-  intro A _
-  exact Finset.prod_nonneg (fun i _ => hp i)
-
 /-- Power sums are nonnegative for nonnegative rows. -/
 private theorem psumSum_nonneg {k : ℕ → ℕ} {n : ℕ} {q : Fin (k n) → ℝ}
     (hp : ∀ i, 0 ≤ q i) (m : ℕ) : 0 ≤ psumSum q m := by
