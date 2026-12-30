@@ -74,47 +74,24 @@ private lemma proj_sum (u : U) : ∑ k, proj u k = 1 := by
   ext i j; exact congrFun₂ (mem_unitaryGroup_iff.mp u.2) i j
 private lemma proj_pure (u : U) (i) : (MState.pure (ket u i)).m = proj u i := by ext j k; rfl
 /-- Express an observable in the specified basis. -/
-private abbrev coord (u : U) (X : O) := u.valᴴ * X * u.val
-private lemma unpack (u : U) (X : O) : u.val * coord u X * u.valᴴ = X := by
-  have uu : u.val * u.valᴴ = 1 := mem_unitaryGroup_iff.mp u.2
-  change u.val * (u.valᴴ * X * u.val) * u.valᴴ = X; simp only [← Matrix.mul_assoc]
-  rw [uu, Matrix.one_mul, Matrix.mul_assoc, uu, Matrix.mul_one]
-private lemma coord_prod (u : U) (X Y : O) : coord u (X * Y) = coord u X * coord u Y := by
-  have uu : u.val * u.valᴴ = 1 := mem_unitaryGroup_iff.mp u.2
-  dsimp only [coord]; simp only [Matrix.mul_assoc]
-  rw [← Matrix.mul_assoc u.val u.valᴴ, uu, Matrix.one_mul]
+private abbrev coord (u : U) := (Unitary.conjStarAlgAut ℂ O u).symm
 private lemma diag_comm (u : U) (X Y : O) (hx : (coord u X).IsDiag) (hy : (coord u Y).IsDiag) :
     Commute X Y := by
-  have hd : coord u X * coord u Y = coord u Y * coord u X := by
-    rw [← hx.diagonal_diag, ← hy.diagonal_diag,
-      diagonal_mul_diagonal, diagonal_mul_diagonal]
-    congr 1; ext i; exact mul_comm _ _
-  have h := congrArg (fun M ↦ u.val * M * u.valᴴ) hd
-  rwa [← coord_prod, ← coord_prod, unpack, unpack] at h
-private lemma in_eigen (X : O) (h : X.IsHermitian) :
-    coord h.eigenvectorUnitary X = diagonal (fun i ↦ (h.eigenvalues i : ℂ)) := by
-  let u := h.eigenvectorUnitary
-  have eq : X = u.val * diagonal (fun i ↦ (h.eigenvalues i : ℂ)) * u.valᴴ := h.spectral_theorem
-  change u.valᴴ * X * u.val = _; calc
-    _ = u.valᴴ * (u.val * diagonal (fun i ↦ (h.eigenvalues i : ℂ)) * u.valᴴ) * u.val :=
-      congrArg (coord u) eq
-    _ = _ := by
-      have h1 : u.valᴴ * u.val = 1 := mem_unitaryGroup_iff'.mp u.2
-      simp only [← Matrix.mul_assoc]; rw [h1, Matrix.one_mul, Matrix.mul_assoc, h1, Matrix.mul_one]
+  apply Commute.of_map (EquivLike.injective (coord u))
+  rw [← hx.diagonal_diag, ← hy.diagonal_diag]
+  exact commute_diagonal _ _
 private lemma equal_eigs (X : O) (h : X.IsHermitian) (same : h.eigenvalues 0 = h.eigenvalues 1) :
     X = (h.eigenvalues 0 : ℂ) • (1 : O) := by
-  let u := h.eigenvectorUnitary; have e := in_eigen X h
-  have eq : diagonal (fun i ↦ (h.eigenvalues i : ℂ)) = (h.eigenvalues 0 : ℂ) • (1 : O) := by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [same]
-  calc X = u.val * coord u X * u.valᴴ := (unpack u X).symm
-       _ = _ := by
-         rw [e, eq, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
-           show u.val * u.valᴴ = 1 from mem_unitaryGroup_iff.mp u.2]
+  apply EquivLike.injective (coord h.eigenvectorUnitary)
+  rw [map_smul, map_one, coord, Unitary.conjStarAlgAut_symm,
+    h.conjStarAlgAut_star_eigenvectorUnitary, Matrix.smul_one_eq_diagonal]
+  congr 1
+  funext i; fin_cases i <;> simp [same]
 private lemma common (S : O) (hs : S.IsHermitian) (diff : hs.eigenvalues 0 ≠ hs.eigenvalues 1)
     (Y : O) (c : Commute S Y) : (coord hs.eigenvectorUnitary Y).IsDiag := by
-  let u := hs.eigenvectorUnitary; let Z := coord u Y
-  have h := congrArg (coord u) c.eq
-  rw [coord_prod, coord_prod, in_eigen S hs] at h
+  let Z := coord hs.eigenvectorUnitary Y
+  have h := (c.map (Unitary.conjStarAlgAut ℂ O (star hs.eigenvectorUnitary))).eq
+  rw [hs.conjStarAlgAut_star_eigenvectorUnitary, ← Unitary.conjStarAlgAut_symm] at h
   intro i j ne; have e := congrFun₂ h i j
   change (diagonal (fun i ↦ (hs.eigenvalues i : ℂ)) * Z) i j =
     (Z * diagonal (fun i ↦ (hs.eigenvalues i : ℂ))) i j at e
@@ -123,22 +100,14 @@ private lemma common (S : O) (hs : S.IsHermitian) (diff : hs.eigenvalues 0 ≠ h
     exact_mod_cast (show hs.eigenvalues i ≠ hs.eigenvalues j by
       fin_cases i <;> fin_cases j <;> simp_all [Ne.symm diff])
   exact (mul_eq_mul_right_iff.mp e).resolve_left distinct
-private lemma pair_basis (X Y : O) (hx : X.IsHermitian) (hy : Y.IsHermitian) (c : Commute X Y) :
-    ∃ u : U, (coord u X).IsDiag ∧ (coord u Y).IsDiag := by
-  by_cases z : hx.eigenvalues 0 = hx.eigenvalues 1
-  · let u := hy.eigenvectorUnitary; refine ⟨u, ?_, by rw [in_eigen]; exact isDiag_diagonal _⟩
-    rw [equal_eigs X hx z]; change (u.valᴴ * (_ • 1) * u.val).IsDiag
-    rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
-      show u.valᴴ * u.val = 1 from mem_unitaryGroup_iff'.mp u.2]
-    exact isDiag_smul_one ..
-  · exact ⟨_, (in_eigen X hx) ▸ isDiag_diagonal _, common X hx z Y c⟩
-private lemma expand (u : U) (X : O) (h : (coord u X).IsDiag) :
-    X = ∑ k, coord u X k k • proj u k := by
-  calc X = u.val * diagonal (coord u X).diag * u.valᴴ := by rw [h.diagonal_diag, unpack]
-       _ = _ := by
-         ext i j
-         simp [Matrix.mul_apply, Matrix.sum_apply, proj, vecMulVec_apply,
-           conjTranspose_apply, Matrix.diag_apply, mul_comm, mul_left_comm, mul_assoc]; ring
+private lemma expand (u : U) (X : O) (z : Q → ℂ) :
+    coord u X = diagonal z ↔ X = ∑ k, z k • proj u k := by
+  rw [coord, StarAlgEquiv.symm_apply_eq]
+  refine iff_of_eq (congrArg (X = ·) ?_)
+  change u.val * diagonal z * u.valᴴ = _
+  ext i j
+  simp [Matrix.mul_apply, Matrix.sum_apply, proj, vecMulVec_apply,
+    conjTranspose_apply, mul_comm, mul_assoc]
 
 /-- **Classical on Bob's qubit.** One orthonormal basis on Bob decomposes the joint density
 state as positive, subnormalized Alice blocks tensored with the basis projectors. The block
@@ -168,16 +137,19 @@ private lemma preserves_of_pair {A : Type} [Fintype A] [DecidableEq A] (Λ : CPT
     ClassicalOnBob (((CPTPMap.id (dIn := A)).prod Λ) ρ) := by
   obtain ⟨u, R, hR, eq⟩ := hc; let X (i) := Λ.map (proj u i)
   have ps (i) : (X i).PosSemidef := (Λ (MState.pure (ket u i))).psd
-  obtain ⟨v, h0, h1⟩ := pair_basis _ _ (ps 0).1 (ps 1).1 (pairs u)
-  have hd (i : Q) : (coord v (X i)).IsDiag := by fin_cases i <;> assumption
+  let v := sharedEigenvectorUnitary (ps 0).1 (ps 1).1 (pairs u)
+  have hd (i : Q) : (coord v (X i)).IsDiag := by
+    fin_cases i
+    · exact SharedEigenbasis.star_shared_mul_A_mul_IsDiag (ps 0).1 (ps 1).1 (pairs u)
+    · exact SharedEigenbasis.star_shared_mul_B_mul_IsDiag (ps 0).1 (ps 1).1 (pairs u)
   -- Regroup the positive Alice blocks with the diagonal probabilities of Bob’s outputs.
   let a i k := ((coord v (X i)) k k).re
   have p i := (ps i).conjTranspose_mul_mul_same v.val
   have nn i k : 0 ≤ a i k := (Complex.nonneg_iff.mp ((p i).diag_nonneg (i := k))).1
   have part i : X i = ∑ k, (a i k : ℂ) • proj v k := by
-    rw [expand v (X i) (hd i)]
-    exact Finset.sum_congr rfl fun k _ ↦ by
-      rw [show (a i k : ℂ) = coord v (X i) k k from (p i).1.coe_re_apply_self k]
+    rw [← expand]
+    refine (hd i).diagonal_diag.symm.trans (congrArg diagonal ?_)
+    exact funext fun k ↦ ((p i).1.coe_re_apply_self k).symm
   have pp i k : ((a i k : ℂ) • R i).PosSemidef :=
     (hR i).smul (show (0 : ℂ) ≤ (a i k : ℂ) by exact_mod_cast nn i k)
   refine ⟨v, fun k ↦ ∑ i, (a i k : ℂ) • R i, fun k ↦ by
@@ -217,15 +189,6 @@ private lemma flag_slice (X : Q → O) (j : Q) :
   ext i k; fin_cases j <;>
     norm_num [Fin.sum_univ_two, submatrix_apply, kroneckerMap_apply, flag,
       MState.pure_apply, Ket.basis, Ket.apply, Complex.real_smul]
-private lemma weighted_diagonal (u : U) (z : Q → ℂ) :
-    (coord u (∑ i, z i • proj u i)).IsDiag := by
-  have e : ∑ i, z i • proj u i = u.val * diagonal z * u.valᴴ := by
-    ext i j; simp [Matrix.mul_apply, Matrix.sum_apply, proj, vecMulVec_apply,
-      conjTranspose_apply, mul_comm, mul_assoc]
-  rw [e]; change (u.valᴴ * (u.val * diagonal z * u.valᴴ) * u.val).IsDiag
-  have h1 : u.valᴴ * u.val = 1 := mem_unitaryGroup_iff'.mp u.2
-  simp only [← Matrix.mul_assoc]
-  rw [h1, Matrix.one_mul, Matrix.mul_assoc, h1, Matrix.mul_one]; exact isDiag_diagonal _
 private lemma read_flag (Λ : CPTPMap Q Q) (u : U)
     (out : ClassicalOnBob (((CPTPMap.id (dIn := Q)).prod Λ) (flaggedInput u))) :
     Commute (Λ.map (proj u 0)) (Λ.map (proj u 1)) := by
@@ -238,10 +201,10 @@ private lemma read_flag (Λ : CPTPMap Q Q) (u : U)
     rw [flag_slice] at h
     have b : (1 / 2 : ℂ) • Λ.map (proj u j) = ∑ k, A k j j • proj v k := by
       rw [h]; ext i l; simp [Matrix.sum_apply, submatrix_apply, kroneckerMap_apply, smul_eq_mul]
-    have c := weighted_diagonal v (fun k ↦ A k j j); rw [← b] at c
-    intro i k ne; have z := c ne
-    change (v.valᴴ * ((1 / 2 : ℂ) • Λ.map (proj u j)) * v.val) i k = 0 at z
-    rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_apply, smul_eq_mul] at z
+    rw [← expand, map_smul] at b
+    intro i k ne
+    have z := congrFun₂ b i k
+    rw [Matrix.smul_apply, smul_eq_mul, diagonal_apply_ne _ ne] at z
     exact (mul_eq_zero.mp z).resolve_left (by norm_num)
   exact diag_comm v _ _ (diag 0) (diag 1)
 
@@ -277,9 +240,8 @@ private lemma classify (Λ : CPTPMap Q Q)
   · right; refine ⟨herm.eigenvectorUnitary, fun σ ↦ common S herm z _ ?_⟩
     let u := σ.Hermitian.eigenvectorUnitary
     have dec : σ.m = ∑ i, (σ.Hermitian.eigenvalues i : ℂ) • proj u i := by
-      calc σ.m = ∑ i, coord u σ.m i i • proj u i :=
-             expand u _ ((in_eigen _ σ.Hermitian) ▸ isDiag_diagonal _)
-           _ = _ := by simp only [u, in_eigen, diagonal_apply_eq]
+      rw [← expand, coord, Unitary.conjStarAlgAut_symm]
+      exact σ.Hermitian.conjStarAlgAut_star_eigenvectorUnitary
     change Commute S (Λ.map σ.m); rw [dec, map_sum, Fin.sum_univ_two, map_smul, map_smul]
     exact ((comm u 0).smul_right _).add_right ((comm u 1).smul_right _)
 

@@ -13,6 +13,7 @@ public import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Algebra.Order.Star.Conjugate
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum.RealSqrt
+import QuantumInfo.ForMathlib.Matrix
 
 /-!
 # Singlet conversion with one repeater and two qubit links
@@ -92,39 +93,12 @@ This formulation is defined here. -/
 def smallerWeight (B : M) : ℝ :=
   least (Bᴴ * B) (Matrix.isHermitian_conjTranspose_mul_self B)
 
-private lemma ucong (U : Matrix.unitaryGroup Q ℂ) (X Y : M) :
-    U.val * X * U.valᴴ ≤ U.val * Y * U.valᴴ ↔ X ≤ Y := by
-  have h : IsUnit U.val := ⟨Unitary.toUnits U, rfl⟩
-  exact h.star_right_conjugate_le_conjugate
-
-private lemma scalarU (U : Matrix.unitaryGroup Q ℂ) (a : ℝ) :
-    U.val * sc a * U.valᴴ = sc a := by
-  rw [sc, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul,
-    show U.val * U.valᴴ = 1 from Matrix.mem_unitaryGroup_iff.mp U.property]
-
-private lemma scdiag (a : ℝ) : sc a = diagonal (fun _ : Q ↦ (a : ℂ)) := by
-  ext i j
-  by_cases h : i = j <;> simp [sc, h]
-
-private lemma diagOrd (f g : Q → ℝ) :
-    diagonal (fun i ↦ (f i : ℂ)) ≤ diagonal (fun i ↦ (g i : ℂ)) ↔ ∀ i, f i ≤ g i := by
-  rw [Matrix.le_iff, Matrix.diagonal_sub, Matrix.posSemidef_diagonal_iff]; simp
-
-private lemma vari (a : ℝ) {A : M} (h : A.IsHermitian) : sc a ≤ A ↔ a ≤ least A h := by
-  let U := h.eigenvectorUnitary
-  have e : A = U.val * Matrix.diagonal (fun i ↦ (h.eigenvalues i : ℂ)) * U.valᴴ :=
-    h.spectral_theorem
-  calc
-    sc a ≤ A ↔
-        U.val * sc a * U.valᴴ ≤
-          U.val * Matrix.diagonal (fun i ↦ (h.eigenvalues i : ℂ)) * U.valᴴ :=
-      by rw [scalarU, ← e]
-    _ ↔ _ := by
-      rw [ucong, scdiag, diagOrd]
-      simp [least, le_min_iff, Fin.forall_fin_two]
+private lemma le_smallerWeight_iff (B : M) (a : ℝ) : a ≤ smallerWeight B ↔ sc a ≤ Bᴴ * B := by
+  simpa only [smallerWeight, least, le_min_iff, Fin.forall_fin_two, sc, Complex.coe_smul] using
+    PosSemidef.smul_one_le_of_eigenvalues_iff (Matrix.isHermitian_conjTranspose_mul_self B) a
 
 private lemma lower (B : M) : sc (smallerWeight B) ≤ Bᴴ * B :=
-  (vari _ (Matrix.isHermitian_conjTranspose_mul_self B)).mpr le_rfl
+  (le_smallerWeight_iff B _).mp le_rfl
 
 private lemma smallnn (B : M) : 0 ≤ smallerWeight B :=
   le_min (B.posSemidef_conjTranspose_mul_self.eigenvalues_nonneg _)
@@ -136,8 +110,10 @@ private lemma leSame {A B : M} (h : A.IsHermitian) (k : B.IsHermitian)
   rw [(h.eigenvalues_eq_eigenvalues_iff k).mpr e]
 
 private lemma lowerL (B : M) : sc (smallerWeight B) ≤ B * Bᴴ := by
-  apply (vari _ (Matrix.isHermitian_mul_conjTranspose_self B)).mpr
-  exact le_of_eq (leSame _ _ (Matrix.charpoly_mul_comm Bᴴ B))
+  have e : smallerWeight Bᴴ = smallerWeight B := by
+    apply leSame
+    rw [Matrix.conjTranspose_conjTranspose, Matrix.charpoly_mul_comm]
+  simpa only [e, Matrix.conjTranspose_conjTranspose] using lower Bᴴ
 
 private lemma smallT (B : M) : smallerWeight Bᵀ = smallerWeight B := by
   apply leSame
@@ -191,7 +167,7 @@ private lemma normGram (z : ℂ) (T : M) :
 private lemma Lbound {B : M} {z : ℂ} (h : LeftSuccess B z) :
     Complex.normSq z ≤ smallerWeight B := by
   obtain ⟨K, hK, e⟩ := h
-  apply (vari _ (Matrix.isHermitian_conjTranspose_mul_self B)).mp
+  rw [le_smallerWeight_iff]
   have hh := star_left_conjugate_le_conjugate hK B
   calc
     sc (normSq z) = (K * B)ᴴ * (K * B) := by rw [e, normGram]; simp [sc]
@@ -216,7 +192,7 @@ private lemma possible {B : M} {z : ℂ} (hz : normSq z ≤ smallerWeight B) : L
     rw [isUnit_iff_ne_zero]; intro hb; apply detG
     rw [Matrix.det_mul, hb, mul_zero]
   refine ⟨z • B⁻¹, ?_, by rw [Matrix.smul_mul, Matrix.nonsing_inv_mul B dB]⟩
-  have hle := (vari (normSq z) h).mpr hz
+  have hle := (le_smallerWeight_iff B _).mp hz
   have c := star_left_conjugate_le_conjugate hle B⁻¹
   have eq : (B⁻¹)ᴴ * (Bᴴ * B) * B⁻¹ = 1 := by
     rw [← Matrix.mul_assoc, ← Matrix.conjTranspose_mul, Matrix.mul_nonsing_inv B dB,
@@ -544,8 +520,9 @@ lemma bell_smaller_weight {p q : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) (1 / 2))
   have eq (a : ℝ) :
     a ≤ smallerWeight (endpointBranch p q (bellVector k)) ↔
       a ≤ min (bellWeight p q k 0) (bellWeight p q k 1) := by
-    change a ≤ least _ _ ↔ _
-    rw [← vari, bGram hp hq, scdiag, diagOrd, le_min_iff, Fin.forall_fin_two]
+    rw [le_smallerWeight_iff, bGram hp hq, sc, Matrix.smul_one_eq_diagonal,
+      ← PosSemidef.diagonal_le_iff, Pi.le_def]
+    simp only [Complex.real_le_real, Fin.forall_fin_two, le_min_iff]
   exact le_antisymm ((eq _).mp le_rfl) ((eq _).mpr le_rfl)
 
 private lemma arithmetic {p q : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) (1 / 2))
