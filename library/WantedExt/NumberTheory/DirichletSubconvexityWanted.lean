@@ -12,20 +12,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
+public import MathlibExt.NumberTheory.DirichletSubconvexityDirichletSubconvexityExponentLeThreeSixteenths
 public import MathlibExt.NumberTheory.LSeries.DirichletSubconvexity
 
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.DirichletSubconvexity
-
-/-- **The Dirichlet subconvexity exponent is at most 3/16.** The conductor-aspect Dirichlet
-subconvexity exponent, an extended real number, is at most $3/16$.
-
-Source: teorth/optimizationproblems `constants/62b.md`, commit
-`2c1968cd520b60f1cf3cf50749f7285e800e4e15`, citing Burgess (1963) through
-Petrow--Young (2020). -/
-public theorem_wanted dirichletSubconvexityExponent_le_threeSixteenths :
-    dirichletSubconvexityExponent ≤ (((3 : ℝ) / 16 : ℝ) : EReal)
 
 /-- **Petrow–Young Weyl bound for central values.** The number $1/6$ is a central-value exponent
 on the set of cube-free levels, the natural numbers $q > 0$ such that $p^3$ does not divide $q$
