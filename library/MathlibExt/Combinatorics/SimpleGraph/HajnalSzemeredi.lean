@@ -276,128 +276,21 @@ private theorem hsMove {V C : Type*} [DecidableEq V] [DecidableEq C]
     (∀ u, u ≠ x → Function.update f x c u = f u) ∧
     ∀ d, (hsCls U (Function.update f x c) d).card + (if d = f x then 1 else 0) =
       (hsCls U f d).card + (if d = c then 1 else 0) := by
-  by_cases hcf : c = f x
-  · subst hcf
-    have hff : Function.update f x (f x) = f := by
-      funext u
-      by_cases hux : u = x
-      · rw [hux]
-        exact Function.update_self x (f x) f
-      · exact Function.update_of_ne hux (f x) f
-    simp only [hff]
-    exact ⟨hmaps, hproper, fun _ _ => trivial, fun _ => trivial⟩
-  · have hne : f x ≠ c := fun h => hcf h.symm
-    have hagree : ∀ u, u ≠ x → Function.update f x c u = f u :=
-      fun u hu => Function.update_of_ne hu c f
-    have hmaps' : hsMaps U K (Function.update f x c) := by
-      intro u hu
-      by_cases hux : u = x
-      · rw [hux, Function.update_self]
-        exact hc
-      · rw [Function.update_of_ne hux]
-        exact hmaps u hu
-    have hproper' : hsProper H U (Function.update f x c) := by
-      intro u hu v hv hadj hcon
-      by_cases hux : u = x
-      · by_cases hvx : v = x
-        · subst hux; subst hvx
-          exact absurd hadj H.irrefl
-        · have h1 : Function.update f x c u = c := by
-            rw [hux]
-            exact Function.update_self x c f
-          rw [h1, hagree v hvx] at hcon
-          have hadj' : H.Adj x v := by
-            rw [← hux]
-            exact hadj
-          exact hno v hv hcon.symm hadj'
-      · by_cases hvx : v = x
-        · have h2 : Function.update f x c v = c := by
-            rw [hvx]
-            exact Function.update_self x c f
-          rw [hagree u hux, h2] at hcon
-          have hadj' : H.Adj x u := by
-            rw [← hvx]
-            exact H.adj_symm hadj
-          exact hno u hu hcon hadj'
-        · rw [hagree u hux, hagree v hvx] at hcon
-          exact hproper u hu v hv hadj hcon
-    refine ⟨hmaps', hproper', hagree, ?_⟩
-    have hxnc : x ∉ hsCls U f c := by
-      rw [hsMem_cls]
-      exact fun ⟨_, hfxc⟩ => hne hfxc
-    have hxmem : x ∈ hsCls U f (f x) := by
-      rw [hsMem_cls]
-      exact ⟨hx, rfl⟩
-    have hcls_ins : hsCls U (Function.update f x c) c = insert x (hsCls U f c) := by
-      ext u
-      simp only [hsMem_cls, Finset.mem_insert]
-      constructor
-      · rintro ⟨huU, hud⟩
-        by_cases hux : u = x
-        · subst hux
-          exact Or.inl rfl
-        · rw [Function.update_of_ne hux] at hud
-          exact Or.inr ⟨huU, hud⟩
-      · rintro (rfl | ⟨huU, hud⟩)
-        · exact ⟨hx, Function.update_self u c f⟩
-        · refine ⟨huU, ?_⟩
-          by_cases hux : u = x
-          · subst hux
-            rw [Function.update_self]
-          · rw [Function.update_of_ne hux]
-            exact hud
-    have hcls_erase : hsCls U (Function.update f x c) (f x) =
-        (hsCls U f (f x)).erase x := by
-      ext u
-      simp only [hsMem_cls, Finset.mem_erase]
-      constructor
-      · rintro ⟨huU, hud⟩
-        have hux : u ≠ x := by
-          rintro rfl
-          rw [Function.update_self] at hud
-          exact hne hud.symm
-        rw [Function.update_of_ne hux] at hud
-        exact ⟨hux, huU, hud⟩
-      · rintro ⟨hux, huU, hud⟩
-        refine ⟨huU, ?_⟩
-        by_cases hux' : u = x
-        · exact (hux hux').elim
-        · rw [Function.update_of_ne hux']
-          exact hud
-    have hcls_eq : ∀ d, d ≠ c → d ≠ f x →
-        hsCls U (Function.update f x c) d = hsCls U f d := by
-      intro d hdc hdfx
-      ext u
-      simp only [hsMem_cls]
-      constructor
-      · rintro ⟨huU, hud⟩
-        by_cases hux : u = x
-        · subst hux
-          rw [Function.update_self] at hud
-          exact (hdc hud.symm).elim
-        · rw [Function.update_of_ne hux] at hud
-          exact ⟨huU, hud⟩
-      · rintro ⟨huU, hud⟩
-        refine ⟨huU, ?_⟩
-        by_cases hux : u = x
-        · subst hux
-          rw [Function.update_self]
-          exact (hdfx hud.symm).elim
-        · rw [Function.update_of_ne hux]
-          exact hud
-    intro d
-    by_cases hdc : d = c
-    · subst hdc
-      rw [hcls_ins, Finset.card_insert_of_notMem hxnc, ite_eq_right hcf,
-        ite_eq_left rfl]
-    · by_cases hdfx : d = f x
-      · subst hdfx
-        have hpos : 0 < (hsCls U f (f x)).card :=
-          Finset.card_pos.mpr ⟨x, hxmem⟩
-        rw [hcls_erase, Finset.card_erase_of_mem hxmem, ite_eq_left rfl,
-          ite_eq_right hne]
-        omega
-      · rw [hcls_eq d hdc hdfx, ite_eq_right hdfx, ite_eq_right hdc]
+  refine ⟨fun u hu => ?_, fun u hu v hv hadj => ?_, fun u hu => Function.update_of_ne hu c f,
+    fun d => ?_⟩
+  · grind [hsMaps]
+  · have hadj' := hadj.symm
+    have hp := hproper u hu v hv hadj
+    grind [H.irrefl]
+  · have key (g : V → C) : (hsCls U g d).card =
+        ((U.erase x).filter (g · = d)).card + if d = g x then 1 else 0 := by
+      rw [hsCls, ← Finset.insert_erase hx, Finset.filter_insert]
+      split_ifs <;> simp_all
+    have hrest : (U.erase x).filter (Function.update f x c · = d) =
+        (U.erase x).filter (f · = d) :=
+      Finset.filter_congr fun u hu => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hu)]
+    rw [key, key, hrest, Function.update_self]
+    omega
 
 /-- Kempe-style recoloring along a path in the auxiliary digraph. -/
 private theorem hsShiftPath {V C : Type*} [DecidableEq V] [DecidableEq C]
@@ -1422,24 +1315,11 @@ private theorem hsCase2 {V C : Type*} [DecidableEq V] [DecidableEq C]
     rw [ite_eq_right hxw, ite_eq_right hxy, ite_eq_right hxB]
   have hmaps' : hsMaps U K f' := by
     intro u huU
-    by_cases huw : u = w
-    · rw [huw, e_w]
-      exact hγK
-    · by_cases huy : u = y
-      · rw [huy, e_y]
-        exact ((hsMem_reach H U K f α₀ (f w)).mp hωA).1
-      · by_cases huB : u ∈
-          (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y
-        · rw [e_B u huB huw huy]
-          exact (Finset.mem_sdiff.mp (hmapsG u huB)).1
-        · rw [e_A u huw huy huB]
-          exact hmaps u huU
+    grind [hsMaps, hsMem_reach]
   have hwB : w ∉ (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y := by
     intro h
     exact (Finset.mem_sdiff.mp ((Finset.mem_filter.mp
       (Finset.erase_subset y _ h)).2)).2 hωA
-  have hyB' : y ∉ (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y :=
-    Finset.notMem_erase y _
   have outA : ∀ x ∈ U, x ≠ y →
       x ∉ (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y →
       f x ∈ hsReachSet H U K f α₀ := by
@@ -1452,97 +1332,8 @@ private theorem hsCase2 {V C : Type*} [DecidableEq V] [DecidableEq C]
       ⟨hxU, Finset.mem_sdiff.mpr ⟨hmaps x hxU, hcon⟩⟩)
   have hproper' : hsProper H U f' := by
     intro u huU v hvU hadj hcon
-    have vw : v = w ∨ v ≠ w := eq_or_ne v w
-    have vy : v = y ∨ v ≠ y := eq_or_ne v y
-    have vB : v ∈ (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y ∨
-        v ∉ (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y := by
-      by_cases h : v ∈ ((U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase
-          y) <;>
-        [exact Or.inl h; exact Or.inr h]
-    by_cases huw : u = w
-    · by_cases huy : u = y
-      · exfalso; rw [huy] at huw; exact hyw huw
-      · by_cases huB : u ∈
-            (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y
-        · exfalso; rw [huw] at huB; exact hwB huB
-        · rw [huw, e_w] at hcon
-          rcases vw with rfl | hvw
-          · rw [e_w] at hcon
-            rw [huw] at hadj
-            exact absurd hadj H.irrefl
-          · rcases vy with rfl | hvy
-            · rw [e_y] at hcon
-              rw [hcon] at hγB
-              exact (Finset.mem_sdiff.mp hγB).2 hωA
-            · rcases vB with hvB | hvB
-              · rw [e_B v hvB hvw hvy] at hcon
-                have hmem : v ∈ hsNbr H
-                    ((U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase
-                      y) w := (hsMem_nbr H _ _ _).mpr
-                  ⟨hvB, by rw [huw] at hadj; exact hadj⟩
-                exact hγmiss' v hmem hcon.symm
-              · rw [e_A v hvw hvy hvB] at hcon
-                rw [hcon] at hγB
-                exact (Finset.mem_sdiff.mp hγB).2 (outA v hvU hvy hvB)
-    · by_cases huy : u = y
-      · by_cases huB : u ∈
-            (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y
-        · exfalso; rw [huy] at huB; exact hyB' huB
-        · rw [huy, e_y] at hcon
-          rcases vw with rfl | hvw
-          · rw [e_w] at hcon
-            rw [hcon] at hωA
-            exact (Finset.mem_sdiff.mp hγB).2 hωA
-          · rcases vy with rfl | hvy
-            · rw [huy] at hadj
-              exact absurd hadj H.irrefl
-            · rcases vB with hvB | hvB
-              · rw [e_B v hvB hvw hvy] at hcon
-                rw [hcon] at hωA
-                exact (Finset.mem_sdiff.mp (hmapsG v hvB)).2 hωA
-              · rw [e_A v hvw hvy hvB] at hcon
-                have hvcls : v ∈ hsCls U f (f w) :=
-                  (hsMem_cls U f (f w) v).mpr ⟨hvU, hcon.symm⟩
-                rw [huy] at hadj
-                exact hvw (hsoloy.2 v hvcls hadj)
-      · by_cases huB : u ∈
-            (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y
-        · rcases vw with rfl | hvw
-          · rw [e_B u huB huw huy, e_w] at hcon
-            have hmem : u ∈ hsNbr H
-                ((U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y)
-                v := (hsMem_nbr H _ _ _).mpr ⟨huB, H.adj_symm hadj⟩
-            exact hγmiss' u hmem hcon
-          · rcases vy with rfl | hvy
-            · rw [e_B u huB huw huy, e_y] at hcon
-              rw [← hcon] at hωA
-              exact (Finset.mem_sdiff.mp (hmapsG u huB)).2 hωA
-            · rcases vB with hvB | hvB
-              · rw [e_B u huB huw huy, e_B v hvB hvw hvy] at hcon
-                exact hproperG u huB v hvB hadj hcon
-              · rw [e_B u huB huw huy, e_A v hvw hvy hvB] at hcon
-                have hfvA := outA v hvU hvy hvB
-                have hgBu := hmapsG u huB
-                rw [hcon] at hgBu
-                exact (Finset.mem_sdiff.mp hgBu).2 hfvA
-        · have hfuA2 := outA u huU huy huB
-          rw [e_A u huw huy huB] at hcon
-          rcases vw with rfl | hvw
-          · rw [e_w] at hcon
-            rw [← hcon] at hγB
-            exact (Finset.mem_sdiff.mp hγB).2 hfuA2
-          · rcases vy with rfl | hvy
-            · rw [e_y] at hcon
-              have hucls : u ∈ hsCls U f (f w) :=
-                (hsMem_cls U f (f w) u).mpr ⟨huU, hcon⟩
-              exact huw (hsoloy.2 u hucls (H.adj_symm hadj))
-            · rcases vB with hvB | hvB
-              · rw [e_B v hvB hvw hvy] at hcon
-                have hgBv := hmapsG v hvB
-                rw [← hcon] at hgBv
-                exact (Finset.mem_sdiff.mp hgBv).2 hfuA2
-              · rw [e_A v hvw hvy hvB] at hcon
-                exact hproper u huU v hvU hadj hcon
+    have hadj' := hadj.symm
+    grind [hsProper, hsMaps, hsMem_cls, hsMem_nbr]
   have hωK : f w ∈ K := ((hsMem_reach H U K f α₀ (f w)).mp hωA).1
   have hαA : α₀ ∈ hsReachSet H U K f α₀ :=
     (hsMem_reach H U K f α₀ α₀).mpr ⟨hnear.1, Relation.ReflTransGen.refl⟩
