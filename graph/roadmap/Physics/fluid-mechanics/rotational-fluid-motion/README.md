@@ -23,3 +23,4 @@ Circulation and vorticity connect the motion of material loops to the stability 
 - [Biot–Savart law for velocity recovery from vorticity in three dimensions](biot-savart-velocity-from-vorticity.md)
 - [Complex velocity potential for steady two-dimensional irrotational incompressible flow](complex-velocity-potential-for-planar-irrotational-flow.md)
 - [Point vortices, vortex patches and vortex rings](point-vortices-vortex-patches-and-vortex-rings/README.md)
+- [Axisymmetric modes of the swirling-flow boundary-value problem are neutral when the Rayleigh discriminant is nonnegative](neutral-axisymmetric-modes-of-a-swirling-flow.md)
