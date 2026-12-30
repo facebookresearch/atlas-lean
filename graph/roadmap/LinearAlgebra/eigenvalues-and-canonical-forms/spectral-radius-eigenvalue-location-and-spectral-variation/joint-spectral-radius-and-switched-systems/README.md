@@ -21,6 +21,8 @@ Stability of switched linear systems, the joint spectral radius of finite sets o
 - [Fourth-order growth for projected rotations](fourth-order-growth-for-projected-rotations.md)
 - [Alternating joint spectral radius in Kozyakin's family](alternating-joint-spectral-radius-in-kozyakins-family.md)
 - [Semialgebraic subsets of the real line](semialgebraic-subsets-of-the-real-line.md)
+- [A polynomial lift of Kozyakin's matrix pair](polynomial-lift-of-kozyakins-matrix-pair.md)
+- [A parameter test for Kozyakin's matrix pair](parameter-test-for-kozyakins-matrix-pair.md)
 - [Kozyakin's family is a semialgebraic curve of matrix pairs](kozyakins-family-is-a-semialgebraic-curve.md)
 - [Stable planar matrix pairs are not a semialgebraic set](stable-planar-matrix-pairs-are-not-semialgebraic.md)
 - [No uniform Lyapunov complexity bound for pairs of planar matrices](unbounded-lyapunov-complexity-for-planar-pairs.md)

@@ -27,18 +27,18 @@ is a [semialgebraic set](../../../../AlgebraicGeometry/varieties-and-projective-
 ## Depends on
 
 - [Semialgebraic set](../../../../AlgebraicGeometry/varieties-and-projective-geometry/real-algebraic-geometry/semialgebraic-sets/is-semialgebraic.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 
+- [A polynomial lift of Kozyakin's matrix pair](polynomial-lift-of-kozyakins-matrix-pair.md)
+- [A parameter test for Kozyakin's matrix pair](parameter-test-for-kozyakins-matrix-pair.md)
 - [Has Semialgebraic Projections](../../../../AlgebraicGeometry/varieties-and-projective-geometry/real-algebraic-geometry/semialgebraic-sets/has-semialgebraic-projections.md), over the real numbers
+- [Coordinate images of semialgebraic sets](../../../../AlgebraicGeometry/varieties-and-projective-geometry/real-algebraic-geometry/semialgebraic-projection/image-comp.md)
 
 ## Expansion
 
-A good expansion:
-
-- checks the two matrices against the proof of Theorem 3 of Ahmadi and Jungers, cited below;
-- gives a page to the semialgebraic set of the points $(t, c, A, B)$ with $t \in E$, $c \ge 0$, $c^2 = 1 - t^2$ and $(A, B) = (A_1(t), A_2(t))$, whose projection forgetting $c$ is the graph;
-- gives a page to the preimage statement, by intersecting the graph with $\mathbb R \times X$ and projecting to $t$.
+Project the lift along $c$ and use its unique fibre over each allowed parameter. Compare both matrix formulas with the proof of Theorem 3, in particular the factor $2$ when clearing the first denominator. Check the real projection theorem for the parameter test.
 
 ## Sources
 
