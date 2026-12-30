@@ -181,6 +181,17 @@ private theorem winProb_map_not (G : PMF Bool) : winProb (G.map not) = 1 - winPr
   rw [← toReal_apply_false, winProb, PMF.map_apply, tsum_fintype, Fintype.sum_bool]
   simp
 
+-- Sample the reduction's extra coins before the key and the original adversary's coins.
+private theorem bind_extraCoins_first {I Ω : Type*} (gen : PMF K) (coins : PMF R) (extra : PMF I)
+    (pack : R → I → Ω) (play : K → Ω → PMF α) :
+    (gen.bind fun k => (coins.bind fun r => extra.map (pack r)).bind (play k)) =
+      extra.bind fun i => gen.bind fun k => coins.bind fun r => play k (pack r i) := by
+  rw [PMF.bind_comm extra]
+  congr 1
+  funext k
+  rw [PMF.bind_comm extra, PMF.bind_bind]
+  simp only [PMF.bind_map, Function.comp_def]
+
 /-! ### The reduction from repeated ciphertexts -/
 
 namespace RepeatAdversary
@@ -277,48 +288,15 @@ theorem evalPMF_pairRun_right (O : M → PMF C) (D : C → Option M)
 theorem repeatGame_eq_map [Fintype M] [Inhabited M] (S : SymmEncScheme M K C)
     (A : RepeatAdversary M C R) (q : ℕ) :
     repeatGame S A = (lrCpaExp S (A.toLRCPA q) false).map not := by
-  unfold repeatGame lrCpaExp
-  rw [PMF.map_bind]
-  congr 1
-  funext k
-  rw [toLRCPA, PMF.bind_bind, PMF.map_bind]
-  congr 1
-  funext r
-  rw [PMF.bind_map]
-  have hE : ∀ f : Fin q → M,
-      ((fun ω : R × (ℕ → M) => evalPMF (fun m : M × M => S.enc k (pick m false))
-          (pairRun ω.2 0 [] (A.run ω.1))) ∘
-        fun f : Fin q → M => (r, fun j => if h : j < q then f ⟨j, h⟩ else default)) f =
-        (evalLog (S.enc k) (A.run r)).map fun p => decide (p.2.map Prod.snd).Nodup := by
-    intro f
-    simp only [Function.comp_apply, pick_false]
-    rw [evalPMF_pairRun_left]
-    simp
-  rw [show ((fun ω : R × (ℕ → M) => evalPMF (fun m : M × M => S.enc k (pick m false))
-          (pairRun ω.2 0 [] (A.run ω.1))) ∘
-        fun f : Fin q → M => (r, fun j => if h : j < q then f ⟨j, h⟩ else default)) =
-      fun _ => (evalLog (S.enc k) (A.run r)).map fun p => decide (p.2.map Prod.snd).Nodup from
-      funext hE, PMF.bind_const, PMF.map_comp]
-  rfl
+  rw [lrCpaExp, toLRCPA, bind_extraCoins_first]
+  simp only [pick_false, evalPMF_pairRun_left, List.nil_append, PMF.bind_const, PMF.map_bind,
+    PMF.map_comp, Function.comp_def, repeatGame]
 
 -- In Experiment `1` the reduction outputs `0` only if two of its uniform messages coincide.
 theorem lrCpaExp_toLRCPA_true_false_le [Fintype M] [Inhabited M] (S : SymmEncScheme M K C)
     (hS : S.Correct) {A : RepeatAdversary M C R} {q : ℕ} (hA : A.QueryBounded q) :
     lrCpaExp S (A.toLRCPA q) true false ≤ Cslib.Crypto.Birthday.collisionGame M q true := by
-  have hswap : lrCpaExp S (A.toLRCPA q) true = (U (Fin q → M)).bind fun f =>
-      S.gen.bind fun k => A.coins.bind fun r =>
-        evalPMF (fun m : M × M => S.enc k (pick m true))
-          (pairRun (fun j => if h : j < q then f ⟨j, h⟩ else default) 0 [] (A.run r)) := by
-    rw [PMF.bind_comm]
-    unfold lrCpaExp
-    congr 1
-    funext k
-    rw [PMF.bind_comm, toLRCPA, PMF.bind_bind]
-    congr 1
-    funext r
-    rw [PMF.bind_map]
-    rfl
-  rw [hswap]
+  rw [lrCpaExp, toLRCPA, bind_extraCoins_first]
   unfold Cslib.Crypto.Birthday.collisionGame
   refine bind_apply_false_le _ _ _ fun f _ hf => ?_
   rw [PMF.apply_eq_zero_iff, PMF.mem_support_bind_iff]
@@ -441,8 +419,10 @@ theorem evalPMF_splitAt [Inhabited M] (O : M → PMF C) (b : Bool) {i : ℕ} :
     rw [splitAt, evalPMF_pure', PMF.pure_bind, hybridQueries, evalPMF_pure']
     exact PMF.bind_const _ _
   | j, .liftBind m k, h => by
+    have hcut : i ≤ (if b then i + 1 else i) ∧ (if b then i + 1 else i) ≤ i + 1 := by
+      cases b <;> simp
     by_cases hj : j < i
-    · rw [splitAt, ite_eq_left hj, hybridQueries, ite_eq_left (by split <;> omega),
+    · rw [splitAt, ite_eq_left hj, hybridQueries, ite_eq_left (hj.trans_le hcut.1),
         evalPMF_liftBind, evalPMF_liftBind, PMF.bind_bind]
       congr 1
       funext c
@@ -450,17 +430,9 @@ theorem evalPMF_splitAt [Inhabited M] (O : M → PMF C) (b : Bool) {i : ℕ} :
     · obtain rfl : j = i := by omega
       rw [splitAt, ite_eq_right hj, evalPMF_pure', PMF.pure_bind, hybridQueries,
         evalPMF_liftBind]
-      cases b with
-      | false =>
-        simp only [pick_false, Bool.false_eq_true, ↓reduceIte, lt_irrefl]
-        congr 1
-        funext c
-        rw [hybridQueries_of_le (k c) (Nat.le_succ j)]
-      | true =>
-        simp only [pick_true, ↓reduceIte, Nat.lt_succ_self]
-        congr 1
-        funext c
-        rw [hybridQueries_of_le (k c) le_rfl]
+      have hpick : (if j < (if b then j + 1 else j) then m.2 else m.1) = pick m b := by
+        cases b <;> simp
+      simp only [hpick, hybridQueries_of_le _ hcut.2]
 
 -- The hybrid reduction makes at most as many oracle queries as the adversary.
 theorem isQueryBounded_leftQueries : ∀ {n : ℕ} {c : OracleComp (M × M) C α},
@@ -494,49 +466,30 @@ noncomputable def hybridExp (S : SymmEncScheme M K C) (B : LRCPAAdversary M C R)
     PMF Bool :=
   S.gen.bind fun k => B.coins.bind fun r => evalPMF (S.enc k) (hybridQueries s 0 (B.run r))
 
+private theorem hybridExp_eq_lrCpaExp (S : SymmEncScheme M K C) {B : LRCPAAdversary M C R}
+    {s : ℕ} {b : Bool} (h : ∀ (O : M → PMF C) r, evalPMF O (hybridQueries s 0 (B.run r)) =
+      evalPMF (fun m : M × M => O (pick m b)) (B.run r)) :
+    hybridExp S B s = lrCpaExp S B b := by
+  simp only [hybridExp, lrCpaExp, h]
+
 theorem hybridExp_zero (S : SymmEncScheme M K C) (B : LRCPAAdversary M C R) :
     hybridExp S B 0 = lrCpaExp S B false := by
-  unfold hybridExp lrCpaExp
-  congr 1
-  funext k
-  congr 1
-  funext r
-  rw [hybridQueries_of_le _ le_rfl, evalPMF_leftQueries]
-  rfl
+  refine hybridExp_eq_lrCpaExp S fun O r => ?_
+  rw [hybridQueries_of_le _ le_rfl]
+  exact evalPMF_leftQueries O (B.run r)
 
 theorem hybridExp_of_queryBounded (S : SymmEncScheme M K C) {B : LRCPAAdversary M C R} {q : ℕ}
     (hB : B.QueryBounded q) {t : ℕ} (hqt : q ≤ t) : hybridExp S B t = lrCpaExp S B true := by
-  unfold hybridExp lrCpaExp
-  congr 1
-  funext k
-  congr 1
-  funext r
-  rw [evalPMF_hybridQueries_of_isQueryBounded _ (hB r) (by omega)]
-  rfl
+  exact hybridExp_eq_lrCpaExp S fun O r =>
+    evalPMF_hybridQueries_of_isQueryBounded O (hB r) (by simpa only [Nat.zero_add] using hqt)
 
 -- With challenge bit `b`, the CPA experiment of the hybrid reduction averages the hybrid
 -- experiments `i + 1` (for `b = true`) or `i` (for `b = false`) over a uniform index `i < t`.
 theorem cpaExp_toCPA [Inhabited M] (S : SymmEncScheme M K C) (B : LRCPAAdversary M C R) (t : ℕ)
     [NeZero t] (b : Bool) :
     cpaExp S (B.toCPA t) b = (U (Fin t)).bind fun i => hybridExp S B (if b then i + 1 else i) := by
-  have hcomm : ((U (Fin t)).bind fun i => hybridExp S B (if b then i + 1 else i)) =
-      S.gen.bind fun k => B.coins.bind fun r => (U (Fin t)).bind fun i =>
-        evalPMF (S.enc k) (hybridQueries (if b then (i : ℕ) + 1 else i) 0 (B.run r)) := by
-    unfold hybridExp
-    rw [PMF.bind_comm]
-    congr 1
-    funext k
-    rw [PMF.bind_comm]
-  rw [hcomm]
-  unfold cpaExp
-  congr 1
-  funext k
-  rw [toCPA, PMF.bind_bind]
-  congr 1
-  funext r
-  rw [PMF.bind_map]
-  refine congrArg (PMF.bind _) (funext fun i => ?_)
-  exact evalPMF_splitAt (S.enc k) b (B.run r) (Nat.zero_le _)
+  rw [cpaExp, toCPA, bind_extraCoins_first]
+  simp only [hybridExp, evalPMF_splitAt _ _ _ (Nat.zero_le _)]
 
 -- The hybrid argument, exactly: for an adversary making at most `q ≤ t` queries, its
 -- multi-challenge advantage is `2 t` times the CPA advantage of the hybrid reduction.
