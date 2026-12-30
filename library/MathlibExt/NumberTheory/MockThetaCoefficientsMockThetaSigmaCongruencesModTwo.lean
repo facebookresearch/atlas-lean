@@ -59,24 +59,16 @@ private noncomputable def pochhammer (a d n : ℕ) : 𝕊 :=
 private noncomputable def tail (a d : ℕ) : 𝕊 :=
   ∏' k : ℕ, factor (a + d * k)
 
-private noncomputable def reciprocal (F : 𝕊) : 𝕊 := invOfUnit F 1
+private noncomputable def reciprocal (F : 𝕊) : 𝕊 := F⁻¹
 
 private theorem mul_reciprocal {F : 𝕊} (hF : constantCoeff F = 1) :
-    F * reciprocal F = 1 := mul_invOfUnit F 1 hF
+    F * reciprocal F = 1 := PowerSeries.mul_inv_cancel F (by simp [hF])
 
-private theorem reciprocal_mul {F G : 𝕊} (hF : constantCoeff F = 1)
-    (hG : constantCoeff G = 1) :
-    reciprocal (F * G) = reciprocal F * reciprocal G := by
-  have hne : F * G ≠ 0 := by
-    intro h
-    have hc := congrArg (constantCoeff (R := 𝔽)) h
-    simp [hF, hG] at hc
-  apply mul_left_cancel₀ hne
-  calc
-    _ = 1 := mul_reciprocal (by simp [hF, hG])
-    _ = (F * reciprocal F) * (G * reciprocal G) := by
-      rw [mul_reciprocal hF, mul_reciprocal hG, one_mul]
-    _ = _ := by ring
+private theorem eq_reciprocal {F G : 𝕊} (hF : constantCoeff F = 1) (h : G * F = 1) :
+    G = reciprocal F := (PowerSeries.eq_inv_iff_mul_eq_one (by simp [hF])).2 h
+
+private theorem reciprocal_mul (F G : 𝕊) : reciprocal (F * G) = reciprocal F * reciprocal G :=
+  (PowerSeries.mul_inv_rev F G).trans (mul_comm _ _)
 
 private theorem constantCoeff_factor {a : ℕ} (ha : a ≠ 0) :
     constantCoeff (factor a) = 1 := by
@@ -219,30 +211,28 @@ private theorem factor_sq (a : ℕ) : factor a ^ 2 = factor (2 * a) := by
 private noncomputable def invP (d n : ℕ) : 𝕊 := reciprocal (pochhammer d d n)
 
 private theorem invP_zero (d : ℕ) : invP d 0 = 1 := by
-  have h : constantCoeff (pochhammer d d 0) = 1 := by simp [pochhammer]
-  simpa [invP, pochhammer] using mul_reciprocal h
+  simp [invP, reciprocal, pochhammer]
 
 private theorem factor_mul_invP (d n : ℕ) (hd : 0 < d) :
     factor (d * (n + 1)) * invP d (n + 1) = invP d n := by
   have h : d + d * n = d * (n + 1) := by ring
-  rw [invP, factor_succ_pochhammer, h, reciprocal_mul (constantCoeff_pochhammer hd d n)
-    (constantCoeff_factor (by positivity)), mul_left_comm, mul_reciprocal
-    (constantCoeff_factor (by positivity)), mul_one]
-  rfl
+  rw [invP, factor_succ_pochhammer, h, reciprocal_mul, mul_left_comm, mul_reciprocal
+    (constantCoeff_factor (by positivity)), mul_one, invP]
 
-private theorem tendsto_arithmetic (a d : ℕ) (hd : 0 < d) :
-    Tendsto (fun n : ℕ => a + d * n) atTop atTop :=
-  tendsto_atTop_atTop.mpr fun n => ⟨n, fun m hm => by nlinarith⟩
+private theorem tendsto_weighted_arithmetic (c : ℕ → 𝕊) (t : ℕ) {d : ℕ} (hd : 0 < d) :
+    Tendsto (fun n => weighted c (t + d * n)) atTop (𝓝 (c 0)) :=
+  (tendsto_weighted c).comp (tendsto_atTop_atTop.mpr fun n => ⟨n, fun m hm => by nlinarith⟩)
+
+private theorem choose_two_succ (n : ℕ) : (n + 1).choose 2 = n.choose 2 + n := by
+  rw [Nat.choose_succ_succ', Nat.choose_one_right, Nat.add_comm]
 
 private theorem euler_sum {t d : ℕ} (ht : 0 < t) (hd : 0 < d) :
     weighted (fun n => X ^ (d * n.choose 2) * invP d n) t = tail t d := by
   let c (n : ℕ) : 𝕊 := X ^ (d * n.choose 2) * invP d n
   have ht' (n : ℕ) : 0 < t + d * n := by omega
   have hs (n : ℕ) : factor (d * (n + 1)) * c (n + 1) = X ^ (d * n) * c n := by
-    have he : (n + 1).choose 2 = n.choose 2 + n := by
-      simp [Nat.choose_succ_succ, Nat.choose_one_right, Nat.add_comm]
     dsimp only [c]
-    rw [he, Nat.mul_add d (n.choose 2) n, pow_add]
+    rw [choose_two_succ, Nat.mul_add d (n.choose 2) n, pow_add]
     calc
       _ = X ^ (d * n.choose 2) * X ^ (d * n) *
           (factor (d * (n + 1)) * invP d (n + 1)) := by ring
@@ -258,10 +248,16 @@ private theorem euler_sum {t d : ℕ} (ht : 0 < t) (hd : 0 < d) :
     rw [factor]
     linear_combination h + X ^ a * add_self_series (weighted c (a + d))
   have hc : c 0 = 1 := by simp [c, invP_zero]
-  have hl := (tendsto_weighted c).comp (tendsto_arithmetic t d hd)
+  have hl := tendsto_weighted_arithmetic c t hd
   rw [hc] at hl
   simpa [c] using (tail_unique (G := fun n => weighted c (t + d * n)) hd
     (fun n => by rw [hr _ (ht' n)]; congr 2; ring) hl)
+
+private theorem tendsto_tail {t d : ℕ} (ht : 0 < t) (hd : 0 < d) :
+    Tendsto (fun n => tail (t + d * n) d) atTop (𝓝 1) := by
+  have hc : X ^ (d * Nat.choose 0 2) * invP d 0 = 1 := by simp [invP_zero]
+  exact hc ▸ (tendsto_weighted_arithmetic (fun n => X ^ (d * n.choose 2) * invP d n) t hd).congr
+    fun n => euler_sum (by omega) hd
 
 private theorem qbinomial {a t d : ℕ} (ht : 0 < t) (hd : 0 < d) :
     weighted (fun n => pochhammer a d n * invP d n) t * tail t d = tail (t + a) d := by
@@ -290,14 +286,8 @@ private theorem qbinomial {a t d : ℕ} (ht : 0 < t) (hd : 0 < d) :
     linear_combination h
   let G (n : ℕ) : 𝕊 := weighted c (t + d * n) * tail (t + d * n) d
   have ht' (n : ℕ) : 0 < t + d * n := by omega
-  have htlim : Tendsto (fun n => tail (t + d * n) d) atTop (𝓝 1) := by
-    simp_rw [← euler_sum (ht' _) hd]
-    have hl := (tendsto_weighted (fun n => X ^ (d * n.choose 2) * invP d n)).comp
-      (tendsto_arithmetic t d hd)
-    simpa [Function.comp_def, invP_zero] using hl
   have hlim : Tendsto G atTop (𝓝 1) := by
-    have hw := (tendsto_weighted c).comp (tendsto_arithmetic t d hd)
-    simpa [G, Function.comp_def, hc] using hw.mul htlim
+    simpa [G, hc] using (tendsto_weighted_arithmetic c t hd).mul (tendsto_tail ht hd)
   have step (n : ℕ) : t + d * (n + 1) = t + d * n + d := by ring
   have hG (n : ℕ) : G n = factor (t + a + d * n) * G (n + 1) := by
     simp only [G, step]
@@ -324,14 +314,8 @@ private theorem inverse_series {t d : ℕ} (ht : 0 < t) (hd : 0 < d) :
     induction n with
     | zero => rfl
     | succ n ih => exact (hG n).symm.trans ih
-  have htlim : Tendsto (fun n => tail (t + d * n) d) atTop (𝓝 1) := by
-    simp_rw [← euler_sum (ht' _) hd]
-    have hl := (tendsto_weighted (fun n => X ^ (d * n.choose 2) * invP d n)).comp
-      (tendsto_arithmetic t d hd)
-    simpa [Function.comp_def, invP_zero] using hl
   have hl : Tendsto G atTop (𝓝 1) := by
-    simpa [G, Function.comp_def, invP_zero] using
-      ((tendsto_weighted (invP d)).comp (tendsto_arithmetic t d hd)).mul htlim
+    simpa [G, invP_zero] using (tendsto_weighted_arithmetic (invP d) t hd).mul (tendsto_tail ht hd)
   simpa [G] using tendsto_nhds_unique (tendsto_const_nhds.congr
     (fun n => (hconst n).symm) : Tendsto G atTop (𝓝 (G 0))) hl
 
@@ -345,8 +329,7 @@ private theorem reciprocal_map (F : ℤ⟦X⟧) (hF : constantCoeff F = 1) :
   have hm : constantCoeff (reduceTwo F) = 1 := by
     rw [← coeff_zero_eq_constantCoeff_apply] at hF ⊢
     simp [reduceTwo, coeff_map, hF]
-  apply mul_left_cancel₀ (nonzero_of_const_one hm)
-  rw [mul_reciprocal hm, ← map_mul, mul_invOfUnit F 1 hF, map_one]
+  exact eq_reciprocal hm (by rw [← map_mul, invOfUnit_mul F 1 hF, map_one])
 
 private theorem reduce_euler {d : ℕ} (hd : 0 < d) :
     reduceTwo (𝔣 d) = tail d d := by
@@ -355,18 +338,11 @@ private theorem reduce_euler {d : ℕ} (hd : 0 < d) :
   simpa [Function.comp_def, reduceTwo, factor, Nat.mul_succ, Nat.add_comm] using
     hasProd_tail d d hd
 
-private theorem tail_split (a d k : ℕ) (hd : 0 < d) [NeZero k] :
-    tail a d = ∏ i : Fin k, tail (a + d * i.val) (d * k) := by
-  let e := (Equiv.prodComm (Fin k) ℕ).trans (Nat.divModEquiv k).symm
-  have hp := e.hasProd_iff.mpr (hasProd_tail a d hd)
-  have h := hp.prod_fiberwise (g := fun i : Fin k => tail (a + d * i.val) (d * k))
-    (fun i => (hasProd_tail _ _ (Nat.mul_pos hd (Nat.pos_of_ne_zero (NeZero.ne k)))).congr_fun
-      fun n => by simp [Function.comp_def, e]; congr 1; ring)
-  exact h.unique (hasProd_fintype _)
-
 private theorem tail_euler_split :
-    tail 1 1 = tail 1 2 * tail 2 2 := by
-  simpa [Fin.prod_univ_two] using tail_split 1 1 2 (by decide)
+    tail 1 1 = tail 1 2 * tail 2 2 :=
+  (hasProd_tail 1 1 one_pos).unique <| HasProd.even_mul_odd
+    ((hasProd_tail 1 2 two_pos).congr_fun fun n => by rw [one_mul])
+    ((hasProd_tail 2 2 two_pos).congr_fun fun n => by congr 1; ring)
 
 private theorem tail_sq (a d : ℕ) (hd : 0 < d) :
     tail a d ^ 2 = tail (2 * a) (2 * d) := by
@@ -380,11 +356,8 @@ private theorem pochhammer_sq (a d n : ℕ) :
     pochhammer a d n ^ 2 = pochhammer (2 * a) (2 * d) n := by
   simp only [pochhammer, ← Finset.prod_pow, factor_sq, Nat.mul_add, Nat.mul_assoc]
 
-private theorem invP_four (n : ℕ) : invP 4 n = invP 2 n ^ 2 := by
-  have h : pochhammer 2 2 n ^ 2 = pochhammer 4 4 n := pochhammer_sq 2 2 n
-  have hc := constantCoeff_pochhammer (a := 2) (by decide) 2 n
-  rw [invP, ← h, pow_two, reciprocal_mul hc hc, ← pow_two]
-  rfl
+private theorem invP_sq (d n : ℕ) : invP d n ^ 2 = invP (2 * d) n :=
+  (PowerSeries.inv_pow _ 2).trans (congrArg reciprocal (pochhammer_sq d d n))
 
 private theorem pochhammer_odds_evens (n : ℕ) :
     pochhammer 1 1 (2 * n) = pochhammer 1 2 n * pochhammer 2 2 n := by
@@ -452,10 +425,8 @@ private theorem sigma_sum :
   have hd (n : ℕ) : (n + 1) * (n + 2) / 2 = 1 + 2 * n + n.choose 2 := by
     have he : (n + 2).choose 2 = (n + 1) * (n + 2) / 2 := by
       rw [Nat.choose_two_right, Nat.mul_comm, show n + 2 - 1 = n + 1 by omega]
-    have h₁ : (n + 1).choose 2 = n.choose 2 + n := by
-      simp [Nat.choose_succ_succ, Nat.choose_one_right, Nat.add_comm]
-    have h₂ : (n + 2).choose 2 = (n + 1).choose 2 + (n + 1) := by
-      simp [Nat.choose_succ_succ, Nat.choose_one_right, Nat.add_comm]
+    have h₁ := choose_two_succ n
+    have h₂ : (n + 2).choose 2 = (n + 1).choose 2 + (n + 1) := choose_two_succ (n + 1)
     omega
   have hterm (n : ℕ) :
       reduceTwo (X ^ ((n + 1) * (n + 2) / 2) *
@@ -506,7 +477,7 @@ private theorem sigma_transform :
     have h := tail_prefix 1 1 (2 * n + 1) (by decide)
     simp only [factor_succ_pochhammer, pochhammer_odds_evens, one_mul] at h
     rw [show 1 + 2 * n = 2 * n + 1 by omega, show 1 + (2 * n + 1) = 2 + 2 * n by omega] at h
-    rw [h, sigmaAux, invP_four]
+    rw [h, sigmaAux, ← invP_sq 2]
     dsimp only [c]
     have hi := mul_reciprocal (constantCoeff_pochhammer (a := 2) (by decide) 2 n)
     have hj := mul_reciprocal (constantCoeff_factor (a := 2 * n + 1) (by omega))
@@ -559,98 +530,44 @@ private theorem sigma_transform :
         weighted_mul _ _ (by decide)]
       exact congrArg (fun g => weighted g 2) (funext hright)
 
-private noncomputable abbrev expandTwo : 𝕊 →ₐ[𝔽] 𝕊 := expand 2 two_ne_zero
-
-private theorem expandTwo_continuous : Continuous expandTwo := by
-  rw [continuous_iff_continuousAt]
-  intro F
-  rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
-  intro n
-  by_cases h : 2 ∣ n
-  · simpa [expandTwo, coeff_expand, h] using (WithPiTopology.continuous_coeff 𝔽 (n / 2)).tendsto F
-  · simp [expandTwo, coeff_expand, h]
-
-private theorem expandTwo_factor (a : ℕ) : expandTwo (factor a) = factor (2 * a) := by
-  simp [expandTwo, factor, pow_mul]
-
-private theorem expandTwo_tail (a d : ℕ) (hd : 0 < d) :
-    expandTwo (tail a d) = tail (2 * a) (2 * d) := by
-  have h := (hasProd_tail a d hd).map expandTwo expandTwo_continuous
-  refine h.unique ((hasProd_tail _ _ (by omega)).congr_fun fun n => ?_)
-  simp [expandTwo_factor, Nat.mul_add, Nat.mul_assoc]
-
-private theorem expandTwo_invP (d n : ℕ) (hd : 0 < d) :
-    expandTwo (invP d n) = invP (2 * d) n := by
-  have he : expandTwo (pochhammer d d n) = pochhammer (2 * d) (2 * d) n := by
-    simp [pochhammer, expandTwo_factor, Nat.mul_add, Nat.mul_assoc]
-  have hc := constantCoeff_pochhammer (show 0 < 2 * d by omega) (2 * d) n
-  apply mul_left_cancel₀ (nonzero_of_const_one hc)
-  rw [invP, invP, ← he, ← map_mul, mul_reciprocal (constantCoeff_pochhammer hd _ _), map_one,
-    he, mul_reciprocal hc]
-
-private theorem reciprocal_factor_expand (a : ℕ) (ha : 0 < a) :
-    reciprocal (factor a) = factor a * expandTwo (reciprocal (factor a)) := by
-  have hc := constantCoeff_factor (a := a) (by omega)
-  apply mul_left_cancel₀ (nonzero_of_const_one hc)
-  rw [mul_reciprocal hc, ← mul_assoc, ← pow_two, factor_sq, ← expandTwo_factor, ← map_mul,
-    mul_reciprocal hc, map_one]
+private theorem expand_two_eq_sq (F : 𝕊) : expand 2 two_ne_zero F = F ^ 2 :=
+  FiniteField.PowerSeries.expand_card F
 
 private noncomputable def oddAux (n : ℕ) : 𝕊 :=
   invP 2 n * reciprocal (factor (2 * n + 1))
 
-set_option maxHeartbeats 1000000 in
--- Comparing coefficients requires normalizing two nested products of power series.
 private theorem same_odd_coeff (m : ℕ) :
     coeff (2 * m + 1) (reduceTwo mockThetaSigma) =
       coeff m (tail 2 2 * weighted oddAux 1) := by
-  rw [sigma_transform]
+  rw [sigma_transform, ← mul_assoc]
   let a (k : ℕ) := tail 2 2 * (X ^ (1 * k) * oddAux k)
   let b (k : ℕ) := X * tail 4 4 * (X ^ (2 * k) * sigmaAux k)
-  have hb : HasSum b (X * (tail 4 4 * weighted sigmaAux 2)) := by
-    rw [← mul_assoc, weighted]
-    exact HasSum.mul_left (X * tail 4 4) (summable_weight sigmaAux (by decide : 0 < 2)).hasSum
-  have ha : HasSum a (tail 2 2 * weighted oddAux 1) := by
-    rw [weighted]
-    exact HasSum.mul_left (tail 2 2) (summable_weight oddAux (by decide : 0 < 1)).hasSum
+  have hb : HasSum b (X * tail 4 4 * weighted sigmaAux 2) :=
+    (summable_weight sigmaAux two_pos).hasSum.mul_left _
+  have ha : HasSum a (tail 2 2 * weighted oddAux 1) :=
+    (summable_weight oddAux one_pos).hasSum.mul_left _
   refine ((WithPiTopology.hasSum_iff_hasSum_coeff _).mp hb (2 * m + 1)).unique
     (((WithPiTopology.hasSum_iff_hasSum_coeff _).mp ha m).congr_fun fun k => ?_)
-  have he (F : 𝕊) : coeff (2 * m + 1) (X * expandTwo F) = coeff m F := by
-    rw [show 2 * m + 1 = (2 * m).succ by rfl, coeff_succ_X_mul]
-    exact coeff_expand_mul 2 two_ne_zero F m
-  have hf (F : 𝕊) : coeff (2 * m + 1) (expandTwo F) = 0 :=
-    coeff_expand_of_not_dvd _ _ _ (by omega)
-  have h (k : ℕ) :
-      b k = X * expandTwo (a k) - expandTwo (X ^ (k + 1) * a k) := by
-    have ht : expandTwo (tail 2 2) = tail 4 4 := expandTwo_tail 2 2 (by decide)
-    have hi : expandTwo (invP 2 k) = invP 4 k := expandTwo_invP 2 k (by decide)
-    have hx (e : ℕ) : expandTwo ((X : 𝕊) ^ e) = X ^ (2 * e) := by
-      simp only [map_pow, expandTwo, expand_X, pow_mul]
-    calc
-      b k = (X * expandTwo (a k)) * factor (2 * k + 1) := by
-        dsimp only [a, b, sigmaAux, oddAux, one_mul]
-        simp only [map_mul, hx, ht, hi]
-        conv_lhs => rw [reciprocal_factor_expand (2 * k + 1) (by omega)]
-        ring
-      _ = _ := by
-        simp only [factor, map_mul, hx]
-        rw [show 2 * (k + 1) = (2 * k + 1) + 1 by omega, pow_add, pow_one]
-        ring
+  have he (F : 𝕊) : coeff (2 * m + 1) (X * F ^ 2) = coeff m F := by
+    rw [coeff_succ_X_mul, ← expand_two_eq_sq, coeff_expand_mul]
+  have hf (F : 𝕊) : coeff (2 * m + 1) (F ^ 2) = 0 := by
+    rw [← expand_two_eq_sq, coeff_expand_of_not_dvd _ _ _ (by omega)]
+  have h : b k = X * a k ^ 2 - (X ^ (k + 1) * a k) ^ 2 := by
+    have ht : tail 2 2 ^ 2 = tail 4 4 := tail_sq 2 2 two_pos
+    have hr := mul_reciprocal (constantCoeff_factor (a := 2 * k + 1) (by omega))
+    dsimp only [a, b, sigmaAux, oddAux]
+    rw [← ht, ← invP_sq 2]
+    generalize reciprocal (factor (2 * k + 1)) = R at hr ⊢
+    rw [factor] at hr
+    linear_combination -(X * tail 2 2 ^ 2 * X ^ (2 * k) * invP 2 k ^ 2 * R) * hr
   rw [h, map_sub, he, hf, sub_zero]
 
 private theorem geometric_reciprocal {a : ℕ} (ha : 0 < a) :
     reciprocal (factor a) = weighted (fun _ => 1) a := by
-  have hc := constantCoeff_factor (a := a) (by omega)
-  apply mul_left_cancel₀ (nonzero_of_const_one hc)
-  rw [mul_reciprocal hc]
-  have hs := summable_weight (fun _ => (1 : 𝕊)) ha
-  have hh : weighted (fun _ => 1) a = 1 + X ^ a * weighted (fun _ => 1) a := by
-    unfold weighted
-    rw [← hs.tsum_mul_left (X ^ a), hs.tsum_eq_zero_add]
-    simp only [Nat.mul_zero, pow_zero, one_mul]
-    congr 1
-    exact tsum_congr fun n => by rw [Nat.mul_succ, pow_add]; ring
-  rw [factor, sub_mul, one_mul]
-  linear_combination -hh
+  refine (eq_reciprocal (constantCoeff_factor ha.ne') ?_).symm
+  simpa [weighted, factor, pow_mul] using
+    WithPiTopology.tsum_pow_mul_one_sub_of_constantCoeff_eq_zero (f := (X : 𝕊) ^ a)
+      (by simp [ha.ne'])
 
 private theorem oddAux_diagonal :
     tail 1 2 * weighted oddAux 1 = weighted (pochhammer 1 2) 1 := by
@@ -772,20 +689,12 @@ private theorem thetaDegree_pos (n : ℕ) : thetaDegree n = degreePlus n := by
   simp [degreePlus]
 
 private theorem thetaDegree_neg (n : ℕ) :
-    thetaDegree (Int.negSucc n) = degreePlus n + (2 * n + 1) := by
+    thetaDegree (-((n : ℤ) + 1)) = degreePlus n + (2 * n + 1) := by
   apply Int.ofNat.inj
-  change (thetaDegree (Int.negSucc n) : ℤ) = ((degreePlus n + (2 * n + 1) : ℕ) : ℤ)
+  change (thetaDegree (-((n : ℤ) + 1)) : ℤ) = ((degreePlus n + (2 * n + 1) : ℕ) : ℤ)
   rw [thetaDegree_cast]
-  simp only [Int.negSucc_eq, degreePlus, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one]
+  simp only [degreePlus, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one]
   ring
-
-private def intSplit : ℕ ⊕ ℕ ≃ ℤ where
-  toFun := Sum.elim Int.ofNat Int.negSucc
-  invFun
-    | .ofNat n => Sum.inl n
-    | .negSucc n => Sum.inr n
-  left_inv x := by cases x <;> rfl
-  right_inv x := by cases x <;> rfl
 
 private noncomputable def thetaSeries : ℤ⟦X⟧ :=
   ∑' j : ℤ, X ^ thetaDegree j * C ((-1) ^ thetaDegree j)
@@ -826,10 +735,10 @@ private theorem reduce_thetaSeries : reduceTwo thetaSeries = weighted (pochhamme
     (fun n => by unfold degreePlus; nlinarith)
   have hs₂ := summable_shifted_nat (fun n => degreePlus n + (2 * n + 1)) (fun _ => 1)
     (fun n => by unfold degreePlus; nlinarith)
-  have he := HasSum.sum (f := fun j : ℕ ⊕ ℕ => (X : 𝕊) ^ thetaDegree (intSplit j))
-    (by simpa [Function.comp_def, intSplit, thetaDegree_pos] using hs₁.hasSum)
-    (by simpa [Function.comp_def, intSplit, thetaDegree_neg] using hs₂.hasSum)
-  rw [h'.unique (intSplit.hasSum_iff.mp he)]
+  have he := HasSum.of_nat_of_neg_add_one (f := fun j : ℤ => (X : 𝕊) ^ thetaDegree j)
+    (by simpa only [thetaDegree_pos, mul_one] using hs₁.hasSum)
+    (by simpa only [thetaDegree_neg, mul_one] using hs₂.hasSum)
+  rw [h'.unique he]
   simp only [mul_one] at hs₁ hs₂ ⊢
   rw [← hs₁.tsum_add hs₂]
   exact tsum_congr fun n => by rw [pow_add, mul_add, mul_one]
@@ -839,16 +748,10 @@ private theorem thetaSeries_sum {q : ℂ} (hq : ‖q‖ < 1) :
       (ramanujanThetaRaw ((-q) ^ 5) (-q)) := by
   let f (j : ℤ) : ℂ := (-1) ^ thetaDegree j * q ^ thetaDegree j
   have hterm (j : ℤ) : f j = ramanujanThetaTerm ((-q) ^ 5) (-q) j := by
-    have h₁ : 0 ≤ j * (j + 1) / 2 := by
-      apply Int.ediv_nonneg _ (by decide)
-      by_cases hj : 0 ≤ j
-      · exact mul_nonneg hj (by omega)
-      · exact mul_nonneg_of_nonpos_of_nonpos (by omega) (by omega)
-    have h₂ : 0 ≤ j * (j - 1) / 2 := by
-      apply Int.ediv_nonneg _ (by decide)
-      by_cases hj : 1 ≤ j
-      · exact mul_nonneg (by omega) (by omega)
-      · exact mul_nonneg_of_nonpos_of_nonpos (by omega) (by omega)
+    have h₁ : 0 ≤ j * (j + 1) / 2 :=
+      Int.ediv_nonneg (by rcases le_or_gt 0 j with h | h <;> nlinarith) (by decide)
+    have h₂ : 0 ≤ j * (j - 1) / 2 :=
+      Int.ediv_nonneg (by rcases le_or_gt j 0 with h | h <;> nlinarith) (by decide)
     have hd : 5 * (j * (j + 1) / 2).toNat + (j * (j - 1) / 2).toNat = thetaDegree j := by
       apply Int.ofNat.inj
       change ((5 * (j * (j + 1) / 2).toNat + (j * (j - 1) / 2).toNat : ℕ) : ℤ) =
@@ -1000,20 +903,9 @@ private def triangularIndex (n : ℕ) : ℕ := n * (n + 1) / 2
 private theorem triangularIndex_choose (n : ℕ) : triangularIndex n = (n + 1).choose 2 := by
   simp [triangularIndex, Nat.choose_two_right, Nat.mul_comm]
 
-private theorem triangularIndex_inj : Function.Injective triangularIndex :=
-  (strictMono_nat_of_lt_succ fun n => by
-    have hstep : (n + 2).choose 2 = (n + 1).choose 2 + (n + 1) := by
-      simp [Nat.choose_succ_succ, Nat.choose_one_right, Nat.add_comm]
-    simp only [triangularIndex_choose, hstep]
-    omega).injective
-
-private theorem le_triangularIndex (n : ℕ) : n ≤ triangularIndex n := by
-  induction n with
-  | zero => norm_num [triangularIndex]
-  | succ n ih =>
-    have h : (n + 2).choose 2 = (n + 1).choose 2 + (n + 1) := by
-      simp [Nat.choose_succ_succ, Nat.choose_one_right, Nat.add_comm]
-    rw [triangularIndex_choose, h, ← triangularIndex_choose]
+private theorem triangularIndex_strictMono : StrictMono triangularIndex :=
+  strictMono_nat_of_lt_succ fun n => by
+    rw [triangularIndex_choose, triangularIndex_choose, choose_two_succ (n + 1)]
     omega
 
 open scoped Classical in
@@ -1048,7 +940,8 @@ private theorem coeff_psiThree (m : ℕ) :
       · rintro ⟨j, hj⟩
         have hj' : triangularIndex j = m / 3 := by omega
         exact Finset.mem_image.mpr
-          ⟨j, Finset.mem_range.mpr (by have := le_triangularIndex j; omega), hj'⟩
+          ⟨j, Finset.mem_range.mpr (by have := triangularIndex_strictMono.le_apply (x := j); omega),
+            hj'⟩
     change Int.castRingHom 𝔽 (if m / 3 ∈ (Finset.range (m / 3 + 1)).image triangularIndex
       then 1 else 0) = _
     rw [if_congr he rfl rfl]
@@ -1061,19 +954,12 @@ private theorem coeff_psiThree (m : ℕ) :
 private def representation (M : ℤ) :=
   {xy : ℤ × ℤ // xy.1 % 6 = 5 ∧ xy.2 % 6 = 3 ∧ 0 < xy.2 ∧ 2 * xy.1 ^ 2 + xy.2 ^ 2 = M}
 
-private theorem triangular_twice (y : ℕ) : 2 * triangularIndex y = y * (y + 1) := by
-  rw [triangularIndex]
-  exact Nat.mul_div_cancel' (by
-    rcases (show y % 2 = 0 ∨ y % 2 = 1 by omega) with h | h
-    · exact dvd_mul_of_dvd_left (Nat.dvd_of_mod_eq_zero h) _
-    · exact dvd_mul_of_dvd_right (Nat.dvd_of_mod_eq_zero (by omega)) _)
-
 private theorem norm_coordinates (x : ℤ) (y : ℕ) :
     2 * (6 * x - 1) ^ 2 + (6 * (y : ℤ) + 3) ^ 2 =
       24 * ((2 * pentagonal x + 3 * triangularIndex y : ℕ) : ℤ) + 11 := by
   have hx := two_mul_natCast_pentagonal x
   have hy : 2 * (triangularIndex y : ℤ) = (y : ℤ) * ((y : ℤ) + 1) := by
-    exact_mod_cast triangular_twice y
+    exact_mod_cast Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self y)
   push_cast
   nlinarith only [hx, hy]
 
@@ -1130,7 +1016,7 @@ private noncomputable def supportedEquiv (m : ℕ) :
       change 2 * pentagonal (x uv) = 2 * pentagonal i at h
       omega
     have hjy : y uv = j := by
-      apply triangularIndex_inj
+      apply triangularIndex_strictMono.injective
       have h := hy uv
       change 3 * triangularIndex (y uv) = 3 * triangularIndex j at h
       omega
@@ -1153,12 +1039,8 @@ private theorem eulerPsi_card (m : ℕ) :
 private theorem prime_mod_six (p : ℕ) [Fact p.Prime] (hp : 5 ≤ p) :
     (p : ℤ) % 6 = 1 ∨ (p : ℤ) % 6 = 5 := by
   have hprime : p.Prime := Fact.out
-  have hodd := hprime.eq_two_or_odd
-  have hthree : ¬ 3 ∣ p := by
-    intro h
-    rcases (Nat.dvd_prime hprime).mp h with h | h <;> omega
-  have hp2 : p % 2 = 1 := hodd.resolve_left (by omega)
-  have hp3 : p % 3 ≠ 0 := fun h => hthree (Nat.dvd_of_mod_eq_zero h)
+  have h2 := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hprime).not.2 (by omega)
+  have h3 := (Nat.prime_dvd_prime_iff_eq Nat.prime_three hprime).not.2 (by omega)
   omega
 
 private noncomputable def representation_scale (p : ℕ) [Fact p.Prime] (hp : 5 ≤ p)
@@ -1169,11 +1051,8 @@ private noncomputable def representation_scale (p : ℕ) [Fact p.Prime] (hp : 5 
   have hmod : P % 6 = 1 ∨ P % 6 = 5 := prime_mod_six p hp
   let s : ℤ := if P % 6 = 1 then P else -P
   have hsmod : s % 6 = 1 := by
-    dsimp [s]
-    rcases hmod with h | h
-    · simp [h]
-    · have hne : ¬ 6 ∣ P := by omega
-      simp [h, Int.neg_emod, hne]
+    dsimp only [s]
+    split_ifs <;> omega
   have hssq : s ^ 2 = P ^ 2 := by
     dsimp [s]
     split_ifs <;> ring
