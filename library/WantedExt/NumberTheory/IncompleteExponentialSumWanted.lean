@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.NumberTheory.IncompleteExponentialSumExistsTrigPolyMinorantMajorant
 import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.TwistedCompleteExponentialSum
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -52,29 +53,6 @@ namespace MetaMathlibExt
 open Complex Finset
 
 @[expose] public section
-
-/-- **Trigonometric polynomials bounding the indicator of an arc.** Let $a \le b$ be real
-numbers with $b - a < 1$ and let $K \ge 1$ be an integer. Let $\chi(x) = 1$ if
-$a \le x - n \le b$ for some integer $n$, and $\chi(x) = 0$ otherwise. Then there are complex
-numbers $\alpha_-(k)$ and $\alpha_+(k)$, for $k \in \mathbb{Z}$, with
-$\alpha_\pm(0) = b - a \pm \frac{1}{K+1}$, such that for every real $x$ the trigonometric
-polynomials $S_\pm(x) = \sum_{k=-K}^{K} \alpha_\pm(k) e^{2\pi i k x}$ are real and satisfy
-$S_-(x) \le \chi(x) \le S_+(x)$.
-
-Only the constant coefficients and the pointwise bounds are stated; no bounds on the
-coefficients $\alpha_\pm(k)$ with $k \ne 0$ are asserted.
-
-Source: Todd Cochrane, *Explicit Estimates for Incomplete Exponential Sums*, INTEGERS 25
-(2025), Article A48, Lemma 4.1 (`integers-2025-A48-lem-4-1`). -/
-public theorem_wanted exists_trigPoly_minorant_majorant (a b : ℝ) (hab : a ≤ b)
-    (hlen : b - a < 1) (K : ℕ) (hK : 1 ≤ K) :
-    ∃ αm αp : ℤ → ℂ,
-      αm 0 = ((b - a - 1 / (K + 1) : ℝ) : ℂ) ∧ αp 0 = ((b - a + 1 / (K + 1) : ℝ) : ℂ) ∧
-      ∀ x : ℝ,
-        let Sm := ∑ k ∈ Icc (-(K : ℤ)) K, αm k * exp (2 * Real.pi * I * k * x)
-        let Sp := ∑ k ∈ Icc (-(K : ℤ)) K, αp k * exp (2 * Real.pi * I * k * x)
-        let ind : ℝ := Set.indicator {y : ℝ | ∃ n : ℤ, a ≤ y - n ∧ y - n ≤ b} 1 x
-        Sm.im = 0 ∧ Sp.im = 0 ∧ Sm.re ≤ ind ∧ ind ≤ Sp.re
 
 /-- **Explicit completion bound for incomplete exponential sums.** Let $p$ be a prime, write
 $e_p(t) = e^{2\pi i t/p}$, let $f$ be a polynomial with integer coefficients whose reduction
