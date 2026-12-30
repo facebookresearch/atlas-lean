@@ -337,103 +337,17 @@ private def edge (i : Fin 6) (j : Fin 5) (k : Fin 4) (l : Fin 3) (b : Bool) : Pr
 private instance (i : Fin 6) (j : Fin 5) (k : Fin 4) (l : Fin 3) (b : Bool) :
     Decidable (edge i j k l b) := by unfold edge; infer_instance
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
--- Check the 60 mixed-radix rows with this first digit in the kernel.
-private theorem rowBatch0 (j : Fin 5) :
-    ∀ (k : Fin 4) (l : Fin 3), rowOf (permOf (0, j, k, l)) = (0, j, k, l) := by
-  fin_cases j <;> decide +kernel
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
--- Check 120 right-generator edges, with columnwise equality in the kernel.
-private theorem edgeBatch0 (j : Fin 5) : ∀ (k : Fin 4) (l : Fin 3) (b : Bool), edge 0 j k l b := by
-  fin_cases j <;> decide +kernel
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
--- Check the 60 mixed-radix rows with this first digit in the kernel.
-private theorem rowBatch1 (j : Fin 5) :
-    ∀ (k : Fin 4) (l : Fin 3), rowOf (permOf (1, j, k, l)) = (1, j, k, l) := by
-  fin_cases j <;> decide +kernel
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
--- Check 120 right-generator edges, with columnwise equality in the kernel.
-private theorem edgeBatch1 (j : Fin 5) : ∀ (k : Fin 4) (l : Fin 3) (b : Bool), edge 1 j k l b := by
-  fin_cases j <;> decide +kernel
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
--- Check the 60 mixed-radix rows with this first digit in the kernel.
-private theorem rowBatch2 (j : Fin 5) :
-    ∀ (k : Fin 4) (l : Fin 3), rowOf (permOf (2, j, k, l)) = (2, j, k, l) := by
-  fin_cases j <;> decide +kernel
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
--- Check 120 right-generator edges, with columnwise equality in the kernel.
-private theorem edgeBatch2 (j : Fin 5) : ∀ (k : Fin 4) (l : Fin 3) (b : Bool), edge 2 j k l b := by
-  fin_cases j <;> decide +kernel
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
--- Check the 60 mixed-radix rows with this first digit in the kernel.
-private theorem rowBatch3 (j : Fin 5) :
-    ∀ (k : Fin 4) (l : Fin 3), rowOf (permOf (3, j, k, l)) = (3, j, k, l) := by
-  fin_cases j <;> decide +kernel
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
--- Check 120 right-generator edges, with columnwise equality in the kernel.
-private theorem edgeBatch3 (j : Fin 5) : ∀ (k : Fin 4) (l : Fin 3) (b : Bool), edge 3 j k l b := by
-  fin_cases j <;> decide +kernel
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
--- Check the 60 mixed-radix rows with this first digit in the kernel.
-private theorem rowBatch4 (j : Fin 5) :
-    ∀ (k : Fin 4) (l : Fin 3), rowOf (permOf (4, j, k, l)) = (4, j, k, l) := by
-  fin_cases j <;> decide +kernel
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
--- Check 120 right-generator edges, with columnwise equality in the kernel.
-private theorem edgeBatch4 (j : Fin 5) : ∀ (k : Fin 4) (l : Fin 3) (b : Bool), edge 4 j k l b := by
-  fin_cases j <;> decide +kernel
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
--- Check the 60 mixed-radix rows with this first digit in the kernel.
-private theorem rowBatch5 (j : Fin 5) :
-    ∀ (k : Fin 4) (l : Fin 3), rowOf (permOf (5, j, k, l)) = (5, j, k, l) := by
-  fin_cases j <;> decide +kernel
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
--- Check 120 right-generator edges, with columnwise equality in the kernel.
-private theorem edgeBatch5 (j : Fin 5) : ∀ (k : Fin 4) (l : Fin 3) (b : Bool), edge 5 j k l b := by
-  fin_cases j <;> decide +kernel
-
+-- Check the 360 mixed-radix rows in the kernel, 12 for each choice of the first two digits.
 private theorem row_perm : Function.LeftInverse rowOf permOf := by
   rintro ⟨i, j, k, l⟩
-  fin_cases i
-  · exact rowBatch0 j k l
-  · exact rowBatch1 j k l
-  · exact rowBatch2 j k l
-  · exact rowBatch3 j k l
-  · exact rowBatch4 j k l
-  · exact rowBatch5 j k l
+  revert k l
+  fin_cases i <;> fin_cases j <;> decide +kernel
 
+-- Check the 720 right-generator edges, with columnwise equality, in the kernel.
 private theorem allEdges (i : Fin 6) (j : Fin 5) (k : Fin 4) (l : Fin 3) (b : Bool) :
     edge i j k l b := by
-  fin_cases i
-  · exact edgeBatch0 j k l b
-  · exact edgeBatch1 j k l b
-  · exact edgeBatch2 j k l b
-  · exact edgeBatch3 j k l b
-  · exact edgeBatch4 j k l b
-  · exact edgeBatch5 j k l b
+  revert k l b
+  fin_cases i <;> fin_cases j <;> decide +kernel
 
 private theorem perm_row : Function.RightInverse rowOf permOf := by
   have hcard : Fintype.card Row = Fintype.card H := by
@@ -973,59 +887,14 @@ private instance (i : Fin 7) (r : Row) : Decidable (exclusionCheck i r) := by
 
 /- For a nonidentity first component only the centralizer can contribute to the identity
 fiber. The implication skips all other rows before inspecting the vector spans. -/
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
--- Check the centralizer of this quotient representative in the kernel.
-private theorem exclusionBatch1 (i : Fin 6) (j : Fin 5) :
-    ∀ (k : Fin 4) (l : Fin 3), exclusionCheck 1 (i, j, k, l) := by
-  fin_cases i <;> fin_cases j <;> decide +kernel
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
--- Check the centralizer of this quotient representative in the kernel.
-private theorem exclusionBatch2 (i : Fin 6) (j : Fin 5) :
-    ∀ (k : Fin 4) (l : Fin 3), exclusionCheck 2 (i, j, k, l) := by
-  fin_cases i <;> fin_cases j <;> decide +kernel
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
--- Check the centralizer of this quotient representative in the kernel.
-private theorem exclusionBatch3 (i : Fin 6) (j : Fin 5) :
-    ∀ (k : Fin 4) (l : Fin 3), exclusionCheck 3 (i, j, k, l) := by
-  fin_cases i <;> fin_cases j <;> decide +kernel
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
--- Check the centralizer of this quotient representative in the kernel.
-private theorem exclusionBatch4 (i : Fin 6) (j : Fin 5) :
-    ∀ (k : Fin 4) (l : Fin 3), exclusionCheck 4 (i, j, k, l) := by
-  fin_cases i <;> fin_cases j <;> decide +kernel
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
--- Check the centralizer of this quotient representative in the kernel.
-private theorem exclusionBatch5 (i : Fin 6) (j : Fin 5) :
-    ∀ (k : Fin 4) (l : Fin 3), exclusionCheck 5 (i, j, k, l) := by
-  fin_cases i <;> fin_cases j <;> decide +kernel
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
--- Check the centralizer of this quotient representative in the kernel.
-private theorem exclusionBatch6 (i : Fin 6) (j : Fin 5) :
-    ∀ (k : Fin 4) (l : Fin 3), exclusionCheck 6 (i, j, k, l) := by
-  fin_cases i <;> fin_cases j <;> decide +kernel
-
+set_option maxHeartbeats 400000 in
+-- Check the centralizers of the six nonidentity quotient representatives in the kernel.
 private theorem exclusion_all (i : Fin 7) (h : i ≠ 0) (j : Fin 6) (k : Fin 5)
     (l : Fin 4) (m : Fin 3) : exclusionCheck i (j, k, l, m) := by
+  revert l m
   fin_cases i
   · exact False.elim (h rfl)
-  · exact exclusionBatch1 j k l m
-  · exact exclusionBatch2 j k l m
-  · exact exclusionBatch3 j k l m
-  · exact exclusionBatch4 j k l m
-  · exact exclusionBatch5 j k l m
-  · exact exclusionBatch6 j k l m
-
+  all_goals fin_cases j <;> fin_cases k <;> decide +kernel
 
 private theorem excluded_rep (i : Fin 7) (hi : i ≠ 0) (b : H) (hb : comm (rep i) b = 1) :
     (pairMask (rep i) b).testBit 1013 = false := by
