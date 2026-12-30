@@ -23,6 +23,8 @@
 - [The identity is a right unit for composition](comp-id.md)
 - [Minimal value-set polynomials with subfield image](minimal-value-polynomials-with-subfield-image/README.md)
 - [Associativity of composition of regular functions](comp-assoc.md)
+- [Lifting a finite field grid for low-degree power sums](lifting-a-finite-field-grid-for-power-sums.md)
+- [Missing values from congruent lifted power sums](missing-values-from-congruent-lifted-power-sums.md)
 - [Value sets of nonbijective polynomial maps over finite fields](value-sets-of-nonbijective-polynomial-maps-over-finite-fields.md)
 - [Evaluation of a regular function at a point](aeval.md)
 - [Root counts from twisted companion matrices](root-counts-from-twisted-companion-matrices/README.md)
