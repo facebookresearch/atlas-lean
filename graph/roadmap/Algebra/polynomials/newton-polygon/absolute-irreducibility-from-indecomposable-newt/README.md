@@ -5,7 +5,10 @@ The Newton polygon of a product is the sum of the factors’ Newton polygons. If
 ## The polynomial criterion
 
 - [Integral Minkowski decompositions](integral-decomposition.md)
-- [An indecomposable Newton polygon certifies absolute irreducibility](irreducibility-certificate.md)
+- [Support under an injective coefficient map](support-under-injective-coefficient-maps.md)
+- [Newton polygons and monomial divisibility under field embeddings](newton-polygons-under-field-embeddings.md)
+- [Variable factors and one-point Newton polygons](variable-factors-and-point-polygons.md)
+- [An indecomposable Newton polygon certifies absolute irreducibility](planar-absolute-irreducibility.md)
 
 ## Testing a lattice shape
 
