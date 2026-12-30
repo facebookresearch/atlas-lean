@@ -13,10 +13,8 @@ Both the dimension and the number of matrices are fixed, and only the entries va
 
 - [The Post correspondence problem is undecidable for five pairs of words](../../post-correspondence-problem/the-post-correspondence-problem-is-undecidable-f.md)
 - [Correspondence with a prescribed first pair as mortality of 3 × 3 matrices](first-pair-correspondence-as-mortality.md)
-
-## Expansion
-
-A good expansion decides one instance of the Post correspondence problem with five pairs by five questions about six matrices, one for each possible first pair, after replacing repeated pairs so that the six matrices are distinct.
+- [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidable predicates are closed under disjunction](../../../computability/decidable-and-recognizable-predicates/or-3.md)
 
 ## See also
 
