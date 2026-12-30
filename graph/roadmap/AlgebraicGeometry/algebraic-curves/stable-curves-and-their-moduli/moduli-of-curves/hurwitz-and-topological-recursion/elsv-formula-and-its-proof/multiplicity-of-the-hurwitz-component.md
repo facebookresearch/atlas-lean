@@ -19,11 +19,13 @@ $$
 
 - [Simple and double Hurwitz numbers](../simple-and-double-hurwitz-numbers.md)
 - The Kleiman–Bertini theorem.
-- The number $c^{c-2}$ of ways to write a $c$-cycle as a product of $c - 1$ transpositions (Dénes).
+- [Interleaving minimal factorizations on disjoint cycles](interleaving-minimal-factorizations-on-disjoint-cycles.md)
+- [Splitting branch values with fixed boundary monodromy](splitting-branch-values-with-fixed-boundary-monodromy.md)
+- Graber and Vakil, the local degeneration argument for the Hurwitz multiplicity: on a transverse slice at a general smooth cover, the virtual coefficient is the number of nearby simple splittings of the branch divisor at infinity with the exterior covering fixed. Compute on a chart with a labelled unramified fibre so that deck transformations do not identify splittings.
 
 ## Expansion
 
-Degenerate the linear space of divisors $D' + q_1 + \dots + q_k$, with $q_1, \dots, q_k$ general points of $\mathbb{P}^1$, to $L_\infty$ by moving the $q_i$ to $\infty$ one at a time along a real path, and count by monodromy the points of $\mathrm{Br}^{-1}$ of a general linear section that tend to each point of $M^\mu$: these are the factorizations of a fixed permutation of cycle type $\mu$ into $k$ transpositions, each cycle of length $\mu_i$ taking $\mu_i - 1$ of them.
+Check the local intersection comparison against the source. Move the $k$ prescribed branch values into a small disk about infinity, keeping the other simple branch values outside. Trivialize the labels over a boundary point using the fixed exterior cover. The boundary permutation has cycle lengths $\mu_i$. The disk count and the interleaving bijection now give the multiplicity. Do not divide by permutations of equal-length cycles: each has its own set of sheets. For $k=0$ there is one empty choice.
 
 ## Sources
 
