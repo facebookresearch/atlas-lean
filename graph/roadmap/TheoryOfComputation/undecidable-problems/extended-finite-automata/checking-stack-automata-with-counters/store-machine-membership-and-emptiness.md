@@ -12,20 +12,27 @@ The first problem is decidable if and only if the second is decidable.
 ## Depends on
 
 - [Checking stack operations and reversal bounds](checking-stack-automata-with-reversal-bounded.md)
+- [Finite machine descriptions](machine.md), including the bound common to the two counters
+- [One-way input](one-way.md)
+- [Determinism on the observable guard](deterministic.md)
 - [The nondeterministic class](ncsacm.md)
 - [The deterministic class](dcsacm.md)
+- [Acceptance by a finite computation](accepts.md)
+- [The accepted language](language-3.md)
 - [Membership of a word in a machine language](membership-problem.md)
 - [Emptiness of a machine language](emptiness-problem.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
+- [The marked input word](marked-word.md) and [head movement](move.md): the position on a fixed word fits in finite control.
+- [Transition rules](rule.md): a certificate letter selects one rule of the simulated machine, even on a step that leaves its input head in place.
+- [The initial configuration](initial-2.md): on the empty word the head starts at the right marker.
+- [Legal steps](step-4.md): in the reverse simulation the control retains the guessed symbol on a stay and guesses the next symbol only on a right move.
+- [Checking-stack steps](step-2.md) and [counter steps](step-3.md): both simulations copy the store instructions with the original reversal bound.
+- [Mapping reductions computed by multi-stack machines](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 - [Preservation of decidability under mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
-
-## Expansion
-
-The missing results are the two effective reductions between nondeterministic membership and deterministic
-nonemptiness for these machines.
+- [Closure of decidability under complement](../../../computability/decidable-and-recognizable-predicates/not.md): the reductions use nonemptiness.
 
 ## Sources
 
