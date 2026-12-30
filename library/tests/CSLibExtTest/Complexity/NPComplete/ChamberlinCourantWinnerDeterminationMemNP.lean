@@ -13,15 +13,13 @@ import all CSLibExt.Complexity.NPComplete.ChamberlinCourantWinnerDeterminationMe
 /-!
 # CHAMBERLIN-COURANT WINNER DETERMINATION belongs to NP: tests
 
-The theorem in the form stated for the problem; the verifier on an instance with two opposite
-votes over three candidates, accepting certificates and rejecting certificates that break one
-condition each; and raw votes that write the candidate `2` in two ways, which decode to the same
-number and which the distinctness check counts together.
+The theorem in the form stated for the problem; the check on an instance with two opposite votes
+over three candidates, accepting certificates and rejecting certificates that break one condition
+each; and the check of a single vote, which rejects a repeated candidate.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.ChamberlinCourantWinnerDeterminationMemNP
 
-open MetaMathlibExt.BitstringEncoding Computability
 open MetaMathlibExt.Complexity.NPComplete.ChamberlinCourantWinnerDetermination
 
 -- The theorem, in the form stated for the problem.
@@ -32,52 +30,35 @@ example : chamberlinCourantWinnerDeterminationDec ∈ Cslib.Complexity.NP :=
 -- `CSLibExtTest.Complexity.NPComplete.ChamberlinCourantWinnerDeterminationDefs`.
 private abbrev votes : List (List ℕ) := [[0, 1, 2], [2, 1, 0]]
 
--- The committee `{0, 2}` gives each voter its top choice: the certificate lists the candidates
--- `0` and `2`, the positions `0` and `0`, and the slack `1` for the bound `1`.
-example : verify (bitEncode ((3, votes, 2, 1) : ChamberlinCourantWinnerDeterminationInstance),
-    bitEncode (([0, 2], [0, 0], 1) : List ℕ × List ℕ × ℕ)) = true := by
-  decide
+-- The committee `{0, 2}` gives each voter its top choice, at total misrepresentation `0`.
+example : check (3, votes, 2, 1) [0, 2] = true := by decide
 
--- With committee size `1`, the two listed candidates are too many.
-example : verify (bitEncode ((3, votes, 1, 1) : ChamberlinCourantWinnerDeterminationInstance),
-    bitEncode (([0, 2], [0, 0], 1) : List ℕ × List ℕ × ℕ)) = false := by
-  decide
+-- With committee size `1`, the two representatives are too many.
+example : check (3, votes, 1, 1) [0, 2] = false := by decide
 
--- Position `0` of the second vote holds `2`, which is not listed.
-example : verify (bitEncode ((3, votes, 1, 2) : ChamberlinCourantWinnerDeterminationInstance),
-    bitEncode (([0], [0, 0], 2) : List ℕ × List ℕ × ℕ)) = false := by
-  decide
+-- The candidate `0` for both voters, at positions `0` and `2`: the sum reaches the bound `2` and
+-- exceeds the bound `1`.
+example : check (3, votes, 1, 2) [0, 0] = true := by decide
 
--- The candidate `0` for both voters, at positions `0` and `2`: the slack `0` makes the sum reach
--- the bound `2`, and the slack `1` overshoots it.
-example : verify (bitEncode ((3, votes, 1, 2) : ChamberlinCourantWinnerDeterminationInstance),
-    bitEncode (([0], [0, 2], 0) : List ℕ × List ℕ × ℕ)) = true := by
-  decide
+example : check (3, votes, 1, 1) [0, 0] = false := by decide
 
-example : verify (bitEncode ((3, votes, 1, 2) : ChamberlinCourantWinnerDeterminationInstance),
-    bitEncode (([0], [0, 2], 1) : List ℕ × List ℕ × ℕ)) = false := by
-  decide
+-- A representative that is not a candidate is rejected, even when the bound allows its position.
+example : check (3, votes, 2, 5) [3, 0] = false := by decide
 
--- A position past the end of a vote is rejected.
-example : verify (bitEncode ((3, votes, 1, 2) : ChamberlinCourantWinnerDeterminationInstance),
-    bitEncode (([0], [3, 0], 0) : List ℕ × List ℕ × ℕ)) = false := by
-  decide
+-- Each voter needs exactly one representative.
+example : check (3, votes, 1, 2) [0] = false := by decide
+
+example : check (3, votes, 1, 2) [0, 0, 0] = false := by decide
 
 -- An instance whose committee size exceeds the number of candidates is rejected.
-example : verify (bitEncode ((3, votes, 4, 0) : ChamberlinCourantWinnerDeterminationInstance),
-    bitEncode (([0, 2], [0, 0], 0) : List ℕ × List ℕ × ℕ)) = false := by
-  decide
+example : check (3, votes, 4, 0) [0, 2] = false := by decide
 
--- The raw vote `[false]`, `[true]`, `c` over three candidates; `[false]` decodes to `2`, as does
--- its canonical code `[false, true]`.
-private def rawVote (c : List Bool) : List Bool := delimit [false] ++ delimit [true] ++ delimit c
+-- An instance whose committee size is `0` is rejected, even without voters.
+example : check (3, [], 0, 0) [] = false := by decide
 
-example : decodeNat [false] = 2 ∧ encodeNat 2 = [false, true] := by decide
+-- The vote `2, 1, 0` is a ranking of three candidates; the vote `2, 1, 2` lists `2` twice.
+example : voteOk 3 [2, 1, 0] = true := by decide
 
--- With `c = []`, the vote is the ranking `2, 1, 0`: accepted.
-example : voteOkRaw (encodeNat 3) (rawVote []) = true := by decide
-
--- With `c = [false, true]`, the vote lists `2` twice: rejected, although its three frames differ.
-example : voteOkRaw (encodeNat 3) (rawVote [false, true]) = false := by decide
+example : voteOk 3 [2, 1, 2] = false := by decide
 
 end CSLibExtTest.Complexity.NPComplete.ChamberlinCourantWinnerDeterminationMemNP
