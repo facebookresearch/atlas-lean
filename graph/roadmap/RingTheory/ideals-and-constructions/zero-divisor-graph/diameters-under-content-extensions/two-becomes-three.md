@@ -11,7 +11,9 @@ Condition 3 concerns two elements at a time. Condition 2 means there is a finite
 ## Depends on
 
 - [Content of an element and the content-algebra conditions](content-algebra.md)
-- [Distances in the nonempty zero-divisor graph](diameter-range.md)
+- [Nonzero zero divisors](../vertex.md)
+- [The zero-divisor graph](../zero-divisor-graph.md)
+- [The extended diameter of a simple graph](extended-diameter.md)
 - [Property (A) for ideals contained in the zero divisors](property-a.md)
 - [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
@@ -25,10 +27,9 @@ Condition 3 concerns two elements at a time. Condition 2 means there is a finite
 - [When zero divisors form an ideal in a content extension](primal-transfer.md)
 - [Minimal primes of a content algebra](minimal-primes-extend.md)
 - [The nilradical of a content algebra](nilradical-extends.md)
-
-## Expansion
-
-For the direction from the ring conditions to the diameter jump, first exclude $Z(R)^2=0$ using failure of Property (A); the pairwise-annihilator condition is not enough by itself to give diameter two. To rule out diameter two upstairs, apply the diameter-two criterion to $B$: the primal alternative would make $R$ have Property (A) by Theorem 22(3), and the reduced alternative would make $R$ reduced with exactly two minimal primes by the minimal-prime and nilradical transfers, so $Z(R)$ would be the union of two incomparable primes and not an ideal. For the converse use the single-ring diameter-two criterion and Theorem 26(1) to exclude the reduced alternative and then Property (A).
+- [An elementwise test for the union of minimal primes over an ideal](../../../commutative-rings/minimal-primes-and-total-fractions/union.md)
+- [Sum, intersection and product of two ideals](../../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/sum-intersection-product-of-ideals.md)
+- [Vanishing of products of zero divisors transfers to a content algebra](zero-products.md)
 
 ## Sources
 
