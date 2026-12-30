@@ -39,8 +39,7 @@ parameter does not affect the integral in any case. On `[0, π]`,
 
 ## References
 
-* [J. C. Ponce Campuzano, *Complex Analysis* (chapter 4) (not read;
-  unverified)][poncecampuzano2019complex]
+* [J. C. Ponce Campuzano, *Complex Analysis* (chapter 4)][poncecampuzano2019complex]
 -/
 
 open Real
@@ -54,14 +53,16 @@ semicircle $z = 3e^{it}$, $0 \le t \le \pi$, traversed from $3$ to $-3$, write t
 as $\int_C g(z)\,dz = \int_0^\pi g(\gamma(t))\,\gamma'(t)\,dt$ with $\gamma(t) = 3e^{it}$, and let
 $z^{1/2} = \sqrt{r}\,e^{i\theta/2}$ for $z = re^{i\theta}$, $r > 0$, be the principal square root.
 Then
+
 $$\int_C z^{1/2}\,dz = -2\sqrt{3}\,(1 + i).$$
+
 The power is Mathlib's principal power, with argument in $(-\pi, \pi]$. The endpoint $-3$ lies on
 the cut of the principal branch; there this power takes the argument $\pi$, so its value
 $\sqrt{3}\,i$ is the left-hand limit of the integrand at $t = \pi$, and in any case the value at a
 single parameter does not change the integral.
 
 Source: [J. C. Ponce Campuzano, *Complex Analysis* (chapter 4, Integrals of Functions with Branch
-Cuts, Example 1) (not read; unverified)][poncecampuzano2019complex]. The proof is derived here. -/
+Cuts, Example 1)][poncecampuzano2019complex]. The proof is derived here. -/
 theorem integral_upperSemicircle_cpow_half :
     ∫ t in (0 : ℝ)..π, deriv (circleMap 0 3) t • (circleMap 0 3 t) ^ (1 / 2 : ℂ) =
       -2 * (Real.sqrt 3 : ℂ) * (1 + I) := by
