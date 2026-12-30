@@ -11,12 +11,13 @@ module
 public import Mathlib.RingTheory.LaurentSeries
 public import MathlibExt.FieldTheory.HahnSeriesRatAlgClosed
 
+import Mathlib.Algebra.Polynomial.Lifts
 import Mathlib.Algebra.Polynomial.OfFn
 import Mathlib.RingTheory.AdicCompletion.Completeness
-import Mathlib.RingTheory.HahnSeries.Summable
 import Mathlib.RingTheory.HahnSeries.Valuation
 import Mathlib.RingTheory.Valuation.ValuationSubring
 import MathlibExt.NumberTheory.HenselFactorization
+import MathlibExt.RingTheory.HahnSeries.LaurentExpandDecimate
 
 /-!
 # Puiseux's theorem
@@ -41,327 +42,18 @@ private def puiseux_hahnVal (K : Type*) [Field K] :
 private abbrev puiseuxValuationRing (K : Type*) [Field K] :=
   (puiseux_hahnVal K).valuationSubring
 
-private theorem puiseux_isPWO_biUnion_finset (s : ℕ → Set Rat) (u : Finset ℕ)
-    (hs : ∀ n, (s n).IsPWO) : (⋃ n ∈ (u : Set ℕ), s n).IsPWO := by
-  classical
-  induction u using Finset.induction_on with
-  | empty => simp
-  | @insert a u ha ih =>
-      rw [show (⋃ n ∈ ((insert a u : Finset ℕ) : Set ℕ), s n) =
-        s a ∪ ⋃ n ∈ (u : Set ℕ), s n by ext x; simp]
-      exact (hs a).union ih
-
-private theorem puiseux_isPWO_iUnion_of_linear_lower_bound (d : Rat) (hd : 0 < d)
-    (s : ℕ → Set Rat) (hs : ∀ n, (s n).IsPWO)
-    (hlower : ∀ n q, q ∈ s n → (n : Rat) * d ≤ q) :
-    (⋃ n, s n).IsPWO := by
-  rw [Set.isPWO_iff_isWF, Set.isWF_iff_no_descending_seq]
-  intro f hf hmem
-  choose k hk using fun n ↦ Set.mem_iUnion.mp (hmem n)
-  obtain ⟨B, hB⟩ := exists_nat_ge (f 0 / d)
-  have hkB (n : ℕ) : k n ≤ B := by
-    have hkdiv : (k n : Rat) ≤ f 0 / d :=
-      (le_div_iff₀ hd).2 <| (hlower (k n) (f n) (hk n)).trans
-        (hf.antitone (Nat.zero_le n))
-    exact_mod_cast hkdiv.trans hB
-  have hfinite := puiseux_isPWO_biUnion_finset s (Finset.range (B + 1)) hs
-  have hsubset : ∀ n, f n ∈ ⋃ i ∈ ((Finset.range (B + 1) : Finset ℕ) : Set ℕ), s i := by
-    intro n
-    apply Set.mem_iUnion.mpr
-    refine ⟨k n, Set.mem_iUnion.mpr ⟨?_, hk n⟩⟩
-    simpa using Nat.lt_succ_iff.mpr (hkB n)
-  have hwf := Set.isPWO_iff_isWF.mp hfinite
-  exact (Set.isWF_iff_no_descending_seq.mp hwf f hf) hsubset
-
-private def puiseux_uniformizer {K : Type*} [Field K] (d : Rat) (hd : 0 < d) :
-    puiseuxValuationRing K :=
-  ⟨HahnSeries.single d 1, by
-    rw [show HahnSeries.single d (1 : K) ∈ (puiseux_hahnVal K).valuationSubring ↔
-      0 ≤ (HahnSeries.single d (1 : K)).orderTop by
-        rw [Valuation.mem_valuationSubring_iff]
-        rfl]
-    simpa using hd.le⟩
-
-private def puiseux_hahnIdeal {K : Type*} [Field K] (d : Rat) (hd : 0 < d) :
-    Ideal (puiseuxValuationRing K) :=
-  Ideal.span {puiseux_uniformizer (K := K) d hd}
-
-private theorem puiseux_coe_uniformizer_pow {K : Type*} [Field K] (d : Rat)
-    (hd : 0 < d) (n : ℕ) :
-    (((puiseux_uniformizer (K := K) d hd) ^ n : puiseuxValuationRing K) :
-      HahnSeries Rat K) = HahnSeries.single (n • d) 1 := by
-  simp [puiseux_uniformizer, HahnSeries.single_pow]
-
-private theorem puiseux_mem_hahnIdeal_pow_iff {K : Type*} [Field K] (d : Rat)
-    (hd : 0 < d) (n : ℕ) (x : puiseuxValuationRing K) :
-    x ∈ puiseux_hahnIdeal (K := K) d hd ^ n ↔
-      (n : Rat) * d ≤ (x : HahnSeries Rat K).orderTop := by
-  rw [puiseux_hahnIdeal, Ideal.span_singleton_pow, Ideal.mem_span_singleton]
-  constructor
-  · rintro ⟨y, rfl⟩
-    change (n : Rat) * d ≤
-      ((((puiseux_uniformizer (K := K) d hd) ^ n : puiseuxValuationRing K) :
-        HahnSeries Rat K) * (y : HahnSeries Rat K)).orderTop
-    rw [HahnSeries.orderTop_mul, puiseux_coe_uniformizer_pow,
-      HahnSeries.orderTop_single one_ne_zero]
-    simpa [nsmul_eq_mul, add_comm] using add_le_add_left
-      (show 0 ≤ (y : HahnSeries Rat K).orderTop from by
-        have hiff : (y : HahnSeries Rat K) ∈ (puiseux_hahnVal K).valuationSubring ↔
-            0 ≤ (y : HahnSeries Rat K).orderTop := by
-          rw [Valuation.mem_valuationSubring_iff]
-          rfl
-        exact hiff.mp y.property)
-      ((n : Rat) * d : WithTop Rat)
-  · intro hx
-    let a : Rat := (n : Rat) * d
-    let yF : HahnSeries Rat K := HahnSeries.single (-a) 1 * (x : HahnSeries Rat K)
-    have hyorder : 0 ≤ yF.orderTop := by
-      change 0 ≤ (HahnSeries.single (-a) (1 : K) * (x : HahnSeries Rat K)).orderTop
-      rw [HahnSeries.orderTop_mul, HahnSeries.orderTop_single one_ne_zero]
-      change (a : WithTop Rat) ≤ (x : HahnSeries Rat K).orderTop at hx
-      calc
-        (0 : WithTop Rat) = ((-a : Rat) : WithTop Rat) + (a : WithTop Rat) := by simp
-        _ ≤ ((-a : Rat) : WithTop Rat) + (x : HahnSeries Rat K).orderTop :=
-          add_le_add_right hx _
-    let y : puiseuxValuationRing K := ⟨yF, by
-      rw [show yF ∈ (puiseux_hahnVal K).valuationSubring ↔ 0 ≤ yF.orderTop by
-        rw [Valuation.mem_valuationSubring_iff]
-        rfl]
-      exact hyorder⟩
-    refine ⟨y, Subtype.ext ?_⟩
-    change (x : HahnSeries Rat K) =
-      (((puiseux_uniformizer (K := K) d hd) ^ n : puiseuxValuationRing K) :
-        HahnSeries Rat K) * yF
-    rw [puiseux_coe_uniformizer_pow]
-    symm
-    rw [show yF = HahnSeries.single (-a) (1 : K) * (x : HahnSeries Rat K) from rfl,
-      ← mul_assoc, HahnSeries.single_mul_single]
-    simp [a, nsmul_eq_mul]
-
-private theorem puiseux_hahnIdeal_isAdicComplete {K : Type*} [Field K] (d : Rat)
-    (hd : 0 < d) :
-    IsAdicComplete (puiseux_hahnIdeal (K := K) d hd) (puiseuxValuationRing K) := by
-  let I := puiseux_hahnIdeal (K := K) d hd
-  refine { haus' := ?_, prec' := ?_ }
-  · intro x hx
-    apply Subtype.ext
-    change (x : HahnSeries Rat K) = 0
-    by_contra hne
-    have htop : (x : HahnSeries Rat K).orderTop ≠ ⊤ :=
-      HahnSeries.orderTop_ne_top.mpr hne
-    obtain ⟨q, hq⟩ := WithTop.ne_top_iff_exists.mp htop
-    obtain ⟨n, hn⟩ := exists_nat_gt (q / d)
-    have hmem := hx n
-    rw [SModEq.zero, ← Ideal.one_eq_top, Ideal.smul_eq_mul, mul_one,
-      puiseux_mem_hahnIdeal_pow_iff] at hmem
-    have hlt : q < (n : Rat) * d := (div_lt_iff₀ hd).mp hn
-    rw [← hq] at hmem
-    exact (not_le_of_gt hlt) (WithTop.coe_le_coe.mp hmem)
-  · intro f hf
-    have hdiff (n : ℕ) : (n : Rat) * d ≤
-        (((f (n + 1) - f n : puiseuxValuationRing K) : HahnSeries Rat K).orderTop) := by
-      have h := hf (m := n) (n := n + 1) (Nat.le_succ n)
-      rw [SModEq.sub_mem, ← Ideal.one_eq_top, Ideal.smul_eq_mul, mul_one] at h
-      have h' : f (n + 1) - f n ∈ I ^ n := by
-        simpa only [neg_sub] using (I ^ n).neg_mem h
-      exact (puiseux_mem_hahnIdeal_pow_iff d hd n _).mp h'
-    let e : ℕ → HahnSeries Rat K := fun n ↦ f (n + 1) - f n
-    have heorder (n : ℕ) : (n : Rat) * d ≤ (e n).orderTop := hdiff n
-    let E : HahnSeries.SummableFamily Rat K ℕ :=
-      { toFun := e
-        isPWO_iUnion_support' := puiseux_isPWO_iUnion_of_linear_lower_bound d hd
-          (fun n ↦ (e n).support) (fun n ↦ (e n).isPWO_support) fun n q hq ↦
-            WithTop.coe_le_coe.mp <|
-              (heorder n).trans (HahnSeries.orderTop_le_of_coeff_ne_zero hq)
-        finite_co_support' := by
-          intro q
-          obtain ⟨B, hB⟩ := exists_nat_ge (q / d)
-          apply (Set.finite_Iic B).subset
-          intro n hn
-          have hnq : (n : Rat) * d ≤ q := WithTop.coe_le_coe.mp <|
-            (heorder n).trans (HahnSeries.orderTop_le_of_coeff_ne_zero hn)
-          have hndiv : (n : Rat) ≤ q / d := (le_div_iff₀ hd).2 hnq
-          exact_mod_cast hndiv.trans hB }
-    have hsum_nonneg : 0 ≤ E.hsum.orderTop := by
-      rw [HahnSeries.le_orderTop_iff_forall]
-      intro q hq
-      rw [HahnSeries.SummableFamily.coeff_hsum]
-      apply finsum_eq_zero_of_forall_eq_zero
-      intro n
-      apply HahnSeries.coeff_eq_zero_of_lt_orderTop
-      have hnd : (0 : Rat) ≤ (n : Rat) * d := mul_nonneg (by positivity) hd.le
-      have hnd' : (0 : WithTop Rat) ≤ ((n : Rat) * d : Rat) := by exact_mod_cast hnd
-      exact hq.trans_le (hnd'.trans (heorder n))
-    let S : puiseuxValuationRing K := ⟨E.hsum, by
-      rw [show E.hsum ∈ (puiseux_hahnVal K).valuationSubring ↔ 0 ≤ E.hsum.orderTop by
-        rw [Valuation.mem_valuationSubring_iff]
-        rfl]
-      exact hsum_nonneg⟩
-    refine ⟨f 0 + S, ?_⟩
-    intro n
-    rw [SModEq.sub_mem, ← Ideal.one_eq_top, Ideal.smul_eq_mul, mul_one,
-      puiseux_mem_hahnIdeal_pow_iff]
-    rw [HahnSeries.le_orderTop_iff_forall]
-    intro q hq
-    have hsupport : Function.support (fun i ↦ (e i).coeff q) ⊆ Finset.range n := by
-      intro i hi
-      simp only [Function.mem_support] at hi
-      simp only [Finset.mem_coe, Finset.mem_range]
-      by_contra hin
-      have hni : n ≤ i := Nat.le_of_not_gt hin
-      have hbound : (n : Rat) * d ≤ (i : Rat) * d := by gcongr
-      have hbound' : (((n : Rat) * d : Rat) : WithTop Rat) ≤
-          (((i : Rat) * d : Rat) : WithTop Rat) := by exact_mod_cast hbound
-      have hcontra : (q : WithTop Rat) < (q : WithTop Rat) :=
-        hq.trans_le (hbound'.trans <| (heorder i).trans
-          (HahnSeries.orderTop_le_of_coeff_ne_zero hi))
-      exact (lt_irrefl _ hcontra).elim
-    change (f n : HahnSeries Rat K).coeff q -
-      ((f 0 : HahnSeries Rat K).coeff q + E.hsum.coeff q) = 0
-    rw [HahnSeries.SummableFamily.coeff_hsum]
-    change (f n : HahnSeries Rat K).coeff q -
-      ((f 0 : HahnSeries Rat K).coeff q + ∑ᶠ i, (e i).coeff q) = 0
-    rw [finsum_eq_finsetSum_of_support_subset _ hsupport]
-    have htelF := congrArg (ValuationSubring.subtype (puiseuxValuationRing K))
-      (Finset.sum_range_sub f n)
-    simp only [map_sum, map_sub] at htelF
-    have htel := congrArg (fun z : HahnSeries Rat K ↦ z.coeff q) htelF
-    simp only [HahnSeries.coeff_sum, HahnSeries.coeff_sub] at htel
-    have htel' :
-        (∑ i ∈ Finset.range n,
-          ((f (i + 1) : HahnSeries Rat K).coeff q -
-            (f i : HahnSeries Rat K).coeff q)) =
-          (f n : HahnSeries Rat K).coeff q - (f 0 : HahnSeries Rat K).coeff q := by
-      simpa only [ValuationSubring.subtype_apply] using htel
-    change (f n : HahnSeries Rat K).coeff q -
-      ((f 0 : HahnSeries Rat K).coeff q + ∑ i ∈ Finset.range n,
-        ((f (i + 1) : HahnSeries Rat K).coeff q -
-          (f i : HahnSeries Rat K).coeff q)) = 0
-    rw [htel']
-    ring
-
-private def puiseux_constants {K : Type*} [Field K] :
-    K →+* puiseuxValuationRing K :=
-  (HahnSeries.C (R := K) (Γ := Rat)).codRestrict
-    (puiseux_hahnVal K).valuationSubring fun a ↦ by
-      rw [show HahnSeries.C a ∈ (puiseux_hahnVal K).valuationSubring ↔
-        0 ≤ (HahnSeries.C a : HahnSeries Rat K).orderTop by
-          rw [Valuation.mem_valuationSubring_iff]
-          rfl]
-      by_cases ha : a = 0
-      · simp [ha]
-      · rw [HahnSeries.C_apply, HahnSeries.orderTop_single ha]
-        norm_num
-
-private def puiseux_tail {K : Type*} [Field K] (x : puiseuxValuationRing K) :
-    puiseuxValuationRing K :=
-  x - puiseux_constants ((x : HahnSeries Rat K).coeff 0)
-
-private theorem puiseux_tail_coeff_zero {K : Type*} [Field K]
-    (x : puiseuxValuationRing K) :
-    ((puiseux_tail x : puiseuxValuationRing K) : HahnSeries Rat K).coeff 0 = 0 := by
-  simp [puiseux_tail, puiseux_constants, HahnSeries.C_apply]
-
-private theorem puiseux_tail_orderTop_pos {K : Type*} [Field K]
-    (x : puiseuxValuationRing K) :
-    (0 : WithTop Rat) <
-      ((puiseux_tail x : puiseuxValuationRing K) : HahnSeries Rat K).orderTop := by
-  have hnonneg : (0 : WithTop Rat) ≤
-      ((puiseux_tail x : puiseuxValuationRing K) : HahnSeries Rat K).orderTop := by
-    have hiff :
-        ((puiseux_tail x : puiseuxValuationRing K) : HahnSeries Rat K) ∈
-            (puiseux_hahnVal K).valuationSubring ↔
-          0 ≤ ((puiseux_tail x : puiseuxValuationRing K) :
-            HahnSeries Rat K).orderTop := by
-      rw [Valuation.mem_valuationSubring_iff]
-      rfl
-    exact hiff.mp (puiseux_tail x).property
-  exact lt_of_le_of_ne hnonneg
-    (HahnSeries.orderTop_ne_of_coeff_eq_zero (puiseux_tail_coeff_zero x)).symm
-
-private noncomputable def puiseux_epsilon {K : Type*} [Field K]
-    (x : puiseuxValuationRing K) : Rat := by
-  classical
-  exact if puiseux_tail x = 0 then 1
-    else ((puiseux_tail x : puiseuxValuationRing K) : HahnSeries Rat K).order
-
-private theorem puiseux_epsilon_pos {K : Type*} [Field K]
-    (x : puiseuxValuationRing K) : 0 < puiseux_epsilon x := by
-  by_cases hx : puiseux_tail x = 0
-  · simp [puiseux_epsilon, hx]
-  · simp only [puiseux_epsilon, hx, reduceIte]
-    have hx' : ((puiseux_tail x : puiseuxValuationRing K) :
-        HahnSeries Rat K) ≠ 0 := by
-      intro h
-      apply hx
-      exact Subtype.ext h
-    exact (HahnSeries.zero_lt_orderTop_iff hx').mp
-      (puiseux_tail_orderTop_pos x)
-
-private def puiseux_precision {K : Type*} [Field K]
-    (p : (puiseuxValuationRing K)[X]) : Rat :=
-  let s := insert 1 (p.support.image fun i ↦ puiseux_epsilon (p.coeff i))
-  s.min' (Finset.insert_nonempty _ _)
-
-private theorem puiseux_precision_pos {K : Type*} [Field K]
-    (p : (puiseuxValuationRing K)[X]) : 0 < puiseux_precision p := by
-  let s := insert 1 (p.support.image fun i ↦ puiseux_epsilon (p.coeff i))
-  have hmem := s.min'_mem (by simp [s])
-  change 0 < s.min' _
-  rcases Finset.mem_insert.mp hmem with h | h
-  · rw [h]
-    norm_num
-  · obtain ⟨i, _, hi⟩ := Finset.mem_image.mp h
-    rw [← hi]
-    exact puiseux_epsilon_pos (p.coeff i)
-
-private theorem puiseux_precision_le_epsilon {K : Type*} [Field K]
-    (p : (puiseuxValuationRing K)[X]) (i : ℕ) :
-    puiseux_precision p ≤ puiseux_epsilon (p.coeff i) := by
-  rw [puiseux_precision]
-  by_cases hi : i ∈ p.support
-  · apply Finset.min'_le
-    exact Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨i, hi, rfl⟩)
-  · have hcoeff : p.coeff i = 0 := Polynomial.notMem_support_iff.mp hi
-    rw [hcoeff]
-    have htail : puiseux_tail (0 : puiseuxValuationRing K) = 0 := by
-      simp [puiseux_tail]
-    simp only [puiseux_epsilon, htail, reduceIte]
-    exact Finset.min'_le _ _ (Finset.mem_insert_self 1 _)
-
-private theorem puiseux_tail_mem_precision_ideal {K : Type*} [Field K]
-    (p : (puiseuxValuationRing K)[X]) (i : ℕ) :
-    puiseux_tail (p.coeff i) ∈
-      puiseux_hahnIdeal (K := K) (puiseux_precision p) (puiseux_precision_pos p) := by
-  rw [show puiseux_hahnIdeal (K := K) (puiseux_precision p)
-      (puiseux_precision_pos p) =
-    puiseux_hahnIdeal (K := K) (puiseux_precision p)
-      (puiseux_precision_pos p) ^ 1 by simp]
-  rw [puiseux_mem_hahnIdeal_pow_iff]
-  simp only [Nat.cast_one]
-  by_cases htail : puiseux_tail (p.coeff i) = 0
-  · simp [htail]
-  · have hle := puiseux_precision_le_epsilon p i
-    simp only [puiseux_epsilon, htail, reduceIte] at hle
-    have htail' : ((puiseux_tail (p.coeff i) : puiseuxValuationRing K) :
-        HahnSeries Rat K) ≠ 0 := by
-      intro h
-      apply htail
-      exact Subtype.ext h
-    rw [← HahnSeries.order_eq_orderTop_of_ne_zero htail']
-    exact_mod_cast (show 1 * puiseux_precision p ≤
-      ((puiseux_tail (p.coeff i) : puiseuxValuationRing K) :
-        HahnSeries Rat K).order by simpa using hle)
+/-- For a field $K$ and a Hahn series $x$ over $K$ with rational exponents, $x$ lies in the
+valuation ring of the order valuation if and only if $0 \le \operatorname{ord}(x)$, where
+$\operatorname{ord}(0) = \infty$. -/
+private theorem puiseux_mem_valuationSubring_iff {K : Type*} [Field K]
+    (x : HahnSeries Rat K) :
+    x ∈ (puiseux_hahnVal K).valuationSubring ↔ 0 ≤ x.orderTop :=
+  Iff.rfl
 
 private theorem puiseux_nonneg_of_coeff_ne_zero {K : Type*} [Field K]
     (x : puiseuxValuationRing K) {q : Rat}
     (hq : (x : HahnSeries Rat K).coeff q ≠ 0) : 0 ≤ q := by
-  have hxnonneg : (0 : WithTop Rat) ≤ (x : HahnSeries Rat K).orderTop := by
-    have hiff : (x : HahnSeries Rat K) ∈ (puiseux_hahnVal K).valuationSubring ↔
-        0 ≤ (x : HahnSeries Rat K).orderTop := by
-      rw [Valuation.mem_valuationSubring_iff]
-      rfl
-    exact hiff.mp x.property
+  have hxnonneg := (puiseux_mem_valuationSubring_iff (x : HahnSeries Rat K)).mp x.property
   exact_mod_cast hxnonneg.trans (HahnSeries.orderTop_le_of_coeff_ne_zero hq)
 
 private def puiseux_residueHom {K : Type*} [Field K] :
@@ -397,82 +89,9 @@ private def puiseux_residueHom {K : Type*} [Field K] :
           exact hpair ⟨hx, hy⟩
         simp [hy]
 
-private theorem puiseux_sub_constants_eq_tail {K : Type*} [Field K]
-    (x : puiseuxValuationRing K) :
-    x - puiseux_constants (puiseux_residueHom x) = puiseux_tail x := by
-  rfl
-
 private def puiseux_residuePolynomial {K : Type*} [Field K]
     (p : (puiseuxValuationRing K)[X]) : K[X] :=
   p.map puiseux_residueHom
-
-private theorem puiseux_map_quotient_eq_map_residuePolynomial {K : Type*}
-    [Field K] (p : (puiseuxValuationRing K)[X]) :
-    let I := puiseux_hahnIdeal (K := K) (puiseux_precision p)
-      (puiseux_precision_pos p)
-    p.map (Ideal.Quotient.mk I) =
-      (puiseux_residuePolynomial p).map
-        ((Ideal.Quotient.mk I).comp puiseux_constants) := by
-  let I := puiseux_hahnIdeal (K := K) (puiseux_precision p)
-    (puiseux_precision_pos p)
-  ext i
-  simp only [Polynomial.coeff_map, puiseux_residuePolynomial, RingHom.comp_apply]
-  apply (Ideal.Quotient.eq (I := I)).mpr
-  rw [puiseux_sub_constants_eq_tail]
-  exact puiseux_tail_mem_precision_ideal p i
-
-private theorem puiseux_hahnIdeal_ne_top {K : Type*} [Field K]
-    (d : Rat) (hd : 0 < d) : puiseux_hahnIdeal (K := K) d hd ≠ ⊤ := by
-  intro htop
-  have hmem : (1 : puiseuxValuationRing K) ∈
-      puiseux_hahnIdeal (K := K) d hd ^ 1 := by
-    rw [pow_one, htop]
-    simp
-  have hle := (puiseux_mem_hahnIdeal_pow_iff d hd 1 1).mp hmem
-  norm_num at hle
-  exact (not_le_of_gt hd) hle
-
-private theorem puiseux_lift_factorization {K : Type*} [Field K]
-    (p : (puiseuxValuationRing K)[X]) (hp : p.Monic) (g h : K[X])
-    (hg : g.Monic) (hh : h.Monic)
-    (hfac : puiseux_residuePolynomial p = g * h) (hcop : IsCoprime g h) :
-    ∃ G H : (puiseuxValuationRing K)[X],
-      G.Monic ∧ H.Monic ∧ p = G * H ∧
-        G.natDegree = g.natDegree ∧ H.natDegree = h.natDegree := by
-  let d := puiseux_precision p
-  have hd : 0 < d := puiseux_precision_pos p
-  let I := puiseux_hahnIdeal (K := K) d hd
-  let φ : K →+* puiseuxValuationRing K ⧸ I :=
-    (Ideal.Quotient.mk I).comp puiseux_constants
-  let gbar : (puiseuxValuationRing K ⧸ I)[X] := g.map φ
-  let hbar : (puiseuxValuationRing K ⧸ I)[X] := h.map φ
-  let _ : IsAdicComplete I (puiseuxValuationRing K) :=
-    puiseux_hahnIdeal_isAdicComplete d hd
-  let _ : Nontrivial (puiseuxValuationRing K ⧸ I) :=
-    Ideal.Quotient.nontrivial_iff.mpr <| by
-      simpa [I] using puiseux_hahnIdeal_ne_top (K := K) d hd
-  have hgbar : gbar.Monic := hg.map φ
-  have hhbar : hbar.Monic := hh.map φ
-  have hfacbar : p.map (Ideal.Quotient.mk I) = gbar * hbar := by
-    rw [show p.map (Ideal.Quotient.mk I) =
-        (puiseux_residuePolynomial p).map φ by
-      exact puiseux_map_quotient_eq_map_residuePolynomial p]
-    rw [hfac]
-    simp [gbar, hbar]
-  have hcopbar : IsCoprime gbar hbar := by
-    rcases hcop with ⟨a, b, hab⟩
-    refine ⟨a.map φ, b.map φ, ?_⟩
-    simpa [gbar, hbar] using congrArg (Polynomial.map φ) hab
-  obtain ⟨G, H, hG, hH, hpGH, _, _, hGdeg, hHdeg⟩ :=
-    Polynomial.exists_monic_coprime_factorization_of_isAdicComplete_natDegree
-      I p hp gbar hbar hgbar hhbar hfacbar hcopbar
-  refine ⟨G, H, hG, hH, hpGH, ?_, ?_⟩
-  · rw [hGdeg]
-    change (g.map φ).natDegree = g.natDegree
-    exact Polynomial.natDegree_map_eq_of_injective φ.injective g
-  · rw [hHdeg]
-    change (h.map φ).natDegree = h.natDegree
-    exact Polynomial.natDegree_map_eq_of_injective φ.injective h
 
 namespace puiseux
 
@@ -577,14 +196,8 @@ private theorem scaledCoeff_orderTop_nonneg {K : Type*} [Field K]
 private def integralScaledCoeff {K : Type*} [Field K]
     (f : (HahnSeries Rat K)[X]) (hf : f.Monic)
     (hpow : f ≠ X ^ f.natDegree) (i : Fin (f.natDegree + 1)) : O K :=
-  ⟨scaledCoeff f (newtonSlope f hf hpow) i, by
-    rw [show scaledCoeff f (newtonSlope f hf hpow) i ∈
-        (puiseux_hahnVal K).valuationSubring ↔
-      0 ≤ (scaledCoeff f (newtonSlope f hf hpow) i).orderTop by
-        rw [Valuation.mem_valuationSubring_iff]
-        rfl]
-    exact scaledCoeff_orderTop_nonneg f hf hpow i
-      (Nat.lt_succ_iff.mp i.isLt)⟩
+  ⟨scaledCoeff f (newtonSlope f hf hpow) i, (puiseux_mem_valuationSubring_iff _).mpr <|
+    scaledCoeff_orderTop_nonneg f hf hpow i (Nat.lt_succ_iff.mp i.isLt)⟩
 
 private noncomputable def newtonPolynomial {K : Type*} [Field K]
     (f : (HahnSeries Rat K)[X]) (hf : f.Monic)
@@ -915,86 +528,7 @@ private theorem root_of_root_depressed {L : Type*} [Field L]
     Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_C] at hx
   exact hx
 
-private theorem exists_root_monic_of_natDegree_le {K : Type*} [Field K]
-    [IsAlgClosed K] [CharZero K] (n : ℕ) :
-    ∀ f : (HahnSeries Rat K)[X], f.Monic → 0 < f.natDegree →
-      f.natDegree ≤ n → ∃ x, f.IsRoot x := by
-  let _ : CharZero (HahnSeries Rat K) :=
-    charZero_of_injective_ringHom
-      (show Function.Injective (HahnSeries.C : K →+* HahnSeries Rat K) from
-        HahnSeries.C_injective)
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-      intro f hf hn hfn
-      let d := depressed f
-      have hdmonic : d.Monic := depressed_monic f hf
-      have hddeg : d.natDegree = f.natDegree := depressed_natDegree f
-      have hdn : 0 < d.natDegree := hddeg.symm ▸ hn
-      have hdnext : d.nextCoeff = 0 := depressed_nextCoeff f hf hn
-      by_cases hdpow : d = X ^ d.natDegree
-      · have hdroot : d.IsRoot 0 := by
-          rw [hdpow, Polynomial.IsRoot, Polynomial.eval_pow, Polynomial.eval_X]
-          exact zero_pow hdn.ne'
-        exact ⟨center f, by simpa using root_of_root_depressed f hdroot⟩
-      · let p := newtonPolynomial d hdmonic hdpow
-        let r := puiseux_residuePolynomial p
-        have hpmonic : p.Monic := newtonPolynomial_monic d hdmonic hdpow
-        have hrmonic : r.Monic := residuePolynomial_monic d hdmonic hdpow
-        have hrdeg : r.natDegree = d.natDegree :=
-          residuePolynomial_natDegree d hdmonic hdpow
-        have hrnext : r.nextCoeff = 0 :=
-          residuePolynomial_nextCoeff_eq_zero d hdmonic hdn hdnext hdpow
-        have hrpow : r ≠ X ^ d.natDegree :=
-          residuePolynomial_ne_X_pow d hdmonic hdpow
-        obtain ⟨g, q, hg, hq, hrfac, hcop, hgpos, hglt, _, _⟩ :=
-          split_residue r d.natDegree hrmonic hdn hrdeg hrnext hrpow
-        obtain ⟨G, Q, hG, hQ, hpGQ, hGdeg, _⟩ :=
-          puiseux_lift_factorization p hpmonic g q hg hq hrfac hcop
-        let σ := ValuationSubring.subtype (O K)
-        let GF : (HahnSeries Rat K)[X] := G.map σ
-        let QF : (HahnSeries Rat K)[X] := Q.map σ
-        have hGFmonic : GF.Monic := hG.map σ
-        have hGFdeg : GF.natDegree = g.natDegree := by
-          exact hG.natDegree_map σ |>.trans hGdeg
-        have hGFpos : 0 < GF.natDegree := hGFdeg.symm ▸ hgpos
-        have hGFlt : GF.natDegree < n := by
-          rw [hGFdeg]
-          exact hglt.trans_le (hddeg.trans_le hfn)
-        obtain ⟨x, hx⟩ := ih GF.natDegree hGFlt GF hGFmonic hGFpos le_rfl
-        have hpmap : p.map σ = GF * QF := by
-          rw [hpGQ, Polynomial.map_mul]
-        have hpx : (p.map σ).IsRoot x := by
-          rw [hpmap]
-          exact Polynomial.root_mul_right_of_isRoot QF hx
-        have hdx := root_of_root_newtonPolynomial d hdmonic hdpow hpx
-        exact
-          ⟨HahnSeries.single (newtonSlope d hdmonic hdpow) 1 * x + center f,
-            root_of_root_depressed f hdx⟩
-
-private theorem exists_root_monic {K : Type*} [Field K]
-    [IsAlgClosed K] [CharZero K] (f : (HahnSeries Rat K)[X])
-    (hf : f.Monic) (hn : 0 < f.natDegree) : ∃ x, f.IsRoot x :=
-  exists_root_monic_of_natDegree_le (K := K) f.natDegree f hf hn le_rfl
-
 end puiseux
-
-end
-
-end MetaMathlibExt
-
-namespace HahnSeries
-
-noncomputable section
-
-end
-
-end HahnSeries
-
-namespace MetaMathlibExt
-
-noncomputable section
-
-open Polynomial
 
 private theorem puiseux_fractionRing_equiv {K : Type*} [Field K] :
     Nonempty (LaurentSeries K ≃+* FractionRing (PowerSeries K)) :=
@@ -1176,48 +710,9 @@ private theorem puiseux_bounded_single {K : Type*} [Field K]
   subst s
   exact ⟨r.num, (Rat.num_div_den r).symm⟩
 
-private theorem puiseux_bounded_natCast {K : Type*} [Field K] (n : ℕ) :
-    puiseuxBounded (n : HahnSeries Rat K) := by
-  induction n with
-  | zero => simpa using (puiseux_bounded_zero (K := K))
-  | succ n ih =>
-      simpa [Nat.cast_succ] using
-        puiseux_bounded_add ih (puiseux_bounded_one (K := K))
-
 private def puiseuxPolynomialBounded {K : Type*} [Field K]
     (f : (HahnSeries Rat K)[X]) : Prop :=
   ∀ i, puiseuxBounded (f.coeff i)
-
-private noncomputable def puiseux_subfieldPolynomial {K : Type*} [Field K]
-    (f : (HahnSeries Rat K)[X]) (hf : puiseuxPolynomialBounded f) :
-    (↥(puiseuxSubfield K))[X] := by
-  classical
-  exact Polynomial.ofFn (f.natDegree + 1) fun i ↦ ⟨f.coeff i, hf i⟩
-
-private theorem puiseux_map_subfieldPolynomial {K : Type*} [Field K]
-    (f : (HahnSeries Rat K)[X]) (hf : puiseuxPolynomialBounded f) :
-    (puiseux_subfieldPolynomial f hf).map (puiseuxSubfield K).subtype = f := by
-  classical
-  apply Polynomial.ext
-  intro i
-  rw [Polynomial.coeff_map]
-  by_cases hi : i ≤ f.natDegree
-  · rw [show (puiseux_subfieldPolynomial f hf).coeff i =
-        ⟨f.coeff i, hf i⟩ by
-      simpa [puiseux_subfieldPolynomial] using
-        Polynomial.ofFn_coeff_eq_val_of_lt
-          (fun j : Fin (f.natDegree + 1) ↦
-            (⟨f.coeff j, hf j⟩ : ↥(puiseuxSubfield K)))
-          (Nat.lt_succ_of_le hi)]
-    rfl
-  · have hlt : f.natDegree < i := Nat.lt_of_not_ge hi
-    rw [show (puiseux_subfieldPolynomial f hf).coeff i = 0 by
-      simpa [puiseux_subfieldPolynomial] using
-        Polynomial.ofFn_coeff_eq_zero_of_ge
-          (fun j : Fin (f.natDegree + 1) ↦
-            (⟨f.coeff j, hf j⟩ : ↥(puiseuxSubfield K)))
-          (Nat.succ_le_iff.mpr hlt)]
-    rw [map_zero, Polynomial.coeff_eq_zero_of_natDegree_lt hlt]
 
 private theorem puiseux_polynomialBounded_of_eq_map {K : Type*} [Field K]
     (q : (↥(puiseuxSubfield K))[X]) (f : (HahnSeries Rat K)[X])
@@ -1242,17 +737,16 @@ private theorem puiseux_bounded_center {K : Type*} [Field K]
   rw [puiseux.center, div_eq_mul_inv]
   exact puiseux_bounded_mul
     (puiseux_bounded_neg (puiseux_bounded_nextCoeff f hf))
-    (puiseux_bounded_inv (puiseux_bounded_natCast f.natDegree))
+    (puiseux_bounded_inv (natCast_mem (puiseuxSubfield K) f.natDegree))
 
 private theorem puiseux_depressed_bounded {K : Type*} [Field K]
     (f : (HahnSeries Rat K)[X]) (hf : puiseuxPolynomialBounded f) :
     puiseuxPolynomialBounded (puiseux.depressed f) := by
   let c : ↥(puiseuxSubfield K) := ⟨puiseux.center f, puiseux_bounded_center f hf⟩
-  let q : (↥(puiseuxSubfield K))[X] :=
-    (puiseux_subfieldPolynomial f hf).comp (X + C c)
-  apply puiseux_polynomialBounded_of_eq_map q
-  simp [q, c, puiseux.depressed, Polynomial.map_comp,
-    puiseux_map_subfieldPolynomial]
+  obtain ⟨q, hq⟩ := (Polynomial.mem_lifts (f := (puiseuxSubfield K).subtype) f).mp <|
+    (Polynomial.lifts_iff_coeff_lifts f).mpr fun i ↦ ⟨⟨f.coeff i, hf i⟩, rfl⟩
+  apply puiseux_polynomialBounded_of_eq_map (q.comp (X + C c))
+  simp [c, puiseux.depressed, Polynomial.map_comp, hq]
 
 private theorem puiseux_newtonPolynomial_bounded {K : Type*} [Field K]
     (f : (HahnSeries Rat K)[X]) (hf : f.Monic)
@@ -1316,13 +810,9 @@ private noncomputable def puiseux_powerSeriesToValuationRing
     {K : Type*} [Field K] (n : ℕ) (hn : 0 < n) :
     PowerSeries K →+* puiseuxValuationRing K :=
   (puiseux_powerSeriesLevelHom n hn).codRestrict
-    (puiseux_hahnVal K).valuationSubring fun x ↦ by
-      rw [show puiseux_powerSeriesLevelHom n hn x ∈
-          (puiseux_hahnVal K).valuationSubring ↔
-        0 ≤ (puiseux_powerSeriesLevelHom n hn x).orderTop by
-          rw [Valuation.mem_valuationSubring_iff]
-          rfl]
-      exact puiseux_powerSeriesLevelHom_orderTop_nonneg hn x
+    (puiseux_hahnVal K).valuationSubring fun x ↦
+      (puiseux_mem_valuationSubring_iff _).mpr
+        (puiseux_powerSeriesLevelHom_orderTop_nonneg hn x)
 
 private theorem puiseux_powerSeriesToValuationRing_injective
     {K : Type*} [Field K] {n : ℕ} (hn : 0 < n) :
@@ -1410,88 +900,16 @@ private theorem puiseux_polynomial_common_level {K : Type*} [Field K]
     intro r hr
     exact (hr rfl).elim
 
-private noncomputable def puiseux_powerSeriesPolynomial {K : Type*} [Field K]
-    {n : ℕ} (hn : 0 < n) (p : (puiseuxValuationRing K)[X])
-    (hp : ∀ i, puiseuxAtLevel n
-      ((p.coeff i : puiseuxValuationRing K) : HahnSeries Rat K)) :
-    (PowerSeries K)[X] := by
-  classical
-  exact Polynomial.ofFn (p.natDegree + 1) fun i ↦
-    Classical.choose (puiseux_exists_powerSeries_preimage hn (p.coeff i) (hp i))
-
-private theorem puiseux_powerSeriesPolynomial_coeff {K : Type*} [Field K]
-    {n : ℕ} (hn : 0 < n) (p : (puiseuxValuationRing K)[X])
-    (hp : ∀ i, puiseuxAtLevel n
-      ((p.coeff i : puiseuxValuationRing K) : HahnSeries Rat K))
-    (i : ℕ) (hi : i ≤ p.natDegree) :
-    (puiseux_powerSeriesPolynomial hn p hp).coeff i =
-      Classical.choose
-        (puiseux_exists_powerSeries_preimage hn (p.coeff i) (hp i)) := by
-  classical
-  simpa [puiseux_powerSeriesPolynomial] using
-    Polynomial.ofFn_coeff_eq_val_of_lt
-      (fun j : Fin (p.natDegree + 1) ↦
-        Classical.choose
-          (puiseux_exists_powerSeries_preimage hn (p.coeff j) (hp j)))
-      (Nat.lt_succ_of_le hi)
-
-private theorem puiseux_powerSeriesPolynomial_coeff_eq_zero {K : Type*}
-    [Field K] {n : ℕ} (hn : 0 < n) (p : (puiseuxValuationRing K)[X])
-    (hp : ∀ i, puiseuxAtLevel n
-      ((p.coeff i : puiseuxValuationRing K) : HahnSeries Rat K))
-    (i : ℕ) (hi : p.natDegree < i) :
-    (puiseux_powerSeriesPolynomial hn p hp).coeff i = 0 := by
-  classical
-  simpa [puiseux_powerSeriesPolynomial] using
-    Polynomial.ofFn_coeff_eq_zero_of_ge
-      (fun j : Fin (p.natDegree + 1) ↦
-        Classical.choose
-          (puiseux_exists_powerSeries_preimage hn (p.coeff j) (hp j)))
-      (Nat.succ_le_iff.mpr hi)
-
-private theorem puiseux_map_powerSeriesPolynomial {K : Type*} [Field K]
-    {n : ℕ} (hn : 0 < n) (p : (puiseuxValuationRing K)[X])
-    (hp : ∀ i, puiseuxAtLevel n
-      ((p.coeff i : puiseuxValuationRing K) : HahnSeries Rat K)) :
-    (puiseux_powerSeriesPolynomial hn p hp).map
-      (puiseux_powerSeriesToValuationRing n hn) = p := by
-  classical
-  apply Polynomial.ext
-  intro i
-  rw [Polynomial.coeff_map]
-  by_cases hi : i ≤ p.natDegree
-  · rw [puiseux_powerSeriesPolynomial_coeff hn p hp i hi]
-    exact Classical.choose_spec
-      (puiseux_exists_powerSeries_preimage hn (p.coeff i) (hp i))
-  · have hlt : p.natDegree < i := Nat.lt_of_not_ge hi
-    rw [puiseux_powerSeriesPolynomial_coeff_eq_zero hn p hp i hlt,
-      map_zero, Polynomial.coeff_eq_zero_of_natDegree_lt hlt]
-
-private theorem puiseux_powerSeriesPolynomial_monic {K : Type*} [Field K]
-    {n : ℕ} (hn : 0 < n) (p : (puiseuxValuationRing K)[X])
-    (hp : ∀ i, puiseuxAtLevel n
-      ((p.coeff i : puiseuxValuationRing K) : HahnSeries Rat K))
-    (hmonic : p.Monic) : (puiseux_powerSeriesPolynomial hn p hp).Monic := by
-  apply Polynomial.monic_of_injective
-    (puiseux_powerSeriesToValuationRing_injective hn)
-  rw [puiseux_map_powerSeriesPolynomial hn p hp]
-  exact hmonic
-
-private theorem puiseux_map_constantCoeff_powerSeriesPolynomial
-    {K : Type*} [Field K] {n : ℕ} (hn : 0 < n)
-    (p : (puiseuxValuationRing K)[X])
-    (hp : ∀ i, puiseuxAtLevel n
-      ((p.coeff i : puiseuxValuationRing K) : HahnSeries Rat K)) :
-    (puiseux_powerSeriesPolynomial hn p hp).map PowerSeries.constantCoeff =
-      puiseux_residuePolynomial p := by
-  apply Polynomial.ext
-  intro i
-  have hcoeff := congrArg (fun q ↦ q.coeff i)
-    (puiseux_map_powerSeriesPolynomial hn p hp)
-  simp only [Polynomial.coeff_map] at hcoeff ⊢
-  rw [puiseux_residuePolynomial, Polynomial.coeff_map]
-  rw [← hcoeff]
-  exact (puiseux_residue_powerSeriesToValuationRing hn _).symm
+/-- Let $K$ be a field, let $n > 0$, and let $q$ be a polynomial over $K[[t]]$. Applying the
+constant-coefficient map to the coefficients of $q$ gives the residue polynomial of the image
+of $q$ under the embedding of $K[[t]]$ into the valuation ring that sends $t$ to $t^{1/n}$. -/
+private theorem puiseux_map_constantCoeff_eq_residuePolynomial
+    {K : Type*} [Field K] {n : ℕ} (hn : 0 < n) (q : (PowerSeries K)[X]) :
+    q.map PowerSeries.constantCoeff =
+      puiseux_residuePolynomial (q.map (puiseux_powerSeriesToValuationRing n hn)) := by
+  rw [puiseux_residuePolynomial, Polynomial.map_map]
+  congr 1
+  exact RingHom.ext fun x ↦ (puiseux_residue_powerSeriesToValuationRing hn x).symm
 
 private theorem puiseux_bounded_coeff_map_powerSeries
     {K : Type*} [Field K] {n : ℕ} (hn : 0 < n) (q : (PowerSeries K)[X])
@@ -1541,7 +959,10 @@ private theorem puiseux_lift_factorization_bounded {K : Type*} [Field K]
     have hi := hlevel i
     rw [Polynomial.coeff_map] at hi
     exact hi
-  let q : (PowerSeries K)[X] := puiseux_powerSeriesPolynomial hn p hlevel'
+  let ψ := puiseux_powerSeriesToValuationRing (K := K) n hn
+  obtain ⟨q, hqp⟩ := (Polynomial.mem_lifts (f := ψ) p).mp <|
+    (Polynomial.lifts_iff_coeff_lifts p).mpr fun i ↦
+      puiseux_exists_powerSeries_preimage hn (p.coeff i) (hlevel' i)
   let I : Ideal (PowerSeries K) := Ideal.span {PowerSeries.X}
   let φ : K →+* PowerSeries K ⧸ I :=
     (Ideal.Quotient.mk I).comp PowerSeries.C
@@ -1550,16 +971,15 @@ private theorem puiseux_lift_factorization_bounded {K : Type*} [Field K]
   let _ : Nontrivial (PowerSeries K ⧸ I) :=
     Ideal.Quotient.nontrivial_iff.mpr <| by
       simpa [I] using (PowerSeries.span_X_isPrime (R := K)).ne_top
-  have hqmonic : q.Monic := puiseux_powerSeriesPolynomial_monic hn p hlevel' hp
+  have hqmonic : q.Monic := Polynomial.monic_of_injective
+    (puiseux_powerSeriesToValuationRing_injective hn) (hqp.symm ▸ hp)
   have hgbar : gbar.Monic := hg.map φ
   have hhbar : hbar.Monic := hh.map φ
   have hfacbar : q.map (Ideal.Quotient.mk I) = gbar * hbar := by
     rw [show q.map (Ideal.Quotient.mk I) =
         (q.map PowerSeries.constantCoeff).map φ by
       exact puiseux_map_powerSeries_quotient_eq_map_constantCoeff q]
-    rw [show q.map PowerSeries.constantCoeff = puiseux_residuePolynomial p by
-      exact puiseux_map_constantCoeff_powerSeriesPolynomial hn p hlevel']
-    rw [hfac]
+    rw [puiseux_map_constantCoeff_eq_residuePolynomial hn, hqp, hfac]
     simp [gbar, hbar]
   have hcopbar : IsCoprime gbar hbar := by
     rcases hcop with ⟨a, b, hab⟩
@@ -1568,17 +988,12 @@ private theorem puiseux_lift_factorization_bounded {K : Type*} [Field K]
   obtain ⟨A, B, hA, hB, hqAB, _, _, hAdeg, hBdeg⟩ :=
     Polynomial.exists_monic_coprime_factorization_of_isAdicComplete_natDegree
       I q hqmonic gbar hbar hgbar hhbar hfacbar hcopbar
-  let ψ := puiseux_powerSeriesToValuationRing (K := K) n hn
   let G : (puiseuxValuationRing K)[X] := A.map ψ
   let H : (puiseuxValuationRing K)[X] := B.map ψ
   have hG : G.Monic := hA.map ψ
   have hH : H.Monic := hB.map ψ
   have hpGH : p = G * H := by
-    have hmapped := congrArg (Polynomial.map ψ) hqAB
-    rw [Polynomial.map_mul] at hmapped
-    rw [show q.map ψ = p by
-      exact puiseux_map_powerSeriesPolynomial hn p hlevel'] at hmapped
-    exact hmapped
+    rw [← hqp, hqAB, Polynomial.map_mul]
   refine ⟨G, H, hG, hH, hpGH, ?_, ?_, ?_, ?_⟩
   · exact (hA.natDegree_map ψ).trans <|
       hAdeg.trans (hg.natDegree_map φ)
@@ -1713,175 +1128,65 @@ private noncomputable def puiseux_laurentToSubfield {K : Type*} [Field K] :
     LaurentSeries K →+* ↥(puiseuxSubfield K) :=
   (puiseux_laurentHom (K := K)).codRestrict (puiseuxSubfield K) puiseux_laurentHom_mem
 
-private def puiseux_scaleIndexHom (n : ℕ) : ℤ →+ ℤ where
-  toFun m := (n : ℤ) * m
-  map_zero' := by simp
-  map_add' a b := by ring
-
-private theorem puiseux_scaleIndexHom_injective {n : ℕ} (hn : 0 < n) :
-    Function.Injective (puiseux_scaleIndexHom n) := by
-  intro a b hab
-  exact mul_left_cancel₀ (by exact_mod_cast hn.ne') hab
-
-private theorem puiseux_scaleIndexHom_le_iff {n : ℕ} (hn : 0 < n) (a b : ℤ) :
-    puiseux_scaleIndexHom n a ≤ puiseux_scaleIndexHom n b ↔ a ≤ b := by
-  change (n : ℤ) * a ≤ (n : ℤ) * b ↔ a ≤ b
-  exact Int.mul_le_mul_left (by exact_mod_cast hn)
-
-private def puiseux_scaleIndexEmbedding (n : ℕ) (hn : 0 < n) : ℤ ↪o ℤ where
-  toFun := puiseux_scaleIndexHom n
-  inj' := puiseux_scaleIndexHom_injective hn
-  map_rel_iff' := by
-    intro a b
-    change puiseux_scaleIndexHom n a ≤ puiseux_scaleIndexHom n b ↔ a ≤ b
-    exact puiseux_scaleIndexHom_le_iff hn a b
-
-private theorem puiseux_scaleIndexEmbedding_apply {n : ℕ} (hn : 0 < n) (m : ℤ) :
-    puiseux_scaleIndexEmbedding n hn m = (n : ℤ) * m :=
-  rfl
-
-private noncomputable def puiseux_scaleHom {K : Type*} [Field K] (n : ℕ) (hn : 0 < n) :
-    LaurentSeries K →+* LaurentSeries K :=
-  HahnSeries.embDomainRingHom (puiseux_scaleIndexHom n)
-    (puiseux_scaleIndexHom_injective hn) (puiseux_scaleIndexHom_le_iff hn)
-
-private theorem puiseux_scaleHom_apply {K : Type*} [Field K] {n : ℕ} (hn : 0 < n)
+/-- Let $K$ be a field, let $n > 0$, and let $x \in K((t))$. Replacing $t$ by $t^n$ in $x$ and
+then $t$ by $t^{1/n}$ gives the image of $x$ under the embedding of $K((t))$ into the Hahn series
+with rational exponents that sends $t$ to $t$. -/
+private theorem puiseux_levelHom_expand {K : Type*} [Field K] {n : ℕ} [NeZero n] (hn : 0 < n)
     (x : LaurentSeries K) :
-    puiseux_scaleHom n hn x = HahnSeries.embDomain (puiseux_scaleIndexEmbedding n hn) x :=
-  rfl
-
-private theorem puiseux_index_scale {n : ℕ} (hn : 0 < n) (m : ℤ) :
-    puiseux_indexEmbedding n hn (puiseux_scaleIndexEmbedding n hn m) =
+    puiseux_levelHom n hn (LaurentSeries.expand K n x) = puiseux_laurentHom x := by
+  have hscale (m : ℤ) : puiseux_indexEmbedding n hn ((n : ℤ) * m) =
       puiseux_indexEmbedding 1 (by norm_num) m := by
-  rw [puiseux_scaleIndexEmbedding_apply, puiseux_indexEmbedding_apply,
-    puiseux_indexEmbedding_apply]
-  push_cast
-  field_simp [hn.ne']
-
-private theorem puiseux_index_one_range_subset {n : ℕ} (hn : 0 < n) :
-    Set.range (puiseux_indexEmbedding 1 (by norm_num)) ⊆
-      Set.range (puiseux_indexEmbedding n hn) := by
-  rintro _ ⟨m, rfl⟩
-  exact ⟨puiseux_scaleIndexEmbedding n hn m, puiseux_index_scale hn m⟩
-
-private theorem puiseux_scale_mem_range_of_index_mem_one {n : ℕ} (hn : 0 < n) (a : ℤ)
-    (ha : puiseux_indexEmbedding n hn a ∈
-      Set.range (puiseux_indexEmbedding 1 (by norm_num))) :
-    a ∈ Set.range (puiseux_scaleIndexEmbedding n hn) := by
-  obtain ⟨m, hm⟩ := ha
-  refine ⟨m, (puiseux_indexEmbedding n hn).injective ?_⟩
-  rw [puiseux_index_scale]
-  exact hm
-
-private theorem puiseux_levelHom_scaleHom {K : Type*} [Field K] {n : ℕ} (hn : 0 < n)
-    (x : LaurentSeries K) :
-    puiseux_levelHom n hn (puiseux_scaleHom n hn x) = puiseux_laurentHom x := by
-  rw [show puiseux_laurentHom x = puiseux_levelHom 1 (by norm_num) x from rfl]
+    rw [puiseux_indexEmbedding_apply, puiseux_indexEmbedding_apply]
+    push_cast
+    field_simp [hn.ne']
+  rw [show puiseux_laurentHom x = puiseux_levelHom 1 (by norm_num) x from rfl,
+    puiseux_levelHom_apply, puiseux_levelHom_apply]
   ext r
-  by_cases hr : r ∈ Set.range (puiseux_indexEmbedding n hn)
-  · obtain ⟨a, rfl⟩ := hr
-    rw [puiseux_levelHom_apply, HahnSeries.embDomain_coeff, puiseux_scaleHom_apply]
-    by_cases ha : a ∈ Set.range (puiseux_scaleIndexEmbedding n hn)
-    · obtain ⟨m, rfl⟩ := ha
-      rw [HahnSeries.embDomain_coeff, puiseux_index_scale, puiseux_levelHom_apply,
-        HahnSeries.embDomain_coeff]
-    · rw [HahnSeries.embDomain_of_notMem_range ha, puiseux_levelHom_apply,
-        HahnSeries.embDomain_of_notMem_range]
-      exact fun h ↦ ha (puiseux_scale_mem_range_of_index_mem_one hn a h)
-  · rw [puiseux_levelHom_apply,
-      HahnSeries.embDomain_of_notMem_range (f := puiseux_indexEmbedding n hn) hr,
-      puiseux_levelHom_apply, HahnSeries.embDomain_of_notMem_range]
-    exact fun h ↦ hr (puiseux_index_one_range_subset hn h)
+  by_cases hr : r ∈ Set.range (puiseux_indexEmbedding 1 (by norm_num))
+  · obtain ⟨m, rfl⟩ := hr
+    rw [HahnSeries.embDomain_coeff, ← hscale, HahnSeries.embDomain_coeff,
+      LaurentSeries.coeff_expand_mul]
+  · rw [HahnSeries.embDomain_of_notMem_range hr]
+    by_cases hrn : r ∈ Set.range (puiseux_indexEmbedding n hn)
+    · obtain ⟨a, rfl⟩ := hrn
+      rw [HahnSeries.embDomain_coeff]
+      refine LaurentSeries.coeff_expand_of_not_dvd n x ?_
+      rintro ⟨m, rfl⟩
+      exact hr ⟨m, (hscale m).symm⟩
+    · exact HahnSeries.embDomain_of_notMem_range hrn
 
-private def puiseux_residueIndexEmbedding (n : ℕ) (hn : 0 < n) (r : Fin n) : ℤ ↪o ℤ where
-  toFun q := (n : ℤ) * q + (r : ℕ)
-  inj' := by
-    intro a b hab
-    apply puiseux_scaleIndexHom_injective hn
-    exact add_right_cancel hab
-  map_rel_iff' := by
-    intro a b
-    change (n : ℤ) * a + (r : ℕ) ≤ (n : ℤ) * b + (r : ℕ) ↔ a ≤ b
-    rw [add_le_add_iff_right]
-    exact puiseux_scaleIndexHom_le_iff hn a b
-
-private noncomputable def puiseux_residuePart {K : Type*} [Field K] {n : ℕ} (hn : 0 < n)
+/-- Let $K$ be a field, let $n$ be a nonzero natural number, let $0 \le r < n$, and let
+$x = \sum_m x_m t^m \in K((t))$. This is the Laurent series $\sum_q x_{nq + r} t^q$. -/
+private noncomputable def puiseux_residuePart {K : Type*} [Field K] {n : ℕ} [NeZero n]
     (r : Fin n) (x : LaurentSeries K) : LaurentSeries K :=
-  HahnSeries.mk (fun q : ℤ ↦ x.coeff (puiseux_residueIndexEmbedding n hn r q)) <| by
-    apply Set.IsWF.isPWO
-    have h := Set.WellFoundedOn.mapsTo (puiseux_residueIndexEmbedding n hn r) (s := x.support)
-      (t := Function.support fun q : ℤ ↦
-        x.coeff (puiseux_residueIndexEmbedding n hn r q))
-      (by
-        intro q hq
-        exact (HahnSeries.mem_support x _).2 hq)
-      x.isWF_support
-    exact h.mono' fun a _ b _ hab ↦ (puiseux_residueIndexEmbedding n hn r).lt_iff_lt.mpr hab
+  LaurentSeries.decimate K n (HahnSeries.single (-((r : ℕ) : ℤ)) 1 * x)
 
-private theorem puiseux_coeff_residuePart {K : Type*} [Field K] {n : ℕ} (hn : 0 < n)
-    (r : Fin n) (x : LaurentSeries K) (q : ℤ) :
-    (puiseux_residuePart hn r x).coeff q =
-      x.coeff ((n : ℤ) * q + (r : ℕ)) :=
-  rfl
-
-private def puiseux_remainderFin (n : ℕ) (hn : 0 < n) (m : ℤ) : Fin n :=
-  ⟨(m % (n : ℤ)).toNat, by
-    have hnonneg : 0 ≤ m % (n : ℤ) := Int.emod_nonneg _ (by exact_mod_cast hn.ne')
-    have hlt : m % (n : ℤ) < (n : ℤ) := Int.emod_lt_of_pos _ (by exact_mod_cast hn)
-    have hcast : ((m % (n : ℤ)).toNat : ℤ) < (n : ℤ) := by
-      simpa [Int.toNat_of_nonneg hnonneg] using hlt
-    exact_mod_cast hcast⟩
-
-private theorem puiseux_remainderFin_val {n : ℕ} (hn : 0 < n) (m : ℤ) :
-    ((puiseux_remainderFin n hn m : ℕ) : ℤ) = m % (n : ℤ) := by
-  exact Int.toNat_of_nonneg (Int.emod_nonneg _ (by exact_mod_cast hn.ne'))
-
-private theorem puiseux_residue_eq_remainder_of_eq {n : ℕ} (hn : 0 < n) (m q : ℤ)
-    (r : Fin n) (h : (n : ℤ) * q + (r : ℕ) = m) :
-    r = puiseux_remainderFin n hn m := by
-  have hdiv := (Int.ediv_emod_unique (a := m) (b := (n : ℤ)) (r := (r : ℕ)) (q := q)
-    (by exact_mod_cast hn : (0 : ℤ) < n)).2
-    ⟨by simpa [add_comm] using h, by positivity, by exact_mod_cast r.isLt⟩
-  apply Fin.ext
-  exact_mod_cast hdiv.2.symm.trans (puiseux_remainderFin_val hn m).symm
-
-private theorem puiseux_remainder_term_coeff {K : Type*} [Field K] {n : ℕ} (hn : 0 < n)
-    (x : LaurentSeries K) (m : ℤ) :
-    (puiseux_scaleHom n hn (puiseux_residuePart hn (puiseux_remainderFin n hn m) x) *
-      HahnSeries.single ((puiseux_remainderFin n hn m : ℕ) : ℤ) 1).coeff m = x.coeff m := by
-  rw [HahnSeries.coeff_mul_single, mul_one]
-  have harg : m - ((puiseux_remainderFin n hn m : ℕ) : ℤ) =
-      (n : ℤ) * (m / (n : ℤ)) := by
-    rw [puiseux_remainderFin_val]
-    linarith [Int.emod_add_mul_ediv m (n : ℤ)]
-  rw [harg, puiseux_scaleHom_apply,
-    ← puiseux_scaleIndexEmbedding_apply hn (m / (n : ℤ)), HahnSeries.embDomain_coeff,
-    puiseux_coeff_residuePart]
-  congr 1
-  rw [puiseux_remainderFin_val]
-  linarith [Int.emod_add_mul_ediv m (n : ℤ)]
-
-private theorem puiseux_other_term_coeff {K : Type*} [Field K] {n : ℕ} (hn : 0 < n)
-    (x : LaurentSeries K) (m : ℤ) (r : Fin n) (hr : r ≠ puiseux_remainderFin n hn m) :
-    (puiseux_scaleHom n hn (puiseux_residuePart hn r x) *
-      HahnSeries.single ((r : ℕ) : ℤ) 1).coeff m = 0 := by
-  rw [HahnSeries.coeff_mul_single, mul_one, puiseux_scaleHom_apply,
-    HahnSeries.embDomain_of_notMem_range]
-  rintro ⟨q, hq⟩
-  apply hr
-  apply puiseux_residue_eq_remainder_of_eq hn m q r
-  rw [puiseux_scaleIndexEmbedding_apply] at hq
-  linarith
-
-private theorem puiseux_residue_decomposition {K : Type*} [Field K] {n : ℕ} (hn : 0 < n)
+/-- Let $K$ be a field, let $n$ be a nonzero natural number, and let $x \in K((t))$ have
+residue parts $x_r(t) = \sum_q x_{nq + r} t^q$ for $0 \le r < n$. Then
+$\sum_{r < n} x_r(t^n) t^r = x$. -/
+private theorem puiseux_residue_decomposition {K : Type*} [Field K] {n : ℕ} [NeZero n]
     (x : LaurentSeries K) :
-    (∑ r : Fin n, puiseux_scaleHom n hn (puiseux_residuePart hn r x) *
+    (∑ r : Fin n, LaurentSeries.expand K n (puiseux_residuePart r x) *
       HahnSeries.single ((r : ℕ) : ℤ) 1) = x := by
   ext m
-  rw [HahnSeries.coeff_sum, Finset.sum_eq_single (puiseux_remainderFin n hn m)]
-  · exact puiseux_remainder_term_coeff hn x m
+  have hn : (0 : ℤ) < n := by exact_mod_cast NeZero.pos n
+  have hnonneg := Int.emod_nonneg m hn.ne'
+  have hlt := Int.emod_lt_of_pos m hn
+  have hdiv := Int.emod_add_mul_ediv m n
+  rw [HahnSeries.coeff_sum, Finset.sum_eq_single ⟨(m % (n : ℤ)).toNat, by omega⟩]
+  · rw [HahnSeries.coeff_mul_single, mul_one, Int.toNat_of_nonneg hnonneg,
+      show m - m % (n : ℤ) = (n : ℤ) * (m / (n : ℤ)) by linarith,
+      LaurentSeries.coeff_expand_mul, puiseux_residuePart, LaurentSeries.coeff_decimate,
+      HahnSeries.coeff_single_mul, one_mul]
+    congr 1
+    simp only [Int.toNat_of_nonneg hnonneg]
+    linarith
   · intro r _ hr
-    exact puiseux_other_term_coeff hn x m r hr
+    rw [HahnSeries.coeff_mul_single, mul_one]
+    refine LaurentSeries.coeff_expand_of_not_dvd n _ fun hdvd ↦ hr (Fin.ext ?_)
+    have hmod := Int.modEq_iff_dvd.mpr hdvd
+    rw [Int.ModEq, Int.emod_eq_of_lt (by positivity) (by exact_mod_cast r.isLt)] at hmod
+    simp only [← hmod, Int.toNat_natCast]
   · simp
 
 private noncomputable def puiseuxLevelField (K : Type*) [Field K] (n : ℕ) (hn : 0 < n) :
@@ -1892,7 +1197,8 @@ private noncomputable def puiseux_baseToLevel {K : Type*} [Field K] (n : ℕ) (h
     LaurentSeries K →+* ↥(puiseuxLevelField K n hn) :=
   (puiseux_laurentHom (K := K)).codRestrict (puiseuxLevelField K n hn) fun x ↦ by
     rw [puiseuxLevelField, RingHom.mem_fieldRange]
-    exact ⟨puiseux_scaleHom n hn x, puiseux_levelHom_scaleHom hn x⟩
+    have : NeZero n := ⟨hn.ne'⟩
+    exact ⟨LaurentSeries.expand K n x, puiseux_levelHom_expand hn x⟩
 
 @[instance_reducible]
 private noncomputable def puiseux_levelAlgebra {K : Type*} [Field K] (n : ℕ) (hn : 0 < n) :
@@ -1904,12 +1210,12 @@ private noncomputable def puiseux_levelGenerator {K : Type*} [Field K] {n : ℕ}
   ⟨puiseux_levelHom n hn (HahnSeries.single ((r : ℕ) : ℤ) 1),
     RingHom.mem_fieldRange_self _ _⟩
 
-private theorem puiseux_level_decomposition {K : Type*} [Field K] {n : ℕ} (hn : 0 < n)
-    (y : ↥(puiseuxLevelField K n hn)) :
+private theorem puiseux_level_decomposition {K : Type*} [Field K] {n : ℕ} [NeZero n]
+    (hn : 0 < n) (y : ↥(puiseuxLevelField K n hn)) :
     let _ : Algebra (LaurentSeries K) ↥(puiseuxLevelField K n hn) :=
       puiseux_levelAlgebra n hn
     ∃ z : LaurentSeries K, puiseux_levelHom n hn z = (y : HahnSeries Rat K) ∧
-      y = ∑ r : Fin n, puiseux_residuePart hn r z • puiseux_levelGenerator hn r := by
+      y = ∑ r : Fin n, puiseux_residuePart r z • puiseux_levelGenerator hn r := by
   let _ : Algebra (LaurentSeries K) ↥(puiseuxLevelField K n hn) :=
     puiseux_levelAlgebra n hn
   obtain ⟨z, hz⟩ := (RingHom.mem_fieldRange.mp y.property)
@@ -1917,13 +1223,13 @@ private theorem puiseux_level_decomposition {K : Type*} [Field K] {n : ℕ} (hn 
   apply Subtype.ext
   change (puiseuxLevelField K n hn).subtype y =
     (puiseuxLevelField K n hn).subtype
-      (∑ r : Fin n, puiseux_residuePart hn r z • puiseux_levelGenerator hn r)
+      (∑ r : Fin n, puiseux_residuePart r z • puiseux_levelGenerator hn r)
   rw [map_sum]
   simp only [Algebra.smul_def, map_mul]
   change (y : HahnSeries Rat K) =
     ∑ r : Fin n,
       ((algebraMap (LaurentSeries K) ↥(puiseuxLevelField K n hn)
-        (puiseux_residuePart hn r z) : ↥(puiseuxLevelField K n hn)) : HahnSeries Rat K) *
+        (puiseux_residuePart r z) : ↥(puiseuxLevelField K n hn)) : HahnSeries Rat K) *
       ((puiseux_levelGenerator (K := K) hn r : ↥(puiseuxLevelField K n hn)) :
         HahnSeries Rat K)
   have halg (a : LaurentSeries K) :
@@ -1938,10 +1244,10 @@ private theorem puiseux_level_decomposition {K : Type*} [Field K] {n : ℕ} (hn 
   calc
     puiseux_levelHom n hn z =
         puiseux_levelHom n hn
-          (∑ r : Fin n, puiseux_scaleHom n hn (puiseux_residuePart hn r z) *
+          (∑ r : Fin n, LaurentSeries.expand K n (puiseux_residuePart r z) *
             HahnSeries.single ((r : ℕ) : ℤ) 1) :=
-      congrArg (puiseux_levelHom n hn) (puiseux_residue_decomposition hn z).symm
-    _ = _ := by simp only [map_sum, map_mul, puiseux_levelHom_scaleHom]
+      congrArg (puiseux_levelHom n hn) (puiseux_residue_decomposition z).symm
+    _ = _ := by simp only [map_sum, map_mul, puiseux_levelHom_expand]
 
 private theorem puiseux_level_module_finite {K : Type*} [Field K] {n : ℕ} (hn : 0 < n) :
     @Module.Finite (LaurentSeries K) ↥(puiseuxLevelField K n hn) inferInstance inferInstance
@@ -1952,6 +1258,7 @@ private theorem puiseux_level_module_finite {K : Type*} [Field K] {n : ℕ} (hn 
   refine ⟨Set.range (puiseux_levelGenerator (K := K) hn), Set.finite_range _, ?_⟩
   apply top_unique
   intro y _
+  have : NeZero n := ⟨hn.ne'⟩
   obtain ⟨z, _, hy⟩ := puiseux_level_decomposition hn y
   rw [hy]
   apply Submodule.sum_mem
