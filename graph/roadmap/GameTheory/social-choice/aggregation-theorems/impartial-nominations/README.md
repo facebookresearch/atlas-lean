@@ -16,13 +16,19 @@ Impartiality lets an agent's ballot decide between other candidates but never hi
 - [Nomination rules](nomination-rule.md)
 - [Nomination scores](nomination-score.md)
 - [Changing one nomination](ballot-update.md)
+- [Renaming the agents in a nomination profile](profile-renaming.md)
+- [Randomized nomination rules](randomized-rule.md)
+- [The randomized rule of a nomination rule](randomized-rule-of-a-nomination-rule.md)
+- [Impartiality of a randomized nomination rule](randomized-impartiality.md)
+- [Negative unanimity of a randomized nomination rule](randomized-negative-unanimity.md)
+- [Symmetry of a randomized nomination rule](randomized-symmetry.md)
+- [Symmetrization of a randomized nomination rule](symmetrization.md)
 - [Impartiality of a nomination rule](impartiality.md)
 - [Positive unanimity of a nomination rule](positive-unanimity.md)
 - [Negative unanimity of a nomination rule](negative-unanimity.md)
 - [No exclusion by a nomination rule](no-exclusion.md)
 - [Monotonicity of a nomination rule](monotonicity.md)
 - [Anonymous ballots for a nomination rule](anonymous-ballots.md)
-- [Randomized nomination rules and symmetrization](randomized-nomination-rule.md): the randomized model
 
 ## Sources
 

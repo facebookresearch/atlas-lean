@@ -10,7 +10,12 @@ $$\psi(0, n - 2) = \sum_{r=2}^{n} (-1)^r \sum_{a \in A_r(n)} \psi(a) = \frac{1}{
 
 ## Depends on
 
-- [Randomized nomination rules and symmetrization](randomized-nomination-rule.md)
+- [Nomination profiles](nomination-profile.md)
+- [Nomination scores](nomination-score.md)
+- [Randomized nomination rules](randomized-rule.md)
+- [Impartiality of a randomized nomination rule](randomized-impartiality.md)
+- [Negative unanimity of a randomized nomination rule](randomized-negative-unanimity.md)
+- [Symmetry of a randomized nomination rule](randomized-symmetry.md)
 
 ## Proof depends on
 
