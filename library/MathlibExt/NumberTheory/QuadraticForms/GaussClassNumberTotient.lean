@@ -263,6 +263,13 @@ private theorem ne_zero_or_ne_zero_of_det {p q r s : ℤ} (hdet : p * s - q * r 
     p ≠ 0 ∨ r ≠ 0 := by
   by_contra hc; push Not at hc; rw [hc.1, hc.2] at hdet; simp at hdet
 
+/-- If `F` is Gauss-reduced and properly equivalent to `G`, its leading coefficient is at
+most that of `G`. -/
+private theorem FormEquiv.fst_le_of_reduced {F G : ℤ × ℤ × ℤ} (h : FormEquiv F G)
+    (hF : IsGaussReduced F.1 F.2.1 F.2.2) : F.1 ≤ G.1 := by
+  obtain ⟨p, q, r, s, hdet, rfl⟩ := h
+  exact val_ge_of_reduced hF (ne_zero_or_ne_zero_of_det hdet)
+
 /-- `eq_of_equiv_of_reduced` for the coefficient relation `FormEquiv`. -/
 theorem eq_of_formEquiv_of_reduced {F G : ℤ × ℤ × ℤ} (hF : IsGaussReduced F.1 F.2.1 F.2.2)
     (hG : IsGaussReduced G.1 G.2.1 G.2.2) (h : FormEquiv F G) : F = G := by
@@ -270,12 +277,11 @@ theorem eq_of_formEquiv_of_reduced {F G : ℤ × ℤ × ℤ} (hF : IsGaussReduce
   obtain ⟨a, b, c⟩ := F
   obtain ⟨a', b', c'⟩ := G
   simp only at hF hG
+  have haa : a' = a := le_antisymm (h.symm.fst_le_of_reduced hG) (h.fst_le_of_reduced hF)
   obtain ⟨p, q, r, s, hdet, hact⟩ := h
-  have hval1 : a' = val (a, b, c) p r := by
-    have := congrArg Prod.fst hact; simp only [act, val] at this ⊢; linarith
-  have hval2 : b' = 2 * a * p * q + b * (p * s + q * r) + 2 * c * r * s := by
-    have := congrArg (fun x => x.2.1) hact; simp only [act] at this; linarith
-  have hsymm : FormEquiv (a', b', c') (a, b, c) := FormEquiv.symm ⟨p, q, r, s, hdet, hact⟩
+  have hval1 : a' = val (a, b, c) p r := congrArg Prod.fst hact.symm
+  have hval2 : b' = 2 * a * p * q + b * (p * s + q * r) + 2 * c * r * s :=
+    congrArg (fun x => x.2.1) hact.symm
   have ha := hF.pos
   have ha' := hG.pos
   have hb := hF.abs_le
@@ -287,24 +293,11 @@ theorem eq_of_formEquiv_of_reduced {F G : ℤ × ℤ × ℤ} (hF : IsGaussReduce
   have hbhi := hF.le_of_abs_le
   have hbhi' := hG.le_of_abs_le
   simp only [disc, discrim] at hdisc
-  -- a' ≥ a
-  have h1 : a ≤ a' := hval1 ▸ val_ge_of_reduced hF (ne_zero_or_ne_zero_of_det hdet)
-  -- a ≥ a'
-  have h2 : a' ≤ a := by
-    obtain ⟨p', q', r', s', hdet', hact'⟩ := hsymm
-    have hv : a = val (a', b', c') p' r' := by
-      have := congrArg Prod.fst hact'; simp only [act, val] at this ⊢; linarith
-    exact hv ▸ val_ge_of_reduced hG (ne_zero_or_ne_zero_of_det hdet')
-  have haa : a' = a := le_antisymm h2 h1
   subst haa
-  -- c' from b'
-  have hc_of_b : b' = b → c' = c := by
-    intro hbb; subst hbb
-    have : 4 * a' * (c' - c) = 0 := by linarith
-    have h4 : (4 * a') ≠ 0 := by positivity
-    have := (mul_eq_zero.mp this).resolve_left h4
-    linarith
-  suffices hbb : b' = b by rw [hbb, hc_of_b hbb]
+  have hc_of_sq (hsq : b' ^ 2 = b ^ 2) : c' = c := by
+    apply mul_left_cancel₀ (show 4 * a' ≠ 0 by positivity)
+    linarith only [hsq, hdisc]
+  suffices hbb : b' = b by rw [hbb, hc_of_sq (by rw [hbb])]
   by_cases hr : r = 0
   · subst hr
     have hps : p * s = 1 := by linarith
@@ -331,11 +324,7 @@ theorem eq_of_formEquiv_of_reduced {F G : ℤ × ℤ × ℤ} (hF : IsGaussReduce
         by_contra hc; push Not at hc; nlinarith
       rcases (show r * s = 0 ∨ r * s = 1 by omega) with hm | hm
       · rw [hm] at hb2
-        have hcc : c' = c := by
-          have : 4 * a' * (c' - c) = 0 := by rw [hb2] at hdisc; nlinarith
-          have h4 : (4 * a') ≠ 0 := by positivity
-          have := (mul_eq_zero.mp this).resolve_left h4
-          linarith
+        have hcc := hc_of_sq (by rw [hb2, mul_zero, add_zero, neg_sq])
         have hb'0 : 0 ≤ b' := hG.boundary (Or.inr (by rw [hcc, hca]))
         linarith
       · rw [hm] at hb2
@@ -377,15 +366,7 @@ def cont (F : ℤ × ℤ × ℤ) : ℕ := Int.gcd (Int.gcd F.1 F.2.1 : ℤ) F.2.
 
 theorem dvd_cont_iff {F : ℤ × ℤ × ℤ} {d : ℤ} :
     d ∣ (cont F : ℤ) ↔ d ∣ F.1 ∧ d ∣ F.2.1 ∧ d ∣ F.2.2 := by
-  constructor
-  · intro h
-    have h1 : (cont F : ℤ) ∣ (Int.gcd F.1 F.2.1 : ℤ) := Int.gcd_dvd_left _ _
-    have h2 : (Int.gcd F.1 F.2.1 : ℤ) ∣ F.1 := Int.gcd_dvd_left _ _
-    have h3 : (Int.gcd F.1 F.2.1 : ℤ) ∣ F.2.1 := Int.gcd_dvd_right _ _
-    have h4 : (cont F : ℤ) ∣ F.2.2 := Int.gcd_dvd_right _ _
-    exact ⟨h.trans (h1.trans h2), h.trans (h1.trans h3), h.trans h4⟩
-  · rintro ⟨h1, h2, h3⟩
-    exact Int.dvd_coe_gcd (Int.dvd_coe_gcd h1 h2) h3
+  rw [cont, Int.dvd_coe_gcd_iff, Int.dvd_coe_gcd_iff, and_assoc]
 
 theorem dvd_act {F : ℤ × ℤ × ℤ} {d : ℤ} (h : d ∣ F.1 ∧ d ∣ F.2.1 ∧ d ∣ F.2.2) (p q r s : ℤ) :
     d ∣ (act F p q r s).1 ∧ d ∣ (act F p q r s).2.1 ∧ d ∣ (act F p q r s).2.2 := by
@@ -581,21 +562,31 @@ theorem crt_exists (f : ℤ) (x : f.natAbs.primeFactors → ℤ) :
   obtain ⟨t, ht⟩ := Ideal.exists_forall_sub_mem_ideal hpw x
   exact ⟨t, fun i => Ideal.mem_span_singleton.mp (ht i)⟩
 
+/-- If both coordinates are congruent modulo `m`, so are the values of the form `F`. -/
+private theorem val_modEq (F : ℤ × ℤ × ℤ) {m x x' y y' : ℤ} (hx : x ≡ x' [ZMOD m])
+    (hy : y ≡ y' [ZMOD m]) : val F x y ≡ val F x' y' [ZMOD m] := by
+  unfold val
+  gcongr
+
 theorem dvd_val_sub_of_dvd {F : ℤ × ℤ × ℤ} {m x x' y : ℤ} (h : m ∣ x - x') :
     m ∣ val F x y - val F x' y := by
-  obtain ⟨u, hu⟩ := h
-  refine ⟨F.1 * (2 * x' * u + m * u ^ 2) + F.2.1 * u * y, ?_⟩
-  have hx : x = x' + m * u := by linarith
-  subst hx
-  simp only [val]; ring
+  exact (val_modEq F (Int.modEq_of_dvd h) (Int.ModEq.refl y)).dvd
 
 theorem dvd_val_sub_of_dvd' {F : ℤ × ℤ × ℤ} {m x y y' : ℤ} (h : m ∣ y - y') :
     m ∣ val F x y - val F x y' := by
-  obtain ⟨u, hu⟩ := h
-  refine ⟨F.2.1 * x * u + F.2.2 * (2 * y' * u + m * u ^ 2), ?_⟩
-  have hy : y = y' + m * u := by linarith
-  subst hy
-  simp only [val]; ring
+  exact (val_modEq F (Int.ModEq.refl x) (Int.modEq_of_dvd h)).dvd
+
+/-- If `g` preserves congruences, one integer is a root of `g` modulo every prime in
+`f.natAbs.primeFactors` for which a root exists. -/
+private theorem crt_root (f : ℤ) (g : ℤ → ℤ)
+    (hg : ∀ {m x y : ℤ}, m ∣ x - y → m ∣ g x - g y) :
+    ∃ t : ℤ, ∀ i : f.natAbs.primeFactors, (∃ x, ((i : ℕ) : ℤ) ∣ g x) → ((i : ℕ) : ℤ) ∣ g t := by
+  classical
+  let root (i : f.natAbs.primeFactors) :=
+    if h : ∃ x, ((i : ℕ) : ℤ) ∣ g x then h.choose else 0
+  obtain ⟨t, ht⟩ := crt_exists f root
+  refine ⟨t, fun i h => (Int.modEq_of_dvd (hg (ht i))).dvd_iff.mp ?_⟩
+  simpa only [root, dite_eq_left h] using h.choose_spec
 
 theorem roots_congr {F : ℤ × ℤ × ℤ} (hF : cont F = 1) {p : ℕ} (hp : p.Prime) {t : ℤ}
     (ht : (∃ x, (p : ℤ) ∣ val F x 1) → (p : ℤ) ∣ val F t 1) {j₁ j₂ : ℤ}
@@ -659,22 +650,9 @@ theorem roots_congr {F : ℤ × ℤ × ℤ} (hF : cont F = 1) {p : ℕ} (hp : p.
 theorem exists_good {F : ℤ × ℤ × ℤ} (hF : cont F = 1) {f : ℤ} (hf : f ≠ 0) :
     ∃ p q r s : ℤ, p * s - q * r = 1 ∧
       ∀ k, IsCoprime k f → IsCoprime (val (act F p q r s) 1 k) f := by
-  classical
-  let tp : f.natAbs.primeFactors → ℤ := fun i =>
-    if h : ∃ x, ((i : ℕ) : ℤ) ∣ val F x 1 then h.choose else 0
-  obtain ⟨t, ht⟩ := crt_exists f tp
-  have htroot : ∀ i : f.natAbs.primeFactors, (∃ x, ((i : ℕ) : ℤ) ∣ val F x 1) →
-      ((i : ℕ) : ℤ) ∣ val F t 1 := by
-    intro i hex
-    have h1 := ht i
-    simp only [tp, hex, ↓reduceDIte] at h1
-    have h2 := dvd_val_sub_of_dvd (F := F) (y := 1) h1
-    have := dvd_add h2 hex.choose_spec
-    simpa using this
+  obtain ⟨t, htroot⟩ := crt_root f (fun x => val F x 1) dvd_val_sub_of_dvd
   set F' := act F 1 t 0 1 with hF'
-  let rp : f.natAbs.primeFactors → ℤ := fun i =>
-    if h : ∃ j, ((i : ℕ) : ℤ) ∣ val F' 1 j then h.choose else 0
-  obtain ⟨r, hr⟩ := crt_exists f rp
+  obtain ⟨r, hr⟩ := crt_root f (val F' 1) dvd_val_sub_of_dvd'
   refine ⟨1 + t * r, t, r, 1, by ring, ?_⟩
   intro k hk
   have e : val (act F (1 + t * r) t r 1) 1 k = val F' 1 (r + k) := by
@@ -682,29 +660,14 @@ theorem exists_good {F : ℤ × ℤ × ℤ} (hF : cont F = 1) {f : ℤ} (hf : f 
   rw [e, Int.isCoprime_iff_gcd_eq_one]
   by_contra hne
   obtain ⟨p, hp, hpd⟩ := Nat.exists_prime_and_dvd hne
-  have hpd' : (p : ℤ) ∣ (Int.gcd (val F' 1 (r + k)) f : ℤ) := Int.natCast_dvd_natCast.mpr hpd
-  have hp1 : (p : ℤ) ∣ val F' 1 (r + k) := hpd'.trans (Int.gcd_dvd_left _ _)
-  have hp2 : (p : ℤ) ∣ f := hpd'.trans (Int.gcd_dvd_right _ _)
+  obtain ⟨hp1, hp2⟩ := Int.dvd_gcd_iff.mp hpd
   have hpmem : p ∈ f.natAbs.primeFactors :=
     Nat.mem_primeFactors.mpr ⟨hp, Int.natCast_dvd.mp hp2, by simpa using hf⟩
   let i : f.natAbs.primeFactors := ⟨p, hpmem⟩
-  have hex : ∃ j, ((i : ℕ) : ℤ) ∣ val F' 1 j := ⟨_, hp1⟩
-  have hrp : (p : ℤ) ∣ val F' 1 (rp i) := by
-    have := hex.choose_spec
-    simp only [rp, hex, ↓reduceDIte]
-    exact this
-  have hrr : (p : ℤ) ∣ val F' 1 r := by
-    have h1 := dvd_val_sub_of_dvd' (F := F') (x := 1) (hr i)
-    have := dvd_add h1 hrp
-    simpa using this
+  have hrr : (p : ℤ) ∣ val F' 1 r := hr i ⟨_, hp1⟩
   have hk' : (p : ℤ) ∣ (r + k) - r := roots_congr hF hp (htroot i) hp1 hrr
   have hpk : (p : ℤ) ∣ k := by simpa using hk'
-  have hu : IsUnit (p : ℤ) := hk.isUnit_of_dvd' hpk hp2
-  rw [Int.isUnit_iff] at hu
-  rcases hu with h | h
-  · exact hp.one_lt.ne' (by exact_mod_cast h)
-  · have : (0 : ℤ) ≤ p := by positivity
-    omega
+  exact (Nat.prime_iff_prime_int.mp hp).not_isUnit (hk.isUnit_of_dvd' hpk hp2)
 
 theorem val_pos {F : ℤ × ℤ × ℤ} (ha : 0 < F.1) (hd : disc F < 0) {x y : ℤ}
     (hxy : x ≠ 0 ∨ y ≠ 0) : 0 < val F x y := by
@@ -859,19 +822,7 @@ theorem main_gt4 {D : ℤ} (hD : D < -4) {f : ℕ} (hf : 0 < f) :
         exact ⟨γ, by rw [hp, hs] at hr; linear_combination -hr⟩
     have hxk := Finset.mem_range.mp (Finset.mem_filter.mp hx'.2).1
     have hyk := Finset.mem_range.mp (Finset.mem_filter.mp hy'.2).1
-    obtain ⟨m, hm⟩ := hk
-    have hm0 : m = 0 := by
-      have h1 : ((x.2 : ℕ) : ℤ) < f := by exact_mod_cast hxk
-      have h2 : ((y.2 : ℕ) : ℤ) < f := by exact_mod_cast hyk
-      have h3 : (0 : ℤ) ≤ (x.2 : ℕ) := by positivity
-      have h4 : (0 : ℤ) ≤ (y.2 : ℕ) := by positivity
-      have hfpos : (0 : ℤ) < f := by exact_mod_cast hf
-      rcases lt_trichotomy m 0 with hlt | heq | hgt
-      · nlinarith
-      · exact heq
-      · nlinarith
-    rw [hm0, mul_zero, sub_eq_zero] at hm
-    exact Prod.ext hF (by exact_mod_cast hm)
+    exact Prod.ext hF ((Nat.modEq_iff_dvd.mpr hk).symm.eq_of_lt_of_lt hxk hyk)
 
 /-- The automorph attached to an equivalence of `lift Fs k₀ f` with `lift Fs k f`, recorded by
 its normalized parameters `uw` up to a sign `ε`. -/
@@ -908,14 +859,9 @@ theorem Pdata_inj {Fs : ℤ × ℤ × ℤ} {f k₀ k k' : ℤ} {uw : ℤ × ℤ}
   have hcop : IsCoprime δ f := ⟨α, -(β₁ * γ), by rw [hβ] at hdet; linear_combination hdet⟩
   have hdvd : f ∣ δ * (k - k') := ⟨_, hmain⟩
   have hfk : f ∣ k - k' := hcop.symm.dvd_of_dvd_mul_left hdvd
-  obtain ⟨m, hm⟩ := hfk
-  have : m = 0 := by
-    rcases lt_trichotomy m 0 with hlt | heq | hgt
-    · nlinarith
-    · exact heq
-    · nlinarith
-  rw [this, mul_zero, sub_eq_zero] at hm
-  exact hm
+  refine sub_eq_zero.mp (Int.eq_zero_of_dvd_of_natAbs_lt_natAbs hfk ?_)
+  rw [← Int.ofNat_lt, Int.natCast_natAbs, Int.natCast_natAbs, abs_of_pos hf, abs_lt]
+  omega
 
 /-- The normalized automorph parameters for the discriminants `-3` and `-4`. -/
 def autSet (D : ℤ) : Finset (ℤ × ℤ) :=
@@ -934,6 +880,17 @@ theorem mem_autSet {D u w : ℤ} (hD : D = -3 ∨ D = -4) (hu : 0 ≤ u) (hw : u
   · interval_cases u <;> interval_cases w <;> simp_all [autSet]
   · interval_cases u <;> interval_cases w <;> simp_all [autSet]
 
+/-- For `D = -3` or `D = -4`, each integral solution `(u, w)` of `w² - D u² = 4` is a pair
+in `autSet D` or its negative. -/
+private theorem exists_signed_autSet {D u w : ℤ} (hD : D = -3 ∨ D = -4)
+    (h : w ^ 2 - D * u ^ 2 = 4) :
+    ∃ uw ∈ autSet D, ∃ ε : ℤ, ε * ε = 1 ∧ ε * uw.1 = u ∧ ε * uw.2 = w := by
+  by_cases hpos : 0 < u ∨ (u = 0 ∧ 0 < w)
+  · exact ⟨(u, w), mem_autSet hD (by omega) (by omega) h, 1, one_mul _, one_mul _, one_mul _⟩
+  · have hne : u = 0 → w ≠ 0 := by rintro rfl rfl; norm_num at h
+    refine ⟨(-u, -w), mem_autSet hD (by omega) (by omega) ?_, -1, by simp, by simp, by simp⟩
+    simpa only [neg_sq] using h
+
 theorem Pdata_exists {Fs : ℤ × ℤ × ℤ} (hc : cont Fs = 1) (hD : disc Fs = -3 ∨ disc Fs = -4)
     {f k₀ k : ℤ} (hf : f ≠ 0) (hcop : IsCoprime (val Fs 1 k₀) f)
     (hE : FormEquiv (lift Fs k₀ f) (lift Fs k f)) :
@@ -941,34 +898,10 @@ theorem Pdata_exists {Fs : ℤ × ℤ × ℤ} (hc : cont Fs = 1) (hD : disc Fs =
   obtain ⟨α, β, γ, δ, hdet, hact⟩ := hE
   obtain ⟨β₁, hβ, hN, hNdet⟩ := key hf hdet hact hcop
   obtain ⟨u₀, h3, h2, h4, h1⟩ := automorph hc hNdet hN
-  set w₀ := 2 * (α - β₁ * k) + Fs.2.1 * u₀ with hw₀
-  by_cases hpos : 0 < u₀ ∨ (u₀ = 0 ∧ 0 < w₀)
-  · refine ⟨(u₀, w₀), mem_autSet hD ?_ ?_ h1, α, β, γ, δ, β₁, 1, by ring, hdet, hβ, ?_, ?_, ?_, ?_⟩
-    · rcases hpos with h | h <;> [exact h.le; exact h.1.ge]
-    · intro hu; rcases hpos with h | h
-      · omega
-      · exact h.2
-    · simp only; rw [h3]; ring
-    · simp only; rw [h2]; ring
-    · simp only; rw [h4]; ring
-    · simp only; ring
-  · push Not at hpos
-    have hw0 : w₀ ≠ 0 ∨ u₀ ≠ 0 := by
-      by_contra hcon; push Not at hcon
-      rw [hcon.1, hcon.2] at h1; norm_num at h1
-    refine ⟨(-u₀, -w₀), mem_autSet hD ?_ ?_ (by linear_combination h1),
-      α, β, γ, δ, β₁, -1, by ring, hdet, hβ, ?_, ?_, ?_, ?_⟩
-    · linarith [hpos.1]
-    · intro hu
-      have hu0 : u₀ = 0 := by linarith
-      have := hpos.2 hu0
-      rcases hw0 with h | h
-      · omega
-      · exact absurd hu0 h
-    · simp only; rw [h3]; ring
-    · simp only; rw [h2]; ring
-    · simp only; rw [h4]; ring
-    · simp only; ring
+  obtain ⟨uw, hmem, ε, hε, hu, hw⟩ := exists_signed_autSet hD h1
+  refine ⟨uw, hmem, α, β, γ, δ, β₁, ε, hε, hdet, hβ, ?_⟩
+  rw [hu, hw]
+  exact ⟨h3, h2, h4, rfl⟩
 
 open Classical in
 theorem fiber_le_three {Fs : ℤ × ℤ × ℤ} (hc : cont Fs = 1) (hD : disc Fs = -3 ∨ disc Fs = -4)
