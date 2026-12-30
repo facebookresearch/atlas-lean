@@ -12,6 +12,8 @@ public import MathlibExt.Combinatorics.FastVanDerWaerdenGameIsSymmetricOfMakerWi
 import Mathlib.Data.Rat.Lemmas
 import Mathlib.Data.Finset.Union
 import Mathlib.Data.Finset.Disjoint
+import Mathlib.Data.Finset.NAry
+import Mathlib.Data.Set.Finite.Lattice
 import Mathlib.Order.Disjoint
 import Mathlib.Data.List.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -67,17 +69,6 @@ private theorem exists_nat_of_isInt_nonneg (q : ℚ) (k : ℤ) (hk : q = (k : �
   calc ((k.toNat : ℕ) : ℚ) = (((k.toNat : ℤ)) : ℚ) := (Int.cast_natCast _).symm
     _ = (k : ℚ) := by rw [h1]
     _ = q := hk.symm
-
-private theorem one_le_abs_of_isInt_ne_zero (q : ℚ) (k : ℤ) (hk : q = (k : ℚ))
-    (h0 : q ≠ 0) : 1 ≤ |q| := by
-  have hk0 : k ≠ 0 := by
-    intro he
-    exact h0 (hk.trans (by simp [he]))
-  have h1 : 1 ≤ k.natAbs := Int.natAbs_pos.mpr hk0
-  have he : |q| = ((k.natAbs : ℕ) : ℚ) := by
-    rw [hk, ← Int.cast_abs, ← Nat.cast_natAbs]
-  rw [he]
-  exact_mod_cast h1
 
 private theorem isRatCopy_image_scale (A C : Finset ℚ) (u r : ℚ) (hu : 0 < u)
     (h : IsRatCopy A C) : IsRatCopy A (C.image fun v => u * (v - r)) := by
@@ -538,75 +529,23 @@ public theorem makerWinsWithin_of_tree (S : Finset ℕ) (p : ℕ) (r : ℚ)
       intro l hl v hv
       simp only [hV0, mem_biUnion, List.mem_toFinset] at hv ⊢
       exact ⟨l, hl, hv⟩
-    have hrV0 : r ∈ V0 := hmemV0 [r] hroot r (by simp)
-    have hx0V0 : x0 ∈ V0 := by
-      have hmem : x0 ∈ ([r] ++ [x0]).toFinset := by simp
-      exact hmemV0 _ hx0 _ hmem
-    set D0 : ℕ := V0.prod (fun v => v.den) with hD0
-    have hD0pos : 0 < D0 := by
-      rw [hD0]
-      exact Finset.prod_pos fun v _ => v.den_pos
-    have hD0dv : ∀ v ∈ V0, v.den ∣ D0 := by
-      intro v hv
-      rw [hD0]
-      exact Finset.dvd_prod_of_mem _ hv
-    have hIntD0 : ∀ v ∈ V0, ∃ k : ℤ, (D0 : ℚ) * (v - r) = (k : ℚ) := by
-      intro v hv
-      obtain ⟨kv, hkv⟩ := isInt_mul_of_den_dvd v D0 (hD0dv v hv)
-      obtain ⟨kr, hkr⟩ := isInt_mul_of_den_dvd r D0 (hD0dv r hrV0)
-      refine ⟨kv - kr, ?_⟩
-      push_cast
-      linarith only [hkv, hkr]
-    set M0 : ℚ := V0.sum (fun v => |(D0 : ℚ) * (v - r)|) with hM0
-    have hM0ge : ∀ v ∈ V0, |(D0 : ℚ) * (v - r)| ≤ M0 := by
-      intro v hv
-      rw [hM0]
-      apply Finset.single_le_sum _ hv
-      intro w _
-      exact abs_nonneg _
-    obtain ⟨kx0, hkx0⟩ := hIntD0 x0 hx0V0
-    have hx0ne0 : (D0 : ℚ) * (x0 - r) ≠ 0 := by
-      have h1 : x0 - r ≠ 0 := sub_ne_zero.mpr hx0ne
-      have hD0ne : (D0 : ℚ) ≠ 0 := by exact_mod_cast Nat.ne_zero_of_lt hD0pos
-      exact mul_ne_zero hD0ne h1
-    have hM0ge1 : (1 : ℚ) ≤ M0 := by
-      have h1 : (1 : ℚ) ≤ |(D0 : ℚ) * (x0 - r)| :=
-        one_le_abs_of_isInt_ne_zero _ kx0 hkx0 hx0ne0
-      exact le_trans h1 (hM0ge x0 hx0V0)
-    obtain ⟨K, hK⟩ := exists_nat_gt M0
-    have hK2 : 2 ≤ K := by
-      have h1 : (1 : ℚ) < (K : ℚ) := lt_of_le_of_lt hM0ge1 hK
-      have h2 : 1 < K := by exact_mod_cast h1
-      omega
-    have hKposQ : (0 : ℚ) < (K : ℚ) := by exact_mod_cast Nat.lt_of_lt_of_le (by decide) hK2
-    have hdisjV : ∀ v ∈ V0, ∀ w ∈ V0, (K : ℚ) * (v - r) = w - r → v = r := by
-      intro v hv w hw heq
-      by_contra hne
-      have hD0ne : (D0 : ℚ) ≠ 0 := by exact_mod_cast Nat.ne_zero_of_lt hD0pos
-      have hvrne : v - r ≠ 0 := sub_ne_zero.mpr hne
-      have hDvrne : (D0 : ℚ) * (v - r) ≠ 0 := mul_ne_zero hD0ne hvrne
-      obtain ⟨kvr, hkvr⟩ := hIntD0 v hv
-      have hge1 : (1 : ℚ) ≤ |(D0 : ℚ) * (v - r)| :=
-        one_le_abs_of_isInt_ne_zero _ kvr hkvr hDvrne
-      have hDmul : (D0 : ℚ) * ((K : ℚ) * (v - r)) = (D0 : ℚ) * (w - r) := by
-        rw [heq]
-      have hKmul : (K : ℚ) * ((D0 : ℚ) * (v - r)) = (D0 : ℚ) * (w - r) := by
-        linarith only [hDmul]
-      have habs : (K : ℚ) * |(D0 : ℚ) * (v - r)| = |(D0 : ℚ) * (w - r)| := by
-        have h1 : |(K : ℚ) * ((D0 : ℚ) * (v - r))| = |(D0 : ℚ) * (w - r)| := by
-          rw [hKmul]
-        rw [abs_mul, abs_of_nonneg (le_of_lt hKposQ)] at h1
-        exact h1
-      have hleM : |(D0 : ℚ) * (w - r)| ≤ M0 := hM0ge w hw
-      have hgeK : (K : ℚ) ≤ (K : ℚ) * |(D0 : ℚ) * (v - r)| := by
-        have h1 : (K : ℚ) * 1 ≤ (K : ℚ) * |(D0 : ℚ) * (v - r)| := by
-          apply mul_le_mul_of_nonneg_left hge1 (le_of_lt hKposQ)
-        simpa using h1
-      have hlt : (K : ℚ) * |(D0 : ℚ) * (v - r)| < (K : ℚ) := by
-        rw [habs]
-        exact lt_of_le_of_lt hleM hK
-      linarith only [hgeK, hlt]
+    -- A collision away from the root forces the scale to be a ratio of displacements.
+    let ratios := image₂ (fun v w : ℚ => (w - r) / (v - r)) (V0.erase r) V0
+    obtain ⟨M, hM⟩ := ratios.bddAbove
+    obtain ⟨K, hK⟩ := exists_nat_gt (max 1 M)
+    obtain ⟨hK1, hKM⟩ := max_lt_iff.mp hK
     set g : ℚ → ℚ → ℚ := fun u v => u * (v - r) with hg
+    have hdisjV : ∀ v ∈ V0, ∀ w ∈ V0, g (K : ℚ) v = g 1 w → v = r ∧ w = r := by
+      intro v hv w hw heq
+      simp only [hg, one_mul] at heq
+      have hvr : v = r := by
+        by_contra hne
+        have hmem : (K : ℚ) ∈ ratios := by
+          rw [(eq_div_iff (sub_ne_zero.mpr hne)).mpr heq]
+          exact mem_image₂_of_mem (mem_erase.mpr ⟨hne, hv⟩) hw
+        exact hKM.not_ge (hM hmem)
+      rw [hvr, sub_self, mul_zero] at heq
+      exact ⟨hvr, sub_eq_zero.mp heq.symm⟩
     have hginj : ∀ u : ℚ, u ≠ 0 → Function.Injective (g u) := by
       intro u hu a b h
       simp only [hg] at h
@@ -619,7 +558,7 @@ public theorem makerWinsWithin_of_tree (S : Finset ℕ) (p : ℕ) (r : ℚ)
       intro u hu
       obtain (rfl | rfl) := hu
       · exact one_pos
-      · exact hKposQ
+      · exact one_pos.trans hK1
     have hginjAdm : ∀ u : ℚ, u = 1 ∨ u = (K : ℚ) → Function.Injective (g u) := by
       intro u hu
       exact hginj u (ne_of_gt (hpos u hu))
@@ -647,39 +586,11 @@ public theorem makerWinsWithin_of_tree (S : Finset ℕ) (p : ℕ) (r : ℚ)
         exact ⟨l, hlN, (K : ℚ), Or.inr rfl, rfl⟩
     have hseparate : ∀ u w : ℚ, (u = 1 ∨ u = (K : ℚ)) → (w = 1 ∨ w = (K : ℚ)) →
         u ≠ w → ∀ v ∈ V0, ∀ v' ∈ V0, g u v = g w v' → v = r ∧ v' = r := by
-      intro u w hu hw hne v hv v' hv' heq
-      simp only [hg] at heq
-      cases hu with
-      | inl hu1 =>
-        cases hw with
-        | inl hw1 =>
-          have hcontra : u = w := hu1.trans hw1.symm
-          exact (hne hcontra).elim
-        | inr hw1 =>
-          subst hu1
-          subst hw1
-          have heqV : (K : ℚ) * (v' - r) = v - r := by
-            have h := heq.symm
-            rwa [one_mul] at h
-          have hv'r : v' = r := hdisjV _ hv' _ hv heqV
-          rw [hv'r, sub_self, mul_zero] at heqV
-          have hvr : v = r := by linarith only [heqV]
-          exact ⟨hvr, hv'r⟩
-      | inr hu1 =>
-        cases hw with
-        | inl hw1 =>
-          subst hu1
-          subst hw1
-          have heqV : (K : ℚ) * (v - r) = v' - r := by
-            have h := heq
-            rwa [one_mul] at h
-          have hvr : v = r := hdisjV _ hv _ hv' heqV
-          rw [hvr, sub_self, mul_zero] at heqV
-          have hv'r : v' = r := by linarith only [heqV]
-          exact ⟨hvr, hv'r⟩
-        | inr hw1 =>
-          have hcontra : u = w := hu1.trans hw1.symm
-          exact (hne hcontra).elim
+      rintro u w (rfl | rfl) (rfl | rfl) hne v hv v' hv' heq
+      · exact (hne rfl).elim
+      · exact (hdisjV _ hv' _ hv heq.symm).symm
+      · exact hdisjV _ hv _ hv' heq
+      · exact (hne rfl).elim
     have hroot' : [(0 : ℚ)] ∈ N' := by
       have hmem := hmemN' [r] hroot 1 (Or.inl rfl)
       simpa [hgr 1] using hmem
@@ -774,16 +685,8 @@ public theorem makerWinsWithin_of_tree (S : Finset ℕ) (p : ℕ) (r : ℚ)
       intro l' hl' hex'
       by_cases heq0 : l' = [(0 : ℚ)]
       · subst heq0
-        have hKne1 : (K : ℚ) ≠ 1 := by
-          have h2 : (2 : ℚ) ≤ (K : ℚ) := by exact_mod_cast hK2
-          linarith only [h2]
-        have hx0sub : x0 - r ≠ 0 := sub_ne_zero.mpr hx0ne
-        have hne12 : g 1 x0 ≠ g (K : ℚ) x0 := by
-          simp only [hg]
-          intro he
-          have h1 : (K : ℚ) * (x0 - r) = 1 * (x0 - r) := he.symm
-          have h2 : (K : ℚ) = 1 := mul_right_cancel₀ hx0sub h1
-          exact hKne1 h2
+        have hne12 : g 1 x0 ≠ g (K : ℚ) x0 :=
+          fun he => hK1.ne (mul_right_cancel₀ (sub_ne_zero.mpr hx0ne) he)
         have hrx0N : [r, x0] ∈ N := by
           have heq : [r] ++ [x0] = [r, x0] := rfl
           exact heq ▸ hx0
