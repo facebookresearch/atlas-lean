@@ -54,114 +54,24 @@ namespace wythoffTerminal_no_redundant_move
 local notation "a" => wythoffMexA
 local notation "b" => wythoffMexB
 
--- The defining infimum of `a ℓ n`, with the avoided indices written as `i < n`.
-private theorem a_eq_sInf (ℓ n : ℕ) :
-    a ℓ n = sInf {m | ℓ < m ∧ ∀ i < n, m ≠ a ℓ i ∧ m ≠ b ℓ i} := by
-  conv_lhs => rw [wythoffMexA]
-  simp only [Fin.forall_iff]
-  rfl
-
--- A value above `ℓ` and above every `b ℓ i` with `i < n` avoids all earlier terms.
-private theorem avoid_nonempty (ℓ n : ℕ) :
-    {m | ℓ < m ∧ ∀ i < n, m ≠ a ℓ i ∧ m ≠ b ℓ i}.Nonempty := by
-  refine ⟨ℓ + 1 + ∑ i ∈ Finset.range n, b ℓ i, by omega, fun i hi => ?_⟩
-  have h := Finset.single_le_sum (f := b ℓ) (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr hi)
-  have : b ℓ i = a ℓ i + i + ℓ + 1 := rfl
-  omega
-
-private theorem a_mem (ℓ n : ℕ) : ℓ < a ℓ n ∧ ∀ i < n, a ℓ n ≠ a ℓ i ∧ a ℓ n ≠ b ℓ i := by
-  have h := Nat.sInf_mem (avoid_nonempty ℓ n)
-  rwa [← a_eq_sInf] at h
-
-private theorem a_le_of_avoid (ℓ n m : ℕ) (hm : ℓ < m)
-    (h : ∀ i < n, m ≠ a ℓ i ∧ m ≠ b ℓ i) : a ℓ n ≤ m := by
-  rw [a_eq_sInf]
-  exact Nat.sInf_le ⟨hm, h⟩
-
--- The term `a ℓ n` avoids every earlier term, so it lies in the set defining `a ℓ i`.
-private theorem a_lt_a (ℓ : ℕ) {i n : ℕ} (h : i < n) : a ℓ i < a ℓ n := by
-  obtain ⟨hlt, hav⟩ := a_mem ℓ n
-  exact lt_of_le_of_ne (a_le_of_avoid ℓ i _ hlt fun j hj => hav j (hj.trans h)) (hav i h).1.symm
-
 private theorem b_eq (ℓ n : ℕ) : b ℓ n = a ℓ n + n + ℓ + 1 := rfl
-
-private theorem lt_a (ℓ n : ℕ) : ℓ < a ℓ n := (a_mem ℓ n).1
-
-private theorem le_a (ℓ n : ℕ) : n + ℓ < a ℓ n := by
-  have hmono : StrictMono (a ℓ) := fun _ _ => a_lt_a ℓ
-  have := hmono.add_le_nat n 0
-  rw [Nat.add_zero, wythoffMexA_zero] at this
-  omega
-
-private theorem b_strictMono (ℓ : ℕ) : StrictMono (b ℓ) := fun n m h => by
-  have := a_lt_a ℓ h
-  rw [b_eq, b_eq]
-  omega
-
-private theorem b_add_le (ℓ n k : ℕ) : b ℓ n + k ≤ b ℓ (n + k) := by
-  have hmono : StrictMono (a ℓ) := fun _ _ => a_lt_a ℓ
-  have := hmono.add_le_nat k n
-  rw [b_eq, b_eq, Nat.add_comm k n] at *
-  omega
-
-private theorem a_ne_b (ℓ n m : ℕ) : a ℓ n ≠ b ℓ m := by
-  have hmono : StrictMono (a ℓ) := fun _ _ => a_lt_a ℓ
-  rcases lt_or_ge m n with h | h
-  · exact ((a_mem ℓ n).2 m h).2
-  · have := hmono.monotone h
-    rw [b_eq]
-    omega
-
-private theorem eq_zero_of_a_eq (ℓ n : ℕ) (h : a ℓ n = ℓ + 1) : n = 0 := by
-  by_contra hn
-  have := a_lt_a ℓ (Nat.pos_of_ne_zero hn)
-  rw [wythoffMexA_zero] at this
-  omega
-
-private theorem cover (ℓ z : ℕ) (hz : ℓ < z) : (∃ n, a ℓ n = z) ∨ ∃ n, b ℓ n = z := by
-  by_contra! h
-  have := a_le_of_avoid ℓ (z + 1) z hz fun i _ => ⟨fun e => h.1 i e.symm, fun e => h.2 i e.symm⟩
-  have := le_a ℓ (z + 1)
-  omega
-
-private theorem a_succ_le (ℓ n : ℕ) : a ℓ (n + 1) ≤ a ℓ n + 2 := by
-  have hmono : StrictMono (a ℓ) := fun _ _ => a_lt_a ℓ
-  have hlt := lt_a ℓ n
-  have key : ∀ m, a ℓ n < m → (∀ j < n + 1, m ≠ b ℓ j) → a ℓ (n + 1) ≤ m := fun m hm hb =>
-    a_le_of_avoid ℓ (n + 1) m (by omega) fun j hj =>
-      ⟨by have := hmono.monotone (Nat.le_of_lt_succ hj); omega, hb j hj⟩
-  by_cases h1 : ∀ j < n + 1, a ℓ n + 1 ≠ b ℓ j
-  · exact (key _ (by omega) h1).trans (by omega)
-  · push Not at h1
-    obtain ⟨j₀, -, hj₀⟩ := h1
-    apply key _ (by omega)
-    intro j _ hj
-    have e1 := b_eq ℓ j
-    have e2 := b_eq ℓ j₀
-    rcases lt_trichotomy j j₀ with h | rfl | h
-    · have := hmono h
-      omega
-    · omega
-    · have := hmono h
-      omega
-
-private theorem a_le_add (ℓ n k : ℕ) : a ℓ (n + k) ≤ a ℓ n + 2 * k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have := a_succ_le ℓ (n + k)
-    rw [← Nat.add_assoc]
-    omega
 
 open scoped Classical in
 -- Each index below `N` sends `a n` or `b n` to the companion sequence by adding `i`, and
 -- these values are distinct, so at most `i` indices in `[N, N + N / 2)` send `a n` there.
-private theorem exceptions_card (ℓ i N : ℕ)
+private theorem exceptions_card (ℓ : ℕ) (hℓ : 1 ≤ ℓ) (i N : ℕ)
     (hF : ∀ n, (∃ m, b ℓ m = a ℓ n + i) ∨ ∃ m, b ℓ m = b ℓ n + i) :
     ((Finset.Ico N (N + N / 2)).filter fun n => ∃ m, b ℓ m = a ℓ n + i).card ≤ i := by
   set S := (Finset.Ico N (N + N / 2)).filter fun n => ∃ m, b ℓ m = a ℓ n + i
-  have hmono : StrictMono (a ℓ) := fun _ _ => a_lt_a ℓ
-  have hbmono := b_strictMono ℓ
+  obtain ⟨hmono, hbmono, -, hab, -, hgap⟩ := wythoffMex_properties ℓ hℓ
+  have hbound (k : ℕ) : a ℓ (N + k) ≤ a ℓ N + 2 * k := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      have h := (hgap (N + k)).1
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h
+      rw [← Nat.add_assoc]
+      omega
   let z : ℕ → ℕ := fun n => if ∃ m, b ℓ m = a ℓ n + i then a ℓ n else b ℓ n
   have hz (n : ℕ) : (∃ m, b ℓ m = z n + i) ∧ z n < b ℓ (n + 1) := by
     have e1 := b_eq ℓ n
@@ -179,8 +89,8 @@ private theorem exceptions_card (ℓ i N : ℕ)
     simp only [z] at h
     split_ifs at h
     · exact hmono.injective h
-    · exact absurd h (a_ne_b ℓ n m)
-    · exact absurd h.symm (a_ne_b ℓ m n)
+    · exact absurd h (hab n m)
+    · exact absurd h.symm (hab m n)
     · exact hbmono.injective h
   have h2 : (S.image (a ℓ)).card = S.card := Finset.card_image_of_injective _ hmono.injective
   have hdisj : Disjoint ((Finset.range N).image z) (S.image (a ℓ)) := by
@@ -193,7 +103,7 @@ private theorem exceptions_card (ℓ i N : ℕ)
     simp only [z] at hke
     split_ifs at hke
     · exact absurd (hmono.injective hke) (by omega)
-    · exact a_ne_b ℓ k n hke
+    · exact hab k n hke
   set D := (Finset.range N).image z ∪ S.image (a ℓ)
   have hDcard : D.card = N + S.card := by
     rw [Finset.card_union_of_disjoint hdisj, h1, h2]
@@ -212,14 +122,14 @@ private theorem exceptions_card (ℓ i N : ℕ)
         obtain ⟨hk3, hk4⟩ := Finset.mem_Ico.mp hk1
         refine ⟨hk2, ?_⟩
         obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hk3
-        have := a_le_add ℓ N d
+        have := hbound d
         have := b_eq ℓ N
         omega
     obtain ⟨⟨m, hm⟩, hxN⟩ := hx'
     refine Finset.mem_image.mpr ⟨m, Finset.mem_range.mpr ?_, hm⟩
-    by_contra hge
-    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le (show N ≤ m by omega)
-    have := b_add_le ℓ N d
+    apply hbmono.lt_iff_lt.mp
+    rw [hm, Nat.add_comm N i]
+    have := hbmono.add_le_nat i N
     omega
   have h3 := Finset.card_le_card hsub
   rw [Finset.card_image_of_injective _ (add_left_injective i)] at h3
@@ -229,7 +139,7 @@ private theorem exceptions_card (ℓ i N : ℕ)
 
 open scoped Classical in
 -- Pigeonhole: one of `i + 1` consecutive blocks of length `R` holds no exceptional index.
-private theorem exists_good_block (ℓ i R : ℕ)
+private theorem exists_good_block (ℓ : ℕ) (hℓ : 1 ≤ ℓ) (i R : ℕ)
     (hF : ∀ n, (∃ m, b ℓ m = a ℓ n + i) ∨ ∃ m, b ℓ m = b ℓ n + i) :
     ∃ n₀, ∀ n, n₀ ≤ n → n < n₀ + R → ¬∃ m, b ℓ m = a ℓ n + i := by
   set N := 2 * ((i + 1) * R)
@@ -260,7 +170,7 @@ private theorem exists_good_block (ℓ i R : ℕ)
       omega
   have := Finset.card_le_card hsub
   rw [Finset.card_image_of_injOn hinj, Finset.card_range] at this
-  have := exceptions_card ℓ i N hF
+  have := exceptions_card ℓ hℓ i N hF
   omega
 
 -- The conjugate `ψ` of `φ` gives `(i - cφ)(i - cψ) = i² - ic - c²`, a nonzero integer.
@@ -306,27 +216,25 @@ open scoped Classical in
 private theorem witness (ℓ : ℕ) (hℓ : 1 ≤ ℓ) (i : ℕ) (hi : 0 < i) :
     ∃ n, (∃ t, a ℓ t = a ℓ n + i) ∧ ∃ s, a ℓ s = b ℓ n + i := by
   by_contra! hF'
-  have hmono : StrictMono (a ℓ) := fun _ _ => a_lt_a ℓ
+  obtain ⟨hmono, -, hcover, -, -, -⟩ := wythoffMex_properties ℓ hℓ
+  have ha (n : ℕ) : ℓ < a ℓ n := (hcover _).mpr (Or.inl ⟨n, rfl⟩)
   have hF : ∀ n, (∃ m, b ℓ m = a ℓ n + i) ∨ ∃ m, b ℓ m = b ℓ n + i := by
     intro n
-    have := lt_a ℓ n
+    have := ha n
     have := b_eq ℓ n
-    rcases cover ℓ (a ℓ n + i) (by omega) with h | h
+    rcases (hcover (a ℓ n + i)).mp (by omega) with h | h
     · right
-      rcases cover ℓ (b ℓ n + i) (by omega) with h' | h'
-      · obtain ⟨s, hs⟩ := h'
-        exact absurd hs (hF' n h s)
-      · exact h'
+      exact ((hcover (b ℓ n + i)).mp (by omega)).resolve_left fun ⟨s, hs⟩ => hF' n h s hs
     · exact Or.inl h
   obtain ⟨lam, ⟨C, hC⟩, hlam⟩ := wythoffMex_floor_goldenRatio ℓ hℓ
   set K := 2 * i * (2 * C.toNat + 1) with hK
   set L := K * i with hL
   set R := i * L + 1 with hR
-  obtain ⟨n₀, hn₀⟩ := exists_good_block ℓ i R hF
+  obtain ⟨n₀, hn₀⟩ := exists_good_block ℓ hℓ i R hF
   let τ : ℕ → ℕ := fun n => if h : ∃ t, a ℓ t = a ℓ n + i then Nat.find h else 0
   have hτ (n : ℕ) (h1 : n₀ ≤ n) (h2 : n < n₀ + R) : a ℓ (τ n) = a ℓ n + i := by
     have h : ∃ t, a ℓ t = a ℓ n + i :=
-      (cover ℓ (a ℓ n + i) (by have := lt_a ℓ n; omega)).resolve_right (hn₀ n h1 h2)
+      ((hcover _).mp ((ha n).trans_le (Nat.le_add_right _ i))).resolve_right (hn₀ n h1 h2)
     simp only [τ, h, ↓reduceDIte]
     exact Nat.find_spec h
   have hτlo (n : ℕ) (h1 : n₀ ≤ n) (h2 : n < n₀ + R) : n < τ n :=
@@ -455,84 +363,58 @@ public theorem wythoffTerminal_no_redundant_move (ℓ : ℕ) (hℓ₁ : 1 ≤ �
     (v : ℕ × ℕ) (hv : ∃ i, 0 < i ∧ (v = (i, 0) ∨ v = (0, i) ∨ v = (i, i))) :
     ∃ x, x ∉ wythoffTerminalPSet ℓ ∧ ∀ y ∈ wythoffTerminalPSet ℓ,
       wythoffTerminalMove ℓ x y → y.1 + v.1 = x.1 ∧ y.2 + v.2 = x.2 := by
-  obtain ⟨i, hi, rfl | rfl | rfl⟩ := hv
-  · -- A move by `(i, 0)`: from `(b₀ + i, a₀)` the only move into the set reaches `(b₀, a₀)`.
+  obtain ⟨hmono, -, -, hab, -, -⟩ := wythoffMex_properties ℓ hℓ₁
+  have hbound (n : ℕ) : n + (ℓ + 1) ≤ wythoffMexA ℓ n := by
+    simpa only [Nat.add_zero, wythoffMexA_zero] using hmono.add_le_nat n 0
+  obtain ⟨i, hi, hv⟩ := hv
+  -- From `(b₀ + i, a₀)` the only move into the set reaches `(b₀, a₀)`.
+  have horizontal : ∃ x, x ∉ wythoffTerminalPSet ℓ ∧ ∀ y ∈ wythoffTerminalPSet ℓ,
+      wythoffTerminalMove ℓ x y → y.1 + i = x.1 ∧ y.2 = x.2 := by
     refine ⟨(2 * ℓ + 2 + i, ℓ + 1), ?_, ?_⟩
-    · rintro (h | ⟨n, h | h⟩)
+    · rintro (h | ⟨n, h⟩)
       · change 2 * ℓ + 2 + i + (ℓ + 1) ≤ ℓ at h
         omega
-      · obtain ⟨-, h2⟩ := Prod.mk.inj h
-        have := b_eq ℓ n
-        have := lt_a ℓ n
-        omega
-      · obtain ⟨h1, h2⟩ := Prod.mk.inj h
-        obtain rfl := eq_zero_of_a_eq ℓ n h2.symm
-        have := b_eq ℓ 0
-        rw [wythoffMexA_zero] at this
-        omega
+      · have := b_eq ℓ n
+        have := hbound n
+        rcases h with h | h <;> obtain ⟨h1, h2⟩ := Prod.mk.inj h <;> omega
     · rintro ⟨y₁, y₂⟩ hy ⟨-, hm⟩
       dsimp only at hm ⊢
-      rcases hy with hy | ⟨n, hy | hy⟩
+      rcases hy with hy | ⟨n, hy⟩
       · change y₁ + y₂ ≤ ℓ at hy
         rcases hm with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨k, hk, h1, h2⟩ <;> omega
-      · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hy
-        have := b_eq ℓ n
-        have := lt_a ℓ n
-        rcases hm with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨k, hk, h1, h2⟩ <;> omega
-      · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hy
-        have := b_eq ℓ n
-        have := lt_a ℓ n
-        rcases hm with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨k, hk, h1, h2⟩
-        · obtain rfl := eq_zero_of_a_eq ℓ n h1
-          rw [wythoffMexA_zero] at *
-          omega
-        · omega
-        · omega
-  · -- A move by `(0, i)`: from `(a₀, b₀ + i)` the only move into the set reaches `(a₀, b₀)`.
-    refine ⟨(ℓ + 1, 2 * ℓ + 2 + i), ?_, ?_⟩
-    · rintro (h | ⟨n, h | h⟩)
-      · change ℓ + 1 + (2 * ℓ + 2 + i) ≤ ℓ at h
-        omega
-      · obtain ⟨h1, h2⟩ := Prod.mk.inj h
-        obtain rfl := eq_zero_of_a_eq ℓ n h1.symm
-        have := b_eq ℓ 0
-        rw [wythoffMexA_zero] at this
-        omega
-      · obtain ⟨h1, -⟩ := Prod.mk.inj h
-        have := b_eq ℓ n
-        have := lt_a ℓ n
-        omega
-    · rintro ⟨y₁, y₂⟩ hy ⟨-, hm⟩
-      dsimp only at hm ⊢
-      rcases hy with hy | ⟨n, hy | hy⟩
-      · change y₁ + y₂ ≤ ℓ at hy
-        rcases hm with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨k, hk, h1, h2⟩ <;> omega
-      · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hy
-        have := b_eq ℓ n
-        have := lt_a ℓ n
-        rcases hm with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨k, hk, h1, h2⟩
-        · omega
-        · obtain rfl := eq_zero_of_a_eq ℓ n h1
-          rw [wythoffMexA_zero] at *
-          omega
-        · omega
-      · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hy
-        have := b_eq ℓ n
-        have := lt_a ℓ n
-        rcases hm with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨k, hk, h1, h2⟩ <;> omega
+      · have := b_eq ℓ n
+        have := hbound n
+        rcases hy with hy | hy <;> obtain ⟨rfl, rfl⟩ := Prod.mk.inj hy <;>
+          rcases hm with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨k, hk, h1, h2⟩ <;> omega
+  rcases hv with rfl | rfl | rfl
+  · exact horizontal
+  · -- Swapping the piles preserves both the set and the move relation.
+    obtain ⟨x, hx, h⟩ := horizontal
+    have swap {p : ℕ × ℕ} (hp : p ∈ wythoffTerminalPSet ℓ) : p.swap ∈ wythoffTerminalPSet ℓ := by
+      rcases hp with ht | ⟨n, rfl | rfl⟩
+      · exact Or.inl ((Nat.add_comm p.2 p.1).trans_le ht)
+      · exact Or.inr ⟨n, Or.inr rfl⟩
+      · exact Or.inr ⟨n, Or.inl rfl⟩
+    refine ⟨x.swap, fun hp => hx (swap hp), fun y hy hm => ?_⟩
+    have hmove : wythoffTerminalMove ℓ x y.swap := by
+      refine ⟨hm.1.trans_eq (Nat.add_comm x.2 x.1), ?_⟩
+      rcases hm.2 with h' | h' | ⟨k, hk, h₁, h₂⟩
+      · exact Or.inr (Or.inl h')
+      · exact Or.inl h'
+      · exact Or.inr (Or.inr ⟨k, hk, h₂, h₁⟩)
+    exact (h _ (swap hy) hmove).symm
   · -- A move by `(i, i)`: translate a pair `(a n, b n)` onto two terms of the sequence `a`.
     obtain ⟨n, ⟨t, ht⟩, ⟨s, hs⟩⟩ := witness ℓ hℓ₁ i hi
-    have hmono : StrictMono (wythoffMexA ℓ) := fun _ _ => a_lt_a ℓ
     have hbn := b_eq ℓ n
-    have han := lt_a ℓ n
+    have han := hbound n
     refine ⟨(wythoffMexA ℓ n + i, wythoffMexB ℓ n + i), ?_, ?_⟩
     · rintro (h | ⟨m, h | h⟩)
       · change wythoffMexA ℓ n + i + (wythoffMexB ℓ n + i) ≤ ℓ at h
         omega
       · obtain ⟨-, h2⟩ := Prod.mk.inj h
-        exact a_ne_b ℓ s m (hs.trans h2)
+        exact hab s m (hs.trans h2)
       · obtain ⟨h1, -⟩ := Prod.mk.inj h
-        exact a_ne_b ℓ t m (ht.trans h1)
+        exact hab t m (ht.trans h1)
     · rintro ⟨y₁, y₂⟩ hy ⟨-, hm⟩
       dsimp only at hm ⊢
       rcases hy with hy | ⟨m, hy | hy⟩
@@ -541,7 +423,7 @@ public theorem wythoffTerminal_no_redundant_move (ℓ : ℕ) (hℓ₁ : 1 ≤ �
       · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hy
         have hbm := b_eq ℓ m
         rcases hm with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨k, hk, h1, h2⟩
-        · exact absurd (hs.trans h1.symm) (a_ne_b ℓ s m)
+        · exact absurd (hs.trans h1.symm) (hab s m)
         · obtain rfl := hmono.injective (ht.trans h1.symm)
           have := hmono.lt_iff_lt.mp (show wythoffMexA ℓ n < wythoffMexA ℓ t by omega)
           omega
@@ -553,7 +435,7 @@ public theorem wythoffTerminal_no_redundant_move (ℓ : ℕ) (hℓ₁ : 1 ≤ �
         rcases hm with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨k, hk, h1, h2⟩
         · obtain rfl := hmono.injective (hs.trans h1.symm)
           omega
-        · exact absurd (ht.trans h1.symm) (a_ne_b ℓ t m)
+        · exact absurd (ht.trans h1.symm) (hab t m)
         · omega
 
 end MetaMathlibExt
