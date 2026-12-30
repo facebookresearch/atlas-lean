@@ -25,7 +25,7 @@ A good expansion first checks the statement against Corollary 1.5(ii) and Propos
 
 ## Proof depends on
 
-- [Top and bottom gaps of a random walk have the same law](top-and-bottom-gaps-have-the-same-law.md): the law of $D$ is the limit of the laws of the top gaps, hence of those of $L_n$
+- [Top and bottom gaps of a random walk have the same law](equal-laws-of-the-extreme-gaps.md): the law of $D$ is the limit of the laws of the top gaps, hence of those of $L_n$
 
 ## Sources
 

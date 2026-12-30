@@ -31,7 +31,7 @@ The first statement concerns convergence of expectations as well as convergence 
 
 ## Proof depends on
 
-- [Top and bottom gaps of a random walk have the same law](top-and-bottom-gaps-have-the-same-law.md)
+- [Top and bottom gaps of a random walk have the same law](equal-laws-of-the-extreme-gaps.md)
 - [Mean of the stationary first gap for integrable increments](mean-of-the-stationary-first-gap-for-integrable-increments.md): with $\mathbb E|X_1|<\infty$ for $\mu>1$ by the density tail, and $\mathbb E[X_1^+]=\tfrac12\mathbb E|X_1|$ by symmetry.
 - [Power-law tail of the stationary first gap of a Lévy flight](stationary-levy-first-gap-power-tail.md)
 - [Layer-cake formula for powers](../../../../../MeasureTheory/integration/layer-cake-formula/lintegral-rpow-eq-lintegral-meas-le-mul.md)

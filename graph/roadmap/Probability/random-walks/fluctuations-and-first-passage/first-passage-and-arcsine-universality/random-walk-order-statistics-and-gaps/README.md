@@ -10,7 +10,9 @@ Extreme-value statistics of strongly correlated random-walk trajectories: descen
 - [Ladder renewal growth in the symmetric Lévy-flight regime](levy-ladder-renewal-asymptotics.md)
 - [Stationary first gap of a continuous symmetric walk via ladder heights](stationary-first-gap-via-ladder-heights.md)
 - [Power-law tail of the stationary first gap of a Lévy flight](stationary-levy-first-gap-power-tail.md)
-- [Top and bottom gaps of a random walk have the same law](top-and-bottom-gaps-have-the-same-law.md)
+- [Time reversal of a finite random walk](time-reversal-of-a-random-walk.md)
+- [The top gap of a reversed path is the original bottom gap](top-gap-of-a-reversed-path.md)
+- [Top and bottom gaps of a random walk have the same law](equal-laws-of-the-extreme-gaps.md)
 - [Mean of the stationary first gap for integrable increments](mean-of-the-stationary-first-gap-for-integrable-increments.md)
 - [Mean of the stationary first gap across the Lévy index one](stationary-levy-first-gap-mean-transition.md)
 - [Feller chains from sign-selected increments](feller-chains-from-sign-selected-increments.md) — constructs the two chains by splitting increments according to their arrival positions.
