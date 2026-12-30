@@ -29,69 +29,18 @@ private theorem subst_neg_apply (a f : PowerSeries ℝ) (ha : PowerSeries.HasSub
     PowerSeries.subst a (-f) = -PowerSeries.subst a f := by
   simpa [PowerSeries.coe_substAlgHom] using map_neg (PowerSeries.substAlgHom (R := ℝ) ha) f
 
-private theorem constantCoeff_subst_id (a f : PowerSeries ℝ)
-    (ha0 : PowerSeries.constantCoeff a = 0) :
-    PowerSeries.constantCoeff (PowerSeries.subst a f)
-      = PowerSeries.constantCoeff f := by
-  have h := PowerSeries.constantCoeff_subst_of_constantCoeff_zero (R := ℝ) (a := a) ha0 f
-  simp only [Algebra.algebraMap_self, RingHomCompTriple.comp_apply] at h
-  exact h
-
-private theorem constantCoeff_subst_zero (a f : PowerSeries ℝ)
-    (ha0 : PowerSeries.constantCoeff a = 0)
-    (hf0 : PowerSeries.constantCoeff f = 0) :
-    PowerSeries.constantCoeff (PowerSeries.subst a f) = 0 := by
-  have h := PowerSeries.constantCoeff_subst_of_constantCoeff_zero (R := ℝ) (a := a) ha0 f
-  simp only [Algebra.algebraMap_self, RingHomCompTriple.comp_apply] at h
-  rw [hf0] at h
-  exact h
-
-private theorem constantCoeff_X_pow_ne_zero (n : ℕ) (hn : n ≠ 0) :
-    PowerSeries.constantCoeff ((PowerSeries.X : PowerSeries ℝ) ^ n) = 0 := by
-  rw [map_pow, PowerSeries.constantCoeff_X, zero_pow hn]
-
 private theorem subst_inj_of_ne_zero (a : PowerSeries ℝ)
     (hane : a ≠ 0)
     (ha : PowerSeries.HasSubst a) :
     Function.Injective (PowerSeries.subst a : PowerSeries ℝ → PowerSeries ℝ) := by
-  intro p q hpq
+  rw [← PowerSeries.coe_substAlgHom ha, injective_iff_map_eq_zero]
+  intro p hp
   by_contra hne
-  have hsub_sub : PowerSeries.subst a (p - q) = 0 := by
-    rw [PowerSeries.subst_sub ha]
-    exact sub_eq_zero.mpr hpq
-  have hd_ne : p - q ≠ 0 := sub_ne_zero.mpr hne
-  have hdiv_unit : IsUnit (p - q).divXPowOrder :=
-    PowerSeries.isUnit_divided_by_X_pow_order hd_ne
-  obtain ⟨u, hu⟩ := hdiv_unit
-  have hmul : PowerSeries.subst a ((p - q).divXPowOrder * (↑u⁻¹ : PowerSeries ℝ)) = 1 := by
-    have h1 : (p - q).divXPowOrder * (↑u⁻¹ : PowerSeries ℝ) = 1 := by
-      rw [← hu]
-      simp [Units.mul_inv]
-    rw [h1]
-    have hmap : PowerSeries.substAlgHom (R := ℝ) ha (1 : PowerSeries ℝ) = 1 :=
-      map_one _
-    rw [PowerSeries.coe_substAlgHom] at hmap
-    simpa using hmap
-  rw [PowerSeries.subst_mul ha] at hmul
-  have hdiv_ne : PowerSeries.subst a (p - q).divXPowOrder ≠ 0 := by
-    intro hz
-    rw [hz, zero_mul] at hmul
-    exact one_ne_zero hmul.symm
-  have hfactor : p - q = (PowerSeries.X : PowerSeries ℝ) ^ (p - q).order.toNat *
-      (p - q).divXPowOrder :=
-    (PowerSeries.X_pow_order_mul_divXPowOrder).symm
-  have hzero : PowerSeries.subst a (p - q) =
-      (PowerSeries.subst a ((PowerSeries.X : PowerSeries ℝ) ^ (p - q).order.toNat)) *
-        PowerSeries.subst a (p - q).divXPowOrder := by
-    conv_lhs => rw [hfactor]
-    rw [PowerSeries.subst_mul ha]
-  rw [PowerSeries.subst_pow ha] at hzero
-  rw [PowerSeries.subst_X ha] at hzero
-  have hpow_ne : a ^ (p - q).order.toNat ≠ 0 := pow_ne_zero _ hane
-  have hprod_ne : a ^ (p - q).order.toNat * PowerSeries.subst a (p - q).divXPowOrder ≠ 0 :=
-    mul_ne_zero hpow_ne hdiv_ne
-  rw [hsub_sub] at hzero
-  exact hprod_ne hzero.symm
+  have hu := (PowerSeries.isUnit_divided_by_X_pow_order hne).map
+    (PowerSeries.substAlgHom (R := ℝ) ha)
+  rw [← PowerSeries.X_pow_order_mul_divXPowOrder (f := p), map_mul, map_pow,
+    PowerSeries.substAlgHom_X] at hp
+  exact mul_ne_zero (pow_ne_zero _ hane) hu.ne_zero hp
 
 private theorem coeff_one_X_mul (q : PowerSeries ℝ) :
     PowerSeries.coeff 1 ((PowerSeries.X : PowerSeries ℝ) * q) =
@@ -178,7 +127,7 @@ private theorem pseudo_iff_neg (p : PowerSeries ℝ)
   · intro hqq
     have hQ0 : PowerSeries.constantCoeff
         (p.subst (-(PowerSeries.X : PowerSeries ℝ))) = 0 :=
-      constantCoeff_subst_zero _ _ hnegX0 h0
+      PowerSeries.constantCoeff_subst_eq_zero hnegX0 p h0
     have hQneg0 : PowerSeries.constantCoeff
         (-(p.subst (-(PowerSeries.X : PowerSeries ℝ)))) = 0 := by
       simp [hQ0]
@@ -298,7 +247,8 @@ private theorem transfer_bwd_aux (l : ℕ) (Bf : PowerSeries ℝ)
     rw [map_add, map_one, map_mul, hf0, zero_mul, add_zero]
   have hw0 : PowerSeries.constantCoeff
       ((1 + f * (Bf.subst ((PowerSeries.X : PowerSeries ℝ) * f))).subst (-f)) = 1 := by
-    rw [constantCoeff_subst_id _ _ hnegf0, hv0]
+    rw [PowerSeries.constantCoeff_eq,
+      PowerSeries.constantCoeff_subst_of_constantCoeff_zero hnegf0, hv0, map_one]
   have hqeq : PowerSeries.subst (-f) f =
       (-f) * ((1 + f * (Bf.subst ((PowerSeries.X : PowerSeries ℝ) * f))).subst (-f)) := by
     nth_rewrite 2 [hfv]
@@ -703,19 +653,10 @@ private theorem f_ne_of_hg (l : ℕ) (g f : PowerSeries ℝ)
       * g.subst ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1))) :
     f ≠ 0 := by
   have hn : 2 * l + 1 ≠ 0 := by omega
-  have hXn0 : PowerSeries.constantCoeff
-      ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1)) = 0 :=
-    constantCoeff_X_pow_ne_zero _ hn
-  have hGc : PowerSeries.constantCoeff
-      (g.subst ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1)))
-      = PowerSeries.constantCoeff g :=
-    constantCoeff_subst_id _ _ hXn0
-  have hGne : g.subst ((PowerSeries.X : PowerSeries ℝ) ^ (2 * l + 1)) ≠ 0 := by
-    intro hz
-    rw [hz, map_zero] at hGc
-    exact hg hGc.symm
   rw [hf]
-  exact mul_ne_zero PowerSeries.X_ne_zero hGne
+  refine mul_ne_zero PowerSeries.X_ne_zero fun h => hg ?_
+  simpa only [PowerSeries.constantCoeff_subst_X_pow hn, map_zero, Algebra.algebraMap_self,
+    RingHom.id_apply] using congrArg PowerSeries.constantCoeff h
 
 private theorem A_has (f : PowerSeries ℝ) :
     PowerSeries.HasSubst
