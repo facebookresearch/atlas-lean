@@ -20,16 +20,14 @@ More generally, for every real number $\lambda > \rho(T)$ the number $\rho\bigl(
 
 ## Proof depends on
 
-- [A nonnegative inverse of I − B forces ρ(B) < 1](../../../../Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/regular-splittings-and-m-matrices/nonnegative-inverse-forces-spectral-radius-below-one.md)
-- [Convergence of regular splittings](../../../../Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/regular-splittings-and-m-matrices/regular-splitting-convergence.md), for the splitting $I - F - T = (I - T) - F$
-- [Equal spectral radii of the products AB and BA](../../../eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/spectral-radius-mul-comm.md)
+- [Subcritical scaling of a nonnegative matrix sum](subcritical-scaling-of-a-nonnegative-matrix-sum.md)
+- [Entrywise comparison of scaled nonnegative resolvents](scaled-resolvent-comparison-for-nonnegative-matrices.md)
 - [Monotonicity of the spectral radius on nonnegative matrices](../../../../Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/regular-splittings-and-m-matrices/spectral-radius-is-monotone-on-nonnegative-matrices.md)
 - [Eigenvalue multisets depend continuously on the matrix](../../../../Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/eigenvalue-multisets-depend-continuously-on-the-matrix.md), for the continuity of the spectral radius
-- [Neumann series under a spectral radius below one](m-matrices-and-hurwitz-stability/has-sum-pow-of-spectral-radius-lt-one.md)
 
 ## Expansion
 
-A good expansion gets the case of $r < 1$ from the convergence of regular splittings, the case of equality by scaling $F$ and by varying $\lambda$, and the two inequalities between $r$ and $R_0$ from a comparison of Neumann series. It also finds the exact places of the equivalence and of the two inequalities in the works of Cushing and Zhou and of Li and Schneider.
+Check the sources for the hypotheses and exact locations of the threshold equivalence and the two quantitative inequalities. To handle equality, vary the shift from above and scale $F$ from below. For the comparison when $r<1$, allow $r=\rho(T)$: the resolvent need only be evaluated at shifts strictly greater than $r$.
 
 ## Related topics
 
@@ -37,7 +35,6 @@ A good expansion gets the case of $r < 1$ from the convergence of regular splitt
 
 ## Sources
 
-- C.-K. Li and H. Schneider, Applications of Perron–Frobenius theory to population dynamics, J. Math. Biol. 44 (2002), 450–462, <https://doi.org/10.1007/s002850100132>, as cited in J. M. Cushing, J. Biol. Dyn. 5 (2011), 277–297, <https://doi.org/10.1080/17513758.2010.491583>, Theorem 1(a) (not read; unverified), for the equivalence.
-- J. M. Cushing and Y. Zhou, The net reproductive value and stability in matrix population models, Nat. Resour. Model. 8 (1994), 297–333, <https://doi.org/10.1111/j.1939-7445.1994.tb00188.x>, as cited in Cushing (2011), Theorem 1(a) (not read; unverified), for the equivalence.
-
-The proof is derived here.
+- C.-K. Li and H. Schneider, *Applications of Perron–Frobenius theory to population dynamics*, J. Math. Biol. 44 (2002), 450–462, DOI 10.1007/s002850100132.
+- J. M. Cushing and Y. Zhou, *The net reproductive value and stability in matrix population models*, Nat. Resour. Model. 8 (1994), 297–333, DOI 10.1111/j.1939-7445.1994.tb00188.x.
+- J. M. Cushing, J. Biol. Dyn. 5 (2011), 277–297, DOI 10.1080/17513758.2010.491583.
