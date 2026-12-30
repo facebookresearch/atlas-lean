@@ -14,7 +14,6 @@ public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.NumberTheory.PrimeCounting
 
 import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.NormNum.NatFactorial
 import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.SylvesterSchur.ResidualFinite
 
@@ -245,185 +244,6 @@ private lemma primeCounting_le_944 : Nat.primeCounting 944 ≤ 160 := by
   simp [sieveBounds944, smallSievePrimes]
   omega
 
-/-! ### Power endpoint certificates -/
-
-/- A small binary-power certificate keeps the following endpoint checks from relying on a
-raised exponentiation evaluator threshold. -/
-private def pow1291_1 : ℕ := 1291
-private def pow1291_2 : ℕ := pow1291_1 * pow1291_1
-private def pow1291_4 : ℕ := pow1291_2 * pow1291_2
-private def pow1291_8 : ℕ := pow1291_4 * pow1291_4
-private def pow1291_16 : ℕ := pow1291_8 * pow1291_8
-private def pow1291_32 : ℕ := pow1291_16 * pow1291_16
-private def pow1291_64 : ℕ := pow1291_32 * pow1291_32
-private def pow1291_128 : ℕ := pow1291_64 * pow1291_64
-private def pow1291_256 : ℕ := pow1291_128 * pow1291_128
-private def pow1291_512 : ℕ := pow1291_256 * pow1291_256
-
-private lemma pow_double_eq {a e f x y : ℕ} (h : a ^ e = x) (hf : f = e + e) (hy : y = x * x) :
-    a ^ f = y := by
-  rw [hf, pow_add, h, hy]
-
-private lemma pow1291_1_eq : 1291 ^ 1 = pow1291_1 := by
-  norm_num [pow1291_1]
-
-private lemma pow1291_2_eq : 1291 ^ 2 = pow1291_2 := by
-  norm_num [pow1291_2, pow1291_1]
-
-private lemma pow1291_4_eq : 1291 ^ 4 = pow1291_4 :=
-  pow_double_eq pow1291_2_eq rfl rfl
-
-private lemma pow1291_8_eq : 1291 ^ 8 = pow1291_8 :=
-  pow_double_eq pow1291_4_eq rfl rfl
-
-private lemma pow1291_16_eq : 1291 ^ 16 = pow1291_16 :=
-  pow_double_eq pow1291_8_eq rfl rfl
-
-private lemma pow1291_32_eq : 1291 ^ 32 = pow1291_32 :=
-  pow_double_eq pow1291_16_eq rfl rfl
-
-private lemma pow1291_64_eq : 1291 ^ 64 = pow1291_64 :=
-  pow_double_eq pow1291_32_eq rfl rfl
-
-private lemma pow1291_128_eq : 1291 ^ 128 = pow1291_128 :=
-  pow_double_eq pow1291_64_eq rfl rfl
-
-private lemma pow1291_256_eq : 1291 ^ 256 = pow1291_256 :=
-  pow_double_eq pow1291_128_eq rfl rfl
-
-private lemma pow1291_512_eq : 1291 ^ 512 = pow1291_512 :=
-  pow_double_eq pow1291_256_eq rfl rfl
-
-private lemma pow1291_17_eq : 1291 ^ 17 = pow1291_16 * pow1291_1 := by
-  rw [show 17 = 16 + 1 by norm_num]
-  rw [pow_add]
-  rw [pow1291_16_eq, pow1291_1_eq]
-
-private lemma pow1291_39_eq :
-    1291 ^ 39 = pow1291_32 * pow1291_4 * pow1291_2 * pow1291_1 := by
-  rw [show 39 = 32 + 4 + 2 + 1 by norm_num]
-  rw [pow_add, pow_add, pow_add]
-  rw [pow1291_32_eq, pow1291_4_eq, pow1291_2_eq, pow1291_1_eq]
-
-private lemma pow1291_95_eq :
-    1291 ^ 95 = pow1291_64 * pow1291_16 * pow1291_8 * pow1291_4 *
-      pow1291_2 * pow1291_1 := by
-  rw [show 95 = 64 + 16 + 8 + 4 + 2 + 1 by norm_num]
-  rw [pow_add, pow_add, pow_add, pow_add, pow_add]
-  rw [pow1291_64_eq, pow1291_16_eq, pow1291_8_eq, pow1291_4_eq,
-    pow1291_2_eq, pow1291_1_eq]
-
-private lemma pow1291_213_eq :
-    1291 ^ 213 = pow1291_128 * pow1291_64 * pow1291_16 * pow1291_4 *
-      pow1291_1 := by
-  rw [show 213 = 128 + 64 + 16 + 4 + 1 by norm_num]
-  rw [pow_add, pow_add, pow_add, pow_add]
-  rw [pow1291_128_eq, pow1291_64_eq, pow1291_16_eq, pow1291_4_eq,
-    pow1291_1_eq]
-
-private lemma pow1291_383_eq :
-    1291 ^ 383 = pow1291_256 * pow1291_64 * pow1291_32 * pow1291_16 *
-      pow1291_8 * pow1291_4 * pow1291_2 * pow1291_1 := by
-  rw [show 383 = 256 + 64 + 32 + 16 + 8 + 4 + 2 + 1 by norm_num]
-  rw [pow_add, pow_add, pow_add, pow_add, pow_add, pow_add, pow_add]
-  rw [pow1291_256_eq, pow1291_64_eq, pow1291_32_eq, pow1291_16_eq,
-    pow1291_8_eq, pow1291_4_eq, pow1291_2_eq, pow1291_1_eq]
-
-private lemma pow1291_569_eq :
-    1291 ^ 569 = pow1291_512 * pow1291_32 * pow1291_16 * pow1291_8 *
-      pow1291_1 := by
-  rw [show 569 = 512 + 32 + 16 + 8 + 1 by norm_num]
-  rw [pow_add, pow_add, pow_add, pow_add]
-  rw [pow1291_512_eq, pow1291_32_eq, pow1291_16_eq, pow1291_8_eq,
-    pow1291_1_eq]
-
-private lemma pow1291_700_eq :
-    1291 ^ 700 = pow1291_512 * pow1291_128 * pow1291_32 * pow1291_16 *
-      pow1291_8 * pow1291_4 := by
-  rw [show 700 = 512 + 128 + 32 + 16 + 8 + 4 by norm_num]
-  rw [pow_add, pow_add, pow_add, pow_add, pow_add]
-  rw [pow1291_512_eq, pow1291_128_eq, pow1291_32_eq, pow1291_16_eq,
-    pow1291_8_eq, pow1291_4_eq]
-
-private lemma pow1291_759_eq :
-    1291 ^ 759 = pow1291_512 * pow1291_128 * pow1291_64 * pow1291_32 *
-      pow1291_16 * pow1291_4 * pow1291_2 * pow1291_1 := by
-  rw [show 759 = 512 + 128 + 64 + 32 + 16 + 4 + 2 + 1 by norm_num]
-  rw [pow_add, pow_add, pow_add, pow_add, pow_add, pow_add, pow_add]
-  rw [pow1291_512_eq, pow1291_128_eq, pow1291_64_eq, pow1291_32_eq,
-    pow1291_16_eq, pow1291_4_eq, pow1291_2_eq, pow1291_1_eq]
-
-private lemma pow1291_781_eq :
-    1291 ^ 781 = pow1291_512 * pow1291_256 * pow1291_8 * pow1291_4 *
-      pow1291_1 := by
-  rw [show 781 = 512 + 256 + 8 + 4 + 1 by norm_num]
-  rw [pow_add, pow_add, pow_add, pow_add]
-  rw [pow1291_512_eq, pow1291_256_eq, pow1291_8_eq, pow1291_4_eq,
-    pow1291_1_eq]
-
-private lemma second_residual_mid_base_38 :
-    Nat.factorial 38 * 26 ^ 21 < 15 ^ 21 * 1291 ^ (38 - 21) := by
-  rw [show 38 - 21 = 17 by norm_num, pow1291_17_eq]
-  norm_num [Nat.factorial_eq_factorialBinarySplitting, Nat.factorialBinarySplitting,
-    pow1291_512, pow1291_256, pow1291_128, pow1291_64, pow1291_32, pow1291_16,
-    pow1291_8, pow1291_4, pow1291_2, pow1291_1]
-
-private lemma second_residual_mid_base_76 :
-    Nat.factorial 76 * 26 ^ 37 < 15 ^ 37 * 1291 ^ (76 - 37) := by
-  rw [show 76 - 37 = 39 by norm_num, pow1291_39_eq]
-  norm_num [Nat.factorial_eq_factorialBinarySplitting, Nat.factorialBinarySplitting,
-    pow1291_512, pow1291_256, pow1291_128, pow1291_64, pow1291_32, pow1291_16,
-    pow1291_8, pow1291_4, pow1291_2, pow1291_1]
-
-private lemma second_residual_mid_base_158 :
-    Nat.factorial 158 * 26 ^ 63 < 15 ^ 63 * 1291 ^ (158 - 63) := by
-  rw [show 158 - 63 = 95 by norm_num, pow1291_95_eq]
-  norm_num [Nat.factorial_eq_factorialBinarySplitting, Nat.factorialBinarySplitting,
-    pow1291_512, pow1291_256, pow1291_128, pow1291_64, pow1291_32, pow1291_16,
-    pow1291_8, pow1291_4, pow1291_2, pow1291_1]
-
-private lemma second_residual_mid_base_310 :
-    Nat.factorial 310 * 26 ^ 97 < 15 ^ 97 * 1291 ^ (310 - 97) := by
-  rw [show 310 - 97 = 213 by norm_num, pow1291_213_eq]
-  norm_num [Nat.factorial_eq_factorialBinarySplitting, Nat.factorialBinarySplitting,
-    pow1291_512, pow1291_256, pow1291_128, pow1291_64, pow1291_32, pow1291_16,
-    pow1291_8, pow1291_4, pow1291_2, pow1291_1]
-
-private lemma second_residual_mid_base_510 :
-    Nat.factorial 510 * 26 ^ 127 < 15 ^ 127 * 1291 ^ (510 - 127) := by
-  rw [show 510 - 127 = 383 by norm_num, pow1291_383_eq]
-  norm_num [Nat.factorial_eq_factorialBinarySplitting, Nat.factorialBinarySplitting,
-    pow1291_512, pow1291_256, pow1291_128, pow1291_64, pow1291_32, pow1291_16,
-    pow1291_8, pow1291_4, pow1291_2, pow1291_1]
-
-private lemma second_residual_mid_base_716 :
-    Nat.factorial 716 * 26 ^ 147 < 15 ^ 147 * 1291 ^ (716 - 147) := by
-  rw [show 716 - 147 = 569 by norm_num, pow1291_569_eq]
-  norm_num [Nat.factorial_eq_factorialBinarySplitting, Nat.factorialBinarySplitting,
-    pow1291_512, pow1291_256, pow1291_128, pow1291_64, pow1291_32, pow1291_16,
-    pow1291_8, pow1291_4, pow1291_2, pow1291_1]
-
-private lemma second_residual_mid_base_856 :
-    Nat.factorial 856 * 26 ^ 156 < 15 ^ 156 * 1291 ^ (856 - 156) := by
-  rw [show 856 - 156 = 700 by norm_num, pow1291_700_eq]
-  norm_num [Nat.factorial_eq_factorialBinarySplitting, Nat.factorialBinarySplitting,
-    pow1291_512, pow1291_256, pow1291_128, pow1291_64, pow1291_32, pow1291_16,
-    pow1291_8, pow1291_4, pow1291_2, pow1291_1]
-
-private lemma second_residual_mid_base_918 :
-    Nat.factorial 918 * 26 ^ 159 < 15 ^ 159 * 1291 ^ (918 - 159) := by
-  rw [show 918 - 159 = 759 by norm_num, pow1291_759_eq]
-  norm_num [Nat.factorial_eq_factorialBinarySplitting, Nat.factorialBinarySplitting,
-    pow1291_512, pow1291_256, pow1291_128, pow1291_64, pow1291_32, pow1291_16,
-    pow1291_8, pow1291_4, pow1291_2, pow1291_1]
-
-private lemma second_residual_mid_base_941 :
-    Nat.factorial 941 * 26 ^ 160 < 15 ^ 160 * 1291 ^ (941 - 160) := by
-  rw [show 941 - 160 = 781 by norm_num, pow1291_781_eq]
-  norm_num [Nat.factorial_eq_factorialBinarySplitting, Nat.factorialBinarySplitting,
-    pow1291_512, pow1291_256, pow1291_128, pow1291_64, pow1291_32, pow1291_16,
-    pow1291_8, pow1291_4, pow1291_2, pow1291_1]
-
 /-! ### Mid residual estimate -/
 
 private lemma mul_top_pow_lt_start_pow_of_scaled_top_le_start
@@ -535,31 +355,31 @@ lemma second_residual_mid_primeCounting_lt_start_pow {n k : ℕ}
   · exact htop
   · by_cases hn75 : n ≤ 75
     · exact factorial_mul_scaled_primeCounting_lt_of_segment hn38 hn75 (by omega)
-        (by norm_num) primeCounting_le_75 second_residual_mid_base_38 hk1291
+        (by norm_num) primeCounting_le_75 (by decide +kernel) hk1291
     by_cases hn157 : n ≤ 157
-    · exact factorial_mul_scaled_primeCounting_lt_of_segment (by omega) hn157 (by omega)
-        (by norm_num) primeCounting_le_157 second_residual_mid_base_76 hk1291
+    · exact factorial_mul_scaled_primeCounting_lt_of_segment (lo := 76) (by omega) hn157 (by omega)
+        (by norm_num) primeCounting_le_157 (by decide +kernel) hk1291
     by_cases hn309 : n ≤ 309
-    · exact factorial_mul_scaled_primeCounting_lt_of_segment (by omega) hn309 (by omega)
-        (by norm_num) primeCounting_le_309 second_residual_mid_base_158 hk1291
+    · exact factorial_mul_scaled_primeCounting_lt_of_segment (lo := 158) (by omega) hn309 (by omega)
+        (by norm_num) primeCounting_le_309 (by decide +kernel) hk1291
     by_cases hn509 : n ≤ 509
-    · exact factorial_mul_scaled_primeCounting_lt_of_segment (by omega) hn509 (by omega)
-        (by norm_num) primeCounting_le_509 second_residual_mid_base_310 hk1291
+    · exact factorial_mul_scaled_primeCounting_lt_of_segment (lo := 310) (by omega) hn509 (by omega)
+        (by norm_num) primeCounting_le_509 (by decide +kernel) hk1291
     by_cases hn715 : n ≤ 715
-    · exact factorial_mul_scaled_primeCounting_lt_of_segment (by omega) hn715 (by omega)
-        (by norm_num) primeCounting_le_715 second_residual_mid_base_510 hk1291
+    · exact factorial_mul_scaled_primeCounting_lt_of_segment (lo := 510) (by omega) hn715 (by omega)
+        (by norm_num) primeCounting_le_715 (by decide +kernel) hk1291
     by_cases hn855 : n ≤ 855
-    · exact factorial_mul_scaled_primeCounting_lt_of_segment (by omega) hn855 (by omega)
-        (by norm_num) primeCounting_le_855 second_residual_mid_base_716 hk1291
+    · exact factorial_mul_scaled_primeCounting_lt_of_segment (lo := 716) (by omega) hn855 (by omega)
+        (by norm_num) primeCounting_le_855 (by decide +kernel) hk1291
     by_cases hn917 : n ≤ 917
-    · exact factorial_mul_scaled_primeCounting_lt_of_segment (by omega) hn917 (by omega)
-        (by norm_num) primeCounting_le_917 second_residual_mid_base_856 hk1291
+    · exact factorial_mul_scaled_primeCounting_lt_of_segment (lo := 856) (by omega) hn917 (by omega)
+        (by norm_num) primeCounting_le_917 (by decide +kernel) hk1291
     by_cases hn940 : n ≤ 940
-    · exact factorial_mul_scaled_primeCounting_lt_of_segment (by omega) hn940 (by omega)
-        (by norm_num) primeCounting_le_940 second_residual_mid_base_918 hk1291
+    · exact factorial_mul_scaled_primeCounting_lt_of_segment (lo := 918) (by omega) hn940 (by omega)
+        (by norm_num) primeCounting_le_940 (by decide +kernel) hk1291
     have hn944 : n ≤ 944 := by omega
-    exact factorial_mul_scaled_primeCounting_lt_of_segment (by omega) hn944 (by omega)
-      (by norm_num) primeCounting_le_944 second_residual_mid_base_941 hk1291
+    exact factorial_mul_scaled_primeCounting_lt_of_segment (lo := 941) (by omega) hn944 (by omega)
+      (by norm_num) primeCounting_le_944 (by decide +kernel) hk1291
 
 end Internal
 end Nat.SylvesterSchur
