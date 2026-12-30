@@ -227,12 +227,11 @@ private lemma one_div_sin_lt (p B j : ℕ) (hp : p.Prime) (hB : (B : ℝ) < p)
 
 /-- The sum `1 + ⋯ + n`, as a real number. -/
 private lemma sum_Icc_natCast (n : ℕ) : ∑ j ∈ Icc 1 n, (j : ℝ) = n * (n + 1) / 2 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [sum_Icc_succ_top (by omega), ih]
-    push_cast
-    ring
+  have h := sum_range_id_mul_two (n + 1)
+  rw [sum_range_eq_add_Ico _ (show 0 < n + 1 from Nat.succ_pos n), zero_add,
+    Ico_add_one_right_eq_Icc, Nat.add_sub_cancel, mul_comm (n + 1)] at h
+  rw [eq_div_iff (by norm_num : (2 : ℝ) ≠ 0), ← Nat.cast_sum]
+  exact_mod_cast h
 
 /-- Summing the correction term `2p j / (π (p² - B²))` of the cosecant bound over
 `j = 1, …, B` gives `p B (B + 1) / (π (p² - B²))`. -/
@@ -283,18 +282,8 @@ namespace sum_min_one_div_abs_sin_lt
 /-- A minimum against a sum splits off the nonnegative error term. -/
 private lemma min_add_le (B X Y e : ℝ) (he : 0 ≤ e) (h : X ≤ Y + e) :
     min B X ≤ min B Y + e := by
-  rcases le_or_gt X B with hX | hX
-  · rcases le_or_gt Y B with hY | hY
-    · rw [min_eq_right hX, min_eq_right hY]
-      exact h
-    · rw [min_eq_right hX, min_eq_left hY.le]
-      linarith
-  · rcases le_or_gt Y B with hY | hY
-    · rw [min_eq_left hX.le, min_eq_right hY]
-      linarith
-    · rw [min_eq_left hX.le, min_eq_left hY.le]
-      linarith
-
+  rw [← min_add_add_right]
+  exact min_le_min (le_add_of_nonneg_right he) h
 
 /-- For `m ≤ B`, a sum over `1, …, B` splits into the sums over `1, …, m` and
 `m + 1, …, B`. -/
@@ -317,215 +306,68 @@ private lemma main_sum_split (p B m : ℕ) (hp : p.Prime) (hB0 : 0 < B) (hmB : m
     ∑ j ∈ Icc 1 B, min (B : ℝ) ((p / Real.pi) * (j : ℝ)⁻¹) =
       B * m + (p / Real.pi) * ∑ j ∈ Icc (m + 1) B, (j : ℝ)⁻¹ := by
   have hp' : (0 : ℝ) < p := by exact_mod_cast hp.pos
-  have hpi := Real.pi_pos
   have hB0' : (0 : ℝ) < B := by exact_mod_cast hB0
   have hT0 : (0 : ℝ) < (p : ℝ) / (Real.pi * B) := by positivity
-  have hT0' : (p : ℝ) / (Real.pi * B) ≠ 0 := ne_of_gt hT0
-  have hTT : ((p : ℝ) / (Real.pi * B)) * ((p : ℝ) / (Real.pi * B))⁻¹ = 1 :=
-    mul_inv_cancel₀ hT0'
-  have hcT : (B : ℝ) * ((p : ℝ) / (Real.pi * B)) = p / Real.pi := by
-    have hB0'' : (B : ℝ) ≠ 0 := ne_of_gt hB0'
-    have hpi0 : Real.pi ≠ 0 := ne_of_gt hpi
-    field_simp
   have hcap : ∀ j ∈ Icc 1 m, min (B : ℝ) ((p / Real.pi) * (j : ℝ)⁻¹) = B := by
     intro j hj
     obtain ⟨hj1, hjm⟩ := mem_Icc.mp hj
+    have hj0 : (0 : ℝ) < j := Nat.cast_pos.mpr hj1
     apply min_eq_left
-    have hj0 : (0 : ℝ) < j := by exact_mod_cast (show 0 < j by omega)
-    have hjmT : (j : ℝ) ≤ (p : ℝ) / (Real.pi * B) :=
-      ((by exact_mod_cast hjm : (j : ℝ) ≤ (m : ℝ))).trans hmT
-    have h1 : ((p : ℝ) / (Real.pi * B))⁻¹ ≤ (j : ℝ)⁻¹ := by
-      have h := one_div_le_one_div_of_le hj0 hjmT
-      rwa [one_div, one_div] at h
-    calc (B : ℝ) = (B : ℝ) * (((p : ℝ) / (Real.pi * B)) * ((p : ℝ) / (Real.pi * B))⁻¹) := by
-            rw [hTT, mul_one]
-          _ ≤ (B : ℝ) * (((p : ℝ) / (Real.pi * B)) * (j : ℝ)⁻¹) :=
-            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h1 hT0.le) hB0'.le
-          _ = (p / Real.pi) * (j : ℝ)⁻¹ := by rw [← hcT]; ring
+    rw [← div_eq_mul_inv, le_div_comm₀ hB0' hj0, div_div]
+    exact (Nat.cast_le.mpr hjm).trans hmT
   have htail : ∀ j ∈ Icc (m + 1) B, min (B : ℝ) ((p / Real.pi) * (j : ℝ)⁻¹) =
       (p / Real.pi) * (j : ℝ)⁻¹ := by
     intro j hj
-    obtain ⟨hj1, -⟩ := mem_Icc.mp hj
-    apply min_eq_right
     have hjT : (p : ℝ) / (Real.pi * B) < (j : ℝ) :=
-      lt_of_lt_of_le hTm (by exact_mod_cast hj1)
-    have h1 : (j : ℝ)⁻¹ < ((p : ℝ) / (Real.pi * B))⁻¹ := by
-      have h := one_div_lt_one_div_of_lt hT0 hjT
-      rwa [one_div, one_div] at h
-    have hlt : (p / Real.pi) * (j : ℝ)⁻¹ < B := by
-      calc (p / Real.pi) * (j : ℝ)⁻¹
-            = (B : ℝ) * (((p : ℝ) / (Real.pi * B)) * (j : ℝ)⁻¹) := by rw [← hcT]; ring
-          _ < (B : ℝ) * (((p : ℝ) / (Real.pi * B)) * (((p : ℝ) / (Real.pi * B))⁻¹)) :=
-            mul_lt_mul_of_pos_left (mul_lt_mul_of_pos_left h1 hT0) hB0'
-          _ = B := by rw [hTT, mul_one]
-    exact hlt.le
-  have hcard : m + 1 - 1 = m := by omega
+      hTm.trans_le (by exact_mod_cast (mem_Icc.mp hj).1)
+    apply min_eq_right
+    rw [← div_eq_mul_inv, div_le_comm₀ (hT0.trans hjT) hB0', div_div]
+    exact hjT.le
   rw [sum_Icc_one_split _ m B hmB.le, sum_congr rfl hcap, sum_congr rfl htail, sum_const,
-    Nat.card_Icc, nsmul_eq_mul, hcard, ← mul_sum]
-  ring
+    Nat.card_Icc, nsmul_eq_mul, Nat.add_sub_cancel, ← mul_sum, mul_comm (m : ℝ)]
+
+/-- For naturals $m < B$ and a real $0 < T < m + 1$, the sum of reciprocals from $m+1$
+through $B$ is less than $\log B - \log T + 1/T$. -/
+private lemma harmonic_tail_lt {m B : ℕ} {T : ℝ} (hmB : m < B) (hT : 0 < T) (hTm : T < m + 1) :
+    ∑ j ∈ Icc (m + 1) B, (j : ℝ)⁻¹ < Real.log B - Real.log T + T⁻¹ := by
+  -- Compare at the first term of the tail, which is positive even when m = 0.
+  have h := Real.strictAnti_eulerMascheroniSeq'.antitone (show m + 1 ≤ B from hmB)
+  have hB := (Nat.zero_le m).trans_lt hmB
+  simp only [Real.eulerMascheroniSeq', hB.ne', Nat.succ_ne_zero, ↓reduceIte, harmonic_succ,
+    Rat.cast_add, Rat.cast_inv, Rat.cast_natCast, Nat.cast_add, Nat.cast_one] at h
+  rw [sum_Icc_succ_inv _ _ hmB.le]
+  linarith only [h, Real.log_lt_log hT hTm, (inv_lt_inv₀ (hT.trans hTm) hT).mpr hTm]
 
 /-- The unmultiplied truncated sum is less than the logarithmic main term. -/
 private lemma main_sum_lt (p B : ℕ) (hp : p.Prime) (hB₁ : Real.sqrt (p / Real.pi) < B) :
     ∑ j ∈ Icc 1 B, min (B : ℝ) ((p / Real.pi) * (j : ℝ)⁻¹) <
       (p / Real.pi) * (Real.log (Real.pi * B ^ 2 / p) + 1 + Real.pi * B / p) := by
   have hp' : (0 : ℝ) < p := by exact_mod_cast hp.pos
-  have hpi := Real.pi_pos
-  have hB0 : (0 : ℝ) < B := lt_of_le_of_lt (Real.sqrt_nonneg _) hB₁
-  have hB0n : 0 < B := Nat.cast_pos.mp hB0
-  have hB1 : 1 ≤ B := hB0n
+  have hB0 : (0 : ℝ) < B := (Real.sqrt_nonneg _).trans_lt hB₁
   have hc : (0 : ℝ) < p / Real.pi := by positivity
-  have hT0 : (0 : ℝ) < (p : ℝ) / (Real.pi * B) := by positivity
-  have hsq : (p : ℝ) / Real.pi < (B : ℝ) ^ 2 := by
-    have h := (Real.sqrt_lt' hB0).mp hB₁
-    simpa using h
-  have hTB : (p : ℝ) / (Real.pi * B) < B := by
-    have h1 : (p : ℝ) < Real.pi * B ^ 2 := by
-      have h2 := (div_lt_iff₀ hpi).mp hsq
-      linear_combination h2
-    rw [div_lt_iff₀ (by positivity)]
-    have h3 : (B : ℝ) * (Real.pi * B) = Real.pi * B ^ 2 := by ring
-    rw [h3]
-    exact h1
-  have hmT : ((⌊(p : ℝ) / (Real.pi * B)⌋₊ : ℕ) : ℝ) ≤ (p : ℝ) / (Real.pi * B) :=
-    Nat.floor_le hT0.le
-  have hTm : (p : ℝ) / (Real.pi * B) < ((⌊(p : ℝ) / (Real.pi * B)⌋₊ : ℕ) : ℝ) + 1 :=
-    Nat.lt_floor_add_one _
-  have hmB : ⌊(p : ℝ) / (Real.pi * B)⌋₊ < B :=
-    Nat.cast_lt.mp (lt_of_le_of_lt hmT hTB)
-  have hsplit :=
-    main_sum_split p B ⌊(p : ℝ) / (Real.pi * B)⌋₊ hp hB0n hmB hmT hTm
-  rcases Nat.eq_zero_or_pos ⌊(p : ℝ) / (Real.pi * B)⌋₊ with hm0 | hm0
-  · have hT1 : (p : ℝ) / (Real.pi * B) < 1 := by
-      have h := hTm
-      rw [hm0] at h
-      simpa using h
-    rw [hm0] at hsplit
-    simp only [Nat.cast_zero, mul_zero, zero_add] at hsplit
-    have hH : ∑ j ∈ Icc 1 B, (j : ℝ)⁻¹ ≤ 1 + Real.log B := by
-      simpa only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast] using
-        harmonic_le_one_add_log B
-    have hpos : (0 : ℝ) < Real.pi * B / p := div_pos (mul_pos hpi hB0) hp'
-    have hBπ : (1 : ℝ) < Real.pi * B / p := by
-      rw [lt_div_iff₀ hp']
-      have h := (div_lt_iff₀ (show (0 : ℝ) < Real.pi * B by positivity)).mp hT1
-      simpa using h
-    have hlog : (0 : ℝ) < Real.log (Real.pi * B / p) := Real.log_pos hBπ
-    have hdecomp : Real.log (Real.pi * B ^ 2 / p) = Real.log B + Real.log (Real.pi * B / p) := by
-      have heq : Real.pi * B ^ 2 / p = B * (Real.pi * B / p) := by
-        have hp0 : (p : ℝ) ≠ 0 := ne_of_gt hp'
-        field_simp
-      rw [heq, Real.log_mul (ne_of_gt hB0) (ne_of_gt hpos)]
-    rw [hsplit]
-    calc (p / Real.pi) * ∑ j ∈ Icc 1 B, (j : ℝ)⁻¹
-        ≤ (p / Real.pi) * (1 + Real.log B) := mul_le_mul_of_nonneg_left hH hc.le
-      _ < (p / Real.pi) * (Real.log (Real.pi * B ^ 2 / p) + 1 + Real.pi * B / p) := by
-          apply mul_lt_mul_of_pos_left _ hc
-          rw [hdecomp]
-          linarith
-  · have hm0' : 1 ≤ ⌊(p : ℝ) / (Real.pi * B)⌋₊ := hm0
-    have hm0'' : (0 : ℝ) < ((⌊(p : ℝ) / (Real.pi * B)⌋₊ : ℕ) : ℝ) := by exact_mod_cast hm0
-    have hR : ∑ j ∈ Icc (⌊(p : ℝ) / (Real.pi * B)⌋₊ + 1) B, (j : ℝ)⁻¹ <
-        Real.log B - Real.log ⌊(p : ℝ) / (Real.pi * B)⌋₊ := by
-      have h := Real.strictAnti_eulerMascheroniSeq' hmB
-      unfold Real.eulerMascheroniSeq' at h
-      simp only [hB0n.ne', hm0.ne', ↓reduceIte] at h
-      rw [sum_Icc_succ_inv _ B hmB.le]
-      linarith
-    have hS : ∑ j ∈ Icc 1 B, min (B : ℝ) ((p / Real.pi) * (j : ℝ)⁻¹) <
-        B * ⌊(p : ℝ) / (Real.pi * B)⌋₊ +
-          (p / Real.pi) * (Real.log B - Real.log ⌊(p : ℝ) / (Real.pi * B)⌋₊) := by
-      rw [hsplit]
-      exact add_lt_add_right (mul_lt_mul_of_pos_left hR hc) _
-    have hBT : (B : ℝ) * ((p : ℝ) / (Real.pi * B)) = p / Real.pi := by
-      have hB0'' : (B : ℝ) ≠ 0 := ne_of_gt hB0
-      have hpi0 : Real.pi ≠ 0 := ne_of_gt hpi
-      field_simp
-    have hlogBT : Real.log B - Real.log ((p : ℝ) / (Real.pi * B)) =
-        Real.log (Real.pi * B ^ 2 / p) := by
-      rw [← Real.log_div (ne_of_gt hB0) (ne_of_gt hT0)]
-      congr 1
-      have hp0 : (p : ℝ) ≠ 0 := ne_of_gt hp'
-      have hB0'' : (B : ℝ) ≠ 0 := ne_of_gt hB0
-      have hpi0 : Real.pi ≠ 0 := ne_of_gt hpi
-      field_simp
-    have hmainEq : (p / Real.pi) * (Real.log (Real.pi * B ^ 2 / p) + 1 + Real.pi * B / p) =
-        (p / Real.pi) * Real.log (Real.pi * B ^ 2 / p) + (p / Real.pi) + B := by
-      have hK : (p / Real.pi) * (Real.pi * B / p) = B := by
-        have hp0 : (p : ℝ) ≠ 0 := ne_of_gt hp'
-        have hpi0 : Real.pi ≠ 0 := ne_of_gt hpi
-        field_simp
-      linear_combination hK
-    have hkey : (p / Real.pi) *
-          (Real.log ((p : ℝ) / (Real.pi * B)) - Real.log ⌊(p : ℝ) / (Real.pi * B)⌋₊) ≤
-        B * (((p : ℝ) / (Real.pi * B) - ⌊(p : ℝ) / (Real.pi * B)⌋₊) + 1) := by
-      have hpos : (0 : ℝ) < (p : ℝ) / (Real.pi * B) / ((⌊(p : ℝ) / (Real.pi * B)⌋₊ : ℕ) : ℝ) :=
-        div_pos hT0 hm0''
-      have h := Real.log_le_sub_one_of_pos hpos
-      have heq : (p : ℝ) / (Real.pi * B) / ((⌊(p : ℝ) / (Real.pi * B)⌋₊ : ℕ) : ℝ) - 1 =
-          ((p : ℝ) / (Real.pi * B) - ((⌊(p : ℝ) / (Real.pi * B)⌋₊ : ℕ) : ℝ)) /
-            ((⌊(p : ℝ) / (Real.pi * B)⌋₊ : ℕ) : ℝ) := by
-        have hm0''' : ((⌊(p : ℝ) / (Real.pi * B)⌋₊ : ℕ) : ℝ) ≠ 0 := ne_of_gt hm0''
-        field_simp
-      rw [heq] at h
-      have hdiv : Real.log ((p : ℝ) / (Real.pi * B)) -
-          Real.log ((⌊(p : ℝ) / (Real.pi * B)⌋₊ : ℕ) : ℝ) =
-          Real.log ((p : ℝ) / (Real.pi * B) / ((⌊(p : ℝ) / (Real.pi * B)⌋₊ : ℕ) : ℝ)) := by
-        rw [Real.log_div (ne_of_gt hT0) (ne_of_gt hm0'')]
-      have hsq : ((p : ℝ) / (Real.pi * B) - ((⌊(p : ℝ) / (Real.pi * B)⌋₊ : ℕ) : ℝ)) ^ 2 ≤
-          ((⌊(p : ℝ) / (Real.pi * B)⌋₊ : ℕ) : ℝ) := by
-        have hδ0 : (0 : ℝ) ≤ (p : ℝ) / (Real.pi * B) - ((⌊(p : ℝ) / (Real.pi * B)⌋₊ : ℕ) : ℝ) := by
-          linarith [hmT]
-        have hδ1 : (p : ℝ) / (Real.pi * B) - ((⌊(p : ℝ) / (Real.pi * B)⌋₊ : ℕ) : ℝ) < 1 := by
-          linarith [hTm]
-        have hm1 : (1 : ℝ) ≤ ((⌊(p : ℝ) / (Real.pi * B)⌋₊ : ℕ) : ℝ) := by exact_mod_cast hm0'
-        have hnn : (0 : ℝ) ≤ ((p : ℝ) / (Real.pi * B) - ((⌊(p : ℝ) / (Real.pi * B)⌋₊ : ℕ) : ℝ)) *
-            (1 - ((p : ℝ) / (Real.pi * B) - ((⌊(p : ℝ) / (Real.pi * B)⌋₊ : ℕ) : ℝ))) :=
-          mul_nonneg hδ0 (by linarith [hδ1])
-        have hle : ((p : ℝ) / (Real.pi * B) - ((⌊(p : ℝ) / (Real.pi * B)⌋₊ : ℕ) : ℝ)) ^ 2 ≤
-            (p : ℝ) / (Real.pi * B) - ((⌊(p : ℝ) / (Real.pi * B)⌋₊ : ℕ) : ℝ) := by
-          linear_combination hnn
-        linarith [hle, hδ1, hm1]
-      have h3 : (p : ℝ) / (Real.pi * B) *
-            ((p : ℝ) / (Real.pi * B) - ((⌊(p : ℝ) / (Real.pi * B)⌋₊ : ℕ) : ℝ)) /
-            ((⌊(p : ℝ) / (Real.pi * B)⌋₊ : ℕ) : ℝ) ≤
-          ((p : ℝ) / (Real.pi * B) - ((⌊(p : ℝ) / (Real.pi * B)⌋₊ : ℕ) : ℝ)) + 1 := by
-        rw [div_le_iff₀ hm0'']
-        linear_combination hsq
-      have hcT : (p / Real.pi) = (B : ℝ) * ((p : ℝ) / (Real.pi * B)) := hBT.symm
-      calc (p / Real.pi) *
-            (Real.log ((p : ℝ) / (Real.pi * B)) - Real.log ⌊(p : ℝ) / (Real.pi * B)⌋₊)
-          = (p / Real.pi) * Real.log ((p : ℝ) / (Real.pi * B) / ⌊(p : ℝ) / (Real.pi * B)⌋₊) := by
-            rw [hdiv]
-        _ ≤ (p / Real.pi) * (((p : ℝ) / (Real.pi * B) - ⌊(p : ℝ) / (Real.pi * B)⌋₊) /
-            ⌊(p : ℝ) / (Real.pi * B)⌋₊) := mul_le_mul_of_nonneg_left h hc.le
-        _ = B * ((p : ℝ) / (Real.pi * B) * ((p : ℝ) / (Real.pi * B) - ⌊(p : ℝ) / (Real.pi * B)⌋₊) /
-            ⌊(p : ℝ) / (Real.pi * B)⌋₊) := by rw [hcT]; ring
-        _ ≤ B * (((p : ℝ) / (Real.pi * B) - ⌊(p : ℝ) / (Real.pi * B)⌋₊) + 1) :=
-          mul_le_mul_of_nonneg_left h3 hB0.le
-    have hI : (B : ℝ) * ⌊(p : ℝ) / (Real.pi * B)⌋₊ +
-          (p / Real.pi) * (Real.log B - Real.log ⌊(p : ℝ) / (Real.pi * B)⌋₊) =
-          (B : ℝ) * ((p : ℝ) / (Real.pi * B)) +
-            (p / Real.pi) * (Real.log B - Real.log ((p : ℝ) / (Real.pi * B))) +
-            ((p / Real.pi) * (Real.log ((p : ℝ) / (Real.pi * B)) -
-              Real.log ⌊(p : ℝ) / (Real.pi * B)⌋₊) -
-              B * ((p : ℝ) / (Real.pi * B) - ⌊(p : ℝ) / (Real.pi * B)⌋₊)) := by
-      ring
-    have hII : (p / Real.pi) * (Real.log ((p : ℝ) / (Real.pi * B)) -
-          Real.log ⌊(p : ℝ) / (Real.pi * B)⌋₊) -
-          B * ((p : ℝ) / (Real.pi * B) - ⌊(p : ℝ) / (Real.pi * B)⌋₊) ≤ B := by
-      linarith [hkey]
-    have hIII : (B : ℝ) * ((p : ℝ) / (Real.pi * B)) +
-          (p / Real.pi) * (Real.log B - Real.log ((p : ℝ) / (Real.pi * B))) =
-          (p / Real.pi) + (p / Real.pi) * Real.log (Real.pi * B ^ 2 / p) := by
-      rw [hBT, hlogBT]
-    rw [hmainEq]
-    calc ∑ j ∈ Icc 1 B, min (B : ℝ) ((p / Real.pi) * (j : ℝ)⁻¹)
-        < B * ⌊(p : ℝ) / (Real.pi * B)⌋₊ +
-            (p / Real.pi) * (Real.log B - Real.log ⌊(p : ℝ) / (Real.pi * B)⌋₊) := hS
-      _ ≤ (p / Real.pi) + (p / Real.pi) * Real.log (Real.pi * B ^ 2 / p) + B := by
-          rw [hI, hIII]
-          linarith [hII]
-      _ = (p / Real.pi) * Real.log (Real.pi * B ^ 2 / p) + (p / Real.pi) + B := by ring
+  let T := (p : ℝ) / (Real.pi * B)
+  let m := ⌊T⌋₊
+  have hT : 0 < T := by unfold T; positivity
+  have hmT : (m : ℝ) ≤ T := Nat.floor_le hT.le
+  have hTm : T < m + 1 := Nat.lt_floor_add_one T
+  have hTB : T < B := by
+    unfold T
+    rw [← div_div, div_lt_iff₀ hB0, ← sq]
+    exact (Real.sqrt_lt' hB0).mp hB₁
+  have hmB : m < B := Nat.cast_lt.mp (hmT.trans_lt hTB)
+  have hcap : (B : ℝ) * m ≤ p / Real.pi := by
+    rw [mul_comm, ← le_div_iff₀ hB0, div_div]
+    exact hmT
+  have hlog : Real.log (Real.pi * B ^ 2 / p) = Real.log B - Real.log T := by
+    rw [← Real.log_div hB0.ne' hT.ne']
+    unfold T
+    rw [div_div_eq_mul_div]
+    ring_nf
+  rw [main_sum_split p B m hp (Nat.cast_pos.mp hB0) hmB hmT hTm, hlog]
+  calc
+    _ < p / Real.pi + (p / Real.pi) * (Real.log B - Real.log T + T⁻¹) :=
+      add_lt_add_of_le_of_lt hcap (mul_lt_mul_of_pos_left (harmonic_tail_lt hmB hT hTm) hc)
+    _ = _ := by unfold T; rw [inv_div]; ring
 
 end sum_min_one_div_abs_sin_lt
 
