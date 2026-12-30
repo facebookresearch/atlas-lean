@@ -1,0 +1,275 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.GroupTheory.OrderFourAutomorphism.Internal.OrbitClassTwo
+public import MathlibExt.GroupTheory.OrderFourAutomorphism.Internal.InvariantMultilinear
+
+/-!
+# The core of the stability step
+
+Let a finite group `B` act on finite abelian groups `V` and `F`, `F` of odd order, and let
+`f : V × V → F` be biadditive, antisymmetric and `B`-equivariant. Let `τ` be an automorphism of `B`,
+and `s`, `σ` endomorphisms of `F`, `V`, with `τ² = 1`, `s² = 1` and `σ⁴ = 1`, compatible with the
+actions and with `f`, such that `τ` and `s` have at most `m` fixed points each.
+
+If a fixed point `c` of `s` lies outside the span of `f(T, T)` for a `σ`-stable subgroup `T` of `V`
+of index at most `n`, then for a `τ`-stable subgroup `B'` of `B` of index bounded in terms of `m`
+there is a `B'`-invariant `σ`-stable subgroup `M` of `V`, of index bounded in terms of `m` and `n`,
+with `c` outside the span of `f(M, M)` (`exists_invariant_avoiding`).
+-/
+
+@[expose] public section
+
+namespace MathlibExt.GroupTheory.OrderFourAutomorphism.Internal.StabilityCore
+
+open CharacterCounting OrbitCharacters OrbitClassTwo InvariantMultilinear AddChar
+
+variable {B F V : Type*} [Group B] [AddCommGroup F] [DistribMulAction B F] [AddCommGroup V]
+  [DistribMulAction B V]
+
+/-- A biadditive map as a multilinear map of two arguments. -/
+private def bil2 (f : V →+ V →+ F) : MultilinearMap (RingHom.id ℤ) (fun _ : Fin 2 => V) F where
+  toFun v := f (v 0) (v 1)
+  map_update_add' v i x y := by
+    fin_cases i
+    · simp
+    · simp
+  map_update_smul' v i c x := by
+    fin_cases i
+    · simp
+    · simp
+
+private theorem bil2_apply (f : V →+ V →+ F) (v : Fin 2 → V) : bil2 f v = f (v 0) (v 1) := rfl
+
+/-- **Radicals of characters vanishing on `f(T, T)`.** Let `V` be a finite abelian group,
+`f : V × V → F` a biadditive map and `T` a subgroup of `V`. If a character `χ` of `F` is trivial on
+`f x y` for all `x, y ∈ T`, the radical of `χ ∘ f` has index at most `T.index * T.index`. -/
+private theorem index_rad_le_sq [Finite V] (f : V →+ V →+ F) (χ : AddChar F ℂ) (T : AddSubgroup V)
+    (hT : ∀ x ∈ T, ∀ y ∈ T, χ (f x y) = 1) : (rad f χ).index ≤ T.index * T.index := by
+  classical
+  -- `x ↦ χ ∘ f x` maps `T` into the characters of `V` trivial on `T`
+  let ψ : T →+ AddChar V ℂ :=
+    { toFun := fun x => χ.compAddMonoidHom (f x)
+      map_zero' := by ext y; simp
+      map_add' := fun x x' => by ext y; simp [map_add_eq_mul] }
+  have hker : ψ.ker = (rad f χ).addSubgroupOf T := by
+    ext x
+    rw [AddMonoidHom.mem_ker, AddSubgroup.mem_addSubgroupOf]
+    constructor
+    · intro h y
+      have h1 := congrArg (fun φ : AddChar V ℂ => φ y) h
+      simpa [ψ] using h1
+    · intro h
+      ext y
+      simpa [ψ] using h y
+  -- characters of `V` trivial on `T` are characters of `V / T`
+  let C : Set (AddChar V ℂ) := {φ | ∀ t ∈ T, φ t = 1}
+  have hrange : ∀ x : T, ψ x ∈ C := fun x t ht => hT x x.2 t ht
+  let lift : C → AddChar (V ⧸ T) ℂ := fun φ =>
+    { toFun := fun c => Quotient.liftOn' c (φ : AddChar V ℂ) (by
+        intro a b hab
+        have h1 := φ.2 _ (QuotientAddGroup.leftRel_apply.mp hab)
+        rw [map_add_eq_mul, map_neg_eq_inv] at h1
+        exact (inv_mul_eq_one₀ (AddChar.val_isUnit _ a).ne_zero).mp h1)
+      map_zero_eq_one' := map_zero_eq_one (φ : AddChar V ℂ)
+      map_add_eq_mul' := fun x y => by
+        obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective x
+        obtain ⟨y, rfl⟩ := QuotientAddGroup.mk_surjective y
+        exact map_add_eq_mul (φ : AddChar V ℂ) x y }
+  have hlift : Function.Injective lift := by
+    intro φ φ' h
+    refine Subtype.ext (DFunLike.ext _ _ fun z => ?_)
+    have h1 := congrArg (fun ξ : AddChar (V ⧸ T) ℂ => ξ (QuotientAddGroup.mk z)) h
+    exact h1
+  have hC : Nat.card C ≤ T.index := by
+    have := Fintype.ofFinite (V ⧸ T)
+    refine (Nat.card_le_card_of_injective _ hlift).trans (le_of_eq ?_)
+    rw [Nat.card_eq_fintype_card, AddChar.card_eq, ← Nat.card_eq_fintype_card,
+      AddSubgroup.index_eq_card]
+  have h1 : ((rad f χ).addSubgroupOf T).index ≤ T.index := by
+    rw [← hker, AddSubgroup.index_ker]
+    refine (Nat.card_le_card_of_injective (fun φ : ψ.range => (⟨φ.1, by
+      obtain ⟨x, hx⟩ := φ.2
+      rw [← hx]
+      exact hrange x⟩ : C)) fun a b h => Subtype.ext
+        (congrArg (fun u : C => (u : AddChar V ℂ)) h)).trans hC
+  calc (rad f χ).index ≤ (rad f χ ⊓ T).index :=
+        Nat.le_of_dvd (Nat.pos_of_ne_zero AddSubgroup.index_ne_zero_of_finite)
+          (AddSubgroup.index_dvd_of_le inf_le_left)
+    _ = (rad f χ).relIndex T * T.index := by
+        rw [← AddSubgroup.relIndex_mul_index (inf_le_right : rad f χ ⊓ T ≤ T),
+          AddSubgroup.inf_relIndex_right]
+    _ ≤ T.index * T.index := Nat.mul_le_mul_right _ h1
+
+/-- The subgroup generated by the values `f x y`, for `x` and `y` in a subgroup. -/
+def spanF (f : V →+ V →+ F) (M : AddSubgroup V) : AddSubgroup F :=
+  AddSubgroup.closure {z | ∃ x ∈ M, ∃ y ∈ M, z = f x y}
+
+/-- The index bound in `exists_invariant_avoiding`, for at most `m` fixed points and a subgroup of
+index at most `n`. -/
+noncomputable def coreBound (m n : ℕ) : ℕ :=
+  (bound (countBound (orbitBound (n * n) m)) 2) ^ 4
+
+/-- The bound `bound n k` is monotone in `n`. -/
+theorem bound_mono {n n' : ℕ} (h : n ≤ n') : ∀ k, bound n k ≤ bound n' k
+  | 0 => h
+  | k + 1 => by
+    have ih := bound_mono h k
+    change bound n k ^ (Nat.log 2 (bound n k) + 1) ≤ bound n' k ^ (Nat.log 2 (bound n' k) + 1)
+    rcases Nat.eq_zero_or_pos (bound n' k) with h0 | h0
+    · rw [h0] at ih ⊢
+      rw [Nat.le_zero.mp ih]
+    · exact (Nat.pow_le_pow_left ih _).trans
+        (Nat.pow_le_pow_right h0 (Nat.succ_le_succ (Nat.log_mono_right ih)))
+
+/-- **The stable core.** Let `B` act on an abelian group `V`, let `τ` be an automorphism of `B` with
+`τ² = 1`, and let `σV` be an endomorphism of `V` with `σV⁴ = 1` and `σV (b • x) = τ b • σV x`. A
+subgroup `M₀` of `V` that is stable under a `τ`-stable subgroup `B'` of `B` contains a subgroup
+stable under `B'` and `σV` of index at most `M₀.index ^ 4` in `V`. The indices are natural numbers,
+zero if infinite. -/
+theorem exists_stable_core (τ : MulAut B) (hτ : ∀ b, τ (τ b) = b) (σV : V →+ V)
+    (hσc : ∀ (b : B) (x : V), σV (b • x) = τ b • σV x) (hσ4 : ∀ x, σV (σV (σV (σV x))) = x)
+    {B' : Subgroup B} (hB' : ∀ b ∈ B', τ b ∈ B') {M₀ : AddSubgroup V}
+    (hM₀ : ∀ b ∈ B', ∀ x ∈ M₀, b • x ∈ M₀) :
+    ∃ M ≤ M₀, M.index ≤ M₀.index ^ 4 ∧ (∀ x ∈ M, σV x ∈ M) ∧ ∀ b ∈ B', ∀ x ∈ M, b • x ∈ M := by
+  have hσsurj : Function.Surjective σV := fun y => ⟨σV (σV (σV y)), hσ4 y⟩
+  let M : AddSubgroup V := M₀ ⊓ M₀.comap σV ⊓ M₀.comap (σV.comp σV) ⊓
+    M₀.comap (σV.comp (σV.comp σV))
+  have hmem : ∀ x, x ∈ M ↔ x ∈ M₀ ∧ σV x ∈ M₀ ∧ σV (σV x) ∈ M₀ ∧ σV (σV (σV x)) ∈ M₀ := by
+    intro x
+    simp only [M, AddSubgroup.mem_inf, AddSubgroup.mem_comap, AddMonoidHom.comp_apply, and_assoc]
+  refine ⟨M, fun x hx => ((hmem x).mp hx).1, ?_, ?_, ?_⟩
+  · have hs2 : Function.Surjective (σV.comp σV) := fun y => ⟨σV (σV y), hσ4 y⟩
+    have hs3 : Function.Surjective (σV.comp (σV.comp σV)) := fun y => ⟨σV y, hσ4 y⟩
+    refine AddSubgroup.index_inf_le.trans ?_
+    refine (Nat.mul_le_mul_right _ (AddSubgroup.index_inf_le.trans
+      (Nat.mul_le_mul_right _ AddSubgroup.index_inf_le))).trans (le_of_eq ?_)
+    rw [AddSubgroup.index_comap_of_surjective _ hσsurj,
+      AddSubgroup.index_comap_of_surjective _ hs2, AddSubgroup.index_comap_of_surjective _ hs3]
+    ring
+  · intro x hx
+    rw [hmem] at hx ⊢
+    obtain ⟨h0, h1, h2, h3⟩ := hx
+    exact ⟨h1, h2, h3, by rw [hσ4]; exact h0⟩
+  · intro b hb x hx
+    rw [hmem] at hx ⊢
+    obtain ⟨h0, h1, h2, h3⟩ := hx
+    refine ⟨hM₀ b hb x h0, ?_, ?_, ?_⟩
+    · rw [hσc]
+      exact hM₀ _ (hB' b hb) _ h1
+    · rw [hσc, hσc, hτ]
+      exact hM₀ b hb _ h2
+    · rw [hσc, hσc, hσc, hτ]
+      exact hM₀ _ (hB' b hb) _ h3
+
+/-- **The core of the stability step.** Let a finite group `B` act on finite abelian groups `V` and
+`F`, `F` of odd order, and let `f : V × V → F` be biadditive, antisymmetric and `B`-equivariant. Let
+`τ` be an automorphism of `B`, `s` an endomorphism of `F` and `σV` an endomorphism of `V`, with
+`τ² = 1`, `s² = 1` and `σV⁴ = 1`, compatible with the actions and with `f`, such that `τ` and `s`
+have at most `m` fixed points each. Let `T` be a `σV`-stable subgroup of `V` of index at most `n`,
+and `c` a fixed point of `s` outside `spanF f T`. Then some `τ`-stable subgroup `B'` of `B` of index
+at most `m * tripleBound m`, and some subgroup `M` of `V` of index at most `coreBound m n` that is
+stable under `B'` and `σV`, are such that `c` lies outside `spanF f M`. -/
+theorem exists_invariant_avoiding [Finite B] [Finite F] [Finite V] (hFodd : Odd (Nat.card F))
+    (f : V →+ V →+ F) (hf : ∀ (b : B) (x y : V), f (b • x) (b • y) = b • f x y)
+    (hanti : ∀ x y, f x y = -f y x) (s : F →+ F) (hs : ∀ z, s (s z) = z) (τ : MulAut B)
+    (hτ : ∀ b, τ (τ b) = b) (hc : ∀ (b : B) (z : F), s (b • z) = τ b • s z) (σV : V →+ V)
+    (hfσ : ∀ x y, s (f x y) = f (σV x) (σV y)) (hσc : ∀ (b : B) (x : V), σV (b • x) = τ b • σV x)
+    (hσ4 : ∀ x, σV (σV (σV (σV x))) = x) {m n : ℕ} (hsm : Nat.card {z : F // s z = z} ≤ m)
+    (hτm : Nat.card {b : B // τ b = b} ≤ m) {c : F} (hcs : s c = c) (T : AddSubgroup V)
+    (hTσ : ∀ x ∈ T, σV x ∈ T) (hTi : T.index ≤ n) (hcT : c ∉ spanF f T) :
+    ∃ B' : Subgroup B, B'.index ≤ m * tripleBound m ∧ (∀ b ∈ B', τ b ∈ B') ∧
+      ∃ M : AddSubgroup V, (∀ b ∈ B', ∀ x ∈ M, b • x ∈ M) ∧ (∀ x ∈ M, σV x ∈ M) ∧
+        M.index ≤ coreBound m n ∧ c ∉ spanF f M := by
+  classical
+  have hn : 1 ≤ n := le_trans (Nat.one_le_iff_ne_zero.mpr AddSubgroup.index_ne_zero_of_finite) hTi
+  set P := spanF f T
+  have hPs : ∀ z ∈ P, s z ∈ P := by
+    intro z hz
+    induction hz using AddSubgroup.closure_induction with
+    | mem z hz =>
+      obtain ⟨x, hx, y, hy, rfl⟩ := hz
+      exact AddSubgroup.subset_closure ⟨σV x, hTσ x hx, σV y, hTσ y hy, hfσ x y⟩
+    | zero => rw [map_zero]; exact zero_mem _
+    | add a b _ _ ha hb => rw [map_add]; exact add_mem ha hb
+    | neg a _ ha => rw [map_neg]; exact neg_mem ha
+  -- a character trivial on `P` and not on `c`
+  have hc0 : (QuotientAddGroup.mk c : F ⧸ P) ≠ 0 := fun h =>
+    hcT ((QuotientAddGroup.eq_zero_iff c).mp h)
+  obtain ⟨ψ, hψ⟩ := AddChar.exists_apply_ne_zero.mpr hc0
+  let χ : AddChar F ℂ := ψ.compAddMonoidHom (QuotientAddGroup.mk' P)
+  have hχP : ∀ z ∈ P, χ z = 1 := fun z hz => by
+    change ψ (QuotientAddGroup.mk z) = 1
+    rw [(QuotientAddGroup.eq_zero_iff z).mpr hz, map_zero_eq_one]
+  have hχc : χ c ≠ 1 := hψ
+  let χ₀ : AddChar F ℂ := χ + sc s χ
+  have hχ₀s : sc s χ₀ = χ₀ := by
+    ext z
+    change χ (s z) * χ (s (s z)) = χ z * χ (s z)
+    rw [hs, mul_comm]
+  have hχ₀P : ∀ z ∈ P, χ₀ z = 1 := fun z hz => by
+    change χ z * χ (s z) = 1
+    rw [hχP z hz, hχP _ (hPs z hz), mul_one]
+  have hχ₀c : χ₀ c ≠ 1 := by
+    intro h
+    change χ c * χ (s c) = 1 at h
+    rw [hcs] at h
+    have h2 : χ c ^ 2 = 1 := by rw [sq]; exact h
+    have h3 : χ c ^ Nat.card F = 1 := by
+      rw [← AddChar.map_nsmul_eq_pow, card_nsmul_eq_zero', map_zero_eq_one]
+    have h4 := pow_gcd_eq_one.mpr ⟨h2, h3⟩
+    rw [Nat.Coprime.gcd_eq_one (Nat.coprime_two_left.mpr hFodd), pow_one] at h4
+    exact hχc h4
+  -- the radical of `χ₀ ∘ f`
+  have hk : (rad f χ₀).index ≤ n * n :=
+    (index_rad_le_sq f χ₀ T fun x hx y hy => hχ₀P _ (AddSubgroup.subset_closure
+      ⟨x, hx, y, hy, rfl⟩)).trans (Nat.mul_le_mul hTi hTi)
+  obtain ⟨B₃, hB₃i, hB₃τ, hΛ⟩ := exists_orbit_bounded f hf s hs τ hτ hc hsm hτm χ₀ hχ₀s
+    (Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega))) hk
+  set Λ := AddSubgroup.closure {φ | ∃ b ∈ B₃, φ = trc b χ₀}
+  have hpos : 0 < orbitBound (n * n) m := by
+    unfold orbitBound
+    exact Nat.mul_pos (Nat.mul_pos hn hn) (Nat.mul_pos (Nat.mul_pos (Nat.mul_pos hn hn)
+      (Nat.mul_pos hn hn)) (Nat.pow_pos (Nat.pow_pos (Nat.mul_pos hn hn))))
+  obtain ⟨W, hWi, hW⟩ := exists_sub_perp f hanti Λ hpos hΛ
+  -- `Λ^⊥` is invariant under `B₃`
+  have hΛB : ∀ b ∈ B₃, ∀ φ ∈ Λ, trc b φ ∈ Λ := by
+    intro b hb φ hφ
+    induction hφ using AddSubgroup.closure_induction with
+    | mem φ hφ =>
+      obtain ⟨b', hb', rfl⟩ := hφ
+      rw [← trc_mul]
+      exact AddSubgroup.subset_closure ⟨b * b', mul_mem hb hb', rfl⟩
+    | zero => rw [trc_zero]; exact zero_mem _
+    | add u v _ _ hu hv => rw [trc_add]; exact add_mem hu hv
+    | neg u _ hu => rw [trc_neg]; exact neg_mem hu
+  have hperpB : ∀ b : B₃, ∀ z ∈ perp Λ, b • z ∈ perp Λ := by
+    intro b z hz φ hφ
+    have h1 := hz _ (hΛB _ (inv_mem b.2) φ hφ)
+    rw [trc, compAddMonoidHom_apply, DistribSMul.toAddMonoidHom_apply, inv_inv] at h1
+    exact h1
+  -- an invariant subgroup
+  obtain ⟨M₀, hM₀inv, hM₀i, hM₀⟩ := exists_invariant (B := B₃) (bil2 f)
+    (fun b v => by simp only [bil2_apply]; exact hf b (v 0) (v 1)) (perp Λ) hperpB W
+    (fun v hv => hW _ (hv 0) _ (hv 1))
+  -- its `σ`-stable core
+  obtain ⟨M, hMM₀, hMi, hMσ, hMB⟩ := exists_stable_core τ hτ σV hσc hσ4 hB₃τ (M₀ := M₀)
+    fun b hb x hx => hM₀inv ⟨b, hb⟩ x hx
+  refine ⟨B₃, hB₃i, hB₃τ, M, hMB, hMσ,
+    hMi.trans (Nat.pow_le_pow_left (hM₀i.trans (bound_mono hWi 2)) 4), ?_⟩
+  · intro hcM
+    have h1 : spanF f M ≤ perp Λ := (AddSubgroup.closure_le _).mpr fun z hz => by
+      obtain ⟨x, hx, y, hy, rfl⟩ := hz
+      have h2 := hM₀ ![x, y] (fun i => by fin_cases i <;> simp [hMM₀ hx, hMM₀ hy])
+      simpa [bil2_apply] using h2
+    have h2 := h1 hcM χ₀ (AddSubgroup.subset_closure ⟨1, one_mem _, (trc_one χ₀).symm⟩)
+    exact hχ₀c h2
+
+end MathlibExt.GroupTheory.OrderFourAutomorphism.Internal.StabilityCore
