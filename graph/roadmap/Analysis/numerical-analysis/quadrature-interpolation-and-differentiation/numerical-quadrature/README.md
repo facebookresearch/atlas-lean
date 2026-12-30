@@ -11,6 +11,8 @@ The composite trapezoidal rule $T_N(f; a, b) = h\bigl(\tfrac12 f(a) + f(a + h) +
 - [Error of the midpoint rule](midpoint-rule-error.md)
 - [Error of the composite midpoint rule](composite-midpoint-rule-error.md)
 - [Composite trapezoidal rule](trapezoidal-integral.md)
+- [The error of the nonuniform periodic trapezoid rule is $\int v'f'$ for the piecewise quadratic kernel $v(x_j+z)=z(h_j-z)/2$](error-identity-of-the-nonuniform-periodic-trapezoid-rule.md)
+- [A deterministic adaptive algorithm cannot beat $\sup|S(f)|$ over the functions of a symmetric class that vanish at the nodes it takes on zero data](lower-bound-for-adaptive-algorithms-from-opposite-functions.md)
 - [Optimal quadrature on a circle with a squared-derivative budget](optimal-circle-quadrature-with-a-derivative-budget.md)
 - [Contour error of the trapezoidal rule](contour-error-of-the-trapezoidal-rule/README.md)
 - [Periodicity of a holomorphic function on a strip from the real line](periodicity-of-a-holomorphic-function-on-a-strip.md)
