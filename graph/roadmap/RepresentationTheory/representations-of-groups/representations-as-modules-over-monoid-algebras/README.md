@@ -9,6 +9,7 @@ The action of each monoid element extends by linearity to finite formal sums. Co
 ## Statements
 
 - [Equivalence with the module category](equivalence-with-the-module-category.md) (`Rep.equivalenceModuleMonoidAlgebra`)
+- [Monoid algebra and group algebra](monoid-algebra.md) (`MonoidAlgebra`)
 
 ## In Mathlib
 
