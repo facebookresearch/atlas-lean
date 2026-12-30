@@ -21,6 +21,7 @@ The source's claims beyond the statement above. The theorem also holds on the an
 
 - [Smooth tests for weak convergence at an archimedean place](smooth-tests-for-weak-convergence.md)
 - [Model functions are dense among continuous functions on a Berkovich analytification](density-of-model-functions-on-berkovich-spaces.md)
+- [Every model function on a Berkovich analytification comes from a global projective model](model-functions-come-from-global-projective-models.md)
 - [First variation of heights under a twist at one place](first-variation-of-heights-under-a-twist-at-one-place.md)
 - [Lower bound for twisted heights of a generic small sequence](lower-bound-for-twisted-heights-of-generic-sequences.md)
 

@@ -1,6 +1,6 @@
 # First variation of heights under a twist at one place
 
-Let $K$ be a number field, $X$ a projective variety over $K$ of dimension $d \ge 1$, and $\overline L$ a semipositive [adelic line bundle](adelic-line-bundles-and-their-heights.md) on $X$ whose underlying line bundle $L$ is ample, with heights and intersection numbers as on that page. Fix a place $v$, let $X_v^{\mathrm{an}}$ be the analytic space of the page [Canonical measure of a semipositive metric at a place](canonical-measure-of-a-semipositive-adelic-line-bundle.md), and let $f$ be a real function on $X_v^{\mathrm{an}}$ that is a [smooth test](smooth-tests-for-weak-convergence.md), invariant under complex conjugation if $v$ is real, when $v$ is archimedean, and a model function arising from a global projective model, as on [Model functions are dense among continuous functions on a Berkovich analytification](density-of-model-functions-on-berkovich-spaces.md), when $v$ is non-archimedean. For a rational number $\varepsilon$, the twist $\overline L(\varepsilon f)$ is $L$ with the norm at $v$ multiplied by $e^{-\varepsilon f}$ and the norms at the other places unchanged. Then:
+Let $K$ be a number field, $X$ a projective variety over $K$ of dimension $d \ge 1$, and $\overline L$ a semipositive [adelic line bundle](adelic-line-bundles-and-their-heights.md) on $X$ whose underlying line bundle $L$ is ample, with heights and intersection numbers as on that page. Fix a place $v$, let $X_v^{\mathrm{an}}$ be the analytic space of the page [Canonical measure of a semipositive metric at a place](canonical-measure-of-a-semipositive-adelic-line-bundle.md), and let $f$ be a real function on $X_v^{\mathrm{an}}$ that is a [smooth test](smooth-tests-for-weak-convergence.md), invariant under complex conjugation if $v$ is real, when $v$ is archimedean, and a model function arising from a global projective model, as on [Every model function on a Berkovich analytification comes from a global projective model](model-functions-come-from-global-projective-models.md), when $v$ is non-archimedean. For a rational number $\varepsilon$, the twist $\overline L(\varepsilon f)$ is $L$ with the norm at $v$ multiplied by $e^{-\varepsilon f}$ and the norms at the other places unchanged. Then:
 
 - for every algebraic point $x$ of $X$, with Galois orbit $O(x)$ viewed in $X_v^{\mathrm{an}}$,
 
@@ -22,6 +22,7 @@ $$
 - [Canonical measure of a semipositive metric at a place](canonical-measure-of-a-semipositive-adelic-line-bundle.md)
 - [Smooth tests for weak convergence at an archimedean place](smooth-tests-for-weak-convergence.md)
 - [Model functions are dense among continuous functions on a Berkovich analytification](density-of-model-functions-on-berkovich-spaces.md)
+- [Every model function on a Berkovich analytification comes from a global projective model](model-functions-come-from-global-projective-models.md)
 
 ## Proof depends on
 

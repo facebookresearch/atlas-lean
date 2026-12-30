@@ -14,6 +14,8 @@ Generic sequences of small points, the Szpiro–Ullmo–Zhang arithmetic equidis
 - [Adelic line bundles, their heights and intersection numbers (Zhang)](adelic-line-bundles-and-their-heights.md)
 - [Canonical measure of a semipositive metric at a place](canonical-measure-of-a-semipositive-adelic-line-bundle.md)
 - [Model functions are dense among continuous functions on a Berkovich analytification](density-of-model-functions-on-berkovich-spaces.md)
+- [Two formal models of a Berkovich analytification have a common admissible formal blowing-up](common-admissible-formal-blowing-up-of-two-formal-models.md)
+- [Every model function on a Berkovich analytification comes from a global projective model](model-functions-come-from-global-projective-models.md)
 - [First variation of heights under a twist at one place](first-variation-of-heights-under-a-twist-at-one-place.md)
 - [Lower bound for twisted heights of a generic small sequence](lower-bound-for-twisted-heights-of-generic-sequences.md)
 - [Equidistribution of small points at every place (Yuan)](equidistribution-of-small-points-at-every-place.md)
