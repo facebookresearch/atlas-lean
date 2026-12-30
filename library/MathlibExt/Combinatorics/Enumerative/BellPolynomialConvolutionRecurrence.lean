@@ -153,72 +153,17 @@ private lemma conv_eq_coeff (y : ℕ → K) (r N : ℕ) :
     (∑ f ∈ Finset.univ.filter (fun f : Fin r → Fin (N + 1) => ∑ i, (f i).val = N),
         ∏ i, y ((f i).val))
       = PowerSeries.coeff N ((PowerSeries.mk y) ^ r) := by
-  rw [PowerSeries.coeff_pow]
-  simp only [PowerSeries.coeff_mk]
-  refine Finset.sum_nbij'
-    (i := fun f => Finsupp.onFinset (Finset.range r)
-        (fun j => if h : j < r then (f ⟨j, h⟩).val else 0) ?_)
-    (j := fun l => fun i : Fin r => (⟨min (l i.val) N, by omega⟩ : Fin (N + 1)))
-    ?hi ?hj ?hleft ?hright ?hval
-  · intro j hj
-    rw [Finset.mem_range]
-    by_contra h
-    rw [dite_eq_right_iff.mpr (fun hh => absurd hh h)] at hj
-    exact hj rfl
-  case hi =>
-    intro f hf
-    rw [Finset.mem_filter] at hf
-    rw [Finset.mem_finsuppAntidiag]
-    refine ⟨?_, Finsupp.support_onFinset_subset⟩
-    have step : (Finset.range r).sum (Finsupp.onFinset (Finset.range r)
-        (fun j => if h : j < r then (f ⟨j, h⟩).val else 0) (by
-          intro j hj; rw [Finset.mem_range]; by_contra h
-          rw [dite_eq_right_iff.mpr (fun hh => absurd hh h)] at hj; exact hj rfl))
-        = ∑ i : Fin r, (f i).val := by
-      rw [Finset.sum_congr rfl (fun j _ => Finsupp.onFinset_apply ..)]
-      rw [Finset.sum_range (fun j => if h : j < r then (f ⟨j, h⟩).val else 0)]
-      exact Finset.sum_congr rfl (fun i _ => by rw [dite_eq_left i.2])
-    rw [step, hf.2]
-  case hj =>
+  rw [← Fin.prod_const, PowerSeries.coeff_prod]
+  refine Finset.sum_nbij' (fun f => Finsupp.equivFunOnFinite.symm fun i => (f i).val)
+    (fun l i => Fin.ofNat (N + 1) (l i)) (by simp) ?_ (by simp) ?_ (by simp)
+  all_goals
     intro l hl
     rw [Finset.mem_finsuppAntidiag] at hl
-    rw [Finset.mem_filter]
-    refine ⟨Finset.mem_univ _, ?_⟩
-    have key : ∀ i : Fin r, min (l i.val) N = l i.val := fun i =>
-      Nat.min_eq_left (hl.1 ▸ Finset.single_le_sum (fun _ _ => Nat.zero_le _)
-        (Finset.mem_range.mpr i.2))
-    change ∑ i : Fin r, min (l i.val) N = N
-    calc ∑ i : Fin r, min (l i.val) N = ∑ i : Fin r, l i.val := by simp only [key]
-      _ = ∑ j ∈ Finset.range r, l j := (Finset.sum_range _).symm
-      _ = N := hl.1
-  case hleft =>
-    intro f hf
-    funext i
-    apply Fin.ext
-    change min ((Finsupp.onFinset (Finset.range r)
-        (fun j => if h : j < r then (f ⟨j, h⟩).val else 0) _) i.val) N = (f i).val
-    rw [Finsupp.onFinset_apply, dite_eq_left i.2, Fin.eta]
-    exact Nat.min_eq_left (Nat.lt_succ_iff.mp (f i).2)
-  case hright =>
-    intro l hl
-    rw [Finset.mem_finsuppAntidiag] at hl
-    apply Finsupp.ext
-    intro j
-    rw [Finsupp.onFinset_apply]
-    by_cases h : j < r
-    · rw [dite_eq_left h]
-      change min (l j) N = l j
-      exact Nat.min_eq_left (hl.1 ▸ Finset.single_le_sum (fun _ _ => Nat.zero_le _)
-        (Finset.mem_range.mpr h))
-    · rw [dite_eq_right h]
-      symm
-      by_contra hne
-      exact h (Finset.mem_range.mp (hl.2 (Finsupp.mem_support_iff.mpr hne)))
-  case hval =>
-    intro f _
-    simp only [Finsupp.onFinset_apply]
-    rw [Finset.prod_range (fun j => y (if h : j < r then (f ⟨j, h⟩).val else 0))]
-    exact Finset.prod_congr rfl (fun i _ => by rw [dite_eq_left i.2, Fin.eta])
+    have hlt (i : Fin r) : l i < N + 1 := Nat.lt_succ_of_le
+      (hl.1 ▸ Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i))
+  · simpa [Nat.mod_eq_of_lt (hlt _)] using hl.1
+  · ext i
+    simp [Nat.mod_eq_of_lt (hlt i)]
 
 /-- The linear recurrence at the level of power-series coefficients, from the ODE
 `F' * (1 - C) = r • (F * C')`. -/
