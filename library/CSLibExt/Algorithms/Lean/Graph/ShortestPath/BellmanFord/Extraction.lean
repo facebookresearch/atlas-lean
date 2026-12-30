@@ -346,6 +346,17 @@ theorem collectCycle_sources_nodup {n : Nat}
   rw [output_sources]
   exact trace_nodup.reverse.imp Ne.symm
 
+private theorem predecessor_path_cons {n : Nat} {edges path : List (Edge n)}
+    {pred : Vector (Option (Edge n)) n} {current target : Fin n} {edge : Edge n}
+    (path_valid : IsWeightedPath edges current target path)
+    (path_predecessors : ∀ e ∈ path, pred.get e.target = some e)
+    (predecessor_eq : pred.get current = some edge)
+    (edge_mem : edge ∈ edges) (edge_target : edge.target = current) :
+    IsWeightedPath edges edge.source target (edge :: path) ∧
+      ∀ e ∈ edge :: path, pred.get e.target = some e :=
+  ⟨isWeightedPath_cons edge_mem rfl (edge_target ▸ path_valid),
+    List.forall_mem_cons.mpr ⟨edge_target ▸ predecessor_eq, path_predecessors⟩⟩
+
 theorem collectCycle_spec {n : Nat} {edges : List (Edge n)}
     {state : State n} (valid : state.CurrentSnapshotsValid)
     (from_edges : state.PredecessorsFrom edges) (base : Fin n)
@@ -364,26 +375,54 @@ theorem collectCycle_spec {n : Nat} {edges : List (Edge n)}
       | some edge =>
           obtain ⟨edge_mem, edge_target, _, _, _, _, _⟩ :=
             state.predecessor_step valid from_edges predecessor_eq
-          have extended_valid : IsWeightedPath edges edge.source base (edge :: path) :=
-            isWeightedPath_cons edge_mem rfl (edge_target ▸ path_valid)
-          have extended_predecessors : ∀ item ∈ edge :: path,
-              state.predecessor.get item.target = some item := by
-            intro item item_mem
-            simp only [List.mem_cons] at item_mem
-            rcases item_mem with rfl | item_mem
-            · simpa [edge_target] using predecessor_eq
-            · exact path_predecessors item item_mem
+          obtain ⟨extended_valid, extended_predecessors⟩ :=
+            predecessor_path_cons path_valid path_predecessors predecessor_eq edge_mem edge_target
           by_cases closes : edge.source = base
           · have output_eq : output = edge :: path := by
               simpa [collectCycle, predecessor_eq, closes] using returns.symm
             subst output
             exact ⟨closes ▸ extended_valid, by simp, extended_predecessors⟩
-          · have tail_returns :
-                (collectCycle state.predecessor base fuel edge.source (edge :: path)).ret =
-                  some output := by
-              simpa [collectCycle, predecessor_eq, closes] using returns
-            exact induction edge.source (edge :: path) extended_valid extended_predecessors
-              tail_returns
+          · apply induction edge.source (edge :: path) extended_valid extended_predecessors
+            simpa [collectCycle, predecessor_eq, closes] using returns
+
+def State.PredecessorStrict {n : Nat} (state : State n)
+    (edge : Edge n) : Prop :=
+  ∃ sourceDistance targetDistance,
+    state.distance.get edge.source = some sourceDistance ∧
+      state.distance.get edge.target = some targetDistance ∧
+      sourceDistance + edge.weight < targetDistance
+
+private theorem predecessor_path_bounds {n : Nat} {edges : List (Edge n)}
+    {state : State n} (valid : state.CurrentSnapshotsValid)
+    (from_edges : state.PredecessorsFrom edges) {source target : Fin n}
+    {path : List (Edge n)} (path_valid : IsWeightedPath edges source target path)
+    (path_predecessors : ∀ e ∈ path, state.predecessor.get e.target = some e)
+    {sourceDistance : Int} (source_eq : state.distance.get source = some sourceDistance) :
+    ∃ d, state.distance.get target = some d ∧ sourceDistance + pathWeight path ≤ d ∧
+      ((∃ e ∈ path, state.PredecessorStrict e) → sourceDistance + pathWeight path < d) := by
+  induction path generalizing source sourceDistance with
+  | nil =>
+      have source_target : source = target := path_valid.2.2
+      subst target
+      exact ⟨sourceDistance, source_eq, by simp [pathWeight]⟩
+  | cons edge rest induction =>
+      obtain ⟨head, tail⟩ := List.forall_mem_cons.mp path_predecessors
+      obtain ⟨_, _, ds, dt, hds, hdt, edge_le⟩ := state.predecessor_step valid from_edges head
+      have edge_source : edge.source = source := path_valid.2.2.1
+      subst source
+      have source_value := Option.some.inj (hds.symm.trans source_eq)
+      subst ds
+      obtain ⟨d, hd, tail_le, tail_lt⟩ := induction (isWeightedPath_tail path_valid) tail hdt
+      refine ⟨d, hd, ?_⟩
+      rw [show pathWeight (edge :: rest) = edge.weight + pathWeight rest by rfl]
+      refine ⟨by omega, ?_⟩
+      rintro ⟨e, mem, strict⟩
+      rcases List.mem_cons.mp mem with rfl | later
+      · have edge_lt : sourceDistance + e.weight < dt := by
+          simpa [State.PredecessorStrict, hds, hdt] using strict
+        omega
+      · specialize tail_lt ⟨e, later, strict⟩
+        omega
 
 theorem predecessor_path_bound {n : Nat} {edges : List (Edge n)}
     {state : State n} (valid : state.CurrentSnapshotsValid)
@@ -396,28 +435,9 @@ theorem predecessor_path_bound {n : Nat} {edges : List (Edge n)}
     ∃ targetDistance,
       state.distance.get target = some targetDistance ∧
         sourceDistance + pathWeight path ≤ targetDistance := by
-  induction path generalizing source sourceDistance with
-  | nil =>
-      have source_target : source = target := path_valid.2.2
-      subst target
-      exact ⟨sourceDistance, source_eq, by simp [pathWeight]⟩
-  | cons edge rest induction =>
-      have predecessor_eq := path_predecessors edge (by simp)
-      obtain ⟨_, edge_target, edgeSourceDistance, edgeTargetDistance,
-          edge_source_eq, edge_target_eq, edge_le⟩ :=
-        state.predecessor_step valid from_edges predecessor_eq
-      have edge_source : edge.source = source := path_valid.2.2.1
-      have source_value : edgeSourceDistance = sourceDistance :=
-        Option.some.inj ((edge_source ▸ edge_source_eq).symm.trans source_eq)
-      subst edgeSourceDistance
-      obtain ⟨targetDistance, target_eq, tail_le⟩ :=
-        induction (isWeightedPath_tail path_valid)
-          (fun item item_mem => path_predecessors item (by simp [item_mem]))
-          edgeTargetDistance edge_target_eq
-      refine ⟨targetDistance, target_eq, ?_⟩
-      simp only [pathWeight, List.map_cons, List.sum_cons]
-      rw [show (List.map Edge.weight rest).sum = pathWeight rest by rfl]
-      omega
+  obtain ⟨d, hd, bound, _⟩ :=
+    predecessor_path_bounds valid from_edges path_valid path_predecessors source_eq
+  exact ⟨d, hd, bound⟩
 
 theorem predecessor_cycle_nonpositive {n : Nat} {edges : List (Edge n)}
     {state : State n} (valid : state.CurrentSnapshotsValid)
@@ -435,13 +455,6 @@ theorem predecessor_cycle_nonpositive {n : Nat} {edges : List (Edge n)}
     Option.some.inj (target_eq.symm.trans base_eq)
   subst targetDistance
   omega
-
-def State.PredecessorStrict {n : Nat} (state : State n)
-    (edge : Edge n) : Prop :=
-  ∃ sourceDistance targetDistance,
-    state.distance.get edge.source = some sourceDistance ∧
-      state.distance.get edge.target = some targetDistance ∧
-      sourceDistance + edge.weight < targetDistance
 
 theorem State.predecessor_ordinal_lt_of_not_strict {n : Nat}
     {state : State n} (valid : state.CurrentSnapshotsValid)
@@ -528,45 +541,9 @@ theorem predecessor_path_bound_strict {n : Nat} {edges : List (Edge n)}
     ∃ targetDistance,
       state.distance.get target = some targetDistance ∧
         sourceDistance + pathWeight path < targetDistance := by
-  induction path generalizing source sourceDistance with
-  | nil => simp at strict
-  | cons edge rest induction =>
-      have predecessor_eq := path_predecessors edge (by simp)
-      obtain ⟨_, edge_target, edgeSourceDistance, edgeTargetDistance,
-          edge_source_eq, edge_target_eq, edge_le⟩ :=
-        state.predecessor_step valid from_edges predecessor_eq
-      have edge_source : edge.source = source := path_valid.2.2.1
-      have source_value : edgeSourceDistance = sourceDistance :=
-        Option.some.inj ((edge_source ▸ edge_source_eq).symm.trans source_eq)
-      subst edgeSourceDistance
-      rcases strict with ⟨strictEdge, strict_mem, strict_edge⟩
-      simp only [List.mem_cons] at strict_mem
-      rcases strict_mem with strict_head | strict_tail
-      · subst strictEdge
-        obtain ⟨strictSource, strictTarget, strict_source_eq, strict_target_eq,
-            edge_strict⟩ := strict_edge
-        have strict_source_value : strictSource = sourceDistance :=
-          Option.some.inj (strict_source_eq.symm.trans edge_source_eq)
-        have strict_target_value : strictTarget = edgeTargetDistance :=
-          Option.some.inj (strict_target_eq.symm.trans edge_target_eq)
-        subst strictSource
-        subst strictTarget
-        obtain ⟨targetDistance, target_eq, tail_le⟩ :=
-          predecessor_path_bound valid from_edges (isWeightedPath_tail path_valid)
-            (fun item item_mem => path_predecessors item (by simp [item_mem]))
-            edgeTargetDistance edge_target_eq
-        refine ⟨targetDistance, target_eq, ?_⟩
-        simp only [pathWeight, List.map_cons, List.sum_cons]
-        rw [show (List.map Edge.weight rest).sum = pathWeight rest by rfl]
-        omega
-      · obtain ⟨targetDistance, target_eq, tail_lt⟩ :=
-          induction (isWeightedPath_tail path_valid)
-            (fun item item_mem => path_predecessors item (by simp [item_mem]))
-            ⟨strictEdge, strict_tail, strict_edge⟩ edgeTargetDistance edge_target_eq
-        refine ⟨targetDistance, target_eq, ?_⟩
-        simp only [pathWeight, List.map_cons, List.sum_cons]
-        rw [show (List.map Edge.weight rest).sum = pathWeight rest by rfl]
-        omega
+  obtain ⟨d, hd, _, strict_bound⟩ :=
+    predecessor_path_bounds valid from_edges path_valid path_predecessors source_eq
+  exact ⟨d, hd, strict_bound strict⟩
 
 theorem predecessor_cycle_negative {n : Nat} {edges : List (Edge n)}
     {state : State n} (valid : state.CurrentSnapshotsValid)
@@ -777,21 +754,10 @@ theorem collectPrefix_spec {n : Nat} {edges : List (Edge n)}
         | some edge =>
             obtain ⟨edge_mem, edge_target, _, _, _, _, _⟩ :=
               valid.predecessor_spec current edge predecessor_eq
-            have extended_valid : IsWeightedPath edges edge.source target (edge :: path) :=
-              isWeightedPath_cons edge_mem rfl (edge_target ▸ path_valid)
-            have extended_predecessors : ∀ item ∈ edge :: path,
-                state.discoveryPredecessor.get item.target = some item := by
-              intro item item_mem
-              simp only [List.mem_cons] at item_mem
-              rcases item_mem with rfl | item_mem
-              · simpa [edge_target] using predecessor_eq
-              · exact path_predecessors item item_mem
-            have tail_returns :
-                (collectPrefix state.discoveryPredecessor source fuel edge.source
-                  (edge :: path)).ret = some output := by
-              simpa [collectPrefix, current_source, predecessor_eq] using returns
-            exact induction edge.source (edge :: path) extended_valid extended_predecessors
-              tail_returns
+            obtain ⟨extended_valid, extended_predecessors⟩ :=
+              predecessor_path_cons path_valid path_predecessors predecessor_eq edge_mem edge_target
+            apply induction edge.source (edge :: path) extended_valid extended_predecessors
+            simpa [collectPrefix, current_source, predecessor_eq] using returns
 
 def discoveryRankValue {n : Nat} (state : State n) (vertex : Fin n) : Nat :=
   (state.discoveryRank.get vertex).getD 0
