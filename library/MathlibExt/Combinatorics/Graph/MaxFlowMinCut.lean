@@ -333,18 +333,16 @@ private theorem exists_augmenting_flow {V : Type*} [Fintype V] [DecidableEq V]
     · exact absurd (hstart.symm.trans hend) hst
     · exact hpos
   have hnpos : n ≠ 0 := by omega
-  set gap : ℕ → ℝ := fun i =>
-    if f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))
-    then cap (vv i) (vv (i + 1)) - f (vv i) (vv (i + 1))
-    else f (vv (i + 1)) (vv i) with hgap
+  let forward (i : ℕ) := f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))
+  let gap (i : ℕ) :=
+    if forward i then cap (vv i) (vv (i + 1)) - f (vv i) (vv (i + 1))
+    else f (vv (i + 1)) (vv i)
   have hgap_pos : ∀ i, i < n → 0 < gap i := by
     intro i hi
-    have h := hstep i hi
-    by_cases hc : f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))
-    · simp only [hgap, ite_eq_left hc]
-      exact sub_pos.mpr hc
-    · simp only [hgap, ite_eq_right hc]
-      exact h.resolve_left hc
+    unfold gap
+    split
+    · exact sub_pos.mpr ‹forward i›
+    · exact (hstep i hi).resolve_left ‹¬ forward i›
   have hIm_nonempty : (Finset.image gap (Finset.range n)).Nonempty := by
     rw [Finset.image_nonempty, Finset.nonempty_range_iff]
     exact hnpos
@@ -369,258 +367,67 @@ private theorem exists_augmenting_flow {V : Type*} [Fintype V] [DecidableEq V]
     calc (n : ℝ) * δ = m * ((n : ℝ) / ((n : ℝ) + 1)) := by simp only [hδ]; ring
       _ ≤ m * 1 := mul_le_mul_of_nonneg_left hfrac (le_of_lt hm_pos)
       _ = m := mul_one m
-  set d : ℕ → V → V → ℝ := fun i a b =>
-    if vv i = a ∧ vv (i + 1) = b ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)) then δ
-    else if vv i = b ∧ vv (i + 1) = a ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)) then -δ
-    else 0 with hd
-  set Δ : V → V → ℝ := fun a b => ∑ i ∈ Finset.range n, d i a b with hΔ
-  set f' : V → V → ℝ := fun a b => f a b + Δ a b with hf'
-  have hd_ind : ∀ i a b, d i a b =
-      (if vv i = a ∧ vv (i + 1) = b ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)) then δ else
-          (0 : ℝ)) -
-      (if vv i = b ∧ vv (i + 1) = a ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)) then δ else
-          (0 : ℝ)) := by
-    intro i a b
-    simp only [hd]
-    by_cases h1 : (vv i = a ∧ vv (i + 1) = b ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)))
-    · simp only [ite_eq_left h1]
-      have h2 : ¬(vv i = b ∧ vv (i + 1) = a ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))) :=
-        fun h => h.2.2 h1.2.2
-      simp only [ite_eq_right h2, sub_zero]
-    · simp only [ite_eq_right h1]
-      by_cases h2 : (vv i = b ∧ vv (i + 1) = a ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)))
-      · simp only [ite_eq_left h2, zero_sub]
-      · simp only [ite_eq_right h2, sub_zero]
-  have hper : ∀ i c,
-      (((if (vv i = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))) then δ else (0 : ℝ)) -
-      (if (vv (i + 1) = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))) then δ else 0)) -
-      ((if (vv (i + 1) = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))) then δ else 0) -
-      (if (vv i = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))) then δ else 0))) =
-      (if (vv i = c) then δ else 0) - (if (vv (i + 1) = c) then δ else 0) := by
-    intro i c
-    by_cases hvc : vv i = c <;> by_cases hwc : vv (i + 1) = c <;>
-      by_cases hlt : f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))
-    · rw [ite_eq_left (show (vv i = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))) from
-        ⟨hvc, hlt⟩),
-        ite_eq_right (show ¬((vv (i + 1) = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))))
-            from fun h => h.2 hlt),
-        ite_eq_left (show (vv (i + 1) = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))) from
-            ⟨hwc, hlt⟩),
-        ite_eq_right (show ¬((vv i = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)))) from
-            fun h => h.2 hlt),
-        ite_eq_left (show (vv i = c) from hvc),
-        ite_eq_left (show (vv (i + 1) = c) from hwc)]; ring
-    · rw [ite_eq_right (show ¬((vv i = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)))) from
-        fun h => hlt h.2),
-        ite_eq_left (show (vv (i + 1) = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))) from
-            ⟨hwc, hlt⟩),
-        ite_eq_right (show ¬((vv (i + 1) = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))))
-            from fun h => hlt h.2),
-        ite_eq_left (show (vv i = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))) from
-            ⟨hvc, hlt⟩),
-        ite_eq_left (show (vv i = c) from hvc),
-        ite_eq_left (show (vv (i + 1) = c) from hwc)]; ring
-    · rw [ite_eq_left (show (vv i = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))) from
-        ⟨hvc, hlt⟩),
-        ite_eq_right (show ¬((vv (i + 1) = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))))
-            from fun h => hwc h.1),
-        ite_eq_right (show ¬((vv (i + 1) = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))))
-            from fun h => hwc h.1),
-        ite_eq_right (show ¬((vv i = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)))) from
-            fun h => h.2 hlt),
-        ite_eq_left (show (vv i = c) from hvc),
-        ite_eq_right (show ¬((vv (i + 1) = c)) from hwc)]; ring
-    · rw [ite_eq_right (show ¬((vv i = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)))) from
-        fun h => hlt h.2),
-        ite_eq_right (show ¬((vv (i + 1) = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))))
-            from fun h => hwc h.1),
-        ite_eq_right (show ¬((vv (i + 1) = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))))
-            from fun h => hwc h.1),
-        ite_eq_left (show (vv i = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))) from
-            ⟨hvc, hlt⟩),
-        ite_eq_left (show (vv i = c) from hvc),
-        ite_eq_right (show ¬((vv (i + 1) = c)) from hwc)]; ring
-    · rw [ite_eq_right (show ¬((vv i = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)))) from
-        fun h => hvc h.1),
-        ite_eq_right (show ¬((vv (i + 1) = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))))
-            from fun h => h.2 hlt),
-        ite_eq_left (show (vv (i + 1) = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))) from
-            ⟨hwc, hlt⟩),
-        ite_eq_right (show ¬((vv i = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)))) from
-            fun h => hvc h.1),
-        ite_eq_right (show ¬((vv i = c)) from hvc),
-        ite_eq_left (show (vv (i + 1) = c) from hwc)]; ring
-    · rw [ite_eq_right (show ¬((vv i = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)))) from
-        fun h => hvc h.1),
-        ite_eq_left (show (vv (i + 1) = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))) from
-            ⟨hwc, hlt⟩),
-        ite_eq_right (show ¬((vv (i + 1) = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))))
-            from fun h => hlt h.2),
-        ite_eq_right (show ¬((vv i = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)))) from
-            fun h => hvc h.1),
-        ite_eq_right (show ¬((vv i = c)) from hvc),
-        ite_eq_left (show (vv (i + 1) = c) from hwc)]; ring
-    · rw [ite_eq_right (show ¬((vv i = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)))) from
-        fun h => hvc h.1),
-        ite_eq_right (show ¬((vv (i + 1) = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))))
-            from fun h => hwc h.1),
-        ite_eq_right (show ¬((vv (i + 1) = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))))
-            from fun h => hwc h.1),
-        ite_eq_right (show ¬((vv i = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)))) from
-            fun h => h.2 hlt),
-        ite_eq_right (show ¬((vv i = c)) from hvc),
-        ite_eq_right (show ¬((vv (i + 1) = c)) from hwc)]; ring
-    · rw [ite_eq_right (show ¬((vv i = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)))) from
-        fun h => hvc h.1),
-        ite_eq_right (show ¬((vv (i + 1) = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))))
-            from fun h => hwc h.1),
-        ite_eq_right (show ¬((vv (i + 1) = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))))
-            from fun h => hwc h.1),
-        ite_eq_right (show ¬((vv i = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)))) from
-            fun h => hvc h.1),
-        ite_eq_right (show ¬((vv i = c)) from hvc),
-        ite_eq_right (show ¬((vv (i + 1) = c)) from hwc)]; ring
-  have hout : ∀ c, (∑ b, Δ c b) =
-      ∑ i ∈ Finset.range n, ((if vv i = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)) then δ
-          else (0 : ℝ)) -
-        (if vv (i + 1) = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)) then δ else 0)) := by
-    intro c
-    simp only [hΔ]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro i _
-    simp [hd_ind, Finset.sum_sub_distrib, ite_and]
-  have hin : ∀ c, (∑ u, Δ u c) =
-      ∑ i ∈ Finset.range n, ((if vv (i + 1) = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))
-          then δ else (0 : ℝ)) -
-        (if vv i = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)) then δ else 0)) := by
-    intro c
-    simp only [hΔ]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro i _
-    simp [hd_ind, Finset.sum_sub_distrib, ite_and]
+  let increase (i : ℕ) (a b : V) := vv i = a ∧ vv (i + 1) = b ∧ forward i
+  let cancel (i : ℕ) (a b : V) := vv i = b ∧ vv (i + 1) = a ∧ ¬ forward i
+  let d (i : ℕ) (a b : V) :=
+    (if increase i a b then δ else 0) - (if cancel i a b then δ else 0)
+  let Δ (a b : V) := ∑ i ∈ Finset.range n, d i a b
+  let f' (a b : V) := f a b + Δ a b
+  -- Sending flow forward and cancelling reverse flow give the same net outflow per step.
   have hbal : ∀ c, (∑ b, Δ c b) - (∑ u, Δ u c) =
       (if vv 0 = c then δ else (0 : ℝ)) - (if vv n = c then δ else 0) := by
     intro c
-    rw [hout c, hin c, ← Finset.sum_sub_distrib]
-    rw [Finset.sum_congr rfl (fun i _ => hper i c)]
-    have htel : ∀ k, (∑ i ∈ Finset.range k,
-        ((if vv i = c then δ else (0 : ℝ)) - (if vv (i + 1) = c then δ else 0))) =
-        (if vv 0 = c then δ else 0) - (if vv k = c then δ else 0) := by
-      intro k
-      induction k with
-      | zero => rw [Finset.sum_range_zero, sub_self]
-      | succ k ih => rw [Finset.sum_range_succ, ih]; ring
-    exact htel n
-  have hΔ_le : ∀ a b, Δ a b ≤ (n : ℝ) * δ := by
+    simp only [Δ, Finset.sum_comm (s := Finset.univ)]
+    rw [← Finset.sum_sub_distrib, ← Finset.sum_range_sub' (fun i => if vv i = c then δ else 0) n]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    by_cases hi : forward i <;> simp [d, increase, cancel, hi, ite_and, neg_add_eq_sub]
+  -- Even if the walk repeats an arc, the total change is at most the smallest gap.
+  have hΔ : ∀ a b, |Δ a b| ≤ m := by
     intro a b
-    simp only [hΔ]
-    calc ∑ i ∈ Finset.range n, d i a b
-        ≤ ∑ i ∈ Finset.range n, (if vv i = a ∧ vv (i + 1) = b ∧ f (vv i) (vv (i + 1)) < cap (vv i)
-            (vv (i + 1)) then δ else (0 : ℝ)) := by
-          apply Finset.sum_le_sum
-          intro i _
-          rw [hd_ind i a b]
-          split_ifs <;> linarith
+    calc
+      |Δ a b| ≤ ∑ i ∈ Finset.range n, |d i a b| := Finset.abs_sum_le_sum_abs _ _
       _ ≤ ∑ _ ∈ Finset.range n, δ := by
-          apply Finset.sum_le_sum
-          intro i _
-          split_ifs <;> linarith
-      _ = (n : ℝ) * δ := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-  have hΔ_ge : ∀ a b, -((n : ℝ) * δ) ≤ Δ a b := by
-    intro a b
-    simp only [hΔ]
-    calc -((n : ℝ) * δ) = ∑ _ ∈ Finset.range n, (-δ) := by
-            rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; ring
-      _ ≤ ∑ i ∈ Finset.range n, d i a b := by
-          apply Finset.sum_le_sum
-          intro i _
-          rw [hd_ind i a b]
-          split_ifs <;> linarith
+        refine Finset.sum_le_sum fun i _ => ?_
+        unfold d
+        split_ifs <;> simp [abs_of_pos hδ_pos, hδ_pos.le]
+      _ ≤ m := by simpa only [Finset.sum_const, Finset.card_range, nsmul_eq_mul] using hnnδ
   have hle' : ∀ a b, f' a b ≤ cap a b := by
     intro a b
-    by_cases hF : ∃ i, i ∈ Finset.range n ∧ vv i = a ∧ vv (i + 1) = b ∧ f (vv i) (vv (i + 1)) < cap
-        (vv i) (vv (i + 1))
-    · obtain ⟨i, hi, ha, hb, hlt⟩ := hF
-      have hgi : gap i = cap a b - f a b := by
-        simp only [hgap]
-        rw [ite_eq_left hlt, ha, hb]
-      have hmi : m ≤ cap a b - f a b := by
-        rw [← hgi]; exact hm_le i hi
-      have h2 : Δ a b ≤ cap a b - f a b := le_trans (hΔ_le a b) (by linarith [hnnδ, hmi])
-      simp only [hf']
-      linarith [h2]
-    · have hni : ∀ i ∈ Finset.range n,
-          ¬(vv i = a ∧ vv (i + 1) = b ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))) := by
-        intro i hi hcon
-        exact hF ⟨i, hi, hcon.1, hcon.2.1, hcon.2.2⟩
-      have h1 : ∀ i ∈ Finset.range n, d i a b ≤ 0 := by
-        intro i hi
-        rw [hd_ind i a b, ite_eq_right (hni i hi), zero_sub]
-        split_ifs <;> linarith
-      have h2 : Δ a b ≤ 0 := by
-        simp only [hΔ]
-        calc ∑ i ∈ Finset.range n, d i a b ≤ ∑ _ ∈ Finset.range n, (0 : ℝ) := Finset.sum_le_sum h1
-          _ = 0 := by simp
-      simp only [hf']
-      have h3 := hle a b
-      linarith [h2, h3]
+    by_cases hF : ∃ i ∈ Finset.range n, increase i a b
+    · obtain ⟨i, hi, rfl, rfl, hlt⟩ := hF
+      apply add_le_of_le_sub_left
+      refine (abs_le.mp (hΔ _ _)).2.trans ?_
+      simpa only [gap, ite_eq_left hlt] using hm_le i hi
+    · refine (add_le_of_nonpos_right ?_).trans (hle a b)
+      refine Finset.sum_nonpos fun i hi => ?_
+      have hni : ¬ increase i a b := fun h => hF ⟨i, hi, h⟩
+      simp only [d, ite_eq_right hni, zero_sub, neg_nonpos]
+      split
+      · exact hδ_pos.le
+      · exact le_rfl
   have h0' : ∀ a b, 0 ≤ f' a b := by
     intro a b
-    by_cases hB : ∃ i, i ∈ Finset.range n ∧ vv i = b ∧ vv (i + 1) = a ∧ ¬ f (vv i) (vv (i + 1)) <
-        cap (vv i) (vv (i + 1))
-    · obtain ⟨i, hi, ha, hb, hnge⟩ := hB
-      have hgi : gap i = f a b := by
-        simp only [hgap]
-        rw [ite_eq_right hnge, ha, hb]
-      have hmi : m ≤ f a b := by
-        rw [← hgi]; exact hm_le i hi
-      have h2 : -(f a b) ≤ Δ a b := by
-        have h3 := hΔ_ge a b
-        linarith [hnnδ, hmi]
-      simp only [hf']
-      have h3 := h0 a b
-      linarith [h2, h3]
-    · have hni : ∀ i ∈ Finset.range n,
-          ¬(vv i = b ∧ vv (i + 1) = a ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))) := by
-        intro i hi hcon
-        exact hB ⟨i, hi, hcon.1, hcon.2.1, hcon.2.2⟩
-      have h1 : ∀ i ∈ Finset.range n, 0 ≤ d i a b := by
-        intro i hi
-        rw [hd_ind i a b, ite_eq_right (hni i hi), sub_zero]
-        split_ifs <;> linarith
-      have h2 : 0 ≤ Δ a b := by
-        simp only [hΔ]; exact Finset.sum_nonneg h1
-      simp only [hf']
-      have h3 := h0 a b
-      linarith [h2, h3]
+    by_cases hB : ∃ i ∈ Finset.range n, cancel i a b
+    · obtain ⟨i, hi, rfl, rfl, hback⟩ := hB
+      apply neg_le_iff_add_nonneg'.mp
+      refine le_trans (neg_le_neg ?_) (abs_le.mp (hΔ _ _)).1
+      simpa only [gap, ite_eq_right hback] using hm_le i hi
+    · refine add_nonneg (h0 a b) (Finset.sum_nonneg fun i hi => ?_)
+      have hni : ¬ cancel i a b := fun h => hB ⟨i, hi, h⟩
+      simp only [d, ite_eq_right hni, sub_zero]
+      split
+      · exact hδ_pos.le
+      · exact le_rfl
   have hcons' : ∀ a, a ≠ s → a ≠ t → (∑ u, f' u a) = ∑ w, f' a w := by
     intro a has hat
     have hbal_a := hbal a
-    have hif0 : (if vv 0 = a then δ else (0 : ℝ)) = 0 := by
-      rw [hstart]
-      exact ite_eq_right (fun h => has h.symm)
-    have hifn : (if vv n = a then δ else (0 : ℝ)) = 0 := by
-      rw [hend]
-      exact ite_eq_right (fun h => hat h.symm)
-    rw [hif0, hifn, sub_zero] at hbal_a
-    have heq : (∑ u, Δ u a) = (∑ b, Δ a b) := by linarith [hbal_a]
-    have hca := hcons a has hat
-    simp only [hf', Finset.sum_add_distrib]
-    linarith [heq, hca]
+    simp [hstart, hend, has.symm, hat.symm, sub_eq_zero] at hbal_a
+    simp only [f', Finset.sum_add_distrib, hcons a has hat, hbal_a]
   have hval : flowValue s f < flowValue s f' := by
     have hbal_s := hbal s
-    have hif0 : (if vv 0 = s then δ else (0 : ℝ)) = δ := by
-      rw [hstart]
-      exact ite_eq_left rfl
-    have hifn : (if vv n = s then δ else (0 : ℝ)) = 0 := by
-      rw [hend]
-      exact ite_eq_right (fun h => hst h.symm)
-    rw [hif0, hifn, sub_zero] at hbal_s
-    unfold flowValue
-    simp only [hf', Finset.sum_add_distrib]
-    linarith [hbal_s, hδ_pos]
+    simp [hstart, hend, hst.symm] at hbal_s
+    simp only [flowValue, f', Finset.sum_add_distrib, add_sub_add_comm, hbal_s]
+    exact lt_add_of_pos_right _ hδ_pos
   exact ⟨f', ⟨h0', hle', hcons'⟩, hval⟩
 
 /--
