@@ -9,6 +9,7 @@
 - [Localizations of a Cohen–Macaulay local ring are Cohen–Macaulay](cohen-macaulay-localization.md)
 - [Dimension formula for a Cohen–Macaulay local ring](cohen-macaulay-local-ring-dimension-formula.md)
 - [Elements that cut down the support of a Cohen–Macaulay module form a regular sequence](cm-module-dimension-cutting-elements-are-regular.md)
+- [Good elements and cutting down the support of a Cohen–Macaulay module](good-elements-and-cutting-the-support/README.md)
 - [Associated primes of a Cohen–Macaulay module are minimal of full dimension](associated-primes-of-a-cohen-macaulay-module.md)
 - [Maximal chains of primes under a Cohen–Macaulay module of full support](maximal-prime-chains-under-a-full-support-cm-module.md)
 - [Gorenstein local ring](gorenstein-local-ring.md)
