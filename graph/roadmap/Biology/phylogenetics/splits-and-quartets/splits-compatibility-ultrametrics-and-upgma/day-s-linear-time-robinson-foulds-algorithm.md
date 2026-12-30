@@ -18,7 +18,8 @@ For $n\ge3$, let $T,T'$ be unrooted trees whose leaves are labelled by $[n]$ and
 
 - [Cluster table of a rooted tree](cluster-table-of-a-rooted-tree.md)
 - [Shared clades found by a traversal of the second tree](shared-clades-found-by-a-traversal-of-the-second-tree.md)
-- [Vertex and clade counts of a rooted tree on labelled leaves](vertex-and-clade-counts-of-a-rooted-tree-on-labelled-leaves.md) — $\mathcal N(T_j)$ has $i_j$ members, and each tree has at most $2n-1$ vertices
+- [Clades distinguish vertices in a rooted tree without unary vertices](clades-distinguish-vertices-in-a-rooted-tree-without-unary-vertices.md) — $\mathcal N(T_j)$ has $i_j$ members
+- [Counting internal vertices of a leaf-labelled tree](counting-internal-vertices-of-a-leaf-labelled-tree.md) — each tree has at most $2n-1$ vertices
 
 ## Sources
 

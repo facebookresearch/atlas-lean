@@ -13,7 +13,8 @@ Let $T_1,T_2$ be rooted trees on $[n]$ in which every internal vertex has at lea
 
 - [Cluster table of a rooted tree](cluster-table-of-a-rooted-tree.md) — the test of a clade of $T_1$ by two rows
 - [Postorder numbering turns clades into intervals](postorder-leaf-numbering-turns-clades-into-intervals.md) — $m(v)$, $M(v)$ and $k(v)$ are the smallest number, the largest number and the number of leaves below $v$
-- [Vertex and clade counts of a rooted tree on labelled leaves](vertex-and-clade-counts-of-a-rooted-tree-on-labelled-leaves.md) — distinct internal vertices of $T_2$ have distinct clades, and the number of vertices is at most $2n-1$
+- [Clades distinguish vertices in a rooted tree without unary vertices](clades-distinguish-vertices-in-a-rooted-tree-without-unary-vertices.md) — distinct internal vertices of $T_2$ have distinct clades
+- [Counting internal vertices of a leaf-labelled tree](counting-internal-vertices-of-a-leaf-labelled-tree.md) — $T_2$ has at most $2n-1$ vertices
 
 ## Sources
 
