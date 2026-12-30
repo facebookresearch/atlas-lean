@@ -25,6 +25,7 @@ public import Mathlib.CategoryTheory.Abelian.Injective.Extend
 public import Mathlib.CategoryTheory.Abelian.RightDerived
 public import MathlibExt.Algebra.Homology.Embedding.MapExtendHomotopy
 public import MathlibExt.Algebra.Homology.DerivedCategory.TruncGELTSingle
+public import MathlibExt.CategoryTheory.Abelian.Injective.ResolutionComparison
 
 /-!
 # Right-derived functors on single objects
@@ -48,17 +49,6 @@ namespace CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D] [Abelian C] [Abelian D]
   [EnoughInjectives C]
 
-/-- The descent of a morphism to the chosen injective resolutions, packaged as a morphism of
-injective resolutions. -/
-private noncomputable def descHom {X Y : C} (f : X ⟶ Y) :
-    InjectiveResolution.Hom (injectiveResolution X) (injectiveResolution Y) f where
-  hom := InjectiveResolution.desc f _ _
-  ι_f_zero_comp_hom_f_zero := by
-    exact Eq.trans (InjectiveResolution.desc_commutes_zero f (injectiveResolution Y)
-      (injectiveResolution X))
-      (congrArg (fun k : X ⟶ Y => k ≫ (injectiveResolution Y).ι.f 0)
-        (CochainComplex.single₀_map_f_zero f).symm)
-
 /-- The chosen injective resolution, extended by zero to a complex indexed by `ℤ` and read in
 the homotopy category. -/
 private noncomputable def resH : C ⥤ HomotopyCategory C (ComplexShape.up ℤ) :=
@@ -72,9 +62,9 @@ private lemma resH_obj (X : C) : resH.obj X =
 private noncomputable def resUnit : HomotopyCategory.singleFunctor C 0 ⟶ resH where
   app X := (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map (injectiveResolution X).ι'
   naturality {X Y} f :=
-    have h : (injectiveResolution X).ι' ≫ (descHom f).hom' =
+    have h : (injectiveResolution X).ι' ≫ (InjectiveResolution.descHom f _ _).hom' =
         (CochainComplex.singleFunctor C 0).map f ≫ (injectiveResolution Y).ι' :=
-      InjectiveResolution.Hom.ι'_comp_hom' (descHom f)
+      InjectiveResolution.Hom.ι'_comp_hom' (InjectiveResolution.descHom f _ _)
     ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map_comp _ _).symm.trans
       ((congrArg (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map h.symm).trans
         ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map_comp _ _))
@@ -349,34 +339,6 @@ private def singleHomologyIso (n : ℤ) :
         isoWhiskerRight (singleQhIso (C := C) n).symm F.rightDerivedFunctorPlus)
       (DerivedCategory.Plus.homologyFunctor D n) ≪≫ Functor.associator _ _ _
 
-private theorem isIso_app_of_kernelFork {G₁ G₂ : C ⥤ D}
-    [G₁.PreservesZeroMorphisms] [G₂.PreservesZeroMorphisms]
-    {X Y₀ Y₁ : C} {f : X ⟶ Y₀} {g : Y₀ ⟶ Y₁} (h : f ≫ g = 0)
-    [PreservesLimit (Limits.parallelPair g 0) G₁]
-    [PreservesLimit (Limits.parallelPair g 0) G₂]
-    (η : G₁ ⟶ G₂) (hf : Limits.IsLimit (Limits.KernelFork.ofι f h))
-    [IsIso (η.app Y₀)] [IsIso (η.app Y₁)] : IsIso (η.app X) := by
-  have k₁ := Limits.KernelFork.mapIsLimit _ hf G₁
-  have k₂ := Limits.KernelFork.mapIsLimit _ hf G₂
-  have hnat : CategoryTheory.inv (η.app Y₀) ≫ G₁.map g =
-      G₂.map g ≫ CategoryTheory.inv (η.app Y₁) := by
-    rw [IsIso.inv_comp_eq, ← Category.assoc, ← η.naturality g, Category.assoc,
-      IsIso.hom_inv_id, Category.comp_id]
-  have hz : (G₂.map f ≫ CategoryTheory.inv (η.app Y₀)) ≫ G₁.map g = 0 := by
-    rw [Category.assoc, hnat, ← Category.assoc, ← G₂.map_comp, h, G₂.map_zero, Limits.zero_comp]
-  have hl : k₁.lift (Limits.KernelFork.ofι _ hz) ≫ G₁.map f =
-      G₂.map f ≫ CategoryTheory.inv (η.app Y₀) :=
-    k₁.fac (Limits.KernelFork.ofι _ hz) Limits.WalkingParallelPair.zero
-  refine ⟨k₁.lift (Limits.KernelFork.ofι _ hz), ?_, ?_⟩
-  · refine Limits.Fork.IsLimit.hom_ext k₁ ?_
-    dsimp
-    rw [Category.assoc, hl, ← Category.assoc, ← η.naturality f, Category.assoc,
-      IsIso.hom_inv_id, Category.comp_id, Category.id_comp]
-  · refine Limits.Fork.IsLimit.hom_ext k₂ ?_
-    dsimp
-    rw [Category.assoc, ← η.naturality f, ← Category.assoc, hl, Category.assoc,
-      IsIso.inv_hom_id, Category.comp_id, Category.id_comp]
-
 end RightDerivedFunctorPlusSingle
 
 /-- The actual derived unit on a single object, expressed on the coefficient object by
@@ -414,9 +376,13 @@ theorem isIso_rightDerivedFunctorPlusUnit_single_homology_zero [PreservesFiniteL
   letI : Injective (P.cocomplex.X 1) := P.injective 1
   letI : IsIso (η.app (P.cocomplex.X 0)) := hinj _
   letI : IsIso (η.app (P.cocomplex.X 1)) := hinj _
-  have hη : IsIso (η.app A) :=
-    RightDerivedFunctorPlusSingle.isIso_app_of_kernelFork
-      P.ι_f_zero_comp_complex_d η P.isLimitKernelFork
+  have k := Limits.KernelFork.mapIsLimit _ P.isLimitKernelFork G
+  let j := Limits.KernelFork.mapIsoOfIsLimit
+    (Limits.KernelFork.mapIsLimit _ P.isLimitKernelFork F) k
+    (Arrow.isoMk (asIso (η.app _)) (asIso (η.app _)) (η.naturality _).symm)
+  have hj : j.hom = η.app A := Limits.Fork.IsLimit.hom_ext k
+    ((Limits.KernelFork.mapOfIsLimit_ι _ k _).trans (η.naturality _))
+  have hη : IsIso (η.app A) := hj ▸ j.isIso_hom
   let m := (DerivedCategory.Plus.homologyFunctor D 0).map
     (F.rightDerivedFunctorPlusUnith.app ((HomotopyCategory.Plus.singleFunctor C 0).obj A))
   let a := (RightDerivedFunctorPlusSingle.singleUnitSourceIso F 0).inv.app A
@@ -712,16 +678,6 @@ private theorem mapHomotopySingle_inv (A : C) :
   let d : S ≅ T := Q.mapIso ((singleMapHomologicalComplex F (ComplexShape.up ℤ) 0).app A)
   have h : e.hom = d.hom := mapHomotopySingle_hom F A
   exact (Iso.inv_eq_inv e d).2 h
-
-private theorem mapHomotopy_quotient_map
-    {K L : CochainComplex C ℤ} (f : K ⟶ L) :
-    (F.mapHomotopyCategory (ComplexShape.up ℤ)).map
-        ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map f) =
-      (HomotopyCategory.quotient D (ComplexShape.up ℤ)).map
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map f) := by
-  simpa only [Functor.comp_map, F.mapHomotopyCategoryFactors_hom_app,
-    Category.comp_id, Category.id_comp] using
-    (F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).hom.naturality f
 
 private theorem mapHomotopyPlusSingle_inv_map (A : C) :
     (HomotopyCategory.Plus.ι D).map ((mapHomotopyPlusSingleIso F 0).inv.app A) =
@@ -1032,7 +988,7 @@ private theorem singleUnit_plus_resolution_readout (A : C) :
   let r : Z.X 0 ⟶ F.obj (P.cocomplex.X 0) := F.map e.hom
   let d : Q.obj L ⟶ Q.obj Z :=
     (F.mapHomotopyCategory (ComplexShape.up ℤ)).map ((resUnit (C := C)).app A)
-  have hd : d = Q.map f := mapHomotopy_quotient_map F P.ι'
+  have hd : d = Q.map f := F.mapHomotopyCategory_map P.ι'
   have hHom : H.map d ≫ φ.app Z = φ.app L ≫ homologyMap f 0 :=
     Eq.trans (congrArg (fun k : Q.obj L ⟶ Q.obj Z => H.map k ≫ φ.app Z) hd)
       (φ.naturality f)
