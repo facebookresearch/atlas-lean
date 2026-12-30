@@ -184,10 +184,6 @@ private lemma dbl_act {α β : Type*} [Fintype α] (A : Matrix β α ℂ) (v : �
   funext p; simp only [mulVec, dotProduct, dbl, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
     Finset.sum_mul, Finset.mul_sum]; rw [Finset.sum_comm]; apply Finset.sum_congr rfl; intro i _
   apply Finset.sum_congr rfl; intro j _; ring
-private lemma replica_unit {α : Type*} [Fintype α] (z : Ket α) :
-    star (dbl z.vec) ⬝ᵥ dbl z.vec = 1 := by
-  have h : ∑ i, ‖z.vec i‖ ^ 2 = 1 := z.normalized'
-  rw [vv]; simp [dbl, Fintype.sum_prod_type, mul_pow, ← Finset.mul_sum, h]
 private lemma marginal_entry {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
     (ψ : Ket (α × β)) (a c : α) :
     (MState.pure ψ).traceRight.m a c = ∑ b, ψ.vec (a, b) * star (ψ.vec (c, b)) := rfl
@@ -233,8 +229,8 @@ private lemma purity_bound {n} (z : Ket (R n)) :
     simpa only [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, herm, sub_mul, mul_sub,
       one_mul, mul_one, idem, sub_self, sub_zero] using h
   have le := (Complex.nonneg_iff.mp (pos.dotProduct_mulVec_nonneg w)).1
-  rw [Matrix.sub_mulVec, one_mulVec, dotProduct_sub, show star w ⬝ᵥ w = 1 from replica_unit z,
-    Complex.sub_re, Complex.one_re] at le
+  rw [Matrix.sub_mulVec, one_mulVec, dotProduct_sub, show star w ⬝ᵥ w = 1 from
+    Braket.dot_self_eq_one (z.prod z), Complex.sub_re, Complex.one_re] at le
   rw [compressed_purity]; apply mul_le_of_le_one_right (by positivity)
   exact sub_nonneg.mp le
 
@@ -494,7 +490,8 @@ public theorem two_site_purity (z : Ket (Fin 3 × Fin 3)) :
     rw [swap_purity]; apply congrArg Complex.re
     exact Equiv.sum_comp reps (fun i ↦ star (dbl z.vec i) * dbl z.vec (twist i))
   rw [compressed_purity]; change (1 / 2 : ℝ) ^ 2 * (star w ⬝ᵥ (Proj 2 *ᵥ w)).re = _
-  rw [action, dotProduct_smul, dotProduct_add, show star w ⬝ᵥ w = 1 from replica_unit z']
+  rw [action, dotProduct_smul, dotProduct_add, show star w ⬝ᵥ w = 1 from
+    Braket.dot_self_eq_one (z'.prod z')]
   simp [smul_eq_mul, Complex.mul_re, trace]; ring
 
 end PhyslibExt.QuantumInfo.AntisymmetricQutritEntropy

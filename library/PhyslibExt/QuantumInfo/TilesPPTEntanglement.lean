@@ -383,14 +383,10 @@ theorem complement_support :
 
 /-! ## C. Exclusion of separable decompositions -/
 
-private lemma pureEq (ψ : Ket J) :
-    (MState.pure ψ).m = Matrix.vecMulVec ψ.vec (star ψ.vec) := by
-  ext i j
-  rw [MState.pure_apply]; rfl
-
 private lemma diag_pure (ψ : Ket J) (i : F) :
     (Uᴴ * (MState.pure ψ).m * U) i i = (Complex.normSq ((Uᴴ *ᵥ ψ.vec) i) : ℂ) := by
-  rw [pureEq, Matrix.mul_vecMulVec, Matrix.vecMulVec_mul]
+  change (Uᴴ * Matrix.vecMulVec ψ.vec (star ψ.vec) * U) i i = _
+  rw [Matrix.mul_vecMulVec, Matrix.vecMulVec_mul]
   have h := Matrix.star_mulVec Uᴴ ψ.vec; rw [Matrix.conjTranspose_conjTranspose] at h
   rw [← h]; simp [Matrix.vecMulVec_apply, Complex.normSq_eq_conj_mul_self, mul_comm]
 

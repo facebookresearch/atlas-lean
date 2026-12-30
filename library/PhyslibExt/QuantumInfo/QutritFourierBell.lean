@@ -781,14 +781,9 @@ private lemma pureEv (x : Ket R) :
   rw [evaluation]; change ((bell * vecMulVec x.vec (star x.vec)).trace).re = _
   rw [Matrix.mul_vecMulVec, Matrix.trace_vecMulVec, dotProduct_comm]
 
-private lemma normket (x : Ket R) : star x.vec ⬝ᵥ x.vec = 1 := by
-  change ∑ k, star (x k) * x k = 1
-  simp_rw [show ∀ k, star (x k) * x k = (Complex.normSq (x k) : ℂ) from fun _ ↦
-      (Complex.normSq_eq_conj_mul_self).symm]
-  rw [← Complex.ofReal_sum, x.normalized]; norm_num
-
 private lemma attain : score (prob (MState.pure (state g))) = lam := by
-  rw [pureEv, stateEigen, dotProduct_smul, normket]; simp
+  rw [pureEv, stateEigen, dotProduct_smul, show star (state g).vec ⬝ᵥ (state g).vec = 1 from
+    Braket.dot_self_eq_one _]; simp
 
 private lemma mesval : score (prob (MState.pure (Ket.MES Q))) = (4 + 4 * C) / 3 := by
   rw [pureEv, sparse_form]

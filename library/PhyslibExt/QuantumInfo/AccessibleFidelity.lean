@@ -141,27 +141,17 @@ private lemma contract (A B : M n) :
 private lemma fix_P (v : Ket n) : J n * (P v ⊗ₖ P v) = (2 : ℂ) • (P v ⊗ₖ P v) := by
   rw [J, Matrix.add_mul, Matrix.one_mul]; ext ⟨a, b⟩ ⟨c, e⟩
   simp [flip_mul, kroneckerMap_apply, P, MState.pure_apply]; ring
-private lemma pure_sq (v : Ket n) : P v * P v = P v := by
-  change vecMulVec v.vec (star v.vec) * vecMulVec v.vec (star v.vec) = _
-  have tr := (MState.pure v).tr'; change (vecMulVec v.vec (star v.vec)).trace = 1 at tr
-  rw [trace_vecMulVec, dotProduct_comm] at tr; rw [vecMulVec_mul_vecMulVec, tr, one_smul]; rfl
-
-omit [DecidableEq n] in
-/-- Probability and fidelity enter symmetrically through trace pairings against the signal. -/
-private lemma pair_trace (A B : HermitianMat n ℂ) :
-    ((inner ℝ A B : ℝ) : ℂ) = (A.mat * B.mat).trace :=
-  HermitianMat.inner_eq_trace_rc A B
 private lemma contraction {k : Type} [Fintype k] (w : k → ℝ) (v : k → Ket n)
     (A B : HermitianMat n ℂ) :
     ((∑ i, w i * inner ℝ A (MState.pure (v i)).M * inner ℝ B (MState.pure (v i)).M : ℝ) : ℂ)=
       (moment w v * (A.mat ⊗ₖ B.mat)).trace := by
   rw [moment, Matrix.sum_mul, trace_sum, Complex.ofReal_sum]; apply Finset.sum_congr rfl; intro i _
   push_cast
-  rw [pair_trace, pair_trace, Matrix.smul_mul, ← mul_kronecker_mul, trace_smul,
+  rw [← RCLike.ofReal_eq_complex_ofReal, HermitianMat.inner_eq_trace_rc,
+    HermitianMat.inner_eq_trace_rc, Matrix.smul_mul, ← mul_kronecker_mul, trace_smul,
     trace_kronecker]
   simp only [smul_eq_mul]; rw [trace_mul_comm A.mat, trace_mul_comm B.mat]
-  change _ = (w i : ℂ) * (((MState.pure (v i)).M.mat * A.mat).trace *
-    ((MState.pure (v i)).M.mat * B.mat).trace); ring
+  exact mul_assoc _ _ _
 
 /-! ## B. A finite measurement in every dimension -/
 
@@ -307,7 +297,7 @@ private lemma design_score (e : PEnsemble n ι) :
     have h := contraction gain rays (MState.pure v).M (MState.pure v).M
     rw [design_moment, Matrix.smul_mul, Matrix.trace_smul, contract] at h
     change _ = ((Fintype.card n : ℂ) + 1)⁻¹ * ((P v).trace * (P v).trace + (P v * P v).trace) at h
-    rw [pure_sq, (MState.pure v).tr'] at h
+    rw [MState.pure_mul_self, MState.mat_M, (MState.pure v).tr'] at h
     simp only [design, HermitianMat.inner_smul_left]
     simp_rw [HermitianMat.inner_comm (MState.pure (rays _)).M (MState.pure v).M]
     apply Complex.ofReal_injective
@@ -326,18 +316,6 @@ public theorem universal_lower_bound (e : PEnsemble n ι) :
   · exact ⟨_, inferInstance, design, fun i ↦ MState.pure (rays i), (design_score e).symm⟩
 
 /-! ## D. Symmetric informationally complete ensembles -/
-
-omit [Nonempty n] in
-/-- Multiply two rank-one projectors and take the trace. -/
-private lemma overlap_trace (u v : Ket n) :
-    (P u * P v).trace = ((‖∑ a, star (u a) * v a‖ ^ 2 : ℝ) : ℂ) := by
-  change (vecMulVec u.vec (star u.vec) * vecMulVec v.vec (star v.vec)).trace = _
-  rw [vecMulVec_mul_vecMulVec, vecMulVec_smul, trace_smul, trace_vecMulVec]
-  let z := ∑ a, star (u a) * v a
-  have h : u.vec ⬝ᵥ star v.vec = star z := by
-    simp only [z, dotProduct, star_sum, star_mul', star_star, Pi.star_apply, Ket.apply]
-  change z * (u.vec ⬝ᵥ star v.vec) = _
-  rw [h]; exact (Complex.mul_conj z).trans (congrArg Complex.ofReal (Complex.normSq_eq_norm_sq z))
 
 private lemma sic_moment (e : PEnsemble n ι)
     (hw : ∀ i, (e.distr i : ℝ) = 1 / (Fintype.card n : ℝ) ^ 2)
@@ -370,8 +348,10 @@ private lemma sic_moment (e : PEnsemble n ι)
   let f := (D + 1)⁻¹ ^ 2
   have entry (i j) : ((A i * A j).trace) ^ 2 = f + (if j = i then 1 - f else 0) := by
     by_cases z : j = i
-    · subst j; rw [show A i * A i = A i from pure_sq _, one]; simp
-    · rw [overlap_trace, hs i j (Ne.symm z)]; simp [f, D, z, one_div]
+    · subst j; rw [show A i * A i = A i from MState.pure_mul_self _, one]; simp
+    · rw [show (A i * A j).trace = _ from (HermitianMat.inner_eq_trace_rc _ _).symm.trans
+        (congrArg Complex.ofReal ((MState.pure_inner _ _).trans (hs i j (Ne.symm z))))]
+      simp [f, D, z, one_div]
   -- The diagonal term has overlap one; every other term has the same SIC overlap.
   have row (i) : ∑ j, p j * ((A i * A j).trace) ^ 2 = 2 * c := by
     simp_rw [entry, mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, sm, one_mul]
@@ -409,9 +389,9 @@ private lemma sic_score (e : PEnsemble n ι) (E : POVM k n) (σ : k → MState n
   simp_rw [← mul_assoc]; apply Complex.ofReal_injective
   rw [contraction, h, Matrix.smul_mul, trace_smul, contract]
   change _ • ((E.mats j).mat.trace * (σ j).m.trace + ((E.mats j).mat * (σ j).m).trace) = _
-  rw [(σ j).tr', mul_one, smul_eq_mul]; push_cast; rw [pair_trace]
-  have tr : ((E.mats j).trace : ℂ) = (E.mats j).mat.trace := (E.mats j).H.re_trace_eq_trace
-  rw [tr, MState.mat_M]; ring
+  rw [(σ j).tr', mul_one, smul_eq_mul]; push_cast
+  rw [← RCLike.ofReal_eq_complex_ofReal, HermitianMat.trace_eq_trace_rc,
+    HermitianMat.inner_eq_trace_rc, MState.mat_M]; ring
 omit [Nonempty n] in
 private lemma total_trace (E : POVM k n) : ∑ j, (E.mats j).trace = (Fintype.card n : ℝ) := by
   have h := congrArg HermitianMat.trace E.normalized
@@ -450,10 +430,8 @@ public theorem sic_equality (e : PEnsemble n (Fin (Fintype.card n ^ 2)))
            _ = D := total_trace E
   · intro k _ E v g hE; rw [sic_score e E _ mom]
     have hit (j) : inner ℝ (E.mats j) (MState.pure (v j)).M = (E.mats j).trace := by
-      rw [hE, HermitianMat.inner_smul_left, HermitianMat.trace_smul, (MState.pure (v j)).tr]
-      have h := pair_trace (MState.pure (v j)).M (MState.pure (v j)).M
-      change _ = (P (v j) * P (v j)).trace at h; rw [pure_sq, (MState.pure (v j)).tr'] at h
-      rw [show inner ℝ (MState.pure (v j)).M (MState.pure (v j)).M = 1 by exact_mod_cast h]
+      rw [hE, HermitianMat.inner_smul_left, HermitianMat.trace_smul, (MState.pure (v j)).tr,
+        ← MState.val_inner, MState.pure_inner]; simp
     simp_rw [hit, Finset.sum_add_distrib, total_trace]; exact norm
 
 end PhyslibExt.QuantumInfo.AccessibleFidelity
