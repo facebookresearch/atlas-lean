@@ -79,14 +79,24 @@ private theorem cross_union_left {A B : Finset V} (h : Disjoint A B) (C : Finset
 omit [Fintype V] in
 private theorem cross_union_le (hw : ∀ x y, 0 ≤ w x y) (A B C : Finset V) :
     cross w (A ∪ B) C ≤ cross w A C + cross w B C := by
-  have heq : A ∪ B = A ∪ (B \ A) := by
-    ext x
-    simp only [mem_union, mem_sdiff]
-    tauto
-  have hd : Disjoint A (B \ A) :=
-    disjoint_left.mpr fun x hx hy => (mem_sdiff.mp hy).2 hx
-  rw [heq, cross_union_left hd]
+  rw [← union_sdiff_self_eq_union, cross_union_left disjoint_sdiff]
   exact add_le_add_right (cross_mono hw sdiff_subset Subset.rfl) _
+
+omit [Fintype V] in
+/-- For nonnegative weights and `T ⊆ B ⊆ A`, the cut from `A \ T` to `C` is bounded by
+adding the cuts from the two layers `A \ B` and `B \ T` to `C`. -/
+private lemma cross_sdiff_le (hw : ∀ x y, 0 ≤ w x y) {A B T : Finset V}
+    (hBA : B ⊆ A) (hTB : T ⊆ B) (C : Finset V) :
+    cross w (A \ T) C ≤ cross w (A \ B) C + cross w (B \ T) C := by
+  rw [← sdiff_union_sdiff_cancel hBA hTB]
+  exact cross_union_le hw _ _ _
+
+omit [Fintype V] in
+/-- If `X ⊆ R` and `X ∩ T ⊆ Y`, count `X` outside `T` by `R \ T` and inside by `Y`. -/
+private lemma card_le_sdiff_add_of_inter_subset {X R T Y : Finset V}
+    (hXR : X ⊆ R) (hY : X ∩ T ⊆ Y) : (X.card : ℝ) ≤ (R \ T).card + (Y.card : ℝ) := by
+  exact_mod_cast (card_sdiff_add_card_inter X T).symm.trans_le
+    (Nat.add_le_add (card_le_card (sdiff_subset_sdiff_left T hXR)) (card_le_card hY))
 
 private noncomputable def badWeight (w : V → V → ℝ) (ℓ : V → ℕ) (x y : V) : ℝ :=
   if ℓ y + 1 < ℓ x then w x y else 0
@@ -133,15 +143,11 @@ private theorem cross_badWeight_raise_le (hw : ∀ x y, 0 ≤ w x y)
       apply add_le_add_right
       have heq : cross (fun x y => if x ∈ T ∧ y ∉ P then w x y else 0) S (univ \ S) =
           cross w (S ∩ T) ((univ \ S) \ P) := by
-        have h₁ : S.filter (· ∈ T) = S ∩ T := by ext; simp
-        have h₂ : (univ \ S).filter (· ∉ P) = (univ \ S) \ P := by ext; simp [and_comm]
-        rw [← h₁, ← h₂, cross, cross, sum_filter]
+        rw [← filter_mem_eq_inter, sdiff_eq_filter (univ \ S) P, cross, cross, sum_filter]
         refine sum_congr rfl fun x _ => ?_
         by_cases hx : x ∈ T <;> simp [hx, sum_filter]
       rw [heq]
-      exact cross_mono hw Subset.rfl (by
-        intro y hy
-        exact mem_sdiff.mpr ⟨mem_univ _, (mem_sdiff.mp hy).2⟩)
+      exact cross_mono hw Subset.rfl (sdiff_subset_sdiff_left P (subset_univ _))
 
 -- Drop the raised vertices of a violating set. Its cut is paid for by the edges
 -- that raising those particular vertices could have added to the bad part.
@@ -192,36 +198,26 @@ private theorem trim_layer (hw : ∀ x y, 0 ≤ w x y) (hsym : ∀ x y, w x y = 
       have hT' : U ⊂ T := by
         refine ssubset_of_subset_of_ne hUT ?_
         intro heq
-        have hST : S ∩ T = ∅ := by
-          ext x
-          simp only [mem_inter, notMem_empty, iff_false]
-          intro ⟨hxS, hxT⟩
-          have hxU : x ∈ U := heq ▸ hxT
-          exact (mem_sdiff.mp hxU).2 hxS
-        have h := cross_nonneg hw S (univ \ S)
+        have hST : S ∩ T = ∅ :=
+          disjoint_iff_inter_eq_empty.mp (Finset.sdiff_eq_self_iff_disjoint.mp heq).symm
         rw [hST, show cross w ∅ (univ \ P) = 0 by simp [cross], mul_zero] at hcost
-        exact (not_lt_of_ge h) hcost
+        exact (cross_nonneg hw _ _).not_gt hcost
       have hQU : Q \ U = (Q \ T) ∪ (S ∩ T) := by
-        ext x
-        have hx (h : x ∈ T) := hT h
-        by_cases hxT : x ∈ T <;> by_cases hxS : x ∈ S <;> simp_all [U]
-      have hd : Disjoint (Q \ T) (S ∩ T) :=
-        disjoint_left.mpr fun x hx hy => (mem_sdiff.mp hx).2 (mem_inter.mp hy).2
+        rw [← sdiff_union_sdiff_cancel hT hUT, sdiff_sdiff_self_left, inter_comm T S]
+      have hd : Disjoint (Q \ T) (S ∩ T) := sdiff_disjoint.mono_right inter_subset_right
       have hcharge : cross w U (Q \ U) ≤ K * cross w (Q \ U) (univ \ P) := by
         rw [hQU, cross_union_left hd, cross_symm hsym U, cross_union_left hd, mul_add]
         rw [cross_symm hsym T (Q \ T)] at hcut
         apply add_le_add ((cross_mono hw Subset.rfl hUT).trans hcut)
-        exact ((cross_mono hw inter_subset_left (by
-          intro x hx
-          exact mem_sdiff.mpr ⟨mem_univ _, (mem_sdiff.mp hx).2⟩)).trans_lt hcost).le
+        exact (cross_mono hw inter_subset_left (sdiff_subset_sdiff_left S (subset_univ T))).trans
+          hcost.le
       have hRU : ((R \ U).card : ℝ) ≤ 3 * a := by
-        have hu : R \ U ⊆ (R \ T) ∪ (S ∩ R) := by
+        have hu : (R \ U) ∩ T ⊆ S ∩ R := by
           intro x hx
-          by_cases ht : x ∈ T <;> by_cases hs : x ∈ S <;> simp_all [U]
-        have hcard := (card_le_card hu).trans (card_union_le (R \ T) (S ∩ R))
-        have hcast : ((R \ U).card : ℝ) ≤ (R \ T).card + (S ∩ R).card := by
-          exact_mod_cast hcard
-        linarith only [hcast, hRT, hSR]
+          simp only [U, mem_inter, mem_sdiff] at hx ⊢
+          tauto
+        exact (card_le_sdiff_add_of_inter_subset sdiff_subset hu).trans
+          ((add_le_add hRT hSR).trans_eq (by ring))
       have hretain : ((R \ U).card : ℝ) ≤ a := by
         by_contra! hlt
         exact (not_lt_of_ge (hE U hUQ hcharge)) (hcore U hUQ hcharge hlt hRU)
@@ -267,11 +263,7 @@ private theorem exists_layers (hw : ∀ x y, 0 ≤ w x y) (hsym : ∀ x y, w x y
         by_cases hv : v ∈ H 1 <;> simp [ℓ, hv]
       · intro v
         by_cases hv : v ∈ H 1 <;> simp [ℓ, hv]
-      · have heq : R \ H 1 = ∅ := by
-          ext x
-          simp only [mem_sdiff, notMem_empty, iff_false]
-          exact fun hx => hx.2 (hR.trans (hH hh) hx.1)
-        simpa [heq] using ha
+      · simpa [sdiff_eq_empty_iff_subset.mpr (hR.trans (hH hh))] using ha
       · simp only [zero_add, sdiff_self, bot_eq_empty, cross, sum_empty, pow_one]
         positivity
       · intro S _
@@ -287,36 +279,20 @@ private theorem exists_layers (hw : ∀ x y, 0 ≤ w x y) (hsym : ∀ x y, w x y
     have hQH : Q ⊆ H (q + 1) := inter_subset_right
     have hRH : R ⊆ H (q + 1) := hR.trans (hH hqh)
     have hRQ : R \ Q = R \ P := by
-      ext x
-      have hx (h : x ∈ R) := hRH h
-      simp only [Q, mem_sdiff, mem_inter]
-      tauto
+      rw [sdiff_inter_distrib_right, sdiff_eq_empty_iff_subset.mpr hRH, union_empty]
     have hgap' : cross w Q (univ \ P) ≤ D * (2 * K + 2) ^ q + D := by
-      have heq : univ \ P = (H q \ P) ∪ (univ \ H q) := by
-        ext x
-        have hx (h : x ∈ P) := hPH h
-        simp only [mem_sdiff, mem_univ, true_and, mem_union]
-        tauto
-      rw [heq, cross_symm hsym Q]
-      apply (cross_union_le hw _ _ _).trans
-      refine add_le_add ((cross_mono hw Subset.rfl hQP).trans hcut) ?_
+      rw [cross_symm hsym Q, add_comm]
+      apply (cross_sdiff_le hw (subset_univ _) hPH Q).trans
+      refine add_le_add ?_ ((cross_mono hw Subset.rfl hQP).trans hcut)
       rw [cross_symm hsym]
       exact (cross_mono hw hQH Subset.rfl).trans (hgap q hq₁ (by omega))
     have htop (T : Finset V) (hT : T ⊆ Q)
         (hcharge : cross w T (Q \ T) ≤ K * cross w (Q \ T) (univ \ P)) :
         cross w (H (q + 1) \ T) T ≤ D * (2 * K + 2) ^ (q + 1) := by
-      have heq : H (q + 1) \ T = (H (q + 1) \ P) ∪ (Q \ T) := by
-        ext x
-        have hx (h : x ∈ T) := hQP (hT h)
-        simp only [Q, mem_sdiff, mem_union, mem_inter]
-        tauto
-      rw [heq]
-      apply (cross_union_le hw _ _ _).trans
+      apply (cross_sdiff_le hw hQH hT T).trans
+      rw [sdiff_inter_self_right]
       have hleft : cross w (H (q + 1) \ P) T ≤ D * (2 * K + 2) ^ q :=
-        (cross_mono hw (by
-          intro x hx
-          exact mem_sdiff.mpr ⟨hH (Nat.le_succ q) (mem_sdiff.mp hx).1, (mem_sdiff.mp hx).2⟩)
-          (hT.trans hQP)).trans hcut
+        (cross_mono hw (sdiff_subset_sdiff_left P (hH (Nat.le_succ q))) (hT.trans hQP)).trans hcut
       have hright : cross w (Q \ T) T ≤ K * (D * (2 * K + 2) ^ q + D) := by
         rw [cross_symm hsym]
         exact hcharge.trans (mul_le_mul_of_nonneg_left
@@ -336,18 +312,13 @@ private theorem exists_layers (hw : ∀ x y, 0 ≤ w x y) (hsym : ∀ x y, w x y
     have htop' (T : Finset V) (hT : T ⊆ Q)
         (hcharge : cross w T (Q \ T) ≤ K * cross w (Q \ T) (univ \ P)) :
         cross w (R \ T) (R ∩ T) ≤ D * (2 * K + 2) ^ h := by
-      refine ((cross_mono hw ?_ inter_subset_right).trans (htop T hT hcharge)).trans ?_
-      · intro x hx
-        exact mem_sdiff.mpr ⟨hRH (mem_sdiff.mp hx).1, (mem_sdiff.mp hx).2⟩
-      · exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by linarith) hqh) hD
+      refine (cross_mono hw (sdiff_subset_sdiff_left T hRH) inter_subset_right).trans
+        ((htop T hT hcharge).trans ?_)
+      exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by linarith) hqh) hD
     obtain ⟨T, hT, hret', hcharge, hgood'⟩ :=
       trim_layer hw hsym hK hl hP hgood (R := R)
         (fun T _ _ hlt hu => by
-          have heq : R \ (R \ T) = R ∩ T := by
-            ext v
-            simp only [mem_sdiff, mem_inter]
-            tauto
-          simpa only [heq] using hexpand (R \ T) sdiff_subset hlt hu)
+          simpa only [sdiff_sdiff_self_left] using hexpand (R \ T) sdiff_subset hlt hu)
         htop' (hRQ ▸ hret)
     refine ⟨raise ℓ T q, T, ?_, ?_, ?_, hT.trans hQH, hret', htop T hT hcharge, ?_⟩
     · intro v
@@ -392,15 +363,11 @@ private theorem failureProduct_le_exp {f : V → ℝ} {β : ℝ} (hβ : β ∈ S
     (hf : ∀ v, f v / G.degree v ∈ Set.Icc (0 : ℝ) 1) (S : Finset V) :
     failureProduct G f β S ≤ Real.exp (-β * weightedPotential G f S) := by
   rw [weightedPotential, mul_sum, Real.exp_sum]
-  classical
-  induction S using Finset.induction_on with
-  | empty => simp [failureProduct]
-  | insert v S hv ih =>
-    rw [failureProduct, prod_insert hv, prod_insert hv]
-    exact mul_le_mul (by linarith [Real.add_one_le_exp (-β * (f v / G.degree v))]) ih
-      (prod_nonneg fun x _ => by
-        linarith [hβ.2, mul_le_mul_of_nonneg_left (hf x).2 hβ.1.le])
-      (Real.exp_pos _).le
+  apply prod_le_prod₀
+  · exact fun v _ => sub_nonneg.mpr ((mul_le_of_le_one_right hβ.1.le (hf v).2).trans hβ.2.le)
+  · intro v _
+    rw [neg_mul]
+    exact Real.one_sub_le_exp_neg _
 
 -- The product gives a lower comparison function after a correction by the degree potential.
 -- Above the range of the weighted drift estimate, the product is already exponentially small.
@@ -449,19 +416,16 @@ private theorem fixationProbFrom_ge_product (hG : G.Connected) {r β F ε : ℝ}
         1 * dispersal G y x * ((1 - p / q x - ε * _) - (1 - p - ε * _)) = _
       by_cases ha : G.Adj x y
       · rw [dispersal_of_adj ha, dispersal_of_adj ha.symm, edgeWeight, ite_eq_left ha]
-        have hx₀ : (G.degree x : ℝ) ≠ 0 := by
-          exact_mod_cast ((G.degree_pos_iff_exists_adj x).mpr ⟨y, ha⟩).ne'
-        have hy₀ : (G.degree y : ℝ) ≠ 0 := by
-          exact_mod_cast ((G.degree_pos_iff_exists_adj y).mpr ⟨x, ha.symm⟩).ne'
+        have hx₀ : (0 : ℝ) < G.degree x := Nat.cast_pos.mpr ha.degree_pos_left
+        have hy₀ : (0 : ℝ) < G.degree y := Nat.cast_pos.mpr ha.degree_pos_right
         have hqx : (1 - β * (f x / G.degree x)) ≠ 0 := (hq x).ne'
         dsimp only [q]
         have hd : -(β * f x) + G.degree x ≠ 0 := by
           have he : q x * G.degree x = G.degree x - β * f x := by
             dsimp [q]
             field_simp
-          have hpos := mul_pos (hq x) (by positivity : (0 : ℝ) < G.degree x)
-          linarith only [he, hpos]
-        field_simp [hx₀, hy₀, hqx]
+          linarith only [he, mul_pos (hq x) hx₀]
+        field_simp [hx₀.ne', hy₀.ne', hqx]
         ring_nf
         field_simp [hd]
         ring
@@ -501,8 +465,7 @@ private theorem fixationProbFrom_ge_product (hG : G.Connected) {r β F ε : ℝ}
           (r * cross (fun x y => edgeWeight G x y * f y) T (univ \ T)) * (1 - β) by
           convert hgood using 1; ring)
       exact add_nonneg (mul_nonneg hβp (sub_nonneg.mpr (hterm.trans hb)))
-        (mul_nonneg (mul_nonneg hε (sub_nonneg.mpr hr.le))
-          (sum_nonneg fun x _ => sum_nonneg fun y _ => edgeWeight_nonneg x y))
+        (mul_nonneg (mul_nonneg hε (sub_nonneg.mpr hr.le)) (cross_nonneg edgeWeight_nonneg _ _))
     · have hp' := failureProduct_le_exp hβ
         (fun v => ⟨div_nonneg (hf v).1 (by positivity), hw v⟩) T
       have hF : 0 ≤ F := ((hf (Classical.choice hG.nonempty)).1).trans
@@ -526,8 +489,8 @@ private theorem fixationProbFrom_ge_product (hG : G.Connected) {r β F ε : ℝ}
               (edgeWeight_nonneg x y)
           _ ≤ _ := mul_le_mul_of_nonneg_right hcoeff (edgeWeight_nonneg x y)
       have hpos : 0 ≤ β * p * (r * cross (fun x y => edgeWeight G x y * f y) T (univ \ T)) :=
-        mul_nonneg hβp (mul_nonneg hr₀.le (sum_nonneg fun x _ => sum_nonneg fun y _ =>
-          mul_nonneg (edgeWeight_nonneg x y) (hf y).1))
+        mul_nonneg hβp (mul_nonneg hr₀.le (cross_nonneg
+          (fun x y => mul_nonneg (edgeWeight_nonneg x y) (hf y).1) _ _))
       linarith only [hlower, hpos]
 
 /-! ### Assigning weights on a connected graph -/
@@ -670,24 +633,17 @@ private theorem exists_dense_core (hG : G.Connected) {M : ℝ} (hM : 0 < M)
   have hR : ∀ x ∈ R, t ≤ degreeIn G R x := by
     intro x hx
     let T := R.erase x
-    have hxT : x ∉ T := notMem_erase x R
-    have hRT : insert x T = R := insert_erase hx
-    have hc : R.card = T.card + 1 := by rw [← card_insert_of_notMem hxT, hRT]
+    have hsplit (B : Finset V) :
+        cross (adjacency G) R B = degreeIn G B x + cross (adjacency G) T B :=
+      (add_sum_erase R (degreeIn G B) hx).symm
     have hdecomp : cross (adjacency G) R R = cross (adjacency G) T T + 2 * degreeIn G R x := by
-      have h₁ : cross (adjacency G) R R = degreeIn G R x + cross (adjacency G) T R := by
-        conv_lhs => rw [← hRT]
-        simp only [← hRT, cross, sum_insert hxT, degreeIn]
-      have h₂ : cross (adjacency G) R T = degreeIn G T x + cross (adjacency G) T T := by
-        conv_lhs => rw [← hRT]
-        exact sum_insert hxT
-      have h₃ : degreeIn G R x = degreeIn G T x := by
-        rw [← hRT, degreeIn, sum_insert hxT]
-        simp [adjacency, degreeIn]
-      rw [h₁, cross_symm adjacency_symm T R, h₂, h₃]
+      have hdeg : degreeIn G T x = degreeIn G R x := by
+        simpa [adjacency, degreeIn, T] using sum_erase_add R (adjacency G x) hx
+      rw [hsplit R, cross_symm adjacency_symm T R, hsplit T, hdeg]
       ring
     have hm := hmax T (mem_univ _)
     dsimp only [value] at hm
-    rw [hdecomp, hc, Nat.cast_add, Nat.cast_one] at hm
+    rw [hdecomp, ← card_erase_add_one hx, Nat.cast_add, Nat.cast_one] at hm
     linarith only [hm]
   have hne : R.Nonempty := by
     by_contra! h
@@ -718,14 +674,11 @@ private theorem core_cut_lower {R X : Finset V} (hXR : X ⊆ R) {a : ℝ}
           simp only [degreeIn, sum_div]
           refine sum_le_sum fun y _ => ?_
           by_cases hxy : G.Adj x y
-          · have hx₀ : (0 : ℝ) < G.degree x := by
-              exact_mod_cast (G.degree_pos_iff_exists_adj x).mpr ⟨y, hxy⟩
-            have hy₀ : (0 : ℝ) < G.degree y := by
-              exact_mod_cast (G.degree_pos_iff_exists_adj y).mpr ⟨x, hxy.symm⟩
-            simp only [adjacency, edgeWeight, ite_eq_left hxy, one_div]
-            apply inv_anti₀ (mul_pos hx₀ hy₀)
+          · simp only [adjacency, edgeWeight, ite_eq_left hxy, one_div]
+            apply inv_anti₀ (mul_pos (Nat.cast_pos.mpr hxy.degree_pos_left)
+              (Nat.cast_pos.mpr hxy.degree_pos_right))
             simpa only [pow_two] using
-              mul_le_mul (degree_le_card x) (degree_le_card y) hy₀.le (by positivity)
+              mul_le_mul (degree_le_card x) (degree_le_card y) (by positivity) (by positivity)
           · simp [adjacency, edgeWeight, hxy]
 
 -- An edge leaving a set of small potential either joins nearby layers or belongs to a
@@ -870,13 +823,7 @@ private theorem exists_weights (hG : G.Connected) {l c M d : ℝ}
           exact_mod_cast hG.preconnected.degree_pos_of_nontrivial v
         exact div_le_div_of_nonneg_left (by positivity) hv₀ (degree_le_card v)
   have hsum : ((R \ T).card : ℝ) + ((R ∩ T).card : ℝ) = R.card := by
-    have he : R \ (R ∩ T) = R \ T := by
-      ext v
-      simp only [mem_sdiff, mem_inter]
-      tauto
-    have h := card_sdiff_add_card_eq_card (s := R ∩ T) (t := R) inter_subset_left
-    rw [he] at h
-    exact_mod_cast h
+    exact_mod_cast card_sdiff_add_card_inter R T
   have hscale : a * (l ^ h / n) = l ^ h / (64 * M) := by
     dsimp [a]
     field_simp
@@ -892,13 +839,9 @@ private theorem exists_weights (hG : G.Connected) {l c M d : ℝ}
       rw [hscale]
       exact (hmass S).trans hS
     have hS' : ((S ∩ R).card : ℝ) ≤ 2 * a := by
-      have hsub : S ∩ R ⊆ (R \ T) ∪ (S ∩ (R ∩ T)) := by
-        intro v hv
-        simp only [mem_inter, mem_union, mem_sdiff] at *
-        tauto
-      have hh' : ((S ∩ R).card : ℝ) ≤ (R \ T).card + (S ∩ (R ∩ T)).card := by
-        exact_mod_cast (card_le_card hsub).trans (card_union_le _ _)
-      linarith only [hh', hret, hcard]
+      rw [← inter_assoc] at hcard
+      exact (card_le_sdiff_add_of_inter_subset inter_subset_right Subset.rfl).trans
+        ((add_le_add hret hcard).trans_eq (two_mul a).symm)
     exact weighted_cut_of_layers hl hc hℓ (K := K)
       (by dsimp [K]; field_simp) (hgood S hS')
 
@@ -1053,9 +996,7 @@ private theorem quantitative_fixation (hG : G.Connected) {r M d : ℝ} (hr : 1 <
           _ ≤ _ := Real.exp_le_exp.mpr (by
             nlinarith only [mul_le_mul_of_nonneg_right hβ.2.le (show 0 ≤ M by linarith), hM₂])
       linarith only [hcomp S, hprod', hdecay, mul_le_mul_of_nonneg_left hsub₁ hε]
-    · have hnM : n ≤ Real.exp M := by
-        rw [← Real.exp_log hn]
-        exact Real.exp_le_exp.mpr hlog
+    · have hnM : n ≤ Real.exp M := Real.le_exp_of_log_le hlog
       have herr : ε * potential G univ * n ≤ 1 := by
         calc
           _ ≤ ε * Real.exp M * Real.exp M :=
@@ -1074,11 +1015,7 @@ end Degrees
 open Filter
 
 private theorem natCast_le_two_pow (h : ℕ) : (h : ℝ) ≤ 2 ^ h := by
-  induction h with
-  | zero => norm_num
-  | succ h ih =>
-    rw [Nat.cast_succ, pow_succ]
-    linarith only [ih, one_le_pow₀ (n := h) (by norm_num : (1 : ℝ) ≤ 2)]
+  exact_mod_cast (Nat.lt_two_pow_self (n := h)).le
 
 private theorem parameter_growth {l c : ℝ} (hl : 1 < l) (hc : 0 < c) :
     ∃ A : ℝ, 8192 ≤ A ∧ l ≤ A ∧
@@ -1109,7 +1046,7 @@ private theorem parameter_growth {l c : ℝ} (hl : 1 < l) (hc : 0 < c) :
       rw [he]
       linarith only [ht, htwo]
     _ ≤ (2 * l) ^ h * B ^ h := mul_le_mul_of_nonneg_left
-      (by simpa only [pow_one] using pow_le_pow_right₀ hB hh) (by positivity)
+      (le_self_pow₀ hB (Nat.ne_of_gt hh)) (by positivity)
     _ ≤ _ := by rw [← mul_pow]; exact pow_le_pow_left₀ (by positivity) hA _
 
 -- Use four times the integer part of a small multiple of the cube root of the
@@ -1195,7 +1132,7 @@ private theorem eventually_parameters {l c β : ℝ} (hl : 1 < l) (hc : 0 < c) (
   have hlarge : 6 * M ≤ β * (M ^ 3 / 64) := by
     have h1 : 384 ≤ β * M :=
       (div_le_iff₀ hβ).mp (by linarith only [hβM]) |>.trans_eq (mul_comm _ _)
-    have h2 : M ≤ M ^ 2 := by nlinarith only [mul_nonneg hM₀.le (show 0 ≤ M - 1 by linarith)]
+    have h2 : M ≤ M ^ 2 := le_self_pow₀ (by linarith only [hM₂]) (by decide)
     have h3 := mul_le_mul h1 h2 hM₀.le (by positivity : 0 ≤ β * M)
     nlinarith only [h3]
   let d := (A ^ (5 * h ^ 2))⁻¹
@@ -1205,8 +1142,7 @@ private theorem eventually_parameters {l c β : ℝ} (hl : 1 < l) (hc : 0 < c) (
       have he := (le_div_iff₀ (by positivity : 0 < 4 * z)).mp hk₁
       simpa [h, mul_assoc, mul_comm, mul_left_comm] using he
     have hz' : 6 * Real.log A ≤ z ^ 3 := by
-      have hzz : z ≤ z ^ 3 := by
-        simpa only [pow_one] using (pow_le_pow_right₀ hz (show 1 ≤ 3 by decide))
+      have hzz : z ≤ z ^ 3 := le_self_pow₀ hz (by decide)
       dsimp [z] at hzz ⊢
       linarith only [hzz]
     have h3 := pow_le_pow_left₀ (show 0 ≤ (h : ℝ) * z by positivity) hhY 3
@@ -1229,9 +1165,7 @@ private theorem eventually_parameters {l c β : ℝ} (hl : 1 < l) (hc : 0 < c) (
         mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by linarith : 0 ≤ l) hlA h) (by positivity)
       _ ≤ _ := by
         rw [← pow_add]
-        have he : h ≤ h ^ 3 := by
-          simpa only [pow_one] using (Nat.pow_le_pow_right (by omega : 0 < h)
-            (show 1 ≤ 3 by decide))
+        have he : h ≤ h ^ 3 := Nat.le_self_pow (by decide) h
         exact (pow_le_pow_right₀ hA₁.le (show h + 5 * h ^ 3 ≤ 6 * h ^ 3 by omega)).trans hsize
   have hcore : d ≤ 1 / (16 * M) := by
     rw [one_div]
