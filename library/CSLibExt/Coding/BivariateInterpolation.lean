@@ -252,130 +252,39 @@ theorem exists_bivariate_interpolant_mvPolynomial (F : Type*) [Field F]
       ∀ i, MvPolynomial.eval ![α i, y i] Q = 0 := by
   obtain ⟨Q', hQ0, hQdeg, hQvan⟩ :=
     exists_bivariate_interpolant F n α y k
-  unfold Cslib.CodingTheory.GuruswamiSudan.WeightedDegLE at hQdeg
-  refine ⟨(Polynomial.Bivariate.equivMvPolynomial F) Q', ?_, ?_, ?_⟩
-  · intro hcon
-    apply hQ0
-    exact AlgEquiv.injective _ (hcon.trans (map_zero _).symm)
+  refine ⟨Polynomial.Bivariate.equivMvPolynomial F Q',
+    (map_ne_zero_iff _ (AlgEquiv.injective _)).mpr hQ0, ?_, ?_⟩
   · intro d hd
-    have hmem := MvPolynomial.mem_support_iff.mp hd
-    have hgen : ∀ (p : F[X][X]) (e : Fin 2 →₀ ℕ),
-        ((Polynomial.Bivariate.equivMvPolynomial F) p).coeff e
-        = (p.coeff (e 1)).coeff (e 0) := by
+    have hcoeff : ∀ p : F[X][X],
+        (Polynomial.Bivariate.equivMvPolynomial F p).coeff d
+          = (p.coeff (d 1)).coeff (d 0) := by
       intro p
       induction p using Polynomial.induction_on' with
-      | add p q hp hq =>
-        intro e
-        simp [map_add, hp, hq]
-      | monomial n a =>
-        intro e
+      | add p q hp hq => simp [hp, hq]
+      | monomial j a =>
         induction a using Polynomial.induction_on' with
-        | add p q hp hq =>
-          simp [map_add, hp, hq]
-        | monomial m r =>
-          have houter : (monomial n) ((monomial m) r : F[X])
-              = C ((monomial m) r) * X ^ n := by
-            rw [← Polynomial.C_mul_X_pow_eq_monomial]
-          have hinner : (monomial m) r = C r * X ^ m := by
-            rw [← Polynomial.C_mul_X_pow_eq_monomial]
-          rw [houter, hinner]
-          simp only [map_mul, map_pow,
-            Polynomial.Bivariate.equivMvPolynomial_C_C,
-            Polynomial.Bivariate.equivMvPolynomial_C_X,
-            Polynomial.Bivariate.equivMvPolynomial_X]
-          have hX1 : (MvPolynomial.X (R := F) (1 : Fin 2)) ^ n
-              = MvPolynomial.monomial (Finsupp.single (1 : Fin 2) n)
-                (1 : F) := by
-            have h := MvPolynomial.C_mul_X_pow_eq_monomial (s := (1 : Fin 2))
-              (a := (1 : F)) (n := n)
-            simpa using h
-          have hMv : MvPolynomial.C r * MvPolynomial.X (0 : Fin 2) ^ m
-              * MvPolynomial.X (1 : Fin 2) ^ n
-              = MvPolynomial.monomial
-                (Finsupp.single (0 : Fin 2) m
-                  + Finsupp.single (1 : Fin 2) n) r := by
-            rw [hX1, MvPolynomial.C_mul_X_pow_eq_monomial,
-              MvPolynomial.monomial_mul_monomial, mul_one]
-          rw [hMv, MvPolynomial.coeff_monomial]
-          have hC : Polynomial.C (Polynomial.C r) * Polynomial.C Polynomial.X ^ m
-              = Polynomial.C ((monomial m) r : F[X]) := by
-            rw [hinner, map_mul, map_pow]
-          have hP : Polynomial.C ((monomial m) r : F[X]) * Polynomial.X ^ n
-              = (monomial n) ((monomial m) r : F[X]) := by
-            rw [Polynomial.C_mul_X_pow_eq_monomial]
-          have hRHS : ((Polynomial.C (Polynomial.C r) * Polynomial.C Polynomial.X ^ m
-              * Polynomial.X ^ n).coeff (e 1)).coeff (e 0)
-              = (((monomial n) ((monomial m) r : F[X])).coeff (e 1)).coeff
-                (e 0) := by
-            rw [hC, hP]
-          rw [hRHS, Polynomial.coeff_monomial_apply]
-          have hd0 : (Finsupp.single (0 : Fin 2) m
-              + Finsupp.single (1 : Fin 2) n) 0 = m := by
-            simp
-          have hd1 : (Finsupp.single (0 : Fin 2) m
-              + Finsupp.single (1 : Fin 2) n) 1 = n := by
-            simp
-          by_cases hn : n = e 1
-          · rw [ite_eq_left hn, Polynomial.coeff_monomial_apply]
-            by_cases hm : m = e 0
-            · have heq : Finsupp.single (0 : Fin 2) m
-                  + Finsupp.single (1 : Fin 2) n = e := by
-                ext i
-                fin_cases i
-                · simp [hm]
-                · simp [hn]
-              rw [ite_eq_left heq, ite_eq_left hm]
-            · have hne : Finsupp.single (0 : Fin 2) m
-                  + Finsupp.single (1 : Fin 2) n ≠ e := by
-                intro hcon
-                apply hm
-                rw [← hd0, hcon]
-              rw [ite_eq_right hne, ite_eq_right hm]
-          · rw [ite_eq_right hn, Polynomial.coeff_zero]
-            have hne : Finsupp.single (0 : Fin 2) m
-                + Finsupp.single (1 : Fin 2) n ≠ e := by
-              intro hcon
-              apply hn
-              rw [← hd1, hcon]
-            rw [ite_eq_right hne]
-    have hcoeff : ((Polynomial.Bivariate.equivMvPolynomial F) Q').coeff d
-        = (Q'.coeff (d 1)).coeff (d 0) := hgen Q' d
-    rw [hcoeff] at hmem
-    exact hQdeg (d 1) (d 0) hmem
+        | add p q hp hq => simp [hp, hq]
+        | monomial i r =>
+          have hmonomial :
+              Polynomial.Bivariate.equivMvPolynomial F (monomial j (monomial i r))
+                = MvPolynomial.monomial
+                  (Finsupp.single 0 i + Finsupp.single 1 j) r := by
+            simp [← Polynomial.C_mul_X_pow_eq_monomial,
+              MvPolynomial.X_pow_eq_monomial, MvPolynomial.C_mul_monomial]
+          have hexp : Finsupp.single 0 i + Finsupp.single 1 j = d
+              ↔ i = d 0 ∧ j = d 1 := by
+            simp [Finsupp.ext_iff, Fin.forall_fin_two]
+          simp only [hmonomial, MvPolynomial.coeff_monomial, hexp]
+          by_cases hj : j = d 1 <;> simp [hj, Finsupp.single_apply]
+    exact hQdeg (d 1) (d 0)
+      (hcoeff Q' ▸ MvPolynomial.mem_support_iff.mp hd)
   · intro i
-    have hequiv : (Polynomial.Bivariate.equivMvPolynomial F) Q'
-        = Polynomial.aevalAeval (MvPolynomial.X 0) (MvPolynomial.X 1) Q' :=
-      rfl
-    have heval : MvPolynomial.eval ![α i, y i]
-        ((Polynomial.Bivariate.equivMvPolynomial F) Q')
-        = MvPolynomial.aeval ![α i, y i]
-          ((Polynomial.Bivariate.equivMvPolynomial F) Q' : MvPolynomial (Fin 2) F) := by
-      rw [← MvPolynomial.coe_aeval_eq_eval]
-      rfl
-    rw [heval, hequiv]
-    have hcomp : MvPolynomial.aeval ![α i, y i]
-        (Polynomial.aevalAeval (MvPolynomial.X 0) (MvPolynomial.X 1) Q'
-          : MvPolynomial (Fin 2) F)
-        = Polynomial.aevalAeval (α i) (y i) Q' := by
-      let f : F[X][X] →ₐ[F] F :=
-        (MvPolynomial.aeval ![α i, y i]).comp
-          (Polynomial.aevalAeval (MvPolynomial.X 0) (MvPolynomial.X 1))
-      have hf : f Q' = MvPolynomial.aeval ![α i, y i]
-          (Polynomial.aevalAeval (MvPolynomial.X 0) (MvPolynomial.X 1) Q'
-            : MvPolynomial (Fin 2) F) := rfl
-      have hCX : f (Polynomial.C Polynomial.X) = α i := by
-        simp [f]
-      have hY : f Polynomial.X = y i := by
-        simp [f]
-      have heq : f = Polynomial.aevalAeval (α i) (y i) := by
-        have h := (Polynomial.aevalAevalEquiv F F).right_inv f
-        simp [Polynomial.aevalAevalEquiv, hCX, hY] at h
-        exact h.symm
-      rw [← hf, heq]
-    rw [hcomp]
-    have hcoe := Polynomial.coe_aevalAeval_eq_evalEval (α i) (y i)
-    have hfun := congrFun hcoe Q'
-    rw [hfun]
-    exact hQvan i
+    have hcomp : (MvPolynomial.aeval ![α i, y i]).comp
+        (Polynomial.Bivariate.equivMvPolynomial F).toAlgHom
+          = Polynomial.aevalAeval (α i) (y i) :=
+      (Polynomial.aevalAevalEquiv F F).symm.injective (by simp)
+    have heval := DFunLike.congr_fun hcomp Q'
+    rw [Polynomial.coe_aevalAeval_eq_evalEval] at heval
+    exact heval.trans (hQvan i)
 
 end Cslib.CodingTheory.BivariateInterpolation
