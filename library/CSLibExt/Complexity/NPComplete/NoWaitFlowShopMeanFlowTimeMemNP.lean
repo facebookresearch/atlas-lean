@@ -13,10 +13,10 @@ public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedReads
+import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
@@ -36,7 +36,7 @@ not over binary counters: in particular an empty shop needs no rows, however lar
 namespace MetaMathlibExt.Complexity.NPComplete.NoWaitFlowShopMeanFlowTime
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory NoWaitFlowShopScheduling
-open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolynomialEncoding FrameLoop DecodedReads
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 
 private abbrev Slot := ℕ × ℕ
@@ -69,12 +69,6 @@ private def Valid (q : Input) : Prop :=
 
 private abbrev Word := List Bool
 
-private def Reads {α β : Type} [BitstringEncoding α] [BitstringEncoding β] (f : α → β) : Prop :=
-  ∃ u : Word → Word, IsPolyTime u ∧ ∀ w a, bitDecode w = some a → bitDecode (u w) = some (f a)
-
-private def Tests {α : Type} [BitstringEncoding α] (P : α → Prop) : Prop :=
-  ∃ u : Word → Bool, IsPolyTime u ∧ ∀ w a, bitDecode w = some a → (u w = true ↔ P a)
-
 section Fields
 
 variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
@@ -87,91 +81,6 @@ private theorem pack_decode {x y : Word} {a : α} {b : β} (hx : bitDecode x = s
       | some c, some d => some (c, d)
       | _, _ => none) = _
   rw [undelimit_delimit]; simp [hx, hy]
-
-private theorem left : Reads (Prod.fst : α × β → α) :=
-  ⟨_, polyFirstFrame, fun _ _ h => (decode_pair_fields h).1⟩
-
-private theorem right : Reads (Prod.snd : α × β → β) :=
-  ⟨_, polyAfterFrame, fun _ _ h => (decode_pair_fields h).2⟩
-
-private theorem Reads.fst {f : α → β × γ} (hf : Reads f) : Reads (fun a => (f a).1) := by
-  obtain ⟨_, hu, h⟩ := hf
-  exact ⟨_, hu.comp polyFirstFrame, fun w a hw => (decode_pair_fields (h w a hw)).1⟩
-
-private theorem Reads.snd {f : α → β × γ} (hf : Reads f) : Reads (fun a => (f a).2) := by
-  obtain ⟨_, hu, h⟩ := hf
-  exact ⟨_, hu.comp polyAfterFrame, fun w a hw => (decode_pair_fields (h w a hw)).2⟩
-
-private theorem Reads.pair {f : α → β} {g : α → γ} (hf : Reads f) (hg : Reads g) :
-    Reads (fun a => (f a, g a)) := by
-  obtain ⟨_, hu, h⟩ := hf
-  obtain ⟨_, hv, k⟩ := hg
-  exact ⟨_, polyPack hu hv, fun w a hw => pack_decode (h w a hw) (k w a hw)⟩
-
-private theorem fixed (b : β) : Reads (fun _ : α => b) :=
-  ⟨_, polyConst (bitEncode b), fun _ _ _ => bitDecode_bitEncode b⟩
-
-private theorem Tests.and {P Q : α → Prop} (hp : Tests P) (hq : Tests Q) :
-    Tests fun a => P a ∧ Q a := by
-  obtain ⟨_, hu, h⟩ := hp
-  obtain ⟨_, hv, k⟩ := hq
-  exact ⟨_, IsPolyTime.combine Bool.and hu hv, fun w a hw => by
-    simp only [Bool.and_eq_true, h w a hw, k w a hw]⟩
-
-private theorem Tests.or {P Q : α → Prop} (hp : Tests P) (hq : Tests Q) :
-    Tests fun a => P a ∨ Q a := by
-  obtain ⟨_, hu, h⟩ := hp
-  obtain ⟨_, hv, k⟩ := hq
-  exact ⟨_, IsPolyTime.combine Bool.or hu hv, fun w a hw => by
-    simp only [Bool.or_eq_true, h w a hw, k w a hw]⟩
-
-private theorem Tests.neg {P : α → Prop} (hp : Tests P) : Tests fun a => ¬ P a := by
-  obtain ⟨_, hu, h⟩ := hp
-  exact ⟨_, polyNotB hu, fun w a hw => by simp [← h w a hw]⟩
-
-variable {f g k : α → ℕ}
-
-private theorem Reads.lt (hf : Reads f) (hg : Reads g) : Tests fun a => f a < g a := by
-  obtain ⟨_, hu, h⟩ := hf
-  obtain ⟨_, hv, l⟩ := hg
-  exact ⟨_, polyNatLt hu hv, fun w a hw => by
-    rw [decide_eq_true_eq, Option.some.inj (h w a hw), Option.some.inj (l w a hw)]⟩
-
-private theorem Reads.eq (hf : Reads f) (hg : Reads g) : Tests fun a => f a = g a := by
-  obtain ⟨_, hu, h⟩ := hf
-  obtain ⟨_, hv, l⟩ := hg
-  exact ⟨_, polyNatEq hu hv, fun w a hw => by
-    rw [decide_eq_true_eq, Option.some.inj (h w a hw), Option.some.inj (l w a hw)]⟩
-
-private theorem Reads.le (hf : Reads f) (hg : Reads g) : Tests fun a => f a ≤ g a := by
-  simpa only [not_lt] using (hg.lt hf).neg
-
--- A two-item SUBSET SUM instance, with both items selected.
-private theorem addTest (hf : Reads f) (hg : Reads g) (hk : Reads k) :
-    Tests fun a => f a + g a = k a := by
-  obtain ⟨u, hu, h⟩ := hf
-  obtain ⟨v, hv, l⟩ := hg
-  obtain ⟨t, ht, m⟩ := hk
-  have hn := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
-  have hs := polyPack (ht.comp hn)
-    (polyPack (hu.comp hn) ((hv.comp hn).comp StreamScan.polyDelimit))
-  refine ⟨_, (StreamScan.polyPair hs (polyConst [true, true])).comp
-    Cslib.Complexity.Karp.isPolyTime_ssCheck, fun w a hw => ?_⟩
-  have norm {p : Word} {n : ℕ} (hp : bitDecode p = some n) :
-      Cslib.Complexity.FramedCNF.normalizeNat p = encodeNat n := by
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, Option.some.inj hp]
-  simp only [Function.comp_apply, norm (h w a hw), norm (l w a hw), norm (m w a hw)]
-  have he : delimit (encodeNat (k a)) ++ (delimit (encodeNat (f a)) ++ delimit (encodeNat (g a))) =
-      Cslib.Complexity.Karp.encodeSS [f a, g a] (k a) := by simp [Cslib.Complexity.Karp.encodeSS]
-  rw [he, Cslib.Complexity.Karp.SSVerify.ssCheck_encode]
-  simp [Cslib.Complexity.Karp.SSVerify.pick]
-
-private theorem lengthTest {xs : α → List β} (hx : Reads xs) (hf : Reads f) :
-    Tests fun a => (xs a).length = f a := by
-  obtain ⟨_, hu, h⟩ := hx
-  obtain ⟨_, hv, l⟩ := hf
-  exact ⟨_, polyFrameCountEq hv hu, fun w a hw => by
-    rw [frameCountEq_decode (h w a hw), Option.some.inj (l w a hw), decide_eq_true_eq]⟩
 
 private theorem each {c : α → γ} {xs : α → List β} {P : γ × β → Prop}
     (hc : Reads c) (hx : Reads xs) (hp : Tests P) :
@@ -255,40 +164,42 @@ private theorem stepsTest [Inhabited β] {xs : α → List β} {z : α → β} {
 end Fields
 
 private theorem localTest : Tests Local := by
-  have s : Reads (Prod.snd : List ℕ × Row → Row) := right
-  have t : Reads (Prod.snd : ℕ × Slot → Slot) := right
-  have u : Reads (Prod.fst : Slot × Slot → Slot) := left
-  exact (acrossTest left s.snd.snd.snd (addTest t.fst left t.snd)).and
-    (stepsTest s.snd.snd.snd (s.snd.snd.fst.pair (fixed 0)) (u.snd.eq right.fst))
+  have s : Reads (Prod.snd : List ℕ × Row → Row) := Reads.input.snd
+  have t : Reads (Prod.snd : ℕ × Slot → Slot) := Reads.input.snd
+  have u : Reads (Prod.fst : Slot × Slot → Slot) := Reads.input.fst
+  exact (acrossTest Reads.input.fst s.snd.snd.snd
+      (Tests.eq (Decoded.Reads.add t.fst Reads.input.fst) t.snd)).and
+    (stepsTest s.snd.snd.snd (s.snd.snd.fst.pair (Reads.const 0))
+      (Tests.eq u.snd Reads.input.snd.fst))
 
 private theorem separateTest : Tests Separate := by
-  have a : Reads (Prod.fst : Slot × Slot → Slot) := left
-  have b : Reads (Prod.snd : Slot × Slot → Slot) := right
-  have h : Tests (fun t : Slot × Slot => t.1.1 < t.2.1 → t.1.2 ≤ t.2.1) := by
-    simpa only [imp_iff_not_or] using (a.fst.lt b.fst).neg.or (a.snd.le b.fst)
-  have r : Reads (Prod.fst : Row × Row → Row) := left
-  have s : Reads (Prod.snd : Row × Row → Row) := right
-  exact (r.fst.eq s.fst).or
-    (acrossTest r.snd.snd.snd s.snd.snd.snd ((a.fst.eq b.fst).neg.and h))
+  have a : Reads (Prod.fst : Slot × Slot → Slot) := Reads.input.fst
+  have b : Reads (Prod.snd : Slot × Slot → Slot) := Reads.input.snd
+  have r : Reads (Prod.fst : Row × Row → Row) := Reads.input.fst
+  have s : Reads (Prod.snd : Row × Row → Row) := Reads.input.snd
+  exact (Tests.eq r.fst s.fst).or (acrossTest r.snd.snd.snd s.snd.snd.snd
+    ((Tests.eq a.fst b.fst).neg.and
+      (Decoded.Tests.imp (Tests.lt a.fst b.fst) (Decoded.Reads.le a.snd b.fst))))
 
 private theorem validTest : Tests Valid := by
-  have i : Reads (Prod.fst : Input → NoWaitFlowShopSchedulingInstance) := left
-  have rs : Reads (Prod.snd : Input → List Row) := right
-  have r : Reads (Prod.fst : Row × Row → Row) := left
-  have s : Reads (Prod.snd : Row × Row → Row) := right
+  have i : Reads (Prod.fst : Input → NoWaitFlowShopSchedulingInstance) := Reads.input.fst
+  have rs : Reads (Prod.snd : Input → List Row) := Reads.input.snd
+  have r : Reads (Prod.fst : Row × Row → Row) := Reads.input.fst
+  have s : Reads (Prod.snd : Row × Row → Row) := Reads.input.snd
   have h : Tests fun p : NoWaitFlowShopSchedulingInstance × Row =>
       p.2.2.2.2.length = p.1.1 ∧ p.2.2.1 ≤ p.1.2.2 ∧ ∀ t ∈ p.2.2.2.2, t.2 ≤ p.1.2.2 := by
-    have j : Reads (Prod.fst : NoWaitFlowShopSchedulingInstance × Row → _) := left
-    have b : Reads (Prod.snd : NoWaitFlowShopSchedulingInstance × Row → _) := right
-    have t : Reads (Prod.snd : ℕ × Slot → Slot) := right
-    exact (lengthTest b.snd.snd.snd j.fst).and ((b.snd.fst.le j.snd.snd).and
-      (each j.snd.snd b.snd.snd.snd (t.snd.le left)))
-  have rows : Reads (Prod.fst : List Row × Row → List Row) := left
-  exact ((fixed 0).lt i.fst).and <| ((fixed 0).lt i.snd.snd).and <|
+    have j : Reads (Prod.fst : NoWaitFlowShopSchedulingInstance × Row → _) := Reads.input.fst
+    have b : Reads (Prod.snd : NoWaitFlowShopSchedulingInstance × Row → _) := Reads.input.snd
+    have t : Reads (Prod.snd : ℕ × Slot → Slot) := Reads.input.snd
+    exact Tests.and (Decoded.Reads.lenEq b.snd.snd.snd j.fst)
+      (Tests.and (Decoded.Reads.le b.snd.fst j.snd.snd)
+        (each j.snd.snd b.snd.snd.snd (Decoded.Reads.le t.snd Reads.input.fst)))
+  have rows : Reads (Prod.fst : List Row × Row → List Row) := Reads.input.fst
+  exact (Tests.lt (Reads.const 0) i.fst).and <| (Tests.lt (Reads.const 0) i.snd.snd).and <|
     (each i rs h).and <| (acrossTest i.snd.fst rs localTest).and <|
-    (stepsTest rs (fixed (0, 0, 0, []))
-      ((s.fst.lt r.fst).and (addTest r.snd.snd.fst s.snd.fst r.snd.fst))).and
-    (each rs rs (each right rows separateTest))
+    (stepsTest rs (Reads.const (0, 0, 0, [])) ((Tests.lt s.fst r.fst).and
+      (Tests.eq (Decoded.Reads.add r.snd.snd.fst s.snd.fst) r.snd.fst))).and
+    (each rs rs (each Reads.input.snd rows separateTest))
 
 /-! ### Recovering the schedule -/
 
