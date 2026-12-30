@@ -496,6 +496,47 @@ theorem TrapDecomp.closure_carrier_subset_closedTrap {F : Set plane} (D : TrapDe
       isClosed_le hc1 htop
     exact h1.and (h2.and (h3.and h4))
 
+/-- In a trapezoidal decomposition of an open set `F`, a point of `F` at either vertical
+side of a trapezoid, strictly between its lower and upper lines, lies in an incident wall. -/
+private lemma TrapDecomp.mem_wall_of_mem_closure_verticalSide {F : Set plane} (D : TrapDecomp F)
+    (hF : IsOpen F) (i : Fin D.m) (p : plane) (hp0 : p 0 = (D.trap i).x₂ ∨ p 0 = (D.trap i).x₁)
+    (hbot : (D.trap i).bot (p 0) < p 1) (htop : p 1 < (D.trap i).top (p 0))
+    (hpF : p ∈ F) :
+    ∃ j : Fin D.k, ((D.trap i).HasOnRight (D.wall j) ∨ (D.trap i).HasOnLeft (D.wall j)) ∧
+      p ∈ (D.wall j).carrier := by
+  have hx : p 0 ∈ Set.Icc (D.trap i).x₁ (D.trap i).x₂ := by
+    rcases hp0 with h | h <;> rw [h]
+    · exact ⟨(D.trap i).x₁_lt_x₂.le, le_rfl⟩
+    · exact ⟨le_rfl, (D.trap i).x₁_lt_x₂.le⟩
+  obtain ⟨c, hc, -⟩ := D.existsUnique_cell p hpF
+  cases c with
+  | inl i' =>
+    have hc' : p ∈ (D.trap i').carrier := hc
+    have hne : i ≠ i' := by
+      rintro rfl
+      exact hp0.elim hc'.2.1.ne hc'.1.ne'
+    have hd := D.carrier_disjoint (.inl i) (.inl i') (fun h => hne (Sum.inl_injective h))
+    have hcl := (D.trap i).mem_closure_carrier hx.1 hx.2 hbot htop
+    exact (Set.disjoint_left.mp (hd.closure_left (D.trap i').isOpen_carrier) hcl hc').elim
+  | inr j =>
+    have hw : p ∈ (D.wall j).carrier := hc
+    refine ⟨j, ?_, hw⟩
+    -- A wall extending past either corner would put that corner in the open set.
+    have hinc : p 0 = (D.wall j).x ∧ (D.trap i).bot (p 0) ≤ (D.wall j).y₁ ∧
+        (D.wall j).y₂ ≤ (D.trap i).top (p 0) := by
+      refine ⟨hw.1, le_of_not_gt fun h => ?_, le_of_not_gt fun h => ?_⟩
+      · have hcorner : (!₂[p 0, (D.trap i).bot (p 0)] : plane) ∈ (D.trap i).lowerSide := by
+          simp [VTrap.lowerSide, hx.1, hx.2]
+        exact Set.disjoint_left.mp (D.lowerSide_disjoint hF i) hcorner
+          (D.wall_carrier_subset j ⟨hw.1, h, hbot.trans hw.2.2⟩)
+      · have hcorner : (!₂[p 0, (D.trap i).top (p 0)] : plane) ∈ (D.trap i).upperSide := by
+          simp [VTrap.upperSide, hx.1, hx.2]
+        exact Set.disjoint_left.mp (D.upperSide_disjoint hF i) hcorner
+          (D.wall_carrier_subset j ⟨hw.1, hw.2.1.trans htop, h⟩)
+    rcases hp0 with h | h <;> rw [h] at hinc
+    · exact Or.inl hinc
+    · exact Or.inr hinc
+
 /-- A point of `F` on the open right side of a trapezoid lies in an incident wall.
 LaValle, Planning Algorithms, Sec. 6.2.2. -/
 theorem TrapDecomp.mem_wall_of_mem_closure_rightSide {F : Set plane} (D : TrapDecomp F)
@@ -504,86 +545,7 @@ theorem TrapDecomp.mem_wall_of_mem_closure_rightSide {F : Set plane} (D : TrapDe
     (hpF : p ∈ F) :
     ∃ j : Fin D.k, ((D.trap i).HasOnRight (D.wall j) ∨ (D.trap i).HasOnLeft (D.wall j)) ∧
       p ∈ (D.wall j).carrier := by
-  have hclos := (D.trap i).mem_closure_carrier
-    (by rw [hp0]; exact (D.trap i).x₁_lt_x₂.le) hp0.le hbot htop
-  rw [hp0] at hbot htop
-  obtain ⟨c, hc, -⟩ := D.existsUnique_cell p hpF
-  cases c with
-  | inl i' =>
-    have hc' : p ∈ (D.trap i').carrier := hc
-    exfalso
-    obtain ⟨r, hr_mem_i', hr_mem_i⟩ :=
-      mem_closure_iff.mp hclos _ (D.trap i').isOpen_carrier hc'
-    by_cases heq : i' = i
-    · subst heq
-      simp only [VTrap.carrier] at hc'
-      obtain ⟨_, hpx2', _, _⟩ := hc'
-      linarith
-    · have hne : (Sum.inl i : D.Cell) ≠ Sum.inl i' := by
-        intro h
-        simp only [Sum.inl.injEq] at h
-        exact heq h.symm
-      have hd := D.carrier_disjoint (Sum.inl i) (Sum.inl i') hne
-      exact (Set.disjoint_left.mp hd hr_mem_i) hr_mem_i'
-  | inr j =>
-    have hcmem : p ∈ (D.wall j).carrier := hc
-    have hc' : p ∈ (D.wall j).carrier := hc
-    simp only [VSeg.carrier] at hc'
-    obtain ⟨hq0, hqy1, hqy2⟩ := hc'
-    have hwx : (D.wall j).x = (D.trap i).x₂ := by
-      rw [← hq0]
-      exact hp0
-    have hlow : (D.trap i).bot ((D.trap i).x₂) ≤ (D.wall j).y₁ := by
-      by_contra hcon
-      have hcon : (D.wall j).y₁ < (D.trap i).bot ((D.trap i).x₂) := lt_of_not_ge hcon
-      have hcorner_wall : (!₂[(D.trap i).x₂, (D.trap i).bot ((D.trap i).x₂)] : plane) ∈
-          (D.wall j).carrier := by
-        simp only [VSeg.carrier]
-        refine ⟨?_, ?_, ?_⟩
-        · simp only [Matrix.cons_val_zero]
-          exact hwx.symm
-        · simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-          exact hcon
-        · simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-          linarith
-      have hcorner_side : (!₂[(D.trap i).x₂, (D.trap i).bot ((D.trap i).x₂)] : plane) ∈
-          (D.trap i).lowerSide := by
-        simp only [VTrap.lowerSide]
-        refine ⟨?_, ?_, ?_⟩
-        · simp only [Matrix.cons_val_zero]
-          exact le_of_lt (D.trap i).x₁_lt_x₂
-        · simp only [Matrix.cons_val_zero]
-          exact le_rfl
-        · simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-      have hcornerF : (!₂[(D.trap i).x₂, (D.trap i).bot ((D.trap i).x₂)] : plane) ∈ F :=
-        D.wall_carrier_subset j hcorner_wall
-      exact (Set.disjoint_left.mp (D.lowerSide_disjoint hF i) hcorner_side) hcornerF
-    have hhigh : (D.wall j).y₂ ≤ (D.trap i).top ((D.trap i).x₂) := by
-      by_contra hcon
-      have hcon : (D.trap i).top ((D.trap i).x₂) < (D.wall j).y₂ := lt_of_not_ge hcon
-      have hcorner_wall : (!₂[(D.trap i).x₂, (D.trap i).top ((D.trap i).x₂)] : plane) ∈
-          (D.wall j).carrier := by
-        simp only [VSeg.carrier]
-        refine ⟨?_, ?_, ?_⟩
-        · simp only [Matrix.cons_val_zero]
-          exact hwx.symm
-        · simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-          linarith
-        · simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-          exact hcon
-      have hcorner_side : (!₂[(D.trap i).x₂, (D.trap i).top ((D.trap i).x₂)] : plane) ∈
-          (D.trap i).upperSide := by
-        simp only [VTrap.upperSide]
-        refine ⟨?_, ?_, ?_⟩
-        · simp only [Matrix.cons_val_zero]
-          exact le_of_lt (D.trap i).x₁_lt_x₂
-        · simp only [Matrix.cons_val_zero]
-          exact le_rfl
-        · simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-      have hcornerF : (!₂[(D.trap i).x₂, (D.trap i).top ((D.trap i).x₂)] : plane) ∈ F :=
-        D.wall_carrier_subset j hcorner_wall
-      exact (Set.disjoint_left.mp (D.upperSide_disjoint hF i) hcorner_side) hcornerF
-    exact ⟨j, Or.inl ⟨hwx.symm, hlow, hhigh⟩, hcmem⟩
+  exact D.mem_wall_of_mem_closure_verticalSide hF i p (Or.inl hp0) hbot htop hpF
 
 /-- A point of `F` on the open left side of a trapezoid lies in an incident wall.
 LaValle, Planning Algorithms, Sec. 6.2.2. -/
@@ -593,143 +555,25 @@ theorem TrapDecomp.mem_wall_of_mem_closure_leftSide {F : Set plane} (D : TrapDec
     (hpF : p ∈ F) :
     ∃ j : Fin D.k, ((D.trap i).HasOnRight (D.wall j) ∨ (D.trap i).HasOnLeft (D.wall j)) ∧
       p ∈ (D.wall j).carrier := by
-  have hclos := (D.trap i).mem_closure_carrier
-    hp0.ge (by rw [hp0]; exact (D.trap i).x₁_lt_x₂.le) hbot htop
-  rw [hp0] at hbot htop
-  obtain ⟨c, hc, -⟩ := D.existsUnique_cell p hpF
-  cases c with
-  | inl i' =>
-    have hc' : p ∈ (D.trap i').carrier := hc
-    exfalso
-    obtain ⟨r, hr_mem_i', hr_mem_i⟩ :=
-      mem_closure_iff.mp hclos _ (D.trap i').isOpen_carrier hc'
-    by_cases heq : i' = i
-    · subst heq
-      simp only [VTrap.carrier] at hc'
-      obtain ⟨hpx1', _, _, _⟩ := hc'
-      linarith
-    · have hne : (Sum.inl i : D.Cell) ≠ Sum.inl i' := by
-        intro h
-        simp only [Sum.inl.injEq] at h
-        exact heq h.symm
-      have hd := D.carrier_disjoint (Sum.inl i) (Sum.inl i') hne
-      exact (Set.disjoint_left.mp hd hr_mem_i) hr_mem_i'
-  | inr j =>
-    have hcmem : p ∈ (D.wall j).carrier := hc
-    have hc' : p ∈ (D.wall j).carrier := hc
-    simp only [VSeg.carrier] at hc'
-    obtain ⟨hq0, hqy1, hqy2⟩ := hc'
-    have hwx : (D.wall j).x = (D.trap i).x₁ := by
-      rw [← hq0]
-      exact hp0
-    have hlow : (D.trap i).bot ((D.trap i).x₁) ≤ (D.wall j).y₁ := by
-      by_contra hcon
-      have hcon : (D.wall j).y₁ < (D.trap i).bot ((D.trap i).x₁) := lt_of_not_ge hcon
-      have hcorner_wall : (!₂[(D.trap i).x₁, (D.trap i).bot ((D.trap i).x₁)] : plane) ∈
-          (D.wall j).carrier := by
-        simp only [VSeg.carrier]
-        refine ⟨?_, ?_, ?_⟩
-        · simp only [Matrix.cons_val_zero]
-          exact hwx.symm
-        · simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-          exact hcon
-        · simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-          linarith
-      have hcorner_side : (!₂[(D.trap i).x₁, (D.trap i).bot ((D.trap i).x₁)] : plane) ∈
-          (D.trap i).lowerSide := by
-        simp only [VTrap.lowerSide]
-        refine ⟨?_, ?_, ?_⟩
-        · simp only [Matrix.cons_val_zero]
-          exact le_rfl
-        · simp only [Matrix.cons_val_zero]
-          exact le_of_lt (D.trap i).x₁_lt_x₂
-        · simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-      have hcornerF : (!₂[(D.trap i).x₁, (D.trap i).bot ((D.trap i).x₁)] : plane) ∈ F :=
-        D.wall_carrier_subset j hcorner_wall
-      exact (Set.disjoint_left.mp (D.lowerSide_disjoint hF i) hcorner_side) hcornerF
-    have hhigh : (D.wall j).y₂ ≤ (D.trap i).top ((D.trap i).x₁) := by
-      by_contra hcon
-      have hcon : (D.trap i).top ((D.trap i).x₁) < (D.wall j).y₂ := lt_of_not_ge hcon
-      have hcorner_wall : (!₂[(D.trap i).x₁, (D.trap i).top ((D.trap i).x₁)] : plane) ∈
-          (D.wall j).carrier := by
-        simp only [VSeg.carrier]
-        refine ⟨?_, ?_, ?_⟩
-        · simp only [Matrix.cons_val_zero]
-          exact hwx.symm
-        · simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-          linarith
-        · simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-          exact hcon
-      have hcorner_side : (!₂[(D.trap i).x₁, (D.trap i).top ((D.trap i).x₁)] : plane) ∈
-          (D.trap i).upperSide := by
-        simp only [VTrap.upperSide]
-        refine ⟨?_, ?_, ?_⟩
-        · simp only [Matrix.cons_val_zero]
-          exact le_rfl
-        · simp only [Matrix.cons_val_zero]
-          exact le_of_lt (D.trap i).x₁_lt_x₂
-        · simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-      have hcornerF : (!₂[(D.trap i).x₁, (D.trap i).top ((D.trap i).x₁)] : plane) ∈ F :=
-        D.wall_carrier_subset j hcorner_wall
-      exact (Set.disjoint_left.mp (D.upperSide_disjoint hF i) hcorner_side) hcornerF
-    exact ⟨j, Or.inr ⟨hwx.symm, hlow, hhigh⟩, hcmem⟩
+  exact D.mem_wall_of_mem_closure_verticalSide hF i p (Or.inr hp0) hbot htop hpF
 
 theorem TrapDecomp.closure_carrier_inter_subset {F : Set plane} (D : TrapDecomp F)
     (hF : IsOpen F) (i : Fin D.m) :
     closure (D.trap i).carrier ∩ F ⊆ (D.trap i).carrier ∪
       ⋃ (j : Fin D.k) (_ : (D.trap i).HasOnRight (D.wall j) ∨ (D.trap i).HasOnLeft (D.wall j)),
         (D.wall j).carrier := by
-  intro p hp
-  simp only [Set.mem_inter_iff, Set.mem_union] at hp ⊢
-  obtain ⟨hpclo, hpF⟩ := hp
-  have hmem := D.closure_carrier_subset_closedTrap i hpclo
-  simp only [Set.mem_ofPred_eq] at hmem
-  obtain ⟨hpx1, hpx2, hpbot, hptop⟩ := hmem
-  rcases lt_or_ge (D.trap i).x₁ (p 0) with hx1lt | hx1le
-  · rcases lt_or_ge (p 0) (D.trap i).x₂ with hx2lt | hx2le
-    · rcases lt_or_ge ((D.trap i).bot (p 0)) (p 1) with hyblt | hyble
-      · rcases lt_or_ge (p 1) ((D.trap i).top (p 0)) with hytlt | hytle
-        · exact Or.inl ⟨hx1lt, hx2lt, hyblt, hytlt⟩
-        · exfalso
-          have heq : p 1 = (D.trap i).top (p 0) := le_antisymm hptop hytle
-          have hside : p ∈ (D.trap i).upperSide := ⟨hpx1, hpx2, heq⟩
-          exact (Set.disjoint_left.mp (D.upperSide_disjoint hF i) hside) hpF
-      · exfalso
-        have heq : p 1 = (D.trap i).bot (p 0) := le_antisymm hyble hpbot
-        have hside : p ∈ (D.trap i).lowerSide := ⟨hpx1, hpx2, heq⟩
-        exact (Set.disjoint_left.mp (D.lowerSide_disjoint hF i) hside) hpF
-    · have hp0 : p 0 = (D.trap i).x₂ := le_antisymm hpx2 hx2le
-      rcases lt_or_ge ((D.trap i).bot (p 0)) (p 1) with hyblt | hyble
-      · rcases lt_or_ge (p 1) ((D.trap i).top (p 0)) with hytlt | hytle
-        · right
-          simp only [Set.mem_iUnion]
-          obtain ⟨j, hj, hmem⟩ :=
-            D.mem_wall_of_mem_closure_rightSide hF i p hp0 hyblt hytlt hpF
-          exact ⟨j, hj, hmem⟩
-        · exfalso
-          have heq : p 1 = (D.trap i).top (p 0) := le_antisymm hptop hytle
-          have hside : p ∈ (D.trap i).upperSide := ⟨hpx1, hpx2, heq⟩
-          exact (Set.disjoint_left.mp (D.upperSide_disjoint hF i) hside) hpF
-      · exfalso
-        have heq : p 1 = (D.trap i).bot (p 0) := le_antisymm hyble hpbot
-        have hside : p ∈ (D.trap i).lowerSide := ⟨hpx1, hpx2, heq⟩
-        exact (Set.disjoint_left.mp (D.lowerSide_disjoint hF i) hside) hpF
-  · have hp0 : p 0 = (D.trap i).x₁ := le_antisymm hx1le hpx1
-    rcases lt_or_ge ((D.trap i).bot (p 0)) (p 1) with hyblt | hyble
-    · rcases lt_or_ge (p 1) ((D.trap i).top (p 0)) with hytlt | hytle
-      · right
-        simp only [Set.mem_iUnion]
-        obtain ⟨j, hj, hmem⟩ :=
-          D.mem_wall_of_mem_closure_leftSide hF i p hp0 hyblt hytlt hpF
-        exact ⟨j, hj, hmem⟩
-      · exfalso
-        have heq : p 1 = (D.trap i).top (p 0) := le_antisymm hptop hytle
-        have hside : p ∈ (D.trap i).upperSide := ⟨hpx1, hpx2, heq⟩
-        exact (Set.disjoint_left.mp (D.upperSide_disjoint hF i) hside) hpF
-    · exfalso
-      have heq : p 1 = (D.trap i).bot (p 0) := le_antisymm hyble hpbot
-      have hside : p ∈ (D.trap i).lowerSide := ⟨hpx1, hpx2, heq⟩
-      exact (Set.disjoint_left.mp (D.lowerSide_disjoint hF i) hside) hpF
+  rintro p ⟨hcl, hpF⟩
+  obtain ⟨hx₁, hx₂, hbot, htop⟩ := D.closure_carrier_subset_closedTrap i hcl
+  have hb := hbot.lt_of_ne fun h =>
+    Set.disjoint_left.mp (D.lowerSide_disjoint hF i) ⟨hx₁, hx₂, h.symm⟩ hpF
+  have ht := htop.lt_of_ne fun h =>
+    Set.disjoint_left.mp (D.upperSide_disjoint hF i) ⟨hx₁, hx₂, h⟩ hpF
+  by_cases hx : p 0 = (D.trap i).x₂ ∨ p 0 = (D.trap i).x₁
+  · right
+    simpa only [Set.mem_iUnion, exists_prop] using
+      D.mem_wall_of_mem_closure_verticalSide hF i p hx hb ht hpF
+  · exact Or.inl ⟨hx₁.lt_of_ne (fun h => hx (Or.inr h.symm)),
+      hx₂.lt_of_ne (fun h => hx (Or.inl h)), hb, ht⟩
 
 /-- Neither endpoint of a wall can lie in a cell: its open vertical section
 would have to meet the wall. -/
@@ -1056,108 +900,38 @@ theorem TrapDecomp.wall_neighborhood {F : Set plane} (D : TrapDecomp F)
     ∃ U ∈ 𝓝 p, U ⊆ (D.wall j).carrier ∪
       ⋃ (i : Fin D.m) (_ : (D.trap i).HasOnRight (D.wall j) ∨ (D.trap i).HasOnLeft (D.wall j)),
         (D.trap i).carrier := by
-  classical
-  have px : p 0 = (D.wall j).x := hp.1
-  have hy₁ : (D.wall j).y₁ < p 1 := hp.2.1
-  have hy₂ : p 1 < (D.wall j).y₂ := hp.2.2
-  have hpF : p ∈ F := D.wall_carrier_subset j hp
-  have hFev : ∀ᶠ r in 𝓝 p, r ∈ F :=
-    Filter.eventually_of_mem (hF.mem_nhds hpF) (fun r hr => hr)
-  have htrap : ∀ᶠ r in 𝓝 p, ∀ i : Fin D.m,
-      r ∈ (D.trap i).carrier →
-        (D.trap i).HasOnRight (D.wall j) ∨ (D.trap i).HasOnLeft (D.wall j) := by
-    apply Filter.eventually_all.mpr
-    intro i
-    by_cases hinc : (D.trap i).HasOnRight (D.wall j) ∨ (D.trap i).HasOnLeft (D.wall j)
-    · exact Filter.Eventually.of_forall (fun r _ => hinc)
-    · have hnot : p ∉ closure (D.trap i).carrier :=
-        fun hcl => hinc (D.incident_of_mem_closure hF hp hcl)
-      have hcompl : (closure (D.trap i).carrier)ᶜ ∈ 𝓝 p :=
-        IsClosed.compl_mem_nhds isClosed_closure hnot
-      exact (Filter.eventually_of_mem hcompl (fun r hr => hr)).mono
-        (fun r hr hmem => by rw [Set.mem_compl_iff] at hr; exact (hr (subset_closure hmem)).elim)
-  have hwall : ∀ᶠ r in 𝓝 p, ∀ j' : Fin D.k, r ∈ (D.wall j').carrier → j' = j := by
-    apply Filter.eventually_all.mpr
-    intro j'
-    by_cases hjj : j' = j
-    · rw [hjj]
-      exact Filter.Eventually.of_forall (fun r _ => rfl)
-    · by_cases hxx : (D.wall j).x = (D.wall j').x
-      · have hdisj := D.carrier_disjoint (Sum.inr j') (Sum.inr j)
-          (fun h => hjj (Sum.inr_injective h))
-        rw [Set.disjoint_left] at hdisj
-        rcases lt_or_ge (p 1) (D.wall j').y₁ with hlt | hle
-        · have hη : (0 : ℝ) < (D.wall j').y₁ - p 1 := by linarith [hlt]
-          have hballmem : Metric.ball p ((D.wall j').y₁ - p 1) ∈ 𝓝 p :=
-            Metric.ball_mem_nhds p hη
-          apply Filter.eventually_of_mem hballmem
-          intro r hrball hrmem
-          exfalso
-          obtain ⟨-, hrlo, -⟩ := hrmem
-          have hdist : dist r p < (D.wall j').y₁ - p 1 := Metric.mem_ball.mp hrball
-          have hcoord := abs_coord_sub_le_dist r p 1
-          have hle2 : r 1 - p 1 ≤ |r 1 - p 1| := le_abs_self _
-          linarith [hdist, hcoord, hle2, hrlo]
-        · have hle' : (D.wall j').y₁ ≤ p 1 := hle
-          rcases le_or_gt (p 1) (D.wall j').y₂ with hle2 | hgt2
-          · exfalso
-            rcases eq_or_lt_of_le hle' with heq | hlt'
-            · have hp_eq : p = !₂[(D.wall j').x, (D.wall j').y₁] := by
-                rw [mkPoint_eq_self p, px, hxx, ← heq]
-              have hne := D.wall_lower_endpoint_not_mem j'
-              rw [← hp_eq] at hne
-              exact hne hpF
-            · rcases eq_or_lt_of_le hle2 with heq2 | hlt2'
-              · have hp_eq : p = !₂[(D.wall j').x, (D.wall j').y₂] := by
-                  rw [mkPoint_eq_self p, px, hxx, heq2]
-                have hne := D.wall_upper_endpoint_not_mem j'
-                rw [← hp_eq] at hne
-                exact hne hpF
-              · have hmem' : p ∈ (D.wall j').carrier := ⟨by rw [px, hxx], hlt', hlt2'⟩
-                exact hdisj hmem' hp
-          · have hη : (0 : ℝ) < p 1 - (D.wall j').y₂ := by linarith [hgt2]
-            have hballmem : Metric.ball p (p 1 - (D.wall j').y₂) ∈ 𝓝 p :=
-              Metric.ball_mem_nhds p hη
-            apply Filter.eventually_of_mem hballmem
-            intro r hrball hrmem
-            exfalso
-            obtain ⟨-, -, hrhi⟩ := hrmem
-            have hdist : dist r p < p 1 - (D.wall j').y₂ := Metric.mem_ball.mp hrball
-            have hcoord := abs_coord_sub_le_dist r p 1
-            have hle2 : -(r 1 - p 1) ≤ |r 1 - p 1| := neg_le_abs _
-            linarith [hdist, hcoord, hle2, hrhi]
-      · have hη : (0 : ℝ) < |(D.wall j).x - (D.wall j').x| :=
-          abs_pos.mpr (sub_ne_zero.mpr hxx)
-        have hballmem : Metric.ball p |(D.wall j).x - (D.wall j').x| ∈ 𝓝 p :=
-          Metric.ball_mem_nhds p hη
-        apply Filter.eventually_of_mem hballmem
-        intro r hrball hrmem
-        exfalso
-        obtain ⟨hrx, -, -⟩ := hrmem
-        have hdist : dist r p < |(D.wall j).x - (D.wall j').x| := Metric.mem_ball.mp hrball
-        have hcoord := abs_coord_sub_le_dist r p 0
-        have habs : |r 0 - p 0| = |(D.wall j).x - (D.wall j').x| := by
-          rw [hrx, px, abs_sub_comm]
-        linarith [hdist, hcoord, habs]
-  have hkey : ∀ᶠ r in 𝓝 p, r ∈ F ∧
-      (∀ i : Fin D.m, r ∈ (D.trap i).carrier →
-        (D.trap i).HasOnRight (D.wall j) ∨ (D.trap i).HasOnLeft (D.wall j)) ∧
-      (∀ j' : Fin D.k, r ∈ (D.wall j').carrier → j' = j) :=
-    ((hFev.and htrap).and hwall).mono (fun r hr => ⟨hr.1.1, hr.1.2, hr.2⟩)
-  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.mp hkey
-  refine ⟨Metric.ball p ε, Metric.ball_mem_nhds p hε, ?_⟩
-  intro r hr
-  have hdist : dist r p < ε := Metric.mem_ball.mp hr
-  obtain ⟨hrF, htr, hwl⟩ := hball hdist
-  obtain ⟨c, hc, -⟩ := D.existsUnique_cell r hrF
+  have hpF := D.wall_carrier_subset j hp
+  -- Finiteness lets us avoid every cell whose closure misses p at once.
+  have hnear : ∀ᶠ r in 𝓝 p, ∀ c : Fin D.m ⊕ Fin D.k,
+      r ∈ D.carrier c → p ∈ closure (D.carrier c) :=
+    Filter.eventually_all.mpr fun _ =>
+      Filter.eventually_imp_distrib_right.mpr mem_closure_iff_frequently.mpr
+  refine ⟨_, ?_, Set.Subset.rfl⟩
+  filter_upwards [hF.mem_nhds hpF, hnear] with r hr h
+  obtain ⟨c, hc, -⟩ := D.existsUnique_cell r hr
+  have hcl := h c hc
   cases c with
   | inl i =>
-      have hinc := htr i hc
-      exact Or.inr (Set.mem_iUnion.mpr ⟨i, Set.mem_iUnion.mpr ⟨hinc, hc⟩⟩)
+    have hinc := D.incident_of_mem_closure hF (i := i) hp hcl
+    exact Or.inr (Set.mem_iUnion.mpr ⟨i, Set.mem_iUnion.mpr ⟨hinc, hc⟩⟩)
   | inr j' =>
-      have hjj : j' = j := hwl j' hc
-      rw [hjj] at hc
-      exact Or.inl hc
+    have hclosed : IsClosed {q : plane | q 0 = (D.wall j').x ∧
+        q 1 ∈ Set.Icc (D.wall j').y₁ (D.wall j').y₂} :=
+      (isClosed_eq (PiLp.continuous_apply 2 _ 0) continuous_const).and
+        (isClosed_Icc.preimage (PiLp.continuous_apply 2 _ 1))
+    obtain ⟨hx, hlo, hhi⟩ := closure_minimal (s := (D.wall j').carrier)
+      (by intro q hq; exact ⟨hq.1, hq.2.1.le, hq.2.2.le⟩) hclosed hcl
+    have hne : p 1 ∉ ({(D.wall j').y₁, (D.wall j').y₂} : Set ℝ) := by
+      intro hy
+      apply D.wall_endpoint_not_mem j' hy
+      rwa [mkPoint_eq_self p, hx] at hpF
+    have hp' : p ∈ (D.wall j').carrier :=
+      ⟨hx, hlo.lt_of_ne fun e => hne (Or.inl e.symm), hhi.lt_of_ne fun e => hne (Or.inr e)⟩
+    have heq : j' = j := by
+      apply Sum.inr_injective (α := Fin D.m)
+      exact (D.existsUnique_cell p hpF).unique hp' hp
+    subst j'
+    exact Or.inl hc
 
 end VerticalCells
 
