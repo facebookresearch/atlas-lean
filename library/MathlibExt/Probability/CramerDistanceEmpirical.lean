@@ -46,14 +46,6 @@ namespace MathlibExt.Probability.CramerDistance
 
 /-! ### The Cramér distance -/
 
--- The squared Cramér distance as the integral of the squared difference of the distribution
--- functions.
-private theorem cramerDistance_sq (ν₁ ν₂ : ProbabilityMeasure ℝ) :
-    cramerDistance ν₁ ν₂ ^ 2 =
-      ∫⁻ t, ENNReal.ofReal ((cdf (ν₁ : Measure ℝ) t - cdf (ν₂ : Measure ℝ) t) ^ 2) := by
-  rw [cramerDistance_eq_lintegral, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
-  norm_num
-
 -- The distribution function of an empirical law.
 private theorem cdf_empirical {m : ℕ} (x : Fin m → ℝ) {ν : ProbabilityMeasure ℝ}
     (hν : (ν : Measure ℝ) = (m : ℝ≥0∞)⁻¹ • ∑ i, Measure.dirac (x i)) (t : ℝ) :
