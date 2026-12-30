@@ -30,14 +30,16 @@ Here $D_x^k$ denotes any spatial partial derivative of total order $k$, an order
 
 ## Proof depends on
 
-- [Interior smoothness of a classical heat solution on a cylinder](interior-smoothness-of-classical-heat-solutions-on-a-cylinder.md)
+- [Interior smoothness of a classical heat solution on a cylinder](interior-smoothness-of-classical-heat-solutions-on-a-cylinder.md), below the top time; at the top time the next two pages give the derivatives from below
+- [Localized heat-kernel representation of a classical solution](localized-heat-kernel-representation.md), on the unit cylinder after rescaling
+- [Uniform bounds for the differentiated localized heat kernel](uniform-bounds-for-the-differentiated-localized-heat-kernel.md), on the half cylinder, including the top time
 - [Fundamental solution of the heat equation](../heat-kernel.md)
 - [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
 - [Changing variables for a nonnegative integrand](../../../../real-functions/multivariable-calculus/integration-in-several-variables/the-jacobian-change-of-variables-formula/changing-variables-for-a-nonnegative-integrand.md): the space-time change of variables in the parabolic rescaling.
 
 ## Expansion
 
-Attach the localized integral formula on the unit cylinder and the uniform bounds on its differentiated kernel on the half cylinder, including the top time. Use parabolic rescaling to recover the radius dependence.
+The localized integral formula and the uniform bounds on its differentiated kernel, including the top time, have pages, listed above; parabolic rescaling recovers the radius dependence.
 
 - Check the hypotheses and the radius dependence of the estimate against the cited notes, including the convention for derivatives at the top time.
 

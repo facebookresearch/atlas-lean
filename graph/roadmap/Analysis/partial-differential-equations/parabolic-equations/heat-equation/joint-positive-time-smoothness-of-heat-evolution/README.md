@@ -12,6 +12,7 @@
 - [Spatial integration by parts in the heat cutoff term](integration-by-parts-in-the-heat-cutoff-term.md)
 - [Localized heat-kernel representation of a classical solution](localized-heat-kernel-representation.md)
 - [Interior smoothness of a classical heat solution on a cylinder](interior-smoothness-of-classical-heat-solutions-on-a-cylinder.md)
+- [Uniform bounds for the differentiated localized heat kernel](uniform-bounds-for-the-differentiated-localized-heat-kernel.md)
 
 ## Spatial analyticity at positive time
 
