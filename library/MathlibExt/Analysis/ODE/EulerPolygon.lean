@@ -65,7 +65,6 @@ the polygon is the page's $P_h$, and `eulerPolygon_start`, `eulerPolygon_mesh` a
 
 * [G. Teschl, *Ordinary Differential Equations and Dynamical Systems* (§2.7, (2.69) and the
   interpolation immediately following it, p. 54; §2.2, (2.10), p. 36)][teschl2012ode]
-  (not read; unverified)
 -/
 
 @[expose] public section
@@ -82,8 +81,7 @@ $y_0 = z$ and $y_{j+1} = y_j + h f(t_j, y_j)$: the values $P_h(t_j)$ of the Eule
 mesh points.
 
 Source: [G. Teschl, *Ordinary Differential Equations and Dynamical Systems* (§2.7, (2.69) and the
-interpolation immediately following it, p. 54; §2.2, (2.10), p. 36)][teschl2012ode] (not read;
-unverified). -/
+interpolation immediately following it, p. 54; §2.2, (2.10), p. 36)][teschl2012ode]. -/
 noncomputable def eulerMeshValue (f : ℝ → E n → E n) (a : ℝ) (z : E n) (h : ℝ) : ℕ → E n
   | 0 => z
   | j + 1 => eulerMeshValue f a z h j + h • f (a + j * h) (eulerMeshValue f a z h j)
@@ -102,8 +100,7 @@ and only on its domain, so its values elsewhere are a convention outside the pag
 $t < a$, for instance, it continues the first segment backwards, $P_h(t) = z + (t - a) f(a, z)$.
 
 Source: [G. Teschl, *Ordinary Differential Equations and Dynamical Systems* (§2.7, (2.69) and the
-interpolation immediately following it, p. 54; §2.2, (2.10), p. 36)][teschl2012ode] (not read;
-unverified). -/
+interpolation immediately following it, p. 54; §2.2, (2.10), p. 36)][teschl2012ode]. -/
 noncomputable def eulerPolygon (f : ℝ → E n → E n) (a : ℝ) (z : E n) (h t : ℝ) : E n :=
   eulerMeshValue f a z h ⌊(t - a) / h⌋₊ +
     (t - (a + ⌊(t - a) / h⌋₊ * h)) •
@@ -119,8 +116,7 @@ point it reaches in $D$, and stops at the first mesh point outside $D$, if there
 empty when $(a, z) \notin D$ or $h < 0$, and it is $\{a\}$ when $h = 0$ and $(a, z) \in D$.
 
 Source: [G. Teschl, *Ordinary Differential Equations and Dynamical Systems* (§2.7, (2.69) and the
-interpolation immediately following it, p. 54; §2.2, (2.10), p. 36)][teschl2012ode] (not read;
-unverified). -/
+interpolation immediately following it, p. 54; §2.2, (2.10), p. 36)][teschl2012ode]. -/
 def eulerPolygonDomain (f : ℝ → E n → E n) (D : Set (ℝ × E n)) (a : ℝ) (z : E n) (h : ℝ) :
     Set ℝ :=
   {t | ∃ j : ℕ, (∀ k ≤ j, (a + k * h, eulerMeshValue f a z h k) ∈ D) ∧
@@ -131,8 +127,8 @@ $\mathbb{R} \times \mathbb{R}^n$, initial data $(a, z)$ and a step size $h$, the
 satisfies $P_h(a) = z$.
 
 Source: [G. Teschl, *Ordinary Differential Equations and Dynamical Systems* (§2.7, (2.69) and the
-interpolation immediately following it, p. 54; §2.2, (2.10), p. 36)][teschl2012ode] (not read;
-unverified). The proof is derived here. -/
+interpolation immediately following it, p. 54; §2.2, (2.10), p. 36)][teschl2012ode]. The proof is
+derived here. -/
 theorem eulerPolygon_start (f : ℝ → E n → E n) (a : ℝ) (z : E n) (h : ℝ) :
     eulerPolygon f a z h a = z := by
   simp [eulerPolygon, eulerMeshValue]
@@ -142,8 +138,8 @@ $\mathbb{R} \times \mathbb{R}^n$, initial data $(a, z)$, a step size $h > 0$ and
 $j$, the Euler polygon at the mesh point $t_j = a + jh$ is the mesh value $y_j$.
 
 Source: [G. Teschl, *Ordinary Differential Equations and Dynamical Systems* (§2.7, (2.69) and the
-interpolation immediately following it, p. 54; §2.2, (2.10), p. 36)][teschl2012ode] (not read;
-unverified). The proof is derived here. -/
+interpolation immediately following it, p. 54; §2.2, (2.10), p. 36)][teschl2012ode]. The proof is
+derived here. -/
 theorem eulerPolygon_mesh (f : ℝ → E n → E n) (a : ℝ) (z : E n) {h : ℝ} (hh : 0 < h) (j : ℕ) :
     eulerPolygon f a z h (a + j * h) = eulerMeshValue f a z h j := by
   have hj : ⌊(a + j * h - a) / h⌋₊ = j := by
@@ -158,8 +154,8 @@ and $0 \le u \le h$, the Euler polygon satisfies
 $P_h(t_j + u) = P_h(t_j) + u f(t_j, P_h(t_j))$ with $t_j = a + jh$.
 
 Source: [G. Teschl, *Ordinary Differential Equations and Dynamical Systems* (§2.7, (2.69) and the
-interpolation immediately following it, p. 54; §2.2, (2.10), p. 36)][teschl2012ode] (not read;
-unverified). The proof is derived here. -/
+interpolation immediately following it, p. 54; §2.2, (2.10), p. 36)][teschl2012ode]. The proof is
+derived here. -/
 theorem eulerPolygon_segment (f : ℝ → E n → E n) (a : ℝ) (z : E n) {h : ℝ} (hh : 0 < h) (j : ℕ)
     {u : ℝ} (hu0 : 0 ≤ u) (hu : u ≤ h) :
     eulerPolygon f a z h (a + j * h + u) =
