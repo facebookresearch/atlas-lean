@@ -16,10 +16,6 @@
 - [Inversion of subtyping in invertible contexts of D<:](inversion-of-subtyping-in-invertible-contexts.md)
 - [Subtypes in invertible contexts of D<:](subtypes-in-invertible-contexts-of-d-sub.md)
 
-## Expansion
-
-A good expansion adds and links a page for reflexivity of subtyping in $F_{<:}$ without function types: $\Gamma \vdash_{F^-} T <: T$ for every well-formed context $\Gamma$ and every type $T$ closed with respect to $\Gamma$.
-
 ## Sources
 
 - Jason Z. S. Hu and Ondřej Lhoták, "Undecidability of $D_{<:}$ and its decidable fragments", *Proceedings of the ACM on Programming Languages* 4(POPL), 30 pages, 2020, <https://doi.org/10.1145/3371077>; read in arXiv:1908.05294v1, <https://arxiv.org/abs/1908.05294v1>, whose page labels are used: Section 4.6, Theorem 12 and its proof, p. 1:12.
