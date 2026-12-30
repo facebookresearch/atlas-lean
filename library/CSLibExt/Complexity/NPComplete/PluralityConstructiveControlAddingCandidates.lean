@@ -10,7 +10,7 @@ module
 
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.PluralityConstructiveControlAddingCandidatesDefs
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import Mathlib.Data.List.Perm.Subperm
 import Mathlib.Data.List.Dedup
@@ -49,58 +49,9 @@ open MetaMathlibExt BitstringEncoding ComplexityTheory
 open PluralityConstructiveControlDeletingCandidates (IsUniquePluralityWinner pluralityScore)
 open Cslib.Complexity.PolynomialEncoding
 
-private theorem polyFilter {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {l : α → List β} {p : α × β → Bool} (hl : PolyRaw l)
-    (hp : PolyRaw p) :
-    PolyRaw fun x => (l x).filter (fun b => p (x, b)) := by
-  apply (PolyRaw.listFlatMap (f := fun x b => if p (x, b) then [b] else []) hl (PolyRaw.ite hp
-    (PolyRaw.singleton PolyRaw.snd) PolyRaw.nil)).congr
-  intro x
-  induction l x with
-  | nil => rfl
-  | cons a t ih => cases h : p (x, a) <;> simp [h, ih]
-
-private theorem polyAll {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {l : α → List β} {p : α × β → Bool} (hl : PolyRaw l)
-    (hp : PolyRaw p) :
-    PolyRaw fun x => (l x).all (fun b => p (x, b)) := by
-  have hn := PolyRaw.boolOp (fun a _ => !a) hp (PolyRaw.const false)
-  have h := ((polyFilter hl hn).comp PolyRaw.length).pair (PolyRaw.const 0)
-  apply (h.comp PolyRaw.natEq).congr
-  intro x
-  apply Bool.eq_iff_iff.mpr
-  simp [List.all_eq_true, List.filter_eq_nil_iff]
-
-private theorem polyMem : PolyRaw fun x : List ℕ × ℕ => decide (x.2 ∈ x.1) := by
-  have h := polyAll (l := fun x : List ℕ × ℕ => x.1)
-    (p := fun q => !decide (q.1.2 = q.2)) PolyRaw.fst
-    (PolyRaw.boolOp (fun a _ => !a)
-      (((PolyRaw.fst.comp PolyRaw.snd).pair PolyRaw.snd).comp PolyRaw.natEq)
-      (PolyRaw.const false))
-  apply (PolyRaw.boolOp (fun a _ => !a) h (PolyRaw.const false)).congr
-  intro x
-  apply Bool.eq_iff_iff.mpr
-  simp only [Bool.not_eq_true', List.all_eq_false, decide_eq_false_iff_not, not_not,
-    decide_eq_true_eq]
-  constructor
-  · rintro ⟨a, ha, h⟩
-    simpa only [h] using ha
-  · intro h
-    exact ⟨x.2, h, rfl⟩
-
 private theorem polyNodup : PolyRaw fun l : List ℕ => decide l.Nodup := by
-  have hcount : PolyRaw fun x : List ℕ × ℕ =>
-      ((x.1.filter fun a => decide (x.2 = a)).length) :=
-    (polyFilter PolyRaw.fst
-      (((PolyRaw.fst.comp PolyRaw.snd).pair PolyRaw.snd).comp PolyRaw.natEq)).comp
-      PolyRaw.length
-  have h := polyAll PolyRaw.id ((hcount.pair (PolyRaw.const 1)).comp PolyRaw.natEq)
-  apply h.congr
-  intro l
-  apply Bool.eq_iff_iff.mpr
-  simp only [List.all_eq_true, decide_eq_true_eq]
-  rw [List.nodup_iff_count_eq_one]
-  simp [List.count_eq_countP, List.countP_eq_length_filter, beq_eq_decide, eq_comm]
+  exact (PolyRaw.decide_eq (PolyRaw.dedup_comp PolyRaw.id) PolyRaw.id).congr fun l => by
+    simp [List.dedup_eq_self]
 
 private def ballotFirst (S l : List ℕ) (a : ℕ) : Bool :=
   ((l.filter fun b => decide (b ∈ S)).take 1).any fun b => decide (b = a)
@@ -162,39 +113,22 @@ private theorem check_iff (i : PluralityConstructiveControlAddingCandidatesInsta
     exact ⟨⟨⟨⟨⟨⟨hc, hp⟩, hv⟩, hn⟩, he⟩, hk⟩,
       fun a ha => or_iff_not_imp_left.mpr (hw a ha)⟩
 
-private theorem polyAny {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {l : α → List β} {p : α × β → Bool} (hl : PolyRaw l)
-    (hp : PolyRaw p) :
-    PolyRaw fun x => (l x).any (fun b => p (x, b)) := by
-  have h := polyAll hl (PolyRaw.boolOp (fun a _ => !a) hp (PolyRaw.const false))
-  apply (PolyRaw.boolOp (fun a _ => !a) h (PolyRaw.const false)).congr
-  intro x
-  apply Bool.eq_iff_iff.mpr
-  simp [List.all_eq_false, List.any_eq_true]
-
 private theorem polyBallotFirst : PolyRaw fun x : List ℕ × List ℕ × ℕ =>
     ballotFirst x.1 x.2.1 x.2.2 := by
-  have hf : PolyRaw fun x : List ℕ × List ℕ × ℕ =>
-      x.2.1.filter (fun b => decide (b ∈ x.1)) :=
-    polyFilter (PolyRaw.snd.comp PolyRaw.fst)
-      (((PolyRaw.fst.comp PolyRaw.fst).pair PolyRaw.snd).comp polyMem)
-  have ht := (hf.pair (PolyRaw.const 0)).comp PolyRaw.dropTakeOne
-  exact polyAny ht ((PolyRaw.snd.pair
-    (PolyRaw.fst.comp (PolyRaw.snd.comp PolyRaw.snd))).comp PolyRaw.natEq)
+  unfold ballotFirst
+  fun_prop
 
 private theorem polyScore : PolyRaw fun x : List (List ℕ) × List ℕ × ℕ =>
     score x.1 x.2.1 x.2.2 := by
-  exact (polyFilter PolyRaw.fst
-    (((PolyRaw.fst.comp (PolyRaw.snd.comp PolyRaw.fst)).pair
-      (PolyRaw.snd.pair (PolyRaw.fst.comp (PolyRaw.snd.comp PolyRaw.snd)))).comp
-        polyBallotFirst)).comp PolyRaw.length
+  unfold score
+  refine PolyRaw.length_comp (PolyRaw.filter_comp PolyRaw.fst ?_)
+  exact ((PolyRaw.fst.comp (PolyRaw.snd.comp PolyRaw.fst)).pair
+    (PolyRaw.snd.pair (PolyRaw.fst.comp (PolyRaw.snd.comp PolyRaw.snd)))).comp polyBallotFirst
 
 private theorem polyRanking : PolyRaw fun x : ℕ × List ℕ => ranking x.1 x.2 := by
-  exact PolyRaw.boolOp Bool.and
-    (PolyRaw.boolOp Bool.and (PolyRaw.snd.comp polyNodup)
-      (((PolyRaw.snd.comp PolyRaw.length).pair PolyRaw.fst).comp PolyRaw.natEq))
-    (polyAll PolyRaw.snd ((PolyRaw.snd.pair (PolyRaw.fst.comp PolyRaw.fst)).comp
-      PolyRaw.natLt))
+  unfold ranking
+  exact PolyRaw.and_comp (PolyRaw.and_comp (PolyRaw.snd.comp polyNodup) (by fun_prop))
+    (by fun_prop)
 
 private theorem polyCheck : PolyRaw fun q :
     PluralityConstructiveControlAddingCandidatesInstance × List ℕ => check q.1 q.2 := by
@@ -210,28 +144,22 @@ private theorem polyCheck : PolyRaw fun q :
     PolyRaw.fst.comp (PolyRaw.snd.comp (PolyRaw.snd.comp (PolyRaw.snd.comp PolyRaw.snd)))
   have hE : PolyRaw fun q : I × List ℕ => q.2 := PolyRaw.snd
   have hS := hC.append hE
-  have hc := polyAll hC ((PolyRaw.snd.pair (PolyRaw.fst.comp hm)).comp PolyRaw.natLt)
-  have hreg := (hC.pair hp).comp polyMem
-  have hv := polyAll hV (((PolyRaw.fst.comp hm).pair PolyRaw.snd).comp polyRanking)
-  have hn := hE.comp polyNodup
-  have he := polyAll hE (PolyRaw.boolOp Bool.and
-    ((PolyRaw.snd.pair (PolyRaw.fst.comp hm)).comp PolyRaw.natLt)
-    (PolyRaw.boolOp (fun a _ => !a)
-      (((PolyRaw.fst.comp hC).pair PolyRaw.snd).comp polyMem) (PolyRaw.const false)))
-  have hbound : PolyRaw fun q : I × List ℕ => decide (q.2.length ≤ q.1.2.2.2.2) := by
-    apply (PolyRaw.boolOp (fun a _ => !a)
-      ((hk.pair (hE.comp PolyRaw.length)).comp PolyRaw.natLt) (PolyRaw.const false)).congr
+  unfold check
+  repeat' apply PolyRaw.and_comp
+  · fun_prop
+  · exact PolyRaw.decide_mem hp hC
+  · refine PolyRaw.all_comp hV ?_
+    exact ((PolyRaw.fst.comp hm).pair PolyRaw.snd).comp polyRanking
+  · exact hE.comp polyNodup
+  · fun_prop
+  · apply (PolyRaw.not_comp (PolyRaw.decide_lt hk (PolyRaw.length_comp hE))).congr
     intro q
     apply Bool.eq_iff_iff.mpr
     simp
-  have hw := polyAll hS (PolyRaw.boolOp Bool.or
-    ((PolyRaw.snd.pair (PolyRaw.fst.comp hp)).comp PolyRaw.natEq)
-    (((((PolyRaw.fst.comp hV).pair ((PolyRaw.fst.comp hS).pair PolyRaw.snd)).comp
-      polyScore).pair
-        (PolyRaw.fst.comp ((hV.pair (hS.pair hp)).comp polyScore))).comp PolyRaw.natLt))
-  exact PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and
-    (PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and hc hreg) hv)
-      hn) he) hbound) hw
+  · refine PolyRaw.all_comp hS (PolyRaw.or_comp (by fun_prop) ?_)
+    exact PolyRaw.decide_lt
+      (((PolyRaw.fst.comp hV).pair ((PolyRaw.fst.comp hS).pair PolyRaw.snd)).comp polyScore)
+      (PolyRaw.fst.comp ((hV.pair (hS.pair hp)).comp polyScore))
 
 private theorem check_sound {i : PluralityConstructiveControlAddingCandidatesInstance}
     {E : List ℕ} (h : check i E = true) :
@@ -513,10 +441,8 @@ private theorem polyElection : PolyRaw fun q : List Bool × List (ℕ × ℕ) ×
         Polynomial.eval_X, Polynomial.eval_ofNat]
       omega
   have hb : PolyRaw fun r : A × List ℕ => ballot (r.1.1.length + 2) r.2 :=
-    PolyRaw.snd.append (polyFilter (PolyRaw.fst.comp hu)
-      (PolyRaw.boolOp (fun a _ => !a)
-        (((PolyRaw.fst.comp PolyRaw.snd).pair PolyRaw.snd).comp polyMem)
-        (PolyRaw.const false)))
+    PolyRaw.snd.append (PolyRaw.filter_comp (PolyRaw.fst.comp hu)
+      (PolyRaw.not_comp (PolyRaw.decide_mem PolyRaw.snd (PolyRaw.fst.comp PolyRaw.snd))))
   have hp0 : PolyRaw fun q : A => ballot (q.1.length + 2) [0] :=
     (PolyRaw.id.pair (PolyRaw.const [0])).comp hb
   have hp1 : PolyRaw fun q : A => ballot (q.1.length + 2) [1] :=
