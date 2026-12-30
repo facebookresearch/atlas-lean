@@ -30,53 +30,6 @@ Equation (43): (-1)^r [n,m]_r = ∑ k, [n,m-r+k] {k-1,r-1} (-1)^k, n ≥ r ≥ 1
 
 namespace MetaMathlibExt
 
-private theorem stirlingFirst_step (n j : ℕ) (hn : 1 ≤ n) :
-    Nat.stirlingFirst (n + 1) j =
-      Nat.stirlingFirst n (j - 1) + n * Nat.stirlingFirst n j := by
-  cases j with
-  | zero =>
-    obtain ⟨n', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-    rw [show (0 : ℕ) - 1 = 0 from rfl]
-    simp
-  | succ j =>
-    rw [Nat.stirlingFirst_succ_succ, Nat.add_sub_cancel]
-    ring
-
-private theorem stirling_sum_succ (N : ℕ) (f : ℕ → ℤ) :
-    ∑ j ∈ Finset.range (N + 2), (Nat.stirlingFirst (N + 1) j : ℤ) * (-1) ^ j * f j =
-      N * (∑ j ∈ Finset.range (N + 1), (Nat.stirlingFirst N j : ℤ) * (-1) ^ j * f j) -
-        ∑ j ∈ Finset.range (N + 1), (Nat.stirlingFirst N j : ℤ) * (-1) ^ j * f (j + 1) := by
-  -- Including the factor N makes both endpoints vanish even when N = 0.
-  let g (j : ℕ) := (N : ℤ) * ((Nat.stirlingFirst N j : ℤ) * (-1) ^ j * f j)
-  have shift : ∑ j ∈ Finset.range (N + 1), g (j + 1) = ∑ j ∈ Finset.range (N + 1), g j := by
-    rw [← sub_eq_zero, ← Finset.sum_sub_distrib, Finset.sum_range_sub]
-    cases N <;> simp [g, Nat.stirlingFirst_eq_zero_of_lt (Nat.lt_succ_self _)]
-  rw [Finset.sum_range_succ', Nat.stirlingFirst_succ_zero, Nat.cast_zero, zero_mul, zero_mul,
-    add_zero, Finset.mul_sum, ← shift, ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  dsimp only [g]
-  rw [Nat.stirlingFirst_succ_succ, Nat.cast_add, Nat.cast_mul, pow_succ]
-  ring
-
-private theorem vanish_stirling_sum (N t s : ℕ) (ht : t < N) :
-    ∑ j ∈ Finset.range (N + 1), (Nat.stirlingFirst N j : ℤ) * (-1 : ℤ) ^ j *
-      (Nat.stirlingSecond (j + s) t : ℤ) = 0 := by
-  induction N generalizing t with
-  | zero => omega
-  | succ N ih =>
-    by_cases ht0 : t = 0
-    · subst t
-      rw [Finset.sum_range_succ']
-      simp [Nat.add_right_comm _ 1 s]
-    rw [stirling_sum_succ N (fun j => Nat.stirlingSecond (j + s) t)]
-    simp only [Nat.add_right_comm _ 1 s, Nat.stirlingSecond_succ_left _ _ ht0, Nat.cast_add,
-      Nat.cast_mul, mul_add, mul_left_comm _ (t : ℤ), Finset.sum_add_distrib, ← Finset.mul_sum,
-      ih (t - 1) (by omega), add_zero]
-    -- At t = N the coefficients cancel; for t < N the remaining sum vanishes.
-    rcases (Nat.le_of_lt_succ ht).eq_or_lt with rfl | h
-    · exact sub_self _
-    · simp [ih t h]
-
 /-- **Unsigned r-Stirling numbers of the first kind.** For natural numbers $n$, $m$ and $r$, the
 unsigned $r$-Stirling number of the first kind $[n, m]_r$ is the coefficient of $x^m$ in the
 polynomial with natural-number coefficients
@@ -129,80 +82,69 @@ theorem rStirlingFirst_succ (n m r : ℕ) (hr : 1 ≤ r) (hrn : r ≤ n) :
     rw [Finset.prod_Ico_succ_top hrn, ← mul_assoc, mul_add, Polynomial.coeff_add,
       Polynomial.coeff_mul_X, Polynomial.coeff_mul_C, Nat.add_sub_cancel, mul_comm _ n]
 
-/-- For natural numbers $N$, $m$ and $r$ with $m < r \le N$, the alternating sum
-$$\sum_{k=r}^{N+r-m} [N, m+k-r] \, \lbrace k-1, r-1 \rbrace \, (-1)^k$$
-vanishes, where $[a, b]$ is the unsigned Stirling number of the first kind and
-$\lbrace a, b \rbrace$ the Stirling number of the second kind. -/
-private theorem alternating_sum_eq_zero_of_lt (N m r : ℕ) (hm : m < r) (hrN : r ≤ N) :
-    Finset.sum (Finset.Icc r (N + r - m)) (fun k =>
-      (Nat.stirlingFirst N (m + (k - r)) : Int) *
-        (Nat.stirlingSecond (k - 1) (r - 1) : Int) * (-1 : Int) ^ k) = 0 := by
-  have hbij : (∑ k ∈ Finset.Icc r (N + r - m),
-          ((Nat.stirlingFirst N (m + (k - r)) : Int) *
-            (Nat.stirlingSecond (k - 1) (r - 1) : Int) * (-1 : Int) ^ k)) =
-      (∑ j ∈ Finset.Icc m N,
-        ((Nat.stirlingFirst N j : Int) *
-          (Nat.stirlingSecond (j + (r - 1 - m)) (r - 1) : Int) *
-          (-1 : Int) ^ ((r - m) + j))) := by
-    refine Finset.sum_bij (fun k _ => m + (k - r)) ?_ ?_ ?_ ?_
-    · intro k hk
-      rw [Finset.mem_Icc] at hk
-      show m + (k - r) ∈ Finset.Icc m N
-      rw [Finset.mem_Icc]
-      omega
-    · intro k₁ hk₁ k₂ hk₂ h
-      rw [Finset.mem_Icc] at hk₁ hk₂
-      have h' : m + (k₁ - r) = m + (k₂ - r) := h
-      omega
-    · intro j hj
-      rw [Finset.mem_Icc] at hj
-      refine ⟨j + (r - m), ?_, ?_⟩
-      · show j + (r - m) ∈ Finset.Icc r (N + r - m)
-        rw [Finset.mem_Icc]
-        omega
-      · show m + ((j + (r - m)) - r) = j
-        omega
-    · intro k hk
-      rw [Finset.mem_Icc] at hk
-      have e1 : (m + (k - r)) + (r - 1 - m) = k - 1 := by omega
-      have e2 : (r - m) + (m + (k - r)) = k := by omega
-      rw [e1, e2]
-  have hfact : (∑ j ∈ Finset.Icc m N,
-        ((Nat.stirlingFirst N j : Int) *
-          (Nat.stirlingSecond (j + (r - 1 - m)) (r - 1) : Int) *
-          (-1 : Int) ^ ((r - m) + j))) =
-      (-1 : Int) ^ (r - m) *
-        (∑ j ∈ Finset.Icc m N,
-          ((Nat.stirlingFirst N j : Int) * (-1 : Int) ^ j *
-            (Nat.stirlingSecond (j + (r - 1 - m)) (r - 1) : Int))) := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl (fun j _ => by rw [pow_add]; ring)
-  have hsub : (∑ j ∈ Finset.Icc m N,
-        ((Nat.stirlingFirst N j : Int) * (-1 : Int) ^ j *
-          (Nat.stirlingSecond (j + (r - 1 - m)) (r - 1) : Int))) =
-      (∑ j ∈ Finset.range (N + 1),
-        ((Nat.stirlingFirst N j : Int) * (-1 : Int) ^ j *
-          (Nat.stirlingSecond (j + (r - 1 - m)) (r - 1) : Int))) := by
-    apply Finset.sum_subset
-    · intro x hx
-      rw [Finset.mem_Icc] at hx
-      rw [Finset.mem_range]
-      omega
-    · intro x hx hxnot
-      rw [Finset.mem_range] at hx
-      rw [Finset.mem_Icc] at hxnot
-      have hxm : x < m := by omega
-      have hS : ((Nat.stirlingSecond (x + (r - 1 - m)) (r - 1)) : Int) = 0 := by
-        have h0 : Nat.stirlingSecond (x + (r - 1 - m)) (r - 1) = 0 :=
-          Nat.stirlingSecond_eq_zero_of_lt (by omega)
-        exact_mod_cast h0
-      simp [hS]
-  have hvan : (∑ j ∈ Finset.range (N + 1),
-      ((Nat.stirlingFirst N j : Int) * (-1 : Int) ^ j *
-        (Nat.stirlingSecond (j + (r - 1 - m)) (r - 1) : Int))) = 0 :=
-    vanish_stirling_sum N (r - 1) (r - 1 - m) (by omega)
-  rw [hbij, hfact, hsub, hvan]
-  simp
+/-- For natural numbers $n$, $m$ and $r$ with $1 \le r \le n$ and $n < m$, the unsigned $r$-Stirling
+number of the first kind $[n, m]_r$ vanishes. -/
+private theorem rStirlingFirst_eq_zero_of_lt (n m r : ℕ) (hr : 1 ≤ r) (hrn : r ≤ n) (hnm : n < m) :
+    rStirlingFirst n m r = 0 := by
+  induction n, hrn using Nat.le_induction generalizing m with
+  | base => simp [rStirlingFirst_self, hnm.ne']
+  | succ n hrn ih =>
+    simp [rStirlingFirst_succ n m r hr hrn, ih m (by omega), ih (m - 1) (by omega)]
+
+/-- For natural numbers $n$ and $m$ with $n \ge 1$, the unsigned $1$-Stirling number of the first
+kind $[n, m]_1$ is the unsigned Stirling number of the first kind $[n, m]$. -/
+private theorem rStirlingFirst_one (n m : ℕ) (hn : 1 ≤ n) :
+    rStirlingFirst n m 1 = Nat.stirlingFirst n m := by
+  induction n, hn using Nat.le_induction generalizing m with
+  | base => rcases m with _ | _ | m <;> simp [rStirlingFirst_self, Nat.stirlingFirst]
+  | succ n hn ih =>
+    cases m with
+    | zero => rw [rStirlingFirst_zero_of_pos _ 1 le_rfl, Nat.stirlingFirst_succ_zero]
+    | succ m =>
+      rw [rStirlingFirst_succ n _ 1 le_rfl hn, ih, ih, Nat.stirlingFirst_succ_succ,
+        Nat.add_sub_cancel, add_comm]
+
+/-- For natural numbers $n$, $m$ and $r$ with $r < n$, the unsigned $r$-Stirling numbers of the
+first kind satisfy $[n, m]_r = [n, m]_{r+1} + r \, [n, m+1]_{r+1}$. -/
+private theorem rStirlingFirst_eq_add_succ (n m r : ℕ) (hrn : r < n) :
+    rStirlingFirst n m r =
+      rStirlingFirst n m (r + 1) + r * rStirlingFirst n (m + 1) (r + 1) := by
+  unfold rStirlingFirst
+  rw [Finset.prod_eq_prod_Ico_succ_bot hrn, pow_succ, mul_right_comm _ Polynomial.X,
+    Polynomial.coeff_mul_X, mul_left_comm, add_mul, Polynomial.coeff_add, Polynomial.coeff_C_mul,
+    mul_comm Polynomial.X]
+
+/-- For natural numbers $n$, $r$, $M$ and $m$ with $r < n$ and $n < m + M$,
+$$[n, m]_{r+1} = \sum_{t=0}^{M-1} [n, m+t] \, \lbrace t+r, r \rbrace \, (-1)^t$$
+in the integers, where $[n, m]_{r+1}$ is the unsigned $(r+1)$-Stirling number of the first kind,
+$[a, b]$ the unsigned Stirling number of the first kind and $\lbrace a, b \rbrace$ the Stirling
+number of the second kind. The proof is by induction on $r$ and then on $M$: both sides satisfy the
+recurrence of `rStirlingFirst_eq_add_succ`. -/
+private theorem rStirlingFirst_succ_eq_sum_range (n r M m : ℕ) (hrn : r < n) (hM : n < m + M) :
+    (rStirlingFirst n m (r + 1) : ℤ) = ∑ t ∈ Finset.range M,
+      (Nat.stirlingFirst n (m + t) : ℤ) * (Nat.stirlingSecond (t + r) r : ℤ) * (-1) ^ t := by
+  induction r generalizing m M with
+  | zero =>
+    rw [rStirlingFirst_one n m hrn]
+    cases M with
+    | zero => simpa using Nat.stirlingFirst_eq_zero_of_lt hM
+    | succ M => simp [Finset.sum_range_succ']
+  | succ r ihr =>
+    induction M generalizing m with
+    | zero => simp [rStirlingFirst_eq_zero_of_lt n m (r + 2) (by omega) hrn hM]
+    | succ M ihM =>
+      have h := ihr (M + 1) m (by omega) hM
+      rw [rStirlingFirst_eq_add_succ n m (r + 1) hrn, Nat.cast_add, Nat.cast_mul,
+        ihM (m + 1) (by omega)] at h
+      rw [eq_sub_of_add_eq h, Finset.sum_range_succ', Finset.sum_range_succ', Finset.mul_sum,
+        add_sub_right_comm, ← Finset.sum_sub_distrib]
+      congr 1
+      · refine Finset.sum_congr rfl fun t _ => ?_
+        rw [← add_assoc (t + 1) r 1, Nat.stirlingSecond_succ_succ,
+          show m + 1 + t = m + (t + 1) by omega, show t + (r + 1) = t + 1 + r by omega]
+        push_cast
+        ring
+      · simp [Nat.stirlingSecond_self]
 
 /-- **Broder's alternating expansion of the r-Stirling numbers of the first kind.** Let $n$, $m$
 and $r$ be natural numbers with $1 \le r \le n$. Write $[n, m]_r$ for the unsigned $r$-Stirling
@@ -226,114 +168,13 @@ theorem rStirlingFirst_eq_alternating_sum (n m r : ℕ) (hr : 0 < r)
       Finset.sum (Finset.Icc r (n + r - m)) (fun k =>
         (Nat.stirlingFirst n (m + (k - r)) : Int) *
           (Nat.stirlingSecond (k - 1) (r - 1) : Int) * (-1 : Int) ^ k) := by
-  have hr1 : 1 ≤ r := hr
-  suffices key : ∀ d m, (-1 : Int) ^ r * (rStirlingFirst (r + d) m r : Int) =
-      Finset.sum (Finset.Icc r (r + d + r - m)) (fun k =>
-        (Nat.stirlingFirst (r + d) (m + (k - r)) : Int) *
-          (Nat.stirlingSecond (k - 1) (r - 1) : Int) * (-1 : Int) ^ k) from
-    by have h := key (n - r) m; rwa [Nat.add_sub_cancel' hrn] at h
-  intro d
-  induction d with
-  | zero =>
-    intro m
-    simp only [Nat.add_zero]
-    by_cases heq : m = r
-    · rw [heq]
-      have hrr : rStirlingFirst r r r = 1 := by simp [rStirlingFirst_self]
-      rw [hrr]
-      have hb : r + r - r = r := by omega
-      rw [hb, Finset.Icc_self, Finset.sum_singleton]
-      have e1 : r + (r - r) = r := by omega
-      rw [e1, Nat.stirlingFirst_self, Nat.stirlingSecond_self]
-      push_cast
-      ring
-    · by_cases hlt : m < r
-      · have hLHS0 : (-1 : Int) ^ r * (rStirlingFirst r m r : Int) = 0 := by
-          simp [rStirlingFirst_self m r, heq]
-        rw [hLHS0]
-        exact (alternating_sum_eq_zero_of_lt r m r hlt le_rfl).symm
-      · have hgt : r < m := by omega
-        have hLHS0 : (-1 : Int) ^ r * (rStirlingFirst r m r : Int) = 0 := by
-          simp [rStirlingFirst_self m r, heq]
-        have hempty : Finset.Icc r (r + r - m) = ∅ :=
-          Finset.Icc_eq_empty (by omega)
-        rw [hLHS0, hempty, Finset.sum_empty]
-  | succ d ih =>
-    intro m
-    set n := r + d with hn_def
-    have hnr : r ≤ n := by omega
-    have hn1 : 1 ≤ n := by omega
-    have hadd : r + (d + 1) = n + 1 := by omega
-    rw [hadd]
-    by_cases hm0 : m = 0
-    · subst hm0
-      have hL0 : (-1 : Int) ^ r * (rStirlingFirst (n + 1) 0 r : Int) = 0 := by
-        rw [rStirlingFirst_zero_of_pos (n + 1) r hr1, Nat.cast_zero, mul_zero]
-      rw [hL0]
-      exact (alternating_sum_eq_zero_of_lt (n + 1) 0 r hr (by omega)).symm
-    · obtain ⟨m', hm'⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
-      rw [hm']
-      have h5 := rStirlingFirst_succ n (m' + 1) r hr1 hnr
-      rw [Nat.add_sub_cancel] at h5
-      have hL : (-1 : Int) ^ r * (rStirlingFirst (n + 1) (m' + 1) r : Int) =
-          (-1 : Int) ^ r * (rStirlingFirst n m' r : Int) +
-            (n : Int) * ((-1 : Int) ^ r * (rStirlingFirst n (m' + 1) r : Int)) := by
-        rw [h5]
-        push_cast
-        ring
-      have hR : (∑ k ∈ Finset.Icc r (((n + 1) + r) - (m' + 1)),
-            ((Nat.stirlingFirst (n + 1) ((m' + 1) + (k - r)) : Int) *
-              (Nat.stirlingSecond (k - 1) (r - 1) : Int) * (-1 : Int) ^ k)) =
-          (∑ k ∈ Finset.Icc r (((n + 1) + r) - (m' + 1)),
-            ((Nat.stirlingFirst n (m' + (k - r)) : Int) *
-              (Nat.stirlingSecond (k - 1) (r - 1) : Int) * (-1 : Int) ^ k)) +
-            (n : Int) *
-              (∑ k ∈ Finset.Icc r (((n + 1) + r) - (m' + 1)),
-                ((Nat.stirlingFirst n ((m' + 1) + (k - r)) : Int) *
-                  (Nat.stirlingSecond (k - 1) (r - 1) : Int) * (-1 : Int) ^ k)) := by
-        rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-        refine Finset.sum_congr rfl (fun k hk => ?_)
-        rw [Finset.mem_Icc] at hk
-        have e : (m' + 1) + (k - r) - 1 = m' + (k - r) := by omega
-        have hcZ' : ((Nat.stirlingFirst (n + 1) ((m' + 1) + (k - r)) : ℕ) : Int) =
-            ((Nat.stirlingFirst n (((m' + 1) + (k - r)) - 1) : ℕ) : Int) +
-              (n : Int) * ((Nat.stirlingFirst n ((m' + 1) + (k - r)) : ℕ) : Int) := by
-          exact_mod_cast stirlingFirst_step n ((m' + 1) + (k - r)) hn1
-        rw [hcZ', e]
-        ring
-      have hbA : (n + 1) + r - (m' + 1) = n + r - m' := by omega
-      have hA : (∑ k ∈ Finset.Icc r (((n + 1) + r) - (m' + 1)),
-            ((Nat.stirlingFirst n (m' + (k - r)) : Int) *
-              (Nat.stirlingSecond (k - 1) (r - 1) : Int) * (-1 : Int) ^ k)) =
-          (∑ k ∈ Finset.Icc r (n + r - m'),
-            ((Nat.stirlingFirst n (m' + (k - r)) : Int) *
-              (Nat.stirlingSecond (k - 1) (r - 1) : Int) * (-1 : Int) ^ k)) := by
-        rw [hbA]
-      have hB : (∑ k ∈ Finset.Icc r (((n + 1) + r) - (m' + 1)),
-            ((Nat.stirlingFirst n ((m' + 1) + (k - r)) : Int) *
-              (Nat.stirlingSecond (k - 1) (r - 1) : Int) * (-1 : Int) ^ k)) =
-          (∑ k ∈ Finset.Icc r (n + r - (m' + 1)),
-            ((Nat.stirlingFirst n ((m' + 1) + (k - r)) : Int) *
-              (Nat.stirlingSecond (k - 1) (r - 1) : Int) * (-1 : Int) ^ k)) := by
-        have hsub2 : Finset.Icc r (n + r - (m' + 1)) ⊆
-            Finset.Icc r (((n + 1) + r) - (m' + 1)) := by
-          intro x hx
-          rw [Finset.mem_Icc] at hx ⊢
-          omega
-        have hvan2 : ∀ x ∈ Finset.Icc r (((n + 1) + r) - (m' + 1)),
-            x ∉ Finset.Icc r (n + r - (m' + 1)) →
-              ((Nat.stirlingFirst n ((m' + 1) + (x - r)) : Int) *
-                (Nat.stirlingSecond (x - 1) (r - 1) : Int) * (-1 : Int) ^ x) = 0 := by
-          intro x hx hxnot
-          rw [Finset.mem_Icc] at hx hxnot
-          have hc0 : Nat.stirlingFirst n ((m' + 1) + (x - r)) = 0 := by
-            apply Nat.stirlingFirst_eq_zero_of_lt
-            omega
-          simp [hc0]
-        have h := Finset.sum_subset hsub2 hvan2
-        exact h.symm
-      have ih0 := ih m'
-      have ih1 := ih (m' + 1)
-      rw [hL, hR, hA, hB, ← ih0, ← ih1]
+  obtain ⟨q, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hr.ne'
+  -- Reindex by `k = q + 1 + t`.
+  rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range,
+    rStirlingFirst_succ_eq_sum_range n q (n + (q + 1) - m + 1 - (q + 1)) m hrn (by omega),
+    Finset.mul_sum]
+  refine Finset.sum_congr rfl fun t _ => ?_
+  rw [Nat.add_sub_cancel_left, Nat.succ_add_sub_one, Nat.succ_sub_one, pow_add, add_comm q]
+  ring
 
 end MetaMathlibExt
