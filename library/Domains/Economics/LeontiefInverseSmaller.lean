@@ -30,11 +30,10 @@ they are at most `θ < 1`. Since `β ≤ α` entrywise, the row sums of `β` are
 Neumann-series lemmas
 `MathlibExt.Economics.InputOutput.isUnit_one_sub_of_rowSum_lt_one` and
 `MathlibExt.Economics.InputOutput.inv_one_sub_nonneg_of_rowSum_lt_one`. For either
-input matrix `M` (that is, `α` or `β`), writing `(1 - M)⁻¹` for its Leontief inverse,
-the inverse equation gives `(1 - M)⁻¹ = 1 + M * (1 - M)⁻¹`, hence each row sum of
-`(1 - M)⁻¹` equals `1` plus a sum of row sums of `(1 - M)⁻¹` weighted by the nonnegative
-entries of row `k` of `M`, whose total weight is at most `θ`; the maximal inverse row
-sum `R` therefore satisfies `R ≤ 1 + θ * R`, i.e. `R ≤ 1 / (1 - θ)`. The difference
+input matrix `M` (that is, `α` or `β`), every row sum of `1 - M` is at least `1 - θ`.
+Weighting these row sums by the nonnegative entries of a row of the Leontief inverse
+`(1 - M)⁻¹` gives a row sum of `(1 - M)⁻¹ * (1 - M)`, the identity matrix, which is `1`.
+So the sum `R` of that row satisfies `R * (1 - θ) ≤ 1`, i.e. `R ≤ 1 / (1 - θ)`. The difference
 factors as `A - B = A * (α - β) * B`, and expanding the difference row sums and bounding
 the inner sums by `ε` and the outer inverse row sums by `1 / (1 - θ)` gives the
 `ε / (1 - θ) ^ 2` error term.
@@ -67,88 +66,24 @@ private theorem rowSum_mul {n : ℕ} (X Y : Matrix (Fin n) (Fin n) ℝ) (i : Fin
   simpa only [Matrix.mulVec_apply_eq_sum, mul_one] using
     (congrFun (Matrix.mulVec_mulVec (fun _ : Fin n => (1 : ℝ)) X Y) i).symm
 
-/-- Row sums of the Leontief inverse are bounded by `1 / (1 - θ)`: with `A = (1 - M)⁻¹`,
-from `(1 - M) * A = 1` we get `A = 1 + M * A`, so each row sum of `A` is `1` plus the
-row sums of `A` weighted by the nonnegative entries of row `k` of `M`, which total at
-most `θ`, and the maximal row sum `R` satisfies `R ≤ 1 + θ * R`. -/
+/-- Row sums of the Leontief inverse are bounded by `1 / (1 - θ)`. Assume that every row sum of
+the real `n × n` matrix `M` is at most `θ`, that `θ < 1`, that `1 - M` is invertible, and that
+`(1 - M)⁻¹` is entrywise nonnegative. Then every row sum of `(1 - M)⁻¹` is at most `1 / (1 - θ)`:
+row `i` of the identity matrix `(1 - M)⁻¹ * (1 - M)` sums to `1`, and each row sum of `1 - M`
+is at least `1 - θ`. -/
 private theorem rowSum_inv_one_sub_le (n : ℕ) (M : Matrix (Fin n) (Fin n) ℝ) (θ : ℝ)
-    (hM0 : ∀ i j, 0 ≤ M i j) (hrow : ∀ i, ∑ j, M i j ≤ θ) (hθ : θ < 1)
+    (hrow : ∀ i, ∑ j, M i j ≤ θ) (hθ : θ < 1)
     (hU : IsUnit (1 - M)) (hN : ∀ i j, 0 ≤ (1 - M)⁻¹ i j) (i : Fin n) :
     ∑ j, (1 - M)⁻¹ i j ≤ 1 / (1 - θ) := by
-  have hdet : IsUnit (1 - M).det := (Matrix.isUnit_iff_isUnit_det _).mp hU
-  have hmul : (1 - M) * (1 - M)⁻¹ = 1 := Matrix.mul_nonsing_inv _ hdet
-  have hAeq : (1 - M)⁻¹ = 1 + M * (1 - M)⁻¹ := by
-    have hsub : (1 - M)⁻¹ - M * (1 - M)⁻¹ = 1 := by
-      have h := hmul
-      rw [sub_mul, one_mul] at h
-      exact h
-    calc (1 - M)⁻¹ = ((1 - M)⁻¹ - M * (1 - M)⁻¹) + M * (1 - M)⁻¹ :=
-          (sub_add_cancel _ _).symm
-      _ = 1 + M * (1 - M)⁻¹ := by rw [hsub]
-  have hrow_eq : ∀ k, ∑ j, (1 - M)⁻¹ k j
-      = 1 + ∑ l, M k l * ∑ j, (1 - M)⁻¹ l j := by
-    intro k
-    have hentry : ∀ j, (1 - M)⁻¹ k j
-        = (1 : Matrix (Fin n) (Fin n) ℝ) k j + (M * (1 - M)⁻¹) k j := by
-      intro j
-      nth_rewrite 1 [hAeq]
-      exact Matrix.add_apply _ _ _ _
-    calc ∑ j, (1 - M)⁻¹ k j
-        = ∑ j, ((1 : Matrix (Fin n) (Fin n) ℝ) k j + (M * (1 - M)⁻¹) k j) :=
-          Finset.sum_congr rfl (fun j _ => hentry j)
-      _ = ∑ j, (1 : Matrix (Fin n) (Fin n) ℝ) k j + ∑ j, (M * (1 - M)⁻¹) k j :=
-          Finset.sum_add_distrib
-      _ = 1 + ∑ l, M k l * ∑ j, (1 - M)⁻¹ l j := by
-          rw [sum_one_apply_eq_one, rowSum_mul]
-  have hr_nonneg : ∀ k, 0 ≤ ∑ j, (1 - M)⁻¹ k j :=
-    fun k => Finset.sum_nonneg fun j _ => hN k j
-  obtain ⟨kstar, -, hmax⟩ := Finset.exists_max_image Finset.univ
-    (fun k => ∑ j, (1 - M)⁻¹ k j) ⟨i, Finset.mem_univ i⟩
-  have hle : ∀ k, ∑ j, (1 - M)⁻¹ k j ≤ ∑ j, (1 - M)⁻¹ kstar j :=
-    fun k => hmax k (Finset.mem_univ k)
-  have hstep : ∑ j, (1 - M)⁻¹ kstar j ≤ 1 + θ * ∑ j, (1 - M)⁻¹ kstar j := by
-    nth_rewrite 1 [hrow_eq kstar]
-    have h1 : ∑ l, M kstar l * ∑ j, (1 - M)⁻¹ l j
-        ≤ ∑ l, M kstar l * ∑ j, (1 - M)⁻¹ kstar j :=
-      Finset.sum_le_sum fun l _ => mul_le_mul_of_nonneg_left (hle l) (hM0 kstar l)
-    have h2 : ∑ l, M kstar l * ∑ j, (1 - M)⁻¹ kstar j
-        = (∑ l, M kstar l) * ∑ j, (1 - M)⁻¹ kstar j :=
-      (Finset.sum_mul _ _ _).symm
-    have h3 : (∑ l, M kstar l) * ∑ j, (1 - M)⁻¹ kstar j
-        ≤ θ * ∑ j, (1 - M)⁻¹ kstar j :=
-      mul_le_mul_of_nonneg_right (hrow kstar) (hr_nonneg kstar)
-    have h4 : ∑ l, M kstar l * ∑ j, (1 - M)⁻¹ l j
-        ≤ θ * ∑ j, (1 - M)⁻¹ kstar j := by
-      calc ∑ l, M kstar l * ∑ j, (1 - M)⁻¹ l j
-          ≤ ∑ l, M kstar l * ∑ j, (1 - M)⁻¹ kstar j := h1
-        _ = (∑ l, M kstar l) * ∑ j, (1 - M)⁻¹ kstar j := h2
-        _ ≤ θ * ∑ j, (1 - M)⁻¹ kstar j := h3
-    exact add_le_add_right h4 1
-  have hpos : 0 < 1 - θ := by linarith
-  have hR : ∑ j, (1 - M)⁻¹ kstar j ≤ 1 / (1 - θ) := by
-    rw [le_div_iff₀ hpos]
-    have hexpand : (∑ j, (1 - M)⁻¹ kstar j) * (1 - θ)
-        = ∑ j, (1 - M)⁻¹ kstar j - θ * ∑ j, (1 - M)⁻¹ kstar j := by ring
-    rw [hexpand]
-    linarith [hstep]
-  exact le_trans (hle i) hR
-
-/-- The difference of the Leontief inverses factors through the difference of the input
-matrices: with `A = (1 - α)⁻¹` and `B = (1 - β)⁻¹`,
-`A - B = A * (α - β) * B`, since `α - β = (1 - β) - (1 - α)`. -/
-private theorem sub_inv_eq (n : ℕ) (α β : Matrix (Fin n) (Fin n) ℝ)
-    (hUα : IsUnit (1 - α)) (hUβ : IsUnit (1 - β)) :
-    (1 - α)⁻¹ - (1 - β)⁻¹ = (1 - α)⁻¹ * (α - β) * (1 - β)⁻¹ := by
-  have hdetα : IsUnit (1 - α).det := (Matrix.isUnit_iff_isUnit_det _).mp hUα
-  have hdetβ : IsUnit (1 - β).det := (Matrix.isUnit_iff_isUnit_det _).mp hUβ
-  have hα : (1 - α)⁻¹ * (1 - α) = 1 := Matrix.nonsing_inv_mul _ hdetα
-  have hβ : (1 - β) * (1 - β)⁻¹ = 1 := Matrix.mul_nonsing_inv _ hdetβ
-  have hdiff : α - β = (1 - β) - (1 - α) := by abel
-  rw [hdiff, mul_sub, sub_mul]
-  rw [show (1 - α)⁻¹ * (1 - β) * (1 - β)⁻¹ = (1 - α)⁻¹ by
-    rw [mul_assoc, hβ, mul_one]]
-  rw [show (1 - α)⁻¹ * (1 - α) * (1 - β)⁻¹ = (1 - β)⁻¹ by
-    rw [hα, one_mul]]
+  have hsum := rowSum_mul (1 - M)⁻¹ (1 - M) i
+  rw [Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).mp hU),
+    sum_one_apply_eq_one] at hsum
+  have hrow' : ∀ l, 1 - θ ≤ ∑ j, (1 - M) l j := fun l => by
+    simpa only [Matrix.sub_apply, Finset.sum_sub_distrib, sum_one_apply_eq_one] using
+      sub_le_sub_left (hrow l) 1
+  rw [le_div_iff₀ (sub_pos.mpr hθ), Finset.sum_mul]
+  exact (Finset.sum_le_sum fun l _ =>
+    mul_le_mul_of_nonneg_left (hrow' l) (hN i l)).trans_eq hsum.symm
 
 /-- **Leontief inverse of a smaller input matrix.** Let `α` and `β` be `n × n` real matrices
 with `0 ≤ β i j ≤ α i j` for all `i, j`. Let `θ < 1` and `ε ≥ 0` satisfy, for every row `i`,
@@ -187,9 +122,9 @@ public theorem leontiefInverseSmaller_rowSum_ge
   have hNβ : ∀ i j, 0 ≤ (1 - β)⁻¹ i j :=
     MathlibExt.Economics.InputOutput.inv_one_sub_nonneg_of_rowSum_lt_one hβ0 hβlt
   have hboundα : ∀ k, ∑ j, (1 - α)⁻¹ k j ≤ 1 / (1 - θ) :=
-    fun k => rowSum_inv_one_sub_le n α θ hα0 hα hθ hUα hNα k
+    fun k => rowSum_inv_one_sub_le n α θ hα hθ hUα hNα k
   have hboundβ : ∀ k, ∑ j, (1 - β)⁻¹ k j ≤ 1 / (1 - θ) :=
-    fun k => rowSum_inv_one_sub_le n β θ hβ0 hβsum hθ hUβ hNβ k
+    fun k => rowSum_inv_one_sub_le n β θ hβsum hθ hUβ hNβ k
   refine ⟨hUα, hUβ, fun i => ?_⟩
   have hD0 : ∀ k l, 0 ≤ (α - β) k l := fun k l => sub_nonneg.mpr (hle k l)
   have hDsum : ∀ k, ∑ l, (α - β) k l ≤ ε := by
@@ -197,8 +132,8 @@ public theorem leontiefInverseSmaller_rowSum_ge
     simpa using hdiff k
   have hpos : 0 < 1 - θ := by linarith
   have hSnonneg : 0 ≤ 1 / (1 - θ) := div_nonneg zero_le_one (le_of_lt hpos)
-  have hid : (1 - α)⁻¹ - (1 - β)⁻¹ = (1 - α)⁻¹ * (α - β) * (1 - β)⁻¹ :=
-    sub_inv_eq n α β hUα hUβ
+  have hid : (1 - α)⁻¹ - (1 - β)⁻¹ = (1 - α)⁻¹ * (α - β) * (1 - β)⁻¹ := by
+    rw [Matrix.inv_sub_inv (iff_of_true hUα hUβ), sub_sub_sub_cancel_left]
   have hLHS : ∑ j, ((1 - α)⁻¹ - (1 - β)⁻¹) i j
       = ∑ j, (1 - α)⁻¹ i j - ∑ j, (1 - β)⁻¹ i j := by
     have hsub : ∀ j ∈ Finset.univ, ((1 - α)⁻¹ - (1 - β)⁻¹) i j
