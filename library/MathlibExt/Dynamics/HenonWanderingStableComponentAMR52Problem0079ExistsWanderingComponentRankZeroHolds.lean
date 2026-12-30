@@ -16,6 +16,7 @@ import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Topology.Algebra.Polynomial
 import Mathlib.Topology.ContinuousMap.Weierstrass
+import Mathlib.Topology.MetricSpace.Contracting
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 
@@ -926,61 +927,51 @@ private theorem exists_escape_radius {P : Polynomial ℂ} (hP : 2 ≤ P.natDegre
   rw [h3]
   nlinarith [mul_le_mul_of_nonneg_right h1 (norm_nonneg z), norm_nonneg (P.coeff 0)]
 
-private theorem exists_eval_bound (P : Polynomial ℂ) (B : ℝ) :
-    ∃ M : ℝ, 0 ≤ M ∧ ∀ z : ℂ, ‖z‖ ≤ B → ‖P.eval z‖ ≤ M := by
-  obtain ⟨M, hM⟩ := (isCompact_closedBall (0 : ℂ) B).exists_bound_of_continuousOn
-    P.differentiable.continuous.continuousOn
-  exact ⟨max M 0, le_max_right _ _, fun z hz =>
-    (hM z (mem_closedBall_zero_iff.2 hz)).trans (le_max_left _ _)⟩
+/-- Over a real or complex scalar field, suppose `f` and `f'` have derivatives `f'` and `f''`
+everywhere, and `‖f'' - 2k‖ ≤ ε` pointwise on a convex set `s`. For `x, y ∈ s`, the error
+of the quadratic expansion at `x` with quadratic coefficient `k` is at most `ε * ‖y - x‖²`. -/
+private theorem taylor_two {𝕜 : Type*} [inst : RCLike 𝕜] {f f' f'' : 𝕜 → 𝕜}
+    (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDerivAt f' (f'' x) x)
+    {s : Set 𝕜} (hs : Convex ℝ s) {k : 𝕜} {ε : ℝ} (h : ∀ x ∈ s, ‖f'' x - 2 * k‖ ≤ ε)
+    {x y : 𝕜} (hx : x ∈ s) (hy : y ∈ s) :
+    ‖f y - f x - f' x * (y - x) - k * (y - x) ^ 2‖ ≤ ε * ‖y - x‖ ^ 2 := by
+  have hε : 0 ≤ ε := (norm_nonneg _).trans (h x hx)
+  have h1 : ∀ z ∈ s ∩ Metric.closedBall x ‖y - x‖,
+      ‖f' z - f' x - 2 * k * (z - x)‖ ≤ ε * ‖y - x‖ := by
+    intro z hz
+    have hd : ∀ w, HasDerivAt (fun w => f' w - 2 * k * w) (f'' w - 2 * k) w := fun w =>
+      (hf' w).fun_sub (hasDerivAt_const_mul _)
+    have := hs.norm_image_sub_le_of_norm_hasDerivWithin_le
+      (fun w _ => (hd w).hasDerivWithinAt) h hx hz.1
+    have e : f' z - f' x - 2 * k * (z - x) = f' z - 2 * k * z - (f' x - 2 * k * x) := by ring
+    rw [e]
+    exact this.trans (mul_le_mul_of_nonneg_left (mem_closedBall_iff_norm.mp hz.2) hε)
+  have hd : ∀ w, HasDerivAt (fun w => f w - f' x * w - k * (w - x) ^ 2)
+      (f' w - f' x - 2 * k * (w - x)) w := by
+    intro w
+    refine (((hf w).fun_sub (hasDerivAt_const_mul _)).fun_sub
+      ((((hasDerivAt_id' w).sub_const x).fun_pow 2).const_mul k)).congr_deriv ?_
+    norm_num
+    ring
+  have h3 := (hs.inter (convex_closedBall x ‖y - x‖)).norm_image_sub_le_of_norm_hasDerivWithin_le
+    (fun w _ => (hd w).hasDerivWithinAt) h1 ⟨hx, Metric.mem_closedBall_self (norm_nonneg _)⟩
+      ⟨hy, mem_closedBall_iff_norm.mpr le_rfl⟩
+  have e : f y - f x - f' x * (y - x) - k * (y - x) ^ 2 =
+      f y - f' x * y - k * (y - x) ^ 2 - (f x - f' x * x - k * (x - x) ^ 2) := by ring
+  rw [e, sq ‖y - x‖, ← mul_assoc]
+  exact h3
 
-private theorem exists_quadratic_bound (P : Polynomial ℂ) (B : ℝ) (hB : 0 ≤ B) :
+private theorem exists_quadratic_bound (P : Polynomial ℂ) (B : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ z h : ℂ, ‖z‖ ≤ B → ‖h‖ ≤ 1 →
       ‖P.eval (z + h) - P.eval z - P.derivative.eval z * h‖ ≤ C * ‖h‖ ^ 2 := by
-  induction P using Polynomial.induction_on with
-  | C a => exact ⟨0, le_rfl, fun z h _ _ => by simp⟩
-  | add p q hp hq =>
-    obtain ⟨C₁, h₁, H₁⟩ := hp
-    obtain ⟨C₂, h₂, H₂⟩ := hq
-    refine ⟨C₁ + C₂, by positivity, fun z h hz hh => ?_⟩
-    have e : (p + q).eval (z + h) - (p + q).eval z - (Polynomial.derivative (p + q)).eval z * h =
-        (p.eval (z + h) - p.eval z - p.derivative.eval z * h) +
-          (q.eval (z + h) - q.eval z - q.derivative.eval z * h) := by
-      simp only [Polynomial.eval_add, Polynomial.derivative_add]
-      ring
-    rw [e]
-    refine (norm_add_le _ _).trans ?_
-    linarith [H₁ z h hz hh, H₂ z h hz hh]
-  | monomial n a ih =>
-    obtain ⟨C₁, h₁, H₁⟩ := ih
-    set p : Polynomial ℂ := Polynomial.C a * Polynomial.X ^ n with hp
-    obtain ⟨M, hM0, hM⟩ := exists_eval_bound p.derivative B
-    refine ⟨B * C₁ + (C₁ + M), by positivity, fun z h hz hh => ?_⟩
-    have hpX : Polynomial.C a * Polynomial.X ^ (n + 1) = p * Polynomial.X := by
-      rw [hp, pow_succ, mul_assoc]
-    have e : (p * Polynomial.X).eval (z + h) - (p * Polynomial.X).eval z -
-        (Polynomial.derivative (p * Polynomial.X)).eval z * h =
-        z * (p.eval (z + h) - p.eval z - p.derivative.eval z * h) +
-          h * ((p.eval (z + h) - p.eval z - p.derivative.eval z * h) +
-            p.derivative.eval z * h) := by
-      simp only [Polynomial.eval_mul, Polynomial.eval_X, Polynomial.derivative_mul,
-        Polynomial.derivative_X, mul_one, Polynomial.eval_add]
-      ring
-    rw [hpX, e]
-    have k1 := H₁ z h hz hh
-    have k2 := hM z hz
-    have k3 : ‖h‖ ^ 2 ≤ ‖h‖ := by nlinarith [norm_nonneg h]
-    refine (norm_add_le _ _).trans ?_
-    rw [norm_mul, norm_mul h]
-    have k4 := norm_add_le (p.eval (z + h) - p.eval z - p.derivative.eval z * h)
-      (p.derivative.eval z * h)
-    rw [norm_mul (p.derivative.eval z)] at k4
-    have k5 := mul_le_mul_of_nonneg_right k2 (norm_nonneg h)
-    have k6 := mul_le_mul_of_nonneg_left k3 h₁
-    have k7 : ‖h‖ * (C₁ * ‖h‖ ^ 2 + M * ‖h‖) ≤ (C₁ + M) * ‖h‖ ^ 2 := by
-      nlinarith [mul_le_mul_of_nonneg_right k6 (norm_nonneg h)]
-    have k8 := mul_le_mul_of_nonneg_left (k4.trans (add_le_add k1 k5)) (norm_nonneg h)
-    have k9 := mul_le_mul hz k1 (norm_nonneg _) hB
-    linarith
+  obtain ⟨C, hC⟩ := (isCompact_closedBall (0 : ℂ) (B + 1)).exists_bound_of_continuousOn
+    P.derivative.derivative.differentiable.continuous.continuousOn
+  refine ⟨max C 0, le_max_right _ _, fun z h hz hh => ?_⟩
+  have hz' := mem_closedBall_zero_iff.mpr (hz.trans (le_add_of_nonneg_right zero_le_one))
+  have hzh := mem_closedBall_zero_iff.mpr ((norm_add_le z h).trans (add_le_add hz hh))
+  simpa only [add_sub_cancel_left, zero_mul, sub_zero] using
+    taylor_two P.hasDerivAt P.derivative.hasDerivAt (convex_closedBall 0 (B + 1)) (k := 0)
+      (ε := max C 0) (fun x hx => by simpa using (hC x hx).trans (le_max_left C 0)) hz' hzh
 
 private theorem exists_antiderivative (q : Polynomial ℝ) :
     ∃ Q : Polynomial ℝ, Polynomial.derivative Q = q := by
@@ -1053,36 +1044,6 @@ private theorem lip_of_deriv {f f' : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f' 
     |f y - f x| ≤ K * |y - x| :=
   hs.norm_image_sub_le_of_norm_hasDerivWithin_le (fun z _ => (hf z).hasDerivWithinAt) h hx hy
 
-private theorem taylor_two {f f' f'' : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f' x) x)
-    (hf' : ∀ x, HasDerivAt f' (f'' x) x) {s : Set ℝ} (hs : Convex ℝ s) {k ε : ℝ}
-    (h : ∀ x ∈ s, |f'' x - 2 * k| ≤ ε) {x y : ℝ} (hx : x ∈ s) (hy : y ∈ s) :
-    |f y - f x - f' x * (y - x) - k * (y - x) ^ 2| ≤ ε * (y - x) ^ 2 := by
-  have hsub : Set.uIcc x y ⊆ s := by
-    rw [← segment_eq_uIcc]
-    exact hs.segment_subset hx hy
-  have hε : 0 ≤ ε := (abs_nonneg _).trans (h x hx)
-  have h1 : ∀ z ∈ Set.uIcc x y, |f' z - f' x - 2 * k * (z - x)| ≤ ε * |y - x| := by
-    intro z hz
-    have hd : ∀ w, HasDerivAt (fun w => f' w - 2 * k * w) (f'' w - 2 * k) w := fun w =>
-      ((hf' w).fun_sub ((hasDerivAt_id' w).const_mul (2 * k))).congr_deriv (by ring)
-    have := lip_of_deriv hd hs h hx (hsub hz)
-    have e : f' z - f' x - 2 * k * (z - x) = f' z - 2 * k * z - (f' x - 2 * k * x) := by ring
-    rw [e]
-    exact this.trans (mul_le_mul_of_nonneg_left (Set.abs_sub_left_of_mem_uIcc hz) hε)
-  have hd : ∀ w, HasDerivAt (fun w => f w - f' x * w - k * (w - x) ^ 2)
-      (f' w - f' x - 2 * k * (w - x)) w := by
-    intro w
-    refine (((hf w).fun_sub ((hasDerivAt_id' w).const_mul (f' x))).fun_sub
-      ((((hasDerivAt_id' w).sub_const x).fun_pow 2).const_mul k)).congr_deriv ?_
-    norm_num
-    ring
-  have h3 := lip_of_deriv hd (convex_uIcc x y) h1 Set.left_mem_uIcc Set.right_mem_uIcc
-  have e : f y - f x - f' x * (y - x) - k * (y - x) ^ 2 =
-      f y - f' x * y - k * (y - x) ^ 2 - (f x - f' x * x - k * (x - x) ^ 2) := by ring
-  rw [e]
-  refine h3.trans_eq ?_
-  rw [mul_assoc, abs_mul_abs_self, sq]
-
 /-- Difference quotients of a nearly affine function on two pairs of points are close. -/
 private theorem cross_diff {f f' f'' : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f' x) x)
     (hf' : ∀ x, HasDerivAt f' (f'' x) x) {s : Set ℝ} (hs : Convex ℝ s) {ε : ℝ}
@@ -1135,25 +1096,10 @@ private theorem cross_diff {f f' f'' : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f
 /-- A bounded sequence with `a j ≤ (a (j + 1) + c) / 2` is bounded by `c`. -/
 private theorem le_of_half_step {a : ℕ → ℝ} {c M : ℝ} (hM : ∀ j, a j ≤ M)
     (h : ∀ j, a j ≤ (a (j + 1) + c) / 2) (j : ℕ) : a j ≤ c := by
-  have h1 : ∀ k : ℕ, ∀ j, a j ≤ c + (1 / 2) ^ k * |M - c| := by
-    intro k
-    induction k with
-    | zero =>
-      intro j
-      have := hM j
-      have := le_abs_self (M - c)
-      simp only [pow_zero, one_mul]
-      linarith
-    | succ k ih =>
-      intro j
-      have h2 := h j
-      have h3 := ih (j + 1)
-      rw [pow_succ]
-      linarith
-  have h2 : Tendsto (fun k : ℕ => c + (1 / 2 : ℝ) ^ k * |M - c|) atTop (𝓝 (c + 0 * |M - c|)) :=
-    ((tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)).mul_const _).const_add _
-  have h3 := ge_of_tendsto' h2 fun k => h1 k j
-  simpa using h3
+  have hb : BddAbove (Set.range a) := ⟨M, Set.forall_mem_range.2 hM⟩
+  have hsup : (⨆ i, a i) ≤ ((⨆ i, a i) + c) / 2 := ciSup_le fun i =>
+    (h i).trans (by gcongr; exact le_ciSup hb (i + 1))
+  exact (le_ciSup hb j).trans (by linarith)
 
 end RealTools
 
@@ -2039,6 +1985,7 @@ private theorem Model.HO.second_order (ht : ‖t‖ ≤ 1 / 2) (hA : 0 < A) (hA1
       (fun z hz => by
         rw [mul_zero, sub_zero]
         exact M.dig_two t ht (a (j + 1)) z hz) m m'
+    simp only [Real.norm_eq_abs, sq_abs] at q
     rw [← (h (j + 1)).eq j (Nat.lt_succ_self j), ← (h' (j + 1)).eq j (Nat.lt_succ_self j)] at q
     have e1 := M.dig_one t ht _ _ m
     have hS := slo_ge (a (j + 1))
@@ -2253,111 +2200,75 @@ private theorem exists_bumps (j : Fin 80) : ∃ Q : Polynomial ℝ,
     (fun _ x => hasDerivAt_const x _)
   exact ⟨Q, fun a x hx => hQ (.inl a) x hx, fun i x hx => hQ (.inr i) x hx⟩
 
-private theorem eval_sum_fin {R : Type*} [CommSemiring R] (x : R) (p : Fin 80 → Polynomial R) :
-    (∑ i, p i).eval x = ∑ i, (p i).eval x :=
-  map_sum (Polynomial.evalRingHom x) p Finset.univ
+/-- If the base value and each of the 80 coefficients have error at most `10⁻⁴³` and
+`‖t‖ ≤ 1 / 2`, the affine sum at `t` has error at most `10⁻⁴⁰`. -/
+private theorem add_sum_near {b a : ℝ} {q δ t : Fin 80 → ℝ} (ht : ‖t‖ ≤ 1 / 2)
+    (hb : |b - a| ≤ 1 / 10 ^ 43) (hq : ∀ i, |q i - δ i| ≤ 1 / 10 ^ 43) :
+    |b + ∑ i, t i * q i - (∑ i, t i * δ i + a)| ≤ 1 / 10 ^ 40 := by
+  have h := sum_near (s := t) hq
+  rw [abs_le] at hb h ⊢
+  constructor <;> linarith
 
-private theorem derivative_sum_fin {R : Type*} [CommSemiring R] (p : Fin 80 → Polynomial R) :
-    Polynomial.derivative (∑ i, p i) = ∑ i, Polynomial.derivative (p i) :=
-  map_sum Polynomial.derivative p Finset.univ
-
-private theorem map_sum_fin (p : Fin 80 → Polynomial ℝ) :
-    (∑ i, p i).map Complex.ofRealHom = ∑ i, (p i).map Complex.ofRealHom :=
-  map_sum (Polynomial.mapRingHom Complex.ofRealHom) p Finset.univ
+/-- If each of the 80 coefficients has error at most `10⁻⁴³`, the increment of the affine
+sum with any fixed base from `t'` to `t` has error at most `10⁻⁴⁰ * ‖t - t'‖`. -/
+private theorem sub_sum_near (b : ℝ) (t t' : Fin 80 → ℝ) {q δ : Fin 80 → ℝ}
+    (hq : ∀ i, |q i - δ i| ≤ 1 / 10 ^ 43) :
+    |(b + ∑ i, t i * q i) - (b + ∑ i, t' i * q i) - ∑ i, (t - t') i * δ i| ≤
+      1 / 10 ^ 40 * ‖t - t'‖ := by
+  have h := sum_near (s := t - t') hq
+  rw [add_sub_add_left_eq_sub]
+  simp only [Pi.sub_apply, sub_mul, Finset.sum_sub_distrib] at h ⊢
+  linarith [norm_nonneg (t - t')]
 
 private theorem exists_model : Nonempty Model := by
   obtain ⟨Q₀, hd₀, hf₀⟩ := exists_base
   choose Q hd hf using exists_bumps
   let p : (Fin 80 → ℝ) → Polynomial ℝ := fun t => Q₀ + ∑ i, Polynomial.C (t i) * Q i
   have e0 : ∀ t x, (p t).eval x = Q₀.eval x + ∑ i, t i * (Q i).eval x := fun t x => by
-    simp [p, eval_sum_fin]
+    simp [p, Polynomial.eval_finsetSum]
   have e1 : ∀ t x, (p t).derivative.eval x =
       Q₀.derivative.eval x + ∑ i, t i * (Q i).derivative.eval x := fun t x => by
-    simp [p, eval_sum_fin]
+    simp [p, Polynomial.eval_finsetSum]
   have e2 : ∀ t x, (p t).derivative.derivative.eval x =
       Q₀.derivative.derivative.eval x + ∑ i, t i * (Q i).derivative.derivative.eval x :=
-    fun t x => by simp [p, eval_sum_fin]
-  have z : ∀ s : Fin 80 → ℝ, ∑ i, s i * (0 : ℝ) = 0 := fun s => by simp
-  have one : ∀ (s : Fin 80 → ℝ) (j : Fin 80), ∑ i, s i * (if i = j then (1 : ℝ) else 0) = s j :=
-    fun s j => by simp
-  have sub : ∀ (t t' q : Fin 80 → ℝ), ∑ i, (t - t') i * q i = ∑ i, t i * q i - ∑ i, t' i * q i :=
-    fun t t' q => by
-      rw [← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl fun i _ => by rw [Pi.sub_apply, sub_mul]
+    fun t x => by simp [p, Polynomial.eval_finsetSum]
   refine ⟨⟨fun t x => (p t).eval x, fun t x => (p t).derivative.eval x,
     fun t x => (p t).derivative.derivative.eval x, fun t x => (p t).hasDerivAt x,
     fun t x => (p t).derivative.hasDerivAt x, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, p,
     fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl, ?_⟩⟩
   · intro t ht a x hx
-    have h1 := (hd₀ a x hx).1
-    have h2 := sum_near (s := t) fun i => (hd i a x hx).1
-    rw [z] at h2
-    rw [e0]
-    rw [abs_le] at *
-    constructor <;> linarith
+    simpa [e0] using
+      add_sum_near ht (hd₀ a x hx).1 (fun i => (hd i a x hx).1)
   · intro t ht a x hx
-    have h1 := (hd₀ a x hx).2.1
-    have h2 := sum_near (s := t) fun i => (hd i a x hx).2.1
-    rw [z] at h2
-    rw [e1]
-    rw [abs_le] at *
-    constructor <;> linarith
+    simpa [e1] using
+      add_sum_near ht (hd₀ a x hx).2.1 (fun i => (hd i a x hx).2.1)
   · intro t ht a x hx
-    have h1 := (hd₀ a x hx).2.2
-    have h2 := sum_near (s := t) fun i => (hd i a x hx).2.2
-    rw [z] at h2
-    rw [e2]
-    rw [abs_le] at *
-    constructor <;> linarith
+    simpa [e2] using
+      add_sum_near ht (hd₀ a x hx).2.2 (fun i => (hd i a x hx).2.2)
   · intro t ht j x hx
-    have h1 := (hf₀ j x hx).1
-    have h2 := sum_near (s := t) fun i => (hf i j x hx).1
-    rw [one] at h2
-    rw [e0]
-    rw [abs_le] at *
-    constructor <;> linarith
+    simpa [e0] using
+      add_sum_near ht (hf₀ j x hx).1 (fun i => (hf i j x hx).1)
   · intro t ht j x hx
-    have h1 := (hf₀ j x hx).2.1
-    have h2 := sum_near (s := t) fun i => (hf i j x hx).2.1
-    rw [z] at h2
-    rw [e1]
-    rw [abs_le] at *
-    constructor <;> linarith
+    simpa [e1] using
+      add_sum_near ht (hf₀ j x hx).2.1 (fun i => (hf i j x hx).2.1)
   · intro t ht j x hx
-    have h1 := (hf₀ j x hx).2.2
-    have h2 := sum_near (s := t) fun i => (hf i j x hx).2.2
-    rw [z] at h2
-    rw [e2]
-    rw [abs_le] at *
-    constructor <;> linarith
+    simpa [e2] using
+      add_sum_near ht (hf₀ j x hx).2.2 (fun i => (hf i j x hx).2.2)
   · intro t t' a x hx
-    have h2 := sum_near (s := t - t') fun i => (hd i a x hx).1
-    rw [z, sub, sub_zero] at h2
-    have h3 := norm_nonneg (t - t')
-    rw [e0, e0, add_sub_add_left_eq_sub]
-    linarith
+    simpa [e0] using
+      sub_sum_near (Q₀.eval x) t t' (fun i => (hd i a x hx).1)
   · intro t t' a x hx
-    have h2 := sum_near (s := t - t') fun i => (hd i a x hx).2.1
-    rw [z, sub, sub_zero] at h2
-    have h3 := norm_nonneg (t - t')
-    rw [e1, e1, add_sub_add_left_eq_sub]
-    linarith
+    simpa [e1] using
+      sub_sum_near (Q₀.derivative.eval x) t t' (fun i => (hd i a x hx).2.1)
   · intro t t' j x hx
-    have h2 := sum_near (s := t - t') fun i => (hf i j x hx).1
-    rw [one, sub] at h2
-    have h3 := norm_nonneg (t - t')
-    rw [e0, e0, add_sub_add_left_eq_sub]
-    rw [Pi.sub_apply] at h2
-    linarith
+    simpa [e0] using
+      sub_sum_near (Q₀.eval x) t t' (fun i => (hf i j x hx).1)
   · intro t t' j x hx
-    have h2 := sum_near (s := t - t') fun i => (hf i j x hx).2.1
-    rw [z, sub, sub_zero] at h2
-    have h3 := norm_nonneg (t - t')
-    rw [e1, e1, add_sub_add_left_eq_sub]
-    linarith
-  · obtain ⟨C₀, hC₀, H₀⟩ := exists_quadratic_bound (Q₀.map Complex.ofRealHom) 1 zero_le_one
+    simpa [e1] using
+      sub_sum_near (Q₀.derivative.eval x) t t' (fun i => (hf i j x hx).2.1)
+  · obtain ⟨C₀, hC₀, H₀⟩ := exists_quadratic_bound (Q₀.map Complex.ofRealHom) 1
     choose C hC H using fun i =>
-      exists_quadratic_bound ((Q i).map Complex.ofRealHom) 1 zero_le_one
+      exists_quadratic_bound ((Q i).map Complex.ofRealHom) 1
     refine ⟨C₀ + ∑ i, C i, add_nonneg hC₀ (Finset.sum_nonneg fun i _ => hC i),
       fun t ht z h hz hh => ?_⟩
     have e : ((p t).map Complex.ofRealHom).eval (z + h) - ((p t).map Complex.ofRealHom).eval z -
@@ -2367,9 +2278,9 @@ private theorem exists_model : Nonempty Model := by
         ∑ i, (t i : ℂ) * (((Q i).map Complex.ofRealHom).eval (z + h) -
           ((Q i).map Complex.ofRealHom).eval z -
           ((Q i).map Complex.ofRealHom).derivative.eval z * h) := by
-      simp only [p, Polynomial.map_add, map_sum_fin, Polynomial.map_mul, Polynomial.map_C,
-        Polynomial.derivative_add, derivative_sum_fin, Polynomial.derivative_C_mul,
-        Polynomial.eval_add, eval_sum_fin, Polynomial.eval_mul, Polynomial.eval_C,
+      simp only [p, Polynomial.map_add, Polynomial.map_sum, Polynomial.map_mul, Polynomial.map_C,
+        Polynomial.derivative_add, Polynomial.derivative_sum, Polynomial.derivative_C_mul,
+        Polynomial.eval_add, Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C,
         mul_sub, Finset.sum_sub_distrib, add_mul, Finset.sum_mul, Complex.ofRealHom_eq_coe,
         mul_assoc]
       ring
@@ -2715,6 +2626,7 @@ private theorem Model.Sol.val (ht : ‖t‖ ≤ 1 / 2) {T : ℤ} {v : ℤ → �
   rw [hx'.1] at g1
   rw [hz'.1] at g2
   simp only [Nat.cast_one, Nat.cast_zero, add_zero, sub_zero] at g1 g2
+  simp only [Real.norm_eq_abs, sq_abs] at g4
   rw [g3] at g4
   change M.F t (v T).1 - (v (T + 1)).1 - 1 / 1000000000000 * (v (T - 1)).1 ≤ _
   have g5 := sq_nonneg (y - (v T).1)
@@ -2998,38 +2910,6 @@ section Stages
 
 variable {M : Model}
 
-private theorem exists_fixed {V : Type*} [MetricSpace V] [CompleteSpace V] {S : Set V} {K : ℝ}
-    {H : V → V} (hK0 : 0 ≤ K) (hK : K < 1) (hS : IsClosed S)
-    (hH : ∀ v ∈ S, ∀ w ∈ S, dist (H v) (H w) ≤ K * dist v w) (hmap : ∀ v ∈ S, H v ∈ S) {v₀ : V}
-    (hv₀ : v₀ ∈ S) : ∃ v ∈ S, H v = v := by
-  let Y : ℕ → V := fun j => H^[j] v₀
-  have hY : ∀ j, Y (j + 1) = H (Y j) := fun j => Function.iterate_succ_apply' H j v₀
-  have hYS : ∀ j, Y j ∈ S := by
-    intro j
-    induction j with
-    | zero => exact hv₀
-    | succ j ih =>
-      rw [hY]
-      exact hmap _ ih
-  have hstep : ∀ j, dist (Y j) (Y (j + 1)) ≤ dist (Y 0) (Y 1) * K ^ j := by
-    intro j
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      rw [hY j, hY (j + 1), pow_succ]
-      refine (hH _ (hYS j) _ (hYS (j + 1))).trans ?_
-      calc K * dist (Y j) (Y (j + 1)) ≤ K * (dist (Y 0) (Y 1) * K ^ j) := by gcongr
-        _ = _ := by ring
-  obtain ⟨v, hv⟩ := cauchySeq_tendsto_of_complete (cauchySeq_of_le_geometric K _ hK hstep)
-  have hvS : v ∈ S := hS.mem_of_tendsto hv (Eventually.of_forall hYS)
-  refine ⟨v, hvS, tendsto_nhds_unique ?_ ((tendsto_add_atTop_iff_nat 1).2 hv)⟩
-  rw [tendsto_iff_dist_tendsto_zero] at hv ⊢
-  have hlim : Tendsto (fun j => K * dist (Y j) v) atTop (𝓝 0) := by
-    simpa using hv.const_mul K
-  refine squeeze_zero (fun _ => dist_nonneg) (fun j => ?_) hlim
-  rw [hY]
-  exact hH _ (hYS j) _ hvS
-
 /-- The fold used at the `k`-th passage. -/
 private def fol (k : ℕ) : Fin 80 := ⟨k % 80, Nat.mod_lt _ (by norm_num)⟩
 
@@ -3216,15 +3096,21 @@ private theorem Model.Good.next {T W n : ℕ → ℕ} (hn : StrictMono n)
     · have e : (H t - t) i = 0 := by simp only [H, Pi.sub_apply, dite_eq_right h, sub_self]
       rw [e, norm_zero]
       positivity
-  obtain ⟨t', hS, hfix⟩ := exists_fixed (S := Metric.closedBall t (13 * (1 / 2) ^ n K))
-    (H := H) (K := 1 / 10) (by norm_num) (by norm_num) Metric.isClosed_closedBall
-    (fun a ha b hb => hlip a b (hball a ha) (hball b hb))
-    (fun a ha => by
-      have h3 := hlip a t (hball a ha) ht'
-      have h4 := norm_sub_le_norm_sub_add_norm_sub (H a) (H t) t
-      rw [mem_closedBall_iff_norm] at ha ⊢
-      rw [dist_eq_norm, dist_eq_norm] at h3
-      linarith) (Metric.mem_closedBall_self (by positivity))
+  let S := Metric.closedBall t (13 * (1 / 2) ^ n K)
+  have hmap : Set.MapsTo H S S := by
+    intro a ha
+    have h3 := hlip a t (hball a ha) ht'
+    have h4 := norm_sub_le_norm_sub_add_norm_sub (H a) (H t) t
+    unfold S at ha ⊢
+    rw [mem_closedBall_iff_norm] at ha ⊢
+    rw [dist_eq_norm, dist_eq_norm] at h3
+    linarith
+  have hc : ContractingWith ⟨1 / 10, by norm_num⟩ (hmap.restrict H S S) :=
+    ⟨by change (1 / 10 : ℝ) < 1; norm_num, LipschitzWith.of_dist_le_mul fun a b =>
+      hlip a b (hball a a.2) (hball b b.2)⟩
+  have htS : t ∈ S := Metric.mem_closedBall_self (by positivity)
+  obtain ⟨t', hS, hfix, -⟩ := ContractingWith.exists_fixedPoint' (s := S) (f := H)
+    Metric.isClosed_closedBall.isComplete hmap hc htS (edist_ne_top t (H t))
   have g' := hball t' hS
   rw [mem_closedBall_iff_norm] at hS
   refine ⟨(t', c'), ⟨?_, fun j hj hj' v hv => ?_⟩, hS, hcj⟩
@@ -3233,7 +3119,7 @@ private theorem Model.Good.next {T W n : ℕ → ℕ} (hn : StrictMono n)
     linarith
   · have h : ∃ j', j' < K + 1 ∧ K + 1 ≤ j' + 80 ∧ fol j' = fol j := ⟨j, hj, hj', rfl⟩
     have e : h.choose = j := fol_inj h.choose_spec.1 h.choose_spec.2.1 hj hj' h.choose_spec.2.2
-    have h3 : H t' (fol j) = t' (fol j) := by rw [hfix]
+    have h3 : H t' (fol j) = t' (fol j) := by rw [hfix.eq]
     simp only [H, dite_eq_left h] at h3
     rw [e] at h3
     have h4 := M.defect_lip g' g' hω hv (hsol t' g') (chainIt_fold hT j)
