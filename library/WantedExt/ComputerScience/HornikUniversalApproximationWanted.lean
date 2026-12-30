@@ -16,6 +16,16 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
 # Hornik's $L^p$ universal approximation theorem
+
+The second statement of `hornik_universal_approximation`, uniform approximation on compact sets
+for a continuous activation, already follows from `MetaMathlibExt.universal_approximation`: a
+continuous, bounded, nonconstant activation is not a polynomial, and a term with coefficient $0$
+gives a network with at least one term.
+
+## References
+
+* [K. Hornik, *Approximation capabilities of multilayer feedforward networks*
+  (Theorems 1 and 2)][hornik1991approximation] (not read; unverified)
 -/
 
 open MeasureTheory
@@ -39,8 +49,9 @@ $|f(x) - g(x)| < \varepsilon$ for every $x \in K$; for a continuous $\psi$, not 
 everywhere constant is the same as being nonconstant. The exponent $p = \infty$ is excluded
 from the first statement. When $\mu = 0$, or when $K$ is empty, every network qualifies.
 
-Source: as stated on the repository page
-[Hornik's $L^p$ universal approximation theorem](https://github.com/facebookresearch/atlas-lean/blob/696b1189bef69016b9ea711fa068979f635f58c8/graph/roadmap/ComputerScience/machine-learning/neural-networks/universal-approximation-and-barron-theory/hornik-lp-universal-approximation.md),
+Source: as stated on the repository page `hornik-lp-universal-approximation.md` in the folder
+`universal-approximation-and-barron-theory` under
+`graph/roadmap/ComputerScience/machine-learning/neural-networks`,
 which credits [K. Hornik, *Approximation capabilities of multilayer feedforward networks*
 (Theorems 1 and 2)][hornik1991approximation] (not read; unverified). -/
 public theorem_wanted hornik_universal_approximation {k : ℕ} (hk : 1 ≤ k) {p : ENNReal}
