@@ -54,10 +54,10 @@ so the number of plays is a stopping rule in `x` for every `w`. The statements a
 arm: choosing at the end the arm of largest sample mean adds an effect in the other direction.
 
 The proof writes `M - μ = ∑_t (x_t - μ) 1{N > t}/N` and integrates over `x_t` first, the other
-rewards and `w` fixed. The indicator `1{N > t}` does not depend on `x_t`, which gives Wald's
-identity with `N` in place of `1/N`; when `N` is nondecreasing in `x_t`, the weight `1{N > t}/N` is
-nonincreasing in `x_t`, and `E[(x_t - μ) φ(x_t)] = E[(x_t - μ)(φ(x_t) - φ(μ))] ≤ 0` for a bounded
-nonincreasing `φ`.
+rewards and `w` fixed. The indicator `1{N > t}` does not depend on `x_t`, so multiplying the
+displayed identity by `N` cancels `1/N` and gives Wald's identity on taking expectations; when `N`
+is nondecreasing in `x_t`, the weight `1{N > t}/N` is nonincreasing in `x_t`, and
+`E[(x_t - μ) φ(x_t)] = E[(x_t - μ)(φ(x_t) - φ(μ))] ≤ 0` for a bounded nonincreasing `φ`.
 
 ## References
 

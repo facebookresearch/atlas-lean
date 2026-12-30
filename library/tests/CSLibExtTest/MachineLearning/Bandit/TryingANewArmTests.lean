@@ -61,8 +61,8 @@ theorem measurable_outcome (t : ℕ) : Measurable (outcome t) := by
   rw [this]
   exact measurableSet_lt ((measurable_pi_apply t).comp measurable_snd) measurable_fst
 
-/-- **The plays in a finite set of indices all succeed with probability the moment of order the
-number of plays.** -/
+/-- **For a probability prior, the plays in a finite set of indices all succeed with probability the
+moment of order the number of plays.** -/
 theorem trials_all_succeed (ρ : Measure I) (s : Finset ℕ) :
     (trialsLaw ρ).real {ω | ∀ t ∈ s, outcome t ω = true} = ∫ q, (q : ℝ) ^ s.card ∂ρ := by
   have hset : {ω : I × (ℕ → I) | ∀ t ∈ s, outcome t ω = true} =

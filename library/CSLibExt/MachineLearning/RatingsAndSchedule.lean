@@ -461,17 +461,17 @@ private theorem sigmoid_log_odds {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :
   field_simp
   ring
 
-/-- **For a scale $\sigma > 0$, when one player $o$ is compared with everybody and nobody else is
-compared, a fit exists, the fits are the ratings with
-$s_i - s_o = \sigma \log(P(i, o)/(1 - P(i, o)))$ for every $i \ne o$, and they order the players
-other than $o$ by their probability of beating $o$.** Let $\iota$ be a finite set of players,
-$\sigma > 0$ a scale, $P(i, j)$ reals with $P(i, j) + P(j, i) = 1$ for all $i, j$ (so
-$P(i, i) = 1/2$), read as the probability that $i$ beats $j$, and $w(i, j) = w(j, i)$ real weights,
-read as the shares of the games between $i$ and $j$. For ratings $s \in \mathbb{R}^\iota$ let
-$P_s(i \succ j) = 1/(1 + e^{-(s_i - s_j)/\sigma})$, and call $s$ a fit when the gradient of
-$L(s) = \sum_{i, j} w(i, j) P(i, j) (-\log P_s(i \succ j))$ vanishes at $s$. Let $o$ be a player
-with $w(i, o) > 0$ and $0 < P(i, o) < 1$ for every $i \ne o$, and $w(i, j) = 0$ for distinct $i, j$
-both different from $o$. Then:
+/-- **For a scale $\sigma > 0$, when comparisons are only against $o$, with positive symmetric
+weights and $0 < P(i, o) < 1$ for each $i \ne o$, and complementary win probabilities, a fit exists,
+the fits are the ratings with $s_i - s_o = \sigma \log(P(i, o)/(1 - P(i, o)))$ for every $i \ne o$,
+and they order the players other than $o$ by their probability of beating $o$.** Let $\iota$ be a
+finite set of players, $\sigma > 0$ a scale, $P(i, j)$ reals with $P(i, j) + P(j, i) = 1$ for all
+$i, j$ (so $P(i, i) = 1/2$), read as the probability that $i$ beats $j$, and $w(i, j) = w(j, i)$
+real weights, read as the shares of the games between $i$ and $j$. For ratings
+$s \in \mathbb{R}^\iota$ let $P_s(i \succ j) = 1/(1 + e^{-(s_i - s_j)/\sigma})$, and call $s$ a fit
+when the gradient of $L(s) = \sum_{i, j} w(i, j) P(i, j) (-\log P_s(i \succ j))$ vanishes at $s$.
+Let $o$ be a player with $w(i, o) > 0$ and $0 < P(i, o) < 1$ for every $i \ne o$, and $w(i, j) = 0$
+for distinct $i, j$ both different from $o$. Then:
 
 1. $s$ is a fit if and only if $s_i - s_o = \sigma \log\bigl(P(i, o)/(1 - P(i, o))\bigr)$ for every
    $i \ne o$;

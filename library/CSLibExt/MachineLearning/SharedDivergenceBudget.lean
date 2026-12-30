@@ -44,13 +44,13 @@ $$\pi^\beta(y \mid x) = \frac{\mu(y \mid x)\, e^{r(x, y)/\beta}}
 maximizes the average reward minus $\beta$ times the average divergence, so under a budget on the
 average divergence it spends the divergence where it buys the most reward. Tuning every prompt to
 move by the same divergence needs one coefficient for each prompt; when two of them differ, on
-prompts of positive weight whose rewards are not constant, it loses reward. For example, take two
-prompts of weight $1/2$, two answers and the reward $1$ for the right answer and $0$ for the
-other, with reference probabilities $1/2$ and $1/100$ of the right answer, and the average budget
-$0.05$. The best policy with the divergence $0.05$ on each prompt has the average reward $0.356$;
-one coefficient, $\beta \approx 1.106$, gives $0.368$, with the divergences $0.093$ and $0.007$
-(computed numerically, not formalized). Nothing is claimed on which budgets one
-coefficient can reach, on how to find the coefficient, or on training.
+prompts of positive weight whose rewards are nonconstant on their respective reference supports, it
+loses reward. For example, take two prompts of weight $1/2$, two answers and the reward $1$ for the
+right answer and $0$ for the other, with reference probabilities $1/2$ and $1/100$ of the right
+answer, and the average budget $0.05$. The best policy with the divergence $0.05$ on each prompt has
+the average reward $0.356$; one coefficient, $\beta \approx 1.106$, gives $0.368$, with the
+divergences $0.093$ and $0.007$ (computed numerically, not formalized). Nothing is claimed on which
+budgets one coefficient can reach, on how to find the coefficient, or on training.
 
 The divergences are those of the laws of the distributions on $Y$, taken as real numbers. They are
 finite for the policies considered on the prompts of positive weight, and a prompt of weight $0$

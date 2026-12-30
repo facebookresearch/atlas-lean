@@ -67,10 +67,11 @@ and with the uniform prior law for $\lambda \le 1/2$, $5/9$ and $13/22$ with one
 rounds left, about $0.69$ with $10$ and $0.81$ with $100$ (the last two not formalized). With two
 rounds left the threshold $\lambda_2$ of the trying rule is also that of the best rule: some rule
 beats the known option exactly when $\lambda < \lambda_2$. With more rounds better rules can exist:
-under the uniform prior law the best rule beats the known option up to about $0.698$ with $10$
-rounds and $0.868$ with $100$ rounds, computed by backward induction over the counts of successes
-and failures (not formalized). Not claimed: the best rule for more than two rounds, several new
-options, rewards other than $0$ and $1$, discounting.
+under the uniform prior law with plays conditionally independent Bernoulli($p$) given $p$ the best
+rule beats the known option up to about $0.698$ with $10$ rounds and $0.868$ with $100$ rounds,
+computed by backward induction over the counts of successes and failures (not formalized). Not
+claimed: the best rule for more than two rounds, several new options, rewards other than $0$ and
+$1$, discounting.
 
 ## References
 

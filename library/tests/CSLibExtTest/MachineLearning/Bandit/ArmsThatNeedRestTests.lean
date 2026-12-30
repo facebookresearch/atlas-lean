@@ -24,7 +24,7 @@ import Mathlib.Tactic.NormNum
 * A reward without nonincreasing increments, `f(g) = 1` for `g ≥ 3` and `0` otherwise, with two
   arms and four rounds: taking turns earns `0`, while the schedule `0, 1, 1, 0` earns `1`.
 
-Every hypothesis of the statements is proved.
+The concrete examples discharge the reward assumptions.
 -/
 
 open Finset Cslib.MachineLearning.Bandit.ArmsThatNeedRest

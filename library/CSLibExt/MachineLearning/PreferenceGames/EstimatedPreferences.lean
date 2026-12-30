@@ -27,10 +27,13 @@ Let $Y$ be a finite set of answers, $\mu$ a probability on $Y$, the reference, a
 temperature. For a preference $Q$ the best response to a probability $\pi'$ on $Y$ is proportional
 to $\mu(y) \exp(\sum_{y'} \pi'(y') Q(y, y')/\tau)$, and the regularized preference of $\rho$ over
 $\rho'$ is $\sum_{y, y'} \rho(y) \rho'(y') Q(y, y')$ minus $\tau \mathrm{KL}(\rho\|\mu)$ plus $\tau
-\mathrm{KL}(\rho'\|\mu)$. The true preference satisfies $P(y, y') + P(y', y) = 1$; the estimate need
-not, and $|P(y, y') - \hat P(y, y')| \le \varepsilon$ for all $y, y'$. Let $\pi$ and $\hat\pi$ be
-fixed points of the two best-response maps. When $\mu(y) > 0$ for every $y$, $\pi$ is the policy of
-the Nash equilibrium of the true regularized game, whose value is $1/2$.
+\mathrm{KL}(\rho'\|\mu)$. The divergences are taken as real numbers, an infinite one as $0$. So the
+best response, a Gibbs map, optimizes the regularized preference over the policies supported on
+$\mu$, hence over every policy when $\mu(y) > 0$ for every $y$. The true preference satisfies
+$P(y, y') + P(y', y) = 1$; the estimate need not, and $|P(y, y') - \hat P(y, y')| \le \varepsilon$
+for all $y, y'$. Let $\pi$ and $\hat\pi$ be fixed points of the two best-response maps. When
+$\mu(y) > 0$ for every $y$, $\pi$ is the policy of the Nash equilibrium of the true regularized
+game, whose value is $1/2$.
 
 ## Results
 
@@ -64,16 +67,17 @@ about exact fixed points.
 
 ## Implementation notes
 
-The best response is `bestResponse`, the optimal policy of KL-regularized reward maximization for
-the reward $y \mapsto \sum_{y'} \pi'(y') Q(y, y')$. A fixed point vanishes exactly where $\mu$ does,
-so both divergences are finite without a condition on $\mu$. On the support of $\mu$ the logarithms
-of $\pi$ and $\hat\pi$ differ by the difference of the rewards divided by $\tau$, plus a constant;
-the constant disappears because $\sum_y (\pi(y) - \hat\pi(y)) = 0$, and the part of the reward due
-to $\pi - \hat\pi$ disappears because $P(y, y') + P(y', y) = 1$. Pinsker's inequality for both
-divergences then gives the 1-norm bound. The bound of the gain is that of KL-regularized reward
-maximization with a misestimated reward, applied to the rewards
-$y \mapsto \sum_{y'} \hat\pi(y') P(y, y')$ and $y \mapsto \sum_{y'} \hat\pi(y') \hat P(y, y')$,
-which differ by at most $\varepsilon$.
+`bestResponse` denotes the Gibbs map of the reward $y \mapsto \sum_{y'} \pi'(y') Q(y, y')$; it
+optimizes the real regularized payoff over policies supported on $\mu$, hence over every policy for
+full-support $\mu$. The divergences are read as real numbers through `toReal`, which sends an
+infinite divergence to `0`. A fixed point vanishes exactly where $\mu$ does, so both divergences are
+finite without a condition on $\mu$. On the support of $\mu$ the logarithms of $\pi$ and $\hat\pi$
+differ by the difference of the rewards divided by $\tau$, plus a constant; the constant disappears
+because $\sum_y (\pi(y) - \hat\pi(y)) = 0$, and the part of the reward due to $\pi - \hat\pi$
+disappears because $P(y, y') + P(y', y) = 1$. Pinsker's inequality for both divergences then gives
+the 1-norm bound. The bound of the gain is that of KL-regularized reward maximization with a
+misestimated reward, applied to the rewards $y \mapsto \sum_{y'} \hat\pi(y') P(y, y')$ and
+$y \mapsto \sum_{y'} \hat\pi(y') \hat P(y, y')$, which differ by at most $\varepsilon$.
 
 ## References
 

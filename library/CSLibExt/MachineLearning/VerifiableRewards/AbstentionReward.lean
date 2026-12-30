@@ -204,9 +204,10 @@ $\beta$ times the relative entropy from $\pi_0$. Take $c = 0$, let $\beta \ge 0$
 2. if $\beta > 0$ and $\pi_0(\bot) \neq 0$, then $\pi_\beta(\bot) = \pi_0(\bot)$ if and only if
    $q(y) = 0$ for every $y \in Y$ with $\pi_0(y) \neq 0$.
 
-Source: that under binary grading abstaining is never optimal is Observation 1 of A. T. Kalai, O.
-Nachum, S. S. Vempala and E. Zhang, *Why Language Models Hallucinate*, 2025, arXiv:2509.04664v1, p.
-13, with its proof in Appendix E, p. 33 (not read; unverified). Derived here: the statement for the
+Source: see A. T. Kalai, O. Nachum, S. S. Vempala and E. Zhang, *Why Language Models Hallucinate*,
+2025, arXiv:2509.04664v1, Observation 1, p. 13, with its proof in Appendix E, p. 33 (not read;
+unverified), for their binary grading setting. Here an answer beats abstention in expected binary
+score exactly when its success probability is positive. Derived here: the statement for the
 trained policy and the case of equality, with their proofs. -/
 theorem zero_one_grading {π₀ : PMF (Option Y)} {q : Y → ℝ} {β : ℝ} (hβ : 0 ≤ β)
     (hq : ∀ y, π₀ (some y) ≠ 0 → 0 ≤ q y) :

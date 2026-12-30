@@ -58,11 +58,11 @@ arm, and strictly above it for $L \ge 2$ unless the rewards are almost surely co
 formalized). The more often an arm can be used, the higher the threshold, or at least not lower:
 $\lambda$ does not decrease when $L$ grows; for rewards uniform on $[0, 1]$ it is $1/2$ for $L = 1$,
 $2/3$ for $L = 4$ and $10/11$ for $L = 100$, so with $100$ plays per arm an arm is kept only when
-its reward is at least $10/11$. An arm whose reward is exactly $\lambda$ gains nothing either way;
-the threshold policy keeps it. Like a forager that leaves a patch when its intake falls below the
-best long-run intake, the policy compares the present arm with the best long-run rate. The bound for
-every policy is for deterministic policies; a policy that also tosses coins independently of the
-rewards satisfies it too, by conditioning on its coins (not formalized). Not claimed: rewards
+its reward is at least $10/11$. Repeating an arm worth $\lambda$ has zero excess reward over
+$\lambda$; the threshold policy keeps it. Like a forager that leaves a patch when its intake falls
+below the best long-run intake, the policy compares the present arm with the best long-run rate. The
+bound for every policy is for deterministic policies; a policy that also tosses coins independently
+of the rewards satisfies it too, by conditioning on its coins (not formalized). Not claimed: rewards
 observed with noise, an unknown law of the rewards, arms that lose value with use, and a cost of
 trying a new arm.
 

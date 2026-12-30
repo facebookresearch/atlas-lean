@@ -41,8 +41,9 @@ after a gap $g$ pays $f_i(g)$, where $f_i$ is nondecreasing with nonincreasing i
   which the arm $i$ is pulled $m_i$ times in $n$ rounds earns at most $\sum_i m_i f_i(n/m_i)$, an
   arm never pulled counting $0$.
 * `largest_reward_now_can_be_wrong`: with two arms paying $1$ and $\min(g, 4)/2$, taking at every
-  round the arm with the larger current reward pulls the second arm every third round and earns $14$
-  in $12$ rounds, while pulling it every fourth round earns $15$, the most that any schedule earns.
+  round the arm with the larger current reward, breaking ties in favour of arm $0$, pulls the second
+  arm every third round and earns $14$ in $12$ rounds, while pulling it every fourth round earns
+  $15$, the most that any schedule earns.
 
 **Reading.** With equal arms, take turns. With different arms the choice of the largest current
 reward can come back to an arm too early: it does not count what a pull costs later. Nothing is
