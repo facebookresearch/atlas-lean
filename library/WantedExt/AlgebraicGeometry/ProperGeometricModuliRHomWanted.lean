@@ -93,11 +93,6 @@ variable (V : TestPullbackDGSource R (frameTestCategory UL F) FB.functor)
 variable (Y : GeometricEnvelopingYoneda O L J C D B SB UL T F (N := N) A Q FB SA R V)
   (I : CofibrantReplacement (qcohDGCategory O L J C SA))
 
-/-- Construct one full projective diagram augmented to that same native geometric enveloping functor. -/
-def_wanted native_geometric_projective_module_diagram :
-  EnrichedModuleReplacementDiagram (qcohDGCategory O L J C SA)
-    (largeOrdinaryEnvelope UL F N A) Y.functor I
-
 variable (Z : EnrichedModuleReplacementDiagram (qcohDGCategory O L J C SA)
     (largeOrdinaryEnvelope UL F N A) Y.functor I)
   {E : ((underivedModuliFunctor F P).obj A) _⦋0⦌}
