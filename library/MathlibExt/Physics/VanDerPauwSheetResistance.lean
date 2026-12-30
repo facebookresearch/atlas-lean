@@ -113,111 +113,41 @@ public theorem vanDerPauw_sheetResistance {R_A R_B : ℝ} (hA : 0 < R_A) (hB : 0
     have hsub : Icc a b ⊆ Ioi 0 := fun x hx ↦ lt_of_lt_of_le ha0 hx.1
     obtain ⟨c, hc, hFc⟩ := intermediate_value_Icc hab.le (hcont.mono hsub) ⟨ha1.le, hb1.le⟩
     exact ⟨c, ⟨hsub hc, hFc⟩, fun y hy ↦ hmono.injOn hy.1 (hsub hc) (hy.2.trans hFc.symm)⟩
-  -- The value of a root when the two resistances are equal.
-  have hequal : ∀ Rs : ℝ, 0 < Rs → F Rs = 1 → R_A = R_B → Rs = π * R_A / log 2 := by
-    intro Rs hRs hF hAB
-    have h2 : exp (-π * R_A / Rs) = exp (-log 2) := by
-      have : F Rs = 2 * exp (-π * R_A / Rs) := by
-        change exp (-π * R_A / Rs) + exp (-π * R_B / Rs) = _
-        rw [← hAB]
-        ring
+  refine ⟨⟨hcont, hmono, hzero, htop, hexu⟩, ?_⟩
+  simp only [← forall_and]
+  intro Rs hRs hF
+  change exp (-π * R_A / Rs) + exp (-π * R_B / Rs) = 1 at hF
+  by_cases hAB : R_A = R_B
+  · subst R_B
+    have he : -π * R_A / Rs = -log 2 := by
+      apply Real.exp_injective
       rw [hexp_log]
-      linarith
-    have h3 : π * R_A / Rs = log 2 := by
-      have := Real.exp_injective h2
-      rw [hterm] at this
-      linarith
-    rw [div_eq_iff hRs.ne'] at h3
-    rw [eq_div_iff hlog.ne']
-    linarith
-  refine ⟨⟨hcont, hmono, hzero, htop, hexu⟩, ?_, ?_⟩
-  · intro Rs hRs hF
-    have hF' : exp (-π * R_A / Rs) + exp (-π * R_B / Rs) = 1 := hF
-    have hmid : (-π * R_A / Rs + -π * R_B / Rs) / 2 = -(π * (R_A + R_B) / (2 * Rs)) := by
-      field_simp
-      ring
-    have hamgm : 2 * exp ((-π * R_A / Rs + -π * R_B / Rs) / 2) ≤
-        exp (-π * R_A / Rs) + exp (-π * R_B / Rs) := by
-      have h := convexOn_exp.2 (mem_univ (-π * R_A / Rs)) (mem_univ (-π * R_B / Rs))
-        (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
-      simp only [smul_eq_mul] at h
-      have e : (1 / 2 : ℝ) * (-π * R_A / Rs) + 1 / 2 * (-π * R_B / Rs) =
-          (-π * R_A / Rs + -π * R_B / Rs) / 2 := by ring
-      rw [e] at h
-      linarith
-    rw [hmid, hF'] at hamgm
-    have hle : exp (-(π * (R_A + R_B) / (2 * Rs))) ≤ exp (-log 2) := by
+      linarith only [hF]
+    rw [hterm, neg_inj, div_eq_iff hRs.ne'] at he
+    have hval : Rs = π * R_A / log 2 := by rw [eq_div_iff hlog.ne', he, mul_comm]
+    have hsum : π * (R_A + R_A) / (2 * log 2) = π * R_A / log 2 := by ring
+    simp [hval, hsum]
+  have hanti : StrictAnti (fun R : ℝ ↦ -π * R / Rs) := fun _ _ h ↦
+    div_lt_div_of_pos_right (mul_lt_mul_of_neg_left h (neg_neg_of_pos hπ)) hRs
+  -- At the midpoint of the distinct exponents, the exponential is strictly below 1/2.
+  have hup : Rs < π * (R_A + R_B) / (2 * log 2) := by
+    have hmid := strictConvexOn_exp.2 (mem_univ _) (mem_univ _) (hanti.injective.ne hAB)
+      one_half_pos one_half_pos (add_halves _)
+    simp only [smul_eq_mul, ← mul_add, hF, mul_one] at hmid
+    have hlt := Real.exp_lt_exp.mp (hmid.trans_eq hexp_log.symm)
+    field_simp at hlt ⊢
+    linarith only [hlt]
+  -- The smaller resistance gives the larger of two terms summing to 1.
+  have hlow : π * min R_A R_B / log 2 < Rs := by
+    have hhalf : exp (-log 2) < exp (-π * min R_A R_B / Rs) := by
       rw [hexp_log]
-      linarith
-    have hlog_le : log 2 ≤ π * (R_A + R_B) / (2 * Rs) := by
-      have := Real.exp_le_exp.1 hle
-      linarith
-    have hRs2 : 0 < 2 * Rs := by positivity
-    rw [le_div_iff₀ hRs2] at hlog_le
-    refine ⟨?_, ⟨fun heq ↦ ?_, fun hAB ↦ ?_⟩, hequal Rs hRs hF⟩
-    · rw [le_div_iff₀ (by positivity)]
-      linarith
-    · -- At the upper bound the two exponents agree, so the resistances agree.
-      have ht : π * (R_A + R_B) / (2 * Rs) = log 2 := by
-        rw [heq]
-        field_simp
-      have hsum : exp (-π * R_A / Rs) + exp (-π * R_B / Rs) =
-          2 * exp ((-π * R_A / Rs + -π * R_B / Rs) / 2) := by
-        rw [hmid, ht, hexp_log, hF']
-        norm_num
-      have huv : -π * R_A / Rs = -π * R_B / Rs := by
-        by_contra hne
-        have hs := strictConvexOn_exp.2 (mem_univ (-π * R_A / Rs)) (mem_univ (-π * R_B / Rs)) hne
-          (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
-        simp only [smul_eq_mul] at hs
-        have e : (1 / 2 : ℝ) * (-π * R_A / Rs) + 1 / 2 * (-π * R_B / Rs) =
-            (-π * R_A / Rs + -π * R_B / Rs) / 2 := by ring
-        rw [e] at hs
-        linarith
-      rw [div_left_inj₀ hRs.ne'] at huv
-      have : -π * (R_A - R_B) = 0 := by linarith
-      rcases mul_eq_zero.1 this with h | h
-      · linarith
-      · linarith
-    · rw [hequal Rs hRs hF hAB, hAB]
-      field_simp
-      ring
-  · intro Rs hRs hF
-    have hF' : exp (-π * R_A / Rs) + exp (-π * R_B / Rs) = 1 := hF
-    set m := min R_A R_B with hm
-    have hm0 : 0 < m := lt_min hA hB
-    -- Each term is at most the term of the smaller resistance.
-    have hbound : ∀ R : ℝ, m ≤ R → exp (-π * R / Rs) ≤ exp (-π * m / Rs) := by
-      intro R hR
-      rw [Real.exp_le_exp, hterm, hterm, neg_le_neg_iff]
-      exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hR hπ.le) hRs.le
-    have hAm := hbound R_A (min_le_left _ _)
-    have hBm := hbound R_B (min_le_right _ _)
-    have hhalf : exp (-log 2) ≤ exp (-π * m / Rs) := by
-      rw [hexp_log]
-      linarith
-    have hlog_ge : π * m / Rs ≤ log 2 := by
-      have := Real.exp_le_exp.1 hhalf
-      rw [hterm] at this
-      linarith
-    rw [div_le_iff₀ hRs] at hlog_ge
-    refine ⟨?_, fun heq ↦ ?_, fun hAB ↦ ?_⟩
-    · rw [div_le_iff₀ hlog]
-      linarith
-    · -- At the lower bound both terms equal the term of the smaller resistance.
-      have hval : exp (-π * m / Rs) = 1 / 2 := by
-        have : π * m / Rs = log 2 := by
-          rw [heq]
-          field_simp
-        rw [hterm, this, hexp_log]
-      have hA' : exp (-π * R_A / Rs) = exp (-π * m / Rs) := by linarith
-      have hB' : exp (-π * R_B / Rs) = exp (-π * m / Rs) := by linarith
-      have hAeq := Real.exp_injective hA'
-      have hBeq := Real.exp_injective hB'
-      rw [div_left_inj₀ hRs.ne'] at hAeq hBeq
-      have hA2 : R_A = m := by nlinarith
-      have hB2 : R_B = m := by nlinarith
-      rw [hA2, hB2]
-    · rw [hequal Rs hRs hF hAB, hm, hAB, min_self]
+      rcases Ne.lt_or_gt hAB with h | h
+      · rw [min_eq_left h.le]
+        linarith only [hF, Real.exp_lt_exp.mpr (hanti h)]
+      · rw [min_eq_right h.le]
+        linarith only [hF, Real.exp_lt_exp.mpr (hanti h)]
+    rw [Real.exp_lt_exp, hterm, neg_lt_neg_iff, div_lt_iff₀ hRs] at hhalf
+    rwa [div_lt_iff₀ hlog, mul_comm Rs]
+  simp [hAB, hup.le, hup.ne, hlow.le, hlow.ne']
 
 end WantedExt.Physics
