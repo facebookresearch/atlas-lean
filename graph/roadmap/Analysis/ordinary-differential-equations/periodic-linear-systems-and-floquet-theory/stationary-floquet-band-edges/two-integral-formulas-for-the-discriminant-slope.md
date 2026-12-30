@@ -19,12 +19,10 @@ The first formula does not divide by $b$ and also applies where this normalizati
 ## Proof depends on
 
 - [Entire dependence of the principal matrix on the spectral parameter](../../boundary-value-problems-and-sturm-theory/sturm-liouville-dirichlet-problem/regular-sturm-liouville-spectral-theory/entire-principal-matrix.md)
-- [Spectral derivative in the endpoint Wronskian](spectral-derivative-in-the-endpoint-wronskian.md)
+- [Spectral derivative in the endpoint Wronskian](spectral-derivative-in-the-endpoint-wronskian.md): apply the bilinear identity to the four ordered pairs of canonical solutions, differentiating the first column of each pair.
 - [Liouville's formula for the principal matrix solution](../../linear-systems-and-fundamental-matrices/fundamental-matrix-liouville-det.md): for real spectral parameter the weighted Cauchy system is real and trace zero, so its one-period determinant is one.
-
-## Expansion
-
-Attach the weighted Wronskian differentiation (5.47)–(5.48), p. 154, and the off-edge multiplier Wronskian evaluation (5.113)–(5.118), p. 176. The linked entire principal matrix extends the identity across exceptional parameters.
+- [Identity theorem for analytic functions](../../../complex-analysis/cauchy-theory/identity-theorem-for-analytic-functions.md): extend the determinant identity $ae-bd=1$ from the real axis to all complex parameters.
+- [Viète’s formulas for a product of linear factors](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/vieta.md): use the sum and product of the two multipliers, counting a repeated root twice.
 
 ## Sources
 
