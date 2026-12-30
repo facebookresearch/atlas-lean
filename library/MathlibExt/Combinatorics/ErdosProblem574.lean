@@ -322,6 +322,12 @@ theorem blowGraph_free_six : (SimpleGraph.cycleGraph 6).Free (blowGraph (K := K)
   have h34 := hadj 3 4 (by decide)
   have h45 := hadj 4 5 (by decide)
   have h50 := hadj 5 0 (by decide)
+  have hne02 : f 0 ≠ f 2 := f.injective.ne (by decide)
+  have hne24 : f 2 ≠ f 4 := f.injective.ne (by decide)
+  have hne40 : f 4 ≠ f 0 := f.injective.ne (by decide)
+  have hne13 : f 1 ≠ f 3 := f.injective.ne (by decide)
+  have hne35 : f 3 ≠ f 5 := f.injective.ne (by decide)
+  have hne51 : f 5 ≠ f 1 := f.injective.ne (by decide)
   rcases sumCases (f 0) with ⟨p₀, hp0⟩ | ⟨⟨l₂, t₂⟩, hl2⟩
   · rw [hp0] at h01 h50
     obtain ⟨l₀, t₀, h1, h00⟩ := adjOfInl h01
@@ -335,31 +341,9 @@ theorem blowGraph_free_six : (SimpleGraph.cycleGraph 6).Free (blowGraph (K := K)
     obtain ⟨l₂', t₂', h5, h22⟩ := adjOfInl h45
     rw [h5] at h50
     have h02 : adj p₀ l₂' := h50
-    have hp01 : p₀ ≠ p₁ := by
-      intro heq
-      have hEq : f 0 = f 2 := by rw [hp0, h2, heq]
-      exact (by decide : (0 : Fin 6) ≠ 2) (f.injective hEq)
-    have hp12 : p₁ ≠ p₂ := by
-      intro heq
-      have hEq : f 2 = f 4 := by rw [h2, h4, heq]
-      exact (by decide : (2 : Fin 6) ≠ 4) (f.injective hEq)
-    have hp20 : p₂ ≠ p₀ := by
-      intro heq
-      have hEq : f 4 = f 0 := by rw [h4, hp0, heq]
-      exact (by decide : (4 : Fin 6) ≠ 0) (f.injective hEq)
-    have hb01 : (l₀, t₀) ≠ (l₁, t₁) := by
-      intro heq
-      have hEq : f 1 = f 3 := by rw [h1, h3, heq]
-      exact (by decide : (1 : Fin 6) ≠ 3) (f.injective hEq)
-    have hb12 : (l₁, t₁) ≠ (l₂', t₂') := by
-      intro heq
-      have hEq : f 3 = f 5 := by rw [h3, h5, heq]
-      exact (by decide : (3 : Fin 6) ≠ 5) (f.injective hEq)
-    have hb20 : (l₂', t₂') ≠ (l₀, t₀) := by
-      intro heq
-      have hEq : f 5 = f 1 := by rw [h5, h1, heq]
-      exact (by decide : (5 : Fin 6) ≠ 1) (f.injective hEq)
-    exact blowNoSixData hp01 hp12 hp20 hb01 hb12 hb20 h00 h10 h11 h21 h22 h02
+    simp only [hp0, h2, h4, ne_eq, Sum.inl.injEq] at hne02 hne24 hne40
+    simp only [h1, h3, h5, ne_eq, Sum.inr.injEq] at hne13 hne35 hne51
+    exact blowNoSixData hne02 hne24 hne40 hne13 hne35 hne51 h00 h10 h11 h21 h22 h02
   · rw [hl2] at h01 h50
     obtain ⟨p₀, h1, h02⟩ := adjOfInr h01
     rw [h1] at h12
@@ -372,31 +356,9 @@ theorem blowGraph_free_six : (SimpleGraph.cycleGraph 6).Free (blowGraph (K := K)
     obtain ⟨p₂, h5, h21⟩ := adjOfInr h45
     rw [h5] at h50
     have h22 : adj p₂ l₂ := h50
-    have hp01 : p₀ ≠ p₁ := by
-      intro heq
-      have hEq : f 1 = f 3 := by rw [h1, h3, heq]
-      exact (by decide : (1 : Fin 6) ≠ 3) (f.injective hEq)
-    have hp12 : p₁ ≠ p₂ := by
-      intro heq
-      have hEq : f 3 = f 5 := by rw [h3, h5, heq]
-      exact (by decide : (3 : Fin 6) ≠ 5) (f.injective hEq)
-    have hp20 : p₂ ≠ p₀ := by
-      intro heq
-      have hEq : f 5 = f 1 := by rw [h5, h1, heq]
-      exact (by decide : (5 : Fin 6) ≠ 1) (f.injective hEq)
-    have hb01 : (l₀, t₀) ≠ (l₁, t₁) := by
-      intro heq
-      have hEq : f 2 = f 4 := by rw [h2, h4, heq]
-      exact (by decide : (2 : Fin 6) ≠ 4) (f.injective hEq)
-    have hb12 : (l₁, t₁) ≠ (l₂, t₂) := by
-      intro heq
-      have hEq : f 4 = f 0 := by rw [h4, hl2, heq]
-      exact (by decide : (4 : Fin 6) ≠ 0) (f.injective hEq)
-    have hb20 : (l₂, t₂) ≠ (l₀, t₀) := by
-      intro heq
-      have hEq : f 0 = f 2 := by rw [hl2, h2, heq]
-      exact (by decide : (0 : Fin 6) ≠ 2) (f.injective hEq)
-    exact blowNoSixData hp01 hp12 hp20 hb01 hb12 hb20 h00 h10 h11 h21 h22 h02
+    simp only [h1, h3, h5, ne_eq, Sum.inl.injEq] at hne13 hne35 hne51
+    simp only [h2, h4, hl2, ne_eq, Sum.inr.injEq] at hne24 hne40 hne02
+    exact blowNoSixData hne13 hne35 hne51 hne24 hne40 hne02 h00 h10 h11 h21 h22 h02
 
 /-- **The blow-up of the Wenger graph has no 5-cycle.** For every field $K$, the blow-up of the
 Wenger graph over $K$ contains no copy of the cycle graph $C_5$, since it is bipartite: every
