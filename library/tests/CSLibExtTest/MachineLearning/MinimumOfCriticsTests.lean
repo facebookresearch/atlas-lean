@@ -47,17 +47,17 @@ example {P : Measure Ω} (Q : Fin 2 → Fin 2 → Ω → ℝ) (hQ : ∀ k a, Mea
   (measureReal_max_min_gt Q hQ hind q (1 / 2) hp).2.2.2 rfl (by simp)
 
 /-- Two fair coins, uniform on `Bool × Bool`. -/
-noncomputable abbrev coins : Measure (Bool × Bool) :=
+private noncomputable abbrev coins : Measure (Bool × Bool) :=
   (PMF.ofFintype (fun _ ↦ 4⁻¹) (by
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_prod, Fintype.card_bool, nsmul_eq_mul]
     norm_num
     exact ENNReal.mul_inv_cancel (by norm_num) (by norm_num))).toMeasure
 
 /-- A coin with values `±1`. -/
-def sign (b : Bool) : ℝ := if b then 1 else -1
+private def sign (b : Bool) : ℝ := if b then 1 else -1
 
 -- Integrals against the two coins are averages over the four outcomes.
-theorem integral_coins (f : Bool × Bool → ℝ) :
+private theorem integral_coins (f : Bool × Bool → ℝ) :
     ∫ ω, f ω ∂coins =
       (f (true, true) + f (true, false) + f (false, true) + f (false, false)) / 4 := by
   rw [integral_fintype Integrable.of_finite]

@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.MachineLearning.TokenLevelKL
 public import CSLibExt.MachineLearning.BestOfN
+public import CSLibExt.Privacy.FingerprintingCode
 public import CSLibExt.MachineLearning.VerifiableRewards.PassAtK
 
 /-!
@@ -507,22 +508,21 @@ theorem stepwise_estimates {π : (t : ℕ) → (Fin t → V) → PMF V} {T K : �
   nlinarith
 
 /-- **A coin as a law of steps.** For $q \in [0, 1]$, the probability law on the two steps true and
-false that gives true the probability $q$ and false the probability $1 - q$.
+false that gives true the probability $q$ and false the probability $1 - q$. It is the Bernoulli law
+`CSLibExt.Privacy.Fingerprinting.bernoulliPMF`.
 
-Source: introduced here. -/
+Source: introduced here as notation. -/
 noncomputable def stepCoin (q : I) : PMF Bool :=
-  PMF.ofFintype (fun b => ENNReal.ofReal (if b then (q : ℝ) else 1 - q)) (by
-    rw [Fintype.sum_bool]
-    simp only [↓reduceIte, Bool.false_eq_true]
-    rw [← ENNReal.ofReal_add q.2.1 (sub_nonneg.2 q.2.2), add_sub_cancel, ENNReal.ofReal_one])
+  CSLibExt.Privacy.Fingerprinting.bernoulliPMF q
 
 -- The probability that the coin shows `true`.
 private theorem stepCoin_true (q : I) : (stepCoin q true).toReal = q := by
-  simp [stepCoin, PMF.ofFintype_apply, ENNReal.toReal_ofReal q.2.1]
+  rw [stepCoin, CSLibExt.Privacy.Fingerprinting.bernoulliPMF_true, ENNReal.toReal_ofReal q.2.1]
 
 -- The probability that the coin shows `false`.
 private theorem stepCoin_false (q : I) : (stepCoin q false).toReal = 1 - q := by
-  simp [stepCoin, PMF.ofFintype_apply, ENNReal.toReal_ofReal (sub_nonneg.2 q.2.2)]
+  rw [stepCoin, CSLibExt.Privacy.Fingerprinting.bernoulliPMF_false,
+    ENNReal.toReal_ofReal (sub_nonneg.2 q.2.2)]
 
 -- With a score of `true` at least that of `false`, the best of the candidates is `true` exactly
 -- when one of them is.

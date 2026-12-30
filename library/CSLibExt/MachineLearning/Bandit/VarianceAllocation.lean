@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.MachineLearning.UCB.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Algebra.Order.Chebyshev
 
@@ -46,10 +47,10 @@ namespace Cslib.MachineLearning.Bandit.VarianceAllocation
 
 /-- **Empirical mean of the first rewards of a sequence.** For real rewards $x_0, x_1, \dots$ and a
 natural number $s$, the empirical mean of the first $s$ rewards is $\bar x_s = \frac1s \sum_{i < s}
-x_i$, read as $0$ for $s = 0$.
+x_i$, read as $0$ for $s = 0$. It is `UCB.empMean`.
 
 Source: introduced here as notation. -/
-noncomputable def empMean (x : ℕ → ℝ) (s : ℕ) : ℝ := (∑ i ∈ range s, x i) / s
+noncomputable abbrev empMean (x : ℕ → ℝ) (s : ℕ) : ℝ := UCB.empMean x s
 
 /-- **Empirical variance of the first rewards of a sequence, with the divisor $s$.** For real
 rewards $x_0, x_1, \dots$ and a natural number $s$, the empirical variance of the first $s$ rewards
@@ -115,30 +116,30 @@ variable {x : ℕ → ℝ} {c : ℝ} {T : ℕ → ℕ}
 -- The empirical variance is nonnegative.
 private theorem empVar_nonneg (x : ℕ → ℝ) (s : ℕ) : 0 ≤ empVar x s := by
   rcases Nat.eq_zero_or_pos s with rfl | hs
-  · simp [empVar, empMean]
+  · simp [empVar, UCB.empMean]
   have hs' : (0 : ℝ) < s := by exact_mod_cast hs
   have h := sq_sum_le_card_mul_sum_sq (s := range s) (f := x)
   rw [card_range] at h
-  unfold empVar empMean
+  unfold empVar empMean UCB.empMean
   rw [div_pow, sub_nonneg, div_le_div_iff₀ (by positivity) hs']
   nlinarith
 
 -- For rewards in `[0, 1]`, the empirical variance is at most `1/4`.
 private theorem empVar_le (hx : ∀ i, x i ∈ Set.Icc (0 : ℝ) 1) (s : ℕ) : empVar x s ≤ 1 / 4 := by
   rcases Nat.eq_zero_or_pos s with rfl | hs
-  · simp [empVar, empMean]
+  · simp [empVar, UCB.empMean]
   have hs' : (0 : ℝ) < s := by exact_mod_cast hs
   have hsq : ∑ i ∈ range s, x i ^ 2 ≤ ∑ i ∈ range s, x i :=
     sum_le_sum fun i _ ↦ by nlinarith [(hx i).1, (hx i).2]
   have : empVar x s ≤ empMean x s - empMean x s ^ 2 := by
-    unfold empVar empMean
+    unfold empVar empMean UCB.empMean
     have := div_le_div_of_nonneg_right hsq hs'.le
     linarith
   nlinarith [sq_nonneg (empMean x s - 1 / 2)]
 
 -- The empirical variance of one reward is `0`.
 private theorem empVar_one (x : ℕ → ℝ) : empVar x 1 = 0 := by
-  simp [empVar, empMean]
+  simp [empVar, UCB.empMean]
 
 -- The index of an arm of zero empirical variance with `r` samples is `c / (r √r)`.
 private theorem chIndex_zero (c : ℝ) (r : ℕ) : chIndex c 0 r = c / ((r : ℝ) * √(r : ℝ)) := by
@@ -313,19 +314,19 @@ theorem count_le (x : ℕ → ℝ) {c : ℝ} (hc : 0 < c) :
           (empVar x s + c / √(s : ℝ)) ≤ c * s) :=
   ⟨isRun_run x c, fun _ hrun _ hn ↦ hrun.count_le hc hn⟩
 
-/-- **Chernoff–Hoeffding allocation pulls an arm of zero variance at least $n^{2/3}/5$ times in $n$
-rounds.** Consider two arms: the second always gives the same reward, and the first gives the real
-rewards $x_0, x_1, \dots$ in the order of its pulls. For $s \ge 1$ let
-$\bar x_s = \frac1s \sum_{i<s} x_i$ and $v_s = \frac1s \sum_{i<s} x_i^2 - \bar x_s^2$ be the
-empirical mean and variance of its first $s$ rewards. For $c > 0$, the index of an arm with
-$s \ge 1$ samples and empirical variance $v$ is $B(v, s) = (v + c/\sqrt s)/s$; the second arm has
-empirical variance $0$. A run is a sequence $T(t)$, the number of pulls of the first arm in the
-first $t$ rounds, such that $T(4) = 2$ (the first four rounds pull each arm twice) and, for every
-$t \ge 4$, round $t + 1$ pulls an arm of largest index: either $T(t+1) = T(t) + 1$ and
-$B(0, t - T(t)) \le B(v_{T(t)}, T(t))$, or $T(t+1) = T(t)$ and
-$B(v_{T(t)}, T(t)) \le B(0, t - T(t))$; ties may be broken in any way. After $n \ge 4$ rounds, let
-$N_1 = T(n)$ and $N_2 = n - T(n)$ be the numbers of pulls of the two arms. Suppose that the rewards
-$x_i$ lie in $[0, 1]$, and let $n \ge 6$. Then for every run:
+/-- **For rewards in $[0, 1]$, $n \ge 6$ and $c \ge 1/5$, Chernoff–Hoeffding allocation pulls an arm
+of zero variance at least $n^{2/3}/5$ times in $n$ rounds.** Consider two arms: the second always
+gives the same reward, and the first gives the real rewards $x_0, x_1, \dots$ in the order of its
+pulls. For $s \ge 1$ let $\bar x_s = \frac1s \sum_{i<s} x_i$ and
+$v_s = \frac1s \sum_{i<s} x_i^2 - \bar x_s^2$ be the empirical mean and variance of its first $s$
+rewards. For $c > 0$, the index of an arm with $s \ge 1$ samples and empirical variance $v$ is
+$B(v, s) = (v + c/\sqrt s)/s$; the second arm has empirical variance $0$. A run is a sequence
+$T(t)$, the number of pulls of the first arm in the first $t$ rounds, such that $T(4) = 2$ (the
+first four rounds pull each arm twice) and, for every $t \ge 4$, round $t + 1$ pulls an arm of
+largest index: either $T(t+1) = T(t) + 1$ and $B(0, t - T(t)) \le B(v_{T(t)}, T(t))$, or
+$T(t+1) = T(t)$ and $B(v_{T(t)}, T(t)) \le B(0, t - T(t))$; ties may be broken in any way. After
+$n \ge 4$ rounds, let $N_1 = T(n)$ and $N_2 = n - T(n)$ be the numbers of pulls of the two arms.
+Suppose that the rewards $x_i$ lie in $[0, 1]$, and let $n \ge 6$. Then for every run:
 
 1. $N_2^3 \ge \min\bigl(c^2 (n-3)^2, (n-3)^3/32\bigr)$;
 2. if $c \ge 1/5$, then $N_2^3 \ge n^2/125$, that is, $N_2 \ge n^{2/3}/5$;

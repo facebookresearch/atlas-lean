@@ -291,7 +291,7 @@ private theorem card_bad_le (s₀ : ℕ) :
 private theorem empMean_bern (ω : Fin n → Bool) {s : ℕ} (hs : 1 ≤ s) :
     empMean (bern ω) s - 1 / 2 = csum s ω / s := by
   have hs' : (0 : ℝ) < s := by exact_mod_cast hs
-  rw [empMean, csum, sum_sub_distrib, sum_const, card_range, nsmul_eq_mul]
+  rw [empMean, UCB.empMean, csum, sum_sub_distrib, sum_const, card_range, nsmul_eq_mul]
   field_simp
 
 -- For rewards `0` or `1`, the empirical variance is `1/4 - (empirical mean - 1/2)²`.
@@ -320,7 +320,7 @@ private theorem empVar_congr {x x' : ℕ → ℝ} {k : ℕ} (h : ∀ i < k, x i 
     sum_congr rfl fun i hi ↦ h i (mem_range.1 hi)
   have h2 : ∑ i ∈ range k, x i ^ 2 = ∑ i ∈ range k, x' i ^ 2 :=
     sum_congr rfl fun i hi ↦ by rw [h i (mem_range.1 hi)]
-  simp only [empVar, empMean, h1, h2]
+  simp only [empVar, UCB.empMean, h1, h2]
 
 -- The run that pulls the first arm on ties pulls it `t / 2` times in the first `t ≤ 4` rounds.
 private theorem run_le_four (x : ℕ → ℝ) (c : ℝ) : ∀ t, t ≤ 4 → run x c t = t / 2

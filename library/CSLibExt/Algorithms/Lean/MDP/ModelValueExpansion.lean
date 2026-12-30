@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Algorithms.Lean.MDP.BonusPerStep
 public import CSLibExt.Algorithms.Lean.MDP.ValueIteration
 import Mathlib.Analysis.SpecificLimits.Basic
 
@@ -82,10 +83,10 @@ def stepMean (M : MDP S A ℝ) (π : S → A) : ℕ → (S → ℝ) → S → �
 
 /-- **Rewards raised by a constant.** For a Markov decision process with rewards $r(s, a)$ and
 transition weights $P(y \mid s, a)$, and a real number $c$, it is the process with the rewards $r(s,
-a) + c$ and the same transition weights.
+a) + c$ and the same transition weights. It is the process `BonusPerStep.addBonus`.
 
-Source: introduced here. -/
-def shiftReward (M : MDP S A ℝ) (c : ℝ) : MDP S A ℝ := ⟨fun s a => M.reward s a + c, M.prob⟩
+Source: introduced here as notation. -/
+abbrev shiftReward (M : MDP S A ℝ) (c : ℝ) : MDP S A ℝ := BonusPerStep.addBonus M c
 
 variable {M : MDP S A ℝ} {γ : ℝ}
 
@@ -233,8 +234,8 @@ private lemma policyBellman_shift (hM : M.Stochastic) (π : S → A) (V : S → 
     (c a : ℝ) (s : S) :
     policyBellman (shiftReward M c) γ π (fun y => V y + a) s =
       policyBellman M γ π V s + c + γ * a := by
-  simp only [policyBellman, qValue, shiftReward, mul_add, sum_add_distrib, ← sum_mul, hM.2,
-    one_mul]
+  simp only [policyBellman, qValue, BonusPerStep.addBonus, mul_add, sum_add_distrib, ← sum_mul,
+    hM.2, one_mul]
   ring
 
 /-- **For $\delta, e \ge 0$ the error bound is attained, and the best length of an expansion.** Let

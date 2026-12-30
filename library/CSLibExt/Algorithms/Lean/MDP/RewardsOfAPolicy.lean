@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import CSLibExt.Algorithms.Lean.MDP.OptimalPolicySets
 public import CSLibExt.Algorithms.Lean.MDP.ValueIteration
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -79,9 +80,10 @@ variable {S A : Type*} [Fintype S] [Fintype A] [Nonempty A]
 /-- **A Markov decision process with another reward.** For process data with states $S$, actions $A$
 and real transition entries $P(s,a,s')$, replace the reward by $r : S \times A \to \mathbb{R}$ and
 leave all transition entries unchanged. No stochasticity condition is needed for this replacement.
+It is the process `OptimalPolicySets.withReward`.
 
-Source: introduced here. -/
-def withReward (M : MDP S A ℝ) (r : S → A → ℝ) : MDP S A ℝ := { M with reward := r }
+Source: introduced here as notation. -/
+abbrev withReward (M : MDP S A ℝ) (r : S → A → ℝ) : MDP S A ℝ := OptimalPolicySets.withReward M r
 
 /-- **A policy optimal for a reward.** Let a Markov decision process have finitely many states, a
 finite nonempty set of actions and transition probabilities $P(s, a, s')$, nonnegative and of sum
@@ -103,7 +105,7 @@ omit [Fintype A] [Nonempty A] in
 private theorem qValue_of_decomposition {r : S → A → ℝ} {V : S → ℝ} {l : S → A → ℝ}
     (hr : ∀ s a, r s a = V s - γ * ∑ s', M.prob s a s' * V s' - l s a) (s : S) (a : A) :
     qValue (withReward M r) γ V s a = V s - l s a := by
-  simp only [qValue, withReward, hr]
+  simp only [qValue, OptimalPolicySets.withReward, hr]
   ring
 
 variable (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
@@ -203,7 +205,7 @@ theorem isOptimalFor_iff (r : S → A → ℝ) (π : S → A) :
       rw [h, ← hW] at hfix
       change qValue (withReward M r) γ W s (π s) = W s at hfix
       linarith
-    · simp only [qValue, withReward]
+    · simp only [qValue, OptimalPolicySets.withReward]
       ring
   · unfold IsOptimalFor
     obtain ⟨hV1, hV2⟩ := eq_of_decomposition hM hγ0 hγ1 hl0 hlπ hr
@@ -448,8 +450,8 @@ theorem rewards_in_another_world {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1) :
         hγ0.le hγ1 (fun _ ↦ true) := by
       refine eq_policyValue_of_policyBellman_eq (M := withReward worldTwo (rewardOne γ))
         worldTwo_stochastic hγ0.le hγ1 _ (funext fun s ↦ ?_)
-      fin_cases s <;> simp [policyBellman, qValue, withReward, worldTwo, rewardOne, hW,
-        Fin.sum_univ_two] <;> field_simp <;> ring
+      fin_cases s <;> simp [policyBellman, qValue, OptimalPolicySets.withReward, worldTwo,
+        rewardOne, hW, Fin.sum_univ_two] <;> field_simp <;> ring
     rw [← hopt, ← hWval]
     simp only [hV, hW]
     norm_num

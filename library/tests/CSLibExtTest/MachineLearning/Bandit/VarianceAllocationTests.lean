@@ -22,7 +22,7 @@ import Mathlib.Tactic
 * With the constant `c = 3 √(5 log n / 4)` of the confidence parameter `δ = n^{-5/2}`, every run
   on rewards in `[0, 1]` pulls the second arm at least `n^{2/3}/5` times, for every `n ≥ 6`.
 * On the alternating rewards, every empirical variance of at least two rewards is at least `2/9`,
-  so every run pulls the second arm at most `1 + (9 c n / 2)^{2/3}` times.
+  so for `n ≥ 6` every run pulls the second arm at most `max(2, 1 + (9 c n / 2)^{2/3})` times.
 -/
 
 namespace CSLibExtTest.MachineLearning.Bandit.VarianceAllocationTests
@@ -50,7 +50,7 @@ theorem empVar_alt {s : ℕ} (hs : 2 ≤ s) : 2 / 9 ≤ empVar alt s := by
   have hsq : ∑ i ∈ range s, alt i ^ 2 = ((s / 2 : ℕ) : ℝ) := by
     simp_rw [alt_sq]
     exact sum_alt s
-  simp only [empVar, empMean, hsq, sum_alt]
+  simp only [empVar, Cslib.MachineLearning.UCB.empMean, hsq, sum_alt]
   obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' s
   · have hk : (1 : ℝ) ≤ k := by exact_mod_cast (show 1 ≤ k by omega)
     rw [show 2 * k / 2 = k by omega]
@@ -78,11 +78,11 @@ private theorem sqrt_three_bounds : 1.732 < √(3 : ℝ) ∧ √(3 : ℝ) < 1.73
   · rw [Real.sqrt_lt' (by norm_num)]; norm_num
 
 private theorem empVar_alt_two : empVar alt 2 = 1 / 4 := by
-  simp [empVar, empMean, sum_range_succ, alt]
+  simp [empVar, Cslib.MachineLearning.UCB.empMean, sum_range_succ, alt]
   norm_num
 
 private theorem empVar_alt_three : empVar alt 3 = 2 / 9 := by
-  simp [empVar, empMean, sum_range_succ, alt]
+  simp [empVar, Cslib.MachineLearning.UCB.empMean, sum_range_succ, alt]
   norm_num
 
 -- The values of the run before round `5`.
