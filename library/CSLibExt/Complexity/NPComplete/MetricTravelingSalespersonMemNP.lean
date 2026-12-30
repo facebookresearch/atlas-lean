@@ -11,7 +11,7 @@ module
 public import CSLibExt.Complexity.NPComplete.MetricTravelingSalespersonDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.KFacilityLocationMemNP
+import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
@@ -233,6 +233,13 @@ private theorem complete {i : TspInstance} {t : List ℕ} (hw : WellFormed i)
 
 /-! ### Certificate length -/
 
+/-- For every bit string `p`, the natural number that `p` decodes to has binary size at most
+`p.length + 1`. -/
+private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
+  rw [← BinaryNatEncoding.length_encodeNat,
+    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
+  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
+
 -- Even with noncanonical payloads, each entry has at most one bit more than its raw length.
 private theorem sums_length {w : List (List ℕ)} {r : List Bool} (hw : bitDecode r = some w) :
     (bitEncode (sums w)).length ≤ r.length ^ 2 * (2 * (r.length + 2) + 1) := by
@@ -240,8 +247,14 @@ private theorem sums_length {w : List (List ℕ)} {r : List Bool} (hw : bitDecod
     rw [List.length_flatten]
     exact sum_le_of_decode List.length (fun _ _ h => decoded_list_length_le h) hw
   have hsize (a : ℕ) (ha : a ∈ w.flatten) : a.size ≤ r.length + 1 := by
-    obtain ⟨row, hrow, ha⟩ := List.mem_flatten.mp ha
-    exact KFacilityLocation.size_entry_le hw hrow ha
+    have h := sum_le_of_decode (fun row : List ℕ => (row.map fun a => a.size - 1).sum)
+      (fun _ _ => sum_le_of_decode (fun a : ℕ => a.size - 1) fun p a hp => by
+        have hs := size_decodeNat_le p
+        rw [show decodeNat p = a from Option.some.inj hp] at hs
+        omega) hw
+    have hle := List.le_sum_of_mem (List.mem_map_of_mem (f := fun a : ℕ => a.size - 1) ha)
+    rw [List.map_flatten, List.sum_flatten, List.map_map] at hle
+    exact Nat.sub_le_iff_le_add.mp (hle.trans h)
   refine (list_nat_encode_length_le _ (r.length + 2) ?_).trans (Nat.mul_le_mul_right _ ?_)
   · intro s hs
     obtain ⟨⟨a, b⟩, hab, rfl⟩ := List.mem_map.mp hs
@@ -265,7 +278,7 @@ private theorem certificate_length {x : List Bool} {i : TspInstance} {t : List �
   have hsize : i.2.2.size ≤ x.length + 1 := by
     have e : decodeNat b = i.2.2 := Option.some.inj hB
     rw [← e]
-    exact (KFacilityLocation.size_decodeNat_le b).trans (Nat.succ_le_succ hlen.2)
+    exact (size_decodeNat_le b).trans (Nat.succ_le_succ hlen.2)
   have hmono : Monotone (cost i.2.1 t) :=
     monotone_nat_of_le_succ fun j => by rw [cost_succ]; exact Nat.le_add_right _ _
   have hp : (bitEncode (costs i.2.1 t)).length ≤ (x.length + 1) * (2 * (x.length + 1) + 1) := by

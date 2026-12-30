@@ -11,12 +11,12 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.TwoMachineOpenShopTwoDelayValuesDefs
-import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
 import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.MinimumSpanningTreeDeletingKEdgesMemNP
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
@@ -161,28 +161,29 @@ private theorem witness_length {i : Instance} {rs : List Row} {x : List Bool}
 
 private theorem checkValid : DecodedInputTests.Checks (fun x : Instance × List Row =>
     Valid x.1 x.2) := by
-  have x := Readable.input (Γ := Instance × List Row)
-  apply DecodedInputTests.Checks.and
-  · refine BusRouting.Reads.zip x.fst.snd.snd.fst x.snd
-      (p := fun z j r => rowOK z.1.1 z.1.2.1 z.1.2.2.2 j r = true) ?_
-    have z := Readable.input (Γ := (Instance × List Row) × Job × Row)
-    have i := z.fst.fst
-    have j := z.snd.fst
-    have r := z.snd.snd
-    have d := j.snd.snd
-    have allowed := (Test.eq d i.fst).or (Test.eq d i.snd.fst)
-    have ends := (Test.eq (r.fst.fst.add j.fst) r.fst.snd).and
-      (Test.eq (r.snd.fst.add j.snd.fst) r.snd.snd)
-    have deadline := (Test.le r.fst.snd i.snd.snd.snd).and (Test.le r.snd.snd i.snd.snd.snd)
-    have order := (Test.le (r.fst.snd.add d) r.snd.fst).or (Test.le (r.snd.snd.add d) r.fst.fst)
-    simp only [rowOK_iff]
-    exact (allowed.and ends).and (deadline.and order)
-  · refine MinimumSpanningTreeDeletingKEdges.Reads.pairwise (s := disjoint) x.snd ?_
-    have z := Readable.input (Γ := Row × Row)
-    have ordered {a b : Row × Row → Interval} (ha : Readable a) (hb : Readable b) :
-        Test (fun y => inOrder (a y) (b y)) :=
-      (Test.le ha.snd hb.fst).or (Test.le hb.snd ha.fst)
-    exact (ordered z.fst.fst z.snd.fst).and (ordered z.fst.snd z.snd.snd)
+  -- Run a Boolean program for `Valid` on the canonical encoding of the decoded pair.
+  let before (a b : Interval) : Bool := !decide (b.1 < a.2) || !decide (a.1 < b.2)
+  let V (x : Instance × List Row) : Bool :=
+    (decide (x.1.2.2.1.length = x.2.length) &&
+      (x.1.2.2.1.zip x.2).all fun y => rowOK x.1.1 x.1.2.1 x.1.2.2.2 y.1 y.2) &&
+    decide (x.2.Pairwise fun r s => (before r.1 s.1 && before r.2 s.2) = true)
+  have hzip : PolyRaw (fun x : Instance × List Row => x.1.2.2.1.zip x.2) :=
+    PolyRaw.comp (f := fun x : Instance × List Row => (x.1.2.2.1, x.2)) (by fun_prop) PolyRaw.zip
+  have hV : PolyRaw V :=
+    (PolyRaw.and_comp (by fun_prop) (PolyRaw.all_comp hzip (by unfold rowOK; fun_prop))).and_comp
+      (PolyRaw.listPairwise PolyRaw.snd (by fun_prop))
+  have c := polyCanonical_nat
+  have d := polyDecodable_nat
+  have hc : PolyCanonical (Instance × List Row) := polyCanonical_prod
+    (polyCanonical_prod c (polyCanonical_prod c (polyCanonical_prod
+      (polyCanonical_list (polyCanonical_prod c (polyCanonical_prod c c))) c)))
+    (polyCanonical_list (polyCanonical_prod (polyCanonical_prod c c) (polyCanonical_prod c c)))
+  have hd : PolyDecodable (Instance × List Row) := polyDecodable_prod
+    (polyDecodable_prod d (polyDecodable_prod d (polyDecodable_prod
+      (polyDecodable_list (polyDecodable_prod d (polyDecodable_prod d d))) d)))
+    (polyDecodable_list (polyDecodable_prod (polyDecodable_prod d d) (polyDecodable_prod d d)))
+  refine ⟨_, PolyRaw.decodeElim hc hd hV false, fun h => ?_⟩
+  simp [h, V, before, Valid, List.forall₂_iff_zip]
 
 end Helpers
 
