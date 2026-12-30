@@ -23,6 +23,8 @@ Combinatorial game theory studies two-player games of perfect information withou
 - [Recursive Snaky certificate data and row invariants](snaky-thirty-five-move-certificate.md)
 - [Legal Snaky strategy by the thirty-fifth Maker move](legal-snaky-strategy-in-thirty-five-moves.md)
 - [Legal Snaky strategy by the twenty-first Maker move](snaky-legal-strategy-twenty-one-moves.md)
+- [A finite test for Snaky certificates](snaky-certificate-test.md)
+- [Snaky certificates and total Maker policies](snaky-certificates-and-policies.md)
 - [Computability of winning strategies](computability-of-winning-strategies/README.md)
 - [Undecidable outcome problems for combinatorial games](undecidable-outcome-problems/README.md)
 - [Termination of the hydra game](termination-of-the-hydra-game/README.md)
