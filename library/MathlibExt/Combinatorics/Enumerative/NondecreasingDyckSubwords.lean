@@ -565,10 +565,7 @@ private lemma bivariate : (1 - 𝒙 * (2 + 𝒚) + 𝒙 ^ 2 * 𝒚) * F = (1 - �
   have h₂ : a * (1 - 𝒙) * F = 𝒙 * (a + 𝒙) +
       (1 + a) * 𝒙 ^ 2 * enumerator (flatWeight 2) * F := by
     linear_combination a * g₀ + a * 𝒙 * F * p₁ + 𝒙 * h₁
-  have hn : a + 𝒙 ≠ 0 := by
-    intro e
-    have := congrArg PowerSeries.constantCoeff e
-    simp [a] at this
+  have hn : a + 𝒙 ≠ 0 := ne_of_apply_ne PowerSeries.constantCoeff (by simp [a])
   apply mul_left_cancel₀ hn
   dsimp [a] at h₂ ⊢
   linear_combination (1 - 𝒙 * 𝒚) * h₂ + (2 - 𝒙 * 𝒚) * 𝒙 ^ 2 * F * p₂
@@ -616,16 +613,49 @@ private lemma slope_F (w : List DyckStep) (h : nondecreasingDyckSubwordTotal w 0
       nondecreasingDyckSubwordTotal, Polynomial.eval_finsetSum,
       Polynomial.derivative_X_pow]
 
+private lemma value_X : value 𝒙 = 𝒛 := PowerSeries.map_X _
+
+private lemma slope_x : slope 𝒙 = 0 := by simpa [slope_one] using slope_X 1
+
+private lemma slope_y : slope 𝒚 = 1 := by simpa [slope_one] using slope_Y 1
+
+private lemma slope_mul (u v : PowerSeries (Polynomial ℤ)) :
+    slope (u * v) = slope u * value v + value u * slope v := by
+  ext1 n
+  simp only [slope, coeff_mk, coeff_mul, map_add, Polynomial.derivative_sum,
+    Polynomial.derivative_mul, Polynomial.eval_finsetSum, Polynomial.eval_add, Polynomial.eval_mul,
+    value, coeff_map, Polynomial.coe_evalRingHom, sum_add_distrib]
+
+/-- The power rule at `y = 1`, for every power series `u` and every exponent of the form `n + 1`. -/
+private lemma slope_pow (u : PowerSeries (Polynomial ℤ)) (n : ℕ) :
+    slope (u ^ (n + 1)) = (n + 1) * value u ^ n * slope u := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [pow_succ, slope_mul, ih, map_pow]
+    push_cast
+    ring
+
+/-- The slope of a numeral `n ≥ 2` is `0`, since a numeral does not involve the marking variable. -/
+private lemma slope_ofNat (n : ℕ) [n.AtLeastTwo] : slope ofNat(n) = 0 := by
+  ext1 k
+  by_cases h : k = 0 <;> simp [slope, ← map_ofNat (C (R := Polynomial ℤ)) n, coeff_C, h]
+
+/-- **Quotient rule at `y = 1`.** Let `F_w` and `D_w` be the bivariate and total generating
+functions of a subword `w` whose total count at semilength `0` is `0`. If `A * F_w = N` for power
+series `A` and `N` in `x` over `ℤ[y]`, then differentiating in the marking variable `y` at `y = 1`
+gives `A(x, 1)² D_w(x) = A(x, 1) ∂N/∂y(x, 1) - ∂A/∂y(x, 1) N(x, 1)`. -/
+private lemma totalGF_of_bivariate (w : List DyckStep) (h₀ : nondecreasingDyckSubwordTotal w 0 = 0)
+    {A N : PowerSeries (Polynomial ℤ)} (h : A * nondecreasingDyckSubwordBivariateGF w = N) :
+    value A ^ 2 * nondecreasingDyckSubwordTotalGF w = value A * slope N - slope A * value N := by
+  rw [← h, map_mul, slope_mul, slope_F w h₀]
+  ring
+
 private lemma totalGF : (1 - 3 * 𝒛 + 𝒛 ^ 2) ^ 2 * T = 𝒛 ^ 3 := by
-  have h : F = 𝒙 * 1 - 𝒙 * (𝒙 * (𝒚 * 1)) +
-      𝒙 * (F + F + 𝒚 * F) - 𝒙 * (𝒙 * (𝒚 * F)) := by
-    linear_combination bivariate
-  have e := congrArg value h
-  simp [value, PowerSeries.map_X, PowerSeries.map_C] at e
-  have d := congrArg slope h
-  simp only [slope_sub, slope_add, slope_X, slope_Y, slope_one,
-    slope_F [U, U, U] (by decide +kernel), map_one] at d
-  linear_combination (1 - 3 * 𝒛 + 𝒛 ^ 2) * d + (𝒛 - 𝒛 ^ 2) * e
+  have h := totalGF_of_bivariate [U, U, U] (by decide +kernel) bivariate
+  simp [map_ofNat, slope_sub, slope_add, slope_mul, slope_pow, slope_one, slope_ofNat, slope_x,
+    slope_y] at h
+  linear_combination h
 
 -- A common squared denominator gives a fourth-order recurrence for both subwords.
 private abbrev total (w : List DyckStep) (n : ℕ) : ℤ := nondecreasingDyckSubwordTotal w n
@@ -660,19 +690,56 @@ private lemma closedForm_rec (a b c d : ℤ) (n : ℕ) : closedForm a b c d (n +
     hf (k + 3), hl (k + 3), hf (k + 2), hl (k + 2), hf (k + 1), hl (k + 1), hf k, hl k]
   ring
 
+/-- **Closed form from a start index.** Let `D_w` be the generating function of the total counts of
+the subword `w`, let `(1 - 3x + x²)² D_w = rhs`, and let the coefficient of `rhs` at `n + 4` vanish
+for every `n ≥ s`. If `m` times the total count agrees with `closedForm a b c d` for
+`s ≤ n < s + 4`, then it does for every `n ≥ s`. -/
+private lemma closed_from (w : List DyckStep) (m a b c d : ℤ) (s : ℕ) (rhs : PowerSeries ℤ)
+    (hg : (1 - 3 * 𝒛 + 𝒛 ^ 2) ^ 2 * nondecreasingDyckSubwordTotalGF w = rhs)
+    (hrhs : ∀ n, s ≤ n → coeff (n + 4) rhs = 0)
+    (hbase : ∀ n < s + 4, s ≤ n → m * total w n = closedForm a b c d n) (n : ℕ) (hn : s ≤ n) :
+    m * total w n = closedForm a b c d n := by
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    by_cases h : n < s + 4
+    · exact hbase n h hn
+    · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (show 4 ≤ n by omega)
+      rw [total_rec w rhs hg k (hrhs k (by omega)), closedForm_rec]
+      linear_combination 6 * ih (k + 3) (by omega) (by omega) -
+        11 * ih (k + 2) (by omega) (by omega) + 6 * ih (k + 1) (by omega) (by omega) -
+        ih k (by omega) (by omega)
+
 private lemma closed (w : List DyckStep) (a b c d : ℤ) (rhs : PowerSeries ℤ)
     (hg : (1 - 3 * 𝒛 + 𝒛 ^ 2) ^ 2 * nondecreasingDyckSubwordTotalGF w = rhs)
     (hn : ∀ n, coeff (n + 4) rhs = 0)
     (hbase : ∀ n < 4, 10 * total w n = closedForm a b c d n) (n : ℕ) :
-    10 * total w n = closedForm a b c d n := by
+    10 * total w n = closedForm a b c d n :=
+  closed_from w 10 a b c d 0 rhs hg (fun n _ => hn n) (fun n h _ => hbase n h) n n.zero_le
+
+/-- **Closed form with a power of two.** Let `D_w` be the generating function of the total counts
+of the subword `w`, let `(1 - 2x) (1 - 3x + x²)² D_w = rhs`, and let the coefficient of `rhs` at
+`n + 7` vanish for every `n`. If `m` times the total count at `n + 2` equals
+`closedForm a b c d (n + 2) + e * 2 ^ n` for `n < 5`, then it does for every `n`. -/
+private lemma closed_two_pow (w : List DyckStep) (m a b c d e : ℤ) (rhs : PowerSeries ℤ)
+    (hg : (1 - 2 * 𝒛) * (1 - 3 * 𝒛 + 𝒛 ^ 2) ^ 2 * nondecreasingDyckSubwordTotalGF w = rhs)
+    (hrhs : ∀ n, coeff (n + 7) rhs = 0)
+    (hbase : ∀ n < 5, m * total w (n + 2) = closedForm a b c d (n + 2) + e * 2 ^ n) (n : ℕ) :
+    m * total w (n + 2) = closedForm a b c d (n + 2) + e * 2 ^ n := by
+  let t := nondecreasingDyckSubwordTotalGF w
+  have h : t - 𝒛 * (8 * t) + 𝒛 * (𝒛 * (23 * t)) - 𝒛 * (𝒛 * (𝒛 * (28 * t))) +
+      𝒛 * (𝒛 * (𝒛 * (𝒛 * (13 * t)))) - 𝒛 * (𝒛 * (𝒛 * (𝒛 * (𝒛 * (2 * t))))) = rhs := by
+    linear_combination hg
   induction n using Nat.strong_induction_on with
   | ind n ih =>
     match n with
-    | 0 | 1 | 2 | 3 => exact hbase _ (by decide)
-    | k + 4 =>
-      rw [total_rec w rhs hg k (hn k), closedForm_rec]
-      linear_combination 6 * ih (k + 3) (by omega) - 11 * ih (k + 2) (by omega) +
-        6 * ih (k + 1) (by omega) - ih k (by omega)
+    | 0 | 1 | 2 | 3 | 4 => exact hbase _ (by decide)
+    | k + 5 =>
+      have hk := congrArg (coeff (k + 7)) h
+      simp only [map_add, map_sub, coeff_succ_X_mul, coeff_ofNat_mul, hrhs, t,
+        nondecreasingDyckSubwordTotalGF, coeff_mk] at hk
+      linear_combination m * hk + 8 * ih (k + 4) (by omega) - 23 * ih (k + 3) (by omega) +
+        28 * ih (k + 2) (by omega) - 13 * ih (k + 1) (by omega) + 2 * ih k (by omega) -
+        closedForm_rec a b c d (k + 3) + 2 * closedForm_rec a b c d (k + 2)
 
 end nondecreasingDyck_subword_UUU
 
@@ -708,7 +775,8 @@ namespace nondecreasingDyck_subword_DU
 
 open nondecreasingDyck_subword_UUU (valleys valleys_cons valleys_node good_node flat_node
   enumerator enum_node enum_empty enum_zero enum_right enum_good_zero enum_mark emptyWeight
-  rightWeight value slope slope_sub slope_add slope_X slope_Y slope_one slope_F)
+  rightWeight slope_sub slope_add slope_mul slope_pow slope_one slope_ofNat slope_x slope_y
+  totalGF_of_bivariate)
 open PowerSeries
 
 local notation "F" => nondecreasingDyckSubwordBivariateGF [D, U]
@@ -774,14 +842,10 @@ private lemma bivariate : (1 - 2 * 𝒙 + 𝒙 ^ 2 - 𝒙 * 𝒚) * F = (1 - �
   linear_combination (1 - 𝒙) * h + 𝒙 * 𝒚 * F * pyramid_series
 
 private lemma totalGF : (1 - 3 * 𝒛 + 𝒛 ^ 2) ^ 2 * T = (1 - 𝒛) * 𝒛 ^ 2 := by
-  have h : F = 𝒙 * 1 - 𝒙 * (𝒙 * 1) + 𝒙 * (F + F + 𝒚 * F) - 𝒙 * (𝒙 * F) := by
-    linear_combination bivariate
-  have e := congrArg value h
-  simp [value, PowerSeries.map_X, PowerSeries.map_C] at e
-  have d := congrArg slope h
-  simp only [slope_sub, slope_add, slope_X, slope_Y, slope_one,
-    slope_F [D, U] (by decide +kernel)] at d
-  linear_combination (1 - 3 * 𝒛 + 𝒛 ^ 2) * d + 𝒛 * e
+  have h := totalGF_of_bivariate [D, U] (by decide +kernel) bivariate
+  simp [map_ofNat, slope_sub, slope_add, slope_mul, slope_pow, slope_one, slope_ofNat, slope_x,
+    slope_y] at h
+  linear_combination h
 
 end nondecreasingDyck_subword_DU
 
@@ -816,7 +880,8 @@ public theorem nondecreasingDyck_subword_DU :
 
 namespace nondecreasingDyck_subword_UD
 
-open nondecreasingDyck_subword_UUU (value slope_Y slope_F total closedForm total_rec closedForm_rec)
+open nondecreasingDyck_subword_UUU (slope_sub slope_add slope_mul slope_pow slope_one slope_ofNat
+  slope_x slope_y totalGF_of_bivariate total closedForm closed_from)
 open PowerSeries
 
 private lemma count_pair_cons (s t a b : DyckStep) (l : List DyckStep) :
@@ -851,7 +916,6 @@ private lemma count_eq (p : DyckWord) (hp : p ≠ 0) :
 local notation "FUD" => nondecreasingDyckSubwordBivariateGF [U, D]
 local notation "FDU" => nondecreasingDyckSubwordBivariateGF [D, U]
 local notation "TUD" => nondecreasingDyckSubwordTotalGF [U, D]
-local notation "TDU" => nondecreasingDyckSubwordTotalGF [D, U]
 
 private lemma bivariate_shift : FUD = 𝒚 * FDU := by
   ext1 n
@@ -869,31 +933,16 @@ private lemma bivariate : (1 - 2 * 𝒙 + 𝒙 ^ 2 - 𝒙 * 𝒚) * FUD = (1 - �
   rw [bivariate_shift, mul_left_comm, nondecreasingDyck_subword_DU.1, mul_comm]
 
 private lemma totalGF : (1 - 3 * 𝒛 + 𝒛 ^ 2) ^ 2 * TUD = 𝒛 * (1 - 𝒛) ^ 3 := by
-  have hvalue : (1 - 3 * 𝒛 + 𝒛 ^ 2) * value FDU = (1 - 𝒛) * 𝒛 := by
-    have h := congrArg value nondecreasingDyck_subword_DU.1
-    simp [value, PowerSeries.map_X, PowerSeries.map_C, map_ofNat] at h
-    linear_combination h
-  have htotal : TUD = value FDU + TDU := by
-    rw [← slope_F [U, D] (by decide +kernel), bivariate_shift, slope_Y,
-      slope_F [D, U] (by decide +kernel)]
-  rw [htotal]
-  linear_combination (1 - 3 * 𝒛 + 𝒛 ^ 2) * hvalue + nondecreasingDyck_subword_DU.2.1
+  have h := totalGF_of_bivariate [U, D] (by decide +kernel) bivariate
+  simp [map_ofNat, slope_sub, slope_add, slope_mul, slope_pow, slope_one, slope_ofNat, slope_x,
+    slope_y] at h
+  linear_combination h
 
-private lemma closed (n : ℕ) (hn : 1 ≤ n) : 10 * total [U, D] n = closedForm 5 (-7) (-1) 5 n := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    match n with
-    | 0 => omega
-    | 1 | 2 | 3 | 4 => decide +kernel
-    | k + 5 =>
-      have hpoly : 𝒛 * (1 - 𝒛) ^ 3 = 𝒛 ^ 1 - 3 * 𝒛 ^ 2 + 3 * 𝒛 ^ 3 - 𝒛 ^ 4 := by ring
-      have hz : coeff ((k + 1) + 4) (𝒛 * (1 - 𝒛) ^ 3) = 0 := by
-        simp only [hpoly, map_sub, map_add, coeff_X_pow, coeff_ofNat_mul]
-        split_ifs <;> omega
-      rw [total_rec _ _ totalGF (k + 1) hz, closedForm_rec 5 (-7) (-1) 5 (k + 1)]
-      linear_combination 6 * ih (k + 1 + 3) (by omega) (by omega) -
-        11 * ih (k + 1 + 2) (by omega) (by omega) +
-        6 * ih (k + 1 + 1) (by omega) (by omega) - ih (k + 1) (by omega) (by omega)
+private lemma closed (n : ℕ) (hn : 1 ≤ n) : 10 * total [U, D] n = closedForm 5 (-7) (-1) 5 n :=
+  closed_from [U, D] 10 5 (-7) (-1) 5 1 (𝒛 - 3 * 𝒛 ^ 2 + 3 * 𝒛 ^ 3 - 𝒛 ^ 4)
+    (by linear_combination totalGF)
+    (fun k hk => by simp [coeff_X, coeff_X_pow, coeff_ofNat_mul, show k ≠ 0 by omega])
+    (fun k hk _ => by interval_cases k <;> decide +kernel) n hn
 
 end nondecreasingDyck_subword_UD
 
@@ -1039,8 +1088,8 @@ end nondecreasingDyck_subword_step_DU
 namespace nondecreasingDyck_subword_UDU
 
 open nondecreasingDyck_subword_UUU (enumerator enum_node enum_empty enum_right enum_good_zero
-  value slope slope_sub slope_add slope_X slope_Y slope_one slope_F total closedForm total_rec
-  closedForm_rec)
+  slope_sub slope_add slope_mul slope_pow slope_one slope_ofNat slope_x slope_y
+  totalGF_of_bivariate total closedForm closed_from)
 open nondecreasingDyck_subword_DU (pyramid_series)
 open nondecreasingDyck_subword_step_DU (weight weight_node join_series)
 open PowerSeries
@@ -1056,32 +1105,17 @@ private lemma bivariate : (1 - 𝒙 * (2 + 𝒚) + 𝒙 ^ 2 * 𝒚) * F = (1 - �
   linear_combination (1 - 𝒙) * h + 𝒙 ^ 2 * F * pyramid_series
 
 private lemma totalGF : (1 - 3 * 𝒛 + 𝒛 ^ 2) ^ 2 * T = 𝒛 ^ 2 * (1 - 𝒛) ^ 2 := by
-  have h : F = 𝒙 * 1 - 𝒙 * (𝒙 * 1) +
-      𝒙 * (F + F + 𝒚 * F) - 𝒙 * (𝒙 * (𝒚 * F)) := by
-    linear_combination bivariate
-  have e := congrArg value h
-  simp [value, PowerSeries.map_X, PowerSeries.map_C] at e
-  have d := congrArg slope h
-  simp only [slope_sub, slope_add, slope_X, slope_Y, slope_one,
-    slope_F [U, D, U] (by decide +kernel)] at d
-  linear_combination (1 - 3 * 𝒛 + 𝒛 ^ 2) * d + (𝒛 - 𝒛 ^ 2) * e
+  have h := totalGF_of_bivariate [U, D, U] (by decide +kernel) bivariate
+  simp [map_ofNat, slope_sub, slope_add, slope_mul, slope_pow, slope_one, slope_ofNat, slope_x,
+    slope_y] at h
+  linear_combination h
 
 private lemma closed (n : ℕ) (hn : 1 ≤ n) :
-    10 * total [U, D, U] n = closedForm (-5) 11 3 (-5) n := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    match n with
-    | 0 => omega
-    | 1 | 2 | 3 | 4 => decide +kernel
-    | k + 5 =>
-      have hpoly : 𝒛 ^ 2 * (1 - 𝒛) ^ 2 = 𝒛 ^ 2 - 2 * 𝒛 ^ 3 + 𝒛 ^ 4 := by ring
-      have hz : coeff ((k + 1) + 4) (𝒛 ^ 2 * (1 - 𝒛) ^ 2) = 0 := by
-        simp only [hpoly, map_sub, map_add, coeff_X_pow, coeff_ofNat_mul]
-        split_ifs <;> omega
-      rw [total_rec _ _ totalGF (k + 1) hz, closedForm_rec (-5) 11 3 (-5) (k + 1)]
-      linear_combination 6 * ih (k + 1 + 3) (by omega) (by omega) -
-        11 * ih (k + 1 + 2) (by omega) (by omega) +
-        6 * ih (k + 1 + 1) (by omega) (by omega) - ih (k + 1) (by omega) (by omega)
+    10 * total [U, D, U] n = closedForm (-5) 11 3 (-5) n :=
+  closed_from [U, D, U] 10 (-5) 11 3 (-5) 1 (𝒛 ^ 2 - 2 * 𝒛 ^ 3 + 𝒛 ^ 4)
+    (by linear_combination totalGF)
+    (fun k hk => by simp [coeff_X_pow, coeff_ofNat_mul, show k ≠ 0 by omega])
+    (fun k hk _ => by interval_cases k <;> decide +kernel) n hn
 
 end nondecreasingDyck_subword_UDU
 
@@ -1115,8 +1149,8 @@ public theorem nondecreasingDyck_subword_UDU :
 namespace nondecreasingDyck_subword_U_pow
 
 open nondecreasingDyck_subword_UUU (valleys good_node flat_node enumerator enum_node enum_paths
-  enum_empty enum_zero enum_right enum_good_zero emptyWeight rightWeight value slope slope_add
-  slope_X slope_F enum_flat_step enum_good_step)
+  enum_empty enum_zero enum_right enum_good_zero emptyWeight rightWeight value value_X slope
+  slope_add slope_mul slope_X slope_F enum_flat_step enum_good_step)
 open PowerSeries Finset
 
 private abbrev starts (r : ℕ) (l : List DyckStep) : Bool := (List.replicate r U).isPrefixOf l
@@ -1187,8 +1221,6 @@ private lemma flat_zero : Flat 0 := rfl
 
 private lemma good_zero : IsNondecreasingDyckPath 0 := by decide
 
-private lemma value_X : value 𝒙 = 𝒛 := PowerSeries.map_X _
-
 private lemma value_enum_marked (g : DyckWord → Prop) [DecidablePred g] (r : ℕ) (f : Bool) :
     value (enumerator (marked g r f)) = prefixSeries g 0 := by
   ext1 n
@@ -1205,13 +1237,6 @@ private lemma value_F (r : ℕ) : value (F r) = A 0 - 1 := by
   have h := congrArg value (good_series r)
   rw [value_enum_marked, map_add, map_one] at h
   linear_combination -h
-
-private lemma slope_mul (u v : PowerSeries (Polynomial ℤ)) :
-    slope (u * v) = slope u * value v + value u * slope v := by
-  ext1 n
-  simp only [slope, coeff_mk, coeff_mul, map_add, Polynomial.derivative_sum,
-    Polynomial.derivative_mul, Polynomial.eval_finsetSum, Polynomial.eval_add, Polynomial.eval_mul,
-    value, coeff_map, Polynomial.coe_evalRingHom, sum_add_distrib]
 
 private lemma slope_marked (g : DyckWord → Prop) [DecidablePred g] (r : ℕ) :
     slope (enumerator (marked g r true)) =
@@ -1278,10 +1303,7 @@ private lemma nonempty_series : A 0 - 1 = (1 - 𝒛) * evenFib := by
   have hY : value 𝒚 = 1 := by simp [value, PowerSeries.map_C]
   simp only [map_sub, map_add, map_mul, map_pow, map_one, map_ofNat, value_X, hY, mul_one,
     value_F] at h
-  have hQ : Q ≠ 0 := by
-    intro e
-    have := congrArg PowerSeries.constantCoeff e
-    simp at this
+  have hQ : Q ≠ 0 := ne_of_apply_ne PowerSeries.constantCoeff (by simp)
   apply mul_left_cancel₀ hQ
   linear_combination h - (1 - 𝒛) * evenFib_series
 
@@ -1491,8 +1513,7 @@ namespace nondecreasingDyck_subword_U_D_pow
 open Finset PowerSeries
 open nondecreasingDyck_subword_UUU (valleys good_node flat_node
   enumerator enum_paths enum_node enum_empty enum_right enum_good_zero
-  emptyWeight rightWeight slope coeff_slope slope_add slope_X slope_one slope_F)
-open nondecreasingDyck_subword_U_pow (slope_mul)
+  emptyWeight rightWeight slope coeff_slope slope_add slope_mul slope_X slope_one slope_F)
 
 local notation "value" => PowerSeries.map (Polynomial.evalRingHom (1 : ℤ))
 
@@ -1909,10 +1930,7 @@ private lemma nonempty_coeff (n : ℕ) (hn : 1 ≤ n) :
     simp only [map_sub, map_add, map_mul, map_pow, map_one, map_ofNat, hX, hY, mul_one,
       value_F] at h
     linear_combination h
-  have hQ : Q ≠ 0 := by
-    intro h
-    have := congrArg PowerSeries.constantCoeff h
-    simp at this
+  have hQ : Q ≠ 0 := ne_of_apply_ne PowerSeries.constantCoeff (by simp)
   have he := mul_left_cancel₀ hQ (hN.trans hFib.symm)
   rw [he]
   simp [fibSeries, show n ≠ 0 by omega]
@@ -1986,9 +2004,8 @@ namespace nondecreasingDyck_subword_DDD
 
 open PowerSeries
 open nondecreasingDyck_subword_UUU (valleys good_node flat_node enumerator enum_node enum_empty
-  enum_zero enum_good_zero enum_mark emptyWeight value slope slope_add slope_sub slope_X slope_Y
-  slope_one slope_F total closedForm closedForm_rec)
-open nondecreasingDyck_subword_U_pow (slope_mul value_X)
+  enum_zero enum_good_zero enum_mark emptyWeight slope_sub slope_add slope_mul slope_pow slope_one
+  slope_ofNat slope_x slope_y totalGF_of_bivariate total closedForm closed_two_pow)
 open nondecreasingDyck_subword_U_D_pow (downPrefix_before_up)
 
 private abbrev occurrences := dyckSubwordCount [D, D, D]
@@ -2127,107 +2144,33 @@ private lemma bivariate : A * B * F = R := by
   rw [good_zero] at h₀
   rw [good_three] at h₂
   have h₂' : B * G 2 = A := by linear_combination h₂
-  have hA : A ≠ 0 := by
-    intro h
-    have e := congrArg PowerSeries.constantCoeff h
-    simp at e
+  have hA : A ≠ 0 := ne_of_apply_ne PowerSeries.constantCoeff (by simp)
   have h₁' : B * (G 1 - 1) = 𝒙 * (1 - 𝒙 * 𝒚) := by
     apply mul_left_cancel₀ hA
     linear_combination B * h₁ + 𝒙 * (1 - 𝒙 * 𝒚) * h₂'
   linear_combination B * h₀ + 𝒙 * (1 - 𝒙 * 𝒚) * h₁'
-
-private lemma value_Y : value 𝒚 = 1 := by simp [value, PowerSeries.map_C]
-
-private lemma slope_x : slope 𝒙 = 0 := by simpa [slope_one] using slope_X 1
-
-private lemma slope_y : slope 𝒚 = 1 := by simpa [slope_one] using slope_Y 1
 
 local notation "Q" => (1 - 3 * 𝒛 + 𝒛 ^ 2)
 local notation "L" => (1 - 2 * 𝒛)
 local notation "N" => (𝒛 ^ 3 * (1 - 2 * 𝒛 + 𝒛 ^ 2 - 𝒛 ^ 3))
 
 private lemma totalGF : L * Q ^ 2 * T = N := by
-  have vA : value A = L := by
-    simp only [map_sub, map_mul, map_pow, map_add, map_one, value_X, value_Y]
-    ring
-  have vB : value B = Q := by
-    simp only [map_sub, map_mul, map_pow, map_add, map_one, map_ofNat, value_X, value_Y]
-    ring
-  have vR : value R = L * (𝒛 * (1 - 𝒛)) := by
-    simp only [map_sub, map_mul, map_pow, map_one, map_ofNat, value_X, value_Y]
-    ring
-  have hL : L ≠ 0 := by
-    intro h
-    have e := congrArg PowerSeries.constantCoeff h
-    simp at e
-  have e : Q * value F = 𝒛 * (1 - 𝒛) := by
-    apply mul_left_cancel₀ hL
-    have hv : value (A * B * F) = value R := congrArg value bivariate
-    rw [map_mul, map_mul, vA, vB, vR, mul_assoc] at hv
-    exact hv
-  have two : (2 : PowerSeries (Polynomial ℤ)) = 1 + 1 := by ring
-  have dA : slope A = -𝒛 + 𝒛 ^ 2 := by
-    simp only [pow_two, slope_sub, slope_add, slope_mul, slope_one, slope_x, slope_y,
-      map_one, map_add, map_sub, map_mul, value_X, value_Y]
-    ring
-  have dB : slope B = -2 * 𝒛 + 3 * 𝒛 ^ 2 := by
-    simp only [two, pow_two, slope_sub, slope_add, slope_mul, slope_one, slope_x, slope_y,
-      map_one, map_add, map_sub, map_mul, value_X, value_Y]
-    ring
-  have dR : slope R = -3 * 𝒛 ^ 2 + 6 * 𝒛 ^ 3 - 2 * 𝒛 ^ 4 := by
-    simp only [two, pow_two, slope_sub, slope_add, slope_mul, slope_one, slope_x, slope_y,
-      map_one, map_add, map_sub, map_mul, value_X, value_Y]
-    ring
-  have h := congrArg slope bivariate
-  rw [slope_mul (A * B) F, slope_mul A B, map_mul, vA, vB, dA, dB, dR,
-    slope_F [D, D, D] (by decide +kernel)] at h
-  linear_combination Q * h - ((-𝒛 + 𝒛 ^ 2) * Q + L * (-2 * 𝒛 + 3 * 𝒛 ^ 2)) * e
-
-private lemma total_rec (n : ℕ) : total [D, D, D] (n + 7) =
-    8 * total [D, D, D] (n + 6) - 23 * total [D, D, D] (n + 5) +
-      28 * total [D, D, D] (n + 4) - 13 * total [D, D, D] (n + 3) +
-      2 * total [D, D, D] (n + 2) := by
-  have h : T - 𝒛 * (8 * T) + 𝒛 * (𝒛 * (23 * T)) - 𝒛 * (𝒛 * (𝒛 * (28 * T))) +
-      𝒛 * (𝒛 * (𝒛 * (𝒛 * (13 * T)))) - 𝒛 * (𝒛 * (𝒛 * (𝒛 * (𝒛 * (2 * T))))) =
-      𝒛 ^ 3 - 2 * 𝒛 ^ 4 + 𝒛 ^ 5 - 𝒛 ^ 6 := by
-    linear_combination totalGF
-  have e := congrArg (coeff (n + 7)) h
-  simp only [map_add, map_sub, coeff_succ_X_mul, coeff_ofNat_mul, coeff_X_pow,
-    show n + 7 ≠ 3 by omega, show n + 7 ≠ 4 by omega, show n + 7 ≠ 5 by omega,
-    show n + 7 ≠ 6 by omega, ite_false, mul_zero, add_zero, sub_zero,
-    nondecreasingDyckSubwordTotalGF, coeff_mk] at e
-  linear_combination e
-
-private def candidate (n : ℕ) : ℤ := closedForm (-8) 10 4 (-6) n + 2 ^ n
-
--- The extra linear factor in the denominator contributes the `2 ^ n` mode.
-private lemma candidate_rec (n : ℕ) : candidate (n + 5) = 8 * candidate (n + 4) -
-    23 * candidate (n + 3) + 28 * candidate (n + 2) - 13 * candidate (n + 1) + 2 * candidate n := by
-  have h₀ := closedForm_rec (-8) 10 4 (-6) n
-  have h₁ := closedForm_rec (-8) 10 4 (-6) (n + 1)
-  simp only [Nat.add_assoc, Nat.reduceAdd] at h₁
-  simp only [candidate, pow_succ]
-  linear_combination h₁ - 2 * h₀
+  have h := totalGF_of_bivariate [D, D, D] (by decide +kernel) bivariate
+  simp [map_ofNat, slope_sub, slope_add, slope_mul, slope_pow, slope_one, slope_ofNat, slope_x,
+    slope_y] at h
+  have hL : L ≠ 0 := ne_of_apply_ne PowerSeries.constantCoeff (by simp)
+  apply mul_left_cancel₀ hL
+  linear_combination h
 
 set_option maxRecDepth 4096 in
-private lemma initial (n : ℕ) (h₂ : 2 ≤ n) (h₇ : n < 7) :
-    4 * total [D, D, D] n = candidate n := by
-  interval_cases n <;> decide +kernel
-
-private lemma closed (n : ℕ) (hn : 3 ≤ n) : 4 * total [D, D, D] n = candidate n := by
-  suffices ∀ n, 2 ≤ n → 4 * total [D, D, D] n = candidate n from this n (by omega)
-  intro n h₂
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    by_cases h₇ : n < 7
-    · exact initial n h₂ h₇
-    · obtain ⟨k, rfl⟩ : ∃ k, n = k + 7 := ⟨n - 7, by omega⟩
-      have h := candidate_rec (k + 2)
-      simp only [Nat.add_assoc, Nat.reduceAdd] at h
-      rw [total_rec k, h]
-      linear_combination 8 * ih (k + 6) (by omega) (by omega) -
-        23 * ih (k + 5) (by omega) (by omega) + 28 * ih (k + 4) (by omega) (by omega) -
-        13 * ih (k + 3) (by omega) (by omega) + 2 * ih (k + 2) (by omega) (by omega)
+/-- For every `n`, four times the total count of `DDD` at semilength `n + 2` equals
+`closedForm (-8) 10 4 (-6) (n + 2) + 4 * 2 ^ n`. The extra linear factor in the denominator
+contributes the `2 ^ n` mode. -/
+private lemma closed (n : ℕ) :
+    4 * total [D, D, D] (n + 2) = closedForm (-8) 10 4 (-6) (n + 2) + 4 * 2 ^ n :=
+  closed_two_pow [D, D, D] 4 (-8) 10 4 (-6) 4 (𝒛 ^ 3 - 2 * 𝒛 ^ 4 + 𝒛 ^ 5 - 𝒛 ^ 6)
+    (by linear_combination totalGF) (fun k => by simp [coeff_X_pow, coeff_ofNat_mul])
+    (fun k hk => by interval_cases k <;> decide +kernel) n
 
 end nondecreasingDyck_subword_DDD
 
@@ -2255,8 +2198,11 @@ public theorem nondecreasingDyck_subword_DDD :
       4 * (nondecreasingDyckSubwordTotal [D, D, D] n : ℤ) =
         (-8 * (n : ℤ) + 10) * (Nat.fib (2 * n) : ℤ) + (4 * (n : ℤ) - 6) * (lucasNumber (2 * n) : ℤ)
             + 2 ^ n :=
-  ⟨nondecreasingDyck_subword_DDD.bivariate, nondecreasingDyck_subword_DDD.totalGF,
-    nondecreasingDyck_subword_DDD.closed⟩
+  ⟨nondecreasingDyck_subword_DDD.bivariate, nondecreasingDyck_subword_DDD.totalGF, fun n hn => by
+    obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
+    have h := nondecreasingDyck_subword_DDD.closed k
+    unfold nondecreasingDyck_subword_UUU.closedForm at h
+    linear_combination h⟩
 
 -- For both DUD and DUU the new occurrence is determined by the first two steps of the suffix.
 namespace nondecreasingDyck_subword_DU_step
@@ -2381,8 +2327,9 @@ end nondecreasingDyck_subword_DU_step
 namespace nondecreasingDyck_subword_DUD
 
 open PowerSeries
-open nondecreasingDyck_subword_UUU (enumerator enum_node enum_empty emptyWeight value slope
-  slope_add slope_sub slope_X slope_Y slope_one slope_F total closedForm total_rec closedForm_rec)
+open nondecreasingDyck_subword_UUU (enumerator enum_node enum_empty emptyWeight slope_sub slope_add
+  slope_mul slope_pow slope_one slope_ofNat slope_x slope_y totalGF_of_bivariate total closedForm
+  closed_from)
 open nondecreasingDyck_subword_DU (pyramidWeight pyramid_series)
 open nondecreasingDyck_subword_DU_step (startsPair_node not_startsPair_zero weight pairWeight
   markedRight weight_node first_return_series markedRight_series)
@@ -2422,29 +2369,15 @@ private lemma bivariate : denominator * F = numerator := by
 local notation "Q" => (1 - 3 * 𝒛 + 𝒛 ^ 2)
 
 private lemma totalGF : Q ^ 2 * T = 𝒛 ^ 2 - 2 * 𝒛 ^ 3 := by
-  -- Write the bivariate identity using shifts and marks, then take its value and slope at y = 1.
-  have h : F = 𝒙 * 1 - 𝒙 * (𝒙 * 1) - 𝒙 * (𝒙 * (𝒙 * (1 - 𝒚 * 1))) +
-      𝒙 * (F + F + 𝒚 * F) + 𝒙 * (𝒙 * (F - (𝒚 * F + 𝒚 * F))) -
-      𝒙 * (𝒙 * (𝒙 * (F - 𝒚 * F))) := by
-    linear_combination bivariate
-  have e := congrArg value h
-  simp [value, PowerSeries.map_X, PowerSeries.map_C] at e
-  have d := congrArg slope h
-  simp only [slope_sub, slope_add, slope_X, slope_Y, slope_one,
-    slope_F [D, U, D] (by decide +kernel), map_one] at d
-  linear_combination Q * d + (𝒛 - 2 * 𝒛 ^ 2 + 𝒛 ^ 3) * e
+  have h := totalGF_of_bivariate [D, U, D] (by decide +kernel) bivariate
+  simp [map_ofNat, slope_sub, slope_add, slope_mul, slope_pow, slope_one, slope_ofNat, slope_x,
+    slope_y] at h
+  linear_combination h
 
-private lemma closed (n : ℕ) : 5 * total [D, U, D] n = closedForm 5 1 (-2) 0 n := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    match n with
-    | 0 | 1 | 2 | 3 => decide +kernel
-    | k + 4 =>
-      have hz : coeff (k + 4) (𝒛 ^ 2 - 2 * 𝒛 ^ 3) = 0 := by
-        simp [coeff_X_pow, coeff_ofNat_mul, show k + 4 ≠ 2 by omega, show k + 4 ≠ 3 by omega]
-      rw [total_rec _ _ totalGF k hz, closedForm_rec]
-      linear_combination 6 * ih (k + 3) (by omega) - 11 * ih (k + 2) (by omega) +
-        6 * ih (k + 1) (by omega) - ih k (by omega)
+private lemma closed (n : ℕ) : 5 * total [D, U, D] n = closedForm 5 1 (-2) 0 n :=
+  closed_from [D, U, D] 5 5 1 (-2) 0 0 _ totalGF
+    (fun k _ => by simp [coeff_X_pow, coeff_ofNat_mul])
+    (fun k hk _ => by interval_cases k <;> decide +kernel) n n.zero_le
 
 end nondecreasingDyck_subword_DUD
 
@@ -2479,7 +2412,8 @@ namespace nondecreasingDyck_subword_DUU
 
 open PowerSeries
 open nondecreasingDyck_subword_UUU (enumerator enum_node enum_empty enum_right emptyWeight
-  rightWeight value slope slope_add slope_sub slope_X slope_Y slope_one slope_F closedForm)
+  rightWeight slope_sub slope_add slope_mul slope_pow slope_one slope_ofNat slope_x slope_y
+  totalGF_of_bivariate closedForm)
 open nondecreasingDyck_subword_DU (pyramidWeight pyramid_series)
 open nondecreasingDyck_subword_DU_step (startsPair_node not_startsPair_zero weight pairWeight
   markedRight weight_node first_return_series markedRight_series)
@@ -2525,17 +2459,10 @@ private lemma bivariate : A * F = N := by
 local notation "Q" => (1 - 3 * 𝒛 + 𝒛 ^ 2)
 
 private lemma totalGF : Q ^ 2 * T = 𝒛 ^ 3 := by
-  -- Express the identity by shifts and marks to evaluate and differentiate at y = 1.
-  have h : F = 𝒙 * 1 - 𝒙 * (𝒙 * 1) + 𝒙 * (𝒙 * (𝒙 * (1 - 𝒚 * 1))) +
-      𝒙 * (F + F + F) - 𝒙 * (𝒙 * (F + F + F - (𝒚 * F + 𝒚 * F))) +
-      𝒙 * (𝒙 * (𝒙 * (F - 𝒚 * F))) := by
-    linear_combination bivariate
-  have e := congrArg value h
-  simp [value, PowerSeries.map_X, PowerSeries.map_C] at e
-  have d := congrArg slope h
-  simp only [slope_sub, slope_add, slope_X, slope_Y, slope_one,
-    slope_F [D, U, U] (by decide +kernel), map_one] at d
-  linear_combination Q * d + (2 * 𝒛 ^ 2 - 𝒛 ^ 3) * e
+  have h := totalGF_of_bivariate [D, U, U] (by decide +kernel) bivariate
+  simp [map_ofNat, slope_sub, slope_add, slope_mul, slope_pow, slope_one, slope_ofNat, slope_x,
+    slope_y] at h
+  linear_combination h
 
 private lemma closed (n : ℕ) : 10 * (nondecreasingDyckSubwordTotal [D, U, U] n : ℤ) =
     closedForm (-5) (-4) 3 0 n :=
@@ -2656,8 +2583,9 @@ end nondecreasingDyck_subword_ascent
 namespace nondecreasingDyck_subword_UUUD
 
 open PowerSeries
-open nondecreasingDyck_subword_UUU (enumerator goodWeightOf flatWeightOf value slope slope_add
-  slope_sub slope_X slope_Y slope_one slope_F total_rec)
+open nondecreasingDyck_subword_UUU (enumerator goodWeightOf flatWeightOf slope_sub slope_add
+  slope_mul slope_pow slope_one slope_ofNat slope_x slope_y totalGF_of_bivariate closedForm
+  closed_from)
 open nondecreasingDyck_subword_ascent (occurrences occurrences_up countFrom first_return_series
   enum_good_rec enum_flat_rec)
 
@@ -2706,64 +2634,28 @@ private lemma bivariate :
     (2 * 𝒙 ^ 3 * (1 - 𝒙) * F + 𝒙 ^ 3 * F) * p₃
 
 private lemma totalGF : (1 + 𝒛 * (𝒛 - 3)) ^ 2 * T = (𝒛 - 1) ^ 2 * 𝒛 ^ 3 * (𝒛 + 1) := by
-  let M := 𝒚 * F - F
-  let N := 𝒚 * (1 : PowerSeries (Polynomial ℤ)) - 1
-  have h : F = 𝒙 * 1 - 𝒙 * (𝒙 * 1) + 𝒙 * (𝒙 * (𝒙 * (N - 𝒙 * N))) +
-      𝒙 * (F + F + F) - 𝒙 * (𝒙 * F) + 𝒙 * (𝒙 * (𝒙 * (M + M + M))) -
-      𝒙 * (𝒙 * (𝒙 * (𝒙 * (M + M)))) := by
-    dsimp only [M, N]
-    linear_combination bivariate
-  dsimp only [M, N] at h
-  have e := congrArg value h
-  simp [value, PowerSeries.map_X, PowerSeries.map_C] at e
-  have d := congrArg slope h
-  simp only [slope_sub, slope_add, slope_X, slope_Y, slope_one,
-    slope_F [U, U, U, D] (by decide +kernel), map_one] at d
-  linear_combination (1 - 3 * 𝒛 + 𝒛 ^ 2) * d + (3 * 𝒛 ^ 3 - 2 * 𝒛 ^ 4) * e
-
--- The squared quadratic denominator gives the same recurrence as the
--- affine-weighted Fibonacci and Lucas subsequences, starting at semilength three.
-private def formula (k : ℕ) : ℤ :=
-  ((k : ℤ) + 3) * (Nat.fib (2 * k + 1) : ℤ) - (lucasNumber (2 * k) : ℤ)
-
-private lemma formula_rec (k : ℕ) : formula (k + 4) =
-    6 * formula (k + 3) - 11 * formula (k + 2) + 6 * formula (k + 1) - formula k := by
-  have hf (j : ℕ) : (Nat.fib (j + 2) : ℤ) = Nat.fib j + (Nat.fib (j + 1) : ℤ) := by
-    rw [Nat.fib_add_two, Nat.cast_add]
-  have hl (j : ℕ) : (lucasNumber (j + 2) : ℤ) = lucasNumber (j + 1) + (lucasNumber j : ℤ) := by
-    rw [lucasNumber, Nat.cast_add]
-  simp only [formula, Nat.mul_add, Nat.reduceMul, Nat.add_assoc, Nat.reduceAdd,
-    Nat.cast_add, Nat.cast_ofNat]
-  generalize 2 * k = j
-  rw [hf (j + 7), hf (j + 6), hf (j + 5), hf (j + 4), hf (j + 3), hf (j + 2), hf (j + 1),
-    hl (j + 6), hl (j + 5), hl (j + 4), hl (j + 3), hl (j + 2), hl (j + 1), hl j]
-  ring
-
-private lemma total_formula (k : ℕ) :
-    (nondecreasingDyckSubwordTotal [U, U, U, D] (k + 3) : ℤ) = formula k := by
-  have hgf : (1 - 3 * 𝒛 + 𝒛 ^ 2) ^ 2 * T = 𝒛 ^ 3 - 𝒛 ^ 4 - 𝒛 ^ 5 + 𝒛 ^ 6 := by
-    linear_combination totalGF
-  induction k using Nat.strong_induction_on with
-  | ind k ih =>
-    match k with
-    | 0 | 1 | 2 | 3 => decide +kernel
-    | k + 4 =>
-      have hz : coeff (k + 3 + 4) (𝒛 ^ 3 - 𝒛 ^ 4 - 𝒛 ^ 5 + 𝒛 ^ 6) = 0 := by
-        simp [coeff_X_pow, show k + 3 + 4 ≠ 3 by omega, show k + 3 + 4 ≠ 5 by omega,
-          show k + 3 + 4 ≠ 6 by omega]
-      have h := total_rec [U, U, U, D] _ hgf (k + 3) hz
-      have h₀ := ih k (by omega)
-      have h₁ := ih (k + 1) (by omega)
-      have h₂ := ih (k + 2) (by omega)
-      have h₃ := ih (k + 3) (by omega)
-      linear_combination h + 6 * h₃ - 11 * h₂ + 6 * h₁ - h₀ - formula_rec k
+  have h := totalGF_of_bivariate [U, U, U, D] (by decide +kernel) bivariate
+  simp [map_ofNat, slope_sub, slope_add, slope_mul, slope_pow, slope_one, slope_ofNat, slope_x,
+    slope_y] at h
+  linear_combination h
 
 private lemma closed (n : ℕ) (hn : 3 ≤ n) :
     (nondecreasingDyckSubwordTotal [U, U, U, D] n : ℤ) =
       (n : ℤ) * (Nat.fib (2 * n - 5) : ℤ) - (lucasNumber (2 * n - 6) : ℤ) := by
+  have h := closed_from [U, U, U, D] 2 (-11) 40 5 (-18) 3 (𝒛 ^ 3 - 𝒛 ^ 4 - 𝒛 ^ 5 + 𝒛 ^ 6)
+    (by linear_combination totalGF)
+    (fun k hk => by
+      simp [coeff_X_pow, show k ≠ 0 by omega, show k ≠ 1 by omega, show k ≠ 2 by omega])
+    (fun k hk _ => by interval_cases k <;> decide +kernel) n hn
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by omega⟩
-  simpa only [formula, Nat.cast_add, Nat.cast_ofNat, show 2 * (k + 3) - 5 = 2 * k + 1 by omega,
-    show 2 * (k + 3) - 6 = 2 * k by omega] using total_formula k
+  -- Write both sequences in terms of their values at `2 * k` and `2 * k + 1`.
+  have h₁ := congrArg (Nat.cast : ℕ → ℤ) (lucasNumber_add_one_eq_fib_add_fib (2 * k))
+  have h₂ := congrArg (Nat.cast : ℕ → ℤ) (lucasNumber_add_one_eq_fib_add_fib (2 * k + 1))
+  rw [show 2 * (k + 3) - 5 = 2 * k + 1 by omega, show 2 * (k + 3) - 6 = 2 * k by omega]
+  simp only [closedForm, show 2 * (k + 3) = 2 * k + 6 by ring, lucasNumber_add_two,
+    Nat.fib_add_two, Nat.cast_add] at h h₁ h₂ ⊢
+  apply mul_left_cancel₀ (two_ne_zero' ℤ)
+  linear_combination h + (15 * (k : ℤ) - 11) * h₁ + (25 * (k : ℤ) - 13) * h₂
 
 end nondecreasingDyck_subword_UUUD
 
@@ -2795,8 +2687,8 @@ public theorem nondecreasingDyck_subword_UUUD :
 namespace nondecreasingDyck_subword_UUD
 
 open PowerSeries
-open nondecreasingDyck_subword_UUU (enumerator goodWeightOf flatWeightOf value slope slope_add
-  slope_sub slope_X slope_Y slope_one slope_F)
+open nondecreasingDyck_subword_UUU (enumerator goodWeightOf flatWeightOf slope_sub slope_add
+  slope_mul slope_pow slope_one slope_ofNat slope_x slope_y totalGF_of_bivariate)
 open nondecreasingDyck_subword_ascent (occurrences occurrences_up countFrom first_return_series
   enum_good_rec enum_flat_rec)
 
@@ -2839,29 +2731,18 @@ private lemma bivariate :
     (𝒙 ^ 2 * F + 𝒙 ^ 2 * (1 - 𝒙) * F) * p₂
 
 private lemma totalGF : (1 - 3 * 𝒛 + 𝒛 ^ 2) ^ 2 * T = (1 - 𝒛) ^ 2 * 𝒛 ^ 2 := by
-  let M := 𝒚 * F - F
-  let N := 𝒚 * (1 : PowerSeries (Polynomial ℤ)) - 1
-  have h : F = 𝒙 * 1 - 𝒙 * (𝒙 * 1) + 𝒙 * (𝒙 * N) - 𝒙 * (𝒙 * (𝒙 * N)) +
-      𝒙 * (F + F + F) - 𝒙 * (𝒙 * F) + 𝒙 * (𝒙 * (M + M)) - 𝒙 * (𝒙 * (𝒙 * M)) := by
-    dsimp only [M, N]
-    linear_combination bivariate
-  dsimp only [M, N] at h
-  have e := congrArg value h
-  simp [value, PowerSeries.map_X, PowerSeries.map_C] at e
-  have d := congrArg slope h
-  simp only [slope_sub, slope_add, slope_X, slope_Y, slope_one,
-    slope_F [U, U, D] (by decide +kernel), map_one] at d
-  linear_combination (1 - 3 * 𝒛 + 𝒛 ^ 2) * d + (2 * 𝒛 ^ 2 - 𝒛 ^ 3) * e
+  have h := totalGF_of_bivariate [U, U, D] (by decide +kernel) bivariate
+  simp [map_ofNat, slope_sub, slope_add, slope_mul, slope_pow, slope_one, slope_ofNat, slope_x,
+    slope_y] at h
+  linear_combination h
 
 -- Theorem 5 gives the same total series for UDU, so its closed form applies.
 private lemma closed (n : ℕ) (hn : 3 ≤ n) :
     10 * (nondecreasingDyckSubwordTotal [U, U, D] n : ℤ) =
       (-5 * (n : ℤ) + 11) * (Nat.fib (2 * n) : ℤ) +
         (3 * (n : ℤ) - 5) * (lucasNumber (2 * n) : ℤ) := by
-  have hden : ((1 - 3 * 𝒛 + 𝒛 ^ 2) ^ 2) ≠ 0 := by
-    intro h
-    have hc := congrArg PowerSeries.constantCoeff h
-    simp at hc
+  have hden : ((1 - 3 * 𝒛 + 𝒛 ^ 2) ^ 2) ≠ 0 :=
+    ne_of_apply_ne PowerSeries.constantCoeff (by simp)
   have hseries : T = nondecreasingDyckSubwordTotalGF [U, D, U] := by
     apply mul_left_cancel₀ hden
     rw [totalGF, nondecreasingDyck_subword_UDU.2.1, mul_comm]
@@ -2904,10 +2785,9 @@ namespace nondecreasingDyck_subword_UDD
 
 open PowerSeries
 open nondecreasingDyck_subword_UUU (valleys good_node enumerator enum_node enum_empty
-  emptyWeight enum_mark value slope slope_add slope_sub slope_one slope_F total closedForm
-  closedForm_rec)
+  emptyWeight enum_mark slope_sub slope_add slope_mul slope_pow slope_one slope_ofNat slope_x
+  slope_y totalGF_of_bivariate total closedForm closed_two_pow)
 open nondecreasingDyck_subword_DU (pyramidWeight pyramid_series)
-open nondecreasingDyck_subword_U_pow (slope_mul value_X)
 open nondecreasingDyck_subword_U_D_pow (downCount downCount_nest downCount_node split_last_peak
   lastPeak_end pyramid pyramid_length eq_pyramid downCount_pyramid mark goodWrap flatWrap)
 
@@ -3038,85 +2918,22 @@ local notation "L" => (1 - 2 * 𝒛)
 local notation "N" => ((1 - 𝒛) * (1 - 3 * 𝒛 + 2 * 𝒛 ^ 2 - 𝒛 ^ 3) * 𝒛 ^ 2)
 
 private lemma totalGF : L * Q ^ 2 * T = N := by
-  have vy : value 𝒚 = 1 := by simp [value, PowerSeries.map_C]
-  have dx : slope 𝒙 = 0 := nondecreasingDyck_subword_DDD.slope_x
-  have dy : slope 𝒚 = 1 := nondecreasingDyck_subword_DDD.slope_y
-  have va : value A = Q := by
-    simp only [map_sub, map_mul, map_pow, map_add, map_one, map_ofNat, value_X, vy]
-    ring
-  have vb : value B = L := by
-    simp only [map_sub, map_mul, map_pow, map_add, map_one, map_ofNat, value_X, vy]
-    ring
-  have vr : value R = L * ((1 - 𝒛) * 𝒛) := by
-    simp only [map_sub, map_mul, map_one, map_ofNat, value_X, vy]
-    ring
-  have hL : L ≠ 0 := by
-    intro h
-    have e := congrArg PowerSeries.constantCoeff h
-    simp at e
-  have e : Q * value F = (1 - 𝒛) * 𝒛 := by
-    apply mul_left_cancel₀ hL
-    have hv := congrArg value bivariate
-    rw [map_mul, map_mul, va, vb, vr] at hv
-    linear_combination hv
-  have two : (2 : PowerSeries (Polynomial ℤ)) = 1 + 1 := by ring
-  have three : (3 : PowerSeries (Polynomial ℤ)) = 1 + 1 + 1 := by ring
-  have da : slope A = -𝒛 ^ 2 := by
-    simp only [two, three, pow_two, slope_sub, slope_add, slope_mul, slope_one, dx, dy,
-      map_one, map_add, map_sub, map_mul, value_X, vy]
-    ring
-  have db : slope B = -𝒛 ^ 2 := by
-    simp only [two, pow_two, slope_sub, slope_add, slope_mul, slope_one, dx, dy,
-      map_one, map_add, map_sub, map_mul, value_X, vy]
-    ring
-  have dr : slope R = (1 - 𝒛) * L * 𝒛 ^ 2 := by
-    simp only [two, pow_two, slope_sub, slope_add, slope_mul, slope_one, dx, dy,
-      map_one, map_add, map_sub, map_mul, value_X, vy]
-    ring
-  have h := congrArg slope bivariate
-  rw [slope_mul (A * B) F, slope_mul A B, map_mul, va, vb, da, db, dr,
-    slope_F [U, D, D] (by decide +kernel)] at h
-  linear_combination Q * h + 𝒛 ^ 2 * (Q + L) * e
-
--- Beyond the numerator's degree the coefficients obey the recurrence of `(1 - 2x)Q²`.
-private lemma total_rec (n : ℕ) : total [U, D, D] (n + 7) =
-    8 * total [U, D, D] (n + 6) - 23 * total [U, D, D] (n + 5) +
-      28 * total [U, D, D] (n + 4) - 13 * total [U, D, D] (n + 3) +
-      2 * total [U, D, D] (n + 2) := by
-  have h : T - 𝒛 * (8 * T) + 𝒛 * (𝒛 * (23 * T)) - 𝒛 * (𝒛 * (𝒛 * (28 * T))) +
-      𝒛 * (𝒛 * (𝒛 * (𝒛 * (13 * T)))) - 𝒛 * (𝒛 * (𝒛 * (𝒛 * (𝒛 * (2 * T))))) =
-      𝒛 ^ 2 - 4 * 𝒛 ^ 3 + 5 * 𝒛 ^ 4 - 3 * 𝒛 ^ 5 + 𝒛 ^ 6 := by
-    linear_combination totalGF
-  have e := congrArg (coeff (n + 7)) h
-  simp only [map_add, map_sub, coeff_succ_X_mul, coeff_ofNat_mul, coeff_X_pow,
-    show n + 7 ≠ 2 by omega, show n + 7 ≠ 3 by omega, show n + 7 ≠ 4 by omega,
-    show n + 7 ≠ 5 by omega, show n + 7 ≠ 6 by omega, ite_false, mul_zero, add_zero, sub_zero,
-    nondecreasingDyckSubwordTotalGF, coeff_mk] at e
-  linear_combination e
-
-private def candidate (n : ℕ) : ℤ := closedForm 5 (-9) (-2) 5 (n + 2) - 5 * 2 ^ n
-
-private lemma candidate_rec (n : ℕ) : candidate (n + 5) = 8 * candidate (n + 4) -
-    23 * candidate (n + 3) + 28 * candidate (n + 2) - 13 * candidate (n + 1) + 2 * candidate n := by
-  have h₀ := closedForm_rec 5 (-9) (-2) 5 (n + 2)
-  have h₁ := closedForm_rec 5 (-9) (-2) 5 (n + 3)
-  simp only [Nat.add_assoc, Nat.reduceAdd] at h₀ h₁
-  simp only [candidate, Nat.add_assoc, Nat.reduceAdd, pow_succ]
-  linear_combination h₁ - 2 * h₀
+  have h := totalGF_of_bivariate [U, D, D] (by decide +kernel) bivariate
+  simp [map_ofNat, slope_sub, slope_add, slope_mul, slope_pow, slope_one, slope_ofNat, slope_x,
+    slope_y] at h
+  have hL : L ≠ 0 := ne_of_apply_ne PowerSeries.constantCoeff (by simp)
+  apply mul_left_cancel₀ hL
+  linear_combination h
 
 set_option maxRecDepth 4096 in
-private lemma initial (n : ℕ) (hn : n < 5) : 5 * total [U, D, D] (n + 2) = candidate n := by
-  interval_cases n <;> decide +kernel
-
-private lemma closed (n : ℕ) : 5 * total [U, D, D] (n + 2) = candidate n := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    by_cases h : n < 5
-    · exact initial n h
-    · obtain ⟨k, rfl⟩ : ∃ k, n = k + 5 := ⟨n - 5, by omega⟩
-      rw [show k + 5 + 2 = k + 7 by omega, total_rec, candidate_rec]
-      linear_combination 8 * ih (k + 4) (by omega) - 23 * ih (k + 3) (by omega) +
-        28 * ih (k + 2) (by omega) - 13 * ih (k + 1) (by omega) + 2 * ih k (by omega)
+/-- For every `n`, five times the total count of `UDD` at semilength `n + 2` equals
+`closedForm 5 (-9) (-2) 5 (n + 2) - 5 * 2 ^ n`. -/
+private lemma closed (n : ℕ) :
+    5 * total [U, D, D] (n + 2) = closedForm 5 (-9) (-2) 5 (n + 2) + -5 * 2 ^ n :=
+  closed_two_pow [U, D, D] 5 5 (-9) (-2) 5 (-5)
+    (𝒛 ^ 2 - 4 * 𝒛 ^ 3 + 5 * 𝒛 ^ 4 - 3 * 𝒛 ^ 5 + 𝒛 ^ 6) (by linear_combination totalGF)
+    (fun k => by simp [coeff_X_pow, coeff_ofNat_mul])
+    (fun k hk => by interval_cases k <;> decide +kernel) n
 
 end nondecreasingDyck_subword_UDD
 
@@ -3151,13 +2968,16 @@ public theorem nondecreasingDyck_subword_UDD :
   refine ⟨nondecreasingDyck_subword_UDD.bivariate, nondecreasingDyck_subword_UDD.totalGF, ?_⟩
   intro n hn
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
-  simpa [nondecreasingDyck_subword_UDD.candidate, nondecreasingDyck_subword_UUU.closedForm,
-    sub_eq_add_neg, add_comm, Int.reduceNeg] using nondecreasingDyck_subword_UDD.closed k
+  have h := nondecreasingDyck_subword_UDD.closed k
+  unfold nondecreasingDyck_subword_UUU.closedForm at h
+  rw [Nat.add_sub_cancel]
+  linear_combination h
 
 namespace nondecreasingDyck_subword_DDU
 
 open nondecreasingDyck_subword_UUU (enumerator enum_node enum_empty enum_right enum_good_zero
-  value slope slope_sub slope_add slope_X slope_Y slope_one slope_F)
+  slope_sub slope_add slope_mul slope_pow slope_one slope_ofNat slope_x slope_y
+  totalGF_of_bivariate)
 open nondecreasingDyck_subword_DU (pyramid_series)
 open nondecreasingDyck_subword_step_DU (weight weight_node join_series)
 open PowerSeries
@@ -3173,23 +2993,16 @@ private lemma bivariate : (1 - 3 * 𝒙 + 𝒙 ^ 2 * (2 - 𝒚)) * F = (1 - 𝒙
   linear_combination (1 - 𝒙) * h + 𝒙 ^ 2 * 𝒚 * F * pyramid_series
 
 private lemma totalGF : (1 - 3 * 𝒛 + 𝒛 ^ 2) ^ 2 * T = (1 - 𝒛) * 𝒛 ^ 3 := by
-  have h : F = 𝒙 * 1 - 𝒙 * (𝒙 * 1) + 𝒙 * (F + F + F) - 𝒙 * (𝒙 * (F + F - 𝒚 * F)) := by
-    linear_combination bivariate
-  have e := congrArg value h
-  simp [value, PowerSeries.map_X, PowerSeries.map_C] at e
-  have d := congrArg slope h
-  simp only [slope_sub, slope_add, slope_X, slope_Y, slope_one,
-    slope_F [D, D, U] (by decide +kernel)] at d
-  linear_combination (1 - 3 * 𝒛 + 𝒛 ^ 2) * d + 𝒛 ^ 2 * e
+  have h := totalGF_of_bivariate [D, D, U] (by decide +kernel) bivariate
+  simp [map_ofNat, slope_sub, slope_add, slope_mul, slope_pow, slope_one, slope_ofNat, slope_x,
+    slope_y] at h
+  linear_combination h
 
 -- A valley's preceding step is either U or D: at the level of total series,
 -- the DU numerator splits into the UDU and DDU numerators.
 private lemma totalGF_eq_sub : T = nondecreasingDyckSubwordTotalGF [D, U] -
     nondecreasingDyckSubwordTotalGF [U, D, U] := by
-  have h : (1 - 3 * 𝒛 + 𝒛 ^ 2) ^ 2 ≠ 0 := by
-    intro e
-    have := congrArg PowerSeries.constantCoeff e
-    simp at this
+  have h : (1 - 3 * 𝒛 + 𝒛 ^ 2) ^ 2 ≠ 0 := ne_of_apply_ne PowerSeries.constantCoeff (by simp)
   apply mul_left_cancel₀ h
   linear_combination totalGF - nondecreasingDyck_subword_DU.2.1 + nondecreasingDyck_subword_UDU.2.1
 
