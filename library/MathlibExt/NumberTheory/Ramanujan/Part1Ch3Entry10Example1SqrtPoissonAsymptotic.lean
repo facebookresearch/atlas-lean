@@ -386,6 +386,24 @@ private lemma logPiece (d L : ℝ) (hd : |d| ≤ 1 / 2) (hL : L = Real.log (1 + 
   rw [hcong] at hlogbd
   linarith
 
+/-- For `x ≥ 8`, if `|r| ≤ b / x^(k+1)` and `|a| + b / 8 ≤ c`, then adding `r` to
+`a / x^k` gives a term of absolute value at most `c / x^k`. -/
+private lemma abs_add_div_pow_le {x a b c r : ℝ} (k : ℕ) (hx : 8 ≤ x)
+    (hr : |r| ≤ b / x ^ (k + 1)) (hc : |a| + b / 8 ≤ c) :
+    |a / x ^ k + r| ≤ c / x ^ k := by
+  have hxp : 0 < x := by linarith
+  have hb : 0 ≤ b := by
+    simpa using (le_div_iff₀ (pow_pos hxp (k + 1))).mp ((abs_nonneg r).trans hr)
+  calc
+    _ ≤ |a / x ^ k| + |r| := abs_add_le _ _
+    _ ≤ |a| / x ^ k + b / x ^ (k + 1) := by
+      rw [abs_div, abs_of_pos (pow_pos hxp k)]
+      exact add_le_add le_rfl hr
+    _ = (|a| + b / x) / x ^ k := by rw [add_div, div_div, pow_succ']
+    _ ≤ c / x ^ k := by
+      apply div_le_div_of_nonneg_right _ (pow_pos hxp k).le
+      exact (add_le_add le_rfl (div_le_div_of_nonneg_left hb (by norm_num) hx)).trans hc
+
 -- Step 5b: master explicit bound for one x >= 8.
 private lemma finalBound (x errV : ℝ) (hx : 8 ≤ x)
     (herr_nn : 0 ≤ errV)
@@ -399,339 +417,75 @@ private lemma finalBound (x errV : ℝ) (hx : 8 ≤ x)
       - (x + 1 / 2 * Real.log x - 1 / (8 * x) - 1 / (16 * x ^ 2))‖
       ≤ 1705 * ‖(1 : ℝ)/x^3‖ := by
   have hxp : 0 < x := by linarith
-  have hx0 : x ≠ 0 := ne_of_gt hxp
-  have hx1 : (1:ℝ) ≤ x := by linarith
-  have hxnn : (0:ℝ) ≤ x := le_of_lt hxp
-  have h3pos : (0:ℝ) < x^3 := pow_pos hxp 3
-  have h8x : (0:ℝ) < 8*x := by linarith
-  have h64x : (0:ℝ) < 64*x := by linarith
-  -- powers of x comparisons
-  have hx23 : x^2 ≤ x^3 := pow_le_pow_right₀ hx1 (by norm_num)
-  have hx12 : x^1 ≤ x^2 := pow_le_pow_right₀ hx1 (by norm_num)
-  have hx13 : x^1 ≤ x^3 := pow_le_pow_right₀ hx1 (by norm_num)
-  have h8xxm : 8*x ≤ x*x := mul_le_mul_of_nonneg_right (by linarith) hxnn
-  have h8xx : 8*x ≤ x^2 := by
-    calc 8*x ≤ x*x := h8xxm
-      _ = x^2 := by ring
-  have h64xxx : 64*x ≤ x^3 := by
-    calc 64*x = 8*(8*x) := by ring
-      _ ≤ 8*(x*x) := mul_le_mul_of_nonneg_left h8xxm (by norm_num)
-      _ = 8*x^2 := by ring
-      _ ≤ x*x^2 := mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-      _ = x^3 := by ring
-  have h34 : x^3 ≤ x^4 := pow_le_pow_right₀ hx1 (by norm_num)
-  -- reciprocal comparisons
-  have r43 : (1:ℝ)/x^4 ≤ 1/x^3 :=
-    one_div_le_one_div_of_le h3pos h34
-  have r21 : (1:ℝ)/x^2 ≤ 1/(8*x) :=
-    one_div_le_one_div_of_le h8x h8xx
-  have r31 : (1:ℝ)/x^3 ≤ 1/(64*x) :=
-    one_div_le_one_div_of_le h64x h64xxx
-  -- |errV| bound
-  have hCerr : |errV| ≤ 861/(16*x^3) := by
-    have h3 : 15*x^3+25*x^2+x ≤ 41*x^3 := by
-      have e1 : x^1 = x := pow_one x
-      linarith
-    have h4 : (21/16/x^6)*(15*x^3+25*x^2+x) ≤ (21/16/x^6)*(41*x^3) :=
-      mul_le_mul_of_nonneg_left h3 (by positivity)
-    have h5 : (21/16/x^6)*(41*x^3) = 861/(16*x^3) := by
-      have hx6 : (x^6:ℝ) ≠ 0 := pow_ne_zero 6 hx0
-      have hx3 : (x^3:ℝ) ≠ 0 := pow_ne_zero 3 hx0
-      field_simp
-      ring
-    rw [abs_of_nonneg herr_nn]
-    linarith
-  -- eta bound
-  have hpos3 : (0:ℝ) ≤ 1/x^3 := le_of_lt (one_div_pos.mpr h3pos)
-  have hpos4 : (0:ℝ) ≤ 1/x^4 :=
-    le_of_lt (one_div_pos.mpr (pow_pos hxp 4))
-  have h2 : errV ≤ |errV| := le_abs_self errV
-  have g1 : errV ≤ 861/(16*x^3) := le_trans h2 hCerr
-  have g3 : (861:ℝ)/(16*x^3) ≤ 56/x^3 := by
-    have h1 : (861:ℝ)/(16*x^3) = (861/16)*(1/x^3) := by ring
-    have h4' : (56:ℝ)/x^3 = 56*(1/x^3) := by ring
-    rw [h1, h4']
-    exact mul_le_mul_of_nonneg_right (by norm_num) hpos3
-  -- g2 : 15/(64x^3) + 7/(256x^4) ≤ 1/x^3
-  have g2 : 15/(64*x^3) + 7/(256*x^4) ≤ 1/x^3 := by
-    have e1 : (15:ℝ)/(64*x^3) = (15/64)*(1/x^3) := by ring
-    have e2 : (7:ℝ)/(256*x^4) = (7/256)*(1/x^4) := by ring
-    rw [e1, e2]
-    have h1 : (15/64:ℝ)*(1/x^3) ≤ (15/64)*(1/x^3) := le_rfl
-    have h2b : (7/256:ℝ)*(1/x^4) ≤ (7/256)*(1/x^3) :=
-      mul_le_mul_of_nonneg_left r43 (by norm_num)
-    have h3 : (15/64:ℝ)*(1/x^3) + (7/256)*(1/x^4) ≤ (15/64)*(1/x^3) + (7/256)*(1/x^3) :=
-      add_le_add h1 h2b
-    have h4 : (15/64:ℝ)*(1/x^3) + (7/256)*(1/x^3) ≤ 1*(1/x^3) := by
-      have e : (15/64:ℝ)*(1/x^3) + (7/256)*(1/x^3) = ((15/64+7/256))*(1/x^3) := by ring
-      rw [e]
-      apply mul_le_mul_of_nonneg_right _ hpos3
-      norm_num
-    have h5 : (1:ℝ)*(1/x^3) = 1/x^3 := one_mul _
-    linarith [h3, h4, h5]
-  have ga : (0:ℝ) ≤ 15/(64*x^3) := by
-    have h : (15:ℝ)/(64*x^3) = (15/64)*(1/x^3) := by ring
-    rw [h]
-    exact mul_nonneg (by norm_num) hpos3
-  have gb : (0:ℝ) ≤ 7/(256*x^4) := by
-    have h : (7:ℝ)/(256*x^4) = (7/256)*(1/x^4) := by ring
-    rw [h]
-    exact mul_nonneg (by norm_num) hpos4
-  have heta : |15/(64*x^3) + 7/(256*x^4) - errV| ≤ 56/x^3 := by
-    have hb : 7/(256*x^4) ≤ 7/(256*x^3) := by
-      calc 7/(256*x^4) = (7/256)*(1/x^4) := by ring
-        _ ≤ (7/256)*(1/x^3) :=
-          mul_le_mul_of_nonneg_left r43 (by norm_num)
-        _ = 7/(256*x^3) := by ring
-    have h1 : -(errV) ≤ |errV| := by
-      have h := le_abs_self (-errV)
-      rwa [abs_neg] at h
-    have hfin : (15:ℝ)/(64*x^3) + 7/(256*x^3) + 861/(16*x^3) ≤ 56/x^3 := by
-      have hx3p : (0:ℝ) < 1/x^3 := one_div_pos.mpr h3pos
-      calc 15/(64*x^3) + 7/(256*x^3) + 861/(16*x^3)
-          = (15/64 + 7/256 + 861/16)*(1/x^3) := by ring
-        _ ≤ 56*(1/x^3) := by
-            apply mul_le_mul_of_nonneg_right _ (le_of_lt hx3p)
-            norm_num
-        _ = 56/x^3 := by ring
-    rw [abs_le]
-    constructor
-    · linarith [g1, g3, ga, gb]
-    · linarith [hb, h1, hCerr, hfin]
-  -- rho bound
-  have hab7 : |-7/(128*x^2)| = 7/(128*x^2) := by
-    have e : (-7:ℝ)/(128*x^2) = -(7/(128*x^2)) := by ring
-    have hx2pos : (0:ℝ) < x^2 := pow_pos hxp 2
-    have h128 : (0:ℝ) < 128*x^2 := by linarith
-    have h7 : (0:ℝ) < 7/(128*x^2) := by
-      have e2 : (7:ℝ)/(128*x^2) = 7 * (1/(128*x^2)) := by ring
-      rw [e2]
-      exact mul_pos (by norm_num) (one_div_pos.mpr h128)
-    rw [e, abs_neg]
-    exact abs_of_pos h7
-  have hrho : |-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV)| ≤ 57/x^2 := by
-    have t2 : |-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV)|
-        ≤ |-7/(128*x^2)| + |15/(64*x^3) + 7/(256*x^4) - errV| :=
-      abs_add_le _ _
-    have t3 : |-7/(128*x^2)| = 7/(128*x^2) := hab7
-    have t4 : 7/(128*x^2) + 56/x^3 ≤ 57/x^2 := by
-      have c1 : 7/(128*x^2) = (7/128)*(1/x^2) := by ring
-      have c2 : (56:ℝ)/x^3 = 56*(1/x^2)*(1/x) := by
-        field_simp
-      have c3 : (57:ℝ)/x^2 = 57*(1/x^2) := by ring
-      have hxinv : (0:ℝ) ≤ 1/x := le_of_lt (one_div_pos.mpr hxp)
-      have hx2 : (0:ℝ) ≤ 1/x^2 :=
-        le_of_lt (one_div_pos.mpr (pow_pos hxp 2))
-      have h8 : (1:ℝ)/x ≤ 1/8 := by
-        have := one_div_le_one_div_of_le (show (0:ℝ) < 8 by norm_num) (by linarith : (8:ℝ) ≤ x)
-        simpa using this
-      rw [c1, c2, c3]
-      have hnn : (0:ℝ) ≤ 56*(1/x^2) :=
-        mul_nonneg (by norm_num) hx2
-      have h56 : (56:ℝ)*(1/x^2)*(1/x) ≤ 56*(1/x^2)*(1/8) :=
-        mul_le_mul_of_nonneg_left h8 hnn
-      linarith [h56, hx2, hpos3]
-    linarith [t2, t3, heta, t4]
-  -- delta bound
-  have hd_eq : (((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV) - 1)
-      = -1/(8*x) + (-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV)) := by
+  have hx1 : 1 ≤ x := by linarith
+  -- Bound the Taylor error and the two highest-order terms separately.
+  have herr : errV ≤ 56 / x ^ 3 := by
+    have hmoment : 15 * x ^ 3 + 25 * x ^ 2 + x ≤ 41 * x ^ 3 := by
+      linarith only [pow_le_pow_right₀ hx1 (show 2 ≤ 3 by decide),
+        pow_le_pow_right₀ hx1 (show 1 ≤ 3 by decide)]
+    calc
+      _ ≤ (21 / 16 / x ^ 6) * (15 * x ^ 3 + 25 * x ^ 2 + x) := herr_le
+      _ ≤ (21 / 16 / x ^ 6) * (41 * x ^ 3) := mul_le_mul_of_nonneg_left hmoment (by positivity)
+      _ ≤ 56 / x ^ 3 := by field_simp; norm_num
+  let η := 15 / (64 * x ^ 3) + 7 / (256 * x ^ 4) - errV
+  have heta : |η| ≤ 56 / x ^ 3 := by
+    refine abs_sub_le_of_nonneg_of_le (by positivity) ?_ herr_nn herr
+    refine (le_abs_self _).trans ?_
+    rw [div_mul_eq_div_div, div_mul_eq_div_div]
+    exact abs_add_div_pow_le 3 hx (b := 7 / 256) (abs_of_nonneg (by positivity)).le (by norm_num)
+  -- Include the quadratic and linear terms in turn.
+  let ρ := -7 / (128 * x ^ 2) + η
+  have hrho : |ρ| ≤ 8 / x ^ 2 := by
+    unfold ρ
+    rw [div_mul_eq_div_div]
+    exact abs_add_div_pow_le 2 hx heta (by norm_num)
+  let d := -1 / (8 * x) + ρ
+  have hd : |d| ≤ 2 / x := by
+    simpa only [d, pow_one, div_div] using
+      abs_add_div_pow_le (a := -1 / 8) (c := 2) 1 hx hrho (by norm_num)
+  have hhalf : |d| ≤ 1 / 2 := hd.trans (by field_simp; linarith)
+  have hpos : 0 < 1 + d := by linarith only [(abs_le.mp hhalf).1]
+  -- The logarithmic remainder and the two corrections from expanding d².
+  have hR : |Real.log (1 + d) - d + d ^ 2 / 2| ≤ 16 / x ^ 3 := by
+    calc
+      _ ≤ 2 * |d| ^ 3 := logPiece d _ hhalf rfl
+      _ ≤ 2 * (2 / x) ^ 3 := mul_le_mul_of_nonneg_left
+        (pow_le_pow_left₀ (abs_nonneg _) hd 3) (by norm_num)
+      _ = 16 / x ^ 3 := by rw [div_pow]; ring
+  have hQ : |ρ / (8 * x)| ≤ 1 / x ^ 3 := by
+    rw [abs_div, abs_of_pos (by positivity : 0 < 8 * x)]
+    calc
+      _ ≤ (8 / x ^ 2) / (8 * x) := div_le_div_of_nonneg_right hrho (by positivity)
+      _ = 1 / x ^ 3 := by field_simp
+  have hS : |-(ρ ^ 2 / 2)| ≤ 32 / x ^ 3 := by
+    rw [abs_neg, abs_of_nonneg (by positivity : 0 ≤ ρ ^ 2 / 2)]
+    calc
+      _ ≤ (8 / x ^ 2) ^ 2 / 2 := div_le_div_of_nonneg_right
+        (sq_le_sq' (abs_le.mp hrho).1 (abs_le.mp hrho).2) (by norm_num)
+      _ = 32 / x ^ 4 := by field_simp; ring
+      _ ≤ 32 / x ^ 3 := div_le_div_of_nonneg_left (by norm_num) (by positivity)
+        (pow_le_pow_right₀ hx1 (by decide))
+  have hcenter : (1 - 1 / (8 * x) - 7 / (128 * x ^ 2) + 15 / (64 * x ^ 3) +
+      7 / (256 * x ^ 4)) - errV = 1 + d := by
+    unfold d ρ η
+    ring
+  have hsqrt := (Real.sqrt_pos.2 hxp).ne'
+  have hsplit : Real.log (Real.exp x * (Real.sqrt x * (1 + d))) -
+      (x + 1 / 2 * Real.log x - 1 / (8 * x) - 1 / (16 * x ^ 2)) =
+      (Real.log (1 + d) - d + d ^ 2 / 2) + (η + ρ / (8 * x) + -(ρ ^ 2 / 2)) := by
+    rw [Real.log_mul (Real.exp_ne_zero x) (mul_ne_zero hsqrt hpos.ne'), Real.log_exp,
+      Real.log_mul hsqrt hpos.ne', Real.log_sqrt hxp.le]
+    unfold d ρ
     field_simp
     ring
-  have t1 : |(((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV) - 1)|
-      ≤ 1/(8*x) + |-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV)| := by
-    have h2 := abs_add_le (-1/(8*x))
-      (-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV))
-    have h3 : |-1/(8*x)| = 1/(8*x) := by
-      have e : (-1:ℝ)/(8*x) = -(1/(8*x)) := by ring
-      rw [e, abs_neg]
-      exact abs_of_pos (one_div_pos.mpr h8x)
-    rw [hd_eq]
-    rw [h3] at h2
-    exact h2
-  have t2r : |-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV)|
-      ≤ 7/(128*x^2) + |15/(64*x^3) + 7/(256*x^4) - errV| := by
-    have h2 := abs_add_le (-7/(128*x^2)) (15/(64*x^3) + 7/(256*x^4) - errV)
-    rw [hab7] at h2
-    exact h2
-  have hdelta : |(((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV) - 1)|
-      ≤ 2/x := by
-    have g1 : 7/(128*x^2) ≤ 7/(1024*x) := by
-      calc 7/(128*x^2) = (7/128)*(1/x^2) := by ring
-        _ ≤ (7/128)*(1/(8*x)) := mul_le_mul_of_nonneg_left r21 (by norm_num)
-        _ = 7/(1024*x) := by ring
-    have g2 : 56/x^3 ≤ 7/(8*x) := by
-      calc 56/x^3 = 56*(1/x^3) := by ring
-        _ ≤ 56*(1/(64*x)) := mul_le_mul_of_nonneg_left r31 (by norm_num)
-        _ = 7/(8*x) := by ring
-    have e1 : (1:ℝ)/(8*x) + 7/(1024*x) + 7/(8*x) = (1031/1024)*(1/x) := by
-      field_simp
-      ring
-    have e2 : (2:ℝ)/x = 2*(1/x) := by ring
-    have hx1inv : (0:ℝ) ≤ 1/x := le_of_lt (one_div_pos.mpr hxp)
-    have e3 : (1031/1024:ℝ)*(1/x) ≤ 2*(1/x) :=
-      mul_le_mul_of_nonneg_right (by norm_num) hx1inv
-    linarith [t1, t2r, heta, g1, g2, e1, e2, e3]
-  have hx8 : (2:ℝ)/x ≤ 1/2 := by
-    have h14 : (1:ℝ)/x ≤ 1/4 :=
-      one_div_le_one_div_of_le (by norm_num) (by linarith : (4:ℝ) ≤ x)
-    have e : (2:ℝ)/x = 2*(1/x) := by ring
-    rw [e]
-    linarith [h14]
-  have hhalf : |(((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV) - 1)|
-      ≤ 1/2 := le_trans hdelta hx8
-  have hApos : 0 < (1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV := by
-    have h1 : -(1/2:ℝ)
-        ≤ ((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV) - 1 :=
-      (abs_le.mp hhalf).1
-    linarith
-  -- log decomposition
-  have e1 : Real.exp x ≠ 0 := (Real.exp_pos x).ne'
-  have e2 : Real.sqrt x ≠ 0 := (Real.sqrt_pos.2 hxp).ne'
-  have e3 : ((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV) ≠ 0 :=
-    ne_of_gt hApos
-  have hlog : Real.log (Real.exp x * (Real.sqrt x *
-      ((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV)))
-      = x + Real.log x / 2
-        + Real.log ((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV) := by
-    rw [Real.log_mul e1 (mul_ne_zero e2 e3), Real.log_exp,
-      Real.log_mul e2 e3, Real.log_sqrt hxnn]
-    ring
-  -- R bound via the abstract log piece
-  have hR : |Real.log ((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV)
-      - ((((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV) - 1))
-      + ((((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV) - 1)^2/2)|
-      ≤ 16/x^3 := by
-    have hLP := logPiece
-      ((((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV) - 1))
-      (Real.log (1 + ((((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV) - 1))))
-      hhalf rfl
-    have h1dA : (1:ℝ) + ((((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV) - 1))
-        = ((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV) := by
-      ring
-    rw [h1dA] at hLP
-    have hcub : |(((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV) - 1)|^3
-        ≤ (2/x)^3 :=
-      pow_le_pow_left₀ (abs_nonneg _) hdelta 3
-    have h83 : (2/x)^3 = 8/x^3 := by
-      rw [div_pow]
-      norm_num
-    have h16 : (2:ℝ)*((2/x)^3) = 16/x^3 := by
-      rw [h83]
-      ring
-    linarith [hLP, hcub, h16]
-  -- Q bound
-  have hQ : |(-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV))/(8*x)| ≤ 8/x^3 := by
-    have e : |(-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV))/(8*x)|
-        = |-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV)|/(8*x) := by
-      rw [abs_div, abs_of_pos h8x]
-    rw [e]
-    have h2 : |-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV)|/(8*x)
-        ≤ (57/x^2)/(8*x) :=
-      div_le_div_of_nonneg_right hrho (by linarith : (0:ℝ) ≤ 8*x)
-    have h3 : (57/x^2)/(8*x) = 57/(8*x^3) := by
-      field_simp
-    have h4 : (57:ℝ)/(8*x^3) ≤ 8/x^3 := by
-      have e4 : (57:ℝ)/(8*x^3) = (57/8)*(1/x^3) := by ring
-      have e5 : (8:ℝ)/x^3 = 8*(1/x^3) := by ring
-      rw [e4, e5]
-      apply mul_le_mul_of_nonneg_right _ hpos3
-      norm_num
-    rw [h3] at h2
-    linarith [h2, h4]
-  -- S bound
-  have hS2 : |-(((-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV))^2)/2)|
-      ≤ 1625/x^3 := by
-    have e : |-(((-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV))^2)/2)|
-        = (((-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV))^2)/2) := by
-      rw [abs_neg]
-      apply abs_of_nonneg
-      positivity
-    rw [e]
-    have hsq : (-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV))^2
-        ≤ (57/x^2)^2 := by
-      have h := pow_le_pow_left₀ (abs_nonneg _) hrho 2
-      rwa [sq_abs] at h
-    have h4 : (57/x^2)^2 = 3249/x^4 := by
-      field_simp
-      ring
-    have h5 : (3249:ℝ)/x^4 ≤ 3249/x^3 := by
-      calc 3249/x^4 = 3249*(1/x^4) := by ring
-        _ ≤ 3249*(1/x^3) := mul_le_mul_of_nonneg_left r43 (by norm_num)
-        _ = 3249/x^3 := by ring
-    have h6 : ((-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV))^2)/2
-        ≤ 1625/x^3 := by
-      have e6 : (3249:ℝ)/x^3/2 = 3249/(2*x^3) := by ring
-      have e7 : (1625:ℝ)/x^3 = 1625*(1/x^3) := by ring
-      have e8 : (3249:ℝ)/(2*x^3) = (3249/2)*(1/x^3) := by ring
-      have g : ((-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV))^2)/2
-          ≤ (3249/x^4)/2 := by
-        linarith [hsq]
-      have h65 : (3249/2:ℝ)*(1/x^3) ≤ 1625*(1/x^3) :=
-        mul_le_mul_of_nonneg_right (by norm_num) hpos3
-      linarith [g, h5, e6, e7, e8, h65]
-    exact h6
-  -- algebraic splitting identity (no logs)
-  have hid0 : -(-1/(8*x) - 1/(16*x^2))
-      = (15/(64*x^3) + 7/(256*x^4) - errV)
-        + ((-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV))/(8*x))
-        + (-(((-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV))^2)/2))
-        - ((((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV) - 1))
-        + ((((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV) - 1)^2/2) := by
-    field_simp
-    ring
-  -- assemble
-  rw [hStsum, Real.norm_eq_abs]
-  have h13 : (0:ℝ) < 1/x^3 := one_div_pos.mpr h3pos
-  have hnorm : ‖(1:ℝ)/x^3‖ = 1/x^3 := by
-    rw [Real.norm_eq_abs, abs_of_pos h13]
-  rw [hnorm]
-  have eC : (1705:ℝ)*(1/x^3) = 1705/x^3 := by ring
-  rw [eC]
-  have herr_eq : Real.log (Real.exp x * (Real.sqrt x *
-      ((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV)))
-      - (x + 1 / 2 * Real.log x - 1 / (8 * x) - 1 / (16 * x ^ 2))
-      = (Real.log ((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV)
-        - (-1/(8*x) - 1/(16*x^2))) := by
-    rw [hlog]
-    ring
-  rw [herr_eq]
-  have hsplit : (Real.log ((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV)
-      - (-1/(8*x) - 1/(16*x^2)))
-      = (Real.log ((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV)
-        - ((((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV) - 1))
-        + ((((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV) - 1)^2/2))
-        + ((15/(64*x^3) + 7/(256*x^4) - errV)
-          + ((-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV))/(8*x))
-          + (-(((-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV))^2)/2))) := by
-    linarith [hid0]
-  rw [hsplit]
-  have h1 := abs_add_le
-    (Real.log ((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV)
-      - ((((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV) - 1))
-      + ((((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV) - 1)^2/2))
-    ((15/(64*x^3) + 7/(256*x^4) - errV)
-      + ((-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV))/(8*x))
-      + (-(((-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV))^2)/2)))
-  have h2 := abs_add_le
-    ((15/(64*x^3) + 7/(256*x^4) - errV)
-      + ((-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV))/(8*x)))
-    (-(((-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV))^2)/2))
-  have h3 := abs_add_le
-    (15/(64*x^3) + 7/(256*x^4) - errV)
-    ((-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV))/(8*x))
-  have htri := le_trans h1 (add_le_add le_rfl (le_trans h2 (add_le_add h3 le_rfl)))
-  have hfin : |(Real.log ((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV)
-      - ((((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV) - 1))
-      + ((((1 - 1/(8*x) - 7/(128*x^2) + 15/(64*x^3) + 7/(256*x^4)) - errV) - 1)^2/2))
-      + ((15/(64*x^3) + 7/(256*x^4) - errV)
-        + ((-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV))/(8*x))
-        + (-(((-7/(128*x^2) + (15/(64*x^3) + 7/(256*x^4) - errV))^2)/2)))|
-      ≤ 1705/x^3 := by
-    have e : (16:ℝ)/x^3 + ((56/x^3 + 8/x^3) + 1625/x^3) = 1705/x^3 := by ring
-    have s1 := add_le_add hR (add_le_add (add_le_add heta hQ) hS2)
-    have s2 := le_trans htri s1
-    rwa [e] at s2
-  exact hfin
+  rw [hStsum, hcenter, hsplit, Real.norm_eq_abs, Real.norm_eq_abs,
+    abs_of_pos (by positivity : 0 < 1 / x ^ 3)]
+  calc
+    _ ≤ 16 / x ^ 3 + (56 / x ^ 3 + 1 / x ^ 3 + 32 / x ^ 3) := by
+      apply (abs_add_le _ _).trans
+      refine add_le_add hR ((abs_add_le _ _).trans (add_le_add ?_ hS))
+      exact (abs_add_le _ _).trans (add_le_add heta hQ)
+    _ ≤ 1705 * (1 / x ^ 3) := by field_simp; norm_num
 
 end Aux
 
