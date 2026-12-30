@@ -132,4 +132,32 @@ theorem Assignment.denote_eq {a : O} {α : Ordinal.{0}} {P : Set ℕ}
   obtain ⟨_, h'⟩ := Classical.choose_spec a.property
   exact (assignment_unique h' h rfl).1
 
+/-- Membership in `O` supplies an assigned ordinal and a strict predecessor set. -/
+theorem exists_assignment_of_mem_O {a : ℕ} (ha : a ∈ O) : ∃ α P, Assignment a α P := ha
+
+private theorem accessible {a : ℕ} {α : Ordinal.{0}} {P : Set ℕ}
+    (h : Assignment a α P) : Acc lt a := by
+  induction h with
+  | zero =>
+    exact Acc.intro _ fun _ hb ↦ False.elim (Assignment.zero.lt_iff.mp hb)
+  | succ h ih =>
+    refine Acc.intro _ fun b hb ↦ ?_
+    rcases (Assignment.succ h).lt_iff.mp hb with rfl | hb
+    · exact ih
+    · exact ih.inv (h.lt_iff.mpr hb)
+  | limit e eval assigned increasing ih =>
+    refine Acc.intro _ fun b hb ↦ ?_
+    obtain ⟨n, hn⟩ := Set.mem_iUnion.mp
+      ((Assignment.limit e eval assigned increasing).lt_iff.mp hb)
+    exact (ih n).inv ((assigned n).lt_iff.mpr hn)
+
+/-- The strict predecessor relation is well founded on the natural numbers.
+Numbers outside `O` have no predecessors. -/
+theorem wellFounded_lt : WellFounded lt := by
+  refine ⟨fun a ↦ ?_⟩
+  by_cases h : a ∈ O
+  · obtain ⟨_, _, ha⟩ := exists_assignment_of_mem_O h
+    exact accessible ha
+  · exact Acc.intro _ fun _ ⟨_, _, ha, _⟩ ↦ False.elim (h ha.mem_O)
+
 end KleeneO
