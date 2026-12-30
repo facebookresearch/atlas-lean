@@ -12,6 +12,8 @@ Keeping total contributions at the target and redistributing them in proportion 
 - [Strategies that keep total contributions at the optimum cannot be Pareto-improved](strategies-that-keep-total-contributions-at-the-optimum-cannot-be-pareto-improved.md)
 - [No sequence of group deviations from linear compensation is profitable](no-sequence-of-group-deviations-from-linear-compensation-is-profitable.md)
 - [Repeated public good game of Heitzig, Lessmann and Zou](repeated-public-good-game.md)
+- [Public good game with a cost sensitivity at the target](public-good-game-with-a-cost-sensitivity-at-the-target.md)
+- [Cost shares with a fixed price for traded contributions](cost-shares-with-a-fixed-price-for-traded-contributions.md)
 - [Mean shortfall](mean-shortfall.md)
 - [Liabilities of linear compensation](liabilities-of-linear-compensation.md)
 - [Linear compensation (LinC)](linear-compensation.md)
