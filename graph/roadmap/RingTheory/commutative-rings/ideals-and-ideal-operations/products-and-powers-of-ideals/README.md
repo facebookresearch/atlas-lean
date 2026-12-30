@@ -6,6 +6,7 @@
 - [Ratliff–Rush closure and powers of an ideal](ratliff-rush-closure-and-ideal-powers/README.md)
 - [Symbolic powers of prime ideals](symbolic-powers-of-prime-ideals/README.md)
 - [Radical of an ideal](radical-of-ideal.md)
+- [Every prime ideal is radical](prime-ideal-is-radical.md)
 - [A product of left ideals lies in the right factor](ideal-product-in-right-factor.md)
 - [Right multiplication by the whole semiring preserves a two-sided ideal](two-sided-ideal-times-the-whole-semiring.md)
 - [The kernel of simultaneous reduction on a module](kernel-of-simultaneous-reduction.md)
