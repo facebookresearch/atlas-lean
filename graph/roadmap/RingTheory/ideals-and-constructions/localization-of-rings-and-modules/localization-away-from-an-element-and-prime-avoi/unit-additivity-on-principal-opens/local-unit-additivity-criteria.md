@@ -28,10 +28,11 @@ Epstein calls $R$ **locally unit-additive** when it satisfies these equivalent t
 - [Unit-additivity modulo a nil ideal](unit-additivity-modulo-a-nil-ideal.md) — invariance under reduction of the affine section rings.
 - [Unit-additive quotients from a reduced affine cover](quotients-from-a-reduced-affine-cover.md) — the ideals and quotient rings for the reduced case.
 - [Chinese remainder theorem for pairwise comaximal ideals](../../../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/chinese-remainder-theorem-for-rings.md) — the product isomorphism.
-
-## Expansion
-
-Link the correspondence between unit-ideal generators and principal covers with section rings $R[1/f]$. Include the identification of the reduced section ring on each affine open with the section ring on the corresponding open of $\operatorname{Spec}(R/N)$.
+- [Principal opens cover the spectrum exactly when their elements generate the unit ideal](../../../../../AlgebraicGeometry/schemes-and-morphisms/schemes-affine-schemes-and-stalks/principal-opens-of-an-affine-scheme/principal-covers-and-the-unit-ideal.md) — the cover of $X$ by the opens $D(f)$ with $f\in S$.
+- [A principal open of a spectrum is the spectrum of a localization](../../../../../AlgebraicGeometry/schemes-and-morphisms/schemes-affine-schemes-and-stalks/principal-opens-of-an-affine-scheme/principal-opens-as-spectra-of-localizations.md) — each $D(f)$ is the affine open $\operatorname{Spec}R[1/f]$.
+- [Global sections of the spectrum of a ring](../../../../../AlgebraicGeometry/schemes-and-morphisms/schemes-affine-schemes-and-stalks/morphisms-between-affine-schemes/global-sections-of-the-spectrum-of-a-ring.md) — the section ring $R[1/f]$ of $D(f)$.
+- [Radical ideals are exactly those with reduced quotient](../../../../commutative-rings/ideals-and-ideal-operations/radical-ideals-are-exactly-those-with-reduced-qu/radical-ideals-are-exactly-those-with-reduced-qu.md) — $R/N$ is reduced.
+- [The reduction of an affine scheme on its affine opens](../../../../../AlgebraicGeometry/schemes-and-morphisms/ideal-sheaves-closed-subschemes-and-divisors/reduced-induced-closed-subschemes/reduction-of-an-affine-scheme-on-affine-opens.md) — the affine opens of $\operatorname{Spec}(R/N)$ over the $U_i$, with their section rings.
 
 ## Sources
 
