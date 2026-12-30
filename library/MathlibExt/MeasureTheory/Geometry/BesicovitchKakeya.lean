@@ -277,47 +277,6 @@ private theorem kak_slope_cover {N : ℕ} (hN : 1 ≤ N) {u : ℝ}
       rw [hgoal]
       exact hu.2
 
-/-- Hausdorff limits contain limits of points. -/
-private theorem kak_mem_of_tendsto {α : Type*} [MetricSpace α]
-    {Q : ℕ → TopologicalSpace.NonemptyCompacts α} {P : TopologicalSpace.NonemptyCompacts α}
-    (hQ : Filter.Tendsto Q Filter.atTop (nhds P))
-    {y : ℕ → α} (hy : ∀ n, y n ∈ (Q n : Set α)) {z : α}
-    (hz : Filter.Tendsto y Filter.atTop (nhds z)) :
-    z ∈ (P : Set α) := by
-  have hPne := P.nonempty
-  have hfin : ∀ n, Metric.hausdorffEDist (Q n : Set α) (P : Set α) ≠ ⊤ := fun n =>
-    Metric.hausdorffEDist_ne_top_of_nonempty_of_bounded (Q n).nonempty hPne
-      (Q n).isCompact.isBounded P.isCompact.isBounded
-  have hH : Filter.Tendsto (fun n => Metric.hausdorffDist (Q n : Set α) (P : Set α))
-      Filter.atTop (nhds 0) := by
-    have h0 : Filter.Tendsto (fun n => dist (Q n) P) Filter.atTop (nhds 0) :=
-      tendsto_iff_dist_tendsto_zero.mp hQ
-    simpa [TopologicalSpace.NonemptyCompacts.dist_eq] using h0
-  have hD : Filter.Tendsto (fun n => dist z (y n)) Filter.atTop (nhds 0) := by
-    have h0 : Filter.Tendsto (fun n => dist (y n) z) Filter.atTop (nhds 0) :=
-      tendsto_iff_dist_tendsto_zero.mp hz
-    simpa [dist_comm] using h0
-  have hbound : ∀ n, Metric.infDist z (P : Set α)
-      ≤ dist z (y n) + Metric.hausdorffDist (Q n : Set α) (P : Set α) := by
-    intro n
-    calc Metric.infDist z (P : Set α)
-        ≤ Metric.infDist z (Q n : Set α)
-            + Metric.hausdorffDist (Q n : Set α) (P : Set α) :=
-          Metric.infDist_le_infDist_add_hausdorffDist (hfin n)
-      _ ≤ dist z (y n) + Metric.hausdorffDist (Q n : Set α) (P : Set α) :=
-          add_le_add_left (Metric.infDist_le_dist_of_mem (hy n)) _
-  have hsum : Filter.Tendsto
-      (fun n => dist z (y n) + Metric.hausdorffDist (Q n : Set α) (P : Set α))
-      Filter.atTop (nhds (0 + 0)) := hD.add hH
-  rw [add_zero] at hsum
-  have hle : Metric.infDist z (P : Set α) ≤ 0 :=
-    le_of_tendsto_of_tendsto' tendsto_const_nhds hsum hbound
-  have h0 : Metric.infDist z (P : Set α) = 0 :=
-    le_antisymm hle Metric.infDist_nonneg
-  have hmem : z ∈ closure (P : Set α) :=
-    (Metric.mem_closure_iff_infDist_zero hPne).mpr h0
-  rwa [P.isCompact.isClosed.closure_eq] at hmem
-
 /-- Volume of the intersection is upper semicontinuous in `P`. -/
 private theorem kak_isOpen_volume_inter_lt (C : Set (ℝ × ℝ)) (c : ℝ≥0∞) :
     IsOpen {P : TopologicalSpace.NonemptyCompacts (ℝ × ℝ) |
@@ -419,11 +378,9 @@ private theorem kak_isClosed_kakeyaFamily : IsClosed kakFamily := by
   have hfst : Filter.Tendsto (fun k => x (φ k)) Filter.atTop (nhds z.1) :=
     (continuous_fst.tendsto z).comp hφlim
   refine ⟨z.1, fun t ht => ?_⟩
-  refine kak_mem_of_tendsto (Q := fun k => Q (φ k)) hQlim
-    (y := fun k => (x (φ k) + u * t, t)) ?_ ?_
-  · intro k
-    exact hxseg (φ k) t ht
-  · exact (hfst.add tendsto_const_nhds).prodMk_nhds tendsto_const_nhds
+  exact TopologicalSpace.NonemptyCompacts.isClosed_setOfPred_mem.mem_of_tendsto
+    (((hfst.add tendsto_const_nhds).prodMk_nhds tendsto_const_nhds).prodMk_nhds hQlim)
+    (.of_forall fun k => hxseg (φ k) t ht)
 
 /-- The Kakeya family is nonempty (filled triangle). -/
 private theorem kak_kakeyaFamily_nonempty :
