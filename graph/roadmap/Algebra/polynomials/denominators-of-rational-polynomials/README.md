@@ -2,6 +2,9 @@
 
 - [Fixed-divisor kernels over valuation domains](fixed-divisor-kernels-over-valuation-domains/README.md)
 - [Denominator of a rational polynomial](polynomial-denominator.md)
+- [Integer-valued polynomials on the integers form an atomic domain](integer-valued-polynomials-on-the-integers-are-atomic.md)
+- [A connected quintessential graph makes every divisor of a power a power](connected-quintessential-graph-gives-a-strong-atom.md)
+- [A disconnected quintessential graph splits the cube](disconnected-quintessential-graph-gives-a-cube-factorization.md)
 - [Strong atoms of integer-valued polynomials with square-free denominator](strong-atoms-with-square-free-denominator.md)
 - [Powers of binomial polynomials](powers-of-binomial-polynomials/README.md)
 - [Coefficient denominators divide the denominator of a polynomial](coeff-den-dvd-polynomial-denominator.md)
