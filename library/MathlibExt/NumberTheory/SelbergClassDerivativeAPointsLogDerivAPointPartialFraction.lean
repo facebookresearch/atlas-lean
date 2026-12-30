@@ -54,6 +54,56 @@ namespace MetaMathlibExt.SelbergClassFunction
 
 open Complex Filter Metric Set Topology
 
+private lemma omega_ne_zero (F : SelbergClassFunction) : F.omega ≠ 0 :=
+  norm_ne_zero_iff.mp (F.norm_omega.trans_ne one_ne_zero)
+
+private lemma ne_one_of_im_pos {z : ℂ} (hz : 0 < z.im) : z ≠ 1 := by
+  rintro rfl
+  simp at hz
+
+private lemma re_im_bounds_of_mem_closedBall {w c : ℂ} {r : ℝ} (hw : w ∈ closedBall c r) :
+    (c.re - r ≤ w.re ∧ w.re ≤ c.re + r) ∧ c.im - r ≤ w.im ∧ w.im ≤ c.im + r := by
+  have hn : ‖w - c‖ ≤ r := by simpa [dist_eq] using hw
+  have hr := abs_le.mp ((Complex.abs_re_le_norm _).trans hn)
+  have hi := abs_le.mp ((Complex.abs_im_le_norm _).trans hn)
+  rw [Complex.sub_re] at hr
+  rw [Complex.sub_im] at hi
+  exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
+
+private lemma le_log_norm_of_exp_le_im {x : ℝ} {z : ℂ} (hz : Real.exp x ≤ z.im) :
+    x ≤ Real.log ‖z‖ := by
+  simpa using Real.log_le_log (Real.exp_pos x) (hz.trans (Complex.im_le_norm z))
+
+-- An affine Gamma argument with nonzero imaginary part avoids the poles of the Gamma function.
+private lemma affine_ne_neg_natCast {lam : ℝ} {mu z : ℂ} (h : lam * z.im + mu.im ≠ 0) (n : ℕ) :
+    (lam : ℂ) * z + mu ≠ -(n : ℂ) :=
+  fun he ↦ h (by simpa using congrArg Complex.im he)
+
+-- The maximum modulus principle on a closed disk.
+private lemma norm_le_of_norm_le_on_sphere {f : ℂ → ℂ} {c z : ℂ} {R A : ℝ} (hR : 0 < R)
+    (hf : AnalyticOnNhd ℂ f (closedBall c R)) (h : ∀ w ∈ sphere c R, ‖f w‖ ≤ A)
+    (hz : z ∈ closedBall c R) : ‖f z‖ ≤ A := by
+  rw [← frontier_ball c hR.ne'] at h
+  rw [← closure_ball c hR.ne'] at hz
+  exact Complex.norm_le_of_forall_mem_frontier_norm_le isBounded_ball
+    (hf.differentiableOn.diffContOnCl_ball subset_rfl) h hz
+
+private lemma norm_lseries_le_tsum {c : ℕ → ℂ} {s : ℂ} (hc : LSeriesSummable c 2)
+    (hs : 2 ≤ s.re) : ‖LSeries c s‖ ≤ ∑' n, ‖LSeries.term c 2 n‖ := by
+  have h := (hc.of_re_le_re (s' := s) (by simpa using hs)).norm
+  exact (norm_tsum_le_tsum_norm h).trans (h.tsum_le_tsum
+    (LSeries.norm_term_le_of_re_le_re c (by simpa using hs)) hc.norm)
+
+private lemma lseries_sub_smul_delta {c : ℕ → ℂ} {s : ℂ} (hc : LSeriesSummable c s) (b : ℂ) :
+    LSeriesSummable (c - b • LSeries.delta) s ∧
+      LSeries (c - b • LSeries.delta) s = LSeries c s - b := by
+  have hδ : LSeriesSummable LSeries.delta s := by
+    change Summable (fun n ↦ LSeries.term LSeries.delta s n)
+    simpa only [LSeries.term_delta] using (hasSum_ite_eq (1 : ℕ) (1 : ℂ)).summable
+  refine ⟨hc.sub (hδ.smul b), ?_⟩
+  rw [LSeries_sub hc (hδ.smul b), LSeries_smul, LSeries_delta]
+  simp
+
 -- Far to the right the first nonzero coefficient dominates the entire tail, uniformly in height.
 private lemma exists_lseries_lower_bound (c : ℕ → ℂ) {ℓ : ℕ} (hℓ : 0 < ℓ)
     (hlead : c ℓ ≠ 0) (hprev : ∀ n, 0 < n → n < ℓ → c n = 0)
@@ -137,26 +187,42 @@ private lemma exists_lseries_lower_bound (c : ℕ → ℂ) {ℓ : ℕ} (hℓ : 0
   rw [div_le_iff₀ (by positivity)]
   nlinarith
 
-private lemma analyticOnNhd_aPointDifference (F : SelbergClassFunction) (k : ℕ) (a : ℂ) :
-    AnalyticOnNhd ℂ (fun z ↦ iteratedDeriv k F.toFun z - a) {1}ᶜ := by
+private lemma lseries_eq_zero_or_exists_lower_bound {c : ℕ → ℂ} (hsum : LSeriesSummable c 2) :
+    (∀ s, LSeries c s = 0) ∨ ∃ E : ℝ, 2 ≤ E ∧ ∃ δ : ℝ → ℝ, (∀ x, 0 < δ x) ∧
+      ∀ s : ℂ, E ≤ s.re → δ s.re ≤ ‖LSeries c s‖ := by
+  classical
+  by_cases h : ∃ n : ℕ, 0 < n ∧ c n ≠ 0
+  · obtain ⟨hpos, hne⟩ := Nat.find_spec h
+    obtain ⟨E, hE, hb⟩ := exists_lseries_lower_bound c hpos hne
+      (fun n hn hlt ↦ by_contra fun hn₀ ↦ Nat.find_min h hlt ⟨hn, hn₀⟩) hsum
+    exact .inr ⟨E, hE, fun x ↦ ‖c (Nat.find h)‖ / (2 * (Nat.find h : ℝ) ^ x),
+      fun x ↦ by positivity, hb⟩
+  · refine .inl fun s ↦ ?_
+    rw [LSeries_congr (g := 0) (fun hn ↦ by_contra fun hne ↦ h ⟨_, Nat.pos_of_ne_zero hn, hne⟩)]
+    simp
+
+private lemma analyticOnNhd_iteratedDeriv (F : SelbergClassFunction) (k : ℕ) :
+    AnalyticOnNhd ℂ (iteratedDeriv k F.toFun) {1}ᶜ := by
   obtain ⟨m, g, hg, -, hF⟩ := F.analyticContinuation
-  have ha : AnalyticOnNhd ℂ F.toFun {1}ᶜ := by
-    intro z hz
-    have hne : z ≠ 1 := hz
-    have hEq : F.toFun =ᶠ[𝓝 z] (fun w ↦ g w / (w - 1) ^ m) := by
-      filter_upwards [isOpen_compl_singleton.mem_nhds hz] with w hw
-      have hw₁ : w ≠ 1 := hw
-      rw [hF w hw₁, mul_div_cancel_left₀ _ (pow_ne_zero _ (sub_ne_zero.mpr hw₁))]
-    have hpow : AnalyticAt ℂ (fun w : ℂ ↦ (w - 1) ^ m) z := by fun_prop
-    exact ((hg.analyticAt z).div hpow (pow_ne_zero _ (sub_ne_zero.mpr hne))).congr hEq.symm
-  induction k generalizing a with
-  | zero =>
-    exact ha.sub analyticOnNhd_const
-  | succ k ih =>
-    have h : AnalyticOnNhd ℂ (iteratedDeriv k F.toFun) {1}ᶜ := by
-      simpa using ih 0
-    rw [iteratedDeriv_succ]
-    exact h.deriv.sub analyticOnNhd_const
+  rw [iteratedDeriv_eq_iterate]
+  refine AnalyticOnNhd.iterated_deriv (fun z hz ↦ ?_) k
+  have hEq : F.toFun =ᶠ[𝓝 z] (fun w ↦ g w / (w - 1) ^ m) := by
+    filter_upwards [isOpen_compl_singleton.mem_nhds hz] with w hw
+    rw [hF w hw, mul_div_cancel_left₀ _ (pow_ne_zero _ (sub_ne_zero.mpr hw))]
+  have hpow : AnalyticAt ℂ (fun w : ℂ ↦ (w - 1) ^ m) z := by fun_prop
+  exact ((hg.analyticAt z).div hpow (pow_ne_zero _ (sub_ne_zero.mpr hz))).congr hEq.symm
+
+private lemma analyticAt_toFun (F : SelbergClassFunction) {z : ℂ} (hz : z ≠ 1) :
+    AnalyticAt ℂ F.toFun z := by
+  simpa using analyticOnNhd_iteratedDeriv F 0 z hz
+
+-- The identity theorem propagates a constant value of a derivative over the upper half-plane.
+private lemma iteratedDeriv_eq_on_upper (F : SelbergClassFunction) (k : ℕ) (a : ℂ) {z₀ : ℂ}
+    (hz₀ : 0 < z₀.im) (h : ∀ᶠ z in 𝓝 z₀, iteratedDeriv k F.toFun z = a) :
+    ∀ z : ℂ, 0 < z.im → iteratedDeriv k F.toFun z = a :=
+  AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq
+    (fun w hw ↦ analyticOnNhd_iteratedDeriv F k w (ne_one_of_im_pos hw)) analyticOnNhd_const
+    (convex_halfSpace_im_gt 0).isPreconnected hz₀ h
 
 private lemma aPointDifference_eq_lseries (F : SelbergClassFunction) (k : ℕ) (a : ℂ) :
     ∃ c : ℕ → ℂ, ∀ s : ℂ, 1 < s.re → LSeriesSummable c s ∧
@@ -169,16 +235,12 @@ private lemma aPointDifference_eq_lseries (F : SelbergClassFunction) (k : ℕ) (
   have hlt : LSeries.abscissaOfAbsConv F.coeff < s.re := habs.trans_lt (by exact_mod_cast hs)
   have hd : LSeriesSummable d s := LSeriesSummable_of_abscissaOfAbsConv_lt_re <| by
     simpa [d] using hlt
-  have hδ : LSeriesSummable LSeries.delta s := by
-    change Summable (fun n ↦ LSeries.term LSeries.delta s n)
-    simpa only [LSeries.term_delta] using (hasSum_ite_eq (1 : ℕ) (1 : ℂ)).summable
   have hEq : EqOn F.toFun (LSeries F.coeff) {z | 1 < z.re} :=
     fun z hz ↦ (F.lseries z hz).2.symm
-  refine ⟨(hd.smul _).sub (hδ.smul _), ?_⟩
-  rw [hEq.iteratedDeriv_of_isOpen (isOpen_lt continuous_const Complex.continuous_re) k hs,
-    LSeries_iteratedDeriv k hlt, LSeries_sub (hd.smul _) (hδ.smul _), LSeries_smul, LSeries_smul,
-    LSeries_delta]
-  simp [d]
+  obtain ⟨h₁, h₂⟩ := lseries_sub_smul_delta (hd.smul ((-1 : ℂ) ^ k)) a
+  refine ⟨h₁, ?_⟩
+  rw [h₂, hEq.iteratedDeriv_of_isOpen (isOpen_lt continuous_const Complex.continuous_re) k hs,
+    LSeries_iteratedDeriv k hlt, LSeries_smul]
 
 private lemma exists_aPointDifference_anchor (F : SelbergClassFunction) (k : ℕ) (a : ℂ)
     (B : ℝ) :
@@ -186,53 +248,19 @@ private lemma exists_aPointDifference_anchor (F : SelbergClassFunction) (k : ℕ
       ∃ E ε : ℝ, B ≤ E ∧ 2 ≤ E ∧ 0 < ε ∧
         (∀ z : ℂ, z.re = E → ε ≤ ‖iteratedDeriv k F.toFun z - a‖) ∧
         (∀ z : ℂ, E ≤ z.re → iteratedDeriv k F.toFun z - a ≠ 0) := by
-  classical
   obtain ⟨c, hc⟩ := aPointDifference_eq_lseries F k a
-  by_cases h : ∃ n : ℕ, 0 < n ∧ c n ≠ 0
-  · let ℓ := Nat.find h
-    have hℓ : 0 < ℓ ∧ c ℓ ≠ 0 := Nat.find_spec h
-    obtain ⟨E, hE, hlower⟩ := exists_lseries_lower_bound c hℓ.1 hℓ.2
-      (fun n hn hlt ↦ by
-        by_contra hn₀
-        exact Nat.find_min h hlt ⟨hn, hn₀⟩) (hc 2 (by norm_num)).1
-    let e := max E B
-    refine Or.inr ⟨e, ‖c ℓ‖ / (2 * (ℓ : ℝ) ^ e), le_max_right _ _, hE.trans (le_max_left _ _),
-      ?_, ?_, ?_⟩
-    · exact div_pos (norm_pos_iff.mpr hℓ.2)
-        (mul_pos two_pos (Real.rpow_pos_of_pos (by exact_mod_cast hℓ.1) _))
-    · intro z hz
-      have hz₂ : E ≤ z.re := by rw [hz]; exact le_max_left _ _
-      rw [(hc z (by linarith)).2, ← hz]
-      exact hlower z hz₂
-    · intro z hz
+  obtain h | ⟨E, hE, δ, hδ, hb⟩ :=
+    lseries_eq_zero_or_exists_lower_bound (hc 2 (by norm_num)).1
+  · refine .inl (iteratedDeriv_eq_on_upper F k a (z₀ := 2 + I) (by simp) ?_)
+    filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds
+      (s := {z : ℂ | 1 < z.re}) (x := 2 + I) (by simp)] with z hz
+    rw [← sub_eq_zero, (hc z hz).2, h]
+  · have hb' (z : ℂ) (hz : max E B ≤ z.re) : δ z.re ≤ ‖iteratedDeriv k F.toFun z - a‖ := by
       have hzE := (le_max_left E B).trans hz
       rw [(hc z (by linarith)).2]
-      exact norm_pos_iff.mp ((div_pos (norm_pos_iff.mpr hℓ.2)
-        (mul_pos two_pos (Real.rpow_pos_of_pos (by exact_mod_cast hℓ.1) _))).trans_le
-          (hlower z hzE))
-  · left
-    let U : Set ℂ := {z | 0 < z.im}
-    have hU : IsOpen U := isOpen_lt continuous_const Complex.continuous_im
-    have hsub : U ⊆ ({1}ᶜ : Set ℂ) := by
-      intro z hz
-      have hz' : 0 < z.im := hz
-      rintro (rfl : z = 1)
-      simp at hz'
-    have ha := (analyticOnNhd_aPointDifference F k a).mono hsub
-    have hz₀ : (2 + I : ℂ) ∈ U := by simp [U]
-    have hzero : EqOn (fun z ↦ iteratedDeriv k F.toFun z - a) 0 {z | 1 < z.re} := by
-      intro z hz
-      change iteratedDeriv k F.toFun z - a = 0
-      rw [(hc z hz).2, LSeries_congr (g := 0) (fun hn ↦ by
-        by_contra hne
-        exact h ⟨_, Nat.pos_of_ne_zero hn, hne⟩)]
-      simp
-    have hEq := ha.eqOn_zero_of_preconnected_of_eventuallyEq_zero
-      (convex_halfSpace_im_gt 0).isPreconnected hz₀ (by
-        filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds
-          (s := {z : ℂ | 1 < z.re}) (x := 2 + I) (by simp)] with z hz
-        exact hzero hz)
-    exact fun z hz ↦ sub_eq_zero.mp (hEq hz)
+      exact hb z hzE
+    exact .inr ⟨max E B, δ (max E B), le_max_right _ _, hE.trans (le_max_left _ _), hδ _,
+      fun z hz ↦ hz ▸ hb' z hz.ge, fun z hz ↦ norm_pos_iff.mp ((hδ _).trans_le (hb' z hz))⟩
 
 private lemma norm_logDeriv_le_on_smallBall {g : ℂ → ℂ} {r M : ℝ}
     (hr : 0 < r) (hM : 0 < M) (hg : DifferentiableOn ℂ g (ball 0 r))
@@ -375,14 +403,8 @@ private lemma disk_partialFraction {f : ℂ → ℂ} {c : ℂ} {r A : ℝ}
     have htri : ‖z - c‖ ≤ ‖z - u‖ + ‖u - c‖ := by
       simpa only [sub_add_sub_cancel] using norm_add_le (z - u) (u - c)
     exact pow_le_pow_left₀ hr.le (by linarith) _
-  have hMbound (z : ℂ) (hz : z ∈ U) : ‖f z‖ ≤ A := by
-    have hdc : DiffContOnCl ℂ f (ball c (2 * r)) := by
-      apply DifferentiableOn.diffContOnCl
-      rw [closure_ball _ (by positivity)]
-      exact hf.differentiableOn
-    apply Complex.norm_le_of_forall_mem_frontier_norm_le isBounded_ball hdc
-    · rwa [frontier_ball _ (by positivity)]
-    · rwa [closure_ball _ (by positivity)]
+  have hMbound (z : ℂ) (hz : z ∈ U) : ‖f z‖ ≤ A :=
+    norm_le_of_norm_le_on_sphere (by positivity) hf hbound hz
   have hAdiv : 1 ≤ A / ‖f c‖ :=
     (one_le_div (norm_pos_iff.mpr hf₀)).mpr (hMbound _ (mem_closedBall_self (by positivity)))
   have hM : 0 < Real.log (A / ‖f c‖) + 1 := by linarith [Real.log_nonneg hAdiv]
@@ -393,15 +415,8 @@ private lemma disk_partialFraction {f : ℂ → ℂ} {c : ℂ} {r A : ℝ}
     exact div_le_div₀ (by linarith) (hbound z hz) (pow_pos hr _) hp
   have hgball (z : ℂ) (hz : z ∈ ball c r) :
       ‖g z‖ ≤ Real.exp (Real.log (A / ‖f c‖) + 1) * ‖g c‖ := by
-    have hdc : DiffContOnCl ℂ g (ball c (2 * r)) := by
-      apply DifferentiableOn.diffContOnCl
-      rw [closure_ball _ (by positivity)]
-      exact hgN.differentiableOn
-    have hh : ‖g z‖ ≤ A / r ^ N := by
-      apply Complex.norm_le_of_forall_mem_frontier_norm_le isBounded_ball hdc
-      · rwa [frontier_ball _ (by positivity)]
-      · rw [closure_ball _ (by positivity)]
-        exact hVU (ball_subset_closedBall hz)
+    have hh : ‖g z‖ ≤ A / r ^ N := norm_le_of_norm_le_on_sphere (by positivity) hgN hgsphere
+      (hVU (ball_subset_closedBall hz))
     have hp₀ : P c ≠ 0 := (hPN c trivial).meromorphicNFAt.meromorphicOrderAt_eq_zero_iff.mp (by
       rw [hP]
       change (MeromorphicOn.divisor f V c : WithTop ℤ) = 0
@@ -629,28 +644,41 @@ private lemma gamma_ratio_le_on_line {x y : ℝ} (hx : 1 / 2 ≤ x) (hy : y ≤ 
 
 private lemma norm_selberg_le_on_right (F : SelbergClassFunction) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ z : ℂ, 2 ≤ z.re → ‖F.toFun z‖ ≤ M := by
-  let M := ∑' n, ‖LSeries.term F.coeff 2 n‖
-  refine ⟨M, tsum_nonneg (fun _ ↦ norm_nonneg _), ?_⟩
-  intro z hz
-  obtain ⟨hs, he⟩ := F.lseries z (by linarith)
-  rw [← he]
-  exact (norm_tsum_le_tsum_norm hs.norm).trans
-    (hs.norm.tsum_le_tsum (fun n ↦ LSeries.norm_term_le_of_re_le_re F.coeff (by simpa using hz) n)
-      (F.lseries 2 (by norm_num)).1.norm)
+  refine ⟨∑' n, ‖LSeries.term F.coeff 2 n‖, tsum_nonneg (fun _ ↦ norm_nonneg _), fun z hz ↦ ?_⟩
+  rw [← (F.lseries z (by linarith)).2]
+  exact norm_lseries_le_tsum (F.lseries 2 (by norm_num)).1 hz
+
+-- The norm form of the functional equation, away from the poles of the Gamma factors.
+private lemma norm_selberg_eq_reflected (F : SelbergClassFunction) {z : ℂ} (hz : z.im ≠ 0)
+    (hp : ∀ j, F.lam j * z.im + (F.mu j).im ≠ 0) :
+    ‖F.toFun z‖ = F.Q ^ (1 - 2 * z.re) * ‖F.toFun (1 - (starRingEnd ℂ) z)‖ *
+      ∏ j, (‖Complex.Gamma ((F.lam j : ℂ) * (1 - (starRingEnd ℂ) z) + F.mu j)‖ /
+        ‖Complex.Gamma ((F.lam j : ℂ) * z + F.mu j)‖) := by
+  have heq := congrArg norm (F.functionalEquation z (by rintro rfl; simp at hz)
+    (by rintro rfl; simp at hz) fun j n ↦ ⟨affine_ne_neg_natCast (hp j) n,
+      affine_ne_neg_natCast (by simpa using hp j) n⟩)
+  have hprod : ∏ j, ‖Complex.Gamma ((F.lam j : ℂ) * z + F.mu j)‖ ≠ 0 :=
+    Finset.prod_ne_zero_iff.mpr fun j _ ↦
+      norm_ne_zero_iff.mpr (Complex.Gamma_ne_zero (affine_ne_neg_natCast (hp j)))
+  have hQ := (Real.rpow_pos_of_pos F.Q_pos z.re).ne'
+  simp only [norm_mul, Complex.norm_conj, F.norm_omega, one_mul, norm_prod,
+    Complex.norm_cpow_eq_rpow_re_of_pos F.Q_pos, Complex.sub_re, Complex.one_re,
+    Complex.conj_re] at heq
+  rw [Finset.prod_div_distrib, show 1 - 2 * z.re = (1 - z.re) - z.re by ring,
+    Real.rpow_sub F.Q_pos]
+  rw [div_mul_eq_mul_div, div_mul_div_comm, eq_div_iff (mul_ne_zero hQ hprod)]
+  linear_combination heq
 
 private lemma norm_selberg_le_on_left_line (F : SelbergClassFunction) (B : ℝ) :
     ∃ x M d T : ℝ, x ≤ B ∧ x ≤ -1 ∧ 0 ≤ M ∧ 0 ≤ d ∧
       ∀ z : ℂ, z.re = x → T ≤ |z.im| → ‖F.toFun z‖ ≤ M * (1 + |z.im|) ^ d := by
-  classical
   let cut (j : Fin F.r) : ℝ := min (1 - (1 / 2 - (F.mu j).re) / F.lam j)
     ((1 / 2 - (F.mu j).re) / F.lam j)
-  obtain ⟨X, hX⟩ := (finite_range (fun j ↦ -cut j)).bddAbove
-  let x := min (min B (-1)) (-X)
+  obtain ⟨X, hX⟩ := Finite.exists_ge cut
+  let x := min (min B (-1)) X
   have hxB : x ≤ B := (min_le_left _ _).trans (min_le_left _ _)
   have hx₁ : x ≤ -1 := (min_le_left _ _).trans (min_le_right _ _)
-  have hcut (j : Fin F.r) : x ≤ cut j := by
-    have hj := hX (mem_range_self j)
-    exact (min_le_right _ _).trans (by linarith)
+  have hcut (j : Fin F.r) : x ≤ cut j := (min_le_right _ _).trans (hX j)
   let y (j : Fin F.r) : ℝ := F.lam j * x + (F.mu j).re
   let u (j : Fin F.r) : ℝ := F.lam j * (1 - x) + (F.mu j).re
   have hy (j : Fin F.r) : y j ≤ 1 / 2 := by
@@ -665,8 +693,7 @@ private lemma norm_selberg_le_on_left_line (F : SelbergClassFunction) (B : ℝ) 
     dsimp [u]
     linarith
   choose C d hC hd hg using fun j ↦ gamma_ratio_le_on_line (hu j) (hy j)
-  obtain ⟨T₁, hT₁⟩ := (finite_range fun j : Fin F.r ↦
-    (1 + |(F.mu j).im|) / F.lam j).bddAbove
+  obtain ⟨T₁, hT₁⟩ := Finite.exists_le fun j : Fin F.r ↦ (1 + |(F.mu j).im|) / F.lam j
   let T := max 1 T₁
   let K (j : Fin F.r) : ℝ := C j * (F.lam j + |(F.mu j).im|) ^ d j
   have hK (j : Fin F.r) : 0 ≤ K j :=
@@ -687,7 +714,7 @@ private lemma norm_selberg_le_on_left_line (F : SelbergClassFunction) (B : ℝ) 
   have hqi (j : Fin F.r) : (q j).im = (p j).im := by
     simp [q, Complex.mul_im, hwim, hpi]
   have habs (j : Fin F.r) : 1 ≤ |(p j).im| := by
-    have h := (hT₁ (mem_range_self j)).trans ((le_max_right _ _).trans hzi)
+    have h := (hT₁ j).trans ((le_max_right _ _).trans hzi)
     have hh := (div_le_iff₀ (F.lam_pos j)).mp h
     have ht := abs_sub (F.lam j * z.im + (F.mu j).im) (F.mu j).im
     rw [add_sub_cancel_right, abs_mul, abs_of_pos (F.lam_pos j)] at ht
@@ -698,29 +725,13 @@ private lemma norm_selberg_le_on_left_line (F : SelbergClassFunction) (B : ℝ) 
     refine (abs_add_le _ _).trans ?_
     rw [abs_mul, abs_of_pos (F.lam_pos j)]
     nlinarith [F.lam_pos j, abs_nonneg (F.mu j).im, abs_nonneg z.im]
-  have hpole (j : Fin F.r) (n : ℕ) : p j ≠ -(n : ℂ) ∧ q j ≠ -(n : ℂ) := by
-    have hj : (p j).im ≠ 0 := by
-      intro h
-      have hh := habs j
-      norm_num [h] at hh
-    exact ⟨fun h ↦ hj (by simpa using congrArg Complex.im h), fun h ↦
-      hj (by simpa [hqi] using congrArg Complex.im h)⟩
-  have hprod : 0 < ∏ j, ‖Complex.Gamma (p j)‖ :=
-    Finset.prod_pos fun j _ ↦ norm_pos_iff.mpr (Complex.Gamma_ne_zero fun n ↦ (hpole j n).1)
-  have hn₀ : z ≠ 0 := by intro h; norm_num [h] at hzi₁
-  have hn₁ : z ≠ 1 := by intro h; norm_num [h] at hzi₁
-  have heq := congrArg norm (F.functionalEquation z hn₀ hn₁ hpole)
-  change ‖F.toFun z * (F.Q : ℂ) ^ z * ∏ j, Complex.Gamma (p j)‖ =
-    ‖F.omega * (starRingEnd ℂ) (F.toFun w * (F.Q : ℂ) ^ w * ∏ j, Complex.Gamma (q j))‖ at heq
-  simp only [norm_mul, Complex.norm_conj, F.norm_omega, one_mul, norm_prod,
-    Complex.norm_cpow_eq_rpow_re_of_pos F.Q_pos, hz, hwre] at heq
-  have hnorm : ‖F.toFun z‖ = F.Q ^ (1 - 2 * x) * ‖F.toFun w‖ *
-      ∏ j, (‖Complex.Gamma (q j)‖ / ‖Complex.Gamma (p j)‖) := by
-    rw [Finset.prod_div_distrib, show 1 - 2 * x = (1 - x) - x by ring, Real.rpow_sub F.Q_pos]
-    have hQx := Real.rpow_pos_of_pos F.Q_pos x
-    field_simp [hQx.ne', hprod.ne']
-    linear_combination heq
-  rw [hnorm]
+  have hz₀ : z.im ≠ 0 := by intro h; norm_num [h] at hzi₁
+  have hp₀ (j : Fin F.r) : F.lam j * z.im + (F.mu j).im ≠ 0 := by
+    rw [← hpi]
+    intro h
+    have hh := habs j
+    norm_num [h] at hh
+  rw [norm_selberg_eq_reflected F hz₀ hp₀, hz]
   have hquot (j : Fin F.r) : ‖Complex.Gamma (q j)‖ / ‖Complex.Gamma (p j)‖ ≤
       K j * (1 + |z.im|) ^ d j := by
     have h := hg j (q j) (p j) (by simp [q, u, Complex.mul_re, hwre])
@@ -751,55 +762,39 @@ private lemma norm_selberg_le_on_strip (F : SelbergClassFunction) (u v : ℝ) :
   have hba : a < b := lt_of_le_of_lt ha₁ (lt_of_lt_of_le (by norm_num) (le_max_left 2 v))
   let d : ℝ := d₁ + m
   have hd : 0 ≤ d := by dsimp [d]; positivity
-  have hshift (z : ℂ) (t : ℝ) (h : z.re = t) :
-      ‖z - 1‖ ≤ (1 + |t - 1|) * (1 + |z.im|) := by
-    refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
-    simp only [Complex.sub_re, Complex.one_re, Complex.sub_im, Complex.one_im, sub_zero, h]
-    nlinarith [abs_nonneg (t - 1), abs_nonneg z.im]
-  have hleft' (z : ℂ) (hz : z.re = a) (hzi : T ≤ |z.im|) :
-      ‖g z‖ ≤ ((1 + |a - 1|) ^ m * M₁) * (1 + |z.im|) ^ d := by
-    have hz₁ : z ≠ 1 := by intro h; simp [h] at hz; linarith
+  have hline (z : ℂ) {t M : ℝ} (hz : z.re = t) (hz₁ : z ≠ 1) (hM : 0 ≤ M)
+      (h : ‖F.toFun z‖ ≤ M * (1 + |z.im|) ^ d₁) :
+      ‖g z‖ ≤ ((1 + |t - 1|) ^ m * M) * (1 + |z.im|) ^ d := by
+    have hshift : ‖z - 1‖ ≤ (1 + |t - 1|) * (1 + |z.im|) := by
+      refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
+      simp only [Complex.sub_re, Complex.one_re, Complex.sub_im, Complex.one_im, sub_zero, hz]
+      nlinarith [abs_nonneg (t - 1), abs_nonneg z.im]
     rw [heq z hz₁, norm_mul, norm_pow]
     calc
-      _ ≤ ((1 + |a - 1|) * (1 + |z.im|)) ^ m * (M₁ * (1 + |z.im|) ^ d₁) := by
-        gcongr
-        · exact hshift z a hz
-        · exact hleft z hz hzi
+      _ ≤ ((1 + |t - 1|) * (1 + |z.im|)) ^ m * (M * (1 + |z.im|) ^ d₁) := by gcongr
       _ = _ := by
         rw [mul_pow, Real.rpow_add (by positivity), Real.rpow_natCast]
         ring
-  have hright' (z : ℂ) (hz : z.re = b) :
-      ‖g z‖ ≤ ((1 + |b - 1|) ^ m * M₂) * (1 + |z.im|) ^ d := by
-    have hzb : 2 ≤ z.re := by rw [hz]; exact le_max_left _ _
-    have hz₁ : z ≠ 1 := by intro h; simp [h] at hzb
-    rw [heq z hz₁, norm_mul, norm_pow]
-    calc
-      _ ≤ ((1 + |b - 1|) * (1 + |z.im|)) ^ m * M₂ := by
-        gcongr
-        · exact hshift z b hz
-        · exact hright z hzb
-      _ = ((1 + |b - 1|) ^ m * M₂) * (1 + |z.im|) ^ m := by rw [mul_pow]; ring
-      _ ≤ _ := by
-        rw [← Real.rpow_natCast (1 + |z.im|)]
-        apply mul_le_mul_of_nonneg_left _ (by positivity)
-        exact Real.rpow_le_rpow_of_exponent_le (by linarith [abs_nonneg z.im])
-          (by dsimp [d]; linarith)
   obtain ⟨M₃, hM₃⟩ := (isCompact_closedBall (0 : ℂ) (|a| + T)).exists_bound_of_continuousOn
     hg.continuous.continuousOn
   let B : ℝ := max (max 0 M₃) (max ((1 + |a - 1|) ^ m * M₁) ((1 + |b - 1|) ^ m * M₂))
   have hB : 0 ≤ B := (le_max_left 0 M₃).trans (le_max_left _ _)
   have hleft'' (z : ℂ) (hz : z.re = a) : ‖g z‖ ≤ B * (1 + |z.im|) ^ d := by
     by_cases ht : T ≤ |z.im|
-    · exact (hleft' z hz ht).trans (mul_le_mul_of_nonneg_right
+    · have hz₁ : z ≠ 1 := by intro h; simp [h] at hz; linarith
+      exact (hline z hz hz₁ hM₁ (hleft z hz ht)).trans (mul_le_mul_of_nonneg_right
         ((le_max_left _ _).trans (le_max_right _ _)) (by positivity))
     · have h := Complex.norm_le_abs_re_add_abs_im z
       rw [hz] at h
       have hz₀ : z ∈ closedBall (0 : ℂ) (|a| + T) := mem_closedBall_zero_iff.mpr (by linarith)
       exact (hM₃ z hz₀).trans (((le_max_right 0 M₃).trans (le_max_left _ _)).trans
         (le_mul_of_one_le_right hB (Real.one_le_rpow (by linarith [abs_nonneg z.im]) hd)))
-  have hright'' (z : ℂ) (hz : z.re = b) : ‖g z‖ ≤ B * (1 + |z.im|) ^ d :=
-    (hright' z hz).trans (mul_le_mul_of_nonneg_right ((le_max_right _ _).trans (le_max_right _ _))
-      (by positivity))
+  have hright'' (z : ℂ) (hz : z.re = b) : ‖g z‖ ≤ B * (1 + |z.im|) ^ d := by
+    have hzb : 2 ≤ z.re := by rw [hz]; exact le_max_left _ _
+    have hz₁ : z ≠ 1 := by intro h; simp [h] at hzb
+    exact (hline z hz hz₁ hM₂ ((hright z hzb).trans (le_mul_of_one_le_right hM₂
+      (Real.one_le_rpow (by linarith [abs_nonneg z.im]) hd₁)))).trans (mul_le_mul_of_nonneg_right
+        ((le_max_right _ _).trans (le_max_right _ _)) (by positivity))
   have hgrowth : ∃ c : ℝ, c < Real.pi / (b - a) ∧ ∃ D : ℝ, ∀ z : ℂ, a < z.re → z.re < b →
       ‖g z‖ ≤ Real.exp (D * Real.exp (c * |z.im|)) := by
     let c := Real.pi / (2 * (b - a))
@@ -878,23 +873,11 @@ private lemma norm_aPointDifference_le_on_strip (F : SelbergClassFunction)
   refine ⟨max 1 (C + ‖a‖), d, 2, le_max_left _ _, hd, fun z hz₁ hz₂ hzi ↦ ?_⟩
   have hp (w : ℂ) (hw : w ∈ closedBall z 1) :
       u - 1 ≤ w.re ∧ w.re ≤ v + 1 ∧ 1 ≤ w.im ∧ 1 + w.im ≤ 2 * (1 + z.im) := by
-    have hn : ‖w - z‖ ≤ 1 := by simpa [dist_eq] using hw
-    have hR := (Complex.abs_re_le_norm _).trans hn
-    have hI := (Complex.abs_im_le_norm _).trans hn
-    rw [Complex.sub_re, abs_le] at hR
-    rw [Complex.sub_im, abs_le] at hI
-    exact ⟨by linarith [hR.1], by linarith [hR.2], by linarith [hI.1], by linarith [hI.2]⟩
-  have han : AnalyticOnNhd ℂ F.toFun (closedBall z 1) := by
-    have hb : closedBall z 1 ⊆ ({1}ᶜ : Set ℂ) := by
-      intro w hw
-      have hw₁ := (hp w hw).2.2.1
-      rintro (rfl : w = 1)
-      norm_num at hw₁
-    simpa using (analyticOnNhd_aPointDifference F 0 0).mono hb
-  have hdc : DiffContOnCl ℂ F.toFun (ball z 1) := by
-    apply DifferentiableOn.diffContOnCl
-    rw [closure_ball _ one_ne_zero]
-    exact han.differentiableOn
+    obtain ⟨⟨hr₁, hr₂⟩, hi₁, hi₂⟩ := re_im_bounds_of_mem_closedBall hw
+    exact ⟨by linarith, by linarith, by linarith, by linarith⟩
+  have han : AnalyticOnNhd ℂ F.toFun (closedBall z 1) := fun w hw ↦
+    analyticAt_toFun F (ne_one_of_im_pos (zero_lt_one.trans_le (hp w hw).2.2.1))
+  have hdc := han.differentiableOn.diffContOnCl_ball subset_rfl
   have hs (w : ℂ) (hw : w ∈ sphere z 1) : ‖F.toFun w‖ ≤ B * (2 : ℝ) ^ d * (1 + z.im) ^ d := by
     obtain ⟨hr₁, hr₂, hi, h⟩ := hp w (sphere_subset_closedBall hw)
     have hpos : 0 ≤ w.im := by linarith
@@ -1068,21 +1051,13 @@ private lemma logDeriv_completed (F : SelbergClassFunction) {z : ℂ}
   have hΓ (j : Fin F.r) : DifferentiableAt ℂ (fun w ↦ Complex.Gamma (p j w)) z :=
     (Complex.analyticAt_Gamma _ (hp j)).differentiableAt.comp z (hpd j).differentiableAt
   have hΓ₀ (j : Fin F.r) : Complex.Gamma (p j z) ≠ 0 := Complex.Gamma_ne_zero (hp j)
-  have hF : DifferentiableAt ℂ F.toFun z := by
-    have hz' : z ∈ ({1}ᶜ : Set ℂ) := hz
-    simpa using ((analyticOnNhd_aPointDifference F 0 0) z hz').differentiableAt
-  have hQ (w : ℂ) : Q w = Complex.exp ((Real.log F.Q : ℂ) * w) := by
-    change (F.Q : ℂ) ^ w = _
-    rw [Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr F.Q_pos.ne'),
-      ← Complex.ofReal_log F.Q_pos.le, mul_comm]
-  have hQ₀ : Q z ≠ 0 := by rw [hQ]; exact Complex.exp_ne_zero _
-  have hQd : HasDerivAt Q ((Real.log F.Q : ℂ) * Q z) z := by
-    have heq : Q = fun w ↦ Complex.exp ((Real.log F.Q : ℂ) * w) := funext hQ
-    rw [heq]
-    simpa only [id_eq, mul_one, mul_comm (Complex.exp _) _] using
-      ((hasDerivAt_id z).const_mul (Real.log F.Q : ℂ)).cexp
+  have hF : DifferentiableAt ℂ F.toFun z := (analyticAt_toFun F hz).differentiableAt
+  have hQ : (F.Q : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr F.Q_pos.ne'
+  have hQ₀ : Q z ≠ 0 := Complex.cpow_ne_zero_iff.mpr (.inl hQ)
+  have hQd : DifferentiableAt ℂ Q z := differentiableAt_id.const_cpow (.inl hQ)
   have hlogQ : logDeriv Q z = (Real.log F.Q : ℂ) := by
-    rw [logDeriv_apply, hQd.deriv, mul_div_cancel_right₀ _ hQ₀]
+    rw [Complex.ofReal_log F.Q_pos.le]
+    exact congrFun (Complex.logDeriv_const_cpow hQ) z
   have hGprod : DifferentiableAt ℂ (∏ j, fun w ↦ Complex.Gamma (p j w)) z := by
     exact .finsetProd fun j _ ↦ hΓ j
   have heq : completed F = (F.toFun * Q) * ∏ j, (fun w ↦ Complex.Gamma (p j w)) := by
@@ -1092,8 +1067,7 @@ private lemma logDeriv_completed (F : SelbergClassFunction) {z : ℂ}
   rw [logDeriv_mul (f := F.toFun * Q) (g := ∏ j, (fun w ↦ Complex.Gamma (p j w))) z
     (mul_ne_zero hn hQ₀)
     (by rw [Finset.prod_apply]; exact Finset.prod_ne_zero_iff.mpr (fun j _ ↦ hΓ₀ j))
-    (hF.mul hQd.differentiableAt) hGprod,
-    logDeriv_mul z hn hQ₀ hF hQd.differentiableAt, hlogQ,
+    (hF.mul hQd) hGprod, logDeriv_mul z hn hQ₀ hF hQd, hlogQ,
     logDeriv_prod (fun j _ ↦ hΓ₀ j) (fun j _ ↦ hΓ j)]
   simp_rw [fun j ↦ (hpd j).logDeriv_Gamma (hp j)]
   rfl
@@ -1104,22 +1078,18 @@ private lemma right_nonzero_and_logDeriv_le (F : SelbergClassFunction) :
   obtain ⟨E, hE, hlower⟩ := exists_lseries_lower_bound F.coeff (ℓ := 1) one_pos
     (by simp [F.coeff_one]) (fun n hn hlt ↦ by omega) (F.lseries 2 (by norm_num)).1
   obtain ⟨c, hc⟩ := aPointDifference_eq_lseries F 1 0
-  let M := ∑' n, ‖LSeries.term c 2 n‖
-  refine ⟨E, 2 * M, hE, by positivity, fun z hz ↦ ?_⟩
-  have hz₂ : 2 ≤ z.re := hE.trans hz
+  refine ⟨E, 2 * ∑' n, ‖LSeries.term c 2 n‖, hE, by positivity, fun z hz ↦ ?_⟩
   have hlow : 1 / 2 ≤ ‖F.toFun z‖ := by
     rw [← (F.lseries z (by linarith)).2]
     simpa [F.coeff_one] using hlower z hz
   have hder : deriv F.toFun z = LSeries c z := by
     simpa [iteratedDeriv_one] using (hc z (by linarith)).2
-  have hs := (hc z (by linarith)).1.norm
-  have hD : ‖LSeries c z‖ ≤ M :=
-    (norm_tsum_le_tsum_norm hs).trans (hs.tsum_le_tsum (fun n ↦
-      LSeries.norm_term_le_of_re_le_re c (by simpa using hz₂) n) (hc 2 (by norm_num)).1.norm)
+  have hD := norm_lseries_le_tsum (hc 2 (by norm_num)).1 (hE.trans hz)
   refine ⟨hlow, ?_⟩
   rw [logDeriv_apply, hder, norm_div]
   calc
-    _ ≤ M / (1 / 2) := div_le_div₀ (tsum_nonneg fun _ ↦ norm_nonneg _) hD (by norm_num) hlow
+    _ ≤ (∑' n, ‖LSeries.term c 2 n‖) / (1 / 2) :=
+      div_le_div₀ (tsum_nonneg fun _ ↦ norm_nonneg _) hD (by norm_num) hlow
     _ = _ := by ring
 
 private lemma logDeriv_completed_reflect (F : SelbergClassFunction) {T : ℝ} (hT : 0 ≤ T)
@@ -1135,23 +1105,13 @@ private lemma logDeriv_completed_reflect (F : SelbergClassFunction) {T : ℝ} (h
     have hw' : T < w.im := hw
     have hw₀ : w ≠ 0 := by intro h; simp [h] at hw'; linarith
     have hw₁ : w ≠ 1 := by intro h; simp [h] at hw'; linarith
-    apply F.functionalEquation w hw₀ hw₁
-    intro j n
-    have hj := hp w hw' j
-    exact ⟨fun h ↦ by
-      have h' := congrArg Complex.im h
-      simp [Complex.mul_im] at h'
-      linarith, fun h ↦ by
-      have h' := congrArg Complex.im h
-      simp [Complex.mul_im] at h'
-      linarith⟩
+    exact F.functionalEquation w hw₀ hw₁ fun j n ↦ ⟨affine_ne_neg_natCast (hp w hw' j).ne' n,
+      affine_ne_neg_natCast (by simpa using (hp w hw' j).ne') n⟩
   refine ⟨hEq hz, ?_⟩
   have hev := (isOpen_lt continuous_const Complex.continuous_im).mem_nhds
     (s := {w : ℂ | T < w.im}) hz
-  have hω : F.omega ≠ 0 := by
-    intro h
-    simpa [h] using F.norm_omega
-  rw [(logDeriv_congr_nhds (eventually_of_mem hev hEq)).eq_of_nhds, logDeriv_const_mul z _ hω]
+  rw [(logDeriv_congr_nhds (eventually_of_mem hev hEq)).eq_of_nhds,
+    logDeriv_const_mul z _ (omega_ne_zero F)]
   change logDeriv (star ∘ H ∘ (starRingEnd ℂ)) z = _
   rw [logDeriv_apply, deriv_star_conj]
   simp [Function.comp_def, H, deriv_comp_const_sub, logDeriv_apply, neg_div]
@@ -1263,20 +1223,19 @@ private lemma logDeriv_selberg_left_estimate (F : SelbergClassFunction) :
     ∃ L T C : ℝ, 0 ≤ C ∧ ∀ z : ℂ, z.re ≤ L → T ≤ z.im →
       F.toFun z ≠ 0 ∧
         ‖logDeriv F.toFun z + (((2 * ∑ j, F.lam j) * Real.log ‖z‖ : ℝ) : ℂ)‖ ≤ C := by
-  classical
   obtain ⟨E, M, -, hM, hright⟩ := right_nonzero_and_logDeriv_le F
   choose L T C hC hpair using fun j : Fin F.r ↦ gamma_logDeriv_pair_bounds (F.lam_pos j) (F.mu j)
-  obtain ⟨L₀, hL₀⟩ := (finite_range fun j ↦ -L j).bddAbove
-  obtain ⟨T₀, hT₀⟩ := (finite_range T).bddAbove
+  obtain ⟨L₀, hL₀⟩ := Finite.exists_ge L
+  obtain ⟨T₀, hT₀⟩ := Finite.exists_le T
   let T₁ := max 1 T₀
-  let L₁ := min (1 - E) (-L₀)
+  let L₁ := min (1 - E) L₀
   let K : ℝ := ∑ j, F.lam j * C j
   have hK : 0 ≤ K := Finset.sum_nonneg fun j _ ↦ mul_nonneg (F.lam_pos j).le (hC j)
   refine ⟨L₁, T₁ + 1, M + 2 * |Real.log F.Q| + 2 * K, by positivity, ?_⟩
   intro z hz hzi
   let w := 1 - (starRingEnd ℂ) z
   have he : E ≤ w.re := by
-    have h := hz.trans (min_le_left (1 - E) (-L₀))
+    have h := hz.trans (min_le_left (1 - E) L₀)
     simpa [w] using (show E ≤ 1 - z.re by linarith)
   have hwim : w.im = z.im := by simp [w]
   have hT : 0 ≤ T₁ := zero_le_one.trans (le_max_left _ _)
@@ -1285,24 +1244,17 @@ private lemma logDeriv_selberg_left_estimate (F : SelbergClassFunction) :
   have hp (u : ℂ) (hu : T₁ < u.im) (j : Fin F.r) :
       0 < F.lam j * u.im + (F.mu j).im := by
     let y : ℂ := ⟨L j, u.im⟩
-    have hty : T j ≤ y.im := (hT₀ (mem_range_self j)).trans ((le_max_right _ _).trans hu.le)
+    have hty : T j ≤ y.im := (hT₀ j).trans ((le_max_right _ _).trans hu.le)
     have hy := (hpair j y le_rfl hty).1
     simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
       add_zero] at hy
     exact zero_lt_one.trans_le hy
   obtain ⟨heq, hlog⟩ := logDeriv_completed_reflect F hT hp ht₁
-  have hzp (j : Fin F.r) (n : ℕ) : p j z ≠ -(n : ℂ) := by
-    intro h
-    have hh := congrArg Complex.im h
-    simp [p, Complex.mul_im] at hh
-    linarith [hp z ht₁ j]
-  have hwp (j : Fin F.r) (n : ℕ) : p j w ≠ -(n : ℂ) := by
-    intro h
-    have hh := congrArg Complex.im h
-    simp [p, Complex.mul_im, hwim] at hh
-    linarith [hp z ht₁ j]
-  have hz₁ : z ≠ 1 := by intro h; simp [h] at ht₁; linarith
-  have hw₁ : w ≠ 1 := by intro h; simp [h] at hwim; linarith
+  have hzp (j : Fin F.r) (n : ℕ) : p j z ≠ -(n : ℂ) := affine_ne_neg_natCast (hp z ht₁ j).ne' n
+  have hwp (j : Fin F.r) (n : ℕ) : p j w ≠ -(n : ℂ) :=
+    affine_ne_neg_natCast (by rw [hwim]; exact (hp z ht₁ j).ne') n
+  have hz₁ : z ≠ 1 := ne_one_of_im_pos (hT.trans_lt ht₁)
+  have hw₁ : w ≠ 1 := ne_one_of_im_pos (hwim ▸ hT.trans_lt ht₁)
   have hfw : F.toFun w ≠ 0 := norm_pos_iff.mp ((by norm_num : (0 : ℝ) < 1 / 2).trans_le
     (hright _ he).1)
   have hfw' : completed F w ≠ 0 := by
@@ -1311,18 +1263,17 @@ private lemma logDeriv_selberg_left_estimate (F : SelbergClassFunction) :
     exact Finset.prod_ne_zero_iff.mpr fun j _ ↦ Complex.Gamma_ne_zero (hwp j)
   have hfz : F.toFun z ≠ 0 := by
     intro h
-    have hω : F.omega ≠ 0 := norm_pos_iff.mp (by rw [F.norm_omega]; norm_num)
     have hbad : completed F z = 0 := by simp [completed, h]
-    exact mul_ne_zero hω ((map_ne_zero (starRingEnd ℂ)).2 hfw') (heq.symm.trans hbad)
+    exact mul_ne_zero (omega_ne_zero F) ((map_ne_zero (starRingEnd ℂ)).2 hfw')
+      (heq.symm.trans hbad)
   rw [logDeriv_completed F hz₁ hfz hzp, logDeriv_completed F hw₁ hfw hwp] at hlog
   let l : ℝ := Real.log ‖z‖
   let D : ℝ := ∑ j, F.lam j
   let G (u : ℂ) : ℂ := ∑ j, (F.lam j : ℂ) * Complex.digamma (p j u)
   have hpbd (j : Fin F.r) : ‖Complex.digamma (p j z) - (l : ℂ)‖ ≤ C j ∧
       ‖Complex.digamma (p j w) - (l : ℂ)‖ ≤ C j := by
-    have hL : z.re ≤ L j := (hz.trans (min_le_right _ _)).trans
-      (by have := hL₀ (mem_range_self j); linarith)
-    exact (hpair j z hL ((hT₀ (mem_range_self j)).trans ((le_max_right _ _).trans ht₁.le))).2
+    exact (hpair j z ((hz.trans (min_le_right _ _)).trans (hL₀ j))
+      ((hT₀ j).trans ((le_max_right _ _).trans ht₁.le))).2
   have hG (u : ℂ) (hu : u = z ∨ u = w) : ‖G u - ((D * l : ℝ) : ℂ)‖ ≤ K := by
     have h : G u - ((D * l : ℝ) : ℂ) =
         ∑ j, (F.lam j : ℂ) * (Complex.digamma (p j u) - (l : ℂ)) := by
@@ -1393,13 +1344,10 @@ private lemma left_iteratedDeriv_ratio (F : SelbergClassFunction) (k : ℕ) :
   have hlogF (z : ℂ) (hl : z.re ≤ L₀) (ht : T₀ ≤ z.im) :
       ‖logDeriv F.toFun z - A z‖ ≤ E := by
     simpa [A, neg_mul, sub_neg_eq_add, d] using (hF z hl ht).2
-  have hlog (z : ℂ) (hz : Real.exp 1 ≤ z.im) : 1 ≤ Real.log ‖z‖ := by
-    rw [← Real.log_exp 1]
-    exact Real.log_le_log (Real.exp_pos _) (hz.trans (Complex.im_le_norm z))
   have hA (z : ℂ) (hz : Real.exp 1 ≤ z.im) : ‖A z‖ = d * Real.log ‖z‖ := by
     dsimp [A]
     rw [Complex.norm_real, Real.norm_eq_abs, neg_mul, abs_neg,
-      abs_of_nonneg (mul_nonneg hd (by linarith [hlog z hz]))]
+      abs_of_nonneg (mul_nonneg hd (by linarith [le_log_norm_of_exp_le_im hz]))]
   induction k with
   | zero =>
     refine ⟨L₀, max (Real.exp 1) T₀, E, le_max_left _ _, hE, fun z hz ht ↦
@@ -1414,31 +1362,22 @@ private lemma left_iteratedDeriv_ratio (F : SelbergClassFunction) (k : ℕ) :
       B * 2 ^ (k + 1) + E * B + d * C, by linarith [le_max_left T T₀], by positivity, ?_⟩
     intro z hzl hzi
     have hz₀ : Real.exp 1 ≤ z.im := by linarith [le_max_left T T₀]
-    have hlz := hlog z hz₀
+    have hlz := le_log_norm_of_exp_le_im hz₀
     have hzF := hF z (by linarith [min_le_right L L₀]) (by linarith [le_max_right T T₀])
     have hdisk (w : ℂ) (hw : w ∈ closedBall z 1) : w.re ≤ L ∧ T ≤ w.im ∧ ‖w - z‖ ≤ 1 := by
-      have hn : ‖w - z‖ ≤ 1 := by simpa [dist_eq] using hw
-      have h₁ := (Complex.abs_re_le_norm _).trans hn
-      have h₂ := (Complex.abs_im_le_norm _).trans hn
-      rw [Complex.sub_re, abs_le] at h₁
-      rw [Complex.sub_im, abs_le] at h₂
-      exact ⟨by linarith [h₁.2, min_le_left L L₀], by linarith [h₂.1, le_max_left T T₀], hn⟩
-    have han (n : ℕ) : AnalyticOnNhd ℂ (iteratedDeriv n F.toFun) (closedBall z 1) := by
-      have hsub : closedBall z 1 ⊆ ({1}ᶜ : Set ℂ) := by
-        intro w hw
-        have h := hT.trans (hdisk w hw).2.1
-        rintro (rfl : w = 1)
-        norm_num at h
-        linarith [Real.exp_pos 1]
-      simpa using (analyticOnNhd_aPointDifference F n 0).mono hsub
+      obtain ⟨⟨-, hr⟩, hi, -⟩ := re_im_bounds_of_mem_closedBall hw
+      exact ⟨by linarith [min_le_left L L₀], by linarith [le_max_left T T₀],
+        by simpa [dist_eq] using hw⟩
+    have hne (w : ℂ) (hw : w ∈ closedBall z 1) : w ≠ 1 :=
+      ne_one_of_im_pos ((Real.exp_pos 1).trans_le (hT.trans (hdisk w hw).2.1))
     have hRa : AnalyticOnNhd ℂ R (closedBall z 1) := by
       intro w hw
       obtain ⟨hw₁, hw₂, -⟩ := hdisk w hw
-      have hd₀ : AnalyticAt ℂ F.toFun w := by simpa using han 0 w hw
-      exact (han (k + 1) w hw).div hd₀ (hbd w hw₁ hw₂).1
+      exact (analyticOnNhd_iteratedDeriv F (k + 1) w (hne w hw)).div
+        (analyticAt_toFun F (hne w hw)) (hbd w hw₁ hw₂).1
     have hRbd (w : ℂ) (hw : w ∈ closedBall z 1) : ‖R w‖ ≤ B * Real.log ‖w‖ ^ (k + 1) := by
       obtain ⟨hw₁, hw₂, -⟩ := hdisk w hw
-      have hl := hlog w (hT.trans hw₂)
+      have hl := le_log_norm_of_exp_le_im (hT.trans hw₂)
       have hh := (hbd w hw₁ hw₂).2
       change ‖R w - A w ^ (k + 1)‖ ≤ _ at hh
       have htri := norm_add_le (R w - A w ^ (k + 1)) (A w ^ (k + 1))
@@ -1449,15 +1388,12 @@ private lemma left_iteratedDeriv_ratio (F : SelbergClassFunction) (k : ℕ) :
       apply hh.trans
       rw [pow_succ]
       exact mul_le_mul_of_nonneg_left (le_mul_of_one_le_right (by positivity) hl) hC
-    have hDC : DiffContOnCl ℂ R (ball z 1) := by
-      apply DifferentiableOn.diffContOnCl
-      rw [closure_ball _ one_ne_zero]
-      exact hRa.differentiableOn
+    have hDC := hRa.differentiableOn.diffContOnCl_ball subset_rfl
     have hCd (w : ℂ) (hw : w ∈ sphere z 1) :
         ‖R w‖ ≤ B * 2 ^ (k + 1) * Real.log ‖z‖ ^ (k + 1) := by
       have hw' := sphere_subset_closedBall hw
       have h := hdisk w hw'
-      have hlw := hlog w (hT.trans h.2.1)
+      have hlw := le_log_norm_of_exp_le_im (hT.trans h.2.1)
       refine (hRbd w hw').trans ?_
       rw [mul_assoc, ← mul_pow]
       exact mul_le_mul_of_nonneg_left
@@ -1468,9 +1404,8 @@ private lemma left_iteratedDeriv_ratio (F : SelbergClassFunction) (k : ℕ) :
     have hquot :
         iteratedDeriv (k + 1 + 1) F.toFun z / F.toFun z =
           deriv R z + logDeriv F.toFun z * R z := by
-      have hf : DifferentiableAt ℂ F.toFun z := by
-        simpa using (han 0 z hmem).differentiableAt
-      have ha := (han (k + 1) z hmem).differentiableAt
+      have hf := (analyticAt_toFun F (hne z hmem)).differentiableAt
+      have ha := (analyticOnNhd_iteratedDeriv F (k + 1) z (hne z hmem)).differentiableAt
       have hh := (ha.hasDerivAt.div hf.hasDerivAt hzF.1).deriv
       rw [iteratedDeriv_succ, logDeriv_apply]
       change _ = deriv (iteratedDeriv (k + 1) F.toFun / F.toFun) z + _
@@ -1515,49 +1450,48 @@ private lemma hasDerivAt_norm_sq_horizontal {f : ℂ → ℂ} {x : ℝ} {b : ℂ
   simp only [Function.comp_apply, he, mul_assoc, Complex.mul_conj, Complex.normSq_eq_norm_sq]
   simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
 
+-- Where Re (f′/f) ≤ 0, the modulus |f| decreases from left to right.
+private lemma norm_le_of_re_logDeriv_nonpos {f : ℂ → ℂ} {p q : ℂ} (hi : p.im = q.im)
+    (hpq : p.re ≤ q.re) (h : ∀ v : ℂ, v.im = p.im → p.re ≤ v.re → v.re ≤ q.re →
+      DifferentiableAt ℂ f v ∧ f v ≠ 0 ∧ (logDeriv f v).re ≤ 0) : ‖f q‖ ≤ ‖f p‖ := by
+  have hdata (x : ℝ) (hx : x ∈ Icc p.re q.re) :=
+    h ((x : ℂ) + p.im * I) (by simp) (by simpa using hx.1) (by simpa using hx.2)
+  have hderiv (x : ℝ) (hx : x ∈ Icc p.re q.re) :=
+    hasDerivAt_norm_sq_horizontal (hdata x hx).1 (hdata x hx).2.1
+  have hm := antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc p.re q.re)
+    (fun x hx ↦ (hderiv x hx).continuousAt.continuousWithinAt)
+    (fun x hx ↦ (hderiv x (interior_subset hx)).hasDerivWithinAt)
+    (fun x hx ↦ mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos two_pos.le
+      (hdata x (interior_subset hx)).2.2) (sq_nonneg _))
+  have hh := hm (left_mem_Icc.mpr hpq) (right_mem_Icc.mpr hpq) hpq
+  dsimp only at hh
+  rw [Complex.re_add_im, hi, Complex.re_add_im] at hh
+  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp hh
+
 private lemma le_norm_Gamma_of_re_le {p q : ℂ} (hi : p.im = q.im)
     (hpi : Real.exp (5 + |Real.eulerMascheroniConstant|) ≤ p.im)
     (hp : 2 ≤ p.re) (hpr : p.re ≤ q.re) : ‖Complex.Gamma p‖ ≤ ‖Complex.Gamma q‖ := by
-  let y := p.im * I
-  have hdata (x : ℝ) (hx : x ∈ Ici (2 : ℝ)) :
-      DifferentiableAt ℂ Complex.Gamma ((x : ℂ) + y) ∧ Complex.Gamma ((x : ℂ) + y) ≠ 0 ∧
-        0 ≤ (logDeriv Complex.Gamma ((x : ℂ) + y)).re := by
-    let z := (x : ℂ) + y
-    have hxr : z.re = x := by simp [z, y]
-    have hxi : z.im = p.im := by simp [z, y]
-    have hre : 1 < z.re := by rw [hxr]; exact one_lt_two.trans_le hx
-    have hpole (n : ℕ) : z ≠ -(n : ℂ) := by
-      intro h
-      have ht := congrArg Complex.re h
-      simp at ht
-      linarith [Nat.cast_nonneg (α := ℝ) n]
-    refine ⟨(Complex.analyticAt_Gamma _ hpole).differentiableAt, Complex.Gamma_ne_zero hpole, ?_⟩
-    rw [← Complex.digamma_def]
-    have hl := Real.log_le_log (Real.exp_pos (5 + |Real.eulerMascheroniConstant|))
-      (hpi.trans (hxi ▸ Complex.im_le_norm z))
-    rw [Real.log_exp] at hl
-    have hh := norm_digamma_sub_log_norm_le hre
-    have h := (neg_le_abs _).trans ((Complex.abs_re_le_norm _).trans hh)
-    simp only [Complex.sub_re, Complex.ofReal_re] at h
-    linarith
-  have hmono : MonotoneOn (fun r : ℝ ↦ ‖Complex.Gamma ((r : ℂ) + y)‖ ^ 2) (Ici 2) := by
-    apply monotoneOn_of_deriv_nonneg (convex_Ici 2)
-    · exact fun x hx ↦ (hasDerivAt_norm_sq_horizontal (hdata x hx).1
-        (hdata x hx).2.1).continuousAt.continuousWithinAt
-    · intro x hx
-      have hx' := interior_subset hx
-      exact (hasDerivAt_norm_sq_horizontal (hdata x hx').1
-        (hdata x hx').2.1).differentiableAt.differentiableWithinAt
-    · intro x hx
-      have hx' := interior_subset hx
-      rw [(hasDerivAt_norm_sq_horizontal (hdata x hx').1 (hdata x hx').2.1).deriv]
-      exact mul_nonneg (mul_nonneg two_pos.le (hdata x hx').2.2) (sq_nonneg _)
-  have hpq := hmono hp (hp.trans hpr) hpr
-  have hp' : (p.re : ℂ) + y = p := by apply Complex.ext <;> simp [y]
-  have hq' : (q.re : ℂ) + y = q := by apply Complex.ext <;> simp [y, hi]
-  dsimp only at hpq
-  rw [hp', hq'] at hpq
-  nlinarith [norm_nonneg (Complex.Gamma p), norm_nonneg (Complex.Gamma q)]
+  have hΓ (v : ℂ) (hv : 2 ≤ v.re) : Complex.Gamma v ≠ 0 :=
+    Complex.Gamma_ne_zero_of_re_pos (two_pos.trans_le hv)
+  rw [← inv_le_inv₀ (norm_pos_iff.mpr (hΓ q (hp.trans hpr))) (norm_pos_iff.mpr (hΓ p hp)),
+    ← norm_inv, ← norm_inv]
+  refine norm_le_of_re_logDeriv_nonpos (f := fun v ↦ (Complex.Gamma v)⁻¹) hi hpr
+    fun v hv hpv _ ↦ ?_
+  have hre := hp.trans hpv
+  have hd : DifferentiableAt ℂ Complex.Gamma v := Complex.differentiableAt_Gamma v fun n h ↦ by
+    have ht := congrArg Complex.re h
+    simp at ht
+    linarith [Nat.cast_nonneg (α := ℝ) n]
+  refine ⟨hd.fun_inv (hΓ v hre), inv_ne_zero (hΓ v hre), ?_⟩
+  have hlog : logDeriv (fun v ↦ (Complex.Gamma v)⁻¹) v = -Complex.digamma v := by
+    rw [Complex.digamma_def, logDeriv_apply, logDeriv_apply, deriv_fun_inv'' hd (hΓ v hre)]
+    field_simp [hΓ v hre]
+  have hl := le_log_norm_of_exp_le_im (hpi.trans_eq hv.symm)
+  have h := (neg_le_abs _).trans ((Complex.abs_re_le_norm _).trans
+    (norm_digamma_sub_log_norm_le (one_lt_two.trans_le hre)))
+  simp only [Complex.sub_re, Complex.ofReal_re] at h
+  rw [hlog, Complex.neg_re]
+  linarith
 
 private lemma gamma_ratio_ge_one {p q : ℂ} (hi : p.im = q.im) (hp : p.re ≤ 2)
     (hq : 3 ≤ q.re) (hpi : Real.exp (5 + |Real.eulerMascheroniConstant|) ≤ p.im) :
@@ -1594,61 +1528,39 @@ private lemma exists_left_line_lower_bound (F : SelbergClassFunction) (L : ℝ) 
   have hK : 0 < K := Real.exp_pos _
   let cut (j : Fin F.r) : ℝ := min ((2 - (F.mu j).re) / F.lam j)
     (1 - (3 - (F.mu j).re) / F.lam j)
-  obtain ⟨X, hX⟩ := (finite_range fun j ↦ -cut j).bddAbove
-  obtain ⟨U, hU⟩ := (finite_range fun j : Fin F.r ↦ (K - (F.mu j).im) / F.lam j).bddAbove
-  let x := min (min L (1 - E)) (-X)
-  let T := max 1 U
-  refine ⟨x, T + 1, F.Q ^ (1 - 2 * x) / 2, (min_le_left _ _).trans (min_le_left _ _),
+  obtain ⟨X, hX⟩ := Finite.exists_ge cut
+  obtain ⟨U, hU⟩ := Finite.exists_le fun j : Fin F.r ↦ (K - (F.mu j).im) / F.lam j
+  let x := min (min L (1 - E)) X
+  refine ⟨x, max 1 U, F.Q ^ (1 - 2 * x) / 2, (min_le_left _ _).trans (min_le_left _ _),
     div_pos (Real.rpow_pos_of_pos F.Q_pos _) two_pos, ?_⟩
   intro z hz hzi
-  let w := 1 - (starRingEnd ℂ) z
-  have hwe : E ≤ w.re := by
-    have hx := (min_le_left (min L (1 - E)) (-X)).trans (min_le_right _ _)
-    simp [w, hz]
+  have hwe : E ≤ (1 - (starRingEnd ℂ) z).re := by
+    have hx := (min_le_left (min L (1 - E)) X).trans (min_le_right _ _)
+    simp [hz]
     linarith
-  have him (u : ℂ) (hu : T < u.im) (j : Fin F.r) : K ≤ F.lam j * u.im + (F.mu j).im := by
-    have hh := (div_le_iff₀ (F.lam_pos j)).mp ((hU (mem_range_self j)).trans
-      ((le_max_right _ _).trans hu.le))
+  have him (j : Fin F.r) : K ≤ F.lam j * z.im + (F.mu j).im := by
+    have hh := (div_le_iff₀ (F.lam_pos j)).mp ((hU j).trans ((le_max_right _ _).trans hzi))
     linarith
-  have ht : T < z.im := by linarith
-  have heq := (logDeriv_completed_reflect F (zero_le_one.trans (le_max_left _ _))
-    (fun u hu j ↦ hK.trans_le (him u hu j)) ht).1
-  let p (j : Fin F.r) := (F.lam j : ℂ) * z + F.mu j
-  let q (j : Fin F.r) := (F.lam j : ℂ) * w + F.mu j
-  have hpi (j : Fin F.r) : K ≤ (p j).im := by simpa [p, Complex.mul_im] using him z ht j
-  have hqi (j : Fin F.r) : (p j).im = (q j).im := by simp [p, q, w, Complex.mul_im]
-  have hΓ (j : Fin F.r) : ‖Complex.Gamma (p j)‖ ≤ ‖Complex.Gamma (q j)‖ := by
-    have hx : x ≤ cut j := (min_le_right _ _).trans (by
-      have hh := hX (mem_range_self j)
-      linarith)
+  have him₀ (j : Fin F.r) := (hK.trans_le (him j)).ne'
+  rw [norm_selberg_eq_reflected F (zero_lt_one.trans_le ((le_max_left _ _).trans hzi)).ne' him₀,
+    hz]
+  have hΓ (j : Fin F.r) : 1 ≤ ‖Complex.Gamma ((F.lam j : ℂ) * (1 - (starRingEnd ℂ) z) + F.mu j)‖ /
+      ‖Complex.Gamma ((F.lam j : ℂ) * z + F.mu j)‖ := by
+    have hx : x ≤ cut j := (min_le_right _ _).trans (hX j)
     have h₁ := (le_div_iff₀ (F.lam_pos j)).mp (hx.trans (min_le_left _ _))
     have h₂ := (div_le_iff₀ (F.lam_pos j)).mp
       (show (3 - (F.mu j).re) / F.lam j ≤ 1 - x by linarith [hx.trans (min_le_right _ _)])
-    apply gamma_ratio_ge_one (hqi j) _ _ (hpi j)
-    · dsimp [p]; simp [Complex.mul_re, hz]; linarith
-    · dsimp [q, w]; simp [Complex.mul_re, hz]; linarith
-  have hprod : 0 < ∏ j, ‖Complex.Gamma (p j)‖ :=
-    Finset.prod_pos fun j _ ↦ norm_pos_iff.mpr (Complex.Gamma_ne_zero fun n hn ↦ by
-      have h := hpi j
-      simp [hn] at h
-      linarith)
-  have hh := congrArg norm heq
-  change ‖F.toFun z * (F.Q : ℂ) ^ z * ∏ j, Complex.Gamma (p j)‖ =
-    ‖F.omega * (starRingEnd ℂ) (F.toFun w * (F.Q : ℂ) ^ w * ∏ j, Complex.Gamma (q j))‖ at hh
-  have hwr : w.re = 1 - x := by simp [w, hz]
-  simp only [norm_mul, norm_prod, Complex.norm_conj, F.norm_omega, one_mul,
-    Complex.norm_cpow_eq_rpow_re_of_pos F.Q_pos, hz, hwr] at hh
-  have hl := (hF w hwe).1
-  have hprod' := Finset.prod_le_prod₀ (fun j (_ : j ∈ Finset.univ) ↦ norm_nonneg _)
-    (fun j _ ↦ hΓ j)
-  have hQ₁ := Real.rpow_pos_of_pos F.Q_pos (1 - x)
-  have hQ₂ := Real.rpow_pos_of_pos F.Q_pos x
-  rw [show 1 - 2 * x = (1 - x) - x by ring, Real.rpow_sub F.Q_pos]
-  rw [div_right_comm, div_le_iff₀ hQ₂]
-  apply le_of_mul_le_mul_right _ hprod
-  rw [hh]
-  gcongr
-  nlinarith [mul_le_mul_of_nonneg_right hl hQ₁.le]
+    rw [one_le_div (norm_pos_iff.mpr (Complex.Gamma_ne_zero (affine_ne_neg_natCast (him₀ j))))]
+    apply gamma_ratio_ge_one (by simp) _ _ (by simpa using him j)
+    · simp [hz]; linarith
+    · simp [hz]; linarith
+  have hprod : 1 ≤ ∏ j, (‖Complex.Gamma ((F.lam j : ℂ) * (1 - (starRingEnd ℂ) z) + F.mu j)‖ /
+      ‖Complex.Gamma ((F.lam j : ℂ) * z + F.mu j)‖) := by
+    simpa using Finset.prod_le_prod₀ (s := Finset.univ) (fun _ _ ↦ zero_le_one) fun j _ ↦ hΓ j
+  have hQ := (Real.rpow_pos_of_pos F.Q_pos (1 - 2 * x)).le
+  rw [div_eq_mul_one_div]
+  exact (mul_le_mul_of_nonneg_left (hF _ hwe).1 hQ).trans
+    (le_mul_of_one_le_right (by positivity) hprod)
 
 -- At large heights the real part of F′/F is negative, so |F| increases towards the left.
 private lemma exists_norm_selberg_ge_on_left (F : SelbergClassFunction)
@@ -1660,49 +1572,17 @@ private lemma exists_norm_selberg_ge_on_left (F : SelbergClassFunction)
   obtain ⟨x, U, B, hx, hB, hline⟩ := exists_left_line_lower_bound F L
   refine ⟨x, max (max U T) (Real.exp ((C + 1) / d)), B, hB, ?_⟩
   intro z hz hzi
-  let y := (z.im : ℂ) * I
-  have him : 0 < z.im :=
-    (Real.exp_pos _).trans_le ((le_max_right _ _).trans hzi)
-  have hdata (u : ℝ) (hu : u ∈ Iic x) :
-      DifferentiableAt ℂ F.toFun ((u : ℂ) + y) ∧ F.toFun ((u : ℂ) + y) ≠ 0 ∧
-        (logDeriv F.toFun ((u : ℂ) + y)).re ≤ 0 := by
-    let v := (u : ℂ) + y
-    have hvᵣ : v.re = u := by simp [v, y]
-    have hvᵢ : v.im = z.im := by simp [v, y]
-    have hneq : v ∈ ({1}ᶜ : Set ℂ) := by
-      intro heq
-      rw [show v = 1 from heq, Complex.one_im] at hvᵢ
-      linarith
-    have hh := hbd v (hvᵣ ▸ hu.trans hx) (hvᵢ ▸ (le_max_right U T).trans
-      ((le_max_left _ _).trans hzi))
-    refine ⟨by simpa using ((analyticOnNhd_aPointDifference F 0 0) v hneq).differentiableAt,
-      hh.1, ?_⟩
-    have hl := Real.log_le_log (Real.exp_pos ((C + 1) / d))
-      (((le_max_right _ _).trans hzi).trans (hvᵢ ▸ Complex.im_le_norm v))
-    rw [Real.log_exp, div_le_iff₀ hd₀] at hl
-    have h := (Complex.re_le_norm _).trans hh.2
-    simp only [Complex.add_re, Complex.ofReal_re] at h
-    linarith
-  have hm : AntitoneOn (fun u : ℝ ↦ ‖F.toFun ((u : ℂ) + y)‖ ^ 2) (Iic x) := by
-    apply antitoneOn_of_deriv_nonpos (convex_Iic x)
-    · exact fun u hu ↦ (hasDerivAt_norm_sq_horizontal (hdata u hu).1
-        (hdata u hu).2.1).continuousAt.continuousWithinAt
-    · intro u hu
-      have hu' := interior_subset hu
-      exact (hasDerivAt_norm_sq_horizontal (hdata u hu').1
-        (hdata u hu').2.1).differentiableAt.differentiableWithinAt
-    · intro u hu
-      have hu' := interior_subset hu
-      rw [(hasDerivAt_norm_sq_horizontal (hdata u hu').1 (hdata u hu').2.1).deriv]
-      exact mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos two_pos.le
-        (hdata u hu').2.2) (sq_nonneg _)
-  have he : (z.re : ℂ) + y = z := by apply Complex.ext <;> simp [y]
-  have hh := hm hz le_rfl hz
-  dsimp only at hh
-  rw [he] at hh
-  have hb : B ≤ ‖F.toFun ((x : ℂ) + y)‖ := hline _ (by simp [y])
-    (by simpa [y] using (le_max_left U T).trans ((le_max_left _ _).trans hzi))
-  nlinarith [norm_nonneg (F.toFun z), norm_nonneg (F.toFun ((x : ℂ) + y))]
+  have hzi' := (le_max_left _ _).trans hzi
+  refine (hline ⟨x, z.im⟩ rfl ((le_max_left U T).trans hzi')).trans
+    (norm_le_of_re_logDeriv_nonpos rfl hz fun v hv _ hvx ↦ ?_)
+  have hv₀ : 0 < v.im := hv ▸ (Real.exp_pos _).trans_le ((le_max_right _ _).trans hzi)
+  have hh := hbd v (hvx.trans hx) (hv ▸ (le_max_right U T).trans hzi')
+  refine ⟨(analyticAt_toFun F (ne_one_of_im_pos hv₀)).differentiableAt, hh.1, ?_⟩
+  have hl := le_log_norm_of_exp_le_im (((le_max_right _ _).trans hzi).trans_eq hv.symm)
+  rw [div_le_iff₀ hd₀] at hl
+  have h := (Complex.re_le_norm _).trans hh.2
+  simp only [Complex.add_re, Complex.ofReal_re] at h
+  linarith
 
 private lemma left_bound_pos_degree (F : SelbergClassFunction) (n : ℕ) (a : ℂ)
     (hd : 0 < ∑ j, F.lam j) :
@@ -1720,12 +1600,8 @@ private lemma left_bound_pos_degree (F : SelbergClassFunction) (n : ℕ) (a : �
   have hv := (le_max_right U V).trans ((le_max_left _ _).trans ht)
   have h := (hratio z (hz.le.trans (min_le_right _ _)) hv).2
   let l := Real.log ‖z‖
-  have hl : 1 ≤ l := by
-    simpa [l] using Real.log_le_log (Real.exp_pos 1)
-      ((hV.trans hv).trans (Complex.im_le_norm z))
-  have hRl : R ≤ l := by
-    simpa [l] using Real.log_le_log (Real.exp_pos R)
-      (((le_max_right _ _).trans ht).trans (Complex.im_le_norm z))
+  have hl : 1 ≤ l := le_log_norm_of_exp_le_im (hV.trans hv)
+  have hRl : R ≤ l := le_log_norm_of_exp_le_im ((le_max_right _ _).trans ht)
   have hDl := (div_le_iff₀ hD).mp hRl
   let A : ℂ := ((-d * l : ℝ) : ℂ) ^ (n + 1)
   have hA : ‖A‖ = D * l ^ (n + 1) := by
@@ -1807,33 +1683,14 @@ private lemma reflected_lseries (F : SelbergClassFunction) [IsEmpty (Fin F.r)] (
     simp only [map_add, map_mul, Complex.conj_ofReal]
     ring
 
-private lemma constant_on_upper_of_constant_on_left (F : SelbergClassFunction) (k : ℕ) (a : ℂ)
-    (h : ∀ z : ℂ, z.re < 0 → iteratedDeriv k F.toFun z = a) :
-    ∀ z : ℂ, 0 < z.im → iteratedDeriv k F.toFun z = a := by
-  let U : Set ℂ := {z | 0 < z.im}
-  have hsub : U ⊆ ({1}ᶜ : Set ℂ) := by
-    intro z hz
-    change 0 < z.im at hz
-    rintro (rfl : z = 1)
-    simp at hz
-  have ha := (analyticOnNhd_aPointDifference F k a).mono hsub
-  have hz₀ : (-1 + I : ℂ) ∈ U := by simp [U]
-  have he := ha.eqOn_zero_of_preconnected_of_eventuallyEq_zero
-    (convex_halfSpace_im_gt 0).isPreconnected hz₀ (by
-      filter_upwards [(isOpen_lt Complex.continuous_re continuous_const).mem_nhds
-        (s := {z : ℂ | z.re < 0}) (x := -1 + I) (by norm_num)] with z hz
-      exact sub_eq_zero.mpr (h z hz))
-  exact fun z hz ↦ sub_eq_zero.mp (he hz)
-
 private lemma left_bound_empty_factors (F : SelbergClassFunction) [IsEmpty (Fin F.r)]
     (k : ℕ) (a : ℂ) :
     (∀ z : ℂ, 0 < z.im → iteratedDeriv k F.toFun z = a) ∨
       ∃ L T : ℝ, ∀ z : ℂ, T ≤ z.im → iteratedDeriv k F.toFun z = a → L ≤ z.re := by
-  classical
   let l := Real.log F.Q
   let d := -2 * l
   obtain ⟨c, hc, hs, he⟩ := reflected_lseries F k
-  have hω : F.omega ≠ 0 := norm_pos_iff.mp (by rw [F.norm_omega]; norm_num)
+  have hω := omega_ne_zero F
   -- A constant exponential factor lets us absorb the shift by a into the first coefficient.
   by_cases hd : d = 0
   · have hl : l = 0 := by dsimp [d] at hd; linarith
@@ -1844,40 +1701,24 @@ private lemma left_bound_empty_factors (F : SelbergClassFunction) [IsEmpty (Fin 
           F.omega * (starRingEnd ℂ) (LSeries e (1 - (starRingEnd ℂ) z)) := by
       let w := 1 - (starRingEnd ℂ) z
       have hw : 1 < w.re := by simp [w]; linarith
-      have hδ : LSeriesSummable LSeries.delta w := by
-        change Summable (fun n ↦ LSeries.term LSeries.delta w n)
-        simpa only [LSeries.term_delta] using (hasSum_ite_eq (1 : ℕ) (1 : ℂ)).summable
       rw [he z hz]
       change F.omega * Complex.exp ((l : ℂ) + (d : ℂ) * z) *
         (starRingEnd ℂ) (LSeries c w) - a = F.omega * (starRingEnd ℂ) (LSeries e w)
-      rw [LSeries_sub (hs w hw) (hδ.smul _), LSeries_smul, LSeries_delta]
+      rw [(lseries_sub_smul_delta (hs w hw) b).2]
       simp [hd, hl, b, mul_sub]
       field_simp
-    by_cases h : ∃ n : ℕ, 0 < n ∧ e n ≠ 0
-    · let n := Nat.find h
-      have hn : 0 < n ∧ e n ≠ 0 := Nat.find_spec h
-      have hδ : LSeriesSummable LSeries.delta 2 := by
-        change Summable (fun n ↦ LSeries.term LSeries.delta 2 n)
-        simpa only [LSeries.term_delta] using (hasSum_ite_eq (1 : ℕ) (1 : ℂ)).summable
-      obtain ⟨E, hE, hb⟩ := exists_lseries_lower_bound e hn.1 hn.2 (fun j hj hjn ↦ by
-        by_contra hbad
-        exact Nat.find_min h hjn ⟨hj, hbad⟩) ((hs 2 (by norm_num)).sub (hδ.smul b))
-      refine Or.inr ⟨1 - E, 0, fun z _ ha ↦ ?_⟩
-      by_contra! hz
-      let w := 1 - (starRingEnd ℂ) z
-      have hw : E ≤ w.re := by simp [w]; linarith
-      have hpos := (div_pos (norm_pos_iff.mpr hn.2)
-        (mul_pos two_pos (Real.rpow_pos_of_pos (by exact_mod_cast hn.1) w.re))).trans_le (hb w hw)
-      exact (mul_ne_zero hω ((map_ne_zero (starRingEnd ℂ)).2 (norm_pos_iff.mp hpos)))
-        ((hh z (by linarith)).symm.trans (sub_eq_zero.mpr ha))
-    · apply Or.inl
-      apply constant_on_upper_of_constant_on_left F k a
-      intro z hz
-      apply sub_eq_zero.mp
-      rw [hh z hz, LSeries_congr (g := 0) (fun hn ↦ by
-        by_contra hne
-        exact h ⟨_, Nat.pos_of_ne_zero hn, hne⟩)]
+    obtain h | ⟨E, hE, δ, hδ, hb⟩ := lseries_eq_zero_or_exists_lower_bound
+      (lseries_sub_smul_delta (hs 2 (by norm_num)) b).1
+    · refine .inl (iteratedDeriv_eq_on_upper F k a (z₀ := -1 + I) (by simp) ?_)
+      filter_upwards [(isOpen_lt Complex.continuous_re continuous_const).mem_nhds
+        (s := {z : ℂ | z.re < 0}) (x := -1 + I) (by norm_num)] with z hz
+      rw [← sub_eq_zero, hh z hz, h]
       simp
+    · refine .inr ⟨1 - E, 0, fun z _ ha ↦ ?_⟩
+      by_contra! hz
+      have hpos := (hδ _).trans_le (hb (1 - (starRingEnd ℂ) z) (by simp; linarith))
+      exact (mul_ne_zero hω ((map_ne_zero (starRingEnd ℂ)).2
+        (norm_pos_iff.mp hpos))) ((hh z (by linarith)).symm.trans (sub_eq_zero.mpr ha))
   -- Otherwise the first coefficient survives, and the exponential factor grows or decays.
   have hc₀ : c 1 ≠ 0 := hc.trans_ne (pow_ne_zero k (Complex.ofReal_ne_zero.mpr hd))
   obtain ⟨E, hE, hb⟩ := exists_lseries_lower_bound c (ℓ := 1) one_pos hc₀
@@ -1892,11 +1733,7 @@ private lemma left_bound_empty_factors (F : SelbergClassFunction) [IsEmpty (Fin 
     let w := 1 - (starRingEnd ℂ) z
     have hw : E ≤ w.re := by simp [w]; linarith
     have hm' : m ≤ ‖LSeries c w‖ := by simpa [m] using hb w hw
-    have hMw := (hs w (by linarith)).norm
-    have hM' : ‖LSeries c w‖ ≤ M :=
-      (norm_tsum_le_tsum_norm hMw).trans (hMw.tsum_le_tsum (fun j ↦
-        LSeries.norm_term_le_of_re_le_re c (by simpa using hE.trans hw) j)
-        (hs 2 (by norm_num)).norm)
+    have hM' : ‖LSeries c w‖ ≤ M := norm_lseries_le_tsum (hs 2 (by norm_num)) (hE.trans hw)
     rw [he z (by linarith)]
     simp only [norm_mul, F.norm_omega, one_mul, Complex.norm_exp, Complex.add_re,
       Complex.ofReal_re, Complex.re_ofReal_mul, Complex.norm_conj]
@@ -1962,28 +1799,18 @@ private theorem logDeriv_aPoint_partialFraction_of_leftBound
     (le_max_left _ _).trans ((le_max_right _ _).trans ht)
   have hτ : τ + 1 ≤ s.im := (le_max_right _ _).trans ((le_max_right _ _).trans ht)
   have hlog : 1 ≤ Real.log s.im := by
-    rw [← Real.log_exp 1]
-    exact Real.log_le_log (Real.exp_pos _) ((le_max_left _ _).trans ht)
+    simpa using Real.log_le_log (Real.exp_pos 1) ((le_max_left _ _).trans ht)
   have ht₁ : 1 ≤ s.im := by linarith [le_max_right T (1 : ℝ)]
   have hsub (z : ℂ) (hz : z ∈ closedBall c (2 * r)) :
       E - 2 * r ≤ z.re ∧ z.re ≤ E + 2 * r ∧ T ≤ z.im ∧ 0 < z.im ∧
         1 + z.im ≤ 2 * s.im := by
-    have hz₀ : ‖z - c‖ ≤ 2 * r := by simpa [dist_eq] using hz
-    have hzr : |z.re - E| ≤ 2 * r := by
-      simpa only [Complex.sub_re, hcr] using (Complex.abs_re_le_norm _).trans hz₀
-    have hzi : |z.im - s.im| ≤ 2 * r := by
-      simpa only [Complex.sub_im, hci] using (Complex.abs_im_le_norm _).trans hz₀
-    obtain ⟨hr₁, hr₂⟩ := abs_le.mp hzr
-    obtain ⟨hi₁, hi₂⟩ := abs_le.mp hzi
-    refine ⟨by linarith, by linarith, ?_, ?_, ?_⟩
-    · linarith [le_max_left T (1 : ℝ)]
-    · linarith [le_max_right T (1 : ℝ)]
-    · linarith [le_max_right T (1 : ℝ)]
-  have hf : AnalyticOnNhd ℂ f (closedBall c (2 * r)) :=
-    (analyticOnNhd_aPointDifference F k a).mono fun z hz ↦ by
-      have hp := (hsub z hz).2.2.2.1
-      rintro (rfl : z = 1)
-      simp at hp
+    obtain ⟨⟨hr₁, hr₂⟩, hi₁, hi₂⟩ := re_im_bounds_of_mem_closedBall hz
+    rw [hci] at hi₁ hi₂
+    have hT₀ := le_max_left T (1 : ℝ)
+    have hT₁ := le_max_right T (1 : ℝ)
+    exact ⟨hr₁, hr₂, by linarith, by linarith, by linarith⟩
+  have hf : AnalyticOnNhd ℂ f (closedBall c (2 * r)) := fun z hz ↦
+    (analyticOnNhd_iteratedDeriv F k z (ne_one_of_im_pos (hsub z hz).2.2.2.1)).sub analyticAt_const
   have hfc : ε ≤ ‖f c‖ := hanchor _ hcr
   have hb : ∀ z ∈ sphere c (2 * r), ‖f z‖ ≤ B * s.im ^ d := by
     intro z hz
