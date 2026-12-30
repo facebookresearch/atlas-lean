@@ -292,187 +292,55 @@ private noncomputable def rayleigh (relaxed : Bool) (i j : Fin 7) (x : Fin 7 →
   let f (a b : ℝ) := basisValue relaxed (Function.update (Function.update x i a) j b)
   f 1 0 * f 0 1 - f 0 0 * f 1 1
 
+/-- For any real `a`, `b`, `c` and `d`, the sum of their squares with weights
+`1`, `3/4`, `2/3` and `1/2`, respectively, is nonnegative. -/
+private lemma certificate_nonneg (a b c d : ℝ) :
+    0 ≤ a ^ 2 + (3 / 4 : ℝ) * b ^ 2 + (2 / 3 : ℝ) * c ^ 2 + (1 / 2 : ℝ) * d ^ 2 := by
+  positivity
+
 set_option maxHeartbeats 2000000 in
 -- Expanding the 21 quartic identities with `ring` exceeds the default budget.
 /-- Exact sum-of-squares certificates for the Rayleigh differences of `P₇`.
 The cases are indexed by the unordered variable pairs, in lexicographic order. -/
 private theorem rayleighP_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ) :
     0 ≤ rayleigh false i j x := by
+  -- Each certificate takes the five remaining coordinates. The two triples are
+  -- {0,1,2} and {3,4,5}, with matching edges {0,3}, {1,4}, {2,5}.
+  have sameTriple (a b c d e : ℝ) :=
+    certificate_nonneg (a * (b + c + d + e) + (b * c + b * d + c * d) / 2 + d * e)
+      (b * c + b * d + c * d) 0 0
+  have matched (a b c d e : ℝ) :=
+    certificate_nonneg (a * c + b * d + (a * d + b * c) / 2 + (a + b + c + d) * e)
+      (a * d - b * c) 0 0
+  have unmatched (a b c d e : ℝ) :=
+    certificate_nonneg (a * c + (a * d + b * c - b * d - b * e - d * e) / 2)
+      (a * d + b * c + b * d + b * e + d * e) 0 0
+  have withPrivate (a b c d e : ℝ) :=
+    certificate_nonneg ((a + b) * c + (a * e + b * d) / 2 + c * d + c * e + d * e)
+      (a * e - b * d) 0 0
   fin_cases i <;> fin_cases j <;> norm_num at hij
-  · calc
-      0 ≤ (x 2 * x 3 + x 2 * x 4 + x 2 * x 5 + x 2 * x 6 + (1 / 2 : ℝ) * (x 3 * x 4) +
-        (1 / 2 : ℝ) * (x 3 * x 5) + (1 / 2 : ℝ) * (x 4 * x 5) + x 5 * x 6) ^ 2 +
-      (3 / 4 : ℝ) * (x 3 * x 4 + x 3 * x 5 +
-        x 4 * x 5) ^ 2 := add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (sq_nonneg _))
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 1 * x 3 + x 1 * x 5 + x 1 * x 4 + x 1 * x 6 + (1 / 2 : ℝ) * (x 3 * x 5) +
-        (1 / 2 : ℝ) * (x 3 * x 4) + (1 / 2 : ℝ) * (x 5 * x 4) + x 4 * x 6) ^ 2 +
-      (3 / 4 : ℝ) * (x 3 * x 5 + x 3 * x 4 +
-        x 5 * x 4) ^ 2 := add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (sq_nonneg _))
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 1 * x 4 + (1 / 2 : ℝ) * (x 1 * x 5) + x 1 * x 6 + (1 / 2 : ℝ) * (x 2 * x 4) +
-        x 2 * x 5 + x 2 * x 6 + x 4 * x 6 + x 5 * x 6) ^ 2 +
-      (3 / 4 : ℝ) * (x 1 * x 5 +
-        -(x 2 * x 4)) ^ 2 := add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (sq_nonneg _))
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 1 * x 3 + (1 / 2 : ℝ) * (x 1 * x 5) + (1 / 2 : ℝ) * (x 2 * x 3) +
-        (-1 / 2 : ℝ) * (x 2 * x 5) + (-1 / 2 : ℝ) * (x 2 * x 6) +
-        (-1 / 2 : ℝ) * (x 5 * x 6)) ^ 2 +
-      (3 / 4 : ℝ) * (x 1 * x 5 + x 2 * x 3 + x 2 * x 5 + x 2 * x 6 +
-        x 5 * x 6) ^ 2 := add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (sq_nonneg _))
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 2 * x 3 + (1 / 2 : ℝ) * (x 2 * x 4) + (1 / 2 : ℝ) * (x 1 * x 3) +
-        (-1 / 2 : ℝ) * (x 1 * x 4) + (-1 / 2 : ℝ) * (x 1 * x 6) +
-        (-1 / 2 : ℝ) * (x 4 * x 6)) ^ 2 +
-      (3 / 4 : ℝ) * (x 2 * x 4 + x 1 * x 3 + x 1 * x 4 + x 1 * x 6 +
-        x 4 * x 6) ^ 2 := add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (sq_nonneg _))
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 1 * x 3 + (1 / 2 : ℝ) * (x 1 * x 5) + x 2 * x 3 + (1 / 2 : ℝ) * (x 2 * x 4) +
-        x 3 * x 4 + x 3 * x 5 + x 4 * x 5) ^ 2 +
-      (3 / 4 : ℝ) * (x 1 * x 5 +
-        -(x 2 * x 4)) ^ 2 := add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (sq_nonneg _))
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 0 * x 4 + x 0 * x 5 + x 0 * x 3 + x 0 * x 6 + (1 / 2 : ℝ) * (x 4 * x 5) +
-        (1 / 2 : ℝ) * (x 4 * x 3) + (1 / 2 : ℝ) * (x 5 * x 3) + x 3 * x 6) ^ 2 +
-      (3 / 4 : ℝ) * (x 4 * x 5 + x 4 * x 3 +
-        x 5 * x 3) ^ 2 := add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (sq_nonneg _))
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 0 * x 4 + (1 / 2 : ℝ) * (x 0 * x 5) + (1 / 2 : ℝ) * (x 2 * x 4) +
-        (-1 / 2 : ℝ) * (x 2 * x 5) + (-1 / 2 : ℝ) * (x 2 * x 6) +
-        (-1 / 2 : ℝ) * (x 5 * x 6)) ^ 2 +
-      (3 / 4 : ℝ) * (x 0 * x 5 + x 2 * x 4 + x 2 * x 5 + x 2 * x 6 +
-        x 5 * x 6) ^ 2 := add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (sq_nonneg _))
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 0 * x 3 + (1 / 2 : ℝ) * (x 0 * x 5) + x 0 * x 6 + (1 / 2 : ℝ) * (x 2 * x 3) +
-        x 2 * x 5 + x 2 * x 6 + x 3 * x 6 + x 5 * x 6) ^ 2 +
-      (3 / 4 : ℝ) * (x 0 * x 5 +
-        -(x 2 * x 3)) ^ 2 := add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (sq_nonneg _))
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 2 * x 4 + (1 / 2 : ℝ) * (x 2 * x 3) + (1 / 2 : ℝ) * (x 0 * x 4) +
-        (-1 / 2 : ℝ) * (x 0 * x 3) + (-1 / 2 : ℝ) * (x 0 * x 6) +
-        (-1 / 2 : ℝ) * (x 3 * x 6)) ^ 2 +
-      (3 / 4 : ℝ) * (x 2 * x 3 + x 0 * x 4 + x 0 * x 3 + x 0 * x 6 +
-        x 3 * x 6) ^ 2 := add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (sq_nonneg _))
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 0 * x 4 + (1 / 2 : ℝ) * (x 0 * x 5) + x 2 * x 4 + (1 / 2 : ℝ) * (x 2 * x 3) +
-        x 4 * x 3 + x 4 * x 5 + x 3 * x 5) ^ 2 +
-      (3 / 4 : ℝ) * (x 0 * x 5 +
-        -(x 2 * x 3)) ^ 2 := add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (sq_nonneg _))
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 0 * x 5 + (1 / 2 : ℝ) * (x 0 * x 4) + (1 / 2 : ℝ) * (x 1 * x 5) +
-        (-1 / 2 : ℝ) * (x 1 * x 4) + (-1 / 2 : ℝ) * (x 1 * x 6) +
-        (-1 / 2 : ℝ) * (x 4 * x 6)) ^ 2 +
-      (3 / 4 : ℝ) * (x 0 * x 4 + x 1 * x 5 + x 1 * x 4 + x 1 * x 6 +
-        x 4 * x 6) ^ 2 := add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (sq_nonneg _))
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 1 * x 5 + (1 / 2 : ℝ) * (x 1 * x 3) + (1 / 2 : ℝ) * (x 0 * x 5) +
-        (-1 / 2 : ℝ) * (x 0 * x 3) + (-1 / 2 : ℝ) * (x 0 * x 6) +
-        (-1 / 2 : ℝ) * (x 3 * x 6)) ^ 2 +
-      (3 / 4 : ℝ) * (x 1 * x 3 + x 0 * x 5 + x 0 * x 3 + x 0 * x 6 +
-        x 3 * x 6) ^ 2 := add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (sq_nonneg _))
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 0 * x 3 + (1 / 2 : ℝ) * (x 0 * x 4) + x 0 * x 6 + (1 / 2 : ℝ) * (x 1 * x 3) +
-        x 1 * x 4 + x 1 * x 6 + x 3 * x 6 + x 4 * x 6) ^ 2 +
-      (3 / 4 : ℝ) * (x 0 * x 4 +
-        -(x 1 * x 3)) ^ 2 := add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (sq_nonneg _))
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 0 * x 5 + (1 / 2 : ℝ) * (x 0 * x 4) + x 1 * x 5 + (1 / 2 : ℝ) * (x 1 * x 3) +
-        x 5 * x 3 + x 5 * x 4 + x 3 * x 4) ^ 2 +
-      (3 / 4 : ℝ) * (x 0 * x 4 +
-        -(x 1 * x 3)) ^ 2 := add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (sq_nonneg _))
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 5 * x 0 + x 5 * x 1 + x 5 * x 2 + x 5 * x 6 + (1 / 2 : ℝ) * (x 0 * x 1) +
-        (1 / 2 : ℝ) * (x 0 * x 2) + (1 / 2 : ℝ) * (x 1 * x 2) + x 2 * x 6) ^ 2 +
-      (3 / 4 : ℝ) * (x 0 * x 1 + x 0 * x 2 +
-        x 1 * x 2) ^ 2 := add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (sq_nonneg _))
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 4 * x 0 + x 4 * x 2 + x 4 * x 1 + x 4 * x 6 + (1 / 2 : ℝ) * (x 0 * x 2) +
-        (1 / 2 : ℝ) * (x 0 * x 1) + (1 / 2 : ℝ) * (x 2 * x 1) + x 1 * x 6) ^ 2 +
-      (3 / 4 : ℝ) * (x 0 * x 2 + x 0 * x 1 +
-        x 2 * x 1) ^ 2 := add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (sq_nonneg _))
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 4 * x 0 + (1 / 2 : ℝ) * (x 4 * x 2) + x 5 * x 0 + (1 / 2 : ℝ) * (x 5 * x 1) +
-        x 0 * x 1 + x 0 * x 2 + x 1 * x 2) ^ 2 +
-      (3 / 4 : ℝ) * (x 4 * x 2 +
-        -(x 5 * x 1)) ^ 2 := add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (sq_nonneg _))
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 3 * x 1 + x 3 * x 2 + x 3 * x 0 + x 3 * x 6 + (1 / 2 : ℝ) * (x 1 * x 2) +
-        (1 / 2 : ℝ) * (x 1 * x 0) + (1 / 2 : ℝ) * (x 2 * x 0) + x 0 * x 6) ^ 2 +
-      (3 / 4 : ℝ) * (x 1 * x 2 + x 1 * x 0 +
-        x 2 * x 0) ^ 2 := add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (sq_nonneg _))
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 3 * x 1 + (1 / 2 : ℝ) * (x 3 * x 2) + x 5 * x 1 + (1 / 2 : ℝ) * (x 5 * x 0) +
-        x 1 * x 0 + x 1 * x 2 + x 0 * x 2) ^ 2 +
-      (3 / 4 : ℝ) * (x 3 * x 2 +
-        -(x 5 * x 0)) ^ 2 := add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (sq_nonneg _))
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 3 * x 2 + (1 / 2 : ℝ) * (x 3 * x 1) + x 4 * x 2 + (1 / 2 : ℝ) * (x 4 * x 0) +
-        x 2 * x 0 + x 2 * x 1 + x 0 * x 1) ^ 2 +
-      (3 / 4 : ℝ) * (x 3 * x 1 +
-        -(x 4 * x 0)) ^ 2 := add_nonneg (sq_nonneg _) (mul_nonneg (by norm_num) (sq_nonneg _))
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
+  all_goals norm_num [rayleigh, basisValue, pairs, Function.update, -sub_nonneg]
+  · refine (sameTriple (x 2) (x 3) (x 4) (x 5) (x 6)).trans_eq ?_; ring
+  · refine (sameTriple (x 1) (x 3) (x 5) (x 4) (x 6)).trans_eq ?_; ring
+  · refine (matched (x 1) (x 2) (x 4) (x 5) (x 6)).trans_eq ?_; ring
+  · refine (unmatched (x 1) (x 2) (x 3) (x 5) (x 6)).trans_eq ?_; ring
+  · refine (unmatched (x 2) (x 1) (x 3) (x 4) (x 6)).trans_eq ?_; ring
+  · refine (withPrivate (x 1) (x 2) (x 3) (x 4) (x 5)).trans_eq ?_; ring
+  · refine (sameTriple (x 0) (x 4) (x 5) (x 3) (x 6)).trans_eq ?_; ring
+  · refine (unmatched (x 0) (x 2) (x 4) (x 5) (x 6)).trans_eq ?_; ring
+  · refine (matched (x 0) (x 2) (x 3) (x 5) (x 6)).trans_eq ?_; ring
+  · refine (unmatched (x 2) (x 0) (x 4) (x 3) (x 6)).trans_eq ?_; ring
+  · refine (withPrivate (x 0) (x 2) (x 4) (x 3) (x 5)).trans_eq ?_; ring
+  · refine (unmatched (x 0) (x 1) (x 5) (x 4) (x 6)).trans_eq ?_; ring
+  · refine (unmatched (x 1) (x 0) (x 5) (x 3) (x 6)).trans_eq ?_; ring
+  · refine (matched (x 0) (x 1) (x 3) (x 4) (x 6)).trans_eq ?_; ring
+  · refine (withPrivate (x 0) (x 1) (x 5) (x 3) (x 4)).trans_eq ?_; ring
+  · refine (sameTriple (x 5) (x 0) (x 1) (x 2) (x 6)).trans_eq ?_; ring
+  · refine (sameTriple (x 4) (x 0) (x 2) (x 1) (x 6)).trans_eq ?_; ring
+  · refine (withPrivate (x 4) (x 5) (x 0) (x 1) (x 2)).trans_eq ?_; ring
+  · refine (sameTriple (x 3) (x 1) (x 2) (x 0) (x 6)).trans_eq ?_; ring
+  · refine (withPrivate (x 3) (x 5) (x 1) (x 0) (x 2)).trans_eq ?_; ring
+  · refine (withPrivate (x 3) (x 4) (x 2) (x 0) (x 1)).trans_eq ?_; ring
 
 set_option maxHeartbeats 2000000 in
 -- Expanding the 21 quartic identities with `ring` exceeds the default budget.
@@ -480,237 +348,54 @@ set_option maxHeartbeats 2000000 in
 The cases are indexed by the unordered variable pairs, in lexicographic order. -/
 private theorem rayleighQ_nonneg (i j : Fin 7) (hij : i < j) (x : Fin 7 → ℝ) :
     0 ≤ rayleigh true i j x := by
-  have threeSquares_nonneg {a b c : ℝ} :
-      0 ≤ a ^ 2 + (3 / 4 : ℝ) * b ^ 2 + (2 / 3 : ℝ) * c ^ 2 :=
-    add_nonneg (add_nonneg (sq_nonneg _)
-      (mul_nonneg (by norm_num) (sq_nonneg _)))
-      (mul_nonneg (by norm_num) (sq_nonneg _))
-  have fourSquares_nonneg {a b c d : ℝ} :
-      0 ≤ a ^ 2 + (3 / 4 : ℝ) * b ^ 2 + (2 / 3 : ℝ) * c ^ 2 + (1 / 2 : ℝ) * d ^ 2 :=
-    add_nonneg threeSquares_nonneg (mul_nonneg (by norm_num) (sq_nonneg _))
+  -- The extra monomial x₂ * x₅ * x₆ distinguishes 2 and 5 among the shared indices.
+  -- Within a triple the extra term is zero unless the pair contains 2 or 5.
+  have sameTriple (a b c d e extra : ℝ) :=
+    certificate_nonneg (a * (b + c + d + e) + (b * c + b * d + c * d + d * e) / 2 + extra)
+      (b * c + b * d + c * d + d * e / 3) (d * e) 0
+  have matched (a b c d e : ℝ) :=
+    certificate_nonneg (a * c + (a * d + b * c + b * d) / 2 + (a + b + c + d) * e)
+      (a * d + (b * d - b * c) / 3) (b * c + b * d / 2) (b * d)
+  have unmatched (a b c d e : ℝ) :=
+    certificate_nonneg (a * c + (a * d + b * c - b * e - d * e) / 2)
+      (a * d + (b * c + 2 * b * d + b * e) / 3 + d * e) (b * c + b * d / 2 + b * e) (b * d)
+  have crossRelaxed (a b c d e : ℝ) :=
+    certificate_nonneg (a * c + (a * d + a * e + b * c + b * d + d * e) / 2)
+      (a * d + a * e + (b * d - b * c + 2 * b * e) / 3 + d * e) (b * c + b * d / 2 + b * e) (b * d)
+  have withPrivate (a b c d e : ℝ) :=
+    certificate_nonneg ((a + b) * c + (a * e + b * d + b * e) / 2 + c * d + c * e + d * e)
+      (a * e + (b * e - b * d) / 3) (b * d + b * e / 2) (b * e)
+  have relaxedPair (a b c d e : ℝ) :=
+    certificate_nonneg (a * c + (a + c) * e + (a * d + b * c + b * d + b * e + d * e) / 2)
+      (a * d + (b * d + b * e + d * e - b * c) / 3)
+      (b * c + (b * d + b * e + d * e) / 2) (b * d + b * e + d * e)
+  have relaxedPrivate (a b c d e : ℝ) :=
+    certificate_nonneg (a * d + (a * e - b * c + c * d + c * e + d * e) / 2)
+      (a * e + (b * c + 2 * b * e + c * d + c * e + d * e) / 3)
+      (b * c + b * e / 2 + c * d + c * e + d * e) (b * e)
   fin_cases i <;> fin_cases j <;> norm_num at hij
-  · calc
-      0 ≤ (x 2 * x 3 + x 2 * x 4 + x 2 * x 5 + x 2 * x 6 + (1 / 2 : ℝ) * (x 3 * x 4) +
-        (1 / 2 : ℝ) * (x 3 * x 5) + (1 / 2 : ℝ) * (x 4 * x 5) + (1 / 2 : ℝ) * (x 5 * x 6)) ^ 2 +
-      (3 / 4 : ℝ) * (x 3 * x 4 + x 3 * x 5 + x 4 * x 5 + (1 / 3 : ℝ) * (x 5 * x 6)) ^ 2 +
-      (2 / 3 : ℝ) * (x 5 * x 6) ^ 2 :=
-        threeSquares_nonneg
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 1 * x 3 + x 1 * x 4 + x 1 * x 5 + x 1 * x 6 + (1 / 2 : ℝ) * (x 3 * x 4) +
-        (1 / 2 : ℝ) * (x 3 * x 5) + (1 / 2 : ℝ) * (x 4 * x 5) + x 4 * x 6 +
-        (1 / 2 : ℝ) * (x 5 * x 6)) ^ 2 +
-      (3 / 4 : ℝ) * (x 3 * x 4 + x 3 * x 5 + x 4 * x 5 + (1 / 3 : ℝ) * (x 5 * x 6)) ^ 2 +
-      (2 / 3 : ℝ) * (x 5 * x 6) ^ 2 :=
-        threeSquares_nonneg
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 1 * x 4 + (1 / 2 : ℝ) * (x 1 * x 5) + x 1 * x 6 + (1 / 2 : ℝ) * (x 2 * x 4) +
-        (1 / 2 : ℝ) * (x 2 * x 5) + x 2 * x 6 + x 4 * x 6 + x 5 * x 6) ^ 2 +
-      (3 / 4 : ℝ) * (x 1 * x 5 + (-1 / 3 : ℝ) * (x 2 * x 4) + (1 / 3 : ℝ) * (x 2 * x 5)) ^ 2 +
-      (2 / 3 : ℝ) * (x 2 * x 4 + (1 / 2 : ℝ) * (x 2 * x 5)) ^ 2 +
-      (1 / 2 : ℝ) * (x 2 * x 5) ^ 2 :=
-        fourSquares_nonneg
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 1 * x 3 + (1 / 2 : ℝ) * (x 1 * x 5) + (1 / 2 : ℝ) * (x 2 * x 3) +
-        (-1 / 2 : ℝ) * (x 2 * x 6) + (-1 / 2 : ℝ) * (x 5 * x 6)) ^ 2 +
-      (3 / 4 : ℝ) * (x 1 * x 5 + (1 / 3 : ℝ) * (x 2 * x 3) + (2 / 3 : ℝ) * (x 2 * x 5) +
-        (1 / 3 : ℝ) * (x 2 * x 6) + x 5 * x 6) ^ 2 +
-      (2 / 3 : ℝ) * (x 2 * x 3 + (1 / 2 : ℝ) * (x 2 * x 5) + x 2 * x 6) ^ 2 +
-      (1 / 2 : ℝ) * (x 2 * x 5) ^ 2 :=
-        fourSquares_nonneg
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 1 * x 3 + (1 / 2 : ℝ) * (x 1 * x 4) + (1 / 2 : ℝ) * (x 1 * x 6) +
-        (1 / 2 : ℝ) * (x 2 * x 3) + (1 / 2 : ℝ) * (x 2 * x 4) + (1 / 2 : ℝ) * (x 4 * x 6)) ^ 2 +
-      (3 / 4 : ℝ) * (x 1 * x 4 + x 1 * x 6 + (-1 / 3 : ℝ) * (x 2 * x 3) +
-        (1 / 3 : ℝ) * (x 2 * x 4) + (2 / 3 : ℝ) * (x 2 * x 6) + x 4 * x 6) ^ 2 +
-      (2 / 3 : ℝ) * (x 2 * x 3 + (1 / 2 : ℝ) * (x 2 * x 4) + x 2 * x 6) ^ 2 +
-      (1 / 2 : ℝ) * (x 2 * x 4) ^ 2 :=
-        fourSquares_nonneg
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 1 * x 3 + (1 / 2 : ℝ) * (x 1 * x 5) + x 2 * x 3 + (1 / 2 : ℝ) * (x 2 * x 4) +
-        (1 / 2 : ℝ) * (x 2 * x 5) + x 3 * x 4 + x 3 * x 5 + x 4 * x 5) ^ 2 +
-      (3 / 4 : ℝ) * (x 1 * x 5 + (-1 / 3 : ℝ) * (x 2 * x 4) + (1 / 3 : ℝ) * (x 2 * x 5)) ^ 2 +
-      (2 / 3 : ℝ) * (x 2 * x 4 + (1 / 2 : ℝ) * (x 2 * x 5)) ^ 2 +
-      (1 / 2 : ℝ) * (x 2 * x 5) ^ 2 :=
-        fourSquares_nonneg
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 0 * x 4 + x 0 * x 3 + x 0 * x 5 + x 0 * x 6 + (1 / 2 : ℝ) * (x 4 * x 3) +
-        (1 / 2 : ℝ) * (x 4 * x 5) + (1 / 2 : ℝ) * (x 3 * x 5) + x 3 * x 6 +
-        (1 / 2 : ℝ) * (x 5 * x 6)) ^ 2 +
-      (3 / 4 : ℝ) * (x 4 * x 3 + x 4 * x 5 + x 3 * x 5 + (1 / 3 : ℝ) * (x 5 * x 6)) ^ 2 +
-      (2 / 3 : ℝ) * (x 5 * x 6) ^ 2 :=
-        threeSquares_nonneg
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 0 * x 4 + (1 / 2 : ℝ) * (x 0 * x 5) + (1 / 2 : ℝ) * (x 2 * x 4) +
-        (-1 / 2 : ℝ) * (x 2 * x 6) + (-1 / 2 : ℝ) * (x 5 * x 6)) ^ 2 +
-      (3 / 4 : ℝ) * (x 0 * x 5 + (1 / 3 : ℝ) * (x 2 * x 4) + (2 / 3 : ℝ) * (x 2 * x 5) +
-        (1 / 3 : ℝ) * (x 2 * x 6) + x 5 * x 6) ^ 2 +
-      (2 / 3 : ℝ) * (x 2 * x 4 + (1 / 2 : ℝ) * (x 2 * x 5) + x 2 * x 6) ^ 2 +
-      (1 / 2 : ℝ) * (x 2 * x 5) ^ 2 :=
-        fourSquares_nonneg
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 0 * x 3 + (1 / 2 : ℝ) * (x 0 * x 5) + x 0 * x 6 + (1 / 2 : ℝ) * (x 2 * x 3) +
-        (1 / 2 : ℝ) * (x 2 * x 5) + x 2 * x 6 + x 3 * x 6 + x 5 * x 6) ^ 2 +
-      (3 / 4 : ℝ) * (x 0 * x 5 + (-1 / 3 : ℝ) * (x 2 * x 3) + (1 / 3 : ℝ) * (x 2 * x 5)) ^ 2 +
-      (2 / 3 : ℝ) * (x 2 * x 3 + (1 / 2 : ℝ) * (x 2 * x 5)) ^ 2 +
-      (1 / 2 : ℝ) * (x 2 * x 5) ^ 2 :=
-        fourSquares_nonneg
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 0 * x 4 + (1 / 2 : ℝ) * (x 0 * x 3) + (1 / 2 : ℝ) * (x 0 * x 6) +
-        (1 / 2 : ℝ) * (x 2 * x 4) + (1 / 2 : ℝ) * (x 2 * x 3) + (1 / 2 : ℝ) * (x 3 * x 6)) ^ 2 +
-      (3 / 4 : ℝ) * (x 0 * x 3 + x 0 * x 6 + (-1 / 3 : ℝ) * (x 2 * x 4) +
-        (1 / 3 : ℝ) * (x 2 * x 3) + (2 / 3 : ℝ) * (x 2 * x 6) + x 3 * x 6) ^ 2 +
-      (2 / 3 : ℝ) * (x 2 * x 4 + (1 / 2 : ℝ) * (x 2 * x 3) + x 2 * x 6) ^ 2 +
-      (1 / 2 : ℝ) * (x 2 * x 3) ^ 2 :=
-        fourSquares_nonneg
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 0 * x 4 + (1 / 2 : ℝ) * (x 0 * x 5) + x 2 * x 4 + (1 / 2 : ℝ) * (x 2 * x 3) +
-        (1 / 2 : ℝ) * (x 2 * x 5) + x 4 * x 3 + x 4 * x 5 + x 3 * x 5) ^ 2 +
-      (3 / 4 : ℝ) * (x 0 * x 5 + (-1 / 3 : ℝ) * (x 2 * x 3) + (1 / 3 : ℝ) * (x 2 * x 5)) ^ 2 +
-      (2 / 3 : ℝ) * (x 2 * x 3 + (1 / 2 : ℝ) * (x 2 * x 5)) ^ 2 +
-      (1 / 2 : ℝ) * (x 2 * x 5) ^ 2 :=
-        fourSquares_nonneg
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 4 * x 0 + (1 / 2 : ℝ) * (x 4 * x 1) + (1 / 2 : ℝ) * (x 4 * x 6) +
-        (1 / 2 : ℝ) * (x 5 * x 0) + (1 / 2 : ℝ) * (x 5 * x 1) + (1 / 2 : ℝ) * (x 1 * x 6)) ^ 2 +
-      (3 / 4 : ℝ) * (x 4 * x 1 + x 4 * x 6 + (-1 / 3 : ℝ) * (x 5 * x 0) +
-        (1 / 3 : ℝ) * (x 5 * x 1) + (2 / 3 : ℝ) * (x 5 * x 6) + x 1 * x 6) ^ 2 +
-      (2 / 3 : ℝ) * (x 5 * x 0 + (1 / 2 : ℝ) * (x 5 * x 1) + x 5 * x 6) ^ 2 +
-      (1 / 2 : ℝ) * (x 5 * x 1) ^ 2 :=
-        fourSquares_nonneg
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 3 * x 1 + (1 / 2 : ℝ) * (x 3 * x 0) + (1 / 2 : ℝ) * (x 3 * x 6) +
-        (1 / 2 : ℝ) * (x 5 * x 1) + (1 / 2 : ℝ) * (x 5 * x 0) + (1 / 2 : ℝ) * (x 0 * x 6)) ^ 2 +
-      (3 / 4 : ℝ) * (x 3 * x 0 + x 3 * x 6 + (-1 / 3 : ℝ) * (x 5 * x 1) +
-        (1 / 3 : ℝ) * (x 5 * x 0) + (2 / 3 : ℝ) * (x 5 * x 6) + x 0 * x 6) ^ 2 +
-      (2 / 3 : ℝ) * (x 5 * x 1 + (1 / 2 : ℝ) * (x 5 * x 0) + x 5 * x 6) ^ 2 +
-      (1 / 2 : ℝ) * (x 5 * x 0) ^ 2 :=
-        fourSquares_nonneg
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 0 * x 3 + (1 / 2 : ℝ) * (x 0 * x 4) + x 0 * x 6 + (1 / 2 : ℝ) * (x 1 * x 3) +
-        (1 / 2 : ℝ) * (x 1 * x 4) + (1 / 2 : ℝ) * (x 1 * x 6) + x 3 * x 6 +
-        (1 / 2 : ℝ) * (x 4 * x 6)) ^ 2 +
-      (3 / 4 : ℝ) * (x 0 * x 4 + (-1 / 3 : ℝ) * (x 1 * x 3) + (1 / 3 : ℝ) * (x 1 * x 4) +
-        (1 / 3 : ℝ) * (x 1 * x 6) + (1 / 3 : ℝ) * (x 4 * x 6)) ^ 2 +
-      (2 / 3 : ℝ) * (x 1 * x 3 + (1 / 2 : ℝ) * (x 1 * x 4) + (1 / 2 : ℝ) * (x 1 * x 6) +
-        (1 / 2 : ℝ) * (x 4 * x 6)) ^ 2 +
-      (1 / 2 : ℝ) * (x 1 * x 4 + x 1 * x 6 +
-        x 4 * x 6) ^ 2 :=
-        fourSquares_nonneg
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 0 * x 4 + (1 / 2 : ℝ) * (x 0 * x 5) + (-1 / 2 : ℝ) * (x 1 * x 3) +
-        (1 / 2 : ℝ) * (x 3 * x 4) + (1 / 2 : ℝ) * (x 3 * x 5) + (1 / 2 : ℝ) * (x 4 * x 5)) ^ 2 +
-      (3 / 4 : ℝ) * (x 0 * x 5 + (1 / 3 : ℝ) * (x 1 * x 3) + (2 / 3 : ℝ) * (x 1 * x 5) +
-        (1 / 3 : ℝ) * (x 3 * x 4) + (1 / 3 : ℝ) * (x 3 * x 5) + (1 / 3 : ℝ) * (x 4 * x 5)) ^ 2 +
-      (2 / 3 : ℝ) * (x 1 * x 3 + (1 / 2 : ℝ) * (x 1 * x 5) + x 3 * x 4 + x 3 * x 5 +
-        x 4 * x 5) ^ 2 +
-      (1 / 2 : ℝ) * (x 1 * x 5) ^ 2 :=
-        fourSquares_nonneg
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 5 * x 0 + x 5 * x 1 + x 5 * x 2 + x 5 * x 6 + (1 / 2 : ℝ) * (x 0 * x 1) +
-        (1 / 2 : ℝ) * (x 0 * x 2) + (1 / 2 : ℝ) * (x 1 * x 2) + (1 / 2 : ℝ) * (x 2 * x 6)) ^ 2 +
-      (3 / 4 : ℝ) * (x 0 * x 1 + x 0 * x 2 + x 1 * x 2 + (1 / 3 : ℝ) * (x 2 * x 6)) ^ 2 +
-      (2 / 3 : ℝ) * (x 2 * x 6) ^ 2 :=
-        threeSquares_nonneg
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 4 * x 0 + x 4 * x 1 + x 4 * x 2 + x 4 * x 6 + (1 / 2 : ℝ) * (x 0 * x 1) +
-        (1 / 2 : ℝ) * (x 0 * x 2) + (1 / 2 : ℝ) * (x 1 * x 2) + x 1 * x 6 +
-        (1 / 2 : ℝ) * (x 2 * x 6)) ^ 2 +
-      (3 / 4 : ℝ) * (x 0 * x 1 + x 0 * x 2 + x 1 * x 2 + (1 / 3 : ℝ) * (x 2 * x 6)) ^ 2 +
-      (2 / 3 : ℝ) * (x 2 * x 6) ^ 2 :=
-        threeSquares_nonneg
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 4 * x 0 + (1 / 2 : ℝ) * (x 4 * x 2) + x 5 * x 0 + (1 / 2 : ℝ) * (x 5 * x 1) +
-        (1 / 2 : ℝ) * (x 5 * x 2) + x 0 * x 1 + x 0 * x 2 + x 1 * x 2) ^ 2 +
-      (3 / 4 : ℝ) * (x 4 * x 2 + (-1 / 3 : ℝ) * (x 5 * x 1) + (1 / 3 : ℝ) * (x 5 * x 2)) ^ 2 +
-      (2 / 3 : ℝ) * (x 5 * x 1 + (1 / 2 : ℝ) * (x 5 * x 2)) ^ 2 +
-      (1 / 2 : ℝ) * (x 5 * x 2) ^ 2 :=
-        fourSquares_nonneg
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 3 * x 1 + x 3 * x 0 + x 3 * x 2 + x 3 * x 6 + (1 / 2 : ℝ) * (x 1 * x 0) +
-        (1 / 2 : ℝ) * (x 1 * x 2) + (1 / 2 : ℝ) * (x 0 * x 2) + x 0 * x 6 +
-        (1 / 2 : ℝ) * (x 2 * x 6)) ^ 2 +
-      (3 / 4 : ℝ) * (x 1 * x 0 + x 1 * x 2 + x 0 * x 2 + (1 / 3 : ℝ) * (x 2 * x 6)) ^ 2 +
-      (2 / 3 : ℝ) * (x 2 * x 6) ^ 2 :=
-        threeSquares_nonneg
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 3 * x 1 + (1 / 2 : ℝ) * (x 3 * x 2) + x 5 * x 1 + (1 / 2 : ℝ) * (x 5 * x 0) +
-        (1 / 2 : ℝ) * (x 5 * x 2) + x 1 * x 0 + x 1 * x 2 + x 0 * x 2) ^ 2 +
-      (3 / 4 : ℝ) * (x 3 * x 2 + (-1 / 3 : ℝ) * (x 5 * x 0) + (1 / 3 : ℝ) * (x 5 * x 2)) ^ 2 +
-      (2 / 3 : ℝ) * (x 5 * x 0 + (1 / 2 : ℝ) * (x 5 * x 2)) ^ 2 +
-      (1 / 2 : ℝ) * (x 5 * x 2) ^ 2 :=
-        fourSquares_nonneg
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
-  · calc
-      0 ≤ (x 3 * x 1 + (1 / 2 : ℝ) * (x 3 * x 2) + (-1 / 2 : ℝ) * (x 4 * x 0) +
-        (1 / 2 : ℝ) * (x 0 * x 1) + (1 / 2 : ℝ) * (x 0 * x 2) + (1 / 2 : ℝ) * (x 1 * x 2)) ^ 2 +
-      (3 / 4 : ℝ) * (x 3 * x 2 + (1 / 3 : ℝ) * (x 4 * x 0) + (2 / 3 : ℝ) * (x 4 * x 2) +
-        (1 / 3 : ℝ) * (x 0 * x 1) + (1 / 3 : ℝ) * (x 0 * x 2) + (1 / 3 : ℝ) * (x 1 * x 2)) ^ 2 +
-      (2 / 3 : ℝ) * (x 4 * x 0 + (1 / 2 : ℝ) * (x 4 * x 2) + x 0 * x 1 + x 0 * x 2 +
-        x 1 * x 2) ^ 2 +
-      (1 / 2 : ℝ) * (x 4 * x 2) ^ 2 :=
-        fourSquares_nonneg
-      _ = _ := by
-        norm_num [rayleigh, basisValue, pairs, Function.update]
-        ring
+  all_goals norm_num [rayleigh, basisValue, pairs, Function.update, -sub_nonneg]
+  · refine (sameTriple (x 2) (x 3) (x 4) (x 5) (x 6) 0).trans_eq ?_; ring
+  · refine (sameTriple (x 1) (x 3) (x 4) (x 5) (x 6) (x 4 * x 6)).trans_eq ?_; ring
+  · refine (matched (x 1) (x 2) (x 4) (x 5) (x 6)).trans_eq ?_; ring
+  · refine (unmatched (x 1) (x 2) (x 3) (x 5) (x 6)).trans_eq ?_; ring
+  · refine (crossRelaxed (x 1) (x 2) (x 3) (x 4) (x 6)).trans_eq ?_; ring
+  · refine (withPrivate (x 1) (x 2) (x 3) (x 4) (x 5)).trans_eq ?_; ring
+  · refine (sameTriple (x 0) (x 4) (x 3) (x 5) (x 6) (x 3 * x 6)).trans_eq ?_; ring
+  · refine (unmatched (x 0) (x 2) (x 4) (x 5) (x 6)).trans_eq ?_; ring
+  · refine (matched (x 0) (x 2) (x 3) (x 5) (x 6)).trans_eq ?_; ring
+  · refine (crossRelaxed (x 0) (x 2) (x 4) (x 3) (x 6)).trans_eq ?_; ring
+  · refine (withPrivate (x 0) (x 2) (x 4) (x 3) (x 5)).trans_eq ?_; ring
+  · refine (crossRelaxed (x 4) (x 5) (x 0) (x 1) (x 6)).trans_eq ?_; ring
+  · refine (crossRelaxed (x 3) (x 5) (x 1) (x 0) (x 6)).trans_eq ?_; ring
+  · refine (relaxedPair (x 0) (x 1) (x 3) (x 4) (x 6)).trans_eq ?_; ring
+  · refine (relaxedPrivate (x 0) (x 1) (x 3) (x 4) (x 5)).trans_eq ?_; ring
+  · refine (sameTriple (x 5) (x 0) (x 1) (x 2) (x 6) 0).trans_eq ?_; ring
+  · refine (sameTriple (x 4) (x 0) (x 1) (x 2) (x 6) (x 1 * x 6)).trans_eq ?_; ring
+  · refine (withPrivate (x 4) (x 5) (x 0) (x 1) (x 2)).trans_eq ?_; ring
+  · refine (sameTriple (x 3) (x 1) (x 0) (x 2) (x 6) (x 0 * x 6)).trans_eq ?_; ring
+  · refine (withPrivate (x 3) (x 5) (x 1) (x 0) (x 2)).trans_eq ?_; ring
+  · refine (relaxedPrivate (x 3) (x 4) (x 0) (x 1) (x 2)).trans_eq ?_; ring
 
 end Certificates
 
