@@ -19,7 +19,7 @@ import Mathlib.LinearAlgebra.Matrix.Nondegenerate
 import Mathlib.Algebra.Group.ForwardDiff
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Data.Int.ModEq
+public import Mathlib.Data.Int.ModEq
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
@@ -674,8 +674,9 @@ end
 
 section
 
-/-- Lucas-balancing numbers `C_0 = 1`, `C_1 = 3`, `C_{n+2} = 6 C_{n+1} - C_n`. -/
-private abbrev cb (n : ℕ) : ℤ := lucasBalancingNum (n + 1)
+/-- The Lucas-balancing sequence with $C_0=1$ and $C_1=3$, given by
+`cb n = lucasBalancingNum (n + 1)` in the shifted indexing. -/
+public abbrev cb (n : ℕ) : ℤ := lucasBalancingNum (n + 1)
 
 private theorem step_B (n : ℕ) : balancingNum (n + 1) = 3 * balancingNum n + cb n ∧
     cb (n + 1) = 8 * balancingNum n + 3 * cb n := by
@@ -772,8 +773,9 @@ private theorem no_shift (j a : ℕ)
   have : (0 : ℤ) < 2 ^ j := by positivity
   rw [pow_succ] at h4; linarith
 
-/-- Balancing numbers are injective modulo powers of two. -/
-private theorem inj_mod (j : ℕ) : ∀ k l : ℕ, balancingNum k ≡ balancingNum l [ZMOD 2 ^ j] →
+/-- For any natural $j$, if $B_k$ and $B_l$ are congruent modulo $2^j$, then their
+natural indices $k$ and $l$ are congruent modulo $2^j$. -/
+public theorem inj_mod (j : ℕ) : ∀ k l : ℕ, balancingNum k ≡ balancingNum l [ZMOD 2 ^ j] →
     k ≡ l [MOD 2 ^ j] := by
   induction j with
   | zero => intro k l _; simp [Nat.ModEq, Nat.mod_one]
@@ -824,8 +826,10 @@ private theorem inj_mod (j : ℕ) : ∀ k l : ℕ, balancingNum k ≡ balancingN
     rw [ha, hb] at key
     exact key
 
-/-- `(B_n, C_n)` modulo `M` by doubling, with at most `fuel` halvings. -/
-private def bcMod (M : ℤ) : ℕ → ℕ → ℤ × ℤ
+/-- `bcMod M f n` starts from $(0,1)$ and uses up to $f$ binary digits of $n$, keeping
+the low digits if $n \ge 2^f$. Each doubling and optional increment reduces the pair
+of balancing and Lucas-balancing values modulo $M$. -/
+@[expose] public def bcMod (M : ℤ) : ℕ → ℕ → ℤ × ℤ
   | 0, _ => (0, 1)
   | f + 1, n =>
     if n = 0 then (0, 1) else
@@ -835,7 +839,9 @@ private def bcMod (M : ℤ) : ℕ → ℕ → ℤ × ℤ
       let c2 := (c * c + 8 * b * b) % M
       if n % 2 = 1 then ((3 * b2 + c2) % M, (8 * b2 + 3 * c2) % M) else (b2, c2)
 
-private theorem bcMod_spec (M : ℤ) : ∀ f n, n < 2 ^ f →
+/-- For every integer modulus $M$ and natural numbers $f,n$ with $n < 2^f$, the
+components of `bcMod M f n` are congruent modulo $M$ to $B_n$ and `cb n`, respectively. -/
+public theorem bcMod_spec (M : ℤ) : ∀ f n, n < 2 ^ f →
     (bcMod M f n).1 ≡ balancingNum n [ZMOD M] ∧ (bcMod M f n).2 ≡ cb n [ZMOD M] := by
   intro f
   induction f with

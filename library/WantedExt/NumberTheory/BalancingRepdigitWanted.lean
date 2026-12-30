@@ -11,6 +11,7 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.BalancingRepdigit
 public import MathlibExt.NumberTheory.BalancingRepdigitBalancingNumConcatTwoRepdigits
+public import MathlibExt.NumberTheory.BalancingRepdigitBalancingNumRepdigitDiff
 public import MathlibExt.NumberTheory.BalancingRepdigitLucasBalancingNumRepdigitDiff
 
 namespace MetaMathlibExt
@@ -27,19 +28,6 @@ Repdigits*, INTEGERS 25 (2025), Article A15, Lemma 6 (`integers-2025-A15-lem-6`)
 public theorem_wanted lucasBalancingNum_concatThreeRepdigits (k : ℕ)
     (h : IsConcatThreeRepdigits (lucasBalancingNum k).toNat) :
     lucasBalancingNum k = 3363
-
-/-- **Balancing numbers that are differences of two repdigits.** Let $k \ge 2$ be a natural
-number. If the balancing number $B_k$ is a difference of two repdigits, then $B_k = 6$ or
-$B_k = 35$.
-
-The hypothesis $k \ge 2$ excludes $B_0 = 0 = 1 - 1$ and $B_1 = 1 = 2 - 1$, which are also
-differences of two repdigits.
-
-Source: Mohapatra, Bhoi and Panda, *Balancing and Lucas-Balancing Numbers as the Difference of Two
-Repdigits*, INTEGERS 25 (2025), Article A15, Theorem 2 (`integers-2025-A15-thm-2`). -/
-public theorem_wanted balancingNum_repdigitDiff (k : ℕ) (hk : 2 ≤ k)
-    (h : IsRepdigitDiff (balancingNum k).toNat) :
-    balancingNum k = 6 ∨ balancingNum k = 35
 
 end
 
