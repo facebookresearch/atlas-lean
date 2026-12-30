@@ -8,7 +8,7 @@ $$
 
 If this set is not measurable, $D^m$ stands for its outer measure. So $A$ is an [agnostic PAC learner](../agnostic-pac-learning/is-agnostic-paclearner-for.md) for $C$ with accuracy $\varepsilon$ and confidence $\delta$.
 
-That every sample has an empirical risk minimizer is an assumption. Without this assumption one uses [approximate minimizers](approximate-erm-under-uniform-convergence.md).
+That every sample has an empirical risk minimizer is an assumption. Without this assumption one uses [approximate minimizers](agnostic-pac-learning-by-approximate-erm.md).
 
 ## Sources
 
