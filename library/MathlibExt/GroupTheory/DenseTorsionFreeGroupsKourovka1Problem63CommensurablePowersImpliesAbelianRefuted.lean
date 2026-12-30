@@ -61,9 +61,15 @@ instance instNormalK (R : Table) : (K R).Normal := by unfold K; infer_instance
 abbrev E (R : Table) := W ⧸ K R
 def q (R : Table) : W →* E R := QuotientGroup.mk' (K R)
 
-def Handles (R : Table) (w : F) : Prop :=
-  ∃ a n, (a, n) ∈ R ∧ ∃ j : ℤ, w / a ^ j ∈
-    Subgroup.normalClosure {v : F | ∃ b m, (b, m) ∈ R ∧ v = b ^ m}
+def N (R : Table) := Subgroup.normalClosure {v : F | ∃ b m, (b, m) ∈ R ∧ v = b ^ m}
+instance instNormalN (R : Table) : (N R).Normal := by unfold N; infer_instance
+
+theorem N_mono {R T : Table} (h : R ⊆ T) : N R ≤ N T := by
+  apply Subgroup.normalClosure_mono
+  rintro _ ⟨b, m, hb, rfl⟩
+  exact ⟨b, m, h hb, rfl⟩
+
+def Handles (R : Table) (w : F) : Prop := ∃ a n, (a, n) ∈ R ∧ ∃ j : ℤ, w / a ^ j ∈ N R
 
 def Covers (R : Table) : Prop := ∀ w, Handles R w
 
@@ -71,9 +77,7 @@ def Valid (R : Table) : Prop := ∀ a n, (a, n) ∈ R → 3 ∣ n ∧ 0 < n
 
 theorem Handles.mono {R T : Table} {w : F} (h : Handles R w) (sub : R ⊆ T) : Handles T w := by
   obtain ⟨a, n, ha, j, hj⟩ := h
-  refine ⟨a, n, sub ha, j, Subgroup.normalClosure_mono ?_ hj⟩
-  rintro _ ⟨b, m, hb, rfl⟩
-  exact ⟨b, m, sub hb, rfl⟩
+  exact ⟨a, n, sub ha, j, N_mono sub hj⟩
 
 def Balanced (R : Table) : Prop := ∀ k : ℤ, z ^ k ∈ K R → k = 0
 
@@ -100,53 +104,63 @@ structure Peak {G : Type} [Group G] (c : G) (S : Set G) where
     y = z ∨ ∃ t, edge y t ∧ edge t z ∧ ht t < ht x
 
 namespace Peak
-variable {G : Type} [Group G] {c : G} {S : Set G} (d : Peak c S)
+variable {G : Type} [Group G] {c : G} {S : Set G} (d : Peak c S) (r : G)
 
-inductive Down : G → Prop where
-  | root : Down 1
-  | cons {x y : G} : d.edge x y → d.ht y < d.ht x → Down y → Down x
+inductive Leads : G → Prop where
+  | done : Leads r
+  | step {x y : G} : d.edge x y → d.ht y < d.ht x → Leads y → Leads x
 
-theorem root_zero : d.ht 1 = 0 := by simpa using d.zero 0
+def Sink (x : G) := ∀ y, d.edge x y → d.ht x < d.ht y
 
-theorem low {x : G} (h : d.Down x) (hz : d.ht x = 0) : x = 1 := by
-  cases h with
-  | root => rfl
-  | cons _ hlt _ => omega
-
-theorem edge_down (n : ℕ) : ∀ {x y : G}, d.ht x < n → d.ht y < n →
-    d.edge x y → d.Down x → d.Down y := by
+variable (hr : d.Sink r)
+include hr in
+theorem lateral (n : ℕ) : ∀ {x y : G}, d.ht x < n → d.ht y < n →
+    d.edge x y → d.Leads r x → d.Leads r y := by
   induction n with
   | zero => intro x y hx; omega
   | succ n ih =>
     intro x y hx hy hxy h
     rcases lt_or_gt_of_ne (d.strict hxy) with hlt | hlt
-    · exact Down.cons (d.symm hxy) hlt h
+    · exact Leads.step (d.symm hxy) hlt h
     cases h with
-    | root => rw [d.root_zero] at hlt; omega
-    | @cons _ z hxz hz hd =>
+    | done => exact (hlt.not_gt (hr _ hxy)).elim
+    | @step _ z hxz hz hd =>
       rcases d.peak hxz hxy hz hlt with rfl | ⟨t, hzt, hty, ht⟩
       · exact hd
       · exact ih (by omega) (by omega) hty (ih (by omega) (by omega) hzt hd)
 
-theorem down_of_mem {w : G} (hk : w ∈ Subgroup.normalClosure S) : d.Down w := by
-  have aux : ∀ w ∈ Subgroup.normalClosure S, ∀ x, d.Down x ↔ d.Down (w * x) := by
+include hr in
+theorem leads_of_mem {x : G} (hk : x / r ∈ Subgroup.normalClosure S) : d.Leads r x := by
+  have aux : ∀ w ∈ Subgroup.normalClosure S, ∀ z, d.Leads r z ↔ d.Leads r (w * z) := by
     intro w hw
     induction hw using Subgroup.closure_induction with
     | mem w hw =>
       obtain ⟨a, ha, hc⟩ := Group.mem_conjugatesOfSet_iff.mp hw
       obtain ⟨g, rfl⟩ := isConj_iff.mp hc
-      intro x
-      have h := d.adjacent a ha g x
-      exact ⟨d.edge_down (d.ht x + d.ht (g * a * g⁻¹ * x) + 1) (by omega) (by omega) h,
-        d.edge_down (d.ht x + d.ht (g * a * g⁻¹ * x) + 1) (by omega) (by omega) (d.symm h)⟩
+      intro z
+      have h := d.adjacent a ha g z
+      exact ⟨d.lateral r hr (d.ht z + d.ht (g * a * g⁻¹ * z) + 1) (by omega) (by omega) h,
+        d.lateral r hr (d.ht z + d.ht (g * a * g⁻¹ * z) + 1) (by omega) (by omega) (d.symm h)⟩
     | one => simp
-    | mul a b _ _ ia ib => intro x; rw [mul_assoc]; exact (ib x).trans (ia _)
-    | inv a _ ia => intro x; simpa using (ia (a⁻¹ * x)).symm
-  simpa using (aux _ hk 1).mp Down.root
+    | mul a b _ _ ia ib => intro z; rw [mul_assoc]; exact (ib z).trans (ia _)
+    | inv a _ ia => intro z; simpa using (ia (a⁻¹ * z)).symm
+  simpa using (aux _ hk r).mp Leads.done
+
+include hr in
+theorem unique_sink {x : G} (hx : d.Sink x) (hk : x / r ∈ Subgroup.normalClosure S) : x = r := by
+  cases d.leads_of_mem r hr hk with
+  | done => rfl
+  | step he hl _ => exact (hl.not_gt (hx _ he)).elim
+
+theorem sink_zpow (k : ℤ) : d.Sink (c ^ k) := by
+  intro y h
+  have := d.strict h; have := d.zero k; omega
+
+theorem sink_one : d.Sink 1 := by simpa using d.sink_zpow 0
 
 include d in
 theorem no_collapse {k : ℤ} (hk : c ^ k ∈ Subgroup.normalClosure S) : c ^ k = 1 :=
-  d.low (d.down_of_mem hk) (d.zero k)
+  d.unique_sink 1 d.sink_one (d.sink_zpow k) (by simpa using hk)
 
 end Peak
 
@@ -483,19 +497,24 @@ theorem nn (x y : X) : 0 ≤ D.dist x y := by simpa using D.sum_le x y ∅
 theorem swap (x y : X) : D.dist x y = D.dist y x := by
   unfold dist; simp_rw [D.cost_swap x y]
 
+-- Of two points off axis `i` whose projections to it are more than `4 * D.m` apart, one lies off
+-- the axis `k ≠ i` and projects to it as axis `i` does.
+theorem one_sided (x y : X) (i k : I) (h : k ≠ i) (hx : x ≠ D.v i) (hy : y ≠ D.v i)
+    (large : 4 * D.m < |D.p i y - D.p i x|) :
+    x ≠ D.v k ∧ D.p k x = D.p k (D.v i) ∨ y ≠ D.v k ∧ D.p k y = D.p k (D.v i) := by
+  have hm := D.pos
+  by_cases he : D.m < |D.p i x - D.p i (D.v k)|
+  · exact .inl ⟨by rintro rfl; simp at he; omega, D.shadow i k h.symm x hx he⟩
+  · have ht : D.m < |D.p i y - D.p i (D.v k)| := by
+      simp only [Int.abs_eq_natAbs] at large he ⊢; omega
+    exact .inr ⟨by rintro rfl; simp at ht; omega, D.shadow i k h.symm y hy ht⟩
+
 theorem segment (x y : X) (i k : I) (h : k ≠ i) (hx : x ≠ D.v i) (hy : y ≠ D.v i)
     (large : 4 * D.m < |D.p i y - D.p i x|) :
     D.cost x y k = D.cost x (D.v i) k + D.cost (D.v i) y k := by
   classical
   have hv := D.inj.ne h.symm
-  by_cases he : D.m < |D.p i x - D.p i (D.v k)|
-  · have hp := D.shadow i k h.symm x hx he
-    have hn : x ≠ D.v k := by rintro rfl; have := D.pos; simp at he; omega
-    simp [cost, hn, hv, hp, D.pos.le]
-  · have ht : D.m < |D.p i y - D.p i (D.v k)| := by
-      simp only [Int.abs_eq_natAbs] at large he ⊢; omega
-    have hp := D.shadow i k h.symm y hy ht
-    have hn : y ≠ D.v k := by rintro rfl; have := D.pos; simp at ht; omega
+  rcases D.one_sided x y i k h hx hy large with ⟨hn, hp⟩ | ⟨hn, hp⟩ <;>
     simp [cost, hn, hv, hp, D.pos.le]
 
 theorem exact_split (x y : X) (i : I) (hx : x ≠ D.v i) (hy : y ≠ D.v i)
@@ -1063,6 +1082,22 @@ def frame : CoarseFrame b where
 
 end Gate
 
+-- Suppose that `L` satisfies the four-point inequality with constant `c > 0`, that `L (b ^ i)` is
+-- within `c` of `|i|` for every `i`, and that `g` is shortest among the elements `b ^ i * g`.
+-- Then `b ^ i * g` is longer than `g` by at least `|i| - 12 * c`.
+theorem orbit_growth {L : B → ℤ} {c : ℤ} (pos : 0 < c)
+    (four : ∀ x y z, L (x * y) + L (y * z) ≤ max (L x + L z) (L (x * y * z) + L y) + c)
+    {b g : B} (h : ∀ i : ℤ, |i| - c ≤ L (b ^ i) ∧ L (b ^ i) ≤ |i| + c)
+    (hm : ∀ i : ℤ, L g ≤ L (b ^ i * g)) (i : ℤ) : L g + |i| - 12 * c ≤ L (b ^ i * g) := by
+  by_cases hs : |i| ≤ 8*c
+  · have := hm i; omega
+  let j := if i < 0 then -(5*c) else 5*c
+  have hj : |j| = 5*c ∧ |i-j| = |i| - 5*c := by
+    unfold j; simp only [Int.abs_eq_natAbs] at hs ⊢; split <;> omega
+  have h1 := four (b ^ (i-j)) (b ^ j) g
+  rw [← zpow_add, sub_add_cancel] at h1
+  have := h i; have := h (i-j); have := h j; have := hm j; omega
+
 /-- Length in the ordinary quotient, with a malnormal cyclic subgroup whose
 orbit, on a suitable scale, is a rough geodesic. The four-point inequality is
 written for the four points `1`, `x`, `x*y`, `x*y*z`. -/
@@ -1091,18 +1126,8 @@ theorem min_inv {g : B} (h : D.minimal g) : D.minimal g⁻¹ := by
   simpa [mul_assoc] using this
 
 theorem left_min {g : B} (h : D.minimal g) (i : ℤ) :
-    D.L g + |i| - 12*D.c ≤ D.L (b ^ i * g) := by
-  have hc := D.pos
-  have hm (j : ℤ) : D.L g ≤ D.L (b ^ j * g) := by simpa using h j 0
-  by_cases hs : |i| ≤ 8*D.c
-  · have := hm i; omega
-  let j := if i < 0 then -(5*D.c) else 5*D.c
-  have hj : |j| = 5*D.c ∧ |i-j| = |i| - 5*D.c := by
-    unfold j; simp only [Int.abs_eq_natAbs] at hs ⊢; split <;> omega
-  have h1 := D.four (b ^ (i-j)) (b ^ j) g
-  rw [← zpow_add, sub_add_cancel] at h1
-  have := D.lo i; have := D.hi (i-j); have := D.hi j; have := hm j
-  omega
+    D.L g + |i| - 12*D.c ≤ D.L (b ^ i * g) :=
+  orbit_growth D.pos D.four (fun j => ⟨D.lo j, D.hi j⟩) (fun j => by simpa using h j 0) i
 
 theorem right_min {g : B} (h : D.minimal g) (i : ℤ) :
     D.L g + |i| - 12*D.c ≤ D.L (g * b ^ i) := by
@@ -1115,6 +1140,10 @@ theorem far_min {g : B} (h : D.minimal g) (hg : 20 * D.c < D.L g) (i j : ℤ) :
   have := D.hi i; have := D.hi j
   have := D.four (b ^ i) g (b ^ j)
   have := D.pos; omega
+
+theorem backwards {g : B} (h : ¬ ∃ j : ℤ, g = b ^ j) : ¬ ∃ j : ℤ, g⁻¹ = b ^ j := by
+  rintro ⟨j, hj⟩
+  exact h ⟨-j, by rw [zpow_neg, ← hj, inv_inv]⟩
 
 theorem escape (g : B) (hg : ¬ ∃ k : ℤ, g = b ^ k) (C : ℤ) :
     ∃ r : ℤ, 0 < r ∧ ∀ i j : ℤ, r ≤ |i| → C < D.L (b ^ i * g * b ^ j) := by
@@ -1304,10 +1333,8 @@ theorem controlled : ∃ A : Gate b, D.Controlled A := by
     let d := p g⁻¹
     have h1 : p (b ^ a * g * b ^ d) = 0 := by
       rw [hright _ (by simpa using outside hg a 0), hshift]; unfold a; omega
-    have hinv : ¬ ∃ k : ℤ, g⁻¹ = b ^ k := by
-      rintro ⟨k, hk⟩; exact hg ⟨-k, by rw [zpow_neg, ← hk, inv_inv]⟩
     have h2 : p (b ^ a * g * b ^ d)⁻¹ = 0 := by
-      rw [mul_inv_rev, mul_inv_rev, ← zpow_neg, ← zpow_neg, hshift, hright _ hinv]
+      rw [mul_inv_rev, mul_inv_rev, ← zpow_neg, ← zpow_neg, hshift, hright _ (backwards hg)]
       unfold d; omega
     have ht := sep _ (b ^ a * x) (outside hg a d) h1 h2 (by
       rw [hshift]; unfold a; rw [neg_add_eq_sub]; omega)
@@ -1341,11 +1368,15 @@ variable {D : Line b} {A : Gate b} (h : D.Controlled A)
 
 include h
 
-theorem split_any (g x : B) (hx : A.m < (A.p x - A.p g).natAbs) :
-    D.L g + D.L x - 2*|A.p g| - 3*A.m ≤ D.L (g⁻¹ * x) := by
+theorem split_shift (g x : B) (hx : A.m < (A.p x - A.p g).natAbs) :
+    D.L (b ^ (-A.p g) * g) + D.L (b ^ (-A.p g) * x) - A.m ≤ D.L (g⁻¹ * x) := by
   have he := h.split (b ^ (-A.p g) * g) (b ^ (-A.p g) * x)
     (by rw [A.shift]; omega) (by rw [A.shift, neg_add_eq_sub]; exact hx)
-  rw [mul_inv_rev, mul_assoc, inv_mul_cancel_left] at he
+  rwa [mul_inv_rev, mul_assoc, inv_mul_cancel_left] at he
+
+theorem split_any (g x : B) (hx : A.m < (A.p x - A.p g).natAbs) :
+    D.L g + D.L x - 2*|A.p g| - 3*A.m ≤ D.L (g⁻¹ * x) := by
+  have he := h.split_shift g x hx
   have hl := (h.linear g (-A.p g)).1
   have hr := (h.linear x (-A.p g)).1
   simp only [Int.abs_eq_natAbs] at hl hr ⊢; omega
@@ -1355,25 +1386,29 @@ theorem gradient (x : B) : |A.p x| ≤ D.L x + A.m := by
   rw [neg_add_cancel, abs_zero] at hu
   have := D.nn (b ^ (-A.p x) * x); omega
 
+-- If the coordinates of `u` and `v` differ by more than `A.m`, then moving `v` by `b ^ k` changes
+-- its distance from `u` at most as it changes the difference of coordinates, up to `2 * A.m`.
+theorem glide (u v : B) (k : ℤ) (hv : A.m < (A.p v - A.p u).natAbs) : D.L (u⁻¹ * (b ^ k * v)) ≤
+    D.L (u⁻¹ * v) - |A.p v - A.p u| + |k + (A.p v - A.p u)| + 2 * A.m := by
+  let s := b ^ (-A.p u) * u
+  let t := b ^ (-A.p u) * v
+  have lo : D.L s + D.L t - A.m ≤ D.L (u⁻¹ * v) := h.split_shift u v hv
+  have hu := D.tri s⁻¹ (b ^ k * t)
+  have he := (h.linear t k).2
+  rw [show A.p t = A.p v - A.p u by unfold t; rw [A.shift]; omega] at he
+  have hs : s⁻¹ * (b ^ k * t) = u⁻¹ * (b ^ k * v) := by
+    unfold s t
+    rw [← mul_assoc (b ^ k), ← zpow_add, add_comm k, zpow_add]
+    simp [mul_assoc]
+  rw [D.inv, hs] at hu; omega
+
 theorem step_bound (n : ℕ) (hn : 10 * (A.m : ℤ) < n) (u v : B)
     (min : ∀ k : ℤ, (n : ℤ) ∣ k → D.L (u⁻¹ * v) ≤ D.L (u⁻¹ * (b ^ k * v))) :
     2 * |A.p v - A.p u| ≤ (n : ℤ) + 6 * A.m := by
   by_contra! bad
   let k : ℤ := if A.p v < A.p u then n else -(n : ℤ)
-  have hd : (n : ℤ) ∣ k := by unfold k; split <;> simp
-  let u' := b ^ (-A.p u) * u
-  let v' := b ^ (-A.p u) * v
-  have hu : A.p u' = 0 := by unfold u'; rw [A.shift]; omega
-  have hv : A.p v' = A.p v - A.p u := by unfold v'; rw [A.shift]; omega
-  have hb := h.split u' v' hu (by rw [hv]; rw [Int.abs_eq_natAbs] at bad; omega)
-  have hm : D.L (u'⁻¹ * v') ≤ D.L (u'⁻¹ * (b ^ k * v')) := by
-    have he : b ^ k * v' = b ^ (-A.p u) * (b ^ k * v) := by
-      unfold v'; rw [← mul_assoc, ← mul_assoc, ← zpow_add, ← zpow_add, add_comm k]
-    rw [he]; simpa [u', v', mul_assoc] using min k hd
-  have h1 := D.tri u'⁻¹ (b ^ k * v')
-  rw [D.inv] at h1
-  have h2 := (h.linear v' k).2
-  rw [hv] at h2
+  have h1 := min k (by unfold k; split <;> simp)
+  have h2 := h.glide u v k (by rw [Int.abs_eq_natAbs] at bad; omega)
   have h3 : |A.p v - A.p u| ≤ |k + (A.p v - A.p u)| + 2*A.m := by omega
   unfold k at h3
   split at h3 <;> simp only [Int.abs_eq_natAbs] at bad h3 <;> omega
@@ -1387,10 +1422,8 @@ theorem turn (a w : B) (k : ℤ) (ha : ¬ ∃ j : ℤ, a = b ^ j)
   have hu : A.p u = k + A.p w := A.shift k w
   have hu' : A.m < (A.p u - A.p a⁻¹).natAbs := by
     rw [hu, h2, sub_zero]; rw [Int.abs_eq_natAbs] at hq; omega
-  have hi : ¬ ∃ l : ℤ, a⁻¹ = b ^ l := by
-    rintro ⟨l, he⟩; exact ha ⟨-l, by rw [zpow_neg, ← he, inv_inv]⟩
   have hv : (A.p v).natAbs ≤ A.m := by
-    have := A.separate _ hi u hu'
+    have := A.separate _ (backwards ha) u hu'
     rwa [inv_inv, h1, sub_zero] at this
   have he := h.split a⁻¹ u h2 (by simpa [h2] using hu')
   rw [inv_inv, D.inv] at he
@@ -1421,6 +1454,10 @@ theorem exists_shortest (q : B →* H) (x : B) :
   apply hmin
   refine ⟨v, g*u, ?_, rfl⟩
   rw [hv, map_mul, map_mul, h]; simp [mul_assoc]
+
+theorem period_dies {q : B →* H} {n : ℕ} (hk : q.ker = Subgroup.normalClosure {b ^ n}) :
+    q (b ^ n) = 1 :=
+  MonoidHom.mem_ker.mp (hk ▸ Subgroup.subset_normalClosure (Set.mem_singleton _))
 
 theorem kills {q : B →* H} {n : ℕ} (hq : q (b ^ n) = 1) {k : ℤ} (hk : (n : ℤ) ∣ k) :
     q (b ^ k) = 1 := by
@@ -1477,11 +1514,9 @@ theorem orbit {q : B →* H} {n : ℕ} (hq : q (b ^ n) = 1) (hn : 10 * (A.m : �
   have he : A.p a = 0 := by
     unfold a; rw [A.right _ (by simpa using outside hg (-A.p y) 0), A.shift]; omega
   have he' : A.p a⁻¹ = 0 := by
-    have hv : ¬ ∃ l : ℤ, y⁻¹ = b ^ l := by
-      rintro ⟨l, hl⟩; exact hg ⟨-l, by change y = _; rw [zpow_neg, ← hl, inv_inv]⟩
     unfold a
     rw [mul_inv_rev, mul_inv_rev (b ^ (-A.p y)) y, ← zpow_neg, ← zpow_neg,
-      A.shift, A.right _ hv]; omega
+      A.shift, A.right _ (backwards (g := y) hg)]; omega
   have hc : a * b ^ k = u * x * u⁻¹ := by
     unfold a k u y
     rw [mul_assoc _ (b ^ _), ← zpow_add, add_sub_cancel, mul_inv_rev, zpow_neg, inv_inv]
@@ -1609,19 +1644,22 @@ theorem remains_short (hi : A.Invariant) (n : ℕ) (hn : 30 * A.c < n) (g x : B)
     rw [e1, ← e3] at bad
     exact (not_lt_of_ge (hx h)) bad
 
+-- The height of `A` as a certificate for the single relator `b ^ n`, with `n` odd and large.
+def peak (n : ℕ) (hn : 30 * A.c < n) (ho : Odd n) : Peak (1 : B) {b ^ n} :=
+  liftHeight (MonoidHom.id B) (fun g h t => by change g = 1 at h; rw [h]; exact Commute.one_left t)
+    b 1 (b ^ n) rfl n rfl ((Commute.refl _).pow_right n) (A.height n hn ho) _
+    (by rintro _ rfl; exact ⟨1, by simp⟩)
+
 /-- A kernel element has a turn of size at least `n - O(1)`, not just `n/2`.
 Otherwise every descending move preserves the upper bound and leaves a nonzero turn. -/
 theorem short_kernel (hi : A.Invariant) (n : ℕ) (hn : 30 * A.c < n) (ho : Odd n)
     {x : B} (hx : x ∈ Subgroup.normalClosure {b ^ n}) (hs : A.Short n x) : x = 1 := by
-  let d : Peak (1 : B) {b ^ n} := liftHeight (MonoidHom.id B)
-    (fun g h t => by change g = 1 at h; rw [h]; exact Commute.one_left t)
-    b 1 (b ^ n) rfl n rfl ((Commute.refl _).pow_right n) (A.height n hn ho) _
-    (by rintro s hs; exact ⟨1, by simpa using (show s = b ^ n from hs)⟩)
-  have hd := d.down_of_mem hx
+  let d := A.peak n hn ho
+  have hd : d.Leads 1 x := d.leads_of_mem 1 d.sink_one (by simpa using hx)
   clear hx
   induction hd with
-  | root => rfl
-  | @cons x y he hlt _ ih =>
+  | done => rfl
+  | @step x y he hlt _ ih =>
     change near (b ^ n) x y at he
     obtain ⟨g, e, rfl⟩ := he
     change A.len (slide (b ^ n) g e * x) < A.len x at hlt
@@ -1672,13 +1710,15 @@ theorem short_if_angles {A : Gate b} (D : A.frame.P.Rigid) {n : ℕ}
   rw [hc]
   simp only [Int.abs_eq_natAbs] at he ⊢; omega
 
-theorem short_powers {L : Line b} {A : Gate b} (h : L.Controlled A)
-    (D : A.frame.P.Rigid) {H : Type} [Group H] {q : B →* H} {n : ℕ}
-    (hq : q (b ^ n) = 1) (hn : 3000 * A.m < n) (x : B) (hx : L.Shortest q x)
-    (hnc : ∀ g : B, ¬ ∃ j : ℤ, g * x * g⁻¹ = b ^ j) (i : ℕ) :
-    (A.frame.strong D).axes.Short n (x ^ i) := by
-  apply short_if_angles D hn
-  intro t; have := h.orbit hq (by omega) x hx t (hnc t) i; omega
+theorem kernel_test {A : Gate b} {H : Type} [Group H] {q : B →* H} {n : ℕ}
+    (hn : 3000 * A.m < n) (ho : Odd n)
+    (hk : q.ker = Subgroup.normalClosure {b ^ n}) {z : B} (hz : q z = 1)
+    (ht : ∀ g, 2 * |A.p (g * z) - A.p g| ≤ (n : ℤ) + n / 4 + 600 * A.m) : z = 1 := by
+  obtain ⟨D⟩ := A.frame.P.admits
+  have hm : z ∈ Subgroup.normalClosure {b ^ n} := hk ▸ MonoidHom.mem_ker.mpr hz
+  have hc : (A.frame.strong D).axes.c = 4 * (22 * (A.m : ℤ)) := rfl
+  exact Axes.short_kernel _ (A.frame.invariant D) n (by rw [hc]; omega) ho hm
+    (short_if_angles D hn z ht)
 
 /-- No new finite-order elements other than powers of the filled period, up to conjugacy. -/
 theorem torsion_lifts (L : Line b) : ∃ N : ℕ, ∀ n : ℕ, N < n → Odd n →
@@ -1686,34 +1726,23 @@ theorem torsion_lifts (L : Line b) : ∃ N : ℕ, ∀ n : ℕ, N < n → Odd n �
     ∀ x, IsOfFinOrder (q x) → ∃ y, IsConj (q x) (q y) ∧
       (IsOfFinOrder y ∨ ∃ j : ℤ, y = b ^ j) := by
   obtain ⟨A, h⟩ := L.controlled
-  obtain ⟨D⟩ := A.frame.P.admits
   refine ⟨3000 * A.m, ?_⟩
   intro n hn ho H inst q hker x hx
-  have hq : q (b ^ n) = 1 := MonoidHom.mem_ker.mp (by
-    rw [hker]; exact Subgroup.subset_normalClosure (Set.mem_singleton _))
   obtain ⟨y, hy, u, hu⟩ := L.exists_shortest q x
   have conj : IsConj (q x) (q y) := isConj_iff.mpr ⟨q u, by simp [hu]⟩
   by_cases hc : ∃ g : B, ∃ j : ℤ, g * y * g⁻¹ = b ^ j
   · obtain ⟨g, j, hj⟩ := hc
     exact ⟨_, conj.trans (isConj_iff.mpr ⟨q g, by rw [← hj]; simp⟩), Or.inr ⟨j, rfl⟩⟩
   refine ⟨y, conj, Or.inl ?_⟩
-  obtain ⟨i, hi, he⟩ := isOfFinOrder_iff_pow_eq_one.mp hx
-  have hmem : y ^ i ∈ Subgroup.normalClosure {b ^ n} := by
-    rw [← hker, MonoidHom.mem_ker, map_pow, hu, map_mul, map_mul, map_inv, conj_pow, he]
-    simp
-  have hd := short_powers h D hq hn y hy (not_exists.mp hc) i
-  have hb : (A.frame.strong D).axes.c = 4 * (22 * (A.m : ℤ)) := rfl
-  exact isOfFinOrder_iff_pow_eq_one.mpr ⟨i, hi,
-    Axes.short_kernel _ (A.frame.invariant D) n (by rw [hb]; omega) ho hmem hd⟩
+  obtain ⟨i, hi, he⟩ := isOfFinOrder_iff_pow_eq_one.mp (conj.isOfFinOrder hx)
+  refine isOfFinOrder_iff_pow_eq_one.mpr
+    ⟨i, hi, kernel_test hn ho hker (by rw [map_pow, he]) fun t => ?_⟩
+  have := h.orbit (period_dies hker) (by omega) y hy t (not_exists.mp hc t) i; omega
 
 end Line
 
 namespace Gate
 variable {b : B} (A : Gate b)
-
-theorem backwards {g : B} (h : ¬ ∃ j : ℤ, g = b ^ j) : ¬ ∃ j : ℤ, g⁻¹ = b ^ j := by
-  rintro ⟨j, hj⟩
-  exact h ⟨-j, by rw [zpow_neg, ← hj, inv_inv]⟩
 
 theorem branch {T : B} (hT : ¬ ∃ j : ℤ, T = b ^ j) (x : B) :
     (A.p (T*x) - A.p T).natAbs ≤ A.m ∨ (A.p x - A.p T⁻¹).natAbs ≤ A.m := by
@@ -1739,7 +1768,7 @@ theorem finite_turn {T : B} (hT : ¬ ∃ j : ℤ, T = b ^ j) (hf : IsOfFinOrder 
   obtain ⟨j,hj,he⟩ := isOfFinOrder_iff_pow_eq_one.mp hf
   by_contra! h
   have h1 := A.runaway hT h j hj
-  have h2 := A.runaway (backwards hT) (by rw [inv_inv]; omega) j hj
+  have h2 := A.runaway (Line.backwards hT) (by rw [inv_inv]; omega) j hj
   rw [he] at h1
   rw [inv_pow, he, inv_one] at h2
   omega
@@ -1758,7 +1787,7 @@ theorem conjugate_turn (L : Line b) (u : B) (hu : ¬ ∃ i : ℤ, u = b ^ i) (l 
   let T := u * b ^ l * u⁻¹
   have ht : ¬ ∃ j : ℤ, T = b ^ j := by
     rintro ⟨j, hj⟩
-    have e := L.mal _ (backwards hu) l (-j) (by
+    have e := L.mal _ (Line.backwards hu) l (-j) (by
       rw [zpow_neg, ← hj]; simp [T, mul_assoc])
     contradiction
   have hfar (r : ℤ) (hr : r ≠ 0) : A.m < (r * ((A.m+1 : ℕ) : ℤ)).natAbs := by
@@ -1790,24 +1819,14 @@ theorem no_finite_pow (D : Line b) {i : ℤ} (h : IsOfFinOrder (b ^ i)) : i = 0 
   rw [zpow_mul, zpow_natCast, he, one_mul] at eq
   exact (mul_eq_zero.mp (show i * (m : ℤ) = 0 by omega)).resolve_right (by omega)
 
-theorem kernel_test (hn : 3000 * A.m < n) (ho : Odd n)
-    (hk : q.ker = Subgroup.normalClosure {b ^ n}) {z : B} (hz : q z = 1)
-    (ht : ∀ g, 2 * |A.p (g * z) - A.p g| ≤ (n : ℤ) + n / 4 + 600 * A.m) : z = 1 := by
-  obtain ⟨D⟩ := A.frame.P.admits
-  have hm : z ∈ Subgroup.normalClosure {b ^ n} := hk ▸ MonoidHom.mem_ker.mpr hz
-  have hc : (A.frame.strong D).axes.c = 4 * (22 * (A.m : ℤ)) := rfl
-  exact Axes.short_kernel _ (A.frame.invariant D) n (by rw [hc]; omega) ho hm
-    (short_if_angles D hn z ht)
-
 namespace Controlled
 variable (h : L.Controlled A)
 include h
 
 theorem small_shift (u t : B) : (A.p (u*t) - A.p u).natAbs ≤ 3*(A.m : ℤ) + L.L t := by
   by_cases hg : A.m < (A.p (u*t) - A.p u).natAbs
-  · have ht := h.split (b ^ (-A.p u) * u) (b ^ (-A.p u) * (u*t))
-      (by rw [A.shift]; omega) (by rw [A.shift, neg_add_eq_sub]; exact hg)
-    rw [mul_inv_rev, mul_assoc, inv_mul_cancel_left, inv_mul_cancel_left] at ht
+  · have ht := h.split_shift u (u*t) hg
+    rw [inv_mul_cancel_left] at ht
     have hl := h.gradient (b ^ (-A.p u) * (u*t))
     rw [A.shift, neg_add_eq_sub, Int.abs_eq_natAbs] at hl
     have := L.nn (b ^ (-A.p u) * u); omega
@@ -1828,17 +1847,14 @@ theorem old_commutes (hn : 3000 * A.m < n) (ho : Odd n)
     (hs : 50 * L.L t ≤ n) (hc : Commute (q y) (q t)) : Commute y t := by
   by_cases ht : t = 1
   · rw [ht]; exact Commute.one_right _
-  have hq : q (b ^ n) = 1 := MonoidHom.mem_ker.mp (by
-    rw [hk]; exact Subgroup.subset_normalClosure (Set.mem_singleton _))
+  have hq := period_dies hk
   have he : q (y*t*y⁻¹*t⁻¹) = 1 := by simp [hc.eq]
   have hw : y*t*y⁻¹*t⁻¹ = 1 := by
     apply kernel_test hn ho hk he
     intro g
     let u := g*y
     let T := u*t*u⁻¹
-    have hT : IsOfFinOrder T := by
-      obtain ⟨l, hl, he'⟩ := isOfFinOrder_iff_pow_eq_one.mp hf
-      exact isOfFinOrder_iff_pow_eq_one.mpr ⟨l, hl, by simp [T, conj_pow, he']⟩
+    have hT : IsOfFinOrder T := (isConj_iff.mpr ⟨u, rfl⟩ : IsConj t T).isOfFinOrder hf
     have hne : ¬∃ j : ℤ, T = b ^ j := by
       rintro ⟨j, hj⟩
       have hz := L.no_finite_pow (hj ▸ hT : IsOfFinOrder (b ^ j))
@@ -1874,8 +1890,7 @@ theorem new_commutes (hn : 3000 * A.m < n) (ho : Odd n)
     (hl0 : l ≠ 0) (hm : ∀ y', q y' = q y → L.L y ≤ L.L y')
     (hy : |A.p y| ≤ A.m) (hc : Commute (q y) (q (b ^ l))) : ∃ j : ℤ, y = b ^ j := by
   by_contra hne
-  have hq : q (b ^ n) = 1 := MonoidHom.mem_ker.mp (by
-    rw [hk]; exact Subgroup.subset_normalClosure (Set.mem_singleton _))
+  have hq := period_dies hk
   have he : q (y*b^l*y⁻¹*(b^l)⁻¹) = 1 := by
     simp only [map_mul, map_inv, hc.eq, mul_inv_cancel_right, mul_inv_cancel]
   have hw : y*b^l*y⁻¹*(b^l)⁻¹ = 1 := by
@@ -1897,7 +1912,7 @@ theorem new_commutes (hn : 3000 * A.m < n) (ho : Odd n)
       rw [hT, A.right _ he', A.shift]; rw [Int.abs_eq_natAbs] at hl; omega
     have hT : ¬ ∃ j : ℤ, T = b^j := by
       rintro ⟨j, hj⟩
-      exact hl0 (L.mal _ (Gate.backwards hpow) l (-j) (by
+      exact hl0 (L.mal _ (backwards hpow) l (-j) (by
         rw [zpow_neg, ← hj]; simp [T, mul_assoc]))
     have h1 : (A.p T - A.p u).natAbs ≤ 3*A.m := A.conjugate_turn L u hpow l hl0
     have h2 : (A.p T⁻¹ - A.p u).natAbs ≤ 3*A.m := by
@@ -1912,7 +1927,7 @@ theorem new_commutes (hn : 3000 * A.m < n) (ho : Odd n)
     by_cases hw : ∃ j : ℤ, T*g = b ^ j
     · obtain ⟨j, hj⟩ := hw
       have hp : A.p g = A.p T⁻¹ := by
-        rw [← A.right _ (Gate.backwards hT) j, ← hj, inv_mul_cancel_left]
+        rw [← A.right _ (backwards hT) j, ← hj, inv_mul_cancel_left]
       have hu' : b ^ j * y = u * b ^ l := by rw [← hj, mul_assoc]; exact hu
       have hz := congrArg A.p hu'
       rw [A.shift, A.right _ hpow] at hz
@@ -1934,8 +1949,7 @@ theorem new_centralizer (hn : 3000 * A.m < n) (ho : Odd n)
     (hk : q.ker = Subgroup.normalClosure {b ^ n}) (hs : Function.Surjective q)
     (l : ℤ) (hl : q (b ^ l) ≠ 1) (y : H) (hc : Commute y (q (b ^ l))) :
     ∃ k : ℤ, y = q b ^ k := by
-  have hq : q (b ^ n) = 1 := MonoidHom.mem_ker.mp (by
-    rw [hk]; exact Subgroup.subset_normalClosure (Set.mem_singleton _))
+  have hq := period_dies hk
   let P (i : ℤ) := ∃ v : B, ∃ j : ℤ, q v = q (b ^ j) * y ∧ L.L v = i
   obtain ⟨u, hu⟩ := hs y
   have he : ∃ i, P i := ⟨_, u, 0, by simp [hu], rfl⟩
@@ -1970,8 +1984,6 @@ def Regular (x : B) : Prop := (∃ n : ℕ, Odd n ∧ x ^ n = 1) ∧
 def Tame (B : Type) [Group B] : Prop := ∃ S : Set B, S.Finite ∧ (∀ x ∈ S, Regular x) ∧
     ∀ t : B, IsOfFinOrder t → t ≠ 1 → ∃ x ∈ S, IsConj t x
 
-theorem odd_pos {n : ℕ} (h : Odd n) : 0 < n := by obtain ⟨k,hk⟩ := h; omega
-
 namespace Line
 variable {b : B} {H : Type} [Group H] {q : B →* H} {n : ℕ}
 
@@ -1985,15 +1997,14 @@ theorem tame_quotient (L : Line b) (ht : Tame B) : ∃ N : ℕ, ∀ n : ℕ, N <
   refine ⟨max m (max (3000 * A.m) (50*r).toNat), ?_⟩
   intro n hn ho H inst q hs hk
   have hc : 3000 * A.m < n := by omega
-  have hq : q (b ^ n) = 1 := MonoidHom.mem_ker.mp (by
-    rw [hk]; exact Subgroup.subset_normalClosure (Set.mem_singleton _))
+  have hq := period_dies hk
   have hb : IsOfFinOrder (q b) := isOfFinOrder_iff_pow_eq_one.mpr
-    ⟨n, odd_pos ho, by rw [← map_pow, hq]⟩
+    ⟨n, ho.pos, by rw [← map_pow, hq]⟩
   let T := {x : H | x ≠ 1 ∧ ∃ i : ℤ, x = q (b^i)}
   have hT : T.Finite := by
     apply ((Set.finite_Icc (-(n : ℤ)) (n : ℤ)).image (fun i => q (b^i))).subset
     rintro _ ⟨_, i, rfl⟩
-    obtain ⟨j, hj, he⟩ := centered hq (odd_pos ho) i
+    obtain ⟨j, hj, he⟩ := centered hq ho.pos i
     rw [Int.abs_eq_natAbs] at hj
     exact ⟨j, ⟨by omega, by omega⟩, he⟩
   refine ⟨q '' S ∪ T, (hf.image q).union hT, ?_, ?_⟩
@@ -2007,9 +2018,8 @@ theorem tame_quotient (L : Line b) (ht : Tame B) : ∃ N : ℕ, ∀ n : ℕ, N <
         ⟨0, by rintro _ ⟨w, _, rfl⟩; exact L.nn _⟩ ⟨_, v, hv, rfl⟩
       have bound : L.L t ≤ r := hsup ⟨t, ht, rfl⟩
       have co := c.old_commutes hc ho hk w t (fun z hz => hmin _ ⟨z, hz.trans hw, rfl⟩)
-        (isOfFinOrder_iff_pow_eq_one.mpr ⟨l, odd_pos hl, he⟩) (by omega) (by rwa [hw])
-      obtain ⟨d, hd, he'⟩ := isOfFinOrder_iff_pow_eq_one.mp (hy w co)
-      exact isOfFinOrder_iff_pow_eq_one.mpr ⟨d, hd, by rw [← hw, ← map_pow, he', map_one]⟩
+        (isOfFinOrder_iff_pow_eq_one.mpr ⟨l, hl.pos, he⟩) (by omega) (by rwa [hw])
+      exact hw ▸ q.isOfFinOrder (hy w co)
     · refine ⟨⟨n, ho, ?_⟩, ?_⟩
       · rw [map_zpow, ← zpow_natCast, ← zpow_mul, mul_comm j, zpow_mul, zpow_natCast,
           ← map_pow, hq, one_zpow]
@@ -2019,21 +2029,15 @@ theorem tame_quotient (L : Line b) (ht : Tame B) : ∃ N : ℕ, ∀ n : ℕ, N <
   · intro t htf ht1
     obtain ⟨x, rfl⟩ := hs t
     obtain ⟨y, he, hy⟩ := hm n (by omega) ho q hk x htf
-    have ne : q y ≠ 1 := by
-      obtain ⟨z, hz⟩ := isConj_iff.mp he.symm
-      intro h; apply ht1; rw [← hz, h]; simp
+    have ne : q y ≠ 1 := fun h => ht1 (isConj_one_left.mp (h ▸ he))
     rcases hy with hy | ⟨j,rfl⟩
     · obtain ⟨v, hv, hconj⟩ := hclass y hy (by rintro rfl; exact ne (map_one _))
-      obtain ⟨g, hg⟩ := isConj_iff.mp hconj
-      exact ⟨q v, Or.inl ⟨v,hv,rfl⟩, he.trans (isConj_iff.mpr
-        ⟨q g, by rw [← map_inv, ← map_mul, ← map_mul, hg]⟩)⟩
+      exact ⟨q v, Or.inl ⟨v,hv,rfl⟩, he.trans (q.map_isConj hconj)⟩
     · exact ⟨_, Or.inr ⟨ne, j, rfl⟩, he⟩
 
 end Line
 end Lifting
 
-def N (R : Table) := Subgroup.normalClosure {v : F | ∃ b m, (b, m) ∈ R ∧ v = b ^ m}
-instance instNormalN (R : Table) : (N R).Normal := by unfold N; infer_instance
 abbrev Base (R : Table) := F ⧸ N R
 def π (R : Table) : F →* Base R := QuotientGroup.mk' (N R)
 
@@ -2045,10 +2049,8 @@ theorem power {R : Table} {a : F} {n : ℕ} (h : (a, n) ∈ R) :
   rw [← div_eq_one, ← map_pow, ← map_div, mem_iff]
   exact Subgroup.subset_normalClosure (s := rels R) ⟨a, n, h, rfl⟩
 
-theorem projected (R : Table) :
-    Subgroup.normalClosure {v : F | ∃ b m, (b, m) ∈ R ∧ v = b ^ m} =
-      (K R).map (MonoidHom.fst F C) := by
-  unfold K
+theorem projected (R : Table) : N R = (K R).map (MonoidHom.fst F C) := by
+  unfold N K
   rw [Subgroup.map_normalClosure _ _ (fun x => ⟨(x, 1), rfl⟩)]
   congr 1
   ext y
@@ -2062,7 +2064,6 @@ def project (R : Table) : E R →* Base R :=
   QuotientGroup.lift (K R) ((π R).comp (MonoidHom.fst F C)) (by
     intro x hx
     apply (QuotientGroup.eq_one_iff (N := N R) x.1).mpr
-    unfold N
     rw [projected]
     exact ⟨x, hx, rfl⟩)
 
@@ -2072,7 +2073,6 @@ theorem project_central (R : Table) (g : E R) (hg : project R g = 1) (t : E R) :
   obtain ⟨⟨a, c⟩, rfl⟩ := QuotientGroup.mk'_surjective (K R) g
   obtain ⟨⟨b, d⟩, rfl⟩ := QuotientGroup.mk'_surjective (K R) t
   have ha : a ∈ N R := (QuotientGroup.eq_one_iff a).mp hg
-  unfold N at ha
   rw [projected] at ha
   obtain ⟨⟨v, e⟩, hv, he⟩ := ha
   change v = a at he
@@ -2123,10 +2123,7 @@ theorem fill_quotient (R : Table) (a : F) (n : ℕ) :
     ∃ f : Base R →* Base (fill R a n), Function.Surjective f ∧
       f.ker = Subgroup.normalClosure {π R a ^ n} ∧ ∀ x, f (π R x) = π (fill R a n) x := by
   let T := fill R a n
-  have sub : N R ≤ N T := by
-    apply Subgroup.normalClosure_mono
-    rintro _ ⟨b, m, hb, rfl⟩
-    exact ⟨b, m, Or.inl hb, rfl⟩
+  have sub : N R ≤ N T := N_mono Set.subset_union_left
   let f := QuotientGroup.lift (N R) (π T) (by
     intro x hx
     exact (QuotientGroup.eq_one_iff x).mpr (sub hx))
@@ -2173,6 +2170,15 @@ theorem cube (i : Bool) : gen i ^ 3 = 1 := by
   apply (QuotientGroup.eq_one_iff _).mpr
   exact Subgroup.subset_normalClosure ⟨FreeGroup.of i, 3, ⟨rfl, i, IsConj.refl _⟩, rfl⟩
 
+theorem square (i : Bool) : (gen i ^ 2) ^ 2 = gen i := by
+  rw [← pow_mul, show 2 * 2 = (3+1 : ℕ) from rfl, pow_succ, cube, one_mul]
+
+theorem inv_letter (i s : Bool) : (letter i s)⁻¹ = letter i (!s) := by
+  apply inv_eq_of_mul_eq_one_right
+  cases s
+  · simpa [letter, pow_succ] using cube i
+  · simpa [letter, pow_succ'] using cube i
+
 def word (i : Bool) : List Bool → Q
   | [] => 1
   | s :: l => letter i s * word (!i) l
@@ -2192,28 +2198,28 @@ theorem fuse (i s t : Bool) : ∃ l : List Bool, l.length ≤ 1 ∧
   cases s <;> cases t
   · refine ⟨[true], by decide, ?_⟩
     change gen i ^ 2 * gen i ^ 2 = gen i * 1
-    rw [← pow_add, show 2 + 2 = (3 + 1 : ℕ) from rfl, pow_succ, cube, one_mul, mul_one]
+    rw [← sq, square, mul_one]
   · exact ⟨[], by decide, by simpa [word, letter, pow_succ] using cube i⟩
   · exact ⟨[], by decide, by simpa [word, letter, pow_succ'] using cube i⟩
   · exact ⟨[false], by decide, by simp [word, letter, sq]⟩
 
 theorem leading (i s j : Bool) (l : List Bool) :
-    ∃ k r, letter i s * word j l = word k r := by
+    ∃ k r, letter i s * word j l = word k r ∧ r.length ≤ l.length + 1 := by
   cases l with
-  | nil => exact ⟨i, [s], rfl⟩
+  | nil => exact ⟨i, [s], rfl, le_rfl⟩
   | cons t l =>
     by_cases he : j = i
     · subst j
       obtain ⟨r, hr, h⟩ := fuse i s t
       rw [word, ← mul_assoc, h]
       cases r with
-      | nil => exact ⟨!i, l, by simp [word]⟩
+      | nil => exact ⟨!i, l, by simp [word], by simp; omega⟩
       | cons u r =>
         have : r = [] := by simpa using hr
         subst r
-        exact ⟨i, u :: l, by simp [word]⟩
+        exact ⟨i, u :: l, by simp [word], by simp⟩
     · have : j = !i := by cases j <;> cases i <;> simp_all
-      subst j; exact ⟨i, s :: t :: l, rfl⟩
+      subst j; exact ⟨i, s :: t :: l, rfl, le_rfl⟩
 
 theorem expression (x : Q) : ∃ i l, x = word i l := by
   obtain ⟨w, rfl⟩ := pi_surj seed x
@@ -2221,13 +2227,11 @@ theorem expression (x : Q) : ∃ i l, x = word i l := by
     simpa [word] using this true []
   induction w using FreeGroup.induction_on with
   | one => exact fun i l => ⟨i, l, by simp⟩
-  | of i => exact fun j l => leading i true j l
+  | of i => exact fun j l => let ⟨k, r, h, _⟩ := leading i true j l; ⟨k, r, h⟩
   | inv_of i _ =>
     rw [map_inv]
-    have he : (π seed (FreeGroup.of i))⁻¹ = letter i false := by
-      apply inv_eq_of_mul_eq_one_right
-      simpa [letter, gen, pow_succ'] using cube i
-    rw [he]; exact leading i false
+    rw [show (π seed (FreeGroup.of i))⁻¹ = letter i false from inv_letter i true]
+    exact fun j l => let ⟨k, r, h, _⟩ := leading i false j l; ⟨k, r, h⟩
   | mul w v hw hv =>
     intro i l
     obtain ⟨j, r, h⟩ := hv i l
@@ -2358,10 +2362,7 @@ theorem classified : Classified seed := by
     obtain ⟨i, l, rfl⟩ := expression x
     exact ⟨_, i, l, IsConj.refl _, rfl⟩
   obtain ⟨i, l, h, hl⟩ := Nat.find_spec ex
-  have hord : IsOfFinOrder (word i l) := by
-    obtain ⟨g, hg⟩ := isConj_iff.mp h
-    obtain ⟨n, hn, he⟩ := isOfFinOrder_iff_pow_eq_one.mp hx
-    exact isOfFinOrder_iff_pow_eq_one.mpr ⟨n, hn, by rw [← hg, conj_pow, he]; simp⟩
+  have hord : IsOfFinOrder (word i l) := h.isOfFinOrder hx
   refine ⟨FreeGroup.of i, 3, ⟨rfl, i, IsConj.refl _⟩, ?_⟩
   cases l with
   | nil => exact ⟨0, by simpa [word] using h⟩
@@ -2395,8 +2396,6 @@ theorem tame : Tame Q := by
   refine ⟨Set.range f, Set.finite_range _, ?_, ?_⟩
   · rintro _ ⟨⟨i,s⟩,rfl⟩
     change Regular (letter i s)
-    have hsq : (gen i ^ 2)^2 = gen i := by
-      rw [← pow_mul, show 2 * 2 = (3+1 : ℕ) from rfl, pow_succ, cube, one_mul]
     refine ⟨⟨3, by decide, ?_⟩, ?_⟩
     · cases s
       · change (gen i ^ 2)^3 = 1
@@ -2406,7 +2405,7 @@ theorem tame : Tame Q := by
       have he : Commute y (gen i) := by
         cases s
         · change Commute y (gen i ^ 2) at hy
-          exact hsq ▸ hy.pow_right 2
+          exact square i ▸ hy.pow_right 2
         · exact hy
       obtain ⟨j, rfl⟩ := central i y he
       exact (isOfFinOrder_iff_pow_eq_one.mpr ⟨3, by decide, cube i⟩).zpow
@@ -2426,13 +2425,9 @@ theorem tame : Tame Q := by
     rw [Int.abs_eq_natAbs] at hl
     have hh : l = -1 ∨ l = 0 ∨ l = 1 := by omega
     rcases hh with rfl | rfl | rfl
-    · have hi : gen i ^ (-1 : ℤ) = letter i false := by
-        rw [zpow_neg_one]; apply inv_eq_of_mul_eq_one_right
-        simpa [letter, pow_succ'] using cube i
-      rw [hi] at h
+    · rw [zpow_neg_one, show (gen i)⁻¹ = letter i false from inv_letter i true] at h
       exact ⟨_, ⟨(i,false), rfl⟩, h⟩
-    · obtain ⟨g', h'⟩ := isConj_iff.mp h.symm
-      exact (hne (by rw [← h']; simp)).elim
+    · exact (hne (isConj_one_left.mp h)).elim
     · rw [zpow_one] at h; exact ⟨_, ⟨(i,true), rfl⟩, h⟩
 
 end Initial
@@ -2458,9 +2453,7 @@ theorem fill_classifies {R : Table} (hr : Classified R) (a : F) (L : Line (π R 
   obtain ⟨x, rfl⟩ := hs t
   obtain ⟨y, he, hy | ⟨j, rfl⟩⟩ := hm n hn ho f hk x ht
   · obtain ⟨d, l, hd, j, hj⟩ := hr y hy
-    obtain ⟨u, hu⟩ := isConj_iff.mp hj
-    refine ⟨d, l, Or.inl hd, j, he.trans (isConj_iff.mpr ⟨f u, ?_⟩)⟩
-    rw [← map_inv, ← map_mul, ← map_mul, hu, map_zpow, hf]
+    exact ⟨d, l, Or.inl hd, j, by simpa [hf] using he.trans (f.map_isConj hj)⟩
   · exact ⟨a, n, Or.inr ⟨rfl, IsConj.refl _⟩, j, by simpa [hf] using he⟩
 
 /-- Only infinite-order elements appear in the inductive geometric requirement. -/
@@ -2586,21 +2579,10 @@ theorem multiple (x : B) : ∃ K : ℤ, D.c ≤ K ∧ ∀ (i j : ℕ), 0 < j →
 theorem unbounded (x : B) (hx : ¬IsOfFinOrder x) (M : ℤ) :
     ∃ n : ℕ, 0 < n ∧ M < D.L (x ^ n) := by
   by_contra! h
-  have hf : (Set.range fun i : ℕ => x ^ (i+1)).Finite := by
-    apply (D.proper M).subset
-    rintro _ ⟨i,rfl⟩; exact h _ (by omega)
-  have hi : Function.Injective (fun i : ℕ => x ^ (i+1)) := by
-    intro i j e
-    change x ^ (i+1) = x ^ (j+1) at e
-    have aux (u v : ℕ) (hv : u < v) (he : x^u = x^v) : False := by
-      apply hx
-      refine isOfFinOrder_iff_pow_eq_one.mpr ⟨v-u, by omega, ?_⟩
-      rw [← mul_right_cancel_iff (a := x^u), ← pow_add, Nat.sub_add_cancel hv.le, one_mul, he]
-    rcases lt_trichotomy i j with hj|hj|hj
-    · exact (aux _ _ (by omega) e).elim
-    · exact hj
-    · exact (aux _ _ (by omega) e.symm).elim
-  exact (Set.infinite_range_of_injective hi) hf
+  apply Set.infinite_range_of_injective
+    ((injective_pow_iff_not_isOfFinOrder.mpr hx).comp Nat.succ_injective)
+  apply (D.proper M).subset
+  rintro _ ⟨i,rfl⟩; exact h _ i.succ_pos
 
 theorem slope (x : B) (hx : ¬IsOfFinOrder x) : ∃ (s : ℝ) (K : ℤ), 0 < s ∧ D.c ≤ K ∧
     ∀ n : ℕ, 0 < n → s * n ≤ D.L (x ^ n) ∧ (D.L (x ^ n) : ℝ) ≤ s * n + K := by
@@ -2737,20 +2719,10 @@ theorem close_power {x : B} (h : D.Straight x) (g : B) (hg : Commute g x) :
     ⟨0, by rintro _ ⟨l,rfl⟩; exact D.nn _⟩ he
   let y := g*x^k
   have hy : Commute y x := hg.mul_left ((Commute.refl x).zpow_left k)
-  have low (i : ℤ) : D.L y + |i| - 12 * D.c ≤ D.L (x^i*y) := by
-    have hc := D.pos
-    have hmin (j : ℤ) : D.L y ≤ D.L (x^j*y) := by
-      rw [← (hy.zpow_right j).eq]
-      apply hm
-      exact ⟨k+j, by simp [y, zpow_add, mul_assoc]⟩
-    by_cases hs : |i| ≤ 8*D.c
-    · have := hmin i; omega
-    let j := if i < 0 then -(5*D.c) else 5*D.c
-    have hj : |j| = 5*D.c ∧ |i-j| = |i| - 5*D.c := by
-      unfold j; simp only [Int.abs_eq_natAbs] at hs ⊢; split <;> omega
-    have h1 := D.four (x ^ (i-j)) (x ^ j) y
-    rw [← zpow_add, sub_add_cancel] at h1
-    have := h i; have := h (i-j); have := h j; have := hmin j; omega
+  have low := orbit_growth D.pos D.four h (g := y) (fun j => by
+    rw [← (hy.zpow_right j).eq]
+    apply hm
+    exact ⟨k+j, by simp [y, zpow_add, mul_assoc]⟩)
   let j := 30*D.c
   have hc := D.pos
   have hj : |j| = 30*D.c := abs_of_pos (by unfold j; omega)
@@ -2768,15 +2740,8 @@ theorem tame_free (ht : Tame B) {x : B} (hx : ¬IsOfFinOrder x) {t : B}
   obtain ⟨S, _, hr, hs⟩ := ht
   obtain ⟨u, hu, hc⟩ := hs _ hf hn
   obtain ⟨g, hg⟩ := isConj_iff.mp hc
-  have he : Commute (g*x*g⁻¹) u := by
-    rw [← hg]
-    change g*x*g⁻¹*(g*t*g⁻¹) = g*t*g⁻¹*(g*x*g⁻¹)
-    simp [mul_assoc, ← mul_assoc t x, h.eq]
-  obtain ⟨n,hp,heq⟩ := isOfFinOrder_iff_pow_eq_one.mp ((hr _ hu).2 _ he)
-  rw [conj_pow] at heq
-  apply hx
-  exact isOfFinOrder_iff_pow_eq_one.mpr ⟨n,hp,by
-    simpa [mul_assoc] using congrArg (fun z => g⁻¹*z*g) heq⟩
+  have he : Commute (g*x*g⁻¹) u := hg ▸ h.symm.conj g
+  exact hx ((isConj_iff.mpr ⟨g, rfl⟩ : IsConj x _).symm.isOfFinOrder ((hr _ hu).2 _ he))
 
 open Subgroup in
 open scoped IsMulCommutative in
@@ -2827,27 +2792,16 @@ theorem cyclic (ht : Tame B) {x : B} (hx : ¬IsOfFinOrder x) :
 
 theorem infinite_zpow {x : B} (hx : ¬IsOfFinOrder x) {i : ℤ} (hi : i ≠ 0) :
     ¬IsOfFinOrder (x^i) := by
-  intro h
-  obtain ⟨m,hm,he⟩ := isOfFinOrder_iff_pow_eq_one.mp h
-  have hu : (x^i.natAbs)^m = 1 := by
-    rcases Int.eq_nat_or_neg i with ⟨n,rfl|rfl⟩
-    · simpa using he
-    · simpa [inv_pow] using he
-  apply hx; exact isOfFinOrder_iff_pow_eq_one.mpr
-    ⟨_, Nat.mul_pos (Int.natAbs_pos.mpr hi) hm, by rw [pow_mul]; exact hu⟩
+  rcases Int.eq_nat_or_neg i with ⟨n,rfl|rfl⟩ <;> simpa [isOfFinOrder_pow, hx] using hi
 
+open scoped IsMulCommutative in
 include D in
 theorem comm_power (ht : Tame B) {x : B} (hx : ¬IsOfFinOrder x) {i : ℤ} (hi : i ≠ 0)
     {g : B} (h : Commute g (x ^ i)) : Commute g x := by
   let G := Subgroup.centralizer ({x^i} : Set B)
   have hG : IsCyclic G := D.cyclic ht (infinite_zpow hx hi)
-  let a : G := ⟨g, Subgroup.mem_centralizer_singleton_iff.mpr h⟩
-  let b : G := ⟨x, Subgroup.mem_centralizer_singleton_iff.mpr ((Commute.refl x).zpow_right _)⟩
-  obtain ⟨u,hu⟩ := exists_zpow_surjective G
-  obtain ⟨j,hj⟩ := hu a
-  obtain ⟨k,hk⟩ := hu b
-  have he : Commute a b := by rw [← hj, ← hk]; exact (Commute.refl u).zpow_zpow _ _
-  exact congrArg (fun z : G => (z : B)) he.eq
+  exact congrArg Subtype.val (mul_comm (⟨g, Subgroup.mem_centralizer_singleton_iff.mpr h⟩ : G)
+    ⟨x, Subgroup.mem_centralizer_singleton_iff.mpr ((Commute.refl x).zpow_right _)⟩)
 
 include D in
 theorem comm_square (ht : Tame B) {x g : B} (hx : ¬IsOfFinOrder x) (h : Commute (g * g) x) :
@@ -2999,15 +2953,9 @@ theorem count_exact {T : ℤ} (hT : 4 * D.m ≤ T) (x y : X) (i : I)
       (if T < |D.p i y - D.p i x| then 1 else 0) := by
   classical
   have pair (k : I) (h : k ≠ i) :
-      (D.cost x (D.v i) k = 0 ∨ D.cost (D.v i) y k = 0) := by
-    have hv := D.inj.ne h.symm
-    have hm := D.pos
-    by_cases ht : D.m < |D.p i x - D.p i (D.v k)|
-    · left; have hp := D.shadow i k h.symm x hx ht
-      simp [cost,hp,hm.le]
-    · right; have hp := D.shadow i k h.symm y hy (by
-        simp only [Int.abs_eq_natAbs] at ht large ⊢; omega)
-      simp [cost,hp,hm.le]
+      (D.cost x (D.v i) k = 0 ∨ D.cost (D.v i) y k = 0) :=
+    (D.one_sided x y i k h hx hy large).imp (fun e => by simp [cost, e.2, D.pos.le])
+      (fun e => by simp [cost, e.2, D.pos.le])
   have hd : Disjoint (D.cuts T x (D.v i)) (D.cuts T (D.v i) y) := by
     rw [Finset.disjoint_left]
     intro k h h'
@@ -3033,54 +2981,6 @@ theorem count_exact {T : ℤ} (hT : 4 * D.m ≤ T) (x y : X) (i : I)
     rw [Finset.erase_eq_of_notMem hi] at hh; omega
 
 end Projection
-
-namespace Peak
-variable {G : Type} [Group G] {c : G} {S : Set G} (d : Peak c S) (r : G)
-
-inductive Leads : G → Prop where
-  | done : Leads r
-  | step {x y : G} : d.edge x y → d.ht y < d.ht x → Leads y → Leads x
-
-def Sink (x : G) := ∀ y, d.edge x y → d.ht x < d.ht y
-
-variable (hr : d.Sink r)
-include hr in
-theorem lateral (n : ℕ) : ∀ {x y : G}, d.ht x < n → d.ht y < n →
-    d.edge x y → d.Leads r x → d.Leads r y := by
-  induction n with
-  | zero => intro x y hx; omega
-  | succ n ih =>
-    intro x y hx hy hxy h
-    rcases lt_or_gt_of_ne (d.strict hxy) with hlt | hlt
-    · exact Leads.step (d.symm hxy) hlt h
-    cases h with
-    | done => exact (hlt.not_gt (hr _ hxy)).elim
-    | @step _ z hxz hz hd =>
-      rcases d.peak hxz hxy hz hlt with rfl | ⟨t, hzt, hty, ht⟩
-      · exact hd
-      · exact ih (by omega) (by omega) hty (ih (by omega) (by omega) hzt hd)
-
-include hr in
-theorem unique_sink {x : G} (hx : d.Sink x) (hk : x / r ∈ Subgroup.normalClosure S) : x = r := by
-  have aux : ∀ w ∈ Subgroup.normalClosure S, ∀ z, d.Leads r z ↔ d.Leads r (w * z) := by
-    intro w hw
-    induction hw using Subgroup.closure_induction with
-    | mem w hw =>
-      obtain ⟨a, ha, hc⟩ := Group.mem_conjugatesOfSet_iff.mp hw
-      obtain ⟨g, rfl⟩ := isConj_iff.mp hc
-      intro z
-      have h := d.adjacent a ha g z
-      exact ⟨d.lateral r hr (d.ht z + d.ht (g * a * g⁻¹ * z) + 1) (by omega) (by omega) h,
-        d.lateral r hr (d.ht z + d.ht (g * a * g⁻¹ * z) + 1) (by omega) (by omega) (d.symm h)⟩
-    | one => simp
-    | mul a b _ _ ia ib => intro z; rw [mul_assoc]; exact (ib z).trans (ia _)
-    | inv a _ ia => intro z; simpa using (ia (a⁻¹ * z)).symm
-  have hh : d.Leads r x := by simpa using (aux _ hk r).mp Leads.done
-  cases hh with
-  | done => rfl
-  | step he hl _ => exact (hl.not_gt (hx _ he)).elim
-
-end Peak
 
 def twist (b g : B) (k : ℤ) := g * b ^ k * g⁻¹
 
@@ -3113,10 +3013,7 @@ theorem normal_unique {H : Type} [Group H] {q : B →* H} {n : ℕ}
     (hn : 30 * P.A.c < n) (ho : Odd n) (hk : q.ker = Subgroup.normalClosure {b ^ n})
     {x y : B} (hx : ∀ g, 2 * |P.A.p g x - P.A.p g 1| ≤ n)
     (hy : ∀ g, 2 * |P.A.p g y - P.A.p g 1| ≤ n) (he : q x = q y) : x = y := by
-  let d : Peak (1 : B) {b ^ n} := liftHeight (MonoidHom.id B)
-    (fun g h t => by change g = 1 at h; rw [h]; exact Commute.one_left t)
-    b 1 (b ^ n) rfl n rfl ((Commute.refl _).pow_right n) (P.A.height n hn ho) _
-    (by rintro s hs; exact ⟨1, by simpa using (show s = b ^ n from hs)⟩)
+  let d := P.A.peak n hn ho
   have sn (z : B) (h : ∀ g, 2*|P.A.p g z - P.A.p g 1| ≤ n) : d.Sink z := by
     rintro _ ⟨g, e, rfl⟩
     rcases P.A.compare g z n e hn ho with h1 | h1
@@ -3136,22 +3033,8 @@ include h in
 theorem swing (u v : B) (k : ℤ) (a : ℤ)
     (ha : |a - (A.p v - A.p u)| ≤ 8 * (A.m : ℤ)) (hb : 88 * (A.m : ℤ) < |a|) :
     D.L (u⁻¹ * (b ^ k * v)) ≤ D.L (u⁻¹*v) - |a| + |a+k| + 88*(A.m : ℤ) := by
-  let s := b ^ (-A.p u) * u
-  let t := b ^ (-A.p u) * v
-  have hs : A.p s = 0 := by unfold s; rw [A.shift]; omega
-  have ht : A.p t = A.p v - A.p u := by unfold t; rw [A.shift]; omega
-  have lo := h.split s t hs (by
-    rw [ht]; simp only [Int.abs_eq_natAbs] at ha hb; omega)
-  have hu := D.tri s⁻¹ (b ^ k * t)
-  rw [D.inv] at hu
-  have he := (h.linear t k).2
-  have hh : |a| - |a+k| ≤ |A.p t| - |k+A.p t| + 16 * A.m := by
-    rw [ht]; simp only [Int.abs_eq_natAbs] at ha ⊢; omega
-  have hc : b ^ k * t = b ^ (-A.p u) * (b ^ k * v) := by
-    unfold t; rw [← mul_assoc, ← mul_assoc, ← zpow_add, ← zpow_add, add_comm k]
-  have ht' : s⁻¹*t = u⁻¹*v := by simp [s,t,mul_assoc]
-  have hs' : s⁻¹*(b ^ k * t) = u⁻¹*(b^k*v) := by rw [hc]; simp [s,mul_assoc]
-  rw [ht'] at lo; rw [hs'] at hu; omega
+  have hg := h.glide u v k (by simp only [Int.abs_eq_natAbs] at ha hb; omega)
+  simp only [Int.abs_eq_natAbs] at ha hg ⊢; omega
 end Line.Controlled
 
 namespace Frame
@@ -3293,9 +3176,8 @@ theorem level : P.A.c ≤ S.r := by have := S.large; have := P.A.hc; omega
 
 theorem rot (g : B) (k : ℤ) (hk : (S.n : ℤ) ∣ k) (y : B) :
     q (twist b g k * y) = q y := by
-  have hq : q (b ^ S.n) = 1 := MonoidHom.mem_ker.mp (by
-    rw [S.ker]; exact Subgroup.subset_normalClosure (Set.mem_singleton _))
-  simp only [twist, map_mul, map_inv, Line.kills hq hk, mul_one, mul_inv_cancel, one_mul]
+  simp only [twist, map_mul, map_inv, Line.kills (Line.period_dies S.ker) hk, mul_one,
+    mul_inv_cancel, one_mul]
 
 theorem angle {g x y : B} {k : ℤ} :
     P.A.p g (twist b g k * y) - P.A.p g x = P.A.p g y - P.A.p g x + k := by
@@ -3320,11 +3202,7 @@ theorem better (x y g : B) (h : S.r < |P.A.p g y - P.A.p g x|) :
   have hr := S.large
   have hn := S.half
   have ha : S.r < |a| := h
-  obtain ⟨j,hj,he⟩ := Line.centered (q := q) (b := b) (n := S.n)
-    (MonoidHom.mem_ker.mp (by
-      rw [S.ker]
-      exact Subgroup.subset_normalClosure (Set.mem_singleton _)))
-    (by omega) a
+  obtain ⟨j,hj,he⟩ := Line.centered (Line.period_dies S.ker) (by omega) a
   let k := j - a
   let w := twist b g k * y
   have hk : a+k = j := by unfold k; omega
@@ -3650,12 +3528,6 @@ theorem next_append (i : Bool) (l r : List Bool) : next i (l ++ r) = next (next 
   | nil => rfl
   | cons a l ih => exact ih (!i)
 
-theorem inv_letter (i s : Bool) : (letter i s)⁻¹ = letter i (!s) := by
-  apply inv_eq_of_mul_eq_one_right
-  cases s
-  · simpa [letter, pow_succ] using cube i
-  · simpa [letter, pow_succ'] using cube i
-
 theorem rev_word (i : Bool) (l : List Bool) :
     ∃ j r, (word i l)⁻¹ = word j r ∧ r.length = l.length ∧ next j r = !i := by
   induction l generalizing i with
@@ -3672,25 +3544,8 @@ theorem len_inv (x : Q) : len x⁻¹ = len x := by
 
 theorem len_letter (i s : Bool) (x : Q) : len (letter i s * x) ≤ 1 + len x := by
   obtain ⟨j, l, rfl⟩ := expression x
-  rw [len_word]
-  cases l with
-  | nil => rw [show letter i s * word j [] = word i [s] from rfl, len_word]; simp
-  | cons t l =>
-    by_cases h : i = j
-    · subst j
-      obtain ⟨u, hu, he⟩ := fuse i s t
-      rw [word, ← mul_assoc, he]
-      cases u with
-      | nil => simp [word, len_word]; omega
-      | cons a r =>
-        have hr : r = [] := by simpa using hu
-        subst r
-        rw [show word i [a] * word (!i) l = word i (a::l) by simp [word], len_word]
-        simp only [List.length_cons]; omega
-    · have he : j = !i := by cases j <;> cases i <;> simp_all
-      subst j
-      rw [show letter i s * word (!i) (t::l) = word i (s::t::l) from rfl, len_word]
-      simp; omega
+  obtain ⟨k, r, he, hr⟩ := leading i s j l
+  rw [he, len_word, len_word]; omega
 
 theorem len_tri (x y : Q) : len (x*y) ≤ len x + len y := by
   obtain ⟨i, l, rfl⟩ := expression x
@@ -3724,8 +3579,7 @@ theorem shared (i s : Bool) (l : List Bool) (y : Q) (h : 1 < gain (word i (s::l)
       have eq : (letter i s)⁻¹ * letter i t = letter i s := by
         rw [inv_letter]; cases s <;> cases t <;> try contradiction
         · rfl
-        · change gen i ^ 2 * gen i ^ 2 = gen i
-          rw [← pow_add, show 2 + 2 = (3+1 : ℕ) from rfl, pow_succ, cube, one_mul]
+        · exact (sq _).symm.trans (square i)
       have hl : len ((word i (s :: l))⁻¹ * word i (t :: r)) =
           len (word (!i) l) + len (word i (s :: r)) := by
         change len ((letter i s * word (!i) l)⁻¹ * (letter i t * word (!i) r)) = _
@@ -3858,10 +3712,7 @@ theorem periods_exist (h : LineFilling) : ∃ R : Table, Good R := by
     · exact hv b m h
     · rw [show m = n from h.1]; exact ⟨hd, hn⟩
   · rw [← map_zpow] at hj
-    have hw : w / a ^ j ∈ N R := QuotientGroup.eq_iff_div_mem.mp hj
-    refine Subgroup.normalClosure_mono ?_ hw
-    rintro _ ⟨b, m, h, rfl⟩
-    exact ⟨b, m, Or.inl h, rfl⟩
+    exact N_mono Set.subset_union_left (QuotientGroup.eq_iff_div_mem.mp hj)
 
 theorem lift_word {R : Table} (h : Covers R) (x : E R) :
     ∃ a n, (a, n) ∈ R ∧ ∃ k : ℤ, x = q R (u a) ^ k := by
