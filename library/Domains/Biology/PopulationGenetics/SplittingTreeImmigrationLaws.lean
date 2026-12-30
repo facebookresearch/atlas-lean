@@ -119,15 +119,9 @@ private lemma exists_isAlive_of_le {ω : Sample} {t t' : ℝ} (ht : 0 ≤ t) (ht
   · exact ⟨u, hu.1, h, (ENNReal.ofReal_le_ofReal (by linarith)).trans hu.2.2⟩
   · exact exists_isAlive_of_lt_birthTime ht hu.1 (not_le.1 h)
 
-private lemma popSize_eq_zero_iff {ω : Sample} (h : IsRegularTree ω) (t : ℝ) :
-    popSize ω t = 0 ↔ ∀ u, ¬ IsAlive ω t u := by
-  unfold popSize
-  rw [ncard_eq_zero (h.finite_setOf_isAlive t), Set.eq_empty_iff_forall_notMem]
-  rfl
-
 private lemma popSize_eq_zero_of_le {ω : Sample} (h : IsRegularTree ω) {t t' : ℝ} (ht : 0 ≤ t)
     (htt' : t ≤ t') (h0 : popSize ω t = 0) : popSize ω t' = 0 := by
-  rw [popSize_eq_zero_iff h] at h0 ⊢
+  rw [popSize, ncard_eq_zero (h.finite_setOf_isAlive _), eq_empty_iff_forall_notMem] at h0 ⊢
   intro u hu
   obtain ⟨w, hw⟩ := exists_isAlive_of_le ht htt' hu
   exact h0 w hw
@@ -169,7 +163,7 @@ private lemma ofReal_exp_mul_popSize_le {ω : Sample} (h : IsRegularTree ω) {η
     exact le_iSup (fun r : {r : ℚ // 0 ≤ r} ↦
       ENNReal.ofReal (Real.exp (-(η * (r : ℝ))) * popSize ω (r : ℝ))) ⟨q, by exact_mod_cast hr⟩
   have hfin := h.finite_setOf_isAlive t
-  set A : Set (List ℕ) := {u | IsAlive ω t u} with hA
+  let A := {u | IsAlive ω t u}
   -- The individuals born before `t` are alive shortly before `t`.
   have h1 : ENNReal.ofReal (Real.exp (-(η * t)) * ({u ∈ A | birthTime ω u < t}.ncard : ℝ)) ≤
       maxSize η ω := by
@@ -242,17 +236,8 @@ private lemma ofReal_exp_mul_popSize_le {ω : Sample} (h : IsRegularTree ω) {η
           gcongr
           exact hle q (by linarith) ⟨q, rfl⟩
   have hsum : popSize ω t = {u ∈ A | birthTime ω u < t}.ncard +
-      {u ∈ A | ¬ birthTime ω u < t}.ncard := by
-    have hdisj : Disjoint {u ∈ A | birthTime ω u < t} {u ∈ A | ¬ birthTime ω u < t} := by
-      refine Set.disjoint_left.2 ?_
-      rintro u ⟨_, h3⟩ ⟨_, h4⟩
-      exact h4 h3
-    rw [← ncard_union_eq hdisj (hfin.subset (sep_subset _ _)) (hfin.subset (sep_subset _ _))]
-    unfold popSize
-    congr 1
-    ext u
-    simp only [mem_union, mem_ofPred_eq, hA]
-    tauto
+      {u ∈ A | ¬ birthTime ω u < t}.ncard :=
+    (ncard_inter_add_ncard_sdiff_eq_ncard A {u | birthTime ω u < t} hfin).symm
   rw [hsum]
   push_cast
   rw [mul_add, ENNReal.ofReal_add (by positivity) (by positivity)]
@@ -263,12 +248,10 @@ private lemma ofReal_exp_mul_popSize_le {ω : Sample} (h : IsRegularTree ω) {η
 private lemma popSize_subtree_le {ω : Sample} (h : IsRegularTree ω) {j : ℕ}
     (hj : ENNReal.ofReal (birthAge ω [] j) < life ω []) (r : ℝ) :
     popSize (subtree ω j) r ≤ popSize ω (birthAge ω [] j + r) := by
-  have hinj : Function.Injective fun u : List ℕ ↦ u ++ [j] := fun _ _ huv ↦
-    List.append_left_injective _ huv
   unfold popSize
-  rw [← ncard_image_of_injective _ hinj]
-  refine ncard_le_ncard ?_ (h.finite_setOf_isAlive _)
-  rintro _ ⟨u, hu, rfl⟩
+  refine ncard_le_ncard_of_injOn (fun u ↦ u ++ [j]) ?_ (List.append_left_injective [j]).injOn
+    (h.finite_setOf_isAlive _)
+  intro u hu
   exact (isAlive_append_singleton _ j u).2 ⟨hj, by simpa using hu⟩
 
 private lemma maxSize_subtree_le {ω : Sample} (h : IsRegularTree ω) {η : ℝ} (hη : 0 < η) {j : ℕ}
@@ -582,6 +565,16 @@ private lemma tendsto_famLimit_of_not_survives {F : ℕ → Ω → Sample} {η :
   exact ⟨h2, tendsto_nhds_unique h2 h0⟩
 
 omit [MeasurableSpace Ω] in
+/-- On a path with nonnegative interarrival times and only finitely many arrivals by each
+real time, the arrival count tends to infinity as time tends to infinity. -/
+private lemma tendsto_count_atTop {T : ℕ → Ω → ℝ} {ω : Ω} (hT : ∀ i, 0 ≤ T i ω)
+    (hfin : ∀ t : ℝ, {n | PoissonProcess.arrivalTime T (n + 1) ω ≤ t}.Finite) :
+    Tendsto (fun t ↦ PoissonProcess.count T t ω) atTop atTop := by
+  refine tendsto_atTop.2 fun k ↦ ?_
+  filter_upwards [eventually_ge_atTop (PoissonProcess.arrivalTime T (k + 1) ω).toNNReal] with t ht
+  exact ((PoissonProcess.lt_count_iff hT (hfin _)).2 (Real.toNNReal_le_iff_le_coe.1 ht)).le
+
+omit [MeasurableSpace Ω] in
 -- The scaled total population converges to the sum of the scaled limits of the families, on a path
 -- where the arrival times grow, each family converges, and the maximal bounds of the families,
 -- scaled to their arrival times, are summable.
@@ -598,7 +591,7 @@ private lemma tendsto_immTotal {T : ℕ → Ω → ℝ} {F : ℕ → Ω → Samp
         (𝓝 (∑' i, Real.exp (-(η * PoissonProcess.arrivalTime T (i + 1) ω)) *
           famLimit F η i ω)) := by
   set S : ℕ → ℝ := fun i ↦ PoissonProcess.arrivalTime T (i + 1) ω with hS
-  set B : ℕ → ℝ := fun i ↦ 3 * Real.exp (-(η * S i)) * (maxSize η (F i ω)).toReal with hB
+  set B : ℕ → ℝ := fun i ↦ 3 * Real.exp (-(η * S i)) * (maxSize η (F i ω)).toReal
   -- The bound of each family.
   have hbd : ∀ i (t : ℝ), 0 ≤ t →
       Real.exp (-(η * t)) * (popSize (F i ω) t : ℝ) ≤ 3 * (maxSize η (F i ω)).toReal := by
@@ -608,17 +601,6 @@ private lemma tendsto_immTotal {T : ℕ → Ω → ℝ} {F : ℕ → Ω → Samp
       ENNReal.mul_ne_top (by simp) (maxSize_ne_top (hF i) hη (hlim i))
     have h3 := (ENNReal.ofReal_le_iff_le_toReal h2).1 h1
     rwa [ENNReal.toReal_mul, ENNReal.toReal_ofNat] at h3
-  have hlim0 : ∀ i, 0 ≤ famLimit F η i ω := fun i ↦
-    ge_of_tendsto' (hlim i) fun t ↦ mul_nonneg (Real.exp_pos _).le (Nat.cast_nonneg _)
-  have hlimB : ∀ i, famLimit F η i ω ≤ 3 * (maxSize η (F i ω)).toReal := fun i ↦
-    le_of_tendsto (hlim i) (by
-      filter_upwards [eventually_ge_atTop 0] with t ht using hbd i t ht)
-  refine ⟨Summable.of_nonneg_of_le (fun i ↦ mul_nonneg (Real.exp_pos _).le (hlim0 i))
-    (fun i ↦ ?_) hsum, ?_⟩
-  · calc Real.exp (-(η * S i)) * famLimit F η i ω
-        ≤ Real.exp (-(η * S i)) * (3 * (maxSize η (F i ω)).toReal) :=
-          mul_le_mul_of_nonneg_left (hlimB i) (Real.exp_pos _).le
-      _ = B i := by simp only [hB]; ring
   -- The contribution of family `i` at time `t`.
   set f : ℝ → ℕ → ℝ := fun t i ↦ if i < PoissonProcess.count T t.toNNReal ω then
     Real.exp (-(η * S i)) * (Real.exp (-(η * (t - S i))) * (popSize (F i ω) (t - S i) : ℝ))
@@ -634,20 +616,16 @@ private lemma tendsto_immTotal {T : ℕ → Ω → ℝ} {F : ℕ → Ω → Samp
     rw [ite_eq_left (Finset.mem_range.1 hi), ← mul_assoc, ← Real.exp_add]
     congr 2
     ring
-  simp_rw [hfsum]
-  refine tendsto_tsum_of_dominated_convergence hsum (fun i ↦ ?_) ?_
-  · have hev : ∀ᶠ t : ℝ in atTop, f t i = Real.exp (-(η * S i)) *
-        (Real.exp (-(η * (t - S i))) * (popSize (F i ω) (t - S i) : ℝ)) := by
-      filter_upwards [eventually_ge_atTop (max 0 (S i))] with t ht
-      simp only [hf]
-      refine ite_eq_left ?_
-      have h1 : (t.toNNReal : ℝ) = t := Real.coe_toNNReal t ((le_max_left _ _).trans ht)
-      rw [PoissonProcess.lt_count_iff (fun i ↦ (hT i).le) (hTfin _), h1]
-      exact (le_max_right _ _).trans ht
-    refine Tendsto.congr' (hev.mono fun t ht ↦ ht.symm) ?_
-    refine Tendsto.const_mul _ ?_
-    exact (hlim i).comp (tendsto_atTop_add_const_right _ _ tendsto_id)
-  · filter_upwards [eventually_ge_atTop 0] with t ht i
+  have hpoint : ∀ i, Tendsto (fun t ↦ f t i) atTop
+      (𝓝 (Real.exp (-(η * S i)) * famLimit F η i ω)) := by
+    intro i
+    have hcount := (tendsto_count_atTop (fun j ↦ (hT j).le) hTfin).comp Real.tendsto_toNNReal_atTop
+    have hshift : Tendsto (fun t ↦ t - S i) atTop atTop :=
+      tendsto_atTop_add_const_right _ _ tendsto_id
+    refine ((hlim i).comp hshift).const_mul _ |>.congr' ?_
+    filter_upwards [hcount.eventually (eventually_gt_atTop i)] with t ht using (ite_eq_left ht).symm
+  have hdom : ∀ᶠ t in atTop, ∀ i, ‖f t i‖ ≤ B i := by
+    filter_upwards [eventually_ge_atTop 0] with t ht i
     simp only [hf]
     split_ifs with hi
     · have h1 : (t.toNNReal : ℝ) = t := Real.coe_toNNReal t ht
@@ -661,6 +639,9 @@ private lemma tendsto_immTotal {T : ℕ → Ω → ℝ} {F : ℕ → Ω → Samp
         _ = 3 * Real.exp (-(η * S i)) * (maxSize η (F i ω)).toReal := by ring
     · rw [norm_zero]
       positivity
+  simp_rw [hfsum]
+  exact ⟨hsum.of_norm_bounded fun i ↦ le_of_tendsto (hpoint i).norm (hdom.mono fun _ h ↦ h i),
+    tendsto_tsum_of_dominated_convergence hsum hpoint hdom⟩
 
 -- Almost surely every family is regular and its scaled size converges to its limit, which vanishes
 -- when the family goes extinct.
@@ -704,29 +685,24 @@ private lemma ae_summable_maxSize (PV : Measure ℝ≥0∞) [IsProbabilityMeasur
   have hfin' : ∀ᵐ ω ∂(measure PV hb hν), maxSize η ω ≠ ∞ := by
     have hm : MeasurableSet {ω : Sample | maxSize η ω ≠ ∞} :=
       ((measurable_maxSize η) (measurableSet_singleton ∞)).compl
-    rw [← (hF 0).map_eq, ae_map_iff (hF 0).aemeasurable hm]
-    filter_upwards [hfin] with ω hω using hω 0
+    exact ((hF 0).ae_iff (measurableSet_setOfPred.1 hm)).1 (hfin.mono fun _ h ↦ h 0)
   have hsum := summable_tail PV hb hν hPV0 hη hsuper hfin' ha1
   have hBC : ∀ᵐ ω ∂P, ∀ᶠ n in atTop, ω ∉ {ω | ENNReal.ofReal (a ^ n) < maxSize η (F n ω)} := by
     refine ae_eventually_notMem ?_
     have h1 : ∀ n : ℕ, P {ω | ENNReal.ofReal (a ^ n) < maxSize η (F n ω)} =
         ENNReal.ofReal ((measure PV hb hν).real {ω | ENNReal.ofReal (a ^ n) < maxSize η ω}) := by
       intro n
-      rw [ofReal_measureReal, ← (hF n).map_eq,
-        Measure.map_apply_of_aemeasurable (hF n).aemeasurable (hms _)]
-      rfl
+      rw [ofReal_measureReal]
+      exact (hF n).measure_eq (hms (ENNReal.ofReal (a ^ n)))
     simp_rw [h1]
     rw [← ENNReal.ofReal_tsum_of_nonneg (fun n ↦ measureReal_nonneg) hsum]
     exact ENNReal.ofReal_ne_top
   -- The law of large numbers for the arrival times.
   have hLLN : ∀ᵐ ω ∂P, Tendsto (fun n : ℕ ↦ (∑ i ∈ Finset.range n, T i ω) / n) atTop
       (𝓝 (∫ ω, T 0 ω ∂P)) :=
-    strong_law_ae_real T ((hT 0).integrable_comp (integrable_id_expMeasure hθ))
+    strong_law_ae_real T ((hT 0).integrable_of_expMeasure hθ)
       (fun i j hij ↦ hTind.indepFun hij) fun i ↦ (hT i).identDistrib (hT 0)
-  have hmean : ∫ ω, T 0 ω ∂P = θ⁻¹ := by
-    rw [← integral_id_expMeasure hθ, ← (hT 0).map_eq,
-      integral_map (f := fun x ↦ x) (hT 0).aemeasurable aestronglyMeasurable_id]
-  rw [hmean] at hLLN
+  rw [(hT 0).integral_eq_inv_of_expMeasure hθ] at hLLN
   filter_upwards [hBC, hLLN, hfin] with ω h1 h2 h3
   have h4 : ∀ᶠ n : ℕ in atTop, (2 * θ)⁻¹ < (∑ i ∈ Finset.range n, T i ω) / n :=
     h2.eventually (lt_mem_nhds (inv_strictAnti₀ hθ (by linarith)))
@@ -813,55 +789,35 @@ private lemma limitSize_eq {η L : ℝ} {ω : Sample}
 /-! ### The surviving families -/
 
 omit [MeasurableSpace Ω] in
-private lemma survIdx_zero_spec {F : ℕ → Ω → Sample} {ω : Ω} (h : ∃ j, Survives (F j ω)) :
-    Survives (F (survIdx F 0 ω) ω) ∧ ∀ m < survIdx F 0 ω, ¬ Survives (F m ω) := by
-  let _ : DecidablePred (fun j ↦ Survives (F j ω)) := fun j ↦ Classical.propDecidable _
-  have h1 : survIdx F 0 ω = Nat.find h := by
-    unfold survIdx
-    exact dite_eq_left h
-  rw [h1]
-  exact ⟨Nat.find_spec h, fun m hm ↦ Nat.find_min h hm⟩
-
-omit [MeasurableSpace Ω] in
-private lemma survIdx_succ_spec {F : ℕ → Ω → Sample} {ω : Ω} {i : ℕ}
-    (h : ∃ j, survIdx F i ω < j ∧ Survives (F j ω)) :
-    (survIdx F i ω < survIdx F (i + 1) ω ∧ Survives (F (survIdx F (i + 1) ω) ω)) ∧
-      ∀ m < survIdx F (i + 1) ω, ¬ (survIdx F i ω < m ∧ Survives (F m ω)) := by
-  let _ : DecidablePred (fun j ↦ survIdx F i ω < j ∧ Survives (F j ω)) := fun j ↦
-    Classical.propDecidable _
-  have h1 : survIdx F (i + 1) ω = Nat.find h := by
-    conv_lhs => unfold survIdx
-    exact dite_eq_left h
-  rw [h1]
-  exact ⟨Nat.find_spec h, fun m hm ↦ Nat.find_min h hm⟩
-
-omit [MeasurableSpace Ω] in
 -- When infinitely many families survive, the index of the `i`-th surviving family is that of the
 -- `(i + 1)`-th marked term of the sequence of the survival marks.
 private lemma survIdx_eq_markIndex {F : ℕ → Ω → Sample} {ω : Ω} {x : ℕ → Bool}
     (hx : ∀ j, x j = true ↔ Survives (F j ω)) (hinf : {j | x j = true}.Infinite) (i : ℕ) :
     survIdx F i ω = markIndex x i := by
-  have key : x (survIdx F i ω) = true ∧ Nat.count (fun j ↦ x j = true) (survIdx F i ω) = i := by
-    induction i with
-    | zero =>
-      have hex : ∃ j, Survives (F j ω) := by
-        obtain ⟨j, hj⟩ := hinf.nonempty
-        exact ⟨j, (hx j).1 hj⟩
-      obtain ⟨h1, h2⟩ := survIdx_zero_spec hex
-      exact ⟨(hx _).2 h1, Nat.count_of_forall_not fun m hm hxm ↦ h2 m hm ((hx m).1 hxm)⟩
-    | succ i ih =>
-      have hex : ∃ j, survIdx F i ω < j ∧ Survives (F j ω) := by
-        obtain ⟨j, hj, hlt⟩ := hinf.exists_gt (survIdx F i ω)
-        exact ⟨j, hlt, (hx j).1 hj⟩
-      obtain ⟨⟨h1, h2⟩, h3⟩ := survIdx_succ_spec hex
-      refine ⟨(hx _).2 h2, ?_⟩
-      obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_lt h1
-      have hmin : ∀ k < d, ¬ x (survIdx F i ω + 1 + k) = true := fun k hk hxk ↦
-        h3 (survIdx F i ω + 1 + k) (by omega) ⟨by omega, (hx _).1 hxk⟩
-      rw [show survIdx F (i + 1) ω = survIdx F i ω + 1 + d by omega, Nat.count_add,
-        Nat.count_succ, Nat.count_of_forall_not hmin, ih.2]
-      simp [ih.1]
-  exact (markIndex_eq key.1 key.2).symm
+  classical
+  have hsurv (k : ℕ) := (hx _).1 (markIndex_spec hinf k).1
+  have hmono : StrictMono (markIndex x) := by
+    intro j k hjk
+    apply Nat.lt_of_count_lt_count (p := fun n ↦ x n = true)
+    rwa [(markIndex_spec hinf j).2, (markIndex_spec hinf k).2]
+  have hrange (j : ℕ) (hj : Survives (F j ω)) : j ∈ range (markIndex x) :=
+    ⟨_, markIndex_eq ((hx j).2 hj) rfl⟩
+  induction i with
+  | zero =>
+    have hex : ∃ j, Survives (F j ω) := ⟨_, hsurv 0⟩
+    rw [survIdx, dite_eq_left hex, Nat.find_eq_iff]
+    refine ⟨hsurv 0, fun j hj hs ↦ ?_⟩
+    obtain ⟨k, rfl⟩ := hrange j hs
+    exact Nat.not_lt_zero k (hmono.lt_iff_lt.1 hj)
+  | succ i ih =>
+    have hnext := hmono (Nat.lt_succ_self i)
+    have hex : ∃ j, markIndex x i < j ∧ Survives (F j ω) := ⟨_, hnext, hsurv (i + 1)⟩
+    let _ : DecidablePred (fun j ↦ markIndex x i < j ∧ Survives (F j ω)) :=
+      fun _ ↦ Classical.propDecidable _
+    rw [survIdx, ih, dite_eq_left hex, Nat.find_eq_iff]
+    refine ⟨⟨hnext, hsurv (i + 1)⟩, fun j hj ⟨hlt, hs⟩ ↦ ?_⟩
+    obtain ⟨k, rfl⟩ := hrange j hs
+    exact (Nat.not_lt_of_ge (hmono.lt_iff_lt.1 hlt)) (hmono.lt_iff_lt.1 hj)
 
 /-! ### The laws of the surviving families -/
 
@@ -901,8 +857,8 @@ private lemma measure_mark_and_limitSize (hPV0 : PV {0} = 0) [IsProbabilityMeasu
   have hE := isProbabilityMeasure_expMeasure hc
   have hms : MeasurableSet {ω : Sample | mark ω = true ∧ limitSize η ω ∈ A} :=
     (measurable_mark (measurableSet_singleton true)).inter (measurable_limitSize η hA)
-  rw [← (hF 0).map_eq, Measure.map_apply_of_aemeasurable (hF 0).aemeasurable hms]
-  have h1 : P (F 0 ⁻¹' {ω | mark ω = true ∧ limitSize η ω ∈ A}) =
+  rw [← (hF 0).measure_eq hms]
+  have h1 : P {ω | mark (F 0 ω) = true ∧ limitSize η (F 0 ω) ∈ A} =
       P ({ω | famLimit F η 0 ω ∈ A} ∩ {ω | Survives (F 0 ω)}) := by
     refine measure_congr ?_
     filter_upwards [ae_versions hPV0 hF hLIM] with ω hω
@@ -949,21 +905,17 @@ private lemma hasLaw_marks_survLim (hPV0 : PV {0} = 0)
   have h0 : (measure PV hb hν) {ω | mark ω = true} ≠ 0 := by
     rw [hmark]
     exact (ENNReal.ofReal_pos.2 (div_pos hη hb)).ne'
-  refine ⟨?_, hasLaw_marks_prod_markedTerms hF hFind measurable_mark (measurable_limitSize η) h0
-    fun A hA ↦ by rw [hmark]; exact measure_mark_and_limitSize hPV0 hF hLIM hη hc hElaw hA⟩
-  have hms : AEMeasurable (fun ω j ↦ mark (F j ω)) P :=
-    aemeasurable_pi_iff.2 fun j ↦ measurable_mark.comp_aemeasurable (hF j).aemeasurable
+  have hlaw := hasLaw_marks_prod_markedTerms (lam := expMeasure c) hF hFind measurable_mark
+    (measurable_limitSize η) h0 fun A hA ↦ by
+      rw [hmark]
+      exact measure_mark_and_limitSize hPV0 hF hLIM hη hc hElaw hA
+  refine ⟨?_, hlaw⟩
   have hinf : ∀ᵐ ω ∂P, {n | mark (F n ω) = true}.Infinite := by
     have hmp : IsProbabilityMeasure ((measure PV hb hν).map mark) :=
       (Measure.isProbabilityMeasure_map_iff measurable_mark.aemeasurable).2 inferInstance
-    have h1 : P.map (fun ω j ↦ mark (F j ω)) =
-        Measure.infinitePi fun _ : ℕ ↦ (measure PV hb hν).map mark := by
-      refine ((hFind.comp (fun _ ↦ mark) fun _ ↦ measurable_mark).hasLaw_infinitePi
-        (fun j ↦ ⟨measurable_mark.comp_aemeasurable (hF j).aemeasurable, ?_⟩) hms).map_eq
-      rw [← (hF j).map_eq, AEMeasurable.map_map_of_aemeasurable measurable_mark.aemeasurable
-        (hF j).aemeasurable]
-    refine ae_of_ae_map (p := fun x : ℕ → Bool ↦ {n | x n = true}.Infinite) hms ?_
-    rw [h1]
+    have hmarks := measurePreserving_fst.fun_comp_hasLaw hlaw
+    refine ae_of_ae_map (p := fun x : ℕ → Bool ↦ {n | x n = true}.Infinite) hmarks.aemeasurable ?_
+    rw [hmarks.map_eq]
     refine ae_infinite_marks ?_
     rw [Measure.map_apply measurable_mark (measurableSet_singleton true)]
     exact h0
@@ -972,38 +924,6 @@ private lemma hasLaw_marks_survLim (hPV0 : PV {0} = 0)
   have h2 := survIdx_eq_markIndex (fun j ↦ (hω j).1) hωinf i
   refine ⟨h2, ?_⟩
   rw [survLim, h2, (hω _).2.1]
-
--- If `A` is independent of `(M, V)` and `M` is independent of `V`, then `V` is independent of
--- `(A, M)`.
-private lemma indepFun_prodMk_of_hasLaw_prod {X Y Z : Type*} [MeasurableSpace X]
-    [MeasurableSpace Y] [MeasurableSpace Z] [IsProbabilityMeasure P] {A : Ω → X} {M : Ω → Y}
-    {V : Ω → Z} {β : Measure Y} {lam : Measure Z} [IsProbabilityMeasure β]
-    [IsProbabilityMeasure lam]
-    (hA : AEMeasurable A P) (hind : IndepFun A (fun ω ↦ (M ω, V ω)) P)
-    (hlaw : HasLaw (fun ω ↦ (M ω, V ω)) (β.prod lam) P) :
-    IndepFun V (fun ω ↦ (A ω, M ω)) P := by
-  have hM : AEMeasurable M P := measurable_fst.comp_aemeasurable hlaw.aemeasurable
-  have hV : AEMeasurable V P := measurable_snd.comp_aemeasurable hlaw.aemeasurable
-  have h1 : P.map (fun ω ↦ (A ω, (M ω, V ω))) = (P.map A).prod (β.prod lam) := by
-    rw [← hlaw.map_eq]
-    exact hind.map_prod_eq_prod_map_map hA hlaw.aemeasurable
-  have hassoc := (measurePreserving_prodAssoc (P.map A) β lam).symm
-  have h2 : P.map (fun ω ↦ ((A ω, M ω), V ω)) = ((P.map A).prod β).prod lam := by
-    rw [← hassoc.map_eq, ← h1, AEMeasurable.map_map_of_aemeasurable
-      hassoc.measurable.aemeasurable (hA.prodMk hlaw.aemeasurable)]
-    rfl
-  refine IndepFun.symm ((indepFun_iff_map_prod_eq_prod_map_map (hA.prodMk hM) hV).2 ?_)
-  have h3 : P.map (fun ω ↦ (A ω, M ω)) = (P.map A).prod β := by
-    have h4 := congrArg (Measure.map Prod.fst) h2
-    rw [AEMeasurable.map_map_of_aemeasurable measurable_fst.aemeasurable
-      ((hA.prodMk hM).prodMk hV), Measure.map_fst_prod, measure_univ, one_smul] at h4
-    exact h4
-  have h5 : P.map V = lam := by
-    have h4 := congrArg (Measure.map Prod.snd) hlaw.map_eq
-    rw [AEMeasurable.map_map_of_aemeasurable measurable_snd.aemeasurable hlaw.aemeasurable,
-      Measure.map_snd_prod, measure_univ, one_smul] at h4
-    exact h4
-  rw [h2, h3, h5]
 
 -- The limits of the surviving families are independent of the arrival times and of the survival
 -- marks.
@@ -1019,9 +939,13 @@ private lemma indepFun_limits (hc : 0 < c) (hTm : ∀ i, AEMeasurable (T i) P)
   have hE := isProbabilityMeasure_expMeasure hc
   have hmp : IsProbabilityMeasure ((measure PV hb hν).map mark) :=
     (Measure.isProbabilityMeasure_map_iff measurable_mark.aemeasurable).2 inferInstance
-  exact indepFun_prodMk_of_hasLaw_prod (aemeasurable_pi_iff.2 hTm)
-    (hTF.comp measurable_id
-      (measurable_marks_prodMk_markedTerms measurable_mark (measurable_limitSize η))) hlaw
+  have hind := hTF.comp measurable_id
+    (measurable_marks_prodMk_markedTerms measurable_mark (measurable_limitSize η))
+  have hT : AEMeasurable (fun ω i ↦ T i ω) P := aemeasurable_pi_iff.2 hTm
+  have hjoint := hind.hasLaw_prod (hasLaw_map hT) hlaw
+  have hassoc := (measurePreserving_prodAssoc _ _ _).symm.fun_comp_hasLaw hjoint
+  exact ((indepFun_iff_hasLaw_prodMk_prod (measurePreserving_fst.fun_comp_hasLaw hassoc)
+    (measurePreserving_snd.fun_comp_hasLaw hlaw)).2 hassoc).symm
 
 -- A Poisson process stays one when it is changed on a null set.
 private lemma isPoissonProcess_congr {N N' : ℝ≥0 → Ω → ℕ} {r : ℝ≥0}
@@ -1056,8 +980,6 @@ private lemma isPoissonProcess_thinning_survMark (hPV0 : PV {0} = 0) (hθ : 0 < 
   obtain ⟨θ', rfl⟩ : ∃ θ' : ℝ≥0, (θ' : ℝ) = θ := ⟨⟨θ, hθ.le⟩, rfl⟩
   have hP : IsProbabilityMeasure P := hFind.isProbabilityMeasure
   have hmark := measure_mark hPV0 hF hLIM hη hc hElaw
-  have hms : MeasurableSet {ω : Sample | mark ω = true} :=
-    measurable_mark (measurableSet_singleton true)
   -- Measurable marks that agree with the survival marks almost surely.
   set G : ℕ → Ω → Bool := fun j ↦ ((measurable_mark.comp_aemeasurable (hF j).aemeasurable).mk
     fun ω ↦ mark (F j ω)) with hG
@@ -1065,14 +987,12 @@ private lemma isPoissonProcess_thinning_survMark (hPV0 : PV {0} = 0) (hθ : 0 < 
   have hGae : ∀ j, (fun ω ↦ mark (F j ω)) =ᵐ[P] G j := fun j ↦ AEMeasurable.ae_eq_mk _
   have hGp : ∀ j, P.real {ω | G j ω = true} = ((η / b).toNNReal : ℝ≥0) := by
     intro j
-    have h1 : P {ω | G j ω = true} = P (F j ⁻¹' {ω | mark ω = true}) := by
-      refine measure_congr ?_
-      filter_upwards [hGae j] with ω hω
-      change G j ω = true ↔ mark (F j ω) = true
-      rw [← hω]
-    rw [measureReal_def, h1, ← Measure.map_apply_of_aemeasurable (hF j).aemeasurable hms,
-      (hF j).map_eq, hmark]
-    rfl
+    have hj : HasLaw (G j) ((measure PV hb hν).map mark) P :=
+      ((hasLaw_map measurable_mark.aemeasurable).fun_comp (hF j)).congr (hGae j).symm
+    have hprob : P {ω | G j ω = true} = ((measure PV hb hν).map mark) {true} :=
+      hj.measure_eq (p := (· = true)) (measurableSet_singleton true)
+    rw [measureReal_def, hprob, Measure.map_apply measurable_mark (measurableSet_singleton true)]
+    exact congrArg ENNReal.toReal hmark
   have hGind : iIndepFun G P :=
     (hFind.comp (fun _ ↦ mark) fun _ ↦ measurable_mark).congr hGae
   have hNG : IndepFun (fun ω t ↦ PoissonProcess.count T t ω) (fun ω j ↦ G j ω) P := by
@@ -1143,14 +1063,10 @@ private lemma integral_exp_neg_mul_limitSize (hPV0 : PV {0} = 0) [IsProbabilityM
     simp only [id_eq, neg_mul]
   -- On extinction the limit vanishes.
   have hzero : ∀ᵐ ω ∂μ, mark ω = false → limitSize η ω = 0 := by
-    have hms : MeasurableSet {ω : Sample | mark ω = false → limitSize η ω = 0} := by
-      have h3 : {ω : Sample | mark ω = false → limitSize η ω = 0} =
-          S ∪ limitSize η ⁻¹' {0} := by
-        ext ω
-        cases h4 : mark ω <;> simp [hS, h4]
-      rw [h3]
-      exact hSm.union (measurable_limitSize η (measurableSet_singleton 0))
-    rw [← (hF 0).map_eq, ae_map_iff (hF 0).aemeasurable hms]
+    have hms : MeasurableSet {ω : Sample | mark ω = false → limitSize η ω = 0} :=
+      MeasurableSet.imp (measurable_mark (measurableSet_singleton false))
+        (measurable_limitSize η (measurableSet_singleton 0))
+    refine ((hF 0).ae_iff (measurableSet_setOfPred.1 hms)).1 ?_
     filter_upwards [ae_versions hPV0 hF hLIM] with ω hω using (hω 0).2.2
   have h5 : ∫ ω in Sᶜ, Real.exp (-(y * limitSize η ω)) ∂μ = 1 - η / b := by
     have h6 : ∫ ω in Sᶜ, Real.exp (-(y * limitSize η ω)) ∂μ = ∫ _ in Sᶜ, (1 : ℝ) ∂μ := by
@@ -1217,15 +1133,17 @@ private lemma hasLaw_tsum_famLimit (hPV0 : PV {0} = 0) (hθ : 0 < θ)
     have h3 := h1.hasSum.tendsto_sum_nat
     refine h3.congr fun n ↦ Finset.sum_congr rfl fun i _ ↦ ?_
     rw [(h2 i).2.1]
-  have hJm : AEMeasurable J P := by
-    refine aemeasurable_of_tendsto_metrizable_ae atTop (fun n ↦ ?_) hpart
-    refine Finset.aemeasurable_fun_sum _ fun i _ ↦ ?_
-    exact (Real.measurable_exp.comp_aemeasurable ((hSm i).const_mul η).neg).mul
-      ((measurable_limitSize η).comp_aemeasurable (hF i).aemeasurable)
-  have hJ0 : ∀ᵐ ω ∂P, 0 ≤ J ω := by
-    filter_upwards [hpart] with ω h1
-    exact ge_of_tendsto' h1 fun n ↦ Finset.sum_nonneg fun i _ ↦
-      mul_nonneg (Real.exp_pos _).le (limitSize_nonneg η _)
+  have hterms : AEMeasurable (fun ω i ↦ Real.exp (-(η * S i ω)) * limitSize η (F i ω)) P :=
+    aemeasurable_pi_iff.2 fun i ↦
+      (Real.measurable_exp.comp_aemeasurable ((hSm i).const_mul η).neg).mul
+        ((measurable_limitSize η).comp_aemeasurable (hF i).aemeasurable)
+  have hJm : AEMeasurable J P :=
+    aemeasurable_of_tendsto_metrizable_ae atTop
+      (fun n ↦ (PoissonProcess.measurable_partialSum n).comp_aemeasurable hterms) hpart
+  have hpart0 (ω : Ω) (k : ℕ) : 0 ≤ ∑ i ∈ Finset.range k,
+      Real.exp (-(η * S i ω)) * limitSize η (F i ω) :=
+    Finset.sum_nonneg fun i _ ↦ mul_nonneg (Real.exp_pos _).le (limitSize_nonneg η _)
+  have hJ0 : ∀ᵐ ω ∂P, 0 ≤ J ω := hpart.mono fun ω h ↦ ge_of_tendsto' h (hpart0 ω)
   refine ⟨hJm, ?_⟩
   have hJP : IsProbabilityMeasure (P.map J) := (Measure.isProbabilityMeasure_map_iff hJm).2 hP
   refine MeasureTheory.ext_of_forall_integral_exp_neg_natCast_mul_eq ?_ ?_ fun n ↦ ?_
@@ -1265,43 +1183,21 @@ private lemma hasLaw_tsum_famLimit (hPV0 : PV {0} = 0) (hθ : 0 < θ)
   have hlim1 : Tendsto (fun m : ℕ ↦ ∫ ω, ∏ j ∈ Finset.range (PoissonProcess.count T (m : ℝ≥0) ω),
       Real.exp (-(x * Real.exp (-(η * S j ω)) * limitSize η (F j ω))) ∂P) atTop
       (𝓝 (∫ ω, Real.exp (-(x * J ω)) ∂P)) := by
+    simp_rw [← Real.exp_sum, mul_assoc x, Finset.sum_neg_distrib, ← Finset.mul_sum]
     refine tendsto_integral_of_dominated_convergence (fun _ ↦ (1 : ℝ)) (fun m ↦ ?_)
       (integrable_const _) (fun m ↦ ae_of_all _ fun ω ↦ ?_) ?_
-    · have h1 : ∀ ω, ∏ j ∈ Finset.range (PoissonProcess.count T (m : ℝ≥0) ω),
-          Real.exp (-(x * Real.exp (-(η * S j ω)) * limitSize η (F j ω))) =
-          Real.exp (-(x * ∑ j ∈ Finset.range (PoissonProcess.count T (m : ℝ≥0) ω),
-            Real.exp (-(η * S j ω)) * limitSize η (F j ω))) := fun ω ↦ by
-        rw [← Real.exp_sum, Finset.mul_sum, ← Finset.sum_neg_distrib]
-        exact congrArg _ (Finset.sum_congr rfl fun j _ ↦ by ring)
-      simp_rw [h1]
-      have h2 : Measurable fun p : ℕ × (ℕ → ℝ) ↦ ∑ j ∈ Finset.range p.1, p.2 j :=
-        measurable_from_prod_countable_right fun k ↦ by
-          change Measurable fun y : ℕ → ℝ ↦ ∑ j ∈ Finset.range k, y j
-          exact Finset.measurable_sum _ fun j _ ↦ measurable_pi_apply j
-      have h3 : AEMeasurable (fun ω j ↦ Real.exp (-(η * S j ω)) * limitSize η (F j ω)) P :=
-        aemeasurable_pi_iff.2 fun j ↦
-          (Real.measurable_exp.comp_aemeasurable ((hSm j).const_mul η).neg).mul
-            ((measurable_limitSize η).comp_aemeasurable (hF j).aemeasurable)
-      exact (Real.measurable_exp.comp_aemeasurable ((h2.comp_aemeasurable
-        ((PoissonProcess.hasLaw_count (r := θ') hθ hT hTind _).aemeasurable.prodMk
-          h3)).const_mul x).neg).aestronglyMeasurable
-    · rw [Real.norm_of_nonneg (Finset.prod_nonneg fun j _ ↦ (Real.exp_pos _).le)]
-      exact Finset.prod_le_one₀ (fun j _ ↦ (Real.exp_pos _).le) fun j _ ↦
-        Real.exp_le_one_iff.2 (neg_nonpos.2 (mul_nonneg (by positivity) (limitSize_nonneg η _)))
+    · have hm : Measurable fun p : ℕ × (ℕ → ℝ) ↦ PoissonProcess.partialSum p.2 p.1 :=
+        measurable_from_prod_countable_right PoissonProcess.measurable_partialSum
+      have hcount := (PoissonProcess.hasLaw_count (r := θ') hθ hT hTind (m : ℝ≥0)).aemeasurable
+      have hpartial := hm.comp_aemeasurable (hcount.prodMk hterms)
+      exact (Real.measurable_exp.comp_aemeasurable (hpartial.const_mul x).neg).aestronglyMeasurable
+    · rw [Real.norm_of_nonneg (Real.exp_pos _).le]
+      exact Real.exp_le_one_iff.2 (neg_nonpos.2 (mul_nonneg hx0 (hpart0 ω _)))
     · filter_upwards [hpart, PoissonProcess.ae_interarrival_pos (r := θ') hθ hT,
         PoissonProcess.ae_finite_arrivals (r := θ') hθ hT hTind] with ω h1 h2 h3
-      have hcount : Tendsto (fun m : ℕ ↦ PoissonProcess.count T (m : ℝ≥0) ω) atTop atTop := by
-        refine tendsto_atTop.2 fun k ↦ ?_
-        obtain ⟨M, hM⟩ := exists_nat_ge (S k ω)
-        filter_upwards [eventually_ge_atTop M] with m hm
-        refine le_of_lt ((PoissonProcess.lt_count_iff (fun i ↦ (h2 i).le) (h3 _)).2 ?_)
-        have : (M : ℝ) ≤ m := by exact_mod_cast hm
-        simpa using hM.trans this
-      have h4 := (Real.continuous_exp.tendsto _).comp ((h1.comp hcount).const_mul x).neg
-      refine h4.congr fun m ↦ ?_
-      simp only [Function.comp_apply]
-      rw [← Real.exp_sum, Finset.mul_sum, ← Finset.sum_neg_distrib]
-      exact congrArg _ (Finset.sum_congr rfl fun j _ ↦ by ring)
+      have hcount : Tendsto (fun m : ℕ ↦ PoissonProcess.count T (m : ℝ≥0) ω) atTop atTop :=
+        (tendsto_count_atTop (fun i ↦ (h2 i).le) h3).comp tendsto_natCast_atTop_atTop
+      exact (Real.continuous_exp.tendsto _).comp ((h1.comp hcount).const_mul x).neg
   have hlim2 : Tendsto (fun m : ℕ ↦ Real.exp (-(θ' / b * (Real.log (c + x) -
       Real.log (c + x * Real.exp (-(η * m))))))) atTop
       (𝓝 (Real.exp (-(θ' / b * (Real.log (c + x) - Real.log (c + x * 0)))))) := by
