@@ -6,19 +6,24 @@ This need not be a ring quotient. For $V=0$ the indexing set is all monomials of
 
 ## Depends on
 
+- [Field](../../../../Algebra/rings-and-fields/field.md)
+- [Multivariate polynomials over a commutative semiring](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
+- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Submodule](../../../../Algebra/modules/submodule.md), for the subspace $V$.
 - [Weight homogenization of a polynomial subspace](weight-homogenization-of-a-subspace.md)
+- [Monomial order](../monomial-order.md)
 - [Extending the weight order to the homogenizing variable](monomial-order-with-the-homogenizing-variable.md)
 - [Quotient module](../../../../Algebra/modules/quotient-module.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 
 ## Proof depends on
 
+- [Well-founded induction](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md), for the order $\tau_a$.
+- [Projection onto a single weighted component](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/weighted-homogeneous-components/component-projection.md), for the terms of one weight.
+
+## Informally uses
+
 - [The initial space of a homogenized subspace](initial-space-of-a-homogenized-subspace.md)
-- For a polynomial subspace, the monomials outside the set of leading monomials give a vector space basis of the quotient (Proposition 3.4(g), p. 25).
-
-## Expansion
-
-Apply the quotient basis result over $K$ to $H_a(V)$ in $S$. Use the initial-space identity to index the surviving monomials by $B$ and the exponent of $t$, then regroup the finite linear combinations over $K[t]$.
 
 ## Sources
 
