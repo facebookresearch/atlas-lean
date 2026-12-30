@@ -46,9 +46,9 @@ Related results on `main`:
   longer than the direct proof.
 * `Polynomial.exists_polynomial_of_uniformLimit_degree_le` and
   `Polynomial.tendsto_natDegree_atTop_of_nonpolynomial_uniformLimit`
-  (`MathlibExt.Analysis.Approximation.BoundedDegreeLimits`) treat uniform limits on the real unit
-  interval of complex polynomials with a common degree bound. Here the convergence is on all of
-  `ℂ`, and no degree bound is assumed.
+  (`MathlibExt.Analysis.Approximation.BoundedDegreeLimits`) treat pointwise (in particular
+  uniform) limits on the real unit interval of complex polynomials with a common degree bound.
+  Here the convergence is on all of `ℂ`, and no degree bound is assumed.
 
 ## References
 

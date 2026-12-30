@@ -71,34 +71,37 @@ private theorem e₁₂_eq_sum_e₁ (m k : ℤ) :
 
 variable {A N₁ D₁ D₂} {M : ℕ}
 
-private theorem eq_zero_of_conv_eq_zero (D : Polynomial ℂ) (hD : D.coeff 0 ≠ 0)
+private theorem eq_zero_of_conv_eq_zero (D : Polynomial ℂ) (hD : D ≠ 0)
     (Φ : ℤ → ℂ)
     (hneg : ∀ m : ℤ, m < 0 → Φ m = 0)
     (hconv : ∀ m : ℤ, 0 ≤ m → ∑ p ∈ range (D.natDegree + 1), D.coeff p * Φ (m -
         p) = 0) :
     ∀ m : ℤ, Φ m = 0 := by
+  set s : ℕ := D.natTrailingDegree with hsdef
+  have hsD : s ≤ D.natDegree := natTrailingDegree_le_natDegree D
+  have hcs : D.coeff s ≠ 0 := mt trailingCoeff_eq_zero.mp hD
   have key : ∀ n : ℕ, Φ n = 0 := by
     intro n
     induction n using Nat.strong_induction_on with
     | _ n ih =>
-      have h := hconv n (by positivity)
-      rw [Finset.sum_range_succ'] at h
-      have hrest : ∑ p ∈ range D.natDegree, D.coeff (p + 1) * Φ ((n : ℤ) - ((p +
-          1 : ℕ) : ℤ)) = 0
-          := by
-        refine Finset.sum_eq_zero fun p _ => ?_
-        have hz : Φ ((n : ℤ) - ((p + 1 : ℕ) : ℤ)) = 0 := by
-          by_cases hlt : (n : ℤ) - ((p + 1 : ℕ) : ℤ) < 0
-          · exact hneg _ hlt
-          · obtain ⟨n', hn', hlt'⟩ : ∃ n' : ℕ, (n' : ℤ) = n - ((p + 1 : ℕ) : ℤ)
-              ∧ n' < n :=
-              ⟨n - (p + 1), by push_cast; omega, by omega⟩
-            rw [← hn']
-            exact ih n' hlt'
-        rw [hz, mul_zero]
-      rw [hrest, zero_add] at h
-      simp only [Nat.cast_zero, sub_zero] at h
-      exact (mul_eq_zero.mp h).resolve_left hD
+      have h := hconv ((n : ℤ) + s) (by positivity)
+      rw [Finset.sum_eq_single s] at h
+      · rw [show (n : ℤ) + s - s = n by ring] at h
+        exact (mul_eq_zero.mp h).resolve_left hcs
+      · intro p _ hps
+        rcases lt_or_gt_of_ne hps with hlt | hgt
+        · rw [coeff_eq_zero_of_lt_natTrailingDegree hlt, zero_mul]
+        · have hz : Φ ((n : ℤ) + s - p) = 0 := by
+            by_cases hlt : (n : ℤ) + s - p < 0
+            · exact hneg _ hlt
+            · obtain ⟨n', hn', hlt'⟩ : ∃ n' : ℕ, (n' : ℤ) = n + s - p ∧ n' < n :=
+                ⟨n + s - p, by omega, by omega⟩
+              rw [← hn']
+              exact ih n' hlt'
+          rw [hz, mul_zero]
+      · intro hs'
+        simp only [mem_range, not_lt] at hs'
+        omega
   intro m
   rcases lt_or_ge m 0 with hm | hm
   · exact hneg m hm
@@ -106,32 +109,30 @@ private theorem eq_zero_of_conv_eq_zero (D : Polynomial ℂ) (hD : D.coeff 0 ≠
     exact key n
 
 
-private theorem e₂_eq_zero (hD₁ : D₁.coeff 0 ≠ 0)
-    (hsupp : ∀ m k : ℤ, (m < 0 ∨ k < 0) → a A N₁ m k = 0)
-    (hrec : ∀ m k : ℤ, 0 ≤ m → 0 ≤ k → ((M : ℤ) ≤ m ∨ (M : ℤ) ≤ k) → e₁₂ A N₁ D₁
-        D₂ m k = 0)
+private theorem e₂_eq_zero (hD₁ : D₁ ≠ 0)
+    (hsupp : ∀ m k : ℤ, m < 0 → a A N₁ m k = 0)
+    (hrec : ∀ m k : ℤ, 0 ≤ m → (M : ℤ) ≤ k → e₁₂ A N₁ D₁ D₂ m k = 0)
     {k : ℤ} (hk : (M : ℤ) ≤ k) : ∀ m : ℤ, e₂ A N₁ D₂ m k = 0 := by
   refine eq_zero_of_conv_eq_zero D₁ hD₁ (fun m => e₂ A N₁ D₂ m k) (fun m hm =>
       ?_) (fun m hm =>
       ?_)
   · simp only [e₂]
-    exact Finset.sum_eq_zero fun l _ => by rw [hsupp _ _ (Or.inl hm), mul_zero]
+    exact Finset.sum_eq_zero fun l _ => by rw [hsupp _ _ hm, mul_zero]
   · rw [← e₁₂_eq_sum_e₂]
-    exact hrec m k hm ((Int.natCast_nonneg M).trans hk) (Or.inr hk)
+    exact hrec m k hm hk
 
 
-private theorem e₁_eq_zero (hD₂ : D₂.coeff 0 ≠ 0)
-    (hsupp : ∀ m k : ℤ, (m < 0 ∨ k < 0) → a A N₁ m k = 0)
-    (hrec : ∀ m k : ℤ, 0 ≤ m → 0 ≤ k → ((M : ℤ) ≤ m ∨ (M : ℤ) ≤ k) → e₁₂ A N₁ D₁
-        D₂ m k = 0)
+private theorem e₁_eq_zero (hD₂ : D₂ ≠ 0)
+    (hsupp : ∀ m k : ℤ, k < 0 → a A N₁ m k = 0)
+    (hrec : ∀ m k : ℤ, (M : ℤ) ≤ m → 0 ≤ k → e₁₂ A N₁ D₁ D₂ m k = 0)
     {m : ℤ} (hm : (M : ℤ) ≤ m) : ∀ k : ℤ, e₁ A N₁ D₁ m k = 0 := by
   refine eq_zero_of_conv_eq_zero D₂ hD₂ (fun k => e₁ A N₁ D₁ m k) (fun k hk =>
       ?_) (fun k hk =>
       ?_)
   · simp only [e₁]
-    exact Finset.sum_eq_zero fun p _ => by rw [hsupp _ _ (Or.inr hk), mul_zero]
+    exact Finset.sum_eq_zero fun p _ => by rw [hsupp _ _ hk, mul_zero]
   · rw [← e₁₂_eq_sum_e₁]
-    exact hrec m k ((Int.natCast_nonneg M).trans hm) hk (Or.inl hm)
+    exact hrec m k hm hk
 
 
 private def q (A : ℤ × ℤ → ℂ) (N₁ : ℤ) (D₁ D₂ : Polynomial ℂ) (i j k : ℕ) : ℂ :=
@@ -140,7 +141,7 @@ private def q (A : ℤ × ℤ → ℂ) (N₁ : ℤ) (D₁ D₂ : Polynomial ℂ)
         - l)
 
 
-private theorem sum_range_D₂_eq_e₂ (hsupp : ∀ m k : ℤ, (m < 0 ∨ k < 0) → a A N₁
+private theorem sum_range_D₂_eq_e₂ (hsupp : ∀ m k : ℤ, k < 0 → a A N₁
     m k = 0) (x : ℤ)
     (k : ℕ) :
     ∑ l ∈ range (k + 1), D₂.coeff l * a A N₁ x ((k : ℤ) - l) =
@@ -150,7 +151,7 @@ private theorem sum_range_D₂_eq_e₂ (hsupp : ∀ m k : ℤ, (m < 0 ∨ k < 0)
         D₂.coeff l * a A N₁ x ((k : ℤ) - l) := by
     refine Finset.sum_subset (by gcongr; omega) fun l hl hl' => ?_
     have : (k : ℤ) - l < 0 := by simp only [mem_range] at hl hl'; omega
-    rw [hsupp _ _ (Or.inr this), mul_zero]
+    rw [hsupp _ _ this, mul_zero]
   have h2 : e₂ A N₁ D₂ x k = ∑ l ∈ range (k + D₂.natDegree + 1), D₂.coeff l * a
       A N₁ x ((k : ℤ) -
       l) := by
@@ -170,14 +171,13 @@ private theorem sum_range_D₁_eq (f : ℕ → ℂ) {i : ℕ} (hi : D₁.natDegr
   rw [Polynomial.coeff_eq_zero_of_natDegree_lt this, zero_mul]
 
 
-/-- Assume `D₂.coeff 0 ≠ 0`, `a m k = 0` whenever `m < 0` or `k < 0`, and
-`e₁₂ m k = 0` whenever `0 ≤ m`, `0 ≤ k` and (`M ≤ m` or `M ≤ k`). If
+/-- Assume `D₂ ≠ 0`, `a m k = 0` whenever `k < 0`, and
+`e₁₂ m k = 0` whenever `M ≤ m` and `0 ≤ k`. If
 `D₁.natDegree ≤ n` and `M ≤ x`, then for every `c : ℂ` and `k : ℤ`,
 `∑ p ∈ range (n + 1), D₁.coeff p * (c * e₂ (x - p) k) = 0`. -/
-private theorem sum_D₁_mul_e₂_eq_zero (hD₂ : D₂.coeff 0 ≠ 0)
-    (hsupp : ∀ m k : ℤ, (m < 0 ∨ k < 0) → a A N₁ m k = 0)
-    (hrec : ∀ m k : ℤ, 0 ≤ m → 0 ≤ k → ((M : ℤ) ≤ m ∨ (M : ℤ) ≤ k) → e₁₂ A N₁ D₁
-        D₂ m k = 0)
+private theorem sum_D₁_mul_e₂_eq_zero (hD₂ : D₂ ≠ 0)
+    (hsupp : ∀ m k : ℤ, k < 0 → a A N₁ m k = 0)
+    (hrec : ∀ m k : ℤ, (M : ℤ) ≤ m → 0 ≤ k → e₁₂ A N₁ D₁ D₂ m k = 0)
     (c : ℂ) {n : ℕ} (hn : D₁.natDegree ≤ n) {x : ℤ} (hx : (M : ℤ) ≤ x) (k : ℤ) :
     ∑ p ∈ range (n + 1), D₁.coeff p * (c * e₂ A N₁ D₂ (x - p) k) = 0 := by
   have : ∑ p ∈ range (n + 1), D₁.coeff p * (c * e₂ A N₁ D₂ (x - p) k) =
@@ -190,7 +190,7 @@ private theorem sum_D₁_mul_e₂_eq_zero (hD₂ : D₂.coeff 0 ≠ 0)
   rw [e₁_eq_zero hD₂ hsupp hrec hx, mul_zero]
 
 
-private theorem q_eq_zero (hD₁ : D₁.coeff 0 ≠ 0) (hD₂ : D₂.coeff 0 ≠ 0)
+private theorem q_eq_zero (hD₁ : D₁ ≠ 0) (hD₂ : D₂ ≠ 0)
     (hsupp : ∀ m k : ℤ, (m < 0 ∨ k < 0) → a A N₁ m k = 0)
     (hrec : ∀ m k : ℤ, 0 ≤ m → 0 ≤ k → ((M : ℤ) ≤ m ∨ (M : ℤ) ≤ k) → e₁₂ A N₁ D₁
         D₂ m k = 0)
@@ -202,7 +202,7 @@ private theorem q_eq_zero (hD₁ : D₁.coeff 0 ≠ 0) (hD₂ : D₂.coeff 0 ≠
           - p - r) k := by
     unfold q
     refine sum_congr rfl fun p _ => sum_congr rfl fun r _ => ?_
-    rw [← sum_range_D₂_eq_e₂ hsupp, mul_sum]
+    rw [← sum_range_D₂_eq_e₂ (fun m k h => hsupp m k (Or.inr h)), mul_sum]
     refine sum_congr rfl fun l _ => ?_
     ring
   rcases h with hi | hj | hk
@@ -213,7 +213,9 @@ private theorem q_eq_zero (hD₁ : D₁.coeff 0 ≠ 0) (hD₂ : D₂.coeff 0 ≠
     have hr' : r ≤ j := Nat.lt_succ_iff.mp (mem_range.mp hr)
     have hx : (M : ℤ) ≤ (i : ℤ) + j - r := by omega
     refine Eq.trans (sum_congr rfl fun p _ => ?_)
-      (sum_D₁_mul_e₂_eq_zero hD₂ hsupp hrec (D₁.coeff r) hid hx k)
+      (sum_D₁_mul_e₂_eq_zero hD₂ (fun m k h => hsupp m k (Or.inr h))
+        (fun m k hm hk => hrec m k ((Int.natCast_nonneg M).trans hm) hk (Or.inl hm))
+        (D₁.coeff r) hid hx k)
     rw [show (i : ℤ) + j - p - r = (i : ℤ) + j - r - p by ring]
     ring
   · have hjM : M ≤ j := (le_max_left _ _).trans hj
@@ -223,33 +225,43 @@ private theorem q_eq_zero (hD₁ : D₁.coeff 0 ≠ 0) (hD₂ : D₂.coeff 0 ≠
     have hp' : p ≤ i := Nat.lt_succ_iff.mp (mem_range.mp hp)
     have hx : (M : ℤ) ≤ (i : ℤ) + j - p := by omega
     refine Eq.trans (sum_congr rfl fun r _ => ?_)
-      (sum_D₁_mul_e₂_eq_zero hD₂ hsupp hrec (D₁.coeff p) hjd hx k)
+      (sum_D₁_mul_e₂_eq_zero hD₂ (fun m k h => hsupp m k (Or.inr h))
+        (fun m k hm hk => hrec m k ((Int.natCast_nonneg M).trans hm) hk (Or.inl hm))
+        (D₁.coeff p) hjd hx k)
     ring
   · rw [hq]
     refine Finset.sum_eq_zero fun p _ => Finset.sum_eq_zero fun r _ => ?_
-    rw [e₂_eq_zero hD₁ hsupp hrec (by exact_mod_cast hk), mul_zero]
+    rw [e₂_eq_zero hD₁ (fun m k h => hsupp m k (Or.inl h))
+      (fun m k hm hk => hrec m k hm ((Int.natCast_nonneg M).trans hk) (Or.inr hk))
+      (by exact_mod_cast hk), mul_zero]
 
 
-private theorem e₁₂_eq_add_sum_erase (m k : ℤ) :
-    e₁₂ A N₁ D₁ D₂ m k = D₁.coeff 0 * D₂.coeff 0 * a A N₁ m k +
-      ∑ x ∈ (range (D₁.natDegree + 1) ×ˢ range (D₂.natDegree + 1)).erase (0, 0),
+private theorem e₁₂_eq_add_sum_erase (s₀ t₀ : ℕ) (hs₀ : s₀ ≤ D₁.natDegree)
+    (ht₀ : t₀ ≤ D₂.natDegree) (m k : ℤ) :
+    e₁₂ A N₁ D₁ D₂ m k = D₁.coeff s₀ * D₂.coeff t₀ * a A N₁ (m - s₀) (k - t₀) +
+      ∑ x ∈ (range (D₁.natDegree + 1) ×ˢ range (D₂.natDegree + 1)).erase (s₀, t₀),
         D₁.coeff x.1 * D₂.coeff x.2 * a A N₁ (m - x.1) (k - x.2) := by
   unfold e₁₂
   rw [← Finset.sum_product']
-  rw [← Finset.add_sum_erase (a := ((0 : ℕ), (0 : ℕ))) _ _ (by simp)]
-  simp
+  rw [← Finset.add_sum_erase (a := (s₀, t₀)) _ _ (by simp only [mem_product, mem_range]; omega)]
 
-private theorem growth (hD₁ : D₁.coeff 0 ≠ 0) (hD₂ : D₂.coeff 0 ≠ 0)
+private theorem growth (hD₁ : D₁ ≠ 0) (hD₂ : D₂ ≠ 0)
     (hsupp : ∀ m k : ℤ, (m < 0 ∨ k < 0) → a A N₁ m k = 0)
     (hrec : ∀ m k : ℤ, 0 ≤ m → 0 ≤ k → ((M : ℤ) ≤ m ∨ (M : ℤ) ≤ k) → e₁₂ A N₁ D₁
         D₂ m k = 0) :
     ∃ K C : ℝ, 0 ≤ K ∧ 1 ≤ C ∧ ∀ m k : ℕ, ‖a A N₁ m k‖ ≤ K * C ^ (m + k) := by
+  set s₀ : ℕ := D₁.natTrailingDegree with hs₀def
+  set t₀ : ℕ := D₂.natTrailingDegree with ht₀def
+  have hs₀le : s₀ ≤ D₁.natDegree := natTrailingDegree_le_natDegree D₁
+  have ht₀le : t₀ ≤ D₂.natDegree := natTrailingDegree_le_natDegree D₂
+  have hcs : D₁.coeff s₀ ≠ 0 := mt trailingCoeff_eq_zero.mp hD₁
+  have hct : D₂.coeff t₀ ≠ 0 := mt trailingCoeff_eq_zero.mp hD₂
   set s : Finset (ℕ × ℕ) := (range (D₁.natDegree + 1) ×ˢ range (D₂.natDegree +
-      1)).erase (0, 0)
+      1)).erase (s₀, t₀)
       with hs
   set S : ℝ := ∑ x ∈ s, ‖D₁.coeff x.1 * D₂.coeff x.2‖ with hS
-  set c₀ : ℝ := ‖D₁.coeff 0 * D₂.coeff 0‖ with hc₀
-  have hc₀pos : 0 < c₀ := norm_pos_iff.mpr (mul_ne_zero hD₁ hD₂)
+  set c₀ : ℝ := ‖D₁.coeff s₀ * D₂.coeff t₀‖ with hc₀
+  have hc₀pos : 0 < c₀ := norm_pos_iff.mpr (mul_ne_zero hcs hct)
   have hS0 : 0 ≤ S := Finset.sum_nonneg fun _ _ => norm_nonneg _
   set K : ℝ := ∑ m ∈ range M, ∑ k ∈ range M, ‖a A N₁ m k‖ with hK
   have hK0 : 0 ≤ K := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
@@ -283,46 +295,53 @@ private theorem growth (hD₁ : D₁.coeff 0 ≠ 0) (hD₂ : D₂.coeff 0 ≠ 0)
                 (mem_range.mpr hsmall.1)
         exact h1a.trans h1b
       exact h1.trans (le_mul_of_one_le_right hK0 (one_le_pow₀ hC1))
-    · have hMor : (M : ℤ) ≤ m ∨ (M : ℤ) ≤ k := by
+    · have hMor : (M : ℤ) ≤ (m : ℤ) + s₀ ∨ (M : ℤ) ≤ (k : ℤ) + t₀ := by
         rcases not_and_or.mp hsmall with h | h
-        · exact Or.inl (by exact_mod_cast not_lt.mp h)
-        · exact Or.inr (by exact_mod_cast not_lt.mp h)
-      have h0 := hrec m k (by positivity) (by positivity) hMor
-      rw [e₁₂_eq_add_sum_erase] at h0
-      have heq : D₁.coeff 0 * D₂.coeff 0 * a A N₁ m k =
-          -∑ x ∈ s, D₁.coeff x.1 * D₂.coeff x.2 * a A N₁ ((m : ℤ) - x.1) ((k :
-              ℤ) - x.2) :=
+        · exact Or.inl (by have := not_lt.mp h; omega)
+        · exact Or.inr (by have := not_lt.mp h; omega)
+      have h0 := hrec ((m : ℤ) + s₀) ((k : ℤ) + t₀) (by positivity) (by positivity) hMor
+      rw [e₁₂_eq_add_sum_erase s₀ t₀ hs₀le ht₀le] at h0
+      rw [show (m : ℤ) + s₀ - s₀ = m by ring, show (k : ℤ) + t₀ - t₀ = k by ring] at h0
+      have heq : D₁.coeff s₀ * D₂.coeff t₀ * a A N₁ m k =
+          -∑ x ∈ s, D₁.coeff x.1 * D₂.coeff x.2 * a A N₁ ((m : ℤ) + s₀ - x.1)
+            ((k : ℤ) + t₀ - x.2) :=
         eq_neg_of_add_eq_zero_left h0
-      have hterm : ∀ x ∈ s, ‖a A N₁ ((m : ℤ) - x.1) ((k : ℤ) - x.2)‖ ≤ K * C ^
-          (n - 1) := by
+      have hlow : ∀ x : ℕ × ℕ, (x.1 < s₀ ∨ x.2 < t₀) →
+          D₁.coeff x.1 * D₂.coeff x.2 = 0 := by
+        rintro x (h | h)
+        · rw [coeff_eq_zero_of_lt_natTrailingDegree h, zero_mul]
+        · rw [coeff_eq_zero_of_lt_natTrailingDegree h, mul_zero]
+      have hterm : ∀ x ∈ s, ‖D₁.coeff x.1 * D₂.coeff x.2 * a A N₁ ((m : ℤ) + s₀ - x.1)
+          ((k : ℤ) + t₀ - x.2)‖ ≤ ‖D₁.coeff x.1 * D₂.coeff x.2‖ * (K * C ^ (n - 1)) := by
         intro x hx
-        have hx0 : x ≠ (0, 0) := (Finset.mem_erase.mp hx).1
-        by_cases hneg : (m : ℤ) - x.1 < 0 ∨ (k : ℤ) - x.2 < 0
+        have hx0 : x ≠ (s₀, t₀) := (Finset.mem_erase.mp hx).1
+        by_cases hl : x.1 < s₀ ∨ x.2 < t₀
+        · rw [hlow x hl, zero_mul, norm_zero]; positivity
+        push Not at hl
+        obtain ⟨hl1, hl2⟩ := hl
+        rw [norm_mul]
+        refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
+        by_cases hneg : (m : ℤ) + s₀ - x.1 < 0 ∨ (k : ℤ) + t₀ - x.2 < 0
         · rw [hsupp _ _ hneg, norm_zero]; positivity
         · push Not at hneg
           obtain ⟨h1, h2⟩ := hneg
-          have hx1 : x.1 ≤ m := by omega
-          have hx2 : x.2 ≤ k := by omega
-          have hsum : 1 ≤ x.1 + x.2 := by
+          have hsum : s₀ + t₀ + 1 ≤ x.1 + x.2 := by
             rcases x with ⟨p, l⟩
             simp only [ne_eq, Prod.mk.injEq, not_and_or] at hx0
-            simp only; omega
-          have hlt : (m - x.1) + (k - x.2) < n := by omega
-          have hle : (m - x.1) + (k - x.2) ≤ n - 1 := by omega
-          have := ih _ hlt (m - x.1) (k - x.2) rfl
-          rw [show ((m : ℤ) - x.1) = ((m - x.1 : ℕ) : ℤ) by omega,
-            show ((k : ℤ) - x.2) = ((k - x.2 : ℕ) : ℤ) by omega]
+            simp only at hl1 hl2 ⊢; omega
+          have hlt : (m + s₀ - x.1) + (k + t₀ - x.2) < n := by omega
+          have hle : (m + s₀ - x.1) + (k + t₀ - x.2) ≤ n - 1 := by omega
+          have := ih _ hlt (m + s₀ - x.1) (k + t₀ - x.2) rfl
+          rw [show ((m : ℤ) + s₀ - x.1) = ((m + s₀ - x.1 : ℕ) : ℤ) by omega,
+            show ((k : ℤ) + t₀ - x.2) = ((k + t₀ - x.2 : ℕ) : ℤ) by omega]
           exact this.trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hC1
               hle) hK0)
       have hbound : c₀ * ‖a A N₁ m k‖ ≤ S * (K * C ^ (n - 1)) := by
         have : c₀ * ‖a A N₁ m k‖ = ‖∑ x ∈ s, D₁.coeff x.1 * D₂.coeff x.2 * a A
-            N₁ ((m : ℤ) - x.1)
-            ((k : ℤ) - x.2)‖ := by
+            N₁ ((m : ℤ) + s₀ - x.1) ((k : ℤ) + t₀ - x.2)‖ := by
           rw [hc₀, ← norm_mul, heq, norm_neg]
         rw [this, hS, Finset.sum_mul]
-        refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun x hx => ?_)
-        rw [norm_mul]
-        exact mul_le_mul_of_nonneg_left (hterm x hx) (norm_nonneg _)
+        exact (norm_sum_le _ _).trans (Finset.sum_le_sum hterm)
       have hbound' : ‖a A N₁ m k‖ ≤ C * (K * C ^ (n - 1)) := by
         have : ‖a A N₁ m k‖ ≤ S / c₀ * (K * C ^ (n - 1)) := by
           rw [div_mul_eq_mul_div, le_div_iff₀ hc₀pos, mul_comm]
@@ -331,26 +350,29 @@ private theorem growth (hD₁ : D₁.coeff 0 ≠ 0) (hD₂ : D₂.coeff 0 ≠ 0)
       rcases Nat.eq_zero_or_pos n with hn | hn
       · have hm0 : m = 0 := by omega
         have hk0 : k = 0 := by omega
-        have hz : ∑ x ∈ s, D₁.coeff x.1 * D₂.coeff x.2 * a A N₁ ((m : ℤ) - x.1)
-            ((k : ℤ) - x.2) =
-            0 := by
+        have hz : ∑ x ∈ s, D₁.coeff x.1 * D₂.coeff x.2 * a A N₁ ((m : ℤ) + s₀ - x.1)
+            ((k : ℤ) + t₀ - x.2) = 0 := by
           refine Finset.sum_eq_zero fun x hx => ?_
-          have hx0 : x ≠ (0, 0) := (Finset.mem_erase.mp hx).1
-          have : (m : ℤ) - x.1 < 0 ∨ (k : ℤ) - x.2 < 0 := by
+          have hx0 : x ≠ (s₀, t₀) := (Finset.mem_erase.mp hx).1
+          by_cases hl : x.1 < s₀ ∨ x.2 < t₀
+          · rw [hlow x hl, zero_mul]
+          push Not at hl
+          have : (m : ℤ) + s₀ - x.1 < 0 ∨ (k : ℤ) + t₀ - x.2 < 0 := by
             rcases x with ⟨p, l⟩
             simp only [ne_eq, Prod.mk.injEq, not_and_or] at hx0
-            simp only [hm0, hk0, Nat.cast_zero, zero_sub, neg_lt_zero,
-                Nat.cast_pos]
+            simp only at hl ⊢
+            subst hm0 hk0
             omega
           rw [hsupp _ _ this, mul_zero]
         rw [hz, neg_zero] at heq
         have : a A N₁ m k = 0 := (mul_eq_zero.mp heq).resolve_left (mul_ne_zero
-            hD₁ hD₂)
+            hcs hct)
         rw [this, norm_zero]; positivity
       · have hpow : C ^ n = C ^ (n - 1) * C := by
           rw [← pow_succ, Nat.sub_add_cancel hn]
         calc ‖a A N₁ m k‖ ≤ C * (K * C ^ (n - 1)) := hbound'
           _ = K * C ^ n := by rw [hpow]; ring
+
 
 private def h (b₁ b₂ : ℂ) (m : ℕ) : ℂ := ∑ i ∈ range (m + 1), b₁ ^ i * b₂ ^ (m -
     i)
@@ -376,7 +398,7 @@ private theorem norm_h_le (b₁ b₂ : ℂ) (m : ℕ) :
   ring_nf
   rfl
 
-private theorem summable_norm_box (K C : ℝ) (hK : 0 ≤ K) (hC : 1 ≤ C)
+private theorem summable_norm_box (K C : ℝ)
     (hgrowth : ∀ m k : ℕ, ‖a A N₁ m k‖ ≤ K * C ^ (m + k)) (b₁ b₂ X Y : ℂ)
     (hX : ‖X‖ < 1 / (2 * C * max 1 (max ‖b₁‖ ‖b₂‖))) (hY : ‖Y‖ < 1 / (2 * C *
         max 1 (max ‖b₁‖
@@ -385,8 +407,14 @@ private theorem summable_norm_box (K C : ℝ) (hK : 0 ≤ K) (hC : 1 ≤ C)
         ^ mk.2‖) := by
   set β := max 1 (max ‖b₁‖ ‖b₂‖) with hβ
   have hβ1 : 1 ≤ β := le_max_left _ _
-  have hC0 : 0 < C := lt_of_lt_of_le one_pos hC
   have hβ0 : 0 < β := lt_of_lt_of_le one_pos hβ1
+  have hK : 0 ≤ K := by simpa using (norm_nonneg _).trans (hgrowth 0 0)
+  have hC0 : 0 < C := by
+    by_contra hC
+    have h1 : 1 / (2 * C * β) ≤ 0 :=
+      div_nonpos_of_nonneg_of_nonpos zero_le_one
+        (mul_nonpos_of_nonpos_of_nonneg (by linarith [not_lt.mp hC]) hβ0.le)
+    linarith [norm_nonneg X]
   set ρ₁ : ℝ := C * β * ‖X‖ with hρ₁
   set ρ₂ : ℝ := C * ‖Y‖ with hρ₂
   have hρ₁0 : 0 ≤ ρ₁ := by positivity
@@ -676,10 +704,13 @@ open Polynomial.SeparatedTorus
 /-- A separated recurrence has one polynomial numerator for every pair of
 complex weight parameters, including equal and zero parameters. The finite
 coefficient formula fixes that numerator before the parameters are chosen.
-Only the positive radius may depend on them. -/
+Only the positive radius may depend on them. The polynomials `D₁` and `D₂` need
+only be nonzero: the adapted Fermat's Last Theorem `P2M/Sol` statement, which
+assumes nonzero constant terms `D₁.eval 0 ≠ 0` and `D₂.eval 0 ≠ 0`, is the
+special case. -/
 public theorem Polynomial.exists_torusWeight_sum
     (A : ℤ × ℤ → ℂ) (N₁ : ℤ) (D₁ D₂ : Polynomial ℂ) (M : ℕ)
-    (hD₁ : D₁.eval 0 ≠ 0) (hD₂ : D₂.eval 0 ≠ 0)
+    (hD₁ : D₁ ≠ 0) (hD₂ : D₂ ≠ 0)
     (hsupp : ∀ n : ℤ × ℤ, (n.1 < N₁ ∨ n.2 < N₁) → A n = 0)
     (hrec : ∀ m₁ m₂ : ℕ, (M ≤ m₁ ∨ M ≤ m₂) →
       ∑ i ∈ Finset.range (D₁.natDegree + 1), ∑ l ∈ Finset.range (D₂.natDegree +
@@ -708,8 +739,6 @@ public theorem Polynomial.exists_torusWeight_sum
         (D₁.eval (b₁ * X) * D₁.eval (b₂ * X) * D₂.eval Y) =
         MvPolynomial.eval (![X, Y, b₁, b₂] : Fin 4 → ℂ) P := by
   classical
-  have hD₁' : D₁.coeff 0 ≠ 0 := by rwa [Polynomial.coeff_zero_eq_eval_zero]
-  have hD₂' : D₂.coeff 0 ≠ 0 := by rwa [Polynomial.coeff_zero_eq_eval_zero]
   have hsupp' : ∀ m k : ℤ, (m < 0 ∨ k < 0) → a A N₁ m k = 0 := by
     intro m k hmk
     unfold a
@@ -728,7 +757,7 @@ public theorem Polynomial.exists_torusWeight_sum
     refine sum_congr rfl fun p _ => sum_congr rfl fun l _ => ?_
     rw [show N₁ + ((m' : ℕ) : ℤ) - (p : ℤ) = N₁ + (((m' : ℕ) : ℤ) - p) by ring,
       show N₁ + ((k' : ℕ) : ℤ) - (l : ℤ) = N₁ + (((k' : ℕ) : ℤ) - l) by ring]
-  obtain ⟨K, C, hK, hC, hgr⟩ := growth hD₁' hD₂' hsupp' hrec'
+  obtain ⟨K, C, hK, hC, hgr⟩ := growth hD₁ hD₂ hsupp' hrec'
   set M' : ℕ := max M D₁.natDegree with hM'
   refine ⟨∑ m ∈ range (2 * M'), ∑ k ∈ range M, ∑ i ∈ range (m + 1),
       MvPolynomial.C (q A N₁ D₁ D₂ i (m - i) k) * MvPolynomial.X 0 ^ m *
@@ -740,7 +769,7 @@ public theorem Polynomial.exists_torusWeight_sum
   have hC0 : 0 < C := lt_of_lt_of_le one_pos hC
   refine ⟨1 / (2 * C * max 1 (max ‖b₁‖ ‖b₂‖)), by positivity, ?_⟩
   intro X Y hX hY
-  have hsum := summable_norm_box K C hK hC hgr b₁ b₂ X Y hX hY
+  have hsum := summable_norm_box K C hgr b₁ b₂ X Y hX hY
   refine ⟨hsum, ?_⟩
   have hs : Summable (fun mk : ℕ × ℕ => (a A N₁ mk.1 mk.2 * h b₁ b₂ mk.1) * X ^
       mk.1 * Y ^ mk.2)
@@ -840,7 +869,7 @@ public theorem Polynomial.exists_torusWeight_sum
         := by
       refine Finset.sum_eq_zero fun i hi => ?_
       have him : i ≤ mk.1 := Nat.lt_succ_iff.mp (mem_range.mp hi)
-      rw [q_eq_zero hD₁' hD₂' hsupp' hrec' (M := M) ?_, zero_mul, zero_mul]
+      rw [q_eq_zero hD₁ hD₂ hsupp' hrec' (M := M) ?_, zero_mul, zero_mul]
       rcases hmk with h | h
       · by_cases hi' : M' ≤ i
         · exact Or.inl hi'

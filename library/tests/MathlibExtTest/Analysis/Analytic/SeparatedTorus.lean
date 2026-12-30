@@ -54,7 +54,7 @@ public theorem exactSource
         (D₁.eval (b₁ * X) * D₁.eval (b₂ * X) * D₂.eval Y) =
         MvPolynomial.eval (![X, Y, b₁, b₂] : Fin 4 → ℂ) P := by
   obtain ⟨P, _, hP⟩ := Polynomial.exists_torusWeight_sum A N₁ D₁ D₂ M
-    hD₁ hD₂ hsupp hrec
+    (fun h => hD₁ (by simp [h])) (fun h => hD₂ (by simp [h])) hsupp hrec
   exact ⟨P, hP⟩
 
 private def seq (f : ℕ → ℂ) (n : ℤ) : ℂ :=
@@ -152,7 +152,9 @@ public theorem fibonacci :
           MvPolynomial.eval (![X, Y, b₁, b₂] : Fin 4 → ℂ) P := by
   obtain ⟨P, hP, h⟩ := Polynomial.exists_torusWeight_sum
     (array 0 (fun n => (Nat.fib (n + 1) : ℂ)) (fun n => (3 : ℂ) ^ n))
-    0 fibD geoD 2 (by norm_num [fibD]) (by norm_num [geoD])
+    0 fibD geoD 2
+    (fun h => (show fibD.eval 0 ≠ 0 by norm_num [fibD]) (by simp [h]))
+    (fun h => (show geoD.eval 0 ≠ 0 by norm_num [geoD]) (by simp [h]))
     (array_support _ _ _) fib_array_recurrence
   refine ⟨P, ?_, ?_⟩
   · rw [fibD_degree] at hP
@@ -226,8 +228,9 @@ public theorem repeatedPoles :
           MvPolynomial.eval (![X, Y, b₁, b₂] : Fin 4 → ℂ) P := by
   obtain ⟨P, hP, h⟩ := Polynomial.exists_torusWeight_sum
     (array (-2) (fun n => (n + 1 : ℂ) * 2 ^ n) (fun n => (n + 1 : ℂ) * 3 ^ n))
-    (-2) (repeatD 2) (repeatD 3) 2 (by norm_num [repeatD]) (by norm_num
-        [repeatD])
+    (-2) (repeatD 2) (repeatD 3) 2
+    (fun h => (show (repeatD 2).eval 0 ≠ 0 by norm_num [repeatD]) (by simp [h]))
+    (fun h => (show (repeatD 3).eval 0 ≠ 0 by norm_num [repeatD]) (by simp [h]))
     (array_support _ _ _) repeat_array_recurrence
   refine ⟨P, ?_, ?_⟩
   · rw [repeatD_two_degree] at hP
@@ -503,7 +506,7 @@ public theorem constant_denominators :
     have hn : ¬ (m = 0 ∧ k = 0) := by omega
     simp [A, Prod.ext_iff, hn]
   obtain ⟨P, hP, h⟩ := Polynomial.exists_torusWeight_sum A 0 (C 2) (C 3) 1
-    (by norm_num) (by norm_num) hs hr
+    (C_ne_zero.mpr (by norm_num)) (C_ne_zero.mpr (by norm_num)) hs hr
   refine ⟨P, ?_, ?_⟩
   · rw [hP]
     norm_num [A, sum_range_succ, coeff_C, Prod.ext_iff]
@@ -585,7 +588,7 @@ public theorem zero_threshold_certificate (N : ℤ) (D₁ D₂ : Polynomial ℂ)
         Summable (fun _ : ℕ × ℕ => ‖(0 : ℂ)‖) ∧
           (0 : ℂ) = MvPolynomial.eval (![X, Y, b₁, b₂] : Fin 4 → ℂ) P := by
   obtain ⟨P, hP, h⟩ := Polynomial.exists_torusWeight_sum (fun _ => 0) N D₁ D₂ 0
-    hD₁ hD₂ (by simp) (by simp)
+    (fun h => hD₁ (by simp [h])) (fun h => hD₂ (by simp [h])) (by simp) (by simp)
   exact ⟨P, by simpa using hP, by simpa using h⟩
 
 /-- On the original integer quadrant, the fixture has exactly the stated shifted
