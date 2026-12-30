@@ -21,15 +21,10 @@ and $Av$ is that unique representing vector $w$ for every $v\in D(A)$.
 
 ## Proof depends on
 
-- [Spectral form domain as a shifted completion](spectral-form-domain-as-a-completion.md)
+- [Representation of a densely defined closed nonnegative form](../../spectral-measures-and-integrals/closed-nonnegative-form-representation.md)
+- [Spectral resolution and measurable calculus](../../spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Spectral integration against a projection-valued measure](../../spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
 - [Polarization of a complex sesquilinear form](sesquilinear-diagonal-polarization.md)
-- [Riesz representation for Hilbert spaces](../../../../hilbert-spaces/riesz-representation-hilbert.md)
-- [Self-adjointness of the inverse of an injective self-adjoint operator](../../../symmetric-and-closed-unbounded-operators/inverse-of-an-injective-self-adjoint-operator.md)
-- [Representation of a closed nonnegative form](../../spectral-measures-and-integrals/closed-nonnegative-form-representation.md)
-
-## Expansion
-
-Separate the reduction to a nonnegative form, representation of the shifted functional, self-adjointness via the inverse of the shifted operator and recovery of the whole form domain.
 
 ## Sources
 
