@@ -26,7 +26,6 @@ import Mathlib.RingTheory.Polynomial.Bernstein
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
-import MathlibExt.NumberTheory.BinomialFibonacciConvolution
 import MathlibExt.NumberTheory.DilcherFiniteMultipleHarmonic
 
 /-!
@@ -287,28 +286,91 @@ public theorem sum_choose_mul_pow_div_sq (n : ℕ) (x : ℝ) :
   simp_rw [weightedBinomialSum_succ_pow x 0, weightedBinomialSum_zero_pow]
   simp only [Finset.sum_sub_distrib, div_eq_inv_mul, mul_one, mul_sub]
 
--- Absorbing one falling-factorial factor lowers the binomial row and shifts the Fibonacci index.
-private theorem sum_descFactorial_mul_choose_mul_fib_add (n i m : ℕ) :
-    ∑ k ∈ Finset.range (n + 1), k.descFactorial i * n.choose k * Nat.fib (k + m) =
-      n.descFactorial i * Nat.fib (2 * n + m - i) := by
-  induction i generalizing n m with
-  | zero => simpa using Nat.sum_range_choose_mul_fib_add n m
+-- For any semiring-valued weight f, absorbing (k)_i lowers row n to n - i and shifts f by i.
+private theorem sum_descFactorial_mul_choose_shift {R : Type*} [inst : Semiring R]
+    (n i : ℕ) (f : ℕ → R) :
+    ∑ k ∈ Finset.range (n + 1), (k.descFactorial i : R) * n.choose k * f k =
+      (n.descFactorial i : R) *
+        ∑ k ∈ Finset.range (n - i + 1), ((n - i).choose k : R) * f (k + i) := by
+  induction i generalizing n f with
+  | zero => simp
   | succ i ih =>
     cases n with
     | zero => simp
     | succ n =>
-      rw [Finset.sum_range_succ', Nat.zero_descFactorial_succ, zero_mul, zero_mul, add_zero,
-        Nat.succ_descFactorial_succ, mul_assoc,
-        show 2 * (n + 1) + m - (i + 1) = 2 * n + (m + 1) - i by omega,
-        ← ih n (m + 1), Finset.mul_sum]
+      rw [Finset.sum_range_succ', Nat.zero_descFactorial_succ, Nat.cast_zero, zero_mul, zero_mul,
+        add_zero, Nat.succ_sub_succ, Nat.succ_descFactorial_succ, Nat.cast_mul, mul_assoc]
+      simp_rw [← Nat.add_assoc _ i 1]
+      rw [← ih n (fun k ↦ f (k + 1)), Finset.mul_sum]
       refine Finset.sum_congr rfl fun k _ => ?_
-      rw [Nat.succ_descFactorial_succ, show k + 1 + m = k + (m + 1) by omega]
-      calc
-        _ = ((n + 1).choose (k + 1) * (k + 1)) * k.descFactorial i *
-            Nat.fib (k + (m + 1)) := by ac_rfl
-        _ = _ := by
-          rw [← Nat.add_one_mul_choose_eq]
-          ac_rfl
+      rw [← mul_assoc, ← mul_assoc]
+      congr 1
+      norm_cast
+      rw [Nat.succ_descFactorial_succ, Nat.mul_right_comm, Nat.mul_comm (k + 1),
+        ← Nat.add_one_mul_choose_eq, Nat.mul_right_comm]
+
+namespace sum_pow_mul_choose_mul_secondOrder
+
+-- One binomial step applies the recurrence once, advancing the sequence by two.
+private theorem binomial_shift (a b : ℝ) (W : ℕ → ℝ)
+    (hW : ∀ n, W (n + 2) = a * W (n + 1) + b * W n) (n m : ℕ) :
+    ∑ k ∈ Finset.range (n + 1), (n.choose k : ℝ) * (a ^ k * b ^ (n - k) * W (k + m)) =
+      W (2 * n + m) := by
+  induction n generalizing m with
+  | zero => simp
+  | succ n ih =>
+    rw [Finset.sum_choose_succ_mul (fun k j ↦ a ^ k * b ^ j * W (k + m)) n,
+      ← Finset.sum_add_distrib, show 2 * (n + 1) + m = 2 * n + (m + 2) by omega, ← ih]
+    refine Finset.sum_congr rfl fun k hk => ?_
+    have hk' := Finset.mem_range.mp hk
+    rw [show n + 1 - k = (n - k) + 1 by omega, pow_succ b, pow_succ a,
+      show k + (m + 2) = (k + m) + 2 by omega, hW, show k + 1 + m = k + m + 1 by omega]
+    ring
+
+-- Each falling-factorial factor lowers the binomial row and contributes a factor of a.
+private theorem factorial_moment (a b : ℝ) (W : ℕ → ℝ)
+    (hW : ∀ n, W (n + 2) = a * W (n + 1) + b * W n) (n i m : ℕ) :
+    ∑ k ∈ Finset.range (n + 1),
+        (k.descFactorial i : ℝ) * n.choose k * (a ^ k * b ^ (n - k) * W (k + m)) =
+      (n.descFactorial i : ℝ) * a ^ i * W (2 * n + m - i) := by
+  rw [sum_descFactorial_mul_choose_shift n i (fun k ↦ a ^ k * b ^ (n - k) * W (k + m))]
+  rcases le_or_gt i n with hi | hi
+  · rw [show 2 * n + m - i = 2 * (n - i) + (i + m) by omega, ← binomial_shift a b W hW,
+      mul_assoc]
+    congr 1
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [pow_add, show n - (k + i) = n - i - k by omega, Nat.add_assoc]
+    ac_rfl
+  · simp [Nat.descFactorial_of_lt hi]
+
+end sum_pow_mul_choose_mul_secondOrder
+
+/-- **Power-weighted binomial sums of a second-order linear recurrence.** Let $a$ and $b$ be real
+numbers and let $(W_n)_{n \ge 0}$ be a real sequence with $W_{n+2} = a W_{n+1} + b W_n$ for all
+$n \ge 0$. Write $S(r, i)$ for the Stirling numbers of the second kind and
+$(N)_i = N(N-1) \cdots (N-i+1)$ for the falling factorial, with $(N)_0 = 1$. Then for all natural
+numbers $N$ and $r$, with the convention $0^0 = 1$,
+$$\sum_{k=0}^{N} k^r \binom{N}{k} a^k b^{N-k} W_k = \sum_{i=0}^{r} S(r, i) (N)_i a^i W_{2N-i},$$
+where the terms with $i > N$ vanish because $(N)_i = 0$.
+
+Source: Andreea M. Stănică, Gabriela N. Stănică, and Pantelimon Stănică, *An Evaluation of
+Rationally Weighted Binomial Sums Via Some Differential and Integral Operators*, The Fibonacci
+Quarterly 62 (2024), Article 62-1/stanica09202023, Theorem 2.5. -/
+public theorem sum_pow_mul_choose_mul_secondOrder (a b : ℝ) (W : ℕ → ℝ)
+    (hW : ∀ n, W (n + 2) = a * W (n + 1) + b * W n) (N r : ℕ) :
+    ∑ k ∈ Finset.range (N + 1), (k : ℝ) ^ r * N.choose k * a ^ k * b ^ (N - k) * W k =
+      ∑ i ∈ Finset.range (r + 1),
+        (Nat.stirlingSecond r i : ℝ) * N.descFactorial i * a ^ i * W (2 * N - i) := by
+  have hpow (k : ℕ) : (k : ℝ) ^ r =
+      ∑ i ∈ Finset.range (r + 1), (Nat.stirlingSecond r i : ℝ) * k.descFactorial i := by
+    exact_mod_cast Nat.pow_eq_sum_stirlingSecond_mul_descFactorial k r
+  simp_rw [hpow, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  simpa only [Finset.mul_sum, mul_assoc, Nat.add_zero] using
+    congrArg ((Nat.stirlingSecond r i : ℝ) * ·)
+      (sum_pow_mul_choose_mul_secondOrder.factorial_moment a b W hW N i 0)
 
 /-- **Power-weighted binomial sums of Fibonacci numbers.** Let $F_n$ denote the Fibonacci numbers,
 $S(r, i)$ the Stirling numbers of the second kind and $(N)_i = N(N-1) \cdots (N-i+1)$ the falling
@@ -323,11 +385,10 @@ public theorem sum_pow_mul_choose_mul_fib (N r : ℕ) :
     ∑ k ∈ Finset.range (N + 1), k ^ r * N.choose k * Nat.fib k =
       ∑ i ∈ Finset.range (r + 1),
         Nat.stirlingSecond r i * N.descFactorial i * Nat.fib (2 * N - i) := by
-  simp_rw [Nat.pow_eq_sum_stirlingSecond_mul_descFactorial, Finset.sum_mul]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  simpa only [Finset.mul_sum, mul_assoc, Nat.add_zero] using
-    congrArg (Nat.stirlingSecond r i * ·) (sum_descFactorial_mul_choose_mul_fib_add N i 0)
+  have h := sum_pow_mul_choose_mul_secondOrder 1 1 (fun n ↦ (Nat.fib n : ℝ))
+    (fun n ↦ by rw [Nat.fib_add_two, Nat.cast_add, one_mul, one_mul, add_comm]) N r
+  simp only [one_pow, mul_one] at h
+  exact_mod_cast h
 
 /-- **Weighted binomial Fibonacci sums for the powers one to four.** Let $F_n$ denote the Fibonacci
 numbers. For every natural number $N$,
@@ -360,82 +421,6 @@ public theorem sum_pow_mul_choose_mul_fib_small (N : ℕ) :
     Finset.Ico_add_one_right_eq_Icc] at moment
   simpa [Finset.sum_range_succ, Nat.stirlingSecond, Nat.descFactorial, mul_assoc, mul_comm,
     mul_left_comm] using (show _ ∧ _ ∧ _ ∧ _ from ⟨moment 1, moment 2, moment 3, moment 4⟩)
-
-namespace sum_pow_mul_choose_mul_secondOrder
-
--- One binomial step applies the recurrence once, advancing the sequence by two.
-private theorem binomial_shift (a b : ℝ) (W : ℕ → ℝ)
-    (hW : ∀ n, W (n + 2) = a * W (n + 1) + b * W n) (n m : ℕ) :
-    ∑ k ∈ Finset.range (n + 1), (n.choose k : ℝ) * (a ^ k * b ^ (n - k) * W (k + m)) =
-      W (2 * n + m) := by
-  induction n generalizing m with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_choose_succ_mul (fun k j ↦ a ^ k * b ^ j * W (k + m)) n,
-      ← Finset.sum_add_distrib, show 2 * (n + 1) + m = 2 * n + (m + 2) by omega, ← ih]
-    refine Finset.sum_congr rfl fun k hk => ?_
-    have hk' := Finset.mem_range.mp hk
-    rw [show n + 1 - k = (n - k) + 1 by omega, pow_succ b, pow_succ a,
-      show k + (m + 2) = (k + m) + 2 by omega, hW, show k + 1 + m = k + m + 1 by omega]
-    ring
-
--- Each falling-factorial factor lowers the binomial row and contributes a factor of a.
-private theorem factorial_moment (a b : ℝ) (W : ℕ → ℝ)
-    (hW : ∀ n, W (n + 2) = a * W (n + 1) + b * W n) (n i m : ℕ) :
-    ∑ k ∈ Finset.range (n + 1),
-        (k.descFactorial i : ℝ) * n.choose k * a ^ k * b ^ (n - k) * W (k + m) =
-      (n.descFactorial i : ℝ) * a ^ i * W (2 * n + m - i) := by
-  induction i generalizing n m with
-  | zero => simpa [mul_assoc] using binomial_shift a b W hW n m
-  | succ i ih =>
-    cases n with
-    | zero => simp
-    | succ n =>
-      rw [Finset.sum_range_succ']
-      simp only [Nat.zero_descFactorial_succ, Nat.cast_zero, zero_mul, add_zero]
-      calc
-        _ = ((n : ℝ) + 1) * a * ∑ k ∈ Finset.range (n + 1),
-            (k.descFactorial i : ℝ) * n.choose k * a ^ k * b ^ (n - k) * W (k + (m + 1)) := by
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun k _ => ?_
-          have h : ((n : ℝ) + 1) * n.choose k = ((n + 1).choose (k + 1) : ℝ) * (k + 1) := by
-            exact_mod_cast Nat.add_one_mul_choose_eq n k
-          rw [Nat.succ_descFactorial_succ, Nat.cast_mul, Nat.cast_succ, pow_succ,
-            Nat.add_sub_add_right, show k + 1 + m = k + (m + 1) by omega]
-          linear_combination
-            -(k.descFactorial i : ℝ) * a ^ k * a * b ^ (n - k) * W (k + (m + 1)) * h
-        _ = _ := by
-          rw [ih, Nat.succ_descFactorial_succ, Nat.cast_mul, Nat.cast_succ, pow_succ,
-            show 2 * (n + 1) + m - (i + 1) = 2 * n + (m + 1) - i by omega]
-          ring
-
-end sum_pow_mul_choose_mul_secondOrder
-
-/-- **Power-weighted binomial sums of a second-order linear recurrence.** Let $a$ and $b$ be real
-numbers and let $(W_n)_{n \ge 0}$ be a real sequence with $W_{n+2} = a W_{n+1} + b W_n$ for all
-$n \ge 0$. Write $S(r, i)$ for the Stirling numbers of the second kind and
-$(N)_i = N(N-1) \cdots (N-i+1)$ for the falling factorial, with $(N)_0 = 1$. Then for all natural
-numbers $N$ and $r$, with the convention $0^0 = 1$,
-$$\sum_{k=0}^{N} k^r \binom{N}{k} a^k b^{N-k} W_k = \sum_{i=0}^{r} S(r, i) (N)_i a^i W_{2N-i},$$
-where the terms with $i > N$ vanish because $(N)_i = 0$.
-
-Source: Andreea M. Stănică, Gabriela N. Stănică, and Pantelimon Stănică, *An Evaluation of
-Rationally Weighted Binomial Sums Via Some Differential and Integral Operators*, The Fibonacci
-Quarterly 62 (2024), Article 62-1/stanica09202023, Theorem 2.5. -/
-public theorem sum_pow_mul_choose_mul_secondOrder (a b : ℝ) (W : ℕ → ℝ)
-    (hW : ∀ n, W (n + 2) = a * W (n + 1) + b * W n) (N r : ℕ) :
-    ∑ k ∈ Finset.range (N + 1), (k : ℝ) ^ r * N.choose k * a ^ k * b ^ (N - k) * W k =
-      ∑ i ∈ Finset.range (r + 1),
-        (Nat.stirlingSecond r i : ℝ) * N.descFactorial i * a ^ i * W (2 * N - i) := by
-  have hpow (k : ℕ) : (k : ℝ) ^ r =
-      ∑ i ∈ Finset.range (r + 1), (Nat.stirlingSecond r i : ℝ) * k.descFactorial i := by
-    exact_mod_cast Nat.pow_eq_sum_stirlingSecond_mul_descFactorial k r
-  simp_rw [hpow, Finset.sum_mul]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  simpa only [Finset.mul_sum, mul_assoc, Nat.add_zero] using
-    congrArg ((Nat.stirlingSecond r i : ℝ) * ·)
-      (sum_pow_mul_choose_mul_secondOrder.factorial_moment a b W hW N i 0)
 
 /-- **Power-weighted binomial sums of Lucas numbers.** Let $L_n$ denote the Lucas numbers
 ($L_0 = 2$, $L_1 = 1$, $L_{n+2} = L_{n+1} + L_n$), $S(r, i)$ the Stirling numbers of the second
@@ -519,42 +504,16 @@ private theorem secondOrder_eq_binet (a b : ℝ) (U : ℕ → ℝ)
       ih₀, ih₁, hpow α ha, hpow β hb]
     ring
 
--- Drop the terms below i, absorb the factorial into the binomial coefficient, and shift the row.
+-- Evaluate the shifted row by the binomial theorem.
 private theorem sum_descFactorial_mul_choose_mul_pow (N i : ℕ) (z : ℂ) :
     ∑ k ∈ Finset.range (N + 1), (k.descFactorial i : ℂ) * N.choose k * z ^ k =
       (N.descFactorial i : ℂ) * z ^ i * (1 + z) ^ (N - i) := by
-  by_cases h : i ≤ N
-  · have hsubset : Finset.Ico i (N + 1) ⊆ Finset.range (N + 1) := by
-      intro k hk
-      exact Finset.mem_range.mpr (Finset.mem_Ico.mp hk).2
-    have hzero (k : ℕ) (hk : k ∈ Finset.range (N + 1)) (hki : k ∉ Finset.Ico i (N + 1)) :
-        (k.descFactorial i : ℂ) * N.choose k * z ^ k = 0 := by
-      simp only [Finset.mem_range] at hk
-      simp only [Finset.mem_Ico] at hki
-      simp [Nat.descFactorial_of_lt (show k < i by omega)]
-    rw [← Finset.sum_subset hsubset hzero, Finset.sum_Ico_eq_sum_range,
-      show N + 1 - i = N - i + 1 by omega]
-    calc
-      _ = ((N.descFactorial i : ℂ) * z ^ i) *
-          ∑ k ∈ Finset.range (N - i + 1), z ^ k * (N - i).choose k := by
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun k _ => ?_
-        have hk : i ≤ k + i := by omega
-        have hchoose : ((k + i).descFactorial i : ℂ) * N.choose (k + i) =
-            (N.descFactorial i : ℂ) * (N - i).choose k := by
-          norm_cast
-          rw [Nat.descFactorial_eq_factorial_mul_choose,
-            Nat.descFactorial_eq_factorial_mul_choose N, Nat.mul_assoc,
-            Nat.mul_comm ((k + i).choose i), Nat.choose_mul hk, Nat.add_sub_cancel_right,
-            Nat.mul_assoc]
-        rw [Nat.add_comm i k, hchoose, pow_add]
-        ring
-      _ = _ := by rw [add_comm 1 z, add_pow]; simp only [one_pow, mul_one]
-  · -- When i > N, both sides vanish without using any rule for shifting exponents.
-    rw [Nat.descFactorial_of_lt (Nat.lt_of_not_ge h), Nat.cast_zero, zero_mul, zero_mul]
-    refine Finset.sum_eq_zero fun k hk => ?_
-    simp only [Finset.mem_range] at hk
-    simp [Nat.descFactorial_of_lt (show k < i by omega)]
+  rw [sum_descFactorial_mul_choose_shift N i (fun k ↦ z ^ k), add_comm 1 z, add_pow, mul_assoc]
+  congr 1
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [pow_add, one_pow, mul_one]
+  ac_rfl
 
 /-- **Polynomially weighted binomial sums of powers of a second-order sequence.** Let $a$, $b$ be
 real numbers and $(U_n)_{n \ge 0}$ a real sequence with $U_{n+2} = a U_{n+1} + b U_n$ for all $n$.
