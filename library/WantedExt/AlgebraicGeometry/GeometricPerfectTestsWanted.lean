@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.GeometricPerfectDGYonedaModels
+public import MathlibExt.AlgebraicGeometry.GeometricPerfectTestsNativeAllPerfectTestsYonedaSmallEssentialImage
 
 /-!
 # Source constructions for the native all-perfect-test geometric Yoneda
@@ -18,9 +19,8 @@ finitely-presented algebraic-space situation. Its native structure ring,
 every chart restriction, every homogeneous module map and the full
 coefficient Hom complexes are already prescribed by the public models.
 
-Five requests remain: a small DG model of the native perfect tests; a quasi-isomorphism on
-RHom complexes; essential surjectivity onto modules with `u`-small cohomology; pseudo-perfection
-of perfect complexes in the proper flat family; and the converse when every chart is smooth.
+Three requests remain: a quasi-isomorphism on RHom complexes; pseudo-perfection of perfect
+complexes in the proper flat family; and the converse when every chart is smooth.
 
 References: Toen--Vaquie math/0503269v5, Section3.5 pp59--61 and
 Remark3.30(2), the cited compact-generation/restricted-Yoneda background;
@@ -69,16 +69,6 @@ variable (P : YonedaReplacementDiagram O L J R S U Q)
 /-- Every original geometric Hom is compared through the fixed native projective-module RHom leg. -/
 theorem_wanted native_all_perfect_tests_rhom_comparison (x y : Q.category) :
   QuasiIso (allPerfectTestRHomLeg O L J R S U Q P x y)
-
-/-- Essential surjectivity of the derived Yoneda functor onto the modules with `u`-small
-cohomology; with `native_all_perfect_tests_rhom_comparison` (full faithfulness) this is the
-all-perfect-test derived Yoneda equivalence onto those modules. The whole module category over
-`LargeScalar A` is not reached: it contains `u+1`-large modules (`HasSmallCohomology`). -/
-theorem_wanted native_all_perfect_tests_yoneda_small_essential_image
-    (M : DGDerivedModules (LargeScalar T.ring) (perfectDGCategory O L J R S))
-    (_hM : HasSmallCohomology O L J R S M) :
-  ∃ x : Q.category, Nonempty (DGHomotopyCategory.of (LargeScalar T.ring) (P.functor.obj x) ≅
-    DGHomotopyCategory.of (LargeScalar T.ring) M)
 
 /-- Proper flat source geometry makes every absolute perfect complex pseudo-perfect on every actual test. -/
 theorem_wanted native_proper_perfect_is_pseudo_perfect
