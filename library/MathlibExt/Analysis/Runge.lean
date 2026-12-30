@@ -43,6 +43,7 @@ import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Quotient
 import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
+import MathlibExt.Analysis.Complex.DSlopeProd
 
 /-!
 # Runge's theorem
@@ -63,52 +64,17 @@ open scoped Topology Polynomial
 
 variable {K U : Set ℂ} {f : ℂ → ℂ}
 
-/-- Strict differentiability controls the divided difference near the diagonal. -/
-private theorem continuousAt_dividedDifference {a b : ℂ} (ha : AnalyticAt ℂ f a)
-    (hb : AnalyticAt ℂ f b) :
-    ContinuousAt (fun p : ℂ × ℂ ↦ dslope f p.1 p.2) (a, b) := by
-  by_cases h : b = a
-  · subst b
-    have hlim := (hasDerivAtFilter_iff_isLittleO.mp ha.hasStrictDerivAt).tendsto_div_nhds_zero
-    have hoff := hlim.add (tendsto_const_nhds (x := deriv f a))
-    have hon := ha.deriv.continuousAt.comp (continuous_fst.continuousAt (x := (a, a)))
-    rw [ContinuousAt, dslope_same]
-    apply Metric.tendsto_nhds.mpr
-    intro ε hε
-    filter_upwards [Metric.tendsto_nhds.mp hon ε hε,
-      Metric.tendsto_nhds.mp hoff ε hε] with p hp hq
-    change dist (deriv f p.1) (deriv f a) < ε at hp
-    change dist ((f p.1 - f p.2 - (p.1 - p.2) * deriv f a) / (p.1 - p.2) + deriv f a)
-      (0 + deriv f a) < ε at hq
-    by_cases he : p.2 = p.1
-    · simpa only [he, dslope_same] using hp
-    · rw [dslope_of_ne _ he, slope_def_field]
-      rw [zero_add] at hq
-      convert hq using 2
-      field_simp
-      ring
-  · have h₁ := ha.continuousAt.comp (continuous_fst.continuousAt (x := (a, b)))
-    have h₂ := hb.continuousAt.comp (continuous_snd.continuousAt (x := (a, b)))
-    have hn : ∀ᶠ p : ℂ × ℂ in 𝓝 (a, b), p.2 ≠ p.1 :=
-      (isOpen_ne_fun continuous_snd continuous_fst).mem_nhds h
-    rw [ContinuousAt, dslope_of_ne _ h, slope_def_field]
-    refine ((h₂.sub h₁).div (continuous_snd.continuousAt.sub continuous_fst.continuousAt)
-      (sub_ne_zero.mpr h)).tendsto.congr' ?_
-    filter_upwards [hn] with p hp
-    simp [dslope_of_ne _ hp, slope_def_field]
-
 /-- Divided differences restricted in the second variable to the compact set. -/
 private noncomputable def dividedDifference (hKU : K ⊆ U) (hf : AnalyticOnNhd ℂ f U)
     (a : ℂ) : C(K, ℂ) :=
   ⟨fun z ↦ dslope f a z, ((hf.dslope a).continuousOn.mono hKU).domRestrict⟩
 
-private theorem continuousOn_dividedDifference (hKU : K ⊆ U) (hf : AnalyticOnNhd ℂ f U) :
-    ContinuousOn (dividedDifference hKU hf) U := by
+private theorem continuousOn_dividedDifference (hKU : K ⊆ U) (hf : AnalyticOnNhd ℂ f U)
+    (hU : IsOpen U) : ContinuousOn (dividedDifference hKU hf) U := by
   apply ContinuousMap.continuousOn_of_continuousOn_uncurry
-  intro ⟨a, z⟩ hz
-  have hc : ContinuousAt (fun p : ℂ × K ↦ (p.1, (p.2 : ℂ))) (a, z) := by fun_prop
-  exact ((continuousAt_dividedDifference (hf a hz.1) (hf z (hKU z.2))).comp
-    (f := fun p : ℂ × K ↦ (p.1, (p.2 : ℂ))) hc).continuousWithinAt
+  exact (Complex.continuousOn_uncurry_dslope hU hf.differentiableOn).comp
+    (f := fun p : ℂ × K ↦ (p.1, (p.2 : ℂ))) (by fun_prop)
+    fun p hp ↦ ⟨hp.1, hKU p.2.2⟩
 
 /-- The difference quotient in the parameter is a second divided difference.
 Continuity in the evaluation point gives the identity also at repeated nodes. -/
@@ -135,7 +101,7 @@ private theorem differentiableAt_dividedDifference [CompactSpace K] (hKU : K ⊆
     DifferentiableAt ℂ (dividedDifference hKU hf) a := by
   refine HasDerivAt.differentiableAt (f' := dividedDifference hKU (hf.dslope a) a) ?_
   rw [hasDerivAt_iff_tendsto_slope]
-  apply ((continuousOn_dividedDifference hKU (hf.dslope a)).continuousAt
+  apply ((continuousOn_dividedDifference hKU (hf.dslope a) hU).continuousAt
     (hU.mem_nhds ha)).tendsto.mono_left nhdsWithin_le_nhds |>.congr'
   filter_upwards [self_mem_nhdsWithin] with b hb
   exact (slope_dividedDifference hKU hf hb).symm
