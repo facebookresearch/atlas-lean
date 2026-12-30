@@ -37,64 +37,6 @@ private theorem derivative_X_mul {R : Type*} [CommSemiring R] (u : PowerSeries R
   rw [PowerSeries.derivative_X, smul_eq_mul, smul_eq_mul, mul_one, add_comm] at hL
   exact hL
 
-/-- The scaled δ-lemma, division-free: `(s+1)` times the coefficient vanishes.
-Adapted from `hli_delta` in `HermiteLagrangeSeries` (which is over `ℂ`);
-the factor `(s+1)` can only be cancelled in characteristic zero.
-Stated for a pair `V * u = 1` so it applies over any commutative ring. -/
-private theorem delta_scaled {R : Type*} [CommRing R]
-    (u V : PowerSeries R) (hvu : V * u = 1) (s : ℕ) :
-    ((s + 1 : ℕ) : R) * coeff (s + 1) ((V ^ (s + 2)) * derivative (X * u)) = 0 := by
-  have hL2 := PowerSeries.derivative.leibniz (V) u
-  rw [smul_eq_mul, smul_eq_mul, hvu, PowerSeries.derivative_one] at hL2
-  have hrel : V * derivative u + derivative (V) * u = 0 := by
-    linear_combination -hL2
-  have hvr : V ^ (s + 2) * u = V ^ (s + 1) := by
-    have hps : s + 2 = (s + 1) + 1 := by omega
-    rw [hps, pow_succ, mul_assoc, hvu, mul_one]
-  have hexpand : (V ^ (s + 2)) * derivative (X * u)
-      = V ^ (s + 1) + X * (V ^ (s + 2) * derivative u) := by
-    rw [derivative_X_mul]
-    linear_combination hvr
-  have e1 : V * derivative u = -(derivative (V) * u) :=
-    eq_neg_of_add_eq_zero_left hrel
-  have hvr2 : V ^ (s + 1) * u = V ^ s := by
-    rw [pow_succ, mul_assoc, hvu, mul_one]
-  have h3 : V ^ (s + 1) * (derivative (V) * u)
-      = V ^ s * derivative (V) := by
-    have h4 : V ^ (s + 1) * (derivative (V) * u)
-        = (V ^ (s + 1) * u) * derivative (V) := by ring
-    rw [h4, hvr2]
-  have hstep : V ^ (s + 2) * derivative u
-      = -(V ^ s * derivative (V)) := by
-    have h2 : V ^ (s + 2) * derivative u
-        = V ^ (s + 1) * (V * derivative u) := by ring
-    rw [h2, e1, mul_neg, h3]
-  have hD : derivative (X * V ^ (s + 1))
-      = V ^ (s + 1) + X *
-          (C ((s + 1 : ℕ) : R) * (V ^ s * derivative (V))) := by
-    have hL := derivative_X_mul (V ^ (s + 1))
-    rw [PowerSeries.derivative_pow, Nat.add_sub_cancel] at hL
-    have hC : ((s + 1 : ℕ) : PowerSeries R) = C ((s + 1 : ℕ) : R) :=
-      (map_natCast _ _).symm
-    rw [hC] at hL
-    linear_combination hL
-  have hDc := congrArg (coeff (s + 1)) hD
-  rw [coeff_derivative, coeff_succ_X_mul, map_add,
-    coeff_succ_X_mul, coeff_C_mul] at hDc
-  have hgoal : coeff (s + 1) ((V ^ (s + 2)) * derivative (X * u))
-      = coeff (s + 1) (V ^ (s + 1)) - coeff s (V ^ s * derivative (V)) := by
-    rw [hexpand, map_add, coeff_succ_X_mul, hstep, map_neg, sub_eq_add_neg]
-  rw [hgoal]
-  linear_combination hDc
-
-/-- Derivative of a constant multiple. -/
-private theorem derivative_C_mul' {R : Type*} [CommRing R]
-    (a : R) (f : PowerSeries R) :
-    derivative (C a * f) = C a * derivative f := by
-  have hL := PowerSeries.derivative.leibniz (C a) f
-  rw [smul_eq_mul, smul_eq_mul, PowerSeries.derivative_C, mul_zero, add_zero] at hL
-  exact hL
-
 /-- The `r = 0` case of the δ-lemma, direct. -/
 private theorem delta_zero {K : Type*} [Field K] (u : PowerSeries K)
     (hu : constantCoeff u ≠ 0) :
@@ -115,161 +57,6 @@ private theorem map_derivative {A B : Type*} [CommRing A] [CommRing B] (e : A �
     PowerSeries.map e (derivative S) = derivative (PowerSeries.map e S) := by
   ext n
   simp only [coeff_map, coeff_derivative, map_mul, map_add, map_natCast, map_one]
-
-/-- The universal series with constant term `1` over indeterminates. -/
-private noncomputable def univSeries : PowerSeries (MvPolynomial ℕ ℤ) :=
-  1 + X * mk (fun i => MvPolynomial.X i)
-
-private theorem univSeries_const : constantCoeff univSeries = 1 := by
-  change constantCoeff (1 + X * mk (fun i => MvPolynomial.X i)) = 1
-  rw [map_add, map_one, map_mul, constantCoeff_X, zero_mul, add_zero]
-
-private theorem univSeries_unit : IsUnit univSeries :=
-  isUnit_iff_constantCoeff.mpr (by rw [univSeries_const]; exact isUnit_one)
-
-private noncomputable def univInv : PowerSeries (MvPolynomial ℕ ℤ) :=
-  ((univSeries_unit.unit⁻¹ : (PowerSeries (MvPolynomial ℕ ℤ))ˣ) :
-    PowerSeries (MvPolynomial ℕ ℤ))
-
-private theorem univInv_mul : univInv * univSeries = 1 := by
-  change ((univSeries_unit.unit⁻¹ : (PowerSeries (MvPolynomial ℕ ℤ))ˣ) :
-      PowerSeries (MvPolynomial ℕ ℤ)) * univSeries = 1
-  have h := Units.inv_mul univSeries_unit.unit
-  rw [univSeries_unit.unit_spec] at h
-  exact h
-
-private theorem univSeries_coeff_succ (n : ℕ) :
-    coeff (n + 1) univSeries = MvPolynomial.X n := by
-  change coeff (n + 1) (1 + X * mk (fun i => MvPolynomial.X i)) = MvPolynomial.X n
-  rw [map_add, coeff_succ_X_mul, coeff_mk]
-  have h1 : coeff (n + 1) (1 : PowerSeries (MvPolynomial ℕ ℤ)) = 0 := by
-    rw [coeff_one, ite_eq_right (Nat.succ_ne_zero n)]
-  rw [h1, zero_add]
-
-/-- The unscaled δ-lemma over the universal domain. -/
-private theorem delta_universal (s : ℕ) :
-    coeff (s + 1) ((univInv ^ (s + 2)) * derivative (X * univSeries)) = 0 := by
-  simpa [Nat.cast_add_one_ne_zero] using delta_scaled univSeries univInv univInv_mul s
-
-/-- The δ-lemma for series with constant term `1` over a field, by transport. -/
-private theorem delta_const_one {K : Type*} [Field K] (w : PowerSeries K)
-    (hw : constantCoeff w = 1) (s : ℕ) :
-    coeff (s + 1) ((w⁻¹ ^ (s + 2)) * derivative (X * w)) = 0 := by
-  let e : MvPolynomial ℕ ℤ →+* K :=
-    MvPolynomial.eval₂Hom (Int.castRingHom K) (fun i => coeff (i + 1) w)
-  have hmapU : PowerSeries.map e univSeries = w := by
-    ext n
-    rcases n with _ | n
-    · rw [coeff_map, coeff_zero_eq_constantCoeff_apply, univSeries_const, map_one,
-        coeff_zero_eq_constantCoeff_apply, hw]
-    · rw [coeff_map, univSeries_coeff_succ]
-      change MvPolynomial.eval₂Hom (Int.castRingHom K) (fun i => coeff (i + 1) w)
-        (MvPolynomial.X n) = _
-      rw [MvPolynomial.eval₂Hom_X']
-  have hw0 : constantCoeff w ≠ 0 := by rw [hw]; exact one_ne_zero
-  have hmapV : PowerSeries.map e univInv = w⁻¹ :=
-    (PowerSeries.eq_inv_iff_mul_eq_one hw0).mpr (by
-      have h := congrArg (PowerSeries.map e) univInv_mul
-      rw [map_mul, map_one, hmapU] at h
-      exact h)
-  have hLHS : PowerSeries.map e ((univInv ^ (s + 2)) * derivative (X * univSeries))
-      = (w⁻¹ ^ (s + 2)) * derivative (X * w) := by
-    rw [map_mul, map_pow, map_derivative, map_mul, map_X, hmapV, hmapU]
-  have hcongr := congrArg (coeff (s + 1)) hLHS
-  rw [coeff_map, delta_universal, map_zero] at hcongr
-  exact hcongr.symm
-
-/-- If `u(0) ≠ 0`, then `[t^r]((u⁻¹)^(r+1) · (X·u)') = 1` when `r = 0`, and `0` otherwise. -/
-private theorem delta_general {K : Type*} [Field K] (u : PowerSeries K)
-    (hu : constantCoeff u ≠ 0) (r : ℕ) :
-    coeff r ((u⁻¹ ^ (r + 1)) * derivative (X * u)) = if r = 0 then 1 else 0 := by
-  rcases r with _ | s
-  · rw [ite_eq_left rfl]
-    simpa using delta_zero u hu
-  · rw [ite_eq_right (Nat.succ_ne_zero s)]
-    change coeff (s + 1) ((u⁻¹ ^ (s + 2)) * derivative (X * u)) = 0
-    set c : K := constantCoeff u with hc
-    have hwinv : (C c⁻¹ * u)⁻¹ = C c * u⁻¹ := by
-      refine ((PowerSeries.eq_inv_iff_mul_eq_one ?_).mpr ?_).symm
-      · rw [map_mul, constantCoeff_C, ← hc]
-        exact mul_ne_zero (inv_ne_zero hu) hu
-      · rw [mul_comm]
-        have h1 : u * u⁻¹ = 1 := PowerSeries.mul_inv_cancel u hu
-        have h2 : c⁻¹ * c = 1 := inv_mul_cancel₀ hu
-        calc (C c⁻¹ * u) * (C c * u⁻¹) = (C c⁻¹ * C c) * (u * u⁻¹) := by ring
-          _ = 1 := by rw [← map_mul, h2, map_one, h1, mul_one]
-    have hw1 : constantCoeff (C c⁻¹ * u) = 1 := by
-      rw [map_mul, constantCoeff_C, ← hc, inv_mul_cancel₀ hu]
-    have hD3 := delta_const_one (C c⁻¹ * u) hw1 s
-    rw [hwinv] at hD3
-    have hXw : X * (C c⁻¹ * u) = C c⁻¹ * (X * u) := by ring
-    rw [hXw, derivative_C_mul'] at hD3
-    have hpow : (C c * u⁻¹) ^ (s + 2) = C (c ^ (s + 2)) * u⁻¹ ^ (s + 2) := by
-      rw [mul_pow, map_pow]
-    rw [hpow] at hD3
-    have hC : c ^ (s + 2) * c⁻¹ = c ^ (s + 1) := by
-      have hs : s + 2 = (s + 1) + 1 := by omega
-      rw [hs, pow_succ, mul_assoc, mul_inv_cancel₀ hu, mul_one]
-    have hcombine : (C (c ^ (s + 2)) * u⁻¹ ^ (s + 2)) * (C c⁻¹ * derivative (X * u))
-        = C (c ^ (s + 1)) * (u⁻¹ ^ (s + 2) * derivative (X * u)) := by
-      have hrw : (C (c ^ (s + 2)) * u⁻¹ ^ (s + 2)) * (C c⁻¹ * derivative (X * u))
-          = (C (c ^ (s + 2)) * C c⁻¹) * (u⁻¹ ^ (s + 2) * derivative (X * u)) := by ring
-      rw [hrw, ← map_mul, hC]
-    rw [hcombine, coeff_C_mul] at hD3
-    rcases mul_eq_zero.mp hD3 with hcon | hcon
-    · exact absurd hcon (pow_ne_zero _ hu)
-    · exact hcon
-
-/-- Shifting a coefficient past `(X * c) ^ k`: for power series `c`, `B` over a commutative
-semiring and natural numbers `k`, `n`, `[tⁿ]((X·c)ᵏ·B)` is `[tⁿ⁻ᵏ](cᵏ·B)` when `k ≤ n`, and
-`0` when `n < k`. -/
-private theorem coeff_X_mul_pow_mul {R : Type*} [CommSemiring R] (c B : PowerSeries R)
-    (k n : ℕ) :
-    coeff n ((X * c) ^ k * B) = if k ≤ n then coeff (n - k) (c ^ k * B) else 0 := by
-  rw [mul_pow, mul_assoc, coeff_X_pow_mul']
-
-/-- Step B: if `g(0) ≠ 0`, `[t^n]b` is recovered from `b(h)` via the kernel `h'/gⁿ⁺¹`. -/
-private theorem stepB {K : Type*} [Field K] (g b : PowerSeries K)
-    (hg : constantCoeff g ≠ 0) (n : ℕ) :
-    coeff n b
-      = coeff n ((derivative (X * g) * g⁻¹ ^ (n + 1)) * b.subst (X * g)) := by
-  have hh0 : constantCoeff (X * g) = 0 := by simp
-  have hdelta : ∀ k ∈ Finset.range (n + 1),
-      coeff n ((derivative (X * g) * g⁻¹ ^ (n + 1)) * (X * g) ^ k)
-        = if k = n then 1 else 0 := by
-    intro k hk
-    rw [Finset.mem_range] at hk
-    have h1 : g⁻¹ ^ k * g ^ k = 1 := by
-      rw [← mul_pow, PowerSeries.inv_mul_cancel _ hg, one_pow]
-    have hG : g⁻¹ ^ (n + 1) * g ^ k = g⁻¹ ^ (n + 1 - k) := by
-      have h2 : n + 1 = (n + 1 - k) + k := by omega
-      nth_rewrite 1 [h2]
-      rw [pow_add, mul_assoc, h1, mul_one]
-    have hnk : n + 1 - k = (n - k) + 1 := by omega
-    have hfactor : g ^ k * (derivative (X * g) * g⁻¹ ^ (n + 1))
-        = g⁻¹ ^ ((n - k) + 1) * derivative (X * g) := by
-      rw [← hnk, ← hG]
-      ring
-    rw [mul_comm _ ((X * g) ^ k), coeff_X_mul_pow_mul, ite_eq_left (by omega : k ≤ n),
-      hfactor]
-    have hdel := delta_general g hg (n - k)
-    rw [hdel]
-    by_cases hkn : k = n
-    · subst hkn
-      simp
-    · have hne : n - k ≠ 0 := by omega
-      rw [ite_eq_right hne, ite_eq_right hkn]
-  rw [← MetaMathlibExt.riordan_array_sum_eq_coeff_subst _ _ b hh0 n]
-  have hsum : (∑ k ∈ Finset.range (n + 1),
-        coeff n ((derivative (X * g) * g⁻¹ ^ (n + 1)) * (X * g) ^ k) * coeff k b)
-      = coeff n b := by
-    trans ∑ k ∈ Finset.range (n + 1), (if k = n then coeff k b else 0)
-    · apply Finset.sum_congr rfl
-      intro k hk
-      rw [hdelta k hk]
-      by_cases hkn : k = n <;> simp [hkn]
-    · simp
-  exact hsum.symm
 
 /-- Scaled vanishing for the ψ-residue, division-free. -/
 private theorem psi_scaled {R : Type*} [CommRing R]
@@ -326,6 +113,73 @@ private theorem psi_vanish {K : Type*} [Field K] (ψ : PowerSeries K) (s : ℕ) 
   rw [coeff_map, psi_universal, map_zero] at hcongr
   exact hcongr.symm
 
+/-- If `ψ(0) ≠ 0` and `φ = Xψ⁻¹`, then `ψ²φ' = ψ - Xψ'`. -/
+private theorem phi_sq_deriv {K : Type*} [Field K] (ψ : PowerSeries K)
+    (hψ : constantCoeff ψ ≠ 0) :
+    ψ ^ 2 * derivative (X * ψ⁻¹) = ψ - X * derivative ψ := by
+  have hUψ : ψ⁻¹ * ψ = 1 := PowerSeries.inv_mul_cancel ψ hψ
+  have hU' : derivative (ψ⁻¹) = -((ψ⁻¹) ^ 2 * derivative ψ) := by
+    rw [PowerSeries.derivative_inv', neg_mul]
+  have hUψ2 : (ψ⁻¹) ^ 2 * ψ ^ 2 = 1 := by
+    rw [← mul_pow, hUψ, one_pow]
+  rw [derivative_X_mul, hU']
+  calc ψ ^ 2 * (ψ⁻¹ + X * -((ψ⁻¹) ^ 2 * derivative ψ))
+      = ψ * (ψ⁻¹ * ψ) - X * derivative ψ * ((ψ⁻¹) ^ 2 * ψ ^ 2) := by ring
+    _ = ψ - X * derivative ψ := by rw [hUψ, hUψ2, mul_one, mul_one]
+
+/-- For a power series `u` over a field with `u(0) ≠ 0`, the inverse has nonzero constant
+term and inverting it recovers `u`. -/
+private theorem constantCoeff_inv_ne_zero_and_inv_inv {K : Type*} [Field K] (u : PowerSeries K)
+    (hu : constantCoeff u ≠ 0) : constantCoeff u⁻¹ ≠ 0 ∧ (u⁻¹)⁻¹ = u := by
+  have hi : constantCoeff u⁻¹ ≠ 0 := by simpa using hu
+  exact ⟨hi, (PowerSeries.inv_eq_iff_mul_eq_one hi).mpr (PowerSeries.mul_inv_cancel u hu)⟩
+
+/-- If `u(0) ≠ 0`, then `[t^r]((u⁻¹)^(r+1) · (X·u)') = 1` when `r = 0`, and `0` otherwise. -/
+private theorem delta_general {K : Type*} [Field K] (u : PowerSeries K)
+    (hu : constantCoeff u ≠ 0) (r : ℕ) :
+    coeff r ((u⁻¹ ^ (r + 1)) * derivative (X * u)) = if r = 0 then 1 else 0 := by
+  rcases r with _ | s
+  · rw [ite_eq_left rfl]
+    simpa using delta_zero u hu
+  · rw [ite_eq_right (Nat.succ_ne_zero s)]
+    change coeff (s + 1) ((u⁻¹ ^ (s + 2)) * derivative (X * u)) = 0
+    obtain ⟨hi, hii⟩ := constantCoeff_inv_ne_zero_and_inv_inv u hu
+    have hφ := phi_sq_deriv u⁻¹ hi
+    rw [hii] at hφ
+    rw [pow_add, mul_assoc, hφ, psi_vanish]
+
+/-- Shifting a coefficient past `(X * c) ^ k`: for power series `c`, `B` over a commutative
+semiring and natural numbers `k`, `n`, `[tⁿ]((X·c)ᵏ·B)` is `[tⁿ⁻ᵏ](cᵏ·B)` when `k ≤ n`, and
+`0` when `n < k`. -/
+private theorem coeff_X_mul_pow_mul {R : Type*} [CommSemiring R] (c B : PowerSeries R)
+    (k n : ℕ) :
+    coeff n ((X * c) ^ k * B) = if k ≤ n then coeff (n - k) (c ^ k * B) else 0 := by
+  rw [mul_pow, mul_assoc, coeff_X_pow_mul']
+
+/-- For a power series `g` over a field with `g(0) ≠ 0` and natural numbers `n`, `k`,
+the degree-`n` coefficient of `(Xg)' (g⁻¹)ⁿ⁺¹ (Xg)ᵏ` is `1` if `k = n` and `0` otherwise. -/
+private theorem coeff_kernel_mul_pow {K : Type*} [Field K] (g : PowerSeries K)
+    (hg : constantCoeff g ≠ 0) (n k : ℕ) :
+    coeff n ((derivative (X * g) * g⁻¹ ^ (n + 1)) * (X * g) ^ k) = if k = n then 1 else 0 := by
+  rw [mul_comm _ ((X * g) ^ k), coeff_X_mul_pow_mul]
+  by_cases hk : k ≤ n
+  · have hpow : g ^ k * g⁻¹ ^ (n + 1) = g⁻¹ ^ (n - k + 1) := by
+      rw [show n + 1 = k + (n - k + 1) by omega, pow_add, ← mul_assoc, ← mul_pow,
+        PowerSeries.mul_inv_cancel g hg, one_pow, one_mul]
+    rw [ite_eq_left hk, mul_left_comm, hpow, mul_comm (derivative _), delta_general g hg]
+    simp only [show n - k = 0 ↔ k = n by omega]
+  · rw [ite_eq_right hk, ite_eq_right (by omega : k ≠ n)]
+
+/-- Step B: if `g(0) ≠ 0`, `[t^n]b` is recovered from `b(h)` via the kernel `h'/gⁿ⁺¹`. -/
+private theorem stepB {K : Type*} [Field K] (g b : PowerSeries K)
+    (hg : constantCoeff g ≠ 0) (n : ℕ) :
+    coeff n b
+      = coeff n ((derivative (X * g) * g⁻¹ ^ (n + 1)) * b.subst (X * g)) := by
+  have hh0 : constantCoeff (X * g) = 0 := by simp
+  rw [← MetaMathlibExt.riordan_array_sum_eq_coeff_subst _ _ b hh0 n]
+  simp_rw [coeff_kernel_mul_pow g hg]
+  simp [ite_mul]
+
 /-- φ-adic expansion: if `ψ(0) ≠ 0`, every series is a polynomial in `φ = Xψ⁻¹`
 plus a remainder. -/
 private theorem phi_adic_expand {K : Type*} [Field K] (ψ : PowerSeries K)
@@ -360,20 +214,6 @@ private theorem phi_adic_expand {K : Type*} [Field K] (ψ : PowerSeries K)
     rw [mul_add, pow_succ]
     ring
 
-/-- If `ψ(0) ≠ 0` and `φ = Xψ⁻¹`, then `ψ²φ' = ψ - Xψ'`. -/
-private theorem phi_sq_deriv {K : Type*} [Field K] (ψ : PowerSeries K)
-    (hψ : constantCoeff ψ ≠ 0) :
-    ψ ^ 2 * derivative (X * ψ⁻¹) = ψ - X * derivative ψ := by
-  have hUψ : ψ⁻¹ * ψ = 1 := PowerSeries.inv_mul_cancel ψ hψ
-  have hU' : derivative (ψ⁻¹) = -((ψ⁻¹) ^ 2 * derivative ψ) := by
-    rw [PowerSeries.derivative_inv', neg_mul]
-  have hUψ2 : (ψ⁻¹) ^ 2 * ψ ^ 2 = 1 := by
-    rw [← mul_pow, hUψ, one_pow]
-  rw [derivative_X_mul, hU']
-  calc ψ ^ 2 * (ψ⁻¹ + X * -((ψ⁻¹) ^ 2 * derivative ψ))
-      = ψ * (ψ⁻¹ * ψ) - X * derivative ψ * ((ψ⁻¹) ^ 2 * ψ ^ 2) := by ring
-    _ = ψ - X * derivative ψ := by rw [hUψ, hUψ2, mul_one, mul_one]
-
 /-- Residue formula for φ-adic coefficients below the expansion level. -/
 private theorem phi_adic_coeff {K : Type*} [Field K] (ψ : PowerSeries K)
     (hψ : constantCoeff ψ ≠ 0) (W : PowerSeries K) (N j : ℕ) (hjN : j < N)
@@ -381,69 +221,14 @@ private theorem phi_adic_coeff {K : Type*} [Field K] (ψ : PowerSeries K)
     (hW : W = (∑ k ∈ Finset.range N, C (w k) * (X * ψ⁻¹) ^ k)
       + (X * ψ⁻¹) ^ N * R) :
     w j = coeff j (W * derivative (X * ψ⁻¹) * ψ ^ (j + 1)) := by
-  have hUψ : ψ⁻¹ * ψ = 1 := PowerSeries.inv_mul_cancel ψ hψ
-  have hψU : ψ * ψ⁻¹ = 1 := PowerSeries.mul_inv_cancel ψ hψ
-  have hφ2 : ψ ^ 2 * derivative (X * ψ⁻¹) = ψ - X * derivative ψ :=
-    phi_sq_deriv ψ hψ
-  have hdiag : coeff 0 (ψ * derivative (X * ψ⁻¹)) = 1 := by
-    have e : ψ * derivative (X * ψ⁻¹) = 1 + X * (ψ * derivative (ψ⁻¹)) := by
-      rw [derivative_X_mul]
-      calc ψ * (ψ⁻¹ + X * derivative (ψ⁻¹))
-          = ψ * ψ⁻¹ + X * (ψ * derivative (ψ⁻¹)) := by ring
-        _ = 1 + X * (ψ * derivative (ψ⁻¹)) := by rw [hψU]
-    rw [e, map_add, coeff_one, ite_eq_left rfl, coeff_zero_X_mul, add_zero]
-  have hUψpow : ∀ k ≤ j, (ψ⁻¹) ^ k * (derivative (X * ψ⁻¹) * ψ ^ (j + 1))
-      = ψ ^ (j + 1 - k) * derivative (X * ψ⁻¹) := by
-    intro k hk
-    have h1 : (ψ⁻¹) ^ k * ψ ^ k = 1 := by
-      rw [← mul_pow, hUψ, one_pow]
-    have h2 : j + 1 = (j + 1 - k) + k := by omega
-    nth_rewrite 1 [h2]
-    rw [pow_add]
-    have e : (ψ⁻¹) ^ k * (derivative (X * ψ⁻¹) * (ψ ^ (j + 1 - k) * ψ ^ k))
-        = ψ ^ (j + 1 - k) * derivative (X * ψ⁻¹) * ((ψ⁻¹) ^ k * ψ ^ k) := by ring
-    rw [e, h1, mul_one]
-  have hterm : ∀ k ∈ Finset.range N,
-      coeff j (C (w k) * (X * ψ⁻¹) ^ k * derivative (X * ψ⁻¹) * ψ ^ (j + 1))
-        = w k * (if k = j then 1 else 0) := by
-    intro k _
-    have hassoc : C (w k) * (X * ψ⁻¹) ^ k * derivative (X * ψ⁻¹) * ψ ^ (j + 1)
-        = C (w k) * ((X * ψ⁻¹) ^ k * (derivative (X * ψ⁻¹) * ψ ^ (j + 1))) := by ring
-    rw [hassoc, coeff_C_mul, coeff_X_mul_pow_mul]
-    by_cases hkj : k = j
-    · rw [hkj, ite_eq_left le_rfl, hUψpow j le_rfl, Nat.sub_self,
-        show j + 1 - j = 1 by omega, pow_one, hdiag]
-      simp
-    · by_cases hlt : k < j
-      · have hkle : k ≤ j := by omega
-        rw [ite_eq_left hkle, hUψpow k hkle]
-        have hexp : j + 1 - k = (j - k - 1) + 2 := by omega
-        have hvan : coeff (j - k) (ψ ^ (j + 1 - k) * derivative (X * ψ⁻¹)) = 0 := by
-          rw [hexp, pow_add]
-          have e : ψ ^ (j - k - 1) * ψ ^ 2 * derivative (X * ψ⁻¹)
-              = ψ ^ (j - k - 1) * (ψ ^ 2 * derivative (X * ψ⁻¹)) := by ring
-          rw [e, hφ2]
-          have hs : j - k = (j - k - 1) + 1 := by omega
-          nth_rewrite 1 [hs]
-          exact psi_vanish ψ (j - k - 1)
-        rw [hvan, mul_zero]
-        simp [hkj]
-      · rw [ite_eq_right (by omega : ¬ k ≤ j), mul_zero]
-        simp [hkj]
-  have hrem : coeff j ((X * ψ⁻¹) ^ N * R * derivative (X * ψ⁻¹) * ψ ^ (j + 1))
-      = 0 := by
-    rw [mul_assoc, mul_assoc, coeff_X_mul_pow_mul, ite_eq_right (by omega : ¬ N ≤ j)]
-  have hexpand : W * derivative (X * ψ⁻¹) * ψ ^ (j + 1)
-      = (∑ k ∈ Finset.range N, C (w k) * (X * ψ⁻¹) ^ k * derivative (X * ψ⁻¹)
-          * ψ ^ (j + 1))
-        + (X * ψ⁻¹) ^ N * R * derivative (X * ψ⁻¹) * ψ ^ (j + 1) := by
-    rw [hW, add_mul, add_mul, Finset.sum_mul, Finset.sum_mul]
-  rw [hexpand, map_add, map_sum, hrem, add_zero]
-  trans ∑ k ∈ Finset.range N, w k * (if k = j then 1 else 0)
-  · simp [Finset.mem_range, hjN]
-  · apply Finset.sum_congr rfl
-    intro k hk
-    exact (hterm k hk).symm
+  obtain ⟨hi, hii⟩ := constantCoeff_inv_ne_zero_and_inv_inv ψ hψ
+  have hdelta := coeff_kernel_mul_pow ψ⁻¹ hi j
+  rw [hii] at hdelta
+  have hrem : coeff j ((derivative (X * ψ⁻¹) * ψ ^ (j + 1)) * ((X * ψ⁻¹) ^ N * R)) = 0 := by
+    rw [mul_left_comm, coeff_X_mul_pow_mul, ite_eq_right (not_le.mpr hjN)]
+  rw [mul_assoc, mul_comm W, hW, mul_add, map_add, hrem, add_zero, Finset.mul_sum, map_sum]
+  simp_rw [mul_left_comm _ (C _), coeff_C_mul, hdelta]
+  simp [mul_ite, Finset.mem_range, hjN]
 
 /-- Diagonal identity: substituting `φ` into the diagonal series. -/
 private theorem diag_subst {K : Type*} [Field K] (ψ J : PowerSeries K)
