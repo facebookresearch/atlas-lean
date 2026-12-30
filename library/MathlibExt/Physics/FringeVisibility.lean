@@ -127,15 +127,9 @@ public theorem fringe_visibility {Ω : Type*} [MeasurableSpace Ω] (P : Measure 
     (V ≤ ‖γ‖ ∧ (V = ‖γ‖ ↔ I₁ = I₂ ∨ γ = 0) ∧ V ≤ 2 * Real.sqrt (I₂ / I₁) / (1 + I₂ / I₁) ∧
       (‖γ‖ = 1 → V = 2 * Real.sqrt (I₂ / I₁) / (1 + I₂ / I₁)) ∧
       (‖γ‖ = 1 → I₁ ≠ I₂ → V < 1)) := by
-  let I₁ : ℝ := ∫ ω, ‖E₁ ω‖ ^ 2 ∂P
-  let I₂ : ℝ := ∫ ω, ‖E₂ ω‖ ^ 2 ∂P
-  let Γ : ℂ := ∫ ω, E₁ ω * (starRingEnd ℂ) (E₂ ω) ∂P
+  intro I₁ I₂ Γ γ m₁ m₂ J V
   let s : ℝ := Real.sqrt (I₁ * I₂)
-  let γ : ℂ := Γ / (s : ℂ)
-  let m₁ : ℂ := ∫ ω, E₁ ω ∂P
-  let m₂ : ℂ := ∫ ω, E₂ ω ∂P
-  let J : ℝ → ℝ := fun φ => ∫ ω, ‖E₁ ω + exp (↑φ * I) * E₂ ω‖ ^ 2 ∂P
-  let V : ℝ := ((⨆ φ, J φ) - ⨅ φ, J φ) / ((⨆ φ, J φ) + ⨅ φ, J φ)
+  have hγ : γ = Γ / (s : ℂ) := rfl
   let x := h₁.toLp E₁
   let y := h₂.toLp E₂
   have hx : I₁ = ‖x‖ ^ 2 := intensity_norm P E₁ h₁
@@ -150,60 +144,31 @@ public theorem fringe_visibility {Ω : Type*} [MeasurableSpace Ω] (P : Measure 
       Real.sqrt_sq (norm_nonneg _)]
   have hΓ : Γ = inner ℂ y x := mutual_inner P E₁ E₂ h₁ h₂
   have hγnorm : ‖γ‖ = ‖Γ‖ / s := by
-    simp only [γ, norm_div, norm_real, Real.norm_of_nonneg hs.le]
-  have hΓγ : Γ = (s : ℂ) * γ := by
-    dsimp [γ]
-    field_simp
+    rw [hγ, norm_div, norm_real, Real.norm_of_nonneg hs.le]
+  have hΓγ : Γ = (s : ℂ) * γ := by rw [hγ, mul_div_cancel₀ _ hsℂ]
   have hformula : ∀ φ : ℝ, J φ = I₁ + I₂ + 2 * (exp (-(↑φ * I)) * Γ).re ∧
       J φ = I₁ + I₂ + 2 * s * ‖γ‖ * Real.cos (φ - arg γ) := by
     intro φ
     have hfirst : J φ = I₁ + I₂ + 2 * (exp (-(↑φ * I)) * Γ).re :=
       intensity_add P E₁ E₂ h₁ h₂ φ
     refine ⟨hfirst, hfirst.trans ?_⟩
-    rw [hΓγ]
-    calc
-      I₁ + I₂ + 2 * (exp (-(↑φ * I)) * ((s : ℂ) * γ)).re =
-          I₁ + I₂ + 2 * s * (exp (-(↑φ * I)) * γ).re := by
-        rw [mul_left_comm, re_ofReal_mul]
-        ring
-      _ = _ := by rw [phase_re]; ring
+    rw [hΓγ, mul_left_comm, re_ofReal_mul, phase_re]
+    ring
   have hbound : ‖γ‖ ≤ 1 := by
-    rw [hγnorm, div_le_one hs]
-    rw [hΓ, hsprod]
-    simpa [mul_comm] using norm_inner_le_norm y x
+    rw [hγnorm, div_le_one hs, hΓ, norm_inner_symm, hsprod]
+    exact norm_inner_le_norm x y
   have hx₀ : x ≠ 0 := by
     intro h
-    have hpos : 0 < I₁ := hI₁
-    simp [hx, h] at hpos
-  have hy₀ : y ≠ 0 := by
-    intro h
-    have hpos : 0 < I₂ := hI₂
-    simp [hy, h] at hpos
-  have hscalar : (∃ c : ℂ, y = c • x) ↔ ∃ c : ℂ, E₂ =ᵐ[P] fun ω => c * E₁ ω := by
-    constructor
-    · rintro ⟨c, hc⟩
-      refine ⟨c, ?_⟩
-      have heq := (h₂.toLp_eq_toLp_iff (h₁.const_smul c)).mp
-        (hc.trans (MemLp.toLp_const_smul c h₁).symm)
-      filter_upwards [heq] with ω hω
-      simpa only [Pi.smul_apply, smul_eq_mul] using hω
-    · rintro ⟨c, hc⟩
-      refine ⟨c, ?_⟩
-      rw [← MemLp.toLp_const_smul c h₁]
-      exact (h₂.toLp_eq_toLp_iff (h₁.const_smul c)).mpr hc
+    refine hI₁.ne' (integral_eq_const ?_)
+    filter_upwards [h₁.coeFn_toLp.symm.trans (Lp.eq_zero_iff_ae_eq_zero.mp h)] with ω hω
+    simp [hω]
   have hequal : ‖γ‖ = 1 ↔ ∃ c : ℂ, E₂ =ᵐ[P] fun ω => c * E₁ ω := by
-    rw [hγnorm, div_eq_one_iff_eq hs₀, hΓ, norm_inner_symm, hsprod]
-    rw [norm_inner_eq_norm_iff hx₀ hy₀]
-    constructor
-    · rintro ⟨c, _, hc⟩
-      exact hscalar.mp ⟨c, hc⟩
-    · intro h
-      obtain ⟨c, hc⟩ := hscalar.mpr h
-      refine ⟨c, ?_, hc⟩
-      intro hc₀
-      exact hy₀ (by simpa [hc₀] using hc)
+    have hcs : ‖inner ℂ x y‖ = ‖x‖ * ‖y‖ ↔ x = 0 ∨ ∃ c : ℂ, y = c • x :=
+      (norm_inner_eq_norm_tfae ℂ x y).out 1 3
+    rw [hγnorm, div_eq_one_iff_eq hs₀, hΓ, norm_inner_symm, hsprod, hcs, or_iff_right hx₀]
+    exact exists_congr fun c => h₂.toLp_eq_toLp_iff (h₁.const_smul c)
   have hzero : γ = 0 ↔ Γ = 0 := by
-    simp [γ, div_eq_zero_iff, hsℂ]
+    simp [hγ, div_eq_zero_iff, hsℂ]
   have hconstant : γ = 0 → ∀ φ : ℝ, J φ = I₁ + I₂ := by
     intro hz φ
     simpa [hz] using (hformula φ).2
@@ -234,51 +199,31 @@ public theorem fringe_visibility {Ω : Type*} [MeasurableSpace Ω] (P : Measure 
     ring_nf
     field_simp [ne_of_gt hsum]
     ring
-  have ha : 0 < ‖x‖ := norm_pos_iff.mpr hx₀
-  have hb : 0 < ‖y‖ := norm_pos_iff.mpr hy₀
   have hamgm : 2 * s ≤ I₁ + I₂ := by
-    rw [hsprod, hx, hy]
-    nlinarith [sq_nonneg (‖x‖ - ‖y‖)]
+    rw [hsprod, hx, hy, ← mul_assoc]
+    exact two_mul_le_add_sq _ _
   have hamgm_eq : 2 * s = I₁ + I₂ ↔ I₁ = I₂ := by
-    rw [hsprod, hx, hy]
-    constructor
-    · intro h
-      have : ‖x‖ = ‖y‖ := by nlinarith [sq_nonneg (‖x‖ - ‖y‖)]
-      rw [this]
-    · intro h
-      have : ‖x‖ = ‖y‖ := by nlinarith
-      rw [this]
-      ring
+    rw [hsprod, hx, hy, ← mul_assoc, eq_comm, ← sub_eq_zero, ← sub_sq',
+      sq_eq_zero_iff, sub_eq_zero, sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)]
   have hVle : V ≤ ‖γ‖ := by
-    rw [hV, div_le_iff₀ hsum]
-    nlinarith [norm_nonneg γ]
+    rw [hV, div_le_iff₀ hsum, mul_comm ‖γ‖]
+    exact mul_le_mul_of_nonneg_right hamgm (norm_nonneg _)
   have hVeq : V = ‖γ‖ ↔ I₁ = I₂ ∨ γ = 0 := by
-    rw [hV, div_eq_iff (ne_of_gt hsum)]
-    constructor
-    · intro h
-      have : (2 * s - (I₁ + I₂)) * ‖γ‖ = 0 := by nlinarith
-      rcases mul_eq_zero.mp this with h | h
-      · exact Or.inl (hamgm_eq.mp (sub_eq_zero.mp h))
-      · exact Or.inr (norm_eq_zero.mp h)
-    · rintro (h | h)
-      · nlinarith [hamgm_eq.mpr h]
-      · simp [h]
+    rw [hV, div_eq_iff hsum.ne', mul_comm ‖γ‖, mul_eq_mul_right_iff, hamgm_eq, norm_eq_zero]
   have hratio : 2 * Real.sqrt (I₂ / I₁) / (1 + I₂ / I₁) = 2 * s / (I₁ + I₂) := by
     rw [hx, hy, hsprod, Real.sqrt_div (sq_nonneg _),
       Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (norm_nonneg _)]
-    field_simp
+    field_simp [norm_ne_zero_iff.mpr hx₀]
   have hratio_le : V ≤ 2 * Real.sqrt (I₂ / I₁) / (1 + I₂ / I₁) := by
     rw [hratio, hV, div_le_div_iff_of_pos_right hsum]
-    nlinarith
+    exact mul_le_of_le_one_right (by positivity) hbound
   have hratio_eq : ‖γ‖ = 1 → V = 2 * Real.sqrt (I₂ / I₁) / (1 + I₂ / I₁) := by
     intro h
     rw [hratio, hV, h, mul_one]
   have hstrict : ‖γ‖ = 1 → I₁ ≠ I₂ → V < 1 := by
     intro h hne
-    have hlt : 2 * s < I₁ + I₂ := lt_of_le_of_ne hamgm
-      (fun heq => hne (hamgm_eq.mp heq))
     rw [hV, h, mul_one, div_lt_one hsum]
-    exact hlt
+    exact hamgm.lt_of_ne (hamgm_eq.not.mpr hne)
   exact ⟨hformula, ⟨hbound, hequal, hzero, hconstant, hcov⟩,
     ⟨hmax, hmin, hV⟩, hVle, hVeq, hratio_le, hratio_eq, hstrict⟩
 
