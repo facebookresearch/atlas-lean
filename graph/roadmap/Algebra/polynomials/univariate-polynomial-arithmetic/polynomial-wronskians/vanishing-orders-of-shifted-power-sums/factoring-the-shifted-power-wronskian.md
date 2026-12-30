@@ -25,7 +25,7 @@ $$
 
 ## Proof depends on
 
-- [The ordinary Wronskian criterion for polynomials in characteristic zero](ordinary-wronskian-criterion-in-characteristic-zero.md)
+- [The ordinary Wronskian criterion for polynomials in characteristic zero](ordinary-wronskian-test.md)
 - [Leibniz rule for iterated derivations](../../../../../RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/iterated-derivations-and-the-leibniz-rule/iterated-leibniz-rule/iterate-mul.md), for the derivative of a product.
 - [Comparing repeated ordinary differentiation with a Hasse derivative](../../hasse-derivatives-and-taylor-expansion/iterated-ordinary-derivative.md)
 - [The Hasse derivative of a monomial](../../hasse-derivatives-and-taylor-expansion/monomials.md)
