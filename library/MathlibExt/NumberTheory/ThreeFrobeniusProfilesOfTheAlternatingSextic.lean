@@ -33,6 +33,9 @@ open scoped NumberField Pointwise
 
 private abbrev sext {R : Type*} [Ring R] (x : R) := x^6+15*x^2+18*x-20
 private abbrev quint11 {R : Type*} [Ring R] (x : R) := x^5+10*x^4+x^3+10*x^2+5*x+2
+
+open Mathlib.Tactic.Ring.Common (pow_bit0 pow_bit1)
+
 private lemma quintPower : quint11 (X:(ZMod 11)[X]) ∣ X^121-(8 + 9*X + 3*X^2 + X^3 + 4*X^4) := by
   let f := quint11 (X:(ZMod 11)[X]); let z := AdjoinRoot.root f
   have rel : 2 + 5*z + 10*z^2 + z^3 + 10*z^4 + z^5=0 := by
@@ -42,345 +45,179 @@ private lemma quintPower : quint11 (X:(ZMod 11)[X]) ∣ X^121-(8 + 9*X + 3*X^2 +
     simpa only [Nat.cast_ofNat,map_ofNat,map_zero] using congrArg (AdjoinRoot.mk f)
       (CharP.cast_eq_zero
         ((ZMod 11)[X]) 11)
-  have h3 : z^3=z^3 := by
-    calc
-      _ = (z^1)^2*z := by ring
-      _ = _ := by ring
   have h7 : z^7=9*z + 4*z^2 + 7*z^3 := by
-    calc
-      _ = (z^3)^2*z := by ring
-      _ = _ := by
-        rw [h3]
-        linear_combination (z + z^2)*rel+(- z - z^2 - 2*z^3 - z^4 - z^5 - z^6)*ch
+    linear_combination (z + z^2)*rel+(- z - z^2 - 2*z^3 - z^4 - z^5 - z^6)*ch
   have h15 : z^15=10*z + 4*z^2 + 7*z^3 + 5*z^4 := by
-    calc
-      _ = (z^7)^2*z := by ring
-      _ = _ := by
-        rw [h7]
-        linear_combination (6*z + 5*z^2)*rel+(- 2*z - 4*z^2 - z^3 + z^4 + 7*z^5 + 4*z^7)*ch
+    refine pow_bit1 h7 rfl ?_
+    linear_combination (6*z + 5*z^2)*rel+(- 2*z - 4*z^2 - z^3 + z^4 + 7*z^5 + 4*z^7)*ch
   have h30 : z^30=5 + 8*z + 9*z^2 + 8*z^3 + 3*z^4 := by
-    calc
-      _ = (z^15)^2 := by ring
-      _ = _ := by
-        rw [h15]
-        linear_combination (3 + 5*z + 7*z^2 + 3*z^3)*rel+(- 1 - 3*z + 2*z^2 - 2*z^3 + 3*z^4 +
-            6*z^5 + z^6 + 3*z^7 + 2*z^8)*ch
+    refine pow_bit0 h15 ?_
+    linear_combination (3 + 5*z + 7*z^2 + 3*z^3)*rel+(- 1 - 3*z + 2*z^2 - 2*z^3 + 3*z^4 +
+        6*z^5 + z^6 + 3*z^7 + 2*z^8)*ch
   have h60 : z^60=10 + 2*z + 4*z^2 + 8*z^3 + 10*z^4 := by
-    calc
-      _ = (z^30)^2 := by ring
-      _ = _ := by
-        rw [h30]
-        linear_combination (2 + z + 2*z^2 + 9*z^3)*rel+(1 + 6*z + 11*z^2 + 16*z^3 + 13*z^4 +
-            8*z^5 + 8*z^6 - 4*z^7)*ch
+    refine pow_bit0 h30 ?_
+    linear_combination (2 + z + 2*z^2 + 9*z^3)*rel+(1 + 6*z + 11*z^2 + 16*z^3 + 13*z^4 +
+        8*z^5 + 8*z^6 - 4*z^7)*ch
   have h121 : z^121=8 + 9*z + 3*z^2 + z^3 + 4*z^4 := by
-    calc
-      _ = (z^60)^2*z := by ring
-      _ = _ := by
-        rw [h60]
-        linear_combination (7 + 6*z + 7*z^2 + 7*z^3 + z^4)*rel+(- 2 + 4*z - 7*z^2 - 3*z^3 -
-            z^4 + 9*z^5 + z^6 + 6*z^7 + 13*z^8 + 9*z^9)*ch
+    refine pow_bit1 h60 rfl ?_
+    linear_combination (7 + 6*z + 7*z^2 + 7*z^3 + z^4)*rel+(- 2 + 4*z - 7*z^2 - 3*z^3 -
+        z^4 + 9*z^5 + z^6 + 6*z^7 + 13*z^8 + 9*z^9)*ch
   apply AdjoinRoot.mk_eq_zero.mp; change (AdjoinRoot.mk f) (X^121-(8 + 9*X + 3*X^2 + X^3 + 4*X^4))=0
   simp only [map_sub,map_pow,map_add,map_mul,map_ofNat,AdjoinRoot.mk_X]; exact
       sub_eq_zero.mpr h121
+
+/-- If every root `z` of the sextic in any commutative ring where `p` vanishes satisfies
+`z ^ n = z`, then the sextic modulo `p` divides `X ^ n - X`. -/
+private lemma sext_dvd_of_pow {p n : ℕ}
+    (cert : ∀ {R : Type} [_ringR : CommRing R] (z : R),
+      -20 + 18 * z + 15 * z ^ 2 + z ^ 6 = 0 → (p : R) = 0 → z ^ n = z) :
+    sext (X : (ZMod p)[X]) ∣ X ^ n - X := by
+  let f := sext (X : (ZMod p)[X])
+  apply AdjoinRoot.mk_eq_zero.mp
+  rw [map_sub, map_pow, AdjoinRoot.mk_X, sub_eq_zero]
+  apply cert
+  · have h := AdjoinRoot.mk_self (f := f)
+    simp only [f, sext, map_pow, map_add, map_sub, map_mul, map_ofNat, AdjoinRoot.mk_X] at h
+    linear_combination h
+  · rw [← map_natCast (AdjoinRoot.mk f) p, CharP.cast_eq_zero, map_zero]
+
 private lemma pow11 : sext (X:(ZMod 11)[X]) ∣ X^161051-(X) := by
-  let f := sext (X:(ZMod 11)[X]); let z := AdjoinRoot.root f
-  have rel : - 20 + 18*z + 15*z^2 + z^6=0 := by
-    have H := AdjoinRoot.mk_self (f:=f); simp only [f,sext,map_pow,map_add,map_sub,
-      map_mul,map_ofNat,AdjoinRoot.mk_X] at H; linear_combination H
-  have ch : (11:AdjoinRoot f)=0 := by
-    simpa only [Nat.cast_ofNat,map_ofNat,map_zero] using congrArg (AdjoinRoot.mk f)
-      (CharP.cast_eq_zero
-        ((ZMod 11)[X]) 11)
-  have h2 : z^2=z^2 := by
-    calc
-      _ = (z^1)^2 := by ring
-      _ = _ := by ring
-  have h4 : z^4=z^4 := by
-    calc
-      _ = (z^2)^2 := by ring
-      _ = _ := by
-        rw [h2]
-        ring
+  apply sext_dvd_of_pow
+  intro R inst z rel ch
   have h9 : z^9=9*z^3 + 4*z^4 + 7*z^5 := by
-    calc
-      _ = (z^4)^2*z := by ring
-      _ = _ := by
-        rw [h4]
-        linear_combination (z^3)*rel+(z^3 - 2*z^4 - 2*z^5)*ch
+    linear_combination (z^3)*rel+(z^3 - 2*z^4 - 2*z^5)*ch
   have h19 : z^19=1 + 8*z + 3*z^2 + 2*z^3 + 3*z^4 + 9*z^5 := by
-    calc
-      _ = (z^9)^2*z := by ring
-      _ = _ := by
-        rw [h9]
-        linear_combination (5 + 6*z + 6*z^2 + 10*z^3 + z^4 + 5*z^5)*rel+(9 + 2*z - 6*z^2 -
-            23*z^4 - 7*z^5 - 10*z^6 + 6*z^8 + 12*z^9 + 5*z^10 + 4*z^11)*ch
+    refine pow_bit1 h9 rfl ?_
+    linear_combination (5 + 6*z + 6*z^2 + 10*z^3 + z^4 + 5*z^5)*rel+(9 + 2*z - 6*z^2 -
+        23*z^4 - 7*z^5 - 10*z^6 + 6*z^8 + 12*z^9 + 5*z^10 + 4*z^11)*ch
   have h39 : z^39=2 + 5*z + 4*z^2 + 7*z^3 + 3*z^4 + 9*z^5 := by
-    calc
-      _ = (z^19)^2*z := by ring
-      _ = _ := by
-        rw [h19]
-        linear_combination (10 + 7*z + z^3 + 10*z^4 + 4*z^5)*rel+(18 - 4*z - 24*z^2 - 2*z^3 +
-            21*z^4 - 7*z^5 - 14*z^6 + 9*z^7 + 6*z^8 + 4*z^9 + 4*z^10 + 7*z^11)*ch
+    refine pow_bit1 h19 rfl ?_
+    linear_combination (10 + 7*z + z^3 + 10*z^4 + 4*z^5)*rel+(18 - 4*z - 24*z^2 - 2*z^3 +
+        21*z^4 - 7*z^5 - 14*z^6 + 9*z^7 + 6*z^8 + 4*z^9 + 4*z^10 + 7*z^11)*ch
   have h78 : z^78=7 + 6*z + 2*z^2 + 8*z^4 + 10*z^5 := by
-    calc
-      _ = (z^39)^2 := by ring
-      _ = _ := by
-        rw [h39]
-        linear_combination (4 + 4*z + 3*z^2 + 10*z^3 + 4*z^4)*rel+(7 + 2*z - 3*z^2 + 14*z^3 -
-            5*z^4 - 10*z^5 + 9*z^6 + 10*z^7 + 12*z^8 + 4*z^9 + 7*z^10)*ch
+    refine pow_bit0 h39 ?_
+    linear_combination (4 + 4*z + 3*z^2 + 10*z^3 + 4*z^4)*rel+(7 + 2*z - 3*z^2 + 14*z^3 -
+        5*z^4 - 10*z^5 + 9*z^6 + 10*z^7 + 12*z^8 + 4*z^9 + 7*z^10)*ch
   have h157 : z^157=8 + z + 7*z^2 + 10*z^3 + 9*z^4 + 3*z^5 := by
-    calc
-      _ = (z^78)^2*z := by ring
-      _ = _ := by
-        rw [h78]
-        linear_combination (7 + 5*z + 7*z^2 + 9*z^3 + 6*z^4 + z^5)*rel+(12 + 2*z + 2*z^2 +
-            3*z^3 - 12*z^4 - 10*z^5 + 11*z^6 + 12*z^7 + 3*z^8 + 5*z^9 + 14*z^10 + 9*z^11)*ch
+    refine pow_bit1 h78 rfl ?_
+    linear_combination (7 + 5*z + 7*z^2 + 9*z^3 + 6*z^4 + z^5)*rel+(12 + 2*z + 2*z^2 +
+        3*z^3 - 12*z^4 - 10*z^5 + 11*z^6 + 12*z^7 + 3*z^8 + 5*z^9 + 14*z^10 + 9*z^11)*ch
   have h314 : z^314=2 + 4*z + z^2 + 6*z^3 + z^4 + 4*z^5 := by
-    calc
-      _ = (z^157)^2 := by ring
-      _ = _ := by
-        rw [h157]
-        linear_combination (9 + 2*z + 9*z^2 + 10*z^3 + 9*z^4)*rel+(22 - 10*z + 11*z^2 + 16*z^3
-            + 7*z^4 - 10*z^5 + 8*z^6 + 20*z^7 + 12*z^8 + 4*z^9)*ch
+    refine pow_bit0 h157 ?_
+    linear_combination (9 + 2*z + 9*z^2 + 10*z^3 + 9*z^4)*rel+(22 - 10*z + 11*z^2 + 16*z^3
+        + 7*z^4 - 10*z^5 + 8*z^6 + 20*z^7 + 12*z^8 + 4*z^9)*ch
   have h629 : z^629=7 + 3*z^2 := by
-    calc
-      _ = (z^314)^2*z := by ring
-      _ = _ := by
-        rw [h314]
-        linear_combination (2 + 6*z + 9*z^2 + 5*z^3 + 8*z^4 + 5*z^5)*rel+(3 + 8*z + 5*z^2 -
-            12*z^3 - 3*z^4 - 6*z^5 - 16*z^6 - z^7 + z^8 + 4*z^9 + z^11)*ch
+    refine pow_bit1 h314 rfl ?_
+    linear_combination (2 + 6*z + 9*z^2 + 5*z^3 + 8*z^4 + 5*z^5)*rel+(3 + 8*z + 5*z^2 -
+        12*z^3 - 3*z^4 - 6*z^5 - 16*z^6 - z^7 + z^8 + 4*z^9 + z^11)*ch
   have h1258 : z^1258=5 + 9*z^2 + 9*z^4 := by
-    calc
-      _ = (z^629)^2 := by ring
-      _ = _ := by
-        rw [h629]
-        linear_combination (4 + 3*z^2)*ch
+    refine pow_bit0 h629 ?_
+    linear_combination (4 + 3*z^2)*ch
   have h2516 : z^2516=9 + 10*z + 6*z^2 + 5*z^3 + z^4 := by
-    calc
-      _ = (z^1258)^2 := by ring
-      _ = _ := by
-        rw [h1258]
-        linear_combination (8 + 4*z^2)*rel+(16 - 14*z + 4*z^2 - 7*z^3 + 10*z^4 + 14*z^6 + 7*z^8)*ch
+    refine pow_bit0 h1258 ?_
+    linear_combination (8 + 4*z^2)*rel+(16 - 14*z + 4*z^2 - 7*z^3 + 10*z^4 + 14*z^6 + 7*z^8)*ch
   have h5032 : z^5032=7 + 10*z^2 + 9*z^3 + 7*z^4 + 3*z^5 := by
-    calc
-      _ = (z^2516)^2 := by ring
-      _ = _ := by
-        rw [h2516]
-        linear_combination (4 + 10*z + z^2)*rel+(14 + 28*z - 2*z^2 + 3*z^3 + 12*z^4 + 7*z^5 +
-            3*z^6)*ch
+    refine pow_bit0 h2516 ?_
+    linear_combination (4 + 10*z + z^2)*rel+(14 + 28*z - 2*z^2 + 3*z^3 + 12*z^4 + 7*z^5 +
+        3*z^6)*ch
   have h10065 : z^10065=7 + 6*z + 8*z^2 + 4*z^3 + 7*z^4 + 2*z^5 := by
-    calc
-      _ = (z^5032)^2*z := by ring
-      _ = _ := by
-        rw [h5032]
-        linear_combination (2 + 9*z + 10*z^2 + 4*z^3 + 9*z^4 + 9*z^5)*rel+(3 + 17*z - 9*z^3 +
-            7*z^4 + 14*z^5 - 7*z^6 + 7*z^7 + 16*z^8 + 9*z^9 + 3*z^10)*ch
+    refine pow_bit1 h5032 rfl ?_
+    linear_combination (2 + 9*z + 10*z^2 + 4*z^3 + 9*z^4 + 9*z^5)*rel+(3 + 17*z - 9*z^3 +
+        7*z^4 + 14*z^5 - 7*z^6 + 7*z^7 + 16*z^8 + 9*z^9 + 3*z^10)*ch
   have h20131 : z^20131=5 + 9*z + 2*z^3 + 4*z^4 + 10*z^5 := by
-    calc
-      _ = (z^10065)^2*z := by ring
-      _ = _ := by
-        rw [h10065]
-        linear_combination (3 + 4*z + 10*z^3 + 6*z^4 + 4*z^5)*rel+(5 + 6*z - 3*z^2 + 26*z^3 +
-            8*z^4 + 2*z^5 + z^6 + 8*z^7 + 8*z^8 + 5*z^9 + 2*z^10)*ch
+    refine pow_bit1 h10065 rfl ?_
+    linear_combination (3 + 4*z + 10*z^3 + 6*z^4 + 4*z^5)*rel+(5 + 6*z - 3*z^2 + 26*z^3 +
+        8*z^4 + 2*z^5 + z^6 + 8*z^7 + 8*z^8 + 5*z^9 + 2*z^10)*ch
   have h40262 : z^40262=6 + 8*z + 6*z^2 + 9*z^3 + 5*z^4 + 10*z^5 := by
-    calc
-      _ = (z^20131)^2 := by ring
-      _ = _ := by
-        rw [h20131]
-        linear_combination (4 + 5*z + z^2 + 3*z^3 + z^4)*rel+(9 + 10*z - 5*z^2 - 2*z^3 + 2*z^4
-            + 9*z^5 + 15*z^6 + z^7 + 5*z^8 + 7*z^9 + 9*z^10)*ch
+    refine pow_bit0 h20131 ?_
+    linear_combination (4 + 5*z + z^2 + 3*z^3 + z^4)*rel+(9 + 10*z - 5*z^2 - 2*z^3 + 2*z^4
+        + 9*z^5 + 15*z^6 + z^7 + 5*z^8 + 7*z^9 + 9*z^10)*ch
   have h80525 : z^80525=3*z + 6*z^2 + 5*z^3 + 6*z^4 + 5*z^5 := by
-    calc
-      _ = (z^40262)^2*z := by ring
-      _ = _ := by
-        rw [h40262]
-        linear_combination (z^2 + 7*z^3 + z^4 + z^5)*rel+(3*z + 10*z^2 + 23*z^3 + 7*z^4 +
-            12*z^5 + 25*z^6 + 26*z^7 + 19*z^8 + 18*z^9 + 9*z^10 + 9*z^11)*ch
-  have h161051 : z^161051=z := by
-    calc
-      _ = (z^80525)^2*z := by ring
-      _ = _ := by
-        rw [h80525]
-        linear_combination (5*z + 10*z^2 + 9*z^3 + 5*z^4 + 3*z^5)*rel+(9*z + 10*z^2 - 6*z^3 -
-            16*z^4 - 9*z^5 - 3*z^6 + 7*z^7 + 10*z^8 + 7*z^9 + 5*z^10 + 2*z^11)*ch
-  apply AdjoinRoot.mk_eq_zero.mp; change (AdjoinRoot.mk f) (X^161051-(X))=0
-  simp only [map_sub,map_pow,AdjoinRoot.mk_X]; exact
-      sub_eq_zero.mpr h161051
+    refine pow_bit1 h40262 rfl ?_
+    linear_combination (z^2 + 7*z^3 + z^4 + z^5)*rel+(3*z + 10*z^2 + 23*z^3 + 7*z^4 +
+        12*z^5 + 25*z^6 + 26*z^7 + 19*z^8 + 18*z^9 + 9*z^10 + 9*z^11)*ch
+  refine pow_bit1 h80525 rfl ?_
+  linear_combination (5*z + 10*z^2 + 9*z^3 + 5*z^4 + 3*z^5)*rel+(9*z + 10*z^2 - 6*z^3 -
+      16*z^4 - 9*z^5 - 3*z^6 + 7*z^7 + 10*z^8 + 7*z^9 + 5*z^10 + 2*z^11)*ch
+
 private lemma pow13 : sext (X:(ZMod 13)[X]) ∣ X^2197-(X) := by
-  let f := sext (X:(ZMod 13)[X]); let z := AdjoinRoot.root f
-  have rel : - 20 + 18*z + 15*z^2 + z^6=0 := by
-    have H := AdjoinRoot.mk_self (f:=f); simp only [f,sext,map_pow,map_add,map_sub,
-      map_mul,map_ofNat,AdjoinRoot.mk_X] at H; linear_combination H
-  have ch : (13:AdjoinRoot f)=0 := by
-    simpa only [Nat.cast_ofNat,map_ofNat,map_zero] using congrArg (AdjoinRoot.mk f)
-      (CharP.cast_eq_zero
-        ((ZMod 13)[X]) 13)
-  have h2 : z^2=z^2 := by
-    calc
-      _ = (z^1)^2 := by ring
-      _ = _ := by ring
-  have h4 : z^4=z^4 := by
-    calc
-      _ = (z^2)^2 := by ring
-      _ = _ := by
-        rw [h2]
-        ring
+  apply sext_dvd_of_pow
+  intro R inst z rel ch
   have h8 : z^8=7*z^2 + 8*z^3 + 11*z^4 := by
-    calc
-      _ = (z^4)^2 := by ring
-      _ = _ := by
-        rw [h4]
-        linear_combination (z^2)*rel+(z^2 - 2*z^3 - 2*z^4)*ch
+    linear_combination (z^2)*rel+(z^2 - 2*z^3 - 2*z^4)*ch
   have h17 : z^17=4 + 4*z + 9*z^2 + 12*z^3 + 5*z^4 + 2*z^5 := by
-    calc
-      _ = (z^8)^2*z := by ring
-      _ = _ := by
-        rw [h8]
-        linear_combination (8 + 10*z + 7*z^2 + 4*z^3)*rel+(12 + 4*z - 13*z^2 - 16*z^3 - 14*z^4
-            - z^5 + 8*z^6 + 16*z^7 + 13*z^8 + 9*z^9)*ch
+    refine pow_bit1 h8 rfl ?_
+    linear_combination (8 + 10*z + 7*z^2 + 4*z^3)*rel+(12 + 4*z - 13*z^2 - 16*z^3 - 14*z^4
+        - z^5 + 8*z^6 + 16*z^7 + 13*z^8 + 9*z^9)*ch
   have h34 : z^34=7 + 5*z + 11*z^2 + 8*z^3 + 12*z^4 + 4*z^5 := by
-    calc
-      _ = (z^17)^2 := by ring
-      _ = _ := by
-        rw [h17]
-        linear_combination (8 + 8*z^2 + 7*z^3 + 4*z^4)*rel+(13 - 9*z + 9*z^2 + 12*z^3 + 3*z^4
-            + 7*z^5 + 14*z^6 + 12*z^7 + 5*z^8 + z^9)*ch
+    refine pow_bit0 h17 ?_
+    linear_combination (8 + 8*z^2 + 7*z^3 + 4*z^4)*rel+(13 - 9*z + 9*z^2 + 12*z^3 + 3*z^4
+        + 7*z^5 + 14*z^6 + 12*z^7 + 5*z^8 + z^9)*ch
   have h68 : z^68=9 + 12*z + 5*z^2 + 9*z^3 + z^4 + 2*z^5 := by
-    calc
-      _ = (z^34)^2 := by ring
-      _ = _ := by
-        rw [h34]
-        linear_combination (11 + 7*z + 5*z^3 + 3*z^4)*rel+(20 - 9*z^2 + 16*z^3 + 26*z^4 +
-            17*z^5 + 24*z^6 + 21*z^7 + 16*z^8 + 7*z^9 + z^10)*ch
+    refine pow_bit0 h34 ?_
+    linear_combination (11 + 7*z + 5*z^3 + 3*z^4)*rel+(20 - 9*z^2 + 16*z^3 + 26*z^4 +
+        17*z^5 + 24*z^6 + 21*z^7 + 16*z^8 + 7*z^9 + z^10)*ch
   have h137 : z^137=9 + 11*z + 12*z^2 + 2*z^3 + 10*z^4 + 11*z^5 := by
-    calc
-      _ = (z^68)^2*z := by ring
-      _ = _ := by
-        rw [h68]
-        linear_combination (5 + z + 12*z^2 + 11*z^3 + 4*z^4 + 4*z^5)*rel+(7 + 27*z^2 + 17*z^3
-            - 2*z^4 + 7*z^5 + z^6 + 6*z^7 + 2*z^8 + 2*z^9)*ch
+    refine pow_bit1 h68 rfl ?_
+    linear_combination (5 + z + 12*z^2 + 11*z^3 + 4*z^4 + 4*z^5)*rel+(7 + 27*z^2 + 17*z^3
+        - 2*z^4 + 7*z^5 + z^6 + 6*z^7 + 2*z^8 + 2*z^9)*ch
   have h274 : z^274=8 + z + 5*z^3 + 9*z^4 + 6*z^5 := by
-    calc
-      _ = (z^137)^2 := by ring
-      _ = _ := by
-        rw [h137]
-        linear_combination (10 + 5*z + z^2 + 12*z^3 + 4*z^4)*rel+(21 + 9*z + 9*z^2 + 34*z^3 +
-            16*z^4 + 16*z^5 + 32*z^6 + 23*z^7 + 11*z^8 + 16*z^9 + 9*z^10)*ch
+    refine pow_bit0 h137 ?_
+    linear_combination (10 + 5*z + z^2 + 12*z^3 + 4*z^4)*rel+(21 + 9*z + 9*z^2 + 34*z^3 +
+        16*z^4 + 16*z^5 + 32*z^6 + 23*z^7 + 11*z^8 + 16*z^9 + 9*z^10)*ch
   have h549 : z^549=2 + 7*z + 7*z^2 + 10*z^3 + 3*z^4 := by
-    calc
-      _ = (z^274)^2*z := by ring
-      _ = _ := by
-        rw [h274]
-        linear_combination (4 + 4*z + 12*z^2 + 11*z^3 + 4*z^4 + 10*z^5)*rel+(6 + 5*z + 9*z^2 -
-            5*z^3 - 17*z^4 + 9*z^5 - 10*z^6 - 9*z^7 + 6*z^8 + 10*z^9 + 8*z^10 + 2*z^11)*ch
+    refine pow_bit1 h274 rfl ?_
+    linear_combination (4 + 4*z + 12*z^2 + 11*z^3 + 4*z^4 + 10*z^5)*rel+(6 + 5*z + 9*z^2 -
+        5*z^3 - 17*z^4 + 9*z^5 - 10*z^6 - 9*z^7 + 6*z^8 + 10*z^9 + 8*z^10 + 2*z^11)*ch
   have h1098 : z^1098=10 + 11*z + 11*z^2 + 12*z^3 + z^4 := by
-    calc
-      _ = (z^549)^2 := by ring
-      _ = _ := by
-        rw [h549]
-        linear_combination (12 + 8*z + 9*z^2)*rel+(18 - 3*z - 6*z^2 - 12*z^3 + 5*z^4 + 14*z^5
-            + 10*z^6 + 4*z^7)*ch
-  have h2197 : z^2197=z := by
-    calc
-      _ = (z^1098)^2*z := by ring
-      _ = _ := by
-        rw [h1098]
-        linear_combination (10*z + 11*z^2 + z^3)*rel+(23*z + 20*z^2 + z^3 + 23*z^4 + 30*z^5 +
-            22*z^6 + 12*z^7 + z^8)*ch
-  apply AdjoinRoot.mk_eq_zero.mp; change (AdjoinRoot.mk f) (X^2197-(X))=0
-  simp only [map_sub,map_pow,AdjoinRoot.mk_X]; exact
-      sub_eq_zero.mpr h2197
+    refine pow_bit0 h549 ?_
+    linear_combination (12 + 8*z + 9*z^2)*rel+(18 - 3*z - 6*z^2 - 12*z^3 + 5*z^4 + 14*z^5
+        + 10*z^6 + 4*z^7)*ch
+  refine pow_bit1 h1098 rfl ?_
+  linear_combination (10*z + 11*z^2 + z^3)*rel+(23*z + 20*z^2 + z^3 + 23*z^4 + 30*z^5 +
+      22*z^6 + 12*z^7 + z^8)*ch
+
 private lemma pow17 : sext (X:(ZMod 17)[X]) ∣ X^4913-(X) := by
-  let f := sext (X:(ZMod 17)[X]); let z := AdjoinRoot.root f
-  have rel : - 20 + 18*z + 15*z^2 + z^6=0 := by
-    have H := AdjoinRoot.mk_self (f:=f); simp only [f,sext,map_pow,map_add,map_sub,
-      map_mul,map_ofNat,AdjoinRoot.mk_X] at H; linear_combination H
-  have ch : (17:AdjoinRoot f)=0 := by
-    simpa only [Nat.cast_ofNat,map_ofNat,map_zero] using congrArg (AdjoinRoot.mk f)
-      (CharP.cast_eq_zero
-        ((ZMod 17)[X]) 17)
-  have h2 : z^2=z^2 := by
-    calc
-      _ = (z^1)^2 := by ring
-      _ = _ := by ring
-  have h4 : z^4=z^4 := by
-    calc
-      _ = (z^2)^2 := by ring
-      _ = _ := by
-        rw [h2]
-        ring
+  apply sext_dvd_of_pow
+  intro R inst z rel ch
   have h9 : z^9=3*z^3 + 16*z^4 + 2*z^5 := by
-    calc
-      _ = (z^4)^2*z := by ring
-      _ = _ := by
-        rw [h4]
-        linear_combination (z^3)*rel+(z^3 - 2*z^4 - z^5)*ch
+    linear_combination (z^3)*rel+(z^3 - 2*z^4 - z^5)*ch
   have h19 : z^19=15 + 12*z + 9*z^2 + 11*z^3 + 14*z^4 + 8*z^5 := by
-    calc
-      _ = (z^9)^2*z := by ring
-      _ = _ := by
-        rw [h9]
-        linear_combination (5 + 11*z^2 + 13*z^3 + 13*z^4 + 4*z^5)*rel+(5 - 6*z + 8*z^2 + 3*z^3
-            - 9*z^4 - 21*z^5 - 16*z^6 - 3*z^7 + 5*z^8 + 15*z^9 + 3*z^10)*ch
+    refine pow_bit1 h9 rfl ?_
+    linear_combination (5 + 11*z^2 + 13*z^3 + 13*z^4 + 4*z^5)*rel+(5 - 6*z + 8*z^2 + 3*z^3
+        - 9*z^4 - 21*z^5 - 16*z^6 - 3*z^7 + 5*z^8 + 15*z^9 + 3*z^10)*ch
   have h38 : z^38=9 + 3*z + 16*z^2 + 16*z^3 + 15*z^4 + 2*z^5 := by
-    calc
-      _ = (z^19)^2 := by ring
-      _ = _ := by
-        rw [h19]
-        linear_combination (13 + 10*z + 15*z^2 + 3*z^3 + 13*z^4)*rel+(28 + 19*z + 19*z^2 +
-            10*z^3 + 43*z^4 + 29*z^5 + 21*z^6 + 26*z^7 + 21*z^8 + 13*z^9 + 3*z^10)*ch
+    refine pow_bit0 h19 ?_
+    linear_combination (13 + 10*z + 15*z^2 + 3*z^3 + 13*z^4)*rel+(28 + 19*z + 19*z^2 +
+        10*z^3 + 43*z^4 + 29*z^5 + 21*z^6 + 26*z^7 + 21*z^8 + 13*z^9 + 3*z^10)*ch
   have h76 : z^76=3 + 12*z + 7*z^2 + 3*z^3 + 13*z^4 + 6*z^5 := by
-    calc
-      _ = (z^38)^2 := by ring
-      _ = _ := by
-        rw [h38]
-        linear_combination (8 + 9*z^3 + 4*z^4)*rel+(14 - 6*z + 10*z^2 + 33*z^3 + 31*z^4 +
-            25*z^5 + 40*z^6 + 32*z^7 + 17*z^8 + 3*z^9)*ch
+    refine pow_bit0 h38 ?_
+    linear_combination (8 + 9*z^3 + 4*z^4)*rel+(14 - 6*z + 10*z^2 + 33*z^3 + 31*z^4 +
+        25*z^5 + 40*z^6 + 32*z^7 + 17*z^8 + 3*z^9)*ch
   have h153 : z^153=9 + 3*z + 4*z^2 + 8*z^3 + 8*z^4 := by
-    calc
-      _ = (z^76)^2*z := by ring
-      _ = _ := by
-        rw [h76]
-        linear_combination (3 + 16*z + 9*z^2 + z^3 + 3*z^4 + 2*z^5)*rel+(3 + 16*z - 5*z^2 -
-            12*z^3 + 5*z^4 + 10*z^5 + 18*z^6 + 17*z^7 + 9*z^8 + 12*z^9 + 9*z^10 + 2*z^11)*ch
+    refine pow_bit1 h76 rfl ?_
+    linear_combination (3 + 16*z + 9*z^2 + z^3 + 3*z^4 + 2*z^5)*rel+(3 + 16*z - 5*z^2 -
+        12*z^3 + 5*z^4 + 10*z^5 + 18*z^6 + 17*z^7 + 9*z^8 + 12*z^9 + 9*z^10 + 2*z^11)*ch
   have h307 : z^307=13 + 13*z + 7*z^2 + 10*z^3 + 3*z^4 + 13*z^5 := by
-    calc
-      _ = (z^153)^2*z := by ring
-      _ = _ := by
-        rw [h153]
-        linear_combination (10 + 9*z + 9*z^2 + 13*z^3)*rel+(11 + 4*z - 5*z^2 + 2*z^3 - 12*z^4
-            + 6*z^6 + 7*z^7 + 7*z^8 + 3*z^9)*ch
+    refine pow_bit1 h153 rfl ?_
+    linear_combination (10 + 9*z + 9*z^2 + 13*z^3)*rel+(11 + 4*z - 5*z^2 + 2*z^3 - 12*z^4
+        + 6*z^6 + 7*z^7 + 7*z^8 + 3*z^9)*ch
   have h614 : z^614=5 + 8*z + 2*z^2 + 7*z^3 + 11*z^4 + 16*z^5 := by
-    calc
-      _ = (z^307)^2 := by ring
-      _ = _ := by
-        rw [h307]
-        linear_combination (2 + 4*z + 14*z^2 + 10*z^3 + 16*z^4)*rel+(12 + 22*z + 31*z^2 +
-            19*z^3 + 18*z^4 + 6*z^5 + 14*z^6 + 14*z^7 + 15*z^8 + 4*z^9 + 9*z^10)*ch
+    refine pow_bit0 h307 ?_
+    linear_combination (2 + 4*z + 14*z^2 + 10*z^3 + 16*z^4)*rel+(12 + 22*z + 31*z^2 +
+        19*z^3 + 18*z^4 + 6*z^5 + 14*z^6 + 14*z^7 + 15*z^8 + 4*z^9 + 9*z^10)*ch
   have h1228 : z^1228=7 + 9*z + 5*z^2 + 8*z^3 + 6*z^4 + 13*z^5 := by
-    calc
-      _ = (z^614)^2 := by ring
-      _ = _ := by
-        rw [h614]
-        linear_combination (11 + 14*z + 5*z^2 + 12*z^3 + z^4)*rel+(14 + 9*z - 14*z^2 + 2*z^3 -
-            3*z^4 + 9*z^5 + 19*z^6 + 12*z^7 + 20*z^8 + 20*z^9 + 15*z^10)*ch
+    refine pow_bit0 h614 ?_
+    linear_combination (11 + 14*z + 5*z^2 + 12*z^3 + z^4)*rel+(14 + 9*z - 14*z^2 + 2*z^3 -
+        3*z^4 + 9*z^5 + 19*z^6 + 12*z^7 + 20*z^8 + 20*z^9 + 15*z^10)*ch
   have h2456 : z^2456=12 + 6*z + 9*z^2 + 11*z^3 + 4*z^4 + 3*z^5 := by
-    calc
-      _ = (z^1228)^2 := by ring
-      _ = _ := by
-        rw [h1228]
-        linear_combination (16 + 5*z + 6*z^2 + 3*z^3 + 16*z^4)*rel+(21 - 4*z - 4*z^2 + 4*z^3 +
-            25*z^4 + 2*z^5 + 6*z^6 + 13*z^7 + 14*z^8 + 9*z^9 + 9*z^10)*ch
-  have h4913 : z^4913=z := by
-    calc
-      _ = (z^2456)^2*z := by ring
-      _ = _ := by
-        rw [h2456]
-        linear_combination (9*z + 6*z^2 + 14*z^3 + 7*z^4 + 9*z^5)*rel+(19*z + 6*z^2 + 17*z^3 +
-            10*z^4 + 9*z^5 + 3*z^6 + 5*z^7 + 8*z^8 + 4*z^9 + z^10)*ch
-  apply AdjoinRoot.mk_eq_zero.mp; change (AdjoinRoot.mk f) (X^4913-(X))=0
-  simp only [map_sub,map_pow,AdjoinRoot.mk_X]; exact
-      sub_eq_zero.mpr h4913
+    refine pow_bit0 h1228 ?_
+    linear_combination (16 + 5*z + 6*z^2 + 3*z^3 + 16*z^4)*rel+(21 - 4*z - 4*z^2 + 4*z^3 +
+        25*z^4 + 2*z^5 + 6*z^6 + 13*z^7 + 14*z^8 + 9*z^9 + 9*z^10)*ch
+  refine pow_bit1 h2456 rfl ?_
+  linear_combination (9*z + 6*z^2 + 14*z^3 + 7*z^4 + 9*z^5)*rel+(19*z + 6*z^2 + 17*z^3 +
+      10*z^4 + 9*z^5 + 3*z^6 + 5*z^7 + 8*z^8 + 4*z^9 + z^10)*ch
+
 private lemma qirr : Irreducible (quint11 (X:(ZMod 11)[X])) := by
   let g := quint11 (X:(ZMod 11)[X]); let _ : Fact (Nat.Prime 11) := ⟨by decide⟩
   have deg : g.natDegree=5 := by dsimp [g,quint11]; compute_degree!
@@ -403,6 +240,13 @@ private lemma qirr : Irreducible (quint11 (X:(ZMod 11)[X])) := by
   have dd := (I.natDegree_dvd_iff_dvd_X_pow_card_pow_sub_X (n:=2)).mp Z
   exact I.not_isUnit (cop.isUnit_of_dvd' (dv.trans D) (by simpa [Nat.card_eq_fintype_card]
       using dd))
+
+/-- The sextic modulo eleven is the product of `X + 1` and `quint11 X`. -/
+private lemma factor11 : sext (X : (ZMod 11)[X]) = (X + 1) * quint11 X := by
+  dsimp [sext, quint11]
+  have ch : (11 : (ZMod 11)[X]) = 0 := CharP.cast_eq_zero _ 11
+  linear_combination (- 2 + X - X^3 - X^4 - X^5)*ch
+
 private lemma sixIrr : Irreducible (sext (X:ℚ[X])) := by
   let _ : Fact (Nat.Prime 11) := ⟨by decide⟩
   let _ : Fact (Nat.Prime 13) := ⟨by decide⟩
@@ -415,10 +259,7 @@ private lemma sixIrr : Irreducible (sext (X:ℚ[X])) := by
     have d := natDegree_mul mon.ne_zero cn; rw [← C,deg] at d
     rw [Finset.mem_Ioc,deg] at hd; let j := Int.castRingHom (ZMod 11)
     have F11 : F.map j=(X+1)*quint11 X := by
-      simp only [F,sext,Polynomial.map_add,Polynomial.map_pow,Polynomial.map_sub,Polynomial.map_mul,
-        Polynomial.map_ofNat,Polynomial.map_X,quint11]; have ch : (11:(ZMod 11)[X])=0 :=
-            CharP.cast_eq_zero _ 11
-      linear_combination (- 2 + X - X^3 - X^4 - X^5)*ch
+      simpa [F, j, sext] using factor11
     have dv := dvd_mul_left (quint11 (X:(ZMod 11)[X])) (X+1)
     rw [← F11,C,Polynomial.map_mul] at dv
     have cm : c.Monic := by
@@ -434,34 +275,22 @@ private lemma sixIrr : Irreducible (sext (X:ℚ[X])) := by
     have obs : ∀ t : ZMod 13, sext t≠0 := by decide
     exact obs z (by simpa [F,sext,IsRoot] using U)
   simpa [F,sext] using (M.irreducible_iff_irreducible_map_fraction_map (K:=ℚ)).mp irr
-private lemma sep11 : (sext (X:(ZMod 11)[X])).Separable := by
-  have ch : (11:(ZMod 11)[X])=0 := CharP.cast_eq_zero _ 11
-  change IsCoprime _ _; rw [show derivative (sext (X:(ZMod 11)[X]))=6*X^5+30*X+18 by
-    simp only [sext,derivative_sub,derivative_add,derivative_X_pow,derivative_mul,derivative_X,
-      derivative_ofNat,zero_mul,mul_one,zero_add,sub_zero]; norm_num [map_ofNat]; ring]
-  dsimp [sext]; use 10 + 2*X + 7*X^2 + 9*X^3 + 2*X^4,2 + 6*X + 7*X^2 + 8*X^3 + 4*X^4 + 7*X^5
-  linear_combination (- 15 + 28*X + 32*X^2 + 30*X^3 + 49*X^4 + 39*X^5 + 26*X^6 + 4*X^7 + 5*X^8
-      + 3*X^9 + 4*X^10)*ch
+
+private lemma sep11 : (sext (X:(ZMod 11)[X])).Separable :=
+  (galois_poly_separable 11 161051 (by norm_num)).of_dvd pow11
+
 private lemma count11 : Nat.card {b : ZMod 11 // sext b=0}=1 := by
   rw [Nat.card_eq_fintype_card,Fintype.card_subtype]; decide +kernel
-private lemma sep13 : (sext (X:(ZMod 13)[X])).Separable := by
-  have ch : (13:(ZMod 13)[X])=0 := CharP.cast_eq_zero _ 13
-  change IsCoprime _ _; rw [show derivative (sext (X:(ZMod 13)[X]))=6*X^5+30*X+18 by
-    simp only [sext,derivative_sub,derivative_add,derivative_X_pow,derivative_mul,derivative_X,
-      derivative_ofNat,zero_mul,mul_one,zero_add,sub_zero]; norm_num [map_ofNat]; ring]
-  dsimp [sext]; use 4 + 2*X + 9*X^2 + 11*X^3 + 3*X^4,11 + 3*X + 4*X^2 + 5*X^3 + 9*X^4 + 6*X^5
-  linear_combination (9 + 32*X + 6*X^2 + 14*X^3 + 45*X^4 + 51*X^5 + 19*X^6 + 2*X^7 + 3*X^8 +
-      5*X^9 + 3*X^10)*ch
+
+private lemma sep13 : (sext (X:(ZMod 13)[X])).Separable :=
+  (galois_poly_separable 13 2197 (by norm_num)).of_dvd pow13
+
 private lemma count13 : Nat.card {b : ZMod 13 // sext b=0}=0 := by
   rw [Nat.card_eq_fintype_card,Fintype.card_subtype]; decide +kernel
-private lemma sep17 : (sext (X:(ZMod 17)[X])).Separable := by
-  have ch : (17:(ZMod 17)[X])=0 := CharP.cast_eq_zero _ 17
-  change IsCoprime _ _; rw [show derivative (sext (X:(ZMod 17)[X]))=6*X^5+30*X+18 by
-    simp only [sext,derivative_sub,derivative_add,derivative_X_pow,derivative_mul,derivative_X,
-      derivative_ofNat,zero_mul,mul_one,zero_add,sub_zero]; norm_num [map_ofNat]; ring]
-  dsimp [sext]; use 1 + 5*X + 7*X^2 + 12*X^3 + 4*X^4,4 + 13*X + 2*X^2 + 13*X^3 + 15*X^4 + 5*X^5
-  linear_combination (3 + 16*X + 23*X^2 + 15*X^3 + 53*X^4 + 48*X^5 + 17*X^6 + X^7 + 5*X^8 +
-      6*X^9 + 2*X^10)*ch
+
+private lemma sep17 : (sext (X:(ZMod 17)[X])).Separable :=
+  (galois_poly_separable 17 4913 (by norm_num)).of_dvd pow17
+
 private lemma count17 : Nat.card {b : ZMod 17 // sext b=0}=3 := by
   rw [Nat.card_eq_fintype_card,Fintype.card_subtype]; decide +kernel
 
@@ -534,12 +363,8 @@ private lemma evenImage {f : ℚ[X]} (hF : f = sext X) (c : Fintype.card (f.root
 private lemma lengths {α : Type*} [Fintype α] [DecidableEq α] (σ : Perm α) (p : ℕ) (P : p.Prime)
     (m : ℕ) (n : Fintype.card α = 6) (F : Fintype.card (Function.fixedPoints σ) = 6 - m * p)
     (size : m * p ≤ 6) (power : σ ^ p = 1) : σ.cycleType=Multiset.replicate m p := by
-  have ord := orderOf_dvd_iff_pow_eq_one.mpr power
-  have rep : σ.cycleType=Multiset.replicate σ.cycleType.card p := by
-    apply Multiset.eq_replicate_card.mpr; intro a A
-    have D := Multiset.dvd_lcm A; rw [σ.lcm_cycleType] at D
-    exact ((Nat.dvd_prime P).mp (D.trans ord)).resolve_left
-      (by have H := σ.one_lt_of_mem_cycleType A; omega)
+  have : Fact p.Prime := ⟨P⟩
+  have rep := Perm.cycleType_of_pow_prime_eq_one power
   have sum := σ.sum_cycleType_le; rw [n] at sum
   rw [σ.card_fixedPoints,n] at F
   have eq : σ.cycleType.sum=m*p := by omega
@@ -610,33 +435,26 @@ public theorem three_frobenius_profiles_recognize_the_alternating_sextic_group :
     rw [card_rootSet_eq_natDegree I.separable (IsAlgClosed.splits _),eq]
     dsimp [sext]; compute_degree!
   have M : F.Monic := by dsimp [F,sext]; monicity!
-  obtain ⟨Q11,g11,m11,l11,b11,c11,pd11⟩ := exists_isArithFrobAt_card_fixedPoints_eq_card_roots
-    (F:=F) M 11 (by simpa [F,sext] using sep11) I.separable
-  have card11 : Fintype.card (Function.fixedPoints (h g11))=1 := by
-    rw [c11,← Nat.card_eq_fintype_card]; simpa [F,sext,IsRoot] using count11
-  have pow11' := pd11 5 (by
-    rw [show 11^5=161051 by decide]
-    simpa only [F,sext,Polynomial.map_add,Polynomial.map_sub,Polynomial.map_mul,
-      Polynomial.map_ofNat,Polynomial.map_pow,Polynomial.map_X] using pow11)
-  have t11 : (h g11).cycleType={5} := lengths _ 5 (by decide) 1 n card11 (by decide) pow11'
-  obtain ⟨Q13,g13,m13,l13,b13,c13,pd13⟩ := exists_isArithFrobAt_card_fixedPoints_eq_card_roots
-    (F:=F) M 13 (by simpa [F,sext] using sep13) I.separable
-  have card13 : Fintype.card (Function.fixedPoints (h g13))=0 := by
-    rw [c13,← Nat.card_eq_fintype_card]; simpa [F,sext,IsRoot] using count13
-  have pow13' := pd13 3 (by
-    rw [show 13^3=2197 by decide]
-    simpa only [F,sext,Polynomial.map_add,Polynomial.map_sub,Polynomial.map_mul,
-      Polynomial.map_ofNat,Polynomial.map_pow,Polynomial.map_X] using pow13)
-  have t13 : (h g13).cycleType={3,3} := lengths _ 3 (by decide) 2 n card13 (by decide) pow13'
-  obtain ⟨Q17,g17,m17,l17,b17,c17,pd17⟩ := exists_isArithFrobAt_card_fixedPoints_eq_card_roots
-    (F:=F) M 17 (by simpa [F,sext] using sep17) I.separable
-  have card17 : Fintype.card (Function.fixedPoints (h g17))=3 := by
-    rw [c17,← Nat.card_eq_fintype_card]; simpa [F,sext,IsRoot] using count17
-  have pow17' := pd17 3 (by
-    rw [show 17^3=4913 by decide]
-    simpa only [F,sext,Polynomial.map_add,Polynomial.map_sub,Polynomial.map_mul,
-      Polynomial.map_ofNat,Polynomial.map_pow,Polynomial.map_X] using pow17)
-  have t17 : (h g17).cycleType={3} := lengths _ 3 (by decide) 1 n card17 (by decide) pow17'
+  have profile (p d m : ℕ) [hp : Fact p.Prime] (hd : d.Prime) (size : m * d ≤ 6)
+      (sep : (sext (X : (ZMod p)[X])).Separable)
+      (count : Nat.card {b : ZMod p // sext b = 0} = 6 - m * d)
+      (dvd : sext (X : (ZMod p)[X]) ∣ X ^ (p ^ d) - X) :
+      ∃ (Q : Ideal (𝓞 L)) (g : f.Gal), Q.IsMaximal ∧ Q.LiesOver (span {(p : ℤ)}) ∧
+        IsArithFrobAt ℤ g Q ∧ (h g).cycleType = Multiset.replicate m d ∧
+        Fintype.card (Function.fixedPoints (h g)) = 6 - m * d := by
+    obtain ⟨Q,g,hQ,lies,frob,c,pd⟩ := exists_isArithFrobAt_card_fixedPoints_eq_card_roots
+      (F := F) M p (by simpa [F, sext] using sep) I.separable
+    have card : Fintype.card (Function.fixedPoints (h g)) = 6 - m * d := by
+      rw [c, ← Nat.card_eq_fintype_card]
+      simpa [F, sext, IsRoot] using count
+    exact ⟨Q, g, hQ, lies, frob, lengths _ d hd m n card size
+      (pd d (by simpa [F, sext] using dvd)), card⟩
+  obtain ⟨Q11,g11,m11,l11,b11,t11,card11⟩ := profile 11 5 1 (by decide) (by decide) sep11 count11
+    (by rw [show 11^5=161051 by decide]; exact pow11)
+  obtain ⟨Q13,g13,m13,l13,b13,t13,card13⟩ := profile 13 3 2 (by decide) (by decide) sep13 count13
+    (by rw [show 13^3=2197 by decide]; exact pow13)
+  obtain ⟨Q17,g17,m17,l17,b17,t17,card17⟩ := profile 17 3 1 (by decide) (by decide) sep17 count17
+    (by rw [show 17^3=4913 by decide]; exact pow17)
   let G := h.range
   have Gsub : G≤alternatingGroup (f.rootSet ℂ) := evenImage eq n
   let _ : MulAction.IsPretransitive G (f.rootSet ℂ) := by
@@ -677,8 +495,7 @@ public theorem
   let _ : Fact (Nat.Prime 13) := ⟨by decide⟩
   let _ : Fact (Nat.Prime 17) := ⟨by decide⟩
   dsimp only; refine ⟨?_,?_,?_,qirr,?_,?_,?_⟩
-  · have ch : (11:(ZMod 11)[X])=0 := CharP.cast_eq_zero _ 11
-    linear_combination (- 2 + X - X^3 - X^4 - X^5)*ch
+  · exact factor11
   · have ch : (13:(ZMod 13)[X])=0 := CharP.cast_eq_zero _ 13
     linear_combination (- 10 - 2*X - 9*X^2 - 5*X^3 - 2*X^4 - X^5)*ch
   · have ch : (17:(ZMod 17)[X])=0 := CharP.cast_eq_zero _ 17
