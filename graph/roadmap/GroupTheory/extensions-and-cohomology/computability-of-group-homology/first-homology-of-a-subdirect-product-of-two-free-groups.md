@@ -19,16 +19,21 @@ where $C$ is the kernel of the homomorphism $H_1(F_1, \mathbb Z) \to H_1(F_1/L_1
 
 ## Proof depends on
 
-None.
+- [Coinvariants of the kernel's first homology in a subdirect product](coinvariants-of-the-kernel-homology-in-a-subdirect-product.md)
+- [First isomorphism theorem for groups](../../group-basics/first-isomorphism-groups.md)
+- [A short exact sequence with projective last term splits](../../../CategoryTheory/homological-algebra/complexes-and-homology/exact-sequences-and-diagram-lemmas/short-exact-splitting-of-projective.md)
+- [Modules with a basis are projective](../../../Algebra/modules/finite-presentations-of-modules/module-cat-projective-of-free.md)
+- [Submodule of is Principal Ideal Ring](../../../RingTheory/modules/submodules-of-projective-modules-over-a-principa/submodule-of-is-principal-ideal-ring.md)
+- [Abelianization of a presentation by exponent sums](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-relations-and-presentations-of-groups/finitely-presented-groups/one-relator-groups/abelianization-coordinates.md)
 
 ## Expansion
 
 A good expansion adds pages for:
 
-- the five-term exact sequence in integral homology of a group extension;
-- for a subdirect product $G \le A \times B$ with $L = G \cap A$, the isomorphism between the coinvariants of $H_1(L, \mathbb Z)$ under $G/L$ and under $A/L$ (§3, p. 10);
-- Theorem 3.1 of the source, on when $H_1(G, \mathbb Z)$ is finitely generated (p. 10);
-- for a free group $F$, that $H_1(F, \mathbb Z)$ is free abelian and $H_2(F, \mathbb Z) = 0$ (p. 10).
+- the five-term exact sequence in integral homology of a group extension, from a source that settles it;
+- the vanishing of $H_2(F, \mathbb Z)$ for every free group $F$, from a source that settles it;
+- for every cardinal $\kappa$, that each basis of a subgroup of a free abelian group with a basis of cardinality $\kappa$ has cardinality at most $\kappa$;
+- that the ring $\mathbb Z$ of integers is a principal ideal domain.
 
 ## Sources
 
