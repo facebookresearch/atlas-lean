@@ -17,12 +17,20 @@ Here $R$ is embedded in $S$ as the polynomials constant in $t$. The initial spac
 
 ## Proof depends on
 
-- [Projection onto a single weighted component](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/weighted-homogeneous-components/component-projection.md), for taking one component of a fixed total weight.
-- The leading-monomial identity for a single homogenized polynomial directly before Proposition 3.10, p. 29.
+- [Weight homogenization of a polynomial](weight-homogenization-of-a-polynomial.md): $f^{\mathrm h}=\sum_u c_ux^ut^{d-w(x^u)}$, homogeneous of total weight $d$, the largest weight in the support of $f$.
+- [Extending the weight order to the homogenizing variable](monomial-order-with-the-homogenizing-variable.md): the order $\tau_{a'}$: total weight first, then the smaller exponent of $t$, then $\tau$.
+- [Projection onto a single weighted component](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/weighted-homogeneous-components/component-projection.md): the projection onto the terms of one total weight, for $t$ of weight one.
+- [Specializing a weight homogenization at a scalar](specialization-of-a-weight-homogenization.md): at $t=1$, $f^{\mathrm h}$ specializes to $f$.
+- Evaluation at $t=1$ is a ring homomorphism $S\to R$ fixing $R$ (Mathlib, `Polynomial.evalRingHom`).
+- Evaluating a monomial: $(c\,t^j)|_{t=\lambda}=c\lambda^j$ (Mathlib, `Polynomial.eval_monomial`).
+- Multiplying by $t^j$ shifts coefficients by $j$ (Mathlib, `Polynomial.coeff_mul_X_pow'`).
+- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md): a coefficient in $K[t]$ is a finite sum $\sum_j\lambda_jt^j$, so $K[t]$-combinations of the $f^{\mathrm h}$ are $K$-combinations of the $t^jf^{\mathrm h}$.
+- The $K[t]$-span of a set is the $K[t]$-span of its $K$-span (Mathlib, `Submodule.span_span_of_tower`), and an element of a span is a finite linear combination of spanning elements (Mathlib, `Submodule.mem_span_iff_exists_finset_subset`).
+- [Multivariate polynomials over a commutative semiring](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md): a polynomial is a finite sum of monomials with uniquely determined coefficients, so the terms of $g_e$ and of $f$ correspond.
 
 ## Expansion
 
-Relate the leading monomial of $f^{\mathrm h}$ to that of $f$. For the opposite inclusion, reduce to a nonzero homogeneous element of $H_a(V)$ and track the least exponent of $t$ that survives cancellation.
+- Check the two orders and Proposition 3.10(c) against W. Bruns and A. Conca, *Gröbner bases and determinantal ideals: An introduction* (2003), §3, pp. 28–29.
 
 ## Sources
 
