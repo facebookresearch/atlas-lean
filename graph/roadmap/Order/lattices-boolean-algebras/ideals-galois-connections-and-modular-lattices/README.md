@@ -14,6 +14,7 @@ Order ideals and order filters, closure operators and Galois connections, formal
 - [Closure Operator Iic](exists-iic-coe-eq-inf.md)
 - [Lax Square](le-iff-exists-iff-comp-eq.md)
 - [Closure operators on preorders](closure-operators-on-preorders/README.md)
+- [Closure under finitary rules is a union of closures of finite subsets](closure-under-finitary-rules.md)
 - [Formal concepts of a relation](formal-concepts-of-a-relation/README.md)
 - [The Galois connection induced by a relation](the-galois-connection-induced-by-a-relation/README.md)
 - [Jordan–Hölder lattices](jordan-h-lder-lattices/README.md)

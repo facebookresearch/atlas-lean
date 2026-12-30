@@ -21,11 +21,12 @@ By item 2, if $S$ has at least two points, a point is in $C(S)$ exactly when it 
 
 ## Proof depends on
 
+- [Closure under finitary rules is a union of closures of finite subsets](../../../../Order/lattices-boolean-algebras/ideals-galois-connections-and-modular-lattices/closure-under-finitary-rules.md), for items 1 and 2, with $m=2$
 - [Constructible points as the least closed set](../../../../Geometry/euclidean-geometry/foundations-and-constructions/straightedge-and-compass-constructions/mem-constructible-points-iff-and-inducti.md)
 
 ## Expansion
 
-A good expansion adds the Lean proof: an intersection of closed sets is closed, and the union over finite subsets is a directed union, while each marking rule uses at most four points.
+The general step, for closure under rules with finitely many premises, has [its own page](../../../../Order/lattices-boolean-algebras/ideals-galois-connections-and-modular-lattices/closure-under-finitary-rules.md). What is left is the Lean proof, in which each marking rule is a rule with at most four points as premises.
 
 ## Sources
 
