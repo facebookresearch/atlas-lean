@@ -28,7 +28,7 @@ import Mathlib.RingTheory.PowerSeries.WellKnown
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum.LegendreSymbol
 import Mathlib.Tactic.Ring
-import MathlibExt.RingTheory.Polynomial.ShiftedLegendreSquare
+public import MathlibExt.RingTheory.Polynomial.ShiftedLegendreSquare
 
 /-!
 # The inert-prime congruence for OEIS A179537
@@ -278,7 +278,7 @@ private lemma legendre_fixed {R : Type*} [CommRing R] [Algebra (ZMod p) R]
 -- The unit `δ = 3 - 2r` has square `-7`, so `δ^p = -δ`. No field structure on the
 -- quadratic algebra is needed: multiplying the fixed-point relation by `2(1-r)`
 -- gives `2δ Pₘ(r²) = 0`.
-private lemma legendre_zero {R : Type*} [CommRing R] [Nontrivial R] [Algebra (ZMod p) R]
+public lemma legendre_zero {R : Type*} [CommRing R] [Nontrivial R] [Algebra (ZMod p) R]
     (h : 2 * m + 1 = p) (hn : (-7 : ZMod p) ^ m = -1) {r : R} (hr : r ^ 2 = 3 * r - 4) :
     aeval (r ^ 2) (shiftedLegendre m) = 0 := by
   let δ := 1 + 2 * (1 - r)
