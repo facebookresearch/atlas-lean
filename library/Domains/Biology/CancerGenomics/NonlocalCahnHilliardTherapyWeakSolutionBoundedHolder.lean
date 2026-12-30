@@ -200,6 +200,13 @@ private lemma n2_le_of_abs_le [IsFiniteMeasure μ] {f : α → ℝ} {C : ℝ} (h
     (by simpa [abs_of_nonneg hC] using h)
   rwa [n2_const, abs_of_nonneg hC] at this
 
+/-- a continuous function `g` of an almost everywhere bounded function `v` is almost everywhere
+bounded -/
+private lemma exists_ae_bound_comp {v : α → ℝ} {M : ℝ} (hv : ∀ᵐ x ∂μ, |v x| ≤ M) {g : ℝ → ℝ}
+    (hg : Continuous g) : ∃ C, ∀ᵐ x ∂μ, |g (v x)| ≤ C := by
+  obtain ⟨C, hC⟩ := (isCompact_Icc (a := -M) (b := M)).exists_bound_of_continuousOn hg.continuousOn
+  exact ⟨C, hv.mono fun x hx => hC _ (abs_le.mp hx)⟩
+
 private lemma ae_eq_zero_of_n2 {f : α → ℝ} (hf : MemLp f 2 μ) (h : n2 μ f = 0) : f =ᵐ[μ] 0 := by
   have : eLpNorm f 2 μ = 0 := by rw [eLpNorm_eq_n2 hf, h, ENNReal.ofReal_zero]
   exact (eLpNorm_eq_zero_iff (by norm_num)).mp this
@@ -674,36 +681,6 @@ private lemma H1.unique {u : E d → ℝ} {Du Dv : Fin d → E d → ℝ} (h : H
   have h2 := h'.weak i ψ hψ
   linarith
 
-/-- product with a `C¹` function -/
-private lemma H1.mul_C1 {u : E d → ℝ} {Du : Fin d → E d → ℝ} (h : H1 D u Du) {a : E d → ℝ}
-    (ha : ContDiff ℝ 1 a) :
-    H1 D (fun x => a x * u x) (fun i x => partialDeriv i a x * u x + a x * Du i x) := by
-  obtain ⟨C, _, hC⟩ := cont_bdd D ha.continuous
-  have hdu (i : Fin d) : MemLp (fun x => partialDeriv i a x * u x) 2 (om D) := by
-    obtain ⟨C', _, hC'⟩ := cont_bdd D (pd_cont ha i)
-    exact memLp_mul_bdd (pd_cont ha i).aestronglyMeasurable hC' h.mem
-  have hdv (i : Fin d) : MemLp (fun x => a x * Du i x) 2 (om D) :=
-    memLp_mul_bdd ha.continuous.aestronglyMeasurable hC (h.memD i)
-  refine ⟨memLp_mul_bdd ha.continuous.aestronglyMeasurable hC h.mem,
-    fun i => (hdu i).add (hdv i), fun i ψ hψ => ?_⟩
-  have hψ' := C1c.of_test hψ
-  have h1 := h.test (hψ'.mul_left ha) i
-  simp only [pd_mul ha hψ'.smooth, mul_add] at h1
-  have i1 := imul (hdu i) (hψ'.memLp (om D))
-  have i2 := imul (memLp_mul_bdd ha.continuous.aestronglyMeasurable hC h.mem)
-    (hψ'.memLp_pd i (om D))
-  rw [integral_add (i1.congr (.of_forall fun x => by ring))
-    (i2.congr (.of_forall fun x => by ring))] at h1
-  simp only [add_mul]
-  rw [integral_add i1 (imul (hdv i) (hψ'.memLp _))]
-  have e1 : ∫ x in D.carrier, u x * (partialDeriv i a x * ψ x) =
-      ∫ x in D.carrier, partialDeriv i a x * u x * ψ x := by congr 1; ext x; ring
-  have e2 : ∫ x in D.carrier, u x * (a x * partialDeriv i ψ x) =
-      ∫ x in D.carrier, a x * u x * partialDeriv i ψ x := by congr 1; ext x; ring
-  have e3 : ∫ x in D.carrier, Du i x * (a x * ψ x) =
-      ∫ x in D.carrier, a x * Du i x * ψ x := by congr 1; ext x; ring
-  linarith
-
 end Smooth
 
 /-! #### `C²` domains are Lipschitz domains -/
@@ -1117,6 +1094,15 @@ private lemma H1.mul_bdd {b e : E d → ℝ} {Db De : Fin d → E d → ℝ} (hb
     congr 1; ext x; ring
   linarith
 
+/-- product of a function `u` in `H¹(Ω)` with a `C¹` function `a` -/
+private lemma H1.mul_C1 {u : E d → ℝ} {Du : Fin d → E d → ℝ} (h : H1 D u Du) {a : E d → ℝ}
+    (ha : ContDiff ℝ 1 a) :
+    H1 D (fun x => a x * u x) (fun i x => partialDeriv i a x * u x + a x * Du i x) := by
+  obtain ⟨C, _, hC⟩ := cont_bdd D ha.continuous
+  refine (H1.of_smooth ha).mul_bdd h hC fun i => ?_
+  obtain ⟨C', _, hC'⟩ := cont_bdd D (pd_cont ha i)
+  exact memLp_mul_bdd (pd_cont ha i).aestronglyMeasurable hC' h.mem
+
 end Chain
 
 end Sob
@@ -1356,6 +1342,18 @@ private lemma tf_apply_sum {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F
 private lemma tf_abs_coord_le (v : E d) (k : Fin d) : |v k| ≤ ‖v‖ := by
   simpa using PiLp.norm_apply_le v k
 
+/-- the derivative of `ψ` at `y` in the direction `w`, in coordinates -/
+private lemma fderiv_apply_sum (ψ : E d → ℝ) (y w : E d) :
+    fderiv ℝ ψ y w = ∑ i, w i * partialDeriv i ψ y :=
+  tf_apply_sum (fderiv ℝ ψ y) w
+
+/-- the derivative of a `C¹` function `ψ` along the line `t ↦ x + t w` -/
+private lemma hasDerivAt_line {ψ : E d → ℝ} (h : ContDiff ℝ 1 ψ) (x w : E d) (t : ℝ) :
+    HasDerivAt (fun t : ℝ => ψ (x + t • w)) (fderiv ℝ ψ (x + t • w) w) t := by
+  have h1 : HasDerivAt (fun t : ℝ => x + t • w) w t := by
+    simpa using ((hasDerivAt_id t).smul_const w).const_add x
+  exact (h.differentiable one_ne_zero _).hasFDerivAt.comp_hasDerivAt t h1
+
 end Coordinates
 
 end Sob
@@ -1492,6 +1490,40 @@ private lemma gronwall_ae {y : ℝ → ℝ} {a b : ℝ} (hy : Integrable y (tm T
   rw [show u t = y t from indicator_of_mem ht y] at h1
   refine h1.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) ha)
   exact mul_le_mul_of_nonneg_left htT.2.le hb
+
+/-- Grönwall's inequality for a function `y ≥ 0` on `[0, T]` with `y t - y 0 = ∫₀ᵗ G` for an
+integrable `G` that satisfies `G ≤ C (1 + y)` almost everywhere on `(0, T)`, where `C ≥ 0`, `a ≥ 0`
+and `y 0 ≤ a` -/
+private lemma gronwall_deriv {T C a : ℝ} {y G : ℝ → ℝ} (hC : 0 ≤ C) (h0 : y 0 ≤ a) (ha : 0 ≤ a)
+    (hy : ∀ t ∈ Icc 0 T, 0 ≤ y t) (hG : IntegrableOn G (Icc 0 T))
+    (he : ∀ t ∈ Icc 0 T, y t - y 0 = ∫ r in Ioc 0 t, G r)
+    (hb : ∀ᵐ r ∂tm T, G r ≤ C * (1 + y r)) :
+    ∀ t ∈ Icc 0 T, y t ≤ (a + C * T) * Real.exp (C * T) := by
+  intro t₀ ht₀
+  have hT : 0 ≤ T := ht₀.1.trans ht₀.2
+  have hcont : ContinuousOn y (Icc 0 T) :=
+    ((intervalIntegral.continuousOn_primitive hG).add_const (y 0)).congr fun t ht => by
+      have := he t ht
+      linarith
+  have hyI : IntegrableOn y (Icc 0 T) := hcont.integrableOn_compact isCompact_Icc
+  rw [tm, restrict_Ioo_eq_restrict_Icc] at hb
+  have key := MathlibExt.Analysis.ODE.le_mul_exp_of_le_add_integral (u := y) (a := a + C * T)
+    (T := T) hC hyI hy (fun t ht => by
+      have hsub : Ioc 0 t ⊆ Icc 0 T := Ioc_subset_Icc_self.trans (Icc_subset_Icc_right ht.2)
+      have hyt : IntegrableOn y (Ioc 0 t) := hyI.mono_set hsub
+      have h1i : IntegrableOn (fun _ : ℝ => (1 : ℝ)) (Ioc 0 t) := by simp
+      have h1 : ∫ r in Ioc 0 t, G r ≤ ∫ r in Ioc 0 t, C * (1 + y r) :=
+        integral_mono_ae (hG.mono_set hsub) ((h1i.add hyt).const_mul C)
+          (ae_restrict_of_ae_restrict_of_subset hsub hb)
+      rw [integral_const_mul, integral_add h1i hyt, ← he t ht] at h1
+      have h2 : ∫ _ in Ioc 0 t, (1 : ℝ) = t := by simp [ht.1]
+      rw [h2] at h1
+      rw [intervalIntegral.integral_of_le ht.1]
+      have h3 := mul_le_mul_of_nonneg_left ht.2 hC
+      linarith) t₀ ht₀
+  refine key.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) ?_)
+  · exact mul_le_mul_of_nonneg_left ht₀.2 hC
+  · exact add_nonneg ha (mul_nonneg hC hT)
 
 end Gronwall
 
@@ -2553,11 +2585,7 @@ private theorem loc {ρ : E d → ℝ} {X : E d → E d} (hρ : ContDiff ℝ 1 �
       hf.continuousAt.eventually_lt_const (by simpa using h)
     obtain ⟨ε, hε, H⟩ := Metric.eventually_nhds_iff.1 hev
     refine ⟨ε, hε, fun x hx hx0 w hw τ hτ => ?_⟩
-    have hder : ∀ s : ℝ, HasDerivAt (fun s : ℝ => ρ (x + s • (X x + w)))
-        (fderiv ℝ ρ (x + s • (X x + w)) (X x + w)) s := fun s => by
-      have h1 : HasDerivAt (fun s : ℝ => x + s • (X x + w)) (X x + w) s := by
-        simpa using ((hasDerivAt_id s).smul_const (X x + w)).const_add x
-      exact ((hρ.differentiable one_ne_zero _).hasFDerivAt).comp_hasDerivAt s h1
+    have hder := hasDerivAt_line hρ x (X x + w)
     obtain ⟨s, hs, hs'⟩ := exists_hasDerivAt_eq_slope _ _ hτ.1
       (fun s _ => (hder s).continuousAt.continuousWithinAt) fun s _ => hder s
     have h2 : fderiv ℝ ρ (x + s • (X x + w)) (X x + w) < 0 := by
@@ -2750,13 +2778,7 @@ private lemma lint_sq_le {α : Type*} [MeasurableSpace α] {μ : Measure α} (f 
 /-- a directional derivative is bounded by the partial derivatives -/
 private lemma fderiv_sq_le (ψ : E d → ℝ) (y w : E d) :
     fderiv ℝ ψ y w ^ 2 ≤ ‖w‖ ^ 2 * ∑ i, partialDeriv i ψ y ^ 2 := by
-  have h2 : fderiv ℝ ψ y w = ∑ i, w i * partialDeriv i ψ y := by
-    conv_lhs => rw [← (EuclideanSpace.basisFun (Fin d) ℝ).sum_repr w]
-    rw [map_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [map_smul, smul_eq_mul]
-    simp [partialDeriv]
-  rw [h2, EuclideanSpace.real_norm_sq_eq]
+  rw [fderiv_apply_sum, EuclideanSpace.real_norm_sq_eq]
   exact Finset.sum_mul_sq_le_sq_mul_sq _ _ _
 
 /-- the square of the gradient on the domain, extended by zero -/
@@ -2783,15 +2805,10 @@ private lemma ray_sq (D : C2Domain d) {ψ : E d → ℝ} (h1 : ContDiff ℝ 1 ψ
     ‖ψ x - ψ (x + s • w)‖ₑ ^ 2 ≤
       ENNReal.ofReal (s * M ^ 2) * ∫⁻ t in Ioc 0 s, gs D ψ (x + t • w) := by
   have hdc : Continuous (fderiv ℝ ψ) := h1.continuous_fderiv one_ne_zero
-  have hder : ∀ t : ℝ, HasDerivAt (fun t : ℝ => ψ (x + t • w)) (fderiv ℝ ψ (x + t • w) w) t := by
-    intro t
-    have h2 : HasDerivAt (fun t : ℝ => x + t • w) w t := by
-      simpa using ((hasDerivAt_id t).smul_const w).const_add x
-    exact ((h1.differentiable one_ne_zero) (x + t • w)).hasFDerivAt.comp_hasDerivAt t h2
   have hcont : Continuous fun t : ℝ => fderiv ℝ ψ (x + t • w) w :=
     (hdc.comp (by fun_prop)).clm_apply continuous_const
   have hF := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := s)
-    (fun t _ => hder t) (hcont.intervalIntegrable _ _)
+    (fun t _ => hasDerivAt_line h1 x w t) (hcont.intervalIntegrable _ _)
   simp only [zero_smul, add_zero] at hF
   rw [← eNorm_neg, neg_sub, ← hF, intervalIntegral.integral_of_le hs.le]
   refine (pow_le_pow_left' (eNorm_integral_le_lintegral_eNorm _) 2).trans ?_
@@ -2830,6 +2847,18 @@ private lemma trans_smooth (D : C2Domain d) {ψ : E d → ℝ} (h1 : ContDiff �
         congr 1
         ring
 
+/-- Fatou's lemma: if the almost everywhere measurable functions `F k` converge to `G` almost
+everywhere and `∫ F k ≤ a k` with `a k → b`, then `∫ G ≤ b` -/
+private lemma lint_le_of_tendsto {X : Type*} [MeasurableSpace X] {μ : Measure X}
+    {F : ℕ → X → ℝ≥0∞} {G : X → ℝ≥0∞} {a : ℕ → ℝ≥0∞} {b : ℝ≥0∞}
+    (hm : ∀ k, AEMeasurable (F k) μ) (h : ∀ᵐ x ∂μ, Tendsto (fun k => F k x) atTop (𝓝 (G x)))
+    (ha : ∀ k, ∫⁻ x, F k x ∂μ ≤ a k) (hab : Tendsto a atTop (𝓝 b)) : ∫⁻ x, G x ∂μ ≤ b := by
+  calc ∫⁻ x, G x ∂μ = ∫⁻ x, liminf (fun k => F k x) atTop ∂μ :=
+        lintegral_congr_ae (h.mono fun x hx => hx.liminf_eq.symm)
+    _ ≤ liminf (fun k => ∫⁻ x, F k x ∂μ) atTop := lintegral_liminf_le' hm
+    _ ≤ liminf a atTop := liminf_le_liminf (.of_forall ha)
+    _ = b := hab.liminf_eq
+
 /-- translations of an `H¹(Ω)` function -/
 private lemma trans_H1 (D : C2Domain d) {u : E d → ℝ} {Du : Fin d → E d → ℝ} (h : H1 D u Du)
     {P : Set (E d)} (hPm : MeasurableSet P) (hP : P ⊆ D.carrier) {w : E d} {s M : ℝ}
@@ -2856,14 +2885,9 @@ private lemma trans_H1 (D : C2Domain d) {u : E d → ℝ} {Du : Fin d → E d �
     exact ((ENNReal.continuous_pow 2).tendsto _).comp ((continuous_eNorm.tendsto _).comp
       (h4.sub h5))
   have hc (k : ℕ) : Continuous (ψ (φ k)) := (hψ _).smooth.continuous
-  calc ∫⁻ x in P, ‖u x - u (x + s • w)‖ₑ ^ 2
-      = ∫⁻ x in P, liminf (fun k => ‖ψ (φ k) x - ψ (φ k) (x + s • w)‖ₑ ^ 2) atTop :=
-        lintegral_congr_ae (hlim.mono fun x hx => hx.liminf_eq.symm)
-    _ ≤ liminf (fun k => ∫⁻ x in P, ‖ψ (φ k) x - ψ (φ k) (x + s • w)‖ₑ ^ 2) atTop :=
-        lintegral_liminf_le fun k =>
-          ((hc k).sub ((hc k).comp (by fun_prop))).eNorm.measurable.pow_const 2
-    _ ≤ _ := (liminf_le_liminf (.of_forall fun k =>
-        trans_smooth D (hψ _).smooth hPm hs hM hx)).trans hb.liminf_eq.le
+  exact lint_le_of_tendsto (fun k =>
+    (((hc k).sub ((hc k).comp (by fun_prop))).eNorm.measurable.pow_const 2).aemeasurable) hlim
+    (fun k => trans_smooth D (hψ _).smooth hPm hs hM hx) hb
 
 /-- the volume of the set of directions that lead from `x` into `N` -/
 private lemma vol_dir (N : Set (E d)) {s : ℝ} (hs : 0 < s) (x : E d) :
@@ -3084,27 +3108,10 @@ private lemma sum_abs_nonneg (G : Fin d → E d → ℝ) (y : E d) : 0 ≤ ∑ i
 /-- a directional derivative is bounded by the partial derivatives -/
 private lemma fderiv_le (ψ : E d → ℝ) (y w : E d) :
     |fderiv ℝ ψ y w| ≤ ‖w‖ * ∑ i, |partialDeriv i ψ y| := by
-  have h2 : fderiv ℝ ψ y w = ∑ i, w i * partialDeriv i ψ y := by
-    conv_lhs => rw [← (EuclideanSpace.basisFun (Fin d) ℝ).sum_repr w]
-    rw [map_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [map_smul, smul_eq_mul]
-    simp [partialDeriv]
-  rw [h2, Finset.mul_sum]
+  rw [fderiv_apply_sum, Finset.mul_sum]
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
   rw [abs_mul]
   exact mul_le_mul_of_nonneg_right (PiLp.norm_apply_le w i) (abs_nonneg _)
-
-/-- Fatou's lemma for an almost everywhere convergent sequence -/
-private lemma lint_le_of_tendsto {X : Type*} [MeasurableSpace X] {μ : Measure X}
-    {F : ℕ → X → ℝ≥0∞} {G : X → ℝ≥0∞} {a : ℕ → ℝ≥0∞} {b : ℝ≥0∞}
-    (hm : ∀ k, AEMeasurable (F k) μ) (h : ∀ᵐ x ∂μ, Tendsto (fun k => F k x) atTop (𝓝 (G x)))
-    (ha : ∀ k, ∫⁻ x, F k x ∂μ ≤ a k) (hab : Tendsto a atTop (𝓝 b)) : ∫⁻ x, G x ∂μ ≤ b := by
-  calc ∫⁻ x, G x ∂μ = ∫⁻ x, liminf (fun k => F k x) atTop ∂μ :=
-        lintegral_congr_ae (h.mono fun x hx => hx.liminf_eq.symm)
-    _ ≤ liminf (fun k => ∫⁻ x, F k x ∂μ) atTop := lintegral_liminf_le' hm
-    _ ≤ liminf a atTop := liminf_le_liminf (.of_forall ha)
-    _ = b := hab.liminf_eq
 
 /-- the `L²` norm as a lower integral -/
 private lemma lint_sq_n2 {α : Type*} [MeasurableSpace α] {μ : Measure α} {f : α → ℝ}
@@ -3121,16 +3128,10 @@ private lemma ray_sq {ψ : E d → ℝ} (h1 : ContDiff ℝ 1 ψ) {W : Set (E d)}
       W.indicator (fun y => ‖∑ i, |partialDeriv i ψ y|‖ₑ ^ 2) (x + t • (z - x)) := by
   have hdc : Continuous (fderiv ℝ ψ) := h1.continuous_fderiv one_ne_zero
   have hline : Continuous fun t : ℝ => x + t • (z - x) := by fun_prop
-  have hder : ∀ t : ℝ, HasDerivAt (fun t : ℝ => ψ (x + t • (z - x)))
-      (fderiv ℝ ψ (x + t • (z - x)) (z - x)) t := by
-    intro t
-    have h2 : HasDerivAt (fun t : ℝ => x + t • (z - x)) (z - x) t := by
-      simpa using ((hasDerivAt_id t).smul_const (z - x)).const_add x
-    exact ((h1.differentiable one_ne_zero) _).hasFDerivAt.comp_hasDerivAt t h2
   have hcont : Continuous fun t : ℝ => fderiv ℝ ψ (x + t • (z - x)) (z - x) :=
     (hdc.comp hline).clm_apply continuous_const
   have hF := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := 1)
-    (fun t _ => hder t) (hcont.intervalIntegrable _ _)
+    (fun t _ => hasDerivAt_line h1 x (z - x) t) (hcont.intervalIntegrable _ _)
   simp only [zero_smul, add_zero, one_smul, add_sub_cancel] at hF
   have hgc : Continuous fun y => ∑ i, |partialDeriv i ψ y| :=
     continuous_finsetSum _ fun i _ => (pd_cont h1 i).abs
@@ -3254,7 +3255,7 @@ private lemma dbl_H1 {D : C2Domain d} {u : E d → ℝ} {Du : Fin d → E d → 
   have hlim := tendsto_finsetSum Finset.univ fun i _ =>
     ((lim_restrict (h1 i) B).comp hφ.tendsto_atTop).n2
   have hlim2 := ((ENNReal.continuous_pow 2).tendsto _).comp (ENNReal.tendsto_ofReal hlim)
-  refine lint_le_of_tendsto (F := fun k p => ‖ψ (φ k) p.1 - ψ (φ k) p.2‖ₑ ^ 2)
+  refine FK.lint_le_of_tendsto (F := fun k p => ‖ψ (φ k) p.1 - ψ (φ k) p.2‖ₑ ^ 2)
     (a := fun k => ENNReal.ofReal M ^ 2 * (ENNReal.ofReal (2 ^ d) * (volume P + volume Q) *
         ENNReal.ofReal (∑ i, n2 ((om D).restrict B) (partialDeriv i (ψ (φ k)))) ^ 2))
     (fun k => ?_) ?_ (fun k => ?_) ?_
@@ -4249,32 +4250,15 @@ private lemma extend {P P1 P2 : ℝ → ℝ} (h1 : ∀ s, HasDerivAt P (P1 s) s)
     ∃ R R1 R2 : ℝ → ℝ, (∀ s, HasDerivAt R (R1 s) s) ∧ (∀ s, HasDerivAt R1 (R2 s) s) ∧
       Continuous R2 ∧ (∃ K, ∀ s, |R2 s| ≤ K) ∧
       ∀ s, |s| ≤ M → R s = P s ∧ R1 s = P1 s ∧ R2 s = P2 s := by
-  have hcl : ∀ s : ℝ, max (-M) (min M s) ∈ Icc (-M) M := fun s =>
-    ⟨le_max_left _ _, max_le (by linarith) (min_le_left _ _)⟩
-  have hid : ∀ s : ℝ, |s| ≤ M → max (-M) (min M s) = s := fun s hs => by
-    rw [min_eq_right (abs_le.mp hs).2, max_eq_right (abs_le.mp hs).1]
-  have hsub : ∀ s : ℝ, |s| ≤ M → ∀ r ∈ uIcc 0 s, |r| ≤ M := fun s hs r hr => by
+  obtain ⟨R1, R2, d1, c2, hK, he⟩ := Comp.exists_ext h2 hc hM
+  have c1 : Continuous P1 := continuous_iff_continuousAt.mpr fun s => (h2 s).continuousAt
+  have c1' : Continuous R1 := continuous_iff_continuousAt.mpr fun s => (d1 s).continuousAt
+  refine ⟨_, R1, R2, cont_prim c1' (P 0) 0, d1, c2, hK, fun s hs => ⟨?_, he s hs⟩⟩
+  have : ∫ x in (0 : ℝ)..s, R1 x = ∫ x in (0 : ℝ)..s, P1 x := by
+    refine intervalIntegral.integral_congr fun r hr => (he r ?_).1
     have := abs_sub_left_of_mem_uIcc hr
     simp only [sub_zero] at this
     exact this.trans hs
-  have c2 : Continuous fun s : ℝ => P2 (max (-M) (min M s)) := by fun_prop
-  have c1 : Continuous P1 := continuous_iff_continuousAt.mpr fun s => (h2 s).continuousAt
-  have d1 := cont_prim c2 (P1 0) 0
-  have c1' : Continuous fun u => P1 0 + ∫ x in (0 : ℝ)..u, P2 (max (-M) (min M x)) :=
-    continuous_iff_continuousAt.mpr fun s => (d1 s).continuousAt
-  have e1 : ∀ s, |s| ≤ M → P1 0 + ∫ x in (0 : ℝ)..s, P2 (max (-M) (min M x)) = P1 s := by
-    intro s hs
-    have : ∫ x in (0 : ℝ)..s, P2 (max (-M) (min M x)) = ∫ x in (0 : ℝ)..s, P2 x :=
-      intervalIntegral.integral_congr fun r hr => by simp only [hid r (hsub s hs r hr)]
-    rw [this, intervalIntegral.integral_eq_sub_of_hasDerivAt (fun r _ => h2 r)
-      (hc.intervalIntegrable _ _)]
-    ring
-  obtain ⟨K, hK⟩ := (isCompact_Icc (a := -M) (b := M)).exists_bound_of_continuousOn hc.continuousOn
-  refine ⟨_, _, _, cont_prim c1' (P 0) 0, d1, c2, ⟨K, fun s => hK _ (hcl s)⟩, fun s hs =>
-    ⟨?_, e1 s hs, by simp only [hid s hs]⟩⟩
-  have : ∫ u in (0 : ℝ)..s, (P1 0 + ∫ x in (0 : ℝ)..u, P2 (max (-M) (min M x))) =
-      ∫ x in (0 : ℝ)..s, P1 x :=
-    intervalIntegral.integral_congr fun r hr => e1 r (hsub s hs r hr)
   rw [this, intervalIntegral.integral_eq_sub_of_hasDerivAt (fun r _ => h1 r)
     (c1.intervalIntegrable _ _)]
   ring
@@ -4939,36 +4923,22 @@ private lemma ker_int (D : C2Domain d) {g f : E d → ℝ} (hg : LocallyIntegrab
   simp only [ContinuousLinearMap.mul_apply', indicator_of_mem hy, indicator_of_mem (hR x hx y hy)]
   exact mul_comm _ _
 
-/-- the rows of a convolution kernel on the domain -/
-private lemma row_bd {D : C2Domain d} {g : E d → ℝ} (hg : LocallyIntegrable g volume)
-    (h0 : ∀ z, 0 ≤ g z)
-    {R : ℝ} (hR : ∀ x ∈ D.carrier, ∀ y ∈ D.carrier, x - y ∈ closedBall (0 : E d) R)
-    {x : E d} (hx : x ∈ D.carrier) :
-    Integrable (fun y => g (x - y)) (om D) ∧
-      ∫ y, g (x - y) ∂om D ≤ ∫ z, (closedBall (0 : E d) R).indicator g z := by
+/-- a nonnegative locally integrable kernel `g` composed with a volume-preserving map `τ` that sends
+the domain into the ball of radius `R` is integrable on the domain, and its integral is at most the
+integral of `g` over that ball -/
+private lemma kernel_bd {D : C2Domain d} {g : E d → ℝ} (hg : LocallyIntegrable g volume)
+    (h0 : ∀ z, 0 ≤ g z) {R : ℝ} {τ : E d → E d} (hτ : MeasurePreserving τ volume volume)
+    (hR : ∀ y ∈ D.carrier, τ y ∈ closedBall (0 : E d) R) :
+    Integrable (fun y => g (τ y)) (om D) ∧
+      ∫ y, g (τ y) ∂om D ≤ ∫ z, (closedBall (0 : E d) R).indicator g z := by
   have hm := D.isOpen.measurableSet
-  have h1 : Integrable (fun y => (closedBall (0 : E d) R).indicator g (x - y)) volume :=
-    (cut_int hg R).comp_sub_left x
-  have he : EqOn (fun y => (closedBall (0 : E d) R).indicator g (x - y)) (fun y => g (x - y))
-      D.carrier := fun y hy => indicator_of_mem (hR x hx y hy) _
+  have h1 := hτ.integrable_comp_of_integrable (cut_int hg R)
+  have he : EqOn ((closedBall (0 : E d) R).indicator g ∘ τ) (fun y => g (τ y)) D.carrier :=
+    fun y hy => indicator_of_mem (hR y hy) _
+  have h2 := integral_map hτ.aemeasurable (by rw [hτ.map_eq]; exact (cut_int hg R).1)
+  rw [hτ.map_eq] at h2
   refine ⟨h1.integrableOn.congr_fun he hm, ?_⟩
-  rw [← setIntegral_congr_fun hm he, ← integral_sub_left_eq_self _ volume x]
-  exact setIntegral_le_integral h1 (.of_forall fun y => indicator_nonneg (fun z _ => h0 z) _)
-
-/-- the columns of a convolution kernel on the domain -/
-private lemma col_bd {D : C2Domain d} {g : E d → ℝ} (hg : LocallyIntegrable g volume)
-    (h0 : ∀ z, 0 ≤ g z)
-    {R : ℝ} (hR : ∀ x ∈ D.carrier, ∀ y ∈ D.carrier, x - y ∈ closedBall (0 : E d) R)
-    {y : E d} (hy : y ∈ D.carrier) :
-    Integrable (fun x => g (x - y)) (om D) ∧
-      ∫ x, g (x - y) ∂om D ≤ ∫ z, (closedBall (0 : E d) R).indicator g z := by
-  have hm := D.isOpen.measurableSet
-  have h1 : Integrable (fun x => (closedBall (0 : E d) R).indicator g (x - y)) volume :=
-    (cut_int hg R).comp_sub_right y
-  have he : EqOn (fun x => (closedBall (0 : E d) R).indicator g (x - y)) (fun x => g (x - y))
-      D.carrier := fun x hx => indicator_of_mem (hR x hx y hy) _
-  refine ⟨h1.integrableOn.congr_fun he hm, ?_⟩
-  rw [← setIntegral_congr_fun hm he, ← integral_sub_right_eq_self (μ := volume) _ y]
+  rw [← setIntegral_congr_fun hm he, h2]
   exact setIntegral_le_integral h1 (.of_forall fun y => indicator_nonneg (fun z _ => h0 z) _)
 
 /-- a nonnegative locally integrable convolution kernel is a Schur kernel on the domain -/
@@ -4977,8 +4947,10 @@ private lemma schur (D : C2Domain d) {g : E d → ℝ} (hg : LocallyIntegrable g
   obtain ⟨R, hR⟩ := dom_rad D
   have hm := D.isOpen.measurableSet
   refine ⟨_, integral_nonneg fun z => indicator_nonneg (fun z _ => h0 z) z, ?_, fun x y => h0 _,
-    (ae_restrict_mem hm).mono fun x hx => row_bd hg h0 hR hx,
-    (ae_restrict_mem hm).mono fun y hy => col_bd hg h0 hR hy⟩
+    (ae_restrict_mem hm).mono fun x hx =>
+      kernel_bd hg h0 (Measure.measurePreserving_sub_left volume x) (hR x hx),
+    (ae_restrict_mem hm).mono fun y hy =>
+      kernel_bd hg h0 (measurePreserving_sub_right volume y) fun x hx => hR x hx y hy⟩
   have h1 := (ker_int D hg (integrable_const (1 : ℝ))).aestronglyMeasurable
   simp only [mul_one] at h1
   exact h1
@@ -5484,21 +5456,6 @@ namespace SolW
 
 open Domains.Biology.CancerGenomics.NonlocalCahnHilliardTherapy
 
-/-- the domain is measurable -/
-private lemma meas_dom (D : C2Domain d) : MeasurableSet D.carrier := by
-  rw [D.carrier_eq]
-  exact (isOpen_lt D.contDiff_ρ.continuous continuous_const).measurableSet
-
-/-- a directional derivative in coordinates -/
-private lemma fderiv_sum (ζ : E d → ℝ) (x v : E d) :
-    fderiv ℝ ζ x v = ∑ i, v i * partialDeriv i ζ x := by
-  have hv : v = ∑ i, v i • (EuclideanSpace.single i (1 : ℝ) : E d) := by
-    ext j
-    simp [Finset.sum_apply, Pi.single_apply]
-  conv_lhs => rw [hv]
-  rw [map_sum]
-  exact Finset.sum_congr rfl fun i _ => by rw [map_smul, smul_eq_mul]; rfl
-
 /-- weak gradients in coordinates -/
 private lemma h1_of_weak {D : C2Domain d} {f : E d → ℝ} {G : E d → E d}
     (h : IsWeakGradientOn D.carrier f G) (hf : MemLp f 2 (om D))
@@ -5601,7 +5558,7 @@ private theorem co_of_hyp (M : Model d) (D : C2Domain d) (hD : M.Ω = D.carrier)
     fun s => ⟨(h6 s).1, ?_⟩, hh, fun s => ?_, ⟨c₁, c₂, by simpa using hc₂, fun s => ?_⟩,
     ⟨c₃, c₄ + 1, hc₃.le, by linarith,
     fun s => ?_⟩⟩
-  · filter_upwards [hk0, h3, ae_restrict_mem (SolW.meas_dom D)] with x h1 h2 hx
+  · filter_upwards [hk0, h3, ae_restrict_mem D.isOpen.measurableSet] with x h1 h2 hx
     refine ⟨h2, h1, ?_⟩
     have h9 : M.kernelMass x ≤ a := by
       refine le_trans ?_ (ha x hx).2
@@ -5667,13 +5624,13 @@ private theorem sol_of_weak (M : Model d) (D : C2Domain d) (hD : M.Ω = D.carrie
     intro θ hθ ζ hζ
     rw [← (hweak θ hθ ζ hζ).2.1]
     refine integral_congr_ae (ae_of_all _ fun z => ?_)
-    simp only [Model.flux, hχ, SolW.fderiv_sum]
+    simp only [Model.flux, hχ, fderiv_apply_sum]
     ring
   · refine par_of_weak hT wσ mσ mσ (hR.neg.add hv2) h1σ sσ (fun t ht => SolW.ct_n2 (cσ t ht)) ?_
     intro θ hθ ζ hζ
     rw [← (hweak θ hθ ζ hζ).2.2.2]
     refine integral_congr_ae (ae_of_all _ fun z => ?_)
-    simp only [Model.flux, hχ, zero_smul, sub_zero, SolW.fderiv_sum]
+    simp only [Model.flux, hχ, zero_smul, sub_zero, fderiv_apply_sum]
     ring
   · filter_upwards [h1φ, h1μ, ae_slice hμe] with t h1 h2 h3
     obtain ⟨Dg, hg1, hg2⟩ := hcv (φ t) h1.mem
@@ -6168,9 +6125,9 @@ private lemma fatou {X : Type*} [MeasurableSpace X] {μ : Measure X} {u : X → 
     (hi : ∀ n : ℕ, Integrable (fun x => (min |u x| (n + 1) * u x) ^ 2) μ)
     (h : ∀ n : ℕ, ∫ x, (min |u x| (n + 1) * u x) ^ 2 ∂μ ≤ R) :
     Integrable (fun x => u x ^ 4) μ ∧ ∫ x, u x ^ 4 ∂μ ≤ R := by
-  have h1 (x : X) : liminf (fun n : ℕ => ENNReal.ofReal ((min |u x| (n + 1) * u x) ^ 2)) atTop =
-      ENNReal.ofReal (u x ^ 4) := by
-    refine (tendsto_const_nhds.congr' ?_).liminf_eq
+  have h1 (x : X) : Tendsto (fun n : ℕ => ENNReal.ofReal ((min |u x| (n + 1) * u x) ^ 2)) atTop
+      (𝓝 (ENNReal.ofReal (u x ^ 4))) := by
+    refine tendsto_const_nhds.congr' ?_
     obtain ⟨N, hN⟩ := exists_nat_ge |u x|
     filter_upwards [eventually_ge_atTop N] with n hn
     have h2 : |u x| ≤ n + 1 := hN.trans (by exact_mod_cast hn.trans (Nat.le_succ n))
@@ -6178,10 +6135,9 @@ private lemma fatou {X : Type*} [MeasurableSpace X] {μ : Measure X} {u : X → 
     congr 1
     ring
   have h2 : ∫⁻ x, ENNReal.ofReal (u x ^ 4) ∂μ ≤ ENNReal.ofReal R := by
-    simp only [← h1]
-    refine (lintegral_liminf_le' fun n => (hi n).aestronglyMeasurable.aemeasurable.ennreal_ofReal)
-      |>.trans ?_
-    refine (liminf_le_liminf (.of_forall fun n => ?_)).trans (liminf_const (ENNReal.ofReal R)).le
+    refine FK.lint_le_of_tendsto
+      (fun n => (hi n).aestronglyMeasurable.aemeasurable.ennreal_ofReal) (.of_forall h1)
+      (fun n => ?_) (tendsto_const_nhds (x := ENNReal.ofReal R))
     rw [← ofReal_integral_eq_lintegral_ofReal (hi n) (.of_forall fun x => sq_nonneg _)]
     exact ENNReal.ofReal_le_ofReal (h n)
   have h3 : AEStronglyMeasurable (fun x => u x ^ 4) μ := hu.pow 4
@@ -6189,41 +6145,6 @@ private lemma fatou {X : Type*} [MeasurableSpace X] {μ : Measure X} {u : X → 
   refine ⟨⟨h3, (hasFiniteIntegral_iff_ofReal h4).mpr (h2.trans_lt ENNReal.ofReal_lt_top)⟩, ?_⟩
   rw [integral_eq_lintegral_of_nonneg_ae h4 h3]
   exact ENNReal.toReal_le_of_le_ofReal hR h2
-
-/-- Gronwall's inequality for functions with an integrable derivative -/
-private lemma gron {T : ℝ} {z g : ℝ → ℝ} {a C : ℝ} (hT : 0 < T) (ha : 0 ≤ a) (hC : 0 ≤ C)
-    (hz : ∀ t, 0 ≤ z t) (hz0 : z 0 ≤ a) (hg : IntegrableOn g (Ioc 0 T))
-    (he : ∀ t ∈ Icc 0 T, z t - z 0 = ∫ r in Ioc 0 t, g r)
-    (hle : ∀ᵐ r ∂tm T, g r ≤ C * z r) :
-    ∀ t ∈ Icc 0 T, z t ≤ a + C * (T * (a * Real.exp (C * T))) := by
-  have hsub {t : ℝ} (ht : t ∈ Icc 0 T) : Ioc 0 t ⊆ Ioc 0 T := Ioc_subset_Ioc_right ht.2
-  have hcont : ContinuousOn z (Icc 0 T) := by
-    have h1 : ContinuousOn (fun t => z 0 + ∫ r in Ioc 0 t, g r) (Icc 0 T) :=
-      continuousOn_const.add
-        (intervalIntegral.continuousOn_primitive ((integrableOn_congr_set_ae Ioc_ae_eq_Icc).mp hg))
-    exact h1.congr fun t ht => by linarith [he t ht]
-  have hzi : IntegrableOn z (Icc 0 T) := hcont.integrableOn_compact isCompact_Icc
-  have hzi' : IntegrableOn z (Ioc 0 T) := hzi.mono_set Ioc_subset_Icc_self
-  have hle' : ∀ᵐ r ∂volume.restrict (Ioc 0 T), g r ≤ C * z r := by
-    rwa [← Measure.restrict_congr_set (Ioo_ae_eq_Ioc (μ := volume) (a := (0 : ℝ)) (b := T))]
-  have key : ∀ t ∈ Icc 0 T, z t ≤ a + C * ∫ r in Ioc 0 t, z r := by
-    intro t ht
-    have h1 : ∫ r in Ioc 0 t, g r ≤ ∫ r in Ioc 0 t, C * z r :=
-      integral_mono_ae (hg.mono_set (hsub ht)) ((hzi'.mono_set (hsub ht)).const_mul C)
-        (ae_restrict_of_ae_restrict_of_subset (hsub ht) hle')
-    rw [integral_const_mul] at h1
-    linarith [he t ht]
-  have h2 := gronwall_ae (T := T) (hzi.mono_set Ioo_subset_Icc_self) (.of_forall hz) ha hC
-    ((ae_restrict_mem measurableSet_Ioo).mono fun t ht => key t (Ioo_subset_Icc_self ht))
-  have h3 : ∀ᵐ r ∂volume.restrict (Ioc 0 T), z r ≤ a * Real.exp (C * T) := by
-    rwa [← Measure.restrict_congr_set (Ioo_ae_eq_Ioc (μ := volume) (a := (0 : ℝ)) (b := T))]
-  intro t ht
-  refine (key t ht).trans (add_le_add_right (mul_le_mul_of_nonneg_left ?_ hC) a)
-  have h4 : ∫ r in Ioc 0 T, z r ≤ ∫ _ in Ioc 0 T, a * Real.exp (C * T) :=
-    integral_mono_ae hzi' (integrable_const _) h3
-  rw [setIntegral_const, Real.volume_real_Ioc_of_le hT.le, sub_zero, smul_eq_mul] at h4
-  exact (setIntegral_mono_set hzi' (.of_forall hz)
-    (.of_forall fun _ hx => hsub ht hx)).trans h4
 
 private lemma P2_cont (m : ℝ) : Continuous (P2 m) := by
   unfold P2; fun_prop
@@ -6248,30 +6169,25 @@ private theorem L4_bound (D : C2Domain d) (hd : d = 2 ∨ d = 3) {T : ℝ} (hT :
         f t x * w t x ≤ C₁ * (1 + |s t x| + |w t x| + Kop D k (w t) x) * |w t x|) →
       ∀ t ∈ Icc 0 T, Integrable (fun x => w t x ^ 4) (om D) ∧ ∫ x, w t x ^ 4 ∂om D ≤ R := by
   obtain ⟨C, hC0, hC⟩ := L4.slice D hd (S := S) hlam hC₁ hk
-  set a := 1 + ∫ _, Φ0 ^ 4 ∂om D with ha
-  have ha0 : 0 ≤ a := add_nonneg zero_le_one (integral_nonneg fun _ => by positivity)
-  have hR0 : 0 ≤ a + C * (T * (a * Real.exp (C * T))) := by positivity
+  set a := ∫ _, Φ0 ^ 4 ∂om D with ha
+  have ha0 : 0 ≤ a := integral_nonneg fun _ => by positivity
+  have hR0 : 0 ≤ (a + C * T) * Real.exp (C * T) := by positivity
   refine ⟨_, hR0, fun w Dw Y f s hP hs h0 hst t ht => ?_⟩
   have h0T : (0 : ℝ) ∈ Icc 0 T := ⟨le_rfl, hT.le⟩
   have main {m : ℝ} (hm : 0 < m) : Integrable (fun x => L4.P0 m (w t x)) (om D) ∧
-      ∫ x, L4.P0 m (w t x) ∂om D ≤ a + C * (T * (a * Real.exp (C * T))) := by
+      ∫ x, L4.P0 m (w t x) ∂om D ≤ (a + C * T) * Real.exp (C * T) := by
     have hci {r : ℝ} (hr : r ∈ Icc 0 T) := hP.chain (L4.d0 m) (L4.d1 hm) (L4.P2_cont m)
       (L4.P2_le hm) (η := fun _ => 1) contDiff_const le_rfl hr.1 hr.2
     have hi {r : ℝ} (hr : r ∈ Icc 0 T) : Integrable (fun x => L4.P0 m (w r x)) (om D) := by
       simpa only [one_mul] using (hci hr).2.2.1
-    refine ⟨hi ht, ?_⟩
-    have hg := L4.gron (z := fun r => 1 + ∫ x, L4.P0 m (w r x) ∂om D)
-      (g := CR D w Dw Y f (fun _ => 1) (L4.P1 m) (L4.P2 m)) hT ha0 hC0
-      (fun r => add_nonneg zero_le_one (integral_nonneg fun x => L4.P0_nonneg hm _)) ?_
-      (hci ⟨hT.le, le_rfl⟩).1 (fun r hr => ?_) ?_ t ht
-    · exact (le_add_of_nonneg_left zero_le_one).trans hg
-    · refine add_le_add_right (integral_mono_ae (hi h0T) (integrable_const _) ?_) 1
+    refine ⟨hi ht, gronwall_deriv (y := fun r => ∫ x, L4.P0 m (w r x) ∂om D) hC0 ?_ ha0
+      (fun r _ => integral_nonneg fun x => L4.P0_nonneg hm _)
+      ((integrableOn_congr_set_ae Ioc_ae_eq_Icc).mp (hci ⟨hT.le, le_rfl⟩).1) (fun r hr => ?_) ?_
+      t ht⟩
+    · refine integral_mono_ae (hi h0T) (integrable_const _) ?_
       filter_upwards [h0] with x hx
       exact (L4.up hm _).trans (pow_le_pow_left₀ (abs_nonneg _) hx 4)
-    · have h1 := (hci hr).2.2.2
-      simp only [one_mul] at h1
-      rw [← h1]
-      ring
+    · simpa only [one_mul] using (hci hr).2.2.2
     · filter_upwards [hP.h1, ae_all_iff.mpr fun i => slice_memLp (hP.hY i), slice_memLp hP.hf, hs,
         hst, ae_restrict_mem measurableSet_Ioo] with r h1 h2 h3 h4 h5 h6
       have h7 := hC m (w r) (fun i => Dw i r) (fun i => Y i r) (f r) (s r) hm h1 h2 h3 h4.1 h4.2
@@ -6518,10 +6434,6 @@ private noncomputable def lev (D : C2Domain d) (T : ℝ) (w : ℝ → E d → �
 private lemma lev_nonneg (D : C2Domain d) (T : ℝ) (w : ℝ → E d → ℝ) (k : ℝ) : 0 ≤ lev D T w k :=
   integral_nonneg fun _ => n2_nonneg _
 
-private lemma Ioc_le {t : ℝ} (ht : t ≤ T) : volume.restrict (Ioc 0 t) ≤ tm T := by
-  rw [tm, restrict_Ioo_eq_restrict_Ioc]
-  exact Measure.restrict_mono_set _ (Ioc_subset_Ioc_right ht)
-
 /-- the structure conditions of `sup_bound` -/
 private structure Hyp (D : C2Domain d) (T lam B k₀ : ℝ) (w : ℝ → E d → ℝ)
     (Dw Y : Fin d → ℝ → E d → ℝ)
@@ -6543,7 +6455,7 @@ private lemma energy0 (D : C2Domain d) (hd : d = 2 ∨ d = 3) (T : ℝ) {lam B :
   obtain ⟨C, hC, hr⟩ := rate D hd hlam hB
   refine ⟨C, hC, fun w Dw Y f q g k₀ k h hk t ht => ?_⟩
   have hw := h.par.hw
-  have hle := Ioc_le (T := T) ht.2
+  have hle := Chain.ae_Ioc le_rfl ht.2
   have iy := n2_sq_integrable (pos_memLp hw k)
   have iP : Integrable (fun r => ∑ i, n2 (om D) (dpos w Dw k i r) ^ 2) (tm T) :=
     integrable_finsetSum _ fun i _ => n2_sq_integrable (dpos_memLp hw h.par.hDw k i)
@@ -6771,6 +6683,35 @@ private theorem sup_bound (D : C2Domain d) (hd : d = 2 ∨ d = 3) {T : ℝ} (hT 
   refine (Sup.lev_le hT hP.hw k₀).trans ((by linarith : _ ≤ 1 + T * √((om D).real univ)).trans
     (le_self_pow₀ (by linarith) (by norm_num)))
 
+/-- De Giorgi's global bound from above and below, for `d = 2` or `d = 3`, `T > 0` and `lam > 0`: a
+solution `w` (in the sense of `Par`) is bounded almost everywhere by a constant that depends only on
+`D`, `T`, `lam`, `B` and `Φ0` if `|w(0)| ≤ Φ0`, `lam ∑ᵢ (Dw i)² - q ≤ ∑ᵢ Y i * Dw i`, `f ≤ g` where
+`w > 0` and `-f ≤ g` where `w < 0`, all almost everywhere, and the `L²(Ω)` norms of `q` and `g` are
+at most `B` at almost every time -/
+private theorem sup_bound_abs (D : C2Domain d) (hd : d = 2 ∨ d = 3) {T : ℝ} (hT : 0 < T)
+    {lam B : ℝ} (hlam : 0 < lam) (Φ0 : ℝ) :
+    ∃ K : ℝ, ∀ (w : ℝ → E d → ℝ) (Dw Y : Fin d → ℝ → E d → ℝ) (f q g : ℝ → E d → ℝ),
+      Par D T w Dw Y f → (∀ᵐ x ∂om D, |w 0 x| ≤ Φ0) →
+      (∀ᵐ t ∂tm T, MemLp (q t) 2 (om D) ∧ n2 (om D) (q t) ≤ B ∧ MemLp (g t) 2 (om D) ∧
+        n2 (om D) (g t) ≤ B) →
+      (∀ᵐ t ∂tm T, ∀ᵐ x ∂om D, lam * ∑ i, Dw i t x ^ 2 - q t x ≤ ∑ i, Y i t x * Dw i t x ∧
+        (0 < w t x → f t x ≤ g t x) ∧ (w t x < 0 → -f t x ≤ g t x)) →
+      ∀ᵐ z ∂Qm D T, |w z.1 z.2| ≤ K := by
+  obtain ⟨K, hK⟩ := sup_bound D hd hT (B := B) (k₀ := max Φ0 0) hlam
+  refine ⟨K, fun w Dw Y f q g hP h0 hq hst => ?_⟩
+  have hup := hK w Dw Y f q g hP (h0.mono fun x hx => (le_abs_self _).trans
+    (hx.trans (le_max_left _ _))) hq (hst.mono fun t ht => ht.mono fun x hx hk =>
+      ⟨hx.1, hx.2.1 ((le_max_right _ _).trans_lt hk)⟩)
+  have hlo : ∀ᵐ z ∂Qm D T, -1 * w z.1 z.2 + 0 ≤ K := by
+    refine hK _ _ _ _ q g (hP.affine (-1) 0) (h0.mono fun x hx => ?_) hq
+      (hst.mono fun t ht => ht.mono fun x hx hk => ⟨?_, ?_⟩)
+    · linarith [neg_abs_le (w 0 x), le_max_left Φ0 0]
+    · simpa only [neg_one_mul, neg_sq, neg_mul_neg] using hx.1
+    · rw [neg_one_mul]
+      exact hx.2.2 (by linarith [(le_max_right Φ0 0).trans_lt hk])
+  filter_upwards [hup, hlo] with z h1 h2
+  exact abs_le.mpr ⟨by linarith, h1⟩
+
 end Reg
 
 end
@@ -6977,38 +6918,6 @@ private lemma pt (d : ℕ) {A B C₁ C₂ c₀ c₂ c₃ U : ℝ} (c₁ c₄ : �
   refine le_trans (le_of_eq ?_) (add_le_add (add_le_add f1 f2) f3)
   ring
 
-/-- Grönwall's inequality for a function with a one-sided bound of its derivative -/
-private lemma gron {T C a : ℝ} {y G : ℝ → ℝ} (hC : 0 ≤ C) (h0 : y 0 ≤ a) (ha : 0 ≤ a)
-    (hy : ∀ t ∈ Icc 0 T, 0 ≤ y t) (hG : IntegrableOn G (Icc 0 T))
-    (he : ∀ t ∈ Icc 0 T, y t - y 0 = ∫ r in Ioc 0 t, G r)
-    (hb : ∀ᵐ r ∂tm T, G r ≤ C * (1 + y r)) :
-    ∀ t ∈ Icc 0 T, y t ≤ (a + C * T) * Real.exp (C * T) := by
-  intro t₀ ht₀
-  have hT : 0 ≤ T := ht₀.1.trans ht₀.2
-  have hcont : ContinuousOn y (Icc 0 T) :=
-    ((intervalIntegral.continuousOn_primitive hG).add_const (y 0)).congr fun t ht => by
-      have := he t ht
-      linarith
-  have hyI : IntegrableOn y (Icc 0 T) := hcont.integrableOn_compact isCompact_Icc
-  rw [tm, restrict_Ioo_eq_restrict_Icc] at hb
-  have key := MathlibExt.Analysis.ODE.le_mul_exp_of_le_add_integral (u := y) (a := a + C * T)
-    (T := T) hC hyI hy (fun t ht => by
-      have hsub : Ioc 0 t ⊆ Icc 0 T := Ioc_subset_Icc_self.trans (Icc_subset_Icc_right ht.2)
-      have hyt : IntegrableOn y (Ioc 0 t) := hyI.mono_set hsub
-      have h1i : IntegrableOn (fun _ : ℝ => (1 : ℝ)) (Ioc 0 t) := by simp
-      have h1 : ∫ r in Ioc 0 t, G r ≤ ∫ r in Ioc 0 t, C * (1 + y r) :=
-        integral_mono_ae (hG.mono_set hsub) ((h1i.add hyt).const_mul C)
-          (ae_restrict_of_ae_restrict_of_subset hsub hb)
-      rw [integral_const_mul, integral_add h1i hyt, ← he t ht] at h1
-      have h2 : ∫ _ in Ioc 0 t, (1 : ℝ) = t := by simp [ht.1]
-      rw [h2] at h1
-      rw [intervalIntegral.integral_of_le ht.1]
-      have h3 := mul_le_mul_of_nonneg_left ht.2 hC
-      linarith) t₀ ht₀
-  refine key.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) ?_)
-  · exact mul_le_mul_of_nonneg_left ht₀.2 hC
-  · exact add_nonneg ha (mul_nonneg hC hT)
-
 variable {D : C2Domain d}
 
 /-- the density of the energy identity without a weight -/
@@ -7062,12 +6971,6 @@ private lemma slice_le {k : E d → E d → ℝ} {Ck C cE : ℝ} (hk : Schur D k
   have h10 := mul_le_mul_of_nonneg_left h7 hC
   rw [mul_assoc]
   linarith
-
-/-- a continuous function of a bounded function is bounded -/
-private lemma comp_bdd {g : ℝ → ℝ} (hg : Continuous g) {p : E d → ℝ} {M : ℝ}
-    (hM : ∀ᵐ x ∂om D, |p x| ≤ M) : ∃ C, ∀ᵐ x ∂om D, |g (p x)| ≤ C := by
-  obtain ⟨C, hC⟩ := (isCompact_Icc (a := -M) (b := M)).exists_bound_of_continuousOn hg.continuousOn
-  exact ⟨C, hM.mono fun x hx => hC _ (abs_le.mp hx)⟩
 
 end En
 
@@ -7150,7 +7053,7 @@ private theorem energy_bound (M : Model d) (D : C2Domain d) {c₀ C₂ C₁ Ck U
     rwa [integral_const, smul_eq_mul] at b1
   have hGi := (integrableOn_Icc_iff_integrableOn_Ioc (μ := volume)).mpr
     ((cφ M.T hTT).1.add (cσ M.T hTT).1)
-  have key := En.gron hC' hy0 ha (fun t _ => integral_nonneg (he0 t)) hGi (fun t ht => by
+  have key := gronwall_deriv hC' hy0 ha (fun t _ => integral_nonneg (he0 t)) hGi (fun t ht => by
     rw [hee t ht, hee 0 hT0]
     refine Eq.trans ?_ (integral_add (cφ t ht).1 (cσ t ht).1).symm
     rw [← (cφ t ht).2.2.2, ← (cσ t ht).2.2.2]
@@ -7160,8 +7063,8 @@ private theorem energy_bound (M : Model d) (D : C2Domain d) {c₀ C₂ C₁ Ck U
       ae_all_iff.mpr fun i => slice_memLp (hS.pφ.hDw i),
       ae_all_iff.mpr fun i => slice_memLp (hS.pσ.hDw i), ae_slice hM₁, ae_slice huv, hS.hμ,
       ae_restrict_mem measurableSet_Ioo] with r r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 r11
-    obtain ⟨B1, hB1⟩ := En.comp_bdd hg r8
-    obtain ⟨B2, hB2⟩ := En.comp_bdd hg2 r8
+    obtain ⟨B1, hB1⟩ := exists_ae_bound_comp r8 hg
+    obtain ⟨B2, hB2⟩ := exists_ae_bound_comp r8 hg2
     rw [Pi.add_apply, En.CR_one, En.CR_one]
     refine En.slice_le hk hC hcE r1 r2 r4 r3
       (MemLp.of_bound (hg.comp_aestronglyMeasurable r1.aestronglyMeasurable) B1 hB1) r5
@@ -7282,7 +7185,7 @@ private lemma w_sup (D : C2Domain d) (hd : d = 2 ∨ d = 3) {T : ℝ} (hT : 0 < 
   let c : ℝ := d * C₁ ^ 2 / lam
   let B₁ : ℝ := c * (√R + √(Ck ^ 4 * R))
   let B₂ : ℝ := C₁ * (√m + S + √(m + R) + √(m + Ck ^ 4 * R))
-  obtain ⟨K, hK⟩ := sup_bound D hd hT (B := max B₁ B₂) (k₀ := max Φ0 0) (half_pos hlam)
+  obtain ⟨K, hK⟩ := sup_bound_abs D hd hT (B := max B₁ B₂) (half_pos hlam) Φ0
   refine ⟨K, fun w Dw Y f s hP hs h0 hst => ?_⟩
   have hw4 := hR w Dw Y f s hP hs h0 hst
   let q : ℝ → E d → ℝ := fun t x => c * (w t x ^ 2 + Kop D k (w t) x ^ 2)
@@ -7325,48 +7228,11 @@ private lemma w_sup (D : C2Domain d) (hd : d = 2 ∨ d = 3) {T : ℝ} (hT : 0 < 
       change _ ≤ n2 (om D) (fun x => 1 + |s t x|) + _ at m2
       change _ ≤ n2 (om D) (fun x => 1 + |s t x| + |w t x|) + _ at m3
       linarith
-  have hup : ∀ᵐ z ∂Qm D T, w z.1 z.2 ≤ K := by
-    refine hK w Dw Y f q g hP (h0.mono fun x hx => (le_abs_self _).trans
-      (hx.trans (le_max_left _ _))) hq ?_
-    filter_upwards [hst] with t ht
-    filter_upwards [ht] with x hx hk0
-    have hpos : 0 < w t x := (le_max_right _ _).trans_lt hk0
-    refine ⟨?_, ?_⟩
-    · have := coer hlam hx.1
-      rwa [sq_abs] at this
-    · have := hx.2
-      rw [show |w t x| = w t x from abs_of_pos hpos] at this
-      have h7 := le_of_mul_le_mul_right this hpos
-      change f t x ≤ C₁ * (1 + |s t x| + |w t x| + Kop D k (w t) x)
-      rwa [abs_of_pos hpos]
-  have hlo : ∀ᵐ z ∂Qm D T, -1 * w z.1 z.2 + 0 ≤ K := by
-    refine hK _ _ _ _ q g (hP.affine (-1) 0) (h0.mono fun x hx => ?_) hq ?_
-    · have := (neg_abs_le (w 0 x))
-      have := le_max_left Φ0 0
-      linarith
-    filter_upwards [hst] with t ht
-    filter_upwards [ht] with x hx hk0
-    have hneg : w t x < 0 := by
-      have := (le_max_right Φ0 0).trans_lt hk0
-      linarith
-    refine ⟨?_, ?_⟩
-    · have := coer hlam hx.1
-      rw [sq_abs] at this
-      have e1 : ∑ i, (-1 * Dw i t x) ^ 2 = ∑ i, Dw i t x ^ 2 :=
-        Finset.sum_congr rfl fun i _ => by ring
-      have e2 : ∑ i, -1 * Y i t x * (-1 * Dw i t x) = ∑ i, Y i t x * Dw i t x :=
-        Finset.sum_congr rfl fun i _ => by ring
-      rw [e1, e2]
-      exact this
-    · have h7 := hx.2
-      rw [show |w t x| = -w t x from abs_of_neg hneg] at h7
-      have h8 : -1 * f t x * -w t x ≤ C₁ * (1 + |s t x| + -w t x + Kop D k (w t) x) * -w t x := by
-        linarith
-      have h9 := le_of_mul_le_mul_right h8 (by linarith)
-      change -1 * f t x ≤ C₁ * (1 + |s t x| + |w t x| + Kop D k (w t) x)
-      rwa [abs_of_neg hneg]
-  filter_upwards [hup, hlo] with z h1 h2
-  exact abs_le.mpr ⟨by linarith, h1⟩
+  refine hK w Dw Y f q g hP h0 hq (hst.mono fun t ht => ht.mono fun x hx =>
+    ⟨by simpa only [sq_abs] using coer hlam hx.1, fun h => ?_, fun h => ?_⟩)
+  · exact le_of_mul_le_mul_right (hx.2.trans_eq (congrArg (g t x * ·) (abs_of_pos h))) h
+  · refine le_of_mul_le_mul_right ?_ (neg_pos.2 h)
+    exact (neg_mul_neg _ _).trans_le (hx.2.trans_eq (congrArg (g t x * ·) (abs_of_neg h)))
 
 /-- the derivative of a uniformly convex function is monotone -/
 private lemma mono_mul {F : ℝ → ℝ} (hF : ContDiff ℝ 2 F) {A b c₀ : ℝ} (hc : 0 < c₀)
@@ -7545,37 +7411,13 @@ private lemma sig_sup (D : C2Domain d) (hd : d = 2 ∨ d = 3) {T : ℝ} (hT : 0 
       Par D T w Dw Dw f → (∀ᵐ x ∂om D, |w 0 x| ≤ Φ0) →
       (∀ᵐ t ∂tm T, ∀ᵐ x ∂om D, (0 < w t x → f t x ≤ G) ∧ (w t x < 0 → -G ≤ f t x)) →
       ∀ᵐ z ∂Qm D T, |w z.1 z.2| ≤ K := by
-  obtain ⟨K, hK⟩ := sup_bound D hd hT (B := |G| * √((om D).real univ)) (k₀ := max Φ0 0) one_pos
-  refine ⟨K, fun w Dw f hP h0 hf => ?_⟩
-  have hB : ∀ᵐ t ∂tm T, MemLp (fun _ : E d => (0 : ℝ)) 2 (om D) ∧
-      n2 (om D) (fun _ : E d => (0 : ℝ)) ≤ |G| * √((om D).real univ) ∧
-      MemLp (fun _ : E d => G) 2 (om D) ∧
-      n2 (om D) (fun _ : E d => G) ≤ |G| * √((om D).real univ) := by
-    refine .of_forall fun t => ⟨memLp_const _, ?_, memLp_const _, (n2_const G).le⟩
-    rw [n2_zero]
-    positivity
-  have hup : ∀ᵐ z ∂Qm D T, w z.1 z.2 ≤ K := by
-    refine hK w Dw Dw f _ _ hP (h0.mono fun x hx => (le_abs_self _).trans
-      (hx.trans (le_max_left _ _))) hB ?_
-    filter_upwards [hf] with t ht
-    filter_upwards [ht] with x hx hk0
-    refine ⟨le_of_eq ?_, hx.1 ((le_max_right _ _).trans_lt hk0)⟩
-    rw [one_mul, sub_zero]
-    exact Finset.sum_congr rfl fun i _ => sq _
-  have hlo : ∀ᵐ z ∂Qm D T, -1 * w z.1 z.2 + 0 ≤ K := by
-    refine hK _ _ _ _ _ _ (hP.affine (-1) 0) (h0.mono fun x hx => ?_) hB ?_
-    · have := neg_abs_le (w 0 x)
-      have := le_max_left Φ0 0
-      linarith
-    filter_upwards [hf] with t ht
-    filter_upwards [ht] with x hx hk0
-    refine ⟨le_of_eq ?_, ?_⟩
-    · rw [one_mul, sub_zero]
-      exact Finset.sum_congr rfl fun i _ => sq _
-    · have h1 := hx.2 (by linarith [(le_max_right Φ0 0).trans_lt hk0])
-      linarith
-  filter_upwards [hup, hlo] with z h1 h2
-  exact abs_le.mpr ⟨by linarith, h1⟩
+  obtain ⟨K, hK⟩ := sup_bound_abs D hd hT (B := |G| * √((om D).real univ)) one_pos Φ0
+  refine ⟨K, fun w Dw f hP h0 hf => hK w Dw Dw f (fun _ _ => 0) (fun _ _ => G) hP h0
+    (.of_forall fun t => ⟨memLp_const _, n2_zero.trans_le (by positivity), memLp_const _,
+      (n2_const G).le⟩)
+    (hf.mono fun t ht => ht.mono fun x hx => ⟨le_of_eq ?_, hx.1, fun h => neg_le.1 (hx.2 h)⟩)⟩
+  rw [one_mul, sub_zero]
+  exact Finset.sum_congr rfl fun i _ => sq _
 
 /-- both unknowns are bounded by the data alone, and so is the chemical potential on almost every
 time slice (`Sol` does not make `μ` jointly measurable, so there is no bound on the cylinder) -/
@@ -7794,14 +7636,6 @@ private lemma young_sum {ι : Type*} [Fintype ι] {lam Lam a e G P1 P2 F β Q : 
   have h3 := sq_nonneg G
   linarith
 
-/-- a continuous function of an a.e. bounded function is a.e. bounded -/
-private lemma comp_bdd {α : Type*} [MeasurableSpace α] {μ : Measure α} {v : α → ℝ} {M : ℝ}
-    (h : ∀ᵐ x ∂μ, |v x| ≤ M) {g : ℝ → ℝ} (hg : Continuous g) :
-    ∃ C, ∀ᵐ x ∂μ, |g (v x)| ≤ C := by
-  obtain ⟨C, hC⟩ := (isCompact_Icc (a := -M) (b := M)).exists_bound_of_continuousOn
-    hg.continuousOn
-  exact ⟨C, h.mono fun x hx => hC _ (abs_le.mp hx)⟩
-
 /-- the partial derivatives of a square -/
 private lemma pd_sq {η : E d → ℝ} (hη : ContDiff ℝ 1 η) (i : Fin d) (x : E d) :
     partialDeriv i (fun y => η y ^ 2) x = 2 * η x * partialDeriv i η x := by
@@ -7825,8 +7659,8 @@ private lemma slice {D : C2Domain d} {lam Lam β Q G M : ℝ} (hlam : 0 < lam) {
         lam / 4 * ∫ x, η x ^ 2 * ∑ i, (Φ1 (w x) * p i x) ^ 2 ∂om D ≤
       (d * (4 * Lam ^ 2 / lam + 1 + 1 / lam) + 1) * (G ^ 2 + Q) * (om D).real U := by
   have c1 : Continuous Φ1 := continuous_iff_continuousAt.mpr fun s => (hΦ.d2 s).continuousAt
-  obtain ⟨C1, hC1⟩ := comp_bdd hM c1
-  obtain ⟨C2, hC2⟩ := comp_bdd hM hΦ.c2
+  obtain ⟨C1, hC1⟩ := exists_ae_bound_comp hM c1
+  obtain ⟨C2, hC2⟩ := exists_ae_bound_comp hM hΦ.c2
   have m1 : AEStronglyMeasurable (fun x => Φ1 (w x)) (om D) := c1.comp_aestronglyMeasurable hw
   have m2 : AEStronglyMeasurable (fun x => Φ2 (w x)) (om D) :=
     hΦ.c2.comp_aestronglyMeasurable hw
@@ -7895,7 +7729,7 @@ private theorem cac1 (D : C2Domain d) {lam Lam : ℝ} (hlam : 0 < lam) (hLam : l
   have c1 : Continuous Φ1 := continuous_iff_continuousAt.mpr fun a => (hΦ.d2 a).continuousAt
   have hJ : IntegrableOn (fun r => ∫ x, η x ^ 2 * ∑ i, (Φ1 (w r x) * Dw i r x) ^ 2 ∂om D)
       (Ioc s t) := by
-    obtain ⟨C1, hC1⟩ := Cac1.comp_bdd hM c1
+    obtain ⟨C1, hC1⟩ := exists_ae_bound_comp hM c1
     have h : Integrable (fun z : ℝ × E d => η z.2 ^ 2 *
         ∑ i, (Φ1 (w z.1 z.2) * Dw i z.1 z.2) ^ 2) (Qm D T) := by
       refine (integrable_finsetSum _ fun i _ => (memLp_mul_bdd
@@ -7946,36 +7780,10 @@ variable {d : ℕ}
 
 namespace Cac3
 
-/-- the derivative of a power of the positive part -/
-private lemma hasDerivAt_pos_pow (n : ℕ) (y : ℝ) :
-    HasDerivAt (fun y : ℝ => max y 0 ^ (n + 2)) (((n + 2 : ℕ) : ℝ) * max y 0 ^ (n + 1)) y := by
-  rcases lt_trichotomy y 0 with h | h | h
-  · rw [max_eq_right h.le, zero_pow n.succ_ne_zero, mul_zero]
-    refine (hasDerivAt_const y (0 : ℝ)).congr_of_eventuallyEq ?_
-    filter_upwards [Iio_mem_nhds h] with a ha
-    simp [max_eq_right (mem_Iio.mp ha).le]
-  · subst h
-    rw [max_self, zero_pow n.succ_ne_zero, mul_zero, ← hasDerivWithinAt_univ,
-      ← Iic_union_Ici (a := (0 : ℝ))]
-    refine HasDerivWithinAt.union ?_ ?_
-    · refine (hasDerivWithinAt_const (0 : ℝ) _ (0 : ℝ)).congr (fun a ha => ?_) (by simp)
-      have ha' : a ≤ 0 := ha
-      simp [max_eq_right ha']
-    · have h1 := (hasDerivAt_pow (n + 2) (0 : ℝ)).hasDerivWithinAt (s := Ici 0)
-      simp only [Nat.add_one_sub_one, ne_eq, Nat.add_eq_zero_iff, one_ne_zero, and_false,
-        not_false_eq_true, zero_pow, mul_zero] at h1
-      refine h1.congr (fun a ha => ?_) (by simp)
-      have ha' : 0 ≤ a := ha
-      simp [max_eq_left ha']
-  · rw [max_eq_left h.le]
-    refine (hasDerivAt_pow (n + 2) y).congr_of_eventuallyEq ?_
-    filter_upwards [Ioi_mem_nhds h] with a ha
-    simp [max_eq_left (mem_Ioi.mp ha).le]
-
 /-- the cube of the truncation has the expected first derivative -/
 private lemma cube_d1 {Φ Φ1 : ℝ → ℝ} (h : ∀ s, HasDerivAt Φ (Φ1 s) s) (k s : ℝ) :
     HasDerivAt (fun a => max (Φ a - k) 0 ^ 3) (3 * max (Φ s - k) 0 ^ 2 * Φ1 s) s := by
-  have h1 := (hasDerivAt_pos_pow 1 (Φ s - k)).comp s ((h s).sub_const k)
+  have h1 := (L4.hasDerivAt_pos 1 (Φ s - k)).comp s ((h s).sub_const k)
   norm_num at h1
   exact h1
 
@@ -7984,7 +7792,7 @@ private lemma cube_d2 {Φ Φ1 Φ2 : ℝ → ℝ} (h : ∀ s, HasDerivAt Φ (Φ1 
     (h' : ∀ s, HasDerivAt Φ1 (Φ2 s) s) (k s : ℝ) :
     HasDerivAt (fun a => 3 * max (Φ a - k) 0 ^ 2 * Φ1 a)
       (6 * max (Φ s - k) 0 * Φ1 s ^ 2 + 3 * max (Φ s - k) 0 ^ 2 * Φ2 s) s := by
-  have h1 := (hasDerivAt_pos_pow 0 (Φ s - k)).comp s ((h s).sub_const k)
+  have h1 := (L4.hasDerivAt_pos 0 (Φ s - k)).comp s ((h s).sub_const k)
   norm_num at h1
   refine ((h1.const_mul 3).mul (h' s)).congr_deriv ?_
   simp only [comp_apply]
@@ -8108,11 +7916,8 @@ private lemma pointwise {lam Lam α β Q G η z a a' g : ℝ} {p e y : Fin d →
 /-- a continuous function of a bounded function is bounded and measurable -/
 private lemma comp_bdd {α : Type*} [MeasurableSpace α] {μ : Measure α} {w : α → ℝ} {M : ℝ}
     (hw : AEStronglyMeasurable w μ) (hM : ∀ᵐ z ∂μ, |w z| ≤ M) {g : ℝ → ℝ} (hg : Continuous g) :
-    AEStronglyMeasurable (fun z => g (w z)) μ ∧ ∃ C, ∀ᵐ z ∂μ, |g (w z)| ≤ C := by
-  refine ⟨hg.comp_aestronglyMeasurable hw, ?_⟩
-  obtain ⟨C, hC⟩ := (isCompact_Icc (a := -M) (b := M)).exists_bound_of_continuousOn
-    hg.continuousOn
-  exact ⟨C, hM.mono fun z hz => hC _ (abs_le.mp hz)⟩
+    AEStronglyMeasurable (fun z => g (w z)) μ ∧ ∃ C, ∀ᵐ z ∂μ, |g (w z)| ≤ C :=
+  ⟨hg.comp_aestronglyMeasurable hw, exists_ae_bound_comp hM hg⟩
 
 /-- integrals over slices of an integrable function are integrable in time -/
 private lemma slice_int {D : C2Domain d} {s t T : ℝ} (hs : 0 ≤ s) (ht : t ≤ T) {F : ℝ × E d → ℝ}
@@ -8137,10 +7942,7 @@ private lemma slice_le {D : C2Domain d} {F1 A B : E d → ℝ} {F2 : Fin d → E
 /-- the partial derivatives of a square -/
 private lemma pd_sq {η : E d → ℝ} (hη : ContDiff ℝ 1 η) (i : Fin d) (x : E d) :
     partialDeriv i (fun y => η y ^ 2) x = 2 * (η x * partialDeriv i η x) := by
-  have h := pd_mul hη hη i x
-  simp only [← sq] at h
-  rw [h]
-  ring
+  rw [Cac1.pd_sq hη, mul_assoc]
 
 /-- the space-time functions in Caccioppoli's inequality are integrable -/
 private lemma integrable_terms {D : C2Domain d} {T M G k : ℝ} {w : ℝ → E d → ℝ}
@@ -8301,9 +8103,8 @@ private lemma int_comp {α : Type*} [MeasurableSpace α] {μ : Measure α} [IsFi
     {u : α → ℝ}
     (hu : AEStronglyMeasurable u μ) {M : ℝ} (hM : ∀ᵐ x ∂μ, |u x| ≤ M) {g : ℝ → ℝ}
     (hg : Continuous g) : Integrable (fun x => g (u x)) μ := by
-  obtain ⟨K, hK⟩ := (isCompact_Icc (a := -M) (b := M)).exists_bound_of_continuousOn hg.continuousOn
-  exact Integrable.of_bound (hg.comp_aestronglyMeasurable hu) K
-    (hM.mono fun x hx => hK _ (abs_le.mp hx))
+  obtain ⟨K, hK⟩ := exists_ae_bound_comp hM hg
+  exact Integrable.of_bound (hg.comp_aestronglyMeasurable hu) K hK
 
 private lemma int_mul_comp (D : C2Domain d) {u : E d → ℝ} (hu : AEStronglyMeasurable u (om D))
     {M : ℝ}
@@ -9316,19 +9117,6 @@ private lemma ell_affine {D : C2Domain d} {T : ℝ} {w : ℝ → E d → ℝ} {D
     gcongr
     exact h4 i
 
-/-- two-sided bounds on a cylinder hold on every time slice -/
-private lemma slice01 {D : C2Domain d} {T : ℝ} {w : ℝ → E d → ℝ} {Dw Y : Fin d → ℝ → E d → ℝ}
-    {f : ℝ → E d → ℝ} (hP : Par D T w Dw Y f) {U : Set (E d)} (hU : MeasurableSet U) {a b : ℝ}
-    (ha : 0 ≤ a) (hab : a < b) (hb : b ≤ T)
-    (h : ∀ᵐ z ∂Qm D T, z.1 ∈ Ioo a b → z.2 ∈ U → 0 ≤ w z.1 z.2 ∧ w z.1 z.2 ≤ 1) :
-    ∀ t ∈ Icc a b, ∀ᵐ x ∂om D, x ∈ U → w t x ∈ Icc (0 : ℝ) 1 := by
-  intro t ht
-  have h1 := hP.le_slice hU ha hab hb (h.mono fun z hz h1 h2 => (hz h1 h2).2) t ht
-  have h2 := (hP.affine (-1) 0).le_slice hU ha hab hb (M := 0)
-    (h.mono fun z hz h1 h2 => by have := (hz h1 h2).1; linarith) t ht
-  filter_upwards [h1, h2] with x h3 h4 hx
-  exact ⟨by linarith [h4 hx], h3 hx⟩
-
 /-- the energy of `Φ(w)` on a cylinder, by Caccioppoli's inequality -/
 private lemma energy {D : C2Domain d} {w : ℝ → E d → ℝ} {Φ Φ1 Φ2 : ℝ → ℝ} {β Q ℓ : ℝ}
     (hL : LogLike Φ Φ1 Φ2 β Q) (hℓ : ∀ s ∈ Icc (0 : ℝ) 1, Φ s ≤ ℓ)
@@ -9579,7 +9367,8 @@ private lemma lower (D : C2Domain d) (hd : 0 < d) {lam Lam : ℝ} (hlam : 0 < la
   have h01' : ∀ a ρ, t₀ - 4 * r ^ 2 ≤ a → ρ ≤ 2 * κ * r → ∀ᵐ z ∂Qm D T,
       z.1 ∈ Ioo a t₀ → z.2 ∈ ball x₀ ρ → 0 ≤ w z.1 z.2 ∧ w z.1 z.2 ≤ 1 := fun a ρ ha hρ =>
     h01.mono fun z hz h1 h2 => hz ⟨Ioo_subset_Ioo_left ha h1, ball_subset_ball hρ h2⟩
-  have hsl := slice01 hw.par measurableSet_ball ht0 (by linarith) htT (h01' _ _ le_rfl le_rfl)
+  have hsl := Spread.slice_mem hw.par measurableSet_ball ht0 (by linarith) htT
+    (h01' _ _ le_rfl le_rfl)
   have hsp := hspread T w Dw Y f β hw hβ x₀ hx₀ r (t₀ - 4 * r ^ 2) hr
     (hrr.trans (min_le_left _ _)) ht0 (by linarith) (by linarith)
     ((h01' _ _ le_rfl hκr).mono fun z hz hzc =>
@@ -9868,20 +9657,15 @@ namespace Camp
 /-- almost every point of `(0, T) × Ω` lies in `(0, T) × Ω` -/
 private theorem ae_mem (D : C2Domain d) (T : ℝ) :
     ∀ᵐ z ∂Qm D T, z ∈ Ioo 0 T ×ˢ D.carrier := by
-  have hD : IsOpen D.carrier := by
-    rw [D.carrier_eq]
-    exact isOpen_lt D.contDiff_ρ.continuous continuous_const
   rw [Qm, tm, om, Measure.prod_restrict]
-  exact ae_restrict_mem (measurableSet_Ioo.prod hD.measurableSet)
+  exact ae_restrict_mem (measurableSet_Ioo.prod D.isOpen.measurableSet)
 
 /-- a property that holds almost everywhere holds at some point of each cylinder whose top centre
 lies in `(0, T] × Ω̄` -/
 private theorem exists_mem (D : C2Domain d) {T t₀ ρ : ℝ} {x₀ : E d} (h0 : 0 < t₀) (hT : t₀ ≤ T)
     (hx : x₀ ∈ closure D.carrier) (hρ : 0 < ρ) {p : ℝ × E d → Prop} (hp : ∀ᵐ z ∂Qm D T, p z) :
     ∃ z ∈ Cy (t₀ - ρ ^ 2) t₀ x₀ ρ, p z := by
-  have hD : IsOpen D.carrier := by
-    rw [D.carrier_eq]
-    exact isOpen_lt D.contDiff_ρ.continuous continuous_const
+  have hD := D.isOpen
   obtain ⟨x, hxD, hxd⟩ := Metric.mem_closure_iff.1 hx ρ hρ
   obtain ⟨τ, h1, h2⟩ := exists_between
     (show max (t₀ - ρ ^ 2) 0 < t₀ from max_lt (by linarith [pow_pos hρ 2]) h0)
@@ -9992,9 +9776,7 @@ private theorem ae_eq (D : C2Domain d) {T δ C C' e : ℝ} (he : 0 < e)
     (hb : ∀ t ∈ Icc δ T, ∀ s ∈ Icc δ T, ∀ x ∈ closure D.carrier, ∀ y ∈ closure D.carrier,
       |b t x - b s y| ≤ C' * (‖x - y‖ ^ e + |t - s| ^ (e / 2))) :
     ∀ᵐ z ∂Qm D T, δ ≤ z.1 → b z.1 z.2 = w z.1 z.2 := by
-  have hD : IsOpen D.carrier := by
-    rw [D.carrier_eq]
-    exact isOpen_lt D.contDiff_ρ.continuous continuous_const
+  have hD := D.isOpen
   have hm : ∀ m : ℕ, (0 : ℝ) < 1 / ((m : ℝ) + 1) := fun m => Nat.one_div_pos_of_nat
   have hall : ∀ᵐ z ∂Qm D T, ∀ (q : ℚ) (n m : ℕ), (q : ℝ) ∈ Icc δ T →
       TopologicalSpace.denseSeq (E d) n ∈ closure D.carrier →
