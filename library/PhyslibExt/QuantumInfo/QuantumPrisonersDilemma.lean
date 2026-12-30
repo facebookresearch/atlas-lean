@@ -88,43 +88,13 @@ private def defect : M B :=
 private def E :=
   defect ⊗ₖ defect
 
-/-- Computational ordering $00,01,10,11$. -/
-private def ix (x : K) : Fin 4 :=
-  if x.1 = 0 then (if x.2 = 0 then 0 else 1) else (if x.2 = 0 then 2 else 3)
+/-- The two-qubit generator squares to the identity. -/
+private lemma E_mul_self : E * E = 1 := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [E, defect, ← mul_kronecker_mul]
 
-/-- Unnormalized eigenbasis of the two-qubit generator. -/
-private def T : M K :=
-  .of fun x y ↦ !![1, 0, 0, 1; 0, 1, 1, 0; 0, -1, 1, 0; 1, 0, 0, -1] (ix x) (ix y)
-
-/-- The same change of basis as an invertible matrix. -/
-private def V : (M K)ˣ where
-  val := T
-  inv := (1 / 2 : ℂ) • Tᵀ
-  val_inv := by
-    ext ⟨a, b⟩ ⟨c, e⟩
-    fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases e <;>
-      norm_num [T, ix, Matrix.mul_apply, Matrix.one_apply, Fintype.sum_prod_type,
-        Fin.sum_univ_two, Function.swap]
-  inv_val := by
-    ext ⟨a, b⟩ ⟨c, e⟩
-    fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases e <;>
-      norm_num [T, ix, Matrix.mul_apply, Matrix.one_apply, Fintype.sum_prod_type,
-        Fin.sum_univ_two, Function.swap]
-
-/-- Two equal diagonal entries of each of the two spectral values. -/
-private def eig (a b : ℂ) (x : K) :=
-  if x.1 = 0 then a else b
-
-private lemma spect (z w : ℂ) :
-    (V : M K) * Matrix.diagonal (eig z w) * (↑V⁻¹ : M K) =
-      ((z + w) / 2) • 1 + ((z - w) / 2) • E :=
-  by
-  ext ⟨a, b⟩ ⟨c, e⟩
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases e <;>
-      norm_num [V, T, ix, E, defect, eig, Matrix.mul_apply, Matrix.one_apply,
-        Fintype.sum_prod_type, Fin.sum_univ_two, Matrix.diagonal_apply,
-        Function.swap] <;>
-    ring
+/-- The two-qubit generator is Hermitian. -/
+private lemma E_conjTranspose : Eᴴ = E := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [E, defect]
 
 /-- Positive-sign trigonometric form, with a signed angle. -/
 private def gate (g : ℝ) : M K :=
@@ -134,28 +104,27 @@ private lemma euler (t : ℝ) :
     Complex.exp ((t : ℂ) * I) = (Real.cos t : ℂ) + (Real.sin t : ℂ) * I := by
   rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
 
+open scoped Matrix.Norms.Operator in
+/-- If $z,w\in\mathbb C$ and a two-qubit matrix $X$ satisfy $(zE)X=wX$ for the generator $E$,
+then $\exp(zE)X=e^wX$. -/
+private lemma exp_smul_E_mul {z w : ℂ} {X : M K} (h : (z • E) * X = w • X) :
+    NormedSpace.exp (z • E) * X = Complex.exp w • X := by
+  have hs : SemiconjBy X (algebraMap ℂ (M K) w) (z • E) := by
+    rw [SemiconjBy, h, ← Algebra.commutes, Algebra.smul_def]
+  have he := hs.exp_right.eq
+  rw [← NormedSpace.algebraMap_exp_comm, ← Complex.exp_eq_exp_ℂ, ← Algebra.commutes,
+    ← Algebra.smul_def] at he
+  exact he.symm
+
 private lemma gateExp (g : ℝ) : NormedSpace.exp ((((g / 2 : ℝ) : ℂ) * I) • E) = gate g := by
-  let z := ((g / 2 : ℝ) : ℂ) * I
-  have e : (V : M K) * Matrix.diagonal (eig z (-z)) * (↑V⁻¹ : M K) = z • E := by
-    rw [spect]; simp
-  change NormedSpace.exp (z • E) = _
-  rw [← e, Matrix.exp_units_conj, Matrix.exp_diagonal]
-  have he : NormedSpace.exp (eig z (-z)) = eig (Complex.exp z) (Complex.exp (-z)) := by
-    funext x
-    have h :=
-      NormedSpace.map_exp (Pi.evalRingHom (fun _ : K ↦ ℂ) x) (continuous_apply x)
-        (eig z (-z))
-    simp only [Pi.evalRingHom_apply, ← Complex.exp_eq_exp_ℂ] at h; rw [h]; unfold eig
-    split <;> rfl
-  rw [he, spect]; unfold gate
-  have zp := euler (g / 2)
-  have zm : Complex.exp (-z) = (Real.cos (g / 2) : ℂ) - (Real.sin (g / 2) : ℂ) * I := by
-    change Complex.exp (-(↑(g / 2 : ℝ) * I)) = _
-    rw [← neg_mul, ← Complex.ofReal_neg, euler, Real.cos_neg, Real.sin_neg,
-      Complex.ofReal_neg]
-    ring
-  change Complex.exp z = _ at zp; rw [zp, zm]
-  congr 1 <;> apply congrArg (fun a : ℂ ↦ a • _) <;> ring
+  have hp := exp_smul_E_mul (z := ((g / 2 : ℝ) : ℂ) * I) (w := ((g / 2 : ℝ) : ℂ) * I)
+    (X := 1 + E) (by rw [smul_mul_assoc, mul_add, E_mul_self, mul_one, add_comm])
+  have hm := exp_smul_E_mul (z := ((g / 2 : ℝ) : ℂ) * I) (w := ((-(g / 2) : ℝ) : ℂ) * I)
+    (X := 1 - E) (by
+      rw [smul_mul_assoc, mul_sub, E_mul_self, mul_one, Complex.ofReal_neg]; module)
+  rw [euler] at hp hm; rw [Real.cos_neg, Real.sin_neg, Complex.ofReal_neg] at hm
+  linear_combination (norm := skip) (1 / 2 : ℂ) • hp + (1 / 2 : ℂ) • hm
+  rw [gate, mul_add, mul_sub, mul_one]; module
 
 /-- Upper-left entry of a strategy matrix in Cartesian coordinates. -/
 private def z (θ φ : ℝ) : ℂ :=
@@ -239,16 +208,11 @@ private lemma unitU (a u : ℝ) :
     nlinarith only [eq]
 
 private lemma unitJ (g : ℝ) : (gate g)ᴴ * gate g = 1 ∧ gate g * (gate g)ᴴ = 1 := by
-  have eq := Real.cos_sq_add_sin_sq (g / 2); generalize hc : Real.cos (g / 2) = c at eq
-  generalize hs : Real.sin (g / 2) = s at eq
-  unfold gate; rw [hc, hs]
-  constructor <;> ext ⟨a, b⟩ ⟨u, v⟩ <;> fin_cases a <;> fin_cases b <;> fin_cases u <;>
-          fin_cases v <;>
-        apply Complex.ext <;>
-      norm_num [Matrix.mul_apply, Matrix.conjTranspose_apply, E, defect,
-        Matrix.one_apply, Fintype.sum_prod_type, Fin.sum_univ_two, Complex.star_def,
-        Complex.mul_re, Complex.mul_im] <;>
-    nlinarith only [eq]
+  have h : (gate g)ᴴ * gate g = 1 := by
+    rw [← gateExp, ← exp_conjTranspose, conjTranspose_smul, E_conjTranspose,
+      ← Matrix.exp_add_of_commute _ _ (((Commute.refl E).smul_left _).smul_right _), ← add_smul]
+    simp
+  exact ⟨h, mul_eq_one_comm.mp h⟩
 
 /-- Entangler bundled with its unitarity proof. -/
 private def jU (g : ℝ) : Matrix.unitaryGroup K ℂ :=
