@@ -19,9 +19,9 @@ import MathlibExt.Combinatorics.Enumerative.CompositionsOddParts
 
 A symmetric peak or valley has equal outer parts. For three-part compositions with a
 valley, indexing by the middle part gives a formula for the sum of the depths.
-For compositions of `n` with `k > 3` parts, the sum of the symmetric peak heights is
-computed by fixing the peak's position and three parts, then choosing the cuts of the
-remaining composition.
+For compositions of `n` with `k > 3` parts, a sum of weights over three consecutive parts
+`b, m, b` is computed by fixing their position and values, then choosing the cuts of the
+remaining composition. The sum of the symmetric peak heights is a special case.
 
 ## References
 
@@ -222,22 +222,6 @@ private theorem compositionFixedLength_card (s r : ℕ) (hs : 0 < s) (hr : 0 < r
     have := (mem_powersetCard.mp hS).2
     omega
 
-private def peakAt (l : List ℕ) (i : ℕ) : ℕ :=
-  match l.drop i with
-  | a :: b :: c :: _ => if a = c then b - a else 0
-  | _ => 0
-
-private def peakKey (l : List ℕ) (i : ℕ) : ℕ × ℕ :=
-  match l.drop i with
-  | a :: b :: _ :: _ => (b, a)
-  | _ => (0, 0)
-
-private theorem peakAt_pos_iff {l : List ℕ} {i m b : ℕ} (hb : b < m) :
-    (0 < peakAt l i ∧ peakKey l i = (m, b)) ↔ (l.drop i).take 3 = [b, m, b] := by
-  rcases he : l.drop i with _ | ⟨a, _ | ⟨v, _ | ⟨z, t⟩⟩⟩ <;>
-    simp [peakAt, peakKey, he, apply_ite]
-  grind
-
 private theorem expand_marked {l : List ℕ} {i m b : ℕ}
     (h : (l.drop i).take 3 = [b, m, b]) :
     l.take i ++ [b, m, b] ++ (l.drop i).drop 3 = l := by
@@ -322,77 +306,65 @@ private theorem marked_card (n k i m b : ℕ) (hi : i ≤ k - 3) (hk : 3 < k)
 open Finset in
 private theorem marked_bounds {n k i m b : ℕ} (c : Composition n) (hl : c.length = k)
     (h : (c.blocks.drop i).take 3 = [b, m, b]) :
-    0 < b ∧ 2 * b + m + (k - 3) ≤ n := by
+    0 < b ∧ 0 < m ∧ 2 * b + m + (k - 3) ≤ n := by
   obtain ⟨hpos, hlength, hsum⟩ := marked_remainder_pos_length_sum c h
   have hb : 0 < b := c.blocks_pos (by rw [← expand_marked h]; simp)
-  exact ⟨hb, by have := List.length_le_sum_of_one_le _ hpos; omega⟩
+  have hm : 0 < m := c.blocks_pos (by rw [← expand_marked h]; simp)
+  exact ⟨hb, hm, by have := List.length_le_sum_of_one_le _ hpos; omega⟩
 
 open Finset in
-private theorem sum_peakAt (n k i : ℕ) (hi : i < k - 2) (hk : 3 < k) :
-    ∑ c ∈ univ.filter (fun c : Composition n => c.length = k), peakAt c.blocks i =
-      ∑ m ∈ Icc 2 (n - k + 1),
-        ∑ b ∈ Icc 1 (min (m - 1) ((n - m - k + 3) / 2)),
-          (n - 2 * b - m - 1).choose (k - 4) * (m - b) := by
-  let mids := Icc 2 (n - k + 1)
-  let bases (m : ℕ) := Icc 1 (min (m - 1) ((n - m - k + 3) / 2))
-  let cs := univ.filter (fun c : Composition n => c.length = k)
-  let w (c : Composition n) := peakAt c.blocks i
-  let s := cs.filter (fun c => w c ≠ 0)
-  let key (c : Composition n) : Σ _ : ℕ, ℕ :=
-    ⟨(peakKey c.blocks i).1, (peakKey c.blocks i).2⟩
-  have hmap : ∀ c ∈ s, key c ∈ mids.sigma bases := by
-    intro c hc
-    have hl := (mem_filter.mp (mem_filter.mp hc).1).2
-    have hw := (mem_filter.mp hc).2
-    rcases he : c.blocks.drop i with _ | ⟨a, _ | ⟨m, _ | ⟨b, t⟩⟩⟩
-    · exact (hw (by simp [w, peakAt, he])).elim
-    · exact (hw (by simp [w, peakAt, he])).elim
-    · exact (hw (by simp [w, peakAt, he])).elim
-    have hpos : (if a = b then m - a else 0) ≠ 0 := by
-      simpa only [w, peakAt, he] using hw
-    have hab : a = b := by
-      by_contra h
-      apply hpos
-      simp [h]
-    subst b
-    have hne : m - a ≠ 0 := by simpa using hpos
-    have ham : a < m := Nat.sub_pos_iff_lt.mp (Nat.pos_of_ne_zero hne)
-    have ⟨ha, H⟩ := marked_bounds c hl (show (c.blocks.drop i).take 3 = [a, m, a] by rw [he]; rfl)
-    simp only [key, peakKey, he, mem_sigma, mids, bases, mem_Icc, le_min_iff]
-    omega
+/-- **Weighted sum over symmetric triples in compositions with a fixed number of parts.** Let
+$f$ be a function of two natural numbers with values in the natural numbers, and let $k > 3$.
+Sum $f(b, m)$ over all compositions $c$ of $n$ with exactly $k$ parts and all positions at which
+three consecutive parts of $c$ have the form $b\,m\,b$. For every $n \ge 0$ this total is
+$$
+(k - 2) \sum_{m=1}^{n-k+1} \sum_{b=1}^{\lfloor (n-m-(k-3))/2 \rfloor}
+\binom{n - 2b - m - 1}{k - 4} f(b, m),
+$$
+where a difference of natural numbers that would be negative is read as $0$. -/
+theorem sum_symmetricTriple_compositions_length (f : ℕ → ℕ → ℕ) (n k : ℕ) (hk : 3 < k) :
+    ∑ c ∈ univ.filter (fun c : Composition n => c.length = k),
+        ∑ i ∈ range (c.blocks.length - 2),
+          (match c.blocks.drop i with
+          | b :: m :: b' :: _ => if b = b' then f b m else 0
+          | _ => 0) =
+      (k - 2) * ∑ m ∈ Icc 1 (n - k + 1), ∑ b ∈ Icc 1 ((n - m - (k - 3)) / 2),
+        (n - 2 * b - m - 1).choose (k - 4) * f b m := by
   calc
-    ∑ c ∈ cs, w c = ∑ c ∈ s, w c := (sum_filter_ne_zero cs).symm
-    _ = ∑ p ∈ mids.sigma bases, ∑ c ∈ s.filter (fun c => key c = p), w c :=
-      (sum_fiberwise_of_maps_to hmap w).symm
-    _ = _ := by
-      rw [sum_sigma]
-      refine sum_congr rfl fun m hm => sum_congr rfl fun b hb => ?_
-      have hm' := mem_Icc.mp hm
-      have hb' := mem_Icc.mp hb
-      have hbm : b < m := by omega
-      let fiber := s.filter (fun c => key c = ⟨m, b⟩)
-      have hF : fiber = univ.filter (fun c : Composition n => c.length = k ∧
-          (c.blocks.drop i).take 3 = [b, m, b]) := by
-        ext c
-        simp only [fiber, s, cs, w, mem_filter, mem_univ, true_and, key, Sigma.mk.inj_iff,
-          heq_eq_eq, ← Nat.pos_iff_ne_zero, and_assoc]
-        have heq : (peakKey c.blocks i).1 = m ∧ (peakKey c.blocks i).2 = b ↔
-            peakKey c.blocks i = (m, b) :=
-          ⟨fun h => Prod.ext h.1 h.2, fun h => ⟨congrArg Prod.fst h, congrArg Prod.snd h⟩⟩
-        rw [heq, peakAt_pos_iff hbm]
-      have hconst : ∀ c ∈ fiber, w c = m - b := by
-        intro c hc
-        have h := (mem_filter.mp (hF ▸ hc)).2.2
-        have he : c.blocks.drop i = [b, m, b] ++ (c.blocks.drop i).drop 3 := by
-          rw [← h, List.take_append_drop]
-        change peakAt c.blocks i = _
-        unfold peakAt
-        rw [he]
+    _ = ∑ c ∈ univ.filter (fun c : Composition n => c.length = k), ∑ i ∈ range (k - 2),
+          ∑ m ∈ Icc 1 (n - k + 1), ∑ b ∈ Icc 1 ((n - m - (k - 3)) / 2),
+            if (c.blocks.drop i).take 3 = [b, m, b] then f b m else 0 := by
+      refine sum_congr rfl fun c hc => ?_
+      have hl := (mem_filter.mp hc).2
+      rw [c.blocks_length, hl]
+      refine sum_congr rfl fun i _ => ?_
+      rcases he : c.blocks.drop i with _ | ⟨b, _ | ⟨m, _ | ⟨z, t⟩⟩⟩
+      · simp
+      · simp
+      · simp
+      by_cases hbz : b = z
+      · subst z
+        have ⟨hb, hm, hn⟩ := marked_bounds c hl (show (c.blocks.drop i).take 3 = [b, m, b] by
+          rw [he]; rfl)
+        rw [sum_eq_single_of_mem m (mem_Icc.mpr (by omega)) (by simp +contextual [eq_comm]),
+          sum_eq_single_of_mem b (mem_Icc.mpr (by omega)) (by simp +contextual [eq_comm])]
         simp
-      change ∑ c ∈ fiber, w c = _
-      rw [sum_eq_card_nsmul hconst, hF, marked_card n k i m b (by omega) hk hb'.1 (by omega)
-        (by omega), compositionFixedLength_card _ _ (by omega) (by omega), nsmul_eq_mul]
-      congr 1
+      · symm
+        simpa [hbz] using by grind
+    _ = ∑ _i ∈ range (k - 2), ∑ m ∈ Icc 1 (n - k + 1), ∑ b ∈ Icc 1 ((n - m - (k - 3)) / 2),
+          (n - 2 * b - m - 1).choose (k - 4) * f b m := by
+      rw [sum_comm]
+      refine sum_congr rfl fun i hi => ?_
+      rw [sum_comm]
+      refine sum_congr rfl fun m hm => ?_
+      rw [sum_comm]
+      refine sum_congr rfl fun b hb => ?_
+      rw [mem_range] at hi
+      rw [mem_Icc] at hm hb
+      rw [← sum_filter, sum_const, filter_filter, marked_card n k i m b (by omega) hk hb.1 hm.1
+        (by omega), compositionFixedLength_card _ _ (by omega) (by omega), smul_eq_mul]
+      rfl
+    _ = _ := by simp
 
 open Finset in
 /-- **Total symmetric peak height over compositions with a fixed number of parts.** For
@@ -415,21 +387,13 @@ theorem symmetricPeakHeightSum_compositions_length (n k : ℕ) (hk : 3 < k) :
       (k - 2) * ∑ m ∈ Finset.Icc 2 (n - k + 1),
         ∑ b ∈ Finset.Icc 1 (min (m - 1) ((n - m - k + 3) / 2)),
           (n - 2 * b - m - 1).choose (k - 4) * (m - b) := by
-  calc
-    _ = ∑ c ∈ (univ.filter fun c : Composition n => c.length = k),
-           ∑ i ∈ range (k - 2), peakAt c.blocks i := by
-      refine sum_congr rfl fun c hc => ?_
-      rw [symmetricPeakHeightSum_eq_sum_drop, c.blocks_length, (mem_filter.mp hc).2]
-      rfl
-    _ = ∑ i ∈ range (k - 2),
-          ∑ c ∈ (univ.filter fun c : Composition n => c.length = k), peakAt c.blocks i := sum_comm
-    _ = _ := by
-      trans ∑ _i ∈ range (k - 2),
-        ∑ m ∈ Icc 2 (n - k + 1),
-          ∑ b ∈ Icc 1 (min (m - 1) ((n - m - k + 3) / 2)),
-            (n - 2 * b - m - 1).choose (k - 4) * (m - b)
-      · exact sum_congr rfl fun i hi => sum_peakAt n k i (mem_range.mp hi) hk
-      · simp
+  simp only [symmetricPeakHeightSum_eq_sum_drop]
+  rw [sum_symmetricTriple_compositions_length (fun b m => m - b) n k hk, sum_sigma', sum_sigma']
+  congr 1
+  refine (sum_subset (fun p hp => ?_) fun p hp hp' => ?_).symm
+  all_goals simp only [mem_sigma, mem_Icc] at *
+  · omega
+  · rw [show p.1 - p.2 = 0 by omega, mul_zero]
 
 end
 
