@@ -24,13 +24,11 @@ $$
 
 ## Proof depends on
 
+- [Reduction of power series units modulo a power of the variable](reduction-of-series-units.md)
+- [An additive block of coefficients of a power series unit](additive-block-of-series-coefficients.md)
 - [Units of the power series ring](../../../../formal-power-series/units-order-and-completion/unit-criterion.md) — the constant coefficient criterion.
 - [Power series vanishing to order k lie in the k-th power of the variable ideal](../../../../formal-power-series/power-series-quotients-and-subrings/mem-pow-span-x-of-coeff-eq-zero.md) — ideal membership from vanishing coefficients, in one variable.
 - [First isomorphism theorem for groups](../../../../../GroupTheory/group-basics/first-isomorphism-groups.md)
-
-## Expansion
-
-The remaining inputs are the subgroup property of $U_m(A)$ and the surjective homomorphism $f\mapsto [t^m]f$ from $U_m(A)$ to $(A,+)$ with kernel $U_{m+1}(A)$.
 
 ## Sources
 

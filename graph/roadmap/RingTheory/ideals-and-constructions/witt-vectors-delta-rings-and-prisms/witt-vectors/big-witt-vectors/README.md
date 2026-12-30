@@ -16,6 +16,8 @@ Restriction discards coordinates, while Verschiebung places them at multiples of
 - [Big Witt ghost coordinates from the logarithmic derivative](ghost-log-derivative.md)
 - [The Euler product identifies Witt addition with series multiplication](euler-product-isomorphism.md)
 - [A series quotient for a divisor-closed Witt truncation](truncated-product.md)
+- [Reduction of power series units modulo a power of the variable](reduction-of-series-units.md)
+- [An additive block of coefficients of a power series unit](additive-block-of-series-coefficients.md)
 - [Successive quotients of the power series unit filtration](unit-filtration.md)
 - [The first Witt coordinates as power series modulo higher terms](initial-segment.md)
 
