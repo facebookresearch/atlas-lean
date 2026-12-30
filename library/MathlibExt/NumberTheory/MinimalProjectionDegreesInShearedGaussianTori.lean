@@ -110,18 +110,20 @@ private lemma force {q : ℕ} (hq : 0 < q) (r s : ℤ) (pr : (Int.gcd r s).Copri
     field_simp [nz] at hb; apply (Int.cast_injective (α := ℝ)); push_cast
     linear_combination -hb + q * hx
 
+private abbrev Rpair (q : ℕ) :=
+  ZMod q × ZMod q
+
+private def castPair (q : ℕ) : Pair →+ Rpair q :=
+  (Int.castAddHom (ZMod q)).prodMap (Int.castAddHom (ZMod q))
+
+private lemma surjCast (q : ℕ) : Function.Surjective (castPair q) :=
+  Prod.map_surjective.mpr ⟨ZMod.intCast_surjective, ZMod.intCast_surjective⟩
+
 private def multiples (M : ℕ) : AddSubgroup Pair :=
-  (Int.castAddHom (ZMod M)).prodMap (Int.castAddHom (ZMod M)) |>.ker
+  (castPair M).ker
 
 private lemma multiIndex (M : ℕ) : (multiples M).index = M ^ 2 := by
-  let f : Pair →+ ZMod M × ZMod M :=
-    (Int.castAddHom (ZMod M)).prodMap (Int.castAddHom (ZMod M))
-  have onto : Function.Surjective f := by
-    rintro ⟨x, y⟩
-    obtain ⟨a, e⟩ := ZMod.intCast_surjective x
-    obtain ⟨b, h⟩ := ZMod.intCast_surjective y; exact ⟨(a, b), Prod.ext e h⟩
-  change f.ker.index = _
-  rw [AddSubgroup.index_ker, f.range_eq_top.mpr onto,
+  rw [multiples, AddSubgroup.index_ker, (castPair M).range_eq_top.mpr (surjCast M),
     Nat.card_congr AddSubgroup.topEquiv.toEquiv, Nat.card_prod, Nat.card_zmod, pow_two]
 
 private lemma containsMultiples {M : ℕ} {H : AddSubgroup Pair} (gx : ((M : ℤ), 0) ∈ H)
@@ -142,14 +144,8 @@ private lemma criterion {q : ℕ} (hq : 0 < q) (r s : ℤ) (pr : (Int.gcd r s).C
       linarith
   · rintro ⟨x, y, hx, hy⟩; let M := q * x.den * y.den
     have mx : 0 < M := Nat.mul_pos (Nat.mul_pos hq x.pos) y.pos; have hz := arr r s (q := q)
-    have xn : (x : ℝ) * x.den = x.num := by
-      exact_mod_cast
-        (by rw [← eq_div_iff (by exact_mod_cast x.den_ne_zero), Rat.num_div_den] :
-          x * (x.den : ℚ) = x.num)
-    have yn : (y : ℝ) * y.den = y.num := by
-      exact_mod_cast
-        (by rw [← eq_div_iff (by exact_mod_cast y.den_ne_zero), Rat.num_div_den] :
-          y * (y.den : ℚ) = y.num)
+    have xn : (x : ℝ) * x.den = x.num := by exact_mod_cast x.mul_den_eq_num
+    have yn : (y : ℝ) * y.den = y.num := by exact_mod_cast y.mul_den_eq_num
     have gx : ((M : ℤ), 0) ∈ H := by
       refine ⟨q * y.den * x.num, q * x.den * y.num, ?_, ?_⟩ <;>
         first
@@ -181,33 +177,20 @@ private lemma pivot {q : ℕ} (hq : 0 < q) (a b c d : ℤ)
   let crt :=
     Nat.chineseRemainderOfFinset f id q.primeFactors
       (fun p h => (Nat.prime_of_mem_primeFactors h).ne_zero)
-      (by
-        intro p hp s hs ne
-        exact
-          (Nat.prime_of_mem_primeFactors hp).coprime_iff_not_dvd.mpr
-            (fun x =>
-              ne
-                ((Nat.prime_dvd_prime_iff_eq (Nat.prime_of_mem_primeFactors hp)
-                      (Nat.prime_of_mem_primeFactors hs)).mp
-                  x)))
+      (fun p hp s hs ne =>
+        (Nat.coprime_primes (Nat.prime_of_mem_primeFactors hp)
+          (Nat.prime_of_mem_primeFactors hs)).mpr ne)
   let t : ℤ := crt.val; let A := a + b * t; let C := c + d * t; let G := Int.gcd A C
   have cop : G.Coprime q := by
     apply Nat.coprime_of_dvd; intro p pp pg pq
-    have h : ((p : ℕ) : ℤ) ∣ A :=
-      ((Int.natCast_dvd_natCast.mpr pg).trans (Int.gcd_dvd_left ..))
-    have j : ((p : ℕ) : ℤ) ∣ C :=
-      ((Int.natCast_dvd_natCast.mpr pg).trans (Int.gcd_dvd_right ..))
     have g := crt.property p (Nat.mem_primeFactors.mpr ⟨pp, pq, hq.ne'⟩)
     have cast : (t : ZMod p) = f p := by
       simpa only [t, Int.cast_natCast] using (ZMod.natCast_eq_natCast_iff ..).mpr g
-    have h' : (a : ZMod p) + b * (f p) = 0 := by
+    have root {m n : ℤ} (h : (G : ℤ) ∣ m + n * t) : (m : ZMod p) + n * (f p) = 0 := by
       rw [← cast]
-      simpa only [A, Int.cast_add, Int.cast_mul] using
-        (ZMod.intCast_zmod_eq_zero_iff_dvd A p).mpr h
-    have j' : (c : ZMod p) + d * (f p) = 0 := by
-      rw [← cast]
-      simpa only [C, Int.cast_add, Int.cast_mul] using
-        (ZMod.intCast_zmod_eq_zero_iff_dvd C p).mpr j
+      exact_mod_cast
+        (ZMod.intCast_zmod_eq_zero_iff_dvd ..).mpr ((Int.natCast_dvd_natCast.mpr pg).trans h)
+    have h' := root (Int.gcd_dvd_left A C); have j' := root (Int.gcd_dvd_right A C)
     by_cases z : (p : ℤ) ∣ a ∧ (p : ℤ) ∣ c
     · have ar := (ZMod.intCast_zmod_eq_zero_iff_dvd a p).mpr z.1
       have cr := (ZMod.intCast_zmod_eq_zero_iff_dvd c p).mpr z.2
@@ -230,39 +213,27 @@ private lemma pivot {q : ℕ} (hq : 0 < q) (a b c d : ℤ)
   dsimp only [G] at ec; rw [g] at ec; dsimp only [A, C] at ec ⊢; push_cast at ec
   linear_combination ec
 
-private abbrev Rpair (q : ℕ) :=
-  ZMod q × ZMod q
-
 private def linear (q : ℕ) (a b c d : ZMod q) : Rpair q →+ Rpair q
     where
   toFun v := (a * v.1 + b * v.2, c * v.1 + d * v.2)
   map_zero' := by simp
   map_add' := by intro x y; ext <;> simp <;> ring
 
-private def castPair (q : ℕ) : Pair →+ Rpair q :=
-  (Int.castAddHom (ZMod q)).prodMap (Int.castAddHom (ZMod q))
-
-private lemma surjCast (q : ℕ) : Function.Surjective (castPair q) := by
-  rintro ⟨x, y⟩
-  obtain ⟨a, h⟩ := ZMod.intCast_surjective x; obtain ⟨b, g⟩ := ZMod.intCast_surjective y
-  exact ⟨(a, b), Prod.ext h g⟩
+/-- When `u * A + v * C = 1`, the matrix `(A, -v; C, u)` is a left inverse of `(u, v; -C, A)`. -/
+private lemma linearInverse {q : ℕ} (A C u v : ZMod q) (bez : u * A + v * C = 1)
+    (z : Rpair q) : linear q A (-v) C u (linear q u v (-C) A z) = z := by
+  apply Prod.ext <;> dsimp [linear]
+  · linear_combination z.1 * bez
+  · linear_combination z.2 * bez
 
 private def rotate (q : ℕ) (A C u v : ZMod q) (bez : u * A + v * C = 1) :
     Rpair q ≃+ Rpair q where
   toFun := linear q u v (-C) A
   invFun := linear q A (-v) C u
-  left_inv := by
-    rintro ⟨x, y⟩
-    apply Prod.ext <;> dsimp [linear] <;>
-      first
-      | linear_combination x * bez
-      | linear_combination y * bez
-  right_inv := by
-    rintro ⟨x, y⟩
-    apply Prod.ext <;> dsimp [linear] <;>
-      first
-      | linear_combination x * bez
-      | linear_combination y * bez
+  left_inv := linearInverse A C u v bez
+  right_inv z := by
+    simpa only [neg_neg] using
+      linearInverse u (-C) A (-v) (by linear_combination bez) z
   map_add' := map_add _
 
 private lemma linCard {q : ℕ} (a b c d t u v : ZMod q)
@@ -287,9 +258,7 @@ private lemma linCard {q : ℕ} (a b c d t u v : ZMod q)
       refine ⟨(x, t * x + y'), ?_⟩; rw [val]; apply Prod.ext
       · dsimp only; dsimp [x]; linear_combination (z.1 - (u * b + v * d) * y') * bez
       · dsimp only; rw [add_sub_cancel_left]; rw [← h]; simp [y', zsmul_eq_mul, mul_comm]
-  have mapEq : g.range = f.range.map E.toAddMonoidHom := by
-    ext x
-    constructor <;> simp [g, AddMonoidHom.mem_range, AddSubgroup.mem_map]
+  have mapEq : g.range = f.range.map E.toAddMonoidHom := (AddMonoidHom.map_range ..).symm
   have e := AddSubgroup.equivMapOfInjective f.range E.toAddMonoidHom E.injective
   rw [Nat.card_congr e.toEquiv, ← mapEq, full,
     Nat.card_congr (AddSubgroup.prodEquiv ..).toEquiv, Nat.card_prod,
@@ -329,10 +298,8 @@ private lemma deg {q : ℕ} (hq : 0 < q) (r s x y : ℤ) (pr : (Int.gcd r s).Cop
       Int.cast_mul, ← Int.cast_add, ← Int.cast_add, ZMod.intCast_zmod_eq_zero_iff_dvd,
       ZMod.intCast_zmod_eq_zero_iff_dvd, ← integ hq, ← integ hq]
     aesop
-  have im : g.range = f.range := by
-    ext z; constructor
-    · rintro ⟨v, rfl⟩; exact ⟨_, rfl⟩
-    · rintro ⟨v, rfl⟩; obtain ⟨w, rfl⟩ := surjCast q v; exact ⟨w, rfl⟩
+  have im : g.range = f.range :=
+    SetLike.coe_injective ((surjCast q).range_comp f)
   obtain ⟨t, u, v, bez⟩ :=
     pivot hq a b c d
       (by
@@ -342,11 +309,7 @@ private lemma deg {q : ℕ} (hq : 0 < q) (r s x y : ℤ) (pr : (Int.gcd r s).Cop
   have det : (a : ZMod q) * d - b * c = ((poly r s x y : ℤ) : ZMod q) := by
     dsimp [a, b, c, d, poly]; push_cast; ring
   have ord (z : ℤ) : addOrderOf (z : ZMod q) = q / q.gcd z.natAbs := by
-    cases z with
-    | ofNat n => simpa using ZMod.addOrderOf_coe n hq.ne'
-    | negSucc n =>
-      rw [Int.cast_negSucc, addOrderOf_neg]
-      exact ZMod.addOrderOf_coe (n + 1) hq.ne'
+    obtain ⟨n, rfl | rfl⟩ := z.eq_nat_or_neg <;> simp [ZMod.addOrderOf_coe _ hq.ne']
   rw [ker, AddSubgroup.index_ker, im, linCard _ _ _ _ _ _ _ bez, det, ord, pow_two,
     Nat.mul_div_assoc _ (Nat.gcd_dvd_left ..)]
 
@@ -358,17 +321,9 @@ private lemma minIff {q : ℕ} (hq : 0 < q) (r s x y : ℤ) (pr : (Int.gcd r s).
     (periods (shear r s q) (shear x y q)).index = q ↔ poly (r : ZMod q) s x y = 0 := by
   have p : ((poly r s x y : ℤ) : ZMod q) = poly (r : ZMod q) s x y := by simp [poly]
   rw [deg hq r s x y pr, ← p, ZMod.intCast_zmod_eq_zero_iff_dvd, Int.ofNat_dvd_left,
-    pow_two, Nat.mul_div_assoc _ (Nat.gcd_dvd_left ..)]
-  let G := q.gcd (poly r s x y).natAbs; have gd : G ∣ q := Nat.gcd_dvd_left ..
-  constructor
-  · intro e
-    have o : q / G = 1 :=
-      Nat.eq_of_mul_eq_mul_left hq
-        (by
-          simpa only [mul_one] using
-            (show q * (q / G) = q * 1 by simpa only [mul_one] using e))
-    have d := Nat.div_mul_cancel gd; rw [o, one_mul] at d; exact d ▸ Nat.gcd_dvd_right q _
-  · intro h; rw [Nat.gcd_eq_left h, Nat.div_self hq, mul_one]
+    pow_two, Nat.mul_div_assoc _ (Nat.gcd_dvd_left ..), Nat.mul_eq_left hq.ne',
+    Nat.div_eq_iff_eq_mul_left (Nat.gcd_pos_of_pos_left _ hq) (Nat.gcd_dvd_left ..),
+    one_mul, eq_comm, Nat.gcd_eq_left_iff_dvd]
 
 private abbrev Sol (q : ℕ) (r s : ℤ) :=
   { z : ZMod q × ZMod q // poly (r : ZMod q) s z.1 z.2 = 0 }
@@ -467,20 +422,8 @@ private lemma digitsCount {p : ℕ} (hp : p.Prime) (A B C : ZMod p) (h : A ≠ 0
           rfl⟩
       dsimp only; rw [ZMod.natCast_zmod_val]; dsimp [z]; field_simp; ring
   rcases h with h | h
-  · refine Eq.trans ?_ (one B A h); apply card_bij (fun (z : ℕ × ℕ) _ => z.swap)
-    · rintro ⟨x, y⟩ g; obtain ⟨q, e⟩ := mem_filter.mp g
-      obtain ⟨x', y'⟩ := mem_product.mp q
-      exact
-        mem_filter.mpr
-          ⟨mem_product.mpr ⟨y', x'⟩, by dsimp [Prod.swap] at e ⊢; linear_combination e⟩
-    · intro _ _ _ _ eq; exact Prod.swap_injective eq
-    · rintro ⟨x, y⟩ g; obtain ⟨q, e⟩ := mem_filter.mp g
-      obtain ⟨x', y'⟩ := mem_product.mp q
-      exact
-        ⟨(y, x),
-          mem_filter.mpr
-            ⟨mem_product.mpr ⟨y', x'⟩, by dsimp only at e ⊢; linear_combination e⟩,
-          rfl⟩
+  · refine (card_equiv (Equiv.prodComm ℕ ℕ) ?_).trans (one B A h)
+    rintro ⟨x, y⟩; simp [box, and_comm, add_right_comm]
   · exact one A B h
 
 private lemma liftCount {M p : ℕ} (hM : 0 < M) (hp : p.Prime) (pM : p ∣ M) (r s : ℤ)
@@ -521,23 +464,17 @@ private lemma liftCount {M p : ℕ} (hM : 0 < M) (hp : p.Prime) (pM : p ∣ M) (
     obtain ⟨e1, e2⟩ := Prod.mk.inj e
     have digits {x y i j : ℕ} (hx : x < M) (hy : y < M) (e : x + M * i = y + M * j) :
       x = y ∧ i = j := by
-      exact
-        ⟨by
-          simpa only [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hx,
-            Nat.mod_eq_of_lt hy] using congrArg (· % M) e,
-          by
-          simpa only [Nat.add_mul_div_left _ _ hM, Nat.div_eq_of_lt hx,
-            Nat.div_eq_of_lt hy, zero_add] using congrArg (· / M) e⟩
+      have l := (Nat.div_mod_unique hM).mpr ⟨e, hx⟩
+      have m := (Nat.div_mod_unique (d := j) hM).mpr ⟨rfl, hy⟩
+      exact ⟨l.2.symm.trans m.2, l.1.symm.trans m.1⟩
     obtain ⟨rfl, rfl⟩ := digits (mem_range.mp l.1) (mem_range.mp m.1) e1
     obtain ⟨rfl, rfl⟩ := digits (mem_range.mp l.2) (mem_range.mp m.2) e2; rfl
   · rintro ⟨a, b⟩ h; let x := a % M; let y := b % M; let i := a / M; let j := b / M
     have ax : x + M * i = a := Nat.mod_add_div ..
     have by' : y + M * j = b := Nat.mod_add_div ..; have xl : x < M := Nat.mod_lt _ hM
     have yl : y < M := Nat.mod_lt _ hM; have bounds := mem_product.mp (mem_filter.mp h).1
-    have il : i < p :=
-      (Nat.div_lt_iff_lt_mul hM).mpr (by rw [mul_comm]; exact mem_range.mp bounds.1)
-    have jl : j < p :=
-      (Nat.div_lt_iff_lt_mul hM).mpr (by rw [mul_comm]; exact mem_range.mp bounds.2)
+    have il : i < p := Nat.div_lt_of_lt_mul (mem_range.mp bounds.1)
+    have jl : j < p := Nat.div_lt_of_lt_mul (mem_range.mp bounds.2)
     have tot := (mem_filter.mp h).2; change ((M * p : ℕ) : ℤ) ∣ poly r s a b at tot
     rw [← ax, ← by'] at tot; push_cast at tot
     have d : (M : ℤ) ∣ poly r s x y := by
@@ -567,15 +504,16 @@ private lemma smoothPowers {p : ℕ} (hp : p.Prime) (r s : ℤ)
 private abbrev FieldSol {p : ℕ} (r s : ZMod p) :=
   { z : ZMod p × ZMod p // poly r s z.1 z.2 = 0 }
 
+/-- If a natural number `p` does not divide both integers `r` and `s`, then `r` or `s` is nonzero
+modulo `p`. -/
+private lemma castNe {p : ℕ} {r s : ℤ} (pr : ¬((p : ℤ) ∣ r ∧ (p : ℤ) ∣ s)) :
+    (r : ZMod p) ≠ 0 ∨ (s : ZMod p) ≠ 0 := by
+  simpa only [ne_eq, ZMod.intCast_zmod_eq_zero_iff_dvd, not_and_or] using pr
+
 private lemma two (r s : ℤ) (pr : ¬((2 : ℤ) ∣ r ∧ (2 : ℤ) ∣ s)) (k : ℕ) :
     count (2 ^ (k + 1)) r s = (if Odd r ∧ Odd s then 2 ^ (k + 2) else 2 ^ (k + 1)) := by
   let a : ZMod 2 := r; let b : ZMod 2 := s
-  have non : a ≠ 0 ∨ b ≠ 0 := by
-    by_contra! z
-    exact
-      pr
-        ⟨(ZMod.intCast_zmod_eq_zero_iff_dvd ..).mp z.1,
-          (ZMod.intCast_zmod_eq_zero_iff_dvd ..).mp z.2⟩
+  have non : a ≠ 0 ∨ b ≠ 0 := castNe pr
   have smooth : ∀ x y : ZMod 2, poly a b x y = 0 → 2 * x - b ≠ 0 ∨ 2 * y + a ≠ 0 := by
     intro x y _; have z : (2 : ZMod 2) = 0 := by decide
     simpa only [z, zero_mul, zero_sub, neg_ne_zero, zero_add, or_comm] using non
@@ -593,12 +531,7 @@ private lemma inert {p : ℕ} (hp : p.Prime) (h3 : p % 4 = 3) (r s : ℤ)
     (pr : ¬((p : ℤ) ∣ r ∧ (p : ℤ) ∣ s)) (k : ℕ) :
     count (p ^ (k + 1)) r s = (p + 1) * p ^ k := by
   have : Fact p.Prime := ⟨hp⟩; let a : ZMod p := r; let b : ZMod p := s
-  have ab : a ≠ 0 ∨ b ≠ 0 := by
-    by_contra! z
-    exact
-      pr
-        ⟨(ZMod.intCast_zmod_eq_zero_iff_dvd ..).mp z.1,
-          (ZMod.intCast_zmod_eq_zero_iff_dvd ..).mp z.2⟩
+  have ab : a ≠ 0 ∨ b ≠ 0 := castNe pr
   have aniso {x y : ZMod p} (e : x ^ 2 + y ^ 2 = 0) : x = 0 ∧ y = 0 := by
     have h : y = 0 := by
       by_contra ne
@@ -766,13 +699,8 @@ private lemma prodFiber {q : ℕ} (hq : 0 < q) (x : ℕ) (n : ℤ) :
     have hz : Nat.card { y : ZMod q // (x : ZMod q) * y = n } = Nat.card f.ker := by
       rw [← h]; exact Nat.card_congr (f.fiberEquivKer y)
     have im : f.range = AddSubgroup.zmultiples (x : ZMod q) := by
-      ext z; constructor
-      · rintro ⟨y, rfl⟩; obtain ⟨t, rfl⟩ := ZMod.intCast_surjective y
-        exact
-          ⟨t, by change t • (x : ZMod q) = x * (t : ZMod q); rw [zsmul_eq_mul, mul_comm]⟩
-      · rintro ⟨t, rfl⟩
-        exact
-          ⟨t, by change (x : ZMod q) * t = t • (x : ZMod q); rw [zsmul_eq_mul, mul_comm]⟩
+      ext z; exact ZMod.intCast_surjective.exists.trans
+        (by simp [f, AddSubgroup.mem_zmultiples_iff, mul_comm])
     have prod := f.ker.card_mul_index
     rw [AddSubgroup.index_ker, im, Nat.card_zmultiples, ZMod.addOrderOf_coe _ hq.ne',
       Nat.card_zmod] at prod
@@ -791,24 +719,15 @@ private lemma prodTotal {q : ℕ} (hq : 0 < q) (n : ℤ) :
       ∑ d ∈ q.divisors, if (d : ℤ) ∣ n then d * (q / d).totient else 0 := by
   have : NeZero q := ⟨hq.ne'⟩
   classical
-  let fiber (x : Fin q) := { y : ZMod q // (x.val : ZMod q) * y = n }
-  have same {i j : Fin q} (eq : i = j) {u : fiber i} {v : fiber j} (e : u.val = v.val) :
-    HEq u v := by subst j; exact heq_of_eq (Subtype.ext e)
-  let e : Prods q n ≃ Σ x : Fin q, fiber x :=
-    { toFun := fun ⟨⟨x, y⟩, h⟩ => ⟨⟨x.val, x.val_lt⟩, y, by simpa using h⟩,
-      invFun := fun ⟨x, y⟩ => ⟨(x.val, y.val), y.property⟩,
-      left_inv := by
-        rintro ⟨⟨x, y⟩, h⟩
-        exact Subtype.ext (Prod.ext (ZMod.natCast_zmod_val _) rfl),
-      right_inv := by
-        rintro ⟨⟨x, hx⟩, ⟨y, hy⟩⟩
-        apply Sigma.ext (Fin.ext (ZMod.val_cast_of_lt hx))
-        exact same (Fin.ext (ZMod.val_cast_of_lt hx)) rfl }
   let val (d : ℕ) : ℕ := if (d : ℤ) ∣ n then d else 0
-  rw [Nat.card_congr e, Nat.card_sigma]
-  change ∑ x : Fin q, Nat.card { y : ZMod q // (x.val : ZMod q) * y = n } = _
-  simp_rw [prodFiber hq]; rw [Fin.sum_univ_eq_sum_range (fun x => val (q.gcd x))]
-  change (∑ x ∈ range q, val (q.gcd x)) = _
+  have fiber (x : ZMod q) : Nat.card { y : ZMod q // x * y = n } = val (q.gcd x.val) := by
+    simpa only [ZMod.natCast_zmod_val] using prodFiber hq x.val n
+  have reindex : (∑ x : ZMod q, val (q.gcd x.val)) = ∑ x ∈ range q, val (q.gcd x) :=
+    sum_nbij' ZMod.val (fun x => (x : ZMod q)) (fun x _ => mem_range.mpr x.val_lt)
+      (fun _ _ => mem_univ _) (fun x _ => ZMod.natCast_zmod_val x)
+      (fun _ hx => ZMod.val_cast_of_lt (mem_range.mp hx)) (fun _ _ => rfl)
+  rw [Nat.card_congr (Equiv.subtypeProdEquivSigmaSubtype fun x y : ZMod q => x * y = n),
+    Nat.card_sigma, sum_congr rfl fun x _ => fiber x, reindex]
   rw [←
     sum_fiberwise_of_maps_to (g := q.gcd) (t := q.divisors)
       (fun x _ => Nat.mem_divisors.mpr ⟨Nat.gcd_dvd_left q x, hq.ne'⟩)]
@@ -836,18 +755,7 @@ private lemma splitTotal {p : ℕ} (hp : p.Prime) (k : ℕ) (n : ℤ) (hn : n �
   intro K H; let q := p ^ K; let phi := q.totient
   let term (d : ℕ) := if (d : ℤ) ∣ n then d * (q / d).totient else 0
   have z : 0 < q := pow_pos hp.pos _
-  rw [prodTotal z]; change ∑ d ∈ q.divisors, term d = _
-  have indexSum : (∑ j ∈ range (K + 1), term (p ^ j)) = ∑ d ∈ q.divisors, term d := by
-    apply sum_bij (fun j _ => p ^ j)
-    · intro j hj
-      exact
-        Nat.mem_divisors.mpr
-          ⟨pow_dvd_pow p (by simpa only [mem_range, Nat.lt_succ_iff] using hj), z.ne'⟩
-    · intro i _ j _ v; exact (Nat.pow_right_injective hp.one_lt v)
-    · intro d hd
-      obtain ⟨j, b, rfl⟩ := (Nat.dvd_prime_pow hp).mp (Nat.dvd_of_mem_divisors hd)
-      exact ⟨j, mem_range.mpr (by omega), rfl⟩
-    · intro _ _; rfl
+  rw [prodTotal z]; change ∑ d ∈ (p ^ K).divisors, term d = _
   have g (j : ℕ) (h : j ≤ K) : ((p ^ j : ℕ) : ℤ) ∣ n ↔ j ≤ H := by
     rw [Int.ofNat_dvd_left, hp.pow_dvd_iff_le_factorization (Int.natAbs_ne_zero.mpr hn)]
     dsimp [H]; omega
@@ -862,7 +770,7 @@ private lemma splitTotal {p : ℕ} (hp : p.Prime) (k : ℕ) (n : ℤ) (hn : n �
       rw [Nat.totient_prime_pow_succ hp, ← mul_assoc, ← pow_add]; congr 2; dsimp [K] at *
       omega
     · rw [ite_eq_right (mt (g j h.le).mp good), ite_eq_right good]
-  rw [← indexSum, sum_range_succ]
+  rw [Nat.sum_divisors_prime_pow hp, sum_range_succ]
   have v : (∑ j ∈ range K, term (p ^ j)) = (min K (H + 1)) * phi := by
     calc
       _ = ∑ j ∈ range K, if j ≤ H then phi else 0 :=
