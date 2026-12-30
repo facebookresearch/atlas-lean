@@ -11,6 +11,7 @@ module
 public import MathlibExt.Combinatorics.Enumerative.Avoid2313124
 public import Mathlib.Combinatorics.Enumerative.DyckWord
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Set.Finite.List
 import Mathlib.GroupTheory.Perm.Fin
 import Mathlib.Logic.Equiv.Prod
 import Mathlib.Logic.Equiv.Sum
@@ -22,8 +23,10 @@ For `n ≥ 1`, the permutations of `Fin n` with neither a `321` nor a `4123`
 subsequence are counted by the Fibonacci number `F_{2n-1}`. Deletion of the
 maximum partitions the count according to its position in the final three slots. For every
 semilength `n`, these permutations are equinumerous with Dyck words of height at most three.
-The Dyck-word count groups consecutive steps in pairs, using the two possible even heights
-zero and two. The resulting equivalence is by cardinality, not the paper's explicit bijection.
+The Dyck-word count removes one step at a time from walks that stay between heights zero and
+three and end at zero. For every `n`, `F_{2n}` of these walks have length `2n` and start at
+height two, and `F_{2n+1}` of them have length `2n + 1` and start at height one. The resulting
+equivalence is by cardinality, not the paper's explicit bijection.
 
 ## References
 
@@ -345,15 +348,11 @@ private theorem inStrip_iff (h : ℤ) (w : List DyckStep) : InStrip h w ↔
       · simpa [heightAfter] using hb 0 (Nat.zero_le _)
       · simpa only [List.take_succ_cons, heightAfter_cons] using hb (i + 1) (by simpa using hi)
 
-private theorem inStrip_start {h : ℤ} {w : List DyckStep} (hw : InStrip h w) :
-    0 ≤ h ∧ h ≤ 3 := by
-  simpa [heightAfter] using ((inStrip_iff h w).mp hw).2 0 (Nat.zero_le _)
-
-private def StripWalk (n : ℕ) (h : ℤ) :=
-  {w : List DyckStep // w.length = 2 * n ∧ InStrip h w}
+private def StripWalk (l : ℕ) (h : ℤ) :=
+  {w : List DyckStep // w.length = l ∧ InStrip h w}
 
 private def boundedDyckEquiv (n : ℕ) :
-    {p : DyckWord // p.semilength = n ∧ IsDyckHeightAtMostThree p} ≃ StripWalk n 0 where
+    {p : DyckWord // p.semilength = n ∧ IsDyckHeightAtMostThree p} ≃ StripWalk (2 * n) 0 where
   toFun p := ⟨p.val.toList, by rw [← p.val.two_mul_semilength_eq_length, p.property.1],
     (inStrip_iff _ _).mpr ⟨by simp [heightAfter, p.val.count_U_eq_count_D], fun i hi ↦ by
       simpa [heightAfter] using (isDyckHeightAtMostThree_iff_prefix_balance p.val).mp p.property.2
@@ -375,121 +374,58 @@ private def boundedDyckEquiv (n : ℕ) :
   left_inv p := Subtype.ext (DyckWord.ext (by rfl))
   right_inv w := Subtype.ext (by rfl)
 
-private def prependPair {n : ℕ} {h : ℤ} (a b : DyckStep)
-    (hh : 0 ≤ h ∧ h ≤ 3) (ha : 0 ≤ h + stepRise a ∧ h + stepRise a ≤ 3)
-    (w : StripWalk n (h + stepRise a + stepRise b)) : StripWalk (n + 1) h :=
-  ⟨a :: b :: w.val, by simp only [List.length_cons, w.property.1]; omega, hh, ha, w.property.2⟩
+private instance finite_stripWalk (l : ℕ) (h : ℤ) : Finite (StripWalk l h) :=
+  have : Finite DyckStep := .of_injective (· = U) fun a b ↦ by cases a <;> cases b <;> simp
+  ((List.finite_length_eq DyckStep l).sep (InStrip h)).to_subtype
 
-private theorem exists_two_steps {n : ℕ} {w : List DyckStep} (hw : w.length = 2 * (n + 1)) :
-    ∃ a b tail, w = a :: b :: tail ∧ tail.length = 2 * n := by
-  cases w with
-  | nil => simp at hw
-  | cons a w =>
-    cases w with
-    | nil => simp at hw; omega
-    | cons b tail => exact ⟨a, b, tail, rfl, by simp only [List.length_cons] at hw; omega⟩
+/-- There are no walks of length `l` from a starting height `h` outside `[0, 3]`. -/
+private theorem card_stripWalk_outside (l : ℕ) {h : ℤ} (hh : ¬(0 ≤ h ∧ h ≤ 3)) :
+    Nat.card (StripWalk l h) = 0 :=
+  Nat.card_eq_zero.mpr <| .inl ⟨fun w ↦ hh <| by
+    simpa [heightAfter] using ((inStrip_iff h w.val).mp w.property.2).2 0 (Nat.zero_le _)⟩
 
-/-- Consider two `prependPair` constructions with the same semilength index `n` and starting
-height `h`. The starting height and the height after the first step of each construction lie in
-`[0, 3]`. Each input tail is a `StripWalk n` starting at the height reached after its own two
-steps. If the resulting walks are equal, their first steps, second steps, and underlying tail
-lists are equal. -/
-private theorem prependPair_inj {n : ℕ} {h : ℤ} {a b a' b' : DyckStep} {hh hh' ha ha' w w'}
-    (he : prependPair (n := n) (h := h) a b hh ha w = prependPair a' b' hh' ha' w') :
-    a = a' ∧ b = b' ∧ w.val = w'.val := by
-  obtain ⟨ha, he⟩ := List.cons.inj (congrArg Subtype.val he)
-  exact ⟨ha, List.cons.inj he⟩
+/-- For a starting height `h` in `[0, 3]`, removing the first step matches the walks of length
+`l + 1` from `h` with the walks of length `l` from `h + 1` (first step `U`) or from `h - 1` (first
+step `D`), so their numbers add up. -/
+private theorem card_stripWalk_succ (l : ℕ) {h : ℤ} (hh : 0 ≤ h ∧ h ≤ 3) :
+    Nat.card (StripWalk (l + 1) h) =
+      Nat.card (StripWalk l (h + 1)) + Nat.card (StripWalk l (h - 1)) := by
+  rw [← Nat.card_sum]
+  exact Nat.card_congr
+    { toFun := fun
+        | ⟨U :: w, hl, hw⟩ => .inl ⟨w, Nat.succ.inj hl, hw.2⟩
+        | ⟨D :: w, hl, hw⟩ => .inr ⟨w, Nat.succ.inj hl, hw.2⟩
+      invFun := Sum.elim (fun w ↦ ⟨U :: w.val, congrArg Nat.succ w.property.1, hh, w.property.2⟩)
+        fun w ↦ ⟨D :: w.val, congrArg Nat.succ w.property.1, hh, w.property.2⟩
+      left_inv := by rintro ⟨_ | ⟨_ | _, w⟩, hl, hw⟩ <;> first | rfl | cases hl
+      right_inv := by rintro (w | w) <;> rfl }
 
--- From height zero, the first pair is UD or UU.
-private noncomputable def stripWalkZeroSucc (n : ℕ) :
-    (StripWalk n 0 ⊕ StripWalk n 2) ≃ StripWalk (n + 1) 0 := by
-  let f := Sum.elim (prependPair U D (h := 0) (by decide) (by decide) :
-      StripWalk n 0 → StripWalk (n + 1) 0)
-    (prependPair U U (h := 0) (by decide) (by decide) : StripWalk n 2 → StripWalk (n + 1) 0)
-  refine Equiv.ofBijective f ⟨?_, ?_⟩
-  · intro x y h
-    rcases x with x | x <;> rcases y with y | y <;>
-      dsimp only [f, Sum.elim] at h <;> obtain ⟨⟨⟩, ⟨⟩, hw⟩ := prependPair_inj h
-    all_goals rw [Subtype.ext hw]
-  · rintro ⟨w, hl, hw⟩
-    obtain ⟨a, b, tail, rfl, ht⟩ := exists_two_steps hl
-    cases a with
-    | U =>
-      cases b with
-      | U => exact ⟨Sum.inr ⟨tail, ht, hw.2.2⟩, rfl⟩
-      | D => exact ⟨Sum.inl ⟨tail, ht, hw.2.2⟩, rfl⟩
-    | D => exact False.elim ((by decide : ¬ 0 ≤ (0 : ℤ) + stepRise D) hw.2.1.1)
+private theorem card_stripWalk_zero : Nat.card (StripWalk 0 0) = 1 :=
+  Nat.card_eq_one_iff_exists.mpr ⟨⟨[], rfl, rfl⟩, fun w ↦
+    Subtype.ext (List.length_eq_zero_iff.mp w.property.1)⟩
 
--- From height two, DD goes to zero, while UD and DU both return to two.
-private noncomputable def stripWalkTwoSucc (n : ℕ) :
-    (StripWalk n 0 ⊕ (Bool × StripWalk n 2)) ≃ StripWalk (n + 1) 2 := by
-  let f := Sum.elim (prependPair D D (h := 2) (by decide) (by decide) :
-      StripWalk n 0 → StripWalk (n + 1) 2)
-    (fun (x : Bool × StripWalk n 2) ↦ match x with
-      | (false, w) => prependPair U D (by decide) (by decide) w
-      | (true, w) => prependPair D U (by decide) (by decide) w)
-  refine Equiv.ofBijective f ⟨?_, ?_⟩
-  · intro x y h
-    rcases x with x | ⟨_ | _, x⟩ <;> rcases y with y | ⟨_ | _, y⟩ <;>
-      dsimp only [f, Sum.elim] at h <;> obtain ⟨⟨⟩, ⟨⟩, hw⟩ := prependPair_inj h
-    all_goals rw [Subtype.ext hw]
-  · rintro ⟨w, hl, hw⟩
-    obtain ⟨a, b, tail, rfl, ht⟩ := exists_two_steps hl
-    cases a <;> cases b
-    · exact False.elim ((by decide : ¬ (2 : ℤ) + stepRise U + stepRise U ≤ 3)
-        (inStrip_start hw.2.2).2)
-    · exact ⟨Sum.inr (false, ⟨tail, ht, hw.2.2⟩), rfl⟩
-    · exact ⟨Sum.inr (true, ⟨tail, ht, hw.2.2⟩), rfl⟩
-    · exact ⟨Sum.inl ⟨tail, ht, hw.2.2⟩, rfl⟩
+-- From height zero, the first step must be `U`.
+private theorem card_stripWalk_succ_zero (l : ℕ) :
+    Nat.card (StripWalk (l + 1) 0) = Nat.card (StripWalk l 1) := by
+  simp [card_stripWalk_succ, card_stripWalk_outside]
 
-private theorem stripWalk_zero_nil (h : ℤ) (p : StripWalk 0 h) : p.val = [] :=
-  List.length_eq_zero_iff.mp p.property.1
-
-private instance (h : ℤ) : Subsingleton (StripWalk 0 h) :=
-  ⟨fun p q ↦ Subtype.ext ((stripWalk_zero_nil h p).trans (stripWalk_zero_nil h q).symm)⟩
-
-private theorem stripWalkFinite (n : ℕ) : Finite (StripWalk n 0) ∧ Finite (StripWalk n 2) := by
-  induction n with
-  | zero => exact ⟨Finite.of_subsingleton, Finite.of_subsingleton⟩
-  | succ n ih =>
-    obtain ⟨_, _⟩ := ih
-    exact ⟨Finite.of_equiv _ (stripWalkZeroSucc n), Finite.of_equiv _ (stripWalkTwoSucc n)⟩
-
-private theorem card_stripWalk_succ (n : ℕ) :
-    Nat.card (StripWalk (n + 1) 0) = Nat.card (StripWalk n 0) + Nat.card (StripWalk n 2) ∧
-    Nat.card (StripWalk (n + 1) 2) = Nat.card (StripWalk n 0) + 2 * Nat.card (StripWalk n 2) := by
-  obtain ⟨_, _⟩ := stripWalkFinite n
-  constructor
-  · rw [← Nat.card_congr (stripWalkZeroSucc n), Nat.card_sum]
-  · rw [← Nat.card_congr (stripWalkTwoSucc n), Nat.card_sum, Nat.card_prod,
-      Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool]
-
+-- In the order `F₀, F₁, F₂, …`, each of these counts is the sum of the previous two.
 private theorem card_stripWalk_fib (n : ℕ) :
-    Nat.card (StripWalk (n + 1) 0) = Nat.fib (2 * n + 1) ∧
-    Nat.card (StripWalk (n + 1) 2) = Nat.fib (2 * n + 2) := by
+    Nat.card (StripWalk (2 * n) 2) = Nat.fib (2 * n) ∧
+    Nat.card (StripWalk (2 * n + 1) 1) = Nat.fib (2 * n + 1) := by
+  have h₁ (l) : Nat.card (StripWalk (l + 1) 1) =
+      Nat.card (StripWalk l 2) + Nat.card (StripWalk l 0) := card_stripWalk_succ l (by decide)
   induction n with
   | zero =>
-    obtain ⟨h₀, h₂⟩ := card_stripWalk_succ 0
-    have : Nonempty (StripWalk 0 0) := ⟨⟨[], rfl, rfl⟩⟩
-    have : IsEmpty (StripWalk 0 2) := ⟨fun p ↦ by
-      have h := p.property.2
-      rw [stripWalk_zero_nil 2 p, InStrip] at h
-      omega⟩
-    simp only [Nat.card_unique (α := StripWalk 0 0), Nat.card_of_isEmpty (α := StripWalk 0 2),
-      mul_zero, add_zero, zero_add, Nat.fib_one, Nat.fib_two] at h₀ h₂ ⊢
-    exact ⟨h₀, h₂⟩
+    have h₂ : Nat.card (StripWalk 0 2) = 0 :=
+      Nat.card_eq_zero.mpr <| .inl ⟨fun | ⟨[], _, hw⟩ => by cases hw⟩
+    exact ⟨h₂, by rw [h₁, h₂, card_stripWalk_zero, Nat.fib_one]⟩
   | succ n ih =>
-    obtain ⟨ha, hb⟩ := ih
-    obtain ⟨h₀, h₂⟩ := card_stripWalk_succ (n + 1)
-    rw [ha, hb] at h₀ h₂
-    have h03 : 2 * (n + 1) + 1 = (2 * n + 1) + 2 := by omega
-    have h04 : 2 * (n + 1) + 2 = (2 * n + 2) + 2 := by omega
-    have hf₀ : Nat.fib (2 * n + 1 + 2) = Nat.fib (2 * n + 1) + Nat.fib (2 * n + 2) :=
-      Nat.fib_add_two
-    have hf₂ : Nat.fib (2 * n + 2 + 2) = Nat.fib (2 * n + 2) + Nat.fib (2 * n + 1 + 2) :=
-      Nat.fib_add_two
-    rw [h03, h04, hf₂, hf₀]
-    exact ⟨h₀, by omega⟩
+    have h₂ : Nat.card (StripWalk (2 * n + 2) 2) = Nat.fib (2 * n + 2) := by
+      simp [card_stripWalk_succ _ (h := 2), card_stripWalk_succ _ (h := 3), card_stripWalk_outside,
+        ih, Nat.fib_add_two]
+    refine ⟨h₂, ?_⟩
+    rw [mul_add_one, h₁, h₂, card_stripWalk_succ_zero, ih.2, add_comm, ← Nat.fib_add_two]
 
 /-- **Proposition 3**: for every `n`, `Sₙ(321, 4123)` is in
 bijection with the Dyck paths of semilength `n` and height at
@@ -502,25 +438,16 @@ public theorem avoid_321_4123_equiv_dyck_height_le_three (n : ℕ) :
     Nonempty ({σ : Equiv.Perm (Fin n) //
         ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat4123} ≃
       {p : DyckWord // p.semilength = n ∧ IsDyckHeightAtMostThree p}) := by
-  classical
   have : Finite {p : DyckWord // p.semilength = n ∧ IsDyckHeightAtMostThree p} :=
-    Finite.of_injective (fun p ↦ (⟨p.val, p.property.1⟩ : {p : DyckWord // p.semilength = n}))
-      (fun _ _ h ↦ Subtype.ext (congrArg (fun p : {p : DyckWord // p.semilength = n} ↦ p.val) h))
-  let : Fintype {p : DyckWord // p.semilength = n ∧ IsDyckHeightAtMostThree p} := Fintype.ofFinite _
-  apply Nonempty.intro
-  apply Fintype.equivOfCardEq
-  simp_rw [← Nat.card_eq_fintype_card]
+    .of_equiv _ (boundedDyckEquiv n).symm
+  refine Finite.card_eq.mp ?_
+  rw [Nat.card_congr (boundedDyckEquiv n)]
   cases n with
   | zero =>
-    change Nat.card (Avoiders 0) = _
-    rw [card_avoiders_small pat321 pat4123 0 (by decide), Nat.factorial_zero]
-    symm
-    apply Nat.card_eq_one_iff_exists.mpr
-    refine ⟨⟨0, rfl, isDyckHeightAtMostThree_zero⟩, fun p ↦ Subtype.ext ?_⟩
-    exact DyckWord.toList_eq_nil.mp (List.length_eq_zero_iff.mp (by
-      rw [← p.val.two_mul_semilength_eq_length, p.property.1]))
+    rw [mul_zero, card_stripWalk_zero]
+    exact card_avoiders_small pat321 pat4123 0 (by decide)
   | succ n =>
-    rw [card_avoid_321_4123 _ (by omega), Nat.card_congr (boundedDyckEquiv (n + 1)),
-      (card_stripWalk_fib n).1, show 2 * (n + 1) - 1 = 2 * n + 1 by omega]
+    rw [card_avoid_321_4123 _ (by omega), mul_add_one, card_stripWalk_succ_zero,
+      (card_stripWalk_fib n).2, Nat.add_succ_sub_one]
 
 end MathlibExt.Combinatorics.Enumerative.OddFibonacciWanted
