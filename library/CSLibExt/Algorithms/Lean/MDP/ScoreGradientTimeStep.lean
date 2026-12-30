@@ -52,19 +52,19 @@ other weights than a law the expectations are weighted sums.
   $J + c T m_3/(n I)$, and it tends to $J$.
 
 **Reading.** For $n \ge 1$ decisions drawn independently from a law that does not depend on the
-position, a reward linear in the position after the time $T$ and scores of mean zero: an error $J -
-b$ in the baseline adds $(J - b)^2 I$ to the variance of the score-function estimate per decision,
-so its variance grows linearly in $n$ when $b \ne J$ and $I > 0$; with the exact baseline $b = J$
-the variance stays bounded and tends to $c^2 T^2 (s^2 I + g^2)$, which does not vanish when $c T \ne
-0$, $s^2 > 0$ and $I > 0$; the estimate that credits every action with its own change has variance
-$c^2 T^2 (m_4 - g^2)/n$, which tends to $0$. For example, take two actions of probability $1/2$ with
-$v = \psi = 1$ for the first and $v = \psi = -1$ for the second ($\psi$ is the derivative at
-$\theta = 0$ of $\log p_\theta$ for the law $p_\theta = (\sigma(2\theta), 1 - \sigma(2\theta))$,
-with $\sigma$ the logistic function), and $T = c = 1$, $d = 0$. Then $J = 0$, $I = s^2 = g = m_4 =
-1$ and $m_3 = 0$, so that $\mathrm{Var}\, G_b = b^2 n + 2 - 2/n$ and $\mathrm{Var}\, L = 0$: with
-the baseline $b = 1/10$ and $n = 1000$ decisions the variance is $11.998$, against $1.998$ for $b =
-0$. The example can be solved exactly because the velocities do not depend on the position and the
-reward is linear in it.
+position, a reward linear in the position after the time $T$ and scores of mean zero: relative to
+$b = J$, the variance of the score-function estimate divided by $n$ changes by
+$(J - b)^2 I + 2 (J - b) c T m_3/n$, so the variance grows linearly in $n$ when $b \ne J$ and
+$I > 0$; with the exact baseline $b = J$ the variance stays bounded and tends to
+$c^2 T^2 (s^2 I + g^2)$, which does not vanish when $c T \ne 0$, $s^2 > 0$ and $I > 0$; the estimate
+that credits every action with its own change has variance $c^2 T^2 (m_4 - g^2)/n$, which tends to
+$0$. For example, take two actions of probability $1/2$ with $v = \psi = 1$ for the first and
+$v = \psi = -1$ for the second ($\psi$ is the derivative at $\theta = 0$ of $\log p_\theta$ for the
+law $p_\theta = (\sigma(2\theta), 1 - \sigma(2\theta))$, with $\sigma$ the logistic function), and
+$T = c = 1$, $d = 0$. Then $J = 0$, $I = s^2 = g = m_4 = 1$ and $m_3 = 0$, so that
+$\mathrm{Var}\, G_b = b^2 n + 2 - 2/n$ and $\mathrm{Var}\, L = 0$: with the baseline $b = 1/10$ and
+$n = 1000$ decisions the variance is $11.998$, against $1.998$ for $b = 0$. The example can be
+solved exactly because the velocities do not depend on the position and the reward is linear in it.
 
 **Not claimed:** velocities or laws that depend on the position, rewards that are not linear in the
 position, or dependent actions.

@@ -395,9 +395,10 @@ private theorem inv_sum_le_sum_inv {μ : Ω → ℝ} (hμ0 : ∀ ω, 0 ≤ μ ω
     have := lt_of_lt_of_le hpos (Finset.single_le_sum (fun ω _ ↦ hnn ω) (Finset.mem_univ ω₀))
     linarith
 
-/-- **Staying alive.** For a real $p$, the matrix on the states $0$ and $1$ that keeps the state $0$
-with probability $p$ and moves it to the end state $1$ with probability $1 - p$; the end state stays
-where it is.
+/-- **Staying alive.** For a real $p$, the matrix on the states $0$ and $1$ with the rows
+$(p, 1 - p)$ and $(0, 1)$. The entries are defined for any real parameter; they are transition
+probabilities only for parameters in $[0, 1]$: then the state $0$ is kept with probability $p$ and
+moves to the end state $1$ with probability $1 - p$; the end state stays where it is.
 
 Source: introduced here. -/
 def aliveModel (p : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
@@ -438,10 +439,10 @@ theorem mrpValue_aliveModel {p : ℝ} (hp : aliveModel p ∈ rowStochastic ℝ (
   rfl
 
 /-- **For weights summing to $1$, the average of the models of staying alive is the model of the
-mean probability.** Let $\mu(\omega)$ be real weights with $\sum_\omega \mu(\omega) = 1$ and
+weighted parameter.** Let $\mu(\omega)$ be real weights with $\sum_\omega \mu(\omega) = 1$ and
 $p(\omega)$ reals. Then the average, with the weights $\mu$, of the matrices of staying alive with
-probability $p(\omega)$ is the matrix of staying alive with probability
-$\sum_\omega \mu(\omega) p(\omega)$.
+the parameters $p(\omega)$ is the matrix of staying alive with the weighted parameter
+$\sum_\omega \mu(\omega) p(\omega)$, a probability only when it lies in $[0, 1]$.
 
 Source: derived here. -/
 theorem meanModel_aliveModel {μ : Ω → ℝ} (hμ1 : ∑ ω, μ ω = 1) (p : Ω → ℝ) :
@@ -554,9 +555,11 @@ theorem mrpValue_meanModel_aliveModel_lt {μ : Ω → ℝ} (hμ0 : ∀ ω, 0 ≤
 
 /-! ### Reaching a goal -/
 
-/-- **Trying a goal.** For a real $x$, the matrix on the states $0$, $1$ and $2$ that moves the
-state $0$ to the goal $1$ with probability $x$ and keeps it with probability $1 - x$; the goal moves
-to the end state $2$, which stays where it is.
+/-- **Trying a goal.** For a real $x$, the matrix on the states $0$, $1$ and $2$ with the rows
+$(1 - x, x, 0)$, $(0, 0, 1)$ and $(0, 0, 1)$. The entries are defined for any real parameter; they
+are transition probabilities only for parameters in $[0, 1]$: then the state $0$ moves to the goal
+$1$ with probability $x$ and is kept with probability $1 - x$; the goal moves to the end state $2$,
+which stays where it is.
 
 Source: introduced here. -/
 def goalModel (x : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
@@ -603,10 +606,10 @@ theorem mrpValue_goalModel {x : ℝ} (hx : goalModel x ∈ rowStochastic ℝ (Fi
   rfl
 
 /-- **For weights summing to $1$, the average of the models of trying a goal is the model of the
-mean probability.** Let $\mu(\omega)$ be real weights with $\sum_\omega \mu(\omega) = 1$ and
+weighted parameter.** Let $\mu(\omega)$ be real weights with $\sum_\omega \mu(\omega) = 1$ and
 $x(\omega)$ reals. Then the average, with the weights $\mu$, of the matrices of trying a goal with
-probability $x(\omega)$ is the matrix of trying a goal with probability
-$\sum_\omega \mu(\omega) x(\omega)$.
+the parameters $x(\omega)$ is the matrix of trying a goal with the weighted parameter
+$\sum_\omega \mu(\omega) x(\omega)$, a probability only when it lies in $[0, 1]$.
 
 Source: derived here. -/
 theorem meanModel_goalModel {μ : Ω → ℝ} (hμ1 : ∑ ω, μ ω = 1) (x : Ω → ℝ) :
@@ -728,9 +731,11 @@ theorem meanValue_goalModel_lt {μ : Ω → ℝ} (hμ0 : ∀ ω, 0 ≤ μ ω) (h
 
 /-! ### Two steps with the same unknown probability -/
 
-/-- **Two steps.** For a real $p$, the matrix on the states $0$, $1$, $2$ and $3$ that moves $0$ to
-$1$ and $1$ to $2$ with probability $p$, and each of them to the end state $3$ otherwise; $2$ moves
-to the end state, which stays where it is. No state can come back.
+/-- **Two steps.** For a real $p$, the matrix on the states $0$, $1$, $2$ and $3$ with the rows
+$(0, p, 0, 1 - p)$, $(0, 0, p, 1 - p)$, $(0, 0, 0, 1)$ and $(0, 0, 0, 1)$. The entries are defined
+for any real parameter; they are transition probabilities only for parameters in $[0, 1]$: then $0$
+moves to $1$ and $1$ to $2$ with probability $p$, and each of them to the end state $3$ otherwise;
+$2$ moves to the end state, which stays where it is. No nonterminal state can recur.
 
 Source: introduced here. -/
 def twoStepModel (p : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
@@ -776,8 +781,10 @@ matrix of two steps with probability $p(\omega)$, row-stochastic, as is the aver
 $0 \le \gamma < 1$, and let the reward be $1$ in the state $2$ and $0$ elsewhere. Then the average
 value of the state $0$ is $\gamma^2 \sum_\omega \mu(\omega) p(\omega)^2$, and its value in the
 average model is $\gamma^2 \bigl(\sum_\omega \mu(\omega) p(\omega)\bigr)^2$. The two rows share one
-probability, so they are not chosen independently, and the two values differ by $\gamma^2$ times the
-variance of $p$.
+parameter. The two values differ by $\gamma^2$ times
+$\sum_\omega \mu(\omega) p(\omega)^2 - \bigl(\sum_\omega \mu(\omega) p(\omega)\bigr)^2$. For
+nonnegative weights this difference is $\gamma^2$ times the variance of $p$; the rows are dependent
+if $p$ varies on the positive support.
 
 Source: derived here. -/
 theorem meanValue_twoStepModel {μ : Ω → ℝ} (hμ1 : ∑ ω, μ ω = 1) {p : Ω → ℝ}
@@ -799,7 +806,8 @@ theorem meanValue_twoStepModel {μ : Ω → ℝ} (hμ1 : ∑ ω, μ ω = 1) {p :
 /-- **Wait or cash in.** For a real $p$, the decision process with the states $0$ and $1$ and the
 actions true (wait) and false (cash in): in the state $0$, waiting pays $1$ and keeps the state $0$
 with probability $p$, otherwise moves to the end state $1$; cashing in pays $3$ and moves to the end
-state; the end state pays $0$ and stays where it is.
+state; the end state pays $0$ and stays where it is. The entries are defined for any real parameter
+$p$; they are transition probabilities only for $p \in [0, 1]$.
 
 Source: introduced here. -/
 def waitOrCash (p : ℝ) : MDP (Fin 2) Bool ℝ where

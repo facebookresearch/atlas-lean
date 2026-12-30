@@ -41,8 +41,9 @@ policy of the current `Q` at every state, and `η = γ (1 - λ + λε) / (1 - λ
   the first one, and `Q_K → Q*` when `∑ α_k = ∞`.
 
 These are statements about expected updates, not sampled ones. The temperature is fixed, so the
-limit is the fixed point of the soft Bellman operator, not the optimal action values of `M`, and
-the allowed steps are proportional to `τ`. Nothing here is proved for greedy targets (`τ = 0`).
+limit is the fixed point of the soft Bellman operator. The soft fixed point need not be the
+unregularized optimum; the sufficient step condition bounds `γ α_k ‖T Q_0 - Q_0‖` by
+`(1 - η) τ (1 - λγ)²`. Nothing here is proved for greedy targets (`τ = 0`).
 
 The proof expands the soft value to second order: `F(Q + h) = F(Q) + ⟨π_Q, h⟩ + e` with
 `0 ≤ e ≤ ‖h‖² / (2τ)` (Jensen's inequality below, Hoeffding's lemma
@@ -600,8 +601,9 @@ With a constant step $\alpha > 0$ the convergence is geometric. The distances $\
 y) - \pi_{Q_k}(b \mid y)|$ are at most $2$, so every behavior is allowed when $2\lambda\gamma < 1 -
 \gamma$, and $\lambda = 1$ is allowed when $\gamma\varepsilon < 1 - \gamma$. These are expected
 updates, not sampled ones; the temperature $\tau$ is fixed, so the limit is the fixed point of the
-soft Bellman operator, not the optimal action values of the process, and the allowed steps are
-proportional to $\tau$. The case of greedy targets, $\tau = 0$, is not covered.
+soft Bellman operator. The soft fixed point need not be the unregularized optimum; the sufficient
+step condition bounds $\gamma \alpha_k \|R_0\|$ by $(1 - \eta) \tau (1 - \lambda\gamma)^2$. The case
+of greedy targets, $\tau = 0$, is not covered.
 
 Source: derived here. For policy evaluation, A. Harutyunyan, M. G. Bellemare, T. Stepleton and R.
 Munos, *Q(λ) with Off-Policy Corrections*, Algorithmic Learning Theory, 2016 prove in their Lemma 1

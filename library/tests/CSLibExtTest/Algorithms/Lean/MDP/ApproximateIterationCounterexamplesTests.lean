@@ -19,11 +19,11 @@ import Mathlib.Tactic.NormNum
 
 * Least-squares value iteration with equal weights: the factor is `6 γ / 5`, so for `γ ≥ 0` the
   iterates tend to `0` for every start exactly when `γ < 5/6`; with `γ = 9/10` they grow like
-  `(27/25) ^ n`, although the value of the chain is `0`, represented by `θ = 0`.
+  `(27/25) ^ n` from `θ₀ = 1`, although the value of the chain is `0`, represented by `θ = 0`.
 * Approximate policy iteration with `b = 1` and `γ = 3/4`: the policies alternate between moving
-  and staying at state `1`; the optimal value is `(4, 3)`, the policy that moves has value `0`
-  and loses `4`, and the evaluations are within `δ = 5` of the true values, so the
-  asymptotic bound `2 γ δ / (1 - γ) ^ 2 = 120` holds, far from the actual loss `4`.
+  and staying at the first state (`Fin` index `0`); the optimal value is `(4, 3)`, the policy that
+  moves has value `0` and loses `4`, and the evaluations are within `δ = 5` of the true values, so
+  the asymptotic bound `2 γ δ / (1 - γ) ^ 2 = 120` holds, far from the actual loss `4`.
 -/
 
 open Cslib.Algorithms.Lean.MarkovDecision Filter Topology
@@ -48,7 +48,8 @@ theorem isFitEq_iff (γ θ θ' : ℝ) : IsFitEq γ θ θ' ↔ θ' = 6 * γ / 5 *
   rw [show γ * (2 * 1 + 4 * 1) / (1 + 4 * 1) = 6 * γ / 5 by ring] at h
   exact h
 
-/-- With equal weights, the iterates tend to `0` from every start exactly when `γ < 5/6`. -/
+/-- With equal weights and `γ ≥ 0`, the iterates tend to `0` from every start exactly when
+`γ < 5/6`. -/
 example (γ : ℝ) (hγ : 0 ≤ γ) :
     (∀ θ : ℕ → ℝ, (∀ n, IsFitEq γ (θ n) (θ (n + 1))) → Tendsto θ atTop (𝓝 0)) ↔ γ < 5 / 6 := by
   have h := (fittedValueIteration_divergence (w₁ := 1) (w₂ := 1) (by norm_num) (by norm_num)

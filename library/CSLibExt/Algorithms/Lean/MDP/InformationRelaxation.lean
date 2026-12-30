@@ -25,7 +25,8 @@ leads to `f t x a (ω t)`; the final state earns `g`. The optimal values solve
 
 A decision maker who sees the whole noise path `ω` in advance can do better. Penalize her, for
 any functions `U (t + 1)` on the states, by `U (t + 1) y - ∑ w, q t w * U (t + 1) (f t x a w)`
-when the next state is `y`, a quantity of mean zero over the noise; her penalized value along
+when the next state is `y`. The penalty averages to zero over the current noise for each fixed
+state and action, not necessarily for the maximizing anticipative choice. Her penalized value along
 the path solves `J N x ω = g x` and
 `J t x ω = max_a (r t x a - penalty + J (t + 1) (f t x a (ω t)) ω)`.
 
@@ -163,8 +164,9 @@ Let $U_1, \dots, U_N$ be any real functions on the states. For a noise path
 $\omega = (\omega_0, \dots, \omega_{N-1})$, let $J_N(x, \omega) = g(x)$ and, for $t < N$,
 $$J_t(x, \omega) = \max_a \Big(r_t(x, a) - \Big(U_{t+1}(y_a) - \sum_w q_t(w) U_{t+1}(f_t(x, a, w))
   \Big) + J_{t+1}(y_a, \omega)\Big), \qquad y_a = f_t(x, a, \omega_t):$$
-the value along the path of a decision maker who knows the whole path in advance, with a penalty
-whose mean over $\omega_t$ is zero. Let
+the value along the path of a decision maker who knows the whole path in advance, with a penalty.
+The penalty averages to zero over the current noise $\omega_t$ for each fixed state and action, not
+necessarily for the maximizing anticipative choice. Let
 $\mathbb E[F] = \sum_\omega \prod_{t < N} q_t(\omega_t) F(\omega)$, the sum over all paths. Then:
 
 1. $V_0(x) \le \mathbb E[J_0(x, \cdot)]$ for every state $x$;

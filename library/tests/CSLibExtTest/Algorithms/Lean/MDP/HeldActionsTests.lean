@@ -23,7 +23,8 @@ import Mathlib.Tactic.NormNum
   `6` steps `16/9`; from the state `1`, the value of deciding every `3` steps is `12/7` and every
   `2` steps `124/63`.
 
-Every hypothesis of the statements is proved.
+The two circle tests are closed; `one_action` and `no_discount` assume stochastic transitions and
+`k ≥ 1`, and `one_action` assumes `0 ≤ γ < 1`.
 -/
 
 open Finset Cslib.Algorithms.Lean.MarkovDecision Cslib.Algorithms.Lean.MarkovDecision.HeldActions

@@ -21,16 +21,17 @@ Two exact examples show what the positive results on approximate dynamic program
 * `fittedValueIteration_divergence`: least-squares value iteration on a chain of two states,
   where the first state moves to the second, which is absorbing, with no reward and the feature
   `φ = (1, 2)`. Each step fits `φ θ'` to the Bellman update of `φ θ` by weighted least squares,
-  with weights `w₁, w₂`; the fit is `θ' = c θ` with `c = γ (2 w₁ + 4 w₂) / (w₁ + 4 w₂)`. So, for
-  `γ ≥ 0`, the iterates tend to `0` exactly when `c < 1`, and grow without bound when `c > 1`,
-  although the true value `0` is representable. With equal weights `c = 6 γ / 5`; the iteration
+  with weights `w₁, w₂`; the fit is `θ' = c θ` with `c = γ (2 w₁ + 4 w₂) / (w₁ + 4 w₂)`. So, with
+  nonnegative weights of positive total and `γ ≥ 0`, the iterates converge to zero from every start
+  if and only if `c < 1`; for `c > 1` their magnitude diverges from each nonzero start, although the
+  true value `0` is representable. With equal weights `c = 6 γ / 5`; the iteration
   converges for every discount `0 ≤ γ < 1` exactly when `w₁ = 0`, that is, when the weights are
   proportional to the invariant law of the chain.
 * `approxPolicyIteration_oscillation`: approximate policy iteration on a process of two states,
   where each policy is evaluated by the projected Bellman equation with the feature `φ = (1, 2)`
-  and the invariant law of its chain. For `1/2 < γ < 1` the greedy policy of each evaluation is
-  the other policy, so the iteration goes round between the optimal policy and a policy that
-  loses `b / (1 - γ)`, for ever.
+  and the invariant law of its chain. For `1/2 < γ < 1` and `b > 0` every greedy successor switches
+  the action at the first state (both actions coincide at the second), so the iteration goes round
+  between the optimal policy and a policy that loses `b / (1 - γ)`, for ever.
 
 ## Implementation notes
 
@@ -82,8 +83,9 @@ Let $c(\gamma) = \gamma (2 w_1 + 4 w_2) / (w_1 + 4 w_2)$. Then:
 4. $c(\gamma) < 1$ for every $0 \le \gamma < 1$ if and only if $w_1 = 0$.
 
 The value of the chain is $0$, which is represented exactly, by $\theta = 0$. With equal weights
-$c(\gamma) = 6\gamma/5$, so the iteration diverges for $5/6 < \gamma < 1$. The weights with
-$w_1 = 0$ are those proportional to the invariant law $(0, 1)$ of the chain.
+$c(\gamma) = 6\gamma/5$, so for $5/6 < \gamma < 1$ the magnitude of the iterates diverges from each
+nonzero start. The weights with $w_1 = 0$ are those proportional to the invariant law $(0, 1)$ of
+the chain.
 
 Source: the case $w_1 = w_2 = 1$ of items 1 and 2 is the counterexample of Section 4 of J. N.
 Tsitsiklis and B. Van Roy, *Feature-based methods for large scale dynamic programming*,

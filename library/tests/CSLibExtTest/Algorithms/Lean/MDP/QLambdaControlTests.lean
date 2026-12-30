@@ -19,8 +19,8 @@ With `γ = 1/2` and `λ = 1`:
   `‖Q_k - Q*‖ ≤ (7/8)^k (2a + u/8 + e)` for bounds `a, u, e` of the start;
 * a greedy behavior can double the distance to `Q*` in one step: one state, two actions with
   rewards `0` and `1`, `Q* = (1, 2)`, `Q = (3/2, 3/2)` and the behavior playing the greedy
-  action with reward `0` give `D = (-3/2, -1/2)` and `Q + D = (0, 1)`; so no bound on the maximum
-  norm alone can depend on the distance to greedy;
+  action with reward `0` give `D = (-3/2, -1/2)` and `Q + D = (0, 1)`; so even zero distance to
+  greedy cannot improve the uniform one-step maximum-norm factor `2` for these parameters;
 * without a condition on the behavior the iteration can fail: `2λγ = 1 > 1/2 = 1 - γ`, and
   in the two-state example one step from `Q* + E/4` multiplies the error by `-2`, the
   factor `(γ + λγ)/(1 - λγ) = 2` of the bound valid for every behavior.

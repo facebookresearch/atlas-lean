@@ -25,13 +25,13 @@ optimality equation `g + h s = max_a (r s a + ∑ s', P s a s' * h s')` (`IsACOE
    `g / (1 - γ) + h s - ⨆ h ≤ V^σ_γ s`, so it loses at most `sp h` in discounted value:
    `V^σ_γ s ≤ V*_γ s ≤ V^σ_γ s + sp h`, although the values themselves may grow like
    `1 / (1 - γ)` when `g ≠ 0`;
-3. a deterministic policy `π` optimal for the discount `γ` has expected mean rewards
+3. a deterministic stationary policy `π` optimal for the discount `γ` has expected mean rewards
    `meanReward` of at least `g - (1 - γ) sp h - 2 γ sp h / N` over the first `N ≥ 1` stages
    from every state, so `g - (1 - γ) sp h ≤ liminf ≤ limsup ≤ g`, the last inequality by
    `average_reward_verification` (Lattimore and Szepesvári, Theorem 38.2(b)).
 
-Consequently there is `γ₀ < 1` such that, for `γ₀ < γ < 1`, every deterministic policy optimal
-for the discount `γ` has mean rewards converging to `g` from every state
+Consequently there is `γ₀ < 1` such that, for `γ₀ < γ < 1`, every deterministic stationary policy
+optimal for the discount `γ` has mean rewards converging to `g` from every state
 (`exists_tendsto_meanReward_of_isACOE`). This follows from Theorem 4(e) of Blackwell (1962) and its
 proof, with his Lemma 1(a), since there are finitely many stationary policies and `g` is the
 largest gain.
@@ -45,8 +45,8 @@ computation for the Bellman operator of a greedy `σ` with `⨆ h`
 `N⁻¹ ∑_{k < N} (P_π^k r_π)(s)` (`tStepReturn_eq_inv_mul_sum` and
 `tStepReturn_eq_truncatedDiscountedValue_div`), and `r_π = V*_γ - γ P_π V*_γ` makes the sum
 telescope; `sp V*_γ ≤ 2 sp h` turns the boundary term into `2 γ sp h / N`. For the last
-statement, finitely many deterministic policies and states give a smallest positive gap between
-`g` and a lim inf of mean rewards below `g`, and the lim sup of every policy is at most `g`
+statement, finitely many deterministic stationary policies and states give a smallest positive gap
+between `g` and a lim inf of mean rewards below `g`, and the lim sup of every policy is at most `g`
 (`average_reward_verification`).
 
 ## References
