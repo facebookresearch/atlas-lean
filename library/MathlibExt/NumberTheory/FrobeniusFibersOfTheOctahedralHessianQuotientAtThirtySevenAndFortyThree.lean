@@ -5579,106 +5579,34 @@ private lemma check0x87 :
     ∀ j : Fin 1, valid false (item false (Fin.ofNat 349 (348 + j.val))) := by
   decide +kernel
 
-private lemma checked0 (j : J false) : valid false (item false j) := by
-  have block (k : Fin 88) (a : Fin (min 4 (349 - 4 * k.val))) :
-    valid false (item false (Fin.ofNat 349 (4 * k.val + a.val))) := by
-    fin_cases k
-    · exact check0x0 a
-    · exact check0x1 a
-    · exact check0x2 a
-    · exact check0x3 a
-    · exact check0x4 a
-    · exact check0x5 a
-    · exact check0x6 a
-    · exact check0x7 a
-    · exact check0x8 a
-    · exact check0x9 a
-    · exact check0x10 a
-    · exact check0x11 a
-    · exact check0x12 a
-    · exact check0x13 a
-    · exact check0x14 a
-    · exact check0x15 a
-    · exact check0x16 a
-    · exact check0x17 a
-    · exact check0x18 a
-    · exact check0x19 a
-    · exact check0x20 a
-    · exact check0x21 a
-    · exact check0x22 a
-    · exact check0x23 a
-    · exact check0x24 a
-    · exact check0x25 a
-    · exact check0x26 a
-    · exact check0x27 a
-    · exact check0x28 a
-    · exact check0x29 a
-    · exact check0x30 a
-    · exact check0x31 a
-    · exact check0x32 a
-    · exact check0x33 a
-    · exact check0x34 a
-    · exact check0x35 a
-    · exact check0x36 a
-    · exact check0x37 a
-    · exact check0x38 a
-    · exact check0x39 a
-    · exact check0x40 a
-    · exact check0x41 a
-    · exact check0x42 a
-    · exact check0x43 a
-    · exact check0x44 a
-    · exact check0x45 a
-    · exact check0x46 a
-    · exact check0x47 a
-    · exact check0x48 a
-    · exact check0x49 a
-    · exact check0x50 a
-    · exact check0x51 a
-    · exact check0x52 a
-    · exact check0x53 a
-    · exact check0x54 a
-    · exact check0x55 a
-    · exact check0x56 a
-    · exact check0x57 a
-    · exact check0x58 a
-    · exact check0x59 a
-    · exact check0x60 a
-    · exact check0x61 a
-    · exact check0x62 a
-    · exact check0x63 a
-    · exact check0x64 a
-    · exact check0x65 a
-    · exact check0x66 a
-    · exact check0x67 a
-    · exact check0x68 a
-    · exact check0x69 a
-    · exact check0x70 a
-    · exact check0x71 a
-    · exact check0x72 a
-    · exact check0x73 a
-    · exact check0x74 a
-    · exact check0x75 a
-    · exact check0x76 a
-    · exact check0x77 a
-    · exact check0x78 a
-    · exact check0x79 a
-    · exact check0x80 a
-    · exact check0x81 a
-    · exact check0x82 a
-    · exact check0x83 a
-    · exact check0x84 a
-    · exact check0x85 a
-    · exact check0x86 a
-    · exact check0x87 a
-  have hb : j.val < 349 := j.isLt
-  have h :=
-    block ⟨j.val / 4, by omega⟩
-      ⟨j.val % 4, by change j.val % 4 < min 4 (349 - 4 * (j.val / 4)); omega⟩
-  change valid false (item false (Fin.ofNat 349 (4 * (j.val / 4) + j.val % 4))) at h
-  rw [show 4 * (j.val / 4) + j.val % 4 = j.val by
-  omega] at h
-  rwa [show Fin.ofNat 349 j.val = j by apply Fin.ext; exact Nat.mod_eq_of_lt j.isLt] at h
+/-- If the checks for `P` on `List.range n` all hold, then `P` holds at any index in `Fin n`. -/
+private lemma ofRangeChecks {n : ℕ} (P : ℕ → Prop) (j : Fin n)
+    (checks : List.Forall P (List.range n)) : P j.val :=
+  List.forall_iff_forall_mem.mp checks _ (List.mem_range.mpr j.isLt)
+
+/-- For nonzero `n`, checks of `P` in consecutive blocks of four, with the last block
+truncated at `n`, cover every index in `Fin n`. -/
+private lemma ofFourBlocks {n : ℕ} [hn : NeZero n] (P : Fin n → Prop) (j : Fin n)
+    (checks : List.Forall (fun k => ∀ a : Fin (min 4 (n - 4 * k)),
+      P (Fin.ofNat n (4 * k + a.val))) (List.range ((n + 3) / 4))) : P j := by
+  have hk : j.val / 4 < (n + 3) / 4 := by omega
+  have ha : j.val % 4 < min 4 (n - 4 * (j.val / 4)) := by omega
+  have h := ofRangeChecks _ ⟨_, hk⟩ checks ⟨_, ha⟩
+  simpa only [Fin.val_mk, Nat.div_add_mod, Fin.ofNat_val_eq_self] using h
+
+private lemma checked0 (j : J false) : valid false (item false j) :=
+  ofFourBlocks (fun i => valid false (item false i)) j
+    ⟨check0x0, check0x1, check0x2, check0x3, check0x4, check0x5, check0x6, check0x7,
+      check0x8, check0x9, check0x10, check0x11, check0x12, check0x13, check0x14, check0x15,
+      check0x16, check0x17, check0x18, check0x19, check0x20, check0x21, check0x22, check0x23,
+      check0x24, check0x25, check0x26, check0x27, check0x28, check0x29, check0x30, check0x31,
+      check0x32, check0x33, check0x34, check0x35, check0x36, check0x37, check0x38, check0x39,
+      check0x40, check0x41, check0x42, check0x43, check0x44, check0x45, check0x46, check0x47,
+      check0x48, check0x49, check0x50, check0x51, check0x52, check0x53, check0x54, check0x55,
+      check0x56, check0x57, check0x58, check0x59, check0x60, check0x61, check0x62, check0x63,
+      check0x64, check0x65, check0x66, check0x67, check0x68, check0x69, check0x70, check0x71,
+      check0x72, check0x73, check0x74, check0x75, check0x76, check0x77, check0x78, check0x79,
+      check0x80, check0x81, check0x82, check0x83, check0x84, check0x85, check0x86, check0x87⟩
 
 private lemma check1x0 :
     ∀ j : Fin 4, valid true (item true (Fin.ofNat 348 (0 + j.val))) := by decide +kernel
@@ -5941,105 +5869,19 @@ private lemma check1x85 :
 private lemma check1x86 :
     ∀ j : Fin 4, valid true (item true (Fin.ofNat 348 (344 + j.val))) := by decide +kernel
 
-private lemma checked1 (j : J true) : valid true (item true j) := by
-  have block (k : Fin 87) (a : Fin (min 4 (348 - 4 * k.val))) :
-    valid true (item true (Fin.ofNat 348 (4 * k.val + a.val))) := by
-    fin_cases k
-    · exact check1x0 a
-    · exact check1x1 a
-    · exact check1x2 a
-    · exact check1x3 a
-    · exact check1x4 a
-    · exact check1x5 a
-    · exact check1x6 a
-    · exact check1x7 a
-    · exact check1x8 a
-    · exact check1x9 a
-    · exact check1x10 a
-    · exact check1x11 a
-    · exact check1x12 a
-    · exact check1x13 a
-    · exact check1x14 a
-    · exact check1x15 a
-    · exact check1x16 a
-    · exact check1x17 a
-    · exact check1x18 a
-    · exact check1x19 a
-    · exact check1x20 a
-    · exact check1x21 a
-    · exact check1x22 a
-    · exact check1x23 a
-    · exact check1x24 a
-    · exact check1x25 a
-    · exact check1x26 a
-    · exact check1x27 a
-    · exact check1x28 a
-    · exact check1x29 a
-    · exact check1x30 a
-    · exact check1x31 a
-    · exact check1x32 a
-    · exact check1x33 a
-    · exact check1x34 a
-    · exact check1x35 a
-    · exact check1x36 a
-    · exact check1x37 a
-    · exact check1x38 a
-    · exact check1x39 a
-    · exact check1x40 a
-    · exact check1x41 a
-    · exact check1x42 a
-    · exact check1x43 a
-    · exact check1x44 a
-    · exact check1x45 a
-    · exact check1x46 a
-    · exact check1x47 a
-    · exact check1x48 a
-    · exact check1x49 a
-    · exact check1x50 a
-    · exact check1x51 a
-    · exact check1x52 a
-    · exact check1x53 a
-    · exact check1x54 a
-    · exact check1x55 a
-    · exact check1x56 a
-    · exact check1x57 a
-    · exact check1x58 a
-    · exact check1x59 a
-    · exact check1x60 a
-    · exact check1x61 a
-    · exact check1x62 a
-    · exact check1x63 a
-    · exact check1x64 a
-    · exact check1x65 a
-    · exact check1x66 a
-    · exact check1x67 a
-    · exact check1x68 a
-    · exact check1x69 a
-    · exact check1x70 a
-    · exact check1x71 a
-    · exact check1x72 a
-    · exact check1x73 a
-    · exact check1x74 a
-    · exact check1x75 a
-    · exact check1x76 a
-    · exact check1x77 a
-    · exact check1x78 a
-    · exact check1x79 a
-    · exact check1x80 a
-    · exact check1x81 a
-    · exact check1x82 a
-    · exact check1x83 a
-    · exact check1x84 a
-    · exact check1x85 a
-    · exact check1x86 a
-  have hb : j.val < 348 := j.isLt
-  have h :=
-    block ⟨j.val / 4, by omega⟩
-      ⟨j.val % 4, by change j.val % 4 < min 4 (348 - 4 * (j.val / 4)); omega⟩
-  change valid true (item true (Fin.ofNat 348 (4 * (j.val / 4) + j.val % 4))) at h
-  rw [show 4 * (j.val / 4) + j.val % 4 = j.val by
-  omega] at h
-  rwa [show Fin.ofNat 348 j.val = j by apply Fin.ext; exact Nat.mod_eq_of_lt j.isLt] at h
+private lemma checked1 (j : J true) : valid true (item true j) :=
+  ofFourBlocks (fun i => valid true (item true i)) j
+    ⟨check1x0, check1x1, check1x2, check1x3, check1x4, check1x5, check1x6, check1x7,
+      check1x8, check1x9, check1x10, check1x11, check1x12, check1x13, check1x14, check1x15,
+      check1x16, check1x17, check1x18, check1x19, check1x20, check1x21, check1x22, check1x23,
+      check1x24, check1x25, check1x26, check1x27, check1x28, check1x29, check1x30, check1x31,
+      check1x32, check1x33, check1x34, check1x35, check1x36, check1x37, check1x38, check1x39,
+      check1x40, check1x41, check1x42, check1x43, check1x44, check1x45, check1x46, check1x47,
+      check1x48, check1x49, check1x50, check1x51, check1x52, check1x53, check1x54, check1x55,
+      check1x56, check1x57, check1x58, check1x59, check1x60, check1x61, check1x62, check1x63,
+      check1x64, check1x65, check1x66, check1x67, check1x68, check1x69, check1x70, check1x71,
+      check1x72, check1x73, check1x74, check1x75, check1x76, check1x77, check1x78, check1x79,
+      check1x80, check1x81, check1x82, check1x83, check1x84, check1x85, check1x86⟩
 
 private lemma checked (b : Bool) (j : J b) : valid b (item b j) := by
   cases b
@@ -6376,46 +6218,12 @@ private lemma eq0x36 : fiberCheck false 36 := by decide +kernel
 
 private lemma eq0x37 : fiberCheck false 37 := by decide +kernel
 
-private lemma fil0 (l : Fin 38) : fiberCheck false l.val := by
-  fin_cases l
-  · exact eq0x0
-  · exact eq0x1
-  · exact eq0x2
-  · exact eq0x3
-  · exact eq0x4
-  · exact eq0x5
-  · exact eq0x6
-  · exact eq0x7
-  · exact eq0x8
-  · exact eq0x9
-  · exact eq0x10
-  · exact eq0x11
-  · exact eq0x12
-  · exact eq0x13
-  · exact eq0x14
-  · exact eq0x15
-  · exact eq0x16
-  · exact eq0x17
-  · exact eq0x18
-  · exact eq0x19
-  · exact eq0x20
-  · exact eq0x21
-  · exact eq0x22
-  · exact eq0x23
-  · exact eq0x24
-  · exact eq0x25
-  · exact eq0x26
-  · exact eq0x27
-  · exact eq0x28
-  · exact eq0x29
-  · exact eq0x30
-  · exact eq0x31
-  · exact eq0x32
-  · exact eq0x33
-  · exact eq0x34
-  · exact eq0x35
-  · exact eq0x36
-  · exact eq0x37
+private lemma fil0 (l : Fin 38) : fiberCheck false l.val :=
+  ofRangeChecks (fiberCheck false) l
+    ⟨eq0x0, eq0x1, eq0x2, eq0x3, eq0x4, eq0x5, eq0x6, eq0x7, eq0x8, eq0x9,
+      eq0x10, eq0x11, eq0x12, eq0x13, eq0x14, eq0x15, eq0x16, eq0x17, eq0x18, eq0x19,
+      eq0x20, eq0x21, eq0x22, eq0x23, eq0x24, eq0x25, eq0x26, eq0x27, eq0x28, eq0x29,
+      eq0x30, eq0x31, eq0x32, eq0x33, eq0x34, eq0x35, eq0x36, eq0x37⟩
 
 private lemma eq1x0 : fiberCheck true 0 := by decide +kernel
 
@@ -6505,52 +6313,13 @@ private lemma eq1x42 : fiberCheck true 42 := by decide +kernel
 
 private lemma eq1x43 : fiberCheck true 43 := by decide +kernel
 
-private lemma fil1 (l : Fin 44) : fiberCheck true l.val := by
-  fin_cases l
-  · exact eq1x0
-  · exact eq1x1
-  · exact eq1x2
-  · exact eq1x3
-  · exact eq1x4
-  · exact eq1x5
-  · exact eq1x6
-  · exact eq1x7
-  · exact eq1x8
-  · exact eq1x9
-  · exact eq1x10
-  · exact eq1x11
-  · exact eq1x12
-  · exact eq1x13
-  · exact eq1x14
-  · exact eq1x15
-  · exact eq1x16
-  · exact eq1x17
-  · exact eq1x18
-  · exact eq1x19
-  · exact eq1x20
-  · exact eq1x21
-  · exact eq1x22
-  · exact eq1x23
-  · exact eq1x24
-  · exact eq1x25
-  · exact eq1x26
-  · exact eq1x27
-  · exact eq1x28
-  · exact eq1x29
-  · exact eq1x30
-  · exact eq1x31
-  · exact eq1x32
-  · exact eq1x33
-  · exact eq1x34
-  · exact eq1x35
-  · exact eq1x36
-  · exact eq1x37
-  · exact eq1x38
-  · exact eq1x39
-  · exact eq1x40
-  · exact eq1x41
-  · exact eq1x42
-  · exact eq1x43
+private lemma fil1 (l : Fin 44) : fiberCheck true l.val :=
+  ofRangeChecks (fiberCheck true) l
+    ⟨eq1x0, eq1x1, eq1x2, eq1x3, eq1x4, eq1x5, eq1x6, eq1x7, eq1x8, eq1x9,
+      eq1x10, eq1x11, eq1x12, eq1x13, eq1x14, eq1x15, eq1x16, eq1x17, eq1x18, eq1x19,
+      eq1x20, eq1x21, eq1x22, eq1x23, eq1x24, eq1x25, eq1x26, eq1x27, eq1x28, eq1x29,
+      eq1x30, eq1x31, eq1x32, eq1x33, eq1x34, eq1x35, eq1x36, eq1x37, eq1x38, eq1x39,
+      eq1x40, eq1x41, eq1x42, eq1x43⟩
 
 private lemma fibOk (b : Bool) (l : Fin (p b + 1)) : fiberCheck b l.val := by
   cases b
