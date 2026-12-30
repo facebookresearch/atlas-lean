@@ -17,6 +17,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
 import CSLibExt.Computability.Complexity.SatVerifierTM
 import MathlibExt.Computability.TuringMachine.Composition
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import CSLibExt.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWeightedCompletion.Internal.ColorToFourBin
 import CSLibExt.Computability.Complexity.Karp.ColorComplete
@@ -47,26 +48,6 @@ open Computability MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityThe
 open Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.StreamScan
-
-private theorem polyGetD {α : Type} [BitstringEncoding α] (d : α) :
-    PolyRaw (fun p : List α × ℕ => p.1.getD p.2 d) := by
-  refine ⟨fun s => if frameLt (afterFrame s) (firstFrame s) then
-    frameAt (afterFrame s) (firstFrame s) else bitEncode d,
-    polyIte (polyFrameLt polyAfterFrame polyFirstFrame)
-      (polyFrameAt polyAfterFrame polyFirstFrame)
-      (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst _), ?_⟩
-  rintro ⟨l, k⟩
-  have hl := bitDecode_bitEncode l
-  have hb : undelimitBlocks (bitEncode l) = some (l.map bitEncode) := by
-    rw [PolyRaw.encode_list, undelimitBlocks_flatten_delimit]
-  rw [PolyRaw.encode_pair]
-  simp only [firstFrame_delimit, afterFrame_delimit, frameLt_decode hl]
-  change (if decide (decodeNat (encodeNat k) < l.length) then
-    frameAt (encodeNat k) (bitEncode l) else bitEncode d) = _
-  rw [decode_encodeNat]
-  by_cases hk : k < l.length
-  · simp [hk, frameAt, hb, decode_encodeNat]
-  · simp [hk]
 
 private theorem polyAll {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     {l : α → List β} {f : α → β → Bool} (hl : PolyRaw l)
@@ -122,8 +103,8 @@ private theorem polyPermCheck : PolyRaw (fun p : ℕ × List ℕ => permCheck p.
       (PolyRaw.fst.comp PolyRaw.fst).comp PolyRaw.snd
     exact PolyRaw.boolOp Bool.or (polyEq hi PolyRaw.snd)
       (PolyRaw.boolOp (fun b _ => !b)
-        (polyEq ((hl.pair hi).comp (polyGetD (0 : ℕ)))
-          ((hl.pair PolyRaw.snd).comp (polyGetD (0 : ℕ))))
+        (polyEq ((hl.pair hi).comp (BinaryNatGcd.raw_getD (0 : ℕ)))
+          ((hl.pair PolyRaw.snd).comp (BinaryNatGcd.raw_getD (0 : ℕ))))
         (PolyRaw.const false))
 
 private theorem permCheck_iff (n : ℕ) (l : List ℕ) :
@@ -183,7 +164,7 @@ private theorem polyCheck : PolyRaw check := by
     polyAll h (polyLt (PolyRaw.const 0) PolyRaw.snd)
   have hg {l : I → List ℕ} (h : PolyRaw l) {k : I × ℕ → ℕ} (hk : PolyRaw k) :
       PolyRaw (fun p => (l p.1).getD (k p) 0) :=
-    ((PolyRaw.fst.comp h).pair hk).comp (polyGetD (0 : ℕ))
+    ((PolyRaw.fst.comp h).pair hk).comp (BinaryNatGcd.raw_getD (0 : ℕ))
   let both := @PolyRaw.boolOp I _ Bool.and
   refine both (both (both (both (both (both (both ?_ ?_) ?_) ?_) ?_) ?_) ?_) ?_
   · exact polyEq (hy.comp PolyRaw.length) hn
@@ -715,8 +696,8 @@ private theorem polyCoord : PolyRaw (fun p : Triple × ℕ => coord p.1 p.2) := 
 
 private theorem polyCoordAt :
     PolyRaw (fun p : List Triple × ℕ × ℕ => coordAt p.1 p.2.1 p.2.2) :=
-  ((((PolyRaw.fst.pair PolyRaw.snd_fst).comp (polyGetD (0, 0, 0))).pair PolyRaw.snd_snd).comp
-    polyCoord)
+  ((((PolyRaw.fst.pair PolyRaw.snd_fst).comp (BinaryNatGcd.raw_getD (0, 0, 0))).pair
+    PolyRaw.snd_snd).comp polyCoord)
 
 private abbrev Source := ℕ × List Triple
 private abbrev SlotInput := Source × ℕ × ℕ
@@ -950,8 +931,8 @@ private theorem polyGraphData : PolyRaw graphData := by
     (PolyRaw.const 2).natMul PolyRaw.snd
   have hd {f : R × ℕ → ℕ} (hf : PolyRaw f) :
       PolyRaw (fun p : R × ℕ => (p.1.getD (f p) []).length) :=
-    ((PolyRaw.fst.pair hf).comp (polyGetD [])).comp PolyRaw.length
-  exact ((PolyRaw.id.pair (PolyRaw.const 0)).comp (polyGetD [])).pair
+    ((PolyRaw.fst.pair hf).comp (BinaryNatGcd.raw_getD [])).comp PolyRaw.length
+  exact ((PolyRaw.id.pair (PolyRaw.const 0)).comp (BinaryNatGcd.raw_getD [])).pair
     (PolyRaw.listMap hr ((hd (hi.natAdd (PolyRaw.const 1))).pair
       (hd (hi.natAdd (PolyRaw.const 2)))))
 
@@ -1016,7 +997,7 @@ private theorem polyGraphSource : PolyRaw graphSource := by
   have hport (c : ℕ) : PolyRaw (fun a : GraphData => portTriples a.1.length a.2 c) := by
     have hes : PolyRaw (fun p : G => p.1.1.2) :=
       (PolyRaw.fst.comp PolyRaw.fst).comp PolyRaw.snd
-    have huv := (hes.pair he).comp (polyGetD (0, 0))
+    have huv := (hes.pair he).comp (BinaryNatGcd.raw_getD (0, 0))
     have hu := huv.comp PolyRaw.fst
     have hw := huv.comp PolyRaw.snd
     have hi {f : G → ℕ} (hf : PolyRaw f) :

@@ -14,6 +14,7 @@ public import CSLibExt.Computability.Complexity.Defs
 
 import CSLibExt.Complexity.NPComplete.ExactCoverBy3SetsSatDecPolyManyOneRedExactCoverBy3Sets
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
@@ -1072,18 +1073,8 @@ private theorem reduce_spec (I : Input) : WellFormed (reduce I) ∧
     exact ⟨reject_spec.1, fun h => (reject_spec.2 h).elim,
       fun ⟨hw, hf⟩ => (hv ((valid_iff _).mpr ⟨size_bound hw hf, hw⟩)).elim⟩
 
--- Polynomial time on the actual encoding. A lookup takes at most one item,
--- appends a default singleton, and reads the first frame of that nonempty list.
+-- Polynomial time on the actual encoding.
 section
-
-open FrameLoop
-
-private theorem lookupRaw {α : Type} [BitstringEncoding α] (d : α) :
-    PolyRaw (fun p : List α × ℕ => p.1.getD p.2 d) := by
-  obtain ⟨f, hf, h⟩ := (PolyRaw.dropTakeOne (β := α)).append (PolyRaw.const [d])
-  refine ⟨firstFrame ∘ f, hf.comp polyFirstFrame, fun p => ?_⟩
-  simp only [Function.comp_apply, h, List.take_one, List.head?_drop, List.getD_eq_getElem?_getD]
-  cases p.1[p.2]? <;> simp [PolyRaw.encode_cons, firstFrame_delimit]
 
 variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
 
@@ -1110,7 +1101,7 @@ private theorem rawAny {l : α → List β} {p : α → β → Bool} (hl : PolyR
 
 private theorem rawGood : PolyRaw (fun z : ℕ × List ℕ => good z.1 z.2) := by
   have get (j : ℕ) : PolyRaw (fun z : ℕ × List ℕ => z.2.getD j 0) :=
-    (PolyRaw.snd.pair (PolyRaw.const j)).comp (lookupRaw 0)
+    (PolyRaw.snd.pair (PolyRaw.const j)).comp (BinaryNatGcd.raw_getD 0)
   have len : PolyRaw (fun z : ℕ × List ℕ => decide (z.2.length = 3)) :=
     rawEq (PolyRaw.snd.comp PolyRaw.length) (PolyRaw.const 3)
   have bd (j) := rawLt (get j) PolyRaw.fst
@@ -1187,9 +1178,9 @@ private theorem rawLinks :
   refine PolyRaw.listFlatMap (PolyRaw.const (List.range 3)) ?_
   have input : PolyRaw (fun z : (Input × ℕ) × ℕ => z.1.1) := PolyRaw.fst.comp PolyRaw.fst
   have t : PolyRaw (fun z : (Input × ℕ) × ℕ => z.1.2) := PolyRaw.fst.comp PolyRaw.snd
-  have row := (((input.comp PolyRaw.snd).pair t).comp (lookupRaw []))
+  have row := (((input.comp PolyRaw.snd).pair t).comp (BinaryNatGcd.raw_getD []))
   exact rawWires (input.comp rawSize) (input.comp rawCount) t PolyRaw.snd
-    ((row.pair PolyRaw.snd).comp (lookupRaw 0))
+    ((row.pair PolyRaw.snd).comp (BinaryNatGcd.raw_getD 0))
 
 private theorem rawTouches {es : α → Arcs} {i j : α → ℕ} (he : PolyRaw es)
     (hi : PolyRaw i) (hj : PolyRaw j) : PolyRaw (fun z => touches (es z) (i z) (j z)) := by
@@ -1212,7 +1203,7 @@ private theorem rawSide {k i b j : α → ℕ} {es : α → Arcs} (hk : PolyRaw 
   have hl := rawPartners he hi (hb.natSub (PolyRaw.const 1))
   have tst := PolyRaw.boolOp (· && ·) (rawEq hi hj)
     (rawLt (PolyRaw.const 0) (hl.comp PolyRaw.length))
-  have h := (hl.pair (PolyRaw.const 0)).comp (lookupRaw 0)
+  have h := (hl.pair (PolyRaw.const 0)).comp (BinaryNatGcd.raw_getD 0)
   exact tst.ite ((rawMod (hi.natAdd h) hk).natAdd (PolyRaw.const 1))
     (((rawMod ((hk.natSub hj).natAdd hi) hk).natAdd (hk.natMul hb)).natAdd (PolyRaw.const 1))
 

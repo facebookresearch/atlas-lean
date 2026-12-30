@@ -12,6 +12,7 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.FloodItDefs
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.ShortestCommonSupersequenceHardness
@@ -544,28 +545,11 @@ open Cslib.Complexity.PolynomialEncoding.StreamScan
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyEncode)
 
-private theorem poly_get {α : Type} [BitstringEncoding α] (d : α) :
-    PolyRaw (fun p : List α × ℕ => p.1.getD p.2 d) := by
-  have head : PolyRaw (fun l : List α => l.headD d) := by
-    refine ⟨fun x => if x.isEmpty then bitEncode d else firstFrame x,
-      polyIte polyIsEmpty (polyConst _) polyFirstFrame, ?_⟩
-    rintro (_ | ⟨a, l⟩)
-    · rfl
-    · have ne : (delimit (bitEncode a) ++ bitEncode l).isEmpty = false := by
-        rw [isEmpty_eq_false_iff]
-        intro e
-        have := congrArg List.length e
-        simp at this
-      simp only [PolyRaw.encode_cons, ne, Bool.false_eq_true, ite_false, firstFrame_delimit,
-        headD_cons]
-  exact (PolyRaw.dropTakeOne.comp head).congr fun ⟨l, i⟩ => by
-    simp [headD_eq_head?_getD, head?_eq_getElem?]
-
 private theorem poly_layer : PolyRaw (fun p : List ℕ × ℕ => (p.1.reverse.drop p.2).headD 2) := by
   have len : PolyRaw (fun p : List ℕ × ℕ => p.1.length) := PolyRaw.fst.comp PolyRaw.length
   have ix := (len.natSub (PolyRaw.const 1)).natSub PolyRaw.snd
   refine (PolyRaw.ite ((PolyRaw.snd.pair len).comp PolyRaw.natLt)
-    ((PolyRaw.fst.pair ix).comp (poly_get 2)) (PolyRaw.const 2)).congr fun ⟨w, d⟩ => ?_
+    ((PolyRaw.fst.pair ix).comp (BinaryNatGcd.raw_getD 2)) (PolyRaw.const 2)).congr fun ⟨w, d⟩ => ?_
   simp only [headD_eq_head?_getD, head?_drop, getD_eq_getElem?_getD, decide_eq_true_eq]
   split
   · next h => rw [getElem?_reverse h]
@@ -604,7 +588,7 @@ private theorem poly_square : PolyRaw (fun p : Layout => square p.2.1 p.1.length
     have l : PolyRaw (fun q : Layout × ℕ => q.1.1.length) := PolyRaw.fst.comp hb
     have d := r.natAdd ((z.natSub l).natAdd (l.natSub z))
     have w := ((PolyRaw.fst.comp PolyRaw.snd_fst).pair
-      (j.natDiv (PolyRaw.fst.comp hw))).comp (poly_get ([] : List ℕ))
+      (j.natDiv (PolyRaw.fst.comp hw))).comp (BinaryNatGcd.raw_getD ([] : List ℕ))
     exact (w.pair d).comp poly_layer
   exact hn.pair ((PolyRaw.listMap (f := color) indices cell).pair PolyRaw.snd_snd)
 
