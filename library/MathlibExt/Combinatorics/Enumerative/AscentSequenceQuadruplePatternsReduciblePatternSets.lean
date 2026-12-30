@@ -88,39 +88,37 @@ private theorem contains_bridge (w : List ℕ) (p : Fin 3 → ℕ) :
         List.getD_eq_getElem _ _ (by simpa using hj)]
       simpa only [s, List.getElem_ofFn] using hf ⟨i, hi⟩ ⟨j, hj⟩
 
-private theorem transfer_reduction (C : Finset (Fin 3 → ℕ)) (τ : Fin 3 → ℕ)
-    {P B : Finset (List ℕ)} (hC : C.image List.ofFn = P)
-    (hB : insert (List.ofFn τ) (C.image List.ofFn) = B)
-    (hred : ∀ (n : ℕ) (e : Fin n → ℕ), (∀ i, e i ≤ i) →
-      (∀ p ∈ C, ¬ InvSeqContainsPattern e p) → ¬ InvSeqContainsPattern e τ) (n : ℕ) :
-    ascentAvoiders B n = ascentAvoiders P n ∧
-      weakAscentAvoiders B n = weakAscentAvoiders P n := by
-  subst P B
-  have avoid (w : List ℕ) (hw : IsWeakAscentSeq w)
-      (ha : ∀ p ∈ C.image List.ofFn, ¬ ContainsPattern w p) :
-      ¬ ContainsPattern w (List.ofFn τ) := by
-    rw [contains_bridge]
-    apply hred w.length w.get (inversion_bound w hw)
-    intro p hp h
-    exact ha _ (Finset.mem_image.mpr ⟨p, hp, rfl⟩) ((contains_bridge w p).mpr h)
-  constructor
-  · ext w
-    change (w.length = n ∧ IsAscentSeq w ∧ _) ↔ (w.length = n ∧ IsAscentSeq w ∧ _)
-    simp only [Finset.forall_mem_insert]
+private theorem transfer_reduction
+    {rows : List (Set (Fin 3 → ℕ) × (Fin 3 → ℕ))}
+    {pairs : List (Finset (List ℕ) × Finset (List ℕ))}
+    (hred : ∀ Cτ ∈ rows, ∀ (n : ℕ) (e : Fin n → ℕ), (∀ i, e i ≤ i) →
+      (∀ p ∈ Cτ.1, ¬ InvSeqContainsPattern e p) → ¬ InvSeqContainsPattern e Cτ.2)
+    (hrows : List.Forall₂ (fun Cτ CB => List.ofFn '' Cτ.1 = ↑CB.1 ∧
+      CB.1 ∪ {List.ofFn Cτ.2} = CB.2) rows pairs) :
+    ∀ CB ∈ pairs, ∀ n : ℕ, ascentAvoiders CB.2 n = ascentAvoiders CB.1 n ∧
+      weakAscentAvoiders CB.2 n = weakAscentAvoiders CB.1 n := by
+  induction hrows with
+  | nil => simp
+  | @cons _ CB _ _ hpair _ ih =>
+    rw [List.forall_mem_cons] at hred ⊢
+    refine ⟨?_, ih hred.2⟩
+    obtain ⟨hC, hB⟩ := hpair
+    intro n
+    have avoid (w : List ℕ) (hw : IsWeakAscentSeq w) :
+        (∀ p ∈ CB.2, ¬ ContainsPattern w p) ↔ ∀ p ∈ CB.1, ¬ ContainsPattern w p := by
+      rw [← hB, Finset.union_singleton, Finset.forall_mem_insert]
+      refine ⟨And.right, fun ha => ⟨?_, ha⟩⟩
+      rw [contains_bridge]
+      apply hred.1 w.length w.get (inversion_bound w hw)
+      intro p hp hpw
+      have hmem := Set.mem_image_of_mem List.ofFn hp
+      rw [hC] at hmem
+      exact ha _ hmem ((contains_bridge w p).mpr hpw)
     constructor
-    · rintro ⟨hl, hw, _, ha⟩
-      exact ⟨hl, hw, ha⟩
-    · rintro ⟨hl, hw, ha⟩
-      exact ⟨hl, hw, avoid w (ascent_is_weak w hw) ha, ha⟩
-  · ext w
-    change (w.length = n ∧ IsWeakAscentSeq w ∧ _) ↔
-      (w.length = n ∧ IsWeakAscentSeq w ∧ _)
-    simp only [Finset.forall_mem_insert]
-    constructor
-    · rintro ⟨hl, hw, _, ha⟩
-      exact ⟨hl, hw, ha⟩
-    · rintro ⟨hl, hw, ha⟩
-      exact ⟨hl, hw, avoid w hw ha, ha⟩
+    · ext w
+      exact and_congr_right' (and_congr_right fun hw => avoid w (ascent_is_weak w hw))
+    · ext w
+      exact and_congr_right' (and_congr_right (avoid w))
 
 /-- **Reducible pattern sets (Theorem 3).** For a set $P$ of patterns, let $A_n(P)$ and
 $WA_n(P)$ be the sets of ascent sequences and of weak ascent sequences of length $n$ that
@@ -190,87 +188,12 @@ public theorem reducible_pattern_sets :
       ∀ n : ℕ, ascentAvoiders CB.2 n = ascentAvoiders CB.1 n ∧
         weakAscentAvoiders CB.2 n = weakAscentAvoiders CB.1 n
     := by
-  intro CB hCB n
-  have h := invSeq_reducible_pattern_sets
-  simp only [List.forall_mem_cons] at h
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
-    h19, h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30, h31, h32, h33, h34, h35, h36⟩ := h
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hCB
-  rcases hCB with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact transfer_reduction {![0, 0, 1]} ![1, 0, 1] (by decide) (by decide)
-      (by simpa using h1) n
-  · exact transfer_reduction {![0, 0, 1]} ![1, 0, 2] (by decide) (by decide)
-      (by simpa using h2) n
-  · exact transfer_reduction {![0, 0, 1]} ![2, 0, 1] (by decide) (by decide)
-      (by simpa using h3) n
-  · exact transfer_reduction {![0, 1, 1]} ![1, 0, 1] (by decide) (by decide)
-      (by simpa using h4) n
-  · exact transfer_reduction {![0, 1, 1]} ![1, 1, 0] (by decide) (by decide)
-      (by simpa using h5) n
-  · exact transfer_reduction {![0, 1, 2]} ![1, 0, 2] (by decide) (by decide)
-      (by simpa using h6) n
-  · exact transfer_reduction {![0, 1, 2]} ![1, 2, 0] (by decide) (by decide)
-      (by simpa using h7) n
-  · exact transfer_reduction {![0, 2, 1]} ![2, 0, 1] (by decide) (by decide)
-      (by simpa using h8) n
-  · exact transfer_reduction {![0, 2, 1]} ![2, 1, 0] (by decide) (by decide)
-      (by simpa using h9) n
-  · exact transfer_reduction {![0, 0, 0], ![0, 0, 1]} ![1, 0, 0] (by decide) (by decide)
-      (by simpa using h10) n
-  · exact transfer_reduction {![0, 0, 0], ![0, 1, 1]} ![1, 0, 0] (by decide) (by decide)
-      (by simpa using h11) n
-  · exact transfer_reduction {![0, 0, 0], ![0, 1, 1]} ![2, 0, 1] (by decide) (by decide)
-      (by simpa using h12) n
-  · exact transfer_reduction {![0, 0, 0], ![0, 1, 1]} ![2, 1, 0] (by decide) (by decide)
-      (by simpa using h13) n
-  · exact transfer_reduction {![0, 0, 0], ![0, 1, 2]} ![2, 0, 1] (by decide) (by decide)
-      (by simpa using h14) n
-  · exact transfer_reduction {![0, 0, 0], ![0, 1, 2]} ![2, 1, 0] (by decide) (by decide)
-      (by simpa using h15) n
-  · exact transfer_reduction {![0, 0, 0], ![0, 2, 1]} ![1, 0, 0] (by decide) (by decide)
-      (by simpa using h16) n
-  · exact transfer_reduction {![0, 0, 1], ![0, 1, 0]} ![0, 2, 1] (by decide) (by decide)
-      (by simpa using h17) n
-  · exact transfer_reduction {![0, 0, 1], ![0, 1, 0]} ![1, 0, 0] (by decide) (by decide)
-      (by simpa using h18) n
-  · exact transfer_reduction {![0, 0, 1], ![0, 1, 0]} ![1, 1, 0] (by decide) (by decide)
-      (by simpa using h19) n
-  · exact transfer_reduction {![0, 0, 1], ![0, 1, 0]} ![1, 2, 0] (by decide) (by decide)
-      (by simpa using h20) n
-  · exact transfer_reduction {![0, 0, 1], ![0, 1, 0]} ![2, 1, 0] (by decide) (by decide)
-      (by simpa using h21) n
-  · exact transfer_reduction {![0, 0, 1], ![0, 1, 1]} ![0, 2, 1] (by decide) (by decide)
-      (by simpa using h22) n
-  · exact transfer_reduction {![0, 0, 1], ![0, 1, 2]} ![0, 2, 1] (by decide) (by decide)
-      (by simpa using h23) n
-  · exact transfer_reduction {![0, 0, 1], ![1, 1, 0]} ![2, 1, 0] (by decide) (by decide)
-      (by simpa using h24) n
-  · exact transfer_reduction {![0, 0, 1], ![1, 2, 0]} ![2, 1, 0] (by decide) (by decide)
-      (by simpa using h25) n
-  · exact transfer_reduction {![0, 1, 0], ![0, 1, 1]} ![1, 0, 0] (by decide) (by decide)
-      (by simpa using h26) n
-  · exact transfer_reduction {![0, 1, 0], ![0, 1, 2]} ![1, 0, 1] (by decide) (by decide)
-      (by simpa using h27) n
-  · exact transfer_reduction {![0, 1, 0], ![0, 1, 2]} ![2, 0, 1] (by decide) (by decide)
-      (by simpa using h28) n
-  · exact transfer_reduction {![0, 1, 0], ![0, 2, 1]} ![1, 0, 0] (by decide) (by decide)
-      (by simpa using h29) n
-  · exact transfer_reduction {![0, 1, 0], ![0, 2, 1]} ![1, 0, 1] (by decide) (by decide)
-      (by simpa using h30) n
-  · exact transfer_reduction {![0, 1, 0], ![0, 2, 1]} ![1, 0, 2] (by decide) (by decide)
-      (by simpa using h31) n
-  · exact transfer_reduction {![0, 1, 0], ![0, 2, 1]} ![1, 1, 0] (by decide) (by decide)
-      (by simpa using h32) n
-  · exact transfer_reduction {![0, 1, 0], ![0, 2, 1]} ![1, 2, 0] (by decide) (by decide)
-      (by simpa using h33) n
-  · exact transfer_reduction {![0, 0, 1], ![0, 1, 1], ![0, 1, 2]} ![2, 1, 0] (by decide) (by decide)
-      (by simpa using h34) n
-  · exact transfer_reduction {![0, 0, 1], ![0, 1, 1], ![1, 0, 0]} ![2, 1, 0] (by decide) (by decide)
-      (by simpa using h35) n
-  · exact transfer_reduction {![0, 0, 1], ![0, 1, 2], ![1, 0, 0]} ![2, 1, 0] (by decide) (by decide)
-      (by simpa using h36) n
+  refine transfer_reduction invSeq_reducible_pattern_sets ?_
+  have triple (a b c : ℕ) : List.ofFn ![a, b, c] = [a, b, c] := rfl
+  -- Expand each union from the left so the extra pattern comes last, as in the table.
+  simp only [List.forall₂_cons, List.Forall₂.nil, Set.image_insert_eq, Set.image_singleton,
+    Finset.coe_insert, Finset.coe_singleton, Finset.insert_union, Finset.singleton_union,
+    triple, eq_self, true_and]
 
 end
 
