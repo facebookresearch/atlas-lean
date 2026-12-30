@@ -124,54 +124,27 @@ theorem isHierarchy_completion {S : Finset α} (hS : S.Nonempty) {F : Finset (Fi
     (hF : ∀ C ∈ F, C.Nonempty ∧ C ⊆ S)
     (hlam : ∀ C ∈ F, ∀ D ∈ F, C ⊆ D ∨ D ⊆ C ∨ Disjoint C D) :
     IsHierarchy S (insert S (F ∪ S.image ({·}))) := by
-  refine ⟨Finset.mem_insert_self _ _, ?_, ?_, ?_⟩
-  · intro C hC
-    simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_image] at hC
-    rcases hC with rfl | hC | ⟨x, hx, rfl⟩
+  have hsub : ∀ C ∈ insert S (F ∪ S.image ({·})), C.Nonempty ∧ C ⊆ S := by
+    simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_image]
+    rintro C (rfl | hC | ⟨x, hx, rfl⟩)
     · exact ⟨hS, le_rfl⟩
     · exact hF C hC
     · exact ⟨Finset.singleton_nonempty x, Finset.singleton_subset_iff.mpr hx⟩
-  · intro x hx
-    exact Finset.mem_insert_of_mem (Finset.mem_union_right _ (Finset.mem_image_of_mem _ hx))
-  · have hsub : ∀ C ∈ insert S (F ∪ S.image ({·})), C ⊆ S := by
-      intro C hC
-      simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_image] at hC
-      rcases hC with rfl | hC | ⟨x, hx, rfl⟩
-      · exact le_rfl
-      · exact (hF C hC).2
-      · exact Finset.singleton_subset_iff.mpr hx
-    have hsing : ∀ x : α, ∀ D : Finset α, {x} ⊆ D ∨ D ⊆ {x} ∨ Disjoint {x} D ∨
-        D = ∅ := by
-      intro x D
-      by_cases hx : x ∈ D
-      · exact Or.inl (Finset.singleton_subset_iff.mpr hx)
-      · exact Or.inr (Or.inr (Or.inl (Finset.disjoint_singleton_left.mpr hx)))
-    intro C hC D hD
-    have hCS := hsub C hC
-    have hDS := hsub D hD
-    simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_image] at hC hD
-    rcases hC with rfl | hC | ⟨x, hx, rfl⟩
-    · exact Or.inr (Or.inl hDS)
-    · rcases hD with rfl | hD | ⟨y, hy, rfl⟩
-      · exact Or.inl hCS
-      · exact hlam C hC D hD
-      · rcases hsing y C with h | h | h | h
-        · exact Or.inr (Or.inl h)
-        · exact Or.inl h
-        · exact Or.inr (Or.inr h.symm)
-        · exact absurd h (hF C hC).1.ne_empty
-    · rcases hD with rfl | hD | ⟨y, hy, rfl⟩
-      · exact Or.inl hCS
-      · rcases hsing x D with h | h | h | h
-        · exact Or.inl h
-        · exact Or.inr (Or.inl h)
-        · exact Or.inr (Or.inr h)
-        · exact absurd h (hF D hD).1.ne_empty
-      · rcases hsing x {y} with h | h | h | h
-        · exact Or.inl h
-        · exact Or.inr (Or.inl h)
-        · exact Or.inr (Or.inr h)
-        · exact absurd h (Finset.singleton_ne_empty y)
+  have hsing : ∀ (x : α) (D : Finset α), {x} ⊆ D ∨ Disjoint {x} D := fun x D => by
+    rw [Finset.singleton_subset_iff, Finset.disjoint_singleton_left]
+    exact em _
+  refine ⟨Finset.mem_insert_self _ _, hsub, fun x hx => Finset.mem_insert_of_mem
+    (Finset.mem_union_right _ (Finset.mem_image_of_mem _ hx)), fun C hC D hD => ?_⟩
+  have hCS := (hsub C hC).2
+  have hDS := (hsub D hD).2
+  simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_image] at hC hD
+  rcases hC with rfl | hC | ⟨x, -, rfl⟩
+  · exact Or.inr (Or.inl hDS)
+  · rcases hD with rfl | hD | ⟨y, -, rfl⟩
+    · exact Or.inl hCS
+    · exact hlam C hC D hD
+    · exact Or.inr ((hsing y C).imp_right fun h => h.symm)
+  · exact (hsing x D).imp_right Or.inr
 
 /-- Two binary hierarchies on the parts of a bipartition of `S`, together with `S`, form a
 binary hierarchy on `S`. -/
@@ -222,20 +195,7 @@ theorem isBinaryHierarchy_combine {S D₁ D₂ : Finset α} {H₁ H₂ : Finset 
 /-- A singleton leaf with its singleton clade forms a binary hierarchy. -/
 theorem isBinaryHierarchy_singleton (a : α) :
     IsBinaryHierarchy {a} {{a}} := by
-  refine ⟨Finset.mem_singleton_self _, ?_, ?_, ?_, ?_⟩
-  · intro C hC
-    rw [Finset.mem_singleton] at hC
-    exact ⟨hC ▸ Finset.singleton_nonempty a, hC ▸ le_rfl⟩
-  · intro x hx
-    rw [Finset.mem_singleton] at hx
-    rw [hx]; exact Finset.mem_singleton_self _
-  · intro C hC D hD
-    rw [Finset.mem_singleton] at hC hD
-    exact Or.inl (by rw [hC, hD])
-  · intro C hC hc
-    rw [Finset.mem_singleton] at hC
-    rw [hC, Finset.card_singleton] at hc
-    exact absurd hc (lt_irrefl _)
+  simp [IsBinaryHierarchy]
 
 /-- A family of pairwise nested-or-disjoint proper nonempty subsets of `S`, with `|S| ≥ 2`, is
 compatible with some bipartition of `S` into nonempty parts. -/
@@ -446,26 +406,10 @@ def charSplit (χ : X → Bool) : Finset X :=
 show all four gametes (Buneman 1971; Estabrook, Johnson & McMorris 1976). -/
 theorem compatible_iff_not_fourGametes (χ ψ : X → Bool) :
     Compatible (charSplit χ) (charSplit ψ) ↔ ¬ FourGametes χ ψ := by
-  have key : ∀ b c : Bool, (∃ x, χ x = b ∧ ψ x = c) ↔
-      ¬ Disjoint (if b then charSplit χ else (charSplit χ)ᶜ)
-        (if c then charSplit ψ else (charSplit ψ)ᶜ) := by
-    intro b c
-    rw [Finset.not_disjoint_iff]
-    cases b <;> cases c <;> simp [charSplit]
-  unfold Compatible FourGametes
-  constructor
-  · intro h hall
-    rcases h with h | h | h | h
-    · exact (key true true).mp (hall _ _) (by simpa using h)
-    · exact (key true false).mp (hall _ _) (by simpa using h)
-    · exact (key false true).mp (hall _ _) (by simpa using h)
-    · exact (key false false).mp (hall _ _) (by simpa using h)
-  · intro h
-    by_contra hc
-    apply h
-    intro b c
-    rw [key]
-    cases b <;> cases c <;> simp only [ite_true, ite_false, Bool.false_eq_true] <;> tauto
+  rw [← not_iff_not, not_not]
+  simp only [Compatible, FourGametes, charSplit, not_or, Finset.not_disjoint_iff, Bool.forall_bool,
+    Finset.mem_compl, Finset.mem_filter, Finset.mem_univ, true_and, Bool.not_eq_true]
+  exact ⟨fun ⟨h₁, h₂, h₃, h₄⟩ => ⟨⟨h₄, h₃⟩, h₂, h₁⟩, fun ⟨⟨h₄, h₃⟩, h₂, h₁⟩ => ⟨h₁, h₂, h₃, h₄⟩⟩
 
 end Compatibility
 
@@ -806,51 +750,23 @@ noncomputable def rfDist (a : X) (T T' : UnrootedBinaryTree X) : ℕ :=
 so the Robinson–Foulds distance is half of it. -/
 theorem two_mul_rfDist (a : X) (T T' : UnrootedBinaryTree X) :
     2 * rfDist a T T' = (splitSet T a ∆ splitSet T' a).card := by
-  have hmem : ∀ (U : UnrootedBinaryTree X) (A : Finset X),
-      A ∈ splitSet U a ↔ (a ∉ A ∧ A ∈ clusterSet U a) ∨ (a ∈ A ∧ Aᶜ ∈ clusterSet U a) := by
-    intro U A
-    simp only [splitSet, Finset.mem_union, Finset.mem_image]
-    constructor
-    · rintro (hA | ⟨C, hC, rfl⟩)
-      · exact Or.inl ⟨notMem_of_mem_clusterSet U a hA, hA⟩
-      · refine Or.inr ⟨?_, by rwa [compl_compl]⟩
-        simpa using notMem_of_mem_clusterSet U a hC
-    · rintro (⟨-, hA⟩ | ⟨-, hA⟩)
-      · exact Or.inl hA
-      · exact Or.inr ⟨Aᶜ, hA, compl_compl A⟩
+  have hcompl : ∀ (E : Finset (Finset X)) (A : Finset X), A ∈ E.image (·ᶜ) ↔ Aᶜ ∈ E := by
+    simp [compl_eq_comm]
+  have hnot : ∀ (U : UnrootedBinaryTree X) {A : Finset X}, a ∈ A → A ∉ clusterSet U a :=
+    fun U _ ha hA => notMem_of_mem_clusterSet U a hA ha
   set D := clusterSet T a ∆ clusterSet T' a with hD
-  have hDa : ∀ C ∈ D, a ∉ C := by
-    intro C hC
-    rcases Finset.mem_symmDiff.mp hC with ⟨h, -⟩ | ⟨h, -⟩
-    · exact notMem_of_mem_clusterSet T a h
-    · exact notMem_of_mem_clusterSet T' a h
+  have hDa : ∀ {A : Finset X}, a ∈ A → A ∉ D := fun ha hA =>
+    (Finset.mem_symmDiff.mp hA).elim (fun h => hnot T ha h.1) fun h => hnot T' ha h.1
   have heq : splitSet T a ∆ splitSet T' a = D ∪ D.image (·ᶜ) := by
     ext A
-    rw [Finset.mem_symmDiff, hmem, hmem, Finset.mem_union, Finset.mem_image, hD]
-    constructor
-    · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩) <;> by_cases ha : a ∈ A
-      · exact Or.inr ⟨Aᶜ, Finset.mem_symmDiff.mpr (Or.inl ⟨by tauto, by tauto⟩), compl_compl A⟩
-      · exact Or.inl (Finset.mem_symmDiff.mpr (Or.inl ⟨by tauto, by tauto⟩))
-      · exact Or.inr ⟨Aᶜ, Finset.mem_symmDiff.mpr (Or.inr ⟨by tauto, by tauto⟩), compl_compl A⟩
-      · exact Or.inl (Finset.mem_symmDiff.mpr (Or.inr ⟨by tauto, by tauto⟩))
-    · rintro (hA | ⟨C, hC, rfl⟩)
-      · have ha := hDa A hA
-        rcases Finset.mem_symmDiff.mp hA with ⟨h1, h2⟩ | ⟨h1, h2⟩
-        · exact Or.inl ⟨Or.inl ⟨ha, h1⟩, by tauto⟩
-        · exact Or.inr ⟨Or.inl ⟨ha, h1⟩, by tauto⟩
-      · have ha : a ∈ Cᶜ := by simpa using hDa C hC
-        rw [compl_compl]
-        rcases Finset.mem_symmDiff.mp hC with ⟨h1, h2⟩ | ⟨h1, h2⟩
-        · exact Or.inl ⟨Or.inr ⟨ha, h1⟩, by tauto⟩
-        · exact Or.inr ⟨Or.inr ⟨ha, h1⟩, by tauto⟩
-  have hdis : Disjoint D (D.image (·ᶜ)) := by
-    rw [Finset.disjoint_left]
-    intro C hC hC'
-    obtain ⟨E, hE, rfl⟩ := Finset.mem_image.mp hC'
-    exact hDa _ hC (by simpa using hDa E hE)
+    simp only [splitSet, hD, Finset.mem_symmDiff, Finset.mem_union, hcompl]
+    by_cases ha : a ∈ A
+    · simp [hnot T ha, hnot T' ha]
+    · simp [hnot T (Finset.mem_compl.mpr ha), hnot T' (Finset.mem_compl.mpr ha)]
+  have hdis : Disjoint D (D.image (·ᶜ)) := Finset.disjoint_left.mpr fun A hA hA' =>
+    hDa (Finset.mem_compl.mpr fun ha => hDa ha hA) ((hcompl D A).mp hA')
   rw [heq, Finset.card_union_of_disjoint hdis,
-    Finset.card_image_of_injective _ compl_injective, rfDist]
-  ring
+    Finset.card_image_of_injective _ compl_injective, rfDist, two_mul]
 
 /-- The Robinson–Foulds distance does not depend on the leaf used to compute it. -/
 theorem rfDist_eq_rfDist (a b : X) (T T' : UnrootedBinaryTree X) :
@@ -1018,14 +934,9 @@ noncomputable def bootstrapSupport {σ : Type} {m : ℕ}
 theorem bootstrapSupport_mem_Icc {σ : Type} {m : ℕ}
     (est : (Fin m → X → σ) → UnrootedBinaryTree X) (a : X) (M : Fin m → X → σ)
     (A : Finset X) : bootstrapSupport est a M A ∈ Set.Icc 0 1 := by
-  have hN : ((m ^ m : ℕ) : ℝ) = (Fintype.card (Fin m → Fin m) : ℝ) := by
-    simp
-  have hpos : (0 : ℝ) < (Fintype.card (Fin m → Fin m) : ℝ) := by
-    exact_mod_cast Fintype.card_pos (α := Fin m → Fin m) (h := ⟨id⟩)
-  unfold bootstrapSupport
-  rw [hN]
-  refine ⟨div_nonneg (Nat.cast_nonneg _) hpos.le, (div_le_one hpos).mpr ?_⟩
-  exact_mod_cast Finset.card_le_univ _
+  have hpos : (0 : ℝ) < ((m ^ m : ℕ) : ℝ) := Nat.cast_pos.mpr Nat.pow_self_pos
+  refine ⟨div_nonneg (Nat.cast_nonneg _) hpos.le, (div_le_one hpos).mpr (Nat.cast_le.mpr ?_)⟩
+  exact (Finset.card_le_univ _).trans_eq (by simp)
 
 /-- A split has bootstrap support above one half iff it is a majority split of the bootstrap
 replicate trees; so the splits with support above one half are pairwise compatible and form
@@ -1034,24 +945,11 @@ theorem one_half_lt_bootstrapSupport_iff {σ : Type} {m : ℕ}
     (est : (Fin m → X → σ) → UnrootedBinaryTree X) (a : X) (M : Fin m → X → σ)
     (A : Finset X) :
     1 / 2 < bootstrapSupport est a M A ↔ A ∈ majoritySplits (fun w => est (M ∘ w)) a := by
-  have hN : ((m ^ m : ℕ) : ℝ) = (Fintype.card (Fin m → Fin m) : ℝ) := by
-    simp
-  have hpos : (0 : ℝ) < (Fintype.card (Fin m → Fin m) : ℝ) := by
-    exact_mod_cast Fintype.card_pos (α := Fin m → Fin m) (h := ⟨id⟩)
-  unfold bootstrapSupport
-  rw [hN, lt_div_iff₀ hpos]
-  simp only [majoritySplits, Finset.mem_filter, Finset.mem_univ, true_and]
-  constructor
-  · intro h
-    have : (Fintype.card (Fin m → Fin m) : ℝ) <
-        2 * ((Finset.univ.filter fun w : Fin m → Fin m =>
-          A ∈ clusterSet (est (M ∘ w)) a).card : ℝ) := by linarith
-    exact_mod_cast this
-  · intro h
-    have : (Fintype.card (Fin m → Fin m) : ℝ) <
-        2 * ((Finset.univ.filter fun w : Fin m → Fin m =>
-          A ∈ clusterSet (est (M ∘ w)) a).card : ℝ) := by exact_mod_cast h
-    linarith
+  have hpos : (0 : ℝ) < ((m ^ m : ℕ) : ℝ) := Nat.cast_pos.mpr Nat.pow_self_pos
+  rw [bootstrapSupport, lt_div_iff₀ hpos, div_mul_eq_mul_div, one_mul, div_lt_iff₀' two_pos]
+  simp only [majoritySplits, Finset.mem_filter, Finset.mem_univ, true_and, Fintype.card_fun,
+    Fintype.card_fin]
+  exact_mod_cast Iff.rfl
 
 end Consensus
 
@@ -1307,24 +1205,13 @@ theorem avgDist_union_left (d : X → X → ℝ) {A B : Finset X} (C : Finset X)
     (hAB : Disjoint A B) :
     avgDist d (A ∪ B) C =
       (A.card * avgDist d A C + B.card * avgDist d B C) / (A.card + B.card) := by
-  unfold avgDist
-  rw [Finset.sum_union hAB, Finset.card_union_of_disjoint hAB]
-  push_cast
-  rcases C.eq_empty_or_nonempty with rfl | hC
-  · simp
-  have hC' : (C.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hC.card_pos.ne'
-  rcases A.eq_empty_or_nonempty with rfl | hA
-  · rcases B.eq_empty_or_nonempty with rfl | hB
+  have key : ∀ E : Finset X, E.card * avgDist d E C = (∑ x ∈ E, ∑ y ∈ C, d x y) / C.card := by
+    intro E
+    rcases E.eq_empty_or_nonempty with rfl | hE
     · simp
-    have hB' : (B.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hB.card_pos.ne'
-    simp only [Finset.sum_empty, Finset.card_empty, Nat.cast_zero, zero_mul, zero_div, zero_add]
-    field_simp
-  have hA' : (A.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hA.card_pos.ne'
-  rcases B.eq_empty_or_nonempty with rfl | hB
-  · simp only [Finset.sum_empty, Finset.card_empty, Nat.cast_zero, zero_mul, zero_div, add_zero]
-    field_simp
-  have hB' : (B.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hB.card_pos.ne'
-  field_simp
+    · rw [avgDist, mul_div_assoc', mul_div_mul_left _ _ (Nat.cast_ne_zero.mpr hE.card_pos.ne')]
+  rw [key, key, ← add_div, ← Finset.sum_union hAB, div_div, avgDist,
+    Finset.card_union_of_disjoint hAB, Nat.cast_add, mul_comm]
 
 omit [Fintype X] in
 /-- **Merging two clusters averages their columns**: for disjoint clusters `A` and `B` and any
@@ -1336,27 +1223,9 @@ theorem avgDist_union_right (d : X → X → ℝ) {A B : Finset X} (C : Finset X
     (hAB : Disjoint A B) :
     avgDist d C (A ∪ B) =
       (A.card * avgDist d C A + B.card * avgDist d C B) / (A.card + B.card) := by
-  unfold avgDist
-  simp_rw [Finset.sum_union hAB]
-  rw [Finset.sum_add_distrib, Finset.card_union_of_disjoint hAB]
-  push_cast
-  rcases C.eq_empty_or_nonempty with rfl | hC
-  · simp
-  have hC' : (C.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hC.card_pos.ne'
-  rcases A.eq_empty_or_nonempty with rfl | hA
-  · rcases B.eq_empty_or_nonempty with rfl | hB
-    · simp
-    have hB' : (B.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hB.card_pos.ne'
-    simp only [Finset.sum_empty, Finset.sum_const_zero, Finset.card_empty, Nat.cast_zero,
-      mul_zero, zero_div, zero_add]
-    field_simp
-  have hA' : (A.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hA.card_pos.ne'
-  rcases B.eq_empty_or_nonempty with rfl | hB
-  · simp only [Finset.sum_empty, Finset.sum_const_zero, Finset.card_empty, Nat.cast_zero,
-      mul_zero, zero_div, add_zero]
-    field_simp
-  have hB' : (B.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hB.card_pos.ne'
-  field_simp
+  have hswap : ∀ E : Finset X, avgDist d C E = avgDist (fun y x => d x y) E C := fun E => by
+    rw [avgDist, avgDist, Finset.sum_comm, mul_comm (C.card : ℝ)]
+  simp only [hswap, avgDist_union_left _ C hAB]
 
 /-- The states reachable by **UPGMA** (Sokal & Michener 1958) on `d`: a partition `P` of the
 taxa into blocks and the heights `c x y` recorded so far. It starts from the singletons; each
@@ -1610,20 +1479,27 @@ def HasAhoCut (R : Finset (Triplet α)) (S' : Finset α) : Prop :=
   ∃ K ⊆ S', K.Nonempty ∧ (S' \ K).Nonempty ∧
     ∀ t ∈ R, t.x ∈ S' → t.y ∈ S' → t.z ∈ S' → (t.x ∈ K ↔ t.y ∈ K)
 
-/-- A member of a hierarchy meeting both parts of a split member contains it. -/
-private theorem subset_of_meets {H : Finset (Finset α)}
-    (hlam : ∀ C ∈ H, ∀ D ∈ H, C ⊆ D ∨ D ⊆ C ∨ Disjoint C D) {E D₁ D₂ C : Finset α}
-    (hE : E ∈ H) (h₁ : D₁ ∈ H) (h₂ : D₂ ∈ H) (hd : Disjoint D₁ D₂) (hu : D₁ ∪ D₂ = C)
-    {u v : α} (hu₁ : u ∈ D₁) (hv₂ : v ∈ D₂) (huE : u ∈ E) (hvE : v ∈ E) : C ⊆ E := by
-  have hsub : ∀ {D D' : Finset α} {w w' : α}, D ∈ H → Disjoint D D' → w ∈ D → w' ∈ D' →
-      w ∈ E → w' ∈ E → D ⊆ E := by
-    intro D D' w w' hD hdd hw hw' hwE hw'E
-    rcases hlam E hE D hD with h | h | h
-    · exact absurd (h hw'E) (Finset.disjoint_right.mp hdd hw')
-    · exact h
-    · exact absurd hw (Finset.disjoint_left.mp h hwE)
-  rw [← hu]
-  exact Finset.union_subset (hsub h₁ hd hu₁ hv₂ huE hvE) (hsub h₂ hd.symm hv₂ hu₁ hvE huE)
+/-- **A binary hierarchy splits every set of at least two points**: if `H` is a binary hierarchy
+on `S` and `A ⊆ S` has at least two elements, then `A` is the union of two disjoint nonempty sets
+`A₁` and `A₂` such that every member of `H` meeting both contains `A`. They are the parts of `A`
+in the hierarchy that `H` induces on `A`. -/
+private theorem exists_split_of_one_lt_card {S A : Finset α} {H : Finset (Finset α)}
+    (hH : IsBinaryHierarchy S H) (hA : A ⊆ S) (hc : 1 < A.card) :
+    ∃ A₁ A₂, A₁.Nonempty ∧ A₂.Nonempty ∧ Disjoint A₁ A₂ ∧ A₁ ∪ A₂ = A ∧
+      ∀ E ∈ H, ∀ x ∈ A₁, ∀ y ∈ A₂, x ∈ E → y ∈ E → A ⊆ E := by
+  obtain ⟨hA', hsub, -, hlam, hsplit⟩ :=
+    isBinaryHierarchy_restrict hH hA (Finset.card_pos.mp (by omega))
+  obtain ⟨A₁, h₁, A₂, h₂, hd, hu⟩ := hsplit A hA' hc
+  refine ⟨A₁, A₂, (hsub A₁ h₁).1, (hsub A₂ h₂).1, hd, hu, fun E hE x hx y hy hxE hyE => ?_⟩
+  have hx' : x ∈ E ∩ A := Finset.mem_inter.mpr ⟨hxE, (hsub A₁ h₁).2 hx⟩
+  have hy' : y ∈ E ∩ A := Finset.mem_inter.mpr ⟨hyE, (hsub A₂ h₂).2 hy⟩
+  have hE' : E ∩ A ∈ (H.image (· ∩ A)).filter (·.Nonempty) :=
+    Finset.mem_filter.mpr ⟨Finset.mem_image_of_mem _ hE, x, hx'⟩
+  have hsub₁ : A₁ ⊆ E ∩ A := ((hlam _ hE' A₁ h₁).resolve_left fun h =>
+    Finset.disjoint_right.mp hd hy (h hy')).resolve_right fun h => Finset.disjoint_left.mp h hx' hx
+  have hsub₂ : A₂ ⊆ E ∩ A := ((hlam _ hE' A₂ h₂).resolve_left fun h =>
+    Finset.disjoint_left.mp hd hx (h hx')).resolve_right fun h => Finset.disjoint_left.mp h hy' hy
+  exact hu ▸ (Finset.union_subset hsub₁ hsub₂).trans Finset.inter_subset_left
 
 omit [DecidableEq α] in
 private theorem DisplaysTriplet.mono {H H' : Finset (Finset α)} (hH : H ⊆ H') {t : Triplet α}
@@ -1640,46 +1516,25 @@ private theorem subset_of_displaysTriplet {S : Finset α} {H H' : Finset (Finset
     (hH : IsBinaryHierarchy S H) (hH' : IsBinaryHierarchy S H')
     (h : ∀ t : Triplet α, DisplaysTriplet H t → DisplaysTriplet H' t) : H ⊆ H' := by
   intro C hC
-  obtain ⟨hS', hsub', -, hlam', hsplit'⟩ := hH'
-  have hCS := (hH.2.1 C hC).2
-  have hne : (H'.filter (C ⊆ ·)).Nonempty := ⟨S, Finset.mem_filter.mpr ⟨hS', hCS⟩⟩
-  obtain ⟨C', hC', hmin⟩ := Finset.exists_min_image _ Finset.card hne
-  rw [Finset.mem_filter] at hC'
-  by_cases heq : C' = C
-  · exact heq ▸ hC'.1
-  exfalso
-  have hlt : C ⊂ C' := Finset.ssubset_iff_subset_ne.mpr ⟨hC'.2, Ne.symm heq⟩
-  obtain ⟨z, hzC', hzC⟩ := Finset.exists_of_ssubset hlt
-  have hc : 1 < C'.card := by
-    have := Finset.card_lt_card hlt
-    have := (hH.2.1 C hC).1.card_pos
-    omega
-  obtain ⟨D₁, h₁, D₂, h₂, hd, hu⟩ := hsplit' C' hC'.1 hc
-  have meet : ∀ D ∈ H', D ⊆ C' → D ≠ C' → ∃ x ∈ C, x ∉ D := by
-    intro D hD hDC' hne'
-    by_contra hall
-    simp only [not_exists, not_and, not_not] at hall
-    have := hmin D (Finset.mem_filter.mpr ⟨hD, hall⟩)
-    have := Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨hDC', hne'⟩)
-    omega
-  have hne₁ := (hsub' D₁ h₁).1
-  have hne₂ := (hsub' D₂ h₂).1
-  have hD₁ : D₁ ≠ C' := by
-    intro e
-    obtain ⟨w, hw⟩ := hne₂
-    exact Finset.disjoint_left.mp hd (e ▸ hu ▸ Finset.mem_union_right _ hw) hw
-  have hD₂ : D₂ ≠ C' := by
-    intro e
-    obtain ⟨w, hw⟩ := hne₁
-    exact Finset.disjoint_left.mp hd hw (e ▸ hu ▸ Finset.mem_union_left _ hw)
-  obtain ⟨y, hyC, hyD₁⟩ := meet D₁ h₁ (hu ▸ Finset.subset_union_left) hD₁
-  obtain ⟨x, hxC, hxD₂⟩ := meet D₂ h₂ (hu ▸ Finset.subset_union_right) hD₂
-  have hyD₂ : y ∈ D₂ :=
-    (Finset.mem_union.mp (hu ▸ hC'.2 hyC)).resolve_left hyD₁
-  have hxD₁ : x ∈ D₁ :=
-    (Finset.mem_union.mp (hu ▸ hC'.2 hxC)).resolve_right hxD₂
+  obtain ⟨hne, hCS⟩ := hH.2.1 C hC
+  rcases hne.exists_eq_singleton_or_nontrivial with ⟨a, rfl⟩ | hnt
+  · exact hH'.2.2.1 a (Finset.singleton_subset_iff.mp hCS)
+  obtain ⟨C₁, C₂, ⟨x, hx⟩, ⟨y, hy⟩, -, hu, hext⟩ :=
+    exists_split_of_one_lt_card hH' hCS (Finset.one_lt_card_iff_nontrivial.mpr hnt)
+  have hxC : x ∈ C := hu ▸ Finset.mem_union_left _ hx
+  have hyC : y ∈ C := hu ▸ Finset.mem_union_right _ hy
+  obtain ⟨D, hD, hmin⟩ := Finset.exists_min_image (H'.filter (C ⊆ ·)) Finset.card
+    ⟨S, Finset.mem_filter.mpr ⟨hH'.1, hCS⟩⟩
+  rw [Finset.mem_filter] at hD
+  by_contra hCH
+  obtain ⟨z, hzD, hzC⟩ := Finset.exists_of_ssubset
+    (hD.2.ssubset_of_ne fun e => hCH (e ▸ hD.1))
   obtain ⟨E, hE, hxE, hyE, hzE⟩ := h ⟨x, y, z⟩ ⟨C, hC, hxC, hyC, hzC⟩
-  exact hzE (subset_of_meets hlam' hE h₁ h₂ hd hu hxD₁ hyD₂ hxE hyE hzC')
+  have hEm := hmin E (Finset.mem_filter.mpr ⟨hE, hext E hE x hx y hy hxE hyE⟩)
+  rcases hH'.2.2.2.1 D hD.1 E hE with hDE | hED | hdis
+  · exact hzE (hDE hzD)
+  · exact hzE (Finset.eq_of_subset_of_card_le hED hEm ▸ hzD)
+  · exact Finset.disjoint_left.mp hdis (hD.2 hxC) hxE
 
 /-- **A rooted binary tree is determined by its triplets** (Semple & Steel 2003, Theorem
 6.4.1): two binary hierarchies on `S` displaying the same triplets are equal. -/
@@ -1701,46 +1556,15 @@ theorem build_spec {S : Finset α} (hS : S.Nonempty) (R : Finset (Triplet α))
       ∀ S' ⊆ S, 2 ≤ S'.card → HasAhoCut R S' := by
   constructor
   · rintro ⟨H, hH, hR'⟩ S' hS'S hcard
-    obtain ⟨hS0, hsub, -, hlam, hsplit⟩ := hH
-    have hne : (H.filter (S' ⊆ ·)).Nonempty := ⟨S, Finset.mem_filter.mpr ⟨hS0, hS'S⟩⟩
-    obtain ⟨C, hC, hmin⟩ := Finset.exists_min_image _ Finset.card hne
-    rw [Finset.mem_filter] at hC
-    have hc : 1 < C.card := by have := Finset.card_le_card hC.2; omega
-    obtain ⟨D₁, h₁, D₂, h₂, hd, hu⟩ := hsplit C hC.1 hc
-    have notsub : ∀ D ∈ H, D ⊆ C → D ≠ C → ∃ x ∈ S', x ∉ D := by
-      intro D hD hDC hne'
-      by_contra hall
-      simp only [not_exists, not_and, not_not] at hall
-      have := hmin D (Finset.mem_filter.mpr ⟨hD, hall⟩)
-      have := Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨hDC, hne'⟩)
-      omega
-    have hne₁ := (hsub D₁ h₁).1
-    have hne₂ := (hsub D₂ h₂).1
-    have hD₁ : D₁ ≠ C := by
-      intro e
-      obtain ⟨w, hw⟩ := hne₂
-      exact Finset.disjoint_left.mp hd (e ▸ hu ▸ Finset.mem_union_right _ hw) hw
-    have hD₂ : D₂ ≠ C := by
-      intro e
-      obtain ⟨w, hw⟩ := hne₁
-      exact Finset.disjoint_left.mp hd hw (e ▸ hu ▸ Finset.mem_union_left _ hw)
-    have side : ∀ {w}, w ∈ S' → w ∈ D₁ ∨ w ∈ D₂ := fun hw =>
-      Finset.mem_union.mp (hu ▸ hC.2 hw)
-    refine ⟨S' ∩ D₁, Finset.inter_subset_left, ?_, ?_, ?_⟩
-    · obtain ⟨x, hx, hxD₂⟩ := notsub D₂ h₂ (hu ▸ Finset.subset_union_right) hD₂
-      exact ⟨x, Finset.mem_inter.mpr ⟨hx, (side hx).resolve_right hxD₂⟩⟩
-    · obtain ⟨x, hx, hxD₁⟩ := notsub D₁ h₁ (hu ▸ Finset.subset_union_left) hD₁
-      exact ⟨x, Finset.mem_sdiff.mpr ⟨hx, fun h => hxD₁ (Finset.mem_inter.mp h).2⟩⟩
-    · intro t ht hx hy hz
-      simp only [Finset.mem_inter, hx, hy, true_and]
-      obtain ⟨E, hE, hxE, hyE, hzE⟩ := hR' t ht
-      by_contra hne'
-      rcases side hx with hx₁ | hx₂ <;> rcases side hy with hy₁ | hy₂
-      · exact hne' (iff_of_true hx₁ hy₁)
-      · exact hzE (subset_of_meets hlam hE h₁ h₂ hd hu hx₁ hy₂ hxE hyE (hC.2 hz))
-      · exact hzE (subset_of_meets hlam hE h₁ h₂ hd hu hy₁ hx₂ hyE hxE (hC.2 hz))
-      · exact hne' (iff_of_false (Finset.disjoint_right.mp hd hx₂)
-          (Finset.disjoint_right.mp hd hy₂))
+    obtain ⟨K, L, hK, ⟨w, hw⟩, hd, rfl, hext⟩ := exists_split_of_one_lt_card hH hS'S hcard
+    refine ⟨K, Finset.subset_union_left, hK, ⟨w, Finset.mem_sdiff.mpr
+      ⟨Finset.mem_union_right _ hw, Finset.disjoint_right.mp hd hw⟩⟩, fun t ht hx hy hz => ?_⟩
+    obtain ⟨E, hE, hxE, hyE, hzE⟩ := hR' t ht
+    rcases Finset.mem_union.mp hx with hx | hx <;> rcases Finset.mem_union.mp hy with hy | hy
+    · exact iff_of_true hx hy
+    · exact absurd (hext E hE _ hx _ hy hxE hyE hz) hzE
+    · exact absurd (hext E hE _ hy _ hx hyE hxE hz) hzE
+    · exact iff_of_false (Finset.disjoint_right.mp hd hx) (Finset.disjoint_right.mp hd hy)
   intro hcut
   suffices ∀ n (S : Finset α) (R : Finset (Triplet α)), S.card = n → S.Nonempty →
       (∀ t ∈ R, t.x ∈ S ∧ t.y ∈ S ∧ t.z ∈ S ∧ (t.z ≠ t.x ∨ t.z ≠ t.y)) →
