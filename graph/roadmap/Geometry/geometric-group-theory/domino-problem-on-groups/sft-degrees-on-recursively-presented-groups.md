@@ -11,11 +11,7 @@ Let $G$ be a finitely generated group with a recursive presentation. Every eleme
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-Separate the effective closedness of the pullback from the degree statement. Treat consistency of values at words representing the same group element separately from the translates of the finite list of forbidden patterns.
+- [Subshifts of finite type on a finitely generated group](../../../Dynamics/topological-symbolic-dynamics/decision-problems-for-subshifts-of-finite-type/subshifts-of-finite-type-on-groups.md): enumerate the translates of the finitely many forbidden patterns.
 
 ## Sources
 
