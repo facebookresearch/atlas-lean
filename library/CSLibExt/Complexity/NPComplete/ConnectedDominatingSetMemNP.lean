@@ -10,61 +10,52 @@ module
 
 public import CSLibExt.Complexity.NPComplete.ConnectedDominatingSetDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Combinatorics.SimpleGraph.Paths
+import Mathlib.Data.List.Enum
 
 /-!
 # CONNECTED DOMINATING SET belongs to NP
 
-A certificate for an instance `(n, E, K)` has two parts.
+For an instance `(n, E, K)` the verifier tests `WellFormed` directly on the edge list. It then
+checks two lists:
 
-* A list of colors that the verifier of GRAPH COLORING accepts for the instance `(n, E, n)`
-  (`GraphColoring.Verification.gcCheck`). Every graph on `n` vertices is `n`-colorable, so such a
-  list exists exactly when `(n, E, K)` is well formed.
-* A list of member entries `(m, d, p)`, and two lists `v₀, …, v_{k-1}` and `j₀, …, j_{k-1}`. The
-  vertices `m` of the member entries form the set `S`, which has at most `K` elements because
-  there are at most `K` member entries. A member entry of depth `d = 0` names the vertex of the
-  first member entry, the root; any other one names, by its index `p`, a member entry of smaller
-  depth whose vertex an edge joins to `m`, so every member reaches the root inside `S`. The list
-  `v₀ < v₁ < ⋯ < v_{k-1} < n` has `k = n` entries, so it lists every vertex, and each `jᵢ` indexes
-  a member entry whose vertex is `vᵢ` or is joined to `vᵢ` by an edge, so `S` dominates the graph.
+* A nonempty list of at most `K` member entries `(m, d, p)` with `m < n`. At depth zero, `m` must
+  be the first entry's vertex, the root. Otherwise `p` must index an entry of smaller depth whose
+  vertex is adjacent to `m`.
+* A list of `n` indices into the member entries. The index at position `v` must name `v` itself
+  or a neighbor of `v`. The verifier uses `zipIdx` to visit all vertices without a separate list
+  of vertex labels.
 
-For `n ≥ 2`, a feasible instance has no isolated vertex, so `n ≤ 2 |E|` and the certificate is
-short (`le_of_feasible`).
-
-* `check_sound`, `check_complete`: on a well-formed instance, the check on decoded data passes
-  only if the instance is feasible, and every feasible instance passes it with some certificate.
-* `verify`: the verifier on bit strings, built from the polynomial-time loops over frames of
-  `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`).
-* `connectedDominatingSet_mem_NP`: CONNECTED DOMINATING SET belongs to NP.
+If both checks pass on a well-formed instance, the members dominate the graph and each member
+reaches the root inside the set of members (`check_sound`). For a feasible instance,
+`le_of_feasible` gives `n ≤ 2 |E| + 1`. The witness constructed by `check_complete` has at most
+`n` entries in each list and all its numbers are below `n`, giving a quadratic bound in the
+encoded instance length. With `polyVerify`, the shared theorem `mem_NP_of_polyRaw` then yields
+`connectedDominatingSet_mem_NP`.
 -/
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ConnectedDominatingSet
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open Cslib.Complexity.PolyTimeKit
 
 /-! ### The check on decoded instances -/
 
-/-- The second part of a certificate: the vertex list, the list of indices into the member
-entries, and the member entries `(m, d, p)`. -/
-private abbrev Witness := List ℕ × List ℕ × List (ℕ × ℕ × ℕ)
+/-- The list of dominator indices and the list of member entries `(vertex, depth, parent index)`. -/
+private abbrev Witness := List ℕ × List (ℕ × ℕ × ℕ)
 
 /-- Some edge of `E` joins `a` and `b`. -/
 private def joins (E : List (ℕ × ℕ)) (a b : ℕ) : Bool :=
-  E.any fun e => (decide (e.1 = a) && decide (e.2 = b)) || (decide (e.1 = b) && decide (e.2 = a))
+  decide ((a, b) ∈ E) || decide ((b, a) ∈ E)
 
 /-- A member entry `(m, d, p)` of `ms` when the root is `r`: depth `0` only at `r`; otherwise `p`
 indexes a member entry of smaller depth whose vertex an edge joins to `m`. -/
@@ -79,32 +70,18 @@ private def dominated (E : List (ℕ × ℕ)) (ms : List (ℕ × ℕ × ℕ)) (v
   decide (j < ms.length) &&
     (decide ((ms.getD j (0, 0, 0)).1 = v) || joins E (ms.getD j (0, 0, 0)).1 v)
 
-/-- The entries of `vs`, followed by `n`, increase. -/
-private def increasing (n : ℕ) (vs : List ℕ) : Bool :=
-  decide (vs.length = (vs.tail ++ [n]).length) &&
-    (vs.zip (vs.tail ++ [n])).all fun q => decide (q.1 < q.2)
-
-/-- The check of the second part of a certificate against a decoded instance. -/
+/-- Check the member entries and the dominator index at each vertex of the decoded instance. -/
 private def check (i : ConnectedDominatingSetInstance) (c : Witness) : Bool :=
-  decide (0 < c.2.2.length) && !decide (i.2.2 < c.2.2.length) &&
-    c.2.2.all (fun e => decide (e.1 < i.1)) &&
-    c.2.2.all (memberOk i.2.1 c.2.2 (c.2.2.headD (0, 0, 0)).1) &&
-    decide (c.1.length = i.1) && increasing i.1 c.1 &&
-    (decide (c.1.length = c.2.1.length) &&
-      (c.1.zip c.2.1).all fun q => dominated i.2.1 c.2.2 q.1 q.2)
+  decide (0 < c.2.length) && !decide (i.2.2 < c.2.length) &&
+    c.2.all (fun e => decide (e.1 < i.1)) &&
+    c.2.all (memberOk i.2.1 c.2 (c.2.headD (0, 0, 0)).1) &&
+    decide (c.1.length = i.1) && c.1.zipIdx.all (fun q => dominated i.2.1 c.2 q.2 q.1)
 
 /-! ### The check on decoded instances is sound -/
 
 private theorem joins_iff {E : List (ℕ × ℕ)} {a b : ℕ} :
     joins E a b = true ↔ (a, b) ∈ E ∨ (b, a) ∈ E := by
-  simp only [joins, List.any_eq_true, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
-  constructor
-  · rintro ⟨⟨x, y⟩, he, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
-    · exact Or.inl he
-    · exact Or.inr he
-  · rintro (h | h)
-    · exact ⟨_, h, Or.inl ⟨rfl, rfl⟩⟩
-    · exact ⟨_, h, Or.inr ⟨rfl, rfl⟩⟩
+  simp [joins]
 
 private theorem adj_of_joins {i : ConnectedDominatingSetInstance} (hw : WellFormed i)
     {u v : Fin i.1} (h : joins i.2.1 u v = true) : (Graph i).Adj u v := by
@@ -117,54 +94,16 @@ private theorem joins_of_adj {i : ConnectedDominatingSetInstance} {u v : Fin i.1
     (h : (Graph i).Adj u v) : joins i.2.1 u v = true :=
   joins_iff.mpr ((SimpleGraph.fromRel_adj _ _ _).mp h).2
 
-/-- The zip test of `increasing` says that `vs` followed by `n` increases. -/
-private theorem zip_iff_pairwise (n : ℕ) : ∀ vs : List ℕ,
-    (vs.zip (vs.tail ++ [n])).all (fun q => decide (q.1 < q.2)) = true ↔
-      (vs ++ [n]).Pairwise (· < ·)
-  | [] => by simp
-  | [a] => by simp
-  | a :: b :: vs => by
-    have ih := zip_iff_pairwise n (b :: vs)
-    simp only [List.tail_cons, List.cons_append, List.zip_cons_cons, List.all_cons,
-      Bool.and_eq_true, decide_eq_true_eq] at ih ⊢
-    rw [ih, List.pairwise_cons (l := b :: (vs ++ [n]))]
-    constructor
-    · rintro ⟨hab, hp⟩
-      refine ⟨fun x hx => ?_, hp⟩
-      rcases List.mem_cons.mp hx with rfl | hx
-      · exact hab
-      · exact hab.trans ((List.pairwise_cons.mp hp).1 x hx)
-    · rintro ⟨h, hp⟩
-      exact ⟨h b List.mem_cons_self, hp⟩
-
-/-- A list of `n` entries that increase and stay below `n` contains every number below `n`. -/
-private theorem mem_of_increasing {n : ℕ} {vs : List ℕ} (hl : vs.length = n)
-    (h : increasing n vs = true) {v : ℕ} (hv : v < n) : v ∈ vs := by
-  simp only [increasing, Bool.and_eq_true] at h
-  have hp := (zip_iff_pairwise n vs).mp h.2
-  rw [List.pairwise_append] at hp
-  obtain ⟨hp₁, -, hp₃⟩ := hp
-  have hnd : vs.Nodup := hp₁.imp (fun h => ne_of_lt h)
-  have hsub : vs.toFinset ⊆ Finset.range n := by
-    intro x hx
-    rw [List.mem_toFinset] at hx
-    exact Finset.mem_range.mpr (hp₃ x hx n (List.mem_singleton_self n))
-  have heq : vs.toFinset = Finset.range n :=
-    Finset.eq_of_subset_of_card_le hsub
-      (by rw [List.toFinset_card_of_nodup hnd, hl, Finset.card_range])
-  have hmem : v ∈ vs.toFinset := heq ▸ Finset.mem_range.mpr hv
-  exact List.mem_toFinset.mp hmem
-
 /-- **Soundness.** For a well-formed instance, a passing certificate gives a dominating set of at
 most `K` vertices whose induced subgraph is connected. -/
 private theorem check_sound {i : ConnectedDominatingSetInstance} {c : Witness}
     (hw : WellFormed i) (h : check i c = true) : ConnectedDominatingSetFeasible i := by
   classical
   obtain ⟨n, E, K⟩ := i
-  obtain ⟨vs, js, ms⟩ := c
+  obtain ⟨js, ms⟩ := c
   simp only [check, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq,
-    decide_eq_false_iff_not, List.all_eq_true] at h
-  obtain ⟨⟨⟨⟨⟨⟨hpos, hK⟩, hlt⟩, hmem⟩, hlen⟩, hinc⟩, hzl, hdom⟩ := h
+    decide_eq_false_iff_not, List.all_eq_true, List.forall_mem_zipIdx'] at h
+  obtain ⟨⟨⟨⟨⟨hpos, hK⟩, hlt⟩, hmem⟩, hlen⟩, hdom⟩ := h
   -- The set of vertices of the member entries.
   let S : Finset (Fin n) := Finset.univ.filter fun v => ∃ e ∈ ms, e.1 = v.val
   have hS : ∀ e (he : e ∈ ms), (⟨e.1, by simpa using hlt e he⟩ : Fin n) ∈ S := fun e he => by
@@ -193,14 +132,10 @@ private theorem check_sound {i : ConnectedDominatingSetInstance} {c : Witness}
     simpa [memberOk, h0] using hm
   refine ⟨S, hcard.trans (Nat.le_of_not_lt hK), fun v => ?_, ?_⟩
   · -- Every vertex is dominated.
-    have hv : v.val ∈ vs := mem_of_increasing hlen hinc v.isLt
-    obtain ⟨k, hk, hkv⟩ := List.getElem_of_mem hv
-    have hk' : k < (vs.zip js).length := by rw [List.length_zip, ← hzl, Nat.min_self]; exact hk
-    have hd := hdom _ (List.getElem_mem hk')
-    simp only [List.getElem_zip, dominated, Bool.and_eq_true, Bool.or_eq_true,
-      decide_eq_true_eq] at hd
+    have hd := hdom v.val (by rw [hlen]; exact v.isLt)
+    simp only [dominated, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at hd
     obtain ⟨hj, hd⟩ := hd
-    rw [List.getD_eq_getElem _ _ hj, hkv] at hd
+    rw [List.getD_eq_getElem _ _ hj] at hd
     have hu := hS _ (List.getElem_mem hj)
     rcases hd with hd | hd
     · left
@@ -244,22 +179,12 @@ private theorem check_sound {i : ConnectedDominatingSetInstance} {c : Witness}
 
 /-! ### The check on decoded instances is complete -/
 
-/-- The numbers below `n`, followed by `n`, increase. -/
-private theorem increasing_range {n : ℕ} (hn : 0 < n) : increasing n (List.range n) = true := by
-  simp only [increasing, Bool.and_eq_true, decide_eq_true_eq]
-  refine ⟨by simp only [List.length_append, List.length_tail, List.length_range,
-    List.length_singleton]; omega, (zip_iff_pairwise n _).mpr ?_⟩
-  rw [← List.range_succ]
-  exact List.pairwise_lt_range
-
-/-- **Completeness.** A feasible instance passes the check with some certificate whose vertex list
-and index list have `n` entries, whose member entries number at most `n`, and whose numbers are all
-below `n`. -/
+/-- **Completeness.** For a feasible instance on `n` vertices, some witness passes `check` with
+`n` dominator indices, at most `n` member entries and all numbers below `n`. -/
 private theorem check_complete {i : ConnectedDominatingSetInstance}
     (hf : ConnectedDominatingSetFeasible i) :
-    ∃ c : Witness, check i c = true ∧ c.1.length = i.1 ∧ c.2.1.length = i.1 ∧
-      c.2.2.length ≤ i.1 ∧ (∀ v ∈ c.1, v < i.1) ∧ (∀ j ∈ c.2.1, j < i.1) ∧
-      ∀ e ∈ c.2.2, e.1 < i.1 ∧ e.2.1 < i.1 ∧ e.2.2 < i.1 := by
+    ∃ c : Witness, check i c = true ∧ c.1.length = i.1 ∧ c.2.length ≤ i.1 ∧
+      (∀ j ∈ c.1, j < i.1) ∧ ∀ e ∈ c.2, e.1 < i.1 ∧ e.2.1 < i.1 ∧ e.2.2 < i.1 := by
   classical
   obtain ⟨n, E, K⟩ := i
   obtain ⟨S, hcard, hdom, hconn⟩ := hf
@@ -328,11 +253,10 @@ private theorem check_complete {i : ConnectedDominatingSetInstance}
       rw [List.getD_eq_getElem _ _ (hidx v hv)]
       simp only [ms, List.getElem_map, List.getElem_idxOf]
   have hhead : (ms.headD (0, 0, 0)).1 = r.val := by simp [ms, hrl]
-  refine ⟨(List.range n, (List.range n).map jf, ms), ?_, by simp, by simp, hms ▸ hSn,
-    fun v hv => List.mem_range.mp hv, fun j hj => ?_, fun e he => ?_⟩
+  refine ⟨((List.range n).map jf, ms), ?_, by simp, hms ▸ hSn, fun j hj => ?_, fun e he => ?_⟩
   · simp only [check, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq,
-      decide_eq_false_iff_not, List.all_eq_true, not_lt]
-    refine ⟨⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, by simp⟩, increasing_range hn⟩, by simp, ?_⟩
+      decide_eq_false_iff_not, List.all_eq_true, List.forall_mem_zipIdx', not_lt]
+    refine ⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, by simp⟩, ?_⟩
     · rw [hms]
       exact Finset.card_pos.mpr ⟨r, hrS⟩
     · rw [hms]
@@ -355,10 +279,9 @@ private theorem check_complete {i : ConnectedDominatingSetInstance}
         rw [hget _ (hpaS v)]
         simp only [Bool.and_eq_true, decide_eq_true_eq]
         exact ⟨⟨hidx _ (hpaS v), hlt⟩, joins_of_adj hadj⟩
-    · intro q hq
-      obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hq
+    · intro k hk
       have hk' : k < n := by simpa using hk
-      simp only [List.getElem_zip, List.getElem_range, List.getElem_map, jf, hk', dite_true]
+      simp only [List.getElem_map, List.getElem_range, jf, hk', dite_true]
       have hdS := hdmS ⟨k, hk'⟩
       simp only [dominated, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq]
       refine ⟨hidx _ hdS, ?_⟩
@@ -376,8 +299,7 @@ private theorem check_complete {i : ConnectedDominatingSetInstance}
     have := hidx _ (hpaS v)
     omega
 
-/-- **Feasible instances are small.** For `n ≥ 2`, a feasible instance has no isolated vertex, so
-`n ≤ 2 |E| + 1`. -/
+/-- For a feasible instance `(n, E, K)`, the vertex count satisfies `n ≤ 2 |E| + 1`. -/
 private theorem le_of_feasible {i : ConnectedDominatingSetInstance}
     (hf : ConnectedDominatingSetFeasible i) : i.1 ≤ 2 * i.2.1.length + 1 := by
   classical
@@ -429,433 +351,64 @@ private theorem le_of_feasible {i : ConnectedDominatingSetInstance}
   change n ≤ 2 * E.length + 1
   omega
 
-/-- The encoding of a list of triples of numbers below `M`. -/
-private theorem length_encode_triples_le (ms : List (ℕ × ℕ × ℕ)) (M : ℕ)
-    (h : ∀ e ∈ ms, e.1 < M ∧ e.2.1 < M ∧ e.2.2 < M) :
-    (bitEncode ms).length ≤ ms.length * (10 * M + 5) := by
-  induction ms with
-  | nil =>
-    change (0 : ℕ) ≤ _
-    exact Nat.zero_le _
-  | cons e ms ih =>
-    have he := h e List.mem_cons_self
-    have hrest := ih fun e' he' => h e' (List.mem_cons_of_mem _ he')
-    have h₁ : e.1.size ≤ M := Nat.size_le.2 (he.1.trans Nat.lt_two_pow_self)
-    have h₂ : e.2.1.size ≤ M := Nat.size_le.2 (he.2.1.trans Nat.lt_two_pow_self)
-    have h₃ : e.2.2.size ≤ M := Nat.size_le.2 (he.2.2.trans Nat.lt_two_pow_self)
-    change (delimit (delimit (bitEncode e.1) ++ bitEncode e.2) ++ bitEncode ms).length ≤ _
-    rw [List.length_append, length_delimit, List.length_append, length_delimit,
-      BinaryNatEncoding.bitEncode_pair_nat_length, BinaryNatEncoding.length_bitEncode]
-    simp only [List.length_cons]
-    nlinarith
-
-/-! ### The check on raw bit strings -/
-
-/-- An edge `e` joins `a` and `b`, read on `c = delimit a ++ b`. -/
-private def joinsRaw (c e : List Bool) : Bool :=
-  (decide (decodeNat (firstFrame e) = decodeNat (firstFrame c)) &&
-      decide (decodeNat (afterFrame e) = decodeNat (afterFrame c))) ||
-    (decide (decodeNat (firstFrame e) = decodeNat (afterFrame c)) &&
-      decide (decodeNat (afterFrame e) = decodeNat (firstFrame c)))
-
-/-- A member entry `e`, read on `c = delimit Es ++ delimit R ++ M` for the edges `Es`, the root `R`
-and the member entries `M`. -/
-private def memberOkRaw (c e : List Bool) : Bool :=
-  if (firstFrame (afterFrame e)).isEmpty then
-    decide (decodeNat (firstFrame e) = decodeNat (firstFrame (afterFrame c)))
-  else
-    frameLt (afterFrame (afterFrame e)) (afterFrame (afterFrame c)) &&
-      decide (decodeNat (firstFrame (afterFrame
-          (frameAt (afterFrame (afterFrame e)) (afterFrame (afterFrame c))))) <
-        decodeNat (firstFrame (afterFrame e))) &&
-      anyF joinsRaw (delimit (firstFrame
-          (frameAt (afterFrame (afterFrame e)) (afterFrame (afterFrame c)))) ++ firstFrame e)
-        (firstFrame c)
-
-/-- An index `j` for a vertex `v`, read on `c = delimit Es ++ M`. -/
-private def dominatedRaw (c v j : List Bool) : Bool :=
-  frameLt j (afterFrame c) &&
-    (decide (decodeNat (firstFrame (frameAt j (afterFrame c))) = decodeNat v) ||
-      anyF joinsRaw (delimit (firstFrame (frameAt j (afterFrame c))) ++ v) (firstFrame c))
-
-/-- Two consecutive vertices increase. -/
-private def ltRaw (_ a b : List Bool) : Bool :=
-  decide (decodeNat a < decodeNat b)
-
-/-- The check on a raw instance `x` and the raw second part `W` of a certificate. -/
-private def checkRaw (x W : List Bool) : Bool :=
-  frameLt [] (afterFrame (afterFrame W)) &&
-    !frameLt (afterFrame (afterFrame x)) (afterFrame (afterFrame W)) &&
-    allF (fun N e => decide (decodeNat (firstFrame e) < decodeNat N)) (firstFrame x)
-      (afterFrame (afterFrame W)) &&
-    allF memberOkRaw (delimit (firstFrame (afterFrame x)) ++
-        (delimit (firstFrame (firstFrame (afterFrame (afterFrame W)))) ++
-          afterFrame (afterFrame W)))
-      (afterFrame (afterFrame W)) &&
-    frameCountEq (firstFrame x) (firstFrame W) &&
-    all2 ltRaw [] (firstFrame W) (afterFrame (firstFrame W) ++ delimit (firstFrame x)) &&
-    all2 dominatedRaw (delimit (firstFrame (afterFrame x)) ++ afterFrame (afterFrame W))
-      (firstFrame W) (firstFrame (afterFrame W))
-
-/-! ### The raw check reads the decoded instance -/
-
-/-- A bit string that decodes as a list is empty, or a frame followed by the rest of the list. -/
-private theorem list_decode_cases {α : Type} [BitstringEncoding α] {x : List Bool}
-    {as : List α} (h : bitDecode (α := List α) x = some as) :
-    (x = [] ∧ as = []) ∨ ∃ p r a as', x = delimit p ++ r ∧ as = a :: as' ∧
-      bitDecode (α := α) p = some a ∧ bitDecode (α := List α) r = some as' := by
-  cases hu : undelimit x with
-  | none =>
-    by_cases hx : x = []
-    · subst hx
-      have h₀ : bitDecode (α := List α) ([] : List Bool) = some [] := rfl
-      rw [h₀] at h
-      exact Or.inl ⟨rfl, (Option.some.inj h).symm⟩
-    · rw [decode_list_none_of_undelimit_none hx hu] at h
-      cases h
-  | some pr =>
-    obtain ⟨p, r⟩ := pr
-    obtain rfl := (Cslib.CookLevin.undelimit_eq_some_iff x p r).mp hu
-    rw [decode_list_delimit] at h
-    cases hp : bitDecode (α := α) p with
-    | none => simp [hp] at h
-    | some a =>
-      cases hr : bitDecode (α := List α) r with
-      | none => simp [hp, hr] at h
-      | some as' =>
-        simp only [hp, hr, Option.bind_some, Option.map_some, Option.some.injEq] at h
-        exact Or.inr ⟨p, r, a, as', rfl, h.symm, hp, hr⟩
-
-private theorem decode_afterFrame_list {α : Type} [BitstringEncoding α] {x : List Bool}
-    {as : List α} (h : bitDecode (α := List α) x = some as) :
-    bitDecode (α := List α) (afterFrame x) = some as.tail := by
-  rcases list_decode_cases h with ⟨rfl, rfl⟩ | ⟨p, r, a, as', rfl, rfl, -, hr⟩
-  · rfl
-  · rw [afterFrame_delimit]
-    exact hr
-
-private theorem decode_append_delimit {α : Type} [BitstringEncoding α] {y : List Bool} {b : α}
-    (hy : bitDecode (α := α) y = some b) {x : List Bool} {as : List α}
-    (h : bitDecode (α := List α) x = some as) :
-    bitDecode (α := List α) (x ++ delimit y) = some (as ++ [b]) := by
-  induction as generalizing x with
-  | nil =>
-    rcases list_decode_cases h with ⟨rfl, -⟩ | ⟨p, r, a, as', -, h', -, -⟩
-    · have hd := decode_list_delimit (α := α) y []
-      rw [List.append_nil] at hd
-      rw [List.nil_append, hd, hy]
-      rfl
-    · cases h'
-  | cons a as ih =>
-    rcases list_decode_cases h with ⟨-, h'⟩ | ⟨p, r, a', as', rfl, h', hp, hr⟩
-    · cases h'
-    · obtain ⟨rfl, rfl⟩ := List.cons.inj h'
-      rw [List.append_assoc, decode_list_delimit, hp, ih hr]
-      rfl
-
-private theorem joinsRaw_eq {Es : List Bool} {E : List (ℕ × ℕ)} (hE : bitDecode Es = some E)
-    (A B : List Bool) :
-    anyF joinsRaw (delimit A ++ B) Es = joins E (decodeNat A) (decodeNat B) := by
-  rw [joins, anyF_decode hE]
-  intro e ed he
-  obtain ⟨u, w⟩ := ed
-  obtain ⟨hu, hw⟩ := decode_pair_fields he
-  have eu : decodeNat (firstFrame e) = u := Option.some.inj hu
-  have ew : decodeNat (afterFrame e) = w := Option.some.inj hw
-  simp only [joinsRaw, firstFrame_delimit, afterFrame_delimit, eu, ew]
-
-private theorem memberOkRaw_eq {Es R M e : List Bool} {E : List (ℕ × ℕ)}
-    {ms : List (ℕ × ℕ × ℕ)} {en : ℕ × ℕ × ℕ} (hE : bitDecode Es = some E)
-    (hM : bitDecode M = some ms) (he : bitDecode e = some en) :
-    memberOkRaw (delimit Es ++ (delimit R ++ M)) e = memberOk E ms (decodeNat R) en := by
-  obtain ⟨m, d, p⟩ := en
-  obtain ⟨hm, hdp⟩ := decode_pair_fields he
-  obtain ⟨hd, hp⟩ := decode_pair_fields hdp
-  have em : decodeNat (firstFrame e) = m := Option.some.inj hm
-  have ed : decodeNat (firstFrame (afterFrame e)) = d := Option.some.inj hd
-  have ep : decodeNat (afterFrame (afterFrame e)) = p := Option.some.inj hp
-  have hz : (firstFrame (afterFrame e)).isEmpty = decide (d = 0) := by
-    rw [← ed, Bool.eq_iff_iff, List.isEmpty_iff, decide_eq_true_eq, decodeNat_eq_zero_iff]
-  simp only [memberOkRaw, memberOk, firstFrame_delimit, afterFrame_delimit, hz, em,
-    decide_eq_true_eq]
-  by_cases h0 : d = 0
-  · simp [h0]
-  · simp only [h0, ↓reduceIte]
-    rw [frameLt_decode hM, ← ep]
-    by_cases hlt : decodeNat (afterFrame (afterFrame e)) < ms.length
-    · have hf := frameAt_decode hM hlt
-      rw [List.getD_eq_getElem _ _ hlt]
-      generalize ms[decodeNat (afterFrame (afterFrame e))] = q at hf ⊢
-      obtain ⟨m', d', p'⟩ := q
-      obtain ⟨hm', hdp'⟩ := decode_pair_fields hf
-      obtain ⟨hd', -⟩ := decode_pair_fields hdp'
-      have em' : decodeNat (firstFrame (frameAt (afterFrame (afterFrame e)) M)) = m' :=
-        Option.some.inj hm'
-      have ed' : decodeNat (firstFrame (afterFrame (frameAt (afterFrame (afterFrame e)) M))) = d' :=
-        Option.some.inj hd'
-      rw [joinsRaw_eq hE, em', ed', em, ed]
-    · simp [hlt]
-
-private theorem dominatedRaw_eq {Es M v j : List Bool} {E : List (ℕ × ℕ)}
-    {ms : List (ℕ × ℕ × ℕ)} (hE : bitDecode Es = some E) (hM : bitDecode M = some ms) :
-    dominatedRaw (delimit Es ++ M) v j = dominated E ms (decodeNat v) (decodeNat j) := by
-  simp only [dominatedRaw, dominated, firstFrame_delimit, afterFrame_delimit, frameLt_decode hM]
-  by_cases hlt : decodeNat j < ms.length
-  · have hf := frameAt_decode hM hlt
-    rw [List.getD_eq_getElem _ _ hlt]
-    generalize ms[decodeNat j] = q at hf ⊢
-    obtain ⟨m', d', p'⟩ := q
-    obtain ⟨hm', -⟩ := decode_pair_fields hf
-    have em' : decodeNat (firstFrame (frameAt j M)) = m' := Option.some.inj hm'
-    rw [joinsRaw_eq hE, em']
-  · simp [hlt]
-
-/-- On a decoded instance and certificate, the raw check is the check. -/
-private theorem checkRaw_eq {x W : List Bool} {i : ConnectedDominatingSetInstance}
-    {c : Witness} (hx : bitDecode x = some i) (hW : bitDecode W = some c) :
-    checkRaw x W = check i c := by
-  obtain ⟨n, E, K⟩ := i
-  obtain ⟨vs, js, ms⟩ := c
-  obtain ⟨hN, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hE, hK⟩ := decode_pair_fields hx₁
-  obtain ⟨hL, hW₁⟩ := decode_pair_fields hW
-  obtain ⟨hJ, hM⟩ := decode_pair_fields hW₁
-  have en : decodeNat (firstFrame x) = n := Option.some.inj hN
-  have eK : decodeNat (afterFrame (afterFrame x)) = K := Option.some.inj hK
-  have h₀ : decodeNat ([] : List Bool) = 0 := rfl
-  have hroot : ms.all (memberOk E ms (decodeNat (firstFrame (firstFrame
-      (afterFrame (afterFrame W)))))) = ms.all (memberOk E ms (ms.headD (0, 0, 0)).1) := by
-    rcases list_decode_cases hM with ⟨-, rfl⟩ | ⟨p, r, a, as', hpr, rfl, hp, -⟩
-    · rfl
-    · rw [hpr, firstFrame_delimit]
-      obtain ⟨a₁, a₂⟩ := a
-      obtain ⟨ha₁, -⟩ := decode_pair_fields hp
-      rw [show decodeNat (firstFrame p) = a₁ from Option.some.inj ha₁]
-      rfl
-  have h₁ : allF (fun N e => decide (decodeNat (firstFrame e) < decodeNat N)) (firstFrame x)
-      (afterFrame (afterFrame W)) = ms.all fun e => decide (e.1 < n) := by
-    refine allF_decode hM fun b a hb => ?_
-    obtain ⟨a₁, a₂⟩ := a
-    obtain ⟨ha₁, -⟩ := decode_pair_fields hb
-    rw [show decodeNat (firstFrame b) = a₁ from Option.some.inj ha₁, en]
-  have h₂ : allF memberOkRaw (delimit (firstFrame (afterFrame x)) ++
-        (delimit (firstFrame (firstFrame (afterFrame (afterFrame W)))) ++
-          afterFrame (afterFrame W)))
-      (afterFrame (afterFrame W)) = ms.all (memberOk E ms (ms.headD (0, 0, 0)).1) := by
-    rw [allF_decode hM fun b a hb => memberOkRaw_eq hE hM hb, hroot]
-  have hys : bitDecode (α := List ℕ) (afterFrame (firstFrame W) ++ delimit (firstFrame x)) =
-      some (vs.tail ++ [n]) :=
-    decode_append_delimit (b := n) (by rw [← en]; rfl) (decode_afterFrame_list hL)
-  have h₃ : all2 ltRaw [] (firstFrame W) (afterFrame (firstFrame W) ++ delimit (firstFrame x)) =
-      increasing n vs := by
-    rw [all2_decode (Q := fun a b => decide (a < b)) hL hys fun a b a' b' ha hb => by
-      simp only [ltRaw, show decodeNat a = a' from Option.some.inj ha,
-        show decodeNat b = b' from Option.some.inj hb]]
-    rfl
-  have h₄ : all2 dominatedRaw (delimit (firstFrame (afterFrame x)) ++ afterFrame (afterFrame W))
-      (firstFrame W) (firstFrame (afterFrame W)) =
-      (decide (vs.length = js.length) && (vs.zip js).all fun q => dominated E ms q.1 q.2) := by
-    refine all2_decode hL hJ fun a b a' b' ha hb => ?_
-    rw [dominatedRaw_eq hE hM, show decodeNat a = a' from Option.some.inj ha,
-      show decodeNat b = b' from Option.some.inj hb]
-  unfold checkRaw check
-  rw [h₁, h₂, h₃, h₄, frameLt_decode hM, frameLt_decode hM, frameCountEq_decode hL, en, eK, h₀]
-
-/-! ### The verifier -/
-
--- The glue below, the map `coloringInput` from an instance `(n, E, K)` to the instance
--- `(n, E, n)` of GRAPH COLORING and the fact `graphColoringDec_coloringInput` that GRAPH COLORING
--- accepts it exactly when `(n, E, K)` is well formed, is what every membership proof that reads
--- well-formedness off the GRAPH COLORING verifier needs; such proofs can share one lemma.
-
-/-- The instance `(n, E, n)` of GRAPH COLORING, read on the raw instance `(n, E, K)`. -/
-private def coloringInput (x : List Bool) : List Bool :=
-  delimit (firstFrame x) ++ (delimit (firstFrame (afterFrame x)) ++ firstFrame x)
-
-private theorem polyColoringInput : IsPolyTime coloringInput :=
-  polyPack polyFirstFrame (polyPack (polyAfterFrame.comp polyFirstFrame) polyFirstFrame)
-
-private theorem decode_coloringInput {x : List Bool} {i : ConnectedDominatingSetInstance}
-    (hx : bitDecode x = some i) :
-    bitDecode (α := GraphColoring.GraphColoringInstance) (coloringInput x) =
-      some (i.1, i.2.1, i.1) := by
-  obtain ⟨n, E, K⟩ := i
-  obtain ⟨hN, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hE, -⟩ := decode_pair_fields hx₁
-  simp [coloringInput, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
-    undelimit_delimit, hN, hE]
-
-private theorem length_coloringInput_le {x : List Bool} {i : ConnectedDominatingSetInstance}
-    (hx : bitDecode x = some i) : (coloringInput x).length ≤ 2 * x.length := by
-  obtain ⟨n, E, K⟩ := i
-  obtain ⟨Np, r, rfl, -, hr⟩ := decoded_pair_parts hx
-  obtain ⟨Ep, Kp, rfl, -, -⟩ := decoded_pair_parts hr
-  simp only [coloringInput, firstFrame_delimit, afterFrame_delimit, List.length_append,
-    length_delimit]
-  omega
-
-/-- GRAPH COLORING accepts `(n, E, n)` exactly when `(n, E, K)` is well formed: every graph on `n`
-vertices is `n`-colorable. -/
-private theorem graphColoringDec_coloringInput {x : List Bool}
-    {i : ConnectedDominatingSetInstance} (hx : bitDecode x = some i) :
-    GraphColoring.graphColoringDec (coloringInput x) = true ↔ WellFormed i := by
-  classical
-  obtain ⟨n, E, K⟩ := i
-  have hc : (GraphColoring.Graph (n, E, n)).Colorable n := by
-    simpa using (GraphColoring.Graph (n, E, n)).colorable_of_fintype
-  unfold GraphColoring.graphColoringDec
-  rw [decode_coloringInput hx, decide_eq_true_iff]
-  exact ⟨fun h => h.1, fun h => ⟨h, hc⟩⟩
-
-/-- **The verifier.** The instance and the second part of the certificate decode, the first part
-passes the GRAPH COLORING check for `(n, E, n)`, and the second part passes the raw check. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := ConnectedDominatingSetInstance) q.1).isSome &&
-    (bitDecode (α := Witness) (afterFrame q.2)).isSome &&
-    GraphColoring.Verification.gcCheck (coloringInput q.1) (firstFrame q.2) &&
-    checkRaw q.1 (afterFrame q.2)
-
-/-! ### The verifier is polynomial-time -/
-
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hJoin : IsPolyTime fun s => joinsRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or
-      (combine Bool.and (polyNatEq (hA.comp hF) (hF.comp hF)) (polyNatEq (hA.comp hA) (hF.comp hA)))
-      (combine Bool.and (polyNatEq (hA.comp hF) (hF.comp hA)) (polyNatEq (hA.comp hA) (hF.comp hF)))
-  have hMc : IsPolyTime fun s => afterFrame (afterFrame (firstFrame s)) := (hF.comp hA).comp hA
-  have hPc : IsPolyTime fun s => afterFrame (afterFrame (afterFrame s)) := (hA.comp hA).comp hA
-  have hPar := polyFrameAt hPc hMc
-  have hMember : IsPolyTime fun s => memberOkRaw (firstFrame s) (afterFrame s) :=
-    polyIteB (((hA.comp hA).comp hF).comp polyIsEmpty)
-      (polyNatEq (hA.comp hF) ((hF.comp hA).comp hF))
-      (combine Bool.and (combine Bool.and (polyFrameLt hPc hMc)
-        (polyNatLt ((hPar.comp hA).comp hF) ((hA.comp hA).comp hF)))
-        (polyAnyF hJoin (polyPack (hPar.comp hF) (hA.comp hF)) (hF.comp hF)))
-  have hQ := polyFrameAt (hA.comp hA) (hF.comp hA)
-  have hDom : IsPolyTime fun s => dominatedRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    combine Bool.and (polyFrameLt (hA.comp hA) (hF.comp hA))
-      (combine Bool.or (polyNatEq (hQ.comp hF) (hA.comp hF))
-        (polyAnyF hJoin (polyPack (hQ.comp hF) (hA.comp hF)) (hF.comp hF)))
-  have hLt : IsPolyTime fun s => ltRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    polyNatLt (hA.comp hF) (hA.comp hA)
-  have hBound : IsPolyTime fun s => decide (decodeNat (firstFrame (afterFrame s)) <
-      decodeNat (firstFrame s)) :=
-    polyNatLt (hA.comp hF) hF
-  have hN := hX.comp hF
-  have hEs := (hX.comp hA).comp hF
-  have hKb := (hX.comp hA).comp hA
-  have hL := hW.comp hF
-  have hJ := (hW.comp hA).comp hF
-  have hM := (hW.comp hA).comp hA
-  have hR := (hM.comp hF).comp hF
-  have p₁ := polyFrameLt (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []) hM
-  have p₂ := polyNotB (polyFrameLt hKb hM)
-  have p₃ := polyAllF (P := fun N e => decide (decodeNat (firstFrame e) < decodeNat N))
-    hBound hN hM
-  have p₄ := polyAllF hMember (polyPack hEs (polyPack hR hM)) hM
-  have p₅ := polyFrameCountEq hN hL
-  have p₆ := polyAll2 hLt (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [])
-    hL (Cslib.Complexity.PolynomialEncoding.StreamScan.polyAppend (hL.comp hA)
-      (hN.comp Cslib.Complexity.PolynomialEncoding.StreamScan.polyDelimit))
-  have p₇ := polyAll2 hDom (polyPack hEs hM) hL hJ
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and p₁ p₂) p₃) p₄) p₅) p₆) p₇
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
-    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hinst : PolyDecodable ConnectedDominatingSetInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod
-      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-      polyDecodable_nat)
-  have hwit : PolyDecodable Witness :=
-    polyDecodable_prod (polyDecodable_list polyDecodable_nat) (polyDecodable_prod
-      (polyDecodable_list polyDecodable_nat) (polyDecodable_list (polyDecodable_prod
-        polyDecodable_nat (polyDecodable_prod polyDecodable_nat polyDecodable_nat))))
-  have hgc := (Cslib.Complexity.PolynomialEncoding.StreamScan.polyPair
-    (hX.comp polyColoringInput) (hW.comp polyFirstFrame)).comp
-      GraphColoring.Verification.isPolyTime_gcCheck
-  have h := combine Bool.and (combine Bool.and (combine Bool.and (hinst _ hX)
-    (hwit _ (hW.comp polyAfterFrame))) hgc) (polyCheckRaw hX (hW.comp polyAfterFrame))
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
-
 /-! ### Membership in NP -/
+
+open Classical in
+/-- Testing well-formedness and the certificate on a decoded instance and witness is raw
+polynomial-time. -/
+private theorem polyVerify : PolyRaw (fun q : ConnectedDominatingSetInstance × Witness =>
+    decide (WellFormed q.1) && check q.1 q.2) := by
+  apply PolyRaw.and_comp
+  · simp only [WellFormed, ← List.dedup_eq_self, Bool.decide_and, List.decide_forall_mem,
+      ne_eq, decide_not]
+    fun_prop
+  · unfold check memberOk dominated joins
+    fun_prop
 
 /-- **CONNECTED DOMINATING SET belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem connectedDominatingSet_mem_NP :
     connectedDominatingSetDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 300 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
-    Polynomial.eval_X, Polynomial.eval_one]
-  cases hx : bitDecode (α := ConnectedDominatingSetInstance) x with
-  | none =>
-    simp [connectedDominatingSetDec, hx, verify]
-  | some i =>
-    simp only [connectedDominatingSetDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨w₁, hw₁, hc₁⟩ := (GraphColoring.Verification.graphColoringDec_iff
-        (coloringInput x)).mp ((graphColoringDec_coloringInput hx).mpr hw)
-      obtain ⟨c, hc, hvs, hjs, hms, hvb, hjb, hmsb⟩ := check_complete hf
-      refine ⟨delimit w₁ ++ bitEncode c, ?_, ?_⟩
-      · obtain ⟨n, E, K⟩ := i
-        obtain ⟨vs, js, ms⟩ := c
-        dsimp only at hvs hjs hms hvb hjb hmsb
-        rw [GraphColoring.Verification.eval_witnessBound] at hw₁
-        have hr := length_coloringInput_le hx
-        have hnE : n ≤ 2 * E.length + 1 := le_of_feasible hf
-        have hEx : E.length ≤ x.length := decoded_middle_list_length_le hx
-        have h₁ : (bitEncode vs).length ≤ n * (2 * n + 1) :=
-          bounded_nat_list_encode_length_le vs n hvs.le hvb
-        have h₂ : (bitEncode js).length ≤ n * (2 * n + 1) :=
-          bounded_nat_list_encode_length_le js n hjs.le hjb
-        have h₃ : (bitEncode ms).length ≤ n * (10 * n + 5) :=
-          (length_encode_triples_le ms n hmsb).trans (Nat.mul_le_mul_right _ hms)
-        have hlen : (delimit w₁ ++ bitEncode (vs, js, ms)).length =
-            2 * w₁.length + 1 + (2 * (bitEncode vs).length + 1 +
-              (2 * (bitEncode js).length + 1 + (bitEncode ms).length)) := by
-          change (delimit w₁ ++ (delimit (bitEncode vs) ++
-            (delimit (bitEncode js) ++ bitEncode ms))).length = _
-          simp only [List.length_append, length_delimit]
-        rw [hlen]
-        have hn : n ≤ 2 * x.length + 1 := by omega
-        have hw₁' : w₁.length ≤ 15 * (2 * x.length + 1) ^ 2 :=
-          hw₁.trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) 2))
-        have hnn : n * (2 * n + 1) ≤ (2 * x.length + 1) * (4 * x.length + 3) :=
-          Nat.mul_le_mul hn (by omega)
-        have hnn' : n * (10 * n + 5) ≤ (2 * x.length + 1) * (20 * x.length + 15) :=
-          Nat.mul_le_mul hn (by omega)
-        nlinarith
-      · simp only [verify, hx, Option.isSome_some, afterFrame_delimit, bitDecode_bitEncode,
-          firstFrame_delimit, hc₁, checkRaw_eq hx (bitDecode_bitEncode c), hc, Bool.and_self]
-    · rintro ⟨w, -, hv⟩
-      simp only [verify, Bool.and_eq_true] at hv
-      obtain ⟨⟨⟨-, hW⟩, hgc⟩, hck⟩ := hv
-      obtain ⟨c, hc⟩ := Option.isSome_iff_exists.mp hW
-      have hw : WellFormed i := by
-        obtain ⟨n, E, K⟩ := i
-        unfold GraphColoring.Verification.gcCheck at hgc
-        rw [decode_coloringInput hx] at hgc
-        cases hcs : bitDecode (α := List (ℕ × ℕ)) (firstFrame w) with
-        | none =>
-          rw [hcs] at hgc
-          cases hgc
-        | some cs =>
-          rw [hcs] at hgc
-          exact (GraphColoring.Verification.sound hgc).1
-      exact ⟨hw, check_sound hw (by rwa [checkRaw_eq hx hc] at hck)⟩
+  have pairC := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have pairD := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  have hi : PolyCanonical ConnectedDominatingSetInstance := polyCanonical_prod polyCanonical_nat
+    (polyCanonical_prod (polyCanonical_list pairC) polyCanonical_nat)
+  have di : PolyDecodable ConnectedDominatingSetInstance := polyDecodable_prod polyDecodable_nat
+    (polyDecodable_prod (polyDecodable_list pairD) polyDecodable_nat)
+  have hw : PolyCanonical Witness := polyCanonical_prod (polyCanonical_list polyCanonical_nat)
+    (polyCanonical_list (polyCanonical_prod polyCanonical_nat pairC))
+  have dw : PolyDecodable Witness := polyDecodable_prod (polyDecodable_list polyDecodable_nat)
+    (polyDecodable_list (polyDecodable_prod polyDecodable_nat pairD))
+  refine mem_NP_of_polyRaw hi di hw dw
+    (P := fun i => WellFormed i ∧ ConnectedDominatingSetFeasible i)
+    (fun x => ?_) polyVerify (fun i c h => ?_) (Polynomial.C 14 * (Polynomial.X + 1) ^ 2) ?_
+  · cases hx : bitDecode (α := ConnectedDominatingSetInstance) x <;>
+      simp [connectedDominatingSetDec, hx]
+  · simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    exact ⟨h.1, check_sound h.1 h.2⟩
+  · rintro i ⟨hwf, hf⟩
+    obtain ⟨c, hcheck, hjs, hms, hjb, hmsb⟩ := check_complete hf
+    refine ⟨c, by simp [hwf, hcheck], ?_⟩
+    have hn : i.1 ≤ (bitEncode i).length := by
+      have hnE := le_of_feasible hf
+      have hE := PolyRaw.length_le_encode_list i.2.1
+      simp only [length_bitEncode_prod]
+      omega
+    have hj := bounded_nat_list_encode_length_le c.1 i.1 hjs.le hjb
+    -- In each triple, the first two numbers are delimited and the third is not.
+    have hm : (bitEncode c.2).length ≤ i.1 * (2 * (5 * i.1 + 2) + 1) := by
+      refine (length_bitEncode_list_le (m := 5 * i.1 + 2) ?_).trans (Nat.mul_le_mul_right _ hms)
+      intro e he
+      obtain ⟨hv, hd, hp⟩ := hmsb e he
+      simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+      have sv := size_le_self e.1
+      have sd := size_le_self e.2.1
+      have sp := size_le_self e.2.2
+      omega
+    rw [length_bitEncode_prod c]
+    simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
+      Polynomial.eval_X, Polynomial.eval_one]
+    nlinarith [Nat.pow_le_pow_left hn 2]
 
 end MetaMathlibExt.Complexity.NPComplete.ConnectedDominatingSet
