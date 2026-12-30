@@ -11,8 +11,9 @@ module
 public import CSLibExt.Complexity.NPComplete.UnitFlowShopTransportationDelaysDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.FramedCNF.Normalize
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameDistinct
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
@@ -40,7 +41,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.UnitFlowShopTransportationDelays
 open BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit (Decodable length_bitEncode_list_le length_bitEncode_prod)
-open MaximumWeightConnectedSubgraph (polyNatAdd size_decodeNat_le)
+open Cslib.Complexity.FramedCNF (length_normalizeNat_le normalizeNat_eq_encode_decode)
 open IsPolyTime (combine)
 
 private abbrev Bits := List Bool
@@ -71,8 +72,9 @@ private theorem polyOnTime : IsPolyTime fun s => onTime (firstFrame s)
   have hd := polyAfterFrame.comp polyFirstFrame
   have hu := (hp.comp polyAfterFrame).comp polyFirstFrame
   have hb := hp.comp hp
-  exact combine Bool.and (combine Bool.and (polyNatAdd ha hd hu) (polyNatLt hu hb))
-    (polyNatLt hb polyFirstFrame)
+  have hs := polyNatEq (polyEncodeAdd ha hd) hu
+  simp only [decode_encodeNat] at hs
+  exact combine Bool.and (combine Bool.and hs (polyNatLt hu hb)) (polyNatLt hb polyFirstFrame)
 
 private theorem polyCompatible : IsPolyTime fun s => compatible (firstFrame s) (afterFrame s) := by
   have tail₂ := polyAfterFrame.comp polyAfterFrame
@@ -192,8 +194,9 @@ private theorem certificate_length {x : Bits} {i : UnitFlowShopTransportationDel
     (bitEncode (certificate (i := i) σ)).length ≤ 15 * (x.length + 1) ^ 2 := by
   have hn : i.1.length ≤ x.length := decoded_fst_list_length_le hx
   have hsize : i.2.size ≤ x.length + 1 := by
-    rw [← show decodeNat (afterFrame x) = i.2 from Option.some.inj (decode_pair_fields hx).2]
-    exact (size_decodeNat_le _).trans (Nat.succ_le_succ (length_afterFrame_le _))
+    rw [← show decodeNat (afterFrame x) = i.2 from Option.some.inj (decode_pair_fields hx).2,
+      ← BinaryNatEncoding.length_encodeNat, ← normalizeNat_eq_encode_decode]
+    exact (length_normalizeNat_le _).trans (Nat.succ_le_succ (length_afterFrame_le _))
   refine (length_bitEncode_list_le (m := 5 * (x.length + 1) + 2) ?_).trans ?_
   · intro t ht
     obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ht
