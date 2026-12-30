@@ -12,11 +12,9 @@ public import CSLibExt.Complexity.NPComplete.AchromaticNumberDefs
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import Mathlib.Logic.Equiv.Fintype
-import Mathlib.Algebra.Polynomial.Eval.Defs
-import MathlibExt.Computability.TuringMachine.Iteration
 
 /-!
 # SAT reduces to ACHROMATIC NUMBER
@@ -45,7 +43,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.AchromaticNumber
 open MetaMathlibExt BitstringEncoding ComplexityTheory
 open Cslib.Complexity.Karp
 open Cslib.Complexity.PolynomialEncoding.StreamScan
-open Cslib.Complexity.PolynomialEncoding.FrameLoop (polyIte length_bitEncode_bits)
+open Cslib.Complexity.PolynomialEncoding.FrameLoop
+  (polyIte polyRange polyFirstFrame polyAfterFrame afterFrame)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
 open Cslib.Complexity.DensestKSubgraph.Internal CliqueCorrect CliqueReduction
 
@@ -387,95 +386,6 @@ private theorem UnaryTime.fill {f : Bits → ℕ} (hf : UnaryTime f) (z : Bool) 
   unfold UnaryTime at hf
   simpa [Function.comp_def] using hf.comp (polyFill z)
 
--- Reserve padding for the output so that a pass does not lengthen its input, even
--- on arbitrary strings. Each pass trades padding for one row and decrements `r`.
-private def state (r a b pad : ℕ) (out : Bits) := put r (put a (put b (put pad out)))
-
-private def nextRow (z : Bool) (x : Bits) : Bits :=
-  let r := runLen x - 1
-  let a := runLen (rest x)
-  let b := runLen (rest (rest x))
-  let y := rest (rest (rest x))
-  state r a b (runLen y - (a + (b + r)))
-    (rest y ++ (List.replicate a false ++ List.replicate (b + r) z))
-
-private def rowStep (z : Bool) (x : Bits) : Bits :=
-  if runLen x ≤ 0 then x else if (nextRow z x).length ≤ x.length then nextRow z x else x
-
-private theorem polyRowStep (z : Bool) : IsPolyTime (rowStep z) := by
-  have hid : IsPolyTime (fun x : Bits => x) := polyDecode polyEncode
-  have hr := unaryPrefix.sub (.const 1)
-  have ha := unaryPrefix.comp polyRest
-  have hb := unaryPrefix.comp (polyRest.comp polyRest)
-  have hy := (polyRest.comp polyRest).comp polyRest
-  have hn : IsPolyTime (nextRow z) := hr.put (ha.put (hb.put
-    (((unaryPrefix.comp hy).sub (ha.add (hb.add hr))).put
-      (polyAppend (hy.comp polyRest) (polyAppend (ha.fill false) ((hb.add hr).fill z))))))
-  have hle := (polyPair hid hn).comp polyLengthLe
-  unfold rowStep
-  simpa only [Function.comp_def, decide_eq_true_eq] using
-    polyIte (unaryPrefix.le (.const 0)) hid (polyIte hle hn hid)
-
-private theorem rowStep_run (z : Bool) (a b r pad t : ℕ) (out : Bits)
-    (ht : r ≤ t) (hp : r * (a + b + r) ≤ pad) :
-    rest^[4] ((rowStep z)^[t] (state r a b pad out)) = out ++ rows z a b r := by
-  induction r generalizing pad t out with
-  | zero =>
-    have he : rowStep z (state 0 a b pad out) = state 0 a b pad out := by
-      simp [rowStep, state]
-    rw [Function.iterate_fixed he]
-    simp [Function.iterate_succ_apply, state, rows]
-  | succ r ih =>
-    obtain _ | t := t
-    · omega
-    let row := List.replicate a false ++ List.replicate (b + r) z
-    have hpad : r * (a + b + r) + (a + (b + r)) ≤ pad := by
-      rw [Nat.succ_mul, ← Nat.add_assoc (a + b) r 1, Nat.mul_succ] at hp
-      omega
-    have hn : nextRow z (state (r + 1) a b pad out) =
-        state r a b (pad - (a + (b + r))) (out ++ row) := by
-      simp [nextRow, state, row]
-    have hle : (nextRow z (state (r + 1) a b pad out)).length ≤
-        (state (r + 1) a b pad out).length := by
-      rw [hn]
-      simp only [state, put, row, List.length_append, List.length_cons, List.length_replicate]
-      omega
-    have hs : rowStep z (state (r + 1) a b pad out) =
-        state r a b (pad - (a + (b + r))) (out ++ row) := by
-      rw [rowStep, ite_eq_right (by simp [state]), ite_eq_left hle, hn]
-    rw [Function.iterate_succ_apply (rowStep z), hs, ih _ _ _ (by omega) (by omega), rows,
-      List.append_assoc]
-
-private theorem polyRows (z : Bool) {a b r : Bits → ℕ}
-    (ha : UnaryTime a) (hb : UnaryTime b) (hr : UnaryTime r) :
-    IsPolyTime fun x => rows z (a x) (b x) (r x) := by
-  let pad (x : Bits) := (a x + b x + r x) ^ 2
-  have hp : UnaryTime pad := by
-    have hl := (ha.add hb).add hr
-    unfold UnaryTime at hl ⊢
-    convert (hl.comp (polySize (Polynomial.X ^ 2))).comp (polyFill true) using 1
-    funext x
-    simp only [Function.comp_apply, List.length_replicate, pad]
-    exact congrArg (fun n => List.replicate n true) (show
-      Polynomial.eval (a x + b x + r x) (Polynomial.X ^ 2) = (a x + b x + r x) ^ 2 by
-        rw [Polynomial.eval_pow, Polynomial.eval_X]).symm
-  let init (x : Bits) := state (r x) (a x) (b x) (pad x) []
-  have hi : IsPolyTime init := hr.put (ha.put (hb.put (hp.put (polyConst []))))
-  have hit := (polyRowStep z).iterate 0 (fun x => by
-    rw [length_bitEncode_bits, length_bitEncode_bits, rowStep]
-    split_ifs <;> omega)
-  have hex : IsPolyTime (rest^[4]) := ((polyRest.comp polyRest).comp polyRest).comp polyRest
-  convert (hi.comp hit).comp hex using 1
-  funext x
-  simp only [Function.comp_apply, length_bitEncode_bits]
-  symm
-  apply (rowStep_run z (a x) (b x) (r x) (pad x) _ [] ?_ ?_).trans (List.nil_append _)
-  · simp only [init, state, put, List.length_append, List.length_cons, List.length_replicate]
-    omega
-  · unfold pad
-    rw [pow_two]
-    exact Nat.mul_le_mul_right _ (by omega)
-
 /-! ### Reuse the CLIQUE-to-DENSEST-K-SUBGRAPH edge-list encoder -/
 
 -- Forget the last field (number of required edges) in a four-field instance.
@@ -519,8 +429,24 @@ private theorem polyConvertKG : IsPolyTime convertKG := by
   have hN : UnaryTime (fun x => 3 * runLen (rest x) + 1) := by
     simpa only [show (3 : ℕ) = 2 + 1 from rfl, Nat.succ_mul, two_mul] using
       ((hn.add hn).add hn).add (.const 1)
-  have hm := polyAppend (polyAppend (polyAppend (polyRows true hq hk (hn.sub hk))
-    (polyRows false hq (.const 0) hk)) (polyRows true (.const 0) hn (hn.add (.const 1))))
+  -- In row `i`, the suffix length is `b` plus the number of rows after `i`.
+  have hrows (z : Bool) {a b r : Bits → ℕ} (ha : UnaryTime a) (hb : UnaryTime b)
+      (hr : UnaryTime r) : IsPolyTime fun x => rows z (a x) (b x) (r x) := by
+    have hid : IsPolyTime (fun x : Bits => x) := polyDecode polyEncode
+    have hi : UnaryTime (fun s => (afterFrame s).length) := polyAfterFrame.comp (polyFill true)
+    have hleft := (hr.comp polyFirstFrame).sub (hi.add (.const 1))
+    have hrow := polyAppend ((ha.comp polyFirstFrame).fill false)
+      (((hb.comp polyFirstFrame).add hleft).fill z)
+    convert polyRange (f := fun x i => List.replicate (a x) false ++
+      List.replicate (b x + (r x - (i + 1))) z) hrow hid hr using 2 with x
+    rw [List.length_replicate]
+    induction r x with
+    | zero => rfl
+    | succ n ih =>
+      simp only [rows, List.range_succ_eq_map, List.flatMap_cons, List.flatMap_map,
+        Nat.add_sub_add_right, Nat.sub_zero, ih]
+  have hm := polyAppend (polyAppend (polyAppend (hrows true hq hk (hn.sub hk))
+    (hrows false hq (.const 0) hk)) (hrows true (.const 0) hn (hn.add (.const 1))))
       (polyRest.comp polyRest)
   have h := ((hq.put (hN.put hm)).comp isPolyTime_cliqueToDensest).comp polyDropLast
   unfold convertKG matrix encodeKG
