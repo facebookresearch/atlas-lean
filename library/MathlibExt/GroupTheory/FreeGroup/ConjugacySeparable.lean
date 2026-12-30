@@ -45,19 +45,12 @@ private theorem walk_append (x : X) (t t' : List (α × Bool)) :
 
 private theorem lift_mk_eq_walk (w : List (α × Bool)) (x : X) :
     FreeGroup.lift σ (FreeGroup.mk w) x = walk σ x w.reverse := by
+  rw [FreeGroup.lift_mk, walk, List.foldl_reverse]
   induction w with
-  | nil => simp [walk, ← FreeGroup.one_eq_mk]
+  | nil => rfl
   | cons l w ih =>
-    have hmk : FreeGroup.mk (l :: w) = FreeGroup.mk [l] * FreeGroup.mk w := by
-      rw [FreeGroup.mul_mk]; rfl
-    rw [hmk, map_mul, Equiv.Perm.mul_apply, ih, List.reverse_cons, walk_append]
-    rcases l with ⟨a, b⟩
-    cases b
-    · have : FreeGroup.mk [(a, false)] = (FreeGroup.of a)⁻¹ := by
-        rw [FreeGroup.of, FreeGroup.inv_mk]; rfl
-      simp [walk, stepL, this]
-    · have : FreeGroup.mk [(a, true)] = FreeGroup.of a := rfl
-      simp [walk, stepL, this]
+    rw [List.map_cons, List.prod_cons, Equiv.Perm.mul_apply, ih]
+    rcases l with ⟨a, _ | _⟩ <;> rfl
 
 end Walk
 
@@ -70,54 +63,35 @@ variable {α : Type*} [DecidableEq α] {ℓ : ℕ} [NeZero ℓ] (c : ZMod ℓ �
 /- The inverse of a signed letter. -/
 private def invL (l : α × Bool) : α × Bool := (l.1, !l.2)
 
+omit [DecidableEq α] in
+/- The inverse of a letter undoes its step. -/
+private theorem stepL_invL {X : Type*} {σ : α → Equiv.Perm X} {l : α × Bool} {x y : X}
+    (h : stepL σ l x = y) : stepL σ (invL l) y = x := by
+  subst h
+  rcases l with ⟨a, _ | _⟩ <;> simp [stepL, invL]
+
 /- The partial `a`-successor on the positions of the cycle reading `c`. -/
 private def nxt (a : α) (p : ZMod ℓ) : Option (ZMod ℓ) :=
   if c (p - 1) = (a, true) then some (p - 1) else if c p = (a, false) then some (p + 1) else none
 
-omit [NeZero ℓ] in
-private theorem nxt_of_true {a : α} {p : ZMod ℓ} (h : c (p - 1) = (a, true)) :
-    nxt c a p = some (p - 1) := by
-  simp [nxt, h]
-
 include hc in
 omit [NeZero ℓ] in
-private theorem nxt_of_false {a : α} {p : ZMod ℓ} (h : c p = (a, false)) :
-    nxt c a p = some (p + 1) := by
-  have h1 : c (p - 1) ≠ (a, true) := fun h' => by
-    have := hc (p - 1)
-    rw [sub_add_cancel, h, h'] at this
-    simp at this
-  simp [nxt, h, h1]
-
-omit [NeZero ℓ] in
-private theorem nxt_eq_some {a : α} {p r : ZMod ℓ} (h : nxt c a p = some r) :
+/- When no two consecutive letters of `c` cancel, the partial `a`-successor of `p` is `r` exactly
+when `r` is the position before `p` and the letter there is `a`, or `r` is the position after `p`
+and the letter at `p` is the inverse of `a`. -/
+private theorem nxt_eq_some {a : α} {p r : ZMod ℓ} : nxt c a p = some r ↔
     (c (p - 1) = (a, true) ∧ r = p - 1) ∨ (c p = (a, false) ∧ r = p + 1) := by
-  unfold nxt at h
-  by_cases h1 : c (p - 1) = (a, true)
-  · simp only [h1, ↓reduceIte, Option.some.injEq] at h
-    exact Or.inl ⟨h1, h.symm⟩
-  · simp only [h1, ↓reduceIte] at h
-    by_cases h2 : c p = (a, false)
-    · simp only [h2, ↓reduceIte, Option.some.injEq] at h
-      exact Or.inr ⟨h2, h.symm⟩
-    · simp [h2] at h
+  have := hc (p - 1)
+  rw [sub_add_cancel] at this
+  grind [nxt]
 
 include hc in
 omit [NeZero ℓ] in
 private theorem nxt_injective {a : α} {p p' r : ZMod ℓ} (h : nxt c a p = some r)
     (h' : nxt c a p' = some r) : p = p' := by
-  rcases nxt_eq_some c h with ⟨h1, rfl⟩ | ⟨h1, rfl⟩ <;>
-    rcases nxt_eq_some c h' with ⟨h2, e⟩ | ⟨h2, e⟩
-  · exact sub_left_injective e
-  · exfalso
-    have := hc p'
-    rw [← e, h2, h1] at this
-    simp at this
-  · exfalso
-    have := hc p
-    rw [e, h1, h2] at this
-    simp at this
-  · exact add_left_injective _ e
+  have := hc p
+  have := hc p'
+  grind [nxt_eq_some]
 
 include hc in
 private theorem exists_extP (a : α) :
@@ -153,176 +127,64 @@ private theorem swapS_involutive (a : α) : Function.Involutive (swapS c (Q := Q
       simp [swapS, h2]
     · simp only [swapS, h, ite_false]
 
-/- The permutation acting by `extP` on positions and by `q a` on gadgets. -/
-private noncomputable def tauP (a : α) : Equiv.Perm (ZMod ℓ ⊕ ((α × ZMod ℓ) × Q)) :=
-  Equiv.sumCongr (extP c hc a)
-    (Equiv.prodCongr (Equiv.refl _) (Equiv.mulLeft (q (FreeGroup.of a))))
-
-/- The permutation by which the generator `a` acts on the cycle with its gadgets. -/
+/- The permutation by which the generator `a` acts on the cycle with its gadgets: `swapS`, then
+`extP` on positions and `q a` on gadgets. No two consecutive letters of `c` may cancel. -/
 private noncomputable def sigmaP (a : α) : Equiv.Perm (ZMod ℓ ⊕ ((α × ZMod ℓ) × Q)) :=
-  tauP c q hc a * (swapS_involutive c a).toPerm
+  Equiv.sumCongr (extP c hc a)
+    (Equiv.prodCongr (Equiv.refl _) (Equiv.mulLeft (q (FreeGroup.of a)))) *
+      (swapS_involutive c a).toPerm
 
-private theorem sigmaP_apply (a : α) (x : ZMod ℓ ⊕ ((α × ZMod ℓ) × Q)) :
-    sigmaP c q hc a x = tauP c q hc a (swapS c a x) := rfl
+private theorem sigmaP_inl (a : α) (p : ZMod ℓ) : sigmaP c q hc a (.inl p) =
+    if nxt c a p = none then .inr ((a, p), q (FreeGroup.of a)) else .inl (extP c hc a p) := by
+  by_cases h : nxt c a p = none <;> simp [sigmaP, swapS, h]
 
-private theorem sigmaP_inv_apply (a : α) (x : ZMod ℓ ⊕ ((α × ZMod ℓ) × Q)) :
-    (sigmaP c q hc a)⁻¹ x = swapS c a ((tauP c q hc a)⁻¹ x) := by
-  rw [sigmaP, mul_inv_rev, Equiv.Perm.mul_apply]
-  rfl
+private theorem sigmaP_inr (a : α) (d : α × ZMod ℓ) (y : Q) : sigmaP c q hc a (.inr (d, y)) =
+    if d.1 = a ∧ nxt c a d.2 = none ∧ y = 1 then .inl (extP c hc a d.2)
+      else .inr (d, q (FreeGroup.of a) * y) := by
+  by_cases h : d.1 = a ∧ nxt c a d.2 = none ∧ y = 1 <;> simp [sigmaP, swapS, h]
 
-omit [DecidableEq Q] in
-private theorem tauP_inl (a : α) (p : ZMod ℓ) :
-    tauP c q hc a (.inl p) = .inl (extP c hc a p) := rfl
+/- When no two consecutive letters of `c` cancel, a step between two positions of the cycle reads
+the letter before the first one and moves one step back, or reads the inverse of the letter there
+and moves one step forward. -/
+private theorem step_inl_inl {l : α × Bool} {p r : ZMod ℓ} :
+    stepL (sigmaP c q hc) l (.inl p) = .inl r ↔
+      (l = c (p - 1) ∧ r = p - 1) ∨ (l = invL (c p) ∧ r = p + 1) := by
+  have key (a : α) (p r : ZMod ℓ) : sigmaP c q hc a (.inl p) = .inl r ↔ nxt c a p = some r := by
+    rcases h : nxt c a p with _ | r'
+    · simp [sigmaP_inl, h]
+    · simp [sigmaP_inl, h, extP_spec c hc h]
+  rcases l with ⟨a, _ | _⟩
+  · refine (Equiv.Perm.inv_eq_iff_eq.trans eq_comm).trans ((key a r p).trans ?_)
+    grind [invL, nxt_eq_some]
+  · refine (key a p r).trans ?_
+    grind [invL, nxt_eq_some]
 
-omit [DecidableEq Q] in
-private theorem tauP_inr (a : α) (d : α × ZMod ℓ) (y : Q) :
-    tauP c q hc a (.inr (d, y)) = .inr (d, q (FreeGroup.of a) * y) := rfl
-
-omit [DecidableEq Q] in
-private theorem tauP_inv_inl (a : α) (p : ZMod ℓ) :
-    (tauP c q hc a)⁻¹ (.inl p) = .inl ((extP c hc a)⁻¹ p) := rfl
-
-omit [DecidableEq Q] in
-private theorem tauP_inv_inr (a : α) (d : α × ZMod ℓ) (y : Q) :
-    (tauP c q hc a)⁻¹ (.inr (d, y)) = .inr (d, (q (FreeGroup.of a))⁻¹ * y) := rfl
-
-omit [NeZero ℓ] in
-private theorem swapS_inl_of_ne {a : α} {p : ZMod ℓ} (h : nxt c a p ≠ none) :
-    swapS c (Q := Q) a (.inl p) = .inl p := by
-  simp [swapS, h]
-
-omit [NeZero ℓ] [DecidableEq Q] in
-private theorem nxt_ne_none_of_eq_some {a : α} {p r : ZMod ℓ} (h : nxt c a p = some r) :
-    nxt c a p ≠ none := by
-  simp [h]
-
-/- Reading the letter before a position moves one step back along the cycle. -/
-private theorem step_back (p : ZMod ℓ) :
-    stepL (sigmaP c q hc) (c (p - 1)) (.inl p) = .inl (p - 1) := by
-  rcases h : c (p - 1) with ⟨a, b⟩
-  cases b
-  · have hn : nxt c a (p - 1) = some p := by
-      rw [nxt_of_false c hc h, sub_add_cancel]
-    have he : (extP c hc a)⁻¹ p = p - 1 := by
-      rw [Equiv.Perm.inv_eq_iff_eq, extP_spec c hc hn]
-    simp only [stepL, Bool.false_eq_true, ↓reduceIte, sigmaP_inv_apply, tauP_inv_inl, he]
-    exact swapS_inl_of_ne c (nxt_ne_none_of_eq_some c hn)
-  · have hn : nxt c a p = some (p - 1) := nxt_of_true c h
-    simp only [stepL, ↓reduceIte, sigmaP_apply, swapS_inl_of_ne c (nxt_ne_none_of_eq_some c hn),
-      tauP_inl, extP_spec c hc hn]
-
-/- Reading the inverse of the letter at a position moves one step forward along the cycle. -/
-private theorem step_fwd (p : ZMod ℓ) :
-    stepL (sigmaP c q hc) (invL (c p)) (.inl p) = .inl (p + 1) := by
-  rcases h : c p with ⟨a, b⟩
-  cases b
-  · have hn : nxt c a p = some (p + 1) := nxt_of_false c hc h
-    simp only [invL, Bool.not_false, stepL, ↓reduceIte, sigmaP_apply,
-      swapS_inl_of_ne c (nxt_ne_none_of_eq_some c hn), tauP_inl, extP_spec c hc hn]
-  · have hn : nxt c a (p + 1) = some p := by
-      rw [nxt_of_true c (by rw [add_sub_cancel_right]; exact h), add_sub_cancel_right]
-    have he : (extP c hc a)⁻¹ p = p + 1 := by
-      rw [Equiv.Perm.inv_eq_iff_eq, extP_spec c hc hn]
-    simp only [invL, Bool.not_true, stepL, Bool.false_eq_true, ↓reduceIte, sigmaP_inv_apply,
-      tauP_inv_inl, he]
-    exact swapS_inl_of_ne c (nxt_ne_none_of_eq_some c hn)
-
-/- A step between two positions of the cycle reads the letter before or the inverse of the
-letter at the starting position. -/
-private theorem step_inl_inl {l : α × Bool} {p r : ZMod ℓ}
-    (h : stepL (sigmaP c q hc) l (.inl p) = .inl r) : l = c (p - 1) ∨ l = invL (c p) := by
-  rcases l with ⟨a, b⟩
-  cases b
-  · simp only [stepL, Bool.false_eq_true, ↓reduceIte, sigmaP_inv_apply, tauP_inv_inl] at h
-    set p' := (extP c hc a)⁻¹ p with hp'
-    have hp : extP c hc a p' = p := by rw [hp']; simp
-    by_cases hn : nxt c a p' = none
-    · simp [swapS, hn] at h
-    · obtain ⟨r', hr'⟩ := Option.ne_none_iff_exists'.mp hn
-      have := extP_spec c hc hr'
-      rw [hp] at this
-      subst this
-      rcases nxt_eq_some c hr' with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · right
-        rw [← h2] at h1
-        simp [invL, h1]
-      · left
-        have : p - 1 = p' := by rw [h2]; ring
-        rw [this, h1]
-  · simp only [stepL, ↓reduceIte, sigmaP_apply] at h
-    by_cases hn : nxt c a p = none
-    · simp [swapS, hn, tauP_inr] at h
-    · obtain ⟨r', hr'⟩ := Option.ne_none_iff_exists'.mp hn
-      rcases nxt_eq_some c hr' with ⟨h1, -⟩ | ⟨h1, -⟩
-      · exact Or.inl h1.symm
-      · right
-        simp [invL, h1]
-
-/- A step from a position into a gadget enters at one of its two ports. -/
+/- When no two consecutive letters of `c` cancel, a step from a position into a gadget reads the
+generator of the gadget and arrives at its image in `Q`, or reads the inverse of the generator and
+arrives at `1`. -/
 private theorem step_inl_inr {l : α × Bool} {p : ZMod ℓ} {d : α × ZMod ℓ} {y : Q}
     (h : stepL (sigmaP c q hc) l (.inl p) = .inr (d, y)) :
-    (l = (d.1, true) ∧ d.2 = p ∧ nxt c d.1 p = none ∧ y = q (FreeGroup.of d.1)) ∨
-      (l = (d.1, false) ∧ nxt c d.1 d.2 = none ∧ y = 1 ∧ extP c hc d.1 d.2 = p) := by
-  rcases l with ⟨a, b⟩
-  cases b
-  · simp only [stepL, Bool.false_eq_true, ↓reduceIte, sigmaP_inv_apply, tauP_inv_inl] at h
-    by_cases hn : nxt c a ((extP c hc a)⁻¹ p) = none
-    · simp only [swapS, hn, ↓reduceIte, Sum.inr.injEq, Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      right
-      exact ⟨rfl, hn, rfl, by simp⟩
-    · simp only [swapS, hn, ↓reduceIte] at h
-      exact absurd h Sum.inl_ne_inr
-  · simp only [stepL, ↓reduceIte, sigmaP_apply] at h
-    by_cases hn : nxt c a p = none
-    · simp only [swapS, hn, ↓reduceIte, tauP_inr, mul_one, Sum.inr.injEq, Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      left
-      exact ⟨rfl, rfl, hn, rfl⟩
-    · simp [swapS, hn, tauP_inl] at h
+    (l = (d.1, true) ∧ y = q (FreeGroup.of d.1)) ∨ (l = (d.1, false) ∧ y = 1) := by
+  rcases l with ⟨a, _ | _⟩
+  · have := stepL_invL h
+    simp only [invL, stepL, sigmaP_inr] at this
+    grind
+  · simp only [stepL, sigmaP_inl] at h
+    grind
 
 /- A step inside a gadget multiplies its coordinate by the letter. -/
 private theorem step_inr_inr {l : α × Bool} {d d' : α × ZMod ℓ} {y y' : Q}
     (h : stepL (sigmaP c q hc) l (.inr (d, y)) = .inr (d', y')) :
     d' = d ∧ y' = q (FreeGroup.mk [l]) * y := by
-  rcases l with ⟨a, b⟩
-  rcases d with ⟨b', p⟩
-  cases b
-  · have hmk : FreeGroup.mk [(a, false)] = (FreeGroup.of a)⁻¹ := by
-      rw [FreeGroup.of, FreeGroup.inv_mk]; rfl
-    simp only [stepL, Bool.false_eq_true, ↓reduceIte, sigmaP_inv_apply, tauP_inv_inr] at h
-    by_cases hn : b' = a ∧ nxt c a p = none ∧ (q (FreeGroup.of a))⁻¹ * y = 1
-    · simp [swapS, hn] at h
-    · simp only [swapS, hn, ↓reduceIte, Sum.inr.injEq, Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      exact ⟨rfl, by rw [hmk, map_inv]⟩
-  · simp only [stepL, ↓reduceIte, sigmaP_apply] at h
-    by_cases hn : b' = a ∧ nxt c a p = none ∧ y = 1
-    · simp [swapS, hn, tauP_inl] at h
-    · simp only [swapS, hn, ↓reduceIte, tauP_inr, Sum.inr.injEq, Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      exact ⟨rfl, rfl⟩
-
-/- A step from a gadget back to the cycle leaves through one of its two ports. -/
-private theorem step_inr_inl {l : α × Bool} {d : α × ZMod ℓ} {y : Q} {r : ZMod ℓ}
-    (h : stepL (sigmaP c q hc) l (.inr (d, y)) = .inl r) :
-    nxt c d.1 d.2 = none ∧ ((l = (d.1, true) ∧ y = 1) ∨
-      (l = (d.1, false) ∧ y = q (FreeGroup.of d.1))) := by
-  rcases l with ⟨a, b⟩
-  rcases d with ⟨b', p⟩
-  cases b
-  · simp only [stepL, Bool.false_eq_true, ↓reduceIte, sigmaP_inv_apply, tauP_inv_inr] at h
-    by_cases hn : b' = a ∧ nxt c a p = none ∧ (q (FreeGroup.of a))⁻¹ * y = 1
-    · obtain ⟨rfl, h2, h3⟩ := hn
-      refine ⟨h2, Or.inr ⟨rfl, ?_⟩⟩
-      rw [inv_mul_eq_one] at h3
-      exact h3.symm
-    · simp [swapS, hn] at h
-  · simp only [stepL, ↓reduceIte, sigmaP_apply] at h
-    by_cases hn : b' = a ∧ nxt c a p = none ∧ y = 1
-    · obtain ⟨rfl, h2, rfl⟩ := hn
-      exact ⟨h2, Or.inl ⟨rfl, rfl⟩⟩
-    · simp [swapS, hn, tauP_inr] at h
+  rcases l with ⟨a, _ | _⟩
+  · have hq : q (FreeGroup.mk [(a, false)]) = (q (FreeGroup.of a))⁻¹ := map_inv q (.of a)
+    have := stepL_invL h
+    simp only [invL, stepL, sigmaP_inr] at this
+    rw [hq, eq_inv_mul_iff_mul_eq]
+    grind
+  · have hq : FreeGroup.mk [(a, true)] = FreeGroup.of a := rfl
+    simp only [stepL, sigmaP_inr] at h
+    grind
 
 /- A walk all of whose prefixes stay in gadgets stays in one gadget and multiplies its
 coordinate by the word read. -/
@@ -401,99 +263,29 @@ private theorem walk_inl_prefix (L : ℕ)
       rw [walk_cons, hl] at hend
       obtain ⟨s, e, t₂, rfl, hs, r, he⟩ := exists_first_exit c q hc t _ ⟨d, y, rfl⟩ hend
       rw [walk_gadget c q hc s d y hs] at he
-      obtain ⟨-, hexit⟩ := step_inr_inl c q hc he
-      have hred : FreeGroup.IsReduced (l :: (s ++ e :: t₂)) := ht
+      have hpre : FreeGroup.IsReduced (l :: s) := ht.infix ⟨[], e :: t₂, by simp⟩
+      have hsuf : FreeGroup.IsReduced (s ++ [e]) := ht.infix ⟨[l], t₂, by simp⟩
       have hlen' : s.length + 2 ≤ L := by simp at hlen; omega
-      have hpre : FreeGroup.IsReduced (l :: s) :=
-        hred.infix ⟨[], e :: t₂, by simp⟩
-      have hsuf : FreeGroup.IsReduced (s ++ [e]) :=
-        hred.infix ⟨[l], t₂, by simp⟩
-      have hs1 : s ≠ [] → q (FreeGroup.mk s.reverse) ≠ 1 := fun hne =>
-        hq _ (isReduced_reverse (hpre.infix ⟨[l], [], by simp⟩)) (by simpa using hne)
-          (by simp; omega)
-      have hmkf : FreeGroup.mk [(d.1, false)] = (FreeGroup.of d.1)⁻¹ := by
-        rw [FreeGroup.of, FreeGroup.inv_mk]; rfl
-      rcases step_inl_inr c q hc hl with ⟨rfl, -, -, rfl⟩ | ⟨rfl, -, rfl, -⟩ <;>
-        rcases hexit with ⟨rfl, hy'⟩ | ⟨rfl, hy'⟩
-      · apply hq ((d.1, true) :: s).reverse (isReduced_reverse hpre) (by simp) (by simp; omega)
-        rw [List.reverse_cons, ← FreeGroup.mul_mk, map_mul]
-        exact hy'
-      · rcases s with _ | ⟨l', s'⟩
-        · simp [FreeGroup.IsReduced] at hred
-        · apply hs1 (List.cons_ne_nil _ _)
-          exact mul_right_cancel (hy'.trans (one_mul _).symm)
-      · rcases s with _ | ⟨l', s'⟩
-        · simp [FreeGroup.IsReduced] at hred
-        · apply hs1 (List.cons_ne_nil _ _)
-          simpa using hy'
-      · apply hq (s ++ [(d.1, false)]).reverse (isReduced_reverse hsuf) (by simp) (by simp; omega)
-        rw [List.reverse_append, List.reverse_singleton, ← FreeGroup.mul_mk, map_mul, hmkf,
-          map_inv, ← hy', mul_one, inv_mul_cancel]
-
-/- A reduced walk that stays on the cycle runs around it in one direction. -/
-private theorem walk_inl_cases (t : List (α × Bool)) (ht : FreeGroup.IsReduced t) (p : ZMod ℓ)
-    (hall : ∀ t', t' <+: t → ∃ r, walk (sigmaP c q hc) (.inl p) t' = .inl r) :
-    (walk (sigmaP c q hc) (.inl p) t = .inl (p - t.length) ∧
-        ∀ i (hi : i < t.length), t[i] = c (p - 1 - i)) ∨
-      (walk (sigmaP c q hc) (.inl p) t = .inl (p + t.length) ∧
-        ∀ i (hi : i < t.length), t[i] = invL (c (p + i))) := by
-  induction t generalizing p with
-  | nil => left; simp [walk]
-  | cons l t ih =>
-    obtain ⟨r, hr⟩ := hall [l] (List.cons_prefix_cons.mpr ⟨rfl, List.nil_prefix⟩)
-    change stepL (sigmaP c q hc) l (.inl p) = .inl r at hr
-    have hall' : ∀ p', stepL (sigmaP c q hc) l (.inl p) = .inl p' →
-        ∀ t', t' <+: t → ∃ r, walk (sigmaP c q hc) (.inl p') t' = .inl r := by
-      intro p' hp' t' ht'
-      obtain ⟨r', h'⟩ := hall (l :: t') (List.cons_prefix_cons.mpr ⟨rfl, ht'⟩)
-      rw [walk_cons, hp'] at h'
-      exact ⟨r', h'⟩
-    have htail : FreeGroup.IsReduced t := ht.infix ⟨[l], [], by simp⟩
-    rcases step_inl_inl c q hc hr with hl | hl
-    · subst hl
-      have hstep := step_back c q hc p
-      rcases ih htail (p - 1) (hall' _ hstep) with ⟨hw, hi⟩ | ⟨hw, hi⟩
-      · left
-        refine ⟨by rw [walk_cons, hstep, hw, List.length_cons]; congr 1; push_cast; ring,
-          fun i hi' => ?_⟩
-        rcases i with _ | i
-        · simp
-        · simp only [List.getElem_cons_succ]
-          rw [hi i (by simpa using hi')]
-          congr 1
-          push_cast
-          ring
-      · rcases t with _ | ⟨l', t'⟩
-        · left
-          simp [hstep, walk]
-        · exfalso
-          have h0 := hi 0 (by simp)
-          simp only [List.getElem_cons_zero, Nat.cast_zero, add_zero] at h0
-          have := (List.isChain_cons_cons.mp ht).1
-          rw [h0] at this
-          simp [invL] at this
-    · subst hl
-      have hstep := step_fwd c q hc p
-      rcases ih htail (p + 1) (hall' _ hstep) with ⟨hw, hi⟩ | ⟨hw, hi⟩
-      · rcases t with _ | ⟨l', t'⟩
-        · right
-          simp [hstep, walk]
-        · exfalso
-          have h0 := hi 0 (by simp)
-          simp only [List.getElem_cons_zero, Nat.cast_zero, sub_zero, add_sub_cancel_right] at h0
-          have := (List.isChain_cons_cons.mp ht).1
-          rw [h0] at this
-          simp [invL] at this
-      · right
-        refine ⟨by rw [walk_cons, hstep, hw, List.length_cons]; congr 1; push_cast; ring,
-          fun i hi' => ?_⟩
-        rcases i with _ | i
-        · simp
-        · simp only [List.getElem_cons_succ]
-          rw [hi i (by simpa using hi')]
-          congr 2
-          push_cast
-          ring
+      have hq' (w : List (α × Bool)) (hw : FreeGroup.IsReduced w) (hne : w ≠ [])
+          (hwL : w.length ≤ L) : q (FreeGroup.mk w.reverse) ≠ 1 :=
+        hq _ (isReduced_reverse hw) (by simpa using hne) (by simpa using hwL)
+      have hs1 (h : l = invL e) : q (FreeGroup.mk s.reverse) ≠ 1 := by
+        refine hq' s (hpre.infix ⟨[l], [], by simp⟩) ?_ (by omega)
+        rintro rfl
+        simp [FreeGroup.IsReduced, h, invL] at ht
+      rcases step_inl_inr c q hc hl with ⟨h1, rfl⟩ | ⟨h1, rfl⟩ <;>
+        rcases step_inl_inr c q hc (stepL_invL he) with ⟨h2, hy⟩ | ⟨h2, hy⟩
+      · exact hs1 (h1.trans h2.symm) (mul_eq_right.mp hy)
+      · refine hq' (l :: s) hpre (by simp) (by simp; omega) ?_
+        rw [List.reverse_cons, ← FreeGroup.mul_mk, map_mul, h1]
+        exact hy
+      · refine hq' (s ++ [e]) hsuf (by simp) (by simp; omega) ?_
+        obtain ⟨a, b⟩ := e
+        obtain ⟨rfl, rfl⟩ : a = d.1 ∧ b = false := by simpa [invL] using h2
+        rw [mul_one] at hy
+        rw [List.reverse_append, ← FreeGroup.mul_mk, map_mul, hy]
+        exact (congrArg (· * _) (map_inv q (.of d.1))).trans (inv_mul_cancel _)
+      · exact hs1 (h1.trans h2.symm) ((mul_one _).symm.trans hy)
 
 omit [DecidableEq α] [NeZero ℓ] in
 /- The word read along the cycle from position `p` for `m` steps. -/
@@ -516,6 +308,57 @@ private theorem mk_cycWord_mul (p : ZMod ℓ) (k : ℕ) :
     rw [Nat.succ_mul, cycWord_add, ← FreeGroup.mul_mk, ih, pow_succ]
     congr 3
     simp
+
+omit [DecidableEq α] [NeZero ℓ] in
+private theorem cycWord_succ (p : ZMod ℓ) (n : ℕ) :
+    cycWord c p (n + 1) = c p :: cycWord c (p + 1) n := by
+  rw [add_comm n, cycWord_add]
+  simp [cycWord]
+
+omit [DecidableEq α] [NeZero ℓ] in
+private theorem cycWord_succ' (p : ZMod ℓ) (n : ℕ) :
+    cycWord c p (n + 1) = cycWord c p n ++ [c (p + n)] := by
+  rw [cycWord_add]
+  simp [cycWord]
+
+/- When no two consecutive letters of `c` cancel, the word of `n` letters read along the cycle from
+`p` maps the position `p + n` to `p`. -/
+private theorem lift_cycWord (p : ZMod ℓ) (n : ℕ) :
+    FreeGroup.lift (sigmaP c q hc) (FreeGroup.mk (cycWord c p n)) (.inl (p + n)) = .inl p := by
+  rw [lift_mk_eq_walk]
+  induction n with
+  | zero => simp [cycWord, walk]
+  | succ n ih =>
+    rw [cycWord_succ', List.reverse_append, List.reverse_singleton, List.singleton_append,
+      walk_cons, (step_inl_inl c q hc).2 (.inl ⟨?_, rfl⟩)]
+    · simpa [← add_assoc] using ih
+    · simp [← add_assoc]
+
+/- When no two consecutive letters of `c` cancel, a reduced walk that stays on the cycle runs around
+it in one direction: for some `n` it is the word of `n` letters ending at its start, reversed, or
+the word of `n` letters beginning there with every letter inverted. -/
+private theorem walk_inl_cases (t : List (α × Bool)) (ht : FreeGroup.IsReduced t) (p : ZMod ℓ)
+    (hall : ∀ t', t' <+: t → ∃ r, walk (sigmaP c q hc) (.inl p) t' = .inl r) :
+    ∃ n : ℕ, t = (cycWord c (p - n) n).reverse ∨ t = (cycWord c p n).map invL := by
+  induction t generalizing p with
+  | nil => exact ⟨0, .inl rfl⟩
+  | cons l t ih =>
+    obtain ⟨r, hr⟩ := hall [l] (List.cons_prefix_cons.mpr ⟨rfl, List.nil_prefix⟩)
+    obtain ⟨n, hn⟩ := ih (ht.infix ⟨[l], [], by simp⟩) r fun t' ht' => by
+      obtain ⟨r', h'⟩ := hall (l :: t') (List.cons_prefix_cons.mpr ⟨rfl, ht'⟩)
+      exact ⟨r', by rwa [walk_cons, show stepL _ l _ = _ from hr] at h'⟩
+    rcases (step_inl_inl c q hc).1 hr with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rcases hn with rfl | rfl
+    · refine ⟨n + 1, .inl ?_⟩
+      rw [cycWord_succ', show p - (n + 1 : ℕ) = p - 1 - n by push_cast; ring, sub_add_cancel,
+        List.reverse_append]
+      rfl
+    · rcases n with _ | n
+      · exact ⟨1, .inl (by simp [cycWord])⟩
+      · simp [FreeGroup.IsReduced, cycWord_succ, invL] at ht
+    · rcases n with _ | n
+      · exact ⟨1, .inr (by simp [cycWord])⟩
+      · simp [FreeGroup.IsReduced, cycWord_succ', invL] at ht
+    · exact ⟨n + 1, .inr (by rw [cycWord_succ, List.map_cons])⟩
 
 omit [DecidableEq α] in
 private theorem isConj_mk_cycWord (p : ZMod ℓ) (m : ℕ) (hm : (m : ZMod ℓ) = 0) :
@@ -606,64 +449,28 @@ private theorem fixed_point (L : ℕ)
       rw [walk_gadget c q hc _ d y hgad, List.reverse_reverse] at hx
       simp only [Sum.inr.injEq, Prod.mk.injEq, true_and, mul_eq_right] at hx
       exact hq V hV.1 hne hlen hx
-  have hm0 : ∀ m : ℕ, (m : ZMod ℓ) = 0 → ∃ k, m = k * ℓ := fun m hm => by
-    obtain ⟨k, hk⟩ := (ZMod.natCast_eq_zero_iff m ℓ).mp hm
-    exact ⟨k, by rw [hk, mul_comm]⟩
-  rcases walk_inl_cases c q hc t₀ hred₀ p hall with ⟨hw, hi⟩ | ⟨hw, hi⟩
-  · rw [hclosed, Sum.inl.injEq, eq_comm, sub_eq_self] at hw
-    obtain ⟨k, hk⟩ := hm0 _ hw
-    refine ⟨k, hlen₀ ▸ hk, Or.inl ?_⟩
-    have hrev : t₀.reverse = cycWord c p t₀.length := by
-      apply List.ext_getElem (by simp [cycWord])
-      intro j hj hj'
-      rw [List.getElem_reverse, hi _ (by simp at hj; omega)]
-      simp only [cycWord, List.getElem_ofFn]
-      congr 1
-      simp only [List.length_reverse] at hj
-      rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega), hw]
-      push_cast
-      ring
-    rw [hrev] at hconj₀
-    refine hconj₀.trans ?_
-    rw [← mk_cycWord_mul, ← hk]
-    exact (isConj_mk_cycWord c p _ hw).symm
-  · rw [hclosed, Sum.inl.injEq, eq_comm, add_eq_left] at hw
-    obtain ⟨k, hk⟩ := hm0 _ hw
-    refine ⟨k, hlen₀ ▸ hk, Or.inr ?_⟩
-    have hrev : t₀.reverse = FreeGroup.invRev (cycWord c p t₀.length) := by
-      rw [FreeGroup.invRev]
-      congr 1
-      apply List.ext_getElem (by simp [cycWord])
-      intro j hj hj'
-      rw [hi j hj]
-      simp [cycWord, invL]
-    rw [hrev, ← FreeGroup.inv_mk] at hconj₀
-    refine hconj₀.trans ?_
-    rw [← mk_cycWord_mul, ← hk, isConj_iff]
-    obtain ⟨g, hg⟩ := isConj_iff.mp (isConj_mk_cycWord c p _ hw)
-    exact ⟨g⁻¹, by rw [← hg]; group⟩
-
-/- A walk reading the letters before the positions met moves back along the cycle. -/
-private theorem walk_back_of (t : List (α × Bool)) (p : ZMod ℓ)
-    (ht : ∀ i (hi : i < t.length), t[i] = c (p - 1 - i)) :
-    walk (sigmaP c q hc) (.inl p) t = .inl (p - t.length) := by
-  induction t generalizing p with
-  | nil => simp [walk]
-  | cons l t ih =>
-    have h0 : l = c (p - 1) := by
-      have := ht 0 (by simp)
-      simp only [List.getElem_cons_zero, Nat.cast_zero, sub_zero] at this
-      exact this
-    rw [walk_cons, h0, step_back, ih (p - 1) fun i hi => ?_, List.length_cons]
-    · congr 1
-      push_cast
-      ring
-    · have := ht (i + 1) (by simpa using hi)
-      simp only [List.getElem_cons_succ] at this
-      rw [this]
-      congr 1
-      push_cast
-      ring
+  obtain ⟨n, r, hn, hVn, h⟩ : ∃ (n : ℕ) (r : ZMod ℓ), (n : ZMod ℓ) = 0 ∧ V.length = n ∧
+      (IsConj (FreeGroup.mk V) (FreeGroup.mk (cycWord c r n)) ∨
+        IsConj (FreeGroup.mk V) (FreeGroup.mk (cycWord c r n))⁻¹) := by
+    rw [← List.reverse_reverse t₀, ← lift_mk_eq_walk] at hclosed
+    obtain ⟨n, rfl | rfl⟩ := walk_inl_cases c q hc t₀ hred₀ p hall
+    · rw [List.reverse_reverse] at hconj₀ hclosed
+      have := lift_cycWord c q hc (p - n) n
+      rw [sub_add_cancel, hclosed, Sum.inl.injEq, eq_comm, sub_eq_self] at this
+      exact ⟨n, _, this, by simp [← hlen₀, cycWord], .inl hconj₀⟩
+    · rw [show ((cycWord c p n).map invL).reverse = FreeGroup.invRev (cycWord c p n) from rfl,
+        ← FreeGroup.inv_mk] at hconj₀ hclosed
+      rw [map_inv, Equiv.Perm.inv_eq_iff_eq] at hclosed
+      have := Sum.inl_injective (Equiv.injective _ ((lift_cycWord c q hc p n).trans hclosed))
+      exact ⟨n, p, add_eq_left.mp this, by simp [← hlen₀, cycWord], .inr hconj₀⟩
+  obtain ⟨k, rfl⟩ := (ZMod.natCast_eq_zero_iff n ℓ).mp hn
+  have h0 := isConj_mk_cycWord c r _ hn
+  rw [mul_comm, mk_cycWord_mul] at h0
+  refine ⟨k, by rw [hVn, mul_comm], ?_⟩
+  rw [mul_comm] at h
+  refine h.imp (·.trans h0.symm) (·.trans ?_)
+  obtain ⟨g, hg⟩ := isConj_iff.mp h0.symm
+  exact isConj_iff.mpr ⟨g, by rw [← conj_inv, hg]⟩
 
 end Cycle
 
@@ -675,10 +482,7 @@ omit [DecidableEq α] [Finite α] in
 private theorem mk_ne_one_of_isReduced {w : List (α × Bool)} (hw : FreeGroup.IsReduced w)
     (hne : w ≠ []) : FreeGroup.mk w ≠ 1 := by
   classical
-  intro h
-  apply hne
-  have := congrArg FreeGroup.toWord h
-  rwa [FreeGroup.toWord_mk, hw.reduce_eq, FreeGroup.toWord_one] at this
+  exact fun h => hne (by simpa [hw.reduce_eq] using congrArg FreeGroup.toWord h)
 
 omit [DecidableEq α] in
 /- A finite quotient in which no nontrivial reduced word of length at most `L` vanishes. -/
@@ -705,16 +509,10 @@ omit [DecidableEq α] [Finite α] in
 private theorem isCyclicallyReduced_invRev {u : List (α × Bool)}
     (hu : FreeGroup.IsCyclicallyReduced u) :
     FreeGroup.IsCyclicallyReduced (FreeGroup.invRev u) := by
-  refine ⟨?_, fun a ha b hb hab => ?_⟩
-  · unfold FreeGroup.IsReduced FreeGroup.invRev
-    rw [List.isChain_reverse, List.isChain_map]
-    exact hu.1.imp fun a b hab h => by simpa using (hab h.symm).symm
-  · simp only [FreeGroup.invRev, List.getLast?_reverse, List.head?_reverse, List.head?_map,
-      List.getLast?_map, Option.mem_def, Option.map_eq_some_iff] at ha hb
-    obtain ⟨a', ha', rfl⟩ := ha
-    obtain ⟨b', hb', rfl⟩ := hb
-    have := hu.2 b' hb' a' ha' hab.symm
-    simp [this]
+  refine isCyclicallyReduced_reverse ?_
+  simp only [FreeGroup.IsCyclicallyReduced, FreeGroup.IsReduced, List.isChain_map,
+    List.getLast?_map, List.head?_map, Option.mem_def, Option.map_eq_some_iff] at hu ⊢
+  grind
 
 omit [DecidableEq α] [Finite α] in
 private theorem mk_flatten_replicate (u : List (α × Bool)) (k : ℕ) :
@@ -739,48 +537,25 @@ private theorem exists_perm_fix (u : List (α × Bool)) (hu : FreeGroup.IsCyclic
   have : NeZero u.length := ⟨by simpa using hne⟩
   obtain ⟨Q, _, _, q, hq⟩ := exists_girth_quotient (α := α) V.length
   let c : ZMod u.length → α × Bool := fun j => u[j.val]'(ZMod.val_lt j)
-  have hcnat : ∀ m : ℕ, c (m : ZMod u.length) = u[m % u.length]'(Nat.mod_lt _ (by
-      simpa [Nat.pos_iff_ne_zero] using hne)) := fun m => by
-    simp [c, ZMod.val_natCast]
-  have hpos : 0 < u.length := by simpa [Nat.pos_iff_ne_zero] using hne
+  have hcyc : cycWord c 0 u.length = u := by
+    refine List.ext_getElem (by simp [cycWord]) fun j hj hj' => ?_
+    simp [cycWord, c, ZMod.val_natCast, Nat.mod_eq_of_lt hj']
   have hc : ∀ i : ZMod u.length, (c i).1 = (c (i + 1)).1 → (c i).2 = (c (i + 1)).2 := by
     intro i
-    have e2 : c (i + 1) = u[(i.val + 1) % u.length]'(Nat.mod_lt _ hpos) := by
-      have : i + 1 = ((i.val + 1 : ℕ) : ZMod u.length) := by push_cast; simp
-      rw [this, hcnat]
-    have e1 : c i = u[i.val]'(ZMod.val_lt i) := rfl
-    rw [e1, e2]
     have hlt := ZMod.val_lt i
+    have e : c (i + 1) = u[(i.val + 1) % u.length]'(Nat.mod_lt _ (by omega)) := by
+      simp [c, ZMod.val_add, ZMod.val_one_eq_one_mod]
+    rw [e]
     by_cases h : i.val + 1 < u.length
     · simp only [Nat.mod_eq_of_lt h]
       exact List.isChain_iff_getElem.mp hu.1 _ h
     · have heq : i.val + 1 = u.length := by omega
       simp only [heq, Nat.mod_self]
-      apply hu.2
-      · rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega)]
-        simp only [Option.mem_def, Option.some.injEq]
-        congr 1
-        omega
-      · rw [List.head?_eq_getElem?, List.getElem?_eq_getElem (by omega)]
-        rfl
-  have hcyc : cycWord c 0 u.length = u := by
-    apply List.ext_getElem (by simp [cycWord])
-    intro j hj hj'
-    simp only [cycWord, List.getElem_ofFn, zero_add, hcnat]
-    congr 1
-    exact Nat.mod_eq_of_lt hj'
+      refine hu.2 _ ?_ _ (by simp [List.head?_eq_getElem?])
+      simp [List.getLast?_eq_getElem?, c, ← heq]
   refine ⟨ZMod u.length ⊕ ((α × ZMod u.length) × Q), inferInstance,
     FreeGroup.lift (sigmaP c q hc), .inl 0, ?_, fun x hx => ?_⟩
-  · rw [lift_mk_eq_walk, walk_back_of c q hc]
-    · simp
-    · intro i hi
-      simp only [List.length_reverse] at hi
-      rw [List.getElem_reverse]
-      have : ((0 : ZMod u.length) - 1 - i) = ((u.length - 1 - i : ℕ) : ZMod u.length) := by
-        rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]
-        simp
-      rw [this, hcnat]
-      simp only [Nat.mod_eq_of_lt (show u.length - 1 - i < u.length by omega)]
+  · simpa [hcyc] using lift_cycWord c q hc 0 u.length
   · obtain ⟨k, hk, hk'⟩ := fixed_point c q hc V.length hq V hV hVne le_rfl x hx
     rw [hcyc] at hk'
     rcases hk' with h | h
@@ -831,34 +606,17 @@ private theorem fix_of_sep {G X : Type*} [Group G] [Finite X] (ρ : G →* Equiv
 private theorem eq_one_of_isConj_inv {G : Type*} [Group G] {p : ℕ} (hp : Odd p)
     (hG : IsPGroup p G) {x : G} (h : IsConj x x⁻¹) : x = 1 := by
   obtain ⟨g, hg⟩ := isConj_iff.mp h
-  have h1 : g * x = x⁻¹ * g := by rw [← hg]; group
-  have h2 : g * x⁻¹ = x * g := by
-    have h3 : g * x⁻¹ * g⁻¹ = x := by
-      have := congrArg (·⁻¹) hg
-      simpa [mul_assoc] using this
-    calc g * x⁻¹ = (g * x⁻¹ * g⁻¹) * g := by group
-      _ = x * g := by rw [h3]
-  have hcomm2 : Commute (g ^ 2) x := by
-    change g ^ 2 * x = x * g ^ 2
-    calc g ^ 2 * x = g * (g * x) := by rw [sq, mul_assoc]
-      _ = g * (x⁻¹ * g) := by rw [h1]
-      _ = (g * x⁻¹) * g := by rw [mul_assoc]
-      _ = (x * g) * g := by rw [h2]
-      _ = x * g ^ 2 := by rw [sq, mul_assoc]
+  have h1 : SemiconjBy g x x⁻¹ := by rw [SemiconjBy, ← hg]; group
+  have h2 : SemiconjBy (g * g) x x := by simpa using h1.inv_right.mul_left h1
   obtain ⟨k, hk⟩ := hG g
   obtain ⟨m, hm⟩ := hp.pow (n := k)
-  have hgpow : g = (g ^ 2) ^ (m + 1) := by
-    rw [← pow_mul, show 2 * (m + 1) = 2 * m + 1 + 1 by ring, ← hm, pow_succ, hk, one_mul]
-  have hcomm : Commute g x := hgpow ▸ hcomm2.pow_left _
-  have hxx : x * x = 1 := by
-    have : g * x * g⁻¹ = x := by rw [hcomm.eq]; group
-    rw [this] at hg
-    calc x * x = x⁻¹ * x := by rw [← hg]
-      _ = 1 := inv_mul_cancel x
+  have hgpow : (g * g) ^ (m + 1) = g := by
+    rw [← sq, ← pow_mul, show 2 * (m + 1) = 2 * m + 1 + 1 by ring, ← hm, pow_succ, hk, one_mul]
+  have h3 : Commute g x := hgpow ▸ Commute.pow_left h2 _
+  have hxx : x * x = 1 := mul_eq_one_iff_eq_inv.mpr (mul_right_cancel (h3.eq.symm.trans h1.eq))
   obtain ⟨j, hj⟩ := hG x
   obtain ⟨m', hm'⟩ := hp.pow (n := j)
-  rw [hm', pow_succ, pow_mul, sq, hxx, one_pow, one_mul] at hj
-  exact hj
+  rwa [hm', pow_succ, pow_mul, sq, hxx, one_pow, one_mul] at hj
 
 variable {α : Type} [DecidableEq α] [Finite α]
 
@@ -888,22 +646,14 @@ private def syl : List (α × Bool) → List (α × ℤ)
 
 omit [DecidableEq α] in
 private theorem mk_singleton (l : α × Bool) : FreeGroup.mk [l] = FreeGroup.of l.1 ^ sgnL l := by
-  rcases l with ⟨a, b⟩
-  cases b
-  · simp only [sgnL, Bool.false_eq_true, ↓reduceIte, Int.reduceNeg, zpow_neg, zpow_one,
-      FreeGroup.of, FreeGroup.inv_mk]
-    rfl
-  · simp only [sgnL, ↓reduceIte, zpow_one]
-    rfl
+  rcases l with ⟨a, _ | _⟩ <;> simp [sgnL] <;> rfl
 
 private theorem mk_eq_prod_syl (L : List (α × Bool)) :
     FreeGroup.mk L = ((syl L).map fun s => FreeGroup.of s.1 ^ s.2).prod := by
   induction L with
   | nil => simp [syl, ← FreeGroup.one_eq_mk]
   | cons l L ih =>
-    have hmk : FreeGroup.mk (l :: L) = FreeGroup.mk [l] * FreeGroup.mk L := by
-      rw [FreeGroup.mul_mk]; rfl
-    rw [hmk, ih, mk_singleton]
+    rw [show FreeGroup.mk (l :: L) = FreeGroup.mk [l] * FreeGroup.mk L from rfl, ih, mk_singleton]
     simp only [syl]
     rcases h : syl L with _ | ⟨s, S⟩
     · simp
@@ -911,18 +661,6 @@ private theorem mk_eq_prod_syl (L : List (α × Bool)) :
       split_ifs with hs
       · simp only [List.map_cons, List.prod_cons, ← mul_assoc, hs, zpow_add]
       · simp
-
-private theorem syl_eq_nil {L : List (α × Bool)} : syl L = [] ↔ L = [] := by
-  constructor
-  · intro h
-    cases L with
-    | nil => rfl
-    | cons l L =>
-      simp only [syl] at h
-      rcases h' : syl L with _ | ⟨s, S⟩ <;> rw [h'] at h <;> simp at h
-      split_ifs at h
-  · rintro rfl
-    rfl
 
 private theorem syl_isChain (L : List (α × Bool)) :
     (syl L).IsChain fun s s' => s.1 ≠ s'.1 := by
@@ -941,51 +679,22 @@ private theorem syl_isChain (L : List (α × Bool)) :
           exact ⟨hs ▸ ih.1, ih.2⟩
       · exact List.IsChain.cons_cons (Ne.symm hs) ih
 
-/- In a reduced word every syllable has nonzero exponent, of the sign of its letters. -/
-private theorem syl_head_sign (L : List (α × Bool)) (hL : FreeGroup.IsReduced L) :
-    (∀ s ∈ syl L, s.2 ≠ 0) ∧ ∀ l L', L = l :: L' → ∃ e S, syl L = (l.1, e) :: S ∧
-      (l.2 = true → 0 < e) ∧ (l.2 = false → e < 0) := by
-  induction L with
-  | nil => simp [syl]
-  | cons l L ih =>
-    have hL' : FreeGroup.IsReduced L := hL.infix ⟨[l], [], by simp⟩
-    obtain ⟨ih1, ih2⟩ := ih hL'
-    have hsgn : (l.2 = true → 0 < sgnL l) ∧ (l.2 = false → sgnL l < 0) := by
-      rcases l with ⟨a, b⟩; cases b <;> simp [sgnL]
-    rcases L with _ | ⟨l', L''⟩
-    · refine ⟨by simp [syl, sgnL]; split_ifs <;> simp, ?_⟩
-      rintro l₀ L₀ ⟨rfl, rfl⟩
-      exact ⟨_, [], rfl, hsgn⟩
-    · obtain ⟨e', S', hS', h1', h2'⟩ := ih2 l' L'' rfl
-      have hred := (List.isChain_cons_cons.mp hL).1
-      by_cases hs : l'.1 = l.1
-      · have hb : l.2 = l'.2 := hred hs.symm
-        have hsum : (l.2 = true → 0 < sgnL l + e') ∧ (l.2 = false → sgnL l + e' < 0) := by
-          rcases l with ⟨a, b⟩; cases b <;> simp_all [sgnL] <;> omega
-        have hsyl : syl (l :: l' :: L'') = (l.1, sgnL l + e') :: S' := by
-          simp only [syl] at hS' ⊢
-          rw [hS']
-          simp [hs]
-        refine ⟨fun s hs' => ?_, ?_⟩
-        · rw [hsyl, List.mem_cons] at hs'
-          rcases hs' with rfl | hs'
-          · rcases Bool.eq_false_or_eq_true l.2 with hb' | hb'
-            · exact (hsum.1 hb').ne'
-            · exact (hsum.2 hb').ne
-          · exact ih1 s (by rw [hS']; exact List.mem_cons_of_mem _ hs')
-        · rintro l₀ L₀ ⟨rfl, rfl⟩
-          exact ⟨_, _, hsyl, hsum⟩
-      · have hsyl : syl (l :: l' :: L'') = (l.1, sgnL l) :: (l'.1, e') :: S' := by
-          simp only [syl] at hS' ⊢
-          rw [hS']
-          simp [hs]
-        refine ⟨fun s hs' => ?_, ?_⟩
-        · rw [hsyl, List.mem_cons] at hs'
-          rcases hs' with rfl | hs'
-          · rcases l with ⟨a, b⟩; cases b <;> simp [sgnL]
-          · exact ih1 s (by rw [hS']; exact hs')
-        · rintro l₀ L₀ ⟨rfl, rfl⟩
-          exact ⟨_, _, hsyl, hsgn⟩
+/- In a nonempty reduced word the first syllable has the generator of the first letter and an
+exponent of its sign, and the other syllables have nonzero exponents. -/
+private theorem syl_cons (l : α × Bool) (L : List (α × Bool)) (hL : FreeGroup.IsReduced (l :: L)) :
+    ∃ e S, syl (l :: L) = (l.1, e) :: S ∧ 0 < sgnL l * e ∧ ∀ s ∈ S, s.2 ≠ 0 := by
+  have hl : sgnL l * sgnL l = 1 := by unfold sgnL; split_ifs <;> rfl
+  induction L generalizing l with
+  | nil => exact ⟨sgnL l, [], rfl, by omega, by simp⟩
+  | cons l' L ih =>
+    obtain ⟨hred, hL'⟩ := FreeGroup.isReduced_cons_cons.mp hL
+    obtain ⟨e, S, hS, he, h0⟩ := ih l' hL' (by unfold sgnL; split_ifs <;> rfl)
+    rw [syl, hS]
+    by_cases hs : l'.1 = l.1
+    · have : sgnL l' = sgnL l := by simp [sgnL, hred hs.symm]
+      exact ⟨sgnL l + e, S, by simp [hs], by rw [mul_add, hl, ← this]; omega, h0⟩
+    · exact ⟨sgnL l, (l'.1, e) :: S, by simp [hs], by omega,
+        List.forall_mem_cons.mpr ⟨right_ne_zero_of_mul he.ne', h0⟩⟩
 
 end Syllables
 
@@ -1158,36 +867,34 @@ private theorem exists_oddPGroup_hom (w : FreeGroup α) (hw : w ≠ 1) :
     ∃ (P : Type) (_ : Group P) (_ : Finite P) (ρ : FreeGroup α →* P) (p : ℕ), Odd p ∧
       IsPGroup p P ∧ ρ w ≠ 1 := by
   classical
-  have hL : FreeGroup.IsReduced w.toWord := FreeGroup.isReduced_toWord
-  have hLne : w.toWord ≠ [] := fun h => hw (FreeGroup.toWord_eq_nil_iff.mp h)
+  obtain ⟨l, L, hL⟩ := List.exists_cons_of_ne_nil (mt FreeGroup.toWord_eq_nil_iff.mp hw)
+  obtain ⟨e, S, hS, he, h0⟩ := syl_cons l L (hL ▸ FreeGroup.isReduced_toWord)
+  rw [← hL] at hS
+  have hS0 : ∀ s ∈ (l.1, e) :: S, s.2 ≠ 0 :=
+    List.forall_mem_cons.mpr ⟨right_ne_zero_of_mul he.ne', h0⟩
+  have hSne := List.cons_ne_nil (l.1, e) S
   have hSchain := syl_isChain w.toWord
-  obtain ⟨hS0, -⟩ := syl_head_sign w.toWord hL
-  have hSne : syl w.toWord ≠ [] := fun h => hLne (syl_eq_nil.mp h)
-  have hwS : w = ((syl w.toWord).map fun s => FreeGroup.of s.1 ^ s.2).prod := by
-    rw [← mk_eq_prod_syl, FreeGroup.mk_toWord]
-  obtain ⟨p, hp, hpp⟩ :=
-    Nat.exists_infinite_primes (((syl w.toWord).map fun s => s.2.natAbs).sum + 3)
+  have hwS := mk_eq_prod_syl w.toWord
+  rw [FreeGroup.mk_toWord, hS] at hwS
+  rw [hS] at hSchain
+  generalize (l.1, e) :: S = T at *
+  obtain ⟨p, hp, hpp⟩ := Nat.exists_infinite_primes ((T.map fun s => s.2.natAbs).sum + 3)
   have : Fact p.Prime := ⟨hpp⟩
-  have hodd : Odd p := hpp.odd_of_ne_two (by omega)
-  have he : ∀ s ∈ syl w.toWord, (s.2 : ZMod p) ≠ 0 := by
+  have he : ∀ s ∈ T, (s.2 : ZMod p) ≠ 0 := by
     intro s hs h0
     rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at h0
-    have hle : s.2.natAbs ≤ ((syl w.toWord).map fun s => s.2.natAbs).sum :=
+    have hle : s.2.natAbs ≤ (T.map fun s => s.2.natAbs).sum :=
       List.le_sum_of_mem (List.mem_map_of_mem hs)
-    refine hS0 s hs (Int.eq_zero_of_abs_lt_dvd h0 ?_)
-    rw [Int.abs_eq_natAbs]
-    exact_mod_cast (by omega : s.2.natAbs < p)
-  refine ⟨Matrix.GeneralLinearGroup.upperUnitriangular p ((syl w.toWord).length + 1),
+    exact hS0 s hs (Int.eq_zero_of_abs_lt_dvd h0 (by rw [Int.abs_eq_natAbs]; omega))
+  refine ⟨Matrix.GeneralLinearGroup.upperUnitriangular p (T.length + 1),
     inferInstance, inferInstance,
-    (FreeGroup.lift (unitM p (syl w.toWord) hSchain)).codRestrict _
-      (fun x => range_lift_unitM_le p (syl w.toWord) hSchain ⟨x, rfl⟩), p, hodd,
+    (FreeGroup.lift (unitM p T hSchain)).codRestrict _
+      (fun x => range_lift_unitM_le p T hSchain ⟨x, rfl⟩), p, hpp.odd_of_ne_two (by omega),
     IsPGroup.of_card
-      (Matrix.GeneralLinearGroup.upperUnitriangular_sylow p ((syl w.toWord).length + 1)).2.2.1,
-    fun h => ?_⟩
-  apply lift_unitM_ne_one p (syl w.toWord) hSchain hSne he
+      (Matrix.GeneralLinearGroup.upperUnitriangular_sylow p (T.length + 1)).2.2.1,
+    fun h => lift_unitM_ne_one p T hSchain hSne he ?_⟩
   rw [← hwS]
-  have := congrArg Subtype.val h
-  simpa using this
+  simpa using congrArg Subtype.val h
 
 omit [DecidableEq α] in
 /- Free groups of finite rank are conjugacy separable. -/
@@ -1214,23 +921,14 @@ private theorem isConjugacySeparable_of_finite : IsConjugacySeparable (FreeGroup
     obtain ⟨g, hg⟩ := hz H.toSubgroup inferInstance inferInstance
     rw [mul_one, mul_inv_cancel, one_mul] at hg
     exact hH (FiniteIndexNormalSubgroup.mem_toSubgroup_iff.mp (inv_mem_iff.mp hg))
-  have hmk1 : FreeGroup.mk ([] : List (α × Bool)) = 1 := FreeGroup.one_eq_mk.symm
   by_cases hu0 : u = []
   · subst hu0
-    have hV1 : FreeGroup.mk V = 1 := one_of_sep _ fun N hN hfi => by
-      obtain ⟨g, hg⟩ := h' N hN hfi
-      exact ⟨g, by rwa [hmk1] at hg⟩
-    refine isConj_iff.mpr ⟨1, ?_⟩
-    rw [hV1, hmk1]
-    simp
+    rw [one_of_sep _ h']
+    exact .refl _
   by_cases hV0 : V = []
   · subst hV0
-    have hu1 : FreeGroup.mk u = 1 := one_of_sep _ fun N hN hfi => by
-      obtain ⟨g, hg⟩ := sep_symm h' N hN hfi
-      exact ⟨g, by rwa [hmk1] at hg⟩
-    refine isConj_iff.mpr ⟨1, ?_⟩
-    rw [hu1, hmk1]
-    simp
+    rw [one_of_sep _ (sep_symm h')]
+    exact .refl _
   have hpos : 0 < u.length := List.length_pos_of_ne_nil hu0
   by_cases hc : ∀ k : ℕ, V.length = k * u.length →
       ¬ IsConj (FreeGroup.mk V) (FreeGroup.mk u ^ k) ∧
@@ -1241,61 +939,36 @@ private theorem isConjugacySeparable_of_finite : IsConjugacySeparable (FreeGroup
     exact hfree x hx
   simp only [not_forall, not_and_or, not_not] at hc
   obtain ⟨k, hk, hk'⟩ := hc
-  have hk1 : 1 ≤ k := by
-    rcases Nat.eq_zero_or_pos k with h0 | h0
-    · rw [h0, zero_mul] at hk
-      exact absurd (List.eq_nil_of_length_eq_zero hk) hV0
-    · exact h0
-  -- a power `U` of `u` or of its inverse, conjugate to `V`, with `|U| = k |u|`
-  have power_case : ∀ U : List (α × Bool), FreeGroup.IsCyclicallyReduced U → U ≠ [] →
-      U.length = k * u.length → IsConj (FreeGroup.mk V) (FreeGroup.mk U) → 2 ≤ k → False := by
-    intro U hU hU0 hUlen hVU hk2
-    have hconj : ∀ k' : ℕ, u.length = k' * U.length →
-        ¬ IsConj (FreeGroup.mk u) (FreeGroup.mk U ^ k') ∧
-          ¬ IsConj (FreeGroup.mk u) (FreeGroup.mk U ^ k')⁻¹ := by
-      intro k' hk'
-      exfalso
-      rw [hUlen] at hk'
-      rcases Nat.eq_zero_or_pos k' with h0 | h0
-      · rw [h0, zero_mul] at hk'
-        omega
-      · nlinarith
-    obtain ⟨X, _, ρ, x₀, hx₀, hfree⟩ := exists_perm_fix U hU hU0 u hu hu0 hconj
-    obtain ⟨x, hx⟩ := fix_of_sep ρ (sep_symm (sep_of_isConj (IsConj.refl _) hVU h')) hx₀
+  have hk1 : 0 < k := Nat.pos_of_ne_zero fun h0 => hV0 (by simpa [h0] using hk)
+  -- if `V` is conjugate to `w ^ k` for a cyclically reduced word `w` as long as `u`, then `k = 1`:
+  -- otherwise a permutation representation tells `u` and `V` apart
+  have power_case (w : List (α × Bool)) (hw : FreeGroup.IsCyclicallyReduced w)
+      (hwu : w.length = u.length) (hVw : IsConj (FreeGroup.mk V) (FreeGroup.mk w ^ k)) :
+      k = 1 := by
+    by_contra hk2
+    have hlen : (List.replicate k w).flatten.length = k * u.length := by simp [hwu]
+    rw [← mk_flatten_replicate] at hVw
+    obtain ⟨X, _, ρ, x₀, hx₀, hfree⟩ := exists_perm_fix _ (hw.flatten_replicate k)
+      (List.ne_nil_of_length_pos (hlen ▸ Nat.mul_pos hk1 hpos)) u hu hu0 fun k' hk' => by
+        rw [hlen] at hk'
+        rcases Nat.eq_zero_or_pos k' with rfl | h0
+        · omega
+        · nlinarith [show 2 ≤ k by omega]
+    obtain ⟨x, hx⟩ := fix_of_sep ρ (sep_symm (sep_of_isConj (IsConj.refl _) hVw h')) hx₀
     exact hfree x hx
-  have hlen_rep : ∀ w : List (α × Bool), w.length = u.length →
-      (List.replicate k w).flatten.length = k * u.length := fun w hw => by
-    simp [List.length_flatten, List.sum_replicate, hw]
-  have hne_rep : ∀ w : List (α × Bool), w.length = u.length → (List.replicate k w).flatten ≠ [] :=
-    fun w hw h0 => by
-      have := hlen_rep w hw
-      rw [h0, List.length_nil] at this
-      rcases Nat.mul_eq_zero.mp this.symm with h | h <;> omega
-  have hlen_inv : (FreeGroup.invRev u).length = u.length := FreeGroup.invRev_length
   rcases hk' with hk' | hk'
-  · by_cases hk2 : k = 1
-    · subst hk2
-      simpa using hk'.symm
-    · exfalso
-      refine power_case (List.replicate k u).flatten (hu.flatten_replicate k) (hne_rep u rfl)
-        (hlen_rep u rfl) ?_ (by omega)
-      rwa [mk_flatten_replicate]
-  · by_cases hk2 : k = 1
-    · exfalso
-      subst hk2
-      rw [pow_one] at hk'
-      have hu1 : FreeGroup.mk u ≠ 1 := mk_ne_one_of_isReduced hu.1 hu0
-      obtain ⟨P, _, _, ρ, p, hp, hP, hρ⟩ := exists_oddPGroup_hom _ hu1
-      have h'' := sep_of_isConj (IsConj.refl _) hk' h'
-      obtain ⟨g, hg⟩ := h'' ρ.ker inferInstance inferInstance
-      simp only [MonoidHom.mem_ker, map_mul, map_inv, inv_inv] at hg
-      rw [mul_eq_one_iff_eq_inv] at hg
-      exact hρ (eq_one_of_isConj_inv hp hP (isConj_iff.mpr ⟨ρ g, hg⟩))
-    · exfalso
-      refine power_case (List.replicate k (FreeGroup.invRev u)).flatten
-        ((isCyclicallyReduced_invRev hu).flatten_replicate k) (hne_rep _ hlen_inv)
-        (hlen_rep _ hlen_inv) ?_ (by omega)
-      rwa [mk_flatten_replicate, ← FreeGroup.inv_mk, inv_pow]
+  · obtain rfl := power_case u hu rfl hk'
+    simpa using hk'.symm
+  · exfalso
+    obtain rfl := power_case (FreeGroup.invRev u) (isCyclicallyReduced_invRev hu)
+      FreeGroup.invRev_length (by rwa [← FreeGroup.inv_mk, inv_pow])
+    rw [pow_one] at hk'
+    obtain ⟨P, _, _, ρ, p, hp, hP, hρ⟩ :=
+      exists_oddPGroup_hom _ (mk_ne_one_of_isReduced hu.1 hu0)
+    obtain ⟨g, hg⟩ := sep_of_isConj (IsConj.refl _) hk' h' ρ.ker inferInstance inferInstance
+    simp only [MonoidHom.mem_ker, map_mul, map_inv, inv_inv] at hg
+    rw [mul_eq_one_iff_eq_inv] at hg
+    exact hρ (eq_one_of_isConj_inv hp hP (isConj_iff.mpr ⟨ρ g, hg⟩))
 
 end FiniteRank
 
@@ -1330,15 +1003,12 @@ private theorem exists_retract {α : Type*} (s : List (α × Bool)) :
     obtain ⟨hl, hw⟩ := List.cons_subset.mp hw
     have ha : l.1 ∈ S := List.mem_toFinset.mpr (List.mem_map_of_mem hl)
     have h1 : i (r (FreeGroup.of l.1)) = FreeGroup.of l.1 := by simp [r, i, ha]
-    have hmk : FreeGroup.mk (l :: w) = FreeGroup.mk [l] * FreeGroup.mk w := by
-      rw [FreeGroup.mul_mk]; rfl
     have h2 : i (r (FreeGroup.mk [l])) = FreeGroup.mk [l] := by
-      obtain ⟨a, b⟩ := l
-      cases b
-      · rw [show FreeGroup.mk [(a, false)] = (FreeGroup.of a)⁻¹ by
-          rw [FreeGroup.of, FreeGroup.inv_mk]; rfl, map_inv, map_inv, h1]
+      rcases l with ⟨a, _ | _⟩
+      · rw [show FreeGroup.mk [(a, false)] = (FreeGroup.of a)⁻¹ from rfl, map_inv, map_inv, h1]
       · exact h1
-    rw [hmk, map_mul, map_mul, h2, ih hw]
+    rw [show FreeGroup.mk (l :: w) = FreeGroup.mk [l] * FreeGroup.mk w from rfl, map_mul, map_mul,
+      h2, ih hw]
 
 end AnyRank
 

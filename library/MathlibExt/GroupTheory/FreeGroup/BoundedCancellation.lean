@@ -53,11 +53,7 @@ private theorem walk_append {s t : E → V} {S : Finset E} {u v : V} {L M : List
   | nil => simp [Walk]
   | cons a L ih =>
     simp only [List.cons_append, Walk, ih]
-    constructor
-    · rintro ⟨h1, h2, m, h3, h4⟩
-      exact ⟨m, ⟨h1, h2, h3⟩, h4⟩
-    · rintro ⟨m, ⟨h1, h2, h3⟩, h4⟩
-      exact ⟨h1, h2, m, h3, h4⟩
+    grind
 
 private theorem walk_unique {s t : E → V} {S : Finset E} {u v v' : V} {L : List (E × Bool)}
     (h : Walk s t S u L v) (h' : Walk s t S u L v') : v = v' := by
@@ -82,9 +78,7 @@ private theorem walk_step {s t : E → V} {S : Finset E} {u v : V} {L M : List (
     rw [walk_append] at hL ⊢
     obtain ⟨m, h1, h2, -, h4, -, h6⟩ := hL
     refine ⟨m, h1, ?_⟩
-    have e : term s t (x, !b) = m := by
-      rw [← h2]
-      exact term_opp s t (x, b)
+    have e : term s t (x, !b) = m := (term_opp s t (x, b)).trans h2
     rwa [e] at h6
 
 private theorem walk_reduce [DecidableEq E] {s t : E → V} {S : Finset E} {u v : V}
@@ -94,6 +88,13 @@ private theorem walk_reduce [DecidableEq E] {s t : E → V} {S : Finset E} {u v 
   induction h with
   | refl => exact hL
   | tail _ hs ih => exact walk_step hs ih
+
+/-- Two directed edges with a common origin, both in `S`, give a path of two edges between their
+ends. -/
+private theorem walk_turn {s t : E → V} {S : Finset E} {a b : E × Bool} (ha : a.1 ∈ S)
+    (hb : b.1 ∈ S) (h : orig s t a = orig s t b) :
+    Walk s t S (term s t a) [opp a, b] (term s t b) :=
+  ⟨orig_opp s t a, ha, h.symm.trans (term_opp s t a).symm, hb, rfl⟩
 
 /-- Cancellation in a product of two reduced words. -/
 private theorem exists_cancel {α : Type*} {P Q : List (α × Bool)}
@@ -114,8 +115,7 @@ private theorem exists_cancel {α : Type*} {P Q : List (α × Bool)}
         have : IsReduced (([a] : List (α × Bool)) ++ b :: Q) := by
           refine List.isChain_cons_cons.2 ⟨fun h => ?_, hQ⟩
           by_contra h'
-          refine hab (Prod.ext h.symm ?_)
-          cases ha : a.2 <;> cases hb : b.2 <;> simp_all [opp]
+          exact hab (Prod.ext h.symm (Bool.eq_not.2 (Ne.symm h')))
         simpa using IsReduced.append_overlap (by simpa using hP) this (by simp)
 
 private theorem norm_mk_of_isReduced {α : Type*} [DecidableEq α] {L : List (α × Bool)}
@@ -151,19 +151,14 @@ private def npairs (e₁ e₂ : E) : List (E × Bool) → ℕ
 
 private theorem npairs_append_le (e₁ e₂ : E) (p q : List (E × Bool)) :
     npairs e₁ e₂ (p ++ q) ≤ npairs e₁ e₂ p + npairs e₁ e₂ q + 1 := by
-  induction p with
-  | nil => simp [npairs]
-  | cons a p ih =>
-    cases p with
-    | nil =>
-      cases q with
-      | nil => simp [npairs]
-      | cons b q =>
-        simp only [List.cons_append, List.nil_append, npairs]
-        split_ifs <;> omega
-    | cons b p =>
-      simp only [List.cons_append, npairs] at ih ⊢
-      omega
+  fun_induction npairs e₁ e₂ p with
+  | case1 => simp
+  | case2 =>
+    cases q <;> simp [npairs]
+    split <;> omega
+  | case3 a b l ih =>
+    simp only [List.cons_append, npairs] at ih ⊢
+    omega
 
 private theorem mk_tight (e₁ e₂ : E) (L : List (E × Bool)) :
     mk (tight e₁ e₂ L) = mk (L.map (foldE e₁ e₂)) := by
@@ -172,11 +167,8 @@ private theorem mk_tight (e₁ e₂ : E) (L : List (E × Bool)) :
   | case2 a => rfl
   | case3 a b l h ih =>
     rw [ih]
-    have : foldE e₁ e₂ b = ((foldE e₁ e₂ a).1, !(foldE e₁ e₂ a).2) := by
-      refine Prod.ext h.2.1.symm ?_
-      have h2 := h.2.2
-      change b.2 = !a.2
-      cases ha : a.2 <;> cases hb : b.2 <;> simp_all
+    have : foldE e₁ e₂ b = ((foldE e₁ e₂ a).1, !(foldE e₁ e₂ a).2) :=
+      Prod.ext h.2.1.symm (Bool.eq_not.2 (Ne.symm h.2.2))
     rw [List.map_cons, List.map_cons, this]
     symm
     exact Quot.sound (Red.Step.not (L₁ := []) (x := (foldE e₁ e₂ a).1) (b := (foldE e₁ e₂ a).2))
@@ -189,24 +181,12 @@ passes from one of these vertices to the other. -/
 private theorem pair_cases {s t : E → V} {d d' a b : E × Bool} (hO : orig s t d = orig s t d')
     (hb : d.2 = d'.2) (hT : term s t d ≠ term s t d') (h : Pair d.1 d'.1 a b)
     (hab : term s t a = orig s t b) : (a = opp d ∧ b = d') ∨ (a = opp d' ∧ b = d) := by
-  obtain ⟨e, c⟩ := d
-  obtain ⟨e', c'⟩ := d'
-  obtain ⟨x, i⟩ := a
-  obtain ⟨y, j⟩ := b
-  obtain ⟨h1, h2, h3⟩ := h
-  simp only [foldE] at h1 h2 h3 hb
-  subst hb
-  by_cases hx : x = e' <;> by_cases hy : y = e' <;> simp only [hx, hy, ite_true, ite_false] at h2
-  · exact absurd (hx.trans hy.symm) h1
-  · subst hx
-    subst h2
-    right
-    cases c <;> cases i <;> cases j <;> simp_all [opp, orig, term]
-  · subst hy
-    subst h2
-    left
-    cases c <;> cases i <;> cases j <;> simp_all [opp, orig, term]
-  · exact absurd h2 h1
+  rcases d with ⟨e, c⟩
+  rcases d' with ⟨e', c'⟩
+  rcases a with ⟨x, i⟩
+  rcases b with ⟨y, j⟩
+  simp only [Pair, foldE, orig, term, opp, Prod.mk.injEq] at *
+  grind
 
 variable {s t : E → V} {S : Finset E}
 
@@ -216,19 +196,15 @@ private theorem not_pair_after {d d' : E × Bool} (hO : orig s t d = orig s t d'
     ¬ Pair d.1 d'.1 b z := by
   intro h'
   obtain ⟨-, -, h1, -, h2, -⟩ := hw
-  rcases pair_cases hO hb hT h h1.symm with ⟨-, rfl⟩ | ⟨-, rfl⟩ <;>
-  rcases pair_cases hO hb hT h' h2.symm with ⟨h3, -⟩ | ⟨h3, -⟩ <;>
-  · have := congrArg Prod.snd h3
-    simp [opp, hb] at this
+  have := pair_cases hO hb hT h h1.symm
+  have := pair_cases hO hb hT h' h2.symm
+  grind [opp]
 
 private theorem rel_of_not_pair {e₁ e₂ : E} {a b : E × Bool} {l : List (E × Bool)}
     (hr : IsReduced (a :: b :: l)) (h : ¬ Pair e₁ e₂ a b) :
     (foldE e₁ e₂ a).1 = (foldE e₁ e₂ b).1 → (foldE e₁ e₂ a).2 = (foldE e₁ e₂ b).2 := by
-  intro h1
-  by_contra h2
-  by_cases h3 : a.1 = b.1
-  · exact h2 ((List.isChain_cons_cons.1 hr).1 h3)
-  · exact h ⟨h3, h1, h2⟩
+  have := (List.isChain_cons_cons.1 hr).1
+  grind [Pair, foldE]
 
 private theorem isReduced_tight {d d' : E × Bool} (hO : orig s t d = orig s t d')
     (hb : d.2 = d'.2) (hT : term s t d ≠ term s t d') (L : List (E × Bool)) :
@@ -258,14 +234,9 @@ private theorem isReduced_tight {d d' : E × Bool} (hO : orig s t d = orig s t d
             have e1 : term s t c = orig s t z := hw'.2.2.1.symm
             have e2 := hw'.2.2.2.2.1
             have hcz := (List.isChain_cons_cons.1 (List.IsChain.tail hr')).1
-            rcases pair_cases hO hb hT hbc hw.2.2.2.2.1.symm with ⟨-, rfl⟩ | ⟨-, rfl⟩ <;>
-            rcases pair_cases hO hb hT hzy e2.symm with ⟨rfl, -⟩ | ⟨rfl, -⟩
-            · rw [orig_opp] at e1
-              exact hT e1.symm
-            · simp [opp] at hcz
-            · simp [opp] at hcz
-            · rw [orig_opp] at e1
-              exact hT e1
+            have hbc' := pair_cases hO hb hT hbc hw.2.2.2.2.1.symm
+            have hzy' := pair_cases hO hb hT hzy e2.symm
+            grind [orig_opp, opp]
           have hhead : tight d.1 d'.1 (z :: l) = foldE d.1 d'.1 z :: tight d.1 d'.1 l := by
             cases l with
             | nil => rfl
@@ -277,21 +248,9 @@ private theorem isReduced_tight {d d' : E × Bool} (hO : orig s t d = orig s t d
           have w2 : term s t c = orig s t z := hw.2.2.2.2.2.2.1.symm
           have r1 := (List.isChain_cons_cons.1 hr).1
           have r2 := (List.isChain_cons_cons.1 (List.IsChain.tail hr')).1
-          obtain ⟨e₁, c₁⟩ := d
-          obtain ⟨e₂, c₂⟩ := d'
-          obtain ⟨x, i⟩ := a
-          obtain ⟨y, j⟩ := z
-          simp only at hb
-          subst hb
-          simp only [foldE] at e hne
-          rcases pair_cases hO rfl hT hbc hw.2.2.2.2.1.symm with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
-          by_cases hx : x = e₂ <;> by_cases hy : y = e₂ <;>
-          simp only [hx, hy, ite_true, ite_false] at e <;>
-          cases c₁ <;> cases i <;> cases j <;> simp_all [opp, orig, term]
-      · have hhead : tight d.1 d'.1 (b :: c :: l) =
-            foldE d.1 d'.1 b :: tight d.1 d'.1 (c :: l) := by
-          rw [tight, ite_eq_right hbc]
-        rw [hhead] at h1 ⊢
+          have hbc' := pair_cases hO hb hT hbc hw.2.2.2.2.1.symm
+          grind [foldE, opp, orig, term]
+      · rw [tight, ite_eq_right hbc] at h1 ⊢
         exact List.isChain_cons_cons.2 ⟨rel_of_not_pair hr h, h1⟩
 
 private theorem length_tight {d d' : E × Bool} (hO : orig s t d = orig s t d')
@@ -341,21 +300,11 @@ private theorem orig_comp (f : V → V) (a : E × Bool) :
   obtain ⟨e, b⟩ := a
   cases b <;> rfl
 
-omit [DecidableEq E] in
-private theorem term_comp (f : V → V) (a : E × Bool) :
-    term (f ∘ s) (f ∘ t) a = f (term s t a) := by
-  obtain ⟨e, b⟩ := a
-  cases b <;> rfl
-
 private theorem foldE_cases (d d' : E × Bool) (hb : d.2 = d'.2) (a : E × Bool) :
     foldE d.1 d'.1 a = a ∨ (foldE d.1 d'.1 a = d ∧ a = d') ∨
       (foldE d.1 d'.1 a = opp d ∧ a = opp d') := by
-  obtain ⟨e, c⟩ := d
-  obtain ⟨e', c'⟩ := d'
-  obtain ⟨x, i⟩ := a
-  simp only at hb
-  subst hb
-  by_cases hx : x = e' <;> cases c <;> cases i <;> simp [foldE, opp, hx]
+  have := @Bool.eq_not a.2 d.2
+  grind [foldE, opp]
 
 private theorem foldV_orig {d d' : E × Bool} (hO : orig s t d = orig s t d') (hb : d.2 = d'.2)
     (a : E × Bool) : orig (foldV (term s t d) (term s t d') ∘ s)
@@ -371,11 +320,8 @@ private theorem foldV_term {d d' : E × Bool} (hO : orig s t d = orig s t d') (h
     (a : E × Bool) : term (foldV (term s t d) (term s t d') ∘ s)
       (foldV (term s t d) (term s t d') ∘ t) (foldE d.1 d'.1 a) =
       foldV (term s t d) (term s t d') (term s t a) := by
-  rw [term_comp]
-  rcases foldE_cases d d' hb a with h | ⟨h, rfl⟩ | ⟨h, rfl⟩
-  · rw [h]
-  · rw [h, foldV_left, foldV_right]
-  · rw [h, term_opp, term_opp, hO]
+  rw [← orig_opp, ← orig_opp s t a]
+  exact foldV_orig hO hb (opp a)
 
 private theorem mk_cancel {α : Type*} (e : α) (c : Bool) : mk [(e, !c), (e, c)] = 1 := by
   rw [← inv_mul_cancel (mk [(e, c)]), inv_mk, mul_mk]
@@ -406,16 +352,10 @@ private theorem connect {d d' : E × Bool} (hO : orig s t d = orig s t d') (hb :
   unfold foldV at h
   split_ifs at h with h1 h2 h2
   · exact absurd (h1.trans h2.symm) huw
-  · refine ⟨[opp d', d], ⟨(orig_opp s t d').trans h1.symm, hd', ?_, hd, h⟩, ?_⟩
-    · rw [term_opp, hO]
-    · have : [opp d', d].map (foldE d.1 d'.1) = [(d.1, !d.2), (d.1, d.2)] := by
-        simp [foldE, opp, hne, hb]
-      rw [this, mk_cancel]
-  · refine ⟨[opp d, d'], ⟨(orig_opp s t d).trans h.symm, hd, ?_, hd', h2.symm⟩, ?_⟩
-    · rw [term_opp, hO]
-    · have : [opp d, d'].map (foldE d.1 d'.1) = [(d.1, !d.2), (d.1, d.2)] := by
-        simp [foldE, opp, hne, hb]
-      rw [this, mk_cancel]
+  · subst h1 h
+    exact ⟨[opp d', d], walk_turn hd' hd hO.symm, by simp [foldE, opp, hne, hb, mk_cancel]⟩
+  · subst h2 h
+    exact ⟨[opp d, d'], walk_turn hd hd' hO, by simp [foldE, opp, hne, hb, mk_cancel]⟩
   · exact absurd h huw
 
 private theorem lift_walk {d d' : E × Bool} (hO : orig s t d = orig s t d') (hb : d.2 = d'.2)
@@ -481,25 +421,25 @@ private theorem cancel_graph [DecidableEq β] {lab : E → β} (m : ℕ) :
   induction m with
   | zero =>
     intro S s t hS _ p q u v hw _
+    obtain rfl := Finset.card_eq_zero.1 hS
     have hnil : p ++ q = [] := by
       cases hpq : p ++ q with
       | nil => rfl
-      | cons a L =>
-        rw [hpq] at hw
-        have := hw.2.1
-        rw [Finset.card_eq_zero.1 hS] at this
-        simp at this
+      | cons a L => exact absurd (hpq ▸ hw).2.1 (Finset.notMem_empty _)
     obtain ⟨rfl, rfl⟩ := List.append_eq_nil_iff.1 hnil
     simp [← one_eq_mk]
   | succ m ih =>
     intro S s t hS hF p q u v hw hr
+    obtain ⟨m₀, hp, hq⟩ := walk_append.1 hw
+    have hrp : IsReduced p := hr.infix (List.infix_append [] p q)
+    have hrq : IsReduced q := hr.infix ⟨p, [], by simp⟩
     by_cases hfold : ∃ d d' : E × Bool, d.1 ∈ S ∧ d'.1 ∈ S ∧ d.1 ≠ d'.1 ∧ d.2 = d'.2 ∧
         orig s t d = orig s t d' ∧ lab d.1 = lab d'.1
     · obtain ⟨d, d', hd, hd', hne, hb, hO, hlab⟩ := hfold
       have hT : term s t d ≠ term s t d' := by
         intro hT
-        have h1 : Walk s t S (term s t d) [opp d, d'] (term s t d) :=
-          ⟨orig_opp s t d, hd, by rw [term_opp, hO], hd', hT.symm⟩
+        have h1 : Walk s t S (term s t d) [opp d, d'] (term s t d) := by
+          simpa only [hT] using walk_turn hd hd' hO
         have h2 : map lab (mk [opp d, d']) = 1 := by
           rw [map.mk, ← mk_cancel (lab d.1) d.2]
           simp [opp, ← hlab, ← hb]
@@ -508,9 +448,6 @@ private theorem cancel_graph [DecidableEq β] {lab : E → β} (m : ℕ) :
           List.isChain_cons_cons.2 ⟨fun h => absurd h hne, List.isChain_singleton _⟩
         rw [norm_mk_of_isReduced h4, norm_one] at h3
         simp at h3
-      obtain ⟨m₀, hp, hq⟩ := walk_append.1 hw
-      have hrp : IsReduced p := hr.infix (List.infix_append [] p q)
-      have hrq : IsReduced q := hr.infix ⟨p, [], by simp⟩
       have htight : ∀ {u v : V} {L : List (E × Bool)}, Walk s t S u L v → IsReduced L →
           Walk (foldV (term s t d) (term s t d') ∘ s) (foldV (term s t d) (term s t d') ∘ t)
             (S.erase d'.1) (foldV (term s t d) (term s t d') u) (tight d.1 d'.1 L)
@@ -580,13 +517,8 @@ private theorem cancel_graph [DecidableEq β] {lab : E → β} (m : ℕ) :
             obtain ⟨-, haS, hba, hbS, -⟩ := hw
             by_cases hab : a.1 = b.1
             · exact hne ((List.isChain_cons_cons.1 hr).1 hab)
-            · refine hfold (opp a) b haS hbS hab ?_ ((orig_opp s t a).trans hba.symm) h
-              simp only at hne
-              change (!a.2) = b.2
-              cases ha : a.2 <;> cases hb : b.2 <;> simp_all
-      obtain ⟨m₀, hp, hq⟩ := walk_append.1 hw
-      have hrp : IsReduced p := hr.infix (List.infix_append [] p q)
-      have hrq : IsReduced q := hr.infix ⟨p, [], by simp⟩
+            · exact hfold (opp a) b haS hbS hab (Bool.eq_not.2 (Ne.symm hne)).symm
+                ((orig_opp s t a).trans hba.symm) h
       rw [map.mk, map.mk, map.mk, norm_mk_of_isReduced (hred _ _ _ hp hrp),
         norm_mk_of_isReduced (hred _ _ _ hq hrq), norm_mk_of_isReduced (hred _ _ _ hw hr)]
       simp
@@ -669,13 +601,8 @@ private theorem pot_edge (e : Edge w) :
   rw [pot_pos w e.2.2, mul_mk, ← take_petal]
   have h1 : collapse w (mk [(e, sgn w e)]) =
       if (e.2 : ℕ) + 1 = (w e.1).length then of e.1 else 1 := by
-    cases h : sgn w e
-    · have : (mk [(e, false)] : FreeGroup (Edge w)) = (of e)⁻¹ := rfl
-      rw [this, _root_.map_inv, collapse, lift_apply_of]
-      split_ifs <;> simp_all
-    · have : (mk [(e, true)] : FreeGroup (Edge w)) = of e := rfl
-      rw [this, collapse, lift_apply_of]
-      split_ifs <;> simp_all
+    cases h : sgn w e <;> simp [collapse, h]
+    split_ifs <;> simp
   rw [h1]
   split_ifs with h
   · have h2 : pos w e.1 (e.2 + 1) = none := by simp [pos, h]
@@ -691,10 +618,7 @@ private theorem pot_step (a : Edge w × Bool) :
   · subst hb
     rw [orig_edge, term_edge]
     exact pot_edge w e
-  · have h1 : (e, b) = opp (e, sgn w e) := by
-      refine Prod.ext rfl ?_
-      change b = !sgn w e
-      cases b <;> cases h : sgn w e <;> simp_all
+  · have h1 : (e, b) = opp (e, sgn w e) := Prod.ext rfl (Bool.eq_not.2 hb)
     have h2 : (mk [(e, b)] : FreeGroup (Edge w)) = (mk [(e, sgn w e)])⁻¹ := by
       rw [h1, inv_mk]
       rfl
@@ -783,119 +707,39 @@ private theorem label_dpetals {φ : FreeGroup α →* FreeGroup β} (hw : ∀ i,
     | nil => simp [← one_eq_mk]
     | cons x P ih =>
       rw [List.flatMap_cons, ← mul_mk, ih, ← List.singleton_append, ← mul_mk, _root_.map_mul]
-      congr 1
-      obtain ⟨i, b⟩ := x
-      cases b
-      · have : (mk [(i, false)] : FreeGroup α) = (of i)⁻¹ := rfl
-        rw [this, _root_.map_inv, expand, lift_apply_of]
-        simp [dpetal, inv_mk]
-      · have : (mk [(i, true)] : FreeGroup α) = of i := rfl
-        rw [this, expand, lift_apply_of]
-        simp [dpetal]
+      rcases x with ⟨i, _ | _⟩ <;> simp [expand, dpetal, inv_mk]
   rw [this, label_expand hw]
 
-private theorem isReduced_petal (i : α) : IsReduced (petal w i) := by
-  rw [IsReduced, List.isChain_iff_getElem]
-  intro k hk h
-  simp only [petal, List.getElem_ofFn] at h
-  exfalso
-  simp at h
-
-private theorem getElem_petal (i : α) (k : ℕ) (hk : k < (petal w i).length) :
-    (petal w i)[k] = ((⟨i, ⟨k, by simpa [petal] using hk⟩⟩ : Edge w),
-      sgn w ⟨i, ⟨k, by simpa [petal] using hk⟩⟩) := by
-  simp [petal]
-
-private theorem head_petal {i : α} {a : Edge w × Bool} (h : a ∈ (petal w i).head?) :
-    a.1.1 = i ∧ (a.1.2 : ℕ) = 0 ∧ a.2 = sgn w a.1 := by
-  rw [Option.mem_def, List.head?_eq_getElem?, List.getElem?_eq_some_iff] at h
-  obtain ⟨h1, rfl⟩ := h
-  rw [getElem_petal]
-  exact ⟨rfl, rfl, rfl⟩
-
-private theorem last_petal {i : α} {a : Edge w × Bool} (h : a ∈ (petal w i).getLast?) :
-    a.1.1 = i ∧ (a.1.2 : ℕ) + 1 = (w a.1.1).length ∧ a.2 = sgn w a.1 := by
-  rw [Option.mem_def, List.getLast?_eq_getElem?, List.getElem?_eq_some_iff] at h
-  obtain ⟨h1, rfl⟩ := h
-  rw [getElem_petal]
-  refine ⟨rfl, ?_, rfl⟩
-  rw [length_petal] at h1
-  simp only [length_petal]
-  omega
-
-private theorem isReduced_invRev {γ : Type*} {L : List (γ × Bool)} (h : IsReduced L) :
-    IsReduced (invRev L) := by
-  classical
-  exact .of_reduce_eq (by rw [reduce_invRev, h.reduce_eq])
-
-private theorem isReduced_dpetal (x : α × Bool) : IsReduced (dpetal w x) := by
-  unfold dpetal
-  split_ifs
-  · exact isReduced_petal w _
-  · exact isReduced_invRev (isReduced_petal w _)
-
 private theorem dpetal_ne_nil (h0 : ∀ i, w i ≠ []) (x : α × Bool) : dpetal w x ≠ [] := by
-  have h1 : petal w x.1 ≠ [] := by
-    rw [ne_eq, ← List.length_eq_zero_iff, length_petal, List.length_eq_zero_iff]
-    exact h0 _
-  unfold dpetal
-  split_ifs
-  · exact h1
-  · intro h2
-    apply h1
-    have := congrArg List.length h2
-    rw [invRev_length] at this
-    exact List.length_eq_zero_iff.1 (by simpa using this)
+  have h1 : (dpetal w x).length = (w x.1).length := by
+    unfold dpetal
+    split_ifs <;> simp [length_petal]
+  exact fun h2 => h0 x.1 (List.length_eq_zero_iff.1 (by rw [← h1, h2, List.length_nil]))
 
-private theorem head_dpetal {x : α × Bool} {a : Edge w × Bool} (h : a ∈ (dpetal w x).head?) :
-    a.1.1 = x.1 ∧ ((x.2 = true ∧ (a.1.2 : ℕ) = 0 ∧ a.2 = sgn w a.1) ∨
-      (x.2 = false ∧ (a.1.2 : ℕ) + 1 = (w a.1.1).length ∧ a.2 = !sgn w a.1)) := by
-  unfold dpetal at h
-  split_ifs at h with hx
-  · obtain ⟨h1, h2, h3⟩ := head_petal w h
-    exact ⟨h1, Or.inl ⟨hx, h2, h3⟩⟩
-  · rw [invRev, List.head?_reverse, List.getLast?_map, Option.mem_def, Option.map_eq_some_iff] at h
-    obtain ⟨b, hb, rfl⟩ := h
-    obtain ⟨h1, h2, h3⟩ := last_petal w hb
-    exact ⟨h1, Or.inr ⟨by simpa using hx, h2, by simp [h3]⟩⟩
-
-private theorem last_dpetal {x : α × Bool} {a : Edge w × Bool} (h : a ∈ (dpetal w x).getLast?) :
-    a.1.1 = x.1 ∧ ((x.2 = true ∧ (a.1.2 : ℕ) + 1 = (w a.1.1).length ∧ a.2 = sgn w a.1) ∨
-      (x.2 = false ∧ (a.1.2 : ℕ) = 0 ∧ a.2 = !sgn w a.1)) := by
-  unfold dpetal at h
-  split_ifs at h with hx
-  · obtain ⟨h1, h2, h3⟩ := last_petal w h
-    exact ⟨h1, Or.inl ⟨hx, h2, h3⟩⟩
-  · rw [invRev, List.getLast?_reverse, List.head?_map, Option.mem_def, Option.map_eq_some_iff] at h
-    obtain ⟨b, hb, rfl⟩ := h
-    obtain ⟨h1, h2, h3⟩ := head_petal w hb
-    exact ⟨h1, Or.inr ⟨by simpa using hx, h2, by simp [h3]⟩⟩
+/-- Each directed edge in the petal of a letter runs over an edge `e` of that petal, with sign
+`sgn w e` if the letter is a generator and the opposite sign if it is the inverse of one. -/
+private theorem mem_dpetal {x : α × Bool} {a : Edge w × Bool} (h : a ∈ dpetal w x) :
+    a.1.1 = x.1 ∧ a.2 = if x.2 then sgn w a.1 else !sgn w a.1 := by
+  rcases x with ⟨i, _ | _⟩
+  · obtain ⟨_, hb, rfl⟩ := List.mem_map.1 (List.mem_reverse.1 h)
+    obtain ⟨k, rfl⟩ := List.mem_ofFn.1 hb
+    exact ⟨rfl, rfl⟩
+  · obtain ⟨k, rfl⟩ := List.mem_ofFn.1 h
+    exact ⟨rfl, rfl⟩
 
 private theorem isReduced_dpetals (h0 : ∀ i, w i ≠ []) {P : List (α × Bool)} (hP : IsReduced P) :
     IsReduced (P.flatMap (dpetal w)) := by
-  induction P with
-  | nil => exact IsReduced.nil
-  | cons x P ih =>
-    rw [List.flatMap_cons]
-    refine List.isChain_append.2 ⟨isReduced_dpetal w x, ih (List.IsChain.tail hP), ?_⟩
-    intro a ha b hb
-    cases P with
-    | nil => simp at hb
-    | cons y P =>
-      have hb' : b ∈ (dpetal w y).head? := by
-        rw [List.flatMap_cons, List.head?_append] at hb
-        cases h : (dpetal w y).head? with
-        | none => exact absurd (List.head?_eq_none_iff.1 h) (dpetal_ne_nil w h0 y)
-        | some c => rw [h] at hb; simpa using hb
-      obtain ⟨a1, a2⟩ := last_dpetal w ha
-      obtain ⟨b1, b2⟩ := head_dpetal w hb'
-      have hxy := (List.isChain_cons_cons.1 hP).1
-      intro hab
-      have h1 : x.1 = y.1 := by rw [← a1, ← b1, hab]
-      have h2 := hxy h1
-      rw [← hab] at b2
-      rcases a2 with ⟨a2, a3, a4⟩ | ⟨a2, a3, a4⟩ <;>
-        rcases b2 with ⟨b2, b3, b4⟩ | ⟨b2, b3, b4⟩ <;> simp_all
+  have key {x y : α × Bool} (hxy : x.1 = y.1 → x.2 = y.2) {a b : Edge w × Bool}
+      (ha : a ∈ dpetal w x) (hb : b ∈ dpetal w y) (hab : a.1 = b.1) : a.2 = b.2 := by
+    have := mem_dpetal w ha
+    have := mem_dpetal w hb
+    grind
+  rw [List.flatMap_def, IsReduced, List.isChain_flatten (by simp [dpetal_ne_nil w h0])]
+  refine ⟨?_, (List.isChain_map _).2 (hP.imp fun x y hxy a ha b hb =>
+    key hxy (List.mem_of_getLast? ha) (List.mem_of_head? hb))⟩
+  simp only [List.forall_mem_map]
+  exact fun x _ => (List.pairwise_of_forall_mem_list fun a ha b hb =>
+    key (fun _ => rfl) ha hb).isChain
 
 end Rose
 
