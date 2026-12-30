@@ -10,15 +10,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.GeometricSteinerTreeDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Combinatorics.SimpleGraph.Operations
@@ -26,43 +21,37 @@ import Mathlib.Combinatorics.SimpleGraph.Operations
 /-!
 # GEOMETRIC STEINER TREE belongs to NP
 
-A certificate consists of a root point and a list of records `(v, p, d, w, s)`, where `v` is a
-point in `ℤ × ℤ` (in positive/negative-part binary encoding), `p` is its parent point, `d` is a
-depth, `w` is an integer upper bound on the discretized Euclidean distance between `v` and `p`,
-and `s` is the suffix sum of weights from this record onward.
+A certificate consists of a root point and a list of records `(v, p, d, w)`, where `v` and `p` are
+points of `ℤ × ℤ` (in positive/negative-part binary encoding), the vertex and its parent, `d` is a
+depth and `w` is a natural number, an upper bound on the discretized Euclidean distance between `v`
+and `p`.
 
-The verifier checks that the bound `B` is positive, every input terminal matches the root or some
-record's vertex, every record's parent matches the root or a record of strictly smaller depth,
-every record satisfies `(v.1 - p.1)² + (v.2 - p.2)² ≤ w²` (checked over `ℕ` without subtraction
-or square roots), and the suffix sums chain to at most `B`. Soundness constructs a connected graph
-on the distinct points whose spanning tree has total weight at most the sum of the record weights.
+The decoded check tests that the bound `B` is positive, every input terminal equals the root or some
+record's vertex, every record's parent equals the root or the vertex of a record of strictly smaller
+depth, every record satisfies `(v.1 - p.1)² + (v.2 - p.2)² ≤ w²` (over `ℕ`, without subtraction or
+square roots), and the weights `w` sum to at most `B`. Soundness constructs a connected graph on the
+points of the certificate that has a spanning tree of total weight at most the sum of the record
+weights. Membership then follows from `Cslib.Complexity.PolynomialEncoding.mem_NP_of_polyRaw`.
 
-For completeness on instances with at least two distinct terminals, minimizing the vertex count of
-a feasible tree forces every Steiner point to have degree at least `3` (by the triangle inequality
-for the discretized Euclidean distance), yielding at most `2 |P| - 2` vertices in total. Path
-lengths along the tree bound every vertex coordinate within `B` of a terminal, so each coordinate
-encodes in `O(|x|)` bits and the whole certificate has at most `300 (|x| + 1)²` bits.
+For completeness on feasible instances with `B` positive and at least two distinct terminals,
+minimizing the vertex count of a feasible tree forces every Steiner point to have degree at least
+`3` (by the triangle inequality for the discretized Euclidean distance), which gives a feasible tree
+with at most `2 |P|` vertices. Path lengths along this tree put every vertex coordinate within `B`
+of the same coordinate of a terminal. With at most one distinct terminal, a certificate with no
+records suffices. A feasible instance with `B` positive whose encoding has `Y` bits thus has an
+accepted certificate of at most `80 (Y + 1)²` bits.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.GeometricSteinerTree
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding ComplexityTheory
 open GeometricTravelingSalesman (toInt point discreteDist)
 open Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MaximumLeafSpanningTree (decode_shift length_encode_list_le)
-open MaximumWeightConnectedSubgraph (size_decodeNat_le)
 
-private abbrev Bits := List Bool
 private abbrev EncPoint := (ℕ × ℕ) × (ℕ × ℕ)
-private abbrev Entry := EncPoint × EncPoint × ℕ × ℕ × ℕ
+private abbrev Entry := EncPoint × EncPoint × ℕ × ℕ
 private abbrev Cert := EncPoint × List Entry
-
-private def zeroPoint : EncPoint := ((0, 0), (0, 0))
-private def zeroEntry : Entry := (zeroPoint, zeroPoint, 0, 0, 0)
 
 /-! ### Metric properties of the discretized Euclidean distance -/
 
@@ -411,7 +400,7 @@ private theorem exists_reduced_tree (P : Finset (ℤ × ℤ)) (B : ℕ) (hP2 : 2
       hdeg3 v (Finset.mem_filter.mp hv).2
   refine ⟨V, hPV, by omega, T, hT, hw⟩
 
-/-! ### Decoded check, soundness and completeness -/
+/-! ### Decoded check and soundness -/
 
 private def sameInt (a b : ℕ × ℕ) : Bool := decide (a.1 + b.2 = b.1 + a.2)
 
@@ -429,32 +418,13 @@ private def distLe (a b : EncPoint) (w : ℕ) : Bool :=
   let bx := b.1.1 + a.1.2
   let ay := a.2.1 + b.2.2
   let by' := b.2.1 + a.2.2
-  !decide (w * w + (ax * bx + ax * bx) + (ay * by' + ay * by') <
-    ax * ax + bx * bx + ay * ay + by' * by')
+  decide (ax * ax + bx * bx + (ay * ay + by' * by') ≤ w * w + 2 * (ax * bx + ay * by'))
 
 private theorem distLe_iff (a b : EncPoint) (w : ℕ) :
     distLe a b w = true ↔ discreteDist (point a) (point b) ≤ w := by
-  rw [discreteDist_le_iff]
-  simp only [distLe, Bool.not_eq_true', decide_eq_false_iff_not, not_lt]
-  let ax : ℤ := (a.1.1 + b.1.2 : ℕ)
-  let bx : ℤ := (b.1.1 + a.1.2 : ℕ)
-  let ay : ℤ := (a.2.1 + b.2.2 : ℕ)
-  let by' : ℤ := (b.2.1 + a.2.2 : ℕ)
-  have hx : (point a).1 - (point b).1 = ax - bx := by
-    simp only [point, toInt, ax, bx]; push_cast; ring
-  have hy : (point a).2 - (point b).2 = ay - by' := by
-    simp only [point, toInt, ay, by']; push_cast; ring
-  rw [hx, hy]
-  have hcast : (a.1.1 + b.1.2) * (a.1.1 + b.1.2) + (b.1.1 + a.1.2) * (b.1.1 + a.1.2) +
-      (a.2.1 + b.2.2) * (a.2.1 + b.2.2) + (b.2.1 + a.2.2) * (b.2.1 + a.2.2) ≤
-      w * w + ((a.1.1 + b.1.2) * (b.1.1 + a.1.2) + (a.1.1 + b.1.2) * (b.1.1 + a.1.2)) +
-      ((a.2.1 + b.2.2) * (b.2.1 + a.2.2) + (a.2.1 + b.2.2) * (b.2.1 + a.2.2)) ↔
-      ax * ax + bx * bx + ay * ay + by' * by' ≤
-      (w : ℤ) * (w : ℤ) + (ax * bx + ax * bx) + (ay * by' + ay * by') := by
-    simp only [ax, bx, ay, by']
-    norm_cast
-  rw [hcast]
-  constructor <;> intro h <;> nlinarith
+  simp only [discreteDist_le_iff, distLe, decide_eq_true_eq, point, toInt]
+  zify
+  constructor <;> intro h <;> linarith
 
 private def covers (c : Cert) (a : EncPoint) : Bool :=
   samePoint a c.1 || c.2.any fun e => samePoint a e.1
@@ -463,47 +433,16 @@ private def hasParent (c : Cert) (e : Entry) : Bool :=
   samePoint e.2.1 c.1 ||
     c.2.any fun p => decide (p.2.2.1 < e.2.2.1) && samePoint p.1 e.2.1
 
-private def entryOk (c : Cert) (e : Entry) : Bool :=
-  hasParent c e && distLe e.1 e.2.1 e.2.2.2.1
+private def check (z : GeometricSteinerTreeInstance × Cert) : Bool :=
+  decide (0 < z.1.2) && z.1.1.all (covers z.2) &&
+    z.2.2.all (fun e => hasParent z.2 e && distLe e.1 e.2.1 e.2.2.2) &&
+    decide ((z.2.2.map fun e => e.2.2.2).sum ≤ z.1.2)
 
-private def chainOk (B : ℕ) (es : List Entry) : Bool :=
-  es.isEmpty ||
-    ((es.zip (es.tail ++ [zeroEntry])).all
-        (fun p => decide (p.1.2.2.2.1 + p.2.2.2.2.2 = p.1.2.2.2.2)) &&
-      !decide (B < (es.headD zeroEntry).2.2.2.2))
-
-private def check (i : GeometricSteinerTreeInstance) (c : Cert) : Bool :=
-  decide (0 < i.2) && i.1.all (covers c) && c.2.all (entryOk c) && chainOk i.2 c.2
-
-private theorem sum_eq_of_zip (e : Entry) (es : List Entry)
-    (h : ∀ p ∈ (e :: es).zip (es ++ [zeroEntry]), p.1.2.2.2.1 + p.2.2.2.2.2 = p.1.2.2.2.2) :
-    ((e :: es).map fun x => x.2.2.2.1).sum = e.2.2.2.2 := by
-  induction es generalizing e with
-  | nil =>
-    have h0 := h (e, zeroEntry) (by simp)
-    simpa [zeroEntry] using h0
-  | cons e' es ih =>
-    have h1 : e.2.2.2.1 + e'.2.2.2.2 = e.2.2.2.2 := h (e, e') (by simp)
-    have h2 := ih e' fun p hp => h p (by simp [hp])
-    simp only [List.map_cons, List.sum_cons] at h2 ⊢
-    omega
-
-private theorem sum_le_of_chainOk {B : ℕ} {es : List Entry} (h : chainOk B es = true) :
-    (es.map fun x => x.2.2.2.1).sum ≤ B := by
-  cases es with
-  | nil => simp
-  | cons e es =>
-    simp only [chainOk, List.isEmpty_cons, Bool.false_or, List.tail_cons, List.headD_cons,
-      Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at h
-    rw [sum_eq_of_zip e es h.1]
-    have hle : ¬ B < e.2.2.2.2 := decide_eq_false_iff_not.mp h.2
-    omega
-
-private theorem sound {i : GeometricSteinerTreeInstance} {c : Cert} (hc : check i c = true) :
+private theorem sound {i : GeometricSteinerTreeInstance} {c : Cert} (hc : check (i, c) = true) :
     WellFormed i ∧ GeometricSteinerTreeFeasible i := by
   classical
   simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hc
-  obtain ⟨⟨⟨hB, hcov⟩, hent⟩, hchain⟩ := hc
+  obtain ⟨⟨⟨hB, hcov⟩, hent⟩, hsum⟩ := hc
   let V : Finset (ℤ × ℤ) := insert (point c.1) (c.2.map fun e => point e.1).toFinset
   have hPV : points i ⊆ V := by
     intro x hx
@@ -532,7 +471,7 @@ private theorem sound {i : GeometricSteinerTreeInstance} {c : Cert} (hc : check 
     induction d using Nat.strong_induction_on with
     | _ d ih =>
       intro e he hd
-      have hpe := (Bool.and_eq_true _ _).mp (hent e he) |>.1
+      have hpe := (hent e he).1
       simp only [hasParent, Bool.or_eq_true, samePoint_iff, List.any_eq_true, Bool.and_eq_true,
         decide_eq_true_eq] at hpe
       rcases hpe with hr | ⟨p, hp, hlt, hpeq⟩
@@ -589,172 +528,87 @@ private theorem sound {i : GeometricSteinerTreeInstance} {c : Cert} (hc : check 
       simp only [h]
     exact Subtype.ext (Sym2.map.injective Subtype.val_injective hmap)
   have hG_le : ∑ e ∈ G.edgeFinset, edgeLength (e.map Subtype.val) ≤
-      (c.2.map fun e => e.2.2.2.1).sum := by
+      (c.2.map fun e => e.2.2.2).sum := by
     rw [← Finset.sum_coe_sort G.edgeFinset]
     have h1 : ∑ e : G.edgeFinset, edgeLength (e.val.map Subtype.val) ≤
-        ∑ e : G.edgeFinset, c.2[pick e].2.2.2.1 := by
+        ∑ e : G.edgeFinset, c.2[pick e].2.2.2 := by
       refine Finset.sum_le_sum fun e _ => ?_
       conv_lhs => rw [← hpick_spec e]
       simp only [edgeLength, Sym2.lift_mk]
-      have hd := ((Bool.and_eq_true _ _).mp (hent _ (List.getElem_mem (pick e).isLt))).2
+      have hd := (hent _ (List.getElem_mem (pick e).isLt)).2
       exact (distLe_iff _ _ _).mp hd
-    have h2 : ∑ e : G.edgeFinset, c.2[pick e].2.2.2.1 =
-        ∑ j ∈ Finset.univ.image pick, c.2[j].2.2.2.1 :=
-      (Finset.sum_image (f := fun j : Fin c.2.length => c.2[j].2.2.2.1)
+    have h2 : ∑ e : G.edgeFinset, c.2[pick e].2.2.2 =
+        ∑ j ∈ Finset.univ.image pick, c.2[j].2.2.2 :=
+      (Finset.sum_image (f := fun j : Fin c.2.length => c.2[j].2.2.2)
         fun a _ b _ hab => hpick_inj hab).symm
-    have h3 : ∑ j ∈ Finset.univ.image pick, c.2[j].2.2.2.1 ≤
-        ∑ j : Fin c.2.length, c.2[j].2.2.2.1 :=
+    have h3 : ∑ j ∈ Finset.univ.image pick, c.2[j].2.2.2 ≤
+        ∑ j : Fin c.2.length, c.2[j].2.2.2 :=
       Finset.sum_le_univ_sum_of_nonneg fun _ => Nat.zero_le _
-    have h4 : ∑ j : Fin c.2.length, c.2[j].2.2.2.1 = (c.2.map fun e => e.2.2.2.1).sum := by
+    have h4 : ∑ j : Fin c.2.length, c.2[j].2.2.2 = (c.2.map fun e => e.2.2.2).sum := by
       rw [← List.sum_ofFn]
       congr 1
-      exact List.ofFn_getElem_eq_map c.2 fun e => e.2.2.2.1
+      exact List.ofFn_getElem_eq_map c.2 fun e => e.2.2.2
     omega
-  exact hTleG.trans (hG_le.trans (sum_le_of_chainOk hchain))
+  exact hTleG.trans (hG_le.trans hsum)
 
-/-! ### Constructing a short certificate for a feasible instance -/
+/-! ### Constructing an accepted certificate for a feasible instance -/
 
-private def encInt (z : ℤ) : ℕ × ℕ :=
-  if 0 ≤ z then (z.toNat, 0) else (0, (-z).toNat)
-
-private theorem toInt_encInt (z : ℤ) : toInt (encInt z) = z := by
-  unfold encInt toInt
-  split <;> omega
-
-private theorem encInt_le_natAbs (z : ℤ) :
-    (encInt z).1 ≤ z.natAbs ∧ (encInt z).2 ≤ z.natAbs := by
-  unfold encInt
-  split <;> omega
+private def encInt (z : ℤ) : ℕ × ℕ := (z.toNat, (-z).toNat)
 
 private def encPt (p : ℤ × ℤ) : EncPoint := (encInt p.1, encInt p.2)
 
-private theorem point_encPt (p : ℤ × ℤ) : point (encPt p) = p :=
-  Prod.ext (toInt_encInt p.1) (toInt_encInt p.2)
+private theorem point_encPt (p : ℤ × ℤ) : point (encPt p) = p := by
+  ext <;> simp only [point, encPt, encInt, toInt] <;> omega
 
-private def rawWeight (l : List (EncPoint × EncPoint × ℕ × ℕ)) : ℕ :=
-  (l.map fun e => e.2.2.2).sum
-
-private def attachSuffix : List (EncPoint × EncPoint × ℕ × ℕ) → List Entry
-  | [] => []
-  | (v, p, d, w) :: t => (v, p, d, w, w + rawWeight t) :: attachSuffix t
-
-private theorem attachSuffix_length (l : List (EncPoint × EncPoint × ℕ × ℕ)) :
-    (attachSuffix l).length = l.length := by
-  induction l with
-  | nil => rfl
-  | cons a t ih =>
-    rcases a with ⟨v, p, d, w⟩
-    simp [attachSuffix, ih]
-
-private theorem attachSuffix_head_sum (l : List (EncPoint × EncPoint × ℕ × ℕ)) :
-    ((attachSuffix l).headD zeroEntry).2.2.2.2 = rawWeight l := by
-  cases l with
-  | nil => rfl
-  | cons a t =>
-    rcases a with ⟨v, p, d, w⟩
-    simp [attachSuffix, rawWeight]
-
-private theorem attachSuffix_chain (l : List (EncPoint × EncPoint × ℕ × ℕ)) :
-    ∀ p ∈ (attachSuffix l).zip ((attachSuffix l).tail ++ [zeroEntry]),
-      p.1.2.2.2.1 + p.2.2.2.2.2 = p.1.2.2.2.2 := by
-  induction l with
-  | nil => simp [attachSuffix]
-  | cons a t ih =>
-    rcases a with ⟨v, p, d, w⟩
-    simp only [attachSuffix, List.tail_cons]
-    cases t with
-    | nil => simp [attachSuffix, zeroEntry, rawWeight]
-    | cons b t' =>
-      rcases b with ⟨v', p', d', w'⟩
-      simp only [attachSuffix, List.cons_append, List.zip_cons_cons, List.mem_cons]
-      rintro x (rfl | hx)
-      · simp [rawWeight]
-      · exact ih x (by simpa [attachSuffix] using hx)
-
-private theorem attachSuffix_mem_iff (l : List (EncPoint × EncPoint × ℕ × ℕ)) (e : Entry) :
-    e ∈ attachSuffix l → ∃ s, (e.1, e.2.1, e.2.2.1, e.2.2.2.1) ∈ l ∧ e.2.2.2.2 = s ∧
-      s ≤ rawWeight l := by
-  induction l with
-  | nil => simp [attachSuffix]
-  | cons a t ih =>
-    rcases a with ⟨v, p, d, w⟩
-    simp only [attachSuffix, List.mem_cons]
-    rintro (rfl | h)
-    · exact ⟨w + rawWeight t, Or.inl rfl, rfl, by simp [rawWeight]⟩
-    · obtain ⟨s, hm, heq, hs⟩ := ih h
-      exact ⟨s, Or.inr hm, heq, hs.trans (by simp [rawWeight])⟩
-
-private theorem attachSuffix_of_mem (l : List (EncPoint × EncPoint × ℕ × ℕ))
-    {a : EncPoint × EncPoint × ℕ × ℕ} (ha : a ∈ l) :
-    ∃ s, (a.1, a.2.1, a.2.2.1, a.2.2.2, s) ∈ attachSuffix l := by
-  induction l with
-  | nil => simp at ha
-  | cons b t ih =>
-    rcases b with ⟨v, p, d, w⟩
-    rcases List.mem_cons.mp ha with rfl | ht
-    · exact ⟨w + rawWeight t, by simp [attachSuffix]⟩
-    · obtain ⟨s, hs⟩ := ih ht
-      exact ⟨s, List.mem_cons_of_mem _ hs⟩
+/-- If the encoding of `a` and the binary expansion of `B` have at most `L` bits, and each
+coordinate of `p` is in absolute value at most `B` plus the absolute value of the same coordinate of
+`point a`, then the encoding of `encPt p` has at most `6 L + 16` bits. -/
+private theorem length_encPt_le {L B : ℕ} {a : EncPoint} {p : ℤ × ℤ}
+    (ha : (bitEncode a).length ≤ L) (hB : B.size ≤ L)
+    (h₁ : p.1.natAbs ≤ (point a).1.natAbs + B) (h₂ : p.2.natAbs ≤ (point a).2.natAbs + B) :
+    (bitEncode (encPt p)).length ≤ 6 * L + 16 := by
+  have key (u : ℕ × ℕ) (z : ℤ) (hu₁ : u.1.size ≤ L) (hu₂ : u.2.size ≤ L)
+      (hz : z.natAbs ≤ (toInt u).natAbs + B) : (bitEncode (encInt z)).length ≤ 2 * L + 5 := by
+    rw [Nat.size_le] at hu₁ hu₂ hB
+    have hz' : z.natAbs.size ≤ L + 2 := by
+      rw [Nat.size_le, pow_add]
+      unfold toInt at hz
+      omega
+    simp only [encInt, PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
+    rcases le_total 0 z with h | h
+    · rw [show z.toNat = z.natAbs by omega, show (-z).toNat = 0 by omega, Nat.size_zero]
+      omega
+    · rw [show z.toNat = 0 by omega, show (-z).toNat = z.natAbs by omega, Nat.size_zero]
+      omega
+  simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode] at ha
+  have k₁ := key a.1 p.1 (by omega) (by omega) h₁
+  have k₂ := key a.2 p.2 (by omega) (by omega) h₂
+  rw [encPt, PolyRaw.encode_pair, List.length_append, length_delimit]
+  omega
 
 private theorem complete {i : GeometricSteinerTreeInstance} (hw : WellFormed i)
     (hf : GeometricSteinerTreeFeasible i) :
-    ∃ c : Cert, check i c = true ∧ c.2.length ≤ 2 * i.1.length ∧
-      (∀ e ∈ c.2, e.2.2.1 < 2 * i.1.length ∧ e.2.2.2.1 ≤ i.2 ∧ e.2.2.2.2 ≤ i.2) ∧
-      ((c.1 = zeroPoint ∧ c.2 = []) ∨
-        ∃ a₀ ∈ i.1,
-          (point c.1).1.natAbs ≤ (point a₀).1.natAbs + i.2 ∧
-          (point c.1).2.natAbs ≤ (point a₀).2.natAbs + i.2 ∧
-          ∀ e ∈ c.2,
-            (point e.1).1.natAbs ≤ (point a₀).1.natAbs + i.2 ∧
-            (point e.1).2.natAbs ≤ (point a₀).2.natAbs + i.2 ∧
-            (point e.2.1).1.natAbs ≤ (point a₀).1.natAbs + i.2 ∧
-            (point e.2.1).2.natAbs ≤ (point a₀).2.natAbs + i.2 ∧
-            e.1 = encPt (point e.1) ∧ e.2.1 = encPt (point e.2.1)) ∧
-      c.1 = encPt (point c.1) := by
+    ∃ c : Cert, check (i, c) = true ∧
+      (bitEncode c).length ≤ 80 * ((bitEncode i).length + 1) ^ 2 := by
   classical
-  by_cases hP0 : (points i).card = 0
-  · have hi0 : i.1 = [] := by
-      cases hl : i.1 with
-      | nil => rfl
-      | cons a l =>
-        have : point a ∈ points i := by simp [points, hl]
-        have := Finset.card_pos.mpr ⟨point a, this⟩
-        omega
-    refine ⟨(zeroPoint, []), ?_, by simp, by simp, Or.inl ⟨rfl, rfl⟩, rfl⟩
-    simp [check, chainOk, hi0, show 0 < i.2 from hw]
-  by_cases hP1 : (points i).card = 1
-  · obtain ⟨p₀, hp₀⟩ := Finset.card_eq_one.mp hP1
-    have hp₀_mem : p₀ ∈ points i := by simp [hp₀]
-    obtain ⟨a₀, ha₀, ha₀_eq⟩ := List.mem_map.mp (List.mem_toFinset.mp hp₀_mem)
-    refine ⟨(encPt p₀, []), ?_, by simp, by simp, Or.inr ⟨a₀, ha₀, ?_, ?_, by simp⟩,
-      by rw [point_encPt]⟩
-    · simp only [check, chainOk, List.isEmpty_nil, Bool.true_or, Bool.and_true,
-        List.all_nil, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
-      refine ⟨hw, fun a ha => ?_⟩
-      have hpa : point a = p₀ := Finset.mem_singleton.mp (hp₀ ▸ List.mem_toFinset.mpr
-        (List.mem_map.mpr ⟨a, ha, rfl⟩))
-      simp [covers, samePoint_iff, point_encPt, hpa]
-    · rw [point_encPt, ha₀_eq]; omega
-    · rw [point_encPt, ha₀_eq]; omega
-  · have hP2 : 2 ≤ (points i).card := by omega
-    obtain ⟨V, hPV, hVcard, T, hT, hweight⟩ := exists_reduced_tree (points i) i.2 hP2 hf
-    have hPcard_le : (points i).card ≤ i.1.length :=
-      (List.toFinset_card_le _).trans (by simp)
-    have hV_le_len : V.card ≤ 2 * i.1.length := hVcard.trans (by omega)
+  have hY := PolyRaw.length_encode_prod i
+  rw [BinaryNatEncoding.length_bitEncode] at hY
+  have hlen := PolyRaw.length_le_encode_list i.1
+  have hmem {a : EncPoint} (ha : a ∈ i.1) : (bitEncode a).length ≤ (bitEncode i).length :=
+    (PolyRaw.length_encode_mem_le ha).trans (PolyRaw.length_encode_fst_le i)
+  by_cases hP2 : 2 ≤ (points i).card
+  · obtain ⟨V, hPV, hVcard, T, hT, hweight⟩ := exists_reduced_tree (points i) i.2 hP2 hf
+    have hV_le_len : V.card ≤ 2 * i.1.length :=
+      hVcard.trans (Nat.mul_le_mul_left 2 ((List.toFinset_card_le _).trans (by simp)))
     obtain ⟨p₀, hp₀P⟩ := Finset.card_pos.mp (by omega : 0 < (points i).card)
-    obtain ⟨a₀, ha₀, ha₀_eq⟩ := List.mem_map.mp (List.mem_toFinset.mp hp₀P)
-    let root : {x // x ∈ V} := ⟨p₀, hPV hp₀P⟩
-    have hcoord : ∀ v : {x // x ∈ V},
-        v.val.1.natAbs ≤ (point a₀).1.natAbs + i.2 ∧
-        v.val.2.natAbs ≤ (point a₀).2.natAbs + i.2 := by
-      intro v
-      have hd := (discreteDist_le_tree_weight hT v root).trans hweight
-      have ha := natAbs_sub_le_discreteDist v.val root.val
-      have hr1 : root.val.1 = (point a₀).1 := congrArg Prod.fst ha₀_eq.symm
-      have hr2 : root.val.2 = (point a₀).2 := congrArg Prod.snd ha₀_eq.symm
-      rw [hr1] at ha
-      rw [hr2] at ha
-      omega
+    obtain ⟨a₀, ha₀, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hp₀P)
+    let root : {x // x ∈ V} := ⟨point a₀, hPV hp₀P⟩
+    have hpt (v : {x // x ∈ V}) :
+        (bitEncode (encPt v.val)).length ≤ 6 * (bitEncode i).length + 16 := by
+      have hd : discreteDist v.val (point a₀) ≤ i.2 :=
+        (discreteDist_le_tree_weight hT v root).trans hweight
+      have ha := natAbs_sub_le_discreteDist v.val (point a₀)
+      exact length_encPt_le (B := i.2) (hmem ha₀) (by omega) (by omega) (by omega)
     have hparent : ∀ u : {x // x ∈ V}, u ≠ root →
         ∃ p : {x // x ∈ V}, T.Adj u p ∧ T.dist root p + 1 = T.dist root u :=
       fun u hu => SimpleGraph.exists_parent hT.connected hu
@@ -775,10 +629,9 @@ private theorem complete {i : GeometricSteinerTreeInstance} (hw : WellFormed i)
       simp [others, Finset.card_erase_of_mem]
     let mkRow (u : {x // x ∈ V}) : EncPoint × EncPoint × ℕ × ℕ :=
       (encPt u.val, encPt (par u).val, T.dist root u, discreteDist u.val (par u).val)
-    let raw := others.map mkRow
-    let es := attachSuffix raw
+    let es := others.map mkRow
     -- The parent edges of `others` inject into `T.edgeFinset`, so their weight sum is at most `B`.
-    have hraw_le : rawWeight raw ≤ i.2 := by
+    have hsum_le : (es.map fun e => e.2.2.2).sum ≤ i.2 := by
       have hinj : ∀ u ∈ Finset.univ.erase root, ∀ v ∈ Finset.univ.erase root,
           s(u, par u) = s(v, par v) → u = v := by
         intro u hu v hv heq
@@ -795,9 +648,8 @@ private theorem complete {i : GeometricSteinerTreeInstance} (hw : WellFormed i)
         intro e he
         obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp he
         exact (SimpleGraph.mem_edgeFinset).mpr (hpar_adj u (Finset.mem_erase.mp hu).1)
-      have hsum_eq : rawWeight raw =
+      have hsum_eq : (es.map fun e => e.2.2.2).sum =
           ∑ u ∈ Finset.univ.erase root, edgeLength (s(u, par u).map Subtype.val) := by
-        unfold rawWeight raw
         rw [List.map_map, ← List.sum_toFinset _ hothers_nd]
         have htf : others.toFinset = Finset.univ.erase root := by
           ext u; simp [others]
@@ -815,454 +667,89 @@ private theorem complete {i : GeometricSteinerTreeInstance} (hw : WellFormed i)
       have := hp.length_lt
       rw [hd, Fintype.card_coe] at this
       exact this
-    have hchk : check i (encPt root.val, es) = true := by
+    have hchk : check (i, encPt root.val, es) = true := by
       simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
-      refine ⟨⟨⟨hw, ?_⟩, ?_⟩, ?_⟩
-      · intro a ha
-        have hpaV : point a ∈ V := hPV (List.mem_toFinset.mpr (List.mem_map.mpr ⟨a, ha, rfl⟩))
-        let u : {x // x ∈ V} := ⟨point a, hpaV⟩
+      refine ⟨⟨⟨hw, fun a ha => ?_⟩, fun e he => ?_⟩, hsum_le⟩
+      · let u : {x // x ∈ V} :=
+          ⟨point a, hPV (List.mem_toFinset.mpr (List.mem_map.mpr ⟨a, ha, rfl⟩))⟩
         simp only [covers, Bool.or_eq_true, samePoint_iff, List.any_eq_true, point_encPt]
         by_cases hur : u = root
         · exact Or.inl (congrArg Subtype.val hur)
-        · obtain ⟨s, hs⟩ := attachSuffix_of_mem raw (List.mem_map.mpr
-            ⟨u, (hothers_mem u).mpr hur, rfl⟩)
-          exact Or.inr ⟨_, hs, by simp [mkRow, point_encPt, u]⟩
-      · intro e he
-        obtain ⟨s, hm, -, -⟩ := attachSuffix_mem_iff raw e he
-        obtain ⟨u, hu, hrow⟩ := List.mem_map.mp hm
-        have hur : u ≠ root := (hothers_mem u).mp hu
-        have he1 : e.1 = encPt u.val := congrArg Prod.fst hrow.symm
-        have he2 : e.2.1 = encPt (par u).val := congrArg (fun x => x.2.1) hrow.symm
-        have he3 : e.2.2.1 = T.dist root u := congrArg (fun x => x.2.2.1) hrow.symm
-        have he4 : e.2.2.2.1 = discreteDist u.val (par u).val :=
-          congrArg (fun x => x.2.2.2) hrow.symm
-        simp only [entryOk, Bool.and_eq_true, distLe_iff, he1, he2, he4, point_encPt]
-        refine ⟨?_, le_rfl⟩
+        · exact Or.inr ⟨mkRow u, List.mem_map_of_mem ((hothers_mem u).mpr hur),
+            (point_encPt u.val).symm⟩
+      · obtain ⟨u, hu, rfl⟩ := List.mem_map.mp he
         simp only [hasParent, Bool.or_eq_true, samePoint_iff, List.any_eq_true, Bool.and_eq_true,
-          decide_eq_true_eq, he2, he3, point_encPt]
+          decide_eq_true_eq, distLe_iff, mkRow, point_encPt]
+        refine ⟨?_, le_rfl⟩
         by_cases hpr : par u = root
         · exact Or.inl (congrArg Subtype.val hpr)
-        · obtain ⟨sp, hsp⟩ := attachSuffix_of_mem raw (List.mem_map.mpr
-            ⟨par u, (hothers_mem (par u)).mpr hpr, rfl⟩)
-          refine Or.inr ⟨_, hsp, ?_, by simp [mkRow, point_encPt]⟩
-          have hd := hpar_dist u hur
+        · refine Or.inr ⟨mkRow (par u), List.mem_map_of_mem ((hothers_mem _).mpr hpr), ?_,
+            point_encPt _⟩
+          have hd := hpar_dist u ((hothers_mem u).mp hu)
           simp only [mkRow]
           omega
-      · cases hes : es with
-        | nil => simp [chainOk]
-        | cons e₀ rest =>
-          simp only [chainOk, List.isEmpty_cons, Bool.false_or, List.tail_cons, List.headD_cons,
-            Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, Bool.not_eq_true']
-          refine ⟨fun p hp => attachSuffix_chain raw p (by simpa [es, hes] using hp), ?_⟩
-          have hh := attachSuffix_head_sum raw
-          rw [show attachSuffix raw = e₀ :: rest from hes, List.headD_cons] at hh
-          simp [show ¬ i.2 < e₀.2.2.2.2 by omega]
-    refine ⟨(encPt root.val, es), hchk, ?_, ?_, Or.inr ⟨a₀, ha₀, ?_, ?_, ?_⟩,
-      by rw [point_encPt]⟩
-    · simp only [es, attachSuffix_length, raw, List.length_map, hothers_len]
-      omega
-    · intro e he
-      obtain ⟨s, hm, hs_eq, hs_le⟩ := attachSuffix_mem_iff raw e he
-      obtain ⟨u, hu, hrow⟩ := List.mem_map.mp hm
-      have he3 : e.2.2.1 = T.dist root u := congrArg (fun x => x.2.2.1) hrow.symm
-      have he4 : e.2.2.2.1 = discreteDist u.val (par u).val :=
-        congrArg (fun x => x.2.2.2) hrow.symm
-      have hw_le : e.2.2.2.1 ≤ rawWeight raw := by
-        rw [he4]
-        exact List.le_sum_of_mem (List.mem_map.mpr ⟨mkRow u, List.mem_map.mpr ⟨u, hu, rfl⟩, rfl⟩)
-      refine ⟨by rw [he3]; exact (hdist_lt u).trans_le hV_le_len, hw_le.trans hraw_le,
-        hs_eq ▸ hs_le.trans hraw_le⟩
-    · rw [point_encPt]; exact (hcoord root).1
-    · rw [point_encPt]; exact (hcoord root).2
-    · intro e he
-      obtain ⟨_, hm, -, -⟩ := attachSuffix_mem_iff raw e he
-      obtain ⟨u, _, hrow⟩ := List.mem_map.mp hm
-      have he1 : e.1 = encPt u.val := congrArg Prod.fst hrow.symm
-      have he2 : e.2.1 = encPt (par u).val := congrArg (fun x => x.2.1) hrow.symm
-      rw [he1, he2, point_encPt, point_encPt]
-      exact ⟨(hcoord u).1, (hcoord u).2, (hcoord (par u)).1, (hcoord (par u)).2, rfl, rfl⟩
-
-/-! ### Certificate bit-length bound -/
-
-private theorem point_coord_sizes {x : Bits} {i : GeometricSteinerTreeInstance}
-    (hx : bitDecode x = some i) :
-    i.1.length ≤ x.length ∧ i.2.size ≤ x.length + 1 ∧
-      ∀ a ∈ i.1, a.1.1.size ≤ x.length ∧ a.1.2.size ≤ x.length ∧
-        a.2.1.size ≤ x.length ∧ a.2.2.size ≤ x.length := by
-  obtain ⟨ps, b, rfl, hps, hb⟩ := decoded_pair_parts hx
-  have hlen : i.1.length ≤ ps.length := decoded_list_length_le hps
-  have hbsize : i.2.size ≤ b.length + 1 := by
-    have := size_decodeNat_le b
-    rwa [Option.some.inj hb] at this
-  have hpair : ∀ q (z : ℕ × ℕ), bitDecode q = some z →
-      z.1.size ≤ q.length ∧ z.2.size ≤ q.length := by
-    intro q z hq
-    obtain ⟨p₁, p₂, rfl, hp₁, hp₂⟩ := decoded_pair_parts hq
-    have h₁ := size_decodeNat_le p₁
-    have h₂ := size_decodeNat_le p₂
-    rw [Option.some.inj hp₁] at h₁
-    rw [Option.some.inj hp₂] at h₂
-    simp only [List.length_append, length_delimit]
-    omega
-  have hpt : ∀ q (a : EncPoint), bitDecode q = some a →
-      a.1.1.size ≤ q.length ∧ a.1.2.size ≤ q.length ∧
-      a.2.1.size ≤ q.length ∧ a.2.2.size ≤ q.length := by
-    intro q a hq
-    obtain ⟨q₁, q₂, rfl, hq₁, hq₂⟩ := decoded_pair_parts hq
-    obtain ⟨h11, h12⟩ := hpair q₁ a.1 hq₁
-    obtain ⟨h21, h22⟩ := hpair q₂ a.2 hq₂
-    simp only [List.length_append, length_delimit]
-    omega
-  have hs11 := sum_le_of_decode (fun a : EncPoint => a.1.1.size)
-    (fun q a hq => (hpt q a hq).1) hps
-  have hs12 := sum_le_of_decode (fun a : EncPoint => a.1.2.size)
-    (fun q a hq => (hpt q a hq).2.1) hps
-  have hs21 := sum_le_of_decode (fun a : EncPoint => a.2.1.size)
-    (fun q a hq => (hpt q a hq).2.2.1) hps
-  have hs22 := sum_le_of_decode (fun a : EncPoint => a.2.2.size)
-    (fun q a hq => (hpt q a hq).2.2.2) hps
-  simp only [List.length_append, length_delimit]
-  refine ⟨by omega, by omega, fun a ha => ?_⟩
-  have m11 := List.le_sum_of_mem (List.mem_map_of_mem (f := fun a : EncPoint => a.1.1.size) ha)
-  have m12 := List.le_sum_of_mem (List.mem_map_of_mem (f := fun a : EncPoint => a.1.2.size) ha)
-  have m21 := List.le_sum_of_mem (List.mem_map_of_mem (f := fun a : EncPoint => a.2.1.size) ha)
-  have m22 := List.le_sum_of_mem (List.mem_map_of_mem (f := fun a : EncPoint => a.2.2.size) ha)
-  omega
-
-private theorem encPt_bitEncode_length {p : ℤ × ℤ} {M : ℕ}
-    (h1 : p.1.natAbs.size ≤ M) (h2 : p.2.natAbs.size ≤ M) :
-    (bitEncode (encPt p)).length ≤ 6 * M + 4 := by
-  have he1 := encInt_le_natAbs p.1
-  have he2 := encInt_le_natAbs p.2
-  have s11 := (Nat.size_le_size he1.1).trans h1
-  have s12 := (Nat.size_le_size he1.2).trans h1
-  have s21 := (Nat.size_le_size he2.1).trans h2
-  have s22 := (Nat.size_le_size he2.2).trans h2
-  have hzero : ∀ z : ℤ, (encInt z).1 = 0 ∨ (encInt z).2 = 0 := fun z => by
-    unfold encInt; split <;> simp
-  have hlen1 : (bitEncode (encInt p.1)).length ≤ 2 * M + 1 := by
-    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-    rcases hzero p.1 with h | h <;> rw [h, Nat.size_zero] <;> omega
-  have hlen2 : (bitEncode (encInt p.2)).length ≤ 2 * M + 1 := by
-    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-    rcases hzero p.2 with h | h <;> rw [h, Nat.size_zero] <;> omega
-  change (delimit (bitEncode (encInt p.1)) ++ bitEncode (encInt p.2)).length ≤ _
-  simp only [List.length_append, length_delimit]
-  omega
-
-private theorem coord_size_bound {L B : ℕ} {a : ℕ × ℕ} {z : ℤ}
-    (h1 : a.1.size ≤ L) (h2 : a.2.size ≤ L) (hB : B.size ≤ L + 1)
-    (hz : z.natAbs ≤ (toInt a).natAbs + B) :
-    z.natAbs.size ≤ L + 2 := by
-  rw [Nat.size_le]
-  have ha1 : a.1 < 2 ^ L := (Nat.lt_size_self _).trans_le (Nat.pow_le_pow_right (by decide) h1)
-  have ha2 : a.2 < 2 ^ L := (Nat.lt_size_self _).trans_le (Nat.pow_le_pow_right (by decide) h2)
-  have hBb : B < 2 ^ (L + 1) := (Nat.lt_size_self _).trans_le (Nat.pow_le_pow_right (by decide) hB)
-  have ht : (toInt a).natAbs ≤ a.1 + a.2 := by unfold toInt; omega
-  have hpow1 : 2 ^ (L + 1) = 2 * 2 ^ L := by rw [pow_succ]; ring
-  have hpow2 : 2 ^ (L + 2) = 4 * 2 ^ L := by rw [pow_succ, hpow1]; ring
-  omega
-
-private theorem short_certificate {x : Bits} {i : GeometricSteinerTreeInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i) (hf : GeometricSteinerTreeFeasible i) :
-    ∃ c : Cert, check i c = true ∧ (bitEncode c).length ≤ 300 * (x.length + 1) ^ 2 := by
-  obtain ⟨c, hchk, hlen, hbd, hpts, hr_canon⟩ := complete hw hf
-  obtain ⟨hPlen, hBsize, hcoordSizes⟩ := point_coord_sizes hx
-  refine ⟨c, hchk, ?_⟩
-  rcases hpts with ⟨hr0, hes0⟩ | ⟨a₀, ha₀, hr1, hr2, he_pts⟩
-  · have hc0 : c = (zeroPoint, []) := Prod.ext hr0 hes0
-    rw [hc0]
-    have : (bitEncode (zeroPoint, ([] : List Entry))).length = 9 := by decide
-    nlinarith
-  · obtain ⟨hs11, hs12, hs21, hs22⟩ := hcoordSizes a₀ ha₀
-    have hr_len : (bitEncode c.1).length ≤ 6 * (x.length + 2) + 4 := by
-      rw [hr_canon]
-      exact encPt_bitEncode_length
-        (coord_size_bound hs11 hs12 hBsize hr1)
-        (coord_size_bound hs21 hs22 hBsize hr2)
-    have hent_len : ∀ e ∈ c.2, (bitEncode e).length ≤ 31 * x.length + 71 := by
+    refine ⟨(encPt root.val, es), hchk, ?_⟩
+    have hent : ∀ e ∈ es, (bitEncode e).length ≤ 27 * (bitEncode i).length + 67 := by
       intro e he
-      obtain ⟨hd_lt, hw_le, hs_le⟩ := hbd e he
-      obtain ⟨hv1, hv2, hp1, hp2, hv_canon, hp_canon⟩ := he_pts e he
-      have hvl : (bitEncode e.1).length ≤ 6 * (x.length + 2) + 4 := by
-        rw [hv_canon]
-        exact encPt_bitEncode_length
-          (coord_size_bound hs11 hs12 hBsize hv1)
-          (coord_size_bound hs21 hs22 hBsize hv2)
-      have hpl : (bitEncode e.2.1).length ≤ 6 * (x.length + 2) + 4 := by
-        rw [hp_canon]
-        exact encPt_bitEncode_length
-          (coord_size_bound hs11 hs12 hBsize hp1)
-          (coord_size_bound hs21 hs22 hBsize hp2)
-      have hds : e.2.2.1.size ≤ 2 * x.length :=
-        Nat.size_le.mpr ((hd_lt.trans_le (by omega : 2 * i.1.length ≤ 2 * x.length)).trans
-          Nat.lt_two_pow_self)
-      have hws : e.2.2.2.1.size ≤ x.length + 1 := (Nat.size_le_size hw_le).trans hBsize
-      have hss : e.2.2.2.2.size ≤ x.length + 1 := (Nat.size_le_size hs_le).trans hBsize
-      change (delimit (bitEncode e.1) ++ (delimit (bitEncode e.2.1) ++
-        (delimit (bitEncode e.2.2.1) ++ (delimit (bitEncode e.2.2.2.1) ++
-          bitEncode e.2.2.2.2)))).length ≤ _
-      simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+      have hwt : e.2.2.2 ≤ i.2 :=
+        (List.le_sum_of_mem (List.mem_map_of_mem (f := fun e : Entry => e.2.2.2) he)).trans hsum_le
+      obtain ⟨u, hu, rfl⟩ := List.mem_map.mp he
+      have hd : (T.dist root u).size ≤ (bitEncode i).length :=
+        Nat.size_le.mpr (((hdist_lt u).trans_le (by omega)).trans Nat.lt_two_pow_self)
+      have hws := Nat.size_le_size hwt
+      have h₁ := hpt u
+      have h₂ := hpt (par u)
+      simp only [mkRow, PolyRaw.encode_pair, List.length_append, length_delimit,
+        BinaryNatEncoding.length_bitEncode] at hws ⊢
       omega
-    have hes_len : (bitEncode c.2).length ≤ (2 * x.length) * (2 * (31 * x.length + 71) + 1) :=
-      (length_encode_list_le c.2 hent_len).trans
-        (Nat.mul_le_mul_right _ (hlen.trans (by omega)))
-    change (delimit (bitEncode c.1) ++ bitEncode c.2).length ≤ _
-    simp only [List.length_append, length_delimit]
+    have hes := PolyRaw.length_encode_list_le es _ hent
+    have hes' : es.length ≤ (bitEncode i).length := by
+      simp only [es, List.length_map, hothers_len]
+      omega
+    have hr := hpt root
+    rw [PolyRaw.length_encode_prod]
     nlinarith
+  · obtain ⟨p, hp, hpl⟩ : ∃ p, (∀ a ∈ i.1, point a = p) ∧
+        (bitEncode (encPt p)).length ≤ 6 * (bitEncode i).length + 16 := by
+      by_cases h : ∃ a, a ∈ i.1
+      · obtain ⟨a₀, ha₀⟩ := h
+        exact ⟨point a₀, fun a ha => Finset.card_le_one.mp (by omega : (points i).card ≤ 1) _
+          (List.mem_toFinset.mpr (List.mem_map_of_mem ha)) _
+          (List.mem_toFinset.mpr (List.mem_map_of_mem ha₀)),
+          length_encPt_le (B := i.2) (hmem ha₀) (by omega) (by omega) (by omega)⟩
+      · refine ⟨0, fun a ha => (h ⟨a, ha⟩).elim, ?_⟩
+        rw [show (bitEncode (encPt 0)).length = 4 by decide]
+        omega
+    refine ⟨(encPt p, []), ?_, ?_⟩
+    · simpa [check, covers, samePoint_iff, point_encPt] using ⟨hw, fun x y z t h => hp _ h⟩
+    · rw [PolyRaw.length_encode_prod, PolyRaw.encode_nil, List.length_nil]
+      nlinarith
 
-/-! ### Raw bit-string verifier and polynomial running time -/
+/-! ### Membership in NP -/
 
-private def sameIntRaw (a b : Bits) : Bool :=
-  decide (decodeNat (firstFrame a) + decodeNat (afterFrame b) =
-    decodeNat (firstFrame b) + decodeNat (afterFrame a))
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum
 
-private def samePointRaw (a b : Bits) : Bool :=
-  sameIntRaw (firstFrame a) (firstFrame b) && sameIntRaw (afterFrame a) (afterFrame b)
-
-private def distLeRaw (a b w : Bits) : Bool :=
-  let ax := decodeNat (firstFrame (firstFrame a)) + decodeNat (afterFrame (firstFrame b))
-  let bx := decodeNat (firstFrame (firstFrame b)) + decodeNat (afterFrame (firstFrame a))
-  let ay := decodeNat (firstFrame (afterFrame a)) + decodeNat (afterFrame (afterFrame b))
-  let by' := decodeNat (firstFrame (afterFrame b)) + decodeNat (afterFrame (afterFrame a))
-  let wn := decodeNat w
-  !decide (wn * wn + (ax * bx + ax * bx) + (ay * by' + ay * by') <
-    ax * ax + bx * bx + ay * ay + by' * by')
-
-private def coversRaw (w a : Bits) : Bool :=
-  samePointRaw a (firstFrame w) ||
-    anyF (fun pt e => samePointRaw pt (firstFrame e)) a (afterFrame w)
-
-private def parentMatchRaw (e p : Bits) : Bool :=
-  decide (decodeNat (firstFrame (afterFrame (afterFrame p))) <
-      decodeNat (firstFrame (afterFrame (afterFrame e)))) &&
-    samePointRaw (firstFrame p) (firstFrame (afterFrame e))
-
-private def entryOkRaw (w e : Bits) : Bool :=
-  (samePointRaw (firstFrame (afterFrame e)) (firstFrame w) ||
-      anyF parentMatchRaw e (afterFrame w)) &&
-    distLeRaw (firstFrame e) (firstFrame (afterFrame e))
-      (firstFrame (afterFrame (afterFrame (afterFrame e))))
-
-private def linkRaw (_c e f : Bits) : Bool :=
-  decide (decodeNat (firstFrame (afterFrame (afterFrame (afterFrame e)))) +
-      decodeNat (afterFrame (afterFrame (afterFrame (afterFrame f)))) =
-    decodeNat (afterFrame (afterFrame (afterFrame (afterFrame e)))))
-
-private def chainOkRaw (B es : Bits) : Bool :=
-  es.isEmpty ||
-    (all2 linkRaw [] es (afterFrame es ++ delimit (bitEncode zeroEntry)) &&
-      !decide (decodeNat B <
-        decodeNat (afterFrame (afterFrame (afterFrame (afterFrame (firstFrame es)))))))
-
-private def checkRaw (x w : Bits) : Bool :=
-  decide (decodeNat [] < decodeNat (afterFrame x)) &&
-    allF coversRaw w (firstFrame x) &&
-    allF entryOkRaw w (afterFrame w) &&
-    chainOkRaw (afterFrame x) (afterFrame w)
-
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := GeometricSteinerTreeInstance) q.1).isSome &&
-    (bitDecode (α := Cert) q.2).isSome && checkRaw q.1 q.2
-
-private theorem sameIntRaw_eq {a b : Bits} {u v : ℕ × ℕ}
-    (ha : bitDecode a = some u) (hb : bitDecode b = some v) :
-    sameIntRaw a b = sameInt u v := by
-  obtain ⟨ha1, ha2⟩ := decode_pair_fields ha
-  obtain ⟨hb1, hb2⟩ := decode_pair_fields hb
-  simp [sameIntRaw, sameInt, Option.some.inj ha1, Option.some.inj ha2,
-    Option.some.inj hb1, Option.some.inj hb2]
-
-private theorem samePointRaw_eq {a b : Bits} {u v : EncPoint}
-    (ha : bitDecode a = some u) (hb : bitDecode b = some v) :
-    samePointRaw a b = samePoint u v := by
-  obtain ⟨ha1, ha2⟩ := decode_pair_fields ha
-  obtain ⟨hb1, hb2⟩ := decode_pair_fields hb
-  simp [samePointRaw, samePoint, sameIntRaw_eq ha1 hb1, sameIntRaw_eq ha2 hb2]
-
-private theorem distLeRaw_eq {a b w : Bits} {u v : EncPoint} {n : ℕ}
-    (ha : bitDecode a = some u) (hb : bitDecode b = some v) (hw : bitDecode w = some n) :
-    distLeRaw a b w = distLe u v n := by
-  obtain ⟨ha1, ha2⟩ := decode_pair_fields ha
-  obtain ⟨ha11, ha12⟩ := decode_pair_fields ha1
-  obtain ⟨ha21, ha22⟩ := decode_pair_fields ha2
-  obtain ⟨hb1, hb2⟩ := decode_pair_fields hb
-  obtain ⟨hb11, hb12⟩ := decode_pair_fields hb1
-  obtain ⟨hb21, hb22⟩ := decode_pair_fields hb2
-  simp [distLeRaw, distLe, Option.some.inj ha11, Option.some.inj ha12, Option.some.inj ha21,
-    Option.some.inj ha22, Option.some.inj hb11, Option.some.inj hb12, Option.some.inj hb21,
-    Option.some.inj hb22, Option.some.inj hw]
-
-private theorem entry_fields {b : Bits} {e : Entry} (h : bitDecode b = some e) :
-    bitDecode (firstFrame b) = some e.1 ∧
-    bitDecode (firstFrame (afterFrame b)) = some e.2.1 ∧
-    decodeNat (firstFrame (afterFrame (afterFrame b))) = e.2.2.1 ∧
-    decodeNat (firstFrame (afterFrame (afterFrame (afterFrame b)))) = e.2.2.2.1 ∧
-    decodeNat (afterFrame (afterFrame (afterFrame (afterFrame b)))) = e.2.2.2.2 := by
-  obtain ⟨hv, h1⟩ := decode_pair_fields h
-  obtain ⟨hp, h2⟩ := decode_pair_fields h1
-  obtain ⟨hd, h3⟩ := decode_pair_fields h2
-  obtain ⟨hw, hs⟩ := decode_pair_fields h3
-  exact ⟨hv, hp, Option.some.inj hd, Option.some.inj hw, Option.some.inj hs⟩
-
-private theorem checkRaw_eq {x w : Bits} {i : GeometricSteinerTreeInstance} {c : Cert}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    checkRaw x w = check i c := by
-  obtain ⟨r, es⟩ := c
-  obtain ⟨hps, hB⟩ := decode_pair_fields hx
-  obtain ⟨hr, hes⟩ := decode_pair_fields hw
-  have hcov : allF coversRaw w (firstFrame x) = i.1.all (covers (r, es)) := by
-    refine allF_decode hps fun b a hb => ?_
-    unfold coversRaw covers
-    rw [samePointRaw_eq hb hr]
-    congr 1
-    exact anyF_decode hes fun be e hbe => samePointRaw_eq hb (entry_fields hbe).1
-  have hent : allF entryOkRaw w (afterFrame w) = es.all (entryOk (r, es)) := by
-    refine allF_decode hes fun be e hbe => ?_
-    obtain ⟨hev, hep, hed, hew, -⟩ := entry_fields hbe
-    unfold entryOkRaw entryOk hasParent
-    rw [samePointRaw_eq hep hr, distLeRaw_eq hev hep (decode_pair_fields
-      (decode_pair_fields (decode_pair_fields (decode_pair_fields hbe).2).2).2).1]
-    congr 2
-    refine anyF_decode hes fun bp p hbp => ?_
-    obtain ⟨hpv, -, hpd, -, -⟩ := entry_fields hbp
-    simp [parentMatchRaw, hpd, hed, samePointRaw_eq hpv hep]
-  have hch : chainOkRaw (afterFrame x) (afterFrame w) = chainOk i.2 es := by
-    obtain ⟨bs, hbs, hmap⟩ := Option.bind_eq_some_iff.mp hes
-    have he_es := blocks_decode_sound hbs
-    cases hfor : List.mapM_eq_some_iff_forall₂.mp hmap with
-    | nil =>
-      simp [he_es, chainOkRaw, chainOk]
-    | @cons b₀ e₀ bs' es' hb₀ hrest =>
-      have hne : (afterFrame w).isEmpty = false := by
-        rw [he_es, List.map_cons, List.flatten_cons]
-        cases b₀ <;> rfl
-      have hshift := decode_shift hes (bitDecode_bitEncode zeroEntry)
-      have hall := all2_decode hes hshift (P := linkRaw) (c := [])
-        (Q := fun a b => decide (a.2.2.2.1 + b.2.2.2.2 = a.2.2.2.2)) fun ba bb a b ha hb => by
-          obtain ⟨-, -, -, haw, has⟩ := entry_fields ha
-          obtain ⟨-, -, -, -, hbs'⟩ := entry_fields hb
-          simp [linkRaw, haw, has, hbs']
-      have hfirst : firstFrame (afterFrame w) = b₀ := by
-        rw [he_es, List.map_cons, List.flatten_cons, firstFrame_delimit]
-      have hhead := (entry_fields hb₀).2.2.2.2
-      simp only [chainOkRaw, chainOk, hne, List.isEmpty_cons, Bool.false_or, hall, List.tail_cons,
-        List.headD_cons, hfirst, hhead, Option.some.inj hB, List.length_cons, List.length_append,
-        List.length_nil, zero_add, decide_true, Bool.true_and]
-      rfl
-  simp only [checkRaw, check, Option.some.inj hB, show decodeNat [] = 0 by rfl, hcov, hent, hch]
-
-private theorem polySameInt {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => sameIntRaw (a s) (b s) := by
-  have h := polyNatEq
-    (polyEncodeAdd (ha.comp polyFirstFrame) (hb.comp polyAfterFrame))
-    (polyEncodeAdd (hb.comp polyFirstFrame) (ha.comp polyAfterFrame))
-  simpa only [sameIntRaw, Function.comp_apply, decode_encodeNat] using h
-
-private theorem polySamePoint {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => samePointRaw (a s) (b s) :=
-  combine Bool.and
-    (polySameInt (ha.comp polyFirstFrame) (hb.comp polyFirstFrame))
-    (polySameInt (ha.comp polyAfterFrame) (hb.comp polyAfterFrame))
-
-private theorem polyDistLe {a b w : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b)
-    (hw : IsPolyTime w) : IsPolyTime fun s => distLeRaw (a s) (b s) (w s) := by
-  have f := polyFirstFrame
-  have a' := polyAfterFrame
-  have hAx := polyEncodeAdd ((ha.comp f).comp f) ((hb.comp f).comp a')
-  have hBx := polyEncodeAdd ((hb.comp f).comp f) ((ha.comp f).comp a')
-  have hAy := polyEncodeAdd ((ha.comp a').comp f) ((hb.comp a').comp a')
-  have hBy := polyEncodeAdd ((hb.comp a').comp f) ((ha.comp a').comp a')
-  have hL := polyEncodeAdd
-    (polyEncodeAdd (polyEncodeAdd (polyEncodeMul hAx hAx) (polyEncodeMul hBx hBx))
-      (polyEncodeMul hAy hAy))
-    (polyEncodeMul hBy hBy)
-  have hAxBx := polyEncodeMul hAx hBx
-  have hAyBy := polyEncodeMul hAy hBy
-  have hR := polyEncodeAdd
-    (polyEncodeAdd (polyEncodeMul hw hw) (polyEncodeAdd hAxBx hAxBx))
-    (polyEncodeAdd hAyBy hAyBy)
-  have h := polyNotB (polyNatLt hR hL)
-  simpa only [distLeRaw, Function.comp_apply, decode_encodeNat] using h
-
-private theorem polyCheckRaw {x w : Bits → Bits} (hx : IsPolyTime x) (hw : IsPolyTime w) :
-    IsPolyTime fun s => checkRaw (x s) (w s) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have hcov_body : IsPolyTime fun s => coversRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polySamePoint a (f.comp f))
-      (polyAnyF (P := fun pt e => samePointRaw pt (firstFrame e))
-        (polySamePoint f (a.comp f)) a (f.comp a))
-  have hpm : IsPolyTime fun s => parentMatchRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and
-      (polyNatLt (((a.comp a).comp a).comp f) (((f.comp a).comp a).comp f))
-      (polySamePoint (a.comp f) ((f.comp a).comp f))
-  have hent_body : IsPolyTime fun s => entryOkRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and
-      (combine Bool.or (polySamePoint ((a.comp a).comp f) (f.comp f))
-        (polyAnyF hpm a (f.comp a)))
-      (polyDistLe (a.comp f) ((a.comp a).comp f) ((((a.comp a).comp a).comp a).comp f))
-  have hlink : IsPolyTime fun s =>
-      linkRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
-    have he := a.comp f
-    have hf := a.comp a
-    have h := polyNatEq
-      (polyEncodeAdd ((((he.comp a).comp a).comp a).comp f)
-        ((((hf.comp a).comp a).comp a).comp a))
-      ((((he.comp a).comp a).comp a).comp a)
-    simpa only [linkRaw, Function.comp_apply, decode_encodeNat] using h
-  have hB := hx.comp a
-  have hes := hw.comp a
-  have hchain : IsPolyTime fun s => chainOkRaw (afterFrame (x s)) (afterFrame (w s)) :=
-    combine Bool.or (hes.comp polyIsEmpty)
-      (combine Bool.and
-        (polyAll2 hlink (polyConst []) hes
-          (polyAppend (hes.comp a) (polyConst (delimit (bitEncode zeroEntry)))))
-        (polyNotB (polyNatLt hB (((((hes.comp f).comp a).comp a).comp a).comp a))))
-  exact combine Bool.and
-    (combine Bool.and
-      (combine Bool.and (polyNatLt (polyConst []) hB) (polyAllF hcov_body hw (hx.comp f)))
-      (polyAllF hent_body hw hes))
-    hchain
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have n := polyDecodable_nat
-  have z := polyDecodable_prod n n
-  have pt := polyDecodable_prod z z
-  have hi : PolyDecodable GeometricSteinerTreeInstance :=
-    polyDecodable_prod (polyDecodable_list pt) n
-  have hent : PolyDecodable Entry :=
-    polyDecodable_prod pt (polyDecodable_prod pt (polyDecodable_prod n (polyDecodable_prod n n)))
-  have hc : PolyDecodable Cert := polyDecodable_prod pt (polyDecodable_list hent)
-  have h := combine Bool.and (combine Bool.and (hi _ hx) (hc _ hw)) (polyCheckRaw hx hw)
-  refine polyFromRaw h ?_
-  rintro ⟨x, w⟩
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verify]
+private theorem polyCheck : PolyRaw check := by
+  unfold check covers hasParent distLe samePoint sameInt
+  fun_prop
 
 /-- **GEOMETRIC STEINER TREE belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem geometricSteinerTree_mem_NP :
     geometricSteinerTreeDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 300 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := GeometricSteinerTreeInstance) x with
-  | none => simp [geometricSteinerTreeDec, hx, verify]
-  | some i =>
-    simp only [geometricSteinerTreeDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hchk, hlen⟩ := short_certificate hx hw hf
-      refine ⟨bitEncode c, by simpa using hlen, ?_⟩
-      simp [verify, hx, bitDecode_bitEncode, checkRaw_eq hx (bitDecode_bitEncode c), hchk]
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        exact sound (by simpa [verify, hx, hw, checkRaw_eq hx hw] using hv)
+  have n := polyCanonical_nat
+  have pt := polyCanonical_prod (polyCanonical_prod n n) (polyCanonical_prod n n)
+  have n' := polyDecodable_nat
+  have pt' := polyDecodable_prod (polyDecodable_prod n' n') (polyDecodable_prod n' n')
+  refine mem_NP_of_polyRaw (α := GeometricSteinerTreeInstance) (β := Cert)
+    (P := fun i => WellFormed i ∧ GeometricSteinerTreeFeasible i)
+    (polyCanonical_prod (polyCanonical_list pt) n) (polyDecodable_prod (polyDecodable_list pt') n')
+    (polyCanonical_prod pt (polyCanonical_list
+      (polyCanonical_prod pt (polyCanonical_prod pt (polyCanonical_prod n n)))))
+    (polyDecodable_prod pt' (polyDecodable_list
+      (polyDecodable_prod pt' (polyDecodable_prod pt' (polyDecodable_prod n' n')))))
+    (fun x => ?_) polyCheck (fun _ _ => sound) (80 * (Polynomial.X + 1) ^ 2) fun i h => ?_
+  · cases h : bitDecode (α := GeometricSteinerTreeInstance) x <;> simp [geometricSteinerTreeDec, h]
+  · simpa using complete h.1 h.2
 
 end MetaMathlibExt.Complexity.NPComplete.GeometricSteinerTree
