@@ -15,6 +15,8 @@ The pages here define the regular Sturm–Liouville operator with separated boun
 - [Green kernel of the regular Sturm–Liouville resolvent](green-kernel-resolvent.md)
 - [Interval coefficients from interior Green columns](interval-coefficients-from-interior-green-columns.md)
 - [Compactness of the regular Sturm–Liouville resolvent](compactness-of-the-resolvent.md)
+- [A quintic cutoff at both endpoints](a-quintic-cutoff-at-both-endpoints.md)
+- [Weighted error of cutting off an approximant](weighted-error-of-cutting-off-an-approximant.md)
 - [The domain of a regular Sturm–Liouville operator is dense](density-of-the-operator-domain.md)
 - [Eigenfunction series of functions in the Sturm–Liouville domain converge uniformly](uniform-convergence-on-the-operator-domain.md)
 - [Spectral theorem for regular Sturm–Liouville problems](eigenfunction-basis.md)
