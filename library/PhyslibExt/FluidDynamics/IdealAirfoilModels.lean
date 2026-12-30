@@ -105,16 +105,6 @@ square root. -/
 noncomputable def farFieldZeta (a z : ℂ) : ℂ :=
   (z / 2) * (1 + Complex.sqrt (1 - 4 * a ^ 2 / z ^ 2))
 
-/-- The principal square root squared is the identity on the slit plane. -/
-private theorem sq_sqrt_of_mem_slitPlane {w : ℂ} (hw : w ∈ Complex.slitPlane) :
-    (Complex.sqrt w) ^ 2 = w := by
-  have hw0 : w ≠ 0 := by
-    rintro rfl
-    rcases hw with h | h <;> simp at h
-  rw [sqrt_eq_exp hw0, sq, ← Complex.exp_add]
-  have hlog : Complex.log w / 2 + Complex.log w / 2 = Complex.log w := by ring
-  rw [hlog, Complex.exp_log hw0]
-
 /-- Boundary parametrization: the circle point `a * exp (θ * I)`
 maps to the real slit point `2 * a * cos θ`. -/
 theorem joukowski_circle {a θ : ℝ} :
@@ -173,11 +163,9 @@ theorem joukowski_farFieldZeta {a : ℝ} (ha : 0 < a) {z : ℂ}
   have hzz : (0 : ℝ) < ‖z‖ := by linarith [hz, ha]
   have hz0 : z ≠ 0 := norm_pos_iff.mp hzz
   have hz2 : z ^ 2 ≠ 0 := pow_ne_zero 2 hz0
-  have hmem : (1 - 4 * a ^ 2 / z ^ 2 : ℂ) ∈ Complex.slitPlane :=
-    radicand_mem_slitPlane ha hz
   have hs2 : (Complex.sqrt (1 - 4 * a ^ 2 / z ^ 2 : ℂ)) ^ 2
       = 1 - 4 * a ^ 2 / z ^ 2 :=
-    sq_sqrt_of_mem_slitPlane hmem
+    Complex.cpow_ofNat_inv_pow _ 2
   have hζne : farFieldZeta (a : ℂ) z ≠ 0 := by
     intro hcon
     unfold farFieldZeta at hcon
@@ -1191,50 +1179,6 @@ noncomputable def cylStream (U a Γ x y : ℝ) : ℝ :=
   U * (y - a ^ 2 * y / (x ^ 2 + y ^ 2)) -
     Γ / (2 * Real.pi) * Real.log (Real.sqrt (x ^ 2 + y ^ 2) / a)
 
-/-! ### Derivative rules used below
-
-The derivative computations use Mathlib's `HasDerivAt` rules in the
-argument order of the proofs; the private names keep the nested
-applications readable. -/
-
-/-- Sum rule (Mathlib's `HasDerivAt.add`). -/
-private lemma hd_add {f g : ℝ → ℝ} {f' g' x : ℝ} (hf : HasDerivAt f f' x)
-    (hg : HasDerivAt g g' x) : HasDerivAt (fun s => f s + g s) (f' + g') x :=
-  hf.add hg
-
-/-- Difference rule (Mathlib's `HasDerivAt.sub`). -/
-private lemma hd_sub {f g : ℝ → ℝ} {f' g' x : ℝ} (hf : HasDerivAt f f' x)
-    (hg : HasDerivAt g g' x) : HasDerivAt (fun s => f s - g s) (f' - g') x :=
-  hf.sub hg
-
-/-- Product rule (Mathlib's `HasDerivAt.mul`). -/
-private lemma hd_mul {f g : ℝ → ℝ} {f' g' x : ℝ} (hf : HasDerivAt f f' x)
-    (hg : HasDerivAt g g' x) : HasDerivAt (fun s => f s * g s) (f' * g x + f x * g') x :=
-  hf.mul hg
-
-/-- Quotient rule (Mathlib's `HasDerivAt.div`, with `g x * g x`). -/
-private lemma hd_div {f g : ℝ → ℝ} {f' g' x : ℝ} (hf : HasDerivAt f f' x)
-    (hg : HasDerivAt g g' x) (hx : g x ≠ 0) :
-    HasDerivAt (fun s => f s / g s) ((f' * g x - f x * g') / (g x * g x)) x := by
-  convert hf.div hg hx using 2
-  rw [pow_two]
-
-/-- Square rule, from the product rule. -/
-private lemma hd_sq {f : ℝ → ℝ} {f' x : ℝ} (hf : HasDerivAt f f' x) :
-    HasDerivAt (fun s => f s ^ 2) (f' * f x + f x * f') x := by
-  convert hf.pow 2 using 1
-  ring
-
-/-- Chain rule (Mathlib's `HasDerivAt.comp`). -/
-private lemma hd_comp {f g : ℝ → ℝ} {f' g' x : ℝ} (hf : HasDerivAt f f' (g x))
-    (hg : HasDerivAt g g' x) : HasDerivAt (fun s => f (g s)) (f' * g') x :=
-  hf.comp x hg
-
-/-- The derivative of `Real.log` at `y > 0` is `y⁻¹`
-(Mathlib's `Real.hasDerivAt_log`). -/
-private lemma hd_log {y : ℝ} (hy : 0 < y) : HasDerivAt Real.log y⁻¹ y :=
-  Real.hasDerivAt_log hy.ne'
-
 /-- No penetration on the cylinder: on `x² + y² = a²` with
 `a ≠ 0`, the radial velocity vanishes, `x * u + y * v = 0`
 (the circulation terms cancel and the freestream part is
@@ -1262,18 +1206,18 @@ lemma cyl_divergence_free {U a Γ x y : ℝ} (h : x ^ 2 + y ^ 2 ≠ 0) :
   have hpiR : 2 * Real.pi * (x ^ 2 + y ^ 2) ≠ 0 :=
     mul_ne_zero (mul_ne_zero two_ne_zero hpi) h
   have hBx : HasDerivAt (fun s : ℝ => s ^ 2 + y ^ 2) _ x :=
-    hd_add (hd_sq (hasDerivAt_id' x)) (hasDerivAt_const x (y ^ 2))
+    (hasDerivAt_pow 2 x).add_const (y ^ 2)
   have hBy : HasDerivAt (fun s : ℝ => x ^ 2 + s ^ 2) _ y :=
-    hd_add (hasDerivAt_const y (x ^ 2)) (hd_sq (hasDerivAt_id' y))
+    (hasDerivAt_pow 2 y).const_add (x ^ 2)
   have hux : HasDerivAt (fun s : ℝ => cylU U a Γ s y) _ x :=
-    hd_sub (hd_mul (hasDerivAt_const x U) (hd_sub (hasDerivAt_const x 1)
-        (hd_div (hd_mul (hasDerivAt_const x (a ^ 2))
-          (hd_sub (hd_sq (hasDerivAt_id' x)) (hasDerivAt_const x (y ^ 2)))) (hd_sq hBx) hR2)))
-      (hd_div (hasDerivAt_const x (Γ * y)) (hd_mul (hasDerivAt_const x (2 * Real.pi)) hBx) hpiR)
+    HasDerivAt.sub
+      (hasDerivAt_pow 2 x |>.sub_const (y ^ 2) |>.const_mul (a ^ 2)
+        |>.div (hBx.fun_pow 2) hR2 |>.const_sub 1 |>.const_mul U)
+      ((hasDerivAt_const x (Γ * y)).div (hBx.const_mul (2 * Real.pi)) hpiR)
   have hvy : HasDerivAt (fun s : ℝ => cylV U a Γ x s) _ y :=
-    hd_add (hd_div (hd_mul (hasDerivAt_const y (-2 * U * a ^ 2 * x)) (hasDerivAt_id' y))
-        (hd_sq hBy) hR2)
-      (hd_div (hasDerivAt_const y (Γ * x)) (hd_mul (hasDerivAt_const y (2 * Real.pi)) hBy) hpiR)
+    HasDerivAt.add
+      (((hasDerivAt_id' y).const_mul (-2 * U * a ^ 2 * x)).div (hBy.fun_pow 2) hR2)
+      ((hasDerivAt_const y (Γ * x)).div (hBy.const_mul (2 * Real.pi)) hpiR)
   rw [hux.deriv, hvy.deriv]
   field_simp
   ring
@@ -1288,20 +1232,18 @@ lemma cyl_curl_free {U a Γ x y : ℝ} (h : x ^ 2 + y ^ 2 ≠ 0) :
   have hpiR : 2 * Real.pi * (x ^ 2 + y ^ 2) ≠ 0 :=
     mul_ne_zero (mul_ne_zero two_ne_zero hpi) h
   have hBx : HasDerivAt (fun s : ℝ => s ^ 2 + y ^ 2) _ x :=
-    hd_add (hd_sq (hasDerivAt_id' x)) (hasDerivAt_const x (y ^ 2))
+    (hasDerivAt_pow 2 x).add_const (y ^ 2)
   have hBy : HasDerivAt (fun s : ℝ => x ^ 2 + s ^ 2) _ y :=
-    hd_add (hasDerivAt_const y (x ^ 2)) (hd_sq (hasDerivAt_id' y))
+    (hasDerivAt_pow 2 y).const_add (x ^ 2)
   have hvx : HasDerivAt (fun s : ℝ => cylV U a Γ s y) _ x :=
-    hd_add (hd_div (hd_mul (hd_mul (hasDerivAt_const x (-2 * U * a ^ 2)) (hasDerivAt_id' x))
-          (hasDerivAt_const x y)) (hd_sq hBx) hR2)
-      (hd_div (hd_mul (hasDerivAt_const x Γ) (hasDerivAt_id' x))
-        (hd_mul (hasDerivAt_const x (2 * Real.pi)) hBx) hpiR)
+    HasDerivAt.add
+      ((hasDerivAt_id' x).const_mul (-2 * U * a ^ 2) |>.mul_const y |>.div (hBx.fun_pow 2) hR2)
+      (((hasDerivAt_id' x).const_mul Γ).div (hBx.const_mul (2 * Real.pi)) hpiR)
   have huy : HasDerivAt (fun s : ℝ => cylU U a Γ x s) _ y :=
-    hd_sub (hd_mul (hasDerivAt_const y U) (hd_sub (hasDerivAt_const y 1)
-        (hd_div (hd_mul (hasDerivAt_const y (a ^ 2))
-          (hd_sub (hasDerivAt_const y (x ^ 2)) (hd_sq (hasDerivAt_id' y)))) (hd_sq hBy) hR2)))
-      (hd_div (hd_mul (hasDerivAt_const y Γ) (hasDerivAt_id' y))
-        (hd_mul (hasDerivAt_const y (2 * Real.pi)) hBy) hpiR)
+    HasDerivAt.sub
+      (hasDerivAt_pow 2 y |>.const_sub (x ^ 2) |>.const_mul (a ^ 2)
+        |>.div (hBy.fun_pow 2) hR2 |>.const_sub 1 |>.const_mul U)
+      (((hasDerivAt_id' y).const_mul Γ).div (hBy.const_mul (2 * Real.pi)) hpiR)
   rw [hvx.deriv, huy.deriv]
   field_simp
   ring
@@ -1312,16 +1254,13 @@ lemma cylStream_deriv_y {U a Γ x y : ℝ} (ha : 0 < a)
     (h : x ^ 2 + y ^ 2 ≠ 0) :
     deriv (fun s : ℝ => cylStream U a Γ x s) y = cylU U a Γ x y := by
   have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
-  have hRpos : 0 < x ^ 2 + y ^ 2 := lt_of_le_of_ne (by positivity) (Ne.symm h)
   have hR : HasDerivAt (fun s : ℝ => x ^ 2 + s ^ 2) _ y :=
-    hd_add (hasDerivAt_const y (x ^ 2)) (hd_sq (hasDerivAt_id' y))
+    (hasDerivAt_pow 2 y).const_add (x ^ 2)
   have hψ : HasDerivAt (fun s : ℝ => U * (s - a ^ 2 * s / (x ^ 2 + s ^ 2)) -
       Γ / (2 * Real.pi) * (Real.log (x ^ 2 + s ^ 2) / 2 - Real.log a)) _ y :=
-    hd_sub (hd_mul (hasDerivAt_const y U) (hd_sub (hasDerivAt_id' y)
-        (hd_div (hd_mul (hasDerivAt_const y (a ^ 2)) (hasDerivAt_id' y)) hR h)))
-      (hd_mul (hasDerivAt_const y (Γ / (2 * Real.pi)))
-        (hd_sub (hd_div (hd_comp (hd_log hRpos) hR) (hasDerivAt_const y 2) two_ne_zero)
-          (hasDerivAt_const y (Real.log a))))
+    HasDerivAt.sub
+      ((hasDerivAt_id' y).sub ((hasDerivAt_id' y).const_mul (a ^ 2) |>.div hR h) |>.const_mul U)
+      (hR.log h |>.div_const 2 |>.sub_const (Real.log a) |>.const_mul (Γ / (2 * Real.pi)))
   have heq : (fun s : ℝ => cylStream U a Γ x s) =ᶠ[nhds y] fun s : ℝ =>
       U * (s - a ^ 2 * s / (x ^ 2 + s ^ 2)) -
         Γ / (2 * Real.pi) * (Real.log (x ^ 2 + s ^ 2) / 2 - Real.log a) := by
@@ -1340,16 +1279,13 @@ lemma cylStream_deriv_x {U a Γ x y : ℝ} (ha : 0 < a)
     (h : x ^ 2 + y ^ 2 ≠ 0) :
     deriv (fun s : ℝ => cylStream U a Γ s y) x = -cylV U a Γ x y := by
   have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
-  have hRpos : 0 < x ^ 2 + y ^ 2 := lt_of_le_of_ne (by positivity) (Ne.symm h)
   have hR : HasDerivAt (fun s : ℝ => s ^ 2 + y ^ 2) _ x :=
-    hd_add (hd_sq (hasDerivAt_id' x)) (hasDerivAt_const x (y ^ 2))
+    (hasDerivAt_pow 2 x).add_const (y ^ 2)
   have hψ : HasDerivAt (fun s : ℝ => U * (y - a ^ 2 * y / (s ^ 2 + y ^ 2)) -
       Γ / (2 * Real.pi) * (Real.log (s ^ 2 + y ^ 2) / 2 - Real.log a)) _ x :=
-    hd_sub (hd_mul (hasDerivAt_const x U) (hd_sub (hasDerivAt_const x y)
-        (hd_div (hasDerivAt_const x (a ^ 2 * y)) hR h)))
-      (hd_mul (hasDerivAt_const x (Γ / (2 * Real.pi)))
-        (hd_sub (hd_div (hd_comp (hd_log hRpos) hR) (hasDerivAt_const x 2) two_ne_zero)
-          (hasDerivAt_const x (Real.log a))))
+    HasDerivAt.sub
+      ((hasDerivAt_const x (a ^ 2 * y)).div hR h |>.const_sub y |>.const_mul U)
+      (hR.log h |>.div_const 2 |>.sub_const (Real.log a) |>.const_mul (Γ / (2 * Real.pi)))
   have heq : (fun s : ℝ => cylStream U a Γ s y) =ᶠ[nhds x] fun s : ℝ =>
       U * (y - a ^ 2 * y / (s ^ 2 + y ^ 2)) -
         Γ / (2 * Real.pi) * (Real.log (s ^ 2 + y ^ 2) / 2 - Real.log a) := by
