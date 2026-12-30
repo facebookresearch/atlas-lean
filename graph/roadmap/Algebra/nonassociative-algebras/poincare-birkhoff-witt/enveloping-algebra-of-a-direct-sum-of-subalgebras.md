@@ -16,7 +16,7 @@ The corollary also holds for infinitely many subalgebras, the tensor product the
 - [Field](../../rings-and-fields/field.md)
 - [Universal enveloping algebra of a Lie algebra](../universal-enveloping-algebra.md)
 - [Lie subalgebra](../finite-dimensional-lie-algebras/solvable-and-nilpotent-lie-algebras/lie-subalgebra.md)
-- [Map](../../associative-algebras/functorial-enveloping-algebra-maps-and-the-scala/map.md)
+- [The algebra map between enveloping algebras induced by a Lie algebra homomorphism](../../associative-algebras/functorial-enveloping-algebra-maps-and-the-scala/map.md)
 - [Formal sums of bilinear generators](../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-of-modules/formal-sums-of-bilinear-generators.md)
 - [Internal direct sum decompositions — definition](../../graded-structures/internal-direct-sum-decompositions/statement.md)
 

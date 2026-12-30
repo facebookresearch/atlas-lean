@@ -6,7 +6,7 @@ $$
 \sigma(y_1 \cdots y_n) = \frac{1}{n!} \sum_{s \in S_n} y_{s(1)} \cdots y_{s(n)},
 $$
 
-the sum running over the [symmetric group](../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md) $S_n$.
+the sum running over the [symmetric group](../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md) $S_n$; this defines $\sigma$ on $S(\mathfrak g)$ because the right side is symmetric and multilinear in $y_1, \ldots, y_n$.
 
 **Corollary.** The map $\sigma$ is a linear isomorphism, and it commutes with the adjoint actions of $\mathfrak g$.
 
