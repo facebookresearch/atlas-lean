@@ -148,8 +148,12 @@ private lemma map_snd_step (p q : PMF V) : (step p q).map Prod.snd =
     exact PMF.map_const _ _
   · simp [PMF.pure_map]
 
--- The coin of acceptance, at `true` and `false`.
-private lemma coin_apply (r : ℝ≥0∞) (hr : r ≤ 1) (b : Bool) :
+/-- **The coin of acceptance at its two values.** For $r \in [0, 1]$, the coin that gives
+$\mathrm{true}$ probability $r$ gives $\mathrm{true}$ the probability $r$ and $\mathrm{false}$
+the probability $1 - r$.
+
+Source: derived here. -/
+lemma coin_apply (r : ℝ≥0∞) (hr : r ≤ 1) (b : Bool) :
     coin r hr b = cond b r (1 - r) := by
   simp [coin, PMF.ofFintype_apply]
 
