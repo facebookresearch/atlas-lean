@@ -28,7 +28,8 @@ $$
 - [Exponential decay bound for a Hurwitz matrix exponential](exponential-decay-bound-for-hurwitz-matrix-exponential.md)
 - [Exponential decay of linear systems under small bounded perturbations](exponential-decay-under-small-bounded-perturbations.md)
 - [Real Floquet factorization with twice the period](real-floquet-factorization-with-twice-the-period.md): a real periodic factor and a real constant matrix for the period $2T$.
-- [Eigenvalues and Jordan structure of the matrix exponential](matrix-exponential-eigenvalues-and-jordan-structure.md): comparison of decay rates via the multipliers over $2T$.
+- [Eigenspaces of the matrix exponential](matrix-exponential-eigenvalues-and-jordan-structure.md): comparison of decay rates via the multipliers over $2T$.
+- [Jordan block sizes and eigenvalue multiplicities of the unit-time map](../one-parameter-groups-of-matrices/jordan-block-sizes-and-multiplicities-of-the-unit-time-map.md): group the eigenvalues of the doubled-period map with their multiplicities.
 - [Floquet transformation to a constant-coefficient system](floquet-transformation-to-a-constant-coefficient-system.md): the change of variables for the unperturbed equation.
 - [Bounded range of a continuous periodic map](bounded-range-of-a-continuous-periodic-map.md): applied to the change of coordinates and its inverse.
 - [Exponential decay under vanishing perturbations of a Hurwitz matrix](decaying-perturbations-of-a-hurwitz-matrix.md): the estimate in real Floquet coordinates.

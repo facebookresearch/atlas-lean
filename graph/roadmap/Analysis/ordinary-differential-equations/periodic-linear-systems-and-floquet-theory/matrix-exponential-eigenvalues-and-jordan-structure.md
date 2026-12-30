@@ -1,9 +1,8 @@
-# Eigenvalues and Jordan structure of the matrix exponential
+# Eigenspaces of the matrix exponential
 
-Let $A \in \mathbb C^{n \times n}$ ($n \ge 1$) and let $\exp(A) = \sum_{k=0}^{\infty} A^k / k!$ be the [matrix exponential](../../complex-analysis/differential-equations-in-the-complex-domain/matrix-exponential.md). Then:
+Let $A \in \mathbb C^{n \times n}$ ($n \ge 1$) and let $\exp(A) = \sum_{k=0}^{\infty} A^k / k!$ be the [matrix exponential](../../complex-analysis/differential-equations-in-the-complex-domain/matrix-exponential.md).
 
-1. for every $\alpha \in \mathbb C$, every vector $u$ in the [eigenspace](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md) $\ker(A - \alpha I)$ satisfies $\exp(A) u = e^\alpha u$, and $\ker(\exp(A) - e^\alpha I) = \bigoplus_{k \in \mathbb Z} \ker(A - (\alpha + 2\pi i k) I)$;
-2. every [Jordan block](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/jordan-block.md) of $A$ of size $m$ for [eigenvalue](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md) $\alpha$ is mapped to a Jordan block of $\exp(A)$ of the same size $m$ for eigenvalue $e^\alpha$; in particular, the algebraic multiplicity (root multiplicity of the [characteristic polynomial](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md)) and geometric multiplicity ($\dim \ker(\exp(A) - e^\alpha I)$) of $e^\alpha$ for $\exp(A)$ equal the sums of the respective multiplicities of all eigenvalues of $A$ differing from $\alpha$ by integer multiples of $2\pi i$.
+For every $\alpha \in \mathbb C$, every vector $u$ in the [eigenspace](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md) $\ker(A - \alpha I)$ satisfies $\exp(A) u = e^\alpha u$, and $\ker(\exp(A) - e^\alpha I) = \bigoplus_{k \in \mathbb Z} \ker(A - (\alpha + 2\pi i k) I)$.
 
 ## Depends on
 
@@ -16,13 +15,19 @@ Let $A \in \mathbb C^{n \times n}$ ($n \ge 1$) and let $\exp(A) = \sum_{k=0}^{\i
 ## Proof depends on
 
 - [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md)
+- [Field theory reading route](../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), §2, item 4: the characteristic polynomial splits over $\mathbb C$.
+- [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md)
+- [Intertwining passes to the exponential](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-exponential/exp-mul-eq-mul-exp-of-mul-eq.md): apply this to the inclusion of each Jordan block in the original space.
+- [Exponential of a time-scaled Jordan block](../one-parameter-groups-of-matrices/exponential-of-a-jordan-block.md): take $t=1$.
+- [Equality of complex exponential values](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/equality-of-complex-exponential-values.md)
 
 ## Expansion
 
-- Prove that for a single nilpotent Jordan block $N \in \mathbb C^{m \times m}$ with superdiagonal entries $1$, the upper-triangular matrix $U$ with entries $U_{j, k} = \frac{(j - 1)!}{(k - 1)!} s(k - 1, j - 1)$, built from the signed Stirling numbers of the first kind $s(k, j)$ (the coefficients in $x(x - 1) \cdots (x - k + 1) = \sum_{j=0}^k s(k, j) x^j$), is invertible, with $(U^{-1})_{j, k} = \frac{(j - 1)!}{(k - 1)!} S(k - 1, j - 1)$ for the numbers $S(l, k)$ determined by $\sum_{k} S(l, k) s(k, j) = \delta_{j, l}$ (stated without proof in Teschl, 2012, Section 3.1, proof of Lemma 3.3, p. 64, with the inverse relation as corrected in the errata).
-- Prove that the signed Stirling numbers of the first kind satisfy $\sum_{l = j + 1}^{k} \binom{l}{j} s(k, l) = k\, s(k - 1, j)$ for $0 \le j \le k - 1$ (stated without proof in Teschl, 2012, Section 3.1, proof of Lemma 3.3, p. 64).
-- Prove that $U^{-1} (\exp(N) - I) U = N$: the columns $u_1, \dots, u_m$ of $U$ satisfy $\exp(N) u_k = u_k + u_{k - 1}$ with $u_0 = 0$ (stated without proof in Teschl, 2012, Section 3.1, proof of Lemma 3.3, p. 64, as corrected in the errata).
-- Prove that $U^{-1} \exp(\alpha I + N) U = e^\alpha I + e^\alpha N$, using the [exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md) (stated without proof in Teschl, 2012, Section 3.1, proof of Lemma 3.3, p. 64).
+Check the eigenspace formula against Lemma 3.3. On a Jordan block with eigenvalue $\mu$, the exponential has diagonal and first superdiagonal $e^\mu$. If $e^\mu\ne e^\alpha$, solve the shifted triangular system from the bottom to see that its kernel is zero. Otherwise the kernel is the first coordinate line. Group those lines by the distinct values of $\mu$ in $\alpha+2\pi i\mathbb Z$; only finitely many contribute.
+
+## Related topics
+
+- [Jordan block sizes and eigenvalue multiplicities of the unit-time map](../one-parameter-groups-of-matrices/jordan-block-sizes-and-multiplicities-of-the-unit-time-map.md): the block sizes and the algebraic and geometric multiplicities, including coincident exponential values.
 
 ## Sources
 
