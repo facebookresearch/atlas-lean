@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Matching
+import Mathlib.Combinatorics.SimpleGraph.Bipartite
 import Mathlib.Combinatorics.SimpleGraph.Tutte
 import Mathlib.Order.CompletePartialOrder
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -133,60 +134,16 @@ private lemma boundary_odd
       Finset.card_union_of_disjoint hdisj]
   set DI : Finset (V × V) := (T ×ˢ T).filter (fun p => G.Adj p.1 p.2) with hDIdef
   set DB : Finset (V × V) := (T ×ˢ u.toFinset).filter (fun p => G.Adj p.1 p.2) with hDBdef
-  set II : Finset (Sym2 V) :=
-    G.edgeFinset.filter (fun e => ∃ x ∈ S, ∃ y ∈ S, e = s(x, y)) with hIIdef
   have hsumI : (∑ x ∈ T, ((G.neighborFinset x).filter (· ∈ S)).card) = DI.card :=
     sum_card_neighborFinset_filter_mem G T S
   have hsumB : (∑ x ∈ T, ((G.neighborFinset x).filter (· ∈ u)).card) = DB.card :=
     sum_card_neighborFinset_filter_mem G T u
-  have hmaps : Set.MapsTo (fun p : V × V => s(p.1, p.2)) (↑DI : Set (V × V)) ↑II := by
-    intro p hp
-    simp only [hDIdef, Finset.mem_coe, Finset.mem_filter, Finset.mem_product,
-      hTdef, Set.mem_toFinset] at hp
-    obtain ⟨⟨hp1, hp2⟩, hadj⟩ := hp
-    rw [hIIdef, Finset.mem_coe, Finset.mem_filter]
-    refine ⟨(SimpleGraph.mem_edgeFinset).mpr ((G.mem_edgeSet).mpr hadj),
-      p.1, hp1, p.2, hp2, rfl⟩
-  have hfib2 : ∀ e ∈ II,
-      ({a ∈ DI | s(a.1, a.2) = e}).card = 2 := by
-    intro e he
-    rw [hIIdef, Finset.mem_filter, SimpleGraph.mem_edgeFinset] at he
-    -- avoid `.mp` on the iff-name: decompose manually
-    have heE : e ∈ G.edgeSet := he.1
-    obtain ⟨a, haS, b, hbS, heq⟩ := he.2
-    have hadj : G.Adj a b := by
-      apply (G.mem_edgeSet).mp
-      rw [← heq]
-      exact heE
-    have hane : a ≠ b := G.ne_of_adj hadj
-    have hTf : ∀ z ∈ S, z ∈ T := fun z hz => (hTS z).mpr hz
-    have hset : ({a ∈ DI | s(a.1, a.2) = e}) = {⟨a, b⟩, ⟨b, a⟩} := by
-      ext ⟨x, y⟩
-      simp only [Finset.mem_filter, hDIdef, Finset.mem_filter, Finset.mem_product,
-        hTdef, Set.mem_toFinset, Finset.mem_insert, Finset.mem_singleton,
-        Prod.mk.injEq]
-      rw [heq]
-      constructor
-      · rintro ⟨⟨⟨hxS, hyS⟩, hadjxy⟩, hseq⟩
-        rw [Sym2.eq_iff] at hseq
-        rcases hseq with ⟨h1, h2⟩ | ⟨h1, h2⟩
-        · rw [h1, h2]; exact Or.inl ⟨rfl, rfl⟩
-        · rw [h1, h2]; exact Or.inr ⟨rfl, rfl⟩
-      · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
-        · rw [h1, h2]; exact ⟨⟨⟨haS, hbS⟩, hadj⟩, rfl⟩
-        · rw [h1, h2]
-          refine ⟨⟨⟨hbS, haS⟩, hadj.symm⟩, ?_⟩
-          rw [Sym2.eq_iff]
-          exact Or.inr ⟨rfl, rfl⟩
-    rw [hset, Finset.card_pair]
-    intro hcon
-    rw [Prod.mk.injEq] at hcon
-    exact hane hcon.1
-  have hDI2 : DI.card = 2 * II.card := by
-    calc DI.card = ∑ b ∈ II, ({a ∈ DI | s(a.1, a.2) = b}).card :=
-          Finset.card_eq_sum_card_fiberwise hmaps
-      _ = ∑ _b ∈ II, 2 := Finset.sum_congr rfl (fun e he => hfib2 e he)
-      _ = 2 * II.card := by simp [Finset.sum_const, smul_eq_mul, mul_comm]
+  have hDIeven : Even DI.card := by
+    have h : DI = Finset.univ.filter fun (x, y) => (G.between S S).Adj x y := by
+      ext
+      simp [hDIdef, hTdef, SimpleGraph.between_adj, and_comm]
+    rw [h, ← SimpleGraph.two_mul_card_edgeFinset]
+    exact even_two_mul _
   have himg : DB.image (fun p : V × V => s(p.1, p.2)) = E := by
     ext e
     simp only [Finset.mem_image]
@@ -226,13 +183,13 @@ private lemma boundary_odd
   have h3 : (∑ x ∈ T, G.degree x) = 3 * T.card := by
     rw [Finset.sum_congr rfl (fun x _ => hreg.degree_eq x)]
     simp [Finset.sum_const, smul_eq_mul, mul_comm]
-  have hEq : 3 * T.card = 2 * II.card + E.card := by omega
+  have hEq : 3 * T.card = DI.card + E.card := by omega
   have hTeq : T.card = S.ncard := (Set.ncard_eq_toFinset_card' S).symm
   have hTodd : Odd T.card := by
     rw [hTeq]
     exact hSodd
   obtain ⟨m, hm⟩ : Odd (3 * T.card) := Odd.mul ⟨1, rfl⟩ hTodd
-  obtain ⟨k, hk⟩ : Even (2 * II.card) := ⟨II.card, two_mul _⟩
+  obtain ⟨k, hk⟩ := hDIeven
   have hmk : k ≤ m := by omega
   exact ⟨m - k, by omega⟩
 
