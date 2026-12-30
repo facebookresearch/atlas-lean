@@ -80,25 +80,9 @@ theorem fieldStalkSkyscraperHomEquiv_symm_diagonal
       (adj.homEquiv X Y).symm
           (a ≫ (conjugateEquiv adj adj α).app Y ≫ R.map b) =
         α.app X ≫ (adj.homEquiv X Y).symm a ≫ b := by
-    let B := (conjugateEquiv adj adj α).app Y
-    have hcore : (adj.homEquiv X Y).symm (a ≫ B) =
-        α.app X ≫ (adj.homEquiv X Y).symm a := by
-      change L.map (a ≫ B) ≫ adj.counit.app Y =
-        α.app X ≫ (L.map a ≫ adj.counit.app Y)
-      calc
-        _ = (L.map a ≫ L.map B) ≫ adj.counit.app Y :=
-          congrArg (fun t => t ≫ adj.counit.app Y) (L.map_comp a B)
-        _ = L.map a ≫ (L.map B ≫ adj.counit.app Y) := Category.assoc _ _ _
-        _ = L.map a ≫ (α.app (R.obj Y) ≫ adj.counit.app Y) :=
-          congrArg (fun t => L.map a ≫ t) (conjugateEquiv_counit adj adj α Y)
-        _ = (L.map a ≫ α.app (R.obj Y)) ≫ adj.counit.app Y :=
-          (Category.assoc _ _ _).symm
-        _ = (α.app X ≫ L.map a) ≫ adj.counit.app Y :=
-          congrArg (fun t => t ≫ adj.counit.app Y) (α.naturality a)
-        _ = _ := Category.assoc _ _ _
-    exact (congrArg (adj.homEquiv X Y).symm (Category.assoc a B (R.map b)).symm).trans
-      ((adj.homEquiv_naturality_right_symm (a ≫ B) b).trans
-        ((congrArg (fun t => t ≫ b) hcore).trans (Category.assoc _ _ _)))
+    rw [← Category.assoc, adj.homEquiv_naturality_right_symm, adj.homEquiv_counit,
+      Functor.map_comp, Category.assoc (L.map a), conjugateEquiv_counit, α.naturality_assoc,
+      ← adj.homEquiv_counit, Category.assoc]
   let Φ := smallEtaleGeometricPointCommon.{u, w} (Spec.algebraMap k Ω)
   exact hm (Φ.sheafFiber (A := AddCommGrpCat.{max u w}))
     (Φ.skyscraperSheafFunctor (A := AddCommGrpCat.{max u w}))
@@ -132,34 +116,20 @@ theorem fieldStalkSkyscraperHomEquiv_invariant_iff
       FieldEquivariantStalkAbHom.{u, w} k Ω Q M
         ((fieldStalkSkyscraperHomEquiv.{u, w} k Ω Q M).symm h) := by
   let e := fieldStalkSkyscraperHomEquiv.{u, w} k Ω Q M
-  let f := e.symm h
   have hi (g : Gal(Ω/k)) :
       ((fieldModuleAbAction.{u, w} k Ω M).ρ g⁻¹).asHom ≫
         ((fieldModuleAbAction.{u, w} k Ω M).ρ g).asHom = 𝟙 _ := by
     simp [← End.mul_asHom, ← map_mul]
+  have hd := fieldStalkSkyscraperHomEquiv_symm_diagonal.{u, w} k Ω Q M h
   constructor
   · intro hh g
-    let a := ((fieldModuleAbAction.{u, w} k Ω M).ρ g).asHom
-    let b := ((fieldModuleAbAction.{u, w} k Ω M).ρ g⁻¹).asHom
-    let A := (fieldGaloisStalkMap.{u, w} k Ω g).app Q
-    have hx : A ≫ f ≫ b = f := by
-      have ht := (fieldStalkSkyscraperHomEquiv_symm_diagonal.{u, w} k Ω Q M h g⁻¹).symm.trans
-        (congrArg e.symm (hh g⁻¹))
-      simpa only [inv_inv] using ht
-    have hc := hi g
-    have he : (A ≫ f) ≫ (b ≫ a) = A ≫ f :=
-      (congrArg (fun t => (A ≫ f) ≫ t) hc).trans (Category.comp_id _)
-    have ha := congrArg (fun t => t ≫ a) hx
-    exact he.symm.trans ((Category.assoc _ _ _).symm.trans
-      ((congrArg (fun t => t ≫ a) (Category.assoc A f b)).trans ha))
+    have hx := (hd g⁻¹).symm.trans (congrArg e.symm (hh g⁻¹))
+    rw [inv_inv] at hx
+    refine Eq.trans ?_ (congrArg (fun t => t ≫ _) hx)
+    simp only [Category.assoc, hi, Category.comp_id]
   · intro hf g
     apply e.symm.injective
-    have ht := fieldStalkSkyscraperHomEquiv_symm_diagonal.{u, w} k Ω Q M h g
-    have hc := hi g
-    exact ht.trans ((Category.assoc _ _ _).symm.trans
-      ((congrArg (fun t => t ≫ ((fieldModuleAbAction.{u, w} k Ω M).ρ g).asHom)
-        (hf g⁻¹)).trans ((Category.assoc _ _ _).trans
-          ((congrArg (fun t => f ≫ t) hc).trans (Category.comp_id f)))))
+    rw [hd, reassoc_of% (hf g⁻¹), hi, Category.comp_id]
 
 
 /-- Every actual module arrow has its SAME original additive stalk arrow. -/
@@ -309,13 +279,10 @@ theorem fieldEquivariantStalkFromInverse_toInverse
     fieldEquivariantStalkFromInverse.{u, w} k Ω
       (fieldEquivariantStalkToInverse.{u, w} k Ω f) = f := by
   apply (DiscreteAbelianAction.forget Gal(Ω/k)).map_injective
-  let t := fieldEquivariantStalkToInverse.{u, w} k Ω f
   let e := fieldStalkSkyscraperHomEquiv.{u, w} k Ω Q M
-  have ht : fieldEquivariantStalkFromInversePlain.{u, w} k Ω t =
-      fieldEquivariantStalkUnderlyingMap.{u, w} k Ω f :=
-    (congrArg e.symm (fieldEquivariantStalkToInverse_fac.{u, w} k Ω f)).trans
-      (e.symm_apply_apply _)
-  exact (fieldEquivariantStalkFromInverse_underlying.{u, w} k Ω t).trans ht
+  exact (fieldEquivariantStalkFromInverse_underlying.{u, w} k Ω _).trans
+    ((congrArg e.symm (fieldEquivariantStalkToInverse_fac.{u, w} k Ω f)).trans
+      (e.symm_apply_apply _))
 
 /-- The actual limiting cone uniquely recovers every original sheaf arrow. -/
 theorem fieldEquivariantStalkToInverse_fromInverse
@@ -324,31 +291,13 @@ theorem fieldEquivariantStalkToInverse_fromInverse
     (h : Q ⟶ (fieldInvariantSkyscraperInverseSheaf.{u, w} k Ω).obj M) :
     fieldEquivariantStalkToInverse.{u, w} k Ω
       (fieldEquivariantStalkFromInverse.{u, w} k Ω h) = h := by
-  let c : Cone (fieldSkyscraperInvariantDiagram.{u, w} k Ω M) :=
-    fieldInvariantSkyscraperSheafCone.{u, w} k Ω M
-  let j₀ : SingleObj Gal(Ω/k) := SingleObj.star Gal(Ω/k)
-  let i : c.pt ⟶ fieldSkyscraper.{u, w} k Ω M := c.π.app j₀
-  let f : (fieldGeometricStalkGaloisFunctor.{u, w} k Ω).obj Q ⟶ M :=
-    fieldEquivariantStalkFromInverse.{u, w} k Ω h
-  let t : Q ⟶ c.pt := fieldEquivariantStalkToInverse.{u, w} k Ω f
-  let h₀ : Q ⟶ c.pt := h
   let e := fieldStalkSkyscraperHomEquiv.{u, w} k Ω Q M
-  have hf : fieldEquivariantStalkUnderlyingMap.{u, w} k Ω f = e.symm (h₀ ≫ i) :=
-    fieldEquivariantStalkFromInverse_underlying.{u, w} k Ω h
-  have hπ : t ≫ i = h₀ ≫ i := by
-    calc
-      t ≫ i = e (fieldEquivariantStalkUnderlyingMap.{u, w} k Ω f) :=
-        fieldEquivariantStalkToInverse_fac.{u, w} k Ω f
-      _ = e (e.symm (h₀ ≫ i)) := congrArg e hf
-      _ = h₀ ≫ i := e.apply_symm_apply (h₀ ≫ i)
-  have hc : IsLimit c := fieldInvariantSkyscraperSheafIsLimit.{u, w} k Ω M
-  have ht : t = h₀ := by
-    apply hc.hom_ext
-    intro j
-    have hj : j = j₀ := Subsingleton.elim _ _
-    subst j
-    exact hπ
-  exact ht
+  apply (fieldInvariantSkyscraperSheafIsLimit.{u, w} k Ω M).hom_ext
+  intro j
+  cases j
+  exact (fieldEquivariantStalkToInverse_fac.{u, w} k Ω _).trans
+    ((congrArg e (fieldEquivariantStalkFromInverse_underlying.{u, w} k Ω h)).trans
+      (e.apply_symm_apply _))
 
 /-- The genuine restricted Hom equivalence belongs to the SAME actual T and R. -/
 def fieldEquivariantStalkHomEquiv
@@ -370,31 +319,15 @@ theorem fieldEquivariantStalkFromInverse_naturality_left
     fieldEquivariantStalkFromInverse.{u, w} k Ω (τ ≫ h) =
       (fieldGeometricStalkGaloisFunctor.{u, w} k Ω).map τ ≫
         fieldEquivariantStalkFromInverse.{u, w} k Ω h := by
-  let F : DiscreteAbelianAction.{u, max u w} Gal(Ω/k) ⥤ AddCommGrpCat.{max u w} :=
-    DiscreteAbelianAction.forget Gal(Ω/k)
-  let T := fieldGeometricStalkGaloisFunctor.{u, w} k Ω
-  let f : T.obj Q ⟶ M := fieldEquivariantStalkFromInverse.{u, w} k Ω h
+  let F := DiscreteAbelianAction.forget Gal(Ω/k)
   apply F.map_injective
   let i := (fieldInvariantSkyscraperSheafCone.{u, w} k Ω M).π.app (SingleObj.star Gal(Ω/k))
   let Φ := smallEtaleGeometricPointCommon.{u, w} (Spec.algebraMap k Ω)
-  let e := fieldStalkSkyscraperHomEquiv.{u, w} k Ω Q M
-  let e' := fieldStalkSkyscraperHomEquiv.{u, w} k Ω Q' M
-  have hτ : F.map (T.map τ) = Φ.sheafFiber.map τ := rfl
-  have hf : F.map f = e.symm (h ≫ i) :=
-    fieldEquivariantStalkFromInverse_underlying.{u, w} k Ω h
-  have hcomp : F.map (T.map τ ≫ f) = Φ.sheafFiber.map τ ≫ e.symm (h ≫ i) :=
-    (F.map_comp _ _).trans ((congrArg (fun a => a ≫ F.map f) hτ).trans
-      (congrArg (fun a => Φ.sheafFiber.map τ ≫ a) hf))
-  change F.map (fieldEquivariantStalkFromInverse.{u, w} k Ω (τ ≫ h)) =
-    F.map (T.map τ ≫ f)
-  have h₁ : F.map (fieldEquivariantStalkFromInverse.{u, w} k Ω (τ ≫ h)) =
-      e'.symm ((τ ≫ h) ≫ i) :=
-    fieldEquivariantStalkFromInverse_underlying.{u, w} k Ω (τ ≫ h)
-  have h₂ : e'.symm ((τ ≫ h) ≫ i) = e'.symm (τ ≫ (h ≫ i)) :=
-    congrArg e'.symm (Category.assoc τ h i)
-  have h₃ : e'.symm (τ ≫ (h ≫ i)) = Φ.sheafFiber.map τ ≫ e.symm (h ≫ i) :=
-    Φ.skyscraperSheafAdjunction.homEquiv_naturality_left_symm τ (h ≫ i)
-  exact h₁.trans (h₂.trans (h₃.trans hcomp.symm))
+  refine (fieldEquivariantStalkFromInverse_underlying.{u, w} k Ω (τ ≫ h)).trans
+    ((Φ.skyscraperSheafAdjunction.homEquiv_naturality_left_symm τ (h ≫ i)).trans ?_)
+  exact (congrArg (fun a => Φ.sheafFiber.map τ ≫ a)
+    (fieldEquivariantStalkFromInverse_underlying.{u, w} k Ω h)).symm.trans
+    (F.map_comp ((fieldGeometricStalkGaloisFunctor.{u, w} k Ω).map τ) _).symm
 
 /-- The direct Hom map is natural for EVERY original equivariant module arrow. -/
 theorem fieldEquivariantStalkToInverse_naturality_right
@@ -480,6 +413,15 @@ abbrev fieldEquivariantStalkCounit :
         𝟭 (DiscreteAbelianAction.{u, max u w} Gal(Ω/k)) :=
   (fieldEquivariantStalkAdjunction.{u, w} k Ω).counit
 
+/-- The unit is the SAME original invariant Hom adjoint of the original identity arrow. -/
+theorem fieldEquivariantStalkUnit_toInverse_id
+    (Q : Sheaf (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{max u w}) :
+    (fieldEquivariantStalkUnit.{u, w} k Ω).app Q =
+      fieldEquivariantStalkToInverse.{u, w} k Ω
+        (𝟙 ((fieldGeometricStalkGaloisFunctor.{u, w} k Ω).obj Q)) :=
+  ((fieldEquivariantStalkAdjunction.{u, w} k Ω).homEquiv_id Q).symm.trans
+    (congrArg (fun e => e (𝟙 _)) (fieldEquivariantStalkAdjunction_homEquiv.{u, w} k Ω Q _))
+
 /-- The actual unit is the original stock point unit after the SAME invariant inclusion. -/
 theorem fieldEquivariantStalkUnit_inclusion
     (Q : Sheaf (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{max u w}) :
@@ -489,15 +431,8 @@ theorem fieldEquivariantStalkUnit_inclusion
           (SingleObj.star Gal(Ω/k)) =
     fieldStalkSkyscraperHomEquiv.{u, w} k Ω Q
       ((fieldGeometricStalkGaloisFunctor.{u, w} k Ω).obj Q) (𝟙 _) := by
-  have hu : (fieldEquivariantStalkUnit.{u, w} k Ω).app Q =
-      fieldEquivariantStalkToInverse.{u, w} k Ω
-        (𝟙 ((fieldGeometricStalkGaloisFunctor.{u, w} k Ω).obj Q)) :=
-    ((fieldEquivariantStalkAdjunction.{u, w} k Ω).homEquiv_id Q).symm.trans
-      (congrArg (fun e => e (𝟙 _)) (fieldEquivariantStalkAdjunction_homEquiv.{u, w} k Ω Q _))
-  exact (congrArg (fun h => h ≫
-    (fieldInvariantSkyscraperSheafCone.{u, w} k Ω
-      ((fieldGeometricStalkGaloisFunctor.{u, w} k Ω).obj Q)).π.app
-        (SingleObj.star Gal(Ω/k))) hu).trans (fieldEquivariantStalkToInverse_fac.{u, w} k Ω _)
+  rw [fieldEquivariantStalkUnit_toInverse_id]
+  exact fieldEquivariantStalkToInverse_fac.{u, w} k Ω _
 
 /-- The actual counit is the original point counit on the SAME invariant inclusion. -/
 theorem fieldEquivariantStalkCounit_underlying
@@ -510,20 +445,16 @@ theorem fieldEquivariantStalkCounit_underlying
         (Spec.algebraMap k Ω)).skyscraperSheafAdjunction.counit.app
         ((fieldModuleAbAction.{u, w} k Ω M).V) := by
   let R := fieldInvariantSkyscraperInverseSheaf.{u, w} k Ω
-  let i := (fieldInvariantSkyscraperSheafCone.{u, w} k Ω M).π.app (SingleObj.star Gal(Ω/k))
   let Φ := smallEtaleGeometricPointCommon.{u, w} (Spec.algebraMap k Ω)
   have hc : (fieldEquivariantStalkCounit.{u, w} k Ω).app M =
       fieldEquivariantStalkFromInverse.{u, w} k Ω (𝟙 (R.obj M)) :=
     ((fieldEquivariantStalkAdjunction.{u, w} k Ω).homEquiv_symm_id M).symm.trans
       (congrArg (fun e => e.symm (𝟙 _))
         (fieldEquivariantStalkAdjunction_homEquiv.{u, w} k Ω (R.obj M) M))
-  have hmap := congrArg (DiscreteAbelianAction.forget Gal(Ω/k)).map hc
-  have hplain := fieldEquivariantStalkFromInverse_underlying.{u, w} k Ω (𝟙 (R.obj M))
-  have hid : (𝟙 (R.obj M)) ≫ i = i := Category.id_comp _
-  exact hmap.trans (hplain.trans
-    ((congrArg (fieldStalkSkyscraperHomEquiv.{u, w} k Ω (R.obj M) M).symm hid).trans
-      (Φ.skyscraperSheafAdjunction.homEquiv_symm_apply (R.obj M)
-        ((fieldModuleAbAction.{u, w} k Ω M).V) i)))
+  rw [hc]
+  refine (fieldEquivariantStalkFromInverse_underlying.{u, w} k Ω (𝟙 (R.obj M))).trans ?_
+  exact (congrArg _ (Category.id_comp _)).trans
+    (Φ.skyscraperSheafAdjunction.homEquiv_symm_apply _ _ _)
 
 
 /-- Every actual Hom adjoint has the original point germ as its original section coordinate. -/
@@ -568,15 +499,6 @@ theorem fieldEquivariantStalkToInverse_germ_apply
         U (ULift.up z) Q.obj c) :=
   congrArg (fun t => t c) (fieldEquivariantStalkToInverse_germ_map.{u, w} k Ω f U z)
 
-/-- The unit is the SAME original invariant Hom adjoint of the original identity arrow. -/
-theorem fieldEquivariantStalkUnit_toInverse_id
-    (Q : Sheaf (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{max u w}) :
-    (fieldEquivariantStalkUnit.{u, w} k Ω).app Q =
-      fieldEquivariantStalkToInverse.{u, w} k Ω
-        (𝟙 ((fieldGeometricStalkGaloisFunctor.{u, w} k Ω).obj Q)) :=
-  ((fieldEquivariantStalkAdjunction.{u, w} k Ω).homEquiv_id Q).symm.trans
-    (congrArg (fun e => e (𝟙 _)) (fieldEquivariantStalkAdjunction_homEquiv.{u, w} k Ω Q _))
-
 /-- The actual original unit component is c ↦ (z ↦ [U,z,c]). -/
 theorem fieldEquivariantStalkUnit_germ
     (Q : Sheaf (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{max u w})
@@ -602,21 +524,13 @@ theorem fieldEquivariantStalkCounit_germ_map
       (DiscreteAbelianAction.forget Gal(Ω/k)).map
         ((fieldEquivariantStalkCounit.{u, w} k Ω).app M) =
     AddCommGrpCat.ofHom (fieldEquivariantFunctionEvaluation.{u, w} k Ω M U z) := by
-  let R := fieldInvariantSkyscraperInverseSheaf.{u, w} k Ω
   let Φ := smallEtaleGeometricPointCommon.{u, w} (Spec.algebraMap k Ω)
-  let C := (fieldModuleAbAction.{u, w} k Ω M).V
   let i := (fieldInvariantSkyscraperSheafCone.{u, w} k Ω M).π.app (SingleObj.star Gal(Ω/k))
-  let p := Φ.toPresheafFiber U (ULift.up z) (R.obj M).obj
-  let ε := Φ.skyscraperSheafAdjunction.counit.app C
-  have hc := fieldEquivariantStalkCounit_underlying.{u, w} k Ω M
-  have hn := Φ.toPresheafFiber_naturality i.hom U (ULift.up z)
-  have hp := GrothendieckTopology.Point.toPresheafFiber_skyscraperSheafAdjunction_counit
-    Φ C U (ULift.up z)
-  have hi := fieldEquivariantFunctionInclusion_π.{u, w} k Ω M U (ULift.up z)
-  exact (congrArg (fun t => p ≫ t) hc).trans
-    ((Category.assoc p _ ε).symm.trans
-      ((congrArg (fun t => t ≫ ε) hn).trans ((Category.assoc _ _ _).trans
-        ((congrArg (fun t => i.hom.app (op U) ≫ t) hp).trans hi))))
+  rw [fieldEquivariantStalkCounit_underlying]
+  refine (Φ.toPresheafFiber_naturality_assoc i.hom U (ULift.up z) _).trans ?_
+  exact (congrArg (fun t => i.hom.app (op U) ≫ t)
+    (Φ.toPresheafFiber_skyscraperSheafAdjunction_counit _ U (ULift.up z))).trans
+      (fieldEquivariantFunctionInclusion_π.{u, w} k Ω M U (ULift.up z))
 
 /-- The actual counit sends the original germ [U,z,h] to the literal value h(z). -/
 theorem fieldEquivariantStalkCounit_germ
