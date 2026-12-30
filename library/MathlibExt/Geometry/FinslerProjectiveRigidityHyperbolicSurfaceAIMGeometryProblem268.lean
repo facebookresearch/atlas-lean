@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import Mathlib.Geometry.Manifold.BumpFunction
 import Mathlib.Geometry.Manifold.Riemannian.Basic
 import Mathlib.MeasureTheory.Group.GeometryOfNumbers
-import Mathlib.Topology.EMetricSpace.BoundedVariation
+import Mathlib.Topology.EMetricSpace.VariationOnFromTo
 import MathlibExt.Analysis.Convex.SecondOrderCondition
 import MathlibExt.Geometry.Manifold.Instances.QuotientManifold
 import MathlibExt.Geometry.Manifold.Riemannian.MetricOfSmoothPairings
@@ -2377,35 +2377,17 @@ private theorem exists_flen_lt (F : FinslerMetric I M) (hF : F.IsReversible) {x 
     exists_lt_locally_constant_of_riemannianEDist_lt (I := I) h zero_lt_one
   exact ⟨γ, h0, h1, h2, by rw [flen_eq]; exact h3⟩
 
-private theorem fedist_self (F : FinslerMetric I M) (hF : F.IsReversible) (x : M) :
-    F.edist x x = 0 := by
-  let instFin : ∀ x : M, ENorm (TangentSpace I x) := fun x => finENorm F x
-  have : ∀ x : M, ENormSMulClass ℝ (TangentSpace I x) := fun x => finENorm_smul F hF x
-  simp only [fedist_eq]
-  exact riemannianEDist_self (M := M) (I := I)
-
-private theorem fedist_comm (F : FinslerMetric I M) (hF : F.IsReversible) (x y : M) :
-    F.edist x y = F.edist y x := by
-  let instFin : ∀ x : M, ENorm (TangentSpace I x) := fun x => finENorm F x
-  have : ∀ x : M, ENormSMulClass ℝ (TangentSpace I x) := fun x => finENorm_smul F hF x
-  simp only [fedist_eq]
-  exact riemannianEDist_comm (M := M) (I := I)
-
-private theorem fedist_triangle (F : FinslerMetric I M) (hF : F.IsReversible) (x y z : M) :
-    F.edist x z ≤ F.edist x y + F.edist y z := by
-  have : IsManifold I 1 M := IsManifold.of_le (n := ∞) (by simp)
-  let instFin : ∀ x : M, ENorm (TangentSpace I x) := fun x => finENorm F x
-  have : ∀ x : M, ENormSMulClass ℝ (TangentSpace I x) := fun x => finENorm_smul F hF x
-  simp only [fedist_eq]
-  exact riemannianEDist_triangle (M := M) (I := I)
-
 /-- The extended pseudometric space (`PseudoEMetricSpace`) of a reversible Finsler metric. -/
 @[reducible] private def finSpace (F : FinslerMetric I M) (hF : F.IsReversible) :
-    PseudoEMetricSpace M where
-  edist := F.edist
-  edist_self := fedist_self F hF
-  edist_comm := fedist_comm F hF
-  edist_triangle := fedist_triangle F hF
+    PseudoEMetricSpace M := by
+  have : IsManifold I 1 M := IsManifold.of_le (n := ∞) (by simp)
+  let instFin : ∀ x : M, ENorm (TangentSpace I x) := finENorm F
+  have : ∀ x : M, ENormSMulClass ℝ (TangentSpace I x) := finENorm_smul F hF
+  refine PseudoEMetricSpace.ofEDist F.edist (fun x => ?_) (fun x y => ?_) (fun x y z => ?_)
+  all_goals simp only [fedist_eq]
+  · exact riemannianEDist_self (I := I)
+  · exact riemannianEDist_comm (I := I)
+  · exact riemannianEDist_triangle (I := I)
 
 private theorem flen_mono {F G : FinslerMetric I M} {γ : ℝ → M} {a b : ℝ} {K : ℝ} (hK : 0 ≤ K)
     (h : ∀ t ∈ Icc a b, F ⟨γ t, mfderiv 𝓘(ℝ, ℝ) I γ t (1 : ℝ)⟩ ≤
@@ -2578,101 +2560,55 @@ private theorem exists_unit_speed {X : Type*} [PseudoEMetricSpace X] (f : ℝ �
     rw [key n, h s₁ (u 0) s₂ h₁ h₂ (hus 0).1 (hus 0).2,
       h (u 0) (u n) s₂ (hin _ (hus 0)) h₂ (hu (Nat.zero_le n)) (hus n).2]
     exact (le_add_right le_rfl).trans (le_add_left le_rfl)
-  have hC : 0 ≤ C := by
-    obtain ⟨ε, hε, h⟩ := hcmp 0
-    have h1 := h 0 (ε / 2) (by simpa using hε)
-      (by rw [sub_zero, abs_of_pos (by positivity)]; linarith)
-      (by positivity)
-    have h2 := h1.1.trans h1.2
-    have h3 : 0 < c * (ε / 2 - 0) := by simp only [sub_zero]; positivity
-    have h4 : 0 < C * (ε / 2 - 0) := by
-      by_contra hcon
-      rw [ENNReal.ofReal_of_nonpos (not_lt.mp hcon)] at h2
-      exact absurd (ENNReal.ofReal_eq_zero.mp (le_antisymm h2 bot_le)) (not_le.mpr h3)
-    rw [sub_zero] at h4
-    exact (pos_of_mul_pos_left h4 (by positivity)).le
-  have hsplit : ∀ a b d : ℝ, a ≤ b → b ≤ d →
-      eVariationOn f (Icc a d) = eVariationOn f (Icc a b) + eVariationOn f (Icc b d) := by
-    intro a b d hab hbd
-    have := eVariationOn.Icc_add_Icc f (s := univ) hab hbd trivial
-    simpa using this.symm
-  have hle : ∀ a b : ℝ, a ≤ b → eVariationOn f (Icc a b) ≤ ENNReal.ofReal (C * (b - a)) := by
-    intro a b hab
-    refine local_to_global (R := fun a b => eVariationOn f (Icc a b) ≤ ENNReal.ofReal (C * (b - a)))
-      ?_ ?_ hab
-    · intro a b d hab hbd h1 h2
-      rw [hsplit a b d hab hbd]
-      refine (add_le_add h1 h2).trans ?_
-      rw [← ENNReal.ofReal_add (mul_nonneg hC (by linarith)) (mul_nonneg hC (by linarith))]
-      exact le_of_eq (congrArg _ (by ring))
+  -- Propagate both bounds along the same subdivision. Factoring out the
+  -- constants before adding avoids any sign assumption on the upper bound.
+  let R (a b : ℝ) := eVariationOn f (Icc a b) ∈ Icc
+    (ENNReal.ofReal c * ENNReal.ofReal (b - a)) (ENNReal.ofReal C * ENNReal.ofReal (b - a))
+  have bounds {a b : ℝ} (hab : a ≤ b) : R a b := by
+    refine local_to_global (R := R) ?_ ?_ hab
+    · intro a b d hab hbd h₁ h₂
+      unfold R
+      have hsplit := eVariationOn.Icc_add_Icc f hab hbd (mem_univ b)
+      simp only [univ_inter] at hsplit
+      rw [← hsplit, ← sub_add_sub_cancel' b a d,
+        ENNReal.ofReal_add (sub_nonneg.mpr hab) (sub_nonneg.mpr hbd), mul_add, mul_add]
+      exact ⟨add_le_add h₁.1 h₂.1, add_le_add h₁.2 h₂.2⟩
     · intro t
       obtain ⟨ε, hε, h⟩ := hcmp t
       obtain ⟨ε', hε', h'⟩ := hvar t
       refine ⟨min ε ε', lt_min hε hε', fun a b ha hb hab => ?_⟩
-      rw [h' a b (ha.trans_le (min_le_right _ _)) (hb.trans_le (min_le_right _ _)) hab]
-      exact (h a b (ha.trans_le (min_le_left _ _)) (hb.trans_le (min_le_left _ _)) hab).2
-  have hge : ∀ a b : ℝ, a ≤ b → ENNReal.ofReal (c * (b - a)) ≤ eVariationOn f (Icc a b) := by
-    intro a b hab
-    refine local_to_global (R := fun a b => ENNReal.ofReal (c * (b - a)) ≤ eVariationOn f (Icc a b))
-      ?_ ?_ hab
-    · intro a b d hab hbd h1 h2
-      rw [hsplit a b d hab hbd]
-      refine le_trans ?_ (add_le_add h1 h2)
-      rw [← ENNReal.ofReal_add (mul_nonneg hc.le (by linarith)) (mul_nonneg hc.le (by linarith))]
-      exact le_of_eq (congrArg _ (by ring))
-    · intro t
-      obtain ⟨ε, hε, h⟩ := hcmp t
-      obtain ⟨ε', hε', h'⟩ := hvar t
-      refine ⟨min ε ε', lt_min hε hε', fun a b ha hb hab => ?_⟩
-      rw [h' a b (ha.trans_le (min_le_right _ _)) (hb.trans_le (min_le_right _ _)) hab]
-      exact (h a b (ha.trans_le (min_le_left _ _)) (hb.trans_le (min_le_left _ _)) hab).1
-  have hfin : ∀ a b : ℝ, eVariationOn f (Icc a b) ≠ ⊤ := by
-    intro a b
+      unfold R
+      rw [h' a b (lt_min_iff.mp ha).2 (lt_min_iff.mp hb).2 hab,
+        ← ENNReal.ofReal_mul' (sub_nonneg.mpr hab), ← ENNReal.ofReal_mul' (sub_nonneg.mpr hab)]
+      exact h a b (lt_min_iff.mp ha).1 (lt_min_iff.mp hb).1 hab
+  have hfin (a b : ℝ) : eVariationOn f (Icc a b) ≠ ⊤ := by
     rcases le_total a b with hab | hab
-    · exact ((hle a b hab).trans_lt ENNReal.ofReal_lt_top).ne
-    · exact ((eVariationOn.subsingleton f (subsingleton_Icc_of_ge hab)).trans_lt
-        ENNReal.zero_lt_top).ne
-  -- arc length
-  let L : ℝ → ℝ := fun t => (eVariationOn f (Icc 0 t)).toReal - (eVariationOn f (Icc t 0)).toReal
-  have hL : ∀ a b, a ≤ b → L b - L a = (eVariationOn f (Icc a b)).toReal := by
-    have h0 : ∀ a b : ℝ, b ≤ a → (eVariationOn f (Icc a b)).toReal = 0 := fun a b hab => by
-      rw [eVariationOn.subsingleton f (subsingleton_Icc_of_ge hab)]; rfl
-    have hs : ∀ a b d : ℝ, a ≤ b → b ≤ d → (eVariationOn f (Icc a d)).toReal =
-        (eVariationOn f (Icc a b)).toReal + (eVariationOn f (Icc b d)).toReal := by
-      intro a b d hab hbd
-      rw [hsplit a b d hab hbd, ENNReal.toReal_add (hfin _ _) (hfin _ _)]
-    intro a b hab
-    simp only [L]
-    rcases le_total 0 a with ha | ha
-    · rw [hs 0 a b ha hab, h0 b 0 (ha.trans hab), h0 a 0 ha]; ring
-    · rcases le_total 0 b with hb | hb
-      · rw [hs a 0 b ha hb, h0 b 0 hb, h0 0 a ha]; ring
-      · rw [hs a b 0 hab hb, h0 0 b hb, h0 0 a ha]; ring
-  have hL1 : ∀ a b, a ≤ b → c * (b - a) ≤ L b - L a := by
-    intro a b hab
-    rw [hL a b hab, ← ENNReal.ofReal_le_iff_le_toReal (hfin a b)]
-    exact hge a b hab
-  have hL2 : ∀ a b, a ≤ b → L b - L a ≤ C * (b - a) := by
-    intro a b hab
-    rw [hL a b hab]
-    exact ENNReal.toReal_le_of_le_ofReal (mul_nonneg hC (by linarith)) (hle a b hab)
-  have hmono : StrictMono L := fun a b hab => by
-    have := hL1 a b hab.le
-    have : 0 < c * (b - a) := mul_pos hc (by linarith)
-    linarith
+    · exact ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top)
+        (bounds hab).2
+    · exact BoundedVariationOn.of_subsingleton (subsingleton_Icc_of_ge hab)
+  -- Signed arc length handles intervals on either side of the origin.
+  have hbv : LocallyBoundedVariationOn f univ := fun a b _ _ => by
+    rw [univ_inter]; exact hfin a b
+  let L := variationOnFromTo f univ 0
+  have hL (a b : ℝ) (hab : a ≤ b) : L b - L a = (eVariationOn f (Icc a b)).toReal := by
+    unfold L
+    rw [variationOnFromTo.sub_right hbv (mem_univ _) (mem_univ _) (mem_univ _),
+      variationOnFromTo.eq_of_le _ _ hab, univ_inter]
+  have hL1 (a b : ℝ) (hab : a ≤ b) : c * (b - a) ≤ L b - L a := by
+    rw [hL a b hab, ← ENNReal.ofReal_le_iff_le_toReal (hfin a b), ENNReal.ofReal_mul hc.le]
+    exact (bounds hab).1
+  have hmono : StrictMono L := fun a b hab =>
+    sub_pos.mp ((mul_pos hc (sub_pos.mpr hab)).trans_le (hL1 a b hab.le))
   have hcont : Continuous L := by
-    refine (LipschitzWith.of_dist_le_mul (K := ⟨C, hC⟩) fun a b => ?_).continuous
-    rw [Real.dist_eq, Real.dist_eq]
-    change _ ≤ C * _
-    rcases le_total a b with hab | hab
-    · have h1 := hL2 a b hab
-      rw [abs_sub_comm, abs_of_nonneg (by linarith [hmono.monotone hab]), abs_sub_comm a b,
-        abs_of_nonneg (by linarith)]
-      exact h1
-    · have h1 := hL2 b a hab
-      rw [abs_of_nonneg (by linarith [hmono.monotone hab]), abs_of_nonneg (by linarith)]
-      exact h1
-  have hL0 : L 0 = 0 := by simp [L]
+    refine (LipschitzWith.of_le_add_mul (ENNReal.ofReal C).toNNReal fun a b => ?_).continuous
+    rcases le_total a b with hab | hba
+    · exact (hmono.monotone hab).trans (le_add_of_nonneg_right (by positivity))
+    rw [← sub_le_iff_le_add', hL b a hba, Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hba)]
+    have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top)
+      (bounds hba).2
+    rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (sub_nonneg.mpr hba)] at h
+    exact h
+  have hL0 : L 0 = 0 := variationOnFromTo.self _ _ _
   have hsurj : Function.Surjective L := by
     refine hcont.surjective ?_ ?_
     · refine tendsto_atTop_mono' _ (f₁ := fun t => c * t) ?_ (tendsto_id.const_mul_atTop hc)
@@ -2687,20 +2623,9 @@ private theorem exists_unit_speed {X : Type*} [PseudoEMetricSpace X] (f : ℝ �
   have he : ∀ t, L (e.symm t) = t := fun t => e.apply_symm_apply t
   refine ⟨e.symm, fun t => ?_⟩
   obtain ⟨ε, hε, h⟩ := hvar (e.symm t)
-  refine ⟨c * ε, by positivity, fun t₁ t₂ h₁ h₂ h₁₂ => ?_⟩
-  have hnear : ∀ s, |s - t| < c * ε → |e.symm s - e.symm t| < ε := by
-    intro s hs
-    have h5 : c * |e.symm s - e.symm t| ≤ |s - t| := by
-      rcases le_total (e.symm s) (e.symm t) with hst | hst
-      · have := hL1 _ _ hst
-        rw [he, he] at this
-        rw [abs_sub_comm, abs_of_nonneg (by linarith), abs_sub_comm s t]
-        exact this.trans (le_abs_self _)
-      · have := hL1 _ _ hst
-        rw [he, he] at this
-        rw [abs_of_nonneg (by linarith)]
-        exact this.trans (le_abs_self _)
-    exact lt_of_mul_lt_mul_left (h5.trans_lt hs) hc.le
+  obtain ⟨δ, hδ, hnear⟩ := Metric.continuous_iff.mp e.symm.continuous t ε hε
+  simp only [Real.dist_eq] at hnear
+  refine ⟨δ, hδ, fun t₁ t₂ h₁ h₂ h₁₂ => ?_⟩
   have h12 : e.symm t₁ ≤ e.symm t₂ := e.symm.monotone h₁₂
   rw [← h _ _ (hnear _ h₁) (hnear _ h₂) h12, ← ENNReal.ofReal_toReal (hfin _ _), ← hL _ _ h12,
     he, he]
@@ -3484,12 +3409,12 @@ private theorem local_add (p : Surf) : ∃ V ∈ 𝓝 p, ∃ ε : ℝ≥0∞, 0 
       norm_num at this
     obtain ⟨e, V, hV, ε, hε, hlo, hup, hinj⟩ := local_near (ann_disc hp) hp0
     refine ⟨V, hV, ε, hε, fun x hx y hy z hz hxy hyz hxz hadd => ?_⟩
-    refine le_antisymm (fedist_triangle F2 F2_rev x y z) ?_
+    refine le_antisymm ((finSpace F2 F2_rev).edist_triangle x y z) ?_
     by_cases hd0 : psi e z - psi e x = 0
     · -- the endpoints agree
       have hzx : x = z := hinj x hx z hz (sub_eq_zero.mp hd0).symm
-      rw [hzx, fedist_self F1 F1_rev] at hadd
-      have h1 := add_eq_zero.mp hadd.symm
+      rw [hzx] at hadd
+      have h1 := add_eq_zero.mp (hadd.symm.trans ((finSpace F1 F1_rev).edist_self z))
       have h2 := d2_le z y
       have h3 := d2_le y z
       rw [h1.1, mul_zero] at h2
@@ -3577,7 +3502,9 @@ private theorem geod : GeodesicsAreGeodesics F1 F2 := by
       rcases le_total t s with hts | hts
       · rw [hg t trivial s trivial ht0 hs1 hts, hcof]
         exact (hsmall _ (by linarith)).trans_le (min_le_right _ _)
-      · rw [fedist_comm F1 F1_rev, hg s trivial t trivial hs1 ht0 hts, hcof]
+      · have hcomm : F1.edist (γ t) (γ s) = F1.edist (γ s) (γ t) :=
+          (finSpace F1 F1_rev).edist_comm _ _
+        rw [hcomm, hg s trivial t trivial hs1 ht0 hts, hcof]
         exact (hsmall _ (by linarith)).trans_le (min_le_right _ _)
     refine ⟨min δ (η / 2), lt_min hδ (by positivity), fun s₁ s₂ s₃ h₁ h₃ h₁₂ h₂₃ => ?_⟩
     have a1 := abs_lt.mp h₁
