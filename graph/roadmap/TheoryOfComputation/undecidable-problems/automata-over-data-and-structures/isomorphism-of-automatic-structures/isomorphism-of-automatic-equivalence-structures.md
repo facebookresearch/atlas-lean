@@ -6,6 +6,8 @@ Whether two automatic presentations describe isomorphic equivalence structures i
 
 The construction turns an equivalence structure into a tree of height $2$ (a root, one child per class, and the elements of each class below it), so the isomorphism problem for automatic trees of height at most $2$ is $\Pi^0_1$-hard as well (Corollary 6).
 
+For trees of height at most $2$, the [bounded-height classification](automatic-tree-isomorphism-is-pi-2n-3-complete.md) gives the matching upper bound. It also covers every greater fixed height.
+
 ## Depends on
 
 - [Automatic structure](automatic-structure.md)
