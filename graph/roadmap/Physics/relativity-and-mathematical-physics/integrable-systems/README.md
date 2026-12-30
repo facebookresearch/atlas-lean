@@ -6,6 +6,7 @@ Lax pairs and isospectral flows, the Korteweg–de Vries bi-Hamiltonian hierarch
 - [KdV Lax pair and Magri bi-Hamiltonian hierarchy](kdv-lax-pair-and-gardner-bi-hamiltonian-structure.md)
 - [Jost solutions and scattering data for 1D Schrödinger operators](jost-solutions-and-scattering-data-for-1d-schrodinger.md)
 - [Translating a reflectionless well changes its norming constant but not its scattering coefficients](translation-of-a-reflectionless-well-and-its-norming-data.md)
+- [A nonzero combination of two opposite plane waves plus a vanishing term neither tends to zero nor is square-integrable on a half-line](nonzero-plane-wave-combinations-do-not-decay-on-a-half-line.md)
 - [Gel'fand–Levitan–Marchenko inverse scattering theorem](gelfand-levitan-marchenko-integral-equation.md)
 - [Inverse scattering transform and N-soliton solutions of KdV](inverse-scattering-transform-and-n-soliton-kdv.md)
 - [Classical r-matrix and Sklyanin Poisson brackets](classical-r-matrix-and-sklyanin-poisson-bracket.md)
