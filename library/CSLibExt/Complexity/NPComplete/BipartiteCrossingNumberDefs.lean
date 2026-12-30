@@ -15,7 +15,8 @@ public import CSLibExt.Complexity.NPComplete.OneSidedCrossingMinimizationMemNP
 
 The two layers may both be reordered. Unlike ONE-SIDED CROSSING MINIMIZATION, this problem
 allows parallel edges: each copy participates separately in the crossing count. These definitions
-are shared by the membership proof and the reduction statement in `BipartiteCrossingNumberWanted`.
+are shared by the membership proof `BipartiteCrossingNumberMemNP` and the reduction from SAT
+`BipartiteCrossingNumberSatDecPolyManyOneRedBipartiteCrossingNumber`.
 -/
 
 @[expose] public section
