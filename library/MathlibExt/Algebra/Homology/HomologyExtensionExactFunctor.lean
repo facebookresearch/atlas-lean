@@ -77,15 +77,6 @@ private theorem connecting_mapFunctor_square (hS : S.ShortExact) (F : C ⥤ D)
   rw [h₁, h₃] at h
   exact h.symm
 
-private theorem inverse_homology_naturality (F : C ⥤ D)
-    [F.PreservesZeroMorphisms] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-    {K L : HomologicalComplex C c} (φ : K ⟶ L) (i : ι) :
-    F.map (HomologicalComplex.homologyMap φ i) ≫
-        ((HomologicalComplex.mapHomologyFunctorIso i F).app L).inv =
-      ((HomologicalComplex.mapHomologyFunctorIso i F).app K).inv ≫
-        HomologicalComplex.homologyMap ((F.mapHomologicalComplex c).map φ) i :=
-  (HomologicalComplex.mapHomologyFunctorIso i F).inv.naturality φ
-
 /-- Let C,D be abelian, S a short exact sequence of c-complexes in C and i→j
 a shape arrow. Let F:C→D preserve zero morphisms, finite limits and finite
 colimits, and write S_F=S.map(F.mapHomologicalComplex c). The isomorphism
@@ -208,9 +199,6 @@ private theorem homologyExtensionMapFunctor_left_square (hS : S.ShortExact) (F :
     hT.homologyExtensionSequence_π_f k i j hki hij
   have hπF : q ≫ F.map fS = F.map (HomologicalComplex.homologyMap S.f i) :=
     (F.map_comp _ _).symm.trans (congrArg F.map hπS)
-  have hN : F.map (HomologicalComplex.homologyMap S.f i) ≫ e₂.inv =
-      e₁.inv ≫ HomologicalComplex.homologyMap T.f i :=
-    inverse_homology_naturality F S.f i
   change eL.hom ≫ fT = F.map fS ≫ e₂.inv
   apply (@cancel_epi D _ _ _ _ q hq _ _).1
   calc
@@ -220,7 +208,8 @@ private theorem homologyExtensionMapFunctor_left_square (hS : S.ShortExact) (F :
     _ = e₁.inv ≫ (cokernel.π (hT.δ k i hki) ≫ fT) := Category.assoc _ _ _
     _ = e₁.inv ≫ HomologicalComplex.homologyMap T.f i :=
       congrArg (fun f : T.X₁.homology i ⟶ T.X₂.homology i => e₁.inv ≫ f) hπT
-    _ = F.map (HomologicalComplex.homologyMap S.f i) ≫ e₂.inv := hN.symm
+    _ = F.map (HomologicalComplex.homologyMap S.f i) ≫ e₂.inv :=
+      ((HomologicalComplex.mapHomologyFunctorIso i F).inv.naturality S.f).symm
     _ = (q ≫ F.map fS) ≫ e₂.inv :=
       congrArg (fun f : F.obj (S.X₁.homology i) ⟶ F.obj (S.X₂.homology i) =>
         f ≫ e₂.inv) hπF.symm
@@ -260,16 +249,14 @@ private theorem homologyExtensionMapFunctor_right_square (hS : S.ShortExact) (F 
   have hgF : F.map gS ≫ F.map (kernel.ι (hS.δ i j hij)) =
       F.map (HomologicalComplex.homologyMap S.g i) :=
     (F.map_comp _ _).symm.trans (congrArg F.map hgS)
-  have hN : F.map (HomologicalComplex.homologyMap S.g i) ≫ e₃.inv =
-      e₂.inv ≫ HomologicalComplex.homologyMap T.g i :=
-    inverse_homology_naturality F S.g i
   change e₂.inv ≫ gT = F.map gS ≫ eR.hom
   apply (@cancel_mono D _ _ _ _ r hr _ _).1
   calc
     (e₂.inv ≫ gT) ≫ r = e₂.inv ≫ (gT ≫ r) := Category.assoc _ _ _
     _ = e₂.inv ≫ HomologicalComplex.homologyMap T.g i :=
       congrArg (fun f : T.X₂.homology i ⟶ T.X₃.homology i => e₂.inv ≫ f) hgT
-    _ = F.map (HomologicalComplex.homologyMap S.g i) ≫ e₃.inv := hN.symm
+    _ = F.map (HomologicalComplex.homologyMap S.g i) ≫ e₃.inv :=
+      ((HomologicalComplex.mapHomologyFunctorIso i F).inv.naturality S.g).symm
     _ = (F.map gS ≫ F.map (kernel.ι (hS.δ i j hij))) ≫ e₃.inv :=
       congrArg (fun f : F.obj (S.X₂.homology i) ⟶ F.obj (S.X₃.homology i) =>
         f ≫ e₃.inv) hgF.symm
