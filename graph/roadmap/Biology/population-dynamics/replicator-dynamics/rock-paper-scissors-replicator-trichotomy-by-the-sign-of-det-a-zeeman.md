@@ -11,13 +11,29 @@ there is a unique rest point $z$ in the interior of $S_3$, which is also the uni
 - [Solution of the replicator equation](is-solution.md)
 - [Rest point of the replicator equation](is-rest-point.md)
 - [Symmetric Nash equilibrium of a matrix game](../stability-of-evolutionarily-stable-states/is-nash.md)
+- [Rock–paper–scissors matrix](../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/rock-paper-scissors/rps-matrix.md)
+- [Interior of the simplex](../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/rock-paper-scissors/in-interior.md)
+- [Boundary of the simplex](../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/rock-paper-scissors/in-boundary.md): the heteroclinic cycle.
+- [Is Asymptotically Stable](../stability-of-boundary-evolutionarily-stable-stra/is-asymptotically-stable.md)
+- [Limits along a time filter](../../../Dynamics/topological-symbolic-dynamics/actions-orbits-and-limit-sets/omega-limit-sets/limits-along-a-time-filter.md): the $\omega$-limit of an orbit.
 
-## Expansion
+## Proof depends on
 
-1. The replicator equation on $S_3$ and the interior rest point.
-2. The function $V(x) = \sum_i z_i \ln x_i$ with $\dot V = z\cdot Ax - x\cdot Ax$, and the relation of its sign to $\det A$.
-3. The three cases: convergence of every interior trajectory to $z$, a family of closed orbits, and attraction to the heteroclinic cycle.
-4. The equivalence of the four conditions, and the expansion $\det A = b_1b_2b_3 - a_1a_2a_3$.
+- [Unique interior rest point](../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/rock-paper-scissors/exists-unique-interior-rest-point.md)
+- [Payoff at the rock–paper–scissors rest point](../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/rock-paper-scissors/payoff-of-is-rest-point.md)
+- [Rest points equalize fitness on their support](is-rest-point-iff-eq-mean-fitness-on-sup.md)
+- [Pure-reply criterion for symmetric Nash equilibrium](../folk-theorem-of-evolutionary-game-theory/is-nash-iff-forall-pure-payoff-le.md)
+- [Zeeman's equivalences](../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/rock-paper-scissors/zeeman-tfae.md)
+- [Global attraction in the rock–paper–scissors game when `det A > 0`](../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/rock-paper-scissors/tendsto-of-det-pos.md)
+- [No convergence to the rock–paper–scissors rest point when `det A ≤ 0`](../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/rock-paper-scissors/not-tendsto-of-det-nonpos.md)
+- [Global forward existence for matrix games](../stability-of-evolutionarily-stable-states/exists-is-solution-mul-vec.md)
+- [Present strategies stay present](pos-of-pos.md)
+- [Invariance of the faces of the simplex](eq-zero-of-eq-zero.md)
+- [Invariance of the simplex (Hofbauer–Sigmund 1998, §7.1)](mem-simplex.md)
+- [Reweighted relative entropy of the rock–paper–scissors game](../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/rock-paper-scissors/lyapunov-function.md)
+- [Rate of change of the rock–paper–scissors reweighted relative entropy](../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/rock-paper-scissors/has-deriv-at-lyapunov-function.md)
+- [Closed orbits when `det A = 0`](../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/rock-paper-scissors/periodic-of-det-eq-zero.md)
+- [Convergence to the heteroclinic cycle when `det A < 0`](../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/rock-paper-scissors/omega-limit-heteroclinic-of-det-neg.md)
 
 ## Sources
 
