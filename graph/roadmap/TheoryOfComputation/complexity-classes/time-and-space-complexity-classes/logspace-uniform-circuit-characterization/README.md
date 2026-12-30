@@ -19,6 +19,7 @@ logarithmic space; the snapshot construction already gives such an order.
 
 - [Logspace-uniform Boolean circuits characterize textbook polynomial time](logspace-uniform-circuits-characterize-p.md)
 - [Boolean circuits in the adjacency-matrix representation](matrix-encoded-boolean-circuit.md)
+- [Fixing inputs of a Boolean circuit to constants](fixing-inputs-of-a-boolean-circuit.md)
 - [Adjacency-matrix logspace uniformity](matrix-uniform-circuit-family.md)
 - [Polynomial time in the textbook multitape model](textbook-multitape-polynomial-time.md)
 - [A logarithmic-space head schedule for quadratic oblivious simulation](logspace-head-schedule.md)

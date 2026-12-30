@@ -10,6 +10,7 @@
 - [Decoding function of a bitstring encoding](bit-decode.md)
 - [Decoding inverts bitstring encoding](bit-decode-bit-encode.md)
 - [Self-delimiting form of a bitstring](delimit.md)
+- [The canonical encoding of a pair of bitstrings](canonical-encoding-of-a-pair-of-bitstrings.md)
 - [Parsing one self-delimiting block](undelimit.md)
 - [Bounded parsing of self-delimiting blocks](undelimit-blocks-aux.md)
 - [Parsing a list of booleans into self-delimiting blocks](undelimit-blocks.md)

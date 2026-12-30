@@ -13,14 +13,14 @@ Moreover, for every polynomial $p$ with natural-number coefficients there is a p
 
 ## Proof depends on
 
-- [Logspace-uniform Boolean circuits characterize textbook polynomial time](../time-and-space-complexity-classes/logspace-uniform-circuit-characterization/logspace-uniform-circuits-characterize-p.md)
+- [Logspace-uniform Boolean circuits characterize textbook polynomial time](../time-and-space-complexity-classes/logspace-uniform-circuit-characterization/logspace-uniform-circuits-characterize-p.md), for circuits of polynomial size
+- [Textbook multitape machines simulate multi-stack machines with linear overhead](multi-stack-machines-run-on-textbook-multitape-machines.md)
+- [The canonical encoding of a pair of bitstrings](../the-classes-p-np-and-conp/canonical-encoding-of-a-pair-of-bitstrings.md), for the words that are not encodings of pairs and for the positions of the bits of $r$
+- [Fixing inputs of a Boolean circuit to constants](../time-and-space-complexity-classes/logspace-uniform-circuit-characterization/fixing-inputs-of-a-boolean-circuit.md), for the bits of $x$
 
 ## Expansion
 
-This page becomes ready once:
-
-- A polynomial-overhead simulation of a finite multi-stack machine, started with the canonical encoding of its input on its input stack, by a deterministic textbook multitape machine that reads the same word on its read-only input tape and writes the decision as a single output bit (proof prerequisite; not yet stated)
-- Fixing some inputs of a Boolean circuit to constants does not increase its size, so the circuit for the encoded pairs restricts to one in the bits of $r$ alone (proof prerequisite; not yet stated)
+The steps of the proof have pages, listed above. It remains to look for a published statement for this pair of models, or to state the result in Lean once the textbook model is there.
 
 ## Sources
 
