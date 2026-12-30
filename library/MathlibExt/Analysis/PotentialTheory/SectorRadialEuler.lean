@@ -26,10 +26,6 @@ open Set
 
 namespace SectorMode
 
-private theorem power_step {r : ℝ} (hr : 0 < r) (p : ℝ) :
-    r ^ (p - 1) * r = r ^ p := by
-  rw [← Real.rpow_add_one hr.ne', sub_add_cancel]
-
 private theorem first_integral {I : Set ℝ} (hI : IsOpen I) (hc : IsConnected I)
     (hp : I ⊆ Ioi 0) {R : ℝ → ℝ} (hR : DifferentiableOn ℝ R I)
     (hdR : DifferentiableOn ℝ (deriv R) I) (p : ℝ)
@@ -44,18 +40,13 @@ private theorem first_integral {I : Set ℝ} (hI : IsOpen I) (hc : IsConnected I
     have h := hpow.fun_mul (((hasDerivAt_id' r).fun_mul h₂).fun_sub (h₁.const_mul p))
     have hz : p * r ^ (p - 1) * (r * deriv R r - p * R r) +
         r ^ p * (1 * deriv R r + r * deriv (deriv R) r - p * deriv R r) = 0 := by
-      rw [← power_step hr₀ p]
+      rw [← (eq_div_iff hr₀.ne').mp (Real.rpow_sub_one hr₀.ne' p)]
       linear_combination r ^ (p - 1) * he r hr
     rw [hz] at h
     exact h
   exact hI.exists_is_const_of_deriv_eq_zero hc.isPreconnected
     (fun r hr => (hF r hr).differentiableAt.differentiableWithinAt)
     (fun ⦃r⦄ hr => (hF r hr).deriv)
-
-private theorem power_deriv {r : ℝ} (hr : 0 < r) (A p : ℝ) :
-    HasDerivAt (fun x : ℝ => A * x ^ p) (A * p * r ^ (p - 1)) r := by
-  rw [mul_assoc A p]
-  exact (Real.hasDerivAt_rpow_const (p := p) (Or.inl hr.ne')).const_mul A
 
 /-- **Radial powers for a sector mode.** Fix a positive opening angle `α` and a
 positive integer `n`. Put `ν = nπ/α`. On any nonempty open interval `I` of positive
@@ -89,18 +80,21 @@ public theorem radial_euler_iff {α : ℝ} (hα : 0 < α) {n : ℕ} (hn : 0 < n)
     have heq : I.EqOn R (fun x => A * x ^ ν + B * x ^ (-ν)) := by
       intro x hx
       exact h x hx
+    have dPow {x : ℝ} (hx : x ∈ I) (p : ℝ) :=
+      Real.hasDerivAt_rpow_const (p := p) (Or.inl (show 0 < x from hp hx).ne')
     have hd : I.EqOn (deriv R) (fun x =>
         A * ν * x ^ (ν - 1) + B * (-ν) * x ^ (-ν - 1)) := by
       intro x hx
       rw [heq.deriv hI hx]
-      exact ((power_deriv (hp hx) A ν).fun_add (power_deriv (hp hx) B (-ν))).deriv
+      simpa only [mul_assoc] using
+        (((dPow hx ν).const_mul A).fun_add ((dPow hx (-ν)).const_mul B)).deriv
     have hr₀ : 0 < r := hp hr
     have h₁ : deriv R r = A * ν * r ^ (ν - 1) + B * (-ν) * r ^ (-ν - 1) := hd hr
-    have h₂ := (power_deriv hr₀ (A * ν) (ν - 1)).fun_add
-      (power_deriv hr₀ (B * (-ν)) (-ν - 1))
+    have h₂ := ((dPow hr (ν - 1)).const_mul (A * ν)).fun_add
+      ((dPow hr (-ν - 1)).const_mul (B * (-ν)))
     rw [hd.deriv hI hr, h₂.deriv, h₁, h r hr]
-    rw [← power_step hr₀ ν, ← power_step hr₀ (-ν),
-      ← power_step hr₀ (ν - 1), ← power_step hr₀ (-ν - 1)]
+    simp only [Real.rpow_sub_one hr₀.ne']
+    field_simp
     ring
 
 end SectorMode
