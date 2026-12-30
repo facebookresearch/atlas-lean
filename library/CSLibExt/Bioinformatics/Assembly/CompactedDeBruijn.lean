@@ -853,6 +853,15 @@ theorem IsOffsetWalk.isWalk {Ps : List (List (List α))} {a b : ℕ} (h : IsOffs
     exact (isUnitig_of_mem (h.2.1 P hP)).1.mem hwP
   · exact ((flatten_isChain h.2.1 h.2.2.1).drop a).take _
 
+private theorem IsOffsetWalk.change_start {P : List (List α)} {Ps : List (List (List α))}
+    {a b c : ℕ} (h : IsOffsetWalk K (P :: Ps) a b) (hc : c < P.length)
+    (hlen : c + b < (P :: Ps).flatten.length) : IsOffsetWalk K (P :: Ps) c b := by
+  refine ⟨h.1, h.2.1, h.2.2.1, by simpa using hc, h.2.2.2.2.1, ?_⟩
+  intro h1
+  have : Ps = [] := by simpa using h1
+  subst Ps
+  simpa using hlen
+
 -- Every walk of the de Bruijn graph is a walk of the compacted graph read at `k`-mer resolution.
 theorem exists_offsetWalk : ∀ (W : List (List α)), IsWalk K W →
     ∃ Ps a b, IsOffsetWalk K Ps a b ∧ reading Ps a b = W
@@ -860,16 +869,8 @@ theorem exists_offsetWalk : ∀ (W : List (List α)), IsWalk K W →
   | [w], hW => by
     obtain ⟨P, hP, hwP⟩ := exists_compactedVertex (hW.2.1 w (List.mem_singleton_self w))
     obtain ⟨i, hi, hiw⟩ := List.getElem_of_mem hwP
-    refine ⟨[P], i, P.length - 1 - i, ⟨List.cons_ne_nil _ _, by simpa using hP,
-      List.isChain_singleton _, fun Q hQ => ?_, fun Q hQ => ?_, fun _ Q hQ => ?_⟩, ?_⟩
-    · simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hQ
-      subst hQ
-      exact hi
-    · simp only [List.getLast?_singleton, Option.mem_def, Option.some.injEq] at hQ
-      subst hQ
-      omega
-    · simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hQ
-      subst hQ
+    refine ⟨[P], i, P.length - 1 - i, ?_, ?_⟩
+    · simp [IsOffsetWalk, hP, hi]
       omega
     · have hF : [P].flatten.length = P.length := by simp
       rw [reading_eq_cons (by omega)]
@@ -878,11 +879,10 @@ theorem exists_offsetWalk : ∀ (W : List (List α)), IsWalk K W →
         omega
       rw [hnil, flatten_getElem_of_lt hi, hiw]
   | w :: t :: T, hW => by
-    have hT : IsWalk K (t :: T) :=
-      ⟨List.cons_ne_nil _ _, fun x hx => hW.2.1 x (List.mem_cons_of_mem w hx),
-        List.isChain_of_isChain_cons hW.2.2⟩
-    have hwt : deBruijnAdj K w t := (List.isChain_cons_cons.1 hW.2.2).1
-    obtain ⟨Ps, a, b, hX, hread⟩ := exists_offsetWalk (t :: T) hT
+    obtain ⟨hw, hmem⟩ := List.forall_mem_cons.1 hW.2.1
+    obtain ⟨hwt, hchain⟩ := List.isChain_cons_cons.1 hW.2.2
+    obtain ⟨Ps, a, b, hX, hread⟩ :=
+      exists_offsetWalk (t :: T) ⟨List.cons_ne_nil _ _, hmem, hchain⟩
     have hlt := hX.lt_length
     obtain ⟨P, Ps', rfl⟩ := List.exists_cons_of_ne_nil hX.1
     have hPv : P ∈ compactedVertices K := hX.2.1 P (List.mem_cons_self ..)
@@ -893,7 +893,7 @@ theorem exists_offsetWalk : ∀ (W : List (List α)), IsWalk K W →
     rcases Nat.eq_zero_or_pos a with ha0 | ha0
     · -- `w` ends the vertex before `P`
       subst ha0
-      obtain ⟨Q, hQ, hwQ⟩ := exists_compactedVertex (hW.2.1 w (List.mem_cons_self ..))
+      obtain ⟨Q, hQ, hwQ⟩ := exists_compactedVertex hw
       obtain ⟨i, hi, hiw⟩ := List.getElem_of_mem hwQ
       have hiL : i = Q.length - 1 := by
         by_contra hne
@@ -910,49 +910,28 @@ theorem exists_offsetWalk : ∀ (W : List (List α)), IsWalk K W →
         refine ⟨hQ, hPv, w, ?_, P[0], head?_eq_getElem ha, ht ▸ hwt⟩
         rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega), hiw]
         rfl
-      refine ⟨Q :: P :: Ps', Q.length - 1, b, ⟨List.cons_ne_nil _ _, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
-      · intro R hR
-        rcases List.mem_cons.1 hR with rfl | hR
-        · exact hQ
-        · exact hX.2.1 R hR
-      · exact List.isChain_cons_cons.2 ⟨hQP, hX.2.2.1⟩
-      · intro R hR
-        simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hR
-        subst hR
-        omega
-      · intro R hR
-        rw [List.getLast?_cons_cons] at hR
-        exact hX.2.2.2.2.1 R hR
-      · intro h
-        simp at h
-      · have hlt' : Q.length - 1 + b < (Q :: P :: Ps').flatten.length := by
-          rw [List.flatten_cons, List.length_append]
-          omega
-        rw [reading_eq_cons hlt', flatten_getElem_of_lt (by omega),
-          show Q.length - 1 + 1 = Q.length by omega, reading_cons_length, hread, hiw]
+      have hnew : IsOffsetWalk K (Q :: P :: Ps') (Q.length - 1) b := by
+        refine ⟨List.cons_ne_nil _ _, List.forall_mem_cons.2 ⟨hQ, hX.2.1⟩,
+          List.isChain_cons_cons.2 ⟨hQP, hX.2.2.1⟩, by simpa using hi, ?_, by simp⟩
+        rw [List.getLast?_cons_cons]
+        exact hX.2.2.2.2.1
+      refine ⟨_, _, _, hnew, ?_⟩
+      rw [reading_eq_cons hnew.lt_length, flatten_getElem_of_lt hi,
+        show Q.length - 1 + 1 = Q.length by omega, reading_cons_length, hread, hiw]
     · -- `w` precedes `t` inside `P`
       have hf := (isUnitig_of_mem hPv).1.forced (a - 1) (by omega)
       simp only [show a - 1 + 1 = a by omega] at hf
       have e := eq_of_forced_of_adj' hf (ht ▸ hwt)
-      refine ⟨P :: Ps', a - 1, b, ⟨hX.1, hX.2.1, hX.2.2.1, fun R hR => ?_, hX.2.2.2.2.1,
-        fun h1 R hR => ?_⟩, ?_⟩
-      · simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hR
-        subst hR
-        omega
-      · have := hX.2.2.2.2.2 h1 R hR
-        omega
-      · rw [reading_eq_cons (by omega), show a - 1 + 1 = a by omega, hread,
-          flatten_getElem_of_lt (by omega), e]
+      have hnew := hX.change_start (c := a - 1) (by omega) (by omega)
+      refine ⟨_, _, _, hnew, ?_⟩
+      rw [reading_eq_cons hnew.lt_length, show a - 1 + 1 = a by omega, hread,
+        flatten_getElem_of_lt (by omega), e]
 
 -- A walk of the de Bruijn graph is read from only one walk of the compacted graph with offsets.
 theorem offsetWalk_unique : ∀ (W : List (List α)) (Ps Qs : List (List (List α))) (a b c d : ℕ),
     IsOffsetWalk K Ps a b → IsOffsetWalk K Qs c d → reading Ps a b = W → reading Qs c d = W →
     Ps = Qs ∧ a = c ∧ b = d
-  | [], Ps, _, a, b, _, _, hX, _, h1, _ => by
-    have := congrArg List.length h1
-    rw [length_reading, List.length_nil] at this
-    have := hX.lt_length
-    omega
+  | [], _, _, _, _, _, _, hX, _, h1, _ => absurd h1 hX.isWalk.1
   | w :: T, Ps, Qs, a, b, c, d, hX, hY, h1, h2 => by
     have hltX := hX.lt_length
     have hltY := hY.lt_length
@@ -973,11 +952,12 @@ theorem offsetWalk_unique : ∀ (W : List (List α)) (Ps Qs : List (List (List �
       (List.Nodup.getElem_inj_iff (isUnitig_of_mem hPv).1.nodup).1 (hwa.trans hwc.symm)
     subst hac
     -- the tail of a walk with valid offsets is again one, or empty
+    have l1 := congrArg List.length hT1
+    have l2 := congrArg List.length hT2
+    rw [length_reading] at l1 l2
     by_cases hTne : T = []
     · subst hTne
-      have l1 := congrArg List.length hT1
-      have l2 := congrArg List.length hT2
-      rw [length_reading, List.length_nil] at l1 l2
+      rw [List.length_nil] at l1 l2
       have hPs' : Ps' = [] := by
         by_contra hne
         have := length_add_lt_length_flatten hne hX.2.2.2.2.1
@@ -989,62 +969,31 @@ theorem offsetWalk_unique : ∀ (W : List (List α)) (Ps Qs : List (List (List �
       subst hPs' hQs'
       exact ⟨rfl, rfl, by omega⟩
     · have hTlen : 0 < T.length := List.length_pos_iff.2 hTne
-      have l1 := congrArg List.length hT1
-      have l2 := congrArg List.length hT2
-      rw [length_reading] at l1 l2
       rcases Nat.lt_or_ge (a + 1) P.length with hlt | hge
-      · have hX' : IsOffsetWalk K (P :: Ps') (a + 1) b := by
-          refine ⟨hX.1, hX.2.1, hX.2.2.1, fun R hR => ?_, hX.2.2.2.2.1, fun h1 R hR => ?_⟩
-          · simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hR
-            subst hR
-            exact hlt
-          · simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hR
-            subst hR
-            have : Ps' = [] := by simpa using h1
-            subst this
-            simp only [List.flatten_cons, List.flatten_nil, List.append_nil] at l1
-            omega
-        have hY' : IsOffsetWalk K (P :: Qs') (a + 1) d := by
-          refine ⟨hY.1, hY.2.1, hY.2.2.1, fun R hR => ?_, hY.2.2.2.2.1, fun h1 R hR => ?_⟩
-          · simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hR
-            subst hR
-            exact hlt
-          · simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hR
-            subst hR
-            have : Qs' = [] := by simpa using h1
-            subst this
-            simp only [List.flatten_cons, List.flatten_nil, List.append_nil] at l2
-            omega
-        obtain ⟨e1, -, e3⟩ := offsetWalk_unique T _ _ _ _ _ _ hX' hY' hT1 hT2
+      · obtain ⟨e1, -, e3⟩ := offsetWalk_unique T _ _ _ _ _ _
+          (hX.change_start hlt (by omega)) (hY.change_start hlt (by omega)) hT1 hT2
         exact ⟨e1, rfl, e3⟩
       · have haL : a + 1 = P.length := by omega
-        have tail_valid : ∀ (Rs : List (List (List α))) (e : ℕ), IsOffsetWalk K (P :: Rs) a e →
-            (reading (P :: Rs) (a + 1) e).length = T.length → IsOffsetWalk K Rs 0 e := by
-          intro Rs e hR hlen
-          have hne : Rs ≠ [] := by
-            intro h0
-            subst h0
-            rw [length_reading] at hlen
-            simp only [List.flatten_cons, List.flatten_nil, List.append_nil] at hlen
-            omega
-          obtain ⟨y, ys, rfl⟩ := List.exists_cons_of_ne_nil hne
-          have hyv : y ∈ compactedVertices K := hR.2.1 y (by simp)
-          refine ⟨List.cons_ne_nil _ _, fun R hR' => hR.2.1 R (List.mem_cons_of_mem _ hR'),
-            List.isChain_of_isChain_cons hR.2.2.1, fun R hR' => ?_, fun R hR' => ?_,
-            fun h1 R hR' => ?_⟩
-          · simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hR'
-            subst hR'
-            exact List.length_pos_iff.2 (isUnitig_of_mem hyv).1.ne_nil
-          · exact hR.2.2.2.2.1 R (by rw [List.getLast?_cons_cons]; exact hR')
-          · simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hR'
-            subst hR'
-            have : ys = [] := by simpa using h1
-            subst this
-            simpa using hR.2.2.2.2.1 y (by simp)
-        have hX' := tail_valid Ps' b hX (by rw [hT1])
-        have hY' := tail_valid Qs' d hY (by rw [hT2])
         rw [haL, reading_cons_length] at hT1 hT2
-        obtain ⟨e1, -, e3⟩ := offsetWalk_unique T _ _ _ _ _ _ hX' hY' hT1 hT2
+        have tail_valid {Rs : List (List (List α))} {e : ℕ} (hR : IsOffsetWalk K (P :: Rs) a e)
+            (hread : reading Rs 0 e = T) : IsOffsetWalk K Rs 0 e := by
+          have hne : Rs ≠ [] := by
+            rintro rfl
+            apply hTne
+            simpa [reading] using hread.symm
+          obtain ⟨y, ys, rfl⟩ := List.exists_cons_of_ne_nil hne
+          have hmem := (List.forall_mem_cons.1 hR.2.1).2
+          have hb := hR.2.2.2.2.1
+          rw [List.getLast?_cons_cons] at hb
+          refine ⟨List.cons_ne_nil _ _, hmem, List.isChain_of_isChain_cons hR.2.2.1, ?_, hb, ?_⟩
+          · have hyv := hmem y (List.mem_cons_self ..)
+            simpa using List.length_pos_iff.2 (isUnitig_of_mem hyv).1.ne_nil
+          · intro h1
+            have : ys = [] := by simpa using h1
+            subst ys
+            simpa using hb
+        obtain ⟨e1, -, e3⟩ := offsetWalk_unique T _ _ _ _ _ _
+          (tail_valid hX hT1) (tail_valid hY hT2) hT1 hT2
         exact ⟨by rw [e1], rfl, e3⟩
 
 end Walks
