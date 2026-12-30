@@ -6,7 +6,7 @@
 
 The source's claims beyond the statement above.
 
-The source also shows that the prefix problem for $\mathrm{LTL}^{\mathrm{FO}}$, whether every infinite extension of a given finite trace satisfies a given sentence (or whether every one violates it), is undecidable (Theorem 5, proved through Lemma 2), and it gives a sound but incomplete monitoring procedure based on spawning automata (Section 5).
+The source also shows that the prefix problem for $\mathrm{LTL}^{\mathrm{FO}}$, whether every infinite first-order temporal structure that begins with a given finite one satisfies a given sentence (or whether every one violates it), is undecidable (Theorem 5, proved through Lemma 2), and it gives a sound but incomplete monitoring procedure based on spawning automata (Section 5).
 
 ## Depends on
 
