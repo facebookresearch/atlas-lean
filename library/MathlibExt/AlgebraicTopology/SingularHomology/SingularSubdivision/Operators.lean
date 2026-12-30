@@ -74,35 +74,10 @@ private theorem toTop_map_δ_comp_singChainMapULift
         (TopCat.toSSet.map
           (TopCat.toSSetTopHom X (Opposite.op (SimplexCategory.mk n))
             ((TopCat.toSSet.obj X).δ i σ)))).f k := by
-  calc (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map
-            (SimplexCategory.toTop.{w}.map (SimplexCategory.δ i)))).f k ≫
-        (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map
-            (TopCat.toSSetTopHom X
-              (Opposite.op (SimplexCategory.mk (n + 1))) σ))).f k
-      = (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map (SimplexCategory.toTop.{w}.map (SimplexCategory.δ i)) ≫
-            TopCat.toSSet.map
-              (TopCat.toSSetTopHom X
-                (Opposite.op (SimplexCategory.mk (n + 1))) σ))).f k := by
-        rw [← HomologicalComplex.comp_f, ← Functor.map_comp]
-    _ = (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map
-            (SimplexCategory.toTop.{w}.map (SimplexCategory.δ i) ≫
-              TopCat.toSSetTopHom X
-                (Opposite.op (SimplexCategory.mk (n + 1))) σ))).f k := by
-        rw [← Functor.map_comp]
-    _ = _ := by
-        have hTop : SimplexCategory.toTop.{w}.map (SimplexCategory.δ i) ≫
-            TopCat.toSSetTopHom X (Opposite.op (SimplexCategory.mk (n + 1))) σ =
-          TopCat.toSSetTopHom X (Opposite.op (SimplexCategory.mk n))
-            ((TopCat.toSSet.obj X).δ i σ) := by
-          have h := TopCat.toSSetTopHom_naturality_simplex (X := X)
-            (f := (SimplexCategory.δ i).op) (σ := σ)
-          simp only [Quiver.Hom.unop_op] at h
-          exact h.symm
-        rw [hTop]
+  have h := TopCat.toSSetTopHom_naturality_simplex (X := X) (SimplexCategory.δ i).op σ
+  simp only [Quiver.Hom.unop_op] at h
+  rw [← HomologicalComplex.comp_f, ← Functor.map_comp, ← Functor.map_comp, ← h]
+  rfl
 
 theorem genericSingSubdivULift_comm_d {C : Type u} [Category.{v} C] [Preadditive C]
     [HasCoproducts.{w} C] (R : C) (X : TopCat.{w}) (n : ℕ) :
@@ -110,30 +85,11 @@ theorem genericSingSubdivULift_comm_d {C : Type u} [Category.{v} C] [Preadditive
       (sChain X R).d (n + 1) n ≫ genericSingSubdivULift R X n := by
   apply SSet.chainComplex_hom_ext (X := TopCat.toSSet.obj X) (R := R) (n := n + 1)
   intro σ
-  have hNat : (((SSet.chainComplexFunctor C).obj R).map
-        (TopCat.toSSet.map
-          (TopCat.toSSetTopHom X (Opposite.op (SimplexCategory.mk (n + 1))) σ))).f (n + 1) ≫
-        (sChain X R).d (n + 1) n =
-      (((SSet.chainComplexFunctor C).obj R).obj
-          (TopCat.toSSet.obj
-            (SimplexCategory.toTop.{w}.obj (SimplexCategory.mk (n + 1))))).d (n + 1) n ≫
-        (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map
-            (TopCat.toSSetTopHom X (Opposite.op (SimplexCategory.mk (n + 1))) σ))).f n :=
-    (((SSet.chainComplexFunctor C).obj R).map
-      (TopCat.toSSet.map
-        (TopCat.toSSetTopHom X (Opposite.op (SimplexCategory.mk (n + 1))) σ))).comm (n + 1) n
-  rw [reassoc_of% (genericSingSubdivULift_ι R X (n + 1) σ)]
-  conv_lhs => rw [hNat]
-  conv_lhs => rw [← Category.assoc, univSubdivULift_boundary (R := R) n]
-  conv_rhs => rw [← Category.assoc, SSet.ιChainComplex_d (TopCat.toSSet.obj X) R σ]
-  simp only [Preadditive.sum_comp, Preadditive.zsmul_comp]
-  apply Finset.sum_congr rfl
-  intro i _
-  apply congrArg
-  rw [Category.assoc]
-  rw [toTop_map_δ_comp_singChainMapULift (R := R) (X := X)]
-  rw [genericSingSubdivULift_ι]
+  rw [genericSingSubdivULift_ι_assoc, HomologicalComplex.Hom.comm,
+    ← Category.assoc, univSubdivULift_boundary (R := R) n,
+    SSet.ιChainComplex_d_assoc (TopCat.toSSet.obj X) R σ]
+  simp only [Preadditive.sum_comp, Preadditive.zsmul_comp, Category.assoc,
+    toTop_map_δ_comp_singChainMapULift, genericSingSubdivULift_ι]
 
 noncomputable def genericSingSubdivHomULift {C : Type u} [Category.{v} C] [Preadditive C]
     [HasCoproducts.{w} C] (R : C) (X : TopCat.{w}) : (sChain X R) ⟶ (sChain X R) where
@@ -434,62 +390,14 @@ theorem genericSingHomotopyULift_comm_d
   apply SSet.chainComplex_hom_ext
     (X := TopCat.toSSet.obj X) (R := R) (n := n + 1)
   intro σ
-  have hNat :
-      (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map
-            (TopCat.toSSetTopHom X
-              (Opposite.op (SimplexCategory.mk (n + 1))) σ))).f (n + 2) ≫
-        (sChain X R).d (n + 2) (n + 1) =
-      (((SSet.chainComplexFunctor C).obj R).obj
-          (TopCat.toSSet.obj
-            (SimplexCategory.toTop.{w}.obj (SimplexCategory.mk (n + 1))))).d
-              (n + 2) (n + 1) ≫
-        (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map
-            (TopCat.toSSetTopHom X
-              (Opposite.op (SimplexCategory.mk (n + 1))) σ))).f (n + 1) :=
-    (((SSet.chainComplexFunctor C).obj R).map
-      (TopCat.toSSet.map
-        (TopCat.toSSetTopHom X
-          (Opposite.op (SimplexCategory.mk (n + 1))) σ))).comm (n + 2) (n + 1)
   rw [Preadditive.comp_add, Preadditive.comp_sub, Category.comp_id]
-  rw [reassoc_of% (genericSingHomotopyULift_ι R X (n + 1) σ)]
-  conv_lhs =>
-    lhs
-    rw [hNat]
-  conv_lhs =>
-    lhs
-    rw [← Category.assoc, univHomotopyULift_boundary (R := R) n]
-  rw [Preadditive.sub_comp, Preadditive.sub_comp]
-  rw [univFundULift_comp_singChainMap (R := R) (X := X)]
-  rw [← genericSingSubdivULift_ι]
-  conv_lhs =>
-    rhs
-    rw [← Category.assoc,
-      SSet.ιChainComplex_d (TopCat.toSSet.obj X) R σ]
-  simp only [Preadditive.sum_comp, Preadditive.zsmul_comp]
-  have hsum :
-      (∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
-        ((univHomotopyULift (C := C) R n ≫
-            (((SSet.chainComplexFunctor C).obj R).map
-              (TopCat.toSSet.map
-                (SimplexCategory.toTop.{w}.map
-                  (SimplexCategory.δ i)))).f (n + 1)) ≫
-          (((SSet.chainComplexFunctor C).obj R).map
-            (TopCat.toSSet.map
-              (TopCat.toSSetTopHom X
-                (Opposite.op (SimplexCategory.mk (n + 1))) σ))).f (n + 1))) =
-        ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
-          (SSet.ιChainComplex (X := TopCat.toSSet.obj X) (R := R)
-              ((TopCat.toSSet.obj X).δ i σ) ≫
-            genericSingHomotopyULift R X n) := by
-    apply Finset.sum_congr rfl
-    intro i _
-    apply congrArg
-    simp only [Category.assoc]
-    rw [toTop_map_δ_comp_singChainMapULift (R := R) (X := X)]
-    rw [← genericSingHomotopyULift_ι]
-  rw [hsum, sub_add_cancel]
+  rw [genericSingHomotopyULift_ι_assoc, HomologicalComplex.Hom.comm,
+    ← Category.assoc, univHomotopyULift_boundary (R := R) n]
+  rw [Preadditive.sub_comp, Preadditive.sub_comp, univFundULift_comp_singChainMap,
+    ← genericSingSubdivULift_ι, SSet.ιChainComplex_d_assoc (TopCat.toSSet.obj X) R σ]
+  simp only [Preadditive.sum_comp, Preadditive.zsmul_comp, Category.assoc,
+    toTop_map_δ_comp_singChainMapULift, ← genericSingHomotopyULift_ι]
+  exact sub_add_cancel _ _
 
 theorem genericSingHomotopyULift_comm_d_zero
     {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts.{w} C]
@@ -499,30 +407,10 @@ theorem genericSingHomotopyULift_comm_d_zero
   apply SSet.chainComplex_hom_ext
     (X := TopCat.toSSet.obj X) (R := R) (n := 0)
   intro σ
-  have hNat :
-      (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map
-            (TopCat.toSSetTopHom X
-              (Opposite.op (SimplexCategory.mk 0)) σ))).f 1 ≫
-        (sChain X R).d 1 0 =
-      (sChain
-          (SimplexCategory.toTop.{w}.obj (SimplexCategory.mk 0)) R).d 1 0 ≫
-        (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map
-            (TopCat.toSSetTopHom X
-              (Opposite.op (SimplexCategory.mk 0)) σ))).f 0 :=
-    (((SSet.chainComplexFunctor C).obj R).map
-      (TopCat.toSSet.map
-        (TopCat.toSSetTopHom X
-          (Opposite.op (SimplexCategory.mk 0)) σ))).comm 1 0
   rw [Preadditive.comp_sub, Category.comp_id]
-  rw [reassoc_of% (genericSingHomotopyULift_ι R X 0 σ)]
-  conv_lhs => rw [hNat]
-  conv_lhs =>
-    rw [← Category.assoc, univHomotopyULift_boundary_zero (R := R)]
-  rw [Preadditive.sub_comp]
-  rw [univFundULift_comp_singChainMap (R := R) (X := X)]
-  rw [← genericSingSubdivULift_ι]
+  rw [genericSingHomotopyULift_ι_assoc, HomologicalComplex.Hom.comm,
+    ← Category.assoc, univHomotopyULift_boundary_zero (R := R)]
+  rw [Preadditive.sub_comp, univFundULift_comp_singChainMap, ← genericSingSubdivULift_ι]
 
 noncomputable def genericSingSubdivHomotopyULift
     {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts.{w} C]
@@ -722,18 +610,11 @@ theorem genericSingSubdivIterHomotopyULift_naturality {C : Type u}
       (SSet.chainComplexMap (TopCat.toSSet.map f) R).f i ≫
         (genericSingSubdivIterHomotopyULift R Y k).hom i j := by
   induction k with
-  | zero =>
-    change (Homotopy.refl (𝟙 (sChain X R))).hom i j ≫ _ =
-      _ ≫ (Homotopy.refl (𝟙 (sChain Y R))).hom i j
-    simp
+  | zero => exact zero_comp.trans comp_zero.symm
   | succ k ih =>
-    rw [genericSingSubdivIterHomotopyULift_succ_component]
-    rw [genericSingSubdivIterHomotopyULift_succ_component]
-    rw [Preadditive.add_comp, Preadditive.comp_add]
-    rw [Category.assoc, ih]
-    rw [genericSingSubdivHomULift_f, genericSingSubdivHomULift_f]
-    rw [← Category.assoc, genericSingSubdivULift_naturality]
-    rw [Category.assoc, genericSingSubdivHomotopyULift_naturality]
+    simp only [genericSingSubdivIterHomotopyULift_succ_component, Preadditive.add_comp,
+      Preadditive.comp_add, Category.assoc, ih, genericSingSubdivHomULift_f,
+      genericSingSubdivULift_naturality_assoc, genericSingSubdivHomotopyULift_naturality]
 
 @[reassoc]
 theorem genericSingSubdivIterHomotopyULift_naturality_coefficient {C : Type u}
@@ -743,46 +624,13 @@ theorem genericSingSubdivIterHomotopyULift_naturality_coefficient {C : Type u}
         (((singularChainComplexFunctor C).map a).app X).f j =
       (((singularChainComplexFunctor C).map a).app X).f i ≫
         (genericSingSubdivIterHomotopyULift S X k).hom i j := by
-  change (genericSingSubdivIterHomotopyULift R X k).hom i j ≫
-      (((SSet.chainComplexFunctor C).map a).app
-          (TopCat.toSSet.obj X)).f j =
-    (((SSet.chainComplexFunctor C).map a).app
-        (TopCat.toSSet.obj X)).f i ≫
-      (genericSingSubdivIterHomotopyULift S X k).hom i j
   induction k with
-  | zero =>
-    change (Homotopy.refl (𝟙 (sChain X R))).hom i j ≫ _ =
-      _ ≫ (Homotopy.refl (𝟙 (sChain X S))).hom i j
-    simp
+  | zero => exact zero_comp.trans comp_zero.symm
   | succ k ih =>
-    rw [genericSingSubdivIterHomotopyULift_succ_component]
-    rw [genericSingSubdivIterHomotopyULift_succ_component]
-    rw [Preadditive.add_comp, Preadditive.comp_add]
-    rw [Category.assoc, ih]
-    rw [genericSingSubdivHomULift_f, genericSingSubdivHomULift_f]
-    have hSubdiv : genericSingSubdivULift R X i ≫
-        (((SSet.chainComplexFunctor C).map a).app
-            (TopCat.toSSet.obj X)).f i =
-      (((SSet.chainComplexFunctor C).map a).app
-          (TopCat.toSSet.obj X)).f i ≫
-        genericSingSubdivULift S X i := by
-      change genericSingSubdivULift R X i ≫
-          (((singularChainComplexFunctor C).map a).app X).f i =
-        (((singularChainComplexFunctor C).map a).app X).f i ≫
-          genericSingSubdivULift S X i
-      exact genericSingSubdivULift_naturality_coefficient a X i
-    have hHomotopy : (genericSingSubdivHomotopyULift R X).hom i j ≫
-        (((SSet.chainComplexFunctor C).map a).app
-            (TopCat.toSSet.obj X)).f j =
-      (((SSet.chainComplexFunctor C).map a).app
-          (TopCat.toSSet.obj X)).f i ≫
-        (genericSingSubdivHomotopyULift S X).hom i j := by
-      change (genericSingSubdivHomotopyULift R X).hom i j ≫
-          (((singularChainComplexFunctor C).map a).app X).f j =
-        (((singularChainComplexFunctor C).map a).app X).f i ≫
-          (genericSingSubdivHomotopyULift S X).hom i j
-      exact genericSingSubdivHomotopyULift_naturality_coefficient a X i j
-    rw [← Category.assoc, hSubdiv, Category.assoc]
-    rw [hHomotopy]
+    simp only [genericSingSubdivIterHomotopyULift_succ_component, genericSingSubdivHomULift_f]
+    erw [Preadditive.add_comp, Preadditive.comp_add, Category.assoc, ih,
+      ← Category.assoc, genericSingSubdivULift_naturality_coefficient a X i,
+      Category.assoc, genericSingSubdivHomotopyULift_naturality_coefficient a X i j]
+    rfl
 
 end AlgebraicTopology
