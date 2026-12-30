@@ -52,12 +52,10 @@ section
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 omit [DecidableEq n] in
-private theorem linear_ode_eqOn {A X Y : ℝ → Matrix n n ℝ} {a b : ℝ} (hab : a ≤ b)
+private theorem linear_ode_eq_right {A X Y : ℝ → Matrix n n ℝ} {a b : ℝ} (hab : a ≤ b)
     (hA : ContinuousOn A (Icc a b)) (hX : ContinuousOn X (Icc a b))
     (hX' : ∀ u ∈ Ico a b, HasDerivWithinAt X (A u * X u) (Ici u) u)
-    (hY : ContinuousOn Y (Icc a b))
-    (hY' : ∀ u ∈ Ico a b, HasDerivWithinAt Y (A u * Y u) (Ici u) u)
-    (h₀ : X a = Y a) : EqOn X Y (Icc a b) := by
+    (hY : ∀ u ∈ Icc a b, HasDerivAt Y (A u * Y u) u) (h₀ : X a = Y a) : X b = Y b := by
   classical
   obtain ⟨r, -, hr⟩ := isCompact_Icc.exists_isMaxOn ⟨a, le_rfl, hab⟩ hA.norm
   have hLip : ∀ u ∈ Ico a b,
@@ -69,7 +67,8 @@ private theorem linear_ode_eqOn {A X Y : ℝ → Matrix n n ℝ} {a b : ℝ} (ha
     exact (norm_mul_le _ _).trans
       (mul_le_mul_of_nonneg_right (hr ⟨hu.1, hu.2.le⟩) (norm_nonneg _))
   exact ODE_solution_unique_of_mem_Icc_right hLip hX hX' (fun _ _ => mem_univ _)
-    hY hY' (fun _ _ => mem_univ _) h₀
+    (fun u hu => (hY u hu).continuousAt.continuousWithinAt)
+    (fun u hu => (hY u ⟨hu.1, hu.2.le⟩).hasDerivWithinAt) (fun _ _ => mem_univ _) h₀ ⟨hab, le_rfl⟩
 
 private theorem commute_intervalIntegral_right {B : Type*}
     [NormedRing B] [NormedAlgebra ℝ B] [CompleteSpace B]
@@ -95,15 +94,14 @@ theorem transition_eq_exp_integral_of_commute (A X : ℝ → Matrix n n ℝ) {s 
   have hFd : Differentiable ℝ F := fun u => (hF u).differentiableAt
   have hFc : Continuous F := hFd.continuous
   have hE : Continuous E := NormedSpace.exp_continuous.comp hFc
-  have hFF (u v : ℝ) (hu : u ∈ Icc s t) (hv : v ∈ Icc s t) : Commute (F u) (F v) := by
-    refine commute_intervalIntegral_right (hA.intervalIntegrable (μ := (volume : Measure ℝ)) s v) ?_
-    intro y hy
-    rw [uIcc_of_le hv.1] at hy
-    apply Commute.symm
+  have hFM {M : Matrix n n ℝ} {u : ℝ} (hu : u ∈ Icc s t) (hM : ∀ v ∈ Icc s t, Commute M (A v)) :
+      Commute M (F u) := by
     refine commute_intervalIntegral_right (hA.intervalIntegrable (μ := (volume : Measure ℝ)) s u) ?_
-    intro x hx
-    rw [uIcc_of_le hu.1] at hx
-    exact hcomm y ⟨hy.1, hy.2.trans hv.2⟩ x ⟨hx.1, hx.2.trans hu.2⟩
+    intro v hv
+    rw [uIcc_of_le hu.1] at hv
+    exact hM v ⟨hv.1, hv.2.trans hu.2⟩
+  have hFF (u v : ℝ) (hu : u ∈ Icc s t) (hv : v ∈ Icc s t) : Commute (F u) (F v) :=
+    hFM hv fun y hy => (hFM hu (hcomm y hy)).symm
   have hE' (u : ℝ) (hu : u ∈ Ico s t) : HasDerivWithinAt E (A u * E u) (Ici u) u := by
     have hu' : u ∈ Icc s t := ⟨hu.1, hu.2.le⟩
     -- Factor the exponential on the commuting interval to differentiate only at zero.
@@ -128,19 +126,11 @@ theorem transition_eq_exp_integral_of_commute (A X : ℝ → Matrix n n ℝ) {s 
     have hlt : Iio t ∈ 𝓝[Ici u] u := mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hu.2)
     filter_upwards [self_mem_nhdsWithin, hlt] with v hv₁ hv₂
     exact ⟨hu.1.trans hv₁, hv₂.le⟩
-  have hΦ (u : ℝ) (hu : u ∈ Icc s t) :
-      HasDerivAt (fun v => transition X v s) (A u * transition X u s) u := by
-    change HasDerivAt (fun v => X v * (X s)⁻¹) (A u * (X u * (X s)⁻¹)) u
-    rw [← mul_assoc]
-    exact (hX u hu).mul_const ((X s)⁻¹)
-  have hΦc : ContinuousOn (fun v => transition X v s) (Icc s t) :=
-    fun u hu => (hΦ u hu).continuousAt.continuousWithinAt
-  have hstart : transition X s s = E s := by
+  have hstart : E s = transition X s s := by
     rw [transition_self]
     simp [E, F, NormedSpace.exp_zero]
-  exact linear_ode_eqOn hst hA.continuousOn hΦc
-    (fun u hu => (hΦ u ⟨hu.1, hu.2.le⟩).hasDerivWithinAt) hE.continuousOn hE' hstart
-    (show t ∈ Icc s t from ⟨hst, le_rfl⟩)
+  exact (linear_ode_eq_right hst hA.continuousOn hE.continuousOn hE'
+    (fun u hu => transition_hasDerivAt X A u s (hX u hu)) hstart).symm
 
 private theorem eq_exp_smul_mul_of_const (M : Matrix n n ℝ) {a b : ℝ}
     {X : ℝ → Matrix n n ℝ} (hab : a ≤ b) (hX : ContinuousOn X (Icc a b))
@@ -157,10 +147,9 @@ private theorem eq_exp_smul_mul_of_const (M : Matrix n n ℝ) {a b : ℝ}
       (M * (NormedSpace.exp ((u - a) • M) * X a)) u
     rw [← mul_assoc]
     exact hd.mul_const (X a)
-  have hYc : ContinuousOn Y (Icc a b) := fun u _ => (hY u).continuousAt.continuousWithinAt
   have hstart : X a = Y a := by simp [Y, NormedSpace.exp_zero]
-  exact linear_ode_eqOn (A := fun _ => M) hab continuous_const.continuousOn hX hX' hYc
-    (fun u _ => (hY u).hasDerivWithinAt) hstart (show b ∈ Icc a b from ⟨hab, le_rfl⟩)
+  exact linear_ode_eq_right (A := fun _ => M) hab continuous_const.continuousOn hX hX'
+    (fun u _ => hY u) hstart
 
 /-- For a continuous fundamental matrix with coefficient `A₁` on `[0, 1)` and `A₂` on `[1, 2)`,
 the transition from `0` to `2` is `exp A₂ * exp A₁`. Right derivatives allow the coefficient
@@ -182,39 +171,28 @@ theorem transition_eq_exp_mul_exp_of_piecewiseConstant (A₁ A₂ : Matrix n n �
   rw [transition, he₂, he₁]
   simp only [mul_assoc, Matrix.mul_inv_of_invertible, mul_one]
 
-private theorem exp_of_idempotent (N : Matrix n n ℝ) (hN : N * N = N) :
-    NormedSpace.exp N = 1 + (Real.exp 1 - 1) • N := by
-  let Y : ℝ → Matrix n n ℝ := fun u => 1 + (Real.exp u - 1) • N
+private theorem exp_eq_one_add_smul {N : Matrix n n ℝ} {c : ℝ} {φ : ℝ → ℝ} (hN : N * N = c • N)
+    (hφ : ∀ u, HasDerivAt φ (1 + c * φ u) u) (h₀ : φ 0 = 0) :
+    NormedSpace.exp N = 1 + φ 1 • N := by
+  let Y : ℝ → Matrix n n ℝ := fun u => 1 + φ u • N
   have hY (u : ℝ) : HasDerivAt Y (N * Y u) u := by
-    have hD : HasDerivAt Y (Real.exp u • N) u :=
-      (((Real.hasDerivAt_exp u).sub_const 1).smul_const N).const_add 1
-    have hm : N * Y u = Real.exp u • N := by
-      calc
-        N * Y u = N + (Real.exp u - 1) • N := by
-          dsimp only [Y]
-          rw [mul_add, mul_one, mul_smul_comm, hN]
-        _ = (1 + (Real.exp u - 1)) • N := by rw [add_smul, one_smul]
-        _ = _ := by rw [show 1 + (Real.exp u - 1) = Real.exp u by ring]
-    rwa [hm]
+    have hm : N * Y u = (1 + c * φ u) • N := by
+      simp only [Y, mul_add, mul_one, mul_smul_comm, hN, smul_smul, add_smul, one_smul, mul_comm c]
+    rw [hm]
+    exact ((hφ u).smul_const N).const_add 1
   have hYc : ContinuousOn Y (Icc 0 1) := fun u _ => (hY u).continuousAt.continuousWithinAt
-  have h01 : (0 : ℝ) ≤ 1 := by norm_num
-  have hend := eq_exp_smul_mul_of_const N h01 hYc (fun u _ => (hY u).hasDerivWithinAt)
-  simpa [Y, Real.exp_zero] using hend.symm
+  have hend := eq_exp_smul_mul_of_const N zero_le_one hYc (fun u _ => (hY u).hasDerivWithinAt)
+  simpa [Y, h₀] using hend.symm
+
+private theorem exp_of_idempotent (N : Matrix n n ℝ) (hN : N * N = N) :
+    NormedSpace.exp N = 1 + (Real.exp 1 - 1) • N :=
+  exp_eq_one_add_smul (c := 1) (φ := fun u => Real.exp u - 1) (by rw [hN, one_smul])
+    (fun u => by simpa using (Real.hasDerivAt_exp u).sub_const 1) (by simp)
 
 private theorem exp_of_mul_self_eq_zero (N : Matrix n n ℝ) (hN : N * N = 0) :
     NormedSpace.exp N = 1 + N := by
-  let Y : ℝ → Matrix n n ℝ := fun u => 1 + u • N
-  have hY (u : ℝ) : HasDerivAt Y (N * Y u) u := by
-    have hD : HasDerivAt Y N u := by
-      have h := ((hasDerivAt_id u).smul_const N).const_add (1 : Matrix n n ℝ)
-      rw [one_smul] at h
-      exact h
-    have hm : N * Y u = N := by simp [Y, mul_add, hN]
-    rwa [hm]
-  have hYc : ContinuousOn Y (Icc 0 1) := fun u _ => (hY u).continuousAt.continuousWithinAt
-  have h01 : (0 : ℝ) ≤ 1 := by norm_num
-  have hend := eq_exp_smul_mul_of_const N h01 hYc (fun u _ => (hY u).hasDerivWithinAt)
-  simpa [Y] using hend.symm
+  simpa using exp_eq_one_add_smul (N := N) (c := 0) (φ := id) (by rw [hN, zero_smul])
+    (fun u => by simpa using hasDerivAt_id u) rfl
 
 end
 
@@ -231,12 +209,27 @@ noncomputable def triangularGenerator (u : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := 
 noncomputable def triangularFundamental (u : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![1, (u - 1) * Real.exp u + 1; 0, Real.exp u]
 
-/-- The triangular coefficient at zero does not commute with the coefficient at one. -/
-theorem triangularGenerator_not_commute :
-    ¬ Commute (triangularGenerator 0) (triangularGenerator 1) := by
+private theorem triangularGenerator_not_commute_of_ne {u v : ℝ} (huv : u ≠ v) :
+    ¬ Commute (triangularGenerator u) (triangularGenerator v) := by
   intro h
   have h₀₁ := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) h.eq
   norm_num [triangularGenerator, Matrix.mul_fin_two] at h₀₁
+  exact huv h₀₁
+
+private theorem triangularGenerator_eq (u : ℝ) :
+    triangularGenerator u = u • upperShearGenerator + triangularGenerator 0 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [upperShearGenerator, triangularGenerator, Matrix.add_apply, Matrix.smul_apply]
+
+private theorem continuous_triangularGenerator : Continuous triangularGenerator := by
+  rw [funext triangularGenerator_eq]
+  exact (continuous_id.smul continuous_const).add continuous_const
+
+/-- The triangular coefficient at zero does not commute with the coefficient at one. -/
+theorem triangularGenerator_not_commute :
+    ¬ Commute (triangularGenerator 0) (triangularGenerator 1) :=
+  triangularGenerator_not_commute_of_ne zero_ne_one
 
 /-- The triangular fundamental matrix is the identity at time zero. -/
 theorem triangularFundamental_zero : triangularFundamental 0 = 1 := by
@@ -282,10 +275,6 @@ theorem transition_triangular_one_zero :
 /-- The integral of the triangular coefficient between zero and one. -/
 theorem integral_triangularGenerator :
     (∫ u in (0 : ℝ)..1, triangularGenerator u) = !![0, 1 / 2; 0, 1] := by
-  have hA (u : ℝ) : triangularGenerator u = u • upperShearGenerator + triangularGenerator 0 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [upperShearGenerator, triangularGenerator, Matrix.add_apply, Matrix.smul_apply]
   let P : ℝ → Matrix (Fin 2) (Fin 2) ℝ :=
     fun u => (u * u / 2) • upperShearGenerator + u • triangularGenerator 0
   have hP (u : ℝ) : HasDerivAt P (triangularGenerator u) u := by
@@ -293,14 +282,12 @@ theorem integral_triangularGenerator :
     have hsq : HasDerivAt (fun v : ℝ => v * v / 2) u u := by
       convert (hid.mul hid).div_const (2 : ℝ) using 1
       ring
-    rw [hA u]
+    rw [triangularGenerator_eq u]
     have hd := (hid.smul_const (triangularGenerator 0))
     rw [one_smul] at hd
     exact (hsq.smul_const upperShearGenerator).add hd
-  have hc : Continuous triangularGenerator := by
-    rw [funext hA]
-    exact (continuous_id.smul continuous_const).add continuous_const
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ => hP u) (hc.intervalIntegrable 0 1)]
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ => hP u)
+    (continuous_triangularGenerator.intervalIntegrable 0 1)]
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [P, upperShearGenerator, triangularGenerator, Matrix.add_apply, Matrix.sub_apply,
@@ -417,36 +404,18 @@ theorem stateTransition_exp_integral_commuting_and_counterexamples :
         !![2, 1; 1, 1] ∧
       NormedSpace.exp lowerShearGenerator * NormedSpace.exp upperShearGenerator ≠
         NormedSpace.exp upperShearGenerator * NormedSpace.exp lowerShearGenerator := by
-  refine ⟨?_, ?_, ?_, ?_, exp_shear_products.1, exp_shear_products.2, ?_⟩
+  refine ⟨?_, fun _ _ => triangularGenerator_not_commute_of_ne, ?_, ?_, exp_shear_products.1,
+    exp_shear_products.2, ?_⟩
   · intro n A Φ σ t hA hst h₁ hΦ hcomm
     let : Invertible (Φ σ) := invertibleOne.copy (Φ σ) h₁
     have h := transition_eq_exp_integral_of_commute A Φ hst hA hcomm fun u _ => hΦ u
     simpa only [transition, h₁, inv_one, mul_one] using h
-  · intro u v huv h
-    have h₀₁ := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ => M 0 1) h.eq
-    simp only [triangularGenerator, Fin.isValue, Matrix.mul_apply, Matrix.of_apply,
-      Matrix.cons_val', Matrix.cons_val_fin_one, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Fin.sum_univ_two, zero_mul, mul_one, zero_add] at h₀₁
-    exact huv h₀₁
   · intro Φ h₁ hΦ
-    have hgen (u : ℝ) :
-        triangularGenerator u = u • upperShearGenerator + triangularGenerator 0 := by
-      ext i j
-      fin_cases i <;> fin_cases j <;>
-        norm_num [triangularGenerator, upperShearGenerator, Matrix.add_apply, Matrix.smul_apply]
-    have hAc : Continuous triangularGenerator := by
-      rw [show triangularGenerator = fun u => u • upperShearGenerator + triangularGenerator 0
-        from funext hgen]
-      fun_prop
-    have h01 : (0 : ℝ) ≤ 1 := by norm_num
-    have heq := linear_ode_eqOn (A := triangularGenerator) h01 hAc.continuousOn
-      (fun u _ => (hΦ u).continuousAt.continuousWithinAt)
-      (fun u _ => (hΦ u).hasDerivWithinAt)
-      (fun u _ => (triangularFundamental_hasDerivAt u).continuousAt.continuousWithinAt)
-      (fun u _ => (triangularFundamental_hasDerivAt u).hasDerivWithinAt)
-      (h₁.trans triangularFundamental_zero.symm)
+    have heq := linear_ode_eq_right zero_le_one continuous_triangularGenerator.continuousOn
+      (fun u _ => (hΦ u).continuousAt.continuousWithinAt) (fun u _ => (hΦ u).hasDerivWithinAt)
+      (fun u _ => triangularFundamental_hasDerivAt u) (h₁.trans triangularFundamental_zero.symm)
     have hΦ1 : Φ 1 = transition triangularFundamental 1 0 := by
-      rw [heq ⟨h01, le_rfl⟩, transition, triangularFundamental_zero, inv_one, mul_one]
+      rw [heq, transition, triangularFundamental_zero, inv_one, mul_one]
     refine ⟨hΦ1.trans transition_triangular_one_zero, exp_integral_triangularGenerator, ?_⟩
     rw [hΦ1]
     exact transition_triangular_ne_exp_integral
