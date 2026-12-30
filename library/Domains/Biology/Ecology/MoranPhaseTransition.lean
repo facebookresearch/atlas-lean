@@ -149,13 +149,31 @@ variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableR
 
 /-! ### The potential, the drift and the extinction probability -/
 
--- `φ(S) = ∑_{v ∈ S} 1 / deg v`, with 1/0 read as 0 for a vertex with no
--- neighbour.
+/-- **Degree potential.** For a set $S$ of vertices of a finite simple graph, the sum
+$\varphi(S) = \sum_{v \in S} 1 / \deg v$, with $1 / 0$ read as $0$ for a vertex with no neighbour.
+
+Source: as defined on the repository page `sum-transition-matrix-mul-potential.md` in the folder
+`moran-fixation-on-undirected-graphs/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`
+`moran-processes-and-fixation-on-graphs/`, which credits
+[L. A. Goldberg, J. Lapinskas and D. Richerby, *Phase transitions of the Moran process and
+algorithmic consequences*][goldberg2019moran] (Definitions 6 and 7 and the proof of Lemma 8) (not
+read; unverified). -/
 noncomputable def potential (S : Finset V) : ℝ :=
   ∑ v ∈ S, ((G.degree v : ℕ) : ℝ)⁻¹
 
--- `Dr(A, B) = ∑ 1 / (deg x · deg y)`, the sum over the ordered pairs `(x, y) ∈ A × B` of adjacent
--- vertices.
+/-- **Drift between two vertex sets.** For sets $A$ and $B$ of vertices of a finite simple graph,
+the sum $\mathrm{Dr}(A, B)$ of $1 / (\deg x \cdot \deg y)$ over the ordered pairs
+$(x, y) \in A \times B$ of adjacent vertices. Allowing any two sets $A$ and $B$ is introduced here;
+the page's pair $S$ and $V \setminus S$ is the intended one.
+
+Source: as defined on the repository page `sum-transition-matrix-mul-potential.md` in the folder
+`moran-fixation-on-undirected-graphs/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`
+`moran-processes-and-fixation-on-graphs/`, which credits
+[L. A. Goldberg, J. Lapinskas and D. Richerby, *Phase transitions of the Moran process and
+algorithmic consequences*][goldberg2019moran] (Definitions 6 and 7 and the proof of Lemma 8) (not
+read; unverified). -/
 noncomputable def drift (A B : Finset V) : ℝ :=
   ∑ x ∈ A, ∑ y ∈ B, if G.Adj x y then (((G.degree x : ℕ) : ℝ) * (G.degree y : ℕ))⁻¹ else 0
 

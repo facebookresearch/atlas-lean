@@ -88,7 +88,18 @@ open BirthDeathMoran
 
 /-! ### The setting -/
 
--- The two colors of the nodes of a two-colored graph.
+/-- **Node colors of a two-colored graph.** The two colors, green and red, of the nodes of a
+properly two-colored graph.
+
+Source: as defined on the repository page `fixation-prob-two-colored-biregular.md` in the
+folder `evolutionary-dynamics-and-games/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`,
+which credits K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran process on 2-chromatic
+graphs", PLoS Comput. Biol. 16 (2020) e1008402 (Eq. (1) (the color-to-fitness matrix), Theorem 1 and
+Eq. (2) (item 2), Remark 1 (item 1), and the Appendix: Eqs. (11)–(24) (the proof), the two sentences
+after Eq. (24) (item 4, by swapping the roles of `A` and `B`, and item 6), and the end of the proof
+of Theorem 2 (item 3: `ρ_A = 1/N` exactly when `a_G a_R = b_G b_R`, which the source obtains from
+Eq. (26) by Rolle's theorem)), and gives no full reference for it (not read; unverified). -/
 inductive NodeColor where
   | green
   | red
@@ -96,16 +107,56 @@ inductive NodeColor where
 
 variable {V : Type*}
 
--- The value `xG` on a green node and `xR` on a red node: the color-to-fitness map of a type with
--- fitness `xG` on green and `xR` on red nodes.
+/-- **Fitness of a type on a two-colored graph.** For a coloring $c$ of the nodes by green and
+red, the fitness at the node $v$ of a type with fitness $x_G$ on green and $x_R$ on red nodes: $x_G$
+if $c(v)$ is green and $x_R$ if it is red. Allowing any real fitnesses is introduced here; the
+page's positive fitnesses are the intended ones.
+
+Source: as defined on the repository page `fixation-prob-two-colored-biregular.md` in the
+folder `evolutionary-dynamics-and-games/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`,
+which credits K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran process on 2-chromatic
+graphs", PLoS Comput. Biol. 16 (2020) e1008402 (Eq. (1) (the color-to-fitness matrix), Theorem 1 and
+Eq. (2) (item 2), Remark 1 (item 1), and the Appendix: Eqs. (11)–(24) (the proof), the two sentences
+after Eq. (24) (item 4, by swapping the roles of `A` and `B`, and item 6), and the end of the proof
+of Theorem 2 (item 3: `ρ_A = 1/N` exactly when `a_G a_R = b_G b_R`, which the source obtains from
+Eq. (26) by Rolle's theorem)), and gives no full reference for it (not read; unverified). -/
 def colorFitness (c : V → NodeColor) (xG xR : ℝ) (v : V) : ℝ :=
   if c v = .green then xG else xR
 
--- `ζ_G = b_R (a_R k_G + b_G k_R) / (a_R (a_G k_R + b_R k_G))`, with Lean's convention `x / 0 = 0`.
+/-- **Green ratio of the two-colored fixation formula.** For the fitnesses $a_G$, $a_R$ of the
+type $A$ and $b_G$, $b_R$ of the type $B$ on green and red nodes and the degrees $k_G$ of the green
+and $k_R$ of the red nodes, the quantity
+$\zeta_G = b_R (a_R k_G + b_G k_R) / (a_R (a_G k_R + b_R k_G))$, with $x / 0$ read as $0$.
+Allowing any real fitnesses is introduced here; the page's positive fitnesses are the intended ones.
+
+Source: as defined on the repository page `fixation-prob-two-colored-biregular.md` in the
+folder `evolutionary-dynamics-and-games/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`,
+which credits K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran process on 2-chromatic
+graphs", PLoS Comput. Biol. 16 (2020) e1008402 (Eq. (1) (the color-to-fitness matrix), Theorem 1 and
+Eq. (2) (item 2), Remark 1 (item 1), and the Appendix: Eqs. (11)–(24) (the proof), the two sentences
+after Eq. (24) (item 4, by swapping the roles of `A` and `B`, and item 6), and the end of the proof
+of Theorem 2 (item 3: `ρ_A = 1/N` exactly when `a_G a_R = b_G b_R`, which the source obtains from
+Eq. (26) by Rolle's theorem)), and gives no full reference for it (not read; unverified). -/
 noncomputable def zetaGreen (aG aR bG bR : ℝ) (kG kR : ℕ) : ℝ :=
   bR * (aR * kG + bG * kR) / (aR * (aG * kR + bR * kG))
 
--- `ζ_R = b_G (a_G k_R + b_R k_G) / (a_G (a_R k_G + b_G k_R))`, with Lean's convention `x / 0 = 0`.
+/-- **Red ratio of the two-colored fixation formula.** For the fitnesses $a_G$, $a_R$ of the
+type $A$ and $b_G$, $b_R$ of the type $B$ on green and red nodes and the degrees $k_G$ of the green
+and $k_R$ of the red nodes, the quantity
+$\zeta_R = b_G (a_G k_R + b_R k_G) / (a_G (a_R k_G + b_G k_R))$, with $x / 0$ read as $0$.
+Allowing any real fitnesses is introduced here; the page's positive fitnesses are the intended ones.
+
+Source: as defined on the repository page `fixation-prob-two-colored-biregular.md` in the
+folder `evolutionary-dynamics-and-games/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`,
+which credits K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran process on 2-chromatic
+graphs", PLoS Comput. Biol. 16 (2020) e1008402 (Eq. (1) (the color-to-fitness matrix), Theorem 1 and
+Eq. (2) (item 2), Remark 1 (item 1), and the Appendix: Eqs. (11)–(24) (the proof), the two sentences
+after Eq. (24) (item 4, by swapping the roles of `A` and `B`, and item 6), and the end of the proof
+of Theorem 2 (item 3: `ρ_A = 1/N` exactly when `a_G a_R = b_G b_R`, which the source obtains from
+Eq. (26) by Rolle's theorem)), and gives no full reference for it (not read; unverified). -/
 noncomputable def zetaRed (aG aR bG bR : ℝ) (kG kR : ℕ) : ℝ :=
   bG * (aG * kR + bR * kG) / (aG * (aR * kG + bG * kR))
 
@@ -120,9 +171,19 @@ noncomputable def fixationFormula (aG aR bG bR : ℝ) (NG NR kG kR : ℕ) : ℝ 
 noncomputable def biregularFixation (aG aR bG bR : ℝ) (NG NR kG kR : ℕ) : ℝ :=
   if aG * aR = bG * bR then 1 / ((NG : ℝ) + NR) else fixationFormula aG aR bG bR NG NR kG kR
 
--- The proper two-coloring of the complete bipartite graph `K_{m,n}` with green left part and red
--- right part: Mathlib's `CompleteBipartiteGraph.bicoloring`, with `false` read as green and `true`
--- as red.
+/-- **Two-coloring of a complete bipartite graph.** The proper two-coloring of the complete
+bipartite graph $K_{m,n}$ with its first part green and its second part red. Allowing any part
+sizes $m$ and $n$ is introduced here; the page's $K_{N/2,N/2}$ is the intended one.
+
+Source: as defined on the repository page `fixation-prob-two-colored-biregular.md` in the
+folder `evolutionary-dynamics-and-games/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`,
+which credits K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran process on 2-chromatic
+graphs", PLoS Comput. Biol. 16 (2020) e1008402 (Eq. (1) (the color-to-fitness matrix), Theorem 1 and
+Eq. (2) (item 2), Remark 1 (item 1), and the Appendix: Eqs. (11)–(24) (the proof), the two sentences
+after Eq. (24) (item 4, by swapping the roles of `A` and `B`, and item 6), and the end of the proof
+of Theorem 2 (item 3: `ρ_A = 1/N` exactly when `a_G a_R = b_G b_R`, which the source obtains from
+Eq. (26) by Rolle's theorem)), and gives no full reference for it (not read; unverified). -/
 def bipartiteColoring (m n : ℕ) :
     (completeBipartiteGraph (Fin m) (Fin n)).Coloring NodeColor :=
   (completeBipartiteGraph (Fin m) (Fin n)).recolorOfEmbedding

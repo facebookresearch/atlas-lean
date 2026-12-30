@@ -94,7 +94,18 @@ variable {d : ℕ}
 
 /-! ### The model -/
 
--- The death probability `b_j(n) = 1 - ∑ i, B_{ij}(n)` of stage `j` between times `n` and `n + 1`.
+/-- **Death probability of a stage.** For transition matrices $B(n)$ between the stages, the
+probability $b_j(n) = 1 - \sum_i B_{ij}(n)$ that an individual in stage $j$ at time $n$ dies before
+time $n + 1$. Allowing any real matrices $B(n)$ is introduced here; column sub-stochastic matrices
+are the intended ones.
+
+Source: as defined on the repository page `lifetime-distribution.md` in the folder
+`occupancy-times-in-time-dependent-stage-structured-models/` of
+`graph/roadmap/Biology/population-dynamics/structured-population-models-and-demography/`
+`matrix-population-models/stochastic-and-random-environment-dynamics/`, which credits
+[G. Chappelle, A. Hastings and M. Rasmussen, *Occupancy times for time-dependent stage-structured
+models*][chappelle2020occupancy] (Section 2: Propositions 1–3, Definition 1, Theorem 1; Section 3
+(Southern Fulmar application)) (not read; unverified). -/
 def deathProb (B : ℕ → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (j : Fin d) : ℝ :=
   1 - ∑ i, B n i j
 
@@ -147,27 +158,74 @@ structure IsStageChain {Ω : Type*} [MeasurableSpace Ω] (B : ℕ → Matrix (Fi
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
--- The `R`-occupancy time `A_R(n) = #{k < n : X_k ∈ R}`.
+/-- **Occupancy time of a set of stages.** For a set $R$ of stages, the number
+$A_R(n) = \#\{0 \le t < n : X_t \in R\}$ of the times before $n$ at which the chain is in $R$.
+
+Source: as defined on the repository page `occupancy-law-recursion.md` in the folder
+`occupancy-times-in-time-dependent-stage-structured-models/` of
+`graph/roadmap/Biology/population-dynamics/structured-population-models-and-demography/`
+`matrix-population-models/stochastic-and-random-environment-dynamics/`, which credits
+[G. Chappelle, A. Hastings and M. Rasmussen, *Occupancy times for time-dependent stage-structured
+models*][chappelle2020occupancy] (Section 2: Propositions 1–3, Definition 1, Theorem 1; Section 3
+(Southern Fulmar application)) (not read; unverified). -/
 def occupancy (R : Finset (Fin d)) (X : ℕ → Ω → Option (Fin d)) (n : ℕ) (ω : Ω) : ℕ :=
   (univ.filter fun k : Fin n => (X k ω).any fun j => decide (j ∈ R)).card
 
 open Classical in
--- The lifetime `N = min {n : X_n = death}`, which is `∞` if the individual never dies.
+/-- **Lifetime.** The first time $N = \min\{n : X_n = \dagger\}$ at which the chain is in the
+death state $\dagger$, with $N = \infty$ if the individual never dies.
+
+Source: as defined on the repository page `lifetime-distribution.md` in the folder
+`occupancy-times-in-time-dependent-stage-structured-models/` of
+`graph/roadmap/Biology/population-dynamics/structured-population-models-and-demography/`
+`matrix-population-models/stochastic-and-random-environment-dynamics/`, which credits
+[G. Chappelle, A. Hastings and M. Rasmussen, *Occupancy times for time-dependent stage-structured
+models*][chappelle2020occupancy] (Section 2: Propositions 1–3, Definition 1, Theorem 1; Section 3
+(Southern Fulmar application)) (not read; unverified). -/
 noncomputable def lifetime (X : ℕ → Ω → Option (Fin d)) (ω : Ω) : ℕ∞ :=
   if h : ∃ n, X n ω = none then (Nat.find h : ℕ∞) else ⊤
 
 open Classical in
--- The lifetime `R`-occupancy time `τ_R = A_R(N)`, which is `∞` if the individual never dies.
+/-- **Lifetime occupancy time.** For a set $R$ of stages, the number $\tau_R = A_R(N)$ of the
+visits to $R$ before death, with $\tau_R = \infty$ if the individual never dies.
+
+Source: as defined on the repository page `lifetime-occupancy-distribution.md` in the folder
+`occupancy-times-in-time-dependent-stage-structured-models/` of
+`graph/roadmap/Biology/population-dynamics/structured-population-models-and-demography/`
+`matrix-population-models/stochastic-and-random-environment-dynamics/`, which credits
+[G. Chappelle, A. Hastings and M. Rasmussen, *Occupancy times for time-dependent stage-structured
+models*][chappelle2020occupancy] (Section 2: Propositions 1–3, Definition 1, Theorem 1; Section 3
+(Southern Fulmar application)) (not read; unverified). -/
 noncomputable def lifetimeOccupancy (R : Finset (Fin d)) (X : ℕ → Ω → Option (Fin d)) (ω : Ω) :
     ℕ∞ :=
   if h : ∃ n, X n ω = none then (occupancy R X (Nat.find h) ω : ℕ∞) else ⊤
 
--- The joint law `p^R_j(a, n) = P{A_R(n) = a, X_n = j}` of the occupancy time and the stage.
+/-- **Joint law of occupancy time and stage.** For a set $R$ of stages, the probability
+$p^R_j(a, n) = P\{A_R(n) = a, X_n = j\}$ that the chain has been in $R$ at exactly $a$ of the times
+before $n$ and is in stage $j$ at time $n$.
+
+Source: as defined on the repository page `occupancy-law-recursion.md` in the folder
+`occupancy-times-in-time-dependent-stage-structured-models/` of
+`graph/roadmap/Biology/population-dynamics/structured-population-models-and-demography/`
+`matrix-population-models/stochastic-and-random-environment-dynamics/`, which credits
+[G. Chappelle, A. Hastings and M. Rasmussen, *Occupancy times for time-dependent stage-structured
+models*][chappelle2020occupancy] (Section 2: Propositions 1–3, Definition 1, Theorem 1; Section 3
+(Southern Fulmar application)) (not read; unverified). -/
 noncomputable def occupancyLaw (R : Finset (Fin d)) (X : ℕ → Ω → Option (Fin d)) (P : Measure Ω)
     (a n : ℕ) (j : Fin d) : ℝ :=
   P.real {ω | occupancy R X n ω = a ∧ X n ω = some j}
 
--- The moments `m^R_k(n) = ∑_a a^k p^R(a, n)` (with `0^0 = 1`, so that `m^R_0(n) = ∑_a p^R(a, n)`).
+/-- **Occupancy moments by stage.** For a set $R$ of stages and $k \in \mathbb N_0$, the entry
+$\bigl(m^R_k(n)\bigr)_j = \sum_{a=0}^n a^k \, P\{A_R(n) = a, X_n = j\}$ of the vector $m^R_k(n)$,
+with $0^0 = 1$.
+
+Source: as defined on the repository page `occupancy-moment-recursion.md` in the folder
+`occupancy-times-in-time-dependent-stage-structured-models/` of
+`graph/roadmap/Biology/population-dynamics/structured-population-models-and-demography/`
+`matrix-population-models/stochastic-and-random-environment-dynamics/`, which credits
+[G. Chappelle, A. Hastings and M. Rasmussen, *Occupancy times for time-dependent stage-structured
+models*][chappelle2020occupancy] (Section 2: Propositions 1–3, Definition 1, Theorem 1; Section 3
+(Southern Fulmar application)) (not read; unverified). -/
 noncomputable def occupancyMoment (R : Finset (Fin d)) (X : ℕ → Ω → Option (Fin d))
     (P : Measure Ω) (k n : ℕ) (j : Fin d) : ℝ :=
   ∑ a ∈ range (n + 1), (a : ℝ) ^ k * occupancyLaw R X P a n j
@@ -751,8 +809,8 @@ for all $a$, $n$ and $j$, with $k$ ranging over the stages,
 
 $$p^R_j(0, n + 1) = \sum_{k \notin R} B_{jk}(n)\, p^R_k(0, n),$$
 
-$$p^R_j(a + 1, n + 1) = \sum_{k \in R} B_{jk}(n)\, p^R_k(a, n)
-  + \sum_{k \notin R} B_{jk}(n)\, p^R_k(a + 1, n).$$
+$$p^R_j(a + 1, n + 1) = \sum_{k \in R} B_{jk}(n)\, p^R_k(a, n) +
+  \sum_{k \notin R} B_{jk}(n)\, p^R_k(a + 1, n).$$
 
 Source: G. Chappelle, A. Hastings and M. Rasmussen, "Occupancy times for time-dependent
 stage-structured models", Journal of Mathematical Biology 84(3) (2022), 16,
@@ -798,8 +856,8 @@ for $k, n \in \mathbb N_0$, with $0^0 = 1$; as $A_R(n) \le n$, this is the sum o
 $a \in \mathbb N_0$. Then $m^R_0(0)_j = v_j$, $m^R_k(0)_j = 0$ for $k \ge 1$, and for all $k$, $n$
 and $j$, with $l$ ranging over the stages,
 
-$$m^R_k(n + 1)_j = \sum_l B_{jl}(n) \Bigl(m^R_k(n)_l
-  + \mathbf 1(l \in R) \sum_{i=1}^{k} \binom{k}{i}\, m^R_{k-i}(n)_l\Bigr),$$
+$$m^R_k(n + 1)_j = \sum_l B_{jl}(n) \Bigl(m^R_k(n)_l +
+  \mathbf 1(l \in R) \sum_{i=1}^{k} \binom{k}{i}\, m^R_{k-i}(n)_l\Bigr),$$
 
 where $\mathbf 1(l \in R)$ is $1$ for $l \in R$ and $0$ otherwise; for $k = 0$ the sum over $i$ is
 empty, so that $m^R_0(n + 1) = B(n)\, m^R_0(n)$.
@@ -846,8 +904,8 @@ that the individual dies after spending $a$ time steps in $R$. Then
 
 $$P\{\tau_R = 0\} = \sum_{n=0}^{\infty} \sum_{j \notin R} b_j(n)\, p^R_j(0, n),$$
 
-$$P\{\tau_R = a + 1\} = \sum_{n=0}^{\infty} \Bigl(\sum_{j \in R} b_j(n)\, p^R_j(a, n)
-  + \sum_{j \notin R} b_j(n)\, p^R_j(a + 1, n)\Bigr)$$
+$$P\{\tau_R = a + 1\} = \sum_{n=0}^{\infty} \Bigl(\sum_{j \in R} b_j(n)\, p^R_j(a, n) +
+  \sum_{j \notin R} b_j(n)\, p^R_j(a + 1, n)\Bigr)$$
 
 for every $a \in \mathbb N_0$, the series converging, with $j$ ranging over the stages.
 
@@ -889,8 +947,8 @@ $N = \min\{n : X_n = \dagger\}$ the lifetime, and $\tau_R$ the lifetime $R$-occu
 $\tau_R = A_R(N)$ if the individual dies and $\tau_R = \infty$ if it never dies. Then for every
 $k \in \mathbb N_0$, in $[0, \infty]$,
 
-$$\int_{\{N < \infty\}} \tau_R^k \, dP = \sum_{n=0}^{\infty} \sum_j b_j(n) \Bigl(m^R_k(n)_j
-  + \mathbf 1(j \in R) \sum_{i=1}^{k} \binom{k}{i}\, m^R_{k-i}(n)_j\Bigr),$$
+$$\int_{\{N < \infty\}} \tau_R^k \, dP = \sum_{n=0}^{\infty} \sum_j b_j(n) \Bigl(m^R_k(n)_j +
+  \mathbf 1(j \in R) \sum_{i=1}^{k} \binom{k}{i}\, m^R_{k-i}(n)_j\Bigr),$$
 
 where $\mathbf 1(j \in R)$ is $1$ for $j \in R$ and $0$ otherwise and $j$ ranges over the stages;
 and if the individual dies $P$-almost surely, this series is also

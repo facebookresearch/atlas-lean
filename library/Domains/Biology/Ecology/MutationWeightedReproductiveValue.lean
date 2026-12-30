@@ -81,8 +81,18 @@ namespace Domains.Biology.Ecology.MutationWeightedReproductiveValue
 
 variable {N : ℕ}
 
--- The total weight `d°_i = ∑ⱼ e j i` of the replacements of the individual at site `i`; in the
--- model, the probability that it dies.
+/-- **Death probability of a site.** For replacement weights $e$, the total weight
+$d^\circ_i = \sum_k e_{ki}$ of the replacements of the individual at site $i$. When $e_{ji}$ is the
+probability that the individual at $j$ replaces the one at $i$ in one step, $d^\circ_i$ is the
+probability that the individual at $i$ dies in that step.
+
+Source: as defined on the repository page `ancestral-walk.md` in the folder
+`evolutionary-dynamics-on-graphs/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`
+`moran-processes-and-fixation-on-graphs/`, which credits
+A. McAvoy and J. Wakeley, Proc. Natl. Acad. Sci. USA 119 (2022), e2119656119 (section "Reproductive
+value and identity by descent" (`Aᵢⱼ = e°ⱼᵢ / d°ᵢ`)), and gives no full reference for it (not read;
+unverified). -/
 def deathProb (e : Matrix (Fin N) (Fin N) ℝ) (i : Fin N) : ℝ :=
   ∑ j, e j i
 
