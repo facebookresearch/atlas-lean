@@ -11,6 +11,7 @@ module
 import Mathlib.LinearAlgebra.FreeModule.PID
 
 import Mathlib.Algebra.Polynomial.Lifts
+import Mathlib.RingTheory.DedekindDomain.Basic
 import Mathlib.RingTheory.IsAdjoinRoot
 import MathlibExt.RingTheory.LocalRing.Etale
 public import Mathlib.RingTheory.DiscreteValuationRing.Basic
@@ -82,73 +83,12 @@ variable {A B : Type*} [CommRing A] [IsDomain A] [IsDiscreteValuationRing A]
   [Algebra A B] [Module.Finite A B] [IsLocalHom (algebraMap A B)]
 
 omit [IsLocalHom (algebraMap A B)] in
-/-- The extended maximal ideal is nonzero: otherwise `B` would be integral over the
-residue field `ResidueField A`, hence itself a field. -/
-private theorem map_maximalIdeal_ne_bot' :
-    (maximalIdeal A).map (algebraMap A B) ≠ ⊥ := by
-  intro hbot
-  have hvan : ∀ a ∈ maximalIdeal A, algebraMap A B a = 0 := by
-    intro a ha
-    have hmem : algebraMap A B a ∈ (maximalIdeal A).map (algebraMap A B) :=
-      Ideal.mem_map_of_mem _ ha
-    rw [hbot] at hmem
-    exact (Submodule.mem_bot B).mp hmem
-  let φ : ResidueField A →+* B := Ideal.Quotient.lift _ (algebraMap A B) hvan
-  have hφ : ∀ a : A, φ (residue A a) = algebraMap A B a := fun a =>
-    Ideal.Quotient.lift_mk _ _ _
-  let _ : Algebra (ResidueField A) B := φ.toAlgebra
-  have hcomp : (algebraMap (ResidueField A) B).comp (residue A) = algebraMap A B := by
-    ext a
-    exact hφ a
-  let _ : Algebra.IsIntegral (ResidueField A) B :=
-    Algebra.isIntegral_def.mpr fun x => by
-      obtain ⟨p, hmonic, hpx⟩ := Algebra.IsIntegral.isIntegral (R := A) (A := B) x
-      rw [← Polynomial.aeval_def] at hpx
-      refine ⟨p.map (residue A), hmonic.map _, ?_⟩
-      rw [← Polynomial.aeval_def, ← Polynomial.aeval_eq_aeval_map hcomp]
-      exact hpx
-  have hfield : IsField B :=
-    isField_of_isIntegral_of_isField' (Field.toIsField (ResidueField A))
-  exact not_isField B hfield
-
-omit [Module.Finite A B] [IsLocalHom (algebraMap A B)] in
-/-- The structure map is injective: a nonzero kernel element would force a uniformizer
-of `A` to map to zero, killing the extended maximal ideal. -/
-private theorem algebraMap_injective_of_map_ne_bot'
-    (hJ : (maximalIdeal A).map (algebraMap A B) ≠ ⊥) :
-    Function.Injective (algebraMap A B) := by
-  obtain ⟨ϖA, hϖA⟩ := exists_irreducible A
-  have hϖA_ne : algebraMap A B ϖA ≠ 0 := by
-    intro h0
-    apply hJ
-    rw [hϖA.maximalIdeal_eq, Ideal.map_span]
-    simp [h0]
-  suffices h0 : ∀ a : A, algebraMap A B a = 0 → a = 0 by
-    intro a b hab
-    have hsub : algebraMap A B (a - b) = 0 := by simp [hab]
-    exact sub_eq_zero.mp (h0 _ hsub)
-  intro a ha0
-  by_contra hane
-  obtain ⟨n, u, rfl⟩ := eq_unit_mul_pow_irreducible hane hϖA
-  have hmap : algebraMap A B (↑u * ϖA ^ n) = 0 := ha0
-  rw [map_mul, map_pow] at hmap
-  have huB : IsUnit (algebraMap A B (↑u : A)) := (Units.isUnit u).map _
-  rw [huB.mul_right_eq_zero] at hmap
-  rcases n with _ | n
-  · simp only [pow_zero] at hmap
-    exact one_ne_zero hmap
-  · exact hϖA_ne ((pow_eq_zero_iff (Nat.succ_ne_zero n)).mp hmap)
-
-omit [Module.Finite A B] [IsLocalHom (algebraMap A B)] in
-/-- Faithfulness of the action, from injectivity of the structure map. -/
-private theorem faithfulSMul_of_map_ne_bot'
-    (hJ : (maximalIdeal A).map (algebraMap A B) ≠ ⊥) : FaithfulSMul A B := by
-  rw [faithfulSMul_iff_injective_smul_one]
-  have hinj := algebraMap_injective_of_map_ne_bot' hJ
-  have heq : (fun r : A => r • (1 : B)) = algebraMap A B := by
-    funext r
-    exact (Algebra.algebraMap_eq_smul_one r).symm
-  rwa [heq]
+/-- The structure map is injective: by integrality its kernel lies strictly below the
+contraction of `maximalIdeal B`, so it is zero because `A` has dimension at most one. -/
+private theorem algebraMap_injective_of_finite : Function.Injective (algebraMap A B) :=
+  (RingHom.injective_iff_ker_eq_bot _).mpr <|
+    Ring.DimensionLEOne.eq_bot_of_lt ((⊥ : Ideal B).under A) _ <|
+      Ideal.IsIntegral.under_lt_under (R := A) (bot_lt_iff_ne_bot.mpr (not_a_field B))
 
 /-- **Monogenic generator with a uniformizing residue polynomial.** Let $A$ and $B$ be discrete
 valuation rings with maximal ideals $\mathfrak m_A$, $\mathfrak m_B$ and residue fields
@@ -174,7 +114,8 @@ theorem exists_generator_with_residue_minpoly_uniformizer
       IsUnit (Polynomial.aeval α F.derivative) ∧
       maximalIdeal B = Ideal.span {Polynomial.aeval α F} := by
   obtain ⟨ϖB, hϖB⟩ := exists_irreducible B
-  have hJbot : (maximalIdeal A).map (algebraMap A B) ≠ ⊥ := map_maximalIdeal_ne_bot'
+  have hJbot : (maximalIdeal A).map (algebraMap A B) ≠ ⊥ :=
+    (Ideal.map_eq_bot_iff_of_injective algebraMap_injective_of_finite).not.mpr (not_a_field A)
   obtain ⟨n, hn⟩ := ideal_eq_span_pow_irreducible hJbot hϖB
   have hmBpow : maximalIdeal B ^ n = (maximalIdeal A).map (algebraMap A B) := by
     rw [hϖB.maximalIdeal_eq, Ideal.span_singleton_pow, hn]
@@ -363,10 +304,8 @@ theorem adjoin_eq_top_of_lift_of_map_maximalIdeal
     (hunram : (maximalIdeal A).map (algebraMap A B) = maximalIdeal B)
     {β : B} (hβ : Algebra.adjoin (ResidueField A) ({residue B β} : Set _) = ⊤) :
     Algebra.adjoin A ({β} : Set B) = ⊤ := by
-  have hJ : (maximalIdeal A).map (algebraMap A B) ≠ ⊥ := by
-    rw [hunram]
-    exact not_a_field (R := B)
-  have hFS : FaithfulSMul A B := faithfulSMul_of_map_ne_bot' hJ
+  have hFS : FaithfulSMul A B :=
+    (faithfulSMul_iff_algebraMap_injective A B).mpr algebraMap_injective_of_finite
   have hFU : Algebra.FormallyUnramified A B :=
     Algebra.FormallyUnramified.of_map_maximalIdeal hunram
   exact (@adjoin_residue_eq_top_iff_adjoin_eq_top A B _ _ _ _ _ _ hFS hFU β).mp hβ
@@ -381,11 +320,8 @@ theorem etale_of_isSeparable_residueField_of_finrank_eq
     [Algebra.IsSeparable (ResidueField A) (ResidueField B)]
     (hfin : Module.finrank A B = Module.finrank (ResidueField A) (ResidueField B)) :
     Algebra.Etale A B := by
-  have hJbot : (maximalIdeal A).map (algebraMap A B) ≠ ⊥ := map_maximalIdeal_ne_bot'
-  have hinj : Function.Injective (algebraMap A B) :=
-    algebraMap_injective_of_map_ne_bot' hJbot
   have hTF : Module.IsTorsionFree A B :=
-    (Module.isTorsionFree_iff_algebraMap_injective).mpr hinj
+    (Module.isTorsionFree_iff_algebraMap_injective).mpr algebraMap_injective_of_finite
   let _ : Module.IsTorsionFree A B := hTF
   let _ : Module.Free A B := Module.free_of_finite_type_torsion_free'
   let _ : Module.Flat A B := Module.Flat.of_free
