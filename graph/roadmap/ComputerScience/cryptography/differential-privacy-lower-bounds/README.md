@@ -9,5 +9,8 @@
 - [Not is Approx DP of lt expected Bit Agreement bind](not-is-approx-dp-of-lt-expected-bit-agre.md)
 - [Tardos's fingerprint code](tardos-s-fingerprint-code.md)
 - [Tardos's code rarely accuses an innocent user](tardos-s-code-rarely-accuses-an-innocent-user.md)
+- [Reducing a missed coalition to a score bound on its rows](tardos-coalition-score-reduction.md)
+- [Mean coalition score in one marked column](tardos-marked-column-mean.md)
+- [Exponential moment of the total coalition score](tardos-coalition-exponential-moment.md)
 - [Tardos's code accuses a member of a small coalition](tardos-s-code-accuses-a-member-of-a-small-coalit.md)
 - [Fingerprinting codes of length $O(n^2 \log(n/\xi))$](tardos-s-fingerprinting-codes.md)
