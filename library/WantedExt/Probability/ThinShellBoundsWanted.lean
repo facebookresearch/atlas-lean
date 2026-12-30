@@ -11,6 +11,9 @@ LICENSE file in the root directory of this source tree.
 
 Proved and moved to `MathlibExt.Probability.ThinShellBoundsKlartag2007aWidthBound`:
 `klartag2007a_width_bound`.
+
+Proved and moved to `MathlibExt.Probability.ThinShellBoundsKlartagLehec2025VarianceBound`:
+`klartagLehec2025_variance_bound`.
 -/
 module
 
@@ -21,6 +24,7 @@ public import Mathlib.Probability.Distributions.Uniform
 public import MathlibExt.Probability.ThinShellBoundsUniformCubeIsotropicVariance
 public import MathlibExt.Probability.ThinShellBoundsKlartag2007aWidthBound
 public import MathlibExt.Probability.Geometry.ThinShellFleury2010
+public import MathlibExt.Probability.ThinShellBoundsKlartagLehec2025VarianceBound
 
 @[expose] public section
 
@@ -100,16 +104,6 @@ Source: Guan, arXiv:2412.09075; catalogue `constants/20a.md`. -/
 public theorem_wanted guan2024_width_bound :
     ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
       thinShellWidth n ≤ ENNReal.ofReal (C * Real.log (Real.log n))
-
-/-- **Klartag–Lehec thin-shell variance bound.** There is a real $C > 0$ such that for every
-natural number $n \ge 1$ and every isotropic log-concave measure $\mu$ on $\mathbb{R}^n$, the
-normalized radius variance $\frac{1}{n} \int (|x|^2 - n)^2 \, d\mu(x)$ is at most $C$.
-
-Source: arXiv:2507.15495v1, Theorem 1.1. The constant is not optimized or made explicit. -/
-public theorem_wanted klartagLehec2025_variance_bound :
-    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 0 < n →
-      ∀ μ : Measure (EuclideanSpace ℝ (Fin n)), IsIsotropicLogConcave μ →
-        normalizedRadiusVariance μ ≤ ENNReal.ofReal C
 
 /-- **Klartag–Lehec bounded thin-shell width.** There is a real $C > 0$ such that for every
 natural number $n \ge 1$ the thin-shell width $\sigma_n \in [0, \infty]$ of dimension $n$
