@@ -8,11 +8,19 @@ Here FP+C is inflationary fixed-point logic extended by counting, in the formal 
 
 - [Logics capturing PTIME on a class of structures](logics-capturing-ptime.md)
 - [The complexity class P](../../complexity-classes/the-classes-p-np-and-conp/p.md)
-- Fixed-point logic with counting FP+C and the query of Cai, Fürer and Immerman (no pages yet).
+- [Subcubic graphs](../../complexity-classes/weisfeiler-leman-complexity/subcubic-graphs.md)
+- [Inflationary fixed points with a counting sort](inflationary-fixed-points-with-a-counting-sort.md)
+- [Consistent choices in cubic parity graphs](consistent-choices-in-cubic-parity-graphs.md)
+
+## Proof depends on
+
+- [Reading cubic parity from six-cycles](reading-cubic-parity-from-six-cycles.md)
+- [Bounded pebbles for a fixed counting sentence](bounded-pebbles-for-a-fixed-counting-sentence.md)
+- [Moving one crossing on a grid of squares](moving-one-crossing-on-a-grid-of-squares.md)
 
 ## Expansion
 
-Add a page defining FP+C as a logic in the sense above and a page defining the query of Cai, Fürer and Immerman on graphs of maximum degree $3$. Then separate the polynomial-time decision procedure for the query from the proof that no FP+C sentence defines it.
+Compare the explicit two-sorted syntax and uncoloured parity variant with the conventions and query in Grohe’s account. For this presentation the parity test gives a polynomial-time query on all graphs, rejecting malformed inputs. For any proposed sentence choose its pebble bound and use the two cubic graphs at that bound. They already contradict agreement on the degree-three class.
 
 ## Sources
 
