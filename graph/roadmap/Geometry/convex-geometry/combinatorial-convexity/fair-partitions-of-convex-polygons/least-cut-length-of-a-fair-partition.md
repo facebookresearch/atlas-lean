@@ -20,14 +20,12 @@ The theorem does not give a method to find a best partition.
 
 ## Proof depends on
 
+- [Interfaces in a convex polygon partition](interfaces-in-a-convex-polygon-partition.md), for the segments relative to the interior and the boundary multiplicities.
 - [Every convex polygon has convex fair partitions](convex-fair-partition-exists-holds.md)
-- [Blaschke selection theorem](../../convex-bodies/brunn-minkowski-and-pr-kopa-leindler-inequalitie/mixed-volumes-and-aleksandrov-fenchel/blaschke-selection-theorem.md)
-- [Perimeter of a convex body inside a Jordan region](../../../differential-geometry/curves-and-surfaces/plane-and-space-curves/length-by-projection/enclosed-convex-body-perimeter.md), for the monotonicity of the perimeter
-- [Isoperimetric inequality for piecewise $C^1$ Jordan curves](../../../differential-geometry/curves-and-surfaces/plane-and-space-curves/isoperimetric-inequality/isoperimetric-inequality-for-jordan-curves.md)
-
-## Expansion
-
-A good expansion adds a page for the continuity of area and perimeter of convex bodies in the Hausdorff metric.
+- [Hausdorff limits of convex fair partitions](hausdorff-limits-of-convex-fair-partitions.md), for attainment of the minimum.
+- [A convex frontier is Haar-null](../../../../MeasureTheory/lebesgue-measure/null-sets/null-boundaries-of-convex-sets/a-convex-frontier-is-haar-null.md), to identify the area of a piece with that of its interior.
+- [Isoperimetric inequality for piecewise $C^1$ Jordan curves](../../../differential-geometry/curves-and-surfaces/plane-and-space-curves/isoperimetric-inequality/isoperimetric-inequality-for-jordan-curves.md), for polygonal boundaries.
+- [Isoperimetric inequality](../../convex-bodies/extremal-volume-and-area-bounds/isoperimetric-inequality.md), in terms of one-dimensional Hausdorff measure.
 
 ## Sources
 

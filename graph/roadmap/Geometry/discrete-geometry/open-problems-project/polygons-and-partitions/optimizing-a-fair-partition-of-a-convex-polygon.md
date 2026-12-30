@@ -4,13 +4,13 @@
 
 **Published result.** Akopyan, Avvakumov and Karasev proved planar existence for every number of pieces. That existence theorem is not a minimum-cut algorithm.
 
-**The two costs.** The sum of the piece perimeters is the perimeter of the polygon plus twice the total cut length, so both costs have the same minimizers, and a fair partition with the least cut length exists: see [Fair partitions of a convex polygon with the least cut length](../../../convex-geometry/combinatorial-convexity/fair-partitions-of-convex-polygons/fair-partitions-with-least-cut-length.md). How to find one is not settled there.
+**The two costs.** The sum of the piece perimeters is the perimeter of the polygon plus twice the total cut length, so both costs have the same minimizers, and a fair partition with the least cut length exists: see [Fair partitions of a convex polygon with the least cut length](../../../convex-geometry/combinatorial-convexity/fair-partitions-of-convex-polygons/least-cut-length-of-a-fair-partition.md). How to find one is not settled there.
 
 ## Depends on
 
 - [Convex fair partitions](../../../convex-geometry/combinatorial-convexity/fair-partitions-of-convex-polygons/is-convex-fair-partition.md)
 - [Every convex polygon has convex fair partitions](../../../convex-geometry/combinatorial-convexity/fair-partitions-of-convex-polygons/convex-fair-partition-exists-holds.md)
-- [Fair partitions of a convex polygon with the least cut length](../../../convex-geometry/combinatorial-convexity/fair-partitions-of-convex-polygons/fair-partitions-with-least-cut-length.md)
+- [Fair partitions of a convex polygon with the least cut length](../../../convex-geometry/combinatorial-convexity/fair-partitions-of-convex-polygons/least-cut-length-of-a-fair-partition.md)
 
 ## Proof depends on
 
