@@ -98,12 +98,6 @@ private lemma Stage.nextIUp_nextJUnshifted_zero {κ : Type*} [AddCommGroup κ]
   letI : Epi T.toCycles := (S.row_exact t).epi_toCycles
   exact (cancel_epi T.toCycles).1 (Eq.trans h hz.symm)
 
-private lemma transport_d {κ : Type*} {c : ComplexShape κ}
-    (K : HomologicalComplex C c) {i i' : κ} (h : i = i') (j : κ) :
-    eqToHom (congrArg K.X h) ≫ K.d i' j = K.d i j := by
-  cases h
-  simp only [eqToHom_refl, Category.id_comp]
-
 private lemma Stage.nextIUp_nextJUnshifted_exact {κ : Type*} [AddCommGroup κ]
     {s a : κ} (S : Stage (C := C) s a) (x : κ) :
     (ShortComplex.mk (S.nextIUp x) (S.nextJUnshifted x)
@@ -164,7 +158,7 @@ private lemma Stage.nextIUp_nextJUnshifted_exact {κ : Type*} [AddCommGroup κ]
   let q : H.X₁ ⟶ S.page.X t := eqToHom (congrArg S.page.X hprev)
   let b : P₂ ⟶ S.page.X t := v₂ ≫ q
   let k : S.page.X t ⟶ O.X₂ := S.k t
-  have hq : q ≫ S.page.d t u = H.f := transport_d S.page hprev u
+  have hq : q ≫ S.page.d t u = H.f := S.page.XIsoOfEq_hom_comp_d hprev u
   have hb : b ≫ S.page.d t u = v₂ ≫ H.f :=
     Eq.trans (Category.assoc v₂ q (S.page.d t u)) (congrArg (fun f => v₂ ≫ f) hq)
   have hci : H.toCycles ≫ c = H.f := H.toCycles_i

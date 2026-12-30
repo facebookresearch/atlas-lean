@@ -118,22 +118,6 @@ noncomputable def Stage.rowCyclesIsCokernel {κ : Type*} [AddCommGroup κ]
     exact (S.row_exact x).epi_toCycles
   exact (S.rowCyclesShortComplex_exact x).gIsCokernel
 
-private lemma incomingCyclesClass_zero {κ : Type*} {c : ComplexShape κ}
-    (K : HomologicalComplex C c) (i j : κ) (hij : c.Rel i j) :
-    K.liftCycles (K.d i j) (c.next j) rfl (K.d_comp_d i j (c.next j)) ≫
-      K.homologyπ j = 0 := by
-  obtain rfl := c.prev_eq' hij
-  have hLift :
-      K.liftCycles (K.d (c.prev j) j) (c.next j) rfl
-          (K.d_comp_d (c.prev j) j (c.next j)) = (K.sc j).toCycles := by
-    apply (cancel_mono (K.iCycles j)).mp
-    rw [HomologicalComplex.liftCycles_i]
-    change K.d (c.prev j) j = (K.sc j).toCycles ≫ (K.sc j).iCycles
-    exact (K.sc j).toCycles_i.symm
-  rw [hLift]
-  change (K.sc j).toCycles ≫ (K.sc j).homologyπ = 0
-  exact (K.sc j).toCycles_comp_homologyπ
-
 lemma Stage.k_jCycleClass {κ : Type*} [AddCommGroup κ]
     {s a : κ} (S : Stage (C := C) s a) (x : κ) :
     S.k x ≫ S.jCycleClass x = 0 := by
@@ -156,7 +140,7 @@ lemma Stage.k_jCycleClass {κ : Type*} [AddCommGroup κ]
   change S.k x ≫ (f ≫ K.homologyπ y) = 0
   exact Eq.trans (Category.assoc (S.k x) f (K.homologyπ y)).symm
     (Eq.trans (congrArg (fun t => t ≫ K.homologyπ y) hfg)
-      (incomingCyclesClass_zero K x y (by rfl)))
+      (K.toCycles_comp_homologyπ x y))
 
 noncomputable def Stage.nextJUnshifted {κ : Type*} [AddCommGroup κ]
     {s a : κ} (S : Stage (C := C) s a) (x : κ) :

@@ -71,18 +71,12 @@ lemma Stage.nextJUnshifted_nextK_zero {κ : Type*} [AddCommGroup κ]
   change (b ≫ (j' ≫ k')) ≫ i = (b ≫ (0 : R.cycles ⟶ T.cycles)) ≫ i
   exact Eq.trans hComp hz.symm
 
-private lemma indexMap_transport {κ : Type*} {E D : κ → C}
-    (f : ∀ x, E x ⟶ D x) {x y : κ} (h : x = y) :
-    eqToHom (congrArg E h) ≫ f y = f x ≫ eqToHom (congrArg D h) := by
-  cases h
-  simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
-
 lemma Stage.nextJ_nextK_zero {κ : Type*} [AddCommGroup κ]
     {s a : κ} (S : Stage (C := C) s a) (x : κ) :
     S.nextJ x ≫ S.nextK (x + (a + s)) = 0 := by
   unfold Stage.nextJ
   rw [Category.assoc,
-    indexMap_transport S.nextK ((add_right_comm x s a).trans (add_assoc x a s)),
+    ← eqToHom_naturality S.nextK ((add_right_comm x s a).trans (add_assoc x a s)),
     ← Category.assoc, Stage.nextJUnshifted_nextK_zero, Limits.zero_comp]
 
 /-- The proved derived factorization builds an actual successor page. -/

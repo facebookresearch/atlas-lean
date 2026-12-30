@@ -107,12 +107,6 @@ private lemma Stage.nextJUnshifted_nextK_exact {κ : Type*} [AddCommGroup κ]
   have ht : Epi N.toCycles := epi_of_epi_fac hmf
   exact (ShortComplex.exact_iff_epi_toCycles (S := N)).mpr ht
 
-private lemma transportFamilyMap {κ : Type*} {E D : κ → C}
-    (f : ∀ x, E x ⟶ D x) {x y : κ} (h : x = y) :
-    eqToHom (congrArg E h) ≫ f y = f x ≫ eqToHom (congrArg D h) := by
-  cases h
-  simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
-
 /-- The actual derived j and k short complex is exact. -/
 lemma Stage.nextJ_nextK_exact {κ : Type*} [AddCommGroup κ]
     {s a : κ} (S : Stage (C := C) s a) (x : κ) :
@@ -123,7 +117,7 @@ lemma Stage.nextJ_nextK_exact {κ : Type*} [AddCommGroup κ]
   have hidx : u = v := (add_right_comm x s a).trans (add_assoc x a s)
   have hmap : eqToHom (congrArg S.nextE hidx) ≫ S.nextK v =
       S.nextK u ≫ eqToHom (congrArg S.nextD hidx) :=
-    transportFamilyMap S.nextK hidx
+    (eqToHom_naturality S.nextK hidx).symm
   let N₁ : ShortComplex C :=
     ShortComplex.mk (S.nextJUnshifted x) (S.nextK u) (S.nextJUnshifted_nextK_zero x)
   let N₂ : ShortComplex C :=
