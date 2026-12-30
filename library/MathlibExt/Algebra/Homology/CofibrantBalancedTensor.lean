@@ -12,7 +12,9 @@ public import MathlibExt.CategoryTheory.DGModuleCone
 public import MathlibExt.CategoryTheory.DGAlgebraCategoryModels
 public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
 import MathlibExt.Algebra.Homology.CyclicComplexHomology
+import MathlibExt.Algebra.Homology.HomotopyCategory.MappingConeModuleCat
 import MathlibExt.Algebra.Homology.ShortComplex.KernelSequence
+import MathlibExt.Algebra.Homology.ZeroDifferentialHomotopyCriteria
 
 /-!
 # Balanced tensor products with cofibrant DG modules
@@ -302,23 +304,10 @@ private theorem δ_cofContraction : δ (-1) 0 (cofContraction J) = Cochain.ofHom
   rw [Int.negOnePow_zero, one_smul]
   exact Prod.ext (zero_add a) (add_zero b)
 
-variable {J} in
-private theorem acyclic_iff (K : Cochains k) :
-    K.Acyclic ↔ ∀ (n : ℤ) (x : K.X (n + 1)), K.d (n + 1) (n + 1 + 1) x = 0 →
-      ∃ y : K.X n, K.d n (n + 1) y = x := by
-  constructor
-  · intro h n x hx
-    have h₁ := (K.exactAt_iff' n (n + 1) (n + 1 + 1) (by simp) (by simp)).1 (h (n + 1))
-    exact (ShortComplex.moduleCat_exact_iff _).1 h₁ x hx
-  · intro h i
-    obtain ⟨n, rfl⟩ : ∃ n, i = n + 1 := ⟨i - 1, by omega⟩
-    rw [K.exactAt_iff' n (n + 1) (n + 1 + 1) (by simp) (by simp)]
-    exact (ShortComplex.moduleCat_exact_iff _).2 (h n)
-
 private theorem acyclic_linearHomComplex_cof (X : Cochains k) :
     (linearHomComplex k X (cof J)).Acyclic := by
-  rw [acyclic_iff]
-  intro n x hx
+  rw [acyclic_iff_exists_d_eq]
+  rintro n _ _ rfl rfl x hx
   let z : Cochain X (cof J) (n + 1) := x
   have hz : δ (n + 1) (n + 1 + 1) z = 0 := (linearHomComplex_d_hom_apply k _ _ _ _ z).symm.trans hx
   let y : Cochain X (cof J) n := z.comp (cofContraction J) (by omega)
@@ -326,40 +315,6 @@ private theorem acyclic_linearHomComplex_cof (X : Cochains k) :
   change δ n (n + 1) (z.comp (cofContraction J) _) = z
   rw [δ_comp z (cofContraction J) (by omega) (n + 1 + 1) 0 (n + 1) rfl rfl (by omega), hz,
     δ_cofContraction, Cochain.zero_comp, smul_zero, add_zero, Cochain.comp_id]
-
-private theorem acyclic_linearHomComplex_triv [Injective J] (X : Cochains k) (hX : X.Acyclic) :
-    (linearHomComplex k X (triv J)).Acyclic := by
-  rw [acyclic_iff]
-  intro n x hx
-  let z : Cochain X (triv J) (n + 1) := x
-  have hz : δ (n + 1) (n + 1 + 1) z = 0 := (linearHomComplex_d_hom_apply k _ _ _ _ z).symm.trans hx
-  have h₁ : ∀ p q (h : p + 1 + (n + 1) = q), X.d p (p + 1) ≫ z.v (p + 1) q h = 0 := by
-    intro p q h
-    have h₂ := congrArg (fun w : Cochain X (triv J) (n + 1 + 1) => w.v p q (by omega)) hz
-    rw [δ_v (n + 1) (n + 1 + 1) rfl z p q (by omega) (p + (n + 1)) (p + 1) (by omega) rfl,
-      triv_d, comp_zero, zero_add, Cochain.zero_v] at h₂
-    exact (smul_eq_zero_iff_eq _).1 h₂
-  have h₂ : ∀ p q (h : p + (n + 1) = q), ∃ l : X.X (p + 1) ⟶ (triv J).X q,
-      X.d p (p + 1) ≫ l = z.v p q h := by
-    intro p q h
-    obtain ⟨m, rfl⟩ : ∃ m, p = m + 1 := ⟨p - 1, by omega⟩
-    have h₃ := (X.exactAt_iff' m (m + 1) (m + 1 + 1) (by simp) (by simp)).1 (hX (m + 1))
-    have : Injective ((triv J).X q) := inferInstanceAs (Injective J)
-    exact ⟨h₃.descToInjective (z.v (m + 1) q h) (h₁ m q h), h₃.comp_descToInjective _ _⟩
-  choose l hl using h₂
-  let y : Cochain X (triv J) n := Cochain.mk fun p q h => (n + 1).negOnePow •
-    (X.XIsoOfEq (by omega : p = p - 1 + 1)).hom ≫ l (p - 1) q (by omega)
-  refine ⟨y, (linearHomComplex_d_hom_apply k _ _ _ _ y).trans ?_⟩
-  change δ n (n + 1) y = z
-  refine Cochain.ext _ _ fun p q h => ?_
-  rw [δ_v n (n + 1) rfl y p q h (p + n) (p + 1) (by omega) rfl, triv_d, comp_zero, zero_add]
-  have h₃ : ∀ p₀ (h₀ : p₀ = p), X.d p (p + 1) ≫ (X.XIsoOfEq (by omega : p + 1 = p₀ + 1)).hom ≫
-      l p₀ q (by omega) = z.v p q h := by
-    rintro _ rfl
-    rw [HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, Category.id_comp, hl]
-  change (n + 1).negOnePow • X.d p (p + 1) ≫ ((n + 1).negOnePow • _) = _
-  rw [Linear.comp_units_smul, smul_smul, Int.units_mul_self, one_smul]
-  exact h₃ _ (by omega)
 
 end TestComplexes
 
@@ -1034,8 +989,8 @@ private theorem tensMap_injective {X X' : DGMod D} (f : DGMod.Hom X' X)
 include hD hM in
 -- Tensoring with a cofibrant module preserves acyclic modules.
 theorem tens_acyclic {X : DGMod D} (hX : X.X.Acyclic) : (tens (ofRight M) X).Acyclic := by
-  rw [acyclic_iff]
-  intro n t ht
+  rw [acyclic_iff_exists_d_eq]
+  rintro n _ _ rfl rfl t ht
   let T := tens (ofRight M) X
   let J := Injective.under (cokernel (T.d n (n + 1)))
   let g : T.X (n + 1) ⟶ J := cokernel.π (T.d n (n + 1)) ≫ Injective.ι _
@@ -1045,9 +1000,14 @@ theorem tens_acyclic {X : DGMod D} (hX : X.X.Acyclic) : (tens (ofRight M) X).Acy
     · obtain rfl : m = n := by omega
       rw [cokernel.condition_assoc, zero_comp]
     · rw [T.shape m (n + 1) h, zero_comp]
+  have htriv : (linearHomComplex k X.X (triv J)).Acyclic := by
+    have : ∀ i, Injective ((triv J).X i) := fun _ => inferInstanceAs (Injective J)
+    have := isKInjective_of_injective_of_zeroDifferentials (triv J) (triv_d J)
+    rw [acyclic_iff_exists_d_eq]
+    intro i j l hij hjl (z : Cochain X.X (triv J) j) hz
+    exact IsKInjective.eq_δ_of_cocycle (Cocycle.mk z l hjl hz) hX i hij
   obtain ⟨ψ, hψ⟩ := exists_tens_lift hD M hM (idHom X) (cofπ J)
-    (HomologicalComplex.quasiIso_of_acyclic _ (acyclic_linearHomComplex_cof J _)
-      (acyclic_linearHomComplex_triv J _ hX))
+    (HomologicalComplex.quasiIso_of_acyclic _ (acyclic_linearHomComplex_cof J _) htriv)
     (resMap_surjective_cofπ X J) (trivLift g hg)
   rw [tensMap_id, Category.id_comp] at hψ
   have h₁ : g t = (ψ.f (n + 1) t : J × J).1 := by
