@@ -20,7 +20,7 @@ for grid times $s, t \in M^{-1}\mathbb{Z} \cap [0, T]$, and $\mathbb{E}\lvert Y^
 - [First central moment of the Bernstein weights](../../../../../Analysis/approximation-theory/bernstein-approximation/bernstein-polynomials/mean.md), for the zero mean of a one-generation increment at each starting frequency.
 - [Fourth central moment of the Bernstein weights](../../../../../Analysis/approximation-theory/bernstein-approximation/bernstein-polynomials/fourth-moment.md)
 - [Fourth central moment bound for Bernstein weights](../../../../../Analysis/approximation-theory/bernstein-approximation/bernstein-polynomials/fourth-moment-le.md), for the uniform one-generation bound $M^{-2}$.
-- [Kolmogorov–Chentsov tightness criterion in $C([0,T])$](../../../../../Probability/convergence-of-measures/kolmogorov-chentsov-tightness-criterion.md)
+- [Kolmogorov–Chentsov tightness for continuous real paths](../../../../../Probability/convergence-of-measures/kolmogorov-chentsov-tightness/tightness-from-increment-moments.md)
 
 ## Expansion
 

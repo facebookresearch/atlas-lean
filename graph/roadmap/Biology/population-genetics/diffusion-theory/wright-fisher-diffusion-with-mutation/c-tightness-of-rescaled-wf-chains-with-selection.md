@@ -25,7 +25,7 @@ Hence the step processes $t \mapsto X^M_{\lfloor tM \rfloor}$ are C-tight in $D(
 - [First central moment of the Bernstein weights](../../../../Analysis/approximation-theory/bernstein-approximation/bernstein-polynomials/mean.md)
 - [Fourth central moment bound for Bernstein weights](../../../../Analysis/approximation-theory/bernstein-approximation/bernstein-polynomials/fourth-moment-le.md)
 - [Countable subadditivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
-- [Kolmogorov–Chentsov tightness criterion in $C([0,T])$](../../../../Probability/convergence-of-measures/kolmogorov-chentsov-tightness-criterion.md)
+- [Kolmogorov–Chentsov tightness for continuous real paths](../../../../Probability/convergence-of-measures/kolmogorov-chentsov-tightness/tightness-from-increment-moments.md)
 - [Compactness and sequential compactness in pseudometrizable spaces](../../../../Topology/topological-spaces/compact-iff-sequentially-compact.md)
 - [C-tightness and vanishing maximal jumps](../../../../Probability/convergence-of-measures/skorokhod-space/c-tightness-criterion.md)
 - [Tightness of interpolated rescaled WF chains in C([0,T])](../construction-and-markov-properties-of-wright-fisher/wright-fisher-semigroup-and-moment-duality/tightness-of-interpolated-rescaled-wf-chains-in.md)

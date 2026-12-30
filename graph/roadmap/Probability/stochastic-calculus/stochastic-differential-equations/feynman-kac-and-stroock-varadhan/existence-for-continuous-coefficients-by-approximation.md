@@ -16,7 +16,7 @@ No ellipticity is assumed: $a$ may be degenerate, even identically zero.
 - [Strong solutions of multidimensional SDEs with bounded Lipschitz time-dependent coefficients](../multidimensional-lipschitz-sde-strong-solutions.md)
 - [Equivalence of weak SDE solutions and the Stroock–Varadhan martingale problem](equivalence-weak-sde-and-martingale-problem.md)
 - [Multidimensional Itô formula and covariation](../../it-s-formula/multidimensional-ito-formula-and-covariation.md)
-- [Kolmogorov–Chentsov tightness criterion in $C([0,T])$](../../../convergence-of-measures/kolmogorov-chentsov-tightness-criterion.md)
+- [Kolmogorov–Chentsov tightness for continuous real paths](../../../convergence-of-measures/kolmogorov-chentsov-tightness/tightness-from-increment-moments.md)
 - [Prokhorov's theorem: tight sets of probability measures are relatively compact](../../../convergence-of-measures/prokhorov-theorem-on-a-polish-space.md)
 
 ## Expansion
