@@ -12,11 +12,7 @@ public import Mathlib.Probability.Moments.Basic
 
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.Analysis.PSeries
-import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.Calculus.Taylor
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.SpecialFunctions.Stirling
-import Mathlib.Analysis.SumIntegralComparisons
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.TaylorExpansion
 
 /-!
@@ -35,77 +31,6 @@ namespace MetaMathlibExt
 
 open Filter MeasureTheory Set
 open scoped BigOperators Topology
-
-private lemma carleman_tsum_nat_add_sq_inv_le (k : ℕ) :
-    (k + 1 : ℝ) * ∑' n : ℕ, ((n : ℝ) + k + 1) ^ (-2 : ℝ) ≤ 2 := by
-  let f : ℝ → ℝ := fun x => x ^ (-2 : ℝ)
-  have hanti : AntitoneOn f (Ici (1 : ℝ)) :=
-    (Real.antitoneOn_rpow_Ioi_of_exponent_nonpos (by norm_num : (-2 : ℝ) ≤ 0)).mono
-      (by intro x hx; exact (show (0 : ℝ) < 1 by norm_num).trans_le hx)
-  have hanti' : AntitoneOn f (Ici ((1 : ℕ) : ℝ)) := by simpa using hanti
-  have hsumf : Summable (fun n : ℕ => f n) :=
-    hanti'.summable_of_integrableOn_Ioi (N := 1)
-      (integrableOn_Ioi_rpow_of_lt (by norm_num) (by norm_num))
-      (by
-        intro t ht
-        have ht0 : 0 ≤ t := by
-          have ht' : (((1 : ℕ) : ℝ)) < t := Set.mem_Ioi.mp ht
-          norm_num at ht'
-          linarith
-        exact Real.rpow_nonneg ht0 _)
-  have hsum : Summable (fun n : ℕ => f (n + k + 1)) := by
-    convert (summable_nat_add_iff (f := fun n : ℕ => f n) (k + 1)).2 hsumf using 1
-    funext n
-    congr 1
-    push_cast
-    ring
-  have htail : ∑' n : ℕ, f ((n : ℝ) + (k + 1) + 1) ≤ ((k + 1 : ℕ) : ℝ)⁻¹ := by
-    calc
-      ∑' n : ℕ, f ((n : ℝ) + (k + 1) + 1) ≤
-          ∫ x : ℝ in Ioi (k + 1 : ℝ), f x := by
-        have hantiK : AntitoneOn f (Ici (((k + 1 : ℕ) : ℝ))) :=
-          (Real.antitoneOn_rpow_Ioi_of_exponent_nonpos (by norm_num)).mono
-            (by
-              intro x hx
-              have hx' : (((k + 1 : ℕ) : ℝ)) ≤ x := hx
-              exact (show (0 : ℝ) < ((k + 1 : ℕ) : ℝ) by positivity).trans_le hx')
-        have hintK : IntegrableOn f (Ioi (((k + 1 : ℕ) : ℝ))) :=
-          integrableOn_Ioi_rpow_of_lt (by norm_num) (by positivity)
-        have hnonnegK : ∀ t ∈ Ioi (((k + 1 : ℕ) : ℝ)), 0 ≤ f t := by
-          intro t ht
-          have ht' : (((k + 1 : ℕ) : ℝ)) < t := Set.mem_Ioi.mp ht
-          exact Real.rpow_nonneg
-            (le_of_lt ((show (0 : ℝ) < ((k + 1 : ℕ) : ℝ) by positivity).trans ht')) _
-        have h := AntitoneOn.tsum_comp_add_le_integral (f := f) (N := k + 1)
-          hantiK hintK hnonnegK
-        convert h using 1 <;> push_cast <;> ring
-      _ = ((k + 1 : ℕ) : ℝ)⁻¹ := by
-        rw [integral_Ioi_rpow_of_lt (by norm_num) (by positivity)]
-        rw [show (-2 : ℝ) + 1 = -1 by norm_num, Real.rpow_neg_one]
-        norm_num
-  change (k + 1 : ℝ) * ∑' n : ℕ, f ((n : ℝ) + k + 1) ≤ 2
-  rw [hsum.tsum_eq_zero_add]
-  simp only [Nat.cast_zero, Nat.cast_add, Nat.cast_one, zero_add]
-  simp_rw [show ∀ n : ℕ, (n : ℝ) + 1 + k + 1 = (n : ℝ) + (k + 1) + 1 by
-    intro n
-    ring]
-  change (k + 1 : ℝ) *
-      (f (k + 1) + ∑' n : ℕ, f ((n : ℝ) + (k + 1) + 1)) ≤ 2
-  have hfval : f (k + 1) = (((k + 1 : ℕ) : ℝ)⁻¹) ^ 2 := by
-    unfold f
-    push_cast
-    rw [Real.rpow_neg (by positivity), Real.rpow_two]
-    simp only [inv_pow]
-  calc
-    _ ≤ (k + 1 : ℝ) * (((k + 1 : ℕ) : ℝ)⁻¹ ^ 2 + ((k + 1 : ℕ) : ℝ)⁻¹) := by
-      rw [hfval]
-      gcongr
-    _ ≤ 2 := by
-      have hk : (1 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) := by
-        exact_mod_cast Nat.one_le_iff_ne_zero.mpr (Nat.succ_ne_zero k)
-      push_cast at *
-      field_simp
-      nlinarith
 
 private lemma carleman_geometric_mean_le (a : ℕ → ℝ) (ha : ∀ n, 0 ≤ a n) (n : ℕ) :
     (∏ k ∈ Finset.range (n + 1), a k) ^ (((n + 1 : ℕ) : ℝ)⁻¹) ≤
@@ -128,18 +53,10 @@ private lemma carleman_geometric_mean_le (a : ℕ → ℝ) (ha : ∀ n, 0 ≤ a 
     congr 1
     norm_cast
     exact Finset.prod_range_add_one_eq_factorial N
-  have hsqrt : (1 : ℝ) ≤ √(2 * Real.pi * N) := by
-    have hN_one : (1 : ℝ) ≤ N := by
-      exact_mod_cast Nat.one_le_iff_ne_zero.mpr hN0
-    have harg : (1 : ℝ) ≤ 2 * Real.pi * N := by
-      have hpi := Real.pi_gt_three
-      nlinarith
-    nlinarith [Real.sq_sqrt (by positivity : (0 : ℝ) ≤ 2 * Real.pi * N), Real.sqrt_nonneg
-      (2 * Real.pi * N)]
   have hfac : ((N : ℝ) / Real.exp 1) ^ N ≤ (N.factorial : ℝ) := by
-    refine le_trans ?_ (Stirling.le_factorial_stirling N)
-    have hp : 0 ≤ ((N : ℝ) / Real.exp 1) ^ N := by positivity
-    nlinarith
+    have h := Real.pow_div_factorial_le_exp (N : ℝ) (Nat.cast_nonneg N) N
+    rw [div_pow, ← Real.exp_nat_mul, mul_one]
+    rwa [div_le_iff₀ (by positivity), mul_comm, ← div_le_iff₀ (Real.exp_pos _)] at h
   have hroot : (N : ℝ) / Real.exp 1 ≤ (N.factorial : ℝ) ^ ((N : ℝ)⁻¹) := by
     have h := Real.rpow_le_rpow (by positivity) hfac (by positivity : (0 : ℝ) ≤ (N : ℝ)⁻¹)
     rw [Real.pow_rpow_inv_natCast (by positivity : (0 : ℝ) ≤ (N : ℝ) / Real.exp 1)
@@ -167,107 +84,28 @@ public theorem summable_geometric_means {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n
     (hasum : Summable a) :
     Summable (fun n =>
       (∏ k ∈ Finset.range (n + 1), a k) ^ (((n + 1 : ℕ) : ℝ)⁻¹)) := by
-  have hp0 : Summable (fun n : ℕ => (((n : ℝ) ^ 2)⁻¹)) := by
-    simpa only [Real.rpow_two] using
-      (Real.summable_nat_rpow_inv (p := 2)).2 (by norm_num)
-  have hp : Summable (fun n : ℕ => ((n : ℝ) + 1) ^ (-2 : ℝ)) := by
-    have h := (summable_nat_add_iff (f := fun n : ℕ => (((n : ℝ) ^ 2)⁻¹)) 1).2 hp0
-    convert h using 1
-    funext n
-    push_cast
-    rw [Real.rpow_neg (by positivity), Real.rpow_two]
-  let F : ℕ × ℕ → ℝ := fun p =>
-    if p.1 ≤ p.2 then
-      Real.exp 1 * (((p.1 + 1 : ℕ) : ℝ) * a p.1) * ((p.2 : ℝ) + 1) ^ (-2 : ℝ)
-    else 0
-  have hF_nonneg : ∀ p, 0 ≤ F p := by
-    intro p
-    simp only [F]
-    split_ifs
-    · exact mul_nonneg (mul_nonneg (Real.exp_pos 1).le
-        (mul_nonneg (by positivity) (ha p.1))) (Real.rpow_nonneg (by positivity) _)
-    · exact le_rfl
-  have hinner : ∀ k : ℕ, Summable (fun n : ℕ => F (k, n)) := by
-    intro k
-    apply Summable.of_nonneg_of_le (fun n => hF_nonneg (k, n))
-      (fun n => ?_) (hp.mul_left (Real.exp 1 * (((k + 1 : ℕ) : ℝ) * a k)))
-    by_cases hkn : k ≤ n
-    · simp only [F, hkn, ↓reduceIte]
-      exact le_rfl
-    · simp only [F, hkn, ↓reduceIte]
-      exact mul_nonneg (mul_nonneg (Real.exp_pos 1).le
-        (mul_nonneg (by positivity) (ha k))) (Real.rpow_nonneg (by positivity) _)
-  have hinner_bound : ∀ k : ℕ, ∑' n : ℕ, F (k, n) ≤ 2 * Real.exp 1 * a k := by
-    intro k
-    have hdecomp := (hinner k).sum_add_tsum_nat_add k
-    have hzero : ∑ i ∈ Finset.range k, F (k, i) = 0 := by
-      apply Finset.sum_eq_zero
-      intro i hi
-      simp [F, Nat.not_le_of_lt (Finset.mem_range.mp hi)]
-    rw [hzero, zero_add] at hdecomp
-    have hshift : ∑' n : ℕ, F (k, n) = ∑' n : ℕ, F (k, n + k) := hdecomp.symm
-    rw [hshift]
-    have hpinv : Summable (fun n : ℕ => ((n : ℝ) + k + 1) ^ (-2 : ℝ)) := by
-      have h := (summable_nat_add_iff
-        (f := fun n : ℕ => ((n : ℝ) + 1) ^ (-2 : ℝ)) k).2 hp
-      convert h using 1
-      funext n
-      push_cast
-      congr 1
-    have hcalc :
-        (∑' n : ℕ, F (k, n + k)) =
-          (Real.exp 1 * (((k + 1 : ℕ) : ℝ) * a k)) *
-            ∑' n : ℕ, ((n : ℝ) + k + 1) ^ (-2 : ℝ) := by
-      rw [← hpinv.tsum_mul_left]
-      apply tsum_congr
-      intro n
-      simp [F, Nat.le_add_left k n]
-    rw [hcalc]
-    push_cast
-    calc
-      _ = Real.exp 1 * a k *
-          ((k + 1 : ℝ) * ∑' n : ℕ, ((n : ℝ) + k + 1) ^ (-2 : ℝ)) := by ring
-      _ ≤ Real.exp 1 * a k * 2 := by
-        exact mul_le_mul_of_nonneg_left (carleman_tsum_nat_add_sq_inv_le k)
-          (mul_nonneg (Real.exp_pos 1).le (ha k))
-      _ = 2 * Real.exp 1 * a k := by ring
-  have houter : Summable (fun k : ℕ => ∑' n : ℕ, F (k, n)) :=
-    Summable.of_nonneg_of_le
-      (fun k => tsum_nonneg fun n => hF_nonneg (k, n)) hinner_bound
-      (hasum.mul_left (2 * Real.exp 1))
-  have hdouble : Summable F :=
-    (summable_prod_of_nonneg hF_nonneg).2 ⟨hinner, houter⟩
-  have hmajor : Summable (fun n : ℕ => ∑' k : ℕ, F (k, n)) := by
-    have h := (summable_prod_of_nonneg (fun p => hF_nonneg p.swap)).1 hdouble.prod_symm
-    simpa only [Prod.swap_prod_mk] using h.2
-  apply Summable.of_nonneg_of_le
-    (fun n => Real.rpow_nonneg (Finset.prod_nonneg fun i hi => ha i) _)
-    (fun n => ?_) hmajor
+  refine summable_of_sum_range_le (c := 2 * Real.exp 1 * ∑' n, a n)
+    (fun n => Real.rpow_nonneg (Finset.prod_nonneg fun i hi => ha i) _) fun N => ?_
   calc
-    (∏ k ∈ Finset.range (n + 1), a k) ^ (((n + 1 : ℕ) : ℝ)⁻¹) ≤
-        Real.exp 1 * (∑ k ∈ Finset.range (n + 1), (k + 1 : ℝ) * a k) /
-          (((n + 1 : ℕ) : ℝ) ^ 2) := carleman_geometric_mean_le a ha n
-    _ = ∑' k : ℕ, F (k, n) := by
-      rw [tsum_eq_sum (s := Finset.range (n + 1))]
-      · calc
-          Real.exp 1 * (∑ k ∈ Finset.range (n + 1), (k + 1 : ℝ) * a k) /
-                (((n + 1 : ℕ) : ℝ) ^ 2) =
-              ∑ k ∈ Finset.range (n + 1),
-                Real.exp 1 * (((k + 1 : ℕ) : ℝ) * a k) *
-                  ((n : ℝ) + 1) ^ (-2 : ℝ) := by
-            rw [div_eq_mul_inv, Finset.mul_sum, Finset.sum_mul]
-            apply Finset.sum_congr rfl
-            intro k hk
-            push_cast
-            rw [Real.rpow_neg (by positivity), Real.rpow_two]
-          _ = ∑ k ∈ Finset.range (n + 1), F (k, n) := by
-            apply Finset.sum_congr rfl
-            intro k hk
-            have hkn : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-            simp only [F, hkn, ↓reduceIte]
-      · intro k hk
-        have hkn : ¬k ≤ n := fun h => hk (Finset.mem_range.mpr (Nat.lt_succ_of_le h))
-        simp [F, hkn]
+    _ ≤ ∑ n ∈ Finset.range N, ∑ k ∈ Finset.range (n + 1),
+        Real.exp 1 * ((k + 1 : ℝ) * a k) * (((n + 1 : ℕ) : ℝ) ^ 2)⁻¹ := by
+      refine Finset.sum_le_sum fun n _ => (carleman_geometric_mean_le a ha n).trans_eq ?_
+      rw [div_eq_mul_inv, Finset.mul_sum, Finset.sum_mul]
+    _ = ∑ k ∈ Finset.range N, ∑ n ∈ Finset.Ico k N,
+        Real.exp 1 * ((k + 1 : ℝ) * a k) * (((n + 1 : ℕ) : ℝ) ^ 2)⁻¹ := by
+      simpa only [Finset.range_eq_Ico] using (Finset.sum_Ico_Ico_comm 0 N _).symm
+    _ ≤ ∑ k ∈ Finset.range N, 2 * Real.exp 1 * a k := by
+      refine Finset.sum_le_sum fun k _ => ?_
+      have htail : ∑ n ∈ Finset.Ico k N, (((n + 1 : ℕ) : ℝ) ^ 2)⁻¹ ≤ 2 / (k + 1) := by
+        rw [Finset.sum_Ico_add' (fun n : ℕ => ((n : ℝ) ^ 2)⁻¹) k N 1]
+        exact sum_Ioo_inv_sq_le k (N + 1)
+      rw [← Finset.mul_sum]
+      refine (mul_le_mul_of_nonneg_left htail (mul_nonneg (Real.exp_pos 1).le
+        (mul_nonneg (by positivity) (ha k)))).trans_eq ?_
+      field_simp
+    _ ≤ 2 * Real.exp 1 * ∑' n, a n := by
+      rw [← Finset.mul_sum]
+      exact mul_le_mul_of_nonneg_left (hasum.sum_le_tsum _ fun i _ => ha i) (by positivity)
 
 private lemma carleman_prod_ratios (M : ℕ → ℝ) (hMpos : ∀ n, 0 < M n) (n : ℕ) :
     (∏ k ∈ Finset.range (n + 1), M k / M (k + 1)) = M 0 / M (n + 1) := by
@@ -328,31 +166,23 @@ private lemma carleman_ratio_mono (M : ℕ → ℝ) (hMpos : ∀ n, 0 < M n)
   rw [div_le_div_iff₀ (hMpos n) (hMpos (n + 1))]
   simpa [pow_two, mul_comm, mul_left_comm, mul_assoc] using hlog n
 
-private lemma carleman_div_le_ratio_pow (M : ℕ → ℝ) (hMpos : ∀ n, 0 < M n)
+/-- If `M n > 0` and `M (n + 1) ^ 2 ≤ M n * M (n + 2)` for every `n`, then
+`M (j + k) ≤ M j * (M q / M (q - 1)) ^ k` whenever `0 < q` and `j + k ≤ q`. -/
+private lemma carleman_le_mul_ratio_pow (M : ℕ → ℝ) (hMpos : ∀ n, 0 < M n)
     (hlog : ∀ n, M (n + 1) ^ 2 ≤ M n * M (n + 2))
     {j k q : ℕ} (hq : 0 < q) (hjk : j + k ≤ q) :
-    M (j + k) / M j ≤ (M q / M (q - 1)) ^ k := by
-  have hmono := carleman_ratio_mono M hMpos hlog
+    M (j + k) ≤ M j * (M q / M (q - 1)) ^ k := by
   induction k with
-  | zero =>
-      rw [add_zero, div_self (hMpos j).ne']
-      simp
+  | zero => simp
   | succ k ih =>
-      have hjklt : j + k < q := by omega
-      have hjk' : j + k ≤ q - 1 := Nat.le_sub_one_of_lt hjklt
       have hratio : M (j + k + 1) / M (j + k) ≤ M q / M (q - 1) := by
-        simpa [Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hq.ne')] using hmono hjk'
-      have hnonneg : 0 ≤ M q / M (q - 1) :=
-        div_nonneg (hMpos _).le (hMpos _).le
+        simpa [Nat.sub_add_cancel hq] using
+          carleman_ratio_mono M hMpos hlog (show j + k ≤ q - 1 by omega)
       calc
-        M (j + (k + 1)) / M j =
-            (M (j + k) / M j) * (M (j + k + 1) / M (j + k)) := by
-              field_simp [(hMpos j).ne', (hMpos (j + k)).ne']
-              ring_nf
-        _ ≤ (M q / M (q - 1)) ^ k * (M q / M (q - 1)) :=
-          mul_le_mul (ih hjklt.le) hratio
-            (div_nonneg (hMpos _).le (hMpos _).le) (pow_nonneg hnonneg _)
-        _ = (M q / M (q - 1)) ^ (k + 1) := by rw [pow_succ]
+        M (j + k + 1) ≤ M q / M (q - 1) * M (j + k) := (div_le_iff₀ (hMpos _)).mp hratio
+        _ ≤ M q / M (q - 1) * (M j * (M q / M (q - 1)) ^ k) :=
+          mul_le_mul_of_nonneg_left (ih (by omega)) (div_nonneg (hMpos _).le (hMpos _).le)
+        _ = M j * (M q / M (q - 1)) ^ (k + 1) := by ring
 
 private lemma carleman_iteratedDeriv_iteratedDeriv {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (f : ℝ → E) (j k : ℕ) :
@@ -518,9 +348,7 @@ private lemma carleman_taylor_sum_bound {E : Type*} [NormedAddCommGroup E]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k hk => ?_)
   have hklt : k < q - j := Finset.mem_range.mp hk
   have hjk : j + k ≤ q := by omega
-  have hratio := carleman_div_le_ratio_pow M hMpos hlog (by omega : 0 < q) hjk
-  have hM : M (j + k) ≤ M j * (M q / M (q - 1)) ^ k :=
-    by simpa only [mul_comm] using (div_le_iff₀ (hMpos j)).mp hratio
+  have hM := carleman_le_mul_ratio_pow M hMpos hlog (by omega : 0 < q) hjk
   have hB : 0 ≤ carlemanBangFunction f M x :=
     carleman_bang_nonneg f M hMpos hbound x
   have hcoef :
@@ -552,13 +380,9 @@ private lemma carleman_taylor_remainder_bound {E : Type*} [NormedAddCommGroup E]
       carlemanBangFunction f M x * ((Real.exp 1) ^ j * M j) *
         ((Real.exp 1 * (M q / M (q - 1)) * |y - x|) ^ (q - j) /
           ((q - j - 1).factorial : ℝ)) := by
-  have hq : 0 < q := by omega
-  have hjq' : j + (q - j) ≤ q := by omega
-  have hratio := carleman_div_le_ratio_pow M hMpos hlog hq hjq'
-  have hM : M q ≤ M j * (M q / M (q - 1)) ^ (q - j) := by
-    simpa only [Nat.add_sub_of_le hjq.le, mul_comm] using
-      (div_le_iff₀ (hMpos j)).mp hratio
   have heq : j + (q - j) = q := Nat.add_sub_of_le hjq.le
+  have hM : M q ≤ M j * (M q / M (q - 1)) ^ (q - j) := by
+    simpa only [heq] using carleman_le_mul_ratio_pow M hMpos hlog (by omega : 0 < q) heq.le
   have hBe : 1 ≤ carlemanBangFunction f M x * (Real.exp 1) ^ q :=
     (inv_le_iff_one_le_mul₀ (pow_pos (Real.exp_pos 1) q)).mp hthreshold
   have hR : 0 ≤ M q / M (q - 1) := div_nonneg (hMpos _).le (hMpos _).le
@@ -696,11 +520,8 @@ private lemma carleman_continuous_bangFunction {E : Type*} [NormedAddCommGroup E
   change Tendsto (carlemanBangFunction f M) (𝓝 x) (𝓝 (carlemanBangFunction f M x))
   rw [Metric.tendsto_nhds]
   intro ε hε
-  have he : (1 : ℝ) ≤ Real.exp 1 := Real.one_le_exp (by norm_num)
-  have hegt : (1 : ℝ) < Real.exp 1 := by
-    simpa only [Real.exp_zero] using Real.exp_lt_exp.mpr zero_lt_one
-  obtain ⟨N, hN⟩ := exists_pow_lt_of_lt_one (show 0 < ε / 4 by positivity)
-    ((inv_lt_one₀ (lt_trans zero_lt_one hegt)).2 hegt)
+  obtain ⟨N, hN⟩ := exists_pow_lt_of_lt_one (half_pos hε)
+    (inv_lt_one_of_one_lt₀ (Real.one_lt_exp_iff.2 one_pos))
   have hevent : ∀ᶠ y in 𝓝 x, ∀ n ∈ Finset.range N,
       dist (carlemanNormalizedDeriv f M n y) (carlemanNormalizedDeriv f M n x) <
         ε / 2 := by
@@ -708,43 +529,26 @@ private lemma carleman_continuous_bangFunction {E : Type*} [NormedAddCommGroup E
     intro n hn
     exact (Metric.tendsto_nhds.1
       (carleman_continuous_normalizedDeriv f M hf n).continuousAt) (ε / 2) (by positivity)
+  have key (u v : ℝ) (h : ∀ n ∈ Finset.range N,
+      dist (carlemanNormalizedDeriv f M n u) (carlemanNormalizedDeriv f M n v) < ε / 2) :
+      carlemanBangFunction f M u ≤ carlemanBangFunction f M v + ε / 2 := by
+    apply csSup_le (Set.range_nonempty _)
+    rintro _ ⟨n, rfl⟩
+    by_cases hn : n < N
+    · have hd := h n (Finset.mem_range.mpr hn)
+      rw [Real.dist_eq] at hd
+      linarith [(abs_lt.mp hd).2, carleman_normalizedDeriv_le_bang f M hMpos hbound n v]
+    · calc
+        carlemanNormalizedDeriv f M n u ≤ ((Real.exp 1) ^ n)⁻¹ :=
+          carleman_normalizedDeriv_le f M hMpos hbound n u
+        _ ≤ ((Real.exp 1) ^ N)⁻¹ :=
+          inv_pow_anti (Real.one_le_exp zero_le_one) (Nat.le_of_not_gt hn)
+        _ ≤ ε / 2 := by simpa only [inv_pow] using hN.le
+        _ ≤ carlemanBangFunction f M v + ε / 2 :=
+          le_add_of_nonneg_left (carleman_bang_nonneg f M hMpos hbound v)
   filter_upwards [hevent] with y hy
-  have hxy : carlemanBangFunction f M y ≤ carlemanBangFunction f M x + ε / 2 := by
-    apply csSup_le (Set.range_nonempty _)
-    rintro _ ⟨n, rfl⟩
-    by_cases hn : n < N
-    · have hd := hy n (Finset.mem_range.mpr hn)
-      rw [Real.dist_eq] at hd
-      have hbx := carleman_normalizedDeriv_le_bang f M hMpos hbound n x
-      have habs := (abs_lt.mp hd).2
-      linarith
-    · exact le_of_lt <| calc
-        carlemanNormalizedDeriv f M n y ≤ ((Real.exp 1) ^ n)⁻¹ :=
-          carleman_normalizedDeriv_le f M hMpos hbound n y
-        _ ≤ ((Real.exp 1) ^ N)⁻¹ := inv_pow_anti he (Nat.le_of_not_gt hn)
-        _ = ((Real.exp 1)⁻¹) ^ N := by rw [inv_pow]
-        _ < ε / 4 := hN
-        _ ≤ carlemanBangFunction f M x + ε / 2 := by
-          have := carleman_bang_nonneg f M hMpos hbound x
-          linarith
-  have hyx : carlemanBangFunction f M x ≤ carlemanBangFunction f M y + ε / 2 := by
-    apply csSup_le (Set.range_nonempty _)
-    rintro _ ⟨n, rfl⟩
-    by_cases hn : n < N
-    · have hd := hy n (Finset.mem_range.mpr hn)
-      rw [Real.dist_eq] at hd
-      have hby := carleman_normalizedDeriv_le_bang f M hMpos hbound n y
-      have habs := (abs_lt.mp hd).1
-      linarith
-    · exact le_of_lt <| calc
-        carlemanNormalizedDeriv f M n x ≤ ((Real.exp 1) ^ n)⁻¹ :=
-          carleman_normalizedDeriv_le f M hMpos hbound n x
-        _ ≤ ((Real.exp 1) ^ N)⁻¹ := inv_pow_anti he (Nat.le_of_not_gt hn)
-        _ = ((Real.exp 1)⁻¹) ^ N := by rw [inv_pow]
-        _ < ε / 4 := hN
-        _ ≤ carlemanBangFunction f M y + ε / 2 := by
-          have := carleman_bang_nonneg f M hMpos hbound y
-          linarith
+  have hyx := key y x hy
+  have hxy := key x y fun n hn => by simpa only [dist_comm] using hy n hn
   rw [Real.dist_eq, abs_lt]
   constructor <;> linarith
 
@@ -757,33 +561,19 @@ private lemma carleman_level_sequence (B : ℝ → ℝ) (hB : Continuous B) (hB0
     {t : ℝ // t ∈ Icc 0 1 ∧ B (t * x) = ((Real.exp 1) ^ (N + n))⁻¹}
   have hcont : Continuous (fun t : ℝ => B (t * x)) :=
     hB.comp (continuous_id.mul continuous_const)
+  have hivt (m : ℕ) (s : ℝ) (hs : 0 ≤ s) (h : ((Real.exp 1) ^ m)⁻¹ ≤ B (s * x)) :
+      ∃ u ∈ Icc 0 s, B (u * x) = ((Real.exp 1) ^ m)⁻¹ :=
+    intermediate_value_Icc hs hcont.continuousOn
+      ⟨by simp only [zero_mul, hB0]; positivity, h⟩
   have hstart : Nonempty (State 0) := by
-    have htarget : ((Real.exp 1) ^ N)⁻¹ ∈
-        Icc ((fun t : ℝ => B (t * x)) 0) ((fun t : ℝ => B (t * x)) 1) := by
-      rw [mem_Icc]
-      simpa only [zero_mul, hB0, one_mul] using
-        show 0 ≤ ((Real.exp 1) ^ N)⁻¹ ∧ ((Real.exp 1) ^ N)⁻¹ ≤ B x from
-          ⟨inv_nonneg.mpr (pow_nonneg (Real.exp_pos 1).le _), hBx⟩
-    rcases intermediate_value_Icc (show (0 : ℝ) ≤ 1 by norm_num) hcont.continuousOn
-        htarget with ⟨t, ht, heq⟩
-    exact ⟨⟨t, ht, by simpa using heq⟩⟩
+    obtain ⟨t, ht, heq⟩ := hivt N 1 zero_le_one (by simpa only [one_mul] using hBx)
+    exact ⟨⟨t, ht, heq⟩⟩
   have hnext (n : ℕ) (s : State n) :
       Nonempty {u : State (n + 1) // (u : ℝ) ≤ (s : ℝ)} := by
-    have hs0 : (0 : ℝ) ≤ s := s.property.1.1
-    have hlevel : ((Real.exp 1) ^ (N + (n + 1)))⁻¹ ≤
-        ((Real.exp 1) ^ (N + n))⁻¹ := by
-      exact inv_pow_anti (Real.one_le_exp (by norm_num)) (by omega)
-    have htarget : ((Real.exp 1) ^ (N + (n + 1)))⁻¹ ∈
-        Icc ((fun t : ℝ => B (t * x)) 0) ((fun t : ℝ => B (t * x)) s) := by
-      rw [mem_Icc]
-      simpa only [zero_mul, hB0, s.property.2] using
-        show 0 ≤ ((Real.exp 1) ^ (N + (n + 1)))⁻¹ ∧
-            ((Real.exp 1) ^ (N + (n + 1)))⁻¹ ≤
-              ((Real.exp 1) ^ (N + n))⁻¹ from
-          ⟨inv_nonneg.mpr (pow_nonneg (Real.exp_pos 1).le _), hlevel⟩
-    rcases intermediate_value_Icc hs0 hcont.continuousOn htarget with ⟨u, hu, heq⟩
-    refine ⟨⟨⟨u, ⟨⟨hu.1, hu.2.trans s.property.1.2⟩, ?_⟩⟩, hu.2⟩⟩
-    simpa using heq
+    obtain ⟨u, hu, heq⟩ := hivt (N + (n + 1)) s s.property.1.1 (by
+      rw [s.property.2]
+      exact inv_pow_anti (Real.one_le_exp zero_le_one) (by omega))
+    exact ⟨⟨⟨u, ⟨hu.1, hu.2.trans s.property.1.2⟩, heq⟩, hu.2⟩⟩
   let s0 : State 0 := Classical.choice hstart
   let next (n : ℕ) (s : State n) : {u : State (n + 1) // (u : ℝ) ≤ (s : ℝ)} :=
     Classical.choice (hnext n s)
@@ -818,10 +608,8 @@ private theorem carleman_eq_zero_of_iteratedDeriv_bound {E : Type*} [NormedAddCo
     apply le_antisymm
     · by_contra hnot
       have hBxpos : 0 < carlemanBangFunction f M x := lt_of_not_ge hnot
-      have hegt : (1 : ℝ) < Real.exp 1 := by
-        simpa only [Real.exp_zero] using Real.exp_lt_exp.mpr zero_lt_one
       obtain ⟨N, hN⟩ := exists_pow_lt_of_lt_one hBxpos
-        ((inv_lt_one₀ (lt_trans zero_lt_one hegt)).2 hegt)
+        (inv_lt_one_of_one_lt₀ (Real.one_lt_exp_iff.2 one_pos))
       have hlevel : ((Real.exp 1) ^ N)⁻¹ ≤ carlemanBangFunction f M x := by
         simpa only [inv_pow] using hN.le
       obtain ⟨t, ht, hlevels, htmono⟩ :=
@@ -829,43 +617,14 @@ private theorem carleman_eq_zero_of_iteratedDeriv_bound {E : Type*} [NormedAddCo
       have hratio_dist (n : ℕ) :
           M (N + n) / M (N + n + 1) ≤
             2 * Real.exp 1 * |t n * x - t (n + 1) * x| := by
-        let q := N + n + 1
-        have hqpred : q - 1 = N + n := by omega
-        have hqnext : q = N + (n + 1) := by omega
-        have hthreshold : ((Real.exp 1) ^ q)⁻¹ ≤
-            carlemanBangFunction f M (t (n + 1) * x) := by
-          rw [hlevels (n + 1), hqnext]
-        have hgrowth := carleman_bang_growth f M hf hMpos hlog hbound hthreshold
+        have hgrowth := carleman_bang_growth f M hf hMpos hlog hbound (hlevels (n + 1)).ge
           (y := t n * x)
-        rw [hlevels n, hlevels (n + 1)] at hgrowth
-        have hlevel_ratio : ((Real.exp 1) ^ (N + n))⁻¹ =
-            Real.exp 1 * ((Real.exp 1) ^ (N + (n + 1)))⁻¹ := by
-          rw [show N + (n + 1) = N + n + 1 by omega, pow_succ]
-          field_simp [(Real.exp_pos 1).ne', (pow_pos (Real.exp_pos 1) (N + n)).ne']
-        rw [hlevel_ratio] at hgrowth
-        have hlevel_pos : 0 < ((Real.exp 1) ^ (N + (n + 1)))⁻¹ :=
-          inv_pos.mpr (pow_pos (Real.exp_pos 1) _)
-        have hexp : Real.exp 1 ≤ Real.exp
-            (2 * Real.exp 1 * (M q / M (q - 1)) *
-              |t n * x - t (n + 1) * x|) := by
-          apply le_of_mul_le_mul_left _ hlevel_pos
-          simpa only [mul_comm, mul_left_comm, mul_assoc] using hgrowth
-        have harg : 1 ≤ 2 * Real.exp 1 * (M q / M (q - 1)) *
-            |t n * x - t (n + 1) * x| := Real.exp_le_exp.mp hexp
-        have harg' : 1 ≤
-            (2 * Real.exp 1 * |t n * x - t (n + 1) * x| * M q) / M (q - 1) := by
-          calc
-            _ ≤ 2 * Real.exp 1 * (M q / M (q - 1)) *
-                |t n * x - t (n + 1) * x| := harg
-            _ = _ := by ring
-        have hprev : M (q - 1) ≤
-            2 * Real.exp 1 * |t n * x - t (n + 1) * x| * M q :=
-          by simpa only [one_mul] using (le_div_iff₀ (hMpos (q - 1))).mp harg'
-        have hratio : M (q - 1) / M q ≤
-            2 * Real.exp 1 * |t n * x - t (n + 1) * x| := by
-          apply (div_le_iff₀ (hMpos q)).2
-          simpa only [mul_assoc] using hprev
-        simpa only [hqpred, q] using hratio
+        rw [hlevels n, hlevels (n + 1), ← Nat.add_assoc, Nat.add_sub_cancel,
+          show ((Real.exp 1) ^ (N + n))⁻¹ = ((Real.exp 1) ^ (N + n + 1))⁻¹ * Real.exp 1 by
+            rw [pow_succ]; field_simp] at hgrowth
+        have harg := Real.exp_le_exp.mp (le_of_mul_le_mul_left hgrowth (by positivity))
+        rw [mul_right_comm, ← mul_div_assoc, one_le_div (hMpos _)] at harg
+        exact (div_le_iff₀ (hMpos _)).2 harg
       have hdist (n : ℕ) :
           |t n * x - t (n + 1) * x| = (t n - t (n + 1)) * |x| := by
         rw [← sub_mul, abs_mul, abs_of_nonneg (sub_nonneg.mpr (htmono n))]
@@ -911,9 +670,7 @@ private theorem carleman_eq_zero_of_iteratedDeriv_bound {E : Type*} [NormedAddCo
 
 private lemma carleman_ae_nonneg {σ : Measure ℝ} (hs : σ (Iio 0) = 0) :
     ∀ᵐ x ∂σ, 0 ≤ x := by
-  rw [ae_iff]
-  rw [show {x : ℝ | ¬0 ≤ x} = Iio 0 by ext x; simp]
-  exact hs
+  simpa only [ae_iff, not_le, ← Iio_def] using hs
 
 private lemma carleman_moment_eq_integral_abs_pow {σ : Measure ℝ}
     (hs : σ (Iio 0) = 0) (k : ℕ) :
@@ -933,13 +690,7 @@ private lemma carleman_eq_dirac_zero_of_moment_eq_zero
       exact hm)
   have hae : id =ᵐ[σ] fun _ : ℝ => 0 := by
     filter_upwards [hint_zero] with x hx
-    simp only [Pi.zero_apply] at hx
-    have habs : |x| = 0 := by
-      by_contra hne
-      have hpow : 0 < |x| ^ k := pow_pos (lt_of_le_of_ne (abs_nonneg x) (Ne.symm hne)) k
-      rw [hx] at hpow
-      exact lt_irrefl 0 hpow
-    simpa only [id_eq, abs_eq_zero] using habs
+    exact abs_eq_zero.mp (eq_zero_of_pow_eq_zero hx)
   calc
     σ = σ.map id := Measure.map_id.symm
     _ = σ.map (fun _ : ℝ => 0) := Measure.map_congr hae
@@ -1047,13 +798,8 @@ private lemma carleman_integral_abs_pow_symmetrization_even
     (hint : ∀ k : ℕ, 0 < k → Integrable (fun x : ℝ => |x| ^ k) σ) (k : ℕ) :
     ∫ y, |y| ^ (2 * k) ∂carlemanSymmetrization σ =
       2 * ProbabilityTheory.moment id k σ := by
-  rw [show (∫ y, |y| ^ (2 * k) ∂carlemanSymmetrization σ) =
-      ∫ y, y ^ (2 * k) ∂carlemanSymmetrization σ by
-    apply integral_congr_ae
-    filter_upwards with y
-    rw [← abs_pow]
-    exact abs_of_nonneg ((show Even (2 * k) from ⟨k, by omega⟩).pow_nonneg y)]
-  exact carleman_integral_pow_symmetrization_even σ hs hint k
+  simpa only [(even_two_mul k).pow_abs] using
+    carleman_integral_pow_symmetrization_even σ hs hint k
 
 private lemma carleman_integral_abs_pow_add_symmetrizations
     (σ τ : Measure ℝ) [IsProbabilityMeasure σ] [IsProbabilityMeasure τ]
@@ -1088,16 +834,14 @@ private lemma carleman_integral_pow_symmetrization_eq (σ τ : Measure ℝ)
       ProbabilityTheory.moment id k τ) (n : ℕ) :
     ∫ x, x ^ n ∂carlemanSymmetrization σ =
       ∫ x, x ^ n ∂carlemanSymmetrization τ := by
-  rcases Nat.even_or_odd n with hn | hn
-  · obtain ⟨k, rfl⟩ := hn
-    rw [show k + k = 2 * k by omega, carleman_integral_pow_symmetrization_even σ hs his,
+  obtain ⟨k, rfl | rfl⟩ := n.even_or_odd'
+  · rw [carleman_integral_pow_symmetrization_even σ hs his,
       carleman_integral_pow_symmetrization_even τ ht hit]
     by_cases hk : k = 0
     · subst k
       simp [ProbabilityTheory.moment]
     · rw [hm k (Nat.pos_of_ne_zero hk)]
-  · obtain ⟨k, rfl⟩ := hn
-    rw [carleman_integral_pow_symmetrization_odd σ hs his,
+  · rw [carleman_integral_pow_symmetrization_odd σ hs his,
       carleman_integral_pow_symmetrization_odd τ ht hit]
 
 private lemma carleman_norm_iteratedDeriv_charFun_le {ρ : Measure ℝ} [IsFiniteMeasure ρ]
@@ -1108,6 +852,11 @@ private lemma carleman_norm_iteratedDeriv_charFun_le {ρ : Measure ℝ} [IsFinit
   apply integral_congr_ae
   filter_upwards with x
   simp [norm_pow, Complex.norm_exp, Real.norm_eq_abs, Complex.mul_re]
+
+/-- For every measure `ρ` on `ℝ` and every `n`, `0 ≤ ∫ |x| ^ n ∂ρ`. -/
+private lemma carleman_integral_abs_pow_nonneg (ρ : Measure ℝ) (n : ℕ) :
+    0 ≤ ∫ x, |x| ^ n ∂ρ :=
+  integral_nonneg fun x => pow_nonneg (abs_nonneg x) _
 
 private lemma carleman_integral_abs_pow_cauchy {ρ : Measure ℝ}
     (hint : ∀ n : ℕ, Integrable (fun x : ℝ => |x| ^ n) ρ) (a b : ℕ) :
@@ -1127,113 +876,59 @@ private lemma carleman_integral_abs_pow_cauchy {ρ : Measure ℝ}
         Real.sqrt (∫ x, |x| ^ (2 * b) ∂ρ) := by
     simpa [f, g, Real.rpow_two, ← pow_mul, Real.sqrt_eq_rpow, ← pow_add,
       Nat.mul_comm] using h
-  have hleft : 0 ≤ ∫ x, |x| ^ (a + b) ∂ρ :=
-    integral_nonneg fun x => pow_nonneg (abs_nonneg x) _
-  have ha0 : 0 ≤ ∫ x, |x| ^ (2 * a) ∂ρ :=
-    integral_nonneg fun x => pow_nonneg (abs_nonneg x) _
-  have hb0 : 0 ≤ ∫ x, |x| ^ (2 * b) ∂ρ :=
-    integral_nonneg fun x => pow_nonneg (abs_nonneg x) _
-  have hsprod : 0 ≤ Real.sqrt (∫ x, |x| ^ (2 * a) ∂ρ) *
-      Real.sqrt (∫ x, |x| ^ (2 * b) ∂ρ) :=
-    mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
   calc
     _ ≤ (Real.sqrt (∫ x, |x| ^ (2 * a) ∂ρ) *
         Real.sqrt (∫ x, |x| ^ (2 * b) ∂ρ)) ^ 2 :=
-      (sq_le_sq₀ hleft hsprod).2 h'
-    _ = _ := by rw [mul_pow, Real.sq_sqrt ha0, Real.sq_sqrt hb0]
+      pow_le_pow_left₀ (carleman_integral_abs_pow_nonneg ρ _) h' 2
+    _ = _ := by
+      rw [mul_pow, Real.sq_sqrt (carleman_integral_abs_pow_nonneg ρ _),
+        Real.sq_sqrt (carleman_integral_abs_pow_nonneg ρ _)]
 
 private noncomputable def carlemanMomentMajorant (ρ : Measure ℝ) (n : ℕ) : ℝ :=
   if Even n then ∫ x, |x| ^ n ∂ρ else
     Real.sqrt ((∫ x, |x| ^ (n - 1) ∂ρ) * ∫ x, |x| ^ (n + 1) ∂ρ)
 
-private lemma carleman_momentMajorant_even {ρ : Measure ℝ} {n : ℕ} (hn : Even n) :
-    carlemanMomentMajorant ρ n = ∫ x, |x| ^ n ∂ρ := by
-  simp [carlemanMomentMajorant, hn]
+/-- For every measure `ρ` on `ℝ` and every `k`, the majorant at the even index `2 * k` is
+`∫ |x| ^ (2 * k) ∂ρ`. -/
+private lemma carleman_momentMajorant_even (ρ : Measure ℝ) (k : ℕ) :
+    carlemanMomentMajorant ρ (2 * k) = ∫ x, |x| ^ (2 * k) ∂ρ := by
+  simp [carlemanMomentMajorant]
 
-private lemma carleman_momentMajorant_odd {ρ : Measure ℝ} {n : ℕ} (hn : Odd n) :
-    carlemanMomentMajorant ρ n = Real.sqrt
-      ((∫ x, |x| ^ (n - 1) ∂ρ) * ∫ x, |x| ^ (n + 1) ∂ρ) := by
-  simp [carlemanMomentMajorant, Nat.not_even_iff_odd.mpr hn]
+/-- For every measure `ρ` on `ℝ` and every `k`, the majorant at the odd index `2 * k + 1` is
+the square root of `(∫ |x| ^ (2 * k) ∂ρ) * ∫ |x| ^ (2 * (k + 1)) ∂ρ`. -/
+private lemma carleman_momentMajorant_odd (ρ : Measure ℝ) (k : ℕ) :
+    carlemanMomentMajorant ρ (2 * k + 1) =
+      Real.sqrt ((∫ x, |x| ^ (2 * k) ∂ρ) * ∫ x, |x| ^ (2 * (k + 1)) ∂ρ) := by
+  simp [carlemanMomentMajorant, mul_add]
 
 private lemma carleman_momentMajorant_logconvex {ρ : Measure ℝ}
     (hint : ∀ n : ℕ, Integrable (fun x : ℝ => |x| ^ n) ρ) :
     ∀ n, carlemanMomentMajorant ρ (n + 1) ^ 2 ≤
       carlemanMomentMajorant ρ n * carlemanMomentMajorant ρ (n + 2) := by
   intro n
-  rcases Nat.even_or_odd n with hn | hn
-  · obtain ⟨k, rfl⟩ := hn
-    have hodd : Odd (k + k + 1) := ⟨k, by omega⟩
-    have heven0 : Even (k + k) := ⟨k, rfl⟩
-    have heven2 : Even (k + k + 2) := heven0.add even_two
-    rw [carleman_momentMajorant_odd hodd, carleman_momentMajorant_even heven0,
-      carleman_momentMajorant_even heven2]
-    have h0 : 0 ≤ ∫ x, |x| ^ (k + k) ∂ρ :=
-      integral_nonneg fun x => pow_nonneg (abs_nonneg x) _
-    have h2 : 0 ≤ ∫ x, |x| ^ (k + k + 2) ∂ρ :=
-      integral_nonneg fun x => pow_nonneg (abs_nonneg x) _
-    rw [show k + k + 1 - 1 = k + k by omega,
-      show k + k + 1 + 1 = k + k + 2 by omega]
-    rw [Real.sq_sqrt (mul_nonneg h0 h2)]
-  · obtain ⟨k, rfl⟩ := hn
-    have hodd0 : Odd (2 * k + 1) := ⟨k, rfl⟩
-    have heven1 : Even (2 * k + 1 + 1) := hodd0.add_one
-    have hodd2 : Odd (2 * k + 1 + 2) := hodd0.add_even even_two
-    rw [carleman_momentMajorant_even heven1, carleman_momentMajorant_odd hodd0,
-      carleman_momentMajorant_odd hodd2]
-    have hA : 0 ≤ ∫ x, |x| ^ (2 * k) ∂ρ :=
-      integral_nonneg fun x => pow_nonneg (abs_nonneg x) _
-    have hB : 0 ≤ ∫ x, |x| ^ (2 * k + 2) ∂ρ :=
-      integral_nonneg fun x => pow_nonneg (abs_nonneg x) _
-    have hC : 0 ≤ ∫ x, |x| ^ (2 * k + 4) ∂ρ :=
-      integral_nonneg fun x => pow_nonneg (abs_nonneg x) _
+  have h0 := carleman_integral_abs_pow_nonneg ρ
+  obtain ⟨k, rfl | rfl⟩ := n.even_or_odd'
+  · rw [show 2 * k + 2 = 2 * (k + 1) from rfl, carleman_momentMajorant_odd,
+      carleman_momentMajorant_even, carleman_momentMajorant_even,
+      Real.sq_sqrt (mul_nonneg (h0 _) (h0 _))]
+  · rw [show 2 * k + 1 + 1 = 2 * (k + 1) from rfl, show 2 * k + 1 + 2 = 2 * (k + 1) + 1 from rfl,
+      carleman_momentMajorant_even, carleman_momentMajorant_odd, carleman_momentMajorant_odd,
+      ← Real.sqrt_mul (mul_nonneg (h0 _) (h0 _))]
+    apply Real.le_sqrt_of_sq_le
     have hcs := carleman_integral_abs_pow_cauchy hint k (k + 2)
-    have hcs' : (∫ x, |x| ^ (2 * k + 2) ∂ρ) ^ 2 ≤
-        (∫ x, |x| ^ (2 * k) ∂ρ) * ∫ x, |x| ^ (2 * k + 4) ∂ρ := by
-      simpa only [show k + (k + 2) = 2 * k + 2 by omega,
-        show 2 * (k + 2) = 2 * k + 4 by omega] using hcs
-    rw [show 2 * k + 1 + 1 = 2 * k + 2 by omega,
-      show 2 * k + 1 - 1 = 2 * k by omega,
-      show 2 * k + 1 + 2 - 1 = 2 * k + 2 by omega,
-      show 2 * k + 1 + 2 + 1 = 2 * k + 4 by omega]
-    have hBsqrt : (∫ x, |x| ^ (2 * k + 2) ∂ρ) ≤
-        Real.sqrt ((∫ x, |x| ^ (2 * k) ∂ρ) *
-          ∫ x, |x| ^ (2 * k + 4) ∂ρ) :=
-      (Real.le_sqrt hB (mul_nonneg hA hC)).2 hcs'
-    calc
-      _ = (∫ x, |x| ^ (2 * k + 2) ∂ρ) *
-          ∫ x, |x| ^ (2 * k + 2) ∂ρ := pow_two _
-      _ ≤ (∫ x, |x| ^ (2 * k + 2) ∂ρ) *
-          Real.sqrt ((∫ x, |x| ^ (2 * k) ∂ρ) *
-            ∫ x, |x| ^ (2 * k + 4) ∂ρ) :=
-        mul_le_mul_of_nonneg_left hBsqrt hB
-      _ = _ := by
-        rw [Real.sqrt_mul hA, Real.sqrt_mul hA, Real.sqrt_mul hB]
-        calc
-          _ = Real.sqrt (∫ x, |x| ^ (2 * k) ∂ρ) *
-              ((∫ x, |x| ^ (2 * k + 2) ∂ρ) *
-                Real.sqrt (∫ x, |x| ^ (2 * k + 4) ∂ρ)) := by ring
-          _ = Real.sqrt (∫ x, |x| ^ (2 * k) ∂ρ) *
-              (Real.sqrt (∫ x, |x| ^ (2 * k + 2) ∂ρ) ^ 2 *
-                Real.sqrt (∫ x, |x| ^ (2 * k + 4) ∂ρ)) := by
-            rw [Real.sq_sqrt hB]
-          _ = _ := by ring
+    rw [show k + (k + 2) = 2 * (k + 1) by omega] at hcs
+    nlinarith [mul_le_mul_of_nonneg_left hcs (sq_nonneg (∫ x, |x| ^ (2 * (k + 1)) ∂ρ))]
 
 private lemma carleman_integral_abs_pow_le_momentMajorant
     {ρ : Measure ℝ}
     (hint : ∀ n : ℕ, Integrable (fun x : ℝ => |x| ^ n) ρ) (n : ℕ) :
     (∫ x, |x| ^ n ∂ρ) ≤ carlemanMomentMajorant ρ n := by
-  rcases Nat.even_or_odd n with hn | hn
-  · rw [carleman_momentMajorant_even hn]
-  · obtain ⟨k, rfl⟩ := hn
-    rw [carleman_momentMajorant_odd (show Odd (2 * k + 1) from ⟨k, rfl⟩),
-      show 2 * k + 1 - 1 = 2 * k by omega,
-      show 2 * k + 1 + 1 = 2 * k + 2 by omega]
-    apply (Real.le_sqrt (integral_nonneg fun x => pow_nonneg (abs_nonneg x) _)
-      (mul_nonneg (integral_nonneg fun x => pow_nonneg (abs_nonneg x) _)
-        (integral_nonneg fun x => pow_nonneg (abs_nonneg x) _))).2
-    simpa only [show k + (k + 1) = 2 * k + 1 by omega,
-      show 2 * (k + 1) = 2 * k + 2 by omega] using
-        carleman_integral_abs_pow_cauchy hint k (k + 1)
+  obtain ⟨k, rfl | rfl⟩ := n.even_or_odd'
+  · rw [carleman_momentMajorant_even]
+  · rw [carleman_momentMajorant_odd]
+    apply Real.le_sqrt_of_sq_le
+    simpa only [show k + (k + 1) = 2 * k + 1 by omega] using
+      carleman_integral_abs_pow_cauchy hint k (k + 1)
 
 private theorem carleman_measure_eq
     (σ τ : Measure ℝ) [IsProbabilityMeasure σ] [IsProbabilityMeasure τ]
@@ -1254,7 +949,7 @@ private theorem carleman_measure_eq
   have hmpos (k : ℕ) (hk : 0 < k) : 0 < ProbabilityTheory.moment id k σ := by
     apply lt_of_le_of_ne
     · rw [carleman_moment_eq_integral_abs_pow hs k]
-      exact integral_nonneg fun x => pow_nonneg (abs_nonneg x) _
+      exact carleman_integral_abs_pow_nonneg σ k
     · exact Ne.symm fun heq => hzero ⟨k, hk, heq⟩
   let ρ : Measure ℝ := carlemanSymmetrization σ
   let υ : Measure ℝ := carlemanSymmetrization τ
@@ -1289,30 +984,17 @@ private theorem carleman_measure_eq
       simp [ProbabilityTheory.moment]
     · exact mul_pos (by norm_num) (hmpos k (Nat.pos_of_ne_zero hk))
   have hMpos (n : ℕ) : 0 < M n := by
-    rcases Nat.even_or_odd n with hn | hn
-    · obtain ⟨k, rfl⟩ := hn
-      rw [show k + k = 2 * k by omega]
-      simp only [M]
-      rw [carleman_momentMajorant_even
-        (show Even (2 * k) from ⟨k, by omega⟩)]
-      exact hevenpos k
-    · obtain ⟨k, rfl⟩ := hn
-      simp only [M]
-      rw [carleman_momentMajorant_odd (show Odd (2 * k + 1) from ⟨k, rfl⟩),
-        show 2 * k + 1 - 1 = 2 * k by omega,
-        show 2 * k + 1 + 1 = 2 * (k + 1) by omega]
-      exact Real.sqrt_pos.2 (mul_pos (hevenpos k) (hevenpos (k + 1)))
+    obtain ⟨k, rfl | rfl⟩ := n.even_or_odd'
+    · simpa only [M, carleman_momentMajorant_even] using hevenpos k
+    · simpa only [M, carleman_momentMajorant_odd] using
+        Real.sqrt_pos.2 (mul_pos (hevenpos k) (hevenpos (k + 1)))
   have hMlog : ∀ n, M (n + 1) ^ 2 ≤ M n * M (n + 2) := by
     simpa only [M] using carleman_momentMajorant_logconvex hξint
   have hMzero : M 0 = 4 := by
-    simp only [M]
-    rw [carleman_momentMajorant_even (show Even 0 from ⟨0, rfl⟩)]
-    simpa [ProbabilityTheory.moment] using heven 0
+    simpa [M, ProbabilityTheory.moment] using (carleman_momentMajorant_even ξ 0).trans (heven 0)
   have hMeven (n : ℕ) : M (2 * (n + 1)) =
-      4 * ProbabilityTheory.moment id (n + 1) σ := by
-    simp only [M]
-    rw [carleman_momentMajorant_even (show Even (2 * (n + 1)) from ⟨n + 1, by omega⟩)]
-    exact heven (n + 1)
+      4 * ProbabilityTheory.moment id (n + 1) σ :=
+    (carleman_momentMajorant_even ξ (n + 1)).trans (heven (n + 1))
   have hMdiv : ¬Summable (fun n => M n / M (n + 1)) :=
     carleman_not_summable_ratios M (fun n => ProbabilityTheory.moment id (n + 1) σ)
       hMpos hMzero hMeven (fun n => hmpos (n + 1) (by omega)) hcarleman
