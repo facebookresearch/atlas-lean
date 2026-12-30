@@ -64,12 +64,6 @@ open scoped Simplicial
 universe u
 attribute [local instance] HasDerivedCategory.standard
 
-/-- Construct all original simplex/envelope/common-degeneracy units and canonical coefficient restrictions together. -/
-def_wanted native_moduli_simplex_module_sources (k : Type u) [CommRing k]
-    (T : DGCat k) (F : DGFrame k (oppositeCategory T))
-    (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N) (P : StrictPerfectSystem N S)
-    (A : CommAlgCat.{u} k) : ModuliSimplexModuleSources F P A
-
 /-- Construct the prescribed all-chart/cochain/total-left-derived source coherence, with no output comparison input. -/
 def_wanted native_space_pullback_coherence [SourceTheory.{u}] (P : PullbackSystem.{u}) :
     SpacePullbackCoherence P

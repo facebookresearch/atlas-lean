@@ -9,10 +9,16 @@ module
 
 public import MathlibExt.AlgebraicGeometry.ProperOrdinaryCoefficientTransport
 import MathlibExt.AlgebraicGeometry.DGFrameCoefficientConstructions
+import MathlibExt.AlgebraicGeometry.DGFrameEndpointUnits
+import MathlibExt.AlgebraicGeometry.DGFrameSimplexModule
+import MathlibExt.CategoryTheory.CofibrantDGModuleScalarExtension
 import MathlibExt.CategoryTheory.EnrichedDGModuleRestriction
 
 /-!
 # Ordinary realization on faces of a simplex
+
+Uncurry each simplex and take its projective replacement. Restriction identifies its
+values at the vertices, and each vertex restricts the same induction unit.
 
 For a face inclusion, lift the augmentation of its cofibrant replacement through
 the restricted augmentation of the ambient simplex. The adjunction for induction
@@ -331,13 +337,23 @@ private theorem face_module (h : e = ((underivedModuliFunctor F P).obj A₀).map
   exact congrArg DGFunctor.mk ((congrArg (fun z => z.comp (Cochains k) v) t).trans
     (EnrichedFunctor.comp_assoc (F.diagram.map θ) (s.comp (Cochains k) u) v))
 
+/-- Restriction along a vertex inclusion gives the vertex module, even when the
+uncurrying models for the simplex and the vertex were chosen independently. -/
+private theorem endpoint_module (i : Fin (n.len + 1))
+    (B : SimplexEnvelopeRetraction F (N := N) (ordinaryAlgebras.obj A₀) n)
+    (R : RestrictionModel (B.endpoint i).functor)
+    (U : EnvelopingModuleModel (vertexBimodule F P (ordinaryAlgebras.obj A₀)
+      (moduliSimplexVertex F P A₀ n s i)))
+    (V : EnvelopingModuleModel (simplexBimodule F P (ordinaryAlgebras.obj A₀) n s)) :
+    R.functor.obj V.module = U.module := by
+  rw [R.object_eq, envelopeMap_eq (simplexEndpoint F n i) (B.endpoint i)]
+  exact (face_module F P A₀ (SimplexCategory.const ⦋0⦌ n i) _ s rfl U V).symm
+
 private theorem endpoint_obj (i : Fin (n.len + 1)) :
     (pull (M.endpoint n s i)).obj (M.simplex n s).uncurried.module =
-      (M.vertex (moduliSimplexVertex F P A₀ n s i)).module := by
-  refine (M.endpoint n s i).object_eq _ |>.trans ?_
-  rw [envelopeMap_eq (simplexEndpoint F n i) ((M.envelope n s).endpoint i)]
-  exact (face_module F P A₀ (SimplexCategory.const ⦋0⦌ n i) _ s rfl
-    (M.vertex _) (M.simplex n s).uncurried).symm
+      (M.vertex (moduliSimplexVertex F P A₀ n s i)).module :=
+  endpoint_module F P A₀ s i (M.envelope n s) (M.endpoint n s i) (M.vertex _)
+    (M.simplex n s).uncurried
 
 private theorem endpoint_hom (i : Fin (n.len + 1)) :
     (M.endpointIso n s i).hom = eqToHom (endpoint_obj F P A₀ M s i) := by
@@ -482,6 +498,58 @@ open scoped Simplicial
 
 universe u
 attribute [local instance] HasDerivedCategory.standard
+
+section Sources
+
+open MathlibExt.CategoryTheory.DGScalarExtensionModels
+open MathlibExt.AlgebraicGeometry.RealizationFaceTriangles
+open MathlibExt.AlgebraicGeometry.DGFrameCoefficientUnits
+open MathlibExt.AlgebraicGeometry.DGFrameEndpointUnits
+open WantedExt.AlgebraicGeometry.DGFrameCoefficientUnitsWanted (native_moduli_simplex_module)
+
+/-- Construct all original simplex/envelope/common-degeneracy units and canonical coefficient restrictions together. -/
+public def native_moduli_simplex_module_sources (k : Type u) [CommRing k]
+    (T : DGCat k) (F : DGFrame k (oppositeCategory T))
+    (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N) (P : StrictPerfectSystem N S)
+    (A : CommAlgCat.{u} k) : ModuliSimplexModuleSources F P A := by
+  let V := native_moduli_simplex_module k T F N S P (ordinaryAlgebras.obj A)
+  let B := simplexEnvelopeRetraction F N (ordinaryAlgebras.obj A)
+  let R (n : SimplexCategory) := enriched_dg_module_restriction k _ _ (B n).retraction.functor
+  let E (n : SimplexCategory) := cofibrant_dg_module_scalar_extension k _ _ _ (R n)
+  let H (n : SimplexCategory) (i : Fin (n.len + 1)) :=
+    enriched_dg_module_restriction k _ _ ((B n).endpoint i).functor
+  let I (n : SimplexCategory) (i : Fin (n.len + 1)) :=
+    native_restriction_composite_identity k _ _ _ _ ((B n).commutes i) (H n i) (R n)
+  have h (n : SimplexCategory) (s : ((underivedModuliFunctor F P).obj A).obj (op n))
+      (i : Fin (n.len + 1)) : (H n i).functor.obj (V n s).uncurried.module =
+        (V ⦋0⦌ (moduliSimplexVertex F P A n s i)).uncurried.module := by
+    exact endpoint_module F P A s i (B n) (H n i)
+      (V ⦋0⦌ (moduliSimplexVertex F P A n s i)).uncurried (V n s).uncurried
+  refine
+    { vertex := fun e => (V ⦋0⦌ e).uncurried
+      simplex := V
+      envelope := fun n _ => B n
+      restriction := fun n _ => R n
+      extension := fun n _ => E n
+      endpoint := fun n _ => H n
+      identity := fun n _ => I n
+      endpointIso := fun n s i => eqToIso (h n s i)
+      endpointValue := fun n s i x y =>
+        congrArg (moduleEvaluationFunctor (moduleIndex _ _ x y)).obj (h n s i)
+      endpointNormalized := fun n s i x y =>
+        eqToHom_map (moduleEvaluationFunctor (moduleIndex _ _ x y)) (h n s i)
+      endpointWeak := by
+        intro n s i x
+        rw [moduleComponent_comp]
+        have ha := pull_trivial (H n i) _ (V n s).replacement.trivialFibration x
+        exact quasiIso_comp _ _ (hφ := ha.1)
+          (hφ' := quasiIso_of_isIso ((moduleEvaluationFunctor x).map (eqToIso (h n s i)).hom))
+      unitWeak := by
+        intro n s i x
+        exact quasiIso_simplexInductionUnit F (ordinaryAlgebras.obj A) n (B n) (R n) (E n)
+          (H n) (I n) ⟨(V n s).replacement.module, (V n s).replacement.cofibrant⟩ i x }
+
+end Sources
 
 variable (O : ∀ Z : Scheme.{u}, EtaleStructureSource Z) [SourceTheory.{u}]
     (L : EtalePullbackSystem O) (J : ∀ A : CommRingCat.{u}, AffineEtaleModuleSource O A)

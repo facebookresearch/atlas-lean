@@ -58,3 +58,26 @@ example (A : CommAlgCat.{u} B.ring)
       realizedEdgeIso O L J C D B SB UL T F P Q FB A G R M e₁₂ =
     realizedEdgeIso O L J C D B SB UL T F P Q FB A G R M e₀₂ :=
   (native_ordinary_realization_triangles O L J C D B SB UL T F P Q FB A G R M).triangle t
+
+open Opposite HomologicalComplex
+open MathlibExt.CategoryTheory.DGModelContracts
+open MathlibExt.CategoryTheory.DGQuasiFunctorModels
+open MathlibExt.AlgebraicGeometry.DGFrameAllSimplexUnits
+
+-- Two vertices of any simplex have isomorphic cohomology at each coefficient index.
+example {k : Type u} [CommRing k] {T : DGCat k} (F : DGFrame k (oppositeCategory T))
+    {N : ShuffleAlgebraFunctor k} {S : AffineScalarSystem N} (P : StrictPerfectSystem N S)
+    (A : CommAlgCat.{u} k) (n : SimplexCategory)
+    (s : ((underivedModuliFunctor F P).obj A).obj (op n))
+    (i j : Fin (n.len + 1)) (x : (ordinaryEnvelope F N A)ᵒᵖ) (d : ℤ) :
+    let M := native_moduli_simplex_module_sources k T F N S P A
+    let V := fun r => (M.vertex (moduliSimplexVertex F P A n s r)).module.toEnrichedFunctor.obj x
+    Nonempty ((V i).homology d ≅ (V j).homology d) := by
+  intro M V
+  let W := simplexInduction F (ordinaryAlgebras.obj A) n (M.envelope n s) (M.restriction n s)
+    (M.extension n s) ⟨(M.simplex n s).replacement.module, (M.simplex n s).replacement.cofibrant⟩
+  let iso {X Y : Cochains k} {f : X ⟶ Y} (_h : QuasiIso f) : X.homology d ≅ Y.homology d :=
+    asIso (homologyMap f d)
+  let e (r : Fin (n.len + 1)) : (V r).homology d ≅ (W.toEnrichedFunctor.obj x).homology d :=
+    (iso (M.endpointWeak n s r x)).symm ≪≫ iso (M.unitWeak n s r x)
+  exact ⟨e i ≪≫ (e j).symm⟩

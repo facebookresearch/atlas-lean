@@ -10,6 +10,8 @@ module
 public import MathlibExt.AlgebraicTopology.SimplicialSet.CosimplicialHom
 public import MathlibExt.CategoryTheory.CosimplicialDGMappingModels
 public import MathlibExt.CategoryTheory.DGFibrationPullback
+import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
+import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
 
 /-!
 # Mapping spaces from a DG frame to small DG categories
@@ -175,6 +177,20 @@ private lemma hasLiftingProperty_boundary_diagram {E E' : DGCat k} (p : E ⟶ E'
       obtain ⟨l, h₁, h₂⟩ := R.reedy_cofibrant ⦋n⦌ E E' p hp a b sq.w
       exact ⟨⟨⟨l, h₁, h₂⟩⟩⟩⟩
   exact hasLiftingProperty_boundary (R.latching ⦋n⦌) p
+
+/-- Every term of a DG frame over a commutative ring is a cofibrant DG category. -/
+theorem isCofibrant_diagram_obj (n : SimplexCategory) : IsCofibrant (R.diagram.obj n) := by
+  intro D E p hp b
+  let X := (SSet.cosimplicialHom R.diagram).obj D
+  let Y := (SSet.cosimplicialHom R.diagram).obj E
+  let q : X ⟶ Y := (SSet.cosimplicialHom R.diagram).map p
+  have h : (MorphismProperty.monomorphisms SSet.{u}).rlp q := by
+    rw [SSet.rlp_monomorphisms]
+    rintro _ _ _ ⟨j⟩
+    exact hasLiftingProperty_boundary_diagram R p hp j
+  have := h (initial.to Y) (MorphismProperty.monomorphisms.infer_property _)
+  let sq : CommSq (initial.to X) (initial.to Y) q (𝟙 Y) := ⟨by simp⟩
+  exact ⟨sq.lift.app (op n) b, ConcreteCategory.congr_hom (congr_app sq.fac_right (op n)) b⟩
 
 open SSet.modelCategoryQuillen in
 /- Let `R` be a DG frame on a small DG category over a commutative ring, and `p : E ⟶ E'` a
