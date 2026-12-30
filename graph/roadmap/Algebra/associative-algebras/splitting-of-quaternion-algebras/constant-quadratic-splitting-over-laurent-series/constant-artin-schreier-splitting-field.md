@@ -20,13 +20,17 @@ It is the coefficient field $F$, not just $K$, that supplies the Artin–Schreie
 
 ## Proof depends on
 
-- Proposition 6.6 gives representatives $[1,a]\perp t[1,a]$ and $[1,b]\perp t[1,b]$ with $a,b\in F$ (v3, p. 14).
-- For each representative, Proposition 3.1 and the residue-form argument in the proof imply that $[1,a+c]$ or $[1,a]$ is isotropic over $F$; anisotropy excludes the latter, so $a+c\in\wp(F)$, and likewise $b+c\in\wp(F)$ (v3, pp. 5, 15).
+- Proposition 6.6 gives representatives $[1,a]\perp t[1,a]$ and $[1,b]\perp t[1,b]$ with $a,b\in F$ (v3, p. 14); see [Two-fold Pfister forms over a Laurent series field have constant representatives](constant-representatives-of-two-fold-pfister-forms.md).
+- For each representative, Proposition 3.1 and the residue-form argument in the proof imply that $[1,a+c]$ or $[1,a]$ is isotropic over $F$; anisotropy excludes the latter, so $a+c\in\wp(F)$, and likewise $b+c\in\wp(F)$ (v3, pp. 5, 15); see [The constant parameter of a split two-fold Pfister form lies in the Artin–Schreier class of the splitting constant](constant-splitting-fixes-the-artin-schreier-class.md).
 - The common Artin–Schreier class gives similar binary forms $[1,a]$ and $[1,b]$ representing $1$, so Lemma 2.1 gives an isometry, which on both summands yields the isometry over $K$ (v3, pp. 3, 15; see [Scaling a quadratic isometry](../../../../LinearAlgebra/bilinear-and-quadratic-forms/isometries-of-quadratic-forms/smul.md)).
+- [Shifting the parameter of a characteristic-two binary form by an Artin–Schreier value](../../../../LinearAlgebra/bilinear-and-quadratic-forms/isometries-of-quadratic-forms/artin-schreier-shift-of-a-binary-form.md)
+- [The reduced norm detects splitting and isomorphism of quaternion algebras in characteristic two](../characteristic-two-quaternion-norm-forms.md), for the quaternion consequence.
 
 ## Expansion
 
 Formalize the constant-parameter implication of Theorem 6.8 and transport it to quaternion division algebras by Proposition 6.1.
+
+State on a page that the reduced norm of $Q_L$ is the scalar extension to $L$ of the reduced norm of $Q$, and link it here for the quaternion consequence; the source leaves the translation of its Pfister-form results to quaternion algebras through Proposition 6.1 to the reader (p. 13).
 
 ## Sources
 
