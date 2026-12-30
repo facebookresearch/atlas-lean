@@ -55,8 +55,24 @@ private def pool (n : ℕ) := (scale n 51).primesLE \ ((scale n 50)^2).primesLE
 private def missed (n : ℕ) (S : Finset ℕ) :=
   S.filter fun p => ∀ a ∈ rows n, ¬ a ∣ p + 1
 
+/-- Membership in the primes `p` with `x < p ≤ y`. -/
+private theorem mem_primesLE_sdiff {x y p : ℕ} :
+    p ∈ y.primesLE \ x.primesLE ↔ p.Prime ∧ x < p ∧ p ≤ y := by
+  simp only [Finset.mem_sdiff, Nat.mem_primesLE, ← not_le]
+  tauto
+
+/-- For a prime `p`, the density `2 / p` of two residue classes is at most one. -/
+private theorem two_div_prime_le_one {p : ℕ} (hp : p.Prime) : 2 / (p : ℝ) ≤ 1 :=
+  div_le_one_of_le₀ (by exact_mod_cast hp.two_le) (by positivity)
+
 private theorem scale_ge {n k : ℕ} (hk : k ≠ 0) : n ≤ scale n k :=
   (Nat.le_self_pow hk n).trans Nat.lt_two_pow_self.le
+
+private theorem scale_pos (n k : ℕ) : 0 < scale n k := Nat.two_pow_pos _
+
+/-- For a nonzero exponent `k`, the scales `2 ^ (n ^ k)` tend to infinity with `n`. -/
+private theorem scale_tendsto {k : ℕ} (hk : k ≠ 0) : Tendsto (scale · k) atTop atTop :=
+  tendsto_atTop_mono (fun _ => scale_ge hk) tendsto_id
 
 open MetaMathlibExt.calzado_sum_inv_totient_fifth_to_half_tendsto in
 private theorem mertens : ∀ᶠ x : ℕ in atTop, ∀ y : ℕ, x ≤ y →
@@ -81,8 +97,7 @@ private theorem scale_log {n : ℕ} (hn : 0 < n) (k : ℕ) :
 
 private theorem abundant : Tendsto (fun n => mass (pool n)) atTop atTop := by
   have ht : Tendsto (fun n : ℕ => (scale n 50)^2) atTop atTop :=
-    tendsto_atTop_mono (fun n => (scale_ge (n := n) (by decide : 50 ≠ 0)).trans
-      (Nat.le_self_pow (by decide : 2 ≠ 0) _)) tendsto_id
+    (tendsto_pow_atTop two_ne_zero).comp (scale_tendsto (by decide))
   have hlog : Tendsto (fun n : ℕ => log (n : ℝ)) atTop atTop :=
     tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   refine tendsto_atTop.2 fun t => ?_
@@ -136,11 +151,11 @@ private theorem dyadic (S : Finset ℕ) (L k : ℕ) (C : ℝ) (hl : 0 < L)
     linarith
 
 private theorem cols_mass (n : ℕ) : mass (cols n) ≤ (n : ℝ)^52 := by
-  have h := dyadic (cols n) (scale n 50) (n^52) 1 (by unfold scale; positivity)
+  have h := dyadic (cols n) (scale n 50) (n^52) 1 (scale_pos n 50)
   rw [Nat.cast_pow, mul_one] at h
   refine h ?_ (Subset.refl _)
   intro T _ x hx ht
-  have hx' : 0 < x := lt_of_lt_of_le (by unfold scale; positivity) hx
+  have hx' : 0 < x := (scale_pos n 50).trans_le hx
   refine (mass_div hx' (fun b hb => (mem_Ioc.mp (ht hb)).1)).trans ?_
   rw [div_le_one (by exact_mod_cast hx')]
   have hc := card_le_card ht
@@ -151,9 +166,8 @@ private theorem scale_mono {n i j : ℕ} (hn : 0 < n) (h : i ≤ j) :
     scale n i ≤ scale n j := Nat.pow_le_pow_right (by decide) (Nat.pow_le_pow_right hn h)
 
 private theorem rows_mass : ∀ᶠ n in atTop, mass (rows n) ≤ (n : ℝ)^2 := by
-  have ht : Tendsto (fun n => scale n 20) atTop atTop :=
-    tendsto_atTop_mono (fun n => scale_ge (n := n) (by decide)) tendsto_id
-  filter_upwards [ht.eventually mertens, eventually_ge_atTop 30] with n h hn
+  filter_upwards [(scale_tendsto (k := 20) (by decide)).eventually mertens, eventually_ge_atTop 30]
+    with n h hn
   have hn' : 0 < n := by omega
   have h' := (abs_le.mp (h (scale n 48) (scale_mono hn' (by decide)))).2
   rw [scale_log hn' 20, scale_log hn' 48] at h'
@@ -163,10 +177,7 @@ private theorem rows_mass : ∀ᶠ n in atTop, mass (rows n) ≤ (n : ℝ)^2 := 
   nlinarith [log_le_sub_one_of_pos (by positivity : 0 < (n : ℝ))]
 
 private theorem row_info {n a : ℕ} (ha : a ∈ rows n) :
-    a.Prime ∧ scale n 20 < a ∧ a ≤ scale n 48 := by
-  obtain ⟨hp, hnot⟩ := mem_sdiff.mp ha
-  obtain ⟨hu, hp⟩ := Nat.mem_primesLE.mp hp
-  exact ⟨hp, lt_of_not_ge fun h => hnot (Nat.mem_primesLE.mpr ⟨h, hp⟩), hu⟩
+    a.Prime ∧ scale n 20 < a ∧ a ≤ scale n 48 := mem_primesLE_sdiff.mp ha
 
 private theorem close_mass {n a : ℕ} (hn : 0 < n) (ha : a ∈ rows n) :
     mass ((rows n).filter fun c => a < c ∧ c < 2*a) ≤ 4 / (n : ℝ)^20 := by
@@ -174,9 +185,7 @@ private theorem close_mass {n a : ℕ} (hn : 0 < n) (ha : a ∈ rows n) :
   have hsub : ((rows n).filter fun c => a < c ∧ c < 2*a) ⊆ T := by
     intro c hc
     obtain ⟨hc, h₁, h₂⟩ := mem_filter.mp hc
-    have hpr := (row_info hc).1
-    exact mem_sdiff.mpr ⟨Nat.mem_primesLE.mpr ⟨h₂.le, hpr⟩,
-      fun h => h₁.not_ge (Nat.mem_primesLE.mp h).1⟩
+    exact mem_primesLE_sdiff.mpr ⟨(row_info hc).1, h₁, h₂.le⟩
   apply (mass_mono hsub).trans
   have hl : 0 < log 2 := log_pos (by norm_num)
   rw [le_div_iff₀ (by positivity)]
@@ -185,9 +194,7 @@ private theorem close_mass {n a : ℕ} (hn : 0 < n) (ha : a ∈ rows n) :
   calc
     _ ≤ ∑ p ∈ T, log p / p := by
       refine sum_le_sum fun p hp => ?_
-      obtain ⟨hp, hnot⟩ := mem_sdiff.mp hp
-      have hap : a < p := lt_of_not_ge fun h => hnot (Nat.mem_primesLE.mpr
-        ⟨h, Nat.prime_of_mem_primesLE hp⟩)
+      have hap := (mem_primesLE_sdiff.mp hp).2.1
       have hlog := log_le_log (by positivity : 0 < ((2 : ℝ) ^ (n^20)))
         (show (2 : ℝ) ^ (n^20) ≤ p by exact_mod_cast ((row_info ha).2.1.trans hap).le)
       rw [log_pow, Nat.cast_pow] at hlog
@@ -204,8 +211,7 @@ private theorem progression (X d t : ℕ) (hd : 0 < d) :
     |(((range X).filter fun b => b ≡ t [MOD d]).card : ℝ) - X / (d : ℝ)| ≤ 1 := by
   rw [← Nat.count_eq_card_filter_range, Nat.count_modEq_card X hd, Nat.cast_add]
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
-  have h₁ : ((X / d : ℕ) : ℝ) ≤ X / (d : ℝ) :=
-    (le_div_iff₀ hd').mpr (by exact_mod_cast Nat.div_mul_le_self X d)
+  have h₁ : ((X / d : ℕ) : ℝ) ≤ X / (d : ℝ) := Nat.cast_div_le
   have h₂ : X / (d : ℝ) < ((X / d : ℕ) : ℝ) + 1 := by
     rw [div_lt_iff₀ hd', add_mul, one_mul]
     exact_mod_cast Nat.lt_div_mul_add hd
@@ -271,17 +277,11 @@ private theorem sift_error (X d t k : ℕ) (P : Finset ℕ) (u v : ℕ → ℕ)
     cases k with
     | zero =>
       let Q := insert p P
-      have hb : (0 : ℝ) ≤ mainWeight Q := by
-        refine prod_nonneg fun q hq => sub_nonneg.mpr ?_
-        have hq' := (hp q hq).1
-        have hq0 : (0 : ℝ) < q := by exact_mod_cast hq'.pos
-        rw [div_le_one hq0]; exact_mod_cast hq'.two_le
+      have hfactor : ∀ q ∈ Q, 0 ≤ 1 - 2 / (q : ℝ) := fun q hq =>
+        sub_nonneg.mpr (two_div_prime_le_one (hp q hq).1)
+      have hb : (0 : ℝ) ≤ mainWeight Q := prod_nonneg hfactor
       have hu : mainWeight Q ≤ 1 :=
-        prod_le_one₀ (fun q hq => by
-          have hq' := (hp q hq).1
-          have hq0 : (0 : ℝ) < q := by exact_mod_cast hq'.pos
-          rw [sub_nonneg, div_le_one hq0]; exact_mod_cast hq'.two_le)
-          (fun _ _ => sub_le_self _ (by positivity))
+        prod_le_one₀ hfactor (fun _ _ => sub_le_self _ (by positivity))
       have he : 1 ≤ errWeight Q := one_le_prod₀ (fun _ _ => le_add_of_nonneg_right (by positivity))
       have hs : sift X d t Q u v ⊆ (range X).filter (fun b => b ≡ t [MOD d]) := by
         intro b hb
@@ -328,40 +328,34 @@ private theorem exp_beats (k : ℕ) : ∀ᶠ n : ℕ in atTop, (n : ℝ)^k ≤ 2
 private def sieving (n j D : ℕ) :=
   ((scale n 48).primesLE \ (scale n j).primesLE) \ D.primeFactors
 
+private theorem sieving_info {n j D p : ℕ} (hp : p ∈ sieving n j D) :
+    p.Prime ∧ scale n j < p ∧ p ≤ scale n 48 := mem_primesLE_sdiff.mp (mem_sdiff.mp hp).1
+
 private theorem mass_sieving (j : ℕ) (hj : 1 ≤ j) (hj' : j ≤ 48) :
     ∀ᶠ n in atTop, ∀ D : ℕ, 0 < D → D ≤ (scale n 48)^3 →
       (48 - (j : ℝ)) * log n - 2 ≤ mass (sieving n j D) ∧
       mass (sieving n j D) ≤ 48 * log n + 1 := by
-  have ht : Tendsto (fun n => scale n j) atTop atTop :=
-    tendsto_atTop_mono (fun n => scale_ge (n := n) (by omega)) tendsto_id
-  filter_upwards [ht.eventually mertens, exp_beats 49, eventually_ge_atTop 3] with n hm he hn
+  filter_upwards [(scale_tendsto (k := j) (by omega)).eventually mertens, exp_beats 49,
+    eventually_ge_atTop 3] with n hm he hn
   intro D hD hD'
   have hn' : 0 < n := by omega
   have h₁ := abs_le.mp (hm (scale n 48) (scale_mono hn' hj'))
   rw [scale_log hn' j, scale_log hn' 48] at h₁
   let A := (scale n 48).primesLE \ (scale n j).primesLE
   have hA : sieving n j D ⊆ A := sdiff_subset
-  have hcount : 2 ^ D.primeFactors.card ≤ D := by
-    calc
-      _ = ∏ _p ∈ D.primeFactors, (2 : ℕ) := by simp
-      _ ≤ ∏ p ∈ D.primeFactors, p := prod_le_prod₀ (fun _ _ => by decide)
-        (fun _ hp => (Nat.mem_primeFactors.mp hp).1.two_le)
-      _ ≤ _ := Nat.le_of_dvd hD (Nat.prod_primeFactors_dvd D)
+  have hcount : 2 ^ D.primeFactors.card ≤ D :=
+    (pow_card_le_prod _ _ _ fun _ hp => (Nat.prime_of_mem_primeFactors hp).two_le).trans
+      (Nat.le_of_dvd hD (Nat.prod_primeFactors_dvd D))
   have hcard : D.primeFactors.card ≤ n^48 * 3 := by
     unfold scale at hD'
     rw [← pow_mul] at hD'
     exact (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp (hcount.trans hD')
   have hb : mass (A \ sieving n j D) ≤ 1 := by
-    have hsub : A \ sieving n j D ⊆ D.primeFactors := by
-      intro p hp
-      obtain ⟨hp, hnot⟩ := mem_sdiff.mp hp
-      exact by_contra fun h => hnot (mem_sdiff.mpr ⟨hp, h⟩)
-    have hlo : ∀ b ∈ A \ sieving n j D, scale n j < b := by
-      intro b hb
-      obtain ⟨hb, hnot⟩ := Finset.mem_sdiff.mp (mem_sdiff.mp hb).1
-      exact lt_of_not_ge fun h => hnot (Nat.mem_primesLE.mpr ⟨h, Nat.prime_of_mem_primesLE hb⟩)
-    apply (mass_div (by unfold scale; positivity) hlo).trans
-    rw [div_le_one (by unfold scale; positivity)]
+    have hsub : A \ sieving n j D ⊆ D.primeFactors :=
+      sdiff_sdiff_right_self.trans_le inter_subset_right
+    apply (mass_div (scale_pos n j) fun b hb =>
+      (mem_primesLE_sdiff.mp (mem_sdiff.mp hb).1).2.1).trans
+    rw [div_le_one (by exact_mod_cast scale_pos n j)]
     apply Nat.cast_le.mpr
     refine (card_le_card hsub).trans (hcard.trans ?_)
     calc
@@ -392,10 +386,8 @@ private theorem weights {n j l D : ℕ} (hn : 0 < n) (hl : l + 1 + 2 * j = 96)
   have hl' : ((l+1 : ℕ) : ℝ) + 2 * j = 96 := by exact_mod_cast hl
   constructor
   · have hmain := hprod (-2) (fun p hp => by
-      have hp' := Nat.prime_of_mem_primesLE (Finset.mem_sdiff.mp (mem_sdiff.mp hp).1).1
-      have hp0 : (0 : ℝ) < p := by exact_mod_cast hp'.pos
-      rw [neg_div, ← sub_eq_add_neg, sub_nonneg, div_le_one hp0]
-      exact_mod_cast hp'.two_le)
+      rw [neg_div, ← sub_eq_add_neg, sub_nonneg]
+      exact two_div_prime_le_one (sieving_info hp).1)
     simp only [neg_div, ← sub_eq_add_neg] at hmain
     apply hmain.trans
     rw [← exp_log hn', ← exp_nat_mul, ← exp_sub, exp_le_exp]
@@ -409,15 +401,13 @@ private theorem weights {n j l D : ℕ} (hn : 0 < n) (hl : l + 1 + 2 * j = 96)
 private theorem rounding_bound {n x : ℕ} (hn : 5 ≤ n) (hx : scale n 50 ≤ x)
     (j D : ℕ) : (1 + 2 * ((sieving n j D).card : ℝ))^n * 2^n ≤ (x : ℝ) := by
   have hc : (sieving n j D).card ≤ scale n 48 := by
-    have hs : sieving n j D ⊆ Icc 1 (scale n 48) := by
-      intro p hp
-      obtain ⟨h₁,h₂⟩ := Nat.mem_primesLE.mp (Finset.mem_sdiff.mp (mem_sdiff.mp hp).1).1
-      exact mem_Icc.mpr ⟨h₂.one_le, h₁⟩
+    have hs : sieving n j D ⊆ Icc 1 (scale n 48) := fun p hp =>
+      mem_Icc.mpr ⟨(sieving_info hp).1.one_le, (sieving_info hp).2.2⟩
     simpa using card_le_card hs
   have hn0 : 0 < n := by omega
   have hbig : (1 + 2 * (sieving n j D).card) * 2 ≤ 2 ^ (n^48 + 3) := by
     rw [pow_add]
-    have ht : 0 < scale n 48 := by unfold scale; positivity
+    have ht := scale_pos n 48
     unfold scale at hc ht
     omega
   have ht : (n^48 + 3)*n ≤ n^50 := by
@@ -452,8 +442,7 @@ private theorem uniform_sieve (j l : ℕ) (hj : 1 ≤ j) (hl : l + 1 + 2 * j = 9
     refine mem_filter.mpr ⟨mem_range.mpr ?_, Nat.modEq_one, hf b hb⟩
     have h := (mem_Ioc.mp (hT hb)).2; omega
   have hc := (abs_le.mp (sift_error (3*x) 1 0 n P u v one_pos (fun p hp =>
-    ⟨Nat.prime_of_mem_primesLE (Finset.mem_sdiff.mp (mem_sdiff.mp hp).1).1,
-      Nat.coprime_one_left p, hne p hp⟩))).2
+    ⟨(sieving_info hp).1, Nat.coprime_one_left p, hne p hp⟩))).2
   simp only [Nat.cast_one, div_one, Nat.cast_mul, Nat.cast_ofNat] at hc
   have hct : (T.card : ℝ) ≤ ((sift (3*x) 1 0 P u v).card : ℝ) := Nat.cast_le.mpr (card_le_card hs)
   obtain ⟨hmain,herr⟩ := weights hn' hl (hm D hd hu)
@@ -483,7 +472,7 @@ private theorem few_missed : ∀ᶠ n in atTop, mass (missed n (pool n)) ≤ 1 :
   filter_upwards [uniform_sieve 20 55 (by decide) (by decide), eventually_ge_atTop 2] with n H hn
   have hn' : 0 < n := by omega
   have hrows : sieving n 20 1 = rows n := by simp [sieving, rows]
-  have h := H 1 one_pos (Nat.one_le_pow _ _ (by unfold scale; positivity))
+  have h := H 1 one_pos (Nat.one_le_pow _ _ (scale_pos n 48))
     (fun _ => 0) (fun p => p - 1) (by
       rw [hrows]
       intro p hp he
@@ -494,12 +483,10 @@ private theorem few_missed : ∀ᶠ n in atTop, mass (missed n (pool n)) ≤ 1 :
   rw [hrows] at h
   have hpool {b} (hb : b ∈ missed n (pool n)) :
       scale n 50 < b ∧ b ≤ scale n 51 ∧ b.Prime := by
-    obtain ⟨h₁, h₂⟩ := mem_sdiff.mp (mem_filter.mp hb).1
-    obtain ⟨hu, hp⟩ := Nat.mem_primesLE.mp h₁
-    exact ⟨lt_of_not_ge fun hle => h₂ (Nat.mem_primesLE.mpr
-      ⟨hle.trans (Nat.le_self_pow (by decide) _), hp⟩), hu, hp⟩
+    obtain ⟨hp, hl, hu⟩ := mem_primesLE_sdiff.mp (mem_filter.mp hb).1
+    exact ⟨(Nat.le_self_pow two_ne_zero _).trans_lt hl, hu, hp⟩
   have hdy := dyadic (missed n (pool n)) (scale n 50) (n^51) (1 / (n : ℝ)^55)
-    (by unfold scale; positivity) (by
+    (scale_pos n 50) (by
       intro T hT x hx htx
       apply h x hx T htx
       intro b hb p hp
@@ -548,9 +535,8 @@ private theorem few_common : ∀ᶠ n : ℕ in atTop, ∀ a ∈ rows n, ∀ c �
     exact Nat.mul_le_mul (Nat.mul_le_mul hau hcu) (by omega)
   have hinfo {p : ℕ} (hp : p ∈ sieving n 1 D) : p.Prime ∧ p ≤ scale n 48 ∧
       a.Coprime p ∧ c.Coprime p ∧ ¬ a ≡ c [MOD p] := by
-    obtain ⟨h₁, h₂⟩ := mem_sdiff.mp hp
-    obtain ⟨hpl, hpp⟩ := Nat.mem_primesLE.mp (mem_sdiff.mp h₁).1
-    have hd : ¬ p ∣ D := fun hd => h₂ (Nat.mem_primeFactors.mpr ⟨hpp, hd, hD.ne'⟩)
+    obtain ⟨hpp, -, hpl⟩ := sieving_info hp
+    have hd : ¬ p ∣ D := fun hd => (mem_sdiff.mp hp).2 (Nat.mem_primeFactors.mpr ⟨hpp, hd, hD.ne'⟩)
     simp only [D, hpp.dvd_mul, not_or] at hd
     refine ⟨hpp, hpl, (hpp.coprime_iff_not_dvd.mpr hd.1.1).symm,
       (hpp.coprime_iff_not_dvd.mpr hd.1.2).symm, fun he => hd.2 ?_⟩
@@ -616,12 +602,11 @@ private theorem common_mass : ∀ᶠ n in atTop, ∀ S ⊆ pool n, ¬ Rect S →
   have hsub : T ⊆ cols n := filter_subset _ _
   have hp {b : ℕ} (hb : b ∈ T) : (a*b-1).Prime ∧ (c*b-1).Prime := by
     obtain ⟨-, hb₁, hb₂⟩ := mem_filter.mp hb
-    exact ⟨Nat.prime_of_mem_primesLE (mem_sdiff.mp (hs hb₁.1)).1,
-      Nat.prime_of_mem_primesLE (mem_sdiff.mp (hs hb₂.1)).1⟩
+    exact ⟨(mem_primesLE_sdiff.mp (hs hb₁.1)).1, (mem_primesLE_sdiff.mp (hs hb₂.1)).1⟩
   have h (V : Finset ℕ) (hv : V ⊆ T) := H a ha c hc hac.ne V (hv.trans hsub)
     (fun _ hb => hp (hv hb))
   split_ifs with hca
-  · have hy := dyadic T (scale n 50) (n^52) _ (by unfold scale; positivity) h hsub
+  · have hy := dyadic T (scale n 50) (n^52) _ (scale_pos n 50) h hsub
     rw [Nat.cast_pow, show (n : ℝ)^52 * (1 / (n : ℝ)^93) = 1 / (n : ℝ)^41 by
       have hn' : 0 < n := by omega
       field_simp] at hy
@@ -763,24 +748,17 @@ private theorem small_degree : ∀ᶠ n in atTop, ∀ S ⊆ pool n, ¬ Rect S �
 private theorem cover {n : ℕ} (hn : 2 ≤ n) {S : Finset ℕ} (hs : S ⊆ pool n) :
     ∃ g, mass (S \ missed n S) ≤ 2 * ∑ b ∈ cols n, (b : ℝ)⁻¹ * degree n S g b := by
   let T := S \ missed n S
-  have hrepr : ∀ p : ℕ, ∃ a : ℕ, p ∈ T → a ∈ rows n ∧ a ∣ p + 1 := by
-    intro p
-    by_cases hp : p ∈ T
-    · obtain ⟨hp, hno⟩ := mem_sdiff.mp hp
-      have hdiv : ∃ a ∈ rows n, a ∣ p + 1 := by
-        by_contra! h
-        exact hno (mem_filter.mpr ⟨hp, h⟩)
-      obtain ⟨a, ha⟩ := hdiv
-      exact ⟨a, fun _ => ha⟩
-    · exact ⟨0, fun h => (hp h).elim⟩
-  choose g hg using hrepr
+  have hrepr : ∀ p ∈ T, ∃ a ∈ rows n, a ∣ p + 1 := by
+    intro p hp
+    obtain ⟨hp, hno⟩ := mem_sdiff.mp hp
+    by_contra! h
+    exact hno (mem_filter.mpr ⟨hp, h⟩)
+  choose! g hg using hrepr
   let b := fun p => (p + 1) / g p
   have he {p} (hp : p ∈ T) : g p * b p = p + 1 := Nat.mul_div_cancel' (hg p hp).2
   have hb {p} (hp : p ∈ T) : b p ∈ cols n := by
     have hn0 : 0 < n := by omega
-    obtain ⟨h₁, h₂⟩ := mem_sdiff.mp (hs (mem_sdiff.mp hp).1)
-    obtain ⟨hp', hpr⟩ := Nat.mem_primesLE.mp h₁
-    have hlo : (scale n 50)^2 < p := lt_of_not_ge fun h => h₂ (Nat.mem_primesLE.mpr ⟨h,hpr⟩)
+    obtain ⟨-, hlo, hp'⟩ := mem_primesLE_sdiff.mp (hs (mem_sdiff.mp hp).1)
     have ha := row_info (hg p hp).1
     have hg' : g p ≤ scale n 50 := ha.2.2.trans (scale_mono hn0 (by decide))
     refine mem_Ioc.mpr ⟨lt_of_not_ge fun h => ?_, ?_⟩
@@ -805,7 +783,7 @@ private theorem cover {n : ℕ} (hn : 2 ≤ n) {S : Finset ℕ} (hs : S ⊆ pool
       obtain ⟨p,hp,rfl⟩ := mem_image.mp hx
       exact mem_product.mpr ⟨hb hp, (hg p hp).1⟩
     · intro p hp
-      have hpr := Nat.prime_of_mem_primesLE (mem_sdiff.mp (hs (mem_sdiff.mp hp).1)).1
+      have hpr := (mem_primesLE_sdiff.mp (hs (mem_sdiff.mp hp).1)).1
       have ha : adj S g (g p) (b p) := by simp [adj, he hp, (mem_sdiff.mp hp).1]
       simp only [F, ite_eq_left ha, ← mul_inv, mul_comm (b p : ℝ), ← Nat.cast_mul, he hp]
       have hp' : (1 : ℝ) ≤ p := by exact_mod_cast hpr.one_le
@@ -832,22 +810,21 @@ private theorem enough (P : ℕ) (M : ℝ) : ∃ U : Finset ℕ,
     (eventually_ge_atTop P))).exists
   refine ⟨pool n, ?_, hM, hn⟩
   intro p hp
-  obtain ⟨hp, hnot⟩ := mem_sdiff.mp hp
-  have hpr := Nat.prime_of_mem_primesLE hp
-  refine ⟨hpr, lt_of_not_ge fun h => hnot (Nat.mem_primesLE.mpr ⟨h.trans ?_, hpr⟩)⟩
-  exact hP.trans ((Nat.le_self_pow (by decide : 50 ≠ 0) n).trans
-    ((Nat.lt_two_pow_self).le.trans (Nat.le_self_pow (by decide : 2 ≠ 0) _)))
+  obtain ⟨hpr, hlo, -⟩ := mem_primesLE_sdiff.mp hp
+  have hscale : n ≤ (scale n 50)^2 := (scale_ge (by decide)).trans (Nat.le_self_pow two_ne_zero _)
+  exact ⟨hpr, (hP.trans hscale).trans_lt hlo⟩
+
+/-- If `(p + 1) * (s + 1) = (q + 1) * (r + 1)` and `2 * (p + 1) ≤ r + 1`, then `q < s`. -/
+private theorem corner_lt {p q r s : ℕ} (hr : 2 * (p + 1) ≤ r + 1)
+    (he : (p + 1) * (s + 1) = (q + 1) * (r + 1)) : q < s :=
+  lt_of_not_ge fun h => by nlinarith
 
 private theorem step_ratio {p q r s : ℕ} (hp : 0 < p)
     (hq : 2 * (p + 1) ≤ q + 1) (hr : 2 * (p + 1) ≤ r + 1)
     (he : (p + 1) * (s + 1) = (q + 1) * (r + 1)) :
     1 + 1 / (4 * (p : ℝ)) ≤ (q : ℝ) * r / (p * s) ∧
       (q : ℝ) * r / (p * s) ≤ 1 + 1 / (p : ℝ) := by
-  have hs : q < s := by
-    apply Nat.lt_of_succ_lt_succ
-    apply Nat.lt_of_mul_lt_mul_left (a := p + 1)
-    rw [he, mul_comm (p + 1)]
-    exact Nat.mul_lt_mul_of_pos_left (by omega) (by omega)
+  have hs := corner_lt hr he
   have hp' : (0 : ℝ) < p := by exact_mod_cast hp
   have hs' : (0 : ℝ) < s := by exact_mod_cast (show 0 < s by omega)
   have h₁ : 2 * ((p : ℝ) + 1) ≤ q + 1 := by exact_mod_cast hq
@@ -882,11 +859,7 @@ private theorem pack (α δ : ℝ) (hα : 1 < α) (hδ : 0 < δ) (U : Finset ℕ
     have pq := (hu q hq).1
     have pr := (hu r hr).1
     have ps := (hu s hs).1
-    have hqs : q < s := by
-      apply Nat.lt_of_succ_lt_succ
-      apply Nat.lt_of_mul_lt_mul_left (a := p + 1)
-      rw [he, mul_comm (p + 1)]
-      exact Nat.mul_lt_mul_of_pos_left (by omega) (by omega)
+    have hqs := corner_lt h₂ he
     let D : Finset ℕ := {p, q, r, s}
     have hD : D ⊆ U := by
       intro x hx
@@ -898,23 +871,18 @@ private theorem pack (α δ : ℝ) (hα : 1 < α) (hδ : 0 < δ) (U : Finset ℕ
     by_cases hstop : α ≤ (m : ℝ) / n
     · exact ⟨m, n, hm, hn, hsig, fun x hx hd => hsub.1 (hdvd x hx hd), hrel, .inl hstop, hhi⟩
     have hl := hlo.resolve_left hstop
-    have hcop (x : ℕ) (hx : x ∈ D) : x.Coprime (m * n) :=
-      ((hu x (hD hx)).1.coprime_iff_not_dvd).mpr fun hd =>
-        (mem_sdiff.mp (hdvd x (hu x (hD hx)).1 hd)).2 hx
+    have hcop (x : ℕ) (hx : x ∈ D) : m.Coprime x ∧ n.Coprime x :=
+      Nat.coprime_mul_iff_left.mp (((hu x (hD hx)).1.coprime_iff_not_dvd).mpr fun hd =>
+        (mem_sdiff.mp (hdvd x (hu x (hD hx)).1 hd)).2 hx).symm
     have hcopM : m.Coprime (q * r) :=
-      (Nat.Coprime.of_dvd_right (dvd_mul_right _ _) (hcop q (by simp [D]))).symm.mul_right
-        (Nat.Coprime.of_dvd_right (dvd_mul_right _ _) (hcop r (by simp [D]))).symm
+      (hcop q (by simp [D])).1.mul_right (hcop r (by simp [D])).1
     have hcopN : n.Coprime (p * s) :=
-      (Nat.Coprime.of_dvd_right (dvd_mul_left _ _) (hcop p (by simp [D]))).symm.mul_right
-        (Nat.Coprime.of_dvd_right (dvd_mul_left _ _) (hcop s (by simp [D]))).symm
+      (hcop p (by simp [D])).2.mul_right (hcop s (by simp [D])).2
     have hprime {x : ℕ} (hx : x.Prime) : sigma 1 x = x + 1 := by
       simpa [sum_range_succ, add_comm] using
         (ArithmeticFunction.sigma_one_apply_prime_pow (i := 1) hx)
     have hmass : mass D ≤ 4 * (p : ℝ)⁻¹ := by
-      have hcard : D.card ≤ 4 := by
-        unfold D
-        exact (card_insert_le _ _).trans (Nat.succ_le_succ ((card_insert_le _ _).trans
-          (Nat.succ_le_succ ((card_insert_le _ _).trans (by simp)))))
+      have hcard : D.card ≤ 4 := card_le_four
       have hd : ∀ x ∈ D, (x : ℝ)⁻¹ ≤ (p : ℝ)⁻¹ := by
         intro x hx
         have hpx : p ≤ x := by simp only [D, mem_insert, mem_singleton] at hx; omega
@@ -1008,13 +976,9 @@ public theorem equalDivisorSumRatios_holds : equalDivisorSumRatios := by
   have h := fun k : ℕ => exists_near α hα (1 / ((k : ℝ) + 1)) Nat.one_div_pos_of_nat
   choose a b ha hb hs hd using h
   refine ⟨a, b, fun k => ⟨ha k, hb k, hs k⟩, ?_⟩
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  obtain ⟨N, hN⟩ := exists_nat_one_div_lt hε
-  refine ⟨N, fun k hk => ?_⟩
-  rw [Real.dist_eq]
-  refine (hd k).trans_le (le_trans ?_ hN.le)
-  gcongr
+  rw [tendsto_iff_dist_tendsto_zero]
+  exact squeeze_zero (fun _ => dist_nonneg) (fun k => (hd k).le)
+    tendsto_one_div_add_atTop_nhds_zero_nat
 
 end
 
