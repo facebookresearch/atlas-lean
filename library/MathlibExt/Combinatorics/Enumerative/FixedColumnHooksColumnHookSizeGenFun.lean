@@ -159,97 +159,6 @@ private theorem mParts_counts (j b : ℕ) (S : Multiset ℕ)
       exact hi ⟨i, (Multiset.eq_of_mem_replicate hi').symm⟩
     simp [Multiset.count_eq_zero_of_notMem hns, Multiset.count_eq_zero_of_notMem hnc]
 
-/-! ### Bounded symmetric powers and Gaussian binomials -/
-
-private theorem sym_range_split (r w : ℕ) :
-    (range (w + 2)).sym (r + 1) =
-      ((range (w + 2)).sym r).image (Sym.cons 0) ∪
-        ((range (w + 1)).sym (r + 1)).image (Sym.map (· + 1)) := by
-  ext s
-  constructor
-  · intro hs
-    have hb := mem_sym_iff.mp hs
-    by_cases h0 : 0 ∈ s
-    · obtain ⟨t, rfl⟩ := Sym.exists_cons_of_mem h0
-      exact mem_union_left _ (mem_image.mpr ⟨t,
-        mem_sym_iff.mpr (fun a ha => hb a (Sym.mem_cons_of_mem ha)), rfl⟩)
-    · let t := s.map (· - 1)
-      have ht : t ∈ (range (w + 1)).sym (r + 1) := by
-        apply mem_sym_iff.mpr
-        intro a ha
-        obtain ⟨b, hb', rfl⟩ := Sym.mem_map.mp ha
-        have hbw := mem_range.mp (hb b hb')
-        have hb0 : b ≠ 0 := fun e => h0 (e ▸ hb')
-        apply mem_range.mpr
-        omega
-      have he : t.map (· + 1) = s := by
-        rw [Sym.map_map]
-        apply (Sym.map_congr (g := id) ?_).trans (Sym.map_id _)
-        intro a ha
-        have ha0 : a ≠ 0 := fun e => h0 (e ▸ ha)
-        dsimp [Function.comp_def]
-        omega
-      exact mem_union_right _ (mem_image.mpr ⟨t, ht, he⟩)
-  · intro hs
-    rcases mem_union.mp hs with hs | hs
-    · obtain ⟨t, ht, rfl⟩ := mem_image.mp hs
-      apply mem_sym_iff.mpr
-      intro a ha
-      rcases Sym.mem_cons.mp ha with rfl | ha
-      · simp
-      · exact mem_sym_iff.mp ht a ha
-    · obtain ⟨t, ht, rfl⟩ := mem_image.mp hs
-      apply mem_sym_iff.mpr
-      intro a ha
-      obtain ⟨b, hb, rfl⟩ := Sym.mem_map.mp ha
-      have := mem_range.mp (mem_sym_iff.mp ht b hb)
-      apply mem_range.mpr
-      omega
-
-private theorem sym_range_split_disjoint (r w : ℕ) :
-    Disjoint (((range (w + 2)).sym r).image (Sym.cons 0))
-      (((range (w + 1)).sym (r + 1)).image (Sym.map (· + 1))) := by
-  apply disjoint_left.mpr
-  intro s hs ht
-  obtain ⟨u, _, rfl⟩ := mem_image.mp hs
-  obtain ⟨v, _, hv⟩ := mem_image.mp ht
-  have hz : 0 ∈ v.map (· + 1) := hv ▸ Sym.mem_cons_self 0 u
-  obtain ⟨a, _, ha⟩ := Sym.mem_map.mp hz
-  omega
-
-private theorem sum_sym_range (q : ℚ⟦X⟧) (r w : ℕ) :
-    ∑ t ∈ (range (w + 1)).sym r, q ^ (t : Multiset ℕ).sum =
-      gaussBinom q (r + w) r := by
-  induction r generalizing w with
-  | zero =>
-    simp only [sym_zero, sum_singleton, Nat.zero_add, gaussBinom_zero_right]
-    change q ^ 0 = 1
-    simp
-  | succ r ihr =>
-    induction w with
-    | zero =>
-      simp only [Nat.zero_add, Nat.add_zero, range_one, sym_singleton, sum_singleton,
-        Sym.coe_replicate, Multiset.sum_replicate, nsmul_zero, pow_zero, gaussBinom_self]
-    | succ w ihw =>
-      rw [show w + 1 + 1 = w + 2 by omega, sym_range_split,
-        sum_union (sym_range_split_disjoint r w), sum_image, sum_image]
-      · have hshift (t : Sym ℕ (r + 1)) :
-            (t.map (· + 1) : Multiset ℕ).sum = (t : Multiset ℕ).sum + (r + 1) := by
-          change (Multiset.map (fun x => x + 1) (t : Multiset ℕ)).sum = _
-          rw [Multiset.sum_map_add]
-          change (Multiset.map id (t : Multiset ℕ)).sum +
-            (Multiset.map (Function.const ℕ 1) (t : Multiset ℕ)).sum = _
-          simp [Nat.add_comm]
-        simp only [Sym.coe_cons, Multiset.sum_cons, zero_add, hshift, pow_add, ← sum_mul]
-        rw [ihr, ihw, show r + 1 + (w + 1) = (r + w + 1) + 1 by omega,
-          gaussBinom_succ_succ]
-        rw [show r + (w + 1) = r + w + 1 by omega, show r + 1 + w = r + w + 1 by omega,
-          mul_comm]
-        rw [← pow_add]
-      · exact (Sym.map_injective (fun _ _ h => Nat.add_right_cancel h) _).injOn
-      · intro a _ b _ hab
-        exact (Sym.cons_inj_right 0 a b).mp hab
-
 /-! ### Shapes around a square of the column -/
 
 /-- Multiplicities of the parts `a, …, a + n` above the row, the parts below it in column `m`
@@ -539,7 +448,7 @@ private noncomputable def geomGF (n j b : ℕ) : ℚ⟦X⟧ :=
 
 private theorem weighted_shapes (n t j w a m : ℕ) :
     ∑ z ∈ shapes n t j w, (X : ℚ⟦X⟧) ^ (shapeParts n t j a m z).sum =
-      X ^ (a + t * m) * geomGF n (n + 1) a * gaussBinom X (t + w) t * geomGF n j 1 := by
+      X ^ (a + t * m) * geomGF n (n + 1) a * gaussBinom X (t + w) w * geomGF n j 1 := by
   have hw (c : Fin (n + 1) → ℕ) (v : Sym ℕ t) (e : Fin j → ℕ) :
       (X : ℚ⟦X⟧) ^ (shapeParts n t j a m (c, v, e)).sum =
         X ^ (a + t * m) * (∏ i : Fin (n + 1), X ^ ((a + (i : ℕ)) * c i)) *
@@ -547,7 +456,7 @@ private theorem weighted_shapes (n t j w a m : ℕ) :
     rw [Finset.prod_pow_eq_pow_sum, Finset.prod_pow_eq_pow_sum, shapeParts_sum]
     simp only [pow_add]
   simp only [shapes, Finset.sum_product, hw]
-  simp only [← Finset.mul_sum, ← Finset.sum_mul, sum_sym_range, geomGF]
+  simp only [← Finset.mul_sum, ← Finset.sum_mul, sum_sym_range_pow_sum_eq_gaussBinom, geomGF]
   rw [Finset.sum_prod_piFinset (Finset.range (n + 1))
       (fun i : Fin j => fun c => (X : ℚ⟦X⟧) ^ ((1 + (i : ℕ)) * c)),
     Finset.sum_prod_piFinset (Finset.range (n + 1))
@@ -660,7 +569,7 @@ private theorem qPochFin_add (c N : ℕ) :
 
 private theorem coeff_slice (n m k l : ℕ) (hm : 1 ≤ m) (hl : 1 ≤ l) (hlk : l ≤ k) :
     coeff n (X ^ (m + l - 1 + (k - l) * m) * geomGF n (n + 1) (m + l - 1) *
-        gaussBinom X (k - l + (l - 1)) (k - l) * geomGF n (m - 1) 1) =
+        gaussBinom X (k - l + (l - 1)) (l - 1) * geomGF n (m - 1) 1) =
       coeff n ((∏ i ∈ Finset.range (n + 1), (1 - (X : ℚ⟦X⟧) ^ (k + i)))⁻¹ *
         (X ^ (k * m - (l - 1) * (m - 1)) * (∏ i ∈ Finset.range (l - 1), (1 - X ^ (m + i))) *
           (qPochFin X (l - 1) * qPochFin X (k - l))⁻¹)) := by
@@ -711,7 +620,7 @@ private theorem coeff_slice (n m k l : ℕ) (hm : 1 ≤ m) (hl : 1 ≤ l) (hlk :
   let Ek : ℚ⟦X⟧ := ∏ i ∈ Finset.range (n + 1), (1 - X ^ (k + i))
   let Mp : ℚ⟦X⟧ := ∏ i ∈ Finset.range (l - 1), (1 - X ^ (m + i))
   let QQ : ℚ⟦X⟧ := qPochFin X (l - 1) * qPochFin X (k - l)
-  let G : ℚ⟦X⟧ := gaussBinom X (k - l + (l - 1)) (k - l)
+  let G : ℚ⟦X⟧ := gaussBinom X (k - l + (l - 1)) (l - 1)
   let D : ℚ⟦X⟧ := Ea * qPochFin X (m - 1) * QQ * Ek
   have hcE (b : ℕ) (hb : 1 ≤ b) :
       constantCoeff (∏ i ∈ Finset.range (n + 1), (1 - (X : ℚ⟦X⟧) ^ (b + i))) = 1 := by
@@ -730,10 +639,10 @@ private theorem coeff_slice (n m k l : ℕ) (hm : 1 ≤ m) (hl : 1 ≤ l) (hlk :
     apply PowerSeries.isUnit_iff_constantCoeff.mpr
     simp [D, QQ, Ea, Ek, map_mul, hcQ, hcE a (by omega), hcE k (by omega)]
   -- Both sides times `D` reduce to `(q;q)_n` below degree `n + 1`.
-  have hG : G * qPochFin X (k - l) * qPochFin X (l - 1) = qPochFin X (k - 1) := by
-    have h := gaussBinom_mul_qPochFin_mul_qPochFin (X : ℚ⟦X⟧) (k - l + (l - 1)) (k - l)
+  have hG : G * QQ = qPochFin X (k - 1) := by
+    have h := gaussBinom_mul_qPochFin_mul_qPochFin (X : ℚ⟦X⟧) (k - l + (l - 1)) (l - 1)
       (by omega)
-    rw [Nat.add_sub_cancel_left] at h
+    rw [Nat.add_sub_cancel, mul_assoc] at h
     exact h.trans (congrArg (qPochFin X) (by omega))
   have hkE : qPochFin X (k - 1) * Ek = qPochFin X (k - 1 + (n + 1)) := by
     rw [← qPochFin_add (k - 1) (n + 1)]
@@ -763,8 +672,8 @@ private theorem coeff_slice (n m k l : ℕ) (hm : 1 ≤ m) (hl : 1 ≤ l) (hlk :
   have hlhs : F (geomGF n (n + 1) a * G * geomGF n (m - 1) 1 * D) = F (qPochFin X n) := by
     have e : geomGF n (n + 1) a * G * geomGF n (m - 1) 1 * D =
         (Ea * geomGF n (n + 1) a) * (qPochFin X (m - 1) * geomGF n (m - 1) 1) *
-          ((G * qPochFin X (k - l) * qPochFin X (l - 1)) * Ek) := by
-      simp only [D, QQ]
+          (G * QQ * Ek) := by
+      unfold D
       ring
     rw [e, map_mul, map_mul, hgeom (n + 1) a (by omega), hsmall, hG, hkE,
       hstable _ (by omega), one_mul, one_mul]
@@ -779,7 +688,7 @@ private theorem coeff_slice (n m k l : ℕ) (hm : 1 ≤ m) (hl : 1 ≤ l) (hlk :
     simp only [← map_mul]
     rw [hlhs, hrhs]
   have e1 : X ^ (k * m - (l - 1) * (m - 1)) * geomGF n (n + 1) (m + l - 1) *
-      gaussBinom X (k - l + (l - 1)) (k - l) * geomGF n (m - 1) 1 =
+      gaussBinom X (k - l + (l - 1)) (l - 1) * geomGF n (m - 1) 1 =
       X ^ (k * m - (l - 1) * (m - 1)) * (geomGF n (n + 1) a * G * geomGF n (m - 1) 1) := by
     simp only [G, a]
     ring
