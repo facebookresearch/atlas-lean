@@ -10,12 +10,6 @@ $$
 
 An isomorphism from $(\mathcal L,\alpha)$ to $(\mathcal L',\alpha')$ over the same $T$ is an isomorphism $u\colon\mathcal L\to\mathcal L'$ with $e_T^*u\circ\alpha=\alpha'$. The choice of $\alpha$ is part of the data, not just the condition that $e_T^*\mathcal L$ be trivial.
 
-## Depends on
-
-- [Line Bundle](../../schemes-and-morphisms/projective-varieties-and-ample-line-systems/line-bundle.md)
-- [Pullback](../../schemes-and-morphisms/sheaves-of-modules-on-schemes/line-bundles/line-bundle-pullback/pullback.md), for the pullback of an invertible sheaf
-- `CategoryTheory.Limits.pullback` for the fibre product and `AlgebraicGeometry.Scheme.Modules.pullback` for the pullback functor on modules
-
 ## Sources
 
 - [Stacks Project, Tag 0D24, as rendered on 2026-12-20 (copy accessed 15:41 UTC)](https://stacks.math.columbia.edu/tag/0D24), §99.11, the definition between Lemmas 99.11.4 and 99.11.5, for schemes and isomorphisms over a fixed $T$.
