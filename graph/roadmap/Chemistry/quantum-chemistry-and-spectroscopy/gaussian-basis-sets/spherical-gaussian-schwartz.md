@@ -10,5 +10,5 @@ The equality holds at every point, including the arbitrary centre `A`.
 
 Source for the orbital's form, `N r^(n-1) exp (-ζ r²) Y_{ℓm}` with `n - 1 - ℓ = 2 j`: Cao et al.,
 *Quantum Chemistry in the Age of Quantum Computing*, Chem. Rev. 119 (2019), Appendix A,
-Eq. (88) of https://arxiv.org/abs/1812.09976v2, https://doi.org/10.1021/acs.chemrev.8b00803.
+Eq. (88).
 The Schwartz property is not taken from the source.

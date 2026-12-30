@@ -41,7 +41,7 @@ Sources: S. F. Boys, *Electronic wave functions. I. A general method of calculat
 stationary states of any molecular system*, [Proc. R. Soc. Lond. A **200** (1950),
 542–554](https://doi.org/10.1098/rspa.1950.0036);
 Y. Cao et al., *Quantum Chemistry in the Age of Quantum Computing*,
-[Appendix A, Eqs. (88)–(90)](https://arxiv.org/abs/1812.09976v2);
+Appendix A, Eqs. (88)–(90);
 T. Tamayo-Mendoza et al., *Automatic Differentiation in Quantum Chemistry with Applications
 to Fully Variational Hartree–Fock*,
 [section “Fully Variational Hartree–Fock”](https://doi.org/10.1021/acscentsci.7b00586).
