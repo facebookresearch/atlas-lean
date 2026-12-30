@@ -14,8 +14,7 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.Karp.MonotoneThreeSat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
-import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Computability.Complexity.SatVerifierTM
 import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 
@@ -1315,44 +1314,8 @@ open MonotoneThreeSat (MonotoneThreeSatInstance monotoneThreeSatDec)
 
 variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
 
-private theorem rawEq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a = g a) := (hf.pair hg).comp PolyRaw.natEq
-
-private theorem rawLt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a < g a) := (hf.pair hg).comp PolyRaw.natLt
-
-private theorem rawAnd {p q : α → Bool} (hp : PolyRaw p) (hq : PolyRaw q) :
-    PolyRaw fun a => p a && q a := PolyRaw.boolOp and hp hq
-
-private theorem rawOr {p q : α → Bool} (hp : PolyRaw p) (hq : PolyRaw q) :
-    PolyRaw fun a => p a || q a := PolyRaw.boolOp or hp hq
-
 private theorem rawXor {p q : α → Bool} (hp : PolyRaw p) (hq : PolyRaw q) :
     PolyRaw fun a => p a ^^ q a := PolyRaw.boolOp xor hp hq
-
-private theorem rawNot {p : α → Bool} (hp : PolyRaw p) : PolyRaw fun a => !p a :=
-  PolyRaw.boolOp (fun b _ => !b) hp hp
-
-private theorem rawFst {f : α → β × γ} (hf : PolyRaw f) : PolyRaw fun a => (f a).1 :=
-  hf.comp PolyRaw.fst
-
-private theorem rawSnd {f : α → β × γ} (hf : PolyRaw f) : PolyRaw fun a => (f a).2 :=
-  hf.comp PolyRaw.snd
-
-private theorem rawLength {l : α → List β} (hl : PolyRaw l) : PolyRaw fun a => (l a).length :=
-  hl.comp PolyRaw.length
-
-private theorem rawFilter {l : α → List β} {p : α → β → Bool} (hl : PolyRaw l)
-    (hp : PolyRaw fun q : α × β => p q.1 q.2) : PolyRaw fun a => (l a).filter (p a) :=
-  (PolyRaw.listFlatMap (f := fun a b => if p a b then [b] else []) hl
-    (hp.ite (PolyRaw.singleton PolyRaw.snd) PolyRaw.nil)).congr fun a => by
-      induction l a with
-      | nil => rfl
-      | cons b l ih => cases h : p a b <;> simp [h, ih]
-
-private theorem rawNoneOf {l : α → List β} {p : α → β → Bool} (hl : PolyRaw l)
-    (hp : PolyRaw fun q : α × β => p q.1 q.2) : PolyRaw fun a => noneOf (p a) (l a) :=
-  rawEq (rawLength (rawFilter hl hp)) (PolyRaw.const 0)
 
 private theorem rawProduct {l : α → List β} {m : α → List γ} (hl : PolyRaw l) (hm : PolyRaw m) :
     PolyRaw fun a => l a ×ˢ m a :=
@@ -1360,39 +1323,21 @@ private theorem rawProduct {l : α → List β} {m : α → List γ} (hl : PolyR
     (PolyRaw.listMap (f := fun q c => (q.2, c)) (PolyRaw.fst.comp hm)
       ((PolyRaw.fst.comp PolyRaw.snd).pair PolyRaw.snd))
 
-private theorem rawGetD (d : β) {l : α → List β} {i : α → ℕ} (hl : PolyRaw l) (hi : PolyRaw i) :
-    PolyRaw fun a => (l a).getD (i a) d := by
-  have hlast := PolyRaw.foldl (f := fun p : β × β => p.2) PolyRaw.snd Polynomial.X fun c l => by
-    rw [Polynomial.eval_X]
-    induction l generalizing c with
-    | nil => simp [PolyRaw.encode_pair]; omega
-    | cons b l ih =>
-      refine (ih b).trans ?_
-      simp [PolyRaw.encode_pair, PolyRaw.encode_cons]
-  refine (((PolyRaw.const d).pair ((hl.pair hi).comp PolyRaw.dropTakeOne)).comp hlast).congr
-    fun a => ?_
-  by_cases h : i a < (l a).length
-  · dsimp only
-    rw [List.drop_eq_getElem_cons h, List.getD_eq_getElem _ _ h]
-    rfl
-  · dsimp only
-    rw [List.drop_eq_nil_of_le (Nat.le_of_not_lt h), List.getD_eq_default _ _ (Nat.le_of_not_lt h)]
-    rfl
-
 private theorem rawMod {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
     PolyRaw fun a => f a % g a := (hf.pair hg).comp BinaryNatArith.natMod_raw
 
 -- Assembles a program from the combinators above.
 local macro "raw" : tactic => `(tactic| repeat' with_reducible first
-  | assumption | exact PolyRaw.const _ | apply rawFst | apply rawSnd | apply rawEq | apply rawLt
-  | apply rawAnd | apply rawOr | apply rawXor | apply rawNot | apply PolyRaw.ite
+  | assumption | exact PolyRaw.const _ | apply PolyRaw.fst_comp | apply PolyRaw.snd_comp
+  | apply PolyRaw.decide_eq | apply PolyRaw.decide_lt | apply PolyRaw.and_comp
+  | apply PolyRaw.or_comp | apply rawXor | apply PolyRaw.not_comp | apply PolyRaw.ite
   | apply PolyRaw.natAdd | apply PolyRaw.natSub | apply PolyRaw.natMul | apply PolyRaw.natDiv
-  | apply rawMod | apply rawLength | apply PolyRaw.pair)
+  | apply rawMod | apply PolyRaw.length_comp | apply PolyRaw.pair)
 
 private theorem rawLit {φ : α → CNF} {i : α → ℕ} (hφ : PolyRaw φ) (hi : PolyRaw i) :
     PolyRaw fun a => lit (φ a) (i a) := by
   unfold lit
-  exact rawGetD _ (rawGetD _ hφ (by raw)) (by raw)
+  exact (hφ.getD_comp (by raw) _).getD_comp (by raw) _
 
 private theorem rawConflict {φ : α → CNF} {i j : α → ℕ} (hφ : PolyRaw φ) (hi : PolyRaw i)
     (hj : PolyRaw j) : PolyRaw fun a => conflict (φ a) (i a) (j a) := by
@@ -1423,26 +1368,26 @@ private theorem rawSlot {φ : α → CNF} {i j : α → ℕ} (hφ : PolyRaw φ) 
 
 private theorem rawValid {φ : α → CNF} {v : α → Vtx} (hφ : PolyRaw φ) (hv : PolyRaw v) :
     PolyRaw fun a => valid (conflict (φ a)) (3 * (φ a).length) (v a) := by
-  have h := rawSame (rawSlot hφ (rawFst (rawSnd hv)) (rawSnd (rawSnd hv))) (rawSnd hv)
+  have h := rawSame (rawSlot hφ hv.snd_comp.fst_comp hv.snd_comp.snd_comp) hv.snd_comp
   unfold valid
   raw
 
 private theorem rawHubs {φ : α → CNF} {u v : α → Vtx} (hφ : PolyRaw φ) (hu : PolyRaw u)
     (hv : PolyRaw v) : PolyRaw fun a => hubs (conflict (φ a)) (u a) (v a) := by
-  have h := rawConflict hφ (rawFst (rawSnd hv)) (rawSnd (rawSnd hv))
+  have h := rawConflict hφ hv.snd_comp.fst_comp hv.snd_comp.snd_comp
   unfold hubs
   raw
 
 private theorem rawRims {φ : α → CNF} {u v : α → Vtx} (hφ : PolyRaw φ) (hu : PolyRaw u)
     (hv : PolyRaw v) :
     PolyRaw fun a => rims (conflict (φ a)) (3 * (φ a).length) (u a) (v a) := by
-  have h₁ := rawSame (rawSnd hv) (rawSnd hu)
-  have h₂ := rawSame (rawSnd hu) (rawSlot hφ (rawFst (rawSnd hv)) (rawSnd (rawSnd hv)))
-  have h₃ := rawSame (rawSnd hv) (rawSlot hφ (rawFst (rawSnd hu)) (rawSnd (rawSnd hu)))
-  have hr := rawRot (rawFst (rawSnd hu))
-  have h₄ := rawSame (rawSnd hv) (hr.pair hr)
-  have h₅ := rawSame (rawSnd hv) ((rawFst (rawSnd hu)).pair
-    (rawNext ((PolyRaw.const 3).natMul (rawLength hφ)) (rawSnd (rawSnd hu))))
+  have h₁ := rawSame hv.snd_comp hu.snd_comp
+  have h₂ := rawSame hu.snd_comp (rawSlot hφ hv.snd_comp.fst_comp hv.snd_comp.snd_comp)
+  have h₃ := rawSame hv.snd_comp (rawSlot hφ hu.snd_comp.fst_comp hu.snd_comp.snd_comp)
+  have hr := rawRot hu.snd_comp.fst_comp
+  have h₄ := rawSame hv.snd_comp (hr.pair hr)
+  have h₅ := rawSame hv.snd_comp (hu.snd_comp.fst_comp.pair
+    (rawNext ((PolyRaw.const 3).natMul hφ.length_comp) hu.snd_comp.snd_comp))
   unfold rims
   raw
 
@@ -1458,11 +1403,11 @@ private theorem rawEdge {φ : α → CNF} {u v : α → Vtx} (hφ : PolyRaw φ) 
 
 private theorem rawPair {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
     PolyRaw fun a => Nat.pair (f a) (g a) :=
-  ((rawLt hf hg).ite ((hg.natMul hg).natAdd hf) (((hf.natMul hf).natAdd hf).natAdd hg)).congr
+  ((hf.decide_lt hg).ite ((hg.natMul hg).natAdd hf) (((hf.natMul hf).natAdd hf).natAdd hg)).congr
     fun a => by simp [Nat.pair]
 
 private theorem rawNumber {v : α → Vtx} (hv : PolyRaw v) : PolyRaw fun a => number (v a) :=
-  rawPair (rawFst hv) (rawPair (rawFst (rawSnd hv)) (rawSnd (rawSnd hv)))
+  rawPair hv.fst_comp (rawPair hv.snd_comp.fst_comp hv.snd_comp.snd_comp)
 
 private theorem rawCells {φ : α → CNF} (hφ : PolyRaw φ) :
     PolyRaw fun a => cells (3 * (φ a).length) := by
@@ -1473,26 +1418,18 @@ private theorem rawCells {φ : α → CNF} (hφ : PolyRaw φ) :
   exact rawProduct (PolyRaw.const _) (rawProduct (hφ.comp hr) (hφ.comp hr))
 
 private theorem rawTarget {φ : α → CNF} (hφ : PolyRaw φ) : PolyRaw fun a => target (φ a) := by
-  have hN := ((PolyRaw.const 3).natMul (rawLength hφ)).natAdd (PolyRaw.const 3)
+  have hN := ((PolyRaw.const 3).natMul hφ.length_comp).natAdd (PolyRaw.const 3)
   refine (rawNumber ((PolyRaw.const 8).pair (hN.pair hN))).pair (PolyRaw.listMap
-    (f := fun _ (e : Vtx × Vtx) => (number e.1, number e.2)) (rawFilter
+    (f := fun _ (e : Vtx × Vtx) => (number e.1, number e.2)) (PolyRaw.filter_comp
       (p := fun a (e : Vtx × Vtx) => edge (conflict (φ a)) (3 * (φ a).length) e.1 e.2)
       (rawProduct (rawCells hφ) (rawCells hφ)) ?_) ?_)
-  · exact rawEdge (PolyRaw.fst.comp hφ) (rawFst PolyRaw.snd) (rawSnd PolyRaw.snd)
-  · exact (rawNumber (rawFst PolyRaw.snd)).pair (rawNumber (rawSnd PolyRaw.snd))
+  · exact rawEdge (PolyRaw.fst.comp hφ) PolyRaw.snd_fst PolyRaw.snd_snd
+  · exact (rawNumber PolyRaw.snd_fst).pair (rawNumber PolyRaw.snd_snd)
 
 private theorem rawToInstance : PolyRaw toInstance := by
-  have hc : PolyRaw fun q : MonotoneThreeSatInstance × CNFClause => q.2 := PolyRaw.snd
-  have hl : PolyRaw fun q : (MonotoneThreeSatInstance × CNFClause) × (ℕ × Bool) => q.2.2 :=
-    rawSnd PolyRaw.snd
   have hw : PolyRaw wellFormed := by
-    refine rawNoneOf (p := fun (i : MonotoneThreeSatInstance) (c : CNFClause) => _) PolyRaw.snd
-      (rawNot (rawAnd (rawAnd (rawEq (rawLength hc) (PolyRaw.const 3)) ?_) (rawOr ?_ ?_)))
-    · exact rawNoneOf (p := fun (q : MonotoneThreeSatInstance × CNFClause) (l : ℕ × Bool) =>
-        !decide (l.1 < q.1.1)) hc (rawNot (rawLt (rawFst PolyRaw.snd)
-          (rawFst (PolyRaw.fst.comp PolyRaw.fst))))
-    · exact rawNoneOf (p := fun _ (l : ℕ × Bool) => !l.2) hc (rawNot hl)
-    · exact rawNoneOf (p := fun _ (l : ℕ × Bool) => l.2) hc hl
+    unfold wellFormed noneOf
+    fun_prop
   exact hw.ite (rawTarget PolyRaw.snd) (PolyRaw.const _)
 
 /-- **SAT reduces to EDGE PARTITION INTO TRIANGLES for `K₄`-free graphs.** The reduction is
