@@ -58,142 +58,49 @@ private theorem chr_lam_coeff (j n : ℕ) (g : PowerSeries K) :
       (PowerSeries.mk fun m => PowerSeries.coeff (Fintype.card K * m + j) g) = _
   exact PowerSeries.coeff_mk _ _
 
-/-- The `q`-th power distributes over finite sums. -/
-private theorem chr_pow_card_sum {ι : Type*} (s : Finset ι) (g : ι → PowerSeries K) :
-    (∑ i ∈ s, g i) ^ Fintype.card K = ∑ i ∈ s, (g i) ^ Fintype.card K := by
-  rw [← FiniteField.PowerSeries.expand_card (K := K) (∑ i ∈ s, g i), map_sum]
-  exact Finset.sum_congr rfl fun i _ =>
-    FiniteField.PowerSeries.expand_card (K := K) (g i)
-
 /-- The `q ^ m`-th power distributes over finite sums. -/
 private theorem chr_pow_card_pow_sum {ι : Type*} (m : ℕ) (s : Finset ι)
     (g : ι → PowerSeries K) :
     (∑ i ∈ s, g i) ^ Fintype.card K ^ m
       = ∑ i ∈ s, (g i) ^ Fintype.card K ^ m := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have e : ∀ x : PowerSeries K,
-        x ^ Fintype.card K ^ (m + 1) = (x ^ Fintype.card K ^ m) ^ Fintype.card K := by
-      intro x
-      rw [pow_succ, pow_mul]
-    simp only [e]
-    rw [ih]
-    exact chr_pow_card_sum s _
+  simpa only [AlgHom.coe_pow, FiniteField.coe_frobeniusAlgHom, pow_iterate] using
+    map_sum (FiniteField.frobeniusAlgHom K (PowerSeries K) ^ m) g s
 
-omit [Field K] in
-/-- Divisibility criterion shared by N3 and N4: for `i, j < q` with
-`i ≤ q * n + j`, `q ∣ q * n + j - i` iff `i = j`. -/
-private theorem chr_dvd_iff {i j n : ℕ}
-    (hi : i < Fintype.card K) (hj : j < Fintype.card K)
-    (hle : i ≤ Fintype.card K * n + j) :
-    Fintype.card K ∣ Fintype.card K * n + j - i ↔ i = j := by
-  constructor
-  · intro h
-    obtain ⟨t, ht⟩ := h
-    have hqn : Fintype.card K * n + j = Fintype.card K * t + i := by omega
-    have hB : Fintype.card K * t < Fintype.card K * (n + 1) := by
-      have e1 : Fintype.card K * (n + 1)
-          = Fintype.card K * n + Fintype.card K := by
-        rw [mul_add, mul_one]
-      omega
-    have hA : Fintype.card K * n < Fintype.card K * (t + 1) := by
-      have e2 : Fintype.card K * (t + 1)
-          = Fintype.card K * t + Fintype.card K := by
-        rw [mul_add, mul_one]
-      omega
-    have htn : t = n := by
-      have h1 := Nat.lt_of_mul_lt_mul_left hB
-      have h2 := Nat.lt_of_mul_lt_mul_left hA
-      omega
-    subst htn
-    omega
-  · intro h
-    have heq : Fintype.card K * n + j - i = Fintype.card K * n := by omega
-    rw [heq]
-    exact dvd_mul_right _ _
+/-- For `i < q`, coefficient `n` of `X ^ i * g ^ q` is coefficient `n / q` of `g` if
+`n % q = i`, and `0` otherwise. -/
+private theorem chr_coeff_X_pow_mul_pow {i : ℕ} (hi : i < Fintype.card K) (n : ℕ)
+    (g : PowerSeries K) :
+    PowerSeries.coeff n (PowerSeries.X ^ i * g ^ Fintype.card K)
+      = if n % Fintype.card K = i then PowerSeries.coeff (n / Fintype.card K) g else 0 := by
+  have hn := Nat.div_add_mod n (Fintype.card K)
+  rw [← FiniteField.PowerSeries.expand_card (K := K) g, PowerSeries.coeff_X_pow_mul']
+  split_ifs with hle hmod hmod
+  · rw [show n - i = Fintype.card K * (n / Fintype.card K) by omega,
+      PowerSeries.coeff_expand_mul]
+  · refine PowerSeries.coeff_expand_of_not_dvd _ _ _ fun ⟨t, ht⟩ => hmod ?_
+    rw [show n = i + Fintype.card K * t by omega, Nat.add_mul_mod_self_left,
+      Nat.mod_eq_of_lt hi]
+  · exact absurd (Nat.mod_le n _) (hmod ▸ hle)
+  · rfl
 
 /-- `Λ_j (X ^ i * g ^ q)` is `g` if `i = j` and `0` otherwise. -/
 private theorem chr_lam_X_pow_mul_pow {i j : ℕ} (hq : 1 ≤ Fintype.card K)
     (hi : i < Fintype.card K) (hj : j < Fintype.card K) (g : PowerSeries K) :
     chr_lam (K := K) j (PowerSeries.X ^ i * g ^ Fintype.card K)
       = if i = j then g else 0 := by
-  have hq0 : 0 < Fintype.card K := by omega
-  rw [← FiniteField.PowerSeries.expand_card (K := K) g]
-  by_cases hij : i = j
-  · rw [ite_eq_left hij, hij]
-    apply PowerSeries.ext
-    intro n
-    rw [chr_lam_coeff, PowerSeries.coeff_X_pow_mul']
-    have hle : j ≤ Fintype.card K * n + j := Nat.le_add_left _ _
-    rw [ite_eq_left hle, PowerSeries.coeff_expand]
-    have hdiv : Fintype.card K ∣ Fintype.card K * n + j - j := by
-      have heq : Fintype.card K * n + j - j = Fintype.card K * n := by omega
-      rw [heq]
-      exact dvd_mul_right _ _
-    rw [ite_eq_left hdiv]
-    have hfin : (Fintype.card K * n + j - j) / Fintype.card K = n := by
-      have heq : Fintype.card K * n + j - j = Fintype.card K * n := by omega
-      rw [heq]
-      exact Nat.mul_div_cancel_left _ hq0
-    rw [hfin]
-  · rw [ite_eq_right hij]
-    apply PowerSeries.ext
-    intro n
-    rw [chr_lam_coeff, PowerSeries.coeff_X_pow_mul']
-    by_cases hle : i ≤ Fintype.card K * n + j
-    · have hneg : ¬ Fintype.card K ∣ Fintype.card K * n + j - i :=
-        fun hd => hij ((chr_dvd_iff hi hj hle).mp hd)
-      rw [ite_eq_left hle, PowerSeries.coeff_expand, ite_eq_right hneg]
-      simp
-    · rw [ite_eq_right hle]
-      simp
+  ext n
+  rw [chr_lam_coeff, chr_coeff_X_pow_mul_pow hi, Nat.mul_add_mod, Nat.mod_eq_of_lt hj,
+    Nat.mul_add_div hq, Nat.div_eq_of_lt hj, add_zero]
+  simp only [eq_comm (a := j), apply_ite (PowerSeries.coeff n), map_zero]
 
 /-- Every series decomposes as `g = ∑_{j < q} X ^ j * (Λ_j g) ^ q`. -/
 private theorem chr_decomp (hq : 1 ≤ Fintype.card K) (g : PowerSeries K) :
     g = ∑ j ∈ Finset.range (Fintype.card K),
       PowerSeries.X ^ j * (chr_lam (K := K) j g) ^ Fintype.card K := by
-  have hq0 : 0 < Fintype.card K := lt_of_lt_of_le Nat.zero_lt_one hq
-  have hmod : ∀ n : ℕ, n % Fintype.card K < Fintype.card K :=
-    fun n => Nat.mod_lt _ hq0
   ext n
-  rw [map_sum]
-  rw [Finset.sum_eq_single (n % Fintype.card K)]
-  · have hnm : Fintype.card K * (n / Fintype.card K) + n % Fintype.card K = n :=
-      Nat.div_add_mod n (Fintype.card K)
-    have hle : n % Fintype.card K ≤ n := Nat.mod_le _ _
-    rw [← FiniteField.PowerSeries.expand_card (K := K)
-      (chr_lam (K := K) (n % Fintype.card K) g)]
-    rw [PowerSeries.coeff_X_pow_mul', ite_eq_left hle, PowerSeries.coeff_expand]
-    have hdiv : Fintype.card K ∣ n - n % Fintype.card K :=
-      ⟨n / Fintype.card K, by omega⟩
-    rw [ite_eq_left hdiv, chr_lam_coeff]
-    have hq1 : (n - n % Fintype.card K) / Fintype.card K
-        = n / Fintype.card K := by
-      have heq : n - n % Fintype.card K
-          = Fintype.card K * (n / Fintype.card K) := by omega
-      rw [heq]
-      exact Nat.mul_div_cancel_left _ hq0
-    rw [hq1, hnm]
-  · intro b hb hne
-    have hbq : b < Fintype.card K := Finset.mem_range.mp hb
-    rw [← FiniteField.PowerSeries.expand_card (K := K)
-      (chr_lam (K := K) b g)]
-    rw [PowerSeries.coeff_X_pow_mul']
-    by_cases hle : b ≤ n
-    · have hneg : ¬ Fintype.card K ∣ n - b := by
-        intro hd
-        apply hne
-        obtain ⟨t, ht⟩ := hd
-        have hnb : n = Fintype.card K * t + b := by omega
-        have hcomp : n % Fintype.card K = b := by
-          rw [hnb, add_comm, Nat.add_mul_mod_self_left]
-          exact Nat.mod_eq_of_lt hbq
-        exact hcomp.symm
-      rw [ite_eq_left hle, PowerSeries.coeff_expand, ite_eq_right hneg]
-    · rw [ite_eq_right hle]
-  · intro hcon
-    exact absurd (Finset.mem_range.mpr (hmod n)) hcon
+  rw [map_sum, Finset.sum_congr rfl fun j hj =>
+    chr_coeff_X_pow_mul_pow (Finset.mem_range.mp hj) n _, Finset.sum_ite_eq,
+    ite_eq_left (Finset.mem_range.mpr (Nat.mod_lt n hq)), chr_lam_coeff, Nat.div_add_mod]
 
 /-- `Λ_j (a * b ^ q) = Λ_j a * b`: the Cartier property. -/
 private theorem chr_lam_mul_pow {j : ℕ} (hj : j < Fintype.card K)
@@ -255,6 +162,18 @@ private theorem chr_coe_lamP (hq : 1 ≤ Fintype.card K) (j : ℕ)
   rw [chr_lam_coeff, Polynomial.coeff_coe, Polynomial.coeff_coe,
     chr_lamP_coeff hq]
 
+/-- For `j < q` and `1 ≤ q`, `Λ_j` sends `∑_{l < m} c l * f ^ (q ^ (l + 1))` to
+`∑_{l < m} (Λ^P_j (c l)) * f ^ (q ^ l)`. -/
+private theorem chr_lam_sum {j : ℕ} (hj : j < Fintype.card K) (hq : 1 ≤ Fintype.card K)
+    (m : ℕ) (c : ℕ → Polynomial K) (f : PowerSeries K) :
+    chr_lam (K := K) j (∑ l ∈ Finset.range m, ((c l : Polynomial K) : PowerSeries K)
+        * f ^ Fintype.card K ^ (l + 1))
+      = ∑ l ∈ Finset.range m, ((chr_lamP (K := K) j (c l) : Polynomial K) : PowerSeries K)
+        * f ^ Fintype.card K ^ l := by
+  rw [map_sum]
+  exact Finset.sum_congr rfl fun l _ => by
+    rw [pow_succ, pow_mul, chr_lam_mul_pow hj hq, ← chr_coe_lamP hq]
+
 /-- Degree bound: if `c.natDegree ≤ q * N` then `(Λ^P_j c).natDegree ≤ N`. -/
 private theorem chr_natDegree_lamP_le (hq : 1 ≤ Fintype.card K) {j N : ℕ}
     (c : Polynomial K) (h : c.natDegree ≤ Fintype.card K * N) :
@@ -269,14 +188,6 @@ private theorem chr_natDegree_lamP_le (hq : 1 ≤ Fintype.card K) {j N : ℕ}
     ring
   rw [ht, e]
   omega
-
-/-- `Λ^P_j 0 = 0`. -/
-private theorem chr_lamP_zero (hq : 1 ≤ Fintype.card K) (j : ℕ) :
-    chr_lamP (K := K) j 0 = 0 := by
-  rw [Polynomial.ext_iff]
-  intro n
-  rw [chr_lamP_coeff hq]
-  simp
 
 /-- If `c ≠ 0` then `Λ^P_j c ≠ 0` for some `j < q`. -/
 private theorem chr_lamP_ne_zero (hq : 1 ≤ Fintype.card K) {c : Polynomial K}
@@ -388,6 +299,25 @@ private theorem chr_span_mono {F : Finset (PowerSeries K)}
   simp only [] at hle
   exact hle (Submodule.subset_span hmem)
 
+omit [Fintype K] in
+/-- If a finite set `T` of series has at most `m` elements and `v 0, …, v m` all lie in the
+`K[X]`-span of `T`, then `∑_{l ≤ m} e l • v l = 0` for some `e` with `e l ≠ 0` for some `l ≤ m`. -/
+private theorem chr_exists_relation {T : Finset (PowerSeries K)} {m : ℕ} (hT : T.card ≤ m)
+    (v : ℕ → PowerSeries K)
+    (hv : ∀ l ≤ m, v l ∈ Submodule.span (Polynomial K) (↑T : Set (PowerSeries K))) :
+    ∃ e : ℕ → Polynomial K, (∃ l ≤ m, e l ≠ 0)
+      ∧ ∑ l ∈ Finset.range (m + 1), e l • v l = 0 := by
+  by_contra hcon
+  have hind : LinearIndepOn (Polynomial K) v (Finset.range (m + 1) : Set ℕ) :=
+    linearIndepOn_finset_iff.mpr fun e he l hl => by_contra fun hne =>
+      hcon ⟨e, ⟨l, Nat.lt_succ_iff.mp (Finset.mem_range.mp hl), hne⟩, he⟩
+  have hcard := linearIndependent_le_span' _ hind (↑T : Set (PowerSeries K)) (by
+    rintro _ ⟨l, rfl⟩
+    exact hv l (Nat.lt_succ_iff.mp (Finset.mem_range.mp l.2)))
+  simp only [Finset.coe_sort_coe, Cardinal.mk_fintype, Fintype.card_coe, Finset.card_range,
+    Nat.cast_le] at hcard
+  omega
+
 /-- A series with finite `q`-kernel is algebraic over `K[X]`. -/
 private theorem chr_isAlgebraic_of_finite_kernel (hq : 1 ≤ Fintype.card K)
     {f : PowerSeries K}
@@ -422,66 +352,15 @@ private theorem chr_isAlgebraic_of_finite_kernel (hq : 1 ≤ Fintype.card K)
     apply PowerSeries.ext
     intro n
     simp only [chr_lam_coeff, PowerSeries.coeff_mk]
-  by_cases hv : LinearIndependent (Polynomial K)
-      (fun l : Fin (F.card + 1) => f ^ Fintype.card K ^ l.val)
-  · exfalso
-    have hrange : Set.range
-          (fun l : Fin (F.card + 1) => f ^ Fintype.card K ^ l.val)
-        ⊆ Submodule.span (Polynomial K)
-          (↑(F.image fun g => g ^ Fintype.card K ^ F.card)
-            : Set (PowerSeries K)) := by
-      rintro y ⟨l, rfl⟩
-      simp only []
-      exact chr_span_mono hq hfmem hstab (Nat.lt_succ_iff.mp l.2)
-    have hcard := linearIndependent_le_span' _ hv _ hrange
-    simp only [Cardinal.mk_fin, Finset.coe_sort_coe,
-      Fintype.card_coe] at hcard
-    have hle : (F.image fun g => g ^ Fintype.card K ^ F.card).card
-        ≤ F.card :=
-      Finset.card_image_le
-    have hlt : F.card + 1
-        ≤ (F.image fun g => g ^ Fintype.card K ^ F.card).card := by
-      exact_mod_cast hcard
-    omega
-  · rw [Fintype.not_linearIndependent_iff] at hv
-    obtain ⟨g, hg0, l₁, hg1⟩ := hv
-    set P : Polynomial (Polynomial K) :=
-      ∑ l : Fin (F.card + 1),
-        Polynomial.monomial (Fintype.card K ^ l.val) (g l) with hPdef
-    have hPne : P ≠ 0 := by
-      intro hcon
-      apply hg1
-      have hcoeff : P.coeff (Fintype.card K ^ l₁.val) = 0 := by
-        rw [hcon, Polynomial.coeff_zero]
-      have hsingle : (∑ l : Fin (F.card + 1),
-            (Polynomial.monomial (Fintype.card K ^ l.val) (g l)).coeff
-              (Fintype.card K ^ l₁.val))
-          = g l₁ := by
-        rw [Finset.sum_eq_single l₁]
-        · rw [Polynomial.coeff_monomial_apply, ite_eq_left rfl]
-        · intro l _ hne
-          have hneg : ¬ Fintype.card K ^ l.val
-              = Fintype.card K ^ l₁.val := by
-            intro hcon2
-            apply hne
-            exact Fin.ext (Nat.pow_right_injective hq2 hcon2)
-          rw [Polynomial.coeff_monomial_apply, ite_eq_right hneg]
-        · intro hcon2
-          exact absurd (Finset.mem_univ l₁) hcon2
-      rw [hPdef, Polynomial.finsetSum_coeff, hsingle] at hcoeff
-      exact hcoeff
-    have hP0 : Polynomial.aeval f P = 0 := by
-      have hsum : (∑ l : Fin (F.card + 1), Polynomial.aeval f
-            (Polynomial.monomial (Fintype.card K ^ l.val) (g l)))
-          = ∑ i, g i • (fun l : Fin (F.card + 1)
-            => f ^ Fintype.card K ^ l.val) i := by
-        apply Finset.sum_congr rfl
-        intro l _
-        simp only []
-        rw [Polynomial.aeval_monomial, Algebra.smul_def]
-      rw [hPdef, map_sum]
-      exact hsum.trans hg0
-    exact ⟨P, hPne, hP0⟩
+  obtain ⟨e, ⟨l₁, hl₁, hne⟩, hrel⟩ := chr_exists_relation Finset.card_image_le
+    (fun l => f ^ Fintype.card K ^ l) fun l hl => chr_span_mono hq hfmem hstab hl
+  refine ⟨∑ l ∈ Finset.range (F.card + 1),
+    Polynomial.monomial (Fintype.card K ^ l) (e l), fun hcon => hne ?_, ?_⟩
+  · have hcoeff := congrArg (fun P => P.coeff (Fintype.card K ^ l₁)) hcon
+    simpa only [Polynomial.finsetSum_coeff, Polynomial.coeff_monomial_apply,
+      (Nat.pow_right_injective hq2).eq_iff, Finset.sum_ite_eq', Finset.mem_range,
+      Nat.lt_succ_iff.mpr hl₁, ite_true, Polynomial.coeff_zero] using hcoeff
+  · simpa only [map_sum, Polynomial.aeval_monomial, ← Algebra.smul_def] using hrel
 
 /-- Ore relation: algebraicity gives
 `Σ_{l ∈ range (m+1)} (c l) * f ^ (q ^ l) = 0` with some `c l ≠ 0`. -/
@@ -499,210 +378,39 @@ private theorem chr_ore {f : PowerSeries K}
   have hgmem : g ∈ Algebra.adjoin (Polynomial K) ({g} : Set (PowerSeries K)) := by
     simp
   obtain ⟨T, hT⟩ := hint.fg_adjoin_singleton
-  have hmem : ∀ l : Fin (T.card + 1),
-      g ^ Fintype.card K ^ l.val ∈ Submodule.span (Polynomial K)
-        (↑T : Set (PowerSeries K)) := by
-    intro l
-    rw [hT]
-    exact Subalgebra.pow_mem _ hgmem _
-  by_cases hv : LinearIndependent (Polynomial K)
-      (fun l : Fin (T.card + 1) => g ^ Fintype.card K ^ l.val)
-  · exfalso
-    have hrange : Set.range
-          (fun l : Fin (T.card + 1) => g ^ Fintype.card K ^ l.val)
-        ⊆ Submodule.span (Polynomial K) (↑T : Set (PowerSeries K)) := by
-      rintro y_ ⟨l, rfl⟩
-      simp only []
-      exact hmem l
-    have hcard := linearIndependent_le_span' _ hv _ hrange
-    simp only [Cardinal.mk_fin, Finset.coe_sort_coe,
-      Fintype.card_coe] at hcard
-    have hlt : T.card + 1 ≤ T.card := by exact_mod_cast hcard
-    omega
-  · rw [Fintype.not_linearIndependent_iff] at hv
-    obtain ⟨e, he0, l₁, he1⟩ := hv
-    set c : ℕ → Polynomial K := fun l =>
-      if h : l < T.card + 1 then e ⟨l, h⟩ * y ^ Fintype.card K ^ l else 0
-      with hcdef
-    have hterm : ∀ l (h : l < T.card + 1),
-        ((c l : Polynomial K) : PowerSeries K) * f ^ Fintype.card K ^ l
-        = e ⟨l, h⟩ • g ^ Fintype.card K ^ l := by
-      intro l h
-      have hc : c l = e ⟨l, h⟩ * y ^ Fintype.card K ^ l := dite_eq_left h
-      rw [hc, Polynomial.coe_mul, Polynomial.coe_pow, mul_assoc, ← mul_pow, hg,
-        Algebra.smul_def, chr_algebraMap]
-    have hbridge : (∑ l ∈ Finset.range (T.card + 1),
-          ((c l : Polynomial K) : PowerSeries K) * f ^ Fintype.card K ^ l)
-        = ∑ i ∈ Finset.range (T.card + 1),
-          (if h : i < T.card + 1 then e ⟨i, h⟩ • g ^ Fintype.card K ^ i
-            else 0) := by
-      apply Finset.sum_congr rfl
-      intro l hl
-      have hlm : l < T.card + 1 := Finset.mem_range.mp hl
-      rw [dite_eq_left hlm]
-      exact hterm l hlm
-    have hfin0 : (∑ i ∈ Finset.range (T.card + 1),
-          (if h : i < T.card + 1 then e ⟨i, h⟩ • g ^ Fintype.card K ^ i
-            else 0)) = 0 :=
-      (Finset.sum_fin_eq_sum_range _).symm.trans he0
-    have hrel : (∑ l ∈ Finset.range (T.card + 1),
-          ((c l : Polynomial K) : PowerSeries K) * f ^ Fintype.card K ^ l)
-        = 0 := by
-      rw [hbridge]
-      exact hfin0
-    have hcne : c l₁.val ≠ 0 := by
-      have h1 : c l₁.val
-          = e ⟨l₁.val, l₁.2⟩ * y ^ Fintype.card K ^ l₁.val := dite_eq_left l₁.2
-      rw [h1]
-      apply mul_ne_zero _ (pow_ne_zero _ hy0)
-      exact he1
-    exact ⟨T.card, c, ⟨l₁.val, Nat.lt_succ_iff.mp l₁.2, hcne⟩, hrel⟩
+  obtain ⟨e, ⟨l₁, hl₁, hne⟩, hrel⟩ := chr_exists_relation le_rfl
+    (fun l => g ^ Fintype.card K ^ l) fun l _ => by
+      rw [hT]
+      exact Subalgebra.pow_mem _ hgmem _
+  refine ⟨T.card, fun l => e l * y ^ Fintype.card K ^ l,
+    ⟨l₁, hl₁, mul_ne_zero hne (pow_ne_zero _ hy0)⟩,
+    (Finset.sum_congr rfl fun l _ => ?_).trans hrel⟩
+  rw [Polynomial.coe_mul, Polynomial.coe_pow, mul_assoc, ← mul_pow, hg,
+    Algebra.smul_def, chr_algebraMap]
 
-/-- Shift step: from a relation vanishing below `l₀ + 1` with `c (l₀ + 1) ≠ 0`,
-produce one vanishing below `l₀` with nonzero `l₀`-coefficient. -/
-private theorem chr_ore_zero_aux (hq : 1 ≤ Fintype.card K) (m : ℕ)
-    (f : PowerSeries K) (l₀ : ℕ) :
-    ∀ (_hl₀m : l₀ ≤ m) (c : ℕ → Polynomial K),
-      (∀ l < l₀, c l = 0) → c l₀ ≠ 0 →
-      (∑ l ∈ Finset.range (m + 1), ((c l : Polynomial K) : PowerSeries K)
-        * f ^ Fintype.card K ^ l = 0) →
-      ∃ c' : ℕ → Polynomial K, c' 0 ≠ 0 ∧
-        (∑ l ∈ Finset.range (m + 1), ((c' l : Polynomial K) : PowerSeries K)
-          * f ^ Fintype.card K ^ l = 0) := by
-  induction l₀ with
-  | zero => intro _ c _ hc0 hrel; exact ⟨c, hc0, hrel⟩
-  | succ l₀ ih =>
-    intro _hl₀m c hvan hc0 hrel
-    have hlm : l₀ < m := by omega
-    have hc0' : c 0 = 0 := hvan 0 (Nat.zero_lt_succ _)
-    have hrel1 : ∑ l ∈ Finset.range m,
-          ((c (l + 1) : Polynomial K) : PowerSeries K)
-          * f ^ Fintype.card K ^ (l + 1) = 0 := by
-      have h := hrel
-      rw [Finset.sum_range_succ'] at h
-      rw [hc0', Polynomial.coe_zero, zero_mul, add_zero] at h
-      exact h
-    set G : ℕ → PowerSeries K := fun j =>
-      ∑ l ∈ Finset.range m, ((chr_lamP (K := K) j (c (l + 1)) : Polynomial K)
-        : PowerSeries K) * f ^ Fintype.card K ^ l with hGdef
-    have hexpand : ∀ l ∈ Finset.range m,
-        ((c (l + 1) : Polynomial K) : PowerSeries K)
-          * f ^ Fintype.card K ^ (l + 1)
-        = ∑ j ∈ Finset.range (Fintype.card K), PowerSeries.X ^ j *
-          ((((chr_lamP (K := K) j (c (l + 1)) : Polynomial K)
-            : PowerSeries K)) * f ^ Fintype.card K ^ l)
-          ^ Fintype.card K := by
-      intro l _
-      have hdecomp := chr_decomp hq
-        (((c (l + 1) : Polynomial K)) : PowerSeries K)
-      have hpow : f ^ Fintype.card K ^ (l + 1)
-          = (f ^ Fintype.card K ^ l) ^ Fintype.card K := by
-        have e : Fintype.card K ^ (l + 1)
-            = Fintype.card K ^ l * Fintype.card K := pow_succ _ _
-        rw [e, ← pow_mul]
-      rw [hpow]
-      conv_lhs => rw [hdecomp, Finset.sum_mul]
-      apply Finset.sum_congr rfl
-      intro j _
-      rw [mul_assoc, ← mul_pow, ← chr_coe_lamP hq]
-    have hGj : ∀ j, PowerSeries.X ^ j * (G j) ^ Fintype.card K
-        = ∑ l ∈ Finset.range m, PowerSeries.X ^ j *
-          ((((chr_lamP (K := K) j (c (l + 1)) : Polynomial K)
-            : PowerSeries K)) * f ^ Fintype.card K ^ l)
-          ^ Fintype.card K := by
-      intro j
-      rw [hGdef]
-      simp only []
-      rw [chr_pow_card_sum, Finset.mul_sum]
-    have hsum : (∑ l ∈ Finset.range m,
-          ((c (l + 1) : Polynomial K) : PowerSeries K)
-          * f ^ Fintype.card K ^ (l + 1))
-        = ∑ j ∈ Finset.range (Fintype.card K),
-          PowerSeries.X ^ j * (G j) ^ Fintype.card K := by
-      calc _ = ∑ l ∈ Finset.range m, ∑ j ∈ Finset.range (Fintype.card K),
-            PowerSeries.X ^ j *
-            ((((chr_lamP (K := K) j (c (l + 1)) : Polynomial K)
-              : PowerSeries K)) * f ^ Fintype.card K ^ l)
-            ^ Fintype.card K :=
-            Finset.sum_congr rfl (fun l hl => hexpand l hl)
-        _ = ∑ j ∈ Finset.range (Fintype.card K), ∑ l ∈ Finset.range m,
-            PowerSeries.X ^ j *
-            ((((chr_lamP (K := K) j (c (l + 1)) : Polynomial K)
-              : PowerSeries K)) * f ^ Fintype.card K ^ l)
-            ^ Fintype.card K := Finset.sum_comm
-        _ = _ := Finset.sum_congr rfl (fun j _ => (hGj j).symm)
-    have hkey : ∑ j ∈ Finset.range (Fintype.card K),
-        PowerSeries.X ^ j * (G j) ^ Fintype.card K = 0 :=
-      hsum.symm.trans hrel1
-    have hG0 : ∀ i, i < Fintype.card K → G i = 0 := by
-      intro i hi
-      have h := congrArg (chr_lam (K := K) i) hkey
-      have hterm : ∀ j ∈ Finset.range (Fintype.card K),
-          chr_lam (K := K) i (PowerSeries.X ^ j * (G j) ^ Fintype.card K)
-          = if j = i then G j else 0 := by
-        intro j hj
-        exact chr_lam_X_pow_mul_pow hq (Finset.mem_range.mp hj) hi _
-      have h2 : (∑ j ∈ Finset.range (Fintype.card K),
-            chr_lam (K := K) i
-              (PowerSeries.X ^ j * (G j) ^ Fintype.card K))
-          = G i := by
-        rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq',
-          ite_eq_left (Finset.mem_range.mpr hi)]
-      rw [map_sum, h2, map_zero] at h
-      exact h
-    obtain ⟨j, hjq, hjne⟩ := chr_lamP_ne_zero hq hc0
-    set c' : ℕ → Polynomial K := fun l =>
-      if l < m then chr_lamP (K := K) j (c (l + 1)) else 0 with hc'def
-    have hvan' : ∀ l < l₀, c' l = 0 := by
-      intro l hl
-      have hlm2 : l < m := by omega
-      have hcl : c (l + 1) = 0 := hvan (l + 1) (by omega)
-      have hcc : c' l = chr_lamP (K := K) j (c (l + 1)) := dite_eq_left hlm2
-      rw [hcc, hcl, chr_lamP_zero hq]
-    have hc0'' : c' l₀ ≠ 0 := by
-      have hcc : c' l₀ = chr_lamP (K := K) j (c (l₀ + 1)) := dite_eq_left hlm
-      rw [hcc]
-      exact hjne
-    have hrel' : ∑ l ∈ Finset.range (m + 1),
-          ((c' l : Polynomial K) : PowerSeries K)
-          * f ^ Fintype.card K ^ l = 0 := by
-      have hFm : ((c' m : Polynomial K) : PowerSeries K)
-          * f ^ Fintype.card K ^ m = 0 := by
-        have hm0 : c' m = 0 := dite_eq_right (lt_irrefl m)
-        rw [hm0, Polynomial.coe_zero, zero_mul]
-      have hFl : ∀ l ∈ Finset.range m,
-          ((c' l : Polynomial K) : PowerSeries K) * f ^ Fintype.card K ^ l
-          = ((chr_lamP (K := K) j (c (l + 1)) : Polynomial K)
-            : PowerSeries K) * f ^ Fintype.card K ^ l := by
-        intro l hl
-        have hlm2 : l < m := Finset.mem_range.mp hl
-        have hcc : c' l = chr_lamP (K := K) j (c (l + 1)) := dite_eq_left hlm2
-        rw [hcc]
-      rw [Finset.sum_range_succ]
-      rw [Finset.sum_congr rfl hFl, hFm, add_zero]
-      exact hG0 j hjq
-    exact ih (by omega) c' hvan' hc0'' hrel'
-
-/-- From an Ore relation, one with nonzero constant coefficient. -/
-private theorem chr_ore_zero (hq : 1 ≤ Fintype.card K) (m : ℕ)
-    (f : PowerSeries K) (c : ℕ → Polynomial K)
-    (hne : ∃ l ≤ m, c l ≠ 0)
+/-- For `1 ≤ q`, a relation `∑_{l ≤ m} (c l) * f ^ (q ^ l) = 0` with `c l ≠ 0` for some
+`l ≤ m` yields a relation `∑_{l ≤ m'} (c' l) * f ^ (q ^ l) = 0`, for some `m'`, with
+`c' 0 ≠ 0`. -/
+private theorem chr_ore_zero (hq : 1 ≤ Fintype.card K) (f : PowerSeries K) (m : ℕ)
+    (c : ℕ → Polynomial K) (hne : ∃ l ≤ m, c l ≠ 0)
     (hrel : ∑ l ∈ Finset.range (m + 1), ((c l : Polynomial K) : PowerSeries K)
       * f ^ Fintype.card K ^ l = 0) :
-    ∃ c' : ℕ → Polynomial K, c' 0 ≠ 0 ∧
-      (∑ l ∈ Finset.range (m + 1), ((c' l : Polynomial K) : PowerSeries K)
-        * f ^ Fintype.card K ^ l = 0) := by
-  classical
-  obtain ⟨l₁, hl₁m, hl₁ne⟩ := hne
-  have hex : ∃ l, c l ≠ 0 := ⟨l₁, hl₁ne⟩
-  set l₀ := Nat.find hex with hl₀def
-  have hmin : c l₀ ≠ 0 := Nat.find_spec hex
-  have hfind_le : l₀ ≤ m := (Nat.find_min' hex hl₁ne).trans hl₁m
-  have hvan : ∀ l < l₀, c l = 0 := by
-    intro l hl
-    have hneg := Nat.find_min hex hl
-    simpa using hneg
-  exact chr_ore_zero_aux hq m f l₀ hfind_le c hvan hmin hrel
+    ∃ m' : ℕ, ∃ c' : ℕ → Polynomial K, c' 0 ≠ 0 ∧
+      ∑ l ∈ Finset.range (m' + 1), ((c' l : Polynomial K) : PowerSeries K)
+        * f ^ Fintype.card K ^ l = 0 := by
+  induction m generalizing c with
+  | zero =>
+    obtain ⟨l, hl, hne⟩ := hne
+    exact ⟨0, c, Nat.le_zero.mp hl ▸ hne, hrel⟩
+  | succ m ih =>
+    by_cases hc0 : c 0 = 0
+    · obtain ⟨_ | l, hl, hne⟩ := hne
+      · exact absurd hc0 hne
+      obtain ⟨j, hj, hjne⟩ := chr_lamP_ne_zero hq hne
+      rw [Finset.sum_range_succ', hc0, Polynomial.coe_zero, zero_mul, add_zero] at hrel
+      refine ih (fun l => chr_lamP (K := K) j (c (l + 1))) ⟨l, by omega, hjne⟩ ?_
+      rw [← chr_lam_sum hj hq (m + 1) (fun l => c (l + 1)) f, hrel, map_zero]
+    · exact ⟨m + 1, c, hc0, hrel⟩
 
 /-- The finite set `H` of series controlled by degree-`N` coefficients. -/
 private def chr_H (N m : ℕ) (c : ℕ → Polynomial K) (f : PowerSeries K) :
@@ -765,15 +473,7 @@ private theorem chr_H_finite (N m : ℕ) (c : ℕ → Polynomial K)
       intro l hl
       have hll : t h₁ l = t h₂ l := htl l (Finset.mem_range.mp hl)
       rw [hll]
-    have hc0ps : ((c 0 : Polynomial K) : PowerSeries K) ≠ 0 :=
-      fun h => hc0 (Polynomial.coe_eq_zero_iff.mp h)
-    have hval : (h₁ : PowerSeries K) = h₂ := by
-      have hsub : ((c 0 : Polynomial K) : PowerSeries K) * (h₁ - h₂) = 0 := by
-        rw [mul_sub, heq2, sub_self]
-      rcases mul_eq_zero.mp hsub with h | h
-      · exact absurd h hc0ps
-      · exact sub_eq_zero.mp h
-    exact Subtype.ext hval
+    exact Subtype.ext (mul_left_cancel₀ (mt Polynomial.coe_eq_zero_iff.mp hc0) heq2)
   exact Finite.of_injective _ hinj
 
 /-- `H` is stable under every `Λ_j`, `j < q`. -/
@@ -785,166 +485,46 @@ private theorem chr_H_lam_mem (hq2 : 2 ≤ Fintype.card K) (N m : ℕ)
     {h : PowerSeries K} (hh : h ∈ chr_H N m c f)
     {j : ℕ} (hj : j < Fintype.card K) :
     chr_lam (K := K) j h ∈ chr_H N m c f := by
-  classical
   obtain ⟨t, ht_deg, ht_eq⟩ := hh
   have hq1 : 1 ≤ Fintype.card K := by omega
   obtain ⟨u, hu⟩ : ∃ u, Fintype.card K = u + 2 := ⟨Fintype.card K - 2, by omega⟩
-  have hsub1 : Fintype.card K - 1 = u + 1 := by omega
-  have hsub2 : Fintype.card K - 2 = u := by omega
-  have hF0 : f ^ Fintype.card K ^ 0 = f := by simp
-  have hmem0 : ((c 0 : Polynomial K) : PowerSeries K) * h
-      = (∑ l ∈ Finset.range m, ((t (l + 1) : Polynomial K) : PowerSeries K)
-          * f ^ Fintype.card K ^ (l + 1))
-        + ((t 0 : Polynomial K) : PowerSeries K) * f := by
-    have h2 := ht_eq
-    rwa [Finset.sum_range_succ', hF0] at h2
-  have hrel0 : (∑ l ∈ Finset.range m, ((c (l + 1) : Polynomial K) : PowerSeries K)
-          * f ^ Fintype.card K ^ (l + 1))
-        + ((c 0 : Polynomial K) : PowerSeries K) * f = 0 := by
-    have h2 := hrel
-    rwa [Finset.sum_range_succ', hF0] at h2
-  have hS1 : (∑ l ∈ Finset.range m, ((t (l + 1) : Polynomial K) : PowerSeries K)
-        * f ^ Fintype.card K ^ (l + 1))
-      = ((c 0 : Polynomial K) : PowerSeries K) * h
-        - ((t 0 : Polynomial K) : PowerSeries K) * f :=
-    (sub_eq_iff_eq_add.mpr hmem0).symm
-  have hS2 : (∑ l ∈ Finset.range m, ((c (l + 1) : Polynomial K) : PowerSeries K)
-        * f ^ Fintype.card K ^ (l + 1))
-      = -(((c 0 : Polynomial K) : PowerSeries K) * f) :=
-    eq_neg_of_add_eq_zero_left hrel0
-  have hpow : ∀ l : ℕ, f ^ Fintype.card K ^ (l + 1)
-      = (f ^ Fintype.card K ^ l) ^ Fintype.card K := by
-    intro l
-    rw [pow_succ, pow_mul]
-  have hterm : ∀ l : ℕ,
-      ((c 0 ^ (Fintype.card K - 1) * t (l + 1)
-        - c 0 ^ (Fintype.card K - 2) * t 0 * c (l + 1) : Polynomial K)
-        : PowerSeries K) * f ^ Fintype.card K ^ (l + 1)
-      = ((c 0 : Polynomial K) : PowerSeries K) ^ (Fintype.card K - 1)
-          * (((t (l + 1) : Polynomial K) : PowerSeries K)
-            * f ^ Fintype.card K ^ (l + 1))
-        - ((c 0 : Polynomial K) : PowerSeries K) ^ (Fintype.card K - 2)
-          * ((t 0 : Polynomial K) : PowerSeries K)
-          * (((c (l + 1) : Polynomial K) : PowerSeries K)
-            * f ^ Fintype.card K ^ (l + 1)) := by
-    intro l
-    push_cast
+  set d : ℕ → Polynomial K := fun l => c 0 ^ (u + 1) * t l - c 0 ^ u * t 0 * c l with hd
+  have hkey : h * ((c 0 : Polynomial K) : PowerSeries K) ^ Fintype.card K
+      = ∑ l ∈ Finset.range m, ((d (l + 1) : Polynomial K) : PowerSeries K)
+        * f ^ Fintype.card K ^ (l + 1) := by
+    have hd0 : d 0 = 0 := by simp only [hd]; ring
+    have hsum : ∑ l ∈ Finset.range (m + 1), ((d l : Polynomial K) : PowerSeries K)
+          * f ^ Fintype.card K ^ l
+        = ((c 0 : Polynomial K) : PowerSeries K) ^ (u + 1)
+            * (((c 0 : Polynomial K) : PowerSeries K) * h)
+          - ((c 0 : Polynomial K) : PowerSeries K) ^ u
+            * ((t 0 : Polynomial K) : PowerSeries K) * 0 := by
+      rw [ht_eq, ← hrel, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun l _ => ?_
+      simp only [hd]
+      push_cast
+      ring
+    rw [Finset.sum_range_succ', hd0, Polynomial.coe_zero, zero_mul, add_zero] at hsum
+    rw [hsum, hu]
     ring
-  have hsum : (∑ l ∈ Finset.range m,
-        ((c 0 ^ (Fintype.card K - 1) * t (l + 1)
-          - c 0 ^ (Fintype.card K - 2) * t 0 * c (l + 1) : Polynomial K)
-          : PowerSeries K) * f ^ Fintype.card K ^ (l + 1))
-      = ((c 0 : Polynomial K) : PowerSeries K) ^ (Fintype.card K - 1)
-        * (∑ l ∈ Finset.range m, ((t (l + 1) : Polynomial K) : PowerSeries K)
-          * f ^ Fintype.card K ^ (l + 1))
-        - ((c 0 : Polynomial K) : PowerSeries K) ^ (Fintype.card K - 2)
-        * ((t 0 : Polynomial K) : PowerSeries K)
-        * (∑ l ∈ Finset.range m, ((c (l + 1) : Polynomial K) : PowerSeries K)
-          * f ^ Fintype.card K ^ (l + 1)) := by
-    simp_rw [hterm, Finset.sum_sub_distrib, ← Finset.mul_sum]
-  have hC0q : ((c 0 : Polynomial K) : PowerSeries K) ^ Fintype.card K
-      = ((c 0 : Polynomial K) : PowerSeries K) ^ u
-        * ((c 0 : Polynomial K) : PowerSeries K)
-        * ((c 0 : Polynomial K) : PowerSeries K) := by
-    rw [hu, pow_add]
-    ring
-  have hC0qm1 : ((c 0 : Polynomial K) : PowerSeries K) ^ (Fintype.card K - 1)
-      = ((c 0 : Polynomial K) : PowerSeries K) ^ u
-        * ((c 0 : Polynomial K) : PowerSeries K) := by
-    rw [hsub1, pow_succ]
-  have hkey : ((c 0 : Polynomial K) : PowerSeries K) ^ Fintype.card K * h
-      = ∑ l ∈ Finset.range m,
-        ((c 0 ^ (Fintype.card K - 1) * t (l + 1)
-          - c 0 ^ (Fintype.card K - 2) * t 0 * c (l + 1) : Polynomial K)
-          : PowerSeries K) * f ^ Fintype.card K ^ (l + 1) := by
-    rw [hsum, hS1, hS2, hC0q, hC0qm1, hsub2]
-    ring
-  have hLamL : chr_lam (K := K) j
-        (((c 0 : Polynomial K) : PowerSeries K) ^ Fintype.card K * h)
-      = chr_lam (K := K) j h * ((c 0 : Polynomial K) : PowerSeries K) := by
-    rw [mul_comm (((c 0 : Polynomial K) : PowerSeries K) ^ Fintype.card K) h]
-    exact chr_lam_mul_pow hj hq1 h ((c 0 : Polynomial K) : PowerSeries K)
-  have htermL : ∀ l : ℕ, chr_lam (K := K) j
-        (((c 0 ^ (Fintype.card K - 1) * t (l + 1)
-          - c 0 ^ (Fintype.card K - 2) * t 0 * c (l + 1) : Polynomial K)
-          : PowerSeries K) * f ^ Fintype.card K ^ (l + 1))
-      = ((chr_lamP (K := K) j (c 0 ^ (Fintype.card K - 1) * t (l + 1)
-          - c 0 ^ (Fintype.card K - 2) * t 0 * c (l + 1)) : Polynomial K)
-          : PowerSeries K) * f ^ Fintype.card K ^ l := by
-    intro l
-    rw [hpow l, chr_lam_mul_pow hj hq1, ← chr_coe_lamP hq1]
-  have hfinal : chr_lam (K := K) j h * ((c 0 : Polynomial K) : PowerSeries K)
-      = ∑ l ∈ Finset.range m,
-        ((chr_lamP (K := K) j (c 0 ^ (Fintype.card K - 1) * t (l + 1)
-          - c 0 ^ (Fintype.card K - 2) * t 0 * c (l + 1)) : Polynomial K)
-          : PowerSeries K) * f ^ Fintype.card K ^ l := by
-    have hLam := congrArg (chr_lam (K := K) j) hkey
-    rw [map_sum, hLamL] at hLam
-    exact hLam.trans (Finset.sum_congr rfl (fun l _ => htermL l))
-  have hdeg : ∀ k ≤ m, (c 0 ^ (Fintype.card K - 1) * t k
-      - c 0 ^ (Fintype.card K - 2) * t 0 * c k).natDegree
-      ≤ Fintype.card K * N := by
+  have hdeg : ∀ k ≤ m, (d k).natDegree ≤ Fintype.card K * N := by
     intro k hkm
-    have hc0N : (c 0).natDegree ≤ N :=
-      hN 0 (Finset.mem_range.mpr (Nat.zero_lt_succ m))
-    have hckN : (c k).natDegree ≤ N :=
-      hN k (Finset.mem_range.mpr (by omega))
-    have hpow1 : (c 0 ^ (Fintype.card K - 1)).natDegree
-        ≤ (Fintype.card K - 1) * N :=
-      le_trans Polynomial.natDegree_pow_le (Nat.mul_le_mul le_rfl hc0N)
-    have hpow2 : (c 0 ^ (Fintype.card K - 2)).natDegree
-        ≤ (Fintype.card K - 2) * N :=
-      le_trans Polynomial.natDegree_pow_le (Nat.mul_le_mul le_rfl hc0N)
-    have hT1 : (c 0 ^ (Fintype.card K - 1) * t k).natDegree
-        ≤ (Fintype.card K - 1) * N + N :=
-      le_trans Polynomial.natDegree_mul_le (Nat.add_le_add hpow1 (ht_deg k))
-    have hT2 : (c 0 ^ (Fintype.card K - 2) * t 0 * c k).natDegree
-        ≤ (Fintype.card K - 2) * N + N + N := by
-      refine le_trans Polynomial.natDegree_mul_le (Nat.add_le_add ?_ hckN)
-      exact le_trans Polynomial.natDegree_mul_le
-        (Nat.add_le_add hpow2 (ht_deg 0))
-    have e1 : (Fintype.card K - 1) * N + N ≤ Fintype.card K * N :=
-      le_of_eq (by
-        calc (Fintype.card K - 1) * N + N = (Fintype.card K - 1 + 1) * N := by
-                rw [add_mul, one_mul]
-          _ = Fintype.card K * N := by rw [Nat.sub_add_cancel hq1])
-    have e2 : (Fintype.card K - 2) * N + N + N ≤ Fintype.card K * N :=
-      le_of_eq (by
-        calc (Fintype.card K - 2) * N + N + N
-              = (Fintype.card K - 2 + 2) * N := by
-                rw [add_mul, two_mul]
-                exact add_assoc _ _ _
-          _ = Fintype.card K * N := by
-                rw [show Fintype.card K - 2 + 2 = Fintype.card K by omega])
-    exact le_trans (Polynomial.natDegree_sub_le _ _)
-      (max_le (le_trans hT1 e1) (le_trans hT2 e2))
-  set t' : ℕ → Polynomial K := fun l => if l < m then
-    chr_lamP (K := K) j (c 0 ^ (Fintype.card K - 1) * t (l + 1)
-      - c 0 ^ (Fintype.card K - 2) * t 0 * c (l + 1)) else 0 with ht'def
-  have htl : ∀ l, l < m → t' l = chr_lamP (K := K) j
-      (c 0 ^ (Fintype.card K - 1) * t (l + 1)
-        - c 0 ^ (Fintype.card K - 2) * t 0 * c (l + 1)) := by
-    intro l hl
-    rw [ht'def]
-    exact ite_eq_left hl
-  have htm : t' m = 0 := by
-    rw [ht'def]
-    exact ite_eq_right (lt_irrefl m)
-  have hdeg_all : ∀ l, (t' l).natDegree ≤ N := by
-    intro l
-    by_cases hl : l < m
-    · rw [htl l hl]
-      exact chr_natDegree_lamP_le hq1 _ (hdeg (l + 1) (by omega))
-    · have e0 : t' l = 0 := by
-        rw [ht'def]
-        exact ite_eq_right hl
-      rw [e0, Polynomial.natDegree_zero]
-      exact Nat.zero_le N
-  refine ⟨t', hdeg_all, ?_⟩
-  rw [mul_comm ((c 0 : Polynomial K) : PowerSeries K) (chr_lam (K := K) j h),
-    hfinal, Finset.sum_range_succ, htm, Polynomial.coe_zero, zero_mul, add_zero]
-  exact Finset.sum_congr rfl (fun l hl => by
-    rw [htl l (Finset.mem_range.mp hl)])
+    have hc0N := hN 0 (Finset.mem_range.mpr (Nat.zero_lt_succ m))
+    have hckN := hN k (Finset.mem_range.mpr (Nat.lt_succ_iff.mpr hkm))
+    refine (Polynomial.natDegree_sub_le_of_le
+      (Polynomial.natDegree_mul_le_of_le (Polynomial.natDegree_pow_le_of_le _ hc0N) (ht_deg k))
+      (Polynomial.natDegree_mul_le_of_le (Polynomial.natDegree_mul_le_of_le
+        (Polynomial.natDegree_pow_le_of_le _ hc0N) (ht_deg 0)) hckN)).trans (max_le ?_ ?_)
+    all_goals rw [hu]; exact le_of_eq (by ring)
+  refine ⟨fun l => if l < m then chr_lamP (K := K) j (d (l + 1)) else 0, fun l => ?_, ?_⟩
+  · dsimp only
+    split_ifs with hl
+    · exact chr_natDegree_lamP_le hq1 _ (hdeg (l + 1) hl)
+    · simp
+  · rw [mul_comm, ← chr_lam_mul_pow hj hq1, hkey, chr_lam_sum hj hq1 m (fun l => d (l + 1)),
+      Finset.sum_range_succ]
+    simp only [lt_irrefl, ite_false, Polynomial.coe_zero, zero_mul, add_zero]
+    exact Finset.sum_congr rfl fun l hl => by rw [ite_eq_left (Finset.mem_range.mp hl)]
 
 /-- An algebraic series has finite `q`-kernel. -/
 private theorem chr_kernel_finite_of_isAlgebraic (hq : 1 ≤ Fintype.card K)
@@ -953,8 +533,8 @@ private theorem chr_kernel_finite_of_isAlgebraic (hq : 1 ≤ Fintype.card K)
       (fun n => PowerSeries.coeff n f)) := by
   classical
   have hq2 : 2 ≤ Fintype.card K := Fintype.one_lt_card
-  obtain ⟨m, c, hne, hrel⟩ := chr_ore halg
-  obtain ⟨c', hc0', hrel'⟩ := chr_ore_zero hq m f c hne hrel
+  obtain ⟨m₀, c, hne, hrel⟩ := chr_ore halg
+  obtain ⟨m, c', hc0', hrel'⟩ := chr_ore_zero hq f m₀ c hne hrel
   set N := (Finset.range (m + 1)).sup (fun l => (c' l).natDegree)
   have hN : ∀ l ∈ Finset.range (m + 1), (c' l).natDegree ≤ N :=
     fun l hl => Finset.le_sup (f := fun l => (c' l).natDegree) hl
