@@ -22,9 +22,9 @@ import Mathlib.Analysis.Complex.AbsMax
 import Mathlib.Analysis.Complex.BranchLogRoot
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.Analysis.Complex.Schwarz
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import Mathlib.RingTheory.RootsOfUnity.Complex
 import MathlibExt.Analysis.Complex.Hurwitz
+import MathlibExt.Analysis.Complex.LocalNormalForm
 import MathlibExt.Analysis.Complex.NormalFamilies
 
 namespace MathlibExt.Analysis.Complex.RiemannMappingWanted
@@ -363,89 +363,6 @@ private lemma rmap_mob_diffOn {a : ℂ} (ha : ‖a‖ < 1) :
   have hw' : ‖w‖ < 1 := by simpa [Metric.mem_ball, dist_zero_right] using hw
   exact (rmap_mob_hasDerivAt a w (rmap_mob_den ha hw')).differentiableAt.differentiableWithinAt
 
-/-- Local normal form: a holomorphic function vanishing to order at least two is
-locally an `n`-th power of a function with nonzero strict derivative. -/
-private lemma rmap_local_power {g : ℂ → ℂ} {a : ℂ} (hg : AnalyticAt ℂ g a)
-    (hg0 : g a = 0) (hg1 : deriv g a = 0) (hne : ¬ ∀ᶠ z in 𝓝 a, g z = 0) :
-    ∃ n : ℕ, ∃ k : ℂ → ℂ, ∃ κ : ℂ, 2 ≤ n ∧ k a = 0 ∧ κ ≠ 0 ∧
-      HasStrictDerivAt k κ a ∧ ∀ᶠ z in 𝓝 a, g z = k z ^ n := by
-  obtain ⟨n, u, hu_an, hu_ne, heq⟩ :=
-    hg.exists_eventuallyEq_pow_smul_nonzero_iff.mpr hne
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    have h0 := heq.self_of_nhds
-    rw [hg0, pow_zero, one_smul] at h0
-    exact hu_ne h0.symm
-  have hn1 : n ≠ 1 := by
-    rintro rfl
-    have hucont : ContinuousAt u a := hu_an.differentiableAt.continuousAt
-    have hlim : Tendsto u (𝓝[≠] a) (𝓝 (u a)) :=
-      hucont.mono_left nhdsWithin_le_nhds
-    have hslope : Tendsto (slope g a) (𝓝[≠] a) (𝓝 (u a)) := by
-      refine hlim.congr' ?_
-      filter_upwards [self_mem_nhdsWithin (s := ({a}ᶜ : Set ℂ)),
-        mem_nhdsWithin_of_mem_nhds heq] with z hzne hz
-      rw [slope_def_field, hz, hg0]
-      have hza : z - a ≠ 0 := sub_ne_zero.mpr hzne
-      field_simp; ring
-    have hderiv : HasDerivAt g (u a) a := hasDerivAt_iff_tendsto_slope.mpr hslope
-    have hval : deriv g a = u a := hderiv.deriv
-    rw [hg1] at hval
-    exact hu_ne hval.symm
-  have hn2 : 2 ≤ n := by omega
-  obtain ⟨c, hcn, hc0⟩ : ∃ c : ℂ, c ^ n = u a ∧ c ≠ 0 := by
-    have h1 : (u a ^ ((n : ℂ))⁻¹) ^ n = u a := Complex.cpow_nat_inv_pow _ hn0
-    refine ⟨u a ^ ((n : ℂ))⁻¹, h1, ?_⟩
-    intro hcon
-    apply hu_ne
-    rw [← h1, hcon, zero_pow hn0]
-  have hq_an : AnalyticAt ℂ (u / fun _ => u a) a :=
-    hu_an.div analyticAt_const hu_ne
-  have hq_an' : AnalyticAt ℂ (fun z => u z / u a) a := hq_an
-  have hexp_an : AnalyticAt ℂ (fun _ : ℂ => ((n : ℂ))⁻¹) a := analyticAt_const
-  have hpow_an : AnalyticAt ℂ (fun z => (u z / u a) ^ ((n : ℂ))⁻¹) a := by
-    apply hq_an'.cpow hexp_an
-    rw [div_self hu_ne]
-    exact Complex.one_mem_slitPlane
-  have hv_an : AnalyticAt ℂ (fun z => c * ((u z / u a) ^ ((n : ℂ))⁻¹)) a :=
-    (analyticAt_const (v := c)).mul hpow_an
-  have hva : c * ((u a / u a) ^ ((n : ℂ))⁻¹) = c := by
-    rw [div_self hu_ne, Complex.one_cpow, mul_one]
-  have hvn : ∀ z : ℂ, (c * ((u z / u a) ^ ((n : ℂ))⁻¹)) ^ n = u z := by
-    intro z
-    have h1 : (((u z / u a) : ℂ) ^ ((n : ℂ))⁻¹) ^ n = u z / u a :=
-      Complex.cpow_nat_inv_pow _ hn0
-    rw [mul_pow, h1, hcn, mul_comm (u a), div_mul_cancel₀ _ hu_ne]
-  have hsub_an : AnalyticAt ℂ (fun z : ℂ => z - a) a :=
-    (differentiable_id.sub_const a).analyticAt a
-  have hk_an : AnalyticAt ℂ
-      (fun z => (z - a) * (c * ((u z / u a) ^ ((n : ℂ))⁻¹))) a :=
-    hsub_an.mul hv_an
-  have hderiv_k : HasDerivAt
-      (fun z => (z - a) * (c * ((u z / u a) ^ ((n : ℂ))⁻¹))) c a := by
-    have hvcont : ContinuousAt (fun z => c * ((u z / u a) ^ ((n : ℂ))⁻¹)) a :=
-      hv_an.differentiableAt.continuousAt
-    have hva' : (fun z => c * ((u z / u a) ^ ((n : ℂ))⁻¹)) a = c := hva
-    have hlim : Tendsto (fun z => c * ((u z / u a) ^ ((n : ℂ))⁻¹)) (𝓝[≠] a)
-        (𝓝 c) := by
-      simpa [hva'] using hvcont.mono_left nhdsWithin_le_nhds
-    rw [hasDerivAt_iff_tendsto_slope]
-    refine hlim.congr' ?_
-    filter_upwards [self_mem_nhdsWithin (s := ({a}ᶜ : Set ℂ))] with z hzne
-    have hza : z - a ≠ 0 := sub_ne_zero.mpr hzne
-    rw [slope_def_field, sub_self, zero_mul, sub_zero, eq_div_iff hza]
-    ring
-  have hstrict : HasStrictDerivAt
-      (fun z => (z - a) * (c * ((u z / u a) ^ ((n : ℂ))⁻¹))) c a := by
-    have h := hk_an.hasStrictDerivAt
-    rw [show deriv (fun z => (z - a) * (c * ((u z / u a) ^ ((n : ℂ))⁻¹))) a
-      = c from hderiv_k.deriv] at h
-    exact h
-  refine ⟨n, fun z => (z - a) * (c * ((u z / u a) ^ ((n : ℂ))⁻¹)), c,
-    hn2, by simp, hc0, hstrict, ?_⟩
-  filter_upwards [heq] with z hz
-  simp only [hz, smul_eq_mul, mul_pow, hvn z]
-
 /-- A holomorphic injective map has nonzero derivative. -/
 private lemma rmap_deriv_ne_zero_of_injOn {U : Set ℂ} (hUo : IsOpen U)
     {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f U) (hinj : Set.InjOn f U)
@@ -483,8 +400,16 @@ private lemma rmap_deriv_ne_zero_of_injOn {U : Set ℂ} (hUo : IsOpen U)
       rw [add_sub_cancel_left, sub_self] at hcc2
       exact hcc2
     exact hne' (hinj hxU ha hfeq)
-  obtain ⟨n, k, κ, hn2, hk0, hκ, hstrict, hkeq⟩ :=
-    rmap_local_power hg_an hg0 hg1 hnev
+  obtain ⟨n, hn, k, s, hs, haS, hk0, hκ, hk, -, hnf⟩ :=
+    hg_an.exists_eq_add_pow (by simpa only [hg0] using hnev)
+  have hkeq : (fun z => f z - f a) =ᶠ[𝓝 a] fun z => k z ^ n := by
+    filter_upwards [hs.mem_nhds haS] with z hz
+    simpa only [hg0, zero_add] using hnf z hz
+  have hn1 : n ≠ 1 := by
+    rintro rfl
+    simp only [pow_one] at hkeq
+    exact hκ (hkeq.deriv_eq.symm.trans hg1)
+  have hstrict := (hk a haS).hasStrictDerivAt
   have hmap : map k (𝓝 a) = 𝓝 (k a) := hstrict.map_nhds_eq hκ
   rw [hk0] at hmap
   have hkS : k '' (U ∩ {z | (fun z => f z - f a) z = k z ^ n}) ∈ map k (𝓝 a) :=
