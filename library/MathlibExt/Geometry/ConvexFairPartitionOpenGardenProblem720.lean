@@ -13,17 +13,14 @@ public import Mathlib.MeasureTheory.Measure.Hausdorff
 public import Mathlib.Order.CompletePartialOrder
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Analysis.Convex.Measure
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.InnerProductSpace.Dual
-import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.Normed.Affine.Convex
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.LinearAlgebra.CliffordAlgebra.Contraction
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Module
 import MathlibExt.Analysis.InnerProductSpace.ConvexProjection
+import MathlibExt.MeasureTheory.Measure.Hausdorff.Circle
 
 
 /-!
@@ -240,28 +237,22 @@ private lemma mp_fill (h h' : ℕ → X → X) (a : X) (N : ℕ) (r : X → X)
   simp only [fill, LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.sum_apply, map_sub,
     map_sum, mp_pr, pr_mp, mp_cns, mp_mp, hc]
 
-private lemma linComb_mem {S : Set (List X)} {S' : Set (List Y)} {t : List X → (List Y →₀ R)}
-    (ht : ∀ l ∈ S, t l ∈ Finsupp.supported R R S') {z : List X →₀ R}
-    (hz : z ∈ Finsupp.supported R R S) :
-    Finsupp.linearCombination R t z ∈ Finsupp.supported R R S' := by
-  rw [Finsupp.linearCombination_apply]
-  refine Submodule.sum_mem _ fun l hl => Submodule.smul_mem _ _ (ht l ?_)
-  exact (Finsupp.mem_supported R z).1 hz hl
+/-- Let `S` be a set of lists and `N` a submodule of `M`. If the linear map `F` sends the chain of
+every list of `S` into `N`, then it sends every chain `z` supported in `S` into `N`. -/
+private lemma lin_mem {M : Type*} [AddCommGroup M] [Module R M] (F : (List X →₀ R) →ₗ[R] M)
+    {N : Submodule R M} {S : Set (List X)} (h : ∀ l ∈ S, F (Finsupp.single l 1) ∈ N)
+    {z : List X →₀ R} (hz : z ∈ Finsupp.supported R R S) : F z ∈ N := by
+  rw [Finsupp.supported_eq_span_single] at hz
+  exact (Submodule.span_le (p := N.comap F)).2 (by rintro _ ⟨l, hl, rfl⟩; exact h l hl) hz
 
 private lemma cns_mem {S S' : Set (List X)} (x : X) (h : ∀ l ∈ S, x :: l ∈ S') {z : List X →₀ R}
-    (hz : z ∈ Finsupp.supported R R S) : cns R x z ∈ Finsupp.supported R R S' := by
-  have : cns R x = Finsupp.linearCombination R (fun l => Finsupp.single (x :: l) (1 : R)) := by
-    ext l; simp
-  rw [this]
-  exact linComb_mem R (fun l hl => Finsupp.single_mem_supported R _ (h l hl)) hz
+    (hz : z ∈ Finsupp.supported R R S) : cns R x z ∈ Finsupp.supported R R S' :=
+  Finsupp.supported_comap_lmapDomain R R _ S' (Finsupp.supported_mono (fun l hl => h l hl) hz)
 
 private lemma mp_mem {S : Set (List X)} {S' : Set (List Y)} (f : X → Y) (h : ∀ l ∈ S, l.map f ∈ S')
     {z : List X →₀ R} (hz : z ∈ Finsupp.supported R R S) :
-    mp R f z ∈ Finsupp.supported R R S' := by
-  have : mp R f = Finsupp.linearCombination R (fun l => Finsupp.single (l.map f) (1 : R)) := by
-    ext l; simp
-  rw [this]
-  exact linComb_mem R (fun l hl => Finsupp.single_mem_supported R _ (h l hl)) hz
+    mp R f z ∈ Finsupp.supported R R S' :=
+  Finsupp.supported_comap_lmapDomain R R _ S' (Finsupp.supported_mono (fun l hl => h l hl) hz)
 
 private lemma prL_mem (f g : X → Y) (l : List X) : prL R f g l ∈ Finsupp.supported R R
     {l' | l'.length = l.length + 1 ∧ ∀ y ∈ l', ∃ x ∈ l, y = f x ∨ y = g x} := by
@@ -269,31 +260,20 @@ private lemma prL_mem (f g : X → Y) (l : List X) : prL R f g l ∈ Finsupp.sup
   | nil => simp [prL]
   | cons x l ih =>
     rw [prL]
-    refine Submodule.sub_mem _ (Finsupp.single_mem_supported R _ ?_) (cns_mem R _ ?_ ih)
-    · refine ⟨by simp, ?_⟩
-      intro y hy
-      simp only [List.mem_cons, List.mem_map] at hy
-      rcases hy with rfl | rfl | ⟨w, hw, rfl⟩
-      · exact ⟨x, by simp, Or.inl rfl⟩
-      · exact ⟨x, by simp, Or.inr rfl⟩
-      · exact ⟨w, by simp [hw], Or.inr rfl⟩
-    · rintro l' ⟨h1, h2⟩
-      refine ⟨by simp [h1], ?_⟩
-      intro y hy
-      rcases List.mem_cons.1 hy with rfl | hy
-      · exact ⟨x, by simp, Or.inl rfl⟩
-      · obtain ⟨w, hw, h⟩ := h2 y hy
-        exact ⟨w, by simp [hw], h⟩
+    refine Submodule.sub_mem _ (Finsupp.single_mem_supported R _ ⟨by simp, by grind⟩)
+      (cns_mem R _ ?_ ih)
+    rintro l' ⟨h1, h2⟩
+    exact ⟨by simp [h1], by grind⟩
 
 private lemma pr_mem {S : Set (List X)} {S' : Set (List Y)} (f g : X → Y)
     (h : ∀ l ∈ S, ∀ l' : List Y, l'.length = l.length + 1 →
       (∀ y ∈ l', ∃ x ∈ l, y = f x ∨ y = g x) → l' ∈ S')
     {z : List X →₀ R} (hz : z ∈ Finsupp.supported R R S) :
     pr R f g z ∈ Finsupp.supported R R S' := by
-  refine linComb_mem R (fun l hl => ?_) hz
+  refine lin_mem R (pr R f g) (fun l hl => ?_) hz
+  rw [pr_single, one_smul]
   refine Finsupp.supported_mono ?_ (prL_mem R f g l)
-  rintro l' ⟨h1, h2⟩
-  exact h l hl l' h1 h2
+  exact fun l' hl' => h l hl l' hl'.1 hl'.2
 
 private lemma fill_mem {S S' : Set (List X)} (h : ℕ → X → X) (a : X) (N : ℕ)
     (h1 : ∀ l ∈ S, a :: l.map (h N) ∈ S')
@@ -399,12 +379,7 @@ private lemma Zs_Zs {M : Type*} [AddCommGroup M] [Module R M] (F : (Fin p → �
       refine Finset.sum_congr ?_ fun _ _ => rfl
       ext h
       simp only [Finset.mem_filter] at hg ⊢
-      constructor
-      · rintro ⟨h1, h2⟩
-        refine ⟨⟨h1, ?_⟩, h2⟩
-        rw [← hg.2, ← h2]
-      · rintro ⟨⟨h1, _⟩, h2⟩
-        exact ⟨h1, h2⟩
+      exact ⟨fun ⟨h1, h2⟩ => ⟨⟨h1, by rw [← hg.2, ← h2]⟩, h2⟩, fun h => ⟨h.1.1, h.2⟩⟩
     · intro h hh
       simp only [Finset.mem_filter] at hh ⊢
       exact ⟨sg_mem (Finset.mem_range.1 hj') hh.1, hh.2⟩
@@ -559,39 +534,23 @@ private def OnBl (ρ : Equiv.Perm (Fin p)) (f : Fin p → ℕ) : Prop :=
 
 private lemma act_apx {ρ : Equiv.Perm (Fin p)} {f : Fin p → ℕ} (h : OnBl ρ f) :
     act ρ (apx f) = apx (fun i => f (ρ.symm i)) := by
-  have hlt : ∀ i i', f i = f i' → (i < i' ↔ ρ i < ρ i') := by
-    intro i i' hf
-    refine ⟨fun hl => h i i' hl hf, fun hl => ?_⟩
-    rcases lt_trichotomy i i' with h1 | h1 | h1
-    · exact h1
-    · subst h1; exact absurd hl (lt_irrefl _)
-    · exact absurd hl (lt_asymm (h i' i h1 hf.symm))
+  have hlt : ∀ i i', f i = f i' → (i < i' ↔ ρ i < ρ i') := fun i i' hf =>
+    ⟨fun hl => h i i' hl hf, fun hl => lt_of_not_ge fun hge => hge.lt_or_eq.elim
+      (fun h1 => lt_asymm hl (h i' i h1 hf.symm)) fun h1 => hl.ne (by rw [h1])⟩
   funext i
   simp only [act, apx]
-  have hcard : (Finset.univ.filter fun i' => i' < ρ.symm i ∧ f i' = f (ρ.symm i)).card
-      = (Finset.univ.filter fun i' => i' < i ∧ f (ρ.symm i') = f (ρ.symm i)).card := by
-    refine Finset.card_bij (fun a _ => ρ a) ?_ (fun a _ b _ h => ρ.injective h) ?_
-    · intro a ha
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Equiv.symm_apply_apply] at ha ⊢
-      refine ⟨?_, ha.2⟩
-      have := (hlt _ _ ha.2).1 ha.1
-      simpa using this
-    · intro b hb
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hb
-      refine ⟨ρ.symm b, ?_, by simp⟩
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      refine ⟨(hlt _ _ hb.2).2 (by simpa using hb.1), hb.2⟩
-  rw [hcard]
+  rw [Finset.card_equiv ρ (t := Finset.univ.filter fun i' => i' < i ∧ f (ρ.symm i') = f (ρ.symm i))
+    fun a => ?_]
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Equiv.symm_apply_apply]
+  exact and_congr_left fun he => by simpa using hlt _ _ he
 
 private lemma cc_perm (N d : ℕ) {ρ : Equiv.Perm (Fin p)} {f : Fin p → ℕ} (h : OnBl ρ f) :
     mp R (act ρ) (cc R N d f)
       = ((Equiv.Perm.sign ρ : ℤ) : R) • cc R N d (fun i => f (ρ.symm i)) := by
-  have hsq : ((Equiv.Perm.sign ρ : ℤ) : R) * ((Equiv.Perm.sign ρ : ℤ) : R) = 1 := by
-    rw [← Int.cast_mul, ← Units.val_mul, Int.units_mul_self]; simp
   induction d generalizing f with
   | zero =>
-    simp only [cc, mp_single, List.map_cons, List.map_nil, act_apx h, Finsupp.smul_single,
-      dt_perm, smul_eq_mul, ← mul_assoc, hsq, one_mul]
+    rcases Int.units_eq_one_or (Equiv.Perm.sign ρ) with hs | hs <;>
+      simp [cc, act_apx h, dt_perm, hs]
   | succ d ih =>
     rw [cc, mp_fill R _ (hh (act ρ (apx f)) N) _ _ _ (fun j x => rfl), act_apx h, cc, ← map_smul]
     congr 1
@@ -625,12 +584,8 @@ variable (R : Type*) [CommRing R] {X Y : Type*} {p : ℕ}
 
 private lemma lin_zero {M : Type*} [AddCommGroup M] [Module R M] (F : (List X →₀ R) →ₗ[R] M)
     {S : Set (List X)} (h : ∀ l ∈ S, F (Finsupp.single l 1) = 0) {z : List X →₀ R}
-    (hz : z ∈ Finsupp.supported R R S) : F z = 0 := by
-  have h1 : Finsupp.supported R R S ≤ LinearMap.ker F := by
-    rw [Finsupp.supported_eq_span_single, Submodule.span_le]
-    rintro _ ⟨l, hl, rfl⟩
-    exact h l hl
-  exact h1 hz
+    (hz : z ∈ Finsupp.supported R R S) : F z = 0 :=
+  (Submodule.mem_bot R).1 (lin_mem R F (fun l hl => (Submodule.mem_bot R).2 (h l hl)) hz)
 
 private lemma bdL_mem (l : List X) : bdL R l ∈ Finsupp.supported R R
     {l' | l'.length + 1 = l.length ∧ ∀ y ∈ l', y ∈ l} := by
@@ -641,10 +596,7 @@ private lemma bdL_mem (l : List X) : bdL R l ∈ Finsupp.supported R R
     refine Submodule.sub_mem _ (Finsupp.single_mem_supported R _
       ⟨by simp, fun y hy => List.mem_cons_of_mem _ hy⟩) (cns_mem R _ ?_ ih)
     rintro l' ⟨h1, h2⟩
-    refine ⟨by simp [h1], fun y hy => ?_⟩
-    rcases List.mem_cons.1 hy with rfl | hy
-    · exact List.mem_cons_self
-    · exact List.mem_cons_of_mem _ (h2 y hy)
+    exact ⟨by simp [h1], by grind⟩
 
 private lemma evl_bdL {V : Type*} [AddCommGroup V] [Module R V] (e : X → V) (θ : Module.Dual R V)
     (l : List X) (hθ : ∀ x ∈ l, θ (e x) = 1) :
@@ -779,29 +731,20 @@ private lemma sum_zero [Fact p.Prime] {W : Type*} [AddCommGroup W] [Module (ZMod
     obtain ⟨i, hi⟩ := hg.1.2 j hj
     exact ⟨r.symm i, by simpa using hi⟩
   let f : T → T := fun g => ⟨g.1 ∘ r, hr _ g.2⟩
-  have hrv : ∀ (k : ℕ) (i : Fin p), (r^[k] i).val = (i.val + k) % p := by
+  have hit : ∀ (k : ℕ) (g : T) (i : Fin p), (f^[k] g).1 i = g.1 (i + k • 1) := by
     intro k
     induction k with
-    | zero => intro i; simp [Nat.mod_eq_of_lt i.isLt]
-    | succ k ih =>
-      intro i
-      rw [Function.iterate_succ_apply']
-      change (r^[k] i + 1).val = _
-      rw [Fin.val_add, ih, Fin.val_one', ← Nat.add_mod, add_assoc]
-  have hit : ∀ (k : ℕ) (g : T) (i : Fin p), (f^[k] g).1 i = g.1 (r^[k] i) := by
-    intro k
-    induction k with
-    | zero => intro g i; rfl
+    | zero => intro g i; simp
     | succ k ih =>
       intro g i
-      rw [Function.iterate_succ_apply, ih, Function.iterate_succ_apply']
+      rw [Function.iterate_succ_apply, ih, succ_nsmul, ← add_assoc]
       rfl
   have hf : f^[p ^ 1] = id := by
     funext g
     refine Subtype.ext (funext fun i => ?_)
-    rw [hit, pow_one]
-    refine congrArg g.1 (Fin.ext ?_)
-    rw [hrv, Nat.add_mod_right, Nat.mod_eq_of_lt i.isLt]
+    have h0 : p • (1 : Fin p) = 0 := by simpa using card_nsmul_eq_zero (x := (1 : Fin p))
+    rw [hit, pow_one, h0, add_zero]
+    rfl
   have h2 := Equiv.Perm.card_fixedPoints_modEq hf
   have h3 : Fintype.card (Function.fixedPoints f) = 0 := by
     rw [Fintype.card_eq_zero_iff]
@@ -810,8 +753,7 @@ private lemma sum_zero [Fact p.Prime] {W : Type*} [AddCommGroup W] [Module (ZMod
       have h4 := hit i.val g 0
       rw [Function.iterate_fixed hg] at h4
       rw [h4]
-      refine congrArg g.1 (Fin.ext ?_)
-      rw [hrv, Fin.val_zero, zero_add, Nat.mod_eq_of_lt i.isLt]
+      open Fin.NatCast in simp
     obtain ⟨i, hi⟩ := (mem_Sf.1 (Finset.mem_filter.1 g.2).1).2 0 (by omega)
     obtain ⟨j, hj⟩ := (mem_Sf.1 (Finset.mem_filter.1 g.2).1).2 1 (by omega)
     rw [hc] at hi hj
@@ -851,10 +793,7 @@ private lemma phi_bd [Fact p.Prime] (e : Bool → (Fin p → E) → Fin p → ZM
     have h4 := phi_act (ZMod p) e he σ (hl _ hmem)
     have h5 : (fun i => (g ∘ σ) (σ.symm i)) = g := by funext i; simp
     rw [cc_perm _ N _ hO, map_smul, h5] at h4
-    have hsq : ((Equiv.Perm.sign σ : ℤ) : ZMod p) * ((Equiv.Perm.sign σ : ℤ) : ZMod p) = 1 := by
-      rw [← Int.cast_mul, ← Units.val_mul, Int.units_mul_self]; simp
-    have h6 := congrArg (fun w => ((Equiv.Perm.sign σ : ℤ) : ZMod p) • w) h4
-    simpa only [smul_smul, hsq, one_smul] using h6
+    rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with hs | hs <;> simpa [hs] using h4
   rw [Finset.sum_congr rfl key]
   exact sum_zero (fun g => phi (ZMod p) e (cc (ZMod p) N (p - 2) (g ∘ Tuple.sort g)))
     fun g τ => by simp only [Tuple.comp_perm_comp_sort_eq_comp_sort]
@@ -1026,11 +965,7 @@ private lemma PP_inj {f : Fin p → ℕ} {x : Fin p → E} (h : PP f x) : Functi
     · exact (h.1 _ _ h5).ne (by rw [he])
     · exact (h.2 _ _ hi h5 (by rw [he])).ne (by rw [he])
     · exact (h.1 _ _ h5).ne (by rw [he])
-  intro i i' he
-  rcases lt_trichotomy i i' with h5 | h5 | h5
-  · exact absurd he (key _ _ h5)
-  · exact h5
-  · exact absurd he.symm (key _ _ h5)
+  exact Function.Injective.of_lt_imp_ne key
 
 private lemma hh_last (a : Fin p → E) {N : ℕ} (hN : 0 < N) (x : Fin p → E) : hh a N N x = a := by
   have : (N : ℝ) / N = 1 := div_self (by exact_mod_cast hN.ne')
@@ -1116,12 +1051,9 @@ private lemma supp (R : Type*) [CommRing R] {B : ℝ}
       rintro l ⟨h2, h3, h4⟩
       exact ⟨h2, ⟨g, ⟨hg.1, j, hg.2⟩, h3⟩, h4⟩
 
-private lemma isCompact_all : IsCompact (⋃ d ∈ Finset.range p, ⋃ f ∈ Sf p (p - d), Kc d f) :=
-  (Finset.range p).isCompact_biUnion fun d _ => (Sf p (p - d)).isCompact_biUnion fun f _ =>
-    isCompact_Kc d f
-
 private lemma exists_bd : ∃ B, ∀ d < p, ∀ f ∈ Sf p (p - d), ∀ x ∈ Kc d f, ‖x‖ ≤ B := by
-  obtain ⟨B, hB⟩ := (isCompact_all (p := p)).isBounded.exists_norm_le
+  obtain ⟨B, hB⟩ := ((Finset.range p).isCompact_biUnion fun d _ =>
+    (Sf p (p - d)).isCompact_biUnion fun f _ => isCompact_Kc d f).isBounded.exists_norm_le
   exact ⟨B, fun d hd f hf x hx => hB x (Set.mem_iUnion₂.2 ⟨d, Finset.mem_range.2 hd,
     Set.mem_iUnion₂.2 ⟨f, hf, hx⟩⟩)⟩
 
@@ -1341,10 +1273,7 @@ private lemma tot (R : Type*) [CommRing R] [Nontrivial R] (e : (Fin p → E) →
       rw [Finset.sum_eq_zero fun g hg => key j hj g hg fun h => hne h.1, smul_zero]),
       Finset.sum_eq_single_of_mem (fm (m + 1)) hmem (fun g hg hne =>
         key _ (Finset.mem_range.2 (by omega)) g hg fun h => hne h.2)] at h2
-    have h3 : evl R (kil R s ∘ e) (cc R N d (fm (m + 1))) = 0 := by
-      have h4 := congrArg (fun w => (-1 : R) ^ (m - 1) • w) h2
-      simpa only [smul_smul, ← mul_pow, neg_mul_neg, one_mul, one_pow, one_smul, smul_zero]
-        using h4
+    have h3 := (isUnit_one.neg.pow (m - 1)).smul_eq_zero.1 h2
     have hf' : (fm (m + 1) : Fin p → ℕ) ∈ Sf p (p - d) := by
       rw [hm1]; exact fm_mem (by omega) (by omega)
     refine ih hd' ?_
@@ -1370,45 +1299,37 @@ private lemma local_const {p : ℕ} {M : Type*} [TopologicalSpace M]
     (h : ∀ a ∈ C, ∃ i, (q, a) ∉ frontier (D i)) :
     ∃ U ∈ 𝓝 q, ∃ δ > 0, ∀ a ∈ C, ∃ i, (∀ q' ∈ U, ∀ x ∈ Metric.ball a δ, (q', x) ∈ D i) ∨
       (∀ q' ∈ U, ∀ x ∈ Metric.ball a δ, (q', x) ∉ D i) := by
-  refine hC.induction_on (p := fun C => ∃ U ∈ 𝓝 q, ∃ δ > 0, ∀ a ∈ C, ∃ i,
+  let P : Set M → ℝ → (Fin p → E) → Prop := fun U δ a => ∃ i,
     (∀ q' ∈ U, ∀ x ∈ Metric.ball a δ, (q', x) ∈ D i) ∨
-      (∀ q' ∈ U, ∀ x ∈ Metric.ball a δ, (q', x) ∉ D i)) ?_ ?_ ?_ ?_
+      ∀ q' ∈ U, ∀ x ∈ Metric.ball a δ, (q', x) ∉ D i
+  have mono : ∀ {U U' : Set M} {δ δ' : ℝ} {a}, U' ⊆ U → δ' ≤ δ → P U δ a → P U' δ' a :=
+    fun hU hδ ⟨i, h⟩ => ⟨i, h.imp
+      (fun h q' hq x hx => h q' (hU hq) x (Metric.ball_subset_ball hδ hx))
+      fun h q' hq x hx => h q' (hU hq) x (Metric.ball_subset_ball hδ hx)⟩
+  refine hC.induction_on (p := fun C => ∃ U ∈ 𝓝 q, ∃ δ > 0, ∀ a ∈ C, P U δ a) ?_ ?_ ?_ ?_
   · exact ⟨Set.univ, univ_mem, 1, one_pos, by simp⟩
   · rintro s t hst ⟨U, hU, δ, hδ, h1⟩
     exact ⟨U, hU, δ, hδ, fun a ha => h1 a (hst ha)⟩
   · rintro s t ⟨U, hU, δ, hδ, h1⟩ ⟨U', hU', δ', hδ', h2⟩
-    refine ⟨U ∩ U', inter_mem hU hU', min δ δ', lt_min hδ hδ', ?_⟩
-    rintro a (ha | ha)
-    · obtain ⟨i, h3⟩ := h1 a ha
-      exact ⟨i, h3.imp
-        (fun h q' hq x hx => h q' hq.1 x (Metric.ball_subset_ball (min_le_left _ _) hx))
-        fun h q' hq x hx => h q' hq.1 x (Metric.ball_subset_ball (min_le_left _ _) hx)⟩
-    · obtain ⟨i, h3⟩ := h2 a ha
-      exact ⟨i, h3.imp
-        (fun h q' hq x hx => h q' hq.2 x (Metric.ball_subset_ball (min_le_right _ _) hx))
-        fun h q' hq x hx => h q' hq.2 x (Metric.ball_subset_ball (min_le_right _ _) hx)⟩
+    exact ⟨U ∩ U', inter_mem hU hU', min δ δ', lt_min hδ hδ', fun a ha => ha.elim
+      (fun ha => mono Set.inter_subset_left (min_le_left _ _) (h1 a ha))
+      fun ha => mono Set.inter_subset_right (min_le_right _ _) (h2 a ha)⟩
   · intro a ha
     obtain ⟨i, hi⟩ := h a ha
-    have key : ∀ S : Set (M × (Fin p → E)), S ∈ 𝓝 (q, a) → ∃ U ∈ 𝓝 q, ∃ δ > 0,
-        ∀ a' ∈ Metric.ball a δ, ∀ q' ∈ U, ∀ x ∈ Metric.ball a' δ, (q', x) ∈ S := by
-      intro S hS
-      obtain ⟨U, hU, V, hV, hUV⟩ := mem_nhds_prod_iff.1 hS
-      obtain ⟨δ, hδ, hb⟩ := Metric.mem_nhds_iff.1 hV
-      refine ⟨U, hU, δ / 2, by positivity, fun a' ha' q' hq' x hx => hUV ⟨hq', hb ?_⟩⟩
-      rw [Metric.mem_ball] at *
-      linarith [dist_triangle x a' a]
-    have hcase : D i ∈ 𝓝 (q, a) ∨ (D i)ᶜ ∈ 𝓝 (q, a) := by
-      by_contra hcon
-      rw [not_or, ← mem_interior_iff_mem_nhds, ← mem_interior_iff_mem_nhds, interior_compl,
-        Set.mem_compl_iff, not_not] at hcon
-      exact hi ⟨hcon.2, hcon.1⟩
-    rcases hcase with h1 | h1
-    · obtain ⟨U, hU, δ, hδ, h2⟩ := key _ h1
-      exact ⟨Metric.ball a δ, mem_nhdsWithin_of_mem_nhds (Metric.ball_mem_nhds a hδ), U, hU, δ,
-        hδ, fun a' ha' => ⟨i, Or.inl (h2 a' ha')⟩⟩
-    · obtain ⟨U, hU, δ, hδ, h2⟩ := key _ h1
-      exact ⟨Metric.ball a δ, mem_nhdsWithin_of_mem_nhds (Metric.ball_mem_nhds a hδ), U, hU, δ,
-        hδ, fun a' ha' => ⟨i, Or.inr (h2 a' ha')⟩⟩
+    obtain ⟨S, hS, hSD⟩ : ∃ S ∈ 𝓝 (q, a), S ⊆ D i ∨ S ⊆ (D i)ᶜ := by
+      by_cases h1 : D i ∈ 𝓝 (q, a)
+      · exact ⟨_, h1, Or.inl subset_rfl⟩
+      · refine ⟨_, ?_, Or.inr subset_rfl⟩
+        rw [← mem_interior_iff_mem_nhds, interior_compl]
+        exact fun h2 => hi ⟨h2, fun h3 => h1 (mem_interior_iff_mem_nhds.1 h3)⟩
+    obtain ⟨U, hU, V, hV, hUV⟩ := mem_nhds_prod_iff.1 hS
+    obtain ⟨δ, hδ, hb⟩ := Metric.mem_nhds_iff.1 hV
+    have h2 : ∀ a' ∈ Metric.ball a (δ / 2), ∀ q' ∈ U, ∀ x ∈ Metric.ball a' (δ / 2), (q', x) ∈ S :=
+      fun a' ha' q' hq' x hx => hUV ⟨hq', hb (by
+        rw [Metric.mem_ball] at *; linarith [dist_triangle x a' a])⟩
+    exact ⟨_, mem_nhdsWithin_of_mem_nhds (Metric.ball_mem_nhds a (half_pos hδ)), U, hU, _,
+      half_pos hδ, fun a' ha' => ⟨i, hSD.imp (fun h q' hq x hx => h (h2 a' ha' q' hq x hx))
+        fun h q' hq x hx => h (h2 a' ha' q' hq x hx)⟩⟩
 
 private theorem top_main (p : ℕ) [Fact p.Prime] {M : Type*} [TopologicalSpace M]
     (D : Fin p → Set (M × (Fin p → E)))
@@ -1423,12 +1344,9 @@ private theorem top_main (p : ℕ) [Fact p.Prime] {M : Type*} [TopologicalSpace 
       = LinearMap.funLeft (ZMod p) (ZMod p) ρ.symm (L q x) := by
     intro q ρ x
     rw [← lab_perm]
-    have : (fun i => (q, act ρ x) ∈ D i) = fun i => (q, x) ∈ D (ρ.symm i) := by
-      funext i
-      have := hD ρ (ρ.symm i) q x
-      rw [Equiv.apply_symm_apply] at this
-      exact propext this
-    simp only [L, this]
+    refine congrArg (lab (ZMod p) · _) (funext fun i => propext ?_)
+    have := hD ρ (ρ.symm i) q x
+    rwa [Equiv.apply_symm_apply] at this
   let c : ℕ → List (Fin p → E) →₀ ZMod p := fun N => cc (ZMod p) N (p - 1) (fun _ => 0)
   let W : ℕ → M → ExteriorAlgebra (ZMod p) (Fin p → ZMod p) := fun N q => evl (ZMod p) (L q) (c N)
   have h1p : p - (p - 1) = 1 := by omega
@@ -1474,11 +1392,10 @@ private theorem top_main (p : ℕ) [Fact p.Prime] {M : Type*} [TopologicalSpace 
       exact h2.eventually (gt_mem_nhds hδ)
     have hW : ∀ᶠ N in atTop, ∀ q' ∈ U, W N q' = W N q := by
       refine (hmesh.and (eventually_gt_atTop 0)).mono fun N ⟨hN1, hN2⟩ q' hq' => ?_
-      refine inv_lab (fun b => if b then L q' else L q) (fun b ρ x => ?_) N (fun g hg => ?_)
+      let s : Bool → M := fun b => if b then q' else q
+      have hs : ∀ b, s b ∈ U := by rintro (_ | _); exacts [mem_of_mem_nhds hU, hq']
+      refine inv_lab (fun b => L (s b)) (fun b => hL (s b)) N (fun g hg => ?_)
         (supp (ZMod p) hB hN2 (p - 1) (by omega) _ hf0) (fun l hl => ⟨by have := hl.1; omega, ?_⟩)
-      · cases b
-        · exact hL q ρ x
-        · exact hL q' ρ x
       · have h2 : p - (p - 2) = 2 := by omega
         refine Finsupp.supported_mono (fun l hl => ?_)
           (hsupp N hN2 (p - 2) (by omega) g (by rw [h2]; exact hg))
@@ -1487,35 +1404,21 @@ private theorem top_main (p : ℕ) [Fact p.Prime] {M : Type*} [TopologicalSpace 
         omega
       · obtain ⟨x₀, hx₀⟩ : ∃ x₀, x₀ ∈ l := List.exists_mem_of_length_pos (by rw [hl.1]; omega)
         obtain ⟨i, hi⟩ := hloc x₀ (hl.2.1 x₀ hx₀)
-        have hqU : q ∈ U := mem_of_mem_nhds hU
         have hball : ∀ x ∈ l, x ∈ Metric.ball x₀ δ := fun x hx =>
           (hl.2.2 x hx x₀ hx₀).trans_lt hN1
         have hinj : ∀ x ∈ l, Function.Injective x := fun x hx => PP_inj (PP_Kc _ _ x (hl.2.1 x hx))
         rcases hi with hi | hi
-        · left
-          have h3 : ∀ q'' ∈ U, ∀ x ∈ l, ∃ i, L q'' x = Pi.single i 1 := by
-            intro q'' hq'' x hx
-            obtain ⟨k, _, _, hk⟩ := lab_single (ZMod p) (A := fun i => (q'', x) ∈ D i) (hinj x hx)
-              ⟨i, hi q'' hq'' x (hball x hx)⟩
-            exact ⟨k, hk⟩
-          intro b x hx
-          cases b
-          · exact h3 q hqU x hx
-          · exact h3 q' hq' x hx
-        · right
-          have h3 : ∀ q'' ∈ U, ∀ x ∈ l, L q'' x = 0 ∨
-              ∃ k ∈ Finset.univ.erase i, L q'' x = Pi.single k 1 := by
-            intro q'' hq'' x hx
-            by_cases hA : ∃ k, (q'', x) ∈ D k
-            · obtain ⟨k, hk1, _, hk⟩ := lab_single (ZMod p) (A := fun i => (q'', x) ∈ D i)
-                (hinj x hx) hA
-              refine Or.inr ⟨k, Finset.mem_erase.2 ⟨fun h => ?_, Finset.mem_univ _⟩, hk⟩
-              exact hi q'' hq'' x (hball x hx) (h ▸ hk1)
-            · exact Or.inl (lab_zero (ZMod p) (not_exists.1 hA) x)
-          refine ⟨i, fun b x hx => ?_⟩
-          cases b
-          · exact h3 q hqU x hx
-          · exact h3 q' hq' x hx
+        · refine Or.inl fun b x hx => ?_
+          obtain ⟨k, _, _, hk⟩ := lab_single (ZMod p) (A := fun i => (s b, x) ∈ D i) (hinj x hx)
+            ⟨i, hi _ (hs b) x (hball x hx)⟩
+          exact ⟨k, hk⟩
+        · refine Or.inr ⟨i, fun b x hx => ?_⟩
+          by_cases hA : ∃ k, (s b, x) ∈ D k
+          · obtain ⟨k, hk1, _, hk⟩ := lab_single (ZMod p) (A := fun i => (s b, x) ∈ D i)
+              (hinj x hx) hA
+            refine Or.inr ⟨k, Finset.mem_erase.2 ⟨fun h => ?_, Finset.mem_univ _⟩, hk⟩
+            exact hi _ (hs b) x (hball x hx) (h ▸ hk1)
+          · exact Or.inl (lab_zero (ZMod p) (not_exists.1 hA) x)
     have hiff : ∀ q' ∈ U, ((∀ᶠ N in atTop, W N q' ≠ 0) ↔ ∀ᶠ N in atTop, W N q ≠ 0) := by
       intro q' hq'
       refine eventually_congr (hW.mono fun N hN => ?_)
@@ -1586,15 +1489,8 @@ private noncomputable def ar (K : CC) : ℝ := (volume K.s).toReal
 
 private lemma vol_lt_top (K : CC) : volume K.s < ⊤ := K.cp.measure_lt_top
 
-private lemma vol_int (K : CC) : volume (interior K.s) = volume K.s := by
-  refine le_antisymm (measure_mono interior_subset) ?_
-  have h : K.s ⊆ interior K.s ∪ frontier K.s := by
-    intro x hx
-    by_cases hx' : x ∈ interior K.s
-    · exact Or.inl hx'
-    · exact Or.inr ⟨subset_closure hx, hx'⟩
-  refine (measure_mono h).trans ((measure_union_le _ _).trans ?_)
-  rw [K.cv.addHaar_frontier volume, add_zero]
+private lemma vol_int (K : CC) : volume (interior K.s) = volume K.s :=
+  measure_congr (interior_ae_eq_of_null_frontier (K.cv.addHaar_frontier volume))
 
 private lemma continuous_ar : Continuous ar := by
   rw [continuous_iff_continuousAt]
@@ -1612,60 +1508,12 @@ private lemma continuous_ar : Continuous ar := by
   exact (ENNReal.tendsto_toReal hfin).comp hv
 
 private lemma int_nonempty_iff (K : CC) : (interior K.s).Nonempty ↔ 0 < ar K := by
-  constructor
-  · intro h
-    refine ENNReal.toReal_pos ?_ (vol_lt_top K).ne
-    exact (isOpen_interior.measure_pos volume h |>.trans_le (measure_mono interior_subset)).ne'
-  · intro h
-    by_contra hne
-    rw [not_nonempty_iff_eq_empty] at hne
-    rw [ar, ← vol_int, hne] at h
-    simp at h
+  rw [ar, ENNReal.toReal_pos_iff, and_iff_left (vol_lt_top K), ← vol_int,
+    isOpen_interior.measure_pos_iff volume]
 
 section Perim
 open scoped RealInnerProductSpace NNReal ENNReal Pointwise
 open MathlibExt.Analysis.InnerProductSpace.ConvexProjection
-
-/-- supporting direction at a frontier point -/
-private lemma exists_normal {K : Set E} (hK : Convex ℝ K) (hc : IsClosed K)
-    {z : E} (hz : z ∈ frontier K) : ∃ u : E, u ≠ 0 ∧ ∀ w ∈ K, ⟪u, w - z⟫ ≤ 0 := by
-  by_cases hne : (interior K).Nonempty
-  · have hz' : z ∉ interior K := hz.2
-    obtain ⟨f, hf⟩ := geometric_hahn_banach_open_point hK.interior isOpen_interior hz'
-    have hcl : ∀ w ∈ K, f w ≤ f z := by
-      intro w hw
-      have h1 : w ∈ closure (interior K) := by
-        rw [hK.closure_interior_eq_closure_of_nonempty_interior hne]
-        exact subset_closure hw
-      have h2 : closure (interior K) ⊆ {w | f w ≤ f z} :=
-        closure_minimal (fun w hw => (hf w hw).le) (isClosed_le f.continuous continuous_const)
-      exact h2 h1
-    refine ⟨(InnerProductSpace.toDual ℝ E).symm f, ?_, fun w hw => ?_⟩
-    · intro h0
-      obtain ⟨w, hw⟩ := hne
-      have hf0 : f = 0 := by simpa using h0
-      have := hf w hw
-      simp [hf0] at this
-    · rw [InnerProductSpace.toDual_symm_apply, map_sub]
-      linarith [hcl w hw]
-  · have hzK : z ∈ K := hc.closure_eq ▸ frontier_subset_closure hz
-    have h1 : affineSpan ℝ K ≠ ⊤ := by
-      intro h
-      exact hne ((hK.interior_nonempty_iff_affineSpan_eq_top).2 h)
-    have h2 : (affineSpan ℝ K).direction ≠ ⊤ := by
-      intro h
-      apply h1
-      exact (AffineSubspace.direction_eq_top_iff_of_nonempty
-        ⟨z, subset_affineSpan ℝ K hzK⟩).1 h
-    have h3 : (affineSpan ℝ K).directionᗮ ≠ ⊥ := by
-      intro h
-      exact h2 (Submodule.orthogonal_eq_bot_iff.1 h)
-    obtain ⟨u, hu, hu0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot h3
-    refine ⟨u, hu0, fun w hw => ?_⟩
-    have := AffineSubspace.vsub_mem_direction (subset_affineSpan ℝ K hw)
-      (subset_affineSpan ℝ K hzK)
-    rw [vsub_eq_sub] at this
-    rw [Submodule.inner_left_of_mem_orthogonal this hu]
 
 /-- monotonicity of perimeter -/
 private lemma per_mono {K L : Set E} (hK : Convex ℝ K) (hKc : IsClosed K)
@@ -1675,115 +1523,49 @@ private lemma per_mono {K L : Set E} (hK : Convex ℝ K) (hKc : IsClosed K)
   · simp
   have hcomp : IsComplete K := hKc.isComplete
   have hlip := lipschitzWith_convexProjection hKn hcomp hK
-  have hsub : frontier K ⊆ convexProjection K '' (frontier L) := by
-    intro z hz
-    have hzK : z ∈ K := hKc.closure_eq ▸ frontier_subset_closure hz
-    obtain ⟨u, hu0, hu⟩ := exists_normal hK hKc hz
-    -- last exit from L along the ray
-    let S : Set ℝ := {t | 0 ≤ t ∧ z + t • u ∈ L}
-    have hcont : Continuous fun t : ℝ => z + t • u := by fun_prop
-    have hScl : IsClosed S := by
-      have : S = Ici 0 ∩ (fun t : ℝ => z + t • u) ⁻¹' L := rfl
-      rw [this]
-      exact isClosed_Ici.inter (hL.isClosed.preimage hcont)
-    have hS0 : (0 : ℝ) ∈ S := ⟨le_rfl, by simpa using h hzK⟩
+  have hout : convexProjection K '' Kᶜ ⊆ convexProjection K '' frontier L := by
+    rintro _ ⟨x, hx, rfl⟩
+    have hzK := convexProjection_mem hKn hcomp hK x
+    have hv := convexProjection_variational hKn hcomp hK x
+    set z := convexProjection K x
+    have hu : 0 < ‖x - z‖ := norm_pos_iff.2 (sub_ne_zero.2 fun h => hx (h ▸ hzK))
+    -- the ray from `z` through `x` starts in `L` and leaves it
+    let g : ℝ → E := fun t => z + |t| • (x - z)
+    have hg : Continuous g := by fun_prop
     obtain ⟨M, hM⟩ := hL.isBounded.exists_norm_le
-    have hu' : 0 < ‖u‖ := norm_pos_iff.2 hu0
-    have hSb : BddAbove S := by
-      refine ⟨(M + ‖z‖) / ‖u‖, ?_⟩
-      rintro t ⟨ht0, ht⟩
-      rw [le_div_iff₀ hu']
-      have h1 := hM _ ht
-      have h2 : ‖t • u‖ ≤ ‖z + t • u‖ + ‖z‖ := by
-        have := norm_sub_le (z + t • u) z
-        simpa using this
-      rw [norm_smul, Real.norm_of_nonneg ht0] at h2
+    obtain ⟨t, ht⟩ : (frontier (g ⁻¹' L)).Nonempty := by
+      refine nonempty_frontier_iff.2 ⟨⟨0, by simpa [g] using h hzK⟩, fun hall => ?_⟩
+      have h1 := hM _ (hall ▸ mem_univ ((M + ‖z‖ + 1) / ‖x - z‖) : _ ∈ g ⁻¹' L)
+      have h2 := norm_sub_le (g ((M + ‖z‖ + 1) / ‖x - z‖)) z
+      rw [add_sub_cancel_left, norm_smul, Real.norm_eq_abs, abs_abs] at h2
+      have h3 := mul_le_mul_of_nonneg_right (le_abs_self ((M + ‖z‖ + 1) / ‖x - z‖)) hu.le
+      rw [div_mul_cancel₀ _ hu.ne'] at h3
       linarith
-    have hT := hScl.csSup_mem ⟨0, hS0⟩ hSb
-    set T := sSup S with hTdef
-    refine ⟨z + T • u, ⟨subset_closure hT.2, fun hint => ?_⟩, ?_⟩
-    · have : ∀ᶠ t in 𝓝 T, z + t • u ∈ L :=
-        (hcont.continuousAt (x := T)).eventually (mem_interior_iff_mem_nhds.1 hint)
-      obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1 this
-      have h1 : T + ε / 2 ∈ S := by
-        refine ⟨by linarith [hT.1], hball ?_⟩
-        rw [Real.dist_eq]
-        rw [abs_lt]
-        constructor <;> linarith
-      have := le_csSup hSb h1
-      linarith
-    · apply convexProjection_eq_of_isNearestPoint hKn hcomp hK hzK
-      refine (norm_eq_iInf_iff_real_inner_le_zero hK hzK).2 fun w hw => ?_
-      have : z + T • u - z = T • u := by abel
-      rw [this, real_inner_smul_left]
-      exact mul_nonpos_of_nonneg_of_nonpos hT.1 (hu w hw)
+    refine ⟨g t, hg.frontier_preimage_subset L ht, convexProjection_eq_of_isNearestPoint hKn hcomp
+      hK hzK ((norm_eq_iInf_iff_real_inner_le_zero hK hzK).2 fun w hw => ?_)⟩
+    rw [add_sub_cancel_left, real_inner_smul_left]
+    exact mul_nonpos_of_nonneg_of_nonpos (abs_nonneg t) (hv w hw)
+  have hcl : IsClosed (convexProjection K '' frontier L) := ((hL.of_isClosed_subset
+    isClosed_frontier hL.isClosed.frontier_subset).image hlip.continuous).isClosed
+  have hsub : frontier K ⊆ convexProjection K '' frontier L := fun z hz => by
+    rw [← convexProjection_eq_self_of_mem hKn hcomp hK (hKc.frontier_subset hz)]
+    rw [frontier_eq_closure_inter_closure] at hz
+    exact closure_minimal hout hcl
+      (image_closure_subset_closure_image hlip.continuous (mem_image_of_mem _ hz.2))
   calc μH[1] (frontier K) ≤ μH[1] (convexProjection K '' (frontier L)) := measure_mono hsub
     _ ≤ (1 : ℝ≥0) ^ (1 : ℝ) * μH[1] (frontier L) :=
       hlip.lipschitzOnWith.hausdorffMeasure_image_le zero_le_one
     _ = μH[1] (frontier L) := by simp
 
-private lemma per_ball_lt_top (r : ℝ) : μH[1] (Metric.sphere (0 : E) r) < ⊤ := by
-  let f : ℝ → E := fun t => !₂[r * Real.cos t, r * Real.sin t]
-  have hf : ContDiff ℝ 1 f := by
-    rw [contDiff_euclidean]
-    intro i
-    fin_cases i
-    · simpa [f] using contDiff_const.mul Real.contDiff_cos
-    · simpa [f] using contDiff_const.mul Real.contDiff_sin
-  have hsub : Metric.sphere (0 : E) r ⊆ f '' Icc (-Real.pi) Real.pi := by
-    intro x hx
-    have hx' : ‖x‖ = r := by simpa using hx
-    let c : ℂ := ⟨x 0, x 1⟩
-    have hc : ‖c‖ = r := by
-      rw [← hx', EuclideanSpace.norm_eq, Complex.norm_def, Complex.normSq_apply]
-      simp [Fin.sum_univ_two, c, sq]
-    refine ⟨c.arg, ⟨(Complex.neg_pi_lt_arg c).le, Complex.arg_le_pi c⟩, ?_⟩
-    have h1 := Complex.norm_mul_cos_arg c
-    have h2 := Complex.norm_mul_sin_arg c
-    rw [hc] at h1 h2
-    ext i
-    fin_cases i
-    · simpa [f] using h1
-    · simpa [f] using h2
-  obtain ⟨C, hC⟩ := hf.contDiffOn.exists_lipschitzOnWith one_ne_zero
-    (convex_Icc (-Real.pi) Real.pi) isCompact_Icc
-  refine (measure_mono hsub).trans_lt ?_
-  refine (hC.hausdorffMeasure_image_le zero_le_one).trans_lt ?_
-  refine ENNReal.mul_lt_top (by simp) ?_
-  rw [hausdorffMeasure_real, Real.volume_Icc]
-  exact ENNReal.ofReal_lt_top
-
 private lemma per_lt_top {K : Set E} (hK : Convex ℝ K) (hKc : IsCompact K) :
     μH[1] (frontier K) < ⊤ := by
   obtain ⟨M, hM⟩ := hKc.isBounded.subset_closedBall 0
   refine (per_mono hK hKc.isClosed (isCompact_closedBall 0 M) hM).trans_lt ?_
-  exact (measure_mono Metric.frontier_closedBall_subset_sphere).trans_lt (per_ball_lt_top M)
-
-/-- scaling about a point -/
-private noncomputable def hmt (z : E) (c : ℝ) (hc : 0 < c) : E ≃ₜ E :=
-  ((Homeomorph.addRight (-z)).trans (Homeomorph.smulOfNeZero c hc.ne')).trans
-    (Homeomorph.addLeft z)
-
-private lemma hmt_apply (z : E) (c : ℝ) (hc : 0 < c) (x : E) : hmt z c hc x = z + c • (x - z) := by
-  simp [hmt, sub_eq_add_neg]
-
-private lemma per_homothety (K : Set E) (z : E) {c : ℝ} (hc : 0 < c) :
-    μH[1] (frontier (hmt z c hc '' K)) = ENNReal.ofReal c * μH[1] (frontier K) := by
-  rw [← (hmt z c hc).image_frontier]
-  have h1 : hmt z c hc '' frontier K = (fun x => x + (z - c • z)) '' (c • frontier K) := by
-    rw [← image_smul, image_image]
-    refine image_congr fun x _ => ?_
-    rw [hmt_apply, smul_sub]; abel
-  rw [h1, (isometry_add_right (z - c • z)).hausdorffMeasure_image (Or.inl zero_le_one),
-    Measure.hausdorffMeasure_smul₀ zero_le_one hc.ne']
-  simp only [NNReal.rpow_one, ENNReal.smul_def, smul_eq_mul]
-  congr 1
-  change ‖c‖ₑ = _
-  rw [← ofReal_norm, Real.norm_of_nonneg hc.le]
+  refine (measure_mono Metric.frontier_closedBall_subset_sphere).trans_lt ?_
+  rw [hausdorffMeasure_sphere_of_finrank_eq_two (V := E) (by simp)]
+  exact ENNReal.ofReal_lt_top
 
 end Perim
-
-open scoped RealInnerProductSpace
 
 open scoped RealInnerProductSpace
 section Power
@@ -1797,18 +1579,11 @@ private noncomputable def cell (K : CC) (a : ι → E) (b : ι → ℝ) (i : ι)
   cv := by
     refine K.cv.inter ?_
     intro x hx y hy s t hs ht hst j
-    have h1 := mul_le_mul_of_nonneg_left (hx j) hs
-    have h2 := mul_le_mul_of_nonneg_left (hy j) ht
     simp only [inner_add_right, real_inner_smul_right]
-    have h3 : b j = s * b j + t * b j := by rw [← add_mul, hst, one_mul]
-    have h4 : b i = s * b i + t * b i := by rw [← add_mul, hst, one_mul]
-    rw [h3, h4]
-    linarith
+    linear_combination s * hx j + t * hy j + (b i - b j) * hst
   cp := by
     refine K.cp.inter_right ?_
-    have : {z : E | ∀ j, ⟪a j, z⟫ + b j ≤ ⟪a i, z⟫ + b i}
-        = ⋂ j, {z : E | ⟪a j, z⟫ + b j ≤ ⟪a i, z⟫ + b i} := by ext; simp
-    rw [this]
+    simp only [ofPred_forall]
     exact isClosed_iInter fun j => isClosed_le (by fun_prop) (by fun_prop)
 
 private lemma mem_cell {K : CC} {a : ι → E} {b : ι → ℝ} {i : ι} {z : E} :
@@ -1817,18 +1592,15 @@ private lemma mem_cell {K : CC} {a : ι → E} {b : ι → ℝ} {i : ι} {z : E}
 private lemma mem_int_cell_of [Finite ι] {K : CC} {a : ι → E} {b : ι → ℝ} {i : ι}
     {z : E} (hz : z ∈ interior K.s)
     (h : ∀ j, j ≠ i → ⟪a j, z⟫ + b j < ⟪a i, z⟫ + b i) : z ∈ interior (cell K a b i).s := by
-  have ho : IsOpen (interior K.s ∩ ⋂ j, {z : E | j ≠ i → ⟪a j, z⟫ + b j < ⟪a i, z⟫ + b i}) := by
-    refine isOpen_interior.inter (isOpen_iInter_of_finite fun j => ?_)
-    by_cases hj : j = i
-    · simp [hj]
-    · simp only [ne_eq, hj, not_false_eq_true, forall_const]
-      exact isOpen_lt (by fun_prop) (by fun_prop)
-  refine interior_maximal ?_ ho ⟨hz, mem_iInter.2 h⟩
-  rintro w ⟨hw1, hw2⟩
-  refine ⟨interior_subset hw1, fun j => ?_⟩
+  have h1 : ∀ᶠ w in 𝓝 z, ∀ j, j ≠ i → ⟪a j, w⟫ + b j < ⟪a i, w⟫ + b i :=
+    Filter.eventually_all.2 fun j => Filter.eventually_imp_distrib_left.2 fun hj =>
+      (isOpen_lt (by fun_prop) (by fun_prop)).mem_nhds (h j hj)
+  rw [mem_interior_iff_mem_nhds] at hz ⊢
+  filter_upwards [hz, h1] with w hw1 hw2
+  refine ⟨hw1, fun j => ?_⟩
   by_cases hj : j = i
   · rw [hj]
-  · exact (mem_iInter.1 hw2 j hj).le
+  · exact (hw2 j hj).le
 
 private lemma lt_of_mem_int_cell {K : CC} {a : ι → E} (ha : Function.Injective a)
     {b : ι → ℝ} {i : ι}
@@ -1850,22 +1622,14 @@ private lemma lt_of_mem_int_cell {K : CC} {a : ι → E} (ha : Function.Injectiv
 private lemma continuousAt_cell [Finite ι] (K : CC) {a : ι → E} (ha : Function.Injective a)
     (b : ι → ℝ) (i : ι) :
     ContinuousAt (fun q : (CC × (ι → E)) × (ι → ℝ) => cell q.1.1 q.1.2 q.2 i) ((K, a), b) := by
+  have hc : ContinuousAt (fun q : (CC × (ι → E)) × (ι → ℝ) => q.1.1) ((K, a), b) := by fun_prop
   refine continuousAt_CC (fun z hz => ?_) (fun V hV hKV => ?_)
-  · have h1 : ∀ᶠ q : (CC × (ι → E)) × (ι → ℝ) in 𝓝 ((K, a), b), z ∈ interior q.1.1.s := by
-      have hc : Continuous fun q : (CC × (ι → E)) × (ι → ℝ) => q.1.1 := by fun_prop
-      refine hc.continuousAt.eventually ((isOpen_mem_int z).mem_nhds ?_)
-      exact interior_mono inter_subset_left hz
+  · have h1 := hc.eventually
+      ((isOpen_mem_int z).mem_nhds (interior_mono inter_subset_left hz))
     have h2 : ∀ᶠ q : (CC × (ι → E)) × (ι → ℝ) in 𝓝 ((K, a), b), ∀ j, j ≠ i →
-        ⟪q.1.2 j, z⟫ + q.2 j < ⟪q.1.2 i, z⟫ + q.2 i := by
-      rw [Filter.eventually_all]
-      intro j
-      by_cases hj : j = i
-      · simp [hj]
-      · have := lt_of_mem_int_cell ha hz j hj
-        have h3 : ∀ᶠ q : (CC × (ι → E)) × (ι → ℝ) in 𝓝 ((K, a), b),
-            ⟪q.1.2 j, z⟫ + q.2 j < ⟪q.1.2 i, z⟫ + q.2 i :=
-          (isOpen_lt (by fun_prop) (by fun_prop)).mem_nhds this
-        exact h3.mono fun q hq _ => hq
+        ⟪q.1.2 j, z⟫ + q.2 j < ⟪q.1.2 i, z⟫ + q.2 i :=
+      Filter.eventually_all.2 fun j => Filter.eventually_imp_distrib_left.2 fun hj =>
+        (isOpen_lt (by fun_prop) (by fun_prop)).mem_nhds (lt_of_mem_int_cell ha hz j hj)
     exact (h1.and h2).mono fun q hq => mem_int_cell_of hq.1 hq.2
   · have hC : IsCompact (K.s \ V) := K.cp.diff hV
     let n : Set (E × ((ι → E) × (ι → ℝ))) :=
@@ -1882,8 +1646,7 @@ private lemma continuousAt_cell [Finite ι] (K : CC) {a : ι → E} (ha : Functi
       exact mem_iUnion.2 ⟨j, not_le.1 hj⟩
     obtain ⟨u, v, hu, hv, hCu, hbv, huv⟩ := generalized_tube_lemma hC isCompact_singleton hn hsub
     have h1 : ∀ᶠ q : (CC × (ι → E)) × (ι → ℝ) in 𝓝 ((K, a), b), q.1.1.s ⊆ V ∪ u := by
-      have hc : Continuous fun q : (CC × (ι → E)) × (ι → ℝ) => q.1.1 := by fun_prop
-      refine hc.continuousAt.eventually ((isOpen_subset (hV.union hu)).mem_nhds ?_)
+      refine hc.eventually ((isOpen_subset (hV.union hu)).mem_nhds ?_)
       intro z hz
       by_cases hzV : z ∈ V
       · exact Or.inl hzV
@@ -1982,10 +1745,8 @@ private lemma exists_sol [Fintype ι] [Nonempty ι] {K : CC} (hK : 0 < ar K)
   classical
   have hcard : (0 : ℝ) < Fintype.card ι := by exact_mod_cast Fintype.card_pos
   obtain ⟨M, hM⟩ := K.cp.isBounded.exists_norm_le
-  obtain ⟨A, hA⟩ : ∃ A, ∀ i, ‖a i‖ ≤ A := by
-    obtain ⟨i, hi⟩ := Finite.exists_max fun i => ‖a i‖
-    exact ⟨_, hi⟩
-  set Q := 2 * A * M with hQ
+  have hA : ∀ i, ‖a i‖ ≤ ‖a‖ := norm_le_pi_norm a
+  set Q := 2 * ‖a‖ * M with hQ
   have hQ0 : 0 ≤ Q := by
     obtain ⟨z, hz⟩ := nonempty_of_ar_pos hK
     simpa using inner_bound hA hM i₀ i₀ hz
@@ -2059,13 +1820,11 @@ private lemma exists_sol [Fintype ι] [Nonempty ι] {K : CC} (hK : 0 < ar K)
       · linarith
       · linarith [min_le_left (ε / 2) 1])
     have hmem : Function.update b i (b i + t) ∈ S := by
-      refine ⟨⟨fun j => ?_, fun j => ?_⟩, ?_, fun j hj => ?_⟩
-      · by_cases hji : j = i
-        · subst hji; simp only [Function.update_self]; linarith [hbS.1.1 j]
-        · simp only [Function.update_of_ne hji]; exact hbS.1.1 j
-      · by_cases hji : j = i
-        · subst hji; simp only [Function.update_self]; linarith [hbQ j]
-        · simp only [Function.update_of_ne hji]; exact hbS.1.2 j
+      have hl := hbS.1.1 i
+      have hu := hbQ i
+      dsimp only at hl
+      refine ⟨⟨le_update_iff.2 ⟨by linarith, fun j _ => hbS.1.1 j⟩,
+        update_le_iff.2 ⟨by linarith, fun j _ => hbS.1.2 j⟩⟩, ?_, fun j hj => ?_⟩
       · rw [Function.update_of_ne hi.symm]; exact hbS.2.1
       · by_cases hji : j = i
         · subst hji; exact h2.le
@@ -2086,12 +1845,24 @@ private lemma exists_sol [Fintype ι] [Nonempty ι] {K : CC} (hK : 0 < ar K)
   refine ⟨b, hbS.2.1, fun i => ?_⟩
   by_cases hi : i = i₀
   · subst hi
-    have h1 := Finset.add_sum_erase Finset.univ (fun j => ar (cell K a b j)) (Finset.mem_univ i)
-    have h2 := Finset.add_sum_erase Finset.univ (fun _ : ι => v) (Finset.mem_univ i)
-    have h3 : ∑ j ∈ Finset.univ.erase i, ar (cell K a b j) = ∑ _j ∈ Finset.univ.erase i, v :=
-      Finset.sum_congr rfl fun j hj => hne j (Finset.ne_of_mem_erase hj)
+    have h1 := Fintype.sum_eq_single i fun j hj => sub_eq_zero.2 (hne j hj)
+    rw [Finset.sum_sub_distrib] at h1
     linarith
   · exact hne i hi
+
+/-- Let `K` and `L` be compact convex subsets of the plane. If `K` is contained in `L`, the area of
+`L` is positive and `K` has the same area as `L`, then `L` is contained in `K`. -/
+private lemma subset_of_ar_eq {K L : CC} (h : K.s ⊆ L.s) (hL : 0 < ar L) (he : ar K = ar L) :
+    L.s ⊆ K.s := by
+  have hK := K.cp.isClosed
+  have h0 : interior L.s \ K.s = ∅ := by
+    rw [← (isOpen_interior.sdiff hK).measure_eq_zero_iff volume]
+    refine measure_mono_null (sdiff_subset_sdiff_left interior_subset) ?_
+    rw [measure_sdiff h hK.measurableSet.nullMeasurableSet (vol_lt_top _).ne,
+      (ENNReal.toReal_eq_toReal_iff' (vol_lt_top _).ne (vol_lt_top _).ne).1 he, tsub_self]
+  refine subset_closure.trans ?_
+  rw [← L.cv.closure_interior_eq_closure_of_nonempty_interior ((int_nonempty_iff L).2 hL)]
+  exact closure_minimal (sdiff_eq_empty.1 h0) hK
 
 private lemma sol_unique [Fintype ι] [Nonempty ι] {K : CC} (hK : 0 < ar K)
     {a : ι → E} (ha : Function.Injective a)
@@ -2105,57 +1876,29 @@ private lemma sol_unique [Fintype ι] [Nonempty ι] {K : CC} (hK : 0 < ar K)
   push Not at hcon
   obtain ⟨j₀, hj₀⟩ := hcon
   let I : Set ι := {i | b' i - b i = M}
-  have hstrict : ∀ j, j ∉ I → b' j - b j < M := fun j hj => lt_of_le_of_ne (hi₀ j) hj
   let A : Set E := ⋃ i ∈ I, (cell K a b i).s
-  let A' : Set E := ⋃ i ∈ I, (cell K a b' i).s
   have hAcl : IsClosed A := (toFinite I).isClosed_biUnion fun i _ => (cell K a b i).cp.isClosed
-  have hsub : ∀ i ∈ I, (cell K a b i).s ⊆ (cell K a b' i).s := by
-    rintro i hi z ⟨hz1, hz2⟩
+  have hsub : ∀ i ∈ I, (cell K a b' i).s ⊆ (cell K a b i).s := by
+    intro i hi
+    refine subset_of_ar_eq ?_ (by rw [hb' i]; exact hv0) (by rw [hb i, hb' i])
+    rintro z ⟨hz1, hz2⟩
     refine ⟨hz1, fun j => ?_⟩
-    have h1 := hz2 j
     have h2 : b' i - b i = M := hi
-    have h3 := hi₀ j
-    linarith
-  have hnull : volume (A' \ A) = 0 := by
-    have h1 : A' \ A ⊆ ⋃ i ∈ I, ((cell K a b' i).s \ (cell K a b i).s) := by
-      rintro z ⟨hz, hzA⟩
-      obtain ⟨i, hi, hzi⟩ := mem_iUnion₂.1 hz
-      exact mem_iUnion₂.2 ⟨i, hi, hzi, fun h => hzA (mem_iUnion₂.2 ⟨i, hi, h⟩)⟩
-    refine measure_mono_null h1 ((measure_biUnion_null_iff (toFinite I).countable).2 fun i hi => ?_)
-    rw [measure_sdiff (hsub i hi) (cell K a b i).cp.isClosed.measurableSet.nullMeasurableSet
-      (vol_lt_top _).ne]
-    have h2 : ar (cell K a b' i) = ar (cell K a b i) := by rw [hb i, hb' i]
-    have h3 := (ENNReal.toReal_eq_toReal_iff' (vol_lt_top _).ne (vol_lt_top _).ne).1 h2
-    rw [h3, tsub_self]
+    linarith [hz2 j, hi₀ j]
   have hopen : ∀ z ∈ A, z ∈ interior K.s → z ∈ interior A := by
     intro z hz hzK
     obtain ⟨i, hi, hzi⟩ := mem_iUnion₂.1 hz
-    let N : Set E := interior K.s ∩ ⋂ j, {w : E | j ∉ I → ⟪a j, w⟫ + b' j < ⟪a i, w⟫ + b' i}
-    have hN : IsOpen N := by
-      refine isOpen_interior.inter (isOpen_iInter_of_finite fun j => ?_)
-      by_cases hj : j ∈ I
-      · simp [hj]
-      · simp only [hj, not_false_eq_true, forall_const]
-        exact isOpen_lt (by fun_prop) (by fun_prop)
-    have hzN : z ∈ N := by
-      refine ⟨hzK, mem_iInter.2 fun j hj => ?_⟩
-      have h1 := hzi.2 j
-      have h2 : b' i - b i = M := hi
-      have h3 := hstrict j hj
-      linarith
-    have hNA' : N ⊆ A' := by
-      rintro w ⟨hw1, hw2⟩
-      obtain ⟨k, hk⟩ := Finite.exists_max fun j => ⟪a j, w⟫ + b' j
-      have hkI : k ∈ I := by
-        by_contra hkI
-        exact absurd (hk i) (not_le.2 (mem_iInter.1 hw2 k hkI))
-      exact mem_iUnion₂.2 ⟨k, hkI, interior_subset hw1, hk⟩
-    have h0 : N \ A = ∅ := by
-      by_contra hne
-      have h1 : 0 < volume (N \ A) :=
-        (hN.sdiff hAcl).measure_pos volume (nonempty_iff_ne_empty.2 hne)
-      exact absurd (measure_mono_null (sdiff_subset_sdiff_left hNA') hnull) h1.ne'
-    exact interior_maximal (sdiff_eq_empty.1 h0) hN hzN
+    have h1 : ∀ᶠ w in 𝓝 z, ∀ j, j ∉ I → ⟪a j, w⟫ + b' j < ⟪a i, w⟫ + b' i :=
+      Filter.eventually_all.2 fun j => Filter.eventually_imp_distrib_left.2 fun hj =>
+        (isOpen_lt (by fun_prop) (by fun_prop)).mem_nhds (show _ + _ < _ + _ by
+          have h2 : b' i - b i = M := hi
+          have h3 : b' j - b j < M := lt_of_le_of_ne (hi₀ j) hj
+          linarith [hzi.2 j])
+    rw [mem_interior_iff_mem_nhds] at hzK ⊢
+    filter_upwards [hzK, h1] with w hw1 hw2
+    obtain ⟨k, hk⟩ := Finite.exists_max fun j => ⟪a j, w⟫ + b' j
+    have hkI : k ∈ I := by_contra fun hkI => absurd (hk i) (not_le.2 (hw2 k hkI))
+    exact mem_iUnion₂.2 ⟨k, hkI, hsub k hkI ⟨hw1, hk⟩⟩
   have hint : ∀ i, (interior (cell K a b i).s).Nonempty := fun i =>
     (int_nonempty_iff _).2 (by rw [hb i]; exact hv0)
   have hcover : interior K.s ⊆ interior A ∪ Aᶜ := by
@@ -2195,14 +1938,10 @@ private lemma eventually_good {ι : Type*} [Finite ι] {K : CC} {a : ι → E}
     ∀ᶠ q : CC × (ι → E) in 𝓝 (K, a), 0 < ar q.1 ∧ Function.Injective q.2 := by
   have h1 : ∀ᶠ q : CC × (ι → E) in 𝓝 (K, a), 0 < ar q.1 :=
     (isOpen_lt continuous_const (continuous_ar.comp continuous_fst)).mem_nhds h.1
-  have h2 : ∀ᶠ q : CC × (ι → E) in 𝓝 (K, a), ∀ i j, i ≠ j → q.2 i ≠ q.2 j := by
-    rw [Filter.eventually_all]; intro i
-    rw [Filter.eventually_all]; intro j
-    by_cases hij : i = j
-    · simp [hij]
-    · have h3 : ∀ᶠ q : CC × (ι → E) in 𝓝 (K, a), q.2 i ≠ q.2 j :=
-        (isOpen_ne_fun (by fun_prop) (by fun_prop)).mem_nhds fun h' => hij (h.2 h')
-      exact h3.mono fun q hq _ => hq
+  have h2 : ∀ᶠ q : CC × (ι → E) in 𝓝 (K, a), ∀ i j, i ≠ j → q.2 i ≠ q.2 j :=
+    Filter.eventually_all.2 fun i => Filter.eventually_all.2 fun j =>
+      Filter.eventually_imp_distrib_left.2 fun hij =>
+        (isOpen_ne_fun (by fun_prop) (by fun_prop)).mem_nhds (h.2.ne hij)
   exact (h1.and h2).mono fun q hq => ⟨hq.1, fun i j hij => by_contra fun hne => hq.2 i j hne hij⟩
 
 variable {ι : Type*} [Fintype ι] [Nonempty ι]
@@ -2246,52 +1985,33 @@ private lemma part_perm (K : CC) (a : ι → E) (ρ : Equiv.Perm ι) (i : ι) :
       ext z
       simp only [mem_cell, Equiv.symm_apply_apply]
       refine and_congr_right fun _ => ?_
-      constructor
-      · intro hz j
-        simpa using hz (ρ j)
-      · intro hz j
-        simpa using hz (ρ.symm j)
+      exact ρ.forall_congr_right.symm.trans (by simp)
     have hs2 : IsSol K a (fun j => b (ρ j)) := fun i => by rw [← hcell i]; exact hs (ρ i)
     rw [part_eq_cell h hs2, part_eq_cell h' hs, hcell]
-  · have h' : ¬ (0 < ar K ∧ Function.Injective (fun j => a (ρ.symm j))) := by
-      rintro ⟨h1, h2⟩
-      refine h ⟨h1, ?_⟩
-      have := h2.comp ρ.injective
-      simpa [Function.comp_def] using this
-    rw [part, part, ite_eq_right h, ite_eq_right h']
+  · rw [part, part, ite_eq_right h, ite_eq_right fun h' =>
+      h ⟨h'.1, (ρ.symm.injective_comp a).1 h'.2⟩]
 
 private lemma continuousAt_wt {K : CC} {a : ι → E} (h : 0 < ar K ∧ Function.Injective a) :
     ContinuousAt (fun q : CC × (ι → E) => wt q.1 q.2) (K, a) := by
   obtain ⟨M, hM⟩ := K.cp.isBounded.exists_norm_le
-  obtain ⟨A, hA⟩ : ∃ A, ∀ i, ‖a i‖ ≤ A := by
-    obtain ⟨i, hi⟩ := Finite.exists_max fun i => ‖a i‖
-    exact ⟨_, hi⟩
-  set Q := 2 * (A + 1) * (M + 1) with hQ
+  have hA : ∀ i, ‖a i‖ ≤ ‖a‖ := norm_le_pi_norm a
+  set Q := 2 * (‖a‖ + 1) * (M + 1) with hQ
   set i₀ : ι := Classical.arbitrary ι with hi₀
   have h1 : ∀ᶠ q : CC × (ι → E) in 𝓝 (K, a), q.1.s ⊆ Metric.ball 0 (M + 1) := by
     refine (continuous_fst.continuousAt (x := (K, a))).eventually
       ((isOpen_subset Metric.isOpen_ball).mem_nhds fun z hz => ?_)
     rw [mem_ball_zero_iff]
     linarith [hM z hz]
-  have h2 : ∀ᶠ q : CC × (ι → E) in 𝓝 (K, a), ∀ i, ‖q.2 i‖ < A + 1 := by
-    rw [Filter.eventually_all]; intro i
-    have ho : IsOpen {q : CC × (ι → E) | ‖q.2 i‖ < A + 1} :=
-      isOpen_lt (by fun_prop) (by fun_prop)
-    exact ho.mem_nhds (show ‖a i‖ < A + 1 by linarith [hA i])
+  have h2 : ∀ᶠ q : CC × (ι → E) in 𝓝 (K, a), ∀ i, ‖q.2 i‖ < ‖a‖ + 1 :=
+    Filter.eventually_all.2 fun i => (isOpen_lt (by fun_prop) (by fun_prop)).mem_nhds
+      ((hA i).trans_lt (lt_add_one _))
   have hbox : ∀ᶠ q : CC × (ι → E) in 𝓝 (K, a),
       wt q.1 q.2 ∈ Icc (fun _ : ι => -Q) (fun _ => Q) := by
     refine ((h1.and h2).and (eventually_good h)).mono fun q ⟨⟨hq1, hq2⟩, hq3⟩ => ?_
     have hb := wt_spec hq3
     have hM' : ∀ z ∈ q.1.s, ‖z‖ ≤ M + 1 := fun z hz => (mem_ball_zero_iff.1 (hq1 hz)).le
-    refine ⟨fun i => ?_, fun i => ?_⟩
-    · have := sol_bound hq3.1 (fun i => (hq2 i).le) hM' hb.2 i₀ i
-      rw [hb.1] at this
-      dsimp only
-      linarith
-    · have := sol_bound hq3.1 (fun i => (hq2 i).le) hM' hb.2 i i₀
-      rw [hb.1] at this
-      dsimp only
-      linarith
+    have hs := sol_bound hq3.1 (fun i => (hq2 i).le) hM' hb.2
+    constructor <;> intro i <;> dsimp only <;> linarith [hs i₀ i, hs i i₀, hb.1]
   rw [ContinuousAt, tendsto_nhds]
   intro O hO hbO
   have hC : IsCompact (Icc (fun _ : ι => -Q) (fun _ => Q) \ O) := isCompact_Icc.diff hO
@@ -2348,25 +2068,18 @@ private lemma per_le {K L : CC} (h : K.s ⊆ L.s) : per K ≤ per L :=
 
 private lemma per_nonneg (K : CC) : 0 ≤ per K := ENNReal.toReal_nonneg
 
-private noncomputable def dil (z : E) (c : ℝ) (hc : 0 < c) (K : CC) : CC where
-  s := hmt z c hc '' K.s
-  cv := by
-    rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ s t hs ht hst
-    refine ⟨s • x + t • y, K.cv hx hy hs ht hst, ?_⟩
-    simp only [hmt_apply]
-    have hz : z = s • z + t • z := by rw [← add_smul, hst, one_smul]
-    have h2 : c • (s • x + t • y - z) = c • (s • (x - z) + t • (y - z)) := by
-      congr 1
-      nth_rewrite 1 [hz]
-      simp only [smul_sub]; abel
-    rw [h2]
-    nth_rewrite 1 [hz]
-    simp only [smul_add, smul_smul, mul_comm c]
-    abel
-  cp := K.cp.image (hmt z c hc).continuous
+/-- The image of the compact convex set `K` under the homothety with centre `z` and ratio `c`. -/
+private noncomputable def dil (z : E) (c : ℝ) (K : CC) : CC where
+  s := AffineMap.homothety z c '' K.s
+  cv := K.cv.affine_image _
+  cp := K.cp.image (AffineMap.homothety_continuous z c)
 
-private lemma per_dil (z : E) (c : ℝ) (hc : 0 < c) (K : CC) : per (dil z c hc K) = c * per K := by
-  rw [per, dil, per_homothety, ENNReal.toReal_mul, ENNReal.toReal_ofReal hc.le, per]
+private lemma per_dil (z : E) {c : ℝ} (hc : 0 < c) (K : CC) : per (dil z c K) = c * per K := by
+  have h : AffineMap.homothety z c '' frontier K.s = frontier (AffineMap.homothety z c '' K.s) :=
+    (AffineEquiv.homothetyUnitsMulHom z
+      (Units.mk0 c hc.ne')).toContinuousAffineEquiv.toHomeomorph.image_frontier K.s
+  rw [per, dil, ← h, hausdorffMeasure_homothety_image zero_le_one z hc.ne', per]
+  simp [ENNReal.smul_def, abs_of_pos hc]
 
 private lemma continuousAt_per {K : CC} (hK : (interior K.s).Nonempty) : ContinuousAt per K := by
   obtain ⟨z, hz⟩ := hK
@@ -2376,16 +2089,15 @@ private lemma continuousAt_per {K : CC} (hK : (interior K.s).Nonempty) : Continu
       (hcont.continuousAt.eventually (lt_mem_nhds (by simpa using hr))).filter_mono
         nhdsWithin_le_nhds
     obtain ⟨c, hc1, hc2⟩ := (h1.and (Ioo_mem_nhdsLT (zero_lt_one' ℝ))).exists
-    have hsub : (dil z c hc2.1 K).s ⊆ interior K.s := by
+    have hsub : (dil z c K).s ⊆ interior K.s := by
       rintro _ ⟨x, hx, rfl⟩
-      have := K.cv.add_smul_sub_mem_interior hx hz
-        (t := 1 - c) ⟨by linarith [hc2.2], by linarith [hc2.1]⟩
-      rw [hmt_apply]
-      convert this using 1
-      simp only [sub_smul, smul_sub, one_smul]; abel
-    refine (eventually_compact_subset (dil z c hc2.1 K).cp hsub).mono fun L hL => ?_
+      convert K.cv.add_smul_sub_mem_interior hx hz
+        (t := 1 - c) ⟨by linarith [hc2.2], by linarith [hc2.1]⟩ using 1
+      rw [AffineMap.homothety_apply, vsub_eq_sub, vadd_eq_add]
+      module
+    refine (eventually_compact_subset (dil z c K).cp hsub).mono fun L hL => ?_
     refine hc1.trans_le ?_
-    rw [← per_dil z c hc2.1]
+    rw [← per_dil z hc2.1]
     exact per_le (hL.trans interior_subset)
   · have h1 : ∀ᶠ c : ℝ in 𝓝[>] 1, c * per K < r :=
       (hcont.continuousAt.eventually (gt_mem_nhds (by simpa using hr))).filter_mono
@@ -2393,24 +2105,12 @@ private lemma continuousAt_per {K : CC} (hK : (interior K.s).Nonempty) : Continu
     obtain ⟨c, hc1, hc2⟩ := (h1.and self_mem_nhdsWithin).exists
     have hc2' : 1 < c := hc2
     have hc0 : 0 < c := by linarith
-    have hsub : K.s ⊆ interior (dil z c hc0 K).s := by
-      intro x hx
-      change x ∈ interior (hmt z c hc0 '' K.s)
-      rw [← (hmt z c hc0).image_interior]
-      have hi : c⁻¹ < 1 := inv_lt_one_of_one_lt₀ hc2'
-      have hi0 : 0 < c⁻¹ := inv_pos.2 hc0
-      have := K.cv.add_smul_sub_mem_interior hx hz (t := 1 - c⁻¹) ⟨by linarith, by linarith⟩
-      refine ⟨_, this, ?_⟩
-      rw [hmt_apply]
-      have h3 : x + (1 - c⁻¹) • (z - x) - z = c⁻¹ • (x - z) := by
-        simp only [sub_smul, smul_sub, one_smul]; abel
-      rw [h3, smul_smul, mul_inv_cancel₀ hc0.ne', one_smul]
-      abel
-    have h2 : ∀ᶠ L : CC in 𝓝 K, L.s ⊆ interior (dil z c hc0 K).s :=
+    have hsub := K.cv.subset_interior_image_homothety_of_one_lt hz c hc2'
+    have h2 : ∀ᶠ L : CC in 𝓝 K, L.s ⊆ interior (dil z c K).s :=
       (isOpen_subset isOpen_interior).mem_nhds hsub
     refine h2.mono fun L hL => ?_
     refine lt_of_le_of_lt ?_ hc1
-    rw [← per_dil z c hc0]
+    rw [← per_dil z hc0]
     exact per_le (hL.trans interior_subset)
 
 end Per
@@ -2441,15 +2141,9 @@ private lemma sep_one : Sep 1 := by
     ContinuousAt.comp (f := Prod.fst) (g := per) (x := (K, y)) (continuousAt_per hK)
       continuousAt_fst
   have hy : y = per K := by
-    rcases lt_trichotomy y (per K) with h | h | h
-    · exfalso
-      have h1 : ∀ᶠ q : CC × ℝ in 𝓝 (K, y), q.2 < per q.1 := continuousAt_snd.eventually_lt hc h
-      exact hq.2 (mem_interior_iff_mem_nhds.2 (h1.mono fun q hq => hq.le))
-    · exact h
-    · exfalso
-      have h1 : ∀ᶠ q : CC × ℝ in 𝓝 (K, y), per q.1 < q.2 := hc.eventually_lt continuousAt_snd h
-      obtain ⟨q, hq1, hq2⟩ := ((mem_closure_iff_frequently.1 hq.1).and_eventually h1).exists
-      exact absurd hq2 (not_lt.2 hq1)
+    have h := frontier_of_continuousAt (f := fun q : CC × ℝ => q.2 - per q.1) (C := Iic 0)
+      (continuousAt_snd.sub hc) (by simpa [preimage] using hq)
+    rwa [frontier_Iic, mem_singleton_iff, sub_eq_zero] at h
   refine ⟨fun _ => K.s, fun _ => ⟨K.cv, K.cp.isClosed, hK⟩, iUnion_const _,
     fun i j hij => absurd (Subsingleton.elim i j) hij, fun _ => by simp, fun _ => ?_⟩
   change _ = ENNReal.ofReal y
