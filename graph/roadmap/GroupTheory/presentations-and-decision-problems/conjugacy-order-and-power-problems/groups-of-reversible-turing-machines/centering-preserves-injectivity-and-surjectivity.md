@@ -16,10 +16,6 @@ For every such $T$, the map $T$ is injective if and only if $S$ is injective, an
 
 None.
 
-## Expansion
-
-Separate the description of the fibres of $C$ as simultaneous translations of tape and head from the bijection induced by $T$ between each fibre and its image fibre. Distinguish properties of an individual map from injectivity of the correspondence between machines.
-
 ## Sources
 
 - [S. Barbieri, J. Kari and V. Salo, *The group of reversible Turing machines: subgroups, generators, and computability*, Forum of Mathematics, Sigma 13 (2025), e176](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/211ADC1F9478BC66C81233336975AC7F/S2050509425101187a.pdf): Section 2.2, Definition 2.13 and Proposition 2.14, p. 12; Section 2.1, Definition 2.1, p. 6.
