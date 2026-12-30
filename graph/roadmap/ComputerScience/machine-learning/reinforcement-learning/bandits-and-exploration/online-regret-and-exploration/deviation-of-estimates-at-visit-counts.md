@@ -20,7 +20,7 @@ The bounds hold for every learning algorithm, although $N$ depends on the observ
 
 ## Proof depends on
 
-- [Outcomes at successive visits of a state-action pair come from an independent table](visit-outcomes-from-an-independent-table.md)
+- [Equality of the independent-table and online trajectory laws](equality-of-the-independent-table-and-online-trajectory-laws.md)
 - [L¹ deviation inequality for the empirical distribution](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-le-empirical-l1-dist-le.md)
 - [Two-sided Hoeffding inequality for averages of bounded variables](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)
 
