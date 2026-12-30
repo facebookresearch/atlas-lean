@@ -17,6 +17,7 @@ public import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import MathlibExt.Analysis.InnerProductSpace.NormDerivative
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Normed.Group.BallSphere
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Mathlib.MeasureTheory.Group.Measure
 import Mathlib.Tactic.Abel
@@ -396,64 +397,25 @@ private lemma pressure_limit (R μ P : ℝ) (hμ : 0 < μ) (U : EuclideanSpace �
     simpa [div_eq_mul_inv, ← inv_pow] using (hi.pow 2).const_mul ((3 * μ * |R| / 2) * ‖U‖)
   exact tendsto_iff_norm_sub_tendsto_zero.mpr (squeeze_zero (fun x => norm_nonneg _) hb hl)
 
-private def antipode (y : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
-    Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 :=
-  ⟨-y.1, by simpa only [Metric.mem_sphere, dist_zero_right, norm_neg] using y.2⟩
-
-private lemma antipode_involutive : Function.Involutive antipode := by
-  intro y
-  apply Subtype.ext
-  simp [antipode]
-
 open scoped Pointwise in
 private lemma sphere_integral_zero :
     (∫ y : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
       (y : EuclideanSpace ℝ (Fin 3))
       ∂(volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere) = 0 := by
-  have hc : Continuous antipode := continuous_subtype_val.neg.subtype_mk _
-  have hcone : ∀ s : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1),
-      Neg.neg ⁻¹' (Set.Ioo (0 : ℝ) 1 • (Subtype.val '' s)) =
-        Set.Ioo (0 : ℝ) 1 • (Subtype.val '' (antipode ⁻¹' s)) := by
-    intro s
-    ext z
-    change -z ∈ Set.image2 (fun r v => r • v) (Set.Ioo (0 : ℝ) 1) (Subtype.val '' s) ↔
-      z ∈ Set.image2 (fun r v => r • v) (Set.Ioo (0 : ℝ) 1) (Subtype.val '' (antipode ⁻¹' s))
-    simp only [Set.mem_image2, Set.mem_image, Set.mem_preimage]
-    constructor
-    · rintro ⟨r, hr, _, ⟨y, hy, rfl⟩, h⟩
-      refine ⟨r, hr, -(y : EuclideanSpace ℝ (Fin 3)), ⟨antipode y, ?_, rfl⟩, ?_⟩
-      · simpa only [antipode_involutive y] using hy
-      · simpa using congrArg Neg.neg h
-    · rintro ⟨r, hr, _, ⟨y, hy, rfl⟩, h⟩
-      refine ⟨r, hr, -(y : EuclideanSpace ℝ (Fin 3)), ⟨antipode y, hy, rfl⟩, ?_⟩
-      simpa using congrArg Neg.neg h
-  have hm : MeasurePreserving antipode
-      (volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere
-      (volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere := by
-    refine ⟨hc.measurable, ?_⟩
-    apply Measure.ext
-    intro s hs
-    rw [Measure.map_apply hc.measurable hs, Measure.toSphere_apply' _ (hc.measurable hs),
-      Measure.toSphere_apply' _ hs, ← hcone s]
-    rw [Measure.measure_preimage_neg]
-  have hi := hm.integral_comp (hc.measurableEmbedding antipode_involutive.injective)
-    (fun y : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 => (y : EuclideanSpace ℝ (Fin 3)))
-  change (∫ y : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
-      -(y : EuclideanSpace ℝ (Fin 3))
-      ∂(volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere) = _ at hi
-  rw [integral_neg] at hi
-  ext i
-  have h := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v i) hi
-  simp only [PiLp.neg_apply] at h
-  simp only [PiLp.zero_apply]
-  linarith
+  have : (volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere.IsNegInvariant := by
+    refine ⟨Measure.ext fun s hs => ?_⟩
+    rw [Measure.neg_apply, Measure.toSphere_apply' _ hs.neg, Measure.toSphere_apply' _ hs,
+      Set.image_neg_of_apply_neg_eq_neg fun _ _ => coe_neg_sphere _, Set.smul_neg,
+      Measure.measure_neg]
+  have : HasUniqueDiv (EuclideanSpace ℝ (Fin 3)) := .of_isTorsionFree ℝ _
+  simpa [integral_neg, neg_eq_self] using
+    (Measure.measurePreserving_neg volume.toSphere).integral_comp' (f := MeasurableEquiv.neg _)
+      (Subtype.val : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 → _)
 
 private lemma sphere_coe_integrable :
     Integrable (fun y : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 =>
-      (y : EuclideanSpace ℝ (Fin 3))) (volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere := by
-  apply Integrable.of_bound continuous_subtype_val.aestronglyMeasurable 1
-  filter_upwards with y
-  exact le_of_eq (by simpa only [Metric.mem_sphere, dist_zero_right] using y.2)
+      (y : EuclideanSpace ℝ (Fin 3))) (volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere :=
+  continuous_subtype_val.integrable_of_hasCompactSupport (.of_compactSpace _)
 
 private lemma sphere_area :
     (volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere.real Set.univ = 4 * Real.pi := by
