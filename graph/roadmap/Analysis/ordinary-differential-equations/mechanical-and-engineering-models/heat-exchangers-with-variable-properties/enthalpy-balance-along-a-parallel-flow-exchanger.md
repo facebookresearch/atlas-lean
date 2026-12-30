@@ -25,11 +25,14 @@ For $L=0$ both differences are zero. These are signed differences; no temperatur
 
 ## Proof depends on
 
+- [A derivative vector within a set](../../../calculus-in-normed-spaces/frechet-derivatives/derivatives-of-functions-of-one-variable/derivative-vector-within-a-set.md), with the slope characterization (Mathlib, `hasDerivWithinAt_iff_tendsto_slope`): the right derivative $D_+T_i(x)$ is the derivative of $T_i$ at $x$ within $[x,\infty)$
+- The chain rule for a derivative within a set (Mathlib, `HasDerivAt.comp_hasDerivWithinAt`), with the set $[x,\infty)$, for the right derivatives of $H_h\circ T_h$ and $H_c\circ T_c$
+- [A function with a derivative at a point is continuous there](../../../calculus-in-normed-spaces/frechet-derivatives/a-function-with-a-derivative-at-a-point-is-continuous-there.md), for the continuity of $H_h$ and $H_c$ and so of the total enthalpy on $[0,L]$
 - [Constancy from a zero right derivative](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/constancy-from-a-zero-right-derivative.md)
 
 ## Expansion
 
-Remaining prerequisites: the one-sided chain rule for the enthalpy profiles and continuity of the total enthalpy on $[0,L]$.
+The one-sided chain rule is Mathlib's chain rule within the half-line $[x,\infty)$, and the other steps have pages; all are listed above. No further steps need pages.
 
 ## Sources
 
