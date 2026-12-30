@@ -26,6 +26,7 @@ then every $c_j$ is zero. For $m=0$ this is the independence of the empty family
 
 ## Proof depends on
 
+- [The integral pairing of continuous functions on the unit interval](../integral-pairing-on-the-unit-interval.md), for the linearity of the pairing and the positivity of the square integral
 - [Continuity of the clamped extension](../kernel-extend-continuous.md)
 - [The clamped extension agrees with the function on $[0, 1]$](../kernel-extend-apply-of-mem.md)
 - [Additivity of the integral of integrable functions](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
@@ -35,7 +36,7 @@ then every $c_j$ is zero. For $m=0$ this is the independence of the empty family
 
 ## Expansion
 
-Remaining results: linearity of the integral pairing and positive definiteness of the square integral on $C([0,1],\mathbb R)$.
+The linearity of the integral pairing and the positive definiteness of the square integral on $C([0,1],\mathbb R)$ have a page. No further steps need pages.
 
 ## Sources
 
