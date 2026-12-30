@@ -30,6 +30,10 @@ variable {K σ : Type} [DecidableEq K] {x : List Bool} {B : ℕ}
 
 /-! ### Repetitions -/
 
+private lemma Store.set_of_eq {S : Store K σ x} {a : K} {l : List Bool} (h : S.stk a = l) :
+    S.set a l = S :=
+  Store.ext rfl (Function.update_eq_self_iff.mpr h.symm) rfl rfl
+
 /-- The program that runs the programs `p 0, p 1, …, p (n - 1)` one after the other. -/
 def rangeP (p : ℕ → Prog K σ) : ℕ → Prog K σ
   | 0 => skip
@@ -66,12 +70,7 @@ lemma exec_forEach {a b : K} (hab : a ≠ b) {p : Prog K σ} (S : ℕ → Store 
     Exec x B (forEach a b p) (S 0) (S n) := by
   have hself : ∀ i, ((S i).set a (List.replicate n true)).set b [] = S i := by
     intro i
-    refine Store.ext rfl (funext fun k => ?_) rfl rfl
-    by_cases hkb : k = b
-    · subst hkb; simp [hb]
-    · by_cases hka : k = a
-      · subst hka; simp [hkb, ha]
-      · simp [hkb, hka]
+    rw [Store.set_of_eq (ha i), Store.set_of_eq (hb i)]
   have hnB : n ≤ B := by have h1 := h0 a; rwa [ha, List.length_replicate] at h1
   have hloop : ∀ m i, i + m = n →
       (((S i).set a (List.replicate m true)).set b (List.replicate i true)).Fits B →
@@ -86,19 +85,12 @@ lemma exec_forEach {a b : K} (hab : a ≠ b) {p : Prog K σ} (S : ℕ → Store 
       exact .loopF hF (by simp [Store.eval, hab])
     | succ m ih =>
       intro i hi hF
-      have h1 := exec_moveOne hab hF (c := true) (l := List.replicate m true)
-        (by simp [hab, List.replicate_succ]) (by simp; omega)
-      have he : ((((S i).set a (List.replicate (m + 1) true)).set b (List.replicate i true)).set b
-          (true :: (((S i).set a (List.replicate (m + 1) true)).set b
-            (List.replicate i true)).stk b)).set a (List.replicate m true) =
-              ((S i).set a (List.replicate m true)).set b (List.replicate (i + 1) true) := by
-        refine Store.ext rfl (funext fun k => ?_) rfl rfl
-        by_cases hkb : k = b
-        · subst hkb; simp [hab.symm, List.replicate_succ]
-        · by_cases hka : k = a
-          · subst hka; simp [hkb]
-          · simp [hkb, hka]
-      rw [he] at h1
+      have h1 : Exec x B (moveOne a b)
+          (((S i).set a (List.replicate (m + 1) true)).set b (List.replicate i true))
+          (((S i).set a (List.replicate m true)).set b (List.replicate (i + 1) true)) := by
+        refine (exec_moveOne hab hF (c := true) (l := List.replicate m true)
+          (by simp [hab, List.replicate_succ]) (by simp; omega)).congr rfl ?_
+        simp [Store.set, Function.update_comm hab.symm, List.replicate_succ]
       have h2 := h i (by omega) (List.replicate m true) (List.replicate (i + 1) true)
         (by simp; omega) (by simp; omega) h1.fits.2
       exact .loopT hF (by simp [Store.eval, hab, List.replicate_succ]) (.seq h1 h2)
@@ -107,12 +99,7 @@ lemma exec_forEach {a b : K} (hab : a ≠ b) {p : Prog K σ} (S : ℕ → Store 
   rw [List.replicate_zero, hself] at h1
   have h2 := exec_moveAll hab.symm h1.fits.2 (by simpa [hab] using hnB)
   refine .seq h1 (h2.congr rfl ?_)
-  refine Store.ext rfl (funext fun k => ?_) rfl rfl
-  by_cases hkb : k = b
-  · subst hkb; simp [hb]
-  · by_cases hka : k = a
-    · subst hka; simp [hkb, ha]
-    · simp [hkb, hka]
+  simpa [Store.set, Function.update_comm hab.symm, hab] using (hself n).symm
 
 /-! ### Unary counters -/
 
@@ -134,14 +121,8 @@ lemma exec_pushMany {r : K} {S : Store K σ x} (hS : S.Fits B) (c : ℕ)
         (S := S.set r (List.replicate i true ++ S.stk r)) (hS.set (by simp; omega))
         (by simp; omega)
       refine h2.congr rfl ?_
-      refine Store.ext rfl (funext fun k => ?_) rfl rfl
-      by_cases hk : k = r
-      · subst hk; simp [Store.eval, List.replicate_succ]
-      · simp [hk])
-  refine h1.congr (Store.ext rfl (funext fun k => ?_) rfl rfl) rfl
-  by_cases hk : k = r
-  · subst hk; simp
-  · simp [hk]
+      simp [Store.set, Store.eval, List.replicate_succ])
+  exact h1.congr (by simp [Store.set]) rfl
 
 private lemma exec_addMulP {a r : K} (har : a ≠ r) (c : ℕ) {S : Store K σ x} (hS : S.Fits B)
     {n m : ℕ} (ha : S.stk a = List.replicate n true) (hr : S.stk r = List.replicate m true)
@@ -149,14 +130,8 @@ private lemma exec_addMulP {a r : K} (har : a ≠ r) (c : ℕ) {S : Store K σ x
       ((S.set r (List.replicate (m + c * n) true)).set a []) := by
   induction n generalizing S m with
   | zero =>
-    have hT : ((S.set r (List.replicate (m + c * 0) true)).set a []) = S := by
-      refine Store.ext rfl (funext fun k => ?_) rfl rfl
-      by_cases hka : k = a
-      · subst hka; simp [ha]
-      · by_cases hkr : k = r
-        · subst hkr; simp [hka, hr]
-        · simp [hka, hkr]
-    rw [hT]
+    rw [List.replicate_zero] at ha
+    rw [Nat.mul_zero, Nat.add_zero, Store.set_of_eq hr, Store.set_of_eq ha]
     exact .loopF hS (by simp [Store.eval, ha])
   | succ n ih =>
     have h1 := exec_popP (a := a) hS
@@ -170,15 +145,8 @@ private lemma exec_addMulP {a r : K} (har : a ≠ r) (c : ℕ) {S : Store K σ x
         rw [Nat.mul_succ] at h; omega)
     refine .loopT hS (by simp [Store.eval, ha, List.replicate_succ]) (.seq h1 h2)
       (h3.congr rfl ?_)
-    refine Store.ext rfl (funext fun k => ?_) rfl rfl
-    by_cases hka : k = a
-    · subst hka; simp
-    · by_cases hkr : k = r
-      · subst hkr
-        simp only [Store.set_stk, hka, ↓reduceIte]
-        congr 1
-        ring
-      · simp [hka, hkr]
+    rw [show m + c * (n + 1) = m + c + c * n by ring]
+    simp [Store.set, Function.update_comm har]
 
 /-- The program that multiplies the number of marks `true` on the stack `a` by the constant `c`,
 with the help of a stack `t` that must be empty at the start. -/
@@ -193,12 +161,8 @@ lemma exec_mulP {a t : K} (hat : a ≠ t) (c : ℕ) {S : Store K σ x} (hS : S.F
   have h1 := exec_addMulP hat c hS (m := 0) ha ht (by omega)
   have h2 := exec_moveAll hat.symm h1.fits.2 (by simp [hat.symm]; omega)
   refine .seq h1 (h2.congr rfl ?_)
-  refine Store.ext rfl (funext fun k => ?_) rfl rfl
-  by_cases hkt : k = t
-  · subst hkt; simp [hat.symm, ht]
-  · by_cases hka : k = a
-    · subst hka; simp [hkt, hat.symm]
-    · simp [hkt, hka]
+  simp [Store.set, Function.update_comm hat, hat.symm,
+    (Function.update_eq_self_iff (f := S.stk) (a := t)).mpr ht.symm]
 
 /-! ### Binary counters -/
 
@@ -262,12 +226,7 @@ lemma exec_incP {a t : K} (hat : a ≠ t) {S : Store K σ x} (hS : S.Fits B) (ht
     | nil =>
       intro m S hS hl hm _
       refine ⟨[], 0, rfl, by simp, (Exec.loopF hS (by simp [Store.eval, hl])).congr rfl ?_⟩
-      refine Store.ext rfl (funext fun k => ?_) rfl rfl
-      by_cases hkt : k = t
-      · subst hkt; simp [hm]
-      · by_cases hka : k = a
-        · subst hka; simp [hkt, hl]
-        · simp [hka, hkt]
+      rw [Store.set_of_eq hl, List.replicate_zero, List.nil_append, Store.set_of_eq hm]
     | cons b l ih =>
       intro m S hS hl hm hB
       simp only [List.length_cons] at hB
@@ -275,12 +234,7 @@ lemma exec_incP {a t : K} (hat : a ≠ t) {S : Store K σ x} (hS : S.Fits B) (ht
       | false =>
         refine ⟨false :: l, 0, rfl, by simp,
           (Exec.loopF hS (by simp [Store.eval, hl])).congr rfl ?_⟩
-        refine Store.ext rfl (funext fun k => ?_) rfl rfl
-        by_cases hkt : k = t
-        · subst hkt; simp [hm]
-        · by_cases hka : k = a
-          · subst hka; simp [hkt, hl]
-          · simp [hka, hkt]
+        rw [Store.set_of_eq hl, List.replicate_zero, List.nil_append, Store.set_of_eq hm]
       | true =>
         have h1 := exec_popP (a := a) hS
         have h2 := exec_pushP (a := t) (f := fun _ _ _ => false) h1.fits.2
@@ -289,13 +243,7 @@ lemma exec_incP {a t : K} (hat : a ≠ t) {S : Store K σ x} (hS : S.Fits B) (ht
           (by simp [hat.symm, hm, Store.eval]) (by simp; omega)
         refine ⟨rest, i + 1, by simp [List.replicate_succ, hl'], hr, ?_⟩
         refine .loopT hS (by simp [Store.eval, hl]) (.seq h1 h2) (h3.congr rfl ?_)
-        refine Store.ext rfl (funext fun k => ?_) rfl rfl
-        by_cases hkt : k = t
-        · subst hkt
-          simp [List.replicate_succ', List.append_assoc]
-        · by_cases hka : k = a
-          · subst hka; simp [hkt]
-          · simp [hka, hkt]
+        simp [Store.set, Function.update_comm hat.symm, List.replicate_succ']
   obtain ⟨rest, i, hl, hr, h1⟩ := hloop (S.stk a) [] S hS rfl ht (by simpa using hS a)
   have hlen : (S.stk a).length = i + rest.length := by rw [hl]; simp
   have hinc : ∀ i, incBits (List.replicate i true ++ rest) =
@@ -314,15 +262,9 @@ lemma exec_incP {a t : K} (hat : a ≠ t) {S : Store K σ x} (hS : S.Fits B) (ht
   have h3 := exec_pushP (a := a) (f := fun _ _ _ => true) h2.fits.2 (by simp [hat]; omega)
   have h4 := exec_moveAll hat.symm h3.fits.2 (by simp [hat, hat.symm]; omega)
   refine .seq h1 (.seq h2 (.seq h3 (h4.congr rfl ?_)))
-  refine Store.ext rfl (funext fun k => ?_) rfl rfl
-  by_cases hkt : k = t
-  · subst hkt; simp [hat.symm, ht]
-  · by_cases hka : k = a
-    · subst hka
-      simp only [Store.set_stk, ↓reduceIte, hkt, hat.symm, Store.eval, List.append_nil,
-        List.reverse_replicate]
-      rw [hl, hinc]
-    · simp [hka, hkt]
+  rw [hl, hinc]
+  simp [Store.set, Store.eval, Function.update_comm hat, hat.symm,
+    (Function.update_eq_self_iff (f := S.stk) (a := t)).mpr ht.symm]
 
 /-! ### Output -/
 
