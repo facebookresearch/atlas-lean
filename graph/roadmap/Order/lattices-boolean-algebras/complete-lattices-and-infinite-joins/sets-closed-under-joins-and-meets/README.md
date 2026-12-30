@@ -10,3 +10,4 @@ Binary closure asks for no nullary operation, so it does not require a bottom el
 
 - [Subsets closed under binary joins (`SupClosed`)](subsets-closed-under-binary-joins.md).
 - [Closure under countable nonempty suprema (`CountableSupClosed`)](closure-under-countable-nonempty-suprema.md). This extends the binary closure question to existing least upper bounds of nonempty countable subsets.
+- [Inf-closure of a subset (`infClosure`)](inf-closure-of-a-subset.md). The meets of the finite nonempty subsets of a subset form the least subset closed under binary meets that contains it.
