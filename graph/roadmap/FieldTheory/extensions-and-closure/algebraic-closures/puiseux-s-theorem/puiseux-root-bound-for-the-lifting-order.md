@@ -27,14 +27,15 @@ $$
 
 ## Proof depends on
 
-- [Bézout’s identity for a greatest common divisor](../../../../RingTheory/factorization-domains/euclidean-domains/bezout.md) over $K((X))[Y]$ supplies the relation in Definition 11 after its coefficients are multiplied by a common power of $X$ (v2, p. 18).
-- Division by the monic factor $H$ gives a representative $U$ of degree less than $\deg_Y H$ in the Bézout relation, and minimality of a positive $\kappa$ prevents all its coefficients from being divisible by $X$ (Proposition 8, v2, p. 18).
-- [Lagrange interpolation over a field](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/lagrange-interpolation-over-a-field.md) of $U$ at the distinct roots of $H$, over $\overline K((X^{1/e}))$, uses $F_Y(X,S)=G(X,S)H_Y(X,S)$ to express its coefficients in terms of the derivative of the full product (Proposition 8, v2, p. 18).
-- Monicity of $H$ over $K[[X]]$ gives nonnegative $X$-order for each nonzero root, the valuation input for the interpolation bound (Proposition 8, v2, p. 18).
+- [The lifting order and the inverse modulo the monic factor](lifting-order-and-the-inverse-modulo-the-monic-factor.md), which reduces the lifting order to the orders of the coefficients of the inverse $U$ of $G$ modulo $H$ (Definition 11 and Proposition 8, v2, p. 18)
+- [An interpolation formula for the inverse modulo a separable factor](interpolation-formula-for-the-inverse-modulo-a-separable-factor.md), over a field $\overline K((X^{1/e}))$ that contains the Puiseux roots of $H$, with $F_Y(X,S)=G(X,S)H_Y(X,S)$ (Proposition 8, v2, p. 18)
+- The roots of $F$ in one field $\overline K((X^{1/e}))$ of fractional Laurent series: in characteristic zero this is [Puiseux's theorem](puiseux-theorem.md); for $\operatorname{char}K>d$ it is the input that the Expansion still asks for (Poteaux–Weimann, §2.1, Definition 1, v2, pp. 4–5). The bound is proved from this input.
+- [Coprimality test for polynomial separability](../../separable-and-purely-inseparable-extensions/separable-contraction-of-irreducible-polynomials/separability-and-the-formal-derivative.md), for the distinct roots of $F$ and $F_Y(X,S)\ne0$
+- Monicity of $H$ over $K[[X]]$ gives nonnegative $X$-order for each root, and the elementary symmetric functions of the roots then have nonnegative order (Proposition 8, v2, p. 18)
 
 ## Expansion
 
-Formalize Definition 11 and the upper bound of Proposition 8 for the lifting order.
+The reduction to the inverse modulo $H$ and the interpolation formula have pages, listed above. The existence of the Puiseux roots in positive characteristic larger than $d$ has no page of its own yet; a good expansion adds it, after comparison with Definition 1 of the article, and compares the bound with Proposition 8.
 
 ## Sources
 
