@@ -144,12 +144,9 @@ noncomputable def projected (x : Plane) (k : Fin 3) : Plane :=
   if k = 2 then (-‖coords true (tree k)‖ / ‖x‖) • x else coords false (tree k)
 
 private lemma norm_diag (c : ℝ) (hc : 0 ≤ c) : ‖plane c c‖ = c * √2 := by
-  have h := EuclideanSpace.real_norm_sq_eq (plane c c)
-  simp only [Fin.sum_univ_two] at h
-  change ‖plane c c‖ ^ 2 = c ^ 2 + c ^ 2 at h
-  have hs := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
-  nlinarith [norm_nonneg (plane c c), Real.sqrt_nonneg 2,
-    mul_nonneg hc (Real.sqrt_nonneg 2), show (c * √2) ^ 2 = c ^ 2 * 2 by rw [mul_pow, hs]]
+  simp only [EuclideanSpace.norm_eq, Fin.sum_univ_two, Real.norm_eq_abs, sq_abs]
+  change √(c ^ 2 + c ^ 2) = _
+  rw [← mul_two, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hc]
 
 private lemma projected_base (k : Fin 3) : projected (plane 1 1) k =
     ![plane (1000 / 499) (1999 / 499), plane 1000 1, plane (-2) (-2)] k := by
@@ -205,10 +202,6 @@ Sources: Barden, Le and Owen, arXiv:1409.7602, Theorem 2, (13). -/
 noncomputable def transformedCov : Matrix (Fin 2) (Fin 2) ℝ :=
   adjustment.transpose * logCov * adjustment
 
-private lemma transformed_psd : transformedCov.PosSemidef := by
-  have he : adjustment.conjTranspose = adjustment.transpose := by ext i j; rfl
-  simpa only [transformedCov, he] using logCov_psd.conjTranspose_mul_mul_same adjustment
-
 /-- The second marginal variance is inflated by the exact factor `373/48`.
 Sources: derived here from the covariance transformation in Barden, Le and Owen,
 arXiv:1409.7602, Theorem 2, (13). -/
@@ -239,7 +232,8 @@ theorem gaussian_undercoverage :
   have hY : HasLaw (fun z : Plane => z 1 / σ) (gaussianReal 0 1)
       (multivariateGaussian (0 : Plane) transformedCov) := by
     have he := (measurePreserving_eval_multivariateGaussian (μ := (0 : Plane))
-      (i := (1 : Fin 2)) transformed_psd).hasLaw
+      (S := transformedCov) (i := (1 : Fin 2))
+      (logCov_psd.conjTranspose_mul_mul_same adjustment)).hasLaw
     have hS : HasLaw (fun x : ℝ => x / σ) (gaussianReal 0 1) (gaussianReal 0 v.toNNReal) := by
       refine ⟨by fun_prop, ?_⟩
       rw [gaussianReal_map_div_const, zero_div]
@@ -368,40 +362,32 @@ private lemma fold_segment (u : Plane) (hu : ‖u‖ = 1) {T U : TreeSpace 4}
            rw [dist_eq_norm]; exact abs_norm_sub_norm_le _ _
          _ ≤ _ := proj_le true T U
 
-private lemma chain_lower {E : Type*} [PseudoMetricSpace E] (k : ℕ) (p : Fin (k + 1) → E) :
-    dist (p 0) (p (Fin.last k)) ≤ ∑ i : Fin k, dist (p i.castSucc) (p i.succ) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [Fin.sum_univ_castSucc]
-    exact (dist_triangle _ (p (Fin.last k).castSucc) _).trans
-      (add_le_add (ih (fun j => p j.castSucc)) le_rfl)
-
 private lemma fold_lower (u : Plane) (hu : ‖u‖ = 1) (T U : TreeSpace 4) :
     dist (fold u T) (fold u U) ≤ bhvDist T U := by
   apply le_csInf ⟨_, via_star T U⟩
   rintro _ ⟨k,p,rfl,rfl,hp,rfl⟩
-  exact (chain_lower k (fold u ∘ p)).trans (Finset.sum_le_sum fun i _ => fold_segment u hu (hp i))
+  let q (i : ℕ) := fold u (p ⟨min i k, Nat.lt_succ_of_le (min_le_right _ _)⟩)
+  rw [Finset.sum_fin_eq_sum_range]
+  calc
+    _ = dist (q 0) (q k) := by simp [q, Fin.last]
+    _ ≤ _ := by
+      apply dist_le_range_sum_of_dist_le
+      intro i hi
+      simp only [q, min_eq_left hi.le, min_eq_left (Nat.succ_le_of_lt hi), dite_eq_left hi]
+      exact fold_segment u hu (hp ⟨i, hi⟩)
 
 private lemma norm_plane_zero : plane 0 0 = 0 := by ext i; fin_cases i <;> rfl
 
-private noncomputable def direction (x : Plane) : Plane := ‖x‖⁻¹ • x
-
-private lemma norm_direction {x : Plane} (hx : x ≠ 0) : ‖direction x‖ = 1 := by
-  simp [direction, norm_smul, hx]
-
 private lemma dist_radial {x : Plane} (hx : x ≠ 0) (r : ℝ) (hr : 0 ≤ r) :
-    dist x (-(r • direction x)) = ‖x‖ + r := by
-  have h : 0 < ‖x‖ := norm_pos_iff.mpr hx
-  have hre : x + (r * ‖x‖⁻¹) • x = (1 + r * ‖x‖⁻¹) • x := by rw [add_smul, one_smul]
-  rw [dist_eq_norm, sub_neg_eq_add, direction, smul_smul, hre,
-    norm_smul, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-  field_simp
+    dist x (-(r • NormedSpace.normalize x)) = ‖x‖ + r := by
+  conv_lhs => lhs; rw [← NormedSpace.norm_smul_normalize x]
+  rw [dist_eq_norm, sub_neg_eq_add, ← add_smul, norm_smul, NormedSpace.norm_normalize hx,
+    mul_one, Real.norm_eq_abs, abs_of_nonneg (add_nonneg (norm_nonneg _) hr)]
 
 private lemma chart_dist_exact (x y a b : ℝ≥0) (hx : plane x y ≠ 0) (s : Bool) :
     bhvDist (onOrthant false x y) (onOrthant s a b) =
-      dist (plane x y) (fold (direction (plane x y)) (onOrthant s a b)) := by
-  have hlow := fold_lower _ (norm_direction hx) (onOrthant false x y) (onOrthant s a b)
+      dist (plane x y) (fold (NormedSpace.normalize (plane x y)) (onOrthant s a b)) := by
+  have hlow := fold_lower _ (NormedSpace.norm_normalize hx) (onOrthant false x y) (onOrthant s a b)
   rw [fold_chart] at hlow
   simp only [Bool.false_eq_true, ↓reduceIte] at hlow
   apply le_antisymm _ hlow
@@ -418,9 +404,9 @@ private lemma chart_dist_exact (x y a b : ℝ≥0) (hx : plane x y ≠ 0) (s : B
 
 
 private lemma fold_atom (x : Plane) (k : Fin 3) :
-    fold (direction x) (tree k) = projected x k := by
-  fin_cases k <;> simp [tree, fold_chart, projected, coords_chart, direction, div_eq_mul_inv,
-    smul_smul, neg_smul]
+    fold (NormedSpace.normalize x) (tree k) = projected x k := by
+  fin_cases k <;> simp [tree, fold_chart, projected, coords_chart, NormedSpace.normalize,
+    div_eq_mul_inv, smul_smul, neg_smul]
 
 private lemma atom_dist (x y : ℝ≥0) (hx : plane x y ≠ 0) (k : Fin 3) :
     bhvDist (onOrthant false x y) (tree k) = dist (plane x y) (projected (plane x y) k) := by
@@ -431,9 +417,40 @@ Inputs: `T` is an arbitrary five-leaf tree, with no restriction to the support o
 Sources: Willis, arXiv:1607.08288v2, §3, Theorem 1, definition of the Fréchet function. -/
 noncomputable def frechet (T : TreeSpace 4) : ℝ := ∑ k, mass k * bhvDist T (tree k) ^ 2
 
-private lemma dist_plane_sq (x y : Plane) : dist x y ^ 2 =
-    (x 0 - y 0) ^ 2 + (x 1 - y 1) ^ 2 := by
-  rw [dist_eq_norm, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]; rfl
+/-- For three points in the plane with real weights summing to one and weighted sum `x`,
+moving the center to `t` adds the squared distance from `x` to `t` to the weighted sum of
+squared distances. -/
+private lemma coord_mean_min (p : Fin 3 → ℝ) (y : Fin 3 → Plane) (x t : Plane)
+    (hp : ∑ k, p k = 1) (hm : ∑ k, p k • y k = x) :
+    (∑ k, p k * dist x (y k) ^ 2) + dist t x ^ 2 = ∑ k, p k * dist t (y k) ^ 2 := by
+  have h0 := congrArg (fun z : Plane => z 0) hm
+  have h1 := congrArg (fun z : Plane => z 1) hm
+  simp [Fin.sum_univ_succ, smul_eq_mul] at hp h0 h1
+  simp [EuclideanSpace.dist_sq_eq, Real.dist_eq, Fin.sum_univ_succ]
+  linear_combination (x 0 ^ 2 + x 1 ^ 2 - t 0 ^ 2 - t 1 ^ 2) * hp +
+    2 * (t 0 - x 0) * h0 + 2 * (t 1 - x 1) * h1
+
+/-- For nonnegative weights summing to one, suppose the nonzero pair of nonnegative lengths
+`x,y` is the weighted mean of the projections at that pair. The excess objective of any tree
+is at least its squared distance from the pair after folding. -/
+private lemma frechet_gap (p : Fin 3 → ℝ) (hp : ∀ k, 0 ≤ p k) (hs : ∑ k, p k = 1)
+    {x y : ℝ≥0} (hu : plane x y ≠ 0) (hm : ∑ k, p k • projected (plane x y) k = plane x y)
+    (T : TreeSpace 4) :
+    (∑ k, p k * bhvDist (onOrthant false x y) (tree k) ^ 2) +
+      dist (fold (NormedSpace.normalize (plane x y)) T) (plane x y) ^ 2 ≤
+      ∑ k, p k * bhvDist T (tree k) ^ 2 := by
+  simp_rw [atom_dist x y hu]
+  rw [coord_mean_min _ _ _ _ hs hm]
+  refine Finset.sum_le_sum fun k _ =>
+    mul_le_mul_of_nonneg_left (pow_le_pow_left₀ dist_nonneg ?_ 2) (hp k)
+  rw [← fold_atom]
+  exact fold_lower _ (NormedSpace.norm_normalize hu) _ _
+
+/-- The mean of the three projections at `(1,1)` with the population weights is `(1,1)`. -/
+private lemma projected_mass_mean : ∑ k, mass k • projected (plane 1 1) k = plane 1 1 := by
+  ext j
+  have hj := projected_mean j
+  fin_cases j <;> simpa [Fin.sum_univ_succ, smul_eq_mul] using hj
 
 /-- The tree with internal lengths `(1,1)` globally minimizes expected squared BHV distance,
 including against candidates in all the other orthants.
@@ -442,20 +459,10 @@ Sources: the minimization criterion is Willis, arXiv:1607.08288v2, §3, Theorem 
 the metric comparison for this example is derived directly from segmented paths. -/
 theorem baseTree_is_frechet_mean (T : TreeSpace 4) : frechet baseTree ≤ frechet T := by
   have hx : plane 1 1 ≠ 0 := by
-    intro h
-    have h' := congrArg (fun p : Plane => p 0) h
-    norm_num at h'
-  let t := fold (direction (plane 1 1)) T
-  have hlow (k : Fin 3) : dist t (projected (plane 1 1) k) ≤ bhvDist T (tree k) := by
-    rw [← fold_atom]; exact fold_lower _ (norm_direction hx) _ _
-  have hupper : (∑ k, mass k * dist t (projected (plane 1 1) k) ^ 2) ≤ frechet T :=
-    Finset.sum_le_sum fun k _ => mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ dist_nonneg (hlow k) 2) (probability_weights.1 k).le
-  apply le_trans _ hupper
-  unfold frechet baseTree
-  simp_rw [atom_dist 1 1 hx, projected_base, dist_plane_sq]
-  norm_num [mass, Fin.sum_univ_succ, projected_base]
-  nlinarith [sq_nonneg (t 0 - 1), sq_nonneg (t 1 - 1)]
+    apply norm_ne_zero_iff.mp; rw [norm_diag 1 (by norm_num)]; positivity
+  exact (le_add_of_nonneg_right (sq_nonneg _)).trans (frechet_gap mass
+    (fun k => (probability_weights.1 k).le) probability_weights.2 (x := 1) (y := 1)
+    hx projected_mass_mean T)
 
 /-- For each support tree its modified log coordinates are continuous as the positive base
 converges to `(1,1)`. In particular the assertion applies path by path to convergent random bases.
@@ -511,9 +518,24 @@ theorem fitted_mass : fitted mass = plane 1 1 := by
   rw [mul_div_cancel_right₀ _ h]
   ext i; fin_cases i <;> norm_num [mass]
 
-private lemma continuousAt_fitted : ContinuousAt fitted mass := by
-  unfold fitted
-  fun_prop (disch := first | (rw [same_weighted, norm_diag 2 (by norm_num)]; positivity))
+private noncomputable def raw (p : Fin 3 → ℝ) : Plane :=
+  p 0 • coords false (tree 0) + p 1 • coords false (tree 1)
+
+/-- The weighted coordinate sum of the two same-orthant trees is continuous in the weights. -/
+private lemma continuous_raw : Continuous raw := by unfold raw; fun_prop
+
+/-- At the population weights the same-orthant coordinate sum has positive norm. -/
+private lemma norm_raw_mass_pos : 0 < ‖raw mass‖ := by
+  rw [raw, same_weighted, norm_diag 2 (by norm_num)]; positivity
+
+/-- When a sequence of real weight triples tends to the population weights, its fitted
+coordinates tend to `(1,1)`. -/
+private lemma fitted_tendsto {p : ℕ → Fin 3 → ℝ} (hp : Tendsto p atTop (𝓝 mass)) :
+    Tendsto (fun n => fitted (p n)) atTop (𝓝 (plane 1 1)) := by
+  have hf : ContinuousAt fitted mass := by
+    unfold fitted; fun_prop (disch := exact norm_raw_mass_pos.ne')
+  rw [← fitted_mass]
+  exact hf.tendsto.comp hp
 
 /-- Weighted sample covariance of the estimated projections: the weighted sum of their
 centered outer products times `n/(n-1)`. This agrees with Willis's equation (3) when:
@@ -532,21 +554,10 @@ Hypothesis: the sequence of real weight triples tends to `mass`.
 Sources: Willis, arXiv:1607.08288v2, §3.3, (3); this sample-covariance limit is derived here. -/
 theorem sampleCov_tendsto {p : ℕ → Fin 3 → ℝ} (hp : Tendsto p atTop (𝓝 mass)) :
     Tendsto (fun n => sampleCov n (p n)) atTop (𝓝 logCov) := by
-  have hf := continuousAt_fitted.tendsto.comp hp
-  rw [fitted_mass] at hf
+  have hf := fitted_tendsto hp
   have hproj (k : Fin 3) := (projected_continuousAt k).tendsto.comp hf
   have hfac : Tendsto (fun n : ℕ => (n : ℝ) / (n - 1 : ℝ)) atTop (𝓝 1) := by
-    have hn : Tendsto (fun n : ℕ => (n : ℝ) - 1) atTop atTop := by
-      simpa [sub_eq_add_neg] using tendsto_atTop_add_const_right atTop (-1 : ℝ)
-        (tendsto_natCast_atTop_atTop (R := ℝ))
-    have h := (tendsto_const_nhds (x := (1 : ℝ))).add (tendsto_inv_atTop_zero.comp hn)
-    change Tendsto (fun n : ℕ => (n : ℝ) / (n - 1 : ℝ)) atTop (𝓝 1)
-    have hh : Tendsto (fun n : ℕ => 1 + ((n : ℝ) - 1)⁻¹) atTop (𝓝 1) := by simpa using
-      (show Tendsto (fun n : ℕ => (1 : ℝ) + ((n : ℝ) - 1)⁻¹) atTop (𝓝 (1 + 0)) from h)
-    refine hh.congr' ?_
-    filter_upwards [eventually_gt_atTop 1] with n hn
-    have hpos : (1 : ℝ) < n := by exact_mod_cast hn
-    field_simp; ring
+    simpa only [sub_eq_add_neg] using tendsto_natCast_div_add_atTop (-1 : ℝ)
   apply tendsto_pi_nhds.mpr; intro i
   apply tendsto_pi_nhds.mpr; intro j
   have hs : Tendsto (fun n => ∑ k, p n k * (projected (fitted (p n)) k i - fitted (p n) i) *
@@ -625,16 +636,27 @@ private lemma int_atoms {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [
   · intro i _
     exact (integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top
 
-private lemma atom_lp (f : Fin 3 → Plane) : MemLp f 2 atomLaw :=
-  MemLp.of_bound (measurable_of_finite f).aestronglyMeasurable (∑ k, ‖f k‖)
-    (ae_of_all _ fun i => Finset.single_le_sum (fun k _ => norm_nonneg (f k)) (Finset.mem_univ i))
-
 /-- In an i.i.d. sample of atom indices, the empirical frequency of each atom is its indicator
 sum divided by the sample size, with value zero for the empty sample.
 Inputs: `X` is a sequence of atom indices, `n` the number used, and `k` the atom counted.
 Sources: the empirical distribution in Willis, arXiv:1607.08288v2, §3.3, equation (3). -/
 noncomputable def frequencies (X : ℕ → Fin 3) (n : ℕ) (k : Fin 3) : ℝ :=
   (∑ i ∈ Finset.range n, if X i = k then (1 : ℝ) else 0) / n
+
+/-- If every sample index has the three-atom law under a measure on a measurable space, any
+function of the frequencies from `n` draws into a measurable space is a.e. measurable. -/
+private lemma data_meas {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E] {P : Measure Ω}
+    {X : ℕ → Ω → Fin 3} (hl : ∀ i, HasLaw (X i) atomLaw P) (n : ℕ) (f : (Fin 3 → ℝ) → E) :
+    AEMeasurable (fun ω => f (frequencies (fun i => X i ω) n)) P := by
+  let sample : Ω → (Fin n → Fin 3) := fun ω i => X i ω
+  have hm : AEMeasurable sample P := AEMeasurable.of_eval fun i => (hl i).aemeasurable
+  let freq : (Fin n → Fin 3) → (Fin 3 → ℝ) := fun u k => (∑ i, if u i = k then (1 : ℝ) else 0) / n
+  have h := (measurable_of_finite (f ∘ freq)).comp_aemeasurable hm
+  convert h using 1
+  funext ω; congr 1; funext k
+  change (∑ i ∈ Finset.range n, if X i ω = k then (1 : ℝ) else 0) / n =
+    (∑ i : Fin n, if X i.val ω = k then (1 : ℝ) else 0) / n
+  rw [Fin.sum_univ_eq_sum_range (fun i => if X i ω = k then (1 : ℝ) else 0) n]
 
 private theorem freq_slln {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {X : ℕ → Ω → Fin 3} (hi : iIndepFun X P)
@@ -645,9 +667,8 @@ private theorem freq_slln {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [Is
   have hg := measurable_of_finite g
   have hident (i : ℕ) := ((hl i).identDistrib (hl 0)).comp hg
   have hind := hi.comp (fun _ => g) fun _ => hg
-  have hmem : Integrable (g ∘ X 0) P := ((hl 0).memLp_comp (p := 1)
-    (MemLp.of_bound hg.aestronglyMeasurable 1
-      (ae_of_all _ fun j => by simp [g]; split_ifs <;> norm_num))).integrable le_rfl
+  have hmem : Integrable (g ∘ X 0) P :=
+    ((hl 0).memLp_comp (p := 1) MemLp.of_discrete).integrable le_rfl
   have h := strong_law_ae_real (fun i => g ∘ X i) hmem (fun _ _ hij => hind.indepFun hij) hident
   rw [(hl 0).integral_comp hg.aestronglyMeasurable, int_atoms] at h
   simpa [frequencies, g, smul_eq_mul, Function.comp_def] using h
@@ -667,8 +688,7 @@ theorem almostSure_consistency {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω
       (∀ k, Tendsto (fun n => projected (fitted (p n)) k) atTop (𝓝 (projected (plane 1 1) k))) ∧
       Tendsto (fun n => sampleCov n (p n)) atTop (𝓝 logCov) := by
   filter_upwards [freq_slln hi hl] with ω hp
-  have hf := continuousAt_fitted.tendsto.comp hp
-  rw [fitted_mass] at hf
+  have hf := fitted_tendsto hp
   exact ⟨hf, fun k => (projected_continuousAt k).tendsto.comp hf, sampleCov_tendsto hp⟩
 
 
@@ -700,7 +720,7 @@ private lemma score_clt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsPr
       atTop id (fun _ => P) (multivariateGaussian (0 : Plane) transformedCov) := by
   let Y := fun i => adjScore ∘ X i
   have hm := measurable_of_finite adjScore
-  have h2 : MemLp (Y 0) 2 P := (hl 0).memLp_comp (atom_lp _)
+  have h2 : MemLp (Y 0) 2 P := (hl 0).memLp_comp MemLp.of_discrete
   have hcov : CDIS.covMatrix (fun i ω => Y 0 ω i) P = transformedCov := by
     ext i j
     change covariance (fun ω => adjScore (X 0 ω) i) (fun ω => adjScore (X 0 ω) j) P = _
@@ -715,9 +735,6 @@ private lemma score_clt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsPr
     adjScore_zero_mean
   rw [hmean] at h
   simpa only [Y, smul_zero, sub_zero, Function.comp_apply] using h
-
-private noncomputable def raw (p : Fin 3 → ℝ) : Plane :=
-  p 0 • coords false (tree 0) + p 1 • coords false (tree 1)
 
 private noncomputable def back (z : Plane) : Plane :=
   plane ((3 * z 0 - z 1) / 2) ((3 * z 1 - z 0) / 2)
@@ -793,10 +810,10 @@ private lemma interpolation_mass : interpolation mass = 1 := by
   fin_cases i <;> fin_cases j <;> norm_num [Pi.single_apply]
 
 private lemma intp_cont : ContinuousAt interpolation mass := by
-  have hn : 0 < ‖raw mass‖ := by rw [raw, same_weighted, norm_diag 2 (by norm_num)]; positivity
+  have hn := norm_raw_mass_pos
   have hp : 0 < 1 + 2 * mass 2 := by norm_num [mass]
   have hden : ‖raw mass‖ * (‖raw mass‖ + (1 + 2 * mass 2) * √2) ≠ 0 := by positivity
-  have hra : Continuous raw := by unfold raw; fun_prop
+  have hra := continuous_raw
   have hco (i : Fin 2) : Continuous (fun p => (raw p) i) :=
     (PiLp.continuous_apply 2 _ i).comp hra
   unfold interpolation linearize
@@ -818,16 +835,8 @@ private lemma score_fitted_scaled (ω : ℕ → Fin 3) {n : ℕ} (hn : n ≠ 0)
       √(n : ℝ) • (fitted (frequencies ω n) - plane 1 1) := by
   have h := fitted_linearize (frequencies ω n) (frequency_sum _ hn) (frequency_nonneg _ _) ha
   rw [← interpolation_apply, frequencies_expectation] at h
-  rw [h]
-  have hfac : √(n : ℝ) * (n : ℝ)⁻¹ = (√(n : ℝ))⁻¹ := by
-    have h' := Real.sq_sqrt (Nat.cast_nonneg n)
-    have h₀ : 0 < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn
-    field_simp; nlinarith
-  generalize (∑ i ∈ Finset.range n, adjScore (ω i)) = z
-  ext j
-  simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, smul_eq_mul]
-  linear_combination -(interpolation (frequencies ω n) j 0 * z 0 +
-    interpolation (frequencies ω n) j 1 * z 1) * hfac
+  simp only [h, WithLp.ofLp_smul, Matrix.mulVec_smul, WithLp.toLp_smul, smul_smul,
+    ← div_eq_mul_inv, Real.sqrt_div_self]
 
 /-- For i.i.d. draws from the three atoms, the centered, square-root-sample-size scaled fitted
 coordinates converge in distribution to the centered Gaussian with covariance `Aᵀ V A`.
@@ -848,15 +857,7 @@ theorem fitted_clt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabi
   let I : Fin 2 → Fin 2 → ℝ := fun i j => (1 : Matrix (Fin 2) (Fin 2) ℝ) i j
   let f : Plane × (Fin 2 → Fin 2 → ℝ) → Plane := fun q => WithLp.toLp 2 (q.2 *ᵥ q.1)
   have hF : Continuous f := by unfold f; fun_prop
-  have hpm (n : ℕ) : AEMeasurable (p n) P := by
-    apply AEMeasurable.of_eval; intro k
-    change AEMeasurable (fun ω => (∑ i ∈ Finset.range n, if X i ω = k then (1 : ℝ) else 0) / n) P
-    apply AEMeasurable.div _ aemeasurable_const
-    exact Finset.aemeasurable_fun_sum _ fun i _ =>
-      (measurable_of_finite (fun j : Fin 3 => if j = k then (1 : ℝ) else 0)).comp_aemeasurable
-        (hl i).aemeasurable
-  have hBm : Measurable B := by unfold B interpolation linearize back raw; fun_prop
-  have hB (n : ℕ) : AEMeasurable (fun ω => B (p n ω)) P := hBm.comp_aemeasurable (hpm n)
+  have hB (n : ℕ) : AEMeasurable (fun ω => B (p n ω)) P := data_meas hl n B
   have ha := freq_slln hi hl
   have hBt : TendstoInMeasure P (fun n ω => B (p n ω)) atTop (fun _ => I) := by
     apply tendstoInMeasure_of_tendsto_ae (fun n => (hB n).aestronglyMeasurable)
@@ -871,30 +872,18 @@ theorem fitted_clt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabi
   have hlim : TendstoInDistribution (fun n ω => f (s n ω, interpolation (p n ω))) atTop id
       (fun _ => P) (multivariateGaussian (0 : Plane) transformedCov) := hjoint
   let t := fun (n : ℕ) ω => √(n : ℝ) • (fitted (p n ω) - plane 1 1)
-  have htm (n : ℕ) : AEMeasurable (t n) P := by
-    have hf : Measurable fitted := by unfold fitted; fun_prop
-    dsimp [t]; fun_prop (disch := first | exact hf.comp_aemeasurable (hpm n))
+  have htm (n : ℕ) : AEMeasurable (t n) P :=
+    data_meas hl n (fun u => √(n : ℝ) • (fitted u - plane 1 1))
   apply tendstoInDistribution_of_tendstoInMeasure_sub t id hlim _ htm
   apply tendstoInMeasure_of_tendsto_ae (fun n => ((htm n).sub
     (hlim.forall_aemeasurable n)).aestronglyMeasurable)
   filter_upwards [ha] with ω hω
-  have hraw : Tendsto (fun n => raw (p n ω)) atTop (𝓝 (plane 2 2)) := by
-    have hc : Continuous raw := by unfold raw; fun_prop
-    simpa only [raw, same_weighted, p, Function.comp_def] using hc.continuousAt.tendsto.comp hω
-  have hz : plane 2 2 ≠ 0 := by intro h; have := congrArg (fun z : Plane => z 0) h; norm_num at this
+  have hraw := (continuous_raw.continuousAt.tendsto.comp hω).eventually_ne
+    (norm_pos_iff.mp norm_raw_mass_pos)
   apply tendsto_const_nhds.congr'
-  filter_upwards [eventually_ne_atTop 0, hraw.eventually (isOpen_ne.mem_nhds hz)] with n hn hraw'
+  filter_upwards [eventually_ne_atTop 0, hraw] with n hn hraw'
   change (0 : Plane) = t n ω - f (s n ω, interpolation (p n ω))
   rw [show f (s n ω, interpolation (p n ω)) = t n ω from score_fitted_scaled _ hn hraw', sub_self]
-
-private lemma coord_mean_min (p : Fin 3 → ℝ) (y : Fin 3 → Plane) (x t : Plane)
-    (hp : ∑ k, p k = 1) (hm : ∀ j, ∑ k, p k * y k j = x j) :
-    (∑ k, p k * dist x (y k) ^ 2) + dist t x ^ 2 = ∑ k, p k * dist t (y k) ^ 2 := by
-  have h0 := hm 0; have h1 := hm 1
-  simp [Fin.sum_univ_succ] at hp h0 h1
-  simp [dist_plane_sq, Fin.sum_univ_succ]
-  linear_combination (x 0 ^ 2 + x 1 ^ 2 - t 0 ^ 2 - t 1 ^ 2) * hp +
-    2 * (t 0 - x 0) * h0 + 2 * (t 1 - x 1) * h1
 
 private lemma raw_fitted_mean_eq (p : Fin 3 → ℝ) (hp : 0 < 1 - p 2 * ‖plane 2 2‖ / ‖raw p‖)
     (ha : raw p ≠ 0) : ∑ k, p k • projected (fitted p) k = fitted p := by
@@ -929,22 +918,9 @@ theorem fitted_is_frechet_mean (p : Fin 3 → ℝ) (hp : ∀ k, 0 ≤ p k) (hs :
     {x y : ℝ≥0} (hxy : fitted p = plane x y) (hpos : plane x y ≠ 0) (T : TreeSpace 4) :
     ∑ k, p k * bhvDist (onOrthant false x y) (tree k) ^ 2 ≤
       ∑ k, p k * bhvDist T (tree k) ^ 2 := by
-  let t := fold (direction (plane x y)) T
-  let z := projected (plane x y)
   have hm := raw_fitted_mean_eq p hc ha
   rw [hxy] at hm
-  have hcoord (j : Fin 2) : ∑ k, p k * z k j = (plane x y) j := by
-    have h := congrArg (fun u : Plane => u j) hm
-    simpa [z, Fin.sum_univ_succ, smul_eq_mul] using h
-  have hv := coord_mean_min p z (plane x y) t hs hcoord
-  simp_rw [atom_dist x y hpos]
-  apply le_trans (show ∑ k, p k * dist (plane x y) (z k) ^ 2 ≤ ∑ k, p k * dist t (z k) ^ 2 by
-    linarith [sq_nonneg (dist t (plane x y))])
-  apply Finset.sum_le_sum; intro k _
-  apply mul_le_mul_of_nonneg_left _ (hp _)
-  apply pow_le_pow_left₀ dist_nonneg _ 2
-  rw [show z k = fold (direction (plane x y)) (tree k) from (fold_atom _ _).symm]
-  exact fold_lower _ (norm_direction hpos) _ _
+  exact (le_add_of_nonneg_right (sq_nonneg _)).trans (frechet_gap p hp hs hpos hm T)
 
 
 /-- The modified log coordinates at a two-split base are its coordinates minus the coordinate
@@ -958,6 +934,13 @@ noncomputable def modifiedLog (x : Plane) (T : TreeSpace 4) : Plane := WithLp.to
   x j - deriv (fun t : ℝ => bhvDist (onOrthant false (x 0 + t * (if j = 0 then 1 else 0)).toNNReal
     (x 1 + t * (if j = 1 then 1 else 0)).toNNReal) T ^ 2 / 2) 0)
 
+/-- A family of coordinate pairs converging along a filter to a pair with both coordinates
+strictly positive eventually has both coordinates strictly positive. -/
+private lemma eventually_pos_coords {ι : Type*} {l : Filter ι} {y : ι → Plane} {x : Plane}
+    (hy : Tendsto y l (𝓝 x)) (hx : ∀ i, 0 < x i) : ∀ᶠ t in l, ∀ i, 0 < y t i :=
+  eventually_all.mpr fun i =>
+    ((PiLp.continuous_apply 2 _ i).continuousAt.tendsto.comp hy).eventually_const_lt (hx i)
+
 private lemma log_chart (x : Plane) (hx : ∀ i, 0 < x i) (s : Bool) (a b : ℝ≥0) :
     modifiedLog x (onOrthant s a b) = if s then (-‖plane a b‖ / ‖x‖) • x else plane a b := by
   ext j
@@ -967,12 +950,7 @@ private lemma log_chart (x : Plane) (hx : ∀ i, 0 < x i) (s : Bool) (a b : ℝ�
     simpa [y] using ((hasDerivAt_id (0 : ℝ)).smul_const v).const_add x
   have hcoord (t : ℝ) (i : Fin 2) : y t i = x i + t * (if j = i then 1 else 0) := by
     simp [y, v, eq_comm, smul_eq_mul]
-  have hpos : ∀ᶠ t in 𝓝 (0 : ℝ), ∀ i, 0 < y t i := by
-    apply eventually_all.mpr; intro i
-    have hh : ContinuousAt (fun t => y t i) 0 :=
-      (PiLp.continuous_apply 2 _ i).continuousAt.comp hy.continuousAt
-    have hy0 : 0 < y 0 i := by simpa [y] using hx i
-    exact hh.eventually (isOpen_Ioi.mem_nhds hy0)
+  have hpos := eventually_pos_coords hy.continuousAt.tendsto (by simpa [y] using hx)
   have hsq : (fun t : ℝ => bhvDist (onOrthant false
       (x 0 + t * (if j = 0 then 1 else 0)).toNNReal (x 1 + t * (if j = 1 then 1 else 0)).toNNReal)
       (onOrthant s a b) ^ 2 / 2) =ᶠ[𝓝 0]
@@ -991,7 +969,7 @@ private lemma log_chart (x : Plane) (hx : ∀ i, 0 < x i) (s : Bool) (a b : ℝ�
   have hnx : ‖x‖ ≠ 0 := by
     intro h; have he := norm_eq_zero.mp h; have hh := hx 0; rw [he] at hh; exact lt_irrefl _ hh
   have inner_v (u : Plane) : inner ℝ u v = u j := by
-    fin_cases j <;> simp [v, PiLp.inner_apply, RCLike.inner_apply]
+    simpa [v, PiLp.toLp_single] using EuclideanSpace.inner_single_right j (1 : ℝ) u
   cases s
   · have hd := ((hy.sub_const (plane a b)).norm_sq.div_const 2).deriv
     simp only [Bool.false_eq_true, ↓reduceIte]
@@ -1025,23 +1003,6 @@ Sources: Willis, arXiv:1607.08288v2, §3.3 (3) and §4 (4). -/
 noncomputable def fittedSet (n : ℕ) (p : Fin 3 → ℝ) (α : ℝ) : Set (TreeSpace 4) :=
   confidenceSet n (modifiedLog (fitted p)) (fitted p) (sampleCov n p) α
 
-private lemma data_meas {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E] {P : Measure Ω}
-    {X : ℕ → Ω → Fin 3} (hl : ∀ i, HasLaw (X i) atomLaw P) (n : ℕ) (f : (Fin 3 → ℝ) → E) :
-    AEMeasurable (fun ω => f (frequencies (fun i => X i ω) n)) P := by
-  let sample : Ω → (Fin n → Fin 3) := fun ω i => X i ω
-  have hm : AEMeasurable sample P := AEMeasurable.of_eval fun i => (hl i).aemeasurable
-  let freq : (Fin n → Fin 3) → (Fin 3 → ℝ) := fun u k => (∑ i, if u i = k then (1 : ℝ) else 0) / n
-  have h := (measurable_of_finite (f ∘ freq)).comp_aemeasurable hm
-  convert h using 1
-  funext ω; congr 1; funext k
-  change (∑ i ∈ Finset.range n, if X i ω = k then (1 : ℝ) else 0) / n =
-    (∑ i : Fin n, if X i.val ω = k then (1 : ℝ) else 0) / n
-  rw [Fin.sum_univ_eq_sum_range (fun i => if X i ω = k then (1 : ℝ) else 0) n]
-
-private lemma scale_statistic (V : Matrix (Fin 2) (Fin 2) ℝ) (r : ℝ) (x : Plane) :
-    GaussianWald.statistic V ((r • x : Plane).ofLp) = r ^ 2 * GaussianWald.statistic V x := by
-  simp [GaussianWald.statistic, Matrix.mulVec, dotProduct, Fin.sum_univ_two, smul_eq_mul]; ring
-
 /-- The nominal 95% tree set for the three-point distribution has an actual limiting coverage:
 it is exactly the mass of the `V` ellipsoid under `N(0,Aᵀ V A)`, and is strictly below 63%.
 Hypothesis: the sampling measure is a probability measure.
@@ -1070,11 +1031,8 @@ theorem limiting_undercoverage {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω
     apply tendstoInMeasure_of_tendsto_ae
       (fun n => ((htm n).sub (hclt.forall_aemeasurable n)).aestronglyMeasurable)
     filter_upwards [hfit] with ω hω
-    have hf (j : Fin 2) : ∀ᶠ n in atTop, 0 < fitted (p n ω) j := by
-      have hh := (PiLp.continuous_apply 2 _ j).continuousAt.tendsto.comp hω.1
-      have hj : 0 < (plane 1 1) j := by fin_cases j <;> norm_num
-      exact hh.eventually (isOpen_Ioi.mem_nhds hj)
-    apply tendsto_const_nhds.congr'; filter_upwards [eventually_all.mpr hf] with n hn
+    apply tendsto_const_nhds.congr'
+    filter_upwards [eventually_pos_coords hω.1 (by intro j; fin_cases j <;> norm_num)] with n hn
     simp [t, d, p, modifiedLog_base _ hn]
   let α : ℝ := 5 / 100
   let cutoff (n : ℕ) :=
@@ -1089,16 +1047,18 @@ theorem limiting_undercoverage {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω
   congr 1; ext ω
   change GaussianWald.statistic _ (√(n : ℝ) • d (p n ω)) < (n : ℝ) * cutoff n ↔
     GaussianWald.statistic _ (d (p n ω)) < cutoff n
-  rw [scale_statistic, Real.sq_sqrt (Nat.cast_nonneg n),
+  unfold GaussianWald.statistic
+  rw [WithLp.ofLp_smul, Matrix.mulVec_smul, smul_dotProduct, dotProduct_smul, smul_smul,
+    smul_eq_mul, Real.mul_self_sqrt (Nat.cast_nonneg n),
     mul_lt_mul_iff_right₀ (by exact_mod_cast hn : (0 : ℝ) < n)]
 
 
 private lemma recover_tree {x y : ℝ≥0} (hx : 0 < x) (hy : 0 < y) {T : TreeSpace 4}
-    (h : fold (direction (plane x y)) T = plane x y) : T = onOrthant false x y := by
+    (h : fold (NormedSpace.normalize (plane x y)) T = plane x y) : T = onOrthant false x y := by
   have hh (j : Fin 2) : T.val (edge false j) -
       ‖coords true T‖ * (‖plane x y‖⁻¹ * (plane x y) j) = (plane x y) j := by
     have hj := congrArg (fun u : Plane => u j) h
-    simpa [fold, direction, coords, smul_eq_mul] using hj
+    simpa [fold, NormedSpace.normalize, coords, smul_eq_mul] using hj
   have hp (j : Fin 2) : 0 < T.val (edge false j) := by
     have h' : 0 < (plane x y) j := by fin_cases j <;> assumption
     linarith [hh j, mul_nonneg (norm_nonneg (coords true T))
@@ -1121,21 +1081,10 @@ private lemma unique_from_center (p : Fin 3 → ℝ) (hp : ∀ k, 0 ≤ p k) (hs
     (x y : ℝ≥0) (hx : 0 < x) (hy : 0 < y) (hm : ∑ k, p k • projected (plane x y) k = plane x y)
     (T : TreeSpace 4) (hmin : (∑ k, p k * bhvDist T (tree k) ^ 2) ≤
       ∑ k, p k * bhvDist (onOrthant false x y) (tree k) ^ 2) : T = onOrthant false x y := by
-  let u := plane x y
-  let t := fold (direction u) T
-  have hu : u ≠ 0 := by
-    intro e; have he := congrArg (fun z : Plane => z 0) e
-    exact (ne_of_gt (show 0 < (x : ℝ) from hx)) (show (x : ℝ) = 0 from he)
-  have hc (j : Fin 2) : ∑ k, p k * projected u k j = u j := by
-    simpa [Fin.sum_univ_succ, smul_eq_mul, u] using congrArg (fun z : Plane => z j) hm
-  have hv := coord_mean_min p (projected u) u t hs hc
-  have hL : ∑ k, p k * dist t (projected u k) ^ 2 ≤ ∑ k, p k * bhvDist T (tree k) ^ 2 := by
-    apply Finset.sum_le_sum; intro k _; apply mul_le_mul_of_nonneg_left _ (hp _)
-    apply pow_le_pow_left₀ dist_nonneg _ 2
-    rw [← fold_atom]; exact fold_lower _ (norm_direction hu) _ _
-  simp_rw [atom_dist x y hu] at hmin
-  have he : dist t u = 0 := by change _ ≤ ∑ k, p k * dist u (projected u k) ^ 2 at hmin; nlinarith
-  exact recover_tree hx hy (dist_eq_zero.mp he)
+  have hu : plane x y ≠ 0 := fun h =>
+    (show (x : ℝ) ≠ 0 from ne_of_gt hx) (congrArg (fun z : Plane => z 0) h)
+  have hsq := (add_le_iff_nonpos_right _).mp ((frechet_gap p hp hs hu hm T).trans hmin)
+  exact recover_tree hx hy (dist_eq_zero.mp (sq_eq_zero_iff.mp (hsq.antisymm (sq_nonneg _))))
 
 /-- Almost surely, eventually the chart estimator is the unique minimizer over the entire
 five-leaf tree space, its coordinates are strictly positive, and the empirical average of the
@@ -1156,23 +1105,16 @@ theorem eventually_unique_sample_mean {Ω : Type*} [MeasurableSpace Ω] {P : Mea
   filter_upwards [freq_slln hi hl] with ω hω
   let p := fun n => frequencies (fun i => X i ω) n
   let G := fun v : Fin 3 → ℝ => 1 - v 2 * ‖plane 2 2‖ / ‖raw v‖
-  have hraw : raw mass ≠ 0 := by
-    rw [raw, same_weighted]; intro he
-    have hh := congrArg (fun u : Plane => u 0) he
-    norm_num at hh
   have hG : ContinuousAt G mass := by
-    unfold G raw; fun_prop (disch := exact norm_ne_zero_iff.mpr hraw)
+    unfold G raw; fun_prop (disch := exact norm_raw_mass_pos.ne')
   have hG0 : 0 < G mass := by
-    have hh : ‖plane 2 2‖ ≠ 0 := by rw [norm_diag 2 (by norm_num)]; positivity
-    unfold G raw; rw [same_weighted, mul_div_cancel_right₀ _ hh]; norm_num [mass]
-  have hf := continuousAt_fitted.tendsto.comp hω; rw [fitted_mass] at hf
-  have hpos (j : Fin 2) : ∀ᶠ n in atTop, 0 < fitted (p n) j :=
-    ((PiLp.continuous_apply 2 _ j).continuousAt.tendsto.comp hf).eventually
-      (isOpen_Ioi.mem_nhds (by fin_cases j <;> norm_num))
-  have hr : Continuous raw := by unfold raw; fun_prop
-  filter_upwards [eventually_all.mpr hpos,
-    (hG.tendsto.comp hω).eventually (isOpen_Ioi.mem_nhds hG0),
-    (hr.continuousAt.tendsto.comp hω).eventually (isOpen_ne.mem_nhds hraw),
+    unfold G
+    rw [← show raw mass = plane 2 2 from same_weighted,
+      mul_div_cancel_right₀ _ norm_raw_mass_pos.ne']
+    norm_num [mass]
+  have hpos := eventually_pos_coords (fitted_tendsto hω) (by intro j; fin_cases j <;> norm_num)
+  filter_upwards [hpos, (hG.tendsto.comp hω).eventually_const_lt hG0,
+    (continuous_raw.continuousAt.tendsto.comp hω).eventually_ne (norm_pos_iff.mp norm_raw_mass_pos),
     eventually_ne_atTop 0] with n hx hc ha hn
   let x := fitted (p n)
   have hx' (j : Fin 2) : 0 < x j := hx j
@@ -1215,10 +1157,7 @@ Sources: Willis, arXiv:1607.08288v2, §3, Theorem 1; the uniqueness proof for th
 uses the defining BHV path metric and split compatibility directly. -/
 theorem unique_population_mean {T : TreeSpace 4} (h : frechet T ≤ frechet baseTree) :
     T = baseTree := by
-  apply unique_from_center mass (fun k => (probability_weights.1 k).le) probability_weights.2
-    1 1 (by norm_num) (by norm_num) _ T h
-  ext j
-  have hj := projected_mean j
-  fin_cases j <;> simpa [Fin.sum_univ_succ, smul_eq_mul] using hj
+  exact unique_from_center mass (fun k => (probability_weights.1 k).le) probability_weights.2
+    1 1 (by norm_num) (by norm_num) projected_mass_mean T h
 
 end BHVFrechetConfidence
