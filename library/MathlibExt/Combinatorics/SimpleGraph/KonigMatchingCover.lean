@@ -26,7 +26,9 @@ Source: D. Kőnig, Mat. Fiz. Lapok 38 (1931); J. Egerváry (1931).
 
 open _root_.SimpleGraph
 
-/-- Apply Hall to the edges between `A` and `B`, counting each edge at its endpoint in `A`. -/
+/-- On a finite vertex type, for disjoint `A` and `B` such that every `s ⊆ A` has at least
+`s.ncard` neighbours in `B`, Hall's theorem applied to the edges between `A` and `B` gives a
+matching of size `A.ncard` supported in `A ∪ B`. -/
 private lemma konig_hall_match {V : Type*} [Finite V] {G : SimpleGraph V} {A B : Set V}
     (hAB : Disjoint A B)
     (hHall : ∀ s ⊆ A, s.ncard ≤ ((⋃ x ∈ s, G.neighborSet x) ∩ B).ncard) :
