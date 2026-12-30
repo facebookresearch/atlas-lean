@@ -150,58 +150,6 @@ private lemma negacyclicConstantTerm_root_pow_mul_eq (q j k : ℕ) (hk : k < 2 ^
   rw [negacyclicConstantTerm_root_pow_mul, Finset.sum_congr rfl key, Finset.sum_sub_distrib,
     Finset.sum_ite_eq', Finset.sum_ite_eq']
 
-/-- For `k < d'`, the constant term of `X^k ψ` is `k`. -/
-private lemma negacyclicConstantTerm_root_pow_mul_of_lt (q j k : ℕ) (hk : k < 2 ^ j / 2) :
-    negacyclicConstantTerm q j
-        (AdjoinRoot.root (X ^ (2 ^ j) + 1 : (ZMod q)[X]) ^ k * negacyclicExtractionElement q j) =
-      k := by
-  rw [negacyclicConstantTerm_root_pow_mul_eq q j k (by omega),
-    ite_eq_right (show 2 ^ j - k ∉ Finset.Ico 1 (2 ^ j / 2) by rw [Finset.mem_Ico]; omega),
-    sub_zero]
-  split_ifs with h
-  · rfl
-  · rw [Finset.mem_Ico] at h
-    obtain rfl : k = 0 := by omega
-    rw [Nat.cast_zero]
-
-/-- The constant term of `X^(d') ψ` is `0`. -/
-private lemma negacyclicConstantTerm_root_pow_half_mul (q j : ℕ) :
-    negacyclicConstantTerm q j (AdjoinRoot.root (X ^ (2 ^ j) + 1 : (ZMod q)[X]) ^ (2 ^ j / 2) *
-        negacyclicExtractionElement q j) = 0 := by
-  have := Nat.two_pow_pos j
-  rw [negacyclicConstantTerm_root_pow_mul_eq q j _ (by omega),
-    ite_eq_right (show 2 ^ j / 2 ∉ Finset.Ico 1 (2 ^ j / 2) by rw [Finset.mem_Ico]; omega),
-    ite_eq_right (show 2 ^ j - 2 ^ j / 2 ∉ Finset.Ico 1 (2 ^ j / 2) by
-      rw [Finset.mem_Ico]; omega),
-    sub_zero]
-
-/-- For `d' < k < d`, the constant term of `X^k ψ` is `k - d`. -/
-private lemma negacyclicConstantTerm_root_pow_mul_of_gt (q j k : ℕ) (hj : 0 < j)
-    (hk₁ : 2 ^ j / 2 < k) (hk₂ : k < 2 ^ j) :
-    negacyclicConstantTerm q j
-        (AdjoinRoot.root (X ^ (2 ^ j) + 1 : (ZMod q)[X]) ^ k * negacyclicExtractionElement q j) =
-      (((k : ℤ) - (2 ^ j : ℕ) : ℤ) : ZMod q) := by
-  have hd := two_pow_eq_two_mul_half hj
-  rw [negacyclicConstantTerm_root_pow_mul_eq q j k hk₂,
-    ite_eq_right (show k ∉ Finset.Ico 1 (2 ^ j / 2) by rw [Finset.mem_Ico]; omega),
-    ite_eq_left (show 2 ^ j - k ∈ Finset.Ico 1 (2 ^ j / 2) by rw [Finset.mem_Ico]; omega),
-    zero_sub, Nat.cast_sub hk₂.le]
-  push_cast
-  ring
-
-/-- For `-(n / 2) < a < 0`, the exponent `(a + n).toNat` lies in `(n / 2, n)` and recovers `a`. -/
-private lemma half_lt_toNat_add_of_neg {n : ℕ} {a : ℤ} (h₁ : -((n / 2 : ℕ) : ℤ) < a) (h₂ : a < 0) :
-    n / 2 < (a + n).toNat ∧ (a + n).toNat < n ∧ (((a + n).toNat : ℕ) : ℤ) - n = a := by
-  omega
-
-/-- For even `n` and `n / 2 < k < n`, the integer `k - n` is negative and lies in
-`(-(n / 2), n / 2)`. -/
-private lemma sub_mem_range_of_half_lt {n k : ℕ} (hn : n = 2 * (n / 2)) (h₁ : n / 2 < k)
-    (h₂ : k < n) :
-    -((n / 2 : ℕ) : ℤ) < (k : ℤ) - n ∧ (k : ℤ) - n < ((n / 2 : ℕ) : ℤ) ∧ (k : ℤ) - n ≠ 0 ∧
-      (k : ℤ) - n < 0 := by
-  omega
-
 /-- **Constant-term extraction of exponents for every modulus.** Let `q` be a natural number
 (`ZMod 0` is `ℤ`), let `d = 2^j` with `0 < j`, let `d' = d/2`, and work in `(ZMod q)[X]/(X^d + 1)`.
 Let `M = {0, 1, X, …, X^(d-1)}` (`negacyclicMonomials q j`). For an integer `-d < a < d`, let
@@ -229,55 +177,49 @@ theorem constantTerm_exp_and_exists_mem_negacyclicExpSet (q j : ℕ) (hj : 0 < j
       ∃ t : ℤ, -(↑(2 ^ j / 2) : ℤ) < t ∧ t < (↑(2 ^ j / 2) : ℤ) ∧
         (t : ZMod q) = a ∧ b ∈ negacyclicExpSet q j t) := by
   have hd := two_pow_eq_two_mul_half hj
-  have hd0 : 0 < 2 ^ j / 2 := by
-    have := Nat.two_pow_pos j
-    omega
-  have hd0' : (0 : ℤ) < ((2 ^ j / 2 : ℕ) : ℤ) := by exact_mod_cast hd0
-  refine ⟨fun a b ha₁ ha₂ hb => ?_, fun a b hb hab => ?_⟩
-  · by_cases ha0 : a = 0
-    · subst ha0
-      rw [negacyclicExpSet, ite_eq_left rfl] at hb
+  have hd0 := Nat.two_pow_pos j
+  have forward (t : ℤ) (b : AdjoinRoot (X ^ (2 ^ j) + 1 : (ZMod q)[X]))
+      (hl : -((2 ^ j / 2 : ℕ) : ℤ) < t) (hu : t < ((2 ^ j / 2 : ℕ) : ℤ))
+      (hb : b ∈ negacyclicExpSet q j t) :
+      negacyclicConstantTerm q j (b * negacyclicExtractionElement q j) = (t : ZMod q) := by
+    by_cases ht : t = 0
+    · subst t
+      rw [negacyclicExpSet, ite_eq_left rfl,
+        ← pow_zero (AdjoinRoot.root (X ^ (2 ^ j) + 1 : (ZMod q)[X]))] at hb
       rw [Int.cast_zero]
       rcases hb with rfl | rfl | rfl
       · rw [zero_mul, negacyclicConstantTerm_zero]
-      · simpa using negacyclicConstantTerm_root_pow_mul_of_lt q j 0 hd0
-      · exact negacyclicConstantTerm_root_pow_half_mul q j
-    · rw [negacyclicExpSet, ite_eq_right ha0, Set.mem_singleton_iff] at hb
-      subst hb
-      rw [negacyclicExp, ite_eq_right ha0]
-      by_cases hneg : a < 0
-      · obtain ⟨h₁, h₂, h₃⟩ := half_lt_toNat_add_of_neg ha₁ hneg
-        rw [ite_eq_left hneg, negacyclicConstantTerm_root_pow_mul_of_gt q j _ hj h₁ h₂, h₃]
-      · have ha : 0 ≤ a := not_lt.1 hneg
-        rw [ite_eq_right hneg,
-          negacyclicConstantTerm_root_pow_mul_of_lt q j _ ((Int.toNat_lt ha).2 ha₂),
-          ← Int.cast_natCast, Int.toNat_of_nonneg ha]
-  · subst hab
-    rcases hb with rfl | ⟨k, hk, rfl⟩
-    · refine ⟨0, neg_lt_zero.2 hd0', hd0', ?_, ?_⟩
-      · rw [Int.cast_zero, zero_mul, negacyclicConstantTerm_zero]
-      · rw [negacyclicExpSet, ite_eq_left rfl]
-        exact Set.mem_insert _ _
-    · rcases lt_trichotomy k (2 ^ j / 2) with hk' | rfl | hk'
-      · refine ⟨k, (neg_lt_zero.2 hd0').trans_le (Int.natCast_nonneg k), by exact_mod_cast hk',
-          ?_, ?_⟩
-        · rw [negacyclicConstantTerm_root_pow_mul_of_lt q j k hk', Int.cast_natCast]
-        · rcases Nat.eq_zero_or_pos k with rfl | hk0
-          · rw [negacyclicExpSet, ite_eq_left Nat.cast_zero, pow_zero]
-            exact Set.mem_insert_of_mem _ (Set.mem_insert _ _)
-          · have hk0' : (k : ℤ) ≠ 0 := by exact_mod_cast hk0.ne'
-            rw [negacyclicExpSet, ite_eq_right hk0', Set.mem_singleton_iff, negacyclicExp,
-              ite_eq_right hk0', ite_eq_right (not_lt.2 (Int.natCast_nonneg k)),
-              Int.toNat_natCast]
-      · refine ⟨0, neg_lt_zero.2 hd0', hd0', ?_, ?_⟩
-        · rw [Int.cast_zero, negacyclicConstantTerm_root_pow_half_mul q j]
-        · rw [negacyclicExpSet, ite_eq_left rfl]
-          exact Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ rfl)
-      · obtain ⟨h₁, h₂, h₃, h₄⟩ := sub_mem_range_of_half_lt hd hk' hk
-        refine ⟨(k : ℤ) - (2 ^ j : ℕ), h₁, h₂, ?_, ?_⟩
-        · rw [negacyclicConstantTerm_root_pow_mul_of_gt q j k hj hk' hk]
-        · rw [negacyclicExpSet, ite_eq_right h₃, Set.mem_singleton_iff, negacyclicExp,
-            ite_eq_right h₃, ite_eq_left h₄, sub_add_cancel, Int.toNat_natCast]
+      all_goals
+        rw [negacyclicConstantTerm_root_pow_mul_eq q j _ (by omega)]
+        simp (disch := omega) only [Finset.mem_Ico, ite_eq_right, sub_zero]
+    rw [negacyclicExpSet, ite_eq_right ht, Set.mem_singleton_iff] at hb
+    rw [hb, negacyclicExp, ite_eq_right ht]
+    split_ifs with hneg
+    all_goals
+      rw [negacyclicConstantTerm_root_pow_mul_eq q j _ (by omega)]
+      simp (disch := omega) only [Finset.mem_Ico, ite_eq_left, ite_eq_right]
+    · rw [zero_sub, ← Int.cast_natCast, ← Int.cast_neg]
+      congr 1
+      omega
+    · rw [sub_zero, ← Int.cast_natCast, Int.toNat_of_nonneg (not_lt.mp hneg)]
+  refine ⟨forward, ?_⟩
+  intro a b hb hab
+  suffices ∃ t : ℤ, -((2 ^ j / 2 : ℕ) : ℤ) < t ∧ t < ((2 ^ j / 2 : ℕ) : ℤ) ∧
+      b ∈ negacyclicExpSet q j t by
+    obtain ⟨t, hl, hu, hmem⟩ := this
+    exact ⟨t, hl, hu, (forward t b hl hu hmem).symm.trans hab, hmem⟩
+  rcases hb with rfl | ⟨k, hk, rfl⟩
+  · exact ⟨0, by omega, by omega, by simp [negacyclicExpSet]⟩
+  rcases lt_trichotomy k (2 ^ j / 2) with h | rfl | h
+  · refine ⟨k, by omega, by omega, ?_⟩
+    rcases Nat.eq_zero_or_pos k with rfl | hk0
+    · simp [negacyclicExpSet]
+    · simp [negacyclicExpSet, negacyclicExp, hk0.ne']
+  · exact ⟨0, by omega, by omega, by simp [negacyclicExpSet]⟩
+  · refine ⟨(k : ℤ) - (2 ^ j : ℕ), by omega, by omega, ?_⟩
+    have hneg : (k : ℤ) - (2 ^ j : ℕ) < 0 := by omega
+    rw [negacyclicExpSet, ite_eq_right hneg.ne, Set.mem_singleton_iff, negacyclicExp,
+      ite_eq_right hneg.ne, ite_eq_left hneg, sub_add_cancel, Int.toNat_natCast]
 
 /-- Constant-term extraction of exponents in the negacyclic ring, from Boneh and Chen,
 *LatticeFold+: Faster, Simpler, Shorter Lattice-Based Folding for Succinct Proof Systems*,
