@@ -16,6 +16,7 @@ public import Mathlib.RingTheory.PowerSeries.PiTopology
 public import Mathlib.Topology.Instances.Rat
 public import MathlibExt.Combinatorics.Enumerative.Partition.TwoColorSevenPowerPartition
 public import MathlibExt.Combinatorics.Enumerative.Partition.TwoColorSevenPowerPartitionSevenPowDvdGarvanYEven
+public import MathlibExt.Combinatorics.Enumerative.Partition.TwoColorSevenPowerPartitionTwoColorMultiplePartitionCountSevenPowEvenGeneratingFunction
 public import MathlibExt.Combinatorics.Enumerative.Partition.TwoColorSevenPowerPartitionTwoColorMultiplePartitionCountSevenPowOddGeneratingFunction
 
 open PowerSeries
@@ -88,37 +89,6 @@ public theorem_wanted huffing_eta_quotients_eq_sum_garvanM (i : ℕ) (hi : 1 ≤
       H (X ^ i * f 7 ^ (4 * i) * (f 1 ^ (4 * i))⁻¹) =
         ∑ j ∈ Finset.Icc 1 (7 * i + 4), (garvanM (4 * i) (i + j) : ℚ⟦X⟧) *
           (X ^ (7 * j) * f 49 ^ (4 * j) * (f 7 ^ (4 * j))⁻¹)
-
-/-- **Generating functions for $p_{1,7^{2k}}$ on progressions.** Let $p_{1,\ell}(n)$ be the
-number of 2-color partitions of $n$ in which the parts of the second color are multiples of
-$\ell$, let $f_k = \prod_{n \ge 1} (1 - q^{kn})$ in $\mathbb{Q}[[q]]$, and let $y^{(2k)}_\beta$ be
-the coefficient vectors for even powers of $7$. For all $k \ge 1$ and $\beta \ge 0$, with
-$N = 7^{2k+2\beta-1}$,
-$$\sum_{n \ge 0} p_{1,7^{2k}}\Bigl(N n + \frac{10 N + 7^{2k} + 1}{24}\Bigr) q^n
-= \sum_{i=1}^{7N} y^{(2k)}_{2\beta+1,i}\, q^{i-1} \frac{f_7^{4i-2}}{f_1^{4i}}$$
-and
-$$\sum_{n \ge 0} p_{1,7^{2k}}\Bigl(7N n + \frac{22 \cdot 7N + 7^{2k} + 1}{24}\Bigr) q^n
-= \sum_{j=1}^{49N} y^{(2k)}_{2\beta+2,j}\, q^{j-1} \frac{f_7^{4j}}{f_1^{4j+2}}$$
-as formal power series over $\mathbb{Q}$.
-
-Both numerators are divisible by $24$. The sums stop at $7N$, resp. $49N$, above the supports of
-the vectors.
-
-Source: D. S. Gireesh, C. Shivashankar, and B. Hemanthkumar, *On 2-Color Partitions in Which
-the Parts of One Color Are Restricted to Multiples of 7^k*, INTEGERS 26 (2026), Article A94,
-Theorem 3 (`integers-2026-A94-thm-3`). -/
-public theorem_wanted twoColorMultiplePartitionCount_seven_pow_even_generatingFunction
-    (k β : ℕ) (hk : 1 ≤ k) :
-    let f : ℕ → ℚ⟦X⟧ := fun k => ∏' n : ℕ, (1 - X ^ (k * (n + 1)))
-    PowerSeries.mk (fun n => (twoColorMultiplePartitionCount (7 ^ (2 * k))
-        (7 ^ (2 * k + 2 * β - 1) * n + (10 * 7 ^ (2 * k + 2 * β - 1) + 7 ^ (2 * k) + 1) / 24) :
-          ℚ)) =
-        ∑ i ∈ Finset.Icc 1 (7 ^ (2 * k + 2 * β)), (garvanYEven k (2 * β + 1) i : ℚ⟦X⟧) *
-          (X ^ (i - 1) * f 7 ^ (4 * i - 2) * (f 1 ^ (4 * i))⁻¹) ∧
-      PowerSeries.mk (fun n => (twoColorMultiplePartitionCount (7 ^ (2 * k))
-        (7 ^ (2 * k + 2 * β) * n + (22 * 7 ^ (2 * k + 2 * β) + 7 ^ (2 * k) + 1) / 24) : ℚ)) =
-        ∑ j ∈ Finset.Icc 1 (7 ^ (2 * k + 2 * β + 1)), (garvanYEven k (2 * β + 2) j : ℚ⟦X⟧) *
-          (X ^ (j - 1) * f 7 ^ (4 * j) * (f 1 ^ (4 * j + 2))⁻¹)
 
 end
 
