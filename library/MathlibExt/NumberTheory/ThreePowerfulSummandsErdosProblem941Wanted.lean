@@ -1547,6 +1547,12 @@ private lemma count_orbit (U : Finset (V × V)) (G : ℤ × ℤ × ℤ) (d e : �
     obtain ⟨e₁, e₂⟩ := code_inj hk' hk hl h
     exact Prod.ext e₁.symm e₂.symm
 
+/-- For `0 ≤ x < m` and `k > 0`, the quotient `k * x / m` lies in `[0, k)`. -/
+private lemma bucket_bounds {x m k : ℤ} (hx : 0 ≤ x) (hxm : x < m) (hk : 0 < k) :
+    0 ≤ k * x / m ∧ k * x / m < k :=
+  ⟨Int.ediv_nonneg (mul_nonneg hk.le hx) (hx.trans hxm.le),
+    (Int.ediv_lt_iff_lt_mul (hx.trans_lt hxm)).mpr (mul_lt_mul_of_pos_left hxm hk)⟩
+
 private def rootsOne (m : ℤ) : Finset ℤ := (Ico 0 m).filter (fun r => m ∣ r ^ 2 - 1)
 
 -- A root x of 1 is determined by gcd(x−1,m) and which half of [0,m) contains x.
@@ -1561,47 +1567,24 @@ private lemma roots_count (m : ℤ) (hm : 0 < m) : (rootsOne m).card ≤ m.toNat
       have h := Int.gcd_dvd_right (r - 1) m
       exact_mod_cast (show (↑(Int.gcd (r - 1) m) : ℤ) ∣ (m.toNat : ℤ)
         by rwa [Int.toNat_of_nonneg hm.le])
-    have hl : 2 * r / m < 2 := (Int.ediv_lt_iff_lt_mul hm).mpr (by linarith)
+    have hl := (bucket_bounds hr.1 hr.2 zero_lt_two).2
     exact ⟨_, mem_product.mpr ⟨Nat.mem_divisors.mpr ⟨hd, by omega⟩, mem_range.mpr (by omega)⟩, rfl⟩
   · rintro j _ x hx y hy rfl he
     obtain ⟨hx, hxx⟩ := mem_filter.mp hx
     obtain ⟨hy, hyy⟩ := mem_filter.mp hy
     rw [mem_Ico] at hx hy
     simp only [Prod.mk.injEq] at he
-    have hd : m ∣ 2 * (x - y) := by
-      have hd1 (z : ℤ) (hz : m ∣ z ^ 2 - 1) : m ∣ (Int.gcd (z - 1) m : ℤ) * (z + 1) := by
-        rw [Int.gcd_eq_gcd_ab, add_mul]
-        exact dvd_add
-          (by
-            rw [mul_right_comm, show (z - 1) * (z + 1) = z ^ 2 - 1 by ring]
-            exact dvd_mul_of_dvd_left hz _)
-          ((dvd_mul_right m _).mul_right _)
-      have hy1 := hd1 y hyy
-      rw [← he.1] at hy1
-      obtain ⟨k, hk⟩ := Int.gcd_dvd_left (x - 1) m
-      have hy2 : m ∣ (x - 1) * (y + 1) := by
-        rw [hk, mul_right_comm]; exact hy1.mul_right k
-      rw [show 2 * (x - y) = 2 * ((x - 1) * (y + 1)) - (x ^ 2 - 1)
-        - (y ^ 2 - 1) + (x - y) ^ 2 by ring]
-      have hg : (Int.gcd (x - 1) m : ℤ) ∣ (x - y) := by
-        rw [show x - y = x - 1 - (y - 1) by ring]
-        exact dvd_sub (Int.gcd_dvd_left _ _) (by rw [he.1]; exact Int.gcd_dvd_left _ _)
-      obtain ⟨u, hu⟩ := hg
-      have hm1 := dvd_sub (hd1 x hxx) hy1
-      rw [← mul_sub, add_sub_add_right_eq_sub] at hm1
-      have hxy : m ∣ (x - y) ^ 2 := by
-        rw [show (x - y) ^ 2 = (Int.gcd (x - 1) m : ℤ) * (x - y) * u by rw [hu]; ring]
-        exact hm1.mul_right u
-      exact dvd_add (dvd_sub (dvd_sub (dvd_mul_of_dvd_right hy2 _) hxx) hyy) hxy
-    have h1 := Int.ediv_nonneg (by linarith : 0 ≤ 2 * x) hm.le
-    have h2 := Int.ediv_nonneg (by linarith : 0 ≤ 2 * y) hm.le
-    have heq : 2 * x / m = 2 * y / m := by omega
-    have hmod := Int.emod_eq_emod_iff_emod_sub_eq_zero.mpr (Int.emod_eq_zero_of_dvd
-      (show m ∣ 2 * x - 2 * y by rw [← mul_sub]; exact hd))
-    have h01 := Int.emod_add_mul_ediv (2 * x) m
-    have h02 := Int.emod_add_mul_ediv (2 * y) m
-    rw [hmod, heq] at h01
-    omega
+    have mixed_dvd {a b : ℤ} (hg : Int.gcd (a - 1) m = Int.gcd (b - 1) m)
+        (hb : m ∣ b ^ 2 - 1) : m ∣ (a - 1) * (b + 1) := by
+      rw [← dvd_gcd_mul_iff_dvd_mul, gcd_comm, ← Int.coe_gcd, hg, Int.coe_gcd, gcd_comm,
+        dvd_gcd_mul_iff_dvd_mul, show (b - 1) * (b + 1) = b ^ 2 - 1 by ring]
+      exact hb
+    have h1 := (bucket_bounds hx.1 hx.2 zero_lt_two).1
+    have h2 := (bucket_bounds hy.1 hy.2 zero_lt_two).1
+    apply mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0)
+    apply Int.ext_ediv_modEq (n := m) (by omega)
+    rw [Int.modEq_iff_dvd, show 2 * y - 2 * x = (y - 1) * (x + 1) - (x - 1) * (y + 1) by ring]
+    exact dvd_sub (mixed_dvd he.1.symm hxx) (mixed_dvd he.1 hyy)
 
 private lemma count_gram (U : Finset (V × V)) (G : ℤ × ℤ × ℤ) (hm : 0 < discr G)
     (hG : ∀ x ∈ U, Gram x.1 x.2 = G) (hp : ∀ x ∈ U, prim (cross x.1 x.2)) :
@@ -1678,10 +1661,7 @@ private lemma gram_bound {n t : ℤ} (hΔ : 0 < n ^ 2 - t ^ 2) {a c : ℕ} (ha :
     refine Int.natCast_dvd_natCast.mp ?_
     rw [Int.toNat_of_nonneg hG.le, Int.toNat_of_nonneg hΔ.le, ← heq]
     exact dvd_mul_left _ _
-  have hcard : (discr G).toNat.divisors.card ≤ (n ^ 2 - t ^ 2).toNat.divisors.card := by
-    apply card_le_card
-    intro m hm
-    exact Nat.mem_divisors.mpr ⟨(Nat.mem_divisors.mp hm).1.trans hd, by omega⟩
+  have hcard := card_le_card (Nat.divisors_subset_of_dvd (by omega) hd)
   choose! Y hY using fun x hx => (hi x hx).2.2
   have hsub : U.card ≤ (U.image Y).card := by
     rw [card_image_of_injOn]
@@ -1713,22 +1693,14 @@ private lemma bucket_inj {a c : ℕ} {n t b b' : ℤ} {P Q : V × V}
   have hg : (c : ℤ) ∣ b * Int.gcd n t - b' * Int.gcd n t := by
     rw [← sub_mul, Int.gcd_eq_gcd_ab, mul_add, ← mul_assoc, ← mul_assoc (b - b') t]
     exact dvd_add (hn'.mul_right _) (ht'.mul_right _)
-  have hg0 : (Int.gcd n t : ℤ) ≠ 0 := by
-    have := Int.gcd_dvd_left n t
-    intro hg0; rw [hg0, zero_dvd_iff] at this; omega
-  have he := Int.emod_eq_emod_iff_emod_sub_eq_zero.mpr (Int.emod_eq_zero_of_dvd hg)
-  have hm := Int.emod_add_mul_ediv (b * Int.gcd n t) c
-  rw [hb, he, Int.emod_add_mul_ediv] at hm
-  exact mul_right_cancel₀ hg0 hm.symm
+  have hg0 := Int.natCast_pos.mpr (Int.gcd_pos_iff.mpr (Or.inl hn.ne') : 0 < Int.gcd n t)
+  exact mul_right_cancel₀ hg0.ne' (Int.ext_ediv_modEq hb (Int.modEq_iff_dvd.mpr hg).symm)
 
 private lemma same_index_bound {n t : ℤ} (hn : 0 < n) (hΔ : 0 < n ^ 2 - t ^ 2) {a c : ℕ}
     (ha : 0 < a) (hc : 0 < c) (U : Finset (V × V)) (hs : ∀ x ∈ U, PairData n t x)
     (hi : ∀ x ∈ U, ∃ b, InFrame a c b x) : U.card ≤
       Int.gcd n t * (((n ^ 2 - t ^ 2).toNat.divisors.card * 2) * 27 ^ 3) := by
-  have hg : (0 : ℤ) < Int.gcd n t := by
-    have := Int.gcd_dvd_left n t
-    by_contra! hz; have h0 : (Int.gcd n t : ℤ) = 0 := by omega
-    rw [h0, zero_dvd_iff] at this; omega
+  have hg : (0 : ℤ) < Int.gcd n t := Int.natCast_pos.mpr (Int.gcd_pos_iff.mpr (.inl hn.ne'))
   let R (j : ℕ) (x : V × V) := ∃ b, InFrame a c b x ∧ b * Int.gcd n t / c = (j : ℤ)
   apply le_trans (b := (range (Int.gcd n t)).card *
     (((n ^ 2 - t ^ 2).toNat.divisors.card * 2) * 27 ^ 3)) _
@@ -1736,12 +1708,9 @@ private lemma same_index_bound {n t : ℤ} (hn : 0 < n) (hΔ : 0 < n ^ 2 - t ^ 2
   apply counting _ _ R
   · intro x hx
     obtain ⟨b, hb⟩ := hi x hx
-    have hb0 := hb.1
-    have hpos :=
-      Int.ediv_nonneg (by positivity : 0 ≤ b * (Int.gcd n t : ℤ)) (by positivity : (0 : ℤ) ≤ c)
-    have hl : b * Int.gcd n t / c < (Int.gcd n t : ℤ) := by
-      rw [Int.ediv_lt_iff_lt_mul (by omega : (0 : ℤ) < c), mul_comm (Int.gcd n t : ℤ)]
-      exact mul_lt_mul_of_pos_right hb.2.1 hg
+    have hbucket := bucket_bounds hb.1 hb.2.1 hg
+    rw [mul_comm] at hbucket
+    obtain ⟨hpos, hl⟩ := hbucket
     exact ⟨_, mem_range.mpr (show (b * Int.gcd n t / c).toNat < Int.gcd n t by omega),
       b, hb, (Int.toNat_of_nonneg hpos).symm⟩
   · intro j _ T hsub hR
@@ -1795,18 +1764,13 @@ private lemma pair_bound (U : Finset (V × V)) {n t : ℤ} (hn : 0 < n)
 private lemma gcd_sum (n X : ℕ) (hn : 0 < n) :
     ∑ i ∈ Icc 1 X, n.gcd i ≤ n.divisors.card * X := by
   have hc : ∀ d ∈ n.divisors, ∑ i ∈ Icc 1 X, (if d ∣ i then d else 0) ≤ X := by
-    intro d hd
-    have hd0 := Nat.pos_of_mem_divisors hd
-    have hsub : (Icc 1 X).filter (fun i => d ∣ i) ⊆ (Icc 1 (X / d)).image (fun j => d * j) := by
-      intro j hj
-      obtain ⟨hj, u, rfl⟩ := mem_filter.mp hj
-      rw [mem_Icc] at hj
-      exact mem_image.mpr ⟨u, mem_Icc.mpr ⟨Nat.pos_of_ne_zero (by rintro rfl; simp at hj),
-        (Nat.le_div_iff_mul_le hd0).mpr (by rw [mul_comm]; exact hj.2)⟩, rfl⟩
-    have hcard := (card_le_card hsub).trans card_image_le
-    rw [← sum_filter, sum_const, smul_eq_mul]
-    apply (Nat.mul_le_mul_right _ hcard).trans
-    simpa using Nat.div_mul_le_self X d
+    intro d _
+    have he : (Icc 1 X).filter (fun i => d ∣ i) =
+        (range X.succ).filter (fun i => i ≠ 0 ∧ d ∣ i) := by
+      ext i
+      simp only [mem_filter, mem_Icc, mem_range]; omega
+    rw [← sum_filter, sum_const, smul_eq_mul, he, Nat.card_multiples']
+    exact Nat.div_mul_le_self X d
   calc
     _ ≤ ∑ i ∈ Icc 1 X, ∑ d ∈ n.divisors, if d ∣ i then d else 0 := by
       apply sum_le_sum
