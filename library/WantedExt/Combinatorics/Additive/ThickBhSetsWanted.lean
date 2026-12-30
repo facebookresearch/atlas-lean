@@ -11,7 +11,7 @@ module
 import Batteries.Util.ProofWanted
 public import Mathlib.FieldTheory.Minpoly.Basic
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
-public import MathlibExt.Combinatorics.Additive.BhSet
+public import MathlibExt.Combinatorics.Additive.BhMaxCard
 public import MathlibExt.Combinatorics.Additive.BoseSet
 public import MathlibExt.Combinatorics.Additive.ThickBhSets
 
@@ -24,7 +24,9 @@ constructions of `B_h`-sets in cyclic groups (both proved in
 `MathlibExt.Combinatorics.Additive.ThickBhSets`), sufficient conditions for two such sets to be
 affinely equivalent (proved in `MathlibExt.Combinatorics.Additive.SingerSet` and
 `MathlibExt.Combinatorics.Additive.BoseSet`), the prime-gap results the paper quotes, and the
-resulting bounds on `R_h(n)` and `R_h⁻¹(k)`.
+resulting bounds on `R_h(n)` and `R_h⁻¹(k)` (`bhMaxCard` and `bhMinLength`, defined in
+`MathlibExt.Combinatorics.Additive.BhMaxCard`; the unconditional bounds of Theorem 5(a) are proved
+in `MathlibExt.Combinatorics.Additive.ThickBhSetsBounds`).
 
 The paper fixes the generator `θ` to be a root of a Conway polynomial; the statements here
 are made for every generator `θ` of `K^×`, which is what the paper's proofs use. Residues
@@ -36,91 +38,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 open Filter
-
-/-- **Maximum size of a $B_h$-set in $\{1, \dots, n\}$.** For natural numbers $h$ and $n$, $R_h(n)$
-is the largest number of elements of a $B_h$-set of natural numbers contained in
-$\{1, \dots, n\}$. If no $B_h$-set is contained in $\{1, \dots, n\}$ (for example when $n = 0$),
-then $R_h(n) = 0$.
-
-Source: Kevin O'Bryant, *Constructing Thick `B_h`-Sets*, Journal of Integer Sequences 27
-(2024), Article 24.1.2, the paragraph before Theorem 5. -/
-public noncomputable def bhMaxCard (h n : ℕ) : ℕ :=
-  sSup {k | ∃ A : Finset ℕ, A ⊆ Finset.Icc 1 n ∧
-    AdditiveCombinatorics.IsBhSet (A : Set ℕ) h ∧ A.card = k}
-
-/-- **Shortest interval containing a $B_h$-set of given size.** For natural numbers $h$ and $k$,
-$R_h^{-1}(k)$ is the smallest natural number $n$ such that some $B_h$-set of natural numbers with
-exactly $k$ elements is contained in $\{1, \dots, n\}$; it is $0$ when no such $n$ exists, for
-example when $k = 0$, since a $B_h$-set is nonempty.
-
-Source: Kevin O'Bryant, *Constructing Thick `B_h`-Sets*, Journal of Integer Sequences 27
-(2024), Article 24.1.2, the paragraph before Theorem 5. -/
-public noncomputable def bhMinLength (h k : ℕ) : ℕ :=
-  sInf {n | ∃ A : Finset ℕ, A ⊆ Finset.Icc 1 n ∧
-    AdditiveCombinatorics.IsBhSet (A : Set ℕ) h ∧ A.card = k}
-
-/-- **$R_h(n)$ is at most $n$.** For all natural numbers $h$ and $n$, let $R_h(n)$ be the largest
-size of a $B_h$-set contained in $\{1, \dots, n\}$, or $0$ if there is no such set (for example
-when $h = 0$ or $n = 0$). Then $R_h(n) \le n$.
-
-Source: Kevin O'Bryant, *Constructing Thick `B_h`-Sets*, Journal of Integer Sequences 27
-(2024), Article 24.1.2, the definition of `R_h(n)` before Theorem 5. -/
-public theorem bhMaxCard_le (h n : ℕ) : bhMaxCard h n ≤ n := by
-  refine csSup_le' ?_
-  rintro k ⟨A, hA, -, rfl⟩
-  simpa using Finset.card_le_card hA
-
-/-- **$R_h(1) = 1$.** For every natural number $h \ge 1$, the largest size $R_h(1)$ of a $B_h$-set
-contained in $\{1\}$ equals $1$.
-
-Source: Kevin O'Bryant, *Constructing Thick `B_h`-Sets*, Journal of Integer Sequences 27
-(2024), Article 24.1.2, the definition of `R_h(n)` before Theorem 5. -/
-public theorem bhMaxCard_one {h : ℕ} (hh : 0 < h) : bhMaxCard h 1 = 1 := by
-  have hs : AdditiveCombinatorics.IsBhSet ({1} : Set ℕ) h := by
-    refine ⟨Set.singleton_nonempty 1, hh, ?_⟩
-    intro l₁ l₂ h₁ h₂ len₁ len₂ _ _ _
-    rw [List.eq_replicate_iff.2 ⟨len₁, fun x hx => h₁ x hx⟩,
-      List.eq_replicate_iff.2 ⟨len₂, fun x hx => h₂ x hx⟩]
-  refine le_antisymm (bhMaxCard_le h 1) ?_
-  refine le_csSup ⟨1, ?_⟩ ⟨{1}, by simp, by simpa using hs, rfl⟩
-  rintro k ⟨A, hA, -, rfl⟩
-  simpa using Finset.card_le_card hA
-
-/-- **The shortest interval holding a one-element $B_h$-set.** For every natural number
-$h \ge 1$, the smallest natural number $n$ such that $\{1, \dots, n\}$ contains a $B_h$-set with
-exactly one element is $1$; that is, $R_h^{-1}(1) = 1$.
-
-Source: Kevin O'Bryant, *Constructing Thick `B_h`-Sets*, Journal of Integer Sequences 27
-(2024), Article 24.1.2, the paragraph before Theorem 7 ("Clearly, `R_h⁻¹(1) = 1`"). -/
-public theorem bhMinLength_one {h : ℕ} (hh : 0 < h) : bhMinLength h 1 = 1 := by
-  have hs : AdditiveCombinatorics.IsBhSet ({1} : Set ℕ) h := by
-    refine ⟨Set.singleton_nonempty 1, hh, ?_⟩
-    intro l₁ l₂ h₁ h₂ len₁ len₂ _ _ _
-    rw [List.eq_replicate_iff.2 ⟨len₁, fun x hx => h₁ x hx⟩,
-      List.eq_replicate_iff.2 ⟨len₂, fun x hx => h₂ x hx⟩]
-  refine le_antisymm
-    (Nat.sInf_le ⟨{1}, by simp, by simpa using hs, rfl⟩) ?_
-  rw [Nat.one_le_iff_ne_zero, Ne, bhMinLength, Nat.sInf_eq_zero, not_or]
-  refine ⟨?_, Set.nonempty_iff_ne_empty.1
-    ⟨1, {1}, by simp, by simpa using hs, rfl⟩⟩
-  rintro ⟨A, hA, -, hcard⟩
-  have : A = ∅ := by simpa using hA
-  simp [this] at hcard
-
-/-- **Unconditional bounds for $R_h(n)$ and $R_h^{-1}(k)$.** Let $h \ge 2$. Write $R_h(n)$ for the
-largest size of a $B_h$-set contained in $\{1, \dots, n\}$, with $R_h(0) = 0$, and $R_h^{-1}(k)$
-for the least $n$ such that $\{1, \dots, n\}$ contains a $B_h$-set with $k$ elements, with
-$R_h^{-1}(0) = 0$ (a $B_h$-set is nonempty). Then every natural number $n$ satisfies
-$R_h(n) \ge n^{1/h} - 2^{44} n^{154/(155h)}$, and every natural number $k$ satisfies
-$R_h^{-1}(k) \le k^h + 3^{155h} k^{h - 1/155}$.
-
-Source: Kevin O'Bryant, *Constructing Thick `B_h`-Sets*, Journal of Integer Sequences 27
-(2024), Article 24.1.2, Theorem 5(a) (`jis-2024-24.1.2-thm-5`). -/
-public theorem_wanted bhMaxCard_bhMinLength_bounds_unconditional {h : ℕ} (hh : 2 ≤ h) :
-    (∀ n : ℕ, (n : ℝ) ^ (1 / (h : ℝ)) - 2 ^ 44 * (n : ℝ) ^ ((154 : ℝ) / (155 * h)) ≤
-      bhMaxCard h n) ∧
-    ∀ k : ℕ, (bhMinLength h k : ℝ) ≤
-      (k : ℝ) ^ h + 3 ^ (155 * h) * (k : ℝ) ^ ((h : ℝ) - 1 / 155)
 
 /-- **Bounds for $R_h(n)$ and $R_h^{-1}(k)$ beyond $e^{e^{34}}$.** Let $h \ge 2$. Write $R_h(n)$ for
 the largest size of a $B_h$-set contained in $\{1, \dots, n\}$ and $R_h^{-1}(k)$ for the least
