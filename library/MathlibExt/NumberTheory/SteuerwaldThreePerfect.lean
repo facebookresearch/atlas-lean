@@ -432,8 +432,9 @@ private lemma coprime_sub_one_of_dvd {x n : ℕ} (hn : 1 ≤ n) (hx : x ∣ n) :
     Nat.Coprime x (n - 1) :=
   ((Nat.coprime_self_sub_right hn).mpr (Nat.coprime_one_right n)).coprime_dvd_left hx
 
-/-- Reduction of the main equation: with `gcd num den = 2 ^ s * 3 ^ t`,
-    `m = (P * Q) * k` and `S = N'' * k`. -/
+/-- Reduction of the main equation: assume `m ≠ 0` and
+    `S * ((2 ^ (a + 1) - 1) * (3 ^ (b + 1) - 1)) = m * (2 ^ (a + 1) * 3 ^ (b + 1))`. Then, with
+    `gcd num den = 2 ^ s * 3 ^ t`, `m = (P * Q) * k` and `S = N'' * k`. -/
 private lemma gcd_reduction {a b m S : ℕ} (hm0 : m ≠ 0)
     (hS : S * ((2 ^ (a + 1) - 1) * (3 ^ (b + 1) - 1))
       = m * (2 ^ (a + 1) * 3 ^ (b + 1))) :
