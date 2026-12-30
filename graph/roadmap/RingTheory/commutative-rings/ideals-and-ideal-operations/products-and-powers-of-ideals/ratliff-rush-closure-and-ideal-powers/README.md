@@ -13,7 +13,8 @@ For an ideal containing a non-zero-divisor, the Ratliff–Rush closure is the la
 - [Ratliff–Rush closed ideal](closed-ideal.md)
 - [Regular ideal](regular-ideal.md)
 - [The colons of successive ordinary powers stabilize](stable-colon.md)
-- [Uniform cancellation of ideal powers in high degrees](uniform-cancellation-of-ideal-powers.md)
+- [Eventual exclusion of leading terms killed by the whole ideal](eventual-exclusion-of-leading-terms-killed-by-the-whole-ideal.md)
+- [A common cancellation threshold for every denominator power](a-common-cancellation-threshold-for-every-denominator-power.md)
 - [The largest ideal with the same sufficiently high powers](largest.md)
 - [Integral closure bounds the Ratliff–Rush closure](integral-bounds.md)
 

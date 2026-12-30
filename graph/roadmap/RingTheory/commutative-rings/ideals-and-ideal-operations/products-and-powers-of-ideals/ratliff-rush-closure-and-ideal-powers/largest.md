@@ -17,7 +17,7 @@ Let $I$ be a regular ideal of a commutative Noetherian ring $R$ with identity. T
 ## Proof depends on
 
 - [The colons of successive ordinary powers stabilize](stable-colon.md)
-- [Uniform cancellation of ideal powers in high degrees](uniform-cancellation-of-ideal-powers.md), with one threshold valid for every denominator exponent.
+- [A common cancellation threshold for every denominator power](a-common-cancellation-threshold-for-every-denominator-power.md), with one threshold valid for every denominator exponent.
 - [The product of ideals distributes over the sum](../../operations-on-ideals/product-distributes-over-sum-of-ideals.md), for powers of the sum with a competing ideal.
 
 ## Expansion

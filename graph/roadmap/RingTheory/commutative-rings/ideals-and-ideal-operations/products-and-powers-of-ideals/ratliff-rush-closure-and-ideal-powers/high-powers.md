@@ -25,7 +25,7 @@ The closure on the left is taken **after** the ordinary power $I^n$ has been for
 - [Colon of two ideals](../../operations-on-ideals/colon-ideal.md)
 - [Ordinary powers by submodule multiplication](ordinary-powers-by-submodule-multiplication.md)
 - [Adding exponents in a monoid](../../../../../GroupTheory/semigroups-and-monoids/monoid-structure-and-transport/monoids/adding-exponents-in-a-monoid.md)
-- [Uniform cancellation of ideal powers in high degrees](uniform-cancellation-of-ideal-powers.md)
+- [A common cancellation threshold for every denominator power](a-common-cancellation-threshold-for-every-denominator-power.md)
 - [Membership in an indexed union of sets](../../../../../Logic/propositional-logic/tableau-syntax-and-trees/mem-limit-labels.md)
 
 ## Sources
