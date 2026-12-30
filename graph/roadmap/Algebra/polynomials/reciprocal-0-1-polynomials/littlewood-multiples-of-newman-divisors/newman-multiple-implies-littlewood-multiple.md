@@ -9,14 +9,17 @@ Let $P$ be a Borwein polynomial with $\deg P\le8$. If there exists a Newman poly
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md), specialized to $\mathbb Z$, gives the coefficient function and the multiplication used in divisibility; the degree of a nonzero polynomial is the largest index with nonzero coefficient.
 - [0,1-polynomial](../is-zero-one-poly.md) specifies the coefficient condition for a Newman multiple; Drungilas, Jankauskas and Šiurys also require its constant term to be $1$ and specify the Borwein and Littlewood coefficient conditions on v1, pp. 1–2.
 - [Littlewood polynomials](../../../../Analysis/complex-analysis/zeros-of-polynomials/flat-littlewood-polynomials/is-littlewood-polynomial.md), specialized to $\mathbb Z$, gives the coefficient condition on the Littlewood multiple $L$.
+- [Borwein polynomials](borwein-polynomial.md), [Newman polynomials](../littlewood-divisors-with-newman-multiples/newman-polynomial.md), [Having a Newman multiple](../littlewood-divisors-with-newman-multiples/having-a-newman-multiple.md) and [Having a Littlewood multiple](having-a-littlewood-multiple.md), for the notions of the statement on pages of their own
 
 ## Proof depends on
 
 - The authors establish the implication by the computation described in §3 and summarized in Table 1 (v1, p. 5).
+- [Symmetries of the existence of Littlewood and Newman multiples](symmetries-of-littlewood-and-newman-multiples.md): it suffices to check one polynomial of each class under $P\mapsto-P$ and $P\mapsto P^*$
+- [A positive real root obstructs a Newman multiple](../littlewood-divisors-with-newman-multiples/positive-root-obstruction.md): only the Borwein polynomials without a positive real root need to be checked
 
 ## Expansion
 
-Formalize the degree-eight implication of Theorem 2 with a separate existential witness for each kind of multiple.
+The notions and the two reductions of the check have pages of their own. What is left is the check of the remaining classes, which is the computation of the source. A formal statement needs a separate existential witness for each kind of multiple.
 
 ## Sources
 
