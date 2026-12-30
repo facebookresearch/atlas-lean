@@ -112,23 +112,17 @@ def tieRulePlay (keep : Bool) : ℕ → (ℤ × ℤ) × (Fin 2 × Fin 2)
 -- The sign of an action: `1` for action `0` and `-1` for action `1`.
 private def sgn (i : Fin 2) : ℤ := if i = 0 then 1 else -1
 
-private lemma fin_two_cases (i : Fin 2) : i = 0 ∨ i = 1 := by
-  fin_cases i <;> simp
-
 private lemma sgn_zero : sgn 0 = 1 := rfl
 
 private lemma sgn_one : sgn 1 = -1 := rfl
 
 private lemma sgn_cases (i : Fin 2) : sgn i = 1 ∨ sgn i = -1 := by
-  rcases fin_two_cases i with rfl | rfl
-  · exact Or.inl rfl
-  · exact Or.inr rfl
+  fin_cases i <;> simp [sgn]
 
 -- An entry of matching pennies is the product of the signs of the two actions.
 private lemma mp_apply (i j : Fin 2) : MP i j = (sgn i : ℝ) * sgn j := by
   rw [Matrix.of_apply, realMatrix_matchingPenniesA_apply]
-  rcases fin_two_cases i with rfl | rfl <;> rcases fin_two_cases j with rfl | rfl <;>
-    norm_num [sgn]
+  fin_cases i <;> fin_cases j <;> norm_num [sgn]
 
 -- The number of rounds before `T` in which `a` plays `0` minus the number in which it plays `1`.
 private def diff (a : ℕ → Fin 2) (T : ℕ) : ℤ := ∑ s ∈ range T, sgn (a s)
@@ -149,131 +143,18 @@ private lemma sum_mp_col (row : ℕ → Fin 2) (T : ℕ) (j : Fin 2) :
   simp only [mp_apply, diff, Int.cast_sum, mul_sum]
   exact sum_congr rfl fun s _ => mul_comm _ _
 
--- The two rows tie exactly when the difference of the column counts is `0`.
-private lemma tie_row_iff (col : ℕ → Fin 2) (T : ℕ) :
-    (∑ s ∈ range T, MP 0 (col s) = ∑ s ∈ range T, MP 1 (col s)) ↔ diff col T = 0 := by
-  rw [sum_mp_row, sum_mp_row, sgn_zero, sgn_one]
-  constructor
-  · intro h
-    have : (diff col T : ℝ) = 0 := by push_cast at h; linarith
-    exact_mod_cast this
-  · intro h
-    rw [h]
-    simp
+-- The row maximizes and the column minimizes. A zero difference allows either sign.
+private lemma isRowFPStep_iff {row col : ℕ → Fin 2} {T : ℕ} : IsRowFPStep MP row col T ↔
+    (0 < diff col T → sgn (row T) = 1) ∧ (diff col T < 0 → sgn (row T) = -1) := by
+  simp only [IsRowFPStep, sum_mp_row, Fin.forall_fin_two, sgn_zero, sgn_one]
+  rcases sgn_cases (row T) with hr | hr <;> simp [hr]
 
--- The two columns tie exactly when the difference of the row counts is `0`.
-private lemma tie_col_iff (row : ℕ → Fin 2) (T : ℕ) :
-    (∑ s ∈ range T, MP (row s) 0 = ∑ s ∈ range T, MP (row s) 1) ↔ diff row T = 0 := by
-  rw [sum_mp_col, sum_mp_col, sgn_zero, sgn_one]
-  constructor
-  · intro h
-    have : (diff row T : ℝ) = 0 := by push_cast at h; linarith
-    exact_mod_cast this
-  · intro h
-    rw [h]
-    simp
-
--- A move of fictitious play is forced away from ties.
-private lemma row_forced {row col : ℕ → Fin 2} {T : ℕ} (h : IsRowFPStep MP row col T) :
-    (0 < diff col T → row T = 0) ∧ (diff col T < 0 → row T = 1) := by
-  have h0 := h 0
-  have h1 := h 1
-  rw [sum_mp_row, sum_mp_row, sgn_zero] at h0
-  rw [sum_mp_row, sum_mp_row, sgn_one] at h1
-  push_cast at h0 h1
-  constructor
-  · intro hd
-    have hd' : (0 : ℝ) < diff col T := by exact_mod_cast hd
-    rcases fin_two_cases (row T) with hr | hr
-    · exact hr
-    · rw [hr, sgn_one] at h0
-      push_cast at h0 h1
-      linarith
-  · intro hd
-    have hd' : (diff col T : ℝ) < 0 := by exact_mod_cast hd
-    rcases fin_two_cases (row T) with hr | hr
-    · rw [hr, sgn_zero] at h1
-      push_cast at h0 h1
-      linarith
-    · exact hr
-
-private lemma col_forced {row col : ℕ → Fin 2} {T : ℕ} (h : IsColFPStep MP row col T) :
-    (0 < diff row T → col T = 1) ∧ (diff row T < 0 → col T = 0) := by
-  have h0 := h 0
-  have h1 := h 1
-  rw [sum_mp_col, sum_mp_col, sgn_zero] at h0
-  rw [sum_mp_col, sum_mp_col, sgn_one] at h1
-  push_cast at h0 h1
-  constructor
-  · intro hd
-    have hd' : (0 : ℝ) < diff row T := by exact_mod_cast hd
-    rcases fin_two_cases (col T) with hc | hc
-    · rw [hc, sgn_zero] at h1
-      push_cast at h0 h1
-      linarith
-    · exact hc
-  · intro hd
-    have hd' : (diff row T : ℝ) < 0 := by exact_mod_cast hd
-    rcases fin_two_cases (col T) with hc | hc
-    · exact hc
-    · rw [hc, sgn_one] at h0
-      push_cast at h0 h1
-      linarith
-
--- Moves that follow the signs are moves of fictitious play.
-private lemma isRowFPStep_of {row col : ℕ → Fin 2} {T : ℕ} (h1 : 0 < diff col T → row T = 0)
-    (h2 : diff col T < 0 → row T = 1) : IsRowFPStep MP row col T := by
-  intro k
-  rw [sum_mp_row, sum_mp_row]
-  rcases lt_trichotomy (diff col T) 0 with hd | hd | hd
-  · have hd' : (diff col T : ℝ) < 0 := by exact_mod_cast hd
-    rw [h2 hd, sgn_one]
-    rcases fin_two_cases k with rfl | rfl
-    · rw [sgn_zero]; push_cast; linarith
-    · rw [sgn_one]
-  · rw [hd]
-    simp
-  · have hd' : (0 : ℝ) < diff col T := by exact_mod_cast hd
-    rw [h1 hd, sgn_zero]
-    rcases fin_two_cases k with rfl | rfl
-    · rw [sgn_zero]
-    · rw [sgn_one]; push_cast; linarith
-
-private lemma isColFPStep_of {row col : ℕ → Fin 2} {T : ℕ} (h1 : 0 < diff row T → col T = 1)
-    (h2 : diff row T < 0 → col T = 0) : IsColFPStep MP row col T := by
-  intro l
-  rw [sum_mp_col, sum_mp_col]
-  rcases lt_trichotomy (diff row T) 0 with hd | hd | hd
-  · have hd' : (diff row T : ℝ) < 0 := by exact_mod_cast hd
-    rw [h2 hd, sgn_zero]
-    rcases fin_two_cases l with rfl | rfl
-    · rw [sgn_zero]
-    · rw [sgn_one]; push_cast; linarith
-  · rw [hd]
-    simp
-  · have hd' : (0 : ℝ) < diff row T := by exact_mod_cast hd
-    rw [h1 hd, sgn_one]
-    rcases fin_two_cases l with rfl | rfl
-    · rw [sgn_zero]; push_cast; linarith
-    · rw [sgn_one]
+private lemma isColFPStep_iff {row col : ℕ → Fin 2} {T : ℕ} : IsColFPStep MP row col T ↔
+    (0 < diff row T → sgn (col T) = -1) ∧ (diff row T < 0 → sgn (col T) = 1) := by
+  simp only [IsColFPStep, sum_mp_col, Fin.forall_fin_two, sgn_zero, sgn_one]
+  rcases sgn_cases (col T) with hc | hc <;> simp [hc]
 
 /-! ### The duality gap of the average strategies -/
-
-private lemma sup'_fin_two (f : Fin 2 → ℝ) : univ.sup' univ_nonempty f = max (f 0) (f 1) := by
-  apply le_antisymm
-  · exact Finset.sup'_le _ _ fun i _ => by
-      rcases fin_two_cases i with rfl | rfl
-      · exact le_max_left _ _
-      · exact le_max_right _ _
-  · exact max_le (le_sup' f (mem_univ 0)) (le_sup' f (mem_univ 1))
-
-private lemma inf'_fin_two (f : Fin 2 → ℝ) : univ.inf' univ_nonempty f = min (f 0) (f 1) := by
-  apply le_antisymm
-  · exact le_min (inf'_le f (mem_univ 0)) (inf'_le f (mem_univ 1))
-  · exact Finset.le_inf' _ _ fun i _ => by
-      rcases fin_two_cases i with rfl | rfl
-      · exact min_le_left _ _
-      · exact min_le_right _ _
 
 -- The gap of the average strategies is `(|x| + |y|) / T` for the two differences of counts.
 private lemma dualityGap_eq (row col : ℕ → Fin 2) {T : ℕ} (hT : 0 < T) :
@@ -294,28 +175,12 @@ private lemma dualityGap_eq (row col : ℕ → Fin 2) {T : ℕ} (hT : 0 < T) :
     rw [empiricalStrategy, dotProduct_mulVec_avgStrategy_left]
     simp only [single_payoff_single]
     rw [Fin.sum_univ_eq_sum_range (fun s => MP (row s) j), sum_mp_col]
-  rw [dualityGap, sup'_fin_two, inf'_fin_two, hrow, hrow, hcol, hcol, sgn_zero, sgn_one]
+  simp only [dualityGap, hrow, hcol, univ_fin2, sup'_insert (singleton_nonempty _),
+    inf'_insert (singleton_nonempty _), sup'_singleton, inf'_singleton, sgn_zero, sgn_one]
   push_cast
-  set a : ℝ := (diff col T : ℝ)
-  set b : ℝ := (diff row T : ℝ)
-  have ha : max (1 * a / T) (-1 * a / T) = |a| / T := by
-    rcases le_total 0 a with h | h
-    · rw [abs_of_nonneg h, max_eq_left]
-      · ring
-      · apply div_le_div_of_nonneg_right _ hT'.le; linarith
-    · rw [abs_of_nonpos h, max_eq_right]
-      · ring
-      · apply div_le_div_of_nonneg_right _ hT'.le; linarith
-  have hb : min (1 * b / T) (-1 * b / T) = -(|b| / T) := by
-    rcases le_total 0 b with h | h
-    · rw [abs_of_nonneg h, min_eq_right]
-      · ring
-      · apply div_le_div_of_nonneg_right _ hT'.le; linarith
-    · rw [abs_of_nonpos h, min_eq_left]
-      · ring
-      · apply div_le_div_of_nonneg_right _ hT'.le; linarith
-  rw [ha, hb]
-  ring
+  rw [max_div_div_right hT'.le, min_div_div_right hT'.le, ← sub_div, sub_eq_add_neg]
+  simp only [one_mul, neg_one_mul, ← abs_eq_max_neg]
+  rw [min_comm, ← max_neg_neg, neg_neg, ← abs_eq_max_neg]
 
 /-! ### One round of the play of the differences -/
 
@@ -434,13 +299,11 @@ private lemma fp_invariant {row col : ℕ → Fin 2} (h : IsFictitiousPlay MP ro
   | zero => simp [diff_zero, pot, prog]
   | succ T ih =>
     obtain ⟨ih1, ih2, ih3⟩ := ih
-    obtain ⟨hr1, hr2⟩ := row_forced (h T).1
-    obtain ⟨hc1, hc2⟩ := col_forced (h T).2
-    have core := step (sgn_cases (col T)) (sgn_cases (row T))
-      (fun hx => by rw [hr1 hx]; rfl) (fun hx => by rw [hr2 hx]; rfl)
-      (fun hy => by rw [hc1 hy]; rfl) (fun hy => by rw [hc2 hy]; rfl)
+    obtain ⟨hr1, hr2⟩ := isRowFPStep_iff.1 (h T).1
+    obtain ⟨hc1, hc2⟩ := isColFPStep_iff.1 (h T).2
     have hu := sgn_cases (col T)
     have hv := sgn_cases (row T)
+    have core := step hu hv hr1 hr2 hc1 hc2
     rw [diff_succ, diff_succ]
     refine ⟨?_, ?_, fun _ => ?_⟩
     · have := pot_le core
@@ -507,18 +370,14 @@ private lemma play_fst (keep : Bool) (t : ℕ) :
 
 -- The actions of the two plays follow the signs of the differences.
 private lemma play_forced (keep : Bool) (t : ℕ) :
-    (0 < (tieRulePlay keep t).1.1 → (tieRulePlay keep t).2.1 = 0) ∧
-      ((tieRulePlay keep t).1.1 < 0 → (tieRulePlay keep t).2.1 = 1) ∧
-      (0 < (tieRulePlay keep t).1.2 → (tieRulePlay keep t).2.2 = 1) ∧
-      ((tieRulePlay keep t).1.2 < 0 → (tieRulePlay keep t).2.2 = 0) := by
+    (0 < (tieRulePlay keep t).1.1 → sgn (tieRulePlay keep t).2.1 = 1) ∧
+      ((tieRulePlay keep t).1.1 < 0 → sgn (tieRulePlay keep t).2.1 = -1) ∧
+      (0 < (tieRulePlay keep t).1.2 → sgn (tieRulePlay keep t).2.2 = -1) ∧
+      ((tieRulePlay keep t).1.2 < 0 → sgn (tieRulePlay keep t).2.2 = 1) := by
   rcases t with _ | t
   · simp [tieRulePlay]
   · obtain ⟨-, -, e3, e4⟩ := play_succ keep t
-    refine ⟨fun h => ?_, fun h => ?_, fun h => ?_, fun h => ?_⟩
-    · rw [e3, ite_eq_left h]
-    · rw [e3, ite_eq_right (by omega), ite_eq_left h]
-    · rw [e4, ite_eq_right (by omega), ite_eq_left h]
-    · rw [e4, ite_eq_left h]
+    grind [sgn_zero, sgn_one]
 
 private lemma play_succ_congr {keep : Bool} {s t : ℕ}
     (h : tieRulePlay keep s = tieRulePlay keep t) :
@@ -635,13 +494,11 @@ theorem isFictitiousPlay_tieRulePlay (keep : Bool) :
         ((∑ s ∈ range t, MP (tieRulePlay keep s).2.1 0 =
           ∑ s ∈ range t, MP (tieRulePlay keep s).2.1 1) ↔ (tieRulePlay keep t).1.2 = 0) := by
   refine ⟨fun t => ?_, fun t => (play_fst keep t).1, fun t => (play_fst keep t).2, fun t => ?_⟩
-  · obtain ⟨f1, f2, f3, f4⟩ := play_forced keep t
-    rw [(play_fst keep t).1] at f1 f2
-    rw [(play_fst keep t).2] at f3 f4
-    exact ⟨isRowFPStep_of f1 f2, isColFPStep_of f3 f4⟩
-  · rw [tie_row_iff (fun s => (tieRulePlay keep s).2.2), tie_col_iff
-      (fun s => (tieRulePlay keep s).2.1), (play_fst keep t).1, (play_fst keep t).2]
-    exact ⟨Iff.rfl, Iff.rfl⟩
+  · rw [isRowFPStep_iff, isColFPStep_iff, ← (play_fst keep t).1, ← (play_fst keep t).2,
+      and_assoc]
+    exact play_forced keep t
+  · simp only [sum_mp_row, sum_mp_col, ← (play_fst keep t).1, ← (play_fst keep t).2]
+    simp [sgn, CharZero.eq_neg_self_iff]
 
 -- The whole state of the play with switching repeats with period `8` from round `1` on.
 private lemma tieRulePlay_false_period {t : ℕ} (ht : 1 ≤ t) :
@@ -713,18 +570,10 @@ private lemma tieRulePlay_true_invariant {t : ℕ} (ht : 1 ≤ t) :
   | base => unfold GrowInv; decide
   | succ t ht ih =>
     obtain ⟨i1, g1, g2, g3, g4, h0⟩ := ih
-    obtain ⟨f1, f2, f3, f4⟩ := play_forced true t
+    obtain ⟨h1, h2, h3, h4⟩ := play_forced true t
     obtain ⟨e1, e2, e3, e4⟩ := play_succ true t
     have hu := sgn_cases (tieRulePlay true t).2.2
     have hv := sgn_cases (tieRulePlay true t).2.1
-    have h1 : 0 < (tieRulePlay true t).1.1 → sgn (tieRulePlay true t).2.1 = 1 :=
-      fun hx => by rw [f1 hx]; rfl
-    have h2 : (tieRulePlay true t).1.1 < 0 → sgn (tieRulePlay true t).2.1 = -1 :=
-      fun hx => by rw [f2 hx]; rfl
-    have h3 : 0 < (tieRulePlay true t).1.2 → sgn (tieRulePlay true t).2.2 = -1 :=
-      fun hy => by rw [f3 hy]; rfl
-    have h4 : (tieRulePlay true t).1.2 < 0 → sgn (tieRulePlay true t).2.2 = 1 :=
-      fun hy => by rw [f4 hy]; rfl
     have k1 : (tieRulePlay true t).1.1 + sgn (tieRulePlay true t).2.2 = 0 →
         sgn (tieRulePlay true (t + 1)).2.1 = sgn (tieRulePlay true t).2.1 := by
       intro hx
