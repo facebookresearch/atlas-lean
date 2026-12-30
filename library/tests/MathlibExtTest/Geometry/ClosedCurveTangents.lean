@@ -8,16 +8,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Geometry.ClosedCurveTangents
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Mul
+import MathlibExt.Geometry.Manifold.Riemannian.SphereGreatCircles
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Tactic.NormNum
 
 /-! # Tangent directions of a variable-speed ellipse and an obstruction to periodicity -/
 
 open MathlibExt.Geometry.FaryMilnorWanted.Geometry.FaryMilnorProblem
+open MathlibExt.Geometry.SphereGreatCircles
 open Set
 open scoped ContDiff Real RealInnerProductSpace
 
@@ -33,13 +31,14 @@ private theorem component (v : Space) (i : Fin 3) : ⟪v, (axis i).val⟫ = v i 
 
 private noncomputable def major : Space := EuclideanSpace.single 0 2
 
-private noncomputable def ellipse (t : ℝ) : Space :=
-  Real.cos t • major + Real.sin t • (axis 1).val
+-- The trigonometric parametrization allows unequal axes of lengths two and one.
+private noncomputable def ellipse : ℝ → Space :=
+  greatCircleCurve (n := 2) major (axis 1).val 1
 
 private theorem ellipse_velocity (t : ℝ) :
-    velocity ellipse t = -Real.sin t • major + Real.cos t • (axis 1).val :=
-  (((Real.hasDerivAt_cos t).smul_const major).fun_add
-    ((Real.hasDerivAt_sin t).smul_const (axis 1).val)).deriv
+    velocity ellipse t = -Real.sin t • major + Real.cos t • (axis 1).val := by
+  simpa only [velocity, ellipse, neg_mul, one_mul] using
+    deriv_greatCircleCurve (n := 2) major (axis 1).val 1 t
 
 private theorem ellipse_regular (t : ℝ) : velocity ellipse t ≠ 0 := by
   intro h
@@ -56,10 +55,10 @@ private theorem ellipse_regular (t : ℝ) : velocity ellipse t ≠ 0 := by
 example : ∃ t ∈ Ioo 0 (2 * π), Real.cos t ≤ 0 ∧
     ‖NormedSpace.normalize (velocity ellipse t)‖ = 1 := by
   have hperiod : Function.Periodic ellipse (2 * π) := by
-    intro t
-    simp only [ellipse, Real.cos_add_two_pi, Real.sin_add_two_pi]
+    simpa only [ellipse, div_one] using
+      greatCircleCurve_periodic (n := 2) (a := 1) major (axis 1).val one_ne_zero
   have hsmooth : ContDiff ℝ ∞ ellipse :=
-    (Real.contDiff_cos.smul_const major).add (Real.contDiff_sin.smul_const (axis 1).val)
+    contDiff_greatCircleCurve (n := 2) major (axis 1).val 1
   have hL : 0 < 2 * π := mul_pos zero_lt_two Real.pi_pos
   obtain ⟨t, ht, hunit, h⟩ := SpaceCurve.tangents_not_in_open_hemisphere
     hL hperiod hsmooth ellipse_regular (axis 1)
