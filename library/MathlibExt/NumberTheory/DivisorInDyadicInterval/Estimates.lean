@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.NumberTheory.DisjointUnitSums.PowerOrdering
 public import MathlibExt.NumberTheory.DivisorInDyadicInterval.Basic
 public import MathlibExt.NumberTheory.DivisorInDyadicInterval.Profiles
 import Mathlib.Data.Nat.Squarefree
@@ -31,26 +32,31 @@ noncomputable section
 
 namespace MathlibExt.NumberTheory.DivisorInDyadicInterval
 
+-- The helpers up to the logarithmic scale are shared with
+-- `MathlibExt.NumberTheory.DivisorInDyadicInterval.ExactlyOne`.
+namespace Internal
+
 /-! ### Squarefree products -/
 
 section
 
 open Finset Real
 
-def baseProd (s : Finset ℕ) : ℕ := ∏ p ∈ s, p
+public abbrev baseProd (s : Finset ℕ) : ℕ := DisjointUnitSums.label s
 
 lemma baseProd_pos {s : Finset ℕ} (hs : ∀ p ∈ s, Nat.Prime p) : 0 < baseProd s :=
   prod_pos fun p hp => (hs p hp).pos
 
-lemma baseProd_injective {s t : Finset ℕ} (hs : ∀ p ∈ s, Nat.Prime p)
+-- Products determine finite sets of primes, a corollary of Mathlib's `Nat.primeFactors_prod`.
+public lemma baseProd_injective {s t : Finset ℕ} (hs : ∀ p ∈ s, Nat.Prime p)
     (ht : ∀ p ∈ t, Nat.Prime p) (he : baseProd s = baseProd t) : s = t := by
   exact (Nat.primeFactors_prod hs).symm.trans ((congrArg Nat.primeFactors he).trans
     (Nat.primeFactors_prod ht))
 
-lemma baseProd_divisors {s : Finset ℕ} (hs : ∀ p ∈ s, Nat.Prime p) :
+public lemma baseProd_divisors {s : Finset ℕ} (hs : ∀ p ∈ s, Nat.Prime p) :
     (baseProd s).divisors.card = 2 ^ s.card := by
   induction s using Finset.induction_on with
-  | empty => simp [baseProd]
+  | empty => simp [baseProd, DisjointUnitSums.label]
   | @insert p s hp ih =>
     have hq := hs p (mem_insert_self _ _)
     have ht := fun q hq => hs q (mem_insert_of_mem hq)
@@ -67,7 +73,7 @@ lemma baseProd_divisors {s : Finset ℕ} (hs : ∀ p ∈ s, Nat.Prime p) :
 
 lemma log_baseProd {s : Finset ℕ} (hs : ∀ p ∈ s, Nat.Prime p) :
     log (baseProd s) = ∑ p ∈ s, log p := by
-  rw [baseProd, Nat.cast_prod]
+  rw [baseProd, DisjointUnitSums.label, Nat.cast_prod]
   exact Real.log_prod (fun p hp => by exact_mod_cast (hs p hp).ne_zero)
 
 lemma fordMeasure_one : fordMeasure 1 = log 2 := by
@@ -75,17 +81,18 @@ lemma fordMeasure_one : fordMeasure 1 = log 2 := by
 
 variable {P : ℕ → Finset ℕ} {A : ℝ}
 
-def PrimeBlocks (P : ℕ → Finset ℕ) : Prop := ∀ i, ∀ p ∈ P i, Nat.Prime p
+@[expose] public def PrimeBlocks (P : ℕ → Finset ℕ) : Prop := ∀ i, ∀ p ∈ P i, Nat.Prime p
 
-def SizeBound (P : ℕ → Finset ℕ) (A : ℝ) : Prop := ∀ i, ∀ p ∈ P i, log p ≤ A * 2 ^ i
+@[expose] public def SizeBound (P : ℕ → Finset ℕ) (A : ℝ) : Prop :=
+  ∀ i, ∀ p ∈ P i, log p ≤ A * 2 ^ i
 
-lemma prime_of_mem_parcel (hp : PrimeBlocks P) {s : Finset ℕ} {w : List ℕ}
+public lemma prime_of_mem_parcel (hp : PrimeBlocks P) {s : Finset ℕ} {w : List ℕ}
     (hs : s ∈ parcel P w) : ∀ p ∈ s, Nat.Prime p := by
   intro p h
   obtain ⟨i, _, hi⟩ := mem_biUnion.mp (parcel_subset hs h)
   exact hp i p hi
 
-lemma log_baseProd_le (hP : Separated P) (hp : PrimeBlocks P) (hA : SizeBound P A)
+public lemma log_baseProd_le (hP : Separated P) (hp : PrimeBlocks P) (hA : SizeBound P A)
     {w : List ℕ} {s : Finset ℕ} (hs : s ∈ parcel P w) :
     log (baseProd s) ≤ A * 2 ^ w.length * sizeCost w := by
   rw [log_baseProd (prime_of_mem_parcel hp hs)]
@@ -159,7 +166,7 @@ section
 
 open Finset Real Filter
 
-def primeMass (m : ℕ) : ℝ := ∑ p ∈ Nat.primesBelow m, (p : ℝ)⁻¹
+public def primeMass (m : ℕ) : ℝ := ∑ p ∈ Nat.primesBelow m, (p : ℝ)⁻¹
 
 lemma primeMass_mono : Monotone primeMass := by
   intro a b hab
@@ -184,7 +191,7 @@ lemma log_factor (p : ℕ) (hp : Nat.Prime p) :
     have : 0 < (p : ℝ) - 1 := by linarith
     field_simp; nlinarith
 
-lemma primeMass_bounds : ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℕ, 2 ≤ t →
+public lemma primeMass_bounds : ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℕ, 2 ≤ t →
     log (log t) - C ≤ primeMass t ∧ primeMass t ≤ log (log t) + C := by
   obtain ⟨A,hA,h⟩ := primeProdBelow_ge
   let f := fun p : ℕ => 1 / (p : ℝ) ^ 2
@@ -214,7 +221,7 @@ lemma primeMass_bounds : ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℕ, 2 ≤ t →
       (hf.sum_le_tsum _ (fun p _ => by positivity)) (by norm_num))
   constructor <;> linarith
 
-lemma primeMass_top : Tendsto primeMass atTop atTop := by
+public lemma primeMass_top : Tendsto primeMass atTop atTop := by
   obtain ⟨C, _, h⟩ := primeMass_bounds
   have ht : Tendsto (fun n : ℕ => log (log n)) atTop atTop :=
     tendsto_log_atTop.comp (tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
@@ -282,12 +289,13 @@ lemma exists_endpoint {a : ℕ} (ha : 2 ≤ a) :
   have h : (1 : ℝ) / a ≤ 3 / a - 3 / b := by field_simp; linarith
   linarith
 
-def primeBlock (q : ℕ → ℕ) (i : ℕ) := (Ico (q i) (q (i+1))).filter Nat.Prime
+@[expose] public def primeBlock (q : ℕ → ℕ) (i : ℕ) := (Ico (q i) (q (i+1))).filter Nat.Prime
 
-lemma primeBlock_prime (q : ℕ → ℕ) : PrimeBlocks (primeBlock q) :=
+-- Each member of a prime block is prime, by `Finset.mem_filter`.
+public lemma primeBlock_prime (q : ℕ → ℕ) : PrimeBlocks (primeBlock q) :=
   fun _ _ hp => (mem_filter.mp hp).2
 
-lemma primeBlock_sep {q : ℕ → ℕ} (hq : StrictMono q) : Separated (primeBlock q) := by
+public lemma primeBlock_sep {q : ℕ → ℕ} (hq : StrictMono q) : Separated (primeBlock q) := by
   intro i
   refine disjoint_left.mpr fun p hp hp' => ?_
   obtain ⟨j,hj,hp'⟩ := mem_biUnion.mp hp'
@@ -306,13 +314,13 @@ lemma mem_blocks_iff {q : ℕ → ℕ} (hq : StrictMono q) {p i : ℕ} :
     have := hq (Nat.lt_succ_self i)
     grind
 
-structure Partition (q : ℕ → ℕ) : Prop where
+public structure Partition (q : ℕ → ℕ) : Prop where
   initial : 2 ≤ q 0
   incr : StrictMono q
   lower : ∀ i, log 2 ≤ primeMass (q (i+1)) - primeMass (q i)
   upper : ∀ i, primeMass (q (i+1)) - primeMass (q i) ≤ log 2 + (3 / q i - 3 / q (i+1))
 
-lemma partition_from {a : ℕ} (ha : 2 ≤ a) : ∃ q : ℕ → ℕ, q 0 = a ∧ Partition q := by
+public lemma partition_from {a : ℕ} (ha : 2 ≤ a) : ∃ q : ℕ → ℕ, q 0 = a ∧ Partition q := by
   choose f hf using fun x : {n : ℕ // 2 ≤ n} => exists_endpoint x.property
   let next (x : {n : ℕ // 2 ≤ n}) : {n : ℕ // 2 ≤ n} :=
     ⟨f x, x.property.trans (hf x).1.le⟩
@@ -337,7 +345,8 @@ lemma Partition.bounds (h : Partition q) (i : ℕ) :
   | succ i ih =>
     rw [Nat.cast_succ]; constructor <;> linarith [h.lower i, h.upper i]
 
-lemma Partition.size (h : Partition q) : ∃ A : ℝ, log 2 ≤ A ∧ SizeBound (primeBlock q) A := by
+public lemma Partition.size (h : Partition q) :
+    ∃ A : ℝ, log 2 ≤ A ∧ SizeBound (primeBlock q) A := by
   obtain ⟨C,_,hc⟩ := primeMass_bounds
   let D := primeMass (q 0) + log 2 + 3 / q 0 + C
   refine ⟨max (log 2) (exp D), le_max_left _ _, ?_⟩
@@ -354,7 +363,7 @@ lemma Partition.size (h : Partition q) : ∃ A : ℝ, log 2 ≤ A ∧ SizeBound 
   exact (log_le_log hpos (Nat.cast_le.mpr hlt.le)).trans (hh.trans
     (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)))
 
-lemma Partition.large (h : Partition q) {B C : ℝ} (hB : 0 < B)
+public lemma Partition.large (h : Partition q) {B C : ℝ} (hB : 0 < B)
     (hc : ∀ t : ℕ, 2 ≤ t → primeMass t ≤ log (log t) + C)
     (hb : log B + C ≤ primeMass (q 0)) (i : ℕ) : B * 2 ^ i ≤ log (q i) := by
   have hx : 0 < log (q i) := log_pos (by exact_mod_cast h.basic i)
@@ -365,7 +374,7 @@ lemma Partition.block_mass (h : Partition q) (i : ℕ) :
     (∑ p ∈ primeBlock q i, (p : ℝ)⁻¹) = primeMass (q (i+1)) - primeMass (q i) :=
   (primeMass_sub (h.incr (Nat.lt_succ_self i)).le).symm
 
-lemma Partition.weight (h : Partition q) : ∃ g : ℕ → ℝ, (∀ p, 0 ≤ g p) ∧
+public lemma Partition.weight (h : Partition q) : ∃ g : ℕ → ℝ, (∀ p, 0 ≤ g p) ∧
     (∀ p, g p ≤ (p : ℝ)⁻¹) ∧ (∀ i, ∑ p ∈ primeBlock q i, g p = log 2) := by
   classical
   let idx (p : ℕ) := if h : ∃ i, p ∈ primeBlock q i then h.choose else 0
@@ -397,9 +406,9 @@ section
 
 open Finset Real MeasureTheory
 
-def cell (d : ℕ) := Set.Ico (log d - log 2) (log d)
+@[expose] public def cell (d : ℕ) := Set.Ico (log d - log 2) (log d)
 
-def common (d e p : ℕ) : Set ℝ :=
+@[expose] public def common (d e p : ℕ) : Set ℝ :=
   cell d ∩ (fun t : ℝ => t + -log p) ⁻¹' cell e
 
 lemma measurable_fordSet (a : ℕ) : MeasurableSet (fordSet a) :=
@@ -445,7 +454,7 @@ lemma union_le (a p : ℕ) (hp : 0 < p) :
   rw [Set.preimage_iUnion₂, Set.inter_iUnion₂]
   exact measureReal_biUnion_finset_le _ _
 
-lemma common_sum_le (d e : ℕ) (P : Finset ℕ) (Y : ℝ) (hY : 0 < Y)
+public lemma common_sum_le (d e : ℕ) (P : Finset ℕ) (Y : ℝ) (hY : 0 < Y)
     (hp : ∀ p ∈ P, Nat.Prime p) (hb : ∀ p ∈ P, Y ≤ log p) (g : ℕ → ℝ)
     (hg : ∀ p, 0 ≤ g p) (hle : ∀ p ∈ P, g p ≤ (p : ℝ)⁻¹) :
     ∑ p ∈ P, g p * volume.real (common d e p) ≤ 8 / Y := by
@@ -514,7 +523,7 @@ lemma average_measure (a : ℕ) (P : Finset ℕ) (Y : ℝ) (hY : 0 < Y)
             exact sum_le_sum fun e _ => common_sum_le d e P Y hY hp hb g hg hle
         _ = _ := by rw [sum_const, sum_const, nsmul_eq_mul, nsmul_eq_mul]; ring
 
-lemma remaining_weight (P s : Finset ℕ) (g : ℕ → ℝ) (Y : ℝ) (hY : 0 < Y)
+public lemma remaining_weight (P s : Finset ℕ) (g : ℕ → ℝ) (Y : ℝ) (hY : 0 < Y)
     (hp : ∀ p ∈ P, Nat.Prime p) (hb : ∀ p ∈ P, Y ≤ log p)
     (hle : ∀ p ∈ P, g p ≤ (p : ℝ)⁻¹) (h : ∑ p ∈ P, g p = log 2) :
     log 2 ≤ (∑ p ∈ P \ s, g p) + 2 ^ s.card / Y := by
@@ -575,7 +584,8 @@ lemma insertion_average (s P : Finset ℕ) (g : ℕ → ℝ) (ε : ℝ) (i : ℕ
     _ = _ := by
       rw [sum_div]; refine sum_congr rfl fun p hp => ?_
       have hn := (mem_sdiff.mp hp).2
-      rw [show baseProd (insert p s) = a * p by unfold a baseProd; rw [prod_insert hn, mul_comm],
+      rw [show baseProd (insert p s) = a * p by
+            unfold a baseProd DisjointUnitSums.label; rw [prod_insert hn, mul_comm],
         card_insert_of_notMem hn, pow_succ']
       exact mul_div_assoc _ _ _
 
@@ -588,7 +598,7 @@ section
 open Real Filter
 open DivisorInDyadicIntervalErdosProblem446Wanted
 
-def shape (t : ℕ) : ℝ := log t ^ (2 - fordExponent) * log (log t) ^ (-(3 / 2 : ℝ))
+@[expose] public def shape (t : ℕ) : ℝ := log t ^ (2 - fordExponent) * log (log t) ^ (-(3 / 2 : ℝ))
 
 lemma beta_pos : 0 < 2 - fordExponent := by
   have h : -1 < log (log 2) := by
@@ -652,7 +662,7 @@ lemma upper_scale {q : ℕ → ℕ} (hq : Partition q) : ∃ D : ℝ, 0 < D ∧ 
   exact mul_le_mul (Real.rpow_le_rpow (by positivity) h1 beta_pos.le)
     (Real.rpow_le_rpow_of_nonpos hll h2 (by norm_num)) (by positivity) (by positivity)
 
-lemma lower_scale (B : ℝ) (hB : 2 ≤ B) : ∃ D : ℝ, 0 < D ∧ ∀ᶠ t : ℕ in atTop,
+public lemma lower_scale (B : ℝ) (hB : 2 ≤ B) : ∃ D : ℝ, 0 < D ∧ ∀ᶠ t : ℕ in atTop,
     ∃ n : ℕ, B * 2 ^ n ≤ log t ∧ shape t ≤ D * (scale n * decay n) := by
   have hB0 : 0 < B := by linarith
   have h2 : 0 < log 2 := by positivity
@@ -679,6 +689,10 @@ lemma lower_scale (B : ℝ) (hB : 2 ≤ B) : ∃ D : ℝ, 0 < D ∧ ∀ᶠ t : �
   rw [Real.mul_rpow (by positivity) (by positivity), Real.mul_rpow h2.le (by positivity)]; ring
 
 end
+
+end Internal
+
+open Internal
 
 /-! ### Prime powers and Rankin weights -/
 
@@ -812,7 +826,7 @@ lemma factored_bound (P : Finset ℕ) (g : ℕ → ℝ) (hg : ∀ p, 0 ≤ g p) 
       simpa using b.property
     refine (sum_le_sum_of_subset_of_nonneg hs (fun b _ _ =>
       mul_nonneg (by positivity) (fordMeasure_nonneg _))).trans_eq ?_
-    simp [squareSum, baseProd]
+    simp [squareSum, baseProd, DisjointUnitSums.label]
   | @insert p P hn ih =>
     have hpr := hp p (mem_insert_self _ _)
     have ⟨hx, hle⟩ := hb p (mem_insert_self _ _)
@@ -886,7 +900,7 @@ lemma sum_baseProd_le (t : ℕ) (g : ℕ → ℝ) (S : Finset (Finset ℕ))
         have h := small_product (baseProd_pos (hp _ hs)) ht (hb s hs)
         unfold f
         rw [ite_eq_left h.1, div_eq_mul_inv, mul_comm (fordMeasure _),
-          baseProd, Nat.cast_prod, ← prod_inv_distrib]
+          baseProd, DisjointUnitSums.label, Nat.cast_prod, ← prod_inv_distrib]
         exact mul_le_mul_of_nonneg_right (prod_le_prod₀ (fun p _ => hg p) (fun p _ => hle p))
           (fordMeasure_nonneg _)
     _ = ∑ a ∈ (S.image baseProd).subtype (· ∈ Nat.smoothNumbers z), f a := by
@@ -922,7 +936,7 @@ public lemma fordMeasure_tsum_ge : ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTo
   filter_upwards [hk, eventually_gt_atTop 0] with t ht ht0
   obtain ⟨n,hn,hn'⟩ := ht
   obtain ⟨S, hS, hbound⟩ := hl P g (fun s => fordMeasure (baseProd s)) n hP hg
-    (fun i => (he i).le) (by simpa [baseProd] using fordMeasure_one)
+    (fun i => (he i).le) (by simpa [baseProd, DisjointUnitSums.label] using fordMeasure_one)
     (fun v b s hs => insertion_average s _ g ε v.length hε (prime_of_mem_parcel hp hs)
       (hp _) (hlow _) hg (fun p _ => hle p) (he _))
   have hpr (s : Finset ℕ) (hs : s ∈ S) : ∀ p ∈ s, Nat.Prime p := by
