@@ -14,8 +14,10 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import Mathlib.Topology.Order.Basic
+import Mathlib.Algebra.Order.Floor.Semifield
 import Mathlib.Analysis.PSeries
 import Mathlib.Data.Fin.Tuple.Sort
+import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
@@ -84,12 +86,7 @@ private def denom {n : ℕ} (i : Fin n) : ℝ :=
   i.val + 1
 
 private lemma Hsum (n : ℕ) : ∑ j : Fin n, (denom j)⁻¹ = H n := by
-  induction n with
-  | zero => simp [H, harmonic]
-  | succ n ih =>
-    rw [Fin.sum_univ_castSucc, H, harmonic_succ, Rat.cast_add]
-    change (∑ i : Fin n, (denom i)⁻¹) + (denom (Fin.last n))⁻¹ = _; rw [ih]
-    simp [denom, H]
+  simp [denom, H, harmonic, ← Fin.sum_univ_eq_sum_range]
 
 private lemma Hpos (n : ℕ) [NeZero n] : 0 < H n := by
   rw [← Hsum]
@@ -405,54 +402,22 @@ private lemma extraction {n m : ℕ} [NeZero n] [NeZero m] (T : Mat (Fin m))
 
 /-! ## D. Harmonic ratios and universal embezzlement -/
 
-private lemma Hnext (n : ℕ) : H (n + 1) = H n + (n + 1 : ℝ)⁻¹ := by simp [H, harmonic_succ]
-
-private lemma Hmono : Monotone H :=
-  monotone_nat_of_le_succ fun i ↦ by
-    rw [Hnext]
-    exact le_add_of_nonneg_right (by positivity)
-
-private lemma stretch (k t : ℕ) : H (k + t) ≤ H k + t / (k + 1 : ℝ) := by
-  induction t with
-  | zero => simp
-  | succ t ih =>
-    rw [Nat.add_succ, Hnext]
-    have hh : ((k + t : ℕ) + 1 : ℝ)⁻¹ ≤ (k + 1 : ℝ)⁻¹ := by
-      push_cast
-      apply inv_anti₀ (by positivity); linarith [Nat.cast_nonneg (α := ℝ) t]
-    push_cast at *; rw [add_div, one_div]; linarith
-
-private lemma gap (n m : ℕ) [NeZero m] : H n - H (n / m) ≤ m := by
-  let k := n / m; have hk : k ≤ n := Nat.div_le_self n m
-  have hh := stretch k (n - k); rw [Nat.add_sub_of_le hk] at hh
-  have hn : n < (k + 1) * m := by
-    have h := Nat.mod_lt n (NeZero.pos m)
-    have eq := Nat.mod_add_div n m; dsimp [k]
-    rw [Nat.add_mul, one_mul, Nat.mul_comm (n / m) m]; omega
-  have hq : ((n - k : ℕ) : ℝ) / (k + 1 : ℝ) ≤ m := by
-    apply (div_le_iff₀ (by positivity)).mpr
-    calc
-      _ ≤ (n : ℝ) := by exact_mod_cast Nat.sub_le n k
-      _ ≤ _ := by rw [mul_comm]; exact_mod_cast hn.le
-  change H n - H k ≤ _; linarith
-
-private lemma Hlim : Tendsto H atTop atTop := by
-  have eq : H = fun n : ℕ ↦ ∑ i ∈ Finset.range n, (1 / (i + 1) : ℝ) := by
-    funext n
-    simp [H, harmonic, one_div]
-  rw [eq]; exact Real.tendsto_sum_range_one_div_nat_succ_atTop
-
 private lemma limit (m : ℕ) [NeZero m] : Tendsto (fun n ↦ H (n / m) / H n) atTop (𝓝 1) := by
-  apply
-    tendsto_of_tendsto_of_tendsto_of_le_of_le' (g := fun n : ℕ ↦ 1 - (m : ℝ) / H n) (h :=
-      fun _ : ℕ ↦ (1 : ℝ))
-  · simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub (Hlim.const_div_atTop (m : ℝ))
-  · exact tendsto_const_nhds
-  · filter_upwards [eventually_ge_atTop 1] with n hn; have : NeZero n := ⟨by omega⟩
-    apply (le_div_iff₀ (Hpos n)).mpr
-    rw [sub_mul, one_mul, div_mul_cancel₀ _ (Hpos n).ne']; linarith [gap n m]
-  · filter_upwards [eventually_ge_atTop 1] with n hn; have : NeZero n := ⟨by omega⟩
-    apply (div_le_iff₀ (Hpos n)).mpr; rw [one_mul]; exact Hmono (Nat.div_le_self ..)
+  have hH : Tendsto H atTop atTop := by
+    unfold H
+    simpa [harmonic, one_div] using Real.tendsto_sum_range_one_div_nat_succ_atTop
+  have lower := (tendsto_const_nhds (x := (1 : ℝ))).sub (hH.const_div_atTop (1 + Real.log m))
+  rw [sub_zero] at lower
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' lower tendsto_const_nhds ?_ ?_
+  · filter_upwards [eventually_gt_atTop 0, hH.eventually_gt_atTop 0] with n hn hpos
+    rw [le_div_iff₀ hpos, sub_mul, one_mul, div_mul_cancel₀ _ hpos.ne']
+    refine (sub_le_sub_right (harmonic_le_one_add_log n) _).trans ?_
+    rw [add_sub_add_left_eq_sub, ← Real.log_div (Nat.cast_ne_zero.mpr hn.ne')
+      (Nat.cast_ne_zero.mpr (NeZero.ne m))]
+    simpa only [Nat.floor_div_eq_div, H] using log_le_harmonic_floor ((n : ℝ) / m) (by positivity)
+  · filter_upwards [hH.eventually_gt_atTop 0] with n hpos
+    rw [div_le_one hpos, H, H, Rat.cast_le]
+    exact sum_mono_set_of_nonneg (fun _ ↦ by positivity) (range_mono (Nat.div_le_self n m))
 
 /-- **Harmonic entanglement catalyst.** For $n\ge1$, the coefficient matrix of the catalyst
 is diagonal with positive entries $1/\sqrt{jH_n}$ for $1\le j\le n$. The code uses zero-based
