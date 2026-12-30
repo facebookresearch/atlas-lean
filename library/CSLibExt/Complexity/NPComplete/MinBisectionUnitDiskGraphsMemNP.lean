@@ -140,13 +140,14 @@ private def Valid (i : MaxCutUnitDiskGraphsInstance) (S : List ℕ) : Prop :=
   WellFormed i ∧ S.Nodup ∧ (∀ v ∈ S, v < i.1.length) ∧ S.length = i.1.length / 2 ∧
     (i.2.1.filter (crosses S)).length ≤ i.2.2
 
--- The filtered list contains every crossing sublist, and its first K + 1 entries would
--- themselves witness a violation of the bound.
-private theorem cut_iff (S : List ℕ) (E : List Edge) (K : ℕ) :
-    (E.filter (crosses S)).length ≤ K ↔
-      ¬ ∃ cut : List Edge, cut.Sublist E ∧ cut.length = K + 1 ∧
+/-- For a list of vertices `S`, at most `K` entries of the edge list have exactly one endpoint
+in `S` if and only if no sublist of `K + 1` entries consists entirely of such edges. -/
+public theorem cut_iff (S : List ℕ) (E : List (ℕ × ℕ)) (K : ℕ) :
+    (E.filter fun e => decide ((e.1 ∈ S ∧ e.2 ∉ S) ∨ (e.1 ∉ S ∧ e.2 ∈ S))).length ≤ K ↔
+      ¬ ∃ cut : List (ℕ × ℕ), cut.Sublist E ∧ cut.length = K + 1 ∧
         ∀ e ∈ cut, (e.1 ∈ S.toFinset ∧ e.2 ∉ S.toFinset) ∨
           (e.1 ∉ S.toFinset ∧ e.2 ∈ S.toFinset) := by
+  change (E.filter (crosses S)).length ≤ K ↔ _
   have h (e : Edge) : crosses S e = true ↔ (e.1 ∈ S.toFinset ∧ e.2 ∉ S.toFinset) ∨
       (e.1 ∉ S.toFinset ∧ e.2 ∈ S.toFinset) := by simp [crosses]
   constructor
