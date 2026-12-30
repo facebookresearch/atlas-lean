@@ -37,6 +37,8 @@ Over an algebraically closed field of characteristic zero, write a rational func
 - [Shortening a presentation by a vanishing exponent block](shortening-a-presentation-by-a-vanishing-exponent-block.md)
 - [Degree bound from a subsum crossing an exponent gap](degree-bound-from-a-subsum-crossing-an-exponent-gap.md)
 - [Degree estimate with a zero at zero](laurent-zero-bound.md)
+- [A minimal relation crossing the small exponent block](a-minimal-relation-crossing-the-small-exponent-block.md)
+- [Contact of sparse quotients on a zero fibre](contact-of-sparse-quotients-on-a-zero-fibre.md)
 - [Degree bounds for a Laurent inner function without coprimality](general-laurent-degree-bounds.md)
 
 ## Non-Laurent case and main theorem
