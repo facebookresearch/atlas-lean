@@ -82,18 +82,9 @@ noncomputable def empiricalCoveringNumber (α : ℝ≥0) (A : Set (Fin n → ℝ
 vector is at most `√n` times the Euclidean norm of the vector. -/
 private lemma signCorr_le_sqrt_mul {n : ℕ} (ε : Fin n → Bool) (d : Fin n → ℝ) :
     signCorr ε d ≤ √↑n * √(∑ i, d i ^ 2) := by
-  have hsq1 : ∀ i : Fin n, rademacherSign ℝ ε i ^ 2 = 1 := by
-    intro i
-    have hnorm := norm_rademacherSign (𝕜 := ℝ) ε i
-    rw [Real.norm_eq_abs] at hnorm
-    rw [← sq_abs, hnorm, one_pow]
-  have hsum1 : (∑ i : Fin n, rademacherSign ℝ ε i ^ 2) = ↑n := by
-    simp only [hsq1, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-      mul_one]
-  have hCS := Real.sum_mul_le_sqrt_mul_sqrt Finset.univ
-    (fun i => rademacherSign ℝ ε i) (fun i => d i)
-  rw [hsum1] at hCS
-  exact hCS
+  have h (i : Fin n) : rademacherSign ℝ ε i ^ 2 = 1 := by
+    rw [← sq_abs, ← Real.norm_eq_abs, norm_rademacherSign, one_pow]
+  simpa [signCorr, h] using Real.sum_mul_le_sqrt_mul_sqrt Finset.univ (rademacherSign ℝ ε) d
 
 /-- **Single-scale bound, finite-cover form**: if `V ⊆ A` is finite and every point of `A`
 is within Euclidean distance `r` of `V`, while every point of `A` has Euclidean norm at
@@ -108,102 +99,44 @@ theorem rademacherComplexity_le_of_finiteCover {A V : Set (Fin n → ℝ)} {r B 
     rademacherComplexity A ≤ r / √n + B * √(2 * log V.ncard) / n
   := by
     rcases A.eq_empty_or_nonempty with rfl | hAne
-    · have hV0 : V = ∅ := Set.subset_empty_iff.mp hVA
-      simp only [hV0, rademacherComplexity, supCorr, Set.image_empty, Real.sSup_empty,
-        Finset.sum_const_zero, mul_zero, Set.ncard_empty, Nat.cast_zero, Real.log_zero,
-        Real.sqrt_zero, zero_div, add_zero]
-      exact div_nonneg hr (Real.sqrt_nonneg _)
-    · have hVne : V.Nonempty := by
-        obtain ⟨a, ha⟩ := hAne
-        obtain ⟨b, hb, -⟩ := hcov a ha
-        exact ⟨b, hb⟩
-      have hε : ∀ ε : Fin n → Bool, supCorr A ε ≤ supCorr V ε + √↑n * r := by
-        intro ε
-        refine csSup_le (hAne.image _) ?_
-        rintro _ ⟨a, ha, rfl⟩
-        obtain ⟨b, hb, hbr⟩ := hcov a ha
-        have hdecomp : b + (a - b) = a := by
-          ext i
-          simp only [Pi.add_apply, Pi.sub_apply]
+    · simp only [Set.subset_empty_iff.1 hVA, rademacherComplexity, supCorr, Set.image_empty,
+        Real.sSup_empty, Finset.sum_const_zero, mul_zero, Set.ncard_empty, Nat.cast_zero,
+        Real.log_zero, Real.sqrt_zero, zero_div, add_zero]
+      positivity
+    have hVne : V.Nonempty := by
+      obtain ⟨a, ha⟩ := hAne
+      obtain ⟨b, hb, -⟩ := hcov a ha
+      exact ⟨b, hb⟩
+    have hε (ε : Fin n → Bool) : supCorr A ε ≤ supCorr V ε + √n * r := by
+      refine csSup_le (hAne.image _) ?_
+      rintro _ ⟨a, ha, rfl⟩
+      obtain ⟨b, hb, hbr⟩ := hcov a ha
+      rw [← add_sub_cancel b a, signCorr_add]
+      exact add_le_add (le_csSup (hV.image _).bddAbove ⟨b, hb, rfl⟩)
+        ((signCorr_le_sqrt_mul ε _).trans (mul_le_mul_of_nonneg_left hbr (Real.sqrt_nonneg _)))
+    have hsum := Finset.sum_le_sum fun ε (_ : ε ∈ Finset.univ) => hε ε
+    rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, card_sign_vectors,
+      nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat] at hsum
+    have hM := rademacherComplexity_le_of_finite hV hVne hB fun b hb => hnorm b (hVA hb)
+    calc (n : ℝ)⁻¹ * ((2 ^ n)⁻¹ * ∑ ε, supCorr A ε)
+        ≤ (n : ℝ)⁻¹ * ((2 ^ n)⁻¹ * (∑ ε, supCorr V ε + 2 ^ n * (√n * r))) := by gcongr
+      _ = r / √n + rademacherComplexity V := by
+          rw [mul_add (2 ^ n : ℝ)⁻¹, inv_mul_cancel_left₀ (by positivity), mul_add,
+            ← mul_assoc _ √(n : ℝ), inv_mul_eq_div (n : ℝ) √n, Real.sqrt_div_self',
+            rademacherComplexity]
           ring
-        have hsplit : signCorr ε a = signCorr ε b + signCorr ε (a - b) := by
-          have h := signCorr_add ε b (a - b)
-          rw [hdecomp] at h
-          exact h
-        have hbd : BddAbove (signCorr ε '' V) := (hV.image (signCorr ε)).bddAbove
-        have hcent : signCorr ε b ≤ supCorr V ε := le_csSup hbd ⟨b, hb, rfl⟩
-        have hgap : signCorr ε (a - b) ≤ √↑n * r := by
-          have hCS := signCorr_le_sqrt_mul ε (a - b)
-          have hle : √(∑ i, ((a - b) i) ^ 2) ≤ r := by
-            have hsum : ∑ i, ((a - b) i) ^ 2 = ∑ i, (a i - b i) ^ 2 :=
-              Finset.sum_congr rfl fun i _ => by rw [Pi.sub_apply]
-            rw [hsum]
-            exact hbr
-          calc signCorr ε (a - b) ≤ √↑n * √(∑ i, ((a - b) i) ^ 2) := hCS
-            _ ≤ √↑n * r := mul_le_mul_of_nonneg_left hle (Real.sqrt_nonneg _)
-        rw [hsplit]
-        exact add_le_add hcent hgap
-      have hsum : ∑ ε, supCorr A ε ≤ ∑ ε, supCorr V ε + (2 : ℝ) ^ n * (√↑n * r) := by
-        have hle := Finset.sum_le_sum (fun ε (_ : ε ∈ Finset.univ) => hε ε)
-        rw [Finset.sum_add_distrib] at hle
-        have hcard : ∑ _ε : Fin n → Bool, (√↑n * r) = (2 : ℝ) ^ n * (√↑n * r) := by
-          rw [Finset.sum_const, Finset.card_univ, card_sign_vectors, nsmul_eq_mul]
-          norm_cast
-        rwa [hcard] at hle
-      have hc : (0 : ℝ) < (2 : ℝ) ^ n := by positivity
-      have hcne : ((2 : ℝ) ^ n) ≠ 0 := hc.ne'
-      have hn_inv_nonneg : (0 : ℝ) ≤ (↑n)⁻¹ := inv_nonneg.mpr (Nat.cast_nonneg n)
-      have hc_inv_nonneg : (0 : ℝ) ≤ ((2 : ℝ) ^ n)⁻¹ := inv_nonneg.mpr hc.le
-      have hexpand : (↑n)⁻¹ * (((2 : ℝ) ^ n)⁻¹ *
-          (∑ ε, supCorr V ε + (2 : ℝ) ^ n * (√↑n * r))) =
-          (↑n)⁻¹ * (((2 : ℝ) ^ n)⁻¹ * ∑ ε, supCorr V ε) + (↑n)⁻¹ * (√↑n * r) := by
-        have h1 : ((2 : ℝ) ^ n)⁻¹ * (∑ ε, supCorr V ε + (2 : ℝ) ^ n * (√↑n * r)) =
-            ((2 : ℝ) ^ n)⁻¹ * ∑ ε, supCorr V ε + (√↑n * r) := by
-          rw [mul_add, ← mul_assoc, inv_mul_cancel₀ hcne, one_mul]
-        rw [h1, mul_add]
-      have hM := rademacherComplexity_le_of_finite hV hVne hB
-        (fun b hb => hnorm b (hVA hb))
-      have hscale : (↑n)⁻¹ * (√↑n * r) = r / √↑n := by
-        by_cases hn0 : n = 0
-        · subst hn0
-          simp
-        · have hnR : (0 : ℝ) < ↑n := by exact_mod_cast Nat.pos_of_ne_zero hn0
-          have hne : √↑n ≠ 0 := ne_of_gt (Real.sqrt_pos.2 hnR)
-          have hsq : √↑n * √↑n = ↑n := Real.mul_self_sqrt (Nat.cast_nonneg n)
-          rw [eq_div_iff hne]
-          have h2 : ((↑n)⁻¹ * (√↑n * r)) * √↑n = ((↑n)⁻¹ * (√↑n * √↑n)) * r := by
-            ring
-          rw [h2, hsq, inv_mul_cancel₀ hnR.ne', one_mul]
-      have hstep : rademacherComplexity A ≤
-          rademacherComplexity V + (↑n)⁻¹ * (√↑n * r) := by
-        have hmul := mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_left hsum hc_inv_nonneg) hn_inv_nonneg
-        unfold rademacherComplexity
-        rw [← hexpand]
-        exact hmul
-      calc rademacherComplexity A
-          ≤ rademacherComplexity V + (↑n)⁻¹ * (√↑n * r) := hstep
-        _ = rademacherComplexity V + r / √↑n := by rw [hscale]
-        _ ≤ B * √(2 * log V.ncard) / n + r / √↑n := add_le_add_left hM _
-        _ = r / √↑n + B * √(2 * log V.ncard) / n := add_comm _ _
+      _ ≤ _ := by gcongr
 
 /-- The Euclidean distance of the images is `√n` times the empirical `L2` distance, for
 every sample size including zero. -/
 theorem sqrt_mul_empiricalL2Dist (a b : Fin n → ℝ) :
     √n * empiricalL2Dist a b = dist (WithLp.toLp 2 a) (WithLp.toLp 2 b)
   := by
-  unfold empiricalL2Dist
-  rw [EuclideanSpace.dist_eq]
-  simp only [Real.dist_eq, sq_abs]
-  change √↑n * √((↑n)⁻¹ * ∑ i, (a i - b i) ^ 2) = √(∑ i, (a i - b i) ^ 2)
-  rw [← Real.sqrt_mul (Nat.cast_nonneg n)]
-  congr 1
-  by_cases hn0 : n = 0
-  · subst hn0
-    simp
-  · have hnR : (0 : ℝ) < ↑n := by exact_mod_cast Nat.pos_of_ne_zero hn0
-    have hnne : (↑n : ℝ) ≠ 0 := hnR.ne'
-    rw [← mul_assoc, mul_inv_cancel₀ hnne, one_mul]
+  rw [empiricalL2Dist, EuclideanSpace.dist_eq, ← Real.sqrt_mul (Nat.cast_nonneg n)]
+  rcases n.eq_zero_or_pos with rfl | hn
+  · simp
+  · rw [mul_inv_cancel_left₀ (by positivity)]
+    simp only [Real.dist_eq, sq_abs]
 
 /-- **Single-scale bound, general covering-number form**: for a set of empirical `L2` norm
 at most `B`, with `B` nonnegative, the complexity is at most `α + B * √(2 * log N / n)`,
@@ -218,141 +151,33 @@ theorem rademacherComplexity_le_add_mul_sqrt_log_of_coveringNumber_le
     rademacherComplexity A ≤ α + B * √(2 * log N / n)
   := by
     rcases Nat.eq_zero_or_pos n with rfl | hn
-    · simp only [rademacherComplexity, Nat.cast_zero, inv_zero, zero_mul, div_zero,
-        Real.sqrt_zero, mul_zero, add_zero]
-      exact NNReal.coe_nonneg α
-    · have hnR : (0 : ℝ) < ↑n := by exact_mod_cast hn
-      have hnne : (↑n : ℝ) ≠ 0 := hnR.ne'
-      set E : Set (EuclideanSpace ℝ (Fin n)) := WithLp.toLp 2 '' A with hE
-      have hNle : Metric.coveringNumber (α * NNReal.sqrt n) E ≤ ↑N := by
-        rw [hE]
-        exact hN
-      have hNtop : Metric.coveringNumber (α * NNReal.sqrt n) E ≠ ⊤ :=
-        ne_top_of_le_ne_top (ENat.natCast_ne_top N) hNle
-      have htoNat : (Metric.coveringNumber (α * NNReal.sqrt n) E).toNat ≤ N :=
-        ENat.toNat_le_toNat hNle (ENat.natCast_ne_top N)
-      obtain ⟨C, hCsub, hCfin, hCcov, hCenc⟩ :=
-        Metric.exists_set_encard_eq_coveringNumber hNtop
-      have hpre : ∀ c : ↥C, ∃ a : Fin n → ℝ, a ∈ A ∧ WithLp.toLp 2 a = ↑c := by
-        intro c
-        have hc := hCsub c.2
-        rw [hE] at hc
-        obtain ⟨a, ha, hca⟩ := hc
-        exact ⟨a, ha, hca⟩
-      choose g hgA hgc using hpre
-      set V : Set (Fin n → ℝ) := (fun c : ↥C => g c) '' Set.univ with hV
-      have hfinC : Finite ↥C := Set.finite_coe_iff.mpr hCfin
-      have hVfin : V.Finite := by
-        rw [hV]
-        exact Set.finite_univ.image _
-      have hVA : V ⊆ A := by
-        rintro _ ⟨c, -, rfl⟩
-        exact hgA c
-      have himg : WithLp.toLp 2 '' V = C := by
-        ext x
-        constructor
-        · intro hx
-          rw [hV] at hx
-          obtain ⟨b, ⟨c, -, rfl⟩, rfl⟩ := hx
-          rw [hgc c]
-          exact c.2
-        · intro hx
-          rw [hV]
-          exact ⟨g ⟨x, hx⟩, ⟨⟨x, hx⟩, Set.mem_univ _, rfl⟩, hgc ⟨x, hx⟩⟩
-      have henc : V.encard = C.encard := by
-        have h1 : (WithLp.toLp 2 '' V).encard = V.encard :=
-          (WithLp.toLp_injective 2).injOn.encard_image
-        rw [himg] at h1
-        exact h1.symm
-      have hVcard : V.ncard =
-          (Metric.coveringNumber (α * NNReal.sqrt n) E).toNat := by
-        rw [Set.ncard_def, henc, hCenc]
-      have hnn : (0 : ℝ) ≤ ↑(α * NNReal.sqrt n) := by positivity
-      have hcovT : ∀ a ∈ A, ∃ b ∈ V,
-          √(∑ i, (a i - b i) ^ 2) ≤ ↑(α * NNReal.sqrt n) := by
-        intro a ha
-        have hmem : WithLp.toLp 2 a ∈ E := by
-          rw [hE]
-          exact ⟨a, ha, rfl⟩
-        obtain ⟨c, hcC, hce⟩ := hCcov hmem
-        have hcV : c ∈ WithLp.toLp 2 '' V := by
-          rw [himg]
-          exact hcC
-        obtain ⟨b, hbV, hbc⟩ := hcV
-        refine ⟨b, hbV, ?_⟩
-        have hed : edist (WithLp.toLp 2 a) (WithLp.toLp 2 b) ≤
-            ↑(α * NNReal.sqrt n) := by
-          rw [hbc]
-          exact hce
-        rw [edist_dist, ← ENNReal.ofReal_coe_nnreal] at hed
-        have hdist : dist (WithLp.toLp 2 a) (WithLp.toLp 2 b) ≤
-            ↑(α * NNReal.sqrt n) :=
-          (ENNReal.ofReal_le_ofReal_iff hnn).mp hed
-        rw [EuclideanSpace.dist_eq] at hdist
-        simp only [Real.dist_eq, sq_abs] at hdist
-        exact hdist
-      have hnormT : ∀ a ∈ A, ∑ i, a i ^ 2 ≤ (B * √↑n) ^ 2 := by
-        intro a ha
-        have h := hnorm a ha
-        have hSn : ∑ i, a i ^ 2 ≤ ↑n * B ^ 2 := by
-          have h2 : (↑n) * ((↑n)⁻¹ * ∑ i, a i ^ 2) ≤ (↑n) * B ^ 2 :=
-            mul_le_mul_of_nonneg_left h hnR.le
-          rw [← mul_assoc, mul_inv_cancel₀ hnne, one_mul] at h2
-          exact h2
-        have hsq : (B * √↑n) ^ 2 = ↑n * B ^ 2 := by
-          rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg n)]
-          ring
-        rw [hsq]
-        exact hSn
-      have hT1 := rademacherComplexity_le_of_finiteCover (r := ↑(α * NNReal.sqrt n))
-        (B := B * √↑n) hVfin hVA hnn hcovT (mul_nonneg hB (Real.sqrt_nonneg _)) hnormT
-      have hr_eq : (↑(α * NNReal.sqrt n) : ℝ) = ↑α * √↑n := by
-        rw [NNReal.coe_mul, Real.coe_sqrt, NNReal.coe_natCast]
-      have hne : √↑n ≠ 0 := ne_of_gt (Real.sqrt_pos.2 hnR)
-      have hdiv : (↑(α * NNReal.sqrt n) : ℝ) / √↑n = ↑α := by
-        rw [hr_eq]
-        field_simp
-      have hlogN : (0 : ℝ) ≤ Real.log ↑N := by
-        rcases Nat.eq_zero_or_pos N with h0 | hpos
-        · simp [h0]
-        · exact Real.log_nonneg (by exact_mod_cast hpos)
-      have hY : (0 : ℝ) ≤ 2 * Real.log ↑N :=
-        mul_nonneg (by norm_num) hlogN
-      have hbase : √↑n * √(2 * Real.log ↑N) / ↑n =
-          √(2 * Real.log ↑N / ↑n) := by
-        have e1 : (0 : ℝ) ≤ √↑n * √(2 * Real.log ↑N) / ↑n :=
-          div_nonneg (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) hnR.le
-        have e2 : (√↑n * √(2 * Real.log ↑N) / ↑n) ^ 2 =
-            2 * Real.log ↑N / ↑n := by
-          rw [div_pow, mul_pow, Real.sq_sqrt (Nat.cast_nonneg n), Real.sq_sqrt hY]
-          field_simp
-        have hX : √(2 * Real.log ↑N / ↑n) =
-            √↑n * √(2 * Real.log ↑N) / ↑n := by
-          rw [← e2, Real.sqrt_sq e1]
-        exact hX.symm
-      have heq : B * √↑n * √(2 * Real.log ↑N) / ↑n =
-          B * √(2 * Real.log ↑N / ↑n) := by
-        rw [← hbase]
-        ring
-      have hlog : Real.log ↑(Metric.coveringNumber (α * NNReal.sqrt n) E).toNat ≤
-          Real.log ↑N := by
-        rcases Nat.eq_zero_or_pos
-            (Metric.coveringNumber (α * NNReal.sqrt n) E).toNat with h0 | hpos
-        · simp only [h0, Nat.cast_zero, Real.log_zero]
-          exact hlogN
-        · have hpos' : (0 : ℝ) <
-              ((Metric.coveringNumber (α * NNReal.sqrt n) E).toNat : ℝ) := by
-            exact_mod_cast hpos
-          exact Real.log_le_log hpos' (by exact_mod_cast htoNat)
-      have hYle : √(2 * Real.log ↑(Metric.coveringNumber (α * NNReal.sqrt n) E).toNat) ≤
-          √(2 * Real.log ↑N) :=
-        Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left hlog (by norm_num))
-      rw [hVcard, hdiv] at hT1
-      refine hT1.trans ?_
-      rw [← heq]
-      refine add_le_add_right ?_ _
-      rw [div_le_div_iff_of_pos_right hnR]
-      exact mul_le_mul_of_nonneg_left hYle (mul_nonneg hB (Real.sqrt_nonneg _))
+    · simp [rademacherComplexity]
+    obtain ⟨C, hCsub, hCfin, hCcov, hCenc⟩ := Metric.exists_set_encard_eq_coveringNumber
+      (ne_top_of_le_ne_top (ENat.natCast_ne_top N) hN)
+    have hcard : (WithLp.ofLp '' C).ncard ≤ N := by
+      refine (Set.ncard_image_le hCfin).trans ?_
+      rw [Set.ncard_def, hCenc]
+      exact ENat.toNat_le_toNat hN (ENat.natCast_ne_top N)
+    have hlog : log (WithLp.ofLp '' C).ncard ≤ log N := by
+      rcases (WithLp.ofLp '' C).ncard.eq_zero_or_pos with h0 | h0
+      · simpa [h0] using Real.log_natCast_nonneg N
+      · exact Real.log_le_log (by exact_mod_cast h0) (by exact_mod_cast hcard)
+    refine (rademacherComplexity_le_of_finiteCover (r := α * √n) (B := B * √n)
+      (hCfin.image WithLp.ofLp) ?_ (by positivity) (fun a ha => ?_) (by positivity)
+      fun a ha => ?_).trans (add_le_add (mul_div_cancel_right₀ _ (by positivity)).le ?_)
+    · rintro _ ⟨c, hc, rfl⟩
+      obtain ⟨a, ha, rfl⟩ := hCsub hc
+      exact ha
+    · obtain ⟨c, hcC, hc⟩ := Set.mem_iUnion₂.1
+        (Metric.isCover_iff_subset_iUnion_closedBall.1 hCcov ⟨a, ha, rfl⟩)
+      exact ⟨_, ⟨c, hcC, rfl⟩, by simpa [EuclideanSpace.dist_eq, Real.dist_eq, sq_abs] using hc⟩
+    · rw [mul_pow, Real.sq_sqrt n.cast_nonneg, mul_comm]
+      exact (inv_mul_le_iff₀ (by positivity)).1 (hnorm a ha)
+    · calc
+        _ ≤ B * √n * √(2 * log N) / n := by gcongr
+        _ = _ := by
+          rw [Real.sqrt_div' _ n.cast_nonneg, mul_right_comm, mul_div_assoc, Real.sqrt_div_self',
+            mul_one_div, mul_div_assoc]
 
 /-- **Single-scale bound, covering-number form**: for a set of empirical `L2` norm at most
 one, the complexity is at most `α` plus the root of twice the log covering number over `n`.
@@ -382,27 +207,13 @@ theorem rademacherComplexity_sampleValues_le_of_le {Z : Type*} {F : Set (Z → �
     (hN : empiricalCoveringNumber α (sampleValues F S) ≤ N) :
     rademacherComplexity (sampleValues F S) ≤ α + B * √(2 * log N / n)
   := by
-    refine rademacherComplexity_le_add_mul_sqrt_log_of_coveringNumber_le hB
-      (fun a ha => ?_) hN
-    obtain ⟨f, hf, rfl⟩ := ha
-    change (↑n)⁻¹ * ∑ i, f (S i) ^ 2 ≤ B ^ 2
-    have h1 : ∀ i, f (S i) ^ 2 ≤ B ^ 2 := by
-      intro i
-      have h := hF f hf i
-      rw [← sq_abs]
-      exact pow_le_pow_left₀ (abs_nonneg _) h 2
-    have hsum : ∑ i, f (S i) ^ 2 ≤ ↑n * B ^ 2 := by
-      calc ∑ i, f (S i) ^ 2 ≤ ∑ _i : Fin n, B ^ 2 :=
-            Finset.sum_le_sum fun i _ => h1 i
-        _ = ↑n * B ^ 2 := by simp
-    by_cases hn0 : n = 0
-    · subst hn0
-      simp only [Nat.cast_zero, inv_zero, zero_mul]
-      positivity
-    · have hnR : (0 : ℝ) < ↑n := by exact_mod_cast Nat.pos_of_ne_zero hn0
-      calc (↑n)⁻¹ * ∑ i, f (S i) ^ 2 ≤ (↑n)⁻¹ * (↑n * B ^ 2) :=
-            mul_le_mul_of_nonneg_left hsum (inv_nonneg.mpr hnR.le)
-        _ = B ^ 2 := by rw [← mul_assoc, inv_mul_cancel₀ hnR.ne', one_mul]
+    refine rademacherComplexity_le_add_mul_sqrt_log_of_coveringNumber_le hB ?_ hN
+    rintro _ ⟨f, hf, rfl⟩
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · simp [sq_nonneg]
+    rw [inv_mul_le_iff₀ (by positivity)]
+    simpa using Finset.sum_le_card_nsmul Finset.univ (fun i => f (S i) ^ 2) (B ^ 2)
+      fun i _ => sq_le_sq.2 ((hF f hf i).trans (le_abs_self B))
 
 /-- **Single-scale bound for function classes**: the covering-number form applied to the
 value vectors of a class of functions bounded by one in absolute value on the sample. As
