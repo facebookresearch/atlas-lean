@@ -13,10 +13,6 @@
 - [Matrix mortality reduces to two generators](mortality-reduces-to-two-generators.md)
 - [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
-## Expansion
-
-The required case of the dimension trade-off recalled by Halava, Harju and Hirvensalo (Section 4, p. 10 of the authors' copy, paragraph before Theorem 11) has seven input matrices of dimension $3$ and two output matrices of dimension $21$.
-
 ## See also
 
 - [Mortality is undecidable for two 18 × 18 integer matrices](two-18-by-18.md)
