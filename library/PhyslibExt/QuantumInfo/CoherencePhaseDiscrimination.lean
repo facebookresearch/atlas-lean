@@ -66,20 +66,14 @@ private lemma delta_adj (X : H n) : Δ.adjoint X = Δ X := by
 /-- The positive cone is self-dual in the real trace pairing. -/
 private def cone (n : Type*) [Fintype n] [DecidableEq n] : ProperCone ℝ (H n) :=
   ProperCone.innerDual {X : H n | 0 ≤ X}
-private lemma mem_cone (X : H n) : X ∈ cone n ↔ 0 ≤ X := by
-  change (∀ ⦃Y : H n⦄, 0 ≤ Y → 0 ≤ inner ℝ Y X) ↔ 0 ≤ X; constructor
-  · intro h; apply (HermitianMat.nonneg_iff_inner_nonneg X).2; intro Y hY
-    rw [real_inner_comm]; exact h hY
-  · intro h Y hY; exact HermitianMat.inner_ge_zero hY h
+private lemma mem_cone (X : H n) : X ∈ cone n ↔ 0 ≤ X :=
+  .trans (forall₂_congr fun Y _ ↦ by rw [real_inner_comm]; rfl)
+    (HermitianMat.nonneg_iff_inner_nonneg X).symm
 private lemma dual_cone (X : H n) : X ∈ ProperCone.innerDual (cone n : Set (H n)) ↔ 0 ≤ X := by
   rw [show (cone n : Set (H n)) = {Y | 0 ≤ Y} from Set.ext mem_cone]; exact mem_cone X
 private lemma strict : (1 : H n) ∈ interior (cone n : Set (H n)) := by
-  apply mem_interior_iff_mem_nhds.mpr; apply Metric.mem_nhds_iff.mpr; refine ⟨1, zero_lt_one, ?_⟩
-  intro Z hz; apply (mem_cone Z).2; change dist Z 1 < 1 at hz; rw [dist_eq_norm] at hz
-  let D := 1 - Z; have le := (Matrix.PosSemidef.le_smul_one_of_eigenvalues_iff D.H 1).mp
-    (fun i ↦ (le_abs_self _).trans ((D.eigenvalue_norm_le i).trans
-      (by simpa [D, norm_sub_rev] using hz.le)))
-  simp only [one_smul] at le; change 1 - Z ≤ 1 at le; simpa using sub_nonneg.mpr le
+  refine mem_interior_iff_mem_nhds.mpr (Metric.mem_nhds_iff.mpr ⟨1, one_pos, fun Z hz ↦ ?_⟩)
+  apply (mem_cone Z).2; simpa using (HermitianMat.ball_subset_Icc _ _ hz).1
 /-- The correlation matrices, with diagonal exactly one. -/
 private def fiber (n : Type*) [DecidableEq n] := {X : H n | 0 ≤ X ∧ Δ X = 1}
 omit [Fintype n] in
@@ -149,35 +143,23 @@ private lemma majorant (ρ : MState n) {s : ℝ} (h : s ∈ noiseWeights ρ) :
   · rw [map_smul, (delta_fix _).2 hd]
   · rw [← he]; exact le_add_of_nonneg_right (smul_nonneg hs τ.nonneg)
   · simp [HermitianMat.trace_smul, δ.tr]
+/-- Given a density state `ρ`, every positive operator is its trace times some density state. -/
+private lemma exists_state (ρ : MState n) {X : H n} (h : 0 ≤ X) :
+    ∃ τ : MState n, X.trace • τ.M = X := by
+  obtain z | z := eq_or_ne X.trace 0
+  · have le := HermitianMat.le_trace_smul_one h; rw [z, zero_smul] at le
+    exact ⟨ρ, by rw [z, zero_smul, le_antisymm le h]⟩
+  · exact ⟨⟨X.trace⁻¹ • X, smul_nonneg (inv_nonneg.mpr (HermitianMat.trace_nonneg h)) h, by
+      rw [HermitianMat.trace_smul, inv_mul_cancel₀ z]⟩, smul_inv_smul₀ z X⟩
 private lemma of_majorant (ρ : MState n) (D : H n) (hd : Δ D = D) (dom : ρ.M ≤ D) :
     D.trace - 1 ∈ noiseWeights ρ := by
-  let t := D.trace; have hp := ρ.nonneg.trans dom
-  have ht : 1 ≤ t := by
-    have h := HermitianMat.trace_nonneg (sub_nonneg.mpr dom)
-    rw [HermitianMat.trace_sub, ρ.tr] at h; exact sub_nonneg.mp h
-  have pos : 0 < t := by linarith
-  let δ : MState n := ⟨t⁻¹ • D, smul_nonneg (inv_nonneg.mpr pos.le) hp, by
-    rw [HermitianMat.trace_smul]; change t⁻¹ * t = 1; simp [pos.ne']⟩
-  have diag : Δ δ.M = δ.M := by change Δ (t⁻¹ • D) = _; rw [map_smul, hd]
-  have scale : t • δ.M = D := by
-    change t • (t⁻¹ • D) = _; rw [smul_smul, mul_inv_cancel₀ pos.ne', one_smul]
-  let R := D - ρ.M; have hr : 0 ≤ R := sub_nonneg.mpr dom
-  have tr : R.trace = t - 1 := by rw [HermitianMat.trace_sub, ρ.tr]
-  refine ⟨sub_nonneg.mpr ht, ?_⟩
-  by_cases z : t = 1
-  · have tz : R.trace = 0 := tr.trans (by rw [z, sub_self])
-    have le := HermitianMat.le_trace_smul_one hr
-    rw [tz, zero_smul] at le; have rr : D = ρ.M := sub_eq_zero.mp (le_antisymm le hr)
-    refine ⟨ρ, δ, (delta_fix _).1 diag, ?_⟩; change ρ.M + (t - 1) • ρ.M = (1 + (t - 1)) • δ.M
-    rw [z, sub_self, zero_smul, add_zero, add_zero, one_smul]
-    rw [z, one_smul, rr] at scale; exact scale.symm
-  · let τ : MState n := ⟨(t - 1)⁻¹ • R, smul_nonneg (inv_nonneg.mpr (sub_nonneg.mpr ht)) hr, by
-      rw [HermitianMat.trace_smul, tr]; exact inv_mul_cancel₀ (sub_ne_zero.mpr z)⟩
-    refine ⟨τ, δ, (delta_fix _).1 diag, ?_⟩
-    change ρ.M + (t - 1) • ((t - 1)⁻¹ • R) = (1 + (t - 1)) • δ.M
-    rw [smul_smul, mul_inv_cancel₀ (sub_ne_zero.mpr z), one_smul,
-      show 1 + (t - 1) = t by ring, scale]
-    dsimp [R]; abel
+  have hr := sub_nonneg.mpr dom
+  have tr : (D - ρ.M).trace = D.trace - 1 := by rw [HermitianMat.trace_sub, ρ.tr]
+  have ht : 0 ≤ D.trace - 1 := tr ▸ HermitianMat.trace_nonneg hr
+  obtain ⟨τ, hτ⟩ := exists_state ρ hr; obtain ⟨δ, hδ⟩ := exists_state ρ (ρ.nonneg.trans dom)
+  refine ⟨ht, τ, δ, (delta_fix _).1 (smul_right_injective _ (by linarith : D.trace ≠ 0) ?_), ?_⟩
+  · change D.trace • Δ δ.M = D.trace • δ.M; rw [← map_smul, hδ, hd]
+  · rw [← tr, hτ, tr, add_sub_cancel, add_sub_cancel, hδ]
 private lemma robust_pair (ρ : MState n) : ∃ (X D : H n), 0 ≤ X ∧ Δ X = 1 ∧ Δ D = D ∧ ρ.M ≤ D ∧
     inner ℝ ρ.M X = D.trace ∧ D.trace = 1 + robustness ρ ∧
     IsLeast (noiseWeights ρ) (robustness ρ) := by
@@ -313,11 +295,7 @@ private lemma orth (i j : Fin d) :
   rw [(ZMod.finEquiv d).toEquiv.sum_comp f]; unfold f
   rw [AddChar.sum_mulShift _ (ZMod.isPrimitive_stdAddChar _), ZMod.card]
   have e : ((i.val:ZMod d) - (j.val:ZMod d) = 0) ↔ i = j := by
-    rw [sub_eq_zero]; constructor
-    · intro h; apply Fin.ext
-      simpa only [ZMod.val_natCast, Nat.mod_eq_of_lt i.isLt, Nat.mod_eq_of_lt j.isLt] using
-        congrArg ZMod.val h
-    · rintro rfl; rfl
+    rw [sub_eq_zero, (CharP.natCast_injOn_Iio (ZMod d) d).eq_iff i.isLt j.isLt, Fin.ext_iff]
   simp [e]
 private lemma twirl (X : H (Fin d)) (hx : Δ X = 1) :
     ∑ k : Fin d, (d : ℝ)⁻¹ • X.conj (clock (clockPhases k)) = 1 := by
@@ -345,14 +323,8 @@ private def covariant (X : H (Fin d)) (hp : 0 ≤ X) (hd : Δ X = 1) : POVM (Fin
   normalized := twirl X hd
 omit [NeZero d] in
 private lemma rotate_pair (X Y : H (Fin d)) (z : Circle) :
-    inner ℝ (X.conj (clock z)) (Y.conj (clock z)) = inner ℝ X Y := by
-  rw [HermitianMat.inner_eq_re_trace, HermitianMat.inner_eq_re_trace,
-    HermitianMat.conj_apply_mat, HermitianMat.conj_apply_mat]
-  let U := clock (d := d) z; have h : Uᴴ * U = 1 := clock_unitary z
-  change ((U * X.mat * Uᴴ) * (U * Y.mat * Uᴴ)).trace.re = _
-  have e : U * X.mat * Uᴴ * (U * Y.mat * Uᴴ) = U * (X.mat * Y.mat) * Uᴴ := by
-    simp only [Matrix.mul_assoc, ← Matrix.mul_assoc Uᴴ U, h, Matrix.one_mul]
-  rw [e, trace_mul_cycle, h, Matrix.one_mul]; rfl
+    inner ℝ (X.conj (clock z)) (Y.conj (clock z)) = inner ℝ X Y :=
+  HermitianMat.inner_conj_unitary X Y ⟨_, mem_unitaryGroup_iff'.mpr (clock_unitary z)⟩
 private lemma clock_score (ρ : MState (Fin d)) (X : H (Fin d)) (hp : 0 ≤ X) (hd : Δ X = 1) :
     phaseScore ProbDistribution.uniform clockPhases ρ (covariant X hp hd) = inner ℝ ρ.M X / d := by
   have eq (k : Fin d) : inner ℝ ((covariant X hp hd).mats k) (ρ.M.conj (clock (clockPhases k))) =
