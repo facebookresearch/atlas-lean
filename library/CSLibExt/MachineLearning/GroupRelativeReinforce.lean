@@ -78,9 +78,14 @@ noncomputable def consistencyLoss (π : E → X → Y → ℝ) (r : X → Y → 
     ((r x (y i) - τ * (Real.log (π θ x (y i)) - Real.log (π θₜ x (y i)))) -
       (r x (y j) - τ * (Real.log (π θ x (y j)) - Real.log (π θₜ x (y j))))) ^ 2 / (1 + τ) ^ 2
 
--- A sum over the pairs `i < j` of a family `(rᵢ - rⱼ) (vᵢ - vⱼ)` is `K` times the centred sum
--- `∑ᵢ (rᵢ - r̄) vᵢ`, the source's step from pairs to the group-mean baseline.
-private theorem sum_Ioi_sub_mul_sub (r v : Fin K → ℝ) :
+/-- **For real numbers $r_1, \dots, r_K$ and $v_1, \dots, v_K$, the sum over the pairs $i < j$ of
+$(r_i - r_j)(v_i - v_j)$ is $K$ times $\sum_i (r_i - \bar r) v_i$, where $\bar r$ is the mean of the
+$r_i$.** For a natural number $K$ and real families $r$ and $v$ indexed by $\{0, \dots, K - 1\}$,
+$\sum_{i < j} (r_i - r_j)(v_i - v_j) = K \sum_i (r_i - \frac{1}{K} \sum_j r_j) v_i$; for $K = 0$
+both sides are $0$. It is the step from pairs to the group-mean baseline.
+
+Source: derived here. -/
+theorem sum_Ioi_sub_mul_sub (r v : Fin K → ℝ) :
     ∑ i, ∑ j ∈ Ioi i, (r i - r j) * (v i - v j) =
       K * ∑ i, (r i - 1 / (K : ℝ) * ∑ j, r j) * v i := by
   calc ∑ i, ∑ j ∈ Ioi i, (r i - r j) * (v i - v j)
