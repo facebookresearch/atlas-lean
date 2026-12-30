@@ -9,6 +9,7 @@
 - [The state-transition matrix of a time-varying system is not the exponential of the integral](state-transition-matrix-of-a-time-varying-system-is-not-the-exponential-of-the-integral.md)
 - [Carathéodory solutions of linear systems with locally integrable inputs](caratheodory-solutions-of-linear-systems-with-locally-integrable-inputs.md)
 - [Index-one linear differential-algebraic systems](index-one-linear-differential-algebraic-systems/README.md)
+- [Hilbert's twenty-first problem: linear differential equations with prescribed monodromy](hilbert-s-twenty-first-problem/README.md): linear equations and systems in the complex domain with given singular points and monodromy
 
 ## Scalar linear relaxation
 

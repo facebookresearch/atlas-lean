@@ -9,6 +9,7 @@
 - [Horn–Schunck optical flow](horn-schunck-optical-flow.md)
 - [Rank-one convexity and quasiconvexity](rank-one-convexity-and-quasiconvexity/README.md)
 - [Free endpoints and null Lagrangians](free-endpoints-and-null-lagrangians/README.md)
+- [Hilbert's twenty-third problem: further development of the calculus of variations](hilbert-s-twenty-third-problem/README.md): the programme, with Hilbert's invariant integral
 - [Surface energy on the free boundary](surface-energy-on-the-free-boundary/README.md)
 - [Fixed-length catenary extremals](fixed-length-catenary-extremals/README.md)
 - [Multipliers for constraints on paths](multipliers-for-constraints-on-paths/README.md)

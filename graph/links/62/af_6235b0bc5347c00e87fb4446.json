@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-01/dehn-invariant/arccos-one-third-div-pi-irrational.md"}], "id": "af_6235b0bc5347c00e87fb4446", "extensions": {"org.atlas-wiki": {"kind": "lemma", "counterpart": [{"mathlib": "niven", "relation": "stronger", "needs": [{"mathlib": "Real.cos_arccos"}]}]}}}

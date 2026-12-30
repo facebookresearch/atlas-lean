@@ -37,7 +37,7 @@ Precisely, if $p,q\in k^5$ satisfy $f_i(p)=f_i(q)$ for $1\le i\le6$, then $a(p)=
 
 ## Related results
 
-- [Rings of invariants of linear algebraic groups need not be finitely generated](invariant-rings-finitely-generated-refut.md) concerns linear representations; the five-coordinate additive action here is nonlinear.
+- [Rings of invariants of linear algebraic groups need not be finitely generated](hilbert-s-fourteenth-problem/invariant-rings-finitely-generated-refut.md) concerns linear representations; the five-coordinate additive action here is nonlinear.
 
 ## Expansion
 
