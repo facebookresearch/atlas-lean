@@ -18,6 +18,7 @@ public import Mathlib.Data.Nat.PrimeFin
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Data.Rat.Cast.Order
 import Mathlib
+import MathlibExt.Dynamics.PeriodicPts.MinimalPeriod
 
 /-! # Determine the projective cycle counts for swapped squaring -/
 
@@ -71,9 +72,7 @@ private def nums (e j : Fin 4) : ℕ :=
 
 private theorem cycleC {α : Type*} (f : α → α) (x : α) (r : ℕ) (hp : 0 < r) (h : f^[r] x = x)
     (hn : ∀ m : ℕ, 0 < m → m < r → f^[m] x ≠ x) : Function.minimalPeriod f x = r := by
-  have ht : Function.IsPeriodicPt f r x := h; have pos := ht.minimalPeriod_pos hp;
-  have le := ht.minimalPeriod_le hp; by_contra ne;
-  exact hn _ pos (by omega) (Function.iterate_minimalPeriod)
+  exact (Function.minimalPeriod_eq_iff hp).mpr ⟨h, hn⟩
 
 private theorem uniqueC {α : Type*} (f : α → α) (x : α) (e r : ℕ) (hp : 0 < r)
     (h : f^[e + r] x = f^[e] x) (minR : ∀ n : ℕ, 0 < n → n < r → f^[e + n] x ≠ f^[e] x)
@@ -1102,6 +1101,21 @@ private def vC (i : Fin 3) (x : ℕ) : Prop :=
                 true ∧
               (List.range e).all (fun n ↦ decide (orbit i (n + r) x ≠ orbit i n x)) = true)
 
+/-- Checks of `P` on adjacent blocks of lengths `m` and `n` starting at `a` and `a + m`
+cover the entire block of length `m + n` starting at `a`. -/
+private theorem appendChecks {P : ℕ → Prop} {a m n : ℕ}
+    (left : ∀ t : Fin m, P (a + t.val)) (right : ∀ t : Fin n, P (a + m + t.val)) :
+    ∀ t : Fin (m + n), P (a + t.val) := by
+  refine (Fin.forall_fin_add _).mpr ⟨left, fun t ↦ ?_⟩
+  exact (Nat.add_assoc a m t.val) ▸ right t
+
+local infixl:65 " ++ᶜ " => appendChecks
+
+/-- A check of `P` on a block of length `m` starting at zero gives `P n` for `n < m`. -/
+private theorem checkedAt {P : ℕ → Prop} {m n : ℕ} (checks : ∀ t : Fin m, P (0 + t.val))
+    (hn : n < m) : P n := by
+  simpa only [Nat.zero_add] using checks ⟨n, hn⟩
+
 private def v0 (x : ℕ) : Prop :=
   vC 0 x
 
@@ -1130,25 +1144,9 @@ private theorem co0C10 : ∀ t : Fin 32, v0 (320 + t.val) := by unfold v0 vC; de
 private theorem co0C11 : ∀ t : Fin 29, v0 (352 + t.val) := by unfold v0 vC; decide +kernel
 
 private theorem co0 (n : ℕ) (hn : n ≤ 380) : v0 n := by
-  by_cases high : 352 ≤ n
-  · let t : Fin 29 := ⟨n - 352, by omega⟩; have e : 352 + t.val = n := by dsimp [t]; omega
-    exact e ▸ co0C11 t
-  let b : Fin 11 := ⟨n / 32, by omega⟩; let t : Fin 32 := Fin.ofNat 32 n;
-  have h : ∀ b : Fin 11, v0 (32 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact co0C0 t
-    · exact co0C1 t
-    · exact co0C2 t
-    · exact co0C3 t
-    · exact co0C4 t
-    · exact co0C5 t
-    · exact co0C6 t
-    · exact co0C7 t
-    · exact co0C8 t
-    · exact co0C9 t
-    · exact co0C10 t
-  have e : 32 * b.val + t.val = n := by change 32 * (n / 32) + n % 32 = n; omega
-  exact e ▸ h b
+  exact checkedAt
+    ((co0C0 ++ᶜ co0C1 ++ᶜ co0C2 ++ᶜ co0C3 ++ᶜ co0C4 ++ᶜ co0C5) ++ᶜ
+      (co0C6 ++ᶜ co0C7 ++ᶜ co0C8 ++ᶜ co0C9 ++ᶜ co0C10 ++ᶜ co0C11)) (Nat.lt_succ_of_le hn)
 
 private def v1 (x : ℕ) : Prop :=
   vC 1 x
@@ -1242,57 +1240,15 @@ private theorem co1C42 : ∀ t : Fin 32, v1 (1344 + t.val) := by unfold v1 vC; d
 private theorem co1C43 : ∀ t : Fin 31, v1 (1376 + t.val) := by unfold v1 vC; decide +kernel
 
 private theorem co1 (n : ℕ) (hn : n ≤ 1406) : v1 n := by
-  by_cases high : 1376 ≤ n
-  · let t : Fin 31 := ⟨n - 1376, by omega⟩; have e : 1376 + t.val = n := by dsimp [t]; omega
-    exact e ▸ co1C43 t
-  let b : Fin 43 := ⟨n / 32, by omega⟩; let t : Fin 32 := Fin.ofNat 32 n;
-  have h : ∀ b : Fin 43, v1 (32 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact co1C0 t
-    · exact co1C1 t
-    · exact co1C2 t
-    · exact co1C3 t
-    · exact co1C4 t
-    · exact co1C5 t
-    · exact co1C6 t
-    · exact co1C7 t
-    · exact co1C8 t
-    · exact co1C9 t
-    · exact co1C10 t
-    · exact co1C11 t
-    · exact co1C12 t
-    · exact co1C13 t
-    · exact co1C14 t
-    · exact co1C15 t
-    · exact co1C16 t
-    · exact co1C17 t
-    · exact co1C18 t
-    · exact co1C19 t
-    · exact co1C20 t
-    · exact co1C21 t
-    · exact co1C22 t
-    · exact co1C23 t
-    · exact co1C24 t
-    · exact co1C25 t
-    · exact co1C26 t
-    · exact co1C27 t
-    · exact co1C28 t
-    · exact co1C29 t
-    · exact co1C30 t
-    · exact co1C31 t
-    · exact co1C32 t
-    · exact co1C33 t
-    · exact co1C34 t
-    · exact co1C35 t
-    · exact co1C36 t
-    · exact co1C37 t
-    · exact co1C38 t
-    · exact co1C39 t
-    · exact co1C40 t
-    · exact co1C41 t
-    · exact co1C42 t
-  have e : 32 * b.val + t.val = n := by change 32 * (n / 32) + n % 32 = n; omega
-  exact e ▸ h b
+  exact checkedAt
+    ((co1C0 ++ᶜ co1C1 ++ᶜ co1C2 ++ᶜ co1C3 ++ᶜ co1C4 ++ᶜ co1C5) ++ᶜ
+      (co1C6 ++ᶜ co1C7 ++ᶜ co1C8 ++ᶜ co1C9 ++ᶜ co1C10 ++ᶜ co1C11) ++ᶜ
+      (co1C12 ++ᶜ co1C13 ++ᶜ co1C14 ++ᶜ co1C15 ++ᶜ co1C16 ++ᶜ co1C17) ++ᶜ
+      (co1C18 ++ᶜ co1C19 ++ᶜ co1C20 ++ᶜ co1C21 ++ᶜ co1C22 ++ᶜ co1C23) ++ᶜ
+      (co1C24 ++ᶜ co1C25 ++ᶜ co1C26 ++ᶜ co1C27 ++ᶜ co1C28 ++ᶜ co1C29) ++ᶜ
+      (co1C30 ++ᶜ co1C31 ++ᶜ co1C32 ++ᶜ co1C33 ++ᶜ co1C34 ++ᶜ co1C35) ++ᶜ
+      (co1C36 ++ᶜ co1C37 ++ᶜ co1C38 ++ᶜ co1C39 ++ᶜ co1C40 ++ᶜ co1C41) ++ᶜ
+      (co1C42 ++ᶜ co1C43)) (Nat.lt_succ_of_le hn)
 
 private def v2 (x : ℕ) : Prop :=
   vC 2 x
@@ -1636,182 +1592,36 @@ private theorem co2C167 : ∀ t : Fin 32, v2 (5344 + t.val) := by unfold v2 vC; 
 private theorem co2C168 : ∀ t : Fin 27, v2 (5376 + t.val) := by unfold v2 vC; decide +kernel
 
 private theorem co2 (n : ℕ) (hn : n ≤ 5402) : v2 n := by
-  by_cases high : 5376 ≤ n
-  · let t : Fin 27 := ⟨n - 5376, by omega⟩; have e : 5376 + t.val = n := by dsimp [t]; omega
-    exact e ▸ co2C168 t
-  let b : Fin 168 := ⟨n / 32, by omega⟩; let t : Fin 32 := Fin.ofNat 32 n;
-  have h : ∀ b : Fin 168, v2 (32 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact co2C0 t
-    · exact co2C1 t
-    · exact co2C2 t
-    · exact co2C3 t
-    · exact co2C4 t
-    · exact co2C5 t
-    · exact co2C6 t
-    · exact co2C7 t
-    · exact co2C8 t
-    · exact co2C9 t
-    · exact co2C10 t
-    · exact co2C11 t
-    · exact co2C12 t
-    · exact co2C13 t
-    · exact co2C14 t
-    · exact co2C15 t
-    · exact co2C16 t
-    · exact co2C17 t
-    · exact co2C18 t
-    · exact co2C19 t
-    · exact co2C20 t
-    · exact co2C21 t
-    · exact co2C22 t
-    · exact co2C23 t
-    · exact co2C24 t
-    · exact co2C25 t
-    · exact co2C26 t
-    · exact co2C27 t
-    · exact co2C28 t
-    · exact co2C29 t
-    · exact co2C30 t
-    · exact co2C31 t
-    · exact co2C32 t
-    · exact co2C33 t
-    · exact co2C34 t
-    · exact co2C35 t
-    · exact co2C36 t
-    · exact co2C37 t
-    · exact co2C38 t
-    · exact co2C39 t
-    · exact co2C40 t
-    · exact co2C41 t
-    · exact co2C42 t
-    · exact co2C43 t
-    · exact co2C44 t
-    · exact co2C45 t
-    · exact co2C46 t
-    · exact co2C47 t
-    · exact co2C48 t
-    · exact co2C49 t
-    · exact co2C50 t
-    · exact co2C51 t
-    · exact co2C52 t
-    · exact co2C53 t
-    · exact co2C54 t
-    · exact co2C55 t
-    · exact co2C56 t
-    · exact co2C57 t
-    · exact co2C58 t
-    · exact co2C59 t
-    · exact co2C60 t
-    · exact co2C61 t
-    · exact co2C62 t
-    · exact co2C63 t
-    · exact co2C64 t
-    · exact co2C65 t
-    · exact co2C66 t
-    · exact co2C67 t
-    · exact co2C68 t
-    · exact co2C69 t
-    · exact co2C70 t
-    · exact co2C71 t
-    · exact co2C72 t
-    · exact co2C73 t
-    · exact co2C74 t
-    · exact co2C75 t
-    · exact co2C76 t
-    · exact co2C77 t
-    · exact co2C78 t
-    · exact co2C79 t
-    · exact co2C80 t
-    · exact co2C81 t
-    · exact co2C82 t
-    · exact co2C83 t
-    · exact co2C84 t
-    · exact co2C85 t
-    · exact co2C86 t
-    · exact co2C87 t
-    · exact co2C88 t
-    · exact co2C89 t
-    · exact co2C90 t
-    · exact co2C91 t
-    · exact co2C92 t
-    · exact co2C93 t
-    · exact co2C94 t
-    · exact co2C95 t
-    · exact co2C96 t
-    · exact co2C97 t
-    · exact co2C98 t
-    · exact co2C99 t
-    · exact co2C100 t
-    · exact co2C101 t
-    · exact co2C102 t
-    · exact co2C103 t
-    · exact co2C104 t
-    · exact co2C105 t
-    · exact co2C106 t
-    · exact co2C107 t
-    · exact co2C108 t
-    · exact co2C109 t
-    · exact co2C110 t
-    · exact co2C111 t
-    · exact co2C112 t
-    · exact co2C113 t
-    · exact co2C114 t
-    · exact co2C115 t
-    · exact co2C116 t
-    · exact co2C117 t
-    · exact co2C118 t
-    · exact co2C119 t
-    · exact co2C120 t
-    · exact co2C121 t
-    · exact co2C122 t
-    · exact co2C123 t
-    · exact co2C124 t
-    · exact co2C125 t
-    · exact co2C126 t
-    · exact co2C127 t
-    · exact co2C128 t
-    · exact co2C129 t
-    · exact co2C130 t
-    · exact co2C131 t
-    · exact co2C132 t
-    · exact co2C133 t
-    · exact co2C134 t
-    · exact co2C135 t
-    · exact co2C136 t
-    · exact co2C137 t
-    · exact co2C138 t
-    · exact co2C139 t
-    · exact co2C140 t
-    · exact co2C141 t
-    · exact co2C142 t
-    · exact co2C143 t
-    · exact co2C144 t
-    · exact co2C145 t
-    · exact co2C146 t
-    · exact co2C147 t
-    · exact co2C148 t
-    · exact co2C149 t
-    · exact co2C150 t
-    · exact co2C151 t
-    · exact co2C152 t
-    · exact co2C153 t
-    · exact co2C154 t
-    · exact co2C155 t
-    · exact co2C156 t
-    · exact co2C157 t
-    · exact co2C158 t
-    · exact co2C159 t
-    · exact co2C160 t
-    · exact co2C161 t
-    · exact co2C162 t
-    · exact co2C163 t
-    · exact co2C164 t
-    · exact co2C165 t
-    · exact co2C166 t
-    · exact co2C167 t
-  have e : 32 * b.val + t.val = n := by change 32 * (n / 32) + n % 32 = n; omega
-  exact e ▸ h b
+  exact checkedAt
+    ((co2C0 ++ᶜ co2C1 ++ᶜ co2C2 ++ᶜ co2C3 ++ᶜ co2C4 ++ᶜ co2C5) ++ᶜ
+      (co2C6 ++ᶜ co2C7 ++ᶜ co2C8 ++ᶜ co2C9 ++ᶜ co2C10 ++ᶜ co2C11) ++ᶜ
+      (co2C12 ++ᶜ co2C13 ++ᶜ co2C14 ++ᶜ co2C15 ++ᶜ co2C16 ++ᶜ co2C17) ++ᶜ
+      (co2C18 ++ᶜ co2C19 ++ᶜ co2C20 ++ᶜ co2C21 ++ᶜ co2C22 ++ᶜ co2C23) ++ᶜ
+      (co2C24 ++ᶜ co2C25 ++ᶜ co2C26 ++ᶜ co2C27 ++ᶜ co2C28 ++ᶜ co2C29) ++ᶜ
+      (co2C30 ++ᶜ co2C31 ++ᶜ co2C32 ++ᶜ co2C33 ++ᶜ co2C34 ++ᶜ co2C35) ++ᶜ
+      (co2C36 ++ᶜ co2C37 ++ᶜ co2C38 ++ᶜ co2C39 ++ᶜ co2C40 ++ᶜ co2C41) ++ᶜ
+      (co2C42 ++ᶜ co2C43 ++ᶜ co2C44 ++ᶜ co2C45 ++ᶜ co2C46 ++ᶜ co2C47) ++ᶜ
+      (co2C48 ++ᶜ co2C49 ++ᶜ co2C50 ++ᶜ co2C51 ++ᶜ co2C52 ++ᶜ co2C53) ++ᶜ
+      (co2C54 ++ᶜ co2C55 ++ᶜ co2C56 ++ᶜ co2C57 ++ᶜ co2C58 ++ᶜ co2C59) ++ᶜ
+      (co2C60 ++ᶜ co2C61 ++ᶜ co2C62 ++ᶜ co2C63 ++ᶜ co2C64 ++ᶜ co2C65) ++ᶜ
+      (co2C66 ++ᶜ co2C67 ++ᶜ co2C68 ++ᶜ co2C69 ++ᶜ co2C70 ++ᶜ co2C71) ++ᶜ
+      (co2C72 ++ᶜ co2C73 ++ᶜ co2C74 ++ᶜ co2C75 ++ᶜ co2C76 ++ᶜ co2C77) ++ᶜ
+      (co2C78 ++ᶜ co2C79 ++ᶜ co2C80 ++ᶜ co2C81 ++ᶜ co2C82 ++ᶜ co2C83) ++ᶜ
+      (co2C84 ++ᶜ co2C85 ++ᶜ co2C86 ++ᶜ co2C87 ++ᶜ co2C88 ++ᶜ co2C89) ++ᶜ
+      (co2C90 ++ᶜ co2C91 ++ᶜ co2C92 ++ᶜ co2C93 ++ᶜ co2C94 ++ᶜ co2C95) ++ᶜ
+      (co2C96 ++ᶜ co2C97 ++ᶜ co2C98 ++ᶜ co2C99 ++ᶜ co2C100 ++ᶜ co2C101) ++ᶜ
+      (co2C102 ++ᶜ co2C103 ++ᶜ co2C104 ++ᶜ co2C105 ++ᶜ co2C106 ++ᶜ co2C107) ++ᶜ
+      (co2C108 ++ᶜ co2C109 ++ᶜ co2C110 ++ᶜ co2C111 ++ᶜ co2C112 ++ᶜ co2C113) ++ᶜ
+      (co2C114 ++ᶜ co2C115 ++ᶜ co2C116 ++ᶜ co2C117 ++ᶜ co2C118 ++ᶜ co2C119) ++ᶜ
+      (co2C120 ++ᶜ co2C121 ++ᶜ co2C122 ++ᶜ co2C123 ++ᶜ co2C124 ++ᶜ co2C125) ++ᶜ
+      (co2C126 ++ᶜ co2C127 ++ᶜ co2C128 ++ᶜ co2C129 ++ᶜ co2C130 ++ᶜ co2C131) ++ᶜ
+      (co2C132 ++ᶜ co2C133 ++ᶜ co2C134 ++ᶜ co2C135 ++ᶜ co2C136 ++ᶜ co2C137) ++ᶜ
+      (co2C138 ++ᶜ co2C139 ++ᶜ co2C140 ++ᶜ co2C141 ++ᶜ co2C142 ++ᶜ co2C143) ++ᶜ
+      (co2C144 ++ᶜ co2C145 ++ᶜ co2C146 ++ᶜ co2C147 ++ᶜ co2C148 ++ᶜ co2C149) ++ᶜ
+      (co2C150 ++ᶜ co2C151 ++ᶜ co2C152 ++ᶜ co2C153 ++ᶜ co2C154 ++ᶜ co2C155) ++ᶜ
+      (co2C156 ++ᶜ co2C157 ++ᶜ co2C158 ++ᶜ co2C159 ++ᶜ co2C160 ++ᶜ co2C161) ++ᶜ
+      (co2C162 ++ᶜ co2C163 ++ᶜ co2C164 ++ᶜ co2C165 ++ᶜ co2C166 ++ᶜ co2C167) ++ᶜ
+      co2C168) (Nat.lt_succ_of_le hn)
 
 private theorem locC (i : Fin 3) (x : ℕ) (hx : x < total i) : vC i x := by
   fin_cases i
