@@ -16,7 +16,7 @@ The source's claims beyond the statement above. The theories $\mathrm{NS}_F$ and
 ## Proof depends on
 
 - [Second-order arithmetic reduces to the metric-space theory MS](second-order-arithmetic-reduces-to-metric-space-theory.md)
-- [Second-order arithmetic reduces to the additive metric-space theory](second-order-arithmetic-reduces-to-additive-metric-space-theory.md)
+- [Second-order arithmetic reduces to the additive metric-space theory](additive-metric-space-theory-reduces-second-order-arithmetic.md)
 - [Second-order arithmetic reduces to the theories of normed and Banach spaces](second-order-arithmetic-reduces-to-normed-space-theories.md)
 - [Tarski's undefinability theorem](../../../proof-theory/g-del-s-incompleteness-theorems/tarski-s-undefinability-theorem.md)
 - [Computable relations are definable in the standard model of arithmetic](../../../proof-theory/g-del-s-incompleteness-theorems/undecidability-of-the-ring-of-integers/computable-relations-are-definable-in-the-standard-model.md)
