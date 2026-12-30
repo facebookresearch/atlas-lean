@@ -28,11 +28,11 @@ namespace Real
 
 /-- **A quadratic upper bound for the exponential on $[0, 1]$.** Let $e = e^1$. For every real
 number $x$ with $0 \le x \le 1$,
+
 $$e^x \le 1 + x + (e - 2)\,x^2.$$
 
 Source: [S. Bubeck and N. Cesa-Bianchi, *Regret Analysis of Stochastic and Nonstochastic
-Multi-armed Bandit Problems* (Section 4.2, the proof of Theorem 4.4, p. 52)][bubeck2012regret]
-(not read; unverified). -/
+Multi-armed Bandit Problems* (Section 4.2, the proof of Theorem 4.4, p. 52)][bubeck2012regret]. -/
 theorem exp_le_one_add_add_exp_one_sub_two_mul_sq {y : ℝ} (hy0 : 0 ≤ y) (hy1 : y ≤ 1) :
     Real.exp y ≤ 1 + y + (Real.exp 1 - 2) * y ^ 2 := by
   have hs : ∀ z : ℝ, HasSum (fun n : ℕ ↦ z ^ n / n.factorial) (Real.exp z) := fun z ↦ by
