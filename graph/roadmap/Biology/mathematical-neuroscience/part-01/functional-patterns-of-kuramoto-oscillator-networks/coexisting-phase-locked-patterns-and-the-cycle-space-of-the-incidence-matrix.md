@@ -1,6 +1,6 @@
 # Coexisting phase-locked patterns and the cycle space of the incidence matrix
 
-**Setting.** As in [positive coupling weights realizing a phase-locked pattern](positive-coupling-weights-realizing-a-prescribed-phase-locked-pattern.md): a Kuramoto network on a connected undirected graph with $n$ nodes and $|\mathcal E|$ edges, incidence matrix $B$, edge weights $\delta$, zero-mean natural frequencies $\tilde\omega$, and phase-locked equilibria described by edge phase differences $x$ through $B\,D(x)\,\delta = \tilde\omega$ with $D(x) = \mathrm{diag}(\sin x_e)$.
+**Setting.** As in [phase-locked trajectories of a Kuramoto network](phase-locked-trajectories-of-a-kuramoto-network.md): a Kuramoto network on a connected undirected graph with $n$ nodes and $|\mathcal E|$ edges, incidence matrix $B$, edge weights $\delta$, zero-mean natural frequencies $\tilde\omega$, and phase-locked equilibria described by edge phase differences $x$ through $B\,D(x)\,\delta = \tilde\omega$ with $D(x) = \mathrm{diag}(\sin x_e)$.
 
 **Proposition (coexistence).** For fixed weights $\delta$ with no zero entry, the equilibria compatible with the network are exactly the $x$ with
 
@@ -21,7 +21,7 @@ and by a nonnegative weight vector if and only if this intersection meets $\math
 
 ## Depends on
 
-- [Positive coupling weights realizing a prescribed phase-locked pattern](positive-coupling-weights-realizing-a-prescribed-phase-locked-pattern.md)
+- [Phase-locked trajectories of a Kuramoto network](phase-locked-trajectories-of-a-kuramoto-network.md)
 
 ## Expansion
 

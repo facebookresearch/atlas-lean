@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/part-01/functional-patterns-of-kuramoto-oscillator-networks/nonnegative-weights-and-the-cone-of-the-signed-columns.md"}], "id": "af_3b397b93c1bad600d3e1f138", "object": [{"location": {"declaration": "Domains.Biology.Neuroscience.KuramotoPositiveCoupling.exists_nonneg_weights_iff_mem_hull"}}]}
