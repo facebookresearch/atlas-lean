@@ -3,6 +3,7 @@
 Undecidable questions about subshifts of finite type, sofic and decidable subshifts on $\mathbb{Z}^d$ and on finitely generated groups: emptiness under geometric or local constraints, dynamical properties, cohomology and entropy.
 
 - [Subshifts of finite type on a finitely generated group](subshifts-of-finite-type-on-groups.md)
+- [Shifts, patterns and presentations on groups](shifts-patterns-and-presentations-on-groups/README.md)
 - [Sofic subshifts on a finitely generated group](sofic-subshifts-on-groups.md)
 - [Domino problem of a finitely generated group](domino-problem-of-a-group.md)
 - [The domino problem under horizontal constraints is undecidable exactly when the constraints allow a non-periodic row](domino-problem-under-horizontal-constraints.md)
