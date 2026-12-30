@@ -198,112 +198,12 @@ private theorem riordan_zero_of_adjacent_zeros (p : ℕ) (hp : p.Prime) (hp2 : p
   simp only [Int.cast_zero] at ha ⊢
   simpa only [Int.cast_sub, ha, sub_zero] using ht
 
-open Filter Topology in
 private theorem riordan_density_one (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2)
     (hzero : ∃ r < p, centralTrinomial 1 1 r ≡ 0 [ZMOD p]) :
     ({n | riordanNumber n ≡ 0 [ZMOD p]} : Set ℕ).HasDensity 1 := by
-  classical
-  let A (n : ℕ) : Prop := a005717 n ≡ 0 [ZMOD p]
-  let R (n : ℕ) : Prop := riordanNumber n ≡ 0 [ZMOD p]
-  let : DecidablePred A := fun n => Classical.propDecidable (A n)
-  let : DecidablePred R := fun n => Classical.propDecidable (R n)
-  have good (n : ℕ) : A n → A (n + 1) → A (n + 2) → R n :=
-    riordan_zero_of_adjacent_zeros p hp hp2 n
-  have count_set (P : ℕ → Prop) (N : ℕ) :
-      (({n | P n} : Set ℕ) ∩ Set.Iio N).ncard = Nat.count P N := by
-    rw [Nat.count_eq_card_filter_range, ← Set.ncard_coe_finset]
-    congr 1
-    ext n
-    simp [and_comm]
-  have count_partition (P : ℕ → Prop) (N : ℕ) :
-      Nat.count P N + Nat.count (fun n => ¬P n) N = N := by
-    simp only [Nat.count_eq_card_filter_range]
-    simpa only [Finset.card_range] using
-      Finset.card_filter_add_card_filter_not (s := Finset.range N) P
-  have bound (N : ℕ) : Nat.count (fun n => ¬R n) N ≤
-      Nat.count (fun n => ¬A n) N + Nat.count (fun n => ¬A (n + 1)) N +
-        Nat.count (fun n => ¬A (n + 2)) N := by
-    induction N with
-    | zero => simp
-    | succ N ih =>
-      have hg := good N
-      have indicator : (if ¬R N then 1 else 0) ≤
-          (if ¬A N then 1 else 0) + (if ¬A (N + 1) then 1 else 0) +
-            (if ¬A (N + 2) then 1 else 0) := by
-        split_ifs <;> simp_all only [not_true_eq_false] <;> omega
-      simp only [Nat.count_succ]
-      omega
-  have bound' (N : ℕ) : Nat.count (fun n => ¬R n) N ≤
-      3 * Nat.count (fun n => ¬A n) (N + 2) := by
-    have shift (d : ℕ) (hd : d ≤ 2) :
-        Nat.count (fun n => ¬A (n + d)) N ≤ Nat.count (fun n => ¬A n) (N + 2) := by
-      have h := Nat.count_add' (p := fun n => ¬A n) N d
-      have hmono := Nat.count_monotone (fun n => ¬A n) (by omega : N + d ≤ N + 2)
-      omega
-    have b0 := shift 0 (by omega)
-    have b1 := shift 1 (by omega)
-    have b2 := shift 2 (by omega)
-    simp only [Nat.add_zero] at b0
-    have b := bound N
-    omega
-  have hA : Tendsto (fun N : ℕ => (Nat.count A N : ℝ) / N) atTop (𝓝 1) := by
-    simpa only [count_set, A] using
-      Set.hasDensity_nat_iff.mp ((a005717_zero_density p hp).1 hzero)
-  have hB : Tendsto (fun N : ℕ => (Nat.count (fun n => ¬A n) N : ℝ) / N)
-      atTop (𝓝 0) := by
-    have h := (tendsto_const_nhds (x := (1 : ℝ))).sub hA
-    simp only [sub_self] at h
-    apply h.congr'
-    filter_upwards [eventually_gt_atTop 0] with N hN
-    have hpart : (Nat.count A N : ℝ) + Nat.count (fun n => ¬A n) N = N := by
-      exact_mod_cast count_partition A N
-    have hN' : (N : ℝ) ≠ 0 := by positivity
-    field_simp
-    linarith
-  have hshift : Tendsto (fun N : ℕ => N + 2) atTop atTop :=
-    tendsto_atTop_mono (fun N => Nat.le_add_right N 2) tendsto_id
-  have hratio : Tendsto (fun N : ℕ => ((N + 2 : ℕ) : ℝ) / N) atTop (𝓝 1) := by
-    have h := (tendsto_const_nhds (x := (1 : ℝ))).add
-      (tendsto_const_div_atTop_nhds_zero_nat (2 : ℝ))
-    simp only [add_zero] at h
-    apply h.congr'
-    filter_upwards [eventually_gt_atTop 0] with N hN
-    have hN' : (N : ℝ) ≠ 0 := by positivity
-    push_cast
-    field_simp
-  have hBshift : Tendsto (fun N : ℕ => (Nat.count (fun n => ¬A n) (N + 2) : ℝ) / N)
-      atTop (𝓝 0) := by
-    have h := (hB.comp hshift).mul hratio
-    simp only [zero_mul] at h
-    apply h.congr'
-    filter_upwards [eventually_gt_atTop 0] with N hN
-    have hNp : ((N + 2 : ℕ) : ℝ) ≠ 0 := by positivity
-    dsimp only [Function.comp_def]
-    field_simp
-  have hRbad : Tendsto (fun N : ℕ => (Nat.count (fun n => ¬R n) N : ℝ) / N)
-      atTop (𝓝 0) := by
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-      (by simpa using (tendsto_const_nhds.mul hBshift :
-        Tendsto (fun N : ℕ => 3 * ((Nat.count (fun n => ¬A n) (N + 2) : ℝ) / N))
-          atTop (𝓝 ((3 : ℝ) * 0))))
-    · intro N
-      positivity
-    · intro N
-      dsimp only
-      rw [← mul_div_assoc]
-      exact div_le_div_of_nonneg_right (by exact_mod_cast bound' N) (Nat.cast_nonneg N)
-  rw [Set.hasDensity_nat_iff]
-  simp only [count_set]
-  change Tendsto (fun N : ℕ => (Nat.count R N : ℝ) / N) atTop (𝓝 1)
-  have h := (tendsto_const_nhds (x := (1 : ℝ))).sub hRbad
-  simp only [sub_zero] at h
-  apply h.congr'
-  filter_upwards [eventually_gt_atTop 0] with N hN
-  have hpart : (Nat.count R N : ℝ) + Nat.count (fun n => ¬R n) N = N := by
-    exact_mod_cast count_partition R N
-  have hN' : (N : ℝ) ≠ 0 := by positivity
-  field_simp
-  linarith
+  exact Nat.hasDensity_one_of_forall_add_mem ((a005717_zero_density p hp).1 hzero)
+    (Finset.range 3) fun n h => riordan_zero_of_adjacent_zeros p hp hp2 n
+      (h 0 (by simp)) (h 1 (by simp)) (h 2 (by simp))
 
 private theorem riordan_zero_iff (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (n : ℕ) :
     riordanNumber n ≡ 0 [ZMOD p] ↔

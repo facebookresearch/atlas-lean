@@ -16,6 +16,7 @@ limitations under the License.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Data.Nat.Count
 public import MathlibExt.Algebra.Order.Group.Pointwise.Interval
 public import MathlibExt.Data.Set.Interval
 public import MathlibExt.Order.Interval.Finset.Basic
@@ -247,6 +248,117 @@ natural density $\alpha$ with $\alpha \neq 0$, then $S$ is infinite. -/
 theorem infinite_of_hasDensity_pos {S : Set ℕ} {α : ℝ} (h : S.HasDensity α) (hα : α ≠ 0) :
     S.Infinite :=
   mt hasDensity_zero_of_finite fun h' => hα (tendsto_nhds_unique h h')
+
+private theorem ncard_inter_Iio_eq_count (P : ℕ → Prop) [DecidablePred P] (N : ℕ) :
+    ({n | P n} ∩ Iio N).ncard = count P N := by
+  rw [count_eq_card_filter_range, ← ncard_coe_finset]
+  congr 1
+  ext n
+  simp [and_comm]
+
+/-- **Natural density from a scaling law for counts.** Let $P$ be a property of natural numbers,
+and for $N \in \mathbb{N}$ let $C(N)$ be the number of natural numbers $n < N$ with $P(n)$. If
+$b > 1$ and $c$ are natural numbers such that $C(N b) = N c + C(N)$ for every
+$N \in \mathbb{N}$, then the set of natural numbers $n$ with $P(n)$ has natural density
+$c / (b - 1)$. -/
+theorem hasDensity_of_count_mul_eq {P : ℕ → Prop} [DecidablePred P] {b c : ℕ} (hb : 1 < b)
+    (h : ∀ N, count P (N * b) = N * c + count P N) :
+    {n | P n}.HasDensity ((c : ℝ) / (b - 1)) := by
+  have hb' : (1 : ℝ) < b := mod_cast hb
+  have hlog : 0 < Real.log b := Real.log_pos hb'
+  set D : ℝ := c / (b - 1)
+  have hD : D * (b - 1) = c := div_mul_cancel₀ _ (sub_pos.2 hb').ne'
+  set C : ℝ := b + |D| * b
+  -- The error `count P N - D * N` is unchanged by `N ↦ N * b`, so it grows at most like `log N`.
+  have herr (N : ℕ) : |count P N - D * N| ≤ C + C / Real.log b * Real.log N := by
+    induction N using Nat.strong_induction_on with
+    | _ N ih =>
+      have hcount := count_add P (N / b * b) (N % b)
+      rw [Nat.div_add_mod', h] at hcount
+      have hN : (N : ℝ) = (N / b : ℕ) * b + (N % b : ℕ) := mod_cast (Nat.div_add_mod' N b).symm
+      have hr : (count (fun k => P (N / b * b + k)) (N % b) : ℝ) ≤ (N % b : ℕ) :=
+        mod_cast count_le _
+      have hmod : ((N % b : ℕ) : ℝ) ≤ b := mod_cast (Nat.mod_lt N (by omega)).le
+      have hstep : |count P N - D * N| ≤ |count P (N / b) - D * (N / b : ℕ)| + C := calc
+        _ = |(count P (N / b) - D * (N / b : ℕ)) +
+              (count (fun k => P (N / b * b + k)) (N % b) - D * (N % b : ℕ))| := by
+          rw [hcount, hN]
+          push_cast
+          congr 1
+          linear_combination -(N / b : ℕ) * hD
+        _ ≤ _ := by
+          refine (abs_add_le _ _).trans (add_le_add_right ((abs_sub _ _).trans ?_) _)
+          rw [abs_mul, abs_cast, abs_cast]
+          exact _root_.add_le_add (hr.trans hmod) (by gcongr)
+      rcases lt_or_ge N b with hlt | hge
+      · have hlogN : 0 ≤ C / Real.log b * Real.log N := by positivity
+        simp only [Nat.div_eq_of_lt hlt, count_zero, cast_zero, mul_zero, sub_zero, abs_zero,
+          zero_add] at hstep
+        linarith
+      · have hpos : 0 < N / b := Nat.div_pos hge (by omega)
+        have hNpos : 0 < N := by omega
+        have hle : Real.log (N / b : ℕ) ≤ Real.log N - Real.log b := by
+          rw [← Real.log_div (by positivity) (by positivity)]
+          exact Real.log_le_log (mod_cast hpos) cast_div_le
+        have hmul := mul_le_mul_of_nonneg_left hle (show 0 ≤ C / Real.log b by positivity)
+        rw [mul_sub, div_mul_cancel₀ _ hlog.ne'] at hmul
+        linarith [ih (N / b) (Nat.div_lt_self (by omega) hb)]
+  rw [Set.hasDensity_nat_iff, tendsto_iff_norm_sub_tendsto_zero]
+  have hlim : Tendsto (fun N : ℕ => C / N + C / Real.log b * (Real.log N / N)) atTop (𝓝 0) := by
+    simpa using (tendsto_const_div_atTop_nhds_zero_nat C).add
+      ((Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp
+        tendsto_natCast_atTop_atTop).const_mul (C / Real.log b))
+  refine squeeze_zero' (.of_forall fun _ => norm_nonneg _) ?_ hlim
+  filter_upwards [eventually_gt_atTop 0] with N hN
+  have hN' : (N : ℝ) ≠ 0 := by positivity
+  rw [ncard_inter_Iio_eq_count, Real.norm_eq_abs, div_sub' hN', abs_div, abs_cast, mul_comm _ D]
+  exact (div_le_div_of_nonneg_right (herr N) N.cast_nonneg).trans_eq (by ring)
+
+/-- **Density one from hits at finitely many shifts.** Let $S$ and $T$ be sets of natural numbers
+and $F$ a finite set of natural numbers. If $S$ has natural density $1$, and $T$ contains every
+natural number $n$ such that $n + i \in S$ for all $i \in F$, then $T$ has natural density
+$1$. -/
+theorem hasDensity_one_of_forall_add_mem {S T : Set ℕ} (hS : S.HasDensity 1) (F : Finset ℕ)
+    (h : ∀ n, (∀ i ∈ F, n + i ∈ S) → n ∈ T) : T.HasDensity 1 := by
+  classical
+  have hsplit (U : Set ℕ) (N : ℕ) : count (· ∈ U) N + count (· ∉ U) N = N := by
+    simpa [count_eq_card_filter_range] using
+      Finset.card_filter_add_card_filter_not (s := Finset.range N) (· ∈ U)
+  have hshift (N i : ℕ) : count (fun n => n + i ∉ S) N ≤ count (· ∉ S) N + i := by
+    have h₁ := count_add' (· ∉ S) N i
+    have h₂ := count_add (· ∉ S) N i
+    have h₃ := count_le (p := fun n => N + n ∉ S) (n := i)
+    omega
+  have hbad (N : ℕ) : count (· ∉ T) N ≤ F.card * count (· ∉ S) N + ∑ i ∈ F, i := calc
+    count (· ∉ T) N ≤ ∑ i ∈ F, count (fun n => n + i ∉ S) N := by
+      simp only [count_eq_card_filter_range]
+      refine (Finset.card_le_card fun n hn => ?_).trans Finset.card_biUnion_le
+      simp only [Finset.mem_filter, Finset.mem_biUnion] at hn ⊢
+      by_contra! hn'
+      exact hn.2 (h n fun i hi => hn' i hi hn.1)
+    _ ≤ ∑ i ∈ F, (count (· ∉ S) N + i) := Finset.sum_le_sum fun i _ => hshift N i
+    _ = _ := by rw [Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul]
+  have hlim : Tendsto (fun N : ℕ => 1 - (F.card * (1 - ((S ∩ Iio N).ncard : ℝ) / N) +
+      (∑ i ∈ F, i : ℕ) / N)) atTop (𝓝 1) := by
+    simpa using (((Set.hasDensity_nat_iff.1 hS).const_sub 1).const_mul (F.card : ℝ)).add
+      (tendsto_const_div_atTop_nhds_zero_nat ((∑ i ∈ F, i : ℕ) : ℝ)) |>.const_sub 1
+  rw [Set.hasDensity_nat_iff]
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlim tendsto_const_nhds ?_
+    (.of_forall fun N => ?_)
+  · filter_upwards [eventually_gt_atTop 0] with N hN
+    have hN' : (0 : ℝ) < N := mod_cast hN
+    have hT : ((T ∩ Iio N).ncard : ℝ) + count (· ∉ T) N = N :=
+      mod_cast ncard_inter_Iio_eq_count (· ∈ T) N ▸ hsplit T N
+    have hS' : ((S ∩ Iio N).ncard : ℝ) + count (· ∉ S) N = N :=
+      mod_cast ncard_inter_Iio_eq_count (· ∈ S) N ▸ hsplit S N
+    have hbad' : (count (· ∉ T) N : ℝ) ≤ F.card * count (· ∉ S) N + (∑ i ∈ F, i : ℕ) :=
+      mod_cast hbad N
+    rw [le_div_iff₀ hN']
+    field_simp
+    rw [show (N : ℝ) - (S ∩ Iio N).ncard = count (· ∉ S) N by linarith]
+    linarith
+  · exact div_le_one_of_le₀ (mod_cast (ncard_le_ncard inter_subset_right).trans_eq
+      (ncard_Iio_nat N)) N.cast_nonneg
 
 end Nat
 

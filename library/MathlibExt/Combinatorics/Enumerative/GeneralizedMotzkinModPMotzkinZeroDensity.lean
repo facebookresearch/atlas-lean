@@ -296,103 +296,6 @@ private theorem ratio_count_mul_base {R : Type*} [CommRing R] [NoZeroDivisors R]
     rw [add_mul, one_mul, Nat.count_add, ih, hblock, Nat.count_succ]
     ring
 
-private theorem density_of_count_recurrence
-    (P : ℕ → Prop) [DecidablePred P] (b c : ℕ) (hb : 1 < b)
-    (hrec : ∀ N, Nat.count P (N * b) = N * c + Nat.count P N) :
-    ({n | P n} : Set ℕ).HasDensity ((c : ℝ) / (b - 1 : ℝ)) := by
-  have hc : c ≤ b - 1 := by
-    have h1 := hrec 1
-    have h2 := hrec b
-    have hle := Nat.count_le P (n := b * b)
-    simp only [one_mul] at h1
-    rw [h1] at h2
-    by_contra h
-    have hbc : b ≤ c := by omega
-    nlinarith
-  let D : ℝ := (c : ℝ) / ((b : ℝ) - 1)
-  have hb0 : (0 : ℝ) < b := by exact_mod_cast (by omega : 0 < b)
-  have hb1 : (1 : ℝ) < b := by exact_mod_cast hb
-  have hD0 : 0 ≤ D := by dsimp [D]; positivity
-  have hD1 : D ≤ 1 := by
-    dsimp only [D]
-    rw [div_le_one (by linarith)]
-    have hcR : (c : ℝ) ≤ ((b - 1 : ℕ) : ℝ) := by exact_mod_cast hc
-    simpa only [Nat.cast_sub (by omega : 1 ≤ b), Nat.cast_one] using hcR
-  have hDc : D * ((b : ℝ) - 1) = c := by
-    dsimp only [D]
-    exact div_mul_cancel₀ _ (by linarith)
-  have hblock (k N : ℕ) : (Nat.count P (N * b ^ k) : ℝ) =
-      D * ((N : ℝ) * (b : ℝ) ^ k - N) + Nat.count P N := by
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [pow_succ, ← mul_assoc, hrec, Nat.cast_add, Nat.cast_mul, ih]
-      push_cast
-      rw [pow_succ]
-      linear_combination -(N : ℝ) * (b : ℝ) ^ k * hDc
-  have hestimate (k n : ℕ) (hn : 0 < n) :
-      |(Nat.count P n : ℝ) / n - D| ≤
-        (((b : ℝ) ^ k + 1) / n) + 1 / (b : ℝ) ^ k := by
-    let L := b ^ k
-    let q := n / L
-    have hL0 : 0 < L := by dsimp [L]; positivity
-    have hL0R : (0 : ℝ) < L := by exact_mod_cast hL0
-    have hn0R : (0 : ℝ) < n := by exact_mod_cast hn
-    have hqn : q * L ≤ n := Nat.div_mul_le_self n L
-    have hnq : n ≤ (q + 1) * L := by
-      have hmod := Nat.mod_lt n hL0
-      have hdiv := Nat.div_add_mod' n L
-      dsimp only [q]
-      nlinarith
-    have hcountlo := Nat.count_monotone P hqn
-    have hcounthi := Nat.count_monotone P hnq
-    have hlo := hblock k q
-    have hhi := hblock k (q + 1)
-    have hqle : (q : ℝ) * L ≤ n := by exact_mod_cast hqn
-    have hnle : (n : ℝ) ≤ ((q : ℝ) + 1) * L := by exact_mod_cast hnq
-    have hc0 : (0 : ℝ) ≤ Nat.count P q := Nat.cast_nonneg _
-    have hc1 : (Nat.count P (q + 1) : ℝ) ≤ (q : ℝ) + 1 := by
-      exact_mod_cast Nat.count_le P (n := q + 1)
-    have hcL : (Nat.count P (q * L) : ℝ) ≤ Nat.count P n := by exact_mod_cast hcountlo
-    have hcU : (Nat.count P n : ℝ) ≤ Nat.count P ((q + 1) * L) := by exact_mod_cast hcounthi
-    have hLeq : (L : ℝ) = (b : ℝ) ^ k := by dsimp [L]; norm_cast
-    rw [← hLeq] at hlo hhi
-    push_cast at hhi
-    have hdiff : |(Nat.count P n : ℝ) - n * D| ≤ (L : ℝ) + q + 1 := by
-      apply abs_le.mpr
-      constructor
-      · nlinarith [mul_nonneg hD0 (sub_nonneg.mpr hnle),
-          mul_nonneg (sub_nonneg.mpr hD1) (Nat.cast_nonneg q),
-          mul_nonneg (sub_nonneg.mpr hD1) hL0R.le]
-      · nlinarith [mul_nonneg hD0 (sub_nonneg.mpr hqle),
-          mul_nonneg (sub_nonneg.mpr hD1) hL0R.le]
-    have hqdiv : (q : ℝ) ≤ (n : ℝ) / L := (le_div_iff₀ hL0R).mpr hqle
-    rw [show (Nat.count P n : ℝ) / n - D =
-      ((Nat.count P n : ℝ) - n * D) / n by field_simp, abs_div, abs_of_pos hn0R]
-    calc
-      _ ≤ ((L : ℝ) + q + 1) / n := div_le_div_of_nonneg_right hdiff hn0R.le
-      _ ≤ ((L : ℝ) + (n : ℝ) / L + 1) / n := by gcongr
-      _ = ((b : ℝ) ^ k + 1) / n + 1 / (b : ℝ) ^ k := by
-        rw [← hLeq]
-        field_simp
-        ring
-  have ht : Tendsto (fun n : ℕ => (Nat.count P n : ℝ) / n) atTop (𝓝 D) := by
-    apply Metric.tendsto_atTop.mpr
-    intro ε hε
-    have hpow : Tendsto (fun k : ℕ => 1 / (b : ℝ) ^ k) atTop (𝓝 0) := by
-      simpa only [one_div, inv_pow] using
-        tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity : (0 : ℝ) ≤ (b : ℝ)⁻¹)
-          (by simpa using (inv_lt_one₀ hb0).mpr hb1)
-    obtain ⟨k, hk⟩ := ((tendsto_order.mp hpow).2 (ε / 2) (by linarith)).exists
-    have hsmall := (tendsto_order.mp
-      (tendsto_const_div_atTop_nhds_zero_nat ((b : ℝ) ^ k + 1))).2 (ε / 2) (by linarith)
-    obtain ⟨N, hN⟩ := eventually_atTop.mp hsmall
-    refine ⟨max N 1, fun n hn => ?_⟩
-    rw [Real.dist_eq]
-    exact (hestimate k n (by omega)).trans_lt (by linarith [hN n (by omega)])
-  rw [density_count_iff]
-  simpa only [D] using ht
-
 private theorem ratio_density {R : Type*} [CommRing R] [NoZeroDivisors R] [DecidableEq R]
     (f : ℕ → R) (b : ℕ) (hb : 1 < b) (hf0 : f 0 = 1) (hne : ∀ n, f n ≠ 0)
     (happ : ∀ q d, d < b → f (q * b + d) = f q * f d)
@@ -411,10 +314,7 @@ private theorem ratio_density {R : Type*} [CommRing R] [NoZeroDivisors R] [Decid
     have he : (e * f (b - 1)) * f (b - 1) = e := by rw [mul_assoc, hsq, mul_one]
     simp only [he]
     ring
-  have hd := density_of_count_recurrence (fun n => f (n + 1) = e * f n) (b * b)
-    (b * Nat.count (fun n => f (n + 1) = e * f n) (b - 1) +
-      Nat.count (fun n => f (n + 1) = (e * f (b - 1)) * f n) (b - 1))
-    (by nlinarith) hrec
+  have hd := Nat.hasDensity_of_count_mul_eq (by nlinarith) hrec
   push_cast at hd
   simpa only [pow_two] using hd
 

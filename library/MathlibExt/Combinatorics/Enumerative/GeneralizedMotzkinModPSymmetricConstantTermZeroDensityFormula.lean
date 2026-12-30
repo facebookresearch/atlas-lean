@@ -13,7 +13,6 @@ public import MathlibExt.Data.Set.Density
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Analysis.SpecificLimits.FloorPow
 import Mathlib.Data.Nat.Count
-import Mathlib.Data.Nat.Cast.Order.Field
 import Mathlib.Algebra.BigOperators.Intervals
 import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinPrimeSymmetry
 import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinZeroDigitPrimeMinusTwo
@@ -86,47 +85,6 @@ private theorem two_state_count (p : ℕ) (hp : 1 < p)
     rw [Nat.add_mul, Nat.one_mul, Nat.count_add, hblock, ih, Nat.count_succ, Nat.add_mul]
     omega
 
-private theorem recursive_error_tendsto (B : ℕ) (hB : 1 < B) (e : ℕ → ℝ)
-    (A M : ℝ) (hM : 0 ≤ M)
-    (hstep : ∀ N, |e N| ≤ A + |e (N / B)|)
-    (hbound : ∀ N, |e N| ≤ M * N) :
-    Tendsto (fun N : ℕ => e N / N) atTop (𝓝 0) := by
-  have hBr : (0 : ℝ) < B := by exact_mod_cast (by omega : 0 < B)
-  have hiter (K N : ℕ) : |e N| ≤ A * K + M * N / (B : ℝ) ^ K := by
-    induction K generalizing N with
-    | zero => simpa using hbound N
-    | succ K ih =>
-      have hq : ((N / B : ℕ) : ℝ) ≤ (N : ℝ) / B := Nat.cast_div_le
-      have ht : M * ((N / B : ℕ) : ℝ) / (B : ℝ) ^ K ≤
-          M * (N : ℝ) / (B : ℝ) ^ (K + 1) := by
-        calc _ ≤ M * ((N : ℝ) / B) / (B : ℝ) ^ K :=
-              div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hq hM) (by positivity)
-          _ = _ := by rw [pow_succ]; field_simp
-      have hi := ih (N / B)
-      have hs := hstep N
-      push_cast
-      linarith
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  obtain ⟨K, hK⟩ : ∃ K : ℕ, M / (B : ℝ) ^ K < ε / 2 := by
-    have ht : Tendsto (fun K : ℕ => M / (B : ℝ) ^ K) atTop (𝓝 0) :=
-      by simpa only [Function.comp_def, Nat.cast_pow] using
-        (tendsto_const_div_atTop_nhds_zero_nat M).comp
-          (tendsto_pow_atTop_atTop_of_one_lt hB)
-    exact (ht.eventually (eventually_lt_nhds (by linarith : (0 : ℝ) < ε / 2))).exists
-  have ht : Tendsto (fun N : ℕ => A * K / (N : ℝ)) atTop (𝓝 0) :=
-    tendsto_const_div_atTop_nhds_zero_nat _
-  obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp
-    (ht.eventually (eventually_lt_nhds (by linarith : (0 : ℝ) < ε / 2)))
-  refine ⟨max N₀ 1, fun N hN => ?_⟩
-  have hNr : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
-  have hi := div_le_div_of_nonneg_right (hiter K N) hNr.le
-  have he : (A * K + M * N / (B : ℝ) ^ K) / N = A * K / N + M / (B : ℝ) ^ K := by
-    field_simp
-  rw [he] at hi
-  rw [Real.dist_eq, sub_zero, abs_div, abs_of_pos hNr]
-  exact hi.trans_lt (by linarith [hN₀ N (by omega)])
-
 private theorem two_state_count_limit (p : ℕ) (hp : 1 < p)
     (F G D E : ℕ → Prop) [DecidablePred F]
     [DecidablePred D] [DecidablePred E]
@@ -138,73 +96,19 @@ private theorem two_state_count_limit (p : ℕ) (hp : 1 < p)
       (𝓝 (((p : ℝ) * Nat.count D (p - 1) + Nat.count E (p - 1)) /
         ((p : ℝ) ^ 2 - 1))) := by
   classical
-  let B := p * p
-  let L := p * Nat.count D (p - 1) + Nat.count E (p - 1)
-  let δ : ℝ := (L : ℝ) / ((B : ℝ) - 1)
-  have hB : 1 < B := by dsimp [B]; nlinarith
-  have hBr : (1 : ℝ) < B := by exact_mod_cast hB
-  have hL : L ≤ B - 1 := by
-    have h₀ := Nat.count_le (p := D) (n := p - 1)
-    have h₁ := Nat.count_le (p := E) (n := p - 1)
-    have hm := Nat.mul_le_mul_left p h₀
-    have hsq : 1 ≤ p * p := by nlinarith
-    dsimp [L, B]
-    nlinarith [Nat.sub_add_cancel (by omega : 1 ≤ p), Nat.sub_add_cancel hsq]
-  have hδ0 : 0 ≤ δ := by dsimp [δ]; positivity
-  have hδ1 : δ ≤ 1 := by
-    dsimp [δ]
-    rw [div_le_one (by linarith)]
-    have hc : (L : ℝ) ≤ (B - 1 : ℕ) := by exact_mod_cast hL
-    simpa only [Nat.cast_sub (by omega : 1 ≤ B), Nat.cast_one] using hc
-  have hδ : δ * ((B : ℝ) - 1) = L := by
-    dsimp [δ]
-    exact div_mul_cancel₀ _ (by linarith)
-  have hrec (N : ℕ) : Nat.count F (N * B) = N * L + Nat.count F N := by
-    dsimp [B, L]
+  have hrec (N : ℕ) : Nat.count F (N * (p * p)) =
+      N * (p * Nat.count D (p - 1) + Nat.count E (p - 1)) + Nat.count F N := by
     rw [← Nat.mul_assoc, two_state_count p hp F G D hF hFc,
       two_state_count p hp G F E hG hGc]
     ring
-  let e (N : ℕ) : ℝ := Nat.count F N - δ * N
-  have hbound (N : ℕ) : |e N| ≤ N := by
-    have hc : (Nat.count F N : ℝ) ≤ N := by exact_mod_cast Nat.count_le (p := F) (n := N)
-    have hc0 : (0 : ℝ) ≤ Nat.count F N := Nat.cast_nonneg _
-    dsimp [e]
-    rw [abs_le]
-    constructor <;> nlinarith [Nat.cast_nonneg (α := ℝ) N]
-  have hstep (N : ℕ) : |e N| ≤ (B : ℝ) + |e (N / B)| := by
-    let R := Nat.count (fun d => F (N / B * B + d)) (N % B)
-    have hc : Nat.count F N = N / B * L + Nat.count F (N / B) + R := by
-      nth_rw 1 [← Nat.div_add_mod' N B]
-      rw [Nat.count_add, hrec]
-    have hNr : (N : ℝ) = (N / B : ℕ) * (B : ℝ) + (N % B : ℕ) := by
-      exact_mod_cast (Nat.div_add_mod' N B).symm
-    have he : e N = e (N / B) + ((R : ℝ) - δ * (N % B : ℕ)) := by
-      dsimp [e]
-      rw [hc]
-      push_cast
-      nlinarith [hδ]
-    have hR : R ≤ N % B := Nat.count_le ..
-    have hmod := Nat.mod_lt N (by omega : 0 < B)
-    have hRr : (R : ℝ) ≤ N % B := by exact_mod_cast hR
-    have hmodr : ((N % B : ℕ) : ℝ) < B := by exact_mod_cast hmod
-    have hrem : |(R : ℝ) - δ * (N % B : ℕ)| ≤ B := by
-      rw [abs_le]
-      constructor <;> nlinarith [Nat.cast_nonneg (α := ℝ) R,
-        Nat.cast_nonneg (α := ℝ) (N % B)]
-    rw [he]
-    exact (abs_add_le _ _).trans (by linarith)
-  have ht := recursive_error_tendsto B hB e B 1 (by norm_num) hstep
-    (fun N => by simpa using hbound N)
-  have hout : Tendsto (fun N : ℕ => (Nat.count F N : ℝ) / N) atTop (𝓝 δ) := by
-    have hs := ht.add_const δ
-    simp only [zero_add] at hs
-    apply hs.congr'
-    filter_upwards [eventually_ge_atTop 1] with N hN
-    have hn : (N : ℝ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
-    dsimp [e]
-    field_simp
-    ring
-  simpa only [δ, L, B, Nat.cast_mul, Nat.cast_add, pow_two] using hout
+  have hcount (N : ℕ) : ({n | F n} ∩ Set.Iio N).ncard = Nat.count F N := by
+    rw [Nat.count_eq_card_filter_range, ← Set.ncard_coe_finset]
+    congr 1
+    ext n
+    simp [and_comm]
+  have hdensity := Set.hasDensity_nat_iff.mp
+    (Nat.hasDensity_of_count_mul_eq (by nlinarith : 1 < p * p) hrec)
+  simpa only [hcount, Nat.cast_mul, Nat.cast_add, pow_two] using hdensity
 
 private theorem count_by_last_digit (F : ℕ → Prop) [DecidablePred F] (p N : ℕ) :
     Nat.count F (N * p) = ∑ r ∈ Finset.range p, Nat.count (fun u => F (u * p + r)) N := by
