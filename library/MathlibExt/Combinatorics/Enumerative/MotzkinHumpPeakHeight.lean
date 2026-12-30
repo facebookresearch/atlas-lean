@@ -764,102 +764,34 @@ private theorem mh_hump_height_facts {n : ℕ} {i j : Fin n} (hij : i.val < j.va
       motzkinPrefixHeight p (j.val + 1 + m) =
         motzkinPrefixHeight ((mhShapeEquiv hij ⟨p, hp⟩).1) i.val +
           motzkinPrefixHeight ((mhShapeEquiv hij ⟨p, hp⟩).2) m) := by
-  have ⟨hpi, hpmid, hpj⟩ := hp
   obtain ⟨hz, ho, ht⟩ := motzkinStep_values
-  have hS1 : ∀ r : ℕ, r < i.val → mhStepAt p r =
-      mhStepAt ((mhShapeEquiv hij ⟨p, hp⟩).1) r := by
-    intro r hr
-    have hrn : r < n := by have _hi := i.is_lt; omega
-    have e : p ⟨r, hrn⟩ = ((mhShapeEquiv hij ⟨p, hp⟩).1) ⟨r, hr⟩ := by
-      rw [mhShapeFst_eq]
-    unfold mhStepAt
-    rw [dite_eq_left hrn, dite_eq_left hr, e]
   have hH1 : ∀ m : ℕ, m ≤ i.val →
       motzkinPrefixHeight p m = motzkinPrefixHeight ((mhShapeEquiv hij ⟨p, hp⟩).1) m := by
-    intro m hm
-    simp only [motzkinPrefixHeight_eq_range]
-    apply Finset.sum_congr rfl
-    intro r hr
+    refine fun m hm => Finset.sum_congr rfl fun r hr => ?_
     rw [Finset.mem_range] at hr
-    exact hS1 r (by omega)
-  have hStepI : mhStepAt p i.val = 1 := by
-    have hrn : i.val < n := i.is_lt
-    have e : (⟨i.val, hrn⟩ : Fin n) = i := Fin.eta i hrn
-    unfold mhStepAt
-    rw [dite_eq_left hrn, e, hpi]
-    exact ht
-  have hH2base : motzkinPrefixHeight p (i.val + 1) =
-      motzkinPrefixHeight ((mhShapeEquiv hij ⟨p, hp⟩).1) i.val + 1 := by
-    have h1 := hH1 i.val (le_refl _)
-    have hsplit : motzkinPrefixHeight p (i.val + 1) =
-        motzkinPrefixHeight p i.val + mhStepAt p i.val := by
-      simp only [motzkinPrefixHeight_eq_range]
-      rw [Finset.sum_range_succ]
-    rw [hsplit, h1, hStepI]
+    rw [dite_eq_left (by omega : r < n), dite_eq_left (by omega : r < i.val), mhShapeFst_eq]
   have hH2 : ∀ m : ℕ, i.val < m → m ≤ j.val →
       motzkinPrefixHeight p m = motzkinPrefixHeight ((mhShapeEquiv hij ⟨p, hp⟩).1) i.val + 1 := by
-    intro m hm1 hm2
-    have htail : ∑ r ∈ Finset.range (m - (i.val + 1)),
-        mhStepAt p (i.val + 1 + r) = 0 := by
-      apply Finset.sum_eq_zero
-      intro r hr
-      rw [Finset.mem_range] at hr
-      have hr1 : i.val < i.val + 1 + r := by omega
-      have hr2 : i.val + 1 + r < j.val := by omega
-      have hrn : i.val + 1 + r < n := by have _hj := j.is_lt; omega
-      have hpr : p ⟨i.val + 1 + r, hrn⟩ = 1 := hpmid ⟨i.val + 1 + r, hrn⟩ hr1 hr2
-      unfold mhStepAt
-      rw [dite_eq_left hrn, hpr]
-      exact ho
-    have hsplit : motzkinPrefixHeight p m = motzkinPrefixHeight p (i.val + 1) +
-        ∑ r ∈ Finset.range (m - (i.val + 1)), mhStepAt p (i.val + 1 + r) := by
-      have hle : i.val + 1 ≤ m := by omega
-      have hadd := mhHeight_add (L := n) (a := i.val + 1) (b := m - (i.val + 1)) p
-      rw [Nat.add_sub_of_le hle] at hadd
-      exact hadd
-    rw [hsplit, htail, add_zero]
-    exact hH2base
-  have hStepJ : mhStepAt p j.val = -1 := by
-    have hrn : j.val < n := j.is_lt
-    have e : (⟨j.val, hrn⟩ : Fin n) = j := Fin.eta j hrn
-    unfold mhStepAt
-    rw [dite_eq_left hrn, e, hpj]
-    exact hz
-  have hH2top : motzkinPrefixHeight p (j.val + 1) =
-      motzkinPrefixHeight ((mhShapeEquiv hij ⟨p, hp⟩).1) i.val := by
-    have hj := hH2 j.val hij (le_refl _)
-    have hsplit : motzkinPrefixHeight p (j.val + 1) =
-        motzkinPrefixHeight p j.val + mhStepAt p j.val := by
-      simp only [motzkinPrefixHeight_eq_range]
-      rw [Finset.sum_range_succ]
-    rw [hsplit, hj, hStepJ]
-    ring
-  have hS3 : ∀ r : ℕ, mhStepAt p (j.val + 1 + r) =
-      mhStepAt ((mhShapeEquiv hij ⟨p, hp⟩).2) r := by
-    intro r
-    by_cases hr : r < n - 1 - j.val
-    · have hrn : j.val + 1 + r < n := by have _hj := j.is_lt; omega
-      have e : p ⟨j.val + 1 + r, hrn⟩ =
-          ((mhShapeEquiv hij ⟨p, hp⟩).2) ⟨r, hr⟩ := by
-        rw [mhShapeSnd_eq]
-      unfold mhStepAt
-      rw [dite_eq_left hrn, dite_eq_left hr, e]
-    · rw [mhStepAt_of_le _ (by omega : n ≤ j.val + 1 + r),
-        mhStepAt_of_le _ (by omega : n - 1 - j.val ≤ r)]
-  have hH3 : ∀ m : ℕ, m ≤ n - 1 - j.val →
-      motzkinPrefixHeight p (j.val + 1 + m) =
-        motzkinPrefixHeight ((mhShapeEquiv hij ⟨p, hp⟩).1) i.val +
-          motzkinPrefixHeight ((mhShapeEquiv hij ⟨p, hp⟩).2) m := by
     intro m hm
-    have hsplit : motzkinPrefixHeight p (j.val + 1 + m) = motzkinPrefixHeight p (j.val + 1) +
-        ∑ r ∈ Finset.range m, mhStepAt p (j.val + 1 + r) :=
-      mhHeight_add (L := n) (a := j.val + 1) (b := m) p
-    rw [hsplit, hH2top]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro r _
-    exact hS3 r
-  exact ⟨hH1, hH2, hH3⟩
+    induction m, hm using Nat.le_induction with
+    | base =>
+      intro _
+      have h := motzkinPrefixHeight_step p i
+      rw [hp.1, ht, hH1 i.val le_rfl] at h
+      exact sub_eq_iff_eq_add'.mp h
+    | succ m hm ih =>
+      intro hmj
+      have h := motzkinPrefixHeight_step p ⟨m, by omega⟩
+      rw [hp.2.1 ⟨m, _⟩ hm hmj, ho, sub_eq_zero] at h
+      exact h.trans (ih (by omega))
+  refine ⟨hH1, hH2, fun m hm => ?_⟩
+  have h := motzkinPrefixHeight_step p j
+  rw [hp.2.2, hz, hH2 j.val hij le_rfl] at h
+  rw [mhHeight_add, eq_add_of_sub_eq' h, add_neg_cancel_right]
+  refine congrArg _ (Finset.sum_congr rfl fun r hr => ?_)
+  rw [Finset.mem_range] at hr
+  rw [mhStepAt, dite_eq_left (by omega : j.val + 1 + r < n),
+    dite_eq_left (by omega : r < n - 1 - j.val), mhShapeSnd_eq]
 
 private theorem mh_hump_iff {n k : ℕ} {i j : Fin n} (hij : i.val < j.val)
     (p : Fin n → Fin 3) (hp : mhIsShape p i j) :
@@ -867,94 +799,40 @@ private theorem mh_hump_iff {n k : ℕ} {i j : Fin n} (hij : i.val < j.val)
       (mhPrefixGood ((mhShapeEquiv hij ⟨p, hp⟩).1) ((k : ℤ) - 1) ∧
         mhSuffixGood ((mhShapeEquiv hij ⟨p, hp⟩).2) ((k : ℤ) - 1)) := by
   obtain ⟨hH1, hH2, hH3⟩ := mh_hump_height_facts hij p hp
-  have ⟨hpi, hpmid, hpj⟩ := hp
-  have eMot : mhIsMotzkin n p ↔
-      ((∀ m : ℕ, m ≤ n → 0 ≤ motzkinPrefixHeight p m) ∧ motzkinPrefixHeight p n = 0) := by
-    unfold mhIsMotzkin IsMotzkinPrefix
-    constructor
-    · rintro ⟨h1, h2⟩
-      refine ⟨fun m hm => ?_, ?_⟩
-      · rw [← motzkinPrefixHeight_prefix_sum p hm]
-        exact h1 m hm
-      · rw [← motzkinPrefixHeight_total p]
-        exact h2
-    · rintro ⟨h1, h2⟩
-      refine ⟨fun m hm => ?_, ?_⟩
-      · rw [motzkinPrefixHeight_prefix_sum p hm]
-        exact h1 m hm
-      · rw [motzkinPrefixHeight_total p]
-        exact h2
-  have eHump : mhIsHump n k p i j ↔
-      (i.val < j.val ∧ p i = 2 ∧ p j = 0 ∧
-        (∀ r : Fin n, i.val < r.val → r.val < j.val → p r = 1) ∧
-        motzkinPrefixHeight p (i.val + 1) = (k : ℤ)) := by
+  have eMot : mhIsMotzkin n p ↔ mhPrefixGood p 0 := by
+    unfold mhIsMotzkin IsMotzkinPrefix mhPrefixGood
+    rw [motzkinPrefixHeight_total]
+    exact and_congr_left' (forall₂_congr fun m hm => by rw [motzkinPrefixHeight_prefix_sum p hm])
+  have eHump : mhIsHump n k p i j ↔ motzkinPrefixHeight p (i.val + 1) = (k : ℤ) := by
     unfold mhIsHump IsMotzkinHump
-    constructor
-    · rintro ⟨hlt, hs1, hs2, hs3, hs4⟩
-      refine ⟨hlt, ?_, ?_, ?_, ?_⟩
-      · exact (motzkinStep_eq_one_iff _).mp hs1
-      · exact (mhStep_eq_neg_one_iff _).mp hs2
-      · intro r hr1 hr2
-        exact (motzkinStep_eq_zero_iff _).mp (hs3 r hr1 hr2)
-      · rw [← motzkinPrefixHeight_inclusive_sum p i]
-        exact hs4
-    · rintro ⟨hlt, hs1, hs2, hs3, hs4⟩
-      refine ⟨hlt, ?_, ?_, ?_, ?_⟩
-      · rw [hs1]
-        obtain ⟨hz, ho, ht⟩ := motzkinStep_values
-        exact ht
-      · rw [hs2]
-        obtain ⟨hz, ho, ht⟩ := motzkinStep_values
-        exact hz
-      · intro r hr1 hr2
-        rw [hs3 r hr1 hr2]
-        obtain ⟨hz, ho, ht⟩ := motzkinStep_values
-        exact ho
-      · rw [motzkinPrefixHeight_inclusive_sum p i]
-        exact hs4
-  rw [eMot, eHump]
+    obtain ⟨hz, ho, ht⟩ := motzkinStep_values
+    rw [motzkinPrefixHeight_inclusive_sum, hp.1, hp.2.2]
+    exact ⟨fun h => h.2.2.2.2,
+      fun h => ⟨hij, ht, hz, fun r hr1 hr2 => by rw [hp.2.1 r hr1 hr2, ho], h⟩⟩
+  have hend := hH3 (n - 1 - j.val) le_rfl
+  rw [show j.val + 1 + (n - 1 - j.val) = n by omega] at hend
+  rw [eMot, eHump, hH2 (i.val + 1) (by omega) (by omega)]
   constructor
-  · rintro ⟨⟨hmcuts, hmtot⟩, _hlt, _hpi, _hpj, _hpmid, hheight⟩
-    have hα : motzkinPrefixHeight ((mhShapeEquiv hij ⟨p, hp⟩).1) i.val = (k : ℤ) - 1 := by
-      have h2 := hH2 (i.val + 1) (by omega) (by have _h := hij; omega)
-      linarith
-    refine ⟨⟨?_, hα⟩, ?_, ?_⟩
-    · intro m hm
-      rw [← hH1 m hm]
-      exact hmcuts m (by have _hi := i.is_lt; omega)
-    · intro m hm
-      have h3 := hH3 m hm
-      have hc := hmcuts (j.val + 1 + m)
-        (by have _hi := i.is_lt; have _hj := j.is_lt; omega)
-      rw [h3, hα] at hc
-      exact hc
-    · have h3 := hH3 (n - 1 - j.val) (le_refl _)
-      have hn : j.val + 1 + (n - 1 - j.val) = n := by have _hj := j.is_lt; omega
-      rw [hn, hmtot, hα] at h3
-      exact h3.symm
+  · rintro ⟨⟨hcuts, htot⟩, hheight⟩
+    have hα := eq_sub_of_add_eq hheight
+    refine ⟨⟨fun m hm => ?_, hα⟩, fun m hm => ?_, ?_⟩
+    · rw [← hH1 m hm]
+      exact hcuts m (by omega)
+    · rw [← hα, ← hH3 m hm]
+      exact hcuts _ (by omega)
+    · rw [← hα, ← hend, htot]
   · rintro ⟨⟨hαcuts, hαtot⟩, hβcuts, hβtot⟩
-    have hk0 : (0 : ℤ) ≤ (k : ℤ) := by exact_mod_cast Nat.zero_le k
-    refine ⟨⟨?_, ?_⟩, hij, hpi, hpj, hpmid, ?_⟩
-    · intro m hm
-      by_cases hmI : m ≤ i.val
-      · rw [hH1 m hmI]
-        exact hαcuts m hmI
-      · by_cases hmJ : m ≤ j.val
-        · rw [hH2 m (by omega) hmJ, hαtot]
-          linarith
-        · obtain ⟨m', rfl⟩ : ∃ m', m = j.val + 1 + m' :=
-            ⟨m - (j.val + 1), by omega⟩
-          rw [hH3 m' (by have _hj := j.is_lt; omega)]
-          rw [hαtot]
-          exact hβcuts m' (by have _hj := j.is_lt; omega)
-    · have h3 := hH3 (n - 1 - j.val) (le_refl _)
-      have hn : j.val + 1 + (n - 1 - j.val) = n := by have _hj := j.is_lt; omega
-      rw [hn] at h3
-      rw [h3, hαtot]
-      exact hβtot
-    · have h2 := hH2 (i.val + 1) (by omega) (by have _h := hij; omega)
-      rw [h2, hαtot]
-      ring
+    rw [hαtot] at hend hH2 hH3
+    refine ⟨⟨fun m hm => ?_, hend.trans hβtot⟩, by rw [hαtot, sub_add_cancel]⟩
+    rcases le_or_gt m i.val with hmI | hmI
+    · rw [hH1 m hmI]
+      exact hαcuts m hmI
+    rcases le_or_gt m j.val with hmJ | hmJ
+    · rw [hH2 m hmI hmJ, sub_add_cancel]
+      exact Int.natCast_nonneg k
+    · obtain ⟨m', rfl⟩ := Nat.exists_eq_add_of_le (Nat.succ_le_of_lt hmJ)
+      rw [hH3 m' (by omega)]
+      exact hβcuts m' (by omega)
 
 -- Fixed-position counts. ------------------------------------------------------------
 
@@ -1155,157 +1033,38 @@ private theorem mh_peak_sum_eq {n k : ℕ} (hn : 2 ≤ n) (hk : 1 ≤ k) :
         mhCount i ((k : ℤ) - 1) * mhCount (n - 1 - j) ((k : ℤ) - 1) else 0)) =
     mhCount (n - 1) (2 * (k : ℤ) - 1) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
-  have hg0 : (0 : ℤ) ≤ (k : ℤ) - 1 := by
-    have h1k : (1 : ℤ) ≤ (k : ℤ) := by exact_mod_cast hk
-    omega
-  have hgt : (k : ℤ) - 1 < 2 * (k : ℤ) - 1 := by
-    have h1k : (1 : ℤ) ≤ (k : ℤ) := by exact_mod_cast hk
-    omega
-  have hinner : ∀ i ∈ Finset.range (m + 2),
-      (∑ j ∈ Finset.range (m + 2),
-        (if j = i + 1 then
-          mhCount i ((k : ℤ) - 1) * mhCount (m + 2 - 1 - j) ((k : ℤ) - 1)
-         else 0)) =
-      (if i + 1 < m + 2 then
-        mhCount i ((k : ℤ) - 1) * mhCount (m + 2 - 1 - (i + 1)) ((k : ℤ) - 1)
-       else 0) := by
-    intro i _
-    rw [Finset.sum_ite_eq']
-    simp only [Finset.mem_range]
-  have hlast : (∑ j ∈ Finset.range (m + 2),
-      (if j = m + 1 + 1 then
-        mhCount (m + 1) ((k : ℤ) - 1) * mhCount (m + 2 - 1 - j) ((k : ℤ) - 1)
-       else 0)) = 0 := by
-    apply Finset.sum_eq_zero
-    intro j hj
-    rw [Finset.mem_range] at hj
-    rw [ite_eq_right (by omega : ¬ j = m + 1 + 1)]
-  have hmid : ∀ i ∈ Finset.range (m + 1),
-      (∑ j ∈ Finset.range (m + 2),
-        (if j = i + 1 then
-          mhCount i ((k : ℤ) - 1) * mhCount (m + 2 - 1 - j) ((k : ℤ) - 1)
-         else 0)) =
-      mhCount i ((k : ℤ) - 1) *
-        mhCount (m - i) (2 * (k : ℤ) - 1 - ((k : ℤ) - 1) - 1) := by
-    intro i hi
-    rw [Finset.mem_range] at hi
-    rw [hinner i (Finset.mem_range.mpr (by omega : i < m + 2)),
-      ite_eq_left (by omega : i + 1 < m + 2)]
-    have efac : mhCount (m + 2 - 1 - (i + 1)) ((k : ℤ) - 1) =
-        mhCount (m - i) (2 * (k : ℤ) - 1 - ((k : ℤ) - 1) - 1) := by
-      have e1 : m + 2 - 1 - (i + 1) = m - i := by omega
-      have e2 : (k : ℤ) - 1 = 2 * (k : ℤ) - 1 - ((k : ℤ) - 1) - 1 := by ring
-      rw [e1, ← e2]
-    rw [efac]
-  rw [Finset.sum_range_succ, hlast, add_zero]
-  rw [Finset.sum_congr rfl hmid]
-  exact mhCount_convolution hg0 m _ hgt
+  simp only [Finset.sum_ite_eq', Finset.mem_range]
+  rw [Finset.sum_range_succ, ite_eq_right (by omega), add_zero]
+  refine Eq.trans (Finset.sum_congr rfl fun i hi => ?_)
+    (mhCount_convolution (g := (k : ℤ) - 1) (by omega) m (2 * (k : ℤ) - 1) (by omega))
+  rw [Finset.mem_range] at hi
+  rw [ite_eq_left (by omega)]
+  congr 2 <;> omega
 
 private theorem mh_hump_sum_eq {n k : ℕ} (hn : 2 ≤ n) (hk : 1 ≤ k) :
     (∑ i ∈ Finset.range n, ∑ j ∈ Finset.range n,
       (if i < j then
         mhCount i ((k : ℤ) - 1) * mhCount (n - 1 - j) ((k : ℤ) - 1) else 0)) =
     ∑ L ∈ Finset.range n, mhCount L (2 * (k : ℤ) - 1) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
-  have hg0 : (0 : ℤ) ≤ (k : ℤ) - 1 := by
-    have h1k : (1 : ℤ) ≤ (k : ℤ) := by exact_mod_cast hk
-    omega
-  have hgt : (k : ℤ) - 1 < 2 * (k : ℤ) - 1 := by
-    have h1k : (1 : ℤ) ≤ (k : ℤ) := by exact_mod_cast hk
-    omega
-  have hgtg : 2 * (k : ℤ) - 1 - ((k : ℤ) - 1) - 1 = (k : ℤ) - 1 := by ring
-  have hinner : ∀ i ∈ Finset.range (m + 2),
-      (∑ j ∈ Finset.range (m + 2),
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  have hinner : ∀ i ∈ Finset.range (m + 1),
+      (∑ j ∈ Finset.range (m + 1),
         (if i < j then
-          mhCount i ((k : ℤ) - 1) * mhCount (m + 2 - 1 - j) ((k : ℤ) - 1)
-         else 0)) =
-      mhCount i ((k : ℤ) - 1) *
-        ∑ b ∈ Finset.range (m + 2 - (i + 1)), mhCount b ((k : ℤ) - 1) := by
-    intro i hi
-    rw [Finset.mem_range] at hi
-    have hle : i + 1 ≤ m + 2 := by omega
-    have hsplit := Finset.sum_range_add_sum_Ico
-      (fun j => if i < j then
-        mhCount i ((k : ℤ) - 1) * mhCount (m + 2 - 1 - j) ((k : ℤ) - 1) else 0) hle
-    have hzero : (∑ j ∈ Finset.range (i + 1),
-        (if i < j then
-          mhCount i ((k : ℤ) - 1) * mhCount (m + 2 - 1 - j) ((k : ℤ) - 1)
-         else 0)) = 0 := by
-      apply Finset.sum_eq_zero
-      intro j hj
-      rw [Finset.mem_range] at hj
-      rw [ite_eq_right (by omega : ¬ i < j)]
-    have hIco : (∑ j ∈ Finset.Ico (i + 1) (m + 2),
-        (if i < j then
-          mhCount i ((k : ℤ) - 1) * mhCount (m + 2 - 1 - j) ((k : ℤ) - 1)
-         else 0)) =
-        mhCount i ((k : ℤ) - 1) *
-          ∑ b ∈ Finset.range (m + 2 - (i + 1)), mhCount b ((k : ℤ) - 1) := by
-      rw [Finset.sum_Ico_eq_sum_range]
-      change (∑ r ∈ Finset.range (m + 2 - (i + 1)),
-        (if i < i + 1 + r then
-          mhCount i ((k : ℤ) - 1) * mhCount (m + 2 - 1 - (i + 1 + r)) ((k : ℤ) - 1)
-         else 0)) = _
-      have hterm : ∀ r ∈ Finset.range (m + 2 - (i + 1)),
-          (if i < i + 1 + r then
-            mhCount i ((k : ℤ) - 1) * mhCount (m + 2 - 1 - (i + 1 + r)) ((k : ℤ) - 1)
-           else 0) =
-          mhCount i ((k : ℤ) - 1) *
-            mhCount (m + 2 - (i + 1) - 1 - r) ((k : ℤ) - 1) := by
-        intro r _
-        rw [ite_eq_left (by omega : i < i + 1 + r)]
-        have eidx : m + 2 - 1 - (i + 1 + r) = m + 2 - (i + 1) - 1 - r := by omega
-        rw [eidx]
-      have hrefl := Finset.sum_range_reflect
-        (fun b => mhCount b ((k : ℤ) - 1)) (m + 2 - (i + 1))
-      rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum, hrefl]
-    rw [← hsplit, hzero, zero_add]
-    exact hIco
-  rw [Finset.sum_congr rfl hinner]
-  have hlast : mhCount (m + 1) ((k : ℤ) - 1) *
-      ∑ b ∈ Finset.range (m + 2 - (m + 1 + 1)), mhCount b ((k : ℤ) - 1) = 0 := by
-    have hempty : m + 2 - (m + 1 + 1) = 0 := by omega
-    rw [hempty, Finset.sum_range_zero, mul_zero]
-  rw [Finset.sum_range_succ, hlast, add_zero]
-  have hmul : ∀ i ∈ Finset.range (m + 1),
-      mhCount i ((k : ℤ) - 1) *
-          ∑ b ∈ Finset.range (m + 2 - (i + 1)), mhCount b ((k : ℤ) - 1) =
-        ∑ b ∈ Finset.range (m + 1 - i),
-          mhCount i ((k : ℤ) - 1) * mhCount b ((k : ℤ) - 1) := by
-    intro i hi
-    rw [Finset.mem_range] at hi
-    have he : m + 2 - (i + 1) = m + 1 - i := by omega
-    rw [he, Finset.mul_sum]
-  rw [Finset.sum_congr rfl hmul]
-  have hdiag' : (∑ i ∈ Finset.range (m + 1), ∑ b ∈ Finset.range (m + 1 - i),
-        mhCount i ((k : ℤ) - 1) * mhCount b ((k : ℤ) - 1)) =
-      ∑ s ∈ Finset.range (m + 1), ∑ a ∈ Finset.range (s + 1),
-        mhCount a ((k : ℤ) - 1) * mhCount (s - a) ((k : ℤ) - 1) :=
-    (Finset.sum_range_diag_flip (m + 1)
-      (fun a b => mhCount a ((k : ℤ) - 1) * mhCount b ((k : ℤ) - 1))).symm
-  rw [hdiag']
-  have hconv : ∀ s ∈ Finset.range (m + 1),
-      (∑ a ∈ Finset.range (s + 1),
-        mhCount a ((k : ℤ) - 1) * mhCount (s - a) ((k : ℤ) - 1)) =
-      mhCount (s + 1) (2 * (k : ℤ) - 1) := by
-    intro s _
-    have h := mhCount_convolution hg0 s (2 * (k : ℤ) - 1) hgt
-    rwa [hgtg] at h
-  rw [Finset.sum_congr rfl hconv]
-  have ht0 : mhCount 0 (2 * (k : ℤ) - 1) = 0 := by
-    have h1k : (1 : ℤ) ≤ (k : ℤ) := by exact_mod_cast hk
-    rw [mhCount_zero, ite_eq_right (by omega)]
-  have hfin : (∑ s ∈ Finset.range (m + 1), mhCount (s + 1) (2 * (k : ℤ) - 1)) =
-      ∑ L ∈ Finset.range (m + 2), mhCount L (2 * (k : ℤ) - 1) := by
-    have hshift : (∑ L ∈ Finset.range (m + 1 + 1), mhCount L (2 * (k : ℤ) - 1)) =
-        (∑ s ∈ Finset.range (m + 1), mhCount (s + 1) (2 * (k : ℤ) - 1)) +
-          mhCount 0 (2 * (k : ℤ) - 1) :=
-      Finset.sum_range_succ' _ _
-    rw [ht0, add_zero] at hshift
-    have heq : m + 1 + 1 = m + 2 := by omega
-    rw [heq] at hshift
-    exact hshift.symm
-  exact hfin
+          mhCount i ((k : ℤ) - 1) * mhCount (m + 1 - 1 - j) ((k : ℤ) - 1) else 0)) =
+      ∑ b ∈ Finset.range (m - i), mhCount i ((k : ℤ) - 1) * mhCount b ((k : ℤ) - 1) := by
+    intro i _
+    rw [← Finset.sum_range_reflect, ← Finset.sum_filter]
+    refine Finset.sum_congr (by ext b; simp only [Finset.mem_filter, Finset.mem_range]; omega)
+      fun b hb => ?_
+    rw [Finset.mem_range] at hb
+    rw [show m + 1 - 1 - (m + 1 - 1 - b) = b by omega]
+  rw [Finset.sum_congr rfl hinner, Finset.sum_range_succ, Nat.sub_self, Finset.sum_range_zero,
+    add_zero, ← Finset.sum_range_diag_flip m
+      (fun a b => mhCount a ((k : ℤ) - 1) * mhCount b ((k : ℤ) - 1)),
+    Finset.sum_range_succ', mhCount_zero, ite_eq_right (by omega), add_zero]
+  refine Finset.sum_congr rfl fun s _ => ?_
+  rw [← mhCount_convolution (g := (k : ℤ) - 1) (by omega) s (2 * (k : ℤ) - 1) (by omega),
+    show 2 * (k : ℤ) - 1 - ((k : ℤ) - 1) - 1 = (k : ℤ) - 1 by ring]
 
 private theorem mhCount_eq_sum_choose_mul_dyck (L : ℕ) (h : ℤ) :
     mhCount L h =
@@ -1348,103 +1107,36 @@ private theorem mhDyckCount_eq_zero_of {d : ℕ} {h : ℤ} (hne : mhDyckCount d 
       · obtain ⟨_, b2, b3⟩ := ih h1
         exact ⟨hneg, by omega, by omega⟩
 
-private theorem mhDyckCount_eq_choose_sub_aux (s : ℕ) : ∀ u v : ℕ,
-    u + v = s → v ≤ u + 1 →
-    ((mhDyckCount (u + v) ((u : ℤ) - (v : ℤ)) : ℕ) : ℤ) =
-      (Nat.choose (u + v) u : ℤ) - (Nat.choose (u + v) (u + 1) : ℤ) := by
-  induction s with
-  | zero =>
-    intro u v huv _
-    have huv0 : u = 0 ∧ v = 0 := by omega
-    obtain ⟨rfl, rfl⟩ := huv0
-    simp [mhDyckCount_zero]
-  | succ s ih =>
-    intro u v huv hle
-    by_cases hv : v = u + 1
-    · have hD : mhDyckCount (u + v) ((u : ℤ) - (v : ℤ)) = 0 := by
-        apply mhDyckCount_of_neg
-        have hvu : (v : ℤ) = (u : ℤ) + 1 := by exact_mod_cast hv
-        omega
-      rw [hD, Nat.cast_zero]
-      have euv : u + v = 2 * u + 1 := by omega
-      rw [euv, Nat.choose_symm_half u, sub_self]
-    · by_cases hv0 : v = 0
-      · subst hv0
-        obtain ⟨w, rfl⟩ : ∃ w, u = w + 1 := ⟨u - 1, by omega⟩
-        have hside : (0 : ℕ) ≤ w + 1 := Nat.zero_le _
-        have ih1 := ih w 0 (by omega : w + 0 = s) hside
-        rw [Nat.add_zero, Nat.choose_self,
-          Nat.choose_eq_zero_of_lt (Nat.lt_succ_self w),
-          Nat.cast_one, Nat.cast_zero, sub_zero] at ih1
-        have hD1 : mhDyckCount w ((w : ℤ) - ((0 : ℕ) : ℤ)) = 1 := by
-          have h2 : ((mhDyckCount w ((w : ℤ) - ((0 : ℕ) : ℤ)) : ℕ) : ℤ) =
-              ((1 : ℕ) : ℤ) := by
-            rw [Nat.cast_one]
-            exact ih1
-          exact Nat.cast_inj.mp h2
-        have hnn : (0 : ℤ) ≤ ((w + 1 : ℕ) : ℤ) - ((0 : ℕ) : ℤ) := by
-          have h0 : (0 : ℤ) ≤ (((0 : ℕ)) : ℤ) := Nat.cast_nonneg 0
-          have h1 : ((((0 : ℕ))) : ℤ) ≤ (((w + 1 : ℕ)) : ℤ) := by
-            exact_mod_cast Nat.zero_le _
-          omega
-        have hexp := mhDyckCount_succ_of_nonneg (d := w)
-          (h := ((w + 1 : ℕ) : ℤ) - ((0 : ℕ) : ℤ)) hnn
-        have e1 : ((w + 1 : ℕ) : ℤ) - ((0 : ℕ) : ℤ) - 1 =
-            (w : ℤ) - ((0 : ℕ) : ℤ) := by push_cast; ring
-        have e2v : mhDyckCount w (((w + 1 : ℕ) : ℤ) - ((0 : ℕ) : ℤ) + 1) = 0 := by
-          by_contra hc
-          obtain ⟨_, c2, _⟩ := mhDyckCount_eq_zero_of hc
-          have g1 : ((w + 1 : ℕ) : ℤ) = (w : ℤ) + 1 := by push_cast; ring
-          omega
-        have eRHS : (Nat.choose (w + 1 + 0) (w + 1) : ℤ) -
-            (Nat.choose (w + 1 + 0) (w + 1 + 1) : ℤ) = 1 := by
-          have eb : Nat.choose (w + 1 + 0) (w + 1 + 1) = 0 :=
-            Nat.choose_eq_zero_of_lt (by omega)
-          have ea : w + 1 + 0 = w + 1 := by omega
-          rw [eb, ea, Nat.choose_self, Nat.cast_one, Nat.cast_zero, sub_zero]
-        rw [eRHS]
-        have eLHS : w + 1 + 0 = w + 1 := by omega
-        rw [eLHS, hexp, e1, e2v, hD1, Nat.cast_add, Nat.cast_one, Nat.cast_zero,
-          add_zero]
-      · have hv1 : 1 ≤ v := by omega
-        have hvu : v ≤ u := by omega
-        have hu1 : 1 ≤ u := by omega
-        obtain ⟨w, rfl⟩ : ∃ w, u = w + 1 := ⟨u - 1, by omega⟩
-        have hA : w + 1 + v = (w + v) + 1 := by omega
-        have hnn : (0 : ℤ) ≤ ((w + 1 : ℕ) : ℤ) - ((v : ℕ) : ℤ) := by
-          have hle' : ((v : ℕ) : ℤ) ≤ (((w + 1 : ℕ)) : ℤ) := by
-            exact_mod_cast (by omega : v ≤ w + 1)
-          have h0 : (0 : ℤ) ≤ ((v : ℕ) : ℤ) := Nat.cast_nonneg v
-          omega
-        have hexp := mhDyckCount_succ_of_nonneg (d := w + v)
-          (h := ((w + 1 : ℕ) : ℤ) - ((v : ℕ) : ℤ)) hnn
-        have ih1 := ih w v (by omega : w + v = s) (by omega : v ≤ w + 1)
-        have ih2 := ih (w + 1) (v - 1) (by omega : w + 1 + (v - 1) = s)
-          (by omega : v - 1 ≤ w + 1 + 1)
-        have eL : w + 1 + (v - 1) = w + v := by omega
-        have eH1 : ((w + 1 : ℕ) : ℤ) - ((v : ℕ) : ℤ) - 1 =
-            (w : ℤ) - ((v : ℕ) : ℤ) := by push_cast; ring
-        have eH : ((w + 1 : ℕ) : ℤ) - (((v - 1 : ℕ)) : ℤ) =
-            ((w + 1 : ℕ) : ℤ) - ((v : ℕ) : ℤ) + 1 := by
-          rw [Nat.cast_sub hv1]
-          push_cast
-          ring
-        rw [eL, eH] at ih2
-        rw [hA, hexp, eH1, Nat.cast_add, ih1, ih2]
-        have c1 : Nat.choose (w + v + 1) (w + 1) =
-            Nat.choose (w + v) w + Nat.choose (w + v) (w + 1) :=
-          Nat.choose_succ_succ' _ _
-        have c2 : Nat.choose (w + v + 1) (w + 1 + 1) =
-            Nat.choose (w + v) (w + 1) + Nat.choose (w + v) (w + 1 + 1) :=
-          Nat.choose_succ_succ' _ _
-        rw [c1, c2]
-        simp only [Nat.cast_add]
-        ring
-
 private theorem mhDyckCount_eq_choose_sub (u v : ℕ) (hle : v ≤ u + 1) :
     ((mhDyckCount (u + v) ((u : ℤ) - (v : ℤ)) : ℕ) : ℤ) =
-      (Nat.choose (u + v) u : ℤ) - (Nat.choose (u + v) (u + 1) : ℤ) :=
-  mhDyckCount_eq_choose_sub_aux (u + v) u v rfl hle
+      (Nat.choose (u + v) u : ℤ) - (Nat.choose (u + v) (u + 1) : ℤ) := by
+  induction u generalizing v with
+  | zero => interval_cases v <;> simp [mhDyckCount]
+  | succ u ihu =>
+    induction v with
+    | zero =>
+      have h0 : mhDyckCount u ((u : ℤ) + 1 + 1) = 0 := by
+        by_contra hc
+        have := (mhDyckCount_eq_zero_of hc).2.1
+        omega
+      have h1 := ihu 0 (Nat.zero_le _)
+      simp only [add_zero, Nat.cast_zero, sub_zero, Nat.choose_self, Nat.choose_succ_self] at h1 ⊢
+      rw [mhDyckCount_succ_of_nonneg (by positivity), Nat.cast_succ, add_sub_cancel_right, h0,
+        add_zero, h1]
+    | succ v ihv =>
+      rcases hle.eq_or_lt with hv | hv
+      · obtain rfl : v = u + 1 := by omega
+        rw [mhDyckCount_of_neg (by omega), show u + 1 + (u + 1 + 1) = 2 * (u + 1) + 1 by omega,
+          Nat.choose_symm_half, sub_self, Nat.cast_zero]
+      · have h1 := ihu (v + 1) (by omega)
+        have h2 := ihv (by omega)
+        rw [show u + 1 + (v + 1) = u + (v + 1) + 1 by omega,
+          mhDyckCount_succ_of_nonneg (by omega), Nat.choose_succ_succ', Nat.choose_succ_succ',
+          show ((u + 1 : ℕ) : ℤ) - ((v + 1 : ℕ) : ℤ) - 1 = (u : ℤ) - ((v + 1 : ℕ) : ℤ) by omega,
+          show ((u + 1 : ℕ) : ℤ) - ((v + 1 : ℕ) : ℤ) + 1 = ((u + 1 : ℕ) : ℤ) - (v : ℤ) by omega]
+        rw [show u + 1 + v = u + (v + 1) by omega] at h2
+        push_cast at h1 h2 ⊢
+        linarith
 
 private theorem mh_sum_mhCount_eq_sum_choose (n : ℕ) (h : ℤ) (hne : h ≠ 0) :
     (∑ L ∈ Finset.range n, mhCount L h) =
@@ -1463,69 +1155,25 @@ private theorem mhDyckCount_odd_eq_wanted_term (n j k : ℕ) (hk : 1 ≤ k) :
           (Nat.choose (n - j - 1) ((n - j) / 2 + k - 1) : ℚ)
        else 0) := by
   by_cases hcond : j + 2 * k ≤ n ∧ j % 2 = n % 2
-  · rw [ite_eq_left hcond]
-    obtain ⟨hjn, hpar⟩ := hcond
-    set m := (n - j) / 2 with hm
-    have hjn2 : j ≤ n := by omega
-    have hmod : (n - j) % 2 = 0 := by omega
-    have h2m : n - j = 2 * m := by omega
-    have hkm : k ≤ m := by omega
-    have hside : m - k ≤ (m + k - 1) + 1 := by omega
-    have hN12 := mhDyckCount_eq_choose_sub (m + k - 1) (m - k) hside
-    have hlen : m + k - 1 + (m - k) = n - 1 - j := by omega
-    have hheight : ((m + k - 1 : ℕ) : ℤ) - ((m - k : ℕ) : ℤ) =
-        2 * (k : ℤ) - 1 := by
-      have c1 : ((m + k - 1 : ℕ) : ℤ) = (m : ℤ) + (k : ℤ) - 1 := by
-        have e : m + k - 1 = (m + k) - 1 := by omega
-        rw [e, Nat.cast_sub (by omega : 1 ≤ m + k)]
-        push_cast
-        ring
-      have c2 : ((m - k : ℕ) : ℤ) = (m : ℤ) - (k : ℤ) := Nat.cast_sub hkm
-      rw [c1, c2]
-      ring
-    have eMk : (m + k - 1) + 1 = m + k := by omega
-    rw [hlen, hheight, eMk] at hN12
-    have hC0 : n - j - 1 = n - 1 - j := by omega
-    rw [hC0]
-    have hDq : ((mhDyckCount (n - 1 - j) (2 * (k : ℤ) - 1) : ℕ) : ℚ) =
-        (Nat.choose (n - 1 - j) (m + k - 1) : ℚ) -
-          (Nat.choose (n - 1 - j) (m + k) : ℚ) := by
-      exact_mod_cast hN12
-    rw [hDq]
-    have hcs := Nat.choose_succ_right_eq (n - 1 - j) (m + k - 1)
-    have eMm : (n - 1 - j) - (m + k - 1) = m - k := by omega
-    rw [eMk, eMm] at hcs
-    have hC : (Nat.choose (n - 1 - j) (m + k) : ℚ) * ((m : ℚ) + (k : ℚ)) =
-        (Nat.choose (n - 1 - j) (m + k - 1) : ℚ) * ((m : ℚ) - (k : ℚ)) := by
-      have hcsQ : (((Nat.choose (n - 1 - j) (m + k) * (m + k) : ℕ)) : ℚ) =
-          (((Nat.choose (n - 1 - j) (m + k - 1) * (m - k) : ℕ)) : ℚ) := by
-        exact_mod_cast hcs
-      rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_add m k, Nat.cast_sub hkm] at hcsQ
-      exact hcsQ
-    have hden : ((n - j + 2 * k : ℕ) : ℚ) = 2 * ((m : ℚ) + (k : ℚ)) := by
-      have e : n - j + 2 * k = 2 * (m + k) := by omega
-      have c : (((2 * (m + k) : ℕ)) : ℚ) = 2 * ((m : ℚ) + (k : ℚ)) := by
-        rw [Nat.cast_mul, Nat.cast_add, Nat.cast_ofNat]
-      rw [e]
-      exact c
-    have hne : 2 * ((m : ℚ) + (k : ℚ)) ≠ 0 := by
-      have hpos : (0 : ℚ) < (m : ℚ) + (k : ℚ) := by
-        have hk1 : (0 : ℚ) < (k : ℚ) := by exact_mod_cast hk
-        have hm0 : (0 : ℚ) ≤ (m : ℚ) := by exact_mod_cast Nat.zero_le m
-        linarith
-      exact mul_ne_zero (by norm_num) (ne_of_gt hpos)
-    have h4k : (((4 * k : ℕ)) : ℚ) = 4 * (k : ℚ) := by
-      rw [Nat.cast_mul, Nat.cast_ofNat]
-    rw [hden, h4k, div_mul_eq_mul_div, eq_div_iff hne]
-    linear_combination (-2) * hC
+  · obtain ⟨t, rfl⟩ : ∃ t, n = j + 2 * (k + t) := ⟨(n - j) / 2 - k, by omega⟩
+    obtain ⟨a, ha⟩ : ∃ a, a + 1 = 2 * k + t := ⟨2 * k + t - 1, by omega⟩
+    have hD := mhDyckCount_eq_choose_sub a t (by omega)
+    have hC := Nat.choose_succ_right_eq (a + t) a
+    rw [Nat.add_sub_cancel_left] at hC
+    rw [ite_eq_left hcond, show j + 2 * (k + t) - 1 - j = a + t by omega,
+      show j + 2 * (k + t) - j - 1 = a + t by omega,
+      show (j + 2 * (k + t) - j) / 2 + k - 1 = a by omega,
+      show j + 2 * (k + t) - j + 2 * k = 2 * (a + 1) by omega,
+      show 2 * (k : ℤ) - 1 = (a : ℤ) - (t : ℤ) by omega, div_mul_eq_mul_div,
+      eq_div_iff (by positivity)]
+    qify at hD hC ha
+    rw [hD]
+    push_cast
+    linear_combination (-2) * hC + 2 * ((a + t).choose a : ℚ) * ha
   · rw [ite_eq_right hcond, Nat.cast_eq_zero]
     by_contra hc
     obtain ⟨_, c2, c3⟩ := mhDyckCount_eq_zero_of hc
-    have hk1 : (1 : ℤ) ≤ (k : ℤ) := by exact_mod_cast hk
-    by_cases hj2 : j + 2 * k ≤ n
-    · have hpar : j % 2 ≠ n % 2 := fun he => hcond ⟨hj2, he⟩
-      omega
-    · omega
+    exact hcond (by omega)
 
 /--
 **Humps and peaks at a given height in Motzkin paths.** Let $n \ge 2$ and $k \ge 1$. A Motzkin
@@ -1595,38 +1243,24 @@ public theorem motzkin_hump_peak_height_distribution
       mhIsMotzkin n q.1 ∧ mhIsHump n k q.1 q.2.1 q.2.2} : ℕ)) : ℚ) = _ ∧
     (((Nat.card {q : (Fin n → Fin 3) × Fin n × Fin n //
       mhIsMotzkin n q.1 ∧ mhIsPeak n k q.1 q.2.1 q.2.2} : ℕ)) : ℚ) = _
-  rw [mh_card_humps_eq_sum, mh_card_peaks_eq_sum, mh_hump_sum_eq hn hk,
-    mh_peak_sum_eq hn hk]
-  have ht0 : (2 * (k : ℤ) - 1) ≠ 0 := by
-    have h1k : (1 : ℤ) ≤ (k : ℤ) := by exact_mod_cast hk
-    omega
-  rw [mh_sum_mhCount_eq_sum_choose n _ ht0]
-  constructor
-  · rw [Nat.cast_sum]
-    apply Finset.sum_congr rfl
-    intro j _
+  have hterms (N : ℕ) : ((∑ j ∈ Finset.range (n + 1),
+        Nat.choose N j * mhDyckCount (n - 1 - j) (2 * (k : ℤ) - 1) : ℕ) : ℚ) =
+      ∑ j ∈ Finset.range (n + 1),
+        if j + 2 * k ≤ n ∧ j % 2 = n % 2 then
+          (((4 * k : ℕ) : ℚ) / ((n - j + 2 * k : ℕ) : ℚ)) * (Nat.choose N j : ℚ) *
+            (Nat.choose (n - j - 1) ((n - j) / 2 + k - 1) : ℚ)
+        else 0 := by
+    rw [Nat.cast_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
     rw [Nat.cast_mul, mhDyckCount_odd_eq_wanted_term n j k hk]
-    split_ifs with hc
-    · ring
-    · exact mul_zero _
-  · have hP := mhCount_eq_sum_choose_mul_dyck (n - 1) (2 * (k : ℤ) - 1)
-    have hn1 : n - 1 + 1 = n := by omega
-    rw [hn1] at hP
-    have hextra : Nat.choose (n - 1) n *
-        mhDyckCount (n - 1 - n) (2 * (k : ℤ) - 1) = 0 := by
-      rw [Nat.choose_eq_zero_of_lt (by omega), zero_mul]
-    have hP2 : (∑ j ∈ Finset.range n,
-          Nat.choose (n - 1) j * mhDyckCount (n - 1 - j) (2 * (k : ℤ) - 1)) =
-        ∑ j ∈ Finset.range (n + 1),
-          Nat.choose (n - 1) j * mhDyckCount (n - 1 - j) (2 * (k : ℤ) - 1) := by
-      rw [Finset.sum_range_succ, hextra, add_zero]
-    rw [hP, hP2, Nat.cast_sum]
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [Nat.cast_mul, mhDyckCount_odd_eq_wanted_term n j k hk]
-    split_ifs with hc
-    · ring
-    · exact mul_zero _
+    split_ifs <;> ring
+  have hpeaks : mhCount (n - 1) (2 * (k : ℤ) - 1) = ∑ j ∈ Finset.range (n + 1),
+      Nat.choose (n - 1) j * mhDyckCount (n - 1 - j) (2 * (k : ℤ) - 1) := by
+    rw [mhCount_eq_sum_choose_mul_dyck, Nat.sub_add_cancel (by omega), Finset.sum_range_succ _ n,
+      Nat.choose_eq_zero_of_lt (by omega), zero_mul, add_zero]
+  rw [mh_card_humps_eq_sum, mh_card_peaks_eq_sum, mh_hump_sum_eq hn hk, mh_peak_sum_eq hn hk,
+    mh_sum_mhCount_eq_sum_choose n _ (by omega), hpeaks]
+  exact ⟨hterms n, hterms (n - 1)⟩
 
 namespace sytHookCount_add_eq_humpCount_sub
 
