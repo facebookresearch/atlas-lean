@@ -33,7 +33,7 @@ $$
 - [Bicategory](../../bicategories-and-two-cells.md)
 - [Pseudofunctor](../../pseudofunctors-transformations.md)
 - [Adjoint equivalence in a bicategory](../../bicategorical-prerequisites/adjoint-equivalences.md)
-- [Tricategories and the boundary of strictification](../../tricategories-gray-boundary.md)
+- [Algebraic tricategories](../../tricategories/algebraic-tricategories.md)
 
 ## References
 

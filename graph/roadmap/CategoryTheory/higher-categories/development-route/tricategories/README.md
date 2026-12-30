@@ -2,19 +2,42 @@
 
 Develop algebraic tricategories with objects, one-, two- and three-cells. Retain full hom bicategories, pseudofunctorial composition, arbitrary weak unit pseudofunctors, associator/unitor adjoint equivalences and all coherence modifications and their naturalities. Construct the higher morphism levels and their composition, free and Gray presentations, Yoneda comparisons and unconditional Gray strictification. Every tricategory is triequivalent to a Gray-category, while some tricategories are not triequivalent to any strict three-category.
 
-## Depends on
+## Bicategorical inputs
 
-- [Biequivalence and bicategory strictification](biequivalence-strictification.md)
-- [Bicategory](bicategories-and-two-cells.md)
-- [Pseudofunctor](pseudofunctors-transformations.md)
-- [Strict omega-categories and strict n-categories](strict-higher-categories-and-groupoids/strict-omega-categories.md)
-- [Adjunction in a bicategory](bicategorical-prerequisites/adjunctions.md)
-- [Adjoint equivalence in a bicategory](bicategorical-prerequisites/adjoint-equivalences.md)
-- [Strong transformation between pseudofunctors](bicategorical-prerequisites/transformations/strong-between-pseudo.md)
-- [Modifications of strong transformations between pseudofunctors](bicategorical-prerequisites/transformations/modifications-pseudo-strong.md)
-- [Bicategory of pseudofunctors and strong transformations](bicategorical-prerequisites/transformations/pseudo-bicategory.md)
+- [Products of bicategories: definition](../../products-of-bicategories/statement.md)
+- [Strictly unitary pseudofunctors](../../strictly-unitary-pseudofunctors/statement.md)
+- [Strict pseudofunctors: definition](../../strict-pseudofunctors/statement.md)
+- [Categories enriched in a monoidal category: definition](../../../enriched-categories/categories-enriched-in-a-monoidal-category/statement.md)
 
-## Expansion
+## Weak structure and maps
+
+- [Algebraic tricategories](algebraic-tricategories.md)
+- [Trihomomorphisms with weak unit comparisons](trihomomorphisms.md)
+- [Triequivalence of tricategories](triequivalence.md)
+- [Tritransformations, trimodifications and perturbations](higher-cells.md)
+- [Identities and composition of trihomomorphisms](composition.md)
+- [The tricategory of bicategories](bicat.md)
+
+## Gray structure and comparison
+
+- [Cubical functors of two variables](cubical-functors.md)
+- [Cubical tricategory](cubical-tricategory.md)
+- [Gray tensor product and the universal cubical functor](gray-tensor.md)
+- [Gray-categories and their underlying tricategories](gray-categories.md)
+- [The Gray comparison for the tricategory of bicategories](bicat-comparison.md)
+- [Cubical replacement of a tricategory](cubical-replacement.md)
+- [The cubical Yoneda embedding](cubical-yoneda.md)
+
+## Free constructions and the strictification boundary
+
+- [Free tricategories and free Gray-categories](free-constructions.md)
+- [Coherence of admissible three-cell diagrams](admissible-coherence.md)
+- [Strictification to a Gray-category](gray-strictification.md)
+- [Failure of strict three-category replacement](strict-obstruction.md)
+
+## Construction goals
+
+The following finer targets distinguish the choices of witnesses, comparisons and examples sought in each construction. The endpoint statements alone do not specify these choices.
 
 ### Algebraic foundations and direct duality
 
@@ -117,11 +140,11 @@ Develop algebraic tricategories with objects, one-, two- and three-cells. Retain
 
 ## Monoidal and rotation-action interfaces
 
-- [Minimal Γ-operations for object duality](complete-segal-semantics/gamma-object-duality.md).
-- [Recursive full dualizability on actual cells](complete-segal-semantics/recursive-full-dualizability.md).
-- [Strong symmetric monoidal functors of complete Segal models](complete-segal-semantics/gamma-strong-functors.md).
-- [Higher symmetric monoidal transformations with fixed boundaries](complete-segal-semantics/gamma-higher-transformations.md).
-- [Serre automorphisms, categorical actions and fixed points](complete-segal-semantics/serre-actions-fixed-points.md).
+- [Minimal Γ-operations for object duality](../complete-segal-semantics/gamma-object-duality.md).
+- [Recursive full dualizability on actual cells](../complete-segal-semantics/recursive-full-dualizability.md).
+- [Strong symmetric monoidal functors of complete Segal models](../complete-segal-semantics/gamma-strong-functors.md).
+- [Higher symmetric monoidal transformations with fixed boundaries](../complete-segal-semantics/gamma-higher-transformations.md).
+- [Serre automorphisms, categorical actions and fixed points](../complete-segal-semantics/serre-actions-fixed-points.md).
 
 ## References
 

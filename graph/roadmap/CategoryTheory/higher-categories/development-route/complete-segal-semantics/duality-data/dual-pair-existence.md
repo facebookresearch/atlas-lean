@@ -9,7 +9,7 @@ Let $M$ be a monoidal bicategory in a fixed universe. Write $h(M)$ for the homot
 
 - [Category](../../../../categories-and-functors/category.md)
 - [Bicategory](../../bicategories-and-two-cells.md)
-- [Tricategories and the boundary of strictification](../../tricategories-gray-boundary.md)
+- [Algebraic tricategories](../../tricategories/algebraic-tricategories.md)
 - [Exact pairing in a monoidal category](../../../../monoidal-categories/additive-rigid-and-fusion-categories/exact-pairings-of-objects/statement.md)
 - [Dual pairs in a monoidal bicategory](bicategorical-dual-pair.md)
 

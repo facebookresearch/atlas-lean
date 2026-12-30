@@ -19,7 +19,9 @@ The all-dimensional O(n)-action and tangential classification below are conditio
 - [Modifications of strong transformations between pseudofunctors](../bicategorical-prerequisites/transformations/modifications-pseudo-strong.md)
 - [Bicategory of pseudofunctors and strong transformations](../bicategorical-prerequisites/transformations/pseudo-bicategory.md)
 - [The terminal bicategory](../../constructions-of-bicategories/the-terminal-bicategory-and-canonical-point-pseu/carrier.md)
-- [Tricategories and the boundary of strictification](../tricategories-gray-boundary.md)
+- [The tricategory of bicategories](../tricategories/bicat.md)
+- [Trihomomorphisms with weak unit comparisons](../tricategories/trihomomorphisms.md)
+- [Tritransformations, trimodifications and perturbations](../tricategories/higher-cells.md)
 
 ## Proof depends on
 
