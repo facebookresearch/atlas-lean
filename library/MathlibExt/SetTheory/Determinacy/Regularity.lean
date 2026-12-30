@@ -11,7 +11,7 @@ module
 public import MathlibExt.SetTheory.Determinacy.GaleStewart
 public import Mathlib.MeasureTheory.Measure.NullMeasurable
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-import MathlibExt.MeasureTheory.Constructions.Polish.UniversallyMeasurable
+import Mathlib.MeasureTheory.Constructions.Polish.Basic
 import Mathlib.MeasureTheory.Measure.Prod
 import Mathlib.MeasureTheory.Measure.Regular
 
@@ -207,6 +207,50 @@ private lemma follows_borel (j : ℕ) (σ : List ℕ → ℕ) :
     (cell_open p).measurableSet.compl.union (measurableSet_eq_fun (measurable_pi_apply p.length)
       measurable_const)
 
+/-- An analytic set `A` in Baire space of nonzero outer measure for a finite measure `μ` contains a
+measurable set of nonzero measure. Adapted from the proof of
+`MeasureTheory.AnalyticSet.exists_lt_isCompact` in
+`MathlibExt.MeasureTheory.Constructions.Polish.UniversallyMeasurable`. -/
+private lemma analytic_inner (μ : Measure Space) [IsFiniteMeasure μ] {A : Set Space}
+    (hA : AnalyticSet A) (h0 : μ A ≠ 0) : ∃ B ⊆ A, MeasurableSet B ∧ μ B ≠ 0 := by
+  obtain ⟨Z, _, _, q, hq, rfl⟩ := analyticSet_iff_exists_polishSpace_range.mp hA
+  have : Nonempty Z := range_nonempty_iff_nonempty.mp (nonempty_of_measure_ne_zero h0)
+  obtain ⟨p, hp, hpZ⟩ := PolishSpace.exists_nat_nat_continuous_surjective Z
+  have hg := hq.comp hp
+  rw [← hpZ.range_comp q] at h0 ⊢
+  generalize q ∘ p = g at *
+  obtain ⟨t, ht0, ht⟩ := exists_between (pos_iff_ne_zero.mpr h0)
+  -- Bound the coordinates one at a time, keeping the outer measure of the image above `t`.
+  have step (k : ℕ) (S : {S : Set Space // t < μ (g '' S)}) :
+      ∃ n, t < μ (g '' (S.1 ∩ {x | x k ≤ n})) := by
+    have hm : Monotone fun n => g '' (S.1 ∩ {x | x k ≤ n}) := fun m n hmn =>
+      image_mono (inter_subset_inter_right _ fun x hx => le_trans hx hmn)
+    rw [← lt_iSup_iff, ← hm.measure_iUnion, ← image_iUnion, ← inter_iUnion,
+      inter_eq_left.mpr fun x _ => mem_iUnion.mpr ⟨x k, le_refl (x k)⟩]
+    exact S.2
+  choose n hn using step
+  let S (k : ℕ) : {S : Set Space // t < μ (g '' S)} :=
+    k.rec ⟨univ, by rwa [image_univ]⟩ fun k S => ⟨S.1 ∩ {x | x k ≤ n k S}, hn k S⟩
+  let b := fun k => n k (S k)
+  have hS (k) : ∀ x ∈ (S k).1, ∀ i < k, x i ≤ b i := by
+    induction k with
+    | zero => simp
+    | succ k ih => exact fun x hx => Nat.forall_lt_succ_right.mpr ⟨ih x hx.1, hx.2⟩
+  have hK : IsCompact (Iic b) := Icc_bot (a := b) ▸ isCompact_Icc
+  refine ⟨g '' Iic b, image_subset_range _ _, (hK.image hg).measurableSet, fun hz => ?_⟩
+  obtain ⟨U, hKU, hU, hUt⟩ := (g '' Iic b).exists_isOpen_lt_of_lt t (hz ▸ ht0)
+  -- By compactness, finitely many coordinates decide membership in `g ⁻¹' U` near the box.
+  obtain ⟨k, hk⟩ := hK.elim_directed_cover (fun k => {x | PiNat.cylinder x k ⊆ g ⁻¹' U})
+    (fun k => isOpen_iff_mem_nhds.mpr fun x hx => Filter.mem_of_superset
+      ((PiNat.isOpen_cylinder _ x k).mem_nhds (PiNat.self_mem_cylinder x k))
+      fun y hy => (PiNat.mem_cylinder_iff_eq.mp hy).trans_subset hx)
+    (fun x hx => mem_iUnion.mpr (by
+      simpa only [cell_history] using! cell_basis (hU.preimage hg) (hKU (mem_image_of_mem g hx))))
+    (directed_of_isDirected_le fun _ _ h x hx => (PiNat.cylinder_anti x h).trans hx)
+  refine (hUt.trans ((S k).2.trans_le (measure_mono (image_subset_iff.mpr fun x hx => ?_)))).false
+  exact hk (mem_Iic.mpr (inf_le_right : x ⊓ b ≤ b))
+    (PiNat.mem_cylinder_iff.mpr fun i hi => (min_eq_left (hS k x hx i hi)).symm)
+
 -- Fixing either player's strategy leaves a positive-measure analytic set of possible outcomes.
 private lemma positive_outcomes (μ : Measure Space) [IsFiniteMeasure μ] (hμ : μ univ ≠ 0)
     {S : Set Space} (hd : ∀ f : Space → Space, Measurable f → Determined (f ⁻¹' S)) :
@@ -215,11 +259,7 @@ private lemma positive_outcomes (μ : Measure Space) [IsFiniteMeasure μ] (hμ :
   have pos (j : ℕ) (hj : j < 2) (σ : List ℕ → ℕ) :
       ∃ B ⊆ f '' {z : Space | Follows j σ z}, MeasurableSet B ∧ μ B ≠ 0 := by
     let A := f '' {z : Space | Follows j σ z}
-    have hA : NullMeasurableSet A μ := ((follows_borel j σ).analyticSet_image hf).nullMeasurableSet
-    obtain ⟨B, hB, hm, he⟩ := hA.exists_measurable_subset_ae_eq
-    refine ⟨B, hB, hm, ?_⟩
-    rw [measure_congr he]
-    intro hnull
+    refine analytic_inner μ ((follows_borel j σ).analyticSet_image hf) fun hnull => ?_
     have hlt : μ A < μ univ / 2 := hnull.trans_lt (ENNReal.div_pos hμ (by simp))
     obtain ⟨U, hAU, hU, hsmall⟩ := A.exists_isOpen_lt_of_lt _ hlt
     let τ := fun p : List ℕ => nameOpen U (p.length / 2)
