@@ -12,14 +12,14 @@ The two remaining tasks are to show that every normal mode is a finite linear co
 
 ## Proof depends on
 
-- [The sine Hilbert basis of $L^2([0, 1])$](../../../Analysis/ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md): one-dimensional completeness in each rescaled variable.
-- [Orthonormality of the sine basis on the unit interval](../../../Analysis/ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-product-integral.md): orthogonality and normalization in one dimension.
-- [Product integral as an iterated integral](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md): integration of products and partial sine coefficients.
-- [Green boundary form for a second-order expression on an interval](../../../Analysis/ordinary-differential-equations/boundary-value-problems-and-sturm-theory/sturm-liouville-dirichlet-problem/formal-adjoints-and-endpoint-conditions/green-boundary-form-for-a-second-order-interval-expression.md): integration by parts along coordinate intervals, with real functions and the second derivative.
+- [Testing a function on a rectangle by sine products](testing-a-rectangle-by-sine-products.md)
+- [Biharmonic coefficients under simple support](biharmonic-coefficients-under-simple-support.md)
+- A continuous function on a closed rectangle that vanishes almost everywhere is identically zero.
+- In a Hilbert space, a family whose orthogonal complement is zero has dense linear span.
 
 ## Expansion
 
-Establish orthogonality and density from the two interval sine bases. Justify square integrability of the partial coefficients and control the exceptional sets for all indices. For a classical mode profile $W$, justify differentiating its edge traces tangentially and use the moment conditions to determine the boundary values of $\Delta W$. Derive the sine coefficients of $\Delta^2 W$ by integration along coordinate intervals, accounting for each boundary term. Show that only finitely many index pairs can contribute at a fixed frequency and pass from equality in $L^2$ to equality of continuous profiles. Other supports, Timoshenko beams and shells are outside this problem.
+Check the source for the separated frequencies. Use the product tests for density and the biharmonic coefficient identity to show that only indices with the given frequency contribute. Bound both indices separately, subtract the finite orthogonal projection and pass from almost-everywhere equality to equality of continuous profiles. Keep all pairs with a common frequency. Other supports, Timoshenko beams and shells are outside this problem.
 
 ## Sources
 
