@@ -61,6 +61,37 @@ namespace TopPair.HomologyTheoryData
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
+/-- Let $E$ be a homology theory with values in an abelian category, satisfying exactness and
+homotopy invariance. Let $A \subseteq V$ be subsets of a space $X$ and let
+$F \colon V \times [0, 1] \to V$ be continuous with $F(v, 0) = v$ and $F(v, 1) \in A$ for every
+$v \in V$, and $F(a, 1) = a$ for every $a \in A$. Then for every integer $n$ the map
+$E_n(X, A) \to E_n(X, V)$ induced by the identity of $X$ is an isomorphism. -/
+private theorem isIso_map_retract (E : HomologyTheoryData.{w} C) [E.IsExact]
+    [E.IsHomotopyInvariant] (n : ℤ) {X : TopCat.{w}} {A V : Set X} (hAV : A ⊆ V)
+    (F : C(V × I, V)) (hF0 : ∀ v, F (v, 0) = v) (hF1 : ∀ v, (F (v, 1) : X) ∈ A)
+    (hFA : ∀ v : V, (v : X) ∈ A → F (v, 1) = v) :
+    IsIso ((E.Hₚ n).map (TopPair.ofSubsetHom (𝟙 X) (A := A) (B := V) fun _ hx => hAV hx)) := by
+  let r : C(V, A) := ⟨fun v => ⟨F (v, 1), hF1 v⟩, by fun_prop⟩
+  let e : ContinuousMap.HomotopyEquiv A V :=
+    { toFun := ⟨inclusion hAV, continuous_inclusion hAV⟩
+      invFun := r
+      left_inv := by
+        have hr : r.comp ⟨inclusion hAV, continuous_inclusion hAV⟩ = ContinuousMap.id A := by
+          ext x
+          exact congrArg (Subtype.val : V → X) (hFA (inclusion hAV x) x.2)
+        rw [hr]
+      right_inv := ContinuousMap.Homotopic.symm ⟨{
+        toFun := fun p => F (p.2, p.1)
+        continuous_toFun := F.continuous.comp continuous_swap
+        map_zero_left := hF0
+        map_one_left := fun _ => rfl }⟩ }
+  let a := TopPair.ofSubsetHom (𝟙 X) (A := A) (B := V) fun _ hx => hAV hx
+  have hsnd (i : ℤ) : IsIso ((E.H i).map (TopPair.Hom.snd a)) :=
+    (E.absoluteIsoOfHomotopyEquiv (X := TopCat.of A) (Y := TopCat.of V) e i).isIso_hom
+  have hfst (i : ℤ) : IsIso ((E.H i).map (TopPair.Hom.fst a)) :=
+    inferInstanceAs (IsIso ((E.H i).map (𝟙 X)))
+  exact IsExact.isIso_relativeMap_of_isIso_absoluteMaps E n a
+
 /-- **The homology of a good pair is the homology of the quotient pair.** Let $E$ be a
 homology theory, with values in an abelian category, satisfying exactness, homotopy
 invariance and excision. Let $(X, A)$ be a good pair and let $q \colon X \to Y$ be a quotient
@@ -76,35 +107,13 @@ theorem isIso_map_collapse_of_isGoodPair (E : HomologyTheoryData.{w} C) [E.IsExa
     (hq : IsQuotientMap q) {A : Set X} (hA : IsGoodPair A)
     (hker : ∀ x y, q x = q y ↔ x = y ∨ (x ∈ A ∧ y ∈ A)) :
     IsIso ((E.Hₚ n).map (TopPair.ofSubsetHom q (mapsTo_image q A))) := by
-  obtain ⟨⟨a₀, ha₀⟩, hAc, V, hV, F, hF0, hF1, hFA⟩ := hA
+  obtain ⟨_, hAc, V, hV, F, hF0, hF1, hFA⟩ := hA
   have hAV : A ⊆ V := subset_of_mem_nhdsSet hV
   have hAint : A ⊆ interior V := subset_interior_iff_mem_nhdsSet.2 hV
-  have hqA : q '' A = {q a₀} := by
-    ext y
-    constructor
-    · rintro ⟨a, ha, rfl⟩
-      exact (hker a a₀).2 (Or.inr ⟨ha, ha₀⟩)
-    · rintro rfl
-      exact ⟨a₀, ha₀, rfl⟩
-  have hqAc : q '' Aᶜ = (q '' A)ᶜ := by
-    ext y
-    constructor
-    · rintro ⟨x, hx, rfl⟩ ⟨a, ha, hax⟩
-      rcases (hker a x).1 hax with rfl | ⟨_, hxA⟩
-      · exact hx ha
-      · exact hx hxA
-    · intro hy
-      obtain ⟨x, rfl⟩ := hq.surjective y
-      exact ⟨x, fun hx => hy ⟨x, hx, rfl⟩, rfl⟩
-  have hqVAc : q '' (V ∩ Aᶜ) = q '' V ∩ (q '' A)ᶜ := by
-    ext y
-    constructor
-    · rintro ⟨x, ⟨hxV, hxA⟩, rfl⟩
-      refine ⟨⟨x, hxV, rfl⟩, ?_⟩
-      rw [← hqAc]
-      exact ⟨x, hxA, rfl⟩
-    · rintro ⟨⟨v, hv, rfl⟩, hvA⟩
-      exact ⟨v, ⟨hv, fun h => hvA ⟨v, h, rfl⟩⟩, rfl⟩
+  have hpre : q ⁻¹' (q '' A)ᶜ = Aᶜ := by
+    rw [preimage_compl, IsQuotientMap.preimage_image_eq_of_collapse hker (Or.inl subset_rfl)]
+  have hqAc : q '' Aᶜ = (q '' A)ᶜ := by rw [← hpre, image_preimage_eq _ hq.surjective]
+  have hqVAc : q '' (V ∩ Aᶜ) = q '' V ∩ (q '' A)ᶜ := by rw [← hpre, image_inter_preimage]
   -- The maps of pairs in the proof.
   let a : TopPair.ofSubset A ⟶ TopPair.ofSubset V :=
     TopPair.ofSubsetHom (𝟙 X) (fun x hx => hAV hx)
@@ -125,101 +134,22 @@ theorem isIso_map_collapse_of_isGoodPair (E : HomologyTheoryData.{w} C) [E.IsExa
         ext
         rfl)
   have hsq₁ : a ≫ qV = qA ≫ b := by
-    apply MorphismProperty.Arrow.Hom.ext
-    · ext
-      rfl
-    · ext
-      rfl
+    apply MorphismProperty.Arrow.Hom.ext <;> ext <;> rfl
   have hsq₂ : eX ≫ qV = φ ≫ eY := by
-    apply MorphismProperty.Arrow.Hom.ext
-    · ext
-      rfl
-    · ext
-      rfl
+    apply MorphismProperty.Arrow.Hom.ext <;> ext <;> rfl
   -- The map `(X, A) → (X, V)` induces isomorphisms.
-  have hIa : IsIso ((E.Hₚ n).map a) := by
-    let eA : ContinuousMap.HomotopyEquiv A V :=
-      { toFun := ⟨inclusion hAV, continuous_inclusion hAV⟩
-        invFun := ⟨fun v => ⟨F (v, 1), hF1 v⟩,
-          ((continuous_subtype_val.comp F.continuous).comp
-            (continuous_id.prodMk continuous_const)).subtype_mk _⟩
-        left_inv := by
-          have : (⟨fun v => ⟨F (v, 1), hF1 v⟩, ((continuous_subtype_val.comp F.continuous).comp
-              (continuous_id.prodMk continuous_const)).subtype_mk _⟩ : C(V, A)).comp
-                ⟨inclusion hAV, continuous_inclusion hAV⟩ = ContinuousMap.id A := by
-            ext x
-            change ((F (inclusion hAV x, 1) : V) : X) = x
-            rw [hFA (inclusion hAV x) x.2 1]
-          rw [this]
-        right_inv := by
-          refine ContinuousMap.Homotopic.symm ⟨?_⟩
-          exact
-            { toFun := fun p => F (p.2, p.1)
-              continuous_toFun := F.continuous.comp continuous_swap
-              map_zero_left := fun v => hF0 v
-              map_one_left := fun v => rfl } }
-    have h₁ : IsIso ((E.H n).map (TopPair.Hom.snd a)) :=
-      (E.absoluteIsoOfHomotopyEquiv (X := TopCat.of A) (Y := TopCat.of V)
-        eA n).isIso_hom
-    have h₂ : IsIso ((E.H n).map (TopPair.Hom.fst a)) := by
-      change IsIso ((E.H n).map (𝟙 X))
-      infer_instance
-    have h₃ : IsIso ((E.H (n - 1)).map (TopPair.Hom.snd a)) :=
-      (E.absoluteIsoOfHomotopyEquiv (X := TopCat.of A) (Y := TopCat.of V)
-        eA (n - 1)).isIso_hom
-    have h₄ : IsIso ((E.H (n - 1)).map (TopPair.Hom.fst a)) := by
-      change IsIso ((E.H (n - 1)).map (𝟙 X))
-      infer_instance
-    exact IsExact.isIso_relativeMap_of_isIso_absoluteMaps E n a
+  have hIa : IsIso ((E.Hₚ n).map a) :=
+    isIso_map_retract E n hAV F hF0 hF1 fun v hv => hFA v hv 1
   -- The map `(Y, q(A)) → (Y, q(V))` induces isomorphisms.
   have hIb : IsIso ((E.Hₚ n).map b) := by
     obtain ⟨G, hG⟩ := hq.exists_homotopy_descend_of_collapse hker hAc hAV F hFA
-    have hy₀ : q a₀ ∈ q '' A := ⟨a₀, ha₀, rfl⟩
-    have hsurjV : ∀ y : q '' V, ∃ v : V, (⟨q v, mem_image_of_mem q v.2⟩ : q '' V) = y := by
-      rintro ⟨y, v, hv, rfl⟩
-      exact ⟨⟨v, hv⟩, rfl⟩
-    have hG0 : ∀ y, G (y, 0) = y := by
-      intro y
-      obtain ⟨v, rfl⟩ := hsurjV y
-      apply Subtype.ext
-      rw [hG, hF0]
-    have hG1 : ∀ y, (G (y, 1) : Y) = q a₀ := by
-      intro y
-      obtain ⟨v, rfl⟩ := hsurjV y
-      rw [hG]
-      exact (hker _ a₀).2 (Or.inr ⟨hF1 v, ha₀⟩)
-    let eP : ContinuousMap.HomotopyEquiv (q '' A) (q '' V) :=
-      { toFun := ⟨inclusion (image_mono hAV), continuous_inclusion (image_mono hAV)⟩
-        invFun := ContinuousMap.const _ ⟨q a₀, hy₀⟩
-        left_inv := by
-          have : (ContinuousMap.const (q '' V) (⟨q a₀, hy₀⟩ : q '' A)).comp
-              ⟨inclusion (image_mono hAV), continuous_inclusion (image_mono hAV)⟩ =
-                ContinuousMap.id _ := by
-            ext ⟨y, hy⟩
-            change q a₀ = y
-            rw [hqA] at hy
-            exact hy.symm
-          rw [this]
-        right_inv := by
-          refine ContinuousMap.Homotopic.symm ⟨?_⟩
-          exact
-            { toFun := fun p => G (p.2, p.1)
-              continuous_toFun := G.continuous.comp continuous_swap
-              map_zero_left := fun y => hG0 y
-              map_one_left := fun y => Subtype.ext (hG1 y) } }
-    have h₁ : IsIso ((E.H n).map (TopPair.Hom.snd b)) :=
-      (E.absoluteIsoOfHomotopyEquiv (X := TopCat.of (q '' A)) (Y := TopCat.of (q '' V))
-        eP n).isIso_hom
-    have h₂ : IsIso ((E.H n).map (TopPair.Hom.fst b)) := by
-      change IsIso ((E.H n).map (𝟙 Y))
-      infer_instance
-    have h₃ : IsIso ((E.H (n - 1)).map (TopPair.Hom.snd b)) :=
-      (E.absoluteIsoOfHomotopyEquiv (X := TopCat.of (q '' A)) (Y := TopCat.of (q '' V))
-        eP (n - 1)).isIso_hom
-    have h₄ : IsIso ((E.H (n - 1)).map (TopPair.Hom.fst b)) := by
-      change IsIso ((E.H (n - 1)).map (𝟙 Y))
-      infer_instance
-    exact IsExact.isIso_relativeMap_of_isIso_absoluteMaps E n b
+    refine isIso_map_retract E n (image_mono hAV) G ?_ ?_ ?_
+    · rintro ⟨_, v, hv, rfl⟩
+      exact Subtype.ext (by rw [hG ⟨v, hv⟩, hF0])
+    · rintro ⟨_, v, hv, rfl⟩
+      exact ⟨_, hF1 ⟨v, hv⟩, (hG ⟨v, hv⟩ 1).symm⟩
+    · rintro ⟨_, _⟩ ⟨v, hv, rfl⟩
+      exact Subtype.ext (by rw [hG ⟨v, hAV hv⟩, hFA _ hv])
   -- Excision in `X` and in `Y`.
   have hIeX : IsIso ((E.Hₚ n).map eX) := by
     refine IsExcisive.isIso_map_excision_compl E n X V A ?_
