@@ -27,15 +27,12 @@ If $\int_0^t \mathbb E[X_\ell(s)]\, ds = \infty$, both sides in the first item a
 
 ## Proof depends on
 
-- [Jump Prob](jump-prob.md)
-- [Jump Time](jump-time.md)
-- [Hold Rate](hold-rate.md)
-- [Monotone convergence theorem with suprema](../../../../MeasureTheory/integration/monotone-convergence-theorem/lintegral-i-sup.md)
-- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
+- [Expected jump counts in Borel time windows](expected-jump-counts-in-borel-time-windows.md)
+- [Differentiating an indefinite integral at a point of continuity](../../../../MeasureTheory/differentiation-of-measures/real-line-differentiation/has-deriv-at-integral-iic-of-continuous.md): extend the continuous mean locally with a compact cutoff.
 
 ## Expansion
 
-A good expansion states separately the formula for the expected number of jumps of a given kind up to a time as the expected integral of their rate.
+Use the two upward transition counts separately. Bound the positive part of the controller difference by the initial first coordinate plus its upward count before taking extended expectations. Check the moment conventions against Eqs. (3) and (4) of Briat, Gupta and Khammash. At time zero take the right derivative.
 
 ## Related topics
 
