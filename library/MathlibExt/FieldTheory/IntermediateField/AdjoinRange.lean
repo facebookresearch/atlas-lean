@@ -45,31 +45,6 @@ of `χ'` is finite-dimensional over `E`.
 
 @[expose] public section
 
-namespace RingHomAux
-
-private theorem isIntegral_apply
-    {R S A K : Type*} [CommRing R] [CommRing S] [Algebra R S] [Algebra.IsIntegral R S]
-    [CommRing A] [CommRing K] [Algebra A K]
-    (χ' : S →+* K) (h : ∀ r : R, χ' (algebraMap R S r) ∈ (algebraMap A K).range) (s : S) :
-    IsIntegral A (χ' s) := by
-  classical
-  nontriviality K
-  obtain ⟨p, hpm, hps⟩ := Algebra.IsIntegral.isIntegral (R := R) s
-  set χ : R →+* K := χ'.comp (algebraMap R S) with hχ
-  have hlift : p.map χ ∈ Polynomial.lifts (algebraMap A K) := by
-    rw [Polynomial.lifts_iff_coeff_lifts]
-    intro n
-    rw [Polynomial.coeff_map]
-    obtain ⟨a, ha⟩ := h (p.coeff n)
-    exact ⟨a, ha⟩
-  obtain ⟨q, hq, -, hqm⟩ :=
-    Polynomial.lifts_and_degree_eq_and_monic hlift (hpm.map χ)
-  refine ⟨q, hqm, ?_⟩
-  rw [← Polynomial.eval_map, hq, Polynomial.eval_map, ← Polynomial.hom_eval₂,
-    hps, map_zero]
-
-end RingHomAux
-
 namespace RingHom
 
 /-- If `S` is finite over `R` and `χ' : S →+* K` sends `R` into the image of
@@ -84,7 +59,11 @@ theorem finiteDimensional_adjoin_range_of_finite_of_forall_mem_range
   obtain ⟨t, ht⟩ := Module.finite_def.mp (inferInstance : Module.Finite R S)
   have hint : ∀ x ∈ (χ' '' (t : Set S)), _root_.IsIntegral E x := by
     rintro _ ⟨s, -, rfl⟩
-    exact RingHomAux.isIntegral_apply χ' h s
+    let e := RingEquiv.ofLeftInverse (Function.leftInverse_invFun (algebraMap E K).injective)
+    let g := (χ'.comp (algebraMap R S)).codRestrict (algebraMap E K).range h
+    exact _root_.IsIntegral.map_of_comp_eq (e.symm.toRingHom.comp g) χ'
+      (RingHom.ext fun r => congrArg Subtype.val (e.apply_symm_apply (g r)))
+      (Algebra.IsIntegral.isIntegral s)
   have hsub : Set.range χ' ⊆ IntermediateField.adjoin E (χ' '' (t : Set S)) := by
     rintro _ ⟨s, rfl⟩
     have hs : s ∈ Submodule.span R (t : Set S) := by rw [ht]; exact Submodule.mem_top
