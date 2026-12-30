@@ -24,12 +24,7 @@ $$
 
 - [Series coefficients of the origin-regular Coulomb solution](series-for-the-origin-regular-coulomb-solution.md)
 - [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
-
-## Expansion
-
-- Prove that for $j \notin \mathbb{N}_0$, every coefficient $v_i$ is nonzero (used without proof in Teschl, 2014, Section 10.4, p. 269, proof of Theorem 10.10).
-- Prove that for $j \notin \mathbb{N}_0$ and every $\varepsilon \in (0, 1)$, there exists an integer $N > \max(j, 0)$ such that $\frac{v_{i+1}}{v_i} \ge \frac{1 - \varepsilon}{i + 1} > 0$ for every $i \ge N$ (stated without proof in Teschl, 2014, Section 10.4, p. 269, proof of Theorem 10.10).
-- Prove that if all $v_i$ for $i \ge N$ share a single sign $\sigma \in \{1, -1\}$ and satisfy $v_{i+1}/v_i \ge (1 - \varepsilon)/(i + 1)$, then with $c = \min\bigl(1, N!\,|v_N|/(1 - \varepsilon)^N\bigr) > 0$ and $p(x) = \sum_{i=0}^{N-1} \bigl(c (1 - \varepsilon)^i / i! - \sigma v_i\bigr) x^i$ the modified series $\tilde{v}(x) = \sigma v(x) + p(x)$ has coefficients $\tilde{v}_i \ge c (1 - \varepsilon)^i / i!$ for every $i \ge 0$ (stated without proof in Teschl, 2014, Section 10.4, p. 269, proof of Theorem 10.10).
+- [The ratio test for an absolute value](../../../Analysis/sequences-and-series/convergence/convergence-tests/a-geometric-ratio-bound-gives-cauchy-partial-sum/the-ratio-test-for-an-absolute-value.md): convergence of the series at every real $x$.
 
 ## Sources
 
