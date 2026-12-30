@@ -8,6 +8,9 @@ The equation $f(x)=g(x+1)-g(x)$ tests sums of partial-fraction coefficients at p
 - [Every polynomial is a shift difference of a polynomial in characteristic zero](every-polynomial-is-a-shift-difference.md)
 - [A shift difference over an algebraic extension is one over the base field](descent-of-a-shift-difference.md)
 - [A multiplicative shift difference is detected by weighted pole coefficients](residues-for-the-multiplicative-shift.md)
+- [Scaling differences of Laurent polynomials](scaling-differences-of-laurent-polynomials.md)
+- [Weighted telescoping on a nonzero pole orbit](weighted-telescoping-on-a-nonzero-pole-orbit.md)
+- [Descending a scaling difference by averaging](descending-a-scaling-difference-by-averaging.md)
 
 ## Related results
 
