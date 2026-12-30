@@ -4,10 +4,6 @@ Let $T = (V, E)$ be a tree on $V = \{1, \dots, d\}$ with $d \ge 2$, and let $Y$ 
 
 $$f_Y(y) = \frac{1}{\Lambda(\mathcal L)} \prod_{\{i, j\} \in E} \frac{\lambda_{ij}(y_i, y_j)}{y_i^{-2}\, y_j^{-2}} \prod_{i \in V} y_i^{-2}.$$
 
-## Expansion
-
-Pages needed: a tree as a connected decomposable graph whose maximal cliques are its edges and whose separators, in a running intersection order, are single vertices, vertex $i$ occurring $\deg(i) - 1$ times (§4.1, p. 11); and the univariate marginals $\lambda_{\{i\}}(y) = y^{-2}$ for $y \gt 0$, from the $(-1)$-homogeneity and the unit marginal tails of $\Lambda$ (§2.2, p. 4).
-
 ## Depends on
 
 - [Multivariate Pareto distribution and threshold stability](multivariate-pareto-distribution.md)
@@ -17,6 +13,8 @@ Pages needed: a tree as a connected decomposable graph whose maximal cliques are
 ## Proof depends on
 
 - [Extremal Hammersley–Clifford theorem on decomposable graphs](extremal-graphical-models-on-decomposable-graphs-factorize.md): with the edges as cliques and single vertices as separators.
+- [A tree is a decomposable graph whose maximal cliques are its edges](tree-is-decomposable-with-edges-as-cliques.md): for the cliques and the separators, vertex $i$ occurring $\deg(i) - 1$ times.
+- [Univariate marginals of a normalized exponent measure density](univariate-marginals-of-the-exponent-measure-density.md): for the separator densities $y_i^{-2}$.
 
 ## Sources
 
