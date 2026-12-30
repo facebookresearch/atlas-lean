@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
+import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Data.Finset.Sort
 import Mathlib.FieldTheory.KummerExtension
 import Mathlib.GroupTheory.Perm.Fin
@@ -200,73 +201,11 @@ private theorem incident_iff (e : MobiusGridEdge M N) (a : Fin (2 * M)) (c : Fin
     MobiusGridIncident e ((a, c) : MobiusGridVertex M N) ↔
       e = rightEdge a c ∨ e = leftEdge a c ∨
         ∃ i : Fin (2 * M - 1), e = .vertical i c ∧ (a.val = i.val ∨ a.val = i.val + 1) := by
-  have hc := c.isLt
+  unfold rightEdge leftEdge
   cases e with
-  | horizontal r j =>
-    have hj := j.isLt
-    simp only [MobiusGridIncident, rightEdge, leftEdge]
-    constructor
-    · rintro ⟨h1, h2 | h2⟩
-      · left
-        rw [dite_eq_left (by omega)]
-        simp only [MobiusGridEdge.horizontal.injEq, Fin.ext_iff]
-        omega
-      · right; left
-        rw [dite_eq_right (by omega)]
-        simp only [MobiusGridEdge.horizontal.injEq, Fin.ext_iff]
-        omega
-    · rintro (h | h | ⟨i, h, -⟩)
-      · split_ifs at h with h'
-        · simp only [MobiusGridEdge.horizontal.injEq] at h
-          obtain ⟨rfl, rfl⟩ := h
-          exact ⟨rfl, Or.inl rfl⟩
-      · split_ifs at h with h'
-        · simp only [MobiusGridEdge.horizontal.injEq] at h
-          obtain ⟨rfl, rfl⟩ := h
-          refine ⟨rfl, Or.inr ?_⟩
-          simp only
-          omega
-      · cases h
-  | vertical r j =>
-    simp only [MobiusGridIncident, rightEdge, leftEdge]
-    constructor
-    · rintro ⟨h1, h2⟩
-      right; right
-      exact ⟨r, by rw [Fin.ext h1.symm], h2⟩
-    · rintro (h | h | ⟨i, h, h2⟩)
-      · split_ifs at h
-      · split_ifs at h
-      · simp only [MobiusGridEdge.vertical.injEq] at h
-        obtain ⟨rfl, rfl⟩ := h
-        exact ⟨rfl, h2⟩
-  | seam r =>
-    have hr := r.isLt
-    simp only [MobiusGridIncident, rightEdge, leftEdge]
-    constructor
-    · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
-      · left
-        rw [dite_eq_right (by omega)]
-        congr 1
-        ext
-        omega
-      · right; left
-        rw [dite_eq_left h2]
-        congr 1
-        ext
-        simp only [Fin.val_rev]
-        omega
-    · rintro (h | h | ⟨i, h, -⟩)
-      · split_ifs at h with h'
-        simp only [MobiusGridEdge.seam.injEq] at h
-        subst h
-        exact Or.inl ⟨rfl, by omega⟩
-      · split_ifs at h with h'
-        simp only [MobiusGridEdge.seam.injEq] at h
-        subst h
-        refine Or.inr ⟨?_, h'⟩
-        simp only [Fin.val_rev]
-        omega
-      · cases h
+  | horizontal r j => split_ifs <;> simp [MobiusGridIncident, Fin.ext_iff] <;> omega
+  | vertical r j => split_ifs <;> simp [MobiusGridIncident, and_assoc, ← Fin.ext_iff, eq_comm]
+  | seam r => split_ifs <;> simp [MobiusGridIncident, Fin.ext_iff, Fin.val_rev] <;> omega
 
 /-- Crossing data (per gap) and vertical data (per column) of a set of edges. -/
 private def toData (S : Finset (MobiusGridEdge M N)) :
@@ -369,19 +308,6 @@ private theorem leftEdge_mem_iff (S : Finset (MobiusGridEdge M N)) (a : Fin (2 *
       rwa [rightEdge_of_not_lt _ _ (by simp), ← Fin.rev_rev b] at hb
   · rw [mem_toData_fst, rightEdge_of_lt _ _ (by simp only; have := c.isLt; omega)]
 
-private theorem existsUnique_iff_card_filter {α : Type*} (S : Finset α) (P : α → Prop)
-    [DecidablePred P] : (∃! e, e ∈ S ∧ P e) ↔ (S.filter P).card = 1 := by
-  rw [card_eq_one]
-  constructor
-  · rintro ⟨x, ⟨hxS, hxP⟩, huniq⟩
-    refine ⟨x, ?_⟩
-    ext y
-    simp only [mem_filter, mem_singleton]
-    exact ⟨fun h => huniq y h, fun h => h ▸ ⟨hxS, hxP⟩⟩
-  · rintro ⟨x, hx⟩
-    have hmem : ∀ y, y ∈ S ∧ P y ↔ y = x := fun y => by rw [← mem_filter, hx, mem_singleton]
-    exact ⟨x, (hmem x).2 rfl, fun y hy => (hmem y).1 hy⟩
-
 private theorem card_filter_incident (S : Finset (MobiusGridEdge M N)) (a : Fin (2 * M)) (c : Fin N)
     [DecidablePred fun e => MobiusGridIncident e ((a, c) : MobiusGridVertex M N)] :
     (S.filter fun e => MobiusGridIncident e ((a, c) : MobiusGridVertex M N)).card =
@@ -430,14 +356,8 @@ private theorem perfect_iff (S : Finset (MobiusGridEdge M N)) :
       ∀ c, ColOK M (prevState revSet (toData S).1 c) ((toData S).1 c) ((toData S).2 c) := by
   classical
   unfold IsMobiusGridPerfectMatching ColOK
-  constructor
-  · intro h c a
-    rw [← card_filter_incident, ← existsUnique_iff_card_filter]
-    exact h (a, c)
-  · intro h v
-    obtain ⟨a, c⟩ := v
-    rw [existsUnique_iff_card_filter, card_filter_incident]
-    exact h c a
+  simp only [← card_filter_incident, card_eq_one_iff_existsUnique, mem_filter]
+  exact Prod.forall.trans forall_comm
 
 end LuWuMobiusGrid.Match
 
@@ -494,22 +414,8 @@ private theorem not_cross {p a b u v : ℕ} (hab : b < a) (huv : u < v) (h1 : Go
 /-- A permutation of `Fin k` other than the identity has an inversion. -/
 private theorem exists_inversion {k : ℕ} (σ : Equiv.Perm (Fin k)) (hσ : σ ≠ 1) :
     ∃ i j, i < j ∧ σ j < σ i := by
-  by_contra h
-  push Not at h
-  have hmono : Monotone σ := by
-    intro i j hij
-    rcases hij.lt_or_eq with hlt | rfl
-    · exact h i j hlt
-    · exact le_rfl
-  have hsm : StrictMono σ := hmono.strictMono_of_injective σ.injective
-  have h1 : (σ : Fin k → Fin k) = (univ : Finset (Fin k)).orderEmbOfFin (card_fin k) :=
-    orderEmbOfFin_unique (card_fin k) (fun _ => mem_univ _) hsm
-  have h2 : (id : Fin k → Fin k) = (univ : Finset (Fin k)).orderEmbOfFin (card_fin k) :=
-    orderEmbOfFin_unique (card_fin k) (fun _ => mem_univ _) strictMono_id
-  apply hσ
-  ext x
-  have hx : σ x = x := by simpa using congrFun (h1.trans h2.symm) x
-  simp [hx]
+  contrapose! hσ
+  exact σ.monotone_iff.mp (monotone_iff_forall_lt.mpr hσ)
 
 /-- The minor of `hopMat` along two increasing enumerations is the product of the diagonal
 entries: no other permutation contributes. -/
@@ -631,12 +537,6 @@ private theorem colOK_unique {M : ℕ} {L R : Finset (Fin (2 * M))} {V V' : Fins
   · have := cov_eq_succ h1 h2 (fun j hj => (hagree j hj).symm) ⟨i.val, hi_lt⟩ rfl
     omega
 
-private theorem pair_unique {p x y x' y' a : ℕ} (h : Good p x y) (h' : Good p x' y')
-    (hne : x ≠ y) (hne' : x' ≠ y') (ha : a = x ∨ a = y) (ha' : a = x' ∨ a = y') :
-    x = x' ∨ y = y' := by
-  unfold Good at h h'
-  omega
-
 /-- If the increasing enumerations of `I` and `J` pair up along nonzero entries of `hopMat`,
 the column has a vertical completion. -/
 private theorem colOK_of_good {M p : ℕ} {I J : Finset (Fin (2 * M))} (hcard : J.card = I.card)
@@ -644,112 +544,53 @@ private theorem colOK_of_good {M p : ℕ} {I J : Finset (Fin (2 * M))} (hcard : 
     ∃ V, ColOK M (symmDiff I (white M p)) (symmDiff J (black M p)) V := by
   set e := I.orderEmbOfFin rfl with he_def
   set f := J.orderEmbOfFin hcard with hf_def
-  have heI : ∀ i, e i ∈ I := fun i => orderEmbOfFin_mem I rfl i
-  have hfJ : ∀ i, f i ∈ J := fun i => orderEmbOfFin_mem J hcard i
-  have hIe : ∀ a ∈ I, ∃ i, e i = a := by
-    intro a ha
-    have : a ∈ Set.range e := by rw [he_def, range_orderEmbOfFin]; exact ha
-    exact this
-  have hJf : ∀ a ∈ J, ∃ i, f i = a := by
-    intro a ha
-    have : a ∈ Set.range f := by rw [hf_def, range_orderEmbOfFin]; exact ha
-    exact this
-  have heinj : ∀ i j, (e i).val = (e j).val → i = j := fun i j h => e.injective (Fin.ext h)
-  have hfinj : ∀ i j, (f i).val = (f j).val → i = j := fun i j h => f.injective (Fin.ext h)
-  refine ⟨univ.filter (fun v : Fin (2 * M - 1) =>
-    ∃ i, e i ≠ f i ∧ v.val = min (e i).val (f i).val), colOK_of_rows fun a => ?_⟩
-  by_cases hA : ∃ i, e i ≠ f i ∧ (a.val = (e i).val ∨ a.val = (f i).val)
+  have hIe (a) : a ∈ I ↔ a ∈ Set.range e := by simp [he_def]
+  have hJf (a) : a ∈ J ↔ a ∈ Set.range f := by simp [hf_def]
+  let V := univ.filter fun v : Fin (2 * M - 1) =>
+    ∃ i, e i ≠ f i ∧ v.val = min (e i).val (f i).val
+  refine ⟨V, colOK_of_rows fun a => ?_⟩
+  by_cases hA : ∃ i, e i ≠ f i ∧ (a = e i ∨ a = f i)
   · obtain ⟨i0, hne0, ha0⟩ := hA
-    have hne0' : (e i0).val ≠ (f i0).val := fun h => hne0 (Fin.ext h)
-    have hg0 := (hP i0).resolve_left hne0'
+    have hg0 := (hP i0).resolve_left (mt Fin.ext hne0)
+    -- Every pair containing this row shares the white or the black endpoint with pair `i0`.
+    have hunique (i) (hi : a = e i ∨ a = f i) : i = i0 := by
+      have hg := hP i
+      unfold Good at hg
+      have h : e i = e i0 ∨ f i = f i0 := by omega
+      exact h.elim (fun he => e.injective he) (fun hf => f.injective hf)
     have hlt0 : min (e i0).val (f i0).val < 2 * M - 1 := by
       have := (f i0).isLt
       have := (e i0).isLt
       omega
-    have hcov : cov M (univ.filter (fun v : Fin (2 * M - 1) =>
-        ∃ i, e i ≠ f i ∧ v.val = min (e i).val (f i).val)) a = 1 := by
-      unfold cov
-      rw [Finset.card_eq_one]
-      refine ⟨⟨min (e i0).val (f i0).val, hlt0⟩, ?_⟩
-      ext v
-      simp only [mem_filter, mem_singleton, mem_univ, true_and]
-      constructor
-      · rintro ⟨⟨i, hne, hv⟩, hcv⟩
-        have hne' : (e i).val ≠ (f i).val := fun h => hne (Fin.ext h)
-        have hg := (hP i).resolve_left hne'
-        have hai : a.val = (e i).val ∨ a.val = (f i).val := by omega
-        have hii : i = i0 := by
-          rcases pair_unique (hP i) (hP i0) hne' hne0' hai ha0 with h | h
-          · exact heinj _ _ h
-          · exact hfinj _ _ h
-        subst hii
-        exact Fin.ext hv
-      · rintro rfl
-        exact ⟨⟨i0, hne0, rfl⟩, by simp only; omega⟩
-    rw [hcov]
-    rcases ha0 with ha | ha
-    · have haI : a ∈ I := by
-        have : a = e i0 := Fin.ext ha
-        rw [this]
-        exact heI i0
-      have haJ : a ∉ J := by
-        intro haJ
-        obtain ⟨j, hj⟩ := hJf a haJ
-        have hjv : (f j).val = a.val := by rw [hj]
-        by_cases hjj : (e j).val = (f j).val
-        · have hji : j = i0 := heinj _ _ (by omega)
-          subst hji
-          omega
-        · have hg := (hP j).resolve_left hjj
-          omega
-      have hw : (a.val + p) % 2 = 1 := by omega
-      simp [haI, haJ, hw]
-    · have haJ : a ∈ J := by
-        have : a = f i0 := Fin.ext ha
-        rw [this]
-        exact hfJ i0
-      have haI : a ∉ I := by
-        intro haI
-        obtain ⟨j, hj⟩ := hIe a haI
-        have hjv : (e j).val = a.val := by rw [hj]
-        by_cases hjj : (e j).val = (f j).val
-        · have hji : j = i0 := hfinj _ _ (by omega)
-          subst hji
-          omega
-        · have hg := (hP j).resolve_left hjj
-          omega
-      have hw : (a.val + p) % 2 = 0 := by omega
-      simp [haI, haJ, hw]
+    have hcov : cov M V a = 1 := by
+      simp only [cov, V, card_eq_one_iff_existsUnique, mem_filter, mem_univ, true_and]
+      refine ⟨⟨_, hlt0⟩, ⟨⟨i0, hne0, rfl⟩, by simp only; omega⟩, ?_⟩
+      rintro v ⟨⟨i, hne, hv⟩, hcv⟩
+      have hg := (hP i).resolve_left (mt Fin.ext hne)
+      obtain rfl := hunique i (by omega)
+      exact Fin.ext hv
+    have hmem (g : Fin I.card → Fin (2 * M)) (hg : ∀ i, g i = e i ∨ g i = f i) :
+        a ∈ Set.range g ↔ a = g i0 := by
+      refine ⟨?_, fun h => ⟨i0, h.symm⟩⟩
+      rintro ⟨i, rfl⟩
+      exact congrArg g (hunique i (hg i))
+    simp only [hcov, hIe, hJf, hmem e (fun _ => .inl rfl), hmem f (fun _ => .inr rfl)]
+    split_ifs <;> omega
   · push Not at hA
-    have hcov : cov M (univ.filter (fun v : Fin (2 * M - 1) =>
-        ∃ i, e i ≠ f i ∧ v.val = min (e i).val (f i).val)) a = 0 := by
-      unfold cov
-      rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-      intro v hv hcv
-      simp only [mem_filter, mem_univ, true_and] at hv
-      obtain ⟨i, hne, hvv⟩ := hv
-      have hne' : (e i).val ≠ (f i).val := fun h => hne (Fin.ext h)
-      have hg := (hP i).resolve_left hne'
+    have hcov : cov M V a = 0 := by
+      simp only [cov, V, card_filter_eq_zero_iff, mem_filter, mem_univ, true_and]
+      rintro v ⟨i, hne, hv⟩ hcv
+      have hg := (hP i).resolve_left (mt Fin.ext hne)
       have := hA i hne
       omega
-    rw [hcov]
-    by_cases haI : a ∈ I
-    · obtain ⟨i, hi⟩ := hIe a haI
-      have heq : e i = f i := by
-        by_contra hne
-        exact (hA i hne).1 (by rw [hi])
-      have haJ : a ∈ J := by
-        rw [← hi, heq]
-        exact hfJ i
-      rcases Nat.mod_two_eq_zero_or_one (a.val + p) with hw | hw <;> simp [haI, haJ, hw]
-    · have haJ : a ∉ J := by
-        intro haJ
-        obtain ⟨j, hj⟩ := hJf a haJ
-        have heq : e j = f j := by
-          by_contra hne
-          exact (hA j hne).2 (by rw [hj])
-        exact haI (by rw [← hj, ← heq]; exact heI j)
-      rcases Nat.mod_two_eq_zero_or_one (a.val + p) with hw | hw <;> simp [haI, haJ, hw]
+    have ha : a ∈ I ↔ a ∈ J := by
+      rw [hIe, hJf, Set.mem_range, Set.mem_range]
+      refine exists_congr fun i => ?_
+      by_cases h : e i = f i
+      · rw [h]
+      · simp [(hA i h).1.symm, (hA i h).2.symm]
+    simp only [hcov, ha]
+    split_ifs <;> rfl
 
 /-- The partner of a row along the vertical edges of `V`; an uncovered row is its own
 partner. -/
@@ -946,41 +787,25 @@ sets are `I ∆ white` and `J ∆ black` is the minor of `hopMat` with rows `I` 
 private theorem colCount_symmDiff_eq_minor (M p : ℕ) (I J : Finset (Fin (2 * M))) :
     (colCount M (symmDiff I (white M p)) (symmDiff J (black M p)) : ℤ) =
       minor (hopMat M p) I J := by
-  unfold minor colCount
-  split_ifs with hcard
-  · rw [Col.det_submatrix_eq_prod M p _ _ (I.orderEmbOfFin rfl).strictMono
-      (J.orderEmbOfFin hcard).strictMono]
-    by_cases hP : ∀ i, Col.Good p (I.orderEmbOfFin rfl i).val (J.orderEmbOfFin hcard i).val
-    · have hprod : ∏ i, hopMat M p (I.orderEmbOfFin rfl i) (J.orderEmbOfFin hcard i) = 1 := by
-        refine Finset.prod_eq_one fun i _ => ?_
-        rw [Col.hopMat_apply, ite_eq_left (hP i)]
-      obtain ⟨V, hV⟩ := Col.colOK_of_good hcard hP
-      have hc : (univ.filter (fun V : Finset (Fin (2 * M - 1)) =>
-          ColOK M (symmDiff I (white M p)) (symmDiff J (black M p)) V)).card = 1 := by
-        rw [Finset.card_eq_one]
-        refine ⟨V, ?_⟩
-        ext V'
-        simp only [mem_filter, mem_univ, true_and, mem_singleton]
-        exact ⟨fun h => Col.colOK_unique h hV, fun h => h ▸ hV⟩
-      rw [hprod, hc, Nat.cast_one]
-    · push Not at hP
-      obtain ⟨i, hi⟩ := hP
-      have hprod : ∏ i, hopMat M p (I.orderEmbOfFin rfl i) (J.orderEmbOfFin hcard i) = 0 :=
-        Finset.prod_eq_zero (mem_univ i) (by rw [Col.hopMat_apply, ite_eq_right hi])
-      have hc : (univ.filter (fun V : Finset (Fin (2 * M - 1)) =>
-          ColOK M (symmDiff I (white M p)) (symmDiff J (black M p)) V)).card = 0 := by
-        rw [card_eq_zero, filter_eq_empty_iff]
-        intro V _ hV
-        obtain ⟨hcard', hP'⟩ := Col.good_of_colOK hV
-        exact hi (hP' i)
-      rw [hprod, hc, Nat.cast_zero]
-  · have hc : (univ.filter (fun V : Finset (Fin (2 * M - 1)) =>
-        ColOK M (symmDiff I (white M p)) (symmDiff J (black M p)) V)).card = 0 := by
-      rw [card_eq_zero, filter_eq_empty_iff]
-      intro V _ hV
-      obtain ⟨hcard', -⟩ := Col.good_of_colOK hV
-      exact hcard hcard'
+  have hdet (hcard : J.card = I.card) := Col.det_submatrix_eq_prod M p _ _
+    (I.orderEmbOfFin rfl).strictMono (J.orderEmbOfFin hcard).strictMono
+  unfold minor
+  by_cases h : ∃ V, ColOK M (symmDiff I (white M p)) (symmDiff J (black M p)) V
+  · obtain ⟨V, hV⟩ := h
+    obtain ⟨hcard, hP⟩ := Col.good_of_colOK hV
+    have hc : colCount M (symmDiff I (white M p)) (symmDiff J (black M p)) = 1 := by
+      simp only [colCount, card_eq_one_iff_existsUnique, mem_filter, mem_univ, true_and]
+      exact ⟨V, hV, fun _ h => Col.colOK_unique h hV⟩
+    rw [hc, Nat.cast_one, dite_eq_left hcard, hdet hcard]
+    exact (prod_eq_one fun i _ => by rw [Col.hopMat_apply, ite_eq_left (hP i)]).symm
+  · have hc : colCount M (symmDiff I (white M p)) (symmDiff J (black M p)) = 0 :=
+      card_filter_eq_zero_iff.mpr fun V _ hV => h ⟨V, hV⟩
     rw [hc, Nat.cast_zero]
+    split_ifs with hcard
+    · rw [hdet hcard]
+      obtain ⟨i, hi⟩ := not_forall.mp (mt (Col.colOK_of_good (p := p) hcard) h)
+      exact (prod_eq_zero (mem_univ i) (by rw [Col.hopMat_apply, ite_eq_right hi])).symm
+    · rfl
 
 end LuWuMobiusGrid
 
@@ -1304,14 +1129,6 @@ private theorem orderEmbOfFin_revSet {n : ℕ} (K : Finset (Fin n)) {k : ℕ} (h
       exact (K.orderEmbOfFin h2).strictMono (Fin.rev_lt_rev.mpr hij))
   exact (congrFun hf i).symm
 
-private theorem det_submatrix_orderEmbOfFin_congr {n : ℕ} {R : Type*} [CommRing R]
-    (B : Matrix (Fin n) (Fin n) R) (S T : Finset (Fin n)) {k k' : ℕ} (hk : k = k')
-    (h1 : S.card = k) (h2 : T.card = k) (h1' : S.card = k') (h2' : T.card = k') :
-    (B.submatrix (S.orderEmbOfFin h1) (T.orderEmbOfFin h2)).det =
-      (B.submatrix (S.orderEmbOfFin h1') (T.orderEmbOfFin h2')).det := by
-  subst hk
-  rfl
-
 private theorem det_revSet {n : ℕ} {R : Type*} [CommRing R] (A : Matrix (Fin n) (Fin n) R)
     (K : Finset (Fin n)) {k : ℕ} (h1 : (revSet K).card = k) (h2 : K.card = k) :
     (A.submatrix ((revSet K).orderEmbOfFin h1) (K.orderEmbOfFin h2)).det =
@@ -1392,7 +1209,7 @@ private theorem minor_revSet_left {n : ℕ} {R : Type*} [CommRing R] (A : Matrix
   have hc : (revSet K).card = K.card := Finset.card_map _
   unfold minor
   rw [dite_eq_left hc.symm, dite_eq_left rfl, Chain.det_revSet A K rfl hc.symm,
-    Chain.det_submatrix_orderEmbOfFin_congr _ K K hc hc.symm hc.symm rfl rfl, hc]
+    CB.det_submatrix_orderEmbOfFin_congr _ K K hc.symm hc.symm rfl rfl, hc]
 
 private theorem sum_sgnRev_minor (n : ℕ) (Z : Matrix (Fin n) (Fin n) ℤ) :
     (((∑ k : Finset (Fin n), sgnRev k.card * minor Z k k : ℤ)) : ℝ) =
