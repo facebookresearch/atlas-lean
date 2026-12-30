@@ -14,18 +14,16 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.Algebra.Order.GroupWithZero.Basic
-import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Filter
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Fintype.Card
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic
 
 /-!
-Depth-separation oscillation lower bound: the `L ^ 2 + 2`-fold tent iterate
-needs `2 ^ (L ^ 2)` affine pieces to approximate in `L1` on `[0, 1]`.
+For natural numbers `L, n` and `g : ℝ → ℝ` with `PiecesLE n g` and `n ≤ 2 ^ (L ^ 2)`, the `L1`
+distance on `[0, 1]` from `g` to the `L ^ 2 + 2`-fold tent iterate is at least `1 / 32`.
 Follows the counting-triangles proof of Theorem 5.1 in Telgarsky's
 deep learning theory notes (Section 5.2).
 -/
@@ -36,590 +34,163 @@ open Cslib.MachineLearning.DepthSeparationPieces Cslib.MachineLearning.Backpropa
 
 namespace Cslib.MachineLearning.DepthSeparation
 
-/-- The ReLU is continuous. -/
-private theorem continuous_relu : Continuous relu := by
-  unfold relu
-  exact continuous_id'.max continuous_const
-
-/-- The tent map is continuous. -/
-private theorem continuous_tent : Continuous tent := by
-  unfold tent
-  exact (((continuous_const.mul continuous_relu).sub
-    (continuous_const.mul (continuous_relu.comp
-      (continuous_id.sub continuous_const)))).add
-    (continuous_const.mul (continuous_relu.comp
-      (continuous_id.sub continuous_const))))
-
 /-- Iterated tent maps are continuous. -/
-private theorem continuous_tentIter (k : ℕ) :
-    Continuous (tentIter k) := by
-  induction k with
-  | zero =>
-    have h0 : tentIter 0 = fun x : ℝ => x := funext tentIter_zero
-    rw [h0]
-    exact continuous_id'
-  | succ k ih =>
-    have hs : tentIter (k + 1) = (tentIter k) ∘ tent :=
-      funext (tentIter_succ k)
-    rw [hs]
-    exact ih.comp continuous_tent
+private theorem continuous_tentIter (k : ℕ) : Continuous (tentIter k) :=
+  Continuous.iterate (by unfold tent relu; fun_prop) k
 
-/-- If `g` satisfies `(g y - g x) * (z - x) = (g z - g x) * (y - x)` whenever
-`x ≤ y ≤ z` and no point of `s` lies strictly between `x` and `z`, then on any
-`[x, z]` with `x < z` and no point of `s` in `(x, z)`, `g` agrees with its chord. -/
-private theorem eq_chord_of_sec {g : ℝ → ℝ} {s : Finset ℝ}
+/-- Let `s` be a finite set of reals. If `g : ℝ → ℝ` satisfies
+`(g y - g x) * (z - x) = (g z - g x) * (y - x)` whenever `x ≤ y ≤ z` and no
+point of `s` lies strictly between `x` and `z`, then `g` is affine on every such `[x, z]` with
+`x < z`. -/
+private theorem exists_affine_of_sec {g : ℝ → ℝ} {s : Finset ℝ}
     (hsec : ∀ x y z : ℝ, x ≤ y → y ≤ z →
       (∀ p ∈ s, ¬(x < p ∧ p < z)) →
       (g y - g x) * (z - x) = (g z - g x) * (y - x))
     {x z : ℝ} (hxz : x < z) (hs : ∀ p ∈ s, ¬(x < p ∧ p < z)) :
-    ∀ y ∈ Set.Icc x z, g y = g x + ((g z - g x) / (z - x)) * (y - x) := by
-  have hne : z - x ≠ 0 := ne_of_gt (sub_pos.mpr hxz)
-  intro y hy
-  have hsec_app := hsec x y z hy.1 hy.2 hs
-  have hsdiv : ((g z - g x) / (z - x)) * (z - x) = g z - g x :=
-    div_mul_cancel₀ _ hne
-  have hmul : (g y - g x) * (z - x)
-      = (((g z - g x) / (z - x)) * (y - x)) * (z - x) := by
-    linear_combination hsec_app - (y - x) * hsdiv
-  have hcancel := mul_right_cancel₀ hne hmul
-  linarith [hcancel]
+    ∃ c r : ℝ, ∀ y ∈ Set.Icc x z, g y = c + r * y := by
+  refine ⟨g x - (g z - g x) / (z - x) * x, (g z - g x) / (z - x), fun y hy => ?_⟩
+  have h := hsec x y z hy.1 hy.2 hs
+  have hne := (sub_pos.mpr hxz).ne'
+  field_simp
+  linarith
 
-/-- A function with finitely many affine pieces is continuous: around any
-point, it is affine on each side of the nearest breakpoints. -/
+/-- A real function with `PiecesLE n g` is continuous: near each point it agrees with an
+affine function on each side, including the point itself. -/
 private theorem piecesLE_continuous {g : ℝ → ℝ} {n : ℕ}
     (hP : PiecesLE n g) : Continuous g := by
   obtain ⟨s, -, hsec⟩ := hP
-  rw [continuous_iff_continuousAt]
-  intro c
-  classical
-  obtain ⟨x, hxc, hx⟩ : ∃ x, x < c ∧ ∀ p ∈ s, p < c → p ≤ x := by
-    by_cases hL : (s.filter (· < c)).Nonempty
-    · refine ⟨(s.filter (· < c)).max' hL, ?_, ?_⟩
-      · exact (Finset.mem_filter.mp (Finset.max'_mem _ hL)).2
-      · intro p hp hpc
-        exact Finset.le_max' _ p (Finset.mem_filter.mpr ⟨hp, hpc⟩)
-    · refine ⟨c - 1, by linarith, ?_⟩
-      intro p hp hpc
-      exact absurd ⟨p, Finset.mem_filter.mpr ⟨hp, hpc⟩⟩ hL
-  obtain ⟨z, hcz, hz⟩ : ∃ z, c < z ∧ ∀ p ∈ s, c < p → z ≤ p := by
-    by_cases hR : (s.filter (c < ·)).Nonempty
-    · refine ⟨(s.filter (c < ·)).min' hR, ?_, ?_⟩
-      · exact (Finset.mem_filter.mp (Finset.min'_mem _ hR)).2
-      · intro p hp hcp
-        exact Finset.min'_le _ p (Finset.mem_filter.mpr ⟨hp, hcp⟩)
-    · refine ⟨c + 1, by linarith, ?_⟩
-      intro p hp hcp
-      exact absurd ⟨p, Finset.mem_filter.mpr ⟨hp, hcp⟩⟩ hR
-  have he1 : ∀ p ∈ s, ¬(x < p ∧ p < c) := by
-    intro p hp h
-    exact (not_le_of_gt h.1) (hx p hp h.2)
-  have he2 : ∀ p ∈ s, ¬(c < p ∧ p < z) := by
-    intro p hp h
-    exact (not_le_of_gt h.2) (hz p hp h.1)
-  have hg1 := eq_chord_of_sec hsec hxc he1
-  have hg2 := eq_chord_of_sec hsec hcz he2
-  have hcont1 : ContinuousOn g (Set.Icc x c) := by
-    have hA : Continuous fun y : ℝ =>
-        g x + ((g c - g x) / (c - x)) * (y - x) :=
-      continuous_const.add
-        (continuous_const.mul (continuous_id.sub continuous_const))
-    exact hA.continuousOn.congr hg1
-  have hcont2 : ContinuousOn g (Set.Icc c z) := by
-    have hA : Continuous fun y : ℝ =>
-        g c + ((g z - g c) / (z - c)) * (y - c) :=
-      continuous_const.add
-        (continuous_const.mul (continuous_id.sub continuous_const))
-    exact hA.continuousOn.congr hg2
-  have hcont : ContinuousOn g (Set.Icc x z) := by
-    have hunion : Set.Icc x c ∪ Set.Icc c z = Set.Icc x z :=
-      Set.Icc_union_Icc_eq_Icc hxc.le hcz.le
-    rw [← hunion]
-    exact hcont1.union_of_isClosed hcont2 isClosed_Icc isClosed_Icc
-  exact hcont.continuousAt (Icc_mem_nhds hxc hcz)
+  refine continuous_iff_continuousAt.2 fun c => ?_
+  obtain ⟨ε, hε, hb⟩ := Metric.mem_nhds_iff.1
+    ((s.erase c).finite_toSet.isClosed.isOpen_compl.mem_nhds (x := c) (by simp))
+  have hs : ∀ p ∈ s, p ≠ c → ¬(c - ε < p ∧ p < c + ε) := fun p hp hpc h =>
+    hb (by rwa [Real.ball_eq_Ioo]) (by simp [hp, hpc])
+  obtain ⟨c₁, r₁, h₁⟩ := exists_affine_of_sec hsec (sub_lt_self c hε)
+    fun p hp h => hs p hp h.2.ne ⟨h.1, by linarith⟩
+  obtain ⟨c₂, r₂, h₂⟩ := exists_affine_of_sec hsec (lt_add_of_pos_right c hε)
+    fun p hp h => hs p hp h.1.ne' ⟨by linarith, h.2⟩
+  have hleft := (by fun_prop : Continuous fun y => c₁ + r₁ * y).continuousOn.congr h₁
+  have hright := (by fun_prop : Continuous fun y => c₂ + r₂ * y).continuousOn.congr h₂
+  have hc := hleft.union_of_isClosed hright isClosed_Icc isClosed_Icc
+  rw [Set.Icc_union_Icc_eq_Icc (by linarith) (by linarith)] at hc
+  exact hc.continuousAt (Icc_mem_nhds (by linarith) (by linarith))
 
-/-- Absolute value of an interval integral is bounded by the integral of the
-absolute value. -/
-private theorem abs_intervalIntegral_le (f : ℝ → ℝ) {a b : ℝ}
-    (hab : a ≤ b) :
-    |∫ t in a..b, f t| ≤ ∫ t in a..b, |f t| := by
-  rw [intervalIntegral.integral_of_le hab, intervalIntegral.integral_of_le hab]
-  have h := MeasureTheory.norm_integral_le_integral_norm f
-    (μ := MeasureTheory.volume.restrict (Set.Ioc a b))
-  simpa only [Real.norm_eq_abs] using h
+/-- If `a ≤ b` and the continuous function `h : ℝ → ℝ` agrees with `c + s * x` on `[a, b]`,
+then the integral of `|h|` there is at least `|s * (b - a) ^ 2 / 4|`. Pair each point of the
+first half with its translate in the second half to cancel the intercept. -/
+private theorem integral_abs_affine_ge {h : ℝ → ℝ} {a b c s : ℝ} (hab : a ≤ b)
+    (hcont : Continuous h) (heq : ∀ x ∈ Set.Icc a b, h x = c + s * x) :
+    |s * (b - a) ^ 2 / 4| ≤ ∫ x in a..b, |h x| := by
+  let d := (b - a) / 2
+  have hd : 0 ≤ d := by unfold d; linarith
+  have hb : a + d + d = b := by unfold d; ring
+  have hi (p q : ℝ) := hcont.abs.intervalIntegrable (μ := MeasureTheory.volume) p q
+  have ht : IntervalIntegrable (fun x => |h (x + d)|) MeasureTheory.volume a (a + d) :=
+    (hcont.abs.comp (continuous_id'.add_const d)).intervalIntegrable _ _
+  calc
+    _ = ∫ _ in a..a + d, |s * d| := by
+      rw [show s * (b - a) ^ 2 / 4 = d * (s * d) by unfold d; ring, abs_mul, abs_of_nonneg hd,
+        intervalIntegral.integral_const, smul_eq_mul, add_sub_cancel_left]
+    _ ≤ ∫ x in a..a + d, |h x| + |h (x + d)| := by
+      refine intervalIntegral.integral_mono_on (le_add_of_nonneg_right hd) (by simp)
+        ((hi _ _).add ht) fun x hx => ?_
+      have hdiff : s * d = h (x + d) - h x := by
+        rw [heq _ ⟨by linarith [hx.1], by linarith [hx.2]⟩, heq _ ⟨hx.1, by linarith [hx.2]⟩]
+        ring
+      rw [hdiff, abs_sub_comm]
+      simpa using abs_sub_le (h x) 0 (h (x + d))
+    _ = _ := by
+      rw [intervalIntegral.integral_add (hi _ _) ht,
+        intervalIntegral.integral_comp_add_right (fun x => |h x|) d, hb,
+        intervalIntegral.integral_add_adjacent_intervals (hi _ _) (hi _ _)]
 
-/-- Integral of `t - p` over `[p, q]` via the fundamental theorem. -/
-private theorem integral_sub_self (p q : ℝ) (hpq : p ≤ q) :
-    ∫ t in p..q, (t - p) = (q - p) ^ 2 / 2 := by
-  have hderiv : ∀ x ∈ Set.Ioo p q,
-      HasDerivAt ((fun t : ℝ => t - p) ^ 2) (2 * (x - p)) x := by
-    intro x _
-    have hsub : HasDerivAt (fun t : ℝ => t - p) 1 x :=
-      (hasDerivAt_id' x).sub_const p
-    simpa using hsub.pow 2
-  have hcont : ContinuousOn ((fun t : ℝ => t - p) ^ 2) (Set.Icc p q) := by
-    have hc : Continuous (fun t : ℝ => t - p) :=
-      continuous_id.sub continuous_const
-    exact (hc.pow 2).continuousOn
-  have hint : IntervalIntegrable (fun t : ℝ => 2 * (t - p))
-      MeasureTheory.volume p q := by
-    have hc : Continuous (fun t : ℝ => 2 * (t - p)) :=
-      continuous_const.mul (continuous_id.sub continuous_const)
-    exact ContinuousOn.intervalIntegrable_of_Icc hpq hc.continuousOn
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hpq hcont
-    hderiv hint
-  have hFq : ((fun t : ℝ => t - p) ^ 2) q = (q - p) ^ 2 := rfl
-  have hFp : ((fun t : ℝ => t - p) ^ 2) p = 0 := by
-    change (p - p) ^ 2 = 0
-    ring
-  rw [hFq, hFp, sub_zero] at hFTC
-  have hFTC' : 2 * (∫ t in p..q, (t - p)) = (q - p) ^ 2 := by
-    simpa only [intervalIntegral.integral_const_mul] using hFTC
-  linarith [hFTC']
-
-/-- Integral of an affine function is length times the average of the endpoint
-values. -/
-private theorem integral_affine_eq (h : ℝ → ℝ) (p q c s : ℝ)
-    (hpq : p ≤ q)
-    (heq : ∀ t ∈ Set.Icc p q, h t = c + s * (t - p)) :
-    ∫ t in p..q, h t = (q - p) * (h p + h q) / 2 := by
-  have hp_eq : h p = c := by
-    rw [heq p ⟨le_rfl, hpq⟩]
-    ring
-  have hq_eq : h q = c + s * (q - p) := heq q ⟨hpq, le_rfl⟩
-  have hcongr : ∫ t in p..q, h t = ∫ t in p..q, (c + s * (t - p)) := by
-    apply intervalIntegral.integral_congr_ae
-    apply Filter.Eventually.of_forall
-    intro t ht
-    rw [Set.uIoc_of_le hpq] at ht
-    show h t = c + s * (t - p)
-    exact heq t (Set.Ioc_subset_Icc_self ht)
-  have hconst : IntervalIntegrable (fun _ : ℝ => c) MeasureTheory.volume p q :=
-    ContinuousOn.intervalIntegrable_of_Icc hpq continuous_const.continuousOn
-  have hlin : IntervalIntegrable (fun t : ℝ => s * (t - p))
-      MeasureTheory.volume p q := by
-    have hc : Continuous (fun t : ℝ => s * (t - p)) :=
-      continuous_const.mul (continuous_id.sub continuous_const)
-    exact ContinuousOn.intervalIntegrable_of_Icc hpq hc.continuousOn
-  have hsum : ∫ t in p..q, (c + s * (t - p))
-      = (q - p) * c + s * ((q - p) ^ 2 / 2) := by
-    have hadd := intervalIntegral.integral_add hconst hlin
-    simp only [intervalIntegral.integral_const, smul_eq_mul,
-      intervalIntegral.integral_const_mul] at hadd
-    rw [integral_sub_self p q hpq] at hadd
-    exact hadd
-  rw [hcongr, hsum, hp_eq, hq_eq]
-  ring
-
-/-- Key estimate combining the two halves of an affine piece. -/
-private theorem abs_three_add_ge (A B : ℝ) :
-    2 * (|A| + |B|) ≤ |3 * A + B| + |A + 3 * B| := by
-  rcases le_total 0 A with hA | hA <;> rcases le_total 0 B with hB | hB
-  · rw [abs_of_nonneg hA, abs_of_nonneg hB,
-      abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)]
-    linarith
-  · rw [abs_of_nonneg hA, abs_of_nonpos hB]
-    rcases le_total 0 (3 * A + B) with h1 | h1 <;>
-      rcases le_total 0 (A + 3 * B) with h2 | h2
-    · rw [abs_of_nonneg h1, abs_of_nonneg h2]; linarith
-    · rw [abs_of_nonneg h1, abs_of_nonpos h2]; linarith
-    · rw [abs_of_nonpos h1, abs_of_nonneg h2]; linarith
-    · rw [abs_of_nonpos h1, abs_of_nonpos h2]; linarith
-  · rw [abs_of_nonpos hA, abs_of_nonneg hB]
-    rcases le_total 0 (3 * A + B) with h1 | h1 <;>
-      rcases le_total 0 (A + 3 * B) with h2 | h2
-    · rw [abs_of_nonneg h1, abs_of_nonneg h2]; linarith
-    · rw [abs_of_nonneg h1, abs_of_nonpos h2]; linarith
-    · rw [abs_of_nonpos h1, abs_of_nonneg h2]; linarith
-    · rw [abs_of_nonpos h1, abs_of_nonpos h2]; linarith
-  · rw [abs_of_nonpos hA, abs_of_nonpos hB,
-      abs_of_nonpos (by linarith), abs_of_nonpos (by linarith)]
-    linarith
-
-/-- On an interval where `h` is affine, the integral of `|h|` is at least the
-quarter-length times the endpoint absolute-value sum. -/
-private theorem integral_abs_affine_half (h : ℝ → ℝ) (u v c s : ℝ)
-    (huv : u ≤ v)
-    (heq : ∀ t ∈ Set.Icc u v, h t = c + s * (t - u))
-    (hcont : ContinuousOn h (Set.Icc u v)) :
-    (v - u) * (|h u| + |h v|) / 4 ≤ ∫ t in u..v, |h t| := by
-  set m : ℝ := (u + v) / 2 with hmdef
-  have hum : u ≤ m := by rw [hmdef]; linarith [huv]
-  have hmv : m ≤ v := by rw [hmdef]; linarith [huv]
-  have hm_mem : m ∈ Set.Icc u v := ⟨hum, hmv⟩
-  have hcont_abs : ContinuousOn (fun t => |h t|) (Set.Icc u v) := hcont.abs
-  have hI1 : IntervalIntegrable (fun t => |h t|) MeasureTheory.volume u m :=
-    ContinuousOn.intervalIntegrable_of_Icc hum
-      (hcont_abs.mono (fun t ht => ⟨ht.1, ht.2.trans hmv⟩))
-  have hI2 : IntervalIntegrable (fun t => |h t|) MeasureTheory.volume m v :=
-    ContinuousOn.intervalIntegrable_of_Icc hmv
-      (hcont_abs.mono (fun t ht => ⟨hum.trans ht.1, ht.2⟩))
-  have hadj : (∫ t in u..m, |h t|) + (∫ t in m..v, |h t|)
-      = ∫ t in u..v, |h t| :=
-    intervalIntegral.integral_add_adjacent_intervals hI1 hI2
-  have heq1 : ∀ t ∈ Set.Icc u m, h t = c + s * (t - u) :=
-    fun t ht => heq t ⟨ht.1, ht.2.trans hmv⟩
-  have heq2 : ∀ t ∈ Set.Icc m v, h t = (c + s * (m - u)) + s * (t - m) := by
-    intro t ht
-    have h1 := heq t ⟨hum.trans ht.1, ht.2⟩
-    linarith [h1]
-  have hmid : h m = (h u + h v) / 2 := by
-    have e1 := heq u ⟨le_rfl, huv⟩
-    have e2 := heq v ⟨huv, le_rfl⟩
-    have e3 := heq m hm_mem
-    rw [hmdef] at e3 ⊢
-    rw [e1, e2, e3]
-    ring
-  have haff1 : ∫ t in u..m, h t = (m - u) * (h u + h m) / 2 :=
-    integral_affine_eq h u m c s hum heq1
-  have haff2 : ∫ t in m..v, h t = (v - m) * (h m + h v) / 2 :=
-    integral_affine_eq h m v (c + s * (m - u)) s hmv heq2
-  have hlen : m - u = (v - u) / 2 ∧ v - m = (v - u) / 2 := by
-    rw [hmdef]
-    constructor <;> ring
-  have hb1 := abs_intervalIntegral_le h hum
-  have hb2 := abs_intervalIntegral_le h hmv
-  have e1 : h u + h m = (3 * (h u) + (h v)) / 2 := by rw [hmid]; ring
-  have e2 : h m + h v = ((h u) + 3 * (h v)) / 2 := by rw [hmid]; ring
-  have halg := abs_three_add_ge (h u) (h v)
-  have hK : (0 : ℝ) ≤ (v - u) / 2 := by linarith [huv]
-  have eabs1 : |((v - u) / 2) * ((3 * (h u) + (h v)) / 2) / 2|
-      = ((v - u) / 2) * (|3 * (h u) + (h v)| / 4) := by
-    rw [abs_div, abs_mul, abs_of_nonneg hK, abs_div]
+/-- For natural `k, j` and `t ∈ [0, 1]` with `j ≤ 2 ^ k * t ≤ j + 1`, put `u = 2 ^ k * t - j`.
+The `(k + 1)`-fold tent iterate at `t` is `2 * u` if `u ≤ 1 / 2` and `2 - 2 * u` otherwise. -/
+private theorem tentIter_tooth (k j : ℕ) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1)
+    (h0 : (j : ℝ) ≤ 2 ^ k * t) (h1 : 2 ^ k * t ≤ j + 1) :
+    tentIter (k + 1) t =
+      if 2 ^ k * t ≤ j + 1 / 2 then 2 * (2 ^ k * t - j) else 2 - 2 * (2 ^ k * t - j) := by
+  rw [tentIter_succ_eq_tent_fract k t ht.1 ht.2, ← Int.fract_sub_natCast _ j]
+  rcases h1.lt_or_eq with h1 | h1
+  · rw [Int.fract_eq_self.mpr ⟨sub_nonneg.mpr h0, by linarith⟩]
+    split_ifs
+    · exact tent_eq_two_mul _ (by linarith) (by linarith)
+    · exact tent_eq_two_sub _ (by linarith) (by linarith)
+  · rw [show 2 ^ k * t - j = 1 by linarith, ite_eq_right (by linarith), Int.fract_one,
+      tent_eq_two_mul _ le_rfl (by norm_num)]
     norm_num
-    ring
-  have eabs2 : |((v - u) / 2) * (((h u) + 3 * (h v)) / 2) / 2|
-      = ((v - u) / 2) * (|(h u) + 3 * (h v)| / 4) := by
-    rw [abs_div, abs_mul, abs_of_nonneg hK, abs_div]
-    norm_num
-    ring
-  rw [haff1, hlen.1, e1, eabs1] at hb1
-  rw [haff2, hlen.2, e2, eabs2] at hb2
-  have hsum := add_le_add hb1 hb2
-  have hmul := mul_le_mul_of_nonneg_left halg
-    (show (0 : ℝ) ≤ (v - u) / 8 by linarith [huv])
-  linear_combination hsum + hmul + hadj
 
-/-- Dyadic grid points are strictly monotone in the numerator. -/
-private theorem dyad_strictMono (k m n : ℕ) (h : m < n) :
-    (m : ℝ) / (2 : ℝ) ^ k < (n : ℝ) / (2 : ℝ) ^ k := by
-  have h2k : (0 : ℝ) < (2 : ℝ) ^ k := by positivity
-  have hlt : (m : ℝ) < (n : ℝ) := by exact_mod_cast h
-  exact (div_lt_div_iff_of_pos_right h2k).mpr hlt
-
-/-- Scaling a dyadic grid point by `2 ^ k` recovers the numerator. -/
-private theorem dyad_mul (k j : ℕ) :
-    (2 : ℝ) ^ k * ((j : ℝ) / (2 : ℝ) ^ k) = (j : ℝ) := by
-  have hne : (2 : ℝ) ^ k ≠ 0 := ne_of_gt (by positivity)
-  rw [mul_comm ((2 : ℝ) ^ k) _]
-  exact div_mul_cancel₀ _ hne
-
-/-- Dyadic grid points at or below the top stay in `[0, 1]`. -/
-private theorem dyad_le_one (k j : ℕ) (hj : j ≤ 2 ^ k) :
-    (j : ℝ) / (2 : ℝ) ^ k ≤ 1 := by
-  have h2k : (0 : ℝ) < (2 : ℝ) ^ k := by positivity
-  have hcast : ((2 ^ k : ℕ) : ℝ) = (2 : ℝ) ^ k := by norm_cast
-  rw [div_le_iff₀ h2k, ← hcast, one_mul]
-  exact_mod_cast hj
-
-/-- The iterate vanishes where `2 ^ k * y` is an integer. -/
-private theorem fract_zero_of_dyad (k j : ℕ) (y : ℝ)
-    (hy : (2 : ℝ) ^ k * y = (j : ℝ)) (h0 : 0 ≤ y) (h1 : y ≤ 1) :
-    tentIter (k + 1) y = 0 := by
-  have hfr : Int.fract ((2 : ℝ) ^ k * y) = 0 := by
-    rw [hy, Int.fract_natCast]
-  rw [tentIter_succ_eq_tent_fract k y h0 h1, hfr,
-    tent_eq_two_mul _ (by norm_num) (by norm_num)]
-  norm_num
-
-/-- If `j ≤ x < j + 1` for a natural number `j`, then `Int.fract x = x - j`. -/
-private theorem fract_eq_sub_of_le_of_lt {x : ℝ} {j : ℕ} (hlo : (j : ℝ) ≤ x)
-    (hhi : x < (j : ℝ) + 1) : Int.fract x = x - j := by
-  rw [← Int.fract_sub_natCast x j]
-  exact Int.fract_eq_self.mpr ⟨by linarith, by linarith⟩
-
-/-- The iterate peaks where `2 ^ k * y` is a half-integer. -/
-private theorem fract_one_of_dyad (k j : ℕ) (y : ℝ)
-    (hy : (2 : ℝ) ^ k * y = (j : ℝ) + 1 / 2) (h0 : 0 ≤ y)
-    (h1 : y ≤ 1) : tentIter (k + 1) y = 1 := by
-  have hfr : Int.fract ((2 : ℝ) ^ k * y) = 1 / 2 := by
-    rw [fract_eq_sub_of_le_of_lt (j := j) (by linarith) (by linarith), hy]
-    ring
-  rw [tentIter_succ_eq_tent_fract k y h0 h1, hfr,
-    tent_eq_two_mul _ (by norm_num) (by norm_num)]
-  norm_num
-
-/-- Difference of two affine functions over a half-tooth. -/
-private theorem tooth_half_ge (f g : ℝ → ℝ) (u v : ℝ)
-    (cf cg sf sg : ℝ) (huv : u ≤ v) (w : ℝ) (hw : v - u = w)
-    (hf : ∀ t ∈ Set.Icc u v, f t = cf + sf * (t - u))
-    (hg : ∀ t ∈ Set.Icc u v, g t = cg + sg * (t - u))
-    (hcont : ContinuousOn (fun x => f x - g x) (Set.Icc u v)) :
-    w * (|f u - g u| + |f v - g v|) / 4 ≤
-      ∫ t in u..v, |f t - g t| := by
-  have heq : ∀ t ∈ Set.Icc u v,
-      (fun x => f x - g x) t = (cf - cg) + (sf - sg) * (t - u) := by
-    intro t ht
-    change f t - g t = (cf - cg) + (sf - sg) * (t - u)
-    rw [hf t ht, hg t ht]
-    ring
-  have hmain := integral_abs_affine_half (fun x => f x - g x) u v
-    (cf - cg) (sf - sg) huv heq hcont
-  simpa only [hw] using hmain
-
-/-- The iterate is affine on the rising half of each tooth. -/
-private theorem tooth_left_affine (k j : ℕ) (aj mid : ℝ)
-    (haj : (2 : ℝ) ^ k * aj = (j : ℝ))
-    (hmid : (2 : ℝ) ^ k * mid = (j : ℝ) + 1 / 2)
-    (_hlo : aj ≤ mid) (ha0 : 0 ≤ aj) (hm1 : mid ≤ 1) :
-    ∀ t ∈ Set.Icc aj mid,
-      tentIter (k + 1) t = 0 + ((2 : ℝ) ^ k * 2) * (t - aj) := by
-  have h2k : (0 : ℝ) < (2 : ℝ) ^ k := by positivity
-  intro t ht
-  have ht0 : 0 ≤ t := le_trans ha0 ht.1
-  have ht1 : t ≤ 1 := le_trans ht.2 hm1
-  have hlo' : (j : ℝ) ≤ (2 : ℝ) ^ k * t := by
-    have h := mul_le_mul_of_nonneg_left ht.1 (le_of_lt h2k)
-    rw [haj] at h
-    exact h
-  have hhi' : (2 : ℝ) ^ k * t ≤ (j : ℝ) + 1 / 2 := by
-    have h := mul_le_mul_of_nonneg_left ht.2 (le_of_lt h2k)
-    rw [hmid] at h
-    exact h
-  have hfr : Int.fract ((2 : ℝ) ^ k * t)
-      = (2 : ℝ) ^ k * t - (j : ℝ) :=
-    fract_eq_sub_of_le_of_lt hlo' (by linarith [hhi'])
-  have hf0 : 0 ≤ (2 : ℝ) ^ k * t - (j : ℝ) := by linarith [hlo']
-  have hf1 : (2 : ℝ) ^ k * t - (j : ℝ) ≤ 1 / 2 := by
-    linarith [hhi']
-  rw [tentIter_succ_eq_tent_fract k t ht0 ht1, hfr,
-    tent_eq_two_mul _ hf0 hf1]
-  linear_combination 2 * haj
-
-/-- The iterate is affine on the falling half of each tooth. -/
-private theorem tooth_right_affine (k j : ℕ) (aj bj mid : ℝ)
-    (haj : (2 : ℝ) ^ k * aj = (j : ℝ))
-    (hbj : (2 : ℝ) ^ k * bj = ((j + 1 : ℕ) : ℝ))
-    (hmid : (2 : ℝ) ^ k * mid = (j : ℝ) + 1 / 2)
-    (hm : mid = (aj + bj) / 2)
-    (ha0 : 0 ≤ aj) (hb1 : bj ≤ 1) (hlt : aj < bj)
-    (hfbj : tentIter (k + 1) bj = 0) :
-    ∀ t ∈ Set.Icc mid bj,
-      tentIter (k + 1) t
-        = 1 + (-((2 : ℝ) ^ k * 2)) * (t - mid) := by
-  have h2k : (0 : ℝ) < (2 : ℝ) ^ k := by positivity
-  have hbj2 : (2 : ℝ) ^ k * bj = (j : ℝ) + 1 := by exact_mod_cast hbj
-  have hwidth : (2 : ℝ) ^ k * (bj - aj) = 1 := by
-    linear_combination hbj2 - haj
-  have hmid0 : 0 ≤ mid := by rw [hm]; linarith [ha0, hlt]
-  have hmid_hi : mid ≤ bj := by rw [hm]; linarith [hlt]
-  intro t ht
-  have ht0 : 0 ≤ t := le_trans hmid0 ht.1
-  have ht1 : t ≤ 1 := le_trans ht.2 hb1
-  by_cases htb : t = bj
-  · rw [htb, hfbj]
-    have e : bj - mid = (bj - aj) / 2 := by rw [hm]; ring
-    have hneg : (-((2 : ℝ) ^ k * 2)) * (bj - mid) = -1 := by
-      rw [e]
-      linear_combination -hwidth
-    rw [hneg]
-    norm_num
-  · have hltb : t < bj := lt_of_le_of_ne ht.2 htb
-    have hlo'' : (j : ℝ) + 1 / 2 ≤ (2 : ℝ) ^ k * t := by
-      have h := mul_le_mul_of_nonneg_left ht.1 (le_of_lt h2k)
-      rw [hmid] at h
-      exact h
-    have htb'' : (2 : ℝ) ^ k * t < (j : ℝ) + 1 := by
-      have h := mul_lt_mul_of_pos_left hltb h2k
-      rw [hbj2] at h
-      exact h
-    have hfr : Int.fract ((2 : ℝ) ^ k * t)
-        = (2 : ℝ) ^ k * t - (j : ℝ) :=
-      fract_eq_sub_of_le_of_lt (by linarith [hlo'']) htb''
-    have hf0 : 1 / 2 ≤ (2 : ℝ) ^ k * t - (j : ℝ) := by
-      linarith [hlo'']
-    have hf1 : (2 : ℝ) ^ k * t - (j : ℝ) ≤ 1 := by
-      linarith [htb'']
-    rw [tentIter_succ_eq_tent_fract k t ht0 ht1, hfr,
-      tent_eq_two_sub _ hf0 hf1]
-    linear_combination -2 * hmid
-
-/-- Each tooth free of breakpoints contributes `1 / (4 * 2 ^ k)`. -/
-private theorem tooth_integral_ge (k j : ℕ) (g : ℝ → ℝ)
-    (s : Finset ℝ)
+/-- Let `g : ℝ → ℝ` satisfy the secant identity for every `x ≤ y ≤ z` with no point of the
+finite set `s` in `(x, z)`. Suppose `0 ≤ a < b ≤ 1`, `s` misses `(a, b)`, and for natural `k, j`,
+multiplication by `2 ^ k` sends `a`, `m = (a + b) / 2` and `b` to `j`, `j + 1 / 2` and `j + 1`.
+If the difference between the `(k + 1)`-fold tent iterate and `g` is continuous, the integral
+of its absolute value on `[a, b]` is at least `1 / (4 * 2 ^ k)`. -/
+private theorem tooth_integral_ge (k j : ℕ) (g : ℝ → ℝ) (s : Finset ℝ)
     (hsec : ∀ x y z : ℝ, x ≤ y → y ≤ z →
       (∀ p ∈ s, ¬(x < p ∧ p < z)) →
       (g y - g x) * (z - x) = (g z - g x) * (y - x))
     (hcont : Continuous (fun x => tentIter (k + 1) x - g x))
-    (aj bj mid : ℝ)
-    (haj : (2 : ℝ) ^ k * aj = (j : ℝ))
-    (hbj : (2 : ℝ) ^ k * bj = ((j + 1 : ℕ) : ℝ))
-    (hmid : (2 : ℝ) ^ k * mid = (j : ℝ) + 1 / 2)
-    (hm : mid = (aj + bj) / 2)
-    (hlt : aj < bj) (ha0 : 0 ≤ aj) (hb1 : bj ≤ 1)
-    (hgood : ∀ p ∈ s, ¬(aj < p ∧ p < bj)) :
-    1 / (4 * (2 : ℝ) ^ k) ≤
-      ∫ x in aj..bj, |tentIter (k + 1) x - g x| := by
-  have h2k : (0 : ℝ) < (2 : ℝ) ^ k := by positivity
-  have hne : bj - aj ≠ 0 := ne_of_gt (sub_pos.mpr hlt)
-  have hmid_lo : aj ≤ mid := by rw [hm]; linarith [hlt]
-  have hmid_hi : mid ≤ bj := by rw [hm]; linarith [hlt]
-  have hmid0 : 0 ≤ mid := le_trans ha0 hmid_lo
-  have hmid1 : mid ≤ 1 := le_trans hmid_hi hb1
-  have haj1 : aj ≤ 1 := le_trans hlt.le hb1
-  have hbj0 : 0 ≤ bj := le_trans ha0 hlt.le
-  have hfaj : tentIter (k + 1) aj = 0 :=
-    fract_zero_of_dyad k j aj haj ha0 haj1
-  have hfbj : tentIter (k + 1) bj = 0 :=
-    fract_zero_of_dyad k (j + 1) bj hbj hbj0 hb1
-  have hfmid : tentIter (k + 1) mid = 1 :=
-    fract_one_of_dyad k j mid hmid hmid0 hmid1
-  have hsdiv : ((g bj - g aj) / (bj - aj)) * (bj - aj)
-      = g bj - g aj := div_mul_cancel₀ _ hne
-  have heq : ∀ t ∈ Set.Icc aj bj,
-      g t = g aj + ((g bj - g aj) / (bj - aj)) * (t - aj) :=
-    eq_chord_of_sec hsec hlt hgood
-  have hgl : ∀ t ∈ Set.Icc aj mid,
-      g t = g aj + ((g bj - g aj) / (bj - aj)) * (t - aj) :=
-    fun t ht => heq t ⟨ht.1, ht.2.trans hmid_hi⟩
-  have hgr : ∀ t ∈ Set.Icc mid bj,
-      g t = g mid + ((g bj - g aj) / (bj - aj)) * (t - mid) := by
-    intro t ht
-    have e1 := heq t ⟨hmid_lo.trans ht.1, ht.2⟩
-    have e2 := heq mid ⟨hmid_lo, hmid_hi⟩
-    have hdist : ((g bj - g aj) / (bj - aj)) * (t - aj)
-        = ((g bj - g aj) / (bj - aj)) * (t - mid)
-          + ((g bj - g aj) / (bj - aj)) * (mid - aj) := by ring
-    linarith [e1, e2, hdist]
-  have hhalfm : mid - aj = (bj - aj) / 2 := by rw [hm]; ring
-  have hlen2 : bj - mid = (bj - aj) / 2 := by rw [hm]; ring
-  have hgm : g mid = (g aj + g bj) / 2 := by
-    have e := heq mid ⟨hmid_lo, hmid_hi⟩
-    have hs2 : ((g bj - g aj) / (bj - aj)) * ((bj - aj) / 2)
-        = (g bj - g aj) / 2 := by
-      rw [show ((g bj - g aj) / (bj - aj)) * ((bj - aj) / 2)
-        = (((g bj - g aj) / (bj - aj)) * (bj - aj)) / 2 from by ring,
-        hsdiv]
-    rw [hhalfm] at e
-    rw [hs2] at e
-    linarith [e]
-  have hfl := tooth_left_affine k j aj mid haj hmid hmid_lo ha0 hmid1
-  have hfr := tooth_right_affine k j aj bj mid haj hbj hmid hm
-    ha0 hb1 hlt hfbj
-  have hcontG : ContinuousOn (fun x => tentIter (k + 1) x - g x)
-      (Set.Icc aj bj) := hcont.continuousOn
-  have hH1 := tooth_half_ge (tentIter (k + 1)) g aj mid 0 (g aj)
-    ((2 : ℝ) ^ k * 2) ((g bj - g aj) / (bj - aj)) hmid_lo
-    ((bj - aj) / 2) hhalfm hfl hgl
-    (hcontG.mono (fun t ht => ⟨ht.1, ht.2.trans hmid_hi⟩))
-  have hH2 := tooth_half_ge (tentIter (k + 1)) g mid bj 1 (g mid)
-    (-((2 : ℝ) ^ k * 2)) ((g bj - g aj) / (bj - aj)) hmid_hi
-    ((bj - aj) / 2) hlen2 hfr hgr
-    (hcontG.mono (fun t ht => ⟨hmid_lo.trans ht.1, ht.2⟩))
-  have hI1 : IntervalIntegrable (fun t => |tentIter (k + 1) t - g t|)
-      MeasureTheory.volume aj mid :=
-    ContinuousOn.intervalIntegrable_of_Icc hmid_lo
-      hcont.abs.continuousOn
-  have hI2 : IntervalIntegrable (fun t => |tentIter (k + 1) t - g t|)
-      MeasureTheory.volume mid bj :=
-    ContinuousOn.intervalIntegrable_of_Icc hmid_hi
-      hcont.abs.continuousOn
-  have hadj : (∫ t in aj..mid, |tentIter (k + 1) t - g t|)
-      + (∫ t in mid..bj, |tentIter (k + 1) t - g t|)
-      = ∫ t in aj..bj, |tentIter (k + 1) t - g t| :=
-    intervalIntegral.integral_add_adjacent_intervals hI1 hI2
-  have hsum := add_le_add hH1 hH2
-  rw [hadj] at hsum
-  have ehl : tentIter (k + 1) aj - g aj = -(g aj) := by
-    rw [hfaj]; ring
-  have ehr : tentIter (k + 1) bj - g bj = -(g bj) := by
-    rw [hfbj]; ring
-  have ehm : tentIter (k + 1) mid - g mid
-      = 1 - (g aj + g bj) / 2 := by rw [hfmid, hgm]
-  have h2hm : 2 * |1 - (g aj + g bj) / 2|
-      = |2 - g aj - g bj| := by
-    rw [show (2 : ℝ) - g aj - g bj
-      = 2 * (1 - (g aj + g bj) / 2) from by ring,
-      abs_mul, abs_of_nonneg (show (0 : ℝ) ≤ 2 by norm_num)]
-  have htri : (2 : ℝ) ≤ |g aj| + |2 - g aj - g bj| + |g bj| := by
-    have t1 : |g aj + g bj| ≤ |g aj| + |g bj| := abs_add_le _ _
-    have t2 : |(g aj + g bj) + (2 - (g aj + g bj))|
-        ≤ |g aj + g bj| + |2 - (g aj + g bj)| := abs_add_le _ _
-    have e : (g aj + g bj) + (2 - (g aj + g bj)) = 2 := by ring
-    rw [e, abs_of_nonneg (show (0 : ℝ) ≤ 2 by norm_num)] at t2
-    have e3 : (2 : ℝ) - g aj - g bj = 2 - (g aj + g bj) := by ring
-    rw [e3]
-    linarith [t1, t2]
-  have hS : (2 : ℝ) ≤ |tentIter (k + 1) aj - g aj|
-      + 2 * |tentIter (k + 1) mid - g mid|
-      + |tentIter (k + 1) bj - g bj| := by
-    rw [ehl, ehr, ehm, abs_neg, abs_neg, h2hm]
-    exact htri
-  have hnn : (0 : ℝ) ≤ (bj - aj) / 2 := by linarith [hlt]
-  have hmul := mul_le_mul_of_nonneg_left hS hnn
-  have eL : ((bj - aj) / 2)
-        * (|tentIter (k + 1) aj - g aj|
-          + |tentIter (k + 1) mid - g mid|) / 4
-      + ((bj - aj) / 2)
-        * (|tentIter (k + 1) mid - g mid|
-          + |tentIter (k + 1) bj - g bj|) / 4
-      = ((bj - aj) / 2)
-        * (|tentIter (k + 1) aj - g aj|
-          + 2 * |tentIter (k + 1) mid - g mid|
-          + |tentIter (k + 1) bj - g bj|) / 4 := by ring
-  have eR : ((bj - aj) / 2) * 2 / 4 = (bj - aj) / 4 := by ring
-  have hle : ((bj - aj) / 2) * 2 / 4
-      ≤ ((bj - aj) / 2)
-        * (|tentIter (k + 1) aj - g aj|
-          + 2 * |tentIter (k + 1) mid - g mid|
-          + |tentIter (k + 1) bj - g bj|) / 4 := by
-    linarith [hmul]
-  rw [eR, ← eL] at hle
-  have hfin : (bj - aj) / 4 ≤
-      ∫ x in aj..bj, |tentIter (k + 1) x - g x| :=
-    hle.trans hsum
-  have hbj2 : (2 : ℝ) ^ k * bj = (j : ℝ) + 1 := by exact_mod_cast hbj
-  have hwidth : (2 : ℝ) ^ k * (bj - aj) = 1 := by
-    linear_combination hbj2 - haj
-  have hfin2 : (bj - aj) / 4 = 1 / (4 * (2 : ℝ) ^ k) := by
-    have h4 : (4 : ℝ) ≠ 0 := by norm_num
-    have hW : 4 * (2 : ℝ) ^ k ≠ 0 := by positivity
-    rw [div_eq_div_iff h4 hW]
-    linear_combination 4 * hwidth
-  rw [hfin2] at hfin
-  exact hfin
+    (a b m : ℝ) (ha : (2 : ℝ) ^ k * a = j) (hb : (2 : ℝ) ^ k * b = ((j + 1 : ℕ) : ℝ))
+    (hmid : (2 : ℝ) ^ k * m = j + 1 / 2) (hm : m = (a + b) / 2)
+    (hlt : a < b) (ha0 : 0 ≤ a) (hb1 : b ≤ 1) (hgood : ∀ p ∈ s, ¬(a < p ∧ p < b)) :
+    1 / (4 * (2 : ℝ) ^ k) ≤ ∫ x in a..b, |tentIter (k + 1) x - g x| := by
+  obtain ⟨c, r, hg⟩ := exists_affine_of_sec hsec hlt hgood
+  have hN : (0 : ℝ) < 2 ^ k := by positivity
+  have ham : a ≤ m := by linarith
+  have hmb : m ≤ b := by linarith
+  push_cast at hb
+  have ht (t : ℝ) (h : t ∈ Set.Icc a b) := tentIter_tooth k j
+    (show t ∈ Set.Icc (0 : ℝ) 1 from ⟨ha0.trans h.1, h.2.trans hb1⟩)
+    (ha.symm.trans_le (mul_le_mul_of_nonneg_left h.1 hN.le))
+    ((mul_le_mul_of_nonneg_left h.2 hN.le).trans_eq hb)
+  have hL := integral_abs_affine_ge (c := -2 * j - c) (s := 2 * 2 ^ k - r) ham hcont
+    fun t h => by
+      have h' := Set.Icc_subset_Icc le_rfl hmb h
+      rw [ht t h', hg t h', ite_eq_left ((mul_le_mul_of_nonneg_left h.2 hN.le).trans_eq hmid)]
+      ring
+  have hR := integral_abs_affine_ge (c := 2 + 2 * j - c) (s := -2 * 2 ^ k - r) hmb hcont
+    fun t h => by
+      have h' := Set.Icc_subset_Icc ham le_rfl h
+      rw [ht t h', hg t h']
+      have := hmid.symm.trans_le (mul_le_mul_of_nonneg_left h.1 hN.le)
+      split_ifs <;> linarith
+  -- Take opposite signs on the two halves: the quarter weights −, +, +, − cancel the slope r.
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hcont.abs.intervalIntegrable a m)
+    (hcont.abs.intervalIntegrable m b)]
+  refine le_trans (le_of_eq ?_) (add_le_add ((le_abs_self _).trans hL) ((neg_le_abs _).trans hR))
+  have hw : (2 : ℝ) ^ k * (b - a) = 1 := by rw [mul_sub, ha, hb]; ring
+  rw [hm, div_eq_iff (by positivity)]
+  calc
+    1 = (2 ^ k * (b - a)) ^ 2 := by rw [hw, one_pow]
+    _ = _ := by ring
 
-/-- The integral over `[0, m / 2 ^ k]` splits over dyadic teeth. -/
+/-- Dyadic grid points are strictly monotone in the numerator. -/
+private theorem dyad_strictMono (k m n : ℕ) (h : m < n) :
+    (m : ℝ) / (2 : ℝ) ^ k < (n : ℝ) / (2 : ℝ) ^ k := by
+  gcongr
+
+/-- Scaling a dyadic grid point by `2 ^ k` recovers the numerator. -/
+private theorem dyad_mul (k j : ℕ) :
+    (2 : ℝ) ^ k * ((j : ℝ) / (2 : ℝ) ^ k) = (j : ℝ) := by
+  field_simp
+
+/-- Dyadic grid points at or below the top stay in `[0, 1]`. -/
+private theorem dyad_le_one (k j : ℕ) (hj : j ≤ 2 ^ k) :
+    (j : ℝ) / (2 : ℝ) ^ k ≤ 1 := by
+  rw [div_le_iff₀ (by positivity), one_mul]
+  exact_mod_cast hj
+
+/-- For real functions `f, g` with continuous absolute difference and naturals `k, m`, the
+integral of `|f - g|` over `[0, m / 2 ^ k]` splits over the `m` dyadic intervals. -/
 private theorem integral_split_dyadic (f g : ℝ → ℝ) (k : ℕ)
     (hcont : Continuous (fun x => |f x - g x|)) (m : ℕ) :
     ∫ x in (0 : ℝ)..((m : ℝ) / (2 : ℝ) ^ k), |f x - g x|
       = ∑ j ∈ Finset.range m,
         ∫ x in ((j : ℝ) / (2 : ℝ) ^ k)..
           (((j + 1 : ℕ) : ℝ) / (2 : ℝ) ^ k), |f x - g x| := by
-  induction m with
-  | zero =>
-    simp only [Nat.cast_zero, zero_div,
-      intervalIntegral.integral_same, Finset.sum_range_zero]
-  | succ m ih =>
-    show ∫ x in (0 : ℝ)..(((m + 1 : ℕ) : ℝ) / (2 : ℝ) ^ k),
-          |f x - g x|
-        = ∑ j ∈ Finset.range (m + 1),
-          ∫ x in ((j : ℝ) / (2 : ℝ) ^ k)..
-            (((j + 1 : ℕ) : ℝ) / (2 : ℝ) ^ k), |f x - g x|
-    have h0m : (0 : ℝ) ≤ (m : ℝ) / (2 : ℝ) ^ k := by positivity
-    have hmm : (m : ℝ) / (2 : ℝ) ^ k
-        ≤ (((m + 1 : ℕ) : ℝ) / (2 : ℝ) ^ k) :=
-      (dyad_strictMono k m (m + 1) (by omega)).le
-    have hI1 : IntervalIntegrable (fun x => |f x - g x|)
-        MeasureTheory.volume 0 ((m : ℝ) / (2 : ℝ) ^ k) :=
-      ContinuousOn.intervalIntegrable_of_Icc h0m
-        hcont.continuousOn
-    have hI2 : IntervalIntegrable (fun x => |f x - g x|)
-        MeasureTheory.volume ((m : ℝ) / (2 : ℝ) ^ k)
-        (((m + 1 : ℕ) : ℝ) / (2 : ℝ) ^ k) :=
-      ContinuousOn.intervalIntegrable_of_Icc hmm
-        hcont.continuousOn
-    have hadj := intervalIntegral.integral_add_adjacent_intervals hI1 hI2
-    simp only [Finset.sum_range_succ, ← hadj, ih]
+  simpa only [Nat.cast_zero, zero_div] using
+    (intervalIntegral.sum_integral_adjacent_intervals (n := m)
+      (a := fun j : ℕ => (j : ℝ) / 2 ^ k) (μ := MeasureTheory.volume)
+      fun _ _ => hcont.intervalIntegrable _ _).symm
 
 /-- **Functions with few pieces cannot approximate deep tent iterates.** Let $\Delta$ be the tent
 map on $[0, 1]$ and $\Delta^{k}$ its $k$-fold iterate. For every natural number $L$ and every
