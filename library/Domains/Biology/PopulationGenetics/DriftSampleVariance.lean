@@ -55,12 +55,14 @@ one neutral Wright–Fisher step, $X \sim \mathrm{Bin}(M, p)$, and given $X = j$
 count be $Y \sim \mathrm{Bin}(n, j/M)$ ($n$ independent copies drawn with replacement). Under the
 joint law of $(X, Y)$, which gives $(j, k)$ the weight
 $\binom{M}{j} p^j (1-p)^{M-j} \binom{n}{k} (j/M)^k (1 - j/M)^{n-k}$,
+
 $$\operatorname{Var}(Y/n) = p(1-p)\left[\frac{1}{M} + \frac{1 - 1/M}{n}\right].$$
 
 Source: G. Coop, *Population and Quantitative Genetics* (notes, August 2020), §4.1, equations
-4.1–4.2; Appendix A.2, equations A.22 and A.26–A.29 (not read; unverified).
+4.1–4.2; Appendix A.2, equations A.22 and A.26–A.29, as background for the Wright–Fisher step and
+the moment identities (not read; unverified).
 
-The proof is derived here. -/
+The two-stage variance formula and its proof are derived here. -/
 theorem variance_sample_after_drift {N n : ℕ} (hN : 0 < N) (hn : 0 < n) (i : Fin (2 * N + 1)) :
     variance
         (fun jk : Fin (2 * N + 1) × Fin (n + 1) =>
