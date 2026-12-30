@@ -172,7 +172,7 @@ end Components
 
 section SmallTensor
 
-variable {k : Type} [Field k] (X : Stack (Spec (.of k)))
+variable {k : Type} [CommRing k] (X : Stack (Spec (.of k)))
 
 instance smallTensorLeftAdditive (M : ModulePresheaf X) :
     ((curriedTensor (ModulePresheaf X)).obj M).Additive where
@@ -208,13 +208,19 @@ instance smallTensorRightPreserves (M : ModulePresheaf X) :
     PreservesColimitsOfSize.{0, 0} (tensorRight M) :=
   preservesColimits_of_natIso (BraidedCategory.tensorLeftIsoTensorRight M)
 
+end SmallTensor
+
+section SmallTensorComplex
+
+variable {k : Type} [Field k] (X : Stack (Spec (.of k)))
+
 instance smallTensorComplexStruct : MonoidalCategoryStruct (Complex X) :=
   HomologicalComplex.monoidalCategoryStruct (ModulePresheaf X) (ComplexShape.up ℤ)
 
 instance smallTensorComplexMonoidal : MonoidalCategory (Complex X) :=
   HomologicalComplex.monoidalCategory (ModulePresheaf X) (ComplexShape.up ℤ)
 
-end SmallTensor
+end SmallTensorComplex
 
 variable {k : Type} [Field k] {X Y : Stack (Spec (.of k))}
   {f : StackHom X Y} (C : Context X) (B : CotangentBinding f C)

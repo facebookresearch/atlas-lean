@@ -103,7 +103,7 @@ instance familyGroupoid : Groupoid (Family W S n g T) where
   inv_comp f := by apply FamilyIso.ext <;> ext <;> simp
   comp_inv f := by apply FamilyIso.ext <;> ext <;> simp
 
-def fibreMap (F : Family W S n g T) {Ω : Type} [Field Ω] (x : Spec (.of Ω) ⟶ T.left) :
+def fibreMap (F : Family W S n g T) {Ω : Type} [CommRing Ω] (x : Spec (.of Ω) ⟶ T.left) :
     pullback F.curve.π x ⟶ pullback F.target.projection.left x :=
   pullback.lift (pullback.fst F.curve.π x ≫ F.map) (pullback.snd F.curve.π x)
     (by rw [Category.assoc, F.over]; exact pullback.condition)
