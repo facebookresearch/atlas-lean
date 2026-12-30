@@ -27,7 +27,7 @@ inclusion or an equivalence is an inclusion or an equality of extensions under a
 ## References
 
 * [F. Baader, B. Bednarczyk and S. Rudolph, *Satisfiability and Query Answering in Description
-  Logics with Global and Local Cardinality Constraints*][baader2020alcsccpp] (not read; unverified)
+  Logics with Global and Local Cardinality Constraints*][baader2020alcsccpp]
 -/
 
 @[expose] public section
@@ -42,7 +42,7 @@ variable {ConceptName RoleName : Type} {inverseRoles : Bool}
 
 Source: [F. Baader, B. Bednarczyk and S. Rudolph, *Satisfiability and Query Answering in
 Description Logics with Global and Local Cardinality Constraints* (§2, Definition 1 and the
-preceding paragraph, p. 617) (not read; unverified)][baader2020alcsccpp]. -/
+preceding paragraph, p. 617)][baader2020alcsccpp]. -/
 def top (A : ConceptName) : ExtendedConcept ConceptName RoleName inverseRoles :=
   .or (.alc (.atom A)) (.not (.alc (.atom A)))
 
@@ -51,7 +51,7 @@ $\exists t.\top$ is $\mathrm{sat}(0 < |t|)$.
 
 Source: [F. Baader, B. Bednarczyk and S. Rudolph, *Satisfiability and Query Answering in
 Description Logics with Global and Local Cardinality Constraints* (p. 616, and §5, p. 620, for
-inverse roles) (not read; unverified)][baader2020alcsccpp]. -/
+inverse roles)][baader2020alcsccpp]. -/
 def existsTop (t : RoleTerm RoleName inverseRoles) :
     ExtendedConcept ConceptName RoleName inverseRoles :=
   .sat (.atom (.lt (.constant 0) (.card (.var (.inl t)))))
@@ -80,8 +80,8 @@ the extension of $X$ is contained in the extension of $Y$, and an equivalence $X
 when the two extensions are equal.
 
 Source: [F. Baader, B. Bednarczyk and S. Rudolph, *Satisfiability and Query Answering in
-Description Logics with Global and Local Cardinality Constraints* (§5, Example 8, p. 620) (not
-read; unverified)][baader2020alcsccpp]. -/
+Description Logics with Global and Local Cardinality Constraints* (§5, Example 8,
+p. 620)][baader2020alcsccpp]. -/
 structure Semantics.ProductConstraints {Individual : Type}
     (S : Semantics ConceptName RoleName true)
     (I : FiniteInterpretation ConceptName RoleName Individual)
