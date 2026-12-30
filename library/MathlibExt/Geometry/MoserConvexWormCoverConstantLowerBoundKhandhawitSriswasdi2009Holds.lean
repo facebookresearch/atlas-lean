@@ -299,24 +299,14 @@ private lemma area_cross_le {K : Set ℂ} (hK : Convex ℝ K) (hfin : volume K �
       area_interior_triangle, area_interior_triangle, triangle_area, triangle_area,
       hsub, hsub] at hle
     exact hle
-  rw [hsub]
-  rcases le_total (L p) (L q) with hpq | hqp
-  · rw [abs_of_nonneg (sub_nonneg.mpr hpq)]
-    by_cases hpe : L e ≤ L p
-    · linarith [hone q hq, le_abs_self (L q - L e)]
-    by_cases hqe : L q ≤ L e
-    · linarith [hone p hp, neg_le_abs (L p - L e)]
-    linarith [hboth p q hp hq (lt_of_not_ge hpe) (lt_of_not_ge hqe),
-      abs_of_neg (sub_neg.mpr (lt_of_not_ge hpe)),
-      abs_of_pos (sub_pos.mpr (lt_of_not_ge hqe))]
-  · rw [abs_of_nonpos (sub_nonpos.mpr hqp)]
-    by_cases hqe : L e ≤ L q
-    · linarith [hone p hp, le_abs_self (L p - L e)]
-    by_cases hpe : L p ≤ L e
-    · linarith [hone q hq, neg_le_abs (L q - L e)]
-    linarith [hboth q p hq hp (lt_of_not_ge hqe) (lt_of_not_ge hpe),
-      abs_of_neg (sub_neg.mpr (lt_of_not_ge hqe)),
-      abs_of_pos (sub_pos.mpr (lt_of_not_ge hpe))]
+  have bound (z w : ℂ) (hz : z ∈ K) (hw : w ∈ K) : L w - L z ≤ volume.real K * 2 := by
+    rcases le_or_gt (L e) (L z) with hze | hze
+    · linarith [hone w hw, le_abs_self (L w - L e)]
+    rcases le_or_gt (L w) (L e) with hwe | hwe
+    · linarith [hone z hz, neg_le_abs (L z - L e)]
+    linarith [hboth z w hz hw hze hwe, neg_le_abs (L z - L e), le_abs_self (L w - L e)]
+  rw [hsub, div_le_iff₀ (by norm_num), abs_sub_le_iff]
+  exact ⟨bound p q hp hq, bound q p hq hp⟩
 
 private noncomputable def square (r : ℝ) : Set ℂ := {z | z.re ∈ Icc (-r) r ∧ z.im ∈ Icc (-r) r}
 
@@ -542,23 +532,10 @@ private lemma arc_contains_square {K : Set ℂ} (hK : CoversEveryUnitArc K) :
     polygon_length (by norm_num) (by norm_num) (by norm_num) (by simp) (by simp) (by simp)
   obtain ⟨θ, b, h⟩ := hK ⟨f, hlen⟩
   have hv (i : Fin 4) : ∃ t : ArcParameter, f t = corner (1 / 6) i + c := by
-    fin_cases i
-    · refine ⟨x, ?_⟩
-      apply Complex.ext <;>
-        norm_num [polygonPath, f, polygon, x, corner, c, Complex.add_re, Complex.add_im,
-          Complex.smul_re, Complex.smul_im, smul_eq_mul, min_def, max_def]
-    · refine ⟨y, ?_⟩
-      apply Complex.ext <;>
-        norm_num [polygonPath, f, polygon, y, corner, c, Complex.add_re, Complex.add_im,
-          Complex.smul_re, Complex.smul_im, smul_eq_mul, min_def, max_def]
-    · refine ⟨1, ?_⟩
-      apply Complex.ext <;>
-        norm_num [polygonPath, f, polygon, corner, c, Complex.add_re, Complex.add_im,
-          Complex.smul_re, Complex.smul_im, smul_eq_mul, min_def, max_def]
-    · refine ⟨0, ?_⟩
-      apply Complex.ext <;>
-        norm_num [polygonPath, f, polygon, corner, c, Complex.add_re, Complex.add_im,
-          Complex.smul_re, Complex.smul_im, smul_eq_mul, min_def, max_def]
+    refine ⟨![x, y, 1, 0] i, ?_⟩
+    fin_cases i <;> apply Complex.ext <;>
+      norm_num [polygonPath, f, polygon, x, y, corner, c, Complex.add_re, Complex.add_im,
+        Complex.smul_re, Complex.smul_im, smul_eq_mul, min_def, max_def]
   refine ⟨Circle.exp θ, turn θ * c + b, fun i => ?_⟩
   obtain ⟨t, ht⟩ := hv i
   have hs := h t
@@ -583,17 +560,12 @@ private lemma arc_contains_triangle {K : Set ℂ} (hK : CoversEveryUnitArc K) :
       norm_num [polygonPath, f, polygon, min_def, max_def, Complex.real_smul]
       ring
     rw [he, turn_third_add]
+  have hpath (t : ArcParameter) : turn θ * f t + b ∈ K := h t
   refine ⟨turn θ, b, turn_norm _, fun i => ?_⟩
   fin_cases i
-  · have hh := h 0
-    change turn θ * f 0 + b ∈ K at hh
-    simpa [hzero, triangleVertex] using hh
-  · have hh := h x
-    change turn θ * f x + b ∈ K at hh
-    simpa [hmid, triangleVertex, div_eq_mul_inv, add_comm] using hh
-  · have hh := h 1
-    change turn θ * f 1 + b ∈ K at hh
-    simpa [hone, triangleVertex, mul_div_assoc, add_comm] using hh
+  · simpa [hzero, triangleVertex] using hpath 0
+  · simpa [hmid, triangleVertex, div_eq_mul_inv, add_comm] using hpath x
+  · simpa [hone, triangleVertex, mul_div_assoc, add_comm] using hpath 1
 
 private lemma triangle_edges {K : Set ℂ} {u b : ℂ}
     (h : ∀ i, triangleVertex u b i ∈ K) (k : ℤ) :
@@ -640,18 +612,10 @@ private lemma edge_in_interval {K : Set ℂ} {u b d : ℂ}
       ∃ p ∈ K, ∃ q ∈ K, q - p = d * turn (t + j * (Real.pi / 3)) / 2 := by
   let θ := Real.pi / 3
   have hθ : 0 < θ := by dsimp [θ]; positivity
-  let x := (u.arg - d.arg - l) / θ
-  let k := ⌊x⌋
-  have hk := Int.floor_le x
-  have hk' := Int.lt_floor_add_one x
+  obtain ⟨k, hk⟩ := (existsUnique_sub_zsmul_mem_Ico hθ (u.arg - d.arg) l).exists
+  rw [zsmul_eq_mul] at hk
   let t := u.arg - d.arg - k * θ
-  have he : x * θ = u.arg - d.arg - l := div_mul_cancel₀ _ hθ.ne'
-  refine ⟨t, ⟨?_, ?_⟩, fun j => ?_⟩
-  · dsimp [t]
-    linarith [mul_le_mul_of_nonneg_right hk hθ.le]
-  · change u.arg - d.arg - ↑k * θ ≤ l + θ
-    have hfloor : x ≤ (k : ℝ) + 1 := hk'.le
-    nlinarith only [he, mul_le_mul_of_nonneg_right hfloor hθ.le]
+  refine ⟨t, Ico_subset_Icc_self hk, fun j => ?_⟩
   obtain ⟨p, hp, q, hq, hpq⟩ := triangle_edges h (j - k)
   refine ⟨p, hp, q, hq, ?_⟩
   have hturn : d.arg + (t + (j : ℝ) * θ) = u.arg + ((j - k : ℤ) : ℝ) * θ := by
@@ -729,46 +693,20 @@ private lemma triangle_projection {K : Set ℂ} (hK : Convex ℝ K) (hfin : volu
     · exact turn_im t
   rw [hpq', hv']
 
-private lemma abs_add_or_sub (x y : ℝ) :
-    |x + y| = |x| + |y| ∨ |x - y| = |x| + |y| := by
-  rcases le_total 0 x with hx | hx <;> rcases le_total 0 y with hy | hy
-  · left
-    rw [abs_of_nonneg hx, abs_of_nonneg hy, abs_of_nonneg (by linarith)]
-  · right
-    rw [abs_of_nonneg hx, abs_of_nonpos hy, abs_of_nonneg (by linarith)]
-    ring
-  · right
-    rw [abs_of_nonpos hx, abs_of_nonneg hy, abs_of_nonpos (by linarith)]
-    ring
-  · left
-    rw [abs_of_nonpos hx, abs_of_nonpos hy, abs_of_nonpos (by linarith)]
-    ring
-
 private lemma aligned_sign (x y : ℝ) :
     ∃ σ : ℤ, (σ = 1 ∨ σ = -1) ∧ ∀ {a b : ℝ}, 0 ≤ a → 0 ≤ b →
       |a * x + (σ : ℝ) * b * y| = a * |x| + b * |y| := by
-  rcases le_total 0 x with hx | hx <;> rcases le_total 0 y with hy | hy
-  · refine ⟨1, Or.inl rfl, fun {a b} ha hb => ?_⟩
-    rw [abs_of_nonneg hx, abs_of_nonneg hy, abs_of_nonneg (by positivity)]
-    norm_num
-  · refine ⟨-1, Or.inr rfl, fun {a b} ha hb => ?_⟩
-    rw [abs_of_nonneg hx, abs_of_nonpos hy, abs_of_nonneg (by
-      push_cast
-      nlinarith [mul_nonneg ha hx, mul_nonpos_of_nonneg_of_nonpos hb hy])]
-    push_cast
+  obtain ⟨σ, hσ, hxy⟩ : ∃ σ : ℤ, (σ = 1 ∨ σ = -1) ∧ 0 ≤ (σ : ℝ) * (x * y) := by
+    rcases le_total 0 (x * y) with h | h
+    · exact ⟨1, Or.inl rfl, by simpa⟩
+    · exact ⟨-1, Or.inr rfl, by simpa⟩
+  refine ⟨σ, hσ, fun {a b} ha hb => ?_⟩
+  have hprod : 0 ≤ a * x * ((σ : ℝ) * b * y) := by
+    convert mul_nonneg (mul_nonneg ha hb) hxy using 1
     ring
-  · refine ⟨-1, Or.inr rfl, fun {a b} ha hb => ?_⟩
-    rw [abs_of_nonpos hx, abs_of_nonneg hy, abs_of_nonpos (by
-      push_cast
-      nlinarith [mul_nonpos_of_nonneg_of_nonpos ha hx, mul_nonneg hb hy])]
-    push_cast
-    ring
-  · refine ⟨1, Or.inl rfl, fun {a b} ha hb => ?_⟩
-    rw [abs_of_nonpos hx, abs_of_nonpos hy, abs_of_nonpos (by
-      push_cast
-      nlinarith [mul_nonpos_of_nonneg_of_nonpos ha hx, mul_nonpos_of_nonneg_of_nonpos hb hy])]
-    push_cast
-    ring
+  have hunit : |(σ : ℝ)| = 1 := by rcases hσ with rfl | rfl <;> norm_num
+  rw [(abs_add_eq_add_abs_iff _ _).mpr (mul_nonneg_iff.mp hprod)]
+  simp only [abs_mul, hunit, one_mul, abs_of_nonneg ha, abs_of_nonneg hb]
 
 private lemma square_diagonal {K : Set ℂ} (hK : Convex ℝ K) (hfin : volume K ≠ ⊤)
     (hc : ∀ i, corner (1 / 6) i ∈ K) {e f : ℂ} (he : e ∈ K) (hf : f ∈ K) :
@@ -787,7 +725,9 @@ private lemma square_diagonal {K : Set ℂ} (hK : Convex ℝ K) (hfin : volume K
   change |cross d (corner (1 / 6) 1 - corner (1 / 6) 3)| / 2 ≤ _ at h₂
   rw [hx, abs_div, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 3)] at h₁
   rw [hy, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 3)] at h₂
-  rcases abs_add_or_sub d.re d.im with h | h <;> linarith
+  obtain ⟨σ, hσ, hs⟩ := aligned_sign d.re d.im
+  have h := hs (a := 1) (b := 1) zero_le_one zero_le_one
+  rcases hσ with rfl | rfl <;> norm_num [← sub_eq_add_neg] at h <;> linarith
 
 private lemma configuration_area {K : Set ℂ} (hK : Convex ℝ K) (hcmp : IsCompact K)
     (hc : ∀ i, corner (1 / 6) i ∈ K) {e f u b : ℂ} (he : e ∈ K) (hf : f ∈ K)
@@ -796,14 +736,8 @@ private lemma configuration_area {K : Set ℂ} (hK : Convex ℝ K) (hcmp : IsCom
   classical
   by_contra! hA
   have hfin : volume K ≠ ⊤ := hcmp.measure_lt_top.ne
-  have hcont (i : Fin 4) : Continuous (face i : ℂ → ℝ) := by
-    fin_cases i
-    · exact Complex.continuous_re
-    · exact Complex.continuous_im
-    · exact Complex.continuous_re.neg
-    · exact Complex.continuous_im.neg
   choose p hp hmax using fun i : Fin 4 =>
-    hcmp.exists_isMaxOn ⟨e, he⟩ (hcont i).continuousOn
+    hcmp.exists_isMaxOn ⟨e, he⟩ (face i).continuous_of_finiteDimensional.continuousOn
   have hcap := square_width_area hK hfin (by norm_num) hc p hp (fun i _ hz => hmax i hz)
   let W := (p 0).re - (p 2).re
   let H := (p 1).im - (p 3).im
@@ -812,19 +746,13 @@ private lemma configuration_area {K : Set ℂ} (hK : Convex ℝ K) (hcmp : IsCom
     dsimp [W, H]
     linarith
   have hW {v w : ℂ} (hv : v ∈ K) (hw : w ∈ K) : |(w - v).re| ≤ W := by
-    have upper (z : ℂ) (hz : z ∈ K) : z.re ≤ (p 0).re := hmax 0 hz
-    have lower (z : ℂ) (hz : z ∈ K) : (p 2).re ≤ z.re := by
-      simpa [face, Complex.reLm] using hmax 2 hz
-    rw [Complex.sub_re, abs_le]
-    dsimp [W]
-    constructor <;> linarith [upper v hv, lower v hv, upper w hw, lower w hw]
+    rw [Complex.sub_re]
+    exact abs_sub_le_of_le_of_le (neg_le_neg_iff.mp (hmax 2 hw)) (hmax 0 hw)
+      (neg_le_neg_iff.mp (hmax 2 hv)) (hmax 0 hv)
   have hH {v w : ℂ} (hv : v ∈ K) (hw : w ∈ K) : |(w - v).im| ≤ H := by
-    have upper (z : ℂ) (hz : z ∈ K) : z.im ≤ (p 1).im := hmax 1 hz
-    have lower (z : ℂ) (hz : z ∈ K) : (p 3).im ≤ z.im := by
-      simpa [face, Complex.imLm] using hmax 3 hz
-    rw [Complex.sub_im, abs_le]
-    dsimp [H]
-    constructor <;> linarith [upper v hv, lower v hv, upper w hw, lower w hw]
+    rw [Complex.sub_im]
+    exact abs_sub_le_of_le_of_le (neg_le_neg_iff.mp (hmax 3 hw)) (hmax 1 hw)
+      (neg_le_neg_iff.mp (hmax 3 hv)) (hmax 1 hv)
   let d := f - e
   have hsq : |d.re| ^ 2 + |d.im| ^ 2 = 1 := by
     have h := Complex.sq_norm d
