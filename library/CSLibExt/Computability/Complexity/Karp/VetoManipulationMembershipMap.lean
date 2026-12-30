@@ -181,14 +181,6 @@ private theorem tlift_frame {Q : Type} (G : Q → Bool → Q × List Bool) (q₀
     rw [tlift_mid]
     simp [scan]
 
-private theorem tlift_flatten {Q : Type} (G : Q → Bool → Q × List Bool) (q₀ : Q)
-    (close : Q → List Bool) (ps : List (List Bool)) :
-    scan (tliftStep G q₀ close) (fun _ => []) none (ps.map delimit).flatten =
-      (ps.map (scan G close q₀)).flatten := by
-  induction ps with
-  | nil => rfl
-  | cons p ps ih => simp [tlift_frame, ih]
-
 private theorem delimit_eq' (l : List Bool) :
     delimit l = l.flatMap (fun c => [true, c]) ++ [false] := by
   induction l with

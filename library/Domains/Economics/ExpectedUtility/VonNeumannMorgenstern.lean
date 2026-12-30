@@ -103,9 +103,6 @@ private theorem mix_apply {X : Type*} (α : ℝ) (h0 : 0 ≤ α) (h1 : α ≤ 1)
   rw [mix_weights]
   simp [Finsupp.add_apply, smul_eq_mul]
 
-private theorem mix_proof_irrel {X : Type*} (α : ℝ) (h0 h0' : 0 ≤ α) (h1 h1' : α ≤ 1)
-    (p q : StdSimplex ℝ X) : mix α h0 h1 p q = mix α h0' h1' p q := rfl
-
 private theorem mix_self {X : Type*} (α : ℝ) (h0 : 0 ≤ α) (h1 : α ≤ 1)
     (p : StdSimplex ℝ X) : mix α h0 h1 p p = p := by
   apply StdSimplex.ext
