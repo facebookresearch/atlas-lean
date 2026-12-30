@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Combinatorics.SimpleGraph.RamseyThreeTExistsCliqueFreeThreeIndepNumLe
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.SimpleGraph.RamseyThreeUpper
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -41,14 +42,6 @@ Proved targets (`graphRamsey_three_isTheta`) are re-exported via the module head
 open Filter Asymptotics SimpleGraph
 
 namespace MathlibExt.Combinatorics.RamseyThreeTWanted
-
-/-- **Kim's triangle-free graphs with small independence number.** Every sufficiently large
-`n` has a triangle-free graph `G` on `n` vertices with `α(G) ≤ 9 √(n log n)`, logarithms
-natural (J. H. Kim, "The Ramsey number R(3,t) has order of magnitude t²/log t", *Random
-Structures & Algorithms* 7 (1995), Theorem 1.1). -/
-theorem_wanted exists_cliqueFree_three_indepNum_le :
-    ∀ᶠ n : ℕ in atTop, ∃ G : SimpleGraph (Fin n),
-      G.CliqueFree 3 ∧ (G.indepNum : ℝ) ≤ 9 * Real.sqrt (n * Real.log n)
 
 /-- **Chromatic number of Kim's triangle-free graphs.** Every sufficiently large `n` has a
 triangle-free graph `G` on `n` vertices with `χ(G) ≥ (1/9) √(n / log n)` (J. H. Kim, *Random
