@@ -123,15 +123,10 @@ private theorem variance_scaledCount {Ω : Type*} [MeasurableSpace Ω]
     (X : Ω → ℕ) (μ : Measure Ω) [IsProbabilityMeasure μ]
     (c : ℝ) (ρ : ℝ≥0) (hX : HasLaw X (poissonMeasure ρ) μ) :
     variance (fun ω => c * (X ω : ℝ)) μ = c ^ 2 * (ρ : ℝ) := by
-  have hcast : AEMeasurable (fun n : ℕ => (n : ℝ)) (poissonMeasure ρ) :=
-    (measurable_of_countable _).aemeasurable
-  have hXcast : AEMeasurable (fun ω => (X ω : ℝ)) μ :=
-    (measurable_of_countable _).comp_aemeasurable hX.aemeasurable
-  have hcov : cov[fun ω => (X ω : ℝ), fun ω => (X ω : ℝ); μ]
-      = cov[(fun n : ℕ => (n : ℝ)), (fun n : ℕ => (n : ℝ)); poissonMeasure ρ] :=
-    hX.covariance_fun_comp hcast hcast
-  rw [variance_const_mul, ← covariance_self hXcast, hcov, covariance_self hcast,
-    variance_natCast_poissonMeasure]
+  rw [variance_const_mul]
+  change c ^ 2 * variance ((fun n : ℕ => (n : ℝ)) ∘ X) μ = _
+  rw [← variance_map (measurable_of_countable _).aemeasurable hX.aemeasurable,
+    hX.map_eq, variance_natCast_poissonMeasure]
 
 /-- Integrability and expectation of a weighted sum of Poisson counts. -/
 private theorem est_integral {ι : Type*} [Fintype ι] {Ω : Type*} [MeasurableSpace Ω]
@@ -180,25 +175,6 @@ private theorem path_sum_real {k n : ℕ} (D : Fin k → Finset (Fin n)) (d : Fi
   push_cast at hcast
   simpa [apply_ite] using hcast
 
-/-- Descendant counts weighted by link durations sum to the sample count. -/
-private theorem sum_card_mul {k n : ℕ} (D : Fin k → Finset (Fin n)) (d : Fin k → ℝ≥0)
-    (hPaths : ∀ a : Fin n, (∑ i, if a ∈ D i then d i else 0) = 1) :
-    (∑ i, ((D i).card : ℝ) * (d i : ℝ)) = (n : ℝ) := by
-  have h1 : ∀ i : Fin k, (∑ a : Fin n, (if a ∈ D i then (d i : ℝ) else 0))
-      = ((D i).card : ℝ) * (d i : ℝ) := by
-    intro i
-    have hfilter : Finset.univ.filter (fun a : Fin n => a ∈ D i) = D i := by
-      ext a
-      simp
-    rw [← Finset.sum_filter, hfilter, Finset.sum_const, nsmul_eq_mul]
-  calc (∑ i, ((D i).card : ℝ) * (d i : ℝ))
-      = ∑ i, ∑ a : Fin n, (if a ∈ D i then (d i : ℝ) else 0) :=
-        Finset.sum_congr rfl (fun i _ => (h1 i).symm)
-    _ = ∑ a : Fin n, ∑ i, (if a ∈ D i then (d i : ℝ) else 0) := Finset.sum_comm
-    _ = ∑ _a : Fin n, (1 : ℝ) :=
-        Finset.sum_congr rfl (fun a _ => path_sum_real D d a (hPaths a))
-    _ = (n : ℝ) := by simp
-
 /-- Typed-descendant counts weighted by link durations sum to the typed count. -/
 private theorem sum_inter_card_mul {k n : ℕ} (D : Fin k → Finset (Fin n))
     (d : Fin k → ℝ≥0) (typed : Finset (Fin n)) (m : ℕ) (hm : typed.card = m)
@@ -219,6 +195,48 @@ private theorem sum_inter_card_mul {k n : ℕ} (D : Fin k → Finset (Fin n))
         Finset.sum_congr rfl (fun a _ => path_sum_real D d a (hPaths a))
     _ = (m : ℝ) := by rw [Finset.sum_const, hm, nsmul_eq_mul, mul_one]
 
+/-- If every root-to-tip path has unit duration, weighting descendant counts by the
+nonnegative link durations gives the sample count. -/
+private theorem sum_card_mul {k n : ℕ} (D : Fin k → Finset (Fin n)) (d : Fin k → ℝ≥0)
+    (hPaths : ∀ a : Fin n, (∑ i, if a ∈ D i then d i else 0) = 1) :
+    (∑ i, ((D i).card : ℝ) * (d i : ℝ)) = (n : ℝ) := by
+  simpa using sum_inter_card_mul D d Finset.univ n (by simp) hPaths
+
+/-- For any sample count, nonnegative rate and real multiplier, distribute the scaled
+region estimate over its links. -/
+private theorem mul_regionTime_eq_sum {k : ℕ} (a : ℝ) (N : ℕ) (rate : ℝ≥0)
+    (w l : Fin k → ℕ) :
+    a * regionTime N rate w l =
+      ∑ i, (a * (w i : ℝ) / ((N : ℝ) * (rate : ℝ))) * (l i : ℝ) := by
+  rw [regionTime, rho, weightedMutations, div_div, Finset.sum_div, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ => by ring
+
+/-- For any sample count and nonnegative rate, the region estimate is a weighted sum of
+its link counts. -/
+private theorem region_form {k : ℕ} (N : ℕ) (rate : ℝ≥0) (w l : Fin k → ℕ) :
+    regionTime N rate w l = ∑ i, ((w i : ℝ) / ((N : ℝ) * (rate : ℝ))) * (l i : ℝ) := by
+  simpa only [one_mul] using mul_regionTime_eq_sum 1 N rate w l
+
+/-- Factor the common nonnegative rate and age out of a real-weighted sum of link means
+with nonnegative relative durations. -/
+private theorem weighted_link_mean {k : ℕ} (c : Fin k → ℝ) (d : Fin k → ℝ≥0)
+    (rate t : ℝ≥0) :
+    (∑ i, c i * ((rate * (t * d i) : ℝ≥0) : ℝ)) =
+      (rate : ℝ) * (t : ℝ) * ∑ i, c i * (d i : ℝ) := by
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  push_cast
+  ring
+
+/-- For nonnegative rate, age and relative durations, factor a real multiplier and divisor
+out of the squared weights in a sum of link means. -/
+private theorem scaled_sq_link_mean {k : ℕ} (w : Fin k → ℕ) (d : Fin k → ℝ≥0)
+    (rate t : ℝ≥0) (a z : ℝ) :
+    (∑ i, (a * (w i : ℝ) / z) ^ 2 * ((rate * (t * d i) : ℝ≥0) : ℝ)) =
+      a ^ 2 * ((rate : ℝ) * (t : ℝ) * (∑ i, (w i : ℝ) ^ 2 * (d i : ℝ)) / z ^ 2) := by
+  rw [weighted_link_mean, Finset.mul_sum, Finset.mul_sum, Finset.sum_div, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ => by ring
+
 /-- A region estimator is unbiased for the lineage age. -/
 private theorem region_unbiased {Ω : Type*} [MeasurableSpace Ω] {k : ℕ}
     (w : Fin k → ℕ) (N : ℕ) (rate : ℝ≥0) (b : Bool)
@@ -229,38 +247,16 @@ private theorem region_unbiased {Ω : Type*} [MeasurableSpace Ω] {k : ℕ}
       HasLaw (X (i, b)) (poissonMeasure (rate * (t * d i))) (P t : Measure Ω)) :
     IsUnbiased (fun ω => regionTime N rate w (fun i => X (i, b) ω)) P
       (fun t => (t : ℝ)) := by
-  have hfun : (fun ω => regionTime N rate w (fun i => X (i, b) ω))
-      = (fun ω => ∑ i, ((w i : ℝ) / ((N : ℝ) * (rate : ℝ)))
-        * ((X (i, b) ω : ℕ) : ℝ)) := by
-    funext ω
-    simp only [regionTime, rho, weightedMutations]
-    rw [div_div, Finset.sum_div Finset.univ]
-    exact Finset.sum_congr rfl (fun i _ => by ring)
-  have hN' : (N : ℝ) ≠ 0 := by exact_mod_cast ne_of_gt hN
-  have hr' : (rate : ℝ) ≠ 0 := NNReal.coe_ne_zero.mpr (ne_of_gt hrate)
-  have hNr : (N : ℝ) * (rate : ℝ) ≠ 0 := mul_ne_zero hN' hr'
+  have hNr : (N : ℝ) * (rate : ℝ) ≠ 0 := by positivity
   intro t
-  constructor
-  · rw [hfun]
-    exact (est_integral _ (fun i => X (i, b)) _ _ (fun i => hLaw t i)).1
-  · rw [hfun]
-    have h := (est_integral (fun i => (w i : ℝ) / ((N : ℝ) * (rate : ℝ)))
-      (fun i => X (i, b)) _ _ (fun i => hLaw t i)).2
-    rw [h]
-    have hρ : ∀ i : Fin k, ((rate * (t * d i) : ℝ≥0) : ℝ)
-        = (rate : ℝ) * (t : ℝ) * (d i : ℝ) := by
-      intro i
-      push_cast
-      ring
-    have hterm : ∀ i : Fin k, ((w i : ℝ) / ((N : ℝ) * (rate : ℝ)))
-          * ((rate * (t * d i) : ℝ≥0) : ℝ)
-        = ((rate : ℝ) * (t : ℝ) / ((N : ℝ) * (rate : ℝ)))
-          * (((w i : ℝ)) * (d i : ℝ)) := by
-      intro i
-      rw [hρ i]
-      ring
-    simp_rw [hterm, ← Finset.mul_sum, hpath, div_mul_eq_mul_div, div_eq_iff hNr]
-    ring
+  simp_rw [region_form]
+  obtain ⟨hInt, hMean⟩ := est_integral (fun i => (w i : ℝ) / ((N : ℝ) * (rate : ℝ)))
+    (fun i => X (i, b)) _ _ (hLaw t)
+  refine ⟨hInt, ?_⟩
+  rw [hMean, weighted_link_mean]
+  simp_rw [div_mul_eq_mul_div, ← Finset.sum_div, hpath]
+  rw [← mul_div_assoc, div_eq_iff hNr]
+  ring
 
 /-- Variance of a region estimator, as an explicit sum. -/
 private theorem region_variance {Ω : Type*} [MeasurableSpace Ω] {k : ℕ}
@@ -272,17 +268,10 @@ private theorem region_variance {Ω : Type*} [MeasurableSpace Ω] {k : ℕ}
     variance (fun ω => regionTime N rate w (fun i => X (i, b) ω)) (P t : Measure Ω)
       = ∑ i, (((w i : ℝ) / ((N : ℝ) * (rate : ℝ))) ^ 2
         * ((rate * (t * d i) : ℝ≥0) : ℝ)) := by
-  have hfun : (fun ω => regionTime N rate w (fun i => X (i, b) ω))
-      = (fun ω => ∑ i, ((w i : ℝ) / ((N : ℝ) * (rate : ℝ)))
-        * ((X (i, b) ω : ℕ) : ℝ)) := by
-    funext ω
-    simp only [regionTime, rho, weightedMutations]
-    rw [div_div, Finset.sum_div Finset.univ]
-    exact Finset.sum_congr rfl (fun i _ => by ring)
   have hpre : iIndepFun (fun i => X (i, b)) (P t : Measure Ω) :=
     iIndepFun.precomp (g := fun i : Fin k => (i, b))
       (fun _ _ h => congrArg Prod.fst h) (hIndep t)
-  rw [hfun]
+  simp_rw [region_form]
   exact (est_variance _ (fun i => X (i, b)) _ _ hpre (fun i => hLaw t i)).2
 
 /-- Variance of a region estimator, factored through the path-weighted square sum. -/
@@ -296,33 +285,14 @@ private theorem region_variance_factored {Ω : Type*} [MeasurableSpace Ω] {k : 
       = ((rate : ℝ) * (t : ℝ) * (∑ i, ((w i : ℝ)) ^ 2 * (d i : ℝ)))
         / (((N : ℝ) * (rate : ℝ)) ^ 2) := by
   rw [region_variance w N rate b d P X hLaw hIndep t]
-  have hρ : ∀ i : Fin k, ((rate * (t * d i) : ℝ≥0) : ℝ)
-      = (rate : ℝ) * (t : ℝ) * (d i : ℝ) := by
-    intro i
-    push_cast
-    ring
-  have hterm : ∀ i : Fin k, (((w i : ℝ) / ((N : ℝ) * (rate : ℝ))) ^ 2
-        * ((rate * (t * d i) : ℝ≥0) : ℝ))
-      = (((rate : ℝ) * (t : ℝ) / (((N : ℝ) * (rate : ℝ)) ^ 2))
-        * (((w i : ℝ)) ^ 2 * (d i : ℝ))) := by
-    intro i
-    rw [hρ i]
-    ring
-  trans (∑ i, (((rate : ℝ) * (t : ℝ) / (((N : ℝ) * (rate : ℝ)) ^ 2))
-    * (((w i : ℝ)) ^ 2 * (d i : ℝ))))
-  · exact Finset.sum_congr rfl (fun i _ => hterm i)
-  · rw [← Finset.mul_sum]
-    ring
+  simpa only [one_mul, one_pow] using
+    scaled_sq_link_mean w d rate t 1 ((N : ℝ) * (rate : ℝ))
 
 /-- Variance of a scaled-down estimator. -/
 private theorem variance_div_const {Ω : Type*} [MeasurableSpace Ω]
     (S : Ω → ℝ) (μ : Measure Ω) (D : ℝ) :
     variance (fun ω => S ω / D) μ = variance S μ / D ^ 2 := by
-  have heq : (fun ω => S ω / D) = (fun ω => D⁻¹ * S ω) := by
-    funext ω
-    exact div_eq_inv_mul _ _
-  rw [heq, variance_const_mul, div_eq_mul_inv, ← inv_pow]
-  ring
+  simp only [div_eq_mul_inv, variance_mul_const, inv_pow]
 
 /-- The two-region observation family over a sum index type is independent. -/
 private theorem sum_indep {Ω : Type*} [MeasurableSpace Ω] {k : ℕ}
@@ -387,87 +357,19 @@ private theorem pooled_unbiased {Ω : Type*} [MeasurableSpace Ω] {k n : ℕ}
     IsUnbiased (fun ω => pooledTime n m u v (fun i => (D i).card)
       (fun i => (D i ∩ typed).card) (fun i => X (i, false) ω)
       (fun i => X (i, true) ω)) P (fun t => (t : ℝ)) := by
-  have hfun : (fun ω => pooledTime n m u v (fun i => (D i).card)
-      (fun i => (D i ∩ typed).card) (fun i => X (i, false) ω)
-      (fun i => X (i, true) ω))
-      = (fun ω => (∑ s : Fin k ⊕ Fin k, (Sum.elim (fun i => ((D i).card : ℝ))
-            (fun i => ((((D i ∩ typed).card : ℕ)) : ℝ)) s)
-          * ((X (Sum.elim (fun i : Fin k => (i, false))
-            (fun i : Fin k => (i, true)) s) ω : ℕ) : ℝ))
-        / ((n : ℝ) * (u : ℝ) + (m : ℝ) * (v : ℝ))) :=
-    funext (pooled_form D typed m u v X)
   have hn0 : 0 < n := lt_trans hm0 hmn
-  have hD : (0 : ℝ) < (n : ℝ) * (u : ℝ) + (m : ℝ) * (v : ℝ) := by
-    have hn' : (0 : ℝ) < n := by exact_mod_cast hn0
-    have hm' : (0 : ℝ) < m := by exact_mod_cast hm0
-    have hu' : (0 : ℝ) < u := NNReal.coe_pos.mpr hu
-    have hv' : (0 : ℝ) < v := NNReal.coe_pos.mpr hv
-    positivity
-  have hD' : (n : ℝ) * (u : ℝ) + (m : ℝ) * (v : ℝ) ≠ 0 := ne_of_gt hD
+  have hD : (n : ℝ) * (u : ℝ) + (m : ℝ) * (v : ℝ) ≠ 0 := by positivity
   intro t
-  have hY : ∀ s : Fin k ⊕ Fin k, HasLaw
-      (X (Sum.elim (fun i : Fin k => (i, false)) (fun i : Fin k => (i, true)) s))
-      (poissonMeasure (Sum.elim (fun i => u * (t * d i))
-        (fun i => v * (t * d i)) s)) (P t : Measure Ω) :=
-    sum_hasLaw X (P t : Measure Ω) u v t d (hLaw t)
-  constructor
-  · rw [hfun]
-    have hS := (est_integral (fun s : Fin k ⊕ Fin k =>
-        Sum.elim (fun i => ((D i).card : ℝ))
-          (fun i => ((((D i ∩ typed).card : ℕ)) : ℝ)) s)
-      (fun s => X (Sum.elim (fun i : Fin k => (i, false))
-        (fun i : Fin k => (i, true)) s))
-      (fun s => Sum.elim (fun i => u * (t * d i)) (fun i => v * (t * d i)) s)
-      _ hY).1
-    exact hS.div_const _
-  · rw [hfun, integral_div]
-    have hS := (est_integral (fun s : Fin k ⊕ Fin k =>
-        Sum.elim (fun i => ((D i).card : ℝ))
-          (fun i => ((((D i ∩ typed).card : ℕ)) : ℝ)) s)
-      (fun s => X (Sum.elim (fun i : Fin k => (i, false))
-        (fun i : Fin k => (i, true)) s))
-      (fun s => Sum.elim (fun i => u * (t * d i)) (fun i => v * (t * d i)) s)
-      _ hY).2
-    rw [hS]
-    have hρX : ∀ i : Fin k, ((u * (t * d i) : ℝ≥0) : ℝ)
-        = (u : ℝ) * (t : ℝ) * (d i : ℝ) := by
-      intro i
-      push_cast
-      ring
-    have hρY : ∀ i : Fin k, ((v * (t * d i) : ℝ≥0) : ℝ)
-        = (v : ℝ) * (t : ℝ) * (d i : ℝ) := by
-      intro i
-      push_cast
-      ring
-    have e1 : (∑ i, ((D i).card : ℝ) * ((u * (t * d i) : ℝ≥0) : ℝ))
-        = (u : ℝ) * (t : ℝ) * (n : ℝ) := by
-      have hterm : ∀ i : Fin k, ((D i).card : ℝ) * ((u * (t * d i) : ℝ≥0) : ℝ)
-          = ((u : ℝ) * (t : ℝ)) * (((D i).card : ℝ) * (d i : ℝ)) := by
-        intro i
-        rw [hρX i]
-        ring
-      simp_rw [hterm, ← Finset.mul_sum, sum_card_mul D d hPaths]
-    have e2 : (∑ i, ((((D i ∩ typed).card : ℕ)) : ℝ)
-          * ((v * (t * d i) : ℝ≥0) : ℝ))
-        = (v : ℝ) * (t : ℝ) * (m : ℝ) := by
-      have hterm : ∀ i : Fin k, ((((D i ∩ typed).card : ℕ)) : ℝ)
-          * ((v * (t * d i) : ℝ≥0) : ℝ)
-          = ((v : ℝ) * (t : ℝ)) * (((((D i ∩ typed).card : ℕ)) : ℝ) * (d i : ℝ)) := by
-        intro i
-        rw [hρY i]
-        ring
-      simp_rw [hterm, ← Finset.mul_sum, sum_inter_card_mul D d typed m hm hPaths]
-    have hsplit : (∑ s : Fin k ⊕ Fin k, (Sum.elim (fun i => ((D i).card : ℝ))
-          (fun i => ((((D i ∩ typed).card : ℕ)) : ℝ)) s)
-          * ((Sum.elim (fun i => u * (t * d i)) (fun i => v * (t * d i)) s : ℝ≥0) : ℝ))
-        = (u : ℝ) * (t : ℝ) * (n : ℝ) + (v : ℝ) * (t : ℝ) * (m : ℝ) := by
-      rw [Fintype.sum_sum_type]
-      trans (∑ i, ((D i).card : ℝ) * ((u * (t * d i) : ℝ≥0) : ℝ))
-        + (∑ i, ((((D i ∩ typed).card : ℕ)) : ℝ) * ((v * (t * d i) : ℝ≥0) : ℝ))
-      · congr 1
-      · rw [e1, e2]
-    rw [hsplit, div_eq_iff hD']
-    ring
+  rw [funext (pooled_form D typed m u v X)]
+  obtain ⟨hInt, hMean⟩ := est_integral
+    (Sum.elim (fun i => ((D i).card : ℝ)) (fun i => ((D i ∩ typed).card : ℝ)))
+    _ _ _ (sum_hasLaw X (P t : Measure Ω) u v t d (hLaw t))
+  refine ⟨hInt.div_const _, ?_⟩
+  rw [integral_div, hMean, Fintype.sum_sum_type]
+  simp only [Sum.elim_inl, Sum.elim_inr]
+  rw [weighted_link_mean, weighted_link_mean, sum_card_mul D d hPaths,
+    sum_inter_card_mul D d typed m hm hPaths, div_eq_iff hD]
+  ring
 
 /-- Variance of the pooled estimator, as an explicit sum. -/
 private theorem pooled_variance {Ω : Type*} [MeasurableSpace Ω] {k n : ℕ}
@@ -484,30 +386,10 @@ private theorem pooled_variance {Ω : Type*} [MeasurableSpace Ω] {k n : ℕ}
           (fun i => ((((D i ∩ typed).card : ℕ)) : ℝ)) s) ^ 2
           * ((Sum.elim (fun i => u * (t * d i)) (fun i => v * (t * d i)) s : ℝ≥0) : ℝ))
         / ((n : ℝ) * (u : ℝ) + (m : ℝ) * (v : ℝ)) ^ 2 := by
-  have hfun : (fun ω => pooledTime n m u v (fun i => (D i).card)
-      (fun i => (D i ∩ typed).card) (fun i => X (i, false) ω)
-      (fun i => X (i, true) ω))
-      = (fun ω => (∑ s : Fin k ⊕ Fin k, (Sum.elim (fun i => ((D i).card : ℝ))
-            (fun i => ((((D i ∩ typed).card : ℕ)) : ℝ)) s)
-          * ((X (Sum.elim (fun i : Fin k => (i, false))
-            (fun i : Fin k => (i, true)) s) ω : ℕ) : ℝ))
-        / ((n : ℝ) * (u : ℝ) + (m : ℝ) * (v : ℝ))) :=
-    funext (pooled_form D typed m u v X)
-  have hY : ∀ s : Fin k ⊕ Fin k, HasLaw
-      (X (Sum.elim (fun i : Fin k => (i, false)) (fun i : Fin k => (i, true)) s))
-      (poissonMeasure (Sum.elim (fun i => u * (t * d i))
-        (fun i => v * (t * d i)) s)) (P t : Measure Ω) :=
-    sum_hasLaw X (P t : Measure Ω) u v t d (hLaw t)
-  have hind := sum_indep X (P t : Measure Ω) (hIndep t)
-  rw [hfun, variance_div_const]
+  rw [funext (pooled_form D typed m u v X), variance_div_const]
   congr 1
-  exact (est_variance (fun s : Fin k ⊕ Fin k =>
-      Sum.elim (fun i => ((D i).card : ℝ))
-        (fun i => ((((D i ∩ typed).card : ℕ)) : ℝ)) s)
-    (fun s => X (Sum.elim (fun i : Fin k => (i, false))
-      (fun i : Fin k => (i, true)) s))
-    (fun s => Sum.elim (fun i => u * (t * d i)) (fun i => v * (t * d i)) s)
-    _ hind hY).2
+  exact (est_variance _ _ _ _ (sum_indep X _ (hIndep t))
+    (sum_hasLaw X _ u v t d (hLaw t))).2
 
 /-- Variance of the pooled estimator, factored through the path-weighted square sums. -/
 private theorem pooled_variance_factored {Ω : Type*} [MeasurableSpace Ω] {k n : ℕ}
@@ -527,40 +409,9 @@ private theorem pooled_variance_factored {Ω : Type*} [MeasurableSpace Ω] {k n 
   rw [pooled_variance D d typed m u v P X hLaw hIndep t]
   congr 1
   rw [Fintype.sum_sum_type]
-  have hρX : ∀ i : Fin k, ((u * (t * d i) : ℝ≥0) : ℝ)
-      = (u : ℝ) * (t : ℝ) * (d i : ℝ) := by
-    intro i
-    push_cast
-    ring
-  have hρY : ∀ i : Fin k, ((v * (t * d i) : ℝ≥0) : ℝ)
-      = (v : ℝ) * (t : ℝ) * (d i : ℝ) := by
-    intro i
-    push_cast
-    ring
-  have e1 : (∑ i, ((D i).card : ℝ) ^ 2 * ((u * (t * d i) : ℝ≥0) : ℝ))
-      = (u : ℝ) * (t : ℝ) * (∑ i, ((D i).card : ℝ) ^ 2 * (d i : ℝ)) := by
-    have hterm : ∀ i : Fin k, ((D i).card : ℝ) ^ 2 * ((u * (t * d i) : ℝ≥0) : ℝ)
-        = ((u : ℝ) * (t : ℝ)) * (((D i).card : ℝ) ^ 2 * (d i : ℝ)) := by
-      intro i
-      rw [hρX i]
-      ring
-    simp_rw [hterm, ← Finset.mul_sum]
-  have e2 : (∑ i, ((((D i ∩ typed).card : ℕ)) : ℝ) ^ 2
-        * ((v * (t * d i) : ℝ≥0) : ℝ))
-      = (v : ℝ) * (t : ℝ)
-        * (∑ i, ((((D i ∩ typed).card : ℕ)) : ℝ) ^ 2 * (d i : ℝ)) := by
-    have hterm : ∀ i : Fin k, ((((D i ∩ typed).card : ℕ)) : ℝ) ^ 2
-        * ((v * (t * d i) : ℝ≥0) : ℝ)
-        = ((v : ℝ) * (t : ℝ))
-          * (((((D i ∩ typed).card : ℕ)) : ℝ) ^ 2 * (d i : ℝ)) := by
-      intro i
-      rw [hρY i]
-      ring
-    simp_rw [hterm, ← Finset.mul_sum]
-  trans (∑ i, ((D i).card : ℝ) ^ 2 * ((u * (t * d i) : ℝ≥0) : ℝ))
-    + (∑ i, ((((D i ∩ typed).card : ℕ)) : ℝ) ^ 2 * ((v * (t * d i) : ℝ≥0) : ℝ))
-  · congr 1
-  · rw [e1, e2]
+  exact congrArg₂ (· + ·)
+    (weighted_link_mean (fun i => ((D i).card : ℝ) ^ 2) d u t)
+    (weighted_link_mean (fun i => ((D i ∩ typed).card : ℝ) ^ 2) d v t)
 
 /-- A convex combination of the region estimators as a single weighted sum. -/
 private theorem combo_form {Ω : Type*} [MeasurableSpace Ω] {k n : ℕ}
@@ -575,21 +426,8 @@ private theorem combo_form {Ω : Type*} [MeasurableSpace Ω] {k n : ℕ}
             / ((m : ℝ) * (v : ℝ))) s)
         * ((X (Sum.elim (fun i : Fin k => (i, false))
           (fun i : Fin k => (i, true)) s) ω : ℕ) : ℝ) := by
-  have e1 : a * ((∑ i, ((D i).card : ℝ) * ((X (i, false) ω : ℕ) : ℝ))
-      / (n : ℝ) / (u : ℝ))
-      = ∑ i, (a * ((D i).card : ℝ) / ((n : ℝ) * (u : ℝ)))
-        * ((X (i, false) ω : ℕ) : ℝ) := by
-    rw [div_div, Finset.sum_div Finset.univ, Finset.mul_sum Finset.univ]
-    exact Finset.sum_congr rfl (fun i _ => by ring)
-  have e2 : (1 - a) * ((∑ i, ((((D i ∩ typed).card : ℕ)) : ℝ)
-      * ((X (i, true) ω : ℕ) : ℝ)) / (m : ℝ) / (v : ℝ))
-      = ∑ i, ((1 - a) * ((((D i ∩ typed).card : ℕ)) : ℝ) / ((m : ℝ) * (v : ℝ)))
-        * ((X (i, true) ω : ℕ) : ℝ) := by
-    rw [div_div, Finset.sum_div Finset.univ, Finset.mul_sum Finset.univ]
-    exact Finset.sum_congr rfl (fun i _ => by ring)
-  simp only [regionTime, rho, weightedMutations]
-  rw [e1, e2, Fintype.sum_sum_type]
-  congr 1
+  rw [mul_regionTime_eq_sum, mul_regionTime_eq_sum, Fintype.sum_sum_type]
+  rfl
 
 /-- Variance of a convex combination, factored through the path-weighted square sums. -/
 private theorem combo_variance_factored {Ω : Type*} [MeasurableSpace Ω] {k n : ℕ}
@@ -609,86 +447,15 @@ private theorem combo_variance_factored {Ω : Type*} [MeasurableSpace Ω] {k n :
         + (1 - a) ^ 2 * ((v : ℝ) * (t : ℝ)
           * (∑ i, ((((D i ∩ typed).card : ℕ)) : ℝ) ^ 2 * (d i : ℝ))
           / ((m : ℝ) * (v : ℝ)) ^ 2) := by
-  have hfun : (fun ω => a * regionTime n u (fun i => (D i).card)
-      (fun i => X (i, false) ω)
-      + (1 - a) * regionTime m v (fun i => (D i ∩ typed).card)
-        (fun i => X (i, true) ω))
-      = (fun ω => ∑ s : Fin k ⊕ Fin k, (Sum.elim
-          (fun i => a * ((D i).card : ℝ) / ((n : ℝ) * (u : ℝ)))
-          (fun i => (1 - a) * ((((D i ∩ typed).card : ℕ)) : ℝ)
-            / ((m : ℝ) * (v : ℝ))) s)
-        * ((X (Sum.elim (fun i : Fin k => (i, false))
-          (fun i : Fin k => (i, true)) s) ω : ℕ) : ℝ)) :=
-    funext (combo_form D typed m u v X a)
-  have hY : ∀ s : Fin k ⊕ Fin k, HasLaw
-      (X (Sum.elim (fun i : Fin k => (i, false)) (fun i : Fin k => (i, true)) s))
-      (poissonMeasure (Sum.elim (fun i => u * (t * d i))
-        (fun i => v * (t * d i)) s)) (P t : Measure Ω) :=
-    sum_hasLaw X (P t : Measure Ω) u v t d (hLaw t)
-  have hind := sum_indep X (P t : Measure Ω) (hIndep t)
-  rw [hfun]
-  have hV := (est_variance (fun s : Fin k ⊕ Fin k => Sum.elim
+  rw [funext (combo_form D typed m u v X a)]
+  have hV := (est_variance (Sum.elim
       (fun i => a * ((D i).card : ℝ) / ((n : ℝ) * (u : ℝ)))
-      (fun i => (1 - a) * ((((D i ∩ typed).card : ℕ)) : ℝ) / ((m : ℝ) * (v : ℝ))) s)
-    (fun s => X (Sum.elim (fun i : Fin k => (i, false))
-      (fun i : Fin k => (i, true)) s))
-    (fun s => Sum.elim (fun i => u * (t * d i)) (fun i => v * (t * d i)) s)
-    _ hind hY).2
+      (fun i => (1 - a) * ((D i ∩ typed).card : ℝ) / ((m : ℝ) * (v : ℝ))))
+    _ _ _ (sum_indep X _ (hIndep t)) (sum_hasLaw X _ u v t d (hLaw t))).2
   rw [hV, Fintype.sum_sum_type]
-  have hρX : ∀ i : Fin k, ((u * (t * d i) : ℝ≥0) : ℝ)
-      = (u : ℝ) * (t : ℝ) * (d i : ℝ) := by
-    intro i
-    push_cast
-    ring
-  have hρY : ∀ i : Fin k, ((v * (t * d i) : ℝ≥0) : ℝ)
-      = (v : ℝ) * (t : ℝ) * (d i : ℝ) := by
-    intro i
-    push_cast
-    ring
-  have e1 : (∑ i, (a * ((D i).card : ℝ) / ((n : ℝ) * (u : ℝ))) ^ 2
-        * ((u * (t * d i) : ℝ≥0) : ℝ))
-      = a ^ 2 * ((u : ℝ) * (t : ℝ) * (∑ i, ((D i).card : ℝ) ^ 2 * (d i : ℝ))
-        / ((n : ℝ) * (u : ℝ)) ^ 2) := by
-    have hterm : ∀ i : Fin k, (a * ((D i).card : ℝ) / ((n : ℝ) * (u : ℝ))) ^ 2
-        * ((u * (t * d i) : ℝ≥0) : ℝ)
-        = (a ^ 2 * (((u : ℝ) * (t : ℝ)) / (((n : ℝ) * (u : ℝ)) ^ 2)))
-          * (((D i).card : ℝ) ^ 2 * (d i : ℝ)) := by
-      intro i
-      rw [hρX i]
-      ring
-    simp_rw [hterm, ← Finset.mul_sum]
-    ring
-  have e2 : (∑ i, ((1 - a) * ((((D i ∩ typed).card : ℕ)) : ℝ)
-        / ((m : ℝ) * (v : ℝ))) ^ 2 * ((v * (t * d i) : ℝ≥0) : ℝ))
-      = (1 - a) ^ 2 * ((v : ℝ) * (t : ℝ)
-        * (∑ i, ((((D i ∩ typed).card : ℕ)) : ℝ) ^ 2 * (d i : ℝ))
-        / ((m : ℝ) * (v : ℝ)) ^ 2) := by
-    have hterm : ∀ i : Fin k, ((1 - a) * ((((D i ∩ typed).card : ℕ)) : ℝ)
-        / ((m : ℝ) * (v : ℝ))) ^ 2 * ((v * (t * d i) : ℝ≥0) : ℝ)
-        = ((1 - a) ^ 2 * (((v : ℝ) * (t : ℝ)) / (((m : ℝ) * (v : ℝ)) ^ 2)))
-          * (((((D i ∩ typed).card : ℕ)) : ℝ) ^ 2 * (d i : ℝ)) := by
-      intro i
-      rw [hρY i]
-      ring
-    simp_rw [hterm, ← Finset.mul_sum]
-    ring
-  trans (∑ i, (a * ((D i).card : ℝ) / ((n : ℝ) * (u : ℝ))) ^ 2
-      * ((u * (t * d i) : ℝ≥0) : ℝ))
-    + (∑ i, ((1 - a) * ((((D i ∩ typed).card : ℕ)) : ℝ) / ((m : ℝ) * (v : ℝ))) ^ 2
-      * ((v * (t * d i) : ℝ≥0) : ℝ))
-  · congr 1
-  · rw [e1, e2]
-
-open scoped Classical in
-/-- Under a star phylogeny, squared and plain descendant counts agree per link. -/
-private theorem star_sq_card {k n : ℕ} (D : Fin k → Finset (Fin n))
-    (d : Fin k → ℝ≥0) (hStar : ∀ i, 0 < d i → (D i).card = 1) (i : Fin k) :
-    (((D i).card : ℝ)) ^ 2 * (d i : ℝ) = ((D i).card : ℝ) * (d i : ℝ) := by
-  by_cases hd : d i = 0
-  · simp [hd]
-  · have hpos : 0 < d i := lt_of_le_of_ne zero_le (Ne.symm hd)
-    have h1 : (D i).card = 1 := hStar i hpos
-    simp [h1]
+  exact congrArg₂ (· + ·)
+    (scaled_sq_link_mean (fun i => (D i).card) d u t a ((n : ℝ) * (u : ℝ)))
+    (scaled_sq_link_mean (fun i => (D i ∩ typed).card) d v t (1 - a) ((m : ℝ) * (v : ℝ)))
 
 open scoped Classical in
 /-- Under a star phylogeny, squared and plain typed-descendant counts agree per link. -/
@@ -708,6 +475,14 @@ private theorem star_sq_inter_card {k n : ℕ} (D : Fin k → Finset (Fin n))
     rcases h01 with h0 | h1'
     · simp [h0]
     · simp [h1']
+
+open scoped Classical in
+/-- If every link of positive duration has one descendant, its squared and plain descendant
+counts agree after weighting by duration, including on zero-duration links. -/
+private theorem star_sq_card {k n : ℕ} (D : Fin k → Finset (Fin n))
+    (d : Fin k → ℝ≥0) (hStar : ∀ i, 0 < d i → (D i).card = 1) (i : Fin k) :
+    (((D i).card : ℝ)) ^ 2 * (d i : ℝ) = ((D i).card : ℝ) * (d i : ℝ) := by
+  simpa using star_sq_inter_card D d Finset.univ hStar i
 
 -- The phylogeny hypotheses are kept for faithfulness to the source model.
 set_option linter.unusedVariables false in
@@ -801,33 +576,16 @@ public theorem rho_dating_two_region_refinement
   have hMr : (m : ℝ) * (v : ℝ) ≠ 0 := mul_ne_zero hm' hv'
   have hDpos : (0 : ℝ) < (n : ℝ) * (u : ℝ) + (m : ℝ) * (v : ℝ) := by positivity
   have hDne : (n : ℝ) * (u : ℝ) + (m : ℝ) * (v : ℝ) ≠ 0 := ne_of_gt hDpos
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact region_unbiased (fun i => (D i).card) n u false d P X hn0 hu
-      hpath1 hLaw1
-  · exact region_unbiased (fun i => (D i ∩ typed).card) m v true d P X hm0 hv
-      hpath2 hLaw2
+  have hU1 := region_unbiased (fun i => (D i).card) n u false d P X hn0 hu hpath1 hLaw1
+  have hU2 := region_unbiased (fun i => (D i ∩ typed).card) m v true d P X hm0 hv hpath2 hLaw2
+  refine ⟨hU1, hU2, ?_, ?_, ?_, ?_⟩
   · exact pooled_unbiased D d typed m u v P X hm hm0 hmn hu hv hPaths hLaw
   · intro ω
     constructor
     · simp only [regionTime, rho]
       rw [div_div]
-    · simp only [pooledTime, regionTime, rho]
-      congr 1
-      have e1 : (n : ℝ) * (u : ℝ)
-          * (weightedMutations (fun i => (D i).card)
-            (fun i => X (i, false) ω) / (n : ℝ) / (u : ℝ))
-          = weightedMutations (fun i => (D i).card)
-            (fun i => X (i, false) ω) := by
-        rw [div_div, ← mul_div_assoc, div_eq_iff hNr]
-        ring
-      have e2 : (m : ℝ) * (v : ℝ)
-          * (weightedMutations (fun i => (D i ∩ typed).card)
-            (fun i => X (i, true) ω) / (m : ℝ) / (v : ℝ))
-          = weightedMutations (fun i => (D i ∩ typed).card)
-            (fun i => X (i, true) ω) := by
-        rw [div_div, ← mul_div_assoc, div_eq_iff hMr]
-        ring
-      rw [e1, e2]
+    · simp only [pooledTime, regionTime, rho, div_div, mul_div_cancel₀ _ hNr,
+        mul_div_cancel₀ _ hMr]
   · intro hm2 t ht
     have hV1 := region_variance_factored (fun i => (D i).card) n u false d P X
       hLaw1 hIndep t
@@ -923,11 +681,7 @@ public theorem rho_dating_two_region_refinement
     linarith [hexpand2, hpos]
   · intro hStar a ha0 ha1
     constructor
-    · have hU1 := region_unbiased (fun i => (D i).card) n u false d P X hn0 hu
-        hpath1 hLaw1
-      have hU2 := region_unbiased (fun i => (D i ∩ typed).card) m v true d P X
-        hm0 hv hpath2 hLaw2
-      intro t
+    · intro t
       obtain ⟨hI1, hE1⟩ := hU1 t
       obtain ⟨hI2, hE2⟩ := hU2 t
       constructor
@@ -948,22 +702,16 @@ public theorem rho_dating_two_region_refinement
       rw [hVs, hVc, hAstar, hBstar]
       have hD2ne : (((n : ℝ) * (u : ℝ) + (m : ℝ) * (v : ℝ)) ^ 2) ≠ 0 :=
         pow_ne_zero 2 hDne
-      have hnu2ne : (((n : ℝ) * (u : ℝ)) ^ 2) ≠ 0 := pow_ne_zero 2 hNr
-      have hmv2ne : (((m : ℝ) * (v : ℝ)) ^ 2) ≠ 0 := pow_ne_zero 2 hMr
       have eS : ((u : ℝ) * (t : ℝ) * (n : ℝ) + (v : ℝ) * (t : ℝ) * (m : ℝ))
           / (((n : ℝ) * (u : ℝ) + (m : ℝ) * (v : ℝ)) ^ 2)
           = (t : ℝ) / ((n : ℝ) * (u : ℝ) + (m : ℝ) * (v : ℝ)) := by
         rw [div_eq_div_iff hD2ne hDne]
         ring
-      have e1 : ((u : ℝ) * (t : ℝ) * (n : ℝ)) / (((n : ℝ) * (u : ℝ)) ^ 2)
-          = (t : ℝ) / ((n : ℝ) * (u : ℝ)) := by
-        rw [div_eq_div_iff hnu2ne hNr]
+      have region_star (N r : ℝ) (h : N * r ≠ 0) :
+          r * (t : ℝ) * N / (N * r) ^ 2 = (t : ℝ) / (N * r) := by
+        rw [div_eq_div_iff (pow_ne_zero 2 h) h]
         ring
-      have e2 : ((v : ℝ) * (t : ℝ) * (m : ℝ)) / (((m : ℝ) * (v : ℝ)) ^ 2)
-          = (t : ℝ) / ((m : ℝ) * (v : ℝ)) := by
-        rw [div_eq_div_iff hmv2ne hMr]
-        ring
-      rw [eS, e1, e2]
+      rw [eS, region_star _ _ hNr, region_star _ _ hMr]
       have ht_nn : (0 : ℝ) ≤ (t : ℝ) := by positivity
       have hdiff : a ^ 2 * ((t : ℝ) / ((n : ℝ) * (u : ℝ)))
           + (1 - a) ^ 2 * ((t : ℝ) / ((m : ℝ) * (v : ℝ))) - (t : ℝ)
