@@ -19,11 +19,14 @@ where $|\cdot|$ denotes Lebesgue measure. The right side is an essential closure
 
 ## Proof depends on
 
-- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/separable-unbounded-spectral-multiplication.md): use the scalar spectral representation of this realization, not the existence of a multiplication model alone. For a minimal carrier of the absolutely continuous part, positive mass in an interval is equivalent to positive Lebesgue measure of its intersection with the carrier.
+- [Boundary tests for absence of subordinacy and for the selected solution](../../../../operator-theory/spectral-theory/spectrum-of-self-adjoint-operators/subordinacy-and-weyl-boundary-values/boundary-tests-for-absence-and-selected-subordinacy.md), for the simultaneous bounds on the imaginary part and modulus of the Weyl coefficient.
+- [Pointwise density bounds for the boundary imaginary part](../../../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/pointwise-density-tests-at-the-real-boundary/pointwise-density-bounds-for-the-boundary-imaginary-part.md), for identifying the imaginary boundary value at points of symmetric differentiation.
+- [The support of an absolutely continuous measure from a minimal carrier](essential-closure-of-a-minimal-carrier.md)
+- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/separable-unbounded-spectral-multiplication.md): use the scalar spectral representation of this realization, not the existence of a multiplication model alone.
 
 ## Expansion
 
-Attach the scalar Weyl spectral representation (9.46), (9.62), the two-sided boundary test of Corollary 9.25 and the boundary-measure results, Theorem 3.27 and Corollary 3.29. They identify N up to Lebesgue-null sets with the carrier of finite positive imaginary boundary density on pp. 241–244.
+Check the normalizations in the scalar Weyl spectral representation (9.46), (9.62) against the source. Supply the remaining boundary-measure steps of Theorem 3.27 and Corollary 3.29, in particular the almost-everywhere control of the full Weyl coefficient needed to identify $N$ up to Lebesgue-null sets with the finite positive density set.
 
 ## Sources
 
