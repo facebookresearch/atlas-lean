@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Fintype.Basic
+import Mathlib.Data.Finsupp.Weight
 import Mathlib.Tactic
 
 /-! # Recovering original plurality counts after labeled withdrawals -/
@@ -34,20 +35,11 @@ def Explains {C : Type*} [Fintype C] (n : ℕ) (R : C → C → ℕ) (t : C → 
 private theorem fill {C : Type*} (u : C → ℕ) (S : Finset C) :
     ∀ n ≤ ∑ j ∈ S, u j, ∃ t : C → ℕ, (∀ j, t j ≤ u j) ∧ (∑ j ∈ S, t j)=n := by
   classical
-  induction S using Finset.induction_on with
-  | empty =>
-    intro n h; simp only [sum_empty, Nat.le_zero] at h; exact ⟨fun _ => 0, by simp, by simp [h]⟩
-  | @insert i S hi ih =>
-    intro n h; rw [sum_insert hi] at h; let a := min n (u i)
-    obtain ⟨v, ok, total⟩ := ih (n - a) (by dsimp [a]; omega)
-    let w := Function.update v i a
-    refine ⟨w, ?_, ?_⟩
-    · intro j; by_cases e : j=i
-      · subst j; simp [w, a]
-      · simpa [w, e] using ok j
-    · rw [sum_insert hi]; have rest : (∑ j ∈ S, w j)=∑ j ∈ S, v j := by
-        exact sum_congr rfl (fun j mem => Function.update_of_ne (by rintro rfl; contradiction) ..)
-      rw [rest, total]; simp [w, a]
+  intro n hn
+  obtain ⟨g, hg, rfl⟩ := Finsupp.exists_le_degree_eq (∑ i ∈ S, .single i (u i)) n (by simpa)
+  have h (i) : g i ≤ if i ∈ S then u i else 0 := by
+    simpa [Finsupp.finsetSum_apply, Finsupp.single_apply] using hg i
+  exact ⟨g, by grind, (Finset.sum_subset (by grind) (by simp)).symm⟩
 
 /-- **Feasibility and the complete inverse of a one-withdrawal table.** Assume at least
 two candidates and an observed row of $n$ votes among the survivors for every deleted

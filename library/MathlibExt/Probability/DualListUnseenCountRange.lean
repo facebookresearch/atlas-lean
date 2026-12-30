@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.Finsupp.Weight
 import Mathlib.Tactic
 
 /-!
@@ -40,18 +41,10 @@ omit [Fintype I] in
 private theorem spread (S : Finset I) (c : I → ℕ) (n : ℕ) (room : n ≤ ∑ i ∈ S, c i) :
     ∃ f : I → ℕ,(∀ i ∈ S,f i≤c i) ∧ (∑ i ∈ S,f i)=n := by
   classical
-  induction S using Finset.induction_on generalizing n with
-  | empty => simp_all
-  | @insert i S absent ih =>
-    rw [sum_insert absent] at room; let k := min n (c i)
-    obtain ⟨f,bd,sum⟩ := ih (n-k) (by dsimp [k]; omega)
-    let g := fun j ↦ if j=i then k else f j
-    refine ⟨g,?_,?_⟩
-    · intro j hj; rcases mem_insert.mp hj with rfl|h; · simp [g,k]
-      simp [g,ne_of_mem_of_not_mem h absent,bd j h]
-    · rw [sum_insert absent]; have rest : (∑ j ∈ S,g j)=n-k := by
-        rw [← sum]; exact sum_congr rfl (fun j hj ↦ ite_eq_right (ne_of_mem_of_not_mem hj absent))
-      rw [rest]; simp [g,k]
+  obtain ⟨g, hg, rfl⟩ := Finsupp.exists_le_degree_eq (∑ i ∈ S, .single i (c i)) n (by simpa)
+  have h (i) : g i ≤ if i ∈ S then c i else 0 := by
+    simpa [Finsupp.finsetSum_apply, Finsupp.single_apply] using hg i
+  exact ⟨g, by grind, (Finset.sum_subset (by grind) (by simp)).symm⟩
 
 /-- **Exact integer range for the stratified unseen total.** In each stratum both-list
 counts and odds denominators are positive. The lower admissible unseen count is the

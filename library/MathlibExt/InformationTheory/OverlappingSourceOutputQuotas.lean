@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Finsupp.Weight
 import Mathlib.Tactic
 
 /-!
@@ -43,20 +44,10 @@ def fits {I : Type*} [Fintype I] (x y : I → ℕ) (a b c s : ℕ) :=
 private theorem fill {I : Type*} (S : Finset I) (cap : I → ℕ) (s : ℕ)
     (room : s ≤ ∑ i ∈ S, cap i) : ∃ w : I → ℕ,(∀ i,w i≤cap i) ∧ ∑ i∈S,w i=s := by
   classical
-  induction S using Finset.induction_on generalizing s with
-  | empty => exact ⟨fun _ ↦ 0,fun _ ↦ Nat.zero_le _,by simp at room; simp [room]⟩
-  | @insert i S fresh ih =>
-    rw [sum_insert fresh] at room; let k := min s (cap i)
-    obtain ⟨w,le,sz⟩ := ih (s-k) (by dsimp [k]; omega)
-    refine ⟨Function.update w i k,?_,?_⟩
-    · intro j; by_cases h : j=i
-      · subst j; simpa only [Function.update_self] using (show k ≤ cap i from min_le_right ..)
-      simpa [Function.update_of_ne h] using le j
-    · rw [sum_insert fresh,Function.update_self]
-      have eq : (∑ j∈S,Function.update w i k j)=∑ j∈S,w j := by
-        apply sum_congr rfl; intro j hj; have ne : j≠i := fun h ↦ fresh (h ▸ hj)
-        exact Function.update_of_ne ne k w
-      rw [eq,sz]; dsimp [k]; omega
+  obtain ⟨g, hg, rfl⟩ := Finsupp.exists_le_degree_eq (∑ i ∈ S, .single i (cap i)) s (by simpa)
+  have h (i) : g i ≤ if i ∈ S then cap i else 0 := by
+    simpa [Finsupp.finsetSum_apply, Finsupp.single_apply] using hg i
+  exact ⟨g, by grind, (Finset.sum_subset (by grind) (by simp)).symm⟩
 
 /-- **Every shared-emission total between the capacity bounds is achievable.**
 Let $a,b$ count the exclusive slots of the two supports and $c$ their intersection.
