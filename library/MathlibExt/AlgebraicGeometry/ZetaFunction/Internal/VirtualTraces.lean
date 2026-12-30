@@ -78,29 +78,31 @@ private lemma det_triangular (k : ℕ) {q : ℕ → ℤ} (hq : q 0 = 1) :
 private lemma entry (b q : ℕ → ℤ) {k : ℕ} (i j : Fin k) :
     (hankelFin k b * triangular k q) i j =
       ∑ t ∈ range (j.val + 1), q t * b (i.val + j.val - t) := by
-  rw [Matrix.mul_apply]
-  simp only [triangular, Matrix.of_apply, hankelFin_apply, mul_ite, mul_zero]
-  rw [← Finset.sum_filter]
-  refine Finset.sum_bij (fun a _ => j.val - a.val) ?_ ?_ ?_ ?_
-  · intro a _
-    exact Finset.mem_range.mpr (by omega)
-  · intro a ha c hc h
-    simp only [mem_filter] at ha hc
-    exact Fin.ext (by omega)
-  · intro t ht
-    refine ⟨⟨j.val - t, by omega⟩, Finset.mem_filter.mpr ⟨mem_univ _, Nat.sub_le ..⟩, ?_⟩
-    simp only [mem_range] at ht
-    dsimp
-    omega
-  · intro a ha
-    have := (Finset.mem_filter.mp ha).2
-    rw [show i.val + j.val - (j.val - a.val) = i.val + a.val by omega, mul_comm]
+  rw [Matrix.mul_apply, ← Finset.sum_range_reflect]
+  simp only [triangular, Matrix.of_apply, hankelFin_apply, Nat.add_sub_cancel]
+  rw [Fin.sum_univ_eq_sum_range (fun a => b (i.val + a) *
+    if a ≤ j.val then q (j.val - a) else 0) k]
+  rw [← Finset.sum_subset (Finset.range_mono j.isLt) (fun a _ ha => by
+    rw [ite_eq_right (by rw [mem_range] at ha; omega), mul_zero])]
+  refine Finset.sum_congr rfl fun a ha => ?_
+  rw [mem_range] at ha
+  rw [ite_eq_left (by omega), show i.val + j.val - (j.val - a) = i.val + a by omega, mul_comm]
 
 /- At cutoff `k`, convolution with the denominator `q` (degree at most `k/2`, constant
 coefficient `1`) vanishes modulo `M` from degree `k/2` through degree `2*k-1`. -/
 private def Approximation (b : ℕ → ℤ) (k : ℕ) (M : ℤ) : Prop :=
   ∃ q : ℕ → ℤ, q 0 = 1 ∧ (∀ t, k / 2 < t → q t = 0) ∧
     ∀ n, k / 2 ≤ n → n < 2 * k → M ∣ ∑ t ∈ range (n + 1), q t * b (n - t)
+
+/-- For a square matrix over a commutative ring with a finite index type with decidable equality,
+if $x$ divides every entry in the columns indexed by $S$, then $x^{|S|}$ divides the determinant. -/
+private lemma pow_card_dvd_det {I R : Type*} [Fintype I] [DecidableEq I] [CommRing R]
+    (A : Matrix I I R) (S : Finset I) (x : R) (h : ∀ i j, j ∈ S → x ∣ A i j) :
+    x ^ S.card ∣ A.det := by
+  rw [Matrix.det_apply', ← Finset.prod_const]
+  refine Finset.dvd_sum fun σ _ => dvd_mul_of_dvd_right ?_ _
+  refine dvd_trans ?_ (Finset.prod_dvd_prod_of_subset S univ _ (Finset.subset_univ _))
+  exact Finset.prod_dvd_prod_of_dvd _ _ fun j hj => h (σ j) j hj
 
 /- The modulus in a rational approximation divides at least half the columns of a unitriangular
 transform of the principal Hankel matrix. -/
@@ -114,18 +116,9 @@ private theorem det_dvd {b : ℕ → ℤ} {k : ℕ} (hk : 0 < k) {M : ℤ}
     rw [Finset.sum_subset (s₂ := range (i.val + j.val + 1)) (Finset.range_mono (by omega))
       (fun t _ hnot => by rw [htrunc t (by rw [mem_range] at hnot; omega), zero_mul])]
     exact hdiv _ (by omega) (by omega)
-  rw [← mul_one (hankelFin k b).det, ← det_triangular k hq, ← Matrix.det_mul, Matrix.det_apply']
-  apply Finset.dvd_sum
-  intro σ _
-  apply dvd_mul_of_dvd_right
-  have he : M ^ (k - k / 2) = ∏ i : Fin k, if r ≤ i then M else 1 := by
-    rw [← Finset.prod_filter, show Finset.univ.filter (fun i => r ≤ i) = Ici r by ext; simp,
-      prod_const, Fin.card_Ici]
-  rw [he]
-  refine Finset.prod_dvd_prod_of_dvd _ _ fun i _ => ?_
-  split_ifs with hi
-  · exact hc _ _ hi
-  · exact one_dvd _
+  rw [← mul_one (hankelFin k b).det, ← det_triangular k hq, ← Matrix.det_mul]
+  simpa only [Fin.card_Ici] using pow_card_dvd_det (hankelFin k b * triangular k q) (Ici r) M
+    (fun i j hj => hc i j (mem_Ici.mp hj))
 
 /- Exponential archimedean growth and sufficiently accurate modular rational approximations
 imply eventual vanishing of the principal Hankel determinants. -/
@@ -241,18 +234,12 @@ private lemma det_minor {I : Type*} [DecidableEq I] (A : Matrix I I R)
     rw [Finset.card_univ, Fintype.card_coe] at he
     unfold T
     omega
-  rw [Matrix.det_apply']
-  refine Finset.dvd_sum fun σ _ => dvd_mul_of_dvd_right ?_ _
   have hle : c * s.card ≤ 2 * c * T.card := by
     rw [mul_comm 2 c, mul_assoc]
     exact Nat.mul_le_mul_left c hT
   refine (pow_dvd_pow _ hle).trans ?_
-  rw [pow_mul, ← Finset.prod_const, show T = Finset.univ.filter (fun j : s => j.val ∉ S) from rfl,
-    Finset.prod_filter]
-  refine Finset.prod_dvd_prod_of_dvd _ _ fun i _ => ?_
-  split_ifs with hi
-  · exact one_dvd _
-  · exact h _ _ hi
+  rw [pow_mul]
+  exact Hankel.pow_card_dvd_det _ T _ fun i j hj => h i j (Finset.mem_filter.mp hj).2
 
 /- Uniform column divisibility implies a bound of every fixed linear slope on the orders of
 the characteristic coefficients, uniformly in the size of the matrix. -/
@@ -606,11 +593,8 @@ private theorem solution_count (A : Type u) [CommRing A] [Algebra F A] [Algebra.
   change Ideal.span (S : Set (MvPolynomial (Fin n) F)) = RingHom.ker f.toRingHom at hS
   refine ⟨n, S, fun E _ _ => ?_⟩
   let v (a : A →ₐ[F] E) := fun i => a (f (MvPolynomial.X i))
-  have hv (a : A →ₐ[F] E) : MvPolynomial.aeval (v a) = a.comp f := by
-    apply MvPolynomial.algHom_ext
-    intro i
-    rw [MvPolynomial.aeval_X]
-    rfl
+  have hv (a : A →ₐ[F] E) : MvPolynomial.aeval (v a) = a.comp f :=
+    (MvPolynomial.aeval_unique (a.comp f)).symm
   let j : (A →ₐ[F] E) → Solutions S E := fun a => ⟨v a, by
     intro g hg
     have hg' : g ∈ RingHom.ker f.toRingHom := by rw [← hS]; exact Ideal.subset_span hg
@@ -618,10 +602,7 @@ private theorem solution_count (A : Type u) [CommRing A] [Algebra F A] [Algebra.
     rw [hv, AlgHom.comp_apply, he, map_zero]⟩
   refine Nat.card_congr (Equiv.ofBijective j ⟨?_, ?_⟩)
   · intro a b he
-    have h : a.comp f = b.comp f := by rw [← hv, ← hv, show v a = v b from congrArg Subtype.val he]
-    ext x
-    obtain ⟨g, rfl⟩ := hf x
-    exact DFunLike.congr_fun h g
+    rw [← AlgHom.cancel_right hf, ← hv, ← hv, show v a = v b from congrArg Subtype.val he]
   · rintro ⟨x, hx⟩
     let g := MvPolynomial.aeval (R := F) x
     have h : RingHom.ker f.toRingHom ≤ RingHom.ker g.toRingHom := by
@@ -759,10 +740,9 @@ private def phase : MvPolynomial (Fin n ⊕ S) F :=
 
 private lemma char_sum {I : Type*} (s : Finset I) {R : Type*} [CommRing R] (ψ : AddChar E R)
     (f : I → E) : ψ (∑ i ∈ s, f i) = ∏ i ∈ s, ψ (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert a s ha ih => rw [Finset.sum_insert ha, Finset.prod_insert ha, ψ.map_add_eq_mul, ih]
+  change (ψ.toAddMonoidHom (∑ i ∈ s, f i)).toMul = _
+  rw [map_sum, toMul_sum]
+  rfl
 
 private lemma orthogonality [Fintype E] [DecidableEq E] {R : Type*} [CommRing R] [IsDomain R]
     [DecidableEq (↥S)] (ψ : AddChar E R) (hψ : ψ.IsPrimitive) (v : Fin n → E) :
@@ -971,19 +951,13 @@ private lemma contract {m : ℕ} (l : L) (w : Fin m → L) (a b : I → Fin (D +
       (if Path q m a c (value q d w) then x else 0) *
       (if Path q 1 c b (d l) then y else 0)) =
       if Path q (m + 1) a b (value q d (Fin.cons l w)) then y * x else 0 := by
-  split_ifs with hp
-  · obtain ⟨c, hc, hu⟩ := split hq d hd l w a b hp
-    rw [Fintype.sum_eq_single c]
-    · rw [ite_eq_left hc.1, ite_eq_left hc.2, mul_comm]
-    · intro c' hne
-      split_ifs with h₁ h₂
-      · exact (hne (hu c' ⟨h₁, h₂⟩)).elim
-      all_goals simp
-  · apply Finset.sum_eq_zero
-    intro c _
-    split_ifs with h₁ h₂
-    · exact (hp (step d l w a b c h₁ h₂)).elim
-    all_goals simp
+  simp only [ite_mul, zero_mul]
+  simp only [mul_ite, mul_zero, ← ite_and]
+  refine (Fintype.sum_ite_eq_ite_exists _ ?_ _).trans (if_congr ?_ (mul_comm x y) rfl)
+  · intro c c' hc hc'
+    exact (split hq d hd l w a b (step d l w a b c hc.1 hc.2)).unique hc hc'
+  · exact ⟨fun ⟨c, h₁, h₂⟩ => step d l w a b c h₁ h₂,
+      fun h => (split hq d hd l w a b h).exists⟩
 
 open Classical in
 include hq hd in
@@ -1017,20 +991,12 @@ include hq hd in
 omit [Fintype I] [DecidableEq I] [Fintype L] in
 private lemma value_le {m : ℕ} (w : Fin m → L) (i : I) :
     value q d w i ≤ (q ^ m - 1) * D := by
-  induction m with
-  | zero => simp [value]
-  | succ m ih =>
-    obtain ⟨⟨l, v⟩, rfl⟩ := (Fin.consEquiv (fun _ : Fin (m + 1) => L)).surjective w
-    change value q d (Fin.cons l v) i ≤ _
-    rw [value_cons, pow_succ']
-    have hle := Nat.add_le_add (hd l i) (Nat.mul_le_mul_left q (ih v))
-    refine hle.trans ?_
-    rw [← mul_assoc, ← one_add_mul]
-    refine Nat.mul_le_mul_right D ?_
-    have hpos := Nat.pow_pos (show 0 < q by omega) (n := m)
-    have he := congrArg (q * ·) (Nat.sub_add_cancel (show 1 ≤ q ^ m from hpos))
-    rw [mul_add, mul_one] at he
-    omega
+  have hsum : ∑ k : Fin m, q ^ k.val ≤ q ^ m - 1 := by
+    rw [Fin.sum_univ_eq_sum_range (fun k => q ^ k), Nat.geomSum_eq hq]
+    exact Nat.div_le_self _ _
+  refine le_trans ?_ (Nat.mul_le_mul_right D hsum)
+  rw [Finset.sum_mul]
+  exact Finset.sum_le_sum fun k _ => Nat.mul_le_mul_left _ (hd (w k) i)
 
 omit [Fintype I] [DecidableEq I] [Fintype L] in
 private lemma diagonal_iff {m : ℕ} (w : Fin m → L) (a : I → Fin (D + 1)) (h : 1 < q ^ m) :
@@ -1055,20 +1021,12 @@ private theorem trace_power (f : L → R) (m : ℕ) (hm : 0 < m) :
   simp only [Matrix.diag_apply, power hq d hd, diagonal_iff d _ _ hp]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun w _ => ?_
-  by_cases h : ∀ i, q ^ m - 1 ∣ value q d w i
-  · have hb (i) : value q d w i / (q ^ m - 1) ≤ D := by
-      refine le_of_mul_le_mul_left ?_ hpos
-      rw [Nat.mul_div_cancel' (h i)]
-      exact value_le hq d hd w i
-    let a : I → Fin (D + 1) := fun i => ⟨_, Nat.lt_succ_of_le (hb i)⟩
-    have ha (i) : (q ^ m - 1) * (a i).val = value q d w i := Nat.mul_div_cancel' (h i)
-    rw [ite_eq_left h, Fintype.sum_eq_single a, ite_eq_left ha]
-    intro b hn
-    refine ite_eq_right (fun he => hn ?_)
-    funext i
-    exact Fin.ext (mul_left_cancel₀ hpos.ne' ((he i).trans (ha i).symm))
-  · rw [ite_eq_right h]
-    exact Finset.sum_eq_zero fun a _ => ite_eq_right fun he => h fun i => ⟨_, (he i).symm⟩
+  refine (Fintype.sum_ite_eq_ite_exists _ ?_ _).trans (if_congr ?_ rfl rfl)
+  · intro a b ha hb
+    exact funext fun i => Fin.ext (mul_left_cancel₀ hpos.ne' ((ha i).trans (hb i).symm))
+  · refine ⟨fun ⟨a, ha⟩ i => ⟨_, (ha i).symm⟩, fun h => ?_⟩
+    exact ⟨fun i => ⟨_, Nat.lt_succ_of_le (Nat.div_le_of_le_mul (value_le hq d hd w i))⟩,
+      fun i => Nat.mul_div_cancel' (h i)⟩
 
 section Torus
 
@@ -1147,18 +1105,12 @@ private lemma wt_le (l : L) (a b : I → Fin (D + 1)) (h : Path q 1 a b (d l)) :
     intro i hi
     have hb : (b i).val / T ≤ J := Finset.le_sup (f := fun j => (b j).val / T) hi
     have hd : d l i / T ≤ K := Finset.le_sup (f := fun j => d l j / T) hi
-    have h₁ := (Nat.div_lt_iff_lt_mul hT).mp (Nat.lt_succ_of_le hb)
-    have h₂ := (Nat.div_lt_iff_lt_mul hT).mp (Nat.lt_succ_of_le hd)
-    have hq' := Nat.mul_le_mul_right (a i).val hq
     have he := h i
     rw [pow_one] at he
-    have hc : (2 * ((a i).val / T)) * T < (J + K + 2) * T := by
-      have hh := Nat.div_mul_le_self (a i).val T
-      rw [mul_assoc, add_mul, add_mul]
-      rw [Nat.succ_mul] at h₁ h₂
-      omega
-    have := lt_of_mul_lt_mul_right hc (Nat.zero_le T)
-    omega
+    have hdiv := (Nat.mul_le_mul_right ((a i).val / T) hq).trans
+      (Nat.mul_div_le_mul_div_assoc q (a i).val T)
+    rw [he, Nat.add_div hT] at hdiv
+    split at hdiv <;> omega
   change wt T a + J / 2 ≤ J + K
   omega
 
@@ -1191,19 +1143,15 @@ private lemma reweight {J : Type*} [Fintype J] [DecidableEq J] [IsDomain R] {x :
       ∀ m : ℕ, (A ^ m).trace = (M ^ m).trace := by
   choose c hc using h
   let A := Matrix.of fun i j => x ^ (w j / 2) * c i j
-  have he (i j) : x ^ w i * A i j = M i j * x ^ w j := by
-    rw [hc i j, pow_add, mul_assoc]; rfl
-  have hp (m : ℕ) (i j) : x ^ w i * (A ^ m) i j = (M ^ m) i j * x ^ w j := by
-    induction m generalizing j with
-    | zero => simp [Matrix.one_apply]; split_ifs with h <;> simp [h]
-    | succ m ih =>
-      rw [pow_succ, pow_succ, Matrix.mul_apply, Matrix.mul_apply, Finset.mul_sum, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      rw [← mul_assoc, ih, mul_assoc, he, mul_assoc]
+  have he : SemiconjBy (Matrix.diagonal fun i => x ^ w i) A M := by
+    ext i j
+    rw [Matrix.diagonal_mul, Matrix.mul_diagonal, hc i j, pow_add, mul_assoc]; rfl
   refine ⟨A, fun i j => dvd_mul_right _ _, fun m => ?_⟩
   rw [Matrix.trace, Matrix.trace]
   refine Finset.sum_congr rfl fun i _ => ?_
-  exact mul_left_cancel₀ (pow_ne_zero (w i) hx) ((hp m i i).trans (mul_comm _ _))
+  have hi := Matrix.ext_iff.mpr (he.pow_right m).eq i i
+  rw [Matrix.diagonal_mul, Matrix.mul_diagonal, mul_comm _ (x ^ w i)] at hi
+  exact mul_left_cancel₀ (pow_ne_zero (w i) hx) hi
 
 private lemma low_card {T : ℕ} (hT : 0 < T) (r : ℕ) :
     (Finset.univ.filter (fun j : I → Fin (D + 1) => wt T j / 2 < r)).card ≤
@@ -1246,11 +1194,8 @@ private lemma exists_block (hp : p.Prime) (f : L → K) (hf : ∀ l i, (p : K) ^
       rw [Finset.card_map]
       exact low_card hT r
     refine ⟨S.map e.toEmbedding, hcard, fun i j hj => ?_⟩
-    have hle : r ≤ wt T (e.symm j) / 2 := by
-      by_contra! h
-      exact hj (Finset.mem_map.mpr ⟨e.symm j, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩,
-        e.apply_symm_apply j⟩)
-    exact (pow_dvd_pow _ hle).trans (hM (e.symm i) (e.symm j))
+    simp only [Finset.mem_map_equiv, S, Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hj
+    exact (pow_dvd_pow _ hj).trans (hM (e.symm i) (e.symm j))
 end
 
 section Limits
@@ -1268,10 +1213,7 @@ private lemma virtual_of_trace (s : ℕ → K) {A : ℕ → Fredholm.Block p K} 
     Fredholm.Virtual p s := by
   obtain ⟨t, σ, hσ, ht⟩ := CompactSpace.tendsto_subseq
     (fun n m : ℕ => ((A n).mat ^ m).trace)
-  have hsub : Fredholm.Uniform (A ∘ σ) := by
-    intro k
-    obtain ⟨b, hb⟩ := hA k
-    exact ⟨b, fun n => hb (σ n)⟩
+  have hsub := Fredholm.uniform_subseq hA σ
   let Z : Fredholm.Block p K := { I := Fin 0, mat := 0 }
   have hz : Fredholm.Uniform (fun _ => Z) := fun _ =>
     ⟨0, fun _ => ⟨∅, by simp, fun i => Fin.elim0 i⟩⟩
