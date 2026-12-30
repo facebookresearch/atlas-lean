@@ -28,13 +28,13 @@ $$
 
 ## Proof depends on
 
-None.
+- [Bilinear generating function for second-kind Chebyshev polynomials](second-kind-chebyshev-product-series.md)
+- [Orthonormality of the rescaled second-kind Chebyshev polynomials](second-kind-chebyshev-semicircle-orthonormality.md)
 
 ## Expansion
 
-First compare the statement with the cited lemma, and look for the place of the sum in item 1 in a text on orthogonal polynomials, where it is a known formula. A good expansion separates the sum of the series, the orthonormality of the functions $U_n(\cdot/2)$ for the semicircle distribution, and the consequences for the kernel.
+Check the source for the scale of the time parameter and the range of the kernel identity. Use the product series with $r=e^{-s/2}$, $u=x/2$ and $v=y/2$. For the eigenvalue and composition laws, justify integration of the uniform limits against the semicircle probability measure. No completeness assertion is needed for the composition law.
 
 ## Sources
 
-- P. Bourgade, L. Erdős, H.-T. Yau, and J. Yin, *Fixed energy universality for generalized Wigner matrices*, Comm. Pure Appl. Math. 69 (2016), no. 10, 1815–1881, [DOI](https://doi.org/10.1002/cpa.21624), Section 3, Lemma 3.1 and equation (3.23) (not read; unverified), for the kernel and its spectral decomposition.
-- The formulation and the proof given with this page are derived here.
+- P. Bourgade, L. Erdős, H.-T. Yau, and J. Yin, *Fixed energy universality for generalized Wigner matrices*, Comm. Pure Appl. Math. 69 (2016), no. 10, 1815–1881, DOI 10.1002/cpa.21624.

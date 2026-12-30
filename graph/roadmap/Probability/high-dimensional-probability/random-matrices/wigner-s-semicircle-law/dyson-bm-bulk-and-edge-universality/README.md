@@ -7,6 +7,8 @@ Gaussian-divisible matrix Ornstein–Uhlenbeck flows, Green function comparison 
 - [Tao–Vu four-moment theorem](tao-vu-four-moment-theorem.md)
 - [Erdős–Yau–Yin three-step universality strategy and local relaxation flow](local-relaxation-flow-and-three-step-universality.md)
 - [Dyson Brownian motion coupling and discrete parabolic Hölder regularity](dyson-bm-coupling-and-parabolic-holder-regularity.md)
+- [Bilinear generating function for second-kind Chebyshev polynomials](second-kind-chebyshev-product-series.md)
+- [Orthonormality of the rescaled second-kind Chebyshev polynomials](second-kind-chebyshev-semicircle-orthonormality.md)
 - [The homogenization kernel is diagonal in the Chebyshev polynomials of the second kind](homogenization-kernel-in-the-chebyshev-basis.md)
 - [The generator of the homogenization kernel](generator-of-the-homogenization-kernel.md)
 - [Homogenization of coupled Dyson Brownian motion](dyson-bm-homogenization-and-fixed-energy-relaxation.md)
