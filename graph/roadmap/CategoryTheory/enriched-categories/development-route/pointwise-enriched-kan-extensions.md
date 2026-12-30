@@ -36,7 +36,7 @@ one gives $K^*\dashv\operatorname{Ran}_K$ as enriched adjunctions.
 
 ## Proof depends on
 
-- [The strong enriched Yoneda lemma](strong-enriched-yoneda.md)
+- [Strong enriched Yoneda by evaluation in the end](strong-enriched-yoneda-by-evaluation-in-the-end.md)
 
 ## Expansion
 

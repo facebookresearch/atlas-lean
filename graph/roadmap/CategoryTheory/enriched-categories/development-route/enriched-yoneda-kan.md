@@ -11,7 +11,7 @@ Let V be a complete and cocomplete closed symmetric monoidal category, and let A
 
 ## Proof depends on
 
-- [The strong enriched Yoneda lemma](strong-enriched-yoneda.md)
+- [Strong enriched Yoneda by evaluation in the end](strong-enriched-yoneda-by-evaluation-in-the-end.md)
 - [The co-Yoneda isomorphism for diagrams valued in the base](../weighted-coends-and-ends/weighted-coend/coyoneda-iso.md)
 
 ## Expansion

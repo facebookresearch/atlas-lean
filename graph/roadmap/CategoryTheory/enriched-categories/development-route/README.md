@@ -28,7 +28,8 @@ This chapter develops enriched categories, their functor-category hom objects, e
 ## Naturality and further constructions
 
 - [Enriched categories and full functor mapping objects](enriched-functor-mapping.md)
-- [The strong enriched Yoneda lemma](strong-enriched-yoneda.md)
+- [Covariant representables as an enriched functor of the opposite category](covariant-representables-as-an-enriched-functor-of-the-opposite-category.md)
+- [Strong enriched Yoneda by evaluation in the end](strong-enriched-yoneda-by-evaluation-in-the-end.md)
 - [Enriched weighted limits as ends](enriched-weighted-limits.md)
 - [Enriched weighted colimits as coends](enriched-weighted-colimits.md)
 - [Pointwise enriched Kan extensions](pointwise-enriched-kan-extensions.md)
