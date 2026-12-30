@@ -18,6 +18,7 @@ Rings, fields and algebras with compatible topologies: ideals, localization and 
 - [Closure of a left ideal in a topological ring](closure-of-a-left-ideal-in-a-topological-ring/README.md)
 - [The real numbers form a topological ring](the-real-numbers-form-a-topological-ring/README.md)
 - [Topologically nilpotent elements](topologically-nilpotent-elements/README.md)
+- [Products of two families tending to zero](products-of-two-families-tending-to-zero.md)
 - [Ring structure on the uniform completion](ring-structure-on-the-uniform-completion/README.md)
 - [The extended valuation agrees on the original field](the-extended-valuation-agrees-on-the-original-fi/README.md)
 - [Valuation topologies on rings](valuation-topologies-on-rings/README.md)

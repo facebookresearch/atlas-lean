@@ -9,16 +9,15 @@ $$
 ## Depends on
 
 - [Field](../../../Algebra/rings-and-fields/field.md)
+- [The axioms of an absolute value](../../../Analysis/normed-groups-and-fields/absolute-values-on-a-semiring/the-axioms-of-an-absolute-value.md)
+- [Topology induced by an absolute value](induced-topology.md)
 - [Complete uniform space](../../../Topology/uniform-spaces/complete-space.md)
 
 ## Proof depends on
 
+- [Multiplying a sum by a fixed left factor](../../../Topology/infinite-sums/left-multiplication-preserves-sums/multiplying-a-sum-by-a-fixed-left-factor.md): convergence and value of a series multiplied by a constant in $K$.
+- [Products of two families tending to zero](../../../Topology/topological-rings-fields/products-of-two-families-tending-to-zero.md): decay of $a_m b_n$ as $\max(m,n)\to\infty$.
 - [Diagonal summation of non-archimedean double series](nonarchimedean-double-series-diagonal.md)
-
-## Expansion
-
-- Prove that if $\sum_{n \ge 0} a_n$ converges in $K$ and $c \in K$, then $\sum_{n \ge 0} c a_n$ converges in $K$ to $c \sum_{n \ge 0} a_n$ (Conrad, 2025, Section 2, Theorem 2.2, p. 2).
-- Prove that if $\sum_{m \ge 0} a_m$ and $\sum_{n \ge 0} b_n$ converge in $K$, then $a_m b_n \to 0$ as $\max(m, n) \to \infty$ (Conrad, 2025, Section 2, proof of Corollary 2.11, p. 8).
 
 ## Sources
 
