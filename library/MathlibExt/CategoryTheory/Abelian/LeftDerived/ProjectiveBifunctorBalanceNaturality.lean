@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.CategoryTheory.Abelian.LeftDerived.ProjectiveBifunctorBalance
+import MathlibExt.CategoryTheory.Abelian.LeftDerived.ResolutionComparison
 
 /-!
 # Naturality of the biadditive projective balance comparison
@@ -153,16 +154,6 @@ protected def leftTotalMap (P : ProjectiveResolution X) (P' : ProjectiveResoluti
     projectiveResolutionBifunctorLeftTotal F P Q ⟶ projectiveResolutionBifunctorLeftTotal F P' Q' :=
   HomologicalComplex₂.total.map (Functor.leftStageMap F Q Q' f q) c
 
-private theorem total_map_square
-    {A B D T : HomologicalComplex₂ E c c}
-    {α : A ⟶ B} {β : B ⟶ T} {γ : A ⟶ D} {δ : D ⟶ T}
-    (h : α ≫ β = γ ≫ δ) :
-    HomologicalComplex₂.total.map α c ≫ HomologicalComplex₂.total.map β c =
-      HomologicalComplex₂.total.map γ c ≫ HomologicalComplex₂.total.map δ c := by
-  have hMap := congrArg (fun k : A ⟶ T => HomologicalComplex₂.total.map k c) h
-  exact Eq.trans (HomologicalComplex₂.total.map_comp (φ := α) (ψ := β) (c₁₂ := c)).symm
-    (Eq.trans hMap (HomologicalComplex₂.total.map_comp (φ := γ) (ψ := δ) (c₁₂ := c)))
-
 theorem projectiveResolutionBifunctorRightTotalAugmentation_naturality
     (P : ProjectiveResolution X) (Q : ProjectiveResolution Y)
     (P' : ProjectiveResolution X') (Q' : ProjectiveResolution Y')
@@ -179,7 +170,7 @@ theorem projectiveResolutionBifunctorRightTotalAugmentation_naturality
     HomologicalComplex₂.total.map b c ≫ HomologicalComplex₂.total.map s c
   have h : t ≫ a = b ≫ s :=
     projectiveResolutionBifunctorRightAugmentation_naturality F P Q P' Q' p q g hq
-  exact total_map_square h
+  rw [← HomologicalComplex₂.total.map_comp, ← HomologicalComplex₂.total.map_comp, h]
 
 theorem projectiveResolutionBifunctorLeftTotalAugmentation_naturality
     (P : ProjectiveResolution X) (Q : ProjectiveResolution Y)
@@ -199,7 +190,7 @@ theorem projectiveResolutionBifunctorLeftTotalAugmentation_naturality
     HomologicalComplex₂.total.map b c ≫ HomologicalComplex₂.total.map s c
   have h : t ≫ a = b ≫ s :=
     projectiveResolutionBifunctorLeftAugmentation_naturality F P Q P' Q' p q f hp
-  exact total_map_square h
+  rw [← HomologicalComplex₂.total.map_comp, ← HomologicalComplex₂.total.map_comp, h]
 
 private theorem rightStageMap_cell
     (P : ProjectiveResolution X) (P' : ProjectiveResolution X')
@@ -309,33 +300,6 @@ private theorem leftAugmentation_homology_square
     congrArg (fun f => HomologicalComplex.homologyMap f n)
       (projectiveResolutionBifunctorLeftTotalAugmentation_naturality F P Q P' Q' p q f hp)
 
-private theorem coefficient_computing_square
-    {A D : Type*} [Category* A] [Category* D] [Abelian A] [Abelian D]
-    [HasProjectiveResolutions A] (F₀ F₁ : A ⥤ D) [F₀.Additive] [F₁.Additive]
-    (α : F₀ ⟶ F₁) {Z : A} (P : ProjectiveResolution Z) (n : ℕ) :
-    (NatTrans.leftDerived α n).app Z ≫ (P.isoLeftDerivedObj F₁ n).hom =
-      (P.isoLeftDerivedObj F₀ n).hom ≫ HomologicalComplex.homologyMap
-        ((NatTrans.mapHomologicalComplex α c).app P.complex) n := by
-  rw [ProjectiveResolution.leftDerived_app_eq α P n]
-  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  rfl
-
-private theorem resolution_augmentation_f_zero
-    {A : Type*} [Category* A] [Abelian A] {U U' : A}
-    (P : ProjectiveResolution U) (P' : ProjectiveResolution U')
-    (f : U ⟶ U') (p : P.complex ⟶ P'.complex)
-    (hp : p ≫ P'.π = P.π ≫ (ChainComplex.single₀ A).map f) :
-    p.f 0 ≫ P'.π.f 0 = P.π.f 0 ≫ f := by
-  let π₀ : P.complex.X 0 ⟶ U := P.π.f 0
-  let π₀' : P'.complex.X 0 ⟶ U' := P'.π.f 0
-  let f₀ : U ⟶ U' := ((ChainComplex.single₀ A).map f).f 0
-  have h : p.f 0 ≫ π₀' = π₀ ≫ f₀ :=
-    congrArg (fun k : P.complex ⟶ (ChainComplex.single₀ A).obj U' =>
-      (k.f 0 : P.complex.X 0 ⟶ U')) hp
-  have hf₀ : f₀ = f := ChainComplex.single₀_map_f_zero f
-  change p.f 0 ≫ π₀' = π₀ ≫ f
-  exact Eq.trans h (congrArg (fun k : U ⟶ U' => π₀ ≫ k) hf₀)
-
 @[reassoc]
 private theorem firstComputing_square
     (P : ProjectiveResolution X) (P' : ProjectiveResolution X')
@@ -344,8 +308,6 @@ private theorem firstComputing_square
     firstDerivedMap F f g n ≫ (P'.isoLeftDerivedObj (F.flip.obj Y') n).hom =
       (P.isoLeftDerivedObj (F.flip.obj Y) n).hom ≫
         HomologicalComplex.homologyMap (firstModelMap F P P' p g) n := by
-  have hp0 : p.f 0 ≫ P'.π.f 0 = P.π.f 0 ≫ f :=
-    resolution_augmentation_f_zero P P' f p hp
   dsimp only [firstDerivedMap]
   calc
     (((F.flip.obj Y).leftDerived n).map f ≫
@@ -355,15 +317,15 @@ private theorem firstComputing_square
         (P'.isoLeftDerivedObj (F.flip.obj Y) n).hom ≫
           HomologicalComplex.homologyMap
             ((NatTrans.mapHomologicalComplex (F.flip.map g) c).app P'.complex) n := by
-      rw [Category.assoc, coefficient_computing_square]
+      rw [Category.assoc, ProjectiveResolution.isoLeftDerivedObj_hom_naturality_functor]
     _ = (P.isoLeftDerivedObj (F.flip.obj Y) n).hom ≫
         HomologicalComplex.homologyMap
           (((F.flip.obj Y).mapHomologicalComplex c).map p) n ≫
             HomologicalComplex.homologyMap
               ((NatTrans.mapHomologicalComplex (F.flip.map g) c).app P'.complex) n := by
-      rw [← Category.assoc,
-        ProjectiveResolution.isoLeftDerivedObj_hom_naturality f P P' p hp0
-          (F.flip.obj Y) n, Category.assoc] <;> rfl
+      rw [Functor.leftDerived_map_eq _ n f p hp]
+      simp only [Category.assoc, Iso.inv_hom_id_assoc]
+      rfl
     _ = _ := by rw [firstModelMap, HomologicalComplex.homologyMap_comp]
 
 @[reassoc]
@@ -374,8 +336,6 @@ private theorem secondComputing_square
     secondDerivedMap F f g n ≫ (Q'.isoLeftDerivedObj (F.obj X') n).hom =
       (Q.isoLeftDerivedObj (F.obj X) n).hom ≫
         HomologicalComplex.homologyMap (secondModelMap F Q Q' f q) n := by
-  have hq0 : q.f 0 ≫ Q'.π.f 0 = Q.π.f 0 ≫ g :=
-    resolution_augmentation_f_zero Q Q' g q hq
   dsimp only [secondDerivedMap]
   calc
     ((NatTrans.leftDerived (F.map f) n).app Y ≫ ((F.obj X').leftDerived n).map g) ≫
@@ -383,13 +343,15 @@ private theorem secondComputing_square
       (NatTrans.leftDerived (F.map f) n).app Y ≫
         (Q.isoLeftDerivedObj (F.obj X') n).hom ≫
           HomologicalComplex.homologyMap (((F.obj X').mapHomologicalComplex c).map q) n := by
-      rw [Category.assoc,
-        ProjectiveResolution.isoLeftDerivedObj_hom_naturality g Q Q' q hq0 (F.obj X') n] <;> rfl
+      rw [Functor.leftDerived_map_eq _ n g q hq]
+      simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+      rfl
     _ = (Q.isoLeftDerivedObj (F.obj X) n).hom ≫
         HomologicalComplex.homologyMap
           ((NatTrans.mapHomologicalComplex (F.map f) c).app Q.complex) n ≫
             HomologicalComplex.homologyMap (((F.obj X').mapHomologicalComplex c).map q) n := by
-      rw [← Category.assoc, coefficient_computing_square, Category.assoc]
+      rw [← Category.assoc, ProjectiveResolution.isoLeftDerivedObj_hom_naturality_functor,
+        Category.assoc]
     _ = _ := by rw [secondModelMap, HomologicalComplex.homologyMap_comp]
 
 @[reassoc]
