@@ -12,8 +12,9 @@ public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
+import Mathlib.Geometry.Euclidean.Volume.MeasureSimplex
+import Mathlib.Geometry.Euclidean.Volume.Triangle
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import MathlibExt.Geometry.Euclidean.SimplexVolumeDeterminant
 
 /-!
 # Areas of triangles in the Euclidean plane
@@ -27,6 +28,7 @@ volume of the closed unit square.
 namespace MetaMathlibExt
 
 open MeasureTheory Set
+open scoped Pointwise
 
 local notation "euclideanPlaneBasis" => EuclideanSpace.basisFun (Fin 2) ℝ
 
@@ -39,14 +41,29 @@ theorem _root_.MeasureTheory.toReal_volume_convexHull_triangle
     (volume (convexHull ℝ
       ({a, b, c} : Set (EuclideanSpace ℝ (Fin 2))))).toReal =
       |(b - a).ofLp 0 * (c - a).ofLp 1 - (b - a).ofLp 1 * (c - a).ofLp 0| / 2 := by
-  have hvol := EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (Fin 2)
-  rw [← hvol.symm.measure_preimage_equiv, ← MeasurableEquiv.image_eq_preimage_symm,
-    MeasurableEquiv.coe_toLp_symm,
-    IsLinearMap.image_convexHull (f := @WithLp.ofLp 2 (Fin 2 → ℝ))
-      (WithLp.linearEquiv 2 ℝ (Fin 2 → ℝ)).isLinear]
-  simpa [Matrix.det_fin_two, Nat.factorial, mul_comm, -Set.union_singleton, Set.singleton_union,
-    Set.insert_comm] using congrArg ENNReal.toReal
-      (volume_convexHull_fin_succ_eq_det (n := 2) (by decide) ![a.ofLp, b.ofLp, c.ofLp])
+  -- Compute the area of the unit right triangle at the origin.
+  let t : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2)) :=
+    ⟨Matrix.vecCons 0 euclideanPlaneBasis, by
+      rw [affineIndependent_iff_linearIndependent_vsub ℝ _ 0,
+        ← linearIndependent_equiv (finSuccAboveEquiv (0 : Fin 3))]
+      simpa [Function.comp_def, finSuccAboveEquiv_apply, -EuclideanSpace.basisFun_apply] using
+        (euclideanPlaneBasis).toBasis.linearIndependent⟩
+  have harea : (volume t.closedInterior).toReal = 1 / 2 := by
+    rw [← Measure.real_def, ← t.volume_eq_volume_real_closedInterior (by simp),
+      t.volume_eq_mul_sin (i₁ := 1) (i₂ := 0) (i₃ := 2) (by decide) (by decide) (by decide)]
+    simp [t, EuclideanGeometry.angle, InnerProductGeometry.angle, EuclideanSpace.inner_single_left,
+      one_div]
+  -- The map sending the coordinate vectors to the two edges may be singular.
+  let f := (euclideanPlaneBasis).toBasis.constr ℝ ![b - a, c - a]
+  have himage : a +ᵥ (f '' t.closedInterior) = convexHull ℝ {a, b, c} := by
+    rw [← t.convexHull_eq_closedInterior, LinearMap.image_convexHull, ← convexHull_vadd]
+    have hf : f ∘ euclideanPlaneBasis = ![b - a, c - a] :=
+      funext ((euclideanPlaneBasis).toBasis.constr_basis ℝ _)
+    simp [t, ← Set.range_comp, hf, -Set.union_singleton, Set.singleton_union, Set.vadd_set_insert]
+  rw [← himage, measure_vadd, Measure.addHaar_image_linearMap, ENNReal.toReal_mul,
+    ENNReal.toReal_ofReal (abs_nonneg _), harea,
+    ← LinearMap.det_toMatrix (euclideanPlaneBasis).toBasis, Matrix.det_fin_two]
+  simp [f, LinearMap.toMatrix_apply, mul_comm, div_eq_mul_inv]
 
 private lemma unitSquare_eq_parallelepiped :
     {x : EuclideanSpace ℝ (Fin 2) | ∀ i, 0 ≤ x.ofLp i ∧ x.ofLp i ≤ 1} =
