@@ -60,7 +60,8 @@ section
 omit [HasSheafify (nisnevichTopology (k := k)) (ModuleCat.{1} ℤ)]
 
 -- Inserting a unit has a retraction, and the resulting coordinate projections commute.
-private def torusMap (A : StandardSchemes P) {m n : ℕ}
+/-- The morphism of tori given by a map of algebras between their rings of Laurent polynomials. -/
+@[expose] public def torusMap (A : StandardSchemes P) {m n : ℕ}
     (f : torusRing k n →ₐ[k] torusRing k m) : A.torus m ⟶ A.torus n :=
   Over.homMk ((A.torusIso m).hom ≫ Spec.map (CommRingCat.ofHom f.toRingHom) ≫
     (A.torusIso n).inv) (by
@@ -70,7 +71,8 @@ private def torusMap (A : StandardSchemes P) {m n : ℕ}
       ext x : 2
       exact f.commutes x)
 
-private theorem torusMap_comp (A : StandardSchemes P) {m n r : ℕ}
+/-- The composition of `torusMap A f` and `torusMap A g` is `torusMap A (f.comp g)`. -/
+public theorem torusMap_comp (A : StandardSchemes P) {m n r : ℕ}
     (f : torusRing k n →ₐ[k] torusRing k m) (g : torusRing k r →ₐ[k] torusRing k n) :
     torusMap A f ≫ torusMap A g = torusMap A (f.comp g) := by
   apply Over.OverMorphism.ext
@@ -85,10 +87,12 @@ private def skip (n : ℕ) (i : Fin (n + 1)) : (Fin n → ℤ) →+ (Fin (n + 1)
   map_zero' := by ext j; cases j using Fin.succAboveCases i <;> simp
   map_add' v w := by ext j; cases j using Fin.succAboveCases i <;> simp
 
-private def projection (A : StandardSchemes P) (n : ℕ) (i : Fin (n + 1)) :
+/-- The projection of the `(n + 1)`-dimensional torus which forgets its `i`-th coordinate. -/
+public def projection (A : StandardSchemes P) (n : ℕ) (i : Fin (n + 1)) :
     A.torus (n + 1) ⟶ A.torus n := torusMap A (AddMonoidAlgebra.mapDomainAlgHom k k (skip n i))
 
-private theorem insertion (A : StandardSchemes P) (n : ℕ) (i : Fin (n + 1)) :
+/-- The insertion of a unit as `i`-th coordinate is given by the algebra map `insert n i`. -/
+public theorem insertion (A : StandardSchemes P) (n : ℕ) (i : Fin (n + 1)) :
     A.unitInsertion n i = torusMap A (A.torusMaps.insert n i) := by
   apply Over.OverMorphism.ext
   change (A.unitInsertion n i).left =
@@ -96,7 +100,8 @@ private theorem insertion (A : StandardSchemes P) (n : ℕ) (i : Fin (n + 1)) :
   rw [← A.unitInsertion_eq]
   simp
 
-private theorem insertion_projection (A : StandardSchemes P) (n : ℕ) (i : Fin (n + 1)) :
+/-- Inserting a unit as `i`-th coordinate, then forgetting this coordinate, is the identity. -/
+public theorem insertion_projection (A : StandardSchemes P) (n : ℕ) (i : Fin (n + 1)) :
     A.unitInsertion n i ≫ projection A n i = 𝟙 _ := by
   rw [insertion, projection, torusMap_comp]
   have h : (A.torusMaps.insert n i).comp (AddMonoidAlgebra.mapDomainAlgHom k k (skip n i)) =
@@ -115,7 +120,8 @@ private theorem insertion_projection (A : StandardSchemes P) (n : ℕ) (i : Fin 
     (A.torusIso n).inv = 𝟙 _
   simp
 
-private theorem projection_comm (A : StandardSchemes P) (n : ℕ) (i j : Fin (n + 1)) :
+/-- Replacing the `i`-th coordinate of a torus by a unit commutes with doing so for the `j`-th. -/
+public theorem projection_comm (A : StandardSchemes P) (n : ℕ) (i j : Fin (n + 1)) :
     (projection A n i ≫ A.unitInsertion n i) ≫ (projection A n j ≫ A.unitInsertion n j) =
       (projection A n j ≫ A.unitInsertion n j) ≫ (projection A n i ≫ A.unitInsertion n i) := by
   simp only [insertion, projection, torusMap_comp]
@@ -138,7 +144,9 @@ private theorem torsionFree_subobject {V : Type*} [Category* V] [Preadditive V]
   apply mono_of_mono_fac (h := i ≫ (a • 𝟙 Y)) (f := i)
   rw [Preadditive.zsmul_comp, Preadditive.comp_zsmul, Category.comp_id, Category.id_comp]
 
-private theorem reduced_summand {V : Type*} [Category* V] [Preadditive V]
+/-- For a finite family of maps `u i` with `u i ≫ r i = 𝟙` and commuting `r i ≫ u i`, the map to the
+cokernel of `u` has a section. -/
+public theorem reduced_summand {V : Type*} [Category* V] [Preadditive V]
     {ι : Type} [Finite ι] {X Y : V} [HasCoproduct (fun _ : ι => X)]
     (u : ι → (X ⟶ Y)) (r : ι → (Y ⟶ X)) [HasCokernel (Sigma.desc u)]
     (hu : ∀ i, u i ≫ r i = 𝟙 _) (hc : ∀ i j,
