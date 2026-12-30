@@ -10,13 +10,7 @@ where $c$ and $a$ are interspecific competition coefficients, $k$ the fear level
 
 **Theorem.** Solutions with positive initial data stay positive and bounded; the system is permanent if $0 < k < k^*$ and $0 < c < 1$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+Here solutions are defined for all $t \ge 0$, and one starts from every state with $x, y > 0$. With positive initial data, $0 < x(t) \le \max(x(0), 1)$ and $0 < y(t) \le \max(y(0), 1)$ for all $t \ge 0$. The system is *permanent* if there are constants $m_0, M_0 > 0$ such that every solution with positive initial data satisfies, for every $\varepsilon > 0$, $m_0 - \varepsilon \le x(t), y(t) \le M_0 + \varepsilon$ for all large enough $t$. The existence of these solutions and the explicit bounds are derived here, not stated in the source.
 
 ## Sources
 
