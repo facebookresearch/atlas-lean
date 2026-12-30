@@ -130,20 +130,12 @@ lemma bc80_leaf_le_boundary (ω : ConfigSpace (Sym2 (Site d))) (L R : ℕ)
   simpa only [bc80_leafFinset] using hkey
 
 open Classical in
-lemma bc80_branch_le_boundary (ω : ConfigSpace (Sym2 (Site d))) (L R : ℕ)
-    (c : Fin d → Fin (2 * L + 1)) (S : Set (Site d)) [Fintype (↑S : Type)] [Nonempty (↑S : Type)]
-    (hmin : ∀ v : (↑S : Type), 1 ≤ (bc75_spanForest ω L R c S).degree v)
-    (hleaf : bc80_LeafBoundaryInj ω L R c S) :
-    (bc80_branchFinset ω L R c S).card ≤ boxSV_boundaryCard d R :=
-  le_trans (bc80_branch_le_leaf ω L R c S hmin) (bc80_leaf_le_boundary ω L R c S hleaf)
-
-open Classical in
 lemma bc80_GnTrifCount_le_boundary (ω : ConfigSpace (Sym2 (Site d))) (L R : ℕ)
     (c : Fin d → Fin (2 * L + 1)) (S : Set (Site d)) [Fintype (↑S : Type)] [Nonempty (↑S : Type)]
     (hmin : ∀ v : (↑S : Type), 1 ≤ (bc75_spanForest ω L R c S).degree v)
     (hleaf : bc80_LeafBoundaryInj ω L R c S) :
     bc80_GnTrifCount ω L R c S ≤ boxSV_boundaryCard d R :=
-  bc80_branch_le_boundary ω L R c S hmin hleaf
+  le_trans (bc80_branch_le_leaf ω L R c S hmin) (bc80_leaf_le_boundary ω L R c S hleaf)
 
 open Classical in
 lemma bc80_coarseTrif_mem_branch_of_gnCut (ω : ConfigSpace (Sym2 (Site d))) (L R : ℕ)

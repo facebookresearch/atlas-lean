@@ -89,13 +89,10 @@ lemma pcc_contourLen_le_card_mul (K : Finset (Site d)) (n : ℕ) :
 /-- The two-site set `{0, p}`. -/
 noncomputable def pcc_pairCluster (p : Site d) : Finset (Site d) := {origin d, p}
 
-lemma pcc_pairCluster_card_le (p : Site d) : (pcc_pairCluster p).card ≤ 2 :=
-  le_trans (Finset.card_insert_le _ _) (by simp)
-
 lemma pcc_pairCluster_contourLen_le (p : Site d) (n : ℕ) :
     contourLen (↑(pcc_pairCluster p)) (bondFinsetTouch d n) ≤ 2 * d * 2 :=
   le_trans (pcc_contourLen_le_card_mul (pcc_pairCluster p) n)
-    (Nat.mul_le_mul_left _ (pcc_pairCluster_card_le p))
+    (Nat.mul_le_mul_left _ (le_trans (Finset.card_insert_le _ _) (by simp)))
 
 lemma pcc_pairCluster_injOn :
     Set.InjOn (pcc_pairCluster (d := d)) {p | p ≠ origin d} := by

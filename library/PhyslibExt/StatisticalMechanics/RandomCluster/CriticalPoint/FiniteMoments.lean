@@ -91,11 +91,6 @@ lemma hammingMoment_le {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
   refine expect_le_const hp0 hp1 (fun ω => ?_)
   exact pow_le_pow_left₀ (by positivity) (hammingToSet_real_le_card A ω) d
 
-lemma hammingMoment_lt_top {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
-    (A : Set (ConfigSpace E)) (d : ℕ) :
-    hammingMoment p A d < (Fintype.card E : ℝ) ^ d + 1 :=
-  lt_of_le_of_lt (hammingMoment_le hp0 hp1 A d) (by linarith)
-
 lemma hammingMoment_le_one {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (A : Set (ConfigSpace E)) (hcard : Fintype.card E ≤ 1) (d : ℕ) :
     hammingMoment p A d ≤ 1 := by
