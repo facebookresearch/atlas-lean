@@ -13,11 +13,15 @@ For the [Classic McEliece key encapsulation mechanism](classic-mceliece-kem.md),
 
 ## Proof depends on
 
-- [Minimum distance of separable binary Goppa codes](binary-goppa-minimum-distance.md)
+- [Distinct syndromes below half the minimum weight](../../../../../../InformationTheory/error-correcting-codes/linear-codes/distinct-syndromes-below-half-the-minimum-weight.md): the syndrome map is injective on words of weight at most $t$ when every nonzero codeword has weight at least $2t+1$.
+- [Classic McEliece key encapsulation mechanism](classic-mceliece-kem.md): $[I_r\mid T]$ is a parity-check matrix of $\Gamma(L,g)$ for an irreducible monic $g$ of degree $t$.
+- [Binary Goppa codes](binary-goppa-codes.md): the application uses a valid Goppa pair $(L,g)$: $L$ has distinct entries and $g(\alpha_i)\ne0$ at every support point, as $\Gamma(L,g)$ requires (for $t=1$, irreducibility alone does not exclude a root in $L$).
+- An irreducible polynomial is square-free (Mathlib, `Irreducible.squarefree`).
+- [Minimum distance of separable binary Goppa codes](binary-goppa-minimum-distance.md): for square-free, in particular irreducible, $g$, every nonzero codeword of $\Gamma(L,g)$ has weight at least $2t+1$.
 
 ## Expansion
 
-A good expansion separates the general statement on codes from its application to the systematic Goppa parity-check matrix.
+- Formalize the statement, derived here.
 
 ## Related topics
 
