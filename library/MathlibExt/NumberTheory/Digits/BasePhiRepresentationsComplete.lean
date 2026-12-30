@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Algebra.Order.Field.Power
 import Mathlib.Tactic.LinearCombination
 import MathlibExt.NumberTheory.ChurchBicknellFibonacciConvolution
 import MathlibExt.NumberTheory.Digits.BasePhiConjugate
@@ -118,70 +119,82 @@ private theorem min_mem_of_bergman {S T : Finset ℤ} {R : ℤ}
   have := hUmin R (heq.symm ▸ hR)
   omega
 
-private theorem bergman_insert_above {S : Finset ℤ} {k : ℤ} (hB : IsBergmanExpansion S)
-    (hk : ∀ i ∈ S, i + 1 < k) : IsBergmanExpansion (insert k S) := by
+private theorem bergman_insert {S : Finset ℤ} {k : ℤ} (hB : IsBergmanExpansion S)
+    (hk : ∀ i ∈ S, i + 1 ≠ k ∧ k + 1 ≠ i) : IsBergmanExpansion (insert k S) := by
   intro i hi hj
   rcases Finset.mem_insert.mp hi with rfl | hi <;>
     rcases Finset.mem_insert.mp hj with hj | hj
   · omega
-  · have := hk _ hj; omega
-  · exact (hk _ hi).ne hj
+  · exact (hk _ hj).2 rfl
+  · exact (hk i hi).1 hj
   · exact hB i hi hj
 
-private theorem bergman_insert_below {S : Finset ℤ} {k : ℤ} (hB : IsBergmanExpansion S)
-    (hk : ∀ i ∈ S, k + 2 ≤ i) : IsBergmanExpansion (insert k S) := by
-  intro i hi hj
-  rcases Finset.mem_insert.mp hi with rfl | hi <;>
-    rcases Finset.mem_insert.mp hj with hj | hj
-  · omega
-  · have := hk _ hj; omega
-  · have := hk _ hi; omega
-  · exact hB i hi hj
+/-- Every position of an expansion lies below any strict upper bound of a Bergman expansion whose
+value is at least as large. -/
+private theorem lt_of_mem_of_value_le {S T : Finset ℤ} {k i : ℤ} (hT : IsBergmanExpansion T)
+    (hk : ∀ j ∈ T, j < k) (hv : basePhiValue S ≤ basePhiValue T) (hi : i ∈ S) : i < k :=
+  (zpow_lt_zpow_iff_right₀ Real.one_lt_goldenRatio).mp
+    (((value_pow_le_of_mem hi).trans hv).trans_lt (bergman_value_lt hT hk))
+
+/-- Only finitely many expansions with positions at least `a` have the value of a given Bergman
+expansion. -/
+private theorem finite_of_value_eq {T : Finset ℤ} (hT : IsBergmanExpansion T) (a : ℤ)
+    {A : Set (Finset ℤ)}
+    (hA : ∀ S ∈ A, basePhiValue S = basePhiValue T ∧ ∀ i ∈ S, a ≤ i) : A.Finite := by
+  obtain ⟨k, hk⟩ := T.finite_toSet.bddAbove
+  refine (Finset.finite_toSet (Finset.Ico a (k + 1)).powerset).subset fun S hS => ?_
+  rw [Finset.mem_coe, Finset.mem_powerset]
+  exact fun i hi => Finset.mem_Ico.mpr ⟨(hA S hS).2 i hi,
+    lt_of_mem_of_value_le hT (fun j hj => Int.lt_add_one_of_le (hk hj)) (hA S hS).1.le hi⟩
+
+/-- If a Bergman expansion with least position `R` has value `φ ^ k` plus the value of an expansion
+with positions at least `k + 2`, then `R = k`. -/
+private theorem min_eq_of_value_eq_add {T U : Finset ℤ} {R k : ℤ} (hT : IsBergmanExpansion T)
+    (hRT : R ∈ T) (hTmin : ∀ i ∈ T, R ≤ i) (hU : ∀ i ∈ U, k + 2 ≤ i)
+    (hv : basePhiValue T = φ ^ k + basePhiValue U) : R = k := by
+  obtain ⟨V, hV, hval, habove⟩ := exists_bergman_above (k + 2) U hU
+  have hk : k ∉ V := fun h => by have := habove k h; omega
+  obtain rfl : insert k V = T := bergman_eq_of_value_eq
+    (bergman_insert hV fun i hi => by have := habove i hi; omega) hT
+    (by rw [value_insert hk, hval, hv])
+  rcases Finset.mem_insert.mp hRT with h | h
+  · exact h
+  · have := habove R h
+    have := hTmin k (Finset.mem_insert_self _ _)
+    omega
 
 /-! ### Classification of Knott expansions -/
 
-private theorem sum_run_even (m : ℤ) (q : ℕ) :
-    basePhiValue ((Finset.range (2 * q)).image fun j : ℕ => m + (j : ℤ)) =
-      basePhiValue ((Finset.range q).image fun r : ℕ => m + 2 * (r : ℤ) + 2) := by
-  have hinj1 : Function.Injective (fun j : ℕ => m + (j : ℤ)) := fun a b h => by
-    dsimp only at h; omega
-  have hinj2 : Function.Injective (fun r : ℕ => m + 2 * (r : ℤ) + 2) := fun a b h => by
-    dsimp only at h; omega
-  simp only [basePhiValue_eq_sum, Finset.sum_image (fun _ _ _ _ h => hinj1 h),
-    Finset.sum_image (fun _ _ _ _ h => hinj2 h)]
-  induction q with
-  | zero => simp
+/-- Carrying a run of `2 * q` ones at positions `m, …, m + 2 * q - 1` into an expansion `A` with
+higher positions gives an expansion of the same total value. -/
+private theorem exists_carry_run (m : ℤ) (q : ℕ) (A : Finset ℤ) (hA : ∀ i ∈ A, m + 2 * q < i) :
+    ∃ U : Finset ℤ, (∀ i ∈ U, i ∈ A ∨ m + 2 ≤ i) ∧
+      basePhiValue U = ∑ j ∈ Finset.range (2 * q), φ ^ (m + (j : ℤ)) + basePhiValue A := by
+  induction q generalizing A with
+  | zero => exact ⟨A, fun i hi => Or.inl hi, by simp⟩
   | succ q ih =>
-    rw [show 2 * (q + 1) = (2 * q + 1) + 1 by omega, Finset.sum_range_succ,
-      Finset.sum_range_succ, ih, Finset.sum_range_succ]
-    have h := pow_add_prev (m + 2 * (q : ℤ) + 1)
-    rw [show m + 2 * (q : ℤ) + 1 - 1 = m + ((2 * q : ℕ) : ℤ) by push_cast; omega,
-      show m + 2 * (q : ℤ) + 1 + 1 = m + 2 * (q : ℤ) + 2 by omega] at h
-    have h1 : m + ((2 * q + 1 : ℕ) : ℤ) = m + 2 * (q : ℤ) + 1 := by push_cast; omega
-    rw [h1]
-    linarith
+    push_cast at hA
+    obtain ⟨U, hU, hv⟩ := ih (insert (m + 2 * (q : ℤ) + 2) A) (fun i hi => by
+      rcases Finset.mem_insert.mp hi with rfl | hi
+      · omega
+      · have := hA i hi; omega)
+    refine ⟨U, fun i hi => ?_, ?_⟩
+    · rcases hU i hi with h | h
+      · exact (Finset.mem_insert.mp h).symm.imp_right fun h => by omega
+      · exact Or.inr h
+    · have h := pow_add_prev (m + 2 * (q : ℤ) + 1)
+      rw [show m + 2 * (q : ℤ) + 1 - 1 = m + ((2 * q : ℕ) : ℤ) by push_cast; omega,
+        show m + 2 * (q : ℤ) + 1 = m + ((2 * q + 1 : ℕ) : ℤ) by push_cast; omega,
+        show m + ((2 * q + 1 : ℕ) : ℤ) + 1 = m + 2 * (q : ℤ) + 2 by push_cast; omega] at h
+      rw [hv, value_insert (fun h => by have := hA _ h; omega),
+        show 2 * (q + 1) = 2 * q + 1 + 1 by omega, Finset.sum_range_succ, Finset.sum_range_succ]
+      linarith
 
-private theorem sum_run_odd (m : ℤ) (q : ℕ) :
-    basePhiValue ((Finset.range (2 * q + 1)).image fun j : ℕ => m + (j : ℤ)) =
-      φ ^ m + basePhiValue ((Finset.range q).image fun r : ℕ => m + 2 * (r : ℤ) + 3) := by
-  have hinj1 : Function.Injective (fun j : ℕ => m + (j : ℤ)) := fun a b h => by
-    dsimp only at h; omega
-  have hinj2 : Function.Injective (fun r : ℕ => m + 2 * (r : ℤ) + 3) := fun a b h => by
-    dsimp only at h; omega
-  simp only [basePhiValue_eq_sum, Finset.sum_image (fun _ _ _ _ h => hinj1 h),
-    Finset.sum_image (fun _ _ _ _ h => hinj2 h)]
-  induction q with
-  | zero => simp
-  | succ q ih =>
-    rw [show 2 * (q + 1) + 1 = (2 * q + 2) + 1 by omega, Finset.sum_range_succ,
-      show 2 * q + 2 = (2 * q + 1) + 1 by omega, Finset.sum_range_succ, ih,
-      Finset.sum_range_succ]
-    have h := pow_add_prev (m + 2 * (q : ℤ) + 2)
-    rw [show m + 2 * (q : ℤ) + 2 - 1 = m + ((2 * q + 1 : ℕ) : ℤ) by push_cast; omega,
-      show m + 2 * (q : ℤ) + 2 + 1 = m + 2 * (q : ℤ) + 3 by omega] at h
-    have h1 : m + ((2 * q + 2 : ℕ) : ℤ) = m + 2 * (q : ℤ) + 2 := by push_cast; omega
-    rw [h1]
-    linarith
+private theorem sum_run_succ (m : ℤ) (n : ℕ) :
+    ∑ j ∈ Finset.range (n + 1), φ ^ (m + (j : ℤ)) =
+      φ ^ m + ∑ j ∈ Finset.range n, φ ^ (m + 1 + (j : ℤ)) := by
+  rw [Finset.sum_range_succ', add_comm, Nat.cast_zero, add_zero]
+  exact congrArg _ (Finset.sum_congr rfl fun j _ => by rw [Nat.cast_succ, add_assoc, add_comm 1])
 
 /-- Non-natural Knott expansions of `N` with respect to the lowest Bergman position `R`. -/
 private def extraKnott (R : ℤ) (N : ℕ) : Set (Finset ℤ) :=
@@ -267,102 +280,31 @@ private theorem knott_eq_natural_union_extra {N : ℕ} (hN : 1 ≤ N) {T : Finse
         · rintro (⟨j, hj, rfl⟩ | ⟨hi, _⟩)
           · exact hl_mem j hj
           · exact hi
-      have hSsplit : basePhiValue S = basePhiValue I + basePhiValue Shi := by
-        rw [hSunion, basePhiValue_eq_sum, Finset.sum_union hdisjIS, ← basePhiValue_eq_sum,
-          ← basePhiValue_eq_sum]
+      have hSsplit : basePhiValue S =
+          ∑ j ∈ Finset.range l, φ ^ (m + (j : ℤ)) + basePhiValue Shi := by
+        rw [hSunion, basePhiValue_eq_sum, Finset.sum_union hdisjIS,
+          Finset.sum_image (fun _ _ _ _ h => by simpa using h), ← basePhiValue_eq_sum]
+      have hShi : ∀ i ∈ Shi, m + (l : ℤ) < i := fun i hi => (Finset.mem_filter.mp hi).2
       rcases Nat.even_or_odd l with ⟨q, hq⟩ | ⟨q, hq⟩
-      · have hq2 : 2 ≤ q := by omega
-        have hl2q : l = 2 * q := by omega
-        have hIval : basePhiValue I =
-            φ ^ (m + 2) +
-              basePhiValue ((Finset.Ico 1 q).image fun r : ℕ => m + 2 * (r : ℤ) + 2) := by
-          have h1 : basePhiValue I =
-              basePhiValue ((Finset.range q).image fun r : ℕ => m + 2 * (r : ℤ) + 2) := by
-            dsimp only [I]
-            rw [hl2q]
-            exact sum_run_even m q
-          rw [h1]
-          have hsplitR : (Finset.range q).image (fun r : ℕ => m + 2 * (r : ℤ) + 2) =
-              insert (m + 2) ((Finset.Ico 1 q).image fun r : ℕ => m + 2 * (r : ℤ) + 2) := by
-            ext x
-            simp only [Finset.mem_image, Finset.mem_range, Finset.mem_insert, Finset.mem_Ico]
-            constructor
-            · rintro ⟨r, hr, rfl⟩
-              by_cases hr0 : r = 0
-              · left; subst hr0; omega
-              · right; exact ⟨r, ⟨by omega, hr⟩, rfl⟩
-            · rintro (rfl | ⟨r, ⟨_, hr⟩, rfl⟩)
-              · exact ⟨0, by omega, by omega⟩
-              · exact ⟨r, hr, rfl⟩
-          rw [hsplitR, value_insert]
-          simp only [Finset.mem_image, Finset.mem_Ico]
-          rintro ⟨r, ⟨hr1, _⟩, hr2⟩
-          omega
-        let U := ((Finset.Ico 1 q).image fun r : ℕ => m + 2 * (r : ℤ) + 2) ∪ Shi
-        have hdisjU :
-            Disjoint ((Finset.Ico 1 q).image fun r : ℕ => m + 2 * (r : ℤ) + 2) Shi := by
-          refine Finset.disjoint_left.mpr fun x hx hhi => ?_
-          obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp hx
-          rw [Finset.mem_Ico] at hr
-          have := (Finset.mem_filter.mp hhi).2
-          omega
-        have hUabove : ∀ i ∈ U, m + 4 ≤ i := by
-          intro i hi
-          rcases Finset.mem_union.mp hi with hi | hi
-          · obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp hi
-            rw [Finset.mem_Ico] at hr; omega
-          · have := (Finset.mem_filter.mp hi).2; omega
-        obtain ⟨T', hT', hT'val, hT'above⟩ := exists_bergman_above (m + 4) U hUabove
-        have hBT' : IsBergmanExpansion (insert (m + 2) T') :=
-          bergman_insert_below hT' (fun i hi => by have := hT'above i hi; omega)
-        have hm2not : m + 2 ∉ T' := fun h => by have := hT'above _ h; omega
-        have hvalEq : basePhiValue (insert (m + 2) T') = basePhiValue T := by
-          rw [value_insert hm2not, hT'val, basePhiValue_eq_sum U, Finset.sum_union hdisjU,
-            ← basePhiValue_eq_sum, ← basePhiValue_eq_sum, ← add_assoc, ← hIval, ← hSsplit,
-            hSval, hTN]
-        have hTeq : insert (m + 2) T' = T := bergman_eq_of_value_eq hBT' hT hvalEq
-        have hm2R : m + 2 = R := by
-          have h1 : R ≤ m + 2 := hTmin (m + 2) (hTeq ▸ Finset.mem_insert_self _ _)
-          have h2 : m + 2 ≤ R := by
-            have hRmem : R ∈ insert (m + 2) T' := hTeq.symm ▸ hRT
-            rcases Finset.mem_insert.mp hRmem with rfl | hR'
-            · exact le_rfl
-            · have := hT'above R hR'; omega
-          omega
+      · obtain ⟨p, hp, hl⟩ : ∃ p, 1 ≤ p ∧ l = 2 * p + 1 + 1 := ⟨q - 1, by omega, by omega⟩
+        obtain ⟨U, hU, hUval⟩ := exists_carry_run (m + 2) p Shi
+          (fun i hi => by have := hShi i hi; omega)
+        have hR : R = m + 2 := min_eq_of_value_eq_add hT hRT hTmin
+          (fun i hi => (hU i hi).elim (fun h => by have := hShi i h; omega) fun h => by omega) (by
+            have h := pow_add_prev (m + 1)
+            rw [add_sub_cancel_right, add_assoc, one_add_one_eq_two] at h
+            rw [hTN, ← hSval, hSsplit, hl, sum_run_succ, sum_run_succ, hUval, ← h, add_assoc m,
+              one_add_one_eq_two]
+            ring)
         refine ⟨hSval, ?_, ?_, ?_, fun i hi => by have := hmle i hi; omega⟩
         · simpa [show R - 2 = m by omega] using hm
         · simpa [show R - 1 = m + (1 : ℕ) by omega] using hl_mem 1 (by omega)
         · simpa [show R = m + (2 : ℕ) by omega] using hl_mem 2 (by omega)
-      · exfalso
-        have hIval : basePhiValue I =
-            φ ^ m +
-              basePhiValue ((Finset.range q).image fun r : ℕ => m + 2 * (r : ℤ) + 3) := by
-          dsimp only [I]
-          rw [hq]
-          exact sum_run_odd m q
-        let U := ((Finset.range q).image fun r : ℕ => m + 2 * (r : ℤ) + 3) ∪ Shi
-        have hdisjU :
-            Disjoint ((Finset.range q).image fun r : ℕ => m + 2 * (r : ℤ) + 3) Shi := by
-          refine Finset.disjoint_left.mpr fun x hx hhi => ?_
-          obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp hx
-          rw [Finset.mem_range] at hr
-          have := (Finset.mem_filter.mp hhi).2
-          omega
-        have hUabove : ∀ i ∈ U, m + 2 ≤ i := by
-          intro i hi
-          rcases Finset.mem_union.mp hi with hi | hi
-          · obtain ⟨r, _, rfl⟩ := Finset.mem_image.mp hi; omega
-          · have := (Finset.mem_filter.mp hi).2; omega
-        obtain ⟨T', hT', hT'val, hT'above⟩ := exists_bergman_above (m + 2) U hUabove
-        have hBT' : IsBergmanExpansion (insert m T') :=
-          bergman_insert_below hT' hT'above
-        have hmnot : m ∉ T' := fun h => by have := hT'above _ h; omega
-        have hvalEq : basePhiValue (insert m T') = basePhiValue T := by
-          rw [value_insert hmnot, hT'val, basePhiValue_eq_sum U, Finset.sum_union hdisjU,
-            ← basePhiValue_eq_sum, ← basePhiValue_eq_sum, ← add_assoc, ← hIval, ← hSsplit,
-            hSval, hTN]
-        have hTeq : insert m T' = T := bergman_eq_of_value_eq hBT' hT hvalEq
-        have := hTmin m (hTeq ▸ Finset.mem_insert_self _ _)
+      · obtain ⟨U, hU, hUval⟩ := exists_carry_run (m + 1) q Shi
+          (fun i hi => by have := hShi i hi; omega)
+        have hR : R = m := min_eq_of_value_eq_add hT hRT hTmin
+          (fun i hi => (hU i hi).elim (fun h => by have := hShi i h; omega) fun h => by omega)
+          (by rw [hTN, ← hSval, hSsplit, hq, sum_run_succ, hUval, add_assoc])
         omega
   · rintro (h | ⟨hval, hm2, hm1, hm0, hle⟩)
     · exact h.1
@@ -412,15 +354,16 @@ private theorem extraCount_eq_zero_of_ge (R : ℤ) (u : List Bool)
     (zpow_pos Real.goldenRatio_pos (R + 1 + u.length : ℤ)).le
   linarith
 
+private theorem card_slice_eq_zero_of_neg (R : ℤ) (n : ℕ) {x : ℝ} (hx : x < 0) :
+    (slice R n x).card = 0 :=
+  Finset.card_eq_zero.mpr (Finset.eq_empty_iff_forall_notMem.mpr fun S hS => by
+    linarith [(mem_slice.mp hS).2, value_nonneg S])
+
 private theorem extraCount_neg_one (R : ℤ) (u : List Bool)
-    (hB : IsBergmanExpansion (positions (R + 1) u)) : extraCount R u (-1) = 0 := by
-  apply Finset.card_eq_zero.mpr
-  apply Finset.eq_empty_iff_forall_notMem.mpr
-  intro S hS
-  have hv := (mem_slice.mp hS).2
-  have hlt := bergman_value_lt hB (fun i hi => (positions_bounds (R + 1) u i hi).2)
-  have hφ : 0 < φ ^ R := zpow_pos Real.goldenRatio_pos R
-  linarith [value_nonneg S]
+    (hB : IsBergmanExpansion (positions (R + 1) u)) : extraCount R u (-1) = 0 :=
+  card_slice_eq_zero_of_neg _ _ (by
+    linarith [bergman_value_lt hB (fun i hi => (positions_bounds (R + 1) u i hi).2),
+      zpow_pos Real.goldenRatio_pos R])
 
 private theorem extraCount_zero (R : ℤ) (u : List Bool)
     (hB : IsBergmanExpansion (positions (R + 1) u))
@@ -539,6 +482,19 @@ private theorem sum_Ico_goldenRatio (R : ℤ) (m : ℕ) :
       show R + 2 + (m : ℤ) + 1 = R + 2 + ((m + 1 : ℕ) : ℤ) by push_cast; omega] at h
     linarith
 
+/-- The window `[R + 1, R + 1 + m)` is too short for values from `φ ^ (R + 2 + m) - φ ^ R` on. -/
+private theorem card_slice_eq_zero_of_le (R : ℤ) (m : ℕ) {x : ℝ}
+    (hx : φ ^ (R + 2 + m : ℤ) - φ ^ R ≤ x) : (slice (R + 1) m x).card = 0 := by
+  refine Finset.card_eq_zero.mpr (Finset.eq_empty_iff_forall_notMem.mpr fun S hS => ?_)
+  obtain ⟨hb, hv⟩ := mem_slice.mp hS
+  have hle : basePhiValue S ≤ ∑ i ∈ Finset.Ico (R + 1) (R + 1 + (m : ℤ)), φ ^ i :=
+    Finset.sum_le_sum_of_subset_of_nonneg (fun i hi => Finset.mem_Ico.mpr (hb i hi))
+      fun _ _ _ => (zpow_pos Real.goldenRatio_pos _).le
+  rw [sum_Ico_goldenRatio] at hle
+  have hlt : φ ^ R < φ ^ (R + 2) :=
+    (zpow_lt_zpow_iff_right₀ Real.one_lt_goldenRatio).mpr (by omega)
+  linarith
+
 private theorem slice_gap_base (R : ℤ) (m : ℕ) :
     (slice (R + 1) m (φ ^ (R + 1 + m : ℤ) - φ ^ R)).card = if Odd m then 1 else 0 := by
   induction m using Nat.strong_induction_on with
@@ -556,51 +512,15 @@ private theorem slice_gap_base (R : ℤ) (m : ℕ) :
         (zpow_lt_zpow_iff_right₀ Real.one_lt_goldenRatio).mpr (by omega)
       linarith
     | 1 =>
-      simp only [Nat.odd_iff, Nat.one_mod, ↓reduceIte]
-      have heq : slice (R + 1) 1 (φ ^ (R + 1 + (1 : ℕ) : ℤ) - φ ^ R) = {{R + 1}} := by
-        ext S
-        rw [mem_slice, Finset.mem_singleton]
-        constructor
-        · rintro ⟨hb, hv⟩
-          have hsub : S ⊆ {R + 1} := fun i hi => by
-            rw [Finset.mem_singleton]
-            have := hb i hi; omega
-          rcases Finset.subset_singleton_iff.mp hsub with rfl | rfl
-          · exfalso
-            rw [basePhiValue_empty] at hv
-            have hlt : φ ^ R < φ ^ (R + 1 + (1 : ℕ) : ℤ) :=
-              (zpow_lt_zpow_iff_right₀ Real.one_lt_goldenRatio).mpr (by omega)
-            linarith
-          · rfl
-        · rintro rfl
-          refine ⟨fun i hi => by rw [Finset.mem_singleton] at hi; omega, ?_⟩
-          rw [basePhiValue_eq_sum, Finset.sum_singleton]
-          have h := pow_add_prev (R + 1)
-          rw [show R + 1 - 1 = R by omega, show R + 1 + 1 = R + 1 + (1 : ℕ) by omega] at h
-          linarith
-      rw [heq, Finset.card_singleton]
+      have h := pow_add_prev (R + 1)
+      rw [add_sub_cancel_right] at h
+      rw [card_slice_succ, card_slice_eq_zero_of_le R 0 (by simp [add_assoc]), Nat.cast_one, ← h]
+      simp [slice, basePhiValue_empty, Finset.filter_singleton]
     | m + 2 =>
       have hcard := card_slice_succ (R + 1) (m + 1) (φ ^ (R + 1 + (m + 2 : ℕ) : ℤ) - φ ^ R)
       have hfirst :
-          (slice (R + 1) (m + 1) (φ ^ (R + 1 + (m + 2 : ℕ) : ℤ) - φ ^ R)).card = 0 := by
-        apply Finset.card_eq_zero.mpr
-        apply Finset.eq_empty_iff_forall_notMem.mpr
-        intro S hS
-        obtain ⟨hb, hv⟩ := mem_slice.mp hS
-        have hsub : S ⊆ Finset.Ico (R + 1) (R + 1 + (m + 1 : ℕ)) := fun i hi =>
-          Finset.mem_Ico.mpr (hb i hi)
-        have hle :
-            basePhiValue S ≤ ∑ i ∈ Finset.Ico (R + 1) (R + 1 + (m + 1 : ℕ)), φ ^ i := by
-          rw [basePhiValue_eq_sum]
-          exact Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ =>
-            (zpow_pos Real.goldenRatio_pos _).le
-        rw [sum_Ico_goldenRatio R (m + 1), hv] at hle
-        have hpow : R + 2 + ((m + 1 : ℕ) : ℤ) = R + 1 + ((m + 2 : ℕ) : ℤ) := by
-          push_cast; omega
-        rw [hpow] at hle
-        have hlt : φ ^ R < φ ^ (R + 2) :=
-          (zpow_lt_zpow_iff_right₀ Real.one_lt_goldenRatio).mpr (by omega)
-        linarith
+          (slice (R + 1) (m + 1) (φ ^ (R + 1 + (m + 2 : ℕ) : ℤ) - φ ^ R)).card = 0 :=
+        card_slice_eq_zero_of_le R (m + 1) (le_of_eq (by push_cast; ring_nf))
       have hsub : φ ^ (R + 1 + (m + 2 : ℕ) : ℤ) - φ ^ R - φ ^ (R + 1 + (m + 1 : ℕ) : ℤ) =
           φ ^ (R + 1 + (m : ℕ) : ℤ) - φ ^ R := by
         have h := pow_add_prev (R + 1 + (m + 1 : ℕ) : ℤ)
@@ -609,15 +529,16 @@ private theorem slice_gap_base (R : ℤ) (m : ℕ) :
         linarith
       have hcard2 := card_slice_succ (R + 1) m (φ ^ (R + 1 + (m : ℕ) : ℤ) - φ ^ R)
       have hsecond : (slice (R + 1) m
-          (φ ^ (R + 1 + (m : ℕ) : ℤ) - φ ^ R - φ ^ (R + 1 + (m : ℕ) : ℤ))).card = 0 := by
-        apply Finset.card_eq_zero.mpr
-        apply Finset.eq_empty_iff_forall_notMem.mpr
-        intro S hS
-        have hv := (mem_slice.mp hS).2
-        have hφ : 0 < φ ^ R := zpow_pos Real.goldenRatio_pos R
-        linarith [value_nonneg S]
+          (φ ^ (R + 1 + (m : ℕ) : ℤ) - φ ^ R - φ ^ (R + 1 + (m : ℕ) : ℤ))).card = 0 :=
+        card_slice_eq_zero_of_neg _ _ (by linarith [zpow_pos Real.goldenRatio_pos R])
       rw [hcard, hfirst, zero_add, hsub, hcard2, hsecond, add_zero, ih m (by omega)]
       simp [Nat.odd_iff]
+
+private theorem positions_true_replicate_false (R : ℤ) (m : ℕ) :
+    positions R (true :: List.replicate m false) = {R + m} := by
+  have hrep : positions R (List.replicate m false) = ∅ := by
+    simpa [positions] using positions_replicate_false R [] m
+  simp [positions, hrep]
 
 private theorem extraCount_base (R : ℤ) (m : ℕ) :
     let u := true :: List.replicate m false
@@ -625,45 +546,23 @@ private theorem extraCount_base (R : ℤ) (m : ℕ) :
       extraCount R u 1 = 0 ∧
       extraCount R u (φ - 1) = (if Odd m then 1 else 0) := by
   dsimp only
-  have hpos : positions (R + 1) (true :: List.replicate m false) = {R + 1 + m} := by
-    have hrep : positions (R + 1) (List.replicate m false) = ∅ := by
-      simpa [positions] using positions_replicate_false (R + 1) [] m
-    simp [positions, hrep]
   have hval : basePhiValue (positions (R + 1) (true :: List.replicate m false)) =
       φ ^ (R + 1 + m : ℤ) := by
-    rw [hpos, basePhiValue_eq_sum, Finset.sum_singleton]
+    rw [positions_true_replicate_false, basePhiValue_eq_sum, Finset.sum_singleton]
   have hlen : (true :: List.replicate m false).length = m + 1 := by simp
   refine ⟨?_, ?_, ?_⟩
   · unfold extraCount
     rw [hlen, hval, zero_mul, add_zero, card_slice_succ]
-    have hhi : (slice (R + 1) m
-        (φ ^ (R + 1 + m : ℤ) - φ ^ R - φ ^ (R + 1 + (m : ℕ) : ℤ))).card = 0 := by
-      apply Finset.card_eq_zero.mpr
-      apply Finset.eq_empty_iff_forall_notMem.mpr
-      intro S hS
-      have hv := (mem_slice.mp hS).2
-      have hφ : 0 < φ ^ R := zpow_pos Real.goldenRatio_pos R
-      linarith [value_nonneg S]
-    rw [hhi, add_zero]
+    have hneg : φ ^ (R + 1 + m : ℤ) - φ ^ R - φ ^ (R + 1 + (m : ℕ) : ℤ) < 0 := by
+      linarith [zpow_pos Real.goldenRatio_pos R]
+    rw [card_slice_eq_zero_of_neg _ _ hneg, add_zero]
     exact slice_gap_base R m
   · unfold extraCount
     rw [hlen, hval, one_mul]
-    apply Finset.card_eq_zero.mpr
-    apply Finset.eq_empty_iff_forall_notMem.mpr
-    intro S hS
-    obtain ⟨hb, hv⟩ := mem_slice.mp hS
-    have hsub : S ⊆ Finset.Ico (R + 1) (R + 1 + (m + 1 : ℕ)) := fun i hi =>
-      Finset.mem_Ico.mpr (hb i hi)
-    have hle : basePhiValue S ≤ ∑ i ∈ Finset.Ico (R + 1) (R + 1 + (m + 1 : ℕ)), φ ^ i := by
-      rw [basePhiValue_eq_sum]
-      exact Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ =>
-        (zpow_pos Real.goldenRatio_pos _).le
-    rw [sum_Ico_goldenRatio R (m + 1), hv] at hle
+    refine card_slice_eq_zero_of_le R (m + 1) ?_
     have h1 := pow_add_prev (R + 1 + (m + 1 : ℕ) : ℤ)
     rw [show (R + 1 + (m + 1 : ℕ) : ℤ) - 1 = R + 1 + (m : ℕ) by push_cast; omega,
       show (R + 1 + (m + 1 : ℕ) : ℤ) + 1 = R + 2 + (m + 1 : ℕ) by push_cast; omega] at h1
-    have hlt : φ ^ R < φ ^ (R + 2) :=
-      (zpow_lt_zpow_iff_right₀ Real.one_lt_goldenRatio).mpr (by omega)
     linarith
   · unfold extraCount
     rw [hlen, hval]
@@ -673,28 +572,25 @@ private theorem extraCount_base (R : ℤ) (m : ℕ) :
         zpow_add_one₀ Real.goldenRatio_ne_zero]
       linear_combination (φ ^ (R + 1 + (m : ℕ) : ℤ)) * hφ
     rw [hmul, card_slice_succ]
-    have hlo : (slice (R + 1) m
-        (φ ^ (R + 1 + (m : ℕ) : ℤ) - φ ^ R + φ ^ (R + 1 + (m : ℕ) : ℤ))).card = 0 := by
-      apply Finset.card_eq_zero.mpr
-      apply Finset.eq_empty_iff_forall_notMem.mpr
-      intro S hS
-      obtain ⟨hb, hv⟩ := mem_slice.mp hS
-      have hsub : S ⊆ Finset.Ico (R + 1) (R + 1 + (m : ℕ)) := fun i hi =>
-        Finset.mem_Ico.mpr (hb i hi)
-      have hle : basePhiValue S ≤ ∑ i ∈ Finset.Ico (R + 1) (R + 1 + (m : ℕ)), φ ^ i := by
-        rw [basePhiValue_eq_sum]
-        exact Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ =>
-          (zpow_pos Real.goldenRatio_pos _).le
-      rw [sum_Ico_goldenRatio R m, hv] at hle
+    have hlo : φ ^ (R + 2 + (m : ℕ) : ℤ) - φ ^ R ≤
+        φ ^ (R + 1 + (m : ℕ) : ℤ) - φ ^ R + φ ^ (R + 1 + (m : ℕ) : ℤ) := by
       have h1 := pow_add_prev (R + 1 + (m : ℕ) : ℤ)
       rw [show (R + 1 + (m : ℕ) : ℤ) + 1 = R + 2 + (m : ℕ) by omega] at h1
-      have hlt1 : φ ^ (R + 1 + (m : ℕ) - 1 : ℤ) ≤ φ ^ (R + 1 + (m : ℕ) : ℤ) :=
+      have hlt : φ ^ (R + 1 + (m : ℕ) - 1 : ℤ) ≤ φ ^ (R + 1 + (m : ℕ) : ℤ) :=
         zpow_le_zpow_right₀ Real.one_lt_goldenRatio.le (by omega)
-      have hlt2 : φ ^ R < φ ^ (R + 2) :=
-        (zpow_lt_zpow_iff_right₀ Real.one_lt_goldenRatio).mpr (by omega)
       linarith
-    rw [hlo, zero_add, add_sub_cancel_right]
+    rw [card_slice_eq_zero_of_le R m hlo, zero_add, add_sub_cancel_right]
     exact slice_gap_base R m
+
+/-- Appending the digits `111` below an expansion with positions above `R` adds `2 * φ ^ R`. -/
+private theorem value_insert_three {R : ℤ} {S : Finset ℤ} (hS : ∀ i ∈ S, R + 1 ≤ i) :
+    basePhiValue (insert (R - 2) (insert (R - 1) (insert R S))) = 2 * φ ^ R + basePhiValue S := by
+  have h (k : ℤ) (hk : k ≤ R) : k ∉ S := fun h => by have := hS k h; omega
+  have hcarry := pow_add_prev (R - 1)
+  rw [show R - 1 - 1 = R - 2 by omega, sub_add_cancel] at hcarry
+  rw [value_insert (by simp [h (R - 2) (by omega)]), value_insert (by simp [h (R - 1) (by omega)]),
+    value_insert (h R le_rfl)]
+  linarith
 
 private theorem extraKnott_ncard_eq_extraCount (R : ℤ) (u : List Bool) (N : ℕ)
     (hB : IsBergmanExpansion (positions (R + 1) u))
@@ -709,72 +605,26 @@ private theorem extraKnott_ncard_eq_extraCount (R : ℤ) (u : List Bool) (N : �
     constructor
     · rintro ⟨hSval, hm2, hm1, hm0, hle⟩
       let S'' := ((S.erase (R - 2)).erase (R - 1)).erase R
-      refine ⟨S'', ⟨fun i hi => ?_, ?_⟩, ?_⟩
-      · simp only [S'', Finset.mem_erase] at hi
-        obtain ⟨hi0, hi1, hi2, hiS⟩ := hi
-        have hlo : R + 1 ≤ i := by have := hle i hiS; omega
-        have hhi : i < R + 1 + u.length := by
-          have hpow := value_pow_le_of_mem (S := S'')
-            (by simp only [S'', Finset.mem_erase]; exact ⟨hi0, hi1, hi2, hiS⟩)
-          have hS''val : basePhiValue S'' = basePhiValue (positions (R + 1) u) - φ ^ R := by
-            have h1 := value_insert (Finset.notMem_erase (R - 2) S)
-            rw [Finset.insert_erase hm2] at h1
-            have hm1' : R - 1 ∈ S.erase (R - 2) := Finset.mem_erase.mpr ⟨by omega, hm1⟩
-            have h2 := value_insert (Finset.notMem_erase (R - 1) (S.erase (R - 2)))
-            rw [Finset.insert_erase hm1'] at h2
-            have hm0' : R ∈ (S.erase (R - 2)).erase (R - 1) :=
-              Finset.mem_erase.mpr ⟨by omega, Finset.mem_erase.mpr ⟨by omega, hm0⟩⟩
-            have h3 := value_insert (Finset.notMem_erase R ((S.erase (R - 2)).erase (R - 1)))
-            rw [Finset.insert_erase hm0'] at h3
-            have hcarry := pow_add_prev (R - 1)
-            rw [show R - 1 - 1 = R - 2 by omega, sub_add_cancel] at hcarry
-            linarith
-          have hlt := bergman_value_lt hB (fun j hj => (positions_bounds (R + 1) u j hj).2)
-          have hφ : 0 < φ ^ R := zpow_pos Real.goldenRatio_pos R
-          exact (zpow_lt_zpow_iff_right₀ Real.one_lt_goldenRatio).mp (by linarith)
-        exact ⟨hlo, hhi⟩
-      · have h1 := value_insert (Finset.notMem_erase (R - 2) S)
-        rw [Finset.insert_erase hm2] at h1
-        have hm1' : R - 1 ∈ S.erase (R - 2) := Finset.mem_erase.mpr ⟨by omega, hm1⟩
-        have h2 := value_insert (Finset.notMem_erase (R - 1) (S.erase (R - 2)))
-        rw [Finset.insert_erase hm1'] at h2
-        have hm0' : R ∈ (S.erase (R - 2)).erase (R - 1) :=
-          Finset.mem_erase.mpr ⟨by omega, Finset.mem_erase.mpr ⟨by omega, hm0⟩⟩
-        have h3 := value_insert (Finset.notMem_erase R ((S.erase (R - 2)).erase (R - 1)))
-        rw [Finset.insert_erase hm0'] at h3
-        have hcarry := pow_add_prev (R - 1)
-        rw [show R - 1 - 1 = R - 2 by omega, sub_add_cancel] at hcarry
+      have hfS : f S'' = S := by
+        simp only [f, S'']
+        rw [Finset.insert_erase (by simp [hm0, show R ≠ R - 1 ∧ R ≠ R - 2 by omega]),
+          Finset.insert_erase (by simp [hm1]), Finset.insert_erase hm2]
+      have hlo : ∀ i ∈ S'', R + 1 ≤ i := fun i hi => by
+        simp only [S'', Finset.mem_erase] at hi
+        have := hle i hi.2.2.2
+        omega
+      have hval : basePhiValue S'' = basePhiValue (positions (R + 1) u) - φ ^ R := by
+        have h : basePhiValue (f S'') = _ := value_insert_three hlo
+        rw [hfS, hSval] at h
         linarith
-      · ext i
-        simp only [f, S'', Finset.mem_insert, Finset.mem_erase]
-        constructor
-        · rintro (rfl | rfl | rfl | ⟨_, _, _, hi⟩)
-          · exact hm2
-          · exact hm1
-          · exact hm0
-          · exact hi
-        · intro hi
-          by_cases h2 : i = R - 2
-          · left; exact h2
-          · by_cases h1 : i = R - 1
-            · right; left; exact h1
-            · by_cases h0 : i = R
-              · right; right; left; exact h0
-              · right; right; right; exact ⟨h0, h1, h2, hi⟩
+      exact ⟨S'', ⟨fun i hi => ⟨hlo i hi, lt_of_mem_of_value_le hB
+        (fun j hj => (positions_bounds (R + 1) u j hj).2)
+        (by linarith [zpow_pos Real.goldenRatio_pos R]) hi⟩, hval⟩, hfS⟩
     · rintro ⟨S'', ⟨hb, hS''val⟩, rfl⟩
-      have h0 : R ∉ S'' := fun h => by have := (hb R h).1; omega
-      have h1 : R - 1 ∉ insert R S'' := by
-        simp only [Finset.mem_insert, not_or]
-        exact ⟨by omega, fun h => by have := (hb _ h).1; omega⟩
-      have h2 : R - 2 ∉ insert (R - 1) (insert R S'') := by
-        simp only [Finset.mem_insert, not_or]
-        exact ⟨by omega, by omega, fun h => by have := (hb _ h).1; omega⟩
-      have hcarry := pow_add_prev (R - 1)
-      rw [show R - 1 - 1 = R - 2 by omega, sub_add_cancel] at hcarry
       refine ⟨?_, Finset.mem_insert_self _ _,
         Finset.mem_insert_of_mem (Finset.mem_insert_self _ _),
         Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)), ?_⟩
-      · simp only [f, value_insert h2, value_insert h1, value_insert h0]
+      · rw [value_insert_three fun i hi => (hb i hi).1]
         linarith
       · intro i hi
         simp only [f, Finset.mem_insert] at hi
@@ -790,22 +640,9 @@ private theorem extraKnott_ncard_eq_extraCount (R : ℤ) (u : List Bool) (N : �
     have hB' := (mem_slice.mp (Finset.mem_coe.mp hB)).1
     ext i
     have hi := Finset.ext_iff.mp hAB i
-    simp only [f, Finset.mem_insert] at hi
-    constructor
-    · intro h
-      have hge := (hA' i h).1
-      rcases hi.mp (Or.inr (Or.inr (Or.inr h))) with rfl | rfl | rfl | h'
-      · omega
-      · omega
-      · omega
-      · exact h'
-    · intro h
-      have hge := (hB' i h).1
-      rcases hi.mpr (Or.inr (Or.inr (Or.inr h))) with rfl | rfl | rfl | h'
-      · omega
-      · omega
-      · omega
-      · exact h'
+    by_cases h : R + 1 ≤ i
+    · simpa [f, show i ≠ R - 2 by omega, show i ≠ R - 1 by omega, show i ≠ R by omega] using hi
+    · exact iff_of_false (fun hi => h (hA' i hi).1) (fun hi => h (hB' i hi).1)
   rw [himg, ← Finset.coe_image, Set.ncard_coe_finset, Finset.card_image_of_injOn hinj,
     extraCount, zero_mul, add_zero]
 
@@ -888,6 +725,45 @@ private noncomputable def natRec (s : ℕ → ℤ) : ℕ → ℤ
   | k + 2 =>
     if Even (s (k + 2)) then (s (k + 2) / 2 + 1) * natRec s (k + 1)
     else ((s (k + 2) + 1) / 2 + 1) * natRec s (k + 1) - natRec s k
+
+/-! ### Fibonacci numbers as sums of golden-ratio powers -/
+
+private theorem sum_pow_four_eq_fib (k : ℕ) :
+    ∑ j ∈ Finset.range k, φ ^ (4 * (j : ℤ) + (2 - 2 * (k : ℤ))) = (Nat.fib (2 * k) : ℝ) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have hfac : ∑ j ∈ Finset.range k, φ ^ (4 * (j : ℤ) + (2 - 2 * ((k + 1 : ℕ) : ℤ))) =
+        φ ^ (-2 : ℤ) * ∑ j ∈ Finset.range k, φ ^ (4 * (j : ℤ) + (2 - 2 * (k : ℤ))) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [← zpow_add₀ Real.goldenRatio_ne_zero]
+      congr 1; push_cast; ring
+    have hψ : φ ^ (-2 : ℤ) = ψ + 1 := by
+      rw [zpow_neg, zpow_ofNat, ← inv_pow, Real.inv_goldenRatio, neg_sq, Real.goldenConj_sq]
+    rw [Finset.sum_range_succ, hfac, ih, hψ,
+      show 4 * (k : ℤ) + (2 - 2 * ((k + 1 : ℕ) : ℤ)) = ((2 * k : ℕ) : ℤ) by push_cast; ring,
+      zpow_natCast, show 2 * (k + 1) = 2 * k + 2 by omega, Nat.fib_add_two, Nat.cast_add]
+    linear_combination -Real.fib_succ_sub_goldenConj_mul_fib (2 * k)
+
+private theorem pow_add_sum_pow_four_eq_fib (k : ℕ) :
+    φ ^ (-(2 * (k : ℤ))) + ∑ j ∈ Finset.range k, φ ^ (4 * (j : ℤ) + 3 - 2 * (k : ℤ)) =
+      (Nat.fib (2 * k + 1) : ℝ) := by
+  have h : ∑ j ∈ Finset.range k, φ ^ (4 * (j : ℤ) + 3 - 2 * (k : ℤ)) =
+      φ * (Nat.fib (2 * k) : ℝ) := by
+    rw [← sum_pow_four_eq_fib, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [← zpow_one_add₀ Real.goldenRatio_ne_zero]
+    congr 1; ring
+  rw [h, ← even_pow_eq (even_two_mul _), show 2 * (k : ℤ) = ((2 * k : ℕ) : ℤ) by push_cast; rfl,
+    zpow_natCast]
+  linear_combination -Real.fib_succ_sub_goldenRatio_mul_fib (2 * k)
+
+private theorem fib_add_four (n : ℕ) : Nat.fib (n + 4) + Nat.fib n = 3 * Nat.fib (n + 2) := by
+  have h2 : Nat.fib (n + 2) = Nat.fib n + Nat.fib (n + 1) := Nat.fib_add_two
+  have h3 : Nat.fib (n + 3) = Nat.fib (n + 1) + Nat.fib (n + 2) := Nat.fib_add_two
+  have h4 : Nat.fib (n + 4) = Nat.fib (n + 2) + Nat.fib (n + 3) := Nat.fib_add_two
+  omega
 
 end BasePhiRepresentationsComplete
 
@@ -1038,13 +914,9 @@ public theorem knottExpansionCount_eq_of_recursion (N : ℕ) (hN : 2 ≤ N) (n :
         let m := (s 1).toNat
         have hm : (m : ℤ) = s 1 := Int.toNat_of_nonneg (by omega)
         let u := true :: List.replicate m false
-        have hrep : positions (R + 1) (List.replicate m false) = ∅ := by
-          simpa [positions] using positions_replicate_false (R + 1) [] m
         have hupos : positions (R + 1) u = {p 1} := by
-          simp only [u, positions, ↓reduceIte, List.length_replicate, hrep]
-          have : R + 1 + (m : ℤ) = p 1 := by dsimp [R]; omega
-          rw [this]
-          rfl
+          rw [show p 1 = R + 1 + m by dsimp [R]; omega]
+          exact positions_true_replicate_false _ _
         have herase : ((Finset.range 2).image p).erase R = {p 1} := by
           ext x
           simp only [Finset.mem_erase, Finset.mem_image, Finset.mem_range, Finset.mem_singleton]
@@ -1128,7 +1000,7 @@ public theorem knottExpansionCount_eq_of_recursion (N : ℕ) (hN : 2 ≤ N) (n :
             have := hp_mono 0 (k + 1) (by omega) hkn; dsimp [R]; omega
           rw [Finset.erase_insert_of_ne hne]
         · rw [hnewpos]
-          refine bergman_insert_above hB fun i hi => ?_
+          refine bergman_insert hB fun i hi => ?_
           have hi' := (positions_bounds (R + 1) u i hi).2
           omega
         · rw [hnewpos, value_insert (by
@@ -1144,43 +1016,13 @@ public theorem knottExpansionCount_eq_of_recursion (N : ℕ) (hN : 2 ≤ N) (n :
   have hTsplit : φ ^ R + basePhiValue (positions (R + 1) u) = N := by
     rw [hupos, ← value_insert (Finset.notMem_erase R T), Finset.insert_erase hRT]
     exact hval
-  have hfin_extra : (extraKnott R N).Finite := by
-    refine Set.Finite.subset (Finset.finite_toSet
-      ((Finset.Ico (R - 2) (R + 1 + u.length)).powerset)) ?_
-    intro S ⟨hSval, _, _, _, hle⟩
-    rw [Finset.mem_coe, Finset.mem_powerset]
-    intro i hi
-    rw [Finset.mem_Ico]
-    refine ⟨hle i hi, ?_⟩
-    have hpow := BasePhiRepresentations.value_pow_le_of_mem hi
-    have hlt := BasePhiRepresentations.bergman_value_lt hTBerg (k := R + 1 + u.length)
-      (fun j hj => by
-      by_cases hjR : j = R
-      · omega
-      · have hj' : j ∈ positions (R + 1) u := by
-          rw [hupos]; exact Finset.mem_erase.mpr ⟨hjR, hj⟩
-        exact (positions_bounds (R + 1) u j hj').2)
-    rw [hSval, ← hval] at hpow
-    exact (zpow_lt_zpow_iff_right₀ Real.one_lt_goldenRatio).mp (hpow.trans_lt hlt)
-  have hfin_nat : (naturalExpansions N).Finite := by
-    refine Set.Finite.subset (Finset.finite_toSet
-      ((Finset.Ico R (R + 1 + u.length)).powerset)) ?_
-    intro S hS
-    rw [mem_naturalExpansions_iff_of_bergman hTBerg hval] at hS
-    rw [Finset.mem_coe, Finset.mem_powerset]
-    intro i hi
-    rw [Finset.mem_Ico]
-    refine ⟨Finset.min_le_of_eq hi (hS.2.trans (min_eq_of_mem_of_le hRT hTmin)), ?_⟩
-    have hpow := BasePhiRepresentations.value_pow_le_of_mem hi
-    have hlt := BasePhiRepresentations.bergman_value_lt hTBerg (k := R + 1 + u.length)
-      (fun j hj => by
-      by_cases hjR : j = R
-      · omega
-      · have hj' : j ∈ positions (R + 1) u := by
-          rw [hupos]; exact Finset.mem_erase.mpr ⟨hjR, hj⟩
-        exact (positions_bounds (R + 1) u j hj').2)
-    rw [hS.1.1, ← hval] at hpow
-    exact (zpow_lt_zpow_iff_right₀ Real.one_lt_goldenRatio).mp (hpow.trans_lt hlt)
+  have hfin_extra : (extraKnott R N).Finite :=
+    finite_of_value_eq hTBerg (R - 2) fun S hS => ⟨hS.1.trans hval.symm, hS.2.2.2.2⟩
+  have hfin_nat : (naturalExpansions N).Finite :=
+    finite_of_value_eq hTBerg R fun S hS => by
+      rw [mem_naturalExpansions_iff_of_bergman hTBerg hval] at hS
+      exact ⟨hS.1.1.trans hval.symm, fun i hi =>
+        Finset.min_le_of_eq hi (hS.2.trans (min_eq_of_mem_of_le hRT hTmin))⟩
   have hcard_knott : knottExpansionCount N = naturalExpansionCount N + extraCount R u 0 := by
     rw [knottExpansionCount, naturalExpansionCount,
       knott_eq_natural_union_extra (by omega) hTBerg hval hRT hTmin,
@@ -1244,42 +1086,9 @@ public theorem knottExpansionCount_fib (n : ℕ) (hn : 1 ≤ n) :
       let p : ℕ → ℤ := fun k => 4 * (k : ℤ) + (2 - 2 * (m : ℤ))
       have hval :
           basePhiValue ((Finset.range ((m - 1) + 1)).image p) = (Nat.fib (2 * m) : ℝ) := by
-        rw [Nat.sub_add_cancel hm1]
-        have hstep (k : ℕ) :
-            basePhiValue ((Finset.range k).image
-              fun j : ℕ => 4 * (j : ℤ) + (2 - 2 * (k : ℤ))) =
-              Nat.fib (2 * k) := by
-          induction k with
-          | zero => simp [basePhiValue_eq_sum]
-          | succ k ih =>
-            have hinj (c : ℤ) : Function.Injective (fun j : ℕ => 4 * (j : ℤ) + c) :=
-              fun a b h => by dsimp only at h; omega
-            simp only [basePhiValue_eq_sum, Finset.sum_image (fun _ _ _ _ h => hinj _ h)] at ih ⊢
-            rw [Finset.sum_range_succ]
-            have hlast : 4 * (k : ℤ) + (2 - 2 * ((k + 1 : ℕ) : ℤ)) = 2 * (k : ℤ) := by
-              push_cast; ring
-            rw [hlast]
-            have hfac : ∑ j ∈ Finset.range k,
-                φ ^ (4 * (j : ℤ) + (2 - 2 * ((k + 1 : ℕ) : ℤ))) =
-                φ ^ (-2 : ℤ) *
-                  ∑ j ∈ Finset.range k, φ ^ (4 * (j : ℤ) + (2 - 2 * (k : ℤ))) := by
-              rw [Finset.mul_sum]
-              apply Finset.sum_congr rfl
-              intro j _
-              rw [show 4 * (j : ℤ) + (2 - 2 * ((k + 1 : ℕ) : ℤ)) =
-                (-2 : ℤ) + (4 * (j : ℤ) + (2 - 2 * (k : ℤ))) by push_cast; ring,
-                zpow_add₀ Real.goldenRatio_ne_zero]
-            rw [hfac, ih, show 2 * (k + 1) = 2 * k + 2 by omega]
-            have hψ : φ ^ (-2 : ℤ) = ψ + 1 := by
-              rw [zpow_neg, zpow_ofNat, ← inv_pow, Real.inv_goldenRatio, neg_sq,
-                Real.goldenConj_sq]
-            rw [hψ, Nat.fib_add_two, Nat.cast_add]
-            have hfib := Real.fib_succ_sub_goldenConj_mul_fib (2 * k)
-            have hpow2k : φ ^ (2 * (k : ℤ)) = φ ^ (2 * k) := by
-              rw [← zpow_natCast]; push_cast; rfl
-            rw [hpow2k]
-            linear_combination -hfib
-        exact hstep m
+        rw [Nat.sub_add_cancel hm1, basePhiValue_eq_sum,
+          Finset.sum_image (fun _ _ _ _ h => by dsimp [p] at h; omega)]
+        exact sum_pow_four_eq_fib m
       have hres := knottExpansionCount_eq_of_recursion (Nat.fib (2 * m)) hF2 (m - 1) p
         (fun k _ => by dsimp [p]; omega) hval (fun _ => 3)
         (fun k hk1 _ => by dsimp [p]; rw [Nat.cast_sub hk1]; omega)
@@ -1287,15 +1096,9 @@ public theorem knottExpansionCount_fib (n : ℕ) (hn : 1 ≤ n) :
         (fun _ => ⟨fun ⟨a, ha⟩ => by omega, fun _ => by decide⟩)
         (fun k hk2 _ => ⟨fun ⟨a, ha⟩ => by omega, fun _ => by
           obtain ⟨j, rfl⟩ : ∃ j, k = j + 2 := ⟨k - 2, by omega⟩
-          simp only [show j + 2 - 1 = j + 1 by omega, show j + 2 - 2 = j by omega]
-          have h1 : Nat.fib (2 * (j + 2) + 2) =
-              Nat.fib (2 * j + 4) + Nat.fib (2 * j + 5) := Nat.fib_add_two
-          have h2 : Nat.fib (2 * j + 5) =
-              Nat.fib (2 * j + 3) + Nat.fib (2 * j + 4) := Nat.fib_add_two
-          have h3 : Nat.fib (2 * j + 4) =
-              Nat.fib (2 * j + 2) + Nat.fib (2 * j + 3) := Nat.fib_add_two
-          have h4 : 2 * (j + 1) + 2 = 2 * j + 4 := by omega
-          rw [h4]
+          have h : Nat.fib (2 * (j + 2) + 2) + Nat.fib (2 * j + 2) =
+            3 * Nat.fib (2 * (j + 1) + 2) := fib_add_four (2 * j + 2)
+          simp only [show j + 2 - 1 = j + 1 by omega, Nat.add_sub_cancel]
           omega⟩)
       rw [show 2 * (m - 1) + 2 = 2 * m by omega] at hres
       exact_mod_cast hres
@@ -1310,69 +1113,12 @@ public theorem knottExpansionCount_fib (n : ℕ) (hn : 1 ≤ n) :
       let p : ℕ → ℤ := fun k =>
         if k = 0 then -(2 * (m : ℤ)) else 4 * (k : ℤ) - 1 - 2 * (m : ℤ)
       have hval : basePhiValue ((Finset.range (m + 1)).image p) = (Nat.fib (2 * m + 1) : ℝ) := by
-        have himg : (Finset.range (m + 1)).image p =
-            insert (-(2 * (m : ℤ)))
-              ((Finset.range m).image fun j : ℕ => 4 * (j : ℤ) + 3 + (-(2 * (m : ℤ)))) := by
-          ext x
-          simp only [Finset.mem_image, Finset.mem_range, Finset.mem_insert]
-          constructor
-          · rintro ⟨k, hk, rfl⟩
-            by_cases hk0 : k = 0
-            · left; simp [p, hk0]
-            · right; refine ⟨k - 1, by omega, ?_⟩
-              simp only [p, hk0, ↓reduceIte]
-              rw [Nat.cast_sub (by omega : 1 ≤ k)]; push_cast; omega
-          · rintro (rfl | ⟨j, hj, rfl⟩)
-            · exact ⟨0, by omega, by simp [p]⟩
-            · exact ⟨j + 1, by omega, by simp [p]; omega⟩
-        rw [himg]
-        have hstep (k : ℕ) :
-            basePhiValue (insert (-(2 * (k : ℤ)))
-              ((Finset.range k).image fun j : ℕ => 4 * (j : ℤ) + 3 + (-(2 * (k : ℤ))))) =
-              Nat.fib (2 * k + 1) := by
-          induction k with
-          | zero => simp [basePhiValue_eq_sum]
-          | succ k ih =>
-            have hnot (c : ℕ) : -(2 * (c : ℤ)) ∉
-                (Finset.range c).image fun j : ℕ => 4 * (j : ℤ) + 3 + (-(2 * (c : ℤ))) := by
-              intro h
-              obtain ⟨j, _, hj⟩ := Finset.mem_image.mp h; omega
-            have hinj (c : ℤ) : Function.Injective (fun j : ℕ => 4 * (j : ℤ) + 3 + c) :=
-              fun a b h => by dsimp only at h; omega
-            rw [basePhiValue_eq_sum, Finset.sum_insert (hnot (k + 1)),
-              Finset.sum_image (fun _ _ _ _ h => hinj _ h), Finset.sum_range_succ]
-            dsimp only
-            rw [basePhiValue_eq_sum, Finset.sum_insert (hnot k),
-              Finset.sum_image (fun _ _ _ _ h => hinj _ h)] at ih
-            dsimp only at ih
-            have hlast :
-                4 * (k : ℤ) + 3 + (-(2 * ((k + 1 : ℕ) : ℤ))) = 2 * (k : ℤ) + 1 := by
-              push_cast; ring
-            rw [hlast]
-            have hfac : φ ^ (-(2 * ((k + 1 : ℕ) : ℤ))) +
-                ∑ j ∈ Finset.range k,
-                  φ ^ (4 * (j : ℤ) + 3 + (-(2 * ((k + 1 : ℕ) : ℤ)))) =
-                φ ^ (-2 : ℤ) * (φ ^ (-(2 * (k : ℤ))) +
-                  ∑ j ∈ Finset.range k, φ ^ (4 * (j : ℤ) + 3 + (-(2 * (k : ℤ))))) := by
-              rw [mul_add, Finset.mul_sum]
-              congr 1
-              · rw [← zpow_add₀ Real.goldenRatio_ne_zero]; congr 1; push_cast; ring
-              · apply Finset.sum_congr rfl
-                intro j _
-                rw [show 4 * (j : ℤ) + 3 + (-(2 * ((k + 1 : ℕ) : ℤ))) =
-                  (-2 : ℤ) + (4 * (j : ℤ) + 3 + (-(2 * (k : ℤ)))) by push_cast; ring,
-                  zpow_add₀ Real.goldenRatio_ne_zero]
-            rw [← add_assoc, hfac, ih, show 2 * (k + 1) + 1 = (2 * k + 1) + 2 by omega]
-            have hψ : φ ^ (-2 : ℤ) = ψ + 1 := by
-              rw [zpow_neg, zpow_ofNat, ← inv_pow, Real.inv_goldenRatio, neg_sq,
-                Real.goldenConj_sq]
-            rw [hψ, Nat.fib_add_two, Nat.cast_add]
-            have hfib := Real.fib_succ_sub_goldenConj_mul_fib (2 * k + 1)
-            have hpow2k1 : φ ^ (2 * (k : ℤ) + 1) = φ ^ (2 * k + 1) := by
-              rw [← zpow_natCast]; push_cast; rfl
-            rw [hpow2k1]
-            linear_combination -hfib
-        exact hstep m
+        rw [basePhiValue_eq_sum,
+          Finset.sum_image (fun _ _ _ _ h => by dsimp [p] at h; split_ifs at h <;> omega),
+          Finset.sum_range_succ', add_comm, ← pow_add_sum_pow_four_eq_fib]
+        refine congrArg _ (Finset.sum_congr rfl fun j _ => ?_)
+        simp only [p, Nat.succ_ne_zero, ↓reduceIte]
+        congr 1; push_cast; ring
       let s : ℕ → ℤ := fun k => if k = 1 then 2 else 3
       have hres := knottExpansionCount_eq_of_recursion (Nat.fib (2 * m + 1)) hF2 m p
         (fun k _ => by
@@ -1392,17 +1138,10 @@ public theorem knottExpansionCount_fib (n : ℕ) (hn : 1 ≤ n) :
         (fun k hk2 _ => ⟨fun ⟨a, ha⟩ => by simp [s, show k ≠ 1 by omega] at ha; omega,
           fun _ => by
             obtain ⟨j, rfl⟩ : ∃ j, k = j + 2 := ⟨k - 2, by omega⟩
-            have hne1 : j + 2 ≠ 1 := by omega
-            simp only [s, hne1, ↓reduceIte,
-              show j + 2 - 1 = j + 1 by omega, show j + 2 - 2 = j by omega]
-            have h1 : Nat.fib (2 * (j + 2) + 1) =
-                Nat.fib (2 * j + 3) + Nat.fib (2 * j + 4) := Nat.fib_add_two
-            have h2 : Nat.fib (2 * j + 4) =
-                Nat.fib (2 * j + 2) + Nat.fib (2 * j + 3) := Nat.fib_add_two
-            have h3 : Nat.fib (2 * j + 3) =
-                Nat.fib (2 * j + 1) + Nat.fib (2 * j + 2) := Nat.fib_add_two
-            have h4 : 2 * (j + 1) + 1 = 2 * j + 3 := by omega
-            rw [h4]
+            have h : Nat.fib (2 * (j + 2) + 1) + Nat.fib (2 * j + 1) =
+              3 * Nat.fib (2 * (j + 1) + 1) := fib_add_four (2 * j + 1)
+            simp only [s, show j + 2 ≠ 1 by omega, ↓reduceIte,
+              show j + 2 - 1 = j + 1 by omega, Nat.add_sub_cancel]
             omega⟩)
       exact_mod_cast hres
 
@@ -1467,17 +1206,6 @@ public theorem bergman_tail_parity_iff_lucasInterval (N : ℕ) (hN : 2 ≤ N)
     have h1 := Finset.sum_erase_add S (fun i : ℤ => ψ ^ i) haS
     rw [BasePhiConjugate.conj_sum_eq hSN] at h1
     linarith
-  have hψ_pos_even : ∀ k : ℤ, Even k → (0 : ℝ) < ψ ^ k := by
-    intro k hk
-    rw [BasePhiConjugate.even_pow_eq hk]
-    exact zpow_pos Real.goldenRatio_pos _
-  have hψ_neg_odd : ∀ k : ℤ, Odd k → ψ ^ k < 0 := by
-    intro k ⟨t, ht⟩
-    rw [ht, zpow_add₀ Real.goldenConj_ne_zero, zpow_mul, zpow_one]
-    have hsq : (0 : ℝ) < ψ ^ (2 : ℤ) := by
-      rw [zpow_ofNat, pow_two]
-      exact mul_pos_of_neg_of_neg Real.goldenConj_neg Real.goldenConj_neg
-    exact mul_neg_of_pos_of_neg (zpow_pos hsq _) Real.goldenConj_neg
   -- Forward implications from Lucas intervals to parity of `s`.
   have hfwd_even : (∃ n : ℕ, N ∈ Set.Icc (lucasNumber (2 * n)) (lucasNumber (2 * n + 1))) →
       Odd s := by
@@ -1495,7 +1223,7 @@ public theorem bergman_tail_parity_iff_lucasInterval (N : ℕ) (hN : 2 ≤ N)
     rcases Nat.even_or_odd s with ⟨t, ht⟩ | ho
     · exfalso
       have hbOdd : Odd b := ⟨-(n : ℤ) + (t : ℤ), by dsimp [b]; omega⟩
-      have hneg := mul_neg_of_neg_of_pos (hψ_neg_odd b hbOdd) hCpos
+      have hneg := mul_neg_of_neg_of_pos ((Odd.zpow_neg_iff hbOdd).mpr Real.goldenConj_neg) hCpos
       linarith
     · exact ho
   have hfwd_odd :
@@ -1526,7 +1254,7 @@ public theorem bergman_tail_parity_iff_lucasInterval (N : ℕ) (hN : 2 ≤ N)
     · exact he
     · exfalso
       have hbEv : Even b := ⟨-(n : ℤ) + (t : ℤ), by dsimp [b]; omega⟩
-      have hpos := mul_pos (hψ_pos_even b hbEv) hCpos
+      have hpos := mul_pos (Even.zpow_pos hbEv Real.goldenConj_ne_zero) hCpos
       linarith
   -- Both biconditionals follow from covering and disjointness of the Lucas intervals.
   rcases lucas_intervals_cover N hN with hEvenI | hOddI
