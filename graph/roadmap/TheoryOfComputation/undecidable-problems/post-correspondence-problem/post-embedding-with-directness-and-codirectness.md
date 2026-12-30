@@ -28,12 +28,15 @@ languages, partial codirectness alone is already
 ## Proof depends on
 
 - [Length-preserving semi-Thue reachability from nonempty words in an even positive number of steps reduces to Post embedding with directness and codirectness](semi-thue-reachability-reduces-to-pep-co-dir.md)
+- [Σ₁ is the class of recursively enumerable predicates](../../degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md), for the sets in $\Sigma_1$
+- [Single-tape recognizable predicates are exactly the r.e. predicates](../../equivalence-of-models/single-tape-machines-decide-the-recursive-predic/single-tape-recognizable-iff-re-pred.md), for a machine that halts exactly on the codes of the elements of such a set
+- [One step of a single-tape Turing machine](../../turing-machines/single-tape/decidable-and-recognizable-predicates-on-single/step-some.md), for the machine steps that the rewriting rules imitate
 
 ## Expansion
 
-A good expansion links a page, from a source that proves it, stating that reachability between regular languages is
-$\Sigma^0_1$-hard for length-preserving semi-Thue systems already when the first language does not contain the empty word
-and only derivations with an even, nonzero number of steps count.
+Link a page, from a source that proves it, establishing $\Sigma^0_1$-hardness of length-preserving semi-Thue
+reachability between regular languages when the first language excludes the empty word and derivations must have an even
+positive number of steps.
 
 ## Sources
 
