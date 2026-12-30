@@ -12,15 +12,14 @@ public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.CubicSubgraphDefs
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.Karp.ColorComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Range
 import Mathlib.Data.Fintype.Sum
 import Mathlib.Tactic.FinCases
-import MathlibExt.Computability.TuringMachine.Iteration
 
 /-!
 # SAT reduces to CUBIC SUBGRAPH
@@ -862,8 +861,7 @@ private theorem arcs_nodup {n : ℕ} (A : Index n → Index n → Bool) : (arcs 
 /-! ### The canonical graph encoding -/
 
 open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polyDecode polyEncode
-  polySize polyLengthLe)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polyDecode polyEncode)
 open Computability
 
 private def runBits (b : Bool) (k : ℕ) : Bits := List.replicate k b
@@ -1186,7 +1184,7 @@ private theorem coloring_source {n m : ℕ} {es : List (ℕ × ℕ)} (hm : m ≤
     · exact hc _ h'
     · exact (hc _ h').symm
 
-/-! ### Polynomial-time tabulation -/
+/-! ### Emitting the graph -/
 
 private theorem polyRawId : IsPolyTime (id : Bits → Bits) := polyDecode polyEncode
 
@@ -1196,117 +1194,6 @@ private theorem polyRun {f : Bits → Bits} (hf : IsPolyTime f) (b : Bool) :
   funext x
   change _ = scan _ _ () (f x)
   induction (f x) <;> simp_all [scan, runBits, List.replicate_succ]
-
-private theorem polyLE {f g : Bits → Bits} (hf : IsPolyTime f) (hg : IsPolyTime g) :
-    IsPolyTime fun x => decide ((f x).length ≤ (g x).length) :=
-  (polyPair hg hf).comp polyLengthLe
-
-private theorem polyLT {f g : Bits → Bits} (hf : IsPolyTime f) (hg : IsPolyTime g) :
-    IsPolyTime fun x => decide ((f x).length < (g x).length) := by
-  convert polyNotB (polyLE hg hf) using 1
-  funext x
-  apply Bool.eq_iff_iff.mpr
-  simp
-
--- Each unused ticket reserves enough space for one iteration's output.
-private def reserved (q : Polynomial ℕ) (input ticket acc : Bits) : Bits :=
-  let m := input.length + 2 * ticket.length + 1
-  delimit input ++ (delimit ticket ++ (delimit (runBits false (m * q.eval m)) ++ acc))
-
-private def foldStep (q : Polynomial ℕ) (f : Bits → ℕ → Bits) (s : Bits) : Bits :=
-  let payload := afterFrame s
-  let ticket := firstFrame payload
-  let input := firstFrame s
-  let acc := afterFrame (afterFrame payload)
-  let proposed := reserved q input ticket.tail (f input ticket.tail.length ++ acc)
-  if proposed.length ≤ s.length ∧ ticket ≠ [] then proposed else s
-
-private theorem polyReserved (q : Polynomial ℕ) {x w a : Bits → Bits}
-    (hx : IsPolyTime x) (hw : IsPolyTime w) (ha : IsPolyTime a) :
-    IsPolyTime fun s => reserved q (x s) (w s) (a s) := by
-  have h := (polyPack hw hx).comp (polySize (Polynomial.X * q))
-  have hp : IsPolyTime fun s =>
-      runBits false (((x s).length + 2 * (w s).length + 1) *
-        q.eval ((x s).length + 2 * (w s).length + 1)) := by
-    simpa [Function.comp_def, List.length_append, length_delimit, Polynomial.eval_mul,
-      runBits, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
-  exact polyPack hx (polyPack hw (polyPack hp ha))
-
-private theorem polyFoldStep (q : Polynomial ℕ) {f : Bits → ℕ → Bits}
-    (hf : IsPolyTime fun s => f (afterFrame s) (firstFrame s).length) :
-    IsPolyTime (foldStep q f) := by
-  have hx := polyFirstFrame
-  have hw := polyAfterFrame.comp polyFirstFrame
-  have ht := hw.comp polyTail
-  have hbody := (polyPack ht hx).comp hf
-  simp only [Function.comp_def, firstFrame_delimit, afterFrame_delimit] at hbody
-  have hnew := polyReserved q hx ht
-    (polyAppend hbody ((polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame))
-  change IsPolyTime (fun s => foldStep q f s)
-  simpa [foldStep, Function.comp_def, List.isEmpty_iff] using
-    polyIte (IsPolyTime.combine Bool.and (polyLE hnew polyRawId) (polyNotB (hw.comp polyIsEmpty)))
-      hnew polyRawId
-
-private theorem foldStep_run {q : Polynomial ℕ} {f : Bits → ℕ → Bits}
-    (hf : ∀ s, (f (afterFrame s) (firstFrame s).length).length ≤ q.eval s.length)
-    (x w acc : Bits) (steps : ℕ) (hw : w.length ≤ steps) :
-    (foldStep q f)^[steps] (reserved q x w acc) =
-      reserved q x [] (((List.range w.length).flatMap (f x)) ++ acc) := by
-  induction w generalizing steps acc with
-  | nil =>
-    have hfix : foldStep q f (reserved q x [] acc) = reserved q x [] acc := by
-      simp [foldStep, reserved]
-    simpa using Function.iterate_fixed hfix steps
-  | cons bit w ih =>
-    cases steps with
-    | zero => simp at hw
-    | succ steps =>
-      let m := x.length + 2 * w.length + 1
-      have hm : (delimit w ++ x).length = m := by simp [m, length_delimit]; omega
-      have hlen := hf (delimit w ++ x)
-      rw [hm, firstFrame_delimit, afterFrame_delimit] at hlen
-      have hreserve : m * q.eval m + (f x w.length).length ≤ (m+2) * q.eval (m+2) := by
-        calc
-          _ ≤ (m+2) * q.eval m := by
-            rw [Nat.add_mul m 2]
-            exact Nat.add_le_add_left (by omega) _
-          _ ≤ _ := Nat.mul_le_mul_left _ (TM2Composition.eval_mono _ (by omega))
-      have hfits : (reserved q x w (f x w.length ++ acc)).length ≤
-          (reserved q x (bit :: w) acc).length := by
-        unfold reserved
-        have eq : x.length + 2 * (bit :: w).length + 1 = m+2 := by simp [m]; omega
-        rw [eq]
-        change (delimit x ++ (delimit w ++
-          (delimit (runBits false (m * q.eval m)) ++ (f x w.length ++ acc)))).length ≤ _
-        simp only [List.length_append, length_delimit, runBits, List.length_replicate,
-          List.length_cons]
-        omega
-      have he : foldStep q f (reserved q x (bit :: w) acc) =
-          reserved q x w (f x w.length ++ acc) := by
-        unfold foldStep
-        simp only [reserved, firstFrame_delimit, afterFrame_delimit, List.tail_cons]
-        exact ite_eq_left ⟨hfits, List.cons_ne_nil _ _⟩
-      rw [Function.iterate_succ_apply, he, ih _ _ (by simpa using hw)]
-      simp [List.range_succ]
-
-private theorem polyTabulate {w : Bits → Bits} {f : Bits → ℕ → Bits} (hw : IsPolyTime w)
-    (hf : IsPolyTime fun s => f (afterFrame s) (firstFrame s).length) :
-    IsPolyTime fun x => (List.range (w x).length).flatMap (f x) := by
-  obtain ⟨q, hq⟩ := hf.length_bound
-  have hiter := IsPolyTime.iterate (polyFoldStep q hf) 0 (fun s => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    unfold foldStep
-    dsimp only
-    split_ifs <;> omega)
-  have ht := (polyReserved q polyRawId hw (polyConst [])).comp hiter
-  have h := ht.comp ((polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame)
-  convert h using 1
-  funext x
-  simp only [Function.comp_apply, id_eq]
-  rw [foldStep_run hq _ _ _ _ (by simp [reserved, length_bitEncode_bits, length_delimit]; omega)]
-  simp [reserved]
-
-/-! ### Emitting the graph -/
 
 private theorem polyOccurs {x i j : Bits → Bits} (hx : IsPolyTime x) (hi : IsPolyTime i)
     (hj : IsPolyTime j) : IsPolyTime fun s => edgeOccurs (x s) (i s).length (j s).length :=
@@ -1320,28 +1207,24 @@ private theorem polySource {x i j : Bits → Bits} (hx : IsPolyTime x) (hi : IsP
   have tail := polyTail.comp polyTail
   have h₁ := polyOccurs hx (hi.comp tail) (hj.comp tail)
   have h₂ := polyOccurs hx (hj.comp tail) (hi.comp tail)
+  have count := PolyCount.length hi
   have h := IsPolyTime.combine Bool.and
-    (IsPolyTime.combine Bool.and (polyLE (polyConst [false, false]) hi) (polyLT hi hj))
+    (IsPolyTime.combine Bool.and ((PolyCount.const 2).le count)
+      ((count.add (PolyCount.const 1)).le (PolyCount.length hj)))
     (IsPolyTime.combine Bool.or h₁ h₂)
-  simpa only [sourceEdge, Function.comp_apply, List.length_tail, Nat.sub_sub, List.length_cons,
-    List.length_nil] using h
-
-private def axis (x : Bits) : Bits := [false, false, false] ++ x
-
-private theorem polyAxis : IsPolyTime axis := polyAppend (polyConst [false, false, false]) polyRawId
+  simpa only [sourceEdge, Function.comp_apply, List.length_tail, Nat.sub_sub, Nat.add_one_le_iff]
+    using h
 
 private def nextWord (x w : Bits) : Bits :=
   if w.length + 1 < x.length + 3 then false :: w else []
 
 private theorem polyNext {x w : Bits → Bits} (hx : IsPolyTime x) (hw : IsPolyTime w) :
     IsPolyTime fun s => nextWord (x s) (w s) := by
-  convert polyIte (polyLT (polyAppend (polyConst [false]) hw) (hx.comp polyAxis))
-      (polyAppend (polyConst [false]) hw) (polyConst []) using 1
-  funext s
-  have h₁ : ([false] ++ w s).length = (w s).length + 1 := rfl
-  have h₂ : (axis (x s)).length = (x s).length + 3 := by simp [axis]
-  simp only [nextWord, Function.comp_apply, h₁, h₂, decide_eq_true_eq]
-  rfl
+  have h : IsPolyTime fun s => decide ((w s).length + 1 < (x s).length + 3) :=
+    ((PolyCount.length hw).add (PolyCount.const 2)).le
+      ((PolyCount.length hx).add (PolyCount.const 3))
+  simpa only [nextWord, decide_eq_true_eq, List.singleton_append] using
+    polyIte h (polyAppend (polyConst [false]) hw) (polyConst [])
 
 private theorem nextWord_length (x w : Bits) :
     (nextWord x w).length = nextNat (x.length + 3) w.length := by
@@ -1457,16 +1340,12 @@ private def writeEdges (x : Bits) : Bits :=
   (indices.product indices).flatMap fun ij => writeCell x ij.1 ij.2
 
 private theorem polyWriteEdges : IsPolyTime writeEdges := by
-  have h := polyTabulate (f := fun s j => writeCell (afterFrame s) (firstFrame s).length j)
-    (polyAfterFrame.comp polyAxis)
-    (polyWriteCell (polyAfterFrame.comp polyAfterFrame) (polyAfterFrame.comp polyFirstFrame)
-      polyFirstFrame)
-  have h' := polyTabulate (f := fun x i =>
-      (List.range (x.length+3)).flatMap fun j => writeCell x i j) polyAxis
-      (by simpa [axis] using h)
-  have he (x : Bits) : (axis x).length = x.length + 3 := by simp [axis]
   change IsPolyTime (fun x => writeEdges x)
-  simpa only [writeEdges, List.product, List.flatMap_assoc, List.flatMap_map, he] using h'
+  simp only [writeEdges, List.product, List.flatMap_assoc, List.flatMap_map]
+  refine polyFlatMapRange ((PolyCount.length polyRawId).add (PolyCount.const 3)) ?_
+  refine polyFlatMapRange ((PolyCount.length polyAfterFrame).add (PolyCount.const 3)) ?_
+  exact polyWriteCell (polyAfterFrame.comp polyAfterFrame) (polyAfterFrame.comp polyFirstFrame)
+    polyFirstFrame
 
 private def convertGraph (x : Bits) : Bits :=
   let zeros := runBits false x.length
