@@ -5,6 +5,7 @@
 - [Pollaczek–Khinchine formula for the sojourn time](pollaczek-khinchine-sojourn-time-transform.md)
 - [Independence of the M/G/1 wait and the arriving customer’s service](waiting-time-independent-of-own-service.md)
 - [Laplace–Stieltjes transform of the equilibrium residual time](equilibrium-residual-time-transform.md)
+- [Laplace transform deficit from the strict tail](laplace-transform-deficit-from-the-strict-tail.md)
 - [Pollaczek–Khinchine transform of the M/G/1 waiting time](stationary-mg1-waiting-time-transform.md)
 - [Geometric sum representation of the M/G/1 waiting time](geometric-sum-of-residual-service-times.md)
 - [Variance of the waiting time in the M/G/1 queue](variance-of-the-waiting-time-in-the-mg1-queue.md)
