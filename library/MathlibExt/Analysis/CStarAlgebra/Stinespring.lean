@@ -18,6 +18,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+import MathlibExt.Analysis.CStarAlgebra.CompletelyPositiveMap.FiniteGram
 
 @[expose] public section
 
@@ -28,37 +29,6 @@ open scoped ComplexOrder InnerProductSpace
 universe u
 
 namespace MetaMathlibExt.Stinespring
-
--- N1
-private theorem cstarMatrix_gram_nonneg
-    {n : Type*} [Fintype n]
-    {B : Type*} [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
-    (v : n → B) :
-    0 ≤ CStarMatrix.ofMatrix (Matrix.of fun i j => star (v i) * v j) := by
-  classical
-  rcases isEmpty_or_nonempty n with h | h
-  · apply le_of_eq
-    apply CStarMatrix.ext
-    intro i j
-    simp only [CStarMatrix.zero_apply, CStarMatrix.ofMatrix_apply, Matrix.of_apply]
-    exact (IsEmpty.false i).elim
-  · obtain ⟨i₀⟩ := h
-    let R : CStarMatrix n n B :=
-      CStarMatrix.ofMatrix (Matrix.of fun k j => if k = i₀ then v j else 0)
-    have hRR : star R * R = CStarMatrix.ofMatrix (Matrix.of fun i j => star (v i) * v j) := by
-      apply CStarMatrix.ext
-      intro i j
-      simp only [CStarMatrix.mul_apply, CStarMatrix.star_apply, R,
-        CStarMatrix.ofMatrix_apply, Matrix.of_apply]
-      have hterm : ∀ k : n, star (if k = i₀ then v i else 0) * (if k = i₀ then v j else 0)
-          = if k = i₀ then star (v i) * v j else 0 := by
-        intro k
-        by_cases hk : k = i₀ <;> simp [hk]
-      rw [Finset.sum_congr rfl (fun k _ => hterm k)]
-      rw [Finset.sum_ite_eq' _ i₀ (fun _ => star (v i) * v j)]
-      simp
-    rw [← hRR]
-    exact star_mul_self_nonneg _
 
 -- N2
 private theorem cstarMatrix_inner_sum_nonneg
@@ -122,21 +92,6 @@ private theorem cstarMatrix_inner_sum_nonneg
     rw [hsum]
     exact add_nonneg ihP ihQ
 
--- N8
-private theorem completion_coe_eq_of_inner_eq
-    {E : Type*} [SeminormedAddCommGroup E] [InnerProductSpace ℂ E]
-    {u v : E} (h : ∀ w : E, ⟪w, u⟫_ℂ = ⟪w, v⟫_ℂ) :
-    (u : UniformSpace.Completion E) = v := by
-  have h0' : ⟪u - v, u - v⟫_ℂ = 0 := by
-    rw [inner_sub_right, h (u - v), sub_self]
-  have hnorm : ‖u - v‖ = 0 := by
-    have hsq : ‖u - v‖ ^ 2 = 0 := by
-      rw [norm_sq_eq_re_inner (𝕜 := ℂ) (u - v), h0', map_zero]
-    exact sq_eq_zero_iff.mp hsq
-  have hco_norm : ‖(u : UniformSpace.Completion E) - v‖ = 0 := by
-    rw [← UniformSpace.Completion.coe_sub, UniformSpace.Completion.norm_coe, hnorm]
-  exact sub_eq_zero.mp (norm_eq_zero.mp hco_norm)
-
 -- N3
 private theorem cp_gram_sum_nonneg
     {A H : Type u} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
@@ -146,7 +101,7 @@ private theorem cp_gram_sum_nonneg
   classical
   let M : CStarMatrix ↥s ↥s A :=
     CStarMatrix.ofMatrix (Matrix.of fun i j => star (i : A) * (j : A))
-  have hM : 0 ≤ M := cstarMatrix_gram_nonneg (n := ↥s) (B := A) (fun i => (i : A))
+  have hM : 0 ≤ M := CStarMatrix.gram_nonneg (I := ↥s) (B := A) (fun i => (i : A))
   have hP : 0 ≤ M.map φ :=
     CompletelyPositiveMap.map_cstarMatrix_nonneg φ M hM
   have hN := cstarMatrix_inner_sum_nonneg (M.map φ) hP (fun i => x (i : A))
@@ -540,8 +495,9 @@ private theorem stinespringRep_add (A H : Type u) [CStarAlgebra A] [PartialOrder
   | ih g =>
     simp only [stinespringRep, ContinuousLinearMap.completion_apply_coe, add_apply,
       ← UniformSpace.Completion.coe_add, stinespringLeftMul_apply]
-    apply completion_coe_eq_of_inner_eq
+    apply DenseRange.eq_of_inner_right ℂ UniformSpace.Completion.denseRange_coe
     intro w
+    simp only [UniformSpace.Completion.inner_coe]
     rw [stinespringLeftMul0_inner, stinespringPhi_add, ← stinespringLeftMul0_inner,
       ← stinespringLeftMul0_inner, ← inner_add_right]
 
@@ -559,8 +515,9 @@ private theorem stinespringRep_smul (A H : Type u) [CStarAlgebra A] [PartialOrde
   | ih g =>
     simp only [stinespringRep, ContinuousLinearMap.completion_apply_coe, smul_apply,
       ← UniformSpace.Completion.coe_smul, stinespringLeftMul_apply]
-    apply completion_coe_eq_of_inner_eq
+    apply DenseRange.eq_of_inner_right ℂ UniformSpace.Completion.denseRange_coe
     intro w
+    simp only [UniformSpace.Completion.inner_coe]
     rw [stinespringLeftMul0_inner, stinespringPhi_smul, ← stinespringLeftMul0_inner,
       ← inner_smul_right]
 
