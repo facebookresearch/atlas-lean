@@ -16,7 +16,7 @@ No algorithm decides whether a one-counter net has an equivalent deterministic n
 ## Proof depends on
 
 - [Finiteness of reachability from a zero configuration of a lossy counter machine is undecidable](../../../../ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/parameterized-and-infinite-state-verification/lossy-counter-machines/finiteness-from-a-zero-configuration-is-undecidable.md): the undecidable problem behind items 1 and 2.
-- [Finiteness of lossy reachability reduces to 0-determinizability of one-counter nets](lossy-reachability-finiteness-reduces-to-zero-determinizability.md): the reduction for item 1.
+- [Finiteness of lossy reachability reduces to 0-determinizability of one-counter nets](finiteness-of-lossy-reachability-reduces-to-zero-determinizability.md): the reduction for item 1.
 - [0-determinizability reduces to ∀-determinizability of one-counter nets](zero-determinizability-reduces-to-universal-determinizability.md): the reduction from item 1 to item 2.
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md): the undecidable problem behind item 3.
 - [Halting of two-register Minsky programs reduces to ∃-determinizability of one-counter nets](minsky-halting-reduces-to-existential-determinizability.md): the reduction for item 3.

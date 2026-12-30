@@ -12,17 +12,9 @@ From a lossy counter machine and one of its locations one can compute a one-coun
 
 ## Proof depends on
 
-Its proof uses the inputs listed under Expansion.
-
-## Expansion
-
-A good expansion adds a page for each of the following, with the source's encoding of a configuration $\langle \ell, a_1, \dots, a_n \rangle$ as the word $\ell\, z_1^{a_1} \cdots z_n^{a_n}$ and of a run as the concatenation of its configurations.
-
-- A one-counter net, computed from $M$ and $\ell_0$, whose language from counter $0$ consists of the words whose reversal does not encode a run of $M$ from $\langle \ell_0, 0, \dots, 0 \rangle$ (Lemma 4, p. 6; Appendix A.3, pp. 16–18).
-- If $\mathrm{Post}^\ast(\langle \ell_0, 0, \dots, 0 \rangle)$ is finite, that language is regular, and a deterministic finite automaton for it, read as a deterministic one-counter net whose transitions have effect $0$, matches the net from counter $0$ (Lemma 5, p. 6; Appendix A.4, p. 18).
-- If it is infinite, no deterministic one-counter net matches the net from counter $0$ (Lemma 6, p. 7).
-
-The source's zero test (p. 5) also asks the tested counter to be $0$ before the step, unlike the lossy steps of the linked page. The expansion pages use the lossy steps of the linked page.
+- [A one-counter net accepts the reversals of the non-runs of a lossy counter machine](net-accepting-the-reversed-non-runs-of-a-lossy-counter-machine.md)
+- [Finite lossy reachability makes the net of reversed non-runs 0-determinizable](finite-lossy-reachability-gives-a-zero-determinizable-net.md)
+- [Infinite lossy reachability leaves the net of reversed non-runs with no deterministic equivalent from counter 0](infinite-lossy-reachability-gives-no-deterministic-equivalent.md)
 
 ## Sources
 
