@@ -96,68 +96,41 @@ open Filter
 
 open scoped commutatorElement
 
+-- For the line and its order dual, we can replace continuity by the fact that order
+-- isomorphisms preserve suprema of nonempty bounded-above sets in conditionally complete lattices.
+
 /-- If `f` is monotone and continuous, `x ≤ f x`, and the forward orbit of `x` is bounded
 above, then its supremum is a fixed point of `f`. -/
-private lemma sup_fixed (f : ℝ ≃o ℝ) (x : ℝ) (hx : x ≤ f x)
+private lemma sup_fixed {α : Type*} [ConditionallyCompleteLattice α]
+    (f : α ≃o α) (x : α) (hx : x ≤ f x)
     (hb : BddAbove (Set.range fun n : ℕ => (f ^ n) x)) :
     f (⨆ n : ℕ, (f ^ n) x) = ⨆ n : ℕ, (f ^ n) x := by
-  rw [f.map_ciSup hb]
-  have hs : ∀ n : ℕ, f ((f ^ n) x) = (f ^ (n + 1)) x := fun n => by
-    rw [pow_succ']; rfl
-  have hb' : BddAbove (Set.range fun n : ℕ => f ((f ^ n) x)) := by
-    obtain ⟨M, hM⟩ := hb
-    refine ⟨M, ?_⟩
-    rintro _ ⟨n, rfl⟩
-    exact hM ⟨n + 1, (hs n).symm⟩
   apply le_antisymm
-  · exact ciSup_le fun n => by rw [hs]; exact le_ciSup hb (n + 1)
+  · rw [f.map_ciSup hb]
+    refine ciSup_le fun n => ?_
+    simpa only [pow_succ', RelIso.mul_apply] using le_ciSup hb (n + 1)
   · refine ciSup_le fun n => ?_
-    refine le_trans ?_ (le_ciSup hb' n)
-    have h1 : (f ^ n) x ≤ (f ^ n) (f x) := (f ^ n).monotone hx
-    have h2 : (f ^ n) (f x) = f ((f ^ n) x) := by
-      rw [hs, pow_succ]; rfl
-    exact h1.trans h2.le
+    cases n with
+    | zero => exact hx.trans (f.monotone (le_ciSup hb 0))
+    | succ n => rw [pow_succ']; exact f.monotone (le_ciSup hb n)
 
-private lemma inf_fixed (f : ℝ ≃o ℝ) (x : ℝ) (hx : f x ≤ x)
-    (hb : BddBelow (Set.range fun n : ℕ => (f ^ n) x)) :
-    f (⨅ n : ℕ, (f ^ n) x) = ⨅ n : ℕ, (f ^ n) x := by
-  rw [f.map_ciInf hb]
-  have hs : ∀ n : ℕ, f ((f ^ n) x) = (f ^ (n + 1)) x := fun n => by
-    rw [pow_succ']; rfl
-  have hb' : BddBelow (Set.range fun n : ℕ => f ((f ^ n) x)) := by
-    obtain ⟨M, hM⟩ := hb
-    refine ⟨M, ?_⟩
-    rintro _ ⟨n, rfl⟩
-    exact hM ⟨n + 1, (hs n).symm⟩
-  apply le_antisymm
-  · refine le_ciInf fun n => ?_
-    refine le_trans (ciInf_le hb' n) ?_
-    have h1 : (f ^ n) (f x) ≤ (f ^ n) x := (f ^ n).monotone hx
-    have h2 : (f ^ n) (f x) = f ((f ^ n) x) := by
-      rw [hs, pow_succ]; rfl
-    exact h2.symm.le.trans h1
-  · exact le_ciInf fun n => by rw [hs]; exact ciInf_le hb (n + 1)
-
-private lemma pow_mem_inv {f : ℝ ≃o ℝ} {L : Set ℝ} (hL : ∀ x ∈ L, f x ∈ L) {x : ℝ}
-    (hx : x ∈ L) (n : ℕ) : (f ^ n) x ∈ L := by
+private lemma pow_mem_inv {α : Type*} [LE α] {f : α ≃o α} {L : Set α}
+    (hL : ∀ x ∈ L, f x ∈ L) {x : α} (hx : x ∈ L) (n : ℕ) : (f ^ n) x ∈ L := by
   induction n with
   | zero => simpa using hx
   | succ n ih => rw [pow_succ']; exact hL _ ih
 
-private lemma pow_le_fix {f : ℝ ≃o ℝ} {x y : ℝ} (hxy : x ≤ y) (hy : f y ≤ y) (n : ℕ) :
-    (f ^ n) x ≤ y := by
-  induction n with
-  | zero => simpa using hxy
-  | succ n ih => rw [pow_succ']; exact (f.monotone ih).trans hy
+private lemma pow_le_fix {α : Type*} [Preorder α] {f : α ≃o α} {x y : α}
+    (hxy : x ≤ y) (hy : f y ≤ y) (n : ℕ) : (f ^ n) x ≤ y :=
+  pow_mem_inv (L := Set.Iic y) (fun _ hz => (f.monotone hz).trans hy) hxy n
 
 private lemma le_pow_fix {f : ℝ ≃o ℝ} {x y : ℝ} (hxy : y ≤ x) (hy : y ≤ f y) (n : ℕ) :
-    y ≤ (f ^ n) x := by
-  induction n with
-  | zero => simpa using hxy
-  | succ n ih => rw [pow_succ']; exact hy.trans (f.monotone ih)
+    y ≤ (f ^ n) x :=
+  pow_mem_inv (L := Set.Ici y) (fun _ hz => hy.trans (f.monotone hz)) hxy n
 
 /-- A point moved up below a point not moved up converges to a fixed point. -/
-private lemma limit_up (f : ℝ ≃o ℝ) {x y : ℝ} (hx : x < f x) (hxy : x ≤ y) (hy : f y ≤ y) :
+private lemma limit_up {α : Type*} [ConditionallyCompleteLinearOrder α]
+    (f : α ≃o α) {x y : α} (hx : x < f x) (hxy : x ≤ y) (hy : f y ≤ y) :
     ∃ z, f z = z ∧ x < z ∧ z ≤ y ∧ (∀ n : ℕ, (f ^ n) x < z) ∧
       ∀ w < z, ∃ n : ℕ, w < (f ^ n) x := by
   have hb : BddAbove (Set.range fun n : ℕ => (f ^ n) x) :=
@@ -165,7 +138,6 @@ private lemma limit_up (f : ℝ ≃o ℝ) {x y : ℝ} (hx : x < f x) (hxy : x �
   have hf := sup_fixed f x hx.le hb
   have hlt : ∀ n : ℕ, (f ^ n) x < ⨆ n : ℕ, (f ^ n) x := fun n => by
     refine lt_of_lt_of_le ?_ (le_ciSup hb (n + 1))
-    change (f ^ n) x < (f ^ (n + 1)) x
     rw [pow_succ]; exact (f ^ n).strictMono hx
   refine ⟨_, hf, by simpa using hlt 0, ciSup_le fun n => pow_le_fix hxy hy n, hlt, ?_⟩
   intro w hw
@@ -174,20 +146,10 @@ private lemma limit_up (f : ℝ ≃o ℝ) {x y : ℝ} (hx : x < f x) (hxy : x �
 private lemma limit_down (f : ℝ ≃o ℝ) {x y : ℝ} (hx : f x < x) (hxy : y ≤ x) (hy : y ≤ f y) :
     ∃ z, f z = z ∧ z < x ∧ y ≤ z ∧ (∀ n : ℕ, z < (f ^ n) x) ∧
       ∀ w > z, ∃ n : ℕ, (f ^ n) x < w := by
-  have hb : BddBelow (Set.range fun n : ℕ => (f ^ n) x) :=
-    ⟨y, by rintro _ ⟨n, rfl⟩; exact le_pow_fix hxy hy n⟩
-  have hf := inf_fixed f x hx.le hb
-  have hlt : ∀ n : ℕ, (⨅ n : ℕ, (f ^ n) x) < (f ^ n) x := fun n => by
-    refine lt_of_le_of_lt (ciInf_le hb (n + 1)) ?_
-    change (f ^ (n + 1)) x < (f ^ n) x
-    rw [pow_succ]; exact (f ^ n).strictMono hx
-  refine ⟨_, hf, by simpa using hlt 0, le_ciInf fun n => le_pow_fix hxy hy n, hlt, ?_⟩
-  intro w hw
-  exact exists_lt_of_ciInf_lt hw
-
-private lemma inv_app (f : ℝ ≃o ℝ) (x : ℝ) : f⁻¹ (f x) = x := f.symm_apply_apply x
-
-private lemma app_inv (f : ℝ ≃o ℝ) (x : ℝ) : f (f⁻¹ x) = x := f.apply_symm_apply x
+  let dual : (ℝ ≃o ℝ) →* (ℝᵒᵈ ≃o ℝᵒᵈ) := MonoidHom.mk' OrderIso.dual fun _ _ => rfl
+  have h := limit_up (dual f) (x := OrderDual.toDual x) (y := OrderDual.toDual y) hx hxy hy
+  simp only [← map_pow] at h
+  exact h
 
 private lemma mem_of_acc {L : Set ℝ} (hc : IsClosed L) {z : ℝ}
     (h : ∀ u v, u < z → z < v → ∃ y ∈ L, u < y ∧ y < v) : z ∈ L := by
@@ -206,19 +168,11 @@ private lemma fixed_of_cross (f : ℝ ≃o ℝ) {L : Set ℝ} (hc : IsClosed L)
     refine ⟨z, mem_of_acc hc fun u v hu hv => ?_, hz⟩
     obtain ⟨n, hn⟩ := h2 u hu
     exact ⟨_, pow_mem_inv hL hxL n, hn, (h1 n).trans hv⟩
-  · have hx' : f⁻¹ x < x := by
-      have := (f⁻¹).strictMono hx
-      rwa [inv_app] at this
-    have hy' : y ≤ f⁻¹ y := by
-      have := (f⁻¹).monotone hy
-      rwa [inv_app] at this
-    obtain ⟨z, hz, -, -, h1, h2⟩ := limit_down f⁻¹ hx' h hy'
-    refine ⟨z, mem_of_acc hc fun u v hu hv => ?_, ?_⟩
-    · obtain ⟨n, hn⟩ := h2 v hv
-      exact ⟨_, pow_mem_inv hL' hxL n, hu.trans (h1 n), hn⟩
-    · have := congrArg f hz
-      rw [app_inv] at this
-      exact this.symm
+  · obtain ⟨z, hz, -, -, h1, h2⟩ :=
+      limit_down f⁻¹ (f.symm_apply_lt.mpr hx) h (f.le_symm_apply.mpr hy)
+    refine ⟨z, mem_of_acc hc fun u v hu hv => ?_, f.eq_symm_apply.mp hz.symm⟩
+    obtain ⟨n, hn⟩ := h2 v hv
+    exact ⟨_, pow_mem_inv hL' hxL n, hu.trans (h1 n), hn⟩
 
 variable {G : Type*} [Group G]
 
@@ -455,7 +409,7 @@ private lemma Bd.mul {T : ℝ ≃o ℝ} {j k : ℕ} {f g : ℝ ≃o ℝ} (hf : B
 private lemma Bd.inv {T : ℝ ≃o ℝ} {k : ℕ} {f : ℝ ≃o ℝ} (hf : Bd T k f) : Bd T k f⁻¹ := by
   intro x
   have h := hf (f⁻¹ x)
-  rw [app_inv] at h
+  rw [RelIso.apply_inv_self] at h
   constructor
   · have := (T ^ (-(k : ℤ))).monotone h.2
     rwa [← zp_add, neg_add_cancel, zpow_zero] at this
@@ -708,52 +662,33 @@ private lemma exists_con (hG : Good G) (ψ : G →* (ℝ ≃o ℝ)) (hψ : Min �
   obtain ⟨g, p, -, hp, q, -, hq⟩ := exists_nonfree hG ψ (fun x => by
     obtain ⟨g, hg, -⟩ := hψ x x (x + 1) (by linarith)
     exact ⟨g, hg.ne'⟩) isClosed_univ Set.univ_nonempty (fun _ _ _ => trivial)
+  have pow_fix {g : G} {z : ℝ} (hz : ψ g z = z) (n : ℕ) : ψ (g ^ n) z = z := by
+    rw [map_pow]
+    exact le_antisymm (pow_le_fix le_rfl hz.le n) (le_pow_fix le_rfl hz.ge n)
   have hdown : ∀ g : G, ψ g p = p → p < q → ψ g q < q → ∃ x y, x < y ∧ Con ψ x y := by
     intro g hp hpq hlt
     obtain ⟨z, hz, hzq, -, -, hlim⟩ := limit_down (ψ g) hlt hpq.le hp.ge
     refine ⟨z, q, hzq, fun u v huv => ?_⟩
     obtain ⟨k, h1, h2⟩ := hψ z u v huv
-    have h3 : z < ψ k⁻¹ v := by
-      have := (ψ k⁻¹).strictMono h2
-      rwa [act_inv] at this
-    obtain ⟨n, hn⟩ := hlim _ h3
-    have hzn : ψ (g ^ n) z = z := by
-      rw [map_pow]
-      exact le_antisymm (pow_le_fix le_rfl hz.le n) (le_pow_fix le_rfl hz.ge n)
-    refine ⟨k * g ^ n, by rwa [act_mul, hzn], ?_⟩
-    have := (ψ k).strictMono hn
-    rwa [act_inv', ← map_pow, ← act_mul] at this
+    obtain ⟨n, hn⟩ := hlim _ ((ψ k).lt_symm_apply.mpr h2)
+    refine ⟨k * g ^ n, by rwa [act_mul, pow_fix hz], ?_⟩
+    rw [act_mul, map_pow]
+    exact (ψ k).lt_symm_apply.mp hn
   have hup : ∀ g : G, ψ g p = p → q < p → q < ψ g q → ∃ x y, x < y ∧ Con ψ x y := by
     intro g hp hpq hlt
     obtain ⟨z, hz, hzq, -, -, hlim⟩ := limit_up (ψ g) hlt hpq.le hp.le
     refine ⟨q, z, hzq, fun u v huv => ?_⟩
     obtain ⟨k, h1, h2⟩ := hψ z u v huv
-    have h3 : ψ k⁻¹ u < z := by
-      have := (ψ k⁻¹).strictMono h1
-      rwa [act_inv] at this
-    obtain ⟨n, hn⟩ := hlim _ h3
-    have hzn : ψ (g ^ n) z = z := by
-      rw [map_pow]
-      exact le_antisymm (pow_le_fix le_rfl hz.le n) (le_pow_fix le_rfl hz.ge n)
-    refine ⟨k * g ^ n, ?_, by rwa [act_mul, hzn]⟩
-    have := (ψ k).strictMono hn
-    rwa [act_inv', ← map_pow, ← act_mul] at this
-  have hp' : ψ g⁻¹ p = p := by
-    have := act_inv ψ g p
-    rwa [hp] at this
-  have hflip : ∀ {a b : ℝ}, a < ψ g b → ψ g⁻¹ a < b := by
-    intro a b hab
-    have := (ψ g⁻¹).strictMono hab
-    rwa [act_inv] at this
-  have hflip' : ∀ {a b : ℝ}, ψ g b < a → b < ψ g⁻¹ a := by
-    intro a b hab
-    have := (ψ g⁻¹).strictMono hab
-    rwa [act_inv] at this
+    obtain ⟨n, hn⟩ := hlim _ ((ψ k).symm_apply_lt.mpr h1)
+    refine ⟨k * g ^ n, ?_, by rwa [act_mul, pow_fix hz]⟩
+    rw [act_mul, map_pow]
+    exact (ψ k).symm_apply_lt.mp hn
+  have hp' : ψ g⁻¹ p = p := by rw [map_inv]; exact (ψ g).symm_apply_eq.mpr hp.symm
   have hpq : p ≠ q := by rintro rfl; exact hq hp
   rcases lt_or_gt_of_ne hpq with h1 | h1 <;> rcases lt_or_gt_of_ne hq with h2 | h2
   · exact hdown g hp h1 h2
-  · exact hdown g⁻¹ hp' h1 (hflip h2)
-  · exact hup g⁻¹ hp' h1 (hflip' h2)
+  · exact hdown g⁻¹ hp' h1 (by rw [map_inv]; exact (ψ g).symm_apply_lt.mpr h2)
+  · exact hup g⁻¹ hp' h1 (by rw [map_inv]; exact (ψ g).lt_symm_apply.mpr h2)
   · exact hup g hp h1 h2
 
 /-- A minimal action of a good group contracts all bounded intervals. -/
@@ -968,43 +903,29 @@ private lemma orbit_between (hG : Good G) {L : Set ℝ}
       refine ⟨z, mem_of_acc hcl fun u v hu hv => ?_, this⟩
       obtain ⟨y, h6, h7, h8⟩ := this v hv
       exact ⟨y, h6, hu.trans h7, h8⟩
-    have hga' : (ρ g)⁻¹ a = a := by
-      have := inv_app (ρ g) a
-      rwa [hga] at this
+    have hga' : (ρ g)⁻¹ a = a := (ρ g).symm_apply_eq.mpr hga.symm
     rcases le_total q a with h | h <;> rcases lt_or_gt_of_ne hgq with h' | h'
-    · obtain ⟨z, hz, h1⟩ := hU _ hinv' (by
-        have := ((ρ g)⁻¹).strictMono h'
-        rwa [inv_app] at this) h hga'
+    · obtain ⟨z, hz, h1⟩ := hU _ hinv' ((ρ g).lt_symm_apply.mpr h') h hga'
       exact ⟨z, hz, .inl h1⟩
     · obtain ⟨z, hz, h1⟩ := hU _ (hinv g) h' h hga
       exact ⟨z, hz, .inl h1⟩
     · obtain ⟨z, hz, h1⟩ := hD _ (hinv g) h' h hga
       exact ⟨z, hz, .inr h1⟩
-    · obtain ⟨z, hz, h1⟩ := hD _ hinv' (by
-        have := ((ρ g)⁻¹).strictMono h'
-        rwa [inv_app] at this) h hga'
+    · obtain ⟨z, hz, h1⟩ := hD _ hinv' ((ρ g).symm_apply_lt.mpr h') h hga'
       exact ⟨z, hz, .inr h1⟩
   obtain ⟨z, hz, h | h⟩ := hacc
   · refine ⟨z, hz, fun g k hgk => ?_⟩
-    have h1 : ρ k⁻¹ (ρ g z) < z := by
-      have := (ρ k⁻¹).strictMono hgk
-      rwa [act_inv] at this
-    obtain ⟨y, hy, h2, h3⟩ := h _ h1
+    obtain ⟨y, hy, h2, h3⟩ := h _ ((ρ k).symm_apply_lt.mpr hgk)
     obtain ⟨m, h4, h5⟩ := minimal_dense ρ hL hz hy h2 h3
-    refine ⟨k * m, ?_, ?_⟩
-    · have := (ρ k).strictMono h4
-      rwa [act_inv', ← act_mul] at this
-    · rw [act_mul]; exact (ρ k).strictMono h5
+    refine ⟨k * m, ?_⟩
+    rw [act_mul]
+    exact ⟨(ρ k).symm_apply_lt.mp h4, (ρ k).strictMono h5⟩
   · refine ⟨z, hz, fun g k hgk => ?_⟩
-    have h1 : z < ρ g⁻¹ (ρ k z) := by
-      have := (ρ g⁻¹).strictMono hgk
-      rwa [act_inv] at this
-    obtain ⟨y, hy, h2, h3⟩ := h _ h1
+    obtain ⟨y, hy, h2, h3⟩ := h _ ((ρ g).lt_symm_apply.mpr hgk)
     obtain ⟨m, h4, h5⟩ := minimal_dense ρ hL hz hy h2 h3
-    refine ⟨g * m, ?_, ?_⟩
-    · rw [act_mul]; exact (ρ g).strictMono h4
-    · have := (ρ g).strictMono h5
-      rwa [act_inv', ← act_mul] at this
+    refine ⟨g * m, ?_⟩
+    rw [act_mul]
+    exact ⟨(ρ g).strictMono h4, (ρ g).lt_symm_apply.mp h5⟩
 
 include hρ in
 /-- Every fixed-point-free orientation-preserving action of a finitely generated `Good` group
@@ -1423,29 +1344,19 @@ private lemma albe_pow : (al * be) ^ 5 = tr 3 := by
   rw [e5, tr_app]
   obtain ⟨n, y, rfl, h0, h1⟩ := fl x
   rcases lt_or_ge y (1 / 4) with h | h
-  · rw [s1 _ _ (by linarith) (by linarith), s3 _ _ (by linarith) (by linarith),
-      s1 _ _ (by linarith) (by linarith), s3 _ _ (by linarith) (by linarith),
-      s2 _ _ (by linarith) (by linarith)]
-    push_cast; ring
-  rcases lt_or_ge y (1 / 2) with h' | h'
-  · rw [s1 _ _ (by linarith) (by linarith), s3 _ _ (by linarith) (by linarith),
-      s2 _ _ (by linarith) (by linarith), s1 _ _ (by linarith) (by linarith),
-      s3 _ _ (by linarith) (by linarith)]
-    push_cast; ring
-  rcases lt_or_ge y (3 / 4) with h2 | h2
-  · rw [s2 _ _ (by linarith) (by linarith), s1 _ _ (by linarith) (by linarith),
-      s3 _ _ (by linarith) (by linarith), s1 _ _ (by linarith) (by linarith),
-      s3 _ _ (by linarith) (by linarith)]
-    push_cast; ring
-  rcases lt_or_ge y (7 / 8) with h3 | h3
-  · rw [s3 _ _ (by linarith) (by linarith), s1 _ _ (by linarith) (by linarith),
-      s3 _ _ (by linarith) (by linarith), s2 _ _ (by linarith) (by linarith),
-      s1 _ _ (by linarith) (by linarith)]
-    push_cast; ring
-  · rw [s3 _ _ (by linarith) (by linarith), s2 _ _ (by linarith) (by linarith),
-      s1 _ _ (by linarith) (by linarith), s3 _ _ (by linarith) (by linarith),
-      s1 _ _ (by linarith) (by linarith)]
-    push_cast; ring
+  case' inr =>
+    rcases lt_or_ge y (1 / 2) with h' | h'
+    case' inr =>
+      rcases lt_or_ge y (3 / 4) with h2 | h2
+      case' inr => rcases lt_or_ge y (7 / 8) with h3 | h3
+  all_goals
+    iterate 5
+      first
+      | rw [s1 _ _ (by linarith) (by linarith)]
+      | rw [s2 _ _ (by linarith) (by linarith)]
+      | rw [s3 _ _ (by linarith) (by linarith)]
+    push_cast
+    ring
 
 private def Q : Subgroup (ℝ ≃o ℝ) := Subgroup.closure {al, be}
 
