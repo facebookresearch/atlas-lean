@@ -35,8 +35,7 @@ private def btCongr {X : Type*} [MetricSpace X] (A B : Set X) : Prop :=
 /-- btCongr is reflexive. -/
 private theorem btCongr_refl {X : Type*} [MetricSpace X] (A : Set X) :
     btCongr A A := by
-  refine ⟨id, {IsometryEquiv.refl X}, Set.finite_singleton _,
-    ⟨fun x hx => hx, fun x _ y _ h => h, fun y hy => ⟨y, hy, rfl⟩⟩, ?_⟩
+  refine ⟨id, {IsometryEquiv.refl X}, Set.finite_singleton _, Set.bijOn_id A, ?_⟩
   intro x _
   exact ⟨IsometryEquiv.refl X, rfl, rfl⟩
 
@@ -63,15 +62,7 @@ private theorem btCongr_symm {X : Type*} [MetricSpace X] {A B : Set X}
         g.symm (g (Function.invFunOn f A y)) := by
       rw [IsometryEquiv.symm_apply_apply]
     rw [hgg, ← hgx]
-  · have hB : B = ∅ := by
-      rw [← Set.not_nonempty_iff_eq_empty]
-      intro hne
-      obtain ⟨y, hy⟩ := hne
-      obtain ⟨x, hxA, -⟩ := hbij.2.2 hy
-      exact hA ⟨x, hxA⟩
-    have hA' : A = ∅ := Set.not_nonempty_iff_eq_empty.mp hA
-    subst hB
-    subst hA'
+  · rw [← hbij.image_eq, Set.not_nonempty_iff_eq_empty.mp hA, Set.image_empty]
     exact btCongr_refl ∅
 
 /-- btCongr is transitive. -/
@@ -108,25 +99,8 @@ private theorem btCongr_union {X : Type*} [MetricSpace X] {A₁ A₂ B₁ B₂ :
   have hB2 : Set.BijOn (fun x => if x ∈ A₁ then f1 x else f2 x) A₂ B₂ :=
     hbij2.congr (fun x hx => (e2 x hx).symm)
   have hinj : Set.InjOn (fun x => if x ∈ A₁ then f1 x else f2 x) (A₁ ∪ A₂) := by
-    intro x hx y hy hxy
-    rw [Set.mem_union] at hx hy
-    by_cases hx1 : x ∈ A₁ <;> by_cases hy1 : y ∈ A₁
-    · rw [e1 x hx1, e1 y hy1] at hxy
-      exact hbij1.2.1 hx1 hy1 hxy
-    · have hy2 : y ∈ A₂ := hy.resolve_left hy1
-      rw [e1 x hx1, e2 y hy2] at hxy
-      have h1 : f1 x ∈ B₁ := hbij1.mapsTo hx1
-      have h2 : f1 x ∈ B₂ := hxy ▸ hbij2.mapsTo hy2
-      exact False.elim (Set.disjoint_left.mp hdB h1 h2)
-    · have hx2 : x ∈ A₂ := hx.resolve_left hx1
-      rw [e2 x hx2, e1 y hy1] at hxy
-      have h1 : f1 y ∈ B₁ := hbij1.mapsTo hy1
-      have h2 : f1 y ∈ B₂ := hxy.symm ▸ hbij2.mapsTo hx2
-      exact False.elim (Set.disjoint_left.mp hdB h1 h2)
-    · have hx2 : x ∈ A₂ := hx.resolve_left hx1
-      have hy2 : y ∈ A₂ := hy.resolve_left hy1
-      rw [e2 x hx2, e2 y hy2] at hxy
-      exact hbij2.2.1 hx2 hy2 hxy
+    refine (Set.injOn_union hdA).mpr ⟨hB1.injOn, hB2.injOn, ?_⟩
+    exact fun _ hx _ hy => Set.disjoint_iff_forall_ne.mp hdB (hB1.mapsTo hx) (hB2.mapsTo hy)
   refine ⟨fun x => if x ∈ A₁ then f1 x else f2 x, S1 ∪ S2, hfin1.union hfin2,
     hB1.union hB2 hinj, ?_⟩
   intro x hx
@@ -151,78 +125,31 @@ private theorem btCongr_absorb {X : Type*} [MetricSpace X]
     (hY : ∀ n : ℕ, (⇑σ)^[n] '' C ⊆ Y)
     (hdisj : ∀ n : ℕ, 1 ≤ n → Disjoint ((⇑σ)^[n] '' C) C) :
     btCongr Y (Y \ C) := by
-  classical
   set Ct : Set X := ⋃ n, (⇑σ)^[n] '' C with hCt
-  have hCsub : C ⊆ Ct := by
-    intro c hc
-    rw [hCt]
-    exact Set.mem_iUnion.mpr ⟨0, c, hc, rfl⟩
+  have hCsub : C ⊆ Ct := fun c hc => Set.mem_iUnion.mpr ⟨0, c, hc, rfl⟩
   have htsub : Ct ⊆ Y := Set.iUnion_subset hY
-  have hiter : ∀ (n : ℕ) (c : X), (⇑σ)^[n.succ] c = σ ((⇑σ)^[n] c) :=
-    fun n c => Function.iterate_succ_apply' _ n c
-  have hmem : ∀ (n : ℕ) (c : X), c ∈ C → (⇑σ)^[n] c ∈ Ct := by
-    intro n c hc
+  have hshift : σ '' Ct = Ct \ C := by
     rw [hCt]
-    exact Set.mem_iUnion.mpr ⟨n, c, hc, rfl⟩
-  have hsigCt : ∀ x ∈ Ct, σ x ∈ Ct := by
-    intro x hx
-    rw [hCt, Set.mem_iUnion] at hx
-    obtain ⟨n, c, hcC, rfl⟩ := hx
-    rw [← hiter n c]
-    exact hmem n.succ c hcC
-  have e1 : ∀ x ∈ Ct, (fun x => if x ∈ Ct then σ x else x) x = σ x :=
-    fun x hx => ite_eq_left hx
-  have e2 : ∀ x ∉ Ct, (fun x => if x ∈ Ct then σ x else x) x = x :=
-    fun x hx => ite_eq_right hx
-  refine ⟨fun x => if x ∈ Ct then σ x else x, {σ, IsometryEquiv.refl X},
-    (Set.finite_singleton _).union (Set.finite_singleton _), ⟨?_, ?_, ?_⟩, ?_⟩
-  · intro x hxY
-    by_cases hxCt : x ∈ Ct
-    · rw [e1 x hxCt]
-      refine ⟨htsub (hsigCt x hxCt), ?_⟩
-      rw [hCt, Set.mem_iUnion] at hxCt
-      obtain ⟨n, c, hcC, rfl⟩ := hxCt
-      intro hcon
-      have hmemC : (⇑σ)^[n.succ] c ∈ (⇑σ)^[n.succ] '' C := ⟨c, hcC, rfl⟩
-      have hcon' : (⇑σ)^[n.succ] c ∈ C := by
-        rw [hiter n c]
-        exact hcon
-      exact Set.disjoint_left.mp
-        (hdisj n.succ (Nat.succ_le_succ (Nat.zero_le n))) hmemC hcon'
-    · rw [e2 x hxCt]
-      refine ⟨hxY, ?_⟩
-      exact fun hcon => hxCt (hCsub hcon)
-  · intro x hxX y hyY heq
-    by_cases hxCt : x ∈ Ct <;> by_cases hyCt : y ∈ Ct
-    · rw [e1 x hxCt, e1 y hyCt] at heq
-      exact σ.injective heq
-    · rw [e1 x hxCt, e2 y hyCt] at heq
-      exact False.elim (hyCt (heq ▸ hsigCt x hxCt))
-    · rw [e2 x hxCt, e1 y hyCt] at heq
-      exact False.elim (hxCt (heq.symm ▸ hsigCt y hyCt))
-    · rw [e2 x hxCt, e2 y hyCt] at heq
-      exact heq
-  · intro y hyY
-    obtain ⟨hyY', hyC⟩ := hyY
-    by_cases hyCt : y ∈ Ct
-    · rw [hCt, Set.mem_iUnion] at hyCt
-      obtain ⟨n, hn⟩ := hyCt
-      obtain ⟨c, hcC, hyc⟩ := hn
+    ext y
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      obtain ⟨n, c, hc, rfl⟩ := Set.mem_iUnion.mp hx
+      have hnext : σ ((⇑σ)^[n] c) ∈ (⇑σ)^[n + 1] '' C :=
+        ⟨c, hc, Function.iterate_succ_apply' _ n c⟩
+      exact ⟨Set.mem_iUnion.mpr ⟨n + 1, hnext⟩,
+        Set.disjoint_left.mp (hdisj (n + 1) (Nat.succ_pos n)) hnext⟩
+    · rintro ⟨hy, hyC⟩
+      obtain ⟨n, c, hc, rfl⟩ := Set.mem_iUnion.mp hy
       cases n with
-      | zero =>
-        have hcc : c = y := hyc
-        exact False.elim (hyC (hcc ▸ hcC))
-      | succ m =>
-        refine ⟨(⇑σ)^[m] c, htsub (hmem m c hcC), ?_⟩
-        rw [e1 _ (hmem m c hcC), ← hiter m c]
-        exact hyc
-    · exact ⟨y, hyY', by rw [e2 y hyCt]⟩
-  · intro x hxY
-    by_cases hxCt : x ∈ Ct
-    · rw [hCt, Set.mem_iUnion] at hxCt
-      obtain ⟨n, c, hcC, rfl⟩ := hxCt
-      exact ⟨σ, by simp, e1 _ (hmem n c hcC)⟩
-    · exact ⟨IsometryEquiv.refl X, by simp, by rw [e2 x hxCt]; rfl⟩
+      | zero => exact (hyC hc).elim
+      | succ n =>
+        exact ⟨(⇑σ)^[n] c, Set.mem_iUnion.mpr ⟨n, c, hc, rfl⟩,
+          (Function.iterate_succ_apply' _ n c).symm⟩
+  have hmove := btCongr_self_image σ Ct
+  rw [hshift] at hmove
+  have hun := btCongr_union (btCongr_refl (Y \ Ct)) hmove Set.disjoint_sdiff_left
+    (Set.disjoint_sdiff_left.mono_right Set.sdiff_subset)
+  rwa [Set.sdiff_union_of_subset htsub, Set.sdiff_union_sdiff_cancel htsub hCsub] at hun
 
 /-! ## Orthogonal action on `EuclideanSpace ℝ (Fin 3)` -/
 
@@ -567,52 +494,17 @@ private theorem btFiveGen_single (s : Fin 2 × Bool) (v : Fin 3 → ℤ) :
         (fun i => ((v i : ℤ) : ℝ)) =
       fun i => (((btIntGen s v) i : ℤ) : ℝ) := by
   obtain ⟨x, b⟩ := s
-  have hx : x = 0 ∨ x = 1 := by fin_cases x <;> simp
-  rcases hx with rfl | rfl <;> cases b
-  · have h1 : FreeGroup.mk [((0 : Fin 2), false)] = (FreeGroup.of (0 : Fin 2))⁻¹ := by
-      have ho : FreeGroup.of (0 : Fin 2) = FreeGroup.mk [((0 : Fin 2), true)] := rfl
-      rw [ho, FreeGroup.inv_mk]
-      rfl
-    have h0 : btRho (FreeGroup.of (0 : Fin 2)) = btGenA := by
-      simp only [btRho, FreeGroup.lift_apply_of, btGenFun, Matrix.cons_val_zero]
-    have hA : (btRho (FreeGroup.mk [((0 : Fin 2), false)]) : Matrix (Fin 3) (Fin 3) ℝ)
-        = Matrix.transpose (btGenA : Matrix (Fin 3) (Fin 3) ℝ) := by
-      rw [h1, map_inv, ← Unitary.star_eq_inv, Unitary.coe_star,
-        Matrix.star_eq_conjTranspose,
-        Matrix.conjTranspose_eq_transpose_of_trivial, h0]
-    rw [hA]
-    exact btFiveGenAinv v
-  · have h1 : FreeGroup.mk [((0 : Fin 2), true)] = FreeGroup.of (0 : Fin 2) := rfl
-    have h0 : btRho (FreeGroup.of (0 : Fin 2)) = btGenA := by
-      simp only [btRho, FreeGroup.lift_apply_of, btGenFun, Matrix.cons_val_zero]
-    have hA : (btRho (FreeGroup.mk [((0 : Fin 2), true)]) : Matrix (Fin 3) (Fin 3) ℝ)
-        = (btGenA : Matrix (Fin 3) (Fin 3) ℝ) := by
-      rw [h1, h0]
-    rw [hA]
-    exact btFiveGenA v
-  · have h1 : FreeGroup.mk [((1 : Fin 2), false)] = (FreeGroup.of (1 : Fin 2))⁻¹ := by
-      have ho : FreeGroup.of (1 : Fin 2) = FreeGroup.mk [((1 : Fin 2), true)] := rfl
-      rw [ho, FreeGroup.inv_mk]
-      rfl
-    have h0 : btRho (FreeGroup.of (1 : Fin 2)) = btGenB := by
-      simp only [btRho, FreeGroup.lift_apply_of, btGenFun, Matrix.cons_val_one,
-        Matrix.cons_val_zero]
-    have hA : (btRho (FreeGroup.mk [((1 : Fin 2), false)]) : Matrix (Fin 3) (Fin 3) ℝ)
-        = Matrix.transpose (btGenB : Matrix (Fin 3) (Fin 3) ℝ) := by
-      rw [h1, map_inv, ← Unitary.star_eq_inv, Unitary.coe_star,
-        Matrix.star_eq_conjTranspose,
-        Matrix.conjTranspose_eq_transpose_of_trivial, h0]
-    rw [hA]
-    exact btFiveGenBinv v
-  · have h1 : FreeGroup.mk [((1 : Fin 2), true)] = FreeGroup.of (1 : Fin 2) := rfl
-    have h0 : btRho (FreeGroup.of (1 : Fin 2)) = btGenB := by
-      simp only [btRho, FreeGroup.lift_apply_of, btGenFun, Matrix.cons_val_one,
-        Matrix.cons_val_zero]
-    have hA : (btRho (FreeGroup.mk [((1 : Fin 2), true)]) : Matrix (Fin 3) (Fin 3) ℝ)
-        = (btGenB : Matrix (Fin 3) (Fin 3) ℝ) := by
-      rw [h1, h0]
-    rw [hA]
-    exact btFiveGenB v
+  cases b
+  · rw [show FreeGroup.mk [(x, false)] = (FreeGroup.of x)⁻¹ from rfl, map_inv,
+      ← Unitary.star_eq_inv, Unitary.coe_star, Matrix.star_eq_conjTranspose,
+      Matrix.conjTranspose_eq_transpose_of_trivial, btRho, FreeGroup.lift_apply_of]
+    fin_cases x
+    · exact btFiveGenAinv v
+    · exact btFiveGenBinv v
+  · rw [show FreeGroup.mk [(x, true)] = FreeGroup.of x from rfl, btRho, FreeGroup.lift_apply_of]
+    fin_cases x
+    · exact btFiveGenA v
+    · exact btFiveGenB v
 
 /-- The integer model computes `5 ^ |L| • M_L e_y`. -/
 private theorem btIntWord_spec (L : List (Fin 2 × Bool)) :
@@ -1077,151 +969,55 @@ private theorem btFree_pieces :
   have dT1 : Disjoint btT (btW (0, true)) := btT_disjoint_W (by decide)
   have dT3 : Disjoint btT (btW (1, true)) := btT_disjoint_W (by decide)
   have dT4 : Disjoint btT (btW (1, false)) := btT_disjoint_W (by decide)
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [Set.disjoint_left]
-    intro w hw12 hw2
-    simp only [btP₁, Set.mem_union] at hw12
-    simp only [btP₂] at hw2
-    obtain ⟨hw, hnT⟩ := hw2
-    rcases hw12 with hw1 | hT
-    · exact Set.disjoint_left.mp dWW1 hw1 hw
-    · exact hnT hT
-  · rw [Set.disjoint_left]
-    intro w hw13 hw3
-    simp only [btP₁, Set.mem_union] at hw13
-    rcases hw13 with hw1 | hT
-    · exact Set.disjoint_left.mp dWW2 hw1 hw3
-    · exact Set.disjoint_left.mp dT3 hT hw3
-  · rw [Set.disjoint_left]
-    intro w hw14 hw4
-    simp only [btP₁, Set.mem_union] at hw14
-    rcases hw14 with hw1 | hT
-    · exact Set.disjoint_left.mp dWW3 hw1 hw4
-    · exact Set.disjoint_left.mp dT4 hT hw4
-  · rw [Set.disjoint_left]
-    intro w hw2 hw3
-    simp only [btP₂] at hw2
-    obtain ⟨hw, -⟩ := hw2
-    exact Set.disjoint_left.mp dWW4 hw hw3
-  · rw [Set.disjoint_left]
-    intro w hw2 hw4
-    simp only [btP₂] at hw2
-    obtain ⟨hw, -⟩ := hw2
-    exact Set.disjoint_left.mp dWW5 hw hw4
-  · exact dWW6
-  · rw [Set.eq_univ_iff_forall]
-    intro w
-    by_cases hw1 : w = 1
-    · subst hw1
-      have h1T : (1 : FreeGroup (Fin 2)) ∈ btT := ⟨0, by simp⟩
-      exact Set.mem_union_left _ (Set.mem_union_left _ (Set.mem_union_left _
-        (Set.mem_union_right _ h1T)))
-    · have hne : w.toWord ≠ [] :=
-        fun hempty => hw1 (FreeGroup.toWord_eq_nil_iff.mp hempty)
-      cases hl : w.toWord with
-      | nil => exact absurd hl hne
-      | cons hd tl =>
-        have hwW : w ∈ btW hd := by
-          change w.toWord.head? = some hd
-          rw [hl, List.head?_cons]
-        obtain ⟨a, b⟩ := hd
-        have ha : a = 0 ∨ a = 1 := by fin_cases a <;> simp
-        rcases ha with rfl | rfl <;> cases b
-        · by_cases hT : w ∈ btT
-          · exact Set.mem_union_left _ (Set.mem_union_left _
-              (Set.mem_union_left _ (Set.mem_union_right _ hT)))
-          · have hwP2 : w ∈ btP₂ := by
-              simp only [btP₂]
-              exact ⟨hwW, hT⟩
-            exact Set.mem_union_left _ (Set.mem_union_left _
-              (Set.mem_union_right _ hwP2))
-        · exact Set.mem_union_left _ (Set.mem_union_left _ (Set.mem_union_left _
-            (Set.mem_union_left _ hwW)))
-        · exact Set.mem_union_right _ hwW
-        · exact Set.mem_union_left _ (Set.mem_union_right _ hwW)
+  refine ⟨Set.disjoint_union_left.mpr ⟨dWW1.mono_right Set.sdiff_subset,
+      Set.disjoint_sdiff_right⟩, Set.disjoint_union_left.mpr ⟨dWW2, dT3⟩,
+    Set.disjoint_union_left.mpr ⟨dWW3, dT4⟩, dWW4.mono_left Set.sdiff_subset,
+    dWW5.mono_left Set.sdiff_subset, dWW6, ?_⟩
+  rw [btP₁, btP₂, Set.union_assoc _ btT, Set.union_sdiff_self, Set.eq_univ_iff_forall]
+  intro w
+  cases hl : w.toWord with
+  | nil =>
+    have hw : w ∈ btT := ⟨0, (pow_zero _).trans (FreeGroup.toWord_eq_nil_iff.mp hl).symm⟩
+    exact Or.inl (Or.inl (Or.inr (Or.inl hw)))
+  | cons hd tl =>
+    have hw : w ∈ btW hd := by
+      change w.toWord.head? = some hd
+      rw [hl, List.head?_cons]
+    obtain ⟨a, b⟩ := hd
+    fin_cases a <;> cases b
+    · exact Or.inl (Or.inl (Or.inr (Or.inr hw)))
+    · exact Or.inl (Or.inl (Or.inl hw))
+    · exact Or.inr hw
+    · exact Or.inl (Or.inr hw)
 
 /-- Left multiplication by the first generator sends `btP₂` onto the complement
 of `btP₁`. -/
 private theorem btFree_image_P2 :
     (fun w => FreeGroup.of (0 : Fin 2) * w) '' btP₂ = btP₁ᶜ := by
+  rw [Set.image_mul_left]
   ext v
-  simp only [Set.mem_image, Set.mem_compl_iff]
+  rw [Set.mem_preimage, btP₂, Set.mem_sdiff, btFree_mem_inv_mul, Set.mem_compl_iff,
+    btP₁, Set.mem_union, not_or]
+  refine and_congr_right fun hW => ?_
   constructor
-  · rintro ⟨u, huP2, rfl⟩
-    simp only [btP₂] at huP2
-    obtain ⟨huW, huT⟩ := huP2
-    intro hcon
-    simp only [btP₁, Set.mem_union, btT, Set.mem_range] at hcon
-    rcases hcon with hW | ⟨n, hn⟩
-    · have hcancel : (FreeGroup.of (0 : Fin 2))⁻¹ *
-          (FreeGroup.of (0 : Fin 2) * u) = u :=
-        inv_mul_cancel_left _ _
-      have hmem : (FreeGroup.of (0 : Fin 2))⁻¹ *
-          (FreeGroup.of (0 : Fin 2) * u) ∈ btW (0, false) := by
-        rw [hcancel]
-        exact huW
-      exact (btFree_mem_inv_mul 0 (FreeGroup.of 0 * u)).mp hmem hW
-    · have hu_eq : u = (FreeGroup.of (0 : Fin 2))⁻¹ ^ (n + 1) := by
-        have e : (FreeGroup.of (0 : Fin 2))⁻¹ *
-            ((FreeGroup.of (0 : Fin 2))⁻¹ ^ n) =
-            (FreeGroup.of (0 : Fin 2))⁻¹ ^ (n + 1) :=
-          (pow_succ' _ _).symm
-        rw [hn] at e
-        rw [inv_mul_cancel_left] at e
-        exact e
-      exact huT ⟨n + 1, hu_eq.symm⟩
-  · intro hv
-    have hW : v ∉ btW (0, true) := fun h => hv (Set.mem_union_left _ h)
-    have hT : v ∉ btT := fun h => hv (Set.mem_union_right _ h)
-    have huW : (FreeGroup.of (0 : Fin 2))⁻¹ * v ∈ btW (0, false) :=
-      (btFree_mem_inv_mul 0 v).mpr hW
-    have huT : (FreeGroup.of (0 : Fin 2))⁻¹ * v ∉ btT := by
-      intro hcon
-      simp only [btT, Set.mem_range] at hcon
-      obtain ⟨n, hn⟩ := hcon
-      have hv_eq : v =
-          FreeGroup.of (0 : Fin 2) * ((FreeGroup.of (0 : Fin 2))⁻¹ ^ n) := by
-        rw [hn]
-        exact (mul_inv_cancel_left (FreeGroup.of (0 : Fin 2)) v).symm
-      cases n with
-      | zero =>
-        rw [pow_zero, mul_one] at hv_eq
-        apply hW
-        rw [hv_eq]
-        exact btW_of 0
-      | succ n =>
-        have e : FreeGroup.of (0 : Fin 2) *
-            ((FreeGroup.of (0 : Fin 2))⁻¹ ^ (n + 1)) =
-            (FreeGroup.of (0 : Fin 2))⁻¹ ^ n := by
-          rw [pow_succ', mul_inv_cancel_left]
-        rw [e] at hv_eq
-        exact hT ⟨n, hv_eq.symm⟩
-    have huP2 : (FreeGroup.of (0 : Fin 2))⁻¹ * v ∈ btP₂ := by
-      simp only [btP₂]
-      exact ⟨huW, huT⟩
-    exact ⟨(FreeGroup.of (0 : Fin 2))⁻¹ * v, huP2, mul_inv_cancel_left _ _⟩
+  · rintro h ⟨n, rfl⟩
+    exact h ⟨n + 1, pow_succ' _ _⟩
+  · rintro h ⟨n, hn⟩
+    have hv : v = FreeGroup.of 0 * (FreeGroup.of 0)⁻¹ ^ n := inv_mul_eq_iff_eq_mul.mp hn.symm
+    cases n with
+    | zero =>
+      rw [pow_zero, mul_one] at hv
+      exact hW (hv.symm ▸ btW_of 0)
+    | succ n =>
+      rw [pow_succ', mul_inv_cancel_left] at hv
+      exact h ⟨n, hv.symm⟩
 
 /-- Left multiplication by the second generator sends `btP₄` onto the complement
 of `btP₃`. -/
 private theorem btFree_image_P4 :
     (fun w => FreeGroup.of (1 : Fin 2) * w) '' btP₄ = btP₃ᶜ := by
-  ext v
-  simp only [Set.mem_image, Set.mem_compl_iff]
-  constructor
-  · rintro ⟨u, huP4, rfl⟩
-    have hcancel : (FreeGroup.of (1 : Fin 2))⁻¹ *
-        (FreeGroup.of (1 : Fin 2) * u) = u :=
-      inv_mul_cancel_left _ _
-    have hmem : (FreeGroup.of (1 : Fin 2))⁻¹ *
-        (FreeGroup.of (1 : Fin 2) * u) ∈ btW (1, false) := by
-      rw [hcancel]
-      exact huP4
-    exact (btFree_mem_inv_mul 1 (FreeGroup.of 1 * u)).mp hmem
-  · intro hv
-    have hW : v ∉ btW (1, true) := hv
-    have huW : (FreeGroup.of (1 : Fin 2))⁻¹ * v ∈ btW (1, false) :=
-      (btFree_mem_inv_mul 1 v).mpr hW
-    exact ⟨(FreeGroup.of (1 : Fin 2))⁻¹ * v, huW, mul_inv_cancel_left _ _⟩
+  rw [Set.image_mul_left]
+  exact Set.ext (btFree_mem_inv_mul 1)
 
 /-- The inverse action undoes the action. -/
 private theorem btAct_inv (w : FreeGroup (Fin 2)) (x : btE) :
@@ -1349,6 +1145,15 @@ private def btQ₃ : Set btE :=
 private def btQ₄ : Set btE :=
   {x | ∃ h : x ∈ btOmega, btGamma ⟨x, h⟩ ∈ btP₄}
 
+/-- Disjoint sets of free group elements select disjoint sets of points in the free locus
+by their orbit codes. -/
+private theorem btOrbitPiece_disjoint {P P' : Set (FreeGroup (Fin 2))} (h : Disjoint P P') :
+    Disjoint {x | ∃ hx : x ∈ btOmega, btGamma ⟨x, hx⟩ ∈ P}
+      {x | ∃ hx : x ∈ btOmega, btGamma ⟨x, hx⟩ ∈ P'} := by
+  rw [Set.disjoint_left]
+  rintro x ⟨_, hx⟩ ⟨_, hx'⟩
+  exact Set.disjoint_left.mp h hx hx'
+
 /-- If `P` and `P'` are disjoint and left multiplication by `g` maps `P'` onto `Pᶜ`, then
 the union of the pieces of `btOmega` whose orbit codes `btGamma` lie in `P` and in `P'` is
 congruent to `btOmega`: the `P`-piece stays fixed and `g` moves the `P'`-piece onto the rest. -/
@@ -1375,27 +1180,18 @@ private theorem btCongr_piece_union (g : FreeGroup (Fin 2)) (P P' : Set (FreeGro
       exact hcompl hP
     · rintro ⟨hyO, hyQ⟩
       have hP : btGamma ⟨y, hyO⟩ ∉ P := fun hP => hyQ ⟨hyO, hP⟩
-      have hmem : btGamma ⟨y, hyO⟩ ∈ (fun w => g * w) '' P' := by
+      rw [Set.image_mul_left] at himg
+      have hxO : btAct g⁻¹ y ∈ btOmega := btOmega_invariant _ _ hyO
+      refine ⟨btAct g⁻¹ y, ⟨hxO, ?_⟩, ?_⟩
+      · rw [btGamma_act g⁻¹ ⟨y, hyO⟩ hxO]
+        change btGamma ⟨y, hyO⟩ ∈ (g⁻¹ * ·) ⁻¹' P'
         rw [himg]
         exact hP
-      obtain ⟨u, huP', hu_eq⟩ := hmem
-      have hxO : btAct g⁻¹ y ∈ btOmega := btOmega_invariant _ _ hyO
-      have hgamx : btGamma ⟨btAct g⁻¹ y, hxO⟩ = g⁻¹ * btGamma ⟨y, hyO⟩ :=
-        btGamma_act g⁻¹ ⟨y, hyO⟩ hxO
-      have hu_eq2 : g⁻¹ * btGamma ⟨y, hyO⟩ = u := by
-        rw [← hu_eq, inv_mul_cancel_left]
-      refine ⟨btAct g⁻¹ y, ⟨hxO, ?_⟩, ?_⟩
-      · rw [hgamx, hu_eq2]
-        exact huP'
       · rw [← btAct_mul, mul_inv_cancel, btAct_one]
   have h1 := btCongr_refl Q
   have h2 := btCongr_self_image (btAct g) Q'
   rw [himgQ] at h2
-  have dA : Disjoint Q Q' := by
-    rw [Set.disjoint_left]
-    rintro x ⟨_, hxP⟩ ⟨_, hxP'⟩
-    exact Set.disjoint_left.mp hdisj hxP hxP'
-  have hun := btCongr_union h1 h2 dA Set.disjoint_sdiff_right
+  have hun := btCongr_union h1 h2 (btOrbitPiece_disjoint hdisj) Set.disjoint_sdiff_right
   have hsub : Q ⊆ btOmega := fun x hx => hx.1
   rw [Set.union_sdiff_cancel hsub] at hun
   exact hun
@@ -1406,102 +1202,18 @@ private theorem btOmega_halves :
     btCongr (btQ₃ ∪ btQ₄) btOmega ∧
     Disjoint (btQ₁ ∪ btQ₂) (btQ₃ ∪ btQ₄) ∧
     (btQ₁ ∪ btQ₂) ∪ (btQ₃ ∪ btQ₄) = btOmega := by
-  have hQ1 : ∀ (x : btE) (hx : x ∈ btOmega),
-      x ∈ btQ₁ ↔ btGamma ⟨x, hx⟩ ∈ btP₁ := by
-    intro x hx
-    simp only [btQ₁, Set.mem_ofPred_eq]
-    constructor
-    · rintro ⟨h', hh'⟩
-      have heq : ((⟨x, h'⟩ : {x : btE // x ∈ btOmega}) = ⟨x, hx⟩) := rfl
-      rw [heq] at hh'
-      exact hh'
-    · intro hh
-      exact ⟨hx, hh⟩
-  have hQ2 : ∀ (x : btE) (hx : x ∈ btOmega),
-      x ∈ btQ₂ ↔ btGamma ⟨x, hx⟩ ∈ btP₂ := by
-    intro x hx
-    simp only [btQ₂, Set.mem_ofPred_eq]
-    constructor
-    · rintro ⟨h', hh'⟩
-      have heq : ((⟨x, h'⟩ : {x : btE // x ∈ btOmega}) = ⟨x, hx⟩) := rfl
-      rw [heq] at hh'
-      exact hh'
-    · intro hh
-      exact ⟨hx, hh⟩
-  have hQ3 : ∀ (x : btE) (hx : x ∈ btOmega),
-      x ∈ btQ₃ ↔ btGamma ⟨x, hx⟩ ∈ btP₃ := by
-    intro x hx
-    simp only [btQ₃, Set.mem_ofPred_eq]
-    constructor
-    · rintro ⟨h', hh'⟩
-      have heq : ((⟨x, h'⟩ : {x : btE // x ∈ btOmega}) = ⟨x, hx⟩) := rfl
-      rw [heq] at hh'
-      exact hh'
-    · intro hh
-      exact ⟨hx, hh⟩
-  have hQ4 : ∀ (x : btE) (hx : x ∈ btOmega),
-      x ∈ btQ₄ ↔ btGamma ⟨x, hx⟩ ∈ btP₄ := by
-    intro x hx
-    simp only [btQ₄, Set.mem_ofPred_eq]
-    constructor
-    · rintro ⟨h', hh'⟩
-      have heq : ((⟨x, h'⟩ : {x : btE // x ∈ btOmega}) = ⟨x, hx⟩) := rfl
-      rw [heq] at hh'
-      exact hh'
-    · intro hh
-      exact ⟨hx, hh⟩
-  have hsub1 : btQ₁ ⊆ btOmega := by
-    intro x hx
-    simp only [btQ₁, Set.mem_ofPred_eq] at hx
-    exact hx.1
-  have hsub2 : btQ₂ ⊆ btOmega := by
-    intro x hx
-    simp only [btQ₂, Set.mem_ofPred_eq] at hx
-    exact hx.1
-  have hsub3 : btQ₃ ⊆ btOmega := by
-    intro x hx
-    simp only [btQ₃, Set.mem_ofPred_eq] at hx
-    exact hx.1
-  have hsub4 : btQ₄ ⊆ btOmega := by
-    intro x hx
-    simp only [btQ₄, Set.mem_ofPred_eq] at hx
-    exact hx.1
   obtain ⟨d12, d13, d14, d23, d24, d34, hunion⟩ := btFree_pieces
   have hcongr12 : btCongr (btQ₁ ∪ btQ₂) btOmega :=
     btCongr_piece_union (FreeGroup.of 0) btP₁ btP₂ d12 btFree_image_P2
   have hcongr34 : btCongr (btQ₃ ∪ btQ₄) btOmega :=
     btCongr_piece_union (FreeGroup.of 1) btP₃ btP₄ d34 btFree_image_P4
   refine ⟨hcongr12, hcongr34, ?_, ?_⟩
-  · rw [Set.disjoint_left]
-    intro x hx12 hx34
-    simp only [Set.mem_union] at hx12 hx34
-    have hxO : x ∈ btOmega := by
-      rcases hx12 with hx1 | hx2
-      · exact hsub1 hx1
-      · exact hsub2 hx2
-    rcases hx12 with hx1 | hx2 <;> rcases hx34 with hx3 | hx4
-    · exact Set.disjoint_left.mp d13 ((hQ1 x hxO).mp hx1) ((hQ3 x hxO).mp hx3)
-    · exact Set.disjoint_left.mp d14 ((hQ1 x hxO).mp hx1) ((hQ4 x hxO).mp hx4)
-    · exact Set.disjoint_left.mp d23 ((hQ2 x hxO).mp hx2) ((hQ3 x hxO).mp hx3)
-    · exact Set.disjoint_left.mp d24 ((hQ2 x hxO).mp hx2) ((hQ4 x hxO).mp hx4)
+  · rw [Set.disjoint_union_left, Set.disjoint_union_right, Set.disjoint_union_right]
+    exact ⟨⟨btOrbitPiece_disjoint d13, btOrbitPiece_disjoint d14⟩,
+      ⟨btOrbitPiece_disjoint d23, btOrbitPiece_disjoint d24⟩⟩
   · ext x
-    simp only [Set.mem_union]
-    constructor
-    · rintro ((hx1 | hx2) | hx3 | hx4)
-      · exact hsub1 hx1
-      · exact hsub2 hx2
-      · exact hsub3 hx3
-      · exact hsub4 hx4
-    · intro hxO
-      have hmem : btGamma ⟨x, hxO⟩ ∈ btP₁ ∪ btP₂ ∪ btP₃ ∪ btP₄ := by
-        rw [hunion]
-        exact Set.mem_univ _
-      simp only [Set.mem_union] at hmem
-      rcases hmem with (((h1 | h2) | h3) | h4)
-      · exact Or.inl (Or.inl ((hQ1 x hxO).mpr h1))
-      · exact Or.inl (Or.inr ((hQ2 x hxO).mpr h2))
-      · exact Or.inr (Or.inl ((hQ3 x hxO).mpr h3))
-      · exact Or.inr (Or.inr ((hQ4 x hxO).mpr h4))
+    simp only [btQ₁, btQ₂, btQ₃, btQ₄, Set.mem_union, Set.mem_ofPred_eq, ← exists_or]
+    simp only [← Set.mem_union, ← Set.union_assoc, hunion, Set.mem_univ, exists_prop, and_true]
 
 /-! ## From the free locus back to the ball -/
 
