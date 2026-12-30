@@ -74,10 +74,8 @@ private def Desc (G : V → Finset V) (u v : V) : Prop :=
 
 omit [DecidableEq V] in
 private theorem Desc.mono {G H : V → Finset V} (hGH : ∀ {a b}, a ∈ G b → a ∈ H b) {u v : V}
-    (h : Desc G u v) : Desc H u v := by
-  induction h with
-  | refl => exact .refl
-  | tail _ h ih => exact ih.tail (hGH h)
+    (h : Desc G u v) : Desc H u v :=
+  Relation.ReflTransGen.mono (fun _ _ => hGH) u v h
 
 omit [DecidableEq V] in
 private theorem Desc.rank_le {G : V → Finset V} {rk : V → ℕ}
@@ -94,6 +92,15 @@ private def children (G : V → Finset V) (u : V) : Finset V := {v | u ∈ G v}
 @[simp] private theorem mem_children {G : V → Finset V} {u v : V} :
     v ∈ children G u ↔ u ∈ G v := by
   simp [children]
+
+private theorem children_update (G : V → Finset V) (l : V) (P : Finset V) (x : V) :
+    children (Function.update G l P) x =
+      if x ∈ P then insert l (children G x) else (children G x).erase l := by
+  ext w
+  by_cases hw : w = l
+  · subst w
+    by_cases hx : x ∈ P <;> simp [hx]
+  · split <;> simp [hw]
 
 /-- Planted tree-child networks, given by their parent sets. The sentinel `s` stands above the
 root, `A` is the set of active vertices, which contains `s`, `R` is the set of reticulations and
@@ -144,6 +151,9 @@ private theorem mem_right (h : IsPlanted s A R M G) {u v : V} (huv : u ∈ G v) 
   rw [h.off v hv] at huv
   exact notMem_empty _ huv
 
+private theorem notMem_children (h : IsPlanted s A R M G) {v : V} (hv : v ∉ A) (x : V) :
+    v ∉ children G x := fun hx => hv (h.mem_right (mem_children.mp hx))
+
 private theorem ne (h : IsPlanted s A R M G) {u v : V} (huv : u ∈ G v) : u ≠ v := by
   obtain ⟨rk, hrk⟩ := h.rank
   rintro rfl
@@ -158,11 +168,22 @@ private theorem ne_top (h : IsPlanted s A R M G) {u v : V} (huv : u ∈ G v) : v
 private theorem child_notMem (h : IsPlanted s A R M G) {u v : V} (hu : #(children G u) = 1)
     (huv : u ∈ G v) : v ∉ R := by
   obtain ⟨w, hw, hw'⟩ := h.tree u v huv
-  obtain ⟨c, hc⟩ := card_eq_one.mp hu
-  have h1 : v ∈ children G u := mem_children.mpr huv
-  have h2 : w ∈ children G u := mem_children.mpr hw'
-  rw [hc, mem_singleton] at h1 h2
-  rwa [h1, ← h2]
+  rwa [card_le_one_iff.mp hu.le (mem_children.mpr huv) (mem_children.mpr hw')]
+
+private theorem parents_eq_singleton (h : IsPlanted s A R M G) {u v : V} (huv : u ∈ G v)
+    (hv : v ∉ R) : G v = {u} :=
+  eq_singleton_iff_unique_mem.mpr ⟨huv, fun _ hx =>
+    card_le_one_iff.mp (h.one v (h.mem_right huv) (h.ne_top huv) hv).le hx huv⟩
+
+private theorem rank_of_sub (h : IsPlanted s A R M G) {F : V → Finset V} (hFG : ∀ v, F v ⊆ G v) :
+    ∃ rk : V → ℕ, ∀ v, ∀ u ∈ F v, rk u < rk v :=
+  h.rank.imp fun _ hr v u hu => hr v u (hFG v hu)
+
+private theorem card_erase_child (h : IsPlanted s A R M G) {u v : V} (huv : u ∈ G v)
+    (hus : u ≠ s) (huR : u ∉ R) (huM : u ∉ M) : #((children G u).erase v) = 1 := by
+  have hv := mem_children.mpr huv
+  rw [card_erase_of_mem hv, (h.child u (h.mem_left huv) hus huR huM).resolve_left
+    (card_pos.mpr ⟨v, hv⟩).ne']
 
 private theorem nonempty (h : IsPlanted s A R M G) {v : V} (hv : v ∈ A) (hvs : v ≠ s) :
     (G v).Nonempty := by
@@ -191,14 +212,8 @@ private theorem eq_or_eq (h : IsPlanted s A R M G) {c w : V} (hc : s ∈ G c)
   | refl => exact Or.inl rfl
   | @tail a b _ hab ih =>
     rcases ih (h.mem_left hab) with rfl | rfl
-    · obtain ⟨d, hd⟩ := card_eq_one.mp h.child_s
-      have h1 : c ∈ children G a := mem_children.mpr hc
-      have h2 : b ∈ children G a := mem_children.mpr hab
-      rw [hd, mem_singleton] at h1 h2
-      exact Or.inr (h2.trans h1.symm)
-    · have h2 : b ∈ children G a := mem_children.mpr hab
-      rw [hl] at h2
-      exact absurd h2 (notMem_empty _)
+    · exact Or.inr (card_le_one_iff.mp h.child_s.le (mem_children.mpr hab) (mem_children.mpr hc))
+    · exact absurd (mem_children.mpr hab) (eq_empty_iff_forall_notMem.mp hl b)
 
 end IsPlanted
 
@@ -216,14 +231,22 @@ private def subdivide (u v : V) (G : V → Finset V) (w : V) : Finset V :=
 private def suppress (u v : V) (G : V → Finset V) (w : V) : Finset V :=
   if w = u then ∅ else G (Equiv.swap u v w)
 
+private theorem IsPlanted.tree_swap (h : IsPlanted s A R M G) {F : V → Finset V} {x w : V}
+    (hu : u ∉ R) (hv : v ∉ R) (hswap : ∀ y, x ∈ F y ↔ x ∈ G (Equiv.swap u v y))
+    (hx : x ∈ F w) : ∃ y, y ∉ R ∧ x ∈ F y := by
+  obtain ⟨y, hyR, hy⟩ := h.tree x _ ((hswap w).mp hx)
+  refine ⟨Equiv.swap u v y, ?_, by rwa [hswap, Equiv.swap_apply_self]⟩
+  rwa [Equiv.apply_swap_eq_self (v := fun z => z ∈ R) (propext (iff_of_false hu hv)) y]
+
+omit [Fintype V] in
+private theorem mem_subdivide {x : V} (hu : G u = ∅) (hx : x ≠ u) (w : V) :
+    x ∈ subdivide u v G w ↔ x ∈ G (Equiv.swap u v w) := by
+  by_cases hw : w = v <;> simp [subdivide, hw, hu, hx]
+
 private theorem card_children_subdivide {x : V} (hu : G u = ∅) (hx : x ≠ u) :
-    #(children (subdivide u v G) x) = #(children G x) := by
-  refine Finset.card_equiv (Equiv.swap u v) fun w => ?_
-  simp only [mem_children, subdivide]
-  split_ifs with h
-  · subst h
-    simp [hu, hx]
-  · rfl
+    #(children (subdivide u v G) x) = #(children G x) :=
+  Finset.card_equiv (Equiv.swap u v) fun w => by
+    rw [mem_children, mem_children, mem_subdivide hu hx]
 
 private theorem children_subdivide_self (hG : ∀ w, u ∉ G w) :
     children (subdivide u v G) u = {v} := by
@@ -233,14 +256,15 @@ private theorem children_subdivide_self (hG : ∀ w, u ∉ G w) :
   · simp [h]
   · simp [h, hG]
 
+omit [Fintype V] in
+private theorem mem_suppress {x : V} (hv : G v = {u}) (hx : x ≠ u) (w : V) :
+    x ∈ suppress u v G w ↔ x ∈ G (Equiv.swap u v w) := by
+  by_cases hw : w = u <;> simp [suppress, hw, hv, hx]
+
 private theorem card_children_suppress {x : V} (hv : G v = {u}) (hx : x ≠ u) :
-    #(children (suppress u v G) x) = #(children G x) := by
-  refine Finset.card_equiv (Equiv.swap u v) fun w => ?_
-  simp only [mem_children, suppress]
-  split_ifs with h
-  · subst h
-    simp [hv, hx]
-  · rfl
+    #(children (suppress u v G) x) = #(children G x) :=
+  Finset.card_equiv (Equiv.swap u v) fun w => by
+    rw [mem_children, mem_children, mem_suppress hv hx]
 
 private theorem isPlanted_subdivide (ok : Admissible s A R M) (hu : u ∈ M)
     (h : IsPlanted s (A.erase u) R (M.erase u) G) (hvA : v ∈ A) (hvu : v ≠ u) (hvs : v ≠ s)
@@ -311,19 +335,7 @@ private theorem isPlanted_subdivide (ok : Admissible s A R M) (hu : u ∈ M)
   · intro x w hx
     by_cases hxu : x = u
     · exact ⟨v, hvR, by rw [hiv, hxu]; exact mem_singleton_self u⟩
-    · have hwv : w ≠ v := by
-        rintro rfl
-        rw [hiv, mem_singleton] at hx
-        exact hxu hx
-      rw [subdivide, ite_eq_right hwv] at hx
-      obtain ⟨y, hyR, hy⟩ := h.tree x _ hx
-      have hyu : y ≠ u := by
-        rintro rfl
-        rw [hGu] at hy
-        exact absurd hy (notMem_empty _)
-      by_cases hyv : y = v
-      · exact ⟨u, huR, by rw [hiu, ← hyv]; exact hy⟩
-      · exact ⟨y, hyR, by rw [hne hyv hyu]; exact hy⟩
+    · exact h.tree_swap huR hvR (mem_subdivide hGu hxu) hx
 
 private theorem isPlanted_suppress (ok : Admissible s A R M) (hu : u ∈ M)
     (h : IsPlanted s A R M G) (hv : children G u = {v}) :
@@ -338,10 +350,7 @@ private theorem isPlanted_suppress (ok : Admissible s A R M) (hu : u ∈ M)
   have hvu : v ≠ u := (h.ne huv).symm
   have hvs := h.ne_top huv
   have hvR := h.child_notMem (h.child_M u hu) huv
-  have hGv : G v = {u} := by
-    obtain ⟨p, hp⟩ := card_eq_one.mp (h.one v hvA hvs hvR)
-    rw [hp, mem_singleton] at huv
-    rw [hp, huv]
+  have hGv := h.parents_eq_singleton huv hvR
   have hne : ∀ {w}, w ≠ v → w ≠ u → suppress u v G w = G w := fun {w} h1 h2 => by
     rw [suppress, ite_eq_right h2, Equiv.swap_apply_of_ne_of_ne h2 h1]
   have hdu : suppress u v G u = ∅ := ite_eq_left rfl
@@ -408,19 +417,7 @@ private theorem isPlanted_suppress (ok : Admissible s A R M) (hu : u ∈ M)
       exact h.child w hwA hws hwR fun h' => hwM (mem_erase.mpr ⟨hwu, h'⟩)
     · intro x w hx
       have hxu : x ≠ u := fun h' => hud w (h' ▸ hx)
-      have hwu : w ≠ u := by
-        rintro rfl
-        rw [hdu] at hx
-        exact absurd hx (notMem_empty _)
-      rw [suppress, ite_eq_right hwu] at hx
-      obtain ⟨y, hyR, hy⟩ := h.tree x _ hx
-      have hyv : y ≠ v := by
-        rintro rfl
-        rw [hGv, mem_singleton] at hy
-        exact hxu hy
-      by_cases hyu : y = u
-      · exact ⟨v, hvR, by rw [hdv, ← hyu]; exact hy⟩
-      · exact ⟨y, hyR, by rw [hne hyv hyu]; exact hy⟩
+      exact h.tree_swap huR hvR (mem_suppress hGv hxu) hx
   · funext w
     by_cases hwv : w = v
     · rw [hwv, subdivide, ite_eq_left rfl, hGv]
@@ -518,25 +515,12 @@ private theorem isPlanted_addLeaf (hl : l ∈ A) (hls : l ≠ s) (hp : p ∈ A) 
   have hne : ∀ {w}, w ≠ l → Function.update G l {p} w = G w := fun {w} hw =>
     Function.update_of_ne hw _ _
   have hll : Function.update G l {p} l = {p} := Function.update_self _ _ _
+  have hlc := h.notMem_children (notMem_erase l A)
   have hk : ∀ {x}, x ≠ p → children (Function.update G l {p}) x = children G x := by
     intro x hx
-    ext w
-    rw [mem_children, mem_children]
-    by_cases hw : w = l
-    · rw [hw, hll, h.off l (notMem_erase l A)]
-      simp [hx]
-    · rw [hne hw]
-  have hkp : children (Function.update G l {p}) p = insert l (children G p) := by
-    ext w
-    rw [mem_children, mem_insert, mem_children]
-    by_cases hw : w = l
-    · rw [hw, hll]
-      simp
-    · rw [hne hw]
-      simp [hw]
-  have hlp : l ∉ children G p := by
-    rw [mem_children, h.off l (notMem_erase l A)]
-    exact notMem_empty p
+    rw [children_update, ite_eq_right (mt mem_singleton.mp hx), erase_eq_of_notMem (hlc x)]
+  have hleaf : children G l = ∅ :=
+    eq_empty_iff_forall_notMem.mpr fun x hx => hlG x (mem_children.mp hx)
   refine ⟨?_, ?_⟩
   · constructor
     · intro w x hx
@@ -571,19 +555,14 @@ private theorem isPlanted_addLeaf (hl : l ∈ A) (hls : l ≠ s) (hp : p ∈ A) 
     · intro w hwA hws hwR _
       by_cases hwp : w = p
       · right
-        rw [hwp, hkp, card_insert_of_notMem hlp, h.child_M p (mem_singleton_self p)]
+        rw [hwp, children_update, ite_eq_left (mem_singleton_self p), card_insert_of_notMem (hlc p),
+          h.child_M p (mem_singleton_self p)]
       rw [hk hwp]
       by_cases hw : w = l
-      · left
-        rw [card_eq_zero, eq_empty_iff_forall_notMem]
-        intro x hx
-        rw [hw, mem_children] at hx
-        exact hlG x hx
+      · exact Or.inl (by rw [hw, hleaf, card_empty])
       · exact h.child w (mem_erase.mpr ⟨hw, hwA⟩) hws hwR (by simpa using hwp)
     · exact fun x w hx => ⟨w, notMem_empty w, hx⟩
-  · rw [hk (Ne.symm hpl), eq_empty_iff_forall_notMem]
-    intro x hx
-    exact hlG x (mem_children.mp hx)
+  · rw [hk (Ne.symm hpl), hleaf]
 
 private theorem isPlanted_delLeaf (hl : l ∈ A) (hls : l ≠ s) (hA : 2 < #A)
     (h : IsPlanted s A ∅ ∅ G) (hk : children G l = ∅) :
@@ -593,10 +572,7 @@ private theorem isPlanted_delLeaf (hl : l ∈ A) (hls : l ≠ s) (hA : 2 < #A)
   have hpl : p ∈ G l := hp ▸ mem_singleton_self p
   have hpA := h.mem_left hpl
   have hne' := h.ne hpl
-  have hlG : ∀ w, l ∉ G w := fun w hw => by
-    have := mem_children.mpr hw
-    rw [hk] at this
-    exact absurd this (notMem_empty _)
+  have hlG : ∀ w, l ∉ G w := fun w hw => eq_empty_iff_forall_notMem.mp hk w (mem_children.mpr hw)
   have hps : p ≠ s := by
     rintro rfl
     have h1 : A ⊆ {p, l} := fun w hw => by
@@ -609,20 +585,8 @@ private theorem isPlanted_delLeaf (hl : l ∈ A) (hls : l ≠ s) (hA : 2 < #A)
   have hll : Function.update G l ∅ l = ∅ := Function.update_self _ _ _
   have hk1 : ∀ {x}, x ≠ p → children (Function.update G l ∅) x = children G x := by
     intro x hx
-    ext w
-    rw [mem_children, mem_children]
-    by_cases hw : w = l
-    · rw [hw, hll, hp]
-      simp [hx]
-    · rw [hne hw]
-  have hkp : children (Function.update G l ∅) p = (children G p).erase l := by
-    ext w
-    rw [mem_children, mem_erase, mem_children]
-    by_cases hw : w = l
-    · rw [hw, hll]
-      simp
-    · rw [hne hw]
-      simp [hw]
+    rw [children_update, ite_eq_right (notMem_empty x), erase_eq_of_notMem]
+    simpa [hp] using hx
   refine ⟨p, hpA, hps, hne', hp, ?_⟩
   constructor
   · intro w x hx
@@ -643,23 +607,15 @@ private theorem isPlanted_delLeaf (hl : l ∈ A) (hls : l ≠ s) (hA : 2 < #A)
     obtain ⟨hwl, hwA⟩ := mem_erase.mp hwA
     rw [hne hwl]
     exact h.one w hwA hws hwR
-  · obtain ⟨rk, hrk⟩ := h.rank
-    refine ⟨rk, fun w x hx => ?_⟩
-    by_cases hw : w = l
-    · rw [hw, hll] at hx
-      exact absurd hx (notMem_empty _)
-    · rw [hne hw] at hx
-      exact hrk w x hx
+  · apply h.rank_of_sub
+    intro w
+    by_cases hw : w = l <;> simp [hw]
   · rw [hk1 (Ne.symm hps)]
     exact h.child_s
   · exact fun w hw => absurd hw (notMem_empty w)
   · intro w hw
-    rw [mem_singleton] at hw
-    have hlk : l ∈ children G p := mem_children.mpr hpl
-    rw [hw, hkp, card_erase_of_mem hlk]
-    rcases h.child p hpA hps (notMem_empty p) (notMem_empty p) with h' | h'
-    · exact absurd (card_eq_zero.mp h' ▸ hlk) (notMem_empty _)
-    · rw [h']
+    rw [mem_singleton.mp hw, children_update, ite_eq_right (notMem_empty p)]
+    exact h.card_erase_child hpl hps (notMem_empty p) (notMem_empty p)
   · intro w hwA hws hwR hwp
     rw [hk1 (by simpa using hwp)]
     exact h.child w (mem_of_mem_erase hwA) hws hwR (notMem_empty w)
@@ -763,37 +719,31 @@ private theorem children_glue_in (H : Hang s A R M ρ W q) (hT : IsPlanted ρ W 
   · rw [glue_out H.ρ_W hv, hT.off v hv]
     simpa using fun h' => (mem_sdiff.mp (hG.sub v h')).2 hx
 
-private theorem children_glue_out (H : Hang s A R M ρ W q) (hT : IsPlanted ρ W ∅ ∅ T)
-    (hG : IsPlanted s (A \ W) (R.erase ρ) (M ∪ q) G) {x : V} (hx : x ∉ W) (hxq : x ∉ q) :
-    children (glue ρ W q T G) x = children G x := by
+private theorem children_glue_update (H : Hang s A R M ρ W q) (hT : IsPlanted ρ W ∅ ∅ T)
+    (hG : IsPlanted s (A \ W) (R.erase ρ) (M ∪ q) G) {x : V} (hx : x ∉ W) :
+    children (glue ρ W q T G) x = children (Function.update G ρ q) x := by
   ext v
   rw [mem_children, mem_children]
   by_cases hvρ : v = ρ
-  · rw [hvρ, glue_root, hG.off ρ fun h' => (mem_sdiff.mp h').2 H.ρ_W]
-    simpa using hxq
+  · rw [hvρ, glue_root, Function.update_self]
+  rw [Function.update_of_ne hvρ]
   by_cases hv : v ∈ W
   · rw [glue_in hv hvρ, hG.off v fun h' => (mem_sdiff.mp h').2 hv]
     simpa using fun h' => hx (hT.sub v h')
   · rw [glue_out H.ρ_W hv]
 
+private theorem children_glue_out (H : Hang s A R M ρ W q) (hT : IsPlanted ρ W ∅ ∅ T)
+    (hG : IsPlanted s (A \ W) (R.erase ρ) (M ∪ q) G) {x : V} (hx : x ∉ W) (hxq : x ∉ q) :
+    children (glue ρ W q T G) x = children G x := by
+  rw [children_glue_update H hT hG hx, children_update, ite_eq_right hxq, erase_eq_of_notMem]
+  exact hG.notMem_children (by simp [H.ρ_W]) x
+
 private theorem card_children_glue (H : Hang s A R M ρ W q) (hT : IsPlanted ρ W ∅ ∅ T)
     (hG : IsPlanted s (A \ W) (R.erase ρ) (M ∪ q) G) {x : V} (hxq : x ∈ q) :
     #(children (glue ρ W q T G) x) = 2 := by
-  have hρ : ρ ∉ children G x := by
-    rw [mem_children, hG.off ρ fun h' => (mem_sdiff.mp h').2 H.ρ_W]
-    exact notMem_empty x
-  have : children (glue ρ W q T G) x = insert ρ (children G x) := by
-    ext v
-    rw [mem_children, mem_insert, mem_children]
-    by_cases hvρ : v = ρ
-    · rw [hvρ, glue_root]
-      simpa using hxq
-    by_cases hv : v ∈ W
-    · rw [glue_in hv hvρ, hG.off v fun h' => (mem_sdiff.mp h').2 hv]
-      simpa [hvρ] using fun h' => H.q_W x hxq (hT.sub v h')
-    · rw [glue_out H.ρ_W hv]
-      simp [hvρ]
-  rw [this, card_insert_of_notMem hρ, hG.child_M x (mem_union_right M hxq)]
+  rw [children_glue_update H hT hG (H.q_W x hxq), children_update, ite_eq_left hxq,
+    card_insert_of_notMem, hG.child_M x (mem_union_right M hxq)]
+  exact hG.notMem_children (by simp [H.ρ_W]) x
 
 private theorem isPlanted_glue (H : Hang s A R M ρ W q) (hT : IsPlanted ρ W ∅ ∅ T)
     (hG : IsPlanted s (A \ W) (R.erase ρ) (M ∪ q) G) : IsPlanted s A R M (glue ρ W q T G) := by
@@ -953,12 +903,8 @@ private theorem parents_lower (h : IsPlanted s A R M G) (hρ : ρ ∈ lowest R M
   obtain ⟨hρR, hs⟩ := mem_lowest.mp hρ
   rcases Relation.ReflTransGen.cases_tail hv with h' | ⟨c, hc, hcv⟩
   · exact absurd h' hvρ
-  · have h1 := h.one v (h.mem_right hcv) (h.ne_top hcv) fun h' => hvρ ((hs v hv).1 h')
-    obtain ⟨p, hp⟩ := card_eq_one.mp h1
-    intro x hx
-    simp only [hp, mem_singleton] at hx hcv
-    rw [hx, ← hcv, mem_lower]
-    exact hc
+  · rw [h.parents_eq_singleton hcv (fun h' => hvρ ((hs v hv).1 h')), singleton_subset_iff]
+    exact mem_lower.mpr hc
 
 private theorem hang_lower (ok : Admissible s A R M) (h : IsPlanted s A R M G)
     (hρ : ρ ∈ lowest R M G) : Hang s A R M ρ (lower G ρ) (G ρ) := by
@@ -1022,12 +968,10 @@ private theorem isPlanted_below (ok : Admissible s A R M) (h : IsPlanted s A R M
   · intro v hv hvρ _
     rw [below_eq hv hvρ]
     exact h.one v (H.W_A hv) (fun h' => H.s_W (h' ▸ hv)) fun h' => hvρ (H.W_R v hv h')
-  · obtain ⟨rk, hrk⟩ := h.rank
-    refine ⟨rk, fun v x hx => ?_⟩
-    unfold below at hx
-    split_ifs at hx
-    · exact hrk v x hx
-    · exact absurd hx (notMem_empty x)
+  · apply h.rank_of_sub
+    intro v
+    unfold below
+    split <;> simp
   · rw [hk H.ρ_W]
     exact h.child_R ρ H.ρ_R
   · exact fun v hv => absurd hv (notMem_empty v)
@@ -1079,12 +1023,10 @@ private theorem isPlanted_above (ok : Admissible s A R M) (h : IsPlanted s A R M
     obtain ⟨hvA, hvW⟩ := mem_sdiff.mp hv
     rw [above_eq hvW]
     exact h.one v hvA hvs fun h' => hvR (mem_erase.mpr ⟨fun h'' => hvW (h'' ▸ H.ρ_W), h'⟩)
-  · obtain ⟨rk, hrk⟩ := h.rank
-    refine ⟨rk, fun v x hx => ?_⟩
-    unfold above at hx
-    split_ifs at hx
-    · exact absurd hx (notMem_empty x)
-    · exact hrk v x hx
+  · apply h.rank_of_sub
+    intro v
+    unfold above
+    split <;> simp
   · rw [hk' H.s_W H.q_s]
     exact h.child_s
   · intro v hv
@@ -1093,12 +1035,8 @@ private theorem isPlanted_above (ok : Admissible s A R M) (h : IsPlanted s A R M
     exact h.child_R v hvR
   · intro v hv
     by_cases hvq : v ∈ G ρ
-    · have hρv : ρ ∈ children G v := mem_children.mpr hvq
-      rw [hk (H.q_W v hvq), card_erase_of_mem hρv]
-      rcases h.child v (H.q_A hvq) (fun h' => H.q_s (h' ▸ hvq)) (H.q_R v hvq) (H.q_M v hvq) with
-        h' | h'
-      · exact absurd (card_eq_zero.mp h' ▸ hρv) (notMem_empty _)
-      · rw [h']
+    · rw [hk (H.q_W v hvq)]
+      exact h.card_erase_child hvq (fun h' => H.q_s (h' ▸ hvq)) (H.q_R v hvq) (H.q_M v hvq)
     · have hvM := (mem_union.mp hv).resolve_right hvq
       rw [hk' (fun h' => H.W_M v h' hvM) hvq]
       exact h.child_M v hvM
@@ -1344,13 +1282,8 @@ private theorem card_planted_pair {s c : V} (hc : c ≠ s) : #(planted s {s, c} 
     by_cases hv : v = c
     · subst hv
       obtain ⟨p, hp⟩ := h.nonempty (v := v) (by simp) hc
-      have h1 := h.one v (by simp) hc (notMem_empty v)
-      have h2 := h.ne hp
-      have h3 := h.mem_left hp
-      have h4 : p = s := by simpa [h2] using h3
-      obtain ⟨x, hx⟩ := card_eq_one.mp h1
-      rw [hx, mem_singleton] at hp
-      simp [hx, ← hp, h4]
+      have hps : p = s := by simpa [h.ne hp] using h.mem_left hp
+      rw [h.parents_eq_singleton hp (notMem_empty v), hps, ite_eq_left rfl]
     · by_cases hvs : v = s
       · subst hvs
         simp [h.top, hv]
@@ -2017,10 +1950,7 @@ private theorem exists_plant {R : Finset W} {F : Option W → Finset (Option W)}
   have hrR : r ∉ R := by simpa using h.child_notMem h.child_s hcF
   have hroot : ∀ v, none ∈ F (some v) ↔ v = r := fun v => by
     rw [← mem_children, hc, mem_singleton, Option.some_inj]
-  have hFr : F (some r) = {none} := by
-    obtain ⟨p, hp⟩ := card_eq_one.mp (h.one (some r) (mem_univ _) (by simp) (by simpa using hrR))
-    rw [hp, mem_singleton] at hcF
-    rw [hp, hcF]
+  have hFr := h.parents_eq_singleton hcF (by simpa using hrR)
   let G : Digraph W := ⟨fun u v => some u ∈ F (some v)⟩
   have hplant : plant G r = F := by
     funext v
