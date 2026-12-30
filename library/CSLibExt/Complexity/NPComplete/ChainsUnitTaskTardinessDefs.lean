@@ -16,10 +16,11 @@ public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardine
 /-!
 # SINGLE-MACHINE TOTAL TARDINESS with chains and unit processing times: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.ChainsUnitTaskTardinessWanted` use, moved here from that module so
-that their proofs can import them from `CSLibExt`. `ChainsUnitParallelBatchingTotalTardinessDefs`
-and `TwoProcessorUnitChainsTotalTardinessDefs` build on them.
+The definitions that the statements of
+`CSLibExt.Complexity.NPComplete.ChainsUnitTaskTardinessMemNP` and
+`CSLibExt.Complexity.NPComplete.ChainsUnitTaskTardinessHardness` use.
+`ChainsUnitParallelBatchingTotalTardinessDefs` and `TwoProcessorUnitChainsTotalTardinessDefs` build
+on them.
 
 INSTANCE: jobs `J₁, …, Jₙ` to be processed on a single machine that executes at most one job at
 a time, each requiring one unit of processing time (`pⱼ = 1`) and having a due date `dⱼ`; a
