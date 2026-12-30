@@ -411,6 +411,25 @@ end MutationLaw
 end WantedExt.Biology.CompetitionInducedDormancyBranchingWanted
 
 namespace WantedExt.Biology.CompetitionInducedDormancyBranchingWanted
+
+-- A feasible vector is selected if it is the only one at or below its potential.
+private lemma equilibrium_eq_of_le {b a q : ℝ} {s : List ℝ} {v : Fin s.length → ℝ}
+    (hv : ∀ i, 0 ≤ v i) (heq : ∀ n, (∀ i, 0 ≤ n i) →
+      equilibriumPotential b a q s n ≤ equilibriumPotential b a q s v → n = v) :
+    equilibrium b a q s = v := by
+  let E := equilibriumPotential b a q s
+  have hmin : IsMinOn E {n | ∀ i, 0 ≤ n i} v := isMinOn_iff.mpr fun n hn =>
+    le_of_not_gt fun h => h.ne (congrArg E (heq n hn h.le))
+  have hex : ∃ n, (∀ i, 0 ≤ n i) ∧ IsMinOn E {n | ∀ i, 0 ≤ n i} n := ⟨v, hv, hmin⟩
+  rw [equilibrium, dite_eq_left hex]
+  exact heq _ hex.choose_spec.1 (isMinOn_iff.mp hex.choose_spec.2 v hv)
+
+private lemma settledTraits_of_nodup {s : List ℝ} (hs : s.Nodup) (b a q : ℝ) :
+    settledTraits b a q s = ((List.ofFn fun i : Fin s.length =>
+      (s.get i, equilibrium b a q s i)).filter (fun p => 0 < p.2)).map Prod.fst := by
+  unfold settledTraits
+  rw [hs.dedup]
+
 namespace TwoTraitEquilibrium
 
 private theorem mono_potential (b a q x : ℝ) (n : Fin [x].length → ℝ) :
@@ -424,21 +443,15 @@ private theorem equilibrium_singleton (b a q x : ℝ) :
   let N := activeMonomorphic b q x
   have hN : 0 ≤ N := (div_pos (Real.exp_pos _) (Real.exp_pos _)).le
   let v : Fin [x].length → ℝ := fun _ => N
-  have hv : IsMinOn (equilibriumPotential b a q [x]) {n | ∀ i, 0 ≤ n i} v := by
-    apply isMinOn_iff.mpr
-    intro n _
-    simp only [mono_potential, v]
-    change N ^ 2 / 2 - N * N ≤ n 0 ^ 2 / 2 - N * n 0
-    nlinarith only [sq_nonneg (n 0 - N)]
-  have hex : ∃ n : Fin [x].length → ℝ, (∀ i, 0 ≤ n i) ∧
-      IsMinOn (equilibriumPotential b a q [x]) {n | ∀ i, 0 ≤ n i} n := ⟨v, fun _ => hN, hv⟩
-  unfold equilibrium
-  rw [dite_eq_left hex]
-  have hmin := isMinOn_iff.mp hex.choose_spec.2 v (fun _ => hN)
-  simp only [mono_potential, v] at hmin
-  change hex.choose 0 ^ 2 / 2 - N * hex.choose 0 ≤ N ^ 2 / 2 - N * N at hmin
-  change hex.choose 0 = N
-  nlinarith only [hmin, sq_nonneg (hex.choose 0 - N)]
+  suffices equilibrium b a q [x] = v from congrFun this 0
+  apply equilibrium_eq_of_le (fun _ => hN)
+  intro n _ hmin
+  simp only [mono_potential] at hmin
+  change n 0 ^ 2 / 2 - N * n 0 ≤ N ^ 2 / 2 - N * N at hmin
+  funext i
+  rw [Subsingleton.elim (α := Fin 1) i 0]
+  change n 0 = N
+  nlinarith only [hmin, sq_nonneg (n 0 - N)]
 
 private theorem pair_potential (b a q x y : ℝ) (n : Fin [x, y].length → ℝ) :
     equilibriumPotential b a q [x, y] n =
@@ -464,25 +477,17 @@ private theorem pair_eq_of_balance (b a q x y : ℝ) (v : Fin [x, y].length → 
       ((n 0 - v 0) + r * (n 1 - v 1)) ^ 2 + (1 - r ^ 2) * (n 1 - v 1) ^ 2 := by
     simp only [E, pair_potential, hx, hy, r]
     ring
-  have hmin : IsMinOn E {n | ∀ i, 0 ≤ n i} v := by
-    apply isMinOn_iff.mpr
-    intro n _
-    linarith only [hgap n, sq_nonneg ((n 0 - v 0) + r * (n 1 - v 1)),
+  apply equilibrium_eq_of_le hv
+  intro n _ hlt
+  have hU := hgap n
+  have hz : (1 - r ^ 2) * (n 1 - v 1) ^ 2 = 0 := by
+    linarith only [hU, hlt, sq_nonneg ((n 0 - v 0) + r * (n 1 - v 1)),
       mul_nonneg hdet.le (sq_nonneg (n 1 - v 1))]
-  have hex : ∃ n : Fin [x, y].length → ℝ, (∀ i, 0 ≤ n i) ∧ IsMinOn E {n | ∀ i, 0 ≤ n i} n :=
-    ⟨v, hv, hmin⟩
-  unfold equilibrium
-  rw [dite_eq_left hex]
-  have hlt := isMinOn_iff.mp hex.choose_spec.2 v hv
-  have hU := hgap hex.choose
-  have hz : (1 - r ^ 2) * (hex.choose 1 - v 1) ^ 2 = 0 := by
-    linarith only [hU, hlt, sq_nonneg ((hex.choose 0 - v 0) + r * (hex.choose 1 - v 1)),
-      mul_nonneg hdet.le (sq_nonneg (hex.choose 1 - v 1))]
-  have h1 : hex.choose 1 - v 1 = 0 := pow_eq_zero_iff (by decide : 2 ≠ 0) |>.mp
+  have h1 : n 1 - v 1 = 0 := pow_eq_zero_iff (by decide : 2 ≠ 0) |>.mp
     ((mul_eq_zero.mp hz).resolve_left hdet.ne')
   rw [h1] at hU
   simp only [mul_zero, add_zero, zero_pow (by decide : 2 ≠ 0)] at hU
-  have h0 : hex.choose 0 = v 0 := by nlinarith only [hU, hlt, sq_nonneg (hex.choose 0 - v 0)]
+  have h0 : n 0 = v 0 := by nlinarith only [hU, hlt, sq_nonneg (n 0 - v 0)]
   funext i
   fin_cases i
   · exact h0
@@ -542,13 +547,7 @@ private theorem settled_pair_of_mutual {b a q x y : ℝ} (ha : 0 < a) (hxy : x �
   classical
   have hd : [x, y].Nodup := by simp [hxy]
   have hp := pair_positive_of_mutual ha hxy hi hj
-  let F (t : List ℝ) := ((List.ofFn fun i : Fin t.length =>
-    (t.get i, equilibrium b a q t i)).filter (fun z => 0 < z.2)).map Prod.fst
-  change F [x, y].dedup = [x, y]
-  rw [hd.dedup]
-  change (((List.ofFn (n := 2) fun i => (([x, y] : List ℝ).get i, equilibrium b a q [x,
-      y] i)).filter
-    (fun z => decide (0 < z.2))).map Prod.fst) = _
+  rw [settledTraits_of_nodup hd]
   simp [List.ofFn_succ, hp]
 
 end TwoTraitEquilibrium
@@ -627,18 +626,10 @@ private theorem equilibrium_of_balance {b a q : ℝ} {s : List ℝ} (ha : 0 < a)
         2 * ∑ i, d i * R i := Matrix.quadratic_increment_of_symmetric A N v d hA
     rw [show v + d = n by dsimp [d]; abel] at he
     linarith only [he, hg, hgradient]
-  have hmin : IsMinOn E {n | ∀ i, 0 ≤ n i} v := by
-    apply isMinOn_iff.mpr
-    intro n hn
-    rcases eq_or_ne n v with h | h
-    · exact h ▸ le_rfl
-    · exact (hstrict n hn h).le
-  have hex : ∃ n : Fin s.length → ℝ, (∀ i, 0 ≤ n i) ∧ IsMinOn E {n | ∀ i, 0 ≤ n i} n :=
-    ⟨v, hv, hmin⟩
-  unfold equilibrium
-  rw [dite_eq_left hex]
-  by_contra h
-  exact (hstrict hex.choose hex.choose_spec.1 h).not_ge (isMinOn_iff.mp hex.choose_spec.2 v hv)
+  apply equilibrium_eq_of_le hv
+  intro n hn hle
+  by_contra hne
+  exact (hstrict n hn hne).not_ge hle
 
 end WantedExt.Biology.CompetitionInducedDormancyBranchingWanted.Optimality
 
@@ -887,14 +878,7 @@ private theorem settled_triple {b a q : ℝ} (ha : 0 < a) (hbr : 0 < 1 / a ^ 2 -
       · exact mul_eq_zero_of_right _ h0
       · exact zero_mul _
       · exact mul_eq_zero_of_right _ h2
-  let F (t : List ℝ) := ((List.ofFn fun i : Fin t.length =>
-    (t.get i, equilibrium b a q t i)).filter (fun p => 0 < p.2)).map Prod.fst
-  change F [x, y, z].dedup = _
-  rw [hd.dedup]
-  change (((List.ofFn (n := 3) fun i => (([x, y, z] : List ℝ).get i, equilibrium b a q [x, y,
-      z] i)).filter
-    (fun p => decide (0 < p.2))).map Prod.fst) = _
-  rw [he]
+  rw [settledTraits_of_nodup hd, he]
   simp [List.ofFn_succ, w, v, hp]
 
 -- If the old resident cannot invade the mutant's monomorphic equilibrium, settling the pair
@@ -940,15 +924,19 @@ private theorem replaces {b a q x y : ℝ} (ha : 0 < a) (hxy : x ≠ y) (hrev : 
       fin_cases i
       · exact zero_mul _
       · exact mul_eq_zero_of_right _ h1
-  let F (t : List ℝ) := ((List.ofFn fun i : Fin t.length =>
-    (t.get i, equilibrium b a q t i)).filter (fun p => 0 < p.2)).map Prod.fst
-  change F [x, y].dedup = _
-  rw [hd.dedup]
-  change (((List.ofFn (n := 2) fun i => (([x, y] : List ℝ).get i, equilibrium b a q [x,
-      y] i)).filter
-    (fun p => decide (0 < p.2))).map Prod.fst) = _
-  rw [he]
+  rw [settledTraits_of_nodup hd, he]
   simp [List.ofFn_succ, w, hN]
+
+private lemma ne_of_invades {b a q x y : ℝ} (hi : 0 < invasionFitness b a q x y) : x ≠ y := by
+  rintro rfl
+  exact hi.ne' ((Fitness.singular b a q).diag x)
+
+private lemma settled_pair_of_invades {b a q x y : ℝ} (ha : 0 < a)
+    (hi : 0 < invasionFitness b a q x y) :
+    settledTraits b a q [x, y] = if 0 < invasionFitness b a q y x then [x, y] else [y] := by
+  split_ifs with hr
+  · exact TwoTraitEquilibrium.settled_pair_of_mutual ha (ne_of_invades hi) hi hr
+  · exact replaces ha (ne_of_invades hi) (le_of_not_gt hr)
 
 end WantedExt.Biology.CompetitionInducedDormancyBranchingWanted.EcologicalSettlement
 
@@ -1019,17 +1007,8 @@ private theorem dimorphic_mass_formula {b a q m : ℝ} (ha : 0 < a) (hm : 0 < m)
     apply Measure.bind_congr_right
     filter_upwards with h
     by_cases hf : 0 < invasionFitness b a q x (y h)
-    · have hne : x ≠ y h := by
-        intro he
-        have hzero := (Fitness.singular b a q).diag x
-        exact hf.ne' (he ▸ hzero : invasionFitness b a q x (y h) = 0)
-      have he : settledTraits b a q [x, y h] = s h := by
-        dsimp only [s]
-        split_ifs with hr
-        · exact TwoTraitEquilibrium.settled_pair_of_mutual ha hne hf hr
-        · exact EcologicalSettlement.replaces ha hne (le_of_not_gt hr)
-      change _ • Measure.dirac (settledTraits b a q [x, y h]) + _ = K h
-      rw [he]
+    · change _ • Measure.dirac (settledTraits b a q [x, y h]) + _ = K h
+      rw [EcologicalSettlement.settled_pair_of_invades ha hf]
     · have hz : u h = 0 := max_eq_left ((min_le_right _ _).trans
         (div_nonpos_of_nonpos_of_nonneg (le_of_not_gt hf) (Real.exp_pos _).le))
       change ENNReal.ofReal (u h) • _ + ENNReal.ofReal (1 - u h) • Measure.dirac [x] =
@@ -1149,8 +1128,7 @@ theorem uniform_core_coexistence {b a q m ε : ℝ} {ρ : NNReal} (ha : 0 < a) (
     · have hback : ε ^ 2 ≤ (x - (x + ε * h)) ^ 2 := by simpa using hd
       have hsg : (x + ε * h) * (x - (x + ε * h)) ≤ 0 := by simpa using hr
       have hrat := inward_acceptance hst.le hbr hback hsg
-      have hb : 0 < birth b x := Real.exp_pos _
-      simpa using (lt_div_iff₀ hb).mp (hr0.trans_le hrat)
+      exact (div_pos_iff_of_pos_right (Real.exp_pos _)).mp (hr0.trans_le hrat)
     · apply inward_acceptance hst.le hbr
       · simpa using hd
       · simpa using hf
@@ -2144,29 +2122,21 @@ private theorem perm_settled {b a q : ℝ} (ha : 0 < a) (hst : q ≤ 1 / b ^ 2) 
   have hr : range s.get = range t.get := by
     ext y
     simpa only [mem_range, ← List.mem_iff_get] using (hp.mem_iff (a := y))
-  let C : range s.get ≃ range t.get := ⟨fun y => ⟨y.1, hr ▸ y.2⟩, fun y => ⟨y.1, hr.symm ▸ y.2⟩,
-    fun _ => rfl, fun _ => rfl⟩
+  let C := Set.equivOfEq hr
   let e := ((Equiv.ofInjective s.get hsi).trans C).trans (Equiv.ofInjective t.get hti).symm
-  have htrait (i : Fin s.length) : t.get (e i) = s.get i := by
-    have he := (Equiv.ofInjective t.get hti).apply_symm_apply (C (Equiv.ofInjective s.get hsi i))
-    exact congrArg Subtype.val he
+  have htrait (i : Fin s.length) : t.get (e i) = s.get i :=
+    Equiv.apply_ofInjective_symm hti (C (Equiv.ofInjective s.get hsi i))
   have hw := select_reindex e ha hst hti
   rw [show t.get ∘ e = s.get from funext htrait, ← select_list, ← select_list] at hw
   let f (i : Fin s.length) := (s.get i, equilibrium b a q s i)
   let g (i : Fin t.length) := (t.get i, equilibrium b a q t i)
-  have hpair (i) : f i = g (e i) := Prod.ext (htrait i).symm (congrFun hw i)
-  have hperm : (List.ofFn f).Perm (List.ofFn g) := by
-    refine (List.perm_ext_iff_of_nodup ?_ ?_).mpr ?_
-    · exact List.nodup_ofFn.mpr (fun _ _ h => hsi (congrArg Prod.fst h))
-    · exact List.nodup_ofFn.mpr (fun _ _ h => hti (congrArg Prod.fst h))
-    · intro v
-      simp only [List.mem_ofFn]
-      exact ⟨fun ⟨i, h⟩ => ⟨e i, (hpair i).symm.trans h⟩, fun ⟨j, h⟩ =>
-        ⟨e.symm j, (hpair _).trans (by simpa using h)⟩⟩
-  let F (l : List ℝ) := ((List.ofFn fun i : Fin l.length => (l.get i, equilibrium b a q l i)).filter
-    (fun p => 0 < p.2)).map Prod.fst
-  change (F s.dedup).Perm (F t.dedup)
-  rw [hs.dedup, ht.dedup]
+  have hpair : f = g ∘ e := funext fun i => Prod.ext (htrait i).symm (congrFun hw i)
+  have reindex {k l : ℕ} (h : k = l) (σ : Fin k ≃ Fin l) (u : Fin l → ℝ × ℝ) :
+      (List.ofFn (u ∘ σ)).Perm (List.ofFn u) := by
+    subst l
+    exact Equiv.Perm.ofFn_comp_perm σ u
+  have hperm : (List.ofFn f).Perm (List.ofFn g) := hpair.symm ▸ reindex hp.length_eq e g
+  rw [settledTraits_of_nodup hs, settledTraits_of_nodup ht]
   exact (hperm.filter _).map _
 
 end WantedExt.Biology.CompetitionInducedDormancyBranchingWanted.EquilibriumPermutation
@@ -2485,13 +2455,11 @@ private theorem mono_safe {b a q m ε η x : ℝ} {ρ : NNReal} (ha : 0 < a) (hs
   let y := x + ε * h
   intro hf
   rw [one_ratio] at hf
-  have hbirth : 0 < birth b y := Real.exp_pos _
-  have hi : 0 < invasionFitness b a q x y := by simpa using (lt_div_iff₀ hbirth).mp hf
-  have hne : x ≠ y := by intro he; exact hi.ne' (he ▸ (Fitness.singular b a q).diag x)
+  have hi : 0 < invasionFitness b a q x y := (div_pos_iff_of_pos_right (Real.exp_pos _)).mp hf
   change monoOK b a q η ε x (settledTraits b a q [x, y])
-  by_cases hr : 0 < invasionFitness b a q y x
-  · rw [settled_pair_of_mutual ha hne hi hr]
-    have hlen : |y - x| ≤ 4 * ε := by
+  rw [settled_pair_of_invades ha hi]
+  split_ifs with hr
+  · have hlen : |y - x| ≤ 4 * ε := by
       dsimp [y]; rw [add_sub_cancel_left, abs_mul, abs_of_nonneg hε, mul_comm 4 ε]; gcongr
     have hnear : |x| < η / 4 := by
       by_contra! hfar
@@ -2500,8 +2468,7 @@ private theorem mono_safe {b a q m ε η x : ℝ} {ρ : NNReal} (ha : 0 < a) (hs
         (mul_le_mul_of_nonneg_left hfar (by linarith only [hst] : 0 ≤ 2 * (1 / b ^ 2 - q))))
       exact hr.not_ge (short_step hst hbr hc hi).2
     exact Or.inr ⟨⟨rfl, hi, hr⟩, hnear, min_le_left _ _, le_max_left _ _, by rwa [width_pair]⟩
-  · rw [replaces ha hne (not_lt.mp hr)]
-    exact Or.inl ⟨rfl, (inward_of_exclusion ha hst hne (not_lt.mp hr)).le⟩
+  · exact Or.inl ⟨rfl, (inward_of_exclusion ha hst (ne_of_invades hi) (not_lt.mp hr)).le⟩
 
 private theorem desc_geom {x ε h : ℝ} (hp : 0 < ε) (hx : ε / 2 < |x|) (hh : h ∈ jumpWindow (decide
     (x < 0))) :
@@ -2563,14 +2530,13 @@ private theorem mono_progress {b a q m ε : ℝ} {ρ : NNReal} (ha : 0 < a) (hst
     let y := x + ε * h
     have hr : c ≤ invasionFitness b a q x y / birth b y := inward_acceptance hst.le hbr hmag hsg
     refine ⟨(one_ratio b a q x y) ▸ hr, ?_⟩
-    have hf : 0 < invasionFitness b a q x y := by
-      have hbirth : 0 < birth b y := Real.exp_pos _
-      simpa using (lt_div_iff₀ hbirth).mp (hc.trans_le hr)
-    have hne : x ≠ y := by intro he; exact hf.ne' (he ▸ (Fitness.singular b a q).diag x)
+    have hf : 0 < invasionFitness b a q x y :=
+      (div_pos_iff_of_pos_right (Real.exp_pos _)).mp (hc.trans_le hr)
     change monoAdv ε x (settledTraits b a q [x, y])
-    by_cases hrev : 0 < invasionFitness b a q y x
-    · rw [settled_pair_of_mutual ha hne hf hrev]; exact Or.inl rfl
-    · rw [replaces ha hne (le_of_not_gt hrev)]; exact Or.inr ⟨rfl, hdec⟩
+    rw [settled_pair_of_invades ha hf]
+    split_ifs
+    · exact Or.inl rfl
+    · exact Or.inr ⟨rfl, hdec⟩
 
 end WantedExt.Biology.CompetitionInducedDormancyBranchingWanted.MonomorphicPhase
 
@@ -2644,7 +2610,7 @@ private theorem dimorphic_step {b a q m : ℝ} {ρ : NNReal} (ha : 0 < a) (hst :
   obtain ⟨_, h1, h2⟩ := hp
   change 0 < invasionFitness b a q x z at h1
   change 0 < invasionFitness b a q z x at h2
-  have hne : x ≠ z := by intro h; subst z; exact h1.ne' ((Fitness.singular b a q).diag x)
+  have hne := EcologicalSettlement.ne_of_invades h1
   let l := min x z
   let r := max x z
   have hlr : l < r := by rcases lt_or_gt_of_ne hne with h | h <;> simp [l, r, h.le, h]
