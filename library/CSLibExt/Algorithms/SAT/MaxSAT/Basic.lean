@@ -15,7 +15,6 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
@@ -60,357 +59,64 @@ noncomputable instance {n : ℕ} (x : Fin n → Bool) (c : Finset (Lit n)) :
     Decidable (clauseSat x c) :=
   Classical.propDecidable _
 
-private lemma card_univ_fun_bool (n : ℕ) :
-    Fintype.card (Fin n → Bool) = 2 ^ n := by
-  rw [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
-
-private lemma double_count {n : ℕ} {ι : Type*} (s : Finset ι)
-    (F : ι → Finset (Lit n)) :
-    (∑ x ∈ (Finset.univ : Finset (Fin n → Bool)),
-      ((s.filter (fun i => clauseSat x (F i))).card : ℝ)) =
-    ∑ i ∈ s, ((((Finset.univ : Finset (Fin n → Bool)).filter
-      (fun x => clauseSat x (F i))).card : ℝ)) := by
-  have h1 : ∀ x : Fin n → Bool,
-      ((s.filter (fun i => clauseSat x (F i))).card : ℝ) =
-      ∑ i ∈ s, (if clauseSat x (F i) then (1 : ℝ) else 0) := by
-    intro x
-    rw [Finset.card_filter]
-    push_cast
-    rfl
-  have h2 : ∀ i : ι,
-      ((((Finset.univ : Finset (Fin n → Bool)).filter
-        (fun x => clauseSat x (F i))).card : ℝ)) =
-      ∑ x ∈ (Finset.univ : Finset (Fin n → Bool)),
-        (if clauseSat x (F i) then (1 : ℝ) else 0) := by
-    intro i
-    rw [Finset.card_filter]
-    push_cast
-    rfl
-  simp only [h1, h2]
-  exact Finset.sum_comm
-
-private lemma bool_ne_iff {a b : Bool} (h : a ≠ b) : a = !b := by
-  cases a <;> cases b <;> simp_all
-
-private lemma bool_eq_of_ne_not {a b : Bool} (h : ¬ (a = !b)) : a = b := by
-  cases a <;> cases b <;> simp_all
-
-private lemma bool_not_eq_not_self {b : Bool} (h : b = !b) : False := by
-  cases b <;> simp_all
-
-private lemma sat_ge_half_per_clause {n : ℕ} {c : Finset (Lit n)}
-    (hc : c.Nonempty) :
-    (1 / 2 : ℝ) * (2 : ℝ) ^ n ≤
-      ((((Finset.univ : Finset (Fin n → Bool)).filter
-        (fun x => clauseSat x c)).card : ℝ)) := by
-  obtain ⟨l0, hl0⟩ := hc
-  let flip : (Fin n → Bool) → (Fin n → Bool) :=
-    fun x => Function.update x l0.1 (!x l0.1)
-  have hflip_inv : ∀ x, flip (flip x) = x := by
-    intro x
-    apply funext
-    intro i
-    by_cases hi : i = l0.1
-    · subst hi
-      simp [flip, Function.update_self]
-    · simp [flip, hi]
-  have hflip_inj : Function.Injective flip := by
-    intro x y hxy
-    have h := congrArg flip hxy
-    rw [hflip_inv, hflip_inv] at h
-    exact h
-  have hmaps : Set.MapsTo flip
-      ↑((Finset.univ : Finset (Fin n → Bool)).filter
-        (fun x => ¬ clauseSat x c))
-      ↑((Finset.univ : Finset (Fin n → Bool)).filter
-        (fun x => clauseSat x c)) := by
-    intro x hx
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ,
-      true_and] at hx ⊢
-    have hne : x l0.1 ≠ l0.2 := fun heq => hx ⟨l0, hl0, heq⟩
-    have hxeq : x l0.1 = !l0.2 := bool_ne_iff hne
-    exact ⟨l0, hl0, by simp [flip, Function.update_self, hxeq]⟩
-  have hinj : Set.InjOn flip
-      ↑((Finset.univ : Finset (Fin n → Bool)).filter
-        (fun x => ¬ clauseSat x c)) := by
-    intro x _ y _ hxy
-    exact hflip_inj hxy
-  have hle : (((Finset.univ : Finset (Fin n → Bool)).filter
-      (fun x => ¬ clauseSat x c)).card) ≤
-      (((Finset.univ : Finset (Fin n → Bool)).filter
-      (fun x => clauseSat x c)).card) :=
-    Finset.card_le_card_of_injOn flip hmaps hinj
-  have hcard : (((Finset.univ : Finset (Fin n → Bool)).filter
-      (fun x => clauseSat x c)).card) +
-      (((Finset.univ : Finset (Fin n → Bool)).filter
-      (fun x => ¬ clauseSat x c)).card) =
-      ((Finset.univ : Finset (Fin n → Bool)).card) :=
-    Finset.card_filter_add_card_filter_not _
-  have huniv : (((Finset.univ : Finset (Fin n → Bool)).card : ℕ) : ℝ) =
-      (2 : ℝ) ^ n := by
-    rw [Finset.card_univ, card_univ_fun_bool, Nat.cast_pow, Nat.cast_two]
-  have hcardR : ((((Finset.univ : Finset (Fin n → Bool)).filter
-      (fun x => clauseSat x c)).card : ℕ) : ℝ) +
-      ((((Finset.univ : Finset (Fin n → Bool)).filter
-      (fun x => ¬ clauseSat x c)).card : ℕ) : ℝ) =
-      (2 : ℝ) ^ n := by
-    have h : ((((Finset.univ : Finset (Fin n → Bool)).filter
-        (fun x => clauseSat x c)).card +
-        ((Finset.univ : Finset (Fin n → Bool)).filter
-        (fun x => ¬ clauseSat x c)).card : ℕ) : ℝ) =
-        ((((Finset.univ : Finset (Fin n → Bool)).card : ℕ)) : ℝ) := by
-      exact_mod_cast hcard
-    rw [Nat.cast_add] at h
-    rw [h, huniv]
-  have hleR : ((((Finset.univ : Finset (Fin n → Bool)).filter
-      (fun x => ¬ clauseSat x c)).card : ℕ) : ℝ) ≤
-      ((((Finset.univ : Finset (Fin n → Bool)).filter
-      (fun x => clauseSat x c)).card : ℕ) : ℝ) := by
-    exact_mod_cast hle
-  linarith
-
-private def forced {n : ℕ} (c : Finset (Lit n)) (v : Fin n) : Bool :=
-  decide ((v, false) ∈ c)
-
-private lemma forced_eq {n : ℕ} {c : Finset (Lit n)}
-    (hInj : Set.InjOn (fun l : Lit n => l.1) (↑c : Set (Lit n)))
-    {l : Lit n} (hl : l ∈ c) :
-    forced c l.1 = !l.2 := by
-  obtain ⟨v, p⟩ := l
-  simp only at hl ⊢
-  cases p
-  · simp [forced, hl]
-  · have hne : (v, false) ∉ c := by
-      intro hmem
-      have h1 : (v, true) ∈ (↑c : Set (Lit n)) := Finset.mem_coe.mpr hl
-      have h2 : (v, false) ∈ (↑c : Set (Lit n)) := Finset.mem_coe.mpr hmem
-      have heq := hInj h1 h2 rfl
-      simp at heq
-    simp [forced, hne]
-
-private lemma not_sat_iff {n : ℕ} {x : Fin n → Bool}
-    {c : Finset (Lit n)} :
-    ¬ clauseSat x c ↔ ∀ l ∈ c, x l.1 = !l.2 := by
-  constructor
-  · intro hnsat l hl
-    by_contra hne
-    have hEq : x l.1 = l.2 := bool_eq_of_ne_not hne
-    exact hnsat ⟨l, hl, hEq⟩
-  · intro hall hsat
-    obtain ⟨l, hl, heq⟩ := hsat
-    have hfall := hall l hl
-    rw [heq] at hfall
-    exact bool_not_eq_not_self hfall
-
-private lemma vars_card {n : ℕ} {c : Finset (Lit n)}
-    (hInj : Set.InjOn (fun l : Lit n => l.1) (↑c : Set (Lit n))) :
-    (c.image (fun l : Lit n => l.1)).card = c.card :=
-  Finset.card_image_of_injOn hInj
-
-private lemma card_le_of_injOn {n : ℕ} {c : Finset (Lit n)}
-    (hInj : Set.InjOn (fun l : Lit n => l.1) (↑c : Set (Lit n))) :
-    c.card ≤ n := by
-  have hvars := Finset.card_image_of_injOn (s := c)
-    (f := fun l : Lit n => l.1) hInj
-  have hle : (c.image (fun l : Lit n => l.1)).card ≤
-      ((Finset.univ : Finset (Fin n)).card) :=
-    Finset.card_le_card (Finset.subset_univ _)
-  rw [Finset.card_univ, Fintype.card_fin] at hle
-  omega
-
-private lemma prod_eq_indicator {n : ℕ} (c : Finset (Lit n))
-    (x : Fin n → Bool) :
-    (∏ v : Fin n, (if v ∈ c.image (fun l : Lit n => l.1)
-      then (if x v = forced c v then (1 : ℝ) else 0) else 1)) =
-    (if ∀ v ∈ c.image (fun l : Lit n => l.1), x v = forced c v
-      then (1 : ℝ) else 0) := by
-  by_cases h : ∀ v ∈ c.image (fun l : Lit n => l.1), x v = forced c v
-  · rw [ite_eq_left h]
-    apply Finset.prod_eq_one
-    intro v _
-    by_cases hv : v ∈ c.image (fun l : Lit n => l.1)
-    · simp [hv, h v hv]
-    · simp [hv]
-  · rw [ite_eq_right h]
-    push Not at h
-    obtain ⟨v0, hv0mem, hv0ne⟩ := h
-    apply Finset.prod_eq_zero (Finset.mem_univ v0)
-    simp [hv0mem, hv0ne]
-
-private lemma forall_vars_iff {n : ℕ} {c : Finset (Lit n)}
-    {x : Fin n → Bool}
-    (hInj : Set.InjOn (fun l : Lit n => l.1) (↑c : Set (Lit n))) :
-    ((∀ v ∈ c.image (fun l : Lit n => l.1), x v = forced c v) ↔
-      (∀ l ∈ c, x l.1 = !l.2)) := by
-  constructor
-  · intro hall l hl
-    have hmem : l.1 ∈ c.image (fun l : Lit n => l.1) :=
-      Finset.mem_image.mpr ⟨l, hl, rfl⟩
-    have hx := hall l.1 hmem
-    rw [forced_eq hInj hl] at hx
-    exact hx
-  · intro hall v hv
-    obtain ⟨l, hl, rfl⟩ := Finset.mem_image.mp hv
-    rw [forced_eq hInj hl]
-    exact hall l hl
-
-private lemma prod_eq_falsify {n : ℕ} {c : Finset (Lit n)}
-    {x : Fin n → Bool}
-    (hInj : Set.InjOn (fun l : Lit n => l.1) (↑c : Set (Lit n))) :
-    (∏ v : Fin n, (if v ∈ c.image (fun l : Lit n => l.1)
-      then (if x v = forced c v then (1 : ℝ) else 0) else 1)) =
-    (if ¬ clauseSat x c then (1 : ℝ) else 0) := by
-  have hiff : (∀ v ∈ c.image (fun l : Lit n => l.1),
-      x v = forced c v) ↔ ¬ clauseSat x c :=
-    (forall_vars_iff hInj).trans not_sat_iff.symm
-  rw [prod_eq_indicator]
-  simp only [hiff]
-
-private lemma sum_prod_eq_falsify_card {n : ℕ} {c : Finset (Lit n)}
-    (hInj : Set.InjOn (fun l : Lit n => l.1) (↑c : Set (Lit n))) :
-    (∑ x : Fin n → Bool, ∏ v : Fin n, (if v ∈ c.image
-      (fun l : Lit n => l.1)
-      then (if x v = forced c v then (1 : ℝ) else 0) else 1)) =
-    ((((Finset.univ : Finset (Fin n → Bool)).filter
-      (fun x => ¬ clauseSat x c)).card : ℕ) : ℝ) := by
-  have h1 : ∀ x : Fin n → Bool,
-      (∏ v : Fin n, (if v ∈ c.image (fun l : Lit n => l.1)
-        then (if x v = forced c v then (1 : ℝ) else 0) else 1)) =
-      (if ¬ clauseSat x c then (1 : ℝ) else 0) :=
-    fun x => prod_eq_falsify hInj
-  simp only [h1]
-  have h2 : ((((Finset.univ : Finset (Fin n → Bool)).filter
-      (fun x => ¬ clauseSat x c)).card : ℕ) : ℝ) =
-      ∑ x ∈ (Finset.univ : Finset (Fin n → Bool)),
-        (if ¬ clauseSat x c then (1 : ℝ) else 0) := by
-    rw [Finset.card_filter]
-    push_cast
-    rfl
-  exact h2.symm
-
-private lemma factorize {n : ℕ} (c : Finset (Lit n)) :
-    (∑ x : Fin n → Bool, ∏ v : Fin n, (if v ∈ c.image
-      (fun l : Lit n => l.1)
-      then (if x v = forced c v then (1 : ℝ) else 0) else 1)) =
-    ∏ v : Fin n, ∑ b : Bool, (if v ∈ c.image (fun l : Lit n => l.1)
-      then (if b = forced c v then (1 : ℝ) else 0) else 1) :=
-  (Fintype.prod_sum (fun v : Fin n => fun b : Bool =>
-    (if v ∈ c.image (fun l : Lit n => l.1)
-      then (if b = forced c v then (1 : ℝ) else 0) else 1))).symm
-
-private lemma per_var_sum {n : ℕ} (c : Finset (Lit n)) (v : Fin n) :
-    (∑ b : Bool, (if v ∈ c.image (fun l : Lit n => l.1)
-      then (if b = forced c v then (1 : ℝ) else 0) else 1)) =
-    (if v ∈ c.image (fun l : Lit n => l.1) then (1 : ℝ) else 2) := by
-  by_cases hv : v ∈ c.image (fun l : Lit n => l.1)
-  · simp [hv]
-  · simp [hv]
-
-private lemma prod_vars_eq_pow {n : ℕ} (c : Finset (Lit n))
-    (hInj : Set.InjOn (fun l : Lit n => l.1) (↑c : Set (Lit n))) :
-    (∏ v : Fin n, (if v ∈ c.image (fun l : Lit n => l.1)
-      then (1 : ℝ) else 2)) =
-    (2 : ℝ) ^ (n - c.card) := by
-  have hEq : ∀ v : Fin n, (if v ∈ c.image (fun l : Lit n => l.1)
-      then (1 : ℝ) else 2) =
-      (if v ∉ c.image (fun l : Lit n => l.1) then 2 else 1) := by
+/-- If no two distinct literals of the clause `c` over the variables `Fin n` share a variable,
+then at least a fraction `1 - 1 / 2 ^ |c|` of the `2 ^ n` assignments satisfy `c`. -/
+private lemma sat_card_ge {n : ℕ} {c : Finset (Lit n)}
+    (hInj : Set.InjOn (fun l : Lit n => l.1) (c : Set (Lit n))) :
+    (1 - 1 / 2 ^ c.card : ℝ) * 2 ^ n ≤
+      ((Finset.univ.filter (fun x : Fin n → Bool => clauseSat x c)).card : ℝ) := by
+  classical
+  -- An assignment falsifies `c` exactly when it avoids, at each variable, the values in `c`.
+  have hfalse : Finset.univ.filter (fun x : Fin n → Bool => ¬ clauseSat x c) =
+      Fintype.piFinset (fun v => Finset.univ.filter (fun b => (v, b) ∉ c)) := by
+    ext x
+    simp only [Finset.mem_filter_univ, Fintype.mem_piFinset]
+    exact ⟨fun h v hv => h ⟨_, hv, rfl⟩, fun h ⟨l, hl, hx⟩ => h l.1 (by rwa [hx])⟩
+  have hvar : ∀ v, (Finset.univ.filter (fun b => (v, b) ∉ c)).card *
+      (if v ∈ c.image Prod.fst then 2 else 1) = 2 := by
     intro v
-    by_cases hv : v ∈ c.image (fun l : Lit n => l.1)
-    · simp [hv]
-    · simp [hv]
-  have hP1 : (∏ v : Fin n, (if v ∈ c.image (fun l : Lit n => l.1)
-      then (1 : ℝ) else 2)) =
-      ∏ v : Fin n, (if v ∉ c.image (fun l : Lit n => l.1)
-        then (2 : ℝ) else 1) := by
-    apply Finset.prod_congr rfl
-    intro v _
-    exact hEq v
-  rw [hP1]
-  have hP2 : (∏ v : Fin n, (if v ∉ c.image (fun l : Lit n => l.1)
-      then (2 : ℝ) else 1)) =
-      ∏ _v ∈ (Finset.univ : Finset (Fin n)).filter
-        (fun v => v ∉ c.image (fun l : Lit n => l.1)), (2 : ℝ) := by
-    rw [← Finset.prod_filter]
-  rw [hP2, Finset.prod_const]
-  have hcard : (((Finset.univ : Finset (Fin n)).filter
-      (fun v => v ∉ c.image (fun l : Lit n => l.1))).card) =
-      n - c.card := by
-    have hcomp := Finset.card_filter_add_card_filter_not
-      (s := (Finset.univ : Finset (Fin n)))
-      (fun v => v ∈ c.image (fun l : Lit n => l.1))
-    have hfilter_eq : (Finset.univ : Finset (Fin n)).filter
-        (fun v => v ∈ c.image (fun l : Lit n => l.1)) =
-        c.image (fun l : Lit n => l.1) := by
-      apply Finset.ext
-      intro v
-      simp
-    have hvars := vars_card hInj
-    have huniv : ((Finset.univ : Finset (Fin n)).card) = n := by
-      rw [Finset.card_univ, Fintype.card_fin]
-    rw [hfilter_eq, hvars, huniv] at hcomp
-    omega
-  rw [hcard]
+    have hnot : ¬ ((v, true) ∈ c ∧ (v, false) ∈ c) := fun h => by
+      simpa using hInj h.1 h.2 rfl
+    by_cases h₁ : (v, true) ∈ c <;> by_cases h₂ : (v, false) ∈ c <;>
+      simp_all [Finset.filter_insert, Finset.filter_singleton]
+  have hcount : (Finset.univ.filter (fun x : Fin n → Bool => ¬ clauseSat x c)).card *
+      2 ^ c.card = 2 ^ n := by
+    rw [hfalse, Fintype.card_piFinset, ← Finset.card_image_of_injOn hInj, ← Finset.prod_const,
+      ← Fintype.prod_ite_mem (c.image _), ← Finset.prod_mul_distrib]
+    exact (Finset.prod_congr rfl fun v _ => hvar v).trans (by simp)
+  have htotal := Finset.card_filter_add_card_filter_not (s := Finset.univ)
+    (fun x : Fin n → Bool => clauseSat x c)
+  rw [Finset.card_univ, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin] at htotal
+  have hcount' : (1 / 2 ^ c.card : ℝ) * 2 ^ n =
+      ((Finset.univ.filter (fun x : Fin n → Bool => ¬ clauseSat x c)).card : ℝ) := by
+    rw [one_div_mul_eq_div, div_eq_iff (pow_ne_zero _ two_ne_zero)]
+    exact_mod_cast hcount.symm
+  rw [sub_mul, one_mul, hcount', sub_le_iff_le_add]
+  exact_mod_cast htotal.ge
 
-private lemma falsify_card_real {n : ℕ} {c : Finset (Lit n)}
-    (hInj : Set.InjOn (fun l : Lit n => l.1) (↑c : Set (Lit n))) :
-    ((((Finset.univ : Finset (Fin n → Bool)).filter
-      (fun x => ¬ clauseSat x c)).card : ℕ) : ℝ) =
-    (2 : ℝ) ^ (n - c.card) := by
-  have h1 := sum_prod_eq_falsify_card hInj
-  have h2 := factorize c
-  have h3 : (∏ v : Fin n, ∑ b : Bool, (if v ∈ c.image
-      (fun l : Lit n => l.1)
-      then (if b = forced c v then (1 : ℝ) else 0) else 1)) =
-      ∏ v : Fin n, (if v ∈ c.image (fun l : Lit n => l.1)
-        then (1 : ℝ) else 2) := by
-    apply Finset.prod_congr rfl
-    intro v _
-    exact per_var_sum c v
-  have h4 := prod_vars_eq_pow c hInj
-  rw [← h1, h2, h3, h4]
-
-private lemma sat_ge_seven_eighths_per_clause {n : ℕ} {c : Finset (Lit n)}
-    (hcard3 : c.card = 3)
-    (hInj : Set.InjOn (fun l : Lit n => l.1) (↑c : Set (Lit n))) :
-    (7 / 8 : ℝ) * (2 : ℝ) ^ n ≤
-      ((((Finset.univ : Finset (Fin n → Bool)).filter
-        (fun x => clauseSat x c)).card : ℝ)) := by
-  have hle3 : 3 ≤ n := by
-    have h := card_le_of_injOn hInj
-    omega
-  have hcardNat : (((Finset.univ : Finset (Fin n → Bool)).filter
-      (fun x => clauseSat x c)).card) +
-      (((Finset.univ : Finset (Fin n → Bool)).filter
-      (fun x => ¬ clauseSat x c)).card) =
-      ((Finset.univ : Finset (Fin n → Bool)).card) :=
-    Finset.card_filter_add_card_filter_not _
-  have huniv : ((((Finset.univ : Finset (Fin n → Bool)).card : ℕ)) : ℝ) =
-      (2 : ℝ) ^ n := by
-    rw [Finset.card_univ, card_univ_fun_bool, Nat.cast_pow, Nat.cast_two]
-  have hfalsify := falsify_card_real hInj
-  rw [hcard3] at hfalsify
-  have hcardR : ((((Finset.univ : Finset (Fin n → Bool)).filter
-      (fun x => clauseSat x c)).card : ℕ) : ℝ) +
-      ((((Finset.univ : Finset (Fin n → Bool)).filter
-      (fun x => ¬ clauseSat x c)).card : ℕ) : ℝ) =
-      (2 : ℝ) ^ n := by
-    have h : ((((Finset.univ : Finset (Fin n → Bool)).filter
-        (fun x => clauseSat x c)).card +
-        ((Finset.univ : Finset (Fin n → Bool)).filter
-        (fun x => ¬ clauseSat x c)).card : ℕ) : ℝ) =
-        ((((Finset.univ : Finset (Fin n → Bool)).card : ℕ)) : ℝ) := by
-      exact_mod_cast hcardNat
-    rw [Nat.cast_add] at h
-    rw [h, huniv]
-  have hpow : (2 : ℝ) ^ n = 8 * (2 : ℝ) ^ (n - 3) := by
-    have hn : n - 3 + 3 = n := Nat.sub_add_cancel hle3
-    calc (2 : ℝ) ^ n = (2 : ℝ) ^ (n - 3 + 3) := by rw [hn]
-      _ = (2 : ℝ) ^ (n - 3) * (2 : ℝ) ^ 3 := by rw [pow_add]
-      _ = 8 * (2 : ℝ) ^ (n - 3) := by
-        have h8 : (2 : ℝ) ^ 3 = 8 := by norm_num
-        rw [h8]
-        ring
-  linarith
+/-- Averaging over all assignments: if every clause `F i` with `i ∈ s` contains `k` literals on
+`k` distinct variables, then some assignment satisfies the clauses at no fewer than
+`(1 - 1 / 2 ^ k) * |s|` of the indices. -/
+private lemma exists_assignment_of_subclauses {n k : ℕ} {ι : Type*} (s : Finset ι)
+    (F : ι → Finset (Lit n))
+    (hF : ∀ i ∈ s, ∃ c ⊆ F i, c.card = k ∧
+      Set.InjOn (fun l : Lit n => l.1) (c : Set (Lit n))) :
+    ∃ x : Fin n → Bool, (1 - 1 / 2 ^ k : ℝ) * s.card ≤
+      ((s.filter (fun i => clauseSat x (F i))).card : ℝ) := by
+  have hsum : ∑ _x : Fin n → Bool, (1 - 1 / 2 ^ k : ℝ) * s.card ≤
+      ∑ x : Fin n → Bool, ((s.filter (fun i => clauseSat x (F i))).card : ℝ) := by
+    simp_rw [Finset.card_filter, Nat.cast_sum]
+    rw [Finset.sum_comm]
+    calc ∑ _x : Fin n → Bool, (1 - 1 / 2 ^ k : ℝ) * s.card
+        = ∑ _i ∈ s, (1 - 1 / 2 ^ k : ℝ) * 2 ^ n := by simp; ring
+      _ ≤ _ := Finset.sum_le_sum fun i hi => by
+        obtain ⟨c, hc, rfl, hInj⟩ := hF i hi
+        rw [← Nat.cast_sum, ← Finset.card_filter]
+        refine (sat_card_ge hInj).trans ?_
+        gcongr with x
+        exact fun ⟨l, hl, hx⟩ => ⟨l, hc hl, hx⟩
+  obtain ⟨x, -, hx⟩ := Finset.exists_le_of_sum_le Finset.univ_nonempty hsum
+  exact ⟨x, hx⟩
 
 /-- MAX-E3SAT, counting clause occurrences: for a family `F` of clauses
 indexed by `s`, each with three literals on three distinct variables, some
@@ -424,38 +130,9 @@ theorem max_e3sat_seven_eighths {n : ℕ} {ι : Type*} (s : Finset ι)
     ∃ x : Fin n → Bool,
       (7 / 8 : ℝ) * s.card ≤
         ((s.filter (fun i => clauseSat x (F i))).card : ℝ) := by
-  by_contra hcon
-  push Not at hcon
-  have huniv_ne : (Finset.univ : Finset (Fin n → Bool)).Nonempty :=
-    ⟨fun _ => false, Finset.mem_univ _⟩
-  have hsum_lt : (∑ x ∈ (Finset.univ : Finset (Fin n → Bool)),
-      (((s.filter (fun i => clauseSat x (F i))).card : ℕ) : ℝ)) <
-      ∑ _x ∈ (Finset.univ : Finset (Fin n → Bool)),
-        ((7 / 8 : ℝ) * (s.card : ℝ)) :=
-    Finset.sum_lt_sum_of_nonempty huniv_ne (fun x _ => hcon x)
-  have huniv : ((((Finset.univ : Finset (Fin n → Bool)).card : ℕ)) : ℝ) =
-      (2 : ℝ) ^ n := by
-    rw [Finset.card_univ, card_univ_fun_bool, Nat.cast_pow, Nat.cast_two]
-  have hRHS : (∑ _x ∈ (Finset.univ : Finset (Fin n → Bool)),
-      ((7 / 8 : ℝ) * (s.card : ℝ))) =
-      (s.card : ℝ) * ((7 / 8 : ℝ) * (2 : ℝ) ^ n) := by
-    rw [Finset.sum_const, nsmul_eq_mul, huniv]
-    ring
-  have hper : ∀ i ∈ s, (7 / 8 : ℝ) * (2 : ℝ) ^ n ≤
-      ((((Finset.univ : Finset (Fin n → Bool)).filter
-        (fun x => clauseSat x (F i))).card : ℕ) : ℝ) := by
-    intro i hi
-    obtain ⟨hcard3, hInj⟩ := hF i hi
-    exact sat_ge_seven_eighths_per_clause hcard3 hInj
-  have hle : (∑ i ∈ s, ((7 / 8 : ℝ) * (2 : ℝ) ^ n)) ≤
-      ∑ i ∈ s, ((((Finset.univ : Finset (Fin n → Bool)).filter
-        (fun x => clauseSat x (F i))).card : ℕ) : ℝ) :=
-    Finset.sum_le_sum hper
-  have hLHS_const : (∑ _i ∈ s, ((7 / 8 : ℝ) * (2 : ℝ) ^ n)) =
-      (s.card : ℝ) * ((7 / 8 : ℝ) * (2 : ℝ) ^ n) := by
-    rw [Finset.sum_const, nsmul_eq_mul]
-  have hdc := double_count s F
-  linarith
+  obtain ⟨x, hx⟩ := exists_assignment_of_subclauses s F fun i hi =>
+    ⟨F i, Finset.Subset.refl _, hF i hi⟩
+  exact ⟨x, by norm_num at hx ⊢; exact hx⟩
 
 /-- MAX-SAT, counting clause occurrences: for a family `F` of nonempty
 clauses indexed by `s`, some assignment satisfies the clauses at no fewer than
@@ -466,37 +143,10 @@ theorem max_sat_half {n : ℕ} {ι : Type*} (s : Finset ι)
     ∃ x : Fin n → Bool,
       (1 / 2 : ℝ) * s.card ≤
         ((s.filter (fun i => clauseSat x (F i))).card : ℝ) := by
-  by_contra hcon
-  push Not at hcon
-  have huniv_ne : (Finset.univ : Finset (Fin n → Bool)).Nonempty :=
-    ⟨fun _ => false, Finset.mem_univ _⟩
-  have hsum_lt : (∑ x ∈ (Finset.univ : Finset (Fin n → Bool)),
-      (((s.filter (fun i => clauseSat x (F i))).card : ℕ) : ℝ)) <
-      ∑ _x ∈ (Finset.univ : Finset (Fin n → Bool)),
-        ((1 / 2 : ℝ) * (s.card : ℝ)) :=
-    Finset.sum_lt_sum_of_nonempty huniv_ne (fun x _ => hcon x)
-  have huniv : ((((Finset.univ : Finset (Fin n → Bool)).card : ℕ)) : ℝ) =
-      (2 : ℝ) ^ n := by
-    rw [Finset.card_univ, card_univ_fun_bool, Nat.cast_pow, Nat.cast_two]
-  have hRHS : (∑ _x ∈ (Finset.univ : Finset (Fin n → Bool)),
-      ((1 / 2 : ℝ) * (s.card : ℝ))) =
-      (s.card : ℝ) * ((1 / 2 : ℝ) * (2 : ℝ) ^ n) := by
-    rw [Finset.sum_const, nsmul_eq_mul, huniv]
-    ring
-  have hper : ∀ i ∈ s, (1 / 2 : ℝ) * (2 : ℝ) ^ n ≤
-      ((((Finset.univ : Finset (Fin n → Bool)).filter
-        (fun x => clauseSat x (F i))).card : ℕ) : ℝ) := by
-    intro i hi
-    exact sat_ge_half_per_clause (hF i hi)
-  have hle : (∑ i ∈ s, ((1 / 2 : ℝ) * (2 : ℝ) ^ n)) ≤
-      ∑ i ∈ s, ((((Finset.univ : Finset (Fin n → Bool)).filter
-        (fun x => clauseSat x (F i))).card : ℕ) : ℝ) :=
-    Finset.sum_le_sum hper
-  have hLHS_const : (∑ _i ∈ s, ((1 / 2 : ℝ) * (2 : ℝ) ^ n)) =
-      (s.card : ℝ) * ((1 / 2 : ℝ) * (2 : ℝ) ^ n) := by
-    rw [Finset.sum_const, nsmul_eq_mul]
-  have hdc := double_count s F
-  linarith
+  obtain ⟨x, hx⟩ := exists_assignment_of_subclauses (k := 1) s F fun i hi => by
+    obtain ⟨l, hl⟩ := hF i hi
+    exact ⟨{l}, Finset.singleton_subset_iff.mpr hl, Finset.card_singleton l, by simp⟩
+  exact ⟨x, by norm_num at hx ⊢; exact hx⟩
 
 /-- MAX-E3SAT for a duplicate-free formula, given as a finset `F` of clauses,
 each with three literals on three distinct variables: some assignment
@@ -583,28 +233,28 @@ private lemma toLitFinset_three {n : ℕ} {C : CNFClause} (hlen : C.length = 3)
     exact Prod.ext h heq.2
 
 private lemma exists_var_bound (φ : CNF) :
-    ∃ N : ℕ, ∀ C ∈ φ, ∀ l ∈ C, l.1 < N := by
-  induction φ with
-  | nil => exact ⟨0, by simp⟩
-  | cons C φ ih =>
-    obtain ⟨N, hN⟩ := ih
-    obtain ⟨M, hM⟩ : ∃ M : ℕ, ∀ l ∈ C, l.1 < M := by
-      clear hN
-      induction C with
-      | nil => exact ⟨0, by simp⟩
-      | cons l C ihC =>
-        obtain ⟨M, hM⟩ := ihC
-        refine ⟨M + l.1 + 1, fun l' hl' => ?_⟩
-        rcases List.mem_cons.mp hl' with rfl | hl'
-        · omega
-        · have := hM l' hl'
-          omega
-    refine ⟨N + M, fun C' hC' l hl => ?_⟩
-    rcases List.mem_cons.mp hC' with rfl | hC'
-    · have := hM l hl
-      omega
-    · have := hN C' hC' l hl
-      omega
+    ∃ N : ℕ, ∀ C ∈ φ, ∀ l ∈ C, l.1 < N :=
+  ⟨φ.flatten.toFinset.sup Prod.fst + 1, fun _ hC _ hl => Nat.lt_succ_of_le
+    (Finset.le_sup (f := Prod.fst) (List.mem_toFinset.mpr (List.mem_flatten_of_mem hC hl)))⟩
+
+open Classical in
+/-- Transfer from `Fin N` to `ℕ`: if every variable index in `φ` is below `N` and some assignment
+of `Fin N` satisfies the clauses `toLitFinset N φ[i]` at no fewer than `r` times the number of
+positions `i` of `φ`, then some assignment `ℕ → Bool` satisfies the clauses of `φ` at no fewer
+than `r` times the number of positions. -/
+private lemma exists_satisfies_of_clauseSat {φ : CNF} {N : ℕ} {r : ℝ}
+    (hN : ∀ C ∈ φ, ∀ l ∈ C, l.1 < N)
+    (h : ∃ x : Fin N → Bool, r * (Finset.univ : Finset (Fin φ.length)).card ≤
+      ((Finset.univ.filter
+        (fun i : Fin φ.length => clauseSat x (toLitFinset N φ[i]))).card : ℝ)) :
+    ∃ v : ℕ → Bool, r * φ.length ≤
+      (((Finset.univ : Finset (Fin φ.length)).filter
+        (fun i => CNFClause.Satisfies v φ[i])).card : ℝ) := by
+  obtain ⟨x, hx⟩ := h
+  rw [Finset.card_univ, Fintype.card_fin] at hx
+  refine ⟨extendAssign x, hx.trans ?_⟩
+  gcongr with i
+  exact (clauseSat_toLitFinset_iff x (hN _ (List.getElem_mem _))).mp
 
 open Classical in
 /-- MAX-SAT for CNF formulas: for any `φ : CNF` (a list of clauses of literals over variables
@@ -616,20 +266,8 @@ theorem cnf_max_sat_half (φ : CNF) (hφ : ∀ C ∈ φ, C ≠ []) :
       (((Finset.univ : Finset (Fin φ.length)).filter
         (fun i => CNFClause.Satisfies v φ[i])).card : ℝ) := by
   obtain ⟨N, hN⟩ := exists_var_bound φ
-  obtain ⟨x, hx⟩ := max_sat_half (Finset.univ : Finset (Fin φ.length))
-    (fun i => toLitFinset N φ[i])
-    (fun i _ => toLitFinset_nonempty (hφ _ (List.getElem_mem _))
-      (hN _ (List.getElem_mem _)))
-  refine ⟨extendAssign x, ?_⟩
-  have hfilter : (Finset.univ : Finset (Fin φ.length)).filter
-        (fun i => clauseSat x (toLitFinset N φ[i])) =
-      (Finset.univ : Finset (Fin φ.length)).filter
-        (fun i => CNFClause.Satisfies (extendAssign x) φ[i]) :=
-    Finset.filter_congr (fun i _ =>
-      clauseSat_toLitFinset_iff x (hN _ (List.getElem_mem _)))
-  rw [← hfilter]
-  rw [Finset.card_univ, Fintype.card_fin] at hx
-  exact hx
+  exact exists_satisfies_of_clauseSat hN (max_sat_half _ _ fun i _ =>
+    toLitFinset_nonempty (hφ _ (List.getElem_mem _)) (hN _ (List.getElem_mem _)))
 
 open Classical in
 /-- MAX-E3SAT for CNF formulas: for any `φ : CNF` (a list of clauses of literals over variables
@@ -643,19 +281,8 @@ theorem cnf_max_e3sat_seven_eighths (φ : CNF)
       (((Finset.univ : Finset (Fin φ.length)).filter
         (fun i => CNFClause.Satisfies v φ[i])).card : ℝ) := by
   obtain ⟨N, hN⟩ := exists_var_bound φ
-  obtain ⟨x, hx⟩ := max_e3sat_seven_eighths (Finset.univ : Finset (Fin φ.length))
-    (fun i => toLitFinset N φ[i])
-    (fun i _ => toLitFinset_three (hφ _ (List.getElem_mem _)).1
-      (hφ _ (List.getElem_mem _)).2 (hN _ (List.getElem_mem _)))
-  refine ⟨extendAssign x, ?_⟩
-  have hfilter : (Finset.univ : Finset (Fin φ.length)).filter
-        (fun i => clauseSat x (toLitFinset N φ[i])) =
-      (Finset.univ : Finset (Fin φ.length)).filter
-        (fun i => CNFClause.Satisfies (extendAssign x) φ[i]) :=
-    Finset.filter_congr (fun i _ =>
-      clauseSat_toLitFinset_iff x (hN _ (List.getElem_mem _)))
-  rw [← hfilter]
-  rw [Finset.card_univ, Fintype.card_fin] at hx
-  exact hx
+  exact exists_satisfies_of_clauseSat hN (max_e3sat_seven_eighths _ _ fun i _ =>
+    toLitFinset_three (hφ _ (List.getElem_mem _)).1 (hφ _ (List.getElem_mem _)).2
+      (hN _ (List.getElem_mem _)))
 
 end Cslib.Algorithms.SAT.MaxSAT
