@@ -8,7 +8,9 @@ A nonzero univariate polynomial of degree $d$ has at most $d$ roots; the masks m
 
 ## Depends on
 
-- [Vector oblivious linear evaluation and IT-MACs](vole-correlations-and-it-macs.md)
+- [VOLE correlations](vole-correlations.md)
+- [Sampling VOLE from uniform coins](../sample-eq-map-uniform.md)
+- [Checking an IT-MAC opening](../is-authenticated-iff.md)
 
 ## Proof depends on
 
