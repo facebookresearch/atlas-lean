@@ -26,6 +26,7 @@ $$
 - [Hausdorff space](../../../Topology/general-topology/hausdorff-separation/hausdorff-space.md)
 - [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Haar measure](../../../MeasureTheory/haar-measure/is-haar-measure.md)
+- [Transporting a measure along a function](../../../MeasureTheory/measures/measures-and-countable-additivity/pushforward-measures/transporting-a-measure-along-a-function.md), for invariance under right translations
 - [Regular measure](../../../MeasureTheory/measures/regular-measures/radon-measures/regular.md)
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
@@ -34,24 +35,27 @@ $$
 - [Irreducible representations into $\mathrm{GL}_n(\mathbb{C})$](../groups-with-one-irreducible-representation-in-ea/is-irreducible-rep.md), in coordinates
 - [Linear maps that commute with two actions](../../representations-of-groups/intertwining-maps-of-representations/linear-maps-that-commute-with-two-actions.md)
 - [Character of a representation](../../finite-group-representations/characters-of-representations/representation-character.md)
-- [Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
-- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md), for the complex-valued integral
+- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md), for both the real and the complex integral
 
 ## Proof depends on
 
 - [Unitarisability and complete reducibility for compact groups](unitarisability-and-complete-reducibility.md), for invariant inner products
 - [Every finite-dimensional real or complex inner product space has an orthonormal basis](../../../Analysis/hilbert-spaces/orthonormal-basis-existence-finite-dimensional.md)
 - [Continuity and compact support give integrability](../../../MeasureTheory/integration/bochner-integration-and-integrability/integrability-of-compactly-supported-continuous/continuity-and-compact-support-give-integrabilit.md)
+- [Linear maps on finite-dimensional spaces are continuous](../../../Topology/topological-modules/linear-maps-on-finite-dimensional-spaces-are-continuous.md)
+- [Passing a continuous linear map through a Bochner integral](../../../MeasureTheory/integration/bochner-integration-and-integrability/continuous-linear-maps-commute-with-integration/passing-a-continuous-linear-map-through-a-bochne.md)
+- [Invariance of the Bochner integral under left translation](../../../MeasureTheory/haar-measure/integration-against-invariant-measures/integral-mul-left-eq-self.md)
+- [Intertwining maps as fixed vectors in a space of linear maps](../../representations-of-groups/intertwining-maps-as-fixed-vectors.md)
 - [A nonzero intertwiner between irreducibles is bijective](../../representations-of-groups/schur-s-lemma-for-intertwining-maps/a-nonzero-intertwiner-between-irreducibles-is-bi.md)
 - [Schur's lemma over an algebraically closed field](../../finite-group-representations/schur-s-lemma-and-multiplicities/schur-lemma-algebraically-closed.md), for endomorphisms over the complex group algebra
+- [Trace of a product in either order](../../../LinearAlgebra/linear-maps-and-duality/trace-of-a-linear-map/trace-mul-comm.md)
+- [Integral of a constant](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-const.md)
+- [Diagonal inner products sum to the trace](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/trace-in-an-orthonormal-basis/diagonal-inner-products-sum-to-the-trace.md)
+- [Additivity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
 
-## Expansion
+## Related pages
 
-Supply the integral version of the averaging argument in Lemma 8.16 for irreducibles:
-for a linear map $A\colon V\to W$, show that the entrywise Haar average of
-$\sigma(g)A\rho(g)^{-1}$ intertwines the actions. Establish its vanishing for non-isomorphic
-representations and its value $\operatorname{tr}(A)\,\mathrm{id}_V/\dim V$ for $\sigma=\rho$.
-Carry out the passage from these averages of rank-one maps to the two character integrals.
+- [Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 
 ## Sources
 

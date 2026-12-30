@@ -14,3 +14,4 @@
 - [Invariance of the lower Lebesgue integral under $x \mapsto g - x$](lintegral-sub-left-eq-self.md)
 - [Invariance of the lower Lebesgue integral under $x \mapsto x - g$](lintegral-sub-right-eq-self.md)
 - [Invariance of the Bochner integral under $x \mapsto g - x$](integral-sub-left-eq-self.md)
+- [Invariance of the Bochner integral under left translation](integral-mul-left-eq-self.md)
