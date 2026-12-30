@@ -82,25 +82,17 @@ private theorem bundle_perm_comp (σ : Equiv.Perm ι) (B : γ → ι) (i : ι) :
 
 variable [Fintype ι] [Nonempty ι] [DecidableEq γ]
 
--- An allocation all of whose bundles agent `i` values at least `t` gives `t ≤` her maximin share.
-private theorem le_maximinShare_of_forall_bundle (w : ι → γ → ℝ) (i : ι) (A : γ → ι) {t : ℝ}
-    (h : ∀ j, t ≤ bundleValue w i (bundle A j)) : t ≤ maximinShare w i := by
-  unfold maximinShare
-  refine le_trans ?_ (Finset.le_max' _ _ (Finset.mem_image_of_mem _ (Finset.mem_univ A)))
-  apply Finset.le_min'
-  intro y hy
-  obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp hy
-  exact h j
-
 -- Agents with the same valuation have the same maximin share.
 private theorem maximinShare_eq_of_eq (w : ι → γ → ℝ) {i j : ι} (h : w i = w j) :
     maximinShare w i = maximinShare w j := by
   have hb : ∀ B, bundleValue w i B = bundleValue w j B := fun B => by simp only [bundleValue, h]
   apply le_antisymm
   · obtain ⟨A, hA⟩ := exists_forall_maximinShare_le w i
-    exact le_maximinShare_of_forall_bundle w j A fun k => (hA k).trans_eq (hb _)
+    obtain ⟨k, hk⟩ := exists_le_maximinShare w j A
+    exact ((hA k).trans_eq (hb _)).trans hk
   · obtain ⟨A, hA⟩ := exists_forall_maximinShare_le w j
-    exact le_maximinShare_of_forall_bundle w i A fun k => (hA k).trans_eq (hb _).symm
+    obtain ⟨k, hk⟩ := exists_le_maximinShare w i A
+    exact ((hA k).trans_eq (hb _).symm).trans hk
 
 -- Feige, Sapir and Tauber's Proposition 7: if all agents but `i₀` share one valuation, they take
 -- the bundles of an allocation that gives each of them her maximin share, after `i₀` takes one
@@ -259,10 +251,9 @@ private theorem maximinShare_nineGoodsValuation (i : Fin 3) :
     rw [hs, Fintype.card_fin] at h
     push_cast at h
     linarith
-  · refine le_maximinShare_of_forall_bundle nineGoodsValuation i (nineGoodsPartition i)
-      fun j => ?_
-    rw [bundleValue_nineGoodsValuation, forall_sum_bundle_nineGoodsPartition]
-    norm_num
+  · obtain ⟨j, hj⟩ := exists_le_maximinShare nineGoodsValuation i (nineGoodsPartition i)
+    rw [bundleValue_nineGoodsValuation, forall_sum_bundle_nineGoodsPartition] at hj
+    exact_mod_cast hj
 
 /-! ### Main results -/
 
