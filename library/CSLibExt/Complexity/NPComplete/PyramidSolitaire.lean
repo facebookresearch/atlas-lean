@@ -16,7 +16,7 @@ import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.Karp.MonotoneThreeSat
 import CSLibExt.Computability.Complexity.SatVerifierTM
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 
 /-!
@@ -1323,87 +1323,17 @@ private theorem reduce_correct (bits : List Bool) :
 open Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.BinaryNatArith
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
+open Cslib.Complexity.PolynomialEncoding.PolyRaw (decide_eq decide_and ite_comp)
 open MetaMathlibExt.ComplexityTheory
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyEncode)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyEncode)
 
 section
-variable {α β : Type} [BitstringEncoding α]
+variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
 
 private theorem rawBin {γ : Type} [BitstringEncoding γ] {op : ℕ × ℕ → γ}
     (hop : PolyRaw op) {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
     PolyRaw (fun a => op (f a, g a)) :=
   (hf.pair hg).comp hop
-
-private theorem rawEq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => decide (f a = g a)) :=
-  (hf.pair hg).comp PolyRaw.natEq
-
-private theorem rawAnd {p q : α → Prop} [∀ x, Decidable (p x)] [∀ x, Decidable (q x)]
-    (hp : PolyRaw (fun a => decide (p a))) (hq : PolyRaw (fun a => decide (q a))) :
-    PolyRaw (fun a => decide (p a ∧ q a)) :=
-  (PolyRaw.boolOp (· && ·) hp hq).congr fun _ => by simp
-
-variable [BitstringEncoding β]
-
-private theorem rawIf {p : α → Prop} [∀ x, Decidable (p x)] {f g : α → β}
-    (hp : PolyRaw (fun a => decide (p a))) (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => if p a then f a else g a) :=
-  (PolyRaw.ite hp hf hg).congr fun _ => by simp
-
-private theorem rawHead (d : β) : PolyRaw (fun l : List β => l.headD d) := by
-  refine ⟨fun x => if x.isEmpty then bitEncode d else firstFrame x,
-    polyIte polyIsEmpty (polyConst _) polyFirstFrame, ?_⟩
-  intro l
-  cases l with
-  | nil => rfl
-  | cons a l =>
-    rw [PolyRaw.encode_cons]
-    have he : (delimit (bitEncode a) ++ bitEncode l).isEmpty = false := by
-      rw [List.isEmpty_eq_false_iff]
-      intro h
-      have := congrArg List.length h
-      simp at this
-    simp [he, firstFrame_delimit]
-
-private theorem rawGet (d : β) : PolyRaw (fun p : List β × ℕ => p.1.getD p.2 d) := by
-  refine (PolyRaw.dropTakeOne.comp (rawHead d)).congr fun ⟨l, i⟩ => ?_
-  simp [List.headD_eq_head?_getD, List.getD_eq_getElem?_getD, List.head?_eq_getElem?]
-
-private theorem rawFilter {l : α → List β} {p : α → β → Bool} (hl : PolyRaw l)
-    (hp : PolyRaw (fun z : α × β => p z.1 z.2)) :
-    PolyRaw (fun x => (l x).filter (p x)) := by
-  refine (PolyRaw.listFlatMap (f := fun x b => if p x b then [b] else [])
-    hl (PolyRaw.ite hp (PolyRaw.singleton PolyRaw.snd) PolyRaw.nil)).congr ?_
-  intro x
-  induction l x with
-  | nil => rfl
-  | cons b bs ih => by_cases h : p x b <;> simp [h, ih]
-
-private theorem rawEmpty : PolyRaw (fun l : List β => l.isEmpty) := by
-  refine ⟨fun x => [x.isEmpty], polyBit polyIsEmpty, ?_⟩
-  intro l
-  cases l with
-  | nil => rfl
-  | cons a l =>
-    rw [PolyRaw.encode_cons, PolyRaw.encode_bool]
-    change [_] = [false]
-    rw [List.cons.injEq]
-    refine ⟨?_, rfl⟩
-    rw [List.isEmpty_eq_false_iff]
-    intro h
-    have := congrArg List.length h
-    simp at this
-
-private theorem rawAll {l : α → List β} {p : α → β → Bool} (hl : PolyRaw l)
-    (hp : PolyRaw (fun z : α × β => p z.1 z.2)) :
-    PolyRaw (fun x => (l x).all (p x)) := by
-  have hn := (PolyRaw.ite hp (PolyRaw.const false) (PolyRaw.const true)).congr
-    (g := fun z : α × β => !(p z.1 z.2)) fun z => by cases p z.1 z.2 <;> rfl
-  refine ((rawFilter (p := fun x b => !(p x b)) hl hn).comp rawEmpty).congr fun x => ?_
-  induction l x with
-  | nil => rfl
-  | cons b bs ih => by_cases h : p x b <;> simp [h, ih]
 
 private theorem length_le_pair (a : α) (b : β) :
     (bitEncode a).length ≤ (bitEncode (a, b)).length := by
@@ -1413,9 +1343,9 @@ private theorem length_le_pair (a : α) (b : β) :
 end
 
 private theorem raw_sourceLiteral : PolyRaw (fun z : CNF × ℕ => sourceLiteral z.1 z.2) := by
-  have hc := (PolyRaw.fst.pair (rawBin natDiv_raw PolyRaw.snd (PolyRaw.const 3))).comp
-    (rawGet ([] : CNFClause))
-  exact (hc.pair (rawBin natMod_raw PolyRaw.snd (PolyRaw.const 3))).comp (rawGet (0, false))
+  have hc := PolyRaw.getD_comp PolyRaw.fst (rawBin natDiv_raw PolyRaw.snd (PolyRaw.const 3))
+    ([] : CNFClause)
+  exact PolyRaw.getD_comp hc (rawBin natMod_raw PolyRaw.snd (PolyRaw.const 3)) (0, false)
 
 private theorem raw_names : PolyRaw names := by
   exact PolyRaw.listMap (f := fun (_ : CNF) (l : Literal) => l.1) PolyRaw.flatten
@@ -1425,10 +1355,10 @@ private theorem raw_representative : PolyRaw (fun z : List ℕ × ℕ =>
     representative z.1 z.2) := by
   have hs : PolyRaw (fun p : (List ℕ × ℕ) × (ℕ × ℕ) =>
       if p.2.1 = p.1.2 then [p.2.2] else []) :=
-    rawIf (rawEq (PolyRaw.snd.comp PolyRaw.fst) (PolyRaw.fst.comp PolyRaw.snd))
+    ite_comp (decide_eq (PolyRaw.snd.comp PolyRaw.fst) (PolyRaw.fst.comp PolyRaw.snd))
       (PolyRaw.singleton (PolyRaw.snd.comp PolyRaw.snd)) PolyRaw.nil
   exact (PolyRaw.listFlatMapIdx (f := fun z wj => if wj.1 = z.2 then [wj.2] else [])
-    PolyRaw.fst hs).comp (rawHead 0)
+    PolyRaw.fst hs).headD_comp 0
 
 private theorem raw_compactLiteral : PolyRaw (fun z : CNF × ℕ => compactLiteral z.1 z.2) :=
   (((PolyRaw.fst.comp raw_names).pair (raw_sourceLiteral.comp PolyRaw.fst)).comp
@@ -1445,17 +1375,17 @@ private theorem raw_validInput : PolyRaw validInput := by
   have hn : PolyRaw (fun z : (SatInstance × CNFClause) × Literal => !z.2.2) :=
     (PolyRaw.ite hr (PolyRaw.const false) (PolyRaw.const true)).congr
       (fun z => by cases z.2.2 <;> rfl)
-  apply rawAll (p := fun (i : SatInstance) c => (c.length == 3) &&
+  apply PolyRaw.all_comp (p := fun (i : SatInstance) c => (c.length == 3) &&
     (c.all fun l => decide (l.1 < i.1)) && ((c.all Prod.snd) || (c.all fun l => !l.2)))
     PolyRaw.snd
-  have he := (rawEq (hd.comp PolyRaw.length) (PolyRaw.const 3)).congr
+  have he := (decide_eq (hd.comp PolyRaw.length) (PolyRaw.const 3)).congr
     (g := fun z : SatInstance × CNFClause => z.2.length == 3) fun z => by
       rw [Bool.eq_iff_iff]
       simp [d]
   exact PolyRaw.boolOp (· && ·) (PolyRaw.boolOp (· && ·) he
-    (rawAll (p := fun z l => decide (l.1 < z.1.1)) hd hlt))
-    (PolyRaw.boolOp (· || ·) (rawAll (p := fun _ l => l.2) hd hr)
-      (rawAll (p := fun _ l => !l.2) hd hn))
+    (PolyRaw.all_comp (p := fun z l => decide (l.1 < z.1.1)) hd hlt))
+    (PolyRaw.boolOp (· || ·) (PolyRaw.all_comp (p := fun _ l => l.2) hd hr)
+      (PolyRaw.all_comp (p := fun _ l => !l.2) hd hn))
 
 private theorem raw_occurrences : PolyRaw occurrences := rawBin natMul_raw (PolyRaw.const 3) PolyRaw.id
 
@@ -1489,13 +1419,13 @@ private theorem raw_readBoard :
   have hdiv := rawBin natDiv_raw hp hw
   have hmod := rawBin natMod_raw hp hw
   have hl := ((PolyRaw.fst.pair hmod).comp raw_compactLiteral).comp raw_block
-  exact rawIf
-    (rawAnd (rawEq hr (PolyRaw.const 1)) (rawAnd (rawEq hmod hd)
+  exact ite_comp
+    (decide_and (decide_eq hr (PolyRaw.const 1)) (decide_and (decide_eq hmod hd)
       (rawBin PolyRaw.natLt hdiv (rawBin natMul_raw (PolyRaw.const 2) hn))))
     ((rawBin natAdd_raw hm (rawBin natDiv_raw hdiv (PolyRaw.const 2))).comp PolyRaw.succ |>.pair
       (rawBin natMod_raw hdiv (PolyRaw.const 2)))
-    (rawIf (rawAnd (rawEq hr (hd.comp PolyRaw.succ))
-      (rawAnd (rawBin PolyRaw.natLt hmod hn) (rawEq hdiv hl)))
+    (ite_comp (decide_and (decide_eq hr (hd.comp PolyRaw.succ))
+      (decide_and (rawBin PolyRaw.natLt hmod hn) (decide_eq hdiv hl)))
       (((rawBin natDiv_raw hmod (PolyRaw.const 3)).comp PolyRaw.succ).pair (rawBin natMod_raw hmod (PolyRaw.const 3)))
       (((rawBin natAdd_raw (rawBin natAdd_raw hm hn) (rawBin natAdd_raw (rawBin natMul_raw hL hr) hp)).comp PolyRaw.succ).pair
         (PolyRaw.const 0)))
@@ -1556,17 +1486,19 @@ private theorem raw_phase : PolyRaw (fun z : ℕ × (ℕ × ℕ) => phase z.1 z.
   have hb := rawBin natAdd_raw hm (hm.comp raw_occurrences)
   have hL := hm.comp raw_side
   have hd := (hm.comp raw_depth).comp PolyRaw.succ
-  have hzero := rawEq hs (PolyRaw.const 0)
-  exact rawIf (rawBin natLe_raw hr hm)
-    (rawIf (rawEq hs (PolyRaw.const 3)) (PolyRaw.const 0)
-      (rawIf hzero (PolyRaw.const 4) (PolyRaw.const 7)))
-    (rawIf (rawBin natLe_raw hr hb)
-      (rawIf (rawBin natLe_raw (PolyRaw.const 2) hs) (PolyRaw.const 0)
-        (rawIf hzero (PolyRaw.const 2) (PolyRaw.const 5)))
-      (rawIf hzero
-        (rawIf (rawBin natLe_raw hr (rawBin natAdd_raw hb hL)) (PolyRaw.const 1) (PolyRaw.const 3))
-        (rawIf (rawEq hs (PolyRaw.const 1))
-          (rawIf (rawBin natLe_raw hr (rawBin natAdd_raw hb (rawBin natMul_raw hL hd))) (PolyRaw.const 6) (PolyRaw.const 8))
+  have hzero := decide_eq hs (PolyRaw.const 0)
+  exact ite_comp (rawBin natLe_raw hr hm)
+    (ite_comp (decide_eq hs (PolyRaw.const 3)) (PolyRaw.const 0)
+      (ite_comp hzero (PolyRaw.const 4) (PolyRaw.const 7)))
+    (ite_comp (rawBin natLe_raw hr hb)
+      (ite_comp (rawBin natLe_raw (PolyRaw.const 2) hs) (PolyRaw.const 0)
+        (ite_comp hzero (PolyRaw.const 2) (PolyRaw.const 5)))
+      (ite_comp hzero
+        (ite_comp (rawBin natLe_raw hr (rawBin natAdd_raw hb hL))
+          (PolyRaw.const 1) (PolyRaw.const 3))
+        (ite_comp (decide_eq hs (PolyRaw.const 1))
+          (ite_comp (rawBin natLe_raw hr (rawBin natAdd_raw hb (rawBin natMul_raw hL hd)))
+            (PolyRaw.const 6) (PolyRaw.const 8))
           (PolyRaw.const 9))))
 
 set_option maxHeartbeats 600000 in
@@ -1575,10 +1507,10 @@ private theorem raw_stockKeys : PolyRaw (fun φ : CNF => stockKeys φ.length) :=
   have hphase : PolyRaw (fun z : (CNF × ℕ) × (ℕ × ℕ) => phase z.1.1.length z.2) :=
     (((PolyRaw.fst.comp PolyRaw.fst).comp PolyRaw.length).pair PolyRaw.snd).comp raw_phase
   have h : PolyRaw (fun z : (CNF × ℕ) × (ℕ × ℕ) => phase z.1.1.length z.2 == z.1.2) :=
-    (rawEq hphase (PolyRaw.fst.comp PolyRaw.snd)).congr fun _ => by
+    (decide_eq hphase (PolyRaw.fst.comp PolyRaw.snd)).congr fun _ => by
       rw [Bool.eq_iff_iff]
       simp
-  have hf := rawFilter (p := fun (z : CNF × ℕ) c => phase z.1.length c == z.2)
+  have hf := PolyRaw.filter_comp (p := fun (z : CNF × ℕ) c => phase z.1.length c == z.2)
     (PolyRaw.fst.comp raw_pool) h
   exact PolyRaw.listFlatMap (f := fun (φ : CNF) p =>
     (pool (capacity φ.length)).filter fun c => phase φ.length c == p)
@@ -1595,19 +1527,15 @@ private theorem raw_high :
   exact PolyRaw.listMap (f := fun (φ : CNF) c => mirror φ.length c) raw_stockKeys h
 
 private theorem raw_cardNe : PolyRaw (fun z : (ℕ × ℕ) × (ℕ × ℕ) => z.1 != z.2) := by
-  have h₁ : PolyRaw (fun z : (ℕ × ℕ) × (ℕ × ℕ) => z.1.1) := PolyRaw.fst.comp PolyRaw.fst
-  have h₂ : PolyRaw (fun z : (ℕ × ℕ) × (ℕ × ℕ) => z.1.2) := PolyRaw.fst.comp PolyRaw.snd
-  have h₃ : PolyRaw (fun z : (ℕ × ℕ) × (ℕ × ℕ) => z.2.1) := PolyRaw.snd.comp PolyRaw.fst
-  have h₄ : PolyRaw (fun z : (ℕ × ℕ) × (ℕ × ℕ) => z.2.2) := PolyRaw.snd.comp PolyRaw.snd
-  exact (PolyRaw.boolOp (fun a b => !(a && b)) (rawEq h₁ h₃) (rawEq h₂ h₄)).congr fun z => by
-    rcases z with ⟨⟨p, q⟩, r, s⟩
+  exact (PolyRaw.not_comp (decide_eq PolyRaw.fst PolyRaw.snd)).congr fun _ => by
     rw [Bool.eq_iff_iff]
-    by_cases h : p = r <;> simp [h]
+    simp
 
 private theorem raw_notContains : PolyRaw (fun z : List (ℕ × ℕ) × (ℕ × ℕ) => !z.1.contains z.2) := by
   have hne : PolyRaw (fun z : (List (ℕ × ℕ) × (ℕ × ℕ)) × (ℕ × ℕ) => z.2 != z.1.2) :=
     (PolyRaw.snd.pair (PolyRaw.fst.comp PolyRaw.snd)).comp raw_cardNe
-  refine (rawAll (p := fun (z : List (ℕ × ℕ) × (ℕ × ℕ)) c => c != z.2) PolyRaw.fst hne).congr ?_
+  refine (PolyRaw.all_comp (p := fun (z : List (ℕ × ℕ) × (ℕ × ℕ)) c => c != z.2)
+    PolyRaw.fst hne).congr ?_
   intro z
   rw [Bool.eq_iff_iff, List.all_eq_true, Bool.not_eq_true', Bool.eq_false_iff]
   constructor
@@ -1620,7 +1548,7 @@ private theorem raw_spare :
     PolyRaw (fun φ : CNF => (pool (capacity φ.length)).filter fun c =>
       !(pyramid φ.length (compactLiteral φ)).flatten.contains c) := by
   have hflat := raw_pyramid.comp PolyRaw.flatten
-  exact rawFilter (p := fun (φ : CNF) c =>
+  exact PolyRaw.filter_comp (p := fun (φ : CNF) c =>
     !(pyramid φ.length (compactLiteral φ)).flatten.contains c) raw_pool
       (((PolyRaw.fst.comp hflat).pair PolyRaw.snd).comp raw_notContains)
 
