@@ -42,11 +42,15 @@ row player, playing the mixed strategy $p \in \Delta_m$ against the column playe
 $q \in \Delta_n$, receives $p^{\mathsf T} A q$ and the column player pays it; $\Delta_k$ is the set
 of probability vectors in $\mathbb{R}^k$. A maximin strategy of the row player is a
 $p \in \Delta_m$ with
+
 $$\inf_{q \in \Delta_n} p^{\mathsf T} A q = \sup_{p' \in \Delta_m}
 \inf_{q \in \Delta_n} (p')^{\mathsf T} A q,$$
+
 and a minimax strategy of the column player is a $q \in \Delta_n$ with
+
 $$\sup_{p \in \Delta_m} p^{\mathsf T} A q = \inf_{q' \in \Delta_n}
 \sup_{p \in \Delta_m} p^{\mathsf T} A q',$$
+
 where a supremum or infimum over the empty set is read as $0$. Then the set of maximin strategies
 of the row player is a convex subset of $\Delta_m$, and the set of minimax strategies of the column
 player is a convex subset of $\Delta_n$. Explicitly, if $p, p' \in \Delta_m$ are maximin strategies
@@ -54,13 +58,14 @@ and $0 \le \lambda \le 1$, then $\lambda p + (1 - \lambda) p'$ is a maximin stra
 $q, q' \in \Delta_n$ are minimax strategies and $0 \le \lambda \le 1$, then
 $\lambda q + (1 - \lambda) q'$ is a minimax strategy.
 
-The page takes $m, n \ge 1$; no assumption on $m$ and $n$ is needed. If $m = 0$ or $n = 0$, the
-player with no pure strategies has no mixed strategies, and every mixed strategy of the other
-player is optimal, since one side of its equation is a supremum or infimum over the empty set of
-strategies, hence $0$, and the other side is a supremum or infimum of such zeros, hence also $0$.
+If $m = 0$ or $n = 0$, the player with no pure strategies has no mixed strategies, and every
+mixed strategy of the other player is optimal, since one side of its equation is a supremum or
+infimum over the empty set of strategies, hence $0$, and the other side is a supremum or infimum
+of such zeros, hence also $0$.
 
 Source: [M. Dresher, *Games of Strategy: Theory and Applications* (Chapter 3, §3,
-p. 39)][dresher1961games] (not read; unverified). The proof applies
+p. 39)][dresher1961games] (not read; unverified). The cases $m = 0$ or $n = 0$ are derived
+here. The proof applies
 `MathlibExt.GameTheory.ZeroSumLP.isMaximinStrategy_iff` and
 `MathlibExt.GameTheory.ZeroSumLP.isMinimaxStrategy_iff` together with
 `MathlibExt.Analysis.Convex.StdSimplexHull.convex_range_weights`. -/
