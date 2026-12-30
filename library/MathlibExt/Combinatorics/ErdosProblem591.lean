@@ -915,25 +915,22 @@ private inductive Go (nx : ℕ → ℕ) (i : ℕ) : ℕ → V → ℕ → V → 
 
 section Runs2
 
+/-- If `n ≤ p` (`hn`), the `n` choices from `b` under `nx`, subtracted from `p`, give a
+list whose length and entries are at most `p`. -/
+private theorem leL_map_sub {nx : ℕ → ℕ} {n b p : ℕ} (hn : n ≤ p) :
+    LeL p ((ch nx n b).map (p - ·)) :=
+  ⟨by simpa only [List.length_map, ch_length] using hn,
+    List.forall_mem_map.2 fun _ _ => Nat.sub_le _ _⟩
+
 private theorem le_opened {P : Bool → St} {nx : ℕ → ℕ} (hnx : Nx P nx)
     {i b : ℕ} {l cs : List ℕ} (hib : i < b) (hl : LeL b l)
     (hcs : LeL b cs) :
     LeV (nx (en nx (i + 1) b)) ⟨nx (en nx (i + 1) b) :: l, cs,
       (ch nx (i + 1) b).map (nx (en nx (i + 1) b) - ·)⟩ := by
-  have h1 : b ≤ en nx (i + 1) b := en_ge hnx (i + 1) b
-  have h2 : en nx (i + 1) b < nx (en nx (i + 1) b) := (hnx (en nx (i + 1) b)).1
-  have h3 : (ch nx (i + 1) b).length = i + 1 := ch_length _ _
-  generalize nx (en nx (i + 1) b) = p at *
-  generalize en nx (i + 1) b = e at *
-  generalize ch nx (i + 1) b = q at *
-  have h4 : LeL p (q.map (p - ·)) := by
-    constructor
-    · rw [List.length_map]
-      omega
-    · intro a ha
-      obtain ⟨q, -, rfl⟩ := List.mem_map.1 ha
-      exact Nat.sub_le _ _
-  exact And.intro (LeL.cons (LeL.mono hl h1) h2) (And.intro (LeL.mono hcs (h1.trans h2.le)) h4)
+  have h1 := en_ge hnx (i + 1) b
+  have h2 := (hnx (en nx (i + 1) b)).1
+  have h3 := h1.trans h2.le
+  exact ⟨(hl.mono h1).cons h2, hcs.mono h3, leL_map_sub (Nat.succ_le_of_lt hib |>.trans h3)⟩
 
 private theorem Go.keep {P : Bool → St} {nx : ℕ → ℕ} (hnx : Nx P nx)
     {i b c : ℕ} {u v : V} (h : Go nx i b u c v) (hib : i < b)
@@ -1011,52 +1008,53 @@ private def Ok (u : V) : Prop :=
 /-- A position at the start of a run: no pause is due. -/
 private def Id (u : V) : Prop := Ok u ∧ ∀ a ∈ u.as, a < rr u.l
 
+/-- Subtracting a strictly increasing list `q` (`hs`) of entries below `p` (`hp`) from `p`
+gives a strictly decreasing list with entries in `(0, p]`. -/
+private theorem map_sub_spec {q : List ℕ} {p : ℕ} (hs : q.Pairwise (· < ·))
+    (hp : ∀ t ∈ q, t < p) :
+    (q.map (p - ·)).Pairwise (· > ·) ∧ ∀ a ∈ q.map (p - ·), 0 < a ∧ a ≤ p :=
+  ⟨List.pairwise_map.2 (hs.imp_of_mem fun hx _ hxy => Nat.sub_lt_sub_left (hp _ hx) hxy),
+    List.forall_mem_map.2 fun t ht => ⟨Nat.sub_pos_of_lt (hp t ht), Nat.sub_le _ _⟩⟩
+
+/-- If `u` is well formed (`hu`) and a read is permitted (`hc`), reading any `p` preserves `Ok`. -/
+private theorem Ok.read {u : V} (hu : Ok u) (hc : CR u) (p : ℕ) :
+    Ok ⟨p :: u.l, u.cs, u.as⟩ := by
+  obtain ⟨hl, hs, ha, ht, hb⟩ := hu
+  refine ⟨by simp, hs, ?_, ht, ?_⟩
+  · intro a h
+    have hlt := hc.2.1 a h
+    rw [rr_cons1 p hl (Nat.ne_zero_of_lt hlt)]
+    exact ⟨(ha a h).1, Nat.le_sub_one_of_lt hlt⟩
+  · by_cases hr : rr u.l = 0
+    · rw [nn_cons0 p hl hr]
+      exact fun c h => ⟨(hb c h).1, Nat.le_sub_one_of_lt ((hc.2.2 hr).2 c h)⟩
+    · rw [nn_cons1 p hl hr]
+      exact hb
+
+/-- In a well-formed position (`hu`) at a block boundary (`hr`), opening a block of size `p`
+preserves `Ok` if the remaining marks are below `nn u.l` (`hlt`) and the choices in `q` are
+strictly increasing in `(0, p)` (`hs`). -/
+private theorem Ok.opn {u : V} {q : List ℕ} {p : ℕ} (hu : Ok u) (hr : rr u.l = 0)
+    (hlt : ∀ c ∈ u.cs.tail, c < nn u.l) (hs : q.Pairwise (· < ·) ∧ ∀ t ∈ q, 0 < t ∧ t < p) :
+    Ok ⟨p :: u.l, u.cs.tail, q.map (p - ·)⟩ := by
+  obtain ⟨hl, -, -, ht, hb⟩ := hu
+  obtain ⟨h1, h2⟩ := map_sub_spec hs.1 fun t h => (hs.2 t h).2
+  refine ⟨by simp, h1, ?_, ht.sublist (List.tail_sublist _), ?_⟩
+  · rw [rr_cons0 p hl hr]
+    exact h2
+  · rw [nn_cons0 p hl hr]
+    exact fun c h => ⟨(hb c (List.mem_of_mem_tail h)).1, Nat.le_sub_one_of_lt (hlt c h)⟩
+
 private theorem Go.ok {nx : ℕ → ℕ} {i b c : ℕ} {u v : V} (h : Go nx i b u c v) (hb : i < b)
     (hsort : ∀ b, (ch nx (i + 1) b).Pairwise (· < ·) ∧
       ∀ a ∈ ch nx (i + 1) b, 0 < a ∧ a < nx (en nx (i + 1) b))
     (hlt : ∀ b, b < nx b ∧ b ≤ en nx (i + 1) b) (hu : Ok u) : Id v ∧ u.l <:+ v.l := by
   induction h with
   | @read b u c v hcr _ ih =>
-    have h1 := (hlt b).1
-    refine (ih (by omega) ?_).imp_right fun h => (List.suffix_cons _ _).trans h
-    obtain ⟨h2, h3, h4, h5, h6⟩ := hu
-    refine ⟨by simp, h3, ?_, h5, ?_⟩
-    · intro a ha
-      have h7 := hcr.2.1 a ha
-      refine ⟨(h4 a ha).1, ?_⟩
-      change a ≤ rr (nx b :: u.l)
-      rw [rr_cons1 _ h2 (by omega)]
-      omega
-    · intro a ha
-      refine ⟨(h6 a ha).1, ?_⟩
-      change a ≤ nn (nx b :: u.l)
-      by_cases h7 : rr u.l = 0
-      · have := (hcr.2.2 h7).2 a ha
-        rw [nn_cons0 _ h2 h7]
-        omega
-      · rw [nn_cons1 _ h2 h7]
-        exact (h6 a ha).2
+    exact (ih (hb.trans (hlt b).1) (hu.read hcr _)).imp_right (List.suffix_cons _ _).trans
   | @opn b u c v ho hlt' _ ih =>
-    have h1 := (hlt b).2
-    have h1' := (hlt (en nx (i + 1) b)).1
-    refine (ih (by omega) ?_).imp_right fun h => (List.suffix_cons _ _).trans h
-    obtain ⟨h2, h3, h4, h5, h6⟩ := hu
-    refine ⟨by simp, ?_, ?_, h5.sublist (List.tail_sublist _), ?_⟩
-    · refine List.pairwise_map.2 ((hsort b).1.imp_of_mem fun {x y} hx hy hxy => ?_)
-      have := ((hsort b).2 y hy).2
-      omega
-    · intro a ha
-      obtain ⟨q, hq, rfl⟩ := List.mem_map.1 ha
-      have := (hsort b).2 q hq
-      change _ ∧ _ ≤ rr (_ :: u.l)
-      rw [rr_cons0 _ h2 ho.2.2.1]
-      omega
-    · intro a ha
-      have := hlt' a ha
-      refine ⟨(h6 a (List.mem_of_mem_tail ha)).1, ?_⟩
-      change a ≤ nn (_ :: u.l)
-      rw [nn_cons0 _ h2 ho.2.2.1]
-      omega
+    have h1 := (hb.trans_le (hlt b).2).trans (hlt _).1
+    exact (ih h1 (hu.opn ho.2.2.1 hlt' (hsort b))).imp_right (List.suffix_cons _ _).trans
   | @brk b u hbr =>
     obtain ⟨h2, h3, h4, h5, h6⟩ := hu
     obtain ⟨-, -, a, ha⟩ := hbr
@@ -1066,6 +1064,20 @@ private theorem Go.ok {nx : ℕ → ℕ} {i b c : ℕ} {u v : V} (h : Go nx i b 
     simpa [ha] using (List.pairwise_cons.1 h3).1
   | @dn b u hd =>
     exact ⟨⟨hu, by simp [hd.2.2.2.2]⟩, List.suffix_rfl⟩
+
+/-- A strictly decreasing list (`hs`) in `(0, b]` (`hb`) whose entries are not all below `b`
+(`hc`) starts with the positive bound `b`, and every later entry is smaller. -/
+private theorem cons_of_not_forall_lt {l : List ℕ} {b : ℕ} (hs : l.Pairwise (· > ·))
+    (hb : ∀ a ∈ l, 0 < a ∧ a ≤ b) (hc : ¬ ∀ a ∈ l, a < b) :
+    ∃ t, l = b :: t ∧ 0 < b ∧ ∀ a ∈ t, a < b := by
+  cases l with
+  | nil => simp at hc
+  | cons a t =>
+    have ht := (List.pairwise_cons.1 hs).1
+    obtain ⟨ha, hab⟩ := hb a (by simp)
+    rcases hab.eq_or_lt with rfl | h
+    · exact ⟨t, rfl, ha, ht⟩
+    · exact (hc (List.forall_mem_cons.2 ⟨h, fun x hx => lt_trans (ht x hx) h⟩)).elim
 
 private theorem Go.exists {nx : ℕ → ℕ} {i : ℕ}
     (hsort : ∀ b, (ch nx (i + 1) b).Pairwise (· < ·) ∧
@@ -1078,90 +1090,34 @@ private theorem Go.exists {nx : ℕ → ℕ} {i : ℕ}
   induction r with
   | zero =>
     intro b u hn hr hu
-    obtain ⟨h2, h3, h4, h5, h6⟩ := hu
     have has : u.as = [] := List.eq_nil_iff_forall_not_mem.2 fun a ha => by
-      have := h4 a ha
+      have := hu.2.2.1 a ha
       omega
     rcases Nat.eq_zero_or_pos n with h0 | h0
     · have hcs : u.cs = [] := List.eq_nil_iff_forall_not_mem.2 fun a ha => by
-        have := h6 a ha
+        have := hu.2.2.2.2 a ha
         omega
-      exact ⟨b, u, .dn ⟨h2, by omega, hr, hcs, has⟩⟩
+      exact ⟨b, u, .dn ⟨hu.1, by omega, hr, hcs, has⟩⟩
     by_cases hc : ∀ c ∈ u.cs, c < nn u.l
-    · have h7 : Ok ⟨nx b :: u.l, u.cs, u.as⟩ := by
-        refine ⟨by simp, h3, by simp [has], h5, fun a ha => ⟨(h6 a ha).1, ?_⟩⟩
-        have := hc a ha
-        change a ≤ nn (nx b :: u.l)
-        rw [nn_cons0 _ h2 hr]
-        omega
-      obtain ⟨c, v, h⟩ := ihn (n - 1) (by omega) _ (nx b) ⟨nx b :: u.l, u.cs, u.as⟩
-        (by rw [nn_cons0 _ h2 hr, hn]) rfl h7
-      exact ⟨c, v, .read ⟨h2, by simp [has], fun _ => ⟨by omega, hc⟩⟩ h⟩
-    · push Not at hc
-      obtain ⟨c0, hc0, hc1⟩ := hc
-      obtain ⟨c1, cs, hcs⟩ : ∃ c1 cs, u.cs = c1 :: cs :=
-        List.exists_cons_of_ne_nil (List.ne_nil_of_mem hc0)
-      rw [hcs] at h5
-      have h8 : c1 = nn u.l := by
-        have h9 := (h6 c1 (by simp [hcs])).2
-        rw [hcs] at hc0
-        rcases List.mem_cons.1 hc0 with rfl | h
-        · omega
-        · have := (List.pairwise_cons.1 h5).1 c0 h
-          omega
-      have h9 : ∀ a ∈ u.cs.tail, a < nn u.l := by
-        rw [hcs, ← h8]
-        exact (List.pairwise_cons.1 h5).1
-      have h7 : Ok ⟨nx (en nx (i + 1) b) :: u.l, u.cs.tail,
-          (ch nx (i + 1) b).map (nx (en nx (i + 1) b) - ·)⟩ := by
-        refine ⟨by simp, ?_, ?_, (hcs ▸ h5 : u.cs.Pairwise _).sublist (List.tail_sublist _), ?_⟩
-        · refine List.pairwise_map.2 ((hsort b).1.imp_of_mem fun {x y} hx hy hxy => ?_)
-          have := ((hsort b).2 y hy).2
-          omega
-        · intro a ha
-          obtain ⟨q, hq, rfl⟩ := List.mem_map.1 ha
-          have := (hsort b).2 q hq
-          change _ ∧ _ ≤ rr (_ :: u.l)
-          rw [rr_cons0 _ h2 hr]
-          omega
-        · intro a ha
-          have := h9 a ha
-          refine ⟨(h6 a (List.mem_of_mem_tail ha)).1, ?_⟩
-          change a ≤ nn (_ :: u.l)
-          rw [nn_cons0 _ h2 hr]
-          omega
+    · have hcr : CR u := ⟨hu.1, by simp [has], fun _ => ⟨by omega, hc⟩⟩
+      obtain ⟨c, v, h⟩ := ihn (n - 1) (by omega) _ (nx b) _
+        (by rw [nn_cons0 _ hu.1 hr, hn]) rfl (hu.read hcr (nx b))
+      exact ⟨c, v, .read hcr h⟩
+    · obtain ⟨cs, hcs, hpos, ht⟩ := cons_of_not_forall_lt hu.2.2.2.1 hu.2.2.2.2 hc
+      have hlt : ∀ a ∈ u.cs.tail, a < nn u.l := by simpa only [hcs, List.tail_cons] using ht
       obtain ⟨c, v, h⟩ := ihn (n - 1) (by omega) _ (nx (en nx (i + 1) b)) _
-        (by rw [nn_cons0 _ h2 hr, hn]) rfl h7
-      exact ⟨c, v, .opn ⟨h2, has, hr, by omega, cs, by rw [hcs, h8]⟩ h9 h⟩
+        (by rw [nn_cons0 _ hu.1 hr, hn]) rfl (hu.opn hr hlt (hsort b))
+      exact ⟨c, v, .opn ⟨hu.1, has, hr, hpos, cs, hcs⟩ hlt h⟩
   | succ r ihr =>
     intro b u hn hr hu
-    obtain ⟨h2, h3, h4, h5, h6⟩ := hu
     have hr0 : rr u.l ≠ 0 := by omega
     by_cases hc : ∀ a ∈ u.as, a < rr u.l
-    · have h7 : Ok ⟨nx b :: u.l, u.cs, u.as⟩ := by
-        refine ⟨by simp, h3, fun a ha => ⟨(h4 a ha).1, ?_⟩, h5, fun a ha => ⟨(h6 a ha).1, ?_⟩⟩
-        · have := hc a ha
-          change a ≤ rr (nx b :: u.l)
-          rw [rr_cons1 _ h2 hr0]
-          omega
-        · change a ≤ nn (nx b :: u.l)
-          rw [nn_cons1 _ h2 hr0]
-          exact (h6 a ha).2
-      obtain ⟨c, v, h⟩ := ihr (nx b) ⟨nx b :: u.l, u.cs, u.as⟩ (by rw [nn_cons1 _ h2 hr0, hn])
-        (by rw [rr_cons1 _ h2 hr0, hr]; rfl) h7
-      exact ⟨c, v, .read ⟨h2, hc, fun h => absurd h hr0⟩ h⟩
-    · push Not at hc
-      obtain ⟨c0, hc0, hc1⟩ := hc
-      obtain ⟨c1, as, has⟩ : ∃ c1 as, u.as = c1 :: as :=
-        List.exists_cons_of_ne_nil (List.ne_nil_of_mem hc0)
-      have h8 : c1 = rr u.l := by
-        have h9 := (h4 c1 (by simp [has])).2
-        rw [has] at hc0 h3
-        rcases List.mem_cons.1 hc0 with rfl | h
-        · omega
-        · have := (List.pairwise_cons.1 h3).1 c0 h
-          omega
-      exact ⟨b, _, .brk ⟨h2, by omega, as, by rw [has, h8]⟩⟩
+    · have hcr : CR u := ⟨hu.1, hc, fun h => absurd h hr0⟩
+      obtain ⟨c, v, h⟩ := ihr (nx b) _ (by rw [nn_cons1 _ hu.1 hr0, hn])
+        (by rw [rr_cons1 _ hu.1 hr0, hr]; rfl) (hu.read hcr (nx b))
+      exact ⟨c, v, .read hcr h⟩
+    · obtain ⟨as, has, hpos, -⟩ := cons_of_not_forall_lt hu.2.1 hu.2.2.1 hc
+      exact ⟨b, _, .brk ⟨hu.1, hpos, as, has⟩⟩
 
 /-! ### Words and the joint play -/
 
@@ -1347,14 +1303,7 @@ private theorem S0.le {P : Bool → St} {nx : ℕ → ℕ} (hnx : Nx P nx) {n b 
   have h1 := en_ge hnx n b
   have h2 := (hnx (en nx n b)).1
   have h3 : LeL (en nx n b) [] := leL_nil _
-  have h4 : LeL (nx (en nx n b)) ((ch nx n b).map (nx (en nx n b) - ·)) := by
-    constructor
-    · rw [List.length_map, ch_length]
-      omega
-    · intro a ha
-      obtain ⟨q, -, rfl⟩ := List.mem_map.1 ha
-      exact Nat.sub_le _ _
-  exact And.intro (h3.cons h2) (And.intro h4 (leL_nil _))
+  exact ⟨h3.cons h2, leL_map_sub (hn.trans (h1.trans h2.le)), leL_nil _⟩
 
 private theorem ch_spec {P : Bool → St} {nx : ℕ → ℕ} (hnx : Nx P nx) (k b : ℕ) :
     (ch nx k b).Pairwise (· < ·) ∧ ∀ a ∈ ch nx k b, 0 < a ∧ a < nx (en nx k b) := by
@@ -1365,16 +1314,9 @@ private theorem ch_spec {P : Bool → St} {nx : ℕ → ℕ} (hnx : Nx P nx) (k 
 
 private theorem S0.ok {P : Bool → St} {nx : ℕ → ℕ} (hnx : Nx P nx) (n b : ℕ) :
     Ok (S0 nx n b) := by
-  refine ⟨by simp [S0], .nil, by simp [S0], ?_, ?_⟩
-  · refine List.pairwise_map.2 ((ch_spec hnx n b).1.imp_of_mem fun {x y} hx hy hxy => ?_)
-    have := ((ch_spec hnx n b).2 y hy).2
-    omega
-  · intro a ha
-    obtain ⟨q, hq, rfl⟩ := List.mem_map.1 ha
-    have := (ch_spec hnx n b).2 q hq
-    change _ ∧ _ ≤ nn [_]
-    rw [nn_one]
-    omega
+  obtain ⟨hs, hp⟩ := ch_spec hnx n b
+  refine ⟨by simp [S0], .nil, by simp [S0], ?_⟩
+  simpa only [S0, nn_one] using map_sub_spec hs (fun t h => (hp t h).2)
 
 /-- Red survives the first move of a player. -/
 private theorem S0.red {P : Bool → St} {nx : ℕ → ℕ} (hnx : Nx P nx) {f s : Bool} {n b : ℕ} {w : V}
@@ -1857,17 +1799,30 @@ private theorem Op.with {k : ℕ} {Φ : ℕ → List ℕ → Prop} {ψ : ℕ →
   obtain ⟨p, h3, h4⟩ := (h2.and h').ex
   exact ⟨p, _, by simp [h1], h3, h4⟩
 
+/-- If `q` lies below `e` (`hq`) and `e < p` (`he`), its differences from `p` exceed `p - e`. -/
+private theorem sub_lt_map_sub {q : List ℕ} {e p : ℕ} (hq : ∀ t ∈ q, t < e) (he : e < p) :
+    ∀ a ∈ q.map (p - ·), p - e < a :=
+  List.forall_mem_map.2 fun t ht => Nat.sub_lt_sub_left ((hq t ht).trans he) (hq t ht)
+
+/-- If `q` lies above `e` (`hq`) and `e < p` (`he`), each truncated difference `p - t` for
+`t` in `q` is below `p - e`. -/
+private theorem map_sub_lt_sub {q : List ℕ} {e p : ℕ} (hq : ∀ t ∈ q, e < t) (he : e < p) :
+    ∀ a ∈ q.map (p - ·), a < p - e :=
+  List.forall_mem_map.2 fun t ht => Nat.sub_lt_sub_left he (hq t ht)
+
+/-- If every entry of `q` precedes every entry of `r` (`hqr`) and `r` lies below `p` (`hr`),
+subtracting both lists from `p` reverses their order. -/
+private theorem map_sub_sep {q r : List ℕ} {p : ℕ} (hqr : ∀ t ∈ q, ∀ u ∈ r, t < u)
+    (hr : ∀ u ∈ r, u < p) : ∀ a ∈ q.map (p - ·), ∀ b ∈ r.map (p - ·), b < a :=
+  fun a ha => List.forall_mem_map.2 fun u hu =>
+    sub_lt_map_sub (fun t ht => hqr t ht u hu) (hr u hu) a ha
+
 private theorem Op.after {k k' : ℕ} {Φ Ψ : ℕ → List ℕ → Prop} (h : Op k Φ) (h' : Op k' Ψ) :
     ∃ p A B, A.length = k ∧ B.length = k' ∧ Φ p A ∧ Ψ p B ∧ ∀ a ∈ A, ∀ b ∈ B, b < a := by
   obtain ⟨q, h1, -, -, h2⟩ := EvL.pick h []
   obtain ⟨r, h3, h4, -, h5⟩ := EvL.pick h' q
   obtain ⟨p, h6, h7, h8⟩ := (h2.and (h5.and (al_gts r))).ex
-  refine ⟨p, _, _, by simp [h1], by simp [h3], h6, h7, ?_⟩
-  simp only [List.mem_map]
-  rintro _ ⟨t, ht, rfl⟩ _ ⟨t', ht', rfl⟩
-  have := h4 t ht t' ht'
-  have := h8 t' ht'
-  omega
+  exact ⟨p, _, _, by simp [h1], by simp [h3], h6, h7, map_sub_sep h4 h8⟩
 
 private theorem Op.lastfst {k k' : ℕ} {Φ Ψ : ℕ → List ℕ → Prop} (h : Op (k + 1) Φ)
     (h' : Op (k' + 1) Ψ) :
@@ -1876,18 +1831,9 @@ private theorem Op.lastfst {k k' : ℕ} {Φ Ψ : ℕ → List ℕ → Prop} (h :
   obtain ⟨q, h1, -, -, h2⟩ := EvL.pick (EvL.last h) []
   obtain ⟨e, h3, h4, h5⟩ := (h2.and (Al.and h' (al_gts q))).ex
   obtain ⟨r, h6, h7, -, h8⟩ := EvL.pick h4 [e]
-  obtain ⟨p, h9, h10, h11, h12⟩ := (h3.and (h8.and ((al_gts r).and (al_gt e)))).ex
-  refine ⟨p, q.map (p - ·), p - e, r.map (p - ·), by simp [h1], by simp [h6], by simpa using h9,
-    by simpa using h10, ?_, ?_⟩
-  · simp only [List.mem_map]
-    rintro _ ⟨t, ht, rfl⟩
-    have := h5 t ht
-    omega
-  · simp only [List.mem_map]
-    rintro _ ⟨t, ht, rfl⟩
-    have := h7 e (by simp) t ht
-    have := h11 t ht
-    omega
+  obtain ⟨p, h9, h10, he⟩ := (h3.and (h8.and (al_gt e))).ex
+  exact ⟨p, q.map (p - ·), p - e, r.map (p - ·), by simp [h1], by simp [h6], by simpa using h9,
+    by simpa using h10, sub_lt_map_sub h5 he, map_sub_lt_sub (h7 e (by simp)) he⟩
 
 private theorem Op.lastlast {k k' : ℕ} {Φ Ψ : ℕ → List ℕ → Prop} (h : Op (k + 1) Φ)
     (h' : Op (k' + 1) Ψ) :
@@ -1897,18 +1843,9 @@ private theorem Op.lastlast {k k' : ℕ} {Φ Ψ : ℕ → List ℕ → Prop} (h 
   obtain ⟨r, h3, h4, -, h5⟩ := EvL.pick (EvL.last h') q
   obtain ⟨e, h6, h7, h8, h9⟩ := (h2.and (h5.and ((al_gts q).and (al_gts r)))).ex
   obtain ⟨p, h10, h11, h12⟩ := (h6.and (h7.and (al_gt e))).ex
-  refine ⟨p, q.map (p - ·), r.map (p - ·), p - e, by simp [h1], by simp [h3],
-    by simpa using h10, by simpa using h11, ?_, ?_, ?_⟩ <;> simp only [List.mem_map]
-  · rintro _ ⟨t, ht, rfl⟩ _ ⟨t', ht', rfl⟩
-    have := h4 t ht t' ht'
-    have := h9 t' ht'
-    omega
-  · rintro _ ⟨t, ht, rfl⟩
-    have := h8 t ht
-    omega
-  · rintro _ ⟨t, ht, rfl⟩
-    have := h9 t ht
-    omega
+  exact ⟨p, q.map (p - ·), r.map (p - ·), p - e, by simp [h1], by simp [h3],
+    by simpa using h10, by simpa using h11, map_sub_sep h4 (fun t ht => (h9 t ht).trans h12),
+    sub_lt_map_sub h8 h12, sub_lt_map_sub h9 h12⟩
 
 private theorem Op.mid {m u v : ℕ} {Φ Ψ : ℕ → List ℕ → Prop} (h : Op (m + 1) Φ)
     (h' : Op (u + (v + 1)) Ψ) :
@@ -1921,24 +1858,11 @@ private theorem Op.mid {m u v : ℕ} {Φ Ψ : ℕ → List ℕ → Prop} (h : Op
     (le_sum hb).trans_lt (h4 x hx)
   obtain ⟨e, h6, h7, h8, h9⟩ := (h2.and (Al.and h5 ((al_gts q).and (al_gts r)))).ex
   obtain ⟨w, h10, h11, -, h12⟩ := EvL.pick h7 [e]
-  obtain ⟨p, h13, h14, h15, h16⟩ := (h6.and (h12.and ((al_gts w).and (al_gt e)))).ex
-  refine ⟨p, q.map (p - ·), r.map (p - ·), p - e, w.map (p - ·), by simp [h1], by simp [h3],
-    by simp [h10], by simpa using h13, by simpa using h14, ?_, ?_, ?_, ?_⟩ <;>
-    simp only [List.mem_map]
-  · rintro _ ⟨t, ht, rfl⟩ _ ⟨t', ht', rfl⟩
-    have := h4 t ht t' ht'
-    have := h9 t' ht'
-    omega
-  · rintro _ ⟨t, ht, rfl⟩
-    have := h8 t ht
-    omega
-  · rintro _ ⟨t, ht, rfl⟩
-    have := h9 t ht
-    omega
-  · rintro _ ⟨t, ht, rfl⟩
-    have := h11 e (by simp) t ht
-    have := h15 t ht
-    omega
+  obtain ⟨p, h13, h14, he⟩ := (h6.and (h12.and (al_gt e))).ex
+  exact ⟨p, q.map (p - ·), r.map (p - ·), p - e, w.map (p - ·), by simp [h1], by simp [h3],
+    by simp [h10], by simpa using h13, by simpa using h14,
+    map_sub_sep h4 (fun t ht => (h9 t ht).trans he), sub_lt_map_sub h8 he, sub_lt_map_sub h9 he,
+    map_sub_lt_sub (h11 e (by simp)) he⟩
 
 private theorem Op.cand {k k' : ℕ} {Φ Ψ : ℕ → List ℕ → Prop} (h : Op k Φ)
     (h' : Op (k' + 1) Ψ) :
@@ -1946,15 +1870,9 @@ private theorem Op.cand {k k' : ℕ} {Φ Ψ : ℕ → List ℕ → Prop} (h : Op
   obtain ⟨q, h1, -, -, h2, h3⟩ := EvL.pick (EvL.and_all h h') []
   choose! r h4 h5 _ h6 using fun t ht => EvL.pick (h3 t ht) q
   obtain ⟨p, h7, h8⟩ := (h2.and (Al.all q fun t ht => (h6 t ht).and (al_gts (r t)))).ex
-  refine ⟨p, _, by simp [h1], h7, ?_⟩
-  simp only [List.mem_map]
-  rintro _ ⟨t, ht, rfl⟩
-  refine ⟨(r t).map (p - ·), by simpa using (h8 t ht).1, ?_⟩
-  simp only [List.mem_map]
-  rintro _ ⟨b, hb, rfl⟩ _ ⟨a, ha, rfl⟩
-  have := h5 t ht a ha b hb
-  have := (h8 t ht).2 b hb
-  omega
+  refine ⟨p, _, by simp [h1], h7, List.forall_mem_map.2 fun t ht => ?_⟩
+  exact ⟨(r t).map (p - ·), by simpa using (h8 t ht).1,
+    fun b hb a ha => map_sub_sep (h5 t ht) (h8 t ht).2 a ha b hb⟩
 
 private theorem Op.candLast {k k' : ℕ} {Φ Ψ : ℕ → List ℕ → Prop} (h : Op (k + 1) Φ)
     (h' : Op (k' + 2) Ψ) :
@@ -1963,23 +1881,11 @@ private theorem Op.candLast {k k' : ℕ} {Φ Ψ : ℕ → List ℕ → Prop} (h 
   obtain ⟨q, h1, -, h0, h2, h3⟩ := EvL.pick (EvL.and_all (EvL.last h) h') []
   obtain ⟨e, h4, h5, h6⟩ := (h2.and ((Al.all q fun t ht => h3 t ht).and (al_gts q))).ex
   choose! r _ h8 _ h9 using fun t ht => EvL.pick (h5 t ht) [e]
-  obtain ⟨p, h7, h10, h11⟩ :=
-    (h4.and ((Al.all q fun t ht => (h9 t ht).and (al_gts (r t))).and (al_gt e))).ex
-  refine ⟨p, q.map (p - ·), p - e, by simp [h1], by simpa using h7, ?_, ?_, ?_⟩
-  · refine List.pairwise_map.2 (h0.imp_of_mem fun {x y} hx hy hxy => ?_)
-    have := h6 y hy
-    omega
-  all_goals simp only [List.mem_map]
-  · rintro _ ⟨t, ht, rfl⟩
-    have := h6 t ht
-    omega
-  · rintro _ ⟨t, ht, rfl⟩
-    refine ⟨(r t).map (p - ·), by simpa using (h10 t ht).1, ?_⟩
-    simp only [List.mem_map]
-    rintro _ ⟨b, hb, rfl⟩
-    have := h8 t ht e (by simp) b hb
-    have := (h10 t ht).2 b hb
-    omega
+  obtain ⟨p, h7, h10, he⟩ := (h4.and ((Al.all q h9).and (al_gt e))).ex
+  refine ⟨p, q.map (p - ·), p - e, by simp [h1], by simpa using h7,
+    (map_sub_spec h0 (fun t ht => (h6 t ht).trans he)).1, sub_lt_map_sub h6 he,
+    List.forall_mem_map.2 fun t ht => ?_⟩
+  exact ⟨(r t).map (p - ·), by simpa using h10 t ht, map_sub_lt_sub (h8 t ht e (by simp)) he⟩
 
 private theorem EvL.inter {k k' : ℕ} {φ ψ : List ℕ → Prop} (h : EvL k φ)
     (h' : EvL (k' + 1) ψ) (B : ℕ) :
@@ -2016,6 +1922,14 @@ private theorem EvL.inter {k k' : ℕ} {φ ψ : List ℕ → Prop} (h : EvL k φ
         · omega
         · exact (h15 b hb).2 t' ht' hlt
 
+/-- If `b < p` (`hb`) and `b` lies between `t` and all larger entries of `q` (`h`), then
+`p - b` lies between `p - t` and all smaller entries of the mapped list. -/
+private theorem map_sub_gap {q : List ℕ} {t b p : ℕ} (hb : b < p)
+    (h : t < b ∧ ∀ x ∈ q, t < x → b < x) :
+    p - b < p - t ∧ ∀ a ∈ q.map (p - ·), a < p - t → a < p - b :=
+  ⟨Nat.sub_lt_sub_left (h.1.trans hb) h.1, List.forall_mem_map.2 fun x hx hlt =>
+    Nat.sub_lt_sub_left hb (h.2 x hx (by omega))⟩
+
 private theorem Op.candIn {k k' : ℕ} {Φ Ψ : ℕ → List ℕ → Prop} (h : Op k Φ)
     (h' : Op (k' + 1) Ψ) :
     ∃ p A, A.length = k ∧ Φ p A ∧ A.Pairwise (· > ·) ∧
@@ -2024,21 +1938,9 @@ private theorem Op.candIn {k k' : ℕ} {Φ Ψ : ℕ → List ℕ → Prop} (h : 
   choose! r h4 _ h5 using h3
   obtain ⟨p, h7, h8, h9⟩ :=
     (h2.and ((Al.all q fun t ht => (h4 t ht).and (al_gts (r t))).and (al_gts q))).ex
-  refine ⟨p, _, by simp [h1], h7, ?_, ?_⟩
-  · refine List.pairwise_map.2 (h0.imp_of_mem fun {x y} hx hy hxy => ?_)
-    have := h9 y hy
-    omega
-  simp only [List.mem_map]
-  rintro _ ⟨t, ht, rfl⟩
-  refine ⟨(r t).map (p - ·), by simpa using (h8 t ht).1, ?_⟩
-  simp only [List.mem_map]
-  rintro _ ⟨b, hb, rfl⟩
-  have h10 := h5 t ht b hb
-  have h11 := (h8 t ht).2 b hb
-  refine ⟨by omega, ?_⟩
-  rintro _ ⟨a, ha, rfl⟩ hlt
-  have := h10.2 a ha (by omega)
-  omega
+  refine ⟨p, _, by simp [h1], h7, (map_sub_spec h0 h9).1, List.forall_mem_map.2 fun t ht => ?_⟩
+  exact ⟨(r t).map (p - ·), by simpa using (h8 t ht).1,
+    List.forall_mem_map.2 fun b hb => map_sub_gap ((h8 t ht).2 b hb) (h5 t ht b hb)⟩
 
 private theorem Op.candInLast {k k' : ℕ} {Φ Ψ : ℕ → List ℕ → Prop} (h : Op (k + 1) Φ)
     (h' : Op (k' + 2) Ψ) :
@@ -2049,24 +1951,13 @@ private theorem Op.candInLast {k k' : ℕ} {Φ Ψ : ℕ → List ℕ → Prop} (
   obtain ⟨e, h6, h7, h8⟩ :=
     (h2.and ((Al.all q fun t ht => (h4 t ht).and (al_gts (r t))).and (al_gts q))).ex
   obtain ⟨p, h9, h10, h11⟩ := (h6.and ((Al.all q fun t ht => (h7 t ht).1).and (al_gt e))).ex
-  refine ⟨p, q.map (p - ·), p - e, by simp [h1], by simpa using h9, ?_, ?_, ?_⟩
-  · refine List.pairwise_map.2 (h0.imp_of_mem fun {x y} hx hy hxy => ?_)
-    have := h8 y hy
-    omega
-  all_goals simp only [List.mem_map]
-  · rintro _ ⟨t, ht, rfl⟩
-    have := h8 t ht
-    omega
-  rintro _ ⟨t, ht, rfl⟩
-  refine ⟨(r t).map (p - ·), by simpa using h10 t ht, ?_⟩
-  simp only [List.mem_map]
-  rintro _ ⟨b, hb, rfl⟩
-  have h12 := h5 t ht b hb
-  have h13 := (h7 t ht).2 b hb
-  refine ⟨by omega, by omega, ?_⟩
-  rintro _ ⟨a, ha, rfl⟩ hlt
-  have := h12.2 a ha (by omega)
-  omega
+  refine ⟨p, q.map (p - ·), p - e, by simp [h1], by simpa using h9,
+    (map_sub_spec h0 (fun t ht => (h8 t ht).trans h11)).1, sub_lt_map_sub h8 h11,
+    List.forall_mem_map.2 fun t ht => ?_⟩
+  refine ⟨(r t).map (p - ·), by simpa using h10 t ht, List.forall_mem_map.2 fun b hb => ?_⟩
+  have hbe := (h7 t ht).2 b hb
+  have hgap := map_sub_gap (hbe.trans h11) (h5 t ht b hb)
+  exact ⟨hgap.1, Nat.sub_lt_sub_left (hbe.trans h11) hbe, hgap.2⟩
 
 /-! ### Frozen games -/
 
@@ -3203,15 +3094,24 @@ private theorem Rc.opn {H : Fr} (hH : FG H) {l cs as : List ℕ} (h : Rc H l cs)
     exact ⟨p, A, h12, h13, Y, Z, e, rfl, h14, fun y hy => h4 y (by simp [hy]),
       fun y hy => h10 y (by simp [hy]), h11⟩
 
-private theorem Rc.one {H : Fr} {l cs : List ℕ} (h : Rc H l cs) (h1 : cs.length = 1) :
-    ∃ Z e, cs = [e] ∧ H l (Z ++ [e]) [] ∧ ∀ z ∈ Z, e < z := by
-  obtain ⟨Y, Z, e, rfl, h3, h4, h5, h6⟩ := h
-  obtain rfl : Y = [] := List.eq_nil_of_length_eq_zero (by simpa using h1)
-  exact ⟨Z, e, rfl, h3, h6⟩
-
-private theorem Rc.pos {H : Fr} {l cs : List ℕ} (h : Rc H l cs) : 1 ≤ cs.length := by
-  obtain ⟨Y, Z, e, rfl, -⟩ := h
-  simp
+/-- With aligned last blocks (`h`), a forced one-block marker (`hL`) and `x.l` nonempty (`hx`),
+either `x` still has a pause or at least two marked blocks, or `Y` holds for `y.cs.length` and
+the common block `e` gives a blue game against `y` and an `H` position with all earlier marks
+above `e`. -/
+private theorem Rc.marker {H : Fr} {col : List ℕ → List ℕ → Prop} {Y : ℕ → Prop} {x y : V}
+    (h : Rc H x.l x.cs) (hL : L (Mk col 1 Y) true x y) (hx : x.l ≠ []) :
+    (x.as ≠ [] ∨ 2 ≤ x.cs.length) ∨ ∃ Z e, H x.l (Z ++ [e]) [] ∧ (∀ z ∈ Z, e < z) ∧
+      Y y.cs.length ∧ L (PB col) true ⟨x.l, [e], []⟩ y := by
+  by_cases ha : x.as = []
+  · obtain ⟨X, Z, e, hcs, hZ, -, -, he⟩ := h
+    cases X with
+    | nil =>
+      change x.cs = [e] at hcs
+      refine .inr ⟨Z, e, hZ, he, (Mk.fst hL hx).2 rfl ha (by simp [hcs]), ?_⟩
+      rw [← hcs, ← ha]
+      exact Mk.pb hL
+    | cons => exact .inl (.inr (by simp [hcs]))
+  · exact .inl (.inl ha)
 
 /-- The last pauses for both opponents coincide, before or after the last block is opened. -/
 private def Rm (H : Fr) (l cs as : List ℕ) : Prop :=
@@ -3256,26 +3156,16 @@ private theorem triB0 {col : List ℕ → List ℕ → Prop} {k : ℕ}
     have h3 := jx rfl
     simp [h1, h2] at h3
   intro x y _ hx gx hb hL hcop k'
-  by_cases hM : x.as = [] ∧ x.cs.length = 1
-  swap
-  · refine k' ?_
-    have h1 := gx.pos
-    by_cases h2 : x.as = []
-    · have h3 : x.cs.length ≠ 1 := fun h => hM ⟨h2, h⟩
-      exact .inr (by omega)
-    · exact .inl h2
-  have hycs : y.cs = [] := List.eq_nil_of_length_eq_zero ((Mk.fst hL hx).2 rfl hM.1 hM.2)
+  rcases gx.marker hL hx with jx | ⟨Z, e, ⟨h16, h20, -⟩, h17, hylen, hL⟩
+  · exact k' jx
+  have hycs : y.cs = [] := List.eq_nil_of_length_eq_zero hylen
   obtain ⟨c, a, ⟨h11, -, h12⟩, h13⟩ := hcop hycs
   have hc : c ≠ [] := h12 (by simp)
   have hyl := hb.1
   have h14 : L (PB col) false ⟨y.l, c, a⟩ V0 := h11.brk fin_pf (brk_mk hb.1 hb.2.1)
-  obtain ⟨Z, e, h15, ⟨h16, h20, -⟩, h17⟩ := gx.one hM.2
-  have hL := Mk.pb hL
-  obtain ⟨xl, xc, xa⟩ := x
   obtain ⟨yl, yc, ya⟩ := y
-  obtain ⟨hM, -⟩ := hM
-  simp only at hM hycs h15 h16 h13 h14 hx hyl
-  subst hM hycs h15
+  simp only at hycs h13 h14 hyl
+  subst hycs
   clear k' hcop h11 h12 hb gx hHy h4 h5 h6 h7 h8 h9 h10 hk hk'
   -- the session of `x` and `z`
   have hst : ∃ k, Op (k + 1) fun p A => K (PB col) false ⟨[p], A, []⟩ ⟨yl, c, a⟩ := by
@@ -3296,7 +3186,7 @@ private theorem triB0 {col : List ℕ → List ℕ → Prop} {k : ℕ}
   refine sessB (P := PB col) (GX := Rm fun l c a => K (PB col) true ⟨l, c, a⟩ ⟨yl, [], ya.tail⟩)
     (Hy := fun l c' a' => K (PB col) false ⟨l, c', a'⟩ ⟨yl, c, a⟩)
     (JX := fun cs as z => (z.l = [] → cs ≠ [] ∧ (as = [] → 2 ≤ cs.length)) ∧ (z.l ≠ [] → ¬ D z))
-    (s := true) (x := ⟨xl, Z ++ [e], []⟩) (y := V0)
+    (s := true) (x := ⟨x.l, Z ++ [e], []⟩) (y := V0)
     (hF false _) ?_ ?_ ?_ ?_ ?_ h16 hx (fun _ => rfl) (.inl ⟨Z, e, rfl, h17, hL⟩)
     ⟨fun _ => hst, fun h => absurd rfl h⟩ ?_
   · rintro ⟨l, cs, as⟩ z h1 h2 jx (⟨Y, e, rfl, h3, h4⟩ | gx) hc
@@ -3871,28 +3761,17 @@ private theorem triBp {col : List ℕ → List ℕ → Prop} {k : ℕ}
   · intro x y _ _ gx _ _ _ _ k
     exact k gx fun _ => trivial
   · intro x y _ hx _ gx gy hb hL k'
-    by_cases hM : x.as = [] ∧ x.cs.length = 1
-    swap
-    · refine k' (fun h => (gy h).tail) ?_
-      have h1 := gx.pos
-      by_cases h2 : x.as = []
-      · have h3 : x.cs.length ≠ 1 := fun h => hM ⟨h2, h⟩
-        exact .inr (by omega)
-      · exact .inl h2
+    rcases gx.marker hL hx with jx | ⟨Z, e, h22, h23, hycs, hL⟩
+    · exact k' (fun h => (gy h).tail) jx
     have hyl := hb.1
-    have hycs : 1 ≤ y.cs.length := (Mk.fst hL hx).2 rfl hM.1 hM.2
     rcases gy hyl with h0 | ⟨Y', e', h11, -, h12, -, h13, h14⟩
     · simp [h0] at hycs
     obtain ⟨-, h15, t, h16⟩ := hb
     obtain ⟨c, a, h17, h18, h19⟩ := h14 (rr y.l) (by simp [h16])
     have h20 : K (PB col) false V0 ⟨y.l, e' :: c, a⟩ := h17.brk fin_pf (brk_mk hyl h15)
-    obtain ⟨Z, e, h21, h22, h23⟩ := gx.one hM.2
-    have hL := Mk.pb hL
-    obtain ⟨xl, xc, xa⟩ := x
     obtain ⟨yl, yc, ya⟩ := y
-    obtain ⟨hM, -⟩ := hM
-    simp only at hM h11 h16 h20 h21 h22 hx hyl
-    subst hM h11 h16 h21
+    simp only at h11 h16 h20 hyl
+    subst h11 h16
     -- the start of `z` against `y`, with the number of blocks after the common one
     obtain ⟨m, h24⟩ := h20.start fin_pf
     have h25 : EvL m fun q => ∃ p < m + 1, Al fun P =>
