@@ -528,11 +528,8 @@ private theorem head2_bij (k : ℕ) (hk : 1 ≤ k) : (head2Set k).ncard = (compS
   · rintro ⟨⟨-, hpos⟩, htail, hsum⟩; exact ⟨⟨hpos, htail⟩, by omega⟩
   · rintro ⟨⟨hpos, htail⟩, hsum⟩; exact ⟨⟨two_pos, hpos⟩, htail, by omega⟩
 
-
 private theorem fin_compSet' (m : ℕ) : (compSet' m).Finite :=
-  (finite_S m).subset (fun _d hd => ⟨hd.1, hd.2.2⟩)
-private theorem fin_compSet (m : ℕ) : (compSet m).Finite :=
-  (finite_S m).subset (fun _d hd => ⟨fun p hp => (hd.1 p hp).1, hd.2⟩)
+  (finite_S m).subset (compSet'_sub_S m)
 
 private theorem R1 (m : ℕ) :
     (compSet' (m+2)).ncard = (compSet (m+1)).ncard + (compSet' (m+1)).ncard := by
@@ -604,131 +601,32 @@ private theorem R1 (m : ℕ) :
 
 private theorem R3 (m : ℕ) :
     (compSet (m+3)).ncard = (compSet (m+2)).ncard + (compSet' (m+1)).ncard := by
-  set A := {d ∈ compSet (m+3) | d.headI = 1} with hA
-  set B := {d ∈ compSet (m+3) | 3 ≤ d.headI} with hB
-  have hsplit : compSet (m+3) = A ∪ B := by
-    ext d
-    simp only [hA, hB, Set.mem_ofPred_eq, Set.mem_union]
-    constructor
-    · intro hd
-      obtain ⟨a, t, rfl⟩ : ∃ a t, d = a :: t := by
-        cases d with
-        | nil => obtain ⟨-, hs⟩ := hd; simp only [List.sum_nil] at hs; omega
-        | cons a t => exact ⟨a, t, rfl⟩
-      have ha := hd.1 a (by simp)
-      simp only [List.headI_cons]
-      rcases Nat.lt_or_ge a 3 with h | h
-      · left; refine ⟨hd, by omega⟩
-      · right; exact ⟨hd, h⟩
-    · rintro (⟨hd, _⟩ | ⟨hd, _⟩) <;> exact hd
-  have hdisj : Disjoint A B := by
-    rw [Set.disjoint_left]; rintro d ⟨_, h1⟩ ⟨_, h2⟩; omega
-  have hfinA : A.Finite := (fin_compSet (m+3)).subset (fun d hd => hd.1)
-  have hfinB : B.Finite := (fin_compSet (m+3)).subset (fun d hd => hd.1)
-  rw [hsplit, Set.ncard_union_eq hdisj hfinA hfinB]
-  congr 1
-  · refine ncard_headI_eq one_ne_zero fun t => ?_
-    simp only [compSet, Set.mem_ofPred_eq, List.forall_mem_cons, List.sum_cons]
-    constructor
-    · rintro ⟨⟨-, hval⟩, hsum⟩; exact ⟨hval, by omega⟩
-    · rintro ⟨hval, hsum⟩; exact ⟨⟨⟨one_pos, by omega⟩, hval⟩, by omega⟩
-  · rw [← Set.InjOn.ncard_image (f := fun d => (d.headI - 2) :: d.tail) ?_]
-    · congr 1; ext s
-      simp only [hB, Set.mem_image, Set.mem_ofPred_eq, compSet, compSet']
-      constructor
-      · rintro ⟨d, ⟨⟨hval, hsum⟩, hh⟩, rfl⟩
-        obtain ⟨a, u, rfl⟩ : ∃ a u, d = a :: u := by
-          cases d with | nil => simp at hh | cons a u => exact ⟨a, u, rfl⟩
-        simp only [List.headI_cons, List.tail_cons] at *
-        refine ⟨fun p hp => ?_, fun p hp => ?_, ?_⟩
-        · rcases List.mem_cons.mp hp with rfl | hp
-          · omega
-          · exact (hval p (List.mem_cons_of_mem _ hp)).1
-        · exact (hval p (List.mem_cons_of_mem _ hp)).2
-        · simp only [List.sum_cons] at hsum ⊢; omega
-      · rintro ⟨hpos, htail, hsum⟩
-        obtain ⟨b, u, rfl⟩ : ∃ b u, s = b :: u := by
-          cases s with | nil => simp only [List.sum_nil] at hsum; omega | cons b u => exact
-              ⟨b, u, rfl⟩
-        simp only [List.sum_cons] at hsum
-        have hb : 0 < b := hpos b (by simp)
-        refine ⟨(b + 2) :: u, ⟨⟨fun p hp => ?_, ?_⟩, ?_⟩, ?_⟩
-        · rcases List.mem_cons.mp hp with rfl | hp
-          · exact ⟨by omega, by omega⟩
-          · refine ⟨hpos p (List.mem_cons_of_mem _ hp), ?_⟩
-            exact htail p (by simpa using hp)
-        · simp only [List.sum_cons]; omega
-        · simp only [List.headI_cons]; omega
-        · simp only [List.headI_cons, List.tail_cons, Nat.add_sub_cancel]
-    · rintro d1 ⟨hd1, h1⟩ d2 ⟨hd2, h2⟩ heq
-      obtain ⟨a1, u1, rfl⟩ : ∃ a u, d1 = a :: u := by
-        cases d1 with | nil => simp at h1 | cons a u => exact ⟨a, u, rfl⟩
-      obtain ⟨a2, u2, rfl⟩ : ∃ a u, d2 = a :: u := by
-        cases d2 with | nil => simp at h2 | cons a u => exact ⟨a, u, rfl⟩
-      simp only [List.headI_cons, List.tail_cons, List.cons.injEq] at heq h1 h2
-      obtain ⟨hh, ht⟩ := heq
-      rw [ht]; congr 1; omega
+  -- Expand both sides of R1 and cancel the count of compositions starting with 2.
+  have h := R1 (m + 1)
+  rw [conj2b (m + 2), head2_bij _ (by omega), R1 m,
+    add_comm (compSet (m + 1)).ncard, ← add_assoc] at h
+  exact Nat.add_right_cancel h
+
+private theorem compSet_zero : compSet 0 = {[]} := by
+  refine Set.eq_singleton_iff_unique_mem.mpr ⟨by simp [compSet], ?_⟩
+  intro c hc
+  let d : Composition 0 := ⟨c, fun {i} hi => (hc.1 i hi).1, hc.2⟩
+  exact d.blocks_eq_nil.mpr rfl
 
 private theorem compSet_one : (compSet 1).ncard = 1 := by
-  convert Set.ncard_singleton ([1] : List ℕ)
-  ext c
-  simp only [compSet, Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨hval, hsum⟩
-    rcases c with _ | ⟨a, t⟩
-    · simp at hsum
-    · have ha := (hval a (by simp)).1
-      rcases t with _ | ⟨b, s⟩
-      · simp only [List.sum_cons, List.sum_nil] at hsum
-        have : a = 1 := by omega
-        subst this; rfl
-      · exfalso; have hb := (hval b (by simp)).1
-        simp only [List.sum_cons] at hsum; omega
-  · rintro rfl; refine ⟨fun a ha => ?_, by simp⟩
-    simp only [List.mem_singleton] at ha; omega
+  have h : palSet 0 = {[]} := by
+    refine Set.eq_singleton_iff_unique_mem.mpr ⟨by simp [palSet], fun c hc => ?_⟩
+    simpa [compSet_zero] using (show c ∈ compSet 0 from ⟨hc.1, hc.2.1⟩)
+  simpa [h] using (conj1 0).symm
 
 private theorem compSet'_one : (compSet' 1).ncard = 1 := by
-  convert Set.ncard_singleton ([1] : List ℕ)
-  ext c
-  simp only [compSet', Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨hpos, _, hsum⟩
-    rcases c with _ | ⟨a, t⟩
-    · simp at hsum
-    · have ha := hpos a (by simp)
-      rcases t with _ | ⟨b, s⟩
-      · simp only [List.sum_cons, List.sum_nil] at hsum
-        have : a = 1 := by omega
-        subst this; rfl
-      · exfalso; have hb := hpos b (by simp)
-        simp only [List.sum_cons] at hsum; omega
-  · rintro rfl
-    refine ⟨fun a ha => ?_, by simp, by simp⟩
-    simp only [List.mem_singleton] at ha; omega
+  simpa [head2_empty, compSet_one] using conj2b 0
 
 private theorem compSet_two : (compSet 2).ncard = 1 := by
-  convert Set.ncard_singleton ([1, 1] : List ℕ)
-  ext c
-  simp only [compSet, Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨hval, hsum⟩
-    rcases c with _ | ⟨a, t⟩
-    · simp at hsum
-    · have ha := hval a (by simp)
-      rcases t with _ | ⟨b, s⟩
-      · exfalso; simp only [List.sum_cons, List.sum_nil] at hsum; omega
-      · have hb := hval b (by simp)
-        rcases s with _ | ⟨e, r⟩
-        · simp only [List.sum_cons, List.sum_nil] at hsum
-          have hA : a = 1 := by omega
-          have hB : b = 1 := by omega
-          subst hA; subst hB; rfl
-        · exfalso; have he := hval e (by simp)
-          simp only [List.sum_cons] at hsum; omega
-  · rintro rfl
-    refine ⟨fun a ha => ?_, by simp⟩
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
-    rcases ha with rfl | rfl <;> omega
+  have h := R1 0
+  rw [conj2b 1, head2_bij 1 le_rfl, compSet_zero, Set.ncard_singleton,
+    compSet_one, compSet'_one] at h
+  exact Nat.add_right_cancel h
 
 /--
 **Palindromic compositions without 2's.** For an integer $m \ge 0$, let $C(m)$ be the number of
