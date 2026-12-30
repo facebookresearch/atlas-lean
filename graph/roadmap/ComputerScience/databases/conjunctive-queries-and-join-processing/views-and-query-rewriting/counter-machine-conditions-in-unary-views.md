@@ -18,19 +18,16 @@ The views are unary conjunctive views with inequalities in their bodies, in the 
 
 Inequality atoms in the view bodies are used for the functionality and injectivity of $\mathit{succ}$ in condition 1 and for conditions 8 and 9.
 
-## Expansion
-
-A good expansion first checks the vocabulary and the conditions 1 to 9 against the proof of Theorem 5.1 in the paper cited below. It then states:
-
-- how counter values are represented by elements: the value $k$ by the element that is reached from an element of $\mathit{zero}$ in $k$ steps along $\mathit{succ}$;
-- for each condition, the unary conjunctive views with inequalities and the first-order sentence over them that express it;
-- that these views and this sentence are computable from $M$.
-
 ## Depends on
 
 - [First-order queries over unary conjunctive views](first-order-unary-conjunctive-view-queries.md)
 - [Conjunctive queries with inequalities](../conjunctive-queries/conjunctive-queries-with-inequalities.md)
 - [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md): the machines encoded here
+- [One step of a counter machine](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/counter-step.md): use two registers and a single halt label for all positions beyond the program.
+
+## Expansion
+
+Compare the local conditions with §5, Theorem 5.1, particularly the halt convention. Use the [successor and uniqueness tests](unary-tests-for-successors-and-unique-configurations.md), the [step tests](unary-step-tests-for-two-counters.md) and the [construction of the sentence](constructing-the-counter-machine-view-sentence.md). A counter value $k$ on a run is represented by the element reached in $k$ successor steps from a zero element. This interpretation along the run does not require a reachability test in a view.
 
 ## Sources
 
