@@ -14,6 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import MathlibExt.NumberTheory.Bernoulli.PolyBernoulliPoly
 public import MathlibExt.NumberTheory.HeightOneMultipleZetaSeries
+import MathlibExt.Combinatorics.Enumerative.StirlingAscPochhammer
 
 /-!
 # Height one multiple zeta series weighted by powers of a natural number
@@ -127,68 +128,6 @@ private lemma elemSymm_sum_real (a n : ℕ) :
   rw [hcast2, elemSymm_sum_factorial]
   push_cast
   ring
-
-private lemma stirlingFirst_eval (n : ℕ) (x : ℂ) :
-    (ascPochhammer ℂ n).eval x =
-      ∑ m ∈ Finset.range (n + 1), (Nat.stirlingFirst n m : ℂ) * x ^ m := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [ascPochhammer_succ_eval, ih]
-    have hzero : (n : ℂ) * (Nat.stirlingFirst n 0 : ℂ) = 0 := by
-      cases n with
-      | zero => simp
-      | succ k => simp [Nat.stirlingFirst_succ_zero]
-    have hshift : ∑ m ∈ Finset.range (n + 1),
-          (Nat.stirlingFirst n (m + 1) : ℂ) * x ^ (m + 1) =
-        (∑ m ∈ Finset.range (n + 1), (Nat.stirlingFirst n m : ℂ) * x ^ m) -
-          (Nat.stirlingFirst n 0 : ℂ) := by
-      have h := Finset.sum_range_succ' (fun m => (Nat.stirlingFirst n m : ℂ) * x ^ m)
-        (n + 1)
-      have hz : (Nat.stirlingFirst n (n + 1) : ℂ) * x ^ (n + 1) = 0 := by
-        simp [Nat.stirlingFirst_eq_zero_of_lt (Nat.lt_succ_self n)]
-      rw [Finset.sum_range_succ, hz, add_zero] at h
-      have h2 : (∑ m ∈ Finset.range (n + 1), (Nat.stirlingFirst n m : ℂ) * x ^ m) =
-          (∑ m ∈ Finset.range (n + 1),
-            (Nat.stirlingFirst n (m + 1) : ℂ) * x ^ (m + 1)) +
-            (Nat.stirlingFirst n 0 : ℂ) := by
-        simpa using h
-      rw [h2, add_sub_cancel_right]
-    conv_rhs => rw [Finset.sum_range_succ']
-    have h0 : (Nat.stirlingFirst (n + 1) 0 : ℂ) = 0 := by
-      exact_mod_cast Nat.stirlingFirst_succ_zero n
-    rw [h0]
-    simp only [pow_zero, mul_one, add_zero]
-    have step : ∀ m : ℕ, (Nat.stirlingFirst (n + 1) (m + 1) : ℂ) * x ^ (m + 1) =
-        ((n : ℂ) * (Nat.stirlingFirst n (m + 1) : ℂ) +
-          (Nat.stirlingFirst n m : ℂ)) * x ^ (m + 1) := fun m => by
-      rw [Nat.stirlingFirst_succ_succ]
-      push_cast
-      ring
-    simp_rw [step, add_mul, Finset.sum_add_distrib]
-    have e1 : ∑ m ∈ Finset.range (n + 1),
-          (n : ℂ) * (Nat.stirlingFirst n (m + 1) : ℂ) * x ^ (m + 1) =
-        (n : ℂ) * ((∑ m ∈ Finset.range (n + 1),
-          (Nat.stirlingFirst n m : ℂ) * x ^ m) - (Nat.stirlingFirst n 0 : ℂ)) := by
-      have hmul : ∑ m ∈ Finset.range (n + 1),
-            (n : ℂ) * (Nat.stirlingFirst n (m + 1) : ℂ) * x ^ (m + 1) =
-          (n : ℂ) * ∑ m ∈ Finset.range (n + 1),
-            (Nat.stirlingFirst n (m + 1) : ℂ) * x ^ (m + 1) := by
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro m _
-        ring
-      rw [hmul, hshift]
-    have e2 : ∑ m ∈ Finset.range (n + 1),
-          (Nat.stirlingFirst n m : ℂ) * x ^ (m + 1) =
-        (∑ m ∈ Finset.range (n + 1), (Nat.stirlingFirst n m : ℂ) * x ^ m) * x := by
-      rw [Finset.sum_mul]
-      apply Finset.sum_congr rfl
-      intro m _
-      rw [pow_succ]
-      ring
-    rw [e1, e2, mul_sub, hzero, sub_zero]
-    ring
 
 private lemma sum_stirlingSecond_factorial (n a : ℕ) :
     ∑ r ∈ Finset.range (n + 1), (-1 : ℚ) ^ r * (Nat.stirlingSecond n r : ℚ) *
@@ -493,7 +432,7 @@ private lemma rowSum_heightOneTermNat_zeta (n a : ℕ) (s : ℂ) :
     have h1 : (a.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero a
     have h2 : (n.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
     field_simp
-  rw [rowSum_heightOneTermNat, hratio, stirlingFirst_eval]
+  rw [rowSum_heightOneTermNat, hratio, ← Nat.sum_stirlingFirst_mul_pow]
   have e : ((a : ℂ) + 1) ^ (-s) *
         ((1 / (n.factorial : ℂ)) *
           ∑ m ∈ Finset.range (n + 1),
