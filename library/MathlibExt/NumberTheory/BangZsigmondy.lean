@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.PrimitiveDivisor
-import MathlibExt.NumberTheory.Cyclotomic.HomogenizedCyclotomicProduct
+import MathlibExt.NumberTheory.Cyclotomic.HomogenizedCyclotomic
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.NumberTheory.Multiplicity
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
@@ -69,6 +69,18 @@ natural-number difference. -/
 private theorem zsCastSub {a b m : ℕ} (hle : b ≤ a) :
     ((a ^ m - b ^ m : ℕ) : ℤ) = (a : ℤ) ^ m - (b : ℤ) ^ m := by
   rw [Nat.cast_sub (Nat.pow_le_pow_left hle m), Nat.cast_pow, Nat.cast_pow]
+
+/-- For `n ≥ 1` and natural numbers `a` and `b` with `b ≥ 1`, the product of
+`homogenizedCyclotomic d a b` over the divisors `d` of `n` is `a ^ n - b ^ n` in ℤ. The proof is
+the nonzero case of the one in `MathlibExt.NumberTheory.Cyclotomic.HomogenizedCyclotomicProduct`. -/
+private theorem zsProd {a b n : ℕ} (hn : 1 ≤ n) (hb : 1 ≤ b) :
+    ∏ d ∈ n.divisors, homogenizedCyclotomic d a b = (a : ℤ) ^ n - (b : ℤ) ^ n := by
+  have hb0 : b ≠ 0 := by omega
+  apply Int.cast_injective (α := ℚ)
+  rw [Int.cast_prod, Finset.prod_congr rfl fun d _ => homogenizedCyclotomic_cast d a b (by simpa),
+    Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, Nat.sum_totient, ← Polynomial.eval_prod,
+    Polynomial.prod_cyclotomic_eq_X_pow_sub_one hn]
+  simp [div_pow, mul_sub, mul_div_cancel₀, hb0]
 
 /-- `homogenizedCyclotomic n a b` is positive for `n ≥ 2` and `a, b ≥ 1`. -/
 private theorem zsPhi_pos {n a b : ℕ} (hn : 2 ≤ n) (ha : 1 ≤ a) (hb : 1 ≤ b) :
@@ -155,12 +167,12 @@ private theorem zsPrimitive_of_order {a b n p : ℕ} [Fact p.Prime]
     have hle : n ≤ s := Nat.le_of_dvd (by omega) hds
     omega
 
-/-- If no prime is primitive at index `n` and prime `p ∣ homogenizedCyclotomic n a b`,
-then `p ∤ b`, `p ∤ a`, `p ∣ n`, and for `n = p ^ k * n'` with `p ∤ n'`,
-we have `k ≥ 1` and `n' ∣ p - 1`. -/
+/-- For `n ≥ 2` and coprime `1 ≤ b < a`: if no prime is primitive at index `n` and the
+prime `p` divides `homogenizedCyclotomic n a b`, then `p ∤ b`, `p ∤ a`, `p ∣ n`, and for
+`n = p ^ k * n'` with `p ∤ n'`, we have `k ≥ 1` and `n' ∣ p - 1`. -/
 private theorem zsNoPrim_structure {a b n p k n' : ℕ} [Fact p.Prime]
     (hp : Nat.Prime p) (hn : 2 ≤ n)
-    (hcop : Nat.Coprime a b) (_hba : b < a)
+    (hcop : Nat.Coprime a b) (hb : 1 ≤ b) (_hba : b < a)
     (hno : ∀ q, Nat.Prime q →
       ¬ IntegerSequence.IsPrimitivePrimeDivisor
         (fun m => (a : ℤ) ^ m - (b : ℤ) ^ m) n q)
@@ -170,7 +182,7 @@ private theorem zsNoPrim_structure {a b n p k n' : ℕ} [Fact p.Prime]
   have h1n : 1 ≤ n := by omega
   have hdvdZ : (p : ℤ) ∣ (a : ℤ) ^ n - (b : ℤ) ^ n := by
     have hmem : homogenizedCyclotomic n a b ∣ (a : ℤ) ^ n - (b : ℤ) ^ n := by
-      rw [← prod_divisors_homogenizedCyclotomic h1n]
+      rw [← zsProd h1n hb]
       exact Finset.dvd_prod_of_mem _ (Nat.mem_divisors_self n (by omega))
     exact dvd_trans hdvd hmem
   have hpb : ¬ p ∣ b := not_dvd_right_of_prime_dvd_pow_sub_pow hp hcop hdvdZ h1n
@@ -213,11 +225,11 @@ private theorem zsPrime_lt_of_dvd {p q k m n : ℕ} (hp : Nat.Prime p) (hq : Nat
   have hle : q ≤ p - 1 := Nat.le_of_dvd (by omega) hqdvd'
   omega
 
-/-- Any two primes dividing `homogenizedCyclotomic n a b` are equal when no prime is
-primitive at index `n`. -/
+/-- For `n ≥ 2` and coprime `1 ≤ b < a`, any two primes dividing `homogenizedCyclotomic n a b`
+are equal when no prime is primitive at index `n`. -/
 private theorem zsUnique_prime {a b n p q : ℕ} [Fact p.Prime] [Fact q.Prime]
     (hp : Nat.Prime p) (hq : Nat.Prime q)
-    (hn : 2 ≤ n) (hcop : Nat.Coprime a b) (hba : b < a)
+    (hn : 2 ≤ n) (hcop : Nat.Coprime a b) (hb : 1 ≤ b) (hba : b < a)
     (hno : ∀ r, Nat.Prime r →
       ¬ IntegerSequence.IsPrimitivePrimeDivisor
         (fun m => (a : ℤ) ^ m - (b : ℤ) ^ m) n r)
@@ -230,17 +242,17 @@ private theorem zsUnique_prime {a b n p q : ℕ} [Fact p.Prime] [Fact q.Prime]
   obtain ⟨kq, nq', hnq'dvd, heqq⟩ :=
     Nat.exists_eq_pow_mul_and_not_dvd (by omega : n ≠ 0) q hq.ne_one
   obtain ⟨-, -, hpn, -, hnp'⟩ :=
-    zsNoPrim_structure hp hn hcop hba hno hpdvd heqp hnp'dvd
+    zsNoPrim_structure hp hn hcop hb hba hno hpdvd heqp hnp'dvd
   obtain ⟨-, -, hqn, -, hnq'⟩ :=
-    zsNoPrim_structure hq hn hcop hba hno hqdvd heqq hnq'dvd
+    zsNoPrim_structure hq hn hcop hb hba hno hqdvd heqq hnq'dvd
   have hqp : q < p := zsPrime_lt_of_dvd hp hq hne heqp hqn hnp'
   have hpq : p < q := zsPrime_lt_of_dvd hq hp (Ne.symm hne) heqq hpn hnq'
   omega
 
 /-- `homogenizedCyclotomic n a b * (a ^ N - b ^ N)` divides `a ^ n - b ^ n` in ℤ
-when `N ∣ n` and `N < n`. -/
+when `1 ≤ b`, `N ∣ n` and `1 ≤ N < n`. -/
 private theorem zsPhi_mul_dvd {a b n N : ℕ} (hn : 1 ≤ n) (hN1 : 1 ≤ N)
-    (hNn : N ∣ n) (hNlt : N < n) :
+    (hb : 1 ≤ b) (hNn : N ∣ n) (hNlt : N < n) :
     homogenizedCyclotomic n a b * ((a : ℤ) ^ N - (b : ℤ) ^ N) ∣ (a : ℤ) ^ n - (b : ℤ) ^ n := by
   have hn0 : n ≠ 0 := by omega
   have hmem_n : n ∈ n.divisors := Nat.mem_divisors_self n hn0
@@ -267,7 +279,7 @@ private theorem zsPhi_mul_dvd {a b n N : ℕ} (hn : 1 ≤ n) (hN1 : 1 ≤ N)
       ∣ ∏ d ∈ n.divisors, homogenizedCyclotomic d a b := by
     rw [hfac]
     exact mul_dvd_mul_left _ hproddvd
-  rw [← prod_divisors_homogenizedCyclotomic hn, ← prod_divisors_homogenizedCyclotomic hN1]
+  rw [← zsProd hn hb, ← zsProd hN1 hb]
   exact hmain
 
 /-- For `1 ≤ b < a` and `N ∣ n` with `1 ≤ N < n`: if the multiplicity of the prime `p`
@@ -279,7 +291,7 @@ private theorem zsNotSq_of_mult_le {a b n N p : ℕ} [Fact p.Prime]
     ¬ (p : ℤ) ^ 2 ∣ homogenizedCyclotomic n a b := by
   have hdivInt : homogenizedCyclotomic n a b * ((a : ℤ) ^ N - (b : ℤ) ^ N)
       ∣ (a : ℤ) ^ n - (b : ℤ) ^ n :=
-    zsPhi_mul_dvd (by omega) hN1 hNn hNlt
+    zsPhi_mul_dvd (by omega) hN1 hb hNn hNlt
   have hZpos : 0 < homogenizedCyclotomic n a b := zsPhi_pos (by omega) (by omega) hb
   have hdivNat : (homogenizedCyclotomic n a b).toNat * (a ^ N - b ^ N) ∣ (a ^ n - b ^ n) := by
     have h2 : ((((homogenizedCyclotomic n a b).toNat * (a ^ N - b ^ N) : ℕ)) : ℤ)
@@ -334,7 +346,7 @@ private theorem zsVal_odd {a b n p : ℕ} [Fact p.Prime]
   obtain ⟨k, n', hndvd, heq⟩ :=
     Nat.exists_eq_pow_mul_and_not_dvd (by omega : n ≠ 0) p hp.ne_one
   obtain ⟨hpb, hpa, -, hk, -⟩ :=
-    zsNoPrim_structure hp (by omega) hcop hba hno hdvd heq hndvd
+    zsNoPrim_structure hp (by omega) hcop hb hba hno hdvd heq hndvd
   obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
   set N : ℕ := p ^ k' * n' with hN
   have hn_eq : n = p * N := by
@@ -395,7 +407,7 @@ private theorem zsVal_two {a b n : ℕ} [Fact (Nat.Prime 2)]
   obtain ⟨k, n', hndvd, heq⟩ :=
     Nat.exists_eq_pow_mul_and_not_dvd (by omega : n ≠ 0) 2 hp.ne_one
   obtain ⟨hpb, hpa, -, hk, hn'dvd⟩ :=
-    zsNoPrim_structure hp (by omega) hcop hba hno hdvd heq hndvd
+    zsNoPrim_structure hp (by omega) hcop hb hba hno hdvd heq hndvd
   obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
   have hn'1 : n' = 1 := by
     have h1 : n' ∣ 2 - 1 := hn'dvd
@@ -484,7 +496,7 @@ private theorem zsSmall {a b n : ℕ}
           Int.natCast_dvd_natCast.mpr hdd
         rwa [hZcast] at h1
       have : Fact (Nat.Prime d) := Fact.mk hd
-      exact zsUnique_prime hd hP (by omega) hcop hba hno hddZ hPZ
+      exact zsUnique_prime hd hP (by omega) hcop hb hba hno hddZ hPZ
     have hpow : Z = P ^ Z.primeFactorsList.length :=
       Nat.eq_prime_pow_of_unique_prime_dvd hZ0 huniqNat
     have he1 : Z.primeFactorsList.length = 1 := by
@@ -508,7 +520,7 @@ private theorem zsSmall {a b n : ℕ}
     obtain ⟨kP, nP', hndvdP, heqP⟩ :=
       Nat.exists_eq_pow_mul_and_not_dvd (by omega : n ≠ 0) P hP.ne_one
     obtain ⟨-, -, hPn, -, -⟩ :=
-      zsNoPrim_structure hP (by omega) hcop hba hno hPZ heqP hndvdP
+      zsNoPrim_structure hP (by omega) hcop hb hba hno hPZ heqP hndvdP
     refine ⟨P, hP, hPn, ?_⟩
     have hcast : ((Z : ℕ) : ℤ) = ((P : ℕ) : ℤ) := by rw [hZP]
     rwa [hZcast] at hcast
@@ -1067,7 +1079,7 @@ public theorem bangZsigmondy_exists_primitivePrimeDivisor {a b n : ℕ}
         obtain ⟨kP, nP', hndvdP, heqP⟩ :=
           Nat.exists_eq_pow_mul_and_not_dvd (by omega : n ≠ 0) P hP.ne_one
         obtain ⟨-, -, -, hkP, hnP'dvd⟩ :=
-          zsNoPrim_structure hP (by omega) hcop hba hno hPZdvd heqP hndvdP
+          zsNoPrim_structure hP (by omega) hcop hb hba hno hPZdvd heqP hndvdP
         have heqP' : n = nP' * P ^ kP := by
           rw [heqP]
           ring
