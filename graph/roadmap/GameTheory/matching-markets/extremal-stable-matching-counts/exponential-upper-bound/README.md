@@ -16,6 +16,12 @@ counts both sides, not just one.
 - [Mixing poset](mixing-poset.md)
 - [Exponential bound on the downsets of a mixing poset](downset-count-of-a-mixing-poset.md)
 - [Stable matching counts as downset counts](stable-matching-count-as-a-downset-count.md)
+- [Rotations and the rotation poset of a preference profile](rotations-and-the-rotation-poset.md)
+- [A couple belongs to at most one rotation](a-pair-lies-in-at-most-one-rotation.md)
+- [Women skipped by a rotation are not stable partners](women-skipped-by-a-rotation-are-not-stable-partners.md)
+- [Stable matchings correspond to downsets of the rotation poset](stable-matchings-correspond-to-downsets-of-the-rotation-poset.md)
+- [Rotations that share an agent are comparable](rotations-sharing-an-agent-are-comparable.md)
+- [A set of rotations involves many agents](rotation-sets-involve-many-agents.md)
 
 ## In Mathlib
 

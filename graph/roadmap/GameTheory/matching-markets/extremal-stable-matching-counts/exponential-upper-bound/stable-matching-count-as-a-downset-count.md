@@ -10,19 +10,19 @@ Theorem 2.6 of Karlin, Oveis Gharan and Weber (p. 6) uses $n$ for the
 **total** number of agents. Here $n$ counts agents on one side, so the
 mixing parameter is $2n$, one chain per agent (§4, p. 9).
 
-## Expansion
-
-Construct the rotation poset and the correspondence between its downsets
-and stable matchings. For the chains indexed by the $2n$ agents, establish
-comparability of rotations sharing an agent and the bound on the number of
-agents involved in any set of rotations.
-
 ## Depends on
 
 - [Preference profile for $n$ men and $n$ women](../../../../GraphTheory/matchings-and-flows/stable-marriage-problem/preference-profile.md)
 - [Stable matching](../../../../GraphTheory/matchings-and-flows/stable-marriage-problem/is-stable-matching.md)
 - [Stable Matching Count](../../../../Combinatorics/elementary-enumeration/counting-stable-matchings/stable-matching-count.md)
 - [Mixing poset](mixing-poset.md)
+
+## Proof depends on
+
+- [Rotations and the rotation poset of a preference profile](rotations-and-the-rotation-poset.md), for the rotation poset and the agents of each rotation
+- [Stable matchings correspond to downsets of the rotation poset](stable-matchings-correspond-to-downsets-of-the-rotation-poset.md), with the rotation poset as the poset
+- [Rotations that share an agent are comparable](rotations-sharing-an-agent-are-comparable.md), so that the rotations to which one agent belongs form a chain
+- [A set of rotations involves many agents](rotation-sets-involve-many-agents.md), for the mixing inequality
 
 ## Sources
 
