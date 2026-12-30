@@ -982,100 +982,42 @@ end Tor
 
 /-! ### Flatness of the reduction modulo an ideal -/
 
-section Quotient
+section BaseChange
 
-variable {A B A' B' : Type} [CommRing A] [CommRing B] [Algebra A B] [CommRing A'] [CommRing B']
-  [Algebra A' B'] (α : A →+* A') (β : B →+* B')
-  (hαβ : ∀ a, algebraMap A' B' (α a) = β (algebraMap A B a))
+variable {R A S : Type} [CommRing R] [CommRing A] [CommRing S] [Algebra R A] [Algebra R S]
 
-include hαβ in
-private theorem smul_reduction (a : A) (b : B) : β (a • b) = α a • β b := by
-  rw [Algebra.smul_def, Algebra.smul_def, map_mul, hαβ]
+/-- The identification `(A ⊗ S) ⊗ N = S ⊗ N` for an `A`-module `N`. -/
+private def baseChangeEquiv (N : Type) [AddCommGroup N] [Module A N] [Module R N]
+    [IsScalarTower R A N] : (A ⊗[R] S) ⊗[A] N ≃+ S ⊗[R] N :=
+  (TensorProduct.comm A (A ⊗[R] S) N).toAddEquiv.trans
+    ((AlgebraTensorModule.cancelBaseChange R A A N S).toAddEquiv.trans
+      (TensorProduct.comm R N S).toAddEquiv)
 
-/-- The comparison `B ⊗[A] N → B' ⊗[A'] N` for an `A'`-module `N`. -/
-private def reductionMap (N : Type) [AddCommGroup N] [Module A N] [Module A' N]
-    (hN : ∀ (a : A) (x : N), a • x = α a • x) : B ⊗[A] N →+ B' ⊗[A'] N :=
-  TensorProduct.liftAddHom
-    (AddMonoidHom.mk' (fun b => AddMonoidHom.mk' (fun x => β b ⊗ₜ[A'] x) fun x y => tmul_add _ _ _)
-      fun b c => by
-        ext x
-        change β (b + c) ⊗ₜ[A'] x = β b ⊗ₜ[A'] x + β c ⊗ₜ[A'] x
-        rw [map_add, add_tmul])
-    fun a b x => by
-      change β (a • b) ⊗ₜ[A'] x = β b ⊗ₜ[A'] (a • x)
-      rw [smul_reduction α β hαβ, hN, smul_tmul]
+private theorem baseChangeEquiv_tmul (N : Type) [AddCommGroup N] [Module A N] [Module R N]
+    [IsScalarTower R A N] (a : A) (s : S) (x : N) :
+    baseChangeEquiv N ((a ⊗ₜ[R] s) ⊗ₜ[A] x) = s ⊗ₜ[R] (a • x) := rfl
 
-private theorem reductionMap_injective (hβ : Function.Surjective β)
-    (hker : ∀ b, β b = 0 → b ∈ (RingHom.ker α).map (algebraMap A B))
-    (N : Type) [AddCommGroup N] [Module A N] [Module A' N]
-    (hN : ∀ (a : A) (x : N), a • x = α a • x) (hα : Function.Surjective α) :
-    Function.Injective (reductionMap α β hαβ N hN) := by
-  let f : B →+ N →+ B ⊗[A] N :=
-    AddMonoidHom.mk' (fun b => AddMonoidHom.mk' (fun x => b ⊗ₜ[A] x) fun x y => tmul_add _ _ _)
-      fun b c => by
-        ext x
-        exact add_tmul b c x
-  have hf : β.toAddMonoidHom.ker ≤ f.ker := by
-    intro b hb
-    have hb' := hker b hb
-    rw [AddMonoidHom.mem_ker]
-    refine Submodule.span_induction (p := fun b _ => f b = 0) ?_ (map_zero f)
-      (fun x y _ _ hx hy => by rw [map_add, hx, hy, add_zero]) (fun c x _ hx => ?_) hb'
-    · rintro _ ⟨a, ha, rfl⟩
-      ext x
-      change algebraMap A B a ⊗ₜ[A] x = 0
-      have ha' : α a = 0 := ha
-      rw [Algebra.algebraMap_eq_smul_one, smul_tmul, hN, ha', zero_smul, tmul_zero]
-    · ext n
-      have h0 : x ⊗ₜ[A] n = 0 := DFunLike.congr_fun hx n
-      change (c • x) ⊗ₜ[A] n = 0
-      rw [← smul_tmul', h0, smul_zero]
-  let g : B' →+ N →+ B ⊗[A] N := β.toAddMonoidHom.liftOfSurjective hβ ⟨f, hf⟩
-  have hg (b : B) : g (β b) = f b :=
-    AddMonoidHom.liftOfRightInverse_comp_apply _ _ (Function.rightInverse_surjInv hβ) ⟨f, hf⟩ b
-  let r : B' ⊗[A'] N →+ B ⊗[A] N := TensorProduct.liftAddHom g fun a b x => by
-    obtain ⟨a, rfl⟩ := hα a
-    obtain ⟨b, rfl⟩ := hβ b
-    rw [← smul_reduction α β hαβ, hg, hg, ← hN]
-    exact smul_tmul a b x
-  have hr : r.comp (reductionMap α β hαβ N hN) = AddMonoidHom.id _ := by
-    ext z
+/-- For commutative `R`-algebras `A` and `S`, an `A`-module `T` identified with `A ⊗[R] S`
+and an `A`-linear map between modules with compatible `R`-actions, tensoring the map with `T`
+over `A` is injective exactly when tensoring its restriction with `S` over `R` is injective. -/
+private theorem lTensor_baseChange_injective_iff {T N' N : Type}
+    [addT : AddCommGroup T] [modT : Module A T]
+    [addN' : AddCommGroup N'] [modAN' : Module A N'] [modRN' : Module R N']
+    [towerN' : IsScalarTower R A N'] [addN : AddCommGroup N] [modAN : Module A N]
+    [modRN : Module R N] [towerN : IsScalarTower R A N]
+    (e : T ≃ₗ[A] A ⊗[R] S) (u : N' →ₗ[A] N) :
+    Function.Injective (u.lTensor T) ↔ Function.Injective ((u.restrictScalars R).lTensor S) := by
+  let f (M : Type) [AddCommGroup M] [Module A M] [Module R M] [IsScalarTower R A M] :=
+    (baseChangeEquiv (A := A) (R := R) (S := S) M).symm.trans (e.symm.rTensor M).toAddEquiv
+  have h : (u.lTensor T) ∘ f N' = f N ∘ (u.restrictScalars R).lTensor S := by
+    funext z
+    simp only [Function.comp_apply]
     induction z using TensorProduct.inductionOn with
-    | add x y hx hy => rw [map_add, map_add, hx, hy]
-    | tmul b x =>
-      change g (β b) x = b ⊗ₜ x
-      rw [hg]
-      rfl
-  exact Function.LeftInverse.injective (g := r) fun z => DFunLike.congr_fun hr z
+    | tmul s x => exact LinearMap.lTensor_tmul _ _ (e.symm (1 ⊗ₜ s)) x
+    | add z w hz hw => simp only [map_add, hz, hw]
+  rw [← Function.Injective.of_comp_iff' _ (f N').bijective, h, (f N).injective.of_comp_iff]
 
-private theorem reductionMap_surjective (hβ : Function.Surjective β)
-    (N : Type) [AddCommGroup N] [Module A N] [Module A' N]
-    (hN : ∀ (a : A) (x : N), a • x = α a • x) :
-    Function.Surjective (reductionMap α β hαβ N hN) := by
-  intro z
-  induction z using TensorProduct.inductionOn with
-  | add x y hx hy =>
-    obtain ⟨x, rfl⟩ := hx
-    obtain ⟨y, rfl⟩ := hy
-    exact ⟨x + y, map_add _ _ _⟩
-  | tmul b x =>
-    obtain ⟨b, rfl⟩ := hβ b
-    exact ⟨b ⊗ₜ x, rfl⟩
-
-/-- The comparison is natural in the module. -/
-private theorem reductionMap_lTensor {N' N : Type} [AddCommGroup N'] [Module A N'] [Module A' N']
-    [AddCommGroup N] [Module A N] [Module A' N] (hN' : ∀ (a : A) (x : N'), a • x = α a • x)
-    (hN : ∀ (a : A) (x : N), a • x = α a • x) (u : N' →ₗ[A] N) (u' : N' →ₗ[A'] N)
-    (hu : ∀ x, u' x = u x) (z : B ⊗[A] N') :
-    reductionMap α β hαβ N hN (u.lTensor B z) =
-      u'.lTensor B' (reductionMap α β hαβ N' hN' z) := by
-  induction z using TensorProduct.inductionOn with
-  | add x y hx hy => simp only [map_add, hx, hy]
-  | tmul b x =>
-    change β b ⊗ₜ[A'] u x = β b ⊗ₜ[A'] u' x
-    rw [hu]
-
-end Quotient
+end BaseChange
 
 section FaithfullyFlat
 
@@ -1084,10 +1026,14 @@ variable {A B : Type} [CommRing A] [CommRing B] [Algebra A B] (K : Ideal A)
   (hc : ∀ a : A, algebraMap (A ⧸ K) (B ⧸ K.map (algebraMap A B)) (Ideal.Quotient.mk K a) =
     Ideal.Quotient.mk (K.map (algebraMap A B)) (algebraMap A B a))
 
-omit [Algebra (A ⧸ K) (B ⧸ K.map (algebraMap A B))] in
-private theorem mem_map_ker (b : B) (hb : Ideal.Quotient.mk (K.map (algebraMap A B)) b = 0) :
-    b ∈ (RingHom.ker (Ideal.Quotient.mk K)).map (algebraMap A B) := by
-  rwa [Ideal.mk_ker, ← Ideal.Quotient.eq_zero_iff_mem]
+/-- For a commutative `A`-algebra `B` and an ideal `K` of `A`, if the given `A/K`-algebra
+structure on `B/KB` is induced by `A → B`, then `B/KB` is the base change of `B` to `A/K`. -/
+private def quotientBaseChange : (B ⧸ K.map (algebraMap A B)) ≃ₐ[A ⧸ K] (A ⧸ K) ⊗[A] B := by
+  rename_i alg
+  have h : alg = Ideal.Quotient.algebraQuotientMapQuotient (S := B) (p := K) :=
+    Algebra.algebra_ext _ _ (Ideal.Quotient.mk_surjective.forall.mpr hc)
+  subst alg
+  exact Algebra.TensorProduct.quotIdealMapEquivQuotTensor B K
 
 include hc in
 /-- If `B ⧸ K B` is flat over `A ⧸ K`, then `B` is flat modulo `K`. -/
@@ -1098,24 +1044,9 @@ private theorem flatMod_of_flat [Module.Flat (A ⧸ K) (B ⧸ K.map (algebraMap 
     hu (by rw [map_smul, hN a ha, map_zero])
   let _ := (show Module.IsTorsionBySet A N K from fun x a => hN a a.2 x).module
   let _ := (show Module.IsTorsionBySet A N' K from fun x a => hN' a a.2 x).module
-  let u' : N' →ₗ[A ⧸ K] N :=
-    { toFun := u
-      map_add' := map_add u
-      map_smul' := by
-        intro a x
-        obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective a
-        exact map_smul u a x }
-  have hu' : Function.Injective (u'.lTensor (B ⧸ K.map (algebraMap A B))) :=
-    Module.Flat.lTensor_preserves_injective_linearMap u' hu
-  have h := reductionMap_lTensor (B := B) (Ideal.Quotient.mk K) (Ideal.Quotient.mk _) hc
-    (N' := N') (N := N) (fun _ _ => rfl) (fun _ _ => rfl) u u' (fun _ => rfl)
-  have hinj := reductionMap_injective (B := B) (Ideal.Quotient.mk K) (Ideal.Quotient.mk _) hc
-    Ideal.Quotient.mk_surjective (mem_map_ker K) N' (fun _ _ => rfl) Ideal.Quotient.mk_surjective
-  rw [injective_iff_map_eq_zero]
-  intro z hz
-  apply hinj
-  apply hu'
-  rw [← h, hz, map_zero, map_zero, map_zero]
+  let u' : N' →ₗ[A ⧸ K] N := u.extendScalarsOfSurjective Ideal.Quotient.mk_surjective
+  exact (lTensor_baseChange_injective_iff (quotientBaseChange K hc).toLinearEquiv u').mp
+    (Module.Flat.lTensor_preserves_injective_linearMap u' hu)
 
 include hc in
 /-- If `B ⧸ K B` is faithfully flat over `A ⧸ K`, a module killed by `K` embeds in its base
@@ -1125,17 +1056,14 @@ private theorem faithful_of_faithfullyFlat
     (N : Type) [AddCommGroup N] [Module A N] (hN : ∀ a ∈ K, ∀ x : N, a • x = 0) :
     Function.Injective (fun x : N => (1 : B) ⊗ₜ[A] x) := by
   let _ := (show Module.IsTorsionBySet A N K from fun x a => hN a a.2 x).module
-  have key (x : N) (hx : (1 : B) ⊗ₜ[A] x = 0) : x = 0 := by
-    have h := congrArg (reductionMap (B := B) (Ideal.Quotient.mk K) (Ideal.Quotient.mk _) hc N
-      (fun _ _ => rfl)) hx
-    rw [map_zero] at h
-    change (1 : B ⧸ K.map (algebraMap A B)) ⊗ₜ[A ⧸ K] x = 0 at h
-    exact (Module.FaithfullyFlat.one_tmul_eq_zero_iff _ _ x).1 h
   intro x y hxy
-  rw [← sub_eq_zero]
-  apply key
-  rw [tmul_sub]
-  exact sub_eq_zero.2 hxy
+  rw [← sub_eq_zero, ← Module.FaithfullyFlat.one_tmul_eq_zero_iff (A ⧸ K) _
+    (A := B ⧸ K.map (algebraMap A B))]
+  apply ((quotientBaseChange K hc).toLinearEquiv.rTensor N).injective
+  apply (baseChangeEquiv (R := A) N).injective
+  rw [map_zero, map_zero, LinearEquiv.rTensor_tmul, AlgEquiv.toLinearEquiv_apply, map_one,
+    Algebra.TensorProduct.one_def, baseChangeEquiv_tmul, one_smul, tmul_sub, sub_eq_zero]
+  exact hxy
 
 include hc in
 /-- If `B` is flat modulo `K` and every module killed by `K` embeds in its base change to `B`,
@@ -1150,31 +1078,19 @@ private theorem faithfullyFlat_of_flatMod (hB : FlatMod K B)
     intro N' N _ _ _ _ u' hu
     let _ : Module A N := Module.compHom N (Ideal.Quotient.mk K)
     let _ : Module A N' := Module.compHom N' (Ideal.Quotient.mk K)
-    let u : N' →ₗ[A] N :=
-      { toFun := u'
-        map_add' := map_add u'
-        map_smul' := fun a x => map_smul u' (Ideal.Quotient.mk K a) x }
-    have hN (a : A) (ha : a ∈ K) (x : N) : a • x = 0 := by
-      change Ideal.Quotient.mk K a • x = 0
-      rw [Ideal.Quotient.eq_zero_iff_mem.2 ha, zero_smul]
-    have hu0 := hB u hu hN
-    have h := reductionMap_lTensor (B := B) (Ideal.Quotient.mk K) (Ideal.Quotient.mk _) hc
-      (N' := N') (N := N) (fun _ _ => rfl) (fun _ _ => rfl) u u' (fun _ => rfl)
-    have hinj := reductionMap_injective (B := B) (Ideal.Quotient.mk K) (Ideal.Quotient.mk _) hc
-      Ideal.Quotient.mk_surjective (mem_map_ker K) N (fun _ _ => rfl) Ideal.Quotient.mk_surjective
-    have hsurj := reductionMap_surjective (B := B) (Ideal.Quotient.mk K) (Ideal.Quotient.mk _) hc
-      Ideal.Quotient.mk_surjective N' (fun _ _ => rfl)
-    rw [injective_iff_map_eq_zero]
-    intro z hz
-    obtain ⟨z, rfl⟩ := hsurj z
-    rw [← h] at hz
-    have h0 : u.lTensor B z = 0 := hinj (by rw [hz, map_zero])
-    rw [hu0 (h0.trans (map_zero _).symm), map_zero]
+    have := IsScalarTower.of_compHom A (A ⧸ K) N
+    have := IsScalarTower.of_compHom A (A ⧸ K) N'
+    rw [lTensor_baseChange_injective_iff (quotientBaseChange K hc).toLinearEquiv]
+    apply hB _ hu
+    intro a ha x
+    change Ideal.Quotient.mk K a • x = 0
+    rw [Ideal.Quotient.eq_zero_iff_mem.2 ha, zero_smul]
   · intro N _ _ hN
     let _ : Module A N := Module.compHom N (Ideal.Quotient.mk K)
-    have hinj := reductionMap_injective (B := B) (Ideal.Quotient.mk K) (Ideal.Quotient.mk _) hc
-      Ideal.Quotient.mk_surjective (mem_map_ker K) N (fun _ _ => rfl) Ideal.Quotient.mk_surjective
-    have h0 : Subsingleton (B ⊗[A] N) := hinj.subsingleton
+    have := IsScalarTower.of_compHom A (A ⧸ K) N
+    have : Subsingleton (((A ⧸ K) ⊗[A] B) ⊗[A ⧸ K] N) :=
+      ((quotientBaseChange K hc).toLinearEquiv.rTensor N).symm.injective.subsingleton
+    have : Subsingleton (B ⊗[A] N) := (baseChangeEquiv (A := A ⧸ K) N).symm.injective.subsingleton
     exact (hf fun a ha x => by
       change Ideal.Quotient.mk K a • x = 0
       rw [Ideal.Quotient.eq_zero_iff_mem.2 ha, zero_smul]).subsingleton
@@ -2124,21 +2040,11 @@ private theorem FlatMod.trans {J : Ideal A} (hB : FlatMod J B)
   have h2 := hC (u.baseChange B) h1 (smul_baseChange_eq_zero hN)
   let e (N : Type) [AddCommGroup N] [Module A N] : C ⊗[B] (B ⊗[A] N) ≃ₗ[B] C ⊗[A] N :=
     AlgebraTensorModule.cancelBaseChange A B B C N
-  have h3 (z : C ⊗[B] (B ⊗[A] N')) :
-      u.lTensor C (e N' z) = e N ((u.baseChange B).lTensor C z) := by
-    induction z using TensorProduct.inductionOn with
-    | tmul c y =>
-      induction y using TensorProduct.inductionOn with
-      | tmul b n =>
-        simp only [e, LinearMap.lTensor_tmul, LinearMap.baseChange_tmul,
-          AlgebraTensorModule.cancelBaseChange_tmul]
-      | add y y' hy hy' => simp only [tmul_add, map_add, hy, hy']
-    | add x y hx hy => simp only [map_add, hx, hy]
-  rw [injective_iff_map_eq_zero]
-  intro z hz
-  obtain ⟨z, rfl⟩ := (e N').surjective z
-  rw [h3, map_eq_zero_iff _ (e N).injective] at hz
-  rw [h2 (hz.trans (map_zero _).symm), map_zero]
+  have h3 : (u.lTensor C) ∘ e N' = e N ∘ (u.baseChange B).lTensor C :=
+    funext fun z => DFunLike.congr_fun
+      (AlgebraTensorModule.lTensor_comp_cancelBaseChange A B B (M := C) u) z
+  rw [← Function.Injective.of_comp_iff' _ (e N').bijective, h3]
+  exact (e N).injective.comp h2
 
 /-- Weak covers are transitive. -/
 private theorem WeakCover.trans {K : Ideal A} (hB : WeakCover K B)
@@ -2161,17 +2067,6 @@ section BaseChange
 
 variable {R A S : Type} [CommRing R] [CommRing A] [CommRing S] [Algebra R A] [Algebra R S]
 
-/-- The identification `(A ⊗ S) ⊗ N = S ⊗ N` for an `A`-module `N`. -/
-private def baseChangeEquiv (N : Type) [AddCommGroup N] [Module A N] [Module R N]
-    [IsScalarTower R A N] : (A ⊗[R] S) ⊗[A] N ≃+ S ⊗[R] N :=
-  (TensorProduct.comm A (A ⊗[R] S) N).toAddEquiv.trans
-    ((AlgebraTensorModule.cancelBaseChange R A A N S).toAddEquiv.trans
-      (TensorProduct.comm R N S).toAddEquiv)
-
-private theorem baseChangeEquiv_tmul (N : Type) [AddCommGroup N] [Module A N] [Module R N]
-    [IsScalarTower R A N] (a : A) (s : S) (x : N) :
-    baseChangeEquiv N ((a ⊗ₜ[R] s) ⊗ₜ[A] x) = s ⊗ₜ[R] (a • x) := rfl
-
 /-- Weak covers are stable under base change, for any ideal containing the extension of `K`. -/
 private theorem WeakCover.baseChange {K : Ideal R} {L : Ideal A} (h : WeakCover K S)
     (hKL : K.map (algebraMap R A) ≤ L) : WeakCover L (A ⊗[R] S) where
@@ -2185,22 +2080,7 @@ private theorem WeakCover.baseChange {K : Ideal R} {L : Ideal A} (h : WeakCover 
       have h2 := Ideal.mem_map_of_mem (algebraMap R A) hr
       rw [Ideal.map_pow] at h2
       exact Ideal.pow_right_mono hKL n h2) x
-    have h2 (z : (A ⊗[R] S) ⊗[A] N') : baseChangeEquiv N (u.lTensor _ z) =
-        (u.restrictScalars R).lTensor S (baseChangeEquiv N' z) := by
-      induction z using TensorProduct.inductionOn with
-      | tmul y x =>
-        induction y using TensorProduct.inductionOn with
-        | tmul a s =>
-          rw [LinearMap.lTensor_tmul, baseChangeEquiv_tmul, baseChangeEquiv_tmul,
-            LinearMap.lTensor_tmul, ← map_smul]
-          rfl
-        | add y y' hy hy' => simp only [add_tmul, map_add, hy, hy']
-      | add x y hx hy => simp only [map_add, hx, hy]
-    rw [injective_iff_map_eq_zero]
-    intro z hz
-    apply (baseChangeEquiv N').injective
-    apply h1
-    rw [← h2, hz, map_zero, map_zero, map_zero]
+    exact (lTensor_baseChange_injective_iff (LinearEquiv.refl A (A ⊗[R] S)) u).mpr h1
   faithful N _ _ hN := by
     let _ : Module R N := Module.compHom N (algebraMap R A)
     have : IsScalarTower R A N := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
