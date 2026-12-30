@@ -11,21 +11,19 @@ For $b = 2$ this is the [dyadic adding map](../../../../NumberTheory/digits-nume
 ## Depends on
 
 - [The dyadic adding map](../../../../NumberTheory/digits-numeration/digit-properties/binary-digit-sums-and-the-trollope-delange-formu/dyadic-odometer.md) (the case $b = 2$)
+- [Adding one on digit prefixes](adding-one-on-digit-prefixes.md)
+- [Product of probability measures](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/infinite-pi.md)
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
 ## Proof depends on
 
-- [Measurable cylinders form a π-system](../../../../MeasureTheory/measurable-spaces/constructions-of-measurable-spaces/measurable-cylinders-form-a-pi-system.md)
-- [Fourier inversion on a finite abelian group](../../../../Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-transform-on-finite-abelian-groups/dft-inversion.md)
-- [Stone–Weierstrass density for a separating algebra](../../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md)
+- [Invariant probability of the adding map](invariant-law-of-the-adding-map.md)
+- [Eigenfunctions indexed by fractions modulo one](eigenfunctions-of-the-adding-map.md)
+- [Fourier bases of digit prefixes and their limit](prefix-fourier-bases-for-the-adding-map.md)
 
 ## Expansion
 
-A good expansion links:
-
-- a page for the adding map $T$ in base $b$ on $\{0, \dots, b-1\}^{\mathbb N}$, its continuity, and the relation $N_n(Tx) \equiv N_n(x) + 1 \pmod{b^n}$;
-- a page for item 1: an invariant probability measure gives every cylinder of length $n$ the mass $b^{-n}$, so it is the uniform product measure, which is invariant;
-- a page for item 2: the function $\varphi_r$ does not depend on the fraction $m/b^n$ that represents $r$, and it is an eigenfunction with eigenvalue $e(r)$;
-- a page for item 3: the functions $\varphi_r$ with $b^n r = 0$ are an orthonormal basis of the functions of the first $n$ digits, and the functions of finitely many digits are dense in $L^2(\mu)$.
+Check the base-two spectrum and the prime-base identification against the cited exercises. Distinguish the finite prefix bases from the full Hilbert basis.
 
 ## Sources
 

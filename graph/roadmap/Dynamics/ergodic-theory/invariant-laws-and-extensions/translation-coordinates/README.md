@@ -10,6 +10,10 @@ An eigenfunction records a phase that advances by a fixed angle at each step. Re
 ## Examples
 
 - [Ergodicity of translations of the infinite torus](ergodicity-of-translations-of-the-infinite-torus.md)
+- [Adding one on digit prefixes](adding-one-on-digit-prefixes.md)
+- [Invariant probability of the adding map](invariant-law-of-the-adding-map.md)
+- [Eigenfunctions indexed by fractions modulo one](eigenfunctions-of-the-adding-map.md)
+- [Fourier bases of digit prefixes and their limit](prefix-fourier-bases-for-the-adding-map.md)
 - [The adding map in an integer base is uniquely ergodic with an explicit eigenbasis](adding-map-in-an-integer-base.md)
 - [Circle rotations up to isomorphism modulo null sets](circle-rotations-up-to-isomorphism.md)
 
