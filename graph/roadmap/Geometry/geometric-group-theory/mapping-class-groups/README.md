@@ -3,6 +3,8 @@
 The pages introduce mapping classes, intersection numbers, Dehn twists and their relations. They also discuss generation and the curve complex, as well as the action of mapping classes on first homology and their outer action on the surface fundamental group.
 
 - [Mapping class group of an orientable surface](mapping-class-group-of-a-surface.md)
+- [Extended mapping class group of an orientable surface](extended-mapping-class-group-of-a-surface.md)
+- [Pure mapping class group of an orientable surface](pure-mapping-class-group-of-a-surface.md)
 - [Geometric and algebraic intersection numbers on a surface](geometric-and-algebraic-intersection-numbers.md)
 - [Bigon criterion for minimal position of curves](bigon-criterion-for-minimal-position.md)
 - [Mapping class group of the torus is SL_2(Z)](mapping-class-group-of-torus.md)
