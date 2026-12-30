@@ -13,12 +13,11 @@ Every Sudoku puzzle can be translated, by an algorithm, into the question whethe
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-A good expansion links pages for expressible and weakly expressible properties of functions $\alpha \colon G \to H$, for $G$ finitely generated and $H$ finite abelian, given by systems of functional equations $\biguplus_{j} (\alpha(x + h_{i,j}) + E_{i,j}) = E'_i$ for all $x \in G$ (Definition 6.1, pp. 33–35); for Proposition 6.3 (pp. 35–36), by which every weakly expressible property is satisfiable exactly when a single tile computed from it tiles a periodic set; and for Theorem 6.4 (p. 36), by which solvability of an $(S, C)$-Sudoku puzzle is equivalent to satisfiability of a weakly expressible property over $\mathbb{Z}^2 \times \mathbb{Z}/2\mathbb{Z}$ computed from $S$ and $C$.
+- [Sudoku puzzles reduce to weakly expressible properties](sudoku-puzzles-reduce-to-weakly-expressible-properties.md)
+- [Satisfiability of weakly expressible properties reduces to monotiling](weakly-expressible-properties-reduce-to-monotiling.md)
+- [Mapping reductions are computed by multi-stack machines](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Many-one reducibility is transitive](../../../degrees-and-hierarchies/many-one-reducible-trans.md)
 
 ## Sources
 
-- R. Greenfeld and T. Tao, "Undecidability of translational monotilings", *Journal of the European Mathematical Society*, published online 2025, doi:[10.4171/JEMS/1673](https://doi.org/10.4171/JEMS/1673) (not read; unverified); read in arXiv:2309.09504v2: Theorem 3.3 (p. 12), proved in Section 6 (pp. 33–42), in the numbering of that version.
+- R. Greenfeld and T. Tao, "Undecidability of translational monotilings", *Journal of the European Mathematical Society*, published online 2025, doi:[10.4171/JEMS/1673](https://doi.org/10.4171/JEMS/1673) (not read; unverified); read in arXiv:2309.09504v2: Theorem 3.3 (p. 12), which Section 6 reduces to Theorem 6.4 (p. 36) by Proposition 6.3 (p. 35), in the numbering of that version.
