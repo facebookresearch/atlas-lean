@@ -323,40 +323,6 @@ private lemma hcPaley (p : ℕ) [Fact p.Prime]
     ring
   exact ⟨hsum, haut⟩
 
-/-- Pin: character times a shifted indicator. -/
-private lemma hcPinChiAdd (r : ℕ) [Fact r.Prime] (t : ZMod r) :
-    ∑ b : ZMod r, quadraticChar (ZMod r) b * (if b + t = 0 then (1 : ℤ) else 0)
-      = quadraticChar (ZMod r) (-t) := by
-  classical
-  have hstep : ∀ b : ZMod r, quadraticChar (ZMod r) b *
-      (if b + t = 0 then (1 : ℤ) else 0)
-      = (if b = -t then quadraticChar (ZMod r) b else 0) := by
-    intro b
-    by_cases hy : b = -t
-    · rw [hy]
-      simp
-    · have hy2 : ¬ b + t = 0 := by
-        intro hcon
-        exact hy (add_eq_zero_iff_eq_neg.mp hcon)
-      simp [hy, hy2]
-  rw [Finset.sum_congr rfl (fun b _ => hstep b), Finset.sum_ite_eq']
-  simp
-
-/-- Pin: character times a point indicator. -/
-private lemma hcPinChiPt (r : ℕ) [Fact r.Prime] (c : ZMod r) :
-    ∑ b : ZMod r, quadraticChar (ZMod r) b * (if b = c then (1 : ℤ) else 0)
-      = quadraticChar (ZMod r) c := by
-  classical
-  have hstep : ∀ b : ZMod r, quadraticChar (ZMod r) b * (if b = c then (1 : ℤ) else 0)
-      = (if b = c then quadraticChar (ZMod r) b else 0) := by
-    intro b
-    by_cases hy : b = c
-    · rw [hy]
-      simp
-    · simp [hy]
-  rw [Finset.sum_congr rfl (fun b _ => hstep b), Finset.sum_ite_eq']
-  simp
-
 /-- Pin: a shifted indicator sums to one. -/
 private lemma hcPinOneAdd (r : ℕ) [Fact r.Prime] (t : ZMod r) :
     ∑ b : ZMod r, (if b + t = 0 then (1 : ℤ) else 0) = 1 := by
@@ -373,21 +339,6 @@ private lemma hcPinOneAdd (r : ℕ) [Fact r.Prime] (t : ZMod r) :
       simp [hy, hy2]
   rw [Finset.sum_congr rfl (fun b _ => hstep b), Finset.sum_ite_eq']
   simp
-
-/-- A shifted character sum vanishes. -/
-private lemma hcSumChiShift (r : ℕ) [Fact r.Prime]
-    (hF : ringChar (ZMod r) ≠ 2) (t : ZMod r) :
-    ∑ b : ZMod r, quadraticChar (ZMod r) (b + t) = 0 := by
-  classical
-  have hcoe : ⇑(Equiv.addRight t) = fun b : ZMod r => b + t := Equiv.coe_addRight t
-  calc ∑ b : ZMod r, quadraticChar (ZMod r) (b + t)
-      = ∑ b : ZMod r, quadraticChar (ZMod r) ((Equiv.addRight t) b) := by
-        apply Finset.sum_congr rfl
-        intro b _
-        rw [hcoe]
-    _ = ∑ b : ZMod r, quadraticChar (ZMod r) b :=
-        Equiv.sum_comp (Equiv.addRight t) (quadraticChar (ZMod r))
-    _ = 0 := quadraticChar_sum_zero hF
 
 /-- A constant-one sum over `ZMod`. -/
 private lemma hcSumOne (r : ℕ) [NeZero r] : ∑ _b : ZMod r, (1 : ℤ) = (r : ℤ) := by
@@ -454,7 +405,6 @@ private lemma hcTwinAA (p q : ℕ) [Fact p.Prime] [Fact q.Prime]
 
 /-- Twin-prime cross terms vanish. -/
 private lemma hcTwinCross (p q : ℕ) [Fact p.Prime] [Fact q.Prime]
-    (hFp : ringChar (ZMod p) ≠ 2) (hFq : ringChar (ZMod q) ≠ 2)
     (ψA : ZMod p × ZMod q → ℤ)
     (ψE : ZMod p × ZMod q → ℤ)
     (hA : ∀ x, ψA x = quadraticChar (ZMod p) x.1 * quadraticChar (ZMod q) x.2)
@@ -463,220 +413,16 @@ private lemma hcTwinCross (p q : ℕ) [Fact p.Prime] [Fact q.Prime]
     (s : ZMod p) (t : ZMod q)
     (hprod : quadraticChar (ZMod p) (-1) * quadraticChar (ZMod q) (-1) = -1) :
     (∑ x, ψA x * ψE (x + (s, t))) + (∑ x, ψE x * ψA (x + (s, t))) = 0 := by
-  classical
-  have hC1 : ∑ x : ZMod p × ZMod q,
-      (quadraticChar (ZMod p) x.1 * quadraticChar (ZMod q) x.2) *
-      ((if x.2 + t = 0 then (1 : ℤ) else 0) * (1 + (if x.1 + s = 0 then (1 : ℤ) else 0)))
-      = quadraticChar (ZMod p) (-s) * quadraticChar (ZMod q) (-t) := by
-    have hinner : ∀ a : ZMod p, ∑ b : ZMod q,
-        (quadraticChar (ZMod p) a * quadraticChar (ZMod q) b) *
-        ((if b + t = 0 then (1 : ℤ) else 0) * (1 + (if a + s = 0 then (1 : ℤ) else 0)))
-        = (quadraticChar (ZMod p) a * (1 + (if a + s = 0 then (1 : ℤ) else 0))) *
-          quadraticChar (ZMod q) (-t) := by
-      intro a
-      calc ∑ b : ZMod q, (quadraticChar (ZMod p) a * quadraticChar (ZMod q) b) *
-            ((if b + t = 0 then (1 : ℤ) else 0) * (1 + (if a + s = 0 then (1 : ℤ) else 0)))
-          = (quadraticChar (ZMod p) a * (1 + (if a + s = 0 then (1 : ℤ) else 0))) *
-            (∑ b : ZMod q, quadraticChar (ZMod q) b *
-              (if b + t = 0 then (1 : ℤ) else 0)) := by
-            rw [Finset.mul_sum]
-            apply Finset.sum_congr rfl
-            intro b _
-            ring
-        _ = _ := by rw [hcPinChiAdd q t]
-    have houter : ∑ a : ZMod p, quadraticChar (ZMod p) a *
-        (1 + (if a + s = 0 then (1 : ℤ) else 0))
-        = quadraticChar (ZMod p) (-s) := by
-      have hsplit : ∀ a : ZMod p, quadraticChar (ZMod p) a *
-          (1 + (if a + s = 0 then (1 : ℤ) else 0))
-          = quadraticChar (ZMod p) a +
-            quadraticChar (ZMod p) a * (if a + s = 0 then (1 : ℤ) else 0) := by
-        intro a
-        ring
-      rw [Finset.sum_congr rfl (fun a _ => hsplit a)]
-      rw [Finset.sum_add_distrib, quadraticChar_sum_zero hFp, zero_add]
-      exact hcPinChiAdd p s
-    calc ∑ x : ZMod p × ZMod q, (quadraticChar (ZMod p) x.1 * quadraticChar (ZMod q) x.2) *
-          ((if x.2 + t = 0 then (1 : ℤ) else 0) * (1 + (if x.1 + s = 0 then (1 : ℤ) else 0)))
-        = ∑ a : ZMod p, ∑ b : ZMod q, (quadraticChar (ZMod p) a * quadraticChar (ZMod q) b) *
-          ((if b + t = 0 then (1 : ℤ) else 0) * (1 + (if a + s = 0 then (1 : ℤ) else 0))) := by
-          simp only [Fintype.sum_prod_type]
-      _ = ∑ a : ZMod p, (quadraticChar (ZMod p) a * (1 + (if a + s = 0 then (1 : ℤ) else 0))) *
-          quadraticChar (ZMod q) (-t) :=
-          Finset.sum_congr rfl (fun a _ => hinner a)
-      _ = (∑ a : ZMod p, quadraticChar (ZMod p) a * (1 + (if a + s = 0 then (1 : ℤ) else 0))) *
-          quadraticChar (ZMod q) (-t) := by
-          rw [Finset.sum_mul]
-      _ = _ := by rw [houter]
-  have hC2 : ∑ x : ZMod p × ZMod q,
-      (quadraticChar (ZMod p) x.1 * quadraticChar (ZMod q) x.2) *
-      (if x.1 + s = 0 then (1 : ℤ) else 0) = 0 := by
-    have hinner : ∀ a : ZMod p, ∑ b : ZMod q,
-        (quadraticChar (ZMod p) a * quadraticChar (ZMod q) b) *
-        (if a + s = 0 then (1 : ℤ) else 0)
-        = (quadraticChar (ZMod p) a * (if a + s = 0 then (1 : ℤ) else 0)) *
-          (∑ b : ZMod q, quadraticChar (ZMod q) b) := by
-      intro a
-      calc ∑ b : ZMod q, (quadraticChar (ZMod p) a * quadraticChar (ZMod q) b) *
-            (if a + s = 0 then (1 : ℤ) else 0)
-          = (quadraticChar (ZMod p) a * (if a + s = 0 then (1 : ℤ) else 0)) *
-            (∑ b : ZMod q, quadraticChar (ZMod q) b) := by
-            rw [Finset.mul_sum]
-            apply Finset.sum_congr rfl
-            intro b _
-            ring
-        _ = _ := by rw [quadraticChar_sum_zero hFq, mul_zero]
-    calc ∑ x : ZMod p × ZMod q, (quadraticChar (ZMod p) x.1 * quadraticChar (ZMod q) x.2) *
-          (if x.1 + s = 0 then (1 : ℤ) else 0)
-        = ∑ a : ZMod p, ∑ b : ZMod q, (quadraticChar (ZMod p) a * quadraticChar (ZMod q) b) *
-          (if a + s = 0 then (1 : ℤ) else 0) := by
-          simp only [Fintype.sum_prod_type]
-      _ = ∑ a : ZMod p, (quadraticChar (ZMod p) a * (if a + s = 0 then (1 : ℤ) else 0)) *
-          (∑ b : ZMod q, quadraticChar (ZMod q) b) :=
-          Finset.sum_congr rfl (fun a _ => hinner a)
-      _ = (∑ a : ZMod p, quadraticChar (ZMod p) a * (if a + s = 0 then (1 : ℤ) else 0)) *
-          (∑ b : ZMod q, quadraticChar (ZMod q) b) := by
-          rw [Finset.sum_mul]
-      _ = 0 := by rw [quadraticChar_sum_zero hFq, mul_zero]
-  have hC3 : ∑ x : ZMod p × ZMod q,
-      ((if x.2 = 0 then (1 : ℤ) else 0) * (1 + (if x.1 = 0 then (1 : ℤ) else 0))) *
-      (quadraticChar (ZMod p) (x.1 + s) * quadraticChar (ZMod q) (x.2 + t))
-      = quadraticChar (ZMod p) s * quadraticChar (ZMod q) t := by
-    have hinner : ∀ a : ZMod p, ∑ b : ZMod q,
-        ((if b = 0 then (1 : ℤ) else 0) * (1 + (if a = 0 then (1 : ℤ) else 0))) *
-        (quadraticChar (ZMod p) (a + s) * quadraticChar (ZMod q) (b + t))
-        = ((1 + (if a = 0 then (1 : ℤ) else 0)) * quadraticChar (ZMod p) (a + s)) *
-          quadraticChar (ZMod q) t := by
-      intro a
-      have hpin : ∑ b : ZMod q, (if b = 0 then (1 : ℤ) else 0) *
-          quadraticChar (ZMod q) (b + t) = quadraticChar (ZMod q) t := by
-        have hstep : ∀ b : ZMod q, (if b = 0 then (1 : ℤ) else 0) *
-            quadraticChar (ZMod q) (b + t)
-            = (if b = 0 then quadraticChar (ZMod q) (b + t) else 0) := by
-          intro b
-          by_cases hy : b = 0
-          · rw [hy]
-            simp
-          · simp [hy]
-        rw [Finset.sum_congr rfl (fun b _ => hstep b), Finset.sum_ite_eq']
-        simp
-      calc ∑ b : ZMod q, ((if b = 0 then (1 : ℤ) else 0) * (1 + (if a = 0 then (1 : ℤ) else 0))) *
-            (quadraticChar (ZMod p) (a + s) * quadraticChar (ZMod q) (b + t))
-          = ((1 + (if a = 0 then (1 : ℤ) else 0)) * quadraticChar (ZMod p) (a + s)) *
-            (∑ b : ZMod q, (if b = 0 then (1 : ℤ) else 0) * quadraticChar (ZMod q) (b + t)) := by
-            rw [Finset.mul_sum]
-            apply Finset.sum_congr rfl
-            intro b _
-            ring
-        _ = _ := by rw [hpin]
-    have houter : ∑ a : ZMod p, (1 + (if a = 0 then (1 : ℤ) else 0)) *
-        quadraticChar (ZMod p) (a + s) = quadraticChar (ZMod p) s := by
-      have hsplit : ∀ a : ZMod p, (1 + (if a = 0 then (1 : ℤ) else 0)) *
-          quadraticChar (ZMod p) (a + s)
-          = quadraticChar (ZMod p) (a + s) +
-            (if a = 0 then (1 : ℤ) else 0) * quadraticChar (ZMod p) (a + s) := by
-        intro a
-        ring
-      have hpin : ∑ a : ZMod p, (if a = 0 then (1 : ℤ) else 0) *
-          quadraticChar (ZMod p) (a + s) = quadraticChar (ZMod p) s := by
-        have hstep : ∀ a : ZMod p, (if a = 0 then (1 : ℤ) else 0) *
-            quadraticChar (ZMod p) (a + s)
-            = (if a = 0 then quadraticChar (ZMod p) (a + s) else 0) := by
-          intro a
-          by_cases hy : a = 0
-          · rw [hy]
-            simp
-          · simp [hy]
-        rw [Finset.sum_congr rfl (fun a _ => hstep a), Finset.sum_ite_eq']
-        simp
-      rw [Finset.sum_congr rfl (fun a _ => hsplit a)]
-      rw [Finset.sum_add_distrib, hcSumChiShift p hFp s, zero_add]
-      exact hpin
-    calc ∑ x : ZMod p × ZMod q, ((if x.2 = 0 then (1 : ℤ) else 0) *
-          (1 + (if x.1 = 0 then (1 : ℤ) else 0))) *
-          (quadraticChar (ZMod p) (x.1 + s) * quadraticChar (ZMod q) (x.2 + t))
-        = ∑ a : ZMod p, ∑ b : ZMod q, ((if b = 0 then (1 : ℤ) else 0) *
-          (1 + (if a = 0 then (1 : ℤ) else 0))) *
-          (quadraticChar (ZMod p) (a + s) * quadraticChar (ZMod q) (b + t)) := by
-          simp only [Fintype.sum_prod_type]
-      _ = ∑ a : ZMod p, ((1 + (if a = 0 then (1 : ℤ) else 0)) *
-          quadraticChar (ZMod p) (a + s)) * quadraticChar (ZMod q) t :=
-          Finset.sum_congr rfl (fun a _ => hinner a)
-      _ = (∑ a : ZMod p, (1 + (if a = 0 then (1 : ℤ) else 0)) *
-          quadraticChar (ZMod p) (a + s)) * quadraticChar (ZMod q) t := by
-          rw [Finset.sum_mul]
-      _ = _ := by rw [houter]
-  have hC4 : ∑ x : ZMod p × ZMod q,
-      (if x.1 = 0 then (1 : ℤ) else 0) *
-      (quadraticChar (ZMod p) (x.1 + s) * quadraticChar (ZMod q) (x.2 + t)) = 0 := by
-    have hinner : ∀ a : ZMod p, ∑ b : ZMod q,
-        (if a = 0 then (1 : ℤ) else 0) *
-        (quadraticChar (ZMod p) (a + s) * quadraticChar (ZMod q) (b + t))
-        = ((if a = 0 then (1 : ℤ) else 0) * quadraticChar (ZMod p) (a + s)) *
-          (∑ b : ZMod q, quadraticChar (ZMod q) (b + t)) := by
-      intro a
-      calc ∑ b : ZMod q, (if a = 0 then (1 : ℤ) else 0) *
-            (quadraticChar (ZMod p) (a + s) * quadraticChar (ZMod q) (b + t))
-          = ((if a = 0 then (1 : ℤ) else 0) * quadraticChar (ZMod p) (a + s)) *
-            (∑ b : ZMod q, quadraticChar (ZMod q) (b + t)) := by
-            rw [Finset.mul_sum]
-            apply Finset.sum_congr rfl
-            intro b _
-            ring
-        _ = _ := by rw [hcSumChiShift q hFq t, mul_zero]
-    calc ∑ x : ZMod p × ZMod q, (if x.1 = 0 then (1 : ℤ) else 0) *
-          (quadraticChar (ZMod p) (x.1 + s) * quadraticChar (ZMod q) (x.2 + t))
-        = ∑ a : ZMod p, ∑ b : ZMod q, (if a = 0 then (1 : ℤ) else 0) *
-          (quadraticChar (ZMod p) (a + s) * quadraticChar (ZMod q) (b + t)) := by
-          simp only [Fintype.sum_prod_type]
-      _ = ∑ a : ZMod p, ((if a = 0 then (1 : ℤ) else 0) * quadraticChar (ZMod p) (a + s)) *
-          (∑ b : ZMod q, quadraticChar (ZMod q) (b + t)) :=
-          Finset.sum_congr rfl (fun a _ => hinner a)
-      _ = (∑ a : ZMod p, (if a = 0 then (1 : ℤ) else 0) * quadraticChar (ZMod p) (a + s)) *
-          (∑ b : ZMod q, quadraticChar (ZMod q) (b + t)) := by
-          rw [Finset.sum_mul]
-      _ = 0 := by rw [hcSumChiShift q hFq t, mul_zero]
-  have e1 : ∀ x : ZMod p × ZMod q, (x + (s, t)).1 = x.1 + s := fun x => rfl
-  have e2 : ∀ x : ZMod p × ZMod q, (x + (s, t)).2 = x.2 + t := fun x => rfl
-  have hexpand1 : ∀ x : ZMod p × ZMod q, ψA x * ψE (x + (s, t))
-      = ((quadraticChar (ZMod p) x.1 * quadraticChar (ZMod q) x.2) *
-        ((if x.2 + t = 0 then (1 : ℤ) else 0) * (1 + (if x.1 + s = 0 then (1 : ℤ) else 0)))) -
-        ((quadraticChar (ZMod p) x.1 * quadraticChar (ZMod q) x.2) *
-        (if x.1 + s = 0 then (1 : ℤ) else 0)) := by
-    intro x
-    rw [hA x, hE (x + (s, t)), e1 x, e2 x]
-    ring
-  have hexpand2 : ∀ x : ZMod p × ZMod q, ψE x * ψA (x + (s, t))
-      = (((if x.2 = 0 then (1 : ℤ) else 0) * (1 + (if x.1 = 0 then (1 : ℤ) else 0))) *
-        (quadraticChar (ZMod p) (x.1 + s) * quadraticChar (ZMod q) (x.2 + t))) -
-        ((if x.1 = 0 then (1 : ℤ) else 0) *
-        (quadraticChar (ZMod p) (x.1 + s) * quadraticChar (ZMod q) (x.2 + t))) := by
-    intro x
-    rw [hE x, hA (x + (s, t)), e1 x, e2 x]
-    ring
-  have hm1 : quadraticChar (ZMod p) (-s)
-      = quadraticChar (ZMod p) (-1) * quadraticChar (ZMod p) s := by
-    have e : (-s : ZMod p) = (-1) * s := by ring
-    rw [e, map_mul (quadraticChar (ZMod p)) (-1) s]
-  have hm2 : quadraticChar (ZMod q) (-t)
-      = quadraticChar (ZMod q) (-1) * quadraticChar (ZMod q) t := by
-    have e : (-t : ZMod q) = (-1) * t := by ring
-    rw [e, map_mul (quadraticChar (ZMod q)) (-1) t]
-  have hfin : (quadraticChar (ZMod p) (-1) * quadraticChar (ZMod p) s) *
-      (quadraticChar (ZMod q) (-1) * quadraticChar (ZMod q) t) +
-      (quadraticChar (ZMod p) s * quadraticChar (ZMod q) t) = 0 := by
-    have hfactor : (quadraticChar (ZMod p) (-1) * quadraticChar (ZMod p) s) *
-        (quadraticChar (ZMod q) (-1) * quadraticChar (ZMod q) t)
-        = (quadraticChar (ZMod p) (-1) * quadraticChar (ZMod q) (-1)) *
-          (quadraticChar (ZMod p) s * quadraticChar (ZMod q) t) := by
-      ring
-    rw [hfactor, hprod]
-    ring
-  rw [Finset.sum_congr rfl (fun x _ => hexpand1 x)]
-  rw [Finset.sum_congr rfl (fun x _ => hexpand2 x)]
-  rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib]
-  rw [hC1, hC2, hC3, hC4, hm1, hm2]
-  linear_combination hfin
+  have hodd (x : ZMod p × ZMod q) : ψA (-x) = -ψA x := by
+    rw [hA, hA, Prod.fst_neg, Prod.snd_neg, ← neg_one_mul x.1, ← neg_one_mul x.2,
+      map_mul, map_mul, mul_mul_mul_comm, hprod, neg_one_mul]
+  have heven (x : ZMod p × ZMod q) : ψE (-x) = ψE x := by
+    simp only [hE, Prod.fst_neg, Prod.snd_neg, neg_eq_zero]
+  -- The reflection `x ↦ -(x + (s, t))` exchanges the two factors up to sign.
+  rw [← eq_neg_iff_add_eq_zero, ← Finset.sum_neg_distrib]
+  refine Fintype.sum_equiv ((Equiv.addRight (s, t)).trans (Equiv.neg _)) _ _ fun x => ?_
+  change ψA x * ψE (x + (s, t)) = -(ψE (-(x + (s, t))) * ψA (-(x + (s, t)) + (s, t)))
+  rw [heven, neg_add, add_assoc, neg_add_cancel, add_zero, hodd, mul_neg, neg_neg, mul_comm]
 
 /-- Twin-prime error-term autocorrelation. -/
 private lemma hcTwinEE (p q : ℕ) [Fact p.Prime] [Fact q.Prime]
@@ -949,7 +695,7 @@ private lemma hcTwin (p : ℕ) [Fact p.Prime] [Fact (p + 2).Prime]
           (((if x.2 = 0 then (1 : ℤ) else 0) * (1 + (if x.1 = 0 then (1 : ℤ) else 0))) -
             (if x.1 = 0 then (1 : ℤ) else 0)) *
           (quadraticChar (ZMod p) (x.1 + s) * quadraticChar (ZMod (p + 2)) (x.2 + t))) = 0 :=
-      hcTwinCross p (p + 2) hFp hFq
+      hcTwinCross p (p + 2)
         (fun x => quadraticChar (ZMod p) x.1 * quadraticChar (ZMod (p + 2)) x.2)
         (fun x => (if x.2 = 0 then (1 : ℤ) else 0) *
           (1 + (if x.1 = 0 then (1 : ℤ) else 0)) -
