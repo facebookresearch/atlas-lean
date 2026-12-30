@@ -15,15 +15,15 @@ In particular, for sequences $(T_{m,n})_{n\ge1}$ and positive rates $r_{m,n}$, i
 
 ## Proof depends on
 
-- [Baire category theorem for completely pseudometrizable spaces](../../../../../Topology/general-topology/baire-category-theorem.md)
+- [For a family of bounded linear operators on a normed space with unbounded operator norms, each set where the pointwise supremum exceeds a given level is open and dense](unboundedness-sets-of-an-operator-family-are-open-and-dense.md), for the open dense sets $\{x:\sup_{T\in\mathcal T_m}\|Tx\|>k\}$.
+- [Baire category theorem for completely pseudometrizable spaces](../../../../../Topology/general-topology/baire-category-theorem.md), for density of their countable intersection in the Banach space $X$.
+- [A positive-infinite upper tail bound](../../../../../Order/filters/filters-at-infinity-and-ordered-limits/stable-tail-extrema/real-tail-s-sup-and-limsup-eq-top.md), for passing from an infinite supremum to an infinite $\limsup$ in the sequence form.
+- [On the scalar field, two operator rows with unbounded norms can have no common subsequence of divergence, and in a Banach space of dimension at least two, uncountably many families with unbounded norms can have no common vector of unboundedness](limits-of-simultaneous-unboundedness.md), for the remarks on common subsequences and on countability.
 
 ## Expansion
 
-A good expansion links:
-
-- a page showing that, for one family of bounded operators with unbounded operator norms, each set $\{x:\sup_{T}\|Tx\|>k\}$ is open and dense, in the spirit of the [uniform boundedness principle](uniform-boundedness-principle.md);
-- a page for the equivalence of $\sup_n a_n=\infty$ and $\limsup_n a_n=\infty$ for real sequences;
-- the [norm-preserving Hahn–Banach extension](../../../../banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-norm-preserving-extension.md), for the examples without a common subsequence and without countability.
+- Settle the two lemma pages linked under `## Proof depends on`, then formalize the statement.
+- Check the setting against Gerald Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed., §0.7, printed p. 39.
 
 ## Sources
 
