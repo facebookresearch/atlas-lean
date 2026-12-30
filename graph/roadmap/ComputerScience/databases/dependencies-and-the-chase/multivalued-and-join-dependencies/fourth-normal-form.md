@@ -1,24 +1,12 @@
 # Fourth normal form
 
-Let $U$ be a finite set of attributes and $\Sigma$ a set of functional, multivalued and join dependencies over $U$; the
+Let $U$ be a finite set of attributes, $D$ a set of values, and $\Sigma$ a finite set of functional, multivalued and join dependencies over $U$; a set of dependencies over $U$ *implies* a dependency over $U$ when the dependency holds in every finite relation over $U$ with values in $D$ that satisfies the set, written $\models$. The
 conditions below only test the functional and multivalued dependencies that $\Sigma$ implies, so they apply unchanged when
 $\Sigma$ contains join dependencies. The schema
 $(U, \Sigma)$ is in *fourth normal form* (4NF) when
 
 1. whenever $\Sigma \models X \to Y$ and $Y \not\subseteq X$, then $\Sigma \models X \to U$; and
 2. whenever $\Sigma \models X \twoheadrightarrow Y$, $Y \not\subseteq X$ and $X \cup Y \ne U$, then $\Sigma \models X \to U$.
-
-The condition $X \cup Y \ne U$ excludes the trivial dependencies $X \twoheadrightarrow U \setminus X$, which every relation
-satisfies; without it, every proper subset $X$ of $U$ would have to be a superkey, and the schema over $\{A, B\}$ with the
-single dependency $A \to B$ would fail the definition through $B \twoheadrightarrow A$.
-
-A database schema is in 4NF when each of its relation schemas is.
-
-## Depends on
-
-- [Join dependencies and multivalued dependencies](join-dependencies-and-multivalued-dependencies.md)
-- [Functional dependency](../../functional-dependencies/fd.md)
-- [A functional dependency holds in a relation](../../functional-dependencies/holds-in.md)
 
 ## Sources
 
