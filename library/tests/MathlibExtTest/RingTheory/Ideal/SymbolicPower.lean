@@ -18,7 +18,8 @@ import Mathlib.RingTheory.Ideal.Quotient.Operations
 
 Membership is tested in the localization, the zeroth symbolic power is the whole ring, the
 ordinary power lies in the symbolic power, the symbolic power is the kernel of the map from `R` to
-`R_P / Pⁿ R_P`, and in `ℤ` the positive symbolic powers of the zero ideal are zero.
+`R_P / Pⁿ R_P`, and in `ℤ` the positive symbolic powers of the zero ideal are zero. The first
+symbolic power is `P`, and the zeroth is not primary.
 -/
 
 namespace Ideal.SymbolicPowerTests
@@ -49,5 +50,13 @@ example (n : ℕ) (hn : n ≠ 0) : (⊥ : Ideal ℤ).symbolicPower n = ⊥ := by
   refine comap_bot_of_injective _ (IsLocalization.injective (Localization.AtPrime (⊥ : Ideal ℤ))
     (M := (⊥ : Ideal ℤ).primeCompl) fun x hx ↦ mem_nonZeroDivisors_of_ne_zero ?_)
   simpa using hx
+
+/-- The first symbolic power is the prime ideal itself. -/
+example : P.symbolicPower 1 = P := by
+  obtain ⟨h, h', -⟩ := isPrimary_symbolicPower_and_map_eq P one_ne_zero
+  exact h'.antisymm (by simpa using h)
+
+/-- The zeroth symbolic power is not primary, so the exponent in the theorem is positive. -/
+example : ¬(P.symbolicPower 0).IsPrimary := fun h ↦ h.1 (by simp [symbolicPower, map_top])
 
 end Ideal.SymbolicPowerTests
