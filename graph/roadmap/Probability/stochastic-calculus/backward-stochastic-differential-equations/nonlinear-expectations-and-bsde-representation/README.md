@@ -17,4 +17,5 @@ Filtration-consistent nonlinear expectations, after Coquet, Hu, Mémin and Peng:
 - [Uniform bounds for penalized equations](uniform-bounds-for-penalized-equations.md)
 - [Penalized equations converge to the supermartingale](penalized-equations-converge-to-the-supermartingale.md)
 - [Decomposition of F-expectation supermartingales](decomposition-of-f-expectation-supermartingales.md)
-- [Dominated filtration-consistent expectations are g-expectations](dominated-filtration-consistent-expectations-are-g-expectations.md)
+- [Translation-invariant dominated F-expectations are g-expectations](translation-invariant-dominated-f-expectations-are-g-expectations.md)
+- [Dominated conditional F-expectations have continuous modifications](dominated-conditional-f-expectations-have-continuous-modifications.md)
