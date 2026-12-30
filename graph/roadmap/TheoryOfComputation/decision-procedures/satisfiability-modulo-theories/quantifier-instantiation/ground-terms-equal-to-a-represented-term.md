@@ -1,6 +1,6 @@
 # Ground terms that are equal to a represented term of an E-graph
 
-Let $(E, T)$ be an [E-graph](e-graphs-and-the-abstract-matching-procedure.md), and let $s = f(s_1, \dots, s_n)$, $n \ge 0$, be any ground term, represented or not. For $t \in T$ the following are equivalent:
+Let $(E, T)$ be an [E-graph](e-graph.md), and let $s = f(s_1, \dots, s_n)$, $n \ge 0$, be any ground term, represented or not. For $t \in T$ the following are equivalent:
 
 1. $E \models s = t$;
 2. there is a term $f(t_1, \dots, t_n) \in \mathrm{class}(t)$ with $E \models s_i = t_i$ for $1 \le i \le n$.
@@ -9,7 +9,7 @@ In particular every ground term that is $E$-equal to a represented term has a re
 
 ## Depends on
 
-- [E-graphs, E-matching and the abstract matching procedure](e-graphs-and-the-abstract-matching-procedure.md)
+- [E-graph](e-graph.md)
 
 ## Proof depends on
 

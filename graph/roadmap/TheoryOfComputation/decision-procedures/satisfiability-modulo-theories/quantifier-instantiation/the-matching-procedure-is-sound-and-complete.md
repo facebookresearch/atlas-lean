@@ -1,6 +1,6 @@
 # The abstract matching procedure is sound and complete up to congruence
 
-Let $(E, T)$ be an [E-graph](e-graphs-and-the-abstract-matching-procedure.md), let $p$ be a pattern and $t \in T$ a represented term. The abstract matching procedure terminates, and:
+Let $(E, T)$ be an [E-graph](e-graph.md), let $p$ be a pattern and $t \in T$ a represented term. The abstract matching procedure terminates, and:
 
 1. **Soundness.** Every $\beta \in \mathrm{match}(p, t, \{\emptyset\})$ is defined exactly on the variables of $p$, has values in $T$, and E-matches $p$ with $t$, that is, $E \models \beta(p) = t$.
 2. **Completeness.** For every substitution $\gamma$ that E-matches $p$ with $t$, with any ground terms as values, there is a $\beta \in \mathrm{match}(p, t, \{\emptyset\})$ with $E \models \beta(x) = \gamma(x)$ for all variables $x$ of $p$.
@@ -9,7 +9,9 @@ So the procedure finds all E-matches up to $E$-equality of the values. In partic
 
 ## Depends on
 
-- [E-graphs, E-matching and the abstract matching procedure](e-graphs-and-the-abstract-matching-procedure.md)
+- [E-graph](e-graph.md)
+- [Pattern and E-matching](pattern-and-e-matching.md)
+- [Abstract matching procedure](abstract-matching-procedure.md)
 
 ## Proof depends on
 

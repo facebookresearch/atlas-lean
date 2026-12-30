@@ -1,6 +1,6 @@
 # E-matching is NP-complete
 
-Consider the decision problem: given an [E-graph](e-graphs-and-the-abstract-matching-procedure.md) $(E, T)$, a pattern $p$ and a represented term $t \in T$, is there a substitution that E-matches $p$ with $t$?
+Consider the decision problem: given an [E-graph](e-graph.md) $(E, T)$, a pattern $p$ and a represented term $t \in T$, is there a substitution that E-matches $p$ with $t$?
 
 This problem is [NP-complete](../../../complexity-classes/mahaney-s-theorem/npcomplete.md). It is NP-hard already for one fixed E-graph and one fixed term, with only the pattern in the input: for constants $0$ and $1$ and symbols $d$, $a$ and $h$ of arity $1$, $2$ and $3$, the set
 
@@ -12,7 +12,8 @@ the set $T$ of the subterms of the terms in $E$, and $t = 1$.
 
 ## Depends on
 
-- [E-graphs, E-matching and the abstract matching procedure](e-graphs-and-the-abstract-matching-procedure.md)
+- [E-graph](e-graph.md)
+- [Pattern and E-matching](pattern-and-e-matching.md)
 - [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on

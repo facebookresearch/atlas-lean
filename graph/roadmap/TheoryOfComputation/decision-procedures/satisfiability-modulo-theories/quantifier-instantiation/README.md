@@ -2,7 +2,9 @@
 
 Instantiation of quantified formulas in SMT solvers: E-matching of patterns against the terms of an E-graph, and complete instantiation for essentially uninterpreted formulas, whose relevant ground instances are the least solution of a system of set constraints.
 
-- [E-graphs, E-matching and the abstract matching procedure](e-graphs-and-the-abstract-matching-procedure.md)
+- [E-graph](e-graph.md)
+- [Pattern and E-matching](pattern-and-e-matching.md)
+- [Abstract matching procedure](abstract-matching-procedure.md)
 - [Ground terms that are equal to a represented term of an E-graph](ground-terms-equal-to-a-represented-term.md)
 - [The abstract matching procedure is sound and complete up to congruence](the-matching-procedure-is-sound-and-complete.md)
 - [E-matching is NP-complete](e-matching-is-np-complete.md)

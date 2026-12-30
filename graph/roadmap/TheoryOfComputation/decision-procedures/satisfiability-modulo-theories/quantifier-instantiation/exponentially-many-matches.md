@@ -12,11 +12,12 @@ $$
 p_n = f(g(x_1), f(g(x_2), \dots f(g(x_n), e) \dots )) .
 $$
 
-For the [E-graph](e-graphs-and-the-abstract-matching-procedure.md) $(E, T)$ the substitutions that E-match $p_n$ with $e$ are, up to $E$-equality of the values, exactly the $2^n$ maps $\{x_1, \dots, x_n\} \to \{a, b\}$, and no two of these are equal up to $E$-equality. So the number of matches up to congruence can be exponential in the size of the pattern, even for a fixed E-graph with seven represented terms.
+For the [E-graph](e-graph.md) $(E, T)$ the substitutions that E-match $p_n$ with $e$ are, up to $E$-equality of the values, exactly the $2^n$ maps $\{x_1, \dots, x_n\} \to \{a, b\}$, and no two of these are equal up to $E$-equality. So the number of matches up to congruence can be exponential in the size of the pattern, even for a fixed E-graph with seven represented terms.
 
 ## Depends on
 
-- [E-graphs, E-matching and the abstract matching procedure](e-graphs-and-the-abstract-matching-procedure.md)
+- [E-graph](e-graph.md)
+- [Pattern and E-matching](pattern-and-e-matching.md)
 
 ## Proof depends on
 
