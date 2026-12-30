@@ -23,18 +23,11 @@ D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algori
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.GraphThicknessWanted
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitThicknessHardness
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitThickness
-
-open MetaMathlibExt.Complexity.NPComplete.HamiltonianCycleUndirected
 
 /-!
 # HAMILTONIAN CIRCUIT on graphs of thickness at most k is NP-complete
@@ -57,54 +50,23 @@ The instance, its well-formedness and the question are those of
 `Fin n` given by an edge list; a Hamiltonian circuit needs at least three vertices). The
 restriction adds that the graph has thickness at most `k`: the question of GRAPH THICKNESS
 (`GraphThickness.GraphThicknessFeasible` from
-`WantedExt.Complexity.NPComplete.GraphThicknessWanted`) holds for the same vertex count and
+`CSLibExt.Complexity.NPComplete.GraphThicknessDefs`) holds for the same vertex count and
 edge list with the bound `k` (`withThickness`): the edges are split into `k` classes, each
 spanning a planar subgraph on all vertices, with the shared straight-line planarity predicate
-`SimpleGraph.IsPlanar` (by Fáry's theorem, planarity for finite simple graphs).
+`SimpleGraph.IsPlanar` (by Fáry's theorem, planarity for finite simple graphs). These
+definitions are in `CSLibExt.Complexity.NPComplete.HamiltonianCircuitThicknessDefs`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The imported hardness theorem proves a polynomial-time many-one reduction from SAT
+(`Cslib.CookLevin.satDec`). The remaining statement is membership in `Cslib.Complexity.NP`.
 -/
-
-/-- The GRAPH THICKNESS instance with the same vertex count and edge list and the bound `k`. -/
-def withThickness (k : ℕ) (i : HamiltonianCycleUndirectedInstance) :
-    GraphThickness.GraphThicknessInstance :=
-  (i.1, i.2, k)
-
-/-- Well-formedness of an instance for the fixed thickness bound `k`: a well-formed HAMILTONIAN
-CIRCUIT instance (a simple edge list on `Fin n`, `n > 0`) whose graph has thickness at most
-`k`. -/
-def WellFormed (k : ℕ) (i : HamiltonianCycleUndirectedInstance) : Prop :=
-  HamiltonianCycleUndirected.WellFormed i ∧
-    GraphThickness.GraphThicknessFeasible (withThickness k i)
-
-open Classical in
-/-- HAMILTONIAN CIRCUIT on graphs of thickness at most `k`, for the fixed `k`, as a decision
-problem over bitstrings. -/
-noncomputable def hamiltonianCircuitThicknessDec (k : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianCycleUndirectedInstance) x with
-  | some i => decide (WellFormed k i ∧ HamiltonianCycleUndirectedFeasible i)
-  | none => false
 
 /-- **HAMILTONIAN CIRCUIT on graphs of thickness at most `k` belongs to NP for every fixed `k ≥
 1`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted hamiltonianCircuitThickness_mem_NP (k : ℕ) (_hk : 1 ≤ k) :
     hamiltonianCircuitThicknessDec k ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to HAMILTONIAN CIRCUIT on graphs of thickness at most `k` for every fixed `k ≥
-1`.** The reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT37], comment; Garey, Johnson
-and Tarjan (1976); Johnson (1985), Table 1. -/
-public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitThickness (k : ℕ) (_hk : 1 ≤ k) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (hamiltonianCircuitThicknessDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitThickness

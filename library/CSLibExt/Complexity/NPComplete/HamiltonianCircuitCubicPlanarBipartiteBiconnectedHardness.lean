@@ -3881,4 +3881,85 @@ public theorem satDec_polyManyOneRed_hamiltonianCircuitCubicPlanarBipartiteBicon
       Cslib.CookLevin.satDec hamiltonianCircuitCubicPlanarBipartiteBiconnectedDec :=
   reduction_of_drawings layout_planar
 
+/-! ### Other targets that agree on the outputs -/
+
+/- A decision problem that rejects the empty instance and decides HAMILTONIAN CIRCUIT on the
+well-formed cubic planar bipartite instances accepts an output of `coded` exactly when the program
+has an accepting run. The case split follows `good_output`; 2-connectivity is not needed. -/
+open Classical in
+private theorem agree_coded {D : MetaMathlibExt.ComplexityTheory.DecisionProblem}
+    (hD : ∀ i : HamiltonianCycleUndirectedInstance, HamiltonianCycleUndirected.WellFormed i →
+      (Graph i).IsRegularOfDegree 3 → (Graph i).IsPlanar → (Graph i).IsBipartite →
+        (D (bitEncode i) = true ↔ HamiltonianCycleUndirectedFeasible i))
+    (h0 : D (bitEncode ((0, []) : HamiltonianCycleUndirectedInstance)) = false)
+    (p : Program) (hp : 0 < p.length) :
+    D (bitEncode (coded p)) = true ↔ ([], []) ∈ run p ([], []) := by
+  classical
+  unfold coded
+  split
+  case isFalse h =>
+    have hh : ([], []) ∉ run p ([], []) := fun hr => h ((safe_iff p).mpr (balanced_of_run hr))
+    simp [h0, hh]
+  rename_i h
+  have hb := (safe_iff p).mp h
+  let _ : Fintype (Peg p) := Fintype.ofSurjective (fun i => (numbering p i).1) fun x => by
+    obtain ⟨j, hj⟩ := (numbering p).surjective (x, 0)
+    exact ⟨j, congrArg Prod.fst hj⟩
+  have hcard : 3 ≤ (output p).1 := by
+    have : Nonempty (Peg p) := ⟨⟨(0, false, 5), peg_small p hp _ _ le_rfl⟩⟩
+    have he := Fintype.card_congr (numbering p)
+    change Fintype.card (Fin (nodes p).length) = Fintype.card (Peg p × Fin 5) at he
+    rw [Fintype.card_fin, Fintype.card_prod, Fintype.card_fin] at he
+    have := Fintype.card_pos (α := Peg p)
+    change 3 ≤ (nodes p).length
+    omega
+  let e := outputIso hb
+  have hdeg : (Graph (output p)).IsRegularOfDegree 3 := by
+    intro v
+    rw [← e.degree_eq v]
+    exact (layout hb).cubic _
+  rw [hD (output p) (output_valid hp) hdeg (move_plane e (layout_planar p hb))
+    (Colorable.of_hom e.toHom (layout hb).bipartite), ← graph_correct hb hp]
+  exact ⟨fun hf => move_tour e hf.2, fun hh => ⟨hcard, move_tour e.symm hh⟩⟩
+
+open Classical in
+/-- **SAT reduces to every decision problem that agrees with HAMILTONIAN CIRCUIT on cubic planar
+bipartite graphs.** Let `D` be a decision problem on bit strings that rejects the encoding of
+the instance `(0, [])` without vertices, and that accepts the encoding of each well-formed
+HAMILTONIAN CIRCUIT instance (at least one vertex, simple edge list on `Fin n`) whose graph is
+cubic, planar and bipartite exactly when the instance has at least `3` vertices and its graph is
+Hamiltonian. Then SAT reduces to `D` in polynomial time.
+
+The proof reuses the map of
+`satDec_polyManyOneRed_hamiltonianCircuitCubicPlanarBipartiteBiconnected`: each of its outputs is
+`(0, [])` or a well-formed instance with a cubic, planar, bipartite graph. -/
+public theorem satDec_polyManyOneRed_of_agree {D : MetaMathlibExt.ComplexityTheory.DecisionProblem}
+    (hD : ∀ i : HamiltonianCycleUndirectedInstance, HamiltonianCycleUndirected.WellFormed i →
+      (Graph i).IsRegularOfDegree 3 → (Graph i).IsPlanar → (Graph i).IsBipartite →
+        (D (bitEncode i) = true ↔ HamiltonianCycleUndirectedFeasible i))
+    (h0 : D (bitEncode ((0, []) : HamiltonianCycleUndirectedInstance)) = false) :
+    Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec D := by
+  classical
+  -- The same map as in `reduction_of_drawings`; only the comparison of the decisions changes.
+  apply Cslib.Complexity.PolyManyOneRed.trans ExactHittingSet.satDec_polyManyOneRed_exactHittingSet
+  have hc : PolyRaw compile := rawValid.ite (snd.comp rawProgram) (const _)
+  have hg : PolyRaw coded := rawSafe.ite rawOutput (const (0, []))
+  have hp := decodeElim (polyCanonical_prod polyCanonical_nat
+    (polyCanonical_list (polyCanonical_list polyCanonical_nat)))
+    (FrameLoop.polyDecodable_prod FrameLoop.polyDecodable_nat
+      (FrameLoop.polyDecodable_list (FrameLoop.polyDecodable_list FrameLoop.polyDecodable_nat)))
+    (hc.comp hg) (0, [])
+  refine ⟨_, hp.comp MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyEncode, ?_⟩
+  intro x
+  simp only [exactHittingSetDec, Function.comp_apply]
+  cases he : bitDecode (α := ExactHittingSetInstance) x with
+  | none => exact h0.symm
+  | some i =>
+    have hi : 0 < (compile i).length := by unfold compile; split <;> simp [program]
+    simp only [Option.elim_some]
+    rw [Bool.eq_iff_iff, decide_eq_true_eq, agree_coded hD h0 (compile i) hi]
+    by_cases hw : ExactHittingSet.WellFormed i
+    · simp [compile, valid_iff, hw, program_correct i hw]
+    · simp [compile, valid_iff, hw, run, turn, side, visit]
+
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitCubicPlanarBipartiteBiconnected
