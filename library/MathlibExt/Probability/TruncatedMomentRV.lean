@@ -156,65 +156,17 @@ theorem tailGe_eq_combinedTail_add_atoms (μ : Measure ℝ) [IsFiniteMeasure μ]
     tailGe μ s = combinedTail μ s + (μ {s}).toReal + (μ {-s}).toReal := by
   rw [tailGe_eq_tailGt_add_atoms μ hs, tailGt_eq_combinedTail μ hs.le]
 
-/-- Right-tail difference equals the mass of the half-open interval. -/
-private theorem rightTail_sub_eq {μ : Measure ℝ} [IsFiniteMeasure μ] {a b : ℝ}
-    (hab : a ≤ b) :
-    rightTail μ a - rightTail μ b = (μ (Set.Ioc a b)).toReal := by
-  have hunion : Set.Ioi a = Set.Ioi b ∪ Set.Ioc a b := by
-    ext y
-    simp only [Set.mem_Ioi, Set.mem_union, Set.mem_Ioc]
-    constructor
-    · intro h
-      by_cases h' : b < y
-      · exact Or.inl h'
-      · exact Or.inr ⟨h, not_lt.mp h'⟩
-    · rintro (h | h) <;> linarith
-  have hdisj : Disjoint (Set.Ioi b) (Set.Ioc a b) := by
-    rw [Set.disjoint_left]
-    intro y hy1 hy2
-    exact absurd (lt_of_lt_of_le hy1 hy2.2) (lt_irrefl _)
-  have h : μ (Set.Ioi b ∪ Set.Ioc a b) = μ (Set.Ioi b) + μ (Set.Ioc a b) :=
-    measure_union hdisj measurableSet_Ioc
-  rw [← hunion] at h
-  have h2 : (μ (Set.Ioi a)).toReal
-      = ((μ (Set.Ioi b)) + (μ (Set.Ioc a b))).toReal := congrArg ENNReal.toReal h
-  rw [ENNReal.toReal_add (measure_ne_top _ _) (measure_ne_top _ _)] at h2
-  unfold rightTail
-  linarith [h2]
-
-/-- A strict left-tail difference is the mass of the closed-open interval. -/
-private theorem leftTail_sub_eq {μ : Measure ℝ} [IsFiniteMeasure μ] {a b : ℝ}
-    (hab : a ≤ b) :
-    leftTail μ a - leftTail μ b = (μ (Set.Ico (-b) (-a))).toReal := by
-  have hunion : Set.Iio (-a) = Set.Iio (-b) ∪ Set.Ico (-b) (-a) :=
-    (Set.Iio_union_Ico_eq_Iio (neg_le_neg hab)).symm
-  have hdisj : Disjoint (Set.Iio (-b)) (Set.Ico (-b) (-a)) := by
-    rw [Set.disjoint_left]
-    intro y hy1 hy2
-    exact (not_lt_of_ge hy2.1) hy1
-  have h : (μ (Set.Iio (-a))).toReal =
-      (μ (Set.Iio (-b))).toReal + (μ (Set.Ico (-b) (-a))).toReal := by
-    rw [hunion, measure_union hdisj measurableSet_Ico,
-      ENNReal.toReal_add (measure_ne_top μ _) (measure_ne_top μ _)]
-  unfold leftTail
-  linarith [h]
-
 /-- The atom at `s` is bounded by the drop of the combined tail on `[(1-δ)s, s]`. -/
 private theorem atom_le_sub_combinedTail {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {s δ : ℝ} (hs : 0 < s) (hδ : 0 < δ) :
     (μ {s}).toReal ≤ combinedTail μ ((1 - δ) * s) - combinedTail μ s := by
-  have h1 : (1 - δ) * s ≤ s := by
-    have h : (1 - δ) * s ≤ 1 * s :=
-      mul_le_mul_of_nonneg_right (by linarith) hs.le
-    simpa using h
+  have h1 : (1 - δ) * s < s := mul_lt_of_lt_one_left hs (sub_lt_self _ hδ)
   have h2 : (μ {s}).toReal ≤ rightTail μ ((1 - δ) * s) - rightTail μ s := by
-    rw [rightTail_sub_eq h1]
-    apply ENNReal.toReal_mono (measure_ne_top _ _)
-    apply measure_mono
-    apply Set.singleton_subset_iff.mpr
-    exact ⟨by have hδs : 0 < δ * s := mul_pos hδ hs; nlinarith [hδs], le_refl _⟩
+    simp only [rightTail, ← measureReal_def]
+    rw [← measureReal_sdiff (Set.Ioi_subset_Ioi h1.le) measurableSet_Ioi, Set.Ioi_sdiff_Ioi]
+    exact measureReal_mono (Set.singleton_subset_iff.mpr ⟨h1, le_rfl⟩)
   have h3 : 0 ≤ leftTail μ ((1 - δ) * s) - leftTail μ s :=
-    sub_nonneg.mpr (leftTail_antitone μ h1)
+    sub_nonneg.mpr (leftTail_antitone μ h1.le)
   unfold combinedTail
   linarith [h2, h3]
 
@@ -222,20 +174,14 @@ private theorem atom_le_sub_combinedTail {μ : Measure ℝ} [IsProbabilityMeasur
 private theorem atom_neg_le_sub_combinedTail {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {s δ : ℝ} (hs : 0 < s) (hδ : 0 < δ) :
     (μ {-s}).toReal ≤ combinedTail μ ((1 - δ) * s) - combinedTail μ s := by
-  have h1 : (1 - δ) * s ≤ s := by
-    have h : (1 - δ) * s ≤ 1 * s :=
-      mul_le_mul_of_nonneg_right (by linarith) hs.le
-    simpa using h
+  have h1 : (1 - δ) * s < s := mul_lt_of_lt_one_left hs (sub_lt_self _ hδ)
   have h2 : (μ {-s}).toReal ≤ leftTail μ ((1 - δ) * s) - leftTail μ s := by
-    rw [leftTail_sub_eq h1]
-    apply ENNReal.toReal_mono (measure_ne_top μ _)
-    apply measure_mono
-    apply Set.singleton_subset_iff.mpr
-    refine ⟨le_rfl, ?_⟩
-    have hδs : 0 < δ * s := mul_pos hδ hs
-    nlinarith [hδs]
+    simp only [leftTail, ← measureReal_def]
+    rw [← measureReal_sdiff (Set.Iio_subset_Iio (neg_le_neg h1.le)) measurableSet_Iio,
+      Set.Iio_sdiff_Iio]
+    exact measureReal_mono (Set.singleton_subset_iff.mpr ⟨le_rfl, neg_lt_neg h1⟩)
   have h3 : 0 ≤ rightTail μ ((1 - δ) * s) - rightTail μ s :=
-    sub_nonneg.mpr (rightTail_antitone μ h1)
+    sub_nonneg.mpr (rightTail_antitone μ h1.le)
   unfold combinedTail
   linarith [h2, h3]
 
