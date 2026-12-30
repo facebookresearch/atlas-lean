@@ -22,11 +22,12 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.SimpleMaxCutCircularArcDefs
-import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.MinimumSpanningTreeDeletingKEdgesMemNP
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import Mathlib.Algebra.Order.BigOperators.Group.List
+import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -34,27 +35,31 @@ import Mathlib.Tactic.Linarith
 
 This module proves `simpleMaxCutCircularArc_mem_NP`.
 
-A certificate for an instance `(n, E, K)` has four parts. For the edge at each position of `E`
-it lists, for each of the two endpoints, an arc `(a, b)` of the circle and a side (zero or not),
-together with a tag. It lists the tags of at least `K` crossing positions, whose endpoints lie
-on different sides, in strictly decreasing order with their number. Finally it either lists all
-vertices `0, …, n - 1` in increasing order, each of them an endpoint of an edge, or all arcs are
-intervals that do not wrap around the circle.
+The verifier checks a decoded instance `(n, E, K)` against a four-part certificate. For each
+position of `E` it expects a tag and, for each endpoint, an arc `(a, b)` and a side (zero or not).
+It checks a strictly decreasing list of tags of crossing positions, whose endpoints lie on
+different sides, and a count equal to the list length and at least `K`. Unless all listed arcs
+are nonwrapping, it also checks that the vertex list enumerates `0, …, n - 1` in increasing
+order and that every listed vertex is an endpoint of an edge.
 
 The check asks that every edge joins two distinct vertices below `n`, that `0 < K`, that for any
 two endpoints of any two positions equal vertices carry equal data and distinct vertices carry
 meeting arcs exactly when they are adjacent, that no edge is listed in both orientations, that
 equal edges carry equal tags and that the tags strictly decrease, so that `E` has no repeated edge.
-Two arcs meet exactly when one of them contains the first endpoint of the other, which reads the
-meeting of arcs on comparisons of their endpoints only. Vertices in no edge are possible only when
-no arc wraps around; they then get pairwise distinct points after all listed arcs.
+Two closed arcs on the circle meet exactly when one contains the first endpoint of the other.
+In a passing certificate for a graph with isolated vertices, no listed arc wraps around, so the
+isolated vertices can be assigned pairwise distinct points after all listed arcs.
 
-For completeness, when some vertex is in no edge, the circle is cut at the first endpoint of its
-arc, which no other used arc contains, so that the used arcs become intervals. Every endpoint is
-then replaced by its rank among the endpoints of the arcs of the edge endpoints, which keeps all
-numbers at most `4 |E|` and the certificate quadratic in the input length, although `n` is binary;
-when every vertex is in an edge, `n ≤ 2 |E|`. The decoded-input tests compare pairs of positions
-and check the order of each list with its sentinel appended.
+For a well-formed circular-arc instance with a cut of at least `K` edges, completeness constructs
+a passing certificate. If some vertex is isolated, cut the circle at the first endpoint of its
+arc, which no used arc contains, and leave the vertex list empty. Otherwise `n ≤ 2 |E|`, so all
+vertices can be listed. In either case replacing each used arc endpoint by its rank among the
+`4 |E|` endpoint occurrences preserves intersections. For every bit string `x` decoding to such
+an instance, the constructed witness has encoded length at most `300 (|x| + 1)²`.
+
+The verifier compares pairs of positions and checks list order by comparing consecutive entries
+with a sentinel appended. We prove that this Boolean check is `PolyRaw` and use
+`mem_NP_of_polyRaw` for decoding and canonicalization.
 -/
 
 @[expose] public section
@@ -63,8 +68,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutCircularArc
 
 open MaxCut (MaxCutInstance MaxCutFeasible)
 
-open MetaMathlibExt BitstringEncoding DecodedInputTests
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_list_le size_le_self)
 
 section Helpers
@@ -134,7 +139,7 @@ private def chainR {α : Type} (R : α → α → Bool) (s : α) (l : List α) :
 /-- The check on every two positions. -/
 private def pairsOk (E : Edges) (C : List Entry) : Bool :=
   decide (E.length = C.length) && (E.zip C).all fun p =>
-    decide (E.length = C.length) && (E.zip C).all fun q => pairOk E p.1 p.2 q.1 q.2
+    (E.zip C).all fun q => pairOk E p.1 p.2 q.1 q.2
 
 /-- The tag `d` is that of a crossing entry. -/
 private def tagOk (C : List Entry) (d : ℕ) : Bool :=
@@ -265,26 +270,6 @@ private theorem chainR_of_pairwise {α : Type} {R : α → α → Bool} (s : α)
 
 /-! ### Soundness -/
 
-private theorem exists_mem_zip {α β : Type} : ∀ {E : List α} {D : List β},
-    E.length = D.length → ∀ {e : α}, e ∈ E → ∃ d, (e, d) ∈ E.zip D
-  | [], _, _, _, he => absurd he List.not_mem_nil
-  | _ :: _, [], hl, _, _ => absurd hl (by simp)
-  | x :: E, d :: D, hl, e, he => by
-    rcases List.mem_cons.mp he with rfl | he
-    · exact ⟨d, by simp⟩
-    · obtain ⟨d', hd'⟩ := exists_mem_zip (by simpa using hl) he
-      exact ⟨d', by simp [hd']⟩
-
-private theorem exists_mem_zip_right {α β : Type} : ∀ {E : List α} {D : List β},
-    E.length = D.length → ∀ {d : β}, d ∈ D → ∃ e, (e, d) ∈ E.zip D
-  | _, [], _, _, hd => absurd hd List.not_mem_nil
-  | [], _ :: _, hl, _, _ => absurd hl (by simp)
-  | x :: E, d :: D, hl, d', hd => by
-    rcases List.mem_cons.mp hd with rfl | hd
-    · exact ⟨x, by simp⟩
-    · obtain ⟨e', he'⟩ := exists_mem_zip_right (by simpa using hl) hd
-      exact ⟨e', by simp [he']⟩
-
 /-- The endpoints of all positions with their data. -/
 private def ends (L : List ((ℕ × ℕ) × Entry)) : List (ℕ × Data) :=
   L.flatMap fun p => [(p.1.1, p.2.1), (p.1.2, p.2.2.1)]
@@ -378,17 +363,15 @@ private theorem check_sound {i : MaxCutInstance} {c : Certificate}
   simp only [check, Bool.and_eq_true, Bool.or_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨hE, hK⟩, hpairs⟩, hchC⟩, hDlen⟩, hmK⟩, hchD⟩, hD⟩, hmode⟩ := h
   simp only [pairsOk, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hpairs
-  obtain ⟨hlen, hpair⟩ := hpairs
+  obtain ⟨hlen, hP⟩ := hpairs
   rw [List.all_eq_true] at hE hD
   have hK' : 0 < K := of_decide_eq_true hK
   have hmK' : K ≤ m := by simpa using hmK
   have hDlen' : D.length = m := of_decide_eq_true hDlen
   set L := E.zip C with hL
-  have hP : ∀ p ∈ L, ∀ q ∈ L, pairOk E p.1 p.2 q.1 q.2 = true :=
-    fun p hp q hq => (hpair p hp).2 q hq
   have hnot : ∀ e ∈ E, ∃ p ∈ L, p.1 = e := fun e he => by
-    obtain ⟨d, hd⟩ := exists_mem_zip hlen he
-    exact ⟨_, hd, rfl⟩
+    rw [← List.map_fst_zip hlen.le] at he
+    exact List.mem_map.mp he
   have hEdge : ∀ e ∈ E, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 := fun e he => by
     simpa [edgeOk, and_assoc] using hE e he
   set A := ends L with hAdef
@@ -509,8 +492,9 @@ private theorem check_sound {i : MaxCutInstance} {c : Certificate}
         have := hD d hd
         simp only [tagOk, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq] at this
         obtain ⟨c, hc, hcd, hcx⟩ := this
-        obtain ⟨e, he⟩ := exists_mem_zip_right hlen hc
-        exact List.mem_map.mpr ⟨(e, c), List.mem_filter.mpr ⟨he, hcx⟩, hcd⟩
+        rw [← List.map_snd_zip hlen.symm.le] at hc
+        obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hc
+        exact List.mem_map.mpr ⟨p, List.mem_filter.mpr ⟨hp, hcx⟩, hcd⟩
       have := hDnd.length_le_of_subset hsub
       simp only [List.length_map] at this ⊢
       omega
@@ -738,21 +722,6 @@ private theorem tagsOf_le (f : ℕ × ℕ → Data × Data) : ∀ {E : Edges} {d
     · have := tagsOf_le f h
       omega
 
-private theorem zip_inj {α β : Type} : ∀ {E : List α} {D : List β}, E.Nodup →
-    ∀ {p q : α × β}, p ∈ E.zip D → q ∈ E.zip D → p.1 = q.1 → p = q
-  | [], _, _, _, _, hp, _, _ => absurd hp (by simp)
-  | _ :: _, [], _, _, _, hp, _, _ => absurd hp (by simp)
-  | e :: E, d :: D, hn, p, q, hp, hq, h => by
-    rw [List.zip_cons_cons, List.mem_cons] at hp hq
-    have hn' := List.nodup_cons.mp hn
-    rcases hp with rfl | hp <;> rcases hq with rfl | hq
-    · rfl
-    · have h' : e = q.1 := h
-      exact absurd (h' ▸ (List.of_mem_zip hq).1) hn'.1
-    · have h' : e = p.1 := h.symm
-      exact absurd (h' ▸ (List.of_mem_zip hp).1) hn'.1
-    · exact zip_inj hn'.2 hp hq h
-
 private theorem crossD_dataOf (E : Edges) (arc : ℕ → ℕ × ℕ) (S : Finset ℕ) (v w : ℕ) :
     crossD (dataOf E arc S v) (dataOf E arc S w) = true ↔
       (v ∈ S ∧ w ∉ S) ∨ (v ∉ S ∧ w ∈ S) := by
@@ -772,8 +741,11 @@ private theorem endOk_dataOf {E : Edges} {arc : ℕ → ℕ × ℕ} {S : Finset 
   simp only [dataOf]
   rw [onArc_rk hv₂ hw₁, onArc_rk hw₂ hv₁]
 
-/-- **Completeness.** A well-formed instance whose edge endpoints carry arcs representing the
-graph, with a large cut, passes the certificate of the rank-compressed arcs. -/
+/-- **Completeness.** Let `(n, E, K)` be well formed for MAXIMUM CUT with `0 < K`, and let `S`
+cut at least `K` edges. Suppose distinct vertices occurring in `E` are adjacent exactly when
+one of their arcs contains the start of the other. The rank-compressed certificate passes if
+`V` lists `0, …, n - 1` in order and each occurs in `E`, or if `V` is empty and no arc of a
+vertex occurring in `E` wraps around. -/
 private theorem check_complete {n K : ℕ} {E : Edges} (hw : MaxCut.WellFormed (n, E, K))
     (hK : 0 < K) (arc : ℕ → ℕ × ℕ) (S : Finset ℕ)
     (hadj : ∀ v w, IsEnd E v → IsEnd E w → v ≠ w →
@@ -785,13 +757,14 @@ private theorem check_complete {n K : ℕ} {E : Edges} (hw : MaxCut.WellFormed (
       (V = [] ∧ ∀ v, IsEnd E v → (arc v).1 ≤ (arc v).2)) :
     check (n, E, K) (certFor E arc S V) = true := by
   simp only [check, certFor, Bool.and_eq_true, Bool.or_eq_true]
-  refine ⟨⟨⟨⟨⟨⟨⟨⟨?_, decide_eq_true hK⟩, ?_⟩, chain_certOf _ E⟩, by simp [certFor]⟩, ?_⟩,
+  refine ⟨⟨⟨⟨⟨⟨⟨⟨?_, decide_eq_true hK⟩, ?_⟩, chain_certOf _ E⟩, by simp⟩, ?_⟩,
     chain_tagsOf _ E⟩, ?_⟩, ?_⟩
   · refine List.all_eq_true.mpr fun e he => ?_
     obtain ⟨h₁, h₂, h₃, -⟩ := hw.2 e he
     simp [edgeOk, h₁, h₂, h₃]
   · simp only [pairsOk, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq]
-    refine ⟨(length_certOf _ E).symm, fun p hp => ⟨(length_certOf _ E).symm, fun q hq => ?_⟩⟩
+    have hlen := (length_certOf (pairData E arc S) E).symm
+    refine ⟨hlen, fun p hp q hq => ?_⟩
     obtain ⟨hp₁, hp₂⟩ := mem_zip_certOf _ hp
     obtain ⟨hq₁, hq₂⟩ := mem_zip_certOf _ hq
     have hpE := (List.of_mem_zip hp).1
@@ -800,10 +773,13 @@ private theorem check_complete {n K : ℕ} {E : Edges} (hw : MaxCut.WellFormed (
     have hp₂' : IsEnd E p.1.2 := ⟨p.1, hpE, Or.inr rfl⟩
     have hq₁' : IsEnd E q.1.1 := ⟨q.1, hqE, Or.inl rfl⟩
     have hq₂' : IsEnd E q.1.2 := ⟨q.1, hqE, Or.inr rfl⟩
+    have hnd : ((E.zip (certOf (pairData E arc S) E)).map Prod.fst).Nodup := by
+      rw [List.map_fst_zip hlen.le]
+      exact hw.1
     rw [pairOk_iff, hp₁, hp₂, hq₁, hq₂]
     refine ⟨endOk_dataOf hadj hp₁' hq₁', endOk_dataOf hadj hp₁' hq₂',
       endOk_dataOf hadj hp₂' hq₁', endOk_dataOf hadj hp₂' hq₂', fun h₁₂ => ?_,
-      fun h => by rw [zip_inj hw.1 hp hq h]⟩
+      fun h => by rw [List.inj_on_of_nodup_map hnd hp hq h]⟩
     have hrev := (hw.2 _ hqE).2.2.2
     have : (q.1.2, q.1.1) = p.1 := Prod.ext h₁₂.1.symm h₁₂.2.symm
     rw [this] at hrev
@@ -832,9 +808,11 @@ private theorem check_complete {n K : ℕ} {E : Edges} (hw : MaxCut.WellFormed (
         h₁, h₂, pairData]
       exact ⟨hc₁, hc₂⟩
 
-/-! ### The certificate is short -/
+/-! ### Encoded length of the constructed witness -/
 
-/-- **The certificate is short.** It is at most `300 (|x| + 1)²` bits long on an encoding `x`. -/
+/-- If `x` decodes to `(n, E, K)` and `V` has at most `2 |E| + 1` entries, each strictly below
+`2 |E| + 1`, then `certFor E arc S V` has encoded length at most `300 (|x| + 1)²` for any arc
+assignment `arc` and finite side set `S`. -/
 private theorem length_certFor {x : List Bool} {n K : ℕ} {E : Edges}
     (hx : bitDecode x = some ((n, E, K) : MaxCutInstance)) (arc : ℕ → ℕ × ℕ) (S : Finset ℕ)
     (V : List ℕ) (hV₁ : V.length ≤ 2 * E.length + 1) (hV₂ : ∀ v ∈ V, v < 2 * E.length + 1) :
@@ -948,126 +926,26 @@ private theorem exists_cert {x : List Bool} {n K : ℕ} {E : Edges}
 
 /-! ### Polynomial-time checks on the decoded graph and certificate -/
 
-variable {α : Type} [encα : BitstringEncoding α]
+-- Register the rules locally: `PolyRawFunProp` would also bring in real logarithms.
+attribute [local fun_prop] PolyRaw PolyRaw.id PolyRaw.const PolyRaw.comp PolyRaw.pair
+  PolyRaw.fst PolyRaw.snd PolyRaw.zip PolyRaw.tail PolyRaw.length PolyRaw.cons PolyRaw.append
+  PolyRaw.lt PolyRaw.eqNat PolyRaw.ite PolyRaw.listFlatMap PolyRaw.isNil
 
-private theorem checksOnArc {a b p : α → ℕ} (ha : Reads a) (hb : Reads b) (hp : Reads p) :
-    Checks (fun x => CircularArcColoring.OnArc (a x, b x) (p x)) := by
-  simp only [CircularArcColoring.OnArc, ite_prop_iff_or, ← not_lt]
-  have ordered := (Checks.lt hb ha).not
-  have left := (Checks.lt hp ha).not
-  have right := (Checks.lt hb hp).not
-  exact (ordered.and (left.and right)).or (ordered.not.and (left.or right))
-
-private theorem checksEnd {E : α → Edges} {v w : α → ℕ} {r s : α → Data}
-    (hE : Reads E) (hv : Reads v) (hr : Reads r) (hw : Reads w) (hs : Reads s) :
-    Checks (fun x => endOk (E x) (v x) (r x) (w x) (s x) = true) := by
-  have eq := Checks.eq hv hw
-  have adj := (Checks.edge hE hv hw).or (Checks.edge hE hw hv)
-  have meet := (checksOnArc hr.fst hr.snd.fst hs.fst).or (checksOnArc hs.fst hs.snd.fst hr.fst)
-  simp only [endOk_iff, Prod.ext_iff, AdjP, meetsB_iff, iff_iff_implies_and_implies]
-  exact (eq.imp ((Checks.eq hr.fst hs.fst).and ((Checks.eq hr.snd.fst hs.snd.fst).and
-    (Checks.eq hr.snd.snd hs.snd.snd)))).and (eq.not.imp ((adj.imp meet).and (meet.imp adj)))
-
-private theorem checksPair {E : α → Edges} {e f : α → ℕ × ℕ} {c d : α → Entry}
-    (hE : Reads E) (he : Reads e) (hc : Reads c) (hf : Reads f) (hd : Reads d) :
-    Checks (fun x => pairOk (E x) (e x) (c x) (f x) (d x) = true) := by
-  simp only [pairOk_iff, Prod.ext_iff]
-  apply Checks.and (checksEnd hE he.fst hc.fst hf.fst hd.fst)
-  apply Checks.and (checksEnd hE he.fst hc.fst hf.snd hd.snd.fst)
-  apply Checks.and (checksEnd hE he.snd hc.snd.fst hf.fst hd.fst)
-  apply Checks.and (checksEnd hE he.snd hc.snd.fst hf.snd hd.snd.fst)
-  apply Checks.and ((Checks.eq he.fst hf.snd).and (Checks.eq he.snd hf.fst)).not
-  exact ((Checks.eq he.fst hf.fst).and (Checks.eq he.snd hf.snd)).imp
-    (Checks.eq hc.snd.snd hd.snd.snd)
-
-private theorem checksPairs {E : α → Edges} {C : α → List Entry} (hE : Reads E) (hC : Reads C) :
-    Checks (fun x => pairsOk (E x) (C x) = true) := by
-  have positions := Reads.self (α := (α × (ℕ × ℕ) × Entry) × (ℕ × ℕ) × Entry)
-  have p := positions.fst.snd
-  have q := positions.snd
-  have both := BusRouting.Reads.zip hE hC
-    (p := fun x e c => List.Forall₂ (fun f d => pairOk (E x) e c f d = true) (E x) (C x))
-    (BusRouting.Reads.zip hE.lift hC.lift
-      (p := fun z f d => pairOk (E z.1) z.2.1 z.2.2 f d = true)
-      (checksPair hE.lift.lift p.fst p.snd q.fst q.snd))
-  simpa only [pairsOk, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
-    List.forall₂_iff_zip, Prod.forall] using! both
-
-private theorem checksChain {β : Type} [encβ : BitstringEncoding β] {l : α → List β} {s : α → β}
-    {R : β → β → Bool} (hl : Reads l) (hs : Reads s)
-    (hR : Checks (fun z : β × β => R z.1 z.2 = true))
-    (ht : ∀ a b c, R a b = true → R b c = true → R a c = true) :
-    Checks (fun x => chainR R (s x) (l x) = true) := by
-  have he (x : α) : chainR R (s x) (l x) = true ↔
-      (l x ++ [s x]).Pairwise (fun a b => R a b = true) :=
-    ⟨pairwise_of_chainR ht _ _, chainR_of_pairwise _ _⟩
-  simp_rw [he]
-  exact MinimumSpanningTreeDeletingKEdges.Reads.pairwise (s := fun a b => R a b = true)
-    (BusRouting.Reads.snoc hl hs) hR
-
-private theorem checksTag {C : α → List Entry} {d : α → ℕ} (hC : Reads C) (hd : Reads d) :
-    Checks (fun x => tagOk (C x) (d x) = true) := by
-  simp only [tagOk, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq, crossD, bne_iff_ne,
-    ne_eq, decide_eq_decide, iff_iff_implies_and_implies]
-  apply Checks.any hC
-  have c := (Reads.self (α := α × Entry)).snd
-  have u := Checks.eq c.fst.snd.snd (Reads.const 0)
-  have v := Checks.eq c.snd.fst.snd.snd (Reads.const 0)
-  exact (Checks.eq c.snd.snd hd.lift).and ((u.imp v).and (v.imp u)).not
-
+open PolyRaw in
 private theorem checkPoly :
-    Checks (fun z : MaxCutInstance × Certificate => check z.1 z.2 = true) := by
-  have h := Reads.self (α := MaxCutInstance × Certificate)
-  have n := h.fst.fst
-  have edges := h.fst.snd.fst
-  have bound := h.fst.snd.snd
-  have count := h.snd.fst
-  have tags := h.snd.snd.fst
-  have vertices := h.snd.snd.snd.fst
-  have entries := h.snd.snd.snd.snd
-  simp only [check, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, Bool.not_eq_true',
-    decide_eq_false_iff_not, List.all_eq_true, and_assoc]
-  refine Checks.and ?_ ?_
-  · apply Checks.all edges
-    have e := (Reads.self (α := (MaxCutInstance × Certificate) × ℕ × ℕ)).snd
-    simp only [edgeOk, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
-      decide_eq_false_iff_not]
-    exact ((Checks.lt e.fst n.lift).and (Checks.lt e.snd n.lift)).and (Checks.eq e.fst e.snd).not
-  apply Checks.and (Checks.lt (Reads.const 0) bound)
-  apply Checks.and (checksPairs edges entries)
-  refine Checks.and ?_ ?_
-  · apply checksChain entries (Reads.const sentinel)
-    · simp only [decide_eq_true_eq]
-      exact Checks.lt Reads.self.snd.snd.snd Reads.self.fst.snd.snd
-    · simp only [decide_eq_true_eq]
-      exact fun _ _ _ a b => lt_trans b a
-  apply Checks.and (Checks.lengthEq tags count)
-  apply Checks.and (Checks.lt count bound).not
-  refine Checks.and ?_ ?_
-  · apply checksChain tags (Reads.const 0)
-    · simp only [decide_eq_true_eq]
-      exact Checks.lt Reads.self.snd Reads.self.fst
-    · simp only [decide_eq_true_eq]
-      exact fun _ _ _ a b => lt_trans b a
-  refine Checks.and ?_ (Checks.or ?_ ?_)
-  · apply Checks.all tags
-    exact checksTag entries.lift Reads.self.snd
-  · refine Checks.and (Checks.lengthEq vertices n) (Checks.and ?_ ?_)
-    · apply checksChain vertices n
-      · simp only [decide_eq_true_eq]
-        exact Checks.lt Reads.self.fst Reads.self.snd
-      · simp only [decide_eq_true_eq]
-        exact fun _ _ _ a b => lt_trans a b
-    · apply Checks.all vertices
-      simp only [isEnd, List.any_eq_true, Bool.or_eq_true, decide_eq_true_eq]
-      apply Checks.any edges.lift
-      exact (Checks.eq Reads.self.snd.fst Reads.self.fst.snd).or
-        (Checks.eq Reads.self.snd.snd Reads.self.fst.snd)
-  · apply Checks.all entries
-    simp only [noWrap, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not]
-    have c := (Reads.self (α := (MaxCutInstance × Certificate) × Entry)).snd
-    exact (Checks.lt c.fst.snd.fst c.fst.fst).not.and
-      (Checks.lt c.snd.fst.snd.fst c.snd.fst.fst).not
+    PolyRaw (fun z : MaxCutInstance × Certificate => check z.1 z.2) := by
+  have hAnd : PolyRaw (fun p : Bool × Bool => p.1 && p.2) := boolOp Bool.and fst snd
+  have hOr : PolyRaw (fun p : Bool × Bool => p.1 || p.2) := boolOp Bool.or fst snd
+  have hNot : PolyRaw (fun p : Bool => !p) := boolOp (fun a _ => !a) PolyRaw.id PolyRaw.id
+  have hEq : PolyRaw (fun p : Bool × Bool => p.1 == p.2) := boolOp (· == ·) fst snd
+  have all_eq {α : Type} (l : List α) (p : α → Bool) :
+      l.all p = (l.flatMap fun x => if p x then [] else [x]).isEmpty := by
+    rw [Bool.eq_iff_iff]
+    simp
+  unfold check edgeOk pairsOk pairOk endOk dataEq isAdj meetsB onArcB chainR tagOk crossD
+    isEnd noWrap
+  simp only [List.any_eq_not_all_not, all_eq, bne]
+  fun_prop
 
 end Helpers
 
@@ -1083,11 +961,18 @@ public theorem simpleMaxCutCircularArc_mem_NP :
   have hd : PolyDecodable Data := polyDecodable_prod hn (polyDecodable_prod hn hn)
   have hc : PolyDecodable Certificate := polyDecodable_prod hn (polyDecodable_prod hl
     (polyDecodable_prod hl (polyDecodable_list (polyDecodable_prod hd (polyDecodable_prod hd hn)))))
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ MaxCutFeasible i)
-    (check := fun i c => check i c = true) hi hc (Polynomial.C 300 * (Polynomial.X + 1) ^ 2)
-    (fun x => ?_) checkPoly (fun _ _ h => check_sound h) (fun x i hx hg => ?_)
+  have cn := polyCanonical_nat
+  have cl := polyCanonical_list cn
+  have ce := polyCanonical_list (polyCanonical_prod cn cn)
+  have ci := polyCanonical_prod cn (polyCanonical_prod ce cn)
+  have cd : PolyCanonical Data := polyCanonical_prod cn (polyCanonical_prod cn cn)
+  have cc : PolyCanonical Certificate := polyCanonical_prod cn (polyCanonical_prod cl
+    (polyCanonical_prod cl (polyCanonical_list (polyCanonical_prod cd (polyCanonical_prod cd cn)))))
+  refine mem_NP_of_polyRaw ci hi cc hc (P := fun i => WellFormed i ∧ MaxCutFeasible i)
+    (fun x => ?_) checkPoly (fun _ _ h => check_sound h) (Polynomial.C 300 * (Polynomial.X + 1) ^ 2)
+    (fun i hg => ?_)
   · cases hx : bitDecode (α := MaxCutInstance) x <;> simp [simpleMaxCutCircularArcDec, hx]
-  · obtain ⟨c, hc, hlen⟩ := exists_cert hx hg.1 hg.2
+  · obtain ⟨c, hc, hlen⟩ := exists_cert (bitDecode_bitEncode i) hg.1 hg.2
     exact ⟨c, hc, by simpa using hlen⟩
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutCircularArc
