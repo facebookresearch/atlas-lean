@@ -10,6 +10,7 @@ module
 
 public import PhyslibExt.QuantumInfo.Channels
 public import Mathlib.LinearAlgebra.Matrix.Permutation
+import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
@@ -81,27 +82,23 @@ private lemma SS : S ι*S ι = 1 := by
     Equiv.Perm.permMatrix ℂ (Equiv.prodComm ι ι) = _
   rw [← Matrix.permMatrix_mul]; change Equiv.Perm.permMatrix ℂ (1 : Equiv.Perm (ι × ι)) = 1; simp
 
+private lemma one_add_ps (A : M ι) (h : Aᴴ = A) (hA : A * A = 1) : (1 + A).PosSemidef := by
+  convert (Matrix.posSemidef_conjTranspose_mul_self (1 + A)).smul
+    (by norm_num : (0 : ℝ) ≤ 1 / 2) using 1
+  simp only [Matrix.conjTranspose_add, Matrix.conjTranspose_one, h, add_mul, mul_add, one_mul,
+    mul_one, hA]
+  module
+
 omit [Fintype ι] in
 private lemma plus_ps [Finite ι] : ((1 : M (ι × ι))+S ι).PosSemidef := by
   let := Fintype.ofFinite ι
-  have h :=
-    (Matrix.posSemidef_conjTranspose_mul_self ((1 : M (ι × ι))+S ι)).smul
-      (by norm_num : (0 : ℝ) ≤ 1 / 2)
-  convert h using 1
-  simp only [Matrix.conjTranspose_add, Matrix.conjTranspose_one, Sh, add_mul, mul_add, one_mul,
-    mul_one, SS]
-  module
+  exact one_add_ps _ Sh SS
 
 omit [Fintype ι] in
 private lemma minus_ps [Finite ι] : ((1 : M (ι × ι))-S ι).PosSemidef := by
   let := Fintype.ofFinite ι
-  have h :=
-    (Matrix.posSemidef_conjTranspose_mul_self ((1 : M (ι × ι))-S ι)).smul
-      (by norm_num : (0 : ℝ) ≤ 1 / 2)
-  convert h using 1
-  simp only [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, Sh, sub_mul, mul_sub, one_mul,
-    mul_one, SS]
-  module
+  rw [sub_eq_add_neg]
+  exact one_add_ps _ (by rw [Matrix.conjTranspose_neg, Sh]) (by rw [neg_mul_neg, SS])
 
 private def R (ι : Type*) [DecidableEq ι] [Fintype ι] := (1/(D ι + 1)) • ((1 : M (ι × ι))+S ι)
 
@@ -201,62 +198,34 @@ private def root (k : Fin 4) : ℂ := ![1, I, -1, -I] k
 private lemma root_norm (k : Fin 4) : Complex.normSq (root k) = 1 := by
   fin_cases k <;> norm_num [root]
 
-private lemma root_pair (k : Fin 4) : root k * star (root k) = 1 := by
-  rw [RCLike.star_def, Complex.mul_conj, root_norm, Complex.ofReal_one]
-
-private def bump (t : ι) : Equiv.Perm (ι → Fin 4) := Equiv.addRight (Pi.single t 1)
-
-private def phase (t i : ι) : ℂ := if t = i then I else 1
-
-omit [Fintype ι] in
-private lemma rotate (t i : ι) (k : ι → Fin 4) : root (bump t k i) = phase t i * root (k i) := by
-  change root (k i + (Pi.single t 1 : ι → Fin 4) i) = _
-  by_cases h : t = i
-  · subst i
-    simp only [Pi.single_eq_same, phase, ite_true]
-    generalize k t = j
-    fin_cases j <;> norm_num [root]
-  · simp [phase, h]
+private lemma star_root (j : Fin 4) : star (root j) = root (-j) := by
+  fin_cases j <;> norm_num [root]
 
 private def mon (k : ι → Fin 4) (a b c e : ι) :=
   root (k a)*root (k b)*star (root (k c))*star (root (k e))
 
 private def moment (a b c e : ι) := ∑ k : ι → Fin 4, mon k a b c e
 
-private lemma mom_rot (a b c e t : ι) :
-    moment a b c e = (phase t a*phase t b*star (phase t c)*star (phase t e))*moment a b c e := by
-  unfold moment; rw [Finset.mul_sum]; calc
-    _ = ∑ k, mon (bump t k) a b c e := (Equiv.sum_comp (bump t) (fun k ↦ mon k a b c e)).symm
-    _ = _ := by apply Finset.sum_congr rfl; intro k _; simp only [mon, rotate, star_mul]; ring
-
--- Rotating one coordinate isolates any mismatch of the two index multisets.
-private lemma off (a b c e : ι) (hn : ¬ ((a = c ∧ b = e) ∨ (a = e ∧ b = c))) :
-    moment a b c e = 0 := by
-  have force (t : ι) (h : phase t a * phase t b * star (phase t c) * star (phase t e) ≠ 1) :
-      moment a b c e = 0 := by
-    have hh := mom_rot a b c e t
-    by_contra hz; apply h; exact mul_right_cancel₀ hz (by simpa using hh.symm)
-  by_cases h1 : a = c
-  · subst c; have hj : b ≠ e := by aesop
-    apply force b; by_cases he : b = a
-    · subst a; norm_num [phase, hj, Complex.ext_iff]
-    · norm_num [phase, he, hj, Complex.ext_iff]
-  · by_cases h2 : a = e
-    · subst e; have hj : b ≠ c := by aesop
-      apply force b; by_cases he : b = a
-      · subst a; norm_num [phase, hj, Complex.ext_iff]
-      · norm_num [phase, he, hj, Complex.ext_iff]
-    · apply force a; by_cases he : a = b
-      · subst b; norm_num [phase, h1, h2, Complex.ext_iff]
-      · norm_num [phase, he, h1, h2, Complex.ext_iff]
-
-private lemma on_mom (a b c e : ι) (h : (a = c ∧ b = e) ∨ (a = e ∧ b = c)) :
-    moment a b c e = (4 : ℂ)^(Fintype.card ι) := by
-  have ht (k : ι → Fin 4) : mon k a b c e = 1 := by
-    rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> unfold mon <;> calc
-      _ = (root (k a)*star (root (k a)))*(root (k b)*star (root (k b))) := by ring
-      _ = 1 := by simp only [root_pair, mul_one]
-  simp [moment, ht]
+private lemma moment_eq (a b c e : ι) :
+    moment a b c e = if (a = c ∧ b = e) ∨ (a = e ∧ b = c) then (4 : ℂ) ^ Fintype.card ι else 0 := by
+  let χ (i : ι) : AddChar (ι → Fin 4) ℂ :=
+    (AddChar.zmodChar 4 Complex.I_pow_four).compAddMonoidHom (Pi.evalAddMonoidHom _ i)
+  have hχ (i : ι) (k : ι → Fin 4) : χ i k = root (k i) := by
+    change I ^ (k i).val = root (k i)
+    generalize k i = j
+    fin_cases j <;> norm_num [root]
+  have hp : χ a + χ b = χ c + χ e ↔ (a = c ∧ b = e) ∨ (a = e ∧ b = c) := by
+    constructor
+    · intro h
+      -- Assign i at a, -1 at b if b ≠ a, and 1 elsewhere. Only the pair (a, b) in either
+      -- order gives the product -i when a ≠ b, or -1 when a = b.
+      have hs := DFunLike.congr_fun h (fun i ↦ if a = i then 1 else if b = i then 2 else 0)
+      simp only [AddChar.add_apply, hχ, ite_true] at hs
+      split_ifs at hs <;> norm_num [root, Complex.ext_iff] at hs <;> grind
+    · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> simp [add_comm]
+  simpa only [AddChar.sub_apply, AddChar.add_apply, hχ, Pi.neg_apply, ← star_root,
+    ← mul_assoc, sub_eq_zero, hp, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, Nat.cast_ofNat,
+    moment, mon] using (χ a + χ b - (χ c + χ e)).sum_eq_ite
 
 variable [Nonempty ι]
 
@@ -287,18 +256,8 @@ omit [Nonempty ι] in
 private lemma basis_sum (a b c e : ι) :
     (∑ i : ι, (P (Ket.basis i) ⊗ₖ P (Ket.basis i)) (a, b) (c, e)) =
       if a = c ∧ b = e ∧ a = b then 1 else 0 := by
-  classical
-  calc
-    _ = ∑ x : ι, (if x = a then (if a = c ∧ b = e ∧ a = b then (1 : ℂ) else 0) else 0) := by
-      apply Finset.sum_congr rfl; intro x _
-      by_cases hx : x = a
-      · subst x; by_cases h1 : a = c
-        · subst c; by_cases h2 : a = b
-          · subst b; by_cases h3 : a = e <;> simp [Pe, Ket.basis, Ket.apply, h3]
-          · simp [Pe, Ket.basis, Ket.apply, h2]
-        · simp [Pe, Ket.basis, Ket.apply, h1]
-      · simp [Pe, Ket.basis, Ket.apply, hx]
-    _ = _ := by simp
+  simp [Pe, Ket.basis, Ket.apply, apply_ite (star : ℂ → ℂ), mul_ite]
+  split_ifs <;> grind
 
 private lemma flat_sum (a b c e : ι) :
     (∑ k : ι → Fin 4, (P (phaseKet k) ⊗ₖ P (phaseKet k)) (a, b) (c, e)) =
@@ -314,11 +273,10 @@ private lemma design :
   have hD : N ι + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero (Fintype.card ι)
   ext ⟨a, b⟩ ⟨c, e⟩
   simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.sum_apply, Se,
-    Matrix.one_apply, Prod.mk.injEq, basis_sum, flat_sum]
+    Matrix.one_apply, Prod.mk.injEq, basis_sum, flat_sum, moment_eq]
   by_cases h : (a = c ∧ b = e) ∨ (a = e ∧ b = c)
-  · rw [on_mom _ _ _ _ h]
-    rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> by_cases he : a = b <;> simp_all <;> field_simp
-  · rw [off _ _ _ _ h]; push Not at h; split_ifs <;> simp_all
+  · rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> by_cases he : a = b <;> simp_all <;> field_simp
+  · rw [ite_eq_right h]; push Not at h; split_ifs <;> simp_all
 
 /-- **Second moment of the finite transposition tests.** Give each of the $d$ basis kets weight
 $1/[d(d+1)]$ and each of the $4^d$ flat four-phase kets weight $d/[4^d(d+1)]$. The weights
@@ -347,16 +305,9 @@ private lemma contract (Φ : CPTPMap ι ι) (X : M ι) :
     rw [CPTPMap.choi, MatrixMap.choi_map_inv]
   simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.transpose_apply, he,
     Fintype.sum_prod_type, Matrix.kroneckerMap_apply, Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [Finset.sum_comm (f := fun j k ↦ ∑ l, X k l * Φ.choi (i, k) (j, l) * X i j)]
-  apply Finset.sum_congr rfl
-  intro k _
-  apply Finset.sum_congr rfl
-  intro j _
-  apply Finset.sum_congr rfl
-  intro l _
-  ring
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [Finset.sum_comm]
+  simp only [mul_assoc, mul_comm]
 
 private def sc (Φ : CPTPMap ι ι) (ψ : Ket ι) := (Φ.choi*(P ψ ⊗ₖ P ψ)).trace.re
 
@@ -408,9 +359,7 @@ private lemma cb (i : ι) : conjugateKet (Ket.basis i) = Ket.basis i := by
 omit [DecidableEq ι] in
 private lemma cf (k : ι → Fin 4) : conjugateKet (phaseKet k) = phaseKet (-k) := by
   ext i; change star (root (k i) / ((Real.sqrt (D ι) : ℝ) : ℂ)) = root (-(k i)) / _
-  rw [star_div₀]
-  have ch (j : Fin 4) : star (root j) = root (-j) := by fin_cases j <;> norm_num [root]
-  rw [ch, Complex.star_def, Complex.conj_ofReal]
+  rw [star_div₀, star_root, Complex.star_def, Complex.conj_ofReal]
 
 private lemma avg_upper (Φ : CPTPMap ι ι) :
     wb ι * ∑ i, fidelity Φ (Ket.basis i) + wf ι * ∑ k, fidelity Φ (phaseKet k) ≤ 2/(D ι + 1) := by
