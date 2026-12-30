@@ -941,15 +941,8 @@ private lemma mem_keys (k : Key n) : k ∈ keys n := by
 private lemma nodup_bind {α β : Type} {l : List α} {f : α → List β}
     (hl : l.Nodup) (hf : ∀ a, (f a).Nodup)
     (hi : ∀ a b z, z ∈ f a → z ∈ f b → a = b) : (l.flatMap f).Nodup := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    rw [List.nodup_cons] at hl
-    rw [List.flatMap_cons, List.nodup_append]
-    refine ⟨hf a, ih hl.2, ?_⟩
-    rintro z hz _ hz' rfl
-    obtain ⟨b, hb, hz''⟩ := List.mem_flatMap.mp hz'
-    exact hl.1 ((hi a b z hz hz'').symm ▸ hb)
+  refine List.nodup_flatMap.mpr ⟨fun a _ => hf a, hl.imp ?_⟩
+  exact fun {a b} hab z ha hb => hab (hi a b z ha hb)
 
 private lemma nodup_keys (n : ℕ) : (keys n).Nodup := by
   unfold keys
@@ -1188,117 +1181,82 @@ private noncomputable def st (N : ℕ) (a b c d : L) : Reg := ![a, b, c, d, [↑
 
 variable {N : ℕ} {a b c d : L} {x y : ℝ}
 
-private lemma push (q : ℚ) : Exec N (.one (.push 0 q))
-    (st N a b c d) (st N (↑q :: a) b c d) := by
+/-- For any instruction other than a branch, jump or halt, executing it in isolation
+computes all five output stacks independently of its position in the program. -/
+private lemma exec_linear {i : Inst} {s : Reg}
+    (hi : match i with | .branch .. | .jump .. | .halt => False | _ => True) :
+    let t := (step [i] ⟨0, s⟩).stack
+    Exec N (.one i) s ![t 0, t 1, t 2, t 3, t 4] := by
+  have eta (t : Reg) : ![t 0, t 1, t 2, t 3, t 4] = t := by
+    funext k
+    fin_cases k <;> rfl
   refine .one fun l j h => ?_
-  simp only [step, h, Configuration.mk.injEq, true_and]
-  funext i
-  fin_cases i <;> rfl
+  rw [eta]
+  cases i <;> first | contradiction | simp only [step, h, List.getElem?_cons_zero]
+
+private lemma push (q : ℚ) : Exec N (.one (.push 0 q))
+    (st N a b c d) (st N (↑q :: a) b c d) :=
+  exec_linear trivial
 
 private lemma arith (op : BSS.Arithmetic) : Exec N (.one (.arithmetic 0 op))
-    (st N (y :: x :: a) b c d) (st N (arithmeticValue op x y :: a) b c d) := by
-  refine .one fun l j h => ?_
-  simp only [step, h, Configuration.mk.injEq, true_and]
-  funext i
-  fin_cases i <;> rfl
+    (st N (y :: x :: a) b c d) (st N (arithmeticValue op x y :: a) b c d) :=
+  exec_linear trivial
 
 private lemma dec : Exec N (.one (.push 3 1))
-    (st N a b c d) (st N a b c ((↑(1 : ℚ)) :: d)) := by
-  refine .one fun l j h => ?_
-  simp only [step, h, Configuration.mk.injEq, true_and]
-  funext i
-  fin_cases i <;> rfl
+    (st N a b c d) (st N a b c ((↑(1 : ℚ)) :: d)) :=
+  exec_linear trivial
 
 private lemma sub3 : Exec N (.one (.arithmetic 3 .sub))
-    (st N a b c (y :: x :: d)) (st N a b c ((x - y) :: d)) := by
-  refine .one fun l j h => ?_
-  simp only [step, h, Configuration.mk.injEq, true_and]
-  funext i
-  fin_cases i <;> rfl
+    (st N a b c (y :: x :: d)) (st N a b c ((x - y) :: d)) :=
+  exec_linear trivial
 
 private lemma copy10 : Exec N (.one (.copy 1 0))
-    (st N a (x :: b) c d) (st N (x :: a) (x :: b) c d) := by
-  refine .one fun l j h => ?_
-  simp only [step, h, Configuration.mk.injEq, true_and]
-  funext i
-  fin_cases i <;> rfl
+    (st N a (x :: b) c d) (st N (x :: a) (x :: b) c d) :=
+  exec_linear trivial
 
 private lemma copy21 : Exec N (.one (.copy 2 1))
-    (st N a b (x :: c) d) (st N a (x :: b) (x :: c) d) := by
-  refine .one fun l j h => ?_
-  simp only [step, h, Configuration.mk.injEq, true_and]
-  funext i
-  fin_cases i <;> rfl
+    (st N a b (x :: c) d) (st N a (x :: b) (x :: c) d) :=
+  exec_linear trivial
 
 private lemma copy12 : Exec N (.one (.copy 1 2))
-    (st N a (x :: b) c d) (st N a (x :: b) (x :: c) d) := by
-  refine .one fun l j h => ?_
-  simp only [step, h, Configuration.mk.injEq, true_and]
-  funext i
-  fin_cases i <;> rfl
+    (st N a (x :: b) c d) (st N a (x :: b) (x :: c) d) :=
+  exec_linear trivial
 
 private lemma copy02 : Exec N (.one (.copy 0 2))
-    (st N (x :: a) b c d) (st N (x :: a) b (x :: c) d) := by
-  refine .one fun l j h => ?_
-  simp only [step, h, Configuration.mk.injEq, true_and]
-  funext i
-  fin_cases i <;> rfl
+    (st N (x :: a) b c d) (st N (x :: a) b (x :: c) d) :=
+  exec_linear trivial
 
 private lemma copy03 : Exec N (.one (.copy 0 3))
-    (st N (x :: a) b c d) (st N (x :: a) b c (x :: d)) := by
-  refine .one fun l j h => ?_
-  simp only [step, h, Configuration.mk.injEq, true_and]
-  funext i
-  fin_cases i <;> rfl
+    (st N (x :: a) b c d) (st N (x :: a) b c (x :: d)) :=
+  exec_linear trivial
 
 private lemma copy43 : Exec N (.one (.copy 4 3))
-    (st N a b c d) (st N a b c (↑N :: d)) := by
-  refine .one fun l j h => ?_
-  simp only [step, h, Configuration.mk.injEq, true_and]
-  funext i
-  fin_cases i <;> rfl
+    (st N a b c d) (st N a b c (↑N :: d)) :=
+  exec_linear trivial
 
 private lemma copy40 : Exec N (.one (.copy 4 0))
-    (st N a b c d) (st N (↑N :: a) b c d) := by
-  refine .one fun l j h => ?_
-  simp only [step, h, Configuration.mk.injEq, true_and]
-  funext i
-  fin_cases i <;> rfl
+    (st N a b c d) (st N (↑N :: a) b c d) :=
+  exec_linear trivial
 
 private lemma copy31 : Exec N (.one (.copy 3 1))
-    (st N a b c (x :: d)) (st N a (x :: b) c (x :: d)) := by
-  refine .one fun l j h => ?_
-  simp only [step, h, Configuration.mk.injEq, true_and]
-  funext i
-  fin_cases i <;> rfl
+    (st N a b c (x :: d)) (st N a (x :: b) c (x :: d)) :=
+  exec_linear trivial
 
 private lemma drop0 : Exec N (.one (.drop 0))
-    (st N (x :: a) b c d) (st N a b c d) := by
-  refine .one fun l j h => ?_
-  simp only [step, h, Configuration.mk.injEq, true_and]
-  funext i
-  fin_cases i <;> rfl
+    (st N (x :: a) b c d) (st N a b c d) :=
+  exec_linear trivial
 
 private lemma drop1 : Exec N (.one (.drop 1))
-    (st N a (x :: b) c d) (st N a b c d) := by
-  refine .one fun l j h => ?_
-  simp only [step, h, Configuration.mk.injEq, true_and]
-  funext i
-  fin_cases i <;> rfl
+    (st N a (x :: b) c d) (st N a b c d) :=
+  exec_linear trivial
 
 private lemma drop2 : Exec N (.one (.drop 2))
-    (st N a b (x :: c) d) (st N a b c d) := by
-  refine .one fun l j h => ?_
-  simp only [step, h, Configuration.mk.injEq, true_and]
-  funext i
-  fin_cases i <;> rfl
+    (st N a b (x :: c) d) (st N a b c d) :=
+  exec_linear trivial
 
 private lemma drop3 : Exec N (.one (.drop 3))
-    (st N a b c (x :: d)) (st N a b c d) := by
-  refine .one fun l j h => ?_
-  simp only [step, h, Configuration.mk.injEq, true_and]
-  funext i
-  fin_cases i <;> rfl
+    (st N a b c (x :: d)) (st N a b c d) :=
+  exec_linear trivial
 
 private def down : Cmd := .seq (.one (.push 3 1)) (.one (.arithmetic 3 .sub))
 
@@ -1339,6 +1297,23 @@ private lemma positive (j : ℕ) : ¬ ((st N a b c (↑(j + 1) :: d)) 3).headD 0
   change ¬ (↑(j + 1) : ℝ) ≤ 0
   simp only [Nat.cast_add, Nat.cast_one, not_le]; positivity
 
+/-- Suppose that with the counter set to the length of any nonempty input, the loop guard
+is positive and `p` moves the head to the accumulator and decrements the counter. Then
+`l.length` iterations consume `l`, leaving `l.reverse ++ r` and counter zero. -/
+private lemma Trace.consume (state : L → L → ℝ → Reg) (l r : L)
+    (hs : ∀ (x : ℝ) (xs ys : L),
+      let start := state (x :: xs) ys ↑(xs.length + 1)
+      ¬ (start 3).headD 0 ≤ 0 ∧ Exec N p start (state xs (x :: ys) ↑xs.length)) :
+    Trace N p l.length (state l r ↑l.length) (state [] (l.reverse ++ r) 0) := by
+  induction l generalizing r with
+  | nil =>
+    simp only [List.length_nil, Nat.cast_zero, List.reverse_nil, List.nil_append]
+    exact doneTrace
+  | cons x xs ih =>
+    obtain ⟨hpos, he⟩ := hs x xs r
+    rw [List.reverse_cons, List.append_assoc]
+    exact (ih (x :: r)).cons he hpos
+
 private def move02 (b : Cost) : Cmd :=
   cycle b (.seq (.seq (.one (.copy 0 2)) (.one (.drop 0))) down)
 
@@ -1346,14 +1321,8 @@ private lemma move02_exec {bnd : Cost} (l : L) (h : l.length ≤ bnd.val N) :
     Exec N (move02 bnd) (st N (l ++ a) b c (↑l.length :: d))
       (st N a b (l.reverse ++ c) d) := by
   refine Trace.run (k := l.length) ?_ h
-  clear h
-  induction l generalizing c with
-  | nil => simp only [List.length_nil, Nat.cast_zero, List.reverse_nil, List.nil_append]
-           exact doneTrace
-  | cons x l ih =>
-    simp only [List.cons_append, List.length_cons, List.reverse_cons, List.append_assoc]
-    exact (ih (c := x :: c)).cons
-      ((copy02.seq drop0).seq (decrement _)) (positive _)
+  refine Trace.consume (fun xs ys j => st N (xs ++ a) b ys (j :: d)) l c ?_
+  exact fun _ _ _ => ⟨positive _, (copy02.seq drop0).seq (decrement _)⟩
 
 private def move12 (b : Cost) : Cmd :=
   cycle b (.seq (.seq (.one (.copy 1 2)) (.one (.drop 1))) down)
@@ -1362,14 +1331,8 @@ private lemma move12_exec {bnd : Cost} (l : L) (h : l.length ≤ bnd.val N) :
     Exec N (move12 bnd) (st N a (l ++ b) c (↑l.length :: d))
       (st N a b (l.reverse ++ c) d) := by
   refine Trace.run (k := l.length) ?_ h
-  clear h
-  induction l generalizing c with
-  | nil => simp only [List.length_nil, Nat.cast_zero, List.reverse_nil, List.nil_append]
-           exact doneTrace
-  | cons x l ih =>
-    simp only [List.cons_append, List.length_cons, List.reverse_cons, List.append_assoc]
-    exact (ih (c := x :: c)).cons
-      ((copy12.seq drop1).seq (decrement _)) (positive _)
+  refine Trace.consume (fun xs ys j => st N a (xs ++ b) ys (j :: d)) l c ?_
+  exact fun _ _ _ => ⟨positive _, (copy12.seq drop1).seq (decrement _)⟩
 
 private def move21 (b : Cost) : Cmd :=
   cycle b (.seq (.seq (.one (.copy 2 1)) (.one (.drop 2))) down)
@@ -1378,14 +1341,8 @@ private lemma move21_exec {bnd : Cost} (l : L) (h : l.length ≤ bnd.val N) :
     Exec N (move21 bnd) (st N a b (l ++ c) (↑l.length :: d))
       (st N a (l.reverse ++ b) c d) := by
   refine Trace.run (k := l.length) ?_ h
-  clear h
-  induction l generalizing b with
-  | nil => simp only [List.length_nil, Nat.cast_zero, List.reverse_nil, List.nil_append]
-           exact doneTrace
-  | cons x l ih =>
-    simp only [List.cons_append, List.length_cons, List.reverse_cons, List.append_assoc]
-    exact (ih (b := x :: b)).cons
-      ((copy21.seq drop2).seq (decrement _)) (positive _)
+  refine Trace.consume (fun xs ys j => st N a ys (xs ++ c) (j :: d)) l b ?_
+  exact fun _ _ _ => ⟨positive _, (copy21.seq drop2).seq (decrement _)⟩
 
 private def erase (b : Cost) : Cmd :=
   cycle b (.seq (.one (.drop 1)) down)
@@ -1394,14 +1351,8 @@ private lemma erase_exec {bnd : Cost} (l : L) (h : l.length ≤ bnd.val N) :
     Exec N (erase bnd) (st N a (l ++ b) c (↑l.length :: d))
       (st N a b c d) := by
   refine Trace.run (k := l.length) ?_ h
-  clear h
-  induction l generalizing c with
-  | nil => simp only [List.length_nil, Nat.cast_zero, List.nil_append]
-           exact doneTrace
-  | cons x l ih =>
-    simp only [List.cons_append, List.length_cons]
-    exact (ih (c := c)).cons
-      (drop1.seq (decrement _)) (positive _)
+  refine Trace.consume (fun xs _ j => st N a (xs ++ b) c (j :: d)) l [] ?_
+  exact fun _ _ _ => ⟨positive _, drop1.seq (decrement _)⟩
 
 private structure Ctx where
   α : Type
@@ -1602,13 +1553,9 @@ private lemma G.loop {F : ∀ i, Tax Γ i → L}
     rw [he]
     exact (decrement j).seq (copy31.seq ((hp ⟨i, ⟨j, hj⟩⟩ _ c _).seq drop1))
 
-private lemma flat_single {α β : Type} (l : List α) (f : α → β) :
-    (l.flatMap fun x => [f x]) = l.map f := by
-  induction l <;> simp_all
-
 private lemma G.vector {F : ∀ i, Tax Γ i → ℝ}
     (h : E Γ.bind (fun z => F z.1 z.2)) : G Γ (fun i => List.ofFn (F i)) := by
-  simpa only [flat_single, List.finRange, List.map_ofFn, Function.comp_def] using
+  simpa only [← List.map_eq_flatMap, List.finRange, List.map_ofFn, Function.comp_def] using
     G.loop (F := fun i j => [F i j]) h
 
 private def product : Cmd :=
@@ -1644,7 +1591,7 @@ private lemma B.all {F : ∀ i, Tax Γ i → Prop}
   let l := List.finRange (Size Γ i)
   have hh := product_exec (a := a) (b := Γ.mem i) (c := c) (d := d) (x := 1)
     (N := Size Γ i) (l.map fun x => bit (F i x)) (by simp [l])
-  simpa only [flat_single, bits_prod, l, List.mem_finRange, true_implies, mul_one,
+  simpa only [← List.map_eq_flatMap, bits_prod, l, List.mem_finRange, true_implies, mul_one,
     Rat.cast_one, List.cons_append, List.nil_append] using hh
 
 private lemma B.some {F : ∀ i, Tax Γ i → Prop}
@@ -2126,11 +2073,8 @@ private noncomputable def initial : Ctx :=
 
 private lemma setup {n : ℕ} (d : Data n) :
     Exec (n + 1) (.one (.copy 1 4)) (Function.update (fun _ => []) 1 d.input)
-      (st (n + 1) [] d.input [] []) := by
-  refine .one fun l j h => ?_
-  simp only [step, h, Configuration.mk.injEq, true_and]
-  funext i
-  fin_cases i <;> rfl
+      (st (n + 1) [] d.input [] []) :=
+  exec_linear trivial
 
 private lemma machine :
     ∃ (code : List Inst) (C k : ℕ), ∀ n (d : Data n), ∃ t ≤ C * (n + 2) ^ k,
