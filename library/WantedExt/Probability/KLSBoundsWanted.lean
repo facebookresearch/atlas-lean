@@ -16,6 +16,7 @@ public import MathlibExt.Probability.Geometry.StdGaussianInverseCheeger
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import MathlibExt.Probability.KLSBoundsKannanLovaszSimonovits1995Bound
 public import MathlibExt.Probability.KLSBoundsLeeVempala2024Bound
+public import MathlibExt.Probability.KLSBoundsKlartag2023Bound
 
 /-!
 # KLS source bounds and comparison requests
@@ -67,15 +68,6 @@ Source: Klartag, arXiv:2303.14938v1, Introduction, personal-communication paragr
 public theorem_wanted lehec_reported_bound_weaker_specialization :
     ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
       dimensionalKlsConstant n ≤ ENNReal.ofReal (C * Real.rpow (Real.log n) (3083 / 1000))
-
-/-- **Klartag's square-root-logarithmic bound on the KLS constant.** There is a real $C > 0$ such
-that for every integer $n \ge 2$ the dimensional KLS constant $\psi_n \in [0, \infty]$ satisfies
-$\psi_n \le C \sqrt{\log n}$.
-
-Source: Klartag, arXiv:2303.14938v1, Theorem 1.2. -/
-public theorem_wanted klartag2023_bound :
-    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 2 ≤ n →
-      dimensionalKlsConstant n ≤ ENNReal.ofReal (C * Real.sqrt (Real.log n))
 
 /-- **Lower Poincaré–Cheeger comparison with coefficient 1/π.** Let $n \ge 1$ and let $\mu$ be an
 isotropic log-concave probability measure on $\mathbb{R}^n$, with inverse Cheeger constant
