@@ -59,7 +59,6 @@ open Finset
 namespace Cslib.Crypto.PPML.LocalShareTruncation
 
 open Cslib.Probability.PMF (uniformOfFintype uniformOfFintype_map_equiv)
-open Cslib.Crypto.Protocols.SecretSharing (additive_sharing_spec)
 
 /-- **Local share truncation: party zero's truncated share.** For widths $\ell$, $\ell_D$ and a
 residue $x_0$ modulo $2^\ell$, identified with its representative in $[0, 2^\ell)$, the residue
@@ -188,28 +187,6 @@ theorem exists_error_of_mem {x r : ZMod (2 ^ ℓ)} (hx : x.val ≤ 2 ^ ℓx ∨ 
       push_cast
       ring
 
--- At most `2 ^ (ℓx + 1)` residues lie outside `[2 ^ ℓx, 2 ^ ℓ - 2 ^ ℓx)`.
-private theorem two_pow_le_card_filter_add_two_pow (ℓ ℓx : ℕ) :
-    2 ^ ℓ ≤ #{r : ZMod (2 ^ ℓ) | 2 ^ ℓx ≤ r.val ∧ r.val < 2 ^ ℓ - 2 ^ ℓx} + 2 ^ (ℓx + 1) := by
-  have hsplit := card_filter_add_card_filter_not (s := (univ : Finset (ZMod (2 ^ ℓ))))
-    fun r : ZMod (2 ^ ℓ) => 2 ^ ℓx ≤ r.val ∧ r.val < 2 ^ ℓ - 2 ^ ℓx
-  rw [card_univ, ZMod.card] at hsplit
-  have hout : #{r : ZMod (2 ^ ℓ) | ¬(2 ^ ℓx ≤ r.val ∧ r.val < 2 ^ ℓ - 2 ^ ℓx)} ≤
-      2 ^ (ℓx + 1) :=
-    calc _ ≤ #((range (2 ^ ℓx) ∪ Ico (2 ^ ℓ - 2 ^ ℓx) (2 ^ ℓ)).image
-          fun n : ℕ => (n : ZMod (2 ^ ℓ))) := by
-          refine card_le_card fun r hr => mem_image.mpr ⟨r.val, ?_, ZMod.natCast_zmod_val r⟩
-          rw [mem_filter] at hr
-          have hlt := ZMod.val_lt r
-          simp only [mem_union, mem_range, mem_Ico]
-          omega
-      _ ≤ #(range (2 ^ ℓx) ∪ Ico (2 ^ ℓ - 2 ^ ℓx) (2 ^ ℓ)) := card_image_le
-      _ ≤ #(range (2 ^ ℓx)) + #(Ico (2 ^ ℓ - 2 ^ ℓx) (2 ^ ℓ)) := card_union_le _ _
-      _ ≤ 2 ^ (ℓx + 1) := by
-          rw [card_range, Nat.card_Ico, pow_succ]
-          omega
-  omega
-
 -- The probabilistic claim for a uniform residue `r`: for `x` in
 -- `[0, 2 ^ ℓx] ∪ [2 ^ ℓ - 2 ^ ℓx, 2 ^ ℓ)`, the reconstruction is the target up to `e ∈ {-1, 0, 1}`
 -- with probability at least `1 - 2 ^ (ℓx + 1) / 2 ^ ℓ`.
@@ -218,49 +195,23 @@ theorem one_sub_le_toReal_toOuterMeasure {x : ZMod (2 ^ ℓ)}
     1 - (2 : ℝ) ^ (ℓx + 1) / 2 ^ ℓ ≤
       ((uniformOfFintype (ZMod (2 ^ ℓ))).toOuterMeasure {r | ∃ e ∈ ({-1, 0, 1} : Set ℤ),
         truncShare₀ ℓ ℓD (x + r) + truncShare₁ ℓ ℓD (-r) = truncTarget ℓ ℓx ℓD x + e}).toReal := by
-  have hsub : {r : ZMod (2 ^ ℓ) | 2 ^ ℓx ≤ r.val ∧ r.val < 2 ^ ℓ - 2 ^ ℓx} ⊆
-      {r | ∃ e ∈ ({-1, 0, 1} : Set ℤ),
-        truncShare₀ ℓ ℓD (x + r) + truncShare₁ ℓ ℓD (-r) = truncTarget ℓ ℓx ℓD x + e} :=
-    fun r hr => exists_error_of_mem hx hr.1 hr.2
-  refine le_trans ?_ (ENNReal.toReal_mono ?_ (MeasureTheory.measure_mono hsub))
-  · -- The probability of the interval under the uniform distribution, as a fraction.
-    have hfrac : ((uniformOfFintype (ZMod (2 ^ ℓ))).toOuterMeasure
-        {r | 2 ^ ℓx ≤ r.val ∧ r.val < 2 ^ ℓ - 2 ^ ℓx}).toReal =
-        #{r : ZMod (2 ^ ℓ) | 2 ^ ℓx ≤ r.val ∧ r.val < 2 ^ ℓ - 2 ^ ℓx} /
-          Fintype.card (ZMod (2 ^ ℓ)) := by
-      rw [← Framework.winProb_map_decide_mem, Framework.winProb_map_uniform]
-      simp
-    rw [hfrac, ZMod.card]
-    have hcard : (2 ^ ℓ : ℝ) ≤
-        #{r : ZMod (2 ^ ℓ) | 2 ^ ℓx ≤ r.val ∧ r.val < 2 ^ ℓ - 2 ^ ℓx} + 2 ^ (ℓx + 1) := by
-      exact_mod_cast two_pow_le_card_filter_add_two_pow ℓ ℓx
-    have hpos : (0 : ℝ) < 2 ^ ℓ := by positivity
-    push_cast
-    rw [le_div_iff₀ hpos, sub_mul, div_mul_cancel₀ _ hpos.ne', one_mul]
-    linarith
-  · rw [PMF.toOuterMeasure_apply]
-    exact PMF.tsum_coe_indicator_ne_top _ _
-
--- Party one's additive share, negated, is uniform: the privacy of additive sharing for the
--- coalition of party one alone.
-private theorem map_neg_share_one (x : ZMod (2 ^ ℓ)) :
-    (uniformOfFintype (Fin 1 → ZMod (2 ^ ℓ))).map
-        (fun σ => -Fin.snoc (α := fun _ => ZMod (2 ^ ℓ)) σ (x - ∑ k, σ k) 1) =
-      uniformOfFintype (ZMod (2 ^ ℓ)) := by
-  have hpriv : (uniformOfFintype (Fin 1 → ZMod (2 ^ ℓ))).map
-      (fun σ (i : ({1} : Finset (Fin 2))) =>
-        Fin.snoc (α := fun _ => ZMod (2 ^ ℓ)) σ (x - ∑ k, σ k) i) =
-      uniformOfFintype (({1} : Finset (Fin 2)) → ZMod (2 ^ ℓ)) :=
-    (additive_sharing_spec (m := 1) x).2 {1} (by decide)
-  let e : (({1} : Finset (Fin 2)) → ZMod (2 ^ ℓ)) ≃ ZMod (2 ^ ℓ) :=
-    (Equiv.funUnique _ _).trans (Equiv.neg _)
-  have hcomp : (fun σ : Fin 1 → ZMod (2 ^ ℓ) =>
-      -Fin.snoc (α := fun _ => ZMod (2 ^ ℓ)) σ (x - ∑ k, σ k) 1) =
-      e ∘ fun σ (i : ({1} : Finset (Fin 2))) =>
-        Fin.snoc (α := fun _ => ZMod (2 ^ ℓ)) σ (x - ∑ k, σ k) i := by
-    funext σ
-    rfl
-  rw [hcomp, ← PMF.map_comp, hpriv, uniformOfFintype_map_equiv]
+  classical
+  rw [← Framework.winProb_map_decide_mem, Framework.winProb_map_uniform, ZMod.card,
+    Nat.cast_pow, Nat.cast_ofNat, one_sub_div (by positivity)]
+  gcongr
+  rw [sub_le_iff_le_add]
+  norm_cast
+  -- The integers in `[2 ^ ℓx, 2 ^ ℓ - 2 ^ ℓx)` have distinct residues, all in the event.
+  have hval : Set.LeftInvOn ZMod.val (fun n : ℕ => (n : ZMod (2 ^ ℓ)))
+      (Ico (2 ^ ℓx) (2 ^ ℓ - 2 ^ ℓx) : Finset ℕ) := fun n hn =>
+    ZMod.val_natCast_of_lt ((mem_Ico.mp hn).2.trans_le (Nat.sub_le _ _))
+  refine Nat.sub_le_iff_le_add.mp
+    (le_trans ?_ (card_le_card_of_injOn _ (fun n hn => ?_) hval.injOn))
+  · rw [Nat.card_Ico, pow_succ]
+    omega
+  · have hn' := mem_Ico.mp hn
+    rw [← hval hn] at hn'
+    simpa using exists_error_of_mem hx hn'.1 hn'.2
 
 /-- **Local truncation of two-party additive shares.** Let $\ell > \ell_x + 1$ and
 $\ell_D \le \ell_x$, and let $x$ be a residue modulo $2^\ell$ whose representative in
@@ -296,26 +247,13 @@ theorem local_share_truncation {x : ZMod (2 ^ ℓ)}
           truncShare₁ ℓ ℓD (Fin.snoc (α := fun _ => ZMod (2 ^ ℓ)) σ (x - ∑ k, σ k) 1) =
             truncTarget ℓ ℓx ℓD x + e}).toReal := by
   refine ⟨fun r hr hr' => exists_error_of_mem hx hr hr', ?_⟩
-  have hpow : (2 : ℝ) ^ ((ℓx : ℤ) + 1 - ℓ) = 2 ^ (ℓx + 1) / 2 ^ ℓ := by
-    rw [zpow_sub₀ two_ne_zero, show (ℓx : ℤ) + 1 = ((ℓx + 1 : ℕ) : ℤ) by push_cast; rfl,
-      zpow_natCast, zpow_natCast]
-  -- Party zero's share is `x` minus party one's: the reconstruction of additive sharing.
-  have hset : {σ : Fin 1 → ZMod (2 ^ ℓ) | ∃ e ∈ ({-1, 0, 1} : Set ℤ),
-      truncShare₀ ℓ ℓD (Fin.snoc (α := fun _ => ZMod (2 ^ ℓ)) σ (x - ∑ k, σ k) 0) +
-        truncShare₁ ℓ ℓD (Fin.snoc (α := fun _ => ZMod (2 ^ ℓ)) σ (x - ∑ k, σ k) 1) =
-          truncTarget ℓ ℓx ℓD x + e} =
-      (fun σ => -Fin.snoc (α := fun _ => ZMod (2 ^ ℓ)) σ (x - ∑ k, σ k) 1) ⁻¹'
-        {r | ∃ e ∈ ({-1, 0, 1} : Set ℤ),
-          truncShare₀ ℓ ℓD (x + r) + truncShare₁ ℓ ℓD (-r) = truncTarget ℓ ℓx ℓD x + e} := by
-    ext σ
-    have hrec := (additive_sharing_spec (G := ZMod (2 ^ ℓ)) (m := 1) x).1 σ
-    rw [Fin.sum_univ_two] at hrec
-    have h0 : Fin.snoc (α := fun _ => ZMod (2 ^ ℓ)) σ (x - ∑ k, σ k) 0 =
-        x + -Fin.snoc (α := fun _ => ZMod (2 ^ ℓ)) σ (x - ∑ k, σ k) 1 := by
-      rw [← sub_eq_add_neg]
-      exact eq_sub_of_add_eq hrec
-    simp only [Set.mem_ofPred_eq, Set.mem_preimage, neg_neg, h0]
-  rw [hpow, hset, ← PMF.toOuterMeasure_map_apply, map_neg_share_one]
-  exact one_sub_le_toReal_toOuterMeasure hx
+  -- The seed `σ` is uniform, so `r = σ 0 - x` is a uniform residue.
+  have h := one_sub_le_toReal_toOuterMeasure (ℓD := ℓD) hx
+  rw [← uniformOfFintype_map_equiv ((Equiv.funUnique (Fin 1) _).trans (Equiv.subRight x)),
+    PMF.toOuterMeasure_map_apply] at h
+  rw [zpow_sub₀ two_ne_zero, ← Nat.cast_succ, zpow_natCast, zpow_natCast]
+  convert h using 3
+  ext σ
+  simp [Fin.snoc]
 
 end Cslib.Crypto.PPML.LocalShareTruncation
