@@ -223,11 +223,6 @@ private theorem Rep.mem_of_mem {L B k c ctl j a : ℕ} {ch : ℕ → List ℕ} {
     (ha : a = c ∨ a ∈ ch j) : a ∈ Q.subjects :=
   (hQ.mem_subjects a).2 (ha.imp_right fun h ↦ ⟨j, hj, h⟩)
 
-private theorem Rep.regs_congr {L B k c ctl : ℕ} {ch : ℕ → List ℕ} {regs regs' : ℕ → ℕ}
-    {Q : Configuration (Fin (k + 1)) ℕ} (hQ : Rep L B k Q c ch regs ctl)
-    (h : ∀ j < B, regs j = regs' j) : Rep L B k Q c ch regs' ctl :=
-  { hQ with length_eq := fun j hj ↦ (hQ.length_eq j hj).trans (h j hj) }
-
 private theorem Rep.ctl_inv {L B k c ctl i a b : ℕ} {ch : ℕ → List ℕ} {regs : ℕ → ℕ}
     {Q : Configuration (Fin (k + 1)) ℕ} (hQ : Rep L B k Q c ch regs ctl) {r : Fin (k + 1)}
     (hr : r.val = i) (hi : i ≤ L) (h : r ∈ Q.matrix a b) : i = ctl ∧ a = c ∧ b = c := by
@@ -695,62 +690,31 @@ private theorem le_pc_or_rep_counterStep {prog : List CounterInstr}
   rw [List.mk_mem_zipIdx_iff_getElem?] at hmem
   have hi : i < prog.length := (List.getElem?_eq_some_iff.1 hmem).1
   have hj : instrReg ins < regBound prog := instrReg_lt (List.mem_of_getElem? hmem)
+  have hmin : min (i + 1) prog.length = i + 1 := min_eq_left hi
   cases ins with
   | inc j =>
     simp only [instrReg] at hj
-    simp only [instrDescs, List.mem_singleton] at hd
-    subst hd
+    obtain rfl := List.mem_singleton.1 hd
     obtain ⟨hpc, ch', hR'⟩ := step_incDesc hR hi hj x hH hrun
-    refine ⟨c, ch', ?_⟩
-    have hcs : counterStep prog s = ⟨i + 1, Function.update s.regs j (s.regs j + 1)⟩ := by
-      unfold counterStep
-      rw [hpc, hmem]
-    rw [hcs, show min (i + 1) prog.length = i + 1 by omega]
-    exact hR'
+    exact ⟨c, ch', by simpa only [counterStep, hpc, hmem, hmin] using hR'⟩
   | dec j =>
     simp only [instrReg] at hj
     simp only [instrDescs, List.mem_cons, List.not_mem_nil, or_false] at hd
     rcases hd with rfl | rfl
-    · obtain ⟨hpc, hz, hR'⟩ := step_zeroDesc hR hi hj (by omega) x hH hrun
-      refine ⟨c, ch, ?_⟩
-      have hcs : counterStep prog s = ⟨i + 1, Function.update s.regs j (s.regs j - 1)⟩ := by
-        unfold counterStep
-        rw [hpc, hmem]
-      rw [hcs, show min (i + 1) prog.length = i + 1 by omega]
-      refine hR'.regs_congr fun j' _ ↦ ?_
-      change s.regs j' = Function.update s.regs j (s.regs j - 1) j'
-      rcases eq_or_ne j' j with rfl | hjj
-      · rw [Function.update_self, hz]
-      · rw [Function.update_of_ne hjj]
+    · obtain ⟨hpc, hz, hR'⟩ := step_zeroDesc hR hi hj hi x hH hrun
+      have hu : Function.update s.regs j (s.regs j - 1) = s.regs :=
+        Function.update_eq_self_iff.2 (by rw [hz])
+      exact ⟨c, ch, by simpa only [counterStep, hpc, hmem, hu, hmin] using hR'⟩
     · obtain ⟨hpc, ch', hR'⟩ := step_decDesc hR hi hj x hH hrun
-      refine ⟨c, ch', ?_⟩
-      have hcs : counterStep prog s = ⟨i + 1, Function.update s.regs j (s.regs j - 1)⟩ := by
-        unfold counterStep
-        rw [hpc, hmem]
-      rw [hcs, show min (i + 1) prog.length = i + 1 by omega]
-      exact hR'
+      exact ⟨c, ch', by simpa only [counterStep, hpc, hmem, hmin] using hR'⟩
   | jz j q =>
     simp only [instrReg] at hj
     simp only [instrDescs, List.mem_cons, List.not_mem_nil, or_false] at hd
     rcases hd with rfl | rfl
     · obtain ⟨hpc, hz, hR'⟩ := step_zeroDesc hR hi hj (min_le_right _ _) x hH hrun
-      refine ⟨c, ch, ?_⟩
-      have hcs : counterStep prog s = ⟨q, s.regs⟩ := by
-        unfold counterStep
-        rw [hpc, hmem]
-        dsimp only
-        rw [ite_eq_left hz]
-      rw [hcs]
-      exact hR'
+      exact ⟨c, ch, by simpa only [counterStep, hpc, hmem, hz, ite_true] using hR'⟩
     · obtain ⟨hpc, hz, hR'⟩ := step_posDesc hR hi hj x hH hrun
-      refine ⟨c, ch, ?_⟩
-      have hcs : counterStep prog s = ⟨i + 1, s.regs⟩ := by
-        unfold counterStep
-        rw [hpc, hmem]
-        dsimp only
-        rw [ite_eq_right hz]
-      rw [hcs, show min (i + 1) prog.length = i + 1 by omega]
-      exact hR'
+      exact ⟨c, ch, by simpa only [counterStep, hpc, hmem, hz, ite_false, hmin] using hR'⟩
 
 private theorem map_eq_enter {R α β : Type*} {f : α → β} {op : PrimOp R α} {r : R} {a b : β}
     (h : op.map f = .enter r a b) : ∃ a' b', op = .enter r a' b' := by
@@ -774,34 +738,10 @@ private theorem not_enter_halt {prog : List CounterInstr} {i : ℕ} {ins : Count
     (hd : d ∈ instrDescs prog.length (regBound prog) i ins) {od : OperationDescription}
     (hod : od ∈ d.2.2) :
     od.2.1 ≤ prog.length + 1 + 2 * regBound prog ∧ od.2.1 ≠ prog.length + 1 := by
-  cases ins with
-  | inc j =>
-    simp only [instrDescs, List.mem_singleton] at hd
-    subst hd
-    simp only [instrReg] at hj
-    simp only [incDesc, List.mem_cons, List.not_mem_nil, or_false] at hod
-    rcases hod with rfl | rfl | rfl | rfl | rfl | rfl
-    all_goals (dsimp only; omega)
-  | dec j =>
-    simp only [instrDescs, List.mem_cons, List.not_mem_nil, or_false] at hd
-    simp only [instrReg] at hj
-    rcases hd with rfl | rfl
-    · simp only [zeroDesc, List.mem_cons, List.not_mem_nil, or_false] at hod
-      rcases hod with rfl | rfl
-      all_goals (dsimp only; omega)
-    · simp only [decDesc, List.mem_cons, List.not_mem_nil, or_false] at hod
-      rcases hod with rfl | rfl | rfl | rfl
-      all_goals (dsimp only; omega)
-  | jz j q =>
-    simp only [instrDescs, List.mem_cons, List.not_mem_nil, or_false] at hd
-    simp only [instrReg] at hj
-    rcases hd with rfl | rfl
-    · simp only [zeroDesc, List.mem_cons, List.not_mem_nil, or_false] at hod
-      rcases hod with rfl | rfl
-      all_goals (dsimp only; omega)
-    · simp only [posDesc, List.mem_cons, List.not_mem_nil, or_false] at hod
-      rcases hod with rfl | rfl
-      all_goals (dsimp only; omega)
+  revert d od
+  cases ins <;> simp only [instrReg] at hj <;>
+    simp only [instrDescs, incDesc, zeroDesc, posDesc, decDesc, List.forall_mem_cons,
+      List.not_mem_nil, false_imp_iff, implies_true, and_true] <;> omega
 
 -- If a configuration represents a state and leaks the designated right, that state has halted.
 private theorem halted_of_leaks {prog : List CounterInstr}
