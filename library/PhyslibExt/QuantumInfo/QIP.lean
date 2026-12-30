@@ -245,56 +245,6 @@ lemma acceptProb_circuitVerifier_zero {a m : ℕ} {gen : List Bool × List Bool 
     rw [PhyslibExt.QuantumInfo.Interaction.acceptProb_zero]
     exact PhyslibExt.QuantumInfo.CircuitBridge.outputPOVM_measure_vecState hnorm
 
-private lemma complete_circuitVerifier_of_eq_zero {a k m : ℕ}
-    {gen : List Bool × List Bool → List QGate} {x : List Bool}
-    (hk : k = 0) (hm : m = 0)
-    (hwf : ∀ g ∈ gen (x, []), QGateWellFormed (x.length + a + m) g)
-    (h : (2 / 3 : ℝ) ≤ Cslib.Complexity.Classes.acceptProb
-      (applyCircuit (x.length + a) (gen (x, [])) (bqpInitState x a))) :
-    Complete (circuitVerifier a m k gen x) := by
-  subst hk
-  subst hm
-  haveI : Nonempty (MState Unit) := inferInstance
-  refine ⟨Unit, inferInstance, inferInstance,
-    ⟨Classical.choice inferInstance, fun _ => CPTPMap.id⟩, ?_⟩
-  rw [acceptProb_circuitVerifier_zero (m := 0) (dP := Unit) hwf _]
-  have hbridge : tensorProd (bqpInitState x a) (zeroState 0) =
-      bqpInitState x a := by
-    funext s
-    have hs : s.val < 2 ^ (x.length + a) := s.isLt
-    have hmod : s.val % 2 ^ (x.length + a) = s.val := Nat.mod_eq_of_lt hs
-    have hdiv : s.val / 2 ^ (x.length + a) = 0 :=
-      Nat.div_eq_zero_iff.mpr (Or.inr hs)
-    simp only [tensorProd, zeroState, hmod, hdiv, ite_true, mul_one]
-    congr 1
-  rw [hbridge]
-  exact h
-
-private lemma sound_circuitVerifier_of_eq_zero {a k m : ℕ}
-    {gen : List Bool × List Bool → List QGate} {x : List Bool}
-    (hk : k = 0) (hm : m = 0)
-    (hwf : ∀ g ∈ gen (x, []), QGateWellFormed (x.length + a + m) g)
-    (h : Cslib.Complexity.Classes.acceptProb
-      (applyCircuit (x.length + a) (gen (x, [])) (bqpInitState x a)) ≤
-      1 / 3) :
-    Sound (circuitVerifier a m k gen x) := by
-  subst hk
-  subst hm
-  intro dP _ _ P
-  have hacc := acceptProb_circuitVerifier_zero (m := 0) hwf P
-  rw [hacc]
-  have hbridge : tensorProd (bqpInitState x a) (zeroState 0) =
-      bqpInitState x a := by
-    funext s
-    have hs : s.val < 2 ^ (x.length + a) := s.isLt
-    have hmod : s.val % 2 ^ (x.length + a) = s.val := Nat.mod_eq_of_lt hs
-    have hdiv : s.val / 2 ^ (x.length + a) = 0 :=
-      Nat.div_eq_zero_iff.mpr (Or.inr hs)
-    simp only [tensorProd, zeroState, hmod, hdiv, ite_true, mul_one]
-    congr 1
-  rw [hbridge]
-  exact h
-
 /-- BQP ⊆ QIP with zero messages: the verifier runs the BQP circuit as its first circuit and
 measures its output qubit; every prover, the memoryless one included, is accepted with the
 circuit's acceptance probability. -/
@@ -316,16 +266,14 @@ theorem bqp_subset_qip : Cslib.Complexity.Classes.BQP ⊆ PhyslibExt.QuantumInfo
       obtain rfl : i = 0 := by omega
       exact hwf x g hg
     · intro x
+      rw [Polynomial.eval_zero]
       constructor
       · intro hx
-        refine complete_circuitVerifier_of_eq_zero (hk := Polynomial.eval_zero)
-          (hm := Polynomial.eval_zero) ?_ ((hbounds x).1 hx)
-        rw [Polynomial.eval_zero]
-        exact hwf x
-      · intro hx
-        refine sound_circuitVerifier_of_eq_zero (hk := Polynomial.eval_zero)
-          (hm := Polynomial.eval_zero) ?_ ((hbounds x).2 hx)
-        rw [Polynomial.eval_zero]
-        exact hwf x
+        refine ⟨Unit, inferInstance, inferInstance, ⟨default, fun _ => CPTPMap.id⟩, ?_⟩
+        rw [acceptProb_circuitVerifier_zero (hwf x), tensorProd_zeroState_zero]
+        exact (hbounds x).1 hx
+      · intro hx dP _ _ P
+        rw [acceptProb_circuitVerifier_zero (hwf x), tensorProd_zeroState_zero]
+        exact (hbounds x).2 hx
 
 end PhyslibExt.QuantumInfo.QIP
