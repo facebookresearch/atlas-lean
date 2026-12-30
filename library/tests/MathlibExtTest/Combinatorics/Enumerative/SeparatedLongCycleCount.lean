@@ -60,4 +60,18 @@ example (L : PowerSeries ℚ) (h0 : constantCoeff L = 0)
     Finset.sum_range_succ, coeff_zero_eq_constantCoeff_apply L, h0,
     coeff_zero_permExcedanceCycleEGF_true]
 
+-- The zero length cutoff admits fixed points. Selecting a single cycle recovers the logarithm.
+example (x : ℚ) (L : PowerSeries ℚ) (h0 : constantCoeff L = 0)
+    (hL : subst L (exp ℚ) = permExcedanceCycleEGF (IsRAssociatedCyclePerm 0) x 1) :
+    permExcedanceCycleEGF
+      (fun n σ => IsRAssociatedCyclePerm 0 n σ ∧ cycleQuotientCount σ = 1) x 1 = L := by
+  simpa using rAssociatedPermEGF_cycleCount_eq x 0 1 L h0 hL
+
+-- For any positive length cutoff, zero cycles still gives the empty permutation alone.
+example (x : ℚ) (r : ℕ) (L : PowerSeries ℚ) (h0 : constantCoeff L = 0)
+    (hL : subst L (exp ℚ) = permExcedanceCycleEGF (IsRAssociatedCyclePerm (r + 1)) x 1) :
+    permExcedanceCycleEGF
+      (fun n σ => IsRAssociatedCyclePerm (r + 1) n σ ∧ cycleQuotientCount σ = 0) x 1 = 1 := by
+  simpa using rAssociatedPermEGF_cycleCount_eq x (r + 1) 0 L h0 hL
+
 end MetaMathlibExt

@@ -140,4 +140,38 @@ public theorem rAssociatedPermEGF_firstPoints_cycleCount_iterate_derivative
   ext n
   rw [← coeff_selected_derivative, hmarked, coeff_marked_product B L hL0 n s k hk]
 
+/-- **Permutations with $k$ cycles, all of length greater than $r$, by excedances.** Let $R$ be a
+commutative $\mathbb{Q}$-algebra, $x \in R$ and $r, k \in \mathbb{N}$. For a permutation
+$\sigma$ of $\{0, \dots, n-1\}$ let $e(\sigma)$ be the number of $i$ with $\sigma(i) > i$ and
+$c(\sigma)$ the number of cycles of $\sigma$, fixed points included. Let
+$A^r(x,u) = \sum_{n \ge 0} \frac{u^n}{n!} \sum_{\sigma} x^{e(\sigma)} \in R[[u]]$, the inner sum
+over the permutations $\sigma$ of $\{0, \dots, n-1\}$ all of whose cycles (fixed points
+included, as cycles of length $1$) have length greater than $r$, and let $A^r_k(x,u)$ be the same
+series with the inner sum further restricted to the $\sigma$ with $c(\sigma) = k$. If
+$L \in R[[u]]$ has zero constant term and $\exp(L) = A^r(x,u)$, where
+$\exp(F) = \sum_{m \ge 0} F^m/m!$, then $A^r_k(x,u) = L^k/k!$.
+
+Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
+Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
+(2025), Article 25.5.7, Theorem 34 (`jis-2025-25.5.7-thm-34`). -/
+public theorem rAssociatedPermEGF_cycleCount_eq {R : Type*} [CommRing R]
+    [Algebra ℚ R] (x : R) (r k : ℕ) (L : PowerSeries R)
+    (hL0 : PowerSeries.constantCoeff L = 0)
+    (hL : PowerSeries.subst L (PowerSeries.exp R) =
+      permExcedanceCycleEGF (IsRAssociatedCyclePerm r) x 1) :
+    permExcedanceCycleEGF (fun n σ => IsRAssociatedCyclePerm r n σ ∧ cycleQuotientCount σ = k) x 1 =
+      ((k.factorial : ℚ)⁻¹) • L ^ k := by
+  cases r with
+  | zero =>
+    have hpos (n : ℕ) (σ : Equiv.Perm (Fin n)) : IsRAssociatedCyclePerm 0 n σ :=
+      ⟨fun _ _ => zero_lt_one, fun _ hm =>
+        zero_lt_one.trans (Equiv.Perm.one_lt_of_mem_cycleType (Multiset.mem_toFinset.mp hm))⟩
+    simpa [permExcedanceCycleEGF, hpos] using permEGF_cycleCount_eq x k L hL0 (by
+      simpa [permExcedanceCycleEGF, hpos] using hL)
+  | succ r =>
+    -- With no distinguished points the separation condition is vacuous.
+    simpa [permExcedanceCycleEGF, FirstPointsInDistinctCycles] using
+      rAssociatedPermEGF_firstPoints_cycleCount_iterate_derivative x (r + 1) 0 k
+        (Nat.succ_pos _) (Nat.zero_le _) L hL0 hL
+
 end MetaMathlibExt
