@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualTensorCochainSource
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.EnhancedIndQuotientModels
 public import MathlibExt.AlgebraicGeometry.IndSheafBoundedTensorModels
@@ -49,12 +50,6 @@ open MathlibExt.AlgebraicGeometry.BorderedIndDerivedModels
 attribute [local instance] sourceAbelianPreadditive
 
 attribute [local instance] HasDerivedCategory.standard
-
-/-- The prescribed Ind tensor is additive and has its native signed cochain totals. -/
-theorem_wanted actual_tensor_cochain_source (k : Type) [Field k] (X : TopCat.{0})
-    [CompactSheafSource k X]
-    [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} k)]
-    (S : CompactTensorSource k X) (D : IndTensorSource k X S) : TensorCochainSource k X S D
 
 /-- The actual Ind inverse image has the exact native derived localization. -/
 theorem_wanted actual_exact_ind_inverse_image_source (k : Type) [Field k] (X Y : TopCat.{0})
