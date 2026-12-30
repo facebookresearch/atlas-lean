@@ -269,30 +269,11 @@ instance {G N : ℕ} (L : ℕ) (starts : Fin N → Fin G) (j : Fin N) :
 private lemma card_forward {G L : ℕ} (hL : L ≤ G) (x : Fin G) :
     (Finset.univ.filter fun s : Fin G =>
       0 < (s - x).val ∧ (s - x).val < L).card = L - 1 := by
-  classical
-  let : NeZero G := ⟨by have := x.isLt; omega⟩
+  have := x.neZero
+  have h : ∀ d ∈ Finset.Ioo 0 L, d < G := fun _ hd => (Finset.mem_Ioo.mp hd).2.trans_le hL
   calc
-    _ = (Finset.univ.filter fun d : Fin G => 0 < d.val ∧ d.val < L).card :=
+    _ = ((Finset.Ioo 0 L).attachFin h).card :=
       Finset.card_equiv (Equiv.subRight x) (by simp)
-    _ = (Finset.univ : Finset (Fin (L - 1))).card := by
-      refine Finset.card_bij (fun d hd =>
-        ⟨d.val - 1, by have hh := (Finset.mem_filter.mp hd).2; omega⟩) ?_ ?_ ?_
-      · intro d hd
-        exact Finset.mem_univ _
-      · intro d hd e he h
-        have hd' := (Finset.mem_filter.mp hd).2
-        have he' := (Finset.mem_filter.mp he).2
-        have hv := congrArg Fin.val h
-        apply Fin.ext
-        dsimp at hv
-        omega
-      · intro d hd
-        have h := d.isLt
-        refine ⟨⟨d.val + 1, by omega⟩, ?_, ?_⟩
-        · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-          omega
-        · apply Fin.ext
-          simp
     _ = L - 1 := by simp
 
 private lemma card_noSuccessor {G L N : ℕ} (hL : L ≤ G) (j : Fin N) :

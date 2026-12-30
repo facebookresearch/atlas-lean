@@ -142,31 +142,19 @@ private lemma card_all_starts {G N : ℕ} (P : Fin G → Prop) [DecidablePred P]
     simp
   rw [he, Fintype.card_piFinset_const]
 
+private lemma card_between (G a b : ℕ) (hb : b ≤ G) :
+    (Finset.univ.filter fun s : Fin G => a ≤ s.val ∧ s.val < b).card = b - a := by
+  have h : ∀ i ∈ Finset.Ico a b, i < G := fun _ hi => (Finset.mem_Ico.mp hi).2.trans_le hb
+  rw [← Nat.card_Ico, ← Finset.card_attachFin _ h]
+  apply congrArg Finset.card
+  ext i
+  simp
+
 private lemma card_forward_window {G V : ℕ} (hV : V + 1 ≤ G) (p : Fin G) :
     (Finset.univ.filter fun s : Fin G =>
       0 < (s - p).val ∧ (s - p).val ≤ V).card = V := by
   rw [card_translate p (fun d => 0 < d.val ∧ d.val ≤ V)]
-  calc
-    _ = (Finset.univ : Finset (Fin V)).card := by
-      refine Finset.card_bij (fun d hd =>
-        ⟨d.val - 1, by have := (Finset.mem_filter.mp hd).2; omega⟩) ?_ ?_ ?_
-      · intro d hd
-        exact Finset.mem_univ _
-      · intro d hd e he h
-        have hd' := (Finset.mem_filter.mp hd).2
-        have he' := (Finset.mem_filter.mp he).2
-        have hv := congrArg Fin.val h
-        apply Fin.ext
-        dsimp at hv
-        omega
-      · intro d hd
-        have hd' := d.isLt
-        refine ⟨⟨d.val + 1, by omega⟩, ?_, ?_⟩
-        · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-          omega
-        · apply Fin.ext
-          simp
-    _ = V := by simp
+  simpa [Nat.one_le_iff_ne_zero, Nat.pos_iff_ne_zero] using card_between G 1 (V + 1) hV
 
 private lemma card_closed_window {G V : ℕ} (hV : V + 1 ≤ G) (p : Fin G) :
     (Finset.univ.filter fun s : Fin G => (s - p).val ≤ V).card = V + 1 := by
@@ -246,22 +234,6 @@ theorem expected_endsRun {G N V : ℕ} (hV : V + 1 ≤ G) :
     Nat.cast_pow, Nat.cast_pow, Nat.cast_sub hv1, Nat.cast_sub hv, Nat.cast_one,
     hf, hf1, div_pow, div_pow]
   ring
-
-private lemma card_between (G a b : ℕ) (hb : b ≤ G) :
-    (Finset.univ.filter fun s : Fin G => a ≤ s.val ∧ s.val < b).card = b - a := by
-  classical
-  calc
-    _ = (Finset.Ico a b).card := by
-      refine Finset.card_bij (fun s _ => s.val) ?_ ?_ ?_
-      · intro s hs
-        simpa using hs
-      · intro s hs t ht h
-        exact Fin.ext h
-      · intro n hn
-        have hn' := Finset.mem_Ico.mp hn
-        refine ⟨⟨n, by omega⟩, ?_, rfl⟩
-        simpa using hn
-    _ = _ := Nat.card_Ico _ _
 
 private lemma card_separated {G W : ℕ} (hW : 2 * W + 1 ≤ G) (p : Fin G) :
     (Finset.univ.filter fun s : Fin G =>
@@ -660,23 +632,9 @@ truncates, and for `L = 0` the count is `0`. -/
 theorem card_linCoveringStarts {G L : ℕ} (hL : L ≤ G) (x : Fin G) :
     (Finset.univ.filter fun s : Fin (G - L + 1) => s.val ≤ x.val ∧ x.val < s.val + L).card =
       min x.val (G - L) + 1 - (x.val + 1 - L) := by
-  classical
-  calc
-    _ = (Finset.Ico (x.val + 1 - L) (min x.val (G - L) + 1)).card := by
-      refine Finset.card_bij (fun s _ => s.val) ?_ ?_ ?_
-      · intro s hs
-        have hs' := (Finset.mem_filter.mp hs).2
-        have ht := s.isLt
-        simp only [Finset.mem_Ico]
-        omega
-      · intro s hs t ht h
-        exact Fin.ext h
-      · intro n hn
-        have hn' := Finset.mem_Ico.mp hn
-        refine ⟨⟨n, by omega⟩, ?_, rfl⟩
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        omega
-    _ = _ := by simp
+  rw [← card_between (G - L + 1) (x.val + 1 - L) (min x.val (G - L) + 1) (by omega)]
+  apply congrArg Finset.card
+  exact Finset.filter_congr fun s _ => by omega
 
 /-- **Interior bases of a linear genome are covered by exactly `L` starts**: a base with
 `L - 1 ≤ x` and `x + L ≤ G` is covered by exactly `L` starts (`L - 1` is natural subtraction;
