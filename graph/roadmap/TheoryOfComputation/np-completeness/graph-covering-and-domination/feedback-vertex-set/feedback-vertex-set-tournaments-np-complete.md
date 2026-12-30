@@ -6,18 +6,6 @@ Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP
 
 The proof has two independent parts: [FEEDBACK VERTEX SET belongs to NP on tournaments](feedback-vertex-set-tournaments-mem-np.md), and [VERTEX COVER reduces to FEEDBACK VERTEX SET on tournaments](vertex-cover-dec-poly-many-one-red-feedb.md), a reduction in the direction from VERTEX COVER to this problem. Since VERTEX COVER is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
-## Depends on
-
-- [FEEDBACK VERTEX SET on tournaments as a decision problem](feedback-vertex-set-tournaments-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
-
-## Proof depends on
-
-- [FEEDBACK VERTEX SET belongs to NP on tournaments](feedback-vertex-set-tournaments-mem-np.md)
-- [VERTEX COVER reduces to FEEDBACK VERTEX SET on tournaments](vertex-cover-dec-poly-many-one-red-feedb.md)
-- [VERTEX-COVER (exact size $k$) is NP-complete](../cliques-independent-sets-and-bicliques/clique-independent-set-and-vertex-cover/part-08/vertex-cover-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
-
 ## Sources
 
 - M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT7] FEEDBACK VERTEX SET.
