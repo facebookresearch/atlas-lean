@@ -61,11 +61,6 @@ section Criterion
 
 variable {A : Type*} [CommRing A]
 
-private lemma eval_mem_span_pow_of_isHomogeneous {σ : Type*} (t : σ → A) {F : MvPolynomial σ A} {n :
-    ℕ}
-    (hF : F.IsHomogeneous n) : eval t F ∈ Ideal.span (Set.range t) ^ n :=
-  (Ideal.mem_span_pow_iff_exists_isHomogeneous t _).2 ⟨F, hF, rfl⟩
-
 private lemma eval_mem_pow_succ_of_map_eq_zero {σ : Type*} (t : σ → A) (𝔪 : Ideal A)
     (h𝔪 : Ideal.span (Set.range t) = 𝔪) {F : MvPolynomial σ A} {n : ℕ}
     (hF : F.IsHomogeneous n) (h0 : MvPolynomial.map (Ideal.Quotient.mk 𝔪) F = 0) :
@@ -79,18 +74,12 @@ private lemma eval_mem_pow_succ_of_map_eq_zero {σ : Type*} (t : σ → A) (𝔪
     rw [Finsupp.degree_eq_weight_one]; exact hF (mem_support_iff.mp hd)
   have hmon : eval t (monomial d (1 : A)) ∈ 𝔪 ^ n := by
     rw [← h𝔪]
-    exact eval_mem_span_pow_of_isHomogeneous t (isHomogeneous_monomial _ hdeg)
+    exact (Ideal.mem_span_pow_iff_exists_isHomogeneous t _).2
+      ⟨_, isHomogeneous_monomial _ hdeg, rfl⟩
   have : monomial d (F.coeff d) = C (F.coeff d) * monomial d 1 := by
     rw [C_mul_monomial, mul_one]
   rw [this, map_mul, eval_C, pow_succ']
   exact Ideal.mul_mem_mul hc hmon
-
-private lemma isHomogeneous_map {σ S : Type*} [CommRing S] (f : A →+* S) {F : MvPolynomial σ A} {n :
-    ℕ}
-    (hF : F.IsHomogeneous n) : (MvPolynomial.map f F).IsHomogeneous n := by
-  intro d hd
-  rw [coeff_map] at hd
-  exact hF fun h => hd (by rw [h, map_zero])
 
 private lemma exists_isHomogeneous_map_eq {σ : Type*} (𝔪 : Ideal A) {n : ℕ}
     (Q : MvPolynomial σ (A ⧸ 𝔪)) (hQ : Q.IsHomogeneous n) :
@@ -107,36 +96,7 @@ private lemma exists_isHomogeneous_map_eq {σ : Type*} (𝔪 : Ideal A) {n : ℕ
     simp_rw [map_monomial, hs]
     exact Q.support_sum_monomial_coeff
 
-section graded
-
-variable {R σ : Type*} [CommRing R]
-
 attribute [local instance] MvPolynomial.gradedAlgebra
-
-private lemma coe_decompose_eq_homogeneousComponent (φ : MvPolynomial σ R) (n : ℕ) :
-    ((DirectSum.decompose (homogeneousSubmodule σ R) φ n : homogeneousSubmodule σ R n) :
-      MvPolynomial σ R) = homogeneousComponent n φ :=
-  decomposition.decompose'_apply φ n
-
-private lemma homogeneousComponent_mul_left {c : MvPolynomial σ R} {i : ℕ} (hc : c.IsHomogeneous i)
-    (Q : MvPolynomial σ R) (n : ℕ) :
-    homogeneousComponent n (c * Q) =
-      if i ≤ n then c * homogeneousComponent (n - i) Q else 0 := by
-  classical
-  have h := DirectSum.coe_decompose_mul_of_left_mem (𝒜 := homogeneousSubmodule σ R) (b := Q) n
-    (show c ∈ homogeneousSubmodule σ R i from hc)
-  rwa [coe_decompose_eq_homogeneousComponent, coe_decompose_eq_homogeneousComponent] at h
-
-private lemma homogeneousComponent_mul_right (c : MvPolynomial σ R) {F : MvPolynomial σ R} {d : ℕ}
-    (hF : F.IsHomogeneous d) (n : ℕ) :
-    homogeneousComponent n (c * F) =
-      if d ≤ n then homogeneousComponent (n - d) c * F else 0 := by
-  classical
-  have h := DirectSum.coe_decompose_mul_of_right_mem (𝒜 := homogeneousSubmodule σ R) (a := c) n
-    (show F ∈ homogeneousSubmodule σ R d from hF)
-  rwa [coe_decompose_eq_homogeneousComponent, coe_decompose_eq_homogeneousComponent] at h
-
-end graded
 
 variable (𝔪 : Ideal A) {σ : Type*} (t : σ → A) (I : Ideal A)
 
@@ -163,7 +123,8 @@ private lemma InitProp.add {Q₁ Q₂ : MvPolynomial σ (A ⧸ 𝔪)} (h₁ : In
 private lemma eval_mul_mem_sup_pow_succ (h𝔪 : Ideal.span (Set.range t) = 𝔪)
     {P : MvPolynomial σ A} {i k n : ℕ} (hP : P.IsHomogeneous i) (hn : i + k = n) {x : A}
     (hx : x ∈ I ⊔ 𝔪 ^ (k + 1)) : eval t P * x ∈ I ⊔ 𝔪 ^ (n + 1) := by
-  have hPev : eval t P ∈ 𝔪 ^ i := h𝔪 ▸ eval_mem_span_pow_of_isHomogeneous t hP
+  have hPev : eval t P ∈ 𝔪 ^ i :=
+    h𝔪 ▸ (Ideal.mem_span_pow_iff_exists_isHomogeneous t _).2 ⟨P, hP, rfl⟩
   have hprod := Ideal.mul_mem_mul hPev hx
   rw [Ideal.mul_sup] at hprod
   rw [← hn, add_assoc, pow_add 𝔪 i (k + 1)]
@@ -173,7 +134,10 @@ private lemma InitProp.mul_of_isHomogeneous (h𝔪 : Ideal.span (Set.range t) = 
     {c : MvPolynomial σ (A ⧸ 𝔪)} {i : ℕ} (hc : c.IsHomogeneous i)
     {Q : MvPolynomial σ (A ⧸ 𝔪)} (hQ : InitProp 𝔪 t I Q) : InitProp 𝔪 t I (c * Q) := by
   intro n
-  rw [homogeneousComponent_mul_left hc]
+  have hmul := DirectSum.coe_decompose_mul_of_left_mem (homogeneousSubmodule σ (A ⧸ 𝔪))
+    (b := Q) n hc
+  erw [decomposition.decompose'_apply, decomposition.decompose'_apply] at hmul
+  rw [hmul]
   split_ifs with hin
   · obtain ⟨C', hC'h, hC'map⟩ := exists_isHomogeneous_map_eq 𝔪 c hc
     obtain ⟨P, hPh, hPmap, hPev⟩ := hQ (n - i)
@@ -205,9 +169,7 @@ private lemma map_mem_initIdeal (h𝔪 : Ideal.span (Set.range t) = 𝔪) {G : M
     (hG : G.IsHomogeneous m) (hev : eval t G ∈ I ⊔ 𝔪 ^ (m + 1)) :
     MvPolynomial.map (Ideal.Quotient.mk 𝔪) G ∈ initIdeal 𝔪 t I h𝔪 := by
   intro n
-  rw [homogeneousComponent_of_mem
-    (show MvPolynomial.map (Ideal.Quotient.mk 𝔪) G ∈ homogeneousSubmodule σ (A ⧸ 𝔪) m from
-      isHomogeneous_map _ hG)]
+  rw [homogeneousComponent_of_mem (hG.map (Ideal.Quotient.mk 𝔪))]
   by_cases hnm : n = m
   · subst hnm
     exact ⟨G, hG, by rw [ite_eq_left rfl], hev⟩
@@ -295,12 +257,12 @@ private theorem exists_fg_le_and_forall_le_sup_pow (𝔪 : Ideal A) (h𝔪 : �
 
     have hcomp : MvPolynomial.map π G =
         ∑ p ∈ T with p.2 ≤ m, homogeneousComponent (m - p.2) (l p) * Fb p := by
-      have h1 : homogeneousComponent m (MvPolynomial.map π G) = MvPolynomial.map π G := by
-        rw [homogeneousComponent_of_mem (show MvPolynomial.map π G ∈
-          homogeneousSubmodule s (A ⧸ 𝔪) m from isHomogeneous_map _ hGh), ite_eq_left rfl]
-      rw [← h1, ← hlG, map_sum, Finset.sum_filter]
+      rw [← homogeneousComponent_eq_self (hGh.map π), ← hlG, map_sum, Finset.sum_filter]
       refine Finset.sum_congr rfl fun p _ => ?_
-      rw [smul_eq_mul, homogeneousComponent_mul_right _ (hFb_hom p)]
+      have hmul := DirectSum.coe_decompose_mul_of_right_mem (homogeneousSubmodule s (A ⧸ 𝔪))
+        (a := l p) m (hFb_hom p)
+      erw [decomposition.decompose'_apply, decomposition.decompose'_apply] at hmul
+      rw [smul_eq_mul, hmul]
 
     have hH : ∀ p : MvPolynomial s (A ⧸ 𝔪) × ℕ, ∃ H : MvPolynomial s A,
         H.IsHomogeneous (m - p.2) ∧
