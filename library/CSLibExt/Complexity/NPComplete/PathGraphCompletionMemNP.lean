@@ -9,16 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.PathGraphCompletionDefs
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Complexity.NPComplete.IntervalGraphCompletionLineGraphsMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Complexity.NPComplete.VertexRankingMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.SimpleGraph.TreewidthDuality
 import MathlibExt.Combinatorics.SimpleGraph.WalkPath
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
@@ -40,14 +35,13 @@ keeps the certificate short even for a binary vertex count and an arbitrarily la
 namespace MetaMathlibExt.Complexity.NPComplete.PathGraphCompletion
 
 open _root_.SimpleGraph
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open IntervalGraphCompletionLineGraphs (Pair listed fill_bound support fills)
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open VertexRanking (Field Test Bits)
 
 public abbrev Fork := ℕ × List ℕ × List ℕ
 public abbrev Row := ℕ × Fork
-private abbrev Cert := List Pair × List Pair × List Row
+private abbrev Cert := List Pair × List Row
 
 private def Good (p : Fork) : Prop :=
   p.1 ∈ p.2.1 ∧ p.1 ∈ p.2.2 ∧ ∀ z ∈ p.2.1, z ∈ p.2.2 → z ≤ p.1
@@ -456,188 +450,70 @@ private theorem compress {n : ℕ} {H : SimpleGraph (Fin n)}
 /-! ### Polynomial-time tests on decoded fields -/
 
 private def Accept (i : PathGraphCompletionInstance) (c : Cert) : Prop :=
-  GraphColoring.Verification.ok i.1 i.1 i.2.1 c.1 = true ∧ c.2.1.length ≤ i.2.2 ∧
-    Checks i.2.1 c.2.1 c.2.2
+  WellFormed i ∧ c.1.length ≤ i.2.2 ∧ Checks i.2.1 c.1 c.2
 
 set_option synthInstance.maxSize 512 in
 private instance instDecidableAccept (i : PathGraphCompletionInstance) (c : Cert) :
     Decidable (Accept i c) := by
-  unfold Accept Checks Good Agree Before Meet Hit listed
+  unfold Accept WellFormed Checks Good Agree Before Meet Hit listed
   infer_instance
 
-private def verify (q : Bits × Bits) : Bool :=
-  match bitDecode (α := PathGraphCompletionInstance) q.1, bitDecode (α := Cert) q.2 with
-  | some i, some c => decide (Accept i c)
-  | _, _ => false
+attribute [local fun_prop] PolyRaw.le
 
-section Tests
-
-variable {X : Type} [BitstringEncoding X]
-
-private theorem testLE {a b : X → ℕ} (ha : Field a) (hb : Field b) :
-    Test fun x => a x ≤ b x := by simpa only [not_lt] using (hb.lt ha).not
-
-private theorem testListed {E : X → List Pair} {a b : X → ℕ} (he : Field E) (ha : Field a)
-    (hb : Field b) : Test fun x => listed (E x) (a x) (b x) := by
-  have e : Field (fun q : X × Pair => q.2) := Field.self.snd
-  have test := he.any (((e.fst.eq ha.lift).and (e.snd.eq hb.lift)).or
-    ((e.fst.eq hb.lift).and (e.snd.eq ha.lift)))
-  have eq (E : List Pair) (a b : ℕ) : (∃ x ∈ E, x.1 = a ∧ x.2 = b) ↔ (a, b) ∈ E :=
-    ⟨fun ⟨x, hx, h, k⟩ => (Prod.ext h k : x = (a, b)) ▸ hx, fun h => ⟨_, h, rfl, rfl⟩⟩
-  simpa only [exists_or, and_or_left, eq, listed] using test
-
-private theorem testBefore {A B : X → List ℕ} (ha : Field A) (hb : Field B) :
-    Test fun x => Before (A x) (B x) := by
-  have z : Field (fun q : X × ℕ => q.2) := Field.self.snd
-  have y : Field (fun q : (X × ℕ) × ℕ => q.2) := Field.self.snd
-  exact ha.all ((z.mem hb.lift).imp (ha.lift.all ((y.lt z.lift).imp (y.mem hb.lift.lift))))
-
-private theorem testGood {p : X → Fork} (h : Field p) : Test fun x => Good (p x) := by
-  have z : Field (fun q : X × ℕ => q.2) := Field.self.snd
-  exact (h.fst.mem h.snd.fst).and ((h.fst.mem h.snd.snd).and
-    (h.snd.fst.all ((z.mem h.snd.snd.lift).imp (testLE z h.fst.lift))))
-
-private theorem testHit {p q : X → Fork} (a : Field p) (b : Field q) :
-    Test fun x => Hit (p x) (q x).1 :=
-  (testLE a.fst b.fst).and ((b.fst.mem a.snd.fst).or (b.fst.mem a.snd.snd))
-
-private theorem testRows {u v : X → Row} {E F : X → List Pair} (x : Field u) (y : Field v)
-    (e : Field E) (f : Field F) : Test fun z => Agree (u z).2 (v z).2 ∧ ((u z).1 ≠ (v z).1 →
-      (listed (E z) (u z).1 (v z).1 → Meet (u z).2 (v z).2) ∧
-      (Meet (u z).2 (v z).2 → listed (E z) (u z).1 (v z).1 ∨ listed (F z) (u z).1 (v z).1)) := by
-  have a := x.snd.snd
-  have b := y.snd.snd
-  have agree := (testBefore a.fst b.fst).and ((testBefore a.fst b.snd).and
-    ((testBefore a.snd b.fst).and (testBefore a.snd b.snd)))
-  have meet := (testHit x.snd y.snd).or (testHit y.snd x.snd)
-  have edge := testListed e x.fst y.fst
-  exact agree.and ((x.fst.eq y.fst).not.imp ((edge.imp meet).and
-    (meet.imp (edge.or (testListed f x.fst y.fst)))))
-
-private theorem testChecks {E F : X → List Pair} {L : X → List Row}
-    (e : Field E) (f : Field F) (l : Field L) : Test fun x => Checks (E x) (F x) (L x) := by
-  have edge : Field (fun q : X × Pair => q.2) := Field.self.snd
-  have r : Field (fun q : (X × Pair) × Row => q.2.1) := Field.self.snd.fst
-  have x : Field (fun q : X × Row => q.2) := Field.self.snd
-  have y : Field (fun q : (X × Row) × Row => q.2) := Field.self.snd
-  exact (e.all ((l.lift.any (r.eq edge.fst.lift)).and (l.lift.any (r.eq edge.snd.lift)))).and
-    (l.all ((testGood x.snd).and (l.lift.all (testRows x.lift y e.lift.lift f.lift.lift))))
-
-end Tests
-
-private theorem testAccept : Test fun q : PathGraphCompletionInstance × Cert => Accept q.1 q.2 := by
-  have t : Field (fun q : PathGraphCompletionInstance × Cert => q) := Field.self
-  have graph : Test fun q : PathGraphCompletionInstance × Cert =>
-      GraphColoring.Verification.ok q.1.1 q.1.1 q.1.2.1 q.2.1 = true := by
-    have n := polyFirstFrame.comp polyFirstFrame
-    have e := (polyFirstFrame.comp polyAfterFrame).comp polyFirstFrame
-    have c := polyAfterFrame.comp polyFirstFrame
-    refine ⟨_, (StreamScan.polyPair (polyPack n (polyPack e n)) c).comp
-      GraphColoring.Verification.isPolyTime_gcCheck, fun s q hs => ?_⟩
-    obtain ⟨hi, hw⟩ := decode_pair_fields hs
-    obtain ⟨hn, hrest⟩ := decode_pair_fields hi
-    have he := (decode_pair_fields hrest).1
-    have hc := (decode_pair_fields hw).1
-    have input := VertexRanking.decode_pack hn (VertexRanking.decode_pack he hn)
-    simp only [Function.comp_apply, GraphColoring.Verification.gcCheck, input, hc]
-  have over : Test fun q : PathGraphCompletionInstance × Cert => q.1.2.2 < q.2.2.1.length := by
-    obtain ⟨k, hk, dk⟩ := t.fst.snd.snd
-    obtain ⟨f, hf, df⟩ := t.snd.snd.fst
-    refine ⟨_, polyFrameLt hk hf, fun s q hs => ?_⟩
-    rw [frameLt_decode (df s q hs), Option.some.inj (dk s q hs), decide_eq_true_eq]
-  have budget : Test fun q : PathGraphCompletionInstance × Cert => q.2.2.1.length ≤ q.1.2.2 := by
-    simpa only [not_lt] using over.not
-  exact graph.and (budget.and (testChecks t.fst.snd.fst t.snd.snd.fst t.snd.snd.snd))
-
-private theorem polyVerify : IsPolyTime verify := by
-  obtain ⟨test, ht, ok⟩ := testAccept
-  have nat := polyDecodable_nat
-  have l := polyDecodable_list nat
-  have ps := polyDecodable_list (polyDecodable_prod nat nat)
-  have i := polyDecodable_prod nat (polyDecodable_prod ps nat)
-  have row := polyDecodable_prod nat (polyDecodable_prod nat (polyDecodable_prod l l))
-  have c := polyDecodable_prod ps (polyDecodable_prod ps (polyDecodable_list row))
-  have raw : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have pack := polyPack (polyFirstFrame.comp raw) (polyAfterFrame.comp raw)
-  apply MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw
-    (IsPolyTime.combine Bool.and (polyDecodable_prod i c _ pack) (pack.comp ht))
-  rintro ⟨x, w⟩
-  rw [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode]
-  rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
-    Option.bind_some]
-  cases hx : bitDecode (α := PathGraphCompletionInstance) x with
-  | none => simp [verify, hx]
-  | some a =>
-    cases hw : bitDecode (α := Cert) w with
-    | none => simp [verify, hx, hw]
-    | some b =>
-      simp only [Option.bind_some, Option.map_some, Option.isSome_some, Bool.true_and,
-        verify, hx, hw]
-      exact Bool.eq_iff_iff.mpr (by simpa using ok _ _ (VertexRanking.decode_pack hx hw))
+private theorem polyAccept : PolyRaw (fun q : PathGraphCompletionInstance × Cert =>
+    decide (Accept q.1 q.2)) := by
+  classical
+  have imp (p q : Prop) [dp : Decidable p] [dq : Decidable q] [di : Decidable (p → q)] :
+      decide (p → q) = (!decide p || decide q) := by simp [imp_iff_not_or]
+  unfold Accept WellFormed Checks Good Agree Before Meet Hit listed
+  simp only [Bool.decide_and, List.decide_forall_mem, List.decide_exists_mem, imp,
+    Bool.decide_or, ne_eq, ← List.dedup_eq_self]
+  fun_prop
 
 /-! ### Certificate length and completeness -/
 
-open MinimumEquivalentDigraph (length_encode_list_le size_decodeNat_le)
-
-private theorem short {x : Bits} {n K : ℕ} {E C F : List Pair} {L : List Row} {k : ℕ}
-    (hx : bitDecode x = some (n, E, K)) (hc : C.length = E.length)
-    (cs : ∀ c ∈ C, c.1 < 2 * E.length ∧ c.2 < 2 * E.length)
+-- The witness constructed in `complete` has `k` rows and at most `k * k` fill edges.
+-- The framed edge list contributes at least two bits per edge, so `k ≤ m`.
+private theorem short {n K : ℕ} {E F : List Pair} {L : List Row} {k : ℕ}
     (hf : F.length ≤ k * k) (fs : ∀ e ∈ F, e.1 < n ∧ e.2 < n)
     (hk : k ≤ 2 * E.length) (hl : L.length = k) (ls : ∀ r ∈ L, r.1 < n ∧ Short k r.2) :
-    (bitEncode (C, F, L)).length ≤ 256 * (x.length + 1) ^ 3 := by
-  have hn : n.size ≤ x.length := by
-    obtain ⟨s, t, eq, hs, -⟩ := decoded_pair_parts hx
-    have h := size_decodeNat_le s
-    rw [Option.some.inj hs] at h
-    rw [eq, List.length_append, length_delimit]
+    (bitEncode (F, L)).length ≤ 24 * ((bitEncode (n, E, K)).length + 1) ^ 3 := by
+  let m := (bitEncode (n, E, K)).length
+  obtain ⟨hn, hkm⟩ : n.size ≤ m ∧ k ≤ m := by
+    have := PolyRaw.length_le_encode_list E
+    simp only [m, PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
     omega
-  have he := decoded_middle_list_length_le hx
-  have h2 := hk.trans (Nat.mul_le_mul_left 2 he)
-  have cb := (GraphColoring.Verification.witness_length_le C _ cs).trans
-    (Nat.mul_le_mul (hc.le.trans he) (Nat.add_le_add_right (Nat.mul_le_mul_left 6
-      (Nat.mul_le_mul_left 2 he)) 3))
-  have fb := (length_encode_list_le F (3 * x.length + 1) (by
+  have fb := (PolyRaw.length_encode_list_le F (3 * m + 1) (by
     intro e he
     rw [BinaryNatEncoding.bitEncode_pair_nat_length]
     have h1 := (Nat.size_le_size (fs e he).1.le).trans hn
     have h2 := (Nat.size_le_size (fs e he).2.le).trans hn
-    omega)).trans (Nat.mul_le_mul_right _ (hf.trans (Nat.mul_le_mul h2 h2)))
-  have lb := (length_encode_list_le L (24 * x.length ^ 2 + 12 * x.length + 3) (by
+    omega)).trans (Nat.mul_le_mul_right _ (hf.trans (Nat.mul_le_mul hkm hkm)))
+  have lb := (PolyRaw.length_encode_list_le L (6 * m ^ 2 + 7 * m + 3) (by
     intro r hr
     obtain ⟨hv, ha, ⟨bl, l⟩, br, r'⟩ := ls r hr
     have len (A : List ℕ) (b : A.length ≤ k) (h : ∀ z ∈ A, z < k) :=
-      bounded_nat_list_encode_length_le A (2 * x.length) (b.trans h2) (fun z hz =>
-        (h z hz).trans_le h2)
+      bounded_nat_list_encode_length_le A m (b.trans hkm) (fun z hz => (h z hz).trans_le hkm)
     have vl := (Nat.size_le_size hv.le).trans hn
-    have al := Nat.size_le.mpr ((ha.trans_le h2).trans Nat.lt_two_pow_self)
-    change (delimit (bitEncode r.1) ++ (delimit (bitEncode r.2.1) ++
-      (delimit (bitEncode r.2.2.1) ++ bitEncode r.2.2.2))).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+    have al := Nat.size_le.mpr ((ha.trans_le hkm).trans Nat.lt_two_pow_self)
+    simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
     nlinarith only [vl, al, len _ bl l, len _ br r'])).trans
-    (Nat.mul_le_mul_right _ (hl.le.trans h2))
-  change (delimit (bitEncode C) ++ (delimit (bitEncode F) ++ bitEncode L)).length ≤ _
-  simp only [List.length_append, length_delimit]
-  nlinarith only [cb, fb, lb, Nat.zero_le x.length, Nat.zero_le (x.length ^ 2),
-    Nat.zero_le (x.length ^ 3)]
+    (Nat.mul_le_mul_right _ (hl.le.trans hkm))
+  rw [PolyRaw.length_encode_prod]
+  nlinarith only [fb, lb, Nat.zero_le m, Nat.zero_le (m ^ 2)]
 
-private theorem complete {x : Bits} {n K : ℕ} {E : List Pair} (hx : bitDecode x = some (n, E, K))
+private theorem complete {n K : ℕ} {E : List Pair}
     (hw : WellFormed (n, E, K)) (hf : PathGraphCompletionFeasible (n, E, K)) :
-    ∃ c : Cert, Accept (n, E, K) c ∧ (bitEncode c).length ≤ 256 * (x.length + 1) ^ 3 := by
+    ∃ c : Cert, Accept (n, E, K) c ∧
+      (bitEncode c).length ≤ 24 * ((bitEncode (n, E, K)).length + 1) ^ 3 := by
   obtain ⟨H, sub, budget, paths⟩ := hf
   let G := Graph (n, E, K)
-  have colors : GraphColoring.GraphColoringFeasible (n, E, n) := by
-    simpa only [GraphColoring.GraphColoringFeasible, GraphColoring.Graph, G, Graph,
-      Fintype.card_fin] using G.colorable_of_fintype
-  obtain ⟨C, ok, hc, cs⟩ :=
-    GraphColoring.Verification.complete (n := n) (K := n) (es := E) hw colors
   obtain ⟨S, small, ends⟩ := support (n := n) (E := E) hw
   obtain ⟨F, paid, len, fs, charge⟩ := fills S G H
   obtain ⟨f, good⟩ := compress paths S
   let row (v : Fin n) : Row := (v.val, f v)
   let L := S.toList.map row
-  refine ⟨(C, F, L), ⟨ok, paid.trans budget, ?_, ?_⟩, short hx hc cs len fs small ?_ ?_⟩
+  refine ⟨(F, L), ⟨hw, paid.trans budget, ?_, ?_⟩, short len fs small ?_ ?_⟩
   · intro e he
     obtain ⟨⟨u, hu, eu⟩, v, hv, ev⟩ := ends e he
     have mem (w) (hw : w ∈ S) : row w ∈ L := List.mem_map_of_mem (Finset.mem_toList.mpr hw)
@@ -664,22 +540,27 @@ private theorem complete {x : Bits} {n K : ℕ} {E : List Pair} (hx : bitDecode 
 checkable in polynomial time. -/
 public theorem pathGraphCompletion_mem_NP :
     pathGraphCompletionDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 256 * (Polynomial.X + 1) ^ 3, verify, polyVerify, fun x => ?_⟩
-  unfold pathGraphCompletionDec
-  cases hx : bitDecode (α := PathGraphCompletionInstance) x with
-  | none => simp [verify, hx]
-  | some i =>
-    obtain ⟨n, E, K⟩ := i
-    simp only [decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, accepted, len⟩ := complete hx hw hf
-      exact ⟨bitEncode c, by simpa using len, by simp [verify, hx, accepted]⟩
-    · rintro ⟨w, -, hw⟩
-      cases hc : bitDecode (α := Cert) w with
-      | none => simp [verify, hc] at hw
-      | some c =>
-        simp only [verify, hx, hc, decide_eq_true_eq] at hw
-        exact ⟨(GraphColoring.Verification.sound hw.1).1, sound hw.2.2 hw.2.1⟩
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have cp := polyCanonical_list (polyCanonical_prod cn cn)
+  have dp := polyDecodable_list (polyDecodable_prod dn dn)
+  have cl := polyCanonical_list cn
+  have dl := polyDecodable_list dn
+  have cr := polyCanonical_prod cn (polyCanonical_prod cn (polyCanonical_prod cl cl))
+  have dr := polyDecodable_prod dn (polyDecodable_prod dn (polyDecodable_prod dl dl))
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod cn (polyCanonical_prod cp cn))
+    (polyDecodable_prod dn (polyDecodable_prod dp dn))
+    (polyCanonical_prod cp (polyCanonical_list cr)) (polyDecodable_prod dp (polyDecodable_list dr))
+    (P := fun i => WellFormed i ∧ PathGraphCompletionFeasible i) (fun x => ?_) polyAccept
+    ?_ (Polynomial.C 24 * (Polynomial.X + 1) ^ 3) ?_
+  · unfold pathGraphCompletionDec
+    cases bitDecode (α := PathGraphCompletionInstance) x <;> simp
+  · intro i c h
+    have ok := of_decide_eq_true h
+    exact ⟨ok.1, sound ok.2.2 ok.2.1⟩
+  · rintro ⟨n, E, K⟩ ⟨hw, hf⟩
+    obtain ⟨c, ok, len⟩ := complete hw hf
+    exact ⟨c, decide_eq_true ok, by simpa using len⟩
 
 end MetaMathlibExt.Complexity.NPComplete.PathGraphCompletion
