@@ -10,13 +10,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.NNIDistanceDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
 import CSLibExt.Complexity.NPComplete.TreeMinorContainmentMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 
 /-!
@@ -44,10 +41,10 @@ namespace MetaMathlibExt.Complexity.NPComplete.NNIDistance
 open SimpleGraph
 open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
 open MetaMathlibExt.Complexity.NPComplete.TBRDistance (TreeData IsPhyloTree toTree)
-open MetaMathlibExt BitstringEncoding ComplexityTheory
+open MetaMathlibExt BitstringEncoding
+open MetaMathlibExt.BinaryNatEncoding (bitEncode_pair_nat_length)
 open Cslib.Complexity.Karp (edgeGraph)
 open Cslib.Complexity.PolynomialEncoding
-open MetaMathlibExt.Complexity.KeyTheorems
 
 variable {V W X : Type}
 
@@ -1341,138 +1338,25 @@ private theorem exists_checkAt {m K : ℕ} {t t' : TreeData}
 
 section Raw
 
-variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
-
-private theorem rawFst {f : α → β × γ} (hf : PolyRaw f) : PolyRaw fun a => (f a).1 := hf.comp .fst
-
-private theorem rawSnd {f : α → β × γ} (hf : PolyRaw f) : PolyRaw fun a => (f a).2 := hf.comp .snd
-
-/-- A function of the input, inside a test on the pairs of the input and a list entry. -/
-private theorem rawCtx {f : α → γ} (hf : PolyRaw f) : PolyRaw fun q : α × β => f q.1 :=
-  PolyRaw.fst.comp hf
-
-private theorem rawEq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a = g a) := (hf.pair hg).comp .natEq
-
-private theorem rawLt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a < g a) := (hf.pair hg).comp .natLt
-
-private theorem rawAnd {f g : α → Bool} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => f a && g a := .boolOp Bool.and hf hg
-
-private theorem rawOr {f g : α → Bool} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => f a || g a := .boolOp Bool.or hf hg
-
-private theorem rawNot {f : α → Bool} (hf : PolyRaw f) : PolyRaw fun a => !f a :=
-  .boolOp (fun b _ => !b) hf hf
-
-/-- Counting the entries of a list that pass a test which may use the input. -/
-private theorem rawCount {l : α → List β} {p : α → β → Bool} (hl : PolyRaw l)
-    (hp : PolyRaw fun q : α × β => p q.1 q.2) : PolyRaw fun a => (l a).countP (p a) :=
-  ((PolyRaw.listFlatMap (f := fun a b => if p a b then [true] else []) hl
-    (.ite hp (.const [true]) .nil)).comp .length).congr fun a => by
-      induction l a <;> simp_all [List.countP_cons, apply_ite List.length, Nat.add_comm]
-
-private theorem rawAny {l : α → List β} {p : α → β → Bool} (hl : PolyRaw l)
-    (hp : PolyRaw fun q : α × β => p q.1 q.2) : PolyRaw fun a => (l a).any (p a) :=
-  (rawLt (.const 0) (rawCount hl hp)).congr fun a => by
-    rw [Bool.eq_iff_iff, decide_eq_true_eq, List.countP_pos_iff, List.any_eq_true]
-
-private theorem rawAll {l : α → List β} {p : α → β → Bool} (hl : PolyRaw l)
-    (hp : PolyRaw fun q : α × β => p q.1 q.2) : PolyRaw fun a => (l a).all (p a) :=
-  (rawEq (rawCount hl hp) (hl.comp .length)).congr fun a => by
-    rw [Bool.eq_iff_iff, decide_eq_true_eq, List.countP_eq_length, List.all_eq_true]
-
-private theorem rawSame {e f : α → ℕ × ℕ} (he : PolyRaw e) (hf : PolyRaw f) :
-    PolyRaw fun a => same (e a) (f a) :=
-  rawOr (rawAnd (rawEq (rawFst he) (rawFst hf)) (rawEq (rawSnd he) (rawSnd hf)))
-    (rawAnd (rawEq (rawFst he) (rawSnd hf)) (rawEq (rawSnd he) (rawFst hf)))
-
-private theorem rawHas {E : α → Edges} {f : α → ℕ × ℕ} (hE : PolyRaw E) (hf : PolyRaw f) :
-    PolyRaw fun a => has (E a) (f a) :=
-  rawAny (p := fun a e => same (f a) e) hE (rawSame (rawCtx hf) .snd)
-
-private theorem rawLists {L : α → List ℕ} {x : α → ℕ} (hL : PolyRaw L) (hx : PolyRaw x) :
-    PolyRaw fun a => lists (L a) (x a) :=
-  rawAny (p := fun a y => decide (y = x a)) hL (rawEq .snd (rawCtx hx))
+variable {α : Type} [BitstringEncoding α]
 
 private theorem rawVertices {E : α → Edges} (hE : PolyRaw E) :
     PolyRaw fun a => List.range ((E a).length + 1) :=
   ((PolyRaw.cons (.const (0, 0)) hE).comp .rangeLength).congr fun a => by rw [List.length_cons]
 
-private theorem rawTreeOk {m : α → ℕ} {t : α → TreeData} {D : α → List (ℕ × ℕ)} (hm : PolyRaw m)
-    (ht : PolyRaw t) (hD : PolyRaw D) : PolyRaw fun a => treeOk (m a) (t a) (D a) := by
-  have hn := rawFst ht
-  have hE := rawFst (rawSnd ht)
-  have hL := rawSnd (rawSnd ht)
-  have h₁ := rawEq ((hE.comp .length).comp .succ) hn
-  have h₂ := rawAll (p := fun a e => decide (e.1 < (t a).1) && decide (e.2 < (t a).1) &&
-      !decide (e.1 = e.2) && decide ((t a).2.1.countP (same e) = 1)) hE
-    (rawAnd (rawAnd (rawAnd (rawLt (rawFst .snd) (rawCtx hn)) (rawLt (rawSnd .snd) (rawCtx hn)))
-      (rawNot (rawEq (rawFst .snd) (rawSnd .snd))))
-      (rawEq (rawCount (p := fun q f => same q.2 f) (rawCtx hE) (rawSame (rawCtx .snd) .snd))
-        (.const 1)))
-  have h₃ := rawEq (hL.comp .length) hm
-  have h₄ := rawAll (p := fun a v => decide (v < (t a).1) &&
-      decide ((t a).2.2.countP (fun w => decide (w = v)) = 1)) hL
-    (rawAnd (rawLt .snd (rawCtx hn))
-      (rawEq (rawCount (p := fun q w => decide (w = q.2)) (rawCtx hL) (rawEq .snd (rawCtx .snd)))
-        (.const 1)))
-  have h₅ := rawAll (p := fun a v =>
-      decide (deg (t a).2.1 v = if lists (t a).2.2 v then 1 else 3) &&
-        (D a).any fun d => decide (d.1 = v)) (rawVertices hE)
-    (rawAnd
-      (rawEq (rawCount (p := fun q e => decide (e.1 = q.2) || decide (e.2 = q.2)) (rawCtx hE)
-          (rawOr (rawEq (rawFst .snd) (rawCtx .snd)) (rawEq (rawSnd .snd) (rawCtx .snd))))
-        (.ite (rawLists (rawCtx hL) .snd) (.const 1) (.const 3)))
-      (rawAny (p := fun q d => decide (d.1 = q.2)) (rawCtx hD)
-        (rawEq (rawFst .snd) (rawCtx .snd))))
-  have h₆ := rawAll (p := fun a d => decide (d.1 = 0) || (D a).any fun d' =>
-      decide (d'.2 < d.2) && has (t a).2.1 (d.1, d'.1)) hD
-    (rawOr (rawEq (rawFst .snd) (.const 0))
-      (rawAny (p := fun (q : α × (ℕ × ℕ)) d' =>
-          decide (d'.2 < q.2.2) && has (t q.1).2.1 (q.2.1, d'.1)) (rawCtx hD)
-        (rawAnd (rawLt (rawSnd .snd) (rawSnd (rawCtx .snd)))
-          (rawHas (rawCtx (rawCtx hE)) ((rawFst (rawCtx .snd)).pair (rawFst .snd))))))
-  exact rawAnd (rawAnd (rawAnd (rawAnd (rawAnd h₁ h₂) h₃) h₄) h₅) h₆
-
-private theorem rawAllowed {E : α → Edges} {o : α → Op} (hE : PolyRaw E) (ho : PolyRaw o) :
-    PolyRaw fun a => allowed (E a) (o a) := by
-  have hub := rawFst ho
-  have hvc := rawSnd ho
-  exact rawAnd (rawAnd (rawAnd (rawAnd (rawHas hE ((rawFst hub).pair (rawFst hvc))) (rawHas hE hub))
-    (rawHas hE hvc)) (rawNot (rawEq (rawSnd hub) (rawFst hvc))))
-    (rawNot (rawEq (rawSnd hvc) (rawFst hub)))
-
-private theorem rawMoveEdge {o : α → Op} {e : α → ℕ × ℕ} (ho : PolyRaw o) (he : PolyRaw e) :
-    PolyRaw fun a => moveEdge (o a) (e a) :=
-  .ite (rawSame (rawFst ho) he) ((rawFst (rawFst ho)).pair (rawSnd (rawSnd ho)))
-    (.ite (rawSame (rawSnd ho) he) ((rawFst (rawSnd ho)).pair (rawSnd (rawFst ho))) he)
-
-private theorem rawStep : PolyRaw fun z : (Edges × Bool) × Op => step z.1 z.2 :=
-  .pair (.listMap (f := fun z e => moveEdge z.2 e) (rawFst .fst) (rawMoveEdge (rawCtx .snd) .snd))
-    (rawAnd (rawSnd .fst) (rawAllowed (rawFst .fst) .snd))
-
-private theorem length_encode_le_of_mem {l : List α} {a : α} (h : a ∈ l) :
-    (bitEncode a).length ≤ (bitEncode l).length := by
-  have := (List.sublist_flatten_of_mem (List.mem_map_of_mem (f := delimit)
-    (List.mem_map_of_mem (f := bitEncode) h))).length_le
-  rw [← PolyRaw.encode_list, length_delimit] at this
-  omega
-
-private theorem length_encode_pair (p : ℕ × ℕ) :
-    (bitEncode p).length = 2 * p.1.size + 1 + p.2.size := by
-  simp [PolyRaw.encode_prod, length_delimit]
+private theorem rawStep : PolyRaw fun z : (Edges × Bool) × Op => step z.1 z.2 := by
+  delta step moveEdge allowed has same
+  fun_prop
 
 /-- Both numbers of the pair have at most `S` binary digits. -/
 private def Short (S : ℕ) (p : ℕ × ℕ) : Prop := p.1.size ≤ S ∧ p.2.size ≤ S
 
 private theorem length_encode_edges_le {S : ℕ} {E : Edges} (h : ∀ e ∈ E, Short S e) :
     (bitEncode E).length ≤ E.length * (6 * S + 3) := by
-  refine (MinimumEquivalentDigraph.length_encode_list_le E (3 * S + 1) fun e he => ?_).trans
+  refine (PolyRaw.length_encode_list_le E (3 * S + 1) fun e he => ?_).trans
     (Nat.mul_le_mul_left _ (by omega))
   obtain ⟨h₁, h₂⟩ := h e he
-  rw [length_encode_pair]
+  rw [bitEncode_pair_nat_length]
   omega
 
 /-- Played operations keep the number of edges, and use only the vertices that the edge list and
@@ -1501,147 +1385,44 @@ private theorem rawRun {E : α → Edges} {M : α → List Op} (hE : PolyRaw E) 
     (.C 2 * (.X * (.C 6 * .X + .C 3)) + .C 2) fun s M => ?_)
   obtain ⟨E, b⟩ := s
   set S := (bitEncode ((E, b), M)).length with hS
-  rw [PolyRaw.encode_prod, List.length_append, length_delimit, PolyRaw.encode_prod,
-    List.length_append, length_delimit] at hS
-  dsimp only at hS
+  simp only [PolyRaw.length_encode_prod] at hS
   have h₁ : ∀ e ∈ E, Short S e := fun e he => by
-    have := length_encode_le_of_mem he
-    rw [length_encode_pair] at this
+    have := PolyRaw.length_encode_mem_le he
+    rw [bitEncode_pair_nat_length] at this
     exact ⟨by omega, by omega⟩
   have h₂ : ∀ o ∈ M, Short S o.1 ∧ Short S o.2 := fun o ho => by
-    have := length_encode_le_of_mem ho
-    rw [PolyRaw.encode_prod, List.length_append, length_delimit, length_encode_pair,
-      length_encode_pair] at this
+    have := PolyRaw.length_encode_mem_le ho
+    rw [PolyRaw.length_encode_prod, bitEncode_pair_nat_length, bitEncode_pair_nat_length] at this
     exact ⟨⟨by omega, by omega⟩, by omega, by omega⟩
   obtain ⟨h₃, h₄⟩ := short_foldl M (E, b) h₁ h₂
   have h₅ := length_encode_edges_le h₄
   have h₆ : E.length ≤ S := (PolyRaw.length_le_encode_list E).trans (by omega)
   rw [h₃] at h₅
   have h₇ := h₅.trans (Nat.mul_le_mul_right (6 * S + 3) h₆)
-  rw [PolyRaw.encode_prod, List.length_append, length_delimit, PolyRaw.encode_bool]
+  rw [PolyRaw.length_encode_prod, PolyRaw.encode_bool]
   simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
     List.length_singleton]
   change 2 * (bitEncode (M.foldl step (E, b)).1).length + 1 + 1 ≤ _
   omega
 
-private theorem rawAgree {E E' : α → Edges} {p q : α → ℕ × ℕ} (hE : PolyRaw E) (hE' : PolyRaw E')
-    (hp : PolyRaw p) (hq : PolyRaw q) : PolyRaw fun a => agree (E a) (E' a) (p a) (q a) := by
-  have h₁ := rawEq (rawFst hp) (rawFst hq)
-  have h₂ := rawEq (rawSnd hp) (rawSnd hq)
-  exact rawOr (rawAnd h₁ h₂) (rawAnd (rawAnd (rawNot h₁) (rawNot h₂)) (.boolOp (· == ·)
-    (rawHas hE ((rawFst hp).pair (rawFst hq))) (rawHas hE' ((rawSnd hp).pair (rawSnd hq)))))
-
-private theorem rawIsoOk {n : α → ℕ} {U L L' : α → List ℕ} {E E' : α → Edges}
-    {P : α → List (ℕ × ℕ)} (hn : PolyRaw n) (hU : PolyRaw U) (hE : PolyRaw E) (hE' : PolyRaw E')
-    (hL : PolyRaw L) (hL' : PolyRaw L') (hP : PolyRaw P) :
-    PolyRaw fun a => isoOk (n a) (U a) (E a) (E' a) (L a) (L' a) (P a) := by
-  have h₁ := rawAll (p := fun a v => (P a).any fun p => decide (p.1 = v)) hU
-    (rawAny (p := fun q p => decide (p.1 = q.2)) (rawCtx hP) (rawEq (rawFst .snd) (rawCtx .snd)))
-  have h₂ := rawAll (p := fun a p => decide (p.2 < n a) && (P a).all (agree (E a) (E' a) p)) hP
-    (rawAnd (rawLt (rawSnd .snd) (rawCtx hn))
-      (rawAll (p := fun q p => agree (E q.1) (E' q.1) q.2 p) (rawCtx hP)
-        (rawAgree (rawCtx (rawCtx hE)) (rawCtx (rawCtx hE')) (rawCtx .snd) .snd)))
-  have h₃ := rawAll (p := fun a x => (P a).any fun p => decide (p.1 = x.1) && decide (p.2 = x.2))
-    ((hL.pair hL').comp .zip)
-    (rawAny (p := fun (q : α × (ℕ × ℕ)) p => decide (p.1 = q.2.1) && decide (p.2 = q.2.2))
-      (rawCtx hP) (rawAnd (rawEq (rawFst .snd) (rawFst (rawCtx .snd)))
-        (rawEq (rawSnd .snd) (rawSnd (rawCtx .snd)))))
-  exact rawAnd (rawAnd h₁ h₂) h₃
-
 /-- The check of a certificate for an instance. -/
 private def check (z : NNIDistanceInstance × Cert) : Bool :=
   checkAt z.1.1 z.1.2.1 z.1.2.2.1 z.1.2.2.2 z.2.1.1 z.2.1.2 z.2.2.1 z.2.2.2
 
+attribute [local fun_prop] rawVertices rawRun PolyRaw.zip
+
 private theorem rawCheck : PolyRaw check := by
-  have hi : PolyRaw fun z : NNIDistanceInstance × Cert => z.1 := .fst
-  have hw : PolyRaw fun z : NNIDistanceInstance × Cert => z.2 := .snd
-  have hm := rawFst hi
-  have ht := rawFst (rawSnd hi)
-  have ht' := rawFst (rawSnd (rawSnd hi))
-  have hK := rawSnd (rawSnd (rawSnd hi))
-  have hM := rawFst (rawSnd hw)
-  have hrun := rawRun (rawFst (rawSnd ht)) hM
-  exact rawAnd (rawAnd (rawAnd (rawAnd (rawAnd
-    (rawTreeOk hm ht (rawFst (rawFst hw))) (rawTreeOk hm ht' (rawSnd (rawFst hw))))
-    (rawEq (rawFst ht) (rawFst ht'))) (rawNot (rawLt hK (hM.comp .length)))) (rawSnd hrun))
-    (rawIsoOk (rawFst ht) (rawVertices (rawFst (rawSnd ht))) (rawFst hrun) (rawFst (rawSnd ht'))
-      (rawSnd (rawSnd ht)) (rawSnd (rawSnd ht')) (rawSnd (rawSnd hw)))
+  delta check checkAt treeOk deg lists isoOk agree has same
+  simp only [List.countP_eq_length_filter, beq_eq_decide]
+  fun_prop
 
 end Raw
 
 /-! ### Membership in NP -/
 
-/-- Encodings of `α` can be recognized and brought into canonical form in polynomial time. -/
-private def Readable (α : Type) [BitstringEncoding α] : Prop :=
-  PolyCanonical α ∧ FrameLoop.PolyDecodable α
-
-private theorem Readable.nat : Readable ℕ := ⟨polyCanonical_nat, FrameLoop.polyDecodable_nat⟩
-
-private theorem Readable.prod {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    (h : Readable α) (h' : Readable β) : Readable (α × β) :=
-  ⟨polyCanonical_prod h.1 h'.1, FrameLoop.polyDecodable_prod h.2 h'.2⟩
-
-private theorem Readable.list {α : Type} [BitstringEncoding α] (h : Readable α) :
-    Readable (List α) :=
-  ⟨polyCanonical_list h.1, FrameLoop.polyDecodable_list h.2⟩
-
-/-- **The verifier.** It decodes the instance `q.1` and the certificate `q.2` and runs the check;
-it rejects when one of them does not decode. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := NNIDistanceInstance × Cert) (delimit q.1 ++ q.2)).elim false check
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hpair := Readable.nat.prod .nat
-  have htree : Readable TreeData := .prod .nat (.prod hpair.list (.list .nat))
-  have h : Readable (NNIDistanceInstance × Cert) :=
-    .prod (.prod .nat (.prod htree (.prod htree .nat)))
-      (.prod (.prod hpair.list hpair.list) (.prod (hpair.prod hpair).list hpair.list))
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  refine PHCollapse.polyFromRaw ((FrameLoop.polyPack (FrameLoop.polyFirstFrame.comp hu)
-    (FrameLoop.polyAfterFrame.comp hu)).comp (PolyRaw.decodeElim h.1 h.2 rawCheck false))
-    fun q => ?_
-  rw [PolyRaw.encode_prod]
-  simp only [Function.comp_apply, FrameLoop.firstFrame_delimit, FrameLoop.afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify]
-
-private theorem verify_iff {x w : List Bool} : verify (x, w) = true ↔
-    ∃ i c, bitDecode (α := NNIDistanceInstance) x = some i ∧ bitDecode (α := Cert) w = some c ∧
-      check (i, c) = true := by
-  have hfields : ∀ i c, bitDecode (α := NNIDistanceInstance × Cert) (delimit x ++ w) =
-      some (i, c) → bitDecode x = some i ∧ bitDecode w = some c := fun i c h => by
-    simpa only [FrameLoop.firstFrame_delimit, FrameLoop.afterFrame_delimit] using
-      FrameLoop.decode_pair_fields h
-  constructor
-  · intro h
-    cases hd : bitDecode (α := NNIDistanceInstance × Cert) (delimit x ++ w) with
-    | none => simp [verify, hd] at h
-    | some z =>
-      obtain ⟨h₁, h₂⟩ := hfields z.1 z.2 hd
-      exact ⟨z.1, z.2, h₁, h₂, by simpa [verify, hd] using h⟩
-  · rintro ⟨i, c, hx, hw, h⟩
-    have hs : (bitDecode (α := NNIDistanceInstance × Cert) (delimit x ++ w)).isSome := by
-      rw [FrameLoop.decode_pair_isSome, FrameLoop.firstFrame_delimit,
-        FrameLoop.afterFrame_delimit, undelimit_delimit, hx, hw]
-      rfl
-    obtain ⟨z, hz⟩ := Option.isSome_iff_exists.1 hs
-    obtain ⟨h₁, h₂⟩ := hfields z.1 z.2 hz
-    obtain rfl : z = (i, c) := Prod.ext (Option.some.inj (h₁.symm.trans hx))
-      (Option.some.inj (h₂.symm.trans hw))
-    simpa [verify, hz] using h
-
-/-- The number of vertices of the first tree is at most the length of the instance plus one. -/
-private theorem vertices_le {x : List Bool} {m K : ℕ} {t t' : TreeData}
-    (hx : bitDecode x = some (m, t, t', K)) (ht : IsPhyloTree m t) : t.1 ≤ x.length + 1 := by
-  obtain ⟨p, r, rfl, -, hr⟩ := decoded_pair_parts hx
-  obtain ⟨q, s, rfl, hq, -⟩ := decoded_pair_parts hr
-  obtain ⟨n, E, L⟩ := t
-  have h₁ := decoded_middle_list_length_le hq
-  have h₂ := length_add_one ht
-  dsimp only at h₂ ⊢
-  simp only [List.length_append, length_delimit]
-  omega
-
-/-- **The certificate is short.** -/
+/-- Length estimate for the witness built by `exists_checkAt`. For positive `N`, if `D`, `D'`
+and `P` have at most `N` rows each, `M` has at most `N * N` operations and every number in
+all four lists is below `N`, their joint encoding has length at most `121 * N ^ 3`. -/
 private theorem length_encode_cert_le {N : ℕ} (hN : 0 < N) {D D' P : List (ℕ × ℕ)} {M : List Op}
     (hD : D.length ≤ N ∧ ∀ d ∈ D, d.1 < N ∧ d.2 < N)
     (hD' : D'.length ≤ N ∧ ∀ d ∈ D', d.1 < N ∧ d.2 < N)
@@ -1655,9 +1436,8 @@ private theorem length_encode_cert_le {N : ℕ} (hN : 0 < N) {D D' P : List (ℕ
     (length_encode_edges_le fun e he => ⟨hsize _ (hl.2 e he).1, hsize _ (hl.2 e he).2⟩).trans
       (Nat.mul_le_mul_right _ hl.1)
   have hops : (bitEncode M).length ≤ N * N * (2 * (9 * N + 4) + 1) :=
-    (MinimumEquivalentDigraph.length_encode_list_le M (9 * N + 4) fun o ho => by
-      rw [PolyRaw.encode_prod, List.length_append, length_delimit, length_encode_pair,
-        length_encode_pair]
+    (PolyRaw.length_encode_list_le M (9 * N + 4) fun o ho => by
+      rw [PolyRaw.length_encode_prod, bitEncode_pair_nat_length, bitEncode_pair_nat_length]
       obtain ⟨⟨h₁, h₂⟩, h₃, h₄⟩ := hM.2 o ho
       have := hsize _ h₁
       have := hsize _ h₂
@@ -1667,41 +1447,48 @@ private theorem length_encode_cert_le {N : ℕ} (hN : 0 < N) {D D' P : List (ℕ
   have h₁ := hlist D hD
   have h₂ := hlist D' hD'
   have h₃ := hlist P hP
-  simp only [PolyRaw.encode_pair, List.length_append, length_delimit]
+  simp only [PolyRaw.length_encode_prod]
   have e₁ : N * (6 * N + 3) = 6 * N ^ 2 + 3 * N := by ring
   have e₂ : N * N * (2 * (9 * N + 4) + 1) = 18 * N ^ 3 + 9 * N ^ 2 := by ring
   have e₃ : N ^ 2 ≤ N ^ 3 := Nat.pow_le_pow_right hN (by omega)
   have e₄ : N ≤ N ^ 3 := Nat.le_self_pow (by omega) N
   omega
 
+open FrameLoop in
 /-- **NNI DISTANCE belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem nniDistance_mem_NP :
     nniDistanceDec ∈ Cslib.Complexity.NP := by
-  refine ⟨.C 121 * (.X + 1) ^ 3, verify, polyVerify, fun x => ?_⟩
-  constructor
-  · intro h
-    unfold nniDistanceDec at h
-    cases hx : bitDecode (α := NNIDistanceInstance) x with
-    | none => simp [hx] at h
-    | some i =>
-      obtain ⟨m, t, t', K⟩ := i
-      simp only [hx, decide_eq_true_eq] at h
-      obtain ⟨D, D', M, P, hok, hD, hD', hM, hP⟩ := exists_checkAt h.2
-      have hn := vertices_le hx h.1.1
-      have hlt : ∀ {a}, a < t.1 → a < x.length + 1 := fun ha => ha.trans_le hn
-      refine ⟨bitEncode (((D, D'), M, P) : Cert), ?_, verify_iff.2 ⟨_, _, hx, bitDecode_bitEncode _,
-        hok⟩⟩
-      simpa using length_encode_cert_le (Nat.succ_pos x.length)
-        ⟨hD.1.trans_le hn, fun d hd => ⟨hlt (hD.2 d hd).1, hlt (hD.2 d hd).2⟩⟩
-        ⟨hD'.1.trans_le hn, fun d hd => ⟨hlt (hD'.2 d hd).1, hlt (hD'.2 d hd).2⟩⟩
-        ⟨hM.1.trans (Nat.mul_le_mul hn hn), fun o ho => ⟨⟨hlt (hM.2 o ho).1.1, hlt (hM.2 o ho).1.2⟩,
-          hlt (hM.2 o ho).2.1, hlt (hM.2 o ho).2.2⟩⟩
-        ⟨hP.1.trans_le hn, fun p hp => ⟨hlt (hP.2 p hp).1, hlt (hP.2 p hp).2⟩⟩
-  · rintro ⟨w, -, h⟩
-    obtain ⟨⟨m, t, t', K⟩, c, hx, -, h⟩ := verify_iff.1 h
-    unfold nniDistanceDec
-    simp only [hx, decide_eq_true_eq]
-    exact checkAt_sound h
+  have pairC := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have pairD := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  have tableC := polyCanonical_list pairC
+  have tableD := polyDecodable_list pairD
+  have treeC := polyCanonical_prod polyCanonical_nat
+    (polyCanonical_prod tableC (polyCanonical_list polyCanonical_nat))
+  have treeD := polyDecodable_prod polyDecodable_nat
+    (polyDecodable_prod tableD (polyDecodable_list polyDecodable_nat))
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ NNIDistanceFeasible i)
+    (polyCanonical_prod polyCanonical_nat
+      (polyCanonical_prod treeC (polyCanonical_prod treeC polyCanonical_nat)))
+    (polyDecodable_prod polyDecodable_nat
+      (polyDecodable_prod treeD (polyDecodable_prod treeD polyDecodable_nat)))
+    (polyCanonical_prod (polyCanonical_prod tableC tableC)
+      (polyCanonical_prod (polyCanonical_list (polyCanonical_prod pairC pairC)) tableC))
+    (polyDecodable_prod (polyDecodable_prod tableD tableD)
+      (polyDecodable_prod (polyDecodable_list (polyDecodable_prod pairD pairD)) tableD))
+    ?_ rawCheck (fun _ _ => checkAt_sound) (.C 121 * .X ^ 3) ?_
+  · intro x
+    cases hx : bitDecode (α := NNIDistanceInstance) x <;> simp [nniDistanceDec, hx]
+  · rintro ⟨m, t, t', K⟩ ⟨hw, h⟩
+    obtain ⟨D, D', M, P, hok, hD, hD', hM, hP⟩ := exists_checkAt h
+    have hcard : t.2.1.length + 1 = t.1 := length_add_one hw.1
+    have hn : t.1 ≤ (bitEncode (m, t, t', K)).length := by
+      have := PolyRaw.length_le_encode_list t.2.1
+      simp only [PolyRaw.length_encode_prod]
+      omega
+    refine ⟨((D, D'), M, P), hok, ?_⟩
+    simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
+    exact (length_encode_cert_le (N := t.1) (by omega) ⟨hD.1.le, hD.2⟩ ⟨hD'.1.le, hD'.2⟩ hM
+      ⟨hP.1.le, hP.2⟩).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hn _))
 
 end MetaMathlibExt.Complexity.NPComplete.NNIDistance

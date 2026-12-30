@@ -15,7 +15,7 @@ import all CSLibExt.Complexity.NPComplete.NNIDistanceMemNP
 
 The trees are the quartets `01 | 23` and `02 | 13` on the vertices `0, …, 5`, with leaves
 `0, 1, 2, 3` and internal edge `4 - 5`. One nearest neighbor interchange leads from the first to
-the second. The verifier runs on encoded instances and encoded certificates.
+the second. The verifier checks decoded instances and certificates.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.NNIDistance
@@ -46,9 +46,8 @@ private abbrev swap : Op := ((4, 1), (5, 2))
 /-- The table of the identity of the vertices `0, …, 5`. -/
 private abbrev identity : List (ℕ × ℕ) := [(0, 0), (1, 1), (2, 2), (3, 3), (4, 4), (5, 5)]
 
-/-- The verifier on an encoded instance and an encoded certificate. -/
-private def accepts (i : NNIDistanceInstance) (c : Cert) : Bool :=
-  verify (bitEncode i, bitEncode c)
+/-- The verifier on the instance `i` and the certificate `c`. -/
+private def accepts (i : NNIDistanceInstance) (c : Cert) : Bool := check (i, c)
 
 -- The interchange replaces the edges `4 - 1` and `5 - 2` by `4 - 2` and `5 - 1`.
 example : run quartetA.2.1 [swap] = ([(0, 4), (4, 2), (5, 1), (3, 5), (4, 5)], true) := by
@@ -63,8 +62,9 @@ private theorem accepted :
 
 -- An accepted certificate shows that the instance is a yes-instance.
 example : nniDistanceDec (bitEncode ((4, quartetA, quartetB, 1) : NNIDistanceInstance)) = true := by
-  obtain ⟨i, c, hi, -, h⟩ := verify_iff.1 accepted
-  simpa [nniDistanceDec, hi] using checkAt_sound h
+  have h := accepted
+  simp only [accepts, check] at h
+  simpa only [nniDistanceDec, bitDecode_bitEncode, decide_eq_true_eq] using checkAt_sound h
 
 -- The final isomorphism may rename the internal vertices.
 example : accepts (4, quartetA, quartetC, 1)
@@ -129,12 +129,10 @@ example : accepts (4, quartetA, quartetB, 1)
     ((distA, distB), [swap], [(0, 0), (1, 1), (2, 2), (3, 3), (4, 4), (5, 4)]) = false := by
   decide +kernel
 
--- Bit strings that do not decode are rejected.
-example :
-    verify (bitEncode ((4, quartetA, quartetB, 1) : NNIDistanceInstance), [true]) = false := by
-  decide +kernel
+-- The single bit `true` encodes neither a certificate nor an instance.
+example : bitDecode (α := Cert) [true] = none := by decide
 
-example : verify ([true], bitEncode (((distA, distB), [swap], identity) : Cert)) = false := by
-  decide +kernel
+example : nniDistanceDec [true] = false := by
+  rw [nniDistanceDec, show bitDecode (α := NNIDistanceInstance) [true] = none by decide]
 
 end MetaMathlibExt.Complexity.NPComplete.NNIDistance
