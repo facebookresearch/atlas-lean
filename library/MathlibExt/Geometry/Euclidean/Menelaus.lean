@@ -17,45 +17,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- Coefficient uniqueness for two vectors where the second is not a scalar
-multiple of the first (and the first is nonzero). -/
-private lemma affindep_unique {u v : EuclideanSpace ℝ (Fin 2)} (hu : u ≠ 0)
-    (hind : ∀ c : ℝ, c • u ≠ v)
-    {a₁ b₁ a₂ b₂ : ℝ} (heq : a₁ • u + b₁ • v = a₂ • u + b₂ • v) :
-    a₁ = a₂ ∧ b₁ = b₂ := by
-  have h0 : (a₁ - a₂) • u + (b₁ - b₂) • v = 0 := by
-    have hsub : (a₁ • u + b₁ • v) - (a₂ • u + b₂ • v) = 0 := sub_eq_zero.mpr heq
-    have hexpand : (a₁ • u + b₁ • v) - (a₂ • u + b₂ • v)
-        = (a₁ - a₂) • u + (b₁ - b₂) • v := by module
-    rwa [hexpand] at hsub
-  by_cases hb : b₁ - b₂ = 0
-  · have ha : a₁ - a₂ = 0 := by
-      have h1 : (a₁ - a₂) • u = 0 := by
-        have h := h0
-        rw [hb, zero_smul, add_zero] at h
-        exact h
-      rcases smul_eq_zero.mp h1 with h | h
-      · linarith
-      · exact absurd h hu
-    exact ⟨by linarith, by linarith⟩
-  · exfalso
-    have h1 : (b₁ - b₂) • v = (-(a₁ - a₂)) • u := by
-      have hexpand : ((a₁ - a₂) • u + (b₁ - b₂) • v) - (a₁ - a₂) • u
-          = (b₁ - b₂) • v := by module
-      have hexpand2 : (0 : EuclideanSpace ℝ (Fin 2)) - (a₁ - a₂) • u
-          = (-(a₁ - a₂)) • u := by module
-      have hsub : ((a₁ - a₂) • u + (b₁ - b₂) • v) - (a₁ - a₂) • u
-          = 0 - (a₁ - a₂) • u := by rw [h0]
-      rwa [hexpand, hexpand2] at hsub
-    have key2 : (b₁ - b₂) • v
-        = (b₁ - b₂) • ((((b₁ - b₂)⁻¹ * (-(a₁ - a₂))) • u)) := by
-      rw [h1, ← mul_smul, mul_inv_cancel_left₀ hb]
-    have hcancel : (b₁ - b₂) • (v - (((b₁ - b₂)⁻¹ * (-(a₁ - a₂))) • u)) = 0 := by
-      rw [smul_sub, key2, sub_self]
-    rcases smul_eq_zero.mp hcancel with h | h
-    · exact False.elim (hb h)
-    · exact hind _ (sub_eq_zero.mp h).symm
-
 /-- If $P - X = a (Y - X)$ and $Y - P = b (Y - X)$ with $Y \ne X$, then $a + b = 1$. -/
 private lemma coeff_sum_eq_one {X P Y : EuclideanSpace ℝ (Fin 2)} {a b : ℝ} (hXY : Y - X ≠ 0)
     (ha : P - X = a • (Y - X)) (hb : Y - P = b • (Y - X)) : a + b = 1 := by
@@ -141,7 +102,7 @@ theorem menelaus_general {A B C D E F : EuclideanSpace ℝ (Fin 2)} {AF FB BD DC
       rw [← ht]
       exact AffineMap.lineMap_vsub_left D E t
     rw [lhs, rhs t] at hFt
-    obtain ⟨hα, hβ⟩ := affindep_unique hu hind hFt
+    obtain ⟨hα, hβ⟩ := ((LinearIndependent.pair_iff' hu).2 hind).eq_of_pair hFt
     have elim : (AF - (1 - BD)) * ((1 - CE) - BD) = (1 - BD) * BD := by
       have h2 : (-(t * (1 - BD))) * ((1 - CE) - BD)
           = (1 - BD) * (-(t * ((1 - CE) - BD))) := by ring
