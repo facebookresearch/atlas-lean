@@ -26,7 +26,6 @@ import Mathlib.Algebra.Algebra.Bilinear
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Algebra.TrivSqZeroExt.Basic
-import Mathlib.Combinatorics.Pigeonhole
 import Mathlib.Data.Fintype.Fin
 import Mathlib.Data.List.Sort
 import Mathlib.Data.Set.Finite.List
@@ -34,6 +33,7 @@ import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.Prod
 import Mathlib.LinearAlgebra.Projection
 import Mathlib.RingTheory.Finiteness.Basic
+import Mathlib.RingTheory.Finiteness.Nilpotent
 import Mathlib.RingTheory.TwoSidedIdeal.Operations
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.LinearCombination
@@ -42,6 +42,7 @@ import Mathlib.Tactic.NoncommRing
 import MathlibExt.Algebra.Lie.LeviDecomposition
 import MathlibExt.Algebra.Lie.UniversalEnveloping.Induction
 import MathlibExt.Algebra.Lie.UniversalEnveloping.PBW.Basis
+import MathlibExt.Algebra.Lie.UniversalEnveloping.PBW.FilteredCoordinates
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
@@ -58,16 +59,19 @@ enveloping algebra by central Frobenius relations.
 
 namespace MathlibExt.Algebra.Lie.LandmarkWanted
 
+/-- Let `ρ` be a representation of a Lie algebra `L` over a field `K` on a finite-dimensional
+vector space `V`. Some representation `ρ'` of `L` on a space `K^n` has kernel contained in that
+of `ρ`, and `ρ' x` is nilpotent whenever `ρ x` is. -/
 private theorem ado_transport_fin
     {K L V : Type*} [Field K] [LieRing L] [LieAlgebra K L]
     [AddCommGroup V] [Module K V] [Module.Finite K V]
-    (ρ : L →ₗ⁅K⁆ Module.End K V) (hρ : Function.Injective ρ) :
+    (ρ : L →ₗ⁅K⁆ Module.End K V) :
     ∃ (n : ℕ) (ρ' : L →ₗ⁅K⁆ Module.End K (Fin n → K)),
-      Function.Injective ρ' := by
-  let _ : Module.Free K V := Module.Free.of_divisionRing K V
+      (∀ x, ρ' x = 0 → ρ x = 0) ∧ ∀ x, IsNilpotent (ρ x) → IsNilpotent (ρ' x) := by
   let e := (Module.finBasis K V).equivFun
-  refine ⟨Module.finrank K V, e.lieConj.comp ρ, ?_⟩
-  exact e.lieConj.injective.comp hρ
+  exact ⟨Module.finrank K V, e.lieConj.toLieHom.comp ρ,
+    fun x hx => e.lieConj.injective (hx.trans (map_zero e.lieConj).symm),
+    fun x hx => hx.map (e.conjAlgEquiv K)⟩
 
 private def adoDirectSum
     {K L V W : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
@@ -125,30 +129,26 @@ private theorem adoAbelianShear_injective
   have hxy := LinearMap.congr_fun h (0, 1)
   simpa [adoAbelianShear, adoAbelianShearLinear] using congrArg Prod.fst hxy
 
-private theorem adoAbelianShear_mul_eq_zero
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L] [IsLieAbelian L]
-    (x y : L) :
-    adoAbelianShear (K := K) x * adoAbelianShear (K := K) y = 0 := by
-  ext p <;> simp [adoAbelianShear, adoAbelianShearLinear, Module.End.mul_apply]
+/-- For an abelian Lie algebra `L` over a commutative ring, every operator of the shear
+representation on `L × K` is nilpotent: its square is zero. -/
+private theorem adoAbelianShear_isNilpotent
+    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L] [IsLieAbelian L] (x : L) :
+    IsNilpotent (adoAbelianShear (K := K) x) :=
+  ⟨2, by ext p <;> simp [pow_two, adoAbelianShear, adoAbelianShearLinear]⟩
 
+/-- Let `ρ` be a representation over a commutative ring of a Lie algebra `L` that kills no nonzero
+central element. Then the direct sum of `ρ` and the adjoint representation kills no nonzero
+element of `L`. -/
 private theorem ado_faithful_of_faithful_on_center
     {K L V : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
     [AddCommGroup V] [Module K V]
     (ρ : L →ₗ⁅K⁆ Module.End K V)
-    (hρ : ∀ x : L, x ∈ LieAlgebra.center K L → ρ x = 0 → x = 0) :
-    Function.Injective (adoDirectSum ρ (LieModule.toEnd K L L)) := by
-  intro x y hxy
-  have hzero : adoDirectSum ρ (LieModule.toEnd K L L) (x - y) = 0 := by
-    rw [map_sub, hxy, sub_self]
-  obtain ⟨hρzero, hadzero⟩ :=
-    (adoDirectSum_eq_zero_iff ρ (LieModule.toEnd K L L) (x - y)).mp hzero
-  have hcenter : x - y ∈ LieAlgebra.center K L := by
-    rw [← LieAlgebra.self_module_ker_eq_center K L]
-    rw [LieModule.mem_ker]
-    intro z
-    have hz := LinearMap.congr_fun hadzero z
-    simpa only [LieModule.toEnd_apply_apply, LinearMap.zero_apply] using hz
-  exact sub_eq_zero.mp (hρ (x - y) hcenter hρzero)
+    (hρ : ∀ x : L, x ∈ LieAlgebra.center K L → ρ x = 0 → x = 0)
+    (x : L) (hx : adoDirectSum ρ (LieModule.toEnd K L L) x = 0) : x = 0 := by
+  obtain ⟨hρzero, hadzero⟩ := (adoDirectSum_eq_zero_iff ρ (LieModule.toEnd K L L) x).mp hx
+  refine hρ x ?_ hρzero
+  rw [← LieAlgebra.self_module_ker_eq_center K L, LieModule.mem_ker]
+  exact LinearMap.congr_fun hadzero
 
 private def adoLieDerivationToSquareZero
     {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
@@ -219,39 +219,14 @@ private theorem adoExtendDerivation_mul
     adoUniversalLift_fst]
   rfl
 
-private def adoDerivationToSquareZero
+/-- Let `d` be a linear endomorphism of an algebra over a commutative ring with
+`d (u * v) = u * d v + d u * v` for all `u` and `v`. Then `d` vanishes on scalars. -/
+private theorem adoDerivation_algebraMap
     {K A : Type*} [CommRing K] [Ring A] [Algebra K A]
-    (d : A →ₗ[K] A) (hd : ∀ u v, d (u * v) = u * d v + d u * v) :
-    A →ₐ[K] TrivSqZeroExt A A := by
-  have hd1 : d 1 = 0 := by
-    have h := hd 1 1
-    simp only [one_mul, mul_one] at h
-    have h' := congrArg (fun z => z - d 1) h
-    simpa using h'.symm
-  exact
-    { toFun := fun u => (u, d u)
-      map_one' := by
-        apply TrivSqZeroExt.ext
-        · rfl
-        · exact hd1
-      map_mul' := by
-        intro u v
-        apply TrivSqZeroExt.ext
-        · rfl
-        · exact hd u v
-      map_zero' := by
-        apply TrivSqZeroExt.ext <;> simp
-      map_add' := by
-        intro u v
-        apply TrivSqZeroExt.ext
-        · rfl
-        · exact d.map_add u v
-      commutes' := by
-        intro c
-        rw [TrivSqZeroExt.algebraMap_eq_inl']
-        apply TrivSqZeroExt.ext
-        · rfl
-        · simpa [Algebra.smul_def, hd1] using d.map_smul c 1 }
+    (d : A →ₗ[K] A) (hd : ∀ u v, d (u * v) = u * d v + d u * v) (c : K) :
+    d (algebraMap K A c) = 0 := by
+  have h : d 1 = 0 := by simpa using hd 1 1
+  rw [Algebra.algebraMap_eq_smul_one, map_smul, h, smul_zero]
 
 private theorem ado_derivation_ext
     {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
@@ -260,16 +235,12 @@ private theorem ado_derivation_ext
     (he : ∀ u v, e (u * v) = u * e v + e u * v)
     (hι : ∀ x, d (UniversalEnvelopingAlgebra.ι K x) =
       e (UniversalEnvelopingAlgebra.ι K x)) : d = e := by
-  let fd := adoDerivationToSquareZero d hd
-  let fe := adoDerivationToSquareZero e he
-  have hfe : fd = fe := by
-    apply UniversalEnvelopingAlgebra.hom_ext K
-    ext x
-    · rfl
-    · exact hι x
-  apply LinearMap.ext
-  intro u
-  exact congrArg TrivSqZeroExt.snd (DFunLike.congr_fun hfe u)
+  ext u
+  induction u using UniversalEnvelopingAlgebra.induction K L with
+  | algebraMap r => rw [adoDerivation_algebraMap d hd, adoDerivation_algebraMap e he]
+  | ι x => exact hι x
+  | mul x y hx hy => rw [hd, he, hx, hy]
+  | add x y hx hy => rw [map_add, map_add, hx, hy]
 
 private theorem adoExtendDerivation_add
     {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
@@ -410,369 +381,96 @@ private abbrev adoUEA
     (K L : Type*) [CommRing K] [LieRing L] [LieAlgebra K L] :=
   UniversalEnvelopingAlgebra K L
 
-private noncomputable def adoWord
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    {d : ℕ} (b : Module.Basis (Fin d) K L) (w : List (Fin d)) : adoUEA K L :=
-  (w.map fun i => UniversalEnvelopingAlgebra.ι K (b i)).prod
+open UniversalEnvelopingAlgebra
 
-@[simp] private theorem adoWord_nil
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    {d : ℕ} (b : Module.Basis (Fin d) K L) : adoWord b [] = 1 := rfl
+/-- Let `L` be a Lie algebra over a commutative ring with a basis indexed by a linear order. If
+the word `v` is a permutation of `u` and `u` has at most `q + 1` letters, then the products of
+`u` and `v` in the enveloping algebra differ by an element of filtration degree at most `q`. -/
+private theorem adoWord_sub_word_mem_of_perm
+    {K L I : Type*} [CommRing K] [LieRing L] [LieAlgebra K L] [LinearOrder I]
+    (b : Module.Basis I K L) {u v : List I} (h : u.Perm v) {q : ℕ} (hq : u.length ≤ q + 1) :
+    PBW.basisWord b u - PBW.basisWord b v ∈ degreeFiltration K L q := by
+  have hexp : PBW.wordExponent v = PBW.wordExponent u :=
+    congrArg Multiset.toFinsupp (Multiset.coe_eq_coe.mpr h.symm)
+  have hu := PBW.polynomialCoordinates_word_leading b u q hq
+  have hv := PBW.polynomialCoordinates_word_leading b v q (h.length_eq ▸ hq)
+  rw [hexp] at hv
+  rw [← PBW.polynomialCoordinates_mem_degree_iff b, map_sub]
+  simpa using Submodule.sub_mem _ hu hv
 
-@[simp] private theorem adoWord_cons
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    {d : ℕ} (b : Module.Basis (Fin d) K L) (i : Fin d) (w : List (Fin d)) :
-    adoWord b (i :: w) = UniversalEnvelopingAlgebra.ι K (b i) * adoWord b w := rfl
+/-- If the prescribed numbers `c i` have a sum smaller than the length of a word `w` in the
+letters `Fin d`, then some letter `i` occurs at least `c i` times in `w`. -/
+private theorem adoExists_le_count {d : ℕ} (c : Fin d → ℕ) (w : List (Fin d))
+    (h : ∑ i, c i < w.length) : ∃ i, c i ≤ w.count i := by
+  by_contra! hn
+  have hle := Finset.sum_le_sum (s := Finset.univ) (fun i _ => (hn i).le)
+  have hcount := Multiset.sum_count_eq_card (s := Finset.univ) (m := (w : Multiset (Fin d)))
+    (by simp)
+  simp only [Multiset.coe_count, Multiset.coe_card] at hcount
+  omega
 
-private theorem adoWord_append
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    {d : ℕ} (b : Module.Basis (Fin d) K L) (u v : List (Fin d)) :
-    adoWord b (u ++ v) = adoWord b u * adoWord b v := by
-  simp [adoWord, List.map_append]
-
-private def adoWordsLt
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    {d : ℕ} (b : Module.Basis (Fin d) K L) (n : ℕ) : Set (adoUEA K L) :=
-  {u | ∃ w : List (Fin d), w.length < n ∧ adoWord b w = u}
-
-private theorem adoWord_mem_wordsLt
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    {d : ℕ} (b : Module.Basis (Fin d) K L) {w : List (Fin d)} {n : ℕ}
-    (hw : w.length < n) : adoWord b w ∈ adoWordsLt b n :=
-  ⟨w, hw, rfl⟩
-
-private theorem adoMul_word_mem_span_wordsLt
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    {d : ℕ} (b : Module.Basis (Fin d) K L) {u : adoUEA K L} {n : ℕ}
-    (hu : u ∈ Submodule.span K (adoWordsLt b n)) (v : List (Fin d)) :
-    u * adoWord b v ∈ Submodule.span K (adoWordsLt b (n + v.length)) := by
-  refine Submodule.span_induction (p := fun u _ =>
-      u * adoWord b v ∈ Submodule.span K (adoWordsLt b (n + v.length))) ?_ ?_ ?_ ?_ hu
-  · intro u hu
-    obtain ⟨w, hw, rfl⟩ := hu
-    rw [← adoWord_append]
-    apply Submodule.subset_span
-    exact adoWord_mem_wordsLt b (by simp; omega)
-  · simp
-  · intro x y _ _ hx hy
-    simpa [add_mul] using Submodule.add_mem _ hx hy
-  · intro c x _ hx
-    simpa [Algebra.smul_mul_assoc] using Submodule.smul_mem
-      (Submodule.span K (adoWordsLt b (n + v.length))) c hx
-
-private theorem adoWord_mul_mem_span_wordsLt
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    {d : ℕ} (b : Module.Basis (Fin d) K L) (v : List (Fin d))
-    {u : adoUEA K L} {n : ℕ} (hu : u ∈ Submodule.span K (adoWordsLt b n)) :
-    adoWord b v * u ∈ Submodule.span K (adoWordsLt b (v.length + n)) := by
-  refine Submodule.span_induction (p := fun u _ =>
-      adoWord b v * u ∈ Submodule.span K (adoWordsLt b (v.length + n))) ?_ ?_ ?_ ?_ hu
-  · intro u hu
-    obtain ⟨w, hw, rfl⟩ := hu
-    rw [← adoWord_append]
-    apply Submodule.subset_span
-    exact adoWord_mem_wordsLt b (by simp; omega)
-  · simp
-  · intro x y _ _ hx hy
-    simpa [mul_add] using Submodule.add_mem _ hx hy
-  · intro c x _ hx
-    rw [Algebra.mul_smul_comm]
-    exact Submodule.smul_mem _ c hx
-
-private theorem adoIota_mem_span_wordsLt
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    {d : ℕ} (b : Module.Basis (Fin d) K L) (x : L) :
-    UniversalEnvelopingAlgebra.ι K x ∈ Submodule.span K (adoWordsLt b 2) := by
-  rw [← b.sum_repr x]
-  simp only [map_sum, map_smul]
-  apply Submodule.sum_mem
-  intro i hi
-  apply Submodule.smul_mem
-  apply Submodule.subset_span
-  simpa [adoWord] using adoWord_mem_wordsLt b (w := [i]) (n := 2) (by simp)
-
-private theorem adoWord_sub_word_mem_span_wordsLt_of_perm
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    {d : ℕ} (b : Module.Basis (Fin d) K L) {u v : List (Fin d)} (h : u.Perm v) :
-    adoWord b u - adoWord b v ∈ Submodule.span K (adoWordsLt b u.length) := by
-  induction h with
-  | nil => simp
-  | cons i h ih =>
-      rw [adoWord_cons, adoWord_cons, ← mul_sub]
-      have hm := adoWord_mul_mem_span_wordsLt b [i] ih
-      simpa [Nat.add_comm] using hm
-  | swap i j w =>
-      simp only [adoWord_cons]
-      rw [← mul_assoc, ← mul_assoc, ← sub_mul]
-      have hrel :
-          UniversalEnvelopingAlgebra.ι K (b j) * UniversalEnvelopingAlgebra.ι K (b i) -
-              UniversalEnvelopingAlgebra.ι K (b i) * UniversalEnvelopingAlgebra.ι K (b j) =
-            UniversalEnvelopingAlgebra.ι K ⁅b j, b i⁆ := by
-        simpa only [Ring.lie_def] using
-          (LieHom.map_lie (UniversalEnvelopingAlgebra.ι K) (b j) (b i)).symm
-      rw [hrel]
-      have hi := adoIota_mem_span_wordsLt b ⁅b j, b i⁆
-      have hm := adoMul_word_mem_span_wordsLt b hi w
-      simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using hm
-  | trans h₁ h₂ ih₁ ih₂ =>
-      have hsum := Submodule.add_mem _ ih₁ (by simpa [h₁.length_eq] using ih₂)
-      rw [sub_add_sub_cancel] at hsum
-      exact hsum
-
-private theorem adoExists_replicate_perm {d B : ℕ} [NeZero d] (w : List (Fin d))
-    (h : d * B ≤ w.length) :
-    ∃ i : Fin d, ∃ rest, w.Perm (List.replicate B i ++ rest) := by
-  let v : List.Vector (Fin d) w.length := ⟨w, rfl⟩
-  obtain ⟨i, hi⟩ := Fintype.exists_le_card_fiber_of_mul_le_card
-    (fun j : Fin w.length => v.get j) (by simpa using h)
-  have hicount : B ≤ w.count i := by
-    rw [← List.Vector.count_toList i v] at hi
-    simpa [v] using hi
-  have hsub : (List.replicate B i).Sublist w :=
-    List.replicate_sublist_iff.mpr hicount
-  obtain ⟨rest, hperm⟩ := hsub.exists_perm_append
-  exact ⟨i, rest, hperm⟩
-
-private def adoModWords
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    {d : ℕ} (Q : Ideal (adoUEA K L)) (b : Module.Basis (Fin d) K L) (n : ℕ) :
-    Submodule K (adoUEA K L) :=
-  (Q : Submodule (adoUEA K L) (adoUEA K L)).restrictScalars K ⊔
-    Submodule.span K (adoWordsLt b n)
-
-private theorem adoModWords_mul_word
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    {d : ℕ} (Q : Ideal (adoUEA K L)) [Q.IsTwoSided]
-    (b : Module.Basis (Fin d) K L) {u : adoUEA K L} {n : ℕ}
-    (hu : u ∈ adoModWords Q b n) (v : List (Fin d)) :
-    u * adoWord b v ∈ adoModWords Q b (n + v.length) := by
-  obtain ⟨q, hq, s, hs, rfl⟩ := Submodule.mem_sup.mp hu
-  rw [add_mul]
-  apply Submodule.add_mem
-  · apply Submodule.mem_sup_left
-    exact Q.mul_mem_right _ hq
-  · apply Submodule.mem_sup_right
-    exact adoMul_word_mem_span_wordsLt b hs v
-
-private theorem adoLong_word_mem_modWords
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    {d B : ℕ} [NeZero d] (Q : Ideal (adoUEA K L)) [Q.IsTwoSided]
-    (b : Module.Basis (Fin d) K L)
-    (hpow : ∀ i : Fin d,
-      (UniversalEnvelopingAlgebra.ι K (b i)) ^ B ∈ adoModWords Q b B)
-    (w : List (Fin d)) (hw : d * B ≤ w.length) :
-    adoWord b w ∈ adoModWords Q b w.length := by
-  obtain ⟨i, rest, hperm⟩ := adoExists_replicate_perm w hw
-  let block := List.replicate B i ++ rest
-  have hlen : block.length = w.length := hperm.length_eq.symm
-  have hdiff : adoWord b w - adoWord b block ∈ adoModWords Q b w.length := by
-    apply Submodule.mem_sup_right
-    exact adoWord_sub_word_mem_span_wordsLt_of_perm b hperm
-  have hblock : adoWord b block ∈ adoModWords Q b w.length := by
-    have hm := adoModWords_mul_word Q b (hpow i) rest
-    have hword : adoWord b block =
-        (UniversalEnvelopingAlgebra.ι K (b i)) ^ B * adoWord b rest := by
-      simp [block, adoWord]
-    rw [hword]
-    have hsum : B + rest.length = w.length := by simpa [block] using hlen
-    rw [hsum] at hm
-    exact hm
-  have heq : adoWord b w = (adoWord b w - adoWord b block) + adoWord b block := by abel
-  rw [heq]
-  exact Submodule.add_mem _ hdiff hblock
-
-private theorem adoWord_mem_bounded_modWords
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    {d B : ℕ} [NeZero d] (Q : Ideal (adoUEA K L)) [Q.IsTwoSided]
-    (b : Module.Basis (Fin d) K L)
-    (hpow : ∀ i : Fin d,
-      (UniversalEnvelopingAlgebra.ι K (b i)) ^ B ∈ adoModWords Q b B)
-    (w : List (Fin d)) : adoWord b w ∈ adoModWords Q b (d * B) := by
-  induction hlen : w.length using Nat.strong_induction_on generalizing w with
-  | ind n ih =>
-      by_cases hw : w.length < d * B
-      · apply Submodule.mem_sup_right
-        exact Submodule.subset_span (adoWord_mem_wordsLt b hw)
-      · have hlong := adoLong_word_mem_modWords Q b hpow w (Nat.le_of_not_gt hw)
-        obtain ⟨q, hq, s, hs, hqs⟩ := Submodule.mem_sup.mp hlong
-        rw [← hqs]
-        apply Submodule.add_mem
-        · exact Submodule.mem_sup_left hq
-        · refine Submodule.span_induction (p := fun s _ => s ∈ adoModWords Q b (d * B))
-            ?_ (Submodule.zero_mem _) (fun _ _ _ _ => Submodule.add_mem _)
-            (fun c _ _ h => Submodule.smul_mem _ c h) hs
-          rintro u ⟨v, hv, rfl⟩
-          exact ih v.length (by simpa [hlen] using hv) v rfl
-
-private noncomputable def adoAllWords
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    {d : ℕ} (b : Module.Basis (Fin d) K L) : Set (adoUEA K L) :=
-  Set.range (adoWord b)
-
-private theorem adoWord_mem_span_allWords
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    {d : ℕ} (b : Module.Basis (Fin d) K L) (w : List (Fin d)) :
-    adoWord b w ∈ Submodule.span K (adoAllWords b) :=
-  Submodule.subset_span ⟨w, rfl⟩
-
-private theorem adoSpan_allWords_mul
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    {d : ℕ} (b : Module.Basis (Fin d) K L) {u v : adoUEA K L}
-    (hu : u ∈ Submodule.span K (adoAllWords b))
-    (hv : v ∈ Submodule.span K (adoAllWords b)) :
-    u * v ∈ Submodule.span K (adoAllWords b) := by
-  refine Submodule.span_induction (p := fun u _ =>
-      u * v ∈ Submodule.span K (adoAllWords b)) ?_ ?_ ?_ ?_ hu
-  · rintro _ ⟨w, rfl⟩
-    refine Submodule.span_induction (p := fun v _ =>
-        adoWord b w * v ∈ Submodule.span K (adoAllWords b)) ?_ ?_ ?_ ?_ hv
-    · rintro _ ⟨z, rfl⟩
-      rw [← adoWord_append]
-      exact adoWord_mem_span_allWords b (w ++ z)
-    · simp
-    · intro x y _ _ hx hy
-      simpa [mul_add] using Submodule.add_mem _ hx hy
-    · intro c x _ hx
-      rw [Algebra.mul_smul_comm]
-      exact Submodule.smul_mem _ c hx
-  · simp
-  · intro x y _ _ hx hy
-    simpa [add_mul] using Submodule.add_mem _ hx hy
-  · intro c x _ hx
-    simpa [Algebra.smul_mul_assoc] using Submodule.smul_mem
-      (Submodule.span K (adoAllWords b)) c hx
-
-private theorem adoIota_mem_span_allWords
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    {d : ℕ} (b : Module.Basis (Fin d) K L) (x : L) :
-    UniversalEnvelopingAlgebra.ι K x ∈ Submodule.span K (adoAllWords b) := by
-  rw [← b.sum_repr x]
-  simp only [map_sum, map_smul]
-  apply Submodule.sum_mem
-  intro i hi
-  apply Submodule.smul_mem
-  simpa [adoWord] using adoWord_mem_span_allWords b [i]
-
-private theorem adoUEA_mem_span_allWords
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    {d : ℕ} (b : Module.Basis (Fin d) K L) (u : adoUEA K L) :
-    u ∈ Submodule.span K (adoAllWords b) := by
-  obtain ⟨t, ht⟩ := RingCon.mkₐ_surjective (α := K)
-    (UniversalEnvelopingAlgebra.ringCon K L) u
-  subst u
-  change UniversalEnvelopingAlgebra.mkAlgHom K L t ∈ Submodule.span K (adoAllWords b)
-  induction t using TensorAlgebra.induction with
-  | algebraMap r =>
-      change algebraMap K (adoUEA K L) r ∈ Submodule.span K (adoAllWords b)
-      rw [Algebra.algebraMap_eq_smul_one]
-      exact Submodule.smul_mem _ r (by simpa using adoWord_mem_span_allWords b [])
-  | ι x => exact adoIota_mem_span_allWords b x
-  | mul x y hx hy => exact adoSpan_allWords_mul b hx hy
-  | add x y hx hy => exact Submodule.add_mem _ hx hy
-
-private theorem adoUEA_mem_bounded_modWords
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    {d B : ℕ} [NeZero d] (Q : Ideal (adoUEA K L)) [Q.IsTwoSided]
-    (b : Module.Basis (Fin d) K L)
-    (hpow : ∀ i : Fin d,
-      (UniversalEnvelopingAlgebra.ι K (b i)) ^ B ∈ adoModWords Q b B)
-    (u : adoUEA K L) : u ∈ adoModWords Q b (d * B) := by
-  refine Submodule.span_induction (p := fun u _ => u ∈ adoModWords Q b (d * B))
-    ?_ (Submodule.zero_mem _) (fun _ _ _ _ => Submodule.add_mem _)
-    (fun c _ _ h => Submodule.smul_mem _ c h) (adoUEA_mem_span_allWords b u)
-  rintro _ ⟨w, rfl⟩
-  exact adoWord_mem_bounded_modWords Q b hpow w
-
-private theorem adoWordsLt_finite
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    {d : ℕ} (b : Module.Basis (Fin d) K L) (n : ℕ) :
-    (adoWordsLt b n).Finite := by
-  have h := (List.finite_length_lt (Fin d) n).image (adoWord b)
-  apply h.subset
-  rintro u ⟨w, hw, rfl⟩
-  exact ⟨w, hw, rfl⟩
-
+/-- Let `L` be a Lie algebra over a commutative ring `K` with a basis `b` indexed by `Fin d`, and
+let `Q` be a two-sided ideal of the enveloping algebra. If each `ι (b i) ^ (B + 1)` lies in `Q`
+modulo elements of filtration degree at most `B`, then the quotient by `Q` is a finite
+`K`-module. -/
 private theorem adoQuotient_finite_of_power_relations
     {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
     {d B : ℕ} (Q : Ideal (adoUEA K L)) [Q.IsTwoSided]
     (b : Module.Basis (Fin d) K L)
-    (hpow : ∀ i : Fin d,
-      (UniversalEnvelopingAlgebra.ι K (b i)) ^ B ∈ adoModWords Q b B) :
+    (hpow : ∀ i : Fin d, ι K (b i) ^ (B + 1) ∈
+      (Q : Submodule (adoUEA K L) (adoUEA K L)).restrictScalars K ⊔ degreeFiltration K L B) :
     Module.Finite K (adoUEA K L ⧸
       (Q : Submodule (adoUEA K L) (adoUEA K L)).restrictScalars K) := by
   let qK := (Q : Submodule (adoUEA K L) (adoUEA K L)).restrictScalars K
-  by_cases hd : d = 0
-  · subst d
-    have hall : adoAllWords b = {1} := by
-      ext u
-      constructor
-      · rintro ⟨w, rfl⟩
-        have hw : w = [] := Subsingleton.elim w []
-        subst w
-        simp
-      · rintro (rfl)
-        exact ⟨[], by simp⟩
-    let S := Submodule.span K (adoAllWords b)
-    have hS : S = ⊤ := by
-      apply top_unique
-      intro u _
-      exact adoUEA_mem_span_allWords b u
-    let _ : Module.Finite K S := Module.Finite.span_of_finite K (by
-      rw [hall]
-      exact Set.finite_singleton 1)
-    have hsurj : Function.Surjective S.subtype := by
-      intro u
-      refine ⟨⟨u, ?_⟩, rfl⟩
-      rw [hS]
-      exact Submodule.mem_top
-    let _ : Module.Finite K (adoUEA K L) :=
-      Module.Finite.of_surjective S.subtype hsurj
-    exact Module.Finite.of_surjective qK.mkQ
-      (Submodule.Quotient.mk_surjective qK)
-  · let _ : NeZero d := ⟨hd⟩
-    let S := Submodule.span K (adoWordsLt b (d * B))
-    let f : S →ₗ[K] adoUEA K L ⧸ qK := qK.mkQ.comp S.subtype
-    let _ : Module.Finite K S :=
-      Module.Finite.span_of_finite K (adoWordsLt_finite b (d * B))
-    apply Module.Finite.of_surjective f
-    intro z
-    obtain ⟨u, rfl⟩ := Submodule.Quotient.mk_surjective qK z
-    have hu := adoUEA_mem_bounded_modWords Q b hpow u
-    obtain ⟨q, hq, s, hs, hqs⟩ := Submodule.mem_sup.mp hu
-    refine ⟨⟨s, hs⟩, ?_⟩
-    apply (Submodule.Quotient.eq qK).mpr
-    change s - u ∈ qK
-    rw [← hqs]
-    simpa using qK.neg_mem hq
+  let N := d * (B + 1)
+  have hword (w : List (Fin d)) : PBW.basisWord b w ∈ qK ⊔ degreeFiltration K L N := by
+    induction hlen : w.length using Nat.strong_induction_on generalizing w with
+    | ind n ih =>
+      by_cases hw : w.length ≤ N
+      · exact Submodule.mem_sup_right (Submodule.subset_span ⟨w.map b, by simpa using hw, rfl⟩)
+      obtain ⟨i, hi⟩ := adoExists_le_count (fun _ => B + 1) w (by simpa [N] using hw)
+      obtain ⟨rest, hperm⟩ := (List.replicate_sublist_iff.mpr hi).exists_perm_append
+      have hrest : B + 1 + rest.length = w.length := by simpa using hperm.length_eq.symm
+      have hdiff := adoWord_sub_word_mem_of_perm b hperm (q := B + rest.length) (by omega)
+      obtain ⟨q, hq, s, hs, hqs⟩ := Submodule.mem_sup.mp (hpow i)
+      have hs' : s * PBW.basisWord b rest ∈ degreeFiltration K L (B + rest.length) :=
+        mul_mem_degreeFiltration K L hs (Submodule.subset_span ⟨rest.map b, by simp, rfl⟩)
+      have heq : PBW.basisWord b w = q * PBW.basisWord b rest +
+          (s * PBW.basisWord b rest +
+            (PBW.basisWord b w - PBW.basisWord b (List.replicate (B + 1) i ++ rest))) := by
+        rw [PBW.basisWord_append, show PBW.basisWord b (List.replicate (B + 1) i) = q + s by
+          simp [hqs, PBW.basisWord, word], add_mul]
+        abel
+      have hle : degreeFiltration K L (B + rest.length) ≤ qK ⊔ degreeFiltration K L N := by
+        rw [PBW.degreeFiltration_eq_orderedDegreeSpan b (B + rest.length)]
+        refine Submodule.span_le.mpr ?_
+        rintro _ ⟨v, hv, rfl⟩
+        change v.val.length ≤ _ at hv
+        exact ih v.val.length (by omega) v.val rfl
+      rw [heq]
+      exact Submodule.add_mem _ (Submodule.mem_sup_left (Q.mul_mem_right _ hq))
+        (hle (Submodule.add_mem _ hs' hdiff))
+  have htop : qK ⊔ degreeFiltration K L N = ⊤ := by
+    rw [← top_le_iff, ← PBW.orderedWord_spanning b]
+    exact Submodule.span_le.mpr (by rintro _ ⟨v, rfl⟩; exact hword v.val)
+  have hfg : (degreeFiltration K L N).FG := by
+    rw [PBW.degreeFiltration_eq_orderedDegreeSpan b N]
+    exact Submodule.fg_span
+      (((List.finite_length_le (Fin d) N).preimage Subtype.val_injective.injOn).image _)
+  rw [Module.finite_def, ← Submodule.range_mkQ, LinearMap.range_eq_map, ← htop,
+    Submodule.map_sup, Submodule.mkQ_map_self, bot_sup_eq]
+  exact hfg.map _
 
 private theorem adoUEA_lift_preserves
     {K L V : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
     [AddCommGroup V] [Module K V] [LieRingModule L V] [LieModule K L V]
     (W : LieSubmodule K L V) (u : adoUEA K L) {v : V} (hv : v ∈ W) :
     UniversalEnvelopingAlgebra.lift K (LieModule.toEnd K L V) u v ∈ W := by
-  let φ := UniversalEnvelopingAlgebra.lift K (LieModule.toEnd K L V)
-  obtain ⟨t, ht⟩ := RingCon.mkₐ_surjective (α := K)
-    (UniversalEnvelopingAlgebra.ringCon K L) u
-  subst u
-  change φ (UniversalEnvelopingAlgebra.mkAlgHom K L t) v ∈ W
-  revert v
-  induction t using TensorAlgebra.induction with
-  | algebraMap r =>
-      intro v hv
-      simpa using W.smul_mem r hv
-  | ι x =>
-      intro v hv
-      simpa [φ] using W.lie_mem hv
-  | mul x y hx hy =>
-      intro v hv
-      rw [map_mul, map_mul, Module.End.mul_apply]
-      change φ (UniversalEnvelopingAlgebra.mkAlgHom K L x)
-          (φ (UniversalEnvelopingAlgebra.mkAlgHom K L y) v) ∈ W
-      exact hx (hy hv)
-  | add x y hx hy =>
-      intro v hv
-      rw [map_add, map_add]
-      simpa using W.add_mem (hx hv) (hy hv)
+  induction u using UniversalEnvelopingAlgebra.induction K L generalizing v with
+  | algebraMap r => simpa using W.smul_mem r hv
+  | ι x => simpa using W.lie_mem hv
+  | mul x y hx hy => simpa using hx (hy hv)
+  | add x y hx hy => simpa using W.add_mem (hx hv) (hy hv)
 
 private theorem adoTwoSidedSpan_lowers_lcs
     {K L V : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
@@ -863,54 +561,15 @@ private theorem adoDerivation_pow_mul_eq_zero
   | ind n ih =>
       subst n
       obtain rfl | a := a
-      · have hx0 : x = 0 := by simpa using hx
-        subst x
-        simp
+      · simp [show x = 0 by simpa using hx]
       obtain rfl | b := b
-      · have hy0 : y = 0 := by simpa using hy
-        subst y
-        simp
-      have hdx : (d ^ a) (d x) = 0 := by
-        simpa [pow_succ, Module.End.mul_apply] using hx
-      have hdy : (d ^ b) (d y) = 0 := by
-        simpa [pow_succ, Module.End.mul_apply] using hy
-      have h₁ : (d ^ (a.succ + b)) (x * d y) = 0 :=
-        ih (a.succ + b) (by omega) (a := a.succ) (b := b) hx hdy rfl
-      have h₂ : (d ^ (a + b.succ)) (d x * y) = 0 :=
-        ih (a + b.succ) (by omega) (a := a) (b := b.succ) hdx hy rfl
-      have h₁' : (d ^ (a + b + 1)) (x * d y) = 0 := by
-        rw [show a + b + 1 = a.succ + b by omega]
-        exact h₁
-      have h₂' : (d ^ (a + b + 1)) (d x * y) = 0 := by
-        rw [show a + b + 1 = a + b.succ by omega]
-        exact h₂
-      rw [show a.succ + b.succ = (a + b + 1) + 1 by omega,
-        pow_succ, Module.End.mul_apply, hd, map_add]
-      rw [h₁', h₂', add_zero]
-
-private theorem adoDerivation_locallyNilpotent_add
-    {K A : Type*} [CommRing K] [AddCommGroup A] [Module K A]
-    (d : Module.End K A) {x y : A}
-    (hx : ∃ n, (d ^ n) x = 0) (hy : ∃ n, (d ^ n) y = 0) :
-    ∃ n, (d ^ n) (x + y) = 0 := by
-  obtain ⟨a, ha⟩ := hx
-  obtain ⟨b, hb⟩ := hy
-  refine ⟨a + b, ?_⟩
-  rw [map_add]
-  have hax : (d ^ (a + b)) x = 0 := by
-    rw [show a + b = b + a by omega, pow_add, Module.End.mul_apply, ha, map_zero]
-  have hby : (d ^ (a + b)) y = 0 := by
-    rw [pow_add, Module.End.mul_apply, hb, map_zero]
-  rw [hax, hby, add_zero]
-
-private theorem adoDerivation_locallyNilpotent_mul
-    {K A : Type*} [CommRing K] [Ring A] [Algebra K A]
-    (d : Module.End K A) (hd : ∀ x y, d (x * y) = x * d y + d x * y)
-    {x y : A} (hx : ∃ n, (d ^ n) x = 0) (hy : ∃ n, (d ^ n) y = 0) :
-    ∃ n, (d ^ n) (x * y) = 0 := by
-  obtain ⟨a, ha⟩ := hx
-  obtain ⟨b, hb⟩ := hy
-  exact ⟨a + b, adoDerivation_pow_mul_eq_zero d hd ha hb⟩
+      · simp [show y = 0 by simpa using hy]
+      have h₁ := ih (a + 1 + b) (by omega) (y := d y) hx
+        (by simpa [pow_succ, mul_apply_eq_comp] using hy) rfl
+      have h₂ := ih (a + (b + 1)) (by omega) (x := d x)
+        (by simpa [pow_succ, mul_apply_eq_comp] using hx) hy rfl
+      rw [← add_assoc, pow_succ, mul_apply_eq_comp, hd, map_add, h₁,
+        show a + 1 + b = a + (b + 1) by omega, h₂, add_zero]
 
 private theorem adoUEA_derivation_locallyNilpotent
     {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
@@ -920,64 +579,23 @@ private theorem adoUEA_derivation_locallyNilpotent
       UniversalEnvelopingAlgebra.ι K (D x))
     (hD : IsNilpotent D) (u : adoUEA K L) :
     ∃ n, (d ^ n) u = 0 := by
-  have hd1 : d 1 = 0 := by
-    have h := hd 1 1
-    simp only [one_mul, mul_one] at h
-    have h' := congrArg (fun z => z - d 1) h
-    simpa using h'.symm
-  have hscalar (c : K) : d (algebraMap K (adoUEA K L) c) = 0 := by
-    rw [Algebra.algebraMap_eq_smul_one, map_smul, hd1, smul_zero]
   have hιpow (n : ℕ) (x : L) :
       (d ^ n) (UniversalEnvelopingAlgebra.ι K x) =
         UniversalEnvelopingAlgebra.ι K ((D ^ n) x) := by
     induction n generalizing x with
     | zero => simp
-    | succ n ih =>
-        rw [pow_succ, Module.End.mul_apply, hι, pow_succ,
-          Module.End.mul_apply]
-        exact ih (D x)
+    | succ n ih => rw [pow_succ, mul_apply_eq_comp, hι, ih, pow_succ, mul_apply_eq_comp]
   obtain ⟨r, hr⟩ := hD
-  obtain ⟨t, ht⟩ := RingCon.mkₐ_surjective (α := K)
-    (UniversalEnvelopingAlgebra.ringCon K L) u
-  subst u
-  change ∃ n, (d ^ n) (UniversalEnvelopingAlgebra.mkAlgHom K L t) = 0
-  induction t using TensorAlgebra.induction with
-  | algebraMap c =>
-      refine ⟨1, ?_⟩
-      change d (algebraMap K (adoUEA K L) c) = 0
-      exact hscalar c
-  | ι x =>
-      refine ⟨r, ?_⟩
-      change (d ^ r) (UniversalEnvelopingAlgebra.ι K x) = 0
-      rw [hιpow, LinearMap.congr_fun hr x, LinearMap.zero_apply, map_zero]
+  induction u using UniversalEnvelopingAlgebra.induction K L with
+  | algebraMap c => exact ⟨1, by rw [pow_one, adoDerivation_algebraMap d hd]⟩
+  | ι x => exact ⟨r, by rw [hιpow, hr, LinearMap.zero_apply, map_zero]⟩
   | mul x y hx hy =>
-      rw [map_mul]
-      exact adoDerivation_locallyNilpotent_mul d hd hx hy
+      obtain ⟨⟨a, ha⟩, b, hb⟩ := And.intro hx hy
+      exact ⟨a + b, adoDerivation_pow_mul_eq_zero d hd ha hb⟩
   | add x y hx hy =>
-      rw [map_add]
-      exact adoDerivation_locallyNilpotent_add d hx hy
-
-private theorem adoEnd_isNilpotent_of_locallyNilpotent
-    {K M : Type*} [CommRing K] [AddCommGroup M] [Module K M] [Module.Finite K M]
-    (f : Module.End K M) (hlocal : ∀ x, ∃ n, (f ^ n) x = 0) :
-    IsNilpotent f := by
-  classical
-  obtain ⟨m, s, hs⟩ := Module.Finite.exists_fin (R := K) (M := M)
-  choose e he using fun i : Fin m => hlocal (s i)
-  let N := ∑ i : Fin m, e i
-  have hei (i : Fin m) : e i ≤ N := by
-    exact Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
-  have hkill (i : Fin m) : (f ^ N) (s i) = 0 := by
-    have hi := hei i
-    rw [show N = (N - e i) + e i by omega, pow_add, Module.End.mul_apply,
-      he i, map_zero]
-  refine ⟨N, LinearMap.ker_eq_top.mp ?_⟩
-  apply top_unique
-  rw [← hs]
-  apply Submodule.span_le.mpr
-  rintro _ ⟨i, rfl⟩
-  change (f ^ N) (s i) = 0
-  exact hkill i
+      obtain ⟨⟨a, ha⟩, b, hb⟩ := And.intro hx hy
+      exact ⟨a + b, by rw [map_add, Module.End.pow_map_zero_of_le (by omega) ha,
+        Module.End.pow_map_zero_of_le (by omega) hb, add_zero]⟩
 
 private theorem adoUEA_derivation_mem_ideal
     {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
@@ -986,26 +604,14 @@ private theorem adoUEA_derivation_mem_ideal
     (T : Ideal (adoUEA K L)) [T.IsTwoSided]
     (hι : ∀ x, d (UniversalEnvelopingAlgebra.ι K x) ∈ T)
     (u : adoUEA K L) : d u ∈ T := by
-  have hd1 : d 1 = 0 := by
-    have h := hd 1 1
-    simp only [one_mul, mul_one] at h
-    have h' := congrArg (fun z => z - d 1) h
-    simpa using h'.symm
-  obtain ⟨t, ht⟩ := RingCon.mkₐ_surjective (α := K)
-    (UniversalEnvelopingAlgebra.ringCon K L) u
-  subst u
-  change d (UniversalEnvelopingAlgebra.mkAlgHom K L t) ∈ T
-  induction t using TensorAlgebra.induction with
-  | algebraMap c =>
-      change d (algebraMap K (adoUEA K L) c) ∈ T
-      rw [Algebra.algebraMap_eq_smul_one, map_smul, hd1, smul_zero]
-      exact T.zero_mem
+  induction u using UniversalEnvelopingAlgebra.induction K L with
+  | algebraMap c => rw [adoDerivation_algebraMap d hd]; exact T.zero_mem
   | ι x => exact hι x
   | mul x y hx hy =>
-      rw [map_mul, hd]
+      rw [hd]
       exact T.add_mem (T.mul_mem_left _ hy) (T.mul_mem_right _ hx)
   | add x y hx hy =>
-      rw [map_add, map_add]
+      rw [map_add]
       exact T.add_mem hx hy
 
 private theorem adoUEA_derivation_preserves_idealPower
@@ -1036,7 +642,7 @@ private theorem adoQuotient_end_isNilpotent
     [Module.Finite K (M ⧸ P)]
     (hlocal : ∀ x, ∃ n, (d ^ n) x = 0) :
     IsNilpotent (P.mapQ P d hP) := by
-  apply adoEnd_isNilpotent_of_locallyNilpotent
+  refine Module.End.isNilpotent_iff_of_finite.mpr ?_
   intro q
   induction q using Quotient.inductionOn' with
   | _ x =>
@@ -1096,26 +702,6 @@ private noncomputable def adoSemidirectEquivOfIsCompl
       rw [lie_skew]
     rw [sub_eq_add_neg, hskew]
     abel
-
-private theorem adoEnd_isNilpotent_of_restrict_quotient
-    {K M : Type*} [CommRing K] [AddCommGroup M] [Module K M]
-    (f : Module.End K M) (P : Submodule K M) (hP : P ≤ P.comap f)
-    (hres : IsNilpotent (f.restrict hP))
-    (hquot : IsNilpotent (P.mapQ P f hP)) : IsNilpotent f := by
-  obtain ⟨a, ha⟩ := hquot
-  obtain ⟨b, hb⟩ := hres
-  refine ⟨a + b, ?_⟩
-  ext m
-  have hfam : (f ^ a) m ∈ P := by
-    have hz := LinearMap.congr_fun ha (Submodule.Quotient.mk m)
-    rw [LinearMap.zero_apply, ← P.mapQ_pow, Submodule.mapQ_apply,
-      Submodule.Quotient.mk_eq_zero] at hz
-    exact hz
-  have hb' := LinearMap.congr_fun hb ⟨(f ^ a) m, hfam⟩
-  rw [Module.End.pow_restrict, LinearMap.zero_apply] at hb'
-  change (f ^ (a + b)) m = 0
-  rw [show a + b = b + a by omega, pow_add, Module.End.mul_apply]
-  exact congrArg Subtype.val hb'
 
 private theorem adoLieModule_isNilpotent_of_submodule_quotient
     {K L M : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
@@ -1337,90 +923,40 @@ private theorem adoCommutator_acts_nilpotently
   rw [← IsNilpotent.map_iff hbc_inj, aux, ← LieModule.toEnd_baseChange]
   exact nilp_ext ⟨_, hx_ext⟩
 
-private theorem adoCommutator_isNilpotent
+/-- Let `K` be a field of characteristic zero, `G` a finite-dimensional Lie algebra over `K` and
+`I` a solvable ideal of `G`. Then the ideal `⁅G, I⁆ + Z(G)` is nilpotent as a Lie algebra. -/
+private theorem adoCommutator_add_center_isNilpotent
     {K G : Type*} [Field K] [CharZero K]
     [LieRing G] [LieAlgebra K G] [Module.Finite K G]
     (I : LieIdeal K G) [LieAlgebra.IsSolvable I] :
-    LieRing.IsNilpotent (↑(⁅(⊤ : LieIdeal K G), I⁆ : LieIdeal K G)) := by
+    LieRing.IsNilpotent (adoCommutatorIdeal I + LieAlgebra.center K G : LieIdeal K G) := by
   rw [LieAlgebra.isNilpotent_iff_forall (R := K)]
   intro x
   apply LieSubalgebra.isNilpotent_ad_of_isNilpotent_ad
-    (adoCommutatorIdeal I : LieSubalgebra K G)
+    ((adoCommutatorIdeal I + LieAlgebra.center K G : LieIdeal K G) : LieSubalgebra K G)
+  obtain ⟨j, hj, z, hz, hjz⟩ := Submodule.mem_sup.mp x.2
+  have had : LieAlgebra.ad K G x.1 = LieAlgebra.ad K G j := by
+    ext y
+    have hzy : ⁅z, y⁆ = 0 := by
+      rw [← lie_skew, (LieModule.mem_maxTrivSubmodule K G G z).mp hz y, neg_zero]
+    simp [← hjz, hzy]
+  rw [had]
   exact (LieModule.isNilpotent_iff_forall' (R := K)).mp
-    (adoCommutator_acts_nilpotently (M := G) I) x
+    (adoCommutator_acts_nilpotently (M := G) I) ⟨j, hj⟩
 
-private def adoQuotientLieHom
-    {K B : Type*} [CommRing K] [LieRing B] [LieAlgebra K B]
-    (C : LieIdeal K B) : B →ₗ⁅K⁆ B ⧸ C where
-  toLinearMap := C.toSubmodule.mkQ
-  map_lie' := by intros; rfl
-
-private theorem adoAdd_center_isNilpotent
-    {K G : Type*} [CommRing K] [LieRing G] [LieAlgebra K G]
-    (J : LieIdeal K G) [LieRing.IsNilpotent J] :
-    LieRing.IsNilpotent (J + LieAlgebra.center K G : LieIdeal K G) := by
-  let B : LieIdeal K G := J + LieAlgebra.center K G
-  let C : LieIdeal K B := (LieAlgebra.center K G).comap B.incl
-  have hC : C ≤ LieAlgebra.center K B := by
-    intro z hz
-    rw [LieModule.mem_maxTrivSubmodule]
-    intro b
-    apply Subtype.ext
-    change ⁅(b.1 : G), (z.1 : G)⁆ = 0
-    have hzG : (z.1 : G) ∈ LieAlgebra.center K G := hz
-    exact (LieModule.mem_maxTrivSubmodule K G G (z.1 : G)).mp hzG b.1
-  apply LieAlgebra.nilpotent_of_nilpotent_quotient hC
-  let f : J →ₗ⁅K⁆ B ⧸ C :=
-    (adoQuotientLieHom C).comp (LieIdeal.inclusion (show J ≤ B from le_sup_left))
-  refine Function.Surjective.lieAlgebra_isNilpotent (f := f) ?_
-  intro q
-  induction q using Quotient.inductionOn' with
-  | _ b =>
-      have hb : (b.1 : G) ∈ J.toSubmodule ⊔ (LieAlgebra.center K G).toSubmodule := b.2
-      obtain ⟨j, hj, z, hz, hjz⟩ := Submodule.mem_sup.mp hb
-      refine ⟨⟨j, hj⟩, ?_⟩
-      apply (Submodule.Quotient.eq C.toSubmodule).mpr
-      have hjB : j ∈ B := Submodule.mem_sup_left hj
-      let jb : B := ⟨j, hjB⟩
-      change jb - b ∈ C
-      change (j - b.1 : G) ∈ LieAlgebra.center K G
-      rw [← hjz]
-      simpa using (LieAlgebra.center K G).neg_mem hz
-
-private theorem ado_transport_fin_nilpotent
-    {K L V : Type*} [Field K] [LieRing L] [LieAlgebra K L]
-    [AddCommGroup V] [Module K V] [Module.Finite K V]
-    (ρ : L →ₗ⁅K⁆ Module.End K V) (hρ : Function.Injective ρ)
-    (hnil : ∀ x, IsNilpotent (ρ x)) :
-    ∃ (n : ℕ) (ρ' : L →ₗ⁅K⁆ Module.End K (Fin n → K)),
-      Function.Injective ρ' ∧ ∀ x, IsNilpotent (ρ' x) := by
-  let _ : Module.Free K V := Module.Free.of_divisionRing K V
-  let e := (Module.finBasis K V).equivFun
-  refine ⟨Module.finrank K V, e.lieConj.comp ρ,
-    e.lieConj.injective.comp hρ, ?_⟩
-  intro x
-  obtain ⟨k, hk⟩ := hnil x
-  refine ⟨k, ?_⟩
-  change (e.conjAlgEquiv K (ρ x)) ^ k = 0
-  rw [← map_pow, hk, map_zero]
-
-private theorem ado_transport_fin_nilpotent_on
-    {K L V : Type*} [Field K] [LieRing L] [LieAlgebra K L]
-    [AddCommGroup V] [Module K V] [Module.Finite K V]
-    (N : LieIdeal K L)
-    (ρ : L →ₗ⁅K⁆ Module.End K V) (hρ : Function.Injective ρ)
-    (hnil : ∀ x : N, IsNilpotent (ρ x.1)) :
-    ∃ (n : ℕ) (ρ' : L →ₗ⁅K⁆ Module.End K (Fin n → K)),
-      Function.Injective ρ' ∧ ∀ x : N, IsNilpotent (ρ' x.1) := by
-  let _ : Module.Free K V := Module.Free.of_divisionRing K V
-  let e := (Module.finBasis K V).equivFun
-  refine ⟨Module.finrank K V, e.lieConj.comp ρ,
-    e.lieConj.injective.comp hρ, ?_⟩
-  intro x
-  obtain ⟨k, hk⟩ := hnil x
-  refine ⟨k, ?_⟩
-  change (e.conjAlgEquiv K (ρ x.1)) ^ k = 0
-  rw [← map_pow, hk, map_zero]
+/-- Let `A` and `N` be ideals of a Lie algebra over a commutative ring, with `N` nilpotent as a
+Lie algebra. Then the ideal of `A` consisting of its elements in `N` is nilpotent as a Lie
+algebra. -/
+private theorem adoComap_isNilpotent
+    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
+    (A N : LieIdeal K L) [LieRing.IsNilpotent N] : LieRing.IsNilpotent (N.comap A.incl) := by
+  let f : N.comap A.incl →ₗ⁅K⁆ N :=
+    { toFun := fun x => ⟨x.1.1, x.2⟩
+      map_add' := by intros; rfl
+      map_smul' := by intros; rfl
+      map_lie' := by intros; rfl }
+  exact Function.Injective.lieAlgebra_isNilpotent (f := f) fun x y hxy =>
+    Subtype.ext (Subtype.ext (congrArg (fun z : N => (z.1 : L)) hxy))
 
 private theorem adoDirectSum_isNilpotent
     {K L V W : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
@@ -1451,18 +987,6 @@ private def adoLineSubalgebra
     obtain ⟨b, rfl⟩ := Submodule.mem_span_singleton.mp hy
     simp
 
-private theorem adoLine_isLieAbelian
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L] (h : L) :
-    IsLieAbelian (adoLineSubalgebra (K := K) h) := by
-  constructor
-  intro x y
-  apply Subtype.ext
-  obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp x.2
-  obtain ⟨b, hb⟩ := Submodule.mem_span_singleton.mp y.2
-  change ⁅(x : L), (y : L)⁆ = 0
-  rw [← ha, ← hb]
-  simp
-
 private theorem adoCoatom_decomp
     {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
     (A : LieIdeal K L) (hA : IsCoatom A.toSubmodule) (h : L) (hh : h ∉ A) :
@@ -1474,6 +998,17 @@ private theorem adoCoatom_decomp
     Submodule.codisjoint_iff_exists_add_eq.mp hc.codisjoint x
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hz
   exact ⟨⟨a, ha⟩, c, rfl⟩
+
+/-- Let `H` act on a Lie algebra `I` over a commutative ring by derivations through `ψ`. In the
+representation of the semidirect sum on the enveloping algebra of `I`, an element `a` of `I`
+acts by left multiplication by its image. -/
+private theorem adoSemidirectRepresentation_left
+    {K I H : Type*} [CommRing K] [LieRing I] [LieAlgebra K I]
+    [LieRing H] [LieAlgebra K H] (ψ : H →ₗ⁅K⁆ LieDerivation K I I) (a : I) :
+    adoSemidirectRepresentation ψ ⟨a, 0⟩ = Algebra.lmul K (adoUEA K I) (ι K a) := by
+  ext u
+  change ι K a * u + adoExtendDerivationHom (ψ 0) u = ι K a * u
+  simp
 
 private theorem adoSemidirectRepresentation_preserves_ideal
     {K I H : Type*} [CommRing K] [LieRing I] [LieAlgebra K I]
@@ -1493,7 +1028,7 @@ private theorem adoSemidirectQuotient_faithful_left
     [LieRing H] [LieAlgebra K H]
     [AddCommGroup V] [Module K V]
     (ψ : H →ₗ⁅K⁆ LieDerivation K I I)
-    (ρ : I →ₗ⁅K⁆ Module.End K V) (hρ : Function.Injective ρ)
+    (ρ : I →ₗ⁅K⁆ Module.End K V) (hρ : ∀ a, ρ a = 0 → a = 0)
     (Q : Ideal (adoUEA K I))
     (hQker :
       (Q : Submodule (adoUEA K I) (adoUEA K I)).restrictScalars K ≤
@@ -1504,46 +1039,12 @@ private theorem adoSemidirectQuotient_faithful_left
       ((Q : Submodule (adoUEA K I) (adoUEA K I)).restrictScalars K)
       (adoSemidirectRepresentation_preserves_ideal ψ Q hQ) ⟨a, 0⟩ = 0) :
     a = 0 := by
-  let qK := (Q : Submodule (adoUEA K I) (adoUEA K I)).restrictScalars K
-  have ha1 := LinearMap.congr_fun ha (Submodule.Quotient.mk (1 : adoUEA K I))
-  have hDz : adoExtendDerivation (ψ (0 : H)) = 0 := by
-    change adoExtendDerivationHom (ψ 0) = 0
-    rw [map_zero, map_zero]
-  have hrep : adoSemidirectRepresentation ψ (⟨a, 0⟩ : I ⋊⁅ψ⁆ H)
-      (1 : adoUEA K I) = UniversalEnvelopingAlgebra.ι K a := by
-    change UniversalEnvelopingAlgebra.ι K a * 1 +
-      adoExtendDerivation (ψ 0) 1 = _
-    rw [hDz]
-    simp
-  have hiota : UniversalEnvelopingAlgebra.ι K a ∈ Q := by
-    rw [LinearMap.zero_apply] at ha1
-    change (Submodule.Quotient.mk
-      (adoSemidirectRepresentation ψ (⟨a, 0⟩ : I ⋊⁅ψ⁆ H) 1) :
-        adoUEA K I ⧸ qK) = 0 at ha1
-    rw [hrep] at ha1
-    rw [Submodule.Quotient.mk_eq_zero] at ha1
-    exact ha1
-  have hzero := hQker hiota
-  rw [LinearMap.mem_ker] at hzero
-  have hι : UniversalEnvelopingAlgebra.lift K ρ
-      (UniversalEnvelopingAlgebra.ι K a) = ρ a :=
-    UniversalEnvelopingAlgebra.lift_ι_apply K ρ a
-  change UniversalEnvelopingAlgebra.lift K ρ
-    (UniversalEnvelopingAlgebra.ι K a) = 0 at hzero
-  rw [hι] at hzero
-  exact hρ (hzero.trans (map_zero ρ).symm)
-
-private theorem adoQuotient_end_isNilpotent_of_pow_mem
-    {K M : Type*} [CommRing K] [AddCommGroup M] [Module K M]
-    (d : Module.End K M) (P : Submodule K M) (hP : P ≤ P.comap d)
-    (k : ℕ) (hk : ∀ x, (d ^ k) x ∈ P) :
-    IsNilpotent (P.mapQ P d hP) := by
-  refine ⟨k, ?_⟩
-  ext x
-  rw [← P.mapQ_pow]
-  change (Submodule.Quotient.mk ((d ^ k) x) : M ⧸ P) = 0
-  rw [Submodule.Quotient.mk_eq_zero]
-  exact hk x
+  have ha1 := (Submodule.Quotient.mk_eq_zero _).mp
+    (LinearMap.congr_fun ha (Submodule.Quotient.mk (1 : adoUEA K I)))
+  rw [adoSemidirectRepresentation_left] at ha1
+  have hzero : UniversalEnvelopingAlgebra.lift K ρ (ι K a * 1) = 0 := hQker ha1
+  rw [mul_one, lift_ι_apply] at hzero
+  exact hρ a hzero
 
 private theorem adoSemidirectQuotient_left_isNilpotent
     {K I H : Type*} [CommRing K] [LieRing I] [LieAlgebra K I]
@@ -1555,42 +1056,14 @@ private theorem adoSemidirectQuotient_left_isNilpotent
       (adoQuotientRepresentation (adoSemidirectRepresentation ψ)
         ((Q : Submodule (adoUEA K I) (adoUEA K I)).restrictScalars K)
         (adoSemidirectRepresentation_preserves_ideal ψ Q hQ) ⟨a, 0⟩) := by
-  let qK := (Q : Submodule (adoUEA K I) (adoUEA K I)).restrictScalars K
-  let d : Module.End K (adoUEA K I) :=
-    Algebra.lmul K (adoUEA K I) (UniversalEnvelopingAlgebra.ι K a)
-  have hdQ : qK ≤ qK.comap d := by
-    intro u hu
-    exact Q.mul_mem_left _ hu
-  have hdk : ∀ u, (d ^ k) u ∈ qK := by
-    intro u
-    change ((Algebra.lmul K (adoUEA K I)
-      (UniversalEnvelopingAlgebra.ι K a)) ^ k) u ∈ Q
-    rw [← map_pow]
-    exact Q.mul_mem_right u hpow
-  have hnil := adoQuotient_end_isNilpotent_of_pow_mem d qK hdQ k hdk
-  have hDz : adoExtendDerivation (ψ (0 : H)) = 0 := by
-    change adoExtendDerivationHom (ψ 0) = 0
-    rw [map_zero, map_zero]
-  have hrep : adoSemidirectRepresentation ψ (⟨a, 0⟩ : I ⋊⁅ψ⁆ H) = d := by
-    ext u
-    change UniversalEnvelopingAlgebra.ι K a * u +
-      adoExtendDerivation (ψ 0) u = UniversalEnvelopingAlgebra.ι K a * u
-    rw [hDz]
-    simp
-  have hmap : qK.mapQ qK
-      (adoSemidirectRepresentation ψ (⟨a, 0⟩ : I ⋊⁅ψ⁆ H))
-      (adoSemidirectRepresentation_preserves_ideal ψ Q hQ ⟨a, 0⟩) =
-      qK.mapQ qK d hdQ := by
-    ext u
-    change (Submodule.Quotient.mk
-      (adoSemidirectRepresentation ψ (⟨a, 0⟩ : I ⋊⁅ψ⁆ H) u) :
-        adoUEA K I ⧸ qK) = Submodule.Quotient.mk (d u)
-    rw [hrep]
-  change IsNilpotent (qK.mapQ qK
-    (adoSemidirectRepresentation ψ (⟨a, 0⟩ : I ⋊⁅ψ⁆ H))
-    (adoSemidirectRepresentation_preserves_ideal ψ Q hQ ⟨a, 0⟩))
-  rw [hmap]
-  exact hnil
+  refine ⟨k, ?_⟩
+  ext u
+  change (Submodule.mapQ _ _ (adoSemidirectRepresentation ψ ⟨a, 0⟩)
+    (adoSemidirectRepresentation_preserves_ideal ψ Q hQ _) ^ k) _ = 0
+  rw [← Submodule.mapQ_pow]
+  refine (Submodule.Quotient.mk_eq_zero _).mpr ?_
+  rw [adoSemidirectRepresentation_left, ← map_pow]
+  exact Q.mul_mem_right u hpow
 
 private theorem adoSemidirectQuotient_right_isNilpotent
     {K I H : Type*} [CommRing K] [LieRing I] [LieAlgebra K I]
@@ -1604,104 +1077,35 @@ private theorem adoSemidirectQuotient_right_isNilpotent
       (adoQuotientRepresentation (adoSemidirectRepresentation ψ)
         ((Q : Submodule (adoUEA K I) (adoUEA K I)).restrictScalars K)
         (adoSemidirectRepresentation_preserves_ideal ψ Q hQ) ⟨0, h⟩) := by
-  let qK := (Q : Submodule (adoUEA K I) (adoUEA K I)).restrictScalars K
-  let d : Module.End K (adoUEA K I) := adoExtendDerivation (ψ h)
-  have hdQ : qK ≤ qK.comap d := hQ h
-  have hlocal : ∀ u, ∃ n, (d ^ n) u = 0 := by
-    exact adoUEA_derivation_locallyNilpotent (ψ h).toLinearMap d
-      (adoExtendDerivation_mul (ψ h)) (adoExtendDerivation_ι (ψ h)) hD
-  have hnil := adoQuotient_end_isNilpotent d qK hdQ hlocal
-  have hrep : adoSemidirectRepresentation ψ (⟨0, h⟩ : I ⋊⁅ψ⁆ H) = d := by
+  have hrep : adoSemidirectRepresentation ψ ⟨0, h⟩ = adoExtendDerivation (ψ h) := by
     ext u
-    change UniversalEnvelopingAlgebra.ι K 0 * u +
-      adoExtendDerivation (ψ h) u = adoExtendDerivation (ψ h) u
+    change ι K 0 * u + adoExtendDerivation (ψ h) u = adoExtendDerivation (ψ h) u
     simp
-  have hmap : qK.mapQ qK
-      (adoSemidirectRepresentation ψ (⟨0, h⟩ : I ⋊⁅ψ⁆ H))
-      (adoSemidirectRepresentation_preserves_ideal ψ Q hQ ⟨0, h⟩) =
-      qK.mapQ qK d hdQ := by
-    ext u
-    change (Submodule.Quotient.mk
-      (adoSemidirectRepresentation ψ (⟨0, h⟩ : I ⋊⁅ψ⁆ H) u) :
-        adoUEA K I ⧸ qK) = Submodule.Quotient.mk (d u)
-    rw [hrep]
-  change IsNilpotent (qK.mapQ qK
-    (adoSemidirectRepresentation ψ (⟨0, h⟩ : I ⋊⁅ψ⁆ H))
-    (adoSemidirectRepresentation_preserves_ideal ψ Q hQ ⟨0, h⟩))
-  rw [hmap]
-  exact hnil
+  refine adoQuotient_end_isNilpotent _ _
+    (adoSemidirectRepresentation_preserves_ideal ψ Q hQ _) ?_
+  rw [hrep]
+  exact adoUEA_derivation_locallyNilpotent (ψ h).toLinearMap (adoExtendDerivation (ψ h))
+    (adoExtendDerivation_mul (ψ h)) (adoExtendDerivation_ι (ψ h)) hD
 
-private theorem adoNilpotent_exists_coatom
-    {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
-    [LieAlgebra.IsSolvable L] [Nontrivial L] :
-    ∃ (A : LieIdeal K L), IsCoatom A.toSubmodule ∧
-      (LieAlgebra.derivedSeries K L 1 : Submodule K L) ≤ A.toSubmodule ∧
-      ∃ h : L, h ∉ A := by
-  have hder := LieAlgebra.derivedSeries_lt_top_of_solvable K L
-  obtain htop | ⟨A, hA, hAL⟩ :=
-    eq_top_or_exists_le_coatom (LieAlgebra.derivedSeries K L 1).toSubmodule
-  · apply (hder.ne ?_).elim
-    rw [← LieSubmodule.toSubmodule_inj]
-    exact htop
-  lift A to LieIdeal K L
-  · intro x y hy
-    exact hAL (LieSubmodule.lie_mem_lie
-      (LieSubmodule.mem_top x) (LieSubmodule.mem_top y))
-  obtain ⟨h, -, hh⟩ := SetLike.exists_of_lt hA.lt_top
-  exact ⟨A, hA, hAL, h, hh⟩
-
-private theorem adoCoatom_nontrivial
+/-- Let `K` be a commutative ring, `Q` an ideal of the enveloping algebra of a Lie algebra `L`
+over `K`, and `p` a monic polynomial of degree `B + 1` whose value at `ι x` lies in `Q`. Then
+`ι x ^ (B + 1)` lies in `Q` modulo elements of filtration degree at most `B`. -/
+private theorem adoPow_mem_of_aeval_monic_mem
     {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    (A : LieIdeal K L)
-    (hder : (LieAlgebra.derivedSeries K L 1 : Submodule K L) ≤ A.toSubmodule)
-    (hab : ¬ IsLieAbelian L) : Nontrivial A := by
-  have hxy : ∃ x y : L, ⁅x, y⁆ ≠ 0 := by
-    by_contra h
-    apply hab
-    constructor
-    intro x y
-    by_contra hxy
-    exact h ⟨x, y, hxy⟩
-  obtain ⟨x, y, hxy⟩ := hxy
-  let a : A := ⟨⁅x, y⁆, hder (LieSubmodule.lie_mem_lie
-    (LieSubmodule.mem_top x) (LieSubmodule.mem_top y))⟩
-  exact ⟨⟨a, 0, fun ha => hxy (congrArg Subtype.val ha)⟩⟩
-
-private theorem adoAeval_monic_mem_modWords
-    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
-    {d : ℕ} (Q : Ideal (adoUEA K L))
-    (b : Module.Basis (Fin d) K L) (i : Fin d) (p : Polynomial K) (hp : p.Monic)
-    (hrel : Polynomial.aeval (UniversalEnvelopingAlgebra.ι K (b i)) p ∈ Q) :
-    (UniversalEnvelopingAlgebra.ι K (b i)) ^ p.natDegree ∈
-      adoModWords Q b p.natDegree := by
-  let x := UniversalEnvelopingAlgebra.ι K (b i)
-  let n := p.natDegree
-  change x ^ n ∈ adoModWords Q b n
-  let r := ∑ j ∈ Finset.range n,
-    Polynomial.C (p.coeff j) * Polynomial.X ^ j
-  have hlow : Polynomial.aeval x r ∈
-      Submodule.span K (adoWordsLt b n) := by
-    dsimp [r]
-    rw [map_sum]
-    apply Submodule.sum_mem
-    intro j hj
-    rw [map_mul, map_pow, Polynomial.aeval_C, Polynomial.aeval_X]
-    change p.coeff j • x ^ j ∈ Submodule.span K (adoWordsLt b n)
-    apply Submodule.smul_mem
-    apply Submodule.subset_span
-    refine ⟨List.replicate j i, by simpa using (Finset.mem_range.mp hj), ?_⟩
-    simp [x, adoWord]
-  have hpas : p = Polynomial.X ^ n + r := by
-    simpa [n, r] using hp.as_sum
-  have heval : Polynomial.aeval x p =
-      x ^ n + Polynomial.aeval x r := by
-    rw [hpas, map_add, map_pow, Polynomial.aeval_X]
-  have hx : x ^ n = Polynomial.aeval x p - Polynomial.aeval x r := by
-    rw [heval]
-    abel
-  rw [hx]
-  exact Submodule.sub_mem _ (Submodule.mem_sup_left hrel)
-    (Submodule.mem_sup_right hlow)
+    (Q : Ideal (adoUEA K L)) (x : L) (p : Polynomial K) (hp : p.Monic) {B : ℕ}
+    (hB : p.natDegree = B + 1) (hrel : Polynomial.aeval (ι K x) p ∈ Q) :
+    ι K x ^ (B + 1) ∈
+      (Q : Submodule (adoUEA K L) (adoUEA K L)).restrictScalars K ⊔ degreeFiltration K L B := by
+  have hlow : ∑ j ∈ Finset.range (B + 1), p.coeff j • ι K x ^ j ∈ degreeFiltration K L B := by
+    refine Submodule.sum_mem _ fun j hj => Submodule.smul_mem _ _ (Submodule.subset_span
+      ⟨List.replicate j x, ?_, by simp [word]⟩)
+    simpa [Nat.lt_succ_iff] using hj
+  have heval : ι K x ^ (B + 1) = Polynomial.aeval (ι K x) p -
+      ∑ j ∈ Finset.range (B + 1), p.coeff j • ι K x ^ j := by
+    rw [Polynomial.aeval_eq_sum_range, hB, Finset.sum_range_succ, ← hB, hp.coeff_natDegree,
+      one_smul, add_sub_cancel_left]
+  rw [heval]
+  exact Submodule.sub_mem _ (Submodule.mem_sup_left hrel) (Submodule.mem_sup_right hlow)
 
 private theorem adoIdeal_exists_coatom
     {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
@@ -1723,188 +1127,6 @@ private theorem adoIdeal_exists_coatom
       (LieSubmodule.mem_top x) (LieSubmodule.mem_top y)))
   obtain ⟨h, -, hh⟩ := SetLike.exists_of_lt hA.lt_top
   exact ⟨A, hA, hNA, h, hh⟩
-
-private theorem adoNilpotent_representation
-    {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
-    [Module.Finite K L] [LieRing.IsNilpotent L] :
-    ∃ (n : ℕ) (ρ : L →ₗ⁅K⁆ Module.End K (Fin n → K)),
-      Function.Injective ρ ∧ ∀ x, IsNilpotent (ρ x) := by
-  classical
-  by_cases hab : IsLieAbelian L
-  · let _ : IsLieAbelian L := hab
-    apply ado_transport_fin_nilpotent (adoAbelianShear (K := K) (L := L))
-      adoAbelianShear_injective
-    intro x
-    refine ⟨2, ?_⟩
-    rw [pow_two, adoAbelianShear_mul_eq_zero]
-  · have : Nontrivial L := not_subsingleton_iff_nontrivial.mp fun hsub => hab (by
-      let _ : Subsingleton L := hsub
-      infer_instance)
-    obtain ⟨A, hA, hder, h, hh⟩ :=
-      adoNilpotent_exists_coatom (K := K) (L := L)
-    let _ : Nontrivial A := adoCoatom_nontrivial (K := K) A hder hab
-    have hfin : Module.finrank K A < Module.finrank K L := by
-      rw [← finrank_top K L]
-      exact Submodule.finrank_lt_finrank_of_lt hA.lt_top
-    have hAincl : Function.Injective A.incl := fun x y hxy => Subtype.ext hxy
-    let _ : LieRing.IsNilpotent A := hAincl.lieAlgebra_isNilpotent
-    obtain ⟨n, ρ₀, hρ₀, hnil₀⟩ :=
-      adoNilpotent_representation (K := K) (L := A)
-    let V := Fin n → K
-    let _ : LieRingModule A V := LieRingModule.compLieHom V ρ₀
-    let _ : LieModule K A V := LieModule.compLieHom V ρ₀
-    have hVnil : LieModule.IsNilpotent A V := by
-      rw [LieModule.isNilpotent_iff_forall' (R := K)]
-      intro a
-      change IsNilpotent (ρ₀ a)
-      exact hnil₀ a
-    obtain ⟨k, hk⟩ := (LieModule.isNilpotent_iff K A V).mp hVnil
-    let S : Set (adoUEA K A) := Set.range (UniversalEnvelopingAlgebra.ι K)
-    let T : Ideal (adoUEA K A) := (TwoSidedIdeal.span S).asIdeal
-    let Q : Ideal (adoUEA K A) := T ^ k
-    have hgen (a : A) : UniversalEnvelopingAlgebra.ι K a ∈ T := by
-      exact TwoSidedIdeal.mem_asIdeal.mpr
-        (TwoSidedIdeal.subset_span ⟨a, rfl⟩)
-    have hS : ∀ s ∈ S, ∀ j v, v ∈ (⊤ : LieIdeal K A).lcs V j →
-        UniversalEnvelopingAlgebra.lift K (LieModule.toEnd K A V) s v ∈
-          (⊤ : LieIdeal K A).lcs V (j + 1) := by
-      rintro _ ⟨a, rfl⟩ j v hv
-      rw [UniversalEnvelopingAlgebra.lift_ι_apply]
-      change ⁅a, v⁆ ∈ (⊤ : LieIdeal K A).lcs V (j + 1)
-      rw [LieIdeal.lcs_succ]
-      exact LieSubmodule.lie_mem_lie (LieSubmodule.mem_top a) hv
-    have hk' : (⊤ : LieIdeal K A).lcs V k = ⊥ := by
-      rw [LieIdeal.lcs_top]
-      exact hk
-    have hQker :
-        (Q : Submodule (adoUEA K A) (adoUEA K A)).restrictScalars K ≤
-          LinearMap.ker (UniversalEnvelopingAlgebra.lift K ρ₀).toLinearMap := by
-      have htoEnd : LieModule.toEnd K A V = ρ₀ := by rfl
-      simpa only [Q, T, S, htoEnd] using
-        (adoIdealPower_le_ker_lift (I := (⊤ : LieIdeal K A)) S hS k hk')
-    let H : LieSubalgebra K L := adoLineSubalgebra (K := K) h
-    have hc : IsCompl A.toSubmodule H.toSubmodule := by
-      change IsCompl A.toSubmodule (K ∙ h)
-      exact Submodule.isCompl_span_singleton_of_isCoatom_of_notMem hA hh
-    let ψ : H →ₗ⁅K⁆ LieDerivation K A A := (adoIdealAd A).comp H.incl
-    have hT (z : H) : ∀ u, adoExtendDerivation (ψ z) u ∈ T := by
-      apply adoUEA_derivation_mem_ideal (adoExtendDerivation (ψ z))
-        (adoExtendDerivation_mul (ψ z)) T
-      intro a
-      rw [adoExtendDerivation_ι]
-      exact hgen ((ψ z) a)
-    have hQ : ∀ z u, u ∈ Q → adoExtendDerivation (ψ z) u ∈ Q := by
-      intro z u hu
-      change adoExtendDerivation (ψ z) u ∈ T ^ k
-      exact adoUEA_derivation_preserves_idealPower
-        (adoExtendDerivation (ψ z)) (adoExtendDerivation_mul (ψ z))
-        T (hT z) k hu
-    let b := Module.finBasis K A
-    let _ : NeZero (Module.finrank K A) := NeZero.of_pos Module.finrank_pos
-    have hpow (i : Fin (Module.finrank K A)) :
-        (UniversalEnvelopingAlgebra.ι K (b i)) ^ k ∈ adoModWords Q b k := by
-      apply Submodule.mem_sup_left
-      change (UniversalEnvelopingAlgebra.ι K (b i)) ^ k ∈ T ^ k
-      exact Ideal.pow_mem_pow (hgen (b i)) k
-    let qK := (Q : Submodule (adoUEA K A) (adoUEA K A)).restrictScalars K
-    let _ : Module.Finite K (adoUEA K A ⧸ qK) :=
-      adoQuotient_finite_of_power_relations Q b hpow
-    let ρQ : (A ⋊⁅ψ⁆ H) →ₗ⁅K⁆ Module.End K (adoUEA K A ⧸ qK) :=
-      adoQuotientRepresentation (adoSemidirectRepresentation ψ) qK
-        (adoSemidirectRepresentation_preserves_ideal ψ Q hQ)
-    let e : (A ⋊⁅ψ⁆ H) ≃ₗ⁅K⁆ L := adoSemidirectEquivOfIsCompl A H hc
-    let ρL : L →ₗ⁅K⁆ Module.End K (adoUEA K A ⧸ qK) := ρQ.comp e.symm
-    let hH : H := ⟨h, Submodule.mem_span_singleton_self h⟩
-    have heA (a : A) : e.symm a.1 = (⟨a, 0⟩ : A ⋊⁅ψ⁆ H) := by
-      apply e.toLinearEquiv.injective
-      calc
-        e.toLinearEquiv (e.symm.toLinearEquiv a.1) = a.1 :=
-          e.apply_symm_apply a.1
-        _ = e.toLinearEquiv (⟨a, 0⟩ : A ⋊⁅ψ⁆ H) := by
-          change a.1 = a.1 + 0
-          simp
-    have heh : e.symm h = (⟨0, hH⟩ : A ⋊⁅ψ⁆ H) := by
-      apply e.toLinearEquiv.injective
-      calc
-        e.toLinearEquiv (e.symm.toLinearEquiv h) = h :=
-          e.apply_symm_apply h
-        _ = e.toLinearEquiv (⟨0, hH⟩ : A ⋊⁅ψ⁆ H) := by
-          change h = 0 + h
-          simp
-    let _ : LieRingModule L (adoUEA K A ⧸ qK) :=
-      LieRingModule.compLieHom (adoUEA K A ⧸ qK) ρL
-    let _ : LieModule K L (adoUEA K A ⧸ qK) :=
-      LieModule.compLieHom (adoUEA K A ⧸ qK) ρL
-    have hAnil : LieModule.IsNilpotent A (adoUEA K A ⧸ qK) := by
-      rw [LieModule.isNilpotent_iff_forall' (R := K)]
-      intro a
-      change IsNilpotent (ρL a.1)
-      have haQ := adoSemidirectQuotient_left_isNilpotent ψ Q hQ a k
-        (show (UniversalEnvelopingAlgebra.ι K a) ^ k ∈ Q from
-          Ideal.pow_mem_pow (hgen a) k)
-      change IsNilpotent (ρQ (e.symm a.1))
-      rw [heA]
-      exact haQ
-    have had : IsNilpotent (LieModule.toEnd K L L h) :=
-      (LieModule.isNilpotent_iff_forall' (R := K)).mp
-        (inferInstanceAs (LieRing.IsNilpotent L)) h
-    have hD : IsNilpotent (ψ hH).toLinearMap := by
-      change IsNilpotent (LieModule.toEnd K L A h)
-      exact Module.End.isNilpotent.restrict (fun _ ha => A.lie_mem ha) had
-    have hhnil : IsNilpotent (LieModule.toEnd K L (adoUEA K A ⧸ qK) h) := by
-      change IsNilpotent (ρL h)
-      have hhQ := adoSemidirectQuotient_right_isNilpotent ψ Q hQ hH hD
-      change IsNilpotent (ρQ (e.symm h))
-      rw [heh]
-      exact hhQ
-    have hLnil : LieModule.IsNilpotent L (adoUEA K A ⧸ qK) :=
-      adoNilpotent_of_codim_one_extension A h
-        (adoCoatom_decomp A hA h hh) hAnil hhnil
-    let _ : IsLieAbelian H := adoLine_isLieAbelian h
-    let σQ : (A ⋊⁅ψ⁆ H) →ₗ⁅K⁆ Module.End K (H × K) :=
-      (adoAbelianShear (K := K) (L := H)).comp
-        (LieAlgebra.SemiDirectSum.projr ψ)
-    let σL : L →ₗ⁅K⁆ Module.End K (H × K) := σQ.comp e.symm
-    let ρ := adoDirectSum ρL σL
-    have hρ : Function.Injective ρ := by
-      intro x y hxy
-      have hzero : ρ (x - y) = 0 := by rw [map_sub, hxy, sub_self]
-      obtain ⟨hleft, hright⟩ :=
-        (adoDirectSum_eq_zero_iff ρL σL (x - y)).mp hzero
-      let z := e.symm (x - y)
-      have hzright : z.right = 0 := by
-        apply adoAbelianShear_injective (K := K) (L := H)
-        simpa [σL, σQ, z] using hright
-      have hzleft : z.left = 0 := by
-        apply adoSemidirectQuotient_faithful_left ψ ρ₀ hρ₀ Q hQker hQ
-        change ρQ ⟨z.left, 0⟩ = 0
-        have hz : z = (⟨z.left, 0⟩ : A ⋊⁅ψ⁆ H) := by
-          ext <;> simp [hzright]
-        change ρQ (e.symm (x - y)) = 0 at hleft
-        change ρQ z = 0 at hleft
-        rw [hz] at hleft
-        exact hleft
-      have hz : z = 0 := by ext <;> simp [hzleft, hzright]
-      apply sub_eq_zero.mp
-      have hez : e z = x - y := by
-        dsimp [z]
-        exact e.apply_symm_apply (x - y)
-      calc
-        x - y = e z := hez.symm
-        _ = 0 := by rw [hz, map_zero]
-    have hρnil : ∀ x, IsNilpotent (ρ x) := by
-      intro x
-      apply adoDirectSum_isNilpotent ρL σL
-      · change IsNilpotent (LieModule.toEnd K L (adoUEA K A ⧸ qK) x)
-        exact (LieModule.isNilpotent_iff_forall' (R := K)).mp hLnil x
-      · refine ⟨2, ?_⟩
-        rw [pow_two]
-        change adoAbelianShear (K := K) (e.symm x).right *
-          adoAbelianShear (K := K) (e.symm x).right = 0
-        exact adoAbelianShear_mul_eq_zero _ _
-    exact ado_transport_fin_nilpotent ρ hρ hρnil
-termination_by Module.finrank K L
-decreasing_by exact hfin
 
 /-- Let `I` be a finite-dimensional Lie algebra over a field `K` acting on $K^n$, with every
 element of a Lie ideal `N` acting nilpotently. Then there is a two-sided ideal `J` of the
@@ -1966,156 +1188,165 @@ private theorem adoUEA_exists_finite_quotient
   let B := k * (Module.finrank K V + 1)
   have hp (i : Fin (Module.finrank K I)) : (p i).Monic :=
     Polynomial.monic_X.mul (LinearMap.charpoly_monic (ρ₀ (b i)))
-  have hdegree (i : Fin (Module.finrank K I)) : (p i ^ k).natDegree = B := by
-    rw [(hp i).natDegree_pow]
+  have hdegree (i : Fin (Module.finrank K I)) : (Polynomial.X * p i ^ k).natDegree = B + 1 := by
+    rw [Polynomial.natDegree_X_mul ((hp i).pow k).ne_zero, (hp i).natDegree_pow]
     simp [p, B, V, LinearMap.charpoly_natDegree,
       (LinearMap.charpoly_monic (ρ₀ (b i))).ne_zero]
-  have hpow (i : Fin (Module.finrank K I)) :
-      (UniversalEnvelopingAlgebra.ι K (b i)) ^ B ∈ adoModWords Q b B := by
-    have hrelpow : Polynomial.aeval
-        (UniversalEnvelopingAlgebra.ι K (b i)) (p i ^ k) ∈ Q := by
-      rw [map_pow]
-      exact Ideal.pow_mem_pow (hgenRel i) k
-    have hm := adoAeval_monic_mem_modWords Q b i (p i ^ k)
-      ((hp i).pow k) hrelpow
-    rwa [hdegree i] at hm
+  have hpow (i : Fin (Module.finrank K I)) := adoPow_mem_of_aeval_monic_mem Q (b i)
+    (Polynomial.X * p i ^ k) (Polynomial.monic_X.mul ((hp i).pow k)) (hdegree i) (by
+      rw [map_mul, map_pow]
+      exact Q.mul_mem_left _ (Ideal.pow_mem_pow (hgenRel i) k))
   exact adoQuotient_finite_of_power_relations Q b hpow
 
+/-- Let `L` be a finite-dimensional Lie algebra over a field `K`, let the ideal `A` and the
+subalgebra `H` be complementary subspaces, and let `N` be an ideal containing `⁅h, a⁆` for all
+`h` in `H` and `a` in `A`. Let `ρ₀` be a representation of `A` on `K^n` with zero kernel in which
+the elements of `A` lying in `N` act nilpotently. Then `L` has a representation `ρ` on some `K^m`
+that kills no nonzero element of `A`, in which the elements of `A` lying in `N` act nilpotently,
+and in which each `h` in `H` with nilpotent adjoint action on `L` acts nilpotently. -/
+private theorem adoComplement_representation
+    {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L] [Module.Finite K L]
+    (A N : LieIdeal K L) (H : LieSubalgebra K L) (hc : IsCompl A.toSubmodule H.toSubmodule)
+    (hN : ∀ h ∈ H, ∀ a ∈ A, ⁅h, a⁆ ∈ N) {n : ℕ}
+    (ρ₀ : A →ₗ⁅K⁆ Module.End K (Fin n → K)) (hρ₀ : ∀ a, ρ₀ a = 0 → a = 0)
+    (hnil₀ : ∀ a : A, a.1 ∈ N → IsNilpotent (ρ₀ a)) :
+    ∃ (m : ℕ) (ρ : L →ₗ⁅K⁆ Module.End K (Fin m → K)),
+      (∀ a ∈ A, ρ a = 0 → a = 0) ∧ (∀ a ∈ A, a ∈ N → IsNilpotent (ρ a)) ∧
+        ∀ h ∈ H, IsNilpotent (LieModule.toEnd K L L h) → IsNilpotent (ρ h) := by
+  obtain ⟨J, k, hgenN, hQker, hfinite⟩ :=
+    adoUEA_exists_finite_quotient (N.comap A.incl) ρ₀ (fun x => hnil₀ x.1 x.2)
+  let T := J.asIdeal
+  let Q : Ideal (adoUEA K A) := T ^ k
+  let ψ : H →ₗ⁅K⁆ LieDerivation K A A := (adoIdealAd A).comp H.incl
+  have hT (z : H) : ∀ u, adoExtendDerivation (ψ z) u ∈ T := by
+    apply adoUEA_derivation_mem_ideal (adoExtendDerivation (ψ z))
+      (adoExtendDerivation_mul (ψ z)) T
+    intro a
+    rw [adoExtendDerivation_ι]
+    exact hgenN ⟨ψ z a, hN z.1 z.2 a.1 a.2⟩
+  have hQ : ∀ z u, u ∈ Q → adoExtendDerivation (ψ z) u ∈ Q := fun z u hu =>
+    adoUEA_derivation_preserves_idealPower
+      (adoExtendDerivation (ψ z)) (adoExtendDerivation_mul (ψ z)) T (hT z) k hu
+  let qK := (Q : Submodule (adoUEA K A) (adoUEA K A)).restrictScalars K
+  let ρQ : (A ⋊⁅ψ⁆ H) →ₗ⁅K⁆ Module.End K (adoUEA K A ⧸ qK) :=
+    adoQuotientRepresentation (adoSemidirectRepresentation ψ) qK
+      (adoSemidirectRepresentation_preserves_ideal ψ Q hQ)
+  let e : (A ⋊⁅ψ⁆ H) ≃ₗ⁅K⁆ L := adoSemidirectEquivOfIsCompl A H hc
+  have heA (a : A) : e.symm a.1 = ⟨a, 0⟩ :=
+    e.toLinearEquiv.symm_apply_eq.mpr (add_zero a.1).symm
+  have heH (h : H) : e.symm h.1 = ⟨0, h⟩ :=
+    e.toLinearEquiv.symm_apply_eq.mpr (zero_add h.1).symm
+  obtain ⟨m, ρ, hker, hnil⟩ := ado_transport_fin (ρQ.comp e.symm.toLieHom)
+  refine ⟨m, ρ, fun a ha h => ?_, fun a ha haN => hnil a ?_, fun h hh had => hnil h ?_⟩
+  · have h' : ρQ (e.symm a) = 0 := hker a h
+    rw [heA ⟨a, ha⟩] at h'
+    exact congrArg Subtype.val
+      (adoSemidirectQuotient_faithful_left ψ ρ₀ hρ₀ Q hQker hQ ⟨a, ha⟩ h')
+  · change IsNilpotent (ρQ (e.symm a))
+    rw [heA ⟨a, ha⟩]
+    exact adoSemidirectQuotient_left_isNilpotent ψ Q hQ _ k
+      (Ideal.pow_mem_pow (hgenN ⟨⟨a, ha⟩, haN⟩) k)
+  · change IsNilpotent (ρQ (e.symm h))
+    rw [heH ⟨h, hh⟩]
+    exact adoSemidirectQuotient_right_isNilpotent ψ Q hQ ⟨h, hh⟩
+      (Module.End.isNilpotent.restrict (fun _ ha => A.lie_mem ha) had)
+
+/-- Let `L` be a finite-dimensional Lie algebra over a field `K`, let `N ≤ A` be ideals with
+`N` containing the first derived ideal of `L` and `A` of codimension one, and let `h` be an
+element outside `A`. Let `ρ₀` be a representation of `A` on `K^n` with zero kernel in which the
+elements of `A` lying in `N` act nilpotently. Then `L` has a representation on some `K^m` with
+zero kernel in which every element of `N` acts nilpotently, and in which `h` acts nilpotently
+if its adjoint action on `L` is nilpotent. -/
+private theorem adoCoatom_representation
+    {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L] [Module.Finite K L]
+    (A N : LieIdeal K L) (hA : IsCoatom A.toSubmodule) (hNA : N ≤ A)
+    (hderived : (LieAlgebra.derivedSeries K L 1 : Submodule K L) ≤ N.toSubmodule)
+    {h : L} (hh : h ∉ A) {n : ℕ}
+    (ρ₀ : A →ₗ⁅K⁆ Module.End K (Fin n → K)) (hρ₀ : ∀ a, ρ₀ a = 0 → a = 0)
+    (hnil₀ : ∀ a : A, a.1 ∈ N → IsNilpotent (ρ₀ a)) :
+    ∃ (m : ℕ) (ρ : L →ₗ⁅K⁆ Module.End K (Fin m → K)),
+      (∀ x, ρ x = 0 → x = 0) ∧ (∀ x ∈ N, IsNilpotent (ρ x)) ∧
+        (IsNilpotent (LieModule.toEnd K L L h) → IsNilpotent (ρ h)) := by
+  have hbracket (x y : L) : ⁅x, y⁆ ∈ N :=
+    hderived (LieSubmodule.lie_mem_lie (LieSubmodule.mem_top x) (LieSubmodule.mem_top y))
+  obtain ⟨m, ρL, hρL, hnilA, hnilH⟩ := adoComplement_representation A N
+    (adoLineSubalgebra (K := K) h) (Submodule.isCompl_span_singleton_of_isCoatom_of_notMem hA hh)
+    (fun x _ y _ => hbracket x y) ρ₀ hρ₀ hnil₀
+  let _ : IsLieAbelian (L ⧸ A) := by
+    constructor
+    intro x y
+    obtain ⟨x, rfl⟩ := A.surjective_mkQ x
+    obtain ⟨y, rfl⟩ := A.surjective_mkQ y
+    rw [← LieHom.map_lie, LieIdeal.mkQ_eq_zero]
+    exact hNA (hbracket x y)
+  let σ : L →ₗ⁅K⁆ Module.End K ((L ⧸ A) × K) := (adoAbelianShear (K := K)).comp A.mkQ
+  obtain ⟨m', ρ, hker, hnil⟩ := ado_transport_fin (adoDirectSum ρL σ)
+  refine ⟨m', ρ, fun x hx => ?_, fun x hx => hnil x ?_, fun had => hnil h ?_⟩
+  · obtain ⟨hx₁, hx₂⟩ := (adoDirectSum_eq_zero_iff ρL σ x).mp (hker x hx)
+    exact hρL x (A.mkQ_eq_zero.mp
+      (adoAbelianShear_injective (hx₂.trans (map_zero adoAbelianShear).symm))) hx₁
+  · exact adoDirectSum_isNilpotent ρL σ (hnilA x (hNA hx) hx) (adoAbelianShear_isNilpotent _)
+  · exact adoDirectSum_isNilpotent ρL σ (hnilH h (Submodule.mem_span_singleton_self h) had)
+      (adoAbelianShear_isNilpotent _)
+
+/-- Every finite-dimensional nilpotent Lie algebra over a field `K` has a representation on some
+`K^n` with zero kernel in which every element acts nilpotently. -/
+private theorem adoNilpotent_representation
+    {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
+    [Module.Finite K L] [LieRing.IsNilpotent L] :
+    ∃ (n : ℕ) (ρ : L →ₗ⁅K⁆ Module.End K (Fin n → K)),
+      (∀ x, ρ x = 0 → x = 0) ∧ ∀ x, IsNilpotent (ρ x) := by
+  rcases subsingleton_or_nontrivial L with _ | _
+  · exact ⟨0, 0, fun x _ => Subsingleton.elim x 0, fun _ => IsNilpotent.zero⟩
+  obtain ⟨A, hA, hder, h, hh⟩ := adoIdeal_exists_coatom (LieAlgebra.derivedSeries K L 1) le_rfl
+    (LieAlgebra.derivedSeries_lt_top_of_solvable K L).ne
+  have hfin : Module.finrank K A < Module.finrank K L := by
+    rw [← finrank_top K L]
+    exact Submodule.finrank_lt_finrank_of_lt hA.lt_top
+  let _ : LieRing.IsNilpotent A :=
+    Function.Injective.lieAlgebra_isNilpotent (f := A.incl) Subtype.val_injective
+  obtain ⟨n, ρ₀, hρ₀, hnil₀⟩ := adoNilpotent_representation (K := K) (L := A)
+  obtain ⟨m, ρ, hρ, hnilA, hnilh⟩ :=
+    adoCoatom_representation A A hA le_rfl hder hh ρ₀ hρ₀ (fun a _ => hnil₀ a)
+  let _ : LieRingModule L (Fin m → K) := LieRingModule.compLieHom (Fin m → K) ρ
+  let _ : LieModule K L (Fin m → K) := LieModule.compLieHom (Fin m → K) ρ
+  have hAnil : LieModule.IsNilpotent A (Fin m → K) := by
+    rw [LieModule.isNilpotent_iff_forall' (R := K)]
+    exact fun a => hnilA a.1 a.2
+  have had : IsNilpotent (LieModule.toEnd K L L h) :=
+    (LieModule.isNilpotent_iff_forall' (R := K)).mp
+      (inferInstanceAs (LieRing.IsNilpotent L)) h
+  exact ⟨m, ρ, hρ, (LieModule.isNilpotent_iff_forall' (R := K)).mp
+    (adoNilpotent_of_codim_one_extension A h (adoCoatom_decomp A hA h hh) hAnil (hnilh had))⟩
+termination_by Module.finrank K L
+decreasing_by exact hfin
+
+/-- Let `N` be an ideal of a finite-dimensional Lie algebra `L` over a field `K` that is nilpotent
+as a Lie algebra and contains the first derived ideal of `L`. Then `L` has a representation on
+some `K^n` with zero kernel in which every element of `N` acts nilpotently. -/
 private theorem adoSolvable_representation
     {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
     [Module.Finite K L]
     (N : LieIdeal K L) [LieRing.IsNilpotent N]
     (hderived : (LieAlgebra.derivedSeries K L 1 : Submodule K L) ≤ N.toSubmodule) :
     ∃ (n : ℕ) (ρ : L →ₗ⁅K⁆ Module.End K (Fin n → K)),
-      Function.Injective ρ ∧ ∀ x : N, IsNilpotent (ρ x.1) := by
-  classical
-  by_cases hab : IsLieAbelian L
-  · let _ : IsLieAbelian L := hab
-    obtain ⟨n, ρ, hρ, hnil⟩ :=
-      ado_transport_fin_nilpotent (adoAbelianShear (K := K) (L := L))
-        adoAbelianShear_injective (fun x => ⟨2, by
-          rw [pow_two, adoAbelianShear_mul_eq_zero]⟩)
-    exact ⟨n, ρ, hρ, fun x => hnil x.1⟩
-  · by_cases hN : N = ⊤
-    · have hsurj : Function.Surjective N.incl := by
-        intro x
-        refine ⟨⟨x, ?_⟩, rfl⟩
-        rw [hN]
-        exact LieSubmodule.mem_top x
-      let _ : LieRing.IsNilpotent L := hsurj.lieAlgebra_isNilpotent
-      obtain ⟨n, ρ, hρ, hnil⟩ := adoNilpotent_representation (K := K) (L := L)
-      exact ⟨n, ρ, hρ, fun x => hnil x.1⟩
-    · obtain ⟨A, hA, hNA, h, hh⟩ :=
-        adoIdeal_exists_coatom N hderived hN
-      have hfin : Module.finrank K A < Module.finrank K L := by
-        rw [← finrank_top K L]
-        exact Submodule.finrank_lt_finrank_of_lt hA.lt_top
-      let NA : LieIdeal K A := N.comap A.incl
-      let fNA : NA →ₗ⁅K⁆ N :=
-        { toLinearMap :=
-            { toFun := fun x => ⟨x.1.1, x.2⟩
-              map_add' := by intros; rfl
-              map_smul' := by intros; rfl }
-          map_lie' := by intros; rfl }
-      have hfNA : Function.Injective fNA := by
-        intro x y hxy
-        exact Subtype.ext (Subtype.ext
-          (congrArg (fun z : N => (z.1 : L)) hxy))
-      let _ : LieRing.IsNilpotent NA := hfNA.lieAlgebra_isNilpotent
-      have hderivedA :
-          (LieAlgebra.derivedSeries K A 1 : Submodule K A) ≤ NA.toSubmodule := by
-        intro x hx
-        change x.1 ∈ N
-        apply hderived
-        apply LieIdeal.derivedSeries_map_le (f := A.incl) 1
-        exact LieIdeal.mem_map hx
-      obtain ⟨n, ρ₀, hρ₀, hnil₀⟩ :=
-        adoSolvable_representation NA hderivedA
-      obtain ⟨J, k, hgenN, hQker, hfinite⟩ := adoUEA_exists_finite_quotient NA ρ₀ hnil₀
-      let T := J.asIdeal
-      let Q : Ideal (adoUEA K A) := T ^ k
-      let H : LieSubalgebra K L := adoLineSubalgebra (K := K) h
-      have hc : IsCompl A.toSubmodule H.toSubmodule := by
-        change IsCompl A.toSubmodule (K ∙ h)
-        exact Submodule.isCompl_span_singleton_of_isCoatom_of_notMem hA hh
-      let ψ : H →ₗ⁅K⁆ LieDerivation K A A := (adoIdealAd A).comp H.incl
-      have hT (z : H) : ∀ u, adoExtendDerivation (ψ z) u ∈ T := by
-        apply adoUEA_derivation_mem_ideal (adoExtendDerivation (ψ z))
-          (adoExtendDerivation_mul (ψ z)) T
-        intro a
-        rw [adoExtendDerivation_ι]
-        have hza : (ψ z a).1 ∈ N := by
-          apply hderived
-          exact LieSubmodule.lie_mem_lie
-            (LieSubmodule.mem_top z.1) (LieSubmodule.mem_top a.1)
-        exact hgenN ⟨ψ z a, hza⟩
-      have hQ : ∀ z u, u ∈ Q → adoExtendDerivation (ψ z) u ∈ Q := by
-        intro z u hu
-        change adoExtendDerivation (ψ z) u ∈ T ^ k
-        exact adoUEA_derivation_preserves_idealPower
-          (adoExtendDerivation (ψ z)) (adoExtendDerivation_mul (ψ z))
-          T (hT z) k hu
-      let qK := (Q : Submodule (adoUEA K A) (adoUEA K A)).restrictScalars K
-      let ρQ : (A ⋊⁅ψ⁆ H) →ₗ⁅K⁆ Module.End K (adoUEA K A ⧸ qK) :=
-        adoQuotientRepresentation (adoSemidirectRepresentation ψ) qK
-          (adoSemidirectRepresentation_preserves_ideal ψ Q hQ)
-      let e : (A ⋊⁅ψ⁆ H) ≃ₗ⁅K⁆ L := adoSemidirectEquivOfIsCompl A H hc
-      let ρL : L →ₗ⁅K⁆ Module.End K (adoUEA K A ⧸ qK) := ρQ.comp e.symm
-      let _ : IsLieAbelian H := adoLine_isLieAbelian h
-      let σQ : (A ⋊⁅ψ⁆ H) →ₗ⁅K⁆ Module.End K (H × K) :=
-        (adoAbelianShear (K := K) (L := H)).comp
-          (LieAlgebra.SemiDirectSum.projr ψ)
-      let σL : L →ₗ⁅K⁆ Module.End K (H × K) := σQ.comp e.symm
-      let ρ := adoDirectSum ρL σL
-      have hρ : Function.Injective ρ := by
-        intro x y hxy
-        have hzero : ρ (x - y) = 0 := by rw [map_sub, hxy, sub_self]
-        obtain ⟨hleft, hright⟩ :=
-          (adoDirectSum_eq_zero_iff ρL σL (x - y)).mp hzero
-        let z := e.symm (x - y)
-        have hzright : z.right = 0 := by
-          apply adoAbelianShear_injective (K := K) (L := H)
-          simpa [σL, σQ, z] using hright
-        have hzleft : z.left = 0 := by
-          apply adoSemidirectQuotient_faithful_left ψ ρ₀ hρ₀ Q hQker hQ
-          change ρQ ⟨z.left, 0⟩ = 0
-          have hz : z = (⟨z.left, 0⟩ : A ⋊⁅ψ⁆ H) := by
-            ext <;> simp [hzright]
-          change ρQ (e.symm (x - y)) = 0 at hleft
-          change ρQ z = 0 at hleft
-          rw [hz] at hleft
-          exact hleft
-        have hz : z = 0 := by ext <;> simp [hzleft, hzright]
-        apply sub_eq_zero.mp
-        have hez : e z = x - y := by
-          dsimp [z]
-          exact e.apply_symm_apply (x - y)
-        calc
-          x - y = e z := hez.symm
-          _ = 0 := by rw [hz, map_zero]
-      have hρnil : ∀ x : N, IsNilpotent (ρ x.1) := by
-        intro x
-        let a : A := ⟨x.1, hNA x.2⟩
-        let xA : NA := ⟨a, x.2⟩
-        have hea : e.symm x.1 = (⟨a, 0⟩ : A ⋊⁅ψ⁆ H) := by
-          apply e.toLinearEquiv.injective
-          calc
-            e.toLinearEquiv (e.symm.toLinearEquiv x.1) = x.1 :=
-              e.apply_symm_apply x.1
-            _ = e.toLinearEquiv (⟨a, 0⟩ : A ⋊⁅ψ⁆ H) := by
-              change x.1 = a.1 + 0
-              simp [a]
-        apply adoDirectSum_isNilpotent ρL σL
-        · change IsNilpotent (ρQ (e.symm x.1))
-          rw [hea]
-          apply adoSemidirectQuotient_left_isNilpotent ψ Q hQ a k
-          exact Ideal.pow_mem_pow (hgenN xA) k
-        · refine ⟨2, ?_⟩
-          rw [pow_two]
-          change adoAbelianShear (K := K) (e.symm x.1).right *
-            adoAbelianShear (K := K) (e.symm x.1).right = 0
-          exact adoAbelianShear_mul_eq_zero _ _
-      exact ado_transport_fin_nilpotent_on N ρ hρ hρnil
+      (∀ x, ρ x = 0 → x = 0) ∧ ∀ x ∈ N, IsNilpotent (ρ x) := by
+  by_cases hN : N = ⊤
+  · have hsurj : Function.Surjective N.incl := fun x => ⟨⟨x, hN ▸ LieSubmodule.mem_top x⟩, rfl⟩
+    let _ : LieRing.IsNilpotent L := hsurj.lieAlgebra_isNilpotent
+    obtain ⟨n, ρ, hρ, hnil⟩ := adoNilpotent_representation (K := K) (L := L)
+    exact ⟨n, ρ, hρ, fun x _ => hnil x⟩
+  obtain ⟨A, hA, hNA, h, hh⟩ := adoIdeal_exists_coatom N hderived hN
+  have hfin : Module.finrank K A < Module.finrank K L := by
+    rw [← finrank_top K L]
+    exact Submodule.finrank_lt_finrank_of_lt hA.lt_top
+  let _ : LieRing.IsNilpotent (N.comap A.incl) := adoComap_isNilpotent A N
+  have hderivedA : (LieAlgebra.derivedSeries K A 1 : Submodule K A) ≤
+      (N.comap A.incl).toSubmodule := fun x hx =>
+    hderived (LieIdeal.derivedSeries_map_le (f := A.incl) 1 (LieIdeal.mem_map hx))
+  obtain ⟨n, ρ₀, hρ₀, hnil₀⟩ := adoSolvable_representation (N.comap A.incl) hderivedA
+  obtain ⟨m, ρ, hρ, hnil, -⟩ := adoCoatom_representation A N hA hNA hderived hh ρ₀ hρ₀ hnil₀
+  exact ⟨m, ρ, hρ, hnil⟩
 termination_by Module.finrank K L
 decreasing_by exact hfin
 
@@ -2123,28 +1354,13 @@ decreasing_by exact hfin
 private theorem ado_of_charZero
     {K L : Type*} [Field K] [CharZero K] [LieRing L] [LieAlgebra K L]
     [Module.Finite K L] :
-    ∃ (n : ℕ) (ρ : L →ₗ⁅K⁆ Module.End K (Fin n → K)),
-      Function.Injective ρ := by
-  classical
+    ∃ (n : ℕ) (ρ : L →ₗ⁅K⁆ Module.End K (Fin n → K)), ∀ x, ρ x = 0 → x = 0 := by
   let R : LieIdeal K L := LieAlgebra.radical K L
-  let J : LieIdeal K L := adoCommutatorIdeal R
-  let _ : LieRing.IsNilpotent J := adoCommutator_isNilpotent R
-  let N : LieIdeal K L := J + LieAlgebra.center K L
-  let _ : LieRing.IsNilpotent N := adoAdd_center_isNilpotent J
-  let NR : LieIdeal K R := N.comap R.incl
-  let fNR : NR →ₗ⁅K⁆ N :=
-    { toLinearMap :=
-        { toFun := fun x => ⟨x.1.1, x.2⟩
-          map_add' := by intros; rfl
-          map_smul' := by intros; rfl }
-      map_lie' := by intros; rfl }
-  have hfNR : Function.Injective fNR := by
-    intro x y hxy
-    exact Subtype.ext (Subtype.ext
-      (congrArg (fun z : N => (z.1 : L)) hxy))
-  let _ : LieRing.IsNilpotent NR := hfNR.lieAlgebra_isNilpotent
-  have hderivedR :
-      (LieAlgebra.derivedSeries K R 1 : Submodule K R) ≤ NR.toSubmodule := by
+  let N : LieIdeal K L := adoCommutatorIdeal R + LieAlgebra.center K L
+  let _ : LieRing.IsNilpotent N := adoCommutator_add_center_isNilpotent R
+  let _ : LieRing.IsNilpotent (N.comap R.incl) := adoComap_isNilpotent R N
+  have hderivedR : (LieAlgebra.derivedSeries K R 1 : Submodule K R) ≤
+      (N.comap R.incl).toSubmodule := by
     intro x hx
     change x.1 ∈ N
     have hxmap : R.incl x ∈ (LieAlgebra.derivedSeries K R 1).map R.incl :=
@@ -2153,11 +1369,7 @@ private theorem ado_of_charZero
       LieAlgebra.derivedSeriesOfIdeal_succ,
       LieAlgebra.derivedSeriesOfIdeal_zero] at hxmap
     exact Submodule.mem_sup_left (LieSubmodule.mono_lie le_top le_rfl hxmap)
-  obtain ⟨m, ρ₀, hρ₀, hnil₀⟩ :=
-    adoSolvable_representation NR hderivedR
-  obtain ⟨J', k, hgenN, hQker, hfinite⟩ := adoUEA_exists_finite_quotient NR ρ₀ hnil₀
-  let T := J'.asIdeal
-  let Q : Ideal (adoUEA K R) := T ^ k
+  obtain ⟨m, ρ₀, hρ₀, hnil₀⟩ := adoSolvable_representation (N.comap R.incl) hderivedR
   obtain ⟨C, -, hsum, hinter⟩ :=
     MathlibExt.Algebra.Lie.LandmarkWanted.levi_decomposition (K := K) (L := L)
   have hc : IsCompl R.toSubmodule C.toSubmodule := by
@@ -2168,47 +1380,11 @@ private theorem ado_of_charZero
       change (LieAlgebra.radical K L).toSubmodule ⊔ C.toSubmodule = ⊤
       simpa only [Submodule.add_eq_sup,
         LieIdeal.toLieSubalgebra_toSubmodule] using hsum
-  let ψ : C →ₗ⁅K⁆ LieDerivation K R R := (adoIdealAd R).comp C.incl
-  have hT (z : C) : ∀ u, adoExtendDerivation (ψ z) u ∈ T := by
-    apply adoUEA_derivation_mem_ideal (adoExtendDerivation (ψ z))
-      (adoExtendDerivation_mul (ψ z)) T
-    intro a
-    rw [adoExtendDerivation_ι]
-    have hza : (ψ z a).1 ∈ N := by
-      apply Submodule.mem_sup_left
-      exact LieSubmodule.lie_mem_lie (LieSubmodule.mem_top z.1) a.2
-    exact hgenN ⟨ψ z a, hza⟩
-  have hQ : ∀ z u, u ∈ Q → adoExtendDerivation (ψ z) u ∈ Q := by
-    intro z u hu
-    change adoExtendDerivation (ψ z) u ∈ T ^ k
-    exact adoUEA_derivation_preserves_idealPower
-      (adoExtendDerivation (ψ z)) (adoExtendDerivation_mul (ψ z))
-      T (hT z) k hu
-  let qK := (Q : Submodule (adoUEA K R) (adoUEA K R)).restrictScalars K
-  let ρQ : (R ⋊⁅ψ⁆ C) →ₗ⁅K⁆ Module.End K (adoUEA K R ⧸ qK) :=
-    adoQuotientRepresentation (adoSemidirectRepresentation ψ) qK
-      (adoSemidirectRepresentation_preserves_ideal ψ Q hQ)
-  let e : (R ⋊⁅ψ⁆ C) ≃ₗ⁅K⁆ L := adoSemidirectEquivOfIsCompl R C hc
-  let ρL : L →ₗ⁅K⁆ Module.End K (adoUEA K R ⧸ qK) := ρQ.comp e.symm
-  have hcenter : ∀ x : L, x ∈ LieAlgebra.center K L → ρL x = 0 → x = 0 := by
-    intro x hx hxzero
-    let r : R := ⟨x, LieAlgebra.center_le_radical K L hx⟩
-    have her : e.symm x = (⟨r, 0⟩ : R ⋊⁅ψ⁆ C) := by
-      apply e.toLinearEquiv.injective
-      calc
-        e.toLinearEquiv (e.symm.toLinearEquiv x) = x := e.apply_symm_apply x
-        _ = e.toLinearEquiv (⟨r, 0⟩ : R ⋊⁅ψ⁆ C) := by
-          change x = r.1 + 0
-          simp [r]
-    have hr : r = 0 := by
-      apply adoSemidirectQuotient_faithful_left ψ ρ₀ hρ₀ Q hQker hQ
-      change ρQ ⟨r, 0⟩ = 0
-      change ρQ (e.symm x) = 0 at hxzero
-      rwa [her] at hxzero
-    exact congrArg Subtype.val hr
-  exact ado_transport_fin
-    (adoDirectSum ρL (LieModule.toEnd K L L))
-    (ado_faithful_of_faithful_on_center ρL hcenter)
+  obtain ⟨n, ρ, hρ, -⟩ := adoComplement_representation R N C hc (fun x _ a ha =>
+    Submodule.mem_sup_left (LieSubmodule.lie_mem_lie (LieSubmodule.mem_top x) ha)) ρ₀ hρ₀ hnil₀
+  obtain ⟨n', ρ', hρ', -⟩ := ado_transport_fin (adoDirectSum ρ (LieModule.toEnd K L L))
+  exact ⟨n', ρ', fun x hx => ado_faithful_of_faithful_on_center ρ
+    (fun y hy => hρ y (LieAlgebra.center_le_radical K L hy)) x (hρ' x hx)⟩
 
 /-! ### Positive characteristic
 
@@ -2224,7 +1400,7 @@ universe u v
 
 variable {K : Type u} {L : Type v} [Field K] [LieRing L] [LieAlgebra K L]
 
-open UniversalEnvelopingAlgebra UniversalEnvelopingAlgebra.PBW
+open UniversalEnvelopingAlgebra.PBW
 
 local notation "U" => UniversalEnvelopingAlgebra K L
 
@@ -2275,33 +1451,12 @@ private theorem frobeniusCommutator {A : Type*} [Ring A] [Algebra K A]
     ((LieAlgebra.ad K A a) ^ (p ^ r)) x = a ^ (p ^ r) * x - x * a ^ (p ^ r) := by
   rcases subsingleton_or_nontrivial A with _ | _
   · exact Subsingleton.elim _ _
-  let l := LinearMap.mulLeft K a
-  let t := LinearMap.mulRight K a
-  have hc : Commute l t := by
-    ext y
-    exact (mul_assoc a y a).symm
-  have he : LieAlgebra.ad K A a = l - t := by ext y; rfl
-  have : CharP (Module.End K A) p := by
-    let f := algebraMap K (Module.End K A)
-    constructor
-    intro n
-    calc
-      (n : Module.End K A) = 0 ↔ f (n : K) = f 0 := by rw [map_natCast, map_zero]
-      _ ↔ (n : K) = 0 := f.injective.eq_iff
-      _ ↔ p ∣ n := CharP.cast_eq_zero_iff K p n
-  have hf : (l - t) ^ (p ^ r) = l ^ (p ^ r) - t ^ (p ^ r) :=
-    sub_pow_expChar_pow_of_commute p r hc
-  have hpow (n : ℕ) (y : A) : (l ^ n) y = a ^ n * y ∧ (t ^ n) y = y * a ^ n := by
-    induction n generalizing y with
-    | zero => simp
-    | succ n ih =>
-      rw [pow_succ l, pow_succ t, mul_apply_eq_comp, mul_apply_eq_comp]
-      change (l ^ n) (a * y) = _ ∧ (t ^ n) (y * a) = _
-      rw [(ih _).1, (ih _).2]
-      constructor
-      · simp only [pow_succ, mul_assoc]
-      · simp only [pow_succ' a, mul_assoc]
-  rw [he, hf, LinearMap.sub_apply, (hpow _ _).1, (hpow _ _).2]
+  have : CharP (Module.End K A) p :=
+    charP_of_injective_algebraMap (algebraMap K (Module.End K A)).injective p
+  rw [LieAlgebra.ad_eq_lmul_left_sub_lmul_right, Pi.sub_apply,
+    sub_pow_expChar_pow_of_commute p r (LinearMap.commute_mulLeft_right a a),
+    LinearMap.pow_mulLeft, LinearMap.pow_mulRight, LinearMap.sub_apply,
+    LinearMap.mulLeft_apply, LinearMap.mulRight_apply]
 
 private theorem adGenerator (x y : L) (n : ℕ) :
     (LieAlgebra.ad K U (ι K x) ^ n) (ι K y) = ι K ((LieAlgebra.ad K L x ^ n) y) := by
@@ -2380,18 +1535,18 @@ private theorem splitBlock {I : Type*} [LinearOrder I] (i : I) (w : List I)
         · exact h
         · exact lt_of_lt_of_le h (ha v hv)
 
-private theorem orderedBlock {I : Type*} [LinearOrder I] {l r : List I} {i : I}
-    (hl : l.Pairwise (· ≤ ·)) (hr : r.Pairwise (· ≤ ·))
+/-- If the ordered word `l ++ i^m ++ r` has only letters below `i` in `l` and only letters above
+`i` in `r`, then replacing the block `i^m` by any block `i^n` gives an ordered word. -/
+private theorem orderedBlock {I : Type*} [LinearOrder I] {l r : List I} {i : I} {m : ℕ}
+    (hw : (l ++ List.replicate m i ++ r).Pairwise (· ≤ ·))
     (h₁ : ∀ a ∈ l, a < i) (h₂ : ∀ a ∈ r, i < a) (n : ℕ) :
     (l ++ List.replicate n i ++ r).Pairwise (· ≤ ·) := by
-  simp only [List.pairwise_append, List.mem_append, List.mem_replicate]
+  simp only [List.pairwise_append, List.mem_append, List.mem_replicate] at hw ⊢
   grind
 
 private theorem wordPower {d : ℕ} (b : Module.Basis (Fin d) K L) (i : Fin d) (n : ℕ) :
     basisWord b (List.replicate n i) = ι K (b i) ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih => simp [List.replicate_succ, pow_succ', ih]
+  simp [basisWord, word]
 
 private theorem degreeOne_long {d : ℕ} (b : Module.Basis (Fin d) K L) (w : List (Fin d))
     (hw : w.Pairwise (· ≤ ·)) (hn : 2 ≤ w.length) : degreeOneProjection b (basisWord b w) = 0 := by
@@ -2437,61 +1592,21 @@ private theorem annihilateRelation {d : ℕ} (b : Module.Basis (Fin d) K L) (i :
   obtain ⟨l, r, heq, h₁, h₂⟩ := splitBlock i w hw
   have ho := hw
   rw [heq] at ho
-  obtain ⟨hlm, hr, -⟩ := List.pairwise_append.mp ho
-  obtain ⟨hl, -, -⟩ := List.pairwise_append.mp hlm
   have hword (j : ℕ) (hj : j ∈ insert m s) : degreeOneProjection b
       (basisWord b ((l ++ List.replicate (w.count i) i) ++ List.replicate (e j) i ++ r)) = 0 := by
     rw [List.append_assoc l, ← List.replicate_add]
-    exact degreeOne_long b _ (orderedBlock hl hr h₁ h₂ _) (by simp; have := he j hj; omega)
+    exact degreeOne_long b _ (orderedBlock ho h₁ h₂ _) (by simp; have := he j hj; omega)
   change degreeOneProjection b (basisWord b w * relationValue _ _ _ _ _) = 0
   rw [heq, slide b i e m s c hz, map_sub, map_sum, hword m (Finset.mem_insert_self m s),
     Finset.sum_eq_zero (fun j hj => by
       rw [map_smul, hword j (Finset.mem_insert_of_mem hj), smul_zero]), sub_zero]
 
 private def multiples {d : ℕ} (z : Fin d → U) : Submodule K U :=
-  Submodule.span K {v | ∃ (u : U) (i : Fin d), u * z i = v}
-
-private theorem memMultiples {d : ℕ} (z : Fin d → U) (u : U) (i : Fin d) :
-    u * z i ∈ multiples z := Submodule.subset_span ⟨u, i, rfl⟩
-
-private theorem leftStable {d : ℕ} (z : Fin d → U) (a : U) {v : U}
-    (hv : v ∈ multiples z) : a * v ∈ multiples z := by
-  refine Submodule.span_induction (p := fun v _ => a * v ∈ multiples z) ?_ ?_ ?_ ?_ hv
-  · rintro _ ⟨u, i, rfl⟩
-    rw [← mul_assoc]
-    exact memMultiples z _ i
-  · simp
-  · intro x y _ _ hx hy
-    simpa [mul_add] using (multiples z).add_mem hx hy
-  · intro c x _ hx
-    simpa [mul_smul_comm] using (multiples z).smul_mem c hx
+  (Ideal.span (Set.range z) : Submodule U U).restrictScalars K
 
 private def quotientAction {d : ℕ} (z : Fin d → U) : L →ₗ⁅K⁆ Module.End K (U ⧸ multiples z) :=
-  let P := multiples z
-  { toLinearMap :=
-      { toFun := fun x => P.mapQ P (LinearMap.mulLeft K (ι K x)) (fun _ hv => leftStable z _ hv)
-        map_add' := by
-          intro x y
-          ext u
-          change P.mkQ (ι K (x + y) * u) = _
-          simp only [map_add, add_mul]
-          rfl
-        map_smul' := by
-          intro c x
-          ext u
-          change P.mkQ (ι K (c • x) * u) = _
-          simp only [map_smul, smul_mul_assoc]
-          rfl }
-    map_lie' := by
-      intro x y
-      ext u
-      change P.mkQ (ι K ⁅x, y⁆ * u) = P.mkQ (ι K x * (ι K y * u)) - P.mkQ (ι K y * (ι K x * u))
-      rw [LieHom.map_lie, Ring.lie_def, sub_mul, map_sub, mul_assoc, mul_assoc] }
-
-private theorem sumCounts {d : ℕ} (w : List (Fin d)) : ∑ i : Fin d, w.count i = w.length := by
-  induction w with
-  | nil => simp
-  | cons a w ih => simp [List.count_cons, Finset.sum_add_distrib, ih]
+  adoQuotientRepresentation adoLeftRegularLie (multiples z)
+    fun _ _ hv => Ideal.mul_mem_left _ _ hv
 
 -- Degree reduction terminates because the relation for each generator has strictly lower powers.
 private theorem finiteQuotient {d : ℕ} (b : Module.Basis (Fin d) K L) (e : ℕ → ℕ)
@@ -2511,18 +1626,10 @@ private theorem finiteQuotient {d : ℕ} (b : Module.Basis (Fin d) K L) (e : ℕ
     | ind n ih =>
       by_cases hshort : w.length < B
       · exact Submodule.subset_span ⟨w, hshort, rfl⟩
-      have hex : ∃ i, e (m i) ≤ w.count i := by
-        by_contra! hn
-        have hle := Finset.sum_le_sum (s := Finset.univ) (fun i _ => (hn i).le)
-        rw [sumCounts] at hle
-        dsimp [B] at hshort
-        omega
-      obtain ⟨i, hi⟩ := hex
+      obtain ⟨i, hi⟩ := adoExists_le_count (fun i => e (m i)) w (by omega)
       obtain ⟨l, r, heq, h₁, h₂⟩ := splitBlock i w hw
       have ho := hw
       rw [heq] at ho
-      obtain ⟨hlm, hr, -⟩ := List.pairwise_append.mp ho
-      obtain ⟨hl, -, -⟩ := List.pairwise_append.mp hlm
       let k := w.count i - e (m i)
       let pre := l ++ List.replicate k i
       have hew : pre ++ List.replicate (e (m i)) i ++ r = w := by
@@ -2540,11 +1647,12 @@ private theorem finiteQuotient {d : ℕ} (b : Module.Basis (Fin d) K L) (e : ℕ
           omega
         · dsimp [pre]
           rw [List.append_assoc l, ← List.replicate_add]
-          exact orderedBlock hl hr h₁ h₂ _
+          exact orderedBlock ho h₁ h₂ _
       have hrel := slide b i e (m i) (s i) (c i) (hz i) pre r
       rw [hew] at hrel
       have hq : Q.mkQ (basisWord b (pre ++ r) * z i) = 0 :=
-        (Submodule.Quotient.mk_eq_zero Q).mpr (memMultiples z _ i)
+        (Submodule.Quotient.mk_eq_zero Q).mpr
+          (Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨i, rfl⟩))
       change Q.mkQ (basisWord b (pre ++ r) * relationValue _ _ _ _ _) = 0 at hq
       rw [hrel, map_sub, map_sum, sub_eq_zero] at hq
       rw [hq]
@@ -2556,8 +1664,7 @@ private theorem finiteQuotient {d : ℕ} (b : Module.Basis (Fin d) K L) (e : ℕ
 
 private theorem positiveCharacteristic [FiniteDimensional K L]
     (p : ℕ) [Fact p.Prime] [CharP K p] :
-    ∃ (V : Type (max u v)) (_ : AddCommGroup V) (_ : Module K V) (_ : FiniteDimensional K V)
-      (ρ : L →ₗ⁅K⁆ Module.End K V), Function.Injective ρ := by
+    ∃ (n : ℕ) (ρ : L →ₗ⁅K⁆ Module.End K (Fin n → K)), ∀ x, ρ x = 0 → x = 0 := by
   classical
   let b := Module.finBasis K L
   let e := fun j : ℕ => p ^ (j + 1)
@@ -2572,20 +1679,16 @@ private theorem positiveCharacteristic [FiniteDimensional K L]
   let Q := multiples z
   let _ : Module.Finite K (U ⧸ Q) := finiteQuotient b e m s c
     (fun i j hj => Nat.pow_lt_pow_right hp.one_lt (by have := hlt i j hj; omega)) hz
-  refine ⟨U ⧸ Q, inferInstance, inferInstance, inferInstance, quotientAction z, ?_⟩
-  have hker : Q ≤ LinearMap.ker (degreeOneProjection b) := by
-    apply Submodule.span_le.mpr
-    rintro _ ⟨u, i, rfl⟩
-    exact annihilateRelation b i e _ _ (fun j _ => he j) _ (hz i) u
-  intro x y hxy
-  have h := LinearMap.congr_fun hxy (Q.mkQ 1)
-  change Q.mkQ (ι K x * 1) = Q.mkQ (ι K y * 1) at h
-  rw [mul_one, mul_one] at h
-  have hmem : ι K (x - y) ∈ Q := by
-    rw [map_sub]
-    exact (Submodule.Quotient.eq Q).mp h
-  apply sub_eq_zero.mp
-  exact (LinearMap.congr_fun (degreeOneProjection_comp_ι b) (x - y)).symm.trans (hker hmem)
+  obtain ⟨n, ρ, hρ, -⟩ := ado_transport_fin (quotientAction z)
+  refine ⟨n, ρ, fun x hx => ?_⟩
+  have hmem := (Submodule.Quotient.mk_eq_zero Q).mp (LinearMap.congr_fun (hρ x hx) (Q.mkQ 1))
+  obtain ⟨u, hu⟩ := (Submodule.mem_span_range_iff_exists_fun U).mp hmem
+  have hzero : degreeOneProjection b (ι K x * 1) = 0 := by
+    refine (congrArg (degreeOneProjection b) hu).symm.trans ?_
+    rw [map_sum]
+    exact Finset.sum_eq_zero fun i _ => annihilateRelation b i e _ _ (fun j _ => he j) _ (hz i) _
+  rw [mul_one] at hzero
+  exact (LinearMap.congr_fun (degreeOneProjection_comp_ι b) x).symm.trans hzero
 
 end
 
@@ -2613,9 +1716,10 @@ public theorem ado
     [Module.Finite K L] :
     ∃ (n : ℕ) (ρ : L →ₗ⁅K⁆ Module.End K (Fin n → K)),
       Function.Injective ρ := by
-  rcases CharP.exists' K with h | ⟨p, hp, h⟩
-  · exact ado_of_charZero
-  · obtain ⟨V, _, _, _, ρ, hρ⟩ := positiveCharacteristic (K := K) (L := L) p
-    exact ado_transport_fin ρ hρ
+  obtain ⟨n, ρ, hρ⟩ : ∃ (n : ℕ) (ρ : L →ₗ⁅K⁆ Module.End K (Fin n → K)), ∀ x, ρ x = 0 → x = 0 := by
+    rcases CharP.exists' K with h | ⟨p, hp, h⟩
+    · exact ado_of_charZero
+    · exact positiveCharacteristic p
+  exact ⟨n, ρ, (injective_iff_map_eq_zero ρ).mpr hρ⟩
 
 end MathlibExt.Algebra.Lie.LandmarkWanted
