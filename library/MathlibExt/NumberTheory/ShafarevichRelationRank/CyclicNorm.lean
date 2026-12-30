@@ -274,18 +274,10 @@ private lemma val_primitive_sub (hz : IsPrimitiveRoot z p) {i : ℕ} (hi : 0 < i
 
 private lemma cyclo_prod (hz : IsPrimitiveRoot z p) :
     (∏ i ∈ (range p).erase 0, (1 - z ^ i)) = (p : M) := by
-  have hc : (X - 1 : M[X]) ≠ 0 := X_sub_C_ne_zero (1 : M) |>.trans_eq (by simp)
-  have h : (∑ i ∈ range p, (X : M[X]) ^ i) =
-      ∏ i ∈ (range p).erase 0, (X - C (z ^ i)) := by
-    apply mul_right_cancel₀ hc
-    rw [geom_sum_mul]
-    have he := prod_erase_mul (range p) (fun i => (X - C (z ^ i) : M[X]))
-      (mem_range.mpr (Fact.out : p.Prime).pos)
-    simp only [pow_zero, map_one] at he
-    rw [he]
-    simpa using X_pow_sub_C_eq_prod hz (Fact.out : p.Prime).pos (one_pow p : (1 : M) ^ p = 1)
-  have he := congrArg (Polynomial.eval 1) h
-  simpa [Polynomial.eval_finsetSum, Polynomial.eval_prod] using he.symm
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Fact.out : p.Prime).ne_zero
+  rw [range_eq_Ico, ← Nat.Ico_succ_left_eq_erase_Ico, prod_Ico_eq_prod_range]
+  simpa only [Nat.succ_sub_succ_eq_sub, Nat.sub_zero, Nat.cast_succ, Nat.add_comm 1] using
+    hz.prod_one_sub_pow_eq_order
 
 private lemma val_cyclo (hz : IsPrimitiveRoot z p) : v (p : M) = v (z - 1) ^ (p - 1) := by
   classical
@@ -1202,32 +1194,24 @@ private lemma prime_lt {z : M} (hz : IsPrimitiveRoot z p) (h : w.valuation M (z 
 
 attribute [local instance] Ideal.Quotient.field
 
+private lemma residue_char (hp : (p : 𝓞 M) ∈ w.asIdeal) : CharP (𝓞 M ⧸ w.asIdeal) p := by
+  apply (CharP.charP_iff_prime_eq_zero (Fact.out : p.Prime)).2
+  simpa only [map_natCast] using Ideal.Quotient.eq_zero_iff_mem.mpr hp
+
 private lemma small_digit (hp : (p : 𝓞 M) ∈ w.asIdeal) (n : ℕ) (hn : 0 < n) (hnp : n < p) :
     w.valuation M n = 1 := by
-  have he : (p : 𝓞 M ⧸ w.asIdeal) = 0 := by
-    simpa only [map_natCast] using Ideal.Quotient.eq_zero_iff_mem.mpr hp
-  have : CharP (𝓞 M ⧸ w.asIdeal) p := (CharP.charP_iff_prime_eq_zero (Fact.out : p.Prime)).2 he
-  let φ := ZMod.castHom (dvd_refl p) (𝓞 M ⧸ w.asIdeal)
-  have hne : (n : 𝓞 M ⧸ w.asIdeal) ≠ 0 := by
-    rw [← map_natCast φ]
-    exact (map_ne_zero φ).mpr ((ZMod.natCast_eq_zero_iff n p).not.mpr
-      (Nat.not_dvd_of_pos_of_lt hn hnp))
-  have h : (n : 𝓞 M) ∉ w.asIdeal := fun h => hne (by
-    simpa only [map_natCast] using Ideal.Quotient.eq_zero_iff_mem.mpr h)
+  have := residue_char w hp
+  have h : (n : 𝓞 M) ∉ w.asIdeal := by
+    rw [← Ideal.Quotient.eq_zero_iff_mem, map_natCast, CharP.cast_eq_zero_iff _ p]
+    exact Nat.not_dvd_of_pos_of_lt hn hnp
   simpa only [map_natCast] using (w.valuation_eq_one_iff_notMem (K := M)).mpr h
 
 private lemma frob_digit (hp : (p : 𝓞 M) ∈ w.asIdeal) (n : ℕ) :
     w.valuation M ((n : M) ^ p - n) < 1 := by
-  have he : (p : 𝓞 M ⧸ w.asIdeal) = 0 := by
-    simpa only [map_natCast] using Ideal.Quotient.eq_zero_iff_mem.mpr hp
-  have : CharP (𝓞 M ⧸ w.asIdeal) p := (CharP.charP_iff_prime_eq_zero (Fact.out : p.Prime)).2 he
-  let φ := ZMod.castHom (dvd_refl p) (𝓞 M ⧸ w.asIdeal)
-  have hx := congrArg φ (ZMod.pow_card (n : ZMod p))
-  rw [map_pow, map_natCast] at hx
-  have h : (n : 𝓞 M) ^ p - n ∈ w.asIdeal := Ideal.Quotient.eq.mp (by
-    rw [map_pow, map_natCast]; exact hx)
-  have h' := (mem_iff_close w _).mpr h
-  rwa [map_sub (algebraMap (𝓞 M) M), map_pow, map_natCast] at h'
+  have := residue_char w hp
+  have h : (n : 𝓞 M) ^ p - n ∈ w.asIdeal := by
+    rw [← Ideal.Quotient.eq, map_pow, map_natCast, ← frobenius_def, map_natCast]
+  simpa only [map_sub, map_pow, map_natCast] using (mem_iff_close w _).mpr h
 
 open scoped Classical in
 private noncomputable def absoluteIndex (p : ℕ) (v : HeightOneSpectrum (𝓞 F)) : ℕ :=
@@ -1589,6 +1573,12 @@ open scoped Pointwise
 
 variable {p : ℕ} [Fact p.Prime]
 
+private lemma card_range_le_of_factorsThrough {ι α β : Type} [Finite β] (f : ι → α) (g : ι → β)
+    (h : Function.FactorsThrough f g) : Nat.card (Set.range f) ≤ Nat.card β := by
+  choose r hr using fun x : Set.range f => x.property
+  exact Nat.card_le_card_of_injective (fun x => g (r x)) fun x y e =>
+    Subtype.ext ((hr x).symm.trans ((h e).trans (hr y)))
+
 private lemma detects {H G Q : Type} [Group H] [Group G] [Group Q]
     (r : H →* G) {q : G →* Q} (J : Subgroup H) (ω : H →* (ZMod p)ˣ)
     (hq : J.map r ≤ q.ker) {b c : G → ZMod p} (hb : Translates q b) (hc : Translates q c)
@@ -1655,22 +1645,15 @@ private lemma bound_at_root [Field M] [NumberField M] [Algebra F M] [IsGalois F 
     intro χ hχ
     obtain ⟨i, rfl⟩ := hT.mem_toFinset.mp hχ
     exact hadd i)
-  let u := fun i => fun x : P.inertia Gal(E/F) => b i x - b i 1
-  choose s hs using fun x : Set.range u => x.property
-  let t : Set.range u → ↥hT.toFinset := fun x => ⟨a (s x), hT.mem_toFinset.mpr ⟨s x, rfl⟩⟩
-  have ht : Function.Injective t := by
-    intro x y hxy
-    have e : a (s x) = a (s y) := congrArg Subtype.val hxy
-    apply Subtype.ext
-    rw [← hs x, ← hs y]
-    funext g
-    obtain ⟨j, hj, hj'⟩ := he.ge g.2
-    change b (s x) g.val - b (s x) 1 = b (s y) g.val - b (s y) 1
-    rw [← hj']
-    exact detects r J (hz.autToPow F) hk (hb _) (hb _) (fun k h => congrFun e ⟨k, h⟩) j hj
-  have h := Nat.card_le_card_of_injective t ht
-  rw [Nat.card_eq_fintype_card (α := ↥hT.toFinset), Fintype.card_coe] at h
-  exact h.trans hresult
+  rw [← Nat.card_eq_card_finite_toFinset hT] at hresult
+  refine (card_range_le_of_factorsThrough _ (Set.rangeFactorization a) ?_).trans hresult
+  intro i j h
+  have e : a i = a j := congrArg Subtype.val h
+  funext g
+  obtain ⟨x, hx, hx'⟩ := he.ge g.2
+  change b i g.val - b i 1 = b j g.val - b j 1
+  rw [← hx']
+  exact detects r J (hz.autToPow F) hk (hb i) (hb j) (fun k hk => congrFun e ⟨k, hk⟩) x hx
 
 end MathlibExt.NumberTheory.ShafarevichRelationRank.Local
 
@@ -1804,22 +1787,16 @@ public theorem local_count [IsGalois F E]
     Nat.card (Set.range (fun i => inertialValues F p E (b i))) ≤ p ^ weight F p S := by
   classical
   have : IsGaloisGroup Gal(E/F) (𝓞 F) (𝓞 E) := IsGaloisGroup.of_isFractionRing _ _ _ F E
-  have hex (v : S) : ∃ P, P ∈ v.val.asIdeal.primesOver (𝓞 E) := by
-    obtain ⟨P, hP, h⟩ := Ideal.exists_ideal_over_prime_of_isIntegral_of_isDomain
-      (S := 𝓞 E) v.val.asIdeal (by
-        intro x hx
-        have hx' : x = 0 := (FaithfulSMul.algebraMap_injective (𝓞 F) (𝓞 E))
-          ((RingHom.mem_ker.mp hx).trans (map_zero _).symm)
-        exact hx' ▸ v.val.asIdeal.zero_mem)
-    exact ⟨P, hP, ⟨h.symm⟩⟩
-  choose P hP using hex
+  choose P hP using fun v : S => Set.nonempty_coe_sort.mp
+    (Ideal.nonempty_primesOver (S := 𝓞 E) v.val.asIdeal)
   have hk (v : S) : (P v).inertia Gal(E/F) ≤ q.ker :=
     have := (hP v).1
     hq _ (Ideal.ne_bot_of_mem_primesOver v.val.ne_bot (hP v))
   let w (v : S) (i : ι) (x : (P v).inertia Gal(E/F)) := b i x - b i 1
   let t (i : ι) := inertialValues F p E (b i)
   let u (i : ι) := fun v : S => Set.rangeFactorization (w v) i
-  have hu {i j} (h : u i = u j) : t i = t j := by
+  have hu : Function.FactorsThrough t u := by
+    intro i j h
     funext x
     obtain ⟨x, R, hR, hn, hx⟩ := x
     let v : HeightOneSpectrum (𝓞 F) := ⟨R.under (𝓞 F), inferInstance,
@@ -1838,10 +1815,7 @@ public theorem local_count [IsGalois F E]
       rw [(hb i).conj _ _ (hk v' hy), (hb j).conj _ _ (hk v' hy)]
       exact congrFun (congrArg Subtype.val (congrFun h v')) ⟨y, hy⟩
     · rw [hS i v hv R hRv x hx, hS j v hv R hRv x hx, sub_self, sub_self]
-  choose r hr using fun x : Set.range t => x.property
-  have hinj : Function.Injective (fun x => u (r x)) := fun x y h =>
-    Subtype.ext ((hr x).symm.trans ((hu h).trans (hr y)))
-  refine (Nat.card_le_card_of_injective _ hinj).trans ?_
+  refine (Local.card_range_le_of_factorsThrough t u hu).trans ?_
   rw [Nat.card_pi]
   calc
     _ ≤ ∏ v : S, p ^ localWeight F p v.val := Finset.prod_le_prod
@@ -1885,20 +1859,14 @@ private lemma eval_diff {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     (σ : U →* U) (r : U → V) (hr : ∀ x y, r (x / y) = r x - r y)
     (φ : Module.End (ZMod p) V) (hφ : ∀ t, φ (r t) = r (σ t)) (x : U) :
     r ((diff σ)^[p-1] x) = ∑ i ∈ range p, r (σ^[i] x) := by
-  have hpow (n : ℕ) : (φ ^ n) (r x) = r (σ^[n] x) := by
-    induction n with
-    | zero => rw [pow_zero]; rfl
-    | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, hφ, Function.iterate_succ_apply']
-  have hd (n : ℕ) : ((φ - 1) ^ n) (r x) = r ((diff σ)^[n] x) := by
-    induction n with
-    | zero => rw [pow_zero]; rfl
-    | succ n ih =>
-      rw [pow_succ', mul_apply_eq_comp, ih, LinearMap.sub_apply, one_apply_eq_self,
-        hφ, Function.iterate_succ_apply', diff_apply, hr]
+  have hσ : Function.Semiconj r σ φ := fun t => (hφ t).symm
+  have hd : Function.Semiconj r (diff σ) ⇑(φ - 1) := by
+    intro t
+    rw [diff_apply, hr, LinearMap.sub_apply, one_apply_eq_self, hφ]
   have h := congrArg (aeval φ) (geom_identity p)
   simp only [map_pow, map_sub, aeval_X, map_one, map_sum] at h
-  rw [← hd, h, LinearMap.sum_apply]
-  simp only [hpow]
+  rw [hd.iterate_right _ x, ← pow_apply_eq_iterate, h, LinearMap.sum_apply]
+  simp only [pow_apply_eq_iterate, fun i => hσ.iterate_right i x]
 
 private lemma mod_pow_diff (p : ℕ) [Fact p.Prime] (σ : U →* U) (x : U) :
     (diff σ)^[p-1] x / (∏ i ∈ range p, σ^[i] x) ∈ Powers p U := by
@@ -1970,16 +1938,11 @@ private lemma step_le_powers (σ : U →* U) (D : Subgroup U)
   let ρ : D →* D := (σ.comp D.subtype).codRestrict D (fun x => hs x.val x.2)
   let z : D := ⟨x, hx⟩
   obtain ⟨y, -, hy⟩ := mod_pow_diff p ρ z
-  have h (k : ℕ) : D.subtype (ρ^[k] z) = σ^[k] x ∧
-      D.subtype ((diff ρ)^[k] z) = (diff σ)^[k] x := by
-    induction k with
-    | zero => exact ⟨rfl, rfl⟩
-    | succ k ih =>
-      simp only [Function.iterate_succ_apply', diff_apply, map_div,
-        show ∀ u, D.subtype (ρ u) = σ (D.subtype u) from fun _ => rfl, ih.1, ih.2, and_self]
+  have hρ : Function.Semiconj D.subtype ρ σ := fun _ => rfl
+  have hd : Function.Semiconj D.subtype (diff ρ) (diff σ) := fun _ => rfl
   have e := congrArg D.subtype hy
-  rw [powMonoidHom_apply, map_pow, map_div, map_prod, (h _).2] at e
-  simp only [fun i => (h i).1, hN x hx, div_one] at e
+  rw [powMonoidHom_apply, map_pow, map_div, map_prod, hd.iterate_right _ z] at e
+  simp only [fun i => hρ.iterate_right i z, show D.subtype z = x from rfl, hN x hx, div_one] at e
   exact ⟨y.val, y.2, e⟩
 
 private lemma pow_index_image (d : U →* U) (p : ℕ) :
@@ -3709,21 +3672,13 @@ private lemma inertia_bound {z : K} (hz : IsPrimitiveRoot z p) (δ : Prop)
       obtain ⟨r, hr, hr'⟩ := hu i
       obtain ⟨s, hs, hs'⟩ := hu j
       exact LocalData.near_zero hr hs (by simp [ord, hr', hs'])
-  let c (i) (g : w.asIdeal.inertia Gal(M/K)) := χ i (.ofMul g.val)
-  choose s hs using fun t : Set.range c => t.2
-  let f : Set.range c → ↥T := fun t => ⟨b (s t), (Set.finite_range b).mem_toFinset.mpr
-    ⟨s t, rfl⟩⟩
-  have hi : Function.Injective f := by
-    intro t u h
-    have e : b (s t) = b (s u) := congrArg Subtype.val h
-    apply Subtype.ext
-    rw [← hs t, ← hs u]
-    funext g
-    have hg : g.val ∈ L.I := ⟨g.2, (fixes_z hz' g.val).mpr (g.val.commutes z)⟩
-    exact congrFun e ⟨g.val, hg⟩
-  have hb := Nat.card_le_card_of_injective f hi
-  rw [Nat.card_eq_fintype_card (α := ↥T), Fintype.card_coe] at hb
-  exact hb.trans hbound
+  rw [← Nat.card_eq_card_finite_toFinset (Set.finite_range b)] at hbound
+  refine (card_range_le_of_factorsThrough _ (Set.rangeFactorization b) ?_).trans hbound
+  intro i j h
+  have e : b i = b j := congrArg Subtype.val h
+  funext g
+  have hg : g.val ∈ L.I := ⟨g.2, (fixes_z hz' g.val).mpr (g.val.commutes z)⟩
+  exact congrFun e ⟨g.val, hg⟩
 
 open Classical in
 private lemma decomposition_bound {z : K} (hz : IsPrimitiveRoot z p) (δ : Prop)
@@ -3737,22 +3692,19 @@ private lemma decomposition_bound {z : K} (hz : IsPrimitiveRoot z p) (δ : Prop)
   obtain ⟨g, hg⟩ := decomp_generator v w
   let c (i) (k : MulAction.stabilizer Gal(M/K) w.asIdeal) := χ i (.ofMul k.val)
   let b (i) (k : w.asIdeal.inertia Gal(M/K)) := χ i (.ofMul k.val)
-  choose s hs using fun t : Set.range c => t.2
-  let f (t : Set.range c) := (Set.rangeFactorization b (s t), χ (s t) (.ofMul g))
-  have hi : Function.Injective f := by
-    intro t u e
-    have e₁ : b (s t) = b (s u) := congrArg Subtype.val (congrArg Prod.fst e)
-    have e₂ : χ (s t) (.ofMul g) = χ (s u) (.ofMul g) := congrArg Prod.snd e
-    apply Subtype.ext
-    rw [← hs t, ← hs u]
+  let f (i) := (Set.rangeFactorization b i, χ i (.ofMul g))
+  have hf : Function.FactorsThrough c f := by
+    intro i j e
+    have e₁ : b i = b j := congrArg Subtype.val (congrArg Prod.fst e)
+    have e₂ : χ i (.ofMul g) = χ j (.ofMul g) := congrArg Prod.snd e
     funext k
     obtain ⟨n, hn⟩ := hg k.val k.2
     have h := congrFun e₁ ⟨_, hn⟩
-    change χ (s t) (.ofMul (k.val * (g ^ n)⁻¹)) = χ (s u) (.ofMul (k.val * (g ^ n)⁻¹)) at h
+    change χ i (.ofMul (k.val * (g ^ n)⁻¹)) = χ j (.ofMul (k.val * (g ^ n)⁻¹)) at h
     rw [ofMul_mul, ofMul_inv, ofMul_pow, map_add, map_add, map_neg, map_neg, map_nsmul,
       map_nsmul, e₂, add_left_inj] at h
     exact h
-  have he := Nat.card_le_card_of_injective f hi
+  have he := card_range_le_of_factorsThrough c f hf
   rw [Nat.card_prod, Nat.card_zmod] at he
   rw [pow_succ]
   exact he.trans (Nat.mul_le_mul_right _ (inertia_bound v w x a χ hz δ ha hχ hx))
