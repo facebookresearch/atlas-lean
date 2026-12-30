@@ -15,10 +15,10 @@ public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.ODE.Basic
 public import Mathlib.Data.EReal.Basic
 public import Mathlib.Topology.UniformSpace.UniformConvergence
+import MathlibExt.Analysis.Calculus.DerivSignNearPoint
 import MathlibExt.Analysis.Calculus.LevelCurveCrossings
 import MathlibExt.Analysis.ODE.PlanarLinearization
 import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Inverse
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -390,28 +390,19 @@ variable {k k' : ℝ → ℝ}
 /-- Just right of a zero with nonzero derivative, `k` has the sign of the derivative. -/
 private theorem eventually_right {z : ℝ} (hk : HasDerivAt k (k' z) z) (hz : k z = 0)
     (hne : k' z ≠ 0) : ∀ᶠ y in 𝓝[>] z, 0 < k' z * k y := by
-  rcases hne.lt_or_gt with hneg | hpos
-  · have h := eventually_nhdsWithin_sign_eq_of_deriv_neg (hk.deriv ▸ hneg) hz
-    filter_upwards [nhdsWithin_le_nhds h, self_mem_nhdsWithin] with y hy hyz
-    rw [sign_neg (sub_neg.2 hyz), sign_eq_neg_one_iff] at hy
-    exact mul_pos_of_neg_of_neg hneg hy
-  · have h := eventually_nhdsWithin_sign_eq_of_deriv_pos (hk.deriv ▸ hpos) hz
-    filter_upwards [nhdsWithin_le_nhds h, self_mem_nhdsWithin] with y hy hyz
-    rw [sign_pos (sub_pos.2 hyz), sign_eq_one_iff] at hy
-    exact mul_pos hpos hy
+  simpa only [hz, mul_zero] using (MathlibExt.Analysis.Calculus.eventually_lt_of_hasDerivAt_pos
+    (hk.const_mul (k' z)) (mul_self_pos.2 hne)).1
 
 /-- Just left of a zero with nonzero derivative, `k` has the sign opposite to the derivative. -/
 private theorem eventually_left {z : ℝ} (hk : HasDerivAt k (k' z) z) (hz : k z = 0)
     (hne : k' z ≠ 0) : ∀ᶠ y in 𝓝[<] z, k' z * k y < 0 := by
-  rcases hne.lt_or_gt with hneg | hpos
-  · have h := eventually_nhdsWithin_sign_eq_of_deriv_neg (hk.deriv ▸ hneg) hz
-    filter_upwards [nhdsWithin_le_nhds h, self_mem_nhdsWithin] with y hy hyz
-    rw [sign_pos (sub_pos.2 hyz), sign_eq_one_iff] at hy
-    exact mul_neg_of_neg_of_pos hneg hy
-  · have h := eventually_nhdsWithin_sign_eq_of_deriv_pos (hk.deriv ▸ hpos) hz
-    filter_upwards [nhdsWithin_le_nhds h, self_mem_nhdsWithin] with y hy hyz
-    rw [sign_neg (sub_neg.2 hyz), sign_eq_neg_one_iff] at hy
-    exact mul_neg_of_pos_of_neg hpos hy
+  simpa only [hz, mul_zero] using (MathlibExt.Analysis.Calculus.eventually_lt_of_hasDerivAt_pos
+    (hk.const_mul (k' z)) (mul_self_pos.2 hne)).2
+
+/-- If `a * b > 0`, then `c * a` is positive exactly when `c * b` is positive. -/
+private theorem mul_pos_iff_of_mul_pos {a b c : ℝ} (h : 0 < a * b) : 0 < c * a ↔ 0 < c * b := by
+  have hb : b ≠ 0 := right_ne_zero_of_mul h.ne'
+  rw [← mul_pos_iff_of_pos_right (mul_self_pos.2 hb), mul_mul_mul_comm, mul_pos_iff_of_pos_right h]
 
 /-- A continuous function without zeros on `[[p, q]]` has the same sign at `p` and `q`. -/
 private theorem mul_pos_of_ne_zero {p q : ℝ} (hk : ContinuousOn k (uIcc p q))
@@ -434,11 +425,8 @@ private theorem deriv_mul_neg_of_first {α z : ℝ} (hαz : α < z) (hk : Contin
     exact Icc_subset_Ico_right hy₁I.2
   have hpos : 0 < k α * k y₁ :=
     mul_pos_of_ne_zero (hk.mono (hsub.trans Ico_subset_Icc_self)) fun y hy ↦ hne y (hsub hy)
-  have hprod : k' z * k y₁ * (k α * k y₁) < 0 := mul_neg_of_neg_of_pos hy₁ hpos
-  have e : k' z * k y₁ * (k α * k y₁) = k' z * k α * (k y₁ * k y₁) := by ring
-  rw [e] at hprod
-  have hsq : 0 < k y₁ * k y₁ := mul_self_pos.2 (hne y₁ ⟨hy₁I.1.le, hy₁I.2⟩)
-  exact neg_of_mul_neg_left hprod hsq.le
+  rw [← neg_pos, ← neg_mul, mul_pos_iff_of_mul_pos hpos, neg_mul, neg_pos]
+  exact hy₁
 
 /-- For `z < β` and `k` continuous on `[z, β]` with no zero on `(z, β]`, `k(z) = 0` and
 derivative `k'(z) ≠ 0` at `z`, `k'(z)` has the sign of `k(β)`. -/
@@ -451,10 +439,7 @@ private theorem deriv_mul_pos_of_last {z β : ℝ} (hzβ : z < β) (hk : Continu
     exact Icc_subset_Ioc_iff hy₀I.2.le |>.2 ⟨hy₀I.1, le_rfl⟩
   have hpos : 0 < k y₀ * k β :=
     mul_pos_of_ne_zero (hk.mono (hsub.trans Ioc_subset_Icc_self)) fun y hy ↦ hne y (hsub hy)
-  have hprod : 0 < k' z * k y₀ * (k y₀ * k β) := mul_pos hy₀ hpos
-  have e : k' z * k y₀ * (k y₀ * k β) = k' z * k β * (k y₀ * k y₀) := by ring
-  rw [e] at hprod
-  exact pos_of_mul_pos_left hprod (mul_self_nonneg _)
+  exact (mul_pos_iff_of_mul_pos hpos).1 hy₀
 
 /-- **Simple zeros alternate.** Let `k` be continuous on `[α, β]` with `k α ≠ 0 ≠ k β`, and
 differentiable with nonzero derivative `k' z` at each zero `z ∈ (α, β)`. Then the zeros in
@@ -493,7 +478,10 @@ private theorem simple_zeros {α β : ℝ} (hαβ : α < β) (hk : ContinuousOn 
     rw [he, Finset.range_orderEmbOfFin, hF, Set.Finite.coe_toFinset]
   have hmem : ∀ i, e i ∈ Z := fun i ↦ (hrange _).2 ⟨i, rfl⟩
   have hmono : StrictMono e := e.strictMono
-  have hZ' : ∀ z ∈ Z, ∃ i, e i = z := fun z hz ↦ (hrange z).1 hz
+  have index_of_zero {y : ℝ} (hy : y ∈ Icc α β) (hky : k y = 0) : ∃ i, e i = y := by
+    apply (hrange y).1
+    rw [hZeq]
+    exact ⟨hy, hky⟩
   have hd : ∀ i, HasDerivAt k (k' (e i)) (e i) := fun i ↦ (hk' _ (hmem i).1 (hmem i).2).1
   have hn : ∀ i, k' (e i) ≠ 0 := fun i ↦ (hk' _ (hmem i).1 (hmem i).2).2
   have hcont : ∀ {p q}, α ≤ p → q ≤ β → ContinuousOn k (Icc p q) :=
@@ -507,12 +495,8 @@ private theorem simple_zeros {α β : ℝ} (hαβ : α < β) (hk : ContinuousOn 
       have h0 := hmem ⟨0, hm⟩
       have hneg := deriv_mul_neg_of_first h0.1.1 (hcont le_rfl h0.1.2.le) h0.2
         (fun y hy hky ↦ by
-          rcases eq_or_lt_of_le hy.1 with rfl | hαy
-          · exact hkα hky
-          · obtain ⟨j, rfl⟩ := hZ' y ⟨⟨hαy, hy.2.trans h0.1.2⟩, hky⟩
-            have hj := hmono.lt_iff_lt.1 hy.2
-            simp only [Fin.lt_def] at hj
-            omega)
+          obtain ⟨j, rfl⟩ := index_of_zero ⟨hy.1, (hy.2.trans h0.1.2).le⟩ hky
+          exact Nat.not_lt_zero j.val (hmono.lt_iff_lt.1 hy.2))
         (hd _) (hn _)
       simp only [Nat.not_odd_zero, iff_false, not_lt]
       exact hneg.le
@@ -525,23 +509,15 @@ private theorem simple_zeros {α β : ℝ} (hαβ : α < β) (hk : ContinuousOn 
       have hneg := PlanarLevelCurve.mul_deriv_neg_of_consecutive_zeros h12
         ((hcont h1.1.1.le h2.1.2.le).mono Ioo_subset_Icc_self) h1.2 h2.2
         (fun y hy hky ↦ by
-          obtain ⟨j, rfl⟩ := hZ' y ⟨⟨h1.1.1.trans hy.1, hy.2.trans h2.1.2⟩, hky⟩
-          have hj1 := hmono.lt_iff_lt.1 hy.1
-          have hj2 := hmono.lt_iff_lt.1 hy.2
-          simp only [Fin.lt_def] at hj1 hj2
-          omega)
+          obtain ⟨j, rfl⟩ := index_of_zero
+            ⟨(h1.1.1.trans hy.1).le, (hy.2.trans h2.1.2).le⟩ hky
+          have hj : m < j.val := hmono.lt_iff_lt.1 hy.1
+          exact (Nat.succ_le_of_lt hj).not_gt (hmono.lt_iff_lt.1 hy.2))
         (hd _) (hd _) (hn _) (hn _)
-      rw [Nat.odd_add_one, ← ih hm']
-      have hα2 : 0 < k α * k α := mul_self_pos.2 hkα
-      constructor
-      · intro hpos hpos'
-        have : 0 < k' (e ⟨m, hm'⟩) * k α * (k' (e ⟨m + 1, hm⟩) * k α) := mul_pos hpos' hpos
-        nlinarith
-      · intro hnot
-        push Not at hnot
-        have hne' : k' (e ⟨m, hm'⟩) * k α ≠ 0 := mul_ne_zero (hn _) hkα
-        have hlt : k' (e ⟨m, hm'⟩) * k α < 0 := lt_of_le_of_ne hnot hne'
-        nlinarith
+      have hflip : 0 < -k' (e ⟨m, hm'⟩) * k' (e ⟨m + 1, hm⟩) := by rwa [neg_mul, neg_pos]
+      rw [Nat.odd_add_one, ← ih hm', mul_comm _ (k α), ← mul_pos_iff_of_mul_pos hflip,
+        mul_neg, neg_pos, mul_comm (k α), not_lt]
+      exact ⟨fun h ↦ h.le, fun h ↦ lt_of_le_of_ne h (mul_ne_zero (hn _) hkα)⟩
   refine ⟨F.card, e, hmono, hrange, fun i ↦ key i.1 i.2, ?_⟩
   -- Parity.
   rcases Nat.eq_zero_or_pos F.card with h0 | hpos
@@ -549,41 +525,21 @@ private theorem simple_zeros {α β : ℝ} (hαβ : α < β) (hk : ContinuousOn 
     refine iff_of_true ?_ ⟨0, rfl⟩
     apply mul_pos_of_ne_zero (hk.mono (by rw [uIcc_of_le hαβ.le])) fun y hy hky ↦ ?_
     rw [uIcc_of_le hαβ.le] at hy
-    rcases eq_or_lt_of_le hy.1 with rfl | hαy
-    · exact hkα hky
-    rcases eq_or_lt_of_le hy.2 with rfl | hyβ
-    · exact hkβ hky
-    obtain ⟨j, -⟩ := hZ' y ⟨⟨hαy, hyβ⟩, hky⟩
-    have hj := j.2
-    omega
+    obtain ⟨j, -⟩ := index_of_zero hy hky
+    exact Nat.not_lt_zero j.val (h0 ▸ j.isLt)
   · obtain ⟨m, hm⟩ : ∃ m, F.card = m + 1 := ⟨F.card - 1, by omega⟩
-    set l : Fin F.card := ⟨m, by omega⟩ with hl
+    let l : Fin F.card := ⟨m, by omega⟩
     have hlm := hmem l
     have hlast := deriv_mul_pos_of_last hlm.1.2 (hcont hlm.1.1.le le_rfl) hlm.2
       (fun y hy hky ↦ by
-        rcases eq_or_lt_of_le hy.2 with rfl | hyβ
-        · exact hkβ hky
-        obtain ⟨j, rfl⟩ := hZ' y ⟨⟨hlm.1.1.trans hy.1, hyβ⟩, hky⟩
-        have hj := hmono.lt_iff_lt.1 hy.1
-        have hj' := j.2
-        simp only [Fin.lt_def, hl] at hj
+        obtain ⟨j, rfl⟩ := index_of_zero ⟨(hlm.1.1.trans hy.1).le, hy.2⟩ hky
+        have hj : m < j.val := hmono.lt_iff_lt.1 hy.1
         omega)
       (hd l) (hn l)
     have hkl : 0 < k' (e l) * k α ↔ Odd m := key m (by omega)
     have hpar : Odd m ↔ Even F.card := by
       rw [hm, Nat.even_add_one, Nat.not_even_iff_odd]
-    rw [← hpar, ← hkl]
-    have hk2 : 0 < k' (e l) * k' (e l) := mul_self_pos.2 (hn l)
-    have hβ2 : 0 < k β * k β := mul_self_pos.2 hkβ
-    have e1 : k' (e l) * k α * (k β * k β) = k' (e l) * k β * (k α * k β) := by ring
-    have e2 : k α * k β * (k' (e l) * k' (e l)) = k' (e l) * k α * (k' (e l) * k β) := by ring
-    constructor
-    · intro hab
-      have : 0 < k' (e l) * k α * (k β * k β) := by rw [e1]; exact mul_pos hlast hab
-      exact pos_of_mul_pos_left this hβ2.le
-    · intro hab
-      have : 0 < k α * k β * (k' (e l) * k' (e l)) := by rw [e2]; exact mul_pos hab hlast
-      exact pos_of_mul_pos_left this hk2.le
+    rw [← hpar, ← hkl, mul_comm (k' (e l)), mul_pos_iff_of_mul_pos hlast]
 
 end Zeros
 
