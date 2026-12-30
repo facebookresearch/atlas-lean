@@ -230,10 +230,12 @@ private theorem expect_const (p : ℝ) : ∀ {n : ℕ} (c : ℝ), expect p (n :=
 private noncomputable def probRight (p : ℝ) (a b d : ℕ) : ℝ :=
   if a = 0 then (if d = 0 then 1 else 0) else if d < a + b then negBinomialTrialsPMF a p d else 0
 
--- The probability that the wrong answer reaches its `b` votes first, at time `d`.
-private noncomputable def probWrong (p : ℝ) (a b d : ℕ) : ℝ :=
-  if a = 0 then 0 else if b = 0 then (if d = 0 then 1 else 0) else
-    if d < a + b then negBinomialTrialsPMF b (1 - p) d else 0
+-- A positive threshold cannot be reached before a zero threshold.
+private theorem probRight_zero_right (p : ℝ) (a d : ℕ) : probRight p (a + 1) 0 d = 0 := by
+  simp only [probRight, Nat.succ_ne_zero, ↓reduceIte, add_zero]
+  split_ifs with h
+  · exact negBinomialTrialsPMF_of_lt p h
+  · rfl
 
 -- The negative binomial mass with one success.
 private theorem negBinomialTrialsPMF_one_succ (p : ℝ) (e : ℕ) :
@@ -254,31 +256,6 @@ private theorem probRight_succ (p : ℝ) (a b e : ℕ) :
     rw [negBinomialTrialsPMF_succ_succ (by omega)]
     split_ifs <;> first | omega | ring
 
--- The first-vote recursion of `probWrong`.
-private theorem probWrong_succ (p : ℝ) (a b e : ℕ) :
-    p * probWrong p a (b + 1) e + (1 - p) * probWrong p (a + 1) b e =
-      probWrong p (a + 1) (b + 1) (e + 1) := by
-  unfold probWrong
-  have h1 : ∀ e, negBinomialTrialsPMF 1 (1 - p) (e + 1) = (1 - p) * p ^ e := fun e ↦ by
-    rw [negBinomialTrialsPMF_one_succ, sub_sub_cancel]
-  rcases a with _ | c
-  · rcases b with _ | d
-    · rcases e with _ | f <;> simp [h1]
-    · simp only [↓reduceIte, Nat.succ_ne_zero, mul_zero, zero_add]
-      rw [negBinomialTrialsPMF_succ_succ (by omega), sub_sub_cancel]
-      split_ifs with h₁ h₂
-      · rw [negBinomialTrialsPMF_of_lt (r := d + 1 + 1) _ (by omega)]
-        ring
-      all_goals first | omega | ring
-  · rcases b with _ | d
-    · rcases e with _ | f
-      · simp [negBinomialTrialsPMF]
-      · simp only [Nat.succ_ne_zero, ↓reduceIte, mul_zero, add_zero, h1]
-        split_ifs <;> first | omega | ring
-    · simp only [Nat.succ_ne_zero, ↓reduceIte]
-      rw [negBinomialTrialsPMF_succ_succ (by omega), sub_sub_cancel]
-      split_ifs <;> first | omega | ring
-
 -- The expectation of a function plus a constant.
 private theorem expect_add_const (p : ℝ) {n : ℕ} (f : (Fin n → Bool) → ℝ) (c : ℝ) :
     expect p (fun v ↦ f v + c) = expect p f + c := by
@@ -289,105 +266,33 @@ private theorem expect_add_const (p : ℝ) {n : ℕ} (f : (Fin n → Bool) → �
   rw [FiniteProbability.expectation_const h c] at hadd
   exact hadd
 
--- The law of the time at which the right answer reaches its `a` votes first.
-private theorem expect_right (p : ℝ) : ∀ (n a b : ℕ), a + b ≤ n + 1 → ∀ d : ℕ,
+-- For `a + b ≤ n + 1`, compute the weights of stopping at `d` with each winner together.
+-- Swap the thresholds and replace `p` by `1 - p` for a wrong winner, except at `a = b = 0`,
+-- when the right answer wins by definition.
+private theorem expect_winners (p : ℝ) : ∀ (n a b : ℕ), a + b ≤ n + 1 → ∀ d : ℕ,
     expect p (n := n) (fun v ↦ if stopTime a b v = d ∧ a ≤ rightVotes v (stopTime a b v)
-      then 1 else 0) = probRight p a b d
-  | n, 0, b, _, d => by
-    simp only [stopTime_zero_left, rightVotes_zero, Nat.zero_le, and_true]
-    rw [expect_const]
-    simp [probRight, eq_comm]
-  | n, a + 1, 0, _, d => by
-    have h0 : ∀ v : Fin n → Bool, (if stopTime (a + 1) 0 v = d ∧
-        a + 1 ≤ rightVotes v (stopTime (a + 1) 0 v) then (1 : ℝ) else 0) = 0 := fun v ↦ by
-      rw [stopTime_zero_right, rightVotes_zero]
-      simp
-    simp only [h0]
-    rw [expect_const]
-    unfold probRight
-    simp only [Nat.succ_ne_zero, ↓reduceIte]
-    split_ifs with h
-    · exact (negBinomialTrialsPMF_of_lt _ (by omega)).symm
-    · rfl
-  | 0, a + 1, b + 1, h, d => by omega
-  | m + 1, a + 1, b + 1, h, d => by
-    rw [expect_succ]
-    rcases d with _ | e
-    · simp only [stopTime_cons, Nat.add_eq_zero_iff, one_ne_zero, and_false, false_and,
-        ↓reduceIte, expect_const, mul_zero, add_zero]
-      simp [probRight, negBinomialTrialsPMF_of_lt]
-    have hT : ∀ v : Fin m → Bool,
-        (if stopTime (a + 1) (b + 1) (Fin.cons true v : Fin (m + 1) → Bool) = e + 1 ∧
-            a + 1 ≤ rightVotes (Fin.cons true v : Fin (m + 1) → Bool)
-              (stopTime (a + 1) (b + 1) (Fin.cons true v : Fin (m + 1) → Bool))
-          then (1 : ℝ) else 0) =
-        if stopTime a (b + 1) v = e ∧ a ≤ rightVotes v (stopTime a (b + 1) v)
-          then 1 else 0 := by
-      intro v
-      rw [rightVotes_cons_stopTime, stopTime_cons]
-      simp only [↓reduceIte]
-      split_ifs <;> first | rfl | omega
-    have hF : ∀ v : Fin m → Bool,
-        (if stopTime (a + 1) (b + 1) (Fin.cons false v : Fin (m + 1) → Bool) = e + 1 ∧
-            a + 1 ≤ rightVotes (Fin.cons false v : Fin (m + 1) → Bool)
-              (stopTime (a + 1) (b + 1) (Fin.cons false v : Fin (m + 1) → Bool))
-          then (1 : ℝ) else 0) =
-        if stopTime (a + 1) b v = e ∧ a + 1 ≤ rightVotes v (stopTime (a + 1) b v)
-          then 1 else 0 := by
-      intro v
-      rw [rightVotes_cons_stopTime, stopTime_cons]
-      simp only [Bool.false_eq_true, ↓reduceIte]
-      split_ifs <;> first | rfl | omega
-    simp only [hT, hF]
-    rw [expect_right p m a (b + 1) (by omega) e, expect_right p m (a + 1) b (by omega) e,
-      probRight_succ]
-
--- The law of the time at which the wrong answer reaches its `b` votes first.
-private theorem expect_wrong (p : ℝ) : ∀ (n a b : ℕ), a + b ≤ n + 1 → ∀ d : ℕ,
+      then 1 else 0) = probRight p a b d ∧
     expect p (n := n) (fun v ↦ if stopTime a b v = d ∧ ¬a ≤ rightVotes v (stopTime a b v)
-      then 1 else 0) = probWrong p a b d
+      then 1 else 0) = if a = 0 ∧ b = 0 then 0 else probRight (1 - p) b a d
   | n, 0, b, _, d => by
-    simp only [stopTime_zero_left, rightVotes_zero, Nat.zero_le, not_true_eq_false, and_false,
-      ↓reduceIte]
-    rw [expect_const]
-    simp [probWrong]
+    cases b <;> simp [stopTime_zero_left, rightVotes_zero, expect_const, probRight_zero_right]
+      <;> simp [probRight, eq_comm]
   | n, a + 1, 0, _, d => by
-    simp only [stopTime_zero_right, rightVotes_zero, Nat.le_zero, Nat.succ_ne_zero,
-      not_false_eq_true, and_true]
-    rw [expect_const]
-    simp [probWrong, eq_comm]
+    simp [stopTime_zero_right, rightVotes_zero, expect_const, probRight_zero_right]
+    simp [probRight, eq_comm]
   | 0, a + 1, b + 1, h, d => by omega
   | m + 1, a + 1, b + 1, h, d => by
-    rw [expect_succ]
+    simp only [expect_succ, stopTime_cons, rightVotes_cons, Bool.false_eq_true, ↓reduceIte,
+      zero_add, Nat.add_comm 1, add_le_add_iff_right, Nat.succ_ne_zero, false_and]
     rcases d with _ | e
-    · simp only [stopTime_cons, Nat.add_eq_zero_iff, one_ne_zero, and_false, false_and,
-        ↓reduceIte, expect_const, mul_zero, add_zero]
-      simp [probWrong, negBinomialTrialsPMF_of_lt]
-    have hT : ∀ v : Fin m → Bool,
-        (if stopTime (a + 1) (b + 1) (Fin.cons true v : Fin (m + 1) → Bool) = e + 1 ∧
-            ¬a + 1 ≤ rightVotes (Fin.cons true v : Fin (m + 1) → Bool)
-              (stopTime (a + 1) (b + 1) (Fin.cons true v : Fin (m + 1) → Bool))
-          then (1 : ℝ) else 0) =
-        if stopTime a (b + 1) v = e ∧ ¬a ≤ rightVotes v (stopTime a (b + 1) v)
-          then 1 else 0 := by
-      intro v
-      rw [rightVotes_cons_stopTime, stopTime_cons]
-      simp only [↓reduceIte]
-      split_ifs <;> first | rfl | omega
-    have hF : ∀ v : Fin m → Bool,
-        (if stopTime (a + 1) (b + 1) (Fin.cons false v : Fin (m + 1) → Bool) = e + 1 ∧
-            ¬a + 1 ≤ rightVotes (Fin.cons false v : Fin (m + 1) → Bool)
-              (stopTime (a + 1) (b + 1) (Fin.cons false v : Fin (m + 1) → Bool))
-          then (1 : ℝ) else 0) =
-        if stopTime (a + 1) b v = e ∧ ¬a + 1 ≤ rightVotes v (stopTime (a + 1) b v)
-          then 1 else 0 := by
-      intro v
-      rw [rightVotes_cons_stopTime, stopTime_cons]
-      simp only [Bool.false_eq_true, ↓reduceIte]
-      split_ifs <;> first | rfl | omega
-    simp only [hT, hF]
-    rw [expect_wrong p m a (b + 1) (by omega) e, expect_wrong p m (a + 1) b (by omega) e,
-      probWrong_succ]
+    · simp [expect_const, probRight, negBinomialTrialsPMF_of_lt]
+    obtain ⟨hRT, hWT⟩ := expect_winners p m a (b + 1) (by omega) e
+    obtain ⟨hRF, hWF⟩ := expect_winners p m (a + 1) b (by omega) e
+    simp only [Nat.add_right_cancel_iff, hRT, hRF, hWT, hWF, Nat.succ_ne_zero, and_false,
+      false_and, ↓reduceIte]
+    refine ⟨probRight_succ p a b e, ?_⟩
+    rw [add_comm]
+    simpa only [sub_sub_cancel] using probRight_succ (1 - p) b a e
 
 -- Wald's identities: `p E T` is the mean number of right votes at the stopping time, and
 -- `(1 - p) E T` the mean number of wrong ones.
@@ -526,11 +431,10 @@ private theorem expect_stopTime {k : ℕ} (hk : 1 ≤ k) (p : ℝ) :
         (if stopTime k k v = d ∧ ¬k ≤ rightVotes v (stopTime k k v) then 1 else 0))) =
       (d : ℝ) * negBinomialTrialsPMF k p d + (d : ℝ) * negBinomialTrialsPMF k (1 - p) d := by
     intro d hd
-    have h1 := expect_right p (2 * k - 1) k k (by omega) d
-    have h2 := expect_wrong p (2 * k - 1) k k (by omega) d
+    obtain ⟨h1, h2⟩ := expect_winners p (2 * k - 1) k k (by omega) d
     have hk0 : k ≠ 0 := by omega
     have hdk : d < k + k := by have := mem_range.1 hd; omega
-    simp only [probRight, probWrong, hk0, ↓reduceIte, hdk] at h1 h2
+    simp only [probRight, hk0, false_and, ↓reduceIte, hdk] at h1 h2
     unfold expect at h1 h2 ⊢
     rw [← h1, ← h2, mul_sum, mul_sum, ← sum_add_distrib]
     exact sum_congr rfl fun v _ ↦ by ring
@@ -608,7 +512,7 @@ theorem sum_prod_mul_stopTime {k : ℕ} (hk : 1 ≤ k) (p : ℝ) :
         if stopTime k k v = d ∧ k ≤ rightVotes v (stopTime k k v) then 1 else 0) =
           1 * negBinomialTrialsPMF k p d := fun d hd ↦ by
       have hdk : d < k + k := by have := mem_range.1 hd; omega
-      rw [expect_right p (2 * k - 1) k k hkk d]
+      rw [(expect_winners p (2 * k - 1) k k hkk d).1]
       simp [probRight, show k ≠ 0 by omega, hdk]
     rw [sum_congr rfl e, sum_range_negBinomialTrialsPMF hk]
     exact sum_congr rfl fun j _ ↦ by ring
