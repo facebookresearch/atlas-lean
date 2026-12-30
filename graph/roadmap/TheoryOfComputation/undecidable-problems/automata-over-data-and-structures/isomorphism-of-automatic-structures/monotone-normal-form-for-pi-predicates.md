@@ -16,11 +16,13 @@ For $n = 2$ there is nothing to construct.
 
 ## Proof depends on
 
-None.
+- [Bounded universal quantification preserves the classes Σₘ and Πₘ](../../../degrees-and-hierarchies/arithmetical-hierarchy/bounded-universal-quantification-preserves-sigma-and-pi.md): $\varphi$ is again in $\Sigma^0_{2i-2}$.
+- [The hierarchy is closed under computable precomposition](../../../degrees-and-hierarchies/arithmetical-hierarchy/comp-closure.md): changing between effective codings of tuples, and shifting $\mathbb N_+$ to $\mathbb N$, preserves each class.
+- The effective coding of tuples of positive integers by natural numbers and its inverse are computable (plain text), as are successor and predecessor on $\mathbb N$ (Mathlib, `Computable.succ`, `Computable.pred`).
 
 ## Expansion
 
-The predicates are built from $P_n$ downwards. Given $P_{i+1}$ in $\Pi^0_{2i-1}$, write it as $P_{i+1}(\bar c) \iff \forall x\, \exists y\, Q(\bar c, x, y)$ with $Q$ in $\Pi^0_{2i-3}$. This is equivalent to $\forall x\, \varphi(\bar c, x)$, where $\varphi(\bar c, x)$ says that every $x' \le x$ has some $y$ with $Q(\bar c, x', y)$; once $\varphi(\bar c, x)$ fails it fails for all larger $x$. The remaining step is that $\varphi$, obtained from a $\Sigma^0_{2i-2}$ predicate by a bounded universal quantifier, is again in $\Sigma^0_{2i-2}$, for which the source cites Soare's textbook (p. 61). Writing $\varphi(\bar c, x) \iff \exists y\, P_i(\bar c, x, y)$ with $P_i$ in $\Pi^0_{2i-3}$ then gives both properties. A good expansion links a page for the closure of each class $\Sigma^0_m$ under bounded universal quantification; for $m = 1$, the recursively enumerable predicates, it follows from [Bounded universal quantification preserves recursive enumerability](../../../computability/decidable-and-recognizable-predicates/forall-mem.md).
+- Formalize the monotone normal form for $\Pi^0_{2n-3}$ predicates.
 
 ## Sources
 
