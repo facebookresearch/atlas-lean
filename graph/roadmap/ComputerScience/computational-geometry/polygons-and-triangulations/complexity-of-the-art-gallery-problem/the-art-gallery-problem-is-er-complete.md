@@ -20,4 +20,4 @@ The source's claims beyond the statement above. The source presents the result a
 
 ## Sources
 
-- M. Abrahamsen, A. Adamaszek and T. Miltzow, *The art gallery problem is $\exists\mathbb{R}$-complete*, in Proceedings of the 50th Annual ACM SIGACT Symposium on Theory of Computing (STOC 2018), 65–73, doi:[10.1145/3188745.3188868](https://doi.org/10.1145/3188745.3188868); numbering and pages of the full version read, arXiv:1704.06969v4: Theorem 1, p. 5, and its proof, p. 57, from Theorem 4, Theorem 7 and Theorem 45. <https://arxiv.org/abs/1704.06969v4>
+- M. Abrahamsen, A. Adamaszek and T. Miltzow, *The art gallery problem is $\exists\mathbb{R}$-complete*, Journal of the ACM 69(1) (2022), 1–70, doi:[10.1145/3486220](https://doi.org/10.1145/3486220) (not read; unverified), and in Proceedings of the 50th Annual ACM SIGACT Symposium on Theory of Computing (STOC 2018), 65–73, doi:[10.1145/3188745.3188868](https://doi.org/10.1145/3188745.3188868) (not read; unverified); read in the full version arXiv:1704.06969v4, whose numbering and pages are used: Theorem 1, p. 5, and its proof, p. 57, from Theorem 4, Theorem 7 and Theorem 45. <https://arxiv.org/abs/1704.06969v4>
