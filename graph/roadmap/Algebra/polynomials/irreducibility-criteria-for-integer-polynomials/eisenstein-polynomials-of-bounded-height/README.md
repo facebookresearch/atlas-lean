@@ -4,7 +4,10 @@ How often does Eisenstein’s criterion apply in an integer coefficient box? A s
 
 ## What is being counted
 
+- [A height box with prescribed leading coefficients](height-box-with-prescribed-leading-coefficients.md)
+- [The prime witness set of an integer polynomial](prime-witness-set-of-an-integer-polynomial.md)
 - [The two coefficient boxes for counting Eisenstein polynomials](coefficient-boxes.md)
+- [Partitioning a height box by the least witness](partitioning-a-height-box-by-the-least-witness.md)
 - [Divisibility classes for the coefficient sieve](divisibility-classes.md)
 
 ## Counting a single class
