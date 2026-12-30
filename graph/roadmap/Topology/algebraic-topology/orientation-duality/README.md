@@ -2,6 +2,8 @@
 
 The homology of topological manifolds: local homology and R-orientations, fundamental classes, the top homology of closed manifolds, orientable or not, and Poincaré duality, for closed manifolds and, through cohomology with compact supports, for manifolds that need not be compact; manifolds themselves are in Manifolds and geometric topology.
 
+For right exactness of tensoring with an abelian group (Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002 (online edition), §3.A, Lemma 3A.1, p. 262), see [Right exactness of tensoring: equality of image and kernel](../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/right-exactness.md) and [Tensor products of surjective module maps are surjective](../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/surjections.md), both in the case $R=\mathbb Z$.
+
 - [R-orientation of a topological manifold](homological-orientation.md)
 - [Local orientation of a manifold at a point](local-orientation.md)
 - [The orientation cover of a manifold](orientation-cover/README.md)
@@ -31,7 +33,6 @@ The homology of topological manifolds: local homology and R-orientations, fundam
 - [Local homology of a topological $n$-manifold $M$ at a point: $H_n(M, M - \{x\}; R)$ is a free $R$-module of rank one for every $x \in M$ and every commutative ring $R$ with identity](manifold-local-homology-rank-one.md)
 - [Mayer–Vietoris diagram for Poincaré duality with compact supports over a union of two open sets](mayer-vietoris-duality-diagram.md)
 - [Poincaré duality for noncompact manifolds: H^k_c(M; R) ≅ H_{n−k}(M; R) for an R-oriented n-manifold M](poincare-duality-noncompact.md)
-- [Tensoring abelian groups preserves right exactness](tensor-product-right-exactness.md)
 - [The coefficient comparison is an isomorphism when the preceding homology group vanishes](homology-coefficients-previous-zero.md)
 - [Integral local homology vanishes outside the manifold dimension](integral-local-homology-vanishes.md)
 - [Top-degree local homology is obtained by extending integral coefficients](local-homology-coefficient-isomorphism.md)

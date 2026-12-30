@@ -8,7 +8,8 @@ None.
 
 ## Proof depends on
 
-- [Tensoring abelian groups preserves right exactness](tensor-product-right-exactness.md)
+- [Right exactness of tensoring: equality of image and kernel](../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/right-exactness.md)
+- [Tensor products of surjective module maps are surjective](../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/surjections.md)
 
 ## Sources
 
