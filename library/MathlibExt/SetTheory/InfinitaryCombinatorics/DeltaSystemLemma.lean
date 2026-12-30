@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.SetTheory.InfinitaryCombinatorics.DeltaSystem
 public import Mathlib.Data.Set.Countable
+import Mathlib.Data.Set.Pairwise.Lattice
 import Mathlib.Order.Zorn
 
 /-!
@@ -27,23 +28,6 @@ That development uses the indexed lemma for finite patterns on Boolean cubes.
 open MetaMathlibExt
 
 namespace Set
-
-private theorem exists_maximal_pairwise_subset {X : Type*} (S : Set X)
-    (r : X → X → Prop) : ∃ M : Set X, M ⊆ S ∧ M.Pairwise r ∧
-      ∀ N : Set X, N ⊆ S → N.Pairwise r → M ⊆ N → N ⊆ M := by
-  classical
-  obtain ⟨M, hM⟩ := zorn_subset {M : Set X | M ⊆ S ∧ M.Pairwise r} (by
-    intro C hC hchain
-    refine ⟨⋃₀ C, ⟨?_, ?_⟩, fun A hA => Set.subset_sUnion_of_mem hA⟩
-    · rintro x ⟨A, hA, hx⟩
-      exact (hC hA).1 hx
-    · rintro x ⟨A, hA, hx⟩ y ⟨B, hB, hy⟩ hne
-      by_cases heq : A = B
-      · exact (hC hA).2 hx (heq ▸ hy) hne
-      · rcases hchain hA hB heq with h | h
-        · exact (hC hB).2 (h hx) hy hne
-        · exact (hC hA).2 hx (h hy) hne)
-  exact ⟨M, hM.1.1, hM.1.2, fun N hNS hNr hMN => hM.2 ⟨hNS, hNr⟩ hMN⟩
 
 private theorem uncountable_delta_system_bounded {X : Type*} [DecidableEq X] (n : ℕ)
     (S : Set (Finset X)) (hS : ¬ S.Countable) (hcard : ∀ s ∈ S, s.card ≤ n) :
@@ -92,8 +76,11 @@ private theorem uncountable_delta_system_bounded {X : Type*} [DecidableEq X] (n 
         intro x
         by_contra h
         exact hex ⟨x, h⟩
-      obtain ⟨M, hMS, hMpair, hmax⟩ :=
-        exists_maximal_pairwise_subset S (fun s t => Disjoint s t)
+      obtain ⟨M, ⟨hMS, hMpair⟩, hmax⟩ :=
+        zorn_subset {M : Set (Finset X) | M ⊆ S ∧ M.Pairwise Disjoint} fun C hC hc =>
+          ⟨⋃₀ C, ⟨Set.sUnion_subset fun _ h => (hC h).1,
+            (Set.pairwise_sUnion hc.directedOn).mpr fun _ h => (hC h).2⟩,
+            fun _ h => Set.subset_sUnion_of_mem h⟩
       have hMunc : ¬ M.Countable := by
         intro hmc
         let D : Set X := ⋃ s ∈ M, (s : Set X)
@@ -110,7 +97,7 @@ private theorem uncountable_delta_system_bounded {X : Type*} [DecidableEq X] (n 
                 exact hn ⟨m, hm, hd⟩
               have hp : (insert s M).Pairwise (fun s t => Disjoint s t) :=
                 hMpair.insert (fun m hm _ => ⟨hall m hm, (hall m hm).symm⟩)
-              have hsm := hmax _ (Set.insert_subset hs hMS) hp
+              have hsm := hmax ⟨Set.insert_subset hs hMS, hp⟩
                 (Set.subset_insert _ _) (Set.mem_insert _ _)
               exact hempty (disjoint_self.mp (hall s hsm))
             obtain ⟨m, hm, hdm⟩ := hi

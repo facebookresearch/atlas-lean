@@ -35,22 +35,6 @@ open Function Set
 
 variable {X C I : Type u}
 
-private theorem exists_finset_image [DecidableEq X] {f : I → X} (hf : Injective f)
-    (s : Finset X) (hs : (s : Set X) ⊆ range f) :
-    ∃ t : Finset I, t.image f = s := by
-  classical
-  refine ⟨s.preimage f hf.injOn, ?_⟩
-  rw [Finset.image_preimage, Finset.filter_eq_self.mpr hs]
-
-private theorem mk_finset_le {μ : Cardinal.{u}} (hμ : ℵ₀ ≤ μ) (hX : #X ≤ μ) :
-    #(Finset X) ≤ μ := by
-  let : Infinite μ.out := Cardinal.infinite_iff.mpr (by simpa using hμ)
-  obtain ⟨e⟩ : Nonempty (X ↪ μ.out) := (Cardinal.le_def _ _).mp (by simpa using hX)
-  calc
-    #(Finset X) ≤ #(Finset μ.out) := Cardinal.mk_le_of_injective
-      (Finset.mapEmbedding e).injective
-    _ = μ := by rw [Cardinal.mk_finset_of_infinite, Cardinal.mk_out]
-
 private def colorPattern [Preorder I] [DecidableEq X] (c : Finset X → C)
     (i : I) (p : Iio i → X) (x : X) (t : Finset (Iio i)) : C :=
   c (insert x (t.image p))
@@ -100,8 +84,11 @@ private theorem exists_end_homogeneous [DecidableEq X] {μ : Cardinal.{u}}
     have hprefix (i : J) : #(Iio i) ≤ μ := by
       apply Order.lt_succ_iff.mp
       exact (mk_Iio_lt i (by simp [J])).trans_eq hJ
+    have hfin (i : J) : #(Finset (Iio i)) ≤ μ :=
+      (mk_le_of_surjective List.toFinset_surjective).trans
+        ((mk_list_le_max _).trans (max_le hμ (hprefix i)))
     let e (i : J) : Finset (Iio i) ↪ μ.out :=
-      ((Cardinal.le_def _ _).mp ((mk_finset_le hμ (hprefix i)).trans_eq (mk_out _).symm)).some
+      ((Cardinal.le_def _ _).mp ((hfin i).trans_eq (mk_out _).symm)).some
     let defaultColor := c ∅
     let code (x : X) : J × (μ.out → C) :=
       (hit x, extend (e (hit x)) (pat x (hit x)) (fun _ ↦ defaultColor))
@@ -166,16 +153,9 @@ private theorem exists_end_homogeneous [DecidableEq X] {μ : Cardinal.{u}}
       · rfl
       · exact ((hstep x i (fun k ↦ hx k)).1 ⟨j, h⟩ hij).elim
     refine ⟨p x, x, hinj, fun i t ht ↦ ?_⟩
-    obtain ⟨r, hr⟩ := exists_finset_image (f := (Subtype.val : Iio i → J))
-      Subtype.val_injective t (fun j hj ↦ ⟨⟨j, ht j hj⟩, rfl⟩)
-    rw [← hr, Finset.image_image]
-    exact congrFun (hstep x i (fun j ↦ hx j)).2 r
+    rw [← Finset.subtype_map_of_mem ht, Finset.map_eq_image, Finset.image_image]
+    exact congrFun (hstep x i (fun j ↦ hx j)).2 (t.subtype (· < i))
 
-private theorem le_iterate_two_power (κ : Cardinal.{u}) (m : ℕ) :
-    κ ≤ (fun μ : Cardinal.{u} ↦ (2 : Cardinal.{u}) ^ μ)^[m] κ := by
-  induction m with
-  | zero => exact le_rfl
-  | succ m ih => rw [Function.iterate_succ_apply']; exact ih.trans (cantor _).le
 private theorem exists_homogeneous_finsets {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ)
     (m : ℕ) {X C : Type u} (hX : #X =
       succ ((fun μ : Cardinal.{u} ↦ (2 : Cardinal.{u}) ^ μ)^[m] κ))
@@ -196,14 +176,17 @@ private theorem exists_homogeneous_finsets {κ : Cardinal.{u}} (hκ : ℵ₀ ≤
       exact hsub (Finset.mem_singleton_self x)
   | succ m ih =>
     let μ := (fun ν : Cardinal.{u} ↦ (2 : Cardinal.{u}) ^ ν)^[m] κ
-    have hκμ : κ ≤ μ := le_iterate_two_power κ m
+    have hκμ : κ ≤ μ := Function.id_le_iterate_of_id_le
+      (f := fun ν : Cardinal.{u} ↦ 2 ^ ν) (fun ν ↦ (cantor ν).le) m κ
     have hX' : #X = succ ((2 : Cardinal.{u}) ^ μ) := by
       simpa only [Function.iterate_succ_apply', μ] using hX
     obtain ⟨p, x, hp, hend⟩ := exists_end_homogeneous (hκ.trans hκμ)
       (hC.trans_le hκμ) (hX'.symm ▸ lt_succ _) c
     obtain ⟨a, H, hH, hmono⟩ := ih (by simp [μ]) fun t ↦ c (insert x (t.image p))
     refine ⟨a, p '' H, (mk_image_eq hp).trans hH, fun s hs hsH ↦ ?_⟩
-    obtain ⟨t, ht⟩ := exists_finset_image hp s (hsH.trans (image_subset_range _ _))
+    let t := s.preimage p hp.injOn
+    have ht : t.image p = s := (Finset.image_preimage p s hp.injOn).trans
+      (Finset.filter_eq_self.mpr (hsH.trans (image_subset_range _ _)))
     have htcard : t.card = m + 1 + 1 := by
       rw [← ht, Finset.card_image_of_injective t hp] at hs
       exact hs
@@ -241,7 +224,8 @@ public theorem partitionRelation_erdosRado {κ : Cardinal.{u}} (hκ : ℵ₀ ≤
   refine ⟨ne_of_gt (aleph0_pos.trans_le hκ), fun _ ↦ ⟨?_, ?_, ?_⟩, fun c ↦ ?_⟩
   · exact_mod_cast Nat.succ_le_of_lt hn
   · exact (natCast_lt_aleph0.trans_le (hκ.trans (le_succ _))).le
-  · exact Order.succ_le_succ (le_iterate_two_power κ (n - 1))
+  · exact Order.succ_le_succ (Function.id_le_iterate_of_id_le
+      (f := fun μ : Cardinal.{u} ↦ 2 ^ μ) (fun μ ↦ (cantor μ).le) (n - 1) κ)
   · let X := (succ ((fun μ : Cardinal.{u} ↦ (2 : Cardinal.{u}) ^ μ)^[n - 1] κ)).ord.ToType
     let C := κ.ord.ToType
     let : Nonempty C := mk_ne_zero_iff.mp (by simpa [C] using ne_of_gt (aleph0_pos.trans_le hκ))
