@@ -21,6 +21,7 @@ import MathlibExt.Analysis.Convex.StdSimplexWeights
 import MathlibExt.Analysis.ODE.InvariantRegions
 import MathlibExt.Analysis.ODE.PicardIteration
 import MathlibExt.Probability.FiniteMarkovChainConvergence
+import MathlibExt.Probability.MarkovChain.FiniteJumpObservables
 
 /-!
 # Global convergence of mutation and recombination
@@ -116,19 +117,16 @@ noncomputable def sampleProbability {K : Type*} [Fintype K] {n N m : ℕ}
 /-! ## Identities for the forward field -/
 
 private lemma substring_replace {K : Type*} {n : ℕ} (I : Finset (Fin n))
-    (x : Genome K n) (y : I → K) : substring I (replace I x y) = y := by
-  funext i
-  simp [substring, replace, i.property]
+    (x : Genome K n) (y : I → K) : substring I (replace I x y) = y :=
+  Function.restrict_updateFinset x y
 
 private lemma replace_replace {K : Type*} {n : ℕ} (I : Finset (Fin n))
-    (x : Genome K n) (u v : I → K) : replace I (replace I x u) v = replace I x v := by
-  funext i
-  by_cases hi : i ∈ I <;> simp [replace, hi]
+    (x : Genome K n) (u v : I → K) : replace I (replace I x u) v = replace I x v :=
+  Function.updateFinset_updateFinset_of_subset (Subset.refl I) x u v
 
 private lemma replace_substring {K : Type*} {n : ℕ} (I : Finset (Fin n))
-    (x : Genome K n) : replace I x (substring I x) = x := by
-  funext i
-  by_cases hi : i ∈ I <;> simp [replace, substring, hi]
+    (x : Genome K n) : replace I x (substring I x) = x :=
+  Function.updateFinset_restrict (s := I) x
 
 private def exchange {X A : Type*} (get : X → A) (put : X → A → X)
     (hget : ∀ x a, get (put x a) = a) (hput : ∀ x a, put (put x a) (get x) = x) :
@@ -157,6 +155,17 @@ private lemma flux_pairing {X A : Type*} [Fintype X] [Fintype A]
   congr 1 <;> apply sum_congr rfl <;> intro x _ <;>
     apply sum_congr rfl <;> intro a _ <;> ring
 
+/-- On words over a finite alphabet, pairing a single site's net incoming flux with a
+real observable equals summing its increments against the outgoing flux. -/
+private lemma site_flux_pairing {K : Type*} [instK : Fintype K] {n : ℕ} (i : Fin n)
+    (α : K → K → ℝ) (p f : Genome K n → ℝ) :
+    (∑ x, f x * ∑ a, (α a (x i) * p (Function.update x i a) - α (x i) a * p x)) =
+      ∑ x, ∑ a, α (x i) a * p x * (f (Function.update x i a) - f x) := by
+  simpa only [Function.update_self] using flux_pairing (fun (x : Genome K n) => x i)
+    (fun x a => Function.update x i a) (fun x a => Function.update_self i a x)
+    (fun x a => by rw [Function.update_idem, Function.update_eq_self])
+    (fun x a => α (x i) a * p x) f
+
 private lemma sum_marginal {K : Type*} [Fintype K] {n : ℕ}
     (p : Genome K n → ℝ) (I : Finset (Fin n)) (f : (I → K) → ℝ) :
     (∑ y, marginal p I y * f y) = ∑ x, p x * f (substring I x) := by
@@ -181,10 +190,6 @@ private lemma rhs_pairing {K : Type*} [Fintype K] {n : ℕ}
     (α : Fin n → K → K → ℝ) (κ : ℝ) (φ : Similarity K n) (p f : Genome K n → ℝ) :
     (∑ x, f x * rhs α κ φ p x) = mutPair α p f + κ * ∑ I, recPair φ I p f := by
   classical
-  have hm (i : Fin n) := flux_pairing (fun (x : Genome K n) => x i)
-    (fun x a => Function.update x i a) (fun x a => Function.update_self i a x)
-    (fun x a => by rw [Function.update_idem, Function.update_eq_self])
-    (fun x a => α i (x i) a * p x) f
   have hr (I : Finset (Fin n)) := flux_pairing (substring I) (replace I)
     (substring_replace I) (fun x a => by rw [replace_replace, replace_substring])
     (fun x a => φ I (substring I x) a * marginal p I a * p x) f
@@ -208,7 +213,7 @@ private lemma rhs_pairing {K : Type*} [Fintype K] {n : ℕ}
   · simp_rw [mul_sum]
     rw [sum_comm]
     exact sum_congr rfl fun i _ => by
-      simpa only [Function.update_self, mul_sum] using hm i
+      simpa only [mul_sum] using site_flux_pairing i (α i) p f
   · simp_rw [← mul_assoc, mul_comm (f _) κ, mul_assoc κ, ← mul_sum]
     congr 1
     simp_rw [mul_sum]
@@ -249,12 +254,6 @@ private lemma contDiff_rhs {K : Type*} [Fintype K] {n : ℕ}
   fun_prop
 
 /-! ## Stationary laws and forward solutions -/
-
-private lemma simplex_sum {X : Type*} [Fintype X] (p : StdSimplex ℝ X) :
-    ∑ x, p.weights x = 1 := by
-  have h := p.total
-  change p.weights.sum (fun _ r => r) = 1 at h
-  rwa [Finsupp.sum_fintype _ _ fun _ => rfl] at h
 
 private lemma exists_stationary_jumps {X J : Type*} [Fintype X] [Fintype J] [Nonempty X]
     (next : X → J → X) (rate : X → J → ℝ) (h : ∀ x j, 0 ≤ rate x j) :
@@ -313,21 +312,13 @@ private lemma site_equilibrium {K : Type*} [Fintype K] [Nonempty K] (α : K → 
   classical
   obtain ⟨q, hq⟩ := exists_stationary_jumps (fun (_ : K) (b : K) => b) α hα
   have hs (b : K) : ∑ a, (α a b * q.weights a - α b a * q.weights b) = 0 := by
-    have ht := hq (fun a => if a = b then 1 else 0)
-    have hh (x : K) : (∑ j, α x j * ((if j = b then 1 else 0) -
-        (if x = b then 1 else 0))) = α x b - (if x = b then ∑ j, α x j else 0) := by
-      simp only [mul_sub, sum_sub_distrib]
-      rw [← sum_mul]
-      by_cases he : x = b <;> simp [mul_ite, he]
-    change (∑ x, q.weights x * ∑ j : K, α x j * ((if j = b then 1 else 0) -
-      (if x = b then 1 else 0))) = 0 at ht
-    simp_rw [hh] at ht
-    simp only [mul_sub, sum_sub_distrib, mul_ite, mul_zero, sum_ite_eq', mem_univ, ite_true] at ht
-    simpa only [sum_sub_distrib, mul_comm (α _ _) (q.weights _), ← mul_sum] using ht
-  obtain ⟨a, ha⟩ : ∃ a, 0 < q.weights a := by
-    by_contra! hh
-    have hz (a : K) : q.weights a = 0 := le_antisymm (hh a) (q.nonneg a)
-    simpa [hz] using simplex_sum q
+    let f (a : K) : ℝ := if a = b then 1 else 0
+    have h := flux_pairing id (fun _ a : K => a) (fun _ _ => rfl) (fun _ _ => rfl)
+      (fun x a => α x a * q.weights x) f
+    have hz := h.trans (by simpa only [mul_sum, mul_assoc, mul_left_comm, mul_comm] using hq f)
+    simpa [f, ite_mul] using hz
+  obtain ⟨a, ha⟩ := q.support_weights_nonempty
+  have ha := (q.nonneg a).lt_of_ne (Finsupp.mem_support_iff.mp ha).symm
   refine ⟨q, fun b => ?_, hs⟩
   induction hirr a b with
   | refl => exact ha
@@ -390,7 +381,7 @@ private lemma solution_exists {K : Type*} [Fintype K] {n : ℕ}
     have h := MetaMathlibExt.linear_invariant_of_hasDerivAt (F := F) (w := fun _ => 1)
       (fun y => by simp only [one_mul, F, Function.comp_apply, rhs_sum_zero])
       convex_univ (fun s _ => hu s) t (Set.mem_univ _) 0 (Set.mem_univ _)
-    simpa only [one_mul, hu0, simplex_sum] using h
+    simpa only [one_mul, hu0, StdSimplex.total_of_fintype] using h
   have hu' (t : ℝ) (ht : 0 ≤ t) : HasDerivAt u (rhs α κ φ (u t)) t := by
     have hb : u t ∈ Icc (0 : Genome K n → ℝ) 1 :=
       ⟨hn t ht, fun x => (single_le_sum (fun y _ => hn t ht y) (mem_univ x)).trans_eq (hs t)⟩
@@ -441,21 +432,15 @@ private lemma mutPair_productLaw (α : Fin n → K → K → ℝ) (q : Fin n →
   unfold mutPair
   apply sum_eq_zero
   intro i _
-  rw [← flux_pairing (fun (x : Genome K n) => x i) (fun x a => Function.update x i a)
-    (fun x a => Function.update_self i a x)
-    (fun x a => by rw [Function.update_idem, Function.update_eq_self])
-    (fun x a => α i (x i) a * productLaw q x) f]
+  rw [← site_flux_pairing i (α i) (productLaw q) f]
   apply sum_eq_zero
   intro x _
   have hfactor (a : K) :
-      productLaw q (Function.update x i a) = (∏ j ∈ univ.erase i, q j (x j)) * q i a := by
-    unfold productLaw
-    rw [← prod_erase_mul _ _ (mem_univ i), Function.update_self]
-    congr 1
-    exact prod_congr rfl fun j hj => by rw [Function.update_of_ne (ne_of_mem_erase hj)]
+      productLaw q (Function.update x i a) = (∏ j ∈ univ \ {i}, q j (x j)) * q i a := by
+    simp only [productLaw, Function.apply_update q, prod_update_of_mem (mem_univ i), mul_comm]
   have hx := hfactor (x i)
   rw [Function.update_eq_self] at hx
-  simp only [Function.update_self, hfactor]
+  simp only [hfactor]
   rw [hx]
   simp_rw [mul_left_comm (α i _ _) _ _, ← mul_sub, ← mul_sum, hq, mul_zero]
 
@@ -484,18 +469,22 @@ private lemma cross_productLaw (q : Fin n → K → ℝ) (I : Finset (Fin n))
   intro i _
   by_cases hi : i ∈ I <;> simp [cross, replace, substring, hi, mul_comm]
 
+/-- For a finite alphabet and symmetric similarity, the similarity-weighted sum of
+increments of any pair observable under substring exchange vanishes. -/
+private lemma sum_cross_increment {φ : Similarity K n} (hsymm : ∀ I u v, φ I u v = φ I v u)
+    (I : Finset (Fin n)) (f : Genome K n → Genome K n → ℝ) :
+    (∑ x, ∑ z, φ I (substring I x) (substring I z) *
+      (f (cross I (x, z)).1 (cross I (x, z)).2 - f x z)) = 0 := by
+  have h := sum_cross I (fun x z => φ I (substring I x) (substring I z) * f x z)
+  simp only [mul_sub, sum_sub_distrib, sub_eq_zero]
+  simpa only [cross, substring_replace, hsymm I (substring I _) (substring I _)] using h
+
 private lemma recPair_productLaw (φ : Similarity K n)
     (hsymm : ∀ I u v, φ I u v = φ I v u) (q : Fin n → K → ℝ)
     (I : Finset (Fin n)) (f : Genome K n → ℝ) : recPair φ I (productLaw q) f = 0 := by
-  have h := sum_cross I (fun x z =>
-    φ I (substring I x) (substring I z) * (productLaw q x * productLaw q z) * f x)
+  have h := sum_cross_increment hsymm I (fun x z => productLaw q x * productLaw q z * f x)
   simp only [cross_productLaw] at h
-  simp only [cross, substring_replace] at h
-  have hw (x z : Genome K n) := hsymm I (substring I z) (substring I x)
-  simp only [hw] at h
-  unfold recPair
-  simp only [mul_sub, sum_sub_distrib]
-  exact sub_eq_zero.mpr h
+  simpa only [recPair, cross, ← mul_sub, mul_assoc] using h
 
 private lemma rhs_productLaw (α : Fin n → K → K → ℝ) (κ : ℝ) (φ : Similarity K n)
     (hsymm : ∀ I u v, φ I u v = φ I v u) (q : Fin n → K → ℝ)
@@ -601,14 +590,7 @@ private lemma recPair_log_le (φ : Similarity K n)
     exact mul_le_mul_of_nonneg_left
       ((log_dissipation (mul_pos (hp x) (hp z)) (mul_pos (hp _) (hp _))).trans
         (sub_le_self _ (sq_nonneg _))) (hφ I _ _)
-  have hcancel : (∑ x, ∑ z, W x z *
-      (p (cross I (x, z)).1 * p (cross I (x, z)).2 - p x * p z)) = 0 := by
-    have h := sum_cross I (fun x z => W x z * (p x * p z))
-    have hw (x z : Genome K n) : W (cross I (x, z)).1 (cross I (x, z)).2 = W x z := by
-      simp only [W, cross, substring_replace]
-      exact hsymm I _ _
-    simp only [hw] at h
-    simp only [mul_sub, sum_sub_distrib, h, sub_self]
+  have hcancel := sum_cross_increment hsymm I (fun x z => p x * p z)
   have h := sum_le_sum fun x (_ : x ∈ univ) =>
     sum_le_sum fun z (_ : z ∈ univ) => hbound x z
   rw [hpair, hcancel] at h
@@ -646,10 +628,8 @@ private lemma dissipation_eq_zero_imp {α : Fin n → K → K → ℝ} {q p : Ge
     exact (sum_eq_zero_iff_of_nonneg (fun a _ => hE i x a)).1 hx a (mem_univ a)
   have hstep (x : Genome K n) (i : Fin n) (a : K) (ha : 0 < α i (x i) a) :
       r (Function.update x i a) = r x := by
-    have he := hz i x a
-    unfold E at he
-    have he' := (mul_eq_zero.mp he).resolve_left (mul_pos ha (hq x)).ne'
-    nlinarith [sq_nonneg (r (Function.update x i a) - r x)]
+    exact sub_eq_zero.mp (sq_eq_zero_iff.mp
+      ((mul_eq_zero.mp (hz i x a)).resolve_left (mul_pos ha (hq x)).ne'))
   have hupdate (x : Genome K n) (i : Fin n) (b : K) : r (Function.update x i b) = r x := by
     induction hirr i (x i) b with
     | refl => rw [Function.update_eq_self]
@@ -658,22 +638,11 @@ private lemma dissipation_eq_zero_imp {α : Fin n → K → K → ℝ} {q p : Ge
       rw [Function.update_idem] at hh
       exact hh.trans ih
   have hconst (x y : Genome K n) : r y = r x := by
-    have hI (I : Finset (Fin n)) : r (replace I x (substring I y)) = r x := by
+    have hI (I : Finset (Fin n)) : r (I.piecewise y x) = r x := by
       induction I using Finset.induction_on with
-      | empty =>
-        have he : replace ∅ x (substring ∅ y) = x := by funext i; simp [replace]
-        rw [he]
-      | @insert i I hi ih =>
-        have he : replace (insert i I) x (substring (insert i I) y) =
-            Function.update (replace I x (substring I y)) i (y i) := by
-          funext j
-          by_cases hj : j = i
-          · subst j
-            simp [replace, substring]
-          · simp [replace, substring, hj]
-        exact (congrArg r he).trans ((hupdate _ _ _).trans ih)
-    have he : replace univ x (substring univ y) = y := by funext i; simp [replace, substring]
-    simpa only [he] using hI univ
+      | empty => rw [piecewise_empty]
+      | @insert i I _ ih => rw [piecewise_insert, hupdate, ih]
+    simpa only [piecewise_univ] using hI univ
   obtain ⟨x⟩ : Nonempty (Genome K n) := by
     by_contra! hh
     simp at hqsum
@@ -836,9 +805,7 @@ private lemma entropy_gap {X : Type*} [Fintype X] {q p : X → ℝ}
   funext x
   have he := (sum_eq_zero_iff_of_nonneg (fun x _ => sq_nonneg (Real.sqrt (q x) -
     Real.sqrt (p x)))).1 (le_antisymm (hE.trans_eq hz) hN) x (mem_univ x)
-  have hs : Real.sqrt (q x) = Real.sqrt (p x) := by nlinarith
-  have hs' : Real.sqrt (p x) ^ 2 = Real.sqrt (q x) ^ 2 := congrArg (fun r : ℝ => r ^ 2) hs.symm
-  rwa [Real.sq_sqrt (hq x).le, Real.sq_sqrt (hp.1 x)] at hs'
+  rwa [sq_eq_zero_iff, sub_eq_zero, Real.sqrt_inj (hq x).le (hp.1 x), eq_comm] at he
 
 private lemma uniform_gap {X : Type*} [Fintype X] {q : X → ℝ}
     {g : (X → ℝ) → ℝ} (hg : Continuous g)
@@ -1014,12 +981,9 @@ private lemma empirical_update_pairing (z : Population K n N) (a : Fin (N + 1))
     (y : Genome K n) (f : Genome K n → ℝ) :
     (∑ x, empirical (Function.update z a y) x * f x) - (∑ x, empirical z x * f x) =
       (f y - f (z a)) / (N + 1) := by
-  classical
-  simp only [empirical_pairing, ← sub_div, ← sum_sub_distrib]
+  rw [empirical_pairing, empirical_pairing, ← sub_div]
   congr 1
-  rw [← sum_erase_add _ _ (mem_univ a), Function.update_self]
-  rw [sum_eq_zero fun b hb => by rw [Function.update_of_ne (ne_of_mem_erase hb), sub_self],
-    zero_add]
+  simpa only [one_mul] using FiniteJump.weighted_sum_update (fun _ => 1) f z a y
 
 private lemma generator_empirical_pairing (α : Fin n → K → K → ℝ) (κ : ℝ)
     (φ : Similarity K n) (f : Genome K n → ℝ) (z : Population K n N) :
@@ -1068,14 +1032,10 @@ private lemma empirical_update_close (z : Population K n N) (a : Fin (N + 1))
     (y x : Genome K n) :
     |empirical (Function.update z a y) x - empirical z x| ≤ ((N : ℝ) + 1)⁻¹ := by
   classical
+  have he := FiniteJump.weighted_sum_update (fun _ => 1) (fun w => if w = x then 1 else 0) z a y
+  simp only [one_mul] at he
   unfold empirical
-  rw [← sub_div, ← sum_sub_distrib, ← sum_erase_add _ _ (mem_univ a), Function.update_self]
-  have he : (∑ b ∈ univ.erase a, ((if Function.update z a y b = x then (1 : ℝ) else 0) -
-      (if z b = x then 1 else 0))) = 0 := by
-    apply sum_eq_zero
-    intro b hb
-    rw [Function.update_of_ne (ne_of_mem_erase hb), sub_self]
-  rw [he, zero_add, abs_div, abs_of_pos (by positivity : (0 : ℝ) < N + 1), ← one_div]
+  rw [← sub_div, he, abs_div, abs_of_pos (by positivity : (0 : ℝ) < N + 1), ← one_div]
   refine div_le_div_of_nonneg_right ?_ (by positivity)
   split_ifs <;> norm_num
 
@@ -1192,8 +1152,8 @@ private lemma deviation_tendsto (α : Fin n → K → K → ℝ) (κ : ℝ) (φ 
       mul_le_mul_of_nonneg_left
         ((hgen N z).trans (add_le_add_left (hdrift (empirical z) (hprob z)) _)) ((ρ N).nonneg z)
     rw [hE] at h
-    simp only [mul_add, sum_add_distrib, mul_neg, sum_neg_distrib, ← sum_mul, simplex_sum,
-      one_mul] at h
+    simp only [mul_add, sum_add_distrib, mul_neg, sum_neg_distrib, ← sum_mul,
+      StdSimplex.total_of_fintype, one_mul] at h
     linarith only [h]
   have h2 : c * deviationProbability (ρ N) q ε ≤ ∑ z, (ρ N).weights z * D (empirical z) := by
     unfold deviationProbability
@@ -1227,14 +1187,14 @@ private lemma sample_tendsto {q : StdSimplex ℝ (Genome K n)}
     ⟨prod_nonneg fun j _ => hp.1 (x j),
       prod_le_one₀ (fun j _ => hp.1 (x j)) (fun j _ => simplexSet_le_one hp (x j))⟩
   let Q : Genome K n → ℝ := q.weights
-  have hQ := hG Q ⟨q.nonneg, simplex_sum q⟩
+  have hQ := hG Q ⟨q.nonneg, q.total_of_fintype⟩
   refine Metric.tendsto_atTop.mpr fun ε hε => ?_
   obtain ⟨r, hr, hsmall⟩ := Metric.continuousAt_iff.mp (hcG.continuousAt (x := Q))
     (ε / 2) (by positivity)
   obtain ⟨L, hL⟩ := eventually_atTop.1 ((hρ r hr) (Iio_mem_nhds (show 0 < ε / 2 by positivity)))
   refine ⟨L, fun N hN => ?_⟩
   change dist (∑ z, (ρ N).weights z * G (empirical z)) (G Q) < ε
-  rw [Real.dist_eq, ← one_mul (G Q), ← simplex_sum (ρ N), sum_mul, ← sum_sub_distrib]
+  rw [Real.dist_eq, ← one_mul (G Q), ← (ρ N).total_of_fintype, sum_mul, ← sum_sub_distrib]
   refine (abs_sum_le_sum_abs _ _).trans_lt ?_
   have hstep (z : Population K n N) :
       |(ρ N).weights z * G (empirical z) - (ρ N).weights z * G Q| ≤
@@ -1251,7 +1211,7 @@ private lemma sample_tendsto {q : StdSimplex ℝ (Genome K n)}
       rw [Real.dist_eq] at hh
       exact mul_le_mul_of_nonneg_left hh.le ((ρ N).nonneg z)
   have he := sum_le_sum fun z (_ : z ∈ univ) => hstep z
-  rw [sum_add_distrib, ← sum_mul, simplex_sum, one_mul] at he
+  rw [sum_add_distrib, ← sum_mul, StdSimplex.total_of_fintype, one_mul] at he
   have hh := hL N hN
   change deviationProbability (ρ N) q r < ε / 2 at hh
   change _ ≤ ε / 2 + deviationProbability (ρ N) q r at he
@@ -1306,7 +1266,7 @@ public theorem mutation_recombination_global_convergence
   choose qSite hpos hstat using fun i => site_equilibrium (α i) (hα i) (hirr i)
   let Q := productLaw fun i => (qSite i).weights
   have hQ : ∀ x, 0 < Q x := productLaw_pos hpos
-  have hQsum : ∑ x, Q x = 1 := productLaw_sum (fun i => simplex_sum (qSite i))
+  have hQsum : ∑ x, Q x = 1 := productLaw_sum (fun i => (qSite i).total_of_fintype)
   let q : StdSimplex ℝ (Genome K n) := StdSimplex.ofWeights Q (fun x => (hQ x).le) hQsum
   have hq : (q.weights : Genome K n → ℝ) = Q :=
     funext (StdSimplex.ofWeights_weights _ _ _)
@@ -1317,11 +1277,11 @@ public theorem mutation_recombination_global_convergence
   have hDq (p : Genome K n → ℝ) (hp : p ∈ simplexSet (Genome K n)) (he : D p = 0) : p = Q :=
     dissipation_eq_zero_imp hα hirr hQ hp.1 hQsum hp.2 he
   have hbound := fun η hη => eventually_entropy_drift α κ φ hα hκ hφ hsymm
-    (fun i => (qSite i).weights) hpos hstat (fun i => simplex_sum (qSite i)) (η := η) hη
+    (fun i => (qSite i).weights) hpos hstat (fun i => (qSite i).total_of_fintype) (η := η) hη
   have hconv (μ : ℝ → StdSimplex ℝ (Genome K n)) (hμ : IsSolution α κ φ μ) :
       Tendsto μ atTop (𝓝 q) := by
     let u (t : ℝ) : Genome K n → ℝ := (μ t).weights
-    have hu (t : ℝ) : u t ∈ simplexSet (Genome K n) := ⟨(μ t).nonneg, simplex_sum (μ t)⟩
+    have hu (t : ℝ) : u t ∈ simplexSet (Genome K n) := ⟨(μ t).nonneg, (μ t).total_of_fintype⟩
     have hc : ContinuousOn u (Ici 0) :=
       continuousOn_pi.mpr fun x => (StdSimplex.continuous_weights_apply ℝ x).comp_continuousOn hμ.1
     have hd (a b : ℝ) (ha : 0 ≤ a) (hab : a ≤ b) (d : ℝ)
