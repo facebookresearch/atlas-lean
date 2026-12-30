@@ -79,123 +79,61 @@ private theorem weighted_subsets {R : Type*} [CommSemiring R] (q : R) (n b : ℕ
         obtain ⟨s, _, rfl⟩ := mem_image.mp ht'
         exact hzero ((mem_powersetCard.mp ht).1 (mem_insert_self 0 s))
 
-
-private theorem coeff_tail (n r : ℕ) (f : ℚ⟦X⟧) :
-    coeff n (f * ∏ i ∈ range r, (1 - X ^ (n + 1 + i))) = coeff n f := by
-  induction r with
-  | zero => simp
-  | succ r ih =>
-    rw [prod_range_succ, ← mul_assoc, mul_sub, mul_one, map_sub,
-      coeff_mul_X_pow']
-    simp [show ¬ n + 1 + r ≤ n by omega, ih]
-
-private theorem gauss_times_poch (n r : ℕ) :
-    gaussBinom (X : ℚ⟦X⟧) (n + r) r * qPochFin X r =
-      ∏ i ∈ range r, (1 - X ^ (n + 1 + i)) := by
-  have h := gaussBinom_mul_qPochFin_mul_qPochFin (X : ℚ⟦X⟧) (n + r) r (by omega)
-  have hn : IsUnit (qPochFin (X : ℚ⟦X⟧) n) := by
-    exact PowerSeries.isUnit_iff_constantCoeff.mpr (by simp [qPochFin, map_prod])
-  apply hn.mul_right_cancel
-  rw [Nat.add_sub_cancel] at h
-  rw [h, qPochFin, prod_range_add]
-  simp [qPochFin, Nat.add_assoc, Nat.add_comm 1, mul_comm]
-
+/-- For all natural numbers `n`, `r` and every power series `f` over `ℚ`, multiplying `f` by the
+Gaussian binomial coefficient of `n + r` and `r` at `X` or by the inverse of the finite
+`X`-Pochhammer symbol of length `r` gives the same coefficient of `X ^ n`. -/
 private theorem coeff_weighted_gauss (n r : ℕ) (f : ℚ⟦X⟧) :
     coeff n (f * gaussBinom X (n + r) r) =
       coeff n (f * (qPochFin X r)⁻¹) := by
-  have hp : constantCoeff (qPochFin (X : ℚ⟦X⟧) r) = 1 := by
-    simp [qPochFin, map_prod]
-  have he : gaussBinom (X : ℚ⟦X⟧) (n + r) r =
-      (qPochFin X r)⁻¹ * ∏ i ∈ range r, (1 - X ^ (n + 1 + i)) := by
-    rw [mul_comm ((qPochFin X r)⁻¹)]
-    exact (PowerSeries.eq_mul_inv_iff_mul_eq (by simp [hp])).mpr (gauss_times_poch n r)
-  rw [he, ← mul_assoc, coeff_tail]
+  have hu (m : ℕ) : IsUnit (qPochFin (X : ℚ⟦X⟧) m) :=
+    PowerSeries.isUnit_iff_constantCoeff.mpr (by simp [qPochFin, map_prod])
+  have hr := gaussBinom_mul_qPochFin_mul_qPochFin (X : ℚ⟦X⟧) (n + r) r (by omega)
+  have hn := gaussBinom_mul_qPochFin_mul_qPochFin (X : ℚ⟦X⟧) (n + r) n (by omega)
+  rw [Nat.add_sub_cancel] at hr
+  rw [Nat.add_sub_cancel_left, mul_right_comm, ← hr] at hn
+  rw [← (hu r).mul_right_cancel ((hu n).mul_right_cancel hn), add_comm n r,
+    coeff_mul_gaussBinom_eq_coeff_mul_inv_qPochFin constantCoeff_X]
 
-
+/-- If the multiset of parts of the partition `p` is the finite set `s` and `a ∈ s`, then the row
+of `p` whose index is one more than the number of elements of `s` above `a` has length `a`. -/
 private theorem row_of_rank {n a : ℕ} (p : n.Partition) (s : Finset ℕ)
     (hp : p.parts = s.val) (ha : a ∈ s) :
     partitionRowLen p ((s.filter (a < ·)).card + 1) = a := by
   have han : a ≤ n := Nat.Partition.le_of_mem_parts (p := p) (by simpa [hp] using ha)
-  have hapos : 1 ≤ a := p.parts_pos (by simpa [hp] using ha)
-  have hcol (j : ℕ) : partitionColLen p j = (s.filter (j ≤ ·)).card := by
-    simp [partitionColLen, hp, ← filter_val]
-  have hrank : s.filter (a ≤ ·) = insert a (s.filter (a < ·)) := by
-    ext j
-    simp only [mem_filter, mem_insert]
-    constructor
-    · rintro ⟨hj, haj⟩
-      by_cases h : j = a
-      · exact Or.inl h
-      · exact Or.inr ⟨hj, by omega⟩
-    · rintro (rfl | ⟨hj, haj⟩)
-      · exact ⟨ha, le_rfl⟩
-      · exact ⟨hj, haj.le⟩
+  have hcol (j : ℕ) : (s.filter (a < ·)).card + 1 ≤ partitionColLen p j ↔ j ≤ a := by
+    rw [show partitionColLen p j = (s.filter (j ≤ ·)).card by
+      simp [partitionColLen, hp, ← filter_val], Nat.succ_le_iff]
+    refine ⟨fun h => ?_, fun hja => card_lt_card ?_⟩
+    · by_contra! haj
+      exact h.not_ge (card_le_card (monotone_filter_right s fun _ _ hx => haj.trans_le hx))
+    · exact (ssubset_iff_of_subset (monotone_filter_right s fun _ _ hx => hja.trans hx.le)).mpr
+        ⟨a, by simp [ha, hja], by simp⟩
   have he : (Icc 1 n).filter (fun j => (s.filter (a < ·)).card + 1 ≤
       partitionColLen p j) = Icc 1 a := by
     ext j
     simp only [mem_filter, mem_Icc, hcol]
-    constructor
-    · rintro ⟨⟨hj, _⟩, hcard⟩
-      refine ⟨hj, ?_⟩
-      by_contra! haj
-      have hsub : s.filter (j ≤ ·) ⊆ s.filter (a < ·) := by
-        intro x hx
-        obtain ⟨hs, hx⟩ := mem_filter.mp hx
-        exact mem_filter.mpr ⟨hs, lt_of_lt_of_le haj hx⟩
-      have := card_le_card hsub
-      omega
-    · rintro ⟨hj, hja⟩
-      refine ⟨⟨hj, hja.trans han⟩, ?_⟩
-      have hsub : s.filter (a ≤ ·) ⊆ s.filter (j ≤ ·) := by
-        intro x hx
-        obtain ⟨hs, hx⟩ := mem_filter.mp hx
-        exact mem_filter.mpr ⟨hs, hja.trans hx⟩
-      have hcard := card_le_card hsub
-      rw [hrank, card_insert_of_notMem (by simp)] at hcard
-      exact hcard
-  rw [partitionRowLen, he, Nat.card_Icc]
-  omega
-
-private theorem rank_exists (s : Finset ℕ) (r : ℕ) (hr : 1 ≤ r) (hrs : r ≤ s.card) :
-    ∃ a ∈ s, (s.filter (a < ·)).card + 1 = r := by
-  let j : Fin s.card := ⟨s.card - r, by omega⟩
-  let f := s.orderEmbOfFin rfl
-  refine ⟨f j, s.orderEmbOfFin_mem rfl j, ?_⟩
-  have he : s.filter (f j < ·) =
-      ((univ : Finset (Fin s.card)).filter (fun i => j < i)).map f.toEmbedding := by
-    calc
-      _ = ((univ : Finset (Fin s.card)).map f.toEmbedding).filter (f j < ·) :=
-        congrArg (fun t : Finset ℕ => t.filter (f j < ·)) (s.map_orderEmbOfFin_univ rfl).symm
-      _ = _ := by
-        rw [filter_map]
-        congr 1
-        ext i
-        simp [f]
-  rw [he, card_map]
-  have hle : (univ : Finset (Fin s.card)).filter (fun i => ¬ j < i) =
-      univ.filter (fun i => i.val < j.val + 1) := by
-    ext i
-    simp only [mem_filter, mem_univ, true_and, Fin.lt_def]
     omega
-  have hcard := card_filter_add_card_filter_not (s := univ)
-    (fun i : Fin s.card => j < i)
-  rw [hle, Fin.card_filter_val_lt, card_univ, Fintype.card_fin] at hcard
-  dsimp [j] at hcard ⊢
-  omega
+  rw [partitionRowLen, he, Nat.card_Icc, Nat.add_sub_cancel]
 
+/-- If the multiset of parts of the partition `p` is the finite set `s`, `r ≥ 1` and the row `r`
+of `p` is nonempty, then the length of that row lies in `s` and exactly `r - 1` elements of `s`
+are larger. -/
 private theorem row_rank {n r : ℕ} (p : n.Partition) (s : Finset ℕ)
     (hp : p.parts = s.val) (hr : 1 ≤ r) (hpos : 1 ≤ partitionRowLen p r) :
     partitionRowLen p r ∈ s ∧ (s.filter (partitionRowLen p r < ·)).card + 1 = r := by
   have hrs : r ≤ s.card := by
-    by_contra! h
-    have he : (Icc 1 n).filter (fun j => r ≤ partitionColLen p j) = ∅ := by
-      apply filter_eq_empty_iff.mpr
-      intro j _ hj
-      have hc : partitionColLen p j ≤ s.card := by
-        simpa [partitionColLen, hp, ← filter_val] using (card_filter_le s (j ≤ ·))
-      omega
-    simp [partitionRowLen, he] at hpos
-  obtain ⟨a, ha, har⟩ := rank_exists s r hr hrs
+    obtain ⟨j, hj⟩ := card_pos.mp hpos
+    refine (mem_filter.mp hj).2.trans ?_
+    simpa [partitionColLen, hp, ← filter_val] using card_filter_le s (j ≤ ·)
+  obtain ⟨a, ha, har⟩ := surjOn_of_injOn_of_card_le (t := range s.card)
+    (fun a => (s.filter (a < ·)).card)
+    (fun a ha => mem_coe.mpr (mem_range.mpr
+      (card_lt_card (filter_ssubset.mpr ⟨a, ha, lt_irrefl a⟩))))
+    (fun a ha b hb h => by
+      rw [← row_of_rank p s hp ha, ← row_of_rank p s hp hb]
+      exact congrArg (partitionRowLen p <| · + 1) h)
+    (card_range _).le (mem_coe.mpr (mem_range.mpr (show r - 1 < s.card by omega)))
+  have har : (s.filter (a < ·)).card + 1 = r := by dsimp only at har; omega
   have he := row_of_rank p s hp ha
   rw [har] at he
   simpa [he] using And.intro ha har
@@ -517,27 +455,6 @@ private theorem exists_shape {n m k d : ℕ} {h : ℤ} (hm : 1 ≤ m)
   rw [he]
   exact hs
 
-private theorem ranks_differ (s : Finset ℕ) (a b : ℕ) (hb : b ∈ s) (hab : a < b) :
-    (s.filter (b < ·)).card < (s.filter (a < ·)).card := by
-  apply card_lt_card
-  apply ssubset_iff_subset_ne.mpr
-  refine ⟨?_, ?_⟩
-  · intro x hx
-    obtain ⟨hxs, hbx⟩ := mem_filter.mp hx
-    exact mem_filter.mpr ⟨hxs, hab.trans hbx⟩
-  · intro he
-    have h := congrArg (fun t : Finset ℕ => b ∈ t) he
-    simp [hb, hab] at h
-
-private theorem rank_inj (s : Finset ℕ) (a b : ℕ) (ha : a ∈ s) (hb : b ∈ s)
-    (hc : (s.filter (a < ·)).card = (s.filter (b < ·)).card) : a = b := by
-  rcases lt_trichotomy a b with hab | hab | hab
-  · have := ranks_differ s a b hb hab
-    omega
-  · exact hab
-  · have := ranks_differ s b a ha hab
-    omega
-
 private theorem shapes_inj {n m k d : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k)
     (t t' : Shape) (ht : t ∈ shapes n m k d) (ht' : t' ∈ shapes n m k d)
     (he : parts m t = parts m t') : t = t' := by
@@ -549,7 +466,10 @@ private theorem shapes_inj {n m k d : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k)
       ((parts m t).filter (m + t'.1 - 1 < ·)).card := by
     rw [(parts_filters hm hk t ht).1, (mem_powersetCard.mp htU).2,
       he, (parts_filters hm hk t' ht').1, (mem_powersetCard.mp htU').2]
-  have hab := rank_inj (parts m t) _ _ ha hb hc
+  let p : (parts m t).val.sum.Partition :=
+    ⟨(parts m t).val, fun hx => parts_pos hm hk t ht _ hx, rfl⟩
+  have hab := row_of_rank p _ rfl ha
+  rw [hc, row_of_rank p _ rfl hb] at hab
   have hl := (shape_bounds hm hk t ht).1
   have hl' := (shape_bounds hm hk t' ht').1
   have ell : t.1 = t'.1 := by omega

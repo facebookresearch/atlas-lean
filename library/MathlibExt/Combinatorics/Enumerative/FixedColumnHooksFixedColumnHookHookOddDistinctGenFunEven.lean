@@ -85,29 +85,20 @@ private theorem weighted_stride (q : ℚ⟦X⟧) (n b a : ℕ) :
         obtain ⟨s, _, rfl⟩ := mem_image.mp ht'
         exact ha ((mem_powersetCard.mp ht).1 (mem_insert_self a s))
 
+/-- For all natural numbers `n`, `d` and every power series `f` over `ℚ`, multiplying `f` by the
+Gaussian binomial coefficient of `n + d` and `d` at `X ^ 2` or by the inverse of the finite
+`X ^ 2`-Pochhammer symbol of length `d` gives the same coefficient of `X ^ n`. -/
 private theorem coeff_gauss_even (n d : ℕ) (f : ℚ⟦X⟧) :
     coeff n (f * gaussBinom (X ^ 2) (n + d) d) =
       coeff n (f * (qPochFin (X ^ 2) d)⁻¹) := by
-  have hp (r : ℕ) : constantCoeff (qPochFin ((X : ℚ⟦X⟧) ^ 2) r) = 1 := by
-    simp [qPochFin, map_prod]
-  have he : gaussBinom ((X : ℚ⟦X⟧) ^ 2) (n + d) d =
-      (qPochFin (X ^ 2) d)⁻¹ * ∏ i ∈ range d, (1 - (X ^ 2) ^ (n + 1 + i)) := by
-    rw [mul_comm ((qPochFin (X ^ 2) d)⁻¹)]
-    apply (PowerSeries.eq_mul_inv_iff_mul_eq (by simp [hp])).mpr
-    have hn : IsUnit (qPochFin ((X : ℚ⟦X⟧) ^ 2) n) :=
-      PowerSeries.isUnit_iff_constantCoeff.mpr (by simp [hp])
-    apply hn.mul_right_cancel
-    have hg := gaussBinom_mul_qPochFin_mul_qPochFin
-      ((X : ℚ⟦X⟧) ^ 2) (n + d) d (by omega)
-    rw [Nat.add_sub_cancel] at hg
-    rw [hg, qPochFin, prod_range_add]
-    simp [qPochFin, Nat.add_assoc, Nat.add_comm 1, mul_comm]
-  rw [he, ← mul_assoc]
-  apply coeff_mul_prod_one_sub_of_lt_order
-  intro i _
-  rw [← pow_mul, order_X_pow]
-  norm_cast
-  omega
+  have hu (r : ℕ) : IsUnit (qPochFin ((X : ℚ⟦X⟧) ^ 2) r) :=
+    PowerSeries.isUnit_iff_constantCoeff.mpr (by simp [qPochFin, map_prod])
+  have hd := gaussBinom_mul_qPochFin_mul_qPochFin ((X : ℚ⟦X⟧) ^ 2) (n + d) d (by omega)
+  have hn := gaussBinom_mul_qPochFin_mul_qPochFin ((X : ℚ⟦X⟧) ^ 2) (n + d) n (by omega)
+  rw [Nat.add_sub_cancel] at hd
+  rw [Nat.add_sub_cancel_left, mul_right_comm, ← hd] at hn
+  rw [← (hu d).mul_right_cancel ((hu n).mul_right_cancel hn), add_comm n d,
+    coeff_mul_gaussBinom_eq_coeff_mul_inv_qPochFin (by simp)]
 
 private theorem even_hook_indices (m l : ℕ) (hme : Even m) (hl : Even l)
     (hm : 1 ≤ m) (hlp : 1 ≤ l) :
