@@ -57,7 +57,8 @@ private theorem not_majorityPrefers_two_one : ¬ MajorityPrefers condorcetProfil
 
 /-- In the Condorcet cycle `condorcetProfile`, no singleton is a Condorcet winning set. -/
 example (a : Fin 3) : ¬ IsCondorcetWinningSet condorcetProfile {a} := by
-  rw [isCondorcetWinningSet_singleton_iff]
+  rw [isCondorcetWinningSet_singleton_iff condorcetProfile a inferInstance inferInstance
+    inferInstance]
   intro h
   fin_cases a
   · exact condorcet_nmaj02 (h 2 (by decide))
@@ -77,13 +78,14 @@ example : condorcetDimension condorcetProfile = 2 := by
   have hle : condorcetDimension condorcetProfile ≤ 2 := by
     simpa using condorcetDimension_le hwin
   have hne : condorcetDimension condorcetProfile ≠ 1 := by
-    rw [Ne, condorcetDimension_eq_one_iff]
+    rw [Ne, condorcetDimension_eq_one_iff condorcetProfile inferInstance inferInstance
+      inferInstance]
     rintro ⟨a, ha⟩
     fin_cases a
     · exact condorcet_nmaj02 (ha 2 (by decide))
     · exact condorcet_nmaj10 (ha 0 (by decide))
     · exact not_majorityPrefers_two_one (ha 1 (by decide))
-  have hge := one_le_condorcetDimension condorcetProfile
+  have hge := one_le_condorcetDimension condorcetProfile inferInstance
   omega
 
 /-- For every alternative `a` of a finite type and every finite nonempty set of voters, some
@@ -91,6 +93,6 @@ profile has `a` as its Condorcet winner and has Condorcet dimension `1`. -/
 example {Alt Voter : Type*} [Fintype Alt] [DecidableEq Alt] [Fintype Voter] [Nonempty Voter]
     (a : Alt) : ∃ Q : Profile Alt Voter, IsCondorcetWinner Q a ∧ condorcetDimension Q = 1 := by
   obtain ⟨Q, hQ⟩ := exists_isCondorcetWinner (Voter := Voter) a
-  exact ⟨Q, hQ, (condorcetDimension_eq_one_iff Q).mpr ⟨a, hQ⟩⟩
+  exact ⟨Q, hQ, (condorcetDimension_eq_one_iff Q inferInstance inferInstance ⟨a⟩).mpr ⟨a, hQ⟩⟩
 
 end MathlibExtTest.GameTheory.SocialChoice.CondorcetWinningSets
