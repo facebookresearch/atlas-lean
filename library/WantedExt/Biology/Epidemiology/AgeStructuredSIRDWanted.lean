@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.AgeStructuredSIRD
 public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdFeedbackAttraction
+public import Domains.Biology.Epidemiology.AgeStructuredSIRDSirdPeakReduction
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 
@@ -71,24 +72,6 @@ theorem_wanted sird_input_invariance (T : ℝ) (hT : 0 ≤ T) (u : ℝ → Fin n
     (hu : ∀ t ∈ Icc 0 T, ∀ k, 0 ≤ u t k) (hint : IntervalIntegrable u volume 0 T)
     (x : ℝ → State n) (h₀ : x 0 ∈ m.box) (hx : m.IsSolutionOn u x (Icc 0 T)) :
     ∀ t ∈ Icc 0 T, x t ∈ m.box
-
-/-- Sonveaux, Prieur, Besançon and Winkin state that vaccination strictly lowers the peak
-infected count in one class under the following conditions. Start both trajectories at the
-same admissible state with at least one infection and `λ M S(0) > N γ`, where `γ` is the
-removal rate. Compare a locally integrable nonnegative input positive throughout some `[0,δ]`
-with `δ > 0` to no vaccination. Both maxima on the half-line are attained.
-
-Source: The ATLAS roadmap, *Feedback-linearizing vaccination law for the age-structured SIRD model*,
-locates peak reduction in Section 4 of [C. Sonveaux, C. Prieur, G. Besançon and J. J. Winkin,
-arXiv:2410.19481 (2024) (not read; unverified)][sonveaux2024observer]. -/
-theorem_wanted sird_peak_reduction (p : Parameters 1) (u : ℝ → Fin 1 → ℝ)
-    (hu : ∀ t ≥ 0, 0 ≤ u t 0) (hint : ∀ T ≥ 0, IntervalIntegrable u volume 0 T)
-    (hstart : ∃ δ > 0, ∀ t ∈ Icc 0 δ, 0 < u t 0)
-    (x y : ℝ → State 1) (h₀ : x 0 ∈ p.box) (heq : y 0 = x 0) (hi : 1 ≤ (x 0).1.2 0)
-    (hs : p.size 0 * p.removal 0 < p.transmission * p.contact 0 0 * (x 0).1.1 0)
-    (hx : p.IsSolutionOn u x (Ici 0)) (hy : p.IsSolutionOn 0 y (Ici 0)) :
-    ∃ a b : ℝ, IsGreatest ((fun t => (x t).1.2 0) '' Ici 0) a ∧
-      IsGreatest ((fun t => (y t).1.2 0) '' Ici 0) b ∧ a < b
 
 /-- Sonveaux, Prieur, Besançon and Winkin state that each infected output has relative degree
 two on `𝒟`. At every state its directional derivative along the controlled field is independent
