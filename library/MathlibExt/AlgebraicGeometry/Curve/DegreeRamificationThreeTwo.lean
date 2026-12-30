@@ -83,25 +83,12 @@ private theorem ord_neg_iff {f : F} (hf : f ≠ 0) : w.ord f < 0 ↔ 1 < w.adicV
   rw [Place.ord, neg_lt_zero, ← WithZero.log_one,
     WithZero.log_lt_log one_ne_zero (w.adicValuation_ne_zero hf)]
 
-private theorem adicValuation_algebraMap {c : K} (hc : c ≠ 0) :
-    w.adicValuation (algebraMap K F c) = 1 := by
-  apply le_antisymm (w.adicValuation_algebraMap_le_one c)
-  have h1 : w.adicValuation (algebraMap K F c) * w.adicValuation (algebraMap K F c⁻¹) = 1 := by
-    rw [← map_mul, ← map_mul, mul_inv_cancel₀ hc, map_one, map_one]
-  have h2 := w.adicValuation_algebraMap_le_one c⁻¹
-  by_contra h
-  rw [not_le] at h
-  have : w.adicValuation (algebraMap K F c) * w.adicValuation (algebraMap K F c⁻¹) < 1 * 1 :=
-    mul_lt_mul_of_lt_of_le_of_nonneg_of_pos h h2 zero_le zero_lt_one
-  rw [h1, one_mul] at this
-  exact lt_irrefl _ this
-
 private theorem ord_sub_algebraMap_eq_zero_of_ord_pos {t : F} (ht : t ≠ 0) {c : K} (hc : c ≠ 0)
     (h : 0 < w.ord t) : w.ord (t - algebraMap K F c) = 0 := by
-  have hv : w.adicValuation t < w.adicValuation (algebraMap K F c) := by
-    rw [adicValuation_algebraMap w hc]; exact (ord_pos_iff w ht).1 h
+  have hvc := Valuation.IsTrivialOn.eq_one (v := w.adicValuation) c hc
+  have hv := ((ord_pos_iff w ht).mp h).trans_eq hvc.symm
   rw [Place.ord, Valuation.map_sub_swap, Valuation.map_sub_eq_of_lt_left _ hv,
-    adicValuation_algebraMap w hc, WithZero.log_one, neg_zero]
+    hvc, WithZero.log_one, neg_zero]
 
 private theorem ord_sub_algebraMap_eq_of_ord_neg {t : F} (ht : t ≠ 0) (c : K)
     (h : w.ord t < 0) : w.ord (t - algebraMap K F c) = w.ord t := by

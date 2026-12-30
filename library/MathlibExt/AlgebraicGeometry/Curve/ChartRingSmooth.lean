@@ -69,7 +69,7 @@ variable (K : Type u) [Field K] {L : Type u} [Field L] [Algebra K L]
 
 section Coordinate
 
-variable {A : Type u} [CommRing A] [Algebra K A]
+variable {A : Type u} [CommRing A]
 
 private theorem exists_mem_and_maximalIdeal_eq_span [IsDedekindDomain A] (𝔪 : Ideal A)
     [𝔪.IsPrime] (h𝔪 : 𝔪 ≠ ⊥) :
@@ -90,20 +90,6 @@ private theorem exists_mem_and_maximalIdeal_eq_span [IsDedekindDomain A] (𝔪 :
       ((mem_maximalIdeal _).mpr hirr.not_isUnit)
   · rintro rfl
     exact hirr.ne_zero (map_zero _)
-
-private theorem transcendental_of_mem [IsDomain A] {𝔪 : Ideal A} (hne : 𝔪 ≠ ⊤) {u : A}
-    (hu : u ∈ 𝔪) (h0 : u ≠ 0) : Transcendental K u := by
-  intro halg
-  have hint : IsIntegral K u := halg.isIntegral
-  have hc : (minpoly K u).coeff 0 ≠ 0 := minpoly.coeff_zero_ne_zero hint h0
-  have h := minpoly.aeval K u
-  rw [← (minpoly K u).X_mul_divX_add, map_add, map_mul, Polynomial.aeval_X,
-    Polynomial.aeval_C] at h
-  have key : algebraMap K A ((minpoly K u).coeff 0) =
-      -(u * Polynomial.aeval u (minpoly K u).divX) :=
-    eq_neg_of_add_eq_zero_right h
-  exact hne (𝔪.eq_top_of_isUnit_mem (key ▸ 𝔪.neg_mem (𝔪.mul_mem_right _ hu))
-    ((IsUnit.mk0 _ hc).map _))
 
 end Coordinate
 
@@ -154,7 +140,7 @@ private theorem formallySmooth_chartRing_localization_closed [PerfectField K]
     FormallySmooth K (Localization.AtPrime 𝔪) := by
   have h𝔪max : 𝔪.IsMaximal := Ideal.IsPrime.isMaximal inferInstance h𝔪
   obtain ⟨u, hu𝔪, hu0, hspan⟩ := exists_mem_and_maximalIdeal_eq_span 𝔪 h𝔪
-  have hu : Transcendental K u := transcendental_of_mem K h𝔪max.ne_top hu𝔪 hu0
+  have hu : Transcendental K u := Transcendental.of_mem_ne_top h𝔪max.ne_top hu0 hu𝔪
   let alg : Algebra K[X] (chartRing K ({s} : Set L)) :=
     (Polynomial.aeval u : K[X] →ₐ[K] chartRing K ({s} : Set L)).toRingHom.toAlgebra
   have halg : ∀ f : K[X],
