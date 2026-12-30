@@ -15,6 +15,7 @@ public import MathlibExt.AlgebraicGeometry.HarmonicHolomorphicModulesHolomorphic
 public import MathlibExt.AlgebraicGeometry.HarmonicHolomorphicModulesHarmonicHolomorphicKernelSheafCondition
 public import MathlibExt.AlgebraicGeometry.HarmonicHolomorphicModulesHolomorphicCotangentSectionCalculus
 public import MathlibExt.AlgebraicGeometry.HarmonicHolomorphicModulesPluriharmonicHiggsIntegrable
+public import MathlibExt.AlgebraicGeometry.HarmonicHolomorphicModulesHarmonicHolomorphicFrameKernel
 
 /-!
 # Wanted native holomorphic-kernel, cotangent and Higgs constructions
@@ -52,14 +53,6 @@ open scoped Manifold ContDiff
 variable {n : ℕ} {M : Type} [TopologicalSpace M] [ChartedSpace (Coordinates n) M]
   {r : ℕ}
 
-/-- These same genuine frames identify the actual holomorphic kernel with finite free O-modules. -/
-def_wanted harmonic_holomorphic_frame_kernel
-    [IsManifold 𝓘(ℝ, Coordinates n) ∞ M] [IsManifold 𝓘(ℂ, Coordinates n) ∞ M]
-    (B : SmoothComplexBundle n M r)
-    (h : HermitianMetric B) (A : SmoothConnection B)
-    [SectionCalculus B (unitaryPart B h A)] [BarMultiplicationCalculus B h A]
-    (x : M) (F : LocalHolomorphicFrame B h A x) : KernelFrameModel B h A F
-
 variable [IsManifold 𝓘(ℂ, Coordinates n) ∞ M]
   (B : SmoothComplexBundle n M r) (h : HermitianMetric B) (A : SmoothConnection B)
   [SectionCalculus B (unitaryPart B h A)] [BarMultiplicationCalculus B h A]
@@ -68,7 +61,6 @@ variable [IsManifold 𝓘(ℂ, Coordinates n) ∞ M]
   [CotangentSectionCalculus (n := n) (M := M)] [CotangentSheafCondition (n := n) (M := M)]
   [HasSheafify (Opens.grothendieckTopology M) AddCommGrpCat.{0}]
   [(Opens.grothendieckTopology M).WEqualsLocallyBijective AddCommGrpCat.{0}]
-
 
 /-- Integrability supplies the actual holomorphic O-linear Higgs map with its extracted matrix formula. -/
 def_wanted pluriharmonic_holomorphic_higgs_model [T2Space M] [SecondCountableTopology M]
