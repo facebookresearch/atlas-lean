@@ -15,6 +15,11 @@
 - [Empirical eigenvector rates for epsilon graphs](empirical-eigenvector-rates-for-epsilon-graphs.md)
 - [Linear eigenvalue rate for epsilon graphs](linear-eigenvalue-rate-for-epsilon-graphs.md)
 - [Two-regime eigenvalue bounds for neighborhood graph denoising](two-regime-weyl-bound-for-neighborhood-graphs.md)
+- [Bi-Lipschitz cell grids on Lipschitz domains and closed manifolds](bi-lipschitz-cell-grids-on-domains-and-manifolds.md)
+- [Every cell of a grid contains its expected number of sample points up to a constant factor](sample-counts-in-the-cells-of-a-grid.md)
+- [Poincaré inequality for a weighted graph blown up from a box](poincare-inequality-for-a-graph-blown-up-from-a-box.md)
+- [Lower bound for all nonzero eigenvalues of a neighborhood graph](lower-eigenvalue-bound-for-neighborhood-graphs.md)
+- [Upper bound for all eigenvalues of a neighborhood graph](upper-eigenvalue-bound-for-neighborhood-graphs.md)
 
 ## Comparing the rates
 
