@@ -16,7 +16,8 @@ for all rest points $b$ on the boundary of $S_n$. Since the rest points on the b
 - [Average Lyapunov functions for semiflows on compact spaces](../../../Dynamics/smooth-dynamics/lasalle-s-invariance-principle/average-lyapunov-functions-for-semiflows.md)
 - [Boundary rest points decide the average increase along boundary orbits](average-increase-at-boundary-orbits-from-rest-points.md)
 - [A volume obstruction to the permanence of a replicator equation](volume-obstruction-to-permanence.md)
-- [Interior rest points of monocyclic replicator equations and mixed strategies](interior-rest-points-of-monocyclic-replicator-equations.md)
+- [Mean payoff at a boundary rest point of a monocyclic game](mean-payoff-at-a-boundary-rest-point-of-a-monocyclic-game.md)
+- [Mixed payoff certificates from an interior monocyclic rest point](mixed-payoff-certificates-from-an-interior-monocyclic-rest-point.md)
 - [No interior equilibrium means no interior limit points](lotka-volterra-replicator-systems-with-no-interior-equilibrium-have-no.md), for the interior rest point of a permanent equation
 - [Uniqueness of replicator solutions](eq-of-initial.md)
 - [Continuous dependence on initial data for a `C¹` field](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/continuous-on-solutions-of-cont-diff-on.md), for the flow on the simplex
