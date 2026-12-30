@@ -15,10 +15,13 @@ import CSLibExt.Computability.Complexity.Karp.HamPathCheck
 import CSLibExt.Computability.Complexity.Karp.HamPathDetours
 
 /-
-Shared internal helpers for undirected and bipartite Hamiltonian path hardness reductions:
-edge-list nodup, natural-number path characterization, block-expansion forward and backward
-lemmas, duplicate-free chain neighbourhood/forcing lemmas, the output range of
-`Cslib.Complexity.Karp.reduceHam`, and unary finite-state scan lemmas.
+Shared internal helpers for the undirected, bipartite and cubic Hamiltonian path hardness
+reductions: edge-list nodup, natural-number path characterization, block-expansion forward and
+backward lemmas, duplicate-free chain neighbourhood/forcing lemmas, the output range of
+`Cslib.Complexity.Karp.reduceHam`, and unary finite-state scan lemmas. The path characterization
+(`near`, `feasible_iff`), the neighbour lemmas (`neighbours`, `leaf_ends`), `ham_range` and
+`scan_run` come from the private lemmas of
+`CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedHardness`.
 -/
 
 @[expose] public section
