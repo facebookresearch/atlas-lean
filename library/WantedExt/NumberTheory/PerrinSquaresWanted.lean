@@ -52,32 +52,6 @@ public theorem_wanted perrinNeg_abs_bounds {α : ℝ} (hα : α ^ 3 = α + 1) {k
     α ^ ((k : ℝ) / 2 - 3 * 10 ^ 15 * Real.log k) < |(perrinNeg k : ℝ)| ∧
       |(perrinNeg k : ℝ)| < 2.01 * α ^ ((k : ℝ) / 2)
 
-/-- **Matveev's lower bound for two logarithms (complex case).** Let $K$ be a number field of
-degree $D = [K : \mathbb{Q}]$ with a field embedding $f : K \to \mathbb{C}$, let
-$\eta_1, \eta_2 \in K$ be nonzero, and let $b_1, b_2$ be integers. Let $B$ be a real number with
-$|b_1| \le B$ and $|b_2| \le B$, and let $A_1, A_2$ be real numbers with
-$A_j \ge \max(D\,h(\eta_j), |\log f(\eta_j)|, 0.16)$ for $j = 1, 2$, where $h$ is the absolute
-logarithmic Weil height and $\log$ is the principal branch of the complex logarithm. Put
-$\Lambda = f(\eta_1)^{b_1} f(\eta_2)^{b_2} - 1$. If $\Lambda \ne 0$, then
-
-$$|\Lambda| > \exp\bigl(-9.20483 \cdot 10^{11} \, D^2 A_1 A_2 (1 + \log D)(1 + \log(2B))\bigr).$$
-
-Source: Karen J. Sacanamboy, Eric F. Bravo, and Jhon J. Bravo, *Perrin Squares
-Which Are Again Perrin*, INTEGERS 25 (2025), Article A70, Theorem 6
-(`integers-2025-A70-thm-6`). -/
-public theorem_wanted matveev_two_logs_complex_lower_bound
-    {K : Type*} [Field K] [NumberField K] (f : K →+* ℂ)
-    {η₁ η₂ : K} (h₁ : η₁ ≠ 0) (h₂ : η₂ ≠ 0) (b₁ b₂ : ℤ) {B A₁ A₂ : ℝ}
-    (hB₁ : |(b₁ : ℝ)| ≤ B) (hB₂ : |(b₂ : ℝ)| ≤ B)
-    (hA₁ : max (max ((Module.finrank ℚ K : ℝ) * NumberField.absLogHeight₁ η₁)
-      ‖Complex.log (f η₁)‖) 0.16 ≤ A₁)
-    (hA₂ : max (max ((Module.finrank ℚ K : ℝ) * NumberField.absLogHeight₁ η₂)
-      ‖Complex.log (f η₂)‖) 0.16 ≤ A₂)
-    (hΛ : f η₁ ^ b₁ * f η₂ ^ b₂ - 1 ≠ 0) :
-    Real.exp (-(9.20483 * 10 ^ 11 * (Module.finrank ℚ K : ℝ) ^ 2 * A₁ * A₂ *
-        (1 + Real.log (Module.finrank ℚ K : ℝ)) * (1 + Real.log (2 * B)))) <
-      ‖f η₁ ^ b₁ * f η₂ ^ b₂ - 1‖
-
 end
 
 end MetaMathlibExt
