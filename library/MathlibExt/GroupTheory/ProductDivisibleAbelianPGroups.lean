@@ -14,7 +14,6 @@ import Mathlib.GroupTheory.FiniteAbelian.Basic
 import Mathlib.GroupTheory.GroupAction.ConjAct
 import Mathlib.Tactic.Group
 import MathlibExt.GroupTheory.MinimalNormal
-import MathlibExt.GroupTheory.ProductLocallyCyclicTorsionFreeKourovka2Problem70
 
 /-!
 # Products of divisible abelian `p`-groups of finite rank
@@ -217,6 +216,49 @@ private lemma exists_minimal_normal (u : X →* G) (v : Y →* G)
   obtain ⟨a, b, rfl⟩ := hfac g
   exact (show (a, b) ∈ pairs u v N by rw [he]; exact hg)
 
+/-- Itô's theorem: if `X` and `Y` are abelian groups with homomorphisms `u : X →* G` and
+`v : Y →* G`, and every `g : G` is `u a * v b` for some `a : X` and `b : Y`, then any two elements
+of the derived subgroup of `G` commute. -/
+private lemma ito (u : X →* G) (v : Y →* G) (hfac : ∀ g, ∃ a b, g = u a * v b) :
+    ∀ x ∈ commutator G, ∀ y ∈ commutator G, x * y = y * x := by
+  -- Conjugation by `u x` changes only the second entry of `⁅u a, v b⁆`, and by `v y` the first.
+  have left (x : X) (b : Y) : ∃ c, ∀ a, u x * ⁅u a, v b⁆ * (u x)⁻¹ = ⁅u a, v c⁆ := by
+    obtain ⟨r, s, h⟩ := hfac (u x * v b * (u x)⁻¹)⁻¹
+    rw [inv_eq_iff_eq_inv, mul_inv_rev, ← map_inv v s] at h
+    refine ⟨s⁻¹, fun a => ?_⟩
+    rw [conjugate_commutatorElement, ((Commute.all x a).map u).mul_inv_cancel, h,
+      commutatorElement_mul_right_eq_mul_conj, ((Commute.all a r).map u).inv_right.commutator_eq]
+    group
+  have right (y : Y) (a : X) : ∃ c, ∀ b, v y * ⁅u a, v b⁆ * (v y)⁻¹ = ⁅u c, v b⁆ := by
+    obtain ⟨r, s, h⟩ := hfac (v y * u a * (v y)⁻¹)
+    refine ⟨r, fun b => ?_⟩
+    rw [conjugate_commutatorElement, ((Commute.all y b).map v).mul_inv_cancel, h,
+      commutatorElement_mul_left_eq_conj_mul, ((Commute.all s b).map v).commutator_eq]
+    group
+  let S := {g : G | ∃ a b, g = ⁅u a, v b⁆}
+  have hS : S.Pairwise Commute := by
+    rintro _ ⟨x, y, rfl⟩ _ ⟨a, b, rfl⟩ _
+    obtain ⟨c, hc⟩ := left x⁻¹ b
+    obtain ⟨d, hd⟩ := right y⁻¹ a
+    have h : u x⁻¹ * (v y⁻¹ * ⁅u a, v b⁆ * (v y⁻¹)⁻¹) * (u x⁻¹)⁻¹ =
+        v y⁻¹ * (u x⁻¹ * ⁅u a, v b⁆ * (u x⁻¹)⁻¹) * (v y⁻¹)⁻¹ := by rw [hd, hc, hc, hd]
+    simpa [commute_iff_eq, commutatorElement_def, mul_assoc] using
+      congrArg (u x * v y * · * ((u x)⁻¹ * (v y)⁻¹)) h
+  have hle : commutator G ≤ Subgroup.closure S := by
+    rw [commutator_def, Subgroup.commutator_le]
+    intro g _ h _
+    obtain ⟨a, b, rfl⟩ := hfac g
+    obtain ⟨c, d, rfl⟩ := hfac h
+    obtain ⟨e, he⟩ := left a b
+    obtain ⟨f, hf⟩ := left c d
+    have h : ⁅u a * v b, u c * v d⁆ = ⁅u c, v e⁆⁻¹ * ⁅u a, v f⁆ := by
+      simp [← he, ← hf, commutatorElement_def, mul_assoc,
+        ((Commute.all b d).map v).inv_left.left_comm, ((Commute.all c a).map u).left_comm]
+    exact h ▸ mul_mem (inv_mem (Subgroup.subset_closure ⟨c, e, rfl⟩))
+      (Subgroup.subset_closure ⟨a, f, rfl⟩)
+  have := Subgroup.isMulCommutative_closure hS
+  exact fun _ hx _ hy => setLike_mul_comm (hle hx) (hle hy)
+
 private lemma conj_conj_comm (hD : ∀ x ∈ commutator G, ∀ y ∈ commutator G, x * y = y * x)
     (g h : G) {d : G} (hd : d ∈ commutator G) :
     g * (h * d * h⁻¹) * g⁻¹ = h * (g * d * g⁻¹) * h⁻¹ := by
@@ -330,11 +372,7 @@ private lemma centerless_trivial (hp : 0 < p) (hX : IsDivisibleAbelianPGroupFini
       Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
     rw [hd] at hm
     exact commutatorElement_eq_one_iff_mul_comm.mp (Subgroup.mem_bot.mp hm)
-  have hcomm := ProductLocallyCyclicTorsionFreeKourovka2Problem70Wanted.ito
-    (X := u.range) (Y := v.range) (fun _ hx _ hy => setLike_mul_comm hx hy)
-    (fun _ hx _ hy => setLike_mul_comm hx hy) fun g => by
-      obtain ⟨a, b, h⟩ := hfac g
-      exact ⟨u a, ⟨a, rfl⟩, v b, ⟨b, rfl⟩, h⟩
+  have hcomm := ito u v hfac
   have hP := prod_pgroup hX.2.1 hY.2.1
   have hfin := prod_socle hX.2.2.2 hY.2.2.2
   obtain ⟨F, hF, hle⟩ := exists_minimal_normal u v hfac (subgroup_dcc hp hP hfin) hD
