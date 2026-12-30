@@ -2734,23 +2734,24 @@ private theorem lnf_ln_left (p q : Pt) : lnf (ln p q) p = 0 := lnf_eq_zero.2 (ht
 private theorem lnf_ln_right {p q : Pt} (h : p.1 ≠ q.1) : lnf (ln p q) q = 0 :=
   lnf_eq_zero.2 (ht_ln_right h)
 
+/-- Suppose the line `v` meets a finite set `A` in at most two points. If `a`, `b` and `z`
+belong to `A` and lie on `v`, with `a ≠ b`, then `z` is either `a` or `b`. -/
+private theorem eq_or_eq_of_two_on {A : Finset Pt} {v a b z : Pt} (hA : (ptsOn A v).card ≤ 2)
+    (ha : a ∈ A) (hb : b ∈ A) (hz : z ∈ A) (hab : a ≠ b)
+    (ha' : ht a v.1 = v.2) (hb' : ht b v.1 = v.2) (hz' : ht z v.1 = v.2) :
+    z = a ∨ z = b := by
+  by_contra! h
+  exact (not_lt_of_ge hA) (Finset.two_lt_card_iff.2 ⟨a, b, z, mem_ptsOn.2 ⟨ha, ha'⟩,
+    mem_ptsOn.2 ⟨hb, hb'⟩, mem_ptsOn.2 ⟨hz, hz'⟩, hab, h.1.symm, h.2.symm⟩)
+
 /-- If no line contains three points of `A`, a third point is off the line of two others. -/
 private theorem lnf_ne_zero {A : Finset Pt} (hG : Gen A) (hA : ∀ v, (ptsOn A v).card ≤ 2)
     {a b c : Pt}
     (ha : a ∈ A) (hb : b ∈ A) (hc : c ∈ A) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
     lnf (ln a b) c ≠ 0 := by
-  classical
   intro h
-  have : ({a, b, c} : Finset Pt) ⊆ ptsOn A (ln a b) := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl | rfl
-    · exact mem_ptsOn.2 ⟨ha, ht_ln_left _ _⟩
-    · exact mem_ptsOn.2 ⟨hb, ht_ln_right (hG.ne ha hb hab)⟩
-    · exact mem_ptsOn.2 ⟨hc, lnf_eq_zero.1 h⟩
-  have h1 := Finset.card_le_card this
-  rw [Finset.card_eq_three.2 ⟨a, b, c, hab, hac, hbc, rfl⟩] at h1
-  exact absurd (h1.trans (hA _)) (by norm_num)
+  exact (eq_or_eq_of_two_on (hA (ln a b)) ha hb hc hab (ht_ln_left _ _)
+    (ht_ln_right (hG.ne ha hb hab)) (lnf_eq_zero.1 h)).elim hac.symm hbc.symm
 
 /-- An affine function vanishing at three points that are not collinear vanishes. -/
 private theorem IsLin.eq_zero {f : Pt → ℝ} (hf : IsLin f) {a b c : Pt} (hab : a.1 ≠ b.1)
@@ -4752,6 +4753,17 @@ private theorem cubic_bound' (M : ℕ) (P : Finset Pt) (k : Pt → ℕ) (hF : Fe
 ## A large subset without collinear triples
 -/
 
+/-- For a finite set with decidable equality and a decidable predicate on ordered pairs,
+count the distinct-entry pairs satisfying the predicate by their first entry. -/
+private theorem card_filter_offDiag {α : Type*} [inst : DecidableEq α] (A : Finset α)
+    (p : α × α → Prop) [hp : DecidablePred p] :
+    (A.offDiag.filter p).card = ∑ a ∈ A, ((A.erase a).filter fun b => p (a, b)).card := by
+  have h : A.offDiag = (A ×ˢ A).filter fun x => x.1 ≠ x.2 := by
+    ext x
+    simp only [Finset.mem_offDiag, Finset.mem_filter, Finset.mem_product, and_assoc]
+  rw [h, Finset.filter_filter, Finset.card_filter, Finset.sum_product]
+  simp only [← Finset.filter_ne, Finset.filter_filter, Finset.card_filter]
+
 open Classical in
 /-- If a subset `A` with no three collinear points has at least three more points than the rest
 of `P`, then `P` has at least half as many ordinary lines as points. -/
@@ -4793,18 +4805,8 @@ private theorem many_chords {P A : Finset Pt} (hP : Gen P) (hAP : A ⊆ P)
         constructor
         · rintro ⟨hz, hzl⟩
           by_cases hzA : z ∈ A
-          · by_contra hne
-            push Not at hne
-            have : ({a, b, z} : Finset Pt) ⊆ ptsOn A (ln a b) := by
-              intro y hy
-              simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-              rcases hy with rfl | rfl | rfl
-              exacts [mem_ptsOn.2 ⟨ha, ht_ln_left _ _⟩, mem_ptsOn.2 ⟨hb, ht_ln_right hx⟩,
-                mem_ptsOn.2 ⟨hzA, hzl⟩]
-            have h4 := Finset.card_le_card this
-            rw [Finset.card_eq_three.2 ⟨a, b, z, Ne.symm hba, hne.1.symm, hne.2.symm, rfl⟩] at h4
-            have := hA (ln a b)
-            omega
+          · exact eq_or_eq_of_two_on (hA (ln a b)) ha hb hzA hba.symm (ht_ln_left _ _)
+              (ht_ln_right hx) hzl
           · have hmem : z ∈ B := Finset.mem_sdiff.2 ⟨hz, hzA⟩
             exact absurd hzl (hcon z hmem hmem)
         · rintro (rfl | rfl)
@@ -4818,42 +4820,16 @@ private theorem many_chords {P A : Finset Pt} (hP : Gen P) (hAP : A ⊆ P)
         have hxa : a ≠ x := fun e => hxA (e ▸ ha)
         have hpx := hP.ne (hAP ha) (Finset.mem_sdiff.1 hxB).1 hxa
         have e1 := (eq_ln hpx (ht_ln_left a b) h1).trans (eq_ln hpx (ht_ln_left a b') h2).symm
-        by_contra hbb
-        have : ({a, b, b'} : Finset Pt) ⊆ ptsOn A (ln a b) := by
-          intro y hy
-          simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-          rcases hy with rfl | rfl | rfl
-          · exact mem_ptsOn.2 ⟨ha, ht_ln_left _ _⟩
-          · exact mem_ptsOn.2 ⟨hb, ht_ln_right (hP.ne (hAP ha) (hAP hb) (Ne.symm hba))⟩
-          · exact mem_ptsOn.2 ⟨hb', by rw [e1]; exact ht_ln_right (hP.ne (hAP ha) (hAP hb')
-              (Ne.symm hba'))⟩
-        have h4 := Finset.card_le_card this
-        rw [Finset.card_eq_three.2 ⟨a, b, b', Ne.symm hba, Ne.symm hba', hbb, rfl⟩] at h4
-        have := hA (ln a b)
-        omega
+        have hl : ht b' (ln a b).1 = (ln a b).2 := by
+          rw [e1]; exact ht_ln_right (hP.ne (hAP ha) (hAP hb') hba'.symm)
+        exact ((eq_or_eq_of_two_on (hA (ln a b)) ha hb hb' hba.symm (ht_ln_left _ _)
+          (ht_ln_right (hP.ne (hAP ha) (hAP hb) hba.symm)) hl).resolve_left hba').symm
     have h2 := Finset.card_filter_add_card_filter_not (s := A.erase a)
       (fun b => ptsOn P (ln a b) = {a, b})
     have h3 := Finset.card_erase_of_mem ha
     omega
   have hGsum : A.card * (A.card - B.card - 1) ≤ G.card := by
-    have : G.card = ∑ a ∈ A, ((A.erase a).filter fun b => ptsOn P (ln a b) = {a, b}).card := by
-      rw [← Finset.card_sigma]
-      refine Finset.card_bij (fun x _ => ⟨x.1, x.2⟩) ?_ ?_ ?_
-      · intro x hx
-        obtain ⟨hx, hpts⟩ := Finset.mem_filter.1 hx
-        obtain ⟨h1, h2, h3⟩ := Finset.mem_offDiag.1 hx
-        exact Finset.mem_sigma.2 ⟨h1, Finset.mem_filter.2 ⟨Finset.mem_erase.2 ⟨Ne.symm h3, h2⟩,
-          hpts⟩⟩
-      · intro x _ y _ h
-        simp only [Sigma.mk.injEq, heq_eq_eq] at h
-        exact Prod.ext h.1 h.2
-      · rintro ⟨a, b⟩ hab
-        obtain ⟨ha, hb⟩ := Finset.mem_sigma.1 hab
-        obtain ⟨hb, hpts⟩ := Finset.mem_filter.1 hb
-        obtain ⟨hba, hb⟩ := Finset.mem_erase.1 hb
-        exact ⟨(a, b), Finset.mem_filter.2 ⟨Finset.mem_offDiag.2 ⟨ha, hb, Ne.symm hba⟩, hpts⟩,
-          rfl⟩
-    rw [this]
+    simp only [G, card_filter_offDiag]
     calc A.card * (A.card - B.card - 1) = ∑ a ∈ A, (A.card - B.card - 1) := by
           rw [Finset.sum_const, smul_eq_mul]
       _ ≤ _ := Finset.sum_le_sum fun a ha => by have := hbad a ha; omega
@@ -4865,6 +4841,15 @@ private theorem many_chords {P A : Finset Pt} (hP : Gen P) (hAP : A ⊆ P)
 /-!
 ## A line holding at least half of the points
 -/
+
+/-- If `a` is off the line `v` and `x` and `y` lie both on `v` and on the line with slope and
+intercept given by `ln a b`, then `x = y`. -/
+private theorem eq_of_transversal {a b v x y : Pt} (ha : ¬ ht a v.1 = v.2)
+    (hx : ht x v.1 = v.2) (hy : ht y v.1 = v.2)
+    (hx' : ht x (ln a b).1 = (ln a b).2) (hy' : ht y (ln a b).1 = (ln a b).2) : x = y := by
+  by_cases h : x.1 = y.1
+  · exact eq_of_line hx hy h
+  exact (ha (by rw [eq_ln h hx hy, ← eq_ln h hx' hy']; exact ht_ln_left _ _)).elim
 
 open Classical in
 /-- If a line holds at least half of the points of a set not contained in it, the set has at least
@@ -4900,12 +4885,7 @@ private theorem near_pencil {P : Finset Pt} (hP : Gen P) (v : Pt) (hQ : ∃ x �
         constructor
         · rintro ⟨hxP, hxl⟩
           by_cases hxv : ht x v.1 = v.2
-          · right
-            have := (hmemD d hd).2
-            by_contra hxd
-            have e1 := eq_ln (hP.ne hxP (hmemD d hd).1 hxd) hxv this
-            have e2 := eq_ln (hP.ne hxP (hmemD d hd).1 hxd) hxl (ht_ln_right (hx d hd))
-            exact hpv (by rw [e1, ← e2]; exact ht_ln_left p d)
+          · exact Or.inr (eq_of_transversal hpv hxv (hmemD d hd).2 hxl (ht_ln_right (hx d hd)))
           · by_contra hxp
             push Not at hxp
             exact hcon x (Finset.mem_erase.2 ⟨hxp.1, Finset.mem_filter.2 ⟨hxP, hxv⟩⟩) hxP hxv
@@ -4917,12 +4897,8 @@ private theorem near_pencil {P : Finset Pt} (hP : Gen P) (v : Pt) (hQ : ∃ x �
         have hd2 := (Finset.mem_filter.1 hd').1
         have hpx := hP.ne hpP hxP hxp.symm
         have e1 := (eq_ln hpx (ht_ln_left p d) h1).trans (eq_ln hpx (ht_ln_left p d') h2).symm
-        by_contra hdd
-        have e2 := eq_ln (hP.ne (hmemD d hd1).1 (hmemD d' hd2).1 hdd) (hmemD d hd1).2
-          (hmemD d' hd2).2
-        have e3 := eq_ln (hP.ne (hmemD d hd1).1 (hmemD d' hd2).1 hdd) (ht_ln_right (hx d hd1))
+        exact eq_of_transversal hpv (hmemD d hd1).2 (hmemD d' hd2).2 (ht_ln_right (hx d hd1))
           (by rw [e1]; exact ht_ln_right (hx d' hd2))
-        exact hpv (by rw [e2, ← e3]; exact ht_ln_left p d)
     have h2 := Finset.card_filter_add_card_filter_not (s := D)
       (fun d => ptsOn P (ln p d) = {p, d})
     have h3 := Finset.card_erase_of_mem hp
@@ -4992,19 +4968,8 @@ private theorem line_from_conic {P A : Finset Pt} (hP : Gen P) (hA : ConicSet P 
     ln_mem_verts hP hpP (hAP (hmS a ha).1) (hmS a ha).2.symm
   have three : ∀ a ∈ S, ∀ b ∈ A, ht b (ln p a).1 = (ln p a).2 → b = p ∨ b = a := by
     intro a ha b hb hbl
-    by_contra hc
-    push Not at hc
-    have hsub : ({p, a, b} : Finset Pt) ⊆ ptsOn A (ln p a) := by
-      intro y hy
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-      rcases hy with h | h | h
-      · rw [h]; exact mem_ptsOn.2 ⟨hp, ht_ln_left _ _⟩
-      · rw [h]; exact mem_ptsOn.2 ⟨(hmS a ha).1, ht_ln_right (hx a ha)⟩
-      · rw [h]; exact mem_ptsOn.2 ⟨hb, hbl⟩
-    have h3 := Finset.card_le_card hsub
-    rw [Finset.card_eq_three.2 ⟨p, a, b, (hmS a ha).2.symm, Ne.symm hc.1, Ne.symm hc.2, rfl⟩] at h3
-    have := hA2 (ln p a)
-    omega
+    exact eq_or_eq_of_two_on (hA2 (ln p a)) hp (hmS a ha).1 hb (hmS a ha).2.symm
+      (ht_ln_left _ _) (ht_ln_right (hx a ha)) hbl
   rcases S.eq_empty_or_nonempty with hS0 | ⟨a₀, ha₀⟩
   · exact ⟨0, by rw [hS0, Finset.card_empty] at hS; omega⟩
   have hmaps : ∀ a ∈ S, lab (ln p a) ∈ Finset.range K := fun a ha =>
@@ -5102,27 +5067,15 @@ private theorem singles_free {A D : Finset Pt} (hA : ∀ w, (ptsOn A w).card ≤
   -- two points of `D` on one line through `a` coincide
   have uD : ∀ d ∈ D, ∀ d' ∈ D, ln a d = ln a d' → d = d' := by
     intro d hd d' hd' e
-    by_contra hdd
-    have e1 := eq_ln (hx (hAD d hd).2 (hAD d' hd').2 hdd) (hD d hd) (hD d' hd')
-    have e2 := eq_ln (hx (hAD d hd).2 (hAD d' hd').2 hdd)
+    exact eq_of_transversal (hAv a ha) (hD d hd) (hD d' hd')
       (ht_ln_right (hx (hAD d hd).1 (hAD d hd).2 (haD d hd)))
       (by rw [e]; exact ht_ln_right (hx (hAD d' hd').1 (hAD d' hd').2 (haD d' hd')))
-    exact hAv a ha (by rw [e1, ← e2]; exact ht_ln_left a d)
   -- two points of `A` other than `a` on one line through `a` coincide
   have uA : ∀ b ∈ A, ∀ b' ∈ A, b ≠ a → b' ≠ a → ht b' (ln a b).1 = (ln a b).2 → b = b' := by
     intro b hb b' hb' hba hba' hl
-    by_contra hbb
     have hxa := hx (Finset.mem_union_left D ha) (Finset.mem_union_left D hb) (Ne.symm hba)
-    have : ({a, b, b'} : Finset Pt) ⊆ ptsOn A (ln a b) := by
-      intro y hy
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-      rcases hy with rfl | rfl | rfl
-      exacts [mem_ptsOn.2 ⟨ha, ht_ln_left _ _⟩, mem_ptsOn.2 ⟨hb, ht_ln_right hxa⟩,
-        mem_ptsOn.2 ⟨hb', hl⟩]
-    have h5 := Finset.card_le_card this
-    rw [Finset.card_eq_three.2 ⟨a, b, b', Ne.symm hba, Ne.symm hba', hbb, rfl⟩] at h5
-    have := hA (ln a b)
-    omega
+    exact ((eq_or_eq_of_two_on (hA (ln a b)) ha hb hb' hba.symm (ht_ln_left _ _)
+      (ht_ln_right hxa) hl).resolve_left hba').symm
   have h3 : NS.card = Ch.card := by
     refine le_antisymm ?_ ?_
     · refine card_le_of_rel (fun d b => b ∈ A ∧ b ≠ a ∧ ht b (ln a d).1 = (ln a d).2) ?_ ?_
@@ -5185,11 +5138,8 @@ private theorem off_bound {P A : Finset Pt} (hP : Gen P) {v : Pt} (hA : ConicSet
   have hV : ∀ d ∈ D, ln e d ∈ verts P := fun d hd => ln_mem_verts hP he (hmemD d hd).1 (hne d hd)
   have uniq : ∀ d ∈ D, ∀ d' ∈ D, ln e d = ln e d' → d = d' := by
     intro d hd d' hd' h
-    by_contra hdd
-    have e1 := eq_ln (hP.ne (hmemD d hd).1 (hmemD d' hd').1 hdd) (hmemD d hd).2 (hmemD d' hd').2
-    have e2 := eq_ln (hP.ne (hmemD d hd).1 (hmemD d' hd').1 hdd) (ht_ln_right (hx d hd))
+    exact eq_of_transversal hev (hmemD d hd).2 (hmemD d' hd').2 (ht_ln_right (hx d hd))
       (by rw [h]; exact ht_ln_right (hx d' hd'))
-    exact hev (by rw [e1, ← e2]; exact ht_ln_left e d)
   -- the good points: the line through `e` has exactly three points, the third in `E`
   set Dg := D.filter fun d => ∃ y ∈ E, y ≠ e ∧ ht y (ln e d).1 = (ln e d).2
   have hDg : Dg.card ≤ E.card := by
@@ -5232,9 +5182,7 @@ private theorem off_bound {P A : Finset Pt} (hP : Gen P) {v : Pt} (hA : ConicSet
           obtain ⟨hyP, hyl⟩ := mem_ptsOn.1 hy
           have hyv : ¬ ht y v.1 = v.2 := by
             intro hyv
-            have e1 := eq_ln (hP.ne hyP (hmemD d hdD).1 hyd) hyv (hmemD d hdD).2
-            have e2 := eq_ln (hP.ne hyP (hmemD d hdD).1 hyd) hyl (ht_ln_right (hx d hdD))
-            exact hev (by rw [e1, ← e2]; exact ht_ln_left e d)
+            exact hyd (eq_of_transversal hev hyv (hmemD d hdD).2 hyl (ht_ln_right (hx d hdD)))
           have hyA : y ∈ A := by
             by_contra hyA
             exact hn ⟨y, Finset.mem_filter.2 ⟨hyP, hyA, hyv⟩, hye, hyl⟩
@@ -5821,27 +5769,13 @@ private theorem card_chords_through {P A : Finset Pt} (hP : Gen P) (hAP : A ⊆ 
           simp only [mem_ptsOn, Finset.mem_insert, Finset.mem_singleton]
           constructor
           · rintro ⟨hz, hzl⟩
-            by_contra hne
-            push Not at hne
             by_cases hzA : z ∈ A
-            · have hsub : ({s, s', z} : Finset Pt) ⊆ ptsOn A (ln s s') := by
-                intro y hy
-                simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-                rcases hy with rfl | rfl | rfl
-                exacts [mem_ptsOn.2 ⟨hs, ht_ln_left _ _⟩, mem_ptsOn.2 ⟨hs', ht_ln_right hxs⟩,
-                  mem_ptsOn.2 ⟨hzA, hzl⟩]
-              have := Finset.card_le_card hsub
-              rw [Finset.card_eq_three.2 ⟨s, s', z, hss, hne.1.symm, hne.2.symm, rfl⟩] at this
-              have := hA2 (ln s s')
-              omega
+            · exact eq_or_eq_of_two_on (hA2 (ln s s')) hs hs' hzA hss (ht_ln_left _ _)
+                (ht_ln_right hxs) hzl
             by_cases hzv : ht z v.1 = v.2
-            · have hXz : X ≠ z := fun e => hX (e ▸ hz)
-              by_cases hx1 : X.1 = z.1
-              · exact hXz (eq_of_line hon hzl hx1)
-              · have e1 := eq_ln hx1 hXv hzv
-                have e2 := eq_ln hx1 hon hzl
-                exact hAv' s hs (by rw [e1, ← e2]; exact ht_ln_left s s')
-            · exact hE z (mem_offAv.2 ⟨hz, hzA, hzv⟩) hzl
+            · have e := eq_of_transversal (hAv' s hs) hXv hzv hon hzl
+              exact absurd (e ▸ hz) hX
+            · exact absurd hzl (hE z (mem_offAv.2 ⟨hz, hzA, hzv⟩))
           · rintro (rfl | rfl)
             exacts [⟨hsP, ht_ln_left _ _⟩, ⟨hs'P, ht_ln_right hxs⟩]
         refine ⟨⟨ln s s', s⟩, Finset.mem_sigma.2 ⟨Finset.mem_filter.2 ⟨mem_ordl.2
@@ -6604,49 +6538,23 @@ private noncomputable def free (A D : Finset Pt) : Finset (Pt × Pt) :=
   A.offDiag.filter fun x => ∀ d ∈ D, ¬ On d x.1 x.2
 
 open Classical in
+private theorem card_sing_eq_sum {A D : Finset Pt} :
+    (sing A D).card = ∑ a ∈ A, (D.filter fun d => ∀ b ∈ A, On b a d → b = a).card := by
+  simp only [sing, Finset.card_filter, Finset.sum_product]
+
+open Classical in
+private theorem card_sing_eq_sum' {A D : Finset Pt} :
+    (sing A D).card = ∑ d ∈ D, (A.filter fun a => ∀ b ∈ A, On b a d → b = a).card := by
+  simp only [sing, Finset.card_filter, Finset.sum_product_right]
+
+open Classical in
 private theorem sum_singles_free {A D : Finset Pt} (hA : ∀ w, (ptsOn A w).card ≤ 2)
     (hG : Gen (A ∪ D))
     {v : Pt} (hD : ∀ d ∈ D, ht d v.1 = v.2) (hAv : ∀ a ∈ A, ¬ ht a v.1 = v.2) :
     (sing A D).card + A.card * (A.card - 1) = A.card * D.card + (free A D).card := by
-  have h1 : (sing A D).card = ∑ a ∈ A,
-      (D.filter fun d => ∀ b ∈ A, ht b (ln a d).1 = (ln a d).2 → b = a).card := by
-    rw [← Finset.card_sigma]
-    refine Finset.card_bij (fun x _ => ⟨x.1, x.2⟩) ?_ ?_ ?_
-    · intro x hx
-      obtain ⟨hx, h⟩ := Finset.mem_filter.1 hx
-      obtain ⟨h1, h2⟩ := Finset.mem_product.1 hx
-      exact Finset.mem_sigma.2 ⟨h1, Finset.mem_filter.2 ⟨h2, h⟩⟩
-    · intro x _ y _ h
-      simp only [Sigma.mk.injEq, heq_eq_eq] at h
-      exact Prod.ext h.1 h.2
-    · rintro ⟨a, d⟩ h
-      obtain ⟨ha, hd⟩ := Finset.mem_sigma.1 h
-      obtain ⟨hd, h⟩ := Finset.mem_filter.1 hd
-      exact ⟨(a, d), Finset.mem_filter.2 ⟨Finset.mem_product.2 ⟨ha, hd⟩, h⟩, rfl⟩
-  have h2 : (free A D).card = ∑ a ∈ A,
-      ((A.erase a).filter fun b => ∀ d ∈ D, ¬ ht d (ln a b).1 = (ln a b).2).card := by
-    rw [← Finset.card_sigma]
-    refine Finset.card_bij (fun x _ => ⟨x.1, x.2⟩) ?_ ?_ ?_
-    · intro x hx
-      obtain ⟨hx, h⟩ := Finset.mem_filter.1 hx
-      obtain ⟨h1, h2, h3⟩ := Finset.mem_offDiag.1 hx
-      exact Finset.mem_sigma.2 ⟨h1, Finset.mem_filter.2 ⟨Finset.mem_erase.2 ⟨Ne.symm h3, h2⟩, h⟩⟩
-    · intro x _ y _ h
-      simp only [Sigma.mk.injEq, heq_eq_eq] at h
-      exact Prod.ext h.1 h.2
-    · rintro ⟨a, b⟩ h
-      obtain ⟨ha, hb⟩ := Finset.mem_sigma.1 h
-      obtain ⟨hb, h⟩ := Finset.mem_filter.1 hb
-      obtain ⟨hba, hb⟩ := Finset.mem_erase.1 hb
-      exact ⟨(a, b), Finset.mem_filter.2 ⟨Finset.mem_offDiag.2 ⟨ha, hb, Ne.symm hba⟩, h⟩, rfl⟩
-  rw [h1, h2]
-  have h3 : ∀ a ∈ A, (D.filter fun d => ∀ b ∈ A, ht b (ln a d).1 = (ln a d).2 → b = a).card +
-      (A.card - 1) = D.card + ((A.erase a).filter fun b => ∀ d ∈ D,
-        ¬ ht d (ln a b).1 = (ln a b).2).card := fun a ha => singles_free hA hG hD hAv ha
-  have := Finset.sum_congr rfl h3
-  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_const, Finset.sum_const,
-    smul_eq_mul, smul_eq_mul] at this
-  linarith
+  rw [card_sing_eq_sum, free, card_filter_offDiag]
+  simpa only [Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul] using!
+    Finset.sum_congr (s₁ := A) rfl (fun a ha => singles_free hA hG hD hAv ha)
 
 open Classical in
 /-- Seen from a point `e` off the line `v`: the points of `D ⊆ v` whose line to `e` meets `A`
@@ -6663,16 +6571,14 @@ private theorem two_Dm_le {P A : Finset Pt} (hP : Gen P) (hAP : A ⊆ P)
   have hed : ∀ d ∈ D, e.1 ≠ d.1 := fun d hd =>
     hP.ne he (hmD d hd).1 fun h => hev (h ▸ (hmD d hd).2)
   have hea : ∀ a ∈ A, e.1 ≠ a.1 := fun a ha => hP.ne he (hAP ha) fun h => heA (h ▸ ha)
-  -- lines through `e`: the point `x` on the line `e y` gives the same line
-  have same : ∀ x y : Pt, e.1 ≠ x.1 → e.1 ≠ y.1 → On x e y → ln e x = ln e y := fun x y hx hy h =>
-    (eq_ln hx (ht_ln_left e x) (ht_ln_right hx)).trans (eq_ln hx (ht_ln_left e y) h).symm
   have udD : ∀ d ∈ D, ∀ d' ∈ D, ln e d = ln e d' → d = d' := by
     intro d hd d' hd' h
-    by_contra hdd
-    have e1 := eq_ln (hP.ne (hmD d hd).1 (hmD d' hd').1 hdd) (hmD d hd).2 (hmD d' hd').2
-    have e2 := eq_ln (hP.ne (hmD d hd).1 (hmD d' hd').1 hdd) (ht_ln_right (hed d hd))
+    exact eq_of_transversal hev (hmD d hd).2 (hmD d' hd').2 (ht_ln_right (hed d hd))
       (by rw [h]; exact ht_ln_right (hed d' hd'))
-    exact hev (by rw [e1, ← e2]; exact ht_ln_left e d)
+  have unique : ∀ d ∈ D, ∀ d' ∈ D, ∀ a ∈ A, On a e d → On a e d' → d = d' := by
+    intro d hd d' hd' a ha h h'
+    exact udD d hd d' hd' ((eq_ln (hea a ha) (ht_ln_left e d) h).trans
+      (eq_ln (hea a ha) (ht_ln_left e d') h').symm)
   set Dm1 := D.filter fun d => ∃ a ∈ A, On a e d ∧ ∀ b ∈ A, On b e d → b = a
   set Dm2 := D.filter fun d => ∃ a ∈ A, ∃ a' ∈ A, a.1 < a'.1 ∧ On a e d ∧ On a' e d
   set A1 := A.filter fun a => (∀ b ∈ A, On b e a → b = a) ∧ ∃ d ∈ D, On d e a
@@ -6691,14 +6597,12 @@ private theorem two_Dm_le {P A : Finset Pt} (hP : Gen P) (hAP : A ⊆ P)
     refine card_le_of_rel (fun d a => a ∈ A ∧ On a e d) ?_ ?_
     · intro d hd
       obtain ⟨hdD, a, ha, hal, huniq⟩ := Finset.mem_filter.1 hd
-      have e1 := same a d (hea a ha) (hed d hdD) hal
+      have e1 := (eq_ln (hea a ha) (ht_ln_left e d) hal).symm
       refine ⟨a, Finset.mem_filter.2 ⟨ha, fun b hb hbl => huniq b hb (by
         unfold On at hbl ⊢; rw [← e1]; exact hbl), d, hdD, by
           unfold On; rw [e1]; exact ht_ln_right (hed d hdD)⟩, ha, hal⟩
     · rintro d hd d' hd' a ⟨ha, h1⟩ ⟨-, h2⟩
-      exact udD d (Finset.mem_filter.1 hd).1 d' (Finset.mem_filter.1 hd').1
-        ((same a d (hea a ha) (hed d (Finset.mem_filter.1 hd).1) h1).symm.trans
-          (same a d' (hea a ha) (hed d' (Finset.mem_filter.1 hd').1) h2))
+      exact unique d (Finset.mem_filter.1 hd).1 d' (Finset.mem_filter.1 hd').1 a ha h1 h2
   -- the lower and the upper point of `A` on the lines meeting `A` twice
   set A2lo := A2.filter fun a => ∃ a' ∈ A, a.1 < a'.1 ∧ On a' e a
   set A2hi := A2.filter fun a => ∃ a' ∈ A, a'.1 < a.1 ∧ On a' e a
@@ -6706,46 +6610,35 @@ private theorem two_Dm_le {P A : Finset Pt} (hP : Gen P) (hAP : A ⊆ P)
     refine card_le_of_rel (fun d a => a ∈ A ∧ On a e d) ?_ ?_
     · intro d hd
       obtain ⟨hdD, a, ha, a', ha', hlt, hal, ha'l⟩ := Finset.mem_filter.1 hd
-      have e1 := same a d (hea a ha) (hed d hdD) hal
+      have e1 := (eq_ln (hea a ha) (ht_ln_left e d) hal).symm
       have ha'a : On a' e a := by unfold On at ha'l ⊢; rw [e1]; exact ha'l
       have hda : On d e a := by unfold On; rw [e1]; exact ht_ln_right (hed d hdD)
       refine ⟨a, Finset.mem_filter.2 ⟨Finset.mem_filter.2 ⟨ha, ⟨a', ha', fun h => by
         rw [h] at hlt; exact lt_irrefl _ hlt, ha'a⟩, d, hdD, hda⟩, a', ha', hlt, ha'a⟩, ha, hal⟩
     · rintro d hd d' hd' a ⟨ha, h1⟩ ⟨-, h2⟩
-      exact udD d (Finset.mem_filter.1 hd).1 d' (Finset.mem_filter.1 hd').1
-        ((same a d (hea a ha) (hed d (Finset.mem_filter.1 hd).1) h1).symm.trans
-          (same a d' (hea a ha) (hed d' (Finset.mem_filter.1 hd').1) h2))
+      exact unique d (Finset.mem_filter.1 hd).1 d' (Finset.mem_filter.1 hd').1 a ha h1 h2
   have hhi : Dm2.card ≤ A2hi.card := by
     refine card_le_of_rel (fun d a => a ∈ A ∧ On a e d) ?_ ?_
     · intro d hd
       obtain ⟨hdD, a, ha, a', ha', hlt, hal, ha'l⟩ := Finset.mem_filter.1 hd
-      have e1 := same a' d (hea a' ha') (hed d hdD) ha'l
+      have e1 := (eq_ln (hea a' ha') (ht_ln_left e d) ha'l).symm
       have haa' : On a e a' := by unfold On at hal ⊢; rw [e1]; exact hal
       have hda : On d e a' := by unfold On; rw [e1]; exact ht_ln_right (hed d hdD)
       refine ⟨a', Finset.mem_filter.2 ⟨Finset.mem_filter.2 ⟨ha', ⟨a, ha, fun h => by
         rw [h] at hlt; exact lt_irrefl _ hlt, haa'⟩, d, hdD, hda⟩, a, ha, hlt, haa'⟩, ha', ha'l⟩
     · rintro d hd d' hd' a ⟨ha, h1⟩ ⟨-, h2⟩
-      exact udD d (Finset.mem_filter.1 hd).1 d' (Finset.mem_filter.1 hd').1
-        ((same a d (hea a ha) (hed d (Finset.mem_filter.1 hd).1) h1).symm.trans
-          (same a d' (hea a ha) (hed d' (Finset.mem_filter.1 hd').1) h2))
+      exact unique d (Finset.mem_filter.1 hd).1 d' (Finset.mem_filter.1 hd').1 a ha h1 h2
   have hdisj : Disjoint A2lo A2hi := by
     rw [Finset.disjoint_left]
     intro a hlo' hhi'
     obtain ⟨ha2, a', ha', h1, h1l⟩ := Finset.mem_filter.1 hlo'
     obtain ⟨-, a'', ha'', h2, h2l⟩ := Finset.mem_filter.1 hhi'
     have haA := (Finset.mem_filter.1 ha2).1
-    have hsub : ({a'', a, a'} : Finset Pt) ⊆ ptsOn A (ln e a) := by
-      intro y hy
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-      rcases hy with rfl | rfl | rfl
-      exacts [mem_ptsOn.2 ⟨ha'', h2l⟩, mem_ptsOn.2 ⟨haA, ht_ln_right (hea y haA)⟩,
-        mem_ptsOn.2 ⟨ha', h1l⟩]
-    have hc := Finset.card_le_card hsub
-    rw [Finset.card_eq_three.2 ⟨a'', a, a', fun h => by rw [h] at h2; exact lt_irrefl _ h2,
-      fun h => by rw [h] at h2; linarith,
-        fun h => by rw [h] at h1; exact lt_irrefl _ h1, rfl⟩] at hc
-    have := hA (ln e a)
-    omega
+    have hne : a'' ≠ a := fun h => h2.ne (congrArg Prod.fst h)
+    rcases eq_or_eq_of_two_on (hA (ln e a)) ha'' haA ha' hne h2l (ht_ln_right (hea a haA)) h1l
+      with h | h
+    · exact (h2.trans h1).ne (congrArg Prod.fst h.symm)
+    · exact h1.ne (congrArg Prod.fst h.symm)
   have hU : (A2lo ∪ A2hi).card ≤ A2.card := Finset.card_le_card (Finset.union_subset
     (Finset.filter_subset _ _) (Finset.filter_subset _ _))
   rw [Finset.card_union_of_disjoint hdisj] at hU
@@ -6771,11 +6664,8 @@ private theorem card_sing_le {P A : Finset Pt} (hP : Gen P) (hAP : A ⊆ P) {v :
   -- a line through `a` meets `v` at most once
   have uD : ∀ a ∈ A, ∀ d ∈ D, ∀ d' ∈ D, ln a d = ln a d' → d = d' := by
     intro a ha d hd d' hd' h
-    by_contra hdd
-    have e1 := eq_ln (hP.ne (hmD d hd).1 (hmD d' hd').1 hdd) (hmD d hd).2 (hmD d' hd').2
-    have e2 := eq_ln (hP.ne (hmD d hd).1 (hmD d' hd').1 hdd) (ht_ln_right (had a ha d hd))
+    exact eq_of_transversal (hAv a ha) (hmD d hd).2 (hmD d' hd').2 (ht_ln_right (had a ha d hd))
       (by rw [h]; exact ht_ln_right (had a ha d' hd'))
-    exact hAv a ha (by rw [e1, ← e2]; exact ht_ln_left a d)
   set Sg := sing A D
   set Bad := Sg.filter fun x => ∃ e ∈ E, On e x.1 x.2
   have hsplit : Bad.card + (Sg.filter fun x => ¬ ∃ e ∈ E, On e x.1 x.2).card = Sg.card :=
@@ -6795,11 +6685,8 @@ private theorem card_sing_le {P A : Finset Pt} (hP : Gen P) (hAP : A ⊆ P) {v :
           by_cases hzA : z ∈ A
           · exact Or.inl (hsg z hzA hzl)
           by_cases hzv : ht z v.1 = v.2
-          · right
-            by_contra hzd
-            have e1 := eq_ln (hP.ne hz (hmD d hd).1 hzd) hzv (hmD d hd).2
-            have e2 := eq_ln (hP.ne hz (hmD d hd).1 hzd) hzl (ht_ln_right (had a ha d hd))
-            exact hAv a ha (by rw [e1, ← e2]; exact ht_ln_left a d)
+          · exact Or.inr (eq_of_transversal (hAv a ha) hzv (hmD d hd).2 hzl
+              (ht_ln_right (had a ha d hd)))
           · exact absurd hzl (fun h => hE ⟨z, mem_offAv.2 ⟨hz, hzA, hzv⟩, h⟩)
         · rintro (rfl | rfl)
           exacts [⟨hAP ha, ht_ln_left _ _⟩, ⟨(hmD z hd).1, ht_ln_right (had a ha z hd)⟩]
@@ -6868,18 +6755,8 @@ private theorem card_free_le {P A : Finset Pt} (hP : Gen P) (hAP : A ⊆ P)
   have hx : ∀ a ∈ A, ∀ b ∈ A, a ≠ b → a.1 ≠ b.1 := fun a ha b hb h => hP.ne (hAP ha) (hAP hb) h
   have three : ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a ≠ b → a ≠ c → On c a b → c = b := by
     intro a ha b hb c hc hab hac hl
-    by_contra hcb
-    have hsub : ({a, b, c} : Finset Pt) ⊆ ptsOn A (ln a b) := by
-      intro y hy
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-      rcases hy with h | h | h
-      · rw [h]; exact mem_ptsOn.2 ⟨ha, ht_ln_left _ _⟩
-      · rw [h]; exact mem_ptsOn.2 ⟨hb, ht_ln_right (hx a ha b hb hab)⟩
-      · rw [h]; exact mem_ptsOn.2 ⟨hc, hl⟩
-    have h1 := Finset.card_le_card hsub
-    rw [Finset.card_eq_three.2 ⟨a, b, c, hab, hac, Ne.symm hcb, rfl⟩] at h1
-    have := hA (ln a b)
-    omega
+    exact (eq_or_eq_of_two_on (hA (ln a b)) ha hb hc hab (ht_ln_left _ _)
+      (ht_ln_right (hx a ha b hb hab)) hl).resolve_left hac.symm
   set Fr := free A D
   set Bad := Fr.filter fun x => ∃ e ∈ E, On e x.1 x.2
   have hsplit : Bad.card + (Fr.filter fun x => ¬ ∃ e ∈ E, On e x.1 x.2).card = Fr.card :=
@@ -7001,6 +6878,17 @@ private theorem card_O3_ge {P A : Finset Pt} (hP : Gen P) (hAP : A ⊆ P) {v : P
   have hS : S.card = ∑ e ∈ E, (X e).card := Finset.card_sigma _ _
   have hex : ∀ e ∈ E, ∀ x ∈ X e, e.1 ≠ x.1 := fun e he x hx =>
     hP.ne (mem_offAv.1 he).1 (hXP e x hx).1 fun h => (hXP e x hx).2 (h ▸ he)
+  have uX : ∀ e ∈ E, ∀ x ∈ X e, ∀ x' ∈ X e, On x' e x → x' = x := by
+    intro e he x hx x' hx' hx'l
+    have hxe := hex e he x hx
+    have hevv := (mem_offAv.1 he).2.2
+    rcases Finset.mem_union.1 hx with h1 | h1 <;> rcases Finset.mem_union.1 hx' with h2 | h2
+    · obtain ⟨hxD, -⟩ := Finset.mem_filter.1 h1
+      obtain ⟨hx'D, -⟩ := Finset.mem_filter.1 h2
+      exact eq_of_transversal hevv (hmD x' hx'D).2 (hmD x hxD).2 hx'l (ht_ln_right hxe)
+    · exact absurd hx'l ((Finset.mem_filter.1 h1).2 x' (Finset.mem_filter.1 h2).1)
+    · exact absurd hx'l ((Finset.mem_filter.1 h1).2.2 x' (Finset.mem_filter.1 h2).1)
+    · exact (Finset.mem_filter.1 h1).2.1 x' (Finset.mem_filter.1 h2).1 hx'l
   have hgood : (S.filter fun i => ¬ ∃ e' ∈ E, e' ≠ i.1 ∧ On e' i.1 i.2).card ≤ (O3 P A v).card := by
     refine card_le_of_rel (fun i w => w = ln i.1 i.2) ?_ ?_
     · rintro ⟨e, x⟩ h
@@ -7024,11 +6912,7 @@ private theorem card_O3_ge {P A : Finset Pt} (hP : Gen P) (hAP : A ⊆ P) {v : P
             by_cases hzA : z ∈ A
             · exact absurd hzl (hxA z hzA)
             by_cases hzv : ht z v.1 = v.2
-            · right
-              by_contra hzx
-              have e1 := eq_ln (hP.ne hz (hmD x hxD).1 hzx) hzv (hmD x hxD).2
-              have e2 := eq_ln (hP.ne hz (hmD x hxD).1 hzx) hzl (ht_ln_right hxe)
-              exact hev (by rw [e1, ← e2]; exact ht_ln_left e x)
+            · exact Or.inr (eq_of_transversal hev hzv (hmD x hxD).2 hzl (ht_ln_right hxe))
             · exact absurd (mem_offAv.2 ⟨hz, hzA, hzv⟩) hzE
           · obtain ⟨hxA, hsg, hnoD⟩ := Finset.mem_filter.1 hx'
             by_cases hzA : z ∈ A
@@ -7056,35 +6940,8 @@ private theorem card_O3_ge {P A : Finset Pt} (hP : Gen P) (hAP : A ⊆ P) {v : P
         exact hno e' he' hc (by unfold On; rw [e1]; exact ht_ln_left _ _)
       subst hee
       have hxe' := hex e' he' x' hx'
-      have hxe := hex e' he x hx
       have hx'l : On x' e' x := by unfold On; rw [e1]; exact ht_ln_right hxe'
-      have hevv := (mem_offAv.1 he).2.2
-      have hxx : x' = x := by
-        rcases Finset.mem_union.1 hx with h1 | h1 <;> rcases Finset.mem_union.1 hx' with h2 | h2
-        · obtain ⟨hxD, -⟩ := Finset.mem_filter.1 h1
-          obtain ⟨hx'D, -⟩ := Finset.mem_filter.1 h2
-          by_contra hc
-          have f1 := eq_ln (hP.ne (hmD x' hx'D).1 (hmD x hxD).1 hc) (hmD x' hx'D).2 (hmD x hxD).2
-          have f2 := eq_ln (hP.ne (hmD x' hx'D).1 (hmD x hxD).1 hc) hx'l (ht_ln_right hxe)
-          exact hevv (by rw [f1, ← f2]; exact ht_ln_left e' x)
-        · exact absurd hx'l ((Finset.mem_filter.1 h1).2 x' (Finset.mem_filter.1 h2).1)
-        · exact absurd hx'l ((Finset.mem_filter.1 h1).2.2 x' (Finset.mem_filter.1 h2).1)
-        · exact (Finset.mem_filter.1 h1).2.1 x' (Finset.mem_filter.1 h2).1 hx'l
-      rw [hxx]
-  have uX : ∀ e ∈ E, ∀ x ∈ X e, ∀ x' ∈ X e, On x' e x → x' = x := by
-    intro e he x hx x' hx' hx'l
-    have hxe := hex e he x hx
-    have hevv := (mem_offAv.1 he).2.2
-    rcases Finset.mem_union.1 hx with h1 | h1 <;> rcases Finset.mem_union.1 hx' with h2 | h2
-    · obtain ⟨hxD, -⟩ := Finset.mem_filter.1 h1
-      obtain ⟨hx'D, -⟩ := Finset.mem_filter.1 h2
-      by_contra hc
-      have f1 := eq_ln (hP.ne (hmD x' hx'D).1 (hmD x hxD).1 hc) (hmD x' hx'D).2 (hmD x hxD).2
-      have f2 := eq_ln (hP.ne (hmD x' hx'D).1 (hmD x hxD).1 hc) hx'l (ht_ln_right hxe)
-      exact hevv (by rw [f1, ← f2]; exact ht_ln_left e x)
-    · exact absurd hx'l ((Finset.mem_filter.1 h1).2 x' (Finset.mem_filter.1 h2).1)
-    · exact absurd hx'l ((Finset.mem_filter.1 h1).2.2 x' (Finset.mem_filter.1 h2).1)
-    · exact (Finset.mem_filter.1 h1).2.1 x' (Finset.mem_filter.1 h2).1 hx'l
+      rw [uX e' he x hx x' hx' hx'l]
   have hbd : Bd.card ≤ E.card * E.card := by
     have h1 : Bd ⊆ E.sigma fun e => (X e).filter fun x => ∃ e' ∈ E, e' ≠ e ∧ On e' e x := by
       rintro ⟨e, x⟩ h
@@ -7462,22 +7319,51 @@ private theorem Tri.swap {P : Finset Pt} (hP : Gen P) {p x y : Pt} (h : Tri P p 
     · exact Or.inr (Or.inr h)
     · exact Or.inr (Or.inl h)
 
-open Classical in
-private theorem card_sing_eq_sum {A D : Finset Pt} :
-    (sing A D).card = ∑ a ∈ A, (D.filter fun d => ∀ b ∈ A, On b a d → b = a).card := by
-  rw [← Finset.card_sigma]
-  refine Finset.card_bij (fun x _ => ⟨x.1, x.2⟩) ?_ ?_ ?_
-  · intro x hx
-    obtain ⟨hx, h⟩ := Finset.mem_filter.1 hx
-    obtain ⟨h1, h2⟩ := Finset.mem_product.1 hx
-    exact Finset.mem_sigma.2 ⟨h1, Finset.mem_filter.2 ⟨h2, h⟩⟩
-  · intro x _ y _ h
-    simp only [Sigma.mk.injEq, heq_eq_eq] at h
-    exact Prod.ext h.1 h.2
-  · rintro ⟨a, d⟩ h
-    obtain ⟨ha, hd⟩ := Finset.mem_sigma.1 h
-    obtain ⟨hd, h⟩ := Finset.mem_filter.1 hd
-    exact ⟨(a, d), Finset.mem_filter.2 ⟨Finset.mem_product.2 ⟨ha, hd⟩, h⟩, rfl⟩
+/-- Suppose the finite planar set `P` has distinct first coordinates, `A ⊆ P` meets each
+nonvertical line at most twice and misses `v`, `a ∈ A` and `d ∈ P` lies on `v`. The line `ad`
+either meets `A` only at `a`, contains a point of `P` outside `A` and `v`, or contains exactly
+three points of `P`: `a`, `d` and another point of `A`, in either endpoint order. -/
+private theorem single_or_spoiled_or_tri {P A : Finset Pt} (hP : Gen P) (hAP : A ⊆ P)
+    (hA : ∀ w, (ptsOn A w).card ≤ 2) {v a d : Pt} (hAv : ∀ x ∈ A, ¬ ht x v.1 = v.2)
+    (ha : a ∈ A) (hd : d ∈ ptsOn P v) :
+    (∀ b ∈ A, On b a d → b = a) ∨ (∃ e ∈ offAv P A v, On e a d) ∨
+      ∃ b ∈ A, Tri P a d b ∧ Tri P d a b := by
+  obtain ⟨hdP, hdv⟩ := mem_ptsOn.1 hd
+  by_cases hs : ∀ b ∈ A, On b a d → b = a
+  · exact Or.inl hs
+  right
+  by_cases hE : ∃ e ∈ offAv P A v, On e a d
+  · exact Or.inl hE
+  push Not at hs hE
+  obtain ⟨b, hb, hbl, hba⟩ := hs
+  have had : a ≠ d := fun h => hAv a ha (h ▸ hdv)
+  have hbd : b ≠ d := fun h => hAv b hb (h ▸ hdv)
+  have hx := hP.ne (hAP ha) hdP had
+  have only : ∀ z ∈ P, On z a d → z = a ∨ z = d ∨ z = b := by
+    intro z hz hzl
+    by_cases hzA : z ∈ A
+    · exact (eq_or_eq_of_two_on (hA (ln a d)) ha hb hzA hba.symm (ht_ln_left _ _) hbl hzl).imp
+        id Or.inr
+    by_cases hzv : ht z v.1 = v.2
+    · exact Or.inr (Or.inl (eq_of_transversal (hAv a ha) hzv hdv hzl (ht_ln_right hx)))
+    exact absurd hzl (hE z (mem_offAv.2 ⟨hz, hzA, hzv⟩))
+  refine Or.inr ⟨b, hb, ⟨hAP ha, hdP, hAP hb, had.symm, hba, hbd.symm, hbl, only⟩,
+    hdP, hAP ha, hAP hb, had, hbd, hba.symm, ?_, ?_⟩
+  · rw [ln_comm hx.symm]; exact hbl
+  · rw [ln_comm hx.symm]
+    exact fun z hz hzl => or_left_comm.mp (only z hz hzl)
+
+/-- If the finite planar set `P` has distinct first coordinates and `A ⊆ P` misses the line `v`,
+the number of singles between `A` and `P` on `v` is at most the number of ordinary lines of `P`
+plus the number of points of `P` outside `A` and `v` times the size of `A`. -/
+private theorem card_sing_le_ordl {P A : Finset Pt} (hP : Gen P) (hAP : A ⊆ P) {v : Pt}
+    (hAv : ∀ a ∈ A, ¬ ht a v.1 = v.2) :
+    (sing A (ptsOn P v)).card ≤ (ordl P).card + (offAv P A v).card * A.card := by
+  classical
+  refine (card_sing_le hP hAP hAv).trans (Nat.add_le_add
+    (Finset.card_le_card (Finset.filter_subset _ _)) ?_)
+  rw [← smul_eq_mul, ← Finset.sum_const]
+  exact Finset.sum_le_sum fun _ _ => Finset.card_le_card (Finset.filter_subset _ _)
 
 open Classical in
 /-- The total of `badA` over `A` is bounded by the ordinary lines and the spoilers. -/
@@ -7498,38 +7384,10 @@ private theorem sum_badA_le {P A : Finset Pt} (hP : Gen P) (hAP : A ⊆ P)
           D.filter fun d => ∃ e ∈ E, On e a d := by
       intro d hd
       obtain ⟨hdD, hno⟩ := Finset.mem_filter.1 hd
-      by_cases hs : ∀ b ∈ A, On b a d → b = a
+      rcases single_or_spoiled_or_tri hP hAP hA2 hAv ha hdD with hs | he | ⟨b, hb, ht, -⟩
       · exact Finset.mem_union_left _ (Finset.mem_filter.2 ⟨hdD, hs⟩)
-      refine Finset.mem_union_right _ (Finset.mem_filter.2 ⟨hdD, ?_⟩)
-      push Not at hs
-      obtain ⟨b, hb, hbl, hba⟩ := hs
-      by_contra hE
-      push Not at hE
-      refine hno ⟨b, hb, hAP ha, (hmD d hdD).1, hAP hb, fun h => had a ha d hdD (h ▸ rfl), hba,
-        fun h => had b hb d hdD (h ▸ rfl) |>.elim, hbl, fun z hz hzl => ?_⟩
-      by_cases hzA : z ∈ A
-      · by_cases hza : z = a
-        · exact Or.inl hza
-        · right; right
-          by_contra hzb
-          have hsub : ({a, b, z} : Finset Pt) ⊆ ptsOn A (ln a d) := by
-            intro y hy
-            simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-            rcases hy with h | h | h
-            · rw [h]; exact mem_ptsOn.2 ⟨ha, ht_ln_left _ _⟩
-            · rw [h]; exact mem_ptsOn.2 ⟨hb, hbl⟩
-            · rw [h]; exact mem_ptsOn.2 ⟨hzA, hzl⟩
-          have h1 := Finset.card_le_card hsub
-          rw [Finset.card_eq_three.2 ⟨a, b, z, Ne.symm hba, Ne.symm hza, Ne.symm hzb, rfl⟩] at h1
-          have := hA2 (ln a d)
-          omega
-      by_cases hzv : ht z v.1 = v.2
-      · right; left
-        by_contra hzd
-        have e1 := eq_ln (hP.ne hz (hmD d hdD).1 hzd) hzv (hmD d hdD).2
-        have e2 := eq_ln (hP.ne hz (hmD d hdD).1 hzd) hzl (ht_ln_right (had a ha d hdD))
-        exact hAv a ha (by rw [e1, ← e2]; exact ht_ln_left a d)
-      · exact absurd hzl (hE z (mem_offAv.2 ⟨hz, hzA, hzv⟩))
+      · exact Finset.mem_union_right _ (Finset.mem_filter.2 ⟨hdD, he⟩)
+      · exact (hno ⟨b, hb, ht⟩).elim
     have h2 : (D.filter fun d => ∃ e ∈ E, On e a d).card ≤ E.card := by
       refine card_le_of_rel (fun d e => e ∈ E ∧ On e a d) ?_ ?_
       · intro d hd
@@ -7542,42 +7400,16 @@ private theorem sum_badA_le {P A : Finset Pt} (hP : Gen P) (hAP : A ⊆ P)
         have hae : a.1 ≠ e.1 := hP.ne (hAP ha) heP fun h => heA (h ▸ ha)
         have e1 : ln a d = ln a e := eq_ln hae (ht_ln_left a d) h1
         have e2 : ln a d' = ln a e := eq_ln hae (ht_ln_left a d') h2
-        by_contra hdd
-        have f1 := eq_ln (hP.ne (hmD d hdD).1 (hmD d' hdD').1 hdd) (hmD d hdD).2 (hmD d' hdD').2
-        have f2 := eq_ln (hP.ne (hmD d hdD).1 (hmD d' hdD').1 hdd)
+        exact eq_of_transversal (hAv a ha) (hmD d hdD).2 (hmD d' hdD').2
           (ht_ln_right (had a ha d hdD)) (by rw [e1, ← e2]; exact ht_ln_right (had a ha d' hdD'))
-        exact hAv a ha (by rw [f1, ← f2]; exact ht_ln_left a d)
     have := (Finset.card_le_card hsub).trans (Finset.card_union_le _ _)
     change (D.filter fun d => ¬ ∃ a', a' ∈ A ∧ Tri P a d a').card ≤ _
     omega
   have hsum := Finset.sum_le_sum per
   rw [Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul, ← card_sing_eq_sum] at hsum
-  have h3 := card_sing_le hP hAP hAv
-  have h4 : (O1 P A v).card ≤ (ordl P).card := Finset.card_le_card (Finset.filter_subset _ _)
-  have h5 : ∑ e ∈ E, (A.filter fun a => (∀ b ∈ A, On b e a → b = a) ∧ ∃ d ∈ D, On d e a).card ≤
-      E.card * A.card := by
-    calc _ ≤ ∑ e ∈ E, A.card := Finset.sum_le_sum fun e _ => Finset.card_le_card
-          (Finset.filter_subset _ _)
-      _ = E.card * A.card := by rw [Finset.sum_const, smul_eq_mul]
-  have h6 : ∑ a ∈ A, badA P A v a ≤ (sing A D).card + A.card * E.card := hsum
-  nlinarith
-
-open Classical in
-private theorem card_sing_eq_sum' {A D : Finset Pt} :
-    (sing A D).card = ∑ d ∈ D, (A.filter fun a => ∀ b ∈ A, On b a d → b = a).card := by
-  rw [← Finset.card_sigma]
-  refine Finset.card_bij (fun x _ => ⟨x.2, x.1⟩) ?_ ?_ ?_
-  · intro x hx
-    obtain ⟨hx, h⟩ := Finset.mem_filter.1 hx
-    obtain ⟨h1, h2⟩ := Finset.mem_product.1 hx
-    exact Finset.mem_sigma.2 ⟨h2, Finset.mem_filter.2 ⟨h1, h⟩⟩
-  · intro x _ y _ h
-    simp only [Sigma.mk.injEq, heq_eq_eq] at h
-    exact Prod.ext h.2 h.1
-  · rintro ⟨d, a⟩ h
-    obtain ⟨hd, ha⟩ := Finset.mem_sigma.1 h
-    obtain ⟨ha, h⟩ := Finset.mem_filter.1 ha
-    exact ⟨(a, d), Finset.mem_filter.2 ⟨Finset.mem_product.2 ⟨ha, hd⟩, h⟩, rfl⟩
+  rw [mul_comm A.card] at hsum
+  rw [two_mul, ← add_assoc]
+  exact hsum.trans (Nat.add_le_add_right (card_sing_le_ordl hP hAP hAv) _)
 
 open Classical in
 /-- The total of `badD` over the points of the line. -/
@@ -7600,42 +7432,11 @@ private theorem sum_badD_le {P A : Finset Pt} (hP : Gen P) (hAP : A ⊆ P)
           A.filter fun a => ∃ e ∈ E, On e d a := by
       intro a ha
       obtain ⟨haA, hno⟩ := Finset.mem_filter.1 ha
-      have hda := had a haA d hd
-      have elc : ln d a = ln a d := ln_comm hda.symm
-      by_cases hs : ∀ b ∈ A, On b a d → b = a
+      rcases single_or_spoiled_or_tri hP hAP hA2 hAv haA hd with hs | ⟨e, he, hel⟩ | ⟨b, hb, -, ht⟩
       · exact Finset.mem_union_left _ (Finset.mem_filter.2 ⟨haA, hs⟩)
-      refine Finset.mem_union_right _ (Finset.mem_filter.2 ⟨haA, ?_⟩)
-      push Not at hs
-      obtain ⟨b, hb, hbl, hba⟩ := hs
-      by_contra hE
-      push Not at hE
-      have hbl' : ht b (ln d a).1 = (ln d a).2 := by rw [elc]; exact hbl
-      refine hno ⟨b, hb, hdP, hAP haA, hAP hb, fun h => had a haA d hd (h ▸ rfl),
-        fun h => had b hb d hd (h ▸ rfl), Ne.symm hba, hbl', fun z hz hzl => ?_⟩
-      rw [elc] at hzl
-      by_cases hzA : z ∈ A
-      · by_cases hza : z = a
-        · exact Or.inr (Or.inl hza)
-        · right; right
-          by_contra hzb
-          have hsub : ({a, b, z} : Finset Pt) ⊆ ptsOn A (ln a d) := by
-            intro y hy
-            simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-            rcases hy with h | h | h
-            · rw [h]; exact mem_ptsOn.2 ⟨haA, ht_ln_left _ _⟩
-            · rw [h]; exact mem_ptsOn.2 ⟨hb, hbl⟩
-            · rw [h]; exact mem_ptsOn.2 ⟨hzA, hzl⟩
-          have h1 := Finset.card_le_card hsub
-          rw [Finset.card_eq_three.2 ⟨a, b, z, Ne.symm hba, Ne.symm hza, Ne.symm hzb, rfl⟩] at h1
-          have := hA2 (ln a d)
-          omega
-      by_cases hzv : ht z v.1 = v.2
-      · left
-        by_contra hzd
-        have e1 := eq_ln (hP.ne hz hdP hzd) hzv (hmD d hd).2
-        have e2 := eq_ln (hP.ne hz hdP hzd) hzl (ht_ln_right hda)
-        exact hAv a haA (by rw [e1, ← e2]; exact ht_ln_left a d)
-      · exact absurd (by rw [← elc] at hzl; exact hzl) (hE z (mem_offAv.2 ⟨hz, hzA, hzv⟩))
+      · refine Finset.mem_union_right _ (Finset.mem_filter.2 ⟨haA, e, he, ?_⟩)
+        unfold On; rw [ln_comm (had a haA d hd).symm]; exact hel
+      · exact (hno ⟨b, hb, ht⟩).elim
     have h2 : (A.filter fun a => ∃ e ∈ E, On e d a).card ≤ 2 * E.card := by
       have hsub : (A.filter fun a => ∃ e ∈ E, On e d a) ⊆
           E.biUnion fun e => ptsOn A (ln d e) := by
@@ -7654,15 +7455,8 @@ private theorem sum_badD_le {P A : Finset Pt} (hP : Gen P) (hAP : A ⊆ P)
     omega
   have hsum := Finset.sum_le_sum per
   rw [Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul, ← card_sing_eq_sum'] at hsum
-  have h3 := card_sing_le hP hAP hAv
-  have h4 : (O1 P A v).card ≤ (ordl P).card := Finset.card_le_card (Finset.filter_subset _ _)
-  have h5 : ∑ e ∈ E, (A.filter fun a => (∀ b ∈ A, On b e a → b = a) ∧ ∃ d ∈ D, On d e a).card ≤
-      E.card * A.card := by
-    calc _ ≤ ∑ e ∈ E, A.card := Finset.sum_le_sum fun e _ => Finset.card_le_card
-          (Finset.filter_subset _ _)
-      _ = E.card * A.card := by rw [Finset.sum_const, smul_eq_mul]
-  have h6 : ∑ d ∈ D, badD P A d ≤ (sing A D).card + D.card * (2 * E.card) := hsum
-  nlinarith
+  rw [mul_left_comm, mul_comm D.card] at hsum
+  exact hsum.trans (Nat.add_le_add_right (card_sing_le_ordl hP hAP hAv) _)
 
 /-- A union of finite sets meeting pairwise in at most one element. -/
 private theorem sum_card_le_biUnion {α β : Type*} [DecidableEq β] (S : Finset α)
