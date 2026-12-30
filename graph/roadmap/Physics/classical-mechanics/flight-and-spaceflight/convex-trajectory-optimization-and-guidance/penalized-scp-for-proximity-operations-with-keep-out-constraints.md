@@ -1,6 +1,6 @@
 # Penalized sequential convex programming for proximity operations with nonconvex keep-out constraints
 
-Augmenting trust-region sequential convex programming with exact penalty terms on linearized nonconvex inequality constraints (keep-out ellipsoids and attitude keep-out cones) and virtual controls preserves subproblem feasibility and yields subsequential convergence to KKT points of the proximity-operations guidance problem.
+Augmenting trust-region sequential convex programming with exact penalty terms on linearized nonconvex inequality constraints (keep-out ellipsoids and attitude keep-out cones) and virtual controls preserves subproblem feasibility. When the trust radius is reset to at least a fixed positive value after every accepted step, the iterates accumulate at stationary points of the penalized problem, and those that are feasible and regular are KKT points of the proximity-operations guidance problem.
 
 Consider a transcribed spacecraft proximity-operations or 6-DOF docking guidance program minimizing a smooth convex cost $J_0(z)$ over $z \in \mathcal{C}$ (compact convex state/control set including docking corridor and thrust SOCP cones) subject to smooth nonlinear dynamics defects $h(z) = 0$ ($h : \mathbb{R}^d \to \mathbb{R}^{p}$) and smooth nonconvex state inequality constraints $s(z) \le 0$ ($s : \mathbb{R}^d \to \mathbb{R}^{r}$, encompassing ellipsoidal keep-out zones $g_{\mathrm{koz}}(r_k) \le 0$ and quaternion keep-out cones $q_k^\top M q_k \le 0$).
 
@@ -18,10 +18,12 @@ $$
 
 over $z \in \mathcal{C}$, $\|z - z^{(k)}\| \le \Delta_k$, $\xi \ge 0$, subject to linearized dynamics $h(z^{(k)}) + Dh(z^{(k)})(z - z^{(k)}) = \nu$ and linearized nonconvex inequalities $s(z^{(k)}) + Ds(z^{(k)})(z - z^{(k)}) \le \xi$ (where concave keep-out zones retain inner-approximation safety whenever $\xi = 0$).
 
-**Theorem (Penalized SCP convergence with nonconvex inequality constraints).** Suppose $J_0$, $h$, and $s$ are $C^1$ with locally Lipschitz gradients on compact convex $\mathcal{C}$, and steps are accepted under the trust-region ratio rule $\rho_k \ge \rho_{\min} > 0$ with adaptive $\Delta_k$ (or augmented-Lagrangian outer updates as in SCvx*). Then:
+**Theorem (Penalized SCP convergence with nonconvex inequality constraints).** Suppose $J_0$, $h$, and $s$ are $C^1$ with locally Lipschitz gradients on compact convex $\mathcal{C}$. Fix $\rho_{\min}, \beta \in (0, 1)$ and $\Delta_{\min} > 0$, and let $\rho_k$ be the ratio of the actual decrease of $J_\mu$ to the decrease predicted by the subproblem. The method stops when the predicted decrease is zero. A step is accepted when $\rho_k \ge \rho_{\min}$; otherwise the subproblem is solved again at the same $z^{(k)}$ with the radius multiplied by $\beta$. After an accepted step the next radius is at least $\Delta_{\min}$. Then:
 1. **Unconditional subproblem feasibility.** Every linearized convex subproblem is feasible (the iterate $z^{(k)}$ with $\nu = h(z^{(k)})$ and $\xi = \max(0, s(z^{(k)}))$ is always feasible), eliminating artificial infeasibility caused by linearized keep-out constraints.
-2. **Global subsequential stationarity.** Every accumulation point $z^\star$ of accepted iterates is a Clarke stationary point of the exact penalized objective $J_\mu$ on $\mathcal{C}$.
+2. **Global subsequential stationarity.** If the method stops, its last iterate is a Clarke stationary point $z^\star$ of the exact penalized objective $J_\mu$ on $\mathcal{C}$. Otherwise every accumulation point $z^\star$ of the accepted iterates is one.
 3. **KKT recovery.** If $z^\star$ is feasible ($h(z^\star) = 0$, $s(z^\star) \le 0$) and satisfies the Mangasarian–Fromovitz constraint qualification (MFCQ) (in particular, LICQ), then $z^\star$ is a KKT stationary point of the original nonconvex proximity-operations guidance problem.
+
+Part 2 needs the lower bound $\Delta_{\min}$. Without $h$ and $s$, take $J_0(z) = z^2$ on $\mathcal{C} = [0, 2]$, $z^{(0)} = 1$ and $\Delta_k = 2^{-k-2}$. The model is exact, so every step has ratio $1$, but the iterates tend to $\tfrac12$, which is not stationary. Augmented-Lagrangian outer updates as in SCvx* change the merit function between steps, and part 2 does not cover them.
 
 ## Expansion
 
