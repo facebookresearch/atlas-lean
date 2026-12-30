@@ -40,9 +40,6 @@ variable {n : ℕ} {M : Type} [TopologicalSpace M] [ChartedSpace (Coordinates n)
 variable [IsManifold 𝓘(ℝ, Coordinates n) ∞ M]
   [ExteriorTheory ℝ (Coordinates n) M] [SmoothSingularSource (n := n) (M := M)]
 
-/-- Native parameter integration defines the fixed all-degree singular cochain map. -/
-def_wanted native_smooth_singular_integration : SingularIntegrationSource (n := n) (M := M)
-
 
 /-- This actual coefficient/smooth-restriction cohomology map is injective. -/
 theorem_wanted native_rational_to_smooth_real_class_injective [T2Space M] [SecondCountableTopology M]
