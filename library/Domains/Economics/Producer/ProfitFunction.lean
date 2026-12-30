@@ -60,11 +60,6 @@ noncomputable def profitFn {ι : Type*} [Fintype ι] (Y : Set (ι → ℝ)) (p :
 def profitDomain {ι : Type*} [Fintype ι] (Y : Set (ι → ℝ)) : Set (ι → ℝ) :=
   {p | Y.Nonempty ∧ BddAbove ((fun y => p ⬝ᵥ y) '' Y)}
 
-/-- Linearity of the dot product in the price vector, for a convex combination. -/
-private theorem dotProduct_convex_comb {ι : Type*} [Fintype ι] (p q y : ι → ℝ) (a b : ℝ) :
-    (a • p + b • q) ⬝ᵥ y = a * (p ⬝ᵥ y) + b * (q ⬝ᵥ y) := by
-  rw [add_dotProduct, smul_dotProduct, smul_dotProduct, smul_eq_mul, smul_eq_mul]
-
 /-- The finite-valued domain of the profit function is convex. -/
 theorem convex_profitDomain {ι : Type*} [Fintype ι] (Y : Set (ι → ℝ)) :
     Convex ℝ (profitDomain Y) := by
@@ -79,7 +74,7 @@ theorem convex_profitDomain {ι : Type*} [Fintype ι] (Y : Set (ι → ℝ)) :
   have h1 : p ⬝ᵥ y ≤ Mp := hMp ⟨y, hyY, rfl⟩
   have h2 : q ⬝ᵥ y ≤ Mq := hMq ⟨y, hyY, rfl⟩
   calc (a • p + b • q) ⬝ᵥ y
-      = a * (p ⬝ᵥ y) + b * (q ⬝ᵥ y) := dotProduct_convex_comb p q y a b
+      = a * (p ⬝ᵥ y) + b * (q ⬝ᵥ y) := by simp [add_dotProduct]
     _ ≤ a * Mp + b * Mq :=
         add_le_add (mul_le_mul_of_nonneg_left h1 ha) (mul_le_mul_of_nonneg_left h2 hb)
 
@@ -99,7 +94,7 @@ theorem convexOn_profitFn {ι : Type*} [Fintype ι] (Y : Set (ι → ℝ)) :
   have h1 : x ⬝ᵥ z ≤ profitFn Y x := le_csSup hxb ⟨z, hzY, rfl⟩
   have h2 : y ⬝ᵥ z ≤ profitFn Y y := le_csSup hyb ⟨z, hzY, rfl⟩
   calc (a • x + b • y) ⬝ᵥ z
-      = a * (x ⬝ᵥ z) + b * (y ⬝ᵥ z) := dotProduct_convex_comb x y z a b
+      = a * (x ⬝ᵥ z) + b * (y ⬝ᵥ z) := by simp [add_dotProduct]
     _ ≤ a * profitFn Y x + b * profitFn Y y :=
         add_le_add (mul_le_mul_of_nonneg_left h1 ha)
           (mul_le_mul_of_nonneg_left h2 hb)

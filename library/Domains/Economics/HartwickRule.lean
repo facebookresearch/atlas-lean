@@ -228,20 +228,12 @@ private lemma hasDerivAt_dotProduct {f g : ℝ → Fin n → ℝ} {f' g' : Fin n
   rw [← Finset.sum_add_distrib]
   exact h
 
-private lemma single_eq_smul (x : Fin m → ℝ) (i : Fin m) :
-    Pi.single i (x i) = x i • (Pi.single i 1 : Fin m → ℝ) := by
-  ext j
-  by_cases hj : j = i
-  · subst hj
-    simp
-  · simp [hj]
-
 private lemma fderiv_apply_eq_sum (L : (Fin m → ℝ) →L[ℝ] ℝ) (x : Fin m → ℝ) :
     L x = ∑ i, x i * L (Pi.single i 1) := by
   conv_lhs => rw [← Finset.univ_sum_single x]
   rw [map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [single_eq_smul, map_smul, smul_eq_mul]
+  rw [← smul_eq_mul, ← map_smul, ← Pi.single_smul', smul_eq_mul, mul_one]
 
 /-- **The Hartwick result and its converse.** In an economy of the general capital model, let
 $T > 0$, and let a path $(c, k)$ be competitive during $(0, T)$ at discount factors $\mu$ and

@@ -37,14 +37,8 @@ universe u
 local notation "∂[" f ", " x ", " i "]" => fderiv ℝ f x (Pi.basisFun ℝ _ i)
 
 private lemma orthant_mem_nhds {ι : Type*} [Finite ι] {x : ι → ℝ}
-    (hx : ∀ i, 0 < x i) : {y | ∀ i, 0 < y i} ∈ 𝓝 x := by
-  have hopen : IsOpen (⋂ i : ι, {y : ι → ℝ | 0 < y i}) :=
-    isOpen_iInter_of_finite fun i ↦ isOpen_lt continuous_const (continuous_apply i)
-  have heq : {y : ι → ℝ | ∀ i, 0 < y i} = ⋂ i : ι, {y | 0 < y i} := by
-    ext y
-    simp
-  rw [heq]
-  exact hopen.mem_nhds (by simpa only [mem_iInter, mem_ofPred_eq] using hx)
+    (hx : ∀ i, 0 < x i) : {y | ∀ i, 0 < y i} ∈ 𝓝 x :=
+  eventually_all.2 fun i ↦ (continuousAt_apply i x).eventually (lt_mem_nhds (hx i))
 
 variable {ι : Type*} [Fintype ι] {f : (ι → ℝ) → ℝ} {x w : ι → ℝ} {p q : ℝ}
 

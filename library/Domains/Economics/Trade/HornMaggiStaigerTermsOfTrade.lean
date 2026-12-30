@@ -107,15 +107,6 @@ private theorem hasDerivAt_sub_mul {k : ℝ → ℝ} {a : ℝ} (hk : ContinuousA
 
 /-! ### Inverse functions -/
 
--- The inverse of a continuous strictly increasing function on all reals is continuous.
-private theorem continuous_of_rightInverse {Es P : ℝ → ℝ} (hEs : Continuous Es)
-    (hmono : StrictMono Es) (hP : ∀ m, Es (P m) = m) : Continuous P := by
-  rw [continuous_iff_continuousAt]
-  intro m
-  exact continuousAt_of_eq_of_strictAnti (G := fun y (_ : ℝ) => -Es y) (c := fun t => -t)
-    (hEs.comp continuous_fst).neg (fun _ _ _ hab => neg_lt_neg (hmono hab))
-    continuous_neg.continuousAt (fun t => by simp only [hP t])
-
 -- The solution `p(m; s)` of `d(p) - X(p + s) = m`, for a strictly decreasing `d` and a strictly
 -- increasing `X`, both continuous, is jointly continuous in `(m, s)`.
 private theorem continuous_of_solves {d X : ℝ → ℝ} (hd : Continuous d) (hX : Continuous X)
@@ -308,8 +299,8 @@ theorem denom_neg (p q : ℝ) : deriv (E.demand α) p - deriv E.supply q < 0 := 
 -- The world price at which Foreign exports `m` is continuous in `m`, with derivative
 -- `1 / E*'(P*(m))`.
 theorem continuous_P : Continuous P :=
-  continuous_of_rightInverse h.contDiff_exportSupply.continuous
-    (strictMono_of_deriv_pos h.deriv_exportSupply_pos) h.exportSupply_eq
+  ((strictMono_of_deriv_pos h.deriv_exportSupply_pos).orderIsoOfRightInverse _ P
+    h.exportSupply_eq).symm.continuous
 
 theorem hasDerivAt_P (m : ℝ) : HasDerivAt P (deriv E.exportSupply (P m))⁻¹ m :=
   HasDerivAt.of_local_left_inverse h.continuous_P.continuousAt
