@@ -52,6 +52,8 @@
 ## The allelic test under inbreeding
 
 - [Allele-count moment identities under inbreeding](allele-count-moment-identities-under-inbreeding.md)
+- [The trend and allelic statistics from the two group means](trend-and-allelic-statistics-from-group-means.md)
+- [Consistency of the pooled allele frequency and score variance under inbreeding](consistency-of-the-pooled-variances-under-inbreeding.md)
 - [Null limit of the allelic test under inbreeding](null-limit-of-the-allelic-test-under-inbreeding.md)
 
 ## Further topics

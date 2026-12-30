@@ -20,6 +20,7 @@ For $p \ge 1$, the chi-square law is the law of $Z_1^2 + \dots + Z_p^2$ for inde
 - [Exponential moments of the law of the square of a standard normal](iio-subset-integrable-exp-set-map-sq-std.md): lemma used for the characterisation by squares of normal variables
 - [Survival function of the chi-square distribution](chi-square-survival.md): definition: the upper tail
 - [A chi-square law has no atoms](chi-square-measure-singleton.md): basic property: no atoms
+- [Upper tails of a scaled chi-square law](upper-tail-of-a-scaled-chi-square-law.md): the tail beyond a fixed cutoff grows with the scale
 
 ## Background
 

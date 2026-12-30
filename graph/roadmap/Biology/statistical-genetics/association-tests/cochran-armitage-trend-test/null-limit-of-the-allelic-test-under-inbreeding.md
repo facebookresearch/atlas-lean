@@ -39,6 +39,9 @@ For any fixed cutoff $c>0$, the limiting probability of $T_A>c$ is $\Pr(Z>c/(1+F
 
 ## Proof depends on
 
+- [The trend and allelic statistics from the two group means](trend-and-allelic-statistics-from-group-means.md), for the displayed formulas and $T_A=\lambda_NT_C$ for every table
+- [Consistency of the pooled allele frequency and score variance under inbreeding](consistency-of-the-pooled-variances-under-inbreeding.md), for $\lambda_N\to1+F$
+- [Upper tails of a scaled chi-square law](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/upper-tail-of-a-scaled-chi-square-law.md), for the limiting rejection probability
 - [Allele-count moment identities under inbreeding](allele-count-moment-identities-under-inbreeding.md)
 - [Pearson's chi-squared statistic of a 2 × 2 table](../../polygenic-scores/genomic-prediction-from-summary-statistics/pearson2x2.md)
 - [Allelic versus trend test](../../polygenic-scores/genomic-prediction-from-summary-statistics/allelic-stat-mul-hwe-var.md), for the finite-table identity under its positivity assumptions
@@ -51,9 +54,7 @@ For any fixed cutoff $c>0$, the limiting probability of $T_A>c$ is $\Pr(Z>c/(1+F
 
 ## Expansion
 
-- The two group-mean formulas and the finite-table comparison, including the zero conventions for empty groups, a missing allele and a single observed score.
-- Consistency of the pooled frequency and variance, and the limit of the random scale factor under the iid null.
-- The scaled law and the strict comparison of its upper tail with the reference tail at every positive cutoff.
+The three steps of the proof have pages, listed first under Proof depends on: the finite tables with their zero conventions, the consistency of the two variances, and the upper tail of the scaled law. No further steps need pages.
 
 ## Sources
 
