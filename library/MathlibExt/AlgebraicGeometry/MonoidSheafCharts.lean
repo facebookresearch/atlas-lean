@@ -16,7 +16,8 @@ A chart is a finitely generated actual monoid map. Its kernel is the
 actual presheaf pullback of the unit, and its quotient is the actual
 presheaf pushout killing that kernel. Local bijectivity to the given
 monoid sheaf is the source chart condition. No coherent label or scalar
-rank substitutes for the presentation.
+rank substitutes for the presentation. A denominator system also asks the
+sections of its denominator sheaf to inject into their Grothendieck group.
 
 Reference: Borne--Vistoli, arXiv:1001.0466v2, §3.3 (charts/coherence),
 Definition4.3 (coherent denominator sheaves).
@@ -92,11 +93,17 @@ def IsCoherent {X : Scheme.{u}} (A : MonoidSheaf X) : Prop :=
   IsSharp A ∧ ∀ U : X.Etale, ∃ (I : Type u) (V : I → X.Etale) (f : ∀ i, V i ⟶ U),
     Sieve.ofArrows V f ∈ X.smallEtaleTopology U ∧ ∀ i, Nonempty (Chart A (V i))
 
-/-- The precise coherent Kummer denominator system. -/
+/-- A coherent Kummer denominator system with integral denominators on a scheme $X$: a map
+$A \to B$ of sheaves of commutative monoids on the small étale site of $X$ that is locally Kummer
+(injective on sections, and étale locally every section of $B$ has a positive power coming from
+$A$), with $A$ and $B$ coherent (sharp, with finitely generated charts étale locally), such that
+the sections of $B$ over every étale $X$-scheme inject into their Grothendieck group. -/
 structure DenominatorSystem {X : Scheme.{u}} (A B : MonoidSheaf X) where
   map : A ⟶ B
   kummer : LocallyKummer map
   coherentA : IsCoherent A
   coherentB : IsCoherent B
+  integralB : ∀ U : X.Etale, Function.Injective
+    (Algebra.GrothendieckGroup.of : B.obj.obj (op U) →* Algebra.GrothendieckGroup _)
 
 end MathlibExt.AlgebraicGeometry.MonoidSheafCharts

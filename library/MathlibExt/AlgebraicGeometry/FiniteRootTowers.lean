@@ -117,6 +117,7 @@ def powerDenominator (A : DeligneFaltingsSheaves.MonoidSheaf X)
       rw [ConcreteCategory.congr_hom (A.obj.map_id (op U)) b]; rfl⟩
   coherentA := hA.1
   coherentB := hA.1
+  integralB := hA.2.1
 
 abbrev Exponent := {n : ℕ // 0 < n}
 
