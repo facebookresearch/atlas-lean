@@ -2,7 +2,13 @@
 
 Knapsack problems and exponential equations ask whether a product of powers of given group elements, with unknown exponents, can equal a given element; these pages record groups where they are undecidable.
 
-- [Knapsack problem for a finitely generated group](knapsack-problem-for-a-group.md)
+For a group $G$ with a finite generating set, the knapsack problem $\mathrm{KP}(G)$ asks for an algorithm that, given words in the generators and their inverses for $g_1, \dots, g_n$ and $g$, with $n$ part of the input, decides whether the instance they give is [solvable with natural exponents](knapsack-instance-with-natural-exponents.md). The integer knapsack problem asks the same for [integer exponents](knapsack-instance-with-integer-exponents.md), and $\mathrm{ExpEq}(G)$ asks it for [systems of exponent equations](solvable-system-of-exponent-equations.md) whose constants and bases are given by words. The knapsack problem for groups was introduced by Miasnikov, Nikolaev and Ushakov.
+
+Decidability of either version does not depend on the finite generating set. The integer version reduces to the version with natural exponents by replacing each $g_i^{x_i}$ with $g_i^{y_i} (g_i^{-1})^{z_i}$. With integer exponents the knapsack problem is membership of $g$ in the product of cyclic subgroups $\langle g_1 \rangle \langle g_2 \rangle \cdots \langle g_n \rangle$; for $n = 1$ this is the [power problem](../../conjugacy-order-and-power-problems/order-and-power-problems/power-problem.md).
+
+- [Solvable knapsack instance with natural exponents](knapsack-instance-with-natural-exponents.md)
+- [Solvable knapsack instance with integer exponents](knapsack-instance-with-integer-exponents.md)
+- [Solvable system of exponent equations](solvable-system-of-exponent-equations.md)
 - [A finitely presented group with decidable power problem but undecidable power problem of order two](decidable-power-problem-undecidable-order-two.md)
 - [Knapsack is undecidable for wreath products over the Heisenberg group](knapsack-undecidable-wreath-over-heisenberg.md)
 - [Knapsack is undecidable for direct powers of the Heisenberg group](knapsack-undecidable-direct-powers-heisenberg.md)
