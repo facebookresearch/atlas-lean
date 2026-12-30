@@ -19,6 +19,8 @@ The pages describe tilings of finitely generated groups by local rules and compa
 - [Translation-like integer actions on infinite finitely generated groups](translation-like-integer-actions.md)
 - [Transfer of finite-type degrees along a translation-like action](sft-degrees-along-translation-like-actions.md)
 - [Finite-type degrees on products of two infinite groups](sft-degrees-on-direct-products.md)
+- [Free extension from a finite-index subgroup preserves the Medvedev degree](free-extension-preserves-sft-degree.md)
+- [Block recoding over a finite-index subgroup preserves the Medvedev degree](finite-index-block-recoding.md)
 - [Commensurable groups have the same finite-type degrees](commensurability-of-sft-spectra.md)
 - [A branch group is commensurable with a product of infinite groups](branch-groups-and-direct-products.md)
 - [An unsolvable word problem rules out a domino decision procedure](word-problem-obstruction-to-domino-decidability.md)

@@ -11,10 +11,11 @@ Let $G,H$ be finitely generated groups with isomorphic subgroups of finite index
 ## Proof depends on
 
 - [Schreier's lemma: finite-index subgroups of finitely generated groups are finitely generated](../../../GroupTheory/free-groups/free-groups-and-actions-on-trees/schreier-lemma.md)
-
-## Expansion
-
-For a subgroup of finite index, separate free extension from the recoding that collects all coordinates of a finite transversal into a single symbol. For each construction establish finite type, nonemptiness and both reductions on the free-group pullbacks. Use isomorphism invariance for the common subgroup.
+- [Free extension from a finite-index subgroup preserves the Medvedev degree](free-extension-preserves-sft-degree.md)
+- [Block recoding over a finite-index subgroup preserves the Medvedev degree](finite-index-block-recoding.md)
+- [Inversion exchanges the two coset spaces](../../../GroupTheory/group-basics/coset-spaces-and-quotient-groups/the-inversion-bijection-for-left-and-right-coset/inversion-exchanges-the-two-coset-spaces.md)
+- [Computable translation of words](../../../GroupTheory/presentations-and-decision-problems/word-problem-for-groups/exists-computable-word-translation.md)
+- [Primitive recursiveness of free-group word reduction](../../../GroupTheory/presentations-and-decision-problems/word-problem-for-groups/primrec-free-group-reduce.md)
 
 ## Sources
 
