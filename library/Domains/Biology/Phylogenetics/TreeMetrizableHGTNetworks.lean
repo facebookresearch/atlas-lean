@@ -157,53 +157,31 @@ section Bridges
 
 variable {α β : Type*} {G : Graph α β} {e f : β}
 
--- Deleting a cut edge `f` creates no new cut edge: an edge `e ≠ f` that is not a cut edge of `G`
--- is not one of `G` without `f`. If `{e}` were an edge cut of `G` without `f`, then `{e}` or
--- `{e, f}` would be an edge cut of `G`, and in the second case its symmetric difference with the
--- cut `{f}` would be the cut `{e}`.
-private theorem not_isBridge_deleteEdges_singleton (hf : G.IsBridge f) (hef : e ≠ f)
-    (he : ¬ G.IsBridge e) : ¬ (G.deleteEdges {f}).IsBridge e := by
-  intro hb
-  obtain ⟨S, hS⟩ := isBridge_iff_exists_edgeCut_eq.1 hb
-  obtain ⟨T, hT⟩ := isBridge_iff_exists_edgeCut_eq.1 hf
-  -- the edges of `G` other than `f` that cross `S` are those of `G` without `f`: only `e`
-  have hcut : ∀ g, g ≠ f → (g ∈ G.edgeCut S ↔ g = e) := by
-    intro g hgf
-    have h := Set.ext_iff.1 hS g
-    rw [IsSubgraph.edgeCut_eq_inter deleteEdges_le, Set.mem_singleton_iff] at h
-    rw [← h]
-    exact ⟨fun hg ↦ ⟨⟨edgeCut_subset_edgeSet hg, hgf⟩, hg⟩, fun hg ↦ hg.2⟩
-  by_cases hfS : f ∈ G.edgeCut S
-  · refine he (isBridge_iff_exists_edgeCut_eq.2 ⟨symmDiff S T, ?_⟩)
-    rw [edgeCut_symmDiff, hT]
-    ext g
-    simp only [Set.mem_symmDiff, Set.mem_singleton_iff]
-    by_cases hgf : g = f
-    · subst hgf
-      simp [hfS, Ne.symm hef]
-    · rw [hcut g hgf]
-      tauto
-  · refine he (isBridge_iff_exists_edgeCut_eq.2 ⟨S, ?_⟩)
-    ext g
-    rw [Set.mem_singleton_iff]
-    by_cases hgf : g = f
-    · subst hgf
-      exact ⟨fun h ↦ absurd h hfS, fun h ↦ absurd h.symm hef⟩
-    · exact hcut g hgf
+-- Finitely many cut edges of `G` form an edge cut of `G`: the symmetric difference of the cuts
+-- `{g}` for `g` in the set.
+private theorem isEdgeCut_of_forall_isBridge {F : Set β} (hF : F.Finite)
+    (hFb : ∀ g ∈ F, G.IsBridge g) : G.IsEdgeCut F := by
+  induction F, hF using Set.Finite.induction_on with
+  | empty => simpa using (isEdgeCut_edgeCut G ∅).symmDiff (isEdgeCut_edgeCut G ∅)
+  | @insert f F hfF _ ih =>
+    have h := (hFb f (Set.mem_insert f F)).isEdgeCut_singleton.symmDiff
+      (ih fun g hg ↦ hFb g (Set.mem_insert_of_mem f hg))
+    rwa [(Set.disjoint_singleton_left.2 hfF).symmDiff_eq_sup] at h
 
--- Deleting finitely many cut edges creates no new cut edge.
+-- Deleting finitely many cut edges creates no new cut edge: an edge cut `{e}` of `G` without `F` is
+-- the symmetric difference of an edge cut of `G` and the part of `F` in it.
 private theorem not_isBridge_deleteEdges_of_finite {F : Set β} (hF : F.Finite)
     (hFb : ∀ g ∈ F, G.IsBridge g) (he : ¬ G.IsBridge e) : ¬ (G.deleteEdges F).IsBridge e := by
-  induction F, hF using Set.Finite.induction_on with
-  | empty => rwa [deleteEdges_empty]
-  | @insert f F hfF hF ih =>
-    have hf : G.IsBridge f := hFb f (Set.mem_insert f F)
-    have ih := ih fun g hg ↦ hFb g (Set.mem_insert_of_mem f hg)
-    rw [Set.insert_eq, Set.union_comm, ← deleteEdges_deleteEdges]
-    refine not_isBridge_deleteEdges_singleton (hf.anti_of_mem deleteEdges_le ?_) ?_ ih
-    · exact ⟨hf.mem_edgeSet, hfF⟩
-    · rintro rfl
-      exact he hf
+  intro hb
+  obtain ⟨S, hS⟩ := isBridge_iff_exists_edgeCut_eq.1 hb
+  refine he ((isEdgeCut_of_forall_isBridge (hF.inter_of_left (G.edgeCut S))
+    fun g hg ↦ hFb g hg.1).left_of_symmDiff ?_)
+  convert isEdgeCut_edgeCut G S using 1
+  rw [← hS, IsSubgraph.edgeCut_eq_inter deleteEdges_le]
+  ext g
+  have := @edgeCut_subset_edgeSet _ _ G S g
+  simp only [Set.mem_symmDiff, Set.mem_inter_iff, edgeSet_deleteEdges, Set.mem_sdiff]
+  tauto
 
 end Bridges
 
@@ -504,13 +482,7 @@ theorem IsTree.isChoice_iff_eq_univ (hN : N.IsTree) {K : Set E} :
   have hne : N.tgt e ≠ N.root := fun h ↦
     N.toRootedBinaryNetwork.not_transGen_root (N.src e) (.single ⟨e, rfl, h⟩)
   obtain ⟨f, ⟨hfK, hft⟩, -⟩ := hK (N.tgt e) hne
-  have h1 : Nat.card {g // N.tgt g = N.tgt e} = 1 := by
-    rcases N.degree_cases (N.tgt e) hne with h | h | h
-    · exact h.1
-    · exact h.1
-    · exact absurd h.1 (hN.not_isHybridEdge e)
-  obtain ⟨hsub, -⟩ := Nat.card_eq_one_iff_unique.1 h1
-  rwa [show e = f from congrArg Subtype.val (hsub.elim ⟨e, rfl⟩ ⟨f, hft⟩)]
+  rwa [(isChoice_univ N hN (N.tgt e) hne).unique ⟨Set.mem_univ e, rfl⟩ ⟨Set.mem_univ f, hft⟩]
 
 -- A tree displays itself.
 variable {N} in
@@ -728,17 +700,13 @@ theorem isBiconnectedComponent_iff_isBlob {B : Graph V E} :
       ∀ e ∈ E(H), (H.deleteEdges {e}).toSimpleGraph.Connected := by
     intro H hH e he
     obtain ⟨u, v, huv⟩ := exists_isLink_of_mem_edgeSet he
-    obtain ⟨x, hx, hHeq⟩ := isBlob_iff.1 hH
+    obtain ⟨x, -, hHeq⟩ := isBlob_iff.1 hH
     set G' := N.toGraph.deleteEdges {g | N.toGraph.IsBridge g}
     -- the blob is a closed subgraph of the multigraph without its cut edges
-    have hCV : {y | Relation.ReflTransGen G'.Adj x y} ⊆ V(G') := by
-      intro y hy
-      induction hy with
-      | refl => exact hx
-      | tail _ hbc _ => exact hbc.right_mem
     have hclosed : H ≤c G' := by
       rw [hHeq]
-      refine (edgeCut_eq_empty_iff hCV).1 (Set.eq_empty_of_forall_notMem fun g hg ↦ ?_)
+      refine (edgeCut_eq_empty_iff fun y _ ↦ Set.mem_univ y).1
+        (Set.eq_empty_of_forall_notMem fun g hg ↦ ?_)
       obtain ⟨a, b, hab, ha, hb⟩ := mem_edgeCut_iff.1 hg
       exact hb (Relation.ReflTransGen.tail ha ⟨g, hab⟩)
     have hnb : ¬ G'.IsBridge e :=
@@ -876,31 +844,16 @@ theorem IsCaterpillarNetwork.nontrivialCount_eq {n : ℕ} {C : HGTNetwork (Fin n
     -- the leaf `{x | x = i}` lies strictly inside `{x | x ≤ n - 3}`, which lies strictly inside
     -- `{x | x ≤ n - 2}`, which lies strictly inside the set of all taxa
     have h1 : {x : Fin n | x.val = i.val} ⊂ {x : Fin n | x.val ≤ n - 3} := by
-      refine ssubset_of_subset_not_superset (fun x hx ↦ ?_) (fun h ↦ ?_)
-      · simp only [Set.mem_ofPred_eq] at hx ⊢
-        omega
-      · by_cases h0 : i.val = 0
-        · have := h (show (⟨1, by omega⟩ : Fin n) ∈ {x : Fin n | x.val ≤ n - 3} from
-            show 1 ≤ n - 3 by omega)
-          simp only [Set.mem_ofPred_eq] at this
-          omega
-        · have := h (show (⟨0, by omega⟩ : Fin n) ∈ {x : Fin n | x.val ≤ n - 3} from
-            show 0 ≤ n - 3 by omega)
-          simp only [Set.mem_ofPred_eq] at this
-          omega
+      refine Set.ssubset_iff_exists.2
+        ⟨fun x hx ↦ ?_, ⟨if i.val = 0 then 1 else 0, by split <;> omega⟩, ?_⟩ <;>
+        simp only [Set.mem_ofPred_eq] at * <;> grind
     have h2 : {x : Fin n | x.val ≤ n - 3} ⊂ {x : Fin n | x.val ≤ n - 2} := by
-      refine ssubset_of_subset_not_superset (fun x hx ↦ ?_) (fun h ↦ ?_)
-      · simp only [Set.mem_ofPred_eq] at hx ⊢
+      refine Set.ssubset_iff_exists.2 ⟨fun x hx ↦ ?_, ⟨n - 2, by omega⟩, ?_⟩ <;>
+        simp only [Set.mem_ofPred_eq] at * <;> omega
+    have h3 : {x : Fin n | x.val ≤ n - 2} ⊂ Set.univ :=
+      Set.ssubset_univ_iff.2 fun h ↦ by
+        have : n - 1 ≤ n - 2 := Set.eq_univ_iff_forall.1 h xl
         omega
-      · have := h (show (⟨n - 2, by omega⟩ : Fin n) ∈ {x : Fin n | x.val ≤ n - 2} from
-          show n - 2 ≤ n - 2 from le_rfl)
-        simp only [Set.mem_ofPred_eq] at this
-        omega
-    have h3 : {x : Fin n | x.val ≤ n - 2} ⊂ Set.univ := by
-      refine ssubset_of_subset_not_superset (Set.subset_univ _) (fun h ↦ ?_)
-      have := h (Set.mem_univ xl)
-      simp only [Set.mem_ofPred_eq, xl] at this
-      omega
     have hmem2 := hI (n - 2) (by omega) (by omega)
     have hmem3 := hI (n - 3) (by omega) (by omega)
     -- the only member of the family strictly above `{x | x = n - 1}` is the set of all taxa
