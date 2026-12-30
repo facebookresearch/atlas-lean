@@ -1818,48 +1818,27 @@ private lemma pow_expand (k : Fin 2) (s : ℝ) (a : ℕ) :
   simp only [map_mul, map_pow, map_natCast]
   ring
 
+/-- If `i > a` or `j > b`, the product of the two shifted binomial terms vanishes
+for every real shift `s`. -/
+private lemma shiftTerm_eq_zero (s : ℝ) {a b i j : ℕ} (h : ¬ (i ≤ a ∧ j ≤ b)) :
+    ((a.choose i : ℝ) * s ^ (a - i)) * ((b.choose j : ℝ) * s ^ (b - j)) = 0 := by
+  rcases not_and_or.mp h with hi | hj
+  · simp [Nat.choose_eq_zero_of_lt (lt_of_not_ge hi)]
+  · simp [Nat.choose_eq_zero_of_lt (lt_of_not_ge hj)]
+
 open MvPolynomial in
 private lemma coeff_sep (s : ℝ) (a b i j : ℕ) :
     ((X 0 + C s : MvPolynomial (Fin 2) ℝ) ^ a * (X 1 + C s) ^ b).coeff
         (Finsupp.single 0 i + Finsupp.single 1 j) =
       ((a.choose i : ℝ) * s ^ (a - i)) * ((b.choose j : ℝ) * s ^ (b - j)) := by
-  rw [pow_expand, pow_expand, Finset.sum_mul_sum, MvPolynomial.coeff_sum]
-  have key : ∀ m n : ℕ, (C (s ^ (a - m) * (a.choose m : ℝ)) * X (0 : Fin 2) ^ m *
-      (C (s ^ (b - n) * (b.choose n : ℝ)) * X 1 ^ n) : MvPolynomial (Fin 2) ℝ).coeff
-        (Finsupp.single 0 i + Finsupp.single 1 j) =
-      if m = i ∧ n = j then (s ^ (a - m) * a.choose m) * (s ^ (b - n) * b.choose n) else 0 := by
-    intro m n
-    have e : (C (s ^ (a - m) * (a.choose m : ℝ)) * X (0 : Fin 2) ^ m *
-        (C (s ^ (b - n) * (b.choose n : ℝ)) * X 1 ^ n) : MvPolynomial (Fin 2) ℝ) =
-        monomial (Finsupp.single 0 m + Finsupp.single 1 n)
-          ((s ^ (a - m) * a.choose m) * (s ^ (b - n) * b.choose n)) := by
-      rw [X_pow_eq_monomial, X_pow_eq_monomial, C_mul_monomial, C_mul_monomial,
-        monomial_mul_monomial]
-      congr 1; ring
-    rw [e, coeff_monomial]
-    by_cases h : m = i ∧ n = j
-    · simp only [h, ite_true, and_self]
-    · have h' : ¬ (Finsupp.single (0 : Fin 2) m + Finsupp.single 1 n =
-          Finsupp.single 0 i + Finsupp.single 1 j) := fun h' => h ((single_add_single_eq).1 h')
-      simp only [h', h, ite_false]
-  simp only [MvPolynomial.coeff_sum, key]
-  by_cases hi : i ≤ a <;> by_cases hj : j ≤ b
-  · rw [Finset.sum_eq_single i, Finset.sum_eq_single j]
-    · simp; ring
-    · intro n _ hn; simp [hn]
-    · intro h; exact absurd (Finset.mem_range.2 (by omega)) h
-    · intro m _ hm; simp [hm]
-    · intro h; exact absurd (Finset.mem_range.2 (by omega)) h
-  all_goals
-    rw [Finset.sum_eq_zero]
-    · first
-        | rw [Nat.choose_eq_zero_of_lt (by omega : a < i)]; simp
-        | rw [Nat.choose_eq_zero_of_lt (by omega : b < j)]; simp
-    · intro m hm; rw [Finset.sum_eq_zero]; intro n hn
-      simp only [Finset.mem_range] at hm hn
-      split_ifs with h
-      · obtain ⟨rfl, rfl⟩ := h; omega
-      · rfl
+  rw [pow_expand, pow_expand, Finset.sum_mul_sum]
+  simp only [MvPolynomial.coeff_sum, C_mul_X_pow_eq_monomial, monomial_mul_monomial,
+    coeff_monomial, single_add_single_eq, ite_and, Finset.sum_ite_irrel, Finset.sum_const_zero,
+    Finset.sum_ite_eq', Finset.mem_range, Nat.lt_succ_iff]
+  rw [← ite_and]
+  split_ifs with h
+  · ac_rfl
+  · exact (shiftTerm_eq_zero s h).symm
 
 open MvPolynomial in
 private lemma shift_poly (p : Fin 35 → ℚ) (i j : ℕ) :
@@ -1892,40 +1871,19 @@ private lemma term_eq (a b i j : ℕ) :
         2 ^ ((a + b - i - j) / 2) * Real.sqrt 2 ^ ((a + b - i - j) % 2) := by
       conv_lhs => rw [← Nat.div_add_mod (a + b - i - j) 2]
       rw [pow_add, pow_mul, s2]
-    have lhs : ((a.choose i : ℝ) * Real.sqrt 2 ^ (a - i)) *
-        ((b.choose j : ℝ) * Real.sqrt 2 ^ (b - j)) =
-        (a.choose i : ℝ) * (b.choose j : ℝ) * Real.sqrt 2 ^ (a + b - i - j) := by
-      rw [← hm, pow_add]; ring
-    rw [lhs, split]
+    rw [mul_mul_mul_comm, ← pow_add, hm, split]
     rcases Nat.mod_two_eq_zero_or_one (a + b - i - j) with h | h
     · simp [hi, hj, h]
     · simp [hi, hj, h]; ring
-  · have z : (a.choose i : ℝ) * (b.choose j : ℝ) = 0 := by
-      rcases not_and_or.mp hab with h | h
-      · rw [Nat.choose_eq_zero_of_lt (by omega : a < i)]; simp
-      · rw [Nat.choose_eq_zero_of_lt (by omega : b < j)]; simp
-    have lhs : ((a.choose i : ℝ) * Real.sqrt 2 ^ (a - i)) *
-        ((b.choose j : ℝ) * Real.sqrt 2 ^ (b - j)) =
-        (a.choose i : ℝ) * (b.choose j : ℝ) * (Real.sqrt 2 ^ (a - i) * Real.sqrt 2 ^ (b - j)) := by
-      ring
-    rw [lhs, z, zero_mul]
-    have n1 : ¬ (i ≤ a ∧ j ≤ b ∧ (a + b - i - j) % 2 = 0) := fun h => hab ⟨h.1, h.2.1⟩
-    have n2 : ¬ (i ≤ a ∧ j ≤ b ∧ (a + b - i - j) % 2 = 1) := fun h => hab ⟨h.1, h.2.1⟩
-    simp [n1, n2]
+  · rw [shiftTerm_eq_zero _ hab]
+    simp [← and_assoc, hab]
 
 open MvPolynomial in
 private lemma rat_sqrt_two {x y : ℚ} (h : (x : ℝ) + Real.sqrt 2 * (y : ℝ) = 0) : x = 0 ∧ y = 0 := by
   have hy : y = 0 := by
     by_contra hy
-    apply irrational_sqrt_two
-    refine ⟨-x / y, ?_⟩
-    have hy' : (y : ℝ) ≠ 0 := by exact_mod_cast hy
-    push_cast
-    field_simp
-    linarith
-  subst hy
-  have hx : (x : ℝ) = 0 := by simpa using h
-  exact ⟨by exact_mod_cast hx, rfl⟩
+    exact ((irrational_sqrt_two.mul_ratCast hy).ratCast_add x).ne_zero h
+  exact ⟨by simpa [hy] using h, hy⟩
 
 open MvPolynomial in
 private def row (i j e : ℕ) (hi : i ≤ 6) (hj : j ≤ 4) (he : e ≤ 1) : Fin 70 :=
@@ -1960,11 +1918,7 @@ private lemma shift_far (p : Fin 35 → ℚ) (i j : ℕ) (h : ¬ (i ≤ 6 ∧ j 
     shiftCoeff (poly p) i j = 0 := by
   rw [shift_poly]
   refine Finset.sum_eq_zero fun c _ => ?_
-  have ha : c.val / 5 ≤ 6 := by omega
-  have hb : c.val % 5 ≤ 4 := by omega
-  rcases not_and_or.mp h with h | h
-  · rw [Nat.choose_eq_zero_of_lt (by omega : c.val / 5 < i)]; simp
-  · rw [Nat.choose_eq_zero_of_lt (by omega : c.val % 5 < j)]; simp
+  rw [shiftTerm_eq_zero _ (by omega), mul_zero]
 
 open MvPolynomial in
 private lemma cut_mulVec (h : ℕ) (p : Fin 35 → ℚ) (r : Fin 70) :
