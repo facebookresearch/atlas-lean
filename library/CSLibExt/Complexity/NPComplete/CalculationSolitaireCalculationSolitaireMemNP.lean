@@ -11,19 +11,15 @@ module
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Complexity.NPComplete.CalculationSolitaireDefs
-import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.MultipleDepotVehicleSchedulingMemNP
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Algebra.BigOperators.Associated
-import Mathlib.Algebra.Order.BigOperators.GroupWithZero.List
 import Mathlib.Data.List.Forall2
-import Mathlib.Tactic.Linarith
 import Mathlib.Data.List.Chain
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Data.Nat.Factors
@@ -40,11 +36,6 @@ The primality check uses prime factorizations and modular exponentiation by repe
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.CalculationSolitaire
-
--- Nested certificate types require synthesis through several product and list encodings.
-set_option synthInstance.maxSize 512
-
-private abbrev Bits := List Bool
 
 private def work (c : Position) : ℕ :=
   c.2.1.flatten.length + 2 * c.2.2.length
@@ -78,26 +69,6 @@ private theorem step_work {k : ℕ} {c d : Position} (h : Step k c d) :
   · have := flatten_set_length hp p
     simp [work] at ⊢ this
     omega
-
-private theorem play_trace {k : ℕ} {c d : Position}
-    (h : Relation.ReflTransGen (Step k) c d) :
-    ∃ cs : List Position, (c :: cs).IsChain (Step k) ∧ cs.getLastD c = d ∧
-      cs.length + work d ≤ work c := by
-  induction h with
-  | refl => exact ⟨[], List.IsChain.singleton _, rfl, by simp⟩
-  | @tail e d _ hed ih =>
-    obtain ⟨cs, hchain, hlast, hlen⟩ := ih
-    refine ⟨cs ++ [d], ?_, by simp, ?_⟩
-    · change ((c :: cs) ++ [d]).IsChain (Step k)
-      apply hchain.append (List.IsChain.singleton _)
-      intro x hx y hy
-      rw [List.getLast?_cons, ← List.getLastD_eq_getLast?, hlast] at hx
-      have he : e = x := Option.some.inj hx
-      have hd : y = d := by simpa [eq_comm] using hy
-      rwa [← he, hd]
-    · have := step_work hed
-      simp only [List.length_append, List.length_singleton]
-      omega
 
 private theorem card_mod {k i t : ℕ} (hi : 0 < i) (ht : 0 < t) :
     card k i t ≡ i * t [MOD k] := by
@@ -372,185 +343,86 @@ private theorem playable_iff (i : CalculationSolitaireInstance) :
     simpa [deckCount, flatten_empty_piles] using
       held_full hp (i := 1) (by decide) (by omega) (by omega) hrk
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory Computability
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open Cslib.Complexity.PolyTimeKit (size_le_self)
-open DecodedInputTests
-open Decoded.Readable (add)
-open BusRouting.Reads (cons snoc zip)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod)
 
-section Tests
+attribute [local fun_prop] PolyRaw.le BinaryNatGcd.mod2
 
-variable {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
+-- Enumerate the possible foundation and tableau indices together with their current entries.
+private def moveCheck (k : ℕ) (c d : Position) : Bool :=
+  let x := c.2.2.headD 0
+  let rest := c.2.2.tail
+  decide ((∃ f ∈ c.1.zipIdx, c.2.2 = x :: rest ∧ f.1 < k ∧ x = card k (f.2 + 1) (f.1 + 1) ∧
+      d = (c.1.set f.2 (f.1 + 1), c.2.1, rest)) ∨
+    (∃ t ∈ c.2.1.zipIdx, c.2.2 = x :: rest ∧
+      d = (c.1, c.2.1.set t.2 (x :: t.1), rest)) ∨
+    (∃ t ∈ c.2.1.zipIdx, ∃ f ∈ c.1.zipIdx, t.1 = t.1.headD 0 :: t.1.tail ∧ f.1 < k ∧
+      t.1.headD 0 = card k (f.2 + 1) (f.1 + 1) ∧
+      d = (c.1.set f.2 (f.1 + 1), c.2.1.set t.2 t.1.tail, c.2.2)))
 
-private theorem checkOn {f : A → B} {p : B → Prop} (hf : Reads f) (hp : Checks p) :
-    Checks (fun x => p (f x)) := by
-  obtain ⟨_, hF, h₁⟩ := hf
-  obtain ⟨_, hP, h₂⟩ := hp
-  exact ⟨_, hF.comp hP, fun h => h₂ (h₁ h)⟩
+private theorem moveCheck_iff {k : ℕ} {c d : Position} : moveCheck k c d = true ↔ Step k c d := by
+  simp only [moveCheck, decide_eq_true_eq, List.mem_zipIdx_iff_getElem?]
+  constructor
+  · rintro (⟨f, hf, hs, hl, hx, hd⟩ | ⟨t, ht, hs, hd⟩ | ⟨t, ht, f, hf, he, hl, hx, hd⟩)
+    · exact Or.inl ⟨_, _, _, _, hs, hf, hl, hx, hd⟩
+    · exact Or.inr (Or.inl ⟨_, _, _, _, hs, ht, hd⟩)
+    · exact Or.inr (Or.inr ⟨_, _, t.2, _, _, ht.trans (congrArg some he), hf, hl, hx, hd⟩)
+  · rintro (⟨x, rest, j, a, hs, ha, hl, hx, hd⟩ | ⟨x, rest, j, p, hs, ht, hd⟩ |
+      ⟨x, p, j, f, a, ht, ha, hl, hx, hd⟩)
+    · rw [hs]
+      exact Or.inl ⟨(a, j), ha, rfl, hl, hx, hd⟩
+    · rw [hs]
+      exact Or.inr (Or.inl ⟨(p, j), ht, rfl, hd⟩)
+    · exact Or.inr (Or.inr ⟨(x :: p, j), ht, (a, f), ha, rfl, hl, hx, hd⟩)
 
-private theorem readsMul {f g : A → ℕ} (hf : Reads f) (hg : Reads g) :
-    Reads (fun x => f x * g x) := by
-  obtain ⟨_, hF, h₁⟩ := hf
-  obtain ⟨_, hG, h₂⟩ := hg
-  refine ⟨_, polyEncodeMul hF hG, fun h => ?_⟩
-  rw [Option.some.inj (h₁ h), Option.some.inj (h₂ h)]
-  exact bitDecode_bitEncode _
+private theorem checksMove : PolyRaw (fun z : ℕ × Position × Position =>
+    moveCheck z.1 z.2.1 z.2.2) := by
+  simp only [moveCheck, Bool.decide_or, List.decide_exists_mem, Bool.decide_and, card,
+    List.set_eq_take_append_cons_drop, ← List.drop_one]
+  fun_prop
 
-private theorem readsAppend {f g : A → List B} (hf : Reads f) (hg : Reads g) :
-    Reads (fun x => f x ++ g x) := by
-  obtain ⟨_, hF, h₁⟩ := hf
-  obtain ⟨_, hG, h₂⟩ := hg
-  exact ⟨_, polyAppend hF hG, fun h => MultipleDepotVehicleScheduling.decodeAppend (h₁ h) (h₂ h)⟩
+-- Only the successive positions need to be supplied. The empty trace checks the initial position.
+private def gameCheck (i : CalculationSolitaireInstance) (cs : List Position) : Bool :=
+  let last := (i.2 :: cs).getD cs.length ([], [], [])
+  decide (0 < i.2.1.length ∧ i.2.1.length < i.1 ∧ (∀ a ∈ i.2.1, 1 ≤ a ∧ a ≤ i.1) ∧
+    i.2.2.1.length = i.2.1.length ∧ (∀ a ∈ i.2.2.1.flatten ++ i.2.2.2, 1 ≤ a ∧ a ≤ i.1)) &&
+  decide ((∀ a ∈ last.1, a = i.1) ∧ (∀ p ∈ last.2.1, p = []) ∧ last.2.2 = []) &&
+  ((i.2 :: cs).dropLast.zip cs).all (fun z => moveCheck i.1 z.1 z.2)
 
-private theorem checksListEq {f g : A → List ℕ} (hf : Reads f) (hg : Reads g) :
-    Checks (fun x => f x = g x) := by
-  have h : Reads (fun z : A × ℕ × ℕ => z.2) := Reads.self.snd
-  simpa only [List.forall₂_eq_eq_eq] using!
-    zip hf hg (p := fun _ => Eq) (Checks.eq h.fst h.snd)
+private theorem checksGame : PolyRaw (fun z : CalculationSolitaireInstance × List Position =>
+    gameCheck z.1 z.2) := by
+  simp only [gameCheck, Bool.decide_and, List.decide_forall_mem, List.dropLast_eq_take]
+  apply PolyRaw.and_comp (by fun_prop)
+  apply PolyRaw.all_comp
+  · exact PolyRaw.comp (PolyRaw.pair (by fun_prop) PolyRaw.snd) PolyRaw.zip
+  · exact PolyRaw.comp (PolyRaw.pair (by fun_prop) PolyRaw.snd) checksMove
 
-private theorem checksPilesEq {f g : A → List (List ℕ)} (hf : Reads f) (hg : Reads g) :
-    Checks (fun x => f x = g x) := by
-  have h : Reads (fun z : A × List ℕ × List ℕ => z.2) := Reads.self.snd
-  simpa only [List.forall₂_eq_eq_eq] using!
-    zip hf hg (p := fun _ => Eq) (checksListEq h.fst h.snd)
-
-end Tests
-
--- The padding before and after a changed entry is shared by both positions.
-private abbrev FoundationChange := ℕ × ℕ × List ℕ × List ℕ × ℕ
-private abbrev TableauChange := List (List ℕ) × List (List ℕ) × List ℕ
-private abbrev MoveData := ℕ × ℕ × List ℕ × FoundationChange × TableauChange
-private abbrev Row := Position × MoveData
-private abbrev GameData := ℕ × List Row × Row
-
-private def emptyMove : MoveData := (3, 0, [], (0, 0, [], [], 0), [], [], [])
-
-private def moveCheck (z : ℕ × Row × Row) : Prop :=
-  let (k, src, dst) := z
-  let (kind, x, tail, (idx, h, fpre, fpost, q), tpre, tpost, p) := dst.2
-  let place := fpre.length = idx ∧ h < k ∧ (0 < x ∧ ¬k < x) ∧
-    (idx + 1) * (h + 1) = x + k * q ∧
-    src.1.1 = fpre ++ h :: fpost ∧ dst.1.1 = fpre ++ (h + 1) :: fpost
-  let stock := src.1.2.2 = x :: tail ∧ dst.1.2.2 = tail
-  let withTop := tpre ++ (x :: p) :: tpost
-  let withoutTop := tpre ++ p :: tpost
-  (kind = 0 ∧ stock ∧ place ∧ src.1.2.1 = dst.1.2.1) ∨
-  (kind = 1 ∧ stock ∧ src.1.1 = dst.1.1 ∧
-    src.1.2.1 = withoutTop ∧ dst.1.2.1 = withTop) ∨
-  (kind = 2 ∧ place ∧ src.1.2.2 = dst.1.2.2 ∧
-    src.1.2.1 = withTop ∧ dst.1.2.1 = withoutTop) ∨ src.1 = dst.1
-
-private theorem checksMove : Checks moveCheck := by
-  have input : Reads (fun z : ℕ × Row × Row => z) := Reads.self
-  have src := input.snd.fst.fst
-  have dst := input.snd.snd.fst
-  have k := input.fst
-  have info := input.snd.snd.snd
-  have kind := info.fst
-  have x := info.snd.fst
-  have stockTail := info.snd.snd.fst
-  have f := info.snd.snd.snd.fst
-  have idx := f.fst
-  have h := f.snd.fst
-  have fpre := f.snd.snd.fst
-  have fpost := f.snd.snd.snd.fst
-  have quot := f.snd.snd.snd.snd
-  have t := info.snd.snd.snd.snd
-  have tpre := t.fst
-  have tpost := t.snd.fst
-  have pile := t.snd.snd
-  have one := Reads.const (α := ℕ × Row × Row) 1
-  have succ := add h one
-  have full := (Checks.lt (Reads.const 0) x).and (Checks.lt k x).not
-  have foundationEq := (checksListEq src.fst (readsAppend fpre (cons h fpost))).and
-    (checksListEq dst.fst (readsAppend fpre (cons succ fpost)))
-  have rankEq := Checks.eq (readsMul (add idx one) succ) (add x (readsMul k quot))
-  have place := (Checks.lengthEq fpre idx).and
-    ((Checks.lt h k).and (full.and (rankEq.and foundationEq)))
-  have takeStock := (checksListEq src.snd.snd (cons x stockTail)).and
-    (checksListEq dst.snd.snd stockTail)
-  have withTop := readsAppend tpre (cons (cons x pile) tpost)
-  have withoutTop := readsAppend tpre (cons pile tpost)
-  have stockToFoundation := (Checks.eq kind (Reads.const 0)).and
-    (takeStock.and (place.and (checksPilesEq src.snd.fst dst.snd.fst)))
-  have stockToTableau := (Checks.eq kind (Reads.const 1)).and
-    (takeStock.and ((checksListEq src.fst dst.fst).and
-      ((checksPilesEq src.snd.fst withoutTop).and (checksPilesEq dst.snd.fst withTop))))
-  have tableauToFoundation := (Checks.eq kind (Reads.const 2)).and
-    (place.and ((checksListEq src.snd.snd dst.snd.snd).and
-      ((checksPilesEq src.snd.fst withTop).and (checksPilesEq dst.snd.fst withoutTop))))
-  have same : Checks (fun z : ℕ × Row × Row => z.2.1.1 = z.2.2.1) := by
-    simp only [Prod.ext_iff]
-    exact (checksListEq src.fst dst.fst).and
-      ((checksPilesEq src.snd.fst dst.snd.fst).and (checksListEq src.snd.snd dst.snd.snd))
-  exact stockToFoundation.or (stockToTableau.or (tableauToFoundation.or same))
-
-private theorem split_get_set {α : Type} (pre post : List α) (x y : α) :
-    (pre ++ x :: post)[pre.length]? = some x ∧
-      (pre ++ x :: post).set pre.length y = pre ++ y :: post := by
-  induction pre with
-  | nil => exact ⟨rfl, rfl⟩
-  | cons a pre ih => simp
-
-private theorem split_exists {α : Type} {xs : List α} {j : ℕ} {x : α} (h : xs[j]? = some x) :
-    ∃ pre post, pre.length = j ∧ xs = pre ++ x :: post := by
-  induction xs generalizing j with
-  | nil => simp at h
-  | cons a as ih =>
-    cases j with
-    | zero =>
-      have ha : a = x := Option.some.inj h
-      exact ⟨[], as, rfl, congrArg (· :: as) ha⟩
-    | succ j =>
-      simp only [List.getElem?_cons_succ] at h
-      obtain ⟨pre, post, rfl, rfl⟩ := ih h
-      exact ⟨a :: pre, post, rfl, rfl⟩
-
-private theorem rank_of_quot {k j h x q : ℕ} (hx₀ : 0 < x) (hx : x ≤ k)
-    (he : (j + 1) * (h + 1) = x + k * q) : x = card k (j + 1) (h + 1) := by
-  unfold card
-  rw [he, show x + k * q - 1 = x - 1 + k * q by omega, Nat.add_mul_mod_self_left,
-    Nat.mod_eq_of_lt (by omega : x - 1 < k)]
-  omega
-
-private theorem rank_quot {k j h x : ℕ}
-    (hx : x = card k (j + 1) (h + 1)) :
-    ∃ q, (j + 1) * (h + 1) = x + k * q := by
-  let v := (j + 1) * (h + 1) - 1
-  refine ⟨v / k, ?_⟩
-  have hm := Nat.mod_add_div v k
-  have hp : 0 < (j + 1) * (h + 1) := Nat.mul_pos (Nat.succ_pos _) (Nat.succ_pos _)
-  change x = v % k + 1 at hx
-  change (j + 1) * (h + 1) = x + k * (v / k)
-  have hv : v = (j + 1) * (h + 1) - 1 := rfl
-  omega
-
-private theorem move_sound {k : ℕ} {src dst : Row} (hm : moveCheck (k, src, dst)) :
-    Relation.ReflTransGen (Step k) src.1 dst.1 := by
-  obtain ⟨d, m, x, tail, ⟨idx, h, fpre, fpost, q⟩, tpre, tpost, p⟩ := dst
-  dsimp only [moveCheck] at hm
-  rcases hm with ⟨_, ⟨hs, hd⟩, ⟨hidx, hh, ⟨hx, hxk⟩, hq, hsf, hdf⟩, ht⟩ |
-    ⟨_, ⟨hs, hd⟩, hf, hst, hdt⟩ |
-    ⟨_, ⟨hidx, hh, ⟨hx, hxk⟩, hq, hsf, hdf⟩, hs, hst, hdt⟩ | he
-  · subst idx
-    obtain ⟨hget, hset⟩ := split_get_set fpre fpost h (h + 1)
-    apply Relation.ReflTransGen.single
-    refine Or.inl ⟨x, tail, fpre.length, h, hs, hsf ▸ hget, hh,
-      rank_of_quot hx (by omega) hq, ?_⟩
-    exact Prod.ext (by rw [hdf, hsf, hset]) (Prod.ext ht.symm hd)
-  · obtain ⟨hget, hset⟩ := split_get_set tpre tpost p (x :: p)
-    apply Relation.ReflTransGen.single
-    exact Or.inr (Or.inl ⟨x, tail, tpre.length, p, hs, hst ▸ hget,
-      Prod.ext hf.symm (Prod.ext (by rw [hdt, hst, hset]) hd)⟩)
-  · subst idx
-    obtain ⟨hfget, hfset⟩ := split_get_set fpre fpost h (h + 1)
-    obtain ⟨htget, htset⟩ := split_get_set tpre tpost (x :: p) p
-    apply Relation.ReflTransGen.single
-    refine Or.inr (Or.inr ⟨x, p, tpre.length, fpre.length, h, hst ▸ htget, hsf ▸ hfget,
-      hh, rank_of_quot hx (by omega) hq, ?_⟩)
-    exact Prod.ext (by rw [hdf, hsf, hfset]) (Prod.ext (by rw [hdt, hst, htset]) hs.symm)
-  · exact he ▸ Relation.ReflTransGen.refl
+private theorem gameCheck_iff {i : CalculationSolitaireInstance} {cs : List Position}
+    (hp : i.1.Prime) : gameCheck i cs = true ↔ BasicPosition i ∧ (i.2 :: cs).IsChain (Step i.1) ∧
+      (i.2 :: cs).getLast (by simp) =
+        (List.replicate i.2.1.length i.1, List.replicate i.2.2.1.length [], []) := by
+  let last := (i.2 :: cs).getLast (by simp)
+  have he : (i.2 :: cs).getD cs.length ([], [], []) = last := by
+    simp [last, List.getLast_eq_getElem, List.getD_eq_getElem?_getD]
+  have chain : ((i.2 :: cs).dropLast.zip cs).all (fun z => moveCheck i.1 z.1 z.2) = true ↔
+      (i.2 :: cs).IsChain (Step i.1) := by
+    simp only [List.all_eq_true, Prod.forall, moveCheck_iff, List.isChain_iff_forall₂,
+      List.forall₂_iff_zip, List.length_dropLast_cons, List.tail_cons, true_and]
+  simp only [gameCheck, Bool.and_eq_true, decide_eq_true_eq, he, chain]
+  constructor
+  · rintro ⟨⟨⟨hs, hsk, hf, hl, hc⟩, hfull, ht, hz⟩, hchain⟩
+    have hplay : Relation.ReflTransGen (Step i.1) i.2 last :=
+      List.relationReflTransGen_of_exists_isChain_cons cs hchain rfl
+    obtain ⟨hflen, htlen, -, -⟩ := play_invariants hplay hp hsk hf
+    refine ⟨⟨hp, hs, hsk, hf, hl, hc⟩, hchain, ?_⟩
+    exact Prod.ext
+      ((List.eq_replicate_length.mpr hfull).trans (congrArg (List.replicate · i.1) hflen))
+      (Prod.ext ((List.eq_replicate_length.mpr ht).trans (congrArg (List.replicate · []) htlen)) hz)
+  · rintro ⟨h, hchain, hlast⟩
+    refine ⟨⟨h.2, ?_⟩, hchain⟩
+    change last = _ at hlast
+    simp [hlast, List.mem_replicate]
 
 private def SmallList (k n : ℕ) (xs : List ℕ) : Prop :=
   xs.length ≤ n ∧ ∀ x ∈ xs, x ≤ k
@@ -561,15 +433,6 @@ private def SmallPiles (k n : ℕ) (ps : List (List ℕ)) : Prop :=
 private def SmallPosition (k n : ℕ) (c : Position) : Prop :=
   SmallList k n c.1 ∧ c.2.1.length ≤ n ∧ work c ≤ n ∧
     ∀ x ∈ c.2.1.flatten ++ c.2.2, x ≤ k
-
-private def SmallMove (k n : ℕ) (m : MoveData) : Prop :=
-  let (tag, x, tail, (idx, h, fpre, fpost, q), tpre, tpost, p) := m
-  tag ≤ 3 ∧ x ≤ k ∧ SmallList k n tail ∧ idx ≤ n ∧ h ≤ k ∧
-    SmallList k n fpre ∧ SmallList k n fpost ∧ q ≤ k ^ 2 ∧
-    SmallPiles k n tpre ∧ SmallPiles k n tpost ∧ SmallList k n p
-
-private theorem emptyMove_small (k n : ℕ) : SmallMove k n emptyMove := by
-  simp [SmallMove, emptyMove, SmallList, SmallPiles]
 
 private theorem smallStock {k n : ℕ} {c : Position} (hc : SmallPosition k n c) :
     SmallList k n c.2.2 :=
@@ -585,23 +448,6 @@ private theorem smallTableau {k n : ℕ} {c : Position} (hc : SmallPosition k n 
   have := hc.2.2.1
   unfold work at this
   omega
-
-private theorem small_segment {α : Type} {P : α → Prop} {n : ℕ} {xs pre post : List α}
-    {a : α} (h : xs = pre ++ a :: post)
-    (hlen : xs.length ≤ n) (hp : ∀ x ∈ xs, P x) :
-    (pre.length ≤ n ∧ ∀ x ∈ pre, P x) ∧ P a ∧
-      (post.length ≤ n ∧ ∀ x ∈ post, P x) := by
-  subst xs
-  simp only [List.length_append, List.length_cons] at hlen
-  refine ⟨⟨by omega, fun x hx => hp x (List.mem_append_left _ hx)⟩,
-    hp a (by simp), ⟨by omega, fun x hx => hp x (by simp [hx])⟩⟩
-
-private theorem quotient_le {k j a x q : ℕ} (hk : 0 < k) (hj : j < k) (ha : a < k)
-    (he : (j + 1) * (a + 1) = x + k * q) : q ≤ k ^ 2 := by
-  have hb : (j + 1) * (a + 1) ≤ k ^ 2 := by
-    rw [pow_two]
-    exact Nat.mul_le_mul (by omega) (by omega)
-  exact (Nat.le_mul_of_pos_left q hk).trans (by omega)
 
 private theorem step_small {k n : ℕ} {c d : Position} (h : Step k c d)
     (hc : SmallPosition k n c) : SmallPosition k n d := by
@@ -653,429 +499,70 @@ private theorem step_small {k n : ℕ} {c d : Position} (h : Step k c d)
         (fun y hy => (ht.2 _ hmem).2 y (by simp [hy])) y hy
     · exact hs.2 y hy
 
-private theorem move_complete {k n : ℕ} {src : Row} {d : Position} (hk : 0 < k)
-    (hflen : src.1.1.length < k) (hsmall : SmallPosition k n src.1) (hs : Step k src.1 d) :
-    ∃ m, moveCheck (k, src, (d, m)) ∧ SmallMove k n m := by
-  have hstock := smallStock hsmall
-  have htab := smallTableau hsmall
-  rcases hs with ⟨x, tail, j, a, hs, hj, ha, hx, rfl⟩ |
-    ⟨x, tail, j, p, hs, hj, rfl⟩ |
-    ⟨x, p, j, f, a, hj, hf, ha, hx, rfl⟩
-  · obtain ⟨pre, post, hlen, hsplit⟩ := split_exists hj
-    obtain ⟨q, hq⟩ := rank_quot hx
-    obtain ⟨hp, ha', hpost⟩ := small_segment hsplit hsmall.1.1 hsmall.1.2
-    obtain ⟨_, hx', htail⟩ := small_segment (pre := []) hs hstock.1 hstock.2
-    have hjk : j < k := by simp [hsplit] at hflen; omega
-    refine ⟨(0, x, tail, (j, a, pre, post, q), [], [], []), ?_, ?_⟩
-    swap
-    · exact ⟨by decide, hx', htail, hlen ▸ hp.1, ha', hp, hpost,
-        quotient_le hk hjk ha hq, by simp [SmallPiles], by simp [SmallPiles],
-        by simp [SmallList]⟩
-    refine Or.inl ⟨rfl, ⟨hs, rfl⟩, ⟨hlen, ha, ⟨hx ▸ Nat.succ_pos _, not_lt.mpr hx'⟩,
-      hq, hsplit, ?_⟩, rfl⟩
-    change src.1.1.set j (a + 1) = _
-    rw [hsplit, ← hlen]
-    exact (split_get_set pre post a (a + 1)).2
-  · obtain ⟨pre, post, hlen, hsplit⟩ := split_exists hj
-    obtain ⟨hp, hpile, hpost⟩ := small_segment hsplit htab.1 htab.2
-    obtain ⟨_, hx', htail⟩ := small_segment (pre := []) hs hstock.1 hstock.2
-    refine ⟨(1, x, tail, (0, 0, [], [], 0), pre, post, p), ?_, ?_⟩
-    swap
-    · simpa [SmallMove, SmallList, SmallPiles] using
-        (show x ≤ k ∧ SmallList k n tail ∧ SmallPiles k n pre ∧ SmallPiles k n post ∧
-          SmallList k n p from ⟨hx', htail, hp, hpost, hpile⟩)
-    refine Or.inr (Or.inl ⟨rfl, ⟨hs, rfl⟩, rfl, hsplit, ?_⟩)
-    change (src.1.2.1.set j (x :: p)) = _
-    rw [hsplit, ← hlen]
-    exact (split_get_set pre post p (x :: p)).2
-  · obtain ⟨tpre, tpost, htlen, htsplit⟩ := split_exists hj
-    obtain ⟨fpre, fpost, hflen', hfsplit⟩ := split_exists hf
-    obtain ⟨q, hq⟩ := rank_quot hx
-    obtain ⟨hp, ha', hpost⟩ := small_segment hfsplit hsmall.1.1 hsmall.1.2
-    obtain ⟨htp, hpile, htpost⟩ := small_segment htsplit htab.1 htab.2
-    obtain ⟨_, hx', hpile'⟩ := small_segment (pre := []) (xs := x :: p) rfl hpile.1 hpile.2
-    have hm := hflen
-    rw [hfsplit, List.length_append, List.length_cons, hflen'] at hm
-    have hjk : f < k := by omega
-    refine ⟨(2, x, [], (f, a, fpre, fpost, q), tpre, tpost, p), ?_, ?_⟩
-    swap
-    · exact ⟨by decide, hx', by simp [SmallList], hflen' ▸ hp.1, ha', hp, hpost,
-        quotient_le hk hjk ha hq, htp, htpost, hpile'⟩
-    refine Or.inr (Or.inr (Or.inl ⟨rfl, ⟨hflen', ha, ⟨hx ▸ Nat.succ_pos _, not_lt.mpr hx'⟩,
-      hq, hfsplit, ?_⟩, rfl, htsplit, ?_⟩))
-    · change src.1.1.set f (a + 1) = _
-      rw [hfsplit, ← hflen']
-      exact (split_get_set fpre fpost a (a + 1)).2
-    · change src.1.2.1.set j p = _
-      rw [htsplit, ← htlen]
-      exact (split_get_set tpre tpost (x :: p) p).2
-
-private def gameCheck (z : CalculationSolitaireInstance × GameData) : Prop :=
-  let (i, s, rows, last) := z
-  (i.2.1.length = s ∧ 0 < s ∧ s < i.1 ∧ (∀ a ∈ i.2.1, 1 ≤ a ∧ a ≤ i.1) ∧
-    i.2.2.1.length = s ∧ (∀ a ∈ i.2.2.1.flatten ++ i.2.2.2, 1 ≤ a ∧ a ≤ i.1)) ∧
-  ((∀ a ∈ last.1.1, a = i.1) ∧ (∀ p ∈ last.1.2.1, p = []) ∧ last.1.2.2 = []) ∧
-  List.Forall₂ (fun a b => moveCheck (i.1, a, b))
-    ((i.2, emptyMove) :: rows) (rows ++ [last])
-
-private theorem checksGame : Checks gameCheck := by
-  have h : Reads (fun z : CalculationSolitaireInstance × GameData => z) := Reads.self
-  have i := h.fst
-  have k := i.fst
-  have s := h.snd.fst
-  have rows := h.snd.snd.fst
-  have last := h.snd.snd.snd
-  have ranks {A : Type} [BitstringEncoding A] {l : A → List ℕ} {b : A → ℕ}
-      (hl : Reads l) (hb : Reads b) : Checks (fun z => ∀ a ∈ l z, 1 ≤ a ∧ a ≤ b z) := by
-    apply Checks.all hl
-    apply Checks.and
-    · exact Decoded.Test.le (Reads.const 1) Reads.self.snd
-    · exact Decoded.Test.le Reads.self.snd hb.lift
-  unfold gameCheck
-  simp only [List.forall_mem_append, List.forall_mem_flatten]
-  apply Checks.and
-  · apply Checks.and (Checks.lengthEq i.snd.fst s)
-    apply Checks.and (Checks.lt (Reads.const 0) s)
-    apply Checks.and (Checks.lt s k)
-    apply Checks.and (ranks i.snd.fst k)
-    apply Checks.and (Checks.lengthEq i.snd.snd.fst s)
-    apply Checks.and
-    · apply Checks.all i.snd.snd.fst
-      exact ranks Reads.self.snd k.lift
-    · exact ranks i.snd.snd.snd k
-  apply Checks.and
-  · simp only [← List.length_eq_zero_iff]
-    apply Checks.and
-    · apply Checks.all last.fst.fst
-      exact Checks.eq Reads.self.snd k.lift
-    apply Checks.and
-    · apply Checks.all last.fst.snd.fst
-      exact Checks.lengthEq Reads.self.snd (Reads.const 0)
-    · exact Checks.lengthEq last.fst.snd.snd (Reads.const 0)
-  · refine zip (cons (i.snd.pair (Reads.const emptyMove)) rows) (snoc rows last)
-      (p := fun z a b => moveCheck (z.1.1, a, b)) ?_
-    exact checkOn (k.lift.pair Reads.self.snd) checksMove
-
-private theorem chain_trans {α : Type} {r : α → α → Prop} [IsTrans α r]
-    {a b : α} {xs : List α} (h : List.Forall₂ r (a :: xs) (xs ++ [b])) : r a b := by
-  induction xs generalizing a with
-  | nil => exact (List.forall₂_cons.mp h).1
-  | cons x xs ih =>
-    obtain ⟨hx, ht⟩ := List.forall₂_cons.mp h
-    exact _root_.trans hx (ih ht)
-
-private theorem game_sound {i : CalculationSolitaireInstance} {w : GameData}
-    (hp : i.1.Prime) (h : gameCheck (i, w)) :
-    WellFormed i ∧ CalculationSolitaireFeasible i := by
-  obtain ⟨s, rows, last⟩ := w
-  obtain ⟨⟨hs, hpos, hlt, hsize, hl, hcards⟩, ⟨hf, ht, hz⟩, htrace⟩ := h
-  have hplay : Relation.ReflTransGen (Step i.1) i.2 last.1 :=
-    chain_trans (r := fun a b : Row => Relation.ReflTransGen (Step i.1) a.1 b.1)
-      (htrace.imp fun _ _ h => move_sound h)
-  have hsk : i.2.1.length < i.1 := hs ▸ hlt
-  obtain ⟨hflen, htlen, -, -⟩ := play_invariants hplay hp hsk hsize
-  refine (playable_iff i).mpr ⟨⟨hp, hs ▸ hpos, hsk, hsize, hl.trans hs.symm, hcards⟩, ?_⟩
-  have he : last.1 = (List.replicate i.2.1.length i.1, List.replicate i.2.2.1.length [], []) :=
-    Prod.ext ((List.eq_replicate_length.mpr hf).trans (congrArg (List.replicate · i.1) hflen))
-      (Prod.ext ((List.eq_replicate_length.mpr ht).trans (congrArg (List.replicate · []) htlen)) hz)
-  exact he ▸ hplay
-
-private theorem certify_chain {k n : ℕ} (hk : 0 < k) {cs : List Position} {start : Row}
-    (hf : start.1.1.length < k) (hp : SmallPosition k n start.1)
-    (h : (start.1 :: cs).IsChain (Step k)) :
-    ∃ rows : List Row, rows.map Prod.fst = cs ∧
-      List.Forall₂ (fun a b => moveCheck (k, a, b))
-        (start :: rows) (rows ++ [(cs.getLastD start.1, emptyMove)]) ∧
-      SmallPosition k n (cs.getLastD start.1) ∧
-      ∀ r ∈ rows, SmallPosition k n r.1 ∧ SmallMove k n r.2 := by
-  induction cs generalizing start with
-  | nil =>
-    refine ⟨[], rfl, List.Forall₂.cons ?_ List.Forall₂.nil, hp, by simp⟩
-    exact Or.inr (Or.inr (Or.inr rfl))
-  | cons d cs ih =>
-    obtain ⟨hd, hc⟩ := List.isChain_cons_cons.mp h
-    have hdp := step_small hd hp
-    obtain ⟨m, hm, hb⟩ := move_complete hk hf hp hd
-    obtain ⟨rows, hmap, hrows, hlast, hfit⟩ :=
-      ih (start := (d, m)) ((step_lengths hd).1 ▸ hf) hdp hc
-    refine ⟨(d, m) :: rows, by simp [hmap], ?_, ?_, ?_⟩
-    · simp only [List.cons_append, List.getLastD_cons]
-      exact List.Forall₂.cons hm hrows
-    · simpa only [List.getLastD_cons] using hlast
-    · intro r hr
-      rcases List.mem_cons.mp hr with rfl | hr
-      · exact ⟨hdp, hb⟩
-      · exact hfit r hr
-
 private theorem game_complete {i : CalculationSolitaireInstance} {n : ℕ}
     (h : WellFormed i ∧ CalculationSolitaireFeasible i) (hb : SmallPosition i.1 n i.2) :
-    ∃ w : GameData, gameCheck (i, w) ∧ w.1 ≤ n ∧ w.2.1.length ≤ n ∧
-      SmallPosition i.1 n w.2.2.1 ∧ SmallMove i.1 n w.2.2.2 ∧
-      ∀ r ∈ w.2.1, SmallPosition i.1 n r.1 ∧ SmallMove i.1 n r.2 := by
-  obtain ⟨⟨hp, hs, hlt, hf, hl, hc⟩, hplay⟩ := (playable_iff i).mp h
-  obtain ⟨cs, hcs, hlast, hlen⟩ := play_trace hplay
-  obtain ⟨rows, hmap, hrows, hlastb, hfit⟩ :=
-    certify_chain hp.pos (start := (i.2, emptyMove)) hlt hb hcs
-  refine ⟨(i.2.1.length, rows, cs.getLastD i.2, emptyMove), ?_, hb.1.1, ?_,
-    hlastb, emptyMove_small _ _, hfit⟩
-  · refine ⟨⟨rfl, hs, hlt, hf, hl, hc⟩, ?_, hrows⟩
-    change (∀ a ∈ (cs.getLastD i.2).1, a = i.1) ∧
-      (∀ p ∈ (cs.getLastD i.2).2.1, p = []) ∧ (cs.getLastD i.2).2.2 = []
-    rw [hlast]
-    simp [List.mem_replicate]
-  · rw [← hmap, List.length_map] at hlen
-    exact (le_trans (Nat.le_add_right _ _) hlen).trans hb.2.2.1
+    ∃ cs : List Position, gameCheck i cs = true ∧ cs.length ≤ n ∧
+      ∀ c ∈ cs, SmallPosition i.1 n c := by
+  obtain ⟨hi, hplay⟩ := (playable_iff i).mp h
+  obtain ⟨cs, hc, hl⟩ := List.exists_isChain_cons_of_relationReflTransGen hplay
+  have bound {c : Position} {xs : List Position} (hs : (c :: xs).IsChain (Step i.1)) :
+      xs.length ≤ work c := by
+    induction xs generalizing c with
+    | nil => exact Nat.zero_le _
+    | cons d xs ih =>
+      obtain ⟨hd, ht⟩ := List.isChain_cons_cons.mp hs
+      exact Nat.succ_le_of_lt ((ih ht).trans_lt (step_work hd))
+  exact ⟨cs, (gameCheck_iff hi.1).mpr ⟨hi, hc, hl⟩, (bound hc).trans hb.2.2.1,
+    hc.cons_induction (SmallPosition i.1 n) cs (fun _ _ => step_small) hb⟩
 
--- A line in a modular exponentiation trace records exponent, residue, and quotient.
-private abbrev PowerLine := ℕ × ℕ × ℕ
-private abbrev PowerTrace := PowerLine × List PowerLine
+-- A Lucas node stores a candidate, a base and a factor list. The leaf for 3 ignores the last two.
+private abbrev PrimeLine := ℕ × ℕ × List ℕ
 
-private def powerUnit : PowerLine := (0, 1, 0)
+-- Use a positive modulus even for malformed rows, so the modular powers have bounded size.
+private abbrev primeLineCheck (z : List PrimeLine × PrimeLine) : Prop :=
+  let (table, p, a, fs) := z
+  p = 3 ∨ (1 < p ∧ fs.prod = p - 1 ∧ a ^ (p - 1) % (p - 1 + 1) = 1 ∧
+    ∀ q ∈ fs, q < p ∧ a ^ ((p - 1) / q) % (p - 1 + 1) ≠ 1 ∧
+      ∃ child ∈ table, q = child.1)
 
-private def powerEdge (z : (ℕ × ℕ) × PowerLine × PowerLine) : Prop :=
-  let ((k, a), p, q) := z
-  (p.1 = q.1 ∧ p.2.1 = q.2.1) ∨ (p.2.1 < k ∧
-    ((p.1 = q.1 * 2 ∧ p.2.1 + k * p.2.2 = q.2.1 * q.2.1) ∨
-      (p.1 = q.1 * 2 + 1 ∧ p.2.1 + k * p.2.2 = q.2.1 * q.2.1 * a)))
-
-private def powerCheck (z : ℕ × ℕ × ℕ × PowerTrace) : Prop :=
-  let (k, a, e, hd, tl) := z
-  e = hd.1 ∧ hd.2.1 < k ∧ List.Forall₂ (fun p q => powerEdge ((k, a), p, q))
-    (hd :: tl) (tl ++ [powerUnit])
-
-private theorem checksPower : Checks powerCheck := by
-  have edge : Checks powerEdge := by
-    have h : Reads (fun z : (ℕ × ℕ) × PowerLine × PowerLine => z) := Reads.self
-    have p := h.snd.fst
-    have q := h.snd.snd
-    have e := readsMul q.fst (Reads.const 2)
-    have square := readsMul q.snd.fst q.snd.fst
-    have total := add p.snd.fst (readsMul h.fst.fst p.snd.snd)
-    exact ((Checks.eq p.fst q.fst).and (Checks.eq p.snd.fst q.snd.fst)).or
-      ((Checks.lt p.snd.fst h.fst.fst).and
-        (((Checks.eq p.fst e).and (Checks.eq total square)).or
-          ((Checks.eq p.fst (add e (Reads.const 1))).and
-            (Checks.eq total (readsMul square h.fst.snd)))))
-  have h : Reads (fun z : ℕ × ℕ × ℕ × PowerTrace => z) := Reads.self
-  have hd := h.snd.snd.snd.fst
-  have tl := h.snd.snd.snd.snd
-  apply Checks.and (Checks.eq h.snd.snd.fst hd.fst)
-  apply Checks.and (Checks.lt hd.snd.fst h.fst)
-  refine zip (cons hd tl) (snoc tl (Reads.const powerUnit))
-    (p := fun z p q => powerEdge ((z.1, z.2.1), p, q)) ?_
-  exact checkOn ((h.fst.pair h.snd.fst).lift.pair Reads.self.snd) edge
-
-private theorem power_edge_cast {k a : ℕ} {p q : PowerLine}
-    (hs : powerEdge ((k, a), p, q)) (h : (q.2.1 : ZMod k) = (a : ZMod k) ^ q.1) :
-    (p.2.1 : ZMod k) = (a : ZMod k) ^ p.1 := by
-  dsimp only [powerEdge] at hs
-  have cast {m n : ℕ} (he : m + k * p.2.2 = n) : (m : ZMod k) = n := by
-    simpa using congrArg (fun x : ℕ => (x : ZMod k)) he
-  rcases hs with ⟨he, hr⟩ | ⟨_, ⟨he, hr⟩ | ⟨he, hr⟩⟩
-  · simpa [he, hr] using h
-  · simpa [he, pow_mul, pow_two, h] using cast hr
-  · simpa [he, pow_succ, pow_mul, pow_two, h] using cast hr
-
-private theorem power_sound {k a e : ℕ} {p : PowerTrace}
-    (h : powerCheck (k, a, e, p)) :
-    (p.1.2.1 : ZMod k) = (a : ZMod k) ^ e := by
-  dsimp only [powerCheck] at h
-  rw [h.1]
-  have aux (hd : PowerLine) (tl : List PowerLine)
-      (ht : List.Forall₂ (fun b c => powerEdge ((k, a), b, c))
-        (hd :: tl) (tl ++ [powerUnit])) : (hd.2.1 : ZMod k) = (a : ZMod k) ^ hd.1 := by
-    induction tl generalizing hd with
-    | nil => exact power_edge_cast (List.forall₂_cons.mp ht).1 (by simp [powerUnit])
-    | cons b tl ih =>
-      exact power_edge_cast (List.forall₂_cons.mp ht).1 (ih b (List.forall₂_cons.mp ht).2)
-  exact aux _ _ h.2.2
-
-private def boundedLine (m : ℕ) (p : PowerLine) : Prop :=
-  p.1 ≤ m ∧ p.2.1 ≤ m ∧ p.2.2 ≤ m
-
-private theorem power_complete {k a e : ℕ} (hk : 1 < k) (ha : a < k) (he : e ≤ k)
-    (fuel : ℕ) (hbit : e < 2 ^ fuel) :
-    ∃ p : PowerTrace, powerCheck (k, a, e, p) ∧ p.1.2.1 < k ∧
-      p.2.length ≤ fuel ∧ ∀ r ∈ p.1 :: p.2, boundedLine (k ^ 3) r := by
-  have unitBound : ∀ r ∈ [powerUnit], boundedLine (k ^ 3) r := by
-    intro r hr
-    obtain rfl := List.mem_singleton.mp hr
-    exact ⟨Nat.zero_le _, pow_pos (by omega : 0 < k) _, Nat.zero_le _⟩
-  induction fuel generalizing e with
-  | zero =>
-    have : e = 0 := by simp at hbit; omega
-    subst e
-    refine ⟨(powerUnit, []), ⟨rfl, hk, .cons (Or.inl ⟨rfl, rfl⟩) .nil⟩, hk, by simp, unitBound⟩
-  | succ fuel ih =>
-    by_cases hzero : e = 0
-    · subst e
-      refine ⟨(powerUnit, []), ⟨rfl, hk, .cons (Or.inl ⟨rfl, rfl⟩) .nil⟩, hk, by simp, unitBound⟩
-    have he' : e / 2 < 2 ^ fuel := by rw [pow_succ] at hbit; omega
-    obtain ⟨⟨b, tl⟩, hb, hbk, htl, hbl⟩ := ih (e := e / 2) (by omega) he'
-    have hbe : e / 2 = b.1 := hb.1
-    let sq := b.2.1 * b.2.1
-    let w := if e % 2 = 0 then sq else sq * a
-    let r := w % k
-    let q := w / k
-    have hrk : r < k := Nat.mod_lt _ (by omega)
-    have hrq : r + k * q = w := Nat.mod_add_div _ _
-    have hpow : k ≤ k ^ 3 := by
-      calc
-        k = k ^ 1 := by simp
-        _ ≤ k ^ 3 := Nat.pow_le_pow_right (by omega) (by decide)
-    have hw : w ≤ k ^ 3 := by
-      have hs : sq ≤ k * k := Nat.mul_le_mul hbk.le hbk.le
-      change (if e % 2 = 0 then sq else sq * a) ≤ _
-      split
-      · exact hs.trans (by simpa [pow_succ] using
-          Nat.mul_le_mul_left (k * k) (show 1 ≤ k by omega))
-      · simpa [pow_succ] using Nat.mul_le_mul hs ha.le
-    have hestep : powerEdge ((k, a), (e, r, q), b) := by
-      change (e = b.1 ∧ r = b.2.1) ∨ (r < k ∧
-        ((e = b.1 * 2 ∧ r + k * q = sq) ∨ (e = b.1 * 2 + 1 ∧ r + k * q = sq * a)))
-      apply Or.inr
-      refine ⟨hrk, ?_⟩
-      by_cases hb0 : e % 2 = 0
-      · exact Or.inl ⟨by omega, by simpa [w, hb0] using hrq⟩
-      · exact Or.inr ⟨by omega, by simpa [w, hb0] using hrq⟩
-    refine ⟨((e, r, q), b :: tl), ⟨rfl, hrk, List.Forall₂.cons hestep hb.2.2⟩, hrk,
-      by simpa using htl, ?_⟩
-    intro p hp
-    rcases List.mem_cons.mp hp with rfl | hp
-    · exact ⟨he.trans hpow, hrk.le.trans hpow, (Nat.div_le_self _ _).trans hw⟩
-    · exact hbl p hp
-
--- Each node checks Lucas's criterion using nodes for the listed prime factors.
-private abbrev FactorLine := ℕ × ℕ × ℕ × PowerTrace
-private abbrev PrimeLine := ℕ × ℕ × PowerTrace × List FactorLine × ℕ
-
-private def factorEdge (a b : FactorLine) : Prop := a.2.2.1 * b.1 = b.2.2.1
-
-private def factorCheck (z : (ℕ × ℕ) × FactorLine) : Prop :=
-  let ((p, a), q, e, _, trace) := z
-  (1 < q ∧ q < p) ∧ e * q + 1 = p ∧ powerCheck (p, a, e, trace) ∧ ¬trace.1.2.1 = 1
-
-private def unusedPower : PowerTrace := (powerUnit, [])
-
-private def primeLineCheck (z : List PrimeLine × PrimeLine) : Prop :=
-  let (table, p, a, tr, fs, m) := z
-  p = 3 ∨
-  (1 < p ∧ a < p ∧ m + 1 = p ∧ powerCheck (p, a, m, tr) ∧ tr.1.2.1 = 1 ∧
-    (∀ z ∈ fs, factorCheck ((p, a), z)) ∧
-    (∀ z ∈ fs, ∃ child ∈ table, z.1 = child.1) ∧
-    List.Forall₂ factorEdge
-      ((1, 0, 1, unusedPower) :: fs) (fs ++ [(1, 0, m, unusedPower)]))
-
-private def primeCheck (z : ℕ × List PrimeLine) : Prop :=
+private abbrev primeCheck (z : ℕ × List PrimeLine) : Prop :=
   (∃ c ∈ z.2, z.1 = c.1) ∧ ∀ c ∈ z.2, primeLineCheck (z.2, c)
 
-private theorem checksFactor : Checks factorCheck := by
-  have h : Reads (fun z : (ℕ × ℕ) × FactorLine => z) := Reads.self
-  have p := h.fst.fst
-  have q := h.snd.fst
-  have e := h.snd.snd.fst
-  have tr := h.snd.snd.snd.snd
-  apply Checks.and ((Checks.lt (Reads.const 1) q).and (Checks.lt q p))
-  apply Checks.and (Checks.eq (add (readsMul e q) (Reads.const 1)) p)
-  exact (checkOn (p.pair (h.fst.snd.pair (e.pair tr))) checksPower).and
-    (Checks.eq tr.fst.snd.fst (Reads.const 1)).not
+attribute [local fun_prop] PolyRaw.listProd PolyRaw.natPowMod
 
-private theorem checksPrimeLine : Checks primeLineCheck := by
-  have h : Reads (fun z : List PrimeLine × PrimeLine => z) := Reads.self
-  have p := h.snd.fst
-  have a := h.snd.snd.fst
-  have tr := h.snd.snd.snd.fst
-  have fs := h.snd.snd.snd.snd.fst
-  have m := h.snd.snd.snd.snd.snd
-  apply Checks.or (Checks.eq p (Reads.const 3))
-  apply Checks.and (Checks.lt (Reads.const 1) p)
-  apply Checks.and (Checks.lt a p)
-  apply Checks.and (Checks.eq (add m (Reads.const 1)) p)
-  apply Checks.and (checkOn (p.pair (a.pair (m.pair tr))) checksPower)
-  apply Checks.and (Checks.eq tr.fst.snd.fst (Reads.const 1))
-  apply Checks.and
-  · apply Checks.all fs
-    exact checkOn ((p.pair a).lift.pair Reads.self.snd) checksFactor
-  apply Checks.and
-  · apply Checks.all fs
-    apply Checks.any h.fst.lift
-    exact Checks.eq Reads.self.fst.snd.fst Reads.self.snd.fst
-  · have last := (Reads.const 1).pair ((Reads.const 0).pair (m.pair (Reads.const unusedPower)))
-    refine zip (cons (Reads.const (1, 0, 1, unusedPower)) fs) (snoc fs last)
-      (p := fun _ => factorEdge) ?_
-    have e : Reads (fun z : (List PrimeLine × PrimeLine) × FactorLine × FactorLine => z.2) :=
-      Reads.self.snd
-    exact Checks.eq (readsMul e.fst.snd.snd.fst e.snd.fst) e.snd.snd.snd.fst
+private theorem checksPrime : PolyRaw (fun z : ℕ × List PrimeLine => decide (primeCheck z)) := by
+  simp only [primeCheck, primeLineCheck, Bool.decide_and, Bool.decide_or, List.decide_exists_mem,
+    List.decide_forall_mem, ne_eq, decide_not]
+  fun_prop (disch := intro x; exact Nat.succ_ne_zero _)
 
-private theorem checksPrime : Checks primeCheck := by
-  have h : Reads (fun z : ℕ × List PrimeLine => z) := Reads.self
-  apply Checks.and
-  · apply Checks.any h.snd
-    exact Checks.eq h.fst.lift Reads.self.snd.fst
-  · apply Checks.all h.snd
-    exact checkOn (h.snd.lift.pair Reads.self.snd) checksPrimeLine
-
-private theorem factor_product {a b : FactorLine} {fs : List FactorLine}
-    (h : List.Forall₂ factorEdge (a :: fs) (fs ++ [b])) :
-    a.2.2.1 * (fs.map Prod.fst).prod * b.1 = b.2.2.1 := by
-  induction fs generalizing a with
-  | nil => simpa [factorEdge] using (List.forall₂_cons.mp h).1
-  | cons c fs ih =>
-    obtain ⟨hc, ht⟩ := List.forall₂_cons.mp h
-    change a.2.2.1 * c.1 = c.2.2.1 at hc
-    rw [List.map_cons, List.prod_cons, ← Nat.mul_assoc, hc]
-    exact ih ht
+private theorem power_eq_one_iff {p a e : ℕ} (hp : 1 < p) :
+    a ^ e % (p - 1 + 1) = 1 ↔ (a : ZMod p) ^ e = 1 := by
+  rw [Nat.sub_add_cancel hp.le]
+  simpa only [Nat.cast_pow, Nat.cast_one, Nat.mod_eq_of_lt hp] using
+    (ZMod.natCast_eq_natCast_iff' (a ^ e) 1 p).symm
 
 private theorem prime_sound {k : ℕ} {table : List PrimeLine}
     (h : primeCheck (k, table)) : k.Prime := by
-  change (∃ c ∈ table, k = c.1) ∧ ∀ c ∈ table, primeLineCheck (table, c) at h
   have nodes : ∀ p, ∀ c ∈ table, c.1 = p → p.Prime := by
     intro p
     induction p using Nat.strong_induction_on with
     | ind p ih =>
-      rintro ⟨v, a, tr, fs, m⟩ hc rfl
-      rcases h.2 _ hc with rfl |
-        ⟨hp, ha, hm, hpow, hr, hfs, hlinks, hprod⟩
+      rintro ⟨v, a, fs⟩ hc rfl
+      rcases h.2 _ hc with rfl | ⟨hp, hprod, hpow, hfs⟩
       · exact (by decide : Nat.Prime 3)
-      · have hm' : m = v - 1 := by omega
-        have ht := power_sound hpow
-        rw [hr, hm'] at ht
-        apply lucas_primality v (a : ZMod v) (by simpa using ht.symm)
-        intro q hq hd
-        have hfprod : (fs.map Prod.fst).prod = v - 1 := by
-          simpa [hm'] using factor_product hprod
-        rw [← hfprod] at hd
-        obtain ⟨j, hj, hdiv⟩ := hq.prime.exists_mem_multiset_dvd
-          (s := (fs.map Prod.fst : Multiset ℕ)) hd
-        obtain ⟨⟨b, e, ac, ft⟩, hz, hb⟩ := List.mem_map.mp hj
-        change b = j at hb
-        subst j
-        have hf := hfs (b, e, ac, ft) hz
-        change (1 < b ∧ b < v) ∧ (e * b + 1 = v) ∧
-          powerCheck (v, a, e, ft) ∧ ¬ft.1.2.1 = 1 at hf
-        obtain ⟨child, hchild, heq⟩ := hlinks (b, e, ac, ft) hz
-        have hbp := ih b hf.1.2 child hchild heq.symm
-        obtain rfl := (Nat.prime_dvd_prime_iff_eq hq hbp).mp hdiv
-        have he : e = (v - 1) / q := by
-          have he' : e * q = v - 1 := by omega
-          rw [← he', Nat.mul_div_cancel _ hq.pos]
-        rw [← he, ← power_sound hf.2.2.1]
-        intro hcast
-        have hbound : ft.1.2.1 < v := hf.2.2.1.2.1
-        let modulusGtOne : Fact (1 < v) := ⟨hp⟩
-        have := congrArg ZMod.val hcast
-        exact hf.2.2.2 (by simpa [ZMod.val_natCast, Nat.mod_eq_of_lt hbound,
-          ZMod.val_one] using this)
+      apply lucas_primality v (a : ZMod v) ((power_eq_one_iff hp).mp hpow)
+      intro q hq hd
+      rw [← hprod] at hd
+      obtain ⟨b, hb, hdiv⟩ := hq.prime.exists_mem_multiset_dvd (s := (fs : Multiset ℕ)) hd
+      obtain ⟨hlt, htest, child, hchild, heq⟩ := hfs b hb
+      have hbp := ih b hlt child hchild heq.symm
+      obtain rfl := (Nat.prime_dvd_prime_iff_eq hq hbp).mp hdiv
+      exact fun he => htest ((power_eq_one_iff hp).mpr he)
   obtain ⟨c, hc, he⟩ := h.1
   exact nodes k c hc he.symm
 
-private def smallPower (n fuel : ℕ) (tr : PowerTrace) : Prop :=
-  tr.2.length ≤ fuel ∧ ∀ r ∈ tr.1 :: tr.2, boundedLine (n ^ 3) r
-
 private def smallNode (n fuel : ℕ) (z : PrimeLine) : Prop :=
-  z.1 ≤ n ∧ z.2.1 ≤ n ∧ smallPower n fuel z.2.2.1 ∧
-    z.2.2.2.2 ≤ n ∧ z.2.2.2.1.length ≤ fuel ∧
-    ∀ f ∈ z.2.2.2.1, f.1 ≤ n ∧ f.2.1 ≤ n ∧ f.2.2.1 ≤ n ∧ smallPower n fuel f.2.2.2
+  z.1 ≤ n ∧ z.2.1 ≤ n ∧ SmallList n fuel z.2.2
 
 private theorem sum_log_le_prod (xs : List ℕ) (h : ∀ x ∈ xs, 0 < x) :
     2 ^ (xs.map Nat.log2).sum ≤ xs.prod := by
@@ -1087,134 +574,42 @@ private theorem sum_log_le_prod (xs : List ℕ) (h : ∀ x ∈ xs, 0 < x) :
     · exact Nat.log2_self_le (h x (by simp)).ne'
     · exact ih fun a ha => h a (by simp [ha])
 
-private theorem factor_rows {n a : ℕ} (hn : 1 < n) (ha : a < n) (fuel : ℕ)
-    (hbit : n < 2 ^ fuel)
-    (test : ∀ q, q.Prime → q ∣ n - 1 →
-      (a : ZMod n) ^ ((n - 1) / q) ≠ 1)
-    (factors : List ℕ) (hpr : ∀ q ∈ factors, q.Prime)
-    (hdv : ∀ q ∈ factors, q ∣ n - 1) (initial : FactorLine)
-    (hb : initial.2.2.1 * factors.prod ≤ n - 1) (hi : 0 < initial.2.2.1) :
-    ∃ fs : List FactorLine, fs.map Prod.fst = factors ∧
-      (∀ f ∈ fs, factorCheck ((n, a), f) ∧ f.1 ≤ n ∧ f.2.1 ≤ n ∧
-        f.2.2.1 ≤ n ∧ smallPower n fuel f.2.2.2) ∧
-      List.Forall₂ factorEdge
-        (initial :: fs) (fs ++ [(1, 0, initial.2.2.1 * factors.prod, unusedPower)]) := by
-  induction factors generalizing initial with
-  | nil =>
-    refine ⟨[], rfl, by simp, List.Forall₂.cons ?_ .nil⟩
-    rfl
-  | cons q qs ih =>
-    have hq := hpr q (by simp)
-    have hqdiv := hdv q (by simp)
-    have hql := Nat.le_of_dvd (by omega : 0 < n - 1) hqdiv
-    let e := (n - 1) / q
-    have hel : e ≤ n := (Nat.div_le_self ..).trans (Nat.sub_le ..)
-    have he : e * q + 1 = n := by
-      have h := Nat.div_mul_cancel hqdiv
-      change e * q = n - 1 at h
-      omega
-    obtain ⟨tr, htr, htbound, htlen, htrows⟩ :=
-      power_complete hn ha hel fuel (hel.trans_lt hbit)
-    have hres : tr.1.2.1 ≠ 1 := by
-      intro heq
-      have h := power_sound htr
-      rw [heq] at h
-      exact test q hq hqdiv (by simpa [e] using h.symm)
-    let f : FactorLine := (q, e, initial.2.2.1 * q, tr)
-    have hprod : f.2.2.1 * qs.prod = initial.2.2.1 * (q :: qs).prod := by
-      simp [f, Nat.mul_assoc]
-    have hpos : 0 < f.2.2.1 := Nat.mul_pos hi hq.pos
-    obtain ⟨fs, hmap, hfs, hedge⟩ := ih (fun q hq => hpr q (by simp [hq]))
-      (fun q hq => hdv q (by simp [hq])) f (hprod ▸ hb) hpos
-    refine ⟨f :: fs, by simp [f, hmap], ?_, ?_⟩
-    swap
-    · apply List.Forall₂.cons (by rfl)
-      exact hprod ▸ hedge
-    intro b hbmem
-    rcases List.mem_cons.mp hbmem with rfl | hmem
-    · have hprodpos : 0 < qs.prod := by
-        apply List.prod_pos
-        intro x hx
-        exact (hpr x (by simp [hx])).pos
-      have hqn : q < n := by omega
-      exact ⟨⟨⟨hq.one_lt, hqn⟩, he, htr, hres⟩, hqn.le, hel,
-        (Nat.le_mul_of_pos_right _ hprodpos).trans ((hprod ▸ hb).trans (Nat.sub_le ..)),
-        htlen, htrows⟩
-    · exact hfs b hmem
-
 private theorem prime_node {n : ℕ} (hn : n.Prime) (fuel : ℕ) (hbit : n < 2 ^ fuel) :
     ∃ c : PrimeLine, c.1 = n ∧ smallNode n fuel c ∧
-      c.2.2.2.1.map Prod.fst = (n - 1).primeFactorsList ∧
       ∀ table, (∀ q ∈ (n - 1).primeFactorsList, ∃ child ∈ table, q = child.1) →
         primeLineCheck (table, c) := by
   have hpos := Nat.sub_pos_of_lt hn.one_lt
   let modulusNonzero : NeZero n := ⟨hn.ne_zero⟩
-  let modulusGtOne : Fact (1 < n) := ⟨hn.one_lt⟩
   obtain ⟨g, hg, hproper⟩ := reverse_lucas_primality n hn
-  let a := g.val
-  have ha : a < n := ZMod.val_lt g
-  have hcast : (a : ZMod n) = g := ZMod.natCast_zmod_val g
-  have ht : ∀ q, q.Prime → q ∣ n - 1 → (a : ZMod n) ^ ((n - 1) / q) ≠ 1 := by
-    simpa only [hcast] using hproper
-  obtain ⟨tr, htr, hr, htl, htrb⟩ :=
-    power_complete hn.one_lt ha (Nat.sub_le n 1) fuel ((Nat.sub_le n 1).trans_lt hbit)
-  have hone : tr.1.2.1 = 1 := by
-    have h := power_sound htr
-    rw [hcast, hg] at h
-    simpa [ZMod.val_natCast, Nat.mod_eq_of_lt hr, ZMod.val_one] using congrArg ZMod.val h
   let ps := (n - 1).primeFactorsList
   have hProd : ps.prod = n - 1 := Nat.prod_primeFactorsList hpos.ne'
-  obtain ⟨fs, hmap, hfs, he⟩ := factor_rows hn.one_lt ha fuel hbit ht ps
-    (fun _ => Nat.prime_of_mem_primeFactorsList) (fun _ => Nat.dvd_of_mem_primeFactorsList)
-    (1, 0, 1, unusedPower) (by simp [hProd]) (by decide)
-  have hlen : fs.length ≤ fuel := by
-    have hlog := sum_log_le_prod ps fun q hq => (Nat.prime_of_mem_primeFactorsList hq).pos
-    have hlogCount (qs : List ℕ) (hq : ∀ q ∈ qs, 2 ≤ q) :
-        qs.length ≤ (qs.map Nat.log2).sum := by
-      induction qs with
-      | nil => simp
-      | cons x xs ih =>
-        have hx := hq x (by simp)
-        have hlogx : 1 ≤ x.log2 := (Nat.le_log2 (by omega : x ≠ 0)).mpr hx
-        have hrest := ih (fun v hv => hq v (by simp [hv]))
-        simp only [List.length_cons, List.map_cons, List.sum_cons]
-        omega
-    have hsum := hlogCount ps fun q hq => (Nat.prime_of_mem_primeFactorsList hq).two_le
-    have hc := (Nat.pow_le_pow_right (by decide : 0 < 2) hsum).trans hlog
-    rw [hProd] at hc
-    have hpw : 2 ^ ps.length < 2 ^ fuel := hc.trans_lt ((Nat.sub_le n 1).trans_lt hbit)
-    have hl := (pow_lt_pow_iff_right₀ (by decide : 1 < (2 : ℕ))).mp hpw
-    simpa [← hmap] using hl.le
-  refine ⟨(n, a, tr, fs, n - 1), rfl,
-    ⟨le_rfl, ha.le, ⟨htl, htrb⟩, Nat.sub_le .., hlen, fun f hf => (hfs f hf).2⟩, hmap,
-    fun table hlinks => ?_⟩
-  exact Or.inr ⟨hn.one_lt, ha, by omega, htr, hone, fun f hf => (hfs f hf).1,
-    fun f hf => hlinks _ (by
-      change f.1 ∈ ps
-      rw [← hmap]
-      exact List.mem_map_of_mem hf), by simpa [hProd] using he⟩
+  have hlt (q : ℕ) (hq : q ∈ ps) : q < n := by
+    have := Nat.le_of_dvd hpos (Nat.dvd_of_mem_primeFactorsList hq)
+    omega
+  have hlen : ps.length ≤ fuel := by
+    have h := List.pow_length_le_prod ps 2 fun _ hq => (Nat.prime_of_mem_primeFactorsList hq).two_le
+    rw [hProd] at h
+    exact ((pow_lt_pow_iff_right₀ (by decide : 1 < (2 : ℕ))).mp
+      (h.trans_lt ((Nat.sub_le n 1).trans_lt hbit))).le
+  refine ⟨(n, g.val, ps), rfl, ⟨le_rfl, (ZMod.val_lt g).le, hlen, fun q hq => (hlt q hq).le⟩,
+    fun table hlinks => Or.inr ⟨hn.one_lt, hProd, (power_eq_one_iff hn.one_lt).mpr ?_, ?_⟩⟩
+  · rwa [ZMod.natCast_zmod_val]
+  intro q hq
+  refine ⟨hlt q hq, ?_, hlinks q hq⟩
+  rw [ne_eq, power_eq_one_iff hn.one_lt, ZMod.natCast_zmod_val]
+  exact hproper q (Nat.prime_of_mem_primeFactorsList hq) (Nat.dvd_of_mem_primeFactorsList hq)
 
 private theorem smallNode_mono {n m f : ℕ} (h : n ≤ m) {z : PrimeLine}
-    (hz : smallNode n f z) : smallNode m f z := by
-  have liftPower {t : PowerTrace} (ht : smallPower n f t) : smallPower m f t :=
-    ⟨ht.1, fun a ha =>
-      let hb := ht.2 a ha
-      let hp := Nat.pow_le_pow_left h 3
-      ⟨hb.1.trans hp, hb.2.1.trans hp, hb.2.2.trans hp⟩⟩
-  obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩ := hz
-  refine ⟨h₁.trans h, h₂.trans h, liftPower h₃, h₄.trans h, h₅, fun a ha => ?_⟩
-  obtain ⟨ha, hb, hc, hd⟩ := h₆ a ha
-  exact ⟨ha.trans h, hb.trans h, hc.trans h, liftPower hd⟩
+    (hz : smallNode n f z) : smallNode m f z :=
+  ⟨hz.1.trans h, hz.2.1.trans h, hz.2.2.1, fun q hq => (hz.2.2.2 q hq).trans h⟩
 
 private theorem primeLine_mono {a b : List PrimeLine} (h : ∀ c ∈ a, c ∈ b)
     {c : PrimeLine} (hc : primeLineCheck (a, c)) : primeLineCheck (b, c) := by
-  obtain ⟨n, g, tr, fs, m⟩ := c
-  rcases hc with hp | ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈⟩
+  rcases hc with hp | ⟨hp, hprod, hpow, hfs⟩
   · exact Or.inl hp
-  refine Or.inr ⟨h₁, h₂, h₃, h₄, h₅, h₆, ?_, h₈⟩
-  intro f hf
-  obtain ⟨z, hz, he⟩ := h₇ f hf
-  exact ⟨z, h z hz, he⟩
+  refine Or.inr ⟨hp, hprod, hpow, fun q hq => ?_⟩
+  obtain ⟨hlt, htest, z, hz, he⟩ := hfs q hq
+  exact ⟨hlt, htest, z, h z hz, he⟩
 
 private theorem prime_tree {n : ℕ} (hn : n.Prime) (fuel : ℕ) (hbit : n < 2 ^ fuel) :
     ∃ t : List PrimeLine, primeCheck (n, t) ∧
@@ -1223,15 +618,15 @@ private theorem prime_tree {n : ℕ} (hn : n.Prime) (fuel : ℕ) (hbit : n < 2 ^
   | ind n ih =>
     by_cases hn3 : n = 3
     · subst n
-      let z : PrimeLine := (3, 0, unusedPower, [], 0)
+      let z : PrimeLine := (3, 0, [])
       refine ⟨[z], ⟨⟨z, List.mem_cons_self, rfl⟩, ?_⟩, by decide, ?_⟩
       · intro c hc
         obtain rfl := List.mem_singleton.mp hc
         exact Or.inl rfl
       · intro c hc
         obtain rfl := List.mem_singleton.mp hc
-        simp [z, smallNode, smallPower, unusedPower, boundedLine, powerUnit]
-    obtain ⟨c, hc, hcb, hmap, hlocal⟩ := prime_node hn fuel hbit
+        simp [z, smallNode, SmallList]
+    obtain ⟨c, hc, hcb, hlocal⟩ := prime_node hn fuel hbit
     let ps := (n - 1).primeFactorsList
     have hpos := Nat.sub_pos_of_lt hn.one_lt
     have hProd : ps.prod = n - 1 := Nat.prod_primeFactorsList hpos.ne'
@@ -1309,135 +704,79 @@ private theorem prime_tree {n : ℕ} (hn : n.Prime) (fuel : ℕ) (hbit : n < 2 ^
       · exact hcb
       · exact (hts z hz).2
 
-private abbrev Certificate := GameData × List PrimeLine
-private abbrev VerifierInput := CalculationSolitaireInstance × Certificate
+private abbrev Certificate := List Position × List PrimeLine
 
-private theorem checksCertificate : Checks (fun z : VerifierInput =>
-    gameCheck (z.1, z.2.1) ∧ primeCheck (z.1.1, z.2.2)) := by
-  have h : Reads (fun z : VerifierInput => z) := Reads.self
-  exact (checkOn (h.fst.pair h.snd.fst) checksGame).and
-    (checkOn (h.fst.fst.pair h.snd.snd) checksPrime)
+private def check (z : CalculationSolitaireInstance × Certificate) : Bool :=
+  gameCheck z.1 z.2.1 && decide (primeCheck (z.1.1, z.2.2))
 
-open Decoded (list_bound pair_bound listSize pairSize) in
-private theorem polynomial_bound {k n : ℕ} (hn : 0 < n) (hk : 1 < k) (hbit : k < 2 ^ n)
-    {g : GameData} {ts : List PrimeLine}
-    (hs : g.1 ≤ n) (hlen : g.2.1.length ≤ n)
-    (hpos : SmallPosition k n g.2.2.1) (hmv : SmallMove k n g.2.2.2)
-    (hrows : ∀ r ∈ g.2.1, SmallPosition k n r.1 ∧ SmallMove k n r.2)
-    (ht : ts.length ≤ 2 * n) (hts : ∀ z ∈ ts, smallNode k n z) :
-    (bitEncode (g, ts)).length ≤ 10000 * (n + 1) ^ 4 := by
-  let B := 3 * n + 1
-  let L := listSize n B
-  let T := listSize n L
-  have hk3 : k ^ 3 < 2 ^ (3 * n) := by
-    rw [Nat.mul_comm 3 n, pow_mul]
-    exact (pow_lt_pow_iff_left₀ (Nat.zero_le _) (Nat.zero_le _) (by decide : (3 : ℕ) ≠ 0)).mpr hbit
-  have hnk : k ≤ k ^ 3 := by
-    simpa using Nat.pow_le_pow_right (by omega : 0 < k) (by decide : 1 ≤ 3)
-  have hnk2 : k ^ 2 ≤ k ^ 3 := Nat.pow_le_pow_right (by omega) (by decide)
-  have num {v : ℕ} (hv : v ≤ k ^ 3) : (bitEncode v).length ≤ B := by
-    rw [BinaryNatEncoding.length_bitEncode]
-    exact (Nat.size_le.mpr (hv.trans_lt hk3)).trans (by simp [B])
-  have numN {v : ℕ} (hv : v ≤ n) : (bitEncode v).length ≤ B := by
-    rw [BinaryNatEncoding.length_bitEncode]
-    exact (size_le_self v).trans (by unfold B; omega)
-  have numT {v : ℕ} (hv : v ≤ 3) : (bitEncode v).length ≤ B := by
-    rw [BinaryNatEncoding.length_bitEncode]
-    exact (size_le_self v).trans (by unfold B; omega)
-  have smallList {xs : List ℕ} (h : SmallList k n xs) : (bitEncode xs).length ≤ L :=
-    list_bound h.1 fun v hv => num ((h.2 v hv).trans hnk)
-  have smallPiles {xs : List (List ℕ)} (h : SmallPiles k n xs) : (bitEncode xs).length ≤ T :=
-    list_bound h.1 fun v hv => smallList (h.2 v hv)
-  -- Follow the product and list structure of a move and the two nested traces.
-  let pos := pairSize L (pairSize T L)
-  let foundation := pairSize B (pairSize B (pairSize L (pairSize L B)))
-  let tableau := pairSize T (pairSize T L)
-  let move := pairSize B (pairSize B (pairSize L (pairSize foundation tableau)))
-  have moveBound {m : MoveData} (h : SmallMove k n m) : (bitEncode m).length ≤ move := by
-    obtain ⟨h₀, hx, ht, hi, ha, hf₁, hf₂, hq, hp₁, hp₂, hp⟩ := h
-    have hf := pair_bound (numN hi) (pair_bound (num (ha.trans hnk))
-      (pair_bound (smallList hf₁) (pair_bound (smallList hf₂) (num (hq.trans hnk2)))))
-    have htab := pair_bound (smallPiles hp₁) (pair_bound (smallPiles hp₂) (smallList hp))
-    exact pair_bound (numT h₀) (pair_bound (num (hx.trans hnk))
-      (pair_bound (smallList ht) (pair_bound hf htab)))
-  have rowBound {r : Row} (hp : SmallPosition k n r.1) (hm : SmallMove k n r.2) :
-      (bitEncode r).length ≤ pairSize pos move :=
-    pair_bound (pair_bound (smallList hp.1)
-      (pair_bound (smallPiles (smallTableau hp)) (smallList (smallStock hp)))) (moveBound hm)
-  have rows := list_bound hlen (fun r hr => rowBound (hrows r hr).1 (hrows r hr).2)
-  have game := pair_bound (numN hs) (pair_bound rows (rowBound hpos hmv))
-  let line := pairSize B (pairSize B B)
-  have lineBound {p : PowerLine} (hp : boundedLine (k ^ 3) p) : (bitEncode p).length ≤ line :=
-    pair_bound (num hp.1) (pair_bound (num hp.2.1) (num hp.2.2))
-  let power := pairSize line (listSize n line)
-  have powerBound {p : PowerTrace} (hp : smallPower k n p) : (bitEncode p).length ≤ power :=
-    pair_bound (lineBound (hp.2 _ (List.mem_cons_self ..)))
-      (list_bound hp.1 fun r hr => lineBound (hp.2 r (List.mem_cons_of_mem _ hr)))
-  let factor := pairSize B (pairSize B (pairSize B power))
-  let node := pairSize B (pairSize B (pairSize power (pairSize (listSize n factor) B)))
-  have primeBound {z : PrimeLine} (hz : smallNode k n z) : (bitEncode z).length ≤ node := by
-    obtain ⟨hp, ha, htr, hm, hlen, hfs⟩ := hz
-    have hf := list_bound hlen fun r hr =>
-      let h := hfs r hr
-      pair_bound (num (h.1.trans hnk)) (pair_bound (num (h.2.1.trans hnk))
-        (pair_bound (num (h.2.2.1.trans hnk)) (powerBound h.2.2.2)))
-    exact pair_bound (num (hp.trans hnk)) (pair_bound (num (ha.trans hnk))
-      (pair_bound (powerBound htr) (pair_bound hf (num (hm.trans hnk)))))
-  refine (pair_bound game (list_bound ht fun z hz => primeBound (hts z hz))).trans ?_
-  dsimp [node, factor, power, line, pos, move, foundation, tableau, T, L, B, pairSize, listSize]
-  nlinarith [Nat.zero_le (n ^ 2), Nat.zero_le (n ^ 3), Nat.zero_le (n ^ 4)]
+private theorem checksCertificate : PolyRaw check :=
+  PolyRaw.and_comp ((PolyRaw.pair PolyRaw.fst (PolyRaw.snd.comp PolyRaw.fst)).comp checksGame)
+    ((PolyRaw.pair (PolyRaw.fst.comp PolyRaw.fst) (PolyRaw.snd.comp PolyRaw.snd)).comp checksPrime)
 
-private theorem shortCertificate {x : Bits} {i : CalculationSolitaireInstance}
-    (hi : bitDecode x = some i) (h : WellFormed i ∧ CalculationSolitaireFeasible i) :
-    ∃ c : Certificate, (gameCheck (i, c.1) ∧ primeCheck (i.1, c.2)) ∧
-      (bitEncode c).length ≤ 10000 * (4 * (x.length + 1) + 1) ^ 4 := by
-  let n := 4 * (x.length + 1)
-  obtain ⟨hk, hrest⟩ := decode_pair_fields hi
-  obtain ⟨hf, hrest⟩ := decode_pair_fields hrest
-  obtain ⟨hp, hs⟩ := decode_pair_fields hrest
-  have hx₁ := length_frames x
-  have hx₂ := length_frames (afterFrame x)
-  have hx₃ := length_frames (afterFrame (afterFrame x))
-  have hK := Cslib.Complexity.FramedCNF.length_normalizeNat_le (firstFrame x)
-  rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-    (Option.some.inj hk : decodeNat (firstFrame x) = i.1),
-    BinaryNatEncoding.length_encodeNat] at hK
-  have hF := decoded_list_length_le hf
-  have hP := decoded_list_length_le hp
-  have hS := decoded_list_length_le hs
-  have hflat := sum_le_of_decode List.length (fun _ _ => decoded_list_length_le) hp
+open Decoded (list_bound pair_bound listSize pairSize)
+
+-- Count the bits in the two lists, allowing twice the input length for the work of a play.
+private noncomputable def certificateBound : Polynomial ℕ :=
+  let n := 2 * Polynomial.X
+  let l := listSize n n
+  let pos := pairSize l (pairSize (listSize n l) l)
+  let node := pairSize n (pairSize n l)
+  pairSize (listSize n pos) (listSize (2 * n) node)
+
+private theorem shortCertificate {i : CalculationSolitaireInstance}
+    (h : WellFormed i ∧ CalculationSolitaireFeasible i) :
+    ∃ c : Certificate, check (i, c) = true ∧
+      (bitEncode c).length ≤ certificateBound.eval (bitEncode i).length := by
+  let n := 2 * (bitEncode i).length
+  have hF := PolyRaw.length_le_encode_list i.2.1
+  have hP := PolyRaw.length_le_encode_list i.2.2.1
+  have hS := PolyRaw.length_le_encode_list i.2.2.2
+  have hflat := sum_le_of_decode List.length (fun _ _ => decoded_list_length_le)
+    (bitDecode_bitEncode i.2.2.1)
   rw [← List.length_flatten] at hflat
+  have hn : n = 2 * (bitEncode i).length := rfl
+  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode] at hn
   have hb : i.1 < 2 ^ n := Nat.size_le.mp (by omega)
   have hsmall : SmallPosition i.1 n i.2 := by
-    obtain ⟨k, f, p, s⟩ := i
-    dsimp only [SmallPosition, SmallList, work] at hF hP hS hflat ⊢
+    unfold SmallPosition SmallList work
     exact ⟨⟨by omega, fun v hv => (h.1.2.2.2.1 v hv).2⟩,
       by omega, by omega, fun v hv => (h.1.2.2.2.2.2.1 v hv).2⟩
-  obtain ⟨g, hg, hg₁, hlen, hpos, hmv, hrows⟩ := game_complete h hsmall
+  obtain ⟨cs, hc, hlen, hcs⟩ := game_complete h hsmall
   obtain ⟨t, ht, htlen, hts⟩ := prime_tree h.1.1 n hb
   have hlog : i.1.log2 < n := (Nat.log2_lt h.1.1.ne_zero).mpr hb
-  exact ⟨(g, t), ⟨hg, ht⟩, polynomial_bound (by omega : 0 < n) h.1.1.one_lt hb hg₁ hlen
-    hpos hmv hrows (show t.length ≤ 2 * n by omega) hts⟩
+  refine ⟨(cs, t), Bool.and_eq_true_iff.mpr ⟨hc, decide_eq_true ht⟩, ?_⟩
+  have num {v : ℕ} (hv : v ≤ i.1) : (bitEncode v).length ≤ n := by
+    rw [BinaryNatEncoding.length_bitEncode]
+    exact Nat.size_le.mpr (hv.trans_lt hb)
+  have smallList {xs : List ℕ} (hx : SmallList i.1 n xs) :
+      (bitEncode xs).length ≤ listSize n n := list_bound hx.1 fun v hv => num (hx.2 v hv)
+  have game := list_bound hlen fun c hmem =>
+    let hp := hcs c hmem
+    let ht := smallTableau hp
+    pair_bound (smallList hp.1) (pair_bound (list_bound ht.1 fun p h => smallList (ht.2 p h))
+      (smallList (smallStock hp)))
+  have tree := list_bound (show t.length ≤ 2 * n by omega) fun z hz =>
+    let hs := hts z hz
+    pair_bound (num hs.1) (pair_bound (num hs.2.1) (smallList hs.2.2))
+  simpa [certificateBound, pairSize, listSize, n] using pair_bound game tree
 
 /-- **GENERALIZED CALCULATION SOLITAIRE belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem calculationSolitaire_mem_NP :
     calculationSolitaireDec ∈ Cslib.Complexity.NP := by
   classical
-  have hi : PolyDecodable CalculationSolitaireInstance := by
-    unfold CalculationSolitaireInstance
-    repeat first | apply polyDecodable_prod | apply polyDecodable_list | exact polyDecodable_nat
-  have hc : PolyDecodable Certificate := by
-    unfold Certificate GameData Row MoveData FoundationChange TableauChange
-      PrimeLine FactorLine PowerTrace PowerLine Position
-    repeat first | apply polyDecodable_prod | apply polyDecodable_list | exact polyDecodable_nat
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ CalculationSolitaireFeasible i)
-    (check := fun i c => gameCheck (i, c.1) ∧ primeCheck (i.1, c.2)) hi hc
-    (Polynomial.C 10000 * (Polynomial.C 4 * (Polynomial.X + 1) + 1) ^ 4)
-    (fun x => ?_) checksCertificate (fun _ _ h => game_sound (prime_sound h.2) h.1)
-    (fun x i hi h => ?_)
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ CalculationSolitaireFeasible i)
+    ?_ ?_ ?_ ?_ (fun x => ?_) checksCertificate (fun i c h => ?_) certificateBound
+    (fun _ h => shortCertificate h)
+  · repeat first | apply polyCanonical_prod | apply polyCanonical_list | exact polyCanonical_nat
+  · repeat first | apply polyDecodable_prod | apply polyDecodable_list | exact polyDecodable_nat
+  · repeat first | apply polyCanonical_prod | apply polyCanonical_list | exact polyCanonical_nat
+  · repeat first | apply polyDecodable_prod | apply polyDecodable_list | exact polyDecodable_nat
   · cases hx : bitDecode (α := CalculationSolitaireInstance) x <;>
       simp [calculationSolitaireDec, hx]
-  · simpa using shortCertificate hi h
+  · simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨hi, hchain, hlast⟩ := (gameCheck_iff (prime_sound h.2)).mp h.1
+    exact (playable_iff i).mpr ⟨hi,
+      List.relationReflTransGen_of_exists_isChain_cons c.1 hchain hlast⟩
 
 end MetaMathlibExt.Complexity.NPComplete.CalculationSolitaire
