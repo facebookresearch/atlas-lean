@@ -12,6 +12,7 @@ The Halpern–Shoham logic of Allen's interval relations and its Horn fragments,
 - [Halting of Turing machines with a left-end marker from the empty tape is undecidable](halting-from-the-empty-tape-is-undecidable.md)
 - [Non-halting reduces to diamond Horn satisfiability over orders with an ascending chain unbounded above](non-halting-reduces-to-diamond-horn-satisfiability.md)
 - [Non-halting reduces to diamond Horn satisfiability over orders with a descending chain unbounded below](non-halting-reduces-to-satisfiability-over-descending-chains.md)
+- [Non-halting reduces to diamond Horn satisfiability under the irreflexive semantics over orders with an infinite ascending chain](non-halting-reduces-to-irreflexive-diamond-horn-satisfiability.md)
 - [Halting reduces to diamond Horn satisfiability over finite orders](halting-reduces-to-finite-diamond-horn-satisfiability.md)
 - [Satisfiability of diamond Horn interval logic is undecidable](diamond-horn-hs-satisfiability-is-undecidable.md)
 - [Difference HS over traces with constraints for A, L or O is Σ¹₁-hard](difference-hs-over-traces-sigma-1-1-hard.md)

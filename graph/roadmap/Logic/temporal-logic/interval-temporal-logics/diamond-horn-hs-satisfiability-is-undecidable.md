@@ -24,6 +24,7 @@ The source's claims beyond the statement above. For box-only Horn formulas, the 
 
 - [Non-halting reduces to diamond Horn satisfiability over orders with an ascending chain unbounded above](non-halting-reduces-to-diamond-horn-satisfiability.md)
 - [Non-halting reduces to diamond Horn satisfiability over orders with a descending chain unbounded below](non-halting-reduces-to-satisfiability-over-descending-chains.md)
+- [Non-halting reduces to diamond Horn satisfiability under the irreflexive semantics over orders with an infinite ascending chain](non-halting-reduces-to-irreflexive-diamond-horn-satisfiability.md)
 - [Halting reduces to diamond Horn satisfiability over finite orders](halting-reduces-to-finite-diamond-horn-satisfiability.md)
 - [Halting of Turing machines with a left-end marker from the empty tape is undecidable](halting-from-the-empty-tape-is-undecidable.md)
 - [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
@@ -31,8 +32,13 @@ The source's claims beyond the statement above. For box-only Horn formulas, the 
 
 ## Expansion
 
-The pages under Proof depends on give part 2, and part 1 for every class $\mathcal C$ that contains an infinite linear order with an infinite ascending chain unbounded above or with an infinite descending chain unbounded below. The missing case is the complement of these two: classes $\mathcal C$ whose infinite members all have every infinite ascending chain bounded above and every infinite descending chain bounded below, such as the class containing only $\omega + 1$, for semantics other than the irreflexive one. The source's construction for arbitrary semantics (pp. 25–28) does not reach that case (its cover clause (49) and the blocks of Claim 4.12). A good expansion adds, from a source that settles it, a reduction of an undecidable problem to satisfiability over such orders for those semantics, and can add the source's reduction for the irreflexive semantics (Claim 4.9 with Fig. 10 and (47), pp. 22–25) as a page.
+The pages under Proof depends on give part 2; part 1 for every class $\mathcal C$ that contains an infinite linear order with an infinite ascending chain unbounded above or with an infinite descending chain unbounded below; and, under the irreflexive semantics, part 1 for every class $\mathcal C$ that contains an infinite linear order with an infinite ascending chain. Two cases are missing:
+
+1. for semantics other than the irreflexive one, the classes $\mathcal C$ whose infinite members all have every infinite ascending chain bounded above and every infinite descending chain bounded below, such as the class containing only $\omega + 1$; the source's construction for arbitrary semantics (pp. 25–28) does not reach them (its cover clause (49) and the blocks of Claim 4.12);
+2. under the irreflexive semantics, the classes $\mathcal C$ whose infinite members all have no infinite ascending chain and every infinite descending chain bounded below, such as the class containing only the reverse of $\omega + 1$; the source leaves the case of descending chains to the reader (p. 22).
+
+A good expansion adds, from a source that settles them, reductions of an undecidable problem to satisfiability over such orders under these semantics.
 
 ## Sources
 
-- D. Bresolin, A. Kurucz, E. Muñoz-Velasco, V. Ryzhikov, G. Sciavicco and M. Zakharyaschev, *Horn fragments of the Halpern–Shoham interval temporal logic*, ACM Transactions on Computational Logic 18(3), Article 22, 2017, doi:10.1145/3105909; read as arXiv:1604.03515v5, <https://arxiv.org/abs/1604.03515v5>, whose page numbers are used: Theorem 4.3 and its proof (pp. 22–28); §2, intervals with punctual ones included, the irreflexive, reflexive and arbitrary semantics and satisfiability in a class of linear orders (pp. 5–7); Theorems 3.5, 4.4 and 4.5 (pp. 11, 28 and 32).
+- D. Bresolin, A. Kurucz, E. Muñoz-Velasco, V. Ryzhikov, G. Sciavicco and M. Zakharyaschev, *Horn fragments of the Halpern–Shoham interval temporal logic*, ACM Transactions on Computational Logic 18(3), Article 22, 2017, doi:10.1145/3105909 (not read; unverified); read in arXiv:1604.03515v5, <https://arxiv.org/abs/1604.03515v5>, whose page numbers are used: Theorem 4.3 and its proof (pp. 22–28); §2, intervals with punctual ones included, the irreflexive, reflexive and arbitrary semantics and satisfiability in a class of linear orders (pp. 5–7); Theorems 3.5, 4.4 and 4.5 (pp. 11, 28 and 32).
