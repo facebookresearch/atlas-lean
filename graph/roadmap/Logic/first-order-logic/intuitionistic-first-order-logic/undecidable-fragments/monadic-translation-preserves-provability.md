@@ -9,16 +9,17 @@ Let $\varphi$ be an [easy formula](monadic-translation-of-easy-formulas.md) and 
 
 ## Proof depends on
 
-None.
+- [Every derivable formula has a long normal proof](every-derivable-formula-has-a-long-normal-proof.md)
+- [Long normal forms of proof terms](long-normal-forms-of-proof-terms.md)
+- [Long normal proofs of atoms begin with a matching assumption](long-normal-proofs-of-atoms.md)
 
 ## Expansion
 
 A good expansion adds:
 
-1. The long normal form pages listed in the [expansion of the tiling reduction](provable-tiling-formula-implies-solvable.md).
-2. A page for the source's Lemma 4.6: the translation keeps free variables, commutes with substitution of variables, is injective, and sends easy formulas to easy formulas.
-3. A page for the source's Lemma 4.7: if every formula of $\Gamma$ has a unary or nullary target and $\Sigma$ is a set of binary atoms, then $\overline{P(x, y)}$ is derivable from $\overline\Gamma, \overline\Sigma$ only when $P(x, y) \in \Sigma$.
-4. Pages for the two directions: the source's Lemma 4.8, from $\overline\Gamma \vdash \overline\varphi$ to $\Gamma \vdash \varphi$, and the converse, from $\Gamma \vdash \varphi$ to $\overline\Gamma \vdash \overline\varphi$, which is derived here, with its proof in the change's description.
+1. A page for the source's Lemma 4.6: the translation keeps free variables, commutes with substitution of variables, is injective, and sends easy formulas to easy formulas.
+2. A page for the source's Lemma 4.7: if every formula of $\Gamma$ has a unary or nullary target and $\Sigma$ is a set of binary atoms, then $\overline{P(x, y)}$ is derivable from $\overline\Gamma, \overline\Sigma$ only when $P(x, y) \in \Sigma$.
+3. Pages for the two directions: the source's Lemma 4.8, from $\overline\Gamma \vdash \overline\varphi$ to $\Gamma \vdash \varphi$, and the converse, from $\Gamma \vdash \varphi$ to $\overline\Gamma \vdash \overline\varphi$, which is derived here, with its proof in the change's description.
 
 ## Sources
 
