@@ -10,6 +10,8 @@ Every homogeneous component gives an additive projection. A homogeneous factor l
 
 ## Degree zero
 
+- [The identity of a graded ring lies in the identity component](the-identity-lies-in-the-identity-component.md)
+- [Units and nilpotent elements in the identity component of a graded ring](units-in-the-identity-component.md)
 - [Projection to the degree-zero piece as a semiring homomorphism](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/GradedAlgebra/Basic.lean#L287 "GradedRing.projZeroRingHom'")
 - [The degree-zero projection retracts the inclusion](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/GradedAlgebra/Basic.lean#L294 "GradedRing.projZeroRingHom'_apply_coe")
 
