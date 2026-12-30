@@ -10,15 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.LambekCalculusDerivabilityDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.FlowShopScheduling.Membership
-import CSLibExt.Complexity.NPComplete.MultipleDepotVehicleSchedulingMemNP
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # LAMBEK CALCULUS DERIVABILITY belongs to NP
@@ -36,11 +30,13 @@ postfix encoding `parse`, each type `T` has a unique token list `toTokens T` sat
 total token count of a sequent by at least one. A certificate lists one row per node of a cut-free
 derivation, recording its sequent, rule tag, active subtype token lists, and context split. The
 verifier checks every row locally against the table, so soundness follows by strong induction on
-the sequent token count, while completeness and a quadratic bit-length bound follow from the
-subformula and linear node-count properties of cut-free derivations.
+the sequent token count. For completeness, a cut-free derivation supplies the table. Charge each
+sequent the encoded length of its context plus twice that of its conclusion. This cost covers one
+node plus the costs of its premises. Both the number of rows and the bit length of each row are
+therefore at most linear in the canonical instance length, giving a quadratic bound on the table.
 
-The row checks work on every successful decoding, including noncanonical binary `ℕ` payloads.
-The decoded-input verifier rejects malformed instance and certificate encodings.
+The proof uses `mem_NP_of_polyRaw` to run the table check on decoded values, including for
+noncanonical binary `ℕ` payloads, and to reject malformed instance and certificate encodings.
 
 ## References
 
@@ -51,10 +47,10 @@ The decoded-input verifier rejects malformed instance and certificate encodings.
 
 namespace MetaMathlibExt.Complexity.NPComplete.LambekCalculusDerivability
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open DecodedInputTests
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_list_le)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit
+  (length_bitEncode_prod length_bitEncode_cons length_bitEncode_list_le)
 
 /-! ### Cut-free calculus and cut elimination -/
 
@@ -63,20 +59,6 @@ private def typeSize : LType → ℕ
   | .mul A B => typeSize A + typeSize B + 1
   | .over B A => typeSize B + typeSize A + 1
   | .under A B => typeSize A + typeSize B + 1
-
-private def connCount : LType → ℕ
-  | .prim _ => 0
-  | .mul A B => connCount A + connCount B + 1
-  | .over B A => connCount B + connCount A + 1
-  | .under A B => connCount A + connCount B + 1
-
-private theorem typeSize_eq_two_mul_connCount (T : LType) :
-    typeSize T = 2 * connCount T + 1 := by
-  induction T with
-  | prim _ => rfl
-  | mul A B ihA ihB => simp [typeSize, connCount, ihA, ihB]; omega
-  | over B A ihB ihA => simp [typeSize, connCount, ihB, ihA]; omega
-  | under A B ihA ihB => simp [typeSize, connCount, ihA, ihB]; omega
 
 private inductive CFProof : List LType → LType → Type where
   | ax (k : ℕ) : CFProof [.prim k] (.prim k)
@@ -394,13 +376,6 @@ private def toTokens : LType → List ℕ
   | .mul A B => toTokens A ++ toTokens B ++ [0]
   | .over B A => toTokens B ++ toTokens A ++ [1]
   | .under A B => toTokens A ++ toTokens B ++ [2]
-
-private theorem toTokens_length (T : LType) : (toTokens T).length = typeSize T := by
-  induction T with
-  | prim _ => rfl
-  | mul A B ihA ihB => simp [toTokens, typeSize, ihA, ihB]; omega
-  | over B A ihB ihA => simp [toTokens, typeSize, ihB, ihA]; omega
-  | under A B ihA ihB => simp [toTokens, typeSize, ihA, ihB]; omega
 
 private theorem parse_toTokens_append (T : LType) (rest : List ℕ) (stack : List LType) :
     parse (toTokens T ++ rest) stack = parse rest (T :: stack) := by
@@ -842,351 +817,48 @@ private theorem check_complete {Γ : List LType} {A : LType} (d : CFProof Γ A) 
 
 /-! ### Quadratic certificate size bound -/
 
-private def tokBits (t : Tok) : ℕ := (bitEncode t).length
+-- Charge the conclusion twice: moving a type to the context adds a delimiter around its
+-- encoding, while removing a connective frees at least two bits at this rate.
+private def seqCost (Γ : List LType) (A : LType) : ℕ :=
+  (bitEncode (Γ.map toTokens)).length + 2 * (bitEncode (toTokens A)).length
 
-private def seqBits (Γ : List Tok) (C : Tok) : ℕ :=
-  (Γ.map tokBits).sum + tokBits C
-
-private theorem tokBits_append (u v : Tok) : tokBits (u ++ v) = tokBits u + tokBits v := by
-  simp [tokBits, PolyRaw.encode_append]
-
-private theorem bitEncode_ctx_length (Γ : List Tok) :
-    (bitEncode Γ).length = 2 * (Γ.map tokBits).sum + Γ.length := by
-  induction Γ with
-  | nil => rfl
-  | cons t ts ih =>
-    rw [Cslib.Complexity.PolyTimeKit.length_bitEncode_cons, ih]
-    simp only [List.map_cons, List.sum_cons, List.length_cons, tokBits]
-    omega
-
-private theorem rows_length_eq_size {Γ : List LType} {A : LType} (d : CFProof Γ A) :
-    d.rows.length = d.size := by
-  induction d with
-  | ax _ => rfl
-  | rightOver _ _ ih => simp [CFProof.rows, CFProof.size, ih]
-  | rightUnder _ _ ih => simp [CFProof.rows, CFProof.size, ih]
-  | rightMul _ _ ih₁ ih₂ => simp [CFProof.rows, CFProof.size, ih₁, ih₂]
-  | leftMul _ ih => simp [CFProof.rows, CFProof.size, ih]
-  | leftOver _ _ ih₁ ih₂ => simp [CFProof.rows, CFProof.size, ih₁, ih₂]
-  | leftUnder _ _ ih₁ ih₂ => simp [CFProof.rows, CFProof.size, ih₁, ih₂]
-
-private theorem cf_size_le_conn {Γ : List LType} {A : LType} (d : CFProof Γ A) :
-    d.size ≤ 2 * ((Γ.map connCount).sum + connCount A) + 1 := by
-  induction d with
-  | ax _ => simp [CFProof.size, connCount]
-  | rightOver _ _ ih =>
-    simp only [CFProof.size, connCount, List.map_append, List.sum_append, List.map_singleton,
-      List.sum_singleton] at ih ⊢
-    omega
-  | rightUnder _ _ ih =>
-    simp only [CFProof.size, connCount, List.map_cons, List.sum_cons] at ih ⊢
-    omega
-  | rightMul _ _ ih₁ ih₂ =>
-    simp only [CFProof.size, connCount, List.map_append, List.sum_append] at ih₁ ih₂ ⊢
-    omega
-  | leftMul _ ih =>
-    simp only [CFProof.size, connCount, List.map_append, List.sum_append, List.map_cons,
-      List.sum_cons] at ih ⊢
-    omega
-  | leftOver _ _ ih₁ ih₂ =>
-    simp only [CFProof.size, connCount, List.map_append, List.sum_append, List.map_cons,
-      List.sum_cons] at ih₁ ih₂ ⊢
-    omega
-  | leftUnder _ _ ih₁ ih₂ =>
-    simp only [CFProof.size, connCount, List.map_append, List.sum_append, List.map_cons,
-      List.sum_cons] at ih₁ ih₂ ⊢
-    omega
-
-private theorem sum_typeSize_eq (Γ : List LType) :
-    ((Γ.map toTokens).map List.length).sum = 2 * (Γ.map connCount).sum + Γ.length := by
-  induction Γ with
-  | nil => simp
-  | cons T Ts ih =>
-    simp only [List.map_cons, List.sum_cons, List.length_cons, toTokens_length,
-      typeSize_eq_two_mul_connCount] at ih ⊢
-    omega
-
-private theorem cf_size_le_weight {Γ : List LType} {A : LType} (d : CFProof Γ A) :
-    d.size ≤ seqWeight (Γ.map toTokens) (toTokens A) := by
-  have hc := cf_size_le_conn d
-  have hne : 1 ≤ Γ.length := List.length_pos_iff.mpr d.nonempty
-  have hΓ := sum_typeSize_eq Γ
-  have hA : (toTokens A).length = 2 * connCount A + 1 := by
-    rw [toTokens_length, typeSize_eq_two_mul_connCount]
-  unfold seqWeight
-  omega
-
-private theorem row_encode_length_le {Γ : List Tok} {C A B : Tok} {k : ℕ}
-    {p1 p2 p3 : List Tok} {M W : ℕ}
-    (hk : k ≤ 6) (hΓM : (Γ.map tokBits).sum ≤ M) (hΓW : Γ.length ≤ W)
-    (hC : tokBits C ≤ M) (hA : tokBits A ≤ M) (hB : tokBits B ≤ M)
-    (hp1M : (p1.map tokBits).sum ≤ M) (hp1W : p1.length ≤ W)
-    (hp2M : (p2.map tokBits).sum ≤ M) (hp2W : p2.length ≤ W)
-    (hp3M : (p3.map tokBits).sum ≤ M) (hp3W : p3.length ≤ W) :
-    (bitEncode (((Γ, C), k, A, B, p1, p2, p3) : Row)).length ≤ 24 * M + 9 * W + 15 := by
-  have hks : k.size ≤ 3 := Nat.size_le.mpr (by omega)
-  simp only [length_bitEncode_prod, bitEncode_ctx_length, BinaryNatEncoding.length_bitEncode]
-  unfold tokBits at hC hA hB
-  omega
+private theorem rows_length_le {Γ : List LType} {A : LType} (d : CFProof Γ A) :
+    d.rows.length ≤ seqCost Γ A := by
+  induction d <;>
+    simp only [seqCost, CFProof.rows, toTokens, List.length_cons, List.length_nil,
+      List.map_cons, List.map_nil, List.map_append, PolyRaw.encode_append, List.length_append,
+      length_bitEncode_cons, PolyRaw.encode_nil] at * <;> omega
 
 private theorem rows_encode_length_le {Γ : List LType} {A : LType} (d : CFProof Γ A) :
-    ∀ {M W : ℕ}, seqBits (Γ.map toTokens) (toTokens A) ≤ M →
-      seqWeight (Γ.map toTokens) (toTokens A) ≤ W →
-      ∀ r ∈ d.rows, (bitEncode r).length ≤ 24 * M + 9 * W + 15 := by
-  induction d with
-  | ax k =>
-    intro M W hM hW r hr
-    simp only [CFProof.rows, List.mem_singleton] at hr
-    subst hr
-    simp only [seqBits, seqWeight, List.map_singleton, List.sum_singleton] at hM hW
-    have hlen : 1 ≤ (toTokens (.prim k)).length := by simp [toTokens]
-    have hnil : tokBits ([] : Tok) = 0 := rfl
-    exact row_encode_length_le (by omega)
-      (by simp only [List.map_singleton, List.sum_singleton]; omega)
-      (by simp; omega) (by omega) (by omega) (by omega) (by simp) (by simp) (by simp) (by simp)
-      (by simp) (by simp)
-  | @rightOver Ψ A B _ d ih =>
-    intro M W hM hW r hr
-    have hΨlen : Ψ.length ≤ ((Ψ.map toTokens).map List.length).sum := by
-      have := sum_typeSize_eq Ψ; omega
-    have hAB_bits : tokBits (toTokens (.over B A)) =
-        tokBits (toTokens B) + tokBits (toTokens A) + tokBits [1] := by
-      simp only [toTokens, tokBits_append]
-    have hAB_len : (toTokens (.over B A)).length =
-        (toTokens B).length + (toTokens A).length + 1 := by
-      simp only [toTokens, List.length_append, List.length_singleton]
-    rcases List.mem_cons.mp hr with rfl | hr'
-    · simp only [seqBits, seqWeight] at hM hW
-      exact row_encode_length_le (by omega) (by omega) (by simp; omega) (by omega)
-        (by omega) (by omega) (by simp) (by simp) (by simp) (by simp) (by simp) (by simp)
-    · apply ih _ _ r hr'
-      · simp only [seqBits, List.map_append, List.sum_append, List.map_singleton,
-          List.sum_singleton] at hM ⊢
-        omega
-      · simp only [seqWeight, List.map_append, List.sum_append, List.map_singleton,
-          List.sum_singleton] at hW ⊢
-        omega
-  | @rightUnder Ψ A B _ d ih =>
-    intro M W hM hW r hr
-    have hΨlen : Ψ.length ≤ ((Ψ.map toTokens).map List.length).sum := by
-      have := sum_typeSize_eq Ψ; omega
-    have hAB_bits : tokBits (toTokens (.under A B)) =
-        tokBits (toTokens A) + tokBits (toTokens B) + tokBits [2] := by
-      simp only [toTokens, tokBits_append]
-    have hAB_len : (toTokens (.under A B)).length =
-        (toTokens A).length + (toTokens B).length + 1 := by
-      simp only [toTokens, List.length_append, List.length_singleton]
-    rcases List.mem_cons.mp hr with rfl | hr'
-    · simp only [seqBits, seqWeight] at hM hW
-      exact row_encode_length_le (by omega) (by omega) (by simp; omega) (by omega)
-        (by omega) (by omega) (by simp) (by simp) (by simp) (by simp) (by simp) (by simp)
-    · apply ih _ _ r hr'
-      · simp only [seqBits, List.map_cons, List.sum_cons] at hM ⊢
-        omega
-      · simp only [seqWeight, List.map_cons, List.sum_cons] at hW ⊢
-        omega
-  | @rightMul Γ Δ A B d₁ d₂ ih₁ ih₂ =>
-    intro M W hM hW r hr
-    have hΓlen : Γ.length ≤ ((Γ.map toTokens).map List.length).sum := by
-      have := sum_typeSize_eq Γ; omega
-    have hΔlen : Δ.length ≤ ((Δ.map toTokens).map List.length).sum := by
-      have := sum_typeSize_eq Δ; omega
-    have hAB_bits : tokBits (toTokens (.mul A B)) =
-        tokBits (toTokens A) + tokBits (toTokens B) + tokBits [0] := by
-      simp only [toTokens, tokBits_append]
-    have hAB_len : (toTokens (.mul A B)).length =
-        (toTokens A).length + (toTokens B).length + 1 := by
-      simp only [toTokens, List.length_append, List.length_singleton]
-    simp only [seqBits, seqWeight, List.map_append, List.sum_append] at hM hW
-    rcases List.mem_cons.mp hr with rfl | hr'
-    · exact row_encode_length_le (by omega)
-        (by simp only [List.map_append, List.sum_append]; omega)
-        (by simp; omega) (by omega) (by omega) (by omega) (by omega) (by simp; omega)
-        (by omega) (by simp; omega) (by simp) (by simp)
-    · rcases List.mem_append.mp hr' with h1 | h2
-      · exact ih₁ (by simp only [seqBits]; omega) (by simp only [seqWeight]; omega) r h1
-      · exact ih₂ (by simp only [seqBits]; omega) (by simp only [seqWeight]; omega) r h2
-  | @leftMul Γ Δ A B C d ih =>
-    intro M W hM hW r hr
-    have hΓlen : Γ.length ≤ ((Γ.map toTokens).map List.length).sum := by
-      have := sum_typeSize_eq Γ; omega
-    have hΔlen : Δ.length ≤ ((Δ.map toTokens).map List.length).sum := by
-      have := sum_typeSize_eq Δ; omega
-    have hAB_bits : tokBits (toTokens (.mul A B)) =
-        tokBits (toTokens A) + tokBits (toTokens B) + tokBits [0] := by
-      simp only [toTokens, tokBits_append]
-    have hAB_len : (toTokens (.mul A B)).length =
-        (toTokens A).length + (toTokens B).length + 1 := by
-      simp only [toTokens, List.length_append, List.length_singleton]
-    simp only [seqBits, seqWeight, List.map_append, List.sum_append, List.map_cons,
-      List.sum_cons] at hM hW
-    rcases List.mem_cons.mp hr with rfl | hr'
-    · exact row_encode_length_le (by omega)
-        (by simp only [List.map_append, List.sum_append, List.map_cons, List.sum_cons]; omega)
-        (by simp; omega) (by omega) (by omega) (by omega) (by omega) (by simp; omega)
-        (by omega) (by simp; omega) (by simp) (by simp)
-    · exact ih
-        (by
-          simp only [seqBits, List.map_append, List.sum_append, List.map_cons, List.sum_cons]
-          omega)
-        (by
-          simp only [seqWeight, List.map_append, List.sum_append, List.map_cons, List.sum_cons]
-          omega)
-        r hr'
-  | @leftOver Φ Γ Δ A B C d₁ d₂ ih₁ ih₂ =>
-    intro M W hM hW r hr
-    have hΓlen : Γ.length ≤ ((Γ.map toTokens).map List.length).sum := by
-      have := sum_typeSize_eq Γ; omega
-    have hΦlen : Φ.length ≤ ((Φ.map toTokens).map List.length).sum := by
-      have := sum_typeSize_eq Φ; omega
-    have hΔlen : Δ.length ≤ ((Δ.map toTokens).map List.length).sum := by
-      have := sum_typeSize_eq Δ; omega
-    have hAB_bits : tokBits (toTokens (.over B A)) =
-        tokBits (toTokens B) + tokBits (toTokens A) + tokBits [1] := by
-      simp only [toTokens, tokBits_append]
-    have hAB_len : (toTokens (.over B A)).length =
-        (toTokens B).length + (toTokens A).length + 1 := by
-      simp only [toTokens, List.length_append, List.length_singleton]
-    simp only [seqBits, seqWeight, List.map_append, List.sum_append, List.map_cons,
-      List.sum_cons] at hM hW
-    rcases List.mem_cons.mp hr with rfl | hr'
-    · exact row_encode_length_le (by omega)
-        (by simp only [List.map_append, List.sum_append, List.map_cons, List.sum_cons]; omega)
-        (by simp; omega) (by omega) (by omega) (by omega) (by omega) (by simp; omega)
-        (by omega) (by simp; omega) (by omega) (by simp; omega)
-    · rcases List.mem_append.mp hr' with h1 | h2
-      · exact ih₁ (by simp only [seqBits]; omega) (by simp only [seqWeight]; omega) r h1
-      · exact ih₂
-          (by
-            simp only [seqBits, List.map_append, List.sum_append, List.map_cons, List.sum_cons]
-            omega)
-          (by
-            simp only [seqWeight, List.map_append, List.sum_append, List.map_cons, List.sum_cons]
-            omega)
-          r h2
-  | @leftUnder Φ Γ Δ A B C d₁ d₂ ih₁ ih₂ =>
-    intro M W hM hW r hr
-    have hΓlen : Γ.length ≤ ((Γ.map toTokens).map List.length).sum := by
-      have := sum_typeSize_eq Γ; omega
-    have hΦlen : Φ.length ≤ ((Φ.map toTokens).map List.length).sum := by
-      have := sum_typeSize_eq Φ; omega
-    have hΔlen : Δ.length ≤ ((Δ.map toTokens).map List.length).sum := by
-      have := sum_typeSize_eq Δ; omega
-    have hAB_bits : tokBits (toTokens (.under A B)) =
-        tokBits (toTokens A) + tokBits (toTokens B) + tokBits [2] := by
-      simp only [toTokens, tokBits_append]
-    have hAB_len : (toTokens (.under A B)).length =
-        (toTokens A).length + (toTokens B).length + 1 := by
-      simp only [toTokens, List.length_append, List.length_singleton]
-    simp only [seqBits, seqWeight, List.map_append, List.sum_append, List.map_cons,
-      List.sum_cons] at hM hW
-    rcases List.mem_cons.mp hr with rfl | hr'
-    · exact row_encode_length_le (by omega)
-        (by simp only [List.map_append, List.sum_append, List.map_cons, List.sum_cons]; omega)
-        (by simp; omega) (by omega) (by omega) (by omega) (by omega) (by simp; omega)
-        (by omega) (by simp; omega) (by omega) (by simp; omega)
-    · rcases List.mem_append.mp hr' with h1 | h2
-      · exact ih₁ (by simp only [seqBits]; omega) (by simp only [seqWeight]; omega) r h1
-      · exact ih₂
-          (by
-            simp only [seqBits, List.map_append, List.sum_append, List.map_cons, List.sum_cons]
-            omega)
-          (by
-            simp only [seqWeight, List.map_append, List.sum_append, List.map_cons, List.sum_cons]
-            omega)
-          r h2
-
-private theorem decoded_instance_bounds {x : List Bool}
-    {i : LambekCalculusDerivabilityInstance} (hx : bitDecode x = some i) :
-    seqBits i.1 i.2 ≤ 3 * x.length ∧ seqWeight i.1 i.2 ≤ x.length := by
-  obtain ⟨p₁, p₂, rfl, hp₁, hp₂⟩ := decoded_pair_parts hx
-  have h1 := FlowShopScheduling.Verification.decoded_rows_encode_length_le hp₁
-  rw [bitEncode_ctx_length] at h1
-  have h2 := decoded_list_nat_encode_length_le hp₂
-  have h3 := sum_le_of_decode List.length (fun _ _ h => decoded_list_length_le h) hp₁
-  have h4 := decoded_list_length_le hp₂
-  simp only [seqBits, seqWeight, tokBits, List.length_append, length_delimit]
-  omega
+    ∀ r ∈ d.rows, (bitEncode r).length ≤ 6 * seqCost Γ A + 14 := by
+  induction d <;> intro r hr
+  all_goals
+    rw [CFProof.rows, List.mem_cons] at hr
+    rcases hr with hr | hr
+    · have htag : (bitEncode r.2.1).length ≤ 3 := by
+        simp only [hr, BinaryNatEncoding.length_bitEncode]
+        decide
+      subst r
+      simp only [seqCost, toTokens, List.map_cons, List.map_nil, List.map_append,
+        length_bitEncode_prod, PolyRaw.encode_append, List.length_append, length_bitEncode_cons,
+        PolyRaw.encode_nil, List.length_nil] at htag ⊢
+      omega
+  case ax => simp at hr
+  all_goals
+    simp only [seqCost, toTokens, List.map_cons, List.map_append, List.map_nil,
+      PolyRaw.encode_append, List.length_append, length_bitEncode_cons, PolyRaw.encode_nil,
+      List.length_nil] at *
+  case rightOver ih | rightUnder ih | leftMul ih => exact (ih r hr).trans (by omega)
+  case rightMul ih₁ ih₂ | leftOver ih₁ ih₂ | leftUnder ih₁ ih₂ =>
+    rcases List.mem_append.mp hr with h | h
+    · exact (ih₁ r h).trans (by omega)
+    · exact (ih₂ r h).trans (by omega)
 
 /-! ### Checking the proof table on decoded inputs -/
 
-section Checks
-
-variable {X : Type} [BitstringEncoding X]
-
-private theorem checkTokEq {u v : X → Tok} (hu : Reads u) (hv : Reads v) :
-    Checks fun x => u x = v x := by
-  simpa only [List.forall₂_eq_eq_eq] using! BusRouting.Reads.zip hu hv (p := fun _ a b => a = b)
-    (Checks.eq Reads.self.snd.fst Reads.self.snd.snd)
-
-private theorem checkCtxEq {u v : X → List Tok} (hu : Reads u) (hv : Reads v) :
-    Checks fun x => u x = v x := by
-  simpa only [List.forall₂_eq_eq_eq] using! BusRouting.Reads.zip hu hv (p := fun _ a b => a = b)
-    (checkTokEq Reads.self.snd.fst Reads.self.snd.snd)
-
-private theorem checkHasSeq {P : X → Certificate} {s : X → Seq} (hP : Reads P) (hs : Reads s) :
-    Checks fun x => hasSeq (P x) (s x) = true := by
-  simp only [hasSeq, List.any_eq_true, decide_eq_true_eq, Prod.ext_iff]
-  apply Checks.any hP
-  exact (checkCtxEq Reads.self.snd.fst.fst hs.fst.lift).and
-    (checkTokEq Reads.self.snd.fst.snd hs.snd.lift)
-
-private theorem checkValidRow {P : X → Certificate} {r : X → Row} (hP : Reads P) (hr : Reads r) :
-    Checks fun x => validRow (P x) (r x) = true := by
-  have append {α : Type} [BitstringEncoding α] {u v : X → List α}
-      (hu : Reads u) (hv : Reads v) : Reads fun x => u x ++ v x := by
-    obtain ⟨_, hU, eU⟩ := hu
-    obtain ⟨_, hV, eV⟩ := hv
-    exact ⟨_, polyAppend hU hV, fun h => MultipleDepotVehicleScheduling.decodeAppend (eU h) (eV h)⟩
-  have g := hr.fst.fst
-  have c := hr.fst.snd
-  have k := hr.snd.fst
-  have a := hr.snd.snd.fst
-  have b := hr.snd.snd.snd.fst
-  have p1 := hr.snd.snd.snd.snd.fst
-  have p2 := hr.snd.snd.snd.snd.snd.fst
-  have p3 := hr.snd.snd.snd.snd.snd.snd
-  have prim : Checks fun x => isPrimTok (r x).2.2.1 = true := by
-    simp only [isPrimTok, Bool.and_eq_true, List.all_eq_true, Bool.not_eq_true',
-      decide_eq_false_iff_not, decide_eq_true_eq]
-    apply Checks.and (Checks.lengthEq a (Reads.const 1))
-    apply Checks.all a
-    exact (Checks.lt Reads.self.snd (Reads.const 3)).not
-  have nonempty := (checkCtxEq g (Reads.const [])).not
-  have prod := BusRouting.Reads.snoc (append a b) (Reads.const 0)
-  have over := BusRouting.Reads.snoc (append b a) (Reads.const 1)
-  have under := BusRouting.Reads.snoc (append a b) (Reads.const 2)
-  have tag := fun n => Checks.eq k (Reads.const n)
-  have singleton := MultipleDepotVehicleScheduling.Calc.single a
-  have ax := (((tag 0).and prim).and (checkCtxEq g singleton)).and (checkTokEq c a)
-  have rightOver := (((tag 1).and nonempty).and (checkTokEq c over)).and
-    (checkHasSeq hP (Reads.pair (BusRouting.Reads.snoc g a) b))
-  have rightUnder := (((tag 2).and nonempty).and (checkTokEq c under)).and
-    (checkHasSeq hP (Reads.pair (BusRouting.Reads.cons a g) b))
-  have rightMul := ((((tag 3).and (checkCtxEq g (append p1 p2))).and (checkTokEq c prod)).and
-    (checkHasSeq hP (p1.pair a))).and (checkHasSeq hP (p2.pair b))
-  have ab := BusRouting.Reads.cons a (MultipleDepotVehicleScheduling.Calc.single b)
-  have leftMul := ((tag 4).and (checkCtxEq g (append (BusRouting.Reads.snoc p1 prod) p2))).and
-    (checkHasSeq hP ((append (append p1 ab) p2).pair c))
-  have premises := (checkHasSeq hP (p2.pair a)).and
-    (checkHasSeq hP ((append (BusRouting.Reads.snoc p1 b) p3).pair c))
-  have leftOver := ((tag 5).and (checkCtxEq g
-    (append (append (BusRouting.Reads.snoc p1 over) p2) p3))).and premises
-  have leftUnder := ((tag 6).and (checkCtxEq g
-    (append (BusRouting.Reads.snoc (append p1 p2) under) p3))).and premises
-  simp only [validRow, Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true',
-    decide_eq_false_iff_not, decide_eq_true_eq, and_assoc]
-  have introRules := ((ax.or rightOver).or rightUnder).or rightMul
-  simpa only [and_assoc] using ((introRules.or leftMul).or leftOver).or leftUnder
-
-end Checks
-
-private theorem checkPoly : Checks fun z : Seq × Certificate => check z.1 z.2 = true := by
-  simp only [check, Bool.and_eq_true, List.all_eq_true]
-  apply Checks.and
-  · apply Checks.all Reads.self.snd
-    exact checkValidRow Reads.self.fst.snd Reads.self.snd
-  exact checkHasSeq Reads.self.snd Reads.self.fst
+private theorem checkPoly : PolyRaw fun z : Seq × Certificate => check z.1 z.2 := by
+  unfold check validRow isPrimTok hasSeq
+  fun_prop
 
 /-- **LAMBEK CALCULUS DERIVABILITY belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
@@ -1200,10 +872,18 @@ public theorem lambekCalculusDerivability_mem_NP :
     polyDecodable_prod hseq (polyDecodable_prod polyDecodable_nat
       (polyDecodable_prod htok (polyDecodable_prod htok
         (polyDecodable_prod hctx (polyDecodable_prod hctx hctx)))))
-  have hcert : PolyDecodable Certificate := polyDecodable_list hrow
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ LambekCalculusDerivabilityFeasible i)
-    (check := fun i P => check i P = true) hseq hcert (Polynomial.C 200 * (Polynomial.X + 1) ^ 2)
-    (fun x => ?_) checkPoly (fun _ _ h => check_sound h) (fun x i hx hg => ?_)
+  have ctok : PolyCanonical Tok := polyCanonical_list polyCanonical_nat
+  have cctx : PolyCanonical (List Tok) := polyCanonical_list ctok
+  have cseq : PolyCanonical Seq := polyCanonical_prod cctx ctok
+  have crow : PolyCanonical Row :=
+    polyCanonical_prod cseq (polyCanonical_prod polyCanonical_nat
+      (polyCanonical_prod ctok (polyCanonical_prod ctok
+        (polyCanonical_prod cctx (polyCanonical_prod cctx cctx)))))
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ LambekCalculusDerivabilityFeasible i)
+    cseq hseq (polyCanonical_list crow) (polyDecodable_list hrow) (fun x => ?_) checkPoly
+    (fun _ _ h => check_sound h)
+    (Polynomial.C 2 * Polynomial.X * (Polynomial.C 24 * Polynomial.X + Polynomial.C 29))
+    (fun i hg => ?_)
   · cases hx : bitDecode (α := LambekCalculusDerivabilityInstance) x <;>
       simp [lambekCalculusDerivabilityDec, hx]
   · obtain ⟨-, Γ, A, hΓ, hA, hd⟩ := hg
@@ -1213,14 +893,11 @@ public theorem lambekCalculusDerivability_mem_NP :
     subst hi
     obtain ⟨d⟩ := derivable_to_cf hd
     refine ⟨d.rows, check_complete d, ?_⟩
-    obtain ⟨hM, hW⟩ := decoded_instance_bounds hx
-    have hlen : d.rows.length ≤ x.length := by
-      rw [rows_length_eq_size]
-      exact (cf_size_le_weight d).trans hW
-    have hrows := length_bitEncode_list_le (rows_encode_length_le d hM hW)
-    refine hrows.trans ((Nat.mul_le_mul_right _ hlen).trans ?_)
-    simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
-      Polynomial.eval_X, Polynomial.eval_one]
-    nlinarith
+    have hcost : seqCost Γ A ≤ 2 * (bitEncode (Γ.map toTokens, toTokens A)).length := by
+      simp only [length_bitEncode_prod, seqCost]
+      omega
+    have hrows := length_bitEncode_list_le (rows_encode_length_le d)
+    simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_add, Polynomial.eval_X]
+    exact hrows.trans (Nat.mul_le_mul ((rows_length_le d).trans hcost) (by omega))
 
 end MetaMathlibExt.Complexity.NPComplete.LambekCalculusDerivability
