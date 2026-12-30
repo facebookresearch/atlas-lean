@@ -17,6 +17,8 @@
 - [The constants of Javanpeykar's Theorem 1.1.1](constants-of-theorem-1-1-1.md)
 - [Factorization over the minimal regular model](factorization-over-the-minimal-regular-model.md)
 - [Section pairing under one blow-up of an arithmetic surface](section-pairing-under-one-blow-up.md)
+- [Relative dualizing discrepancy at a closed point](relative-dualizing-discrepancy-at-a-closed-point.md)
+- [Exceptional intersection of a section at a closed point](exceptional-intersection-of-a-section-at-a-closed-point.md)
 - [Point height on a regular model of the same curve](point-height-on-a-regular-model.md)
 - [Finite intersections of a rational section with zero, one and infinity](three-horizontal-sections.md)
 - [Finite contribution on the resolved Belyi model](finite-contribution-on-the-belyi-model.md)

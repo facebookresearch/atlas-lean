@@ -24,10 +24,13 @@ $$
 ## Proof depends on
 
 - [Invariance of the Arakelov pairing under linear equivalence](../../../arithmetic-geometry/arakelov-surfaces-and-bogomolov/arakelov-surfaces-and-pairing/invariance-of-arakelov-pairing-under-linear-equivalence.md)
+- [Relative dualizing discrepancy at a closed point](relative-dualizing-discrepancy-at-a-closed-point.md)
+- [Exceptional intersection of a section at a closed point](exceptional-intersection-of-a-section-at-a-closed-point.md)
+- The Arakelov metric on the canonical bundle of a compact Riemann surface is preserved by biholomorphisms, by invariance of the normalized Green function.
 
 ## Expansion
 
-Adjunction for the exceptional divisor, compatibility of the dualizing metrics on the common generic fibre, the projection formula for a section and nonnegativity of its intersection with an effective vertical divisor.
+Check the normalization of the section pairing against the source. The rational dualizing identification has divisor $E$, so it gives the line bundle isomorphism sending the canonical section of $\mathcal O(E)$ to that identification in the quotient of the two dualizing bundles. Over each complex embedding the blow-up identifies the two curves. The identification preserves the canonical metrics, and the exceptional section has norm one, giving an isometry. Apply the section formula to $\omega_{\mathcal U/S}$: the increase is zero or the logarithm of the norm of the prime below the centre.
 
 ## Sources
 
