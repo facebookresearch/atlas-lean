@@ -1065,6 +1065,19 @@ private lemma card_filter_product_right {α β : Type*} (A : Finset α) (B : Fin
   refine sum_congr rfl fun y _ => ?_
   rw [card_filter]
 
+-- Count one column of the shifted hyperbola, also used with the coordinates exchanged.
+private lemma lattice_column_card {a b Y : ℝ} (ha : 0 < a) (hb : 0 < b) (hb1 : b ≤ 1)
+    (hY : 0 ≤ Y) (m : ℕ) :
+    ((range (⌊Y / a⌋₊ + 1)).filter fun k : ℕ => ((m : ℝ) + a) * ((k : ℝ) + b) ≤ Y).card =
+      ⌊Y / ((m : ℝ) + a) - b + 1⌋₊ := by
+  have hma : 0 < (m : ℝ) + a := by positivity
+  have hfl : ⌊Y / ((m : ℝ) + a) - b + 1⌋₊ ≤ ⌊Y / a⌋₊ + 1 := by
+    rw [← Nat.floor_add_one (by positivity : 0 ≤ Y / a)]
+    exact Nat.floor_mono (add_le_add_left ((sub_le_self _ hb.le).trans
+      (div_le_div_of_nonneg_left hY ha (le_add_of_nonneg_left (Nat.cast_nonneg m)))) _)
+  simp_rw [← le_div_iff₀' hma]
+  rw [filter_range_add_le hb1 (by positivity) hfl, card_range]
+
 -- The hyperbola identity.
 private lemma lattice_card_eq {a b Y : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) (hb : 0 < b) (hb1 : b ≤ 1)
     (hY : 1 ≤ Y) :
@@ -1100,110 +1113,41 @@ private lemma lattice_card_eq {a b Y : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) (hb : 0
   -- the floors
   set na := ⌊T - a + 1⌋₊ with hna
   set nb := ⌊T - b + 1⌋₊ with hnb
-  have hmem_a : ∀ m : ℕ, m < na ↔ (m : ℝ) + a ≤ T := by
-    intro m; rw [hna, Nat.lt_iff_add_one_le, Nat.le_floor_iff (by linarith)]; push_cast
-    constructor <;> intro h <;> linarith
-  have hmem_b : ∀ k : ℕ, k < nb ↔ (k : ℝ) + b ≤ T := by
-    intro k; rw [hnb, Nat.lt_iff_add_one_le, Nat.le_floor_iff (by linarith)]; push_cast
-    constructor <;> intro h <;> linarith
-  -- box membership facts
-  have hboxm : ∀ m k : ℕ, ((m : ℝ) + a) * ((k : ℝ) + b) ≤ Y → m < M := by
-    intro m k h
-    rw [hM, Nat.lt_succ_iff, Nat.le_floor_iff (by positivity), le_div_iff₀ hb]
-    have : (m : ℝ) * b ≤ ((m : ℝ) + a) * ((k : ℝ) + b) := by
-      have : (0:ℝ) ≤ k := Nat.cast_nonneg k
-      nlinarith
-    linarith
-  have hboxk : ∀ m k : ℕ, ((m : ℝ) + a) * ((k : ℝ) + b) ≤ Y → k < K := by
-    intro m k h
-    rw [hK, Nat.lt_succ_iff, Nat.le_floor_iff (by positivity), le_div_iff₀ ha]
-    have : (k : ℝ) * a ≤ ((m : ℝ) + a) * ((k : ℝ) + b) := by
-      have : (0:ℝ) ≤ m := Nat.cast_nonneg m
-      nlinarith
-    linarith
+  have hcut : ∀ {u v : ℝ}, 0 < u → 0 < v → u ≤ 1 → v ≤ 1 →
+      (range (⌊Y / v⌋₊ + 1)).filter (fun m : ℕ => (m : ℝ) + u ≤ T) = range ⌊T - u + 1⌋₊ := by
+    intro u v hu hv hu1 hv1
+    apply filter_range_add_le hu1 hT0.le
+    rw [← Nat.floor_add_one (by positivity : 0 ≤ Y / v)]
+    apply Nat.floor_mono
+    have hdiv : T ≤ Y / v := (le_div_iff₀ hv).mpr
+      ((mul_le_mul_of_nonneg_left (hv1.trans hT1) hT0.le).trans_eq hTT)
+    exact add_le_add_left ((sub_le_self _ hu.le).trans hdiv) _
+  have hcutA : (range M).filter (fun m : ℕ => (m : ℝ) + a ≤ T) = range na := hcut ha hb ha1 hb1
+  have hcutB : (range K).filter (fun k : ℕ => (k : ℝ) + b ≤ T) = range nb := hcut hb ha hb1 ha1
   have hinter : S1 ∩ S2 = range na ×ˢ range nb := by
+    rw [← hcutA, ← hcutB]
     ext ⟨m, k⟩
-    simp only [hS1, hS2, hS, mem_inter, mem_filter, mem_product, mem_range, hmem_a, hmem_b]
+    simp only [hS1, hS2, hS, mem_inter, mem_filter, mem_product]
     constructor
-    · rintro ⟨⟨_, h1⟩, ⟨_, h2⟩⟩; exact ⟨h1, h2⟩
-    · rintro ⟨h1, h2⟩
-      have hprod : ((m : ℝ) + a) * ((k : ℝ) + b) ≤ Y := by
-        rw [← hTT]; exact mul_le_mul h1 h2 (by positivity) hT0.le
-      exact ⟨⟨⟨⟨hboxm m k hprod, hboxk m k hprod⟩, hprod⟩, h1⟩,
-        ⟨⟨⟨hboxm m k hprod, hboxk m k hprod⟩, hprod⟩, h2⟩⟩
+    · rintro ⟨⟨⟨⟨hm, hk⟩, _⟩, h1⟩, ⟨_, h2⟩⟩; exact ⟨⟨hm, h1⟩, hk, h2⟩
+    · rintro ⟨⟨hm, h1⟩, hk, h2⟩
+      have hprod := (mul_le_mul h1 h2 (by positivity) hT0.le).trans_eq hTT
+      exact ⟨⟨⟨⟨hm, hk⟩, hprod⟩, h1⟩, ⟨⟨⟨hm, hk⟩, hprod⟩, h2⟩⟩
   -- the two halves
   have hS1card : (S1.card : ℝ) = ∑ m ∈ range na, (⌊Y / ((m : ℝ) + a) - b + 1⌋₊ : ℝ) := by
-    have e : S1 = (((range M).filter (fun m : ℕ => (m : ℝ) + a ≤ T)) ×ˢ (range K)).filter
-        (fun p : ℕ × ℕ => ((p.1 : ℝ) + a) * ((p.2 : ℝ) + b) ≤ Y) := by
-      ext ⟨m, k⟩; simp only [hS1, hS, mem_filter, mem_product]; tauto
-    have e2 : (range M).filter (fun m : ℕ => (m : ℝ) + a ≤ T) = range na := by
-      ext m; simp only [mem_filter, mem_range, hmem_a]
-      constructor
-      · rintro ⟨_, h⟩; exact h
-      · intro h
-        refine ⟨?_, h⟩
-        have : ((m : ℝ) + a) * (0 + b) ≤ Y := by
-          have : ((m : ℝ) + a) * b ≤ T * T := by
-            have hb' : b ≤ T := by linarith
-            exact mul_le_mul h hb' hb.le hT0.le
-          linarith
-        exact hboxm m 0 (by simpa using this)
-    rw [e, e2, card_filter_product (range na) (range K)
-      (fun (m k : ℕ) => ((m : ℝ) + a) * ((k : ℝ) + b) ≤ Y)]
+    rw [hS1, hS, filter_comm, filter_product_left (fun m : ℕ => (m : ℝ) + a ≤ T), hcutA,
+      card_filter_product (range na) (range K)
+        (fun m k : ℕ => ((m : ℝ) + a) * ((k : ℝ) + b) ≤ Y)]
     push_cast
-    refine sum_congr rfl fun m hm => ?_
-    have hma : 0 < (m : ℝ) + a := by positivity
-    have hZ : 0 ≤ Y / ((m : ℝ) + a) := by positivity
-    have hfl : ⌊Y / ((m : ℝ) + a) - b + 1⌋₊ ≤ K := by
-      rw [hK]
-      have : Y / ((m : ℝ) + a) - b + 1 ≤ Y / a + 1 := by
-        have : Y / ((m : ℝ) + a) ≤ Y / a :=
-          div_le_div_of_nonneg_left hY0.le ha (by linarith [(Nat.cast_nonneg m : (0:ℝ) ≤ m)])
-        linarith
-      calc ⌊Y / ((m : ℝ) + a) - b + 1⌋₊ ≤ ⌊Y / a + 1⌋₊ := Nat.floor_mono this
-        _ = ⌊Y / a⌋₊ + 1 := Nat.floor_add_one (by positivity)
-    have := filter_range_add_le hb1 hZ hfl
-    have e3 : (range K).filter (fun k : ℕ => ((m : ℝ) + a) * ((k : ℝ) + b) ≤ Y) =
-        (range K).filter (fun k : ℕ => (k : ℝ) + b ≤ Y / ((m : ℝ) + a)) := by
-      ext k; simp only [mem_filter]
-      rw [le_div_iff₀ hma, mul_comm]
-    rw [e3, this, card_range]
+    exact sum_congr rfl fun m _ => congrArg Nat.cast (lattice_column_card ha hb hb1 hY0.le m)
   have hS2card : (S2.card : ℝ) = ∑ k ∈ range nb, (⌊Y / ((k : ℝ) + b) - a + 1⌋₊ : ℝ) := by
-    have e : S2 = ((range M) ×ˢ ((range K).filter (fun k : ℕ => (k : ℝ) + b ≤ T))).filter
-        (fun p : ℕ × ℕ => ((p.1 : ℝ) + a) * ((p.2 : ℝ) + b) ≤ Y) := by
-      ext ⟨m, k⟩; simp only [hS2, hS, mem_filter, mem_product]; tauto
-    have e2 : (range K).filter (fun k : ℕ => (k : ℝ) + b ≤ T) = range nb := by
-      ext k; simp only [mem_filter, mem_range, hmem_b]
-      constructor
-      · rintro ⟨_, h⟩; exact h
-      · intro h
-        refine ⟨?_, h⟩
-        have : (0 + a) * ((k : ℝ) + b) ≤ Y := by
-          have : a * ((k : ℝ) + b) ≤ T * T := by
-            have ha' : a ≤ T := by linarith
-            exact mul_le_mul ha' h (by positivity) hT0.le
-          linarith
-        exact hboxk 0 k (by simpa using this)
-    rw [e, e2, card_filter_product_right (range M) (range nb)
-      (fun (m k : ℕ) => ((m : ℝ) + a) * ((k : ℝ) + b) ≤ Y)]
+    rw [hS2, hS, filter_comm, filter_product_right (fun k : ℕ => (k : ℝ) + b ≤ T), hcutB,
+      card_filter_product_right (range M) (range nb)
+        (fun m k : ℕ => ((m : ℝ) + a) * ((k : ℝ) + b) ≤ Y)]
     push_cast
-    refine sum_congr rfl fun k hk => ?_
-    have hkb : 0 < (k : ℝ) + b := by positivity
-    have hZ : 0 ≤ Y / ((k : ℝ) + b) := by positivity
-    have hfl : ⌊Y / ((k : ℝ) + b) - a + 1⌋₊ ≤ M := by
-      rw [hM]
-      have : Y / ((k : ℝ) + b) - a + 1 ≤ Y / b + 1 := by
-        have : Y / ((k : ℝ) + b) ≤ Y / b :=
-          div_le_div_of_nonneg_left hY0.le hb (by linarith [(Nat.cast_nonneg k : (0:ℝ) ≤ k)])
-        linarith
-      calc ⌊Y / ((k : ℝ) + b) - a + 1⌋₊ ≤ ⌊Y / b + 1⌋₊ := Nat.floor_mono this
-        _ = ⌊Y / b⌋₊ + 1 := Nat.floor_add_one (by positivity)
-    have := filter_range_add_le ha1 hZ hfl
-    have e3 : (range M).filter (fun m : ℕ => ((m : ℝ) + a) * ((k : ℝ) + b) ≤ Y) =
-        (range M).filter (fun m : ℕ => (m : ℝ) + a ≤ Y / ((k : ℝ) + b)) := by
-      ext m; simp only [mem_filter]
-      rw [le_div_iff₀ hkb]
-    rw [e3, this, card_range]
+    refine sum_congr rfl fun k _ => ?_
+    simp_rw [mul_comm _ ((k : ℝ) + b)]
+    exact congrArg Nat.cast (lattice_column_card hb ha ha1 hY0.le k)
   have hcard := card_union_add_card_inter S1 S2
   rw [hunion, hinter, card_product, card_range, card_range] at hcard
   have hcardR : (S.card : ℝ) = S1.card + S2.card - (na : ℝ) * nb := by
@@ -1214,6 +1158,19 @@ private lemma lattice_card_eq {a b Y : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) (hb : 0
 private lemma floor_add_one_eq {w : ℝ} (hw : 0 ≤ w + 1) :
     (⌊w + 1⌋₊ : ℝ) = w + 1 / 2 - (Int.fract w - 1 / 2) := by
   rw [natFloor_eq_sub_fract hw, Int.fract_add_one]; ring
+
+private lemma sum_lattice_floors {a b Y : ℝ} (ha : 0 < a) (hb1 : b ≤ 1) (hY : 0 ≤ Y) (n : ℕ) :
+    ∑ m ∈ range n, (⌊Y / ((m : ℝ) + a) - b + 1⌋₊ : ℝ) =
+      Y * (∑ m ∈ range n, 1 / ((m : ℝ) + a)) + (1 / 2 - b) * n -
+        ∑ m ∈ range n, (Int.fract (Y / ((m : ℝ) + a) - b) - 1 / 2) := by
+  have hconst : (1 / 2 - b) * n = ∑ _m ∈ range n, (1 / 2 - b) := by
+    rw [sum_const, card_range, nsmul_eq_mul, mul_comm]
+  rw [mul_sum, hconst, ← sum_add_distrib, ← sum_sub_distrib]
+  refine sum_congr rfl fun m _ => ?_
+  have hw : 0 ≤ Y / ((m : ℝ) + a) - b + 1 := by
+    have : 0 ≤ Y / ((m : ℝ) + a) := by positivity
+    linarith
+  rw [floor_add_one_eq hw]; ring
 
 private lemma abs_seven_le (x1 x2 x3 x4 x5 x6 x7 : ℝ) :
     |x1 + x2 + x3 + x4 - x5 - x6 - x7| ≤ |x1| + |x2| + |x3| + |x4| + |x5| + |x6| + |x7| := by
@@ -1248,95 +1205,59 @@ private lemma lattice_count_scaled {a b : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) (hb 
   set ψa := Int.fract (T - a) - 1 / 2 with hψa
   set ψb := Int.fract (T - b) - 1 / 2 with hψb
   have hsum1 : ∑ m ∈ range na, (⌊Y / ((m : ℝ) + a) - b + 1⌋₊ : ℝ) =
-      Y * Ha + (1 / 2 - b) * na - Ψ1 := by
-    have h : ∀ m ∈ range na, (⌊Y / ((m : ℝ) + a) - b + 1⌋₊ : ℝ) = Y * (1 / ((m : ℝ) + a)) +
-        (1 / 2 - b) - (Int.fract (Y / ((m : ℝ) + a) - b) - 1 / 2) := by
-      intro m _
-      have hw : 0 ≤ Y / ((m : ℝ) + a) - b + 1 := by
-        have : 0 ≤ Y / ((m : ℝ) + a) := by positivity
-        linarith
-      rw [floor_add_one_eq hw]; ring
-    rw [sum_congr rfl h, sum_sub_distrib, sum_add_distrib, sum_const, card_range, nsmul_eq_mul,
-      ← mul_sum, hHa, hΨ1]
-    ring
+      Y * Ha + (1 / 2 - b) * na - Ψ1 := sum_lattice_floors ha hb1 hY0.le na
   have hsum2 : ∑ k ∈ range nb, (⌊Y / ((k : ℝ) + b) - a + 1⌋₊ : ℝ) =
-      Y * Hb + (1 / 2 - a) * nb - Ψ2 := by
-    have h : ∀ k ∈ range nb, (⌊Y / ((k : ℝ) + b) - a + 1⌋₊ : ℝ) = Y * (1 / ((k : ℝ) + b)) +
-        (1 / 2 - a) - (Int.fract (Y / ((k : ℝ) + b) - a) - 1 / 2) := by
-      intro k _
-      have hw : 0 ≤ Y / ((k : ℝ) + b) - a + 1 := by
-        have : 0 ≤ Y / ((k : ℝ) + b) := by positivity
-        linarith
-      rw [floor_add_one_eq hw]; ring
-    rw [sum_congr rfl h, sum_sub_distrib, sum_add_distrib, sum_const, card_range, nsmul_eq_mul,
-      ← mul_sum, hHb, hΨ2]
-    ring
-  have hnaR : (na : ℝ) = T - a + 1 / 2 - ψa := by
-    rw [hna, show T - a + 1 = (T - a) + 1 by ring, floor_add_one_eq (by linarith)]
-  have hnbR : (nb : ℝ) = T - b + 1 / 2 - ψb := by
-    rw [hnb, show T - b + 1 = (T - b) + 1 by ring, floor_add_one_eq (by linarith)]
+      Y * Hb + (1 / 2 - a) * nb - Ψ2 := sum_lattice_floors hb ha1 hY0.le nb
+  have hnaR : (na : ℝ) = T - a + 1 / 2 - ψa := floor_add_one_eq (by linarith)
+  have hnbR : (nb : ℝ) = T - b + 1 / 2 - ψb := floor_add_one_eq (by linarith)
   set Ra := Ha - Real.log T - ca + ψa / T with hRa
   set Rb := Hb - Real.log T - cb + ψb / T with hRb
   have hRa' : |Ra| ≤ 5 / T ^ 2 := hca T hT1
   have hRb' : |Rb| ≤ 5 / T ^ 2 := hcb T hT1
   have hlogY : Real.log Y = 2 * Real.log T := by
     rw [← hTT, Real.log_mul hT0.ne' hT0.ne']; ring
-  have hYT : Y * (ψa / T) = T * ψa := by rw [← hTT]; field_simp
-  have hYT' : Y * (ψb / T) = T * ψb := by rw [← hTT]; field_simp
+  have hYT (ψ : ℝ) : Y * (ψ / T) = T * ψ := by rw [← hTT]; field_simp
   set A' := 1 / 2 - a - ψa with hA'
   set B' := 1 / 2 - b - ψb with hB'
   have hident : Y * Ha + (1 / 2 - b) * na - Ψ1 + (Y * Hb + (1 / 2 - a) * nb - Ψ2) -
       (na : ℝ) * nb - Y * Real.log Y - (ca + cb - 1) * Y =
       Y * Ra + Y * Rb + (1 / 2 - b) * A' + (1 / 2 - a) * B' - A' * B' - Ψ1 - Ψ2 := by
-    rw [hnaR, hnbR, hlogY, hRa, hRb, hA', hB', mul_add, mul_add, mul_sub, mul_sub, hYT, hYT']
+    rw [hnaR, hnbR, hlogY, hRa, hRb, hA', hB', mul_add, mul_add, mul_sub, mul_sub, hYT, hYT]
     rw [← hTT]
     ring
   rw [hsum1, hsum2, hident]
   -- bounds
-  have hψa1 : |A'| ≤ 1 := by
-    rw [hA', hψa, abs_le]
-    constructor <;> linarith [Int.fract_nonneg (T - a), Int.fract_lt_one (T - a)]
-  have hψb1 : |B'| ≤ 1 := by
-    rw [hB', hψb, abs_le]
-    constructor <;> linarith [Int.fract_nonneg (T - b), Int.fract_lt_one (T - b)]
-  have hYR : |Y * Ra| ≤ 5 := by
+  have hshift {u : ℝ} (hu : 0 < u) (hu1 : u ≤ 1) :
+      |1 / 2 - u - (Int.fract (T - u) - 1 / 2)| ≤ 1 := by
+    rw [abs_le]
+    constructor <;> linarith only [hu, hu1, Int.fract_nonneg (T - u), Int.fract_lt_one (T - u)]
+  have hψa1 : |A'| ≤ 1 := hshift ha ha1
+  have hψb1 : |B'| ≤ 1 := hshift hb hb1
+  have hYR {R : ℝ} (hR : |R| ≤ 5 / T ^ 2) : |Y * R| ≤ 5 := by
     rw [abs_mul, abs_of_pos hY0]
-    calc Y * |Ra| ≤ Y * (5 / T ^ 2) := mul_le_mul_of_nonneg_left hRa' hY0.le
+    calc Y * |R| ≤ Y * (5 / T ^ 2) := mul_le_mul_of_nonneg_left hR hY0.le
       _ = 5 := by rw [← hTT]; field_simp
-  have hYR' : |Y * Rb| ≤ 5 := by
-    rw [abs_mul, abs_of_pos hY0]
-    calc Y * |Rb| ≤ Y * (5 / T ^ 2) := mul_le_mul_of_nonneg_left hRb' hY0.le
-      _ = 5 := by rw [← hTT]; field_simp
-  have hnaT : (na : ℝ) ≤ 2 * √Y := by
-    rw [hna, ← hT]
-    have := Nat.floor_le (by linarith : (0:ℝ) ≤ T - a + 1)
-    linarith
-  have hnbT : (nb : ℝ) ≤ 2 * √Y := by
-    rw [hnb, ← hT]
-    have := Nat.floor_le (by linarith : (0:ℝ) ≤ T - b + 1)
-    linarith
+  have hcut {u : ℝ} (hu : 0 < u) (hu1 : u ≤ 1) : (⌊T - u + 1⌋₊ : ℝ) ≤ 2 * T := by
+    exact (Nat.floor_le (by linarith)).trans (by linarith)
+  have hnaT : (na : ℝ) ≤ 2 * √Y := hcut ha ha1
+  have hnbT : (nb : ℝ) ≤ 2 * √Y := hcut hb hb1
   have hΨ1b := abs_sum_hyperbola_sawtooth_le (b := b) ha ha1 hY hnaT
   have hΨ2b := abs_sum_hyperbola_sawtooth_le (b := a) hb hb1 hY hnbT
   rw [← hΨ1] at hΨ1b
   rw [← hΨ2] at hΨ2b
-  have h1 : |(1 / 2 - b) * A'| ≤ 1 / 2 := by
+  have hcross {u A : ℝ} (hu : 0 < u) (hu1 : u ≤ 1) (hA : |A| ≤ 1) :
+      |(1 / 2 - u) * A| ≤ 1 / 2 := by
     rw [abs_mul]
-    have : |1 / 2 - b| ≤ 1 / 2 := by
-      rw [abs_le]; constructor <;> linarith only [hb, hb1]
-    calc |1 / 2 - b| * |A'| ≤ 1 / 2 * 1 := mul_le_mul this hψa1 (abs_nonneg _) (by norm_num)
-      _ = 1 / 2 := by norm_num
-  have h2 : |(1 / 2 - a) * B'| ≤ 1 / 2 := by
-    rw [abs_mul]
-    have : |1 / 2 - a| ≤ 1 / 2 := by
-      rw [abs_le]; constructor <;> linarith only [ha, ha1]
-    calc |1 / 2 - a| * |B'| ≤ 1 / 2 * 1 := mul_le_mul this hψb1 (abs_nonneg _) (by norm_num)
-      _ = 1 / 2 := by norm_num
+    refine (mul_le_of_le_one_right (abs_nonneg _) hA).trans ?_
+    rw [abs_le]; constructor <;> linarith only [hu, hu1]
+  have h1 := hcross hb hb1 hψa1
+  have h2 := hcross ha ha1 hψb1
   have h3 : |A' * B'| ≤ 1 := by
     rw [abs_mul]
     calc |A'| * |B'| ≤ 1 * 1 := mul_le_mul hψa1 hψb1 (abs_nonneg _) (by norm_num)
       _ = 1 := by norm_num
   refine (abs_seven_le _ _ _ _ _ _ _).trans ?_
-  linarith only [hYR, hYR', h1, h2, h3, hΨ1b, hΨ2b]
+  linarith only [hYR hRa', hYR hRb', h1, h2, h3, hΨ1b, hΨ2b]
 
 end Hyperbola
 
@@ -1346,44 +1267,47 @@ end Hyperbola
 section Progression
 
 -- Swapping the divisor sum.
+private lemma sum_filter_divisors_eq (ξ a N : ℕ) (F : ℕ → ℕ → ℝ) :
+    ∑ n ∈ (Icc 1 N).filter (fun n => n % ξ = a), ∑ d ∈ n.divisors, F d (n / d) =
+      ∑ d ∈ Icc 1 N, ∑ m ∈ (Icc 1 (N / d)).filter (fun m => (d * m) % ξ = a), F d m := by
+  rw [sum_comm' (t' := Icc 1 N) (s' := fun d => ((Icc 1 N).filter (fun n => n % ξ = a)).filter
+    (fun n => d ∣ n))]
+  · refine sum_congr rfl fun d hd => ?_
+    have hd0 : 0 < d := (mem_Icc.mp hd).1
+    apply sum_nbij' (fun n => n / d) (fun m => d * m)
+    · intro n hn
+      simp only [mem_filter, mem_Icc] at hn ⊢
+      obtain ⟨⟨⟨hn1, hnN⟩, hr⟩, k, rfl⟩ := hn
+      rw [Nat.mul_div_cancel_left k hd0]
+      refine ⟨⟨Nat.pos_of_mul_pos_left hn1, ?_⟩, hr⟩
+      rw [Nat.le_div_iff_mul_le hd0, mul_comm]; exact hnN
+    · intro m hm
+      simp only [mem_filter, mem_Icc] at hm ⊢
+      obtain ⟨⟨hm1, hmN⟩, hr⟩ := hm
+      refine ⟨⟨⟨Nat.mul_pos hd0 hm1, ?_⟩, hr⟩, dvd_mul_right d m⟩
+      calc d * m ≤ d * (N / d) := Nat.mul_le_mul_left d hmN
+        _ ≤ N := Nat.mul_div_le N d
+    · intro n hn
+      simp only [mem_filter] at hn
+      exact Nat.mul_div_cancel' hn.2
+    · intro m _
+      exact Nat.mul_div_cancel_left m hd0
+    · intro n hn
+      rfl
+  · intro n d
+    simp only [mem_filter, mem_Icc, Nat.mem_divisors]
+    constructor
+    · rintro ⟨⟨⟨hn1, hnN⟩, hr⟩, hdn, -⟩
+      exact ⟨⟨⟨⟨hn1, hnN⟩, hr⟩, hdn⟩,
+        ⟨Nat.pos_of_dvd_of_pos hdn hn1, (Nat.le_of_dvd hn1 hdn).trans hnN⟩⟩
+    · rintro ⟨⟨⟨⟨hn1, hnN⟩, hr⟩, hdn⟩, -⟩
+      exact ⟨⟨⟨hn1, hnN⟩, hr⟩, hdn, by omega⟩
+
 private lemma sum_filter_card_divisors (q r N : ℕ) :
     ∑ n ∈ (Icc 1 N).filter (fun n => n % q = r), (n.divisors.card : ℝ) =
       ∑ d ∈ Icc 1 N, (((Icc 1 (N / d)).filter (fun e => (d * e) % q = r)).card : ℝ) := by
-  have h1 : ∀ n ∈ (Icc 1 N).filter (fun n => n % q = r), (n.divisors.card : ℝ) =
-      ∑ d ∈ Icc 1 N, if d ∣ n then (1 : ℝ) else 0 := by
-    intro n hn
-    obtain ⟨hn1, -⟩ := mem_filter.mp hn
-    obtain ⟨hn0, hnN⟩ := mem_Icc.mp hn1
-    rw [sum_ite, sum_const_zero, add_zero, sum_const, nsmul_eq_mul, mul_one]
-    congr 1
-    congr 1
-    ext d
-    simp only [Nat.mem_divisors, mem_filter, mem_Icc]
-    constructor
-    · rintro ⟨hd, -⟩
-      exact ⟨⟨Nat.pos_of_dvd_of_pos hd hn0, (Nat.le_of_dvd hn0 hd).trans hnN⟩, hd⟩
-    · rintro ⟨-, hd⟩; exact ⟨hd, by omega⟩
-  rw [sum_congr rfl h1, sum_comm]
-  refine sum_congr rfl fun d hd => ?_
-  have hd0 : 0 < d := (mem_Icc.mp hd).1
-  rw [← sum_filter, sum_const, nsmul_eq_mul, mul_one]
-  congr 1
-  symm
-  apply card_bij (fun e _ => d * e)
-  · intro e he
-    simp only [mem_filter, mem_Icc] at he ⊢
-    obtain ⟨⟨he1, heN⟩, hr⟩ := he
-    refine ⟨⟨⟨Nat.mul_pos hd0 he1, ?_⟩, hr⟩, dvd_mul_right d e⟩
-    calc d * e ≤ d * (N / d) := Nat.mul_le_mul_left d heN
-      _ ≤ N := Nat.mul_div_le N d
-  · intro e1 _ e2 _ h; exact Nat.eq_of_mul_eq_mul_left hd0 h
-  · intro n hn
-    simp only [mem_filter, mem_Icc] at hn
-    obtain ⟨⟨⟨hn1, hnN⟩, hr⟩, e, rfl⟩ := hn
-    refine ⟨e, ?_, rfl⟩
-    simp only [mem_filter, mem_Icc]
-    refine ⟨⟨Nat.pos_of_mul_pos_left hn1, ?_⟩, hr⟩
-    rw [Nat.le_div_iff_mul_le hd0, mul_comm]; exact hnN
+  simpa only [sum_const, nsmul_eq_mul, mul_one] using
+    sum_filter_divisors_eq q r N (fun _ _ => 1)
 
 -- Solving `d * e ≡ b` for `e`.
 private lemma exists_residue {q : ℕ} [NeZero q] {b α : ℕ} (hα : α.Coprime q) :
@@ -1406,16 +1330,8 @@ private lemma not_mod_eq_of_not_coprime {q b d : ℕ} (hb : b.Coprime q) (hd : �
     (e : ℕ) :
     (d * e) % q ≠ b % q := by
   intro h
-  apply hd
-  have h1 : Nat.gcd d q ∣ b := by
-    have : Nat.gcd d q ∣ (d * e) % q := by
-      rw [Nat.dvd_mod_iff (Nat.gcd_dvd_right d q)]
-      exact (Nat.gcd_dvd_left d q).trans (dvd_mul_right d e)
-    rw [h] at this
-    exact (Nat.dvd_mod_iff (Nat.gcd_dvd_right d q)).mp this
-  have h2 : Nat.gcd d q ∣ Nat.gcd b q := Nat.dvd_gcd h1 (Nat.gcd_dvd_right d q)
-  rw [hb] at h2
-  exact Nat.dvd_one.mp h2
+  have hcop : (d * e).Coprime q := (Nat.ModEq.gcd_eq h).trans hb
+  exact hd (Nat.coprime_mul_iff_left.mp hcop).1
 
 -- The positive representative of a residue.
 private def posRep (q β : ℕ) : ℕ := if β = 0 then q else β
@@ -1453,6 +1369,13 @@ private lemma sum_progression_eq {q β : ℕ} (hq : 1 ≤ q) (hβ : β < q) {Z :
     constructor
     · rintro (⟨h, -⟩ | ⟨-, h⟩) <;> [linarith; linarith]
     · intro h; left; exact ⟨by linarith, hqR.le⟩
+  have hreconstruct {e : ℕ} (he1 : 1 ≤ e) (hem : e % q = β) : p + q * ((e - p) / q) = e := by
+    have hpe : p ≤ e := by
+      rw [hp]; unfold posRep; split_ifs with h0
+      · exact Nat.le_of_dvd he1 (Nat.dvd_of_mod_eq_zero (h0 ▸ hem))
+      · rw [← hem]; exact Nat.mod_le e q
+    have hdvd := (Nat.modEq_iff_dvd' hpe).mp (hpm.trans hem.symm)
+    rw [Nat.mul_div_cancel' hdvd, Nat.add_sub_of_le hpe]
   symm
   apply sum_nbij' (fun j => p + q * j) (fun e => (e - p) / q)
   · intro j hj
@@ -1463,32 +1386,12 @@ private lemma sum_progression_eq {q β : ℕ} (hq : 1 ≤ q) (hβ : β < q) {Z :
   · intro e he
     simp only [mem_range, mem_filter, mem_Icc] at he ⊢
     obtain ⟨⟨he1, heZ⟩, hem⟩ := he
-    have hpe : p ≤ e := by
-      rw [hp]; unfold posRep; split_ifs with h0
-      · have : q ∣ e := Nat.dvd_of_mod_eq_zero (h0 ▸ hem)
-        exact Nat.le_of_dvd (by omega) this
-      · rw [← hem]; exact Nat.mod_le e q
-    have hdvd : q ∣ e - p := by
-      have : e % q = p % q := by rw [hem, hpm]
-      exact (Nat.modEq_iff_dvd' hpe).mp this.symm
-    rw [hkey]
-    have : p + q * ((e - p) / q) = e := by rw [Nat.mul_div_cancel' hdvd]; omega
-    rw [this]
+    rw [hkey, hreconstruct he1 hem]
     exact (Nat.le_floor_iff hZ).mp heZ
   · intro j _
     rw [Nat.add_sub_cancel_left, Nat.mul_div_cancel_left j (by omega)]
   · intro e he
-    simp only [mem_filter, mem_Icc] at he
-    obtain ⟨⟨he1, heZ⟩, hem⟩ := he
-    have hpe : p ≤ e := by
-      rw [hp]; unfold posRep; split_ifs with h0
-      · have : q ∣ e := Nat.dvd_of_mod_eq_zero (h0 ▸ hem)
-        exact Nat.le_of_dvd (by omega) this
-      · rw [← hem]; exact Nat.mod_le e q
-    have hdvd : q ∣ e - p := by
-      have : e % q = p % q := by rw [hem, hpm]
-      exact (Nat.modEq_iff_dvd' hpe).mp this.symm
-    rw [Nat.mul_div_cancel' hdvd]; omega
+    exact hreconstruct (mem_Icc.mp (mem_filter.mp he).1).1 (mem_filter.mp he).2
   · intro j _; rfl
 
 -- Column form of the lattice count.
@@ -1499,21 +1402,7 @@ private lemma lattice_card_eq_sum {a b Y : ℝ} (ha : 0 < a) (hb : 0 < b) (hb1 :
   rw [card_filter_product (range (⌊Y / b⌋₊ + 1)) (range (⌊Y / a⌋₊ + 1))
     (fun (m k : ℕ) => ((m : ℝ) + a) * ((k : ℝ) + b) ≤ Y)]
   push_cast
-  refine sum_congr rfl fun m _ => ?_
-  have hma : 0 < (m : ℝ) + a := by positivity
-  have hZ : 0 ≤ Y / ((m : ℝ) + a) := by positivity
-  have hfl : ⌊Y / ((m : ℝ) + a) - b + 1⌋₊ ≤ ⌊Y / a⌋₊ + 1 := by
-    have : Y / ((m : ℝ) + a) - b + 1 ≤ Y / a + 1 := by
-      have : Y / ((m : ℝ) + a) ≤ Y / a :=
-        div_le_div_of_nonneg_left hY ha (by linarith [(Nat.cast_nonneg m : (0:ℝ) ≤ m)])
-      linarith
-    calc ⌊Y / ((m : ℝ) + a) - b + 1⌋₊ ≤ ⌊Y / a + 1⌋₊ := Nat.floor_mono this
-      _ = ⌊Y / a⌋₊ + 1 := Nat.floor_add_one (by positivity)
-  have e3 : (range (⌊Y / a⌋₊ + 1)).filter (fun k : ℕ => ((m : ℝ) + a) * ((k : ℝ) + b) ≤ Y) =
-      (range (⌊Y / a⌋₊ + 1)).filter (fun k : ℕ => (k : ℝ) + b ≤ Y / ((m : ℝ) + a)) := by
-    ext k; simp only [mem_filter]
-    rw [le_div_iff₀ hma, mul_comm]
-  rw [e3, filter_range_add_le hb1 hZ hfl, card_range]
+  exact sum_congr rfl fun m _ => congrArg Nat.cast (lattice_column_card ha hb hb1 hY m)
 
 -- A floor that vanishes.
 private lemma natFloor_sub_add_one_eq_zero {Z b : ℝ} (h : Z < b) : ⌊Z - b + 1⌋₊ = 0 := by
@@ -1548,7 +1437,9 @@ private lemma residue_sum_eq {q : ℕ} (hq : 1 ≤ q) {pa pb : ℕ} (hpa : 1 ≤
   simp_rw [hterm]
   -- both ranges cover all nonzero terms
   set F : ℕ → ℝ := fun m => (⌊(y / q ^ 2) / ((m : ℝ) + pa / q) - pb / q + 1⌋₊ : ℝ) with hF
-  set R := ⌊(y - pa) / q + 1⌋₊ + (⌊(y / q ^ 2) / ((pb : ℝ) / q)⌋₊ + 1) with hR
+  have hzero_of_lt (m : ℕ) (hlt : y / q ^ 2 < pb / q * ((m : ℝ) + pa / q)) : F m = 0 := by
+    have hpos : 0 < (m : ℝ) + pa / q := by positivity
+    simp only [hF, natFloor_sub_add_one_eq_zero ((div_lt_iff₀ hpos).mpr hlt), Nat.cast_zero]
   have hzero1 : ∀ m, ⌊(y - pa) / q + 1⌋₊ ≤ m → F m = 0 := by
     intro m hm
     have hw : 0 ≤ (y - pa) / q + 1 := by
@@ -1560,10 +1451,7 @@ private lemma residue_sum_eq {q : ℕ} (hq : 1 ≤ q) {pa pb : ℕ} (hpa : 1 ≤
     have hm' : y < pa + q * m := by
       have : (y - pa) / q < m := by linarith
       rw [div_lt_iff₀ hqR] at this; linarith
-    change (⌊(y / q ^ 2) / ((m : ℝ) + pa / q) - pb / q + 1⌋₊ : ℝ) = 0
-    rw [natFloor_sub_add_one_eq_zero, Nat.cast_zero]
-    have hpos : 0 < (m : ℝ) + pa / q := by positivity
-    rw [div_lt_iff₀ hpos]
+    apply hzero_of_lt
     have e : pb / q * ((m : ℝ) + pa / q) = pb * (pa + q * m) / q ^ 2 := by field_simp; ring
     rw [e, div_lt_div_iff_of_pos_right (by positivity)]
     nlinarith
@@ -1573,27 +1461,15 @@ private lemma residue_sum_eq {q : ℕ} (hq : 1 ≤ q) {pa pb : ℕ} (hpa : 1 ≤
       have := Nat.lt_floor_add_one ((y / q ^ 2) / ((pb : ℝ) / q))
       have : ((⌊(y / q ^ 2) / ((pb : ℝ) / q)⌋₊ + 1 : ℕ) : ℝ) ≤ m := by exact_mod_cast hm
       push_cast at this; linarith
-    change (⌊(y / q ^ 2) / ((m : ℝ) + pa / q) - pb / q + 1⌋₊ : ℝ) = 0
-    rw [natFloor_sub_add_one_eq_zero, Nat.cast_zero]
-    have hpos : 0 < (m : ℝ) + pa / q := by positivity
-    rw [div_lt_iff₀ hpos]
+    apply hzero_of_lt
     rw [div_lt_iff₀ hb] at hlt
     nlinarith
-  have hs1 : ∑ m ∈ range ⌊(y - pa) / q + 1⌋₊, F m = ∑ m ∈ range R, F m := by
-    apply sum_subset (range_subset_range.mpr (by omega))
-    intro m hm hm'
-    simp only [mem_range, not_lt] at hm hm'
-    exact hzero1 m hm'
-  have hs2 : ∑ m ∈ range (⌊(y / q ^ 2) / ((pb : ℝ) / q)⌋₊ + 1), F m = ∑ m ∈ range R, F m := by
-    apply sum_subset (range_subset_range.mpr (by omega))
-    intro m hm hm'
-    simp only [mem_range, not_lt] at hm hm'
-    exact hzero2 m hm'
-  rw [hs1, hs2]
+  exact sum_congr_of_eq_on_inter
+    (fun m _ hm => hzero2 m (not_lt.mp (mt mem_range.mpr hm)))
+    (fun m _ hm => hzero1 m (not_lt.mp (mt mem_range.mpr hm))) (fun _ _ _ => rfl)
 
 private lemma coprime_mod_iff {q d : ℕ} : q.Coprime (d % q) ↔ q.Coprime d := by
-  unfold Nat.Coprime
-  rw [Nat.gcd_comm q (d % q), ← Nat.gcd_rec q d]
+  rw [Nat.coprime_comm, ZMod.coprime_mod_iff_coprime, Nat.coprime_comm]
 
 -- The divisor sum in a reduced class as a sum of lattice counts.
 private lemma divisor_sum_eq_lattice {q b : ℕ} (hq : 1 ≤ q) (hb : b.Coprime q) (β : ℕ → ℕ)
@@ -2122,42 +1998,6 @@ end Kernel
 private lemma bFreeKernel_zero (κ : ℕ → ℕ) : bFreeKernel κ 0 = 0 := by
   simp [bFreeKernel]
 
-private lemma sum_filter_divisors_eq (ξ a N : ℕ) (F : ℕ → ℕ → ℝ) :
-    ∑ n ∈ (Icc 1 N).filter (fun n => n % ξ = a), ∑ d ∈ n.divisors, F d (n / d) =
-      ∑ d ∈ Icc 1 N, ∑ m ∈ (Icc 1 (N / d)).filter (fun m => (d * m) % ξ = a), F d m := by
-  rw [sum_comm' (t' := Icc 1 N) (s' := fun d => ((Icc 1 N).filter (fun n => n % ξ = a)).filter
-    (fun n => d ∣ n))]
-  · refine sum_congr rfl fun d hd => ?_
-    have hd0 : 0 < d := (mem_Icc.mp hd).1
-    apply sum_nbij' (fun n => n / d) (fun m => d * m)
-    · intro n hn
-      simp only [mem_filter, mem_Icc] at hn ⊢
-      obtain ⟨⟨⟨hn1, hnN⟩, hr⟩, k, rfl⟩ := hn
-      rw [Nat.mul_div_cancel_left k hd0]
-      refine ⟨⟨Nat.pos_of_mul_pos_left hn1, ?_⟩, hr⟩
-      rw [Nat.le_div_iff_mul_le hd0, mul_comm]; exact hnN
-    · intro m hm
-      simp only [mem_filter, mem_Icc] at hm ⊢
-      obtain ⟨⟨hm1, hmN⟩, hr⟩ := hm
-      refine ⟨⟨⟨Nat.mul_pos hd0 hm1, ?_⟩, hr⟩, dvd_mul_right d m⟩
-      calc d * m ≤ d * (N / d) := Nat.mul_le_mul_left d hmN
-        _ ≤ N := Nat.mul_div_le N d
-    · intro n hn
-      simp only [mem_filter] at hn
-      exact Nat.mul_div_cancel' hn.2
-    · intro m _
-      exact Nat.mul_div_cancel_left m hd0
-    · intro n hn
-      rfl
-  · intro n d
-    simp only [mem_filter, mem_Icc, Nat.mem_divisors]
-    constructor
-    · rintro ⟨⟨⟨hn1, hnN⟩, hr⟩, hdn, -⟩
-      exact ⟨⟨⟨⟨hn1, hnN⟩, hr⟩, hdn⟩,
-        ⟨Nat.pos_of_dvd_of_pos hdn hn1, (Nat.le_of_dvd hn1 hdn).trans hnN⟩⟩
-    · rintro ⟨⟨⟨⟨hn1, hnN⟩, hr⟩, hdn⟩, -⟩
-      exact ⟨⟨⟨hn1, hnN⟩, hr⟩, hdn, by omega⟩
-
 -- Tail of a dominated series.
 private lemma abs_tsum_sub_sum_le {f w : ℕ → ℝ} (hw : Summable w) (hw0 : ∀ d, 0 ≤ w d)
     (hfs : Summable f) (hf0 : f 0 = 0) (N : ℕ) {C : ℝ} (hC : 0 ≤ C)
@@ -2182,6 +2022,16 @@ private lemma abs_tsum_sub_sum_le {f w : ℕ → ℝ} (hw : Summable w) (hw0 : �
         have := hw.sum_add_tsum_nat_add (N + 1)
         have h0 : 0 ≤ ∑ d ∈ range (N + 1), w d := sum_nonneg fun d _ => hw0 d
         linarith
+
+-- A tail bound alone also gives the summability needed for the comparison.
+private lemma abs_sum_sub_tsum_of_tail_bound {f w : ℕ → ℝ} (hw : Summable w) (hw0 : ∀ d, 0 ≤ w d)
+    (hf0 : f 0 = 0) (N : ℕ) {C : ℝ} (hC : 0 ≤ C) (hfw : ∀ d, N < d → |f d| ≤ C * w d) :
+    |∑ d ∈ Icc 1 N, f d - ∑' d, f d| ≤ C * ∑' d, w d := by
+  have hfs : Summable f := (hw.mul_left C).of_norm_bounded_eventually_nat (by
+    filter_upwards [eventually_gt_atTop N] with d hd
+    simpa only [Real.norm_eq_abs] using hfw d hd)
+  rw [abs_sub_comm]
+  exact abs_tsum_sub_sum_le hw hw0 hfs hf0 N hC hfw
 
 private lemma lhs_eq {κ : ℕ → ℕ} (hκ : ∀ p : ℕ, p.Prime → 1 ≤ κ p) {a ξ : ℕ} (β : ℕ → ℕ)
     (hβ : ∀ d, d.Coprime ξ → ∀ m, ((d * m) % ξ = a ↔ m % ξ = β d % ξ))
@@ -2335,24 +2185,12 @@ private lemma assembly {κ : ℕ → ℕ} {K : ℕ} (hK : 2 ≤ K)
   rw [hid]
   -- pointwise facts
   have hg0 : g 0 = 0 := bFreeKernel_zero κ
-  have hrpow_le : ∀ d : ℕ, 1 ≤ d → ∀ t : ℝ, t ≤ 0 → ((d : ℝ) ^ t ≤ 1) := fun d hd t ht =>
-    Real.rpow_le_one_of_one_le_of_nonpos (by exact_mod_cast hd) ht
   have hdiv_bound : ∀ d : ℕ, 1 ≤ d → |g d| / d = w d * (d : ℝ) ^ (σ - 1) := by
     intro d hd
     have hd0 : (0 : ℝ) < d := by exact_mod_cast hd
     simp only [hw]
     rw [mul_assoc, ← Real.rpow_add hd0, show -σ + (σ - 1) = -1 by ring, Real.rpow_neg_one,
       div_eq_mul_inv]
-  -- summability
-  have hf1s : Summable f1 := by
-    refine Summable.of_norm_bounded hws fun d => ?_
-    simp only [hf1, Real.norm_eq_abs]
-    split_ifs
-    · rcases Nat.eq_zero_or_pos d with h0 | hpos
-      · subst h0; simp [hg0, hw]
-      · rw [abs_div, Nat.abs_cast, hdiv_bound d hpos]
-        exact mul_le_of_le_one_right (hw0 d) (hrpow_le d hpos _ (by linarith))
-    · rw [abs_zero]; exact hw0 d
   have hlog_bound : ∀ d : ℕ, 1 ≤ d →
       |g d * Real.log d / d| ≤ (1 / δ) * w d * (d : ℝ) ^ (σ + δ - 1) := by
     intro d hd
@@ -2367,32 +2205,9 @@ private lemma assembly {κ : ℕ → ℕ} {K : ℕ} (hK : 2 ≤ K)
           rw [mul_assoc (1 / δ), mul_assoc, ← Real.rpow_add hd0,
             show -σ + (σ + δ - 1) = δ - 1 by ring, Real.rpow_sub hd0, Real.rpow_one]
           field_simp
-  have hf2s : Summable f2 := by
-    refine Summable.of_norm_bounded (hws.mul_left (1 / δ)) fun d => ?_
-    simp only [hf2, Real.norm_eq_abs]
-    split_ifs
-    · rcases Nat.eq_zero_or_pos d with h0 | hpos
-      · subst h0; simp [hg0, hw]
-      · refine (hlog_bound d hpos).trans ?_
-        exact mul_le_of_le_one_right (by positivity) (hrpow_le d hpos _ (by linarith))
-    · rw [abs_zero]; positivity
-  have hf3s : Summable f3 := by
-    refine Summable.of_norm_bounded (hws.mul_left Cmax) fun d => ?_
-    simp only [hf3, Real.norm_eq_abs]
-    split_ifs with hcd
-    · rcases Nat.eq_zero_or_pos d with h0 | hpos
-      · subst h0; simp [hg0, hw]
-      · rw [abs_div, abs_mul, Nat.abs_cast, mul_div_right_comm, hdiv_bound d hpos]
-        have h1 : (d : ℝ) ^ (σ - 1) ≤ 1 := hrpow_le d hpos _ (by linarith)
-        have h2 := hCle (β d) (hβ d hcd).1
-        calc w d * (d : ℝ) ^ (σ - 1) * |cr (β d)| ≤ w d * 1 * Cmax := by
-              gcongr
-          _ = Cmax * w d := by ring
-    · rw [abs_zero]; positivity
   -- tails
   have hT1 : |S1 - ∑' d, f1 d| ≤ x ^ (σ - 1) * Sσ := by
-    rw [abs_sub_comm]
-    refine abs_tsum_sub_sum_le hws hw0 hf1s (by simp [hf1, hg0]) N (by positivity) ?_
+    refine abs_sum_sub_tsum_of_tail_bound hws hw0 (by simp [hf1, hg0]) N (by positivity) ?_
     intro d hd
     have hd1 : 1 ≤ d := by omega
     have hxd := hbig d hd
@@ -2403,8 +2218,7 @@ private lemma assembly {κ : ℕ → ℕ} {K : ℕ} (hK : 2 ≤ K)
         (hw0 d)
     · rw [abs_zero]; exact mul_nonneg (by positivity) (hw0 d)
   have hT2 : |S2 - ∑' d, f2 d| ≤ (1 / δ) * x ^ (σ + δ - 1) * Sσ := by
-    rw [abs_sub_comm]
-    refine abs_tsum_sub_sum_le hws hw0 hf2s (by simp [hf2, hg0]) N (by positivity) ?_
+    refine abs_sum_sub_tsum_of_tail_bound hws hw0 (by simp [hf2, hg0]) N (by positivity) ?_
     intro d hd
     have hd1 : 1 ≤ d := by omega
     have hxd := hbig d hd
@@ -2418,8 +2232,7 @@ private lemma assembly {κ : ℕ → ℕ} {K : ℕ} (hK : 2 ≤ K)
         _ = 1 / δ * x ^ (σ + δ - 1) * w d := by ring
     · rw [abs_zero]; exact mul_nonneg (by positivity) (hw0 d)
   have hT3 : |S3 - ∑' d, f3 d| ≤ Cmax * x ^ (σ - 1) * Sσ := by
-    rw [abs_sub_comm]
-    refine abs_tsum_sub_sum_le hws hw0 hf3s (by simp [hf3, hg0]) N (by positivity) ?_
+    refine abs_sum_sub_tsum_of_tail_bound hws hw0 (by simp [hf3, hg0]) N (by positivity) ?_
     intro d hd
     have hd1 : 1 ≤ d := by omega
     have hxd := hbig d hd
