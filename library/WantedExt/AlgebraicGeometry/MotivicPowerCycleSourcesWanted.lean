@@ -15,12 +15,13 @@ public import MathlibExt.AlgebraicGeometry.MotivicPowerCycleSourcesIntegralCoeff
 public import MathlibExt.AlgebraicGeometry.MotivicPowerCycleSourcesBocksteinEqReducedIntegral
 public import MathlibExt.AlgebraicGeometry.MotivicPowerCycleSourcesModCoefficientSequenceExact
 public import MathlibExt.AlgebraicGeometry.MotivicPowerCycleSourcesCoefficientSequenceCones
+public import MathlibExt.AlgebraicGeometry.MotivicRelativePowerCycle
 
 /-!
 # Vector quotient, diagonal, cycle descent and coefficient requests
 
 The vector quotient retains its torsor frame and original affine coordinates. The diagonal and
-external power cycle descend along supplied quotients. A separate request lifts the descended
+external power cycle descend along supplied quotients. `relativePowerCycle` lifts the descended
 diagonal cycle to the pullback bundle. The coefficient comparison concerns both mapping cones.
 
 Source: Voevodsky, arXiv:math/0107109v1, Construction 5.3 and Sections 6/9 (not read; unverified).
@@ -56,18 +57,6 @@ def_wanted powerCycleDescent (k H : Type) [Field k] [Group H] [Fintype H]
     (hV : V.IsNormalized P U r)
     (z : CoefficientCycles X (A.affine i) R) (E : ExternalSystem P) :
     CycleDescent P U r Q D G R A i V z E
-
-/-- Lift the original descended diagonal cycle to that same actual relative bundle. -/
-def_wanted relativePowerCycle (k H : Type) [Field k] [Group H] [Fintype H]
-    [C : ConstantGroupGeometry (k := k) (H := H)] (P : SmoothProductSystem k)
-    (U : FreeQuotient (k := k) (H := H)) (n : ℕ) (r : H →* Equiv.Perm (Fin n))
-    (X : SmoothScheme k) [IsAffine X.scheme.left] (Q : PowerQuotient P U r X)
-    (D : CompositionSystem k) (G : GraphSystem k) (R : Type 1) [CommRing R]
-    (A : StandardSchemes P) (i : ℕ) (V : VectorQuotient P U r A i)
-    (hV : V.IsNormalized P U r)
-    (z : CoefficientCycles X (A.affine i) R) (E : ExternalSystem P)
-    (B : CycleDescent P U r Q D G R A i V z E) (d : DiagonalDescent P U r Q)
-    (W : PullbackPowerBundle P U r A i V (X := X)) : RelativePowerCycle P U r Q D G R A i V z B d W
 
 variable {k : Type} [Field k]
   [HasSheafify (nisnevichTopology (k := k)) (ModuleCat.{1} ℤ)]
