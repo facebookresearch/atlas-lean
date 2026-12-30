@@ -18,6 +18,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 import MathlibExt.Combinatorics.SimpleGraph.ErdosGirthChromatic
 import MathlibExt.GameTheory.MechanismDesign.VirtualWelfare
 import MathlibExt.GraphTheory.RamseyGraphRegularInducedErdosProblem1031
+import MathlibExt.Probability.Statistics.UStatistic
 
 /-!
 # Common graphs have unbounded chromatic number
@@ -152,34 +153,6 @@ private lemma integral_coordinates_sum {A B : Type*} [Fintype A] [Fintype B]
   rw [← hp.integral_comp' f]
   exact integral_prod (fun z => f (e.symm z))
     (integrable_bounded (hf.comp e.symm.measurable) fun z => hC (e.symm z))
-
-private lemma integral_coordinates_equiv {A B : Type*} [Fintype A] [Fintype B]
-    (e : A ≃ B) (f : (A → ℝ) → ℝ) :
-    (∫ x, f (x ∘ e) ∂coordinates B) = ∫ y, f y ∂coordinates A := by
-  have h := (measurePreserving_piCongrLeft (fun _ : A => unitMeasure) e.symm).integral_comp' f
-  refine Eq.trans ?_ h
-  apply integral_congr_ae (.of_forall fun x => congrArg f ?_)
-  funext a
-  simpa only [Function.comp_apply, Equiv.symm_apply_apply] using
-    (MeasurableEquiv.piCongrLeft_apply_apply (β := fun _ : A => ℝ) e.symm x (e a)).symm
-
-private lemma integral_coordinates_embed {A B : Type*} [Fintype A] [Fintype B]
-    (j : A ↪ B) {f : (A → ℝ) → ℝ} (hf : Measurable f) {C : ℝ}
-    (hC : ∀ x, |f x| ≤ C) :
-    (∫ x, f (x ∘ j) ∂coordinates B) = ∫ y, f y ∂coordinates A := by
-  classical
-  let e : A ⊕ {b : B // b ∉ Set.range j} ≃ B :=
-    (Equiv.sumCongr (Equiv.ofInjective j j.injective) (Equiv.refl _)).trans
-      (Equiv.sumCompl (· ∈ Set.range j))
-  have hmeas : Measurable fun x : (A ⊕ {b : B // b ∉ Set.range j}) → ℝ =>
-      f (x ∘ Sum.inl) := hf.comp (Measurable.of_eval fun a => measurable_pi_apply (Sum.inl a))
-  calc
-    (∫ x, f (x ∘ j) ∂coordinates B) =
-        ∫ x, f (x ∘ Sum.inl) ∂coordinates (A ⊕ {b : B // b ∉ Set.range j}) :=
-      integral_coordinates_equiv e (fun x => f (x ∘ Sum.inl))
-    _ = _ := by
-      rw [integral_coordinates_sum hmeas (fun x => hC (x ∘ Sum.inl))]
-      simp [Function.comp_def]
 
 private lemma integral_coordinates_prod {A : Type*} [Fintype A]
     (S : Finset A) (f : A → ℝ → ℝ) :
@@ -941,10 +914,7 @@ private lemma embed_in_clique {N : ℕ} {A : Type*} [Fintype A] {R : SimpleGraph
   let j := e.toEmbedding.trans (Function.Embedding.subtype (· ∈ S))
   exact ⟨j, fun a b hn => hS (e a).2 (e b).2 (j.injective.ne hn)⟩
 
-private lemma measurable_coordinate_restriction {A B : Type*} (j : A → B) :
-    Measurable (fun x : B → ℝ => x ∘ j) :=
-  Measurable.of_eval fun a => measurable_pi_apply (j a)
-
+open ProbabilityTheory in
 -- A threshold coloring of a finite sample forces a copy with every weight above its threshold.
 private lemma ramsey_density {A B : Type*} [Fintype A] [Fintype B]
     (E : Finset (A × A)) (F : Finset (B × B))
@@ -1004,24 +974,18 @@ private lemma ramsey_density {A B : Type*} [Fintype A] [Fintype B]
       norm_num at hpos
       exact hpos.trans (le_add_of_nonneg_left
         (mul_nonneg (by positivity) (sum_nonneg fun j _ => hred0 j)))
-  have redMeas (j : A ↪ Fin N) : Measurable (red j) :=
-    (measurable_edgeProduct E hW.1).comp (measurable_coordinate_restriction j)
-  have blueMeas (j : B ↪ Fin N) : Measurable (blue j) :=
-    (measurable_edgeProduct F hV.1).comp (measurable_coordinate_restriction j)
-  have redBound (j : A ↪ Fin N) (x : Fin N → ℝ) : |red j x| ≤ 1 :=
-    prod_abs_le_one _ _ fun _ _ => graphon_abs_le_one hW _ _
-  have blueBound (j : B ↪ Fin N) (x : Fin N → ℝ) : |blue j x| ≤ 1 :=
-    prod_abs_le_one _ _ fun _ _ => graphon_abs_le_one hV _ _
+  have hEint := integrable_edgeProduct E hW.1 (graphon_abs_le_one hW)
+  have hFint := integrable_edgeProduct F hV.1 (graphon_abs_le_one hV)
+  have hred (j : A ↪ Fin N) := measurePreserving_coordinates unitMeasure j
+  have hblue (j : B ↪ Fin N) := measurePreserving_coordinates unitMeasure j
   have redInt (j : A ↪ Fin N) : Integrable (red j) (coordinates (Fin N)) :=
-    integrable_bounded (redMeas j) (redBound j)
+    (hred j).integrable_comp_of_integrable hEint
   have blueInt (j : B ↪ Fin N) : Integrable (blue j) (coordinates (Fin N)) :=
-    integrable_bounded (blueMeas j) (blueBound j)
+    (hblue j).integrable_comp_of_integrable hFint
   have hr (j : A ↪ Fin N) : (∫ x, red j x ∂coordinates (Fin N)) = density E W :=
-    integral_coordinates_embed j (measurable_edgeProduct E hW.1)
-      (fun x => prod_abs_le_one _ _ fun _ _ => graphon_abs_le_one hW _ _)
+    integral_comp_of_measurePreserving_aesm (hred j) hEint.aestronglyMeasurable
   have hb (j : B ↪ Fin N) : (∫ x, blue j x ∂coordinates (Fin N)) = density F V :=
-    integral_coordinates_embed j (measurable_edgeProduct F hV.1)
-      (fun x => prod_abs_le_one _ _ fun _ _ => graphon_abs_le_one hV _ _)
+    integral_comp_of_measurePreserving_aesm (hblue j) hFint.aestronglyMeasurable
   have hir := (integrable_finsetSum univ (fun j _ => redInt j)).const_mul ((4 : ℝ) ^ E.card)
   have hib := (integrable_finsetSum univ (fun j _ => blueInt j)).const_mul ((4 / 3 : ℝ) ^ F.card)
   have hi : Integrable (fun x => (4 : ℝ) ^ E.card * (∑ j, red j x) +
@@ -1480,7 +1444,9 @@ private lemma density_graphOfPairs {A : Type*} [Fintype A] [DecidableEq A] {k : 
   rw [homDensity_eq_density, edgePairs_graphOfPairs e hE]
   unfold density
   simp_rw [prod_image (sortedImage_inj e hE)]
-  refine Eq.trans ?_ (integral_coordinates_equiv e _)
+  refine Eq.trans ?_ ((ProbabilityTheory.measurePreserving_coordinates unitMeasure
+    e.toEmbedding).integral_comp
+      (MeasurableEquiv.arrowCongr' e.symm (.refl ℝ)).measurableEmbedding _)
   apply integral_congr_ae (.of_forall fun x => ?_)
   refine prod_congr rfl fun p _ => ?_
   unfold sortedImage
