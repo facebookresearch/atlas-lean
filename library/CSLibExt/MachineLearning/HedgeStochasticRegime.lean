@@ -88,12 +88,21 @@ noncomputable def weight (ℓ : ℕ → Fin N → ℝ) (t : ℕ) (i : Fin N) : �
 
 section WorstCase
 
--- The soft minimum `(1/η) log ((1/N) ∑ exp (-η L_i))`.
-private noncomputable def softmin (N : ℕ) (η : ℝ) (L : Fin N → ℝ) : ℝ :=
+/-- **Minus the soft minimum of a loss vector at a rate.** For $N$ experts, a rate $\eta$ and
+losses $L \in \mathbb{R}^N$, minus the soft minimum is
+$\frac1\eta \log \bigl(\frac1N \sum_i e^{-\eta L_i}\bigr)$, read as $0$ when $\eta = 0$.
+
+Source: derived here. -/
+noncomputable def softmin (N : ℕ) (η : ℝ) (L : Fin N → ℝ) : ℝ :=
   Real.log ((∑ i, Real.exp (-(η * L i))) / N) / η
 
--- The soft minimum does not decrease with `η` (power-mean inequality).
-private lemma softmin_mono (hN : 0 < N) {η' η : ℝ} (hη' : 0 < η') (hle : η' ≤ η)
+/-- **For $N \ge 1$ experts and rates $0 < \eta' \le \eta$, minus the soft minimum at $\eta'$ is
+at most minus the soft minimum at $\eta$.** For every loss vector $L \in \mathbb{R}^N$, with
+$\Phi(\eta) = \frac1\eta \log \bigl(\frac1N \sum_i e^{-\eta L_i}\bigr)$, the power-mean
+inequality gives $\Phi(\eta') \le \Phi(\eta)$.
+
+Source: derived here. -/
+lemma softmin_mono (hN : 0 < N) {η' η : ℝ} (hη' : 0 < η') (hle : η' ≤ η)
     (L : Fin N → ℝ) : softmin N η' L ≤ softmin N η L := by
   have hη : 0 < η := hη'.trans_le hle
   have hNr : (0 : ℝ) < N := by exact_mod_cast hN
@@ -224,8 +233,12 @@ private lemma sum_inv_sqrt_le (T : ℕ) : ∑ t ∈ range T, 1 / √((t : ℝ) +
       nlinarith
     linarith
 
--- The soft minimum is at least the smallest loss minus `log N / η`.
-private lemma neg_softmin_le (hN : 0 < N) {η : ℝ} (hη : 0 < η) (L : Fin N → ℝ) (i₀ : Fin N) :
+/-- **For $N \ge 1$ experts and a rate $\eta > 0$, the soft minimum is at most every loss plus
+$\log N / \eta$.** For every loss vector $L \in \mathbb{R}^N$ and every expert $i_0$,
+$-\frac1\eta \log \bigl(\frac1N \sum_i e^{-\eta L_i}\bigr) \le L_{i_0} + \log N / \eta$.
+
+Source: derived here. -/
+lemma neg_softmin_le (hN : 0 < N) {η : ℝ} (hη : 0 < η) (L : Fin N → ℝ) (i₀ : Fin N) :
     -softmin N η L ≤ L i₀ + Real.log N / η := by
   have hNr : (0 : ℝ) < N := by exact_mod_cast hN
   have hS : Real.exp (-(η * L i₀)) ≤ ∑ i, Real.exp (-(η * L i)) :=
