@@ -410,11 +410,6 @@ nearest-neighbour edge of `Λ_N`. -/
 def fpe2_GenuineWiredCollapse (d N : ℕ) : Prop :=
   wpd_AvgWiredDensityCollapse (d := d) N
 
-lemma fpe2_genuineFreeCollapse_of_all (N : ℕ)
-    (hcol : ubd_FreeGrowingBoxCollapse (d := d) N) :
-    fpe2_GenuineFreeCollapse d N :=
-  fun e' _ t => hcol e' t
-
 -- Keep the conversion for callers of the per-edge API. Both predicates already range over edges.
 lemma fpe2_genuineWiredCollapse_of_all (N : ℕ)
     (hcol : wpd_AvgWiredDensityCollapse (d := d) N) :

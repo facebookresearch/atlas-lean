@@ -114,12 +114,6 @@ theorem wdpairs_iterDownComp_mono {w : α → Bool → ℝ} (hw : ∀ x b, 0 ≤
   le_iterDownComp_of_le_downComp (wdpairs w) cs
     (fun i hi 𝒜 ℬ => wdpairs_downDown_mono hw i (hdom i hi) 𝒜 ℬ) 𝒜 ℬ
 
-theorem wdpairs_symm_iterDownComp_mono {w : α → Bool → ℝ} (hsym : ∀ x, w x false = w x true)
-    (cs : List α) (𝒜 ℬ : Finset (Finset α)) :
-    wdpairs w 𝒜 ℬ ≤ wdpairs w (iterDownComp cs 𝒜) (iterDownComp cs ℬ) :=
-  le_iterDownComp_of_le_downComp (wdpairs w) cs
-    (fun i _ 𝒜 ℬ => wdpairs_symm_downDown_mono hsym i 𝒜 ℬ) 𝒜 ℬ
-
 end Weighted
 
 theorem dpairsCount_member_le_nonMember_of_isLowerSet {𝒜 ℬ : Finset (Finset α)}

@@ -320,10 +320,4 @@ lemma ons_KacWardResidue_of_spinKacWard (beta : ℝ) (hbeta : 0 ≤ beta)
     Filter.Tendsto.squeeze hmlog (by simpa using hmlog.add herr) hlower hupper
   exact hxlog
 
-lemma ons_KacWardResidue_of_spinKacWardMatrix (beta : ℝ) (hbeta : 0 ≤ beta)
-    (hcrit : beta ≠ ons_betaC) (hspin : ons_spinKacWardMatrixIdentities beta) :
-    ons_KacWardResidue beta :=
-  ons_KacWardResidue_of_spinKacWard beta hbeta hcrit
-    (ons_spinKacWardIdentities_of_matrix beta hspin)
-
 end StatMech.Onsager
