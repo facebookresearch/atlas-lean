@@ -1,6 +1,12 @@
 # Observability of linear systems
 
 - [Locating a point on a flat torus from one heat record](locating-a-point-on-a-flat-torus-from-one-heat-record.md)
+- [The flat two-torus of a planar lattice](flat-two-torus-of-a-planar-lattice.md)
+- [Completeness of the characters of a flat two-torus](completeness-of-the-characters-of-a-flat-two-torus.md)
+- [Heat kernel of a flat two-torus as a lattice sum](heat-kernel-of-a-flat-two-torus-as-a-lattice-sum.md)
+- [Late-time values determine the coefficients of an exponential sum](late-time-values-determine-the-coefficients-of-an-exponential-sum.md)
+- [Lagrange reduction of a planar lattice and the bound on its rows](lagrange-reduction-of-a-planar-lattice.md)
+- [Orthogonal symmetries of a planar lattice and of its angular dual](orthogonal-symmetries-of-a-planar-lattice-and-its-dual.md)
 - [Observability Gramian of a time-varying linear system](observability-gramian-time-varying.md)
 - [Admissible sensor traces of a semibounded unitary group](admissible-sensor-traces-of-a-semibounded-unitary-group.md)
 - [Observability of discrete-time linear systems over a finite horizon](observability-rank-condition-discrete-time.md)

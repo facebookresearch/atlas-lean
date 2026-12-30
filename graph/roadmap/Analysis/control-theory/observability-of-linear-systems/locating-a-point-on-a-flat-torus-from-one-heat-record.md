@@ -12,21 +12,20 @@ The record determines the **shell sums** $S_q(w)=\sum_{|k|^2=q} e^{ik\cdot w}$, 
 
 - [Dual lattice](../../../ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/dual-lattice.md): the angular dual $\Lambda$ is $2\pi$ times the integer-pairing dual: $k\cdot\gamma\in2\pi\mathbb Z$ for every $\gamma\in\Gamma$.
 - [Heat evolution for a nonpositive self-adjoint operator](../../partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/strongly-continuous-semigroups-and-mild-solution/spectral-heat-evolution.md): the heat evolution of the torus Laplacian with unit diffusivity, whose kernel is the observed record.
+- [The flat two-torus of a planar lattice](flat-two-torus-of-a-planar-lattice.md): $X$, its probability Haar measure and the characters $e^{ik\cdot z}$, $k\in\Lambda$.
+- [Point mass on a measurable set](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/dirac-measure.md): the unit point impulse.
 
 ## Proof depends on
 
-- [Fourier coefficients of a Fourier monomial on the 2-torus](../../harmonic-analysis/fourier-series/brezis-gallou-t-inequality-on-the-two-dimensiona/fourier-coefficients-and-the-lowest-shell-witnes/m-fourier-coeff-monomial.md): orthonormality of the characters; after the change to lattice coordinates it gives the point impulse at $w$ unit-modulus Fourier coefficients.
+- [Heat kernel of a flat two-torus as a lattice sum](heat-kernel-of-a-flat-two-torus-as-a-lattice-sum.md): the record at time $t$ is $K_t(w)=\sum_qe^{-tq}S_q(w)$, the solution of the heat equation tending to the point mass at $w$.
+- [Finite set Of le](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/finite-set-of-le.md): each shell $\{k\in\Lambda:|k|^2=q\}$ is finite, so $S_q(w)$ is a finite sum, and the set of shell values $q$ is locally finite.
+- [Late-time values determine the coefficients of an exponential sum](late-time-values-determine-the-coefficients-of-an-exponential-sum.md): with $c_q=S_q(w)$, $|c_q|\le\#\{|k|^2=q\}$, the record along $t_j\to\infty$ determines every shell sum.
+- [Lagrange reduction of a planar lattice and the bound on its rows](lagrange-reduction-of-a-planar-lattice.md): the reduced basis $u,v$ of $\Lambda$, and the shells below $4B-A$ contain only the rows $|n|\le1$.
+- [Orthogonal symmetries of a planar lattice and of its angular dual](orthogonal-symmetries-of-a-planar-lattice-and-its-dual.md): a symmetry found in the dual lattice is an orthogonal map preserving $\Gamma$, and such a map permutes every shell.
 
 ## Expansion
 
-A good expansion links:
-
-- Completeness in $L^2(X)$ of the characters $z\mapsto e^{ik\cdot z}$, $k\in\Lambda$, of a flat two-torus (Ivrii, Appendix 4.B, (4.B.6)–(4.B.9), printed p. 171).
-- The heat kernel of a flat two-torus relative to probability Haar measure as the lattice sum $\sum_{k\in\Lambda}e^{-t|k|^2}e^{ik\cdot z}$.
-- Recovery of the coefficients of a sum $\sum_q c_qe^{-tq}$ over a known locally finite set of exponents from its values along times tending to infinity.
-- Lagrange reduction of a planar lattice: a reduced basis exists, and $|mu+nv|^2=A(m+nd/A)^2+n^2(B-d^2/A)$ bounds the rows $|n|\ge2$ below by $4B-A$.
-- Lattice symmetries: an integral invertible change of basis of $\Lambda$ preserving its Gram matrix is an orthogonal map preserving $\Lambda$, and an orthogonal map preserves $\Lambda$ exactly when it preserves $\Gamma$.
-- A page defining the flat torus $\mathbb R^2/\Gamma$ of a full-rank lattice $\Gamma$.
+- Check the angular dual lattice and the lattice Fourier expansion against Victor Ivrii, *Partial Differential Equations*, Appendix 4.B, Definition 4.B.3 and (4.B.6)–(4.B.9), printed p. 171.
 
 ## Sources
 
