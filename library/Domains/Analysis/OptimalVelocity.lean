@@ -69,54 +69,37 @@ private lemma fourierMode_as_pow (N k : ℕ) (j : Fin N) :
   push_cast
   ring
 
-private lemma phase_pow (N k : ℕ) (hN : N ≠ 0) :
-    Complex.exp (((2 * Real.pi * (k : ℝ) / (N : ℝ) : ℝ) : ℂ) * Complex.I) ^ N = 1 := by
+private lemma phase_as_pow (N k : ℕ) :
+    Complex.exp (((2 * Real.pi * (k : ℝ) / (N : ℝ) : ℝ) : ℂ) * Complex.I) =
+      Complex.exp (2 * Real.pi * Complex.I / N) ^ k := by
   rw [← Complex.exp_nat_mul]
-  convert Complex.exp_nat_mul_two_pi_mul_I k using 1
   congr 1
   push_cast
-  field_simp
+  ring
+
+private lemma phase_pow (N k : ℕ) (hN : N ≠ 0) :
+    Complex.exp (((2 * Real.pi * (k : ℝ) / (N : ℝ) : ℝ) : ℂ) * Complex.I) ^ N = 1 := by
+  rw [phase_as_pow, pow_right_comm, (Complex.isPrimitiveRoot_exp N hN).pow_eq_one, one_pow]
 
 private lemma phase_ne_one (N k : ℕ) (hk : 1 ≤ k) (hkN : k < N) :
     Complex.exp (((2 * Real.pi * (k : ℝ) / (N : ℝ) : ℝ) : ℂ) * Complex.I) ≠ 1 := by
-  have hN : N ≠ 0 := by omega
-  have heq : (((2 * Real.pi * (k : ℝ) / (N : ℝ) : ℝ) : ℂ) * Complex.I) =
-      2 * Real.pi * Complex.I * (k : ℂ) / (N : ℂ) := by
-    push_cast
-    ring
-  intro h
-  have hdiv := (Complex.exp_two_pi_mul_I_mul_div_eq_one_iff (k := k) (N := N) hN).mp
-    (by convert h using 1; rw [heq])
-  exact Nat.not_dvd_of_pos_of_lt (by omega) hkN hdiv
+  rw [phase_as_pow]
+  exact (Complex.isPrimitiveRoot_exp N (by omega)).pow_ne_one_of_pos_of_lt (by omega) hkN
 
 private lemma fourierMode_sum (N k : ℕ) (hk : 1 ≤ k) (hkN : k < N) :
     (∑ j, fourierMode N k j) = 0 := by
-  let q := Complex.exp (((2 * Real.pi * (k : ℝ) / (N : ℝ) : ℝ) : ℂ) * Complex.I)
-  have hq : q ≠ 1 := phase_ne_one N k hk hkN
-  have hp : q ^ N = 1 := phase_pow N k (by omega)
   simp_rw [fourierMode_as_pow]
-  change (∑ j : Fin N, q ^ (j : ℕ)) = 0
-  rw [Fin.sum_univ_eq_sum_range]
-  apply (mul_eq_zero.mp ?_).resolve_right (sub_ne_zero.mpr hq)
-  simpa [hp] using geom_sum_mul q N
-
-private lemma pow_finRotate (N : ℕ) (q : ℂ) (hq : q ^ N = 1) (j : Fin N) :
-    q ^ ((finRotate N j : Fin N) : ℕ) = q * q ^ (j : ℕ) := by
-  cases N with
-  | zero => exact j.elim0
-  | succ n =>
-    by_cases hj : j = Fin.last n
-    · subst j
-      simp only [finRotate_last, Fin.val_zero, pow_zero, Fin.val_last]
-      simpa only [pow_succ, mul_comm] using hq.symm
-    · rw [coe_finRotate_of_ne_last hj, pow_succ, mul_comm]
+  rw [Fin.sum_univ_eq_sum_range, geom_sum_eq (phase_ne_one N k hk hkN),
+    phase_pow N k (by omega), sub_self, zero_div]
 
 private lemma fourierMode_rotate (N k : ℕ) (hN : N ≠ 0) (j : Fin N) :
     fourierMode N k (finRotate N j) =
       Complex.exp (((2 * Real.pi * (k : ℝ) / (N : ℝ) : ℝ) : ℂ) * Complex.I) *
         fourierMode N k j := by
   simp only [fourierMode_as_pow]
-  exact pow_finRotate N _ (phase_pow N k hN) j
+  let := j.neZero
+  rw [finRotate_apply, Fin.val_add, Fin.val_one', Nat.add_mod_mod,
+    ← pow_eq_pow_mod _ (phase_pow N k hN), pow_succ']
 
 private lemma modal_eigen_iff (N k : ℕ) (hN : N ≠ 0) (α β μ a b : ℂ) :
     linearizedField N α β
@@ -202,46 +185,6 @@ private lemma mode_quotient (N k : ℕ) (α β : ℝ)
   rw [hmode, div_lt_iff₀ (mul_pos (by norm_num : (0 : ℝ) < 2) (sq_pos_of_ne_zero hc))]
   ring_nf
 
-private lemma midpoint_not_unstable (N : ℕ) (hN : 0 < N) (hEven : Even N)
-    (α β : ℝ) (hα : 0 < α) (hβ : 0 ≤ β) : ¬ modeUnstable N α β (N / 2) := by
-  have hNr : (N : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hN)
-  have hhalf : 2 * ((N / 2 : ℕ) : ℝ) = (N : ℝ) := by
-    exact_mod_cast Nat.mul_div_cancel' hEven.two_dvd
-  have hang : 2 * Real.pi * ((N / 2 : ℕ) : ℝ) / (N : ℝ) = Real.pi := by
-    apply (div_eq_iff hNr).mpr
-    nlinarith [congrArg (fun x : ℝ => Real.pi * x) hhalf]
-  rintro ⟨μ, hroot, hμ⟩
-  unfold modeRoot at hroot
-  rw [hang, Complex.exp_pi_mul_I] at hroot
-  have him := congrArg Complex.im hroot
-  have hre := congrArg Complex.re hroot
-  simp only [pow_two, Complex.add_re, Complex.add_im, Complex.sub_re, Complex.sub_im,
-    Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
-    Complex.neg_re, Complex.neg_im, Complex.one_re, Complex.one_im,
-    Complex.zero_re, Complex.zero_im] at him hre
-  have hy : μ.im = 0 := by
-    have he : (2 * μ.re + α) * μ.im = 0 := by nlinarith [him]
-    exact (mul_eq_zero.mp he).resolve_left (ne_of_gt (by linarith))
-  rw [hy] at hre
-  nlinarith [mul_nonneg hα.le hβ, mul_pos hα hμ]
-
-private lemma rotated_power (N : ℕ) (hN : N ≠ 0) (w : Fin N → ℂ) (q : ℂ)
-    (hw : ∀ j, w (finRotate N j) = q * w j) (j : Fin N) :
-    q ^ N * w j = w j := by
-  let : NeZero N := ⟨hN⟩
-  have hi (m : ℕ) : (finRotate N)^[m] j = j + Fin.ofNat N m := by
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [Function.iterate_succ_apply', ih, finRotate_apply]
-      apply Fin.ext
-      simp [Fin.val_add, Nat.add_assoc]
-  have he (m : ℕ) : w ((finRotate N)^[m] j) = q ^ m * w j := by
-    induction m with
-    | zero => simp
-    | succ m ih => rw [Function.iterate_succ_apply', hw, ih, pow_succ]; ring
-  simpa [hi] using (he N).symm
-
 private lemma unstable_ring_gives_mode (N : ℕ) (hN : 0 < N)
     (α β : ℝ) (hα : 0 < α) (hu : ringUnstable N α β) :
     ∃ k : ℕ, 1 ≤ k ∧ k < N ∧ modeUnstable N α β k := by
@@ -279,13 +222,13 @@ private lemma unstable_ring_gives_mode (N : ℕ) (hN : 0 < N)
     linear_combination (α : ℂ) * (β : ℂ) * h1 i + μ * h2 i
   have hqN : q ^ N = 1 := by
     apply (mul_right_cancel₀ hj)
-    simpa only [one_mul] using rotated_power N (Nat.ne_of_gt hN) z.2 q hwq j
+    have h : Function.Semiconj z.2 (· + 1) (q * ·) := fun i => by
+      simpa only [finRotate_apply] using hwq i
+    open scoped Fin.NatCast in
+    simpa using (h.iterate_right N j).symm
   obtain ⟨k, hkN, hk⟩ := (Complex.isPrimitiveRoot_exp N (Nat.ne_of_gt hN)).eq_pow_of_pow_eq_one hqN
   have hkq : Complex.exp (((2 * Real.pi * (k : ℝ) / (N : ℝ) : ℝ) : ℂ) * Complex.I) = q := by
-    rw [← hk, ← Complex.exp_nat_mul]
-    congr 1
-    push_cast
-    ring
+    rw [phase_as_pow, hk]
   have hroot : modeRoot N α β k μ := by
     unfold modeRoot
     rw [hkq]
@@ -377,16 +320,9 @@ private lemma mode_criterion (N k : ℕ) (hk : 1 ≤ k) (hkN : k < N)
   let q := Complex.exp (((2 * Real.pi * (k : ℝ) / (N : ℝ) : ℝ) : ℂ) * Complex.I)
   have hq : ‖q‖ = 1 := by simp [q, Complex.norm_exp]
   have hqr : q.re < 1 := by
-    apply lt_of_le_of_ne (by simpa only [hq] using Complex.re_le_norm q)
-    intro hqr
-    apply phase_ne_one N k hk hkN
-    change q = 1
-    apply Complex.ext
-    · simpa only [Complex.one_re] using hqr
-    · have hn := Complex.normSq_eq_norm_sq q
-      rw [hq, Complex.normSq_apply, hqr] at hn
-      simp only [Complex.one_im]
-      nlinarith
+    have hpos : 0 < ‖q - 1‖ ^ 2 :=
+      pow_pos (norm_pos_iff.mpr (sub_ne_zero.mpr (phase_ne_one N k hk hkN))) 2
+    linarith [Complex.norm_sub_one_sq_eq_of_norm_eq_one hq]
   have hqcos : q.re = Real.cos (2 * Real.pi * (k : ℝ) / (N : ℝ)) := by
     exact Complex.exp_ofReal_mul_I_re _
   have h := quadratic_unit_growth α β q hα hβ hq hqr
@@ -583,8 +519,11 @@ public theorem ring_road_optimal_velocity_instability (N : ℕ) (hN : 3 ≤ N)
       exact mode_criterion N k hk hkN α _ hα
         hβ
   · intro heven
-    exact midpoint_not_unstable N hNpos heven α _ hα
-      hβ
+    rw [mode_criterion N (N / 2) (by omega) (by omega) α _ hα hβ,
+      show Real.pi * ((N / 2 : ℕ) : ℝ) / (N : ℝ) = Real.pi / 2 by
+        rw [Nat.cast_div_charZero heven.two_dvd, Nat.cast_ofNat]
+        field_simp, Real.cos_pi_div_two]
+    simpa using hα.le
   · constructor
     · exact unstable_ring_gives_mode N hNpos α _ hα
     · rintro ⟨k, hk, hkN, hu⟩
