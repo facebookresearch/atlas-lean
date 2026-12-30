@@ -29,40 +29,7 @@ private theorem tbStep_injective (Y : ℕ → ℕ) (hY : Function.Injective Y) :
     Function.Injective (tbStep Y) := by
   intro a b hab
   unfold tbStep at hab
-  by_cases ha : a < Y 0
-  · by_cases hb : b < Y 0
-    · rw [ite_eq_left ha, ite_eq_left hb] at hab
-      have h := hY hab
-      omega
-    · by_cases hb' : b = Y 0
-      · rw [ite_eq_left ha, ite_eq_right hb, ite_eq_left hb'] at hab
-        have h := hY hab
-        omega
-      · rw [ite_eq_left ha, ite_eq_right hb, ite_eq_right hb'] at hab
-        have h := hY hab
-        omega
-  · by_cases ha' : a = Y 0
-    · by_cases hb : b < Y 0
-      · rw [ite_eq_right ha, ite_eq_left ha', ite_eq_left hb] at hab
-        have h := hY hab
-        omega
-      · by_cases hb' : b = Y 0
-        · rw [ite_eq_right ha, ite_eq_left ha', ite_eq_right hb, ite_eq_left hb'] at hab
-          omega
-        · rw [ite_eq_right ha, ite_eq_left ha', ite_eq_right hb, ite_eq_right hb'] at hab
-          have h := hY hab
-          omega
-    · by_cases hb : b < Y 0
-      · rw [ite_eq_right ha, ite_eq_right ha', ite_eq_left hb] at hab
-        have h := hY hab
-        omega
-      · by_cases hb' : b = Y 0
-        · rw [ite_eq_right ha, ite_eq_right ha', ite_eq_right hb, ite_eq_left hb'] at hab
-          have h := hY hab
-          omega
-        · rw [ite_eq_right ha, ite_eq_right ha', ite_eq_right hb, ite_eq_right hb'] at hab
-          have h := hY hab
-          omega
+  split_ifs at hab <;> apply hY at hab <;> omega
 
 private theorem tbStep_mem (Y : ℕ → ℕ) (i : ℕ) : ∃ j, tbStep Y i = Y j := by
   unfold tbStep
@@ -97,18 +64,8 @@ private theorem tbStep_preimage (Y : ℕ → ℕ) (p : ℕ) : ∃ p', tbStep Y p
     · exact ⟨p - 1, tbStep_fwd Y p hp1 h⟩
     · exact ⟨p, tbStep_fwd_stay Y p hp1 h⟩
 
-private theorem tb_iterate_comm (k : ℕ) (Y : ℕ → ℕ) :
-    Nat.iterate tbStep k (tbStep Y) = tbStep (Nat.iterate tbStep k Y) := by
-  induction k generalizing Y with
-  | zero => rfl
-  | succ k ih => exact ih (tbStep Y)
-
-private theorem Yseq_succ (k : ℕ) (i : ℕ) : Yseq (k + 1) i = tbStep (Yseq k) i := by
-  unfold Yseq
-  have h1 : Nat.iterate tbStep (k + 1) tbX = Nat.iterate tbStep k (tbStep tbX) := rfl
-  have h2 : Nat.iterate tbStep k (tbStep tbX) = tbStep (Nat.iterate tbStep k tbX) :=
-    tb_iterate_comm k tbX
-  rw [h1, h2]
+private theorem Yseq_succ (k : ℕ) (i : ℕ) : Yseq (k + 1) i = tbStep (Yseq k) i :=
+  congrFun (Function.iterate_succ_apply' tbStep k tbX) i
 
 private theorem tbX_injective : Function.Injective tbX := by
   intro a b hab
@@ -159,106 +116,34 @@ private theorem key (p : ℕ) :
     by_cases hp0 : p = 0
     · subst hp0
       exact ⟨k0, le_rfl, hpos⟩
-    · by_contra hcon
-      push Not at hcon
-      classical
-      have hex : ∀ k, ∃ q, Yseq k q = v := fun k => Yseq_pos_exists k v hv
-      have hpos_ge : ∀ k, k0 ≤ k → 1 ≤ Nat.find (hex k) := by
-        intro k hk
-        by_cases h0 : Nat.find (hex k) = 0
-        · have hY0 : Yseq k 0 = v := by
-            rw [← h0]
-            exact Nat.find_spec (hex k)
-          exact absurd hY0 (hcon k hk)
-        · omega
-      have hfirstIndexDrops : ∀ k, k0 ≤ k → Nat.find (hex k) - 1 < Yseq k 0 →
-          Nat.find (hex (k + 1)) ≤ Nat.find (hex k) - 1 := by
-        intro k hk hlt
-        have hq : Yseq (k + 1) (Nat.find (hex k) - 1) = v := by
-          rw [Yseq_succ k (Nat.find (hex k) - 1),
-            tbStep_fwd (Yseq k) (Nat.find (hex k)) (hpos_ge k hk) hlt, Nat.find_spec (hex k)]
-        exact Nat.find_le hq
-      have hmono : ∀ k, k0 ≤ k → Nat.find (hex (k + 1)) ≤ Nat.find (hex k) := by
-        intro k hk
-        have hm := Nat.find_spec (hex k)
-        have hge := hpos_ge k hk
-        by_cases hlt : Nat.find (hex k) - 1 < Yseq k 0
-        · exact le_trans (hfirstIndexDrops k hk hlt) (Nat.sub_le _ _)
-        · have hq : Yseq (k + 1) (Nat.find (hex k)) = v := by
-            rw [Yseq_succ k (Nat.find (hex k)),
-              tbStep_fwd_stay (Yseq k) (Nat.find (hex k)) hge hlt, hm]
-          exact Nat.find_le hq
-      have hmono_le : ∀ k1 k2, k0 ≤ k1 → k1 ≤ k2 → Nat.find (hex k2) ≤ Nat.find (hex k1) := by
-        intro k1 k2 hk1 hk12
-        have hP : ∀ n, k1 ≤ n → Nat.find (hex n) ≤ Nat.find (hex k1) := by
-          intro n hn
-          induction n, hn using Nat.le_induction with
-          | base => exact le_rfl
-          | succ n hmn ih2 => exact le_trans (hmono n (le_trans hk1 hmn)) ih2
-        exact hP k2 hk12
-      have hset : ∃ m, ∃ k, k0 ≤ k ∧ Nat.find (hex k) = m :=
-        ⟨Nat.find (hex k0), k0, le_rfl, rfl⟩
-      set mstar := Nat.find hset with hmstar_def
-      have hspec_star : ∃ k, k0 ≤ k ∧ Nat.find (hex k) = mstar := Nat.find_spec hset
-      have hmin : ∀ m, (∃ k, k0 ≤ k ∧ Nat.find (hex k) = m) → mstar ≤ m := by
-        intro m hm
-        exact Nat.find_min' hset hm
-      obtain ⟨K', hK'0, hK'star⟩ := hspec_star
-      have hstar_ge : 1 ≤ mstar := by
-        rw [← hK'star]
-        exact hpos_ge K' hK'0
-      have hstab : ∀ k, K' ≤ k → Nat.find (hex k) = mstar := by
-        intro k hK'k
-        have hk0 : k0 ≤ k := le_trans hK'0 hK'k
-        have h1 : Nat.find (hex k) ≤ mstar := by
-          rw [← hK'star]
-          exact hmono_le K' k hK'0 hK'k
-        have h2 : mstar ≤ Nat.find (hex k) := hmin _ ⟨k, hk0, rfl⟩
-        omega
-      have hlead : ∀ k, K' ≤ k → Yseq k 0 < mstar := by
-        intro k hk
-        have hk0 : k0 ≤ k := le_trans hK'0 hk
-        have hK1 : K' ≤ k + 1 := le_trans hk (Nat.le_succ k)
-        have e1 : Nat.find (hex (k + 1)) = mstar := hstab (k + 1) hK1
-        have e0 : Nat.find (hex k) = mstar := hstab k hk
-        by_contra hcon2
-        push Not at hcon2
-        have hlt : Nat.find (hex k) - 1 < Yseq k 0 := by
-          rw [e0]
-          omega
-        have hle2 : Nat.find (hex (k + 1)) ≤ Nat.find (hex k) - 1 := hfirstIndexDrops k hk0 hlt
-        omega
-      have hpig : ∃ i, i < mstar ∧ mstar ≤ Yseq K' i := by
-        by_contra hnone
-        push Not at hnone
-        have hmem : Finset.image (Yseq K') (Finset.range mstar) ⊆ Finset.Ico 3 mstar := by
-          intro y hy
-          rw [Finset.mem_image] at hy
-          obtain ⟨i, hi, rfl⟩ := hy
-          rw [Finset.mem_range] at hi
-          rw [Finset.mem_Ico]
-          exact ⟨three_le_Yseq K' i, hnone i hi⟩
-        have hcard_img : (Finset.image (Yseq K') (Finset.range mstar)).card = mstar := by
-          rw [Finset.card_image_of_injOn]
-          · exact Finset.card_range mstar
-          · intro a ha b hb hab
-            rw [Finset.mem_coe, Finset.mem_range] at ha hb
-            exact Yseq_injective K' hab
-        have hcard_ico : (Finset.Ico 3 mstar).card = mstar - 3 := Nat.card_Ico 3 mstar
-        have hle_card := Finset.card_le_card hmem
-        rw [hcard_img, hcard_ico] at hle_card
-        omega
-      obtain ⟨i, hi_lt, hi_ge⟩ := hpig
-      have hi3 : 3 ≤ Yseq K' i := three_le_Yseq K' i
-      have hstar_le_p : mstar ≤ p := by
-        have h1 : Nat.find (hex K') ≤ Nat.find (hex k0) := hmono_le k0 K' le_rfl hK'0
-        have h2 : Nat.find (hex k0) ≤ p := Nat.find_le hpos
-        rw [hK'star] at h1
-        omega
-      have hilt_p : i < p := by omega
-      obtain ⟨k, hkK', hk0eq⟩ := ih i hilt_p K' (Yseq K' i) hi3 rfl
-      have hklead : Yseq k 0 < mstar := hlead k hkK'
+    have hp : 1 ≤ p := by omega
+    suffices ∃ k ≥ k0, Yseq k (p - 1) = v by
+      obtain ⟨k, hk, hkv⟩ := this
+      obtain ⟨m, hm, hmv⟩ := ih (p - 1) (by omega) k v hv hkv
+      exact ⟨m, hk.trans hm, hmv⟩
+    -- If `v` never moves one place left, every step leaves it at `p`.
+    by_contra hnever
+    push Not at hnever
+    have hsmall (k : ℕ) (hk : k0 ≤ k) (hkv : Yseq k p = v) : ¬ p - 1 < Yseq k 0 := by
+      intro hlt
+      apply hnever (k + 1) (hk.trans (Nat.le_succ k))
+      rw [Yseq_succ, tbStep_fwd _ p hp hlt, hkv]
+    have hstay (k : ℕ) (hk : k0 ≤ k) : Yseq k p = v := by
+      induction k, hk using Nat.le_induction with
+      | base => exact hpos
+      | succ k hk ihk =>
+        rw [Yseq_succ, tbStep_fwd_stay _ p hp (hsmall k hk ihk), ihk]
+    -- The `p` distinct entries ahead of `v` cannot all fit in [3, p).
+    have hcard : (Finset.Ico 3 p).card < ((Finset.range p).image (Yseq k0)).card := by
+      rw [Nat.card_Ico, Finset.card_image_of_injective _ (Yseq_injective k0), Finset.card_range]
       omega
+    obtain ⟨y, hy, hout⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
+    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hy
+    have hi3 := three_le_Yseq k0 i
+    have hlarge : p ≤ Yseq k0 i := le_of_not_gt fun h => hout (Finset.mem_Ico.mpr ⟨hi3, h⟩)
+    -- By induction this earlier entry leads, forcing the shift.
+    obtain ⟨k, hk, heq⟩ := ih i (Finset.mem_range.mp hi) k0 _ hi3 rfl
+    exact hsmall k hk (hstay k hk) (by omega)
 
 /-- **Kozar's conjecture on the throwback sequence.** For a sequence
 $Y = (Y_0, Y_1, Y_2, \dots)$ of natural numbers, the throwback step produces the sequence $Y'$
