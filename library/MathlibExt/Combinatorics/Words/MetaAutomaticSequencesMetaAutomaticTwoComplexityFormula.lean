@@ -33,53 +33,31 @@ namespace MetaMathlibExt
 private theorem block_formula (i : ℕ) :
     metaAutomaticTwo i = xor (metaAutomaticTwo (i / 8))
       ([false, true, true, false].getD (i % 4) false) := by
-  obtain ⟨w, hw₀, hwstep, hwout⟩ := metaAutomaticTwo_morphism_coding
-  let step (q d : ℕ) : ℕ :=
-    ([[0, 1, 3, 2], [2, 3, 1, 0], [3, 2, 0, 1], [1, 0, 2, 3]].getD q []).getD d 0
-  let bits : List Bool := [false, true, true, false]
-  have hwbound (m : ℕ) : w m < 4 := by
-    induction m using Nat.strongRecOn with
-    | ind m ih =>
-      by_cases hm : m = 0
-      · simp [hm, hw₀]
-      have hq := ih (m / 4) (Nat.div_lt_self (by omega) (by decide))
-      have hr : m % 4 < 4 := Nat.mod_lt _ (by decide)
-      have he := hwstep (m / 4) (m % 4) hr
-      rw [Nat.div_add_mod] at he
-      interval_cases h : w (m / 4) <;> interval_cases h' : m % 4 <;> simp_all
-  have h64 (n r : ℕ) (hr : r < 64) :
-      metaAutomaticTwo (64 * n + r) = xor (metaAutomaticTwo n)
-        (xor (bits.getD (r % 4) false) (bits.getD (r / 8 % 4) false)) := by
-    have he : w (64 * n + r) =
-        step (step (step (w n) (r / 16)) (r / 4 % 4)) (r % 4) := by
-      rw [show 64 * n + r = 4 * (16 * n + r / 4) + r % 4 by omega,
-        hwstep _ _ (by omega),
-        show 16 * n + r / 4 = 4 * (4 * n + r / 16) + r / 4 % 4 by omega,
-        hwstep _ _ (by omega), hwstep n (r / 16) (by omega)]
-    have hc : ∀ (q : Fin 4) (s : Fin 64),
-        decide (step (step (step q.val (s.val / 16)) (s.val / 4 % 4)) (s.val % 4) % 2 = 1) =
-          xor (decide (q.val % 2 = 1))
-            (xor (bits.getD (s.val % 4) false) (bits.getD (s.val / 8 % 4) false)) := by
-      decide
-    simpa only [hwout, he] using hc ⟨w n, hwbound n⟩ ⟨r, hr⟩
-  induction i using Nat.strongRecOn with
-  | ind i ih =>
-    by_cases hi : i = 0
-    · simp [hi, metaAutomaticTwo]
-    have h := h64 (i / 64) (i % 64) (Nat.mod_lt _ (by decide))
-    rw [Nat.div_add_mod] at h
-    have hlow : i % 64 % 4 = i % 4 := by omega
-    have hhigh : i % 64 / 8 % 4 = i / 8 % 4 := by omega
-    rw [hlow, hhigh] at h
-    have hsmall := ih (i / 8) (Nat.div_lt_self (by omega) (by decide))
-    rw [Nat.div_div_eq_div_mul] at hsmall
-    rw [h, hsmall]
-    change xor (metaAutomaticTwo (i / 64))
-      (xor (bits.getD (i % 4) false) (bits.getD (i / 8 % 4) false)) =
-        xor (xor (metaAutomaticTwo (i / 64)) (bits.getD (i / 8 % 4) false))
-          (bits.getD (i % 4) false)
-    cases metaAutomaticTwo (i / 64) <;> cases bits.getD (i % 4) false <;>
-      cases bits.getD (i / 8 % 4) false <;> rfl
+  have odd (n : ℕ) : metaAutomaticTwo (2 * n + 1) = !metaAutomaticTwo (2 * n) := by
+    cases h : metaAutomaticTwo (2 * n) <;> simpa [h] using metaAutomaticTwo_balanced n
+  have four (n : ℕ) : metaAutomaticTwo (4 * n) =
+      xor (metaAutomaticTwo n) (metaAutomaticTwo (2 * n)) := by
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · simp [metaAutomaticTwo]
+    rw [(metaAutomaticTwo_rec n).1 hn, (metaAutomaticTwo_recover n).1, ← Bool.xor_assoc]
+    simp
+  have two (n : ℕ) : metaAutomaticTwo (4 * n + 2) = !metaAutomaticTwo (4 * n) := by
+    rw [(metaAutomaticTwo_rec n).2.2.1, four]
+    cases metaAutomaticTwo n <;> simp [odd]
+  -- The two halves of an octal block start with the same bit: both XOR inputs flip.
+  have first : metaAutomaticTwo (4 * (i / 4)) = metaAutomaticTwo (i / 8) := by
+    let m := i / 8
+    have cancel : xor (metaAutomaticTwo (2 * m)) (metaAutomaticTwo (4 * m)) =
+        metaAutomaticTwo m := by rw [four, Bool.xor_left_comm]; simp
+    rw [four]
+    obtain h | h : i / 4 = 2 * m ∨ i / 4 = 2 * m + 1 := by omega
+    · rw [h, show 2 * (2 * m) = 4 * m by omega, cancel]
+    · rw [h, odd, show 2 * (2 * m + 1) = 4 * m + 2 by omega, two, Bool.not_xor_not, cancel]
+  have one : metaAutomaticTwo (4 * (i / 4) + 1) = !metaAutomaticTwo (4 * (i / 4)) := by
+    rw [show 4 * (i / 4) = 2 * (2 * (i / 4)) by omega, odd]
+  conv_lhs => rw [← Nat.div_add_mod i 4]
+  have hi : i % 4 < 4 := Nat.mod_lt _ (by decide)
+  interval_cases i % 4 <;> simp [one, two, (metaAutomaticTwo_rec (i / 4)).2.2.2, first]
 
 private theorem no_constant_triple (i : ℕ) :
     ¬ (metaAutomaticTwo i = metaAutomaticTwo (i + 1) ∧
@@ -95,25 +73,16 @@ private theorem no_constant_triple (i : ℕ) :
     rw [← he, h.2] at hb
     cases hv : metaAutomaticTwo (i + 2) <;> rw [hv] at hb <;> contradiction
 
-private def shortBlock (r : Fin 8) (v : Fin 3 → Bool) : Fin 15 → Bool :=
-  fun j => xor (v ⟨(r.val + j.val) / 8, by omega⟩)
+private def sampleFactor (n : ℕ) (r : Fin 8) (u : Fin 3 → Bool) : Fin n → Bool :=
+  fun j => xor (u ⟨((r.val + j.val) / 8) % 3, Nat.mod_lt _ (by decide)⟩)
     ([false, true, true, false].getD ((r.val + j.val) % 4) false)
 
-private theorem shortBlock_alignment (r s : Fin 8) (u v : Fin 3 → Bool)
-    (hu : ¬ (u 0 = u 1 ∧ u 1 = u 2))
-    (hv : ¬ (v 0 = v 1 ∧ v 1 = v 2))
-    (h : shortBlock r u = shortBlock s v) : r = s := by
-  have check : ∀ (r s : Fin 8) (u v : Fin 3 → Bool),
-      ¬ (u 0 = u 1 ∧ u 1 = u 2) → ¬ (v 0 = v 1 ∧ v 1 = v 2) →
-      shortBlock r u = shortBlock s v → r = s := by decide
-  exact check r s u v hu hv h
-
-private theorem shortBlock_factor (n s : ℕ) (hn : 15 ≤ n) (j : Fin 15) :
-    shortBlock ⟨s % 8, Nat.mod_lt _ (by decide)⟩
-      (InfiniteWord.factor metaAutomaticTwo 3 (s / 8)) j =
-      InfiniteWord.factor metaAutomaticTwo n s ⟨j.val, by omega⟩ := by
-  simp only [shortBlock, InfiniteWord.factor_apply]
-  rw [block_formula (s + j.val)]
+private theorem sampleFactor_occurrence (n i : ℕ) (r : Fin 8) (hn : n ≤ 17) :
+    sampleFactor n r (InfiniteWord.factor metaAutomaticTwo 3 i) =
+      InfiniteWord.factor metaAutomaticTwo n (8 * i + r.val) := by
+  funext j
+  simp only [sampleFactor, InfiniteWord.factor_apply]
+  rw [block_formula (8 * i + r.val + j.val)]
   congr 1
   · congr 1
     omega
@@ -123,26 +92,18 @@ private theorem shortBlock_factor (n s : ℕ) (hn : 15 ≤ n) (j : Fin 15) :
 private theorem factor_alignment (n s t : ℕ) (hn : 15 ≤ n)
     (h : InfiniteWord.factor metaAutomaticTwo n s =
       InfiniteWord.factor metaAutomaticTwo n t) : s % 8 = t % 8 := by
-  let r : Fin 8 := ⟨s % 8, Nat.mod_lt _ (by decide)⟩
-  let q : Fin 8 := ⟨t % 8, Nat.mod_lt _ (by decide)⟩
-  have hu : ¬ (InfiniteWord.factor metaAutomaticTwo 3 (s / 8) 0 =
-      InfiniteWord.factor metaAutomaticTwo 3 (s / 8) 1 ∧
-      InfiniteWord.factor metaAutomaticTwo 3 (s / 8) 1 =
-      InfiniteWord.factor metaAutomaticTwo 3 (s / 8) 2) := by
-    simpa [InfiniteWord.factor_apply]
-      using no_constant_triple (s / 8)
-  have hv : ¬ (InfiniteWord.factor metaAutomaticTwo 3 (t / 8) 0 =
-      InfiniteWord.factor metaAutomaticTwo 3 (t / 8) 1 ∧
-      InfiniteWord.factor metaAutomaticTwo 3 (t / 8) 1 =
-      InfiniteWord.factor metaAutomaticTwo 3 (t / 8) 2) := by
-    simpa [InfiniteWord.factor_apply]
-      using no_constant_triple (t / 8)
-  have hs : shortBlock r (InfiniteWord.factor metaAutomaticTwo 3 (s / 8)) =
-      shortBlock q (InfiniteWord.factor metaAutomaticTwo 3 (t / 8)) := by
-    funext j
-    rw [shortBlock_factor n s hn j, shortBlock_factor n t hn j]
-    exact congrFun h ⟨j.val, by omega⟩
-  exact congrArg Fin.val (shortBlock_alignment r q _ _ hu hv hs)
+  have check : ∀ (r s : Fin 8) (u v : Fin 3 → Bool),
+      ¬ (u 0 = u 1 ∧ u 1 = u 2) → ¬ (v 0 = v 1 ∧ v 1 = v 2) →
+      sampleFactor 15 r u = sampleFactor 15 s v → r = s := by decide
+  let r (i : ℕ) : Fin 8 := ⟨i % 8, Nat.mod_lt _ (by decide)⟩
+  have sample (i : ℕ) : sampleFactor 15 (r i) (InfiniteWord.factor metaAutomaticTwo 3 (i / 8)) =
+      InfiniteWord.factor metaAutomaticTwo 15 i := by
+    simpa only [r, Nat.div_add_mod] using sampleFactor_occurrence 15 (i / 8) (r i) (by decide)
+  have h15 : InfiniteWord.factor metaAutomaticTwo 15 s =
+      InfiniteWord.factor metaAutomaticTwo 15 t := funext fun j => congrFun h (j.castLE hn)
+  rw [← sample s, ← sample t] at h15
+  exact congrArg Fin.val
+    (check _ _ _ _ (no_constant_triple (s / 8)) (no_constant_triple (t / 8)) h15)
 
 private def expandFactor (n : ℕ) (r : Fin 8)
     (u : Fin ((n + r.val + 7) / 8) → Bool) : Fin n → Bool :=
@@ -230,26 +191,10 @@ private theorem all_triples_occur : ∀ u : Fin 3 → Bool,
   rw [List.getElem?_map, List.getElem?_range (by omega), hi j] at h
   exact Option.some.inj h
 
-private def sampleFactor (n : ℕ) (r : Fin 8) (u : Fin 3 → Bool) : Fin n → Bool :=
-  fun j => xor (u ⟨((r.val + j.val) / 8) % 3, Nat.mod_lt _ (by decide)⟩)
-    ([false, true, true, false].getD ((r.val + j.val) % 4) false)
-
 private def smallFactors (n : ℕ) : Finset (Fin n → Bool) :=
   ((Finset.univ : Finset (Fin 8 × (Fin 3 → Bool))).filter
     (fun x => ¬ (x.2 0 = x.2 1 ∧ x.2 1 = x.2 2))).image
       (fun x => sampleFactor n x.1 x.2)
-
-private theorem sampleFactor_occurrence (n i : ℕ) (r : Fin 8) (hn : n ≤ 17) :
-    sampleFactor n r (InfiniteWord.factor metaAutomaticTwo 3 i) =
-      InfiniteWord.factor metaAutomaticTwo n (8 * i + r.val) := by
-  funext j
-  simp only [sampleFactor, InfiniteWord.factor_apply]
-  rw [block_formula (8 * i + r.val + j.val)]
-  congr 1
-  · congr 1
-    omega
-  · congr 1
-    omega
 
 private theorem smallFactors_eq (n : ℕ) (hn : n ≤ 17) :
     (smallFactors n : Set (Fin n → Bool)) = InfiniteWord.factorSet metaAutomaticTwo n := by
@@ -340,30 +285,13 @@ private theorem scale_parameters (k : ℕ) (hk : 4 ≤ k) :
       lowerCut k = 8 * lowerCut (k - 3) - 7 ∧
       upperCut k = 8 * upperCut (k - 3) - 7 := by
   have hm : (k - 3) % 3 = k % 3 := by omega
-  have hp : (2 : ℕ) ^ k = 8 * 2 ^ (k - 3) := by
-    rw [show k = (k - 3) + 3 by omega, pow_add]
-    norm_num
+  have hp := pow_mul_pow_sub (2 : ℕ) (show 3 ≤ k by omega)
+  have hp₁ := pow_mul_pow_sub (2 : ℕ) (show 3 ≤ k - 1 by omega)
+  simp only [baseOffset, upperCut, lowerCut, hm, Nat.sub_right_comm k 3]
+  split
+  · have hp₂ := pow_mul_pow_sub (2 : ℕ) (show 3 ≤ k - 2 by omega)
     omega
-  have hp₁ : (2 : ℕ) ^ (k - 1) = 8 * 2 ^ (k - 3 - 1) := by
-    rw [show k - 1 = (k - 3 - 1) + 3 by omega, pow_add]
-    norm_num
-    omega
-  have hl : lowerCut k = 8 * lowerCut (k - 3) - 7 := by simp only [lowerCut, hp]; omega
-  refine ⟨?_, hl, ?_⟩
-  · simp only [baseOffset, hm]
-    split <;> simp_all
-  · simp only [upperCut, hm]
-    split
-    · have hp₂ : (2 : ℕ) ^ (k - 2) = 8 * 2 ^ (k - 3 - 2) := by
-        rw [show k - 2 = (k - 3 - 2) + 3 by omega, pow_add]
-        norm_num
-        omega
-      rw [hp₂]
-      omega
-    · split
-      · rw [hp₁]
-        omega
-      · exact hl
+  · split <;> omega
 
 private theorem value_recurrence (k n : ℕ) (hk : 4 ≤ k) :
     complexityValue k n =
@@ -403,10 +331,8 @@ private theorem complexity_dyadic (k n : ℕ) (hk : 1 ≤ k)
         norm_num at hlo hhi
         interval_cases n <;> norm_num [complexityValue, baseOffset, lowerCut, upperCut]
     · have hk₄ : 4 ≤ k := by omega
-      have hp : (2 : ℕ) ^ k = 8 * 2 ^ (k - 3) := by
-        rw [show k = (k - 3) + 3 by omega, pow_add]
-        norm_num
-        omega
+      have hp : (2 : ℕ) ^ k = 8 * 2 ^ (k - 3) :=
+        (pow_mul_pow_sub 2 (show 3 ≤ k by omega)).symm
       have hn : 15 ≤ n := by
         have h16 : (2 : ℕ) ^ 4 ≤ 2 ^ k := Nat.pow_le_pow_right (by decide) hk₄
         norm_num at h16
