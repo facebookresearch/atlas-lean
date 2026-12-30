@@ -390,6 +390,20 @@ private lemma gap_ancestor_lower {u v : GridVertex cap} {k : ℕ}
   rw [← (up_of_ancestor _ hu).2.1, ← (up_of_ancestor _ hv).2.1]
   exact gap_half _ _
 
+/-- Suppose both vertices have level at least $k+1$, their level-$(k+1)$ ancestors have the
+same branch, and every column between them (inclusive) permits that level. Their level-$k$
+ancestors also share a branch and an admissible interval, and their column gap is at most
+half the previous gap rounded up. -/
+private lemma arch_step {u v : GridVertex cap} {k : ℕ}
+    (hu : k + 1 ≤ u.level) (hv : k + 1 ≤ v.level)
+    (ha : Along (u.ancestor (k + 1)) (v.ancestor (k + 1))) :
+    Along (u.ancestor k) (v.ancestor k) ∧
+      gap (u.ancestor k).column (v.ancestor k).column ≤
+        (gap (u.ancestor (k + 1)).column (v.ancestor (k + 1)).column + 1) / 2 := by
+  have h := along_lower ha (ancestor_level _ hu).symm
+  rw [ancestor_ancestor _ (Nat.le_succ _) hu, ancestor_ancestor _ (Nat.le_succ _) hv] at h
+  exact ⟨h, gap_ancestor_lower hu hv⟩
+
 private lemma gap_ancestor_le {u v : GridVertex cap} {j k : ℕ} (h : j ≤ k)
     (hu : k ≤ u.level) (hv : k ≤ v.level) :
     gap (u.ancestor j).column (v.ancestor j).column ≤
@@ -422,20 +436,12 @@ private lemma arch_le_length {u v : GridVertex cap} (p : (graph cap).Walk u v) :
       · have he := up_project hu hk
         exact ⟨k, hk, hw, by rwa [he], by rw [he]; omega⟩
       · have he : k = u.level + 1 := by omega
-        have hv' : u.level ≤ v.level := by omega
-        have hw' : u.level ≤ w.level := by omega
-        have hlower : u.level ≤ (v.ancestor k).level := by
-          rw [ancestor_level _ hv]
-          omega
-        have hstep := gap_ancestor_lower (u := v) (v := w)
-          (k := u.level) (by omega) (by omega)
-        rw [← he, up_ancestor hu] at hstep
-        have h' := along_ancestor hband hlower
-        rw [ancestor_ancestor _ (by omega : u.level ≤ k) hv,
-          ancestor_ancestor _ (by omega : u.level ≤ k) hw, up_ancestor hu] at h'
-        exact ⟨u.level, le_rfl, hw', by simpa only [ancestor_self] using h', by
-          rw [ancestor_self]
-          omega⟩
+        subst k
+        obtain ⟨h', hstep⟩ := arch_step hv hw hband
+        rw [up_ancestor hu] at h' hstep
+        refine ⟨u.level, le_rfl, Nat.le_of_succ_le hw, ?_⟩
+        rw [ancestor_self]
+        exact ⟨h', by omega⟩
     · have hlevel := hu.1
       have hk : k ≤ u.level := by omega
       have he := up_project hu hv
@@ -465,13 +471,10 @@ private lemma shortest_arch_gap {u v : GridVertex cap} {k : ℕ} (hk : 0 < k)
     (hd : (graph cap).dist u v = (u.level - k) + (v.level - k) +
       gap (u.ancestor k).column (v.ancestor k).column) :
     gap (u.ancestor k).column (v.ancestor k).column ≤ 5 := by
-  have hstep : k - 1 + 1 = k := by omega
-  have hgap := gap_ancestor_lower (u := u) (v := v) (k := k - 1)
-    (by omega) (by omega)
-  rw [hstep] at hgap
-  have hl := along_ancestor ha (k := k - 1) (by rw [ancestor_level _ hu]; omega)
-  rw [ancestor_ancestor _ (Nat.sub_le ..) hu, ancestor_ancestor _ (Nat.sub_le ..) hv] at hl
-  have hs := dist_le_arch (by omega) (by omega) hl
+  obtain _ | k := k
+  · omega
+  obtain ⟨hl, hgap⟩ := arch_step hu hv ha
+  have hs := dist_le_arch (Nat.le_of_succ_le hu) (Nat.le_of_succ_le hv) hl
   omega
 
 private def ShortArch (u v : GridVertex cap) (k : ℕ) : Prop :=
@@ -524,33 +527,22 @@ private lemma shortArch_prev_of_along {u v : GridVertex cap} {k : ℕ}
     (h : Along (u.ancestor (k + 1)) (v.ancestor (k + 1)))
     (hd : gap (u.ancestor (k + 1)).column (v.ancestor (k + 1)).column ≤ 2) :
     ShortArch u v k := by
-  have h' := along_lower h (ancestor_level _ hu).symm
-  rw [ancestor_ancestor _ (Nat.le_succ _) hu, ancestor_ancestor _ (Nat.le_succ _) hv] at h'
-  have hs := gap_ancestor_lower hu hv
-  exact ⟨by omega, by omega, h', by omega⟩
+  obtain ⟨h', hs⟩ := arch_step hu hv h
+  exact ⟨Nat.le_of_succ_le hu, Nat.le_of_succ_le hv, h', by omega⟩
 
 private lemma mergeLevel_triangle (u v w : GridVertex cap) :
     min (mergeLevel u v) (mergeLevel v w) ≤ mergeLevel u w + 1 := by
-  let k := min (mergeLevel u v) (mergeLevel v w)
-  by_cases hk : k = 0
-  · omega
-  have h₁ : k ≤ mergeLevel u v := min_le_left ..
-  have h₂ : k ≤ mergeLevel v w := min_le_right ..
+  generalize hk : min (mergeLevel u v) (mergeLevel v w) = k
+  obtain _ | k := k
+  · exact Nat.zero_le _
+  have h₁ : k + 1 ≤ mergeLevel u v := hk ▸ min_le_left ..
+  have h₂ : k + 1 ≤ mergeLevel v w := hk ▸ min_le_right ..
   have hu := shortArch_lower h₁ (shortArch_of_mergeLevel_pos (by omega))
   have hw := shortArch_lower h₂ (shortArch_of_mergeLevel_pos (by omega))
-  have hgap := gap_triangle (u.ancestor k).column (v.ancestor k).column (w.ancestor k).column
-  have hgap' : gap (u.ancestor k).column (w.ancestor k).column ≤ 2 :=
-    hgap.trans (Nat.add_le_add hu.2.2.2 hw.2.2.2)
-  have ha := along_trans hu.2.2.1 hw.2.2.1
-  have he : k - 1 + 1 = k := by omega
-  have hs : ShortArch u w (k - 1) := by
-    apply shortArch_prev_of_along <;> rw [he]
-    · exact hu.1
-    · exact hw.2.1
-    · exact ha
-    · exact hgap'
-  have H := le_mergeLevel hs
-  omega
+  apply Nat.succ_le_succ
+  apply le_mergeLevel
+  refine shortArch_prev_of_along hu.1 hw.2.1 (along_trans hu.2.2.1 hw.2.2.1) ?_
+  exact (gap_triangle _ _ _).trans (Nat.add_le_add hu.2.2.2 hw.2.2.2)
 
 private lemma base_gap_le {u v : GridVertex cap} {k : ℕ} (hu : k ≤ u.level)
     (hv : k ≤ v.level) :
@@ -571,43 +563,24 @@ private lemma base_gap_of_mergeLevel_pos {u v : GridVertex cap} (h : 0 < mergeLe
 private lemma similarity_triangle (u v w : GridVertex cap) :
     min (similarity u v) (similarity v w) ≤ similarity u w + 2 := by
   have h := mergeLevel_triangle u v w
+  have huv := (Nat.eq_zero_or_pos (mergeLevel u v)).imp_right base_gap_of_mergeLevel_pos
+  have hvw := (Nat.eq_zero_or_pos (mergeLevel v w)).imp_right base_gap_of_mergeLevel_pos
+  unfold gap at huv hvw
   unfold similarity
-  by_cases h₁ : mergeLevel u v = 0
-  · by_cases h₂ : mergeLevel v w = 0
-    · omega
-    · have hg := base_gap_of_mergeLevel_pos (show 0 < mergeLevel v w by omega)
-      unfold gap at hg
-      omega
-  · have hg := base_gap_of_mergeLevel_pos (Nat.pos_of_ne_zero h₁)
-    unfold gap at hg
-    by_cases h₂ : mergeLevel v w = 0
-    · omega
-    · have hg' := base_gap_of_mergeLevel_pos (Nat.pos_of_ne_zero h₂)
-      unfold gap at hg'
-      omega
+  omega
 
 private lemma level_le_mergeLevel_add_three {u v : GridVertex cap} {k : ℕ}
     (hu : k ≤ u.level) (hv : k ≤ v.level) (ha : Along (u.ancestor k) (v.ancestor k))
     (hgap : gap (u.ancestor k).column (v.ancestor k).column ≤ 5) :
     k ≤ mergeLevel u v + 3 := by
-  by_cases hk : k ≤ 3
+  obtain _ | _ | _ | k := k
   · omega
-  have hstep (i : ℕ) (hi : i + 1 ≤ k) :
-      gap (u.ancestor i).column (v.ancestor i).column ≤
-        (gap (u.ancestor (i + 1)).column (v.ancestor (i + 1)).column + 1) / 2 :=
-    gap_ancestor_lower (hi.trans hu) (hi.trans hv)
-  have h₂ := hstep (k - 1) (by omega)
-  have h₃ := hstep (k - 2) (by omega)
-  have h₄ := hstep (k - 3) (by omega)
-  rw [show k - 1 + 1 = k by omega] at h₂
-  rw [show k - 2 + 1 = k - 1 by omega] at h₃
-  rw [show k - 3 + 1 = k - 2 by omega] at h₄
-  have hh : k - 3 ≤ (u.ancestor k).level := by rw [ancestor_level _ hu]; omega
-  have h' := along_ancestor ha hh
-  rw [ancestor_ancestor _ (Nat.sub_le ..) hu, ancestor_ancestor _ (Nat.sub_le ..) hv] at h'
-  have hp := le_mergeLevel (u := u) (v := v) (k := k - 3)
-    ⟨by omega, by omega, h', by omega⟩
-  omega
+  · omega
+  · omega
+  obtain ⟨ha₂, hg₂⟩ := arch_step (k := k + 1 + 1) hu hv ha
+  obtain ⟨ha₁, hg₁⟩ := arch_step (k := k + 1) (by omega) (by omega) ha₂
+  have hs := shortArch_prev_of_along (by omega) (by omega) ha₁ (by omega)
+  exact Nat.add_le_add_right (le_mergeLevel hs) 3
 
 private lemma dist_similarity (u v : GridVertex cap) :
     (graph cap).dist u v + 2 * similarity u v ≤ u.level + v.level + u.base + v.base + 1 ∧
@@ -906,17 +879,10 @@ private lemma mem_pairs {s : Finset V} {p : V × V} :
 omit [G.LocallyFinite] in
 private lemma sum_pairs_swap (s : Finset V) (f : V → V → ℝ) :
     ∑ p ∈ pairs G s, f p.2 p.1 = ∑ p ∈ pairs G s, f p.1 p.2 := by
-  apply Finset.sum_bij (fun p _ ↦ p.swap)
-  · intro p hp
-    obtain ⟨ha, hb, h⟩ := mem_pairs.mp hp
-    exact mem_pairs.mpr ⟨hb, ha, h.symm⟩
-  · intro p _ q _ h
-    exact Prod.swap_injective h
-  · intro p hp
-    obtain ⟨ha, hb, h⟩ := mem_pairs.mp hp
-    exact ⟨p.swap, mem_pairs.mpr ⟨hb, ha, h.symm⟩, Prod.swap_swap _⟩
-  · intro p _
-    rfl
+  refine Finset.sum_equiv (Equiv.prodComm V V) ?_ (fun _ _ ↦ rfl)
+  intro p
+  simp only [mem_pairs, Equiv.prodComm_apply, Prod.fst_swap, Prod.snd_swap]
+  rw [G.adj_comm, and_left_comm]
 
 open scoped Classical in
 omit [G.LocallyFinite] in
@@ -1013,12 +979,8 @@ private lemma energy_green_le (hd : ∀ x, 0 < vertexDegree G x) (o : V) (n : �
 
 private lemma degree_pos_of_connected [Infinite V] (hc : G.Connected) (x : V) :
     0 < vertexDegree G x := by
-  rw [degree_eq, G.degree_pos_iff_exists_adj]
-  obtain ⟨y, hy⟩ := exists_ne x
-  obtain ⟨p⟩ := hc x y
-  cases p with
-  | nil => exact (hy rfl).elim
-  | cons hadj _ => exact ⟨_, hadj⟩
+  rw [degree_eq]
+  exact hc.preconnected.degree_pos_of_nontrivial x
 
 private lemma evolve_le_along (hd : ∀ x, 0 < vertexDegree G x) (o : V)
     {x y : V} (p : G.Walk x y) :
@@ -1183,15 +1145,12 @@ private lemma voltage_zero_of_meets (h : G.IsTree) (o v : V) (b : Finset V)
     rw [min_eq_right (hL'.trans hl), Finset.filter_eq_self]
     intro i hi
     have hi' := Finset.mem_range.mp hi
-    have h₁ : i ≤ ((rootPath h o v).takeUntil w hv).length := by
-      rw [hp, rootPath_length]
-      omega
     have h₂ : i + 1 ≤ ((rootPath h o v).takeUntil w hv).length := by
       rw [hp, rootPath_length]
-      omega
+      exact hi'.trans_le hL'
     apply Finset.mem_image.mpr
     refine ⟨(w, i), Finset.mem_product.mpr ⟨hw, hi⟩, ?_⟩
-    rw [← hp, segment, segment, (rootPath h o v).getVert_takeUntil hv h₁,
+    rw [← hp, segment, segment, (rootPath h o v).getVert_takeUntil hv (Nat.le_of_succ_le h₂),
       (rootPath h o v).getVert_takeUntil hv h₂]
   have hd : (L : ℝ) ≠ 0 := (Nat.cast_pos.mpr hL).ne'
   simp [voltage, hlevels, hd]
@@ -1205,25 +1164,20 @@ private lemma usedLevels_adj (h : G.IsTree) (o : V) (b : Finset V) (L : ℕ) {x 
       else usedLevels h o x b L := by
   classical
   have hh := rootPath_succ h o ha hd
-  ext i
-  by_cases hi : i < G.dist o x
-  · have he : segment (rootPath h o y) i = segment (rootPath h o x) i := by
-      rw [hh, segment_concat _ ha (by rwa [rootPath_length])]
-    have heq : i < min (G.dist o y) L ↔ i < min (G.dist o x) L := by omega
-    have hm : i ∈ usedLevels h o y b L ↔ i ∈ usedLevels h o x b L := by
-      simp only [usedLevels, Finset.mem_filter, Finset.mem_range, he, heq]
-    rw [hm]
-    split
-    · simp only [Finset.mem_insert, ne_of_lt hi, false_or]
-    · rfl
-  · by_cases he : i = G.dist o x
-    · subst i
-      have hb : segment (rootPath h o y) (G.dist o x) = (x, y) := by
-        rw [hh, ← rootPath_length h o x, segment_concat_last]
-      simp only [usedLevels, Finset.mem_filter, Finset.mem_range, hb]
-      split <;> simp only [Finset.mem_insert, Finset.mem_filter, Finset.mem_range] <;> grind
-    · simp only [usedLevels, Finset.mem_filter, Finset.mem_range]
-      split <;> simp only [Finset.mem_insert, Finset.mem_filter, Finset.mem_range] <;> omega
+  have hprefix : (range (min (G.dist o x) L)).filter
+      (fun i ↦ segment (rootPath h o y) i ∈ edgesTo h o b L) = usedLevels h o x b L := by
+    apply Finset.filter_congr
+    intro i hi
+    have hi' := (lt_min_iff.mp (Finset.mem_range.mp hi)).1
+    rw [hh, segment_concat _ ha (by rwa [rootPath_length])]
+  rw [← hprefix, usedLevels, ← hd]
+  by_cases hx : G.dist o x < L
+  · have hb : segment (rootPath h o y) (G.dist o x) = (x, y) := by
+      rw [hh, ← rootPath_length h o x, segment_concat_last]
+    simp only [min_eq_left (show G.dist o x + 1 ≤ L from hx), min_eq_left hx.le,
+      Finset.range_add_one, Finset.filter_insert, hb, hx, true_and]
+  · simp only [min_eq_right (le_of_not_gt hx), min_eq_right (by omega : L ≤ G.dist o x + 1),
+      hx, false_and, ite_false]
 
 private lemma voltage_adj (h : G.IsTree) (o : V) (b : Finset V) (L : ℕ) {x y : V}
     (ha : G.Adj x y) (hd : G.dist o x + 1 = G.dist o y) :
@@ -1399,13 +1353,8 @@ private noncomputable def join {S T U : (V → ℝ) → ℝ} (r : Transfer G S T
 private lemma cost_join {S T U : (V → ℝ) → ℝ} (r : Transfer G S T) (s : Transfer G T U)
     (h : Disjoint r.edges s.edges) : cost (join r s h) = cost r + cost s := by
   classical
-  unfold cost
-  change (∑ p ∈ r.edges ∪ s.edges, (if p ∈ r.edges then r.weight p else s.weight p) ^ 2) = _
-  rw [Finset.sum_union h]
-  congr 1
-  · exact Finset.sum_congr rfl fun p hp ↦ by rw [ite_eq_left hp]
-  · exact Finset.sum_congr rfl fun p hp ↦ by
-      rw [ite_eq_right (fun hpr ↦ Finset.disjoint_left.mp h hpr hp)]
+  simp only [cost, join, ite_pow, Finset.sum_ite, Finset.filter_mem_eq_inter,
+    ← Finset.sdiff_eq_filter, Finset.union_inter_cancel_left, Finset.union_sdiff_cancel_left h]
 
 private noncomputable def reverse {S T : (V → ℝ) → ℝ} (r : Transfer G S T) :
     Transfer G T S where
@@ -1454,9 +1403,7 @@ private lemma mean_zero_off_support {cap : ℕ → ℕ} (x n : ℕ) (h : n ≤ c
 
 private lemma interval_sum_diff (f : ℕ → ℝ) {a b : ℕ} (hab : a ≤ b) :
     ∑ i ∈ Finset.Ico a b, (f i - f (i + 1)) = f a - f b := by
-  induction b, hab using Nat.le_induction with
-  | base => simp
-  | succ b h ih => rw [Finset.sum_Ico_succ_top h, ih]; ring
+  simpa only [← Finset.sum_neg_distrib, neg_sub] using congrArg Neg.neg (Finset.sum_Ico_sub f hab)
 
 private lemma horizontalColumnCap {cap : ℕ → ℕ} {a b n j : ℕ}
     (h : ∀ x, a ≤ x → x ≤ b → n ≤ cap x) (h₁ : a * 2 ^ n ≤ j)
