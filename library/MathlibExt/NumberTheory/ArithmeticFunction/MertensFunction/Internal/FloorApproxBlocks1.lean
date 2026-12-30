@@ -1,0 +1,158 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.NumberTheory.ArithmeticFunction.MertensFunction.Internal.FloorApproxCore
+
+/-!
+# Kernel tests of the floor-function certificate, blocks 1 to 43 (internal)
+
+Each block test `ok` is checked by `decide +kernel` in its own declaration.
+-/
+
+namespace MetaMathlibExt.FloorApprox.Internal
+
+-- Elaborate the block tests one at a time, so that their memory does not pile up.
+set_option Elab.async false
+
+private lemma ok1 : ok 0 3617 549755813889 549755813888 0 1 := by decide +kernel
+
+private lemma ok2 : ok 3617 226 549755813888 549755813884 644007 134 := by decide +kernel
+
+private lemma ok3 : ok 3843 240 549755813884 549755813877 1429990 147 := by decide +kernel
+
+private lemma ok4 : ok 4083 255 549755813877 549755813884 1501884 155 := by decide +kernel
+
+private lemma ok5 : ok 4338 271 549755813884 549755813892 528499 164 := by decide +kernel
+
+private lemma ok6 : ok 4609 288 549755813892 549755813912 1226232 178 := by decide +kernel
+
+private lemma ok7 : ok 4897 306 549755813912 549755813892 796152 182 := by decide +kernel
+
+private lemma ok8 : ok 5203 325 549755813892 549755813895 956738 197 := by decide +kernel
+
+private lemma ok9 : ok 5528 345 549755813895 549755813885 1132162 210 := by decide +kernel
+
+private lemma ok10 : ok 5873 367 549755813885 549755813882 337064 225 := by decide +kernel
+
+private lemma ok11 : ok 6240 390 549755813882 549755813876 1366108 238 := by decide +kernel
+
+private lemma ok12 : ok 6630 414 549755813876 549755813866 1400951 248 := by decide +kernel
+
+private lemma ok13 : ok 7044 440 549755813866 549755813904 766441 242 := by decide +kernel
+
+private lemma ok14 : ok 7484 467 549755813904 549755813875 563854 239 := by decide +kernel
+
+private lemma ok15 : ok 7951 497 549755813875 549755813901 748803 252 := by decide +kernel
+
+private lemma ok16 : ok 8448 528 549755813901 549755813892 1036484 267 := by decide +kernel
+
+private lemma ok17 : ok 8976 561 549755813892 549755813881 363709 287 := by decide +kernel
+
+private lemma ok18 : ok 9537 596 549755813881 549755813875 747252 302 := by decide +kernel
+
+private lemma ok19 : ok 10133 633 549755813875 549755813887 1037606 318 := by decide +kernel
+
+private lemma ok20 : ok 10766 672 549755813887 549755813908 532140 337 := by decide +kernel
+
+private lemma ok21 : ok 11438 714 549755813908 549755813900 1041646 362 := by decide +kernel
+
+private lemma ok22 : ok 12152 759 549755813900 549755813869 597243 385 := by decide +kernel
+
+private lemma ok23 : ok 12911 807 549755813869 549755813877 922987 412 := by decide +kernel
+
+private lemma ok24 : ok 13718 857 549755813877 549755813919 832099 430 := by decide +kernel
+
+private lemma ok25 : ok 14575 911 549755813919 549755813871 675046 410 := by decide +kernel
+
+private lemma ok26 : ok 15486 967 549755813871 549755813882 754481 443 := by decide +kernel
+
+private lemma ok27 : ok 16453 1028 549755813882 549755813891 443424 467 := by decide +kernel
+
+private lemma ok28 : ok 17481 1092 549755813891 549755813865 285355 508 := by decide +kernel
+
+private lemma ok29 : ok 18573 1160 549755813865 549755813889 444647 556 := by decide +kernel
+
+private lemma ok30 : ok 19733 1233 549755813889 549755813879 244640 586 := by decide +kernel
+
+private lemma ok31 : ok 20966 1310 549755813879 549755813890 202883 599 := by decide +kernel
+
+private lemma ok32 : ok 22276 1392 549755813890 549755813880 190907 618 := by decide +kernel
+
+private lemma ok33 : ok 23668 1479 549755813880 549755813897 246760 659 := by decide +kernel
+
+private lemma ok34 : ok 25147 1571 549755813897 549755813877 157791 726 := by decide +kernel
+
+private lemma ok35 : ok 26718 1669 549755813877 549755813902 168566 781 := by decide +kernel
+
+private lemma ok36 : ok 28387 1774 549755813902 549755813900 160124 790 := by decide +kernel
+
+private lemma ok37 : ok 30161 1885 549755813900 549755813900 178314 830 := by decide +kernel
+
+private lemma ok38 : ok 32046 2002 549755813900 549755813897 102307 883 := by decide +kernel
+
+private lemma ok39 : ok 34048 2128 549755813897 549755813896 194008 941 := by decide +kernel
+
+private lemma ok40 : ok 36176 2261 549755813896 549755813901 169930 947 := by decide +kernel
+
+private lemma ok41 : ok 38437 2402 549755813901 549755813909 171170 1028 := by decide +kernel
+
+private lemma ok42 : ok 40839 2552 549755813909 549755813905 120169 1124 := by decide +kernel
+
+private lemma ok43 : ok 43391 2712 549755813905 549755813889 141205 1142 := by decide +kernel
+
+/-- Blocks 1 to 43 of the certificate: `state` from step `0` to step `46103`. -/
+public lemma chunk1 (s : state 0 549755813889 0 0) :
+    state 46103 549755813889 25561778 19950 := by
+  have s : state 3617 549755813888 0 1 := grow s 3617 0 1 ok1
+  have s : state 3843 549755813884 644007 135 := grow s 226 644007 134 ok2
+  have s : state 4083 549755813877 2073997 282 := grow s 240 1429990 147 ok3
+  have s : state 4338 549755813884 3575881 437 := grow s 255 1501884 155 ok4
+  have s : state 4609 549755813892 4104380 601 := grow s 271 528499 164 ok5
+  have s : state 4897 549755813912 5330612 779 := grow s 288 1226232 178 ok6
+  have s : state 5203 549755813892 6126764 961 := grow s 306 796152 182 ok7
+  have s : state 5528 549755813895 7083502 1158 := grow s 325 956738 197 ok8
+  have s : state 5873 549755813885 8215664 1368 := grow s 345 1132162 210 ok9
+  have s : state 6240 549755813882 8552728 1593 := grow s 367 337064 225 ok10
+  have s : state 6630 549755813876 9918836 1831 := grow s 390 1366108 238 ok11
+  have s : state 7044 549755813866 11319787 2079 := grow s 414 1400951 248 ok12
+  have s : state 7484 549755813904 12086228 2321 := grow s 440 766441 242 ok13
+  have s : state 7951 549755813875 12650082 2560 := grow s 467 563854 239 ok14
+  have s : state 8448 549755813901 13398885 2812 := grow s 497 748803 252 ok15
+  have s : state 8976 549755813892 14435369 3079 := grow s 528 1036484 267 ok16
+  have s : state 9537 549755813881 14799078 3366 := grow s 561 363709 287 ok17
+  have s : state 10133 549755813875 15546330 3668 := grow s 596 747252 302 ok18
+  have s : state 10766 549755813887 16583936 3986 := grow s 633 1037606 318 ok19
+  have s : state 11438 549755813908 17116076 4323 := grow s 672 532140 337 ok20
+  have s : state 12152 549755813900 18157722 4685 := grow s 714 1041646 362 ok21
+  have s : state 12911 549755813869 18754965 5070 := grow s 759 597243 385 ok22
+  have s : state 13718 549755813877 19677952 5482 := grow s 807 922987 412 ok23
+  have s : state 14575 549755813919 20510051 5912 := grow s 857 832099 430 ok24
+  have s : state 15486 549755813871 21185097 6322 := grow s 911 675046 410 ok25
+  have s : state 16453 549755813882 21939578 6765 := grow s 967 754481 443 ok26
+  have s : state 17481 549755813891 22383002 7232 := grow s 1028 443424 467 ok27
+  have s : state 18573 549755813865 22668357 7740 := grow s 1092 285355 508 ok28
+  have s : state 19733 549755813889 23113004 8296 := grow s 1160 444647 556 ok29
+  have s : state 20966 549755813879 23357644 8882 := grow s 1233 244640 586 ok30
+  have s : state 22276 549755813890 23560527 9481 := grow s 1310 202883 599 ok31
+  have s : state 23668 549755813880 23751434 10099 := grow s 1392 190907 618 ok32
+  have s : state 25147 549755813897 23998194 10758 := grow s 1479 246760 659 ok33
+  have s : state 26718 549755813877 24155985 11484 := grow s 1571 157791 726 ok34
+  have s : state 28387 549755813902 24324551 12265 := grow s 1669 168566 781 ok35
+  have s : state 30161 549755813900 24484675 13055 := grow s 1774 160124 790 ok36
+  have s : state 32046 549755813900 24662989 13885 := grow s 1885 178314 830 ok37
+  have s : state 34048 549755813897 24765296 14768 := grow s 2002 102307 883 ok38
+  have s : state 36176 549755813896 24959304 15709 := grow s 2128 194008 941 ok39
+  have s : state 38437 549755813901 25129234 16656 := grow s 2261 169930 947 ok40
+  have s : state 40839 549755813909 25300404 17684 := grow s 2402 171170 1028 ok41
+  have s : state 43391 549755813905 25420573 18808 := grow s 2552 120169 1124 ok42
+  have s : state 46103 549755813889 25561778 19950 := grow s 2712 141205 1142 ok43
+  exact s
+
+end MetaMathlibExt.FloorApprox.Internal

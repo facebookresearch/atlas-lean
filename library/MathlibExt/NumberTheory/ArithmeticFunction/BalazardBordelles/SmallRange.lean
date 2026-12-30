@@ -48,7 +48,8 @@ private lemma mNat_succ (N : ℕ) :
 
 /-! ### Part 1: Elementary bound `|m(x)| ≤ 1` and `(1, 33)` case for Part (b) -/
 
-private lemma sum_moebius_div_floor_eq_one {N : ℕ} (hN : 1 ≤ N) :
+/-- For every natural number `N ≥ 1`, `∑_{n = 1}^{N} μ(n) ⌊N / n⌋ = 1`. -/
+public lemma sum_moebius_div_floor_eq_one {N : ℕ} (hN : 1 ≤ N) :
     ∑ n ∈ Finset.Icc 1 N, (μ n : ℝ) * ((N / n : ℕ) : ℝ) = 1 := by
   have h1 : ∑ n ∈ Finset.Icc 1 N, (μ n : ℝ) * ((N / n : ℕ) : ℝ) =
       ∑ k ∈ Finset.Icc 1 N, ∑ d ∈ k.divisors, (μ d : ℝ) := by

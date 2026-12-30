@@ -2,6 +2,7 @@
 
 - [Exact $L^1$ integral of the Mertens function on $(1, 685)$](integral-ioc-abs-mertens-sum-685.md)
 - [Reduction of Bordellès (2015) Theorem 1 to El Marraki's Mertens bounds](summatory-moebius-div-bound-of-el-marrak.md)
+- [Sum moebius div floor eq one](sum-moebius-div-floor-eq-one.md)
 - [Elementary bound $|\sum_{1 \le n \le N} \mu(n)/n| \le 1$](abs-sum-moebius-div-le-one.md)
 - [Small-range quadratic-logarithm bound for $\sum_{n \le x} \mu(n)/n$](moebius-div-bound-part-b-small.md)
 - [Exact finite sum of $|M(k)|$ up to $684$](sum-abs-mertens-sum-684.md)
@@ -28,3 +29,8 @@
 - [Stieltjes upgrade from $|N(u)|$ to $|M(x)|$ (power-of-logarithm form)](el-marraki-prop7.md)
 - [El Marraki's zero-free-region induction step for $|N(x)|$](el-marraki-prop8.md)
 - [Stieltjes upgrade from $|N(u)|$ to $|M(x)|$ (Section 5 zero-free-region form)](el-marraki-prop10.md)
+- [El Marraki's bound on a finite range](abs-mertens-sum-le-mul-div-log-of-mem-ic.md)
+- [A linear bound on a finite range](abs-mertens-sum-le-mul-of-mem-ico.md)
+- [A floor-function approximation bound for the Mertens function](bound.md)
+- [A linear bound for the Mertens function](linear.md)
+- [A uniform bound for the weighted Möbius sum](uniform.md)
