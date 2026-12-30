@@ -5,7 +5,8 @@ $[0,1]^d$, $d\ge 1$, into $S_1=(x_0,\ldots,x_m)$ and $S_2=(x_{m+1},\ldots,x_{2m}
 For an integer $1\le K\le m$, take the Euclidean distance to the $K$-th neighbor:
 $R_{S_1}(x_i)$ excludes index $i$ from the first block and $R_{S_2}(\eta)$ uses the
 entire second block for the test point $\eta$ in the cube. Count distances with
-multiplicity. In terms of the linked $K$-th nearest-neighbour distance,
+multiplicity. In terms of the
+[$K$-th nearest-neighbour distance](../../../../Biology/cancer-genomics/tumour-phylogenies-and-copy-number-evolution/knn-distance.md),
 $R_{S_1}(x_i)$ is that distance at index $i$ of the family $S_1$, and
 $R_{S_2}(\eta)$ is that distance at the index of $\eta$ in the family $S_2$ with
 $\eta$ added.
@@ -20,13 +21,8 @@ $$
 
 This uses the printed divisor $m$ for the $m+1$ indices of $S_1$.
 
-## Depends on
-
-- [The `κ`-th nearest-neighbour distance](../../../../Biology/cancer-genomics/tumour-phylogenies-and-copy-number-evolution/knn-distance.md)
-
-## Proof depends on
-
-None.
+The definition takes arbitrary natural numbers $d$, $m$ and $K$. The rank $K=0$ is
+read as $1$, every radius is $0$ when $K>m$, and the quotient by $m=0$ is $0$.
 
 ## Sources
 
