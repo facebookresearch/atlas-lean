@@ -35,11 +35,11 @@ $i \in I$. A relation symbol, which an algebra does not have, holds of a tuple w
 every coordinate. For $j \in I$, the projection $\pi_j$ is the map $a \mapsto a(j)$. When $I$ is
 empty, the direct product has exactly one element, the empty function.
 
-Source: as stated on the repository page [Direct products of
-algebras](https://github.com/facebookresearch/atlas-lean/blob/696b1189bef69016b9ea711fa068979f635f58c8/graph/roadmap/Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/direct-products-of-algebras.md),
-which credits [S. Burris and H. P. Sankappanavar, *A Course in Universal Algebra*, Millennium
-Edition (2012 update) (Chapter II, §7, Definition 7.8, p. 53)][burris2012universal] (not read;
-unverified). -/
+Source: as stated on the repository page `direct-products-of-algebras.md` under
+`graph/roadmap/Algebra/algebraic-identities/undecidable-properties-of-finite-algebras`, which
+credits [S. Burris and H. P. Sankappanavar, *A Course in Universal Algebra*, Millennium Edition
+(2012 update) (Chapter II, §7, Definition 7.8, p. 53)][burris2012universal] (not read; unverified).
+-/
 @[expose] public def DirectProduct {I : Type w} (A : I → Type x) : Type (max w x) :=
   ∀ i, A i
 
