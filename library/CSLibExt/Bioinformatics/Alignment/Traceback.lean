@@ -204,10 +204,7 @@ theorem swTable_eq {α : Type*} (σ : α → α → ℤ) (gap : ℤ) (xs ys : Li
     swTable σ gap xs ys = xs.inits.map fun px => ys.inits.map (swCellScore σ gap px) := by
   have hrow : (0 :: ys.map fun _ => (0 : ℤ)) =
       ys.inits.map (swCellScore σ gap []) := by
-    rw [List.map_congr_left fun py _ => swCellScore_nil_left σ gap py]
-    induction ys with
-    | nil => rfl
-    | cons b ys ih => simp [List.map_map, Function.comp_def, ← ih]
+    simp [funext (swCellScore_nil_left σ gap), List.replicate_succ]
   rw [swTable, hrow]
   simpa using scan_rows (fun px => ys.inits.map (swCellScore σ gap px))
     (fun row a => SmithWaterman.nextRow σ gap a ys row)
@@ -216,16 +213,11 @@ theorem swTable_eq {α : Type*} (σ : α → α → ℤ) (gap : ℤ) (xs ys : Li
 /-- A table stored as a list of rows, as the array of rows that the tracebacks read. -/
 private def tab (T : List (List ℤ)) : Array (Array ℤ) := (T.map List.toArray).toArray
 
-private theorem cell_get (T : List (List ℤ)) (i j : ℕ)
-    (hi : i < T.length) (hj : j < T[i].length) : cell (tab T) i j = T[i][j] := by
-  simp [cell, tab, hi, hj]
-
 private theorem cell_prefix {α : Type*} (f : List α → List α → ℤ)
     (xs ys : List α) (i j : ℕ) (hi : i ≤ xs.length) (hj : j ≤ ys.length) :
     cell (tab (xs.inits.map fun px => ys.inits.map (f px))) i j =
       f (xs.take i) (ys.take j) := by
-  rw [cell_get _ i j (by simp; omega) (by simp; omega)]
-  simp
+  simp [cell, tab, Nat.lt_succ_iff, hi, hj]
 
 private theorem cell_nw {α : Type*} (σ : α → α → ℤ) (gap : ℤ)
     (xs ys : List α) (i j : ℕ) (hi : i ≤ xs.length) (hj : j ≤ ys.length) :
@@ -239,22 +231,12 @@ private theorem cell_sw {α : Type*} (σ : α → α → ℤ) (gap : ℤ)
   rw [swTable_eq]
   exact cell_prefix (swCellScore σ gap) xs ys i j hi hj
 
-private theorem drop_step {α : Type*} (xs : List α) (e i : ℕ)
-    (he : e ≤ xs.length) (hi : i < e) :
-    (xs.take e).drop i = xs[i]'(by omega) :: (xs.take e).drop (i + 1) := by
-  rw [List.drop_eq_getElem_cons (by simp; omega), List.getElem_take]
-
-private theorem cons_alignment {α : Type*} (a b : Option α)
-    (A : Alignment α) (xs ys : List α) (hc : (a, b) ≠ (none, none))
-    (hA : IsAlignment A xs ys) :
-    IsAlignment ((a, b) :: A) (a.toList ++ xs) (b.toList ++ ys) := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro c h
-    rcases List.mem_cons.mp h with rfl | h
-    · exact hc
-    · exact hA.1 c h
-  · cases a <;> simpa using hA.2.1
-  · cases b <;> simpa using hA.2.2
+private theorem drop_step {α : Type*} {xs : List α} {e i : ℕ} {a : α}
+    (hi : i < e) (ha : xs.toArray[i]? = some a) :
+    (xs.take e).drop i = a :: (xs.take e).drop (i + 1) := by
+  rw [List.getElem?_toArray] at ha
+  rw [List.drop_eq_getElem?_toList_append, List.getElem?_take_of_lt hi, ha]
+  rfl
 
 private theorem nw_step {α : Type*} (σ : α → α → ℤ) (gap : ℤ)
     (xs ys : List α) (i j : ℕ) (hi : i < xs.length) (hj : j < ys.length) :
@@ -279,105 +261,46 @@ private theorem nw_worker {α : Type*} (σ : α → α → ℤ) (gap : ℤ)
       alignmentScore σ gap
         (nwTraceAux σ gap (tab (nwTable σ gap xs ys)) xs.toArray ys.toArray n i j acc) =
         cell (tab (nwTable σ gap xs ys)) i j + alignmentScore σ gap acc := by
-  induction n generalizing i j acc with
-  | zero =>
-    have h0 : i = 0 ∧ j = 0 := by omega
-    rcases h0 with ⟨rfl, rfl⟩
-    constructor
-    · simpa [nwTraceAux] using hacc
-    · simp [nwTraceAux, cell_nw σ gap xs ys 0 0 (by omega) (by omega),
-        nwScore_nil_left]
-  | succ n ih =>
-    cases i with
-    | zero =>
-      cases j with
-      | zero =>
-        constructor
-        · simpa [nwTraceAux] using hacc
-        · simp [nwTraceAux, cell_nw σ gap xs ys 0 0 (by omega) (by omega),
-            nwScore_nil_left]
-      | succ j =>
-        have hb : j < ys.length := by omega
-        have ha : IsAlignment ((none, some ys[j]) :: acc)
-            ((xs.take e).drop 0) ((ys.take f).drop j) := by
-          rw [drop_step ys f j hf (by omega)]
-          simpa using cons_alignment none (some ys[j]) acc _ _ (by simp) hacc
-        have hs : cell (tab (nwTable σ gap xs ys)) 0 (j + 1) =
-            cell (tab (nwTable σ gap xs ys)) 0 j + gap := by
-          rw [cell_nw σ gap xs ys 0 (j + 1) (by omega) (by omega),
-            cell_nw σ gap xs ys 0 j (by omega) (by omega)]
-          simp [nwScore_nil_left, List.length_take, Nat.min_eq_left (by omega : j ≤ ys.length),
-            Nat.min_eq_left (by omega : j + 1 ≤ ys.length)]
-          ring
-        simp only [nwTraceAux, List.getElem?_toArray, List.getElem?_eq_getElem hb]
-        obtain ⟨hA, hS⟩ := ih 0 j (by omega) (by omega) (by omega) _ ha
-        refine ⟨hA, ?_⟩
-        rw [hS, hs]
-        simp [alignmentScore, columnScore]
-        omega
-    | succ i =>
-      have hx : i < xs.length := by omega
-      cases j with
-      | zero =>
-        have ha : IsAlignment ((some xs[i], none) :: acc)
-            ((xs.take e).drop i) ((ys.take f).drop 0) := by
-          rw [drop_step xs e i he (by omega)]
-          simpa using cons_alignment (some xs[i]) none acc _ _ (by simp) hacc
-        have hs : cell (tab (nwTable σ gap xs ys)) (i + 1) 0 =
-            cell (tab (nwTable σ gap xs ys)) i 0 + gap := by
-          rw [cell_nw σ gap xs ys (i + 1) 0 (by omega) (by omega),
-            cell_nw σ gap xs ys i 0 (by omega) (by omega)]
-          simp [nwScore_nil_right, List.length_take, Nat.min_eq_left (by omega : i ≤ xs.length),
-            Nat.min_eq_left (by omega : i + 1 ≤ xs.length)]
-          ring
-        simp only [nwTraceAux, List.getElem?_toArray, List.getElem?_eq_getElem hx]
-        obtain ⟨hA, hS⟩ := ih i 0 (by omega) (by omega) (by omega) _ ha
-        refine ⟨hA, ?_⟩
-        rw [hS, hs]
-        simp [alignmentScore, columnScore]
-        omega
-      | succ j =>
-        have hy : j < ys.length := by omega
-        have hd : IsAlignment ((some xs[i], some ys[j]) :: acc)
-            ((xs.take e).drop i) ((ys.take f).drop j) := by
-          rw [drop_step xs e i he (by omega), drop_step ys f j hf (by omega)]
-          simpa using cons_alignment (some xs[i]) (some ys[j]) acc _ _ (by simp) hacc
-        have hu : IsAlignment ((some xs[i], none) :: acc)
-            ((xs.take e).drop i) ((ys.take f).drop (j + 1)) := by
-          rw [drop_step xs e i he (by omega)]
-          simpa using cons_alignment (some xs[i]) none acc _ _ (by simp) hacc
-        have hl : IsAlignment ((none, some ys[j]) :: acc)
-            ((xs.take e).drop (i + 1)) ((ys.take f).drop j) := by
-          rw [drop_step ys f j hf (by omega)]
-          simpa using cons_alignment none (some ys[j]) acc _ _ (by simp) hacc
-        simp only [nwTraceAux, List.getElem?_toArray, List.getElem?_eq_getElem hx,
-          List.getElem?_eq_getElem hy]
-        split
-        · rename_i hs
-          obtain ⟨hA, hS⟩ := ih i j (by omega) (by omega) (by omega) _ hd
-          refine ⟨hA, ?_⟩
-          rw [hS, hs]
-          simp [alignmentScore, columnScore]
-          omega
-        · rename_i hnd
-          split
-          · rename_i hs
-            obtain ⟨hA, hS⟩ := ih i (j + 1) (by omega) (by omega) (by omega) _ hu
-            refine ⟨hA, ?_⟩
-            rw [hS, hs]
-            simp [alignmentScore, columnScore]
-            omega
-          · rename_i hnu
-            have hs : cell (tab (nwTable σ gap xs ys)) (i + 1) (j + 1) =
-                cell (tab (nwTable σ gap xs ys)) (i + 1) j + gap := by
-              have h := nw_step σ gap xs ys i j hx hy
-              simp only [max_def] at h
-              split at h <;> split at h <;> omega
-            obtain ⟨hA, hS⟩ := ih (i + 1) j (by omega) (by omega) (by omega) _ hl
-            refine ⟨hA, ?_⟩
-            rw [hS, hs]
-            simp [alignmentScore, columnScore]
-            omega
+  fun_induction nwTraceAux σ gap (tab (nwTable σ gap xs ys)) xs.toArray ys.toArray n i j acc with
+  | case1 i j =>
+    obtain ⟨rfl, rfl⟩ : i = 0 ∧ j = 0 := by omega
+    simpa [cell_nw, nwScore_nil_left] using hacc
+  | case2 => simpa [cell_nw, nwScore_nil_left] using hacc
+  | case3 n i acc a hx ih =>
+    obtain ⟨hA, hS⟩ := ih (by omega) hj (by omega)
+      (by simpa [IsAlignment, drop_step hi hx] using hacc)
+    refine ⟨hA, ?_⟩
+    rw [hS, cell_nw σ gap xs ys i 0 (by omega) (by omega),
+      cell_nw σ gap xs ys (i + 1) 0 (by omega) (by omega)]
+    simp [alignmentScore, columnScore, nwScore_nil_right]
+    grind
+  | case4 _ i _ hx => grind
+  | case5 n j acc b hy ih =>
+    obtain ⟨hA, hS⟩ := ih hi (by omega) (by omega)
+      (by simpa [IsAlignment, drop_step hj hy] using hacc)
+    refine ⟨hA, ?_⟩
+    rw [hS, cell_nw σ gap xs ys 0 j (by omega) (by omega),
+      cell_nw σ gap xs ys 0 (j + 1) (by omega) (by omega)]
+    simp [alignmentScore, columnScore, nwScore_nil_left]
+    grind
+  | case6 _ j _ hy => grind
+  | case7 n i j acc a b hy hx hs ih =>
+    obtain ⟨hA, hS⟩ := ih (by omega) (by omega) (by omega)
+      (by simpa [IsAlignment, drop_step hi hx, drop_step hj hy] using hacc)
+    exact ⟨hA, by rw [hS, hs]; simp [alignmentScore, columnScore, add_assoc]⟩
+  | case8 n i j acc a b hy hx _ hs ih =>
+    obtain ⟨hA, hS⟩ := ih (by omega) (by omega) (by omega)
+      (by simpa [IsAlignment, drop_step hi hx] using hacc)
+    exact ⟨hA, by rw [hS, hs]; simp [alignmentScore, columnScore, add_assoc]⟩
+  | case9 n i j acc a b hy hx hd hu ih =>
+    obtain ⟨hA, hS⟩ := ih (by omega) (by omega) (by omega)
+      (by simpa [IsAlignment, drop_step hj hy] using hacc)
+    have hs := nw_step σ gap xs ys i j (by omega) (by omega)
+    refine ⟨hA, ?_⟩
+    rw [hS]
+    simp [alignmentScore, columnScore]
+    grind
+  | case10 _ i j => grind
 
 /-- **The global traceback is an alignment.** The Needleman–Wunsch traceback is an alignment of
 `xs` and `ys`. -/
@@ -430,131 +353,54 @@ private theorem sw_worker {α : Type*} (σ : α → α → ℤ) (gap : ℤ)
       IsAlignment r.2.2 ((xs.take e).drop r.1) ((ys.take f).drop r.2.1) ∧
       alignmentScore σ gap r.2.2 =
         cell (tab (swTable σ gap xs ys)) i j + alignmentScore σ gap acc := by
-  induction n generalizing i j acc with
-  | zero =>
-    have h0 : i = 0 ∧ j = 0 := by omega
-    rcases h0 with ⟨rfl, rfl⟩
-    simp only [swTraceAux]
-    refine ⟨le_rfl, le_rfl, hacc, ?_⟩
-    simp [cell_sw σ gap xs ys 0 0 (by omega) (by omega), swCellScore_nil_left]
-  | succ n ih =>
-    cases i with
-    | zero =>
-      cases j with
-      | zero =>
-        simp only [swTraceAux]
-        refine ⟨le_rfl, le_rfl, hacc, ?_⟩
-        simp [cell_sw σ gap xs ys 0 0 (by omega) (by omega), swCellScore_nil_left]
-      | succ j =>
-        simp only [swTraceAux]
-        refine ⟨le_rfl, le_rfl, hacc, ?_⟩
-        simp [cell_sw σ gap xs ys 0 (j + 1) (by omega) (by omega), swCellScore_nil_left]
-    | succ i =>
-      have hx : i < xs.length := by omega
-      cases j with
-      | zero =>
-        simp only [swTraceAux]
-        refine ⟨le_rfl, le_rfl, hacc, ?_⟩
-        simp [cell_sw σ gap xs ys (i + 1) 0 (by omega) (by omega), swCellScore_nil_right]
-      | succ j =>
-        have hy : j < ys.length := by omega
-        have hd : IsAlignment ((some xs[i], some ys[j]) :: acc)
-            ((xs.take e).drop i) ((ys.take f).drop j) := by
-          rw [drop_step xs e i he (by omega), drop_step ys f j hf (by omega)]
-          simpa using cons_alignment (some xs[i]) (some ys[j]) acc _ _ (by simp) hacc
-        have hu : IsAlignment ((some xs[i], none) :: acc)
-            ((xs.take e).drop i) ((ys.take f).drop (j + 1)) := by
-          rw [drop_step xs e i he (by omega)]
-          simpa using cons_alignment (some xs[i]) none acc _ _ (by simp) hacc
-        have hl : IsAlignment ((none, some ys[j]) :: acc)
-            ((xs.take e).drop (i + 1)) ((ys.take f).drop j) := by
-          rw [drop_step ys f j hf (by omega)]
-          simpa using cons_alignment none (some ys[j]) acc _ _ (by simp) hacc
-        by_cases hz : cell (tab (swTable σ gap xs ys)) (i + 1) (j + 1) = 0
-        · simp only [swTraceAux, ite_eq_left hz]
-          refine ⟨le_rfl, le_rfl, hacc, ?_⟩
-          rw [hz, zero_add]
-        · simp only [swTraceAux, ite_eq_right hz, List.getElem?_toArray,
-            List.getElem?_eq_getElem hx, List.getElem?_eq_getElem hy]
-          split
-          · rename_i hs
-            obtain ⟨hri, hrj, hA, hS⟩ := ih i j (by omega) (by omega) (by omega) _ hd
-            refine ⟨by omega, by omega, hA, ?_⟩
-            rw [hS, hs]
-            simp [alignmentScore, columnScore]
-            omega
-          · rename_i hnd
-            split
-            · rename_i hs
-              obtain ⟨hri, hrj, hA, hS⟩ := ih i (j + 1) (by omega) (by omega) (by omega) _ hu
-              refine ⟨by omega, by omega, hA, ?_⟩
-              rw [hS, hs]
-              simp [alignmentScore, columnScore]
-              omega
-            · rename_i hnu
-              have hs : cell (tab (swTable σ gap xs ys)) (i + 1) (j + 1) =
-                  cell (tab (swTable σ gap xs ys)) (i + 1) j + gap := by
-                have h := sw_step σ gap xs ys i j hx hy
-                simp only [max_def] at h
-                split at h <;> split at h <;> split at h <;> omega
-              obtain ⟨hri, hrj, hA, hS⟩ := ih (i + 1) j (by omega) (by omega) (by omega) _ hl
-              refine ⟨by omega, by omega, hA, ?_⟩
-              rw [hS, hs]
-              simp [alignmentScore, columnScore]
-              omega
+  fun_induction swTraceAux σ gap (tab (swTable σ gap xs ys)) xs.toArray ys.toArray n i j acc with
+  | case1 i j =>
+    obtain ⟨rfl, rfl⟩ : i = 0 ∧ j = 0 := by omega
+    simpa [cell_sw, swCellScore_nil_left] using hacc
+  | case2 _ j =>
+    simpa [cell_sw σ gap xs ys 0 j (by omega) (by omega), swCellScore_nil_left] using hacc
+  | case3 _ i =>
+    simpa [cell_sw σ gap xs ys (i + 1) 0 (by omega) (by omega), swCellScore_nil_right] using hacc
+  | case4 _ _ _ _ hz => simpa [hz] using hacc
+  | case5 n i j acc hz a b hy hx hs ih =>
+    obtain ⟨hri, hrj, hA, hS⟩ := ih (by omega) (by omega) (by omega)
+      (by simpa [IsAlignment, drop_step hi hx, drop_step hj hy] using hacc)
+    exact ⟨by omega, by omega, hA, by rw [hS, hs]; simp [alignmentScore, columnScore, add_assoc]⟩
+  | case6 n i j acc hz a b hy hx _ hs ih =>
+    obtain ⟨hri, hrj, hA, hS⟩ := ih (by omega) (by omega) (by omega)
+      (by simpa [IsAlignment, drop_step hi hx] using hacc)
+    exact ⟨by omega, by omega, hA, by rw [hS, hs]; simp [alignmentScore, columnScore, add_assoc]⟩
+  | case7 n i j acc hz a b hy hx hd hu ih =>
+    obtain ⟨hri, hrj, hA, hS⟩ := ih (by omega) (by omega) (by omega)
+      (by simpa [IsAlignment, drop_step hj hy] using hacc)
+    have hs := sw_step σ gap xs ys i j (by omega) (by omega)
+    refine ⟨hri, by omega, hA, ?_⟩
+    rw [hS]
+    simp [alignmentScore, columnScore]
+    grind
+  | case8 _ i j => grind
 
-private theorem mem_entries (T : List (List ℤ)) (i j : ℕ) (v : ℤ) :
+private theorem mem_entries {T : List (List ℤ)} {m n : ℕ}
+    (hrows : T.length = m + 1) (hcols : ∀ row ∈ T, row.length = n + 1) (i j : ℕ) (v : ℤ) :
     ((i, j), v) ∈
         T.zipIdx.flatMap (fun rowi => rowi.1.zipIdx.map fun vj => ((rowi.2, vj.2), vj.1)) ↔
-      ∃ (hi : i < T.length) (hj : j < T[i].length), v = T[i][j] := by
-  constructor
-  · intro hc
-    obtain ⟨⟨row, i'⟩, hrowi, hc⟩ := List.mem_flatMap.mp hc
-    obtain ⟨⟨v', j'⟩, hvj, he⟩ := List.mem_map.mp hc
-    simp only [Prod.mk.injEq] at he
-    obtain ⟨⟨rfl, rfl⟩, rfl⟩ := he
-    have hrow := List.mem_zipIdx_iff_getElem?.mp hrowi
-    have hv := List.mem_zipIdx_iff_getElem?.mp hvj
-    dsimp only at hrow hv
-    obtain ⟨hi, rfl⟩ := List.getElem?_eq_some_iff.mp hrow
-    obtain ⟨hj, rfl⟩ := List.getElem?_eq_some_iff.mp hv
-    exact ⟨hi, hj, rfl⟩
-  · rintro ⟨hi, hj, rfl⟩
-    refine List.mem_flatMap.mpr ⟨(T[i], i), ?_, List.mem_map.mpr ⟨(T[i][j], j), ?_, rfl⟩⟩
-    · exact List.mem_zipIdx_iff_getElem?.mpr (List.getElem?_eq_getElem hi)
-    · exact List.mem_zipIdx_iff_getElem?.mpr (List.getElem?_eq_getElem hj)
+      i ≤ m ∧ j ≤ n ∧ v = cell (tab T) i j := by
+  simp [List.mem_zipIdx_iff_getElem?, cell, tab]
+  grind
 
 private theorem argmax_spec (T : List (List ℤ)) (m n : ℕ)
     (hrows : T.length = m + 1) (hcols : ∀ row ∈ T, row.length = n + 1) :
     (argmaxCell T).1 ≤ m ∧ (argmaxCell T).2 ≤ n ∧
       ∀ i j, i ≤ m → j ≤ n →
         cell (tab T) i j ≤ cell (tab T) (argmaxCell T).1 (argmaxCell T).2 := by
-  let E := T.zipIdx.flatMap fun rowi => rowi.1.zipIdx.map fun vj => ((rowi.2, vj.2), vj.1)
-  have hlen : ∀ i (hi : i < T.length), T[i].length = n + 1 := fun i hi =>
-    hcols T[i] (List.getElem_mem hi)
-  have h0 : ((0, 0), T[0][0]'(by rw [hlen 0 (by omega)]; omega)) ∈ E :=
-    (mem_entries T 0 0 _).2 ⟨by omega, by rw [hlen 0 (by omega)]; omega, rfl⟩
-  obtain ⟨⟨⟨i₀, j₀⟩, v₀⟩, hr⟩ : ∃ r, E.argmax Prod.snd = some r := by
-    cases h : E.argmax Prod.snd with
-    | none =>
-      rw [List.argmax_eq_none] at h
-      rw [h] at h0
-      cases h0
-    | some r => exact ⟨r, rfl⟩
-  obtain ⟨hi, hj, hv⟩ := (mem_entries T i₀ j₀ v₀).1 (List.argmax_mem (Option.mem_def.2 hr))
-  have he : argmaxCell T = (i₀, j₀) := by
-    change ((E.argmax Prod.snd).map Prod.fst).getD (0, 0) = (i₀, j₀)
-    rw [hr]
-    rfl
-  rw [he]
-  have hjn := hlen i₀ hi
-  refine ⟨show i₀ ≤ m by omega, show j₀ ≤ n by omega, ?_⟩
-  intro i j hi' hj'
-  have hir : i < T.length := by omega
-  have hjr : j < T[i].length := by rw [hlen i hir]; omega
-  rw [cell_get T i j hir hjr, cell_get T i₀ j₀ hi hj, ← hv]
-  exact List.le_of_mem_argmax (f := Prod.snd) ((mem_entries T i j _).2 ⟨hir, hjr, rfl⟩)
-    (Option.mem_def.2 hr)
+  have hE := mem_entries hrows hcols
+  obtain ⟨⟨⟨i₀, j₀⟩, v₀⟩, hr⟩ := Option.ne_none_iff_exists'.1 <|
+    mt (List.argmax_eq_none (f := Prod.snd)).1 <|
+      List.ne_nil_of_mem ((hE 0 0 _).2 ⟨by omega, by omega, rfl⟩)
+  obtain ⟨hi, hj, rfl⟩ := (hE i₀ j₀ v₀).1 (List.argmax_mem hr)
+  rw [show argmaxCell T = (i₀, j₀) by simp [argmaxCell, hr]]
+  exact ⟨hi, hj, fun i j hi hj =>
+    List.le_of_mem_argmax (f := Prod.snd) ((hE i j _).2 ⟨hi, hj, rfl⟩) hr⟩
 
 private theorem sw_maximum {α : Type*} (σ : α → α → ℤ) (gap : ℤ)
     (xs ys : List α) :
