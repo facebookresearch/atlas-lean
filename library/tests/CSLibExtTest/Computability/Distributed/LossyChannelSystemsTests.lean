@@ -27,36 +27,9 @@ namespace Cslib.Distributed.LossyChannelSystems.Tests
 
 variable {S A C M : Type*} [Finite S] [Finite A] [Finite C] [Finite M] [DecidableEq C]
 
-/-- The lossy channel system with initial control state `s₀` and transitions `δ`, with the
-semantics its step and computation clauses describe. -/
-def ofTransitions (s₀ : S) (δ : Finset (S × Operation A C M × S)) :
-    LossyChannelSystem S A C M :=
-  let lts : LTS (GlobalState S C M) (Option (Option A)) :=
-    ⟨fun p label q =>
-      (∃ (c : C) (m : M),
-        (p.1, Operation.send c m, q.1) ∈ δ ∧ label = none ∧
-        q.2 = Function.update p.2 c (p.2 c ++ [m])) ∨
-      (∃ (c : C) (m : M) (w : C → List M),
-        (p.1, Operation.receive c m, q.1) ∈ δ ∧ label = none ∧
-        p.2 = Function.update w c (m :: w c) ∧ q.2 = w) ∨
-      (∃ (c : C) (m : M) (x y : List M),
-        label = none ∧ q.1 = p.1 ∧ p.2 c = x ++ m :: y ∧
-        q.2 = Function.update p.2 c (x ++ y)) ∨
-      (∃ a : Option A,
-        (p.1, Operation.action a, q.1) ∈ δ ∧ label = some a ∧ q.2 = p.2)⟩
-  { initial := s₀
-    transitions := δ
-    semantics :=
-      { initial := (s₀, fun _ => [])
-        initial_eq := rfl
-        lts := lts
-        step_iff := fun _ _ _ => Iff.rfl
-        IsComputation := fun γ => γ 0 = (s₀, fun _ => []) ∧ ∀ n : ℕ,
-          lts.UnlabelledTr (γ n) (γ (n + 1)) ∨ (lts.IsTerminal (γ n) ∧ γ (n + 1) = γ n)
-        computation_iff := fun _ => Iff.rfl } }
-
 example (s₀ : S) (δ : Finset (S × Operation A C M × S)) :
-    (ofTransitions s₀ δ).initial = s₀ ∧ (ofTransitions s₀ δ).transitions = δ :=
+    (LossyChannelSystem.ofTransitions s₀ δ).initial = s₀ ∧
+      (LossyChannelSystem.ofTransitions s₀ δ).transitions = δ :=
   ⟨rfl, rfl⟩
 
 /-- A message can be lost from any position of a channel, by a step without a label. -/
