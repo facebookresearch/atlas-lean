@@ -20,14 +20,12 @@ Suppose $m\ge1$ and $R=A[f_1,\ldots,f_m]$ with each algebra generator $f_i$ a $K
 
 ## Proof depends on
 
-- Proposition 2.1 preserves graded factoriality on localization: a homogeneous prime factor becomes a unit or remains prime, as in [Prime elements that remain nonzero nonunits after localization](../primes-after-localization.md) for the homogeneous monoid.
-- By [A finitely generated commutative algebra over a Noetherian commutative ring is Noetherian](../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra-noetherian.md), the ascending chain condition holds in $R$, and Lemma 2.2 uses it on homogeneous ideals to factor nonzero homogeneous nonunits into homogeneous [irreducibles](../../../../Algebra/divisibility-and-gcd/irreducible-elements.md).
-- Lemma 2.3 descends graded factoriality from the localization when homogeneous irreducible factorizations exist and the denominators are products of $K$-primes.
-- Lemma 2.4 compares graded factoriality with factoriality in degree zero when every nonzero homogeneous element is associated to one in degree zero; in $S^{-1}R$ the inverted generators supply homogeneous units of the required degrees.
-
-## Expansion
-
-Compare factorizations before and after inverting the generators, and use homogeneous units to move factors into the zero component of the localization.
+- [The monoid of homogeneous elements of a graded ring](monoid-of-homogeneous-elements.md), for $K$-primes and units.
+- [Homogeneous elements of a localization at homogeneous elements](homogeneous-elements-of-a-localization.md), for the grading of $S^{-1}R$ and for graded factoriality after localization; Bechtold, Proposition 2.1.
+- [A finitely generated commutative algebra over a Noetherian commutative ring is Noetherian](../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra-noetherian.md), for $R$.
+- [Homogeneous elements of a Noetherian graded ring are products of homogeneous irreducibles](homogeneous-factorization-into-irreducibles.md); Bechtold, Lemma 2.2.
+- [Nagata's criterion for homogeneous elements](nagata-criterion-for-homogeneous-elements.md), for the descent from $S^{-1}R$ to $R$; Bechtold, Lemma 2.3.
+- [Graded factoriality and unique factorization in degree zero](graded-factoriality-in-degree-zero.md), applied to $S^{-1}R$, where products of the inverted generators give homogeneous units of all degrees that occur; Bechtold, Lemma 2.4.
 
 ## Related results
 
