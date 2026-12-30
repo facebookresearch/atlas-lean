@@ -1,5 +1,6 @@
 # Nilpotent augmentations of dual numbers
 
+- [Polynomial functions in several dual-number directions](polynomial-functions-in-several-dual-number-directions.md)
 - [Pointwise stabilizers in several dual-number directions](pointwise-stabilizers-in-several-dual-number-directions.md)
 - [Augmentation Along](augmentation-along.md)
 - [Base-field polynomial permutations](base-field-polynomial-permutations/README.md)
