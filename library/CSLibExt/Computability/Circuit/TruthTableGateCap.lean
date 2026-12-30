@@ -19,8 +19,8 @@ Count wire functions, including the input projections. A line whose function is 
 available need not be built. A line producing a new function contributes one new table and
 costs one gate. The number of arguments read by that gate never enters the count.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The uniform NAND gate cap and the bound
 based on distinct truth tables are proved here.
 -/
@@ -62,8 +62,8 @@ From any program already supplying $P$, all of $A$ can be synthesized while reta
 functions, with at most $\max\{|A|-|P|,0\}$ additional gates. Each gate, including a nullary
 constant if supplied by the signature, costs one; reading a wire is free.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The bound that charges only newly realized
 wire functions is proved here. -/
 theorem Program.synthesis_available_of_distinct_count (p : Program σ n g) (I : Interpretation σ U) :
@@ -100,8 +100,8 @@ an equivalent circuit over the same basis using at most $\max\{2^{2^n}-n,0\}$ ga
 cost one, including available nullary constants; inputs, fan-out, and output selectors cost
 nothing. Repeated outputs are allowed. No completeness assumption is needed.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The compression bound with the input
 projections already available is proved here. -/
 theorem Circuit.exists_equivalent_size_le_truthTables (c : Circuit σ n m)
@@ -126,8 +126,8 @@ circuit over that very basis computes $\neg(x_0\land x_1)$ in at most $14$ gates
 primitive arities. Selecting or duplicating input wires is free; nullary gates, if present,
 count as gates. No assumption about producing constants with zero inputs is necessary.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The fourteen-gate cap on a realizable
 two-input NAND is proved here. -/
 theorem exists_nand_size_le_fourteen_of_computable (I : Interpretation σ Bool)
@@ -144,8 +144,8 @@ provides circuits for all scalar Boolean functions at every input arity, includi
 Constant inputs are not supplied for free; any nullary gate costs one. The constant $14$
 does not depend on the choice, number or arities of the primitive symbols.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The same cap under functional completeness
 is proved here. -/
 theorem exists_nand_size_le_fourteen (I : Interpretation σ Bool) [I.IsComplete] :
@@ -159,8 +159,8 @@ whose gates are drawn from $B$. Then two-input NAND has such a circuit of size a
 independent of $k$ and $B$. Only operation gates are counted; input wires are free, but no
 constant input bits are supplied. The hypothesis does not require circuits on zero inputs.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The common fourteen-gate bound for complete
 fixed-arity families is proved here. -/
 theorem exists_nand_size_le_fourteen_of_universal_set {k : ℕ} (B : Set ((Fin k → Bool) → Bool))

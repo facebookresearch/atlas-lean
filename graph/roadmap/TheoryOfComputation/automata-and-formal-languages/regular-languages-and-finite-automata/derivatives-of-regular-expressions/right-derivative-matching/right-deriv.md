@@ -7,4 +7,4 @@ Kleene star the last letter comes from the final nonempty factor.
 
 ## Sources
 
-- B. Barak, [*Introduction to Theoretical Computer Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023, Algorithm 6.13, p. 235.
+- B. Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023, Algorithm 6.13, p. 235.

@@ -7,4 +7,4 @@ conjunctions already present in that calculation. The high bit is output first.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The NAND carry stage with shared operand parity is defined here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The NAND carry stage with shared operand parity is defined here.

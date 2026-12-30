@@ -25,4 +25,4 @@ Attach the truncated integration-by-parts identity and its vanishing endpoint te
 
 ## Sources
 
-- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf#page=73), MAT 205A, revision of May 14, 2020, §17.4, proof of Theorem 39, lower-endpoint integration by parts and the estimate for the first tail, printed p. 70; the split is on p. 68.
+- Dan Romik, *Complex Analysis Lecture Notes*, MAT 205A, revision of May 14, 2020, §17.4, proof of Theorem 39, lower-endpoint integration by parts and the estimate for the first tail, printed p. 70; the split is on p. 68.

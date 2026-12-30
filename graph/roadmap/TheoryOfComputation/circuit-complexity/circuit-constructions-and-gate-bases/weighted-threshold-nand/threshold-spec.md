@@ -8,4 +8,4 @@ signals. Input positions and wires do not count. Parameters are fixed when the c
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Correctness and the quadratic NAND budget under the displayed bounds on the weights and bias are proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. Correctness and the quadratic NAND budget under the displayed bounds on the weights and bias are proved here.

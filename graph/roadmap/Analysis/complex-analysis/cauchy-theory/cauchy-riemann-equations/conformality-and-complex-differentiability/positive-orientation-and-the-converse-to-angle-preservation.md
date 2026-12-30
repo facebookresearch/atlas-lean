@@ -19,4 +19,4 @@ Let $f=u+iv$ be a plane map that is continuously differentiable in the two real 
 
 ## Sources
 
-- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf#page=11), MAT 205A, revision of May 14, 2020, §3.2, Theorem 3 and its proof, printed p. 8; the meaning of conformality is given in §3.1, p. 6, and Lemma 2 follows on p. 9.
+- Dan Romik, *Complex Analysis Lecture Notes*, MAT 205A, revision of May 14, 2020, §3.2, Theorem 3 and its proof, printed p. 8; the meaning of conformality is given in §3.1, p. 6, and Lemma 2 follows on p. 9.

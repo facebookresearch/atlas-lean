@@ -8,4 +8,4 @@ same output order.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Preservation of all designated outputs by inlining is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. Preservation of all designated outputs by inlining is proved here.

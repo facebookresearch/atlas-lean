@@ -40,8 +40,8 @@ private def start (a b : Fin m) : Program Basis m 4 :=
 is binary NAND (negated conjunction). The first four gates form the parity bit. A fifth gate
 inverts the first gate's result for the carry. Output order is carry, then parity.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The two-output shared NAND half-adder and
 its output order are defined here. -/
 public def half : Circuit Basis 2 2 :=
@@ -51,8 +51,8 @@ public def half : Circuit Basis 2 2 :=
 outputs of the half-adder. Reading bits as zero or one, $2c+r=a+b$. Its program contains exactly
 five binary NAND gates, with neither constants nor separate inversion gates.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The arithmetic identity and five-gate size
 of the half-adder are proved here. -/
 public theorem half_spec : half.size = 5 ∧ ∀ a b : Bool,
@@ -64,8 +64,8 @@ carry input, in that order, built entirely from binary NAND. It combines the par
 operands with the incoming carry to get the low bit. The high bit reuses two negated
 conjunctions already present in that calculation. The high bit is output first.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The NAND carry stage with shared operand
 parity is defined here. -/
 public def full : Circuit Basis 3 2 :=
@@ -79,8 +79,8 @@ public def full : Circuit Basis 3 2 :=
 one, the full-adder's carry $c$ and low bit $r$ satisfy $2c+r=a+b+d$. The nine gates counted
 here are all two-input NANDs; fan-out of an existing wire is free.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The full-adder identity and exact nine-gate
 count are proved here. -/
 public theorem full_spec : full.size = 9 ∧ ∀ a b d : Bool,
@@ -171,8 +171,8 @@ lowest bits. Each successive full-adder consumes the next pair and the preceding
 $n+1$ output bits run from the final carry down to the least significant sum bit. Every gate
 is binary NAND; no zero carry wire is supplied externally.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The ripple circuit with one half-adder
 followed by full adders is defined here. -/
 public def ripple (k : ℕ) : Circuit Basis ((k + 1) + (k + 1)) (k + 2) := blocks half full k
@@ -183,8 +183,8 @@ ordinary natural number read from all $n+1$ output bits is their sum, without re
 $2^n$. All three words are in most-significant-bit-first order. The basis has no constants;
 at width zero there would be no wire to supply the first gate or an output.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 Its exact carry-preserving sum and $5+9k$
 gate count are proved here. -/
 public theorem ripple_spec (k : ℕ) : (ripple k).size = 5 + 9*k ∧ (ripple k).size ≤ 9*(k+1) ∧
@@ -288,8 +288,8 @@ that adds two unsigned words. The inputs are consecutive blocks of $n$ bits; the
 give the exact sum. Each block and the output use the highest place first. No constant gate or
 extra input pin supplies a starting carry.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The width-linear gate bound from an
 arbitrary stage satisfying the stated specification is proved here. -/
 public theorem exists_ripple_of_full {c : ℕ} (F : Circuit Basis 3 2) (hc : F.size ≤ c)

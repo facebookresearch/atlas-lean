@@ -16,8 +16,8 @@ public import CSLibExt.Computability.Languages.PumpingLemma
 proportion of ones strictly between zero and one is not regular.** Here `false` is zero and `true`
 is one.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The modular-weight characterization and
 the nonregularity of proper proportional thresholds are proved here.
 -/
@@ -32,8 +32,8 @@ open scoped Computability
 /-- **Expression for a multiple of $m$ ones.** The expression $((0^*1)^m)^*0^*$ uses $m$-fold
 concatenation of the block $0^*1$. Here $0$ and $1$ are literal bits.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 
 Source: A. Maheshwari and M. Smid, *Introduction to Theory of Computation*, 29 August 2024,
 Definition 2.7.2, p. 55, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
@@ -76,8 +76,8 @@ private theorem mem_exactOnes_iff (n : ℕ) (w : List Bool) :
 /-- **Modular Hamming weight.** A word matches $((0^*1)^m)^*0^*$ exactly when $m$ divides its
 number of ones. At $m=0$ only words of zeros match. The empty word matches for every $m$.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The equivalence with divisibility of
 Hamming weight, including $m=0$, is proved here. -/
 theorem mem_onesMultipleRegex_iff (m : ℕ) (w : List Bool) :
@@ -90,8 +90,8 @@ theorem mem_onesMultipleRegex_iff (m : ℕ) (w : List Bool) :
 /-- **Divisibility by four.** The expression $((0^*1)^4)^*0^*$ matches exactly the finite
 bitstrings whose number of ones is divisible by four, including the empty word.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The characterization for four ones per
 group is proved here. -/
 theorem mem_fourOnesRegex_iff (w : List Bool) :
@@ -103,8 +103,8 @@ theorem mem_fourOnesRegex_iff (w : List Bool) :
 $a|w|\le q\,\#_1(w)$ do not form a regular language. Here $\#_1(w)$ counts ones.
 The inequality includes the empty word and does not round the threshold.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The nonregularity assertion for every
 rational threshold strictly between zero and one is proved here. -/
 theorem not_isRegular_onesDensity {a q : ℕ} (ha : 0 < a) (haq : a < q) :
@@ -145,8 +145,8 @@ theorem not_isRegular_onesDensity {a q : ℕ} (ha : 0 < a) (haq : a < q) :
 one quarter as many ones as bits is not regular. Equality qualifies, in particular for the empty
 word.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The quarter-density nonregularity
 assertion, with equality included, is proved here. -/
 theorem not_isRegular_quarterOnes :

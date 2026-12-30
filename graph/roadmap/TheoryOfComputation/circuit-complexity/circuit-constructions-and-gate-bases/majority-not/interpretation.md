@@ -5,4 +5,4 @@ least two of the three supplied bits are $1$.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The interpretation of this two-symbol vocabulary is defined here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The interpretation of this two-symbol vocabulary is defined here.

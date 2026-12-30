@@ -29,8 +29,7 @@ The proof identifies the marked intensity, restricts to retained marks, and proj
 
 G. Last and M. Penrose, *Lectures on the Poisson Process* (2017), authors' version
 of 21 August 2017, Definition 3.1, Proposition 3.5, Definition 5.3, Proposition 5.5, Theorem 5.6,
-Definition 5.7 and Corollary 5.9:
-https://stoch.math.kit.edu/img/Last/lastpenrose2017.pdf.
+Definition 5.7 and Corollary 5.9.
 -/
 
 @[expose] public section
@@ -206,8 +205,7 @@ probabilities zero and one are allowed.
 
 Source: G. Last and M. Penrose, *Lectures on the Poisson Process* (2017), authors' version
 of 21 August 2017, Definition 3.1, Proposition 3.5, Definition 5.3, Proposition 5.5, Theorem 5.6,
-Definition 5.7 and Corollary 5.9:
-https://stoch.math.kit.edu/img/Last/lastpenrose2017.pdf. -/
+Definition 5.7 and Corollary 5.9. -/
 public theorem poissonPointProcess_thinning {E : Type*} [MeasurableSpace E]
     (μ₀ : Measure E) [IsFiniteMeasure μ₀] (ρ : E → unitInterval) (hρ : Measurable ρ) :
     let μ := μ₀.withDensity (fun x => ENNReal.ofReal (ρ x : ℝ))

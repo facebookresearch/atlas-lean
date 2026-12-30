@@ -49,8 +49,8 @@ right word on the next $n$, with each leading bit first. At positive widths the 
 at the least significant pair and uses only AND, OR and NOT. With no input bits it instead
 supplies its output from a single false gate.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The circuit for strict comparison,
 including its zero-width case, is defined here. -/
 public def binaryGreaterThan : (n : ℕ) → Circuit signature (n + n) 1
@@ -70,8 +70,8 @@ private theorem size_positiveComparator (k : ℕ) (a b : Fin (k + 1) → Fin m) 
 size is $5n-3$: the first pair costs two gates, and each of the remaining pairs costs five.
 In particular $c=5$ suffices for a bound of $cn$ at positive widths.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The exact positive-width gate count and
 the separate zero-width count are proved here. -/
 public theorem size_binaryGreaterThan (n : ℕ) :
@@ -91,8 +91,8 @@ private theorem positiveComparator_noConstantGates (k : ℕ) (a b : Fin (k + 1) 
 all gates in the comparator read at least one wire, and their total number is at most $5n$.
 In this Boolean basis that leaves only unary NOT and binary AND and OR.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The bound without truth-value literals
 at positive width is proved here. -/
 public theorem binaryGreaterThan_positive {n : ℕ} (hn : 0 < n) :
@@ -144,8 +144,8 @@ Read each block as an unsigned binary numeral with its highest place first. The 
 precisely when the left value exceeds the right one; equality, including two empty words,
 gives false.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 Correctness of the comparator for strict
 unsigned order is proved here. -/
 public theorem binaryGreaterThan_computes (n : ℕ) :

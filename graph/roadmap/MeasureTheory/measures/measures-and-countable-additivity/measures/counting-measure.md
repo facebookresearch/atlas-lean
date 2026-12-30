@@ -4,5 +4,5 @@ Let $X$ be a measurable space and $E$ a measurable subset. Its counting measure 
 
 ## Sources
 
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 - [Mathlib, `MeasureTheory.Measure.count_apply`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Count.lean#L46-L47).

@@ -17,4 +17,4 @@ Let $K\subset\mathbb C$ be compact, let $f:K\to\mathbb C$, and fix a set $S\subs
 ## Sources
 
 - Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=210), version 1.10 (November 5, 2026), §9.2, approximation by a specified class, final paragraph p. 210, and the prescribed pole class in Theorem 9.2.3, p. 212.
-- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf#page=33), May 14, 2020, §9, Definition 10, printed p. 30, for the reciprocal coordinate.
+- Dan Romik, *Complex Analysis Lecture Notes*, May 14, 2020, §9, Definition 10, printed p. 30, for the reciprocal coordinate.

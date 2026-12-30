@@ -24,8 +24,8 @@ variable {α : Type*} {L : Language α}
 positive integer $p$ such that each word $w\in L$ of length at least $p$ has a shorter word
 $t\in L$ with $|w|-|t|\le p$. The shorter word need not be a prefix of $w$.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 A. Maheshwari and M. Smid, *Introduction
 to Theory of Computation*, 29 August 2024, Theorem 3.8.1, p. 124,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The pumping lemma
@@ -46,8 +46,8 @@ theorem IsContextFree.exists_shorter_length (h : L.IsContextFree) :
 alphabet, for every natural base $b\ge2$, the words of length $b^k$ for some $k\ge0$ do not form
 a context-free language.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 A. Maheshwari and M. Smid, *Introduction
 to Theory of Computation*, 29 August 2024, Theorem 3.8.1, p. 124,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The pumping lemma

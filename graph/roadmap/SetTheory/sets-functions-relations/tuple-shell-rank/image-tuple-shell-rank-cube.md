@@ -6,4 +6,4 @@ natural numbers, starting at zero.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The exact interval filled by a finite cube is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023. The exact interval filled by a finite cube is proved here.

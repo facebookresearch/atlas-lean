@@ -19,4 +19,4 @@ Here a complex vector is read as its pair of real coordinates, and $\langle x,y\
 
 ## Sources
 
-- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf#page=9), MAT 205A, revision of May 14, 2020, §3.1, displayed calculation for the tangent vectors in the discussion after Definition 1, printed p. 6.
+- Dan Romik, *Complex Analysis Lecture Notes*, MAT 205A, revision of May 14, 2020, §3.1, displayed calculation for the tangent vectors in the discussion after Definition 1, printed p. 6.

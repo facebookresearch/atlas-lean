@@ -6,4 +6,4 @@ output values that uses binary NAND alone, without primitive constants.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The constant-free NAND simulation on nonempty input tuples is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023. The constant-free NAND simulation on nonempty input tuples is proved here.

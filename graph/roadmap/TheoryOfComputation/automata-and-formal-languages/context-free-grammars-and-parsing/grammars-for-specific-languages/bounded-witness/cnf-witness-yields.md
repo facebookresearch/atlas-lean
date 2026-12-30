@@ -9,4 +9,4 @@ $2|w|\le 2^k$.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Derivability and the length bound at each round of this particular algorithm are proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. Derivability and the length bound at each round of this particular algorithm are proved here.

@@ -48,8 +48,8 @@ strictly less than one (the main proof handles `ε > 1` and `m ≤ ℓ` separate
 
 ## References
 
-B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
+B. Barak, *Introduction to Theoretical Computer
+Science*, version of 6 December 2023,
 Definition 20.9, p. 571, and Lemma 20.12, p. 577 (not read; unverified).
 -/
 
@@ -299,8 +299,8 @@ on a uniform seed's image and on a uniform $m$-bit input differ by strictly less
 $\varepsilon$. The same generator works for every circuit. No efficiency of the generator
 is asserted.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
+Source: B. Barak, *Introduction to Theoretical Computer
+Science*, version of 6 December 2023,
 Definition 20.9, p. 571, and Lemma 20.12, p. 577 (not read; unverified). -/
 public theorem exists_nonexplicit_prg :
     ∃ C : ℝ, 0 < C ∧ ∀ (T ℓ m : ℕ) (ε : ℝ), 0 < T → 0 < ε → m ≤ T →

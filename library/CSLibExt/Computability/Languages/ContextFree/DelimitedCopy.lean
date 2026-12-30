@@ -23,7 +23,7 @@ $u$, including the one-letter word $\mathtt{;}$ when $u$ is empty. The letters $
 represented by `some false` and `some true`; the separator is `none`.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-[Solved Exercise 10.3, p. 368](https://files.boazbarak.org/introtcs/lnotes_book.pdf)
+Solved Exercise 10.3, p. 368
 (the language accepted by $\mathrm{EQ}$). -/
 def delimitedCopy : Language (Option Bool) :=
   {w | ∃ u : List Bool, w = u.map some ++ none :: u.map some}
@@ -32,7 +32,7 @@ def delimitedCopy : Language (Option Bool) :=
 $u\mathbin{;}v$ belongs to the delimited copy language if and only if $u=v$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-[Solved Exercise 10.3, p. 368](https://files.boazbarak.org/introtcs/lnotes_book.pdf)
+Solved Exercise 10.3, p. 368
 (the defining condition for $\mathrm{EQ}$). -/
 @[simp] theorem mem_delimitedCopy_iff {u v : List Bool} :
     u.map some ++ none :: v.map some ∈ delimitedCopy ↔ u = v := by
@@ -86,7 +86,7 @@ private theorem runs_fit {b : List (Option Bool)} {n : ℕ}
 $\{0,1,\mathtt{;}\}$ generates exactly the words $u\mathbin{;}u$ with $u\in\{0,1\}^*$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-[Solved Exercise 10.3, p. 368](https://files.boazbarak.org/introtcs/lnotes_book.pdf)
+Solved Exercise 10.3, p. 368
 (non-context-freeness of $\mathrm{EQ}$). -/
 theorem delimitedCopy_not_isContextFree : ¬ delimitedCopy.IsContextFree := by
   intro hCF

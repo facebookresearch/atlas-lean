@@ -34,7 +34,7 @@ The weight-one case gives a classical instance of the unit-modulus condition: aw
 
 - I. Satake, "Spherical functions and Ramanujan conjecture", in *Algebraic Groups and Discontinuous Subgroups*, Proc. Sympos. Pure Math. 9, AMS, 1966, pp. 258–264 ([AMS](https://www.ams.org/books/pspum/009/)).
 - P. Deligne, "La conjecture de Weil. I", Publ. Math. IHÉS 43 (1974), 273–307, §8 ([Numdam](https://www.numdam.org/item/PMIHES_1974__43__273_0/)).
-- P. Deligne and J.-P. Serre, "Formes modulaires de poids 1", Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530 ([Numdam](https://www.numdam.org/item/ASENS_1974_4_7_4_507_0/)).
+- P. Deligne and J.-P. Serre, "Formes modulaires de poids 1", Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530 ([doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277)).
 - R. Howe and I. I. Piatetski-Shapiro, "A counterexample to the 'generalized Ramanujan conjecture' for (quasi-) split groups", Proc. Sympos. Pure Math. 33, Part 1, AMS, 1979, pp. 315–322 ([AMS](https://www.ams.org/books/pspum/033.1/)).
 - L. Lafforgue, "Chtoucas de Drinfeld et correspondance de Langlands", Invent. Math. 147 (2002), 1–241 ([DOI](https://doi.org/10.1007/s002220100174)).
 - S. W. Shin, "Galois representations arising from some compact Shimura varieties", Ann. of Math. (2) 173 (2011), 1645–1741 ([DOI](https://doi.org/10.4007/annals.2011.173.3.9)); A. Caraiani, "Local-global compatibility and the action of monodromy on nearby cycles", Duke Math. J. 161 (2012), 2311–2413 ([DOI](https://doi.org/10.1215/00127094-1723706)).

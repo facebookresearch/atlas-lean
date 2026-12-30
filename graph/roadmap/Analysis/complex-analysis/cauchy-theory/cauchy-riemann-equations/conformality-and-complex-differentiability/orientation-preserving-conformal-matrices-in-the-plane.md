@@ -29,4 +29,4 @@ Attach the perpendicular-column argument used in the proof of (a) ⇒ (b), and t
 
 ## Sources
 
-- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf#page=12), MAT 205A, 14 May 2020, §3.2, Lemma 2(a)–(c), printed p. 9. The lemma states all three equivalent conditions; (a) ⇒ (b) is proved there, and the remaining implications (b) ⇔ (c) and (b) ⇒ (a) are posed as an exercise in Exercise 3 immediately below it.
+- Dan Romik, *Complex Analysis Lecture Notes*, MAT 205A, 14 May 2020, §3.2, Lemma 2(a)–(c), printed p. 9. The lemma states all three equivalent conditions; (a) ⇒ (b) is proved there, and the remaining implications (b) ⇔ (c) and (b) ⇒ (a) are posed as an exercise in Exercise 3 immediately below it.

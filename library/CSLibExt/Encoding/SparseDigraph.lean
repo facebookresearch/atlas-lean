@@ -23,8 +23,8 @@ The upper bound counts padded rows of destinations. For the lower bound, disjoin
 and destination blocks support a directed matching for every permutation. Extra vertices
 can remain isolated, so the counting obstruction applies to odd as well as even orders.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The stated bit budgets for labelled sparse
 digraphs and the matching obstruction are proved here.
 -/
@@ -40,8 +40,8 @@ Loops are
 excluded; at each label the number of outgoing arcs plus the number of incoming arcs is at
 most $d$. Oppositely oriented arcs between two labels count separately.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The loopless labelled family with a bound on
 total degree is defined here. -/
 @[expose] def Bounded (n d : ℕ) := {G : Digraph (Fin n) //
@@ -64,8 +64,8 @@ private theorem mem_iff_slot {n d : ℕ} {s : Finset (Fin n)} (hs : s.card ≤ d
 outgoing arcs per vertex embeds into words of $b$ bits whenever $d * n * (⌊log₂ n⌋ + 1) ≤ b$.
 No restriction on incoming arcs or loops is needed for this upper bound.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The padded-row encoding bound under the
 outgoing-degree hypothesis is proved here. -/
 theorem exists_encoding_of_outDegree {n d b : ℕ} (S : Set (Digraph (Fin n)))
@@ -96,8 +96,8 @@ theorem exists_encoding_of_outDegree {n d b : ℕ} (S : Set (Digraph (Fin n)))
 /-- **Degree-ten upper budget.** From $n = 2$ onward, loopless labelled digraphs of total degree
 at most ten can be distinguished by fixed-width words of $⌊1000 n log₂ n⌋$ bits.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The degree-ten upper bound with the stated
 width is proved here. -/
 theorem degreeTen_upper {n : ℕ} (hn : 2 ≤ n) :
@@ -144,8 +144,8 @@ $Fin m$ embed into the loopless digraphs on $\{0,\ldots,n-1\}$ of total degree a
 construction
 uses directed matchings between two disjoint blocks and leaves the other labels isolated.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The embedding by directed permutation
 matchings is defined here. -/
 def permutationMatching {m n d : ℕ} (hn : 2 * m ≤ n) (hd : 1 ≤ d) :
@@ -169,8 +169,8 @@ def permutationMatching {m n d : ℕ} (hn : 2 * m ≤ n) (hd : 1 ≤ d) :
 /-- **Arcs of the permutation code.** There is an arc from $u$ to $v$ exactly when $u$ labels
 some source $i < m$ and $v$ has label $m + π(i)$. In particular labels at least $2m$ are isolated.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The adjacency characterization of the
 encoded permutation is proved here. -/
 theorem permutationMatching_adj_iff {m n d : ℕ} (hn : 2 * m ≤ n) (hd : 1 ≤ d)
@@ -181,8 +181,8 @@ theorem permutationMatching_adj_iff {m n d : ℕ} (hn : 2 * m ≤ n) (hd : 1 ≤
 /-- **Finite lower bit budget.** For $n ≥ 4$ and total degree bound $d ≥ 1$, an injective
 fixed-width encoding on $n$ labels uses at least $r * ⌊log₂ r⌋$ bits, where $r = ⌊n/4⌋$.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The explicit finite bit lower bound for
 positive degree budgets is proved here. -/
 theorem lower_bits {n d b : ℕ} (hn : 4 ≤ n) (hd : 1 ≤ d) (E : Bounded n d ↪ (Fin b → Bool)) :
@@ -202,8 +202,8 @@ theorem lower_bits {n d b : ℕ} (hn : 4 ≤ n) (hd : 1 ≤ d) (E : Bounded n d 
 /-- **Insufficient width at degree ten.** For every $n ≥ 4096$, the loopless digraphs of total
 degree at most ten on $\{0,\ldots,n-1\}$ do not embed into words of $⌊n log₂ n / 1000⌋ + 1000$ bits.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The degree-ten obstruction at the stated
 width and range of orders is proved here. -/
 theorem degreeTen_lower {n : ℕ} (hn : 4096 ≤ n) :

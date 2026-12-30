@@ -6,4 +6,4 @@ here are all two-input NANDs; fan-out of an existing wire is free.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The full-adder identity and exact nine-gate count are proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The full-adder identity and exact nine-gate count are proved here.

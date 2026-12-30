@@ -9,4 +9,4 @@ does not depend on the choice, number or arities of the primitive symbols.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The same cap under functional completeness is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The same cap under functional completeness is proved here.

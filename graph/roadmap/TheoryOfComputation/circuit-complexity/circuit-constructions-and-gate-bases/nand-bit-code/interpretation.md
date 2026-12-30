@@ -5,4 +5,4 @@ basis, the result is false precisely when both argument bits are true.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The Boolean interpretation of that operation is specified here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The Boolean interpretation of that operation is specified here.

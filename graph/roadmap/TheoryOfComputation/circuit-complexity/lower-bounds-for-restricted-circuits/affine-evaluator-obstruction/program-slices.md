@@ -8,4 +8,4 @@ $(q,x)$ XOR $b$. The program words do not vary with $x$; neither needs to encode
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The pointwise complement-or-agreement relation between two program slices is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The pointwise complement-or-agreement relation between two program slices is proved here.

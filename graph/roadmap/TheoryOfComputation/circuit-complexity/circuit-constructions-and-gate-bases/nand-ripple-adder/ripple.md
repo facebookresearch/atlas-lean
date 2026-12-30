@@ -8,4 +8,4 @@ is binary NAND; no zero carry wire is supplied externally.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The ripple circuit with one half-adder followed by full adders is defined here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The ripple circuit with one half-adder followed by full adders is defined here.

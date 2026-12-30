@@ -22,8 +22,8 @@ variable {V : Type*} {G : Digraph V}
 and each positive label is one more than the label of some immediate predecessor. In
 particular every source has label zero. Different vertices may share a label.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The tightness condition on vertex labels is
 defined here. -/
 def IsTightLayering (G : Digraph V) (f : V → ℕ) : Prop :=
@@ -34,8 +34,8 @@ def IsTightLayering (G : Digraph V) (f : V → ℕ) : Prop :=
 at every vertex $v$. This comparison requires neither an upper bound on the labels nor a
 chosen ordering of the vertices.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 Pointwise minimality of every tight
 assignment is proved here. -/
 theorem IsTightLayering.le {f g : V → ℕ} (hf : G.IsTightLayering f)
@@ -66,8 +66,8 @@ private theorem height_eq [Fintype V] [DecidableRel G.Adj] (ha : G.IsAcyclic) (v
 exactly one natural label assignment that is strict along edges and tight at each vertex.
 It gives the pointwise least possible labels, not a unique topological order.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 Existence and uniqueness of tight layers on
 a finite directed acyclic graph are proved here. -/
 theorem IsAcyclic.existsUnique_tightLayering [Finite V] (ha : G.IsAcyclic) :

@@ -8,4 +8,4 @@ site pays for its body but not again for its already computed arguments.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The exact gate count of the compiled circuit is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The exact gate count of the compiled circuit is proved here.

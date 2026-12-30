@@ -7,4 +7,4 @@ There is no restriction here on the number of unused inputs or repeated output s
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The stated gate budget for this interpreter is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The stated gate budget for this interpreter is proved here.

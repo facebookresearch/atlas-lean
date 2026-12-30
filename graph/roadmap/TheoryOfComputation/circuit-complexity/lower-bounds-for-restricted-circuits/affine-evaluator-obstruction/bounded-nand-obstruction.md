@@ -10,4 +10,4 @@ No behavior is required on words outside the encoder's image.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The obstruction for data-independent descriptions and a bounded NAND program is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The obstruction for data-independent descriptions and a bounded NAND program is proved here.

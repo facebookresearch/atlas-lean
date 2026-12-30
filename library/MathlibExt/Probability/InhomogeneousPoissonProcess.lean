@@ -25,7 +25,7 @@ public import MathlibExt.Probability.Process.PoissonProcess
 
 * G. Last and M. Penrose, *Lectures on the Poisson Process*, Cambridge University Press
   (2018),
-  [author version of 21 August 2017](https://stoch.math.kit.edu/img/Last/lastpenrose2017.pdf),
+  author version of 21 August 2017,
   §7.1, Proposition 7.3, equations (7.5)–(7.6), and Theorem 5.1, applied to the locally finite
   measure
   `intensity(u) du`.
@@ -50,7 +50,7 @@ Times and cumulative intensities are in `ℝ≥0`; the subtype value of `Λ` is 
 Increments use natural subtraction, which agrees with counting increments along monotone paths.
 
 Source: G. Last and M. Penrose, *Lectures on the Poisson Process*, Cambridge University Press
-(2018), [author version of 21 August 2017](https://stoch.math.kit.edu/img/Last/lastpenrose2017.pdf),
+(2018), author version of 21 August 2017,
 §7.1, Proposition 7.3, equations (7.5)–(7.6), and Theorem 5.1, applied to the locally finite measure
 `intensity(u) du`.
 

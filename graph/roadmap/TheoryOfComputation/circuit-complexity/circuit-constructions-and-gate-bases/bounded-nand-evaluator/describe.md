@@ -9,4 +9,4 @@ Input names and destination names are not stored; repeated operands and outputs 
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The binary wiring descriptor and its address order are defined here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The binary wiring descriptor and its address order are defined here.

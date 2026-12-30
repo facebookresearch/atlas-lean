@@ -29,4 +29,4 @@ The product denotes the limit of its partial products in increasing order. At a 
 
 ## Sources
 
-- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf#page=43), MAT 205A, revision of May 14, 2020, §14, Theorem 31(6),(8)–(9), printed p. 40; derivation and interpretation of the product on pp. 43–44.
+- Dan Romik, *Complex Analysis Lecture Notes*, MAT 205A, revision of May 14, 2020, §14, Theorem 31(6),(8)–(9), printed p. 40; derivation and interpretation of the product on pp. 43–44.

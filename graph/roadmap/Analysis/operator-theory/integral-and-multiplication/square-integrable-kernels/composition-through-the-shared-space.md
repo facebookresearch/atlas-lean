@@ -32,5 +32,5 @@ Thus Fubini's theorem applies at almost every $x$, without requiring integrabili
 ## Sources
 
 - Frédéric Paulin, [*Compléments de théorie spectrale et d’analyse harmonique*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_magistere2.pdf), 2018–2019, §1.4, example (3), pp. 36–37, and exercise E.9, p. 37 (composition for three σ-finite spaces), restated as §1.8, E.23, p. 69.
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/MIRA.pdf), Springer, online version of 12 June 2026, §5B, Theorems 5.28 and 5.32, pp. 129–132 (section integrals and interchange of order, applied to the nonnegative majorant and then to the real and imaginary parts).
+- Sheldon Axler, *Measure, Integration & Real Analysis*, Springer, online version of 12 June 2026, §5B, Theorems 5.28 and 5.32, pp. 129–132 (section integrals and interchange of order, applied to the nonnegative majorant and then to the real and imaginary parts).
 - Paul Garrett, [*Operators on Hilbert spaces*](https://www-users.cse.umn.edu/~garrett/m/real/notes_2016-17/08a-ops_on_Hsp.pdf), 24 February 2017, §§6.4–6.5, pp. 8–9 (identifying the Hilbert–Schmidt norm with the kernel norm gives uniqueness).

@@ -21,8 +21,8 @@ Conversely, one can synthesize such an expression from its constant bit and the 
 with nonzero coefficient. Binary NAND can perform the same synthesis when an input wire is
 available, but its own two-input truth table is not affine.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The characterization of XOR circuits and
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023.
+The characterization of XOR circuits and
 separation from binary NAND are proved here.
 -/
 
@@ -33,8 +33,8 @@ namespace Cslib.Circuits.XorCirc
 /-- **Gate basis for XOR circuits.** There are two nullary operations, one for each Boolean
 constant (`some b`), and one binary operation for exclusive OR (`none`).
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The binary XOR signature with both nullary
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023.
+The binary XOR signature with both nullary
 bit values is defined here. -/
 abbrev signature : Signature where
   Op := Option Bool
@@ -45,8 +45,8 @@ abbrev signature : Signature where
 /-- **Evaluation of XOR gates.** The gate labelled by a bit returns that bit, and the binary
 gate returns $x_0 \oplus x_1$.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The interpretation of this XOR signature is
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023.
+The interpretation of this XOR signature is
 defined here. -/
 def interpretation : Interpretation signature Bool
   | some b, _ => b
@@ -56,8 +56,8 @@ def interpretation : Interpretation signature Bool
 $f(x)=b+\sum_{i=0}^{n-1} a_i x_i$, where the coefficients and bias are bits, addition is XOR,
 and multiplication is AND.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The coefficient-and-bias form of an affine
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023.
+The coefficient-and-bias form of an affine
 bit function is specified here. -/
 def IsAffine {n : ℕ} (f : (Fin n → Bool) → Bool) : Prop :=
   ∃ (b : Bool) (a : Fin n → Bool), ∀ x, f x = b + dotProduct a x
@@ -113,8 +113,8 @@ private theorem build_affine {σ : Signature} {I : Interpretation σ Bool}
 arity $n$, including $0$, a circuit over binary XOR and the two bit constants computes $f$
 if and only if $f$ is a constant bit plus a sum of selected input bits modulo $2$.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The exact characterization by affine
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023.
+The exact characterization by affine
 functions at every arity is proved here. -/
 theorem exists_circuit_iff_isAffine (f : (Fin n → Bool) → Bool) :
     (∃ c : Circuit signature n 1, c.Computes interpretation (single f)) ↔ IsAffine f := by
@@ -158,8 +158,8 @@ private theorem nand_add {f g : (Fin n → Bool) → Bool} (hf : CanBuild evalNa
 input bits with $m$ output wires, there is a circuit on the same inputs with the same $m$
 output values that uses binary NAND alone, without primitive constants.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The constant-free NAND simulation on
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023.
+The constant-free NAND simulation on
 nonempty input tuples is proved here. -/
 theorem exists_nand_simulation (hn : 0 < n) (c : Circuit signature n m) :
     ∃ d : Circuit Nand n m, d.Computes evalNand (c.eval interpretation) := by
@@ -170,8 +170,8 @@ theorem exists_nand_simulation (hn : 0 < n) (c : Circuit signature n m) :
 /-- **Binary NAND and AND are not affine.** Neither the NAND nor the AND of two independent
 input bits can be written as an affine Boolean function of those bits.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Nonaffineness of the binary NAND and AND
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023.
+Nonaffineness of the binary NAND and AND
 tables is proved here. -/
 theorem not_isAffine_nand_and :
     (¬ IsAffine (fun x : Fin 2 → Bool => !(x 0 && x 1))) ∧
@@ -183,8 +183,8 @@ theorem not_isAffine_nand_and :
 $(x_0,x_1)\mapsto\neg(x_0\land x_1)$ has a one-output circuit over binary NAND, but no
 one-output circuit over XOR and the two constants.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Separation of these two bases by the NAND
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023.
+Separation of these two bases by the NAND
 function is proved here. -/
 theorem nand_separates :
     (∃ d : Circuit Nand 2 1, d.Computes evalNand (single fun x => !(x 0 && x 1))) ∧

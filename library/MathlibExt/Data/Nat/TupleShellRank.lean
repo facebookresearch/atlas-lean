@@ -24,8 +24,8 @@ of earlier tuples is computable: all of them fit in the same finite cube as the 
 Enlarging a cube never inserts a new tuple before one already ranked. For pairs we can
 instead use Mathlib's arithmetic pairing function directly.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023
+(not read; unverified).
 The bounded shell-rank encoding and its
 image on each finite cube are proved here.
 -/
@@ -61,8 +61,8 @@ private theorem mem_predecessors {x y : Fin k → ℕ} :
 with equal maximum whose coordinate lists precede the input lexicographically. The maximum of
 the empty tuple is taken to be zero. The count uses finite enumeration.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023
+(not read; unverified).
 The maximum-first, lexicographic shell rank
 is defined here. -/
 def tupleShellRank (x : Fin k → ℕ) : ℕ := (predecessors x).card
@@ -77,8 +77,8 @@ private theorem rank_lt_of_key_lt {x y : Fin k → ℕ} (h : shellKey x < shellK
 /-- **Distinct tuples have distinct shell ranks.** At every fixed arity, equality of the two
 natural-number ranks forces equality at every coordinate.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023
+(not read; unverified).
 Injectivity of the shell rank at fixed arity
 is proved here. -/
 theorem tupleShellRank_injective (k : ℕ) : Function.Injective (tupleShellRank (k := k)) := by
@@ -91,8 +91,8 @@ theorem tupleShellRank_injective (k : ℕ) : Function.Injective (tupleShellRank 
 /-- **Strict cube bound.** The rank of a `k`-tuple whose entries are all at most `h` lies
 strictly below `(h + 1) ^ k`.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023
+(not read; unverified).
 The strict bound on the rank of a tuple in a
 finite cube is proved here. -/
 theorem tupleShellRank_lt_pow {x : Fin k → ℕ} {h : ℕ} (hx : ∀ i, x i ≤ h) :
@@ -109,8 +109,8 @@ theorem tupleShellRank_lt_pow {x : Fin k → ℕ} {h : ℕ} (hx : ∀ i, x i ≤
 the tuples with each coordinate in `{0, …, h}` gives precisely the first `(h + 1) ^ k`
 natural numbers, starting at zero.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023
+(not read; unverified).
 The exact interval filled by a finite cube
 is proved here. -/
 theorem image_tupleShellRank_cube (k h : ℕ) :
@@ -127,8 +127,8 @@ theorem image_tupleShellRank_cube (k h : ℕ) :
 `F` into the naturals. Its value on `x` is at most `100 * ((∑ i, x i) + 100 * k) ^ k`.
 Arity zero is included.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023
+(not read; unverified).
 The polynomially bounded injection with the
 displayed constants is proved here. -/
 theorem exists_injective_tuple_polynomial_bound (k : ℕ) :
@@ -149,8 +149,8 @@ theorem exists_injective_tuple_polynomial_bound (k : ℕ) :
 /-- **Quadratic bound for encoding pairs.** There exists an injection on ordered pairs of naturals
 whose output at `(x, y)` is at most `100 * max(x, y)^2 + 100`.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: Boaz Barak, *Introduction to Theoretical Computer Science*, version of 6 December 2023
+(not read; unverified).
 The quadratic bound for an injection of
 natural pairs is proved here. -/
 theorem exists_injective_pair_quadratic_bound :

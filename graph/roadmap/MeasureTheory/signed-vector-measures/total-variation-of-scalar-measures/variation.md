@@ -9,4 +9,4 @@ where $\pi$ ranges over the finite partitions of $E$ into measurable sets and $\
 ## Sources
 
 - The mathlib Community, [`MeasureTheory.VectorMeasure.variation` at the pinned revision](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/VectorMeasure/Variation/Defs.lean#L53).
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.

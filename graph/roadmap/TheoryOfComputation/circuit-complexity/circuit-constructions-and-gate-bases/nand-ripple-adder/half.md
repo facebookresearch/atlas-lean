@@ -6,4 +6,4 @@ inverts the first gate's result for the carry. Output order is carry, then parit
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The two-output shared NAND half-adder and its output order are defined here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The two-output shared NAND half-adder and its output order are defined here.

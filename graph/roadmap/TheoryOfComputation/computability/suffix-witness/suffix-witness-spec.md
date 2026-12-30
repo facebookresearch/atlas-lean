@@ -6,4 +6,4 @@ fails the test.
 
 ## Sources
 
-- B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The success and failure specifications of the search are proved here.
+- B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The success and failure specifications of the search are proved here.

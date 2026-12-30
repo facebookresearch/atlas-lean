@@ -7,4 +7,4 @@ containing $2^k$ copies of the sole terminal.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The exact singleton language of the doubling grammar and sharpness of the witness bound are proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The exact singleton language of the doubling grammar and sharpness of the witness bound are proved here.

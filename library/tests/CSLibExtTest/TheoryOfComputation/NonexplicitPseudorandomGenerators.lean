@@ -28,8 +28,8 @@ inputs and for a second NAND that combines that gate's output with the third inp
 
 ## References
 
-B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
+B. Barak, *Introduction to Theoretical Computer
+Science*, version of 6 December 2023,
 Definition 20.9, p. 571, and Lemma 20.12, p. 577 (not read; unverified).
 -/
 

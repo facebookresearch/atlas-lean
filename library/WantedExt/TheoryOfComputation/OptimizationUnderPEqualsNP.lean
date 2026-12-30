@@ -25,8 +25,8 @@ and a unary length $1^m$, respectively return the maximum of $f(x,y)$ over all l
 strings and a length-$m$ string attaining that maximum. This includes $m=0$, where the empty
 string is the sole candidate.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
+Source: B. Barak, *Introduction to Theoretical Computer
+Science*, version of 6 December 2023,
 Theorem 16.3, pp. 505–506. -/
 public theorem_wanted optimization_of_p_eq_np :
     P = NP → ∀ f : List Bool × List Bool → ℕ, IsPolyTime f →

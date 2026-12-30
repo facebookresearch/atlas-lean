@@ -5,4 +5,4 @@ and $t$ on the same $n$ inputs, the conditional circuit has exactly $s+t+4$ gate
 
 ## Sources
 
-- B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The exact four-gate overhead of this selector is proved here.
+- B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The exact four-gate overhead of this selector is proved here.

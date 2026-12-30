@@ -21,6 +21,6 @@ The cited sources (for Last and Penrose: not read; unverified) assume $q \ne 0$,
 
 ## Sources
 
-- G. Last and M. Penrose, *Lectures on the Poisson Process*, version of 21 August 2017, [author's copy](https://stoch.math.kit.edu/img/Last/lastpenrose2017.pdf), Proposition 2.7 (Campbell's formula), Theorem 4.1 (Mecke equation) and Eq. (4.26).
+- G. Last and M. Penrose, *Lectures on the Poisson Process*, version of 21 August 2017, author's copy, Proposition 2.7 (Campbell's formula), Theorem 4.1 (Mecke equation) and Eq. (4.26).
 - MIT Department of Physics, *Johnson Noise and Shot Noise* (Junior Lab lab guide), MIT OpenCourseWare 8.13–8.14, Fall 2016–Spring 2017, [course resource](https://ocw.mit.edu/courses/8-13-14-experimental-physics-i-ii-junior-lab-fall-2016-spring-2017/resources/mit8_13-14f16-s17exp43/), Eq. (16), $d\langle I^2\rangle = 2eI_{av}\,df$.
 - W. Schottky, *Über spontane Stromschwankungen in verschiedenen Elektrizitätsleitern*, Annalen der Physik 362(23), 541–567 (1918), [doi:10.1002/andp.19183622304](https://doi.org/10.1002/andp.19183622304).

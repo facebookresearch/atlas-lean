@@ -7,4 +7,4 @@ not delete an unused gate on a shallow layer.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Pruning by the depth of the designated output wire is defined here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. Pruning by the depth of the designated output wire is defined here.

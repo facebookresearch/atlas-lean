@@ -8,4 +8,4 @@ at width zero there would be no wire to supply the first gate or an output.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Its exact carry-preserving sum and $5+9k$ gate count are proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. Its exact carry-preserving sum and $5+9k$ gate count are proved here.

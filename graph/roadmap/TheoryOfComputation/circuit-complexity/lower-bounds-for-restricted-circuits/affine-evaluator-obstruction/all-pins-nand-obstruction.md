@@ -10,4 +10,4 @@ then designates its last gate, the NAND of the first two inputs.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The obstruction with no unused data pins is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The obstruction with no unused data pins is proved here.

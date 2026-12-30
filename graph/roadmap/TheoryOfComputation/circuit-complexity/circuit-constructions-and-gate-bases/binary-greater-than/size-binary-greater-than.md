@@ -6,4 +6,4 @@ In particular $c=5$ suffices for a bound of $cn$ at positive widths.
 
 ## Sources
 
-- B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The exact positive-width gate count and the separate zero-width count are proved here.
+- B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The exact positive-width gate count and the separate zero-width count are proved here.

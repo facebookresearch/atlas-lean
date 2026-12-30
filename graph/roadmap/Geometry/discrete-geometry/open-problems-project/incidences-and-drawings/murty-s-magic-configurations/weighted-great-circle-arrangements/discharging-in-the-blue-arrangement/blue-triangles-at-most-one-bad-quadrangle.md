@@ -20,4 +20,4 @@ Track the red circle through the shared corner of the two bad quadrangles in Fig
 ## Sources
 
 - E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi, and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), Discrete Comput. Geom. 39 (2008), 3–16, Theorem 3 (p. 6) for the hypotheses and §2 (p. 11, Fig. 7 and the argument before Step 3) for the one-neighbour conclusion.
-- The same authors, [authors' version dated 27 February 2007](https://page.mi.fu-berlin.de/rote/Papers/pdf/There+are+not+too+many+magic+configurations.pdf), p. 7, Claim 3 and its proof (Fig. 8).
+- The same authors, authors' version dated 27 February 2007, p. 7, Claim 3 and its proof (Fig. 8).

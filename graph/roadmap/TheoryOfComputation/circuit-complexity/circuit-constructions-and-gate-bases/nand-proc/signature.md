@@ -7,4 +7,4 @@ fresh symbol with $r$ arguments; each older symbol keeps its original arity.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The arity-indexed call vocabulary is defined here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The arity-indexed call vocabulary is defined here.

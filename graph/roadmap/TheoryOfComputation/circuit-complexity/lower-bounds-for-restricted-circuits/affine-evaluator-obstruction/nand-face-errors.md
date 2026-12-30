@@ -9,4 +9,4 @@ its error probability is at least $1/4$ for a uniformly chosen pair, for every f
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The odd disagreement count on each two-bit face for NAND is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The odd disagreement count on each two-bit face for NAND is proved here.

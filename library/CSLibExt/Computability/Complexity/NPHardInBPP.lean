@@ -63,8 +63,8 @@ private theorem count_prefix (V : List Bool → Bool) (m d : ℕ) :
 reduces a binary language $L$ to a language $K$ decidable in randomized polynomial time with
 error at most $1/3$ on every input, then $L$ has the same error guarantee.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 S. Arora and B. Barak, *Computational
 Complexity: A Modern Approach* (8 January 2007 web draft), §7.9, paragraph following Definition
 7.19, p. 129, <https://theory.cs.princeton.edu/complexity/book.pdf>. The authors note closure of
@@ -96,8 +96,8 @@ polynomial-time many-one reductions and has a bounded-error randomized polynomia
 decider, then every language in NP has such a decider. No membership of the hard language
 in NP is required.
 
-Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023
+(not read; unverified).
 The inclusion of NP in BPP under this
 deterministic many-one hardness hypothesis is proved here; the hard language need not belong to
 NP. -/
