@@ -456,12 +456,6 @@ private theorem third_alt {Alt : Type*}
 
 -- Step 3: the induced social welfare function (Reny-style reduction to Arrow).
 
-/-- Agreement on a pair from two positive facts (one per order). -/
-private theorem pair_agree {Alt : Type*} (o₁ o₂ : StrictTotalOrder Alt) (u v : Alt)
-    (h1 : o₁.lt u v) (h2 : o₂.lt u v) :
-    (o₁.lt u v ↔ o₂.lt u v) ∧ (o₁.lt v u ↔ o₂.lt v u) :=
-  ⟨iff_of_true h1 h2, iff_of_false (sto_asymm o₁ h1) (sto_asymm o₂ h2)⟩
-
 /-- Every pair has a third alternative distinct from both (existential form). -/
 private theorem exists_ne {Alt : Type*}
     (hAlt : ∃ a b c : Alt, a ≠ b ∧ a ≠ c ∧ b ≠ c) (u : Alt) : ∃ w : Alt, w ≠ u := by

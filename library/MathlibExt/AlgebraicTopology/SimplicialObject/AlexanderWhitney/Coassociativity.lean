@@ -334,24 +334,6 @@ private lemma right_face_inclusion_congr (X Y Z : SimplicialObject C)
 omit [HasZeroObject C] [HasFiniteCoproducts C]
   [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).obj T)]
   [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).flip.obj T)] in
-private lemma alternatingComponent_tensor_id (X Y : SimplicialObject C)
-    [HomologicalComplex.HasTensor
-      ((AlgebraicTopology.alternatingFaceMapComplex C).obj X)
-      ((AlgebraicTopology.alternatingFaceMapComplex C).obj Y)]
-    (D : C) (n : ℕ) :
-    alternatingComponent X Y n ⊗ₘ 𝟙 D =
-      ∑ p : Fin (n + 1),
-        (((frontFace X (show p.val + (n - p.val) = n by omega) ⊗ₘ
-              backFace Y (show p.val + (n - p.val) = n by omega)) ≫
-            HomologicalComplex.ιTensorObj
-              ((AlgebraicTopology.alternatingFaceMapComplex C).obj X)
-              ((AlgebraicTopology.alternatingFaceMapComplex C).obj Y)
-              p.val (n - p.val) n (by omega)) ⊗ₘ 𝟙 D) := by
-  rw [alternatingComponent, sum_tensor_id]
-
-omit [HasZeroObject C] [HasFiniteCoproducts C]
-  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).obj T)]
-  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).flip.obj T)] in
 private lemma id_tensor_alternatingComponent (X Y : SimplicialObject C)
     [HomologicalComplex.HasTensor
       ((AlgebraicTopology.alternatingFaceMapComplex C).obj X)
