@@ -77,28 +77,17 @@ private lemma three_pow_mul_centralBinom_le_two_pow_mul_choose_two_mul_add
           Nat.mul_le_mul_left _ hratio
         _ = 2 ^ (i + 1) * Nat.choose (2 * n + (i + 1)) n := by ring_nf
 
-private lemma three_pow_mul_centralBinom_le_two_pow_mul_choose_three_mul (n : ℕ) :
-    3 ^ n * Nat.centralBinom n ≤ 2 ^ n * Nat.choose (3 * n) n := by
-  convert
-    three_pow_mul_centralBinom_le_two_pow_mul_choose_two_mul_add (n := n) (i := n) le_rfl
-    using 1
-  · ring_nf
-
-private lemma three_pow_mul_four_pow_lt_mul_two_pow_mul_choose_three_mul
-    {n : ℕ} (hn : 4 ≤ n) :
-    3 ^ n * 4 ^ n < n * (2 ^ n * Nat.choose (3 * n) n) := by
-  have hcentral : 4 ^ n < n * Nat.centralBinom n :=
-    Nat.four_pow_lt_mul_centralBinom n hn
-  have hmul : 3 ^ n * 4 ^ n < 3 ^ n * (n * Nat.centralBinom n) :=
-    (Nat.mul_lt_mul_left (pow_pos (by norm_num : 0 < 3) n)).mpr hcentral
-  have hupper :
-      3 ^ n * (n * Nat.centralBinom n) ≤ n * (2 ^ n * Nat.choose (3 * n) n) := by
-    calc
-      3 ^ n * (n * Nat.centralBinom n)
-          = n * (3 ^ n * Nat.centralBinom n) := by ring
-      _ ≤ n * (2 ^ n * Nat.choose (3 * n) n) :=
-        Nat.mul_le_mul_left n (three_pow_mul_centralBinom_le_two_pow_mul_choose_three_mul n)
-  exact hmul.trans_le hupper
+private lemma choose_offset_lower_bound {N r i : ℕ} (hr : 4 ≤ r) (hi : i ≤ r)
+    (hN : N = 2 * r + i) :
+    3 ^ i * 4 ^ r < r * (2 ^ i * Nat.choose N r) := by
+  subst N
+  calc
+    3 ^ i * 4 ^ r < 3 ^ i * (r * Nat.centralBinom r) :=
+      Nat.mul_lt_mul_of_pos_left (Nat.four_pow_lt_mul_centralBinom r hr)
+        (pow_pos (by norm_num) i)
+    _ = r * (3 ^ i * Nat.centralBinom r) := mul_left_comm _ _ _
+    _ ≤ r * (2 ^ i * Nat.choose (2 * r + i) r) :=
+      Nat.mul_le_mul_left r (three_pow_mul_centralBinom_le_two_pow_mul_choose_two_mul_add hi)
 
 /-- **A numerical criterion for a prime divisor of $\binom{N}{r}$ above $r$ when $N \ge 3r$.**
 Let $N$ and $r$ be natural numbers with $r \ge 4$ and $3r \le N$, and let
@@ -125,7 +114,7 @@ lemma exists_prime_dvd_choose_of_scaled_ternary_erdos_layers_bound {N r : ℕ}
       (by omega) hrN
   have hcentral :
       3 ^ r * 4 ^ r < r * (2 ^ r * Nat.choose (3 * r) r) :=
-    three_pow_mul_four_pow_lt_mul_two_pow_mul_choose_three_mul hr
+    choose_offset_lower_bound hr le_rfl (by omega)
   have hcentral_scaled :
       3 ^ r * 4 ^ r * N ^ r <
         r * (2 ^ r * (N ^ r * Nat.choose (3 * r) r)) := by
@@ -161,22 +150,7 @@ lemma exists_prime_dvd_choose_of_central_offset_erdos_div_three_layers_bound
           if j = 0 then primorial (N / 3) else primorial (Nat.nthRoot (j + 1) N) := by
     exact choose_le_prod_erdos_div_three_layers_of_no_large (by omega) (by omega)
       (by omega) hN6 hsmall
-  have hcentral : 4 ^ r < r * Nat.centralBinom r :=
-    Nat.four_pow_lt_mul_centralBinom r hr
-  have hoffset :
-      3 ^ i * Nat.centralBinom r ≤ 2 ^ i * Nat.choose N r := by
-    have h :=
-      three_pow_mul_centralBinom_le_two_pow_mul_choose_two_mul_add (n := r) (i := i) hi
-    simpa [hN] using h
-  have hlower :
-      3 ^ i * 4 ^ r < r * (2 ^ i * Nat.choose N r) := by
-    calc
-      3 ^ i * 4 ^ r
-          < 3 ^ i * (r * Nat.centralBinom r) :=
-            (Nat.mul_lt_mul_left (pow_pos (by norm_num : 0 < 3) i)).mpr hcentral
-      _ = r * (3 ^ i * Nat.centralBinom r) := by ring
-      _ ≤ r * (2 ^ i * Nat.choose N r) :=
-            Nat.mul_le_mul_left r hoffset
+  have hlower := choose_offset_lower_bound hr hi hN
   have hupper_mul :
       r * (2 ^ i * Nat.choose N r) ≤
         r * (2 ^ i *
@@ -192,66 +166,30 @@ These cases are handled by an explicit short prime-gap certificate. -/
 lemma exists_prime_dvd_choose_two_mul_add_two_small {n : ℕ} (hn7 : 7 ≤ n)
     (hnlt : n < 512) :
     ∃ p : ℕ, p.Prime ∧ n < p ∧ p ∣ Nat.choose (2 * n + 2) n := by
-  have hchoose : ∀ p : ℕ, p.Prime → n + 3 ≤ p → p ≤ 2 * n + 2 →
-      p ∣ Nat.choose (2 * n + 2) n := by
-    intro p hp hp_low hp_high
-    have hd : p ∣ Nat.choose (n + (n + 2)) n :=
-      hp.dvd_choose_add (by omega) (by omega) (by omega)
-    rwa [show n + (n + 2) = 2 * n + 2 by omega] at hd
+  have of_prime (p : ℕ) (hp : p.Prime) (hlo : n + 3 ≤ p) (hhi : p ≤ 2 * n + 2) :
+      ∃ q : ℕ, q.Prime ∧ n < q ∧ q ∣ Nat.choose (2 * n + 2) n := by
+    have hnp : n < p := by omega
+    exact ⟨p, hp, hnp, hp.dvd_choose hnp (by omega) hhi⟩
   by_cases hn11 : n < 11
-  · exact ⟨13, by norm_num, by omega, hchoose 13 (by norm_num) (by omega) (by omega)⟩
+  · exact of_prime 13 (by norm_num) (by omega) (by omega)
   by_cases hn21 : n < 21
-  · exact ⟨23, by norm_num, by omega, hchoose 23 (by norm_num) (by omega) (by omega)⟩
+  · exact of_prime 23 (by norm_num) (by omega) (by omega)
   by_cases hn35 : n < 35
-  · exact ⟨37, by norm_num, by omega, hchoose 37 (by norm_num) (by omega) (by omega)⟩
+  · exact of_prime 37 (by norm_num) (by omega) (by omega)
   by_cases hn69 : n < 69
-  · exact ⟨71, by norm_num, by omega, hchoose 71 (by norm_num) (by omega) (by omega)⟩
+  · exact of_prime 71 (by norm_num) (by omega) (by omega)
   by_cases hn135 : n < 135
-  · exact ⟨137, by norm_num, by omega, hchoose 137 (by norm_num) (by omega) (by omega)⟩
+  · exact of_prime 137 (by norm_num) (by omega) (by omega)
   by_cases hn261 : n < 261
-  · exact ⟨263, by norm_num, by omega, hchoose 263 (by norm_num) (by omega) (by omega)⟩
-  exact ⟨521, by norm_num, by omega, hchoose 521 (by norm_num) (by omega) (by omega)⟩
+  · exact of_prime 263 (by norm_num) (by omega) (by omega)
+  exact of_prime 521 (by norm_num) (by omega) (by omega)
 
-private lemma exists_large_prime_factor_in_block_of_prime_near {n k p g : ℕ}
-    (hg : g < n) (hklo : n + 3 ≤ k) (hp : p.Prime) (hkp : k ≤ p)
-    (hp_le : p ≤ k + g) :
+private lemma exists_large_prime_factor_in_block_of_prime_near {n k g : ℕ}
+    (hg : g < n) (hklo : n + 3 ≤ k) (hnear : ∃ p : ℕ, p.Prime ∧ k ≤ p ∧ p ≤ k + g) :
     ∃ i < n, ∃ q : ℕ, q.Prime ∧ n < q ∧ q ∣ k + i := by
+  obtain ⟨p, hp, hkp, hp_le⟩ := hnear
   refine ⟨p - k, by omega, p, hp, by omega, ?_⟩
-  have hsum : k + (p - k) = p := by omega
-  rw [hsum]
-
-private lemma exists_prime_near_seven_of_ge_ten_lt_100 {k : ℕ}
-    (hk10 : 10 ≤ k) (hklt : k < 100) :
-    ∃ p : ℕ, p.Prime ∧ k ≤ p ∧ p ≤ k + 7 := by
-  by_cases hk17 : k ≤ 17
-  · exact ⟨17, by norm_num, by omega, by omega⟩
-  by_cases hk23 : k ≤ 23
-  · exact ⟨23, by norm_num, by omega, by omega⟩
-  by_cases hk31 : k ≤ 31
-  · exact ⟨31, by norm_num, by omega, by omega⟩
-  by_cases hk37 : k ≤ 37
-  · exact ⟨37, by norm_num, by omega, by omega⟩
-  by_cases hk43 : k ≤ 43
-  · exact ⟨43, by norm_num, by omega, by omega⟩
-  by_cases hk47 : k ≤ 47
-  · exact ⟨47, by norm_num, by omega, by omega⟩
-  by_cases hk53 : k ≤ 53
-  · exact ⟨53, by norm_num, by omega, by omega⟩
-  by_cases hk61 : k ≤ 61
-  · exact ⟨61, by norm_num, by omega, by omega⟩
-  by_cases hk67 : k ≤ 67
-  · exact ⟨67, by norm_num, by omega, by omega⟩
-  by_cases hk73 : k ≤ 73
-  · exact ⟨73, by norm_num, by omega, by omega⟩
-  by_cases hk79 : k ≤ 79
-  · exact ⟨79, by norm_num, by omega, by omega⟩
-  by_cases hk83 : k ≤ 83
-  · exact ⟨83, by norm_num, by omega, by omega⟩
-  by_cases hk89 : k ≤ 89
-  · exact ⟨89, by norm_num, by omega, by omega⟩
-  by_cases hk97 : k ≤ 97
-  · exact ⟨97, by norm_num, by omega, by omega⟩
-  exact ⟨103, by norm_num, by omega, by omega⟩
+  rw [Nat.add_sub_of_le hkp]
 
 private lemma exists_prime_near_six_low {k : ℕ} (hk10 : 10 ≤ k) (hk53 : k ≤ 53) :
     ∃ p : ℕ, p.Prime ∧ k ≤ p ∧ p ≤ k + 6 := by
@@ -481,18 +419,11 @@ The witness comes from a table of prime gaps. -/
 lemma second_residual_tiny_has_large_prime_factor {n k : ℕ}
     (hn7 : 7 ≤ n) (hnlt : n < 38) (hklo : n + 3 ≤ k) (hklt : k < 100) :
     ∃ i < n, ∃ p : ℕ, p.Prime ∧ n < p ∧ p ∣ k + i := by
-  by_cases hn8 : 8 ≤ n
-  · obtain ⟨p, hp, hkp, hp_le⟩ :=
-      exists_prime_near_seven_of_ge_ten_lt_100 (by omega) hklt
-    exact exists_large_prime_factor_in_block_of_prime_near (by omega) hklo hp hkp hp_le
-  have hn_eq : n = 7 := by omega
-  subst n
   by_cases hk90 : k = 90
   · subst k
-    exact ⟨4, by norm_num, 47, by norm_num, by norm_num, by norm_num⟩
-  obtain ⟨p, hp, hkp, hp_le⟩ :=
-    exists_prime_near_six_of_ge_ten_lt_100_ne_ninety (by omega) hklt hk90
-  exact exists_large_prime_factor_in_block_of_prime_near (by omega) hklo hp hkp hp_le
+    exact ⟨4, by omega, 47, by norm_num, by omega, by norm_num⟩
+  exact exists_large_prime_factor_in_block_of_prime_near hn7 hklo
+    (exists_prime_near_six_of_ge_ten_lt_100_ne_ninety (by omega) hklt hk90)
 
 /-- **A block term with a large prime factor, middle range.** Let $n$ and $k$ be natural numbers
 with $38 \le n < 945$ and $n + 3 \le k < 1291$. Then there are a natural number $i < n$ and a
@@ -502,9 +433,8 @@ The witness comes from a table of prime gaps. -/
 lemma second_residual_mid_has_large_prime_factor {n k : ℕ}
     (hn38 : 38 ≤ n) (hnlt : n < 945) (hklo : n + 3 ≤ k) (hklt : k < 1291) :
     ∃ i < n, ∃ p : ℕ, p.Prime ∧ n < p ∧ p ∣ k + i := by
-  obtain ⟨p, hp, hkp, hp_le⟩ :=
-    exists_prime_near_of_ge_forty_one_lt_1291 (by omega) hklt
-  exact exists_large_prime_factor_in_block_of_prime_near (by omega) hklo hp hkp hp_le
+  exact exists_large_prime_factor_in_block_of_prime_near (by omega) hklo
+    (exists_prime_near_of_ge_forty_one_lt_1291 (by omega) hklt)
 
 
 end Internal
