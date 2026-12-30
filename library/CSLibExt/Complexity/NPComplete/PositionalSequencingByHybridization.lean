@@ -13,10 +13,11 @@ public import CSLibExt.Complexity.NPComplete.PositionalSequencingByHybridization
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import MathlibExt.Computability.TuringMachine.Composition
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.Karp.ThreeSatComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.BoundedOccurrenceThreeSatHardness
 
@@ -47,124 +48,19 @@ namespace MetaMathlibExt.Complexity.NPComplete.PositionalSequencingByHybridizati
 open MetaMathlibExt BitstringEncoding ComplexityTheory
 open Cslib.Bioinformatics.Assembly.DeBruijn (kmers)
 open Cslib.Complexity.PolynomialEncoding
-open Cslib.Complexity.PolynomialEncoding.StreamScan (polyBlocks polyEncoded unframeBits
-  unframeBits_encode polyField field_delimit polyAppend polyDelimit)
-open Cslib.Complexity.PolynomialEncoding.FrameLoop (PolyDecodable polyDecodable_nat
-  polyDecodable_list polyDecodable_prod polyFirstFrame)
+open Cslib.Complexity.PolynomialEncoding.FrameLoop (polyDecodable_nat polyDecodable_list
+  polyDecodable_prod)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyEncode)
 open Polynomial (X)
 
 private abbrev Entry := (List ℕ) × List ℕ
 private abbrev Instance := PositionalSequencingByHybridizationInstance
 
-section EncodedComputations
-
-variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-
-private theorem polyAnd {f g : α → Bool} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun x => f x && g x) :=
-  PolyRaw.boolOp Bool.and hf hg
-
-private theorem polyImplies {f g : α → Bool} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun x => !f x || g x) :=
-  PolyRaw.boolOp (fun a b => !a || b) hf hg
-
-private theorem polyNatEq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => decide (f a = g a)) :=
-  (hf.pair hg).comp PolyRaw.natEq
-
-private theorem polyNatLt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => decide (f a < g a)) :=
-  (hf.pair hg).comp PolyRaw.natLt
-
-private theorem polyCount {xs : α → List β} {p : α × β → Bool}
-    (hxs : PolyRaw xs) (hp : PolyRaw p) :
-    PolyRaw (fun a => (xs a).countP (fun b => p (a, b))) := by
-  have h' := PolyRaw.listFlatMap (h := xs)
-    (f := fun a b => if p (a, b) then [false] else []) hxs
-    (PolyRaw.ite hp (PolyRaw.const [false]) PolyRaw.nil)
-  apply (h'.comp PolyRaw.length).congr
-  intro a
-  generalize xs a = l
-  induction l with
-  | nil => rfl
-  | cons b l ih => cases he : p (a, b) <;> simp [ih, he]
-
-private theorem polyAll {xs : α → List β} {p : α × β → Bool}
-    (hxs : PolyRaw xs) (hp : PolyRaw p) :
-    PolyRaw (fun a => (xs a).all fun b => p (a, b)) := by
-  apply (polyNatEq (polyCount hxs (PolyRaw.boolOp (fun b _ => !b) hp hp))
-    (PolyRaw.const 0)).congr
-  intro a
-  apply Bool.eq_iff_iff.mpr
-  simp [List.countP_eq_zero, List.all_eq_true]
-
-end EncodedComputations
-
-private theorem polyWordEq : PolyRaw (fun q : (List ℕ) × (List ℕ) => decide (q.1 = q.2)) := by
-  have he (l r : (List ℕ)) : (l.length = r.length ∧
-      (l.zip r).all (fun q => decide (q.1 = q.2)) = true) ↔ l = r := by
-    induction l generalizing r with
-    | nil => cases r <;> simp
-    | cons a l ih =>
-      cases r with
-      | nil => simp
-      | cons b r =>
-        simp only [List.length_cons, Nat.add_right_cancel_iff, List.zip_cons_cons,
-          List.all_cons, Bool.and_eq_true, decide_eq_true_eq, List.cons.injEq]
-        have h := ih r
-        tauto
-  exact (polyAnd (polyNatEq (PolyRaw.fst.comp PolyRaw.length) (PolyRaw.snd.comp PolyRaw.length))
-    (polyAll PolyRaw.zip (PolyRaw.snd.comp PolyRaw.natEq))).congr fun ⟨l, r⟩ =>
-      Bool.eq_iff_iff.mpr (by simpa only [Bool.and_eq_true, decide_eq_true_eq] using he l r)
-
-private theorem polySlice {α : Type} [BitstringEncoding α] :
-    PolyRaw (fun (q : List α × ℕ × ℕ) => (q.1.drop q.2.1).take q.2.2) := by
-  let Q := List α × ℕ × ℕ
-  let R := Q × (α × ℕ)
-  have sj : PolyRaw (fun q : R => q.1.2.1) := PolyRaw.fst.comp PolyRaw.snd_fst
-  have sp : PolyRaw (fun q : R => q.1.2.2) := PolyRaw.fst.comp PolyRaw.snd_snd
-  have k : PolyRaw (fun q : R => q.2.2) := PolyRaw.snd_snd
-  have test : PolyRaw (fun q : R => !decide (q.2.2 < q.1.2.1) &&
-      decide (q.2.2 < q.1.2.1 + q.1.2.2)) :=
-    polyAnd (PolyRaw.boolOp (fun b _ => !b) (polyNatLt k sj) (PolyRaw.const false))
-      (polyNatLt k (sj.natAdd sp))
-  refine (PolyRaw.listFlatMapIdx (h := Prod.fst)
-    (f := fun (q : Q) (a, z) =>
-      if !decide (z < q.2.1) && decide (z < q.2.1 + q.2.2) then [a] else [])
-    PolyRaw.fst (PolyRaw.ite test (PolyRaw.singleton PolyRaw.snd_fst) PolyRaw.nil)).congr ?_
-  have slice (l : List α) (o j p : ℕ) :
-      (l.zipIdx o).flatMap (fun (a, z) =>
-        if !decide (z < o + j) && decide (z < o + j + p) then [a] else []) =
-      (l.drop j).take p := by
-    induction l generalizing o j p with
-    | nil => simp
-    | cons a l ih =>
-      cases j with
-      | zero =>
-        cases p with
-        | zero => simp
-        | succ p =>
-          have h₁ : o < o + (p + 1) := by omega
-          simp only [List.zipIdx_cons, List.flatMap_cons, Nat.add_zero, Nat.lt_irrefl,
-            decide_false, Bool.not_false, h₁, decide_true, Bool.and_self, ite_true,
-            List.singleton_append, List.drop_zero, List.take_succ_cons]
-          congr 1
-          have hi := ih (o + 1) 0 p
-          rw [List.drop_zero] at hi
-          refine Eq.trans (List.flatMap_congr ?_) hi
-          rintro ⟨b, z⟩ hz
-          have hz' := List.le_snd_of_mem_zipIdx hz
-          have h₁ : ¬ z < o := by omega
-          have h₂ : ¬ z < o + 1 := by omega
-          have h₃ : o + (p + 1) = o + 1 + p := by omega
-          simp [h₁, h₂, h₃]
-      | succ j =>
-        have h : o + (j + 1) = o + 1 + j := by omega
-        have hlt : o < o + 1 + j := by omega
-        simpa [List.zipIdx_cons, h, hlt, Nat.not_le.mpr hlt] using ih (o + 1) j p
-  rintro ⟨l, j, p⟩
-  simpa using slice l 0 j p
+@[local fun_prop]
+private theorem polyCount {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+    {xs : α → List β} {p : α → β → Bool} (hxs : PolyRaw xs)
+    (hp : PolyRaw fun q : α × β => p q.1 q.2) : PolyRaw fun a => (xs a).countP (p a) :=
+  (hxs.filter_comp hp).length_comp.congr fun _ => List.countP_eq_length_filter.symm
 
 private theorem polyKmers : PolyRaw (fun q : ℕ × (List ℕ) => kmers q.1 q.2) := by
   have n : PolyRaw (fun q : ℕ × (List ℕ) => q.2.length + 1 - q.1) :=
@@ -175,14 +71,13 @@ private theorem polyKmers : PolyRaw (fun q : ℕ × (List ℕ) => kmers q.1 q.2)
     simp only [Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one, PolyRaw.encode_pair,
       List.length_append]
     omega
-  exact PolyRaw.listMap (h := fun q : ℕ × (List ℕ) => List.range (q.2.length + 1 - q.1)) r
-    (((PolyRaw.fst.comp PolyRaw.snd).pair (PolyRaw.snd.pair (PolyRaw.fst.comp PolyRaw.fst))).comp
-      polySlice)
+  exact PolyRaw.listMap (f := fun (q : ℕ × List ℕ) i => (q.2.drop i).take q.1) r (by fun_prop)
 
 private def lettersCheck (s : (List ℕ)) : Bool := s.all (fun c => decide (c < 4))
 
-private theorem polyLettersCheck : PolyRaw lettersCheck :=
-  polyAll PolyRaw.id (polyNatLt PolyRaw.snd (PolyRaw.const 4))
+private theorem polyLettersCheck : PolyRaw lettersCheck := by
+  unfold lettersCheck
+  fun_prop
 
 private def wellFormedCheck (i : Instance) : Bool :=
   decide (0 < i.1) && i.2.all (fun e =>
@@ -191,33 +86,9 @@ private def wellFormedCheck (i : Instance) : Bool :=
     i.2.all (fun f => !decide (e.1 = f.1) ||
       e.2.all (fun j => f.2.any (fun k => decide (j = k)))))
 
-private theorem polyAny {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {l : α → List β} {p : α × β → Bool} (hl : PolyRaw l) (hp : PolyRaw p) :
-    PolyRaw (fun a => (l a).any fun b => p (a, b)) :=
-  (polyNatLt (PolyRaw.const 0) (polyCount hl hp)).congr fun a =>
-    Bool.eq_iff_iff.mpr (by simp [List.countP_pos_iff, List.any_eq_true])
-
-private theorem polyContains {α : Type} [BitstringEncoding α]
-    {l : α → List ℕ} {n : α → ℕ} (hl : PolyRaw l) (hn : PolyRaw n) :
-    PolyRaw (fun a => (l a).any fun k => decide (n a = k)) :=
-  polyAny hl (polyNatEq (PolyRaw.fst.comp hn) PolyRaw.snd)
-
 private theorem polyWellFormedCheck : PolyRaw wellFormedCheck := by
-  let Q := Instance × Entry
-  let R := Q × Entry
-  have pos : PolyRaw (fun q : Q => q.2.2.all (fun j => decide (j < q.1.2.length))) :=
-    polyAll PolyRaw.snd_snd (polyNatLt PolyRaw.snd
-      (PolyRaw.fst.comp (PolyRaw.fst.comp (PolyRaw.snd.comp PolyRaw.length))))
-  have sub : PolyRaw (fun q : R => q.1.2.2.all (fun j => q.2.2.any
-      (fun k => decide (j = k)))) :=
-    polyAll (PolyRaw.fst.comp PolyRaw.snd_snd)
-      (polyContains (PolyRaw.fst.comp PolyRaw.snd_snd) PolyRaw.snd)
-  have eq : PolyRaw (fun q : R => decide (q.1.2.1 = q.2.1)) :=
-    ((PolyRaw.fst.comp PolyRaw.snd_fst).pair PolyRaw.snd_fst).comp polyWordEq
-  exact polyAnd (polyNatLt (.const 0) PolyRaw.fst) (polyAll PolyRaw.snd
-    (polyAnd (polyAnd (polyAnd (polyNatEq (PolyRaw.snd_fst.comp PolyRaw.length)
-      (PolyRaw.fst.comp PolyRaw.fst)) (PolyRaw.snd_fst.comp polyLettersCheck)) pos)
-      (polyAll (PolyRaw.fst.comp PolyRaw.snd) (polyImplies eq sub))))
+  unfold wellFormedCheck lettersCheck
+  fun_prop
 
 private def spectrumCheck (l r : List (List ℕ)) : Bool :=
   (l ++ r).all (fun w => decide (l.count w = r.count w))
@@ -233,17 +104,8 @@ private theorem spectrumCheck_iff (l r : List (List ℕ)) : spectrumCheck l r = 
 
 private theorem polySpectrumCheck : PolyRaw (fun q : List (List ℕ) × List (List ℕ) =>
     spectrumCheck q.1 q.2) := by
-  have eq : PolyRaw (fun q : ((List (List ℕ) × List (List ℕ)) × (List ℕ)) × (List ℕ) =>
-      decide (q.2 = q.1.2)) :=
-    (PolyRaw.snd.pair (PolyRaw.fst.comp PolyRaw.snd)).comp polyWordEq
-  refine (polyAll (PolyRaw.fst.append PolyRaw.snd)
-    (polyNatEq (polyCount (PolyRaw.fst.comp PolyRaw.fst) eq)
-      (polyCount (PolyRaw.fst.comp PolyRaw.snd) eq))).congr ?_
-  rintro ⟨l, r⟩
-  have eqb (a b : (List ℕ)) : (a == b) = decide (a = b) := by
-    apply Bool.eq_iff_iff.mpr
-    simp
-  simp [spectrumCheck, List.count_eq_countP, eqb]
+  simp only [spectrumCheck, List.count_eq_countP, beq_eq_decide]
+  fun_prop
 
 private def positionCheck (es : List Entry) (ws : List (List ℕ)) : Bool :=
   ws.zipIdx.all (fun (w, j) => es.all fun e => !decide (e.1 = w) ||
@@ -271,13 +133,8 @@ private theorem positionCheck_iff (i : Instance) (s : (List ℕ)) :
 
 private theorem polyPositionCheck :
     PolyRaw (fun q : List Entry × List (List ℕ) => positionCheck q.1 q.2) := by
-  let R := ((List Entry × List (List ℕ)) × ((List ℕ) × ℕ)) × Entry
-  have eq : PolyRaw (fun q : R => decide (q.2.1 = q.1.2.1)) :=
-    (PolyRaw.snd_fst.pair (PolyRaw.fst.comp PolyRaw.snd_fst)).comp polyWordEq
-  have mem : PolyRaw (fun q : R => q.2.2.any (fun k => decide (q.1.2.2 = k))) :=
-    polyContains PolyRaw.snd_snd (PolyRaw.fst.comp PolyRaw.snd_snd)
-  exact polyAll (PolyRaw.snd.comp PolyRaw.zipIdx)
-    (polyAll (PolyRaw.fst.comp PolyRaw.fst) (polyImplies eq mem))
+  unfold positionCheck
+  fun_prop
 
 private def check (q : Instance × (List ℕ)) : Bool :=
   let ws := kmers q.1.1 q.2
@@ -314,34 +171,19 @@ private theorem polyCheck : PolyRaw check := by
     ((PolyRaw.fst.comp PolyRaw.fst).pair PolyRaw.snd).comp polyKmers
   have words := PolyRaw.listMap (f := fun (_ : Instance × (List ℕ)) (e : Entry) => e.1)
     es PolyRaw.snd_fst
-  exact polyAnd (polyAnd (polyAnd (PolyRaw.fst.comp polyWellFormedCheck)
-    (PolyRaw.snd.comp polyLettersCheck)) ((ws.pair words).comp polySpectrumCheck))
+  have wf := (PolyRaw.fst.comp polyWellFormedCheck).and_comp (PolyRaw.snd.comp polyLettersCheck)
+  exact (wf.and_comp ((ws.pair words).comp polySpectrumCheck)).and_comp
     ((es.pair ws).comp polyPositionCheck)
 
-private def verifier (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := Instance × (List ℕ)) (delimit q.1 ++ q.2)).elim false check
-
-private theorem polyVerifier : IsPolyTime verifier := by
+private theorem verifier_exists : ∃ V : List Bool × List Bool → Bool, IsPolyTime V ∧
+    ∀ x w, V (x, w) = true ↔ ∃ (i : Instance) (s : List ℕ),
+      bitDecode x = some i ∧ bitDecode w = some s ∧ check (i, s) = true := by
   have cw := polyCanonical_list polyCanonical_nat
   have ci := polyCanonical_prod polyCanonical_nat (polyCanonical_list (polyCanonical_prod cw cw))
   have dw := polyDecodable_list polyDecodable_nat
   have di := polyDecodable_prod polyDecodable_nat (polyDecodable_list (polyDecodable_prod dw dw))
-  have unpack : IsPolyTime unframeBits := polyBlocks _ _ _
-  have pack : IsPolyTime (fun (q : List Bool × List Bool) => delimit q.1 ++ q.2) := by
-    have left := ((polyField true false).comp unpack).comp polyDelimit
-    have right := (polyField false true).comp unpack
-    refine polyEncoded ((polyAppend left right).comp polyEncode) ?_
-    rintro ⟨x, w⟩
-    simp [PolyRaw.encode_pair, unframeBits_encode, field_delimit]
-  exact pack.comp (PolyRaw.decodeElim (polyCanonical_prod ci cw) (polyDecodable_prod di dw)
-    polyCheck false)
-
-private theorem verifier_iff (x w : List Bool) : verifier (x, w) = true ↔
-    ∃ i : Instance, bitDecode x = some i ∧
-      ∃ s : (List ℕ), bitDecode w = some s ∧ check (i, s) = true := by
-  rw [verifier, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
-  cases hx : bitDecode (α := Instance) x <;> cases hw : bitDecode (α := (List ℕ)) w <;>
-    simp [hx, hw]
+  exact Decoded.Test.verifier ⟨_, PolyRaw.decodeElim (polyCanonical_prod ci cw)
+    (polyDecodable_prod di dw) polyCheck false, fun _ _ h => by simp [h]⟩ di dw
 
 private theorem certificate {x : List Bool} {i : Instance} (hi : bitDecode x = some i)
     (hw : WellFormed i) (hf : PositionalSequencingByHybridizationFeasible i) :
@@ -387,7 +229,8 @@ private theorem certificate {x : List Bool} {i : Instance} (hi : bitDecode x = s
     omega
 
 private theorem membership : positionalSequencingByHybridizationDec ∈ NP := by
-  refine ⟨10 * X, verifier, polyVerifier, fun x => ?_⟩
+  obtain ⟨V, hV, verifier_iff⟩ := verifier_exists
+  refine ⟨10 * X, V, hV, fun x => ?_⟩
   simp only [Polynomial.eval_mul, Polynomial.eval_ofNat, Polynomial.eval_X]
   cases hx : bitDecode (α := Instance) x with
   | none => simp [positionalSequencingByHybridizationDec, hx, verifier_iff]
@@ -396,9 +239,9 @@ private theorem membership : positionalSequencingByHybridizationDec ∈ NP := by
     constructor
     · rintro ⟨hw, hf⟩
       obtain ⟨s, hc, hl⟩ := certificate hx hw hf
-      exact ⟨bitEncode s, hl, (verifier_iff _ _).mpr ⟨i, hx, s, bitDecode_bitEncode s, hc⟩⟩
+      exact ⟨bitEncode s, hl, (verifier_iff _ _).mpr ⟨i, s, hx, bitDecode_bitEncode s, hc⟩⟩
     · rintro ⟨w, -, hv⟩
-      obtain ⟨i', hi', s, -, hs⟩ := (verifier_iff _ _).mp hv
+      obtain ⟨i', s, hi', -, hs⟩ := (verifier_iff _ _).mp hv
       have h : i' = i := Option.some.inj (hi'.symm.trans hx)
       subst i'
       obtain ⟨hw, hf⟩ := (check_iff i s).mp hs
@@ -1371,46 +1214,9 @@ private theorem schedule_of_sat {a : Formula} (hw : BoundedOccurrenceThreeSat.We
     · exact ordered hi hj h
     · exact (ordered hj hi h).symm
 
-private theorem polyHeadNat : PolyRaw (fun l : List ℕ => l.headD 0) := by
-  refine ⟨FrameLoop.firstFrame, polyFirstFrame, ?_⟩
-  intro l
-  cases l with
-  | nil => rfl
-  | cons n l => simp [PolyRaw.encode_cons, FrameLoop.firstFrame_delimit]
-
-private theorem polyIndex :
-    PolyRaw (fun q : List ℕ × ℕ => q.1.idxOf q.2) := by
-  let Q := List ℕ × ℕ
-  let R := Q × (ℕ × ℕ)
-  have matchVar : PolyRaw (fun q : R => decide (q.2.1 = q.1.2)) :=
-    polyNatEq PolyRaw.snd_fst (PolyRaw.fst.comp PolyRaw.snd)
-  have ids := PolyRaw.listFlatMapIdx (h := (Prod.fst : Q → List ℕ))
-    (f := fun (q : Q) (v, i) => if decide (v = q.2) then [i] else [])
-    PolyRaw.fst (PolyRaw.ite matchVar (PolyRaw.singleton PolyRaw.snd_snd) PolyRaw.nil)
-  refine ((ids.append (PolyRaw.singleton (PolyRaw.fst.comp PolyRaw.length))).comp
-    polyHeadNat).congr ?_
-  rintro ⟨l, v⟩
-  have spec (ls : List ℕ) (n : ℕ) :
-      ((ls.zipIdx n).flatMap (fun (x, i) => if x = v then [i] else []) ++
-        [n + ls.length]).headD 0 = n + ls.idxOf v := by
-    induction ls generalizing n with
-    | nil => simp
-    | cons x ls ih =>
-      by_cases he : x = v
-      · subst x
-        simp [List.zipIdx_cons]
-      · simpa [List.zipIdx_cons, he, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
-          ih (n + 1)
-  simpa using spec l 0
-
 private theorem polyClone : PolyRaw (fun q : CNF × ℕ × ℕ => clone q.1 q.2.1 q.2.2) := by
-  let Q := CNF × ℕ × ℕ
-  have flat : PolyRaw (fun q : Q => q.1.flatten) := PolyRaw.fst.comp PolyRaw.flatten
-  have vs := PolyRaw.listMap (f := fun (_ : Q) (l : ℕ × Bool) => l.1) flat PolyRaw.snd_fst
-  have lead := (vs.pair PolyRaw.snd_snd).comp polyIndex
-  have small := (flat.pair ((PolyRaw.const 0).pair PolyRaw.snd_fst)).comp polySlice
-  have count := polyCount small (polyNatEq PolyRaw.snd_fst (PolyRaw.fst.comp PolyRaw.snd_snd))
-  exact ((PolyRaw.const 4).natMul lead).natAdd count
+  unfold clone leader
+  fun_prop
 
 private theorem polySite : PolyRaw (fun q : ℕ × Bool × ℕ => site q.1 q.2.1 q.2.2) :=
   (((PolyRaw.const 10).natMul PolyRaw.fst).natAdd
@@ -1498,18 +1304,8 @@ private theorem formulaCheck_iff (a : Formula) :
     omega
 
 private theorem polyFormulaCheck : PolyRaw formulaCheck := by
-  let Q := Formula × CNFClause
-  let R := Formula × (ℕ × Bool)
-  let S := R × (ℕ × Bool)
-  have flats : PolyRaw (fun a : Formula => a.2.flatten) := PolyRaw.snd.comp PolyRaw.flatten
-  have lits : PolyRaw (fun q : Q => q.2.all (fun l => decide (l.1 < q.1.1))) :=
-    polyAll PolyRaw.snd (polyNatLt PolyRaw.snd_fst
-      (PolyRaw.fst.comp (PolyRaw.fst.comp PolyRaw.fst)))
-  have eq : PolyRaw (fun q : S => decide (q.2.1 = q.1.2.1)) :=
-    polyNatEq PolyRaw.snd_fst (PolyRaw.fst.comp PolyRaw.snd_fst)
-  exact polyAnd (polyAll PolyRaw.snd
-    (polyAnd (polyNatEq (PolyRaw.snd.comp PolyRaw.length) (.const 3)) lits))
-    (polyAll flats (polyNatLt (polyCount (PolyRaw.fst.comp flats) eq) (.const 5)))
+  unfold formulaCheck
+  fun_prop
 
 end BoundedOccurrences
 
@@ -1557,11 +1353,11 @@ private theorem polyScheduled :
   have t := (PolyRaw.fst.comp jr).natAdd (PolyRaw.snd (α := Row) (β := ℕ))
   have pred := pp.natSub (.const 1)
   have k := t.natSub pred
-  have ok := polyAnd (polyImplies (polyNatLt t pred) (.const false))
-    (polyNatLt t (PolyRaw.fst.comp (PolyRaw.fst.comp (PolyRaw.fst.comp sp))))
-  have val := PolyRaw.ite (polyNatEq k (.const 0)) (.const 2)
-    (PolyRaw.ite (polyNatEq (k.comp PolyRaw.succ) pp) (.const 3)
-      (PolyRaw.ite (polyNatEq k ((PolyRaw.fst.comp ji).comp PolyRaw.succ)) (.const 1) (.const 0)))
+  have ok := (t.decide_lt pred).not_comp.and_comp
+    (t.decide_lt (PolyRaw.fst.comp (PolyRaw.fst.comp (PolyRaw.fst.comp sp))))
+  have val := PolyRaw.ite (k.decide_eq (.const 0)) (.const 2)
+    (PolyRaw.ite ((k.comp PolyRaw.succ).decide_eq pp) (.const 3)
+      (PolyRaw.ite (k.decide_eq ((PolyRaw.fst.comp ji).comp PolyRaw.succ)) (.const 1) (.const 0)))
   have word : PolyRaw (fun q : Row => fragment (P q.1.1) q.1.2.2 q.2) :=
     have digitPoly : PolyRaw (fun q : Cell => paddedDigit (P q.1.1.1) q.1.1.2.2
         (q.1.2 + q.2)) :=
@@ -1575,7 +1371,7 @@ private theorem polyScheduled :
       (PolyRaw.fst.comp PolyRaw.snd_fst) ((PolyRaw.fst.comp jp).natMul PolyRaw.snd)
   have row : PolyRaw (fun q : Row => (fragment (P q.1.1) q.1.2.2 q.2,
       if q.2 = P q.1.1 - 1 then q.1.2.1.map (P q.1.1 * ·) else List.range (N q.1.1))) :=
-    (word.pair (PolyRaw.ite (polyNatEq jr (jp.natSub (.const 1))) chosen
+    (word.pair (PolyRaw.ite (jr.decide_eq (jp.natSub (.const 1))) chosen
       (PolyRaw.fst.comp (PolyRaw.fst.comp rN)))).congr fun _ => by simp
   have reads : PolyRaw (fun J => readRows J (scheduleLimit J)) :=
     PolyRaw.listFlatMapIdx (h := (id : (List (List ℕ)) → (List (List ℕ)))) PolyRaw.id
