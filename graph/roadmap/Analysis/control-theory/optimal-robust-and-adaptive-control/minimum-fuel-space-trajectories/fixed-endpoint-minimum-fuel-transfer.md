@@ -1,7 +1,8 @@
 # Fixed-endpoint minimum-fuel transfer
 
-Fix the transfer time, the initial and final positions and velocities, and the
-initial spacecraft mass $m(0)=m_0>0$. The objective is to maximize the final mass.
+Fix a transfer time $t_f\ge 0$, positions $r_0,r_f\in\mathbb R^3$, velocities
+$v_0,v_f\in\mathbb R^3$ and initial spacecraft mass $m_0>0$. The objective is to
+maximize the final mass $m(t_f)$ over admissible controls and trajectories.
 
 For position $r$, velocity $v$ and mass $m$, use the
 [bounded-thrust dynamics](bounded-thrust-dynamics.md)
@@ -11,18 +12,48 @@ $$
 $$
 
 Here $g$ is a smooth gravity field and $c>0$ is the constant exhaust speed.
-The controls are a unit direction $u$ and a thrust magnitude $0\le T\le T_{\max}$,
-where $T_{\max}$ is the thrust bound. The fuel budget keeps $m(t)\ge m_{\mathrm{dry}}>0$
-on every admissible trajectory, where $m_{\mathrm{dry}}$ is the dry mass.
+Fix a maximum thrust $T_{\max}>0$ and a dry mass $m_{\mathrm{dry}}>0$.
+
+This page takes the thrust magnitude $T$ and unit direction $u$ to form a
+Lebesgue-measurable control $(T,u):[0,t_f]\to U$, where $U$ carries its Borel
+$\sigma$-algebra and is given by
+
+$$
+U=[0,T_{\max}]\times\{u\in\mathbb R^3:\|u\|=1\}.
+$$
+
+An admissible pair consists of such a control and an absolutely continuous
+state $(r,v,m):[0,t_f]\to\mathbb R^3\times\mathbb R^3\times(0,\infty)$
+satisfying the state equations almost everywhere and the endpoint conditions
+
+$$
+(r(0),v(0),m(0))=(r_0,v_0,m_0),\qquad (r(t_f),v(t_f))=(r_f,v_f).
+$$
+
+The pair must also satisfy the fuel budget
+
+$$
+\int_0^{t_f} T(s)\,ds\le c(m_0-m_{\mathrm{dry}}),
+$$
+
+which keeps $m(t)\ge m_{\mathrm{dry}}$ throughout the transfer. The problem
+does not assume that an admissible pair exists or that the maximum is attained.
 
 ## Depends on
 
 - [Bounded-thrust dynamics at constant exhaust speed](bounded-thrust-dynamics.md)
+- [The successive derivative criterion](../../../calculus-in-normed-spaces/smooth-maps/higher-differentiability-in-normed-spaces/the-successive-derivative-criterion.md): smoothness of $g$.
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md): the control.
+- [Absolutely continuous function on an interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md): the state trajectory.
+- [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md): the state equations.
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the fuel budget.
 
-## Expansion
+## Proof depends on
 
-Specify the admissible controls and trajectories, including how the fuel budget
-ensures the dry-mass bound. Treat existence of an optimal transfer separately.
+- [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): the change in mass on each subinterval.
+- [Bochner integral under almost everywhere equality](../../../harmonic-analysis/real-variable-methods/fractional-maximal-averages-of-sobolev-gradients/integral-unchanged-by-null-modification.md): the almost everywhere mass equation.
+- [Homogeneity of the integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-smul.md): the constant factor $-1/c$.
+- [Nonnegativity of an integral on an ordered interval](../../../ordinary-differential-equations/mechanical-and-engineering-models/rocket-ascent-losses/nonnegativity-of-an-integral-on-an-ordered-interval.md): nonnegative thrust accumulation.
 
 ## Sources
 
