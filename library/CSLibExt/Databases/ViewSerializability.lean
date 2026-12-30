@@ -191,4 +191,106 @@ G. Vossen, *Transactional Information Systems: Theory, Algorithms, and the Pract
 Control and Recovery*, Morgan Kaufmann, 2002 (§3.7.1) (not read; unverified). -/
 def ViewSerializable (s : List (Op n X)) : Prop := ∃ s', IsSerial s' ∧ ViewEquiv s s'
 
+/-- **Standard schedule.** In a finite schedule of committed transactions, each transaction
+reads each item at most once and writes it at most once, reading it first if it does both.
+Equivalently, any two accesses to the same item by the same transaction must be a read followed
+by a write. Commit events are implicit in the read/write model.
+
+Source: G. Weikum and G. Vossen, *Transactional Information Systems: Theory, Algorithms, and
+the Practice of Concurrency Control and Recovery*, Morgan Kaufmann, 2002,
+§3.8 (not read; unverified). -/
+def IsStandardSchedule (s : List (Op n X)) : Prop :=
+  s.Pairwise fun a b => a.txn = b.txn → a.item = b.item → a.access = .read ∧ b.access = .write
+
+/-- If no operation occurs twice in a finite schedule $s$ and $t$ is conflict equivalent to $s$,
+then $s$ and $t$ are view equivalent. This form, derived here, allows repeated accesses with
+separate occurrence identifiers. -/
+private theorem viewEquiv_of_conflictEquiv {s t : List (Op n X)} (hs : s.Nodup)
+    (h : ConflictEquiv s t) : ViewEquiv s t := by
+  classical
+  have ht := h.1.nodup_iff.mp hs
+  -- With distinct occurrences the sublist order is the order of the indices.
+  have pair {l : List (Op n X)} (hl : l.Nodup) (p q : Fin l.length) :
+      [l[p], l[q]].Sublist l ↔ p < q := by
+    constructor
+    · have hi : l.Pairwise (fun a b => l.idxOf a < l.idxOf b) := by
+        apply List.pairwise_iff_get.mpr
+        intro i j hij
+        rw [List.get_idxOf hl, List.get_idxOf hl]
+        exact hij
+      intro hsub
+      have hlt : l.idxOf (l.get p) < l.idxOf (l.get q) :=
+        List.pairwise_iff_forall_sublist.mp hi hsub
+      rwa [List.get_idxOf hl, List.get_idxOf hl] at hlt
+    · have hp : l.Pairwise (fun a b => [a, b].Sublist l) :=
+        List.pairwise_of_forall_sublist fun hsub => hsub
+      exact List.pairwise_iff_get.mp hp p q
+  -- Match each position with the unique position of its operation in the other schedule.
+  let e : Fin s.length ≃ Fin t.length := ((hs.getEquiv s).trans
+    (Equiv.subtypeEquivRight fun _ => h.1.mem_iff)).trans (ht.getEquiv t).symm
+  have get (p : Fin s.length) : t[e p] = s[p] :=
+    List.getElem_idxOf (List.idxOf_lt_length_iff.mpr (h.1.subset (s.get_mem p)))
+  have ord (p q : Fin s.length) (hitem : s[p].item = s[q].item)
+      (hw : s[p].access = .write ∨ s[q].access = .write) : e p < e q ↔ p < q := by
+    have hm : s[p].OrderMatters s[q] :=
+      (eq_or_ne s[p].txn s[q].txn).imp_right fun hne => ⟨hne, hitem, hw⟩
+    rw [← pair ht, ← pair hs, get, get, h.2 _ _ hm]
+  -- Reindex the reads and writes. The order test above also covers every intervening write.
+  refine ⟨h.1, fun a x b => ?_⟩
+  cases a <;> cases b <;>
+    simp only [ReadsFrom, e.symm.exists_congr_left, e.symm.forall_congr_left, Equiv.symm_symm,
+      get, h.1.mem_iff]
+  · refine exists_congr fun q => ?_
+    grind only
+  · refine and_congr Iff.rfl (exists_congr fun p => exists_congr fun q => ?_)
+    grind only
+  · refine exists_congr fun p => ?_
+    grind only
+
+/-- **Conflict serializability strictly implies view serializability.** Let $s$ be a finite
+schedule of committed transactions. Suppose each transaction performs at most one read and one
+write per item and never reads an item after writing it. Every schedule conflict equivalent to
+$s$ is view equivalent to $s$. Hence if $s$ is conflict serializable, it is view serializable.
+
+For strictness, number three transactions from zero and take a single item $x$. The standard
+schedule $r_0[x] w_1[x] w_0[x] w_2[x]$, with blind writes by transactions $1$ and $2$, is view
+equivalent to the standard serial schedule $r_0[x] w_0[x] w_1[x] w_2[x]$ and is therefore view
+serializable. Its precedence edges $0 \to 1$ and $1 \to 0$ form a cycle, and it is not conflict
+serializable.
+
+Source: G. Weikum and G. Vossen, *Transactional Information Systems: Theory, Algorithms, and
+the Practice of Concurrency Control and Recovery*, Morgan Kaufmann, 2002,
+§3.8 (not read; unverified). -/
+theorem conflictSerializability_strictly_implies_viewSerializability :
+    (∀ {n : ℕ} {X : Type*} (s : List (Op n X)), IsStandardSchedule s →
+      (∀ t, ConflictEquiv s t → ViewEquiv s t) ∧ (ConflictSerializable s → ViewSerializable s)) ∧
+    (let r₀ : Op 3 Unit := ⟨0, 0, .read, ()⟩
+     let w₀ : Op 3 Unit := ⟨0, 1, .write, ()⟩
+     let w₁ : Op 3 Unit := ⟨1, 0, .write, ()⟩
+     let w₂ : Op 3 Unit := ⟨2, 0, .write, ()⟩
+     let s := [r₀, w₁, w₀, w₂]
+     let t := [r₀, w₀, w₁, w₂]
+     IsStandardSchedule s ∧ IsStandardSchedule t ∧ IsSerial t ∧ ViewEquiv s t ∧
+       ViewSerializable s ∧ PrecedenceEdge s 0 1 ∧ PrecedenceEdge s 1 0 ∧
+       ¬ ConflictSerializable s) := by
+  constructor
+  · intro n X s hs
+    have hnd : s.Nodup := by
+      apply List.Pairwise.imp _ hs
+      rintro a b h rfl
+      obtain ⟨hr, hw⟩ := h rfl rfl
+      cases hr.symm.trans hw
+    refine ⟨fun _ => viewEquiv_of_conflictEquiv hnd, ?_⟩
+    rintro ⟨t, ht, h⟩
+    exact ⟨t, ht, viewEquiv_of_conflictEquiv hnd h⟩
+  · intro r₀ w₀ w₁ w₂ s t
+    obtain ⟨hs, ht, hser, hv, h₀₁, h₁₀, hnd⟩ : IsStandardSchedule s ∧ IsStandardSchedule t ∧
+        IsSerial t ∧ ViewEquiv s t ∧ PrecedenceEdge s 0 1 ∧ PrecedenceEdge s 1 0 ∧ s.Nodup := by
+      unfold IsStandardSchedule
+      decide +revert
+    refine ⟨hs, ht, hser, hv, ⟨t, hser, hv⟩, h₀₁, h₁₀, fun hc => ?_⟩
+    exact hc.isAcyclic hnd ⟨[0, 1], by decide, by decide,
+      List.isChain_pair.mpr (edge_precedenceGraph.mpr h₀₁), edge_precedenceGraph.mpr h₁₀,
+      fun i _ => List.mem_finRange i⟩
+
 end Cslib.Databases
