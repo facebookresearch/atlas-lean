@@ -11,6 +11,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 import Mathlib.NumberTheory.PrimeCounting
 import Batteries.Util.ProofWanted
+import MathlibExt.NumberTheory.ClassicalZeroFreeRegionConstant
 import MathlibExt.NumberTheory.ClassicalZeroFreeRegionConstantUpperBoundDlVP1899Holds
 
 /-!
@@ -125,28 +126,6 @@ rather than on `IsAdmissibleConstant 4.8594` itself. -/
 def upperBound_BTY2026_unpublishedConditional : Prop :=
   BTY2026ConditionalInputs →
     classicalZeroFreeRegionConstant ≤ 4.8594
-
-/-- `γ` is the ordinate of the lowest zeta zero in the upper half-plane and
-that zero has real part `1/2`.
-
-Binder map: the displayed zero is `1/2 + γ i`; the universal clause binds every
-zeta zero of positive ordinate and makes `γ` lowest.  The guard `2 ≤ γ` places
-the witness in the domain used by the optimized zero-free region and ensures
-the logarithm in the lower bound is positive.
--/
-def IsLowestPositiveZetaZeroOrdinate (γ : ℝ) : Prop :=
-  2 ≤ γ ∧
-    riemannZeta (Complex.mk (1 / 2) γ) = 0 ∧
-      ∀ s : ℂ, riemannZeta s = 0 → 0 < s.im → γ ≤ s.im
-
-/-- The symbolic lower-bound row.  The source's
-`≈ 0.755106` and `γ₁ = 14.1347…` are not promoted to exact equalities.
--/
-@[nolint defsWithUnderscore] -- Preserve the existing registered target name.
-def lowerBound_lowestZero_unconditional : Prop :=
-  ∃ γ₁ : ℝ,
-    IsLowestPositiveZetaZeroOrdinate γ₁ ∧
-      2 / Real.log γ₁ ≤ classicalZeroFreeRegionConstant
 
 /-- The source's conditional optimality statement for the symbolic lower
 bound.  It neither assumes nor proves the Riemann hypothesis. -/
@@ -389,21 +368,6 @@ Source: C. Bellotti, T. Trudgian and A. Yang, Zero-free regions inspired by work
 arXiv:2603.21490v1 (23 March 2026, unrefereed), §1.
 -/
 theorem_wanted upperBound_BTY2026_unpublishedConditional_holds : upperBound_BTY2026_unpublishedConditional
-
-/--
-The statement that for some `γ₁` with `IsLowestPositiveZetaZeroOrdinate γ₁` (`2 ≤ γ₁`,
-`riemannZeta (Complex.mk (1 / 2) γ₁) = 0`, and `γ₁ ≤ s.im` for every zero `s` with `0 < s.im`),
-`2 / log γ₁ ≤ classicalZeroFreeRegionConstant` (`lowerBound_lowestZero_unconditional`).
-
-The catalogue Optimization Constants in Mathematics lists, for its constant C₈, the lower bound
-2/log γ₁ ≈ 0.755106 with the comment: "Unconditional: γ1 = 14.1347… is the ordinate of the lowest
-zero of ζ, and that zero has σ = 1/2, so any admissible R must satisfy 1/2 ≤ 1 − 1/(R log γ1)."
-
-Source: Optimization Constants in Mathematics (crowdsourced repository teorth/optimizationproblems),
-constant C₈, `constants/8a.md` at commit `2c1968cd520b60f1cf3cf50749f7285e800e4e15`,
-https://github.com/teorth/optimizationproblems, known lower bounds.
--/
-theorem_wanted lowerBound_lowestZero_unconditional_holds : lowerBound_lowestZero_unconditional
 
 /--
 **The zero-free-region constant is 2 / log γ₁ under the Riemann hypothesis, as a statement.**
