@@ -160,7 +160,9 @@ def termInfinityFunctor (sig : SigmaFunctorAction A P) (loop : LoopFunctorAction
   simplicialNerveMap (termSimplicialFunctor K R P sig loop n) ≫ L.map
 
 /-- Full naturality is imposed on every term of the actual tower, and the whole
-augmented cocone is the original universal source colimit, including all higher parameters. -/
+augmented cocone is the original universal source colimit, including all higher parameters.
+The tower's object values are not a separate field: they follow from the cocone's restriction
+and its object values (`NativeIKSource.tower_objects`). -/
 structure NativeIKSource where
   sigma : SigmaFunctorAction A P
   loops : LoopFunctorActions N R
@@ -168,8 +170,6 @@ structure NativeIKSource where
     SpectrumSequentialColimit S (nonconnectiveTower K R L P B C)
   maps : ∀ {C D : StableInfinityCategory.{0}} (f : ExactFunctor C D), SourceTowerMap K R L P B f
   tower : stableCategories A ⟶ mapping (indexNerve.{1} ℕ) S.category.toSSet
-  tower_objects : ∀ C : StableInfinityCategory.{0}, tower.app (op ⦋0⦌) (stableCategoryVertex A C) =
-    mappingZero _ _ (stableSequenceDiagram S (nonconnectiveTower K R L P B C))
   tower_arrows : ∀ (C D : StableInfinityCategory.{0}) (f : ExactFunctor C D),
     tower.app (op ⦋1⦌) (sourceCategoryArrow A f) = (maps f).edge
   all_terms : ∀ n : ℕ,
@@ -182,6 +182,16 @@ structure NativeIKSource where
       (stableSequenceDiagram S (nonconnectiveTower K R L P B C)) (colimits C).cocone)
 
 variable {K R L P B}
+
+/-- The tower's object values: they are the restriction of the augmented cocone's object values. -/
+theorem NativeIKSource.tower_objects (I : NativeIKSource K R L P B)
+    (C : StableInfinityCategory.{0}) :
+    I.tower.app (op ⦋0⦌) (stableCategoryVertex A C) =
+      mappingZero _ _ (stableSequenceDiagram S (nonconnectiveTower K R L P B C)) := by
+  rw [← I.restriction]
+  change (precomposition (indexMap (WithTerminal.incl (C := ℕ))) S.category.toSSet).app (op ⦋0⦌)
+      (I.cocones.app (op ⦋0⦌) (stableCategoryVertex A C)) = _
+  rw [I.cocone_objects, mappingZero_precomposition, coconeDiagram_restriction]
 
 /-- This is IK of the original S/loop/Sigma tower, not a motive Hom. -/
 def NativeIKSource.spectrum (I : NativeIKSource K R L P B) (C : StableInfinityCategory.{0}) : SymmetricSpectrum :=
