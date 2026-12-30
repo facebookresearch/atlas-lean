@@ -21,14 +21,17 @@ induced partitions, with Boolean stability and matching for both relations.
 
 ## Proof depends on
 
-- [Boolean isomorphism and two-variable first-order logic](../boolean-plain.md)
-- [First-order logic and plain play](../../pebble-games/logical-characterizations/plain-play.md)
-- Passage to a simultaneous good Boolean solution and the plain strategy of Lemma 4.8.
+- [Back-and-forth systems for the plain two-pebble game on graphs](back-and-forth-systems-for-the-plain-two-pebble-game.md), for the equivalence of 3 with the existence of a relation with three conditions
+- [Boolean solutions of B-ISO are the indicator matrices of back-and-forth systems](boolean-solutions-and-back-and-forth-systems.md), for the equivalence of 1 with the same condition
+- [The largest back-and-forth system is a union of matched blocks](the-largest-back-and-forth-system.md), for the passage from 1 to 2
+
+## Related results
+
+- [Boolean isomorphism and two-variable first-order logic](../boolean-plain.md) and [First-order logic and plain play](../../pebble-games/logical-characterizations/plain-play.md): the same equivalence through two-variable logic
 
 ## Expansion
 
-Record how the support condition is obtained for the two equations together. Separate the
-strategy obligations for equality, adjacency and adjacency in the loop-free complement.
+The support condition for the two equations together and the separate obligations of player II have pages of their own, listed under Proof depends on. What is left is the comparison with the source.
 
 ## Sources
 

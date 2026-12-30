@@ -30,6 +30,9 @@ and distinct nonedges.
 
 - [Fractional isomorphism and the bijective two-pebble game](real.md)
 - [Boolean isomorphism and the plain two-pebble game](boolean.md)
+- [Back-and-forth systems for the plain two-pebble game on graphs](back-and-forth-systems-for-the-plain-two-pebble-game.md)
+- [Boolean solutions of B-ISO are the indicator matrices of back-and-forth systems](boolean-solutions-and-back-and-forth-systems.md)
+- [The largest back-and-forth system is a union of matched blocks](the-largest-back-and-forth-system.md)
 
 ## Sources
 
