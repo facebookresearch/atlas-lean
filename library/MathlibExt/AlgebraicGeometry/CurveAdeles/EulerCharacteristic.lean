@@ -209,7 +209,8 @@ private theorem exists_mul_integralAdele_eq (a : (adeles O)ˣ) :
   exact ⟨b, c, ⟨hb, hfin.subset fun x hx h ↦ hx (hu x h.1 h.2).1⟩,
     ⟨hc, hfin.subset fun x hx h ↦ hx (hu x h.1 h.2).2⟩, Subtype.ext (funext hbc)⟩
 
-private theorem finite_ker_coker (a : (adeles O)ˣ) :
+-- Finite-dimensional kernel and cokernel for an idele in an adelic family.
+theorem Internal.finite_ker_coker (a : (adeles O)ˣ) :
     FiniteDimensional k (LinearMap.ker (adelicMap H.finite_notMem (a : adeles O))) ∧
     FiniteDimensional k ((adeles O ⧸ LinearMap.range (constants H.finite_notMem).toLinearMap) ⧸
       LinearMap.range (adelicMap H.finite_notMem (a : adeles O))) := by
@@ -245,7 +246,7 @@ private theorem index_mul_integralAdele (a : (adeles O)ˣ) {c : ∀ x, O x}
     (hc : IsIntegralIdele c) :
     (adelicMap H.finite_notMem ((a : adeles O) * integralAdele c)).index =
       (adelicMap H.finite_notMem (a : adeles O)).index + (LinearMap.mulLeft k c).index := by
-  obtain ⟨h1, h2⟩ := H.finite_ker_coker a
+  obtain ⟨h1, h2⟩ := Internal.finite_ker_coker H a
   have := H.finite_coker_mulLeft hc
   have := finite_ker_mulLeft hc
   rw [adelicMap_mul_integralAdele, LinearMap.index_comp]

@@ -181,8 +181,8 @@ theorem finiteRangeTrace_commutator_congr {a a' b b' : V →ₗ[k] V} (ha : (a -
     finiteRangeTrace_comp_sub_comp_eq_zero ha, finiteRangeTrace_comp_sub_comp_eq_zero hb,
     add_zero, sub_zero]
 
-/-- Every linear map between vector spaces has a generalized inverse. -/
-private theorem exists_comp_comp_eq (u : V →ₗ[k] W) : ∃ s : W →ₗ[k] V, ∀ x, u (s (u x)) = u x := by
+-- A linear generalized inverse for a linear map between vector spaces.
+theorem Internal.exists_comp_comp_eq (u : V →ₗ[k] W) : ∃ s : W →ₗ[k] V, ∀ x, u (s (u x)) = u x := by
   obtain ⟨g, hg⟩ := u.rangeRestrict.exists_rightInverse_of_surjective u.range_rangeRestrict
   obtain ⟨p, hp⟩ := (range u).subtype.exists_leftInverse_of_injective (range u).ker_subtype
   refine ⟨g ∘ₗ p, fun x ↦ ?_⟩
@@ -213,7 +213,7 @@ theorem index_eq_finiteRangeTrace_sub {u : V →ₗ[k] W} {s : W →ₗ[k] V}
     (h : (s ∘ₗ u - .id).HasFiniteRange) (h' : (u ∘ₗ s - .id).HasFiniteRange) :
     (u.index : k) = (u ∘ₗ s - .id).finiteRangeTrace - (s ∘ₗ u - .id).finiteRangeTrace := by
   obtain ⟨hker, hcoker⟩ := finiteDimensional_ker_coker_of_quasiInverse h h'
-  obtain ⟨t, ht⟩ := exists_comp_comp_eq u
+  obtain ⟨t, ht⟩ := Internal.exists_comp_comp_eq u
   -- the generalized inverse `t` gives projections onto the kernel and along the range
   have h1 : (.id - t ∘ₗ u : V →ₗ[k] V).finiteRangeTrace = (finrank k (ker u) : k) :=
     finiteRangeTrace_of_isProj ⟨fun x ↦ by simp [ht], fun x hx ↦ by simp [mem_ker.mp hx]⟩
@@ -251,7 +251,7 @@ finite-dimensional range. -/
 private theorem exists_quasiInverse (u : V →ₗ[k] W) [FiniteDimensional k (ker u)]
     [FiniteDimensional k (W ⧸ range u)] :
     ∃ s : W →ₗ[k] V, (s ∘ₗ u - .id).HasFiniteRange ∧ (u ∘ₗ s - .id).HasFiniteRange := by
-  obtain ⟨s, hs⟩ := exists_comp_comp_eq u
+  obtain ⟨s, hs⟩ := Internal.exists_comp_comp_eq u
   refine ⟨s, hasFiniteRange_of_range_le (U := ker u) ?_, ker_coFG_iff_hasFiniteRange.mp
     (Submodule.CoFG.of_le (S := range u) ?_ ‹FiniteDimensional k (W ⧸ range u)›)⟩
   · rintro _ ⟨x, rfl⟩; simp [hs]

@@ -315,8 +315,8 @@ private theorem exists_affineOpen_transcendental {k : Type u} [Field k] {X : Sch
       (algebraMap (Algebra.adjoin k {g (MvPolynomial.X 0)}) Γ(X, U)) hgint⟩
   · exact fun h ↦ MvPolynomial.transcendental_X k 0 ((isAlgebraic_algHom_iff g hginj).mp h)
 
-/-- A rational function regular at every point of a nonempty open `V` is a section over `V`. -/
-private theorem exists_germToFunctionField_eq {X : Scheme.{u}} [IsIntegral X] (V : X.Opens)
+-- On an integral scheme, realization of a rational function regular on the nonempty open `V`.
+public theorem Internal.exists_germToFunctionField_eq {X : Scheme.{u}} [IsIntegral X] (V : X.Opens)
     [Nonempty V] (g : X.functionField)
     (hg : ∀ x ∈ V, g ∈ Set.range (algebraMap (X.presheaf.stalk x) X.functionField)) :
     ∃ s : Γ(X, V), X.germToFunctionField V s = g := by
@@ -618,7 +618,7 @@ public theorem exists_affineCharts {k : Type u} [Field k] {X : Scheme.{u}} [IsIn
     · exact Or.inl hy
     · exact Or.inr fun h ↦ hy h.1
   obtain ⟨s, hs⟩ : ∃ s : Γ(X, V), X.germToFunctionField V s = (ξ ^ N)⁻¹ := by
-    refine exists_germToFunctionField_eq V _ fun y hy ↦ ?_
+    refine Internal.exists_germToFunctionField_eq V _ fun y hy ↦ ?_
     by_cases hyU : y ∈ U
     · have hyt : y ∈ X.basicOpen t := by_contra fun h ↦ hy ⟨hyU, h⟩
       have hu : IsUnit (X.presheaf.germ U y hyU t) := (X.mem_basicOpen t y hyU).mp hyt

@@ -11,7 +11,7 @@ module
 public import MathlibExt.AlgebraicGeometry.CurveAdeles.LocalRings
 public import MathlibExt.AlgebraicGeometry.Modules.SectionsVanishingAtAllOrders
 
-import MathlibExt.AlgebraicGeometry.CurveAdeles.Cohomology
+public import MathlibExt.AlgebraicGeometry.CurveAdeles.Cohomology
 import MathlibExt.AlgebraicGeometry.Modules.FrameGerm
 import MathlibExt.AlgebraicGeometry.Modules.InvertibleTensorSections
 import MathlibExt.AlgebraicGeometry.RationalFunctionModules
@@ -342,7 +342,8 @@ private theorem existsUnique_smul_germ_one (x : C) (m : (structureModule C).pres
   exact ⟨(show Γ(C, W) from m), mul_one (show Γ(C, W) from m),
     fun r hr ↦ (mul_one r).symm.trans hr⟩
 
-private theorem structureModule_index [NoetherianSpace C] (hdim : topologicalKrullDim C ≤ 1) :
+-- Adelic index and section-space comparison for the structure module.
+theorem Internal.structureModule_index [NoetherianSpace C] (hdim : topologicalKrullDim C ≤ 1) :
     finrankEuler01 f (structureModule C) =
         (adelicMap (finite_notMem_localRings hf hdim) 1).index ∧
       Nonempty (cohomology f (structureModule C) 0 ≃ₗ[k] LinearMap.ker
@@ -373,7 +374,7 @@ theorem isAdelic_localRings [IsProperCurve f] : IsAdelic (localRings hf) := by
   have : IsNoetherian C := isNoetherian_of_isProper (f := f)
   refine ⟨finite_notMem_localRings hf hdim, exists_mul_eq_localRings hf,
     finiteDimensional_quotient_localRings hf hdim, ?_, finiteDimensional_coker_localRings hf hdim⟩
-  obtain ⟨-, ⟨e⟩⟩ := structureModule_index hf hdim
+  obtain ⟨-, ⟨e⟩⟩ := Internal.structureModule_index hf hdim
   have h1 : (globalScalarMap f).Finite :=
     (finite_appTop_of_universallyClosed k f).comp (RingHom.Finite.of_surjective _
       (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (CommRingCat.of k)).inv).2)
@@ -402,7 +403,7 @@ theorem exists_degree_eq [IsProperCurve f] (hL : IsLineBundle L) (e : ∀ x, L.p
   have := mono_toRationalFunctions c hL
   refine ⟨c, a, ha, ?_⟩
   rw [degree_eq_finrankEuler01_sub, finrankEuler01_eq_index hf hdim _ hla,
-    (structureModule_index hf hdim).1, IsAdelic.toAdd_degree]
+    (Internal.structureModule_index hf hdim).1, IsAdelic.toAdd_degree]
 
 end Idele
 

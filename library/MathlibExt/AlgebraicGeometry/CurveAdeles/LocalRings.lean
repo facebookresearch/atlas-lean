@@ -133,7 +133,8 @@ private theorem krullDimLE_one_stalk_of_isAffineOpen (hdim : topologicalKrullDim
     (hU.primeIdealOf x).isPrime.ne_top).trans (Ring.krullDimLE_iff.mp inferInstance)
 
 omit [IsIntegral C] in
-private theorem krullDimLE_one_stalk (hdim : topologicalKrullDim C ≤ 1) (x : C) :
+-- Stalk dimension bound from the topological dimension bound.
+theorem Internal.krullDimLE_one_stalk (hdim : topologicalKrullDim C ≤ 1) (x : C) :
     Ring.KrullDimLE 1 (C.presheaf.stalk x) := by
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     C.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
@@ -247,7 +248,7 @@ private theorem isLocalFamily_localRings [IsLocallyNoetherian C]
   exists_pow_mul_mem := by
     rintro x _ ⟨s, rfl⟩ hs g
     have hsu := mem_maximalIdeal_of_inv_notMem hf hs
-    have := krullDimLE_one_stalk hdim x
+    have := Internal.krullDimLE_one_stalk hdim x
     obtain ⟨a, b, hb, hb0, rfl⟩ := exists_eq_div x g
     obtain ⟨N, hN⟩ := KrullDimensionOne.exists_maximalIdeal_pow_le_span_singleton hb
     refine ⟨N, fun n hn ↦ ?_⟩
@@ -340,7 +341,7 @@ private theorem exists_forall_inv_pow_mem [IsLocallyNoetherian C]
   have : IsLocalRing R := e.isLocalRing
   have : IsNoetherianRing R := isNoetherianRing_of_ringEquiv _ e
   have : Ring.KrullDimLE 1 R := by
-    have := krullDimLE_one_stalk hdim y
+    have := Internal.krullDimLE_one_stalk hdim y
     rw [Ring.krullDimLE_iff] at this ⊢
     rwa [← ringKrullDim_eq_of_ringEquiv e]
   have : IsFractionRing R C.functionField :=
