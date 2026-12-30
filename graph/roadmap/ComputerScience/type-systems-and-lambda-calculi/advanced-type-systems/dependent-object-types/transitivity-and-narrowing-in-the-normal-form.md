@@ -17,10 +17,6 @@ For a type $T$ and a finite list $l$ of types, the *type declaration hierarchy* 
 
 None.
 
-## Expansion
-
-A good expansion adds and links a page for weakening of the normal-form rules of $D_{<:}$ subtyping: if $\Gamma; \Gamma' \vdash_{\mathrm{nf}} S <: U$ is derivable and $\Gamma; x : T; \Gamma'$ is a well-formed context, then $\Gamma; x : T; \Gamma' \vdash_{\mathrm{nf}} S <: U$ is derivable.
-
 ## Sources
 
 - Jason Z. S. Hu and Ondřej Lhoták, "Undecidability of $D_{<:}$ and its decidable fragments", *Proceedings of the ACM on Programming Languages* 4(POPL), 30 pages, 2020, <https://doi.org/10.1145/3371077>; read in arXiv:1908.05294v1, <https://arxiv.org/abs/1908.05294v1>, whose page labels are used: Section 4.6, Definition 11, Theorem 10 and its proof, pp. 1:10–1:12.
