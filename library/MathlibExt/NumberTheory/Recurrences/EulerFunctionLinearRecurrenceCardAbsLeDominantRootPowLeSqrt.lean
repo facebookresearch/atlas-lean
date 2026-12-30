@@ -22,6 +22,7 @@ import Mathlib.Data.Nat.Prime.Infinite
 import Mathlib.Data.Nat.Sqrt
 import Mathlib.Data.ZMod.Basic
 import Mathlib.FieldTheory.Minpoly.IsIntegrallyClosed
+import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.NumberTheory.MahlerMeasure
 import Mathlib.RingTheory.Adjoin.PowerBasis
@@ -172,14 +173,9 @@ open Filter Finset
 
 private theorem padic_norm_sum_lt {p : ℕ} [Fact p.Prime] {ι : Type*}
     (s : Finset ι) (f : ι → ℚ_[p]) {r : ℝ} (hr : 0 < r)
-    (h : ∀ i ∈ s, ‖f i‖ < r) : ‖∑ i ∈ s, f i‖ < r := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using hr
-  | insert a s ha ih =>
-    rw [sum_insert ha]
-    exact (Padic.nonarchimedean _ _).trans_lt
-      (max_lt (h a (mem_insert_self a s)) (ih fun i hi => h i (mem_insert_of_mem hi)))
+    (h : ∀ i ∈ s, ‖f i‖ < r) : ‖∑ i ∈ s, f i‖ < r :=
+  sum_induction f (‖·‖ < r) (fun _ _ ha hb =>
+    (Padic.nonarchimedean _ _).trans_lt (max_lt ha hb)) (by simpa using hr) h
 
 private theorem padic_norm_descPochhammer_coeff (p : ℕ) [Fact p.Prime] (j i : ℕ) :
     ‖(descPochhammer ℚ_[p] j).coeff i‖ ≤ 1 := by
@@ -586,72 +582,59 @@ private theorem recurrenceOf_charPoly {K : Type*} [CommRing K] [Nontrivial K] {p
   simp only [recurrenceOf, monomial_neg, sum_neg_distrib, sub_neg_eq_add]
   exact (add_comm _ _).trans h.symm
 
+/-- Evaluation at the shift operator commutes with a ring homomorphism `f` out of `ℤ`: mapping an
+integer polynomial `p` along `f` and applying it to the image `n ↦ f (u n)` of an integer sequence
+`u` gives the image under `f` of `p` applied to `u`. -/
+private theorem aeval_advance_map {K : Type*} [CommRing K] (f : ℤ →+* K) (p : ℤ[X])
+    (u : ℕ → ℤ) (n : ℕ) :
+    aeval (advance K) (p.map f) (fun n => f (u n)) n = f (aeval (advance ℤ) p u n) := by
+  rw [apply_polynomial_advance _ p _ _ (Nat.lt_succ_self _),
+    apply_polynomial_advance _ (p.map f) _ _ (Nat.lt_succ_of_le natDegree_map_le)]
+  simp
+
+/-- The characteristic polynomial of an integer recurrence `E`, mapped along a ring homomorphism
+`f` out of `ℤ` and evaluated at the shift operator, annihilates the image `n ↦ f (u n)` of every
+solution `u` of `E`. -/
+private theorem aeval_advance_charPoly_map {K : Type*} [CommRing K] (f : ℤ →+* K)
+    (E : _root_.LinearRecurrence ℤ) {u : ℕ → ℤ} (hu : E.IsSolution u) :
+    aeval (advance K) (E.charPoly.map f) (fun n => f (u n)) = 0 := by
+  funext n
+  rw [aeval_advance_map, (charPoly_advance E u).mpr hu]
+  exact map_zero f
+
 private theorem min_order_excludes_rat_annihilator (E : _root_.LinearRecurrence ℤ)
     (u : ℕ → ℤ) (hu : E.IsSolution u)
     (hmin : ∀ E' : _root_.LinearRecurrence ℤ, E'.IsSolution u → E.order ≤ E'.order)
     {q : ℚ[X]} (hq₀ : q ≠ 0) (hq : q.natDegree < E.order)
     (hann : aeval (advance ℚ) q (fun n => (u n : ℚ)) = 0) : False := by
-  classical
   let uq : ℕ → ℚ := fun n => u n
   let P := E.charPoly.map (Int.castRingHom ℚ)
-  let A := aeval (R := ℚ) (advance ℚ)
-  have hP : A P uq = 0 := by
-    let E' : _root_.LinearRecurrence ℚ := ⟨E.order, fun j => E.coeffs j⟩
-    have hchar : E'.charPoly = P := by
-      simp [P, E', _root_.LinearRecurrence.charPoly, Polynomial.map_sub,
-        Polynomial.map_sum, map_monomial]
-    change aeval (advance _) P _ = 0
-    rw [← hchar, charPoly_advance]
-    intro n
-    dsimp [E', uq]
-    exact_mod_cast hu n
-  let good (n : ℕ) := ∃ f : ℚ[X], f.Monic ∧ f.natDegree = n ∧ A f uq = 0
-  have hq' : good q.natDegree := by
-    refine ⟨C q.leadingCoeff⁻¹ * q, ?_, ?_, ?_⟩
-    · simpa [mul_comm] using monic_mul_leadingCoeff_inv hq₀
-    · rw [natDegree_C_mul (inv_ne_zero (leadingCoeff_ne_zero.mpr hq₀))]
-    · rw [map_mul, mul_apply_eq_comp, show A q uq = 0 from hann, map_zero]
-  have hex : ∃ n, good n := ⟨_, hq'⟩
-  obtain ⟨g, hgm, hgd, hgz⟩ := Nat.find_spec hex
-  have hdiv : g ∣ P := by
-    apply (modByMonic_eq_zero_iff_dvd hgm).mp
-    by_contra hrem
-    let r := P %ₘ g
-    have hr : A r uq = 0 := by
-      dsimp only [r]
-      rw [modByMonic_eq_sub_mul_div, mul_comm g, map_sub, map_mul]
-      simp [mul_apply_eq_comp, hgz, hP]
-    have hgood : good r.natDegree := by
-      refine ⟨C r.leadingCoeff⁻¹ * r, ?_, ?_, ?_⟩
-      · simpa [mul_comm] using monic_mul_leadingCoeff_inv hrem
-      · rw [natDegree_C_mul (inv_ne_zero (leadingCoeff_ne_zero.mpr hrem))]
-      · simp [map_mul, mul_apply_eq_comp, hr]
-    have hlt : r.natDegree < g.natDegree := by
-      exact (natDegree_lt_iff_degree_lt hrem).mpr (by
-        rw [← degree_eq_natDegree hgm.ne_zero]
-        exact degree_modByMonic_lt _ hgm)
-    exact (not_lt_of_ge (Nat.find_min' hex hgood)) (hgd ▸ hlt)
-  obtain ⟨gZ, hgZ⟩ := IsIntegrallyClosed.eq_map_mul_C_of_dvd ℚ E.charPoly_monic hdiv
-  rw [hgm.leadingCoeff, C_1, mul_one] at hgZ
-  change gZ.map (Int.castRingHom ℚ) = g at hgZ
-  have hZm : gZ.Monic := (Int.castRingHom ℚ).injective_int.monic_map_iff.mpr (hgZ ▸ hgm)
-  have hd : gZ.natDegree = g.natDegree := by rw [← hgZ, hZm.natDegree_map]
+  have hP : aeval (advance ℚ) P uq = 0 := aeval_advance_charPoly_map (Int.castRingHom ℚ) E hu
+  let g := EuclideanDomain.gcd P q
+  have hg₀ : g ≠ 0 := fun h => hq₀ (EuclideanDomain.gcd_eq_zero_iff.mp h).2
+  have hgz : aeval (advance ℚ) g uq = 0 := by
+    dsimp only [g]
+    rw [EuclideanDomain.gcd_eq_gcd_ab, mul_comm P, mul_comm q]
+    simp [mul_apply_eq_comp, hP, show aeval (advance ℚ) q uq = 0 from hann]
+  obtain ⟨gZ, hgZ⟩ := IsIntegrallyClosed.eq_map_mul_C_of_dvd ℚ E.charPoly_monic
+    (EuclideanDomain.gcd_dvd_left P q)
+  change gZ.map (Int.castRingHom ℚ) * C g.leadingCoeff = g at hgZ
+  have hlead := leadingCoeff_ne_zero.mpr hg₀
+  have hZm : gZ.Monic := (Int.castRingHom ℚ).injective_int.monic_map_iff.mpr <| by
+    have h := congrArg leadingCoeff hgZ
+    rw [leadingCoeff_mul, leadingCoeff_C] at h
+    exact (mul_eq_right₀ hlead).mp h
+  have hd : gZ.natDegree ≤ q.natDegree := by
+    rw [← hZm.natDegree_map (Int.castRingHom ℚ), ← natDegree_mul_C hlead, hgZ]
+    exact natDegree_le_of_dvd (EuclideanDomain.gcd_dvd_right P q) hq₀
   have hsol : (recurrenceOf gZ).IsSolution u := by
     rw [← charPoly_advance, recurrenceOf_charPoly hZm]
+    rw [← hgZ, mul_comm, map_mul, aeval_C, mul_apply_eq_comp, Module.algebraMap_end_apply,
+      smul_eq_zero_iff_right hlead] at hgz
     funext n
-    have h := congrFun hgz n
-    rw [← hgZ] at h
-    rw [apply_polynomial_advance _ _ _ _ (Nat.lt_succ_self gZ.natDegree)]
-    rw [apply_polynomial_advance _ _ _ (gZ.natDegree + 1)
-      (by rw [hZm.natDegree_map]; omega)] at h
-    simp only [coeff_map] at h
-    change ∑ j ∈ range (gZ.natDegree + 1), (gZ.coeff j : ℚ) * (u (n + j) : ℚ) = 0 at h
-    change ∑ j ∈ range (gZ.natDegree + 1), gZ.coeff j * u (n + j) = 0
-    exact_mod_cast h
-  have hbad := hmin (recurrenceOf gZ) hsol
-  change E.order ≤ gZ.natDegree at hbad
-  rw [hd, hgd] at hbad
-  exact (not_lt_of_ge hbad) ((Nat.find_min' hex hq').trans_lt hq)
+    exact Int.cast_eq_zero.mp
+      ((aeval_advance_map (Int.castRingHom ℚ) gZ u n).symm.trans (congrFun hgz n))
+  exact (hmin (recurrenceOf gZ) hsol).not_gt (hd.trans_lt hq)
 
 private theorem minimal_hankel_det_ne_zero (E : _root_.LinearRecurrence ℤ)
     (hk : 0 < E.order) (u : ℕ → ℤ) (hu : E.IsSolution u)
@@ -659,111 +642,61 @@ private theorem minimal_hankel_det_ne_zero (E : _root_.LinearRecurrence ℤ)
     (Matrix.of fun i j : Fin E.order => u (i + j)).det ≠ 0 := by
   intro hdet
   obtain ⟨v, hv, hv0⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
-  let q := ofFn E.order (fun j => (v j : ℚ))
-  have hcoeff (j : Fin E.order) : q.coeff j = (v j : ℚ) :=
-    ofFn_coeff_eq_val_of_lt _ j.isLt
+  let q : ℤ[X] := ofFn E.order v
+  have hcoeff (j : Fin E.order) : q.coeff j = v j := ofFn_coeff_eq_val_of_lt _ j.isLt
   have hq₀ : q ≠ 0 := by
     intro h
     apply hv
     funext j
-    have h' := hcoeff j
-    rw [h, coeff_zero] at h'
-    exact_mod_cast h'.symm
+    rw [← hcoeff j, h, coeff_zero, Pi.zero_apply]
   have hdeg : q.natDegree < E.order := ofFn_natDegree_lt hk _
-  let V : ℕ → ℚ := fun n => ∑ j : Fin E.order, (v j : ℚ) * (u (n + j) : ℚ)
-  let Eq : _root_.LinearRecurrence ℚ := ⟨E.order, fun j => E.coeffs j⟩
-  have huq : Eq.IsSolution (fun n => (u n : ℚ)) := fun n => by
-    dsimp [Eq]
-    exact_mod_cast hu n
-  have hV' : (∑ j : Fin E.order, (v j : ℚ) • fun n => (u (n + j) : ℚ)) ∈ Eq.solSpace := by
-    apply Submodule.sum_mem
-    intro j _
-    apply Submodule.smul_mem
-    exact (Eq.is_sol_iff_mem_solSpace _).mp (fun n => by
-      simpa [add_right_comm n _ j.val] using huq (n + j))
-  have hV : V ∈ Eq.solSpace := by
-    convert hV' using 1
-    funext n
-    simp [V, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-  have hVz : V = 0 := by
-    apply (Eq.eq_iff_eqOn_range_order V 0 hV (Eq.solSpace.zero_mem)).mpr
+  have hV : E.IsSolution (aeval (advance ℤ) q u) := by
+    rw [← charPoly_advance, ← mul_apply_eq_comp, ← map_mul, mul_comm, map_mul,
+      mul_apply_eq_comp, (charPoly_advance E u).mpr hu, map_zero]
+  have hVz : aeval (advance ℤ) q u = 0 := by
+    apply (E.eq_iff_eqOn_range_order _ 0 hV E.solSpace.zero_mem).mpr
     intro n hn
-    have hn' := Finset.mem_range.mp hn
-    have hz := congrFun hv0 ⟨n, hn'⟩
-    change (∑ j : Fin E.order, u (n + j) * v j) = 0 at hz
-    dsimp [V]
-    simp_rw [mul_comm (↑(v _) : ℚ)]
-    exact_mod_cast hz
-  apply min_order_excludes_rat_annihilator E u hu hmin hq₀ hdeg
+    rw [apply_polynomial_advance _ _ _ _ hdeg, ← Fin.sum_univ_eq_sum_range]
+    simpa [hcoeff, mulVec, dotProduct, mul_comm] using
+      congrFun hv0 ⟨n, Finset.mem_range.mp hn⟩
+  have hinj := (Int.castRingHom ℚ).injective_int
+  apply min_order_excludes_rat_annihilator E u hu hmin
+    ((Polynomial.map_ne_zero_iff hinj).mpr hq₀) (by rwa [natDegree_map_eq_of_injective hinj])
   funext n
-  rw [apply_polynomial_advance _ _ _ _ hdeg, ← Fin.sum_univ_eq_sum_range]
-  simpa [hcoeff, V] using congrFun hVz n
+  exact (aeval_advance_map (Int.castRingHom ℚ) q u n).trans (by simp [hVz])
+
+/-- Applying the `n`th power of the companion matrix of a recurrence to an initial state `v` gives
+the window beginning at `n` of the solution with that initial state. -/
+private theorem companionMatrix_pow_mulVec_eq_mkSol {K : Type*} [CommRing K]
+    (E : _root_.LinearRecurrence K) (v : Fin E.order → K) (n : ℕ) :
+    LinearRecurrence.companionMatrix E ^ n *ᵥ v = fun i : Fin E.order => E.mkSol v (n + i) := by
+  rw [← LinearRecurrence.companionMatrix_pow_mulVec_of_isSolution E (E.is_sol_mkSol v)]
+  exact congrArg _ (funext (E.mkSol_eq_init v)).symm
 
 private theorem charPoly_companion_aeval {K : Type*} [CommRing K]
     (E : _root_.LinearRecurrence K) :
     aeval (LinearRecurrence.companionMatrix E) E.charPoly = 0 := by
   apply Matrix.ext_iff_mulVec.mpr
   intro v
-  let u := E.mkSol v
-  have he (n : ℕ) : LinearRecurrence.companionMatrix E ^ n *ᵥ v =
-      fun i : Fin E.order => u (n + i) := by
-    rw [← LinearRecurrence.companionMatrix_pow_mulVec_of_isSolution E (E.is_sol_mkSol v)]
-    congr 1
-    exact (funext (E.mkSol_eq_init v)).symm
   ext i
   simp only [_root_.LinearRecurrence.charPoly, map_sub, map_sum, aeval_monomial,
     Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_smul, one_mul, sub_mulVec,
-    sum_mulVec, smul_mulVec, Pi.sub_apply, Finset.sum_apply, Pi.smul_apply, he,
-    smul_eq_mul]
+    sum_mulVec, smul_mulVec, Pi.sub_apply, Finset.sum_apply, Pi.smul_apply,
+    companionMatrix_pow_mulVec_eq_mkSol, smul_eq_mul]
   rw [zero_mulVec, Pi.zero_apply, sub_eq_zero]
-  simpa [u, add_comm, add_left_comm] using E.is_sol_mkSol v i.val
+  simpa [add_comm, add_left_comm] using E.is_sol_mkSol v i.val
 
-private theorem companion_det_ne_zero (E : _root_.LinearRecurrence ℤ) (hk : 0 < E.order)
+private theorem companion_det_ne_zero (E : _root_.LinearRecurrence ℤ)
     (h₀ : ¬ (E.charPoly.map (Int.castRingHom ℂ)).IsRoot 0) :
     (LinearRecurrence.companionMatrix E).det ≠ 0 := by
-  let A := LinearRecurrence.companionMatrix E
-  let i₀ : Fin E.order := ⟨0, hk⟩
-  have hc : E.coeffs i₀ ≠ 0 := by
-    intro h
-    apply h₀
-    simp only [IsRoot.def, eval_map, _root_.LinearRecurrence.charPoly, eval₂_sub,
-      eval₂_monomial, eval₂_finsetSum, map_one, zero_pow hk.ne', one_mul, zero_sub, neg_eq_zero]
-    apply sum_eq_zero
-    intro i _
-    by_cases hi : i = i₀
-    · simp [hi, h]
-    · rw [zero_pow (fun hz => hi (Fin.ext hz)), mul_zero]
   intro h
   obtain ⟨v, hv, hAv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h
-  have h := LinearRecurrence.companionMatrix_mulVec E v
-  rw [hAv] at h
-  have hn : ∀ j : Fin E.order, 0 < j.val → v j = 0 := by
-    intro j hj
-    let i : Fin E.order := ⟨j.val - 1, by omega⟩
-    have hi : i.val + 1 < E.order := by dsimp [i]; omega
-    have he : (⟨i.val + 1, hi⟩ : Fin E.order) = j := Fin.ext (by dsimp [i]; omega)
-    have h' := congrFun h i
-    change (0 : ℤ) = (if h' : i.val + 1 < E.order then v ⟨i.val + 1, h'⟩
-      else ∑ a, E.coeffs a * v a) at h'
-    rwa [dite_eq_left hi, he, eq_comm] at h'
-  have hl : ∑ j : Fin E.order, E.coeffs j * v j = 0 := by
-    let i : Fin E.order := ⟨E.order - 1, by omega⟩
-    have h' := congrFun h i
-    change (0 : ℤ) = (if h' : i.val + 1 < E.order then v ⟨i.val + 1, h'⟩
-      else ∑ a, E.coeffs a * v a) at h'
-    rwa [dite_eq_right (by dsimp [i]; omega), eq_comm] at h'
-  have hv₀ : v i₀ = 0 := by
-    rw [sum_eq_single i₀] at hl
-    · exact (mul_eq_zero.mp hl).resolve_left hc
-    · intro j _ hj
-      rw [hn j (Nat.pos_of_ne_zero (fun h => hj (Fin.ext h))), mul_zero]
-    · simp
-  apply hv
-  funext j
-  by_cases hj : j.val = 0
-  · have he : j = i₀ := Fin.ext hj
-    simpa [he] using hv₀
-  · exact hn j (Nat.pos_of_ne_zero hj)
+  have hP := congrArg (· *ᵥ v) (charPoly_companion_aeval E)
+  rw [← divX_mul_X_add E.charPoly, map_add, map_mul, aeval_X, aeval_C] at hP
+  simp only [add_mulVec, ← mulVec_mulVec, hAv, mulVec_zero, zero_add, zero_mulVec,
+    Algebra.algebraMap_eq_smul_one, smul_mulVec, one_mulVec] at hP
+  apply h₀
+  rw [IsRoot.def, ← coeff_zero_eq_eval_zero, coeff_map, (smul_eq_zero_iff_left hv).mp hP, map_zero]
 
 private theorem map_companionMatrix {K : Type*} [CommRing K] (f : ℤ →+* K)
     (E : _root_.LinearRecurrence ℤ) :
@@ -782,7 +715,7 @@ private theorem companion_detects_on_progression (E : _root_.LinearRecurrence �
     ∃ t : ℕ, (((LinearRecurrence.companionMatrix E).map (Int.castRingHom ℚ)) ^
       (M * t) *ᵥ v) ⟨0, hk⟩ ≠ 0 := by
   by_contra! hzero
-  let E' : _root_.LinearRecurrence ℂ := ⟨E.order, fun j => E.coeffs j⟩
+  let E' : _root_.LinearRecurrence ℂ := ⟨E.order, Int.castRingHom ℂ ∘ E.coeffs⟩
   let A := LinearRecurrence.companionMatrix E'
   let P := E.charPoly.map (Int.castRingHom ℂ)
   let w : Fin E.order → ℂ := fun j => (v j : ℂ)
@@ -819,13 +752,9 @@ private theorem companion_detects_on_progression (E : _root_.LinearRecurrence �
   have ho' (n : ℕ) : (A ^ n *ᵥ w) i = 0 := by simpa [map_pow, hg] using ho (g ^ n)
   apply hv
   funext j
-  have hj := (LinearRecurrence.isSolution_iff_forall_eq_companionMatrix_pow_mulVec E' hk
-    (E'.mkSol w)).mp (E'.is_sol_mkSol w) j.val
-  rw [show (fun l : Fin E'.order => E'.mkSol w l) = w from funext (E'.mkSol_eq_init w),
-    E'.mkSol_eq_init w j] at hj
-  change v j = 0
-  have h : (v j : ℂ) = 0 := hj.trans (ho' j)
-  exact_mod_cast h
+  have h := ho' j
+  rw [companionMatrix_pow_mulVec_eq_mkSol] at h
+  exact Rat.cast_eq_zero.mp ((E'.mkSol_eq_init w j).symm.trans h)
 
 private theorem dominant_controls_window (E : _root_.LinearRecurrence ℤ)
     (hk : 0 < E.order) (u : ℕ → ℤ) (hu : E.IsSolution u)
@@ -835,9 +764,8 @@ private theorem dominant_controls_window (E : _root_.LinearRecurrence ℤ)
       (∀ i : Fin E.order, ‖u (m + i)‖ ≤ b) → ‖α‖ ^ m ≤ L * b := by
   let P := E.charPoly.map (Int.castRingHom ℂ)
   have hP : P.Monic := E.charPoly_monic.map (Int.castRingHom ℂ)
-  have hdP : P.natDegree = E.order := by
-    rw [E.charPoly_monic.natDegree_map, ← Nat.cast_inj (R := WithBot ℕ),
-      ← degree_eq_natDegree E.charPoly_monic.ne_zero, E.charPoly_degree_eq_order]
+  have hdP : P.natDegree = E.order := (E.charPoly_monic.natDegree_map _).trans
+    (natDegree_eq_of_degree_eq_some E.charPoly_degree_eq_order)
   have hα' : P.IsRoot α := hα
   obtain ⟨Q, hQ⟩ := dvd_iff_isRoot.mpr hα'
   have hQ₀ : Q ≠ 0 := fun h => hP.ne_zero (by rw [hQ, h, mul_zero])
@@ -846,15 +774,7 @@ private theorem dominant_controls_window (E : _root_.LinearRecurrence ℤ)
     omega
   let uc : ℕ → ℂ := fun n => u n
   let W := aeval (advance ℂ) Q uc
-  have hu' : aeval (advance ℂ) P uc = 0 := by
-    let E' : _root_.LinearRecurrence ℂ := ⟨E.order, fun j => E.coeffs j⟩
-    have hchar : E'.charPoly = P := by
-      simp [P, E', _root_.LinearRecurrence.charPoly, Polynomial.map_sub,
-        Polynomial.map_sum, map_monomial]
-    rw [← hchar, charPoly_advance]
-    intro n
-    dsimp [E', uc]
-    exact_mod_cast hu n
+  have hu' : aeval (advance ℂ) P uc = 0 := aeval_advance_charPoly_map (Int.castRingHom ℂ) E hu
   have hW (n : ℕ) : W (n + 1) = α * W n := by
     rw [hQ, map_mul, mul_apply_eq_comp, map_sub, aeval_X, aeval_C] at hu'
     have h := congrFun hu' n
@@ -903,20 +823,9 @@ open scoped Matrix.Norms.Operator
 
 private theorem norm_det_le_of_entries {k : ℕ} (A : Matrix (Fin k) (Fin k) ℤ)
     {D : ℝ} (h : ∀ i j, ‖A i j‖ ≤ D) : ‖A.det‖ ≤ k.factorial * D ^ k := by
-  classical
-  rw [det_apply]
-  apply (norm_sum_le _ _).trans
-  calc
-    _ ≤ ∑ _ : Equiv.Perm (Fin k), D ^ k := by
-      apply sum_le_sum
-      intro σ _
-      have hprod : ‖∏ i, A (σ i) i‖ ≤ D ^ k := by
-        apply (Finset.norm_prod_le _ _).trans
-        simpa using Finset.prod_le_prod₀ (s := (univ : Finset (Fin k)))
-          (fun i _ => norm_nonneg (A (σ i) i)) (fun i _ => h (σ i) i)
-      rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with he | he <;>
-        simpa only [he, Units.neg_smul, one_smul, norm_neg] using hprod
-    _ = _ := by simp [Fintype.card_perm, nsmul_eq_mul]
+  let abv : AbsoluteValue ℤ ℝ := IsAbsoluteValue.toAbsoluteValue norm
+  have hdet : ‖A.det‖ ≤ _ := Matrix.det_le (abv := abv) h
+  simpa [nsmul_eq_mul] using hdet
 
 private theorem norm_mulVec_of_entries {ι κ : Type*} [Fintype κ]
     (M : Matrix ι κ ℤ) (v : κ → ℤ) {D T : ℝ} (hD : 0 ≤ D)
@@ -978,12 +887,7 @@ private theorem bound_state_from_observations {k : ℕ} (i₀ : Fin k)
   let m := H ^ (d + 1)
   have hm : 1 ≤ m := one_le_pow₀ hH
   have hM (n : t) (j : Fin k) : ‖M n j‖ ≤ K ^ d := by
-    have hentry (S : Matrix (Fin k) (Fin k) ℤ) (i j : Fin k) : ‖S i j‖ ≤ ‖S‖ := by
-      rw [linfty_opNorm_def]
-      have hsum : ‖S i j‖₊ ≤ ∑ l, ‖S i l‖₊ :=
-        single_le_sum (f := fun l => ‖S i l‖₊) (fun _ _ => zero_le) (mem_univ j)
-      exact_mod_cast hsum.trans (Finset.le_sup (f := fun i => ∑ l, ‖S i l‖₊) (mem_univ i))
-    exact (hentry _ _ _).trans ((norm_pow_le _ _).trans
+    exact (norm_apply_le_linfty_opNorm (A ^ (n : ℕ)) i₀ j).trans ((norm_pow_le _ _).trans
       ((pow_le_pow_left₀ (norm_nonneg _) (le_max_right _ _) _).trans
         (pow_le_pow_right₀ hK (hd _ (ht n.property)))))
   have hn : (Fintype.card t : ℝ) * (K ^ d * K ^ d) ≤ m := by
@@ -996,15 +900,9 @@ private theorem bound_state_from_observations {k : ℕ} (i₀ : Fin k)
         · exact le_mul_of_one_le_right (by positivity) (one_le_pow₀ hK)
         · exact le_mul_of_one_le_left (by positivity) hD₁
       _ = _ := by rw [pow_succ']
-  have hG (i j : Fin k) : ‖G i j‖ ≤ m := by
-    apply ((norm_sum_le _ _).trans ?_).trans hn
-    calc
-      _ ≤ ∑ _ : t, K ^ d * K ^ d := by
-        apply sum_le_sum
-        intro a _
-        rw [norm_mul]
-        exact mul_le_mul (hM _ _) (hM _ _) (norm_nonneg _) (by positivity)
-      _ = _ := by simp [nsmul_eq_mul]
+  have hG (i j : Fin k) : ‖G i j‖ ≤ m :=
+    (norm_mulVec_of_entries Mᵀ (fun n => M n j) (by positivity)
+      (fun i n => hM n i) (fun n => hM n j) i).trans hn
   have hrhs (j : Fin k) : ‖(G *ᵥ v) j‖ ≤ m * b := by
     rw [← mulVec_mulVec]
     refine (norm_mulVec_of_entries Mᵀ (M *ᵥ v) (by positivity)
@@ -1191,7 +1089,7 @@ public theorem card_abs_le_dominant_root_pow_le_sqrt (E : LinearRecurrence ℤ)
     simp [hP, IsRoot.def] at hh
   let i₀ : Fin E.order := ⟨0, hk⟩
   let A := LinearRecurrence.companionMatrix E
-  have hAz : A.det ≠ 0 := companion_det_ne_zero E hk
+  have hAz : A.det ≠ 0 := companion_det_ne_zero E
     (fun hz => (hnd 0 α₁ hz hα₁).1 rfl)
   obtain ⟨D, hD⟩ := card_zero_observations A i₀ hAz
     (companion_detects_on_progression E hk hnd)
