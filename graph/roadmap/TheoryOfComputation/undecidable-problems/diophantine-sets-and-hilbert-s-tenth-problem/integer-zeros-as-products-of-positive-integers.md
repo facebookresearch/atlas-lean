@@ -15,9 +15,14 @@ There is an algorithm that, given a polynomial $f \in \mathbb Z[x_1, \dots, x_n]
 
 - [Hilbert's tenth problem over a ring](hilbert-s-tenth-problem-over-a-ring.md): for $A = R = \mathbb Z$, the problem whose instances are transformed.
 
+## Proof depends on
+
+- [Integer zeros through differences of positive integers](integer-zeros-and-differences-of-positive-integers.md)
+- [A polynomial as a linear form in products of its unknowns](a-polynomial-as-a-linear-form-in-products-of-unknowns.md), applied to the polynomial in the $2n$ new unknowns
+
 ## Expansion
 
-A good expansion writes each unknown as a difference of two positive integers and introduces one new unknown for each monomial, built up one factor at a time.
+The two steps under Proof depends on give the statement directly; no further steps need pages. A source check looks for a published form of the statement.
 
 ## Sources
 
