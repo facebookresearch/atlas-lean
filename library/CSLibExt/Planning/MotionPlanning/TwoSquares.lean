@@ -154,31 +154,20 @@ theorem endpoints_corners_mem :
     s ∈ G ∧ t ∈ G ∧ cTopL ∈ G ∧ cTopR ∈ G ∧ cBotL ∈ G ∧ cBotR ∈ G :=
   ⟨s_mem_G, t_mem_G, cTopL_mem_G, cTopR_mem_G, cBotL_mem_G, cBotR_mem_G⟩
 
+private lemma seg_left {c : plane} (hc : c ∈ G) (hx : c 0 = 0) : segment ℝ s c ⊆ G := by
+  rw [segment_eq_image_lineMap]
+  rintro _ ⟨u, ⟨_, hu⟩, rfl⟩
+  rcases hu.eq_or_lt with rfl | hu
+  · rwa [AffineMap.lineMap_apply_one]
+  have hleft : AffineMap.lineMap s c u 0 < 0 := by
+    rw [lineMap_coord, hx, show s 0 = -1 from rfl]
+    linarith
+  apply mem_G_of_not_mem
+  rintro (⟨hge, _⟩ | ⟨hge, _⟩) <;> linarith
+
 -- Top-left slanted side: x stays at or left of 0.
 lemma seg_top_left : segment ℝ s cTopL ⊆ G := by
-  intro q hq
-  rw [segment_eq_image_lineMap] at hq
-  obtain ⟨tt, ⟨ht0, ht1⟩, rfl⟩ := hq
-  have hx0 : (s 0 : ℝ) = -1 := by simp [s]
-  have hx1 : (s 1 : ℝ) = 1 / 2 := by simp [s]
-  have hy0 : (cTopL 0 : ℝ) = 0 := by simp [cTopL]
-  have hy1 : (cTopL 1 : ℝ) = 1 := by simp [cTopL]
-  have hq0 : ((AffineMap.lineMap s cTopL tt) 0 : ℝ) = tt - 1 := by
-    rw [lineMap_coord, hx0, hy0]
-    ring
-  have hq1 : ((AffineMap.lineMap s cTopL tt) 1 : ℝ) = 1 / 2 + tt / 2 := by
-    rw [lineMap_coord, hx1, hy1]
-    ring
-  have hle : ((AffineMap.lineMap s cTopL tt) 0 : ℝ) ≤ 0 := by linarith
-  rcases lt_or_eq_of_le hle with hlt | heq
-  · apply mem_G_of_not_mem
-    simp only [O1, O2, mem_union, mem_ofPred_eq]
-    rintro (⟨hge, _, _, _⟩ | ⟨hge, _, _, _⟩) <;> linarith
-  · have htt : tt = 1 := by linarith
-    have hy : ((AffineMap.lineMap s cTopL tt) 1 : ℝ) = 1 := by
-      rw [hq1, htt]
-      norm_num
-    exact mem_G_of_y_eq_one _ hy
+  exact seg_left cTopL_mem_G rfl
 
 -- Horizontal top middle: the whole segment sits at height 1.
 theorem top_middle_visible : segment ℝ cTopL cTopR ⊆ G := by
@@ -192,57 +181,24 @@ theorem top_middle_visible : segment ℝ cTopL cTopR ⊆ G := by
     ring
   exact mem_G_of_y_eq_one _ hq1
 
+private lemma seg_right {c : plane} (hc : c ∈ G) (hx : c 0 = 3) : segment ℝ c t ⊆ G := by
+  rw [segment_eq_image_lineMap]
+  rintro _ ⟨u, ⟨hu, _⟩, rfl⟩
+  rcases hu.eq_or_lt with rfl | hu
+  · rwa [AffineMap.lineMap_apply_zero]
+  have hright : 3 < AffineMap.lineMap c t u 0 := by
+    rw [lineMap_coord, hx, show t 0 = 4 from rfl]
+    linarith
+  apply mem_G_of_not_mem
+  rintro (⟨_, hle, _⟩ | ⟨_, hle, _⟩) <;> linarith
+
 -- Top-right slanted side: x stays at or right of 3.
 lemma seg_top_right : segment ℝ cTopR t ⊆ G := by
-  intro q hq
-  rw [segment_eq_image_lineMap] at hq
-  obtain ⟨tt, ⟨ht0, ht1⟩, rfl⟩ := hq
-  have hx0 : (cTopR 0 : ℝ) = 3 := by simp [cTopR]
-  have hx1 : (cTopR 1 : ℝ) = 1 := by simp [cTopR]
-  have hy0 : (t 0 : ℝ) = 4 := by simp [t]
-  have hy1 : (t 1 : ℝ) = 1 / 2 := by simp [t]
-  have hq0 : ((AffineMap.lineMap cTopR t tt) 0 : ℝ) = 3 + tt := by
-    rw [lineMap_coord, hx0, hy0]
-    ring
-  have hq1 : ((AffineMap.lineMap cTopR t tt) 1 : ℝ) = 1 - tt / 2 := by
-    rw [lineMap_coord, hx1, hy1]
-    ring
-  have hge : (3 : ℝ) ≤ ((AffineMap.lineMap cTopR t tt) 0 : ℝ) := by linarith
-  rcases eq_or_lt_of_le hge with heq | hlt
-  · have htt : tt = 0 := by linarith
-    have hy : ((AffineMap.lineMap cTopR t tt) 1 : ℝ) = 1 := by
-      rw [hq1, htt]
-      norm_num
-    exact mem_G_of_y_eq_one _ hy
-  · apply mem_G_of_not_mem
-    simp only [O1, O2, mem_union, mem_ofPred_eq]
-    rintro (⟨_, hle, _, _⟩ | ⟨_, hle, _, _⟩) <;> linarith
+  exact seg_right cTopR_mem_G rfl
 
 -- Bottom-left slanted side: x stays at or left of 0.
 lemma seg_bot_left : segment ℝ s cBotL ⊆ G := by
-  intro q hq
-  rw [segment_eq_image_lineMap] at hq
-  obtain ⟨tt, ⟨ht0, ht1⟩, rfl⟩ := hq
-  have hx0 : (s 0 : ℝ) = -1 := by simp [s]
-  have hx1 : (s 1 : ℝ) = 1 / 2 := by simp [s]
-  have hy0 : (cBotL 0 : ℝ) = 0 := by simp [cBotL]
-  have hy1 : (cBotL 1 : ℝ) = 0 := by simp [cBotL]
-  have hq0 : ((AffineMap.lineMap s cBotL tt) 0 : ℝ) = tt - 1 := by
-    rw [lineMap_coord, hx0, hy0]
-    ring
-  have hq1 : ((AffineMap.lineMap s cBotL tt) 1 : ℝ) = 1 / 2 - tt / 2 := by
-    rw [lineMap_coord, hx1, hy1]
-    ring
-  have hle : ((AffineMap.lineMap s cBotL tt) 0 : ℝ) ≤ 0 := by linarith
-  rcases lt_or_eq_of_le hle with hlt | heq
-  · apply mem_G_of_not_mem
-    simp only [O1, O2, mem_union, mem_ofPred_eq]
-    rintro (⟨hge, _, _, _⟩ | ⟨hge, _, _, _⟩) <;> linarith
-  · have htt : tt = 1 := by linarith
-    have hy : ((AffineMap.lineMap s cBotL tt) 1 : ℝ) = 0 := by
-      rw [hq1, htt]
-      norm_num
-    exact mem_G_of_y_eq_zero _ hy
+  exact seg_left cBotL_mem_G rfl
 
 -- Horizontal bottom middle: the whole segment sits at height 0.
 theorem bottom_middle_visible : segment ℝ cBotL cBotR ⊆ G := by
@@ -258,29 +214,7 @@ theorem bottom_middle_visible : segment ℝ cBotL cBotR ⊆ G := by
 
 -- Bottom-right slanted side: x stays at or right of 3.
 lemma seg_bot_right : segment ℝ cBotR t ⊆ G := by
-  intro q hq
-  rw [segment_eq_image_lineMap] at hq
-  obtain ⟨tt, ⟨ht0, ht1⟩, rfl⟩ := hq
-  have hx0 : (cBotR 0 : ℝ) = 3 := by simp [cBotR]
-  have hx1 : (cBotR 1 : ℝ) = 0 := by simp [cBotR]
-  have hy0 : (t 0 : ℝ) = 4 := by simp [t]
-  have hy1 : (t 1 : ℝ) = 1 / 2 := by simp [t]
-  have hq0 : ((AffineMap.lineMap cBotR t tt) 0 : ℝ) = 3 + tt := by
-    rw [lineMap_coord, hx0, hy0]
-    ring
-  have hq1 : ((AffineMap.lineMap cBotR t tt) 1 : ℝ) = tt / 2 := by
-    rw [lineMap_coord, hx1, hy1]
-    ring
-  have hge : (3 : ℝ) ≤ ((AffineMap.lineMap cBotR t tt) 0 : ℝ) := by linarith
-  rcases eq_or_lt_of_le hge with heq | hlt
-  · have htt : tt = 0 := by linarith
-    have hy : ((AffineMap.lineMap cBotR t tt) 1 : ℝ) = 0 := by
-      rw [hq1, htt]
-      norm_num
-    exact mem_G_of_y_eq_zero _ hy
-  · apply mem_G_of_not_mem
-    simp only [O1, O2, mem_union, mem_ofPred_eq]
-    rintro (⟨_, hle, _, _⟩ | ⟨_, hle, _, _⟩) <;> linarith
+  exact seg_right cBotR_mem_G rfl
 
 -- Edge lengths of the two witness routes.
 lemma dist_s_topL : dist s cTopL = Real.sqrt 5 / 2 := by
