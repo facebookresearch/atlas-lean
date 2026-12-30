@@ -14,28 +14,23 @@ Moreover $\sum_{i=1}^n Q_i/\sigma^2\sim\chi^2_{n(T-1)}$, and $\widehat\sigma_n^2
 ## Depends on
 
 - [Gaussian groups with incidental means](gaussian-group-model.md)
+- [Chi-square distribution](../../../../distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-measure.md)
 
 ## Proof depends on
 
 - [Profile likelihood for a Gaussian group mean](profile-likelihood-for-one-group.md)
 - [Residual law and moments for one Neyman–Scott group](law-of-the-within-group-sum-of-squares.md)
+- [Chi-square law of the within-group sum of squares](../../../../linear-models-multivariate/cochran-s-theorem/analysis-of-variance/has-law-sum-sq-within-div.md)
+- [Independence of the Gaussian sample mean and residuals](../../../../linear-models-multivariate/cochran-s-theorem/indep-fun-sample-mean-residual.md)
 - [Strong law of large numbers from the ergodic theorem](../../../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
 
 ## Related results
 
 - [Integrating out a Gaussian group mean](integrating-out-a-group-mean.md)
-- [Independence of the Gaussian sample mean and residuals](../../../../linear-models-multivariate/cochran-s-theorem/indep-fun-sample-mean-residual.md)
 - [The joint maximum-likelihood estimate](log-lik-max.md)
 - [No maximum when all pairs agree](log-lik-unbounded.md)
 - [Inconsistency of the maximum-likelihood variance](mle-variance-inconsistent.md)
 - [Consistency of the conditional estimate](conditional-variance-consistent.md)
-
-## Expansion
-
-- Separate maximization for positive total residual sum of squares from the case where all observations agree within each group.
-- Establish the pooled law $\sum_{i=1}^n Q_i/\sigma^2\sim\chi^2_{n(T-1)}$ and the almost-sure limit $\widehat\sigma_n^2\to\sigma^2(T-1)/T$ for an arbitrary sequence of means. Use the strong law on the group residual sums rather than on the observations with varying means.
-- For the conditional estimate, separate conditioning on the group means $\bar Y_i$ from maximization and consistency of $\sum_{i=1}^n Q_i/[n(T-1)]$.
-- Treat models with incidental variances and dynamic panel models separately from this common-variance problem.
 
 ## Sources
 
