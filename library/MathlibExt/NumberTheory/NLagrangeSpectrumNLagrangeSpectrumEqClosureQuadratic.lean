@@ -23,6 +23,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Topology.Order.Lattice
 import Mathlib.Topology.Order.LiminfLimsup
 import Mathlib.Topology.Sequences
+import MathlibExt.NumberTheory.ContinuedFractions.CompleteQuotients
 
 /-!
 # The closure of the quadratic values of the n-Lagrange spectrum
@@ -90,10 +91,8 @@ private theorem finiteFraction_dist {a : ℕ → ℕ} (ha : ∀ k, 0 < a k)
       (1 / 4 : ℝ) ^ p := by
   induction p generalizing k with
   | zero =>
-    have hs := finiteFraction_mem ha k s
-    have ht := finiteFraction_mem ha k t
-    simp only [mul_zero, zero_add, pow_zero, Real.dist_eq]
-    exact abs_le.mpr ⟨by linarith [hs.1, ht.2], by linarith [hs.2, ht.1]⟩
+    simpa only [mul_zero, zero_add, pow_zero] using
+      Real.dist_le_of_mem_Icc_01 (finiteFraction_mem ha k s) (finiteFraction_mem ha k t)
   | succ p ih =>
     rw [show 2 * (p + 1) + s = 2 * p + s + 1 + 1 by omega,
       show 2 * (p + 1) + t = 2 * p + t + 1 + 1 by omega]
@@ -169,37 +168,22 @@ private theorem tails_determine_digits {x : ℝ} {a : ℕ → ℕ} {f : ℕ → 
   · change ((GenContFract.of x).s.get? k).map GenContFract.Pair.b = _
     simp [GenContFract.get?_of_eq_some_of_succ_get?_intFractPair_stream (hstream k)]
 
-private theorem Irrational.fract' {x : ℝ} (hx : Irrational x) : Irrational (Int.fract x) := by
-  simpa only [Int.fract] using hx.sub_intCast ⌊x⌋
-
+open CompleteQuotients in
 private theorem exists_tails_of_irrational {x : ℝ} (hx : Irrational x) :
     ∃ (a : ℕ → ℕ) (f : ℕ → ℝ), Int.fract x = f 0 ∧
       (∀ k, 0 < a k) ∧ (∀ k, 0 < f k ∧ f k < 1) ∧
       ∀ k, (f k)⁻¹ = a k + f (k + 1) := by
-  let f : ℕ → ℝ := fun k => (fun t : ℝ => Int.fract t⁻¹)^[k] (Int.fract x)
-  have hstep (k : ℕ) : f (k + 1) = Int.fract (f k)⁻¹ := Function.iterate_succ_apply' _ _ _
-  have hirr (k : ℕ) : Irrational (f k) := by
-    induction k with
-    | zero => exact Irrational.fract' hx
-    | succ k ih => rw [hstep]; exact Irrational.fract' ih.inv
-  have hint (k : ℕ) : 0 ≤ f k ∧ f k < 1 := by
-    cases k with
-    | zero => exact ⟨Int.fract_nonneg _, Int.fract_lt_one _⟩
-    | succ k => rw [hstep]; exact ⟨Int.fract_nonneg _, Int.fract_lt_one _⟩
-  have hf (k : ℕ) : 0 < f k ∧ f k < 1 := by
-    have hne : f k ≠ 0 := by simpa using (hirr k).ne_int 0
-    exact ⟨lt_of_le_of_ne (hint k).1 hne.symm, (hint k).2⟩
-  have hone (k : ℕ) : 1 ≤ ⌊(f k)⁻¹⌋ := by
-    apply Int.le_floor.mpr
-    simpa using (one_lt_inv₀ (hf k).1).mpr (hf k).2 |>.le
-  let a (k : ℕ) := ⌊(f k)⁻¹⌋.toNat
-  have ha (k : ℕ) : (a k : ℤ) = ⌊(f k)⁻¹⌋ :=
-    Int.toNat_of_nonneg (by have := hone k; omega)
-  refine ⟨a, f, rfl, fun k => ?_, hf, fun k => ?_⟩
-  · have h := hone k
-    rw [← ha] at h
-    exact_mod_cast h
-  · rw [hstep, ← Int.cast_natCast, ha, Int.floor_add_fract]
+  let f (k : ℕ) := Int.fract (cq x k)
+  let a (k : ℕ) := ⌊cq x (k + 1)⌋.toNat
+  have hone (k : ℕ) : 1 ≤ ⌊cq x (k + 1)⌋ := one_le_floor_cq hx (Nat.succ_pos k)
+  refine ⟨a, f, rfl, fun k => ?_, fun k => ?_, fun k => ?_⟩
+  · have := hone k
+    unfold a
+    omega
+  · exact ⟨lt_of_le_of_ne' (Int.fract_nonneg _) (fract_cq_ne_zero hx k), Int.fract_lt_one _⟩
+  · have hstep : (f k)⁻¹ = cq x (k + 1) := by simp [f, cq, Function.iterate_succ_apply']
+    rw [hstep, ← Int.cast_natCast, show (a k : ℤ) = ⌊cq x (k + 1)⌋ from
+      Int.toNat_of_nonneg (zero_le_one.trans (hone k)), Int.floor_add_fract]
 
 private def contNumerator (z : ℤ) (a : ℕ → ℕ) : ℕ → ℤ
   | 0 => 1
@@ -272,8 +256,8 @@ private theorem tails_close_of_agree {a b : ℕ → ℕ} {f g : ℕ → ℝ}
     dist (f k) (g l) ≤ (1 / 4 : ℝ) ^ p := by
   induction p generalizing k l with
   | zero =>
-    rw [pow_zero, Real.dist_eq]
-    exact abs_le.mpr ⟨by linarith [(hf k).1, (hg l).2], by linarith [(hf k).2, (hg l).1]⟩
+    rw [pow_zero]
+    exact Real.dist_le_of_mem_Icc_01 (hf k) (hg l)
   | succ p ih =>
     have h₀ : a k = b l := by simpa using hab 0 (by omega)
     have h₁ : a (k + 1) = b (l + 1) := hab 1 (by omega)
@@ -321,6 +305,20 @@ private theorem weighted_error_in_basis {x : ℝ} {a : ℕ → ℕ} {f : ℕ →
     -(u * (contDenominator a (k + 1) : ℝ) + v * (contDenominator a k : ℝ)) *
       tail_mobius hzero hf hrec k + (v - u * f k) * hdet
 
+private theorem abs_weighted_error_in_basis {x : ℝ} {a : ℕ → ℕ} {f : ℕ → ℝ}
+    (hz : Int.fract x = f 0) (hf : ∀ j, 0 < f j)
+    (hrec : ∀ j, (f j)⁻¹ = a j + f (j + 1)) (k : ℕ) (u v : ℤ) :
+    let Q : ℝ := contDenominator a (k + 1)
+    let R : ℝ := contDenominator a k
+    let P : ℝ := contNumerator ⌊x⌋ a (k + 1)
+    let S : ℝ := contNumerator ⌊x⌋ a k
+    |u * P + v * S - (u * Q + v * R) * x| * (Q + R * f k) = |v - u * f k| := by
+  have h := congrArg abs (weighted_error_in_basis hz hf hrec k u v)
+  dsimp only at h ⊢
+  have hden : 0 ≤ (contDenominator a (k + 1) : ℝ) + contDenominator a k * f k :=
+    add_nonneg (Nat.cast_nonneg _) (mul_nonneg (Nat.cast_nonneg _) (hf k).le)
+  rwa [abs_mul, abs_of_nonneg hden, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul] at h
+
 private theorem exists_coefficients (a b c d p q s : ℤ) (hdet : a * d - b * c = s)
     (hs : s * s = 1) :
     ∃ u v : ℤ, p = a * u + b * v ∧ q = c * u + d * v := by
@@ -357,12 +355,10 @@ private theorem weightedScore_eq_using_num (n : ℕ) (x : ℝ) (q : ℚ) :
 
 private theorem exists_denominator_band {a : ℕ → ℕ} (ha : ∀ k, 0 < a k) (q : ℚ) :
     ∃ k : ℕ, contDenominator a (k + 1) ≤ q.den ∧ q.den < contDenominator a (k + 2) := by
-  have h : ∃ k : ℕ, q.den < contDenominator a (k + 2) :=
-    ⟨q.den, lt_of_lt_of_le (Nat.lt_succ_self _) (contDenominator_unbounded ha (q.den + 1))⟩
-  refine ⟨Nat.find h, ?_, Nat.find_spec h⟩
-  cases hk : Nat.find h with
-  | zero => exact q.pos
-  | succ k => exact le_of_not_gt (Nat.find_min h (by omega : k < Nat.find h))
+  have ht : Tendsto (fun k => contDenominator a (k + 1)) atTop atTop :=
+    tendsto_atTop_mono (contDenominator_unbounded ha) tendsto_id
+  obtain ⟨k, _, hk⟩ := ht.exists_le_lt_succ (a := 0) (x := q.den) q.pos
+  exact ⟨k, hk⟩
 
 -- Between consecutive convergent denominators, a rational of score above one has
 -- bounded integer coordinates in the basis of the two convergents.
@@ -401,15 +397,9 @@ private theorem coefficient_bound {n M : ℕ} (hn : 0 < n) {x : ℝ} {a : ℕ �
   have hdet : S * Q - P * R = (-1 : ℝ) ^ k := by
     dsimp [S, Q, P, R]
     exact_mod_cast contDet ⌊x⌋ a k
-  have haerr := weighted_error_in_basis hz (fun j => (hf j).1) hrec k 1 0
-  have hpe : (P - Q * x) * (Q + R * f k) = -((-1 : ℝ) ^ k * f k) := by
-    dsimp only at haerr
-    push_cast at haerr
-    simpa [P, Q, R, S] using haerr
   have hpe' : |P - Q * x| * (Q + R * f k) = f k := by
-    have he := congrArg abs hpe
-    rwa [abs_mul, abs_of_pos (add_pos_of_pos_of_nonneg hQ (mul_nonneg hR (hf k).1.le)), abs_neg,
-      abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul, abs_of_pos (hf k).1] at he
+    simpa [P, Q, R, abs_of_pos (hf k).1] using
+      abs_weighted_error_in_basis hz (fun j => (hf j).1) hrec k 1 0
   have hpeQ : |P - Q * x| * Q ≤ 1 :=
     (mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (mul_nonneg hR (hf k).1.le))
       (abs_nonneg _)).trans (hpe'.trans_le (hf k).2.le)
@@ -426,9 +416,9 @@ private theorem coefficient_bound {n M : ℕ} (hn : 0 < n) {x : ℝ} {a : ℕ �
       ((q.num : ℝ) - q.den * x) * Q - (P - Q * x) * q.den := by
     linear_combination -v * hdet - Q * hp' + P * hd'
   have hv : |(v : ℝ)| ≤ (n : ℝ) + M + 1 := by
-    have h := abs_sub_le (((q.num : ℝ) - q.den * x) * Q) 0 ((P - Q * x) * q.den)
-    simp only [sub_zero, zero_sub, abs_neg, abs_mul,
-      abs_of_nonneg hQ.le, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) q.den)] at h
+    have h := abs_sub (((q.num : ℝ) - q.den * x) * Q) ((P - Q * x) * q.den)
+    rw [abs_mul _ Q, abs_of_nonneg hQ.le, abs_mul _ (q.den : ℝ),
+      abs_of_nonneg (Nat.cast_nonneg (α := ℝ) q.den)] at h
     have hb₁ : |(q.num : ℝ) - q.den * x| * Q ≤ n := by
       calc
         _ ≤ |(q.num : ℝ) - q.den * x| * q.den :=
@@ -444,10 +434,9 @@ private theorem coefficient_bound {n M : ℕ} (hn : 0 < n) {x : ℝ} {a : ℕ �
     linarith
   have hu : |(u : ℝ)| ≤ (n : ℝ) + 2 * M + 2 := by
     have he : (u : ℝ) * Q = q.den - (v : ℝ) * R := by linarith [hd']
-    have h := abs_sub_le (q.den : ℝ) 0 ((v : ℝ) * R)
-    simp only [sub_zero, zero_sub, abs_neg, abs_mul, abs_of_nonneg hR,
-      abs_of_nonneg (Nat.cast_nonneg (α := ℝ) q.den)] at h
-    rw [← he, abs_mul, abs_of_nonneg hQ.le] at h
+    have h := abs_sub (q.den : ℝ) ((v : ℝ) * R)
+    rw [← he, abs_mul, abs_of_pos hQ, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) q.den),
+      abs_mul, abs_of_nonneg hR] at h
     apply le_of_mul_le_mul_right _ hQ
     nlinarith [mul_le_mul hv hRQ hR (by positivity : (0 : ℝ) ≤ n + M + 1)]
   refine ⟨u, v, ?_, ?_, hp, hd⟩
@@ -514,7 +503,6 @@ private theorem local_error_product {a : ℕ → ℕ} {x : ℝ} {f : ℕ → ℝ
       |u + v * y| * |v - u * f k| / (1 + y * f k) := by
   intro Q R P S y
   have hQ : 0 < Q := by dsimp [Q]; exact_mod_cast contDenominator_pos ha k
-  have hR : 0 ≤ R := Nat.cast_nonneg _
   have hy : 0 ≤ y := (denominatorRatio_mem ha k).1
   have hyQ : y * Q = R := div_mul_cancel₀ R hQ.ne'
   have hpos : 0 < 1 + y * f k := add_pos_of_pos_of_nonneg zero_lt_one (mul_nonneg hy (hf k).le)
@@ -523,11 +511,8 @@ private theorem local_error_product {a : ℕ → ℕ} {x : ℝ} {f : ℕ → ℝ
     calc
       |u * Q + v * (y * Q)| = |(u + v * y) * Q| := by congr 1; ring
       _ = _ := by rw [abs_mul, abs_of_pos hQ]
-  have habsErr := congrArg abs (weighted_error_in_basis hz hf hrec k u v)
-  change |(u * P + v * S - (u * Q + v * R) * x) * (Q + R * f k)| =
-    |(-1 : ℝ) ^ k * (v - u * f k)| at habsErr
-  rw [abs_mul, abs_of_nonneg (add_nonneg hQ.le (mul_nonneg hR (hf k).le)),
-    abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul] at habsErr
+  have habsErr := abs_weighted_error_in_basis hz hf hrec k u v
+  dsimp only at habsErr
   rw [habsDen]
   apply (eq_div_iff hpos.ne').mpr
   linear_combination |(u : ℝ) + v * y| * habsErr +
@@ -563,22 +548,14 @@ private theorem tendsto_basis_error {x : ℝ} {a : ℕ → ℕ} {f : ℕ → ℝ
   have hR : 0 ≤ R := Nat.cast_nonneg _
   have hQk : (k : ℝ) ≤ Q := by dsimp [Q]; exact_mod_cast contDenominator_unbounded ha k
   have habs : |e| * (Q + R * f k) = |(v : ℝ) - u * f k| := by
-    have h : e * (Q + R * f k) = (-1 : ℝ) ^ k * (v - u * f k) := by
-      unfold e basisNumerator basisDenominator Q R
-      push_cast
-      simpa only [mul_comm (u : ℝ), mul_comm (v : ℝ)] using
-        weighted_error_in_basis hz (fun j => (hf j).1) hrec k u v
-    have he := congrArg abs h
-    rwa [abs_mul, abs_of_pos (add_pos_of_pos_of_nonneg hQ (mul_nonneg hR (hf k).1.le)),
-      abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul] at he
+    unfold e basisNumerator basisDenominator Q R
+    push_cast
+    simpa only [mul_comm (u : ℝ), mul_comm (v : ℝ)] using
+      abs_weighted_error_in_basis hz (fun j => (hf j).1) hrec k u v
   have hbound : |(v : ℝ) - u * f k| ≤ |(v : ℝ)| + |(u : ℝ)| := by
-    calc
-      _ ≤ |(v : ℝ)| + |(u : ℝ)| * f k := by
-        simpa only [sub_zero, zero_sub, abs_neg, abs_mul, abs_of_pos (hf k).1] using
-          abs_sub_le (v : ℝ) 0 ((u : ℝ) * f k)
-      _ ≤ _ := by
-        have := mul_le_mul_of_nonneg_left (hf k).2.le (abs_nonneg (u : ℝ))
-        linarith
+    refine (abs_sub _ _).trans (add_le_add le_rfl ?_)
+    rw [abs_mul, abs_of_pos (hf k).1]
+    exact mul_le_of_le_one_right (abs_nonneg _) (hf k).2.le
   have hlt : |e| * Q < ε * Q := calc
     _ ≤ |e| * (Q + R * f k) := mul_le_mul_of_nonneg_left
       (le_add_of_nonneg_right (mul_nonneg hR (hf k).1.le)) (abs_nonneg _)
@@ -662,6 +639,17 @@ private theorem basisScore_eq {n : ℕ} {x : ℝ} {a : ℕ → ℕ} {f : ℕ →
     simpa only [mul_comm (u : ℝ), mul_comm (v : ℝ)] using h
   rw [h', div_div_eq_mul_div, mul_comm (Int.gcd (basisDenominator a k u v) n : ℝ)]
 
+private theorem inv_tail_le_basisScore {a : ℕ → ℕ} {f : ℕ → ℝ} (ha : ∀ j, 0 < a j)
+    (n k : ℕ) (hf : 0 < f k) : (f k)⁻¹ ≤ basisScore n a f k 1 0 := by
+  have hg : (1 : ℝ) ≤ Int.gcd (basisDenominator a k 1 0) n := by
+    rw [show basisDenominator a k 1 0 = contDenominator a (k + 1) by simp [basisDenominator]]
+    change (1 : ℝ) ≤ ((contDenominator a (k + 1)).gcd n : ℝ)
+    exact_mod_cast Nat.gcd_pos_of_pos_left n (contDenominator_pos ha k)
+  simp only [basisScore, Int.cast_one, Int.cast_zero, zero_mul, add_zero, abs_one, one_mul,
+    zero_sub, abs_neg, abs_of_pos hf, inv_eq_one_div]
+  exact div_le_div_of_nonneg_right (one_le_mul_of_one_le_of_one_le hg
+    (le_add_of_nonneg_right (mul_nonneg (denominatorRatio_mem ha k).1 hf.le))) hf.le
+
 private theorem eventually_digit_le_of_value_lt {n M : ℕ} {x : ℝ}
     (hx : Irrational x) {a : ℕ → ℕ} {f : ℕ → ℝ}
     (ha : ∀ j, 0 < a j) (hf : ∀ j, 0 < f j ∧ f j < 1) (hz : Int.fract x = f 0)
@@ -669,30 +657,15 @@ private theorem eventually_digit_le_of_value_lt {n M : ℕ} {x : ℝ}
     (hM : nLagrangeApproximability n x < ((M : ℝ) : EReal)) :
     ∀ᶠ k in atTop, a k ≤ M := by
   have hcop : Int.gcd 1 0 = 1 := by decide
-  have hQ (k : ℕ) : basisDenominator a k 1 0 = contDenominator a (k + 1) := by
-    simp [basisDenominator]
   have he := (tendsto_basisRational hx ha hf hz hrec hcop).eventually
     (eventually_lt_of_limsup_lt hM)
   filter_upwards [he] with k hk
   change (weightedScore n x (basisRational ⌊x⌋ a k 1 0) : EReal) < ((M : ℝ) : EReal) at hk
   rw [← basisScore_eq ha (fun i => (hf i).1) hz hrec k hcop (by
-    rw [hQ]
+    simp only [basisDenominator, mul_one, mul_zero, add_zero]
     exact_mod_cast (contDenominator_pos ha k).ne'), EReal.coe_lt_coe_iff] at hk
-  have hge : (a k : ℝ) ≤ basisScore n a f k 1 0 := by
-    unfold basisScore
-    rw [hQ]
-    simp only [Int.cast_one, Int.cast_zero, zero_mul, add_zero, abs_one, one_mul, zero_sub,
-      abs_neg, abs_of_pos (hf k).1]
-    have hg : (1 : ℝ) ≤ Int.gcd (contDenominator a (k + 1) : ℤ) (n : ℤ) := by
-      change (1 : ℝ) ≤ ((contDenominator a (k + 1)).gcd n : ℝ)
-      exact_mod_cast Nat.gcd_pos_of_pos_left n (contDenominator_pos ha k)
-    have hm : (a k : ℝ) ≤ (f k)⁻¹ := by linarith [hrec k, (hf (k + 1)).1]
-    refine hm.trans ?_
-    rw [inv_eq_one_div]
-    apply div_le_div_of_nonneg_right _ (hf k).1.le
-    exact one_le_mul_of_one_le_of_one_le hg
-      (le_add_of_nonneg_right (mul_nonneg (denominatorRatio_mem ha k).1 (hf k).1.le))
-  exact_mod_cast (hge.trans hk.le)
+  have hm : (a k : ℝ) ≤ (f k)⁻¹ := by linarith [hrec k, (hf (k + 1)).1]
+  exact_mod_cast hm.trans ((inv_tail_le_basisScore ha n k (hf k).1).trans hk.le)
 
 
 private theorem eventually_large_denominator {x : ℝ} (hx : Irrational x) (D : ℕ) :
@@ -722,33 +695,21 @@ private def coefficientBox (n M : ℕ) : Finset (ℤ × ℤ) :=
 private noncomputable def cutScore (n M : ℕ) (a : ℕ → ℕ) (f : ℕ → ℝ) (k : ℕ) : EReal :=
   (coefficientBox n M).sup fun uv => (basisScore n a f k uv.1 uv.2 : EReal)
 
+private theorem one_zero_mem_coefficientBox (n M : ℕ) : ((1, 0) : ℤ × ℤ) ∈ coefficientBox n M := by
+  simp [coefficientBox]
+  omega
+
+private theorem basisScore_le_cutScore {n M : ℕ} {a : ℕ → ℕ} {f : ℕ → ℝ} {k : ℕ} {u v : ℤ}
+    (h : (u, v) ∈ coefficientBox n M) : (basisScore n a f k u v : EReal) ≤ cutScore n M a f k :=
+  Finset.le_sup (s := coefficientBox n M) (b := (u, v))
+    (f := fun uv => (basisScore n a f k uv.1 uv.2 : EReal)) h
+
 private theorem cutScore_at_least_one {n M : ℕ} {a : ℕ → ℕ} {f : ℕ → ℝ}
     (ha : ∀ j, 0 < a j) (hf : ∀ j, 0 < f j ∧ f j < 1) (k : ℕ) :
     (1 : EReal) ≤ cutScore n M a f k := by
-  have hmem : ((1, 0) : ℤ × ℤ) ∈ coefficientBox n M := by
-    simp [coefficientBox]
-    omega
-  have hbound : (1 : ℝ) ≤ basisScore n a f k 1 0 := by
-    have hQ : basisDenominator a k 1 0 = contDenominator a (k + 1) := by simp [basisDenominator]
-    unfold basisScore
-    rw [hQ]
-    simp only [Int.cast_one, Int.cast_zero, zero_mul, add_zero, abs_one, one_mul, zero_sub,
-      abs_neg, abs_of_pos (hf k).1]
-    have hg : (1 : ℝ) ≤ Int.gcd (contDenominator a (k + 1) : ℤ) (n : ℤ) := by
-      change (1 : ℝ) ≤ ((contDenominator a (k + 1)).gcd n : ℝ)
-      exact_mod_cast Nat.gcd_pos_of_pos_left n (contDenominator_pos ha k)
-    have hmul : (1 : ℝ) ≤ Int.gcd (contDenominator a (k + 1) : ℤ) (n : ℤ) *
-        (1 + denominatorRatio a k * f k) :=
-      one_le_mul_of_one_le_of_one_le hg
-        (le_add_of_nonneg_right (mul_nonneg (denominatorRatio_mem ha k).1 (hf k).1.le))
-    exact (le_div_iff₀ (hf k).1).mpr (by simpa only [one_mul] using (hf k).2.le.trans hmul)
-  have hbound' : (1 : EReal) ≤ (basisScore n a f k 1 0 : EReal) := by
-    rw [← EReal.coe_one, EReal.coe_le_coe_iff]
-    exact hbound
-  have hsup : (basisScore n a f k 1 0 : EReal) ≤ cutScore n M a f k :=
-    Finset.le_sup (s := coefficientBox n M) (b := (1, 0))
-      (f := fun uv => (basisScore n a f k uv.1 uv.2 : EReal)) hmem
-  exact hbound'.trans hsup
+  refine le_trans ?_ (basisScore_le_cutScore (one_zero_mem_coefficientBox n M))
+  rw [← EReal.coe_one, EReal.coe_le_coe_iff]
+  exact ((one_lt_inv₀ (hf k).1).mpr (hf k).2).le.trans (inv_tail_le_basisScore ha n k (hf k).1)
 
 private theorem limsup_cutScore_eq {n M : ℕ} (hn : 0 < n) {x : ℝ} (hx : Irrational x)
     {a : ℕ → ℕ} {f : ℕ → ℝ} (ha : ∀ j, 0 < a j) (hf : ∀ j, 0 < f j ∧ f j < 1)
@@ -783,10 +744,7 @@ private theorem limsup_cutScore_eq {n M : ℕ} (hn : 0 < n) {x : ℝ} (hx : Irra
         rw [← (show (q.den : ℤ) = basisDenominator a k u v from hd)]
         exact_mod_cast q.pos.ne'
       rw [heq, ← basisScore_eq ha (fun j => (hf j).1) hz hrec k hcop hden]
-      have hle : (basisScore n a f k u v : EReal) ≤ cutScore n M a f k :=
-        Finset.le_sup (s := coefficientBox n M) (b := (u, v))
-          (f := fun uv => (basisScore n a f k uv.1 uv.2 : EReal)) hpair
-      exact hle.trans_lt (hN k hk).1
+      exact (basisScore_le_cutScore hpair).trans_lt (hN k hk).1
     · have hle : (weightedScore n x q : EReal) ≤ (1 : EReal) := by
         rw [← EReal.coe_one, EReal.coe_le_coe_iff]
         exact le_of_not_gt hgood
@@ -812,10 +770,8 @@ private theorem denominatorRatio_close_of_agree {a b : ℕ → ℕ}
       (1 / 4 : ℝ) ^ p := by
   induction p with
   | zero =>
-    rw [pow_zero, Real.dist_eq, mul_zero, add_zero, add_zero]
-    have hk := denominatorRatio_mem ha k
-    have hl := denominatorRatio_mem hb l
-    exact abs_le.mpr ⟨by linarith [hk.1, hl.2], by linarith [hk.2, hl.1]⟩
+    simpa only [pow_zero, mul_zero, add_zero] using
+      Real.dist_le_of_mem_Icc_01 (denominatorRatio_mem ha k) (denominatorRatio_mem hb l)
   | succ p ih =>
     have h₀ : a (k + 2 * p) = b (l + 2 * p) := hab (2 * p) (by omega)
     have h₁ : a (k + 2 * p + 1) = b (l + 2 * p + 1) := by
@@ -828,10 +784,8 @@ private theorem denominatorRatio_close_of_agree {a b : ℕ → ℕ}
     exact (digitStep_pair_dist (ha _) (ha _)
       (denominatorRatio_mem ha _) (denominatorRatio_mem hb _)).trans (by linarith)
 
-private theorem coefficientBox_nonempty (n M : ℕ) : (coefficientBox n M).Nonempty := by
-  refine ⟨(1, 0), ?_⟩
-  simp [coefficientBox]
-  omega
+private theorem coefficientBox_nonempty (n M : ℕ) : (coefficientBox n M).Nonempty :=
+  ⟨_, one_zero_mem_coefficientBox n M⟩
 
 private def denominatorState (n : ℕ) (a : ℕ → ℕ) (k : ℕ) : ZMod n × ZMod n :=
   (contDenominator a (k + 1), contDenominator a k)
@@ -1137,6 +1091,49 @@ private theorem exists_repeated_window {n M L : ℕ} (hn : 0 < n) {a : ℕ → �
       (he'.trans (min_eq_left (hiM (i + r) (by omega)))))
     (congrArg (fun z : Fin (M + 1) × (ZMod n × ZMod n) => z.2) he)
 
+private structure ApproximationBlock (n M : ℕ) (B α δ : ℝ) (p L : ℕ) where
+  digits : ℕ → ℕ
+  tails : ℕ → ℝ
+  start : ℕ
+  length : ℕ
+  length_gt : L < length
+  positive : ∀ k, 0 < digits k
+  bounded : ∀ k ≥ start, digits k ≤ M
+  interior : ∀ k, tails k ∈ Set.Icc 0 1
+  recurrence : ∀ k, tails k = digitStep (digits k) (tails (k + 1))
+  overlap : ∀ k ≤ L, digitState n digits (start + length + k) = digitState n digits (start + k)
+  upper : ∀ k ≥ start, observation n M B digits tails k ≤ α + δ
+  lower : α - δ ≤ observation n M B digits tails (start + 2 * p)
+
+-- Use the limsup at the center of the window and the uniform bound on the entire tail.
+private theorem exists_approximationBlock {n M p L : ℕ} (hn : 0 < n) {B α δ β x : ℝ}
+    (hB : 0 < B) (hβB : β < B) (hβM : β < M) (hβl : α - δ < β) (hβu : β < α + δ)
+    (hx : Irrational x) (hval : nLagrangeApproximability n x = β) :
+    Nonempty (ApproximationBlock n M B α δ p L) := by
+  obtain ⟨a, f, hz, ha, hf, hrec⟩ := exists_tails_of_irrational hx
+  have hM := eventually_digit_le_of_value_lt hx ha hf hz hrec
+    (hval ▸ EReal.coe_lt_coe_iff.mpr hβM)
+  let F := fun k => (observation n M B a f k : EReal)
+  have hF : limsup F atTop = (β : EReal) := by
+    rw [limsup_observation hn hB hx ha hf hz hrec hM, hval,
+      min_eq_right (EReal.coe_le_coe_iff.mpr hβB.le)]
+  have hupper : ∀ᶠ k in atTop, observation n M B a f k < α + δ :=
+    (eventually_lt_of_limsup_lt (hF.symm ▸ EReal.coe_lt_coe_iff.mpr hβu)).mono
+      fun k h => EReal.coe_lt_coe_iff.mp h
+  have hlower : ∃ᶠ k in atTop, α - δ < observation n M B a f (k + 2 * p) := by
+    have hlt : ((α - δ : ℝ) : EReal) < limsup (fun k => F (k + 2 * p)) atTop := by
+      rw [limsup_nat_add F, hF]
+      exact EReal.coe_lt_coe_iff.mpr hβl
+    exact (frequently_lt_of_lt_limsup isCobounded_le_of_bot hlt).mono
+      fun k h => EReal.coe_lt_coe_iff.mp h
+  obtain ⟨N, hN⟩ := eventually_atTop.mp hupper
+  obtain ⟨i, j, hi, hj, hl, hb, hwindow⟩ := exists_repeated_window (L := L) hn hlower hM N
+  have hj' : i + (j - i) = j := by omega
+  exact ⟨⟨a, f, i, j - i, by omega, ha, hb, fun k => ⟨(hf k).1.le, (hf k).2.le⟩,
+    fun k => by rw [digitStep, ← hrec, inv_inv],
+    fun k hk => by simpa only [hj'] using hwindow k hk,
+    fun k hk => (hN k (hi.trans hk)).le, hl.le⟩⟩
+
 set_option maxHeartbeats 700000 in
 -- The argument compares the two limsups through the same finite windows.
 private theorem quadratic_values_dense {n : ℕ} (hn : 0 < n) {α : ℝ}
@@ -1145,7 +1142,6 @@ private theorem quadratic_values_dense {n : ℕ} (hn : 0 < n) {α : ℝ}
       (∃ A B C : ℤ, A ≠ 0 ∧ (A : ℝ) * x ^ 2 + B * x + C = 0) ∧
       nLagrangeApproximability n x = β} := by
   obtain ⟨x, hx, hvalue⟩ := (mem_nLagrangeSpectrum n α).mp hα
-  obtain ⟨a, f, hzero, ha, hf, hrec⟩ := exists_tails_of_irrational hx
   apply Metric.mem_closure_iff.mpr
   intro ε hε
   let δ := ε / 3
@@ -1154,39 +1150,19 @@ private theorem quadratic_values_dense {n : ℕ} (hn : 0 < n) {α : ℝ}
   have hB : 0 < B := zero_lt_one.trans_le (le_max_right _ _)
   have hBα : α + 2 * δ < B := (lt_add_one _).trans_le (le_max_left _ _)
   obtain ⟨M, hM⟩ := exists_nat_gt α
-  have hMa := eventually_digit_le_of_value_lt hx ha hf hzero hrec (hvalue ▸
-    EReal.coe_lt_coe_iff.mpr hM)
-  let F := observation n M B a f
-  have hF : limsup (fun k => (F k : EReal)) atTop = (α : EReal) := by
-    rw [limsup_observation hn hB hx ha hf hzero hrec hMa, hvalue, min_eq_right]
-    exact EReal.coe_le_coe_iff.mpr (by linarith)
   obtain ⟨p, hp⟩ := observation_window (M := M) hn hB hδ
-  have hu : ∀ᶠ k in atTop, F k < α + δ := by
-    have ht : limsup (fun k => (F k : EReal)) atTop < ((α + δ : ℝ) : EReal) := by
-      rw [hF, EReal.coe_lt_coe_iff]
-      linarith
-    simpa only [EReal.coe_lt_coe_iff] using eventually_lt_of_limsup_lt ht
-  have hl : ∃ᶠ k in atTop, α - δ < F (k + 2 * p) := by
-    have ht : ((α - δ : ℝ) : EReal) < limsup (fun k => (F (k + 2 * p) : EReal)) atTop := by
-      rw [limsup_nat_add (fun k => (F k : EReal)) (2 * p), hF, EReal.coe_lt_coe_iff]
-      linarith
-    simpa only [EReal.coe_lt_coe_iff] using frequently_lt_of_lt_limsup isCobounded_le_of_bot ht
-  obtain ⟨N, hN⟩ := eventually_atTop.mp hu
-  obtain ⟨i, j, hi, hj, hhigh, haM, hword⟩ :=
-    exists_repeated_window hn hl hMa (L := 4 * p) N
-  let q := j - i
-  have hjq : i + q = j := by dsimp [q]; omega
-  have hqp : 4 * p < q := by dsimp [q]; omega
+  obtain ⟨⟨a, f, i, q, hqp, ha, haM, hf, hfr, hword, hN, hhigh⟩⟩ :=
+    exists_approximationBlock (α := α) (δ := δ) (p := p) (L := 4 * p) hn hB
+      (by linarith : α < B) hM (sub_lt_self _ hδ) (lt_add_of_pos_right _ hδ) hx hvalue
+  let F := observation n M B a f
   have hq : 0 < q := (Nat.zero_le _).trans_lt hqp
   have hstate : denominatorState n a (i + q) = denominatorState n a i := by
-    simpa only [digitState, hjq, add_zero] using congrArg Prod.snd (hword 0 (Nat.zero_le _))
+    simpa only [digitState, add_zero] using congrArg Prod.snd (hword 0 (Nat.zero_le _))
   let a' := fun k => a (repeatIndex i q k)
   have ha' (k : ℕ) : 0 < a' k := ha _
   obtain ⟨g, hg, hgrec⟩ := exists_fractional_tails a' ha'
   let y := g 0
-  have hyzero : Int.fract y = g 0 := by
-    dsimp only [y]
-    rw [Int.fract, Int.floor_eq_zero_iff.mpr ⟨(hg 0).1.le, (hg 0).2⟩, Int.cast_zero, sub_zero]
+  have hyzero : Int.fract y = g 0 := Int.fract_eq_self.mpr ⟨(hg 0).1.le, (hg 0).2⟩
   have hy : Irrational y := (tails_determine_digits hyzero hg hgrec).1
   have hper (k : ℕ) (hk : i ≤ k) : a' (k + q) = a' k := by
     change a (repeatIndex i q (k + q)) = a (repeatIndex i q k)
@@ -1197,16 +1173,14 @@ private theorem quadratic_values_dense {n : ℕ} (hn : 0 < n) {α : ℝ}
   have ha'M : ∀ᶠ k in atTop, a' k ≤ M := eventually_atTop.mpr ⟨i, fun k hk => by
     apply haM
     simp [repeatIndex, Nat.not_lt.mpr hk]⟩
-  have hfr (k : ℕ) : f k = digitStep (a k) (f (k + 1)) := by
-    rw [digitStep, ← hrec, inv_inv]
   have hgr (k : ℕ) : g k = digitStep (a' k) (g (k + 1)) := by
     rw [digitStep, ← hgrec, inv_inv]
   let G := observation n M B a' g
   have hclose (k : ℕ) (hk : i ≤ k) :
       |G (k + 2 * p) - F (repeatIndex i q k + 2 * p)| ≤ δ := by
-    have hmatch := window_repeatIndex hq hqp hk hstate (by simpa only [hjq] using hword)
+    have hmatch := window_repeatIndex hq hqp hk hstate hword
     exact hp a' a g f ha' ha (fun k => ⟨(hg k).1.le, (hg k).2.le⟩)
-      (fun k => ⟨(hf k).1.le, (hf k).2.le⟩) hgr hfr k (repeatIndex i q k) hmatch
+      hf hgr hfr k (repeatIndex i q k) hmatch
   have hub : limsup (fun k => (G k : EReal)) atTop ≤ ((α + 2 * δ : ℝ) : EReal) := by
     rw [← limsup_nat_add (fun k => (G k : EReal)) (2 * p)]
     apply limsup_le_of_le isCobounded_le_of_bot
@@ -1243,50 +1217,6 @@ private theorem quadratic_values_dense {n : ℕ} (hn : 0 < n) {α : ℝ}
   constructor <;> linarith
 
 
-private structure ApproximationBlock (n M : ℕ) (B α δ : ℝ) (p L : ℕ) where
-  digits : ℕ → ℕ
-  tails : ℕ → ℝ
-  start : ℕ
-  length : ℕ
-  length_gt : L < length
-  positive : ∀ k, 0 < digits k
-  bounded : ∀ k ≥ start, digits k ≤ M
-  interior : ∀ k, tails k ∈ Set.Icc 0 1
-  recurrence : ∀ k, tails k = digitStep (digits k) (tails (k + 1))
-  overlap : ∀ k ≤ L, digitState n digits (start + length + k) = digitState n digits (start + k)
-  upper : ∀ k ≥ start, observation n M B digits tails k ≤ α + δ
-  lower : α - δ ≤ observation n M B digits tails (start + 2 * p)
-
-set_option maxHeartbeats 500000 in
--- Use the limsup at the center of the window and the uniform bound on the entire tail.
-private theorem exists_approximationBlock {n M p L : ℕ} (hn : 0 < n) {B α δ β x : ℝ}
-    (hB : 0 < B) (hβB : β < B) (hβM : β < M) (hβl : α - δ < β) (hβu : β < α + δ)
-    (hx : Irrational x) (hval : nLagrangeApproximability n x = β) :
-    Nonempty (ApproximationBlock n M B α δ p L) := by
-  obtain ⟨a, f, hz, ha, hf, hrec⟩ := exists_tails_of_irrational hx
-  have hM := eventually_digit_le_of_value_lt hx ha hf hz hrec
-    (hval ▸ EReal.coe_lt_coe_iff.mpr hβM)
-  let F := fun k => (observation n M B a f k : EReal)
-  have hF : limsup F atTop = (β : EReal) := by
-    rw [limsup_observation hn hB hx ha hf hz hrec hM, hval,
-      min_eq_right (EReal.coe_le_coe_iff.mpr hβB.le)]
-  have hupper : ∀ᶠ k in atTop, observation n M B a f k < α + δ :=
-    (eventually_lt_of_limsup_lt (hF.symm ▸ EReal.coe_lt_coe_iff.mpr hβu)).mono
-      fun k h => EReal.coe_lt_coe_iff.mp h
-  have hlower : ∃ᶠ k in atTop, α - δ < observation n M B a f (k + 2 * p) := by
-    have hlt : ((α - δ : ℝ) : EReal) < limsup (fun k => F (k + 2 * p)) atTop := by
-      rw [limsup_nat_add F, hF]
-      exact EReal.coe_lt_coe_iff.mpr hβl
-    exact (frequently_lt_of_lt_limsup isCobounded_le_of_bot hlt).mono
-      fun k h => EReal.coe_lt_coe_iff.mp h
-  obtain ⟨N, hN⟩ := eventually_atTop.mp hupper
-  obtain ⟨i, j, hi, hj, hl, hb, hwindow⟩ := exists_repeated_window (L := L) hn hlower hM N
-  have hj' : i + (j - i) = j := by omega
-  exact ⟨⟨a, f, i, j - i, by omega, ha, hb, fun k => ⟨(hf k).1.le, (hf k).2.le⟩,
-    fun k => by rw [digitStep, ← hrec, inv_inv],
-    fun k hk => by simpa only [hj'] using hwindow k hk,
-    fun k hk => (hN k (hi.trans hk)).le, hl.le⟩⟩
-
 private theorem exists_prefix_subsequence {A : Type*} [Finite A] (w : ℕ → ℕ → A) :
     ∃ σ : ℕ → ℕ, StrictMono σ ∧ (∀ i, w (σ i) 0 = w (σ 0) 0) ∧
       ∀ L : ℕ, ∃ N : ℕ, ∀ i ≥ N, ∀ j ≥ N, ∀ t ≤ L, w (σ i) t = w (σ j) t := by
@@ -1316,20 +1246,15 @@ private theorem blockStart_strict {initialLength : ℕ} {length : ℕ → ℕ} (
 
 private theorem blockStart_le {initialLength : ℕ} {length : ℕ → ℕ}
     (hl : ∀ i, 0 < length i) (i : ℕ) :
-    i ≤ blockStart initialLength length i := by
-  induction i with
-  | zero => exact Nat.zero_le _
-  | succ i ih => exact Nat.succ_le_of_lt (ih.trans_lt (blockStart_strict hl (Nat.lt_succ_self _)))
+    i ≤ blockStart initialLength length i :=
+  (blockStart_strict hl).id_le i
 
 private theorem exists_block {initialLength : ℕ} {length : ℕ → ℕ} (hl : ∀ i, 0 < length i) {t : ℕ}
     (ht : initialLength ≤ t) :
     ∃ i, blockStart initialLength length i ≤ t ∧ t < blockStart initialLength length (i + 1) := by
-  have h : ∃ i, t < blockStart initialLength length (i + 1) :=
-    ⟨t, (Nat.lt_succ_self t).trans_le (blockStart_le hl (t + 1))⟩
-  refine ⟨Nat.find h, ?_, Nat.find_spec h⟩
-  cases he : Nat.find h with
-  | zero => exact ht
-  | succ i => exact le_of_not_gt (Nat.find_min h (by omega : i < Nat.find h))
+  obtain ⟨i, _, hi⟩ := (blockStart_strict (initialLength := initialLength) hl).tendsto_atTop
+    |>.exists_le_lt_succ (a := 0) (x := t) ht
+  exact ⟨i, hi⟩
 
 -- Each block ends in its starting residue state. Blocks with the same starting
 -- state therefore preserve the denominator recurrence when concatenated.
@@ -1464,9 +1389,7 @@ private theorem closure_quadratic_values_subset {n : ℕ} (hn : 0 < n) {α : ℝ
   have ht : StrictMono t := blockStart_strict hl
   obtain ⟨g, hg, hrec⟩ := exists_fractional_tails b hb
   let x := g 0
-  have hzero : Int.fract x = g 0 := by
-    dsimp only [x]
-    rw [Int.fract, Int.floor_eq_zero_iff.mpr ⟨(hg 0).1.le, (hg 0).2⟩, Int.cast_zero, sub_zero]
+  have hzero : Int.fract x = g 0 := Int.fract_eq_self.mpr ⟨(hg 0).1.le, (hg 0).2⟩
   have hx : Irrational x := (tails_determine_digits hzero hg hrec).1
   have hgrec (i : ℕ) : g i = digitStep (b i) (g (i + 1)) := by
     rw [digitStep, ← hrec, inv_inv]
