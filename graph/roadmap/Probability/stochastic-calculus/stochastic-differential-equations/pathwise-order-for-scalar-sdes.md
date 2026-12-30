@@ -8,6 +8,8 @@ $$
 
 and suppose $X^1_0\le X^2_0$ almost surely. Then $\mathbb P\bigl(X^1_t\le X^2_t\text{ for all }t\ge0\bigr)=1$.
 
+The filtration need not satisfy the usual conditions. Ikeda and Watanabe assume them, but the proof does not use them.
+
 ## Depends on
 
 - [Filtrations and stopping times](../../martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
@@ -30,6 +32,7 @@ and suppose $X^1_0\le X^2_0$ almost surely. Then $\mathbb P\bigl(X^1_t\le X^2_t\
 - [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
 - [Gronwall inequality in integral form](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
 - [A nonnegative function with integral zero vanishes almost everywhere](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md)
+- [Hölder's inequality for functions with values in $[0, \infty]$](../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md), with both exponents equal to 2.
 - [Countable conjunction commutes with almost everywhere](../../bayesian-statistics/dirichlet-process/ae-forall-mem-icc.md)
 - [Continuous maps into a Hausdorff space that agree on a dense set are equal](../../../Topology/general-topology/hausdorff-separation/continuous-maps-agree-on-dense.md)
 
