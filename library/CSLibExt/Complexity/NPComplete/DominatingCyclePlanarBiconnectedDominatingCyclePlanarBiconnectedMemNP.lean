@@ -12,13 +12,9 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.DominatingCyclePlanarBiconnectedDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.Karp.SubsetSumDigits
-import CSLibExt.Computability.Complexity.MapFirst
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import MathlibExt.Combinatorics.Graph.FiveColorDrawing
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 import Mathlib.Combinatorics.SimpleGraph.CycleGraph
@@ -60,10 +56,11 @@ A certificate consists of three parts.
   depths.
 * *The cycle.* Its vertices are listed in order.
 
-The certificate consists of numbers below `n`, and its size is polynomial in `n`. The number `n` is
-at most twice the number of edges, because every vertex of a 2-connected graph is an end of an edge;
-hence the certificate is polynomially bounded although `n` is written in binary. The conditions are
-quantified over the entries and positions of lists only, so they are checked in polynomial time.
+For a yes-instance, `complete` builds an accepted certificate with entries below `n` and encoded
+length polynomial in `n`. Every vertex of a 2-connected graph is an end of an edge, so `n` is at
+most twice the number of edges. Thus this witness has polynomial length in the input size even
+though `n` is written in binary. The checks quantify only over list entries and positions, so they
+run in polynomial time.
 
 Source: membership in NP is derived here for the problem defined in
 `CSLibExt.Complexity.NPComplete.DominatingCyclePlanarBiconnectedDefs` (see D. S. Johnson,
@@ -1187,164 +1184,13 @@ private lemma sequence_of_cycle [Fintype V] (c : G.Cycle) :
 
 end Graphs
 
-/-! ### Predicates checkable in polynomial time -/
-
-section Checks
-
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop
-
-variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
-
-/-- Some raw polynomial-time test decides the predicate `φ`. -/
-private def Checks (φ : γ → Prop) : Prop := ∃ t : γ → Bool, PolyRaw t ∧ ∀ g, t g = true ↔ φ g
-
-private lemma Checks.lt {f g : γ → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    Checks fun x => f x < g x :=
-  ⟨_, (hf.pair hg).comp PolyRaw.natLt, fun _ => decide_eq_true_iff⟩
-
-private lemma Checks.eq {f g : γ → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    Checks fun x => f x = g x :=
-  ⟨_, (hf.pair hg).comp PolyRaw.natEq, fun _ => decide_eq_true_iff⟩
-
-private lemma Checks.not {φ : γ → Prop} (h : Checks φ) : Checks fun x => ¬ φ x := by
-  obtain ⟨t, ht, e⟩ := h
-  exact ⟨_, ht.boolOp (fun a _ => !a) ht, fun x => by simp [← e x]⟩
-
-private lemma Checks.and {φ ψ : γ → Prop} (h : Checks φ) (h' : Checks ψ) :
-    Checks fun x => φ x ∧ ψ x := by
-  obtain ⟨t, ht, e⟩ := h
-  obtain ⟨s, hs, e'⟩ := h'
-  exact ⟨_, ht.boolOp Bool.and hs, fun x => by simp [← e x, ← e' x]⟩
-
-private lemma Checks.or {φ ψ : γ → Prop} (h : Checks φ) (h' : Checks ψ) :
-    Checks fun x => φ x ∨ ψ x := by
-  obtain ⟨t, ht, e⟩ := h
-  obtain ⟨s, hs, e'⟩ := h'
-  exact ⟨_, ht.boolOp Bool.or hs, fun x => by simp [← e x, ← e' x]⟩
-
-private lemma Checks.imp {φ ψ : γ → Prop} (h : Checks φ) (h' : Checks ψ) :
-    Checks fun x => φ x → ψ x := by
-  obtain ⟨t, ht, e⟩ := h.not.or h'
-  exact ⟨t, ht, fun x => (e x).trans imp_iff_not_or.symm⟩
-
-/-- A bounded universal quantifier over the entries of a list. -/
-private lemma Checks.all {l : γ → List α} {φ : γ → α → Prop} (hl : PolyRaw l)
-    (h : Checks fun q : γ × α => φ q.1 q.2) : Checks fun x => ∀ a ∈ l x, φ x a := by
-  obtain ⟨t, ⟨T, hT, eT⟩, e⟩ := h
-  obtain ⟨L, hL, eL⟩ := hl
-  refine ⟨fun x => (l x).all fun a => t (x, a), ⟨fun s =>
-    [allF (fun c b => (T (delimit c ++ b)).headD false) s (L s)], polyBit (polyAllF (polyHead
-      ((polyPack polyFirstFrame polyAfterFrame).comp hT)) polyId hL), fun x => ?_⟩,
-    fun x => ?_⟩
-  · have hP (a : α) : (T (delimit (bitEncode x) ++ bitEncode a)).headD false = t (x, a) := by
-      rw [← PolyRaw.encode_pair, eT, PolyRaw.encode_bool]
-      rfl
-    simp only [eL, PolyRaw.encode_list, allF, undelimitBlocks_flatten_delimit, List.all_map,
-      Function.comp_def, hP, PolyRaw.encode_bool]
-  · simp only [List.all_eq_true, e]
-
-/-- A bounded existential quantifier over the entries of a list. -/
-private lemma Checks.ex {l : γ → List α} {φ : γ → α → Prop} (hl : PolyRaw l)
-    (h : Checks fun q : γ × α => φ q.1 q.2) : Checks fun x => ∃ a ∈ l x, φ x a := by
-  obtain ⟨t, ht, e⟩ := (Checks.all (φ := fun x a => ¬ φ x a) hl h.not).not
-  exact ⟨t, ht, fun x => (e x).trans (by push Not; rfl)⟩
-
-/-- Reading a list at a binary index, with a default whose encoding is empty. -/
-private lemma polyRaw_getD {l : γ → List α} {i : γ → ℕ} (hl : PolyRaw l) (hi : PolyRaw i) (d : α)
-    (hd : bitEncode d = []) : PolyRaw fun x => (l x).getD (i x) d := by
-  obtain ⟨L, hL, eL⟩ := hl
-  obtain ⟨I, hI, eI⟩ := hi
-  refine ⟨fun s => frameAt (I s) (L s), polyFrameAt hI hL, fun x => ?_⟩
-  simp only [eL, eI, PolyRaw.encode_list, frameAt, undelimitBlocks_flatten_delimit,
-    PolyRaw.encode_nat, decode_encodeNat]
-  rw [← hd, List.getD_map]
-
-/-- A problem with polynomially bounded certificates that satisfy a checkable predicate is in NP. -/
-private lemma mem_NP_of_checks {φ : α → β → Prop} (hφ : Checks fun q : α × β => φ q.1 q.2)
-    (cα : PolyCanonical α) (dα : PolyDecodable α) (cβ : PolyCanonical β) (dβ : PolyDecodable β)
-    {L : DecisionProblem} (hL : ∀ x, L x = true ↔ ∃ a, bitDecode x = some a ∧ ∃ b, φ a b)
-    (p : Polynomial ℕ) (hp : ∀ a, (∃ b, φ a b) →
-      ∃ b, φ a b ∧ (bitEncode b).length ≤ p.eval (bitEncode a).length) :
-    L ∈ Cslib.Complexity.NP := by
-  obtain ⟨t, ht, e⟩ := hφ
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hv := (polyPack (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)).comp
-    (ht.decodeElim (polyCanonical_prod cα cβ) (polyDecodable_prod dα dβ) false)
-  obtain ⟨C, hC, eC⟩ := id cα
-  obtain ⟨c, hc⟩ := IsPolyTime.length_bound hC
-  refine ⟨p.comp c, fun q => (bitDecode (α := α × β) (delimit q.1 ++ q.2)).elim false t,
-    MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw hv ?_, fun x => ?_⟩
-  · rintro ⟨x, w⟩
-    simp only [Function.comp_apply, PolyRaw.encode_pair, firstFrame_delimit, afterFrame_delimit,
-      StreamScan.unframeBits_encode]
-  · have dec (w : List Bool) (a : α) (b : β) : bitDecode (delimit x ++ w) = some (a, b) ↔
-        bitDecode x = some a ∧ bitDecode w = some b := by
-      rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
-      simp only [Option.bind_some]
-      cases bitDecode (α := α) x <;> cases bitDecode (α := β) w <;> simp
-    refine (hL x).trans ⟨?_, ?_⟩
-    · rintro ⟨a, ha, hb⟩
-      obtain ⟨b, hb, hl⟩ := hp a hb
-      have hx : (bitEncode a).length ≤ c.eval x.length := eC x a ha ▸ hc x
-      refine ⟨bitEncode b, hl.trans ?_, ?_⟩
-      · rw [Polynomial.eval_comp]
-        exact MetaMathlibExt.TM2Composition.eval_mono p hx
-      have := (dec _ a b).mpr ⟨ha, bitDecode_bitEncode b⟩
-      simp only [this, Option.elim_some]
-      exact (e _).mpr hb
-    · rintro ⟨w, -, hw⟩
-      cases hd : bitDecode (α := α × β) (delimit x ++ w) with
-      | none => simp [hd] at hw
-      | some q =>
-        simp only [hd, Option.elim_some] at hw
-        exact ⟨q.1, ((dec w q.1 q.2).mp hd).1, q.2, (e q).mp hw⟩
-
-private lemma Checks.nodup {l : γ → List (ℕ × ℕ)} (hl : PolyRaw l) :
-    Checks fun x => (l x).Nodup := by
-  have h : PolyRaw fun l : List (ℕ × ℕ) => BanksWinner.nodupRaw false (bitEncode l) :=
-    ⟨fun s => [BanksWinner.nodupRaw false s],
-      polyBit (BanksWinner.polyNodupRaw false polyId), fun _ => rfl⟩
-  exact ⟨_, hl.comp h, fun x => by
-    rw [BanksWinner.nodupRaw_pair (bitDecode_bitEncode (l x)), decide_eq_true_iff]⟩
-
-private lemma Checks.comp {φ : β → Prop} {f : γ → β} (h : Checks φ) (hf : PolyRaw f) :
-    Checks fun x => φ (f x) := by
-  obtain ⟨t, ht, e⟩ := h
-  exact ⟨_, hf.comp ht, fun x => e (f x)⟩
-
-private lemma polyRaw_fst {f : γ → α × β} (h : PolyRaw f) : PolyRaw fun x => (f x).1 :=
-  h.comp PolyRaw.fst
-
-private lemma polyRaw_snd {f : γ → α × β} (h : PolyRaw f) : PolyRaw fun x => (f x).2 :=
-  h.comp PolyRaw.snd
-
-private lemma polyRaw_length {l : γ → List α} (h : PolyRaw l) : PolyRaw fun x => (l x).length :=
-  h.comp PolyRaw.length
-
-private lemma polyRaw_positions {l : γ → List α} (h : PolyRaw l) :
-    PolyRaw fun x => List.range (l x).length :=
-  h.comp PolyRaw.rangeLength
-
-private lemma polyRaw_succ {f : γ → ℕ} (h : PolyRaw f) : PolyRaw fun x => f x + 1 :=
-  h.comp PolyRaw.succ
-
-private lemma polyRaw_entry {l : γ → List ℕ} {i : γ → ℕ} (hl : PolyRaw l) (hi : PolyRaw i) :
-    PolyRaw fun x => (l x).getD (i x) 0 :=
-  polyRaw_getD hl hi 0 rfl
-
-private lemma polyRaw_row {l : γ → List (List ℕ)} {i : γ → ℕ} (hl : PolyRaw l) (hi : PolyRaw i) :
-    PolyRaw fun x => (l x).getD (i x) [] :=
-  polyRaw_getD hl hi [] rfl
-
-end Checks
-
 /-! ### Certificates -/
 
 section Certificates
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod size_le_self)
 
 /-- A certificate `(p, r, z, d)` lists the positions `p` and the ranks `r` of the vertices, the
 vertices `z` of a cycle in order and, for every deleted vertex, the depths of the others. -/
@@ -1388,79 +1234,16 @@ private def Accepts (i : DominatingSetInstance) (c : Certificate) : Prop :=
     Survives (List.range c.1.length) i.2.1 c.2.2.2 ∧
     Circles (List.range c.1.length) i.2.1 i.1 i.2.2 c.2.2.1
 
-/-- Splits a condition into raw polynomial-time maps, and those into projections. -/
-local macro "split_checks" : tactic => `(tactic| repeat' with_reducible first
-  | exact PolyRaw.id
-  | exact PolyRaw.const _
-  | refine polyRaw_fst ?_
-  | refine polyRaw_snd ?_
-  | refine polyRaw_entry ?_ ?_
-  | refine polyRaw_row ?_ ?_
-  | refine polyRaw_positions ?_
-  | refine polyRaw_length ?_
-  | refine polyRaw_succ ?_
-  | refine PolyRaw.pair ?_ ?_
-  | refine Checks.all ?_ ?_
-  | refine Checks.ex ?_ ?_
-  | refine Checks.and ?_ ?_
-  | refine Checks.or ?_ ?_
-  | refine Checks.not ?_
-  | refine Checks.imp ?_ ?_
-  | refine Checks.eq ?_ ?_
-  | refine Checks.lt ?_ ?_
-  | refine Checks.nodup ?_)
-
-private lemma checks_joins {γ : Type} [BitstringEncoding γ] {E : γ → List (ℕ × ℕ)} {u v : γ → ℕ}
-    (hE : PolyRaw E) (hu : PolyRaw u) (hv : PolyRaw v) :
-    Checks fun x => Joins (E x) (u x) (v x) := by
-  have h : Checks fun q : List (ℕ × ℕ) × ℕ × ℕ => Joins q.1 q.2.1 q.2.2 := by
-    unfold Joins
-    split_checks
-  exact h.comp (hE.pair (hu.pair hv))
-
-private lemma checks_simple : Checks fun q : ℕ × List (ℕ × ℕ) => Simple q.1 q.2 := by
-  unfold Simple
-  split_checks
-
-private lemma checks_draws : Checks fun q : List ℕ × List (ℕ × ℕ) × List ℕ × List ℕ =>
-    Draws q.1 q.2.1 q.2.2.1 q.2.2.2 := by
-  unfold Draws
-  repeat' first
-    | with_reducible refine checks_joins ?_ ?_ ?_
-    | split_checks
-
-private lemma checks_survives : Checks fun q : List ℕ × List (ℕ × ℕ) × List (List ℕ) =>
-    Survives q.1 q.2.1 q.2.2 := by
-  unfold Survives
-  repeat' first
-    | with_reducible refine checks_joins ?_ ?_ ?_
-    | split_checks
-
-private lemma checks_circles : Checks fun q : List ℕ × List (ℕ × ℕ) × (ℕ × ℕ) × List ℕ =>
-    Circles q.1 q.2.1 q.2.2.1.1 q.2.2.1.2 q.2.2.2 := by
-  unfold Circles
-  repeat' first
-    | with_reducible refine checks_joins ?_ ?_ ?_
-    | split_checks
-
-/-- Certificates are checked in polynomial time. -/
-private lemma checks_accepts :
-    Checks fun q : DominatingSetInstance × Certificate => Accepts q.1 q.2 := by
-  have i : PolyRaw fun q : DominatingSetInstance × Certificate => q.1 := PolyRaw.fst
-  have c : PolyRaw fun q : DominatingSetInstance × Certificate => q.2 := PolyRaw.snd
-  have n := polyRaw_fst i
-  have E := polyRaw_fst (polyRaw_snd i)
-  have K := polyRaw_snd (polyRaw_snd i)
-  have p := polyRaw_fst c
-  have N := polyRaw_positions p
-  have r := polyRaw_fst (polyRaw_snd c)
-  have z := polyRaw_fst (polyRaw_snd (polyRaw_snd c))
-  have d := polyRaw_snd (polyRaw_snd (polyRaw_snd c))
-  exact (checks_simple.comp (n.pair E)).and <| (Checks.lt (PolyRaw.const 0) K).and <|
-    (Checks.lt (PolyRaw.const 2) n).and <| (Checks.eq (polyRaw_length p) n).and <|
-    (checks_draws.comp (N.pair (E.pair (p.pair r)))).and <|
-    (checks_survives.comp (N.pair (E.pair d))).and <|
-    checks_circles.comp (N.pair (E.pair ((n.pair K).pair z)))
+open Classical in
+/-- Testing `Accepts` on a decoded instance and certificate is raw polynomial-time. -/
+private lemma poly_accepts :
+    PolyRaw fun q : DominatingSetInstance × Certificate => decide (Accepts q.1 q.2) := by
+  have imp (p q : Prop) [dp : Decidable p] [dq : Decidable q] [d : Decidable (p → q)] :
+      decide (p → q) = (!decide p || decide q) := by simp [imp_iff_not_or]
+  unfold Accepts Simple Draws Survives Circles Joins
+  simp only [List.decide_forall_mem, List.decide_exists_mem, Bool.decide_and, Bool.decide_or,
+    imp, decide_false, Bool.or_false, ← List.dedup_eq_self]
+  fun_prop
 
 variable {n K : ℕ} {E : List (ℕ × ℕ)}
 
@@ -1548,9 +1331,10 @@ private lemma getD_ofFn {α : Type} {m : ℕ} (f : Fin m → α) (i : Fin m) (e 
 /-- The encoding of a list of at most `n` numbers below `n`. -/
 private lemma length_ofFn_le {m : ℕ} (hm : m ≤ n) (f : Fin m → ℕ) (hf : ∀ i, f i < n) :
     (bitEncode (List.ofFn f)).length ≤ n * (2 * n + 1) := by
-  refine (MaximumLeafSpanningTree.length_encode_list_le (B := n) _ fun a ha => ?_).trans ?_
+  refine (length_bitEncode_list_le (m := n) fun a ha => ?_).trans ?_
   · obtain ⟨i, rfl⟩ := (List.mem_ofFn' _ _).mp ha
-    exact (Cslib.Complexity.Karp.EmitSS.encodeNat_length_le _).trans (hf i).le
+    rw [BinaryNatEncoding.length_bitEncode]
+    exact (size_le_self _).trans (hf i).le
   · rw [List.length_ofFn]
     exact Nat.mul_le_mul_right _ hm
 
@@ -1563,12 +1347,12 @@ private lemma length_certificate_le {m : ℕ} (hm : m ≤ n) (p r : Fin n → �
   have e₁ := length_ofFn_le le_rfl p hp
   have e₂ := length_ofFn_le le_rfl r hr
   have e₃ := length_ofFn_le hm z hz
-  have e₄ := MaximumLeafSpanningTree.length_encode_list_le (B := n * (2 * n + 1))
-    (List.ofFn fun w => List.ofFn (d w)) fun l hl => by
+  have e₄ := length_bitEncode_list_le (m := n * (2 * n + 1))
+    (l := List.ofFn fun w => List.ofFn (d w)) fun l hl => by
       obtain ⟨w, rfl⟩ := (List.mem_ofFn' _ _).mp hl
       exact length_ofFn_le le_rfl (d w) (hd w)
   rw [List.length_ofFn] at e₄
-  simp only [PolyRaw.encode_pair, List.length_append, length_delimit]
+  simp only [length_bitEncode_prod]
   rw [Nat.add_mul]
   omega
 
@@ -1654,7 +1438,7 @@ private lemma vertices_le (hw : WellFormed (n, E, K)) :
   have h₁ := (Finset.card_le_card cover).trans (List.toFinset_card_le _)
   have h₂ := PolyRaw.length_le_encode_list E
   simp only [Finset.card_range, List.length_append, List.length_map] at h₁
-  simp only [PolyRaw.encode_pair, List.length_append, length_delimit]
+  simp only [length_bitEncode_prod]
   omega
 
 /-- **DOMINATING CYCLE on planar 2-connected graphs belongs to NP.** A yes-instance has a
@@ -1662,33 +1446,31 @@ polynomially bounded certificate checkable in polynomial time. -/
 public theorem dominatingCyclePlanarBiconnected_mem_NP :
     dominatingCyclePlanarBiconnectedDec ∈ Cslib.Complexity.NP
     := by
+  classical
   let size : Polynomial ℕ := (Polynomial.X + 3) * (2 * (Polynomial.X * (2 * Polynomial.X + 1)) + 1)
   have dN := polyDecodable_nat
   have cN := polyCanonical_nat
   have dL := polyDecodable_list dN
   have cL := polyCanonical_list cN
-  refine mem_NP_of_checks checks_accepts
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ DominatingCycleFeasible i)
     (polyCanonical_prod cN (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cN cN)) cN))
     (polyDecodable_prod dN (polyDecodable_prod
       (polyDecodable_list (polyDecodable_prod dN dN)) dN))
     (polyCanonical_prod cL (polyCanonical_prod cL (polyCanonical_prod cL (polyCanonical_list cL))))
     (polyDecodable_prod dL (polyDecodable_prod dL
       (polyDecodable_prod dL (polyDecodable_list dL))))
-    (fun x => ?_)
-    (size.comp (2 * Polynomial.X)) ?_
+    (fun x => ?_) poly_accepts ?_ (size.comp (2 * Polynomial.X)) ?_
   · unfold dominatingCyclePlanarBiconnectedDec
-    cases hx : MetaMathlibExt.BitstringEncoding.bitDecode (α := DominatingSetInstance) x with
-    | none => simp
-    | some i =>
-      obtain ⟨n, E, K⟩ := i
-      simp only [decide_eq_true_iff, Option.some.injEq, exists_eq_left']
-      exact ⟨fun h => (complete h.1 h.2).imp fun _ => And.left, fun ⟨_, h⟩ => sound h⟩
-  · rintro ⟨n, E, K⟩ ⟨c, hc⟩
-    obtain ⟨hw, hf⟩ := sound hc
+    cases bitDecode (α := DominatingSetInstance) x <;> simp
+  · rintro ⟨n, E, K⟩ c hc
+    exact sound (of_decide_eq_true hc)
+  · rintro ⟨n, E, K⟩ ⟨hw, hf⟩
     obtain ⟨c, hc, hl⟩ := complete hw hf
-    refine ⟨c, hc, hl.trans ?_⟩
-    have h := MetaMathlibExt.TM2Composition.eval_mono size (vertices_le hw)
-    simpa [size, Polynomial.eval_comp] using h
+    refine ⟨c, decide_eq_true hc, hl.trans ?_⟩
+    have hn := vertices_le hw
+    simp only [size, Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_mul,
+      Polynomial.eval_ofNat, Polynomial.eval_one, Polynomial.eval_X]
+    gcongr
 
 end Certificates
 
