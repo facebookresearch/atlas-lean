@@ -81,7 +81,7 @@ theorem Reads.snd {f : α → β × γ} (h : Reads f) : Reads fun a => (f a).2 :
   obtain ⟨r, hr, er⟩ := h
   exact ⟨_, hr.comp polyAfterFrame, fun hx => (decode_pair_fields (er hx)).2⟩
 
-private theorem Reads.inContext {f : α → β} (hf : Reads f) (γ : Type) [BitstringEncoding γ] :
+public theorem Reads.inContext {f : α → β} (hf : Reads f) (γ : Type) [BitstringEncoding γ] :
     Reads fun z : α × γ => f z.1 := by
   obtain ⟨_, h, e⟩ := hf
   exact ⟨_, polyFirstFrame.comp h, fun hx => e (decode_pair_fields hx).1⟩
@@ -302,22 +302,22 @@ end
 /-! ### The sparse certificate and the checks it must pass -/
 
 private abbrev Inst := DirectedTwoCommodityIntegralFlowInstance
-private abbrev Record := ℕ × ℕ × ℕ
-private abbrev Entry := (ℕ × ℕ) × (ℕ × ℕ)
-private abbrev Cert := List Entry
+public abbrev Record := ℕ × ℕ × ℕ
+public abbrev Entry := (ℕ × ℕ) × (ℕ × ℕ)
+public abbrev Cert := List Entry
 
-private def key (a : Record) := (a.1, a.2.1)
+public def key (a : Record) := (a.1, a.2.1)
 
 private def link (a : Record) (e : Entry) : Prop :=
   key a = e.1 ∧ e.2.1 + e.2.2 ≤ a.2.2
 
-private def incoming (C : Cert) (w : Entry → ℕ) (v : ℕ) := total C (fun e => e.1.2 = v) w
-private def outgoing (C : Cert) (w : Entry → ℕ) (v : ℕ) := total C (fun e => e.1.1 = v) w
+public def incoming (C : Cert) (w : Entry → ℕ) (v : ℕ) := total C (fun e => e.1.2 = v) w
+public def outgoing (C : Cert) (w : Entry → ℕ) (v : ℕ) := total C (fun e => e.1.1 = v) w
 
-private def balanced (C : Cert) (w : Entry → ℕ) (t : Record) (v : ℕ) : Prop :=
+public def balanced (C : Cert) (w : Entry → ℕ) (t : Record) (v : ℕ) : Prop :=
   v ≠ t.1 → v ≠ t.2.1 → incoming C w v = outgoing C w v
 
-private def passes (C : Cert) (w : Entry → ℕ) (t : Record) : Prop :=
+public def passes (C : Cert) (w : Entry → ℕ) (t : Record) : Prop :=
   (∀ e ∈ C, balanced C w t e.1.1 ∧ balanced C w t e.1.2) ∧
     t.2.2 + outgoing C w t.2.1 ≤ incoming C w t.2.1
 
@@ -325,7 +325,7 @@ private def check (i : Inst) (C : Cert) : Prop :=
   WellFormed i ∧ List.Forall₂ link i.2.1 C ∧
     passes C (fun e => e.2.1) i.2.2.1 ∧ passes C (fun e => e.2.2) i.2.2.2
 
-private theorem countKey (k : ℕ × ℕ) (l : List Record) :
+public theorem countKey (k : ℕ × ℕ) (l : List Record) :
     total l (fun a => key a = k) (fun _ => 1) = (l.map key).count k := by
   induction l with
   | nil => rfl
@@ -337,7 +337,7 @@ section
 
 variable {α : Type} [BitstringEncoding α]
 
-private theorem Reads.pairEq {f g : α → ℕ × ℕ} (hf : Reads f) (hg : Reads g) :
+public theorem Reads.pairEq {f g : α → ℕ × ℕ} (hf : Reads f) (hg : Reads g) :
     Checks fun a => f a = g a := by
   simpa only [Prod.ext_iff] using (hf.fst.eq hg.fst).and (hf.snd.eq hg.snd)
 
@@ -369,11 +369,11 @@ private theorem checkWF {f : α → Inst} (hi : Reads f) : Checks fun a => WellF
     (nd.and ends).and (caps.and ((terminal hi.snd.snd.fst).and (terminal hi.snd.snd.snd)))
 
 -- A flow field of an entry can be read without increasing its length.
-private def Field (W : Entry → ℕ) : Prop :=
+public def Field (W : Entry → ℕ) : Prop :=
   ∃ w : Bits → Bits, IsPolyTime w ∧ (∀ b, (w b).length ≤ b.length + 1) ∧
     ∀ {b v}, bitDecode b = some v → bitDecode (w b) = some (W v)
 
-private theorem checkPasses {C : α → Cert} {t : α → Record} {W : Entry → ℕ}
+public theorem checkPasses {C : α → Cert} {t : α → Record} {W : Entry → ℕ}
     (hc : Reads C) (ht : Reads t) (hw : Field W) : Checks fun a => passes (C a) W (t a) := by
   obtain ⟨w, h, l, e⟩ := hw
   have sums {β : Type} [BitstringEncoding β] {D : β → Cert} {v : β → ℕ}
@@ -418,10 +418,10 @@ private theorem checkPoly : Checks fun z : Inst × Cert => check z.1 z.2 := by
 
 /-! ### Relating the sparse totals to flows on all pairs -/
 
-private def amount {n : ℕ} (C : Cert) (w : Entry → ℕ) (u v : Fin n) :=
+public def amount {n : ℕ} (C : Cert) (w : Entry → ℕ) (u v : Fin n) :=
   total C (fun e => e.1 = (u.val, v.val)) w
 
-private theorem amount_mem {n : ℕ} {C : Cert} (hd : (C.map Prod.fst).Nodup)
+public theorem amount_mem {n : ℕ} {C : Cert} (hd : (C.map Prod.fst).Nodup)
     (w : Entry → ℕ) {u v : Fin n} {e : Entry} (he : e ∈ C) (hk : e.1 = (u.val, v.val)) :
     amount C w u v = w e := by
   have aux (D : Cert) : (D.map fun d => if d.1 = e.1 then w e else 0).sum =
@@ -439,7 +439,7 @@ private theorem amount_mem {n : ℕ} {C : Cert} (hd : (C.map Prod.fst).Nodup)
       rw [List.inj_on_of_nodup_map hd h he eq]
     · rfl), aux, List.count_eq_one_of_mem hd (List.mem_map_of_mem he), one_mul]
 
-private theorem amount_absent {n : ℕ} {C : Cert} (w : Entry → ℕ) {u v : Fin n}
+public theorem amount_absent {n : ℕ} {C : Cert} (w : Entry → ℕ) {u v : Fin n}
     (ha : (u.val, v.val) ∉ C.map Prod.fst) : amount C w u v = 0 := by
   unfold amount total
   refine List.sum_eq_zero_iff.mpr ?_
@@ -480,7 +480,7 @@ private theorem linked {l : List Record} {C : Cert} (h : List.Forall₂ link l C
     · obtain ⟨d, hd, he⟩ := ih.2 b hb
       exact ⟨d, List.mem_cons_of_mem _ hd, he⟩
 
-private def valid (n : ℕ) (C : Cert) : Prop := ∀ e ∈ C, e.1.1 < n ∧ e.1.2 < n
+public def valid (n : ℕ) (C : Cert) : Prop := ∀ e ∈ C, e.1.1 < n ∧ e.1.2 < n
 
 private theorem valid_of_link {i : Inst} {C : Cert} (hi : WellFormed i)
     (hl : List.Forall₂ link i.2.1 C) : valid i.1 C := by
@@ -506,7 +506,7 @@ private theorem joint {i : Inst} {C : Cert} (hi : WellFormed i)
   · rw [amount_absent _ ha, amount_absent _ ha]
     exact Nat.zero_le _
 
-private theorem totals {n : ℕ} {C : Cert} (hc : valid n C) (w : Entry → ℕ) (v : Fin n) :
+public theorem totals {n : ℕ} {C : Cert} (hc : valid n C) (w : Entry → ℕ) (v : Fin n) :
     (∑ u, amount C w u v) = incoming C w v ∧ (∑ u, amount C w v u) = outgoing C w v := by
   induction C with
   | nil => simp [amount, incoming, outgoing, total]
@@ -525,7 +525,7 @@ private theorem totals {n : ℕ} {C : Cert} (hc : valid n C) (w : Entry → ℕ)
     · simp only [h₂, ite_and, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
 
 -- A vertex outside the endpoint list has zero flow in both directions.
-private theorem balanced_all {n : ℕ} {C : Cert} {t : Record} {w : Entry → ℕ}
+public theorem balanced_all {n : ℕ} {C : Cert} {t : Record} {w : Entry → ℕ}
     (hc : valid n C) : (∀ e ∈ C, balanced C w t e.1.1 ∧ balanced C w t e.1.2) ↔
       ∀ v : Fin n, balanced C w t v.val := by
   constructor
