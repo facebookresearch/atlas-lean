@@ -36,6 +36,7 @@ import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.LinearAlgebra.Quotient.Pi
 import Mathlib.LinearAlgebra.Determinant
 import Mathlib.LinearAlgebra.FreeModule.Finite.Quotient
+import Mathlib.RingTheory.OrderOfVanishing.Basic
 
 @[expose] public section
 
@@ -50,51 +51,6 @@ section LengthPID
 
 variable {𝒪 : Type*} [CommRing 𝒪] [IsDomain 𝒪]
 
-private theorem length_quotient_span_mul (a b : 𝒪) (hb : b ≠ 0) :
-    Module.length 𝒪 (𝒪 ⧸ Ideal.span {a * b}) =
-      Module.length 𝒪 (𝒪 ⧸ Ideal.span {a}) + Module.length 𝒪 (𝒪 ⧸ Ideal.span {b}) := by
-  let f : (𝒪 ⧸ Ideal.span {a}) →ₗ[𝒪] (𝒪 ⧸ Ideal.span {a * b}) :=
-    Submodule.mapQ (Ideal.span {a}) (Ideal.span {a * b}) (LinearMap.lsmul 𝒪 𝒪 b) (by
-      intro x hx
-      obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.mp hx
-      change b • (c * a) ∈ Ideal.span {a * b}
-      exact Ideal.mem_span_singleton'.mpr ⟨c, by rw [smul_eq_mul]; ring⟩)
-  let g : (𝒪 ⧸ Ideal.span {a * b}) →ₗ[𝒪] (𝒪 ⧸ Ideal.span {b}) :=
-    Submodule.mapQ (Ideal.span {a * b}) (Ideal.span {b}) LinearMap.id (by
-      intro x hx
-      obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.mp hx
-      exact Ideal.mem_span_singleton'.mpr ⟨c * a, by simp [mul_assoc]⟩)
-  have hfx : ∀ x : 𝒪, f (Submodule.Quotient.mk x) = Submodule.Quotient.mk (b * x) := fun x => rfl
-  have hgx : ∀ x : 𝒪, g (Submodule.Quotient.mk x) = Submodule.Quotient.mk x := fun x => rfl
-  have hf : Function.Injective f := by
-    rw [injective_iff_map_eq_zero]
-    intro x hx
-    obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    rw [hfx, Submodule.Quotient.mk_eq_zero] at hx
-    obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp hx
-    have : x = c * a := by
-      have h1 : b * x = b * (c * a) := by rw [← hc]; ring
-      exact mul_left_cancel₀ hb h1
-    exact (Submodule.Quotient.mk_eq_zero _).mpr (Ideal.mem_span_singleton'.mpr ⟨c, this.symm⟩)
-  have hg : Function.Surjective g := by
-    intro y
-    obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ y
-    exact ⟨Submodule.Quotient.mk y, hgx y⟩
-  have hfg : Function.Exact f g := by
-    intro y
-    obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ y
-    constructor
-    · intro hy
-      rw [hgx, Submodule.Quotient.mk_eq_zero] at hy
-      obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.mp hy
-      exact ⟨Submodule.Quotient.mk c, by rw [hfx]; exact congrArg _ (mul_comm b c)⟩
-    · rintro ⟨x, hx⟩
-      obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-      rw [hfx] at hx
-      rw [← hx, hgx, Submodule.Quotient.mk_eq_zero]
-      exact Ideal.mem_span_singleton'.mpr ⟨x, by rw [mul_comm]⟩
-  rw [Module.length_eq_add_of_exact f g hf hg hfg]
-
 private theorem length_quotient_span_prod {ι : Type*} (s : Finset ι) (a : ι → 𝒪)
     (ha : ∀ i ∈ s, a i ≠ 0) :
     Module.length 𝒪 (𝒪 ⧸ Ideal.span {∏ i ∈ s, a i}) =
@@ -107,10 +63,10 @@ private theorem length_quotient_span_prod {ι : Type*} (s : Finset ι) (a : ι �
     rw [Submodule.Quotient.subsingleton_iff, Finset.prod_empty]
     exact Ideal.span_singleton_one
   | insert j s hj ih =>
-    have e := Submodule.quotEquivOfEq (Ideal.span {∏ i ∈ insert j s, a i})
-      (Ideal.span {(∏ i ∈ s, a i) * a j}) (by rw [Finset.prod_insert hj, mul_comm])
-    rw [e.length_eq, Finset.sum_insert hj,
-      length_quotient_span_mul _ _ (ha j (Finset.mem_insert_self j s)), add_comm,
+    have hm := Ring.ord_mul' 𝒪 (b := ∏ i ∈ s, a i)
+      (mem_nonZeroDivisors_of_ne_zero (ha j (Finset.mem_insert_self j s)))
+    unfold Ring.ord at hm
+    rw [Finset.prod_insert hj, Finset.sum_insert hj, hm,
       ih (fun i hi => ha i (Finset.mem_insert_of_mem hi))]
 
 end LengthPID
