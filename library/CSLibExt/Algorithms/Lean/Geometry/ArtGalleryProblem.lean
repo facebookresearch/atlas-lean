@@ -52,8 +52,8 @@ is not used here: a yes-instance asks for some polygon region of its corners wit
 together with the region it encloses (§1.1, p. 4).
 
 The decoder of rational coordinates accepts only fractions in lowest terms with a positive
-denominator, so a bitstring that writes a coordinate in any other way, such as `2/4`, decodes to
-no instance and is rejected.
+denominator, so a bitstring that writes a coordinate with a non-reduced numerator/denominator pair
+or a zero denominator, such as `2/4`, decodes to no instance and is rejected.
 
 ## References
 
