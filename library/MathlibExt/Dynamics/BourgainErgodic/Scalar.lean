@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Dynamics.BourgainErgodic.Weights
-import MathlibExt.Dynamics.BourgainErgodic.Grid
 
 /-! # Signed differences of scalar averages -/
 
@@ -26,6 +25,19 @@ def signed (a : Poly) (m : ℕ) (I : Finset (ℕ × ℕ)) (σ : ℕ × ℕ → �
 
 private def distZero (x : ZMod L) := min x.val (-x).val
 
+/-- For nonzero `L`, the distance `distZero x` from a residue `x` to zero is the absolute value
+of its representative of least absolute value. -/
+private theorem dist_eq (x : ZMod L) : distZero x = x.valMinAbs.natAbs := by
+  rw [ZMod.valMinAbs_natAbs_eq_min, distZero, ZMod.neg_val]
+  split <;> simp [*]
+
+/-- For nonzero `L` and an operator `S` on signals over the residues modulo `L`, `Strong p C S`
+holds exactly when every signal `f` has `∑ x, ‖S f x‖ ^ p ≤ C * ∑ x, ‖f x‖ ^ p`. -/
+private theorem strong_iff {p C : ℝ} {S : Signal L → Signal L} :
+    Strong p C S ↔ ∀ f, ∑ x, ‖S f x‖ ^ p ≤ C * ∑ x, ‖f x‖ ^ p := by
+  simp only [Strong, moment, expect_eq_sum_div_card, card_univ, ZMod.card, ← mul_div_assoc,
+    div_le_div_iff_of_pos_right (by exact_mod_cast NeZero.pos L : 0 < (L : ℝ))]
+
 private def kernelOn (w : Kernel) (x : ZMod L) : ℝ :=
   w.sum fun i c => if (i : ZMod L) = x then c else 0
 
@@ -35,30 +47,29 @@ private def Smooth (C : ℝ) (w : ZMod L → ℝ) : Prop :=
 private def cell (L : ℕ) [NeZero L] (a n : ℕ) :=
   univ.filter fun z : ZMod L => a ≤ z.val ∧ z.val < a + n
 
+/-- For nonzero `L` with `a + n ≤ L`, the least nonnegative representatives of the residues in
+`cell L a n` are exactly the integers in `[a, a + n)`. -/
+private theorem cell_image {a n : ℕ} (h : a + n ≤ L) :
+    (cell L a n).image ZMod.val = Ico a (a + n) := by
+  ext i
+  simp only [cell, mem_image, mem_filter, mem_univ, true_and, mem_Ico]
+  refine ⟨by rintro ⟨z, hz, rfl⟩; exact hz, fun hi => ⟨i, ?_⟩⟩
+  simpa only [ZMod.val_natCast_of_lt (hi.2.trans_le h), and_true] using hi
+
 private theorem cell_card {a n : ℕ} (h : a + n ≤ L) : (cell L a n).card = n := by
-  have he : (cell L a n).card = (Ico a (a + n)).card := by
-    refine card_bij (fun z _ => z.val) (fun z hz => mem_Ico.mpr (mem_filter.mp hz).2)
-      (fun _ _ _ _ hxy => ZMod.val_injective L hxy) ?_
-    intro i hi
-    have hi' := (mem_Ico.mp hi).2.trans_le h
-    refine ⟨i, ?_, ZMod.val_natCast_of_lt hi'⟩
-    exact mem_filter.mpr ⟨mem_univ _, by rw [ZMod.val_natCast_of_lt hi']; exact mem_Ico.mp hi⟩
-  rw [he, Nat.card_Ico]; omega
+  rw [← card_image_of_injective _ (ZMod.val_injective L), cell_image h, Nat.card_Ico]
+  omega
 
 private def near (b : ZMod L) (n : ℕ) := univ.filter fun x => distZero (b - x) ≤ 2 * n
 
 private theorem near_card (b : ZMod L) {n : ℕ} (hn : 0 < n) : (near b n).card ≤ 6 * n := by
-  let R := range (2 * n + 1)
-  have hs : near b n ⊆ R.image (fun i : ℕ => b - (i : ZMod L)) ∪
-      R.image (fun i : ℕ => b + (i : ZMod L)) := by
+  have hs : near b n ⊆ (Icc (-(2 * n : ℤ)) (2 * n)).image fun i : ℤ => b - (i : ZMod L) := by
     intro x hx
-    obtain h | h := min_le_iff.mp (mem_filter.mp hx).2
-    · exact mem_union_left _ (mem_image.mpr ⟨(b - x).val, mem_range.mpr (by omega), by simp⟩)
-    · exact mem_union_right _ (mem_image.mpr ⟨(-(b - x)).val, mem_range.mpr (by omega),
-        by rw [ZMod.natCast_zmod_val]; abel⟩)
-  apply (card_le_card hs).trans
-  apply ((card_union_le _ _).trans (Nat.add_le_add card_image_le card_image_le)).trans
-  rw [show R.card = 2 * n + 1 from card_range _]
+    have h := (mem_filter.mp hx).2
+    rw [dist_eq] at h
+    exact mem_image.mpr ⟨(b - x).valMinAbs, mem_Icc.mpr (by omega), by simp⟩
+  apply ((card_le_card hs).trans card_image_le).trans
+  rw [Int.card_Icc]
   omega
 
 private def piece (w : Kernel) (s : Finset (ZMod L)) (f : Signal L) (x : ZMod L) : ℂ :=
@@ -239,11 +250,7 @@ private theorem weak_one {C : ℝ} (hC : 0 < C) {w : Kernel}
     let G := applyKernel w g
     let D := piece w univ (f - g)
     have hsum : ∑ x, ‖G x‖ ^ 2 ≤ C * ∑ x, ‖g x‖ ^ 2 := by
-      have h := h₂ g
-      simp only [moment, Real.rpow_two, expect_eq_sum_div_card, card_univ, ZMod.card,
-        ← mul_div_assoc, div_le_div_iff_of_pos_right (by exact_mod_cast NeZero.pos L :
-          0 < (L : ℝ))] at h
-      exact h
+      simpa only [Real.rpow_two] using strong_iff.mp h₂ g
     have hg' : (4 / level) * ∑ x, ‖G x‖ ^ 2 ≤ 12 * C * F := by
       have hh : (∑ x, ‖g x‖ ^ 2) ≤ 3 * level * F := by
         refine le_trans ?_ (mul_le_mul_of_nonneg_left hg₁ (by positivity : 0 ≤ 3 * level))
@@ -297,16 +304,35 @@ theorem height_growth (a : Poly) (m : ℕ) {i j : ℕ} (hij : i ≤ j) :
   exact mul_le_mul_of_nonneg_left
     (pow_le_pow_left₀ (by positivity) (scale_growth m hij) _) (by positivity)
 
-private theorem geometric_bound (m : ℕ) {C : ℝ} (hC : 0 ≤ C) (s : Finset ℕ)
-    (f : ℕ → ℝ) (k : ℕ → ℕ) (hk : Set.InjOn k ↑s)
-    (hf : ∀ i ∈ s, f i ≤ C * (ratio m)⁻¹ ^ k i) :
+/-- Let `C ≥ 0` and let `s` be a finite set of indices. If either `f i ≤ C * (ratio m)⁻¹ ^ (i - j)`
+for all `j ≤ i` in `s`, or `f i ≤ C * (ratio m)⁻¹ ^ (j - i)` for all `i ≤ j` in `s`, then the sum of
+`f` over `s` is at most the full geometric series `C * (1 - (ratio m)⁻¹)⁻¹`. -/
+private theorem geometric_bound (m : ℕ) {C : ℝ} (hC : 0 ≤ C) (s : Finset ℕ) (f : ℕ → ℝ)
+    (hf : (∀ j ∈ s, ∀ i ∈ s, j ≤ i → f i ≤ C * (ratio m)⁻¹ ^ (i - j)) ∨
+      ∀ j ∈ s, ∀ i ∈ s, i ≤ j → f i ≤ C * (ratio m)⁻¹ ^ (j - i)) :
     ∑ i ∈ s, f i ≤ C * (1 - (ratio m)⁻¹)⁻¹ := by
-  have hr := zero_lt_one.trans (ratio_gt m)
-  have hh := hasSum_geometric_of_lt_one (inv_nonneg.mpr hr.le) (inv_lt_one_of_one_lt₀ (ratio_gt m))
-  apply (sum_le_sum hf).trans
-  rw [← mul_sum, ← sum_image hk]
-  apply mul_le_mul_of_nonneg_left _ hC
-  exact (hh.summable.sum_le_tsum _ (fun _ _ => by positivity)).trans_eq hh.tsum_eq
+  have hr := inv_pos.mpr (zero_lt_one.trans (ratio_gt m))
+  have hh := hasSum_geometric_of_lt_one hr.le (inv_lt_one_of_one_lt₀ (ratio_gt m))
+  have hsum (k : ℕ → ℕ) (hk : Set.InjOn k ↑s) (hf : ∀ i ∈ s, f i ≤ C * (ratio m)⁻¹ ^ k i) :
+      ∑ i ∈ s, f i ≤ C * (1 - (ratio m)⁻¹)⁻¹ := by
+    apply (sum_le_sum hf).trans
+    rw [← mul_sum, ← sum_image hk, ← hh.tsum_eq]
+    exact mul_le_mul_of_nonneg_left (hh.summable.sum_le_tsum _ fun _ _ => by positivity) hC
+  rcases s.eq_empty_or_nonempty with rfl | hs
+  · exact hsum id (by simp) (by simp)
+  rcases hf with hf | hf
+  · refine hsum (· - s.min' hs) (fun i hi k hk he => ?_)
+      fun i hi => hf _ (s.min'_mem hs) i hi (s.min'_le i hi)
+    have := s.min'_le i hi
+    have := s.min'_le k hk
+    dsimp at he
+    omega
+  · refine hsum (s.max' hs - ·) (fun i hi k hk he => ?_)
+      fun i hi => hf _ (s.max'_mem hs) i hi (s.le_max' i hi)
+    have := s.le_max' i hi
+    have := s.le_max' k hk
+    dsimp at he
+    omega
 
 private theorem initial_error (a : Poly) (m i : ℕ) (x : ℝ) :
     ‖symbol (weight a (scale m i) 1) x - 1‖ ≤ 2 * Real.pi * a.height (scale m i) * gap x := by
@@ -346,26 +372,13 @@ private theorem symbol_sum (a : Poly) (m : ℕ) :
   have hH (i : ℕ) : 0 ≤ H i := Nat.cast_nonneg _
   have hg : 0 ≤ gap x := abs_nonneg _
   let p (i : ℕ) := H i * gap x ≤ 1
-  let S := s.filter p
-  let T := s.filter fun i => ¬p i
   rw [← sum_filter_add_sum_filter_not s p]
   apply add_le_add
-  · rcases S.eq_empty_or_nonempty with he | hs
-    · unfold S at he
-      rw [he, sum_empty]; positivity
-    let j := S.max' hs
-    have hj : H j * gap x ≤ 1 := (mem_filter.mp (S.max'_mem hs)).2
-    have hle (i : ℕ) (hi : i ∈ S) : i ≤ j := le_max' _ _ hi
-    apply geometric_bound m (by positivity) _ _ (fun i => j - i)
-    · intro i hi k hk he
-      have := hle i hi
-      have := hle k hk
-      dsimp at he
-      omega
-    intro i hi
+  · apply geometric_bound m (by positivity) _ _ (.inr fun j hj i hi hij => ?_)
+    replace hj : H j * gap x ≤ 1 := (mem_filter.mp hj).2
     rw [ite_eq_left (show H i * gap x ≤ 1 from (mem_filter.mp hi).2)]
     refine (initial_error a m i x).trans ?_
-    have h := mul_le_mul_of_nonneg_right (height_growth a m (hle i hi)) hg
+    have h := mul_le_mul_of_nonneg_right (height_growth a m hij) hg
     rw [mul_pow, mul_assoc _ (H j) (gap x)] at h
     have hv : (r ^ (j - i)) ^ a.P.natDegree ≤ r ^ (j - i) :=
       pow_le_of_le_one (by positivity) (pow_le_one₀ hr.le hr'.le) a.deg.ne'
@@ -373,19 +386,8 @@ private theorem symbol_sum (a : Poly) (m : ℕ) :
     rw [mul_assoc (2 * Real.pi), mul_assoc (2 * Real.pi)]
     exact mul_le_mul_of_nonneg_left (hh.trans (mul_le_mul_of_nonneg_left hv (by positivity)))
       (by positivity)
-  · rcases T.eq_empty_or_nonempty with he | ht
-    · unfold T at he
-      rw [he, sum_empty]; positivity
-    let j := T.min' ht
-    have hj : 1 ≤ H j * gap x := le_of_not_ge (mem_filter.mp (T.min'_mem ht)).2
-    have hle (i : ℕ) (hi : i ∈ T) : j ≤ i := min'_le _ _ hi
-    apply geometric_bound m (by positivity) _ _ (fun i => i - j)
-    · intro i hi k hk he
-      have := hle i hi
-      have := hle k hk
-      dsimp at he
-      omega
-    intro i hi
+  · apply geometric_bound m (by positivity) _ _ (.inl fun j hj i hi hij => ?_)
+    replace hj : 1 ≤ H j * gap x := le_of_not_ge (mem_filter.mp hj).2
     rw [ite_eq_right (show ¬H i * gap x ≤ 1 from (mem_filter.mp hi).2), sub_zero]
     let z := (H i * gap x) ^ (a.P.natDegree : ℝ)⁻¹
     have hd : 0 ≤ H i * gap x := mul_nonneg (hH _) hg
@@ -394,7 +396,7 @@ private theorem symbol_sum (a : Poly) (m : ℕ) :
       rw [← pow_le_pow_iff_left₀ zero_le_one (by positivity) a.deg.ne', one_pow, mul_pow]
       unfold z
       rw [Real.rpow_inv_natCast_pow hd a.deg.ne', ← mul_assoc]
-      exact hj.trans (mul_le_mul_of_nonneg_right (height_growth a m (hle i hi)) hg)
+      exact hj.trans (mul_le_mul_of_nonneg_right (height_growth a m hij) hg)
     have hv := hdec (scale m i) 1 (scale_pos m i) one_pos x
     rw [Nat.cast_one, div_one] at hv
     apply (le_mul_of_one_le_right (norm_nonneg _) hh).trans
@@ -457,18 +459,8 @@ theorem symbol_variation (a : Poly) (m : ℕ) :
         ← sum_image (Admissible.endpoints h).1, ← sum_image (Admissible.endpoints h).2]
       exact add_le_add (add_le_add (hc x _) (hc x _)) (by exact_mod_cast hcard)
 
-private theorem dist_eq (x : ZMod L) : gap (freq x) = (distZero x : ℝ) / L := by
-  by_cases h : x = 0
-  · simp [h, gap, freq, distZero]
-  have : NeZero x := ⟨h⟩
-  rw [gap, freq, abs_sub_round_div_natCast_eq, Nat.mod_eq_of_lt (ZMod.val_lt _),
-    distZero, ZMod.val_neg_of_ne_zero x]
-
 private theorem dist_add (x y : ZMod L) : distZero (x + y) ≤ distZero x + distZero y := by
-  have h := (freq_add x y).trans_le (gap_add _ _)
-  rw [dist_eq, dist_eq, dist_eq, ← add_div,
-    div_le_div_iff_of_pos_right (by exact_mod_cast NeZero.pos L : (0 : ℝ) < L)] at h
-  exact_mod_cast h
+  simpa only [dist_eq] using (ZMod.natAbs_valMinAbs_add_le x y).trans (Int.natAbs_add_le _ _)
 
 private theorem kernel_weight (a : Poly) {n : ℕ} (hL : a.height n ≤ L) (x : ZMod L) :
     kernelOn (weight a n 1) x = weight a n 1 x.val := by
@@ -491,13 +483,10 @@ private theorem monotone_shift (w : ℕ → ℝ) (hw : Antitone w) (hw₀ : ∀ 
     (Equiv.subRight h).sum_comp (fun y => w y.val)
   have he : (∑ x : ZMod L, if x.val < h.val then w x.val else 0) =
       ∑ j ∈ range h.val, w j := by
-    rw [← sum_filter]
-    refine sum_bij (fun x _ => x.val) (fun x hx => mem_range.mpr (mem_filter.mp hx).2)
-      (fun _ _ _ _ hxy => ZMod.val_injective L hxy) ?_ (fun _ _ => rfl)
-    intro i hi
-    have hi' := mem_range.mp hi
-    refine ⟨i, ?_, ZMod.val_natCast_of_lt (hi'.trans (ZMod.val_lt h))⟩
-    simpa [ZMod.val_natCast_of_lt (hi'.trans (ZMod.val_lt h))] using hi'
+    rw [← sum_filter, range_eq_Ico, ← zero_add h.val,
+      ← cell_image (L := L) (by simpa using (ZMod.val_lt h).le),
+      sum_image (ZMod.val_injective L).injOn]
+    simp [cell]
   calc
     _ ≤ ∑ x : ZMod L, (w (x - h).val - w x.val + 2 * if x.val < h.val then w x.val else 0) := by
       refine sum_le_sum fun x _ => ?_
@@ -542,25 +531,10 @@ private theorem total_shift (a : Poly) (m : ℕ) (h : ZMod L) (s : Finset ℕ)
     ∑ i ∈ s, ∑ x ∈ univ.filter (fun x => 2 * distZero h < distZero x),
       |kernelOn (weight a (scale m i) 1) (x - h) - kernelOn (weight a (scale m i) 1) x| ≤
       4 * (1 - (ratio m)⁻¹)⁻¹ := by
-  have hr : 0 < (ratio m)⁻¹ := inv_pos.mpr (zero_lt_one.trans (ratio_gt m))
   apply (sum_le_sum (fun i hi => one_shift a (scale m i) (by have := hL i hi; omega) h)).trans
   rw [← sum_filter]
-  let S := s.filter fun i => distZero h < a.height (scale m i)
-  rcases S.eq_empty_or_nonempty with he | hs
-  · unfold S at he
-    rw [he, sum_empty]
-    have := sub_pos.mpr (inv_lt_one_of_one_lt₀ (ratio_gt m))
-    positivity
-  let j := S.min' hs
-  have hj := (mem_filter.mp (S.min'_mem hs)).2
-  have hle (i : ℕ) (hi : i ∈ S) : j ≤ i := min'_le _ _ hi
-  apply geometric_bound m (by positivity) _ _ (fun i => i - j)
-  · intro i hi k hk he
-    have := hle i hi
-    have := hle k hk
-    dsimp at he
-    omega
-  intro i hi
+  apply geometric_bound m (by positivity) _ _ (.inl fun j hj i _ hij => ?_)
+  have hr := inv_pos.mpr (zero_lt_one.trans (ratio_gt m))
   have hH := height_pos a (scale_pos m i)
   rw [show (4 : ℝ) = 2 * 2 by norm_num, mul_assoc]
   apply mul_le_mul_of_nonneg_left _ (by norm_num)
@@ -568,7 +542,7 @@ private theorem total_shift (a : Poly) (m : ℕ) (h : ZMod L) (s : Finset ℕ)
   have hd := a.deg
   rw [Real.rpow_inv_le_iff_of_pos (by positivity) (by positivity) (by positivity),
     Real.rpow_natCast, div_le_iff₀ (by positivity)]
-  exact le_trans (by exact_mod_cast hj.le) (height_growth a m (hle i hi))
+  exact le_trans (by exact_mod_cast (mem_filter.mp hj).2.le) (height_growth a m hij)
 
 omit [NeZero L] in
 private theorem kernel_signed (a : Poly) (m : ℕ) (I : Finset (ℕ × ℕ)) (σ : ℕ × ℕ → ℝ)
@@ -676,16 +650,12 @@ private theorem distribution {C p : ℝ} (hC : 0 < C) {w : Kernel}
     unfold G
     linarith
   have hh : t ^ 2 * H.card ≤ 9 * C * ∑ x, ‖h x‖ ^ 2 := by
-    have hh' := h₂ h
-    simp only [moment, Real.rpow_two, expect_eq_sum_div_card, card_univ, ZMod.card,
-      ← mul_div_assoc, div_le_div_iff_of_pos_right
-        (by exact_mod_cast NeZero.pos L : (0 : ℝ) < L)] at hh'
-    have hcard : ∑ _x ∈ H, (t / 3) ^ 2 ≤ C * ∑ x, ‖h x‖ ^ 2 := by
-      apply le_trans _ hh'
-      apply le_trans _ (sum_le_univ_sum_of_nonneg (s := H)
-        (fun x => sq_nonneg (‖applyKernel w h x‖)))
-      exact sum_le_sum fun x hx => pow_le_pow_left₀ (by positivity) (mem_filter.mp hx).2.le _
-    rw [sum_const, nsmul_eq_mul] at hcard
+    have hcard := (card_nsmul_le_sum H (‖applyKernel w h ·‖ ^ 2) ((t / 3) ^ 2) fun x hx =>
+      pow_le_pow_left₀ (by positivity) (mem_filter.mp hx).2.le _).trans
+        (sum_le_univ_sum_of_nonneg fun x => sq_nonneg _)
+    have hh' := strong_iff.mp h₂ h
+    simp only [Real.rpow_two] at hh'
+    rw [nsmul_eq_mul] at hcard
     linarith
   have hleft : ∑ x, below p ‖applyKernel w f x‖ t = S.card * t ^ (p - 1) := by
     simp only [below, Set.indicator, Set.mem_Ioc, ht, true_and, ← sum_filter, sum_const,
@@ -712,7 +682,7 @@ private theorem distribution {C p : ℝ} (hC : 0 < C) {w : Kernel}
 private theorem interpolate {C p : ℝ} (hC : 0 < C) (hp : 1 < p) (hp' : p < 2) {w : Kernel}
     (h₂ : Strong 2 C (applyKernel (L := L) w)) (hw : Smooth C (kernelOn (L := L) w)) :
     Strong p (p * (300 * (1 + C) / (p - 1) + 9 * C / (2 - p))) (applyKernel (L := L) w) := by
-  intro f
+  refine strong_iff.mpr fun f => ?_
   have hp₀ := zero_lt_one.trans hp
   have hp₁ := sub_pos.mpr hp
   have ha (x : ZMod L) := below_integral hp₀ (norm_nonneg (applyKernel w f x))
@@ -736,8 +706,6 @@ private theorem interpolate {C p : ℝ} (hC : 0 < C) (hp : 1 < p) (hp' : p < 2) 
     rw [← mul_div_assoc, mul_comm y, ← Real.rpow_add_one h.ne', sub_add_cancel]
   simp only [integral_const_mul, (ha _).2, (hb _).2, (hd _).2, he _ (norm_nonneg _),
     ← sum_div] at hint
-  simp only [moment, expect_eq_sum_div_card, ← mul_div_assoc]
-  apply div_le_div_of_nonneg_right _ (by positivity)
   apply (div_le_iff₀ hp₀).mp at hint
   exact hint.trans_eq (by ring)
 
@@ -762,7 +730,7 @@ private theorem dualize {C : ℝ} (hC : 0 < C) {q : ℕ} (hq : 2 < q)
     rw [Nat.cast_sub (by omega), Nat.cast_one]
     unfold p
     exact mul_div_cancel₀ _ (by linarith)
-  intro f
+  refine strong_iff.mpr fun f => ?_
   let F := applyKernel w f
   let g (x : ZMod L) := star (F x) * ((‖F x‖ ^ (q - 2) : ℝ) : ℂ)
   let G := applyKernel w (fun x => g (-x))
@@ -775,14 +743,10 @@ private theorem dualize {C : ℝ} (hC : 0 < C) {q : ℕ} (hq : 2 < q)
       (norm_nonneg _) _), ← pow_succ', show q - 2 + 1 = q - 1 by omega]
     rw [← Real.rpow_natCast_mul (norm_nonneg _), hpm, Real.rpow_natCast]
   have hG : ∑ x, ‖G (-x)‖ ^ p ≤ C * X := by
-    have hh := h (fun x => g (-x))
-    change moment p G ≤ C * moment p (fun x => g (-x)) at hh
-    simp only [moment, expect_eq_sum_div_card, card_univ, ZMod.card, ← mul_div_assoc,
-      div_le_div_iff_of_pos_right (by exact_mod_cast NeZero.pos L : 0 < (L : ℝ)), hg] at hh
-    rw [show ∑ x, ‖G (-x)‖ ^ p = ∑ x, ‖G x‖ ^ p from
-      Fintype.sum_equiv (Equiv.neg (ZMod L)) _ _ fun _ => rfl]
-    rwa [show ∑ x, ‖F (-x)‖ ^ q = X from
-      Fintype.sum_equiv (Equiv.neg (ZMod L)) _ (fun x => ‖F x‖ ^ q) fun _ => rfl] at hh
+    have hh : ∑ x, ‖G x‖ ^ p ≤ C * ∑ x, ‖g (-x)‖ ^ p := strong_iff.mp h _
+    simp only [hg] at hh
+    exact (Equiv.sum_comp (Equiv.neg _) (‖G ·‖ ^ p)).trans_le (hh.trans_eq
+      (congrArg (C * ·) (Equiv.sum_comp (Equiv.neg _) (‖F ·‖ ^ q))))
   have hp : 0 < p := by unfold p; exact div_pos (by positivity) (by linarith)
   have hv : X ≤ Y ^ (1 / (q : ℝ)) * (C * X) ^ (1 / p) := by
     have hh : (X : ℂ) = ∑ x, f x * G (-x) := by
@@ -803,8 +767,7 @@ private theorem dualize {C : ℝ} (hC : 0 < C) {q : ℕ} (hq : 2 < q)
     simp only [Real.rpow_natCast] at hhl
     exact hhl.trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (by positivity) hG
       (by positivity)) (by positivity))
-  simp only [moment, Real.rpow_natCast, expect_eq_sum_div_card, ← mul_div_assoc]
-  apply div_le_div_of_nonneg_right _ (by positivity)
+  simp only [Real.rpow_natCast]
   change X ≤ C ^ (q - 1) * Y
   rcases hX.eq_or_lt with hz | hpos
   · rw [← hz]; positivity
