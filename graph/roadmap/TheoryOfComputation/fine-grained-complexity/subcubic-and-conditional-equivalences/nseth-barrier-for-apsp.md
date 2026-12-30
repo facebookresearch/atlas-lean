@@ -23,13 +23,9 @@ The source's claims beyond the statement above.
 
 ## Proof depends on
 
-- [The NSETH barrier for certifiable oracles](nseth-barrier-for-certifiable-oracles.md)
-- [Two-sided certificates for all-pairs shortest paths](two-sided-certificates-for-apsp.md)
-
-## Expansion
-
-- Fixed exponent saving for APSP verification at every $\gamma>0$, including the $o(1)$ term.
-- Positivity of the exponent gap at the cubic scale.
+- [The NSETH barrier for certifiable oracles](nseth-barrier-for-certifiable-oracles.md): use the case of an oracle with a non-Boolean answer and a fixed saving in the exponent.
+- [Two-sided certificates for all-pairs shortest paths](two-sided-certificates-for-apsp.md): certify the entire distance matrix, absorbing the $o(1)$ in the exponent into $\gamma/2$.
+- [Strassen's 1969 bound on the matrix multiplication exponent](../../algebraic-complexity/matrix-multiplication-exponent/strassen1969-upper.md): over the rationals this gives the strict inequality needed for the cubic scale in the remarks.
 
 ## Sources
 
