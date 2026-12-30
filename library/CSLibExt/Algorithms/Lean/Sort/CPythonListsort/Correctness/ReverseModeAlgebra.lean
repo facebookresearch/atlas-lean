@@ -351,6 +351,11 @@ theorem ListSortInput.mirror_withOccurrenceKeys_reverseEntries {κ ν}
       input.withOccurrenceKeys.slice.reverseEntries := by
   exact tagSortSliceOccurrences_reverseEntries_map_mirror input.slice
 
+private theorem perm_of_map_eq_reverse {α} {output : List α} {xs ys : Array α}
+    {f : α → α} (h : output.Perm (xs.toList.map f)) (heq : xs.map f = ys.reverse) :
+    output.Perm ys.toList := by
+  simpa only [← Array.toList_map, heq, Array.toList_reverse, List.perm_reverse] using h
+
 /-- A whole-entry snapshot against the physically reversed source transports
 back to the original source after origin mirroring. -/
 theorem EntrySnapshotPermutation.mirror_reversedSource {κ ν}
@@ -359,17 +364,9 @@ theorem EntrySnapshotPermutation.mirror_reversedSource {κ ν}
     (h : EntrySnapshotPermutation source.reverseEntries current) :
     EntrySnapshotPermutation source
       (mirrorSortSlice source.entries.size current) := by
-  have hmapped := h.map (mirrorSortSliceEntry source.entries.size)
-  have hmapped' :
-      (mirrorSortSlice source.entries.size current).entries.toList.Perm
-        (mirrorSortSlice source.entries.size
-          (tagSortSliceOccurrences source.reverseEntries)).entries.toList := by
-    simpa [EntrySnapshotPermutation, mirrorSortSlice,
-      Array.toList_map] using hmapped
-  rw [tagSortSliceOccurrences_reverseEntries_map_mirror] at hmapped'
-  unfold EntrySnapshotPermutation
-  exact hmapped'.trans (by
-    simp [SortSlice.reverseEntries])
+  simp only [EntrySnapshotPermutation, mirrorSortSlice, Array.toList_map]
+  exact perm_of_map_eq_reverse (h.map (mirrorSortSliceEntry source.entries.size))
+    (congrArg SortSlice.entries (tagSortSliceOccurrences_reverseEntries_map_mirror source))
 
 /-- A stable result for the physically reversed source becomes reverse-stable
 against the original source once its carried origins are mirrored. -/
@@ -380,22 +377,9 @@ theorem stable_reversedSource_mirror {α}
       (tagOccurrences xs.reverse).toList output) :
     ReverseStableOccurrencePermutation lt (tagOccurrences xs).toList
       (output.map (mirrorOccurrence xs.size)) := by
-  have hOrigins :
-      ∀ occurrence ∈ (tagOccurrences xs.reverse).toList,
-        occurrence.origin < xs.size := by
-    intro occurrence hoccurrence
-    simpa using tagOccurrences_origin_lt_size hoccurrence
-  have hmirrored := h.mirror hOrigins
-  have hCanonical :
-      (tagOccurrences xs.reverse).toList.map (mirrorOccurrence xs.size) =
-        (tagOccurrences xs).toList.reverse := by
-    simpa [Array.toList_map] using
-      congrArg Array.toList (tagOccurrences_reverse_map_mirror xs)
-  constructor
-  · have hperm := hmirrored.1
-    rw [hCanonical] at hperm
-    exact hperm.trans (tagOccurrences xs).toList.reverse_perm
-  · exact hmirrored.2
+  have hmirrored := h.mirror (size := xs.size) (fun _ hmem => by
+    simpa using tagOccurrences_origin_lt_size hmem)
+  exact ⟨perm_of_map_eq_reverse hmirrored.1 (tagOccurrences_reverse_map_mirror xs), hmirrored.2⟩
 
 /-- CPython's final whole-array reversal turns the mirrored intermediate
 result into an ordinary stable result for the requested swapped comparator. -/
@@ -424,30 +408,8 @@ theorem StableOccurrencePermutation.mirror_reverse {α}
       (canonical.map (mirrorOccurrence size)).reverse = canonicalFinal) :
     StableOccurrencePermutation (swappedComparator lt) canonicalFinal
       ((output.map (mirrorOccurrence size)).reverse) := by
-  constructor
-  · have hmap := h.1.map (mirrorOccurrence size)
-    have hreverseOutput :=
-      List.reverse_perm (output.map (mirrorOccurrence size))
-    have hreverseCanonical :=
-      (List.reverse_perm (canonical.map (mirrorOccurrence size))).symm
-    rw [← hCanonicalFinal]
-    exact hreverseOutput.trans (hmap.trans hreverseCanonical)
-  · rw [List.pairwise_reverse]
-    have hmirrored : output.Pairwise fun earlier later =>
-        ComparatorEquivalent (swappedComparator lt)
-            (mirrorOccurrence size later).value
-            (mirrorOccurrence size earlier).value →
-          (mirrorOccurrence size later).origin <
-            (mirrorOccurrence size earlier).origin := by
-      apply h.2.imp_of_mem
-      intro earlier later hearlier hlater hstable hequivalent
-      rw [comparatorEquivalent_swapped] at hequivalent
-      have hequivalent' :
-          ComparatorEquivalent lt earlier.value later.value :=
-        ⟨hequivalent.2, hequivalent.1⟩
-      have horigin : earlier.origin < later.origin := hstable hequivalent'
-      exact mirrorOrigin_lt_mirrorOrigin horigin
-        (hCanonicalOrigins later (h.1.mem_iff.mp hlater))
-    exact hmirrored.map (mirrorOccurrence size) (fun _ _ relation => relation)
+  have hstable := (h.mirror hCanonicalOrigins).reverse
+  rw [← hCanonicalFinal]
+  exact ⟨List.perm_reverse.mpr hstable.1, hstable.2⟩
 
 end CPythonListsort
