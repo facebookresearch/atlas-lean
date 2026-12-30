@@ -13,7 +13,8 @@ public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.TwoProcessorOpenShopMeanFlowTimeDefs
 
 import CSLibExt.Computability.Complexity.Karp.PartitionComplete
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
+import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Computability.Complexity.SatVerifierTM
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.BigOperators.Fin
@@ -24,10 +25,6 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import MathlibExt.Data.List.SublistSum
-import CSLibExt.Logics.Propositional.CookReckhowProperties
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.PairEncodingConverter
-import MathlibExt.Computability.TuringMachine.Iteration
 
 /-!
 # SAT reduces to two-processor open-shop mean flow time
@@ -676,256 +673,22 @@ private theorem gadget_correct (as : List ℕ) :
   rw [feasible_iff ws B (by simp [ws, paddedWeights]) (by simp [B]) hw ht, sublist_sum_iff,
     padded_preserves, positive_preserves]
 
-open Computability
 open Cslib.Complexity.Karp
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polySize polyLengthLe)
-open Cslib.Complexity.DenseSAT.Converter (bitEncode_cons bitEncode_eq_flatMap)
+open Cslib.Complexity.PolynomialEncoding
 
-open BinaryNatEncoding (bitEncode_nat)
+-- The sum of a list of natural numbers is raw polynomial-time: `Decoded.Reads.total` gives a bit
+-- string that decodes to the sum, and `polyCanonical_nat` turns it into the sum's encoding.
+@[local fun_prop] private theorem polySum : PolyRaw fun as : List ℕ => as.sum := by
+  obtain ⟨F, hF, eF⟩ := (Decoded.source (α := List ℕ)).total
+  obtain ⟨C, hC, eC⟩ := polyCanonical_nat
+  exact ⟨_, hF.comp hC, fun as => eC _ _ (eF _ as (bitDecode_bitEncode as))⟩
 
-@[simp] private theorem encode_empty {α : Type} [BitstringEncoding α] :
-    bitEncode ([] : List α) = [] := by rw [bitEncode_eq_flatMap]; rfl
-
-private def mkJob (a b : Bits) : Bits := delimit (delimit a ++ delimit b)
-
-private theorem mkJob_encode (a b : ℕ) :
-    mkJob (encodeNat a) (encodeNat b) = delimit (bitEncode [a, b]) := by
-  rw [← bitEncode_nat, ← bitEncode_nat, bitEncode_cons, bitEncode_cons]
-  simp only [mkJob, encode_empty, List.append_nil]
-
-private noncomputable def creditPolynomial : Polynomial ℕ :=
-  Polynomial.C 4 * (Polynomial.X + 1) ^ 2
-
-private def credit (q r : Bits) : Bits :=
-  List.replicate (4 * (q.length + r.length + 1) ^ 2) false
-
-private theorem credit_length (q r : Bits) :
-    (credit q r).length = 4 * (q.length + r.length + 1) ^ 2 := by
-  simp [credit]
-
--- The padding shrinks when an item frame is consumed, paying for the new job frame.
--- The length guard also bounds steps on strings outside this representation.
-private def stage (q r out : Bits) : Bits :=
-  delimit r ++ (delimit q ++ (delimit (credit q r) ++ out))
-
-private def finished (x : Bits) : Bits := afterFrame (afterFrame (afterFrame x))
-
-private def consumeJob (q unread out : Bits) : Bits :=
-  stage q (afterFrame unread) (out ++ mkJob q (firstFrame unread))
-
-private def next (state : Bits) : Bits :=
-  let candidate := consumeJob (firstFrame (afterFrame state)) (firstFrame state) (finished state)
-  if candidate.length ≤ state.length then candidate else state
-
-private theorem polyStage {q r out : Bits → Bits}
-    (hq : IsPolyTime q) (hr : IsPolyTime r) (ho : IsPolyTime out) :
-    IsPolyTime (fun x => stage (q x) (r x) (out x)) := by
-  have he (a b : Bits) :
-      List.replicate (creditPolynomial.eval (a ++ b).length) false = credit a b := by
-    simp [creditPolynomial, credit]
-  have hc : IsPolyTime (fun x => credit (q x) (r x)) := by
-    have hpoly := (polyAppend hq hr).comp (polySize creditPolynomial)
-    change IsPolyTime (fun x => List.replicate (creditPolynomial.eval (q x ++ r x).length)
-      false) at hpoly
-    simpa only [he] using hpoly
-  exact polyPack hr (polyPack hq (polyPack hc ho))
-
-private theorem polyFinished : IsPolyTime finished :=
-  polyAfterFrame.comp (polyAfterFrame.comp polyAfterFrame)
-
-private theorem polyJob {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime (fun x => mkJob (a x) (b x)) :=
-  (polyPack ha (hb.comp polyDelimit)).comp polyDelimit
-
-private theorem polyNext : IsPolyTime next := by
-  have hq := polyAfterFrame.comp polyFirstFrame
-  have hstep : IsPolyTime (fun s => consumeJob (firstFrame (afterFrame s))
-      (firstFrame s) (finished s)) :=
-    polyStage hq (polyFirstFrame.comp polyAfterFrame)
-      (polyAppend polyFinished (polyJob hq (polyFirstFrame.comp polyFirstFrame)))
-  have hid := Cslib.Complexity.isPolyTime_id (α := Bits)
-  unfold next
-  simpa only [Function.comp_apply, id_eq, decide_eq_true_eq] using
-    polyIte ((polyPair hid hstep).comp polyLengthLe) hstep hid
-
-private theorem next_frame (q p r out : Bits) :
-    next (stage q (delimit p ++ r) out) = stage q r (out ++ mkJob q p) := by
-  have h : (stage q r (out ++ mkJob q p)).length ≤
-      (stage q (delimit p ++ r) out).length := by
-    simp only [stage, mkJob, List.length_append, length_delimit, credit_length]
-    have hp : 1 ≤ 2 * p.length + 1 := by omega
-    have hmul := Nat.mul_le_mul_left (q.length + r.length + 1) hp
-    nlinarith
-  simp only [next, consumeJob, stage, finished, afterFrame_delimit, firstFrame_delimit]
-  exact ite_eq_left h
-
-private theorem iterate_jobs (q : ℕ) (ws : List ℕ) (out : Bits) (k : ℕ)
-    (hk : ws.length ≤ k) :
-    finished (next^[k] (stage (encodeNat q) (bitEncode ws) out)) =
-      out ++ bitEncode (ws.map fun w => [q, w]) := by
-  induction ws generalizing out k with
-  | nil =>
-    have he : next (stage (encodeNat q) (bitEncode ([] : List ℕ)) out) =
-        stage (encodeNat q) (bitEncode ([] : List ℕ)) out := by
-      rw [encode_empty]
-      have h : ¬(stage (encodeNat q) [] (out ++ mkJob (encodeNat q) [])).length ≤
-          (stage (encodeNat q) [] out).length := by
-        simp only [stage, mkJob, List.length_append, length_delimit, List.length_nil]
-        omega
-      simp only [next, consumeJob, stage, finished, firstFrame_delimit, afterFrame_delimit]
-      exact ite_eq_right h
-    rw [Function.iterate_fixed he]
-    simp [finished, stage]
-  | cons w ws ih =>
-    cases k with
-    | zero => simp at hk
-    | succ k =>
-      rw [Function.iterate_succ_apply, bitEncode_cons, bitEncode_nat, next_frame, ih]
-      · rw [List.map_cons, bitEncode_cons, mkJob_encode, List.append_assoc]
-      · simpa using hk
-
-private def itemBits (q r : Bits) : Bits :=
-  let x := stage q r []
-  finished (next^[(bitEncode x).length + 1] x)
-
-private theorem polyItemBits {q r : Bits → Bits} (hq : IsPolyTime q) (hr : IsPolyTime r) :
-    IsPolyTime (fun x => itemBits (q x) (r x)) := by
-  have h := polyNext.iterate 0 fun x => by
-    rw [length_bitEncode_bits, length_bitEncode_bits, Nat.add_zero]
-    dsimp only [next]
-    split <;> omega
-  exact ((polyStage hq hr (polyConst [])).comp h).comp polyFinished
-
-private theorem itemBits_encode (q : ℕ) (ws : List ℕ) :
-    itemBits (encodeNat q) (bitEncode ws) = bitEncode (ws.map fun w => [q, w]) := by
-  have h := Cslib.Complexity.PolynomialEncoding.decoded_list_length_le (bitDecode_bitEncode ws)
-  have h' : ws.length ≤ (bitEncode (stage (encodeNat q) (bitEncode ws) [])).length + 1 := by
-    rw [length_bitEncode_bits]
-    simp only [stage, List.length_append, length_delimit, List.length_nil]
-    omega
-  simpa [itemBits] using iterate_jobs q ws [] _ h'
-
-private def positiveBits : Bits → Bits :=
-  blocks [] (fun b => [true, b]) (fun o => if o.isSome then [false] else [])
-
-private theorem positiveBits_encode (as : List ℕ) :
-    positiveBits (bitEncode as) = bitEncode (positive as) := by
-  have hp (p : Bits) : p.flatMap (fun b => [true, b]) ++ [false] = delimit p := by
-    induction p with
-    | nil => rfl
-    | cons b p ih => simp [delimit, ih]
-  induction as with
-  | nil => simp [positiveBits, positive]
-  | cons a as ih =>
-    rw [bitEncode_cons, bitEncode_nat, positiveBits, blocks_frame]
-    change [] ++ _ ++ _ ++ positiveBits (bitEncode as) = _
-    rw [ih]
-    have ha : encodeNat a = [] ↔ a = 0 := by
-      rw [← decodeNat_eq_zero_iff, decode_encodeNat]
-    cases h : encodeNat a with
-    | nil => have hz := ha.mp h; subst a; simp [positive]
-    | cons b p =>
-      have hz : 0 < a := Nat.pos_of_ne_zero fun he => by simp [he, TM2Recursive.encodeNat_zero] at h
-      have hh : (b :: p).getLast?.isSome = true := by simp
-      rw [List.nil_append, hh, ite_eq_left rfl, hp]
-      simp [positive, hz, bitEncode_cons, h]
-
-private def readSum (x : Bits) : ℕ :=
-  decodeNat (firstFrame (Partition.reduceToSubsetSum x))
-
-private theorem polySum : IsPolyTime (fun x => encodeNat (readSum x)) := by
-  simpa [readSum, Function.comp_def, ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-    using (Partition.MembershipMachine.isPolyTime_reduceToSubsetSum.comp polyFirstFrame).comp
-      Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
-
-private theorem reduceToSubsetSum_encode (as : List ℕ) :
-    Partition.reduceToSubsetSum (bitEncode as) =
-      delimit (encodeNat as.sum) ++ bitEncode (as.map (· * 2)) := by
-  rw [Partition.reduceToSubsetSum, bitDecode_bitEncode, bitEncode_eq_flatMap]
-  rfl
-
-private theorem readSum_encode (as : List ℕ) : readSum (bitEncode as) = as.sum := by
-  simp [readSum, reduceToSubsetSum_encode]
-
-private def count (x : Bits) : ℕ := readSum (marks (delimit (encodeNat 1)) x)
-
-private theorem polyCount : IsPolyTime (fun x => encodeNat (count x)) :=
-  (polyBlocks [] (fun _ => []) (fun _ => delimit (encodeNat 1))).comp polySum
-
-private theorem count_encode (as : List ℕ) : count (bitEncode as) = as.length := by
-  have h : marks (delimit (encodeNat 1)) (bitEncode as) =
-      bitEncode (List.replicate as.length (1 : ℕ)) := by
-    change marks _ ((as.map encodeNat).map delimit).flatten =
-      (((List.replicate as.length 1).map encodeNat).map delimit).flatten
-    rw [marks_frames, List.length_map, List.map_replicate, List.map_replicate]
-  simp [count, h, readSum_encode]
-
-private abbrev BinaryTime (f : Bits → ℕ) := IsPolyTime (fun x => encodeNat (f x))
-
-private theorem bin_const (a : ℕ) : BinaryTime (fun _ => a) := polyConst _
-
-private theorem bin_add {f g : Bits → ℕ} (hf : BinaryTime f) (hg : BinaryTime g) :
-    BinaryTime (fun x => f x + g x) := by
-  simpa using polyEncodeAdd hf hg
-
-private theorem bin_mul {f g : Bits → ℕ} (hf : BinaryTime f) (hg : BinaryTime g) :
-    BinaryTime (fun x => f x * g x) := by
-  simpa using polyEncodeMul hf hg
-
--- The first field of the SUBSET SUM instance is the sum of the positive weights.
--- Its remaining fields already encode the doubled weights.
-private def padItems (packed : Bits) : Bits :=
-  let padding := decodeNat (firstFrame packed) + 1
-  bitEncode [padding, padding] ++ afterFrame packed
-
-private def weights : Bits → Bits := padItems ∘ Partition.reduceToSubsetSum ∘ positiveBits
-
-private theorem polyWeights : IsPolyTime weights := by
-  have hp : IsPolyTime positiveBits := polyBlocks _ _ _
-  apply (hp.comp Partition.MembershipMachine.isPolyTime_reduceToSubsetSum).comp
-  have h := polyEncodeAdd polyFirstFrame (polyConst (encodeNat 1))
-  unfold padItems
-  simpa only [bitEncode_cons, encode_empty, bitEncode_nat, List.append_nil,
-    List.append_assoc, decode_encodeNat] using polyPack h (polyPack h polyAfterFrame)
-
-private theorem weights_encode (as : List ℕ) :
-    weights (bitEncode as) = bitEncode (paddedWeights (positive as)) := by
-  simp [weights, padItems, positiveBits_encode, reduceToSubsetSum_encode, paddedWeights,
-    bitEncode_cons, List.append_assoc]
-
-private def shopCode (ws : Bits) (B : ℕ) : Bits :=
-  let n := count ws
-  let specialJobs := mkJob (encodeNat B) (encodeNat 1) ++
-    mkJob (encodeNat 0) (encodeNat (long n B))
-  let allJobs := specialJobs ++ itemBits (encodeNat (2 * unit n B)) ws
-  delimit (encodeNat 2) ++ (delimit allJobs ++ encodeNat (budget n B))
-
-private theorem polyShopCode {ws : Bits → Bits} {b : Bits → ℕ}
-    (hw : IsPolyTime ws) (hb : BinaryTime b) : IsPolyTime (fun x => shopCode (ws x) (b x)) := by
-  let n x := count (ws x)
-  have hn : BinaryTime n := hw.comp polyCount
-  have hu : BinaryTime (fun x => unit (n x) (b x)) :=
-    bin_mul (bin_add hn (bin_const 2)) (bin_add hb (bin_const 1))
-  have hc : BinaryTime (fun x => shortCost (n x) (b x)) :=
-    bin_add (bin_add (bin_add hb (bin_const 1))
-      (bin_add (bin_mul (bin_const 2) hb) (bin_const 1)))
-      (bin_add (bin_mul hn hb) (bin_mul hu (bin_mul hn (bin_add hn (bin_const 1)))))
-  have hl := bin_add hc (bin_const 1)
-  have hs := polyAppend (polyJob hb (bin_const 1)) (polyJob (bin_const 0) hl)
-  exact polyPack (bin_const 2) (polyPack
-    (polyAppend hs (polyItemBits (bin_mul (bin_const 2) hu) hw)) (bin_add hl hc))
-
-private def convert (x : Bits) : Bits := shopCode (weights x) (2 * readSum x + 1)
-
-private theorem convert_encode (as : List ℕ) :
-    convert (bitEncode as) =
-      bitEncode (instanceOf (paddedWeights (positive as)) (2 * (positive as).sum + 1)) := by
-  simp only [convert, shopCode, readSum_encode, positive_sum, weights_encode, count_encode,
-    itemBits_encode, mkJob_encode, instanceOf, jobs, bitEncode_cons, List.append_assoc]
-  rw [← bitEncode_nat, ← bitEncode_nat]
-  rfl
+-- The map from a list of natural numbers to the open-shop instance built from its positive entries
+-- is raw polynomial-time.
+private theorem polyInstance : PolyRaw fun as : List ℕ =>
+    instanceOf (paddedWeights (positive as)) (2 * (positive as).sum + 1) := by
+  simp only [instanceOf, paddedWeights, positive, jobs, budget, unit, long, shortCost]
+  fun_prop
 
 /-- **SAT reduces to TWO-PROCESSOR OPEN-SHOP MEAN FLOW TIME `O2||∑ C_i`.** The reduction is
 polynomial-time and preserves the decision on every bit string.
@@ -937,13 +700,12 @@ public theorem satDec_polyManyOneRed_twoProcessorOpenShopMeanFlowTime :
       Cslib.CookLevin.satDec twoProcessorOpenShopMeanFlowTimeDec
     := by
   apply (subsetSumDec_npHard _ Cslib.Complexity.SatVerifier.Machine.satDec_mem_NP).trans
-  refine ⟨convert ∘ Partition.reduceFromSubsetSum,
-    Partition.HardnessMachine.isPolyTime_reduceFromSubsetSum.comp
-      (polyShopCode polyWeights (bin_add (bin_mul (bin_const 2) polySum) (bin_const 1))),
-    fun x => ?_⟩
+  obtain ⟨f, hf, he⟩ := polyInstance
+  refine ⟨f ∘ Partition.reduceFromSubsetSum,
+    Partition.HardnessMachine.isPolyTime_reduceFromSubsetSum.comp hf, fun x => ?_⟩
   rw [Partition.reduceFromSubsetSum_correct, Function.comp_apply, Partition.reduceFromSubsetSum]
   cases SSVerify.decodeSS x with
-  | none => rw [convert_encode, gadget_correct]
-  | some p => rw [convert_encode, gadget_correct]
+  | none => rw [he, gadget_correct]
+  | some p => rw [he, gadget_correct]
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorOpenShopMeanFlowTime
