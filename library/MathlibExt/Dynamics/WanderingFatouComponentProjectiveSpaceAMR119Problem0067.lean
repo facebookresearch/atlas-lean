@@ -13,6 +13,8 @@ public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.Real.Sqrt
 public import MathlibExt.Dynamics.ProjectiveSpaceSelfMapLift
 import MathlibExt.Analysis.Complex.NormalFamilies
+import Mathlib.Analysis.Analytic.Polynomial
+import Mathlib.Analysis.Calculus.LineDeriv.Basic
 import Mathlib.Analysis.Complex.Schwarz
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.FinCases
@@ -290,9 +292,8 @@ private lemma extend_disk {f : ℕ → ℂ → ℂ} {a : ℂ} {B : ℝ}
   have hs : S ∈ 𝓝 (0 : ℂ) := inter_mem (isOpen_ball.mem_nhds h0) hl
   have ha : AccPt 0 (𝓟 S) :=
     accPt_iff_frequently_nhdsNE.mpr (Filter.Eventually.frequently (mem_nhdsWithin_of_mem_nhds hs))
-  have hB : IsLocallyUniformlyBoundedOn (ball 0 2) f :=
-    fun _ hx => ⟨_, isOpen_ball, hx, Subset.rfl, B,
-      (norm_nonneg _).trans (hb 0 0 h0), hb⟩
+  have hB := isLocallyUniformlyBoundedOn_of_forall_norm_le isOpen_ball
+    ((norm_nonneg _).trans (hb 0 0 h0)) hb
   have hc := (convex_ball (0 : ℂ) (2 : ℝ)).isPreconnected
   obtain ⟨g, hg, he, ht⟩ := vitali isOpen_ball hc f hf hB
     (show S ⊆ ball 0 2 from fun _ hz => hz.1) ⟨0, h0, ha⟩ (fun _ => a) (fun _ hz => hz.2)
@@ -331,16 +332,9 @@ private lemma extend_ball {f : ℕ → V k → V k} {a x : V k} {B r : ℝ} (hr 
     ((hlim.eventually hl).mono fun _ h => tendsto_pi_nhds.mp h i)
   simpa only [h1] using hh
 
-private lemma lift_diff (P : Lift k) : Differentiable ℂ (liftMap P) := by
-  apply differentiable_pi.mpr
-  intro i
-  change Differentiable ℂ (fun x : V k => MvPolynomial.eval x (P i))
-  induction P i using MvPolynomial.induction_on with
-  | C a => simp
-  | add p q hp hq => simp only [map_add]; exact hp.add hq
-  | mul_X p n hp =>
-    simp only [map_mul, MvPolynomial.eval_X]
-    exact hp.mul (differentiable_apply n)
+private lemma lift_diff (P : Lift k) : Differentiable ℂ (liftMap P) :=
+  differentiable_pi.mpr fun i x =>
+    (AnalyticOnNhd.eval_mvPolynomial (P i) x trivial).differentiableAt
 
 private lemma affine_diff (P : Lift k) (n : ℕ) {S : Set (V k)}
     (h : ∀ x ∈ S, (liftMap P)^[n] x 0 ≠ 0) :
@@ -353,11 +347,8 @@ variable {P : Fin (k + 1) → MvPolynomial (Fin (k + 1)) ℂ} {d : ℕ}
 
 private lemma iterate_ne (hP : IsHolomorphicSelfMapLift P d) {x : V k} (hx : x ≠ 0)
     (n : ℕ) : (liftMap P)^[n] x ≠ 0 := by
-  induction n with
-  | zero => exact hx
-  | succ n ih =>
-    rw [Function.iterate_succ_apply']
-    exact fun h => ih (hP.2 _ h)
+  have h : MapsTo (liftMap P) {v | v ≠ 0} {v | v ≠ 0} := fun v hv e => hv (hP.2 v e)
+  exact h.iterate n hx
 
 private lemma affine_smul (hP : IsHolomorphicSelfMapLift P d) {a : ℂ} (ha : a ≠ 0)
     (n : ℕ) (x : V k) : affine P n (a • x) = affine P n x := by
@@ -410,9 +401,7 @@ private lemma extend_component (hP : IsHolomorphicSelfMapLift P d) {s : ℕ → 
   have hxb : ∀ j ≥ N, (liftMap P)^[s j] x 0 ≠ 0 ∧ ‖affine P (s j) x‖ ≤ ‖a‖ + 1 + 1 := by
     intro j hj
     obtain ⟨h, hb⟩ := hN j hj
-    have hn : (liftMap P)^[s j] y 0 ≠ 0 := by
-      intro he
-      simp [affine, chart, he] at h
+    have hn : (liftMap P)^[s j] y 0 ≠ 0 := right_ne_zero_of_mul h
     have hn' := iterate_ne hP hxf.1 (s j)
     exact bound_near hb (hd _ _ hn' hn hb (by rw [chordal_symm]; exact hxy _))
   obtain ⟨η, hη, he⟩ := chart_control (k := k) (‖a‖ + 1 + 1) one_pos
@@ -447,9 +436,7 @@ private lemma no_return (hP : IsHolomorphicSelfMapLift P d) {s : ℕ → ℕ} (h
   apply hy.congr'
   filter_upwards [hs.eventually (eventually_ge_atTop m),
     (tendsto_pi_nhds.mp hx 0).eventually_ne (ne_zero_of_eq_one ha)] with j hj hj'
-  have hv : (liftMap P)^[s j] x 0 ≠ 0 := by
-    intro h
-    simp [affine, chart, h] at hj'
+  have hv : (liftMap P)^[s j] x 0 ≠ 0 := right_ne_zero_of_mul hj'
   change affine P (s j) y =
     affine P (n - m) ((_ : ℂ) • (liftMap P)^[s j] x)
   rw [affine_smul hP (inv_ne_zero hv)]
@@ -575,26 +562,23 @@ private lemma uniform_block :
   intro u hu hb
   have hu1 : ‖u.1‖ < 1 / 2 := hu.trans hq'
   have hu2 : ‖u‖ ≤ 2 := max_le (by linarith) hb.le
+  have slack (n : ℕ) (s : ℂ) : 0 ≤ 2 * C * (q - ‖u.1‖ ^ (n + 1) + ‖s‖) := by
+    have ht := (pow_le_of_le_one (norm_nonneg _) (by linarith : ‖u.1‖ ≤ 1)
+      (Nat.succ_ne_zero n)).trans hu.le
+    exact mul_nonneg (by positivity) (add_nonneg (sub_nonneg.mpr ht) (norm_nonneg _))
   have aux (n : ℕ) (s : ℂ) (p : Pair) (hs : ‖s‖ < q)
       (hp : ‖p‖ + 2 * C * (q - ‖u.1‖ ^ (n + 1) + ‖s‖) ≤ 4) :
       ‖block n u s p‖ ≤ 4 := by
-    have ht : ‖u.1‖ ^ (n + 1) < q :=
-      (pow_le_of_le_one (norm_nonneg _) (by linarith : ‖u.1‖ ≤ 1)
-        (Nat.succ_ne_zero n)).trans_lt hu
-    have hp' : ‖p‖ ≤ 4 := (le_add_of_nonneg_right (mul_nonneg (by positivity)
-      (by linarith [norm_nonneg s] : 0 ≤ q - ‖u.1‖ ^ (n + 1) + ‖s‖))).trans hp
     induction n generalizing s p with
-    | zero => exact hp'
+    | zero => exact (le_add_of_nonneg_right (slack 0 s)).trans hp
     | succ n ih =>
+      have hp' := (le_add_of_nonneg_right (slack (n + 1) s)).trans hp
       have h := hc u p (u.1 ^ (n + 1)) s hu2 hp' (by
         rw [norm_pow]
         exact pow_lt_one₀ (norm_nonneg _) (by linarith) (by omega))
         (by linarith)
       rw [norm_pow, dist_eq_norm] at h
       have he := (norm_sub_norm_le (step u (u.1 ^ (n + 1)) s p) p).trans h
-      have ht' : ‖u.1‖ ^ (n + 1) < q :=
-        (pow_le_of_le_one (norm_nonneg _) (by linarith : ‖u.1‖ ≤ 1)
-          (Nat.succ_ne_zero n)).trans_lt hu
       have hs' : ‖u.1 * s‖ < q := by
         rw [norm_mul]
         nlinarith [norm_nonneg s]
@@ -604,9 +588,7 @@ private lemma uniform_block :
         rw [pow_succ _ (n + 1)] at hp
         linarith [mul_nonneg (by linarith : 0 ≤ 1 - 2 * ‖u.1‖)
           (by positivity : 0 ≤ C * (‖u.1‖ ^ (n + 1) + ‖s‖))]
-      exact ih _ _ hs' hnext ht' ((le_add_of_nonneg_right
-        (mul_nonneg (by positivity) (by linarith [norm_nonneg (u.1 * s)] :
-          0 ≤ q - ‖u.1‖ ^ (n + 1) + ‖u.1 * s‖))).trans hnext)
+      exact ih _ _ hs' hnext
   intro n s p hs hp
   apply aux _ _ _ hs
   have h : 8 * C * q = 1 := by unfold q; field_simp
@@ -754,11 +736,8 @@ private lemma eq_diff {L : Param × Pair → Pair} {v : Space}
 private lemma amp_deriv {L : Param × Pair → Pair} {v : Space}
     (h : ContDiffAt ℂ 2 L (diag v)) :
     HasDerivAt (fun x => amp L (v.1, x)) (slope L v) v.2 := by
-  have he : HasDerivAt (fun x : ℂ => (v.1, x)) ((0, 1) : Space) v.2 := by
-    have hd := (hasDerivAt_id' v.2).smul_const ((0, 1) : Space)
-    simpa [Prod.smul_mk] using hd.const_add ((v.1, 0) : Space)
   exact ((amp_diff h).differentiableAt (by norm_num)).hasFDerivAt.comp_hasDerivAt
-    (f := fun x => (v.1, x)) _ he
+    (f := fun x => (v.1, x)) _ ((hasDerivAt_const v.2 v.1).prodMk (hasDerivAt_id' v.2))
 
 private lemma eq_zero {q : ℝ} {L : Param × Pair → Pair}
     (hd : ContDiffOn ℂ 2 L (region q))
@@ -781,19 +760,13 @@ private lemma eq_zero {q : ℝ} {L : Param × Pair → Pair}
   unfold equations amp diag out
   rw [hs, hz b (x, x) h]
 
-private lemma line_deriv {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    (x y : E) : HasDerivAt (fun z : ℂ => x + z • y) y 0 := by
-  simpa only [one_smul] using ((hasDerivAt_id' (0 : ℂ)).smul_const y).const_add x
-
 private lemma null_component {f : Space → Space} {y : Space}
     (hd : DifferentiableAt ℂ f center) (hy : fderiv ℂ f center y = 0)
     (g : Space → ℂ) (hg : Differentiable ℂ g) :
     HasDerivAt (fun z : ℂ => g (f (center + z • y))) 0 0 := by
-  have hh := line_deriv center y
-  have hd' : DifferentiableAt ℂ f (center + (0 : ℂ) • y) := by simpa
-  have he := hd'.hasFDerivAt.comp_hasDerivAt (f := fun z : ℂ => center + z • y) 0 hh
-  have ht := (hg _).hasFDerivAt.comp_hasDerivAt (f := f ∘ fun z : ℂ => center + z • y) 0 he
-  simpa only [Function.comp_def, zero_smul, add_zero, hy, map_zero] using ht
+  have h := ((hg _).hasFDerivAt.comp center hd.hasFDerivAt).hasLineDerivAt y
+  simpa only [HasLineDerivAt, Function.comp_def, ContinuousLinearMap.comp_apply, hy, map_zero]
+    using h
 
 private lemma eq_regular {q : ℝ} {L : Param × Pair → Pair}
     (hd : ContDiffOn ℂ 2 L (region q))
@@ -805,8 +778,7 @@ private lemma eq_regular {q : ℝ} {L : Param × Pair → Pair}
   apply (injective_iff_map_eq_zero _).mpr
   rintro ⟨⟨t, b, c⟩, x⟩ h
   have ht := null_component he h (fun v => v.1.1) (by fun_prop)
-  have ht0 : t = 0 := by
-    simpa using (((hasDerivAt_id' (0 : ℂ)).mul_const t).const_add 0).unique ht
+  have ht0 : t = 0 := ((hasDerivAt_mul_const t).const_add 0).unique ht
   subst t
   have hh := null_component he h (fun v => v.1.2.1) (by fun_prop)
   have aux (a : ℂ) : ∀ᶠ z : ℂ in 𝓝 0,
@@ -824,8 +796,7 @@ private lemma eq_regular {q : ℝ} {L : Param × Pair → Pair}
     apply hh.congr_of_eventuallyEq
     filter_upwards [aux x] with z hz'
     rw [hz']
-  have hx0 : x = 0 := by
-    simpa using (((hasDerivAt_id' (0 : ℂ)).mul_const x).const_add 1).unique hx
+  have hx0 : x = 0 := ((hasDerivAt_mul_const x).const_add 1).unique hx
   subst x
   have h1 : HasDerivAt (fun z => z * (b + c)) 0 (0 : ℂ) := by
     apply (null_component he h (fun v => v.1.2.2) (by fun_prop)).congr_of_eventuallyEq
@@ -839,8 +810,8 @@ private lemma eq_regular {q : ℝ} {L : Param × Pair → Pair}
     rw [hz']
     dsimp
     ring
-  have hb : b + c = 0 := by simpa using ((hasDerivAt_id' _).mul_const _).unique h1
-  have hc' : 2 * b + 3 * c = 0 := by simpa using ((hasDerivAt_id' _).mul_const _).unique h2
+  have hb : b + c = 0 := (hasDerivAt_mul_const _).unique h1
+  have hc' : 2 * b + 3 * c = 0 := (hasDerivAt_mul_const _).unique h2
   have hbc : c = 0 := by linear_combination hc' - 2 * hb
   simp [hbc] at hb
   subst b
@@ -884,25 +855,14 @@ private lemma tune {q : ℝ} {L : Param × Pair → Pair} (hq : 0 < q)
 private lemma quadratic {f : ℂ → ℂ} {x : ℂ} (hd : ContDiffAt ℂ 2 f x)
     (hz : HasDerivAt f 0 x) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ y in 𝓝 x, dist (f y) (f x) ≤ K * dist y x ^ 2 := by
-  have hd' : ContDiffAt ℂ 1 (fun y => fderiv ℂ f y 1) x :=
-    (hd.fderiv_right (by norm_num : (1 : WithTop ℕ∞) + 1 ≤ 2)).clm_apply contDiffAt_const
-  obtain ⟨K, s, hs, hk⟩ := hd'.exists_lipschitzOnWith
-  obtain ⟨r, hr, hr'⟩ := Metric.eventually_nhds_iff.mp
-    ((hd.eventually (by norm_num)).and (eventually_mem_set.mpr hs))
-  refine ⟨K, K.coe_nonneg, ?_⟩
-  filter_upwards [ball_mem_nhds x hr] with y hy
-  have hm (z : ℂ) (hz' : z ∈ closedBall x (dist y x)) := hr'
-    ((mem_closedBall.mp hz').trans_lt (mem_ball.mp hy))
-  rw [sq, ← mul_assoc, dist_eq_norm, dist_eq_norm y x]
-  refine Convex.norm_image_sub_le_of_norm_deriv_le
-    (fun z h => (hm z h).1.differentiableAt (by norm_num)) ?_
-    (convex_closedBall x (dist y x)) (mem_closedBall_self dist_nonneg) (mem_closedBall.mpr le_rfl)
-  intro z h
-  have hh : dist (deriv f z) (deriv f x) ≤ K * dist z x :=
-    hk.dist_le_mul _ (hm z h).2 _ (mem_of_mem_nhds hs)
-  rw [hz.deriv, dist_zero_right] at hh
-  exact hh.trans (mul_le_mul_of_nonneg_left
-    ((mem_closedBall.mp h).trans_eq (dist_eq_norm _ _)) K.coe_nonneg)
+  have ha : AnalyticAt ℂ f x := Complex.analyticAt_iff_eventually_differentiableAt.mpr
+    ((hd.eventually (by norm_num)).mono fun _ h => h.differentiableAt (by norm_num))
+  obtain ⟨K, hK, hk⟩ := (ha.dslope x).differentiableAt.isBigO_sub.exists_nonneg
+  refine ⟨K, hK, ?_⟩
+  filter_upwards [hk.bound] with y hy
+  rw [dslope_same, hz.deriv, sub_zero] at hy
+  rw [dist_eq_norm, ← sub_smul_dslope, norm_smul, dist_eq_norm, sq, ← mul_assoc, mul_comm ‖y - x‖]
+  exact mul_le_mul_of_nonneg_right hy (norm_nonneg _)
 
 -- Along the diagonal we allow error r. Across it we require the smaller error r²,
 -- since the derivative cancellation only controls displacements along the diagonal.
@@ -1258,12 +1218,11 @@ private lemma embed_project {x : V 2} (hx : x 0 ≠ 0) : embed (project x) = cha
 
 private lemma embed_iterate (u : Param) (n : ℕ) (p : ℂ × ℂ) :
     (liftMap (polys u))^[n] (embed p) = embed ((poly u)^[n] p) := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [Function.iterate_succ_apply', ih, Function.iterate_succ_apply' (poly u)]
+  have h : Function.Semiconj embed (poly u) (liftMap (polys u)) := by
+    intro z
     funext i
     fin_cases i <;> simp [liftMap, embed, polys, homH, poly, out, H, mul_assoc]
+  exact (h.iterate_right n p).symm
 
 private lemma affine_iterate {u : Param} (ht : u.1 ≠ 0) (n : ℕ) {x : V 2}
     (hx : x 0 ≠ 0) :
@@ -1275,21 +1234,14 @@ private lemma affine_iterate {u : Param} (ht : u.1 ≠ 0) (n : ℕ) {x : V 2}
 
 private lemma affine_ne {u : Param} (ht : u.1 ≠ 0) (n : ℕ) {x : V 2} (hx : x 0 ≠ 0) :
     (liftMap (polys u))^[n] x 0 ≠ 0 := by
-  have h := congrFun (affine_iterate ht n hx) 0
-  intro he
-  simp [affine, chart, he, embed] at h
+  exact right_ne_zero_of_mul (ne_zero_of_eq_one (congrFun (affine_iterate ht n hx) 0))
 
 private lemma escape_radius (hP : IsHolomorphicSelfMapLift P 17) :
     ∃ R : ℝ, ∀ x : V k, R < ‖x‖ → ‖x‖ ≤ ‖liftMap P x‖ := by
-  have he : (sphere (0 : V k) 1).Nonempty := by
-    exact ⟨1, by simp⟩
-  obtain ⟨y, hy, hm⟩ := (isCompact_sphere _ _).exists_isMinOn he
+  obtain ⟨m, hp, hm⟩ := (isCompact_sphere (0 : V k) 1).exists_forall_le'
     (lift_diff P).continuous.norm.continuousOn
-  have hy0 : y ≠ 0 := by
-    intro h
-    simp [h] at hy
-  have hp : 0 < ‖liftMap P y‖ := norm_pos_iff.mpr fun h => hy0 (hP.2 y h)
-  refine ⟨max 1 (1 / ‖liftMap P y‖), ?_⟩
+    (fun y hy => norm_pos_iff.mpr fun h => ne_of_mem_sphere hy one_ne_zero (hP.2 y h))
+  refine ⟨max 1 (1 / m), ?_⟩
   intro x hx
   obtain ⟨h1, h2⟩ := max_lt_iff.mp hx
   have hx' : 0 < ‖x‖ := zero_lt_one.trans h1
@@ -1297,16 +1249,16 @@ private lemma escape_radius (hP : IsHolomorphicSelfMapLift P 17) :
   have hc : ‖c‖ = ‖x‖⁻¹ := by simp [c]
   have hs : c • x ∈ sphere (0 : V k) 1 := by
     simp [norm_smul, hc, hx'.ne']
-  have h : ‖liftMap P y‖ ≤ ‖liftMap P (c • x)‖ := hm hs
+  have h : m ≤ ‖liftMap P (c • x)‖ := hm _ hs
   have hsm : liftMap P (c • x) = (c ^ 17) • liftMap P x :=
     funext fun i => (hP.1 i).eval_smul c x
   rw [hsm, norm_smul, norm_pow, hc, inv_pow, ← div_eq_inv_mul,
     le_div_iff₀ (by positivity)] at h
   calc
     ‖x‖ ≤ ‖x‖ * ‖x‖ ^ 15 := le_mul_of_one_le_right hx'.le (one_le_pow₀ h1.le)
-    _ ≤ (‖x‖ * ‖liftMap P y‖) * (‖x‖ * ‖x‖ ^ 15) :=
+    _ ≤ (‖x‖ * m) * (‖x‖ * ‖x‖ ^ 15) :=
       le_mul_of_one_le_left (by positivity) ((div_lt_iff₀ hp).mp h2).le
-    _ = ‖liftMap P y‖ * ‖x‖ ^ 17 := by ring
+    _ = m * ‖x‖ ^ 17 := by ring
     _ ≤ _ := h
 
 private lemma bound_of_limit {u : Param} {s : ℕ → ℕ} {q : ℂ × ℂ} (ht : u.1 ≠ 0)
@@ -1320,17 +1272,13 @@ private lemma bound_of_limit {u : Param} {s : ℕ → ℕ} {q : ℂ × ℂ} (ht 
   obtain ⟨j, hj, hb⟩ := ((hs.eventually (eventually_ge_atTop n)).and
     (h.eventually_le_const (lt_add_one ‖embed q‖))).exists
   by_contra! hbad
-  have hlarge : ∀ m ≥ n, max R (‖embed q‖ + 1) < ‖embed ((poly u)^[m] p)‖ := by
-    intro m hm
-    induction m, hm using Nat.le_induction with
-    | base => exact hbad
-    | succ m hm ih =>
-      apply ih.trans_le
-      rw [← embed_iterate, ← embed_iterate, Function.iterate_succ_apply']
-      apply hR
-      rw [embed_iterate]
-      exact (max_lt_iff.mp ih).1
-  exact (max_lt_iff.mp (hlarge (s j) hj)).2.not_ge hb
+  let S := {v : V 2 | max R (‖embed q‖ + 1) < ‖v‖}
+  have hS : MapsTo (liftMap (polys u)) S S := fun v hv =>
+    lt_of_lt_of_le hv (hR v (max_lt_iff.mp hv).1)
+  rw [← embed_iterate] at hbad
+  have hlarge := hS.iterate (s j - n) hbad
+  rw [← Function.iterate_add_apply, Nat.sub_add_cancel hj, embed_iterate] at hlarge
+  exact (max_lt_iff.mp hlarge).2.not_ge hb
 
 /--
 Resolved true: Astorg, Buff, Dujardin, Peters and Raissy construct polynomial skew products of ℂ²
