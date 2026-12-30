@@ -14,8 +14,6 @@ public import Mathlib.Data.Sym.Card
 import MathlibExt.InformationTheory.MethodOfTypes
 import MathlibExt.Probability.Distributions.MultinomialFactorialMoment
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Fintype.Powerset
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
@@ -156,17 +154,6 @@ private theorem positionAfter_cons (f : ι → α → α) (s : α) {H : ℕ} (w 
     positionAfter f s w = positionAfter f (f (w 0) s) fun i => w i.succ := by
   simp [positionAfter, List.ofFn_succ]
 
--- The number of occurrences of a move in a word is its count in the list of the word.
-private theorem count_ofFn [DecidableEq ι] {H : ℕ} (w : Fin H → ι) (a : ι) :
-    (List.ofFn w).count a = #{i | w i = a} := by
-  induction H with
-  | zero => simp
-  | succ H ih =>
-    rw [List.ofFn_succ, List.count_cons, ih, Fin.card_filter_univ_succ]
-    by_cases h : w 0 = a
-    · simp [h]
-    · simp [h]
-
 /-! ### The order of commuting moves does not matter -/
 
 /-- **When moves act on a set by maps that commute pairwise, two words of moves in which every move
@@ -187,7 +174,7 @@ theorem position_depends_on_counts [DecidableEq ι] {f : ι → α → α}
   have hperm : (List.ofFn w).Perm (List.ofFn w') := by
     rw [List.perm_iff_count]
     intro a
-    rw [count_ofFn, count_ofFn, hw]
+    rw [List.count_ofFn, List.count_ofFn, hw]
   have : RightCommutative fun (x : α) (a : ι) => f a x := ⟨fun x a b => hf b a x⟩
   exact hperm.foldl_eq s
 
@@ -225,47 +212,10 @@ private theorem card_positions_le_card_sym [Fintype ι] [DecidableEq α]
     _ = (H + Fintype.card ι - 1).choose H := by
         rw [card_univ, Sym.card_sym_eq_choose, add_comm (Fintype.card ι)]
 
--- Hockey stick: `∑_{h < H} C(h + k, k) = C(H + k, k + 1)`.
-private theorem sum_range_choose_add (k H : ℕ) :
-    ∑ h ∈ range H, (h + k).choose k = (H + k).choose (k + 1) := by
-  rcases H with _ | H
-  · simp
-  · rw [Nat.sum_range_add_choose, show H + 1 + k = H + k + 1 by ring]
-
 -- The sum of the bounds over the levels `0, …, H`: `∑_{h ≤ H} C(h + K - 1, h) = C(H + K, K)`.
 private theorem sum_range_succ_choose (K H : ℕ) :
     ∑ h ∈ range (H + 1), (h + K - 1).choose h = (H + K).choose K := by
-  rcases K with _ | k
-  · rw [sum_range_succ']
-    simp only [add_zero, Nat.choose_zero_right, Nat.zero_sub, Nat.choose_self]
-    rw [sum_eq_zero fun h _ => Nat.choose_eq_zero_of_lt (by omega)]
-  · have h1 : ∀ h, (h + (k + 1) - 1).choose h = (h + k).choose k := fun h => by
-      rw [show h + (k + 1) - 1 = h + k by omega, Nat.choose_symm_add]
-    simp only [h1]
-    rw [sum_range_choose_add, show H + 1 + k = H + (k + 1) by ring]
-
--- The sum of the bounds over the levels `0, …, H - 1`, for `K ≥ 1`.
-private theorem sum_range_choose_lt (k H : ℕ) :
-    ∑ h ∈ range H, (h + (k + 1) - 1).choose h = (H + (k + 1) - 1).choose (k + 1) := by
-  have h1 : ∀ h, (h + (k + 1) - 1).choose h = (h + k).choose k := fun h => by
-    rw [show h + (k + 1) - 1 = h + k by omega, Nat.choose_symm_add]
-  simp only [h1]
-  rw [sum_range_choose_add, show H + (k + 1) - 1 = H + k by omega]
-
--- `C(H + k, k) ≤ (H + 1)^k`.
-private theorem choose_add_le_pow (H k : ℕ) : (H + k).choose k ≤ (H + 1) ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have h1 := Nat.add_one_mul_choose_eq (H + k) k
-    have h2 : (H + (k + 1)).choose (k + 1) * (k + 1) ≤ (H + 1) ^ (k + 1) * (k + 1) := by
-      rw [show H + (k + 1) = H + k + 1 by ring, ← h1, pow_succ]
-      calc (H + k + 1) * (H + k).choose k ≤ (H + k + 1) * (H + 1) ^ k :=
-            Nat.mul_le_mul_left _ ih
-        _ ≤ (H + 1) ^ k * (H + 1) * (k + 1) := by
-            rw [mul_comm (H + k + 1), mul_assoc]
-            exact Nat.mul_le_mul_left _ (by nlinarith)
-    exact Nat.le_of_mul_le_mul_right h2 (Nat.succ_pos k)
+  simpa only [Nat.multichoose_eq, add_comm K] using Nat.sum_range_multichoose H K
 
 /-- **When $K$ moves act on a set by maps that commute pairwise, at most $\binom{H + K - 1}{H}$
 positions are reached from a start by the words of exactly $H$ moves and at most $\binom{H + K}{K}$
@@ -299,7 +249,7 @@ theorem card_positions_le [Fintype ι] [DecidableEq α] {f : ι → α → α}
   · obtain ⟨k, hk⟩ : ∃ k, Fintype.card ι = k + 1 := ⟨Fintype.card ι - 1, by omega⟩
     rw [hk, show H + (k + 1) - 1 = H + k by omega, show k + 1 - 1 = k by omega,
       Nat.choose_symm_add]
-    exact choose_add_le_pow H k
+    exact Nat.choose_add_le_add_one_pow H k
 
 /-! ### Positions that are the numbers of moves -/
 
@@ -475,50 +425,24 @@ theorem level_search [Fintype ι] [DecidableEq α] {β : Type*} [DecidableEq β]
     rfl
   · rw [exists_plan_iff, level_eq_positions]
     simp [positions]
-  · rw [← mul_sum]
-    rcases Nat.eq_zero_or_pos (Fintype.card ι) with hK | hK
-    · simp [hK]
-    obtain ⟨k, hk⟩ : ∃ k, Fintype.card ι = k + 1 := ⟨Fintype.card ι - 1, by omega⟩
-    refine Nat.mul_le_mul_left _ ?_
-    calc ∑ h ∈ range H, (level f s h).card
-        ≤ ∑ h ∈ range H, (h + Fintype.card ι - 1).choose h := sum_le_sum fun h _ => by
-          rw [level_eq_positions]
-          exact card_positions_le_card_sym hf s h
-      _ = (H + Fintype.card ι - 1).choose (Fintype.card ι) := by
-          rw [hk, sum_range_choose_lt]
+  · rcases H with _ | H
+    · simp
+    rw [← mul_sum, show H + 1 + Fintype.card ι - 1 = H + Fintype.card ι by omega,
+      ← sum_range_succ_choose]
+    refine Nat.mul_le_mul_left _ (sum_le_sum fun h _ => ?_)
+    rw [level_eq_positions]
+    exact card_positions_le_card_sym hf s h
 
 /-! ### Two players who put stones in turn -/
 
--- The number of even numbers below `d` is `⌈d/2⌉` and that of odd numbers is `⌊d/2⌋`.
-private theorem card_range_filter_mod (d : ℕ) :
-    #{t ∈ range d | t % 2 = 0} = (d + 1) / 2 ∧ #{t ∈ range d | t % 2 = 1} = d / 2 := by
+-- Of the times `0, …, d - 1`, `⌈d/2⌉` are even and `⌊d/2⌋` are odd.
+private theorem card_fin_filter_mod (d : ℕ) :
+    #{t : Fin d | t.val % 2 = 0} = (d + 1) / 2 ∧ #{t : Fin d | t.val % 2 = 1} = d / 2 := by
   induction d with
   | zero => simp
   | succ d ih =>
-    rw [range_add_one, filter_insert, filter_insert]
-    rcases Nat.mod_two_eq_zero_or_one d with h | h
-    · simp only [h, show ((0 : ℕ) = 1) = False by decide, ↓reduceIte]
-      rw [card_insert_of_notMem (by simp), ih.1, ih.2]
-      omega
-    · simp only [h, show ((1 : ℕ) = 0) = False by decide, ↓reduceIte]
-      rw [card_insert_of_notMem (by simp), ih.1, ih.2]
-      omega
-
--- The same counts for the times `0, …, d - 1` of `Fin d`.
-private theorem card_fin_filter_mod (d : ℕ) :
-    #{t : Fin d | t.val % 2 = 0} = (d + 1) / 2 ∧ #{t : Fin d | t.val % 2 = 1} = d / 2 := by
-  have key : ∀ r, #{t : Fin d | t.val % 2 = r} = #{t ∈ range d | t % 2 = r} := fun r => by
-    rw [← card_map Fin.valEmbedding]
-    congr 1
-    ext t
-    simp only [mem_map, mem_filter, mem_univ, true_and, Fin.valEmbedding_apply, mem_range]
-    constructor
-    · rintro ⟨u, hu, rfl⟩
-      exact ⟨u.isLt, hu⟩
-    · rintro ⟨ht, hr⟩
-      exact ⟨⟨t, ht⟩, hr, rfl⟩
-  rw [key, key]
-  exact card_range_filter_mod d
+    simp [Fin.card_filter_univ_succ', Nat.succ_mod_two_eq_zero_iff, Nat.succ_mod_two_eq_one_iff, ih]
+    omega
 
 -- Every order gives disjoint sets of `⌈d/2⌉` and `⌊d/2⌋` places.
 private theorem stonePositions_spec {b d : ℕ} (e : Fin d ↪ Fin b) :
@@ -540,69 +464,21 @@ private def placeColor {b : ℕ} (A B : Finset (Fin b)) (x : Fin b) : Fin 3 :=
 -- The color of a time: `0` for the moves of the first player, `1` for those of the second.
 private def timeColor {d : ℕ} (t : Fin d) : Fin 3 := if t.val % 2 = 0 then 0 else 1
 
--- The places of color `0` are those of the first player.
-private theorem placeColor_eq_zero_iff {b : ℕ} {A B : Finset (Fin b)} (x : Fin b) :
-    placeColor A B x = 0 ↔ x ∈ A := by
-  unfold placeColor
-  split_ifs <;> simp_all
-
--- The places of color `1` are those of the second player, when the two sets are disjoint.
-private theorem placeColor_eq_one_iff {b : ℕ} {A B : Finset (Fin b)} (hAB : Disjoint A B)
-    (x : Fin b) : placeColor A B x = 1 ↔ x ∈ B := by
-  unfold placeColor
-  split_ifs with h1 h2
-  · simp only [Fin.isValue, zero_ne_one, false_iff]
-    exact disjoint_left.1 hAB h1
-  · simp [h2]
-  · simp [h2]
-
--- The times of color `0` are the even ones.
-private theorem timeColor_eq_zero_iff {d : ℕ} (t : Fin d) : timeColor t = 0 ↔ t.val % 2 = 0 := by
-  unfold timeColor
-  split_ifs with h <;> simp [h]
-
--- The times of color `1` are the odd ones.
-private theorem timeColor_eq_one_iff {d : ℕ} (t : Fin d) : timeColor t = 1 ↔ t.val % 2 = 1 := by
-  unfold timeColor
-  split_ifs with h
-  · simp [h]
-  · simp only [true_iff]
-    omega
-
--- No time has color `2`.
-private theorem timeColor_ne_two {d : ℕ} (t : Fin d) : timeColor t ≠ 2 := by
-  unfold timeColor
-  split_ifs <;> decide
-
 -- An order gives the position `(A, B)` exactly when it puts every move on a place of its color.
 private theorem stonePositions_eq_iff {b d : ℕ} {A B : Finset (Fin b)} (hAB : Disjoint A B)
     (hA : A.card = (d + 1) / 2) (hB : B.card = d / 2) (e : Fin d ↪ Fin b) :
     stonePositions e = (A, B) ↔ ∀ t, placeColor A B (e t) = timeColor t := by
-  have hcol0 : ∀ x, placeColor A B x = 0 ↔ x ∈ A := placeColor_eq_zero_iff
-  have hcol1 : ∀ x, placeColor A B x = 1 ↔ x ∈ B := placeColor_eq_one_iff hAB
   constructor
   · intro h t
-    unfold timeColor
-    split_ifs with ht
-    · rw [hcol0, ← show (stonePositions e).1 = A by rw [h]]
-      simp [stonePositions, ht]
-    · rw [hcol1, ← show (stonePositions e).2 = B by rw [h]]
-      simp [stonePositions]
-      omega
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
+    rcases Nat.mod_two_eq_zero_or_one t with ht | ht <;> simp [placeColor, timeColor, ht]
   · intro h
     obtain ⟨-, h1, h2⟩ := stonePositions_spec e
-    refine Prod.ext (eq_of_subset_of_card_le ?_ (by rw [h1, hA]))
-      (eq_of_subset_of_card_le ?_ (by rw [h2, hB]))
-    · simp only [stonePositions, subset_iff, mem_map, mem_filter, mem_univ, true_and]
-      rintro _ ⟨t, ht, rfl⟩
-      have := h t
-      simp only [timeColor, ht, ↓reduceIte] at this
-      exact (hcol0 _).1 this
-    · simp only [stonePositions, subset_iff, mem_map, mem_filter, mem_univ, true_and]
-      rintro _ ⟨t, ht, rfl⟩
-      have := h t
-      simp only [timeColor, show t.val % 2 ≠ 0 by omega, ↓reduceIte] at this
-      exact (hcol1 _).1 this
+    refine Prod.ext (eq_of_subset_of_card_le (fun x hx => ?_) (by rw [h1, hA]))
+      (eq_of_subset_of_card_le (fun x hx => ?_) (by rw [h2, hB]))
+    all_goals
+      obtain ⟨t, ht, rfl⟩ := mem_map.1 hx
+      grind [placeColor, timeColor]
 
 -- Each position comes from `⌈d/2⌉! ⌊d/2⌋!` orders.
 private theorem card_fiber {b d : ℕ} {A B : Finset (Fin b)} (hAB : Disjoint A B)
@@ -613,79 +489,12 @@ private theorem card_fiber {b d : ℕ} {A B : Finset (Fin b)} (hAB : Disjoint A 
     filter_congr fun e _ => stonePositions_eq_iff hAB hA hB e
   rw [hfilter, ← Fintype.card_subtype,
     ProbabilityTheory.card_embedding_comp_eq_prod_descFactorial, Fin.prod_univ_three]
-  have hp0 : #{x | placeColor A B x = 0} = (d + 1) / 2 := by
-    rw [← hA]
-    congr 1
-    ext x
-    simp only [mem_filter, mem_univ, true_and, placeColor_eq_zero_iff]
   have hp1 : #{x | placeColor A B x = 1} = d / 2 := by
     rw [← hB]
     congr 1
-    ext x
-    simp only [mem_filter, mem_univ, true_and, placeColor_eq_one_iff hAB]
-  have ht0 : #{t : Fin d | timeColor t = 0} = (d + 1) / 2 := by
-    rw [← (card_fin_filter_mod d).1]
-    congr 1
-    ext t
-    simp only [mem_filter, mem_univ, true_and, timeColor_eq_zero_iff]
-  have ht1 : #{t : Fin d | timeColor t = 1} = d / 2 := by
-    rw [← (card_fin_filter_mod d).2]
-    congr 1
-    ext t
-    simp only [mem_filter, mem_univ, true_and, timeColor_eq_one_iff]
-  have ht2 : #{t : Fin d | timeColor t = 2} = 0 := by
-    rw [card_eq_zero, filter_eq_empty_iff]
-    exact fun t _ => timeColor_ne_two t
-  rw [hp0, hp1, ht0, ht1, ht2, Nat.descFactorial_self, Nat.descFactorial_self,
-    Nat.descFactorial_zero, mul_one]
-
--- The positions after `d` moves are the pairs of disjoint sets of `⌈d/2⌉` and `⌊d/2⌋` places.
-private theorem image_stonePositions (b d : ℕ) :
-    univ.image (stonePositions (b := b) (d := d)) =
-      (powersetCard ((d + 1) / 2) univ ×ˢ powersetCard (d / 2) univ).filter
-        fun p => Disjoint p.1 p.2 := by
-  ext ⟨A, B⟩
-  simp only [mem_image, mem_univ, true_and, mem_filter, mem_product, mem_powersetCard,
-    subset_univ]
-  constructor
-  · rintro ⟨e, he⟩
-    obtain ⟨h0, h1, h2⟩ := stonePositions_spec e
-    rw [he] at h0 h1 h2
-    exact ⟨⟨h1, h2⟩, h0⟩
-  · rintro ⟨⟨hA, hB⟩, hAB⟩
-    have hpos : 0 < #{e : Fin d ↪ Fin b | stonePositions e = (A, B)} := by
-      rw [card_fiber hAB hA hB]
-      positivity
-    obtain ⟨e, he⟩ := card_pos.1 hpos
-    exact ⟨e, (mem_filter.1 he).2⟩
-
--- The number of pairs of disjoint sets of `a` and `c` places among `b`.
-private theorem card_disjoint_pairs (b a c : ℕ) :
-    #((powersetCard a (univ : Finset (Fin b)) ×ˢ powersetCard c univ).filter
-      fun p => Disjoint p.1 p.2) = b.choose a * (b - a).choose c := by
-  rw [card_eq_sum_card_fiberwise (f := Prod.fst) (t := powersetCard a univ)
-    (s := (powersetCard a (univ : Finset (Fin b)) ×ˢ powersetCard c univ).filter
-      fun p => Disjoint p.1 p.2)
-    fun p hp => (mem_product.1 (mem_filter.1 hp).1).1]
-  have hfib : ∀ A ∈ powersetCard a (univ : Finset (Fin b)),
-      #{p ∈ (powersetCard a (univ : Finset (Fin b)) ×ˢ powersetCard c univ).filter
-        (fun p => Disjoint p.1 p.2) | p.1 = A} = (b - a).choose c := fun A hA => by
-    have hAc := (mem_powersetCard.1 hA).2
-    have hset : {p ∈ (powersetCard a (univ : Finset (Fin b)) ×ˢ powersetCard c univ).filter
-        (fun p => Disjoint p.1 p.2) | p.1 = A} =
-        (powersetCard c Aᶜ).map ⟨fun B => (A, B), fun B B' h => (Prod.ext_iff.1 h).2⟩ := by
-      ext ⟨A', B⟩
-      simp only [mem_filter, mem_product, mem_powersetCard, subset_univ, true_and, mem_map]
-      constructor
-      · rintro ⟨⟨⟨-, hB⟩, hd⟩, rfl⟩
-        exact ⟨B, ⟨fun x hx => mem_compl.2 fun hxA => disjoint_left.1 hd hxA hx, hB⟩, rfl⟩
-      · rintro ⟨B', ⟨hB'c, hB'⟩, h⟩
-        obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-        refine ⟨⟨⟨hAc, hB'⟩, disjoint_left.2 fun x hxA hxB => ?_⟩, rfl⟩
-        exact mem_compl.1 (hB'c hxB) hxA
-    rw [hset, card_map, card_powersetCard, card_compl, Fintype.card_fin, hAc]
-  rw [sum_congr rfl hfib, sum_const, card_powersetCard, card_univ, Fintype.card_fin,
-    smul_eq_mul]
+    grind [placeColor, disjoint_left]
+  rw [hp1]
+  simp [placeColor, timeColor, ite_eq_iff, hA, card_fin_filter_mod, Nat.descFactorial_self]
 
 /-- **When two players put stones in turn on $b$ places, each place at most once, every order of $d$
 moves gives disjoint sets of $\lceil d/2 \rceil$ and $\lfloor d/2 \rfloor$ places, each such pair of
@@ -718,15 +527,20 @@ theorem stones_in_turn (b d : ℕ) :
     Fintype.card (Fin d ↪ Fin b) = b.descFactorial d ∧
     b.descFactorial d =
       (univ.image (stonePositions (b := b) (d := d))).card * (((d + 1) / 2)! * (d / 2)!) := by
-  refine ⟨stonePositions_spec, fun A B hAB hA hB => card_fiber hAB hA hB, ?_, by
-    rw [Fintype.card_embedding_eq, Fintype.card_fin, Fintype.card_fin], ?_⟩
-  · rw [image_stonePositions, card_disjoint_pairs]
-  · have h1 : b.descFactorial d = (univ : Finset (Fin d ↪ Fin b)).card := by
-      rw [card_univ, Fintype.card_embedding_eq, Fintype.card_fin, Fintype.card_fin]
-    rw [h1, card_eq_sum_card_image stonePositions univ, ← smul_eq_mul, ← sum_const]
-    refine sum_congr rfl fun p hp => ?_
-    rw [image_stonePositions] at hp
-    simp only [mem_filter, mem_product, mem_powersetCard, subset_univ, true_and] at hp
-    exact card_fiber hp.2 hp.1.1 hp.1.2
+  have horders : Fintype.card (Fin d ↪ Fin b) = b.descFactorial d := by
+    rw [Fintype.card_embedding_eq, Fintype.card_fin, Fintype.card_fin]
+  have hcount : b.descFactorial d =
+      (univ.image (stonePositions (b := b) (d := d))).card * (((d + 1) / 2)! * (d / 2)!) := by
+    rw [← horders, ← card_univ, card_eq_sum_card_image stonePositions univ]
+    refine sum_const_nat fun p hp => ?_
+    obtain ⟨e, -, rfl⟩ := mem_image.1 hp
+    obtain ⟨h, hA, hB⟩ := stonePositions_spec e
+    exact card_fiber h hA hB
+  refine ⟨stonePositions_spec, fun A B => card_fiber,
+    Nat.eq_of_mul_eq_mul_right (by positivity) (hcount.symm.trans ?_), horders, hcount⟩
+  rw [← Nat.descFactorial_mul_descFactorial (show (d + 1) / 2 ≤ d by omega),
+    show d - (d + 1) / 2 = d / 2 by omega, Nat.descFactorial_eq_factorial_mul_choose,
+    Nat.descFactorial_eq_factorial_mul_choose]
+  ring
 
 end Cslib.Planning.CommutingMoves
