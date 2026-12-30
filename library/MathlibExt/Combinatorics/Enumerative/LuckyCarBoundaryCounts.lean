@@ -219,7 +219,7 @@ private theorem tail_success {m : ℕ} (π : Fin m → Fin (m + 1)) (a j : Fin (
     (occ : {s : Finset (Fin (m + 1)) // s.card ≤ m}) (ho : linOccAux m (m + 1) π m = some occ)
     (hole : ∀ b, b ∉ occ.val ↔ b = j) :
     IsParkingFunction (m + 1) (Fin.snoc π a) ↔ a ≤ j := by
-  rw [IsParkingFunction, ← linSuccess_iff_isPartialParkingFunction _ _ _ le_rfl]
+  rw [IsParkingFunction, ← linSuccess_iff_isPartialParkingFunction _ _ _]
   have hpre := (append_prefix π a m le_rfl).trans ho
   unfold LinSuccess
   simp only [linOccAux, hpre, dite_eq_left (by omega : m < m + 1)]
@@ -255,7 +255,7 @@ private theorem last_iff_shuffle {m : ℕ} (π : Fin m → Fin (m + 1)) (a : Fin
   rw [← hclass]
   change (IsParkingFunction (m + 1) f ∧ _) ↔ _
   by_cases hp : IsParkingFunction (m + 1) f
-  · have hs := (linSuccess_iff_isPartialParkingFunction _ _ f le_rfl).mpr hp
+  · have hs := (linSuccess_iff_isPartialParkingFunction _ _ f).mpr hp
     obtain ⟨o, ho⟩ := linOccAux_eq_some_of_isSome _ _ f m
       (linOccAux_some_of_le _ _ f m (by omega) hs)
     have hπ : linOccAux m (m + 1) π m = some o := (append_prefix π a m le_rfl).symm.trans ho
@@ -329,7 +329,7 @@ private theorem lucky_zero_iff {m : ℕ} (f : Fin (m + 1) → Fin (m + 1)) (hp :
   have lucky (b : Fin (m + 1)) (hb : f b = 0) (h : ∀ j < b, f j ≠ 0) : IsLuckyCar f b :=
     lucky_of_lt_before fun j hj => hb ▸ Fin.pos_iff_ne_zero.mpr (h j hj)
   refine ⟨fun hi => ?_, lucky i hfi⟩
-  have hs := (linSuccess_iff_isPartialParkingFunction _ _ f le_rfl).mpr hp
+  have hs := (linSuccess_iff_isPartialParkingFunction _ _ f).mpr hp
   have he : parkSpots f i = parkSpots f a :=
     hi.trans (hfi.trans (ha.symm.trans (lucky a ha first).symm))
   rw [spot_assign f hs i, spot_assign f hs a] at he

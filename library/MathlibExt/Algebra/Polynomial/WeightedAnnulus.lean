@@ -24,27 +24,26 @@ public lemma eval_eq {n : ℕ} (a : Fin (n + 1) → ℂ) (d : Fin (n + 1) → �
     eval z (∑ k, monomial (d k) (a k)) = ∑ k, a k * z ^ d k := by
   simp only [eval_finsetSum, eval_monomial]
 
-/-- **Weighted coefficient bounds give a root-free annulus.** Let $n \ge 2$ and
-$P(z)=\sum_{k=0}^n a_k z^{d_k}$, with nonzero complex coefficients and integer exponents
-$0=d_0 < \cdots < d_n$. Fix $0 < j < n$ and positive real weights $\mu_k$ for $k\ne j$
-whose sum is at most one. The value at $j$ is ignored. For $0 < A < B$, assume
-$|a_k|A^{d_k-d_j}\le\mu_k|a_j|$ for $k < j$ and $|a_k|B^{d_k-d_j}\le\mu_k|a_j|$ for
-$k > j$. Then $P(z)\ne 0$ whenever $A < |z| < B$.
+/-- **Weighted coefficient bounds give a root-free annulus.** Let $n \in \mathbb{N}$ and
+$P(z)=\sum_{k=0}^n a_k z^{d_k}$, with nonzero complex coefficients and strictly increasing
+natural exponents $d_0 < \cdots < d_n$. Fix $j \in \{1, \dots, n\}$ and real weights $\mu_k$
+for $k\ne j$ whose sum is at most one (the value at $j$ is ignored). For $A > 0$ and
+$B \in \mathbb{R}$, assume $|a_k|A^{d_k-d_j}\le\mu_k|a_j|$ for $k < j$ and
+$|a_k|B^{d_k-d_j}\le\mu_k|a_j|$ for $k > j$. Then $P(z)\ne 0$ whenever $A < |z| < B$.
 
-The lower bound on $n$, the upper bound on $j$, the zero initial exponent and positivity
-of the weights specify the family but are not needed for the strict comparison. The two strict
-inequalities on $|z|$ already imply $A < B$.
+The cited theorem takes $n \ge 2$, $d_0 = 0$, $j < n$, $\mu_k > 0$, and $A < B$; here $A < B$
+follows from $A < |z| < B$, and the strict comparison holds without the extra restrictions.
 
 Source: [Anca Iuliana Bonciocat and Nicolae Ciprian Bonciocat, *The Irreducibility of
 Polynomials That Have One Large Coefficient and Take a Prime Value* (Section 2,
 proof of Theorem 1.2, pp. 515–516,
 especially inequality (2))][bonciocat2009irreducibility] (not read; unverified). -/
-public lemma nonvanishing {n : ℕ} (_hn : 2 ≤ n) (a : Fin (n + 1) → ℂ) (ha : ∀ k, a k ≠ 0)
-    (d : Fin (n + 1) → ℕ) (_d0 : d 0 = 0) (hd : StrictMono d)
-    (j : Fin (n + 1)) (hj : 0 < j) (_hj' : j.val < n)
-    (μ : Fin (n + 1) → ℝ) (_hp : ∀ k, k ≠ j → 0 < μ k)
+public lemma nonvanishing {n : ℕ} (a : Fin (n + 1) → ℂ) (ha : ∀ k, a k ≠ 0)
+    (d : Fin (n + 1) → ℕ) (hd : StrictMono d)
+    (j : Fin (n + 1)) (hj : 0 < j)
+    (μ : Fin (n + 1) → ℝ)
     (hs : ∑ k ∈ univ.erase j, μ k ≤ 1)
-    (A B : ℝ) (hA : 0 < A) (_hAB : A < B)
+    (A B : ℝ) (hA : 0 < A)
     (left : ∀ k < j, ‖a k‖ * A ^ ((d k : ℤ) - d j) ≤ μ k * ‖a j‖)
     (right : ∀ k > j, ‖a k‖ * B ^ ((d k : ℤ) - d j) ≤ μ k * ‖a j‖)
     (z : ℂ) (lo : A < ‖z‖) (hi : ‖z‖ < B) :

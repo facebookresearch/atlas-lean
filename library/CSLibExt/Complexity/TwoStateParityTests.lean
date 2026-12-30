@@ -239,17 +239,16 @@ private theorem perm_gap (p : (Word n) → ℝ) (hn : ∑ x, p x = 1) (T : Prog 
   · rw [center_chi p M h]
 
 /-- **Maximum advantage of permutation programs.**
-On a normalized binary law of positive length, some nonempty parity mask maximizes the absolute
-signed bias. One half of that maximum is exactly the greatest acceptance advantage of any
-two-state permutation program. The factor two converts a ±1 expectation to a Boolean acceptance
-probability. At length zero every test is constant; no nonempty mask exists there. Nonnegativity
-of $p$ is not used by the proof; the statement holds for every real table of total mass one, and
-it is kept because $p$ is a probability law.
+On a real table $p$ of total mass one on binary words of positive length (in particular any
+probability law), some nonempty parity mask maximizes the absolute signed bias. One half of that
+maximum is exactly the greatest acceptance advantage of any two-state permutation program. The
+factor two converts a ±1 expectation to a Boolean acceptance probability. At length zero every
+test is constant; no nonempty mask exists there.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.1.1, p. 214, defines advantage; §8.2.1, p. 292, mentions restricted programs. The exact
 extremal equivalence here is specific to two states. -/
-theorem maximum (p : (Word n) → ℝ) (_pos : ∀ x, 0 ≤ p x) (hn : ∑ x, p x = 1) (len : 0 < n) :
+theorem maximum (p : (Word n) → ℝ) (hn : ∑ x, p x = 1) (len : 0 < n) :
     ∃ M : Word n, M ≠ (fun _ => false) ∧ (∀ N : Word n, N ≠ (fun _ => false) →
       |gap p (chi N)| ≤ |gap p (chi M)|) ∧ IsGreatest {v | ∃ (T : Prog n) (s : Bool),
         (∀ j b, Function.Bijective (T j b)) ∧ advantage p T s = v} (|gap p (chi M)| / 2) := by
@@ -275,14 +274,14 @@ theorem maximum (p : (Word n) → ℝ) (_pos : ∀ x, 0 ≤ p x) (hn : ∑ x, p 
 Suppose `ε ≥ 0` and the absolute signed bias of every nonempty input parity is at most `ε`. The
 acceptance gap is at most `(n+1)ε/2` even with arbitrary resets. Each of the at most `n+1` terms in the
 last-reset expansion is a product of unary functions taking values in `[-1,1]`. Its Fourier
-coefficients have absolute sum at most one; no independence of the bits of the tested law is
-required. Nonnegativity of $p$ is not used by the proof; the statement holds for every real table
-of total mass one, and it is kept because $p$ is a probability law.
+coefficients have absolute sum at most one; no independence of the bits of the tested table is
+required. The bound holds for every real table $p$ of total mass one (in particular any
+probability law).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §8.2.1, pp. 291–292, describes restricted read-once tests. This finite width-two error transfer
 is proved here; it does not construct a generator for wider programs. -/
-theorem small_bias (p : (Word n) → ℝ) (_pos : ∀ x, 0 ≤ p x) (hn : ∑ x, p x = 1)
+theorem small_bias (p : (Word n) → ℝ) (hn : ∑ x, p x = 1)
     (ε : ℝ) (he : 0 ≤ ε) (hb : ∀ M : Word n, M ≠ (fun _ => false) → |gap p (chi M)| ≤ ε)
     (T : Prog n) (s : Bool) : advantage p T s ≤ (n + 1) * ε / 2 := by
   let d (x : Word n) := p x - 1 / (2 : ℝ) ^ n
@@ -483,7 +482,7 @@ theorem small_bias_eval (μ : PMF (Word n)) (ε : ℝ) (he : 0 ≤ ε)
   obtain ⟨T, s, g, hg⟩ := eval_eq_run P
   let d (x : Word n) := (μ x).toReal - 1 / (2 : ℝ) ^ n
   have hd : ∑ x, d x = 0 := center _ (pmf_sum μ)
-  have base := small_bias (fun x => (μ x).toReal) (fun _ => ENNReal.toReal_nonneg) (pmf_sum μ)
+  have base := small_bias (fun x => (μ x).toReal) (pmf_sum μ)
     ε he hb T s
   rw [advantage] at base
   rw [← gap_eq_advantage]

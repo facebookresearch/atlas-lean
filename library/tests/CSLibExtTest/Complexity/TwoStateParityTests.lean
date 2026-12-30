@@ -46,7 +46,7 @@ example : reset (andProg 1 false) = 1 ∧ slope (andProg 1 false) = 0 ∧
 example : IsGreatest {v | ∃ (T : Fin 2 → Bool → Bool → Bool) (s : Bool),
     (∀ j b, Function.Bijective (T j b)) ∧ advantage atom T s = v} (1 / 2) := by
   have norm : ∑ x, atom x = 1 := by simp [atom]
-  obtain ⟨M, _, _, h⟩ := maximum atom (fun x => by simp [atom]; split_ifs <;> norm_num) norm
+  obtain ⟨M, _, _, h⟩ := maximum atom norm
     (by decide)
   have one : |gap atom (chi M)| = 1 := by
     have ev : gap atom (chi M) = chi M (fun _ => true) := by
@@ -88,7 +88,7 @@ example (T : Fin 2 → Bool → Bool → Bool) (s : Bool) : advantage unif T s �
   have hb (M : Fin 2 → Bool) (hM : M ≠ fun _ => false) : |gap unif (chi M)| ≤ 0 := by
     rcases nonempty_mask M hM with rfl | rfl | rfl <;>
       norm_num [gap, dotProduct, unif, sumTwo, chiTwo, Fintype.sum_bool]
-  simpa using small_bias unif (fun _ => by norm_num [unif]) (by simp [unif]) 0 le_rfl
+  simpa using small_bias unif (by simp [unif]) 0 le_rfl
     hb T s
 
 -- A nonuniform law: half uniform, half the point mass at `11`. Every nonempty parity has bias
@@ -107,7 +107,6 @@ example : (∀ M : Fin 2 → Bool, M ≠ (fun _ => false) → |gap halfAtom (chi
       Fintype.sum_bool]
   refine ⟨bias, adv, ?_⟩
   have z := small_bias halfAtom
-    (fun x => by unfold halfAtom atom; split_ifs <;> norm_num)
     (by norm_num [halfAtom, atom, sumTwo, funext_iff, Fin.forall_fin_two, Fintype.sum_bool])
     (1 / 2) (by norm_num) (fun M hM => (bias M hM).le) andProg true
   norm_num at z; linarith

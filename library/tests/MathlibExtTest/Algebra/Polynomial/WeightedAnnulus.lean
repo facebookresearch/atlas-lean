@@ -21,10 +21,10 @@ The two weights away from index one sum to one. -/
 example (z : ℂ) (lo : 2 < ‖z‖) (hi : ‖z‖ < 4) : 64 + 32 * z ^ 2 + z ^ 4 ≠ 0 := by
   let a (k : Fin 3) : ℂ := if k = 0 then 64 else if k = 1 then 32 else 1
   let d (k : Fin 3) := 2 * k.val
-  have h := nonvanishing (n := 2) le_rfl a (by intro k; fin_cases k <;> norm_num [a])
-    d rfl (fun _ _ h => Nat.mul_lt_mul_of_pos_left h (by decide))
-    1 (by decide) (by decide) (fun _ => 1 / 2) (by norm_num)
-    (by norm_num [sum_erase_eq_sub (mem_univ _), Fin.sum_univ_succ]) 2 4 (by norm_num) (by norm_num)
+  have h := nonvanishing (n := 2) a (by intro k; fin_cases k <;> norm_num [a])
+    d (fun _ _ h => Nat.mul_lt_mul_of_pos_left h (by decide))
+    1 (by decide) (fun _ => 1 / 2)
+    (by norm_num [sum_erase_eq_sub (mem_univ _), Fin.sum_univ_succ]) 2 4 (by norm_num)
     (by intro k hk; fin_cases k <;> norm_num at hk; norm_num [a, d])
     (by intro k hk; fin_cases k <;> norm_num at hk; norm_num [a, d]) z lo hi
   rw [eval_eq] at h

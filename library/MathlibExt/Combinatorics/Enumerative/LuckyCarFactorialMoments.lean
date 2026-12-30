@@ -139,7 +139,7 @@ termination_by i.val - j
 private theorem circleWeight_lift {n : ℕ} (f : Fin n → Fin n) (hf : IsParkingFunction n f) :
     circleWeight (lift n n f) le_rfl = X ^ luckyCount f := by
   have hf' : LinSuccess n n f :=
-    (linSuccess_iff_isPartialParkingFunction n n f le_rfl).mpr hf
+    (linSuccess_iff_isPartialParkingFunction n n f).mpr hf
   have hspot (i : Fin n) : emb n (parkSpots f i) =
       parkAssign n n (lift n n f) le_rfl i.val i.isLt := by
     simpa [parkSpots] using parkSpotsFrom_eq_parkAssign f hf' i 0 (Nat.zero_le _) ⟨∅, by simp⟩

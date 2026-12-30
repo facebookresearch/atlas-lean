@@ -111,7 +111,7 @@ public theorem IsPartialParkingFunction.isMeteredParkingFunction {m n : ℕ} (hm
     {f : Fin m → Fin n} (hf : IsPartialParkingFunction m n f) (t : ℕ) :
     IsMeteredParkingFunction t f := by
   obtain ⟨occ, hocc⟩ := Option.isSome_iff_exists.mp <|
-    (PollakPartialParking.linSuccess_iff_isPartialParkingFunction m n f hmn).2 hf
+    (PollakPartialParking.linSuccess_iff_isPartialParkingFunction m n f).2 hf
   have hist := IsPartialParkingFunction.metered_prefix f t m le_rfl hocc
   simp only [List.take_of_length_le (show (List.ofFn fun i => (f i : ℕ)).length ≤ m by simp)]
     at hist

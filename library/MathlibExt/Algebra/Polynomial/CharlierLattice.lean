@@ -44,15 +44,15 @@ private theorem recurrence (a b : ℝ) (hb : 0 < b) (k : ℕ) :
         (n + 1 : ℝ) * (b + n) * ((ascPochhammer ℝ n).eval b * n.factorial) by ac_rfl,
       mul_div_mul_left _ _ hc.ne']
 
-/-- For positive real `a` and `b`, the generalized Charlier weights satisfy the Pearson identity
-`a * w(k - 1) = k * (k + b - 1) * w(k)` at every nonnegative integer `k`, with `w(-1) = 0`
-and rising factorial of order zero equal to one. Positivity of `a` specifies the weight family;
-the recurrence itself only needs positivity of `b`.
+/-- For real `a` and positive real `b`, the generalized Charlier weights satisfy the Pearson
+identity `a * w(k - 1) = k * (k + b - 1) * w(k)` at every nonnegative integer `k`, with
+`w(-1) = 0` and rising factorial of order zero equal to one. The orthogonal-polynomial weight
+family takes `a > 0`; the algebraic recurrence holds for all `a ∈ ℝ`.
 
 Source: Christophe Smet and Walter Van Assche, “Orthogonal polynomials on a bi-lattice,”
 Constructive Approximation 36 (2012), 215–242, doi:10.1007/s00365-011-9145-8;
 arXiv:1101.1817v1, Section 2.1, (2.1)–(2.2), p. 4 (not read; unverified). -/
-public theorem pearson (a b : ℝ) (_ha : 0 < a) (hb : 0 < b) (k : ℕ) :
+public theorem pearson (a b : ℝ) (hb : 0 < b) (k : ℕ) :
     weight a b (-1) = 0 ∧ (ascPochhammer ℝ 0).eval b = 1 ∧
       a * weight a b ((k : ℤ) - 1) = (k : ℝ) * (k + b - 1) * weight a b k :=
   ⟨by simp [weight], by simp, recurrence a b hb k⟩
