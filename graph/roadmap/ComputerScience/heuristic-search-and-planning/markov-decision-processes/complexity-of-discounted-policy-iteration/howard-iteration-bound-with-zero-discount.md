@@ -21,8 +21,7 @@ Results stated with one action set at every state apply through the reduction on
 
 ## Expansion
 
-Settle the zero-discount endpoint of the displayed bound, counting only policy changes,
-including the case of one available action at every state.
+A source that settles the iteration bound at $\gamma=0$ under this tie rule is still needed.
 
 ## Depends on
 
@@ -35,7 +34,8 @@ including the case of one available action at every state.
 
 ## Proof depends on
 
-- [Policy improvement theorem](../../policy-iteration/policy-value-le-policy-value-improve.md)
+- [A policy's value satisfies its Bellman equation](../../value-iteration/policy-bellman-policy-value.md): at $\gamma=0$, the expected immediate reward of the incumbent.
+- [The optimal value solves the Bellman optimality equation](../../value-iteration/bellman-optimal-value.md): at $\gamma=0$, the largest expected immediate reward at each state.
 - [Scherrer's iteration bound for Howard's policy iteration](howard-iteration-bound.md): only for $0<\gamma<1$.
 
 ## Sources
