@@ -224,68 +224,6 @@ theorem combine_interval {n : Nat} {i j k next : Fin n}
     omega
   simpa only [hLength] using combined
 
-theorem candidate_cost_le {n : Nat} (dimensions : Vector Nat (n + 1))
-    {i j k next : Fin n} {left right : Cell n}
-    (hik : i.val ≤ k.val) (hkj : k.val < j.val) (hNext : next.val = k.val + 1)
-    (hLeft : CellOptimal dimensions i k left)
-    (hRight : CellOptimal dimensions next j right)
-    {leftTree rightTree : Parenthesization n}
-    (hLeftTree : IsInterval i.val (intervalLength i k) leftTree)
-    (hRightTree : IsInterval next.val (intervalLength next j) rightTree) :
-    left.cost + right.cost +
-        dimensions.get i.castSucc * dimensions.get k.succ * dimensions.get j.succ ≤
-      scalarMultiplicationCost dimensions (.multiply leftTree rightTree) := by
-  have hLeftBound := hLeft.2.2 leftTree hLeftTree
-  have hRightBound := hRight.2.2 rightTree hRightTree
-  simp only [scalarMultiplicationCost]
-  rw [hLeftTree.rows_eq dimensions, hLeftTree.cols_eq dimensions,
-    hRightTree.cols_eq dimensions]
-  have hLeftEnd : i.val + intervalLength i k = k.val + 1 := by
-    simp only [intervalLength]
-    omega
-  have hRightEnd : next.val + intervalLength next j = j.val + 1 := by
-    simp only [intervalLength]
-    omega
-  have hRows :
-      dimensions.get ⟨i.val, by omega⟩ = dimensions.get i.castSucc := by
-    congr 1
-  have hMiddle :
-      dimensions.get ⟨i.val + intervalLength i k, by omega⟩ = dimensions.get k.succ := by
-    exact congrArg dimensions.get (Fin.ext hLeftEnd)
-  have hCols :
-      dimensions.get ⟨next.val + intervalLength next j, by omega⟩ = dimensions.get j.succ := by
-    exact congrArg dimensions.get (Fin.ext hRightEnd)
-  rw [hRows, hMiddle, hCols]
-  omega
-
-theorem candidate_cost_eq_witness {n : Nat}
-    (dimensions : Vector Nat (n + 1)) {i j k next : Fin n}
-    {left right : Cell n} (hik : i.val ≤ k.val) (hkj : k.val < j.val)
-    (hNext : next.val = k.val + 1)
-    (hLeft : CellOptimal dimensions i k left)
-    (hRight : CellOptimal dimensions next j right) :
-    scalarMultiplicationCost dimensions (.multiply left.witness right.witness) =
-      left.cost + right.cost +
-        dimensions.get i.castSucc * dimensions.get k.succ * dimensions.get j.succ := by
-  simp only [scalarMultiplicationCost, hLeft.2.1, hRight.2.1]
-  rw [hLeft.1.rows_eq dimensions, hLeft.1.cols_eq dimensions,
-    hRight.1.cols_eq dimensions]
-  have hLeftEnd : i.val + intervalLength i k = k.val + 1 := by
-    simp only [intervalLength]
-    omega
-  have hRightEnd : next.val + intervalLength next j = j.val + 1 := by
-    simp only [intervalLength]
-    omega
-  have hRows : dimensions.get ⟨i.val, by omega⟩ = dimensions.get i.castSucc := by
-    congr 1
-  have hMiddle :
-      dimensions.get ⟨i.val + intervalLength i k, by omega⟩ = dimensions.get k.succ := by
-    exact congrArg dimensions.get (Fin.ext hLeftEnd)
-  have hCols :
-      dimensions.get ⟨next.val + intervalLength next j, by omega⟩ = dimensions.get j.succ := by
-    exact congrArg dimensions.get (Fin.ext hRightEnd)
-  rw [hRows, hMiddle, hCols]
-
 theorem combine_cost_eq {n : Nat} (dimensions : Vector Nat (n + 1))
     {i j k next : Fin n} (hik : i.val ≤ k.val) (hkj : k.val < j.val)
     (hNext : next.val = k.val + 1) {leftTree rightTree : Parenthesization n}
@@ -357,8 +295,25 @@ theorem scanSplits_correct {n : Nat} (dimensions : Vector Nat (n + 1))
           IsInterval i.val (intervalLength i j) candidate.witness := by
         exact combine_interval hik hkj hNext hLeftOptimal.1 hRightOptimal.1
       have hCandidateCost :
-          scalarMultiplicationCost dimensions candidate.witness = candidate.cost := by
-        exact candidate_cost_eq_witness dimensions hik hkj hNext hLeftOptimal hRightOptimal
+          scalarMultiplicationCost dimensions candidate.witness = candidate.cost :=
+        combine_cost_eq dimensions hik hkj hNext hLeftOptimal.1 hRightOptimal.1
+          hLeftOptimal.2.1 hRightOptimal.2.1
+      have hNewSplit {leftLength rightLength : Nat} {leftTree rightTree : Parenthesization n}
+          (hLeftTree : IsInterval i.val leftLength leftTree)
+          (hRightTree : IsInterval (i.val + leftLength) rightLength rightTree)
+          (hTotal : leftLength + rightLength = intervalLength i j)
+          (hSplit : leftLength = count + 1) :
+          candidate.cost ≤ scalarMultiplicationCost dimensions (.multiply leftTree rightTree) := by
+        have hLeftLengthEq : leftLength = intervalLength i k := by
+          simp [intervalLength, k, hSplit]
+        have hRightLengthEq : rightLength = intervalLength next j := by
+          simp only [next, intervalLength] at hTotal ⊢
+          omega
+        rw [hLeftLengthEq] at hLeftTree hRightTree
+        rw [hRightStart, hRightLengthEq] at hRightTree
+        rw [combine_cost_eq dimensions hik hkj hNext hLeftTree hRightTree rfl rfl]
+        exact Nat.add_le_add_right (Nat.add_le_add
+          (hLeftOptimal.2.2 leftTree hLeftTree) (hRightOptimal.2.2 rightTree hRightTree)) _
       have hCandidateSplit : CellSplitCorrect dimensions table i j candidate := by
         right
         exact ⟨k, next, left, right, hik, hkj, rfl, hNext, hLeftGet, hRightGet, rfl, rfl⟩
@@ -375,26 +330,12 @@ theorem scanSplits_correct {n : Nat} (dimensions : Vector Nat (n + 1))
           change PartialBestCorrect dimensions table i j (count + 1) (some candidate)
           have hCountZero : count = 0 := by
             simpa [hPrev, PartialBestCorrect] using hPrevious
-          subst count
           refine ⟨hCandidateInterval, hCandidateCost, hCandidateSplit,
             ⟨k, rfl, by simp [k]⟩, ?_⟩
           intro leftLength rightLength leftTree rightTree hLeftTree hRightTree hTotal hBound
           have hLeftPos := hLeftTree.length_pos
-          have hLeftLengthEq : leftLength = intervalLength i k := by
-            simp only [k, intervalLength]
-            omega
-          have hRightLengthEq : rightLength = intervalLength next j := by
-            simp only [next, intervalLength] at hTotal ⊢
-            simp only [intervalLength] at hLength
-            omega
-          constructor
-          · apply candidate_cost_le dimensions hik hkj hNext hLeftOptimal hRightOptimal
-            · simpa only [hLeftLengthEq] using hLeftTree
-            · have hRightTree' : IsInterval next.val rightLength rightTree := by
-                simpa only [hLeftLengthEq, hRightStart] using hRightTree
-              simpa only [hRightLengthEq] using hRightTree'
-          · intro hEqual
-            exact ⟨k, rfl, by simp only [k]; omega⟩
+          exact ⟨hNewSplit hLeftTree hRightTree hTotal (by omega),
+            fun _ => ⟨k, rfl, by simp only [k]; omega⟩⟩
       | some current =>
           simp only
           change PartialBestCorrect dimensions table i j (count + 1)
@@ -406,57 +347,22 @@ theorem scanSplits_correct {n : Nat} (dimensions : Vector Nat (n + 1))
             refine ⟨hCandidateInterval, hCandidateCost, hCandidateSplit,
               ⟨k, rfl, by simp [k]⟩, ?_⟩
             intro leftLength rightLength leftTree rightTree hLeftTree hRightTree hTotal hBound
-            constructor
-            · by_cases hOld : leftLength ≤ count
-              · exact (Nat.le_of_lt hImprove).trans
-                  (hCurrent.2.2.2.2 hLeftTree hRightTree hTotal hOld).1
-              · have hLeftLengthEq : leftLength = intervalLength i k := by
-                  simp only [k, intervalLength]
-                  omega
-                have hRightLengthEq : rightLength = intervalLength next j := by
-                  simp only [next, intervalLength] at hTotal ⊢
-                  simp only [intervalLength] at hLength
-                  omega
-                apply candidate_cost_le dimensions hik hkj hNext hLeftOptimal hRightOptimal
-                · simpa only [hLeftLengthEq] using hLeftTree
-                · have hRightTree' : IsInterval next.val rightLength rightTree := by
-                    simpa only [hLeftLengthEq, hRightStart] using hRightTree
-                  simpa only [hRightLengthEq] using hRightTree'
-            · intro hEqual
-              refine ⟨k, rfl, ?_⟩
-              by_cases hOld : leftLength ≤ count
-              · have hOldBound :=
-                  (hCurrent.2.2.2.2 hLeftTree hRightTree hTotal hOld).1
-                omega
-              · simp only [k]
-                omega
+            by_cases hOld : leftLength ≤ count
+            · have hOldBound := (hCurrent.2.2.2.2 hLeftTree hRightTree hTotal hOld).1
+              have hBetter := hImprove.trans_le hOldBound
+              exact ⟨hBetter.le, fun h => (hBetter.ne h).elim⟩
+            · exact ⟨hNewSplit hLeftTree hRightTree hTotal (by omega),
+                fun _ => ⟨k, rfl, by simp only [k]; omega⟩⟩
           · simp only [hImprove, ↓reduceIte]
             obtain ⟨selected, hSelectedSplit, hSelectedBound⟩ := hCurrent.2.2.2.1
             refine ⟨hCurrent.1, hCurrent.2.1, hCurrent.2.2.1,
               ⟨selected, hSelectedSplit, by omega⟩, ?_⟩
             intro leftLength rightLength leftTree rightTree hLeftTree hRightTree hTotal hBound
-            constructor
-            · by_cases hOld : leftLength ≤ count
-              · exact (hCurrent.2.2.2.2 hLeftTree hRightTree hTotal hOld).1
-              · have hLeftLengthEq : leftLength = intervalLength i k := by
-                  simp only [k, intervalLength]
-                  omega
-                have hRightLengthEq : rightLength = intervalLength next j := by
-                  simp only [next, intervalLength] at hTotal ⊢
-                  simp only [intervalLength] at hLength
-                  omega
-                have hCandidateBound :=
-                  candidate_cost_le dimensions hik hkj hNext hLeftOptimal hRightOptimal
-                    (by simpa only [hLeftLengthEq] using hLeftTree)
-                    (by
-                      have hRightTree' : IsInterval next.val rightLength rightTree := by
-                        simpa only [hLeftLengthEq, hRightStart] using hRightTree
-                      simpa only [hRightLengthEq] using hRightTree')
-                exact (Nat.le_of_not_gt hImprove).trans hCandidateBound
-            · intro hEqual
-              by_cases hOld : leftLength ≤ count
-              · exact (hCurrent.2.2.2.2 hLeftTree hRightTree hTotal hOld).2 hEqual
-              · exact ⟨selected, hSelectedSplit, by omega⟩
+            by_cases hOld : leftLength ≤ count
+            · exact hCurrent.2.2.2.2 hLeftTree hRightTree hTotal hOld
+            · exact ⟨(Nat.le_of_not_gt hImprove).trans
+                (hNewSplit hLeftTree hRightTree hTotal (by omega)),
+                fun _ => ⟨selected, hSelectedSplit, by omega⟩⟩
 
 theorem CellSplitCorrect.tableSet_of_not_shorter {n : Nat}
     (dimensions : Vector Nat (n + 1)) (table : Table n)
