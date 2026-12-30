@@ -44,6 +44,7 @@ statement and definitions are unchanged.
 module
 
 public import Mathlib
+import MathlibExt.Analysis.Calculus.ContinuousPartialsContDiff
 import MathlibExt.Analysis.Complex.SeveralVariables.Analytic
 import MathlibExt.LinearAlgebra.AlmostComplexStructure
 
@@ -2960,85 +2961,16 @@ private theorem hasFDerivAt_of_partials : ∀ {m : ℕ} {g : (Fin m → ℝ) →
     (∀ j, ContinuousOn (g' j) O) → ∀ x ∈ O,
     HasFDerivAt g (∑ j, (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) j).smulRight
       (g' j x)) x := by
-  intro m
-  induction m with
-  | zero =>
-    intro g g' O _ _ _ x _
-    have h : (∑ j, (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 0 => ℝ) j).smulRight
-      (g' j x)) = 0 := by simp
-    rw [h]
-    exact hasFDerivAt_of_subsingleton g x
-  | succ m ih =>
-    intro g g' O hO hd hc x hx
-    have hcons : Continuous fun p : ℝ × (Fin m → ℝ) => (Fin.cons p.1 p.2 : Fin (m + 1) → ℝ) := by
-      refine continuous_pi fun i => ?_
-      refine Fin.cases ?_ (fun j => ?_) i
-      · simpa using continuous_fst
-      · exact (continuous_apply j).comp continuous_snd
-    set O' : Set (ℝ × (Fin m → ℝ)) := (fun p => (Fin.cons p.1 p.2 : Fin (m + 1) → ℝ)) ⁻¹' O with hO'
-    have hO'o : IsOpen O' := hO.preimage hcons
-    have hx' : (Fin.cons (x 0) (Fin.tail x) : Fin (m + 1) → ℝ) = x := Fin.cons_self_tail x
-    have hxO : ((x 0, Fin.tail x) : ℝ × (Fin m → ℝ)) ∈ O' := by
-      change (Fin.cons (x 0) (Fin.tail x) : Fin (m + 1) → ℝ) ∈ O
-      rwa [hx']
-    let f : ℝ → (Fin m → ℝ) → F := fun a b => g (Fin.cons a b)
-    let f₁ : ℝ → (Fin m → ℝ) → ℝ →L[ℝ] F := fun a b =>
-      ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) (g' 0 (Fin.cons a b))
-    let f₂ : ℝ → (Fin m → ℝ) → (Fin m → ℝ) →L[ℝ] F := fun a b =>
-      ∑ j, (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) j).smulRight
-        (g' j.succ (Fin.cons a b))
-    have hcg (j : Fin (m + 1)) : ContinuousAt
-        (fun p : ℝ × (Fin m → ℝ) => g' j (Fin.cons p.1 p.2)) (x 0, Fin.tail x) := by
-      have h1 : ContinuousAt (g' j) (Fin.cons (x 0) (Fin.tail x) : Fin (m + 1) → ℝ) :=
-        (hc j).continuousAt (hO.mem_nhds hxO)
-      exact ContinuousAt.comp (f := fun p : ℝ × (Fin m → ℝ) => (Fin.cons p.1 p.2 : Fin (m + 1) → ℝ))
-        h1 hcons.continuousAt
-    have h4 : ContinuousAt (fun p : ℝ × (Fin m → ℝ) =>
-        ∑ j, (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) j).smulRight
-          (g' j.succ (Fin.cons p.1 p.2))) (x 0, Fin.tail x) :=
-      tendsto_finsetSum _ fun j _ => (ContinuousLinearMap.smulRightL ℝ (Fin m → ℝ) F
-        (ContinuousLinearMap.proj (R := ℝ)
-          (φ := fun _ : Fin m => ℝ) j)).continuous.continuousAt.comp (hcg j.succ)
-    have key := hasStrictFDerivAt_uncurry_coprod (𝕜 := ℝ) (u := (x 0, Fin.tail x)) (f := f)
-      (f₁ := f₁) (f₂ := f₂)
-      (by
-        filter_upwards [hO'o.mem_nhds hxO] with v hv
-        have h1 := hd _ hv 0
-        simp only [Fin.update_cons_zero, Fin.cons_zero] at h1
-        exact h1.hasFDerivAt)
-      (by
-        filter_upwards [hO'o.mem_nhds hxO] with v hv
-        refine ih (g := fun b => g (Fin.cons v.1 b)) (g' := fun j b => g' j.succ (Fin.cons v.1 b))
-          (O := {b | (Fin.cons v.1 b : Fin (m + 1) → ℝ) ∈ O})
-          (hO.preimage (hcons.comp (continuous_const.prodMk continuous_id))) (fun y hy j => ?_)
-          (fun j => (hc j.succ).comp
-            (hcons.comp (continuous_const.prodMk continuous_id)).continuousOn fun _ h => h) v.2 hv
-        have h1 := hd _ hy j.succ
-        simp only [← Fin.cons_update, Fin.cons_succ] at h1
-        exact h1)
-      (by
-        have h1 := hcg 0
-        exact (ContinuousLinearMap.smulRightL ℝ ℝ F (1 : ℝ →L[ℝ] ℝ)).continuous.continuousAt.comp
-          h1)
-      h4
-    let P : (Fin (m + 1) → ℝ) →L[ℝ] ℝ × (Fin m → ℝ) :=
-      (ContinuousLinearMap.proj 0).prod
-        (ContinuousLinearMap.pi fun j => ContinuousLinearMap.proj j.succ)
-    have h2 := HasFDerivAt.comp (f := P) (f' := P) x key.hasFDerivAt P.hasFDerivAt
-    have h3 : Function.HasUncurry.uncurry f ∘ P = g := by
-      funext y
-      exact congrArg g (Fin.cons_self_tail y)
-    rw [h3] at h2
-    refine h2.congr_fderiv ?_
-    ext v
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.coprod_apply,
-      Fin.sum_univ_succ]
-    change v 0 • g' 0 (Fin.cons (x 0) (Fin.tail x)) + (∑ j, (ContinuousLinearMap.proj (R := ℝ)
-      (φ := fun _ : Fin m => ℝ) j).smulRight (g' j.succ (Fin.cons (x 0) (Fin.tail x))))
-        (fun j => v j.succ) = _
-    rw [hx', sum_apply, add_apply,
-      sum_apply]
-    rfl
+  intro m g g' O hO hd hc x hx
+  refine MetaMathlibExt.hasFDerivAt_of_hasLineDerivAt_single ?_ fun j =>
+    (hc j).continuousAt (hO.mem_nhds hx)
+  filter_upwards [hO.mem_nhds hx] with y hy j
+  have h := HasDerivAt.comp_const_add (f := fun t => g (Function.update y j t)) (f' := g' j y)
+    (y j) 0 (by simpa using hd y hy j)
+  have he (t : ℝ) : y + t • Pi.single j 1 = Function.update y j (y j + t) := by
+    ext i
+    rcases eq_or_ne i j with rfl | hij <;> simp [*]
+  simpa only [HasLineDerivAt, he] using h
 
 variable {n : ℕ}
 
