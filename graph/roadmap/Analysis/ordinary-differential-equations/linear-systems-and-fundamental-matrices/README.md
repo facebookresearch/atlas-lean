@@ -1,5 +1,6 @@
 # Linear systems and fundamental matrices
 
+- [Complex-valued solutions of y'' = −k²y on an open interval](complex-solutions-of-the-harmonic-equation.md)
 - [Global existence and uniqueness for homogeneous linear ODEs](exists-unique-has-deriv-at-eq-continuous.md)
 - [Jacobi's formula when the derivative is a left multiple of the matrix](det-of-mul.md)
 - [Fundamental matrix of a linear system](fundamental-matrix-linear-system.md)

@@ -1,6 +1,7 @@
 # Real and complex exponential functions
 
 - [Complex exponential](complex-exponential.md)
+- [Complex solutions of sin z = β cos z for real β](sine-equal-to-a-real-multiple-of-cosine.md)
 - [Complex exponential in real coordinates](complex-exponential-in-real-coordinates.md)
 - [Value of the complex exponential at zero](value-of-the-complex-exponential-at-zero.md)
 - [Addition law for the complex exponential](addition-law-for-the-complex-exponential.md)
