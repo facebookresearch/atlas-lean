@@ -10756,6 +10756,13 @@ private def fac (n : ℕ) := fastPrime (divp n) ∧ divp n ≤ 16384 ∧ r n < n
   n = divp n ^ divk n * r n ∧ (divp n ^ divk n).Coprime (r n) ∧
   sigT n = (∑ k ∈ range (divk n+1), divp n ^ k) * sigT (r n)
 private instance fDec (n : ℕ) : Decidable (fac n) := by unfold fac; infer_instance
+/-- If `P` holds on the block `a, …, a + c - 1`, and at every `n` with `a + c ≤ n < b`, then it
+holds at every `n` with `a ≤ n < b`. -/
+private lemma prepend_block {P : ℕ → Prop} {a b c : ℕ} (h : ∀ u : Fin c, P (a + u.val))
+    (t : ∀ n, a + c ≤ n → n < b → P n) (n : ℕ) (lo : a ≤ n) (hi : n < b) : P n := by
+  by_cases k : n < a + c
+  · exact Nat.add_sub_cancel' lo ▸ h ⟨n - a, by omega⟩
+  · exact t n (by omega) hi
 private lemma allFAt2 : ∀ u : Fin 256, fac (2 + u.val) := by decide +kernel
 private lemma allFAt258 : ∀ u : Fin 256, fac (258 + u.val) := by decide +kernel
 private lemma allFAt514 : ∀ u : Fin 256, fac (514 + u.val) := by decide +kernel
@@ -10820,146 +10827,30 @@ private lemma allFAt15362 : ∀ u : Fin 256, fac (15362 + u.val) := by decide +k
 private lemma allFAt15618 : ∀ u : Fin 256, fac (15618 + u.val) := by decide +kernel
 private lemma allFAt15874 : ∀ u : Fin 256, fac (15874 + u.val) := by decide +kernel
 private lemma allFAt16130 : ∀ u : Fin 255, fac (16130 + u.val) := by decide +kernel
-private lemma allFFrom2 (n : ℕ) (lo : 2 ≤ n) (hi : n < 3074) : fac n := by
-  by_cases h2 : n < 258
-  · exact (show 2 + (n-2) = n by omega) ▸ allFAt2 ⟨n - 2, by omega⟩
-  by_cases h258 : n < 514
-  · exact (show 258 + (n-258) = n by omega) ▸ allFAt258 ⟨n - 258, by omega⟩
-  by_cases h514 : n < 770
-  · exact (show 514 + (n-514) = n by omega) ▸ allFAt514 ⟨n - 514, by omega⟩
-  by_cases h770 : n < 1026
-  · exact (show 770 + (n-770) = n by omega) ▸ allFAt770 ⟨n - 770, by omega⟩
-  by_cases h1026 : n < 1282
-  · exact (show 1026 + (n-1026) = n by omega) ▸ allFAt1026 ⟨n - 1026, by omega⟩
-  by_cases h1282 : n < 1538
-  · exact (show 1282 + (n-1282) = n by omega) ▸ allFAt1282 ⟨n - 1282, by omega⟩
-  by_cases h1538 : n < 1794
-  · exact (show 1538 + (n-1538) = n by omega) ▸ allFAt1538 ⟨n - 1538, by omega⟩
-  by_cases h1794 : n < 2050
-  · exact (show 1794 + (n-1794) = n by omega) ▸ allFAt1794 ⟨n - 1794, by omega⟩
-  by_cases h2050 : n < 2306
-  · exact (show 2050 + (n-2050) = n by omega) ▸ allFAt2050 ⟨n - 2050, by omega⟩
-  by_cases h2306 : n < 2562
-  · exact (show 2306 + (n-2306) = n by omega) ▸ allFAt2306 ⟨n - 2306, by omega⟩
-  by_cases h2562 : n < 2818
-  · exact (show 2562 + (n-2562) = n by omega) ▸ allFAt2562 ⟨n - 2562, by omega⟩
-  exact (show 2818 + (n-2818) = n by omega) ▸ allFAt2818 ⟨n - 2818, by omega⟩
-private lemma allFFrom3074 (n : ℕ) (lo : 3074 ≤ n) (hi : n < 6146) : fac n := by
-  by_cases h3074 : n < 3330
-  · exact (show 3074 + (n-3074) = n by omega) ▸ allFAt3074 ⟨n - 3074, by omega⟩
-  by_cases h3330 : n < 3586
-  · exact (show 3330 + (n-3330) = n by omega) ▸ allFAt3330 ⟨n - 3330, by omega⟩
-  by_cases h3586 : n < 3842
-  · exact (show 3586 + (n-3586) = n by omega) ▸ allFAt3586 ⟨n - 3586, by omega⟩
-  by_cases h3842 : n < 4098
-  · exact (show 3842 + (n-3842) = n by omega) ▸ allFAt3842 ⟨n - 3842, by omega⟩
-  by_cases h4098 : n < 4354
-  · exact (show 4098 + (n-4098) = n by omega) ▸ allFAt4098 ⟨n - 4098, by omega⟩
-  by_cases h4354 : n < 4610
-  · exact (show 4354 + (n-4354) = n by omega) ▸ allFAt4354 ⟨n - 4354, by omega⟩
-  by_cases h4610 : n < 4866
-  · exact (show 4610 + (n-4610) = n by omega) ▸ allFAt4610 ⟨n - 4610, by omega⟩
-  by_cases h4866 : n < 5122
-  · exact (show 4866 + (n-4866) = n by omega) ▸ allFAt4866 ⟨n - 4866, by omega⟩
-  by_cases h5122 : n < 5378
-  · exact (show 5122 + (n-5122) = n by omega) ▸ allFAt5122 ⟨n - 5122, by omega⟩
-  by_cases h5378 : n < 5634
-  · exact (show 5378 + (n-5378) = n by omega) ▸ allFAt5378 ⟨n - 5378, by omega⟩
-  by_cases h5634 : n < 5890
-  · exact (show 5634 + (n-5634) = n by omega) ▸ allFAt5634 ⟨n - 5634, by omega⟩
-  exact (show 5890 + (n-5890) = n by omega) ▸ allFAt5890 ⟨n - 5890, by omega⟩
-private lemma allFFrom6146 (n : ℕ) (lo : 6146 ≤ n) (hi : n < 9218) : fac n := by
-  by_cases h6146 : n < 6402
-  · exact (show 6146 + (n-6146) = n by omega) ▸ allFAt6146 ⟨n - 6146, by omega⟩
-  by_cases h6402 : n < 6658
-  · exact (show 6402 + (n-6402) = n by omega) ▸ allFAt6402 ⟨n - 6402, by omega⟩
-  by_cases h6658 : n < 6914
-  · exact (show 6658 + (n-6658) = n by omega) ▸ allFAt6658 ⟨n - 6658, by omega⟩
-  by_cases h6914 : n < 7170
-  · exact (show 6914 + (n-6914) = n by omega) ▸ allFAt6914 ⟨n - 6914, by omega⟩
-  by_cases h7170 : n < 7426
-  · exact (show 7170 + (n-7170) = n by omega) ▸ allFAt7170 ⟨n - 7170, by omega⟩
-  by_cases h7426 : n < 7682
-  · exact (show 7426 + (n-7426) = n by omega) ▸ allFAt7426 ⟨n - 7426, by omega⟩
-  by_cases h7682 : n < 7938
-  · exact (show 7682 + (n-7682) = n by omega) ▸ allFAt7682 ⟨n - 7682, by omega⟩
-  by_cases h7938 : n < 8194
-  · exact (show 7938 + (n-7938) = n by omega) ▸ allFAt7938 ⟨n - 7938, by omega⟩
-  by_cases h8194 : n < 8450
-  · exact (show 8194 + (n-8194) = n by omega) ▸ allFAt8194 ⟨n - 8194, by omega⟩
-  by_cases h8450 : n < 8706
-  · exact (show 8450 + (n-8450) = n by omega) ▸ allFAt8450 ⟨n - 8450, by omega⟩
-  by_cases h8706 : n < 8962
-  · exact (show 8706 + (n-8706) = n by omega) ▸ allFAt8706 ⟨n - 8706, by omega⟩
-  exact (show 8962 + (n-8962) = n by omega) ▸ allFAt8962 ⟨n - 8962, by omega⟩
-private lemma allFFrom9218 (n : ℕ) (lo : 9218 ≤ n) (hi : n < 12290) : fac n := by
-  by_cases h9218 : n < 9474
-  · exact (show 9218 + (n-9218) = n by omega) ▸ allFAt9218 ⟨n - 9218, by omega⟩
-  by_cases h9474 : n < 9730
-  · exact (show 9474 + (n-9474) = n by omega) ▸ allFAt9474 ⟨n - 9474, by omega⟩
-  by_cases h9730 : n < 9986
-  · exact (show 9730 + (n-9730) = n by omega) ▸ allFAt9730 ⟨n - 9730, by omega⟩
-  by_cases h9986 : n < 10242
-  · exact (show 9986 + (n-9986) = n by omega) ▸ allFAt9986 ⟨n - 9986, by omega⟩
-  by_cases h10242 : n < 10498
-  · exact (show 10242 + (n-10242) = n by omega) ▸ allFAt10242 ⟨n - 10242, by omega⟩
-  by_cases h10498 : n < 10754
-  · exact (show 10498 + (n-10498) = n by omega) ▸ allFAt10498 ⟨n - 10498, by omega⟩
-  by_cases h10754 : n < 11010
-  · exact (show 10754 + (n-10754) = n by omega) ▸ allFAt10754 ⟨n - 10754, by omega⟩
-  by_cases h11010 : n < 11266
-  · exact (show 11010 + (n-11010) = n by omega) ▸ allFAt11010 ⟨n - 11010, by omega⟩
-  by_cases h11266 : n < 11522
-  · exact (show 11266 + (n-11266) = n by omega) ▸ allFAt11266 ⟨n - 11266, by omega⟩
-  by_cases h11522 : n < 11778
-  · exact (show 11522 + (n-11522) = n by omega) ▸ allFAt11522 ⟨n - 11522, by omega⟩
-  by_cases h11778 : n < 12034
-  · exact (show 11778 + (n-11778) = n by omega) ▸ allFAt11778 ⟨n - 11778, by omega⟩
-  exact (show 12034 + (n-12034) = n by omega) ▸ allFAt12034 ⟨n - 12034, by omega⟩
-private lemma allFFrom12290 (n : ℕ) (lo : 12290 ≤ n) (hi : n < 15362) : fac n := by
-  by_cases h12290 : n < 12546
-  · exact (show 12290 + (n-12290) = n by omega) ▸ allFAt12290 ⟨n - 12290, by omega⟩
-  by_cases h12546 : n < 12802
-  · exact (show 12546 + (n-12546) = n by omega) ▸ allFAt12546 ⟨n - 12546, by omega⟩
-  by_cases h12802 : n < 13058
-  · exact (show 12802 + (n-12802) = n by omega) ▸ allFAt12802 ⟨n - 12802, by omega⟩
-  by_cases h13058 : n < 13314
-  · exact (show 13058 + (n-13058) = n by omega) ▸ allFAt13058 ⟨n - 13058, by omega⟩
-  by_cases h13314 : n < 13570
-  · exact (show 13314 + (n-13314) = n by omega) ▸ allFAt13314 ⟨n - 13314, by omega⟩
-  by_cases h13570 : n < 13826
-  · exact (show 13570 + (n-13570) = n by omega) ▸ allFAt13570 ⟨n - 13570, by omega⟩
-  by_cases h13826 : n < 14082
-  · exact (show 13826 + (n-13826) = n by omega) ▸ allFAt13826 ⟨n - 13826, by omega⟩
-  by_cases h14082 : n < 14338
-  · exact (show 14082 + (n-14082) = n by omega) ▸ allFAt14082 ⟨n - 14082, by omega⟩
-  by_cases h14338 : n < 14594
-  · exact (show 14338 + (n-14338) = n by omega) ▸ allFAt14338 ⟨n - 14338, by omega⟩
-  by_cases h14594 : n < 14850
-  · exact (show 14594 + (n-14594) = n by omega) ▸ allFAt14594 ⟨n - 14594, by omega⟩
-  by_cases h14850 : n < 15106
-  · exact (show 14850 + (n-14850) = n by omega) ▸ allFAt14850 ⟨n - 14850, by omega⟩
-  exact (show 15106 + (n-15106) = n by omega) ▸ allFAt15106 ⟨n - 15106, by omega⟩
-private lemma allFFrom15362 (n : ℕ) (lo : 15362 ≤ n) (hi : n < 16385) : fac n := by
-  by_cases h15362 : n < 15618
-  · exact (show 15362 + (n-15362) = n by omega) ▸ allFAt15362 ⟨n - 15362, by omega⟩
-  by_cases h15618 : n < 15874
-  · exact (show 15618 + (n-15618) = n by omega) ▸ allFAt15618 ⟨n - 15618, by omega⟩
-  by_cases h15874 : n < 16130
-  · exact (show 15874 + (n-15874) = n by omega) ▸ allFAt15874 ⟨n - 15874, by omega⟩
-  exact (show 16130 + (n-16130) = n by omega) ▸ allFAt16130 ⟨n - 16130, by omega⟩
 private lemma allF (n : ℕ) (lo : 2 ≤ n) (hi : n < 16385) : fac n := by
-  by_cases h2 : n < 3074
-  · exact allFFrom2 n (by omega) (by omega)
-  by_cases h3074 : n < 6146
-  · exact allFFrom3074 n (by omega) (by omega)
-  by_cases h6146 : n < 9218
-  · exact allFFrom6146 n (by omega) (by omega)
-  by_cases h9218 : n < 12290
-  · exact allFFrom9218 n (by omega) (by omega)
-  by_cases h12290 : n < 15362
-  · exact allFFrom12290 n (by omega) (by omega)
-  exact allFFrom15362 n (by omega) (by omega)
+  revert n
+  exact prepend_block allFAt2 <| prepend_block allFAt258 <| prepend_block allFAt514 <|
+    prepend_block allFAt770 <| prepend_block allFAt1026 <| prepend_block allFAt1282 <|
+    prepend_block allFAt1538 <| prepend_block allFAt1794 <| prepend_block allFAt2050 <|
+    prepend_block allFAt2306 <| prepend_block allFAt2562 <| prepend_block allFAt2818 <|
+    prepend_block allFAt3074 <| prepend_block allFAt3330 <| prepend_block allFAt3586 <|
+    prepend_block allFAt3842 <| prepend_block allFAt4098 <| prepend_block allFAt4354 <|
+    prepend_block allFAt4610 <| prepend_block allFAt4866 <| prepend_block allFAt5122 <|
+    prepend_block allFAt5378 <| prepend_block allFAt5634 <| prepend_block allFAt5890 <|
+    prepend_block allFAt6146 <| prepend_block allFAt6402 <| prepend_block allFAt6658 <|
+    prepend_block allFAt6914 <| prepend_block allFAt7170 <| prepend_block allFAt7426 <|
+    prepend_block allFAt7682 <| prepend_block allFAt7938 <| prepend_block allFAt8194 <|
+    prepend_block allFAt8450 <| prepend_block allFAt8706 <| prepend_block allFAt8962 <|
+    prepend_block allFAt9218 <| prepend_block allFAt9474 <| prepend_block allFAt9730 <|
+    prepend_block allFAt9986 <| prepend_block allFAt10242 <| prepend_block allFAt10498 <|
+    prepend_block allFAt10754 <| prepend_block allFAt11010 <| prepend_block allFAt11266 <|
+    prepend_block allFAt11522 <| prepend_block allFAt11778 <| prepend_block allFAt12034 <|
+    prepend_block allFAt12290 <| prepend_block allFAt12546 <| prepend_block allFAt12802 <|
+    prepend_block allFAt13058 <| prepend_block allFAt13314 <| prepend_block allFAt13570 <|
+    prepend_block allFAt13826 <| prepend_block allFAt14082 <| prepend_block allFAt14338 <|
+    prepend_block allFAt14594 <| prepend_block allFAt14850 <| prepend_block allFAt15106 <|
+    prepend_block allFAt15362 <| prepend_block allFAt15618 <| prepend_block allFAt15874 <|
+    prepend_block allFAt16130 <| fun _ lo hi => absurd hi lo.not_gt
 private lemma sigmaEq (n : ℕ) (bd : n ≤ 16384) : sigma 1 n = sigT n := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
@@ -11059,148 +10950,41 @@ private lemma allStatesAt15616 : ∀ u : Fin 256, state (15616 + u.val) := by de
 private lemma allStatesAt15872 : ∀ u : Fin 256, state (15872 + u.val) := by decide +kernel
 private lemma allStatesAt16128 : ∀ u : Fin 256, state (16128 + u.val) := by decide +kernel
 private lemma allStatesAt16384 : ∀ u : Fin 2, state (16384 + u.val) := by decide +kernel
-private lemma allStatesFrom0 (n : ℕ) (lo : 0 ≤ n) (hi : n < 3072) : state n := by
-  by_cases h0 : n < 256
-  · exact (show 0 + (n-0) = n by omega) ▸ allStatesAt0 ⟨n - 0, by omega⟩
-  by_cases h256 : n < 512
-  · exact (show 256 + (n-256) = n by omega) ▸ allStatesAt256 ⟨n - 256, by omega⟩
-  by_cases h512 : n < 768
-  · exact (show 512 + (n-512) = n by omega) ▸ allStatesAt512 ⟨n - 512, by omega⟩
-  by_cases h768 : n < 1024
-  · exact (show 768 + (n-768) = n by omega) ▸ allStatesAt768 ⟨n - 768, by omega⟩
-  by_cases h1024 : n < 1280
-  · exact (show 1024 + (n-1024) = n by omega) ▸ allStatesAt1024 ⟨n - 1024, by omega⟩
-  by_cases h1280 : n < 1536
-  · exact (show 1280 + (n-1280) = n by omega) ▸ allStatesAt1280 ⟨n - 1280, by omega⟩
-  by_cases h1536 : n < 1792
-  · exact (show 1536 + (n-1536) = n by omega) ▸ allStatesAt1536 ⟨n - 1536, by omega⟩
-  by_cases h1792 : n < 2048
-  · exact (show 1792 + (n-1792) = n by omega) ▸ allStatesAt1792 ⟨n - 1792, by omega⟩
-  by_cases h2048 : n < 2304
-  · exact (show 2048 + (n-2048) = n by omega) ▸ allStatesAt2048 ⟨n - 2048, by omega⟩
-  by_cases h2304 : n < 2560
-  · exact (show 2304 + (n-2304) = n by omega) ▸ allStatesAt2304 ⟨n - 2304, by omega⟩
-  by_cases h2560 : n < 2816
-  · exact (show 2560 + (n-2560) = n by omega) ▸ allStatesAt2560 ⟨n - 2560, by omega⟩
-  exact (show 2816 + (n-2816) = n by omega) ▸ allStatesAt2816 ⟨n - 2816, by omega⟩
-private lemma allStatesFrom3072 (n : ℕ) (lo : 3072 ≤ n) (hi : n < 6144) : state n := by
-  by_cases h3072 : n < 3328
-  · exact (show 3072 + (n-3072) = n by omega) ▸ allStatesAt3072 ⟨n - 3072, by omega⟩
-  by_cases h3328 : n < 3584
-  · exact (show 3328 + (n-3328) = n by omega) ▸ allStatesAt3328 ⟨n - 3328, by omega⟩
-  by_cases h3584 : n < 3840
-  · exact (show 3584 + (n-3584) = n by omega) ▸ allStatesAt3584 ⟨n - 3584, by omega⟩
-  by_cases h3840 : n < 4096
-  · exact (show 3840 + (n-3840) = n by omega) ▸ allStatesAt3840 ⟨n - 3840, by omega⟩
-  by_cases h4096 : n < 4352
-  · exact (show 4096 + (n-4096) = n by omega) ▸ allStatesAt4096 ⟨n - 4096, by omega⟩
-  by_cases h4352 : n < 4608
-  · exact (show 4352 + (n-4352) = n by omega) ▸ allStatesAt4352 ⟨n - 4352, by omega⟩
-  by_cases h4608 : n < 4864
-  · exact (show 4608 + (n-4608) = n by omega) ▸ allStatesAt4608 ⟨n - 4608, by omega⟩
-  by_cases h4864 : n < 5120
-  · exact (show 4864 + (n-4864) = n by omega) ▸ allStatesAt4864 ⟨n - 4864, by omega⟩
-  by_cases h5120 : n < 5376
-  · exact (show 5120 + (n-5120) = n by omega) ▸ allStatesAt5120 ⟨n - 5120, by omega⟩
-  by_cases h5376 : n < 5632
-  · exact (show 5376 + (n-5376) = n by omega) ▸ allStatesAt5376 ⟨n - 5376, by omega⟩
-  by_cases h5632 : n < 5888
-  · exact (show 5632 + (n-5632) = n by omega) ▸ allStatesAt5632 ⟨n - 5632, by omega⟩
-  exact (show 5888 + (n-5888) = n by omega) ▸ allStatesAt5888 ⟨n - 5888, by omega⟩
-private lemma allStatesFrom6144 (n : ℕ) (lo : 6144 ≤ n) (hi : n < 9216) : state n := by
-  by_cases h6144 : n < 6400
-  · exact (show 6144 + (n-6144) = n by omega) ▸ allStatesAt6144 ⟨n - 6144, by omega⟩
-  by_cases h6400 : n < 6656
-  · exact (show 6400 + (n-6400) = n by omega) ▸ allStatesAt6400 ⟨n - 6400, by omega⟩
-  by_cases h6656 : n < 6912
-  · exact (show 6656 + (n-6656) = n by omega) ▸ allStatesAt6656 ⟨n - 6656, by omega⟩
-  by_cases h6912 : n < 7168
-  · exact (show 6912 + (n-6912) = n by omega) ▸ allStatesAt6912 ⟨n - 6912, by omega⟩
-  by_cases h7168 : n < 7424
-  · exact (show 7168 + (n-7168) = n by omega) ▸ allStatesAt7168 ⟨n - 7168, by omega⟩
-  by_cases h7424 : n < 7680
-  · exact (show 7424 + (n-7424) = n by omega) ▸ allStatesAt7424 ⟨n - 7424, by omega⟩
-  by_cases h7680 : n < 7936
-  · exact (show 7680 + (n-7680) = n by omega) ▸ allStatesAt7680 ⟨n - 7680, by omega⟩
-  by_cases h7936 : n < 8192
-  · exact (show 7936 + (n-7936) = n by omega) ▸ allStatesAt7936 ⟨n - 7936, by omega⟩
-  by_cases h8192 : n < 8448
-  · exact (show 8192 + (n-8192) = n by omega) ▸ allStatesAt8192 ⟨n - 8192, by omega⟩
-  by_cases h8448 : n < 8704
-  · exact (show 8448 + (n-8448) = n by omega) ▸ allStatesAt8448 ⟨n - 8448, by omega⟩
-  by_cases h8704 : n < 8960
-  · exact (show 8704 + (n-8704) = n by omega) ▸ allStatesAt8704 ⟨n - 8704, by omega⟩
-  exact (show 8960 + (n-8960) = n by omega) ▸ allStatesAt8960 ⟨n - 8960, by omega⟩
-private lemma allStatesFrom9216 (n : ℕ) (lo : 9216 ≤ n) (hi : n < 12288) : state n := by
-  by_cases h9216 : n < 9472
-  · exact (show 9216 + (n-9216) = n by omega) ▸ allStatesAt9216 ⟨n - 9216, by omega⟩
-  by_cases h9472 : n < 9728
-  · exact (show 9472 + (n-9472) = n by omega) ▸ allStatesAt9472 ⟨n - 9472, by omega⟩
-  by_cases h9728 : n < 9984
-  · exact (show 9728 + (n-9728) = n by omega) ▸ allStatesAt9728 ⟨n - 9728, by omega⟩
-  by_cases h9984 : n < 10240
-  · exact (show 9984 + (n-9984) = n by omega) ▸ allStatesAt9984 ⟨n - 9984, by omega⟩
-  by_cases h10240 : n < 10496
-  · exact (show 10240 + (n-10240) = n by omega) ▸ allStatesAt10240 ⟨n - 10240, by omega⟩
-  by_cases h10496 : n < 10752
-  · exact (show 10496 + (n-10496) = n by omega) ▸ allStatesAt10496 ⟨n - 10496, by omega⟩
-  by_cases h10752 : n < 11008
-  · exact (show 10752 + (n-10752) = n by omega) ▸ allStatesAt10752 ⟨n - 10752, by omega⟩
-  by_cases h11008 : n < 11264
-  · exact (show 11008 + (n-11008) = n by omega) ▸ allStatesAt11008 ⟨n - 11008, by omega⟩
-  by_cases h11264 : n < 11520
-  · exact (show 11264 + (n-11264) = n by omega) ▸ allStatesAt11264 ⟨n - 11264, by omega⟩
-  by_cases h11520 : n < 11776
-  · exact (show 11520 + (n-11520) = n by omega) ▸ allStatesAt11520 ⟨n - 11520, by omega⟩
-  by_cases h11776 : n < 12032
-  · exact (show 11776 + (n-11776) = n by omega) ▸ allStatesAt11776 ⟨n - 11776, by omega⟩
-  exact (show 12032 + (n-12032) = n by omega) ▸ allStatesAt12032 ⟨n - 12032, by omega⟩
-private lemma allStatesFrom12288 (n : ℕ) (lo : 12288 ≤ n) (hi : n < 15360) : state n := by
-  by_cases h12288 : n < 12544
-  · exact (show 12288 + (n-12288) = n by omega) ▸ allStatesAt12288 ⟨n - 12288, by omega⟩
-  by_cases h12544 : n < 12800
-  · exact (show 12544 + (n-12544) = n by omega) ▸ allStatesAt12544 ⟨n - 12544, by omega⟩
-  by_cases h12800 : n < 13056
-  · exact (show 12800 + (n-12800) = n by omega) ▸ allStatesAt12800 ⟨n - 12800, by omega⟩
-  by_cases h13056 : n < 13312
-  · exact (show 13056 + (n-13056) = n by omega) ▸ allStatesAt13056 ⟨n - 13056, by omega⟩
-  by_cases h13312 : n < 13568
-  · exact (show 13312 + (n-13312) = n by omega) ▸ allStatesAt13312 ⟨n - 13312, by omega⟩
-  by_cases h13568 : n < 13824
-  · exact (show 13568 + (n-13568) = n by omega) ▸ allStatesAt13568 ⟨n - 13568, by omega⟩
-  by_cases h13824 : n < 14080
-  · exact (show 13824 + (n-13824) = n by omega) ▸ allStatesAt13824 ⟨n - 13824, by omega⟩
-  by_cases h14080 : n < 14336
-  · exact (show 14080 + (n-14080) = n by omega) ▸ allStatesAt14080 ⟨n - 14080, by omega⟩
-  by_cases h14336 : n < 14592
-  · exact (show 14336 + (n-14336) = n by omega) ▸ allStatesAt14336 ⟨n - 14336, by omega⟩
-  by_cases h14592 : n < 14848
-  · exact (show 14592 + (n-14592) = n by omega) ▸ allStatesAt14592 ⟨n - 14592, by omega⟩
-  by_cases h14848 : n < 15104
-  · exact (show 14848 + (n-14848) = n by omega) ▸ allStatesAt14848 ⟨n - 14848, by omega⟩
-  exact (show 15104 + (n-15104) = n by omega) ▸ allStatesAt15104 ⟨n - 15104, by omega⟩
-private lemma allStatesFrom15360 (n : ℕ) (lo : 15360 ≤ n) (hi : n < 16386) : state n := by
-  by_cases h15360 : n < 15616
-  · exact (show 15360 + (n-15360) = n by omega) ▸ allStatesAt15360 ⟨n - 15360, by omega⟩
-  by_cases h15616 : n < 15872
-  · exact (show 15616 + (n-15616) = n by omega) ▸ allStatesAt15616 ⟨n - 15616, by omega⟩
-  by_cases h15872 : n < 16128
-  · exact (show 15872 + (n-15872) = n by omega) ▸ allStatesAt15872 ⟨n - 15872, by omega⟩
-  by_cases h16128 : n < 16384
-  · exact (show 16128 + (n-16128) = n by omega) ▸ allStatesAt16128 ⟨n - 16128, by omega⟩
-  exact (show 16384 + (n-16384) = n by omega) ▸ allStatesAt16384 ⟨n - 16384, by omega⟩
 private lemma allStates (n : ℕ) (lo : 0 ≤ n) (hi : n < 16386) : state n := by
-  by_cases h0 : n < 3072
-  · exact allStatesFrom0 n (by omega) (by omega)
-  by_cases h3072 : n < 6144
-  · exact allStatesFrom3072 n (by omega) (by omega)
-  by_cases h6144 : n < 9216
-  · exact allStatesFrom6144 n (by omega) (by omega)
-  by_cases h9216 : n < 12288
-  · exact allStatesFrom9216 n (by omega) (by omega)
-  by_cases h12288 : n < 15360
-  · exact allStatesFrom12288 n (by omega) (by omega)
-  exact allStatesFrom15360 n (by omega) (by omega)
+  revert n
+  exact prepend_block allStatesAt0 <| prepend_block allStatesAt256 <|
+    prepend_block allStatesAt512 <| prepend_block allStatesAt768 <| prepend_block allStatesAt1024 <|
+    prepend_block allStatesAt1280 <| prepend_block allStatesAt1536 <|
+    prepend_block allStatesAt1792 <| prepend_block allStatesAt2048 <|
+    prepend_block allStatesAt2304 <| prepend_block allStatesAt2560 <|
+    prepend_block allStatesAt2816 <| prepend_block allStatesAt3072 <|
+    prepend_block allStatesAt3328 <| prepend_block allStatesAt3584 <|
+    prepend_block allStatesAt3840 <| prepend_block allStatesAt4096 <|
+    prepend_block allStatesAt4352 <| prepend_block allStatesAt4608 <|
+    prepend_block allStatesAt4864 <| prepend_block allStatesAt5120 <|
+    prepend_block allStatesAt5376 <| prepend_block allStatesAt5632 <|
+    prepend_block allStatesAt5888 <| prepend_block allStatesAt6144 <|
+    prepend_block allStatesAt6400 <| prepend_block allStatesAt6656 <|
+    prepend_block allStatesAt6912 <| prepend_block allStatesAt7168 <|
+    prepend_block allStatesAt7424 <| prepend_block allStatesAt7680 <|
+    prepend_block allStatesAt7936 <| prepend_block allStatesAt8192 <|
+    prepend_block allStatesAt8448 <| prepend_block allStatesAt8704 <|
+    prepend_block allStatesAt8960 <| prepend_block allStatesAt9216 <|
+    prepend_block allStatesAt9472 <| prepend_block allStatesAt9728 <|
+    prepend_block allStatesAt9984 <| prepend_block allStatesAt10240 <|
+    prepend_block allStatesAt10496 <| prepend_block allStatesAt10752 <|
+    prepend_block allStatesAt11008 <| prepend_block allStatesAt11264 <|
+    prepend_block allStatesAt11520 <| prepend_block allStatesAt11776 <|
+    prepend_block allStatesAt12032 <| prepend_block allStatesAt12288 <|
+    prepend_block allStatesAt12544 <| prepend_block allStatesAt12800 <|
+    prepend_block allStatesAt13056 <| prepend_block allStatesAt13312 <|
+    prepend_block allStatesAt13568 <| prepend_block allStatesAt13824 <|
+    prepend_block allStatesAt14080 <| prepend_block allStatesAt14336 <|
+    prepend_block allStatesAt14592 <| prepend_block allStatesAt14848 <|
+    prepend_block allStatesAt15104 <| prepend_block allStatesAt15360 <|
+    prepend_block allStatesAt15616 <| prepend_block allStatesAt15872 <|
+    prepend_block allStatesAt16128 <| prepend_block allStatesAt16384 <|
+    fun _ lo hi => absurd hi lo.not_gt
 private lemma status (v : V) : kind (step v) = kind v ∧ time (step v) = time v - 1 ∧
     (time v = 0 ↔ v.val ∈ cycles (kind v)) := by
   have z := allStates v.val (by omega) v.isLt
@@ -11319,146 +11103,30 @@ private lemma leftOkAt15361 : ∀ u : Fin 256, leftLaw (15361 + u.val) := by dec
 private lemma leftOkAt15617 : ∀ u : Fin 256, leftLaw (15617 + u.val) := by decide +kernel
 private lemma leftOkAt15873 : ∀ u : Fin 256, leftLaw (15873 + u.val) := by decide +kernel
 private lemma leftOkAt16129 : ∀ u : Fin 256, leftLaw (16129 + u.val) := by decide +kernel
-private lemma leftOkFrom1 (n : ℕ) (lo : 1 ≤ n) (hi : n < 3073) : leftLaw n := by
-  by_cases h1 : n < 257
-  · exact (show 1 + (n-1) = n by omega) ▸ leftOkAt1 ⟨n - 1, by omega⟩
-  by_cases h257 : n < 513
-  · exact (show 257 + (n-257) = n by omega) ▸ leftOkAt257 ⟨n - 257, by omega⟩
-  by_cases h513 : n < 769
-  · exact (show 513 + (n-513) = n by omega) ▸ leftOkAt513 ⟨n - 513, by omega⟩
-  by_cases h769 : n < 1025
-  · exact (show 769 + (n-769) = n by omega) ▸ leftOkAt769 ⟨n - 769, by omega⟩
-  by_cases h1025 : n < 1281
-  · exact (show 1025 + (n-1025) = n by omega) ▸ leftOkAt1025 ⟨n - 1025, by omega⟩
-  by_cases h1281 : n < 1537
-  · exact (show 1281 + (n-1281) = n by omega) ▸ leftOkAt1281 ⟨n - 1281, by omega⟩
-  by_cases h1537 : n < 1793
-  · exact (show 1537 + (n-1537) = n by omega) ▸ leftOkAt1537 ⟨n - 1537, by omega⟩
-  by_cases h1793 : n < 2049
-  · exact (show 1793 + (n-1793) = n by omega) ▸ leftOkAt1793 ⟨n - 1793, by omega⟩
-  by_cases h2049 : n < 2305
-  · exact (show 2049 + (n-2049) = n by omega) ▸ leftOkAt2049 ⟨n - 2049, by omega⟩
-  by_cases h2305 : n < 2561
-  · exact (show 2305 + (n-2305) = n by omega) ▸ leftOkAt2305 ⟨n - 2305, by omega⟩
-  by_cases h2561 : n < 2817
-  · exact (show 2561 + (n-2561) = n by omega) ▸ leftOkAt2561 ⟨n - 2561, by omega⟩
-  exact (show 2817 + (n-2817) = n by omega) ▸ leftOkAt2817 ⟨n - 2817, by omega⟩
-private lemma leftOkFrom3073 (n : ℕ) (lo : 3073 ≤ n) (hi : n < 6145) : leftLaw n := by
-  by_cases h3073 : n < 3329
-  · exact (show 3073 + (n-3073) = n by omega) ▸ leftOkAt3073 ⟨n - 3073, by omega⟩
-  by_cases h3329 : n < 3585
-  · exact (show 3329 + (n-3329) = n by omega) ▸ leftOkAt3329 ⟨n - 3329, by omega⟩
-  by_cases h3585 : n < 3841
-  · exact (show 3585 + (n-3585) = n by omega) ▸ leftOkAt3585 ⟨n - 3585, by omega⟩
-  by_cases h3841 : n < 4097
-  · exact (show 3841 + (n-3841) = n by omega) ▸ leftOkAt3841 ⟨n - 3841, by omega⟩
-  by_cases h4097 : n < 4353
-  · exact (show 4097 + (n-4097) = n by omega) ▸ leftOkAt4097 ⟨n - 4097, by omega⟩
-  by_cases h4353 : n < 4609
-  · exact (show 4353 + (n-4353) = n by omega) ▸ leftOkAt4353 ⟨n - 4353, by omega⟩
-  by_cases h4609 : n < 4865
-  · exact (show 4609 + (n-4609) = n by omega) ▸ leftOkAt4609 ⟨n - 4609, by omega⟩
-  by_cases h4865 : n < 5121
-  · exact (show 4865 + (n-4865) = n by omega) ▸ leftOkAt4865 ⟨n - 4865, by omega⟩
-  by_cases h5121 : n < 5377
-  · exact (show 5121 + (n-5121) = n by omega) ▸ leftOkAt5121 ⟨n - 5121, by omega⟩
-  by_cases h5377 : n < 5633
-  · exact (show 5377 + (n-5377) = n by omega) ▸ leftOkAt5377 ⟨n - 5377, by omega⟩
-  by_cases h5633 : n < 5889
-  · exact (show 5633 + (n-5633) = n by omega) ▸ leftOkAt5633 ⟨n - 5633, by omega⟩
-  exact (show 5889 + (n-5889) = n by omega) ▸ leftOkAt5889 ⟨n - 5889, by omega⟩
-private lemma leftOkFrom6145 (n : ℕ) (lo : 6145 ≤ n) (hi : n < 9217) : leftLaw n := by
-  by_cases h6145 : n < 6401
-  · exact (show 6145 + (n-6145) = n by omega) ▸ leftOkAt6145 ⟨n - 6145, by omega⟩
-  by_cases h6401 : n < 6657
-  · exact (show 6401 + (n-6401) = n by omega) ▸ leftOkAt6401 ⟨n - 6401, by omega⟩
-  by_cases h6657 : n < 6913
-  · exact (show 6657 + (n-6657) = n by omega) ▸ leftOkAt6657 ⟨n - 6657, by omega⟩
-  by_cases h6913 : n < 7169
-  · exact (show 6913 + (n-6913) = n by omega) ▸ leftOkAt6913 ⟨n - 6913, by omega⟩
-  by_cases h7169 : n < 7425
-  · exact (show 7169 + (n-7169) = n by omega) ▸ leftOkAt7169 ⟨n - 7169, by omega⟩
-  by_cases h7425 : n < 7681
-  · exact (show 7425 + (n-7425) = n by omega) ▸ leftOkAt7425 ⟨n - 7425, by omega⟩
-  by_cases h7681 : n < 7937
-  · exact (show 7681 + (n-7681) = n by omega) ▸ leftOkAt7681 ⟨n - 7681, by omega⟩
-  by_cases h7937 : n < 8193
-  · exact (show 7937 + (n-7937) = n by omega) ▸ leftOkAt7937 ⟨n - 7937, by omega⟩
-  by_cases h8193 : n < 8449
-  · exact (show 8193 + (n-8193) = n by omega) ▸ leftOkAt8193 ⟨n - 8193, by omega⟩
-  by_cases h8449 : n < 8705
-  · exact (show 8449 + (n-8449) = n by omega) ▸ leftOkAt8449 ⟨n - 8449, by omega⟩
-  by_cases h8705 : n < 8961
-  · exact (show 8705 + (n-8705) = n by omega) ▸ leftOkAt8705 ⟨n - 8705, by omega⟩
-  exact (show 8961 + (n-8961) = n by omega) ▸ leftOkAt8961 ⟨n - 8961, by omega⟩
-private lemma leftOkFrom9217 (n : ℕ) (lo : 9217 ≤ n) (hi : n < 12289) : leftLaw n := by
-  by_cases h9217 : n < 9473
-  · exact (show 9217 + (n-9217) = n by omega) ▸ leftOkAt9217 ⟨n - 9217, by omega⟩
-  by_cases h9473 : n < 9729
-  · exact (show 9473 + (n-9473) = n by omega) ▸ leftOkAt9473 ⟨n - 9473, by omega⟩
-  by_cases h9729 : n < 9985
-  · exact (show 9729 + (n-9729) = n by omega) ▸ leftOkAt9729 ⟨n - 9729, by omega⟩
-  by_cases h9985 : n < 10241
-  · exact (show 9985 + (n-9985) = n by omega) ▸ leftOkAt9985 ⟨n - 9985, by omega⟩
-  by_cases h10241 : n < 10497
-  · exact (show 10241 + (n-10241) = n by omega) ▸ leftOkAt10241 ⟨n - 10241, by omega⟩
-  by_cases h10497 : n < 10753
-  · exact (show 10497 + (n-10497) = n by omega) ▸ leftOkAt10497 ⟨n - 10497, by omega⟩
-  by_cases h10753 : n < 11009
-  · exact (show 10753 + (n-10753) = n by omega) ▸ leftOkAt10753 ⟨n - 10753, by omega⟩
-  by_cases h11009 : n < 11265
-  · exact (show 11009 + (n-11009) = n by omega) ▸ leftOkAt11009 ⟨n - 11009, by omega⟩
-  by_cases h11265 : n < 11521
-  · exact (show 11265 + (n-11265) = n by omega) ▸ leftOkAt11265 ⟨n - 11265, by omega⟩
-  by_cases h11521 : n < 11777
-  · exact (show 11521 + (n-11521) = n by omega) ▸ leftOkAt11521 ⟨n - 11521, by omega⟩
-  by_cases h11777 : n < 12033
-  · exact (show 11777 + (n-11777) = n by omega) ▸ leftOkAt11777 ⟨n - 11777, by omega⟩
-  exact (show 12033 + (n-12033) = n by omega) ▸ leftOkAt12033 ⟨n - 12033, by omega⟩
-private lemma leftOkFrom12289 (n : ℕ) (lo : 12289 ≤ n) (hi : n < 15361) : leftLaw n := by
-  by_cases h12289 : n < 12545
-  · exact (show 12289 + (n-12289) = n by omega) ▸ leftOkAt12289 ⟨n - 12289, by omega⟩
-  by_cases h12545 : n < 12801
-  · exact (show 12545 + (n-12545) = n by omega) ▸ leftOkAt12545 ⟨n - 12545, by omega⟩
-  by_cases h12801 : n < 13057
-  · exact (show 12801 + (n-12801) = n by omega) ▸ leftOkAt12801 ⟨n - 12801, by omega⟩
-  by_cases h13057 : n < 13313
-  · exact (show 13057 + (n-13057) = n by omega) ▸ leftOkAt13057 ⟨n - 13057, by omega⟩
-  by_cases h13313 : n < 13569
-  · exact (show 13313 + (n-13313) = n by omega) ▸ leftOkAt13313 ⟨n - 13313, by omega⟩
-  by_cases h13569 : n < 13825
-  · exact (show 13569 + (n-13569) = n by omega) ▸ leftOkAt13569 ⟨n - 13569, by omega⟩
-  by_cases h13825 : n < 14081
-  · exact (show 13825 + (n-13825) = n by omega) ▸ leftOkAt13825 ⟨n - 13825, by omega⟩
-  by_cases h14081 : n < 14337
-  · exact (show 14081 + (n-14081) = n by omega) ▸ leftOkAt14081 ⟨n - 14081, by omega⟩
-  by_cases h14337 : n < 14593
-  · exact (show 14337 + (n-14337) = n by omega) ▸ leftOkAt14337 ⟨n - 14337, by omega⟩
-  by_cases h14593 : n < 14849
-  · exact (show 14593 + (n-14593) = n by omega) ▸ leftOkAt14593 ⟨n - 14593, by omega⟩
-  by_cases h14849 : n < 15105
-  · exact (show 14849 + (n-14849) = n by omega) ▸ leftOkAt14849 ⟨n - 14849, by omega⟩
-  exact (show 15105 + (n-15105) = n by omega) ▸ leftOkAt15105 ⟨n - 15105, by omega⟩
-private lemma leftOkFrom15361 (n : ℕ) (lo : 15361 ≤ n) (hi : n < 16385) : leftLaw n := by
-  by_cases h15361 : n < 15617
-  · exact (show 15361 + (n-15361) = n by omega) ▸ leftOkAt15361 ⟨n - 15361, by omega⟩
-  by_cases h15617 : n < 15873
-  · exact (show 15617 + (n-15617) = n by omega) ▸ leftOkAt15617 ⟨n - 15617, by omega⟩
-  by_cases h15873 : n < 16129
-  · exact (show 15873 + (n-15873) = n by omega) ▸ leftOkAt15873 ⟨n - 15873, by omega⟩
-  exact (show 16129 + (n-16129) = n by omega) ▸ leftOkAt16129 ⟨n - 16129, by omega⟩
 private lemma leftOk (n : ℕ) (lo : 1 ≤ n) (hi : n < 16385) : leftLaw n := by
-  by_cases h1 : n < 3073
-  · exact leftOkFrom1 n (by omega) (by omega)
-  by_cases h3073 : n < 6145
-  · exact leftOkFrom3073 n (by omega) (by omega)
-  by_cases h6145 : n < 9217
-  · exact leftOkFrom6145 n (by omega) (by omega)
-  by_cases h9217 : n < 12289
-  · exact leftOkFrom9217 n (by omega) (by omega)
-  by_cases h12289 : n < 15361
-  · exact leftOkFrom12289 n (by omega) (by omega)
-  exact leftOkFrom15361 n (by omega) (by omega)
+  revert n
+  exact prepend_block leftOkAt1 <| prepend_block leftOkAt257 <| prepend_block leftOkAt513 <|
+    prepend_block leftOkAt769 <| prepend_block leftOkAt1025 <| prepend_block leftOkAt1281 <|
+    prepend_block leftOkAt1537 <| prepend_block leftOkAt1793 <| prepend_block leftOkAt2049 <|
+    prepend_block leftOkAt2305 <| prepend_block leftOkAt2561 <| prepend_block leftOkAt2817 <|
+    prepend_block leftOkAt3073 <| prepend_block leftOkAt3329 <| prepend_block leftOkAt3585 <|
+    prepend_block leftOkAt3841 <| prepend_block leftOkAt4097 <| prepend_block leftOkAt4353 <|
+    prepend_block leftOkAt4609 <| prepend_block leftOkAt4865 <| prepend_block leftOkAt5121 <|
+    prepend_block leftOkAt5377 <| prepend_block leftOkAt5633 <| prepend_block leftOkAt5889 <|
+    prepend_block leftOkAt6145 <| prepend_block leftOkAt6401 <| prepend_block leftOkAt6657 <|
+    prepend_block leftOkAt6913 <| prepend_block leftOkAt7169 <| prepend_block leftOkAt7425 <|
+    prepend_block leftOkAt7681 <| prepend_block leftOkAt7937 <| prepend_block leftOkAt8193 <|
+    prepend_block leftOkAt8449 <| prepend_block leftOkAt8705 <| prepend_block leftOkAt8961 <|
+    prepend_block leftOkAt9217 <| prepend_block leftOkAt9473 <| prepend_block leftOkAt9729 <|
+    prepend_block leftOkAt9985 <| prepend_block leftOkAt10241 <| prepend_block leftOkAt10497 <|
+    prepend_block leftOkAt10753 <| prepend_block leftOkAt11009 <| prepend_block leftOkAt11265 <|
+    prepend_block leftOkAt11521 <| prepend_block leftOkAt11777 <| prepend_block leftOkAt12033 <|
+    prepend_block leftOkAt12289 <| prepend_block leftOkAt12545 <| prepend_block leftOkAt12801 <|
+    prepend_block leftOkAt13057 <| prepend_block leftOkAt13313 <| prepend_block leftOkAt13569 <|
+    prepend_block leftOkAt13825 <| prepend_block leftOkAt14081 <| prepend_block leftOkAt14337 <|
+    prepend_block leftOkAt14593 <| prepend_block leftOkAt14849 <| prepend_block leftOkAt15105 <|
+    prepend_block leftOkAt15361 <| prepend_block leftOkAt15617 <| prepend_block leftOkAt15873 <|
+    prepend_block leftOkAt16129 <| fun _ lo hi => absurd hi lo.not_gt
 private def rightLaw (n : ℕ) := let j := tag (select n)
   let t := rank (select n)
   offset j + t = n ∧ t < basinSize j ∧ 0 < select n ∧ select n ≤ 16384
@@ -11528,146 +11196,30 @@ private lemma rightOkAt15360 : ∀ u : Fin 256, rightLaw (15360 + u.val) := by d
 private lemma rightOkAt15616 : ∀ u : Fin 256, rightLaw (15616 + u.val) := by decide +kernel
 private lemma rightOkAt15872 : ∀ u : Fin 256, rightLaw (15872 + u.val) := by decide +kernel
 private lemma rightOkAt16128 : ∀ u : Fin 256, rightLaw (16128 + u.val) := by decide +kernel
-private lemma rightOkFrom0 (n : ℕ) (lo : 0 ≤ n) (hi : n < 3072) : rightLaw n := by
-  by_cases h0 : n < 256
-  · exact (show 0 + (n-0) = n by omega) ▸ rightOkAt0 ⟨n - 0, by omega⟩
-  by_cases h256 : n < 512
-  · exact (show 256 + (n-256) = n by omega) ▸ rightOkAt256 ⟨n - 256, by omega⟩
-  by_cases h512 : n < 768
-  · exact (show 512 + (n-512) = n by omega) ▸ rightOkAt512 ⟨n - 512, by omega⟩
-  by_cases h768 : n < 1024
-  · exact (show 768 + (n-768) = n by omega) ▸ rightOkAt768 ⟨n - 768, by omega⟩
-  by_cases h1024 : n < 1280
-  · exact (show 1024 + (n-1024) = n by omega) ▸ rightOkAt1024 ⟨n - 1024, by omega⟩
-  by_cases h1280 : n < 1536
-  · exact (show 1280 + (n-1280) = n by omega) ▸ rightOkAt1280 ⟨n - 1280, by omega⟩
-  by_cases h1536 : n < 1792
-  · exact (show 1536 + (n-1536) = n by omega) ▸ rightOkAt1536 ⟨n - 1536, by omega⟩
-  by_cases h1792 : n < 2048
-  · exact (show 1792 + (n-1792) = n by omega) ▸ rightOkAt1792 ⟨n - 1792, by omega⟩
-  by_cases h2048 : n < 2304
-  · exact (show 2048 + (n-2048) = n by omega) ▸ rightOkAt2048 ⟨n - 2048, by omega⟩
-  by_cases h2304 : n < 2560
-  · exact (show 2304 + (n-2304) = n by omega) ▸ rightOkAt2304 ⟨n - 2304, by omega⟩
-  by_cases h2560 : n < 2816
-  · exact (show 2560 + (n-2560) = n by omega) ▸ rightOkAt2560 ⟨n - 2560, by omega⟩
-  exact (show 2816 + (n-2816) = n by omega) ▸ rightOkAt2816 ⟨n - 2816, by omega⟩
-private lemma rightOkFrom3072 (n : ℕ) (lo : 3072 ≤ n) (hi : n < 6144) : rightLaw n := by
-  by_cases h3072 : n < 3328
-  · exact (show 3072 + (n-3072) = n by omega) ▸ rightOkAt3072 ⟨n - 3072, by omega⟩
-  by_cases h3328 : n < 3584
-  · exact (show 3328 + (n-3328) = n by omega) ▸ rightOkAt3328 ⟨n - 3328, by omega⟩
-  by_cases h3584 : n < 3840
-  · exact (show 3584 + (n-3584) = n by omega) ▸ rightOkAt3584 ⟨n - 3584, by omega⟩
-  by_cases h3840 : n < 4096
-  · exact (show 3840 + (n-3840) = n by omega) ▸ rightOkAt3840 ⟨n - 3840, by omega⟩
-  by_cases h4096 : n < 4352
-  · exact (show 4096 + (n-4096) = n by omega) ▸ rightOkAt4096 ⟨n - 4096, by omega⟩
-  by_cases h4352 : n < 4608
-  · exact (show 4352 + (n-4352) = n by omega) ▸ rightOkAt4352 ⟨n - 4352, by omega⟩
-  by_cases h4608 : n < 4864
-  · exact (show 4608 + (n-4608) = n by omega) ▸ rightOkAt4608 ⟨n - 4608, by omega⟩
-  by_cases h4864 : n < 5120
-  · exact (show 4864 + (n-4864) = n by omega) ▸ rightOkAt4864 ⟨n - 4864, by omega⟩
-  by_cases h5120 : n < 5376
-  · exact (show 5120 + (n-5120) = n by omega) ▸ rightOkAt5120 ⟨n - 5120, by omega⟩
-  by_cases h5376 : n < 5632
-  · exact (show 5376 + (n-5376) = n by omega) ▸ rightOkAt5376 ⟨n - 5376, by omega⟩
-  by_cases h5632 : n < 5888
-  · exact (show 5632 + (n-5632) = n by omega) ▸ rightOkAt5632 ⟨n - 5632, by omega⟩
-  exact (show 5888 + (n-5888) = n by omega) ▸ rightOkAt5888 ⟨n - 5888, by omega⟩
-private lemma rightOkFrom6144 (n : ℕ) (lo : 6144 ≤ n) (hi : n < 9216) : rightLaw n := by
-  by_cases h6144 : n < 6400
-  · exact (show 6144 + (n-6144) = n by omega) ▸ rightOkAt6144 ⟨n - 6144, by omega⟩
-  by_cases h6400 : n < 6656
-  · exact (show 6400 + (n-6400) = n by omega) ▸ rightOkAt6400 ⟨n - 6400, by omega⟩
-  by_cases h6656 : n < 6912
-  · exact (show 6656 + (n-6656) = n by omega) ▸ rightOkAt6656 ⟨n - 6656, by omega⟩
-  by_cases h6912 : n < 7168
-  · exact (show 6912 + (n-6912) = n by omega) ▸ rightOkAt6912 ⟨n - 6912, by omega⟩
-  by_cases h7168 : n < 7424
-  · exact (show 7168 + (n-7168) = n by omega) ▸ rightOkAt7168 ⟨n - 7168, by omega⟩
-  by_cases h7424 : n < 7680
-  · exact (show 7424 + (n-7424) = n by omega) ▸ rightOkAt7424 ⟨n - 7424, by omega⟩
-  by_cases h7680 : n < 7936
-  · exact (show 7680 + (n-7680) = n by omega) ▸ rightOkAt7680 ⟨n - 7680, by omega⟩
-  by_cases h7936 : n < 8192
-  · exact (show 7936 + (n-7936) = n by omega) ▸ rightOkAt7936 ⟨n - 7936, by omega⟩
-  by_cases h8192 : n < 8448
-  · exact (show 8192 + (n-8192) = n by omega) ▸ rightOkAt8192 ⟨n - 8192, by omega⟩
-  by_cases h8448 : n < 8704
-  · exact (show 8448 + (n-8448) = n by omega) ▸ rightOkAt8448 ⟨n - 8448, by omega⟩
-  by_cases h8704 : n < 8960
-  · exact (show 8704 + (n-8704) = n by omega) ▸ rightOkAt8704 ⟨n - 8704, by omega⟩
-  exact (show 8960 + (n-8960) = n by omega) ▸ rightOkAt8960 ⟨n - 8960, by omega⟩
-private lemma rightOkFrom9216 (n : ℕ) (lo : 9216 ≤ n) (hi : n < 12288) : rightLaw n := by
-  by_cases h9216 : n < 9472
-  · exact (show 9216 + (n-9216) = n by omega) ▸ rightOkAt9216 ⟨n - 9216, by omega⟩
-  by_cases h9472 : n < 9728
-  · exact (show 9472 + (n-9472) = n by omega) ▸ rightOkAt9472 ⟨n - 9472, by omega⟩
-  by_cases h9728 : n < 9984
-  · exact (show 9728 + (n-9728) = n by omega) ▸ rightOkAt9728 ⟨n - 9728, by omega⟩
-  by_cases h9984 : n < 10240
-  · exact (show 9984 + (n-9984) = n by omega) ▸ rightOkAt9984 ⟨n - 9984, by omega⟩
-  by_cases h10240 : n < 10496
-  · exact (show 10240 + (n-10240) = n by omega) ▸ rightOkAt10240 ⟨n - 10240, by omega⟩
-  by_cases h10496 : n < 10752
-  · exact (show 10496 + (n-10496) = n by omega) ▸ rightOkAt10496 ⟨n - 10496, by omega⟩
-  by_cases h10752 : n < 11008
-  · exact (show 10752 + (n-10752) = n by omega) ▸ rightOkAt10752 ⟨n - 10752, by omega⟩
-  by_cases h11008 : n < 11264
-  · exact (show 11008 + (n-11008) = n by omega) ▸ rightOkAt11008 ⟨n - 11008, by omega⟩
-  by_cases h11264 : n < 11520
-  · exact (show 11264 + (n-11264) = n by omega) ▸ rightOkAt11264 ⟨n - 11264, by omega⟩
-  by_cases h11520 : n < 11776
-  · exact (show 11520 + (n-11520) = n by omega) ▸ rightOkAt11520 ⟨n - 11520, by omega⟩
-  by_cases h11776 : n < 12032
-  · exact (show 11776 + (n-11776) = n by omega) ▸ rightOkAt11776 ⟨n - 11776, by omega⟩
-  exact (show 12032 + (n-12032) = n by omega) ▸ rightOkAt12032 ⟨n - 12032, by omega⟩
-private lemma rightOkFrom12288 (n : ℕ) (lo : 12288 ≤ n) (hi : n < 15360) : rightLaw n := by
-  by_cases h12288 : n < 12544
-  · exact (show 12288 + (n-12288) = n by omega) ▸ rightOkAt12288 ⟨n - 12288, by omega⟩
-  by_cases h12544 : n < 12800
-  · exact (show 12544 + (n-12544) = n by omega) ▸ rightOkAt12544 ⟨n - 12544, by omega⟩
-  by_cases h12800 : n < 13056
-  · exact (show 12800 + (n-12800) = n by omega) ▸ rightOkAt12800 ⟨n - 12800, by omega⟩
-  by_cases h13056 : n < 13312
-  · exact (show 13056 + (n-13056) = n by omega) ▸ rightOkAt13056 ⟨n - 13056, by omega⟩
-  by_cases h13312 : n < 13568
-  · exact (show 13312 + (n-13312) = n by omega) ▸ rightOkAt13312 ⟨n - 13312, by omega⟩
-  by_cases h13568 : n < 13824
-  · exact (show 13568 + (n-13568) = n by omega) ▸ rightOkAt13568 ⟨n - 13568, by omega⟩
-  by_cases h13824 : n < 14080
-  · exact (show 13824 + (n-13824) = n by omega) ▸ rightOkAt13824 ⟨n - 13824, by omega⟩
-  by_cases h14080 : n < 14336
-  · exact (show 14080 + (n-14080) = n by omega) ▸ rightOkAt14080 ⟨n - 14080, by omega⟩
-  by_cases h14336 : n < 14592
-  · exact (show 14336 + (n-14336) = n by omega) ▸ rightOkAt14336 ⟨n - 14336, by omega⟩
-  by_cases h14592 : n < 14848
-  · exact (show 14592 + (n-14592) = n by omega) ▸ rightOkAt14592 ⟨n - 14592, by omega⟩
-  by_cases h14848 : n < 15104
-  · exact (show 14848 + (n-14848) = n by omega) ▸ rightOkAt14848 ⟨n - 14848, by omega⟩
-  exact (show 15104 + (n-15104) = n by omega) ▸ rightOkAt15104 ⟨n - 15104, by omega⟩
-private lemma rightOkFrom15360 (n : ℕ) (lo : 15360 ≤ n) (hi : n < 16384) : rightLaw n := by
-  by_cases h15360 : n < 15616
-  · exact (show 15360 + (n-15360) = n by omega) ▸ rightOkAt15360 ⟨n - 15360, by omega⟩
-  by_cases h15616 : n < 15872
-  · exact (show 15616 + (n-15616) = n by omega) ▸ rightOkAt15616 ⟨n - 15616, by omega⟩
-  by_cases h15872 : n < 16128
-  · exact (show 15872 + (n-15872) = n by omega) ▸ rightOkAt15872 ⟨n - 15872, by omega⟩
-  exact (show 16128 + (n-16128) = n by omega) ▸ rightOkAt16128 ⟨n - 16128, by omega⟩
 private lemma rightOk (n : ℕ) (lo : 0 ≤ n) (hi : n < 16384) : rightLaw n := by
-  by_cases h0 : n < 3072
-  · exact rightOkFrom0 n (by omega) (by omega)
-  by_cases h3072 : n < 6144
-  · exact rightOkFrom3072 n (by omega) (by omega)
-  by_cases h6144 : n < 9216
-  · exact rightOkFrom6144 n (by omega) (by omega)
-  by_cases h9216 : n < 12288
-  · exact rightOkFrom9216 n (by omega) (by omega)
-  by_cases h12288 : n < 15360
-  · exact rightOkFrom12288 n (by omega) (by omega)
-  exact rightOkFrom15360 n (by omega) (by omega)
+  revert n
+  exact prepend_block rightOkAt0 <| prepend_block rightOkAt256 <| prepend_block rightOkAt512 <|
+    prepend_block rightOkAt768 <| prepend_block rightOkAt1024 <| prepend_block rightOkAt1280 <|
+    prepend_block rightOkAt1536 <| prepend_block rightOkAt1792 <| prepend_block rightOkAt2048 <|
+    prepend_block rightOkAt2304 <| prepend_block rightOkAt2560 <| prepend_block rightOkAt2816 <|
+    prepend_block rightOkAt3072 <| prepend_block rightOkAt3328 <| prepend_block rightOkAt3584 <|
+    prepend_block rightOkAt3840 <| prepend_block rightOkAt4096 <| prepend_block rightOkAt4352 <|
+    prepend_block rightOkAt4608 <| prepend_block rightOkAt4864 <| prepend_block rightOkAt5120 <|
+    prepend_block rightOkAt5376 <| prepend_block rightOkAt5632 <| prepend_block rightOkAt5888 <|
+    prepend_block rightOkAt6144 <| prepend_block rightOkAt6400 <| prepend_block rightOkAt6656 <|
+    prepend_block rightOkAt6912 <| prepend_block rightOkAt7168 <| prepend_block rightOkAt7424 <|
+    prepend_block rightOkAt7680 <| prepend_block rightOkAt7936 <| prepend_block rightOkAt8192 <|
+    prepend_block rightOkAt8448 <| prepend_block rightOkAt8704 <| prepend_block rightOkAt8960 <|
+    prepend_block rightOkAt9216 <| prepend_block rightOkAt9472 <| prepend_block rightOkAt9728 <|
+    prepend_block rightOkAt9984 <| prepend_block rightOkAt10240 <| prepend_block rightOkAt10496 <|
+    prepend_block rightOkAt10752 <| prepend_block rightOkAt11008 <| prepend_block rightOkAt11264 <|
+    prepend_block rightOkAt11520 <| prepend_block rightOkAt11776 <| prepend_block rightOkAt12032 <|
+    prepend_block rightOkAt12288 <| prepend_block rightOkAt12544 <| prepend_block rightOkAt12800 <|
+    prepend_block rightOkAt13056 <| prepend_block rightOkAt13312 <| prepend_block rightOkAt13568 <|
+    prepend_block rightOkAt13824 <| prepend_block rightOkAt14080 <| prepend_block rightOkAt14336 <|
+    prepend_block rightOkAt14592 <| prepend_block rightOkAt14848 <| prepend_block rightOkAt15104 <|
+    prepend_block rightOkAt15360 <| prepend_block rightOkAt15616 <| prepend_block rightOkAt15872 <|
+    prepend_block rightOkAt16128 <| fun _ lo hi => absurd hi lo.not_gt
 private noncomputable def basinEquiv (j : J) : {i : Start // reaches i j} ≃ Fin (basinSize j) := by
   let ranker (i : {i : Start // reaches i j}) : Fin (basinSize j) :=
     ⟨rank (start i.val).val, by
@@ -11769,146 +11321,30 @@ private lemma fiveOkAt15361 : ∀ u : Fin 256, five (15361 + u.val) := by decide
 private lemma fiveOkAt15617 : ∀ u : Fin 256, five (15617 + u.val) := by decide +kernel
 private lemma fiveOkAt15873 : ∀ u : Fin 256, five (15873 + u.val) := by decide +kernel
 private lemma fiveOkAt16129 : ∀ u : Fin 256, five (16129 + u.val) := by decide +kernel
-private lemma fiveOkFrom1 (n : ℕ) (lo : 1 ≤ n) (hi : n < 3073) : five n := by
-  by_cases h1 : n < 257
-  · exact (show 1 + (n-1) = n by omega) ▸ fiveOkAt1 ⟨n - 1, by omega⟩
-  by_cases h257 : n < 513
-  · exact (show 257 + (n-257) = n by omega) ▸ fiveOkAt257 ⟨n - 257, by omega⟩
-  by_cases h513 : n < 769
-  · exact (show 513 + (n-513) = n by omega) ▸ fiveOkAt513 ⟨n - 513, by omega⟩
-  by_cases h769 : n < 1025
-  · exact (show 769 + (n-769) = n by omega) ▸ fiveOkAt769 ⟨n - 769, by omega⟩
-  by_cases h1025 : n < 1281
-  · exact (show 1025 + (n-1025) = n by omega) ▸ fiveOkAt1025 ⟨n - 1025, by omega⟩
-  by_cases h1281 : n < 1537
-  · exact (show 1281 + (n-1281) = n by omega) ▸ fiveOkAt1281 ⟨n - 1281, by omega⟩
-  by_cases h1537 : n < 1793
-  · exact (show 1537 + (n-1537) = n by omega) ▸ fiveOkAt1537 ⟨n - 1537, by omega⟩
-  by_cases h1793 : n < 2049
-  · exact (show 1793 + (n-1793) = n by omega) ▸ fiveOkAt1793 ⟨n - 1793, by omega⟩
-  by_cases h2049 : n < 2305
-  · exact (show 2049 + (n-2049) = n by omega) ▸ fiveOkAt2049 ⟨n - 2049, by omega⟩
-  by_cases h2305 : n < 2561
-  · exact (show 2305 + (n-2305) = n by omega) ▸ fiveOkAt2305 ⟨n - 2305, by omega⟩
-  by_cases h2561 : n < 2817
-  · exact (show 2561 + (n-2561) = n by omega) ▸ fiveOkAt2561 ⟨n - 2561, by omega⟩
-  exact (show 2817 + (n-2817) = n by omega) ▸ fiveOkAt2817 ⟨n - 2817, by omega⟩
-private lemma fiveOkFrom3073 (n : ℕ) (lo : 3073 ≤ n) (hi : n < 6145) : five n := by
-  by_cases h3073 : n < 3329
-  · exact (show 3073 + (n-3073) = n by omega) ▸ fiveOkAt3073 ⟨n - 3073, by omega⟩
-  by_cases h3329 : n < 3585
-  · exact (show 3329 + (n-3329) = n by omega) ▸ fiveOkAt3329 ⟨n - 3329, by omega⟩
-  by_cases h3585 : n < 3841
-  · exact (show 3585 + (n-3585) = n by omega) ▸ fiveOkAt3585 ⟨n - 3585, by omega⟩
-  by_cases h3841 : n < 4097
-  · exact (show 3841 + (n-3841) = n by omega) ▸ fiveOkAt3841 ⟨n - 3841, by omega⟩
-  by_cases h4097 : n < 4353
-  · exact (show 4097 + (n-4097) = n by omega) ▸ fiveOkAt4097 ⟨n - 4097, by omega⟩
-  by_cases h4353 : n < 4609
-  · exact (show 4353 + (n-4353) = n by omega) ▸ fiveOkAt4353 ⟨n - 4353, by omega⟩
-  by_cases h4609 : n < 4865
-  · exact (show 4609 + (n-4609) = n by omega) ▸ fiveOkAt4609 ⟨n - 4609, by omega⟩
-  by_cases h4865 : n < 5121
-  · exact (show 4865 + (n-4865) = n by omega) ▸ fiveOkAt4865 ⟨n - 4865, by omega⟩
-  by_cases h5121 : n < 5377
-  · exact (show 5121 + (n-5121) = n by omega) ▸ fiveOkAt5121 ⟨n - 5121, by omega⟩
-  by_cases h5377 : n < 5633
-  · exact (show 5377 + (n-5377) = n by omega) ▸ fiveOkAt5377 ⟨n - 5377, by omega⟩
-  by_cases h5633 : n < 5889
-  · exact (show 5633 + (n-5633) = n by omega) ▸ fiveOkAt5633 ⟨n - 5633, by omega⟩
-  exact (show 5889 + (n-5889) = n by omega) ▸ fiveOkAt5889 ⟨n - 5889, by omega⟩
-private lemma fiveOkFrom6145 (n : ℕ) (lo : 6145 ≤ n) (hi : n < 9217) : five n := by
-  by_cases h6145 : n < 6401
-  · exact (show 6145 + (n-6145) = n by omega) ▸ fiveOkAt6145 ⟨n - 6145, by omega⟩
-  by_cases h6401 : n < 6657
-  · exact (show 6401 + (n-6401) = n by omega) ▸ fiveOkAt6401 ⟨n - 6401, by omega⟩
-  by_cases h6657 : n < 6913
-  · exact (show 6657 + (n-6657) = n by omega) ▸ fiveOkAt6657 ⟨n - 6657, by omega⟩
-  by_cases h6913 : n < 7169
-  · exact (show 6913 + (n-6913) = n by omega) ▸ fiveOkAt6913 ⟨n - 6913, by omega⟩
-  by_cases h7169 : n < 7425
-  · exact (show 7169 + (n-7169) = n by omega) ▸ fiveOkAt7169 ⟨n - 7169, by omega⟩
-  by_cases h7425 : n < 7681
-  · exact (show 7425 + (n-7425) = n by omega) ▸ fiveOkAt7425 ⟨n - 7425, by omega⟩
-  by_cases h7681 : n < 7937
-  · exact (show 7681 + (n-7681) = n by omega) ▸ fiveOkAt7681 ⟨n - 7681, by omega⟩
-  by_cases h7937 : n < 8193
-  · exact (show 7937 + (n-7937) = n by omega) ▸ fiveOkAt7937 ⟨n - 7937, by omega⟩
-  by_cases h8193 : n < 8449
-  · exact (show 8193 + (n-8193) = n by omega) ▸ fiveOkAt8193 ⟨n - 8193, by omega⟩
-  by_cases h8449 : n < 8705
-  · exact (show 8449 + (n-8449) = n by omega) ▸ fiveOkAt8449 ⟨n - 8449, by omega⟩
-  by_cases h8705 : n < 8961
-  · exact (show 8705 + (n-8705) = n by omega) ▸ fiveOkAt8705 ⟨n - 8705, by omega⟩
-  exact (show 8961 + (n-8961) = n by omega) ▸ fiveOkAt8961 ⟨n - 8961, by omega⟩
-private lemma fiveOkFrom9217 (n : ℕ) (lo : 9217 ≤ n) (hi : n < 12289) : five n := by
-  by_cases h9217 : n < 9473
-  · exact (show 9217 + (n-9217) = n by omega) ▸ fiveOkAt9217 ⟨n - 9217, by omega⟩
-  by_cases h9473 : n < 9729
-  · exact (show 9473 + (n-9473) = n by omega) ▸ fiveOkAt9473 ⟨n - 9473, by omega⟩
-  by_cases h9729 : n < 9985
-  · exact (show 9729 + (n-9729) = n by omega) ▸ fiveOkAt9729 ⟨n - 9729, by omega⟩
-  by_cases h9985 : n < 10241
-  · exact (show 9985 + (n-9985) = n by omega) ▸ fiveOkAt9985 ⟨n - 9985, by omega⟩
-  by_cases h10241 : n < 10497
-  · exact (show 10241 + (n-10241) = n by omega) ▸ fiveOkAt10241 ⟨n - 10241, by omega⟩
-  by_cases h10497 : n < 10753
-  · exact (show 10497 + (n-10497) = n by omega) ▸ fiveOkAt10497 ⟨n - 10497, by omega⟩
-  by_cases h10753 : n < 11009
-  · exact (show 10753 + (n-10753) = n by omega) ▸ fiveOkAt10753 ⟨n - 10753, by omega⟩
-  by_cases h11009 : n < 11265
-  · exact (show 11009 + (n-11009) = n by omega) ▸ fiveOkAt11009 ⟨n - 11009, by omega⟩
-  by_cases h11265 : n < 11521
-  · exact (show 11265 + (n-11265) = n by omega) ▸ fiveOkAt11265 ⟨n - 11265, by omega⟩
-  by_cases h11521 : n < 11777
-  · exact (show 11521 + (n-11521) = n by omega) ▸ fiveOkAt11521 ⟨n - 11521, by omega⟩
-  by_cases h11777 : n < 12033
-  · exact (show 11777 + (n-11777) = n by omega) ▸ fiveOkAt11777 ⟨n - 11777, by omega⟩
-  exact (show 12033 + (n-12033) = n by omega) ▸ fiveOkAt12033 ⟨n - 12033, by omega⟩
-private lemma fiveOkFrom12289 (n : ℕ) (lo : 12289 ≤ n) (hi : n < 15361) : five n := by
-  by_cases h12289 : n < 12545
-  · exact (show 12289 + (n-12289) = n by omega) ▸ fiveOkAt12289 ⟨n - 12289, by omega⟩
-  by_cases h12545 : n < 12801
-  · exact (show 12545 + (n-12545) = n by omega) ▸ fiveOkAt12545 ⟨n - 12545, by omega⟩
-  by_cases h12801 : n < 13057
-  · exact (show 12801 + (n-12801) = n by omega) ▸ fiveOkAt12801 ⟨n - 12801, by omega⟩
-  by_cases h13057 : n < 13313
-  · exact (show 13057 + (n-13057) = n by omega) ▸ fiveOkAt13057 ⟨n - 13057, by omega⟩
-  by_cases h13313 : n < 13569
-  · exact (show 13313 + (n-13313) = n by omega) ▸ fiveOkAt13313 ⟨n - 13313, by omega⟩
-  by_cases h13569 : n < 13825
-  · exact (show 13569 + (n-13569) = n by omega) ▸ fiveOkAt13569 ⟨n - 13569, by omega⟩
-  by_cases h13825 : n < 14081
-  · exact (show 13825 + (n-13825) = n by omega) ▸ fiveOkAt13825 ⟨n - 13825, by omega⟩
-  by_cases h14081 : n < 14337
-  · exact (show 14081 + (n-14081) = n by omega) ▸ fiveOkAt14081 ⟨n - 14081, by omega⟩
-  by_cases h14337 : n < 14593
-  · exact (show 14337 + (n-14337) = n by omega) ▸ fiveOkAt14337 ⟨n - 14337, by omega⟩
-  by_cases h14593 : n < 14849
-  · exact (show 14593 + (n-14593) = n by omega) ▸ fiveOkAt14593 ⟨n - 14593, by omega⟩
-  by_cases h14849 : n < 15105
-  · exact (show 14849 + (n-14849) = n by omega) ▸ fiveOkAt14849 ⟨n - 14849, by omega⟩
-  exact (show 15105 + (n-15105) = n by omega) ▸ fiveOkAt15105 ⟨n - 15105, by omega⟩
-private lemma fiveOkFrom15361 (n : ℕ) (lo : 15361 ≤ n) (hi : n < 16385) : five n := by
-  by_cases h15361 : n < 15617
-  · exact (show 15361 + (n-15361) = n by omega) ▸ fiveOkAt15361 ⟨n - 15361, by omega⟩
-  by_cases h15617 : n < 15873
-  · exact (show 15617 + (n-15617) = n by omega) ▸ fiveOkAt15617 ⟨n - 15617, by omega⟩
-  by_cases h15873 : n < 16129
-  · exact (show 15873 + (n-15873) = n by omega) ▸ fiveOkAt15873 ⟨n - 15873, by omega⟩
-  exact (show 16129 + (n-16129) = n by omega) ▸ fiveOkAt16129 ⟨n - 16129, by omega⟩
 private lemma fiveOk (n : ℕ) (lo : 1 ≤ n) (hi : n < 16385) : five n := by
-  by_cases h1 : n < 3073
-  · exact fiveOkFrom1 n (by omega) (by omega)
-  by_cases h3073 : n < 6145
-  · exact fiveOkFrom3073 n (by omega) (by omega)
-  by_cases h6145 : n < 9217
-  · exact fiveOkFrom6145 n (by omega) (by omega)
-  by_cases h9217 : n < 12289
-  · exact fiveOkFrom9217 n (by omega) (by omega)
-  by_cases h12289 : n < 15361
-  · exact fiveOkFrom12289 n (by omega) (by omega)
-  exact fiveOkFrom15361 n (by omega) (by omega)
+  revert n
+  exact prepend_block fiveOkAt1 <| prepend_block fiveOkAt257 <| prepend_block fiveOkAt513 <|
+    prepend_block fiveOkAt769 <| prepend_block fiveOkAt1025 <| prepend_block fiveOkAt1281 <|
+    prepend_block fiveOkAt1537 <| prepend_block fiveOkAt1793 <| prepend_block fiveOkAt2049 <|
+    prepend_block fiveOkAt2305 <| prepend_block fiveOkAt2561 <| prepend_block fiveOkAt2817 <|
+    prepend_block fiveOkAt3073 <| prepend_block fiveOkAt3329 <| prepend_block fiveOkAt3585 <|
+    prepend_block fiveOkAt3841 <| prepend_block fiveOkAt4097 <| prepend_block fiveOkAt4353 <|
+    prepend_block fiveOkAt4609 <| prepend_block fiveOkAt4865 <| prepend_block fiveOkAt5121 <|
+    prepend_block fiveOkAt5377 <| prepend_block fiveOkAt5633 <| prepend_block fiveOkAt5889 <|
+    prepend_block fiveOkAt6145 <| prepend_block fiveOkAt6401 <| prepend_block fiveOkAt6657 <|
+    prepend_block fiveOkAt6913 <| prepend_block fiveOkAt7169 <| prepend_block fiveOkAt7425 <|
+    prepend_block fiveOkAt7681 <| prepend_block fiveOkAt7937 <| prepend_block fiveOkAt8193 <|
+    prepend_block fiveOkAt8449 <| prepend_block fiveOkAt8705 <| prepend_block fiveOkAt8961 <|
+    prepend_block fiveOkAt9217 <| prepend_block fiveOkAt9473 <| prepend_block fiveOkAt9729 <|
+    prepend_block fiveOkAt9985 <| prepend_block fiveOkAt10241 <| prepend_block fiveOkAt10497 <|
+    prepend_block fiveOkAt10753 <| prepend_block fiveOkAt11009 <| prepend_block fiveOkAt11265 <|
+    prepend_block fiveOkAt11521 <| prepend_block fiveOkAt11777 <| prepend_block fiveOkAt12033 <|
+    prepend_block fiveOkAt12289 <| prepend_block fiveOkAt12545 <| prepend_block fiveOkAt12801 <|
+    prepend_block fiveOkAt13057 <| prepend_block fiveOkAt13313 <| prepend_block fiveOkAt13569 <|
+    prepend_block fiveOkAt13825 <| prepend_block fiveOkAt14081 <| prepend_block fiveOkAt14337 <|
+    prepend_block fiveOkAt14593 <| prepend_block fiveOkAt14849 <| prepend_block fiveOkAt15105 <|
+    prepend_block fiveOkAt15361 <| prepend_block fiveOkAt15617 <| prepend_block fiveOkAt15873 <|
+    prepend_block fiveOkAt16129 <| fun _ lo hi => absurd hi lo.not_gt
 end ClarkAliquot
 open ClarkAliquot Function
 
