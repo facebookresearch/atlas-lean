@@ -19,6 +19,9 @@ distinguish at either end of the interval from $k-1$ to $k$ variables.
 ## Statements
 
 - [Weak bijective play distinguishes graphs that agree in $C^{k-1}$](lower.md)
+- [Consistent flips in the bijective game on complete graph companions](consistent-flips-in-the-bijective-game.md)
+- [Transferring pebbles to a star in the weak bijective game](transferring-pebbles-to-an-incident-star.md)
+- [Encoding vertex colors with leaves in two bijective games](encoding-vertex-colors-with-leaves.md)
 - [Counting logic with $k$ variables distinguishes graphs that agree in weak bijective play](upper.md)
 
 ## Sources
