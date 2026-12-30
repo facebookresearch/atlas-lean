@@ -37,7 +37,9 @@ import Mathlib.LinearAlgebra.Dimension.Finite
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import Mathlib.Order.Filter.AtTopBot.Archimedean
 import Mathlib.Tactic.Ring
+import Mathlib.Topology.Algebra.Order.Polynomial
 
 /-!
 # Perfect subset-sum covers of abelian 2-groups (complete)
@@ -206,6 +208,17 @@ private theorem exists_poly_backward_diff (R : Polynomial ℚ) :
         · have hlt : Q'.natDegree < P.natDegree := by
             rw [hQ'_deg hR'0, hP_deg]; omega
           rw [Polynomial.natDegree_add_eq_left_of_natDegree_lt hlt, hP_deg]
+
+/-- A rational polynomial `Q` of positive degree (`hdeg`) whose values on all sufficiently
+large natural numbers are nonnegative (`hnonneg`) has positive leading coefficient. -/
+private theorem leadingCoeff_pos_of_eventually_nonneg_nat {Q : Polynomial ℚ}
+    (hdeg : 0 < Q.natDegree) (hnonneg : ∀ᶠ m : ℕ in Filter.atTop, 0 ≤ Q.eval (m : ℚ)) :
+    0 < Q.leadingCoeff := by
+  by_contra! hle
+  have h := (Polynomial.tendsto_atBot_of_leadingCoeff_nonpos
+    (Polynomial.natDegree_pos_iff_degree_pos.mp hdeg) hle).comp tendsto_natCast_atTop_atTop
+  obtain ⟨m, hm, hneg⟩ := (hnonneg.and (h.eventually_lt_atBot 0)).exists
+  exact hm.not_gt hneg
 
 /-! ### Part 1: Lifting perfect covers through surjective homomorphisms with a covered kernel -/
 
@@ -1220,61 +1233,8 @@ public theorem count_zmod_two_pow_prod_recurrence :
         have hev := hQ_ev m hm
         have hpos : (0 : ℚ) < 2 ^ ((m - 1) * (n + 1)) * 2 ^ (m * (m - 1) / 2) := by positivity
         nlinarith [Nat.cast_nonneg (α := ℚ) (count (ZMod (2 ^ m) × ZMod (2 ^ (n + 1))))]
-      have hne : Q.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr (fun h0 => by
-        rw [h0, Polynomial.natDegree_zero] at hQ_deg; omega)
-      by_contra hle
-      push Not at hle
-      have hlt : Q.leadingCoeff < 0 := lt_of_le_of_ne hle hne
-      -- For large m, leading term dominates the lower terms.
-      let B : ℚ := ∑ i ∈ Finset.range (n + 1), |Q.coeff i|
-      let q0 : ℚ := B / (-Q.leadingCoeff)
-      let M : ℕ := max (n + 1) (q0.num.toNat + 2)
-      have hMn : n + 1 ≤ M := le_max_left _ _
-      have hM1 : (1 : ℚ) ≤ M := by
-        have : (1 : ℚ) ≤ ((n + 1 : ℕ) : ℚ) := by exact_mod_cast Nat.succ_pos n
-        exact this.trans (by exact_mod_cast hMn)
-      have hMB : B / (-Q.leadingCoeff) + 1 < M := by
-        have hq0_le : q0 ≤ (q0.num.toNat : ℚ) := by
-          have hq0_nonneg : 0 ≤ q0 := div_nonneg (Finset.sum_nonneg fun _ _ => abs_nonneg _)
-            (by linarith)
-          have hnum_nonneg : 0 ≤ q0.num := Rat.num_nonneg.mpr hq0_nonneg
-          have hnum_eq' : (q0.num.toNat : ℚ) = (q0.num : ℚ) := by
-            exact_mod_cast Int.toNat_of_nonneg hnum_nonneg
-          rw [hnum_eq']
-          conv_lhs => rw [← Rat.num_div_den q0]
-          have hden1 : (1 : ℚ) ≤ (q0.den : ℚ) := by exact_mod_cast q0.den_pos
-          exact (div_le_iff₀ (by positivity)).mpr
-            (le_mul_of_one_le_right (by exact_mod_cast hnum_nonneg) hden1)
-        have h2 : (q0.num.toNat : ℚ) + 2 ≤ M := by
-          exact_mod_cast le_max_right (n + 1) (q0.num.toNat + 2)
-        change B / (-Q.leadingCoeff) ≤ (q0.num.toNat : ℚ) at hq0_le
-        linarith
-      have hev_M : Q.eval (M : ℚ) =
-          Q.leadingCoeff * (M : ℚ) ^ (n + 1) +
-            ∑ i ∈ Finset.range (n + 1), Q.coeff i * (M : ℚ) ^ i := by
-        rw [Polynomial.eval_eq_sum_range, hQ_deg, Finset.sum_range_succ, Polynomial.leadingCoeff,
-          hQ_deg, add_comm]
-      have htail : ∑ i ∈ Finset.range (n + 1), Q.coeff i * (M : ℚ) ^ i ≤ B * (M : ℚ) ^ n := by
-        rw [Finset.sum_mul]
-        refine Finset.sum_le_sum fun i hi => ?_
-        have hi' : i ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-        have hpow_le : (M : ℚ) ^ i ≤ (M : ℚ) ^ n := pow_le_pow_right₀ hM1 hi'
-        have h1 : Q.coeff i * (M : ℚ) ^ i ≤ |Q.coeff i| * (M : ℚ) ^ i :=
-          mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity)
-        exact h1.trans (mul_le_mul_of_nonneg_left hpow_le (abs_nonneg _))
-      have hBM : B < (-Q.leadingCoeff) * (M : ℚ) := by
-        have hneg : 0 < -Q.leadingCoeff := by linarith
-        have := (div_lt_iff₀ hneg).mp (show B / (-Q.leadingCoeff) < M by linarith)
-        linarith
-      have hneg_eval : Q.eval (M : ℚ) < 0 := by
-        rw [hev_M]
-        have hMp : (0 : ℚ) < (M : ℚ) ^ n := by positivity
-        have : B * (M : ℚ) ^ n < (-Q.leadingCoeff) * (M : ℚ) * (M : ℚ) ^ n :=
-          mul_lt_mul_of_pos_right hBM hMp
-        have hpow_s : (M : ℚ) ^ (n + 1) = (M : ℚ) * (M : ℚ) ^ n := by rw [pow_succ']
-        rw [hpow_s]
-        linarith
-      linarith [hnonneg M hMn]
+      exact leadingCoeff_pos_of_eventually_nonneg_nat (by rw [hQ_deg]; exact Nat.succ_pos _)
+        (Filter.eventually_atTop.mpr ⟨n + 1, hnonneg⟩)
     exact ⟨Q, hQ_deg, hQ_lc_pos, hQ_ev⟩
 
 /-! ### Part 3: Proof of `count_elementary_prod_zmod_two_pow` (Theorem 4) -/
@@ -2690,6 +2650,31 @@ private theorem perfectCover_elem_prod_zmod_to_param {m n k : ℕ} (hn : 1 ≤ n
     have hre := coverCount_reindex eEv (fun x : Seven => (x : G)) g
     exact hre.symm.trans hcov
 
+/-- For `hn : 1 ≤ n`, there is an injective additive map from `ZMod (2 ^ (n - 1))` to
+`ZMod (2 ^ n)` whose range consists exactly of the `z` with `Even z.val`. -/
+private theorem exists_doubleMap {n : ℕ} (hn : 1 ≤ n) :
+    ∃ f : ZMod (2 ^ (n - 1)) →+ ZMod (2 ^ n), Function.Injective f ∧
+      ∀ z : ZMod (2 ^ n), Even z.val ↔ ∃ y, f y = z := by
+  have hpow : 2 * 2 ^ (n - 1) = 2 ^ n := by rw [← pow_succ', Nat.sub_add_cancel hn]
+  let f : ZMod (2 ^ (n - 1)) →+ ZMod (2 ^ n) :=
+    { toFun := fun y => ((2 * y.val : ℕ) : ZMod (2 ^ n))
+      map_zero' := by simp
+      map_add' := fun x y => by
+        rw [ZMod.val_add, ← Nat.mul_mod_mul_left, hpow, ZMod.natCast_mod, mul_add, Nat.cast_add] }
+  have hval (y : ZMod (2 ^ (n - 1))) : (f y).val = 2 * y.val :=
+    ZMod.val_natCast_of_lt (by have := y.val_lt; omega)
+  refine ⟨f, ?_, fun z => ⟨?_, ?_⟩⟩
+  · intro x y h
+    have heq := congrArg ZMod.val h
+    rw [hval, hval] at heq
+    exact ZMod.val_injective _ (Nat.mul_left_cancel (by decide : 0 < 2) heq)
+  · rintro ⟨r, hr⟩
+    have hlt : r < 2 ^ (n - 1) := by have := z.val_lt; omega
+    refine ⟨r, ZMod.val_injective _ ?_⟩
+    rw [hval, ZMod.val_natCast_of_lt hlt, hr, two_mul]
+  · rintro ⟨y, rfl⟩
+    exact ⟨y.val, (hval y).trans (two_mul _)⟩
+
 private theorem card_subspace_even_covers {m n k : ℕ} (hn : 1 ≤ n)
     (V : Submodule (ZMod 2) (Fin m → ZMod 2)) (hV : Module.finrank (ZMod 2) V = m - k) :
     Nat.card {T : Finset ((Fin m → ZMod 2) × ZMod (2 ^ n)) //
@@ -2700,53 +2685,7 @@ private theorem card_subspace_even_covers {m n k : ℕ} (hn : 1 ≤ n)
   classical
   rw [Nat.card_eq_fintype_card]
   let G := (Fin m → ZMod 2) × ZMod (2 ^ n)
-  -- Even subgroup of ZMod (2^n) is isomorphic to ZMod (2^(n-1)) via doubling.
-  let doubleMap : ZMod (2 ^ (n - 1)) →+ ZMod (2 ^ n) :=
-    { toFun := fun y => ((2 * y.val : ℕ) : ZMod (2 ^ n))
-      map_zero' := by simp
-      map_add' := fun y₁ y₂ => by
-        rw [ZMod.val_add]
-        have hdvd : 2 ^ n ∣ 2 * (2 ^ (n - 1) * ((y₁.val + y₂.val) / 2 ^ (n - 1))) := by
-          rw [← mul_assoc, ← pow_succ', show n - 1 + 1 = n by omega]
-          exact dvd_mul_right _ _
-        have hmod : 2 * ((y₁.val + y₂.val) % 2 ^ (n - 1)) +
-            2 * (2 ^ (n - 1) * ((y₁.val + y₂.val) / 2 ^ (n - 1))) =
-            2 * y₁.val + 2 * y₂.val := by
-          rw [← mul_add, Nat.mod_add_div, mul_add]
-        have hcast := congrArg (Nat.cast (R := ZMod (2 ^ n))) hmod
-        simp only [Nat.cast_add, (ZMod.natCast_eq_zero_iff _ _).mpr hdvd, add_zero] at hcast
-        exact hcast }
-  have hdouble_inj : Function.Injective doubleMap := by
-    intro y₁ y₂ h
-    have hlt1 : 2 * y₁.val < 2 ^ n := by
-      have hpow : 2 ^ n = 2 * 2 ^ (n - 1) := by rw [← pow_succ', show n - 1 + 1 = n by omega]
-      have := y₁.val_lt; omega
-    have hlt2 : 2 * y₂.val < 2 ^ n := by
-      have hpow : 2 ^ n = 2 * 2 ^ (n - 1) := by rw [← pow_succ', show n - 1 + 1 = n by omega]
-      have := y₂.val_lt; omega
-    have hval := congrArg ZMod.val h
-    simp only [doubleMap, AddMonoidHom.coe_mk, ZeroHom.coe_mk,
-      ZMod.val_natCast_of_lt hlt1, ZMod.val_natCast_of_lt hlt2] at hval
-    have : y₁.val = y₂.val := by omega
-    rw [← ZMod.natCast_zmod_val y₁, ← ZMod.natCast_zmod_val y₂, this]
-  have hdouble_range (z : ZMod (2 ^ n)) : Even z.val ↔
-    ∃ y : ZMod (2 ^ (n - 1)), doubleMap y = z := by
-    constructor
-    · rintro ⟨r, hr⟩
-      have hrlt : r < 2 ^ (n - 1) := by
-        have := z.val_lt
-        have hpow : 2 ^ n = 2 * 2 ^ (n - 1) := by rw [← pow_succ', show n - 1 + 1 = n by omega]
-        omega
-      refine ⟨(r : ZMod (2 ^ (n - 1))), ?_⟩
-      simp only [doubleMap, AddMonoidHom.coe_mk, ZeroHom.coe_mk, ZMod.val_natCast_of_lt hrlt]
-      rw [← ZMod.natCast_zmod_val z, hr, two_mul]
-    · rintro ⟨y, rfl⟩
-      have hlt : 2 * y.val < 2 ^ n := by
-        have := y.val_lt
-        have hpow : 2 ^ n = 2 * 2 ^ (n - 1) := by rw [← pow_succ', show n - 1 + 1 = n by omega]
-        omega
-      simp only [doubleMap, AddMonoidHom.coe_mk, ZeroHom.coe_mk, ZMod.val_natCast_of_lt hlt]
-      exact ⟨y.val, by ring⟩
+  obtain ⟨doubleMap, hdouble_inj, hdouble_range⟩ := exists_doubleMap hn
   let eV : V ≃ₗ[ZMod 2] (Fin (m - k) → ZMod 2) :=
     LinearEquiv.ofFinrankEq V (Fin (m - k) →
       ZMod 2) (by rw [hV, Module.finrank_pi, Fintype.card_fin])
@@ -2855,53 +2794,7 @@ private theorem card_elem_prod_zmod_filter_odd {m n k : ℕ} (hn : 1 ≤ n) (hkm
   have hG_card : Fintype.card G = 2 ^ (m + n) := by
     rw [Fintype.card_prod, Fintype.card_pi, ZMod.card, Finset.prod_const, Finset.card_univ,
       Fintype.card_fin, ZMod.card, ← pow_add]
-  -- Even subgroup of ZMod (2^n) is isomorphic to ZMod (2^(n-1)) via doubling.
-  let doubleMap : ZMod (2 ^ (n - 1)) →+ ZMod (2 ^ n) :=
-    { toFun := fun y => ((2 * y.val : ℕ) : ZMod (2 ^ n))
-      map_zero' := by simp
-      map_add' := fun y₁ y₂ => by
-        rw [ZMod.val_add]
-        have hdvd : 2 ^ n ∣ 2 * (2 ^ (n - 1) * ((y₁.val + y₂.val) / 2 ^ (n - 1))) := by
-          rw [← mul_assoc, ← pow_succ', show n - 1 + 1 = n by omega]
-          exact dvd_mul_right _ _
-        have hmod : 2 * ((y₁.val + y₂.val) % 2 ^ (n - 1)) +
-            2 * (2 ^ (n - 1) * ((y₁.val + y₂.val) / 2 ^ (n - 1))) =
-            2 * y₁.val + 2 * y₂.val := by
-          rw [← mul_add, Nat.mod_add_div, mul_add]
-        have hcast := congrArg (Nat.cast (R := ZMod (2 ^ n))) hmod
-        simp only [Nat.cast_add, (ZMod.natCast_eq_zero_iff _ _).mpr hdvd, add_zero] at hcast
-        exact hcast }
-  have hdouble_inj : Function.Injective doubleMap := by
-    intro y₁ y₂ h
-    have hlt1 : 2 * y₁.val < 2 ^ n := by
-      have hpow : 2 ^ n = 2 * 2 ^ (n - 1) := by rw [← pow_succ', show n - 1 + 1 = n by omega]
-      have := y₁.val_lt; omega
-    have hlt2 : 2 * y₂.val < 2 ^ n := by
-      have hpow : 2 ^ n = 2 * 2 ^ (n - 1) := by rw [← pow_succ', show n - 1 + 1 = n by omega]
-      have := y₂.val_lt; omega
-    have hval := congrArg ZMod.val h
-    simp only [doubleMap, AddMonoidHom.coe_mk, ZeroHom.coe_mk,
-      ZMod.val_natCast_of_lt hlt1, ZMod.val_natCast_of_lt hlt2] at hval
-    have : y₁.val = y₂.val := by omega
-    rw [← ZMod.natCast_zmod_val y₁, ← ZMod.natCast_zmod_val y₂, this]
-  have hdouble_range (z : ZMod (2 ^ n)) : Even z.val ↔
-    ∃ y : ZMod (2 ^ (n - 1)), doubleMap y = z := by
-    constructor
-    · rintro ⟨r, hr⟩
-      have hrlt : r < 2 ^ (n - 1) := by
-        have := z.val_lt
-        have hpow : 2 ^ n = 2 * 2 ^ (n - 1) := by rw [← pow_succ', show n - 1 + 1 = n by omega]
-        omega
-      refine ⟨(r : ZMod (2 ^ (n - 1))), ?_⟩
-      simp only [doubleMap, AddMonoidHom.coe_mk, ZeroHom.coe_mk, ZMod.val_natCast_of_lt hrlt]
-      rw [← ZMod.natCast_zmod_val z, hr, two_mul]
-    · rintro ⟨y, rfl⟩
-      have hlt : 2 * y.val < 2 ^ n := by
-        have := y.val_lt
-        have hpow : 2 ^ n = 2 * 2 ^ (n - 1) := by rw [← pow_succ', show n - 1 + 1 = n by omega]
-        omega
-      simp only [doubleMap, AddMonoidHom.coe_mk, ZeroHom.coe_mk, ZMod.val_natCast_of_lt hlt]
-      exact ⟨y.val, by ring⟩
+  obtain ⟨doubleMap, hdouble_inj, hdouble_range⟩ := exists_doubleMap hn
   have hcount_V (V : Submodule (ZMod 2) (Fin m → ZMod 2))
       (hV : Module.finrank (ZMod 2) V = m - k) :=
     card_subspace_even_covers (m := m) (n := n) (k := k) hn V hV
@@ -3535,56 +3428,8 @@ public theorem count_elementary_prod_zmod_two_pow :
           have hpos : (0 : ℚ) < (2 : ℚ) ^ ((m : ℤ) * ((n : ℤ) - 1)) * 2 ^ (n * (n - 1) / 2) :=
             mul_pos (zpow_pos (by norm_num) _) (pow_pos (by norm_num) _)
           nlinarith [Nat.cast_nonneg (α := ℚ) (count ((Fin m → ZMod 2) × ZMod (2 ^ n)))]
-        have hne : Q.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr (fun h0 => by
-          rw [h0, Polynomial.natDegree_zero] at hQ_deg; omega)
-        by_contra hle
-        push Not at hle
-        have hlt : Q.leadingCoeff < 0 := lt_of_le_of_ne hle hne
-        let B : ℚ := ∑ i ∈ Finset.range m, |Q.coeff i|
-        let q0 : ℚ := B / (-Q.leadingCoeff)
-        let M : ℕ := max 1 (q0.num.toNat + 2)
-        have hM1 : (1 : ℚ) ≤ M := by exact_mod_cast le_max_left 1 (q0.num.toNat + 2)
-        have hMB : B / (-Q.leadingCoeff) + 1 < M := by
-          have hq0_le : q0 ≤ (q0.num.toNat : ℚ) := by
-            have hq0_nonneg : 0 ≤ q0 := div_nonneg (Finset.sum_nonneg fun _ _ => abs_nonneg _)
-              (by linarith)
-            have hnum_nonneg : 0 ≤ q0.num := Rat.num_nonneg.mpr hq0_nonneg
-            have hnum_eq' : (q0.num.toNat : ℚ) = (q0.num : ℚ) := by
-              exact_mod_cast Int.toNat_of_nonneg hnum_nonneg
-            rw [hnum_eq']
-            conv_lhs => rw [← Rat.num_div_den q0]
-            have hden1 : (1 : ℚ) ≤ (q0.den : ℚ) := by exact_mod_cast q0.den_pos
-            exact (div_le_iff₀ (by positivity)).mpr
-              (le_mul_of_one_le_right (by exact_mod_cast hnum_nonneg) hden1)
-          have h2 : (q0.num.toNat : ℚ) + 2 ≤ M := by
-            exact_mod_cast le_max_right 1 (q0.num.toNat + 2)
-          change B / (-Q.leadingCoeff) ≤ (q0.num.toNat : ℚ) at hq0_le
-          linarith
-        have hev_M : Q.eval (M : ℚ) =
-            Q.leadingCoeff * (M : ℚ) ^ m + ∑ i ∈ Finset.range m, Q.coeff i * (M : ℚ) ^ i := by
-          rw [Polynomial.eval_eq_sum_range, hQ_deg, Finset.sum_range_succ, Polynomial.leadingCoeff,
-            hQ_deg, add_comm]
-        have htail : ∑ i ∈ Finset.range m, Q.coeff i * (M : ℚ) ^ i ≤ B * (M : ℚ) ^ m' := by
-          rw [Finset.sum_mul]
-          refine Finset.sum_le_sum fun i hi => ?_
-          have hi' : i ≤ m' := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-          have hpow_le : (M : ℚ) ^ i ≤ (M : ℚ) ^ m' := pow_le_pow_right₀ hM1 hi'
-          have h1 : Q.coeff i * (M : ℚ) ^ i ≤ |Q.coeff i| * (M : ℚ) ^ i :=
-            mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity)
-          exact h1.trans (mul_le_mul_of_nonneg_left hpow_le (abs_nonneg _))
-        have hBM : B < (-Q.leadingCoeff) * (M : ℚ) := by
-          have hneg : 0 < -Q.leadingCoeff := by linarith
-          have := (div_lt_iff₀ hneg).mp (show B / (-Q.leadingCoeff) < M by linarith)
-          linarith
-        have hneg_eval : Q.eval (M : ℚ) < 0 := by
-          rw [hev_M]
-          have hMp : (0 : ℚ) < (M : ℚ) ^ m' := by positivity
-          have : B * (M : ℚ) ^ m' < (-Q.leadingCoeff) * (M : ℚ) * (M : ℚ) ^ m' :=
-            mul_lt_mul_of_pos_right hBM hMp
-          have hpow_s : (M : ℚ) ^ m = (M : ℚ) * (M : ℚ) ^ m' := by rw [pow_succ']
-          rw [hpow_s]
-          linarith
-        linarith [hnonneg M]
+        exact leadingCoeff_pos_of_eventually_nonneg_nat (by rw [hQ_deg]; exact Nat.succ_pos _)
+          (Filter.Eventually.of_forall hnonneg)
       exact ⟨Q, hQ_deg, hQ_lc_pos, hQ_ev⟩
 
 /-! ### Part 4: Corollaries 25 and 26 -/
