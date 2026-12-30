@@ -35,11 +35,13 @@ In particular, $4\omega_1,2\omega_2$ form a primitive period pair for $S$.
 - [Half-period reflections of the Jacobi auxiliaries](half-period-reflections-of-the-jacobi-auxiliaries.md)
 - [Zeros and poles of the Jacobi auxiliaries](orders-of-the-jacobi-auxiliaries.md)
 
+- [Translation signs from three reflections](translation-signs-from-reflections.md)
+- [A single pole coset restricts translation multipliers](pole-coset-restricts-translations.md)
+
 ## Expansion
 
-Distinguish the sign character on the original lattice from the exclusion of periods outside that lattice.
+Apply the reflection signs to obtain the character on the original lattice. Use the common pole coset separately to exclude any period outside it. Check the source for the half-period labeling and the normalization at zero before formalization.
 
 ## Sources
 
-- Half-period conventions: David R. Wilkins, *Course 214: Functions of a Complex Variable*, Trinity College Dublin, Second Semester 2008, [§9.6, p. 103](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S9_0708.pdf#page=18) (not read; unverified). The character formulas and the three full period lattices are derived here.
-- Roadmap pointers for the two basis translations and the primitive periods of $S$: David R. Wilkins, *Course 214: Functions of a Complex Variable*, Trinity College Dublin, Second Semester 2008, [§9.6, Lemma 9.15 and the four subsequent identities, p. 104](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S9_0708.pdf#page=19), and p. 90 for the terminology (not read; unverified).
+- David R. Wilkins, *Course 214: Functions of a Complex Variable*, Trinity College Dublin, Second Semester 2008. The sign formulas and the period lattices are derived here from the linked parity, reflection and pole statements.
