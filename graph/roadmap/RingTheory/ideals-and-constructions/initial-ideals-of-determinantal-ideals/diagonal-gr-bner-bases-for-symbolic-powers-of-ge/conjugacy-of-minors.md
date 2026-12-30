@@ -12,6 +12,7 @@ $$
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Multivariate polynomials over a commutative semiring](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
+- [A separate variable for every entry](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/the-generic-matrix-of-indeterminates/a-separate-variable-for-every-entry.md)
 - [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
 - [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md)
@@ -19,10 +20,9 @@ $$
 ## Proof depends on
 
 - [The minor ideal as the span of the ordered minors](../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal-eq-span-ordered.md)
-
-## Expansion
-
-The inputs are the extension of a bijection between two lists of distinct indices to a permutation, and the polynomial ring automorphism associated to a permutation of the variables.
+- [Align Finite Embeddings](../../../../GroupTheory/permutation-groups/symmetric-groups/embedding-extension/align-finite-embeddings.md), a permutation carrying one list of distinct indices to another of the same length.
+- [Align Finite Embeddings apply](../../../../GroupTheory/permutation-groups/symmetric-groups/embedding-extension/align-finite-embeddings-apply.md), which says that it does so.
+- [Renaming polynomial variables along a bijection](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/renaming-variables-along-a-bijection.md), for the automorphism of $R$ given by a permutation of the variables.
 
 ## Sources
 

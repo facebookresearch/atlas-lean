@@ -7,6 +7,7 @@ with quantities that do not depend on the chosen order of the roots.
 
 ## Permutation invariance and generators
 
+- [Renaming polynomial variables along a bijection](renaming-variables-along-a-bijection.md)
 - [Symmetry under permutation of variables](symmetric-polynomial.md)
 - [Elementary symmetric polynomials](elementary-polynomials.md)
 - [The leading exponent of a symmetric polynomial is decreasing](leading-exponents.md)
