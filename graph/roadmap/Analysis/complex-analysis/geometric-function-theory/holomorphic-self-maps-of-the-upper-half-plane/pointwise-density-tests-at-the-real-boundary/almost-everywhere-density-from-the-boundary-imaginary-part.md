@@ -15,12 +15,11 @@ where $\mu_{\rm ac}$ is the absolutely continuous part of $\mu$ relative to $m$.
 ## Proof depends on
 
 - [Pointwise density bounds for the boundary imaginary part](pointwise-density-bounds-for-the-boundary-imaginary-part.md): wherever the open-interval density converges, squeeze the normalized boundary imaginary part between the same lower and upper density, including when the lower density is infinite.
-- [Lebesgue differentiation theorem for doubling measures](../../../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/lebesgue-differentiation-theorem/ae-tendsto-average.md): Lebesgue differentiation handles the density of the absolutely continuous component, not the exceptional behavior for the singular measure.
-- [Lebesgue decomposition of a measure](../../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/radon-nikodym-theorem-for-signed-measures/lebesgue-decomposition-of-a-measure.md): the measure is locally finite by the weighted-mass hypothesis. Differentiating its mass relative to Lebesgue length gives the finite density almost everywhere for Lebesgue measure, hence also for the absolutely continuous part. For the singular part $\sigma$, differentiate Lebesgue length relative to $\sigma$ instead: the reciprocal mass ratio tends to zero $\sigma$-almost everywhere by mutual singularity. Thus the lower symmetric density of $\sigma$, and hence of $\mu$, is infinite there.
-
-## Expansion
-
-Attach the centered-ball Radon–Nikodym differentiation input for locally finite measures in both orders, transferring its closed-ball limits to the open intervals of (A.72)–(A.73) (Theorems A.45–A.46, pp. 337–338).
+- [The satellite parameter exceeds one](../../../../../MeasureTheory/differentiation-of-measures/besicovitch-bounded-centers/satellite-parameter-exceeds-one.md): for $E=\mathbb R$ the parameter $\tau_E$ satisfies $\tau_E>1$.
+- [Exclusion of large satellite configurations](../../../../../MeasureTheory/differentiation-of-measures/besicovitch-bounded-centers/exclusion-of-large-satellites.md): excluding configurations with $M(\mathbb R)+1$ indices at that parameter gives the Besicovitch covering property on the real line, where $M$ denotes the packing multiplicity.
+- [Closed-ball mass ratios and the Radon–Nikodym derivative](closed-ball-mass-ratios.md): for the centered densities in (A.72)–(A.73), use the measure pairs $(\mu,m)$ and $(m,\sigma)$, where $\sigma$ is the singular part of $\mu$. The first ratio is taken $m$-almost everywhere and the second $\sigma$-almost everywhere.
+- [Almost-everywhere finiteness of a Radon–Nikodym derivative](finite-radon-nikodym-derivative.md): the weighted mass condition makes $\mu$ finite on every bounded interval, hence $\sigma$-finite, so its density relative to $m$ is finite $m$-almost everywhere.
+- [Mutually singular measures have zero Radon–Nikodym derivative](singular-measures-have-zero-derivative.md): the density of $m$ relative to $\sigma$ vanishes $\sigma$-almost everywhere.
 
 ## Sources
 
