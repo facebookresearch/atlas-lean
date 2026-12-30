@@ -401,6 +401,42 @@ private theorem gram_spectral [DecidableEq κ] (M : Matrix ι κ ℝ) :
       Fintype.card_congr (e.subtypeEquiv (fun j => by rw [heig, Equiv.symm_apply_apply]))
     omega
 
+/-- A right action fixing the Gram matrix fixes the matrix itself. -/
+private lemma mul_eq_self_of_gram_mul (A : Matrix ι κ ℝ) (B : Matrix κ κ ℝ)
+    (h : Aᵀ * A * B = Aᵀ * A) : A * B = A := by
+  classical
+  have hker := conjTranspose_mul_self_mul_eq_zero A (B - 1)
+  rw [conjTranspose_eq_transpose_of_trivial, Matrix.mul_sub, Matrix.mul_one, h, sub_self,
+    Matrix.mul_sub, Matrix.mul_one, sub_eq_zero] at hker
+  exact hker.mp rfl
+
+/-- Selecting the matching coordinate in each active row gives a diagonal row Gram matrix. -/
+private lemma selector_gram {N K : ℕ} (E : Matrix (Fin N) (Fin K) ℝ)
+    (p : Fin N → Prop) [dec : DecidablePred p] (hbound : ∀ j, p j → j.val < K)
+    (hE : ∀ j k, E j k = if j.val = k.val ∧ p j then 1 else 0) :
+    E * Eᵀ = diagonal (fun j => if p j then 1 else 0) := by
+  ext i j
+  rw [Matrix.mul_apply, Matrix.diagonal_apply]
+  by_cases hi : p i
+  · rw [Finset.sum_eq_single_of_mem ⟨i.val, hbound i hi⟩ (Finset.mem_univ _)]
+    · by_cases hij : i = j
+      · subst j; simp [hE, hi]
+      · simp [hE, hij, show j.val ≠ i.val from fun h => hij (Fin.ext h.symm)]
+    · intro k _ hk
+      simp [hE, show i.val ≠ k.val from fun h => hk (Fin.ext h.symm)]
+  · simp [hE, hi]
+
+private lemma support_mul_of_nonneg {x : ℝ} (hx : 0 ≤ x) :
+    (if 0 < x then (1 : ℝ) else 0) * x = x := by
+  rcases hx.eq_or_lt with h | h
+  · simp [← h]
+  · simp [h]
+
+private lemma diagonal_sqrt_mul_self [DecidableEq κ] {s : κ → ℝ} (hs : ∀ k, 0 ≤ s k) :
+    diagonal (fun k => Real.sqrt (s k)) * diagonal (fun k => Real.sqrt (s k)) = diagonal s := by
+  rw [diagonal_mul_diagonal]
+  exact congrArg diagonal (funext fun k => Real.mul_self_sqrt (hs k))
+
 private theorem exists_svd_of_data (M : Matrix ι κ ℝ) (K N : ℕ) (A : Matrix ι (Fin N) ℝ)
     (Pf : Matrix κ (Fin N) ℝ) (lam : Fin N → ℝ) (hP : Pfᵀ * Pf = 1) (hl0 : ∀ j, 0 ≤ lam j)
     (hanti : Antitone lam) (hA : Aᵀ * A = diagonal lam) (hM : M = A * Pfᵀ)
@@ -415,133 +451,52 @@ private theorem exists_svd_of_data (M : Matrix ι κ ℝ) (K N : ℕ) (A : Matri
   let s : Fin K → ℝ := fun k => if h : k.val < N then Real.sqrt (lam ⟨k.val, h⟩) else 0
   let Pi : Fin N → ℝ := fun j => if 0 < lam j then 1 else 0
   let Sinv : Fin N → ℝ := fun j => (Real.sqrt (lam j))⁻¹
-  have hs_pos : ∀ k : Fin K, 0 < s k ↔ ∃ h : k.val < N, 0 < lam ⟨k.val, h⟩ := by
-    intro k
-    by_cases h : k.val < N
-    · simp [s, h, Real.sqrt_pos]
-    · simp [s, h]
-  have hcol : ∀ a j, lam j = 0 → A a j = 0 := by
-    intro a j hj
-    have h := congrFun (congrFun hA j) j
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.diagonal_apply_eq, hj] at h
-    have hle := Finset.single_le_sum (fun b _ => mul_self_nonneg (A b j)) (Finset.mem_univ a)
-    rw [h] at hle
-    exact mul_self_eq_zero.mp (le_antisymm hle (mul_self_nonneg _))
+  have hs0 (k : Fin K) : 0 ≤ s k := by unfold s; split <;> positivity
+  have hs_bound (k : Fin K) (hk : 0 < s k) : k.val < N := by
+    by_contra h
+    simp [s, h] at hk
   have hAPi : A * diagonal Pi = A := by
-    ext a j
-    rw [Matrix.mul_diagonal]
-    by_cases h : 0 < lam j
-    · simp [Pi, h]
-    · have : lam j = 0 := le_antisymm (not_lt.mp h) (hl0 j)
-      simp [Pi, h, hcol a j this]
-  have hEEt : E * Eᵀ = diagonal Pi := by
-    ext j j'
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, E, Matrix.of_apply,
-      Matrix.diagonal_apply, Pi]
-    by_cases hjj : j = j'
-    · subst hjj
-      by_cases hl : 0 < lam j
-      · have hjK := hpos j hl
-        rw [Finset.sum_eq_single ⟨j.val, hjK⟩]
-        · simp [hl]
-        · intro b _ hb
-          have : ¬ (j.val = b.val) := fun h => hb (Fin.ext h.symm)
-          simp [this]
-        · simp
-      · simp [hl]
-    · rw [ite_eq_right hjj]
-      refine Finset.sum_eq_zero fun k _ => ?_
-      by_cases h1 : j.val = k.val
-      · have : ¬ (j'.val = k.val) := fun h2 => hjj (Fin.ext (h1.trans h2.symm))
-        simp [this]
-      · simp [h1]
+    apply mul_eq_self_of_gram_mul
+    rw [hA, diagonal_mul_diagonal]
+    congr 1
+    ext j
+    rw [mul_comm]
+    exact support_mul_of_nonneg (hl0 j)
+  have hEEt : E * Eᵀ = diagonal Pi :=
+    selector_gram E (fun j => 0 < lam j) hpos (fun _ _ => rfl)
+  have hs_match (j : Fin N) (k : Fin K) (h : j.val = k.val) : s k = Real.sqrt (lam j) := by
+    have hk : k.val < N := h ▸ j.isLt
+    simp [s, hk, show (⟨k.val, hk⟩ : Fin N) = j from Fin.ext h.symm]
   have hEtE : Eᵀ * E = diagonal (fun k => if 0 < s k then 1 else 0) := by
-    ext k k'
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, E, Matrix.of_apply,
-      Matrix.diagonal_apply]
-    by_cases hkk : k = k'
-    · subst hkk
-      by_cases hk : ∃ h : k.val < N, 0 < lam ⟨k.val, h⟩
-      · obtain ⟨hkN, hl⟩ := hk
-        rw [Finset.sum_eq_single ⟨k.val, hkN⟩]
-        · simp [hl, (hs_pos k).mpr ⟨hkN, hl⟩]
-        · intro b _ hb
-          have : ¬ (b.val = k.val) := fun h => hb (Fin.ext h)
-          simp [this]
-        · simp
-      · rw [ite_eq_left rfl, ite_eq_right (fun h => hk ((hs_pos k).mp h))]
-        refine Finset.sum_eq_zero fun j _ => ?_
-        by_cases h1 : j.val = k.val ∧ 0 < lam j
-        · refine absurd ⟨h1.1 ▸ j.isLt, ?_⟩ hk
-          have : (⟨k.val, h1.1 ▸ j.isLt⟩ : Fin N) = j := Fin.ext h1.1.symm
-          rw [this]
-          exact h1.2
-        · simp [h1]
-    · rw [ite_eq_right hkk]
-      refine Finset.sum_eq_zero fun j _ => ?_
-      by_cases h1 : j.val = k.val
-      · have : ¬ (j.val = k'.val) := fun h2 => hkk (Fin.ext (h1.symm.trans h2))
-        simp [this]
-      · simp [h1]
+    refine selector_gram Eᵀ (fun k => 0 < s k) hs_bound ?_
+    intro k j
+    by_cases h : j.val = k.val
+    · simp [E, h, hs_match j k h, Real.sqrt_pos]
+    · simp [E, h, Ne.symm h]
   have hPiE : diagonal Pi * E = E := by
     ext j k
     rw [Matrix.diagonal_mul]
     by_cases h : 0 < lam j <;> simp [Pi, E, h]
-  have hSE : Eᵀ * diagonal (fun j => Real.sqrt (lam j)) * E = diagonal s := by
-    ext k k'
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, E, Matrix.of_apply,
-      Matrix.diagonal_apply]
-    by_cases hkk : k = k'
-    · subst hkk
-      rw [ite_eq_left rfl]
-      by_cases hkN : k.val < N
-      · rw [Finset.sum_eq_single ⟨k.val, hkN⟩]
-        · by_cases hl : 0 < lam ⟨k.val, hkN⟩
-          · simp [hl, s, hkN]
-          · have : lam ⟨k.val, hkN⟩ = 0 := le_antisymm (not_lt.mp hl) (hl0 _)
-            simp [s, hkN, this]
-        · intro b _ hb
-          simp only [mul_ite, mul_one, mul_zero, ite_mul, zero_mul]
-          split_ifs with h1 <;> first | rfl | exact absurd (Fin.ext h1.1) hb
-        · simp
-      · rw [show s k = 0 by simp [s, hkN]]
-        refine Finset.sum_eq_zero fun j _ => ?_
-        by_cases h1 : j.val = k.val
-        · exact absurd (h1 ▸ j.isLt) hkN
-        · simp [h1]
-    · rw [ite_eq_right hkk]
-      refine Finset.sum_eq_zero fun j _ => ?_
-      by_cases h1 : j.val = k'.val ∧ 0 < lam j
-      · rw [Finset.sum_eq_single j]
-        · have : ¬ (j.val = k.val) := fun h => hkk (Fin.ext (h.symm.trans h1.1))
-          simp [this]
-        · intro c _ hc
-          simp [hc]
-        · simp
-      · simp [h1]
+  have hscale : diagonal (fun j => Real.sqrt (lam j)) * E = E * diagonal s := by
+    ext j k
+    rw [Matrix.diagonal_mul, Matrix.mul_diagonal]
+    by_cases h : j.val = k.val
+    · rw [hs_match j k h, mul_comm]
+    · simp [E, h]
+  have hcancel : diagonal Sinv * diagonal (fun j => Real.sqrt (lam j)) = diagonal Pi := by
+    rw [diagonal_mul_diagonal]
+    congr 1
+    ext j
+    rcases (hl0 j).eq_or_lt with h | h
+    · simp [Sinv, Pi, ← h]
+    · simp [Sinv, Pi, h, (Real.sqrt_pos.mpr h).ne']
   have hSinv : diagonal Sinv * diagonal lam * diagonal Sinv = diagonal Pi := by
-    rw [diagonal_mul_diagonal, diagonal_mul_diagonal]
-    congr 1
-    ext j
-    by_cases h : 0 < lam j
-    · have hs : Real.sqrt (lam j) ≠ 0 := (Real.sqrt_pos.mpr h).ne'
-      simp only [Sinv, Pi, ite_eq_left h]
-      field_simp
-      linarith [Real.sq_sqrt (hl0 j)]
-    · have : lam j = 0 := le_antisymm (not_lt.mp h) (hl0 j)
-      simp [Sinv, Pi, this]
-  have hmid : diagonal Sinv * diagonal Pi * diagonal (fun j => Real.sqrt (lam j)) *
-      diagonal Pi = diagonal Pi := by
-    rw [diagonal_mul_diagonal, diagonal_mul_diagonal, diagonal_mul_diagonal]
-    congr 1
-    ext j
-    by_cases h : 0 < lam j
-    · have hs : Real.sqrt (lam j) ≠ 0 := (Real.sqrt_pos.mpr h).ne'
-      simp only [Sinv, Pi, ite_eq_left h]
-      field_simp
-    · simp [Pi, h]
-  refine ⟨A * diagonal Sinv * E, Pf * E, s, fun k => ?_, ?_, ?_, ?_, ?_⟩
-  · by_cases h : k.val < N <;> simp [s, h, Real.sqrt_nonneg]
+    have hrev := congrArg Matrix.transpose hcancel
+    rw [Matrix.transpose_mul, diagonal_transpose, diagonal_transpose, diagonal_transpose] at hrev
+    rw [← diagonal_sqrt_mul_self hl0, ← Matrix.mul_assoc, hcancel, Matrix.mul_assoc, hrev]
+    calc diagonal Pi * diagonal Pi = diagonal Pi * (E * Eᵀ) := by rw [hEEt]
+      _ = diagonal Pi := by rw [← Matrix.mul_assoc, hPiE, hEEt]
+  refine ⟨A * diagonal Sinv * E, Pf * E, s, hs0, ?_, ?_, ?_, ?_⟩
   · intro k k' hkk
     by_cases h' : k'.val < N
     · have h : k.val < N := lt_of_le_of_lt (Fin.le_iff_val_le_val.mp hkk) h'
@@ -556,13 +511,13 @@ private theorem exists_svd_of_data (M : Matrix ι κ ℝ) (K N : ℕ) (A : Matri
       _ = Eᵀ * E := by rw [hA, hSinv, Matrix.mul_assoc, hPiE]
       _ = _ := hEtE
   · rw [Matrix.transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Pfᵀ, hP, Matrix.one_mul, hEtE]
-  · rw [← hSE, Matrix.transpose_mul]
+  · have hcancelE : diagonal Sinv * (E * diagonal s) = E := by
+      rw [← hscale, ← Matrix.mul_assoc, hcancel, hPiE]
+    rw [Matrix.transpose_mul]
     calc M = A * Pfᵀ := hM
-      _ = A * diagonal Pi * Pfᵀ := by rw [hAPi]
-      _ = A * (diagonal Sinv * diagonal Pi * diagonal (fun j => Real.sqrt (lam j)) *
-          diagonal Pi) * Pfᵀ := by rw [hmid]
-      _ = A * diagonal Sinv * (E * Eᵀ) * diagonal (fun j => Real.sqrt (lam j)) * (E * Eᵀ) *
-          Pfᵀ := by rw [hEEt]; simp only [Matrix.mul_assoc]
+      _ = A * (E * Eᵀ) * Pfᵀ := by rw [hEEt, hAPi]
+      _ = A * (diagonal Sinv * (E * diagonal s)) * Eᵀ * Pfᵀ := by
+        rw [hcancelE, ← Matrix.mul_assoc A E Eᵀ]
       _ = _ := by simp only [Matrix.mul_assoc]
 
 private theorem exists_svd (M : Matrix ι κ ℝ) (K : ℕ) (hrank : M.rank ≤ K) :
@@ -602,29 +557,18 @@ private theorem frob_transpose {α β : Type*} [Fintype α] [Fintype β] (X : Ma
 private theorem frob_nonneg {α β : Type*} [Fintype α] [Fintype β] (X : Matrix α β ℝ) : 0 ≤ frob X :=
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
 
-/-- A matrix whose Gram matrix is a 0/1 diagonal has zero columns where the diagonal is zero. -/
-private theorem mul_diagonal_indicator {α γ : Type*} [Fintype α] [Fintype γ] [DecidableEq γ]
-    (U : Matrix α γ ℝ) (p : γ → Prop) [DecidablePred p]
-    (hU : Uᵀ * U = diagonal (fun k => if p k then (1 : ℝ) else 0)) :
-    U * diagonal (fun k => if p k then (1 : ℝ) else 0) = U := by
-  ext a k
-  rw [Matrix.mul_diagonal]
-  by_cases hk : p k
-  · simp [hk]
-  · have h := congrFun (congrFun hU k) k
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.diagonal_apply_eq, hk,
-      ite_false] at h
-    have hle := Finset.single_le_sum (fun b _ => mul_self_nonneg (U b k)) (Finset.mem_univ a)
-    rw [h] at hle
-    simp [hk, mul_self_eq_zero.mp (le_antisymm hle (mul_self_nonneg _))]
-
 /-- Multiplying by a matrix with 0/1 diagonal Gram matrix does not increase the sum of squares. -/
 private theorem frob_mul_le {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ] [DecidableEq γ]
     (X : Matrix α β ℝ) (U : Matrix β γ ℝ) (p : γ → Prop)
     [DecidablePred p] (hU : Uᵀ * U = diagonal (fun k => if p k then (1 : ℝ) else 0)) :
     frob (X * U) ≤ frob X := by
   classical
-  have hd := mul_diagonal_indicator U p hU
+  have hd : U * diagonal (fun k => if p k then (1 : ℝ) else 0) = U := by
+    apply mul_eq_self_of_gram_mul
+    rw [hU, diagonal_mul_diagonal]
+    congr 1
+    ext k
+    by_cases h : p k <;> simp [h]
   set P := U * Uᵀ
   have hPP : P * P = P := by
     calc U * Uᵀ * (U * Uᵀ) = U * (Uᵀ * U) * Uᵀ := by simp only [Matrix.mul_assoc]
@@ -663,10 +607,7 @@ private theorem sum_sv_le {ι κ : Type*} [Fintype ι] [Fintype κ]
           rw [hU, hV, diagonal_mul_diagonal, diagonal_mul_diagonal]
           congr 1
           ext k
-          by_cases h : 0 < s k
-          · simp [h]
-          · have : s k = 0 := le_antisymm (not_lt.mp h) (hs k)
-            simp [this]
+          rw [support_mul_of_nonneg (hs k), mul_comm, support_mul_of_nonneg (hs k)]
   have htr : ∑ k, s k = ∑ j, ∑ k, (Aᵀ * U) j k * (B * V) j k := by
     have h1 : Matrix.trace (Uᵀ * M * V) = ∑ k, s k := by rw [hdiag, Matrix.trace_diagonal]
     have h2 : Uᵀ * M * V = (Aᵀ * U)ᵀ * (B * V) := by
@@ -701,10 +642,17 @@ private theorem frob_loadings {n J M L K : ℕ} (R : Parameters n J M L K) :
     Bool.false_eq_true, ite_false, Finset.sum_add_distrib]
   ring
 
-private theorem col_sq {α γ : Type*} [Fintype α] [DecidableEq γ] (U : Matrix α γ ℝ)
-    (d : γ → ℝ) (hU : Uᵀ * U = diagonal d) (k : γ) : ∑ i, U i k ^ 2 = d k := by
-  have h := congrFun (congrFun hU k) k
-  simpa [Matrix.mul_apply, sq] using h
+/-- Scaling singular vectors by square roots gives both orthogonality and squared lengths. -/
+private lemma scaled_factor_gram [DecidableEq κ] (U : Matrix ι κ ℝ) (s : κ → ℝ) (c : ℝ)
+    (hs : ∀ k, 0 ≤ s k) (hU : Uᵀ * U = diagonal (fun k => if 0 < s k then 1 else 0)) :
+    (c • (U * diagonal (fun k => Real.sqrt (s k))))ᵀ *
+      (c • (U * diagonal (fun k => Real.sqrt (s k)))) = c ^ 2 • diagonal s := by
+  rw [Matrix.transpose_smul, Matrix.transpose_mul, Matrix.diagonal_transpose,
+    Matrix.smul_mul, Matrix.mul_smul, smul_smul, sq, Matrix.mul_assoc,
+    ← Matrix.mul_assoc Uᵀ, hU, diagonal_mul_diagonal, diagonal_mul_diagonal]
+  congr 2
+  ext k
+  rw [mul_left_comm, Real.mul_self_sqrt (hs k), support_mul_of_nonneg (hs k)]
 
 private theorem exists_svdResplit {n J M L K : ℕ} (P : Parameters n J M L K) (D : Design n J M L)
     (w : Weights) (y : Fin n × Fin J → ℕ) (hW : 0 < w.W) (ha : 0 < w.alpha) :
@@ -750,17 +698,11 @@ private theorem exists_svdResplit {n J M L K : ℕ} (P : Parameters n J M L K) (
   have hloadQ : loadings Q = QL := by
     ext k ⟨c, j⟩
     cases c <;> rfl
-  have hsq : diagonal (fun k => Real.sqrt (s k)) * diagonal (fun k => Real.sqrt (s k)) =
-      diagonal s := by
-    rw [diagonal_mul_diagonal]
-    congr 1
-    ext k
-    exact Real.mul_self_sqrt (hs0 k)
   have hprod : QW * QL = Mx := by
     rw [hM]
     simp only [QW, QL, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-    rw [Matrix.mul_assoc U, ← Matrix.mul_assoc (diagonal _), hsq, Matrix.mul_assoc,
-      mul_comm c2 c1, hc, one_smul]
+    rw [Matrix.mul_assoc U, ← Matrix.mul_assoc (diagonal _), diagonal_sqrt_mul_self hs0,
+      Matrix.mul_assoc, mul_comm c2 c1, hc, one_smul]
   have hprodQ : Q.W * loadings Q = P.W * loadings P := by rw [hloadQ]; exact hprod
   have hsplit : ∀ (R : Parameters n J M L K), R.W * loadings R = P.W * loadings P ↔
       R.W * R.nb.alpha = P.W * P.nb.alpha ∧ R.W * R.zi.alpha = P.W * P.zi.alpha := by
@@ -785,31 +727,16 @@ private theorem exists_svdResplit {n J M L K : ℕ} (P : Parameters n J M L K) (
     rw [Parameters.logLikelihood, hcount, Parameters.logLikelihood]
   set T := ∑ k, s k
   have hT0 : 0 ≤ T := Finset.sum_nonneg fun k _ => hs0 k
+  have hQW : QWᵀ * QW = c1 ^ 2 • diagonal s := scaled_factor_gram U s c1 hs0 hU
+  have hQL : QL * QLᵀ = c2 ^ 2 • diagonal s := by
+    simpa only [QL, Matrix.transpose_smul, Matrix.transpose_mul, Matrix.diagonal_transpose,
+      Matrix.transpose_transpose] using scaled_factor_gram V s c2 hs0 hV
   have hfQW : frob QW = c1 ^ 2 * T := by
-    have hcol := col_sq U _ hU
-    simp only [frob, QW, Matrix.smul_apply, Matrix.mul_diagonal, smul_eq_mul, mul_pow,
-      Real.sq_sqrt (hs0 _)]
-    rw [Finset.sum_comm]
-    simp only [← Finset.sum_mul, ← Finset.mul_sum]
-    congr 1
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [hcol k]
-    by_cases h : 0 < s k
-    · simp [h]
-    · have : s k = 0 := le_antisymm (not_lt.mp h) (hs0 k)
-      simp [this]
+    rw [frob_eq_trace, Matrix.trace_mul_comm, hQW, Matrix.trace_smul, Matrix.trace_diagonal]
+    rfl
   have hfQL : frob QL = c2 ^ 2 * T := by
-    have hcol := col_sq V _ hV
-    simp only [frob, QL, Matrix.smul_apply, Matrix.diagonal_mul, Matrix.transpose_apply,
-      smul_eq_mul, mul_pow, Real.sq_sqrt (hs0 _)]
-    simp only [← Finset.mul_sum]
-    congr 1
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [hcol k]
-    by_cases h : 0 < s k
-    · simp [h]
-    · have : s k = 0 := le_antisymm (not_lt.mp h) (hs0 k)
-      simp [this]
+    rw [frob_eq_trace, hQL, Matrix.trace_smul, Matrix.trace_diagonal]
+    rfl
   have hopt : ∀ R : Parameters n J M L K,
       R.W * R.nb.alpha = P.W * P.nb.alpha →
       R.W * R.zi.alpha = P.W * P.zi.alpha →
@@ -844,45 +771,23 @@ private theorem exists_svdResplit {n J M L K : ℕ} (P : Parameters n J M L K) (
     have hu0 : 0 < u := by positivity
     have hx0 : 0 ≤ x := Real.sqrt_nonneg _
     have hz0 : 0 ≤ z := Real.sqrt_nonneg _
-    rw [← hx, ← hz, ← hu2]
-    have key : a * (u * T) + a * u ^ 2 * (v * T) = 2 * (a * u) * T := by
-      have : a * u ^ 2 * v = a * u := by linear_combination (a * u) * huv
-      linear_combination T * this
-    rw [key]
+    rw [← mul_assoc b v T, hbv, ← mul_assoc a u T, ← add_mul, ← two_mul, ← hx, ← hz, ← hu2]
     have h3 : 2 * (a * u) * T ≤ 2 * (a * u) * (x * z) :=
       mul_le_mul_of_nonneg_left hTle (by positivity)
     nlinarith [mul_nonneg ha'.le (sq_nonneg (x - u * z))]
-  refine ⟨Q, ⟨rfl, rfl, rfl, rfl, rfl, U, V, s, hs0, hanti, hU, hV, hM, rfl, hloadQ⟩,
-    hnb, hzi, fun k l hkl => ⟨?_, ?_⟩, hcount, hll, hopt, ?_, ?_⟩
-  · have h : QWᵀ * QW = (c1 * c1) • (diagonal (fun k => Real.sqrt (s k)) * (Uᵀ * U) *
-        diagonal (fun k => Real.sqrt (s k))) := by
-      simp only [QW, Matrix.transpose_smul, Matrix.transpose_mul, Matrix.diagonal_transpose,
-        Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.mul_assoc]
-    have := congrFun (congrFun h k) l
-    rw [hU, diagonal_mul_diagonal, diagonal_mul_diagonal, Matrix.smul_apply,
-      Matrix.diagonal_apply_ne _ hkl, smul_zero] at this
-    simpa [Matrix.mul_apply, Q] using this
-  · have h : QL * QLᵀ = (c2 * c2) • (diagonal (fun k => Real.sqrt (s k)) * (Vᵀ * V) *
-        diagonal (fun k => Real.sqrt (s k))) := by
-      simp only [QL, Matrix.transpose_smul, Matrix.transpose_mul, Matrix.diagonal_transpose,
-        Matrix.transpose_transpose, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-        Matrix.mul_assoc]
-    have := congrFun (congrFun h k) l
-    rw [hV, diagonal_mul_diagonal, diagonal_mul_diagonal, Matrix.smul_apply,
-      Matrix.diagonal_apply_ne _ hkl, smul_zero] at this
-    rw [hloadQ]
-    simpa [Matrix.mul_apply] using this
-  · have h := hopt P rfl rfl
+  have hpenalty : Q.penalty D w ≤ P.penalty D w := by
+    have h := hopt P rfl rfl
     simp only [Parameters.penalty]
     change _ + _ + a / 2 * _ + b / 2 * _ + _ ≤ _ + _ + a / 2 * _ + b / 2 * _ + _
     simp only [Q]
     linarith
-  · have h := hopt P rfl rfl
-    simp only [Parameters.penalizedLogLikelihood, hll]
-    simp only [Parameters.penalty]
-    change _ - (_ + _ + a / 2 * _ + b / 2 * _ + _) ≤ _ - (_ + _ + a / 2 * _ + b / 2 * _ + _)
-    simp only [Q]
-    linarith
+  refine ⟨Q, ⟨rfl, rfl, rfl, rfl, rfl, U, V, s, hs0, hanti, hU, hV, hM, rfl, hloadQ⟩,
+    hnb, hzi, fun k l hkl => ⟨?_, ?_⟩, hcount, hll, hopt, hpenalty, ?_⟩
+  · simpa [Matrix.mul_apply, Matrix.diagonal_apply_ne _ hkl, Q] using congrFun (congrFun hQW k) l
+  · rw [hloadQ]
+    simpa [Matrix.mul_apply, Matrix.diagonal_apply_ne _ hkl] using congrFun (congrFun hQL k) l
+  · rw [Parameters.penalizedLogLikelihood, Parameters.penalizedLogLikelihood, hll]
+    exact sub_le_sub_left hpenalty _
 
 
 end SVD
