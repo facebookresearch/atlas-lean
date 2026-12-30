@@ -35,14 +35,12 @@ For fixed $T\to S$, forgetting the rigidification identifies the isomorphism cla
 
 ## Proof depends on
 
+- [Endomorphisms of invertible sheaves are global functions](../../../Algebra/categories-of-algebraic-structures/sheaves-of-modules/endomorphisms-of-invertible-sheaves-are-base-sca/exists-unique-app-eq-smul.md)
+- [Flat morphisms locally of finite presentation are universally open](../../schemes-and-morphisms/flat-morphisms-and-descent/universal-openness-of-flat-morphisms-locally-of-finite-presentation.md)
+- [Quasi-compactness of a family](../../grothendieck-topologies/zariski-flat-and-quasi-compact-topologies/quasi-compact-covering-families-of-schemes/quasi-compactness-of-a-family.md)
 - [Descent datum for quasi-coherent sheaves](../../algebraic-stacks/flat-descent/descent-datum-for-quasi-coherent-sheaves.md)
 - [Fpqc descent for quasi-coherent sheaves](../../algebraic-stacks/flat-descent/fpqc-descent-for-quasi-coherent-sheaves.md)
 - [Fpqc descent of finiteness and flatness of quasi-coherent sheaves](../../algebraic-stacks/flat-descent/fpqc-descent-of-quasi-coherent-module-properties.md)
-
-## Expansion
-
-- Exactness at $\operatorname{Pic}(X_T)$: the kernel of $q_T$ consists of pullbacks of line bundles on $T$. The prerequisites are descent for invertible sheaves and the comparison of units under base change.
-- The fppf sheaf property of $T\mapsto\ker(e_T^*)$ and surjectivity of $q_T$. Separate the descent problem for rigidified line bundles from the identification of their isomorphism classes with the kernel.
 
 ## Sources
 
