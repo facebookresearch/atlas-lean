@@ -289,239 +289,89 @@ theorem transitiveClosure_transition_assignments {n : Nat}
   rw [transitiveClosureStages_time_raw, transitiveClosureStages_time_raw]
   simp [pow_succ, Nat.mul_assoc]
 
-private lemma internalVerticesBelow_mono {n k : Nat} {path : List (Fin n)}
-    (hpath : FloydWarshall.InternalVerticesBelow k path) :
-    FloydWarshall.InternalVerticesBelow (k + 1) path := by
-  intro vertex hvertex
-  exact Nat.lt_succ_of_lt (hpath vertex hvertex)
+private def ReachesBelow {n : Nat} (adjacency : Fin n → Fin n → Bool) (k : Nat)
+    (i j : Fin n) : Prop :=
+  ∃ path, path.IsChainFromTo (fun a b => adjacency a b = true) i j ∧
+    FloydWarshall.InternalVerticesBelow k path
 
-/-- A member of the tail of a chain from `a` to `b` is either an internal vertex of the chain
-(a member of the tail with its last element dropped) or the end point `b`. -/
-private lemma mem_tail_dropLast_or_eq_last {α : Type*} {r : α → α → Prop} {l : List α}
-    {a b x : α} (hl : l.IsChainFromTo r a b) (hx : x ∈ l.tail) :
-    x ∈ l.tail.dropLast ∨ x = b := by
+private lemma ReachesBelow.succ {n k : Nat} {adjacency : Fin n → Fin n → Bool} {i j : Fin n}
+    (h : ReachesBelow adjacency k i j) : ReachesBelow adjacency (k + 1) i j := by
+  obtain ⟨path, hpath, hbelow⟩ := h
+  exact ⟨path, hpath, fun v hv => Nat.lt_succ_of_lt (hbelow v hv)⟩
+
+private lemma eq_last_or_lt_of_mem_tail {n k : Nat} {r : Fin n → Fin n → Prop}
+    {path : List (Fin n)} {a b x : Fin n} (hpath : path.IsChainFromTo r a b)
+    (hbelow : FloydWarshall.InternalVerticesBelow k path) (hx : x ∈ path.tail) :
+    x = b ∨ x.val < k := by
   by_cases hxb : x = b
-  · exact Or.inr hxb
-  · refine Or.inl (List.mem_dropLast_of_mem_of_ne_getLast hx ?_)
-    simpa only [List.getLast_tail, hl.getLast_eq] using hxb
+  · exact Or.inl hxb
+  · refine Or.inr (hbelow x (List.mem_dropLast_of_mem_of_ne_getLast hx ?_))
+    simpa only [List.getLast_tail, hpath.getLast_eq] using hxb
 
-private lemma internalVerticesBelow_append_tail {n k : Nat} {r : Fin n → Fin n → Prop}
-    {i pivot j : Fin n}
-    {left right : List (Fin n)}
-    (hpivot : pivot.val = k)
-    (hleft : left.IsChainFromTo r i pivot)
-    (hright : right.IsChainFromTo r pivot j)
-    (hleftBelow : FloydWarshall.InternalVerticesBelow k left)
-    (hrightBelow : FloydWarshall.InternalVerticesBelow k right) :
-    FloydWarshall.InternalVerticesBelow (k + 1) (left ++ right.tail) := by
+private lemma ReachesBelow.trans {n k : Nat} {adjacency : Fin n → Fin n → Bool}
+    {i pivot j : Fin n} (hl : ReachesBelow adjacency k i pivot) (hpivot : pivot.val < k)
+    (hr : ReachesBelow adjacency k pivot j) : ReachesBelow adjacency k i j := by
+  obtain ⟨left, hleft, hleftBelow⟩ := hl
+  obtain ⟨right, hright, hrightBelow⟩ := hr
+  refine ⟨left ++ right.tail, hleft.append_tail hright, ?_⟩
   intro vertex hvertex
-  simp only [FloydWarshall.InternalVerticesBelow] at hleftBelow hrightBelow
-  have hcases : vertex ∈ left.tail.dropLast ∨ vertex = pivot ∨
-      vertex ∈ right.tail.dropLast := by
-    cases left with
-    | nil => exact False.elim (hleft.ne_nil rfl)
-    | cons a as =>
-      cases right with
-      | nil => exact False.elim (hright.ne_nil rfl)
-      | cons b bs =>
-        have hb : b = pivot := hright.head_eq
-        subst b
-        simp only [List.cons_append, List.tail_cons] at hvertex
-        by_cases hbs : bs = []
-        · subst bs
-          exact Or.inl (by simpa using hvertex)
-        · have hmem : vertex ∈ as ∨ vertex ∈ bs.dropLast := by
-            simpa [List.dropLast_append, hbs] using hvertex
-          rcases hmem with hmem | hmem
-          · exact (mem_tail_dropLast_or_eq_last hleft hmem).imp_right Or.inl
-          · exact Or.inr (Or.inr hmem)
-  rcases hcases with h | h | h
-  · exact Nat.lt_succ_of_lt (hleftBelow vertex h)
-  · subst vertex
-    omega
-  · exact Nat.lt_succ_of_lt (hrightBelow vertex h)
-
-private lemma exists_nodup_below {n k : Nat} {adjacency : Fin n → Fin n → Bool}
-    {i j : Fin n} {path : List (Fin n)}
-    (hpath : path.IsChainFromTo (fun a b => adjacency a b = true) i j)
-    (hbelow : FloydWarshall.InternalVerticesBelow k path) :
-    ∃ simple, simple.IsChainFromTo (fun a b => adjacency a b = true) i j ∧
-      simple.Nodup ∧ FloydWarshall.InternalVerticesBelow k simple := by
-  let admissible := fun vertex : Fin n => vertex.val < k ∨ vertex = i ∨ vertex = j
-  let restricted := fun a b : Fin n =>
-    adjacency a b = true ∧ admissible a ∧ admissible b
-  have hmembers : ∀ vertex ∈ path, admissible vertex := by
-    intro vertex hmember
-    cases path with
-    | nil => exact False.elim (hpath.ne_nil rfl)
-    | cons a as =>
-      simp only [List.mem_cons] at hmember
-      rcases hmember with hmember | hmember
-      · exact Or.inr (Or.inl (hmember.trans hpath.head_eq))
-      · rcases mem_tail_dropLast_or_eq_last hpath hmember with hmember | hmember
-        · exact Or.inl (hbelow vertex hmember)
-        · exact Or.inr (Or.inr hmember)
-  have hchain : path.IsChain restricted := by
-    apply List.isChain_iff_getElem.mpr
-    intro index hindex
-    exact ⟨hpath.isChain.getElem index hindex,
-      hmembers _ (List.getElem_mem (by omega)), hmembers _ (List.getElem_mem hindex)⟩
-  have hrestricted : path.IsChainFromTo restricted i j :=
-    ⟨hchain, hpath.ne_nil, hpath.head_eq, hpath.getLast_eq⟩
-  obtain ⟨simple, hsimple, hnodup⟩ := hrestricted.exists_nodup
-  have hsimplePath : simple.IsChainFromTo (fun a b => adjacency a b = true) i j :=
-    ⟨hsimple.isChain.imp (fun _ _ h => h.1), hsimple.ne_nil,
-      hsimple.head_eq, hsimple.getLast_eq⟩
-  refine ⟨simple, hsimplePath, hnodup, ?_⟩
-  intro vertex hvertex
-  obtain ⟨index, hindex, hget⟩ := List.getElem_of_mem hvertex
-  have hindex' : index + 2 < simple.length := by
-    simp only [List.length_dropLast, List.length_tail] at hindex
-    omega
-  simp only [List.getElem_dropLast, List.getElem_tail] at hget
-  have hstep := hsimple.isChain.getElem index (by omega)
-  have hadmissible : admissible vertex := by
-    simpa only [hget] using hstep.2.2
-  have hneFirst : vertex ≠ i := by
-    intro heq
-    have hpositions : simple[index + 1] = simple[0]'hsimplePath.length_pos :=
-      hget.trans (heq.trans hsimplePath.getElem_zero.symm)
-    have := hnodup.getElem_inj.mp hpositions
-    omega
-  have hneLast : vertex ≠ j := by
-    intro heq
-    have hpositions : simple[index + 1] =
-        simple[simple.length - 1]'(by have := hsimplePath.length_pos; omega) :=
-      hget.trans (heq.trans hsimplePath.getElem_length_sub_one.symm)
-    have := hnodup.getElem_inj.mp hpositions
-    omega
-  rcases hadmissible with hlt | hfirst | hlast
-  · exact hlt
-  · exact False.elim (hneFirst hfirst)
-  · exact False.elim (hneLast hlast)
+  rw [List.tail_append_of_ne_nil hleft.ne_nil] at hvertex
+  by_cases h : right.tail = []
+  · rw [h, List.append_nil] at hvertex
+    exact hleftBelow vertex hvertex
+  rw [List.dropLast_append_of_ne_nil h, List.mem_append] at hvertex
+  rcases hvertex with hmem | hmem
+  · rcases eq_last_or_lt_of_mem_tail hleft hleftBelow hmem with rfl | hlt
+    · exact hpivot
+    · exact hlt
+  · exact hrightBelow vertex hmem
 
 private lemma path_stage_zero_iff {n : Nat} (adjacency : Fin n → Fin n → Bool)
     (i j : Fin n) :
-    (decide (i = j) || adjacency i j) = true ↔
-      ∃ path, path.IsChainFromTo (fun a b => adjacency a b = true) i j ∧
-        FloydWarshall.InternalVerticesBelow 0 path := by
+    (decide (i = j) || adjacency i j) = true ↔ ReachesBelow adjacency 0 i j := by
+  simp only [Bool.or_eq_true, decide_eq_true_eq]
   constructor
-  · intro h
-    simp only [Bool.or_eq_true, decide_eq_true_eq] at h
-    rcases h with rfl | hedge
+  · rintro (rfl | hedge)
     · exact ⟨[i], List.isChainFromTo_singleton, by simp [FloydWarshall.InternalVerticesBelow]⟩
     · exact ⟨[i, j], by simpa using hedge, by simp [FloydWarshall.InternalVerticesBelow]⟩
   · rintro ⟨path, hpath, hbelow⟩
-    simp only [Bool.or_eq_true, decide_eq_true_eq]
-    have hempty : path.tail.dropLast = [] := by
-      apply List.eq_nil_iff_forall_not_mem.mpr
-      intro vertex hvertex
-      exact Nat.not_lt_zero vertex.val (hbelow vertex hvertex)
-    rcases path with _ | ⟨first, rest⟩
-    · exact False.elim (hpath.ne_nil rfl)
-    · rcases rest with _ | ⟨second, rest⟩
-      · left
-        exact hpath.head_eq.symm.trans hpath.getLast_eq
-      · have hrest : rest = [] := by
-          apply List.eq_nil_of_length_eq_zero
-          have hlength := congrArg List.length hempty
-          simp only [List.tail_cons, List.length_dropLast, List.length_cons,
-            List.length_nil] at hlength
-          omega
-        subst rest
-        right
-        obtain ⟨hedge, rfl, rfl⟩ := List.isChainFromTo_pair_iff.mp hpath
-        exact hedge
-
-/-- Let $k < n$, let `simple` be a list of vertices in `Fin n` without duplicates whose internal
-vertices (all but the first and the last) are all below $k + 1$, and let position
-`pivotIndex < simple.length` of `simple` hold the vertex $k$. Then the vertex at every
-position `index` with `0 < index`, `index + 1 < simple.length` and `index ≠ pivotIndex` is
-below $k$. -/
-private lemma getElem_val_lt_of_ne_pivot {n k : Nat} {hk : k < n} {simple : List (Fin n)}
-    (hnodup : simple.Nodup) (hbelow : FloydWarshall.InternalVerticesBelow (k + 1) simple)
-    {pivotIndex index : Nat} (hpivotIndex : pivotIndex < simple.length)
-    (hpivot : simple[pivotIndex] = ⟨k, hk⟩) (hpos : 0 < index)
-    (hindex : index + 1 < simple.length) (hne : index ≠ pivotIndex) :
-    simple[index].val < k := by
-  have hmember : simple[index] ∈ simple.tail.dropLast := by
-    refine List.mem_iff_getElem.mpr ⟨index - 1, by simp; omega, ?_⟩
-    simp only [List.getElem_dropLast, List.getElem_tail]
-    congr 1
-    omega
-  have hvalNe : simple[index].val ≠ k := fun heq =>
-    hne (hnodup.getElem_inj.mp ((Fin.ext heq).trans hpivot.symm))
-  have hlt := hbelow _ hmember
-  omega
+    induction hpath using List.IsChainFromTo.head_induction_on with
+    | h_refl => exact Or.inl rfl
+    | @h_head a b c rest edge chain _ =>
+      have hb : b ∈ rest := chain.head_eq ▸ List.head_mem chain.ne_nil
+      rcases eq_last_or_lt_of_mem_tail (chain.cons (a := a) edge) hbelow hb with rfl | hlt
+      · exact Or.inr edge
+      · exact (Nat.not_lt_zero _ hlt).elim
 
 private lemma path_stage_succ_iff {n k : Nat} (hk : k < n)
     (adjacency : Fin n → Fin n → Bool) (i j : Fin n) :
-    (∃ path, path.IsChainFromTo (fun a b => adjacency a b = true) i j ∧
-        FloydWarshall.InternalVerticesBelow (k + 1) path) ↔
-      (∃ path, path.IsChainFromTo (fun a b => adjacency a b = true) i j ∧
-          FloydWarshall.InternalVerticesBelow k path) ∨
-      ((∃ path, path.IsChainFromTo (fun a b => adjacency a b = true) i ⟨k, hk⟩ ∧
-          FloydWarshall.InternalVerticesBelow k path) ∧
-        (∃ path, path.IsChainFromTo (fun a b => adjacency a b = true) ⟨k, hk⟩ j ∧
-          FloydWarshall.InternalVerticesBelow k path)) := by
+    ReachesBelow adjacency (k + 1) i j ↔ ReachesBelow adjacency k i j ∨
+      (ReachesBelow adjacency k i ⟨k, hk⟩ ∧ ReachesBelow adjacency k ⟨k, hk⟩ j) := by
   constructor
   · rintro ⟨path, hpath, hbelow⟩
-    obtain ⟨simple, hsimple, hnodup, hsimpleBelow⟩ :=
-      exists_nodup_below hpath hbelow
-    by_cases hpivot : (⟨k, hk⟩ : Fin n) ∈ simple.tail.dropLast
-    · obtain ⟨pivotOffset, hpivotOffset, hpivotGet⟩ := List.getElem_of_mem hpivot
-      have hpivotBound : pivotOffset + 2 < simple.length := by
-        simp only [List.length_dropLast, List.length_tail] at hpivotOffset
-        omega
-      simp only [List.getElem_dropLast, List.getElem_tail] at hpivotGet
-      let pivotIndex := pivotOffset + 1
-      have hpivotIndex : pivotIndex < simple.length := by dsimp [pivotIndex]; omega
-      have hpivotInternal : 0 < pivotIndex ∧ pivotIndex + 1 < simple.length := by
-        dsimp [pivotIndex]
-        omega
-      let left := simple.take (pivotIndex + 1)
-      let right := simple.drop pivotIndex
-      have hleft := hsimple.take hpivotIndex
-      have hright := hsimple.drop hpivotIndex
-      rw [hpivotGet] at hleft hright
-      have hleftBelow : FloydWarshall.InternalVerticesBelow k left := by
-        intro vertex hvertex
-        obtain ⟨index, hindex, hget⟩ := List.getElem_of_mem hvertex
-        have hleftIndex : index + 1 < pivotIndex := by
-          simp only [List.length_dropLast, List.length_tail, List.length_take, left] at hindex
-          omega
-        simp only [List.getElem_dropLast, List.getElem_tail, left, List.getElem_take] at hget
-        rw [← hget]
-        exact getElem_val_lt_of_ne_pivot hnodup hsimpleBelow hpivotIndex hpivotGet
-          (by omega) (by omega) (by omega)
-      have hrightBelow : FloydWarshall.InternalVerticesBelow k right := by
-        intro vertex hvertex
-        obtain ⟨index, hindex, hget⟩ := List.getElem_of_mem hvertex
-        have hrightIndex : pivotIndex + index + 2 < simple.length := by
-          simp only [List.length_dropLast, List.length_tail, List.length_drop, right] at hindex
-          omega
-        simp only [List.getElem_dropLast, List.getElem_tail, right, List.getElem_drop] at hget
-        rw [← hget]
-        exact getElem_val_lt_of_ne_pivot hnodup hsimpleBelow hpivotIndex hpivotGet
-          (by omega) (by omega) (by omega)
-      exact Or.inr ⟨⟨left, hleft, hleftBelow⟩, ⟨right, hright, hrightBelow⟩⟩
-    · left
-      refine ⟨simple, hsimple, ?_⟩
-      intro vertex hvertex
-      have hlt := hsimpleBelow vertex hvertex
-      have hne : vertex.val ≠ k := by
-        intro heq
-        apply hpivot
-        have : vertex = (⟨k, hk⟩ : Fin n) := Fin.ext heq
-        simpa [this] using hvertex
-      omega
+    induction hpath using List.IsChainFromTo.head_induction_on with
+    | h_refl =>
+      exact Or.inl ⟨_, List.isChainFromTo_singleton, by simp [FloydWarshall.InternalVerticesBelow]⟩
+    | @h_head a b c rest edge chain ih =>
+      have step : ReachesBelow adjacency k a b :=
+        ⟨[a, b], by simpa using edge, by simp [FloydWarshall.InternalVerticesBelow]⟩
+      have hb : b ∈ rest := chain.head_eq ▸ List.head_mem chain.ne_nil
+      rcases eq_last_or_lt_of_mem_tail (chain.cons (a := a) edge) hbelow hb with rfl | hbound
+      · exact Or.inl step
+      have hrest : FloydWarshall.InternalVerticesBelow (k + 1) rest := by
+        intro v hv
+        rw [← List.tail_dropLast] at hv
+        exact hbelow v (List.mem_of_mem_tail hv)
+      specialize ih hrest
+      rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hbound) with hlt | heq
+      · exact ih.imp (step.trans hlt) (And.imp_left (step.trans hlt))
+      · -- If the tail revisits the pivot, discard the loop back to it.
+        have hpivot : b = ⟨k, hk⟩ := Fin.ext heq
+        subst b
+        exact Or.inr ⟨step, ih.elim id And.right⟩
   · rintro (hkeep | ⟨hleft, hright⟩)
-    · obtain ⟨path, hpath, hbelow⟩ := hkeep
-      exact ⟨path, hpath, internalVerticesBelow_mono hbelow⟩
-    · obtain ⟨left, hleft, hleftBelow⟩ := hleft
-      obtain ⟨right, hright, hrightBelow⟩ := hright
-      refine ⟨left ++ right.tail, hleft.append_tail hright, ?_⟩
-      exact internalVerticesBelow_append_tail rfl hleft hright hleftBelow hrightBelow
+    · exact hkeep.succ
+    · exact hleft.succ.trans (Nat.lt_succ_self k) hright.succ
 
 /-- **Invariant of the transitive-closure stages.** Let $A$ be a Boolean adjacency matrix of a
 directed graph on the vertices $0, \dots, n-1$ and let $k \le n$. For all vertices $i$ and $j$, the
