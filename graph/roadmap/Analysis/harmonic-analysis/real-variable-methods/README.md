@@ -30,3 +30,4 @@ These are the methods of C. Fefferman and E. M. Stein (*Some maximal inequalitie
 - [Maximal triangular Hilbert transform at the symmetric exponents](maximal-triangular-hilbert-l3-estimate.md)
 - [Directional Hilbert truncations at a reciprocal Lipschitz scale](short-directional-hilbert-reciprocal-lipschitz-scale.md)
 - [Fixed-scale Hilbert transforms along unit Lipschitz directions](short-lipschitz-directional-hilbert-extensions.md)
+- [Banach principle for almost everywhere convergence](almost-everywhere-convergence-from-a-maximal-inequality.md)
