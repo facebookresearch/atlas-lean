@@ -263,7 +263,7 @@ $\Omega_h$, and $e_N = 0$ when there are none.
    vertical lines, taken within $[0, 1]$.
 
 Source: [D. N. Arnold, *Lecture notes on Numerical Analysis of Partial Differential Equations*
-(Ch. 2, §1, pp. 8–9)][arnold2018numerical], Theorem 2.1, which states both parts, and the error
+(Ch. 2, §1, Theorem 2.1, pp. 8–9)][arnold2018numerical], which states both parts, and the error
 formula for the three-point difference on p. 8, from which the fourth-order bound follows. The
 argument for the second-order part is derived here, from the uniform continuity of the second
 derivatives on the square; the notes give the limit of the three-point difference at a single
