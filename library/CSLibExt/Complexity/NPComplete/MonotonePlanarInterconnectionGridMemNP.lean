@@ -10,28 +10,27 @@ module
 
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MonotonePlanarInterconnectionGridDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Complexity.NPComplete.MinimumSpanningTreeDeletingKEdgesMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolyTime.Combinators
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # PLANAR INTERCONNECTION ON A GRID with horizontally monotone paths belongs to NP
 
-The certificate is a list of *steps*, each labelled with the pair of the instance whose path it
-belongs to. The step from `(x₀, y₀)` to `(x₁, y₁)`, where `x₀ ≤ x₁`, consists of the grid points of
-row `y₀` between the columns `x₀` and `x₁` and those of column `x₁` between the rows `y₀` and `y₁`.
-Coordinates are written in binary, as in the instance. The verifier checks that
+The verifier reads a list of *steps*, each labelled by a pair of encoded points. A step from
+`(x₀, y₀)` to `(x₁, y₁)` consists of the grid points of row `y₀` between columns `x₀` and `x₁`
+and those of column `x₁` between rows `y₀` and `y₁`. Coordinates are written in binary, as in
+the instance. The verifier checks that
 
-* no pair is repeated, and the two points of each pair are distinct;
-* the steps labelled with a pair lead from one of its points to the other;
+* no pair is repeated in the instance, and the two points of each pair are distinct;
+* for each pair in the instance, steps labelled with it lead from one of its points to the other
+  without moving left;
 * steps with different labels share no grid point.
 
-A yes-instance with `n` pairs has a certificate with at most `n + 2 * n ^ 2 * (n + 1)` steps, and
-one of length at most `1134 * (L + 1) ^ 4` when its encoding has length `L`.
+A well-formed instance with disjoint horizontally monotone paths joining its `n` pairs has an
+accepted certificate with at most `n + 2 * n ^ 2 * (n + 1)` steps. If the canonical encoding of
+the instance has length `L`, there is an accepted certificate of encoded length at most
+`274 * (L + 1) ^ 4`.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.MonotonePlanarInterconnectionGrid
@@ -581,231 +580,107 @@ private theorem complete {i : PlanarInterconnectionGridInstance} (hw : WellForme
 
 /-! ### The verifier -/
 
-open BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.ComplexityTheory.PolyTime (len_pair)
-open MinimumSpanningTreeDeletingKEdges (Bits Reads Tests pack_ok)
-open MaximumWeightConnectedSubgraph (length_encode_list_le size_decodeNat_le)
+open BitstringEncoding Cslib.Complexity.PolynomialEncoding FrameLoop
 
-section
+private instance instDecidableSame (p q : EncodedPoint) : Decidable (Same p q) := by
+  unfold Same
+  infer_instance
 
-variable {A : Type} [BitstringEncoding A] {u v : A → ℕ × ℕ} {p q : A → EncodedPoint}
-  {s t : A → Step}
+private instance instDecidableFollows (T : List Row) (l : Step) (p q : EncodedPoint) :
+    Decidable (Follows T l p q) := by
+  unfold Follows
+  exact @instDecidableAnd _ _ inferInstance inferInstance
 
-private theorem testOr {P Q : A → Prop} (h : Tests P) (k : Tests Q) : Tests fun a => P a ∨ Q a :=
-  (h.neg.and k.neg).neg.congr fun _ => by tauto
+private instance instDecidableApart (s t : Step) : Decidable (Apart s t) := by
+  unfold Apart Sep
+  infer_instance
 
-private theorem testLt (hu : Reads u) (hv : Reads v) : Tests fun a => val (u a) < val (v a) := by
-  have add {f g : A → ℕ} (hf : Reads f) (hg : Reads g) : Reads fun a => f a + g a := by
-    obtain ⟨_, hF, h⟩ := hf
-    obtain ⟨_, hG, k⟩ := hg
-    refine ⟨_, polyEncodeAdd hF hG, fun hx => ?_⟩
-    rw [Option.some.inj (h hx), Option.some.inj (k hx)]
-    exact bitDecode_bitEncode _
-  exact ((add hu.fst hv.snd).lt (add hv.fst hu.snd)).congr fun _ => by unfold val; omega
+private instance instDecidableAccept (i : PlanarInterconnectionGridInstance) (T : List Row) :
+    Decidable (Accept i T) := by
+  unfold Accept
+  infer_instance
 
-private theorem testLe (hu : Reads u) (hv : Reads v) : Tests fun a => val (u a) ≤ val (v a) :=
-  (testLt hv hu).neg.congr fun _ => not_lt
+attribute [local fun_prop] PolyRaw.le
 
-private theorem testSame (hp : Reads p) (hq : Reads q) : Tests fun a => Same (p a) (q a) :=
-  (((testLe hp.fst hq.fst).and (testLe hq.fst hp.fst)).and
-    ((testLe hp.snd hq.snd).and (testLe hq.snd hp.snd))).congr fun _ => by unfold Same; omega
+private theorem polyAccept :
+    PolyRaw (fun z : PlanarInterconnectionGridInstance × List Row => decide (Accept z.1 z.2)) := by
+  -- Compare differences of natural numbers by moving the subtrahends across the comparison.
+  have lt (u v : ℕ × ℕ) : val u < val v ↔ u.1 + v.2 < v.1 + u.2 := by unfold val; omega
+  have le (u v : ℕ × ℕ) : val u ≤ val v ↔ u.1 + v.2 ≤ v.1 + u.2 := by unfold val; omega
+  have eq (u v : ℕ × ℕ) : val u = val v ↔ u.1 + v.2 = v.1 + u.2 := by unfold val; omega
+  simp only [Accept, Bool.decide_and, Bool.decide_or, decide_not, List.decide_forall_mem]
+  simp only [← List.nodup_iff_pairwise_ne, ← List.dedup_eq_self, Follows, Bool.decide_and,
+    Bool.decide_or, decide_implies, dite_eq_ite, List.decide_forall_mem, List.decide_exists_mem]
+  simp only [Same, Apart, Sep, Bool.decide_and, Bool.decide_or]
+  simp only [lt, le, eq]
+  fun_prop
 
-private theorem testEq (hs : Reads s) (ht : Reads t) : Tests fun a => s a = t a := by
-  have nat {u v : A → ℕ × ℕ} (hu : Reads u) (hv : Reads v) : Tests fun a => u a = v a :=
-    ((hu.fst.eq hv.fst).and (hu.snd.eq hv.snd)).congr fun _ => Prod.ext_iff.symm
-  have point {p q : A → EncodedPoint} (hp : Reads p) (hq : Reads q) : Tests fun a => p a = q a :=
-    ((nat hp.fst hq.fst).and (nat hp.snd hq.snd)).congr fun _ => Prod.ext_iff.symm
-  exact ((point hs.fst ht.fst).and (point hs.snd ht.snd)).congr fun _ => Prod.ext_iff.symm
-
-private theorem testApart (hs : Reads s) (ht : Reads t) : Tests fun a => Apart (s a) (t a) := by
-  have sep {u v u' v' : A → ℕ × ℕ} (hu : Reads u) (hv : Reads v) (hu' : Reads u')
-      (hv' : Reads v') : Tests fun a => Sep (val (u a)) (val (v a)) (val (u' a)) (val (v' a)) :=
-    testOr ((testLt hu hu').and ((testLt hu hv').and ((testLt hv hu').and (testLt hv hv'))))
-      ((testLt hu' hu).and ((testLt hu' hv).and ((testLt hv' hu).and (testLt hv' hv))))
-  have x₀ := hs.fst.fst
-  have y₀ := hs.fst.snd
-  have x₁ := hs.snd.fst
-  have y₁ := hs.snd.snd
-  have u₀ := ht.fst.fst
-  have v₀ := ht.fst.snd
-  have u₁ := ht.snd.fst
-  have v₁ := ht.snd.snd
-  exact ((testOr (sep x₀ x₁ u₀ u₁) (sep y₀ y₀ v₀ v₀)).and
-      (testOr (sep x₁ x₁ u₀ u₁) (sep y₀ y₁ v₀ v₀))).and
-    ((testOr (sep x₀ x₁ u₁ u₁) (sep y₀ y₀ v₀ v₁)).and
-      (testOr (sep x₁ x₁ u₁ u₁) (sep y₀ y₁ v₀ v₁)))
-
-private theorem testFollows {T : A → List Row} (hT : Reads T) (hs : Reads s) (hp : Reads p)
-    (hq : Reads q) : Tests fun a => Follows (T a) (s a) (p a) (q a) := by
-  have r : Reads fun x : A × Row => x.2 := Reads.input.snd
-  have t : Reads fun x : (A × Row) × Row => x.2 := Reads.input.snd
-  have next := hT.pre.existsMem (r := fun (x : A × Row) t =>
-      t.1 = s x.1 ∧ Same x.2.2.2 t.2.1 ∧ val t.2.1.1 < val t.2.2.1)
-    ((testEq t.fst hs.pre.pre).and ((testSame r.pre.snd.snd t.snd.fst).and
-      (testLt t.snd.fst.fst t.snd.snd.fst)))
-  exact (hT.existsMem (r := fun a r => r.1 = s a ∧ Same r.2.1 (p a))
-    ((testEq r.fst hs.pre).and (testSame r.snd.fst hp.pre))).and
-    (hT.all (r := fun a r => r.1 = s a → val r.2.1.1 ≤ val r.2.2.1 ∧ val r.2.2.1 ≤ val (q a).1 ∧
-        (Same r.2.2 (q a) ∨ ∃ t ∈ T a, t.1 = s a ∧ Same r.2.2 t.2.1 ∧ val t.2.1.1 < val t.2.2.1))
-      ((testOr (testEq r.fst hs.pre).neg ((testLe r.snd.fst.fst r.snd.snd.fst).and
-        ((testLe r.snd.snd.fst hq.pre.fst).and (testOr (testSame r.snd.snd hq.pre) next)))).congr
-          fun _ => imp_iff_not_or.symm))
-
-private theorem testAccept :
-    Tests fun x : PlanarInterconnectionGridInstance × List Row => Accept x.1 x.2 := by
-  have x : Reads fun x : PlanarInterconnectionGridInstance × List Row => x := Reads.input
-  have l : Reads fun x : (PlanarInterconnectionGridInstance × List Row) × Step => x.2 :=
-    Reads.input.snd
-  have r : Reads fun x : (PlanarInterconnectionGridInstance × List Row) × Row => x.2 :=
-    Reads.input.snd
-  have t : Reads fun x : ((PlanarInterconnectionGridInstance × List Row) × Row) × Row => x.2 :=
-    Reads.input.snd
-  exact (x.fst.pairwise (testEq Reads.input.fst Reads.input.snd).neg).and
-    ((x.fst.all (r := fun x l => ¬ Same l.1 l.2 ∧ (Follows x.2 l l.1 l.2 ∨ Follows x.2 l l.2 l.1))
-      ((testSame l.fst l.snd).neg.and
-        (testOr (testFollows x.pre.snd l l.fst l.snd) (testFollows x.pre.snd l l.snd l.fst)))).and
-    (x.snd.all (r := fun x r => ∀ t ∈ x.2, r.1 = t.1 ∨ Apart r.2 t.2)
-      (x.pre.snd.all (r := fun x t => x.2.1 = t.1 ∨ Apart x.2.2 t.2)
-        (testOr (testEq r.pre.fst t.fst) (testApart r.pre.snd t.snd)))))
-
-end
-
-/-! ### The length of the certificate -/
-
-/-- The largest number of binary digits among the four numbers of an encoded point. -/
-private def digits (p : EncodedPoint) : ℕ :=
-  max (max p.1.1.size p.1.2.size) (max p.2.1.size p.2.2.size)
-
-private theorem digits_le_of_decode {x : Bits} {i : PlanarInterconnectionGridInstance}
-    (hx : bitDecode x = some i) {l : Step} (hl : l ∈ i) :
-    digits l.1 ≤ x.length + 1 ∧ digits l.2 ≤ x.length + 1 := by
-  have pair {y : Bits} {u : ℕ × ℕ} (h : bitDecode y = some u) :
-      u.1.size ≤ y.length + 1 ∧ u.2.size ≤ y.length + 1 := by
-    obtain ⟨h₁, h₂⟩ := decode_pair_fields (a := u.1) (b := u.2) h
-    have l₁ := size_decodeNat_le (firstFrame y)
-    have l₂ := size_decodeNat_le (afterFrame y)
-    rw [Option.some.inj h₁] at l₁
-    rw [Option.some.inj h₂] at l₂
-    have := length_frames y
-    omega
-  have point {y : Bits} {p : EncodedPoint} (h : bitDecode y = some p) :
-      digits p ≤ y.length + 1 := by
-    obtain ⟨h₁, h₂⟩ := decode_pair_fields (a := p.1) (b := p.2) h
-    have := pair h₁
-    have := pair h₂
-    have := length_frames y
-    unfold digits
-    omega
-  have h := sum_le_of_decode (fun l : Step => max (digits l.1) (digits l.2) - 1) (fun y l h => by
-    obtain ⟨h₁, h₂⟩ := decode_pair_fields (a := l.1) (b := l.2) h
-    have := point h₁
-    have := point h₂
-    have := length_frames y
-    omega) hx
-  have := (List.le_sum_of_mem (List.mem_map_of_mem hl)).trans h
-  omega
-
-private theorem length_step (s : Step) :
-    (bitEncode s).length ≤ 27 * max (digits s.1) (digits s.2) + 13 := by
-  have point (p : EncodedPoint) : (bitEncode p).length ≤ 9 * digits p + 4 := by
-    unfold digits
-    rw [len_pair p.1 p.2, BinaryNatEncoding.bitEncode_pair_nat_length,
-      BinaryNatEncoding.bitEncode_pair_nat_length]
-    omega
-  have := point s.1
-  have := point s.2
-  rw [len_pair s.1 s.2]
-  omega
-
-/-- A yes-instance has a certificate of polynomial length. -/
-private theorem short {x : Bits} {i : PlanarInterconnectionGridInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i)
+/-- A well-formed instance with disjoint horizontally monotone paths joining its pairs has an
+accepted certificate of encoded length at most `274 * (L + 1) ^ 4`, where `L` is the length of
+the canonical instance encoding. -/
+private theorem short {i : PlanarInterconnectionGridInstance} (hw : WellFormed i)
     (hf : MonotonePlanarInterconnectionGridFeasible i) :
-    ∃ T : List Row, Accept i T ∧ (bitEncode T).length ≤ 1134 * (x.length + 1) ^ 4 := by
-  have hn : i.length ≤ x.length := decoded_list_length_le hx
-  have small {u : ℕ × ℕ} (h : u.1.size ≤ x.length + 1 ∧ u.2.size ≤ x.length + 1) :
-      |val u| ≤ (2 ^ (x.length + 1) : ℕ) := by
+    ∃ T : List Row, Accept i T ∧ (bitEncode T).length ≤ 274 * ((bitEncode i).length + 1) ^ 4 := by
+  generalize hL : (bitEncode i).length = L
+  have hn := (PolyRaw.length_le_encode_list i).trans hL.le
+  have small {u : ℕ × ℕ} (h : u.1.size ≤ L ∧ u.2.size ≤ L) : |val u| ≤ (2 ^ L : ℕ) := by
     simp only [Nat.size_le] at h
     rw [val, abs_le]
     omega
-  obtain ⟨T, hT, hlen, hrow⟩ := complete hw hf (B := 2 ^ (x.length + 1)) fun l hl => by
-    obtain ⟨h₁, h₂⟩ := digits_le_of_decode hx hl
-    unfold digits at h₁ h₂
+  obtain ⟨T, hT, hlen, hrow⟩ := complete hw hf (B := 2 ^ L) fun l hl => by
+    have h := (PolyRaw.length_encode_mem_le hl).trans hL.le
+    simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode] at h
     exact ⟨⟨small (by omega), small (by omega)⟩, small (by omega), small (by omega)⟩
-  have size {z : ℤ}
-      (hz : |z| ≤ (2 ^ (x.length + 1) : ℕ) + (2 * (2 ^ (x.length + 1) : ℕ) + 2) * i.length) :
-      (enc z).1.size ≤ 2 * x.length + 3 ∧ (enc z).2.size ≤ 2 * x.length + 3 := by
-    have h₁ : i.length < 2 ^ x.length := hn.trans_lt x.length.lt_two_pow_self
-    have h₂ : 2 ^ (x.length + 1) + (2 * 2 ^ (x.length + 1) + 2) * i.length <
-        2 ^ (2 * x.length + 3) := by
-      rw [show 2 ^ (2 * x.length + 3) = 8 * (2 ^ x.length * 2 ^ x.length) by ring, pow_succ]
-      generalize 2 ^ x.length = P at h₁
+  have size {z : ℤ} (hz : |z| ≤ (2 ^ L : ℕ) + (2 * (2 ^ L : ℕ) + 2) * i.length) :
+      (enc z).1.size ≤ 2 * L + 2 ∧ (enc z).2.size ≤ 2 * L + 2 := by
+    have h₁ : i.length < 2 ^ L := hn.trans_lt L.lt_two_pow_self
+    have h₂ : 2 ^ L + (2 * 2 ^ L + 2) * i.length < 2 ^ (2 * L + 2) := by
+      rw [show 2 ^ (2 * L + 2) = 4 * (2 ^ L * 2 ^ L) by ring]
+      generalize 2 ^ L = P at h₁
       nlinarith
     have h₃ := abs_le.1 hz
     simp only [Nat.size_le, enc]
     zify at h₂ ⊢
     push_cast at h₃ ⊢
     omega
-  refine ⟨T, hT, (length_encode_list_le (162 * x.length + 283) T fun r hr => ?_).trans ?_⟩
+  refine ⟨T, hT, (PolyRaw.length_encode_list_le T (56 * L + 68) fun r hr => ?_).trans ?_⟩
   · obtain ⟨hl, x₀, y₀, x₁, y₁, he, hz⟩ := hrow r hr
     simp only [List.forall_mem_cons] at hz
-    have h₁ := digits_le_of_decode hx hl
-    have h₂ : max (digits r.2.1) (digits r.2.2) ≤ 2 * x.length + 3 := by
+    have label := (PolyRaw.length_encode_mem_le hl).trans hL.le
+    have step : (bitEncode r.2).length ≤ 54 * L + 67 := by
       have := size hz.1
       have := size hz.2.1
       have := size hz.2.2.1
       have := size hz.2.2.2.1
-      simp only [he, digits]
+      simp only [he, PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
       omega
-    have h₃ := length_step r.1
-    have h₄ := length_step r.2
-    rw [len_pair r.1 r.2]
+    rw [PolyRaw.length_encode_prod]
     omega
-  · generalize x.length = L at *
-    have h₁ : T.length ≤ 2 * (L + 1) ^ 3 := by
+  · have h₁ : T.length ≤ 2 * (L + 1) ^ 3 := by
       refine hlen.trans ?_
       have : i.length * (2 * i.length * (i.length + 1)) ≤ L * (2 * L * (L + 1)) := by gcongr
       nlinarith [sq_nonneg L]
-    calc T.length * (2 * (162 * L + 283) + 1)
-        ≤ 2 * (L + 1) ^ 3 * (567 * (L + 1)) := Nat.mul_le_mul h₁ (by omega)
-      _ = 1134 * (L + 1) ^ 4 := by ring
+    calc T.length * (2 * (56 * L + 68) + 1)
+        ≤ 2 * (L + 1) ^ 3 * (137 * (L + 1)) := Nat.mul_le_mul h₁ (by omega)
+      _ = 274 * (L + 1) ^ 4 := by ring
 
 /-- **PLANAR INTERCONNECTION ON A GRID with horizontally monotone paths belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem monotonePlanarInterconnectionGrid_mem_NP :
     monotonePlanarInterconnectionGridDec ∈ Cslib.Complexity.NP := by
-  classical
-  obtain ⟨F, hF, spec⟩ := testAccept
-  let verify (q : Bits × Bits) := (bitDecode (α := PlanarInterconnectionGridInstance) q.1).isSome &&
-    (bitDecode (α := List Row) q.2).isSome && F (delimit q.1 ++ q.2)
-  have poly : IsPolyTime verify := by
-    have pair := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-    have step := polyDecodable_prod (polyDecodable_prod pair pair) (polyDecodable_prod pair pair)
-    have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-    have hx := polyFirstFrame.comp hu
-    have hw := polyAfterFrame.comp hu
-    refine polyFromRaw (combine Bool.and (combine Bool.and (polyDecodable_list step _ hx)
-      (polyDecodable_list (polyDecodable_prod step step) _ hw)) ((polyPack hx hw).comp hF)) ?_
-    rintro ⟨x, w⟩
-    simp only [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl,
-      Function.comp_apply, firstFrame_delimit, afterFrame_delimit, StreamScan.unframeBits_encode,
-      verify]
-  refine ⟨Polynomial.C 1134 * (Polynomial.X + 1) ^ 4, verify, poly, fun x => ?_⟩
-  cases hx : bitDecode (α := PlanarInterconnectionGridInstance) x with
-  | none => simp [monotonePlanarInterconnectionGridDec, hx, verify]
-  | some i =>
-    simp only [monotonePlanarInterconnectionGridDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨T, hT, hl⟩ := short hx hw hf
-      refine ⟨bitEncode T, by simpa using hl, ?_⟩
-      simpa [verify, hx] using (spec (pack_ok hx (bitDecode_bitEncode T))).2 hT
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := List Row) w with
-      | none => simp [verify, hw] at hv
-      | some T => exact sound ((spec (pack_ok hx hw)).1 (by simpa [verify, hx, hw] using hv))
+  have c := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have d := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  have cs := polyCanonical_prod (polyCanonical_prod c c) (polyCanonical_prod c c)
+  have ds := polyDecodable_prod (polyDecodable_prod d d) (polyDecodable_prod d d)
+  refine mem_NP_of_polyRaw (polyCanonical_list cs) (polyDecodable_list ds)
+    (polyCanonical_list (polyCanonical_prod cs cs)) (polyDecodable_list (polyDecodable_prod ds ds))
+    (P := fun i => WellFormed i ∧ MonotonePlanarInterconnectionGridFeasible i) ?_ polyAccept
+    (fun _ _ h => sound (of_decide_eq_true h)) (Polynomial.C 274 * (Polynomial.X + 1) ^ 4) ?_
+  · intro x
+    cases hx : bitDecode (α := PlanarInterconnectionGridInstance) x <;>
+      simp [monotonePlanarInterconnectionGridDec, hx]
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨T, hT, hl⟩ := short hw hf
+    exact ⟨T, decide_eq_true hT, by simpa using hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MonotonePlanarInterconnectionGrid

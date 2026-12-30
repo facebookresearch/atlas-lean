@@ -16,24 +16,6 @@ namespace MetaMathlibExt.Complexity.NPComplete.MonotonePlanarInterconnectionGrid
 
 open BitstringEncoding PlanarInterconnectionGrid
 
-private instance instDecidableSame (p q : EncodedPoint) : Decidable (Same p q) := by
-  unfold Same
-  infer_instance
-
-private instance instDecidableFollows (T : List Row) (l : Step) (p q : EncodedPoint) :
-    Decidable (Follows T l p q) := by
-  unfold Follows
-  exact @instDecidableAnd _ _ inferInstance inferInstance
-
-private instance instDecidableApart (s t : Step) : Decidable (Apart s t) := by
-  unfold Apart Sep
-  infer_instance
-
-private instance instDecidableAccept (i : PlanarInterconnectionGridInstance) (T : List Row) :
-    Decidable (Accept i T) := by
-  unfold Accept
-  infer_instance
-
 private abbrev pt (x y : ℤ) : EncodedPoint := (enc x, enc y)
 
 /-! ### A pair at distance `2 ^ 40`, and two neighbours on the row between its points -/
