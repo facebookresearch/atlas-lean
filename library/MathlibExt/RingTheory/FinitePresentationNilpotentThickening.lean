@@ -35,7 +35,7 @@ public import Mathlib.RingTheory.Flat.Basic
 public import Mathlib.RingTheory.Ideal.Maps
 public import Mathlib.RingTheory.Ideal.Operations
 public import Mathlib.RingTheory.MvPolynomial.Basic
-import Mathlib.RingTheory.Flat.EquationalCriterion
+import Mathlib.RingTheory.Smooth.Quotient
 
 @[expose] public section
 
@@ -72,53 +72,6 @@ private theorem eq_top_of_le_sup_smul {P : Type u} [CommRing P] (I : Ideal P) (h
     {X : Type v} [AddCommGroup X] [Module P X] (S : Submodule P X) (hS : (⊤ : Submodule P X) ≤ S ⊔
       I • ⊤) : S = ⊤ :=
   top_unique (le_of_le_sup_smul I hI ⊤ S hS)
-
-private theorem ker_inf_smul_top {P : Type u} [CommRing P] (I : Ideal P)
-    {F : Type v} {A : Type w} [AddCommGroup F] [Module P F] [AddCommGroup A] [Module P A]
-      [Module.Flat P A]
-    (f : F →ₗ[P] A) (hf : Function.Surjective f) :
-    LinearMap.ker f ⊓ (I • ⊤ : Submodule P F) = I • LinearMap.ker f := by
-  classical
-  refine le_antisymm ?_ (le_inf (Submodule.smul_le_right) (Submodule.smul_mono le_rfl le_top))
-  rintro m ⟨hm, hmI⟩
-  have hm0 : f m = 0 := hm
-  have hmI' : m ∈ I • Submodule.span P (Set.range (id : F → F)) := by
-    rw [Set.range_id, Submodule.span_univ]; exact hmI
-  obtain ⟨a, ha, hsum⟩ := (Submodule.mem_ideal_smul_span_iff_exists_sum I (id : F → F) m).mp hmI'
-  have hsum' : ∑ x ∈ a.support, a x • x = m := by simpa [Finsupp.sum] using hsum
-  have hrel : ∑ x : ↥a.support, a x • f (x : F) = 0 := by
-    have : ∑ x ∈ a.support, a x • f x = f m := by
-      rw [← hsum', map_sum]; simp only [map_smul]
-    rw [Finset.sum_coe_sort a.support (fun x => a x • f x), this, hm0]
-  obtain ⟨kk, b, y, hy, hb⟩ := Module.Flat.isTrivialRelation_of_sum_smul_eq_zero hrel
-  choose m' hm' using fun j => hf (y j)
-  have hker : ∀ x : ↥a.support, (x : F) - ∑ j, b x j • m' j ∈ LinearMap.ker f := by
-    intro x
-    rw [LinearMap.mem_ker, map_sub, map_sum]
-    simp only [map_smul, hm']
-    have := hy x; simp only at this
-    rw [← this, sub_self]
-  have hm_eq : m = ∑ x : ↥a.support, a x • ((x : F) - ∑ j, b x j • m' j) := by
-    have hz : ∑ x : ↥a.support, a x • ∑ j, b x j • m' j = 0 := by
-      calc ∑ x : ↥a.support, a x • ∑ j, b x j • m' j
-          = ∑ j, (∑ x : ↥a.support, a x * b x j) • m' j := by
-            simp only [Finset.smul_sum, smul_smul]
-            rw [Finset.sum_comm]
-            simp only [Finset.sum_smul]
-        _ = 0 := by
-            refine Finset.sum_eq_zero fun j _ => ?_
-            have hbj := hb j
-            simp only at hbj
-            rw [hbj, zero_smul]
-    calc m = ∑ x ∈ a.support, a x • x := hsum'.symm
-      _ = ∑ x : ↥a.support, a x • (x : F) := (Finset.sum_coe_sort a.support (fun x => a x • x)).symm
-      _ = ∑ x : ↥a.support, a x • (x : F) - ∑ x : ↥a.support, a x • ∑ j, b x j • m' j := by rw [hz,
-        sub_zero]
-      _ = ∑ x : ↥a.support, a x • ((x : F) - ∑ j, b x j • m' j) := by
-            rw [← Finset.sum_sub_distrib]; simp only [smul_sub]
-  rw [hm_eq]
-  exact Submodule.sum_mem _ fun x _ => Submodule.smul_mem_smul (ha x) (hker x)
-
 
 namespace Algebra.FinitePresentation
 
@@ -225,7 +178,8 @@ public theorem of_surjective_of_isNilpotent_ker_of_flat_of_finitePresentation
     ext x; rfl
   have hRL : J.restrictScalars P ⊓ I • (⊤ : Submodule P (MvPolynomial (Fin n) P)) = I •
     J.restrictScalars P := by
-    rw [← hkereq]; exact ker_inf_smul_top I ψ.toLinearMap hψs
+    rw [← hkereq]
+    exact LinearMap.ker_inf_smul_top_eq_smul_of_flat I ψ.toLinearMap hψs
   have hJle : J.restrictScalars P ≤ J₀.restrictScalars P ⊔ I • J.restrictScalars P := by
     intro j hj
     have hj' : (j : MvPolynomial (Fin n) P) ∈ J := hj
