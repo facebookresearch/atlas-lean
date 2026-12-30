@@ -11,6 +11,7 @@ Classical string actions and boundary conditions, the Virasoro algebra and the n
 - [The Hermitian form on the polynomial model of the open-string Fock space](hermitian-form-on-the-open-string-fock-space.md)
 - [Virasoro representation on the open-string Fock space](open-string-virasoro-representation.md)
 - [Physical, spurious and null open-string states](open-string-physical-states.md)
+- [The level of a physical open-string state](level-of-a-physical-open-string-state.md)
 - [Del Giudice–Di Vecchia–Fubini operators](ddf-operators.md)
 - [Goddard–Thorn no-ghost theorem in the critical dimension](critical-open-string-no-ghost-theorem.md)
 - [DDF isometry onto the transverse Fock space](ddf-isometry.md)

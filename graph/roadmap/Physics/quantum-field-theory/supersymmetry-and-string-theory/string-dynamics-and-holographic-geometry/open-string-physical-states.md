@@ -6,8 +6,6 @@ $$
 \mathcal P_a(p)=\{\psi\in\mathcal F(p):L_n\psi=0\text{ for every }n>0,\ (L_0-a)\psi=0\}.
 $$
 
-This space can be nonzero only if $a-\alpha'p^2$ is a nonnegative integer, in which case this integer is the level of the physical states.
-
 A physical state $\psi\in\mathcal P_a(p)$ is **spurious** if it is a finite sum $\sum_{n>0}L_{-n}\chi_n$ with $\chi_n\in\mathcal F(p)$. It is **null** if $\langle\psi,\psi\rangle=0$ for the Fock form. A subspace is **positive semidefinite** if $\langle\psi,\psi\rangle\ge0$ for every vector $\psi$ in it.
 
 ## Depends on
@@ -17,11 +15,11 @@ A physical state $\psi\in\mathcal P_a(p)$ is **spurious** if it is a finite sum 
 
 ## Proof depends on
 
-- [Virasoro representation on the open-string Fock space](open-string-virasoro-representation.md)
+None.
 
-## Expansion
+## Related results
 
-Separate the state spaces and the null condition from the restriction on the level of a nonzero physical state.
+- [The level of a physical open-string state](level-of-a-physical-open-string-state.md)
 
 ## Sources
 
