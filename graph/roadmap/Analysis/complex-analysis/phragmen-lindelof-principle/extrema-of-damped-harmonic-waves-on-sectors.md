@@ -12,20 +12,23 @@ Although the sectors are unbounded, neither the maximum nor the minimum is lost 
 ## Depends on
 
 - [Is Harmonic On](../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
+- [Closed sectors around the positive real axis](closed-sectors-around-the-positive-real-axis.md)
 
 ## Proof depends on
 
-- [Weak maximum principle for harmonic functions](../../potential-theory/maximum-principle-for-harmonic-functions/exists-mem-frontier-is-max-on-of-harmoni.md)
-- [Strong maximum principle for planar harmonic functions](../../potential-theory/maximum-principle-for-harmonic-functions/eq-on-of-is-max-on-complex.md)
+- [Maximum principle on a closed sector for harmonic functions decaying at infinity](maximum-principle-on-a-closed-sector-with-decay-at-infinity.md): applied to $u$ and $-u$ on each sector, and to $w$ and $-w$ on $D_1$.
+- [Maximum of a damped sine on the half-line](maximum-of-a-damped-sine-on-the-half-line.md): on the boundary rays of $D_m$, where $u(t,\pm mt)=\pm e^{-s/m}\sin s$ with $s=mt$.
+- [Harmonicity of the real and imaginary parts of a holomorphic function](../../potential-theory/harmonic-functions-in-the-plane/harmonicity-of-real-and-imaginary-parts.md): $u$ and $w$ are the real parts of $ie^{-z}$ and $(1-i)e^{-z}$.
+- [Complex exponential in real coordinates](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-in-real-coordinates.md): for the real parts of $ie^{-z}$ and $(1-i)e^{-z}$.
+- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): for $z\mapsto e^{-z}$.
+- [Product rule for holomorphic functions](../../calculus-in-normed-spaces/frechet-derivatives/product-rule-holomorphic.md): for the constant multiples $ie^{-z}$ and $(1-i)e^{-z}$.
+- [Linear lower bound for the exponential](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/add-one-le-exp.md): $e^{\pi/2}\ge1+\pi/2>\sqrt2$, in the comparisons on the rays of $D_1$.
 - [Mean value theorem for real functions](../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Expansion
 
-A good expansion links:
-
-- the maximum principle on an unbounded closed sector for a harmonic function that tends to $0$ at infinity: a positive maximum over the boundary is the maximum over the sector, attained only on the boundary
-- the maximum of $s\mapsto|e^{-s/m}\sin s|$ on $s\ge0$, attained only at $s=\arctan m$
-- the closed sector $D_m=\{(x,y):|y|\le mx\}$ and its boundary rays as a definition page
+- Check the four functions and the sectors against Victor Ivrii, *Partial Differential Equations*, Chapter 7, Problems 10–13, printed pp. 266–267.
 
 ## Sources
 

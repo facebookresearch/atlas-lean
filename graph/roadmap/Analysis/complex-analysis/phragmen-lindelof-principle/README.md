@@ -6,3 +6,6 @@
 ## Boundary bounds on unbounded sectors
 
 - [Exact boundary extrema of exponentially decaying harmonic functions on sectors](extrema-of-damped-harmonic-waves-on-sectors.md)
+- [Closed sectors around the positive real axis](closed-sectors-around-the-positive-real-axis.md)
+- [Maximum principle on a closed sector for harmonic functions decaying at infinity](maximum-principle-on-a-closed-sector-with-decay-at-infinity.md)
+- [Maximum of a damped sine on the half-line](maximum-of-a-damped-sine-on-the-half-line.md)
