@@ -14,16 +14,13 @@ The score is a function of the isomorphism class. No uniqueness or bound on sear
 
 ## Proof depends on
 
-- [Vertex count and finiteness of general phylogenetic networks](general-phylogenetic-network-vertex-count.md)
-- [Tree vertices in an admixture graph](tree-vertices-in-an-admixture-graph.md)
-- [Tree lower bound for admixture graphs](tree-lower-bound-for-admixture-graphs.md)
-- [When natural cardinality is positive](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/when-natural-cardinality-is-positive.md)
+- [Vertex count and finiteness of general phylogenetic networks](general-phylogenetic-network-vertex-count.md), for the finiteness
+- [Which numbers of leaves and hybrid vertices occur in an admixture graph](numbers-of-leaves-and-hybrid-vertices-of-admixture-graphs.md), for the nonemptiness
 - [A function on a nonempty finite set attains its maximum](../../../../SetTheory/finite-sets/bounds-and-extrema-of-finite-sets/exists-max-image.md)
 
 ## Expansion
 
-- The nonemptiness criterion for the finite set of classes, including the exceptional pair $(n,k)=(1,0)$.
-- Attainment of the maximum for a score on the classes, with ties allowed.
+The nonemptiness criterion has a page of its own, and the attainment is the linked fact on finite sets. It remains to look for a published statement that a best-scoring graph exists for a fixed number of admixture events.
 
 ## Sources
 

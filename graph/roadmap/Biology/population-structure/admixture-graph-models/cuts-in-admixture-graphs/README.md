@@ -7,5 +7,6 @@
 - [Vertex-labelled general networks with one reticulation vertex](vertex-labelled-general-networks-with-one-reticulation.md)
 - [Leaf-labelled general networks with one reticulation vertex](leaf-labelled-general-networks-with-one-reticulation.md)
 - [Tree vertices in an admixture graph](tree-vertices-in-an-admixture-graph.md)
+- [Which numbers of leaves and hybrid vertices occur in an admixture graph](numbers-of-leaves-and-hybrid-vertices-of-admixture-graphs.md)
 - [Tree lower bound for admixture graphs](tree-lower-bound-for-admixture-graphs.md)
 - [Existence of a best-scoring admixture graph](existence-of-a-best-scoring-admixture-graph.md)
