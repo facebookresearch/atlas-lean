@@ -2200,53 +2200,82 @@ private theorem bb_smul_right (t : ℝ) (v w : ℝ × ℂ × ℝ) : bb v (t • 
 private noncomputable def cvec (C : PlaneCircle) : ℝ × ℂ × ℝ :=
   (C.radius⁻¹, (C.radius⁻¹ : ℝ) • C.center, (Complex.normSq C.center - C.radius ^ 2) / C.radius)
 
-private theorem bb_cvec_self (C : PlaneCircle) : bb (cvec C) (cvec C) = 1 := by
+private theorem bb_cvec (C D : PlaneCircle) :
+    bb (cvec C) (cvec D) = (C.radius ^ 2 + D.radius ^ 2
+      - ((C.center.re - D.center.re) ^ 2 + (C.center.im - D.center.im) ^ 2))
+        / (2 * C.radius * D.radius) := by
   have h := C.radius_pos
+  have h' := D.radius_pos
   simp only [bb, cvec, Complex.normSq_apply, Complex.real_smul, Complex.mul_re, Complex.mul_im,
     Complex.ofReal_re, Complex.ofReal_im]
   field_simp
   ring
 
+private theorem bb_cvec_self (C : PlaneCircle) : bb (cvec C) (cvec C) = 1 := by
+  have h := C.radius_pos
+  rw [bb_cvec, div_eq_one_iff_eq (by positivity)]
+  ring
+
 private noncomputable def pvec (z : ℂ) : ℝ × ℂ × ℝ := (1, z, Complex.normSq z)
+
+private abbrev VV := ℝ × ℂ × ℝ
+
+/-- For $Y=(a,u,c)$ with $a \ne 0$, the pairing of the point vector of $z$ with $Y$ is
+$a/2$ times the difference between the self-pairing of $Y$ divided by $a^2$ and $d(z,u/a)^2$. -/
+private theorem bb_pvec_dist {Y : VV} (h1 : Y.1 ≠ 0) (z : ℂ) :
+    bb (pvec z) Y = (bb Y Y * (Y.1⁻¹) ^ 2 - dist z ((Y.1⁻¹ : ℝ) • Y.2.1) ^ 2) * (Y.1 / 2) := by
+  rw [Complex.dist_eq_re_im, Real.sq_sqrt (by positivity)]
+  simp only [bb, pvec, Complex.normSq_apply, Complex.real_smul, Complex.mul_re, Complex.mul_im,
+    Complex.ofReal_re, Complex.ofReal_im]
+  field_simp
+  ring
+
+private theorem bb_pvec_formula {N : ℝ × ℂ × ℝ} (hN : bb N N = 0) (h1 : N.1 ≠ 0) (z : ℂ) :
+    bb (pvec z) N = -(N.1 / 2) * dist z ((N.1⁻¹ : ℝ) • N.2.1) ^ 2 := by
+  rw [bb_pvec_dist h1, hN]
+  ring
+
+private theorem bb_unit_formula {Y : ℝ × ℂ × ℝ} (hY : bb Y Y = 1) (h1 : Y.1 ≠ 0) (z : ℂ) :
+    bb (pvec z) Y = ((Y.1⁻¹) ^ 2 - dist z ((Y.1⁻¹ : ℝ) • Y.2.1) ^ 2) * (Y.1 / 2) := by
+  rw [bb_pvec_dist h1, hY, one_mul]
 
 private theorem mem_iff_bb (C : PlaneCircle) (z : ℂ) :
     z ∈ (C.toSphere : Set ℂ) ↔ bb (pvec z) (cvec C) = 0 := by
   have h := C.radius_pos
-  have h1 : bb (pvec z) (cvec C)
-      = (C.radius ^ 2 - ((z.re - C.center.re) ^ 2 + (z.im - C.center.im) ^ 2)) / (2 *
-          C.radius) := by
-    simp only [bb, cvec, pvec, Complex.normSq_apply, Complex.real_smul, Complex.mul_re,
-      Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im]
-    field_simp
-    ring
-  rw [h1, div_eq_zero_iff, or_iff_left (by positivity), EuclideanGeometry.Sphere.mem_coe,
-    EuclideanGeometry.mem_sphere, Complex.dist_eq_re_im, Real.sqrt_eq_iff_eq_sq (by positivity)
-        h.le]
-  constructor <;> intro h <;> linarith
+  have h1 : (cvec C).1 ≠ 0 := inv_ne_zero h.ne'
+  rw [bb_unit_formula (bb_cvec_self C) h1, mul_eq_zero_iff_right (div_ne_zero h1 two_ne_zero),
+    sub_eq_zero, EuclideanGeometry.Sphere.mem_coe, EuclideanGeometry.mem_sphere]
+  simp only [cvec, inv_inv, smul_inv_smul₀ h.ne', sq_eq_sq₀ h.le dist_nonneg]
+  exact eq_comm
 
 private theorem bb_pvec_null {N : ℝ × ℂ × ℝ} (hN : bb N N = 0) (h1 : N.1 ≠ 0) (z : ℂ) :
     bb (pvec z) N = 0 ↔ z = (N.1⁻¹ : ℝ) • N.2.1 := by
-  have h2 : N.2.2 = (N.2.1.re ^ 2 + N.2.1.im ^ 2) / N.1 := by
-    rw [eq_div_iff h1]
-    simp only [bb] at hN
-    linarith
-  have h3 : bb (pvec z) N
-      = - (N.1 / 2) * ((z.re - N.1⁻¹ * N.2.1.re) ^ 2 + (z.im - N.1⁻¹ * N.2.1.im) ^ 2) := by
-    simp only [bb, pvec, h2, Complex.normSq_apply]
-    field_simp
-    ring
-  rw [h3]
-  constructor
-  · intro h
-    rcases mul_eq_zero.1 h with h | h
-    · exact absurd h (by simpa using h1)
-    · apply Complex.ext
-      · simp
-        nlinarith [sq_nonneg (z.re - N.1⁻¹ * N.2.1.re), sq_nonneg (z.im - N.1⁻¹ * N.2.1.im)]
-      · simp
-        nlinarith [sq_nonneg (z.re - N.1⁻¹ * N.2.1.re), sq_nonneg (z.im - N.1⁻¹ * N.2.1.im)]
-  · rintro rfl
-    simp
+  rw [bb_pvec_formula hN h1, mul_eq_zero_iff_left (neg_ne_zero.mpr (div_ne_zero h1 two_ne_zero)),
+    sq_eq_zero_iff, dist_eq_zero]
+
+private theorem null_eq {N : VV} (hN : bb N N = 0) {p : ℂ} (h : bb (pvec p) N = 0) :
+    N = N.1 • pvec p := by
+  obtain ⟨a, u, c⟩ := N
+  simp only [bb, pvec, Complex.normSq_apply] at hN h
+  have h1 : (u.re - a * p.re) ^ 2 + (u.im - a * p.im) ^ 2 = 0 := by
+    linear_combination hN - 2 * a * h
+  have h2 : u.re = a * p.re := by nlinarith [sq_nonneg (u.re - a * p.re), sq_nonneg (u.im - a *
+      p.im)]
+  have h3 : u.im = a * p.im := by nlinarith [sq_nonneg (u.re - a * p.re), sq_nonneg (u.im - a *
+      p.im)]
+  refine Prod.ext ?_ (Prod.ext (Complex.ext ?_ ?_) ?_)
+  · simp [pvec]
+  · simpa [pvec] using h2
+  · simpa [pvec] using h3
+  · simp only [pvec, Prod.smul_snd, smul_eq_mul, Complex.normSq_apply]
+    rw [h2, h3] at h
+    linear_combination -2 * h
+
+/-- If $N$ is $a$ times the point vector of $p$, $a \ne 0$, and $N$ is orthogonal to $v$,
+then the point vector of $p$ is orthogonal to $v$. -/
+private theorem bb_pvec_orth {N v : VV} {p : ℂ} {a : ℝ} (he : N = a • pvec p) (ha : a ≠ 0)
+    (hv : bb N v = 0) : bb (pvec p) v = 0 := by
+  rwa [he, bb_smul_left, mul_eq_zero_iff_left ha] at hv
 
 private theorem tangentAt_of_bb {C D : PlaneCircle} {a b : ℝ}
     (hab : bb (a • cvec C + b • cvec D) (a • cvec C + b • cvec D) = 0) (ha : a ≠ 0) (hb : b ≠ 0)
@@ -2263,18 +2292,7 @@ private theorem tangentAt_of_bb {C D : PlaneCircle} {a b : ℝ}
     rw [hN, bb_add_right, bb_smul_right, bb_smul_right, h1, h2]
     simp
   · intro h
-    have hz' := (bb_pvec_null hab hz z).1 h
-    have h4 : pvec z = (N.1⁻¹ : ℝ) • N := by
-      have h5 : N.2.2 = (N.2.1.re ^ 2 + N.2.1.im ^ 2) / N.1 := by
-        rw [eq_div_iff hz]
-        simp only [bb] at hab
-        linarith
-      refine Prod.ext ?_ (Prod.ext ?_ ?_)
-      · simp [pvec, hz]
-      · simpa [pvec] using hz'
-      · rw [hz']
-        simp [pvec, h5, Complex.normSq_apply]
-        field_simp
+    have h4 := null_eq hab h
     have h6 : bb N (cvec C) = 0 := by
       rw [hN, bb_add_left, bb_smul_left, bb_smul_left, hself, bb_comm (cvec D)]
       have : a * (a * 1 + b * bb (cvec C) (cvec D)) = 0 := by linear_combination ha2 + hB
@@ -2283,19 +2301,7 @@ private theorem tangentAt_of_bb {C D : PlaneCircle} {a b : ℝ}
       rw [hN, bb_add_left, bb_smul_left, bb_smul_left, hself]
       have : b * (a * bb (cvec C) (cvec D) + b * 1) = 0 := by linear_combination hb2 + hB
       exact (mul_eq_zero.1 this).resolve_left hb
-    rw [h4, bb_smul_left, bb_smul_left, h6, h7]
-    simp
-
-private theorem bb_cvec (C D : PlaneCircle) :
-    bb (cvec C) (cvec D) = (C.radius ^ 2 + D.radius ^ 2
-      - ((C.center.re - D.center.re) ^ 2 + (C.center.im - D.center.im) ^ 2))
-        / (2 * C.radius * D.radius) := by
-  have h := C.radius_pos
-  have h' := D.radius_pos
-  simp only [bb, cvec, Complex.normSq_apply, Complex.real_smul, Complex.mul_re, Complex.mul_im,
-    Complex.ofReal_re, Complex.ofReal_im]
-  field_simp
-  ring
+    exact ⟨bb_pvec_orth h4 hz h6, bb_pvec_orth h4 hz h7⟩
 
 private theorem mem_iff_sq (C : PlaneCircle) (z : ℂ) :
     z ∈ (C.toSphere : Set ℂ)
@@ -2311,17 +2317,23 @@ private theorem circle_ext {C D : PlaneCircle} (h1 : C.center = D.center)
   subst h1 h2
   rfl
 
+private theorem tangent_mem {C D : PlaneCircle} {p : ℂ} (h : TangentAt C D p) :
+    p ∈ (C.toSphere : Set ℂ) ∧ p ∈ (D.toSphere : Set ℂ) := by
+  have : p ∈ (C.toSphere : Set ℂ) ∩ D.toSphere := by
+    rw [show (C.toSphere : Set ℂ) ∩ D.toSphere = {p} from h]
+    rfl
+  exact this
+
+private theorem tangent_unique {C D : PlaneCircle} {p z : ℂ} (h : TangentAt C D p)
+    (h1 : z ∈ (C.toSphere : Set ℂ)) (h2 : z ∈ (D.toSphere : Set ℂ)) : z = p := by
+  have : z ∈ (C.toSphere : Set ℂ) ∩ D.toSphere := ⟨h1, h2⟩
+  rwa [show (C.toSphere : Set ℂ) ∩ D.toSphere = {p} from h] at this
+
 private theorem bb_sq_of_tangentAt {C D : PlaneCircle} {p : ℂ} (h : TangentAt C D p) (hne : C ≠ D) :
     bb (cvec C) (cvec D) ^ 2 = 1 := by
   have hr := C.radius_pos
   have hr' := D.radius_pos
-  have hp : p ∈ (C.toSphere : Set ℂ) ∩ D.toSphere := by
-    rw [show (C.toSphere : Set ℂ) ∩ D.toSphere = {p} from h]
-    rfl
-  have hu : ∀ z, z ∈ (C.toSphere : Set ℂ) → z ∈ (D.toSphere : Set ℂ) → z = p := by
-    intro z h1 h2
-    have : z ∈ (C.toSphere : Set ℂ) ∩ D.toSphere := ⟨h1, h2⟩
-    rwa [show (C.toSphere : Set ℂ) ∩ D.toSphere = {p} from h] at this
+  have hp := tangent_mem h
   have h1 := (mem_iff_sq C p).1 hp.1
   have h2 := (mem_iff_sq D p).1 hp.2
   rw [bb_cvec, div_pow, div_eq_one_iff_eq (by positivity)]
@@ -2344,7 +2356,7 @@ private theorem bb_sq_of_tangentAt {C D : PlaneCircle} {p : ℂ} (h : TangentAt 
   have ht' : t * (a ^ 2 + b ^ 2) = 2 * (x * a + y * b) := by
     rw [ht]
     field_simp
-  have h3 := hu ⟨C.center.re + (t * a - x), C.center.im + (t * b - y)⟩
+  have h3 := tangent_unique h (z := ⟨C.center.re + (t * a - x), C.center.im + (t * b - y)⟩)
     ((mem_iff_sq _ _).2 (by
       simp only
       linear_combination e1 + t * ht'))
@@ -2366,16 +2378,8 @@ private theorem bb_sq_of_tangentAt {C D : PlaneCircle} {p : ℂ} (h : TangentAt 
   have e8 : (C.center.re - D.center.re) ^ 2 + (C.center.im - D.center.im) ^ 2 = a ^ 2 + b ^ 2 := by
     rw [ha, hb]
     ring
-  rw [e8, ← e1, ← e2]
-  have e9 : (2 * C.radius * D.radius) ^ 2 = 4 * (x ^ 2 + y ^ 2) * ((x - a) ^ 2 + (y - b) ^ 2) := by
-    rw [e1, e2]
-    ring
-  rw [mul_pow, mul_pow] at e9 ⊢
-  rw [e1, e2] at e9 ⊢
-  rw [← e1, ← e2]
+  rw [e8, mul_pow, mul_pow, ← e1, ← e2]
   linear_combination (-4 * (x * b - y * a)) * e7
-
-private abbrev VV := ℝ × ℂ × ℝ
 
 private def GG (q : Fin 4 → VV) : Prop := ∀ i j, bb (q i) (q j) = if i = j then 1 else -1
 
@@ -2386,6 +2390,9 @@ private theorem bb_sub_left (u v w : VV) : bb (u - v) w = bb u w - bb v w := by
   rw [sub_eq_add_neg, ← neg_one_smul ℝ v, bb_add_left, bb_smul_left]
   ring
 
+private theorem bb_sub_right (u v w : VV) : bb u (v - w) = bb u v - bb u w := by
+  rw [bb_comm, bb_sub_left, bb_comm v, bb_comm w]
+
 private theorem bb_sum_left {ι : Type*} (s : Finset ι) (f : ι → VV) (w : VV) :
     bb (∑ i ∈ s, f i) w = ∑ i ∈ s, bb (f i) w := by
   classical
@@ -2393,10 +2400,22 @@ private theorem bb_sum_left {ι : Type*} (s : Finset ι) (f : ι → VV) (w : VV
   | empty => simp [bb]
   | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, bb_add_left, ih]
 
+/-- Suppose four vectors $q_i$ have self-pairings $1$ and pairings $-1$ for unequal indices.
+Then the pairing of $\sum_i c_i q_i$ with $q_j$ is $2c_j-\sum_i c_i$. -/
+private theorem GG.pair_sum {q : Fin 4 → VV} (h : GG q) (c : Fin 4 → ℝ) (j : Fin 4) :
+    bb (∑ i, c i • q i) (q j) = 2 * c j - ∑ i, c i := by
+  rw [bb_sum_left, Fin.sum_univ_four, Fin.sum_univ_four]
+  simp only [bb_smul_left, h _ _]
+  fin_cases j <;> norm_num <;> ring
+
 private theorem GG.sum_left {q : Fin 4 → VV} (h : GG q) (j : Fin 4) : bb (∑ i, q i) (q j) = -2 := by
-  rw [bb_sum_left, Fin.sum_univ_four]
-  simp only [h _ _]
-  fin_cases j <;> norm_num
+  have h1 := h.pair_sum (fun _ => 1) j
+  norm_num at h1
+  exact h1
+
+private theorem GG.ss {q : Fin 4 → VV} (h : GG q) : bb (∑ j, q j) (∑ j, q j) = -8 := by
+  rw [bb_sum_left, Finset.sum_congr rfl fun j _ => (bb_comm _ _).trans (h.sum_left j)]
+  norm_num
 
 private theorem GG.new_left {q : Fin 4 → VV} (h : GG q) (i j : Fin 4) :
     bb ((2 : ℝ) • (∑ j, q j) - (3 : ℝ) • q i) (q j) = if i = j then -7 else -1 := by
@@ -2405,11 +2424,8 @@ private theorem GG.new_left {q : Fin 4 → VV} (h : GG q) (i j : Fin 4) :
 
 private theorem GG.new_self {q : Fin 4 → VV} (h : GG q) (i : Fin 4) :
     bb ((2 : ℝ) • (∑ j, q j) - (3 : ℝ) • q i) ((2 : ℝ) • (∑ j, q j) - (3 : ℝ) • q i) = 1 := by
-  have h1 : bb (∑ j, q j) (∑ j, q j) = -8 := by
-    rw [bb_sum_left, Finset.sum_congr rfl fun j _ => (bb_comm _ _).trans (h.sum_left j)]
-    norm_num
   rw [bb_sub_left, bb_smul_left, bb_smul_left, bb_comm _ (_ - _), bb_comm _ (_ - _), bb_sub_left,
-    bb_sub_left, bb_smul_left, bb_smul_left, bb_smul_left, bb_smul_left, h1, h.sum_left,
+    bb_sub_left, bb_smul_left, bb_smul_left, bb_smul_left, bb_smul_left, h.ss, h.sum_left,
     bb_comm (q i), h.sum_left, h i i]
   norm_num
 
@@ -2434,21 +2450,14 @@ private theorem GG.exists_coeff {q : Fin 4 → VV} (h : GG q) (v : VV) :
   have hli : LinearIndependent ℝ q := by
     rw [Fintype.linearIndependent_iff]
     intro g hg
-    have h1 : ∀ j, ∑ i, g i * bb (q i) (q j) = 0 := by
-      intro j
-      have h2 : bb (∑ i, g i • q i) (q j) = 0 := by
-        rw [hg]
-        simp [bb]
-      rw [bb_sum_left] at h2
-      simpa only [bb_smul_left] using h2
-    have e0 := h1 0
-    have e1 := h1 1
-    have e2 := h1 2
-    have e3 := h1 3
-    simp only [Fin.sum_univ_four, h _ _] at e0 e1 e2 e3
-    norm_num at e0 e1 e2 e3
+    have h1 : ∀ j, 2 * g j - ∑ i, g i = 0 := fun j => by
+      rw [← h.pair_sum, hg]
+      simp [bb]
+    have hsum := Finset.sum_congr (s₁ := Finset.univ) rfl fun j _ => h1 j
+    rw [Finset.sum_sub_distrib, ← Finset.mul_sum] at hsum
+    simp at hsum
     intro i
-    fin_cases i <;> simp <;> linarith
+    linarith [h1 i]
   have hc : Fintype.card (Fin 4) = Module.finrank ℝ VV := by
     simp [Module.finrank_prod, Complex.finrank_real_complex]
   let b := basisOfLinearIndependentOfCardEqFinrank hli hc
@@ -2461,11 +2470,7 @@ private theorem GG.eq_or_eq {q : Fin 4 → VV} (h : GG q) {i : Fin 4} {v : VV} (
     v = q i ∨ v = (2 : ℝ) • (∑ j, q j) - (3 : ℝ) • q i := by
   obtain ⟨c, hc⟩ := h.exists_coeff v
   set S := ∑ j, c j with hS
-  have h1 : ∀ j, bb v (q j) = 2 * c j - S := by
-    intro j
-    rw [hc, bb_sum_left, hS, Fin.sum_univ_four, Fin.sum_univ_four]
-    simp only [bb_smul_left, h _ _]
-    fin_cases j <;> norm_num <;> ring
+  have h1 : ∀ j, bb v (q j) = 2 * c j - S := fun j => by rw [hc, h.pair_sum, hS]
   have h2 : ∀ j, j ≠ i → c j = (S - 1) / 2 := fun j hj => by linarith [h1 j, hv2 j hj]
   have h3 : c i = (3 - S) / 2 := by
     have h4 : S = c i + ∑ j ∈ Finset.univ.erase i, c j :=
@@ -2518,15 +2523,13 @@ private theorem pj_dd (X : XS) : (dd X).1 = dd (pj X) := by
   simp [dd, pj]
   ring
 
-/-- Gram data of a triangle state -/
-private structure GV (X : XS) : Prop where
+private structure GA (X : XS) : Prop where
   null : ∀ i, bb (X.1 i) (X.1 i) = 0
   off : ∀ i j, i ≠ j → bb (X.1 i) (X.1 j) = -2
   unit : bb X.2 X.2 = 1
   orth : ∀ i, bb X.2 (X.1 i) = 0
-  kk : KK (pj X)
 
-private theorem GV.ch {X : XS} (h : GV X) (i : Fin 3) : GV (ch i X) := by
+private theorem GA.chh {X : XS} (h : GA X) (i : Fin 3) : GA (ch i X) := by
   have o' : ∀ i, bb (X.1 i) X.2 = 0 := fun i => by rw [bb_comm, h.orth]
   have e1 : (ApollonianCirclePackingWanted.ch i X).1 i = X.1 i := by simp
       [ApollonianCirclePackingWanted.ch]
@@ -2534,7 +2537,7 @@ private theorem GV.ch {X : XS} (h : GV X) (i : Fin 3) : GV (ch i X) := by
       X.2 :=
     fun j hj => by simp [ApollonianCirclePackingWanted.ch, hj]
   have e3 : (ApollonianCirclePackingWanted.ch i X).2 = X.2 + X.1 i := rfl
-  refine ⟨fun j => ?_, fun j k hjk => ?_, ?_, fun j => ?_, ?_⟩
+  refine ⟨fun j => ?_, fun j k hjk => ?_, ?_, fun j => ?_⟩
   · by_cases hj : j = i
     · rw [hj, e1, h.null]
     · rw [e2 j hj]
@@ -2564,37 +2567,29 @@ private theorem GV.ch {X : XS} (h : GV X) (i : Fin 3) : GV (ch i X) := by
       simp only [bb_add_left, bb_add_right, bb_smul_right, h.null, h.unit, h.orth, o',
         h.off i j (Ne.symm hj)]
       norm_num
-  · rw [pj_ch]
-    exact h.kk.ch i
+
+/-- Gram data of a triangle state -/
+private structure GV (X : XS) : Prop where
+  null : ∀ i, bb (X.1 i) (X.1 i) = 0
+  off : ∀ i j, i ≠ j → bb (X.1 i) (X.1 j) = -2
+  unit : bb X.2 X.2 = 1
+  orth : ∀ i, bb X.2 (X.1 i) = 0
+  kk : KK (pj X)
+
+private theorem GV.ga {X : XS} (h : GV X) : GA X := ⟨h.null, h.off, h.unit, h.orth⟩
+
+private theorem GA.gv {X : XS} (h : GA X) (hk : KK (pj X)) : GV X := ⟨h.null, h.off, h.unit,
+    h.orth, hk⟩
+
+private theorem GV.ch {X : XS} (h : GV X) (i : Fin 3) : GV (ch i X) := by
+  apply (h.ga.chh i).gv
+  rw [pj_ch]
+  exact h.kk.ch i
 
 private theorem GV.act {X : XS} (h : GV X) (w : List (Fin 3)) : GV (act w X) := by
   induction w generalizing X with
   | nil => exact h
   | cons i w ih => exact ih (h.ch i)
-
-private theorem bb_pvec_formula {N : ℝ × ℂ × ℝ} (hN : bb N N = 0) (h1 : N.1 ≠ 0) (z : ℂ) :
-    bb (pvec z) N = -(N.1 / 2) * dist z ((N.1⁻¹ : ℝ) • N.2.1) ^ 2 := by
-  have h2 : N.2.2 = (N.2.1.re ^ 2 + N.2.1.im ^ 2) / N.1 := by
-    rw [eq_div_iff h1]
-    simp only [bb] at hN
-    linarith
-  rw [Complex.dist_eq_re_im, Real.sq_sqrt (by positivity)]
-  simp only [bb, pvec, h2, Complex.normSq_apply, Complex.real_smul, Complex.mul_re, Complex.mul_im,
-    Complex.ofReal_re, Complex.ofReal_im]
-  field_simp
-  ring
-
-private theorem bb_unit_formula {Y : ℝ × ℂ × ℝ} (hY : bb Y Y = 1) (h1 : Y.1 ≠ 0) (z : ℂ) :
-    bb (pvec z) Y = ((Y.1⁻¹) ^ 2 - dist z ((Y.1⁻¹ : ℝ) • Y.2.1) ^ 2) * (Y.1 / 2) := by
-  have h2 : Y.2.2 = (Y.2.1.re ^ 2 + Y.2.1.im ^ 2 - 1) / Y.1 := by
-    rw [eq_div_iff h1]
-    simp only [bb] at hY
-    linarith
-  rw [Complex.dist_eq_re_im, Real.sq_sqrt (by positivity)]
-  simp only [bb, pvec, h2, Complex.normSq_apply, Complex.real_smul, Complex.mul_re, Complex.mul_im,
-    Complex.ofReal_re, Complex.ofReal_im]
-  field_simp
-  ring
 
 /-- closed dual disc -/
 private def DD (X : XS) : Set ℂ := {z | 0 ≤ bb (pvec z) X.2}
@@ -2609,16 +2604,9 @@ private theorem GV.DD_eq {X : XS} (h : GV X) : DD X = Metric.closedBall (cc X) (
   have h1 := h.pos2
   ext z
   rw [DD, Set.mem_ofPred_eq, bb_unit_formula h.unit h1.ne', Metric.mem_closedBall]
-  constructor
-  · intro h2
-    have h3 : 0 ≤ X.2.1⁻¹ ^ 2 - dist z (cc X) ^ 2 := by
-      by_contra h4
-      have := mul_neg_of_neg_of_pos (not_le.1 h4) (half_pos h1)
-      exact absurd h2 (not_le.2 this)
-    exact le_of_sq_le_sq (by linarith) (by positivity)
-  · intro h2
-    have h3 : dist z (cc X) ^ 2 ≤ X.2.1⁻¹ ^ 2 := by gcongr
-    exact mul_nonneg (sub_nonneg.2 h3) (half_pos h1).le
+  rw [mul_nonneg_iff_of_pos_right (half_pos h1), sub_nonneg,
+    sq_le_sq₀ dist_nonneg (inv_pos.2 h1).le]
+  rfl
 
 private theorem GV.null_le {X : XS} (h : GV X) (i : Fin 3) (z : ℂ) : bb (pvec z) (X.1 i) ≤ 0 := by
   have h1 := h.pos i
@@ -2692,20 +2680,8 @@ private theorem GV.margin {X : XS} (h : GV X) {z : ℂ}
       simp [ApollonianCirclePackingWanted.ch]
     rw [h7] at h6
     have h8 : (ApollonianCirclePackingWanted.ch 0 X).1 1 = b • pvec q := by
-      have hn := hY.null 1
-      have hbn : b ≠ 0 := hb0.ne'
-      generalize (ApollonianCirclePackingWanted.ch 0 X).1 1 = N at *
-      have h9 : N.2.2 = (N.2.1.re ^ 2 + N.2.1.im ^ 2) / N.1 := by
-        rw [eq_div_iff (hb ▸ hbn)]
-        simp only [bb] at hn
-        linarith
-      refine Prod.ext ?_ (Prod.ext ?_ ?_)
-      · simp [pvec, hb]
-      · rw [hq, ← hb]
-        simp [pvec, hbn]
-      · rw [h9, hq, ← hb]
-        simp [pvec, Complex.normSq_apply]
-        field_simp
+      rw [hb]
+      exact null_eq (hY.null 1) ((bb_pvec_null (hY.null 1) (hY.pos 1).ne' q).2 hq)
     rw [h8, bb_smul_left, h5, dist_comm] at h6
     linarith
   have hd := h.kk.1.dd_pos
@@ -2717,9 +2693,7 @@ private theorem GV.margin {X : XS} (h : GV X) {z : ℂ}
     have h5 := hY.kk.1.le_dd 1
     rw [show (pj (ApollonianCirclePackingWanted.ch 0 X)).1 1 = b from hb.symm, pj_ch] at h5
     linarith [h.kk.1.dd_ch_le 0]
-  have h9 : dist p q ≤ dist z p + dist z q := by
-    rw [dist_comm z p]
-    exact dist_triangle _ _ _
+  have h9 := dist_triangle_left p q z
   obtain ⟨m, hm⟩ : ∃ m, m = 16 * dd (pj X) := ⟨_, rfl⟩
   rw [← hm] at ha1 hb1 ⊢
   have hm0 : 0 < m := by linarith
@@ -3192,41 +3166,19 @@ private theorem dim_up {X : XS} (hX : GV X) {s : ℝ} (hs : al < s) :
   clear hdiam hset hE hg
   exact dimH_le_of_cover hs0 hfin hdiam'
 
-private theorem null_eq {N : VV} (hN : bb N N = 0) {p : ℂ} (h : bb (pvec p) N = 0) :
-    N = N.1 • pvec p := by
-  obtain ⟨a, u, c⟩ := N
-  simp only [bb, pvec, Complex.normSq_apply] at hN h
-  have h1 : (u.re - a * p.re) ^ 2 + (u.im - a * p.im) ^ 2 = 0 := by
-    linear_combination hN - 2 * a * h
-  have h2 : u.re = a * p.re := by nlinarith [sq_nonneg (u.re - a * p.re), sq_nonneg (u.im - a *
-      p.im)]
-  have h3 : u.im = a * p.im := by nlinarith [sq_nonneg (u.re - a * p.re), sq_nonneg (u.im - a *
-      p.im)]
-  refine Prod.ext ?_ (Prod.ext (Complex.ext ?_ ?_) ?_)
-  · simp [pvec]
-  · simpa [pvec] using h2
-  · simpa [pvec] using h3
-  · simp only [pvec, Prod.smul_snd, smul_eq_mul, Complex.normSq_apply]
-    rw [h2, h3] at h
-    linear_combination -2 * h
-
 private theorem touch {u w x : VV} {p : ℂ} (hu : bb u u = 1) (hw : bb w w = 1) (h1 : bb u w = 1)
     (hne : u ≠ w) (hx : bb u x = bb w x) (pu : bb (pvec p) u = 0) (pw : bb (pvec p) w = 0) :
     bb (pvec p) x = 0 := by
-  have hs : ∀ a b c : VV, bb a (b - c) = bb a b - bb a c := fun a b c => by
-    rw [bb_comm, bb_sub_left, bb_comm b, bb_comm c]
   have h2 : bb (u - w) (u - w) = 0 := by
-    rw [bb_sub_left, hs, hs, hu, hw, h1, bb_comm w u, h1]
+    rw [bb_sub_left, bb_sub_right, bb_sub_right, hu, hw, h1, bb_comm w u, h1]
     norm_num
-  have h3 : bb (pvec p) (u - w) = 0 := by rw [hs, pu, pw, sub_zero]
+  have h3 : bb (pvec p) (u - w) = 0 := by rw [bb_sub_right, pu, pw, sub_zero]
   have h4 := null_eq h2 h3
   have h5 : (u - w).1 ≠ 0 := by
     intro h0
     rw [h0, zero_smul] at h4
     exact hne (sub_eq_zero.1 h4)
-  have h6 : bb (u - w) x = 0 := by rw [bb_sub_left, hx, sub_self]
-  rw [h4, bb_smul_left] at h6
-  exact (mul_eq_zero.1 h6).resolve_left h5
+  exact bb_pvec_orth h4 h5 (by rw [bb_sub_left, hx, sub_self])
 
 private theorem cvec_pos (C : PlaneCircle) : 0 < (cvec C).1 := inv_pos.2 C.radius_pos
 
@@ -3250,18 +3202,6 @@ private theorem Rep.mem {C : Fin 4 → PlaneCircle} {q : Fin 4 → VV} (h : Rep 
   rcases h i with h | h
   · rw [h]
   · rw [h, bb_comm _ (-_), bb_neg_left, neg_eq_zero, bb_comm]
-
-private theorem tangent_mem {C D : PlaneCircle} {p : ℂ} (h : TangentAt C D p) :
-    p ∈ (C.toSphere : Set ℂ) ∧ p ∈ (D.toSphere : Set ℂ) := by
-  have : p ∈ (C.toSphere : Set ℂ) ∩ D.toSphere := by
-    rw [show (C.toSphere : Set ℂ) ∩ D.toSphere = {p} from h]
-    rfl
-  exact this
-
-private theorem tangent_unique {C D : PlaneCircle} {p z : ℂ} (h : TangentAt C D p)
-    (h1 : z ∈ (C.toSphere : Set ℂ)) (h2 : z ∈ (D.toSphere : Set ℂ)) : z = p := by
-  have : z ∈ (C.toSphere : Set ℂ) ∩ D.toSphere := ⟨h1, h2⟩
-  rwa [show (C.toSphere : Set ℂ) ∩ D.toSphere = {p} from h] at this
 
 private theorem GG_init {C : Fin 4 → PlaneCircle} (hC : IsDescartesConfiguration C) (e : Fin 4)
     (he : ∀ j, j ≠ e → dist (C e).center (C j).center = (C e).radius - (C j).radius) :
@@ -3427,10 +3367,8 @@ private theorem GG.descartes {C : Fin 4 → PlaneCircle} {q : Fin 4 → VV} (hq 
   have hpe : ∀ i j, i ≠ j → q i + q j = (q i + q j).1 • pvec (p i j) := fun i j hij =>
     null_eq (hN i j hij) (hpv i j hij)
   refine ⟨hinj, p, fun i j hij => ?_, fun i j k hij hik hjk h => ?_⟩
-  · have hc : ∀ l, bb (q i + q j) (q l) = 0 → bb (pvec (p i j)) (q l) = 0 := by
-      intro l hl
-      rw [hpe i j hij, bb_smul_left] at hl
-      exact (mul_eq_zero.1 hl).resolve_left (hs i j hij)
+  · have hc : ∀ l, bb (q i + q j) (q l) = 0 → bb (pvec (p i j)) (q l) = 0 :=
+      fun _ => bb_pvec_orth (hpe i j hij) (hs i j hij)
     ext z
     rw [Set.mem_inter_iff, hR.mem i, hR.mem j, Set.mem_singleton_iff]
     constructor
@@ -3460,17 +3398,27 @@ private noncomputable def hs (X : XS) : VV := (1 / 2 : ℝ) • (X.1 0 + X.1 1 +
 private def St (X : XS) (l : Fin 4) (σ : Fin 3 → Fin 4) (q : Fin 4 → VV) : Prop :=
   Function.Injective σ ∧ (∀ m, σ m ≠ l) ∧ q l = dd X ∧ ∀ m, q (σ m) = hs X - X.1 m
 
-private theorem sum_four {σ : Fin 3 → Fin 4} {l : Fin 4} (h1 : Function.Injective σ)
-    (h2 : ∀ m, σ m ≠ l) (q : Fin 4 → VV) : ∑ j, q j = q l + ∑ m, q (σ m) := by
-  have h3 : Finset.univ.erase l = Finset.univ.image σ := by
-    symm
+private theorem exists_idx {σ : Fin 3 → Fin 4} {l i : Fin 4} (h1 : Function.Injective σ)
+    (h2 : ∀ m, σ m ≠ l) (hi : i ≠ l) : ∃ m, σ m = i := by
+  have h3 : Finset.univ.image σ = Finset.univ.erase l := by
     apply Finset.eq_of_subset_of_card_le
     · intro x hx
       obtain ⟨m, -, rfl⟩ := Finset.mem_image.1 hx
       exact Finset.mem_erase.2 ⟨h2 m, Finset.mem_univ _⟩
     · rw [Finset.card_image_of_injective _ h1]
       simp
-  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ l), h3, Finset.sum_image fun a _ b _ h => h1 h]
+  simpa [← h3] using (show i ∈ Finset.univ.erase l from Finset.mem_erase.2 ⟨hi, Finset.mem_univ _⟩)
+
+private theorem sum_four {σ : Fin 3 → Fin 4} {l : Fin 4} (h1 : Function.Injective σ)
+    (h2 : ∀ m, σ m ≠ l) (q : Fin 4 → VV) : ∑ j, q j = q l + ∑ m, q (σ m) := by
+  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ l)]
+  congr 1
+  symm
+  refine Finset.sum_bij (fun m _ => σ m) (fun m _ => Finset.mem_erase.2 ⟨h2 m, Finset.mem_univ _⟩)
+    (fun _ _ _ _ h => h1 h) ?_ (fun _ _ => rfl)
+  intro i hi
+  obtain ⟨m, hm⟩ := exists_idx h1 h2 (Finset.ne_of_mem_erase hi)
+  exact ⟨m, Finset.mem_univ _, hm⟩
 
 private theorem St.child {X : XS} {l : Fin 4} {σ : Fin 3 → Fin 4} {q : Fin 4 → VV}
     (h : St X l σ q) (m : Fin 3) :
@@ -3532,53 +3480,6 @@ private theorem dimH_sphere_le (c : ℂ) (r : ℝ) : dimH (Metric.sphere c r) �
     refine (lipschitzWith_circleMap c r).dimH_range_le.trans (le_of_eq ?_)
     exact Real.dimH_univ
 
-private structure GA (X : XS) : Prop where
-  null : ∀ i, bb (X.1 i) (X.1 i) = 0
-  off : ∀ i j, i ≠ j → bb (X.1 i) (X.1 j) = -2
-  unit : bb X.2 X.2 = 1
-  orth : ∀ i, bb X.2 (X.1 i) = 0
-
-private theorem GA.chh {X : XS} (h : GA X) (i : Fin 3) : GA (ch i X) := by
-  have o' : ∀ i, bb (X.1 i) X.2 = 0 := fun i => by rw [bb_comm, h.orth]
-  have e1 : (ApollonianCirclePackingWanted.ch i X).1 i = X.1 i := by simp
-      [ApollonianCirclePackingWanted.ch]
-  have e2 : ∀ j, j ≠ i → (ApollonianCirclePackingWanted.ch i X).1 j = X.1 j + X.1 i + (2 : ℝ) •
-      X.2 :=
-    fun j hj => by simp [ApollonianCirclePackingWanted.ch, hj]
-  have e3 : (ApollonianCirclePackingWanted.ch i X).2 = X.2 + X.1 i := rfl
-  refine ⟨fun j => ?_, fun j k hjk => ?_, ?_, fun j => ?_⟩
-  · by_cases hj : j = i
-    · rw [hj, e1, h.null]
-    · rw [e2 j hj]
-      simp only [bb_add_left, bb_add_right, bb_smul_left, bb_smul_right, h.null, h.unit, h.orth, o',
-        h.off j i hj, h.off i j (Ne.symm hj)]
-      norm_num
-  · by_cases hj : j = i
-    · have hk : k ≠ i := fun hk => hjk (hj.trans hk.symm)
-      rw [hj, e1, e2 k hk]
-      simp only [bb_add_right, bb_smul_right, h.null, o', h.off i k (Ne.symm hk)]
-      norm_num
-    · by_cases hk : k = i
-      · rw [hk, e1, e2 j hj]
-        simp only [bb_add_left, bb_smul_left, h.null, h.orth, h.off j i hj]
-        norm_num
-      · rw [e2 j hj, e2 k hk]
-        simp only [bb_add_left, bb_add_right, bb_smul_left, bb_smul_right, h.null, h.unit, h.orth,
-          o', h.off j i hj, h.off i k (Ne.symm hk), h.off j k hjk]
-        norm_num
-  · rw [e3]
-    simp only [bb_add_left, bb_add_right, h.null, h.unit, h.orth, o']
-    norm_num
-  · rw [e3]
-    by_cases hj : j = i
-    · rw [hj, e1, bb_add_left, h.orth, h.null, add_zero]
-    · rw [e2 j hj]
-      simp only [bb_add_left, bb_add_right, bb_smul_right, h.null, h.unit, h.orth, o',
-        h.off i j (Ne.symm hj)]
-      norm_num
-
-private theorem GV.ga {X : XS} (h : GV X) : GA X := ⟨h.null, h.off, h.unit, h.orth⟩
-
 private theorem GA.actt {X : XS} (h : GA X) (w : List (Fin 3)) : GA (act w X) := by
   induction w generalizing X with
   | nil => exact h
@@ -3605,33 +3506,18 @@ private theorem dd_act_pos {x : RS} (h : ∀ i, 0 ≤ x.1 i) (h2 : 0 ≤ x.2) (w
   induction w generalizing x with
   | nil => exact le_rfl
   | cons i w ih =>
-    refine le_trans ?_ (ih (x := ch i x) (fun j => ?_) ?_)
-    · rw [dd_ch_real]
-      linarith [h i]
-    · by_cases hj : j = i
-      · rw [hj, ch_self]
-        exact h i
-      · rw [ch_ne hj]
-        linarith [h i, h j]
-    · rw [ch_snd]
-      linarith [h i]
+    have hch : 0 ≤ ch i x := by
+      have h0 : ch i (0 : RS) = 0 := by simpa using ch_smul i 0 x
+      exact h0 ▸ ch_mono i (show (0 : RS) ≤ x from ⟨h, h2⟩)
+    refine le_trans ?_ (ih hch.1 hch.2)
+    rw [dd_ch_real]
+    linarith [h i]
 
 private theorem dd_act_neg {x : RS} (h : ∀ i, x.1 i ≤ 0) (h2 : x.2 ≤ 0) (w : List (Fin 3)) :
     dd (act w x) ≤ 0 := by
-  induction w generalizing x with
-  | nil =>
-    change dd x ≤ 0
-    rw [dd_real]
-    linarith [h 0, h 1, h 2]
-  | cons i w ih =>
-    refine ih (x := ch i x) (fun j => ?_) ?_
-    · by_cases hj : j = i
-      · rw [hj, ch_self]
-        exact h i
-      · rw [ch_ne hj]
-        linarith [h i, h j]
-    · rw [ch_snd]
-      linarith [h i]
+  have h0 : dd (act w (0 : RS)) = 0 := by
+    simpa using (congrArg dd (act_smul w 0 x)).trans (dd_smul 0 (act w x))
+  exact (dd_mono (act_mono w (show x ≤ (0 : RS) from ⟨h, h2⟩))).trans_eq h0
 
 private theorem GA.two_le {X : XS} (h : GA X) (w : List (Fin 3)) : 2 ≤ bb X.2 (dd (act w X)) := by
   rw [Lf_dd, Lf_act]
@@ -3712,20 +3598,13 @@ private theorem GA.inj {X : XS} (h : GA X) {v w : List (Fin 3)}
         rw [hvw] at h1
         linarith
 
-private theorem bb_sub_right (u v w : VV) : bb u (v - w) = bb u v - bb u w := by
-  rw [bb_comm, bb_sub_left, bb_comm v, bb_comm w]
-
 private theorem GG.desc {q : Fin 4 → VV} (h : GG q) :
     (∑ j, (q j).1) ^ 2 = 2 * ∑ j, (q j).1 ^ 2 := by
   obtain ⟨c, hc⟩ := h.exists_coeff ((0, 0, -2) : VV)
   have h0 : ∀ v : VV, bb ((0, 0, -2) : VV) v = v.1 := fun v => by
     simp [bb]
     ring
-  have h1 : ∀ j, (q j).1 = 2 * c j - ∑ i, c i := by
-    intro j
-    rw [← h0, hc, bb_sum_left, Fin.sum_univ_four, Fin.sum_univ_four]
-    simp only [bb_smul_left, h _ _]
-    fin_cases j <;> norm_num <;> ring
+  have h1 : ∀ j, (q j).1 = 2 * c j - ∑ i, c i := fun j => by rw [← h0, hc, h.pair_sum]
   have h2 : ∑ i, c i * (q i).1 = 0 := by
     have h3 : bb (∑ i, c i • q i) ((0, 0, -2) : VV) = 0 := by
       rw [← hc]
@@ -3740,10 +3619,6 @@ private theorem GG.desc {q : Fin 4 → VV} (h : GG q) :
 
 private noncomputable def Xr (q : Fin 4 → VV) (l : Fin 4) (σ : Fin 3 → Fin 4) : XS :=
   (fun m => (∑ j, q j) - q l - q (σ m), (1 / 2 : ℝ) • (∑ j, q j) - q l)
-
-private theorem GG.ss {q : Fin 4 → VV} (h : GG q) : bb (∑ j, q j) (∑ j, q j) = -8 := by
-  rw [bb_sum_left, Finset.sum_congr rfl fun j _ => (bb_comm _ _).trans (h.sum_left j)]
-  norm_num
 
 private theorem GG.xr {q : Fin 4 → VV} (h : GG q) {l : Fin 4} {σ : Fin 3 → Fin 4}
     (h1 : Function.Injective σ) (h2 : ∀ m, σ m ≠ l) : GA (Xr q l σ) := by
@@ -3932,9 +3807,6 @@ private theorem IV.sc {c M μ : ℝ} {j : Fin 3} {x : RS} (h : IV c M μ j x) (h
       fin_cases i <;> simp <;> linarith
     · fin_cases i <;> simp <;> linarith
 
-private theorem GA.gv {X : XS} (h : GA X) (hk : KK (pj X)) : GV X := ⟨h.null, h.off, h.unit,
-    h.orth, hk⟩
-
 private theorem reduce {P : XS → Prop} (hV : ∀ X, GV X → P X)
     (hS : ∀ X, GA X → (∀ i, 0 < (X.1 i).1) → 0 < (dd X).1 → (∀ i, P (ch i X)) → P X)
     {c M μ : ℝ} (hc : 0 < c) (hμ : 0 < μ) (hM : μ * M ≤ c ^ 2) {j : Fin 3} (n : ℕ) {X : XS}
@@ -4052,21 +3924,6 @@ private theorem TQ.inA {q₀ q : Fin 4 → VV} {X : XS} {l : Fin 4} {σ : Fin 3 
       exact ⟨l₀, w, by rw [← hw]; exact (h.child m).st.2.2.1⟩
     · rw [refl, Function.update_of_ne hi]
       exact ih
-
-private theorem exists_idx {σ : Fin 3 → Fin 4} {l i : Fin 4} (h1 : Function.Injective σ)
-    (h2 : ∀ m, σ m ≠ l) (hi : i ≠ l) : ∃ m, σ m = i := by
-  have h3 : Finset.univ.image σ = Finset.univ.erase l := by
-    apply Finset.eq_of_subset_of_card_le
-    · intro x hx
-      obtain ⟨m, -, rfl⟩ := Finset.mem_image.1 hx
-      exact Finset.mem_erase.2 ⟨h2 m, Finset.mem_univ _⟩
-    · rw [Finset.card_image_of_injective _ h1]
-      simp
-  have h4 : i ∈ Finset.univ.image σ := by
-    rw [h3]
-    exact Finset.mem_erase.2 ⟨hi, Finset.mem_univ _⟩
-  obtain ⟨m, -, hm⟩ := Finset.mem_image.1 h4
-  exact ⟨m, hm⟩
 
 private theorem reach_fwd {C₀ : Fin 4 → PlaneCircle} {q₀ : Fin 4 → VV} (h₀ : GG q₀) (hR : Rep C₀ q₀)
     {C : Fin 4 → PlaneCircle} (h : IsReachable C₀ C) :
@@ -4639,10 +4496,8 @@ private theorem LL_sub {C₀ : Fin 4 → PlaneCircle} {q₀ : Fin 4 → VV} (h�
   have h3 : bb (pvec p) ((act w (Xo q₀ l)).1 0) = 0 := (bb_pvec_null (hY.null 0) (hY.pos 0).ne'
       p).2 hp
   have h4 := null_eq (hY.null 0) h3
-  have h5 : ∀ v, bb ((act w (Xo q₀ l)).1 0) v = 0 → bb (pvec p) v = 0 := by
-    intro v hv
-    rw [h4, bb_smul_left] at hv
-    exact (mul_eq_zero.1 hv).resolve_left (hY.pos 0).ne'
+  have h5 : ∀ v, bb ((act w (Xo q₀ l)).1 0) v = 0 → bb (pvec p) v = 0 :=
+    fun _ => bb_pvec_orth h4 (hY.pos 0).ne'
   have h6 : p ∈ DD (act w (Xo q₀ l)) := by
     change 0 ≤ bb (pvec p) (act w (Xo q₀ l)).2
     rw [h5 _ (by rw [bb_comm, hY.orth])]
