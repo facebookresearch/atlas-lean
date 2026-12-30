@@ -16,31 +16,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- A convergent complex sequence is bounded in norm. -/
-private theorem aux_bounded_of_tendsto (x : ℕ → ℂ) (L : ℂ)
-    (hx : Filter.Tendsto x Filter.atTop (nhds L)) :
-    ∃ B : ℝ, 0 ≤ B ∧ ∀ k, ‖x k‖ ≤ B := by
-  obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.mp hx) 1 one_pos
-  refine ⟨(∑ k ∈ Finset.range N, ‖x k‖) + ‖L‖ + 1, ?_, fun k => ?_⟩
-  · exact add_nonneg
-      (add_nonneg (Finset.sum_nonneg (fun k _ => norm_nonneg _))
-        (norm_nonneg _)) (zero_le_one : (0 : ℝ) ≤ 1)
-  · by_cases hk : k < N
-    · calc ‖x k‖ ≤ ∑ k ∈ Finset.range N, ‖x k‖ :=
-            Finset.single_le_sum (fun i _ => norm_nonneg _)
-              (Finset.mem_range.mpr hk)
-        _ ≤ (∑ k ∈ Finset.range N, ‖x k‖) + ‖L‖ + 1 := by
-            linarith [norm_nonneg L, (zero_le_one : (0 : ℝ) ≤ 1)]
-    · have h := hN k (Nat.le_of_not_lt hk)
-      rw [dist_eq_norm] at h
-      calc ‖x k‖ = ‖(x k - L) + L‖ := by rw [sub_add_cancel]
-        _ ≤ ‖x k - L‖ + ‖L‖ := norm_add_le _ _
-        _ ≤ 1 + ‖L‖ := by linarith [h]
-        _ ≤ (∑ k ∈ Finset.range N, ‖x k‖) + ‖L‖ + 1 := by
-            have hsum : (0 : ℝ) ≤ ∑ k ∈ Finset.range N, ‖x k‖ :=
-              Finset.sum_nonneg (fun k _ => norm_nonneg _)
-            linarith [hsum]
-
 /-- If `∑ ‖a i‖` converges and `‖y i‖ ≤ c` for every `i`, then `∑ a i * y i` is summable and
 `‖∑' i, a i * y i‖ ≤ c * ∑' i, ‖a i‖`. -/
 private theorem aux_mul_bounded {ι : Type*} (a y : ι → ℂ) (c : ℝ) (hy : ∀ i, ‖y i‖ ≤ c)
@@ -173,7 +148,8 @@ theorem silverman_toeplitz (A : ℕ → ℕ → ℂ)
   have hrow : ∀ n, Summable (fun k => ‖A n k‖) := fun n => (hC n).1
   have hAsum : ∀ n, Summable (fun k => A n k) := fun n => (hrow n).of_norm
   intro x L hx
-  obtain ⟨B, _, hB⟩ := aux_bounded_of_tendsto x L hx
+  obtain ⟨B, _, hB⟩ := (Metric.isBounded_range_of_tendsto x hx).exists_pos_norm_le
+  rw [Set.forall_mem_range] at hB
   have hpart1 : ∀ n, Summable (fun k => A n k * x k) :=
     fun n => (aux_mul_bounded (A n) x B hB (hrow n)).1
   refine ⟨hpart1, ?_⟩
