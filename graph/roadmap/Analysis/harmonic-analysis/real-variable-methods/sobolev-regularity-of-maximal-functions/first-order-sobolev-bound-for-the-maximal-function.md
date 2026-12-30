@@ -20,7 +20,7 @@ The norm used here is $(\|u\|_{L^p}^p+\|\nabla u\|_{L^p}^p)^{1/p}$ with Euclidea
 
 - [Strong $L^p$ bound for centered maximal averages](../level-set-bounds-for-centered-maximal-averages/strong-lp-bound-for-centered-maximal-averages.md): the $L^p$ estimate for $M$ and finiteness almost everywhere.
 - [Haar measure](../../../../MeasureTheory/haar-measure/is-haar-measure.md): translation invariance of Lebesgue null sets.
-- [Translation estimate for the centered maximal function](translation-estimate-for-the-centered-maximal-function.md): pointwise control of increments of $Mu$ by maximal averages of increments of $u$.
+- [Differences of finite maximal values under translation](differences-of-finite-maximal-values-under-translation.md): pointwise control of increments of $Mu$ by maximal averages of increments of $u$.
 - [Interior $L^p$ bound for Sobolev difference quotients](../../../function-spaces/sobolev-characterization-by-difference-quotients/interior-lp-bound-for-sobolev-difference-quotients.md): a uniform bound on the vector of coordinate quotients of $u$ on every ball, for every nonzero step in the whole-space case.
 - [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md): convergence of nonnegative integrals over increasing balls exhausting $\mathbb R^n$.
 - [Triangle inequality for the $L^p$ seminorm](../../../../MeasureTheory/lp-spaces/triangle-inequality-for-lp-seminorms/e-lp-norm-add-le.md): an $L^p$ bound for a finite sum of coordinate magnitudes.
