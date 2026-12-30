@@ -9,3 +9,7 @@ These articles study orbit maps of isometric group actions. They cover orbit dis
 - [The Švarc–Milnor lemma](exists-generators.md)
 - [Švarc–Milnor: finite generation](fg.md)
 - [Švarc–Milnor as a quasi-isometry](is-quasi-isometry.md)
+- [Stable kernel along an ultrafilter](stable-kernel.md)
+- [Normality of the stable kernel](stable-kernel-normal.md)
+- [Minimum simultaneous displacement in a word metric](minimum-displacement.md)
+- [Bestvina–Paulin limit tree for divergent homomorphisms](bestvina-paulin-limit-tree.md)
