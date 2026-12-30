@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.TheoryOfComputation.PresburgerProofLengthDefs
 public import WantedExt.TheoryOfComputation.FischerRabinRealAdditionWanted
-public import WantedExt.TheoryOfComputation.PresburgerProofLengthWanted
 
 @[expose] public section
 

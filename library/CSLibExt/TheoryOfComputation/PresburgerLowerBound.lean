@@ -8,8 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.TheoryOfComputation.PresburgerLowerBound.Internal.Multiplication
 public import CSLibExt.TheoryOfComputation.PresburgerLowerBoundDefs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Data.Nat.Nth
 import CSLibExt.TheoryOfComputation.PresburgerLowerBound.Internal.SelfReference
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.NumberTheory.Chebyshev
@@ -37,8 +39,9 @@ namespace Cslib.Logic.FischerRabinWanted
 
 open PresburgerLowerBound.Internal PresburgerLowerBound.Internal.Fm
 
-/-- There are doubly exponentially many primes up to `bd k`. -/
-private theorem nth_prime_le_bd {k j : ℕ} (hk : 1 ≤ k) (hj : 3 * (j + 1) ≤ 2 ^ 2 ^ k) :
+/-- If `1 ≤ k` and `3 * (j + 1) ≤ 2 ^ 2 ^ k`, then the `j`-th prime, counted from zero, is at most
+`bd (k + 2)`. -/
+theorem nth_prime_le_bd {k j : ℕ} (hk : 1 ≤ k) (hj : 3 * (j + 1) ≤ 2 ^ 2 ^ k) :
     Nat.nth Nat.Prime j ≤ bd (k + 2) := by
   generalize hm : 2 ^ 2 ^ k = m at hj
   have h4 : 4 ≤ m := by
@@ -91,9 +94,12 @@ private theorem exists_linear_le (C a b : ℕ) (hC : 0 < C) :
   have h4 : (a * C + a * C + b + 4) * x ≤ x * x := Nat.mul_le_mul_right _ h1
   nlinarith [Nat.zero_le (a * C * x), Nat.zero_le (b * x)]
 
-/-- The parameters for a large length `n`: `2 ^ 2 ^ κ` will bound the number of steps, and `105 + r`
+/- The parameters for a large length `n`: `2 ^ 2 ^ κ` will bound the number of steps, and `105 + r`
 and `105 + j` are the lengths of two paddings that make a sentence exactly `n` bits long. -/
-private theorem exists_parameters (A G s b : ℕ) (hG : 0 < G) (B : ℕ → ℕ) :
+/-- For all natural numbers `A`, `G > 0`, `s` and `b` and every function `B`, each sufficiently large
+`n` equals `105 + r + s + G * (105 + j + 4 + (A * (κ + 3) + B r))` for some `κ ≥ 1`, `r` and `j`
+with `n < (2 * (G * A) + 1) * (κ + 1)` and `4 * n + b ≤ 2 ^ κ`. -/
+theorem exists_parameters (A G s b : ℕ) (hG : 0 < G) (B : ℕ → ℕ) :
     ∃ n₀, ∀ n > n₀, ∃ κ r j, 1 ≤ κ ∧ n < (2 * (G * A) + 1) * (κ + 1) ∧ 4 * n + b ≤ 2 ^ κ ∧
       n = 105 + r + s + G * (105 + j + 4 + (A * (κ + 3) + B r)) := by
   obtain ⟨C, hC⟩ : ∃ C, C = 2 * (G * A) + 1 := ⟨_, rfl⟩

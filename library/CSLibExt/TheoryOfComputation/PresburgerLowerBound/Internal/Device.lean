@@ -188,7 +188,8 @@ private theorem two_le_of_mem_machineRules {ρ : Rule} (h : ρ ∈ machineRules 
   obtain ⟨s, a, p, -, rfl⟩ := mem_machineRules.1 h
   simp
 
-private theorem le_one_of_mem_loadRules {ρ : Rule} (h : ρ ∈ loadRules blk pre) : ρ.q ≤ 1 := by
+/-- The state in which a rule of `loadRules blk pre` applies is at most `1`. -/
+theorem le_one_of_mem_loadRules {ρ : Rule} (h : ρ ∈ loadRules blk pre) : ρ.q ≤ 1 := by
   simp only [loadRules, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp
 
@@ -291,9 +292,9 @@ private theorem Written.update_zero {f : ℕ → ℕ} {h : ℕ} {l : List Bool} 
     Function.update f h 0 = f :=
   Function.update_eq_self_iff.2 (hf.1 h le_rfl).symm
 
-/- `Loading D R B n c c'`: a run of length `n` from `c` to `c'` through configurations bounded by
-`B` whose state, except in the last one, is a loading state. -/
-private inductive Loading (D : ℕ) (R : List Rule) (B : ℕ) : ℕ → Cfg → Cfg → Prop
+/-- `Loading D R B n c c'` says that `n` steps `Step D R` lead from `c` to `c'`, and that every
+configuration before the last one is bounded by `B` and has the state `0` or `1`. -/
+inductive Loading (D : ℕ) (R : List Rule) (B : ℕ) : ℕ → Cfg → Cfg → Prop
   | refl (c : Cfg) : Loading D R B 0 c c
   | head {n : ℕ} {c c' c'' : Cfg} (hq : c.q ≤ 1) (hb : c.Bounded B) (hs : Step D R c c')
       (ht : Loading D R B n c' c'') : Loading D R B (n + 1) c c''
@@ -306,7 +307,9 @@ private theorem Loading.trans {R : List Rule} {m n : ℕ} {c c' c'' : Cfg}
     rw [Nat.add_right_comm]
     exact .head hq hb hs (ih h')
 
-private theorem Loading.run {R : List Rule} {m n : ℕ} {c c' c'' : Cfg}
+/-- A loading run of `m` steps followed by a run of `n` steps bounded by `B` is a run of `m + n`
+steps bounded by `B`. -/
+theorem Loading.run {R : List Rule} {m n : ℕ} {c c' c'' : Cfg}
     (h : Loading D R B m c c') (h' : Run D R B n c' c'') : Run D R B (m + n) c c'' := by
   induction h with
   | refl _ => simpa using h'
@@ -314,8 +317,9 @@ private theorem Loading.run {R : List Rule} {m n : ℕ} {c c' c'' : Cfg}
     rw [Nat.add_right_comm]
     exact .head hb hs (ih h')
 
-/- Loading steps are deterministic. -/
-private theorem step_unique {e e₁ e₂ : Cfg} (hq : e.q ≤ 1)
+/-- From a configuration with state `0` or `1`, the rules `rules M blk pre` lead to at most one next
+configuration. -/
+theorem step_unique {e e₁ e₂ : Cfg} (hq : e.q ≤ 1)
     (h₁ : Step D (rules M blk pre) e e₁) (h₂ : Step D (rules M blk pre) e e₂) : e₁ = e₂ := by
   have key : ∀ ρ ∈ loadRules blk pre, ρ.b < 8 ∧ (ρ.a = 0 ∧ ρ.c = 0 ∨ ρ.a = 8) := by
     intro ρ hρ
@@ -465,8 +469,12 @@ private theorem Loading.expand (l : List Bool) :
 /- The word that the device writes for the initial register `reg d`. -/
 def input (blk : Bool → List Bool) (pre d : List Bool) : List Bool := pre ++ (d.flatMap blk ++ d)
 
-/- The loading phase as a whole. -/
-private theorem exists_loading (d : List Bool) (h : ℕ) (hB : h + (input blk pre d).length ≤ B)
+/-- If `B` is at least `h + w.length` and at least `8 ^ (w.length + 1)` for the word
+`w = input blk pre d`, then at most `2 * w.length + 3` loading steps lead from the state `0` at the
+position `h + w.length` of a blank tape, with `reg d` in the register, to the state `2` at the
+position `h + 1`, with `0` in the register and with `w` written from this position on, on a tape
+whose symbols are at most `2`. -/
+theorem exists_loading (d : List Bool) (h : ℕ) (hB : h + (input blk pre d).length ≤ B)
     (hB' : 8 ^ ((input blk pre d).length + 1) ≤ B) :
     ∃ f n, n ≤ 2 * (input blk pre d).length + 3 ∧
       TapeAt f (h + 1) (initTape (input blk pre d)) ∧ (∀ x, f x ≤ 2) ∧

@@ -314,7 +314,8 @@ private theorem unary_inj : ∀ (i j : ℕ) (x y : List Bool), List.replicate i 
     obtain ⟨h1, h2⟩ := unary_inj i j x y (by simpa [List.replicate_succ] using h)
     exact ⟨by rw [h1], h2⟩
 
-private theorem encNat_append_inj {m n : ℕ} {u v : List Bool}
+/-- If the words `encNat m ++ u` and `encNat n ++ v` are equal, then `m = n` and `u = v`. -/
+theorem encNat_append_inj {m n : ℕ} {u v : List Bool}
     (h : encNat m ++ u = encNat n ++ v) : m = n ∧ u = v := by
   simp only [encNat, List.append_assoc, List.singleton_append] at h
   obtain ⟨h1, h2⟩ := unary_inj _ _ _ _ h

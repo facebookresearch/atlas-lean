@@ -9,8 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Complexity.Classes
+public import CSLibExt.Computability.Machines.Turing.SingleTape.PolyTime
+public import CSLibExt.Computability.Machines.Turing.Universal.Diagonalization
 import CSLibExt.Computability.Complexity.CookLevin.Hardness
-import CSLibExt.Computability.Machines.Turing.SingleTape.PolyTime
 import CSLibExt.Computability.Machines.Turing.Universal.DiagonalDecider
 import CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Stacks.TM2MultiTapeFinite
 import Mathlib.Tactic.Linarith
@@ -177,7 +178,9 @@ private theorem list_eq_singleton_of_listBlank_eq {l : List ℕ} {a : ℕ}
       simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte] at hlast
       exact hl hlast
 
-private theorem exists_code_of_mem_singleTapeP {L : DecisionProblem}
+/-- Every decision problem in `SingleTapeP` is decided by some `Code` within a number of steps that
+is polynomial in the length of the input. -/
+public theorem exists_code_of_mem_singleTapeP {L : DecisionProblem}
     (hL : L ∈ Cslib.Complexity.SingleTapeP) :
     ∃ (c : Code) (p : Polynomial ℕ), c.DecidesWithin L (fun n ↦ p.eval n) := by
   obtain ⟨Symbol, _, _, ι, hι, tm, p, htm⟩ := hL
@@ -283,7 +286,8 @@ private theorem step_mem_states {c : Code} {k k' : Code.Cfg} (hk : k.q ∈ c.sta
   rw [hact]
   exact hq'
 
-private theorem cfgAfter_mem_states (c : Code) (x : List Bool) (t : ℕ) :
+/-- The state of the configuration `c.cfgAfter x t` belongs to `c.states`. -/
+public theorem cfgAfter_mem_states (c : Code) (x : List Bool) (t : ℕ) :
     (c.cfgAfter x t).q ∈ c.states := by
   induction t with
   | zero => exact c.supports_machine.1
