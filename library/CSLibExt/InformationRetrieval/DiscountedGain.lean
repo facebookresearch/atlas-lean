@@ -81,14 +81,6 @@ noncomputable def idealDCGAt {N k : ℕ} (hk : k ≤ N) (g : Fin N → ℝ)
 private noncomputable def padW {N k : ℕ} (w : Fin k → ℝ) : Fin N → ℝ :=
   fun j => if h : (j : ℕ) < k then w ⟨j, h⟩ else 0
 
-private theorem padW_castLE {N k : ℕ} (hk : k ≤ N) (w : Fin k → ℝ) (i : Fin k) :
-    padW (N := N) w (Fin.castLE hk i) = w i := by
-  simp [padW]
-
-private theorem padW_eq_zero {N k : ℕ} (w : Fin k → ℝ) (j : Fin N) (hj : ¬ (j : ℕ) < k) :
-    padW (N := N) w j = 0 := by
-  simp [padW, hj]
-
 private theorem padW_antitone {N k : ℕ} (w : Fin k → ℝ) (hw0 : ∀ i, 0 ≤ w i)
     (hw : Antitone w) : Antitone (padW (N := N) w) := by
   intro a b hab
@@ -104,44 +96,6 @@ private theorem padW_antitone {N k : ℕ} (w : Fin k → ℝ) (hw0 : ∀ i, 0 �
   · by_cases hb : (b : ℕ) < k
     · exact absurd (lt_of_le_of_lt hle hb) ha
     · simp [ha, hb]
-
-private theorem padW_sum {N k : ℕ} (hk : k ≤ N) (w : Fin k → ℝ) (H : Fin N → ℝ) :
-    (∑ j : Fin N, padW (N := N) w j * H j)
-      = ∑ i : Fin k, w i * H (Fin.castLE hk i) := by
-  let e : Fin k ↪ Fin N := ⟨Fin.castLE hk, Fin.castLE_injective hk⟩
-  have he : ∀ i : Fin k, e i = Fin.castLE hk i := fun i => rfl
-  have hmem : ∀ j : Fin N, j ∈ Finset.univ.map e ↔ (j : ℕ) < k := by
-    intro j
-    constructor
-    · intro hj
-      rw [Finset.mem_map] at hj
-      obtain ⟨i, _, rfl⟩ := hj
-      rw [he, Fin.val_castLE]
-      exact i.isLt
-    · intro hj
-      rw [Finset.mem_map]
-      refine ⟨⟨j, hj⟩, Finset.mem_univ _, ?_⟩
-      rw [he]
-      apply Fin.ext
-      simp
-  have hzero : ∀ j ∈ (Finset.univ : Finset (Fin N)),
-      j ∉ Finset.univ.map e → padW (N := N) w j * H j = 0 := by
-    intro j _ hjout
-    have hnk : ¬ (j : ℕ) < k := by
-      intro hlt
-      exact hjout ((hmem j).mpr hlt)
-    rw [padW_eq_zero w j hnk, zero_mul]
-  have hsub : Finset.univ.map e ⊆ (Finset.univ : Finset (Fin N)) :=
-    Finset.subset_univ _
-  have hsum := Finset.sum_subset hsub hzero
-  rw [Finset.sum_map] at hsum
-  have hcongr : (∑ i : Fin k, padW (N := N) w (e i) * H (e i))
-      = ∑ i : Fin k, w i * H (Fin.castLE hk i) := by
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [he, padW_castLE hk w i]
-  rw [hcongr] at hsum
-  exact hsum.symm
 
 /-- Ideal top-`k` DCG bound.
 
@@ -160,6 +114,10 @@ theorem dcgAt_le_idealDCGAt {N k : ℕ} (hk : k ≤ N)
   have hmono : Monovary (padW (N := N) w) (g ∘ s) :=
     Antitone.monovary (padW_antitone w hw0 hw) hs
   have hineq := Monovary.sum_mul_comp_perm_le_sum_mul (σ := τ) hmono
+  have hpad (H : Fin N → ℝ) :
+      (∑ j : Fin N, padW w j * H j) = ∑ i, w i * H (Fin.castLE hk i) := by
+    refine (Fintype.sum_of_injective _ (Fin.castLE_injective hk) _ _ ?_ ?_).symm <;>
+      simp +contextual [padW]
   have hLHS : (∑ j : Fin N, padW (N := N) w j * (g ∘ s) (τ j)) = dcgAt g w r := by
     have h1 : ∀ j : Fin N, (g ∘ s) (τ j) = g (σ j) := by
       intro j
@@ -170,14 +128,14 @@ theorem dcgAt_le_idealDCGAt {N k : ℕ} (hk : k ≤ N)
       intro j _
       rw [h1 j]
     rw [h2]
-    rw [padW_sum hk w (fun j => g (σ j))]
+    rw [hpad (fun j => g (σ j))]
     unfold dcgAt
     apply Finset.sum_congr rfl
     intro i _
     rw [hσ i]
   have hRHS : (∑ j : Fin N, padW (N := N) w j * (g ∘ s) j)
       = idealDCGAt hk g ⟨w, ⟨hw0, hw⟩⟩ ⟨s, hs⟩ := by
-    rw [padW_sum hk w (g ∘ s)]
+    rw [hpad (g ∘ s)]
     unfold idealDCGAt
     rfl
   rw [hLHS, hRHS] at hineq
