@@ -35,6 +35,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import Mathlib.LinearAlgebra.Eigenspace.Matrix
 import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 import MathlibExt.Analysis.ODE.LinearizedInstability
+import MathlibExt.Analysis.ODE.LinearizedStabilityExistence
 import MathlibExt.Analysis.ODE.PolyhedralInvariant
 import MathlibExt.LinearAlgebra.Matrix.Charpoly.PositiveEigenvalue
 import MathlibExt.LinearAlgebra.Matrix.DeterminantLemma
@@ -229,20 +230,30 @@ noncomputable def bifurcB (P : Params) (v w : Fin 6 → ℝ) (x : Fin 6 → ℝ)
     (b₀ : ℝ) : ℝ :=
   ∑ k, ∑ i, v k * w i * mixedPartialBeta P k i x b₀
 
-/-- Lyapunov stability of `e` for `x' = F x` on `[0, ∞)`: for every `ε > 0` there is `δ > 0`
-such that every integral curve `x` of `F` on `[0, ∞)` (an `IsIntegralCurveOn` curve on
-`Set.Ici 0`) with `dist (x 0) e < δ` has `dist (x t) e < ε` for every `t ≥ 0`. -/
+/-- The field vanishes at `e`, and every sufficiently close initial value admits a
+solution on the entire forward half-line. No uniqueness assumption is bundled here. -/
+def HasLocalForwardExistenceAtEquilibrium {V : Type*} [NormedAddCommGroup V]
+    [NormedSpace ℝ V] (F : V → V) (e : V) : Prop :=
+  F e = 0 ∧ ∃ r > 0, ∀ y, dist y e < r →
+    ∃ x : ℝ → V, x 0 = y ∧ IsIntegralCurveOn x (fun _ => F) (Set.Ici 0)
+
+/-- An equilibrium `e` of `x' = F x` is Lyapunov stable if every initial value sufficiently
+close to `e` admits a solution on `[0, ∞)` and for every `ε > 0` there is `δ > 0` such that
+every solution `x` on `[0, ∞)` with `dist (x 0) e < δ` satisfies `dist (x t) e < ε` for all `t ≥ 0`. -/
 def IsLyapunovStable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (F : V → V) (e : V) : Prop :=
-  ∀ ε > 0, ∃ δ > 0, ∀ x : ℝ → V, IsIntegralCurveOn x (fun _ => F) (Set.Ici 0) →
-    dist (x 0) e < δ → ∀ t, 0 ≤ t → dist (x t) e < ε
+  HasLocalForwardExistenceAtEquilibrium F e ∧
+    ∀ ε > 0, ∃ δ > 0, ∀ x : ℝ → V, IsIntegralCurveOn x (fun _ => F) (Set.Ici 0) →
+      dist (x 0) e < δ → ∀ t, 0 ≤ t → dist (x t) e < ε
 
-/-- Local attractivity of `e` for `x' = F x`: there is `δ > 0` such that every integral curve
-`x` of `F` on `[0, ∞)` with `dist (x 0) e < δ` tends to `e` as `t → ∞`. -/
+/-- An equilibrium `e` of `x' = F x` is locally attractive if every initial value sufficiently
+close to `e` admits a solution on `[0, ∞)` and there is `δ > 0` such that every solution `x`
+on `[0, ∞)` with `dist (x 0) e < δ` tends to `e` as `t → ∞`. -/
 def IsLocallyAttractive {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (F : V → V) (e : V) : Prop :=
-  ∃ δ > 0, ∀ x : ℝ → V, IsIntegralCurveOn x (fun _ => F) (Set.Ici 0) →
-    dist (x 0) e < δ → Tendsto x atTop (𝓝 e)
+  HasLocalForwardExistenceAtEquilibrium F e ∧
+    ∃ δ > 0, ∀ x : ℝ → V, IsIntegralCurveOn x (fun _ => F) (Set.Ici 0) →
+      dist (x 0) e < δ → Tendsto x atTop (𝓝 e)
 
 /-- Local asymptotic stability: Lyapunov stable and locally attractive. -/
 def IsLocallyAsymptoticallyStable {V : Type*} [NormedAddCommGroup V]
@@ -1091,7 +1102,7 @@ private theorem unstable_of_positive_direction {f : (Fin 6 → ℝ) → Fin 6 �
       ‖f z - J *ᵥ (z - e)‖ ≤ d * ‖z - e‖ := by
     simpa [he, Matrix.toLin'_apply] using hrem hz
   intro hstable
-  obtain ⟨δ, hδ, htrap⟩ := hstable ε hε
+  obtain ⟨δ, hδ, htrap⟩ := hstable.2 ε hε
   have hs : Tendsto (fun s : ℝ => e + s • w) (𝓝[>] (0 : ℝ)) (𝓝 e) := by
     have h : Continuous (fun s : ℝ => e + s • w) := by fun_prop
     simpa using (h.continuousAt (x := (0 : ℝ))).tendsto.mono_left nhdsWithin_le_nhds
@@ -1431,16 +1442,21 @@ private theorem stable_of_hurwitz {P : Params} (hP : ParamHyps P) {b : ℝ}
     exact (div_pos hP.hΛ hP.hμ).ne'
   have hdiff : HasFDerivAt (fun x => field P x b) (LinearMap.toContinuousLinearMap
       (Matrix.toLin' (jacobian P (dfe P) b))) (dfe P) := hasFDerivAt_field hN (by simp [dfe])
-  obtain ⟨r, C, a, hr, hC, ha, hdec⟩ :=
-    MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt
-      (field_dfe hP b) hdiff hJ
+  obtain ⟨r, C, a, hr, hC, ha, hsol⟩ :=
+    MathlibExt.Analysis.ODE.LinearizedStability.exists_solution_and_decay_of_contDiffAt
+      (field_dfe hP b) hdiff hJ (contDiffAt_field P b hN (by simp [dfe]))
+  have hex : HasLocalForwardExistenceAtEquilibrium (fun x => field P x b) (dfe P) := by
+    refine ⟨field_dfe hP b, r, hr, fun y hy => ?_⟩
+    obtain ⟨x, hx, hdx⟩ := (hsol y (by rwa [← dist_eq_norm])).1
+    exact ⟨x, hx, fun t ht => (hdx t ht).hasDerivWithinAt⟩
   have decay (x : ℝ → Fin 6 → ℝ) (hx : IsIntegralCurveOn x (fun _ y => field P y b) (Set.Ici 0))
       (hx0 : dist (x 0) (dfe P) < r) (t : ℝ) (ht : 0 ≤ t) :
       dist (x t) (dfe P) ≤ C * Real.exp (-(a * t)) * dist (x 0) (dfe P) := by
     obtain ⟨y, hy, hyd⟩ := solution_with_derivative hx
-    have hdec' := hdec y hyd (by rwa [hy (Set.mem_Ici.mpr le_rfl), ← dist_eq_norm]) t ht
-    rwa [hy ht, hy (Set.mem_Ici.mpr le_rfl), ← dist_eq_norm, ← dist_eq_norm] at hdec'
-  constructor
+    have hdec' := (hsol (x 0) (by rwa [← dist_eq_norm])).2 y hyd
+      (hy (Set.mem_Ici.mpr le_rfl)) t ht
+    rwa [hy ht, ← dist_eq_norm, ← dist_eq_norm] at hdec'
+  refine ⟨⟨hex, ?_⟩, ⟨hex, ?_⟩⟩
   · intro ε hε
     refine ⟨min r (ε / C), lt_min hr (div_pos hε hC), fun x hx hx0 t ht => ?_⟩
     calc
