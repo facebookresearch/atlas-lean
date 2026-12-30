@@ -70,436 +70,81 @@ theorem qary_johnson_bound (S : Finset (Fin n → α)) (y : Fin n → α) {d e :
     (S.card : ℤ) * (((Fintype.card α : ℤ) - 1) * ((n : ℤ) - e) ^ 2 + (e : ℤ) ^ 2 -
       ((Fintype.card α : ℤ) - 1) * n * ((n : ℤ) - d)) ≤
       ((Fintype.card α : ℤ) - 1) * n * d := by
-  -- Agreement count: `card_filter_eq` cast to `ℤ`.
-  have hce : ∀ c₁ c₂ : Fin n → α,
-      ((Finset.univ.filter (fun j => c₁ j = c₂ j)).card : ℤ) =
-        (n : ℤ) - (hammingDist c₁ c₂ : ℤ) := by
-    intro c₁ c₂
-    have hle : hammingDist c₁ c₂ ≤ n := by
-      have h := hammingDist_le_card_fintype (x := c₁) (y := c₂)
-      rwa [Fintype.card_fin] at h
-    rw [card_filter_eq, Nat.cast_sub hle]
-  have hq1N : 1 ≤ Fintype.card α := by omega
-  have hnn : (0 : ℤ) ≤ (n : ℤ) := Nat.cast_nonneg _
-  have hq1nn : (0 : ℤ) ≤ (Fintype.card α : ℤ) - 1 := by
-    have h1 : (1 : ℤ) ≤ Fintype.card α := by
-      exact_mod_cast (by omega : 1 ≤ Fintype.card α)
+  have hq1 : (0 : ℤ) ≤ (Fintype.card α : ℤ) - 1 := by
+    have : (2 : ℤ) ≤ Fintype.card α := mod_cast hq
     linarith
-  have hcast_qm1 : (((Fintype.card α - 1) * n : ℕ) : ℤ) =
-      ((Fintype.card α : ℤ) - 1) * n := by
-    push_cast
-    rw [Nat.cast_sub hq1N, Nat.cast_one]
   have hqeZ : (Fintype.card α : ℤ) * e ≤ ((Fintype.card α : ℤ) - 1) * n := by
-    rw [← hcast_qm1]
+    rw [← Nat.cast_one, ← Nat.cast_sub (by omega)]
     exact_mod_cast hqe
-  have hqT0 : (n : ℤ) * S.card ≤
-      (Fintype.card α : ℤ) * ((S.card : ℤ) * ((n : ℤ) - e)) := by
-    have hMnn : (0 : ℤ) ≤ (S.card : ℤ) := Nat.cast_nonneg _
-    have hprod : (0 : ℤ) ≤ (S.card : ℤ) *
-        ((((Fintype.card α : ℤ) - 1) * n) - (Fintype.card α : ℤ) * e) :=
-      mul_nonneg hMnn (by linarith [hqeZ])
-    linarith [hprod]
-  -- Per-coordinate sum over the alphabet.
-  have hsum_alpha : ∀ j : Fin n,
-      (∑ a ∈ (Finset.univ : Finset α),
-        ((S.filter (fun c => c j = a)).card : ℤ)) = (S.card : ℤ) := by
-    intro j
-    have h := Finset.card_eq_sum_card_fiberwise (s := S)
-      (t := (Finset.univ : Finset α)) (f := fun c => c j)
-      (fun x _ => Finset.mem_univ (x j))
-    have hnat : (∑ b ∈ (Finset.univ : Finset α),
-        (S.filter (fun c => c j = b)).card) = S.card := h.symm
-    exact_mod_cast hnat
-  -- Agreement sum: agreements with a word `z`, counted per coordinate, add up over codewords.
-  have hsumagree : ∀ z : Fin n → α,
-      (∑ j ∈ (Finset.univ : Finset (Fin n)), ∑ c ∈ S,
-        (if z j = c j then (1 : ℤ) else 0)) =
-        ∑ c ∈ S, ((n : ℤ) - (hammingDist z c : ℤ)) := by
-    intro z
-    rw [Finset.sum_comm (s := (Finset.univ : Finset (Fin n)))]
-    refine Finset.sum_congr rfl fun c _ => ?_
-    rw [← Finset.natCast_card_filter]
-    exact hce z c
-  have hagree : (∑ j ∈ (Finset.univ : Finset (Fin n)),
-        ((S.filter (fun c => c j = y j)).card : ℤ)) =
-      ∑ c ∈ S, ((n : ℤ) - (hammingDist y c : ℤ)) := by
-    simp_rw [Finset.natCast_card_filter, eq_comm (b := y _)]
-    exact hsumagree y
-  -- Pair-count identity, via per-entry expansion.
-  have hstep : ∀ j : Fin n, ∀ a : α,
-      (((S.filter (fun c => c j = a)).card : ℤ)) ^ 2 =
-        ∑ c₁ ∈ S, ∑ c₂ ∈ S,
-          ((if c₁ j = a then (1 : ℤ) else 0) *
-            (if c₂ j = a then (1 : ℤ) else 0)) := by
-    intro j a
-    rw [pow_two, Finset.natCast_card_filter, Finset.sum_mul_sum]
-  have heval : ∀ (j : Fin n) (c₁ c₂ : Fin n → α),
-      (∑ a ∈ (Finset.univ : Finset α),
-        ((if c₁ j = a then (1 : ℤ) else 0) *
-          (if c₂ j = a then (1 : ℤ) else 0))) =
-        (if c₁ j = c₂ j then (1 : ℤ) else 0) := by
-    intro j c₁ c₂
-    by_cases h : c₁ j = c₂ j
-    · rw [ite_eq_left h, ← h]
-      have hterm : ∀ a : α,
-          ((if c₁ j = a then (1 : ℤ) else 0) *
-            (if c₁ j = a then (1 : ℤ) else 0)) =
-            (if c₁ j = a then (1 : ℤ) else 0) := by
-        intro a
-        by_cases ha : c₁ j = a <;> simp [ha]
-      simp_rw [hterm]
-      rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ (c₁ j))]
-    · rw [ite_eq_right h]
-      have h0 : ∀ a ∈ (Finset.univ : Finset α),
-          ((if c₁ j = a then (1 : ℤ) else 0) *
-            (if c₂ j = a then (1 : ℤ) else 0)) = 0 := by
-        intro a _
-        by_cases ha : c₁ j = a
-        · rw [ite_eq_left ha, ite_eq_right (fun h2 => h (ha.trans h2.symm)), mul_zero]
-        · rw [ite_eq_right ha, zero_mul]
-      calc (∑ a ∈ (Finset.univ : Finset α),
-              ((if c₁ j = a then (1 : ℤ) else 0) *
-                (if c₂ j = a then (1 : ℤ) else 0)))
-            = ∑ _a ∈ (Finset.univ : Finset α), (0 : ℤ) :=
-              Finset.sum_congr rfl h0
-        _ = 0 := Finset.sum_const_zero
-  have hpair : (∑ j ∈ (Finset.univ : Finset (Fin n)),
-        ∑ a ∈ (Finset.univ : Finset α),
-          (((S.filter (fun c => c j = a)).card : ℤ)) ^ 2) =
-      ∑ c₁ ∈ S, ∑ c₂ ∈ S, ((n : ℤ) - (hammingDist c₁ c₂ : ℤ)) := by
-    simp_rw [hstep]
-    simp_rw [Finset.sum_comm (s := (Finset.univ : Finset α))]
-    simp_rw [heval]
-    rw [Finset.sum_comm (s := (Finset.univ : Finset (Fin n)))]
-    exact Finset.sum_congr rfl fun c₁ _ => hsumagree c₁
+  -- `A j a` counts the codewords with symbol `a` at coordinate `j`; `T` counts the agreements
+  -- with the center `y`.
+  let A (j : Fin n) (a : α) : ℤ := (S.filter fun c => c j = a).card
+  let T : ℤ := ∑ j, A j (y j)
+  -- Agreements with a word `z`, counted per coordinate, add up over codewords.
+  have hagree (z : Fin n → α) : ∑ j, A j (z j) = ∑ c ∈ S, ((n : ℤ) - hammingDist z c) := by
+    simp_rw [A, natCast_card_filter]
+    rw [sum_comm]
+    refine sum_congr rfl fun c _ => ?_
+    rw [← natCast_card_filter, card_filter_eq, hammingDist_comm,
+      Nat.cast_sub (by simpa using hammingDist_le_card_fintype (x := z) (y := c))]
+  -- Pair-count identity.
+  have hpair : ∑ j, ∑ a, A j a ^ 2 = ∑ c₁ ∈ S, ∑ c₂ ∈ S, ((n : ℤ) - hammingDist c₁ c₂) := by
+    simp_rw [← hagree]
+    refine .trans (sum_congr rfl fun j _ => ?_) sum_comm
+    rw [← sum_fiberwise' S (fun c => c j) (A j)]
+    simp [A, pow_two]
   -- Total agreements are at least `M * (n - e)`.
-  have hTge : (S.card : ℤ) * ((n : ℤ) - e) ≤
-      ∑ j ∈ (Finset.univ : Finset (Fin n)),
-        ((S.filter (fun c => c j = y j)).card : ℤ) := by
-    rw [hagree]
-    have h1 : (∑ c ∈ S, ((n : ℤ) - e)) ≤
-        ∑ c ∈ S, ((n : ℤ) - (hammingDist y c : ℤ)) := by
-      apply Finset.sum_le_sum
-      intro c hc
-      have hce := hball c hc
-      have hle : (hammingDist y c : ℤ) ≤ (e : ℤ) := by exact_mod_cast hce
-      linarith
-    have h2 : (∑ c ∈ S, ((n : ℤ) - e)) = (S.card : ℤ) * ((n : ℤ) - e) := by
-      rw [Finset.sum_const, nsmul_eq_mul]
-    rw [← h2]
-    exact h1
-  have hcard_erase : ∀ j : Fin n,
-      ((Finset.univ : Finset α).erase (y j)).card = Fintype.card α - 1 := by
-    intro j
-    rw [Finset.card_erase_of_mem (Finset.mem_univ (y j)), Finset.card_univ]
+  have hT : (S.card : ℤ) * ((n : ℤ) - e) ≤ T := by
+    rw [← nsmul_eq_mul, show T = _ from hagree y]
+    refine card_nsmul_le_sum _ _ _ fun c hc => ?_
+    have := hball c hc
+    omega
   -- Per-coordinate Cauchy-Schwarz over the off-center symbols.
-  have hCSj : ∀ j : Fin n,
-      ((Fintype.card α : ℤ) - 1) *
-          (((S.filter (fun c => c j = y j)).card : ℤ)) ^ 2 +
-        ((S.card : ℤ) - ((S.filter (fun c => c j = y j)).card : ℤ)) ^ 2 ≤
-        ((Fintype.card α : ℤ) - 1) *
-          (∑ a ∈ (Finset.univ : Finset α),
-            (((S.filter (fun c => c j = a)).card : ℤ)) ^ 2) := by
-    intro j
-    have hCS := sq_sum_le_card_mul_sum_sq
-      (s := (Finset.univ : Finset α).erase (y j))
-      (f := fun a => (((S.filter (fun c => c j = a)).card : ℕ) : ℤ))
-    rw [hcard_erase j, Nat.cast_sub hq1N, Nat.cast_one] at hCS
-    have hsplit : (((S.filter (fun c => c j = y j)).card : ℤ)) +
-          (∑ a ∈ (Finset.univ : Finset α).erase (y j),
-            ((S.filter (fun c => c j = a)).card : ℤ)) =
-          ∑ a ∈ (Finset.univ : Finset α),
-            ((S.filter (fun c => c j = a)).card : ℤ) :=
-      Finset.add_sum_erase (Finset.univ : Finset α)
-        (fun a => ((S.filter (fun c => c j = a)).card : ℤ))
-        (Finset.mem_univ (y j))
-    have htot := hsum_alpha j
-    have hE : (∑ a ∈ (Finset.univ : Finset α).erase (y j),
-          ((S.filter (fun c => c j = a)).card : ℤ)) =
-        (S.card : ℤ) - ((S.filter (fun c => c j = y j)).card : ℤ) := by
-      linarith [hsplit, htot]
-    have hCS' : ((∑ a ∈ (Finset.univ : Finset α).erase (y j),
-            ((S.filter (fun c => c j = a)).card : ℤ))) ^ 2 ≤
-          ((Fintype.card α : ℤ) - 1) *
-            (∑ a ∈ (Finset.univ : Finset α).erase (y j),
-              (((S.filter (fun c => c j = a)).card : ℤ)) ^ 2) := hCS
-    rw [hE] at hCS'
-    have hsplit2 : (∑ a ∈ (Finset.univ : Finset α),
-            (((S.filter (fun c => c j = a)).card : ℤ)) ^ 2) =
-          ((((S.filter (fun c => c j = y j)).card : ℕ) : ℤ)) ^ 2 +
-            (∑ a ∈ (Finset.univ : Finset α).erase (y j),
-              (((S.filter (fun c => c j = a)).card : ℤ)) ^ 2) :=
-      (Finset.add_sum_erase (Finset.univ : Finset α)
-        (fun a => (((S.filter (fun c => c j = a)).card : ℤ)) ^ 2)
-        (Finset.mem_univ (y j))).symm
-    rw [hsplit2]
-    linarith [hCS']
+  have hCSj (j : Fin n) : ((Fintype.card α : ℤ) - 1) * A j (y j) ^ 2 +
+      ((S.card : ℤ) - A j (y j)) ^ 2 ≤ ((Fintype.card α : ℤ) - 1) * ∑ a, A j a ^ 2 := by
+    have htot : ∑ a, A j a = S.card := by
+      simpa [A] using sum_fiberwise' S (fun c => c j) fun _ => (1 : ℤ)
+    have h := sq_sum_le_card_mul_sum_sq (s := univ.erase (y j)) (f := A j)
+    rw [card_erase_of_mem (mem_univ _), card_univ, Nat.cast_sub (by omega), Nat.cast_one,
+      sum_erase_eq_sub (mem_univ _), sum_erase_eq_sub (mem_univ _), htot] at h
+    linarith
   -- Cauchy-Schwarz over coordinates, twice.
-  have hCSn1 : ((∑ j ∈ (Finset.univ : Finset (Fin n)),
-          ((S.filter (fun c => c j = y j)).card : ℤ))) ^ 2 ≤
-        (n : ℤ) * (∑ j ∈ (Finset.univ : Finset (Fin n)),
-          (((S.filter (fun c => c j = y j)).card : ℤ)) ^ 2) := by
-    have h := sq_sum_le_card_mul_sum_sq
-      (s := (Finset.univ : Finset (Fin n)))
-      (f := fun j => (((S.filter (fun c => c j = y j)).card : ℕ) : ℤ))
-    rw [Finset.card_univ, Fintype.card_fin] at h
-    exact h
-  have hCSn2 : (((n : ℤ) * S.card -
-        (∑ j ∈ (Finset.univ : Finset (Fin n)),
-          ((S.filter (fun c => c j = y j)).card : ℤ))) ^ 2) ≤
-        (n : ℤ) * (∑ j ∈ (Finset.univ : Finset (Fin n)),
-          (((S.card : ℤ) - ((S.filter (fun c => c j = y j)).card : ℤ)) ^ 2)) := by
-    have h := sq_sum_le_card_mul_sum_sq
-      (s := (Finset.univ : Finset (Fin n)))
-      (f := fun j =>
-        ((S.card : ℤ) - ((S.filter (fun c => c j = y j)).card : ℤ)))
-    rw [Finset.card_univ, Fintype.card_fin] at h
-    have hsum : (∑ j ∈ (Finset.univ : Finset (Fin n)),
-          ((S.card : ℤ) - ((S.filter (fun c => c j = y j)).card : ℤ))) =
-        (n : ℤ) * S.card -
-          (∑ j ∈ (Finset.univ : Finset (Fin n)),
-            ((S.filter (fun c => c j = y j)).card : ℤ)) := by
-      rw [Finset.sum_sub_distrib]
-      simp only [Finset.sum_const, nsmul_eq_mul, Finset.card_univ,
-        Fintype.card_fin]
-    simp only [hsum] at h
-    exact h
+  have hCS1 : T ^ 2 ≤ n * ∑ j, A j (y j) ^ 2 := by
+    simpa using sq_sum_le_card_mul_sum_sq (s := univ) (f := fun j => A j (y j))
+  have hCS2 : ((n : ℤ) * S.card - T) ^ 2 ≤ n * ∑ j, ((S.card : ℤ) - A j (y j)) ^ 2 := by
+    simpa using sq_sum_le_card_mul_sum_sq (s := univ) (f := fun j => (S.card : ℤ) - A j (y j))
   -- Monotonicity of the quadratic in the total agreements.
-  have hmono : (S.card : ℤ) ^ 2 *
-        (((Fintype.card α : ℤ) - 1) * ((n : ℤ) - e) ^ 2 + (e : ℤ) ^ 2) ≤
-        ((Fintype.card α : ℤ) - 1) *
-            (∑ j ∈ (Finset.univ : Finset (Fin n)),
-              ((S.filter (fun c => c j = y j)).card : ℤ)) ^ 2 +
-          (((n : ℤ) * S.card -
-            (∑ j ∈ (Finset.univ : Finset (Fin n)),
-              ((S.filter (fun c => c j = y j)).card : ℤ))) ^ 2) := by
-    have hTT0 : (S.card : ℤ) * ((n : ℤ) - e) ≤
-        ∑ j ∈ (Finset.univ : Finset (Fin n)),
-          ((S.filter (fun c => c j = y j)).card : ℤ) := hTge
-    have hqnn : (0 : ℤ) ≤ (Fintype.card α : ℤ) := Nat.cast_nonneg _
-    have ht1 : (0 : ℤ) ≤ (Fintype.card α : ℤ) *
-        ((∑ j ∈ (Finset.univ : Finset (Fin n)),
-            ((S.filter (fun c => c j = y j)).card : ℤ)) -
-          (S.card : ℤ) * ((n : ℤ) - e)) :=
-      mul_nonneg hqnn (by linarith [hTT0])
-    have ht2 : (0 : ℤ) ≤ 2 *
-        (((Fintype.card α : ℤ) * ((S.card : ℤ) * ((n : ℤ) - e))) -
-          (n : ℤ) * (S.card : ℤ)) := by
-      linarith [hqT0]
-    have hdiff : (0 : ℤ) ≤
-        (((∑ j ∈ (Finset.univ : Finset (Fin n)),
-              ((S.filter (fun c => c j = y j)).card : ℤ)) -
-            (S.card : ℤ) * ((n : ℤ) - e))) *
-          ((Fintype.card α : ℤ) *
-              ((∑ j ∈ (Finset.univ : Finset (Fin n)),
-                  ((S.filter (fun c => c j = y j)).card : ℤ)) +
-                (S.card : ℤ) * ((n : ℤ) - e)) -
-            2 * (n : ℤ) * (S.card : ℤ)) := by
-      have hA : (0 : ℤ) ≤
-          (∑ j ∈ (Finset.univ : Finset (Fin n)),
-            ((S.filter (fun c => c j = y j)).card : ℤ)) -
-            (S.card : ℤ) * ((n : ℤ) - e) := by
-        linarith [hTT0]
-      have hB : (0 : ℤ) ≤ (Fintype.card α : ℤ) *
-            ((∑ j ∈ (Finset.univ : Finset (Fin n)),
-                ((S.filter (fun c => c j = y j)).card : ℤ)) +
-              (S.card : ℤ) * ((n : ℤ) - e)) -
-            2 * (n : ℤ) * (S.card : ℤ) := by
-        linarith [ht1, ht2]
-      exact mul_nonneg hA hB
-    have hexpand :
-        (((Fintype.card α : ℤ) - 1) *
-              (∑ j ∈ (Finset.univ : Finset (Fin n)),
-                ((S.filter (fun c => c j = y j)).card : ℤ)) ^ 2 +
-            (((n : ℤ) * S.card -
-              (∑ j ∈ (Finset.univ : Finset (Fin n)),
-                ((S.filter (fun c => c j = y j)).card : ℤ))) ^ 2)) -
-          (((Fintype.card α : ℤ) - 1) * ((S.card : ℤ) * ((n : ℤ) - e)) ^ 2 +
-            (((n : ℤ) * S.card - (S.card : ℤ) * ((n : ℤ) - e)) ^ 2)) =
-          (((∑ j ∈ (Finset.univ : Finset (Fin n)),
-                ((S.filter (fun c => c j = y j)).card : ℤ)) -
-              (S.card : ℤ) * ((n : ℤ) - e))) *
-            ((Fintype.card α : ℤ) *
-                ((∑ j ∈ (Finset.univ : Finset (Fin n)),
-                    ((S.filter (fun c => c j = y j)).card : ℤ)) +
-                  (S.card : ℤ) * ((n : ℤ) - e)) -
-              2 * (n : ℤ) * (S.card : ℤ)) := by
-      ring
-    have hT0val :
-        (((Fintype.card α : ℤ) - 1) * ((S.card : ℤ) * ((n : ℤ) - e)) ^ 2 +
-          (((n : ℤ) * S.card - (S.card : ℤ) * ((n : ℤ) - e)) ^ 2)) =
-          (S.card : ℤ) ^ 2 *
-            (((Fintype.card α : ℤ) - 1) * ((n : ℤ) - e) ^ 2 + (e : ℤ) ^ 2) := by
-      ring
-    linarith [hdiff, hexpand, hT0val]
-  -- Summing the per-coordinate bound.
-  have hsumF : (∑ j ∈ (Finset.univ : Finset (Fin n)),
-          (((Fintype.card α : ℤ) - 1) *
-              (((S.filter (fun c => c j = y j)).card : ℤ)) ^ 2 +
-            ((((S.card : ℤ) - ((S.filter (fun c => c j = y j)).card : ℤ))) ^ 2))) ≤
-        ((Fintype.card α : ℤ) - 1) *
-          (∑ j ∈ (Finset.univ : Finset (Fin n)),
-            ∑ a ∈ (Finset.univ : Finset α),
-              (((S.filter (fun c => c j = a)).card : ℤ)) ^ 2) := by
-    have hle : (∑ j ∈ (Finset.univ : Finset (Fin n)),
-            (((Fintype.card α : ℤ) - 1) *
-                (((S.filter (fun c => c j = y j)).card : ℤ)) ^ 2 +
-              ((((S.card : ℤ) - ((S.filter (fun c => c j = y j)).card : ℤ))) ^ 2))) ≤
-          (∑ j ∈ (Finset.univ : Finset (Fin n)),
-            (((Fintype.card α : ℤ) - 1) *
-              (∑ a ∈ (Finset.univ : Finset α),
-                (((S.filter (fun c => c j = a)).card : ℤ)) ^ 2))) := by
-      apply Finset.sum_le_sum
-      intro j _
-      exact hCSj j
-    have hfactor : (∑ j ∈ (Finset.univ : Finset (Fin n)),
-            (((Fintype.card α : ℤ) - 1) *
-              (∑ a ∈ (Finset.univ : Finset α),
-                (((S.filter (fun c => c j = a)).card : ℤ)) ^ 2))) =
-          ((Fintype.card α : ℤ) - 1) *
-            (∑ j ∈ (Finset.univ : Finset (Fin n)),
-              ∑ a ∈ (Finset.univ : Finset α),
-                (((S.filter (fun c => c j = a)).card : ℤ)) ^ 2) := by
-      rw [Finset.mul_sum]
-    rw [← hfactor]
-    exact hle
-  have hCSn : ((Fintype.card α : ℤ) - 1) *
-          (∑ j ∈ (Finset.univ : Finset (Fin n)),
-            ((S.filter (fun c => c j = y j)).card : ℤ)) ^ 2 +
-        (((n : ℤ) * S.card -
-          (∑ j ∈ (Finset.univ : Finset (Fin n)),
-            ((S.filter (fun c => c j = y j)).card : ℤ))) ^ 2) ≤
-        (n : ℤ) * (∑ j ∈ (Finset.univ : Finset (Fin n)),
-          (((Fintype.card α : ℤ) - 1) *
-              (((S.filter (fun c => c j = y j)).card : ℤ)) ^ 2 +
-            ((((S.card : ℤ) - ((S.filter (fun c => c j = y j)).card : ℤ))) ^ 2))) := by
-    have hmul1 : ((Fintype.card α : ℤ) - 1) *
-            (∑ j ∈ (Finset.univ : Finset (Fin n)),
-              ((S.filter (fun c => c j = y j)).card : ℤ)) ^ 2 ≤
-          ((Fintype.card α : ℤ) - 1) *
-            ((n : ℤ) * (∑ j ∈ (Finset.univ : Finset (Fin n)),
-              (((S.filter (fun c => c j = y j)).card : ℤ)) ^ 2)) :=
-      mul_le_mul_of_nonneg_left hCSn1 hq1nn
-    have hexp : (n : ℤ) * (∑ j ∈ (Finset.univ : Finset (Fin n)),
-            (((Fintype.card α : ℤ) - 1) *
-                (((S.filter (fun c => c j = y j)).card : ℤ)) ^ 2 +
-              ((((S.card : ℤ) - ((S.filter (fun c => c j = y j)).card : ℤ))) ^ 2))) =
-          ((Fintype.card α : ℤ) - 1) *
-              ((n : ℤ) * (∑ j ∈ (Finset.univ : Finset (Fin n)),
-                (((S.filter (fun c => c j = y j)).card : ℤ)) ^ 2)) +
-            (n : ℤ) * (∑ j ∈ (Finset.univ : Finset (Fin n)),
-              ((((S.card : ℤ) - ((S.filter (fun c => c j = y j)).card : ℤ))) ^ 2)) := by
-      simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
-      ring
-    have h1 : ((Fintype.card α : ℤ) - 1) *
-            (∑ j ∈ (Finset.univ : Finset (Fin n)),
-              ((S.filter (fun c => c j = y j)).card : ℤ)) ^ 2 +
-          (((n : ℤ) * S.card -
-            (∑ j ∈ (Finset.univ : Finset (Fin n)),
-              ((S.filter (fun c => c j = y j)).card : ℤ))) ^ 2) ≤
-          ((Fintype.card α : ℤ) - 1) *
-              ((n : ℤ) * (∑ j ∈ (Finset.univ : Finset (Fin n)),
-                (((S.filter (fun c => c j = y j)).card : ℤ)) ^ 2)) +
-            (n : ℤ) * (∑ j ∈ (Finset.univ : Finset (Fin n)),
-              ((((S.card : ℤ) - ((S.filter (fun c => c j = y j)).card : ℤ))) ^ 2)) := by
-      linarith [hmul1, hCSn2]
-    linarith [h1, hexp]
-  -- Per-pair estimate from the distance hypothesis.
-  have hterm : ∀ c₁ ∈ S, ∀ c₂ ∈ S,
-      ((n : ℤ) - (hammingDist c₁ c₂ : ℤ)) ≤
-        ((n : ℤ) - d) + (if c₁ = c₂ then (d : ℤ) else 0) := by
-    intro c₁ hc₁ c₂ hc₂
-    by_cases h : c₁ = c₂
-    · subst h
-      rw [ite_eq_left rfl, hammingDist_self, Nat.cast_zero]
-      linarith
-    · rw [ite_eq_right h]
-      have hle : (d : ℤ) ≤ (hammingDist c₁ c₂ : ℤ) := by
-        exact_mod_cast hdist c₁ hc₁ c₂ hc₂ h
-      linarith
-  have hle2 : (∑ c₁ ∈ S, ∑ c₂ ∈ S, ((n : ℤ) - (hammingDist c₁ c₂ : ℤ))) ≤
-      (∑ c₁ ∈ S, ∑ c₂ ∈ S,
-        (((n : ℤ) - d) + (if c₁ = c₂ then (d : ℤ) else 0))) := by
-    apply Finset.sum_le_sum
-    intro c₁ hc₁
-    apply Finset.sum_le_sum
-    intro c₂ hc₂
-    exact hterm c₁ hc₁ c₂ hc₂
-  have heq2 : (∑ c₁ ∈ S, ∑ c₂ ∈ S,
-        (((n : ℤ) - d) + (if c₁ = c₂ then (d : ℤ) else 0))) =
-      (S.card : ℤ) ^ 2 * ((n : ℤ) - d) + (S.card : ℤ) * d := by
-    have hinner : ∀ c₁ ∈ S,
-        (∑ c₂ ∈ S, (((n : ℤ) - d) + (if c₁ = c₂ then (d : ℤ) else 0))) =
-          ((S.card : ℤ) * ((n : ℤ) - d) + d) := by
-      intro c₁ hc₁
-      have hs1 : (∑ c₂ ∈ S, ((n : ℤ) - d)) = (S.card : ℤ) * ((n : ℤ) - d) := by
-        rw [Finset.sum_const, nsmul_eq_mul]
-      have hs2 : (∑ c₂ ∈ S, (if c₁ = c₂ then (d : ℤ) else 0)) = (d : ℤ) := by
-        rw [Finset.sum_ite_eq, ite_eq_left hc₁]
-      rw [Finset.sum_add_distrib]
-      simp only [hs1, hs2]
-    have houter : (∑ c₁ ∈ S, ∑ c₂ ∈ S,
-          (((n : ℤ) - d) + (if c₁ = c₂ then (d : ℤ) else 0))) =
-        (∑ c₁ ∈ S, ((S.card : ℤ) * ((n : ℤ) - d) + d)) := by
-      apply Finset.sum_congr rfl
-      intro c₁ hc₁
-      exact hinner c₁ hc₁
-    rw [houter, Finset.sum_const, nsmul_eq_mul]
-    ring
-  have hPbound : (∑ j ∈ (Finset.univ : Finset (Fin n)),
-        ∑ a ∈ (Finset.univ : Finset α),
-          (((S.filter (fun c => c j = a)).card : ℤ)) ^ 2) ≤
-      (S.card : ℤ) ^ 2 * ((n : ℤ) - d) + (S.card : ℤ) * d := by
-    linarith [hpair, hle2, heq2]
-  have hstep1 : (S.card : ℤ) ^ 2 *
-        (((Fintype.card α : ℤ) - 1) * ((n : ℤ) - e) ^ 2 + (e : ℤ) ^ 2) ≤
-        (n : ℤ) * ((Fintype.card α : ℤ) - 1) *
-          (∑ j ∈ (Finset.univ : Finset (Fin n)),
-            ∑ a ∈ (Finset.univ : Finset α),
-              (((S.filter (fun c => c j = a)).card : ℤ)) ^ 2) := by
-    have hmul : (n : ℤ) *
-          (∑ j ∈ (Finset.univ : Finset (Fin n)),
-            (((Fintype.card α : ℤ) - 1) *
-                (((S.filter (fun c => c j = y j)).card : ℤ)) ^ 2 +
-              ((((S.card : ℤ) - ((S.filter (fun c => c j = y j)).card : ℤ))) ^ 2))) ≤
-          (n : ℤ) * (((Fintype.card α : ℤ) - 1) *
-            (∑ j ∈ (Finset.univ : Finset (Fin n)),
-              ∑ a ∈ (Finset.univ : Finset α),
-                (((S.filter (fun c => c j = a)).card : ℤ)) ^ 2)) :=
-      mul_le_mul_of_nonneg_left hsumF hnn
-    linarith [hmono, hCSn, hmul]
-  have hstep2 : (n : ℤ) * ((Fintype.card α : ℤ) - 1) *
-        (∑ j ∈ (Finset.univ : Finset (Fin n)),
-          ∑ a ∈ (Finset.univ : Finset α),
-            (((S.filter (fun c => c j = a)).card : ℤ)) ^ 2) ≤
-        (n : ℤ) * ((Fintype.card α : ℤ) - 1) *
-          ((S.card : ℤ) ^ 2 * ((n : ℤ) - d) + (S.card : ℤ) * d) := by
-    apply mul_le_mul_of_nonneg_left hPbound
-    exact mul_nonneg hnn hq1nn
-  by_cases hM : S.card = 0
+  have hmono : (S.card : ℤ) ^ 2 * (((Fintype.card α : ℤ) - 1) * ((n : ℤ) - e) ^ 2 + (e : ℤ) ^ 2) ≤
+      ((Fintype.card α : ℤ) - 1) * T ^ 2 + ((n : ℤ) * S.card - T) ^ 2 := by
+    have h1 := mul_nonneg (Nat.cast_nonneg (α := ℤ) S.card) (sub_nonneg.2 hqeZ)
+    have h2 := mul_nonneg (Nat.cast_nonneg (α := ℤ) (Fintype.card α)) (sub_nonneg.2 hT)
+    have h3 := mul_nonneg (sub_nonneg.2 hT) (add_nonneg h2 (mul_nonneg zero_le_two h1))
+    linarith
+  -- Pair count bounded through the distance hypothesis.
+  have hP : ∑ j, ∑ a, A j a ^ 2 ≤ (S.card : ℤ) ^ 2 * ((n : ℤ) - d) + S.card * d := by
+    calc _ ≤ ∑ c₁ ∈ S, ∑ c₂ ∈ S, (((n : ℤ) - d) + if c₁ = c₂ then (d : ℤ) else 0) := by
+          rw [hpair]
+          refine sum_le_sum fun c₁ hc₁ => sum_le_sum fun c₂ hc₂ => ?_
+          split_ifs with h
+          · simp [h]
+          · have := hdist c₁ hc₁ c₂ hc₂ h
+            omega
+      _ = _ := by
+          simp [sum_add_distrib]
+          ring
+  have hsum := sum_le_sum fun j (_ : j ∈ univ) => hCSj j
+  rw [sum_add_distrib, ← mul_sum, ← mul_sum] at hsum
+  have hmain : (S.card : ℤ) * (S.card *
+      (((Fintype.card α : ℤ) - 1) * ((n : ℤ) - e) ^ 2 + (e : ℤ) ^ 2)) ≤
+      S.card * (n * ((Fintype.card α : ℤ) - 1) * (S.card * ((n : ℤ) - d) + d)) := by
+    have h1 := mul_le_mul_of_nonneg_left hCS1 hq1
+    have h2 := mul_le_mul_of_nonneg_left hsum (Nat.cast_nonneg (α := ℤ) n)
+    have h3 := mul_le_mul_of_nonneg_left hP (mul_nonneg (Nat.cast_nonneg (α := ℤ) n) hq1)
+    linarith
+  obtain hM | hM := S.card.eq_zero_or_pos
   · rw [hM, Nat.cast_zero, zero_mul]
-    apply mul_nonneg
-    · apply mul_nonneg
-      · have h1 : (1 : ℤ) ≤ Fintype.card α := by
-          exact_mod_cast (by omega : 1 ≤ Fintype.card α)
-        linarith
-      · exact Nat.cast_nonneg _
-    · exact Nat.cast_nonneg _
-  · have hMposN : 0 < S.card := Nat.pos_of_ne_zero hM
-    have hMpos : (0 : ℤ) < (S.card : ℤ) := by exact_mod_cast hMposN
-    have hcancel : (S.card : ℤ) *
-          ((S.card : ℤ) *
-            (((Fintype.card α : ℤ) - 1) * ((n : ℤ) - e) ^ 2 + (e : ℤ) ^ 2)) ≤
-          (S.card : ℤ) *
-            (((n : ℤ) * ((Fintype.card α : ℤ) - 1)) *
-              ((S.card : ℤ) * ((n : ℤ) - d) + d)) := by
-      linarith [hstep1, hstep2]
-    have hdiv : (S.card : ℤ) *
-          (((Fintype.card α : ℤ) - 1) * ((n : ℤ) - e) ^ 2 + (e : ℤ) ^ 2) ≤
-          ((n : ℤ) * ((Fintype.card α : ℤ) - 1)) *
-            ((S.card : ℤ) * ((n : ℤ) - d) + d) :=
-      le_of_mul_le_mul_left hcancel hMpos
-    linarith [hdiv]
+    positivity
+  · linarith [le_of_mul_le_mul_left hmain (Nat.cast_pos.2 hM)]
 /-- **Cardinality form of the q-ary Johnson bound.** Under the hypotheses of
 `qary_johnson_bound`, together with the strict integer Johnson inequality `hJ`, conclude
 `S.card ≤ (q - 1) * n * d`, where `q` is the alphabet size. -/
@@ -578,133 +223,38 @@ theorem qary_johnson_conditions_of_lt_johnsonRadius {q n d e : ℕ} (hq : 2 ≤ 
     (he : (e : ℝ) < johnsonRadius q ((d : ℝ) / n) * n) :
     q * e < (q - 1) * n ∧
       ((q : ℤ) - 1) * n * ((n : ℤ) - d) < ((q : ℤ) - 1) * ((n : ℤ) - e) ^ 2 + (e : ℤ) ^ 2 := by
-  by_cases hn : n = 0
-  · subst hn
-    rw [Nat.cast_zero, mul_zero] at he
-    have hnn : (0 : ℝ) ≤ (e : ℝ) := Nat.cast_nonneg _
-    exfalso
-    linarith [he, hnn]
-  · have hn0 : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn
-    have hn_ne : (n : ℝ) ≠ 0 := ne_of_gt hn0
-    have hq0 : (0 : ℝ) < (q : ℝ) := by
-      exact_mod_cast (by omega : 0 < q)
-    have hqn0 : (q : ℝ) ≠ 0 := ne_of_gt hq0
-    have h2q : (2 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq
-    have hJ : johnsonRadius q ((d : ℝ) / (n : ℝ)) =
-        (1 - 1 / (q : ℝ)) *
-          (1 - Real.sqrt (max 0 (1 - (q : ℝ) * ((d : ℝ) / (n : ℝ)) / ((q : ℝ) - 1)))) := rfl
-    have hsqrt_nn : (0 : ℝ) ≤
-        Real.sqrt (max 0 (1 - (q : ℝ) * ((d : ℝ) / (n : ℝ)) / ((q : ℝ) - 1))) :=
-      Real.sqrt_nonneg _
-    have hpart1 : q * e < (q - 1) * n := by
-      have h1q : (1 : ℝ) / (q : ℝ) ≤ 1 := by
-        rw [div_le_one hq0]
-        linarith [h2q]
-      have hA : (0 : ℝ) ≤ 1 - 1 / (q : ℝ) := by linarith [h1q]
-      have hB : 1 - Real.sqrt (max 0 (1 - (q : ℝ) * ((d : ℝ) / (n : ℝ)) / ((q : ℝ) - 1))) ≤ 1 := by
-        linarith [hsqrt_nn]
-      have hN : (0 : ℝ) ≤ (n : ℝ) := le_of_lt hn0
-      have hAN : (0 : ℝ) ≤ (1 - 1 / (q : ℝ)) * (n : ℝ) := mul_nonneg hA hN
-      have hB1 : (1 - Real.sqrt (max 0 (1 - (q : ℝ) * ((d : ℝ) / (n : ℝ)) / ((q : ℝ) - 1)))) - 1 ≤ 0 := by
-        linarith [hB]
-      have hle : johnsonRadius q ((d : ℝ) / (n : ℝ)) * (n : ℝ) ≤
-          (1 - 1 / (q : ℝ)) * (n : ℝ) := by
-        rw [hJ]
-        have h := mul_nonpos_of_nonneg_of_nonpos hAN hB1
-        linarith [h]
-      have he2 : (e : ℝ) < (1 - 1 / (q : ℝ)) * (n : ℝ) :=
-        lt_of_lt_of_le he hle
-      have hmul := mul_lt_mul_of_pos_left he2 hq0
-      have hfield : (q : ℝ) * ((1 - 1 / (q : ℝ)) * (n : ℝ)) =
-          ((q : ℝ) - 1) * (n : ℝ) := by
-        field_simp
-      have hpart1R : (q : ℝ) * (e : ℝ) < ((q : ℝ) - 1) * (n : ℝ) := by
-        linarith [hmul, hfield]
-      have hcast : ((((q - 1) * n : ℕ)) : ℝ) = ((q : ℝ) - 1) * (n : ℝ) := by
-        push_cast
-        rw [Nat.cast_sub (by omega : 1 ≤ q), Nat.cast_one]
-      rw [← hcast] at hpart1R
-      exact_mod_cast hpart1R
-    have hq1_ne : (q : ℝ) - 1 ≠ 0 := by
-      have hpos : (0 : ℝ) < (q : ℝ) - 1 := by linarith [h2q]
-      exact ne_of_gt hpos
-    have hWpos : (0 : ℝ) < ((q : ℝ) - 1) * (n : ℝ) := by
-      have h1 : (0 : ℝ) < (q : ℝ) - 1 := by linarith [h2q]
-      exact mul_pos h1 hn0
-    have hq1 : (q : ℝ) * (1 - 1 / (q : ℝ)) = (q : ℝ) - 1 := by
+  obtain rfl | hn := n.eq_zero_or_pos
+  · exact absurd he (by simp)
+  have hn0 : (0 : ℝ) < n := mod_cast hn
+  have hq2 : (2 : ℝ) ≤ q := mod_cast hq
+  have hq0 : (0 : ℝ) < q := by linarith
+  have hq1 : (0 : ℝ) < (q : ℝ) - 1 := by linarith
+  have hW : 0 < ((q : ℝ) - 1) * n := mul_pos hq1 hn0
+  unfold johnsonRadius at he
+  set X : ℝ := 1 - q * ((d : ℝ) / n) / (q - 1) with hX
+  set s : ℝ := Real.sqrt (max 0 X)
+  have hWs : 0 ≤ ((q : ℝ) - 1) * n * s := mul_nonneg hW.le (Real.sqrt_nonneg _)
+  -- `he` cleared of denominators.
+  have hV : ((q : ℝ) - 1) * n * s < (q - 1) * n - q * e := by
+    have h := mul_lt_mul_of_pos_left he hq0
+    have h' : (q : ℝ) * ((1 - 1 / q) * (1 - s) * n) = (q - 1) * n - (q - 1) * n * s := by
       field_simp
-    have hfield2 : (q : ℝ) * (johnsonRadius q ((d : ℝ) / (n : ℝ)) * (n : ℝ)) =
-        ((q : ℝ) - 1) * (n : ℝ) -
-          ((q : ℝ) - 1) * (n : ℝ) *
-            Real.sqrt (max 0 (1 - (q : ℝ) * ((d : ℝ) / (n : ℝ)) / ((q : ℝ) - 1))) := by
-      rw [hJ]
-      calc (q : ℝ) * (((1 - 1 / (q : ℝ)) *
-              (1 - Real.sqrt (max 0 (1 - (q : ℝ) * ((d : ℝ) / (n : ℝ)) / ((q : ℝ) - 1))))) *
-            (n : ℝ))
-            = ((q : ℝ) * (1 - 1 / (q : ℝ))) *
-              ((1 - Real.sqrt (max 0 (1 - (q : ℝ) * ((d : ℝ) / (n : ℝ)) / ((q : ℝ) - 1)))) *
-                (n : ℝ)) := by ring
-        _ = ((q : ℝ) - 1) *
-              ((1 - Real.sqrt (max 0 (1 - (q : ℝ) * ((d : ℝ) / (n : ℝ)) / ((q : ℝ) - 1)))) *
-                (n : ℝ)) := by rw [hq1]
-        _ = ((q : ℝ) - 1) * (n : ℝ) -
-              ((q : ℝ) - 1) * (n : ℝ) *
-                Real.sqrt (max 0 (1 - (q : ℝ) * ((d : ℝ) / (n : ℝ)) / ((q : ℝ) - 1))) := by ring
-    have hWsV : ((q : ℝ) - 1) * (n : ℝ) *
-          Real.sqrt (max 0 (1 - (q : ℝ) * ((d : ℝ) / (n : ℝ)) / ((q : ℝ) - 1))) <
-        ((q : ℝ) - 1) * (n : ℝ) - (q : ℝ) * (e : ℝ) := by
-      have hmul := mul_lt_mul_of_pos_left he hq0
-      linarith [hmul, hfield2]
-    have hWsnn : (0 : ℝ) ≤ ((q : ℝ) - 1) * (n : ℝ) *
-        Real.sqrt (max 0 (1 - (q : ℝ) * ((d : ℝ) / (n : ℝ)) / ((q : ℝ) - 1))) :=
-      mul_nonneg (le_of_lt hWpos) hsqrt_nn
-    have hsqW : ((((q : ℝ) - 1) * (n : ℝ) *
-          Real.sqrt (max 0 (1 - (q : ℝ) * ((d : ℝ) / (n : ℝ)) / ((q : ℝ) - 1)))) ^ 2) <
-        ((((q : ℝ) - 1) * (n : ℝ) - (q : ℝ) * (e : ℝ))) ^ 2 := by
-      have hd1 : (0 : ℝ) <
-          (((q : ℝ) - 1) * (n : ℝ) - (q : ℝ) * (e : ℝ)) -
-            ((q : ℝ) - 1) * (n : ℝ) *
-              Real.sqrt (max 0 (1 - (q : ℝ) * ((d : ℝ) / (n : ℝ)) / ((q : ℝ) - 1))) := by
-        linarith [hWsV]
-      have hd2 : (0 : ℝ) <
-          (((q : ℝ) - 1) * (n : ℝ) - (q : ℝ) * (e : ℝ)) +
-            ((q : ℝ) - 1) * (n : ℝ) *
-              Real.sqrt (max 0 (1 - (q : ℝ) * ((d : ℝ) / (n : ℝ)) / ((q : ℝ) - 1))) := by
-        linarith [hWsV, hWsnn]
-      have hprod := mul_pos hd1 hd2
-      linarith [hprod]
-    have hsqW' : (((q : ℝ) - 1) * (n : ℝ)) ^ 2 *
-          (Real.sqrt (max 0 (1 - (q : ℝ) * ((d : ℝ) / (n : ℝ)) / ((q : ℝ) - 1)))) ^ 2 <
-        ((((q : ℝ) - 1) * (n : ℝ) - (q : ℝ) * (e : ℝ))) ^ 2 := by
-      linarith [hsqW]
-    have hXle : (1 - (q : ℝ) * ((d : ℝ) / (n : ℝ)) / ((q : ℝ) - 1)) ≤
-        (Real.sqrt (max 0 (1 - (q : ℝ) * ((d : ℝ) / (n : ℝ)) / ((q : ℝ) - 1)))) ^ 2 := by
-      rw [Real.sq_sqrt (le_max_left (0 : ℝ) _)]
+    linarith
+  constructor
+  · have h : (q : ℝ) * e < ((q : ℝ) - 1) * n := by linarith
+    rw [← Nat.cast_one, ← Nat.cast_sub (by omega)] at h
+    exact_mod_cast h
+  · have hXs : X ≤ s ^ 2 := by
+      rw [Real.sq_sqrt (le_max_left _ _)]
       exact le_max_right _ _
-    have hmulX : (1 - (q : ℝ) * ((d : ℝ) / (n : ℝ)) / ((q : ℝ) - 1)) *
-          (((q : ℝ) - 1) * (n : ℝ)) ^ 2 ≤
-        (Real.sqrt (max 0 (1 - (q : ℝ) * ((d : ℝ) / (n : ℝ)) / ((q : ℝ) - 1)))) ^ 2 *
-          (((q : ℝ) - 1) * (n : ℝ)) ^ 2 :=
-      mul_le_mul_of_nonneg_right hXle (sq_nonneg _)
-    have hXW2V : (1 - (q : ℝ) * ((d : ℝ) / (n : ℝ)) / ((q : ℝ) - 1)) *
-          (((q : ℝ) - 1) * (n : ℝ)) ^ 2 <
-        ((((q : ℝ) - 1) * (n : ℝ) - (q : ℝ) * (e : ℝ))) ^ 2 := by
-      linarith [hmulX, hsqW']
-    have hXW2 : (1 - (q : ℝ) * ((d : ℝ) / (n : ℝ)) / ((q : ℝ) - 1)) *
-          (((q : ℝ) - 1) * (n : ℝ)) ^ 2 =
-          ((((q : ℝ) - 1) * (n : ℝ)) ^ 2) -
-            (q : ℝ) * (d : ℝ) * ((q : ℝ) - 1) * (n : ℝ) := by
+    have h1 := mul_le_mul_of_nonneg_left hXs (sq_nonneg (((q : ℝ) - 1) * n))
+    have h2 : (((q : ℝ) - 1) * n) ^ 2 * X = ((q - 1) * n) ^ 2 - q * d * (q - 1) * n := by
+      rw [hX]
       field_simp
-    have hAqB : (q : ℝ) * (((q : ℝ) - 1) * (n : ℝ) * ((n : ℝ) - (d : ℝ))) <
-        (q : ℝ) * (((q : ℝ) - 1) * ((n : ℝ) - (e : ℝ)) ^ 2 + (e : ℝ) ^ 2) := by
-      linarith [hXW2V, hXW2]
-    have h2R : ((q : ℝ) - 1) * (n : ℝ) * ((n : ℝ) - (d : ℝ)) <
-        ((q : ℝ) - 1) * ((n : ℝ) - (e : ℝ)) ^ 2 + (e : ℝ) ^ 2 :=
-      (mul_lt_mul_iff_of_pos_left hq0).mp hAqB
-    have hpart2 : ((q : ℤ) - 1) * n * ((n : ℤ) - d) <
-        ((q : ℤ) - 1) * ((n : ℤ) - e) ^ 2 + (e : ℤ) ^ 2 := by
-      exact_mod_cast h2R
-    exact ⟨hpart1, hpart2⟩
+    have h3 := pow_lt_pow_left₀ hV hWs two_ne_zero
+    have h4 : (q : ℝ) * ((q - 1) * n * (n - d)) < q * ((q - 1) * (n - e) ^ 2 + e ^ 2) := by
+      linarith
+    exact_mod_cast lt_of_mul_lt_mul_left h4 hq0.le
 
 /-- **List decodability below the Johnson radius.** If `e` is strictly below
 `J_q(d / n) * n`, the code is list decodable at radius `e` with list bound `q * d * n`. -/
