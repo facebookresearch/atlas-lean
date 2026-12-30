@@ -10,12 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.NagenawaDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DirectedTwoDisjointConnectingPathsMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
 import CSLibExt.Complexity.NPComplete.ExactHittingSetSatDecPolyManyOneRedExactHittingSet
-import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.SatVerifierTM
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
@@ -47,15 +47,8 @@ private theorem mem_points {p : Point} {m n : ℕ} : p ∈ points m n ↔ p.1 < 
   cases p
   simp [points]
 
-private theorem points_nodup (m n : ℕ) : (points m n).Nodup := by
-  change ((List.range m).flatMap fun r => (List.range n).map (Prod.mk r)).Nodup
-  rw [List.nodup_flatMap]
-  refine ⟨fun r _ => List.nodup_range.map (fun _ _ h => (Prod.mk.inj h).2),
-    List.nodup_range.imp ?_⟩
-  intro a b hab x hx hy
-  obtain ⟨_, _, rfl⟩ := List.mem_map.mp hx
-  obtain ⟨_, _, he⟩ := List.mem_map.mp hy
-  exact hab (Prod.mk.inj he).1.symm
+private theorem points_nodup (m n : ℕ) : (points m n).Nodup :=
+  List.nodup_range.product List.nodup_range
 
 private def label (i : NagenawaInstance) (p : Point) : ℕ := (i.1.getD p.1 []).getD p.2 0
 
@@ -92,131 +85,17 @@ private theorem list_ncard {α : Type} {l : List α} (h : l.Nodup) :
   rw [show {x | x ∈ l} = (l.toFinset : Set α) by ext; simp,
     Set.ncard_coe_finset, List.toFinset_card_of_nodup h]
 
-/-! ### Polynomial-time list operations used by both constructions -/
+/-! ### Polynomial-time operations used by both constructions -/
 
-section
-variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
+attribute [local fun_prop] PolyRaw.le
 
-private theorem rawGet (d : β) {l : α → List β} {j : α → ℕ} (hl : PolyRaw l) (hj : PolyRaw j) :
-    PolyRaw (fun a => (l a).getD (j a) d) := by
-  have hd : PolyRaw (fun v : List β => v.headD d) := by
-    refine ⟨_, polyIte polyIsEmpty (Complexity.KeyTheorems.PHCollapse.polyConst (bitEncode d))
-      polyFirstFrame, ?_⟩
-    rintro (_ | ⟨b, t⟩)
-    · rfl
-    · rw [PolyRaw.encode_cons, firstFrame_delimit, ite_eq_right]
-      · rfl
-      · intro h
-        have := congrArg List.length (List.isEmpty_iff.mp h)
-        simp [length_delimit] at this
-  refine (((hl.pair hj).comp PolyRaw.dropTakeOne).comp hd).congr fun a => ?_
-  change (((l a).drop (j a)).take 1).headD d = _
-  by_cases h : j a < (l a).length
-  · rw [List.getD_eq_getElem _ _ h, List.drop_eq_getElem_cons h]; rfl
-  · rw [List.getD_eq_default _ _ (by omega), List.drop_eq_nil_of_le (by omega)]; rfl
-
-private theorem rawFilter {l : α → List β} {q : α → β → Bool} (hl : PolyRaw l)
-    (hq : PolyRaw (fun p : α × β => q p.1 p.2)) : PolyRaw (fun a => (l a).filter (q a)) := by
-  refine (PolyRaw.listFlatMap (f := fun a x => if q a x then [x] else []) hl
-    (hq.ite PolyRaw.snd.singleton PolyRaw.nil)).congr fun a => ?_
-  induction l a with
-  | nil => rfl
-  | cons b t ih => cases hb : q a b <;> simp [hb, ih]
-
-private theorem rawEq {x y : α → ℕ} (hx : PolyRaw x) (hy : PolyRaw y) :
-    PolyRaw (fun a => decide (x a = y a)) := (hx.pair hy).comp PolyRaw.natEq
-
-private theorem rawLt {x y : α → ℕ} (hx : PolyRaw x) (hy : PolyRaw y) :
-    PolyRaw (fun a => decide (x a < y a)) := (hx.pair hy).comp PolyRaw.natLt
-
-private theorem rawAll {l : α → List β} {q : α → β → Bool} (hl : PolyRaw l)
-    (hq : PolyRaw (fun p : α × β => q p.1 p.2)) : PolyRaw (fun a => (l a).all (q a)) :=
-  (rawEq ((rawFilter (q := q) hl hq).comp PolyRaw.length) (hl.comp PolyRaw.length)).congr
-    fun a => by rw [Bool.eq_iff_iff]; simp [List.length_filter_eq_length_iff]
-
-private theorem rawAny {l : α → List β} {q : α → β → Bool} (hl : PolyRaw l)
-    (hq : PolyRaw (fun p : α × β => q p.1 p.2)) : PolyRaw (fun a => (l a).any (q a)) :=
-  (rawLt (PolyRaw.const 0) ((rawFilter (q := q) hl hq).comp PolyRaw.length)).congr
-    fun a => by rw [Bool.eq_iff_iff]; simp [List.length_filter_pos_iff]
-
-private theorem rawFst {f : α → β × γ} (h : PolyRaw f) : PolyRaw (fun a => (f a).1) :=
-  h.comp PolyRaw.fst
-
-private theorem rawSnd {f : α → β × γ} (h : PolyRaw f) : PolyRaw (fun a => (f a).2) :=
-  h.comp PolyRaw.snd
-
-private theorem rawLength {l : α → List β} (h : PolyRaw l) : PolyRaw (fun a => (l a).length) :=
-  h.comp PolyRaw.length
-
-private theorem rawRange {l : α → List β} (h : PolyRaw l) :
-    PolyRaw (fun a => List.range (l a).length) := h.comp PolyRaw.rangeLength
-
-private theorem rawFlatten {l : α → List (List β)} (h : PolyRaw l) :
-    PolyRaw (fun a => (l a).flatten) := h.comp PolyRaw.flatten
-
-private theorem rawZip {l : α → List β} (h : PolyRaw l) :
-    PolyRaw (fun a => (l a).zipIdx) := h.comp PolyRaw.zipIdx
-
-private theorem rawIdx [BEq β] [LawfulBEq β] (he : PolyRaw (fun p : β × β => p.1 == p.2))
-    {l : α → List β} {x : α → β} (hl : PolyRaw l) (hx : PolyRaw x) :
-    PolyRaw (fun a => (l a).idxOf (x a)) := by
-  have hh := rawFilter (q := fun a (p : β × ℕ) => p.1 == x a) (rawZip hl)
-    (((rawFst PolyRaw.snd).pair (PolyRaw.fst.comp hx)).comp he)
-  have h := PolyRaw.listMap (f := fun _ (p : β × ℕ) => p.2) hh (rawSnd PolyRaw.snd)
-  refine (rawGet 0 (h.append (rawLength hl).singleton) (PolyRaw.const 0)).congr fun a => ?_
-  suffices ∀ (s : List β) (k : ℕ),
-      ((((s.zipIdx k).filter fun p => p.1 == x a).map Prod.snd) ++ [k + s.length]).getD 0 0 =
-        k + s.idxOf (x a) by simpa using this (l a) 0
-  intro s
-  induction s with
-  | nil => simp
-  | cons b t ih =>
-    intro k
-    cases hb : b == x a
-    · simpa [List.idxOf_cons, hb, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using ih (k + 1)
-    · simp [List.idxOf_cons, hb]
-
-private theorem rawNot {p : α → Bool} (h : PolyRaw p) : PolyRaw (fun a => !(p a)) :=
-  PolyRaw.boolOp (fun x _ => !x) h (PolyRaw.const true)
-
-private theorem rawLe {x y : α → ℕ} (hx : PolyRaw x) (hy : PolyRaw y) :
-    PolyRaw (fun a => decide (x a ≤ y a)) :=
-  (rawNot (rawLt hy hx)).congr fun a => by
-    rw [Bool.eq_iff_iff, Bool.not_eq_true', ← Bool.not_eq_true,
-      decide_eq_true_eq, decide_eq_true_eq, not_lt]
-
-private theorem rawPoint {p q : α → Point} (hp : PolyRaw p) (hq : PolyRaw q) :
-    PolyRaw (fun a => p a == q a) :=
-  (PolyRaw.boolOp Bool.and (rawEq (rawFst hp) (rawFst hq))
-    (rawEq (rawSnd hp) (rawSnd hq))).congr fun a => by rw [Bool.eq_iff_iff]; simp [Prod.ext_iff]
-
-private theorem rawPointIdx {l : α → List Point} {x : α → Point} (hl : PolyRaw l) (hx : PolyRaw x) :
-    PolyRaw (fun a => (l a).idxOf (x a)) := rawIdx (rawPoint PolyRaw.fst PolyRaw.snd) hl hx
-
-private theorem rawNatIdx {l : α → List ℕ} {x : α → ℕ} (hl : PolyRaw l) (hx : PolyRaw x) :
-    PolyRaw (fun a => (l a).idxOf (x a)) :=
-  rawIdx (PolyRaw.natEq.congr fun p => (beq_eq_decide p.1 p.2).symm) hl hx
-
-private theorem rawPoints {m n : α → ℕ} (hm : PolyRaw (fun a => List.range (m a)))
-    (hn : PolyRaw (fun a => List.range (n a))) : PolyRaw (fun a => points (m a) (n a)) :=
-  PolyRaw.listFlatMap (f := fun a r => (List.range (n a)).map (Prod.mk r)) hm
-    (PolyRaw.listMap (f := fun (p : α × ℕ) c => (p.2, c)) (PolyRaw.fst.comp hn)
-      ((rawSnd PolyRaw.fst).pair PolyRaw.snd))
-
-end
-
--- Decompose list programs into the closure lemmas for maps on canonical encodings.
-local macro "raw" : tactic => `(tactic|
-  with_reducible repeat' first
-    | exact PolyRaw.id
-    | exact PolyRaw.const _
-    | apply rawFst | apply rawSnd | apply rawLength | apply rawGet | apply rawRange
-    | apply rawZip | apply rawFlatten | apply rawPoints | apply rawPointIdx | apply rawNatIdx
-    | apply rawLt | apply rawEq | apply rawLe | apply rawPoint
-    | apply PolyRaw.boolOp Bool.and | apply PolyRaw.boolOp Bool.or | apply rawNot
-    | apply rawAny | apply rawAll | apply rawFilter | apply PolyRaw.listMap
-    | apply PolyRaw.natAdd | apply PolyRaw.natSub | apply PolyRaw.natMul | apply PolyRaw.natDiv
-    | apply PolyRaw.pair)
+-- The product of two raw polynomial-time maps to lists is raw polynomial-time.
+@[local fun_prop]
+private theorem rawProduct {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
+    [BitstringEncoding γ] {l : α → List β} {m : α → List γ} (hl : PolyRaw l) (hm : PolyRaw m) :
+    PolyRaw fun a => l a ×ˢ m a :=
+  PolyRaw.congr (f := fun a => (l a).flatMap fun x => (m a).map fun y => (x, y)) (by fun_prop)
+    fun _ => rfl
 
 /-! ### Connectivity certificates -/
 
@@ -263,12 +142,6 @@ private theorem rankTest_iff {i : NagenawaInstance} {k : ℕ} {ds : List ℕ} :
     rankTest i k ds = true ↔ descent (points (rows i) (cols i)) (label i) k
       (fun p => ds.getD ((points (rows i) (cols i)).idxOf p) 0) := by
   simp [rankTest, descent, imp_iff_not_or]
-
-private theorem rawRank : PolyRaw (fun p : NagenawaInstance × ℕ × List ℕ =>
-    rankTest p.1 p.2.1 p.2.2) := by
-  simp only [rankTest, rows, cols, label, step, List.headD_eq_getD]
-  raw
-  all_goals apply rawEq <;> raw
 
 private theorem rank_exists {i : NagenawaInstance} {k : ℕ}
     (h : ((grid (rows i) (cols i)).induce {p | region i p = k}).Connected) :
@@ -472,7 +345,7 @@ private theorem check_complete (x : List Bool) (i : NagenawaInstance) (hx : bitD
   have harea := Nat.mul_le_mul h₁ h₂
   have small (a : ℕ) (ha : a < x.length) : a.size ≤ x.length :=
     Nat.size_le.mpr (ha.trans Nat.lt_two_pow_self)
-  have hS := MinimumEquivalentDigraph.length_encode_list_le S (7 * x.length + 3) (by
+  have hS := PolyRaw.length_encode_list_le S (7 * x.length + 3) (by
     intro L hL
     obtain ⟨a, b, c, e⟩ := hs.1 L hL
     have t₁ := small _ (a.trans (b.trans_le h₁))
@@ -482,7 +355,7 @@ private theorem check_complete (x : List Bool) (i : NagenawaInstance) (hx : bitD
     simp only [PolyRaw.encode_prod, List.length_append, length_delimit,
       BinaryNatEncoding.length_bitEncode]
     omega)
-  have hD := MinimumEquivalentDigraph.length_encode_list_le D
+  have hD := PolyRaw.length_encode_list_le D
     (x.length * x.length * (2 * (x.length * x.length) + 1)) (by
       intro ds hds
       obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hds
@@ -495,62 +368,25 @@ private theorem check_complete (x : List Bool) (i : NagenawaInstance) (hx : bitD
   simp [budget]
   omega
 
-private theorem rawFit : PolyRaw (fun p : NagenawaInstance × List Loop => fit p.1 p.2) := by
-  simp only [fit, rows, cols, separate, corner, horizontal, vertical, List.headD_eq_getD]
-  raw
-
-private theorem rawTally : PolyRaw (fun p : NagenawaInstance × List Loop × ℕ =>
-    tally p.1 p.2.1 p.2.2) := by
-  simp only [tally, rows, cols, label, hit, List.headD_eq_getD]
-  raw
-  apply rawEq <;> raw
-
 private theorem rawCheck : PolyRaw (fun p : NagenawaInstance × Cert => check p.1 p.2) := by
-  have hr : PolyRaw (fun a : (NagenawaInstance × Cert) × ℕ =>
-      (a.1.1, a.2, a.1.2.2.getD a.2 [])) := by raw
-  have ht : PolyRaw (fun a : (NagenawaInstance × Cert) × ℕ =>
-      (a.1.1, a.1.2.1, a.2)) := by raw
-  have hf : PolyRaw (fun a : NagenawaInstance × Cert => (a.1, a.2.1)) := by raw
-  simp only [check, rows, cols, List.headD_eq_getD]
-  raw
-  all_goals first
-    | exact hf.comp rawFit
-    | exact hr.comp rawRank
-    | exact ht.comp rawTally
-    | unfold valid; simp only [rows, cols, List.headD_eq_getD]; raw
+  unfold check rankTest fit tally valid separate corner horizontal vertical hit step label points
+  simp only [rows, cols, beq_eq_decide]
+  fun_prop
 
 private theorem membership : nagenawaDec ∈ NP := by
   classical
-  have di : PolyDecodable NagenawaInstance :=
-    polyDecodable_prod (polyDecodable_list (polyDecodable_list polyDecodable_nat))
-      (polyDecodable_list (polyDecodable_prod polyDecodable_bool polyDecodable_nat))
-  have dc : PolyDecodable Cert :=
-    polyDecodable_prod (polyDecodable_list (polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod polyDecodable_nat
-        (polyDecodable_prod polyDecodable_nat polyDecodable_nat))))
-      (polyDecodable_list (polyDecodable_list polyDecodable_nat))
-  have ci : PolyCanonical NagenawaInstance :=
-    polyCanonical_prod (polyCanonical_list (polyCanonical_list polyCanonical_nat))
-      (polyCanonical_list (polyCanonical_prod polyCanonical_bool polyCanonical_nat))
-  have cc : PolyCanonical Cert :=
-    polyCanonical_prod (polyCanonical_list (polyCanonical_prod polyCanonical_nat
-      (polyCanonical_prod polyCanonical_nat
-        (polyCanonical_prod polyCanonical_nat polyCanonical_nat))))
-      (polyCanonical_list (polyCanonical_list polyCanonical_nat))
-  let readI := fun x => (bitDecode (α := NagenawaInstance) x).elim ([], []) id
-  let readC := fun x => (bitDecode (α := Cert) x).elim ([], []) id
-  have hi : IsPolyTime readI := PolyRaw.decodeElim ci di PolyRaw.id _
-  have hc : IsPolyTime readC := PolyRaw.decodeElim cc dc PolyRaw.id _
-  refine DirectedTwoDisjointConnectingPaths.mem_NP_of_check
-    (P := fun i => WellFormed i ∧ NagenawaFeasible i) (check := check)
-    (R := fun x w => check (readI x) (readC w)) (fun x => ?_) ?_ di dc ?_ budget
-    check_sound check_complete
+  refine mem_NP_of_polyRaw (α := NagenawaInstance) (β := Cert) ?_ ?_ ?_ ?_
+    (P := fun i => WellFormed i ∧ NagenawaFeasible i) (fun x => ?_) rawCheck check_sound budget
+    fun i h => check_complete _ i (bitDecode_bitEncode i) h
+  -- Instances and certificates are canonicalizable and decodable in polynomial time.
+  iterate 2
+    · repeat first
+        | exact polyCanonical_nat | exact polyCanonical_bool
+        | apply polyCanonical_prod | apply polyCanonical_list
+    · repeat first
+        | exact polyDecodable_nat | exact polyDecodable_bool
+        | apply polyDecodable_prod | apply polyDecodable_list
   · cases hx : bitDecode (α := NagenawaInstance) x <;> simp [nagenawaDec, hx]
-  · intro x w i c hx hw
-    simp [readI, readC, hx, hw]
-  · intro X W hX hW
-    exact (((PolyRaw.of_bits (hX.comp hi)).pair (PolyRaw.of_bits (hW.comp hc))).comp
-      rawCheck).isPolyTime
 
 /-! ### Reduction from exact hitting set
 
@@ -1097,79 +933,45 @@ private theorem realize {i : ExactHittingSet.ExactHittingSetInstance}
 
 /-! ### Computing the board in polynomial time -/
 
-private theorem rawTest {α : Type} [BitstringEncoding α] {f : α → Family} {r : α → ℕ}
-    (hf : PolyRaw f) (hr : PolyRaw r) : PolyRaw (fun a => testRow (f a) (r a)) := by
-  have h : PolyRaw (fun p : Family × ℕ => testRow p.1 p.2) := by
-    unfold testRow lastRow
-    raw
-  exact (hf.pair hr).comp h
+variable {α : Type} [BitstringEncoding α] {F : α → Family} {p : α → Point}
 
-private theorem rawTooth : PolyRaw (fun p : Family × Point => tooth p.1 (p.2.1 + 1) p.2.2) := by
-  unfold tooth
-  apply rawAny
-  · unfold extra
-    apply PolyRaw.ite <;> raw
-  · apply rawEq
-    · unfold track gap size
-      raw
-    · raw
+@[local fun_prop]
+private theorem rawRoot (hF : PolyRaw F) (hp : PolyRaw p) : PolyRaw fun a => root (F a) (p a) := by
+  unfold root tooth extra track gap size testRow lastRow
+  fun_prop
 
-private theorem rawRoot : PolyRaw (fun p : Family × Point => root p.1 p.2) := by
-  unfold root
-  apply PolyRaw.ite
-  · apply rawTest <;> raw
-  · exact (rawFst PolyRaw.snd).pair (PolyRaw.const _)
-  · apply PolyRaw.ite
-    · exact PolyRaw.boolOp Bool.and (rawTest PolyRaw.fst ((rawFst PolyRaw.snd).comp
-        PolyRaw.succ)) rawTooth
-    · exact ((rawFst PolyRaw.snd).comp PolyRaw.succ).pair (PolyRaw.const _)
-    · exact PolyRaw.snd
+@[local fun_prop]
+private theorem rawNumber (hF : PolyRaw F) (hp : PolyRaw p) :
+    PolyRaw fun a => number (F a) (p a) := by
+  unfold number target onTrack testRow gap size lastRow
+  fun_prop
 
-private theorem rawNumber : PolyRaw (fun p : Family × Point => number p.1 p.2) := by
-  unfold number
-  apply PolyRaw.ite
-  · apply rawTest <;> raw
-  · apply PolyRaw.pair
-    · exact PolyRaw.const true
-    · unfold target size
-      apply PolyRaw.natAdd
-      · raw
-      · apply PolyRaw.ite <;> raw
-  · apply PolyRaw.pair
-    · unfold lastRow onTrack gap size
-      raw
-    · exact PolyRaw.const 0
-
-private theorem rawHeight : PolyRaw (fun F : Family => List.range (lastRow F + 1)) := by
-  refine PolyRaw.range (by unfold lastRow; raw) (2 * Polynomial.X + 5) fun F => ?_
+@[local fun_prop]
+private theorem rawHeight (hF : PolyRaw F) : PolyRaw fun a => List.range (lastRow (F a) + 1) := by
+  refine hF.comp (g := fun F => List.range (lastRow F + 1))
+    (PolyRaw.range (by unfold lastRow; fun_prop) (2 * Polynomial.X + 5) fun F => ?_)
   have := PolyRaw.length_le_encode_list F
   simp [lastRow]
   omega
 
-private theorem rawWidth : PolyRaw (fun F : Family => List.range (width F)) := by
+@[local fun_prop]
+private theorem rawWidth (hF : PolyRaw F) : PolyRaw fun a => List.range (width (F a)) := by
   have hw : PolyRaw (fun l : List ℕ => List.range (3 * l.length * (2 * l.length + 2) + 1)) := by
-    refine PolyRaw.range (by raw) (3 * Polynomial.X * (2 * Polynomial.X + 2) + 1) fun l => ?_
+    refine PolyRaw.range (by fun_prop) (3 * Polynomial.X * (2 * Polynomial.X + 2) + 1) fun l => ?_
     have h := PolyRaw.length_le_encode_list l
     simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_one,
       Polynomial.eval_ofNat]
     exact Nat.add_le_add_right (Nat.mul_le_mul (Nat.mul_le_mul_left _ h) (by omega)) _
-  exact PolyRaw.flatten.comp hw
+  exact (PolyRaw.flatten_comp hF).comp hw
 
-private theorem rawRoots : PolyRaw roots := by
-  have hc : PolyRaw cells := rawPoints (m := fun F => lastRow F + 1) (n := width)
-    rawHeight rawWidth
-  exact rawFilter (q := fun F p => root F p == p) hc (rawPoint rawRoot PolyRaw.snd)
+@[local fun_prop]
+private theorem rawRoots (hF : PolyRaw F) : PolyRaw fun a => roots (F a) := by
+  simp only [roots, cells, points, beq_eq_decide]
+  fun_prop
 
 private theorem rawBoard : PolyRaw board := by
-  have row : PolyRaw (fun p : Family × ℕ => (List.range (width p.1)).map fun c =>
-      (roots p.1).idxOf (root p.1 (p.2, c))) := by
-    have h : PolyRaw (fun p : (Family × ℕ) × ℕ => (p.1.1, p.1.2, p.2)) := by raw
-    exact PolyRaw.listMap (f := fun (p : Family × ℕ) c => (roots p.1).idxOf (root p.1 (p.2, c)))
-      (PolyRaw.fst.comp rawWidth)
-      (rawPointIdx ((rawFst PolyRaw.fst).comp rawRoots) (h.comp rawRoot))
-  exact PolyRaw.pair (PolyRaw.listMap (f := fun F r => (List.range (width F)).map fun c =>
-    (roots F).idxOf (root F (r, c))) rawHeight row)
-    (PolyRaw.listMap (f := number) rawRoots rawNumber)
+  unfold board
+  fun_prop
 
 private def inputOK (i : ExactHittingSet.ExactHittingSetInstance) : Bool :=
   i.2.all fun s => s.all fun x =>
@@ -1183,7 +985,7 @@ private theorem inputOK_iff (i : ExactHittingSet.ExactHittingSetInstance) :
 
 private theorem rawInputOK : PolyRaw inputOK := by
   unfold inputOK
-  raw
+  fun_prop
 
 private def translate (i : ExactHittingSet.ExactHittingSetInstance) : NagenawaInstance :=
   if inputOK i then board i.2 else ([], [])
