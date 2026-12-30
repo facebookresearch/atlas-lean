@@ -561,8 +561,6 @@ private def binomialAverage (s : ℝ) : ℕ → (ℕ → ℝ) → ℝ
 private abbrev q (p : ℝ) := 2 * p * (1 - p)
 private abbrev s (p : ℝ) := p ^ 2 + (1 - p) ^ 2
 private abbrev z (p : ℝ) := p ^ 2 / s p
-private lemma spos (p : ℝ) : 0 < s p := denom_pos p
-
 private abbrev yLen (xs : List Bool) : ℝ := (splitPairs xs).1.length
 private abbrev flags (xs : List Bool) := (splitPairs xs).2.1
 private abbrev equalBits (xs : List Bool) := (splitPairs xs).2.2
@@ -614,7 +612,7 @@ private lemma e_v (p : ℝ) (m r : ℕ) (hr : r ≤ 1) (f : List Bool → ℝ) :
         congr 1; funext xs
         simp only [equalBits, pairForm, Bool.false_eq_true, Bool.true_eq_false,
           ite_false, ite_true, g]
-        dsimp only [z, s]; field_simp [(spos p).ne']; ring
+        dsimp only [z, s]; field_simp [(denom_pos p).ne']; ring
       _ = _ := by
         rw [ih (fun xs ↦ (1 - s p) * f xs + s p * g xs)]
         congr 1; funext k; exact e_lin _ k _ _ f g
@@ -637,7 +635,7 @@ private theorem expectedLength_pairs (t : ℕ) (p : ℝ) (m r : ℕ) (hr : r ≤
 private lemma branch_mem (p : ℝ) (hp : p ∈ Set.Icc 0 1) :
     q p ∈ Set.Icc 0 1 ∧ s p ∈ Set.Icc 0 1 ∧ z p ∈ Set.Icc 0 1 := by
   obtain ⟨hq, hz⟩ := children_mem hp
-  refine ⟨hq, ⟨(spos p).le, ?_⟩, hz⟩
+  refine ⟨hq, ⟨(denom_pos p).le, ?_⟩, hz⟩
   linarith [hq.1, show q p + s p = 1 by dsimp [q, s]; ring]
 
 private lemma rate_mem (t : ℕ) (p : ℝ) (hp : p ∈ Set.Icc 0 1) : rate t p ∈ Set.Icc 0 1 := by
