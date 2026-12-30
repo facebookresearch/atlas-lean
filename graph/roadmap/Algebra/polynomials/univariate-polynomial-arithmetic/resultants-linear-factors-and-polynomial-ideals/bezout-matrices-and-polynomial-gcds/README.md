@@ -12,7 +12,9 @@ The Bézout matrix records coefficients of a bivariate polynomial built from two
 ## Several polynomials with a common divisor
 
 - [The rank of stacked Bézout matrices gives the degree of a polynomial gcd](stacked-rank.md)
-- [The trailing monomial-basis columns span the stacked Bézout matrix](trailing-columns.md)
+- [Matrix rank as the rank of the column span](rank-and-column-span.md)
+- [How a column dependence propagates in a monomial Bézout stack](monomial-column-shift.md)
+- [The trailing monomial-basis columns span the stacked Bézout matrix](basis-from-the-last-columns.md)
 - [Recovering the monic gcd from trailing-column relations](gcd-from-columns.md)
 - [The monic gcd coefficients give a relation on a Bézout kernel basis](gcd-from-kernel.md)
 

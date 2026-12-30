@@ -16,12 +16,12 @@ This polynomial is the monic greatest common divisor of $P,Q_1,\ldots,Q_r$; when
 - [Polynomials in one variable over a semiring](../../polynomial-ring.md)
 - [Bézout matrix of two polynomials in a chosen basis](definition.md)
 - [The rank of stacked Bézout matrices gives the degree of a polynomial gcd](stacked-rank.md)
-- [The trailing monomial-basis columns span the stacked Bézout matrix](trailing-columns.md)
+- [The trailing monomial-basis columns span the stacked Bézout matrix](basis-from-the-last-columns.md)
 - [Linearly independent family](../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
 
 ## Proof depends on
 
-- [The trailing monomial-basis columns span the stacked Bézout matrix](trailing-columns.md)
+- [The trailing monomial-basis columns span the stacked Bézout matrix](basis-from-the-last-columns.md)
 - [The rank of stacked Bézout matrices gives the degree of a polynomial gcd](stacked-rank.md)
 
 ## Expansion
