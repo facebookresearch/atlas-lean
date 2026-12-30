@@ -11,6 +11,7 @@ module
 public import MathlibExt.NumberTheory.Height.AsymptoticDobrowolski
 public import MathlibExt.NumberTheory.Height.StewartDegreeBound
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
+import Mathlib.FieldTheory.Minpoly.IsConjRoot
 import Mathlib.NumberTheory.Chebyshev
 import Mathlib.RingTheory.Polynomial.Resultant.Basic
 
@@ -65,6 +66,14 @@ private theorem one_le_norm_prod_roots_eval (P g : ℤ[X]) (hP : P.Monic)
 
 /-! ### Powers of a non-root of unity are not conjugates -/
 
+/-- If `x` and `y` have the same minimal polynomial over `ℚ` and the rational polynomial `f`
+vanishes at `x ^ p`, then `f` vanishes at `y ^ p`. -/
+private theorem aeval_pow_of_conjugate {x y : ℂ} {p : ℕ} {f : ℚ[X]}
+    (hxy : IsConjRoot ℚ x y) (h : aeval (x ^ p) f = 0) : aeval (y ^ p) f = 0 := by
+  rw [← expand_aeval]
+  exact aeval_eq_zero_of_dvd_aeval_eq_zero (minpoly.dvd ℚ x (by rwa [expand_aeval]))
+    hxy.aeval_eq_zero
+
 /-- If `α ≠ 0` is algebraic and not a root of unity, `p ≥ 2` and `x` is a conjugate of `α`, then
 `x ^ p` is not a conjugate of `α`: otherwise all `α ^ (p ^ k)` would be among the finitely many
 conjugates of `α`. -/
@@ -72,15 +81,7 @@ private theorem aeval_pow_ne_zero {α : ℂ} (hα0 : α ≠ 0) (hroot : ¬IsOfFi
     (hint : IsIntegral ℚ α) {p : ℕ} (hp : 2 ≤ p) {x : ℂ} (hx : aeval x (minpoly ℚ α) = 0) :
     aeval (x ^ p) (minpoly ℚ α) ≠ 0 := by
   intro hxp
-  have hfx : minpoly ℚ α = minpoly ℚ x :=
-    minpoly.eq_of_irreducible_of_monic (minpoly.irreducible hint) hx (minpoly.monic hint)
-  have hdvd : minpoly ℚ x ∣ expand ℚ p (minpoly ℚ α) :=
-    minpoly.dvd ℚ x (by rw [expand_aeval]; exact hxp)
-  rw [← hfx] at hdvd
-  have hclosed : ∀ z : ℂ, aeval z (minpoly ℚ α) = 0 → aeval (z ^ p) (minpoly ℚ α) = 0 := by
-    intro z hz
-    obtain ⟨q, hq⟩ := hdvd
-    rw [← expand_aeval, hq, map_mul, hz, zero_mul]
+  have hxα := (isConjRoot_of_aeval_eq_zero hint hx).symm
   have hall : ∀ k : ℕ, α ^ (p ^ k) ∈ (minpoly ℚ α).rootSet ℂ := by
     intro k
     rw [mem_rootSet]
@@ -89,19 +90,14 @@ private theorem aeval_pow_ne_zero {α : ℂ} (hα0 : α ≠ 0) (hroot : ¬IsOfFi
     | zero => simp
     | succ k ih =>
       rw [pow_succ, pow_mul]
-      exact hclosed _ ih
+      exact aeval_pow_of_conjugate (hxα.trans (isConjRoot_of_aeval_eq_zero hint ih)) hxp
   obtain ⟨a, b, hab, heq⟩ :=
     Set.Finite.exists_lt_map_eq_of_forall_mem hall ((minpoly ℚ α).rootSet_finite ℂ)
   apply hroot
   rw [isOfFinOrder_iff_pow_eq_one]
   have hlt : p ^ a < p ^ b := Nat.pow_lt_pow_right hp hab
   refine ⟨p ^ b - p ^ a, Nat.sub_pos_of_lt hlt, ?_⟩
-  have hsplit : α ^ (p ^ b) = α ^ (p ^ a) * α ^ (p ^ b - p ^ a) := by
-    rw [← pow_add, Nat.add_sub_cancel' hlt.le]
-  rw [← heq] at hsplit
-  have hne : α ^ (p ^ a) ≠ 0 := pow_ne_zero _ hα0
-  have := mul_left_cancel₀ hne (hsplit.symm.trans (mul_one _).symm)
-  exact this
+  rw [pow_sub₀ α hα0 hlt.le, ← heq, mul_inv_cancel₀ (pow_ne_zero _ hα0)]
 
 /-! ### The Frobenius congruence -/
 
@@ -466,26 +462,19 @@ private theorem block_estimate {α : ℂ} {R : Finset ℂ} {s : Finset ℕ} {t :
   have hw (u : ℕ × ℂ) (_ : u ∈ (insert 1 s) ×ˢ R) : 1 ≤ weight t u := by
     unfold weight
     split <;> first | rfl | exact ht
+  have sum_weight_pow (n : ℕ) : ∑ u ∈ (insert 1 s) ×ˢ R, weight t u ^ n =
+      R.card * (t ^ n + s.card) := by
+    rw [Finset.sum_product, Finset.sum_insert h1]
+    simp only [weight, ite_true, Finset.sum_const, nsmul_eq_mul]
+    rw [Finset.sum_congr rfl
+      (g := fun _ : ℕ => (R.card : ℝ)) (fun p hp => by simp [(hs p hp).ne_one])]
+    simp only [Finset.sum_const, nsmul_eq_mul]
+    ring
   have hsum : ∑ u ∈ (insert 1 s) ×ˢ R, weight t u = R.card * (t + s.card) := by
-    rw [Finset.sum_product, Finset.sum_insert h1]
-    simp only [weight, ite_true, Finset.sum_const, nsmul_eq_mul]
-    rw [Finset.sum_congr rfl
-      (g := fun _ : ℕ => (R.card : ℝ)) (fun p hp => by simp [(hs p hp).ne_one])]
-    simp only [Finset.sum_const, nsmul_eq_mul]
-    ring
-  have hsq : ∑ u ∈ (insert 1 s) ×ˢ R, weight t u ^ 2 = R.card * (t ^ 2 + s.card) := by
-    rw [Finset.sum_product, Finset.sum_insert h1]
-    simp only [weight, ite_true, Finset.sum_const, nsmul_eq_mul]
-    rw [Finset.sum_congr rfl
-      (g := fun _ : ℕ => (R.card : ℝ)) (fun p hp => by simp [(hs p hp).ne_one])]
-    simp only [Finset.sum_const, nsmul_eq_mul]
-    ring
+    simpa only [pow_one] using sum_weight_pow 1
   have hm (p : ℕ) (z : ℂ) :
       Real.log (max 1 ‖z ^ p‖) = p * Real.log (max 1 ‖z‖) := by
-    rw [norm_pow, ← Real.log_pow]
-    rcases le_total ‖z‖ 1 with h | h
-    · rw [max_eq_left h, one_pow, max_eq_left (pow_le_one₀ (norm_nonneg _) h)]
-    · rw [max_eq_right h, max_eq_right (one_le_pow₀ h)]
+    rw [norm_pow, ← Real.log_pow, max_pow_of_nonneg zero_le_one (norm_nonneg _), one_pow]
   have hheight : ∑ u ∈ (insert 1 s) ×ˢ R, weight t u * Real.log (max 1 ‖nodes u‖) =
       (t + ∑ p ∈ s, (p : ℝ)) * Real.log (algebraicMahlerMeasure α) := by
     rw [Finset.sum_product, Finset.sum_insert h1, add_mul, Finset.sum_mul]
@@ -497,7 +486,7 @@ private theorem block_estimate {α : ℂ} {R : Finset ℂ} {s : Finset ℕ} {t :
   have hW : 2 ≤ (R.card : ℝ) * (t + s.card) := by
     nlinarith [Nat.cast_nonneg (α := ℝ) s.card]
   have h := energy_le _ _ _ hinj hw hW hsum
-  rw [hsq, hheight] at h
+  rw [sum_weight_pow 2, hheight] at h
   exact h.trans_eq (by ring)
 
 /-- If the `p`-th powers of the conjugates of an algebraic integer `α` are distinct, they are the
@@ -509,37 +498,22 @@ private theorem exists_pow_poly (α : ℂ) (hαZ : IsIntegral ℤ α) {p : ℕ}
   have hαQ : IsIntegral ℚ α := hαZ.tower_top
   have hβZ : IsIntegral ℤ (α ^ p) := hαZ.pow p
   refine ⟨minpoly ℤ (α ^ p), minpoly.monic hβZ, ?_⟩
-  have hQQ : (minpoly ℤ (α ^ p)).map (algebraMap ℤ ℚ) = minpoly ℚ (α ^ p) :=
-    (minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hβZ).symm
-  have hQC : (minpoly ℤ (α ^ p)).map (Int.castRingHom ℂ) =
-      (minpoly ℚ (α ^ p)).map (algebraMap ℚ ℂ) := by
-    rw [← hQQ, Polynomial.map_map]
-    congr 1
-  rw [hQC, ← aroots_def]
+  change (minpoly ℤ (α ^ p)).aroots ℂ = _
+  rw [← aroots_map ℂ ℚ, ← minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hβZ]
   symm
   apply Multiset.eq_of_le_of_card_le
   · rw [Multiset.le_iff_subset hnodup]
     intro w hw
     obtain ⟨x, hx, rfl⟩ := Multiset.mem_map.mp hw
-    rw [mem_aroots] at hx ⊢
-    refine ⟨minpoly.ne_zero hβZ.tower_top, ?_⟩
-    have hdvd : minpoly ℚ α ∣ expand ℚ p (minpoly ℚ (α ^ p)) :=
-      minpoly.dvd ℚ α (by rw [expand_aeval]; exact minpoly.aeval ℚ (α ^ p))
-    obtain ⟨q, hq⟩ := hdvd
-    rw [← expand_aeval, hq, map_mul, hx.2, zero_mul]
-  · rw [Multiset.card_map]
+    exact mem_aroots.mpr ⟨minpoly.ne_zero hβZ.tower_top, aeval_pow_of_conjugate
+      ((isConjRoot_iff_mem_minpoly_aroots hαQ).mpr hx) (minpoly.aeval ℚ (α ^ p))⟩
+  · rw [Multiset.card_map, IsAlgClosed.card_aroots_eq_natDegree,
+      IsAlgClosed.card_aroots_eq_natDegree]
     have := IntermediateField.adjoin.finiteDimensional hαQ
     have hmem : α ^ p ∈ IntermediateField.adjoin ℚ {α} :=
       pow_mem (IntermediateField.mem_adjoin_simple_self ℚ α) p
     have hdeg := minpoly.natDegree_le (A := ℚ) (⟨α ^ p, hmem⟩ : IntermediateField.adjoin ℚ {α})
-    rw [IntermediateField.minpoly_eq, IntermediateField.adjoin.finrank hαQ] at hdeg
-    have hsp := IsAlgClosed.splits ((minpoly ℚ α).map (algebraMap ℚ ℂ))
-    calc ((minpoly ℚ (α ^ p)).aroots ℂ).card
-        ≤ ((minpoly ℚ (α ^ p)).map (algebraMap ℚ ℂ)).natDegree := card_roots' _
-      _ ≤ (minpoly ℚ (α ^ p)).natDegree := natDegree_map_le
-      _ ≤ (minpoly ℚ α).natDegree := hdeg
-      _ = ((minpoly ℚ α).aroots ℂ).card := by
-          rw [aroots_def, ← hsp.natDegree_eq_card_roots, natDegree_map]
+    rwa [IntermediateField.minpoly_eq, IntermediateField.adjoin.finrank hαQ] at hdeg
 
 /-! ### Resultants within and between blocks -/
 
@@ -674,6 +648,31 @@ private def Suitable (d : ℕ) (s : Finset ℕ) (t : ℝ) : Prop :=
     2 * (t + s.card) * (t + ∑ p ∈ s, (p : ℝ)) * dobrowolskiScale d ≤
       2 * t * ∑ p ∈ s, Real.log p
 
+private noncomputable def conjugates (α : ℂ) := ((minpoly ℚ α).aroots ℂ).toFinset
+
+/-- For algebraic `α` with monic positive primitive integer minimal polynomial, the conjugates
+list the complex roots of both minimal polynomials without repetition. Their count is the
+rational degree, and the product of their norms truncated below at one is the Mahler measure. -/
+private theorem conjugate_data {α : ℂ} (ha : IsAlgebraic ℚ α)
+    (hm : (positivePrimitiveIntMinpoly α).Monic) :
+    let R := conjugates α
+    R.val = (minpoly ℚ α).aroots ℂ ∧
+    ((positivePrimitiveIntMinpoly α).map (Int.castRingHom ℂ)).roots = R.val ∧
+    R.card = (minpoly ℚ α).natDegree ∧
+    algebraicMahlerMeasure α = ∏ z ∈ R, max 1 ‖z‖ := by
+  have hval : (conjugates α).val = (minpoly ℚ α).aroots ℂ := by
+    rw [conjugates, Multiset.toFinset_val, Multiset.dedup_eq_self]
+    exact nodup_roots (minpoly.irreducible ha.isIntegral).separable.map
+  have hR : ((positivePrimitiveIntMinpoly α).map (Int.castRingHom ℂ)).roots =
+      (conjugates α).val := by
+    rw [hval, ← map_eq_minpoly ha hm]
+    exact (aroots_map ℂ ℚ _).symm
+  refine ⟨hval, hR, ?_, ?_⟩
+  · rw [← Finset.card_val, hval, IsAlgClosed.card_aroots_eq_natDegree]
+  · unfold algebraicMahlerMeasure mapMahlerMeasure
+    rw [mahlerMeasure_eq_leadingCoeff_mul_prod_roots, (hm.map _).leadingCoeff, norm_one,
+      one_mul, hR, Finset.prod_map_val]
+
 private theorem estimate_of_suitable {α : ℂ} (hα : IsAlgebraic ℚ α)
     (hm : (positivePrimitiveIntMinpoly α).Monic) (hd : 3 ≤ (minpoly ℚ α).natDegree)
     {s : Finset ℕ} {t : ℝ} (hs : Suitable (minpoly ℚ α).natDegree s t)
@@ -681,22 +680,10 @@ private theorem estimate_of_suitable {α : ℂ} (hα : IsAlgebraic ℚ α)
     HasPrimeEstimate α := by
   classical
   let P := positivePrimitiveIntMinpoly α
-  let R := ((minpoly ℚ α).aroots ℂ).toFinset
-  have hval : R.val = (minpoly ℚ α).aroots ℂ := by
-    unfold R
-    rw [Multiset.toFinset_val, Multiset.dedup_eq_self]
-    exact nodup_roots (minpoly.irreducible hα.isIntegral).separable.map
-  have hR : (P.map (Int.castRingHom ℂ)).roots = R.val := by
-    rw [hval, aroots_def, ← map_eq_minpoly hα hm, Polynomial.map_map]
-    congr 2
-  have hcard : R.card = P.natDegree := by
-    rw [← Finset.card_val, ← hR, ← (IsAlgClosed.splits _).natDegree_eq_card_roots,
-      show (P.map (Int.castRingHom ℂ)).natDegree = P.natDegree from hm.natDegree_map _]
-  have hd' : P.natDegree = (minpoly ℚ α).natDegree := positivePrimitiveIntMinpoly_natDegree_eq α
+  let R := conjugates α
+  obtain ⟨hval, hR, hcard, hM⟩ := conjugate_data hα hm
   have hheight : ∑ z ∈ R, Real.log (max 1 ‖z‖) = Real.log (algebraicMahlerMeasure α) := by
-    change _ = Real.log (P.map (Int.castRingHom ℂ)).mahlerMeasure
-    rw [mahlerMeasure_eq_leadingCoeff_mul_prod_roots, (hm.map _).leadingCoeff, norm_one,
-      one_mul, hR, Finset.prod_map_val, Real.log_prod (fun z _ => by positivity)]
+    rw [hM, Real.log_prod (fun z _ => by positivity)]
   obtain ⟨hp, ht, hsize⟩ := hs
   have hαZ : IsIntegral ℤ α :=
     ⟨P, hm, by rw [algebraMap_int_eq]; exact positivePrimitiveIntMinpoly_eval₂_at α hα⟩
@@ -710,43 +697,34 @@ private theorem estimate_of_suitable {α : ℂ} (hα : IsAlgebraic ℚ α)
     rw [hval] at hn ⊢
     exact exists_pow_poly α hαZ hn
   have h := (energy_lower hm hR hp hinj hpol (t := t)).trans
-    (block_estimate hp ht (by rwa [hcard, hd']) hheight hinj)
-  rw [hcard] at h
+    (block_estimate hp ht (by rwa [hcard]) hheight hinj)
+  rw [hcard, ← positivePrimitiveIntMinpoly_natDegree_eq] at h
   refine ⟨s, t, hp, zero_lt_one.trans_le ht, ?_, h⟩
   rwa [positivePrimitiveIntMinpoly_natDegree_eq]
 
 /-! ### Primes that identify distinct conjugates -/
 
-private noncomputable def conjugates (α : ℂ) := ((minpoly ℚ α).aroots ℂ).toFinset
+/-- For `α` algebraic over `ℚ`, membership in its conjugate finset is equivalent to having
+its minimal polynomial over `ℚ`. -/
+private theorem mem_conjugates_iff {α x : ℂ} (ha : IsAlgebraic ℚ α) :
+    x ∈ conjugates α ↔ IsConjRoot ℚ α x :=
+  Multiset.mem_toFinset.trans (isConjRoot_iff_mem_minpoly_aroots ha.isIntegral).symm
 
 private theorem transfer {α x y z : ℂ} (ha : IsAlgebraic ℚ α)
     (hx : x ∈ conjugates α) (hy : y ∈ conjugates α) (hz : z ∈ conjugates α)
     {p q : ℕ} (he : x ^ p = y ^ q) :
     ∃ w ∈ conjugates α, z ^ p = w ^ q ∧ (x ≠ y → z ≠ w) := by
   let R := conjugates α
-  have hmin (a : ℂ) (h : a ∈ R) : minpoly ℚ α = minpoly ℚ a := by
-    have hm := (mem_aroots.mp (Multiset.mem_toFinset.mp h)).2
-    exact minpoly.eq_of_irreducible_of_monic (minpoly.irreducible ha.isIntegral) hm
-      (minpoly.monic ha.isIntegral)
-  have hK (a : ℂ) (h : a ∈ R) : IsIntegral ℚ a ∧
-      ((minpoly ℚ a).map (algebraMap ℚ ℂ)).Splits := by
-    refine ⟨⟨minpoly ℚ α, minpoly.monic ha.isIntegral, ?_⟩, IsAlgClosed.splits _⟩
-    rw [← aeval_def]
-    exact (mem_aroots.mp (Multiset.mem_toFinset.mp h)).2
+  have hc (a : ℂ) (h : a ∈ R) := (mem_conjugates_iff ha).mp h
   let L := IntermediateField.adjoin ℚ (R : Set ℂ)
   have hxL : x ∈ L := IntermediateField.subset_adjoin ℚ _ hx
   have hyL : y ∈ L := IntermediateField.subset_adjoin ℚ _ hy
-  have hxz : aeval z (minpoly ℚ x) = 0 := by
-    rw [← hmin x hx, hmin z hz]
-    exact minpoly.aeval _ _
   obtain ⟨φ, hφ⟩ := IntermediateField.exists_algHom_adjoin_of_splits_of_aeval
-    (S := (R : Set ℂ)) hK hxL hxz
+    (S := (R : Set ℂ)) (fun a h => ⟨(hc a h).isIntegral ha.isIntegral, IsAlgClosed.splits _⟩)
+    hxL ((hc x hx).symm.trans (hc z hz)).aeval_eq_zero
   let b : L := ⟨y, hyL⟩
-  refine ⟨φ b, Multiset.mem_toFinset.mpr (mem_aroots.mpr ⟨minpoly.ne_zero ha.isIntegral, ?_⟩),
-    ?_, ?_⟩
-  · rw [hmin y hy, ← show minpoly ℚ b = minpoly ℚ y from IntermediateField.minpoly_eq _,
-      ← minpoly.algHom_eq φ φ.injective b]
-    exact minpoly.aeval _ _
+  refine ⟨φ b, (mem_conjugates_iff ha).mpr ((hc y hy).trans ?_), ?_, ?_⟩
+  · rw [isConjRoot_def, minpoly.algHom_eq φ φ.injective b, IntermediateField.minpoly_eq]
   · have hab : (⟨x, hxL⟩ : L) ^ p = b ^ q := Subtype.ext he
     rw [← hφ, ← map_pow, hab, map_pow]
   · intro h h'
@@ -804,34 +782,15 @@ private theorem root_data {α : ℂ} (ha : IsAlgebraic ℚ α) (ha0 : α ≠ 0)
     (∀ x ∈ conjugates α, x ≠ 0) ∧ ∃ z ∈ conjugates α, 1 < ‖z‖ ∧
       ∀ x ∈ conjugates α, ‖x‖ ≤ ‖z‖ := by
   classical
-  let R := conjugates α
-  have hval : R.val = (minpoly ℚ α).aroots ℂ := by
-    unfold R conjugates
-    rw [Multiset.toFinset_val, Multiset.dedup_eq_self]
-    exact nodup_roots (minpoly.irreducible ha.isIntegral).separable.map
-  have hcard : R.card = (minpoly ℚ α).natDegree := by
-    rw [← Finset.card_val, hval, aroots_def, ← (IsAlgClosed.splits _).natDegree_eq_card_roots,
-      natDegree_map]
+  obtain ⟨_, _, hcard, hM⟩ := conjugate_data ha hm
   refine ⟨hcard, ?_, ?_⟩
-  · intro x hx h0
-    have h := (mem_aroots.mp (Multiset.mem_toFinset.mp hx)).2
-    rw [h0] at h
-    have hX := minpoly.eq_of_irreducible_of_monic (minpoly.irreducible ha.isIntegral) h
-      (minpoly.monic ha.isIntegral)
-    have hα := minpoly.aeval ℚ α
-    rw [hX, minpoly.zero, aeval_X] at hα
-    exact ha0 hα
-  obtain ⟨z, hz, hmax⟩ := R.exists_max_image (fun x => ‖x‖)
-    (Finset.card_pos.mp (by omega))
+  · exact fun x hx => IsConjRoot.ne_zero ha0 ((mem_conjugates_iff ha).mp hx)
+  obtain ⟨z, hz, hmax⟩ := (conjugates α).exists_max_image (fun x => ‖x‖)
+    (Finset.card_pos.mp (by rw [hcard]; omega))
   refine ⟨z, hz, ?_, hmax⟩
   by_contra! h
   have hm' : algebraicMahlerMeasure α = 1 := by
-    have hR : ((positivePrimitiveIntMinpoly α).map (Int.castRingHom ℂ)).roots = R.val := by
-      rw [hval, aroots_def, ← map_eq_minpoly ha hm, Polynomial.map_map]
-      congr 2
-    unfold algebraicMahlerMeasure mapMahlerMeasure
-    rw [mahlerMeasure_eq_leadingCoeff_mul_prod_roots, (hm.map _).leadingCoeff, norm_one,
-      one_mul, hR, Finset.prod_map_val]
+    rw [hM]
     exact Finset.prod_eq_one fun x hx => max_eq_left ((hmax x hx).trans h)
   have hb := stewart_degreeBound α ha ha0 hr (by omega)
   have hl := zero_lt_one.trans (log_degree_pos hd)
@@ -998,14 +957,8 @@ private theorem choose_primes {α : ℂ} (ha : IsAlgebraic ℚ α)
     obtain ⟨p, hps, hpp, hpi, hpl, hpu⟩ := choose_prime ha h0 hc h s (by rw [hs]; linarith)
     refine ⟨insert p s, by rw [Finset.card_insert_of_notMem hps, hs],
       ?_, ?_, ?_, ?_⟩
-    · intro q hq
-      rcases Finset.mem_insert.mp hq with rfl | hq
-      · exact hpp
-      · exact hp q hq
-    · intro q hq
-      rcases Finset.mem_insert.mp hq with rfl | hq
-      · exact hpi
-      · exact hi q hq
+    · exact (Finset.forall_mem_insert _ _ _).mpr ⟨hpp, hp⟩
+    · exact (Finset.forall_mem_insert _ _ _).mpr ⟨hpi, hi⟩
     · rw [Finset.sum_insert hps, Nat.cast_succ]
       linarith
     · rw [hs] at hpu
