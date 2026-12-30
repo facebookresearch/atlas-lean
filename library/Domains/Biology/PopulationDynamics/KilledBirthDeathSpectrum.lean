@@ -941,22 +941,18 @@ private theorem lower_concl {p q : ℕ → ℝ} {N m : ℕ} {χ : ℕ → ℝ} {
         congr 1; ring
     rw [h3] at h2
     exact h2
+  have hdiag (d : Fin (m + 1) → ℝ) : inner ℝ (∑ i, (d i * c i) • e i) u =
+      ∑ i, d i * (c i ^ 2 * ‖e i‖ ^ 2) := by
+    rw [hu, hS, sum_inner]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [inner_sum, Finset.sum_eq_single_of_mem i (Finset.mem_univ _)]
+    · rw [inner_smul_left, inner_smul_right, real_inner_self_eq_norm_sq]; simp; ring
+    · intro j _ hji
+      rw [inner_smul_left, inner_smul_right, horth i j hji.symm]; simp
   have hnorm : ‖u‖ ^ 2 = ∑ i, c i ^ 2 * ‖e i‖ ^ 2 := by
-    rw [← real_inner_self_eq_norm_sq, hu, hS, sum_inner]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [inner_sum, Finset.sum_eq_single i]
-    · rw [inner_smul_left, inner_smul_right, real_inner_self_eq_norm_sq]; simp; ring
-    · intro j _ hji
-      rw [inner_smul_left, inner_smul_right, horth i j hji.symm]; simp
-    · simp
+    simpa only [one_mul, ← hS, ← hu, real_inner_self_eq_norm_sq] using hdiag (fun _ => 1)
   have hinner : -inner ℝ (-∑ i, (ρ i * c i) • e i) u = ∑ i, ρ i * (c i ^ 2 * ‖e i‖ ^ 2) := by
-    rw [inner_neg_left, neg_neg, hu, hS, sum_inner]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [inner_sum, Finset.sum_eq_single i]
-    · rw [inner_smul_left, inner_smul_right, real_inner_self_eq_norm_sq]; simp; ring
-    · intro j _ hji
-      rw [inner_smul_left, inner_smul_right, horth i j hji.symm]; simp
-    · simp
+    rw [inner_neg_left, neg_neg, hdiag]
   have hpos : 0 < ‖u‖ ^ 2 := by
     rw [hnorm]
     obtain ⟨i, hi⟩ := Function.ne_iff.mp hc0
@@ -1934,6 +1930,11 @@ private theorem rate_ge (h0 : f 0 = 0) (hmono : MonotoneOn (fun x => f x / x) (S
     exact hmono hy.1 hx hy.2.le
   rwa [le_div_iff₀ hx] at h1
 
+private theorem populationRate_ge {K i : ℕ} (hK : 0 < (K : ℝ))
+    (h : z * ((i : ℝ) / K) ≤ f ((i : ℝ) / K)) : z * i ≤ populationRate f K i := by
+  refine le_of_eq_of_le ?_ (mul_le_mul_of_nonneg_left h hK.le)
+  field_simp
+
 /-- At a fixed population the rates converge to those of the linear branching process. -/
 private theorem rate_lim (h0 : f 0 = 0) (hder : HasDerivWithinAt f z (Set.Ici 0) 0) (n : ℕ) :
     Tendsto (fun K : ℕ => populationRate f K n) atTop (𝓝 (z * n)) := by
@@ -2269,14 +2270,8 @@ private theorem zones_of_large {b d : ℝ → ℝ} {K R m₀ : ℕ} {κ xstar b'
   have hpos : ∀ n : ℕ, (0 : ℝ) ≤ (n : ℝ) / K := fun n => by positivity
   have hlamn : ∀ i, 0 ≤ populationRate b K i := fun i => mul_nonneg hK.le (hbn _ (hpos i))
   have hmun : ∀ i, 0 ≤ populationRate d K i := fun i => mul_nonneg hK.le (hdn _ (hpos i))
-  have hlamz : ∀ i : ℕ, dzero * i ≤ populationRate b K i := fun i => by
-    have := mul_le_mul_of_nonneg_left (hbz _ (hpos i)) hK.le
-    refine le_of_eq_of_le ?_ this
-    field_simp
-  have hmuz : ∀ i : ℕ, dzero * i ≤ populationRate d K i := fun i => by
-    have := mul_le_mul_of_nonneg_left (hdz _ (hpos i)) hK.le
-    refine le_of_eq_of_le ?_ this
-    field_simp
+  have hlamz (i : ℕ) := populationRate_ge hK (hbz _ (hpos i))
+  have hmuz (i : ℕ) := populationRate_ge hK (hdz _ (hpos i))
   have hlamm : ∀ i j : ℕ, i ≤ j → populationRate b K i ≤ populationRate b K j := fun i j hij =>
     mul_le_mul_of_nonneg_left (hbm _ _ (hpos i) (by gcongr)) hK.le
   have hmum : ∀ i j : ℕ, i ≤ j → populationRate d K i ≤ populationRate d K j := fun i j hij =>
@@ -2626,12 +2621,9 @@ private theorem big_ev {b d : ℝ → ℝ} {bzero dzero C : ℝ} (hb0 : b 0 = 0)
   have hd1 : 0 ≤ populationRate d K (i + 1) := mul_nonneg hK'.le hdp.le
   have h6 : 16 * populationRate b K (i + 1) ≤ populationRate d K (i + 1) := by nlinarith
   refine ⟨?_, h6, ?_, ?_⟩
-  · refine h4.trans ?_
-    have h7 := mul_le_mul_of_nonneg_left (rate_ge hd0 hdm hdz hpos) hK'.le
-    refine le_trans ?_ h7
-    have e : (K : ℝ) * (dzero * (((i + 1 : ℕ) : ℝ) / K)) = (i + 1) * dzero := by
-      push_cast; field_simp
-    rw [e]; nlinarith
+  · refine h4.trans (le_trans ?_ (populationRate_ge hK' (rate_ge hd0 hdm hdz hpos)))
+    rw [mul_comm]
+    exact mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (Nat.le_succ i)) hz.le
   · refine le_trans ?_ h6
     have h7 := mul_le_mul_of_nonneg_left (rate_mono hb0 hb hbm (x := ((i : ℕ) : ℝ) / K)
       (y := ((i + 1 : ℕ) : ℝ) / K) (by positivity) (by gcongr; omega)) hK'.le
@@ -2656,36 +2648,39 @@ private theorem big_ev {b d : ℝ → ℝ} {bzero dzero C : ℝ} (hb0 : b 0 = 0)
     have h9 := mul_le_mul_of_nonneg_right h5 hd1
     nlinarith
 
+private theorem progression_below {s : ℝ} (hs : 0 < s) (x t : ℝ) :
+    ∃ m : ℕ, x ≤ (m + t) * s ∧ ∀ n : ℕ, n < m → s * (n + t) < x := by
+  refine ⟨⌈x / s - t⌉₊, ?_, fun n hn => ?_⟩
+  · rw [← div_le_iff₀ hs, ← sub_le_iff_le_add]
+    exact Nat.le_ceil _
+  · rw [mul_comm, ← lt_div_iff₀ hs, ← lt_sub_iff_add_lt]
+    exact Nat.lt_ceil.mp hn
+
+private theorem progression_at_most {s x : ℝ} (hs : 0 < s) (hx : 0 ≤ x) :
+    ∃ m : ℕ, m * s ≤ x ∧ ∀ n : ℕ, s * n ≤ x → n ≤ m := by
+  refine ⟨⌊x / s⌋₊, (le_div_iff₀ hs).mp (Nat.floor_le (div_nonneg hx hs.le)), fun n hn => ?_⟩
+  exact Nat.le_floor ((le_div_iff₀ hs).mpr (by rwa [mul_comm]))
+
+open Finset
+
 /-- Counting below a level: exists_codim_lower half. -/
 private theorem count_low {a c : ℝ} (ha : 0 < a) (hc : 0 < c) {η : ℕ → ℝ}
     (hη : IsLimitEnumeration a c η) (j : ℕ) :
     ∃ m₁ m₃ : ℕ, m₁ + m₃ ≤ j ∧ η j ≤ (m₁ + 1) * c ∧ η j ≤ m₃ * a := by
   obtain ⟨-, hmono, e, he⟩ := hη
-  have ex1 : ∃ n : ℕ, η j ≤ (n + 1) * c := by
-    obtain ⟨n, hn⟩ := exists_nat_ge (η j / c)
-    refine ⟨n, ?_⟩
-    rw [div_le_iff₀ hc] at hn
-    linarith
-  have ex3 : ∃ n : ℕ, η j ≤ n * a := by
-    obtain ⟨n, hn⟩ := exists_nat_ge (η j / a)
-    exact ⟨n, by rwa [div_le_iff₀ ha] at hn⟩
-  classical
-  refine ⟨Nat.find ex1, Nat.find ex3, ?_, Nat.find_spec ex1, Nat.find_spec ex3⟩
-  have h1 : ∀ n < Nat.find ex1, η (e.symm (Sum.inr n)) < η j := fun n hn => by
-    have := Nat.find_min ex1 hn
-    rw [he]; simp only [Equiv.apply_symm_apply]; linarith
-  have h3 : ∀ n < Nat.find ex3, η (e.symm (Sum.inl n)) < η j := fun n hn => by
-    have := Nat.find_min ex3 hn
-    rw [he]; simp only [Equiv.apply_symm_apply]; linarith
-  let f : Fin (Nat.find ex1) ⊕ Fin (Nat.find ex3) → Fin j := fun x => match x with
-    | Sum.inl n => ⟨e.symm (Sum.inr n), hmono.reflect_lt (h1 n n.2)⟩
-    | Sum.inr n => ⟨e.symm (Sum.inl n), hmono.reflect_lt (h3 n n.2)⟩
-  have hf : Function.Injective f := by
-    rintro (x | x) (y | y) hxy <;> simp only [f, Fin.mk.injEq, EmbeddingLike.apply_eq_iff_eq,
-      Sum.inl.injEq, Sum.inr.injEq, reduceCtorEq] at hxy
-    · rw [Fin.ext hxy]
-    · rw [Fin.ext hxy]
-  simpa using Fintype.card_le_of_injective f hf
+  obtain ⟨m₁, h1, hlt1⟩ := progression_below hc (η j) 1
+  obtain ⟨m₃, h3, hlt3⟩ := progression_below ha (η j) 0
+  simp only [add_zero] at h3 hlt3
+  refine ⟨m₁, m₃, ?_, h1, h3⟩
+  have hmap : Set.MapsTo e.symm ((range m₃).disjSum (range m₁)) (range j) := by
+    intro x hx
+    apply mem_range.mpr
+    apply hmono.reflect_lt
+    rw [he, e.apply_symm_apply]
+    cases x with
+    | inl n => exact hlt3 n (mem_range.mp (inl_mem_disjSum.mp hx))
+    | inr n => exact hlt1 n (mem_range.mp (inr_mem_disjSum.mp hx))
+  simpa [add_comm] using card_le_card_of_injOn e.symm hmap e.symm.injective.injOn
 
 /-- Counting below a level: exists_trial_upper half. -/
 private theorem count_up {a c : ℝ} (ha : 0 < a) (hc : 0 < c) {η : ℕ → ℝ}
@@ -2693,63 +2688,23 @@ private theorem count_up {a c : ℝ} (ha : 0 < a) (hc : 0 < c) {η : ℕ → ℝ
     ∃ m₁ m₃ : ℕ, j < m₁ + m₃ ∧ m₁ * c ≤ η j ∧ (m₃ - 1) * a ≤ η j := by
   obtain ⟨h0, hmono, e, he⟩ := hη
   have hj0 : 0 ≤ η j := h0 ▸ hmono (Nat.zero_le j)
-  have ex1 : ∃ n : ℕ, η j < (n + 1) * c := by
-    obtain ⟨n, hn⟩ := exists_nat_ge (η j / c)
-    refine ⟨n, ?_⟩
-    rw [div_le_iff₀ hc] at hn
-    linarith
-  have ex3 : ∃ n : ℕ, η j < n * a := by
-    obtain ⟨n, hn⟩ := exists_nat_gt (η j / a)
-    exact ⟨n, by rwa [div_lt_iff₀ ha] at hn⟩
-  classical
-  refine ⟨Nat.find ex1, Nat.find ex3, ?_, ?_, ?_⟩
-  · have hle : ∀ i ≤ j, η i ≤ η j := fun i hi => hmono hi
-    have h1 : ∀ i ≤ j, ∀ n, e i = Sum.inr n → n < Nat.find ex1 := fun i hi n hn => by
-      by_contra hcon
-      have h2 := hle i hi
-      rw [he, hn] at h2
-      have h3 := Nat.find_spec ex1
-      have h4 : ((Nat.find ex1 : ℕ) : ℝ) ≤ n := by exact_mod_cast not_lt.mp hcon
-      have h5 := mul_le_mul_of_nonneg_right h4 hc.le
-      simp only at h2
-      linarith
-    have h3 : ∀ i ≤ j, ∀ n, e i = Sum.inl n → n < Nat.find ex3 := fun i hi n hn => by
-      by_contra hcon
-      have h2 := hle i hi
-      rw [he, hn] at h2
-      have h3 := Nat.find_spec ex3
-      have h4 : ((Nat.find ex3 : ℕ) : ℝ) ≤ n := by exact_mod_cast not_lt.mp hcon
-      have h5 := mul_le_mul_of_nonneg_right h4 ha.le
-      simp only at h2
-      linarith
-    let f : Fin (j + 1) → Fin (Nat.find ex1) ⊕ Fin (Nat.find ex3) := fun i =>
-      match h : e i with
-      | Sum.inl n => Sum.inr ⟨n, h3 i (Nat.lt_succ_iff.mp i.2) n h⟩
-      | Sum.inr n => Sum.inl ⟨n, h1 i (Nat.lt_succ_iff.mp i.2) n h⟩
-    let g : Fin (Nat.find ex1) ⊕ Fin (Nat.find ex3) → ℕ := fun x => match x with
-      | Sum.inl n => e.symm (Sum.inr n)
-      | Sum.inr n => e.symm (Sum.inl n)
-    have hgf : ∀ i, g (f i) = i := by
-      intro i
-      simp only [f]
-      split <;> rename_i n h <;> simp [g, ← h]
-    have hf : Function.Injective f := fun x y hxy => Fin.ext (by rw [← hgf x, ← hgf y, hxy])
-    have := Fintype.card_le_of_injective f hf
-    simp only [Fintype.card_fin, Fintype.card_sum] at this
-    omega
-  · rcases Nat.eq_zero_or_pos (Nat.find ex1) with h | h
-    · rw [h]; simpa using hj0
-    · have h2 := Nat.find_min ex1 (Nat.sub_lt h one_pos)
-      rwa [Nat.cast_pred h, not_lt, sub_add_cancel] at h2
-  · have h : 0 < Nat.find ex3 := by
-      rw [Nat.pos_iff_ne_zero]
-      intro h
-      have h2 := Nat.find_spec ex3
-      rw [h] at h2
-      simp only [Nat.cast_zero, zero_mul] at h2
-      linarith
-    have h2 := Nat.find_min ex3 (Nat.sub_lt h one_pos)
-    rwa [Nat.cast_pred h, not_lt] at h2
+  obtain ⟨m₁, h1, hle1⟩ := progression_at_most hc hj0
+  obtain ⟨m₃, h3, hle3⟩ := progression_at_most ha hj0
+  refine ⟨m₁, m₃ + 1, ?_, h1, by simpa using h3⟩
+  have hmap : Set.MapsTo e (range (j + 1)) ((range (m₃ + 1)).disjSum (range m₁)) := by
+    intro i hi
+    have h := hmono (Nat.lt_succ_iff.mp (mem_range.mp hi))
+    rw [he] at h
+    cases hidx : e i with
+    | inl n =>
+      rw [hidx] at h
+      exact inl_mem_disjSum.mpr (mem_range.mpr (Nat.lt_succ_of_le (hle3 n h)))
+    | inr n =>
+      rw [hidx] at h
+      exact inr_mem_disjSum.mpr (mem_range.mpr (hle1 (n + 1) (by simpa using h)))
+  have hcard := card_le_card_of_injOn e hmap e.injective.injOn
+  rw [card_disjSum, card_range, card_range, card_range] at hcard
+  omega
 
 end Rates
 
@@ -2816,12 +2771,11 @@ public theorem eigenvalues_tendsto (b d : ℝ → ℝ) (xstar bzero dzero : ℝ)
   have hc : 0 < bzero - dzero := sub_pos.mpr hzz
   set a := deriv d xstar - deriv b xstar with hadef
   set c := bzero - dzero with hcdef
-  have hlam : ∀ K : ℕ, 0 < K → ∀ i, 0 < populationRate b K (i + 1) := fun K hK i => by
-    have hK' : (0 : ℝ) < K := by exact_mod_cast hK
-    exact mul_pos hK' (rate_pos hb_positive (by positivity))
-  have hmu : ∀ K : ℕ, 0 < K → ∀ i, 0 < populationRate d K (i + 1) := fun K hK i => by
-    have hK' : (0 : ℝ) < K := by exact_mod_cast hK
-    exact mul_pos hK' (rate_pos hd_positive (by positivity))
+  have hrate {f : ℝ → ℝ} (hf : ∀ x > 0, 0 < f x / x) (K : ℕ) (hK : 0 < K) (i : ℕ) :
+      0 < populationRate f K (i + 1) :=
+    mul_pos (Nat.cast_pos.mpr hK) (rate_pos hf (by positivity))
+  have hlam := hrate hb_positive
+  have hmu := hrate hd_positive
   have hzones : ∀ {m₀ : ℕ}, 2 ≤ m₀ → ∀ {ε : ℝ}, 0 < ε → ∀ g : ℝ, ∃ r, ∀ᶠ K : ℕ in atTop,
       ∃ φ n₁ n₀ n₃ s₃, Zones (populationRate b K) (populationRate d K) m₀ a c ε r g
         φ n₁ n₀ n₃ s₃ := fun hm ε hε g =>
@@ -2829,19 +2783,12 @@ public theorem eigenvalues_tendsto (b d : ℝ → ℝ) (xstar bzero dzero : ℝ)
       hd_deriv_zero hz hzz h_xstar h_equilibrium h_log_monotone hbs hds hm hε g
   refine tendsto_order.mpr ⟨fun l hl => ?_, fun u hu => ?_⟩
   · obtain ⟨m₁, m₃, hm, h1, h3⟩ := count_low ha hc h_limit j
-    obtain ⟨ε, hε, hεa, hεc, hεl⟩ : ∃ ε > 0, ε < a ∧ ε < c ∧ (m₁ + m₃ + 2) * ε < η j - l := by
-      have hD : (0 : ℝ) < m₁ + m₃ + 3 := by positivity
-      refine ⟨min (min (a / 2) (c / 2)) ((η j - l) / (m₁ + m₃ + 3)), ?_, ?_, ?_, ?_⟩
-      · have : 0 < (η j - l) / (m₁ + m₃ + 3) := div_pos (sub_pos.mpr hl) hD
-        positivity
-      · exact lt_of_le_of_lt ((min_le_left _ _).trans (min_le_left _ _)) (half_lt_self ha)
-      · exact lt_of_le_of_lt ((min_le_left _ _).trans (min_le_right _ _)) (half_lt_self hc)
-      · have h4 : min (min (a / 2) (c / 2)) ((η j - l) / (m₁ + m₃ + 3)) * (m₁ + m₃ + 3) ≤
-            η j - l := (le_div_iff₀ hD).mp (min_le_right _ _)
-        have h5 : 0 < min (min (a / 2) (c / 2)) ((η j - l) / (m₁ + m₃ + 3)) := by
-          have : 0 < (η j - l) / (m₁ + m₃ + 3) := div_pos (sub_pos.mpr hl) hD
-          positivity
-        linarith
+    obtain ⟨δ, hδ, hδl⟩ := exists_pos_mul_lt (sub_pos.mpr hl) ((m₁ : ℝ) + m₃ + 2)
+    obtain ⟨ε, hε, hsmall⟩ := exists_between (lt_min (lt_min ha hc) hδ)
+    obtain ⟨hεac, hεδ⟩ := lt_min_iff.mp hsmall
+    obtain ⟨hεa, hεc⟩ := lt_min_iff.mp hεac
+    have hεl := (mul_le_mul_of_nonneg_left hεδ.le
+      (by positivity : (0 : ℝ) ≤ m₁ + m₃ + 2)).trans_lt hδl
     obtain ⟨r, hr⟩ := hzones (m₀ := m₁ + m₃ + 2) (by omega) hε (η j)
     filter_upwards [hr, eventually_gt_atTop 0] with K hK hK0
     obtain ⟨φ, n₁, n₀, n₃, s₃, Z⟩ := hK
@@ -2853,13 +2800,7 @@ public theorem eigenvalues_tendsto (b d : ℝ → ℝ) (xstar bzero dzero : ℝ)
     have h5 := (h_spectrum K hK0).1.monotone hm
     linarith
   · obtain ⟨m₁, m₃, hm, h1, h3⟩ := count_up ha hc h_limit j
-    obtain ⟨ε, hε, hεu⟩ : ∃ ε > 0, 2 * (m₁ + m₃) * ε < u - η j := by
-      have hD : (0 : ℝ) < 2 * (m₁ + m₃) + 1 := by positivity
-      have h4 : 0 < (u - η j) / (2 * (m₁ + m₃) + 1) := div_pos (sub_pos.mpr hu) hD
-      refine ⟨_, h4, ?_⟩
-      have h5 : (u - η j) / (2 * (m₁ + m₃) + 1) * (2 * (m₁ + m₃) + 1) = u - η j :=
-        div_mul_cancel₀ _ hD.ne'
-      linarith
+    obtain ⟨ε, hε, hεu⟩ := exists_pos_mul_lt (sub_pos.mpr hu) (2 * ((m₁ : ℝ) + m₃))
     obtain ⟨r, hr⟩ := hzones (m₀ := m₁ + m₃ + 2) (by omega) hε
       (((m₁ + m₃ + 2 : ℕ) : ℝ) * (a + c + 2 * ε) + 1)
     filter_upwards [hr, eventually_gt_atTop 0] with K hK hK0
