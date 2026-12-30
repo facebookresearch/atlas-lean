@@ -12,6 +12,7 @@ No algorithm decides whether a realtime alternating one-counter automaton whose 
 
 ## Proof depends on
 
+- [Compilation to left-end halting form](../../../computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/compilation-to-left-end-halting-form.md)
 - [A unary A1CA detects when a Turing machine halts in exactly n steps](unary-a1ca-checks-halting-runs-backwards.md)
 - [Empty-input halting in the recurrent network reductions](../../../../ComputerScience/machine-learning/transformers-and-language-models/recurrent-language-models/empty-input-halting-in-rnn-reductions.md)
 - [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
@@ -22,7 +23,9 @@ The source's claims beyond the statement above. For one-way pushdown automata th
 
 ## Expansion
 
-A good expansion adds a page, from a source that proves it, for a computable map that puts a single-tape Turing machine into left-end halting form without changing whether it halts when started on the empty tape.
+The compiler linked above gives the required normalisation as a result derived here.
+This page stays planned until a source proving the normalisation has been read or an editor
+accepts the derivation.
 
 ## Sources
 
