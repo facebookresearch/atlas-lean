@@ -14,7 +14,6 @@ public import Mathlib.InformationTheory.Hamming
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Data.Nat.Log
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
@@ -127,15 +126,12 @@ private lemma Hstep (f : K d → ℂ) (a : Qubit) (x : d × d) :
 private lemma Cstep (f : K d → ℂ) (x : d × d) :
     ((Qubit.controllize (S d)).val *ᵥ f) (0, x) = f (0, x) ∧
       ((Qubit.controllize (S d)).val *ᵥ f) (1, x) = f (1, x.swap) := by
-  constructor
-  · simp [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Qubit.controllize, ite_mul]
-  · change (∑ z : K d, (Qubit.controllize (S d)).val (1, x) z * f z) = _
-    rw [Fintype.sum_prod_type, Fin.sum_univ_two]
-    simp only [Qubit.controllize_apply_one_zero, zero_mul, sum_const_zero, zero_add,
-      Qubit.controllize_apply_one_one]
-    exact
-      congrFun
-        (Matrix.permMatrix_mulVec (σ := Equiv.prodComm d d) (v := fun y ↦ f (1, y))) x
+  simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type (α₁ := Qubit), Fin.sum_univ_two,
+    Qubit.controllize_apply_zero_zero, Qubit.controllize_apply_zero_one,
+    Qubit.controllize_apply_one_zero, Qubit.controllize_apply_one_one,
+    zero_mul, sum_const_zero, zero_add, add_zero]
+  exact ⟨congrFun (Matrix.one_mulVec (fun y ↦ f (0, y))) x,
+    congrFun (Matrix.permMatrix_mulVec (σ := Equiv.prodComm d d) (v := fun y ↦ f (1, y))) x⟩
 
 private lemma final (φ ψ : Ket d) (a : Qubit) (x : d × d) :
     out φ ψ (a, x) = (φ x.1 * ψ x.2 + (if a = 0 then 1 else -1) * φ x.2 * ψ x.1) / 2 := by
@@ -160,54 +156,34 @@ private lemma bornrow (φ ψ : Ket d) :
 
 omit [DecidableEq d] in
 private lemma cross (φ ψ : Ket d) :
-    (∑ x : d, ∑ y : d, star (φ x * ψ y) * (φ y * ψ x)) =
+    (∑ x : d × d, φ x.1 * ψ x.2 * star (φ x.2 * ψ x.1)) =
       (Complex.normSq (Braket.dot (φ : Bra d) ψ) : ℂ) := by
-  have eq x y :
-    star (φ x * ψ y) * (φ y * ψ x) = (star (φ x) * ψ x) * star (star (φ y) * ψ y) := by
-    simp; ring
-  simp_rw [eq, ← Finset.mul_sum, ← Finset.sum_mul]; rw [← star_sum]
-  change _ = (Complex.normSq (∑ x, star (φ x) * ψ x) : ℂ)
-  rw [Complex.normSq_eq_conj_mul_self]; exact mul_comm _ _
-
-omit [DecidableEq d] in
-private lemma normprod (φ ψ : Ket d) :
-    (∑ x : d, ∑ y : d, Complex.normSq (φ x * ψ y)) = 1 := by
-  simp [← Finset.mul_sum, φ.normalized, ψ.normalized]
+  rw [Fintype.sum_prod_type, Complex.normSq_eq_conj_mul_self, ← Braket.dot_swap_conj,
+    Braket.dot, Braket.dot, Fintype.sum_mul_sum]
+  refine sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ ?_
+  simp only [Bra.eq_conj, Complex.star_def, map_mul]
+  ac_rfl
 
 private lemma accept (φ ψ : Ket d) :
     born φ ψ = (1 + Complex.normSq (Braket.dot (φ : Bra d) ψ)) / 2 := by
-  rw [bornrow, Fintype.sum_prod_type]; simp_rw [final]
-  have h (a b : ℂ) :
-    4 * Complex.normSq ((a + b) / 2) =
-      Complex.normSq a + Complex.normSq b + 2 * (star a * b).re :=
-    by simp [Complex.normSq_apply, Complex.mul_re]; ring
-  have hp := normprod φ ψ; have hq := normprod φ ψ; rw [Finset.sum_comm] at hq
-  have cr := congrArg Complex.re (cross φ ψ)
-  simp only [Complex.re_sum, Complex.ofReal_re] at cr
-  have eq :
-    4 * (∑ x : d, ∑ y : d, Complex.normSq ((φ x * ψ y + φ y * ψ x) / 2)) =
-      1 + 1 + 2 * Complex.normSq (Braket.dot (φ : Bra d) ψ) :=
-    by
-    simp_rw [Finset.mul_sum, h, Finset.sum_add_distrib, ← Finset.mul_sum]
-    rw [hp, hq, cr]
-  simp only [ite_true, one_mul]; linarith
+  have hp : (∑ x : d × d, Complex.normSq (φ x.1 * ψ x.2)) = 1 := (φ.prod ψ).normalized
+  have hq : (∑ x : d × d, Complex.normSq (φ x.2 * ψ x.1)) = 1 :=
+    ((φ.prod ψ).relabel (Equiv.prodComm d d)).normalized
+  rw [bornrow]
+  simp only [final, ite_true, one_mul, Complex.normSq_div, Complex.normSq_add,
+    Complex.normSq_ofNat, ← Finset.sum_div, Finset.sum_add_distrib, ← Finset.mul_sum,
+    ← Complex.re_sum, ← Complex.star_def, hp, hq, cross, Complex.ofReal_re]
+  ring
 
 private lemma outnorm (φ ψ : Ket d) : (∑ z : K d, ‖out φ ψ z‖ ^ 2) = 1 := by
-  let u := ((Ket.basis (0 : Qubit)).prod (φ.prod ψ)).vec
-  have eq : star (out φ ψ) ⬝ᵥ out φ ψ = star u ⬝ᵥ u := by
-    change star ((circ d).val *ᵥ u) ⬝ᵥ ((circ d).val *ᵥ u) = _
-    rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec,
-      show (circ d).valᴴ * (circ d).val = 1 from (circ d).property.1, Matrix.one_mulVec]
-  have mass (w : K d → ℂ) : (star w ⬝ᵥ w) = (∑ i, ‖w i‖ ^ 2 : ℝ) := by
-    push_cast
-    simp only [dotProduct, Pi.star_apply]; apply sum_congr rfl; intro i _
-    rw [← Complex.ofReal_pow, ← Complex.normSq_eq_norm_sq,
-      Complex.normSq_eq_conj_mul_self]
-    rfl
-  rw [mass, mass] at eq
-  exact
-    (Complex.ofReal_injective eq).trans
-      ((Ket.basis (0 : Qubit)).prod (φ.prod ψ)).normalized'
+  let u := (Ket.basis (0 : Qubit)).prod (φ.prod ψ)
+  apply Complex.ofReal_injective
+  simp only [Complex.sq_norm, Complex.ofReal_sum, Complex.normSq_eq_conj_mul_self,
+    Complex.ofReal_one]
+  change star ((circ d).val *ᵥ u.vec) ⬝ᵥ ((circ d).val *ᵥ u.vec) = 1
+  rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec,
+    show (circ d).valᴴ * (circ d).val = 1 from (circ d).property.1, Matrix.one_mulVec]
+  exact Braket.dot_self_eq_one u
 
 omit [Fintype d] in
 private lemma projH : (P d).IsHermitian := by
@@ -329,31 +305,14 @@ def fingerprint {m : ℕ} [NeZero m] (x : Fin m → Qubit) : Ket (Fin m × Qubit
 
 private lemma agreement {m : ℕ} [NeZero m] (x y : Fin m → Qubit) :
     Braket.dot ((fp x) : Bra _) (fp y) = (1 - (hammingDist x y : ℝ) / m : ℝ) := by
-  change (∑ p : Fin m × Qubit, star (fp x p) * (fp y p)) = _
-  rw [Fintype.sum_prod_type]
-  have h (i : Fin m) :
-    (∑ a : Qubit, star (fp x (i, a)) * fp y (i, a)) =
-      if x i = y i then (((m : ℝ)⁻¹ : ℝ) : ℂ) else 0 := by
-    change
-      (∑ a : Qubit,
-          star (if a = x i then ((ck m : ℝ) : ℂ) else 0) *
-            (if a = y i then ((ck m : ℝ) : ℂ) else 0)) =
-        _
-    have sq : ((ck m : ℂ) * (ck m : ℂ)) = (((m : ℝ)⁻¹ : ℝ) : ℂ) := by
-      rw [← Complex.ofReal_mul, ← sq, ck2]
-    simp [apply_ite (star (R := ℂ)), ite_mul, sq, eq_comm]
-  simp_rw [h]; rw [← sum_filter]; simp only [sum_const, nsmul_eq_mul]; push_cast
-  have hc :=
-    Finset.card_filter_add_card_filter_not (s := univ) (fun i : Fin m ↦ x i = y i)
-  change
-    (univ.filter (fun i ↦ x i = y i)).card + hammingDist x y =
-      (univ : Finset (Fin m)).card at hc
-  rw [card_univ, Fintype.card_fin] at hc
-  have hm : (m : ℂ) ≠ 0 := by exact_mod_cast NeZero.ne m
-  have hz :
-    (((univ.filter (fun i ↦ x i = y i)).card : ℕ) : ℂ) + (hammingDist x y : ℂ) = m := by
-    exact_mod_cast hc
-  field_simp; linear_combination hz
+  rw [Braket.dot, Fintype.sum_prod_type]
+  trans ∑ i, (1 - if x i ≠ y i then 1 else 0) * (m : ℂ)⁻¹
+  · refine sum_congr rfl fun i _ ↦ ?_
+    simp only [Bra.eq_conj, Ket.apply, fp, apply_ite (starRingEnd ℂ), map_zero, ite_mul,
+      zero_mul, Fintype.sum_ite_eq']
+    by_cases h : x i = y i <;> simp [h, ← sq, ← Complex.ofReal_pow, ck2]
+  · rw [← Finset.sum_mul, Finset.sum_sub_distrib, Finset.sum_boole]
+    simp [hammingDist, sub_mul, div_eq_mul_inv, NeZero.ne m]
 
 private lemma exactProb {m : ℕ} [NeZero m] (x y : Fin m → Qubit) (t : ℕ) :
     allZero t (fp x) (fp y) = ((1 + (1 - (hammingDist x y : ℝ) / m) ^ 2) / 2) ^ t := by
@@ -363,14 +322,13 @@ private lemma bound {m : ℕ} [NeZero m] (x y : Fin m → Qubit) (t : ℕ) (δ :
     (hδ : δ * m ≤ hammingDist x y) :
     allZero t (fp x) (fp y) ≤ ((1 + (1 - δ) ^ 2) / 2) ^ t := by
   have hm : 0 < (m : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne m)
-  have hd : hammingDist x y ≤ m := (card_filter_le _ _).trans_eq (by simp)
-  have lo : 0 ≤ 1 - (hammingDist x y : ℝ) / m := by
-    rw [sub_nonneg, div_le_one hm]
-    exact_mod_cast hd
-  have hi : 1 - (hammingDist x y : ℝ) / m ≤ 1 - δ :=
-    sub_le_sub_left ((le_div_iff₀ hm).mpr hδ) _
-  rw [exactProb]; apply pow_le_pow_left₀ (by positivity)
-  have h := pow_le_pow_left₀ lo hi 2; linarith
+  have hd : (hammingDist x y : ℝ) ≤ m := by
+    exact_mod_cast hammingDist_le_card_fintype.trans_eq (Fintype.card_fin m)
+  rw [exactProb]
+  gcongr
+  · exact sub_nonneg.mpr ((div_le_one hm).mpr hd)
+  · exact (le_div_iff₀ hm).mpr hδ
+
 /-- **Fingerprint overlap and size.** For length-$m$ binary words $x,y$ with $m>0$, the
 inner product of their indexed-bit fingerprints is $1-d/m$, where $d$ is their Hamming
 distance. The fingerprint has $2m$ basis labels, so it fits in $1+\lceil\log_2 m\rceil$
