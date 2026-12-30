@@ -6,4 +6,6 @@ A [two-way Parikh automaton on finite words](../../../automata-and-formal-langua
 
 - [Parikh automata over infinite words](parikh-automata-over-infinite-words.md)
 - [Emptiness of deterministic safety and co-Büchi Parikh automata is undecidable](emptiness-of-deterministic-safety-parikh.md)
+- [Safe words of Parikh automata and the safety condition](safe-words-and-the-safety-condition.md)
+- [Prefix sums that follow a counter machine](prefix-sums-that-follow-a-counter-machine.md)
 - [Deterministic Parikh automata check infinite runs of counter machines](safe-words-of-parikh-automata-and-counter-machines.md)

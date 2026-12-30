@@ -9,17 +9,23 @@ set $C$ such that:
 2. $(\mathcal{A}', C)$ accepts some infinite word under the co-Büchi condition if and only if $M$ has a configuration, reachable
    or not, from which its run is infinite.
 
-## Expansion
-
-A good expansion adds a page for the first statement in terms of finite words: a safe word of a Parikh automaton over
-finite words is an infinite word all of whose finite prefixes are accepted, and the safety condition says that the
-word is safe.
-
 ## Depends on
 
 - [Parikh automata over infinite words](parikh-automata-over-infinite-words.md)
 - [Whether a counter machine has an infinite run from some configuration is undecidable](../../../equivalence-of-models/counter-machines/infinite-runs-from-arbitrary-configurations.md), for
   deterministic counter machines and their configurations
+
+## Proof depends on
+
+- [Prefix sums that follow a counter machine](prefix-sums-that-follow-a-counter-machine.md), for the automata and the set $C$
+
+## Related results
+
+- [Safe words of Parikh automata and the safety condition](safe-words-and-the-safety-condition.md): for a deterministic automaton the first statement says that there is an infinite word all of whose finite prefixes are accepted
+
+## Expansion
+
+The automaton $\mathcal A$ is the one of the linked page, and $\mathcal A'$ first reads an arbitrary configuration. No further steps need pages. A source check compares the first statement with the cited lemma.
 
 ## Sources
 
