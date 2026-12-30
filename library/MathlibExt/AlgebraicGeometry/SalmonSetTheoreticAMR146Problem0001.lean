@@ -1022,38 +1022,31 @@ private theorem cyclic_of_pow_ne_zero {n : ℕ} (X : Matrix (Fin n) (Fin n) ℂ)
       rw [hpow, Matrix.zero_mulVec, smul_zero]
   · simp
 
-private theorem finrank_range_mul_add {n : ℕ} (X B : Matrix (Fin n) (Fin n) ℂ) :
-    Module.finrank ℂ (LinearMap.range (Matrix.toLin' (X * B))) +
-      Module.finrank ℂ (LinearMap.ker
-        ((Matrix.toLin' X).domRestrict (LinearMap.range (Matrix.toLin' B)))) =
-    Module.finrank ℂ (LinearMap.range (Matrix.toLin' B)) := by
-  have h := LinearMap.finrank_range_add_finrank_ker
-    ((Matrix.toLin' X).domRestrict (LinearMap.range (Matrix.toLin' B)))
-  rwa [LinearMap.range_domRestrict, ← LinearMap.range_comp, ← Matrix.toLin'_mul] at h
+/-- A nilpotent complex $n × n$ matrix with no cyclic vector has zero $(n-1)$st power. -/
+private theorem pow_pred_eq_zero_of_not_cyclic {n : ℕ} (X : Matrix (Fin n) (Fin n) ℂ)
+    (hX : IsNilpotent X) (hc : ∀ v, ¬ IsUnit (krylovN X v).det) : X ^ (n - 1) = 0 := by
+  refine Matrix.ext_iff_mulVec.mpr fun v => ?_
+  rw [Matrix.zero_mulVec]
+  by_contra hv
+  exact hc v (cyclic_of_pow_ne_zero X (pow_card_eq_zero_of_nilpotent hX) v hv)
 
-private theorem finrank_ker_domRestrict_le {n : ℕ} (X : Matrix (Fin n) (Fin n) ℂ)
-    (p : Submodule ℂ (Fin n → ℂ)) :
-    Module.finrank ℂ (LinearMap.ker ((Matrix.toLin' X).domRestrict p)) ≤
-      Module.finrank ℂ (LinearMap.ker (Matrix.toLin' X)) := by
-  refine LinearMap.finrank_le_finrank_of_injective (f := LinearMap.codRestrict
-    (LinearMap.ker (Matrix.toLin' X)) (p.subtype ∘ₗ (LinearMap.ker
-      ((Matrix.toLin' X).domRestrict p)).subtype) fun x => ?_) ?_
-  · rw [LinearMap.mem_ker]
-    have hx := x.2
-    rw [LinearMap.mem_ker, LinearMap.domRestrict_apply] at hx
-    simpa using hx
-  · intro x y hxy
-    have h := congrArg Subtype.val hxy
-    simp only [LinearMap.codRestrict_apply, LinearMap.coe_comp, Function.comp_apply,
-      Submodule.coe_subtype] at h
-    exact Subtype.ext (Subtype.ext h)
-
-private theorem finrank_ker_domRestrict_eq {n : ℕ} (X : Matrix (Fin n) (Fin n) ℂ)
-    (p : Submodule ℂ (Fin n → ℂ)) (hp : LinearMap.ker (Matrix.toLin' X) ≤ p) :
-    Module.finrank ℂ (LinearMap.ker ((Matrix.toLin' X).domRestrict p)) =
-      Module.finrank ℂ (LinearMap.ker (Matrix.toLin' X)) := by
-  rw [LinearMap.ker_domRestrict]
-  exact (Submodule.comapSubtypeEquivOfLe hp).finrank_eq
+/-- A complex $4 × 4$ matrix whose cube vanishes and whose kernel lies in its range
+has rank two and square zero. -/
+private theorem rank_two_of_cube_zero (X : Matrix (Fin 4) (Fin 4) ℂ) (hX : X * (X * X) = 0)
+    (hker : LinearMap.ker (Matrix.toLin' X) ≤ LinearMap.range (Matrix.toLin' X)) :
+    Module.finrank ℂ (LinearMap.range (Matrix.toLin' X)) = 2 ∧ X * X = 0 := by
+  have hrk := LinearMap.finrank_range_add_finrank_ker (Matrix.toLin' X)
+  rw [Module.finrank_fin_fun] at hrk
+  have h2 := LinearMap.finrank_range_add_finrank_ker
+    ((Matrix.toLin' X).domRestrict (LinearMap.range (Matrix.toLin' X)))
+  rw [LinearMap.range_domRestrict, ← LinearMap.range_comp, ← Matrix.toLin'_mul,
+    LinearMap.ker_domRestrict, (Submodule.comapSubtypeEquivOfLe hker).finrank_eq] at h2
+  have hsub : LinearMap.range (Matrix.toLin' (X * X)) ≤ LinearMap.ker (Matrix.toLin' X) := by
+    rw [LinearMap.range_le_ker_iff, ← Matrix.toLin'_mul, hX, map_zero]
+  have hle := Submodule.finrank_mono hsub
+  refine ⟨by omega, Matrix.toLin'.injective ?_⟩
+  rw [Matrix.toLin'_mul, map_zero, ← LinearMap.range_le_ker_iff]
+  exact (Submodule.eq_of_le_of_finrank_le hker (by omega)).ge
 
 -- A non-local matrix commuting with a square-zero `4 × 4` matrix of rank two.
 private theorem nonlocal_commuting_sqZero (X : Matrix (Fin 4) (Fin 4) ℂ) (hX : X * X = 0)
@@ -1069,10 +1062,8 @@ private theorem nonlocal_commuting_sqZero (X : Matrix (Fin 4) (Fin 4) ℂ) (hX :
     exact ⟨this 0, this 1⟩
   have hU : IsUnit U.det := by
     rw [← Matrix.isUnit_iff_isUnit_det, ← Matrix.linearIndependent_col_iff_isUnit]
-    have hcol : U.col = cols := by
-      funext k i
-      rfl
-    rw [hcol, Fintype.linearIndependent_iff]
+    change LinearIndependent ℂ cols
+    rw [Fintype.linearIndependent_iff]
     intro a ha
     simp only [Fin.sum_univ_four, cols, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons] at ha
@@ -1087,12 +1078,10 @@ private theorem nonlocal_commuting_sqZero (X : Matrix (Fin 4) (Fin 4) ℂ) (hX :
     exacts [h0, h1, h2, h3]
   let J : Matrix (Fin 4) (Fin 4) ℂ := !![0, 1, 0, 0; 0, 0, 0, 0; 0, 0, 0, 1; 0, 0, 0, 0]
   let D : Matrix (Fin 4) (Fin 4) ℂ := Matrix.diagonal ![1, 1, 0, 0]
-  have hcolX : ∀ i k, (X * U) i k = (X *ᵥ cols k) i := by
-    intro i k
-    simp [U, Matrix.mul_apply, Matrix.mulVec, dotProduct]
   have hXU : X * U = U * J := by
     ext i k
-    rw [hcolX, Matrix.mul_apply, Fin.sum_univ_four]
+    change (X *ᵥ cols k) i = _
+    rw [Matrix.mul_apply, Fin.sum_univ_four]
     fin_cases k
     · simp [cols, hXX, J]
     · simp [cols, J, U]
@@ -1156,42 +1145,19 @@ private theorem cyclic_or_nonlocal {n : ℕ} (hn2 : 2 ≤ n) (hn4 : n ≤ 4)
   push Not at hA
   have hker : LinearMap.ker (Matrix.toLin' X) ≤ LinearMap.range (Matrix.toLin' X) :=
     fun w hw => hA w (by simpa using hw)
-  have hXn := pow_card_eq_zero_of_nilpotent hX
-  by_cases hc : X ^ (n - 1) = 0
-  swap
-  · left
-    have : ∃ v, (X ^ (n - 1)) *ᵥ v ≠ 0 := by
-      by_contra hcon
-      push Not at hcon
-      apply hc
-      apply Matrix.toLin'.injective
-      refine LinearMap.ext fun v => ?_
-      rw [Matrix.toLin'_apply, map_zero, LinearMap.zero_apply]
-      exact hcon v
-    obtain ⟨v, hv⟩ := this
-    exact ⟨v, cyclic_of_pow_ne_zero X hXn v hv⟩
-  right
-  have hrk := LinearMap.finrank_range_add_finrank_ker (Matrix.toLin' X)
-  rw [Module.finrank_fin_fun] at hrk
-  have hkr := Submodule.finrank_mono hker
-  have h2 := finrank_range_mul_add X X
-  rw [finrank_ker_domRestrict_eq X _ hker] at h2
-  have h3 := finrank_range_mul_add X (X * X)
-  have h3' := finrank_ker_domRestrict_le X (LinearMap.range (Matrix.toLin' (X * X)))
+  refine or_iff_not_imp_left.mpr fun hcyc => ?_
+  have hc := pow_pred_eq_zero_of_not_cyclic X hX (not_exists.mp hcyc)
   obtain rfl | rfl | rfl : n = 2 ∨ n = 3 ∨ n = 4 := by omega
-  · -- `n = 2`: `X = 0`
-    have : Module.finrank ℂ (LinearMap.range (Matrix.toLin' X)) = 0 :=
-      (finrank_range_eq_zero_iff X).mpr (by simpa using hc)
+  · simp at hc
+    simp [hc] at hker
+  · have hXX : X * X = 0 := by simpa [sq] using hc
+    have heq := le_antisymm hker (by
+      rw [LinearMap.range_le_ker_iff, ← Matrix.toLin'_mul, hXX, map_zero])
+    have hrk := LinearMap.finrank_range_add_finrank_ker (Matrix.toLin' X)
+    rw [heq, Module.finrank_fin_fun] at hrk
     omega
-  · -- `n = 3`: `X ^ 2 = 0`
-    have : Module.finrank ℂ (LinearMap.range (Matrix.toLin' (X * X))) = 0 :=
-      (finrank_range_eq_zero_iff _).mpr (by simpa [sq] using hc)
-    omega
-  · -- `n = 4`: `X ^ 3 = 0`, so `X * X = 0` and `X` has rank two
-    have h30 : Module.finrank ℂ (LinearMap.range (Matrix.toLin' (X * (X * X)))) = 0 :=
-      (finrank_range_eq_zero_iff _).mpr (by simpa [pow_succ, Matrix.mul_assoc] using hc)
-    have hr1 : Module.finrank ℂ (LinearMap.range (Matrix.toLin' X)) = 2 := by omega
-    have hXX : X * X = 0 := (finrank_range_eq_zero_iff _).mp (by omega)
+  · obtain ⟨hr1, hXX⟩ := rank_two_of_cube_zero X (by simpa [pow_succ, Matrix.mul_assoc] using hc)
+      hker
     let b : Module.Basis (Fin 2) ℂ (LinearMap.range (Matrix.toLin' X)) :=
       Module.finBasisOfFinrankEq ℂ _ hr1
     choose u hu using fun i : Fin 2 => (b i).2
@@ -1298,10 +1264,8 @@ private theorem normal_form_31 (X : Matrix (Fin 4) (Fin 4) ℂ) (hX3 : X * (X * 
   have hXX : ∀ u, X *ᵥ (X *ᵥ u) = (X * X) *ᵥ u := fun u => Matrix.mulVec_mulVec _ _ _
   refine ⟨U, ?_, ?_⟩
   · rw [← Matrix.isUnit_iff_isUnit_det, ← Matrix.linearIndependent_col_iff_isUnit]
-    have hcol : U.col = cols := by
-      funext k i
-      rfl
-    rw [hcol, Fintype.linearIndependent_iff]
+    change LinearIndependent ℂ cols
+    rw [Fintype.linearIndependent_iff]
     intro a ha
     simp only [Fin.sum_univ_four, cols, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons] at ha
@@ -1336,11 +1300,9 @@ private theorem normal_form_31 (X : Matrix (Fin 4) (Fin 4) ℂ) (hX3 : X * (X * 
     intro k
     fin_cases k
     exacts [h0c, h1c, h2c, h3c]
-  · have hcolX : ∀ i k, (X * U) i k = (X *ᵥ cols k) i := by
-      intro i k
-      simp [U, Matrix.mul_apply, Matrix.mulVec, dotProduct]
-    ext i k
-    rw [hcolX, Matrix.mul_apply, Fin.sum_univ_four]
+  · ext i k
+    change (X *ᵥ cols k) i = _
+    rw [Matrix.mul_apply, Fin.sum_univ_four]
     fin_cases k
     · simp [cols, hXXX, J31]
     · simp [cols, hXX, J31, U]
@@ -1510,16 +1472,7 @@ private theorem exists_ker_not_range (X : Matrix (Fin 4) (Fin 4) ℂ) (hX3 : X *
   push Not at hcon
   have hker : LinearMap.ker (Matrix.toLin' X) ≤ LinearMap.range (Matrix.toLin' X) :=
     fun w hw => hcon w (by simpa using hw)
-  have hrk := LinearMap.finrank_range_add_finrank_ker (Matrix.toLin' X)
-  rw [Module.finrank_fin_fun] at hrk
-  have hkr := Submodule.finrank_mono hker
-  have h2 := finrank_range_mul_add X X
-  rw [finrank_ker_domRestrict_eq X _ hker] at h2
-  have h3 := finrank_range_mul_add X (X * X)
-  have h3' := finrank_ker_domRestrict_le X (LinearMap.range (Matrix.toLin' (X * X)))
-  have h30 : Module.finrank ℂ (LinearMap.range (Matrix.toLin' (X * (X * X)))) = 0 :=
-    (finrank_range_eq_zero_iff _).mpr hX3
-  exact hX2 ((finrank_range_eq_zero_iff _).mp (by omega))
+  exact hX2 (rank_two_of_cube_zero X hX3 hker).2
 
 -- The independent case through a commuting matrix `X` of Jordan type (3, 1).
 private theorem indep_via_X (hNL : NonLocalOK 4) (N : Fin 3 → Matrix (Fin 4) (Fin 4) ℂ)
@@ -1528,28 +1481,10 @@ private theorem indep_via_X (hNL : NonLocalOK 4) (N : Fin 3 → Matrix (Fin 4) (
     (hX2 : X * X ≠ 0) (hXc : ∀ v, ¬ IsUnit (krylovN X v).det) :
     N ∈ closure (simulDiagN 4 3) := by
   have hX3 : X * (X * X) = 0 := by
-    by_contra h3
-    have : ∃ v, (X ^ (4 - 1)) *ᵥ v ≠ 0 := by
-      by_contra hcon
-      push Not at hcon
-      apply h3
-      have h' : X ^ 3 = 0 := by
-        apply Matrix.toLin'.injective
-        refine LinearMap.ext fun v => ?_
-        rw [Matrix.toLin'_apply, map_zero, LinearMap.zero_apply]
-        exact hcon v
-      simpa [pow_succ, Matrix.mul_assoc] using h'
-    obtain ⟨v, hv⟩ := this
-    exact hXc v (cyclic_of_pow_ne_zero X (pow_card_eq_zero_of_nilpotent hX) v hv)
+    simpa [pow_succ, Matrix.mul_assoc] using pow_pred_eq_zero_of_not_cyclic X hX hXc
   obtain ⟨w, hw, hwr⟩ := exists_ker_not_range X hX3 hX2
   obtain ⟨v, hv⟩ : ∃ v, (X * X) *ᵥ v ≠ 0 := by
-    by_contra hcon
-    push Not at hcon
-    apply hX2
-    apply Matrix.toLin'.injective
-    refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, map_zero, LinearMap.zero_apply]
-    exact hcon v
+    simpa only [ne_eq, Matrix.ext_iff_mulVec, Matrix.zero_mulVec, not_forall] using hX2
   obtain ⟨U, hU, hXU⟩ := normal_form_31 X hX3 v w hv hw hwr
   refine indep_case_31 hNL N hN U hU fun i => ?_
   have hJ : U⁻¹ * X * U = J31 := by
@@ -1563,20 +1498,6 @@ private theorem indep_via_X (hNL : NonLocalOK 4) (N : Fin 3 → Matrix (Fin 4) (
     have := conj_powN U⁻¹ (Matrix.isUnit_nonsing_inv_det U hU) (N i) m
     rw [Matrix.nonsing_inv_nonsing_inv _ hU] at this
     rw [this, hm, Matrix.mul_zero, Matrix.zero_mul]
-
-private theorem pow_pred_eq_zero_of_not_cyclic {n : ℕ} (X : Matrix (Fin n) (Fin n) ℂ)
-    (hX : IsNilpotent X) (hc : ∀ v, ¬ IsUnit (krylovN X v).det) : X ^ (n - 1) = 0 := by
-  by_contra h
-  have : ∃ v, (X ^ (n - 1)) *ᵥ v ≠ 0 := by
-    by_contra hcon
-    push Not at hcon
-    apply h
-    apply Matrix.toLin'.injective
-    refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, map_zero, LinearMap.zero_apply]
-    exact hcon v
-  obtain ⟨v, hv⟩ := this
-  exact hc v (cyclic_of_pow_ne_zero X (pow_card_eq_zero_of_nilpotent hX) v hv)
 
 -- A non-cyclic nilpotent matrix of size at most four with nonzero square has size four.
 private theorem eq_four_of_sq_ne_zero {n : ℕ} (hn2 : 2 ≤ n) (hn4 : n ≤ 4)
@@ -1696,27 +1617,18 @@ private theorem three_le_of_kill_range {n : ℕ} (K : Submodule ℂ (Fin n → �
   rw [hC] at hle
   linarith [mul_comm (n - Module.finrank ℂ K) (Module.finrank ℂ K)]
 
--- In the remaining square-zero case the size is four, the joint image has dimension two, and
--- some combination `N 0`, `N 1`, `N 2` or `N 0 + N 1` has rank two.
+/-- Let three linearly independent complex $n × n$ matrices with $n ≤ 4$ kill a subspace $W$
+containing their images. If each distinct pair's common kernel lies in the sum of its images,
+then $n = 4$ and some linear combination with first or second coefficient one has rank two
+and image $W$. -/
 private theorem sqZero_structure {n : ℕ} (hn4 : n ≤ 4) (N : Fin 3 → Matrix (Fin n) (Fin n) ℂ)
-    (hprod : ∀ i j, N i * N j = 0) (hind : LinearIndependent ℂ N)
+    (W : Submodule ℂ (Fin n → ℂ)) (hkillW : ∀ i, ∀ k ∈ W, N i *ᵥ k = 0)
+    (hrangeW : ∀ i y, N i *ᵥ y ∈ W) (hind : LinearIndependent ℂ N)
     (hpair : ∀ i j, i ≠ j → ∀ w, N i *ᵥ w = 0 → N j *ᵥ w = 0 →
       w ∈ LinearMap.range (Matrix.toLin' (N i)) ⊔ LinearMap.range (Matrix.toLin' (N j))) :
-    n = 4 ∧ ∃ x : Fin 3 → ℂ, (x = ![1, 0, 0] ∨ x = ![0, 1, 0] ∨ x = ![0, 0, 1] ∨
-      x = ![1, 1, 0]) ∧
+    n = 4 ∧ ∃ x : Fin 3 → ℂ, (x 0 = 1 ∨ x 1 = 1) ∧
       Module.finrank ℂ (LinearMap.range (Matrix.toLin' (∑ i, x i • N i))) = 2 ∧
-      LinearMap.range (Matrix.toLin' (∑ i, x i • N i)) =
-        ⨆ i, LinearMap.range (Matrix.toLin' (N i)) := by
-  set W := ⨆ i, LinearMap.range (Matrix.toLin' (N i)) with hWdef
-  have hrangeW : ∀ i x, N i *ᵥ x ∈ W := fun i x => Submodule.mem_iSup_of_mem i ⟨x, rfl⟩
-  have hkillW : ∀ i, ∀ k ∈ W, N i *ᵥ k = 0 := by
-    intro i k hk
-    have hle : W ≤ LinearMap.ker (Matrix.toLin' (N i)) := by
-      refine iSup_le fun j => ?_
-      rintro _ ⟨y, rfl⟩
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec,
-        hprod i j, Matrix.zero_mulVec]
-    simpa using hle hk
+      LinearMap.range (Matrix.toLin' (∑ i, x i • N i)) = W := by
   have h3 := three_le_of_kill_range W N hind hkillW hrangeW
   have hdn : Module.finrank ℂ W ≤ n := by
     simpa using Submodule.finrank_le W
@@ -1780,31 +1692,14 @@ private theorem sqZero_structure {n : ℕ} (hn4 : n ≤ 4) (N : Fin 3 → Matrix
     exact W.sum_mem fun i _ => by
       rw [Matrix.smul_mulVec]
       exact W.smul_mem _ (hrangeW i y)
-  have hsingle : ∀ k : Fin 3, ∑ i, (Pi.single k (1 : ℂ) : Fin 3 → ℂ) i • N i = N k := by
-    intro k
-    simp [Pi.single_apply]
+  suffices ∃ x : Fin 3 → ℂ, (x 0 = 1 ∨ x 1 = 1) ∧ (∑ i, x i • N i).rank = 2 by
+    obtain ⟨x, hx, hr⟩ := this
+    exact ⟨x, hx, hr, hfin x hr⟩
   by_cases h0 : Module.finrank ℂ (LinearMap.range (Matrix.toLin' (N 0))) = 2
-  · have hs : ∑ i, (![1, 0, 0] : Fin 3 → ℂ) i • N i = N 0 := by
-      simp [Fin.sum_univ_three]
-    refine ⟨![1, 0, 0], Or.inl rfl, ?_, ?_⟩
-    · rw [hs]
-      exact h0
-    · exact hfin _ (by rw [hs]; exact h0)
+  · exact ⟨![1, 0, 0], Or.inl rfl, by simpa [Fin.sum_univ_three] using! h0⟩
   by_cases h1 : Module.finrank ℂ (LinearMap.range (Matrix.toLin' (N 1))) = 2
-  · have hs : ∑ i, (![0, 1, 0] : Fin 3 → ℂ) i • N i = N 1 := by
-      simp [Fin.sum_univ_three]
-    refine ⟨![0, 1, 0], Or.inr (Or.inl rfl), ?_, ?_⟩
-    · rw [hs]
-      exact h1
-    · exact hfin _ (by rw [hs]; exact h1)
-  by_cases h2 : Module.finrank ℂ (LinearMap.range (Matrix.toLin' (N 2))) = 2
-  · have hs : ∑ i, (![0, 0, 1] : Fin 3 → ℂ) i • N i = N 2 := by
-      simp [Fin.sum_univ_three]
-    refine ⟨![0, 0, 1], Or.inr (Or.inr (Or.inl rfl)), ?_, ?_⟩
-    · rw [hs]
-      exact h2
-    · exact hfin _ (by rw [hs]; exact h2)
-  -- all ranks are at most one: `N 0 + N 1` has rank two
+  · exact ⟨![0, 1, 0], Or.inr rfl, by simpa [Fin.sum_univ_three] using! h1⟩
+  -- Both ranks are at most one: `N 0 + N 1` has rank two.
   have hr0 := hrW 0
   have hr1 := hrW 1
   have hk0 := hrk 0
@@ -1837,12 +1732,7 @@ private theorem sqZero_structure {n : ℕ} (hn4 : n ≤ 4) (N : Fin 3 → Matrix
   rw [Module.finrank_fin_fun, hker] at hrk01
   have hX2 : Module.finrank ℂ (LinearMap.range (Matrix.toLin' (N 0 + N 1))) = 2 := by
     omega
-  have hsum01 : ∑ i, (![1, 1, 0] : Fin 3 → ℂ) i • N i = N 0 + N 1 := by
-    simp [Fin.sum_univ_three]
-  refine ⟨![1, 1, 0], Or.inr (Or.inr (Or.inr rfl)), ?_, ?_⟩
-  · rw [hsum01]
-    exact hX2
-  · exact hfin _ (by rw [hsum01]; exact hX2)
+  exact ⟨![1, 1, 0], Or.inl rfl, by simpa [Fin.sum_univ_three] using! hX2⟩
 
 -- The `4 × 4` matrix with upper-right block `M` and zeros elsewhere.
 private def blockM (M : Matrix (Fin 2) (Fin 2) ℂ) : Matrix (Fin 4) (Fin 4) ℂ :=
@@ -1878,10 +1768,8 @@ private theorem sqZero_normal_form (N : Fin 3 → Matrix (Fin 4) (Fin 4) ℂ) (x
     exact ⟨this 0, this 1⟩
   have hU : IsUnit U.det := by
     rw [← Matrix.isUnit_iff_isUnit_det, ← Matrix.linearIndependent_col_iff_isUnit]
-    have hcol : U.col = cols := by
-      funext k i
-      rfl
-    rw [hcol, Fintype.linearIndependent_iff]
+    change LinearIndependent ℂ cols
+    rw [Fintype.linearIndependent_iff]
     intro a ha
     simp only [Fin.sum_univ_four, cols, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons] at ha
@@ -1894,20 +1782,14 @@ private theorem sqZero_normal_form (N : Fin 3 → Matrix (Fin 4) (Fin 4) ℂ) (x
     intro k
     fin_cases k
     exacts [h0, h1, h2, h3]
-  have hUe : ∀ c, U *ᵥ Pi.single c 1 = cols c := by
-    intro c
-    ext r
-    simp [U, Matrix.mulVec, dotProduct, Pi.single_apply]
-  have hcolB : ∀ (B : Matrix (Fin 4) (Fin 4) ℂ) (r c : Fin 4), B r c = (B *ᵥ Pi.single c 1) r := by
-    intro B r c
-    simp [Matrix.mulVec, dotProduct, Pi.single_apply]
   have hcolmul : ∀ (A : Matrix (Fin 4) (Fin 4) ℂ) (r c : Fin 4),
-      (U⁻¹ * A * U) r c = (U⁻¹ *ᵥ (A *ᵥ cols c)) r := by
-    intro A r c
-    rw [hcolB (U⁻¹ * A * U) r c, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hUe]
+      (U⁻¹ * A * U) r c = (U⁻¹ *ᵥ (A *ᵥ cols c)) r := fun A r c =>
+    congrFun (Matrix.mulVec_mulVec (cols c) U⁻¹ A).symm r
   have hUinv : ∀ c, U⁻¹ *ᵥ cols c = Pi.single c 1 := by
     intro c
-    rw [← hUe c, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hU, Matrix.one_mulVec]
+    change U⁻¹ *ᵥ U.col c = _
+    rw [← Matrix.mulVec_single_one, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hU,
+      Matrix.one_mulVec]
   have hW23 : ∀ w ∈ W, ∀ r : Fin 4, 2 ≤ (r : ℕ) → (U⁻¹ *ᵥ w) r = 0 := by
     intro w hw r hr
     have hw' : w ∈ LinearMap.range (Matrix.toLin' X) := hX ▸ hw
@@ -1947,8 +1829,6 @@ private theorem sqZero_normal_form (N : Fin 3 → Matrix (Fin 4) (Fin 4) ℂ) (x
       exact hzero A hAk hAr _ _ (by simp)
   refine ⟨U, hU, M, fun j => hblock (N j) (hkill j) (hrangeW j), ?_⟩
   -- the block of `X` is the identity
-  have hXr : ∀ y, X *ᵥ y ∈ W := fun y => hX ▸ ⟨y, rfl⟩
-  have hXb := hblock X hXkill hXr
   have hXsum : U⁻¹ * X * U = ∑ j, x j • (U⁻¹ * N j * U) := by
     rw [hXdef, Matrix.mul_sum, Matrix.sum_mul]
     simp only [Matrix.mul_smul, Matrix.smul_mul]
@@ -1959,20 +1839,12 @@ private theorem sqZero_normal_form (N : Fin 3 → Matrix (Fin 4) (Fin 4) ℂ) (x
     intro r
     rw [hcolmul, show X *ᵥ cols 3 = cols 1 by simp [cols, hu'], hUinv]
   ext p q
-  have hent : ∀ r c, (U⁻¹ * X * U) r c = ∑ j, x j * (U⁻¹ * N j * U) r c := by
-    intro r c
-    rw [hXsum, Matrix.sum_apply]
-    simp
-  have e02 := hX2c 0
-  have e12 := hX2c 1
-  have e03 := hX3c 0
-  have e13 := hX3c 1
-  rw [hent] at e02 e12 e03 e13
+  rw [hXsum] at hX2c hX3c
   fin_cases p <;> fin_cases q
-  · simpa [M, Matrix.sum_apply] using e02
-  · simpa [M, Matrix.sum_apply] using e03
-  · simpa [M, Matrix.sum_apply] using e12
-  · simpa [M, Matrix.sum_apply] using e13
+  · simpa [M, Matrix.sum_apply] using hX2c 0
+  · simpa [M, Matrix.sum_apply] using hX3c 0
+  · simpa [M, Matrix.sum_apply] using hX2c 1
+  · simpa [M, Matrix.sum_apply] using hX3c 1
 
 -- The discriminant of the characteristic polynomial of a `2 × 2` matrix.
 private def disc2 (M : Matrix (Fin 2) (Fin 2) ℂ) : ℂ := (M 0 0 - M 1 1) ^ 2 + 4 * (M 0 1 * M 1 0)
@@ -2183,6 +2055,31 @@ private theorem sqZero_finish (hNL : NonLocalOK 4) (N : Fin 3 → Matrix (Fin 4)
     (conj_nonlocal U hU _ (blockDiag2_nonlocal MB hb))
     hPx hPb
 
+/-- For three linearly independent complex $2 × 2$ matrices, if a combination with first
+or second coefficient one equals the identity, some combination has nonzero discriminant. -/
+private theorem exists_disc2_ne_zero (M : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ)
+    (hind : LinearIndependent ℂ M) (x : Fin 3 → ℂ) (hx : x 0 = 1 ∨ x 1 = 1)
+    (hxM : ∑ j, x j • M j = 1) : ∃ b : Fin 3 → ℂ, disc2 (∑ j, b j • M j) ≠ 0 := by
+  -- Complete the identity to a basis of the span by omitting a pivot column.
+  obtain ⟨k, i, hk, hki, hk2, hi2⟩ : ∃ k i : Fin 3, x k = 1 ∧ k ≠ i ∧ k ≠ 2 ∧ i ≠ 2 := by
+    rcases hx with h | h
+    · exact ⟨0, 1, h, by simp⟩
+    · exact ⟨1, 0, h, by simp⟩
+  have hs : ∀ (i : Fin 3) (c : ℂ), ∑ j, (Pi.single i c : Fin 3 → ℂ) j • M j = c • M i := by
+    intro i c
+    simp [Pi.single_apply, ite_smul]
+  have h := disc2_ne_zero_of_indep (M i) (M 2) fun α β γ he => by
+    have ha := Fintype.linearIndependent_iff.mp hind (α • x + Pi.single i β + Pi.single 2 γ) (by
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_smul, Finset.sum_add_distrib,
+        mul_smul, ← Finset.smul_sum, hxM, hs, he])
+    have hα : α = 0 := by simpa [hk, hki, hk2] using ha k
+    exact ⟨hα, by simpa [hα, hi2] using ha i, by simpa [hα, hi2.symm] using ha 2⟩
+  rcases h with h | h | h
+  · exact ⟨Pi.single i 1, by simpa only [hs, one_smul] using h⟩
+  · exact ⟨Pi.single 2 1, by simpa only [hs, one_smul] using h⟩
+  · exact ⟨Pi.single i 1 + Pi.single 2 1, by
+      simpa only [Pi.add_apply, add_smul, Finset.sum_add_distrib, hs, one_smul] using h⟩
+
 -- The remaining square-zero case: all products vanish, the common kernel lies in the joint
 -- image, and no pair of the matrices has a common kernel vector outside their joint image.
 private theorem sqZero_hard_case {n : ℕ} (hn2 : 2 ≤ n) (hn4 : n ≤ 4)
@@ -2191,22 +2088,20 @@ private theorem sqZero_hard_case {n : ℕ} (hn2 : 2 ≤ n) (hn4 : n ≤ 4)
     (hpair : ∀ i j, i ≠ j → ∀ w, N i *ᵥ w = 0 → N j *ᵥ w = 0 →
       w ∈ LinearMap.range (Matrix.toLin' (N i)) ⊔ LinearMap.range (Matrix.toLin' (N j))) :
     N ∈ closure (simulDiagN n 3) := by
-  obtain ⟨hn, x, hxcases, hX2, hXW⟩ := sqZero_structure hn4 N hprod hind hpair
-  subst hn
-  set W := ⨆ i, LinearMap.range (Matrix.toLin' (N i)) with hWdef
+  let W := ⨆ i, LinearMap.range (Matrix.toLin' (N i))
   have hrangeW : ∀ i y, N i *ᵥ y ∈ W := fun i y => Submodule.mem_iSup_of_mem i ⟨y, rfl⟩
   have hkillW : ∀ i, ∀ k ∈ W, N i *ᵥ k = 0 := by
     intro i k hk
     have hle : W ≤ LinearMap.ker (Matrix.toLin' (N i)) := by
       refine iSup_le fun j => ?_
-      rintro _ ⟨y, rfl⟩
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec,
-        hprod i j, Matrix.zero_mulVec]
+      rw [LinearMap.range_le_ker_iff, ← Matrix.toLin'_mul, hprod, map_zero]
     simpa using hle hk
+  obtain ⟨hn, x, hx, hX2, hXW⟩ := sqZero_structure hn4 N W hkillW hrangeW hind hpair
+  subst hn
   obtain ⟨U, hU, M, hM, hxM⟩ := sqZero_normal_form N x W hkillW hrangeW hXW hX2
   have hN : ∀ i j, N i * N j = N j * N i := fun i j => by rw [hprod, hprod]
-  have hMind : ∀ a : Fin 3 → ℂ, ∑ j, a j • M j = 0 → ∀ j, a j = 0 := by
-    intro a ha
+  have hMind : LinearIndependent ℂ M := by
+    refine Fintype.linearIndependent_iff.mpr fun a ha => ?_
     have h0 : ∑ j, a j • N j = 0 := by
       have hc : U⁻¹ * (∑ j, a j • N j) * U = 0 := by
         rw [Matrix.mul_sum, Matrix.sum_mul]
@@ -2218,56 +2113,8 @@ private theorem sqZero_hard_case {n : ℕ} (hn2 : 2 ≤ n) (hn4 : n ≤ 4)
       simpa [Matrix.mul_assoc, Matrix.mul_nonsing_inv_cancel_left _ _ hU,
         Matrix.mul_nonsing_inv _ hU] using this
     exact Fintype.linearIndependent_iff.mp hind a h0
-  rcases hxcases with rfl | rfl | rfl | rfl
-  · have h1 : M 0 = 1 := by simpa [Fin.sum_univ_three] using hxM
-    rcases disc2_ne_zero_of_indep (M 1) (M 2) (fun α β γ h => by
-      have := hMind ![α, β, γ] (by rw [← h, ← h1]; simp [Fin.sum_univ_three])
-      exact ⟨this 0, this 1, this 2⟩) with hd | hd | hd
-    · exact sqZero_finish hNL N hN U hU M hM _ ![0, 1, 0] hxM
-        (by simpa [Fin.sum_univ_three] using hd)
-    · exact sqZero_finish hNL N hN U hU M hM _ ![0, 0, 1] hxM
-        (by simpa [Fin.sum_univ_three] using hd)
-    · exact sqZero_finish hNL N hN U hU M hM _ ![0, 1, 1] hxM
-        (by simpa [Fin.sum_univ_three] using hd)
-  · have h1 : M 1 = 1 := by simpa [Fin.sum_univ_three] using hxM
-    rcases disc2_ne_zero_of_indep (M 0) (M 2) (fun α β γ h => by
-      have := hMind ![β, α, γ] (by rw [← h, ← h1]; simp [Fin.sum_univ_three]; abel)
-      exact ⟨this 1, this 0, this 2⟩) with hd | hd | hd
-    · exact sqZero_finish hNL N hN U hU M hM _ ![1, 0, 0] hxM
-        (by simpa [Fin.sum_univ_three] using hd)
-    · exact sqZero_finish hNL N hN U hU M hM _ ![0, 0, 1] hxM
-        (by simpa [Fin.sum_univ_three] using hd)
-    · exact sqZero_finish hNL N hN U hU M hM _ ![1, 0, 1] hxM
-        (by simpa [Fin.sum_univ_three] using hd)
-  · have h1 : M 2 = 1 := by simpa [Fin.sum_univ_three] using hxM
-    rcases disc2_ne_zero_of_indep (M 0) (M 1) (fun α β γ h => by
-      have := hMind ![β, γ, α] (by rw [← h, ← h1]; simp [Fin.sum_univ_three]; abel)
-      exact ⟨this 2, this 0, this 1⟩) with hd | hd | hd
-    · exact sqZero_finish hNL N hN U hU M hM _ ![1, 0, 0] hxM
-        (by simpa [Fin.sum_univ_three] using hd)
-    · exact sqZero_finish hNL N hN U hU M hM _ ![0, 1, 0] hxM
-        (by simpa [Fin.sum_univ_three] using hd)
-    · exact sqZero_finish hNL N hN U hU M hM _ ![1, 1, 0] hxM
-        (by simpa [Fin.sum_univ_three] using hd)
-  · have h1 : M 0 + M 1 = 1 := by simpa [Fin.sum_univ_three] using hxM
-    rcases disc2_ne_zero_of_indep (M 1) (M 2) (fun α β γ h => by
-      have := hMind ![α, α + β, γ] (by
-        rw [← h, ← h1]
-        simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, smul_add, add_smul]
-        abel)
-      refine ⟨this 0, ?_, this 2⟩
-      have h0 := this 0
-      have h01 := this 1
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at h0 h01
-      rw [h0, zero_add] at h01
-      exact h01) with hd | hd | hd
-    · exact sqZero_finish hNL N hN U hU M hM _ ![0, 1, 0] hxM
-        (by simpa [Fin.sum_univ_three] using hd)
-    · exact sqZero_finish hNL N hN U hU M hM _ ![0, 0, 1] hxM
-        (by simpa [Fin.sum_univ_three] using hd)
-    · exact sqZero_finish hNL N hN U hU M hM _ ![0, 1, 1] hxM
-        (by simpa [Fin.sum_univ_three] using hd)
+  obtain ⟨b, hb⟩ := exists_disc2_ne_zero M hMind x hx hxM
+  exact sqZero_finish hNL N hN U hU M hM x b hxM hb
 
 -- Commuting triples of nilpotent `n × n` matrices, `n ≤ 4`, whose matrices are linearly
 -- independent and have no cyclic vector.
