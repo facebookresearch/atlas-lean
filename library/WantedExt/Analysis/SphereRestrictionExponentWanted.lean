@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Analysis.SphereRestrictionExponentUpperBoundTenThirdsHolds
 public import Mathlib.Analysis.Fourier.FourierTransform
 public import Mathlib.Geometry.Euclidean.Volume.Measure
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
@@ -68,10 +69,6 @@ def upperBoundFourSubTwoElevenths : Prop :=
 /-- Tao--Vargas's row: `C₄₆ ≤ 4 - 2/7`. -/
 def upperBoundFourSubTwoSevenths : Prop :=
   restrictionExponent ≤ (4 : ENNReal) - 2 / 7
-
-/-- Tao and Bourgain--Guth's row: `C₄₆ ≤ 10/3`. -/
-def upperBoundTenThirds : Prop :=
-  restrictionExponent ≤ (10 : ENNReal) / 3
 
 /-- Guth's row: `C₄₆ ≤ 13/4`. -/
 def upperBoundThirteenFourths : Prop :=
@@ -141,16 +138,6 @@ upper-bound row `4 - 2/7`: T. Tao and A. Vargas, A bilinear approach to cone mul
 Restriction estimates, Geom. Funct. Anal. 10 (2000), no. 1, 185–215.
 -/
 public theorem_wanted upperBoundFourSubTwoSevenths_holds : upperBoundFourSubTwoSevenths
-
-/--
-The statement that Tao and Bourgain--Guth's row holds: `C₄₆ ≤ 10/3`.
-
-Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
-upper-bound row `10/3`: T. Tao, A sharp bilinear restriction estimate for paraboloids, Geom. Funct.
-Anal. 13 (2003), no. 6, 1359–1384; J. Bourgain and L. Guth, Bounds on oscillatory integral operators
-based on multilinear estimates, Geom. Funct. Anal. 21 (2011), no. 6, 1239–1295.
--/
-public theorem_wanted upperBoundTenThirds_holds : upperBoundTenThirds
 
 /--
 The statement that Guth's row holds: `C₄₆ ≤ 13/4`.
