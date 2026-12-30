@@ -24,15 +24,10 @@ $$
 where $c_1(\bar L)_v^d$ is the curvature measure of the original metric, of
 total mass $\deg_L(X)$.
 
-## Expansion
-
-A further expansion needs the dependence of mixed intersections on the real
-parameter in the trivial metrised line with $\lVert 1\rVert_v=e^{-tf}$ and
-$\lVert 1\rVert_w=1$ at every other place $w$.
-
 ## Depends on
 
 - [Smooth tests at an archimedean place](smooth-tests-for-weak-convergence.md)
+- [Adelic line bundles, their heights and intersection numbers (Zhang)](adelic-line-bundles-and-their-heights.md), for the adelic metric and the normalised place norms
 - [Arithmetic varieties and hermitian vector bundles](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-variety.md)
 - [Positivity of hermitian line bundles](../../../arakelov-geometry/arithmetic-positivity-and-volumes/positivity-of-hermitian-line-bundles.md)
 - [Arithmetic degree and arithmetic intersection numbers](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-intersection-numbers.md)
@@ -43,6 +38,7 @@ $\lVert 1\rVert_w=1$ at every other place $w$.
 
 - [Symmetry, multilinearity and change of metric in one factor](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-intersection-numbers.md)
 - [Resolution of singularities of quasi-projective varieties](../../../birational-geometry/resolution-of-singularities/resolution-of-singularities-of-quasi-projective-varieties.md)
+- [First Chern form of a smooth metric on a complex variety](../../../arakelov-geometry/adelic-metrics-and-heights/first-chern-form-on-a-complex-variety.md), for the curvature of the twist as a function of $t$
 
 ## Sources
 
