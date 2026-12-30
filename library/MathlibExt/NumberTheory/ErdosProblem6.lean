@@ -71,7 +71,7 @@ open Filter GPYMaynard
 
 -- The analytic estimate `prime_dispersion` and the finite construction `sieve_packet`
 -- are independent. Their error and size bounds have reciprocal weights q and 1/q.
--- `four_forms` pairs them at a common scale; the last step uses only powers of two.
+-- `many_forms` pairs them at a common scale; the last step uses only powers of two.
 private def cutoff (N : ℕ) := N.sqrt.sqrt.sqrt.sqrt
 
 private def moduli (N : ℕ) := Finset.Icc 1 (cutoff N)
@@ -92,12 +92,12 @@ private noncomputable def response (N : ℕ) (c : ℕ → ℕ → ℝ) (h : ℕ)
 
 -- A normalised nonnegative linear combination of periodic functions. The coefficients
 -- themselves may have either sign. The last condition concerns only local densities.
-private structure Packet (N g : ℕ) (H : Finset ℕ) (C : ℕ) (c : ℕ → ℕ → ℝ) : Prop where
+private structure Packet (N g : ℕ) (H : Finset ℕ) (C : ℕ) (G : ℝ) (c : ℕ → ℕ → ℝ) : Prop where
   nonneg : ∀ n, 0 ≤ weight N c n
   support : ∀ n, weight N c n ≠ 0 → g ∣ n
   mean : (∑ q ∈ moduli N, ∑ a ∈ Finset.range q, c q a / q) = 1
   size : (∑ q ∈ moduli N, mass c q ^ 2 / q) ≤ (Real.log N ^ C) ^ 2
-  gain : 40 * Real.log N ≤ ∑ h ∈ H, response N c h
+  gain : G * Real.log N ≤ ∑ h ∈ H, response N c h
 
 private def Dispersion (N A : ℕ) : Prop :=
   ∃ e : ℕ → ℝ, (∀ q ∈ moduli N, ∀ b : ℕ,
@@ -4590,26 +4590,25 @@ private theorem score_estimate {D : ℕ} {δ X : ℝ} (hδ : 0 < δ) (hX : 0 < X
     (by positivity) (slotCost m δ) (slot_budget m hδ hH hx)
       (slot_cost_control hd.primes.1 hk' hδ hlarge m)
 
-private theorem numerical_gain {α X A B δ H : ℝ} (hα : 0 < α) (hX : 0 < X) (hδ : 0 < δ)
-    (hH : 10000000 ≤ H) (hx : X = 1000 * k * H * δ) (ha : A ≤ 4 * α * δ)
-    (hb : α * δ / 2 * H ≤ B) : 160 * X * α * A ≤ k * B ^ 2 := by
+private theorem numerical_gain {G α X A B δ H : ℝ} (hG : 1 ≤ G) (hα : 0 < α) (hX : 0 < X)
+    (hδ : 0 < δ) (hH : 64000 * G ≤ H) (hx : X = 1000 * k * H * δ) (ha : A ≤ 4 * α * δ)
+    (hb : α * δ / 2 * H ≤ B) : 4 * G * X * α * A ≤ k * B ^ 2 := by
   have hh : 0 ≤ H := by linarith
   have hb2 := pow_le_pow_left₀ (by positivity) hb 2
   calc
-    _ ≤ 160 * X * α * (4 * α * δ) := mul_le_mul_of_nonneg_left ha (by positivity)
+    _ ≤ 4 * G * X * α * (4 * α * δ) := mul_le_mul_of_nonneg_left ha (by positivity)
     _ ≤ k * (α * δ / 2 * H) ^ 2 := by
       rw [hx]
-      have hn : 2560000 ≤ H := by linarith
-      linarith only [mul_le_mul_of_nonneg_left hn
+      linarith only [mul_le_mul_of_nonneg_left hH
         (by positivity : 0 ≤ (k : ℝ) * α ^ 2 * δ ^ 2 * H)]
     _ ≤ _ := mul_le_mul_of_nonneg_left hb2 (Nat.cast_nonneg _)
 
-private theorem sum_scores {D : ℕ} {δ X : ℝ} (hδ : 0 < δ) (hX : 0 < X) (hk0 : 1 ≤ k)
-    (hH : 10000000 ≤ (harmonic k : ℝ)) (hx : X = 1000 * k * (harmonic k : ℝ) * δ)
+private theorem sum_scores {D : ℕ} {G δ X : ℝ} (hG : 1 ≤ G) (hδ : 0 < δ) (hX : 0 < X)
+    (hk0 : 1 ≤ k) (hH : 64000 * G ≤ (harmonic k : ℝ)) (hx : X = 1000 * k * (harmonic k : ℝ) * δ)
     (hd : SieveData h W P (k * δ)) (hP : ∀ p ∈ P, D < p) (hD : 0 < D) (hk : k ≤ D)
     (hsize : 4 * (k + 1) * (1 + 2 * k + (k + 1)) ≤ D)
     (hlarge : 4 * ((W : ℝ) + 1) ≤ proportion W * δ) :
-    40 * X * proportion W * score h W P (k * δ) (X / 40) δ none ≤
+    G * X * proportion W * score h W P (k * δ) (X / 40) δ none ≤
       ∑ m : Fin k, score h W P (k * δ) (X / 40) δ (some m) := by
   let S := rough W (k * δ)
   let A := ∑ r ∈ S, squareMass δ r
@@ -4617,14 +4616,14 @@ private theorem sum_scores {D : ℕ} {δ X : ℝ} (hδ : 0 < δ) (hX : 0 < X) (h
   obtain ⟨ha, ha', hb, _⟩ := profile_bounds_sums hd.primes.1 hk0 hδ hlarge
   have hα := (proportion_bounds hd.primes.1).1
   have hA : 0 ≤ A := (by positivity : 0 ≤ proportion W * δ / 2).trans ha
-  have hnum := numerical_gain hα hX hδ hH hx ha' hb
+  have hnum := numerical_gain hG hα hX hδ hH hx ha' hb
   refine (mul_le_mul_of_nonneg_left (score_upper hd δ (X / 40)) (by positivity)).trans ?_
   refine le_trans ?_ (Finset.sum_le_sum fun m _ => score_estimate hδ hX (by linarith) hx hd hP
     hD hk hsize hlarge m)
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  change 40 * X * proportion W * A ^ k ≤ (k : ℝ) * (A ^ (k - 1) * B ^ 2 / 4)
+  change G * X * proportion W * A ^ k ≤ (k : ℝ) * (A ^ (k - 1) * B ^ 2 / 4)
   rw [show A ^ k = A ^ (k - 1) * A by rw [← pow_succ, Nat.sub_add_cancel hk0]]
-  change 160 * X * proportion W * A ≤ (k : ℝ) * B ^ 2 at hnum
+  change 4 * G * X * proportion W * A ≤ (k : ℝ) * B ^ 2 at hnum
   linarith only [mul_le_mul_of_nonneg_left hnum (pow_nonneg hA (k - 1))]
 
 private theorem enough_room (W : ℕ) (hW : 0 < W) : ∀ᶠ N : ℕ in atTop,
@@ -4668,13 +4667,13 @@ private theorem choose_primes {D : ℕ} (hW : 0 < W) (hdiv : primorial D ∣ W)
     exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hp.pos, (Nat.le_of_dvd hr0 hdr).trans hr1⟩,
       hp, fun hpw => Nat.not_coprime_of_dvd_of_dvd hp.one_lt hpw hdr hc⟩
 
-private theorem unnormalised_gain {N v : ℕ} {t R δ : ℝ} {H : Finset ℕ}
+private theorem unnormalised_gain {N v : ℕ} {G t R δ : ℝ} {H : Finset ℕ}
     (e : Fin k ≃ H) (he : ∀ i, h i = (e i : ℕ)) (hd : SieveData h W P t)
     (hr : (W : ℝ) * Real.exp R ≤ (cutoff N).sqrt) (hv : ∀ b ∈ H, (v + b).Coprime W)
-    (hs : 40 * Real.log N * proportion W * score h W P t R δ none ≤
+    (hs : G * Real.log N * proportion W * score h W P t R δ none ≤
       ∑ m : Fin k, score h W P t R δ (some m)) :
     let a := combined h W v P t R δ
-    40 * Real.log N * localForm N a (fun q _ => (q : ℝ)⁻¹) ≤
+    G * Real.log N * localForm N a (fun q _ => (q : ℝ)⁻¹) ≤
       ∑ b ∈ H, localForm N a (fun q n => density q (n + b)) := by
   intro a
   have hw := hd.primes.1
@@ -4700,18 +4699,18 @@ private theorem unnormalised_gain {N v : ℕ} {t R δ : ℝ} {H : Finset ℕ}
   unfold proportion
   field_simp
 
-private theorem normalise {N g : ℕ} {H : Finset ℕ} {a : ℕ → ℕ → ℝ}
+private theorem normalise {N g : ℕ} {G : ℝ} {H : Finset ℕ} {a : ℕ → ℕ → ℝ}
     (hW : 0 < W) (hN : (W : ℝ) ≤ Real.log N)
     (hsize : ∀ d, mass a d ≤ (d.divisors.card : ℝ) ^ (k + 1))
     (hs : ∀ n, (∑ d ∈ roots N, a d (n % d)) ≠ 0 → g ∣ n)
     (hm : (W : ℝ)⁻¹ ≤ localForm N a (fun q _ => (q : ℝ)⁻¹))
-    (hg : 40 * Real.log N * localForm N a (fun q _ => (q : ℝ)⁻¹) ≤
+    (hg : G * Real.log N * localForm N a (fun q _ => (q : ℝ)⁻¹) ≤
       ∑ b ∈ H, localForm N a (fun q n => density q (n + b))) :
     ∃ u : ℕ → ℕ → ℝ,
       (∀ d ∈ roots N, mass u d ≤ (d.divisors.card : ℝ) ^ (k + 1) * Real.log N ^ (k + 1)) ∧
       (∀ n, (∑ d ∈ roots N, u d (n % d)) ≠ 0 → g ∣ n) ∧
       localForm N u (fun q _ => (q : ℝ)⁻¹) = 1 ∧
-      40 * Real.log N ≤ ∑ b ∈ H, localForm N u (fun q n => density q (n + b)) := by
+      G * Real.log N ≤ ∑ b ∈ H, localForm N u (fun q n => density q (n + b)) := by
   let M := localForm N a (fun q _ => (q : ℝ)⁻¹)
   let s := (Real.sqrt M)⁻¹
   have hM : 0 < M := (by positivity : 0 < (W : ℝ)⁻¹).trans_le hm
@@ -4739,19 +4738,20 @@ private theorem normalise {N g : ℕ} {H : Finset ℕ} {a : ℕ → ℕ → ℝ}
     refine le_trans ?_ (mul_le_mul_of_nonneg_left hg (sq_nonneg s))
     rw [← mul_assoc, mul_comm (s ^ 2), mul_assoc, hnorm, mul_one]
 
-private theorem discrete_amplifier {g : ℕ} {H : Finset ℕ} (hg : 0 < g)
-    (hH : 10000000 ≤ (harmonic H.card : ℝ)) (hpos : ∀ b ∈ H, 0 < b)
+private theorem discrete_amplifier {g : ℕ} {G : ℝ} {H : Finset ℕ} (hg : 0 < g) (hG : 1 ≤ G)
+    (hH : 64000 * G ≤ (harmonic H.card : ℝ)) (hpos : ∀ b ∈ H, 0 < b)
     (hadm : ∀ p : ℕ, p.Prime → ∃ n : ℕ, ∀ h ∈ H, ¬ p ∣ g * n + h) :
     ∃ C : ℕ, ∀ᶠ N in atTop, ∃ u : ℕ → ℕ → ℝ,
       (∀ d ∈ roots N, mass u d ≤ (d.divisors.card : ℝ) ^ C * Real.log N ^ C) ∧
       (∀ n, (∑ d ∈ roots N, u d (n % d)) ≠ 0 → g ∣ n) ∧
       localForm N u (fun q _ => (q : ℝ)⁻¹) = 1 ∧
-      40 * Real.log N ≤ ∑ b ∈ H, localForm N u (fun q n => density q (n + b)) := by
+      G * Real.log N ≤ ∑ b ∈ H, localForm N u (fun q n => density q (n + b)) := by
   let k := H.card
   have hk : 1 ≤ k := by
     by_contra! h'
     have hz : H.card = 0 := Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ h')
-    norm_num [hz] at hH
+    have h0 : (harmonic H.card : ℝ) = 0 := by rw [hz]; simp
+    linarith
   let D := H.sup id + k + 4 * (k + 1) * (1 + 2 * k + (k + 1))
   let W := g * primorial D
   let e : Fin k ≃ H := H.equivFin.symm
@@ -4764,7 +4764,7 @@ private theorem discrete_amplifier {g : ℕ} {H : Finset ℕ} (hg : 0 < g)
   have hW : 0 < W := Nat.mul_pos hg (primorial_pos _)
   obtain ⟨v, hv, hcop⟩ := residue_class hW.ne' hadm
   let Z := 1000 * (k : ℝ) * (harmonic k : ℝ)
-  have hh0 : 0 < (harmonic k : ℝ) := by change 10000000 ≤ (harmonic k : ℝ) at hH; linarith
+  have hh0 : 0 < (harmonic k : ℝ) := by change 64000 * G ≤ (harmonic k : ℝ) at hH; linarith
   have hz : 0 < Z := by unfold Z; positivity
   have hα := (proportion_bounds hW).1
   have hlog : Tendsto (fun n : ℕ => Real.log n) atTop atTop :=
@@ -4782,7 +4782,7 @@ private theorem discrete_amplifier {g : ℕ} {H : Finset ℕ} (hg : 0 < g)
     exact (div_le_iff₀ hα).mp hthreshold
   have hkD : k ≤ D := by unfold D; omega
   obtain ⟨P, hd, hP⟩ := choose_primes hW (dvd_mul_left _ _) hh hkD hsize (k * δ)
-  have hgain := sum_scores hδ hl0 hk hH (show Real.log N = Z * δ by
+  have hgain := sum_scores hG hδ hl0 hk hH (show Real.log N = Z * δ by
     unfold δ; rw [mul_div_cancel₀ _ hz.ne']) hd hP (hk.trans hkD) hkD (by unfold D; omega) hbig
   let a := combined h W v P (k * δ) (Real.log N / 40) δ
   have hmean : (W : ℝ)⁻¹ ≤ localForm N a (fun q _ => (q : ℝ)⁻¹) := by
@@ -4799,11 +4799,11 @@ end DiscreteProfile
 
 end Sieve
 
-private theorem sieve_packet {g : ℕ} {H : Finset ℕ} (hg : 0 < g)
-    (hk : 10000000 ≤ (harmonic H.card : ℝ)) (hpos : ∀ b ∈ H, 0 < b)
+private theorem sieve_packet {g : ℕ} {G : ℝ} {H : Finset ℕ} (hg : 0 < g) (hG : 1 ≤ G)
+    (hk : 64000 * G ≤ (harmonic H.card : ℝ)) (hpos : ∀ b ∈ H, 0 < b)
     (hadm : ∀ p : ℕ, p.Prime → ∃ n : ℕ, ∀ h ∈ H, ¬ p ∣ g * n + h) :
-    ∃ C : ℕ, ∀ᶠ N in atTop, ∃ c, Packet N g H C c := by
-  obtain ⟨C, hC⟩ := discrete_amplifier hg hk hpos hadm
+    ∃ C : ℕ, ∀ᶠ N in atTop, ∃ c, Packet N g H C G c := by
+  obtain ⟨C, hC⟩ := discrete_amplifier hg hG hk hpos hadm
   obtain ⟨A, hA⟩ := square_size C
   refine ⟨A, ?_⟩
   filter_upwards [hC, hA] with N hN hsize
@@ -4897,8 +4897,8 @@ private theorem weighted_cauchy (N : ℕ) (m e : ℕ → ℝ) :
     Finset.sum_mul_sq_le_sq_mul_sq (moduli N) (fun q => m q / Real.sqrt q)
       (fun q => Real.sqrt q * e q)
 
-private theorem compare_weight {s : Finset ℕ} {N g C h : ℕ} {H : Finset ℕ} {c : ℕ → ℕ → ℝ}
-    (hc : Packet N g H C c) (hs : ∀ p ∈ s, h ≤ p) (d : ℕ → ℕ → ℝ) (e : ℕ → ℝ)
+private theorem compare_weight {s : Finset ℕ} {N g C h : ℕ} {G : ℝ} {H : Finset ℕ}
+    {c : ℕ → ℕ → ℝ} (hc : Packet N g H C G c) (hs : ∀ p ∈ s, h ≤ p) (d : ℕ → ℕ → ℝ) (e : ℕ → ℝ)
     (he : ∀ q ∈ moduli N, ∀ a : ℕ,
       |((s.filter fun p => p ≡ a + h [MOD q]).card : ℝ) - d q a| ≤ e q) :
     ((∑ p ∈ s, weight N c (p - h)) - ∑ q ∈ moduli N, ∑ a ∈ Finset.range q, c q a * d q a) ^ 2 ≤
@@ -4937,14 +4937,14 @@ private theorem sum_moduli_le (N : ℕ) : ∑ q ∈ moduli N, (q : ℝ) * (1 : �
       ((Nat.sqrt_le_self _).trans ((Nat.sqrt_le_self _).trans (Nat.sqrt_le_self _)))
 
 private theorem weight_upper (C : ℕ) : ∀ᶠ N in atTop,
-    ∀ {g H c}, Packet N g H C c →
+    ∀ {g H G c}, Packet N g H C G c →
       ∑ n ∈ Finset.range (2 * N + 1), weight N c n ≤ 4 * (N : ℝ) := by
   have hlog : Tendsto (fun n : ℕ => Real.log n ^ (C * 2) / n) atTop (nhds 0) := by
     simpa [Function.comp_def] using
       (Real.tendsto_pow_log_div_mul_add_atTop 1 0 (C * 2) one_ne_zero).comp
         tendsto_natCast_atTop_atTop
   filter_upwards [eventually_ge_atTop 1, hlog.eventually (gt_mem_nhds zero_lt_one)]
-    with N hn hl g H c hc
+    with N hn hl g H G c hc
   have hn' : (1 : ℝ) ≤ N := by exact_mod_cast hn
   have hL : (Real.log N ^ C) ^ 2 ≤ N := by
     rw [← pow_mul]
@@ -4969,14 +4969,14 @@ private theorem weight_upper (C : ℕ) : ∀ᶠ N in atTop,
   linarith
 
 private theorem weight_lower (C : ℕ) (H : Finset ℕ) : ∀ᶠ N in atTop,
-    Dispersion N (C + 1) → ∀ {g c}, Packet N g H C c →
+    Dispersion N (C + 1) → ∀ {g G c}, Packet N g H C G c →
       (block N).card * (∑ h ∈ H, response N c h) - (N : ℝ) ≤
         ∑ h ∈ H, ∑ p ∈ block N, weight N c (p - h) := by
   have hlog : Tendsto (fun n : ℕ => Real.log n) atTop atTop :=
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   filter_upwards [eventually_ge_atTop (H.sup id),
     hlog.eventually (eventually_ge_atTop (H.card : ℝ)),
-    hlog.eventually (eventually_gt_atTop 0)] with N hN hL hpos hd g c hc
+    hlog.eventually (eventually_gt_atTop 0)] with N hN hL hpos hd g G c hc
   obtain ⟨e, he, hsq⟩ := hd
   change 0 < Real.log N at hpos
   change (H.card : ℝ) ≤ Real.log N at hL
@@ -5017,10 +5017,11 @@ private theorem shift_sum {N h : ℕ} (hh : h ≤ N) (w : ℕ → ℝ) :
   · intro p hp
     exact Nat.sub_add_cancel (hh.trans (Finset.mem_Ioc.mp (Finset.mem_filter.mp hp).1).1.le)
 
-private theorem detect {H : Finset ℕ} {N g t : ℕ} {w : ℕ → ℝ}
+private theorem detect {H : Finset ℕ} {N g t m : ℕ} {w : ℕ → ℝ}
     (ht : ∀ h ∈ H, g * t + h ≤ N) (hw : ∀ n, 0 ≤ w n) (hs : ∀ n, w n ≠ 0 → g ∣ n)
-    (hpos : 3 * (∑ n ∈ Finset.range (2 * N + 1), w n) < ∑ h ∈ H, ∑ p ∈ block N, w (p - h)) :
-    ∃ n, 4 ≤ primeShiftCount H (g * n) ∧ t < n := by
+    (hpos : ((m - 1 : ℕ) : ℝ) * (∑ n ∈ Finset.range (2 * N + 1), w n) <
+      ∑ h ∈ H, ∑ p ∈ block N, w (p - h)) :
+    ∃ n, m ≤ primeShiftCount H (g * n) ∧ t < n := by
   by_contra hno
   apply hpos.not_ge
   calc
@@ -5034,12 +5035,13 @@ private theorem detect {H : Finset ℕ} {N g t : ℕ} {w : ℕ → ℝ}
       by_cases hz : w n = 0
       · simp [hz]
       apply mul_le_mul_of_nonneg_right _ (hw n)
-      suffices (H.filter fun h => n + h ∈ block N).card ≤ 3 by exact_mod_cast this
+      suffices (H.filter fun h => n + h ∈ block N).card ≤ m - 1 by exact_mod_cast this
       by_contra! hb
-      obtain ⟨h, hh⟩ := Finset.card_pos.mp (lt_trans (by decide : 0 < 3) hb)
+      obtain ⟨h, hh⟩ := Finset.card_pos.mp (Nat.zero_lt_of_lt hb)
       obtain ⟨hhH, hp⟩ := Finset.mem_filter.mp hh
       obtain ⟨j, rfl⟩ := hs n hz
-      refine hno ⟨j, le_trans hb (Finset.card_le_card ?_), ?_⟩
+      refine hno ⟨j, le_trans (show m ≤ (H.filter fun h => g * j + h ∈ block N).card by omega)
+        (Finset.card_le_card ?_), ?_⟩
       · intro x hx
         obtain ⟨hxH, hblock⟩ := Finset.mem_filter.mp hx
         exact Finset.mem_filter.mpr ⟨hxH, (Finset.mem_filter.mp hblock).2⟩
@@ -5049,11 +5051,12 @@ private theorem detect {H : Finset ℕ} {N g t : ℕ} {w : ℕ → ℝ}
         have := ht h hhH
         omega
 
-private theorem four_forms {g : ℕ} {H : Finset ℕ} (hg : 0 < g)
-    (hk : 10000000 ≤ (harmonic H.card : ℝ)) (hpos : ∀ b ∈ H, 0 < b)
+private theorem many_forms {g m : ℕ} {H : Finset ℕ} (hg : 0 < g)
+    (hk : 512000 * ((m : ℝ) + 1) ≤ (harmonic H.card : ℝ)) (hpos : ∀ b ∈ H, 0 < b)
     (hadm : ∀ p : ℕ, p.Prime → ∃ n : ℕ, ∀ h ∈ H, ¬ p ∣ g * n + h) :
-    {n : ℕ | 4 ≤ primeShiftCount H (g * n)}.Infinite := by
-  obtain ⟨C, hC⟩ := sieve_packet hg hk hpos hadm
+    {n : ℕ | m ≤ primeShiftCount H (g * n)}.Infinite := by
+  have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+  obtain ⟨C, hC⟩ := sieve_packet (G := 8 * ((m : ℝ) + 1)) hg (by linarith) (by linarith) hpos hadm
   refine Set.infinite_of_forall_exists_gt fun t => ?_
   have hlarge : ∀ᶠ N in atTop, ∀ h ∈ H, g * t + h ≤ N :=
     (eventually_ge_atTop (g * t + H.sup id)).mono fun _ hN h hh =>
@@ -5064,7 +5067,26 @@ private theorem four_forms {g : ℕ} {H : Finset ℕ} (hg : 0 < g)
   have hN : (0 : ℝ) < N := by exact_mod_cast hn
   refine detect ht hc.nonneg hc.support ?_
   have hgain := mul_le_mul_of_nonneg_left hc.gain (Nat.cast_nonneg (block N).card)
-  linarith only [hN, hb, hgain, hu hc, hl hd hc]
+  have hb' := mul_le_mul_of_nonneg_left hb (by linarith : (0 : ℝ) ≤ m + 1)
+  have hw := mul_le_mul (Nat.cast_le.mpr (Nat.sub_le m 1) : ((m - 1 : ℕ) : ℝ) ≤ m) (hu hc)
+    (Finset.sum_nonneg fun n _ => hc.nonneg n) hm0
+  linarith only [hN, hgain, hb', hw, hl hd hc]
+
+namespace Internal
+
+-- For every `m : ℕ`, sufficiently many distinct positive shifts `h` with common `g > 0`
+-- give at least `m` primes `g * n + h` for infinitely many `n`, provided each prime `p`
+-- admits an `n` for which none of the forms is divisible by `p`.
+theorem exists_infinite_le_card_prime (m : ℕ) : ∃ K : ℕ, ∀ {g : ℕ} {H : Finset ℕ}, 0 < g →
+    K ≤ H.card → (∀ b ∈ H, 0 < b) → (∀ p : ℕ, p.Prime → ∃ n : ℕ, ∀ h ∈ H, ¬ p ∣ g * n + h) →
+    {n : ℕ | m ≤ (H.filter fun h => (g * n + h).Prime).card}.Infinite := by
+  have hlog : Tendsto (fun n : ℕ => Real.log n) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  obtain ⟨K, hK⟩ := (hlog.eventually (eventually_ge_atTop (512000 * ((m : ℝ) + 1)))).exists
+  exact ⟨K, fun hg hcard hpos hadm => many_forms hg (hK.trans ((log_mono_nat
+    (hcard.trans (Nat.le_succ _))).trans (log_add_one_le_harmonic _))) hpos hadm⟩
+
+end Internal
 
 -- The product of the odd primes `p ≤ K`.
 private def oddPrimeProd (K : ℕ) : ℕ :=
@@ -5225,7 +5247,8 @@ public theorem conjecture_holds : conjecture := by
     intro b hb
     obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hb
     exact Nat.two_pow_pos j
-  have hinf := four_forms (oddPrimeProd_pos _) hlarge hpos (admissible_two_pows k)
+  have hinf := many_forms (m := 4) (oddPrimeProd_pos _) (le_trans (by norm_num) hlarge) hpos
+    (admissible_two_pows k)
   refine Set.infinite_of_forall_exists_gt fun a => ?_
   obtain ⟨n, hn, han⟩ := hinf.exists_gt (Nat.nth Nat.Prime a)
   have hn0 : 0 < n := by omega
