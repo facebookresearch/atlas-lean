@@ -183,132 +183,26 @@ private theorem diffEntry_eq (c : Sym2 V → ℝ) {a b : V} (hab : a ≠ b) (x :
       else if i.1 = b then (if j.1 = b then (if G.Adj a b then (1:ℝ) else 0)
         else if j.1 = a then -(if G.Adj a b then (1:ℝ) else 0) else 0)
       else 0 := by
-  classical
-  have hdiff : ∀ e : Sym2 V, Function.update c s(a, b) 1 e - Function.update c s(a, b) 0 e =
-      if e = s(a, b) then (1:ℝ) else 0 := by
-    intro e
-    by_cases he : e = s(a, b)
-    · subst he
-      simp only [Function.update_self, ↓reduceIte, sub_zero]
-    · have h1 : Function.update c s(a, b) 1 e = c e := Function.update_of_ne he 1 c
-      have h2 : Function.update c s(a, b) 0 e = c e := Function.update_of_ne he 0 c
-      rw [h1, h2, ite_eq_right he, sub_self]
-  have heq : ∀ i j : V, (s(i, j) = s(a, b) ↔ (i = a ∧ j = b) ∨ (i = b ∧ j = a)) :=
-    fun i j => Sym2.eq_iff
-  have hdiag : ∀ i : V,
-      (∑ y ∈ G.neighborFinset i, (Function.update c s(a, b) 1) s(i, y)) -
-        (∑ y ∈ G.neighborFinset i, (Function.update c s(a, b) 0) s(i, y)) =
-        if i = a ∨ i = b then (if G.Adj a b then (1:ℝ) else 0) else 0 := by
-    intro i
-    rw [← Finset.sum_sub_distrib]
-    have hsum : (∑ y ∈ G.neighborFinset i,
-        ((Function.update c s(a, b) 1) s(i, y) - (Function.update c s(a, b) 0) s(i, y))) =
-        ∑ y ∈ G.neighborFinset i, (if s(i, y) = s(a, b) then (1:ℝ) else 0) :=
-      Finset.sum_congr rfl fun y _ => hdiff _
-    rw [hsum]
-    by_cases hia : i = a
-    · simp only [hia, true_or, ↓reduceIte]
-      have hcond : ∀ y : V, (s(a, y) = s(a, b) ↔ y = b) := by
-        intro y
-        rw [heq]
-        constructor
-        · rintro (⟨-, h⟩ | ⟨h1, -⟩)
-          · exact h
-          · exact absurd h1 hab
-        · intro h
-          exact Or.inl ⟨rfl, h⟩
-      simp only [hcond]
-      rw [Finset.sum_ite_eq']
-      simp [SimpleGraph.mem_neighborFinset, hia]
-    · by_cases hib : i = b
-      · simp only [hib, or_true, ↓reduceIte]
-        have hcond : ∀ y : V, (s(b, y) = s(a, b) ↔ y = a) := by
-          intro y
-          rw [heq]
-          constructor
-          · rintro (⟨h1, -⟩ | ⟨-, h⟩)
-            · exact absurd h1 hab.symm
-            · exact h
-          · intro h
-            exact Or.inr ⟨rfl, h⟩
-        simp only [hcond]
-        rw [Finset.sum_ite_eq']
-        simp [SimpleGraph.mem_neighborFinset, G.adj_comm, hib]
-      · rw [ite_eq_right (by simp [hia, hib])]
-        apply Finset.sum_eq_zero
-        intro y _
-        have hne : s(i, y) ≠ s(a, b) := by
-          intro h
-          rw [heq] at h
-          rcases h with (⟨h1, -⟩ | ⟨h1, -⟩) <;> simp_all
-        rw [ite_eq_right hne]
   by_cases hij : i.1 = j.1
-  · obtain rfl : i = j := Subtype.ext hij
-    simp only [↓reduceIte]
-    rw [hdiag]
+  · have hdiff (e : Sym2 V) : Function.update c s(a, b) 1 e - Function.update c s(a, b) 0 e =
+        if e = s(a, b) then (1 : ℝ) else 0 := by
+      simp only [Function.update_apply]
+      split <;> simp
+    simp only [← hij, ↓reduceIte, ← Finset.sum_sub_distrib, hdiff, Sym2.eq_iff]
     by_cases hia : i.1 = a
-    · simp [hia]
-    · by_cases hib : i.1 = b
-      · simp [hib, hab.symm]
-      · simp [hia, hib]
-  · by_cases hadj : G.Adj i.1 j.1
-    · simp only [hij, ↓reduceIte, hadj, ↓reduceIte]
-      have hsub : -(Function.update c s(a, b) 1) s(i.1, j.1) -
-          -(Function.update c s(a, b) 0) s(i.1, j.1) =
-          -(if s(i.1, j.1) = s(a, b) then (1:ℝ) else 0) := by
-        rw [← hdiff]
-        ring
-      rw [hsub]
-      by_cases hia : i.1 = a
-      · by_cases hjb : j.1 = b
-        · have hadj' : G.Adj a b := by rw [← hia, ← hjb]; exact hadj
-          have he : s(i.1, j.1) = s(a, b) := by rw [hia, hjb]
-          simp [hia, hjb, hadj', hab.symm]
-        · have hja : j.1 ≠ a := fun h => hij (hia.trans h.symm)
-          have hne : s(i.1, j.1) ≠ s(a, b) := by
-            intro h
-            rw [heq] at h
-            rcases h with (⟨-, h⟩ | ⟨h1, -⟩)
-            · exact hjb h
-            · exact hab (hia.symm.trans h1)
-          simp [hia, hjb, hja]
-      · by_cases hib : i.1 = b
-        · by_cases hja : j.1 = a
-          · have hadj' : G.Adj a b := by
-              have hba : G.Adj b a := by rw [← hib, ← hja]; exact hadj
-              exact G.adj_comm _ _ |>.mp hba
-            have he : s(i.1, j.1) = s(a, b) := by
-              rw [hib, hja]
-              exact Sym2.eq_swap
-            simp [hib, hja, hadj', hab, hab.symm]
-          · have hjb : j.1 ≠ b := fun h => hij (hib.trans h.symm)
-            have hne : s(i.1, j.1) ≠ s(a, b) := by
-              intro h
-              rw [heq] at h
-              rcases h with (⟨h1, -⟩ | ⟨-, h⟩)
-              · exact hab.symm (hib.symm.trans h1)
-              · exact hja h
-            simp [hib, hja, hjb]
-        · have hne : s(i.1, j.1) ≠ s(a, b) := by
-            intro h
-            rw [heq] at h
-            rcases h with (⟨h1, -⟩ | ⟨h1, -⟩) <;> simp_all
-          simp [hia, hib, hne]
-    · simp only [hij, ↓reduceIte, hadj, ↓reduceIte, sub_self]
-      by_cases hia : i.1 = a
-      · by_cases hjb : j.1 = b
-        · have hadj' : ¬ G.Adj a b := by rw [← hia, ← hjb]; exact hadj
-          simp [hia, hjb, hadj', hab.symm]
-        · have hja : j.1 ≠ a := fun h => hij (hia.trans h.symm)
-          simp [hia, hjb, hja]
-      · by_cases hib : i.1 = b
-        · by_cases hja : j.1 = a
-          · have hba : ¬ G.Adj b a := by rw [← hib, ← hja]; exact hadj
-            have hadj' : ¬ G.Adj a b := fun h => hba (G.adj_comm _ _ |>.mp h)
-            simp [hib, hja, hadj']
-          · have hjb : j.1 ≠ b := fun h => hij (hib.trans h.symm)
-            simp [hib, hja, hjb]
-        · simp [hia, hib]
+    · simp [hia, hab, Finset.sum_ite_eq']
+    by_cases hib : i.1 = b
+    · simp [hib, hab.symm, Finset.sum_ite_eq', G.adj_comm b a]
+    · simp [hia, hib]
+  · simp only [hij, ↓reduceIte]
+    by_cases he : s(i.1, j.1) = s(a, b)
+    · rw [he, Function.update_self, Function.update_self]
+      rcases Sym2.eq_iff.mp he with ⟨hia, hjb⟩ | ⟨hib, hja⟩
+      · simp [hia, hjb, hab.symm, neg_ite]
+      · simp [hib, hja, hab, hab.symm, G.adj_comm b a, neg_ite]
+    · rw [Function.update_of_ne he, Function.update_of_ne he, sub_self]
+      rw [Sym2.eq_iff] at he
+      grind
 
 /-- The reduced weighted Laplacian: the dart-multigraph Laplacian with the row and
 column of `x` removed. -/
