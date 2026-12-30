@@ -44,6 +44,17 @@ private theorem quartet_symm {T : UnrootedBinaryTree Y} {x y z w : Y}
   exact ⟨Aᶜ, compl_mem_edgeSplits hA, by simpa using hz, by simpa using hw, by simpa using hx,
     by simpa using hy⟩
 
+-- A tree displays at most one resolution of four taxa.
+private theorem quartet_exclusive {T : UnrootedBinaryTree Y} {x y z r : Y}
+    (h : DisplaysQuartet T x y z r) (h' : DisplaysQuartet T x z y r) : False := by
+  obtain ⟨A, hA, h1, h2, h3, h4⟩ := h
+  obtain ⟨C, hC, h5, h6, h7, h8⟩ := h'
+  rcases compatible_of_mem_edgeSplits hA hC with hd | hd | hd | hd
+  · exact Finset.disjoint_left.mp hd h1 h5
+  · exact Finset.disjoint_left.mp hd h2 (Finset.mem_compl.mpr h7)
+  · exact Finset.disjoint_left.mp hd (Finset.mem_compl.mpr h3) h6
+  · exact Finset.disjoint_left.mp hd (Finset.mem_compl.mpr h4) (Finset.mem_compl.mpr h8)
+
 -- Two splits around the same pair combine, since they are nested.
 private theorem quartet_combine {T : UnrootedBinaryTree Y} {x y z w r : Y}
     (h₁ : DisplaysQuartet T x y z r) (h₂ : DisplaysQuartet T x y w r) :
@@ -106,19 +117,19 @@ private theorem Forest.step {ρ : Y} {T T' T'' : UnrootedBinaryTree Y} {κ : Typ
     ∃ c' : Y → κ × Bool, Forest ρ T T'' c' ∧
       (Finset.univ.image c').card ≤ (Finset.univ.image c).card + 1 := by
   obtain ⟨A, hρ, hA, hA', hc, hi⟩ := hs
+  have inside {u : Y} (hu : u ∈ A) : u ∈ insert ρ (insert ρ A) :=
+    Finset.mem_insert_of_mem (Finset.mem_insert_of_mem hu)
+  have outside {u : Y} (hu : u ∉ A) : u ∈ insert ρ Aᶜ :=
+    Finset.mem_insert_of_mem (Finset.mem_compl.mpr hu)
   -- the agreement of `T'` and `T''` on each side of the cut
   have side : ∀ x y z w, (x ∈ A ↔ z ∈ A) → (x ∈ A ↔ y ∈ A) → (z ∈ A ↔ w ∈ A) →
       DisplaysQuartet T' x y z w → DisplaysQuartet T'' x y z w := by
     intro x y z w hxz hxy hzw hq
     by_cases hx : x ∈ A
-    · have m : ∀ u ∈ A, u ∈ insert ρ (insert ρ A) := fun u hu =>
-        Finset.mem_insert_of_mem (Finset.mem_insert_of_mem hu)
-      exact quartet_transfer hi (m _ hx) (m _ (hxy.mp hx)) (m _ (hxz.mp hx))
-        (m _ (hzw.mp (hxz.mp hx))) hq
-    · have m : ∀ u, u ∉ A → u ∈ insert ρ Aᶜ := fun u hu =>
-        Finset.mem_insert_of_mem (Finset.mem_compl.mpr hu)
-      exact quartet_transfer hc (m _ hx) (m _ (hxy.not.mp hx)) (m _ (hxz.not.mp hx))
-        (m _ (hzw.not.mp (hxz.not.mp hx))) hq
+    · exact quartet_transfer hi (inside hx) (inside (hxy.mp hx)) (inside (hxz.mp hx))
+        (inside (hzw.mp (hxz.mp hx))) hq
+    · exact quartet_transfer hc (outside hx) (outside (hxy.not.mp hx)) (outside (hxz.not.mp hx))
+        (outside (hzw.not.mp (hxz.not.mp hx))) hq
   -- one class split by the cut: the two parts are separated in `T`
   have cut : ∀ x y z w, x ∈ A → y ∈ A → z ∉ A → w ∉ A → c x = c y → c z = c w → c x = c z →
       DisplaysQuartet T x y z w := by
@@ -131,12 +142,8 @@ private theorem Forest.step {ρ : Y} {T T' T'' : UnrootedBinaryTree Y} {κ : Typ
     simp only [Prod.mk.injEq, decide_eq_decide] at hxy hxz
     rw [h.agree x y z hxy.1 hxz.1]
     by_cases hx : x ∈ A
-    · have m : ∀ u ∈ A, u ∈ insert ρ (insert ρ A) := fun u hu =>
-        Finset.mem_insert_of_mem (Finset.mem_insert_of_mem hu)
-      exact triplet_iff hi (m _ hx) (m _ (hxy.2.mp hx)) (m _ (hxz.2.mp hx))
-    · have m : ∀ u, u ∉ A → u ∈ insert ρ Aᶜ := fun u hu =>
-        Finset.mem_insert_of_mem (Finset.mem_compl.mpr hu)
-      exact triplet_iff hc (m _ hx) (m _ (hxy.2.not.mp hx)) (m _ (hxz.2.not.mp hx))
+    · exact triplet_iff hi (inside hx) (inside (hxy.2.mp hx)) (inside (hxz.2.mp hx))
+    · exact triplet_iff hc (outside hx) (outside (hxy.2.not.mp hx)) (outside (hxz.2.not.mp hx))
   · intro x y z w hxy hzw hne
     simp only [Prod.mk.injEq, decide_eq_decide, ne_eq] at hxy hzw hne
     by_cases hcz : c x = c z
@@ -157,22 +164,15 @@ private theorem Forest.step {ρ : Y} {T T' T'' : UnrootedBinaryTree Y} {κ : Typ
         exact ⟨A, hA', hx, hxy.2.mp hx, hz, hzw.2.not.mp hz⟩
       · have hz : z ∈ A := by_contra fun hz => hxz (iff_of_false hx hz)
         exact quartet_symm ⟨A, hA', hz, hzw.2.mp hz, hx, hxy.2.not.mp hx⟩
-  · -- counting: all split classes coincide
-    have uniq : ∀ a y a' y', a ∈ A → y ∉ A → a' ∈ A → y' ∉ A → c a = c y → c a' = c y' →
-        c y = c y' := by
-      intro a y a' y' ha hy ha' hy' e e'
-      by_contra hne
-      obtain ⟨C, hC, h1, h2, h3, h4⟩ := h.right a y a' y' e e' (by rw [e, e']; exact hne)
-      rcases compatible_of_mem_edgeSplits hA hC with hd | hd | hd | hd
-      · exact Finset.disjoint_left.mp hd ha h1
-      · exact Finset.disjoint_left.mp hd ha' (Finset.mem_compl.mpr h3)
-      · exact Finset.disjoint_left.mp hd (Finset.mem_compl.mpr hy) h2
-      · exact Finset.disjoint_left.mp hd (Finset.mem_compl.mpr hy') (Finset.mem_compl.mpr h4)
-    -- so forgetting the side of the cut identifies at most one pair of colors
+  · -- Forgetting the side of the cut identifies at most one pair of colors.
     obtain ⟨p₀, hp₀⟩ : ∃ p₀ : κ × Bool, ∀ y a, y ∉ A → a ∈ A → c a = c y → (c y, false) = p₀ := by
       by_cases hex : ∃ y, y ∉ A ∧ ∃ a ∈ A, c a = c y
       · obtain ⟨y₀, hy₀, a₀, ha₀, e₀⟩ := hex
-        exact ⟨(c y₀, false), fun y a hy ha e => by rw [uniq a y a₀ y₀ ha hy ha₀ hy₀ e e₀]⟩
+        refine ⟨(c y₀, false), fun y a hy ha e => ?_⟩
+        suffices c y = c y₀ by rw [this]
+        by_contra hne
+        exact quartet_exclusive ⟨A, hA, ha, ha₀, hy, hy₀⟩
+          (h.right a y a₀ y₀ e e₀ (by rwa [e, e₀]))
       · exact ⟨(c ρ, false), fun y a hy ha e => absurd ⟨y, hy, a, ha, e⟩ hex⟩
     set s := Finset.univ.image fun y => (c y, decide (y ∈ A)) with hs
     have hinj : Set.InjOn Prod.fst (s.erase p₀ : Set (κ × Bool)) := by
@@ -327,17 +327,6 @@ private theorem exists_keyTree [Nonempty Λ] (hι : Names ρ ι) (f : Λ → ℕ
   obtain ⟨T, rfl⟩ := exists_clusterSet_eq ρ H hH
   exact ⟨T, fun x => ⟨mem_edgeSplits_of_mem_clusterSet (hF (by simp)),
     mem_edgeSplits_of_mem_clusterSet (hF (by simp))⟩⟩
-
--- A tree displays at most one resolution of four taxa.
-private theorem quartet_exclusive {x y z r : Y} (h : DisplaysQuartet T x y z r)
-    (h' : DisplaysQuartet T x z y r) : False := by
-  obtain ⟨A, hA, h1, h2, h3, h4⟩ := h
-  obtain ⟨C, hC, h5, h6, h7, h8⟩ := h'
-  rcases compatible_of_mem_edgeSplits hA hC with hd | hd | hd | hd
-  · exact Finset.disjoint_left.mp hd h1 h5
-  · exact Finset.disjoint_left.mp hd h2 (Finset.mem_compl.mpr h7)
-  · exact Finset.disjoint_left.mp hd (Finset.mem_compl.mpr h3) h6
-  · exact Finset.disjoint_left.mp hd (Finset.mem_compl.mpr h4) (Finset.mem_compl.mpr h8)
 
 -- The keys determine the triplets, since three distinct leaves carry exactly one of them.
 private theorem KeyTree.triplet (h : KeyTree ι f T) (hι : Names ρ ι) (hf : Function.Injective f)
@@ -1263,11 +1252,6 @@ private def nodes : NTree → List ℕ
   | leaf x => [x]
   | node w l r => l.nodes ++ r.nodes ++ [w]
 
--- The numbers of the interior vertices.
-private def inner : NTree → List ℕ
-  | leaf _ => []
-  | node w l r => l.inner ++ r.inner ++ [w]
-
 -- The edges, each written as child and parent.
 private def edges : NTree → List (ℕ × ℕ)
   | leaf _ => []
@@ -1295,18 +1279,6 @@ private theorem edges_fst (t : NTree) : (t.edges.map Prod.fst ++ [t.top]).Perm t
     rw [List.perm_iff_count]
     intro a
     simp only [List.map_append, List.count_cons, List.count_append, List.count_nil]
-    omega
-
-private theorem edges_snd (t : NTree) : (t.edges.map Prod.snd).Perm (t.inner ++ t.inner) := by
-  induction t with
-  | leaf x => simp [edges, inner]
-  | node w l r hl hr =>
-    rw [List.perm_iff_count] at hl hr ⊢
-    intro a
-    have h1 := hl a
-    have h2 := hr a
-    simp only [edges, inner, List.map_cons, List.map_append, List.count_cons, List.count_append,
-      List.count_nil] at h1 h2 ⊢
     omega
 
 private theorem edges_order (t : NTree) : ∀ e ∈ t.edges, [e.1, e.2].Sublist t.nodes := by
@@ -1532,13 +1504,8 @@ private theorem isTree {ls : List ℕ} : (graph (n, E, ls)).IsTree := by
   have hsum : ∀ l : List ℕ, (∀ x ∈ l, x < n) → ∑ v : Fin n, l.count (v : ℕ) = l.length := by
     intro l hl
     rw [Fin.sum_univ_eq_sum_range fun v => l.count v]
-    induction l with
-    | nil => simp
-    | cons a l ih =>
-      have ha := hl a (by simp)
-      simp only [List.count_cons, Finset.sum_add_distrib, List.length_cons,
-        ih fun x hx => hl x (by simp [hx])]
-      simp [ha]
+    simpa using Multiset.sum_count_eq_card (m := (l : Multiset ℕ)) (s := Finset.range n)
+      (fun x hx => Finset.mem_range.mpr (hl x hx))
   have hdeg := (graph (n, E, ls)).sum_degrees_eq_twice_card_edges
   simp only [h.degree_eq, Finset.sum_add_distrib] at hdeg
   rw [hsum _ (by
@@ -1558,30 +1525,19 @@ private theorem isTree {ls : List ℕ} : (graph (n, E, ls)).IsTree := by
 
 -- An oriented edge list whose vertices below `m` have no child, whose root `m` has one child and
 -- whose other vertices have two describes a phylogenetic tree with leaves `0, …, m`.
-private theorem isPhyloTree (h0 : ∀ v < m, (E.map Prod.snd).count v = 0)
-    (h1 : (E.map Prod.snd).count m = 1) (h2 : ∀ v < n, m < v → (E.map Prod.snd).count v = 2) :
-    IsPhyloTree (m + 1) (n, E, List.range (m + 1)) := by
+-- Appending `m` to both endpoint lists fills in the missing parent and child at the root.
+private theorem isPhyloTree (hs : ∀ v < n, (E.map Prod.snd ++ [m]).count v =
+    if m ≤ v then 2 else 0) : IsPhyloTree (m + 1) (n, E, List.range (m + 1)) := by
   have hm : m < n := (h.mem_iff m).mp (by simp)
-  have hf : ∀ v < n, (E.map Prod.fst).count v = if v = m then 0 else 1 := by
-    intro v hv
-    rw [h.fst.count_eq]
-    have hnd := h.nodup
-    split_ifs with e
-    · subst e
-      exact List.count_eq_zero.mpr fun h' => (List.nodup_append.mp hnd).2.2 _ h' _ (by simp) rfl
-    · have : v ∈ L := by simpa [e] using (h.mem_iff v).mpr hv
-      exact List.count_eq_one_of_mem (List.nodup_append.mp hnd).1 this
   have hdeg : ∀ v : Fin n, (graph (n, E, List.range (m + 1))).degree v =
       if (v : ℕ) ≤ m then 1 else 3 := by
     intro v
-    rw [h.degree_eq, hf v v.isLt]
-    rcases lt_trichotomy (v : ℕ) m with hv | hv | hv
-    · rw [h0 v hv]
-      simp [hv.ne, hv.le]
-    · rw [hv, h1]
-      simp
-    · rw [h2 v v.isLt hv]
-      simp [hv.ne', hv]
+    have hf := ((h.fst.append_right [m]).trans h.perm).count_eq (v : ℕ)
+    have hp := hs v v.isLt
+    rw [List.count_range, ite_eq_left v.isLt] at hf
+    simp only [List.count_append, List.count_singleton, beq_iff_eq] at hf hp
+    rw [h.degree_eq]
+    split_ifs at hf hp ⊢ <;> omega
   refine ⟨h.simple, h.isTree, by simp, ?_, List.nodup_range, ?_, ?_⟩
   · intro v hv
     have := List.mem_range.mp hv
@@ -1646,26 +1602,6 @@ private theorem oriented {t : NTree} {n m : ℕ} {E : List (ℕ × ℕ)}
     · exact (t.edges_order e he).trans (List.sublist_append_left _ _)
     · obtain rfl := List.mem_singleton.mp he
       exact (List.singleton_sublist.mpr t.top_mem).append (List.Sublist.refl [m])
-
-private theorem isPhyloTree {t : NTree} {n m : ℕ} {E : List (ℕ × ℕ)}
-    (hn : (t.nodes ++ [m]).Perm (List.range n)) (hE : E.Perm (t.edges ++ [(t.top, m)]))
-    (hi : ∀ v, t.inner.count v = if m < v ∧ v < n then 1 else 0) :
-    IsPhyloTree (m + 1) (n, E, List.range (m + 1)) := by
-  have hs : ∀ v, (E.map Prod.snd).count v =
-      2 * (if m < v ∧ v < n then 1 else 0) + if v = m then 1 else 0 := by
-    intro v
-    rw [(hE.map Prod.snd).count_eq, List.map_append, List.count_append, t.edges_snd.count_eq,
-      List.count_append, hi]
-    simp only [List.map_cons, List.map_nil, List.count_cons, List.count_nil, beq_iff_eq,
-      eq_comm (a := m)]
-    omega
-  refine (oriented hn hE).isPhyloTree ?_ ?_ ?_
-  · intro v hv
-    rw [hs, ite_eq_right (by omega), ite_eq_right (by omega)]
-  · rw [hs]
-    simp
-  · intro v hv hv'
-    rw [hs, ite_eq_left ⟨hv', hv⟩, ite_eq_right (by omega)]
 
 -- The leaves of a subtree form a side of an edge.
 private theorem mem_edgeSplits {t : NTree} {n m : ℕ} {E : List (ℕ × ℕ)}
@@ -1747,6 +1683,35 @@ private def treeEdges (m : ℕ) (W : List (List ℕ)) : List (ℕ × ℕ) :=
   W.flatMap (blockEdges m) ++
     (0 :: W.map fun l => m + l.getLastD 0).zip ((W.map fun l => m + l.getLastD 0) ++ [m])
 
+-- For a nonempty block, the backbone adds one parent occurrence for the last leaf's shifted label.
+private theorem count_blockEdges (m v : ℕ) {l : List ℕ} (hl : l ≠ []) :
+    ((blockEdges m l).map Prod.snd).count v + (if m + l.getLastD 0 = v then 1 else 0) =
+      2 * (l.map (m + ·)).count v := by
+  induction l with
+  | nil => contradiction
+  | cons x l ih =>
+    cases l with
+    | nil => rw [two_mul]; simp [blockEdges, List.count_singleton]
+    | cons y l =>
+      have h := ih (by simp)
+      simp only [blockEdges, List.take_succ_cons, List.take_zero, List.tail_cons,
+        List.zip_cons_cons, List.flatMap_cons, List.cons_append, List.nil_append, List.map_cons,
+        List.map_nil, List.count_cons, beq_iff_eq, List.getLastD_cons] at h ⊢
+      omega
+
+-- For nonempty blocks, adding the root once gives two parent entries per shifted leaf occurrence.
+private theorem count_treeEdges (m v : ℕ) (W : List (List ℕ)) (hne : ∀ l ∈ W, l ≠ []) :
+    ((treeEdges m W).map Prod.snd ++ [m]).count v = 2 * ((0 :: W.flatten).map (m + ·)).count v := by
+  rw [treeEdges, List.map_append, List.map_snd_zip (by simp)]
+  induction W with
+  | nil => rw [two_mul]; simp [List.count_cons]
+  | cons l W ih =>
+    have hb := count_blockEdges m v (hne l (by simp))
+    have ht := ih fun a ha => hne a (List.mem_cons_of_mem _ ha)
+    simp only [List.flatMap_cons, List.map_append, List.map_cons, List.cons_append,
+      List.count_append, List.count_cons, beq_iff_eq, List.flatten_cons] at ht ⊢
+    omega
+
 namespace NTree
 
 variable {m : ℕ}
@@ -1823,41 +1788,6 @@ private theorem join_nodes (W : List (List ℕ)) : ∀ (t : NTree), (∀ l ∈ W
     intro a
     have := hb a
     simp only [nodes, List.flatten_cons, List.map_append, List.count_append, List.count_cons,
-      List.count_nil] at this ⊢
-    omega
-
-private theorem hang_inner (l : List ℕ) : ∀ (t : NTree) (x : ℕ),
-    ((hang m t x l).inner ++ [m + (x :: l).getLastD 0]).Perm
-      (t.inner ++ (x :: l).map (m + ·)) := by
-  induction l with
-  | nil => intro t x; simp [hang]
-  | cons y l ih =>
-    intro t x
-    refine List.Perm.trans (ih (node (m + x) t (leaf y)) y) ?_
-    rw [List.perm_iff_count]
-    intro a
-    simp only [inner, List.map_cons, List.count_append, List.count_cons, List.count_nil]
-    omega
-
-private theorem block_inner {l : List ℕ} (hl : l ≠ []) :
-    ((block m l).inner ++ [m + l.getLastD 0]).Perm (l.map (m + ·)) := by
-  cases l with
-  | nil => exact absurd rfl hl
-  | cons x l => simpa [block, inner] using hang_inner (m := m) l (leaf x) x
-
-private theorem join_inner (W : List (List ℕ)) : ∀ (t : NTree), (∀ l ∈ W, l ≠ []) →
-    (join m t W).inner.Perm (t.inner ++ W.flatten.map (m + ·)) := by
-  induction W with
-  | nil => intro t _; simp [join]
-  | cons l W ih =>
-    intro t hW
-    refine List.Perm.trans (ih (node (m + l.getLastD 0) t (block m l))
-      fun l' hl' => hW l' (List.mem_cons_of_mem _ hl')) ?_
-    have hb := block_inner (m := m) (hW l (by simp))
-    rw [List.perm_iff_count] at hb ⊢
-    intro a
-    have := hb a
-    simp only [inner, List.flatten_cons, List.map_append, List.count_append, List.count_cons,
       List.count_nil] at this ⊢
     omega
 
@@ -2033,30 +1963,10 @@ private theorem edges_perm : (treeEdges m W).Perm
   simpa [NTree.edges, NTree.top, treeEdges] using this
 
 private theorem isPhyloTree : IsPhyloTree (m + 1) (2 * m, treeEdges m W, List.range (m + 1)) := by
-  refine NTree.isPhyloTree h.nodes_perm h.edges_perm ?_
-  intro v
-  rw [(NTree.join_inner (m := m) W (NTree.leaf 0) h.ne).count_eq]
-  have hnd : (0 :: W.flatten).Nodup := h.perm.nodup_iff.mpr List.nodup_range
-  have hmem : ∀ x, x ∈ W.flatten ↔ x ≠ 0 ∧ x < m := by
-    intro x
-    have h1 := h.perm.mem_iff (a := x)
-    rw [List.mem_range, List.mem_cons] at h1
-    constructor
-    · intro hx
-      exact ⟨fun e => (List.nodup_cons.mp hnd).1 (e ▸ hx), h1.mp (Or.inr hx)⟩
-    · rintro ⟨h2, h3⟩
-      exact (h1.mpr h3).resolve_left h2
-  simp only [NTree.inner, List.nil_append]
-  have hnd' : (W.flatten.map (m + ·)).Nodup :=
-    (List.nodup_cons.mp hnd).2.map fun a b hab => Nat.add_left_cancel hab
-  split_ifs with hv
-  · refine List.count_eq_one_of_mem hnd' (List.mem_map.mpr ⟨v - m, (hmem _).mpr ?_, ?_⟩)
-    · exact ⟨by omega, by omega⟩
-    · omega
-  · refine List.count_eq_zero.mpr fun hv' => hv ?_
-    obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hv'
-    have := (hmem x).mp hx
-    omega
+  refine (NTree.oriented h.nodes_perm h.edges_perm).isPhyloTree fun v hv => ?_
+  rw [count_treeEdges m v W h.ne, (h.perm.map (m + ·)).count_eq, ← List.range'_eq_map_range,
+    List.count_range_1', ← two_mul]
+  simp [hv]
 
 private theorem mem_or (x : ℕ) (hx : x < m) : x = 0 ∨ x ∈ W.flatten := by
   have := h.perm.mem_iff.mpr (List.mem_range.mpr hx)
