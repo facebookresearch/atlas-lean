@@ -10,10 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.ConstrainedSequencingToMinimizeTardyTaskWeightDefs
 import CSLibExt.Computability.Complexity.Basic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.Karp.SubsetSumVerify
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
 import MathlibExt.Computability.TuringMachine.Composition
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Perm.Subperm
@@ -35,7 +34,6 @@ namespace MetaMathlibExt.Complexity.NPComplete.ConstrainedSequencingToMinimizeTa
 
 open WeightedTardyJobs BitstringEncoding ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop PolyRaw
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyEncode)
 
 private abbrev Job := ℕ × ℕ × ℕ
 private abbrev Input := ConstrainedSequencingInstance
@@ -51,44 +49,14 @@ private theorem sourceDecodable : PolyDecodable WeightedTardyJobsInstance :=
 
 /-! ### Checking an order -/
 
--- Produce a marker for each failed check and test that the marker list is empty.
-private theorem rawAll {α β : Type} [encA : BitstringEncoding α] [encB : BitstringEncoding β]
-    {l : α → List β} {p : α → β → Bool} (hl : PolyRaw l)
-    (hp : PolyRaw fun z : α × β => p z.1 z.2) : PolyRaw fun a => (l a).all (p a) := by
-  have hm := listFlatMap (f := fun a b => if p a b then [] else [false]) hl
-    (hp.ite nil (const [false]))
-  refine (((hm.comp length).pair (const 0)).comp natEq).congr fun a => ?_
-  rw [Bool.eq_iff_iff, decide_eq_true_eq, List.length_eq_zero_iff, List.flatMap_eq_nil_iff,
-    List.all_eq_true]
-  simp
-
-private theorem rawMem : PolyRaw fun z : ℕ × List ℕ => decide (z.1 ∈ z.2) := by
-  have h := rawAll (l := fun z : ℕ × List ℕ => z.2)
-    (p := fun z j => !decide (z.1 = j)) snd
-    (boolOp (fun a _ => !a) (((fst.comp fst).pair snd).comp natEq) (const false))
-  refine (boolOp (fun a _ => !a) h (const false)).congr fun z => ?_
-  rw [Bool.eq_iff_iff]
-  simp [← Bool.not_eq_true, List.all_eq_true]
-
--- After taking at most one element, append the default so the first frame always exists.
-private theorem rawJob : PolyRaw fun z : List Job × ℕ => z.1.getD z.2 (0, 0, 0) := by
-  obtain ⟨f, hf, he⟩ := (dropTakeOne (β := Job)).append (const [(0, 0, 0)])
-  refine ⟨_, hf.comp polyFirstFrame, fun z => ?_⟩
-  simp only [Function.comp_apply, he, List.take_one, List.head?_drop, List.getD_eq_getElem?_getD]
-  cases z.1[z.2]? <;> simp only [Option.toList_none, Option.toList_some, List.nil_append,
-    List.cons_append, encode_cons, firstFrame_delimit, Option.getD_none, Option.getD_some]
-
 private def tallyStep (late : Bool) (s : ℕ × ℕ) (j : Job) : ℕ × ℕ :=
   let t := s.1 + j.1
   (t, s.2 + if decide (j.2.1 < t) == late then j.2.2 else 0)
 
 private theorem rawStep (late : Bool) :
     PolyRaw fun z : (ℕ × ℕ) × Job => tallyStep late z.1 z.2 := by
-  have s : PolyRaw (fun z : (ℕ × ℕ) × Job => z.1) := fst
-  have j : PolyRaw (fun z : (ℕ × ℕ) × Job => z.2) := snd
-  have t := (s.comp fst).natAdd (j.comp fst)
-  have test := boolOp (· == ·) (((j.comp snd_fst).pair t).comp natLt) (const late)
-  exact t.pair ((s.comp snd).natAdd (test.ite (j.comp snd_snd) (const 0)))
+  simp only [tallyStep, beq_eq_decide]
+  fun_prop
 
 -- Each frame pays for the growth in both binary sums, including their carry bits.
 private theorem tallyBound (late : Bool) (s : ℕ × ℕ) (js : List Job) :
@@ -98,10 +66,7 @@ private theorem tallyBound (late : Bool) (s : ℕ × ℕ) (js : List Job) :
   | nil => simp
   | cons j js ih =>
     have add (a b : ℕ) : (a + b).size ≤ a.size + b.size + 1 := by
-      have h := Cslib.Complexity.Karp.SSVerify.length_addB false
-        (Computability.encodeNat a) (Computability.encodeNat b)
-      simpa only [Cslib.Complexity.Karp.SSVerify.addB_encodeNat, Bool.toNat_false,
-        Nat.add_zero, BinaryNatEncoding.length_encodeNat] using h
+      simpa only [BinaryNatEncoding.length_bitEncode] using length_encode_add_le a b
     rw [List.foldl_cons, encode_cons, List.length_append, length_delimit]
     apply (ih _).trans
     rw [BinaryNatEncoding.bitEncode_pair_nat_length, BinaryNatEncoding.bitEncode_pair_nat_length,
@@ -126,9 +91,7 @@ private theorem rawTally (late : Bool) :
   exact (((const (0, 0)).pair PolyRaw.id).comp h).comp snd
 
 private theorem rawWeight : PolyRaw fun z : Plan => WeightedTardy z.1.1.1 z.2 := by
-  have jobs : PolyRaw (fun z : Plan => z.1.1.1) := (fst.comp fst).comp fst
-  have h := listMap (h := fun z : Plan => z.2)
-    (f := fun z k => z.1.1.1.getD k (0, 0, 0)) snd (((fst.comp jobs).pair snd).comp rawJob)
+  have h : PolyRaw (fun z : Plan => z.2.map fun k => z.1.1.1.getD k (0, 0, 0)) := by fun_prop
   refine (h.comp (rawTally true)).congr fun z => ?_
   rw [List.foldl_map, WeightedTardy]
   congr 2
@@ -139,13 +102,10 @@ private theorem rawCount : PolyRaw fun z : Plan => onTimeInS z.1.1.1 z.1.2.1 z.2
   let tagged (z : Plan) (k : ℕ) : Job :=
     let t := z.1.1.1.getD k (0, 0, 0)
     (t.1, t.2.1, if k ∈ z.1.2.1 then 1 else 0)
-  have h : PolyRaw (fun p : Plan × ℕ => tagged p.1 p.2) := by
-    have z : PolyRaw (fun p : Plan × ℕ => p.1.1) := fst.comp fst
-    have t := (((z.comp fst).comp fst).pair snd).comp rawJob
-    have m := (snd.pair (z.comp snd_fst)).comp rawMem
-    exact (t.comp fst).pair ((t.comp snd_fst).pair
-      ((m.ite (const 1) (const 0)).congr fun _ => by simp))
-  refine ((listMap (f := tagged) snd h).comp (rawTally false)).congr fun z => ?_
+  have h : PolyRaw (fun z : Plan => z.2.map (tagged z)) := by
+    dsimp only [tagged]
+    fun_prop
+  refine (h.comp (rawTally false)).congr fun z => ?_
   rw [List.foldl_map, onTimeInS]
   congr 2
   funext s k
@@ -162,25 +122,11 @@ private def check (z : Plan) : Bool :=
   wf && perm && !decide (i.1.2 < WeightedTardy js z.2) && !decide (onTimeInS js i.2.1 z.2 < i.2.2)
 
 private theorem rawCheck : PolyRaw check := by
-  have i : PolyRaw (fun z : Plan => z.1) := fst
-  have js := (i.comp fst).comp fst
-  have j : PolyRaw (fun p : Plan × Job => p.2) := snd
-  have positive := rawAll (p := fun _ t => decide (0 < t.1) && decide (0 < t.2.1) &&
-    decide (0 < t.2.2)) js (boolOp Bool.and (boolOp Bool.and
-      (((const 0).pair (j.comp fst)).comp natLt) (((const 0).pair (j.comp snd_fst)).comp natLt))
-      (((const 0).pair (j.comp snd_snd)).comp natLt))
-  have n := js.comp length
-  have k := (i.comp fst).comp snd
-  have goal := i.comp snd_snd
-  have valid := rawAll (p := fun z t => decide (t < z.1.1.1.length)) (i.comp snd_fst)
-    ((snd.pair (fst.comp n)).comp natLt)
-  have cover := rawAll (p := fun z t => decide (t ∈ z.2)) (js.comp rangeLength)
-    ((snd.pair (fst.comp snd)).comp rawMem)
-  have wf := boolOp Bool.and (boolOp Bool.and (boolOp Bool.and positive
-    (((const 0).pair k).comp natLt)) valid) (((const 0).pair goal).comp natLt)
-  have perm := boolOp Bool.and (((snd.comp length).pair n).comp natEq) cover
-  exact boolOp (fun a b => a && !b) (boolOp (fun a b => a && !b) (boolOp Bool.and wf perm)
-    ((k.pair rawWeight).comp natLt)) ((rawCount.pair goal).comp natLt)
+  have hw := rawWeight
+  have hc := rawCount
+  unfold check
+  dsimp only
+  fun_prop
 
 private theorem check_iff (i : Input) (o : List ℕ) : check (i, o) ↔
     WellFormed i ∧ o.Perm (List.range i.1.1.length) ∧ WeightedTardy i.1.1 o ≤ i.1.2 ∧
@@ -245,16 +191,8 @@ private def transform (i : WeightedTardyJobsInstance) : Input :=
   ((jobs n i.1, (n + 1) * i.2 + n), [0], 1)
 
 private theorem rawTransform : PolyRaw transform := by
-  have js : PolyRaw (fun i : WeightedTardyJobsInstance => i.1) := fst
-  have n := (js.comp length).comp succ
-  have m := n.comp succ
-  have j : PolyRaw (fun p : WeightedTardyJobsInstance × Job => p.2) := snd
-  have t := (fst (β := Job)).comp m
-  have h := listMap (f := fun i : WeightedTardyJobsInstance => pad (i.1.length + 1)) js
-    (((t.natMul (j.comp fst)).comp succ).pair
-      (((t.natMul (j.comp snd_fst)).natAdd (fst.comp n)).pair
-        ((t.natMul (j.comp snd_snd)).comp succ)))
-  exact (((const (1, 1, 1)).cons h).pair ((m.natMul snd).natAdd n)).pair (const ([0], 1))
+  unfold transform jobs pad
+  fun_prop
 
 -- The new value y of either accumulator after k steps differs from the scaled old value x
 -- by at most k. Thus a bound with n units of slack gives the same answer for k ≤ n.
@@ -363,13 +301,15 @@ private theorem transform_iff (i : WeightedTardyJobsInstance) :
 
 private theorem reduction : Cslib.CookLevin.PolyManyOneRed weightedTardyJobsDec
     constrainedSequencingDec := by
-  have h := decodeElim sourceCanonical sourceDecodable rawTransform invalid
-  refine ⟨_, h.comp polyEncode, fun x => ?_⟩
+  obtain ⟨C, hC, hCe⟩ := sourceCanonical
+  obtain ⟨F, hF, hFe⟩ := rawTransform
+  refine ⟨_, polyIte (sourceDecodable _ polyId) (hC.comp hF)
+    (const (bitEncode invalid)).isPolyTime, fun x => ?_⟩
   cases hx : bitDecode (α := WeightedTardyJobsInstance) x with
   | none => simp [weightedTardyJobsDec, constrainedSequencingDec, hx, bitDecode_bitEncode,
       WellFormed, invalid]
-  | some i => simp [weightedTardyJobsDec, constrainedSequencingDec, hx, bitDecode_bitEncode,
-      transform_iff]
+  | some i => simp [weightedTardyJobsDec, constrainedSequencingDec, hx, hCe x i hx, hFe,
+      bitDecode_bitEncode, transform_iff]
 
 /-- **CONSTRAINED SEQUENCING TO MINIMIZE TARDY TASK WEIGHT is NP-complete.** Source: Crescenzi
 and Kann, MAXIMUM CONSTRAINED SEQUENCING TO MINIMIZE TARDY TASK WEIGHT; Zuckerman (1996),
