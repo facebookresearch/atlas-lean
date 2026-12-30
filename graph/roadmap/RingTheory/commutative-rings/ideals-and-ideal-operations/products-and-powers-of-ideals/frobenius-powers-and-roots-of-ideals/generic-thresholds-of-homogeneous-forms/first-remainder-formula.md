@@ -26,6 +26,11 @@ This maximum is the generic value: there is a finite family of homogeneous polyn
 
 ## Proof depends on
 
+- [Degree tests before and after the first small remainder](degree-tests-for-the-truncated-ratio.md)
+- [Surviving monomials from degree bounds on digit prefixes](surviving-monomials-from-digit-prefixes.md)
+- [A finite test for a rational lower bound on the F-pure threshold](finite-test-for-a-rational-threshold-bound.md)
+- A nonzero polynomial over an infinite field is nonzero at some point of that field's affine space.
+
 - Corollary 3.6 (p. 7) stratifies the projective parameter space by finitely many threshold values, with the forms below the maximum cut out by polynomial equations in the coefficients as in Corollary 3.5. The finiteness comes from the ascending chain condition of K. Sato, *Ascending chain condition for F-pure thresholds on a fixed strongly F-regular germ*, Compos. Math. 155 (2019), no. 6, 1194–1223, Theorem 1.2 (not read; unverified).
 - If $N_e=p^e\langle\lambda\rangle_e$ and $dN_e>n(p^e-1)$, each monomial of $f^{N_e}$ has some exponent at least $p^e$ and hence belongs to the [Frobenius power of an ideal](../bracket-power.md) for $\mathfrak m$, giving the upper bound $N_e/p^e$; by Lemma 2.5 the displayed degree inequality is equivalent to $0<r_e<n$ (pp. 4, 8, 11).
 - Key Lemma 4.8 gives a form of threshold strictly above $N_e/p^e$ whenever the degree inequalities $dN_j\le n(p^j-1)$ hold at all levels $1\le j\le e$, by finding a nonvanishing coefficient of a monomial outside the bracket power (pp. 8–10).
@@ -35,6 +40,9 @@ This maximum is the generic value: there is a finite family of homogeneous polyn
 ## Expansion
 
 Formalize the maximum on the space of homogeneous forms by comparing bracket-power membership with the degree tests, retaining the nonterminating expansion at indices with zero remainder.
+
+Compare the first failed test with Theorem 4.2 and the coefficient conditions with Corollary
+3.6. Check the finite test for the candidate maximum also when $n=d$ or some remainder is zero.
 
 ## Related results
 
