@@ -19,6 +19,7 @@ import Mathlib.Analysis.Calculus.Implicit
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Data.Finsupp.Encodable
 import Mathlib.LinearAlgebra.Dual.Lemmas
+import Mathlib.LinearAlgebra.Matrix.Dual
 import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
 import MathlibExt.Algebra.MvPolynomial.PDerivAeval
 import MathlibExt.Analysis.Normed.Module.RankLowerSemicontinuous
@@ -106,29 +107,20 @@ private theorem minimal_relation (P : ι → MvPolynomial σ ℚ) (hx : Algebrai
     (hP : ¬AlgebraicIndependent ℚ P) :
     ∃ q : MvPolynomial ι ℚ, q ≠ 0 ∧ aeval P q = 0 ∧
       ∀ i, aeval x (aeval P (pderiv i q)) = 0 → pderiv i q = 0 := by
-  classical
-  rw [algebraicIndependent_iff] at hP
-  push Not at hP
-  have hex : ∃ n : ℕ, ∃ q : MvPolynomial ι ℚ, q ≠ 0 ∧ aeval P q = 0 ∧ q.totalDegree = n := by
-    obtain ⟨q, hq, hn⟩ := hP
-    exact ⟨_, q, hn, hq, rfl⟩
-  obtain ⟨q, hq, hr, hd⟩ := Nat.find_spec hex
-  refine ⟨q, hq, hr, fun i hi ↦ ?_⟩
-  by_contra hne
-  apply (totalDegree_pderiv_lt q i hne).not_ge
-  rw [hd]
-  exact Nat.find_min' hex ⟨_, hne, hx.eq_zero_of_aeval_eq_zero _ hi, rfl⟩
+  obtain ⟨q, ⟨hq, hr⟩, hm⟩ := exists_minimalFor_of_wellFoundedLT
+    (fun q ↦ q ≠ 0 ∧ aeval P q = 0) totalDegree
+    (by simpa only [algebraicIndependent_iff, not_forall, exists_prop, and_comm] using hP)
+  refine ⟨q, hq, hr, fun i hi ↦ by_contra fun hne ↦ ?_⟩
+  have hlt := totalDegree_pderiv_lt q i hne
+  exact hlt.not_ge (hm ⟨hne, hx.eq_zero_of_aeval_eq_zero _ hi⟩ hlt.le)
 
 private theorem absent_of_pderiv_zero {q : MvPolynomial ι ℚ} {i : ι} (h : pderiv i q = 0) :
     i ∉ q.vars := by
   classical
   intro hi
   obtain ⟨m, hm, hmi⟩ := (mem_vars_iff_mem_support i).mp hi
-  have he : m - Finsupp.single i 1 + Finsupp.single i 1 = m :=
-    tsub_add_cancel_of_le (Finsupp.single_le_iff.mpr
-      (Nat.one_le_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hmi)))
   have hv := coeff_pderiv (i := i) q (m - Finsupp.single i 1)
-  rw [h, he] at hv
+  rw [h, Finsupp.sub_add_single_one_cancel (Finsupp.mem_support_iff.mp hmi)] at hv
   exact mul_ne_zero (mem_support_iff.mp hm) (by positivity) hv.symm
 
 -- A new gradient outside the old span can be adjoined without introducing relations.
@@ -194,11 +186,6 @@ private def uniformRel [Fintype ι] (P : ι → MvPolynomial σ ℚ) (r : ι →
   (∀ y, dependence P y (fun i ↦ aeval y (r i))) ∧ ∀ y z : σ → ℝ,
     (∀ i, aeval y (P i) = aeval z (P i)) → ∀ i, aeval y (r i) = aeval z (r i)
 
-private theorem support_sum {A : Type*} [AddCommMonoid A] [Fintype ι] (s : Finset ι)
-    (f : ι → A) (h : ∀ i, i ∉ s → f i = 0) : ∑ i, f i = ∑ i : s, f i.val := by
-  rw [← Finset.sum_subset (Finset.subset_univ s) (fun i _ ↦ h i)]
-  exact Finset.sum_subtype s (fun _ ↦ Iff.rfl) f
-
 -- Eliminate a nonzero coefficient, keeping support inside that of the original relation.
 private theorem dependences_generated [Fintype ι] [Finite σ] (hx : AlgebraicIndependent ℚ x)
     (P : ι → MvPolynomial σ ℚ) (T : Submodule ℝ (ι → ℝ))
@@ -216,7 +203,8 @@ private theorem dependences_generated [Fintype ι] [Finite σ] (hx : AlgebraicIn
     by_cases hind : AlgebraicIndependent ℚ Q
     · have hli := independent_gradients hx (Fintype.card σ + 1) Q (by omega) hind
       have h0 : ∑ i : s, b i.val • grad x (Q i) = 0 := by
-        rw [dependence, support_sum s _ (fun i hi ↦ by simp [hs i hi])] at hb
+        rw [dependence, ← Finset.sum_subset s.subset_univ (fun i _ hi ↦ by simp [hs i hi]),
+          ← Finset.sum_coe_sort] at hb
         exact hb
       have heq : b = 0 := by
         funext i
@@ -237,7 +225,8 @@ private theorem dependences_generated [Fintype ι] [Finite σ] (hx : AlgebraicIn
     have hu : uniformRel P r := by
       constructor
       · intro y
-        rw [dependence, support_sum s _ (fun i hi ↦ by simp [r, hi])]
+        rw [dependence, ← Finset.sum_subset s.subset_univ (fun i _ hi ↦ by simp [r, hi]),
+          ← Finset.sum_coe_sort]
         simpa [r, Q] using relation_grad Q hr y
       · intro y z he i
         by_cases hi : i ∈ s
@@ -401,13 +390,9 @@ private theorem stress_closure {p : Points V d} (hp : IsGenericConfiguration p)
   have hd : dependence (edgePoly G d) (coords p) c :=
     (weights_iff G p c).mpr (hc.symm ▸ hω)
   have hct : Continuous (weights G) := by
-    apply continuous_pi
-    intro i
-    apply continuous_pi
-    intro j
     have hlin := (edges G).continuous_of_finiteDimensional
-    exact (((continuous_apply (i, j)).comp hlin).add
-      ((continuous_apply (j, i)).comp hlin)).div_const _
+    unfold weights
+    fun_prop
   have hm := image_closure_subset_closure_image hct
     ⟨c, dense_dependences hp (edgePoly G d) c hd, hc⟩
   refine closure_mono ?_ hm
@@ -445,6 +430,15 @@ private theorem rank_specialize {p : Points V d} (hp : IsGenericConfiguration p)
   apply hst
   rw [← hev, hp.eq_zero_of_aeval_eq_zero _ h, map_zero]
 
+private def lap : (V → V → ℝ) →ₗ[ℝ] Matrix V V ℝ where
+  toFun := stressMatrix
+  map_add' a b := by
+    ext i j
+    by_cases h : i = j <;> simp [stressMatrix, h, Finset.sum_add_distrib, add_comm]
+  map_smul' a b := by
+    ext i j
+    by_cases h : i = j <;> simp [stressMatrix, h, Finset.mul_sum]
+
 private theorem maximal_stress (G : SimpleGraph V) {p : Points V d}
     (hp : IsGenericConfiguration p) :
     ∃ w, polynomialStress G d w ∧ ∀ q : Points V d, IsGenericConfiguration q →
@@ -459,11 +453,8 @@ private theorem maximal_stress (G : SimpleGraph V) {p : Points V d}
     simp [IsEquilibriumStress]
   obtain ⟨_, ⟨w, hw, rfl⟩, hm⟩ := Set.exists_max_image S id hfin ⟨_, 0, hz, rfl⟩
   refine ⟨w, hw, fun q hq ω hω ↦ ?_⟩
-  have hc : Continuous (stressMatrix (V := V)) := by
-    apply continuous_matrix
-    intro i j
-    by_cases h : i = j <;> simp only [stressMatrix, Matrix.of_apply, h, ↓reduceIte] <;> fun_prop
-  have ho := (Matrix.RankManifold.isOpen_setOf_le_rank (stressMatrix ω).rank).preimage hc
+  have ho := (Matrix.RankManifold.isOpen_setOf_le_rank (stressMatrix ω).rank).preimage
+    (lap (V := V)).continuous_of_finiteDimensional
   obtain ⟨_, hle, u, hu, rfl⟩ := mem_closure_iff.mp (stress_closure hq hω) _ ho
     (show (stressMatrix ω).rank ≤ (stressMatrix ω).rank from le_rfl)
   exact (show (stressMatrix ω).rank ≤ (stressMatrix (u q)).rank from hle).trans
@@ -483,6 +474,22 @@ private theorem laplacian_apply {ω : V → V → ℝ} (hz : ∀ i, ω i i = 0)
   simp only [Matrix.mulVec, dotProduct, h, mul_sub, Finset.sum_sub_distrib]
   simp [Finset.sum_mul]
 
+/-- If `ω i i = 0` for every `i`, then entry `i` of the stress matrix of `ω` applied to the `k`th
+coordinates of the points `p j` is minus the `k`th coordinate of `∑ j, ω i j • (p j -ᵥ p i)`. -/
+private theorem stressMatrix_coord {ω : V → V → ℝ} (hz : ∀ i, ω i i = 0) (p : Points V d)
+    (k : Fin d) (i : V) :
+    (stressMatrix ω *ᵥ fun j ↦ p j k) i = -(∑ j, ω i j • (p j -ᵥ p i)) k := by
+  rw [laplacian_apply hz]
+  simp [vsub_eq_sub, mul_sub, Finset.sum_sub_distrib]
+
+/-- If `ω i j = ω j i` for all `i` and `j`, then the stress matrix of `ω` is symmetric. -/
+private theorem stressMatrix_isSymm {ω : V → V → ℝ} (hs : ∀ i j, ω i j = ω j i) :
+    (stressMatrix ω).IsSymm := by
+  ext i j
+  by_cases h : i = j
+  · subst j; rfl
+  · simp [stressMatrix, h, Ne.symm h, hs j i]
+
 private theorem constant_mem_nullSpace {p : Points V d} {ω : V → V → ℝ}
     (hω : IsEquilibriumStress G p ω) : (1 : V → ℝ) ∈ nullSpace ω := by
   change stressMatrix ω *ᵥ (1 : V → ℝ) = 0
@@ -494,21 +501,8 @@ private theorem coord_mem_nullSpace {p : Points V d} {ω : V → V → ℝ}
     (hω : IsEquilibriumStress G p ω) (k : Fin d) : (fun i ↦ p i k) ∈ nullSpace ω := by
   change stressMatrix ω *ᵥ _ = 0
   funext i
-  rw [laplacian_apply (fun j ↦ hω.2.1 j j (G.loopless.irrefl j))]
-  have h := congrArg (fun x : EuclideanSpace ℝ (Fin d) ↦ x k) (hω.2.2 i)
-  simp [vsub_eq_sub, mul_sub, Finset.sum_sub_distrib] at h ⊢
-  linarith
-
-omit [Fintype V] [DecidableEq V] in
-private theorem dual_coefficients {I : Type*} [Fintype I] [DecidableEq I]
-    (l : Dual ℝ (I → ℝ)) (z : I → ℝ) :
-    l z = ∑ i, l (Pi.single i 1) * z i := by
-  have he : z = ∑ i, z i • (Pi.single i 1 : I → ℝ) := by
-    ext j
-    simp [Finset.sum_apply, Pi.single_apply]
-  calc
-    _ = l (∑ i, z i • (Pi.single i 1 : I → ℝ)) := congrArg l he
-    _ = _ := by simp [mul_comm]
+  rw [stressMatrix_coord (fun j ↦ hω.2.1 j j (G.loopless.irrefl j)), hω.2.2 i]
+  simp
 
 private def restrictValues (K : Submodule ℝ (V → ℝ)) (s : Finset V) :
     K →ₗ[ℝ] (s → ℝ) :=
@@ -528,19 +522,18 @@ private theorem interpolateValues {p : Points V d} (hp : IsGenericConfiguration 
   change z ∈ LinearMap.range (restrictValues K s)
   rw [← Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff]
   intro l hl
-  have h (x : V → ℝ) (hx : x ∈ K) : ∑ i : s, l (Pi.single i 1) * x i.val = 0 := by
-    rw [← dual_coefficients l (fun i : s ↦ x i.val)]
-    exact (Submodule.mem_dualAnnihilator _).mp hl _ ⟨⟨x, hx⟩, rfl⟩
-  have hsum : ∑ i : s, l (Pi.single i 1) = 0 := by
+  obtain ⟨c, rfl⟩ := (dotProductEquiv ℝ s).surjective l
+  have h (x : V → ℝ) (hx : x ∈ K) : ∑ i : s, c i * x i.val = 0 :=
+    (Submodule.mem_dualAnnihilator _).mp hl _ ⟨⟨x, hx⟩, rfl⟩
+  have hsum : ∑ i : s, c i = 0 := by
     simpa using h 1 h1
-  have hzero : ∀ i : s, l (Pi.single i 1) = 0 := by
+  have hzero : ∀ i : s, c i = 0 := by
     apply (affineIndependent_iff_of_fintype ℝ _).mp ha _ hsum
     rw [Finset.weightedVSub_eq_weightedVSubOfPoint_of_sum_eq_zero _ _ _ hsum 0,
       Finset.weightedVSubOfPoint_apply]
     ext k
     simpa [vsub_eq_sub] using h _ (hc k)
-  rw [dual_coefficients]
-  simp [hzero]
+  simp [funext hzero]
 
 private theorem interpolate {p : Points V d} (hp : IsGenericConfiguration p)
     {ω : V → V → ℝ} (hω : IsEquilibriumStress G p ω) {s : Finset V} (hs : s.card = d + 1) :
@@ -597,11 +590,7 @@ private theorem zero_of_star (hV : d + 2 ≤ Fintype.card V) {p : Points V d}
   have hsingle : Pi.single i 1 ∈ nullSpace ω := by
     change stressMatrix ω *ᵥ Pi.single i 1 = 0
     rw [Matrix.mulVec_single_one]
-    funext j
-    change stressMatrix ω j i = 0
-    by_cases hij : i = j
-    · subst j; exact hrow i
-    · simpa [stressMatrix, hij, Ne.symm hij, hω.1 j i] using hrow j
+    exact funext fun j ↦ ((stressMatrix_isSymm hω.1).apply i j).trans (hrow j)
   obtain ⟨u, hu, hu'⟩ := Finset.exists_subset_card_eq (show d + 1 ≤
       ((Finset.univ : Finset V).erase i).card by simp; omega)
   have hz' := null_eq_zero hV hp hω hr hu' hsingle fun j hj ↦ by
@@ -679,34 +668,19 @@ private theorem stress_direction {A : ℝ → Matrix V V ℝ} {B : Matrix V V �
   rw [Matrix.RankManifold.tangentConeAt_setOf_rank_le _ rfl] at h
   exact h u v hu hv
 
-private def lap : (V → V → ℝ) →ₗ[ℝ] Matrix V V ℝ where
-  toFun := stressMatrix
-  map_add' a b := by
-    ext i j
-    by_cases h : i = j <;> simp [stressMatrix, h, Finset.sum_add_distrib, add_comm]
-  map_smul' a b := by
-    ext i j
-    by_cases h : i = j <;> simp [stressMatrix, h, Finset.mul_sum]
-
 private theorem stress_of_annihilates {p : Points V d} {ω : V → V → ℝ}
     (hs : ∀ i j, ω i j = ω j i) (he : ∀ i j, ¬ G.Adj i j → ω i j = 0)
     (hk : ∀ k, stressMatrix ω *ᵥ (fun i ↦ p i k) = 0) : IsEquilibriumStress G p ω := by
   refine ⟨hs, he, fun i ↦ ?_⟩
   ext k
   have h := congrFun (hk k) i
-  rw [laplacian_apply (fun j ↦ he j j (G.loopless.irrefl j))] at h
-  simp [vsub_eq_sub, mul_sub, Finset.sum_sub_distrib] at h ⊢
-  linarith
+  rw [stressMatrix_coord (fun j ↦ he j j (G.loopless.irrefl j))] at h
+  exact neg_eq_zero.mp h
 
 private theorem vec_null {p : Points V d} {ω : V → V → ℝ}
     (hω : IsEquilibriumStress G p ω) {z : V → ℝ} (hz : z ∈ nullSpace ω) :
     z ᵥ* stressMatrix ω = 0 := by
-  have he : (stressMatrix ω)ᵀ = stressMatrix ω := by
-    ext i j
-    by_cases h : i = j
-    · subst j; rfl
-    · simp [stressMatrix, h, Ne.symm h, hω.1 j i]
-  rw [← mulVec_transpose, he]
+  rw [← mulVec_transpose, (stressMatrix_isSymm hω.1).eq]
   exact hz
 
 private theorem stress_solve {p : Points V d} {ω : V → V → ℝ}
@@ -715,36 +689,12 @@ private theorem stress_solve {p : Points V d} {ω : V → V → ℝ}
   change b ∈ LinearMap.range (stressMatrix ω).mulVecLin
   rw [← Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff]
   intro l hl
-  let z := fun i ↦ l (Pi.single i 1)
-  have hz : z ∈ nullSpace ω := by
-    change stressMatrix ω *ᵥ z = 0
-    funext i
-    have hi := (Submodule.mem_dualAnnihilator _).mp hl _
-      (LinearMap.mem_range_self (stressMatrix ω).mulVecLin (Pi.single i 1))
-    rw [Matrix.mulVecLin_apply, Matrix.mulVec_single_one, dual_coefficients] at hi
-    change ∑ j, stressMatrix ω i j * z j = 0
-    rw [← hi]
-    apply Finset.sum_congr rfl
-    intro j _
-    change stressMatrix ω i j * z j = z j * stressMatrix ω j i
-    rw [mul_comm]
-    by_cases h : i = j
-    · subst j; rfl
-    · simp [stressMatrix, h, Ne.symm h, hω.1 j i]
-  rw [dual_coefficients]
-  exact hb _ hz
-
-omit [Fintype V] [DecidableEq V] in
-private theorem polynomial_path (p : Points V d) (u : Fin d → V → ℝ)
-    (r : MvPolynomial (V × Fin d) ℚ) :
-    DifferentiableAt ℝ (fun t : ℝ ↦ MvPolynomial.aeval
-      (fun e : V × Fin d ↦ p e.1 e.2 + t * u e.2 e.1) r) 0 := by
-  induction r using MvPolynomial.induction_on with
-  | C c => simp
-  | add r s hr hs => simp only [map_add]; exact hr.add hs
-  | mul_X r i hr =>
-    simp only [map_mul, MvPolynomial.aeval_X]
-    exact hr.mul (by fun_prop)
+  obtain ⟨z, rfl⟩ := (dotProductEquiv ℝ V).surjective l
+  refine hb z (?_ : stressMatrix ω *ᵥ z = 0)
+  rw [← (stressMatrix_isSymm hω.1).eq, mulVec_transpose]
+  refine dotProduct_eq_zero _ fun u ↦ ?_
+  rw [← dotProduct_mulVec]
+  exact (Submodule.mem_dualAnnihilator _).mp hl _ ⟨u, rfl⟩
 
 -- Differentiating the equilibrium equations along a prescribed motion gives the stress
 -- variation modulo stresses of the original framework.
@@ -760,8 +710,8 @@ private theorem stress_variation {p : Points V d} {w : Points V d → V → V �
   have hb (i j : V) : HasDerivAt (fun t ↦ w (q t) i j) (b i j) 0 := by
     apply DifferentiableAt.hasDerivAt
     obtain ⟨r, hr⟩ := hw.1 i j
-    simp_rw [hr]
-    exact polynomial_path p u r
+    simp only [hr, coords, q, MvPolynomial.aeval_def, MvPolynomial.eval₂_eq']
+    fun_prop
   let A := fun t ↦ stressMatrix (w (q t))
   have ha : HasDerivAt A (stressMatrix b) 0 := by
     have hw' : HasDerivAt (fun t ↦ w (q t)) b 0 :=
@@ -778,13 +728,7 @@ private theorem stress_variation {p : Points V d} {w : Points V d → V → V �
     simp
   · intro k
     funext i
-    have hentry (j : V) : HasDerivAt (fun t ↦ A t i j) (stressMatrix b i j) 0 := by
-      by_cases h : i = j
-      · subst j
-        simp only [A, stressMatrix, Matrix.of_apply, ↓reduceIte]
-        exact HasDerivAt.fun_sum fun j _ ↦ hb i j
-      · simp only [A, stressMatrix, Matrix.of_apply, h, ↓reduceIte]
-        exact (hb i j).neg
+    have hentry (j : V) := hasDerivAt_pi.mp (hasDerivAt_pi.mp ha i) j
     have hvel (j : V) : HasDerivAt (fun t ↦ q t j k) (u k j) 0 := by
       simpa [q] using (((hasDerivAt_id' (0 : ℝ)).mul_const (u k j)).const_add (p j k))
     have hz (t : ℝ) : ∑ j, A t i j * q t j k = 0 := by
@@ -829,16 +773,10 @@ private theorem maximal_direction {p : Points V d} (hp : IsGenericConfiguration 
       rw [map_sub, Matrix.sub_mulVec, sub_eq_zero]
       exact h.symm
   have hline (t : ℝ) : IsEquilibriumStress G p (W + t • D) := by
-    refine stress_of_annihilates ?_ ?_ ?_
-    · intro i j
-      simp only [Pi.add_apply, Pi.smul_apply, W, hW.1 i j, hD.1 i j]
-    · intro i j h
-      simp [W, hW.2.1 i j h, hD.2.1 i j h]
-    · intro k
-      change lap (W + t • D) *ᵥ _ = _
-      rw [map_add, map_smul, Matrix.add_mulVec, Matrix.smul_mulVec,
-        show lap W *ᵥ (fun i ↦ p i k) = 0 from coord_mem_nullSpace hW k,
-        show lap D *ᵥ (fun i ↦ p i k) = 0 from coord_mem_nullSpace hD k, smul_zero, add_zero]
+    refine ⟨fun i j ↦ by simp only [Pi.add_apply, Pi.smul_apply, W, hW.1 i j, hD.1 i j],
+      fun i j h ↦ by simp [W, hW.2.1 i j h, hD.2.1 i j h], fun i ↦ ?_⟩
+    simp only [Pi.add_apply, Pi.smul_apply, add_smul, smul_assoc, Finset.sum_add_distrib,
+      ← Finset.smul_sum, W, hW.2.2 i, hD.2.2 i, smul_zero, add_zero]
   let L := fun t : ℝ ↦ lap W + t • lap D
   have hL : L 0 = stressMatrix (w p) := by simp [L, W]; rfl
   have hdL : HasDerivAt L (lap D) 0 := by
@@ -900,50 +838,21 @@ private theorem complete_deriv [Finite V] {K : Submodule ℝ (V → ℝ)} (x z :
   simp
   ring
 
-omit [Fintype V] [DecidableEq V] in
-private theorem edge_deriv [Finite V] (G : SimpleGraph V) {K : Submodule ℝ (V → ℝ)}
-    (x z : Fin d → K) :
-    fderiv ℝ (edgeMap G K d) x z = edges G (fderiv ℝ (completeMap K d) x z) := by
-  let _ := Fintype.ofFinite V
-  have h := (edges G).toContinuousLinearMap.hasFDerivAt.comp x
-    ((smooth_complete K d).differentiable (by simp) x).hasFDerivAt
-  exact DFunLike.congr_fun h.fderiv z
-
-private theorem weighted_pair (G : SimpleGraph V) (l : Dual ℝ (Pairs V)) (z v : V → ℝ) :
-    l (edges G (pairForm z v)) =
-      2 * (z ⬝ᵥ (stressMatrix (weights G (fun e ↦ l (Pi.single e 1))) *ᵥ v)) := by
+private theorem weighted_pair (G : SimpleGraph V) (c : Pairs V) (z v : V → ℝ) :
+    c ⬝ᵥ edges G (pairForm z v) = 2 * (z ⬝ᵥ (stressMatrix (weights G c) *ᵥ v)) := by
   classical
-  let c : Pairs V := fun e ↦ l (Pi.single e 1)
-  let b := edges G c
-  let w := weights G c
-  have hs (i j : V) : l (Pi.single (i, j) 1) * edges G (pairForm z v) (i, j) =
-      b (i, j) * (z i - z j) * (v i - v j) := by
-    by_cases h : G.Adj i j <;> simp [b, c, edges, pairForm, h, mul_assoc]
-  rw [dual_coefficients, Fintype.sum_prod_type]
-  have hz (i : V) := weights_off G c i i (G.loopless.irrefl i)
-  simp only [hs, dotProduct, Finset.mul_sum]
-  let F := fun i j ↦ b (i, j) * z i * (v i - v j)
-  let R := fun i j ↦ b (i, j) * z j * (v j - v i)
-  calc
-    _ = ∑ i, ∑ j, (F i j + R i j) := by
-      apply Finset.sum_congr rfl
-      intro i _
-      apply Finset.sum_congr rfl
-      intro j _
-      unfold F R
-      ring
-    _ = ∑ i, ∑ j, (F i j + R j i) := by
-      simp only [Finset.sum_add_distrib]
-      rw [Finset.sum_comm (f := R)]
-    _ = _ := by
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [laplacian_apply hz, Finset.mul_sum, Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro j _
-      change F i j + R j i = 2 * (z i * (w i j * (v i - v j)))
-      unfold F R w weights b
-      ring
+  let F := fun i j ↦ edges G c (i, j) * z i * (v i - v j)
+  let R := fun i j ↦ edges G c (i, j) * z j * (v j - v i)
+  have hs (i j : V) : c (i, j) * edges G (pairForm z v) (i, j) = F i j + R i j := by
+    by_cases h : G.Adj i j <;> simp [F, R, edges, pairForm, h]
+    ring
+  simp only [dotProduct, Fintype.sum_prod_type, hs, Finset.sum_add_distrib]
+  rw [Finset.sum_comm (f := R)]
+  simp only [← Finset.sum_add_distrib, Finset.mul_sum,
+    laplacian_apply fun i ↦ weights_off G c i i (G.loopless.irrefl i)]
+  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+  unfold F R weights
+  ring
 
 private theorem restricted_range {p : Points V d} (hp : IsGenericConfiguration p)
     {w : Points V d → V → V → ℝ} (hw : polynomialStress G d w)
@@ -956,16 +865,20 @@ private theorem restricted_range {p : Points V d} (hp : IsGenericConfiguration p
   refine ⟨x, rfl, fun y ↦ ?_⟩
   rw [← Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff]
   intro l hl
-  let c := fun e ↦ l (Pi.single e 1)
+  classical
+  obtain ⟨c, rfl⟩ := (dotProductEquiv ℝ (V × V)).surjective l
   have hc (k : Fin d) (z : V → ℝ) (hz : z ∈ K) :
       z ⬝ᵥ (stressMatrix (weights G c) *ᵥ (fun i ↦ p i k)) = 0 := by
     let v : Fin d → K := Pi.single k ⟨z, hz⟩
     have hv := (Submodule.mem_dualAnnihilator _).mp hl _
       (LinearMap.mem_range_self (fderiv ℝ (edgeMap G K d) x).toLinearMap v)
-    change l (fderiv ℝ (edgeMap G K d) x v) = 0 at hv
-    rw [edge_deriv, complete_deriv, Finset.sum_eq_single k] at hv
-    · rw [map_smul, map_smul, smul_eq_mul, weighted_pair] at hv
-      simpa [x, v, c] using hv
+    change c ⬝ᵥ fderiv ℝ ((edges G).toContinuousLinearMap ∘ completeMap K d) x v = 0 at hv
+    rw [ContinuousLinearMap.fderiv_comp_left _ ((smooth_complete K d).differentiable (by simp) x)]
+      at hv
+    change c ⬝ᵥ edges G (fderiv ℝ (completeMap K d) x v) = 0 at hv
+    rw [complete_deriv, Finset.sum_eq_single k] at hv
+    · rw [map_smul, dotProduct_smul, smul_eq_mul, weighted_pair] at hv
+      simpa [x, v] using hv
     · intro j _ hj
       ext e
       simp [v, hj, pairForm]
@@ -974,7 +887,8 @@ private theorem restricted_range {p : Points V d} (hp : IsGenericConfiguration p
   rw [complete_eq, map_sum, map_sum]
   apply Finset.sum_eq_zero
   intro k _
-  rw [weighted_pair, maximal_direction hp hw hm c hc _ (y k).property, mul_zero]
+  exact (weighted_pair G c _ _).trans
+    (by rw [maximal_direction hp hw hm c hc _ (y k).property, mul_zero])
 
 private def diffRank {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] (f : X → Y) (x : X) :=
@@ -984,36 +898,18 @@ section GramRank
 
 open Submodule
 
-private def gramRange (A K : Submodule ℝ (V → ℝ)) : Submodule ℝ (Pairs V) :=
-  span ℝ {p | ∃ u ∈ A, ∃ v ∈ K, pairForm u v = p}
+/-- The bilinear map sending `z` and `v` to the function `(i, j) ↦ (z i - z j) * (v i - v j)` on
+ordered pairs of vertices. -/
+private def pairing : (V → ℝ) →ₗ[ℝ] (V → ℝ) →ₗ[ℝ] Pairs V := LinearMap.mk₂ ℝ pairForm
+  (by intros; ext; simp [pairForm]; ring) (by intros; ext; simp [pairForm]; ring)
+  (by intros; ext; simp [pairForm]; ring) (by intros; ext; simp [pairForm]; ring)
 
-private def pairRight (u : V → ℝ) (K : Submodule ℝ (V → ℝ)) : K →ₗ[ℝ] Pairs V where
-  toFun v := pairForm u v.val
-  map_add' := by intros; ext; simp [pairForm]; ring
-  map_smul' := by intros; ext; simp [pairForm]; ring
+/-- The span of the functions `(i, j) ↦ (u i - u j) * (v i - v j)` with `u ∈ A` and `v ∈ K`. -/
+private abbrev gramRange (A K : Submodule ℝ (V → ℝ)) : Submodule ℝ (Pairs V) := map₂ pairing A K
 
 omit [Fintype V] [DecidableEq V] in
 private theorem pair_comm (u v : V → ℝ) : pairForm u v = pairForm v u := by
   ext; simp [pairForm, mul_comm]
-
-omit [Fintype V] [DecidableEq V] in
-private theorem gram_insert (A K : Submodule ℝ (V → ℝ)) (u : V → ℝ) :
-    gramRange (A ⊔ span ℝ {u}) K = gramRange A K ⊔ (pairRight u K).range := by
-  apply le_antisymm
-  · apply span_le.mpr
-    rintro _ ⟨a, ha, v, hv, rfl⟩
-    obtain ⟨b, hb, c, hc, rfl⟩ := mem_sup.mp ha
-    obtain ⟨r, rfl⟩ := mem_span_singleton.mp hc
-    refine mem_sup.mpr ⟨_, subset_span ⟨b, hb, v, hv, rfl⟩, _,
-      LinearMap.mem_range_self (pairRight u K) (r • (⟨v, hv⟩ : K)), ?_⟩
-    ext e
-    simp [pairRight, pairForm]
-    ring
-  · refine sup_le (span_le.mpr ?_) ?_
-    · rintro _ ⟨a, ha, v, hv, rfl⟩
-      exact subset_span ⟨a, mem_sup_left ha, v, hv, rfl⟩
-    · rintro _ ⟨v, rfl⟩
-      exact subset_span ⟨u, mem_sup_right (subset_span (mem_singleton _)), v.val, v.property, rfl⟩
 
 -- Testing a distance matrix against two linear functionals that vanish on constants
 -- eliminates both diagonal terms of its polarization.
@@ -1043,17 +939,15 @@ omit [Fintype V] [DecidableEq V] in
 private theorem new_pair_mem {A K : Submodule ℝ (V → ℝ)} (h1 : 1 ∈ A) {u : V → ℝ}
     (hu : u ∉ A) (huK : u ∈ K) (v : V → ℝ) : pairForm u v ∈ gramRange A K ↔ v ∈ A := by
   classical
-  refine ⟨fun hv ↦ ?_, fun hv ↦ subset_span ⟨v, hv, u, huK, pair_comm v u⟩⟩
+  refine ⟨fun hv ↦ ?_, fun hv ↦ pair_comm v u ▸ apply_mem_map₂ pairing hv huK⟩
   have test (f g : Dual ℝ (V → ℝ)) (hf : f ∈ A.dualAnnihilator) (hg : g ∈ A.dualAnnihilator) :
       f u * g v + f v * g u = 0 := by
     have hf' := (mem_dualAnnihilator _).mp hf
     have hg' := (mem_dualAnnihilator _).mp hg
     have he := test_pair_apply f g (hf' _ h1) (hg' _ h1)
     have hh : gramRange A K ≤ LinearMap.ker (testPair f g) := by
-      apply span_le.mpr
-      rintro _ ⟨a, ha, b, _, rfl⟩
-      rw [SetLike.mem_coe, LinearMap.mem_ker, he, hf' a ha, hg' a ha]
-      simp
+      refine map₂_le.mpr fun a ha b _ ↦ LinearMap.mem_ker.mpr ((he a b).trans ?_)
+      simp [hf' a ha, hg' a ha]
     have hz := LinearMap.mem_ker.mp (hh hv)
     rwa [he, neg_eq_zero] at hz
   rw [← Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff] at hu ⊢
@@ -1072,23 +966,12 @@ private theorem add_range_rank {E F : Type*} [AddCommGroup E] [Module ℝ E]
     (A : Submodule ℝ F) (f : E →ₗ[ℝ] F) :
     finrank ℝ (A ⊔ f.range : Submodule ℝ F) + finrank ℝ (LinearMap.ker (A.mkQ.comp f)) =
       finrank ℝ A + finrank ℝ E := by
-  let B := A ⊔ f.range
-  let g := A.mkQ.domRestrict B
-  have hg : g.range = (A.mkQ.comp f).range := by
-    rw [LinearMap.range_comp, LinearMap.range_domRestrict, show B = A ⊔ f.range from rfl,
-      Submodule.map_sup]
-    have ha : A.map A.mkQ = ⊥ := by
-      apply eq_bot_iff.mpr
-      rintro _ ⟨v, hv, rfl⟩
-      exact (Submodule.Quotient.mk_eq_zero A).mpr hv
-    rw [ha, bot_sup_eq]
-  have hk : g.ker.map B.subtype = A := by
-    rw [show g = A.mkQ.comp B.subtype from rfl, LinearMap.ker_comp, Submodule.map_comap_eq,
-      Submodule.range_subtype, ker_mkQ, inf_eq_right.mpr (show A ≤ B from le_sup_left)]
-  have hh := g.finrank_range_add_finrank_ker
-  rw [hg, ← B.finrank_map_subtype_eq g.ker, hk] at hh
-  change finrank ℝ B + _ = _
-  have := (A.mkQ.comp f).finrank_range_add_finrank_ker
+  have hq := (quotientQuotientEquivQuotientSup A f.range).finrank_eq
+  have hm := (f.range.map A.mkQ).finrank_quotient_add_finrank
+  have hA := A.finrank_quotient_add_finrank
+  have hB := (A ⊔ f.range).finrank_quotient_add_finrank
+  have hf := (A.mkQ.comp f).finrank_range_add_finrank_ker
+  rw [LinearMap.range_comp] at hf
   omega
 
 omit [Fintype V] [DecidableEq V] in
@@ -1096,19 +979,16 @@ private theorem gram_growth [Finite V] {A K : Submodule ℝ (V → ℝ)} (h1 : 1
     {u : V → ℝ} (hu : u ∉ A) (huK : u ∈ K) :
     finrank ℝ (gramRange (A ⊔ span ℝ {u}) K) + finrank ℝ A =
       finrank ℝ (gramRange A K) + finrank ℝ K := by
-  let f := (gramRange A K).mkQ.comp (pairRight u K)
-  have hker (v : K) : v ∈ f.ker ↔ v.val ∈ A := by
-    rw [LinearMap.mem_ker, LinearMap.comp_apply, mkQ_apply, Submodule.Quotient.mk_eq_zero]
-    exact new_pair_mem h1 hu huK v.val
+  let f := (gramRange A K).mkQ.comp ((pairing u).comp K.subtype)
   have he : f.ker.map K.subtype = A := by
-    ext v
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      exact (hker z).mp hz
-    · intro hv
-      exact ⟨⟨v, ha hv⟩, (hker _).mpr hv, rfl⟩
-  have ht := add_range_rank (gramRange A K) (pairRight u K)
-  rw [gram_insert, ← ht, ← K.finrank_map_subtype_eq f.ker, he]
+    have hk : f.ker = A.comap K.subtype := by
+      ext v
+      exact (Submodule.Quotient.mk_eq_zero _).trans (new_pair_mem h1 hu huK v.val)
+    rw [hk, map_comap_subtype, inf_eq_right.mpr ha]
+  have ht := add_range_rank (gramRange A K) ((pairing u).comp K.subtype)
+  rw [LinearMap.range_comp, range_subtype] at ht
+  rw [gramRange, Submodule.map₂_sup_left, map₂_span_singleton_eq_map, ← ht,
+    ← K.finrank_map_subtype_eq f.ker, he]
 
 private def columnSpan {K : Submodule ℝ (V → ℝ)} (x : Fin d → K) (s : Finset (Fin d)) :=
   span ℝ (insert (1 : V → ℝ) ((fun i ↦ (x i).val) '' (s : Set (Fin d))))
@@ -1136,13 +1016,8 @@ private theorem gram_dimension [Finite V] [Nonempty V] {K : Submodule ℝ (V →
   | empty =>
     have he : columnSpan x ∅ = span ℝ {1} := by simp [columnSpan]
     have hz : gramRange (columnSpan x ∅) K = ⊥ := by
-      rw [he]
-      apply eq_bot_iff.mpr
-      apply span_le.mpr
-      rintro _ ⟨a, ha, v, _, rfl⟩
-      obtain ⟨r, rfl⟩ := mem_span_singleton.mp ha
-      rw [SetLike.mem_coe, Submodule.mem_bot]
-      ext e; simp [pairForm]
+      have hp : pairing (1 : V → ℝ) = 0 := by ext; simp [pairing, pairForm]
+      rw [he, gramRange, map₂_span_singleton_eq_map, hp, Submodule.map_zero]
     dsimp only
     rw [hz, he, finrank_span_singleton one_ne_zero]
     simp
@@ -1172,23 +1047,18 @@ private theorem range_complete [Finite V] {K : Submodule ℝ (V → ℝ)} (x : F
     apply Submodule.smul_mem
     apply Submodule.sum_mem
     intro k _
-    exact subset_span ⟨(x k).val, subset_span (Or.inr ⟨k, Finset.mem_univ k, rfl⟩),
-      (z k).val, (z k).property, pair_comm _ _⟩
-  · apply span_le.mpr
-    rintro _ ⟨a, ha, v, hv, rfl⟩
+    exact pair_comm (x k).val (z k).val ▸ apply_mem_map₂ pairing
+      (subset_span (Or.inr ⟨k, Finset.mem_univ k, rfl⟩)) (z k).property
+  · refine map₂_le.mpr fun a ha v hv ↦ ?_
     let f := (fderiv ℝ (completeMap K d) x).toLinearMap
-    rw [SetLike.mem_coe, pair_comm]
-    let g := pairRight v (⊤ : Submodule ℝ (V → ℝ))
-    let L : (V → ℝ) →ₗ[ℝ] Pairs V := g.comp (LinearMap.id.codRestrict ⊤ fun _ ↦ trivial)
-    change L a ∈ f.range
-    suffices columnSpan x Finset.univ ≤ f.range.comap L from this ha
+    suffices columnSpan x Finset.univ ≤ f.range.comap (pairing.flip v) from this ha
     apply span_le.mpr
     rintro _ (rfl | ⟨k, -, rfl⟩)
-    · change L 1 ∈ f.range
-      rw [show L 1 = 0 by change pairForm v (1 : V → ℝ) = 0; ext; simp [pairForm]]
+    · change pairForm (1 : V → ℝ) v ∈ f.range
+      rw [show pairForm (1 : V → ℝ) v = 0 by ext; simp [pairForm]]
       exact f.range.zero_mem
-    · change pairForm v (x k).val ∈ f.range
-      rw [← Submodule.smul_mem_iff _ (show (2 : ℝ) ≠ 0 by norm_num)]
+    · change pairForm (x k).val v ∈ f.range
+      rw [pair_comm, ← Submodule.smul_mem_iff _ (show (2 : ℝ) ≠ 0 by norm_num)]
       refine ⟨Pi.single k ⟨v, hv⟩, ?_⟩
       change fderiv ℝ (completeMap K d) x _ = _
       rw [complete_deriv, Finset.sum_eq_single k]
@@ -1263,15 +1133,10 @@ private theorem regular_slice {X Y : Type*} [NormedAddCommGroup X] [NormedSpace 
       X Y μ univ isOpen_univ g hg.contDiffOn
   obtain ⟨C, hC, he⟩ := (isSigmaCompact_univ.of_isClosed_subset hR.isClosed_compl
     (subset_univ _)).image hg.continuous
-  have hreg (n : ℕ) : ∀ᶠ y in residual Y, y ∉ C n := by
-    refine residual_of_dense_open (hC n).isClosed.isOpen_compl (dense_iff_inter_open.mpr ?_)
-    intro U ho hne
-    by_contra hm
-    have hle : U ⊆ C n := by
-      intro y hy
-      by_contra hn
-      exact hm ⟨y, hy, hn⟩
-    exact (ho.measure_pos μ hne).ne' (measure_mono_null (hle.trans (he ▸ subset_iUnion C n)) hnull)
+  have hreg (n : ℕ) : ∀ᶠ y in residual Y, y ∉ C n :=
+    residual_of_dense_open (hC n).isClosed.isOpen_compl
+      (interior_eq_empty_iff_dense_compl.mp (μ.interior_eq_empty_of_null
+        (measure_mono_null (he ▸ subset_iUnion C n) hnull)))
   obtain ⟨D, hDo, hDd, hDc, hDS⟩ := mem_residual_iff.mp hS
   have : Countable D := hDc.to_subtype
   let W (b : countableBasis X) (s : D) := g '' ((b.val ∩ R) ∩ s.val)
@@ -1304,12 +1169,8 @@ private theorem regular_slice {X Y : Type*} [NormedAddCommGroup X] [NormedSpace 
     obtain ⟨b, hb', hzb, hbA⟩ := (isBasis_countableBasis X).exists_subset_of_mem_open hz hA
     let B : countableBasis X := ⟨b, hb'⟩
     have hzR : z.val ∈ b ∩ R := ⟨hzb, hr _ z.property⟩
-    have hcl : z.val ∈ closure ((b ∩ R) ∩ s.val) := by
-      apply mem_closure_iff.mpr
-      intro J hJ hzJ
-      obtain ⟨j, ⟨hj, hj'⟩, hjs⟩ := (hDd _ s.2).inter_open_nonempty (J ∩ (b ∩ R))
-        (hJ.inter ((isOpen_of_mem_countableBasis hb').inter hR)) ⟨_, hzJ, hzR⟩
-      exact ⟨j, hj, hj', hjs⟩
+    have hcl : z.val ∈ closure ((b ∩ R) ∩ s.val) :=
+      (hDd _ s.2).open_subset_closure_inter ((isOpen_of_mem_countableBasis hb').inter hR) hzR
     have hy : g x ∈ closure (W B s) :=
       z.property ▸ image_closure_subset_closure_image hg.continuous ⟨_, hcl, rfl⟩
     have hw : g x ∈ W B s := by
@@ -1402,7 +1263,7 @@ private theorem rank_comparison (D : X → Z) (hD : ContDiff ℝ (⊤ : ℕ∞) 
   let f := fderiv ℝ D a
   let g := fderiv ℝ (L ∘ D) a
   have hd := (hD.differentiable (by simp) a).hasFDerivAt
-  have he : g = L.comp f := (L.hasFDerivAt.comp a hd).fderiv
+  have he : g = L.comp f := L.fderiv_comp_left hd.differentiableAt
   have hk : g.ker = f.ker := by
     ext v
     change g v = 0 ↔ f v = 0
@@ -1474,15 +1335,11 @@ private theorem residual_generic [Finite V] {K : Submodule ℝ (V → ℝ)} {x :
         (MvPolynomial.map (algebraMap ℚ ℝ) f.1)) y (mem_univ _)
     have hg : Continuous g := continuous_iff_continuousAt.mpr fun y ↦
       (ha y (mem_univ _)).continuousAt
-    refine residual_of_dense_open (isOpen_ne_fun hg continuous_const) (dense_iff_inter_open.mpr ?_)
-    intro U ho hne
-    by_contra hn
-    obtain ⟨y, hy⟩ := hne
-    have hz : g =ᶠ[𝓝 y] 0 := by
-      filter_upwards [ho.mem_nhds hy] with z hz
-      by_contra h
-      exact hn ⟨z, hz, h⟩
-    have he := ha.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ (mem_univ y) hz
+    refine residual_of_dense_open (isOpen_ne_fun hg continuous_const) ?_
+    change Dense {y | g y = 0}ᶜ
+    refine interior_eq_empty_iff_dense_compl.mp (Set.eq_empty_of_forall_notMem fun y hy ↦ ?_)
+    have he := ha.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ (mem_univ y)
+      (mem_interior_iff_mem_nhds.mp hy)
     exact f.2 (hx.eq_zero_of_aeval_eq_zero _ (he (mem_univ x)))
   filter_upwards [eventually_countable_forall.mpr each] with y hy
   apply algebraicIndependent_iff.mpr
@@ -1556,12 +1413,8 @@ private theorem pinned_minimum [Finite V] {K : Submodule ℝ (V → ℝ)} (h1 : 
     simp only [sub_self, dist_zero_right] at hi
     have hbound := (le_abs_self (R i)).trans (Finset.single_le_sum
       (f := fun j ↦ |R j|) (fun j _ ↦ abs_nonneg _) (Finset.mem_univ i))
-    have hsum := Finset.single_le_sum (f := fun j ↦ (realize z i - realize z o) j ^ 2)
-      (fun j _ ↦ sq_nonneg _) (Finset.mem_univ k)
-    rw [← EuclideanSpace.real_norm_sq_eq] at hsum
-    have hcoord := (sq_le_sq₀ (abs_nonneg _) (norm_nonneg _)).mp
-      (le_trans (sq_abs _).le hsum)
-    simpa [pin, realize] using hcoord.trans (hi.trans hbound)
+    simpa [pin, realize] using
+      (PiLp.norm_apply_le (realize z i - realize z o) k).trans (hi.trans hbound)
   have hcompact := (isCompact_closedBall (0 : Fin d → K) B).inter_right
     (isClosed_eq hg (continuous_const (y := g y)))
   obtain ⟨a, ha, hm⟩ := hcompact.exists_isMinOn
@@ -1591,10 +1444,8 @@ private theorem rank_loss (hd : 1 ≤ d) (hV : d + 2 ≤ Fintype.card V)
   have hv (z : Fin d → K) : (L (D z)).val = F z := by
     exact congrArg Subtype.val (DFunLike.congr_fun hπ ⟨F z, hr z⟩)
   have hsur : Function.Surjective (fderiv ℝ (L ∘ D) x) := by
-    have h := π.toContinuousLinearMap.hasFDerivAt.comp x
-      ((smooth_edges G K d).differentiable (by simp) x).hasFDerivAt
     change Function.Surjective (fderiv ℝ (π.toContinuousLinearMap ∘ F) x)
-    rw [h.fderiv]
+    rw [ContinuousLinearMap.fderiv_comp_left _ ((smooth_edges G K d).differentiable (by simp) x)]
     rintro ⟨y, v, rfl⟩
     exact ⟨v, DFunLike.congr_fun hπ ⟨_, LinearMap.mem_range_self _ v⟩⟩
   let S := {z : Fin d → K | IsGenericConfiguration (realize z)}
@@ -1636,10 +1487,8 @@ private theorem rank_loss (hd : 1 ≤ d) (hV : d + 2 ≤ Fintype.card V)
     have hM : ContDiff ℝ (⊤ : ℕ∞) M := ContinuousLinearMap.contDiff M
     exact hM.comp hD
   have hs : Function.Surjective (fderiv ℝ g x) := by
-    have h := Q.hasFDerivAt.comp x
-      ((L.contDiff.comp hD).differentiable (by simp) x).hasFDerivAt
     change Function.Surjective (fderiv ℝ (Q ∘ (L ∘ D)) x)
-    rw [h.fderiv]
+    rw [Q.fderiv_comp_left ((L.contDiff.comp hD).differentiable (by simp) x)]
     exact (E.surjective.comp T.mkQ_surjective).comp hsur
   have he (z w) (hw : F z = F w) : g z = g w ∧ φ z = φ w :=
     ⟨congrArg (fun y ↦ Q (π y)) hw, congrFun hw _⟩
