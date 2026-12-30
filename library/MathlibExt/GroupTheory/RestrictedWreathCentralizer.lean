@@ -22,7 +22,8 @@ finitely supported functions `A → B`.
 
 * `MathlibExt.GroupTheory.restrictedWreathBase`: the base group of the restricted wreath product.
 * `MathlibExt.GroupTheory.restrictedWreathSingle`: the copy of `B` at the identity of `A`.
-* `MathlibExt.GroupTheory.centralizer_restrictedWreathSingle`: its centralizer is the base group.
+* `MathlibExt.GroupTheory.centralizer_restrictedWreathSingle`: for abelian `B`, the centralizer of
+  each nonidentity element of that copy is the base group.
 
 ## References
 
