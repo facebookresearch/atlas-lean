@@ -61,8 +61,8 @@ $(\xi_c(0), \delta_c(0))$, with $\delta_c$ differentiable on $(-\varepsilon, \va
 that $a_0 = \partial_\xi a_0 = 0$ at $(\eta, \xi_c(\eta), \delta_c(\eta))$ for every
 $\eta \in (-\varepsilon, \varepsilon)$, and
 
-$$\delta_c'(0) = -\frac{\operatorname{co}(P_0) \cdot A
-  + u_S^{*\prime}(0) \cdot \nabla_u \lvert P_0 \rvert}{\partial_\delta \lvert P_0 \rvert}$$
+$$\delta_c'(0) = -\frac{\operatorname{co}(P_0) \cdot A +
+  u_S^{*\prime}(0) \cdot \nabla_u \lvert P_0 \rvert}{\partial_\delta \lvert P_0 \rvert}$$
 
 at $(\xi_c(0), \delta_c(0))$, where $\operatorname{co}(P_0) \cdot A = \operatorname{Tr}(
 \operatorname{co}(P_0)^{\top} A)$ with $\operatorname{co}(P_0)$ the cofactor matrix of $P_0$, and

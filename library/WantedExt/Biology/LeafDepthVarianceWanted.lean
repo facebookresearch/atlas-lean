@@ -81,7 +81,9 @@ unlabelled and with unordered children, in which no vertex has exactly one child
 $\delta_T(x)$ of a leaf $x$ of a tree $T$ counts the edges between the root and $x$. For a tree
 $T$ with $n$ leaves, its Sackin index is $S(T) = \sum_x \delta_T(x)$, and the variance of its
 leaf depths is
+
 $$V(T) = \frac{1}{n} \sum_x \delta_T(x)^2 - \Big(\frac{S(T)}{n}\Big)^2.$$
+
 A tree is binary when each vertex has zero or two children. A comb is a binary tree in which
 every vertex with children has a leaf among them. A binary tree is maximally balanced when, at
 each vertex with children, the numbers of leaves lying below its two children differ by at most
