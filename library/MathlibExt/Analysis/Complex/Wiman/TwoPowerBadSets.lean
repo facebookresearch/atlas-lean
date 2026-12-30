@@ -43,7 +43,7 @@ theorem exists_finite_wimanExceptionalSet
       ∀ x, x₀ ≤ x → x ∉ wimanExceptionalSet f x₀ →
         iteratedDeriv 2 (wimanGrowth f) x ≤
           wimanGrowth f x ^ (81 / 64 : ℝ) := by
-  obtain ⟨a, hgpos_a, hgmono_a, hdmono_a, hC2, hd_atTop⟩ :=
+  obtain ⟨a, hgpos_a, hgmono_a, hdmono_a, -, hd_atTop⟩ :=
     eventually_wimanGrowth_regular f hf htrans
   have hd_eventually_pos : ∀ᶠ x : ℝ in atTop, 0 < deriv (wimanGrowth f) x :=
     hd_atTop.eventually (eventually_gt_atTop 0)
@@ -61,16 +61,13 @@ theorem exists_finite_wimanExceptionalSet
     hgmono_a.mono fun _ hx => hax₀.trans hx
   have hdmono : MonotoneOn (deriv (wimanGrowth f)) (Ici x₀) :=
     hdmono_a.mono fun _ hx => hax₀.trans hx
-  have hgC1 : ContDiff ℝ 1 (wimanGrowth f) := hC2.of_le (by norm_num)
-  have hdC1 : ContDiff ℝ 1 (deriv (wimanGrowth f)) := by
-    exact hC2.deriv'
   have hfirstFinite :
       volume (Real.powerGrowthBadSet (wimanGrowth f) (9 / 8 : ℝ) x₀) < ∞ :=
-    Real.volume_powerGrowthBadSet_lt_top (wimanGrowth f) (by norm_num) hgpos hgmono hgC1
+    Real.volume_powerGrowthBadSet_lt_top (wimanGrowth f) (by norm_num) (hgpos x₀ le_rfl) hgmono
   have hsecondFinite :
       volume (Real.powerGrowthBadSet (deriv (wimanGrowth f)) (9 / 8 : ℝ) x₀) < ∞ :=
     Real.volume_powerGrowthBadSet_lt_top (deriv (wimanGrowth f)) (by norm_num)
-      hdpos hdmono hdC1
+      (hdpos x₀ le_rfl) hdmono
   have hfinite : volume (wimanExceptionalSet f x₀) < ∞ := by
     rw [wimanExceptionalSet]
     exact measure_union_lt_top hfirstFinite hsecondFinite

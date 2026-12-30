@@ -84,22 +84,23 @@ theorem exists_potential_iff_constant_shift {k : ℕ∞ω} (hk : k ≠ 0) (hU : 
     obtain ⟨F, hF, -, -, h₁, h₂⟩ := exists_potential_of_shift hU hV hf hg hc
     exact ⟨F, hF, h₁, h₂⟩
 
-/-- **Gluing twice differentiable potentials on a path-connected overlap.**
-Suppose $U,V\subseteq\mathbb R^n$ are open with nonempty path-connected intersection. Let
+/-- **Gluing twice differentiable potentials on a preconnected overlap.**
+Suppose $U,V\subseteq\mathbb R^n$ are open with preconnected (possibly empty) intersection. Let
 $f,g$ be real-valued and $C^2$ on $U,V$, respectively, with identical differentials on the
 intersection. There is a $C^2$ potential on the union whose differential is $df$ on $U$ and
 $dg$ on $V$.
 
 Source: Posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
-§9.3, Exercise 9.3.6, p. 89. The exercise asks for a twice differentiable potential; the
-continuity of its second derivative is derived here. -/
+§9.3, Exercise 9.3.6, p. 89, for a nonempty path-connected intersection; that setting is a
+special case, since a path-connected set is preconnected. The exercise asks for a twice
+differentiable potential; the continuity of its second derivative is derived here. -/
 theorem exists_twice_differentiable_potential {n : ℕ} {U V : Set (Fin n → ℝ)}
-    {f g : (Fin n → ℝ) → ℝ} (hU : IsOpen U) (hV : IsOpen V) (hc : IsPathConnected (U ∩ V))
+    {f g : (Fin n → ℝ) → ℝ} (hU : IsOpen U) (hV : IsOpen V) (hc : IsPreconnected (U ∩ V))
     (hf : ContDiffOn ℝ 2 f U) (hg : ContDiffOn ℝ 2 g V)
     (hfg : EqOn (fderiv ℝ f) (fderiv ℝ g) (U ∩ V)) :
     ∃ F : (Fin n → ℝ) → ℝ, ContDiffOn ℝ 2 F (U ∪ V) ∧
       EqOn (fderiv ℝ F) (fderiv ℝ f) U ∧ EqOn (fderiv ℝ F) (fderiv ℝ g) V := by
-  obtain ⟨c, h⟩ := (hU.inter hV).exists_eq_add_of_fderiv_eq hc.isConnected.isPreconnected
+  obtain ⟨c, h⟩ := (hU.inter hV).exists_eq_add_of_fderiv_eq hc
     ((hf.mono inter_subset_left).differentiableOn (by decide))
     ((hg.mono inter_subset_right).differentiableOn (by decide)) hfg
   obtain ⟨F, hF, -, -, h₁, h₂⟩ := exists_potential_of_shift hU hV hf hg h

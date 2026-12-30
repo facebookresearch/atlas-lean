@@ -42,7 +42,9 @@ statement docstring onto it and placed the declarations in namespace
 Mathlib` by `public import Mathlib` under the module system; corrected the statement: replaced
 `ContDiffOn ℝ ⊤` (analytic in current Mathlib) by `ContDiffOn ℝ ∞` and `iteratedDeriv` by
 `iteratedDerivWithin … (Icc 0 1)`.
-This change proves the published smooth version and moves it to the proved library.
+This change proves the published smooth version and moves it to the proved library. A later
+change weakened the vanishing-derivative hypothesis from `Icc 0 1` to `Ioo 0 1`; the published
+statement is a special case.
 -/
 
 module
@@ -79,18 +81,31 @@ open scoped ContDiff Interval Nat Topology
 
 namespace MathlibExt.Analysis.Calculus.PolynomialOfPointwiseVanishingDerivWanted
 
--- On an interval with a fixed vanishing derivative, the Taylor remainder is zero.
+-- On an order-connected set with a fixed vanishing derivative, the Taylor remainder is zero.
 private theorem polynomial_of_deriv_zero_on_open_interval {f : ℝ → ℝ} {S : Set ℝ}
-    (hopen : IsOpen S) (hconn : S.OrdConnected) (hf : ContDiffOn ℝ ∞ f S)
-    (n : ℕ) (hz : EqOn (iteratedDeriv n f) 0 S) :
+    (hconn : S.OrdConnected) (n : ℕ) (hf : ContDiffOn ℝ n f S)
+    (hz : EqOn (iteratedDeriv n f) 0 S) :
     ∃ p : ℝ[X], EqOn f (fun x => p.eval x) S := by
   cases n with
   | zero =>
     refine ⟨0, fun x hx => ?_⟩
     simpa only [iteratedDeriv_zero, Pi.zero_apply, eval_zero] using hz hx
   | succ n =>
-    by_cases hS : S.Nonempty
-    · obtain ⟨a, ha⟩ := hS
+    rcases S.subsingleton_or_nontrivial with hsub | hnt
+    · by_cases hS : S.Nonempty
+      · obtain ⟨a, ha⟩ := hS
+        exact ⟨C (f a), fun x hx => by simp [hsub hx ha]⟩
+      · exact ⟨0, fun x hx => (hS ⟨x, hx⟩).elim⟩
+    · have hmid : ∃ a, S ∈ 𝓝 a := by
+        obtain ⟨u, hu, v, hv, huv⟩ := hnt
+        have key : ∀ u ∈ S, ∀ v ∈ S, u < v → S ∈ 𝓝 ((u + v) / 2) := fun u hu v hv h =>
+          Filter.mem_of_superset (Ioo_mem_nhds (by linarith) (by linarith))
+            (Ioo_subset_Icc_self.trans (hconn.out hu hv))
+        rcases huv.lt_or_gt with h | h
+        · exact ⟨_, key u hu v hv h⟩
+        · exact ⟨_, key v hv u hu h⟩
+      obtain ⟨a, hSa⟩ := hmid
+      have ha : a ∈ S := mem_of_mem_nhds hSa
       let p : ℝ[X] := ∑ k ∈ Finset.range (n + 1),
         C ((k ! : ℝ)⁻¹ * iteratedDeriv k f a) * (X - C a) ^ k
       have heval (x : ℝ) (hne : a ≠ x) :
@@ -98,8 +113,10 @@ private theorem polynomial_of_deriv_zero_on_open_interval {f : ℝ → ℝ} {S :
         rw [taylor_within_apply]
         unfold p
         rw [eval_finsetSum]
-        refine Finset.sum_congr rfl fun k _ => ?_
-        have hda : ContDiffAt ℝ k f a := (hf.contDiffAt (hopen.mem_nhds ha)).of_le (by simp)
+        refine Finset.sum_congr rfl fun k hk => ?_
+        have hda : ContDiffAt ℝ k f a := (hf.contDiffAt hSa).of_le (by
+          have := (Finset.mem_range.mp hk).le
+          exact_mod_cast this)
         rw [iteratedDerivWithin_eq_iteratedDeriv (uniqueDiffOn_uIcc hne) hda left_mem_uIcc]
         simp only [eval_mul, eval_C, eval_pow, eval_sub, eval_X, smul_eq_mul]
         ring
@@ -117,11 +134,10 @@ private theorem polynomial_of_deriv_zero_on_open_interval {f : ℝ → ℝ} {S :
         exact hpa.symm
       · have hsub : uIcc a x ⊆ S := hconn.uIcc_subset ha hx
         obtain ⟨c, hc, hcEq⟩ := taylor_mean_remainder_lagrange_iteratedDeriv (n := n) hxa
-          ((hf.of_le (by simp)).mono hsub)
+          ((hf.of_le (by norm_cast)).mono hsub)
         rw [hz (hsub (uIoo_subset_uIcc_self hc)), Pi.zero_apply, zero_mul, zero_div,
           sub_eq_zero] at hcEq
         exact hcEq.trans (heval x hxa)
-    · exact ⟨0, fun x hx => (hS ⟨x, hx⟩).elim⟩
 
 private theorem iteratedDeriv_eval (n : ℕ) (p : ℝ[X]) :
     iteratedDeriv n (fun x => p.eval x) = fun x => (derivative^[n] p).eval x := by
@@ -172,8 +188,8 @@ private theorem polynomial_on_of_germs {f : ℝ → ℝ} {S U : Set ℝ}
   · exact ⟨0, fun y hy => (hne ⟨y, hy⟩).elim⟩
 
 private theorem continuousOn_derivative_tower {f : ℝ → ℝ} {S : Set ℝ} (hS : IsOpen S)
-    (hf : ContDiffOn ℝ ∞ f S) (n : ℕ) : ContinuousOn (iteratedDeriv n f) S :=
-  (hf.continuousOn_iteratedDerivWithin (m := n) (by simp) hS.uniqueDiffOn).congr
+    (n : ℕ) (hf : ContDiffOn ℝ n f S) : ContinuousOn (iteratedDeriv n f) S :=
+  (hf.continuousOn_iteratedDerivWithin (m := n) le_rfl hS.uniqueDiffOn).congr
     (iteratedDerivWithin_of_isOpen hS).symm
 
 -- Continuity transports every jet from an open polynomial region to its boundary.
@@ -185,7 +201,7 @@ private theorem jets_match_at_closure {f : ℝ → ℝ} {S U : Set ℝ} (hS : Is
   have he := hp.iteratedDeriv_of_isOpen hU n
   rw [iteratedDeriv_eval] at he
   have hc : ContinuousOn (iteratedDeriv n f) (closure U ∩ S) :=
-    (continuousOn_derivative_tower hS hf n).mono inter_subset_right
+    (continuousOn_derivative_tower hS n (hf.of_le (by simp))).mono inter_subset_right
   have hcp : ContinuousOn (fun x => (derivative^[n] p).eval x) (closure U ∩ S) :=
     (derivative^[n] p).continuous.continuousOn
   exact he.of_subset_closure hc hcp (fun _ hy => ⟨subset_closure hy, hUS hy⟩)
@@ -288,7 +304,7 @@ private theorem exists_bad_patch {f : ℝ → ℝ} {S : Set ℝ} (hS : IsOpen S)
   let Z (n : ℕ) : Set K := {y | iteratedDeriv n f y = 0}
   have hZc (n : ℕ) : IsClosed (Z n) :=
     isClosed_eq (continuousOn_iff_continuous_domRestrict.mp
-      ((continuousOn_derivative_tower hS hf n).mono hKS)) continuous_const
+      ((continuousOn_derivative_tower hS n (hf.of_le (by simp))).mono hKS)) continuous_const
   have hU : (⋃ n, Z n) = univ := by
     apply eq_univ_of_forall
     intro x
@@ -339,15 +355,15 @@ private theorem polynomial_of_pointwise_on_open {f : ℝ → ℝ} {S : Set ℝ}
       rw [iteratedDeriv_eval, hpoly] at hEq
       simpa only [eval_zero, Pi.zero_apply] using hEq
     · exact hn ⟨hx, hVS hx, hxG⟩
-  have hp := polynomial_of_deriv_zero_on_open_interval isOpen_Ioo ordConnected_Ioo
-    (hf.mono hVS) n hz
+  have hp := polynomial_of_deriv_zero_on_open_interval ordConnected_Ioo n
+    ((hf.mono hVS).of_le (by simp)) hz
   exact ha.2.2 ⟨Ioo l r, isOpen_Ioo, ha.1, hVS, hp⟩
 
 private theorem polynomial_on_unit_of_pointwise {f : ℝ → ℝ} (hf : ContDiffOn ℝ ∞ f (Icc (0 : ℝ) 1))
-    (hvanish : ∀ x ∈ Icc (0 : ℝ) 1, ∃ n : ℕ, iteratedDerivWithin n f (Icc (0 : ℝ) 1) x = 0) :
+    (hvanish : ∀ x ∈ Ioo (0 : ℝ) 1, ∃ n : ℕ, iteratedDerivWithin n f (Icc (0 : ℝ) 1) x = 0) :
     ∃ p : ℝ[X], ∀ x ∈ Icc (0 : ℝ) 1, f x = p.eval x := by
   have hv (x : ℝ) (hx : x ∈ Ioo (0 : ℝ) 1) : ∃ n : ℕ, iteratedDeriv n f x = 0 := by
-    obtain ⟨n, hn⟩ := hvanish x (Ioo_subset_Icc_self hx)
+    obtain ⟨n, hn⟩ := hvanish x hx
     have hdiff : ContDiffAt ℝ n f x := (hf.contDiffAt (Icc_mem_nhds hx.1 hx.2)).of_le (by simp)
     rw [iteratedDerivWithin_eq_iteratedDeriv (uniqueDiffOn_Icc zero_lt_one) hdiff
       (Ioo_subset_Icc_self hx)] at hn
@@ -359,21 +375,24 @@ private theorem polynomial_on_unit_of_pointwise {f : ℝ → ℝ} (hf : ContDiff
 
 /-- **A smooth function on the unit interval with some vanishing derivative at each point is a
 polynomial there.** Let $f : \mathbb{R} \to \mathbb{R}$ be infinitely differentiable on $[0, 1]$,
-and suppose that for every $x \in [0, 1]$ there is an integer $n \ge 0$ such that the $n$-th
-derivative of $f$ within $[0, 1]$ vanishes at $x$ (at the endpoints these derivatives are
-one-sided). Then there is a polynomial $p$ with real coefficients such that $f(x) = p(x)$ for
-every $x \in [0, 1]$.
+and suppose that for every $x \in (0, 1)$ there is an integer $n \ge 0$ such that the $n$-th
+derivative of $f$ within $[0, 1]$ vanishes at $x$. Then there is a polynomial $p$ with real
+coefficients such that $f(x) = p(x)$ for every $x \in [0, 1]$.
+
+No condition is imposed at the endpoints: continuity of $f$ on $[0, 1]$ carries the polynomial
+identity from $(0, 1)$ to them. The source's statement, which also requires the condition at the
+endpoints $0$ and $1$ (with one-sided derivatives there), is a special case.
 
 Smoothness means infinite differentiability here, not real analyticity: the source's formal
 statement assumed real analyticity, which reduces the problem to the identity theorem.
 
 Source: MA-ProofBench (L. Pu et al., arXiv:2606.13782), Level II (Real functions; Functions of
 one variable), `benchmark/level2/ma_proofbench_l2_81.lean` at openbmb/ma-proofbench@31bab4c,
-with the change above.
+with the changes above.
 -/
 public theorem exists_polynomial_eq_of_forall_exists_iteratedDerivWithin_eq_zero (f : ℝ → ℝ)
     (hf : ContDiffOn ℝ ∞ f (Icc (0 : ℝ) 1))
-    (hvanish : ∀ x ∈ Icc (0 : ℝ) 1, ∃ n : ℕ, iteratedDerivWithin n f (Icc (0 : ℝ) 1) x = 0) :
+    (hvanish : ∀ x ∈ Ioo (0 : ℝ) 1, ∃ n : ℕ, iteratedDerivWithin n f (Icc (0 : ℝ) 1) x = 0) :
     ∃ p : Polynomial ℝ, ∀ x ∈ Icc (0 : ℝ) 1, f x = p.eval x := by
   exact polynomial_on_unit_of_pointwise hf hvanish
 
