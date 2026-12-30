@@ -32,6 +32,21 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe t u v
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
+private def leftMapOfCycles {D : Type*} [Category* D] [HasZeroMorphisms D]
+    {S₁ S₂ : ShortComplex D} {χ : S₁ ⟶ S₂}
+    {h₁ : S₁.LeftHomologyData} {h₂ : S₂.LeftHomologyData}
+    (φK : h₁.K ⟶ h₂.K) (φH : h₁.H ⟶ h₂.H)
+    (hi : φK ≫ h₂.i = h₁.i ≫ χ.τ₂) (hπ : h₁.π ≫ φH = φK ≫ h₂.π) :
+    ShortComplex.LeftHomologyMapData χ h₁ h₂ where
+  φK := φK
+  φH := φH
+  commi := hi
+  commf' := by
+    have hk : φK = ShortComplex.cyclesMap' χ h₁ h₂ := by
+      rw [← cancel_mono h₂.i, hi, ShortComplex.cyclesMap'_i]
+    rw [hk, ShortComplex.f'_cyclesMap']
+  commπ := hπ
+
 namespace CategoryTheory.DerivedCoyoneda
 variable [HasInjectiveResolutions C] [HasExt.{v} C]
 
@@ -70,39 +85,12 @@ private def sourceHomologyMapData {M N Y : C} (f : M ⟶ N)
     ShortComplex.LeftHomologyMapData
       ((HomologicalComplex.shortComplexFunctor AddCommGrpCat.{v}
         (ComplexShape.up ℕ) n).map (sourceComplexMap f I))
-      (homologyDataExt N I n) (homologyDataExt M I n) where
-  φK := sourceCyclesMap f I n
-  φH := ((Abelian.extFunctor (C := C) n).map f.op).app Y
-  commi := sourceCyclesMap_commi f I n
-  commf' := by
-    let hN := homologyDataExt N I n
-    let hM := homologyDataExt M I n
-    let χ := (HomologicalComplex.shortComplexFunctor AddCommGrpCat.{v}
-      (ComplexShape.up ℕ) n).map (sourceComplexMap f I)
-    have hfN : hN.f' ≫ hN.i = ((mappedCocomplex N I).sc n).f :=
-      ShortComplex.LeftHomologyData.f'_i hN
-    have hfM : hM.f' ≫ hM.i = ((mappedCocomplex M I).sc n).f :=
-      ShortComplex.LeftHomologyData.f'_i hM
-    have hi : sourceCyclesMap f I n ≫ hM.i = hN.i ≫ χ.τ₂ :=
-      sourceCyclesMap_commi f I n
-    have hm : Mono hM.i :=
-      ⟨fun _ _ => Fork.IsLimit.hom_ext (cocycleIsKernel M I n)⟩
-    have hpost : (hN.f' ≫ sourceCyclesMap f I n) ≫ hM.i =
-        (χ.τ₁ ≫ hM.f') ≫ hM.i := by
-      calc
-        _ = hN.f' ≫ (sourceCyclesMap f I n ≫ hM.i) := Category.assoc _ _ _
-        _ = hN.f' ≫ (hN.i ≫ χ.τ₂) := congrArg (fun g => hN.f' ≫ g) hi
-        _ = (hN.f' ≫ hN.i) ≫ χ.τ₂ := (Category.assoc _ _ _).symm
-        _ = ((mappedCocomplex N I).sc n).f ≫ χ.τ₂ :=
-          congrArg (fun g => g ≫ χ.τ₂) hfN
-        _ = χ.τ₁ ≫ ((mappedCocomplex M I).sc n).f := χ.comm₁₂.symm
-        _ = χ.τ₁ ≫ (hM.f' ≫ hM.i) := congrArg (fun g => χ.τ₁ ≫ g) hfM.symm
-        _ = (χ.τ₁ ≫ hM.f') ≫ hM.i := (Category.assoc _ _ _).symm
-    exact hm.right_cancellation _ _ hpost
-  commπ := by
-    apply AddCommGrpCat.ext
-    intro c
-    exact I.mk₀_comp_extMk c.val (n + 1) rfl c.property f
+      (homologyDataExt N I n) (homologyDataExt M I n) := by
+  refine leftMapOfCycles (sourceCyclesMap f I n)
+    (((Abelian.extFunctor (C := C) n).map f.op).app Y) (sourceCyclesMap_commi f I n) ?_
+  apply AddCommGrpCat.ext
+  intro c
+  exact I.mk₀_comp_extMk c.val (n + 1) rfl c.property f
 
 private theorem comparison_hom_naturality_source {M N : C} (f : M ⟶ N) (n : ℕ) :
     NatTrans.rightDerived (preadditiveCoyoneda.map f.op) n ≫
@@ -288,41 +276,14 @@ private def sourceLinearYonedaHomologyMapData {M N : C} {P : ProjectiveResolutio
     ShortComplex.LeftHomologyMapData
       ((HomologicalComplex.shortComplexFunctor (ModuleCat.{v} R)
         (ComplexShape.up ℕ) n).map (sourceLinearYonedaMap R φ Y))
-      (Q.linearYonedaHomologyDataExt R Y n) (P.linearYonedaHomologyDataExt R Y n) where
-  φK := sourceLinearYonedaCyclesMap R φ Y n
-  φH := ((Abelian.linearExtFunctor R C n).map f.op).app Y
-  commi := by
-    apply ModuleCat.hom_ext
+      (Q.linearYonedaHomologyDataExt R Y n) (P.linearYonedaHomologyDataExt R Y n) := by
+  refine leftMapOfCycles (sourceLinearYonedaCyclesMap R φ Y n)
+    (((Abelian.linearExtFunctor R C n).map f.op).app Y) ?_ ?_
+  · apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro c
     rfl
-  commf' := by
-    let hQ := Q.linearYonedaHomologyDataExt R Y n
-    let hP := P.linearYonedaHomologyDataExt R Y n
-    let χ := (HomologicalComplex.shortComplexFunctor (ModuleCat.{v} R)
-      (ComplexShape.up ℕ) n).map (sourceLinearYonedaMap R φ Y)
-    have hfQ : hQ.f' ≫ hQ.i = ((Q.linearYonedaComplex R Y).sc n).f :=
-      ShortComplex.LeftHomologyData.f'_i hQ
-    have hfP : hP.f' ≫ hP.i = ((P.linearYonedaComplex R Y).sc n).f :=
-      ShortComplex.LeftHomologyData.f'_i hP
-    have hi : sourceLinearYonedaCyclesMap R φ Y n ≫ hP.i = hQ.i ≫ χ.τ₂ := by
-      apply ModuleCat.hom_ext
-      apply LinearMap.ext
-      intro c
-      rfl
-    have hm : Mono hP.i := inferInstance
-    have hpost : (hQ.f' ≫ sourceLinearYonedaCyclesMap R φ Y n) ≫ hP.i =
-        (χ.τ₁ ≫ hP.f') ≫ hP.i :=
-      (Category.assoc _ _ _).trans
-        ((congrArg (fun g => hQ.f' ≫ g) hi).trans
-          ((Category.assoc _ _ _).symm.trans
-            ((congrArg (fun g => g ≫ χ.τ₂) hfQ).trans
-              (χ.comm₁₂.symm.trans
-                ((congrArg (fun g => χ.τ₁ ≫ g) hfP.symm).trans
-                  (Category.assoc _ _ _).symm)))))
-    exact hm.right_cancellation _ _ hpost
-  commπ := by
-    apply ModuleCat.hom_ext
+  · apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro c
     let c₀ : Q.complex.X n ⟶ Y := c.val
