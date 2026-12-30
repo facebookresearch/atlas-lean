@@ -26,6 +26,8 @@ Over an algebraically closed field of characteristic zero, write a rational func
 - [A conjugate controlling all integer exponents at a pole](conjugate-at-a-pole.md)
 - [A conjugate controlling nonnegative exponents at a zero](conjugate-at-a-zero.md)
 - [A gap between small and large exponents](gap-in-the-exponents.md)
+- [Genus bound for two generators of equal degree](genus-bound-for-two-generators-of-equal-degree.md)
+- [Zeros and poles of two functions of equal degree](zeros-and-poles-of-two-functions-of-equal-degree.md)
 - [Genus and exceptional places for two generators of equal degree](genus-and-exceptional-places.md)
 - [Brownawell–Masser bound for a minimal vanishing sum](function-field-unit-bound.md)
 - [Hajós’s multiplicity bound at a nonzero point](multiplicity-at-a-nonzero-point.md)
