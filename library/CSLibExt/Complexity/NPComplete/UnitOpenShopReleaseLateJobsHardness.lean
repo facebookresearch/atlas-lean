@@ -1253,201 +1253,6 @@ private theorem feasible_iff_exactFourBin (hp : 1 ≤ p) (hlen : as.length = 4 *
 
 end Packing
 
-/-! ### The triples of `colorTriples` -/
-
-section Triples
-
-private theorem sum_map_flatMap_range {α : Type*} (h : α → ℕ) (g : ℕ → List α) (n : ℕ) :
-    (((List.range n).flatMap g).map h).sum = ∑ i ∈ range n, ((g i).map h).sum := by
-  rw [List.map_flatMap, List.flatMap_def, List.sum_flatten, List.map_map]; rfl
-
-/-- A sum over an initial segment, in blocks of length `b`. -/
-private theorem sum_range_blocks (F : ℕ → ℕ) (a b : ℕ) :
-    ∑ i ∈ range (a * b), F i = ∑ j ∈ range a, ∑ k ∈ range b, F (j * b + k) := by
-  simp only [sum_range, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type,
-    finProdFinEquiv_apply_val, Nat.mul_comm, Nat.add_comm]
-
-/-- The numbers `3 (e n + v) + c` run once through the segment below `3 n m`. -/
-private theorem sum_grid (F : ℕ → ℕ) (n m : ℕ) :
-    (∑ v ∈ range n, ∑ e ∈ range m, F (3 * (e * n + v) + 0)) +
-      (∑ v ∈ range n, ∑ e ∈ range m, F (3 * (e * n + v) + 1)) +
-      (∑ v ∈ range n, ∑ e ∈ range m, F (3 * (e * n + v) + 2)) =
-      ∑ i ∈ range (3 * n * m), F i := by
-  have hc : ∀ c, ∑ v ∈ range n, ∑ e ∈ range m, F (3 * (e * n + v) + c) =
-      ∑ e ∈ range m, ∑ v ∈ range n, F (3 * (e * n + v) + c) := fun c => sum_comm
-  rw [show 3 * n * m = m * n * 3 by ring, sum_range_blocks, sum_range_blocks _ m n, hc, hc, hc]
-  simp only [← sum_add_distrib]
-  refine sum_congr rfl fun e _ => sum_congr rfl fun v _ => ?_
-  simp only [sum_range_succ, range_zero, sum_empty, Nat.zero_add]
-  rw [Nat.mul_comm (e * n + v) 3]
-
-/-- A cyclic shift does not change a sum. -/
-private theorem sum_rotate (G : ℕ → ℕ) (m : ℕ) :
-    ∑ e ∈ range m, G ((e + 1) % m) = ∑ e ∈ range m, G e := by
-  cases m with
-  | zero => simp
-  | succ m =>
-    rw [sum_range_succ, Nat.mod_self, sum_range_succ' G]
-    congr 1
-    refine sum_congr rfl fun e he => ?_
-    rw [Nat.mod_eq_of_lt (by have := mem_range.mp he; omega)]
-
-/-- Splitting off the two ends of an edge; the other vertices are numbered by `dummyRank`. -/
-private theorem sum_ends {n u w : ℕ} (hu : u < n) (hw : w < n) (huw : u ≠ w) (a b : ℕ) (H : ℕ → ℕ) :
-    ∑ v ∈ range n, (if v = u then a else if v = w then b else H (dummyRank u w v)) =
-      a + b + ∑ d ∈ range (n - 2), H d := by
-  have hwm : w ∈ (range n).erase u := mem_erase.mpr ⟨huw.symm, mem_range.mpr hw⟩
-  rw [← add_sum_erase _ _ (mem_range.mpr hu), ← add_sum_erase _ _ hwm]
-  have e : ∑ v ∈ ((range n).erase u).erase w,
-      (if v = u then a else if v = w then b else H (dummyRank u w v)) =
-      ∑ d ∈ range (n - 2), H d := by
-    have hinj : Set.InjOn (dummyRank u w) (((range n).erase u).erase w : Finset ℕ) := by
-      intro x hx y hy hxy
-      simp only [coe_erase, coe_range, Set.mem_sdiff, Set.mem_Iio, Set.mem_singleton_iff] at hx hy
-      simp only [dummyRank] at hxy
-      split_ifs at hxy <;> omega
-    have himg : (((range n).erase u).erase w).image (dummyRank u w) = range (n - 2) := by
-      refine eq_of_subset_of_card_le (fun x hx => ?_) ?_
-      · obtain ⟨v, hv, rfl⟩ := mem_image.mp hx
-        simp only [mem_erase, mem_range] at hv
-        simp only [dummyRank, mem_range]
-        split_ifs <;> omega
-      · rw [card_image_of_injOn hinj, card_erase_of_mem hwm,
-          card_erase_of_mem (mem_range.mpr hu), card_range, card_range]
-        omega
-    rw [← himg, sum_image hinj]
-    refine sum_congr rfl fun v hv => ?_
-    simp only [mem_erase] at hv
-    rw [ite_eq_right hv.2.1, ite_eq_right hv.1]
-  rw [e, ite_eq_left rfl, ite_eq_right huw.symm, ite_eq_left rfl]
-  omega
-
-/-- The summation over the last block of coordinates. -/
-private theorem sum_blocks_tail (F : ℕ → ℕ) (n m : ℕ) :
-    ∑ j ∈ range (m * (n + 1)), F (3 * n * m + j) =
-      ∑ e ∈ range m, ∑ r ∈ range (n + 1), F (3 * n * m + e * (n + 1) + r) := by
-  rw [sum_range_blocks (fun j => F (3 * n * m + j))]
-  simp only [Nat.add_assoc]
-
-/-- The coordinates of a block: `0, 1, 2` and the dummies. -/
-private theorem sum_block_split (F : ℕ → ℕ) {n : ℕ} (hn : 3 ≤ n) (b : ℕ) :
-    ∑ r ∈ range (n + 1), F (b + r) = F b + F (b + 1) + F (b + 2) +
-      ∑ d ∈ range (n - 2), F (b + 3 + d) := by
-  rw [show n + 1 = 3 + (n - 2) by omega, sum_range_add]
-  simp [sum_range_succ, Nat.add_assoc]
-
-variable {n : ℕ} {es : List (ℕ × ℕ)}
-
-/-- The first two port coordinates contribute two endpoint pairs and one pair per dummy. -/
-private theorem sum_port_coordinates (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2)
-    (G : ℕ → ℕ → ℕ) (c : ℕ) :
-    ((portTriples n es c).map fun t => G t.1 t.2.1).sum =
-      ∑ e ∈ range es.length,
-        let b := 3 * n * es.length + e * (n + 1)
-        G b (b + c) + G (b + 1) (b + c) + ∑ d ∈ range (n - 2), G (b + 3 + d) (b + 3 + d) := by
-  simp only [portTriples, sum_map_flatMap_range, List.map_map, sum_map_range, Function.comp_def]
-  rw [sum_comm]
-  refine sum_congr rfl fun e he => ?_
-  have hm : es.getD e (0, 0) ∈ es := by
-    rw [List.getD_eq_getElem _ _ (mem_range.mp he)]; exact List.getElem_mem _
-  obtain ⟨h1, h2, h3⟩ := hes _ hm
-  let b := 3 * n * es.length + e * (n + 1)
-  rw [← sum_ends h1 h2 h3 _ _ fun d => G (b + 3 + d) (b + 3 + d)]
-  refine sum_congr rfl fun v _ => ?_
-  split_ifs <;> rfl
-
-/-- All three coordinates have the same weighted sum: twice the grid and three times the tail. -/
-private theorem sum_color_coordinates (hn : 3 ≤ n)
-    (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) (F : ℕ → ℕ) :
-    let total := 2 * ∑ i ∈ range (3 * n * es.length), F i +
-      3 * ∑ j ∈ range (es.length * (n + 1)), F (3 * n * es.length + j)
-    ((colorTriples n es).map fun t => F t.1).sum = total ∧
-      ((colorTriples n es).map fun t => F t.2.1).sum = total ∧
-      ((colorTriples n es).map fun t => F t.2.2).sum = total := by
-  have hfst := sum_port_coordinates hes (fun x _ => F x)
-  have hsnd := sum_port_coordinates hes (fun _ y => F y)
-  have hthd : ∀ c, ((portTriples n es c).map fun t => F t.2.2).sum =
-      ∑ v ∈ range n, ∑ e ∈ range es.length, F (3 * (e * n + v) + c) := by
-    intro c
-    simp only [portTriples, sum_map_flatMap_range, List.map_map, sum_map_range,
-      Function.comp_def]
-    refine sum_congr rfl fun v _ => sum_congr rfl fun e _ => ?_
-    split_ifs <;> rfl
-  have hrot : ∀ c, ∑ v ∈ range n, ∑ e ∈ range es.length,
-      F (3 * ((e + 1) % es.length * n + v) + c) =
-      ∑ v ∈ range n, ∑ e ∈ range es.length, F (3 * (e * n + v) + c) :=
-    fun c => sum_congr rfl fun v _ => sum_rotate (fun e => F (3 * (e * n + v) + c)) _
-  have hg := sum_grid F n es.length
-  simp only [colorTriples, List.map_append, List.sum_append, hfst, hsnd, hthd, freeTriples,
-    passTriples, absorbTriples, sum_map_flatMap_range, List.map_map, sum_map_range,
-    Function.comp_def, hrot, sum_blocks_tail]
-  rw [← and_assoc]
-  constructor
-  · simp only [sum_block_split F hn, sum_add_distrib, Nat.add_zero] at hg ⊢
-    constructor <;> omega
-  · have hb : ∀ e, ∑ r ∈ range (n + 1), F (3 * n * es.length + e * (n + 1) + r) =
-        ∑ v ∈ range n, F (3 * n * es.length + e * (n + 1) + v) +
-          F (3 * n * es.length + e * (n + 1) + n) := fun e => sum_range_succ _ _
-    have hs : ∑ v ∈ range n, ∑ e ∈ range es.length, F (3 * n * es.length + e * (n + 1) + v) =
-        ∑ e ∈ range es.length, ∑ v ∈ range n, F (3 * n * es.length + e * (n + 1) + v) := sum_comm
-    simp only [hb, sum_add_distrib, hs]
-    omega
-
-/-- Bounds and multiplicities of a coordinate, from its summation rule. -/
-private theorem coord_counts {l : List (ℕ × ℕ × ℕ)} {f : ℕ × ℕ × ℕ → ℕ} {a b : ℕ}
-    (h : ∀ F : ℕ → ℕ, (l.map fun t => F (f t)).sum =
-      2 * ∑ i ∈ range a, F i + 3 * ∑ j ∈ range b, F (a + j)) :
-    (∀ t ∈ l, f t < a + b) ∧
-      ∀ i < a + b, (l.filter fun t => decide (f t = i)).length = if i < a then 2 else 3 := by
-  constructor
-  · intro t ht
-    by_contra hlt
-    have h0 := h fun x => if a + b ≤ x then 1 else 0
-    have e1 : ∑ i ∈ range a, (if a + b ≤ i then 1 else 0) = 0 :=
-      sum_eq_zero fun i hi => ite_eq_right (by have := mem_range.mp hi; omega)
-    have e2 : ∑ j ∈ range b, (if a + b ≤ a + j then 1 else 0) = 0 :=
-      sum_eq_zero fun i hi => ite_eq_right (by have := mem_range.mp hi; omega)
-    simp only [e1, e2, Nat.mul_zero, Nat.add_zero, List.sum_eq_zero_iff] at h0
-    have := h0 _ (List.mem_map.mpr ⟨t, ht, rfl⟩)
-    rw [ite_eq_left (by omega)] at this
-    exact absurd this (by omega)
-  · intro i hi
-    rw [← List.countP_eq_length_filter, countP_eq_sum]
-    simp only [decide_eq_true_eq]
-    rw [h fun x => if x = i then 1 else 0, sum_ite_eq' (range a)]
-    by_cases hia : i < a
-    · rw [ite_eq_left (mem_range.mpr hia), ite_eq_left hia,
-        sum_eq_zero fun j _ => ite_eq_right (by omega)]
-      omega
-    · have e : ∑ j ∈ range b, (if a + j = i then 1 else 0) = 1 := by
-        rw [sum_eq_single_of_mem (i - a) (mem_range.mpr (by omega))
-          fun j _ hj => ite_eq_right (by omega), ite_eq_left (by omega)]
-      rw [ite_eq_right (by simpa using hia), ite_eq_right hia, e]
-      omega
-
-/-- Bounds and multiplicities of the coordinates of `colorTriples` for at least three vertices and
-edges that join different vertices below `n`: each coordinate is below `(4 * n + 1) * es.length`,
-and takes every value below `3 * n * es.length` twice and every other value three times. -/
-private theorem colorTriples_counts (n : ℕ) (es : List (ℕ × ℕ)) (hn : 3 ≤ n)
-    (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) :
-    (∀ t ∈ colorTriples n es, t.1 < (4 * n + 1) * es.length ∧
-        t.2.1 < (4 * n + 1) * es.length ∧ t.2.2 < (4 * n + 1) * es.length) ∧
-      (∀ i < (4 * n + 1) * es.length, ((colorTriples n es).filter
-        (fun t => decide (t.1 = i))).length = if i < 3 * n * es.length then 2 else 3) ∧
-      (∀ j < (4 * n + 1) * es.length, ((colorTriples n es).filter
-        (fun t => decide (t.2.1 = j))).length = if j < 3 * n * es.length then 2 else 3) ∧
-      ∀ k < (4 * n + 1) * es.length, ((colorTriples n es).filter
-        (fun t => decide (t.2.2 = k))).length = if k < 3 * n * es.length then 2 else 3 := by
-  have hq : (4 * n + 1) * es.length = 3 * n * es.length + es.length * (n + 1) := by ring
-  have hsum := sum_color_coordinates hn hes
-  obtain ⟨b1, c1⟩ := coord_counts fun F => (hsum F).1
-  obtain ⟨b2, c2⟩ := coord_counts fun F => (hsum F).2.1
-  obtain ⟨b3, c3⟩ := coord_counts fun F => (hsum F).2.2
-  rw [hq]
-  exact ⟨fun t ht => ⟨b1 t ht, b2 t ht, b3 t ht⟩, c1, c2, c3⟩
-
-end Triples
-
 /-! ### Numbers written in unary -/
 
 open MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
@@ -1917,11 +1722,6 @@ open GraphColoring.Hardness (gad)
 
 section Reduction
 
-private theorem length_colorTriples (n : ℕ) (es : List (ℕ × ℕ)) :
-    (colorTriples n es).length = (9 * n + 3) * es.length := by
-  simp [colorTriples, freeTriples, passTriples, absorbTriples, portTriples, List.length_flatMap]
-  ring
-
 /-- For at least three vertices, at least one edge, and edges that join different vertices below
 `n`, the packing instance of the graph has four items per bin, its items fill the bins, and it has
 a packing exactly when the graph is 3-colourable. -/
@@ -1931,7 +1731,8 @@ private theorem colorItems_spec {n : ℕ} {es : List (ℕ × ℕ)} (hn : 3 ≤ n
       (colorItems n es).sum = (9 * n + 3) * es.length * binTarget ((4 * n + 1) * es.length) ∧
       ((edgeGraph n es).Colorable 3 ↔ ExactFourBin ((9 * n + 3) * es.length)
         (binTarget ((4 * n + 1) * es.length)) (colorItems n es)) := by
-  obtain ⟨hb, hx, hy, hz⟩ := colorTriples_counts n es hn hes
+  have hb := colorTriples_bounds n es hn hm hes
+  obtain ⟨hx, hy, hz⟩ := colorTriples_mults n es hn hm hes
   have hq : 1 ≤ (4 * n + 1) * es.length := by nlinarith
   have hc : 3 * n * es.length ≤ (4 * n + 1) * es.length := Nat.mul_le_mul_right _ (by omega)
   have hl : (colorTriples n es).length = 3 * ((4 * n + 1) * es.length) - 3 * n * es.length := by
