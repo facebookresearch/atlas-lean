@@ -17,16 +17,9 @@ $$
 
 Initially $s=c=p=0$ for $y>0$. At the inlet $y=0$, prescribe $s=f(t)$ and $c=p=0$ for $t>0$, with $f$ the nonnegative scaled substrate feed.
 
-## Depends on
+## Informally uses
 
 - [Pipe Poiseuille velocity](../../../Physics/fluid-mechanics/laminar-flow-ports/pipe-poiseuille-velocity.md): use the axial velocity relative to its centerline value.
-- [Mass-action rate of the substrate](../../../Biology/systems-biology/enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/substrate-rate.md)
-- [Mass-action rate of the enzyme–substrate complex](../../../Biology/systems-biology/enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/complex-rate.md)
-- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
