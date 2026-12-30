@@ -300,11 +300,6 @@ private theorem gandhi_logb_half : Real.logb 2 (1 / 2 : ℝ) = -1 := by
   have hself : Real.logb 2 (2 : ℝ) = 1 := Real.logb_self_eq_one (by norm_num)
   rw [hself]
 
-/-- Every value of `Nat.nth Nat.Prime` is at least `2`. -/
-private theorem gandhi_prime_ge_two (n : ℕ) :
-    2 ≤ Nat.nth Nat.Prime n :=
-  (Nat.prime_nth_prime n).two_le
-
 /-- The primorial `Pₙ₋₁` is positive. -/
 private theorem gandhi_primorial_pos (n : ℕ) :
     0 < ∏ i ∈ Finset.Icc 1 (n - 1), Nat.nth Nat.Prime (i - 1) := by

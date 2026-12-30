@@ -129,14 +129,6 @@ private lemma trunc_tendsto {𝕜 : Type*} [RCLike 𝕜] (q : ENNReal) [Fact (1 
     from funext fun N => truncCLM_apply (𝕜 := 𝕜) q N f]
   exact h.tendsto_sum_nat
 
-/-- Head truncations are contractions in operator norm. -/
-private lemma opNorm_trunc_le_one {𝕜 : Type*} [RCLike 𝕜] (q : ENNReal) [Fact (1 ≤ q)]
-    (hq : q ≠ ⊤) (N : ℕ) : ‖truncCLM (𝕜 := 𝕜) q N‖ ≤ 1 := by
-  apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
-  intro x
-  rw [truncCLM_apply]
-  simpa using norm_restrict_le (𝕜 := 𝕜) q hq (Finset.range N) x
-
 /-- A vector equals the sum of its singles over any finite set containing its support. -/
 private lemma vec_eq_sum_support {𝕜 : Type*} [RCLike 𝕜] (q : ENNReal) [Fact (1 ≤ q)]
     (hq : q ≠ ⊤) (t : Finset ℕ) (v : lp (fun _ : ℕ => 𝕜) q)

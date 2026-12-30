@@ -2084,21 +2084,6 @@ private theorem bq_pres_pow_of_eq_two
   intro k j x y hxy
   exact key j k x y hxy
 
-/-- Squared norm of an orthonormal combination. -/
-private theorem bq_norm_pair {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    (e1 e2 : V) (he1 : ‖e1‖ = 1) (he2 : ‖e2‖ = 1) (hortho : ⟪e1, e2⟫_ℝ = 0)
-    (a b : ℝ) : ‖a • e1 + b • e2‖ ^ 2 = a ^ 2 + b ^ 2 := by
-  have horth : ⟪a • e1, b • e2⟫_ℝ = 0 := by
-    rw [real_inner_smul_left, real_inner_smul_right, hortho, mul_zero, mul_zero]
-  have hexp := norm_add_sq_real (a • e1) (b • e2)
-  rw [horth, mul_zero, add_zero] at hexp
-  have h1 : ‖a • e1‖ ^ 2 = a ^ 2 := by
-    rw [norm_smul, he1, mul_one, Real.norm_eq_abs, sq_abs]
-  have h2 : ‖b • e2‖ ^ 2 = b ^ 2 := by
-    rw [norm_smul, he2, mul_one, Real.norm_eq_abs, sq_abs]
-  rw [h1, h2] at hexp
-  exact hexp
-
 /-- Orthonormal expansion in the Euclidean plane. -/
 private theorem bq_basis_expand_fin2 (e1 e2 : EuclideanSpace ℝ (Fin 2))
     (he1 : ‖e1‖ = 1) (he2 : ‖e2‖ = 1) (hortho : ⟪e1, e2⟫_ℝ = 0)

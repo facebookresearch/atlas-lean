@@ -117,11 +117,6 @@ private lemma T_eq_fiber (a x : ℂ) (j n : ℕ) :
   rw [mul_pow]
   ring
 
-/-- Each fiber over n is summable. -/
-private lemma fiber_summable (a x : ℂ) (j : ℕ) : Summable (fun n => T a x j n) := by
-  simp_rw [T_eq_fiber]
-  exact (summable_pow_div_succ_factorial _).mul_left _
-
 private lemma norm_T (a x : ℂ) (j n : ℕ) :
     ‖T a x j n‖ = ‖a‖ ^ (n + 1) / ((Nat.factorial (n + 1) : ℕ) : ℝ) *
       (‖Complex.exp (-x)‖ * (((j : ℝ) + 1) ^ n * ‖x‖ ^ (j + 1) / (Nat.factorial j : ℝ))) := by
