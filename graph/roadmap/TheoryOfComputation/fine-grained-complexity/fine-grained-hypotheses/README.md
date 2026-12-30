@@ -8,6 +8,7 @@
 - [Edit distance has no strongly subquadratic algorithm unless SETH fails](edit-distance-has-no-strongly-subquadratic.md)
 - [Dynamic graph problems](dynamic-graph-problems.md)
 - [OMv-hardness of dynamic subgraph connectivity](omv-hardness-of-dynamic-subgraph-connectivity.md)
+- [Online Boolean matrix-vector multiplication problem (OMv)](online-boolean-matrix-vector-multiplication-problem.md)
 - [The online matrix-vector multiplication conjecture](the-online-matrix-vector-multiplication.md)
 - [Binary CNF encodings on finite-stack Turing machines](binary-cnf-on-finite-stack-machines.md)
 - [Zero infimum of deterministic 3-SAT rates on finite-stack machines](three-sat-exponential-rate-on-finite-stack-machines.md)
