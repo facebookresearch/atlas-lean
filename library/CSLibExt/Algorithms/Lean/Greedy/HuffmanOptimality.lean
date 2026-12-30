@@ -757,29 +757,6 @@ structure HuffmanLoopInvariant {α : Type u} (nextSerial : Nat)
   stored : ∀ item ∈ huffmanTableForest table,
     table[item.priority.serial]? = some (some item)
 
-private theorem eq_of_mem_of_mem_of_serial_eq {α : Type u}
-    {first second : HuffmanWorkItem α} {forest : List (HuffmanWorkItem α)}
-    (hnodup : (forest.map (fun item => item.priority.serial)).Nodup)
-    (hfirst : first ∈ forest) (hsecond : second ∈ forest)
-    (hserial : first.priority.serial = second.priority.serial) : first = second := by
-  induction forest with
-  | nil => simp at hfirst
-  | cons head tail ih =>
-      simp only [List.map_cons, List.nodup_cons] at hnodup
-      rcases hnodup with ⟨hfresh, htail⟩
-      simp only [List.mem_cons] at hfirst hsecond
-      rcases hfirst with rfl | hfirst
-      · rcases hsecond with rfl | hsecond
-        · rfl
-        · exfalso
-          apply hfresh
-          exact List.mem_map.mpr ⟨second, hsecond, hserial.symm⟩
-      · rcases hsecond with rfl | hsecond
-        · exfalso
-          apply hfresh
-          exact List.mem_map.mpr ⟨first, hfirst, hserial⟩
-        · exact ih htail hfirst hsecond
-
 private theorem HuffmanLoopInvariant.takeSerial {α : Type u}
     {nextSerial serial : Nat} {heap : MinHeap HuffmanPriority}
     {table remaining : Array (Option (HuffmanWorkItem α))} {tree : HuffmanTree α}
@@ -800,7 +777,7 @@ private theorem HuffmanLoopInvariant.takeSerial {α : Type u}
     simpa [huffmanForestPriorities] using hpriorityForest
   obtain ⟨item', hitem'Mem, hitem'Priority⟩ := List.mem_map.mp hpriorityList
   have heq : item = item' :=
-    eq_of_mem_of_mem_of_serial_eq hinvariant.serials_nodup hfoundMem hitem'Mem (by
+    List.inj_on_of_nodup_map hinvariant.serials_nodup hfoundMem hitem'Mem (by
       rw [hitemSerial, ← hserial, hitem'Priority])
   have hpriorityEq : item.priority = priority := by
     rw [heq, hitem'Priority]
@@ -917,58 +894,19 @@ private theorem huffmanHeapOfForest_elements {α : Type u}
   rw [huffmanHeapOfForest, general]
   simp [huffmanForestPriorities, MinHeap.elements, MinHeap.empty]
 
-private theorem initialHuffmanForestFrom_serial_ge {α : Type u}
-    (start : Nat) (input : List (α × Nat)) :
-    ∀ item ∈ initialHuffmanForestFrom start input, start ≤ item.priority.serial := by
-  induction input generalizing start with
-  | nil => simp [initialHuffmanForestFrom]
-  | cons pair input ih =>
-      rcases pair with ⟨symbol, weight⟩
-      intro item hitem
-      simp only [initialHuffmanForestFrom, List.mem_cons] at hitem
-      rcases hitem with rfl | hitem
-      · simp
-      · exact (Nat.le_succ start).trans (ih (start + 1) item hitem)
-
-private theorem initialHuffmanForestFrom_length {α : Type u} (start : Nat)
-    (input : List (α × Nat)) :
-    (initialHuffmanForestFrom start input).length = input.length := by
+private theorem initialHuffmanForest_serials {α : Type u} (input : List (α × Nat)) :
+    (initialHuffmanForest input).map (fun item => item.priority.serial) =
+      List.range input.length := by
+  rw [initialHuffmanForest, List.range_eq_range']
+  generalize 0 = start
   induction input generalizing start with
   | nil => rfl
-  | cons _ _ ih =>
-      simp only [initialHuffmanForestFrom, List.length_cons]
-      rw [ih (start + 1)]
-
-private theorem initialHuffmanForestFrom_serial_lt {α : Type u}
-    (start : Nat) (input : List (α × Nat)) :
-    ∀ item ∈ initialHuffmanForestFrom start input,
-      item.priority.serial < start + input.length := by
-  induction input generalizing start with
-  | nil => simp [initialHuffmanForestFrom]
   | cons pair input ih =>
-      rcases pair with ⟨symbol, weight⟩
-      intro item hitem
-      simp only [initialHuffmanForestFrom, List.mem_cons] at hitem
-      rcases hitem with rfl | hitem
-      · simp
-      · have := ih (start + 1) item hitem
-        simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using this
+      rw [initialHuffmanForestFrom, List.map_cons, List.length_cons, List.range'_succ, ih]
 
-private theorem initialHuffmanForestFrom_serials_nodup {α : Type u}
-    (start : Nat) (input : List (α × Nat)) :
-    ((initialHuffmanForestFrom start input).map
-      (fun item => item.priority.serial)).Nodup := by
-  induction input generalizing start with
-  | nil => simp [initialHuffmanForestFrom]
-  | cons pair input ih =>
-      rcases pair with ⟨symbol, weight⟩
-      simp only [initialHuffmanForestFrom, List.map_cons, List.nodup_cons]
-      constructor
-      · intro hmem
-        obtain ⟨item, hitem, hserial⟩ := List.mem_map.mp hmem
-        have hge := initialHuffmanForestFrom_serial_ge (α := α) (start + 1) input item hitem
-        omega
-      · exact ih (start + 1)
+private theorem initialHuffmanForest_length {α : Type u} (input : List (α × Nat)) :
+    (initialHuffmanForest input).length = input.length := by
+  simpa using congrArg List.length (initialHuffmanForest_serials input)
 
 private theorem initialHuffmanForestFrom_weight_eq {α : Type u}
     (start : Nat) (input : List (α × Nat)) :
@@ -984,40 +922,18 @@ private theorem initialHuffmanForestFrom_weight_eq {α : Type u}
       · rfl
       · exact ih (start + 1) item hitem
 
-private theorem initialHuffmanForestFrom_get? {α : Type u}
-    (start : Nat) (input : List (α × Nat)) :
-    ∀ item ∈ initialHuffmanForestFrom start input,
-      (initialHuffmanForestFrom start input)[item.priority.serial - start]? =
-        some item := by
-  induction input generalizing start with
-  | nil => simp [initialHuffmanForestFrom]
-  | cons pair input ih =>
-      rcases pair with ⟨symbol, weight⟩
-      intro item hitem
-      simp only [initialHuffmanForestFrom, List.mem_cons] at hitem
-      rcases hitem with rfl | hitem
-      · simp [initialHuffmanForestFrom]
-      · have hge : start + 1 ≤ item.priority.serial :=
-          initialHuffmanForestFrom_serial_ge (start + 1) input item hitem
-        have h := ih (start + 1) item hitem
-        simp only [initialHuffmanForestFrom]
-        rw [show item.priority.serial - start =
-          (item.priority.serial - (start + 1)) + 1 by omega,
-          List.getElem?_cons_succ]
-        exact h
-
 /-- Every initial leaf is stored in the initial table at its own serial. -/
 private theorem initialHuffmanTable_stored {α : Type u} (input : List (α × Nat)) :
     ∀ item ∈ huffmanTableForest (initialHuffmanTable input),
       (initialHuffmanTable input)[item.priority.serial]? = some (some item) := by
   intro item hitem
   rw [huffmanTableForest_initial] at hitem
-  have hget := initialHuffmanForestFrom_get? 0 input item hitem
-  have h1 : (initialHuffmanTable input)[item.priority.serial]? =
-      ((initialHuffmanForest input).map some)[item.priority.serial]? := by
-    simp [initialHuffmanTable, List.getElem?_toArray]
-  rw [h1, List.getElem?_map]
-  simpa [initialHuffmanForest] using hget
+  obtain ⟨i, hi⟩ := List.mem_iff_getElem?.mp hitem
+  obtain ⟨hlt, -⟩ := List.getElem?_eq_some_iff.mp hi
+  rw [initialHuffmanForest_length] at hlt
+  have hserial := congrArg (fun l => l[i]?) (initialHuffmanForest_serials input)
+  rw [List.getElem?_map, hi, Option.map_some, List.getElem?_range hlt] at hserial
+  simp [initialHuffmanTable, Option.some.inj hserial, hi]
 
 private theorem initialHuffmanForest_weights {α : Type u}
     (input : List (α × Nat)) :
@@ -1064,15 +980,16 @@ private theorem initialHuffmanLoopInvariant {α : Type u}
     size_eq := ?_
     stored := initialHuffmanTable_stored input
   }
-  · rw [huffmanTableForest_initial]
-    exact initialHuffmanForestFrom_serials_nodup 0 input
+  · rw [huffmanTableForest_initial, initialHuffmanForest_serials]
+    exact List.nodup_range
   · intro item hitem
     rw [huffmanTableForest_initial] at hitem
-    simpa using initialHuffmanForestFrom_serial_lt 0 input item hitem
+    rw [← List.mem_range, ← initialHuffmanForest_serials]
+    exact List.mem_map_of_mem hitem
   · intro item hitem
     rw [huffmanTableForest_initial] at hitem
     exact initialHuffmanForestFrom_weight_eq 0 input item hitem
-  · simp [initialHuffmanTable, initialHuffmanForest, initialHuffmanForestFrom_length]
+  · simp [initialHuffmanTable, initialHuffmanForest_length]
 
 private theorem HuffmanLoopInvariant.afterMerge {α : Type u}
     {nextSerial : Nat} {heap : MinHeap HuffmanPriority}
@@ -1468,7 +1385,7 @@ theorem huffman_isSome {α : Type u} [DecidableEq α] {input : List (α × Nat)}
   have hforest : (huffmanTableForest (initialHuffmanTable input)).length =
       input.length := by
     rw [huffmanTableForest_initial]
-    exact initialHuffmanForestFrom_length 0 input
+    exact initialHuffmanForest_length input
   have hlen : (huffmanTableForest (initialHuffmanTable input)).length =
       input.length - 1 + 1 := by
     have hpos : 0 < input.length :=
