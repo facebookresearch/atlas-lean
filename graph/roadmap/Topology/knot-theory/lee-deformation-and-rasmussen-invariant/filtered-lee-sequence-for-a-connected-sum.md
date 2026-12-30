@@ -11,17 +11,20 @@ Both $p_*$ and $\partial$ send $F^j$ into $F^{j-1}$ for every integer $j$. On th
 ## Depends on
 
 - [Parametrized knot](../knots-links-and-ambient-isotopy/parametrized-knot.md)
+- [Connected sum of oriented knots](../knots-links-and-ambient-isotopy/connected-sum-of-oriented-knots.md)
 - [Lee's filtered cochain complex and filtered homotopy invariance](lee-filtered-chain-complex.md)
 
 ## Proof depends on
 
+- [Skein sequence of filtered Lee complexes at a positive crossing](skein-sequence-of-lee-complexes.md), for a diagram of $K$ with one crossing between the two summands
+- [Smooth ambient isotopy of Euclidean 3-space](../knots-links-and-ambient-isotopy/ambient-isotopy.md), for the half-twist that produces this diagram
+- [Oriented link diagram, crossing sign, and writhe](../combinatorial-link-polynomials/oriented-link-diagram-and-crossing-sign.md), for the sign of the crossing
+- [Kauffman smoothing states of a link diagram](../combinatorial-link-polynomials/kauffman-smoothing-states.md), for its two smoothings
+- [Filtered Lee homology of a disjoint union](lee-homology-of-a-disjoint-union.md), for the middle term
+- [Reversing a summand of a connected sum does not change the Lee complex](lee-complex-with-a-reversed-summand.md), for the last term
+- [Lee's filtered cochain complex and filtered homotopy invariance](lee-filtered-chain-complex.md)
 - [Lee's theorem on the dimension and canonical basis of Lee homology](lee-homology-dimension-and-basis-theorem.md)
-- [Cube of resolutions and merge/split edge maps](../khovanov-homology/cube-of-resolutions-and-edge-maps.md)
 - [Exactness of the six-term segments of the long exact homology sequence](../../../CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-and-functoriality/long-exact-homology-sequence.md)
-
-## Expansion
-
-Separate the crossing resolution sequence for the diagram in Figure 3, the filtered tensor identification for the disjoint union and the filtration shifts of the projection and connecting map.
 
 ## Sources
 

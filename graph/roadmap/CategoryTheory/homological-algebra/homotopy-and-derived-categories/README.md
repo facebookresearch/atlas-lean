@@ -26,6 +26,7 @@ Chain homotopies, mapping cones and cylinders, the homotopy category of complexe
 - [Bar–cobar constructions over a commutative ring](bar-cobar-over-a-commutative-ring.md)
 - [Acyclic models theorem: for functors $F, G$ from a category with models to nonnegatively graded chain complexes of abelian groups, with $F$ free and $G$ acyclic on the models, every natural transformation on $H_0$ extends to a natural chain map $F \to G$, unique up to natural chain homotopy](acyclic-models-theorem.md)
 - [Algebraic Künneth formula for chain complexes of free abelian groups: the homology of a tensor product, up to a Tor term, is the tensor product of the homologies](algebraic-kunneth-formula.md)
+- [Filtered Künneth formula over a field](filtered-kunneth-formula-over-a-field.md)
 - [Dg modules and their homotopy theory](dg-modules-and-their-homotopy-theory/README.md)
 - [Twisted complexes and closures of dg categories](twisted-complexes-and-closures-of-dg-categories/README.md)
 - [Dg bimodules, Morita theory and Calabi–Yau structures](dg-bimodules-morita-theory-and-calabi-yau-structures/README.md)
