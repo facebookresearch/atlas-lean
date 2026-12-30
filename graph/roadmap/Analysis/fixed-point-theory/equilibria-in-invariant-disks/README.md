@@ -6,3 +6,4 @@ These pages cover one-sided invariant regions of an autonomous flow, Brouwer fix
 - [Return points for time maps of an invariant disk](return-points-for-time-maps-of-a-disk.md)
 - [Limits of return points at vanishing times](limits-of-return-points-at-vanishing-times.md)
 - [Equilibrium in a one-sided invariant disk](equilibrium-in-a-one-sided-invariant-disk.md)
+- [Approximating a prescribed time by integer-multiple returns](approximating-a-prescribed-time-by-integer-multiple-returns.md)

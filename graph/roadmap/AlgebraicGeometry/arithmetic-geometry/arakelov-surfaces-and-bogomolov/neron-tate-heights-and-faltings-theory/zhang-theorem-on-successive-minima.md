@@ -52,7 +52,7 @@ The proof requires:
 - [Essential minimum and absolute minimum of a subvariety](essential-minimum-of-a-subvariety.md)
 - [Arithmetic Hilbert–Samuel theorem](../../../arakelov-geometry/arithmetic-positivity-and-volumes/arithmetic-hilbert-samuel-theorem.md)
 - [Zhang's arithmetic ampleness theorem](../../../arakelov-geometry/arithmetic-positivity-and-volumes/arithmetic-ampleness-theorem.md)
-- [Extension of small sections and bases of small sections](../../../arakelov-geometry/arithmetic-positivity-and-volumes/extension-of-small-sections.md)
+- [Bases of strictly small sections with a fixed twist](../../../arakelov-geometry/arithmetic-positivity-and-volumes/bases-of-strictly-small-sections.md)
 
 ## Sources
 

@@ -26,7 +26,8 @@ When $c>\varepsilon$, a configuration in $\mathcal G_k(c)$ has no collision unde
 
 ## Depends on
 
-- [Hard-sphere N-particle flow and s-particle marginals](../hard-sphere-dynamics-and-marginals.md): hard-sphere and free transport
+- [Hard-sphere N-particle flow and s-particle marginals](../hard-sphere-dynamics-and-marginals.md): the backward hard-sphere flow
+- [Hard-sphere phase space, collision law and pathological trajectories](hard-sphere-phase-space-and-collision-dynamics.md): free transport
 
 ## Sources
 

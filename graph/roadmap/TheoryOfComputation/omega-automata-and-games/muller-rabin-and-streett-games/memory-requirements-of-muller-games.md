@@ -16,10 +16,13 @@ Jurdziński and Walukiewicz). If no nonempty set belongs to $\mathcal{F}$, Eve w
 ## Proof depends on
 
 - [Büchi–Landweber theorem](buchi-landweber-theorem.md)
+- [Leaf arena of a Muller condition](muller-leaf-arena.md)
+- [Positional tests for individual leaves in a Muller game](positional-tests-for-muller-leaves.md)
+- [Exact memory in the Muller leaf arena](exact-memory-in-the-muller-leaf-arena.md)
 
 ## Expansion
 
-This page becomes ready once:
+The source check for the original version of the lower bound remains separate from the leaf arena formulation:
 
 - The lower-bound construction of a game in which Eve needs $m_{\mathcal{F}}$ memory states, which the cited survey does not construct, from S. Dziembowski, M. Jurdziński and I. Walukiewicz, "How much memory is needed to win infinite games?", *Proceedings of the 12th IEEE LICS*, 1997 (proof prerequisite and source check; not yet stated)
 

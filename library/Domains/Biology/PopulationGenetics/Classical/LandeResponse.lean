@@ -89,7 +89,7 @@ private lemma weightedShift_eq_of_indepFun_sub {w a t : Ω → ℝ}
 
 /-- **Gaussian cross-covariance response** `Δz̄ = G P⁻¹ S`. Let `(A, Z)` be jointly
 Gaussian with cross-covariance `Cov(A_i, Z_j) = G_ij` and `Cov(Z_i, Z_j) = P_ij`, `P`
-positive definite, and select with measurable fitness weights `W(Z) ≥ 0` with
+positive definite, and select with measurable weight function `W` with
 `0 < 𝔼[W(Z)]` and `W(Z) Z_j`, `W(Z) A_i` integrable. Then the selected shift of the
 breeding values is `G P⁻¹` applied to the selection differential. This is the regression
 identity behind Lande's equation; `selectedShift_breeding_eq_geneticCov` records the
@@ -98,7 +98,7 @@ theorem selectedShift_breeding_eq {A Z : Ω → ι → ℝ} {G Pm : Matrix ι ι
     (hAZ : HasGaussianLaw (fun ω => (A ω, Z ω)) P)
     (hG : ∀ i j, cov[fun ω => A ω i, fun ω => Z ω j; P] = G i j)
     (hPZ : ∀ i j, cov[fun ω => Z ω i, fun ω => Z ω j; P] = Pm i j) (hPd : Pm.PosDef)
-    (hWm : Measurable W) (hW0 : ∀ z, 0 ≤ W z) (hw : 0 < ∫ ω, W (Z ω) ∂P)
+    (hWm : Measurable W) (hw : 0 < ∫ ω, W (Z ω) ∂P)
     (hWZ : ∀ j, Integrable (fun ω => W (Z ω) * Z ω j) P)
     (hWA : ∀ i, Integrable (fun ω => W (Z ω) * A ω i) P) :
     selectedShift W Z A P = (G * Pm⁻¹) *ᵥ selectedShift W Z Z P := by
@@ -162,20 +162,20 @@ theorem selectedShift_breeding_eq_geneticCov {A Z : Ω → ι → ℝ} {G Pm : M
     (hG : ∀ i j, cov[fun ω => A ω i, fun ω => Z ω j; P] = G i j)
     (_hGA : ∀ i j, cov[fun ω => A ω i, fun ω => A ω j; P] = G i j)
     (hPZ : ∀ i j, cov[fun ω => Z ω i, fun ω => Z ω j; P] = Pm i j) (hPd : Pm.PosDef)
-    (hWm : Measurable W) (hW0 : ∀ z, 0 ≤ W z) (hw : 0 < ∫ ω, W (Z ω) ∂P)
+    (hWm : Measurable W) (hw : 0 < ∫ ω, W (Z ω) ∂P)
     (hWZ : ∀ j, Integrable (fun ω => W (Z ω) * Z ω j) P)
     (hWA : ∀ i, Integrable (fun ω => W (Z ω) * A ω i) P) :
     selectedShift W Z A P = (G * Pm⁻¹) *ᵥ selectedShift W Z Z P :=
-  selectedShift_breeding_eq hAZ hG hPZ hPd hWm hW0 hw hWZ hWA
+  selectedShift_breeding_eq hAZ hG hPZ hPd hWm hw hWZ hWA
 
 
 /-- **Univariate cross-covariance case** with coefficient `Cov(A, Z) / Var(Z)`: for jointly
-Gaussian `(A, Z)`, `Var(Z) > 0`, measurable fitness weights `W(Z) ≥ 0` with
+Gaussian `(A, Z)`, `Var(Z) > 0`, measurable weight function `W` with
 `0 < 𝔼[W(Z)]` and `W(Z) Z`, `W(Z) A` integrable. When moreover `Var(A) = Va`, this is the
 breeder's equation `R = h² S` with `h² = Va / Vp` (`breeding_response_univariate_of_var`). -/
 theorem breeding_response_univariate {A Z : Ω → ℝ} {Va Vp : ℝ} {W : ℝ → ℝ}
     (hAZ : HasGaussianLaw (fun ω => (A ω, Z ω)) P) (hG : cov[A, Z; P] = Va) (hPZ : Var[Z; P] = Vp)
-    (hVp : 0 < Vp) (hWm : Measurable W) (hW0 : ∀ z, 0 ≤ W z) (hw : 0 < ∫ ω, W (Z ω) ∂P)
+    (hVp : 0 < Vp) (hWm : Measurable W) (hw : 0 < ∫ ω, W (Z ω) ∂P)
     (hWZ : Integrable (fun ω => W (Z ω) * Z ω) P) (hWA : Integrable (fun ω => W (Z ω) * A ω) P) :
     (∫ ω, W (Z ω) * A ω ∂P) / (∫ ω, W (Z ω) ∂P) - ∫ ω, A ω ∂P =
       Va / Vp * ((∫ ω, W (Z ω) * Z ω ∂P) / (∫ ω, W (Z ω) ∂P) - ∫ ω, Z ω ∂P) := by
@@ -212,17 +212,17 @@ the additive genetic variance rather than only the cross-covariance `Cov(A, Z)`.
 theorem breeding_response_univariate_of_var {A Z : Ω → ℝ} {Va Vp : ℝ} {W : ℝ → ℝ}
     (hAZ : HasGaussianLaw (fun ω => (A ω, Z ω)) P) (hG : cov[A, Z; P] = Va)
     (_hVa : Var[A; P] = Va) (hPZ : Var[Z; P] = Vp)
-    (hVp : 0 < Vp) (hWm : Measurable W) (hW0 : ∀ z, 0 ≤ W z) (hw : 0 < ∫ ω, W (Z ω) ∂P)
+    (hVp : 0 < Vp) (hWm : Measurable W) (hw : 0 < ∫ ω, W (Z ω) ∂P)
     (hWZ : Integrable (fun ω => W (Z ω) * Z ω) P) (hWA : Integrable (fun ω => W (Z ω) * A ω) P) :
     (∫ ω, W (Z ω) * A ω ∂P) / (∫ ω, W (Z ω) ∂P) - ∫ ω, A ω ∂P =
       Va / Vp * ((∫ ω, W (Z ω) * Z ω ∂P) / (∫ ω, W (Z ω) ∂P) - ∫ ω, Z ω ∂P) :=
-  breeding_response_univariate hAZ hG hPZ hVp hWm hW0 hw hWZ hWA
+  breeding_response_univariate hAZ hG hPZ hVp hWm hw hWZ hWA
 
 
 open MathlibExt.Biology.StatisticalGenetics.SelectionGradient in
 /-- **Cross-covariance gradient form** `Δz̄ = G ∇_μ log w̄(μ)`: let `(A, Z)` be jointly Gaussian
 with cross-covariance `Cov(A_i, Z_j) = G_ij`, let the law of `Z` be `N(μ, P)` with `P` positive
-definite, and let the fitness be bounded, measurable and nonnegative with positive mean fitness
+definite, and let the weight function be bounded and measurable with positive mean fitness
 at `μ`. Then with Atlas's mean fitness `meanFitnessMV W P` (as a function of the trait mean), the
 response is the cross-covariance `G` applied to the gradient of its logarithm at `μ`. -/
 theorem selectedShift_breeding_eq_gradient {A Z : Ω → ι → ℝ} {G Pm : Matrix ι ι ℝ}
@@ -231,7 +231,7 @@ theorem selectedShift_breeding_eq_gradient {A Z : Ω → ι → ℝ} {G Pm : Mat
     (hG : ∀ i j, cov[fun ω => A ω i, fun ω => Z ω j; P] = G i j)
     (hlaw : HasLaw (fun ω => WithLp.toLp 2 (Z ω)) (multivariateGaussian μ Pm) P)
     (hPd : Pm.PosDef) (hWm : Measurable W) (hWb : ∃ C, ∀ z, |W z| ≤ C)
-    (hW0 : ∀ z, 0 ≤ W z) (hw : 0 < meanFitnessMV W Pm μ) :
+    (hw : 0 < meanFitnessMV W Pm μ) :
     selectedShift (fun z => W (WithLp.toLp 2 z)) Z A P =
       G *ᵥ ⇑(gradient (fun m => Real.log (meanFitnessMV W Pm m)) μ) := by
   obtain ⟨C, hC⟩ := hWb
@@ -267,7 +267,7 @@ theorem selectedShift_breeding_eq_gradient {A Z : Ω → ι → ℝ} {G Pm : Mat
   have hWA : ∀ i, Integrable (fun ω => W (WithLp.toLp 2 (Z ω)) * A ω i) P := fun i =>
     ((hA2 i).integrable one_le_two).bdd_mul (hWm.comp_aemeasurable hZm).aestronglyMeasurable
       (ae_of_all _ hbd)
-  have hcore := selectedShift_breeding_eq hAZ hG hPZ hPd hWm' (fun z => hW0 _) (by rw [hwP]; exact hw) hWZ hWA
+  have hcore := selectedShift_breeding_eq hAZ hG hPZ hPd hWm' (by rw [hwP]; exact hw) hWZ hWA
   -- the selection differential is Atlas's `selectionDifferentialMV`
   have hmoment : Integrable (fun x => W x • (x - μ)) (multivariateGaussian μ Pm) :=
     (hint.sub (integrable_const μ)).bdd_smul C hWm.aestronglyMeasurable
@@ -309,9 +309,9 @@ theorem selectedShift_breeding_eq_gradient_geneticCov {A Z : Ω → ι → ℝ} 
     (_hGA : ∀ i j, cov[fun ω => A ω i, fun ω => A ω j; P] = G i j)
     (hlaw : HasLaw (fun ω => WithLp.toLp 2 (Z ω)) (multivariateGaussian μ Pm) P)
     (hPd : Pm.PosDef) (hWm : Measurable W) (hWb : ∃ C, ∀ z, |W z| ≤ C)
-    (hW0 : ∀ z, 0 ≤ W z) (hw : 0 < meanFitnessMV W Pm μ) :
+    (hw : 0 < meanFitnessMV W Pm μ) :
     selectedShift (fun z => W (WithLp.toLp 2 z)) Z A P =
       G *ᵥ ⇑(gradient (fun m => Real.log (meanFitnessMV W Pm m)) μ) :=
-  selectedShift_breeding_eq_gradient hAZ hG hlaw hPd hWm hWb hW0 hw
+  selectedShift_breeding_eq_gradient hAZ hG hlaw hPd hWm hWb hw
 
 end MathlibExt.Biology.PopulationGenetics.Classical.LandeResponse

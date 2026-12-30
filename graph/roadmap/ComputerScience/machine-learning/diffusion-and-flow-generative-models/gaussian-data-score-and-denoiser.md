@@ -38,23 +38,6 @@ identity is $\Sigma - \Sigma C^{-1} \Sigma = \Sigma C^{-1} (C - \Sigma) = \sigma
 using that $\Sigma$ and $C$ commute. (d) $I - \sigma^2 C^{-1} = (C - \sigma^2 I) C^{-1} =
 \Sigma C^{-1}$.
 
-Spectral form: let $u_1, \dots, u_D$ be a real orthonormal basis of eigenvectors of $\Sigma$,
-with $\Sigma u_k = \lambda_k u_k$ and $\lambda_k \ge 0$, zero eigenvalues included. Then
-$C^{-1} = \sum_{k=1}^{D} (\lambda_k + \sigma^2)^{-1} u_k u_k^{\mathsf{T}}$ and
-$\Sigma C^{-1} = \sum_{k=1}^{D} \frac{\lambda_k}{\lambda_k + \sigma^2} u_k u_k^{\mathsf{T}}$, so
-
-$$\nabla \log p_\sigma(x) = -\sum_{k=1}^{D} \frac{\langle u_k, x - \mu \rangle}{\lambda_k + \sigma^2} u_k,
-\qquad
-\mathbb{E}[X_0 \mid X = x] = \mu + \sum_{k=1}^{D} \frac{\lambda_k}{\lambda_k + \sigma^2} \langle u_k, x - \mu \rangle u_k,$$
-
-the second for almost every $x$. A direction with $\lambda_k = 0$ contributes
-$-\sigma^{-2} \langle u_k, x - \mu \rangle u_k$ to the score and nothing to the denoiser. Wang and
-Vastola write the same formulas with the $D \times r$ matrix $U$ of the eigenvectors with
-$\lambda_k > 0$ and $\tilde{\Lambda}_\sigma = \operatorname{diag}(\lambda_k / (\lambda_k + \sigma^2))$
-over those $k$; since $\sum_{\lambda_k = 0} u_k u_k^{\mathsf{T}} = I - U U^{\mathsf{T}}$, the score
-is $-\sigma^{-2} (I - U \tilde{\Lambda}_\sigma U^{\mathsf{T}}) (x - \mu)$. The basis-free
-statements above need no eigenbasis, and the Woodbury identity is not needed in either form.
-
 ## Informally uses
 
 - [The marginal of a linear-Gaussian model](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/map-linear-add-of-indep-fun.md):
@@ -73,10 +56,10 @@ statements above need no eigenbasis, and the Woodbury identity is not needed in 
   background, the general formula $\mathbb E[\mu \mid x] = x + \sigma^2 (\log f)'(x)$ for an arbitrary prior, proved in dimension one; (d) above is its Gaussian-data case in dimension $D$.
 - [The quadratic form of a symmetric matrix in an orthonormal eigenbasis](../../../LinearAlgebra/positive-definite-matrices/trace-and-eigenvalue-inequalities/von-neumann-s-trace-inequality/inner-to-euclidean-lin-self-eq-sum.md):
   background, it uses the real orthonormal eigenbasis of a real symmetric matrix from the spectral
-  theorem, which is the basis in the spectral form above; the basis-free statements do not need it.
+  theorem; the statements above do not need it.
 - [The probabilistic PCA marginal](../unsupervised-learning/probabilistic-principal-component-analysis/ppca-map-eq.md):
   background, an alternative route to (a) when $X_0$ is written as $W Z + \mu$ with
-  $W W^{\mathsf{T}} = \Sigma$, for instance $W = U \Lambda^{1/2}$, and noise variance $\sigma^2$.
+  $W W^{\mathsf{T}} = \Sigma$, and noise variance $\sigma^2$.
 - [Finite-support Tweedie score identity](../bayesian-inference-and-sampling/mixture-models/has-gradient-at-log-marginal-joint-of-me.md):
   background, the score identity $\nabla \log p(z) = (\lambda m(z) - z) / \sigma^2$ for data taking
   finitely many values, with $m(z)$ the posterior-weighted mean of those values, a

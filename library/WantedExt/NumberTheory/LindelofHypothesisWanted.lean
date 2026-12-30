@@ -8,6 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 /-
 # Lindelöf hypothesis
+
+Proved targets (`hardyLittlewoodUpperBound_holds`) are re-exported via
+`public import MathlibExt.NumberTheory.LindelofHypothesisHardyLittlewoodUpperBoundHolds` below.
 -/
 module
 
@@ -15,6 +18,7 @@ public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import Batteries.Util.ProofWanted
+public import MathlibExt.NumberTheory.LindelofHypothesisHardyLittlewoodUpperBoundHolds
 
 @[expose] public section
 
@@ -30,35 +34,12 @@ This module also formalizes Optimization Problem 62a from
 `2c1968cd520b60f1cf3cf50749f7285e800e4e15`.
 -/
 
-/-- The point `1/2 + it` on the critical line. -/
-def criticalLinePoint (t : ℝ) : ℂ :=
-  (1 / 2 : ℂ) + Complex.I * (t : ℂ)
-
 /-- The Lindelöf hypothesis: on the critical line, `ζ(1/2 + it)` grows more
 slowly than any positive power of `t` as `t → +∞`. -/
 def conjecture : Prop :=
   ∀ ε : ℝ, 0 < ε →
     (fun t : ℝ ↦ ‖riemannZeta (1 / 2 + Complex.I * (t : ℂ))‖) =o[atTop]
       (fun t : ℝ ↦ Real.rpow t ε)
-
-/-- A nonnegative exponent `θ` is admitted when every positive `ε` has one
-positive constant, chosen before `t`, giving the global pointwise bound. -/
-def IsAdmissibleExponent (θ : ℝ) : Prop :=
-  0 ≤ θ ∧
-    ∀ ε : ℝ, 0 < ε →
-      ∃ C : ℝ, 0 < C ∧
-        ∀ t : ℝ,
-          ‖riemannZeta (criticalLinePoint t)‖ ≤
-            C * Real.rpow (1 + |t|) (θ + ε)
-
-/-- The infimal nonnegative pointwise-growth exponent `μ_ζ`. -/
-noncomputable def lindelofPointwiseGrowthExponent : ENNReal :=
-  sInf {x : ENNReal |
-    ∃ θ : ℝ, IsAdmissibleExponent θ ∧ x = ENNReal.ofReal θ}
-
-/-- The constant `C₆₂ₐ = μ_ζ` of the catalogue Optimization Constants in Mathematics. -/
-noncomputable abbrev C62a : ENNReal :=
-  lindelofPointwiseGrowthExponent
 
 /-- The source's equivalence between the Lindelöf hypothesis and `C₆₂ₐ = 0`. -/
 @[nolint defsWithUnderscore] -- Preserve the existing registered target name.
@@ -68,10 +49,6 @@ def conjecture_iff_C62a_eq_zero : Prop :=
 /-- The unconditional convexity upper bound `C₆₂ₐ ≤ 1/4`. -/
 def convexityUpperBound : Prop :=
   C62a ≤ ENNReal.ofReal (1 / 4 : ℝ)
-
-/-- The Hardy–Littlewood upper bound `C₆₂ₐ ≤ 1/6`. -/
-def hardyLittlewoodUpperBound : Prop :=
-  C62a ≤ ENNReal.ofReal (1 / 6 : ℝ)
 
 /-- Bourgain's upper bound `C₆₂ₐ ≤ 13/84`. -/
 def bourgainUpperBound : Prop :=
@@ -166,23 +143,6 @@ Belius, Bourgade, Radziwiłł and Soundararajan], Séminaire Bourbaki, exposé 1
 upper bounds.
 -/
 public theorem_wanted convexityUpperBound_holds : convexityUpperBound
-
-/--
-The statement that `C62a ≤ ENNReal.ofReal (1 / 6)` (`hardyLittlewoodUpperBound`).
-
-Harper (2020, §2; quoted from the seminar text, p. 8) writes that "long ago Hardy and Littlewood
-proved the bound" with exponent `1/6 + ε`; the catalogue Optimization Constants in Mathematics lists
-`1/6` as the Hardy–Littlewood bound for its constant C₆₂ₐ.
-
-Source: A. J. Harper, The Riemann zeta function in short intervals [after Najnudel, and Arguin,
-Belius, Bourgade, Radziwiłł and Soundararajan], Séminaire Bourbaki, exposé 1161, Astérisque 422
-(2020), 391–414, https://doi.org/10.24033/ast.1140 (quoted from the seminar text, no 1159, March
-2019, https://www.bourbaki.fr/TEXTES/Exp1159-Harper.pdf); Optimization Constants in Mathematics
-(crowdsourced repository teorth/optimizationproblems), constant C₆₂ₐ, `constants/62a.md` at commit
-`2c1968cd520b60f1cf3cf50749f7285e800e4e15`, https://github.com/teorth/optimizationproblems, known
-upper bounds.
--/
-public theorem_wanted hardyLittlewoodUpperBound_holds : hardyLittlewoodUpperBound
 
 /--
 The statement that `C62a ≤ ENNReal.ofReal (13 / 84)` (`bourgainUpperBound`).

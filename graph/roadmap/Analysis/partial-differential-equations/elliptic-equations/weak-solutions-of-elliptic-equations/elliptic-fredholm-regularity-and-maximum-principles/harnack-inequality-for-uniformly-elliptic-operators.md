@@ -21,12 +21,11 @@ This generalizes Harnack's inequality for harmonic functions from the Laplacian 
 
 ## Proof depends on
 
-- [Strong maximum principle for uniformly elliptic operators](strong-maximum-principle-for-elliptic-operators.md)
-- [Caccioppoli energy inequality for divergence-form elliptic equations](caccioppoli-inequality-for-divergence-elliptic.md)
-
-## Expansion
-
-A complete decomposition splits the divergence and nondivergence theories into separate leaf chains: (1) Moser iteration for divergence-form weak subsolutions (local boundedness $\operatorname*{ess\,sup}_{B_{R/2}} u \le C R^{-n/2} \|u\|_{L^2(B_R)}$); (2) weak Harnack inequality for nonnegative divergence-form supersolutions via the John–Nirenberg BMO estimate for $\log(u + \varepsilon)$ and reverse Moser iteration; (3) combination into Moser's Harnack inequality; and (4) separately for nondivergence form, the Aleksandrov–Bakelman–Pucci maximum principle, the Krylov–Safonov weak Harnack inequality (GT Theorem 9.22), and the full nondivergence Harnack inequality (GT Corollary 9.25).
+- [Moser iteration for all small powers of a positive solution](moser-iteration-for-powers-of-a-positive-solution.md)
+- [The logarithm of a positive solution has bounded energy](logarithm-of-a-positive-solution.md)
+- [A bound from small powers and a weak estimate of the logarithm](bound-from-small-powers-and-the-logarithm.md)
+- [Krylov–Safonov Harnack inequality on balls](krylov-safonov-harnack-inequality-on-balls.md)
+- [From Harnack inequalities on small balls to connected sets](harnack-inequality-along-chains-of-balls.md)
 
 ## Sources
 

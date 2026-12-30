@@ -1,6 +1,6 @@
 # Odd radial functionals, vacuum feasibility, and last sign threshold
 
-For fixed $c\ge40$ let $\overline{\mathcal A}$ consist of real continuous $g:[0,\infty)\to\mathbb R$ with $\int_0^\infty|g|\,dt<\infty$, $\widehat g=-g$ on $[0,\infty)$ for the [radial transform](radial-j0-transform.md), and finite [Cardy-weighted mass](cardy-weight.md) $M[g]$. No differentiability, analytic continuation, or prescribed decay rate is an additional membership hypothesis.
+For fixed $c\ge40$ let $\overline{\mathcal A}$ consist of real continuous $g:[0,\infty)\to\mathbb R$ with $\int_0^\infty|g|\,dt<\infty$, $\widehat g=-g$ on $[0,\infty)$ for the [radial transform](radial-j0-transform.md), and finite [Cardy-weighted mass](cardy-mass.md) $M[g]$. No differentiability, analytic continuation, or prescribed decay rate is an additional membership hypothesis.
 
 For $0<\alpha\le a$, define the value below the threshold by
 
@@ -13,7 +13,11 @@ The formula agrees at $\alpha=0$ with the value given by $\widehat g(0)=-g(0)$. 
 ## Depends on
 
 - [Planar radial transform](radial-j0-transform.md)
-- [Cardy weight and vacuum action](cardy-weight.md)
+- [Cardy kernel](cardy-kernel.md)
+- [Cardy weight](cardy-weight-2.md)
+- [Cardy density](cardy-density.md)
+- [Cardy-weighted mass](cardy-mass.md)
+- [Vacuum action](cardy-vacuum-action.md)
 
 ## Expansion
 

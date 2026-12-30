@@ -1516,7 +1516,7 @@ end KeywordSubstitutionClassesComplete
 
 open KeywordSubstitutionClassesComplete in
 /-- **Parity of the smallest index in a non-commuting list.** Let $a$ be a binary keyword of
-length $m + 1$, let $n$ and $i$ be natural numbers with $i < n$, and for each index $k$ let
+length $m + 1$, let $n$ and $i$ be natural numbers, and for each index $k$ let
 $\varphi_k$ be the simple map of $a$ at letter $k$ on binary words of length $n$. Let
 $l = [j_1, \dots, j_r]$ be a list of indices that are all greater than $i$, and let
 $\varphi_l = \varphi_{j_r} \circ \dots \circ \varphi_{j_1}$ be the map that applies
@@ -1526,12 +1526,15 @@ to right, acts completely on some word of length $n$ (each map in turn changes t
 every entry $j$ of $l$ with $j \le j'$ for all entries $j'$ of $l$ occurs an even number of
 times in $l$.
 
+Bates et al. (Lemma 8) assume $i < n$; the statement for all natural numbers $i$ (vacuous when
+$i \ge n$ since $\varphi_i$ is then the identity) is derived here.
+
 Source: Erik Bates, Blan Morrison, Mason Rogers, Arianna Serafini and Anav Sood,
 *A New Combinatorial Interpretation of Partial Sums of m-Step Fibonacci Numbers*,
 Journal of Integer Sequences 28 (2025), Article 25.6.6, Lemma 8
 (`jis-2025-25.6.6-lem-8`). -/
 public theorem even_count_min_of_keywordActsCompletely {m n : ℕ}
-    (a : Fin (m + 1) → Bool) (i : ℕ) (_hi : i < n) (l : List ℕ) (hl : ∀ j ∈ l, i < j)
+    (a : Fin (m + 1) → Bool) (i : ℕ) (l : List ℕ) (hl : ∀ j ∈ l, i < j)
     (hcomm : (fun u : Fin n → Bool => keywordSimpleMap a i (keywordListApply a l u)) ≠
       fun u => keywordListApply a l (keywordSimpleMap a i u))
     (hacts : ∃ x : Fin n → Bool, KeywordActsCompletely a (i :: (l ++ [i])) x) :

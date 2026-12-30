@@ -44,7 +44,7 @@ variable {E2 : Type uE2} [NormedAddCommGroup E2] [NormedSpace ℂ E2]
   [SMul Bᵐᵒᵖ E2] [CStarModule Bᵐᵒᵖ E2] [CompleteSpace E2]
 variable {X : Type uX} [NormedAddCommGroup X] [NormedSpace ℂ X]
   [SMul Bᵐᵒᵖ X] [CStarModule Bᵐᵒᵖ X] [CompleteSpace X]
-variable {γD : CStarGrading D} {γB : CStarGrading B}
+variable {γD : CStarGrading D} {γB γB' : CStarGrading B}
 variable {φ : D →⋆ₙₐ[ℂ] CStarModule.AdjointableOperator.End B E2}
 variable {pure : E1 → E2 → X}
 
@@ -56,13 +56,15 @@ B-modules, all with compatible complex normed-space structures. Let φ be a nonu
 star representation of D by adjointable endomorphisms of E₂, and let pure : E₁ × E₂ → X satisfy
 the internal-tensor laws with dense pure span in X.
 
-If module gradings δ₁, δ₂ and δX are compatible with their coefficient gradings and satisfy
+Let γB' be a second involutive C*-algebra grading of B, possibly different from γB. If module
+gradings δ₁ of E₁ over γD, δ₂ of E₂ over γB' and δX of X over γB satisfy
 δX(pure(x,y)) = pure(δ₁(x),δ₂(y)), the tensor-extension homomorphism from the adjointable
-endomorphisms of E₁ to those of X respects the induced operator gradings.
+endomorphisms of E₁ to those of X respects the induced operator gradings. The case γB' = γB,
+where δ₂ and δX are compatible with the same coefficient grading, is the special case.
 -/
 def gradedLeftHom
     (hX : CStarModule.InternalTensorProduct.IsModel φ pure)
-    (δ1 : CStarModuleGrading γD E1) (δ2 : CStarModuleGrading γB E2)
+    (δ1 : CStarModuleGrading γD E1) (δ2 : CStarModuleGrading γB' E2)
     (δX : CStarModuleGrading γB X)
     (hGrading : ∀ x y, δX.generator (pure x y) =
       pure (δ1.generator x) (δ2.generator y)) :

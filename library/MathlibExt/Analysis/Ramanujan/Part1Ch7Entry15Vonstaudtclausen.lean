@@ -423,9 +423,6 @@ private theorem neg_bpT_eq_sinZeta {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1)
 private theorem isOpen_re_pos : IsOpen {z : ℂ | 0 < z.re} :=
   Complex.isOpen_re_gt 0
 
-private theorem isOpen_re_gt_one : IsOpen {z : ℂ | 1 < z.re} :=
-  Complex.isOpen_re_gt 1
-
 private theorem convex_re_pos : Convex ℝ {z : ℂ | 0 < z.re} := by
   intro x hx y hy a b ha hb hab
   simp only [Set.mem_ofPred_eq] at hx hy ⊢
@@ -543,7 +540,7 @@ private theorem bpT_eq_sinZeta {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1)
   have hev : (fun z => -bpT x z) =ᶠ[𝓝 (2 : ℂ)]
       HurwitzZeta.sinZeta (x : UnitAddCircle) := by
     have hnb : {z : ℂ | 1 < z.re} ∈ 𝓝 (2 : ℂ) :=
-      isOpen_re_gt_one.mem_nhds hmem
+      (Complex.isOpen_re_gt 1).mem_nhds hmem
     filter_upwards [hnb] with z hz using neg_bpT_eq_sinZeta hx0 hx1 hz
   have h2mem : (2 : ℂ) ∈ {z : ℂ | 0 < z.re} := by
     have h2 : (2 : ℂ) = 1 + 1 := by norm_num

@@ -9,7 +9,9 @@ Existence, uniqueness, and isotropic characterization of John's maximal-volume i
 - [Existence and uniqueness of the Santaló point](santalo-point-of-a-convex-body.md)
 - [Blaschke–Santaló inequality](blaschke-santalo-inequality.md)
 - [Lévy's spherical isoperimetric and concentration of measure inequality](levy-spherical-concentration-of-measure.md)
-- [Dvoretzky's theorem on almost-Euclidean sections](dvoretzky-theorem.md)
+- [Small nets on the Euclidean unit sphere](small-nets-on-the-euclidean-unit-sphere.md)
+- [Extending norm bounds from a spherical net](extending-norm-bounds-from-a-spherical-net.md)
+- [Dvoretzky's theorem on almost-Euclidean sections](almost-euclidean-sections-of-symmetric-convex-bodies.md)
 
 ## Sources
 

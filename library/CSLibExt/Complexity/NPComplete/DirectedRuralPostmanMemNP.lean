@@ -11,6 +11,7 @@ module
 public import CSLibExt.Complexity.NPComplete.DirectedRuralPostmanDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.EdgeMatchingPuzzle
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.Karp.PartitionMembership
@@ -198,17 +199,6 @@ private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
     (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
   Option.some.inj h
 
--- A decoded list is the concatenation of the frames of raw payloads, one per element, each
--- decoding to its element.
-private theorem list_parts {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α}
-    (h : bitDecode r = some as) :
-    ∃ ps : List (List Bool), r = (ps.map delimit).flatten ∧
-      List.Forall₂ (fun p a => bitDecode p = some a) ps as := by
-  change (undelimitBlocks r).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨ps, blocks_decode_sound hps,
-    List.mapM_eq_some_iff_forall₂.mp hm⟩
-
 /-- The tail `u` of an arc, read on its raw payload `δ(u) δ(v) l`. -/
 private def arcFrom (a : List Bool) : List Bool := firstFrame a
 
@@ -328,7 +318,7 @@ private def pairCodes (A : List Bool) : List Bool :=
 private theorem pairCodes_eq {A : List Bool} {arcs : List (ℕ × ℕ × ℕ)}
     (hA : bitDecode A = some arcs) :
     pairCodes A = ((arcs.map fun a => bitEncode (a.1, a.2.1)).map delimit).flatten := by
-  obtain ⟨ps, rfl, hf⟩ := list_parts hA
+  obtain ⟨ps, rfl, hf⟩ := EdgeMatchingPuzzle.list_parts hA
   rw [pairCodes, frameMap_frames]
   congr 1
   clear hA

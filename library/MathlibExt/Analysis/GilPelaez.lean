@@ -56,8 +56,9 @@ namespace MathlibExt.Analysis.GilPelaez
 open Real Set Filter Topology
 
 open Complex in
-/-- `Im(e^{-i t x} φ_μ(t)) = ∫ sin(t (y - x)) dμ(y)`. -/
-theorem im_cexp_mul_charFun (μ : Measure ℝ) [IsProbabilityMeasure μ] (t x : ℝ) :
+/-- For a finite measure `μ` on `ℝ`, `Im(e^{-i t x} φ_μ(t)) = ∫ sin(t (y - x)) dμ(y)`.
+The probability-measure case is a special case. -/
+theorem im_cexp_mul_charFun (μ : Measure ℝ) [IsFiniteMeasure μ] (t x : ℝ) :
     (cexp (-(t * x) * I) * charFun μ t).im = ∫ y, Real.sin (t * (y - x)) ∂μ := by
   have h : ∀ y : ℝ, cexp (-(t * x) * I) * cexp (t * y * I) = cexp (↑(t * (y - x)) * I) := by
     intro y
@@ -181,8 +182,8 @@ private lemma window_continuous (a b : ℝ) : Continuous (window a b) :=
   intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
     (show Continuous (Function.uncurry fun t u ↦ wave t (-u)) by unfold wave; fun_prop) a b
 
-private lemma window_bound {a b : ℝ} (hab : a < b) (t : ℝ) : ‖window a b t‖ ≤ b - a := by
-  simpa only [window, one_mul, abs_of_pos (sub_pos.mpr hab)] using
+private lemma window_bound {a b : ℝ} (hab : a ≤ b) (t : ℝ) : ‖window a b t‖ ≤ b - a := by
+  simpa only [window, one_mul, abs_of_nonneg (sub_nonneg.mpr hab)] using
     (intervalIntegral.norm_integral_le_of_norm_le_const (a := a) (b := b)
       (fun u _ ↦ (norm_wave t (-u)).le))
 
@@ -208,12 +209,22 @@ private lemma phase_window (a b t x : ℝ) : window a b t * wave t x =
   intro u _
   dsimp only [wave]; rw [← Complex.exp_add]; congr 1; push_cast; ring
 
-private lemma phase_integral {T : ℝ} (hT : 0 < T) (z : ℝ) :
+private lemma phase_integral (T z : ℝ) :
     (∫ t in -T..T, wave t z) = 2 * (T : ℂ) * ↑(sinc (T * z)) := by
-  simpa [wave, charFun_dirac, real_inner_comm, RCLike.inner_apply, mul_comm] using
-    (integral_charFun_Icc (μ := Measure.dirac z) hT)
+  have pos : ∀ T : ℝ, 0 < T → (∫ t in -T..T, wave t z) = 2 * (T : ℂ) * ↑(sinc (T * z)) :=
+    fun T hT ↦ by
+      simpa [wave, charFun_dirac, real_inner_comm, RCLike.inner_apply, mul_comm] using
+        (integral_charFun_Icc (μ := Measure.dirac z) hT)
+  rcases lt_trichotomy T 0 with hT | rfl | hT
+  · have h := pos (-T) (neg_pos.mpr hT)
+    rw [neg_neg] at h
+    rw [intervalIntegral.integral_symm, h, neg_mul, Real.sinc_neg]
+    push_cast
+    ring
+  · simp
+  · exact pos T hT
 
-private lemma integrated_window {a b T : ℝ} (hT : 0 < T) (x : ℝ) :
+private lemma integrated_window {a b T : ℝ} (x : ℝ) :
     (∫ t in -T..T, window a b t * wave t x) =
       ↑(2 * (sineIntegral ((x - a) * T) - sineIntegral ((x - b) * T))) := by
   simp_rw [phase_window]
@@ -223,7 +234,7 @@ private lemma integrated_window {a b T : ℝ} (hT : 0 < T) (x : ℝ) :
     exact (hc.continuousOn.integrableOn_compact (isCompact_uIcc.prod isCompact_uIcc)).mono_set
       (Set.prod_mono uIoc_subset_uIcc uIoc_subset_uIcc)
   rw [intervalIntegral_intervalIntegral_swap hi]
-  simp_rw [phase_integral hT]
+  simp_rw [phase_integral]
   have h (u : ℝ) : 2 * (T : ℂ) * ↑(sinc (T * (x - u))) = ↑(2 * (T * sinc ((x - u) * T))) := by
     rw [mul_comm T (x - u)]; push_cast; ring
   simp_rw [h]
@@ -234,8 +245,7 @@ private lemma integrated_window {a b T : ℝ} (hT : 0 < T) (x : ℝ) :
       (hc.intervalIntegrable _ _), integral_mul_sinc, integral_mul_sinc]
   rw [mul_comm T (x - a), mul_comm T (x - b)]
 
-private lemma integral_window_eq {μ : Measure ℝ} [IsProbabilityMeasure μ] {a b T : ℝ}
-    (hab : a < b) (hT : 0 < T) :
+private lemma integral_window_eq {μ : Measure ℝ} [IsFiniteMeasure μ] {a b T : ℝ} :
     (∫ t in -T..T, window a b t * charFun μ t) =
       ↑(2 * ∫ x, sineIntegral ((x - a) * T) - sineIntegral ((x - b) * T) ∂μ) := by
   have hc : Continuous (Function.uncurry fun t x ↦ window a b t * wave t x) := by
@@ -243,17 +253,20 @@ private lemma integral_window_eq {μ : Measure ℝ} [IsProbabilityMeasure μ] {a
   have hint : Integrable (Function.uncurry fun t x ↦ window a b t * wave t x)
       ((volume.restrict (uIoc (-T) T)).prod μ) := by
     have : IsFiniteMeasure (volume.restrict (uIoc (-T) T)) := Real.isFiniteMeasure_restrict_Ioc _ _
-    apply (integrable_const (b - a)).mono' hc.aestronglyMeasurable
+    apply (integrable_const |b - a|).mono' hc.aestronglyMeasurable
     refine ae_of_all _ fun ⟨t, x⟩ ↦ ?_
-    simpa only [Function.uncurry_apply_pair, norm_mul, norm_wave, mul_one] using window_bound hab t
+    simp only [Function.uncurry_apply_pair, norm_mul, norm_wave, mul_one]
+    simpa only [window, one_mul] using
+      (intervalIntegral.norm_integral_le_of_norm_le_const (a := a) (b := b)
+        (fun u _ ↦ (norm_wave t (-u)).le))
   have h (t : ℝ) : window a b t * charFun μ t = ∫ x, window a b t * wave t x ∂μ := by
     simp only [integral_const_mul, charFun_apply_real, wave, Complex.ofReal_mul]
   simp_rw [h]
   rw [intervalIntegral_integral_swap hint]
-  simp_rw [integrated_window hT]
+  simp_rw [integrated_window]
   rw [integral_complex_ofReal, integral_const_mul]
 
-private lemma mass_of_sign_difference {μ : Measure ℝ} [IsProbabilityMeasure μ] {a b : ℝ}
+private lemma mass_of_sign_difference {μ : Measure ℝ} [IsFiniteMeasure μ] {a b : ℝ}
     (hab : a < b) : (∫ x, π / 2 * Real.sign (x - a) - π / 2 * Real.sign (x - b) ∂μ) =
       π * (μ.real (Ioo a b) + μ.real {a, b} / 2) := by
   have h (x : ℝ) : π / 2 * Real.sign (x - a) - π / 2 * Real.sign (x - b) =
@@ -297,7 +310,7 @@ theorem charFun_interval_inversion (μ : Measure ℝ) [IsProbabilityMeasure μ]
   rw [hf]
   refine ⟨((window_continuous a b).mul continuous_charFun).continuousAt, fun t ↦ ?_, ?_⟩
   · rw [norm_mul]; exact (mul_le_of_le_one_right (norm_nonneg _) (norm_charFun_le_one t)).trans
-      (window_bound hab t)
+      (window_bound hab.le t)
   have hlim : Tendsto
       (fun T : ℝ ↦ ∫ x, sineIntegral ((x - a) * T) - sineIntegral ((x - b) * T) ∂μ) atTop
       (𝓝 (∫ x, π / 2 * Real.sign (x - a) - π / 2 * Real.sign (x - b) ∂μ)) := by
@@ -316,7 +329,7 @@ theorem charFun_interval_inversion (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (2 * π)
   convert hh.congr' (f₂ := fun T : ℝ ↦ (∫ t in -T..T, window a b t * charFun μ t) / (2 * π))
     (by filter_upwards [eventually_gt_atTop (0 : ℝ)] with T hT
-        rw [integral_window_eq hab hT]; push_cast; rfl) using 1
+        rw [integral_window_eq]; push_cast; rfl) using 1
   push_cast; field_simp
 
 end MeasureTheory

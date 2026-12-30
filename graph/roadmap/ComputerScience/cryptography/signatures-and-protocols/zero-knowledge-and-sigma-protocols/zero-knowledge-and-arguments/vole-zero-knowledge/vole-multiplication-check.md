@@ -8,7 +8,7 @@ Substituting $k_w = m_w + w\Delta$, the check is a polynomial identity of degree
 
 ## Depends on
 
-- [Vector oblivious linear evaluation and IT-MACs](vole-correlations-and-it-macs.md)
+- [Checking an IT-MAC opening](../is-authenticated-iff.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/k-mer-based-assembly-evaluation/k-mer-consensus-quality-value.md"}], "id": "af_8180f831751969867c41eae3", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.KmerEvaluation.qualityValue"}}]}

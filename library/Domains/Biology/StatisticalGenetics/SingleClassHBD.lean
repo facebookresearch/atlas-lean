@@ -17,8 +17,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.MeasureTheory.Integral.Layercake
+import MathlibExt.Probability.Distributions.ExponentialMoments
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
@@ -364,48 +363,9 @@ private lemma forward_paths {A : Type*} (n : ℕ) (d : ℕ → ℝ) (R : ℝ)
 private lemma exponential_spec (R : ℝ) (hR : 0 < R) :
     IsProbabilityMeasure (expMeasure R) ∧
       Integrable (fun x : ℝ => x) (expMeasure R) ∧
-      (∫ x : ℝ, x ∂expMeasure R) = 1 / R := by
-  let _ := isProbabilityMeasure_expMeasure hR
-  have hzero : expMeasure R (Set.Iic 0) = 0 := by
-    apply (ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) ENNReal.zero_ne_top).mp
-    change (expMeasure R).real (Set.Iic 0) = (0 : ℝ≥0∞).toReal
-    rw [← cdf_eq_real, cdf_expMeasure_eq hR]
-    simp
-  have hnn : 0 ≤ᵐ[expMeasure R] fun x : ℝ => x := by
-    change ∀ᵐ x : ℝ ∂expMeasure R, 0 ≤ x
-    rw [ae_iff]
-    have hs : {a : ℝ | ¬0 ≤ a} = Set.Iio 0 := by
-      ext a
-      simp
-    rw [hs]
-    exact measure_mono_null Set.Iio_subset_Iic_self hzero
-  have he : IntegrableOn (fun x : ℝ => Real.exp (-R * x)) (Set.Ioi 0) :=
-    integrableOn_exp_mul_Ioi (neg_neg_of_pos hR) 0
-  have htail : ∀ x : ℝ, 0 ≤ x →
-      expMeasure R (Set.Ioi x) = ENNReal.ofReal (Real.exp (-R * x)) := by
-    intro x hx
-    rw [← survival R hR x hx, ENNReal.ofReal_toReal (measure_ne_top _ _)]
-  have hl : (∫⁻ x : ℝ, ENNReal.ofReal x ∂expMeasure R) =
-      ∫⁻ x : ℝ in Set.Ioi 0, ENNReal.ofReal (Real.exp (-R * x)) := by
-    rw [lintegral_eq_lintegral_meas_lt (expMeasure R) hnn measurable_id.aemeasurable]
-    apply setLIntegral_congr_fun measurableSet_Ioi
-    intro x hx
-    exact htail x hx.le
-  have hi : Integrable (fun x : ℝ => x) (expMeasure R) := by
-    apply (lintegral_ofReal_ne_top_iff_integrable measurable_id.aestronglyMeasurable hnn).mp
-    change (∫⁻ x : ℝ, ENNReal.ofReal x ∂expMeasure R) ≠ ∞
-    rw [hl]
-    exact he.lintegral_lt_top.ne
-  refine ⟨inferInstance, hi, ?_⟩
-  rw [hi.integral_eq_integral_meas_lt hnn]
-  calc
-    _ = ∫ x : ℝ in Set.Ioi 0, Real.exp (-R * x) := by
-      apply setIntegral_congr_fun measurableSet_Ioi
-      intro x hx
-      exact survival R hR x hx.le
-    _ = 1 / R := by
-      rw [integral_exp_mul_Ioi (neg_neg_of_pos hR) 0]
-      simp
+      (∫ x : ℝ, x ∂expMeasure R) = 1 / R :=
+  ⟨isProbabilityMeasure_expMeasure hR, integrable_id_expMeasure hR,
+    by simpa only [one_div] using integral_id_expMeasure hR⟩
 
 private theorem tract_probability (R : ℝ) (hR : 0 < R) (ρ : unitInterval)
     (hρ : (ρ : ℝ) < 1) : IsProbabilityMeasure (tractLaw R ρ) := by
@@ -418,36 +378,6 @@ private theorem tract_probability (R : ℝ) (hR : 0 < R) (ρ : unitInterval)
   rw [geometricMeasure_eq hp, Measure.sum_apply _ MeasurableSet.univ] at hn
   simp only [smul_apply, smul_eq_mul, measure_univ, mul_one] at hn
   simpa only [geometricMeasure_singleton hp] using hn
-
-private theorem transform_exponential (R : ℝ) (hR : 0 < R) (t : ℝ) :
-    charFun (expMeasure R) t = (R : ℂ) / ((R : ℂ) - (t : ℂ) * Complex.I) := by
-  rw [charFun_apply_real, expMeasure, gammaMeasure]
-  rw [integral_withDensity_eq_integral_toReal_smul
-      (show Measurable (gammaPDF 1 R) by unfold gammaPDF; fun_prop)
-      (Filter.Eventually.of_forall (fun x => (show gammaPDF 1 R x < ∞ by rw [gammaPDF]; exact ENNReal.ofReal_lt_top)))]
-  have density : ∀ x : ℝ, (gammaPDF 1 R x).toReal =
-      if 0 ≤ x then R * Real.exp (-R * x) else 0 := by
-    intro x
-    rw [gammaPDF, ENNReal.toReal_ofReal (gammaPDFReal_nonneg (by norm_num) hR x)]
-    simp [gammaPDFReal, Real.Gamma_one, neg_mul]
-  simp_rw [density]
-  rw [show (fun x : ℝ => (if 0 ≤ x then R * Real.exp (-R * x) else 0) •
-      Complex.exp ((t : ℂ) * x * Complex.I)) =
-      (Set.Ici (0 : ℝ)).indicator (fun x : ℝ =>
-        (R : ℂ) * Complex.exp ((-(R : ℂ) + (t : ℂ) * Complex.I) * x)) from by
-    funext x
-    by_cases hx : 0 ≤ x
-    · simp only [hx, ite_true, Set.indicator, Set.mem_Ici, Complex.real_smul]
-      rw [Complex.ofReal_mul, Complex.ofReal_exp, mul_assoc, ← Complex.exp_add]
-      congr 2
-      push_cast
-      ring
-    · simp [hx]]
-  rw [integral_indicator measurableSet_Ici, integral_Ici_eq_integral_Ioi,
-    integral_const_mul, integral_exp_mul_complex_Ioi (by simpa using neg_neg_of_pos hR) 0]
-  simp
-  rw [show (-(R : ℂ) + (t : ℂ) * Complex.I) = -((R : ℂ) - (t : ℂ) * Complex.I) from by ring]
-  rw [neg_div_neg_eq, one_div, div_eq_mul_inv]
 
 private theorem transform_tract (R : ℝ) (hR : 0 < R) (ρ : unitInterval)
     (hρ : (ρ : ℝ) < 1) (t : ℝ) :
@@ -492,8 +422,7 @@ private theorem tract_identity (R : ℝ) (hR : 0 < R) (ρ : unitInterval)
   let _ := isProbabilityMeasure_expMeasure hrate
   apply Measure.ext_of_charFun
   funext t
-  rw [transform_tract R hR ρ hρ, transform_exponential R hR,
-    transform_exponential _ hrate]
+  rw [transform_tract R hR ρ hρ, charFun_expMeasure hR, charFun_expMeasure hrate]
   have ha : (R : ℂ) - (t : ℂ) * Complex.I ≠ 0 := by
     intro h
     have hh := congrArg Complex.re h

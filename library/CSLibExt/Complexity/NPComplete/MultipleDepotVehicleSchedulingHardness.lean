@@ -113,21 +113,6 @@ private def target (n : ℕ) (es : List (ℕ × ℕ)) : MultipleDepotVehicleSche
 
 /-! ### Bounds, lengths and matrix lookup lemmas -/
 
-private theorem wire_lt_edgeBase {n m i c j : ℕ} (hi : i < n) (hc : c < 3) (hj : j ≤ m) :
-    wire n i c j < edgeBase n m := by
-  unfold wire edgeBase
-  have h1 : j * (3 * n) + 3 * i + c < (j + 1) * (3 * n) := by
-    rw [Nat.add_mul, one_mul]
-    omega
-  have h2 : (j + 1) * (3 * n) ≤ (m + 1) * (3 * n) := Nat.mul_le_mul_right _ (by omega)
-  omega
-
-private theorem wire_lt_numV {n m i c j : ℕ} (hi : i < n) (hc : c < 3) (hj : j ≤ m) :
-    wire n i c j < numV n m := by
-  have := wire_lt_edgeBase hi hc hj
-  unfold numV edgeBase at *
-  omega
-
 private theorem wire_lt_last {n m i c j : ℕ} (hi : i < n) (hc : c < 3) (hj : j < m) :
     wire n i c j < n + m * (3 * n) := by
   unfold wire
@@ -135,6 +120,33 @@ private theorem wire_lt_last {n m i c j : ℕ} (hi : i < n) (hc : c < 3) (hj : j
     rw [Nat.add_mul, one_mul]
     omega
   have h2 : (j + 1) * (3 * n) ≤ m * (3 * n) := Nat.mul_le_mul_right _ hj
+  omega
+
+private theorem wire_lt_edgeBase {n m i c j : ℕ} (hi : i < n) (hc : c < 3) (hj : j ≤ m) :
+    wire n i c j < edgeBase n m :=
+  wire_lt_last hi hc (Nat.lt_succ_of_le hj)
+
+private theorem wire_lt_numV {n m i c j : ℕ} (hi : i < n) (hc : c < 3) (hj : j ≤ m) :
+    wire n i c j < numV n m := by
+  have := wire_lt_edgeBase hi hc hj
+  unfold numV edgeBase at *
+  omega
+
+private theorem exists_wire_of_lt {n k a : ℕ} (ha : n ≤ a) (hlt : a < n + k * (3 * n)) :
+    ∃ j < k, ∃ i < n, ∃ c < 3, a = wire n i c j := by
+  have hn : 0 < n := by
+    by_contra! h
+    simp [Nat.eq_zero_of_le_zero h] at hlt
+  let t := a - n
+  let j := t / (3 * n)
+  let rem := t % (3 * n)
+  have hj : j < k := Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; omega)
+  have hrem : rem < 3 * n := Nat.mod_lt t (by omega)
+  refine ⟨j, hj, rem / 3, Nat.div_lt_of_lt_mul hrem, rem % 3, Nat.mod_lt _ (by decide), ?_⟩
+  have h1 : 3 * n * j + rem = t := Nat.div_add_mod t (3 * n)
+  have h2 := Nat.div_add_mod rem 3
+  rw [Nat.mul_comm] at h1
+  unfold wire
   omega
 
 private theorem conf_lt_numV {n m j c : ℕ} (hj : j < m) (hc : c < 3) :
@@ -187,19 +199,30 @@ private theorem flatMap_range_getD {α : Type} (d : α) (s : ℕ) (g : ℕ → L
       have hge : ((List.range j).flatMap g).length ≤ j * s + r := by rw [hlen]; omega
       rw [List.getD_append_right _ _ _ _ hge, hlen, Nat.add_sub_cancel_left]
 
-private theorem length_tripsOf (n m : ℕ) : (tripsOf n m).length = numV n m := by
-  unfold tripsOf numV
-  rw [List.length_append, List.length_append, List.length_replicate, List.length_replicate,
+private theorem length_tripPrefix (n m : ℕ) :
+    (List.replicate n (0, 1) ++ ((List.range (m + 1)).flatMap fun j =>
+      List.replicate (3 * n) (2 * j + 2, 2 * j + 3))).length = edgeBase n m := by
+  rw [List.length_append, List.length_replicate,
     length_flatMap_range (3 * n) _ (m + 1) (fun _ _ => List.length_replicate)]
+  rfl
+
+private theorem length_tripsOf (n m : ℕ) : (tripsOf n m).length = numV n m := by
+  rw [tripsOf, List.length_append, length_tripPrefix, List.length_replicate]
+  rfl
+
+private theorem length_costPrefix (n : ℕ) (es : List (ℕ × ℕ)) :
+    ((List.range n).map (fun i => row3 (numV n es.length) (n + 3 * i)) ++
+      ((List.range es.length).flatMap fun j => (List.range n).flatMap fun i =>
+        [wireRow n es j i 0, wireRow n es j i 1, wireRow n es j i 2])).length =
+      n + es.length * (3 * n) := by
+  rw [List.length_append, List.length_map, List.length_range,
+    length_flatMap_range (3 * n) _ es.length (fun _ _ => by
+      rw [length_flatMap_range 3 _ n (fun _ _ => rfl), Nat.mul_comm])]
 
 private theorem length_costOf (n : ℕ) (es : List (ℕ × ℕ)) :
     (costOf n es).length = numV n es.length := by
-  unfold costOf numV
-  rw [List.length_append, List.length_append, List.length_map, List.length_range,
-    List.length_replicate]
-  rw [length_flatMap_range (3 * n) _ es.length (fun _ _ => by
-    rw [length_flatMap_range 3 _ n (fun _ _ => rfl), Nat.mul_comm])]
-  rw [Nat.add_mul, one_mul]
+  rw [costOf, List.length_append, length_costPrefix, List.length_replicate, numV,
+    Nat.add_mul, one_mul]
   omega
 
 private theorem wellFormed_target (n : ℕ) (es : List (ℕ × ℕ)) : WellFormed (target n es) := by
@@ -235,13 +258,19 @@ private theorem wellFormed_target (n : ℕ) (es : List (ℕ × ℕ)) : WellForme
     · simp [N, m]
     · simp [row2, row3, N, m]
 
-private theorem row2_getD {N p₁ p₂ b : ℕ} (hb : b < N) :
-    (row2 N p₁ p₂).getD b 0 = if b = p₁ ∨ b = p₂ then 0 else 1 := by
+private theorem row2_zero_iff {N p₁ p₂ b : ℕ} (hb : b < N) :
+    (row2 N p₁ p₂).getD b 0 = 0 ↔ b = p₁ ∨ b = p₂ := by
   rw [row2, List.getD_eq_getElem _ _ (by simp [hb]), List.getElem_map, List.getElem_range]
+  split <;> simp_all
 
-private theorem row3_getD {N p b : ℕ} (hb : b < N) :
-    (row3 N p).getD b 0 = if p ≤ b ∧ b < p + 3 then 0 else 1 := by
+private theorem row3_zero_iff {N p b : ℕ} (hb : b < N) :
+    (row3 N p).getD b 0 = 0 ↔ ∃ c < 3, b = p + c := by
   rw [row3, List.getD_eq_getElem _ _ (by simp [hb]), List.getElem_map, List.getElem_range]
+  split
+  · exact iff_of_true rfl ⟨b - p, by omega, by omega⟩
+  · simp only [one_ne_zero, false_iff, not_exists, not_and]
+    intros
+    omega
 
 private theorem tripsOf_sel {n m i : ℕ} (hi : i < n) :
     (tripsOf n m).getD i (0, 0) = (0, 1) := by
@@ -251,16 +280,8 @@ private theorem tripsOf_sel {n m i : ℕ} (hi : i < n) :
 
 private theorem tripsOf_wire {n m i c j : ℕ} (hi : i < n) (hc : c < 3) (hj : j ≤ m) :
     (tripsOf n m).getD (wire n i c j) (0, 0) = (2 * j + 2, 2 * j + 3) := by
-  unfold tripsOf
-  have hmid : ((List.range (m + 1)).flatMap fun j =>
-      List.replicate (3 * n) (2 * j + 2, 2 * j + 3)).length = (m + 1) * (3 * n) :=
-    length_flatMap_range (3 * n) _ (m + 1) (fun _ _ => List.length_replicate)
-  have hlt1 : wire n i c j < (List.replicate n (0, 1) ++
-      ((List.range (m + 1)).flatMap fun j =>
-        List.replicate (3 * n) (2 * j + 2, 2 * j + 3))).length := by
-    rw [List.length_append, List.length_replicate, hmid]
-    exact wire_lt_edgeBase hi hc hj
-  rw [List.getD_append _ _ _ _ hlt1,
+  rw [tripsOf,
+    List.getD_append _ _ _ _ (by rw [length_tripPrefix]; exact wire_lt_edgeBase hi hc hj),
     List.getD_append_right _ _ _ _ (by simp [wire]; omega)]
   simp only [List.length_replicate, wire, show n + j * (3 * n) + 3 * i + c - n =
     j * (3 * n) + (3 * i + c) by omega]
@@ -269,18 +290,8 @@ private theorem tripsOf_wire {n m i c j : ℕ} (hi : i < n) (hc : c < 3) (hj : j
 
 private theorem tripsOf_conf {n m j c : ℕ} (hj : j < m) (hc : c < 3) :
     (tripsOf n m).getD (conf n m j c) (0, 0) = (2 * m + 4, 2 * m + 5) := by
-  unfold tripsOf
-  have hmid : ((List.range (m + 1)).flatMap fun j =>
-      List.replicate (3 * n) (2 * j + 2, 2 * j + 3)).length = (m + 1) * (3 * n) :=
-    length_flatMap_range (3 * n) _ (m + 1) (fun _ _ => List.length_replicate)
-  have hge : (List.replicate n (0, 1) ++
-      ((List.range (m + 1)).flatMap fun j =>
-        List.replicate (3 * n) (2 * j + 2, 2 * j + 3))).length ≤ conf n m j c := by
-    rw [List.length_append, List.length_replicate, hmid]
-    unfold conf edgeBase
-    omega
-  rw [List.getD_append_right _ _ _ _ hge, List.length_append, List.length_replicate, hmid,
-    List.getD_eq_getElem _ _ (by simp [conf, edgeBase]; omega), List.getElem_replicate]
+  rw [tripsOf, List.getD_append_right _ _ _ _ (by rw [length_tripPrefix, conf]; omega),
+    length_tripPrefix, List.getD_replicate _ (by unfold conf; omega)]
 
 private theorem thetaOf_getD {n m a b : ℕ} (ha : a < numV n m) (hb : b < numV n m) :
     ((thetaOf n m).getD a []).getD b 0 = 0 := by
@@ -299,17 +310,7 @@ private theorem costOf_sel {n : ℕ} {es : List (ℕ × ℕ)} {i : ℕ} (hi : i 
 private theorem costOf_wire {n : ℕ} {es : List (ℕ × ℕ)} {j i c : ℕ}
     (hj : j < es.length) (hi : i < n) (hc : c < 3) :
     (costOf n es).getD (wire n i c j) [] = wireRow n es j i c := by
-  unfold costOf
-  have hmid : ((List.range es.length).flatMap fun j => (List.range n).flatMap fun i =>
-      [wireRow n es j i 0, wireRow n es j i 1, wireRow n es j i 2]).length =
-      es.length * (3 * n) := length_flatMap_range (3 * n) _ es.length
-    (fun _ _ => by rw [length_flatMap_range 3 _ n (fun _ _ => rfl), Nat.mul_comm])
-  have hlt : wire n i c j < ((List.range n).map (fun i => row3 (numV n es.length) (n + 3 * i)) ++
-      ((List.range es.length).flatMap fun j => (List.range n).flatMap fun i =>
-        [wireRow n es j i 0, wireRow n es j i 1, wireRow n es j i 2])).length := by
-    rw [List.length_append, List.length_map, List.length_range, hmid]
-    exact wire_lt_last hi hc hj
-  rw [List.getD_append _ _ _ _ hlt,
+  rw [costOf, List.getD_append _ _ _ _ (by rw [length_costPrefix]; exact wire_lt_last hi hc hj),
     List.getD_append_right _ _ _ _ (by simp [wire]; omega)]
   simp only [List.length_map, List.length_range, wire,
     show n + j * (3 * n) + 3 * i + c - n = j * (3 * n) + (i * 3 + c) by omega]
@@ -322,22 +323,10 @@ private theorem costOf_wire {n : ℕ} {es : List (ℕ × ℕ)} {j i c : ℕ}
 private theorem costOf_tail {n : ℕ} {es : List (ℕ × ℕ)} {a : ℕ}
     (ha₁ : n + es.length * (3 * n) ≤ a) (ha₂ : a < numV n es.length) :
     (costOf n es).getD a [] = List.replicate (numV n es.length) 1 := by
-  unfold costOf
-  have hmid : ((List.range es.length).flatMap fun j => (List.range n).flatMap fun i =>
-      [wireRow n es j i 0, wireRow n es j i 1, wireRow n es j i 2]).length =
-      es.length * (3 * n) := length_flatMap_range (3 * n) _ es.length
-    (fun _ _ => by rw [length_flatMap_range 3 _ n (fun _ _ => rfl), Nat.mul_comm])
-  have hge : ((List.range n).map (fun i => row3 (numV n es.length) (n + 3 * i)) ++
-      ((List.range es.length).flatMap fun j => (List.range n).flatMap fun i =>
-        [wireRow n es j i 0, wireRow n es j i 1, wireRow n es j i 2])).length ≤ a := by
-    rw [List.length_append, List.length_map, List.length_range, hmid]
-    exact ha₁
-  rw [List.getD_append_right _ _ _ _ hge, List.length_append, List.length_map, List.length_range,
-    hmid, List.getD_eq_getElem _ _ (by
-      rw [List.length_replicate]
-      unfold numV at ha₂
-      rw [Nat.add_mul, one_mul] at ha₂
-      omega), List.getElem_replicate]
+  rw [costOf, List.getD_append_right _ _ _ _ (by rw [length_costPrefix]; exact ha₁),
+    length_costPrefix, List.getD_replicate _ (by
+      rw [numV, Nat.add_mul, one_mul] at ha₂
+      omega)]
 
 private theorem cost_eq_zero_iff {n : ℕ} {es : List (ℕ × ℕ)} {a b : ℕ}
     (ha : a < numV n es.length) (hb : b < numV n es.length) :
@@ -347,74 +336,28 @@ private theorem cost_eq_zero_iff {n : ℕ} {es : List (ℕ × ℕ)} {a b : ℕ}
         (b = wire n i c (j + 1) ∨
           ((i = (es.getD j (0, 0)).1 ∨ i = (es.getD j (0, 0)).2) ∧ b = conf n es.length j c))) := by
   by_cases ha1 : a < n
-  · rw [costOf_sel ha1, row3_getD hb]
+  · rw [costOf_sel ha1, row3_zero_iff hb]
     constructor
-    · intro h
-      split at h
-      · rename_i hr
-        left
-        exact ⟨ha1, b - (n + 3 * a), by omega, by unfold wire; omega⟩
-      · omega
-    · rintro (⟨-, c, hc, rfl⟩ | ⟨j, -, i, -, c, -, hw, -⟩)
-      · unfold wire
-        split
-        · rfl
-        · omega
-      · unfold wire at hw
-        omega
+    · exact fun h => Or.inl ⟨ha1, by simpa [wire] using h⟩
+    · rintro (⟨-, h⟩ | ⟨j, -, i, -, c, -, hw, -⟩)
+      · simpa [wire] using h
+      · unfold wire at hw; omega
   · by_cases ha2 : a < n + es.length * (3 * n)
-    · have hn : 0 < n := by
-        by_contra h0
-        have : n = 0 := by omega
-        subst this
-        omega
-      let t := a - n
-      let j := t / (3 * n)
-      let rem := t % (3 * n)
-      let i := rem / 3
-      let c := rem % 3
-      have hj : j < es.length := Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; omega)
-      have hrem : rem < 3 * n := Nat.mod_lt t (by omega)
-      have hi : i < n := Nat.div_lt_of_lt_mul (by omega)
-      have hc : c < 3 := Nat.mod_lt rem (by omega)
-      have haeq : a = wire n i c j := by
-        unfold wire
-        have h1 : 3 * n * j + rem = t := Nat.div_add_mod t (3 * n)
-        have h2 : 3 * i + c = rem := Nat.div_add_mod rem 3
-        rw [Nat.mul_comm] at h1
-        omega
-      rw [haeq, costOf_wire hj hi hc, wireRow, row2_getD hb]
-      by_cases hmem : i = (es.getD j (0, 0)).1 ∨ i = (es.getD j (0, 0)).2
-      · simp only [hmem, ite_true]
-        constructor
-        · intro h
-          split at h
-          · rename_i hdisj
-            right
-            refine ⟨j, hj, i, hi, c, hc, rfl, ?_⟩
-            rcases hdisj with rfl | rfl
-            · exact Or.inl rfl
-            · exact Or.inr ⟨hmem, rfl⟩
-          · omega
-        · rintro (⟨hlt, -⟩ | ⟨j', hj', i', hi', c', hc', hw, hrest⟩)
-          · unfold wire at hlt; omega
-          · obtain ⟨rfl, rfl, rfl⟩ := wire_inj hi hc hi' hc' hw
-            rcases hrest with rfl | ⟨-, rfl⟩ <;> simp
-      · simp only [hmem, ite_false]
-        constructor
-        · intro h
-          split at h
-          · rename_i hdisj
-            right
-            refine ⟨j, hj, i, hi, c, hc, rfl, Or.inl ?_⟩
-            rcases hdisj with rfl | rfl <;> rfl
-          · omega
-        · rintro (⟨hlt, -⟩ | ⟨j', hj', i', hi', c', hc', hw, hrest⟩)
-          · unfold wire at hlt; omega
-          · obtain ⟨rfl, rfl, rfl⟩ := wire_inj hi hc hi' hc' hw
-            rcases hrest with rfl | ⟨hmem', -⟩
-            · simp
-            · exact (hmem hmem').elim
+    · obtain ⟨j, hj, i, hi, c, hc, haeq⟩ := exists_wire_of_lt (le_of_not_gt ha1) ha2
+      rw [haeq, costOf_wire hj hi hc, wireRow, row2_zero_iff hb]
+      constructor
+      · intro h
+        right
+        refine ⟨j, hj, i, hi, c, hc, rfl, ?_⟩
+        rcases h with hnext | halt
+        · exact Or.inl hnext
+        · split at halt
+          · exact Or.inr ⟨by assumption, halt⟩
+          · exact Or.inl halt
+      · rintro (⟨hlt, -⟩ | ⟨j', -, i', hi', c', hc', hw, hrest⟩)
+        · unfold wire at hlt; omega
+        · obtain ⟨rfl, rfl, rfl⟩ := wire_inj hi hc hi' hc' hw
+          exact hrest.imp_right fun ⟨hmem, hconf⟩ => hconf.trans (ite_eq_left hmem).symm
     · rw [costOf_tail (le_of_not_gt ha2) ha, List.getD_eq_getElem _ _ (by simp [hb]),
         List.getElem_replicate]
       constructor
@@ -423,13 +366,19 @@ private theorem cost_eq_zero_iff {n : ℕ} {es : List (ℕ × ℕ)} {a b : ℕ}
         · omega
         · exact (ha2 (wire_lt_last hi hc hj)).elim
 
+private theorem depotsOf_vertex {n m i : ℕ} (hd : i + 2 < (depotsOf n m).length) :
+    (depotsOf n m).getD (i + 2) (0, [], []) =
+      (1, row2 (numV n m) i i, row3 (numV n m) (n + m * (3 * n) + 3 * i)) := by
+  have hi : i < n := by simpa [depotsOf] using hd
+  simp only [depotsOf, List.getD_cons_succ]
+  rw [List.getD_eq_getElem _ _ (by simp [hi]), List.getElem_map, List.getElem_range]
+
 private theorem pullOut_zero_iff {n m d b : ℕ}
     (hd : d < (depotsOf n m).length) (hb : b < numV n m) :
     (((depotsOf n m).getD d (0, [], [])).2.1).getD b 0 = 0 ↔
       (d = 0 ∧ n ≤ b ∧ b < edgeBase n m) ∨ (2 ≤ d ∧ b = d - 2) := by
-  have hlen : (depotsOf n m).length = n + 2 := by simp [depotsOf]
-  cases d with
-  | zero =>
+  match d with
+  | 0 =>
     simp only [depotsOf, List.getD_cons_zero]
     by_cases h1 : b < n
     · rw [List.getD_append _ _ _ _ (by simp; omega), List.getD_append _ _ _ _ (by simp [h1]),
@@ -445,30 +394,17 @@ private theorem pullOut_zero_iff {n m d b : ℕ}
           List.getD_eq_getElem _ _ (by simp [edgeBase, numV] at h2 hb ⊢; omega),
           List.getElem_replicate]
         omega
-  | succ d =>
-    cases d with
-    | zero =>
-      simp only [depotsOf, List.getD_cons_succ, List.getD_cons_zero]
-      rw [List.getD_eq_getElem _ _ (by rw [List.length_replicate]; exact hb),
-        List.getElem_replicate]
-      omega
-    | succ i =>
-      have hi : i < n := by omega
-      have hrow : ((List.range n).map fun k =>
-          (1, row2 (numV n m) k k, row3 (numV n m) (n + m * (3 * n) + 3 * k))).getD i (0, [], []) =
-          (1, row2 (numV n m) i i, row3 (numV n m) (n + m * (3 * n) + 3 * i)) := by
-        rw [List.getD_eq_getElem _ _ (by simp [hi]), List.getElem_map, List.getElem_range]
-      simp only [depotsOf, List.getD_cons_succ, hrow]
-      rw [row2_getD hb]
-      split <;> omega
+  | 1 =>
+    simp only [depotsOf, List.getD_cons_succ, List.getD_cons_zero, List.getD_replicate _ hb]
+    omega
+  | i + 2 => rw [depotsOf_vertex hd, row2_zero_iff hb]; simp
 
 private theorem pullIn_zero_iff {n m d b : ℕ}
     (hd : d < (depotsOf n m).length) (hb : b < numV n m) :
     (((depotsOf n m).getD d (0, [], [])).2.2).getD b 0 = 0 ↔
       (d = 0 ∧ n ≤ b) ∨ (2 ≤ d ∧ ∃ c < 3, b = wire n (d - 2) c m) := by
-  have hlen : (depotsOf n m).length = n + 2 := by simp [depotsOf]
-  cases d with
-  | zero =>
+  match d with
+  | 0 =>
     simp only [depotsOf, List.getD_cons_zero]
     by_cases h1 : b < n
     · rw [List.getD_append _ _ _ _ (by simp [h1]), List.getD_eq_getElem _ _ (by simp [h1]),
@@ -477,31 +413,19 @@ private theorem pullIn_zero_iff {n m d b : ℕ}
     · rw [List.getD_append_right _ _ _ _ (by simp; omega),
         List.getD_eq_getElem _ _ (by simp [numV] at hb ⊢; omega), List.getElem_replicate]
       simp [show n ≤ b by omega]
-  | succ d =>
-    cases d with
-    | zero =>
-      simp only [depotsOf, List.getD_cons_succ, List.getD_cons_zero]
-      rw [List.getD_eq_getElem _ _ (by rw [List.length_replicate]; exact hb),
-        List.getElem_replicate]
-      omega
-    | succ i =>
-      have hi : i < n := by omega
-      have hrow : ((List.range n).map fun k =>
-          (1, row2 (numV n m) k k, row3 (numV n m) (n + m * (3 * n) + 3 * k))).getD i (0, [], []) =
-          (1, row2 (numV n m) i i, row3 (numV n m) (n + m * (3 * n) + 3 * i)) := by
-        rw [List.getD_eq_getElem _ _ (by simp [hi]), List.getElem_map, List.getElem_range]
-      simp only [depotsOf, List.getD_cons_succ, hrow]
-      rw [row3_getD hb]
-      split
-      · rename_i hr
-        simp only [true_iff]
-        right
-        refine ⟨by omega, b - (n + m * (3 * n) + 3 * i), by omega, by unfold wire; omega⟩
-      · rename_i hr
-        simp only [one_ne_zero, false_iff, not_or, not_and, not_exists]
-        refine ⟨by omega, fun _ c hc h => hr ?_⟩
-        unfold wire at h
-        omega
+  | 1 =>
+    simp only [depotsOf, List.getD_cons_succ, List.getD_cons_zero, List.getD_replicate _ hb]
+    omega
+  | i + 2 => rw [depotsOf_vertex hd, row3_zero_iff hb]; simp [wire]
+
+private theorem scheduleCost_zero_iff {n d : ℕ} {es : List (ℕ × ℕ)} {xs : List ℕ} :
+    scheduleCost (target n es) d xs = 0 ↔
+      (((depotsOf n es.length).getD d (0, [], [])).2.1).getD (xs.headD 0) 0 = 0 ∧
+      (((depotsOf n es.length).getD d (0, [], [])).2.2).getD (xs.getLastD 0) 0 = 0 ∧
+      ∀ p ∈ xs.zip xs.tail, ((costOf n es).getD p.1 []).getD p.2 0 = 0 := by
+  simp only [scheduleCost, target, depots, Nat.add_eq_zero_iff, List.sum_eq_zero_iff,
+    List.forall_mem_map, and_assoc]
+  exact and_congr_right fun _ => and_comm
 
 /-! ### Forward direction: 3-coloring to MDVSP schedule -/
 
@@ -557,6 +481,16 @@ private theorem feasible_of_colProper {n : ℕ} {es : List (ℕ × ℕ)} {col : 
   have hmem_duties : ∀ D ∈ duties,
       (D.1 < (depots (target n es)).length ∧ D.2 ≠ [] ∧ D.2.IsChain (FeasiblePair (target n es))) ∧
       scheduleCost (target n es) D.1 D.2 = 0 := by
+    have hd0 : 0 < (depotsOf n m).length := by simp [depotsOf]
+    have hwire_out {i c j : ℕ} (hi : i < n) (hclt : c < 3) (hj : j ≤ m) :
+        (((depotsOf n m).getD 0 (0, [], [])).2.1).getD (wire n i c j) 0 = 0 :=
+      (pullOut_zero_iff hd0 (wire_lt_numV hi hclt hj)).mpr
+        (Or.inl ⟨rfl, by unfold wire; omega, wire_lt_edgeBase hi hclt hj⟩)
+    have hsingle {i c j : ℕ} (hi : i < n) (hclt : c < 3) (hj : j ≤ m) :
+        scheduleCost (target n es) 0 [wire n i c j] = 0 := by
+      refine scheduleCost_zero_iff.mpr ⟨hwire_out hi hclt hj, ?_, by simp⟩
+      exact (pullIn_zero_iff hd0 (wire_lt_numV hi hclt hj)).mpr
+        (Or.inl ⟨rfl, by unfold wire; omega⟩)
     intro D hD
     simp only [duties, List.mem_append] at hD
     rcases hD with (hD | hD) | hD
@@ -608,31 +542,21 @@ private theorem feasible_of_colProper {n : ℕ} {es : List (ℕ × ℕ)} {col : 
           simpa [List.getElem_zip, List.getElem_tail] using this
         exact (hzip _ hmem).1
       refine ⟨⟨hd, List.cons_ne_nil _ _, hchain⟩, ?_⟩
-      unfold scheduleCost
-      have hhead : xs.headD 0 = i := rfl
+      change scheduleCost (target n es) (2 + i) xs = 0
       have hlast : xs.getLastD 0 = wire n i (col i).val m := by
         simp only [xs, List.getLastD_eq_getLast?, List.getLast?_cons]
         have hne : ((List.range (m + 1)).map fun j => wire n i (col i).val j) ≠ [] := by simp
         rw [List.getLast?_eq_some_getLast hne, List.getLast_map hne,
           List.getLast_range (by simp)]
         simp
-      have ho : (((depotsOf n m).getD (2 + i) (0, [], [])).2.1).getD i 0 = 0 :=
-        (pullOut_zero_iff hd (by unfold numV; omega)).mpr (Or.inr ⟨by omega, by omega⟩)
-      have he :
-          (((depotsOf n m).getD (2 + i) (0, [], [])).2.2).getD (wire n i (col i).val m) 0 = 0 :=
-        (pullIn_zero_iff hd (wire_lt_numV hi (col i).isLt le_rfl)).mpr
+      rw [scheduleCost_zero_iff, hlast]
+      refine ⟨?_, ?_, fun p hp => (hzip p hp).2⟩
+      · exact (pullOut_zero_iff hd (b := i) (by unfold numV; omega)).mpr
+          (Or.inr ⟨by omega, by omega⟩)
+      · exact (pullIn_zero_iff hd (wire_lt_numV hi (col i).isLt le_rfl)).mpr
           (Or.inr ⟨by omega, (col i).val, (col i).isLt, by simp⟩)
-      have hsum : ((xs.zip xs.tail).map fun p => ((costOf n es).getD p.1 []).getD p.2 0).sum = 0 :=
-        List.sum_eq_zero_iff.mpr fun z hz => by
-          obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hz
-          exact (hzip p hp).2
-      change (((depotsOf n m).getD (2 + i) (0, [], [])).2.1).getD (xs.headD 0) 0 +
-          ((xs.zip xs.tail).map fun p => ((costOf n es).getD p.1 []).getD p.2 0).sum +
-          (((depotsOf n m).getD (2 + i) (0, [], [])).2.2).getD (xs.getLastD 0) 0 = 0
-      rw [hhead, hlast, ho, he, hsum]
     · simp only [redWireDuties, List.mem_flatMap, List.mem_range] at hD
       obtain ⟨j, hj, i, hi, c, hclt, hD⟩ := hD
-      have hd0 : 0 < (depotsOf n m).length := by simp [depotsOf]
       split at hD
       · simp at hD
       · split at hD
@@ -649,46 +573,21 @@ private theorem feasible_of_colProper {n : ℕ} {es : List (ℕ × ℕ)} {col : 
           have hcost_e : ((costOf n es).getD (wire n i c j) []).getD (conf n m j c) 0 = 0 :=
             (cost_eq_zero_iff (wire_lt_numV hi hclt (by omega)) (conf_lt_numV hj hclt)).mpr
               (Or.inr ⟨j, hj, i, hi, c, hclt, rfl, Or.inr ⟨hmem_e, rfl⟩⟩)
-          have ho : (((depotsOf n m).getD 0 (0, [], [])).2.1).getD (wire n i c j) 0 = 0 :=
-            (pullOut_zero_iff hd0 (wire_lt_numV hi hclt (by omega))).mpr
-              (Or.inl ⟨rfl, by unfold wire; omega, wire_lt_edgeBase hi hclt (by omega)⟩)
-          have he : (((depotsOf n m).getD 0 (0, [], [])).2.2).getD (conf n m j c) 0 = 0 :=
-            (pullIn_zero_iff hd0 (conf_lt_numV hj hclt)).mpr
+          refine ⟨⟨hd0, List.cons_ne_nil _ _, List.isChain_pair.mpr hfp⟩,
+            scheduleCost_zero_iff.mpr ⟨hwire_out hi hclt hj.le, ?_, ?_⟩⟩
+          · exact (pullIn_zero_iff hd0 (conf_lt_numV hj hclt)).mpr
               (Or.inl ⟨rfl, by unfold conf edgeBase; omega⟩)
-          refine ⟨⟨hd0, List.cons_ne_nil _ _, List.isChain_pair.mpr hfp⟩, ?_⟩
-          change (((depotsOf n m).getD 0 (0, [], [])).2.1).getD (wire n i c j) 0 +
-              (((costOf n es).getD (wire n i c j) []).getD (conf n m j c) 0 + 0) +
-              (((depotsOf n m).getD 0 (0, [], [])).2.2).getD (conf n m j c) 0 = 0
-          rw [ho, hcost_e, he]
-        · simp only [List.mem_singleton] at hD
-          subst hD
-          have ho : (((depotsOf n m).getD 0 (0, [], [])).2.1).getD (wire n i c j) 0 = 0 :=
-            (pullOut_zero_iff hd0 (wire_lt_numV hi hclt (by omega))).mpr
-              (Or.inl ⟨rfl, by unfold wire; omega, wire_lt_edgeBase hi hclt (by omega)⟩)
-          have he : (((depotsOf n m).getD 0 (0, [], [])).2.2).getD (wire n i c j) 0 = 0 :=
-            (pullIn_zero_iff hd0 (wire_lt_numV hi hclt (by omega))).mpr
-              (Or.inl ⟨rfl, by unfold wire; omega⟩)
-          refine ⟨⟨hd0, List.cons_ne_nil _ _, List.isChain_singleton _⟩, ?_⟩
-          change (((depotsOf n m).getD 0 (0, [], [])).2.1).getD (wire n i c j) 0 + 0 +
-              (((depotsOf n m).getD 0 (0, [], [])).2.2).getD (wire n i c j) 0 = 0
-          rw [ho, he]
+          · intro p hp
+            obtain rfl := List.mem_singleton.mp hp
+            exact hcost_e
+        · obtain rfl := List.mem_singleton.mp hD
+          exact ⟨⟨hd0, List.cons_ne_nil _ _, List.isChain_singleton _⟩, hsingle hi hclt hj.le⟩
     · simp only [redLastDuties, List.mem_flatMap, List.mem_range] at hD
       obtain ⟨i, hi, c, hclt, hD⟩ := hD
-      have hd0 : 0 < (depotsOf n m).length := by simp [depotsOf]
       split at hD
       · simp at hD
-      · simp only [List.mem_singleton] at hD
-        subst hD
-        have ho : (((depotsOf n m).getD 0 (0, [], [])).2.1).getD (wire n i c m) 0 = 0 :=
-          (pullOut_zero_iff hd0 (wire_lt_numV hi hclt le_rfl)).mpr
-            (Or.inl ⟨rfl, by unfold wire; omega, wire_lt_edgeBase hi hclt le_rfl⟩)
-        have he : (((depotsOf n m).getD 0 (0, [], [])).2.2).getD (wire n i c m) 0 = 0 :=
-          (pullIn_zero_iff hd0 (wire_lt_numV hi hclt le_rfl)).mpr
-            (Or.inl ⟨rfl, by unfold wire; omega⟩)
-        refine ⟨⟨hd0, List.cons_ne_nil _ _, List.isChain_singleton _⟩, ?_⟩
-        change (((depotsOf n m).getD 0 (0, [], [])).2.1).getD (wire n i c m) 0 + 0 +
-            (((depotsOf n m).getD 0 (0, [], [])).2.2).getD (wire n i c m) 0 = 0
-        rw [ho, he]
+      · obtain rfl := List.mem_singleton.mp hD
+        exact ⟨⟨hd0, List.cons_ne_nil _ _, List.isChain_singleton _⟩, hsingle hi hclt le_rfl⟩
   have hperm : (duties.flatMap Prod.snd).Perm (List.range N) := by
     have hsub : ∀ a ∈ List.range N, a ∈ duties.flatMap Prod.snd := by
       intro a ha
@@ -699,28 +598,8 @@ private theorem feasible_of_colProper {n : ℕ} {es : List (ℕ × ℕ)} {col : 
         exact List.mem_append_left _ (List.mem_append_left _
           (List.mem_map.mpr ⟨a, List.mem_range.mpr h1, rfl⟩))
       · by_cases h2 : a < edgeBase n m
-        · have hn : 0 < n := by
-            by_contra h0
-            have : n = 0 := by omega
-            subst this
-            unfold edgeBase at h2
-            omega
-          let t := a - n
-          let j := t / (3 * n)
-          let rem := t % (3 * n)
-          let i := rem / 3
-          let c := rem % 3
-          have hj : j < m + 1 :=
-            Nat.div_lt_of_lt_mul (by unfold edgeBase at h2; rw [Nat.mul_comm]; omega)
-          have hrem : rem < 3 * n := Nat.mod_lt t (by omega)
-          have hi : i < n := Nat.div_lt_of_lt_mul (by omega)
-          have hclt : c < 3 := Nat.mod_lt rem (by omega)
-          have haeq : a = wire n i c j := by
-            unfold wire
-            have hdiv1 : 3 * n * j + rem = t := Nat.div_add_mod t (3 * n)
-            have hdiv2 : 3 * i + c = rem := Nat.div_add_mod rem 3
-            rw [Nat.mul_comm] at hdiv1
-            omega
+        · obtain ⟨j, hj, i, hi, c, hclt, haeq⟩ :=
+            exists_wire_of_lt (k := m + 1) (le_of_not_gt h1) h2
           rw [haeq]
           by_cases hcol : c = (col i).val
           · refine ⟨(2 + i, i :: (List.range (m + 1)).map fun j => wire n i (col i).val j), ?_, ?_⟩
@@ -822,23 +701,11 @@ private theorem feasible_of_colProper {n : ℕ} {es : List (ℕ × ℕ)} {col : 
         rw [hflat]
         have hone (w : ℕ) (hw : w < n) :
             ((List.range n).map fun i => if i = w then 1 else 0).sum = 1 := by
-          have hstep : ∀ k, ((List.range k).map fun i => if i = w then 1 else 0).sum =
-              if w < k then 1 else 0 := by
-            intro k
-            induction k with
-            | zero => simp
-            | succ k ih =>
-              rw [List.range_succ, List.map_append, List.map_singleton, List.sum_append,
-                List.sum_singleton, ih]
-              split <;> split <;> split <;> omega
-          rw [hstep n, ite_eq_left hw]
-        have hadd (f g : ℕ → ℕ) : ∀ l : List ℕ,
-            (l.map fun i => f i + g i).sum = (l.map f).sum + (l.map g).sum := by
-          intro l
-          induction l with
-          | nil => simp
-          | cons x l ih => simp [ih]; omega
-        rw [hadd, hadd, hadd, List.map_const', List.sum_replicate, List.length_range,
+          rw [List.sum_map_eq_nsmul_single w _ (fun i hi _ => ite_eq_right hi),
+            List.count_eq_one_of_mem List.nodup_range (List.mem_range.mpr hw)]
+          simp
+        rw [List.sum_map_add, List.sum_map_add, List.sum_map_add,
+          List.map_const', List.sum_replicate, List.length_range,
           hone _ (pickVertex_spec hb hc hj 0).2.1,
           hone _ (pickVertex_spec hb hc hj 1).2.1,
           hone _ (pickVertex_spec hb hc hj 2).2.1]
@@ -849,7 +716,27 @@ private theorem feasible_of_colProper {n : ℕ} {es : List (ℕ × ℕ)} {col : 
   refine ⟨duties, fun D hD => (hmem_duties D hD).1,
     by rw [numTrips, target, length_tripsOf]; exact hperm, ?_, ?_⟩
   · intro d hd
-    have hlen_d : (depotsOf n m).length = n + 2 := by simp [depotsOf]
+    have hblue_count (d : ℕ) (hd : d ≠ 0) :
+        (duties.filter fun D => D.1 = d).length =
+          ((List.range n).filter fun i => 2 + i = d).length := by
+      have hred : (redWireDuties n es col ++ redLastDuties n m col).filter
+          (fun D => D.1 = d) = [] := by
+        rw [List.filter_eq_nil_iff]
+        intro D hD
+        suffices D.1 = 0 by simp [this, Ne.symm hd]
+        simp only [List.mem_append, redWireDuties, redLastDuties, List.mem_flatMap] at hD
+        rcases hD with ⟨_, _, _, _, _, _, hw⟩ | ⟨_, _, _, _, hl⟩
+        · split at hw
+          · simp at hw
+          · split at hw <;> obtain rfl := List.mem_singleton.mp hw <;> rfl
+        · split at hl
+          · simp at hl
+          · obtain rfl := List.mem_singleton.mp hl
+            rfl
+      unfold duties
+      rw [List.append_assoc, List.filter_append, hred, List.append_nil, blueDuties,
+        List.filter_map, List.length_map]
+      rfl
     cases d with
     | zero =>
       change (duties.filter fun D => D.1 = 0).length ≤ N
@@ -866,81 +753,15 @@ private theorem feasible_of_colProper {n : ℕ} {es : List (ℕ × ℕ)} {col : 
       have htot : (duties.flatMap Prod.snd).length = N := by simpa using hperm.length_eq
       omega
     | succ d =>
+      rw [hblue_count _ (Nat.succ_ne_zero d)]
       cases d with
-      | zero =>
-        change (duties.filter fun D => D.1 = 1).length ≤ 0
-        have hnil : duties.filter (fun D => D.1 = 1) = [] := by
-          rw [List.filter_eq_nil_iff]
-          intro D hD
-          simp only [duties, List.mem_append] at hD
-          rcases hD with (hD | hD) | hD
-          · obtain ⟨i, -, rfl⟩ := List.mem_map.mp hD
-            simp only [decide_eq_true_eq]
-            omega
-          · simp only [redWireDuties, List.mem_flatMap] at hD
-            obtain ⟨_, _, _, _, _, _, hD'⟩ := hD
-            split at hD'
-            · simp at hD'
-            · split at hD' <;> (simp only [List.mem_singleton] at hD'; subst hD'; simp)
-          · simp only [redLastDuties, List.mem_flatMap] at hD
-            obtain ⟨_, _, _, _, hD'⟩ := hD
-            split at hD'
-            · simp at hD'
-            · simp only [List.mem_singleton] at hD'; subst hD'; simp
-        rw [hnil]
-        simp
+      | zero => simp [show ∀ i : ℕ, 2 + i ≠ 1 by intro; omega]
       | succ i =>
-        have hi : i < n := by
-          change i + 1 + 1 < (depotsOf n m).length at hd
-          omega
-        rw [show i + 1 + 1 = 2 + i by omega]
-        change (duties.filter fun D => D.1 = 2 + i).length ≤
-          (((depotsOf n m).getD (2 + i) (0, [], [])).1)
-        have hcap : ((depotsOf n m).getD (2 + i) (0, [], [])).1 = 1 := by
-          have hrow : ((List.range n).map fun k => (1, row2 (numV n m) k k,
-              row3 (numV n m) (n + m * (3 * n) + 3 * k))).getD i (0, [], []) =
-              (1, row2 (numV n m) i i, row3 (numV n m) (n + m * (3 * n) + 3 * i)) := by
-            rw [List.getD_eq_getElem _ _ (by simp [hi]), List.getElem_map, List.getElem_range]
-          simp only [depotsOf, show 2 + i = i + 1 + 1 by omega, List.getD_cons_succ, hrow]
-        rw [hcap]
-        have hred1 : (redWireDuties n es col).filter (fun D => D.1 = 2 + i) = [] := by
-          rw [List.filter_eq_nil_iff]
-          intro D hD
-          simp only [redWireDuties, List.mem_flatMap] at hD
-          obtain ⟨_, _, _, _, _, _, hD'⟩ := hD
-          split at hD'
-          · simp at hD'
-          · split at hD' <;>
-              (simp only [List.mem_singleton] at hD'; subst hD';
-               simp only [decide_eq_true_eq]; omega)
-        have hred2 : (redLastDuties n m col).filter (fun D => D.1 = 2 + i) = [] := by
-          rw [List.filter_eq_nil_iff]
-          intro D hD
-          simp only [redLastDuties, List.mem_flatMap] at hD
-          obtain ⟨_, _, _, _, hD'⟩ := hD
-          split at hD'
-          · simp at hD'
-          · simp only [List.mem_singleton] at hD'; subst hD'; simp only [decide_eq_true_eq]; omega
-        simp only [duties, List.filter_append, hred1, hred2, List.append_nil]
-        unfold blueDuties
-        rw [List.filter_map]
-        have hfi : (List.range n).filter (fun k => decide (2 + k = 2 + i)) = [i] := by
-          have hstep : ∀ m', (List.range m').filter (fun k => decide (2 + k = 2 + i)) =
-              if i < m' then [i] else [] := by
-            intro m'
-            induction m' with
-            | zero => simp
-            | succ m' ih =>
-              rw [List.range_succ, List.filter_append, List.filter_singleton, ih]
-              by_cases hlt : i < m'
-              · simp [hlt, show m' ≠ i by omega, show i < m' + 1 by omega]
-              · by_cases heq : m' = i
-                · subst heq
-                  simp
-                · simp [hlt, heq, show ¬ (i < m' + 1) by omega]
-          rw [hstep n, ite_eq_left hi]
-        rw [List.length_map]
-        exact (by simpa [Function.comp_def] using congrArg List.length hfi : _ = 1).le
+        change i + 2 < (depotsOf n m).length at hd
+        change _ ≤ ((depotsOf n m).getD (i + 2) (0, [], [])).1
+        rw [depotsOf_vertex hd]
+        simpa [Nat.add_comm 2, List.count_eq_length_filter, beq_eq_decide] using
+          List.nodup_iff_count_le_one.mp (List.nodup_range (n := n)) i
   · change (duties.map fun D => scheduleCost (target n es) D.1 D.2).sum ≤ 0
     have h0 : (duties.map fun D => scheduleCost (target n es) D.1 D.2).sum = 0 :=
       List.sum_eq_zero_iff.mpr fun z hz => by
@@ -950,44 +771,33 @@ private theorem feasible_of_colProper {n : ℕ} {es : List (ℕ × ℕ)} {col : 
 
 /-! ### Backward direction: MDVSP schedule to 3-coloring -/
 
-private theorem head_or_pred {xs : List ℕ} {a : ℕ} (ha : a ∈ xs) :
-    a = xs.headD 0 ∨ ∃ u, (u, a) ∈ xs.zip xs.tail := by
+private theorem trip_neighbors_of_mem {xs : List ℕ} {a : ℕ} (ha : a ∈ xs) :
+    (a = xs.headD 0 ∨ ∃ u, (u, a) ∈ xs.zip xs.tail) ∧
+    (a = xs.getLastD 0 ∨ ∃ v, (a, v) ∈ xs.zip xs.tail) := by
   induction xs with
   | nil => cases ha
   | cons x l ih =>
     cases l with
     | nil =>
-      simp only [List.mem_singleton] at ha
-      exact Or.inl ha
+      obtain rfl := List.mem_singleton.mp ha
+      exact ⟨Or.inl rfl, Or.inl rfl⟩
     | cons y l' =>
       rcases List.mem_cons.mp ha with rfl | ha
-      · exact Or.inl rfl
-      · rcases ih ha with rfl | ⟨u, hu⟩
-        · exact Or.inr ⟨x, by simp⟩
-        · exact Or.inr ⟨u, List.mem_cons_of_mem _ hu⟩
-
-private theorem last_or_succ {xs : List ℕ} {a : ℕ} (ha : a ∈ xs) :
-    a = xs.getLastD 0 ∨ ∃ v, (a, v) ∈ xs.zip xs.tail := by
-  induction xs with
-  | nil => cases ha
-  | cons x l ih =>
-    cases l with
-    | nil =>
-      simp only [List.mem_singleton] at ha
-      exact Or.inl ha
-    | cons y l' =>
-      rcases List.mem_cons.mp ha with rfl | ha
-      · exact Or.inr ⟨y, by simp⟩
-      · rcases ih ha with hlast | ⟨v, hv⟩
-        · exact Or.inl (by simpa [List.getLastD_cons] using hlast)
-        · exact Or.inr ⟨v, List.mem_cons_of_mem _ hv⟩
+      · exact ⟨Or.inl rfl, Or.inr ⟨y, by simp⟩⟩
+      · obtain ⟨hprev, hnext⟩ := ih ha
+        constructor
+        · rcases hprev with rfl | ⟨u, hu⟩
+          · exact Or.inr ⟨x, by simp⟩
+          · exact Or.inr ⟨u, List.mem_cons_of_mem _ hu⟩
+        · rcases hnext with hlast | ⟨v, hv⟩
+          · exact Or.inl (by simpa [List.getLastD_cons] using hlast)
+          · exact Or.inr ⟨v, List.mem_cons_of_mem _ hv⟩
 
 -- In any zero-cost schedule, depot 2 + i must start at sel(i), pick one color c_i in {0, 1, 2},
 -- and cover the entire wire wire(i, c_i, 0), ..., wire(i, c_i, m). Every conflict trip
 -- conf(j, c) must be entered from one of its two endpoint wires by a depot-0 vehicle, forcing
 -- at least one endpoint of e_j to avoid color c; thus i |-> c_i is a proper 3-coloring.
 private theorem colProper_of_feasible {n : ℕ} {es : List (ℕ × ℕ)}
-    (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2)
     (h : MultipleDepotVehicleSchedulingFeasible (target n es)) :
     ∃ col, ColProper col es := by
   classical
@@ -997,28 +807,33 @@ private theorem colProper_of_feasible {n : ℕ} {es : List (ℕ × ℕ)}
   have hnodup : (duties.flatMap Prod.snd).Nodup := hperm.nodup_iff.mpr List.nodup_range
   have hlt_of_mem : ∀ D ∈ duties, ∀ a ∈ D.2, a < N := fun D hD a ha =>
     List.mem_range.mp (hperm.subset (List.mem_flatMap.mpr ⟨D, hD, ha⟩))
-  have hzero : ∀ D ∈ duties,
-      (((depotsOf n es.length).getD D.1 (0, [], [])).2.1).getD (D.2.headD 0) 0 = 0 ∧
-      (((depotsOf n es.length).getD D.1 (0, [], [])).2.2).getD (D.2.getLastD 0) 0 = 0 ∧
-      ∀ p ∈ D.2.zip D.2.tail, ((costOf n es).getD p.1 []).getD p.2 0 = 0 := by
-    intro D hD
-    have hD0 : scheduleCost (target n es) D.1 D.2 = 0 := by
-      have hs : (duties.map fun D => scheduleCost (target n es) D.1 D.2).sum = 0 :=
-        Nat.eq_zero_of_le_zero hcost
-      exact List.sum_eq_zero_iff.mp hs _ (List.mem_map.mpr ⟨D, hD, rfl⟩)
-    change (((depotsOf n es.length).getD D.1 (0, [], [])).2.1).getD (D.2.headD 0) 0 +
-      ((D.2.zip D.2.tail).map fun p => ((costOf n es).getD p.1 []).getD p.2 0).sum +
-      (((depotsOf n es.length).getD D.1 (0, [], [])).2.2).getD (D.2.getLastD 0) 0 = 0 at hD0
-    have h1 : (((depotsOf n es.length).getD D.1 (0, [], [])).2.1).getD (D.2.headD 0) 0 = 0 := by
-      omega
-    have h2 : (((depotsOf n es.length).getD D.1 (0, [], [])).2.2).getD (D.2.getLastD 0) 0 = 0 := by
-      omega
-    have h3 : ((D.2.zip D.2.tail).map fun p => ((costOf n es).getD p.1 []).getD p.2 0).sum = 0 := by
-      omega
-    exact ⟨h1, h2, fun p hp => List.sum_eq_zero_iff.mp h3 _ (List.mem_map.mpr ⟨p, hp, rfl⟩)⟩
+  have hs : (duties.map fun D => scheduleCost (target n es) D.1 D.2).sum = 0 :=
+    Nat.eq_zero_of_le_zero hcost
+  have hzero (D : ℕ × List ℕ) (hD : D ∈ duties) :=
+    scheduleCost_zero_iff.mp (List.forall_mem_map.mp (List.sum_eq_zero_iff.mp hs) D hD)
   have hzip_mem : ∀ {xs : List ℕ} {a b : ℕ}, (a, b) ∈ xs.zip xs.tail → a ∈ xs ∧ b ∈ xs := by
     intro xs a b hp
     exact ⟨(List.of_mem_zip hp).1, List.mem_of_mem_tail (List.of_mem_zip hp).2⟩
+  have hconf_depot : ∀ D ∈ duties, ∀ j c, conf n es.length j c ∈ D.2 → D.1 = 0 := by
+    intro D hD j c hcD
+    have hd : D.1 < (depotsOf n es.length).length := (hvalid D hD).1
+    have hcN := hlt_of_mem D hD _ hcD
+    obtain ⟨-, he, hzc⟩ := hzero D hD
+    rcases (trip_neighbors_of_mem hcD).2 with hlast | ⟨w, hwp⟩
+    · rw [← hlast] at he
+      rcases (pullIn_zero_iff hd hcN).mp he with ⟨h0, -⟩ | ⟨hge, c', hc', hw⟩
+      · exact h0
+      · simp [depotsOf] at hd
+        have := wire_lt_edgeBase (show D.1 - 2 < n by omega) hc' (le_refl es.length)
+        unfold conf at hw
+        omega
+    · have hwN := hlt_of_mem D hD w (hzip_mem hwp).2
+      rcases (cost_eq_zero_iff hcN hwN).mp (hzc _ hwp) with ⟨hlt, -⟩ |
+          ⟨j', hj', i', hi', c', hc', hw, -⟩
+      · unfold conf edgeBase at hlt; omega
+      · have := wire_lt_edgeBase hi' hc' hj'.le
+        unfold conf at hw
+        omega
   -- Every vertex `i < n` has a unique color `c < 3` whose entire wire is covered by depot `2 + i`.
   have hwire_cover : ∀ i < n, ∃ c : Fin 3, ∃ D ∈ duties, D.1 = 2 + i ∧
       ∀ j ≤ es.length, wire n i c.val j ∈ D.2 := by
@@ -1028,7 +843,7 @@ private theorem colProper_of_feasible {n : ℕ} {es : List (ℕ × ℕ)}
     have hd : D.1 < (depotsOf n es.length).length := (hvalid D hD).1
     obtain ⟨ho, he, hzc⟩ := hzero D hD
     have hhead : i = D.2.headD 0 := by
-      rcases head_or_pred hiD with hhead | ⟨u, hu⟩
+      rcases (trip_neighbors_of_mem hiD).1 with hhead | ⟨u, hu⟩
       · exact hhead
       · have huN := hlt_of_mem D hD u (hzip_mem hu).1
         have hce := (cost_eq_zero_iff huN hiN).mp (hzc _ hu)
@@ -1041,14 +856,15 @@ private theorem colProper_of_feasible {n : ℕ} {es : List (ℕ × ℕ)}
       rcases (pullOut_zero_iff hd hiN).mp ho with ⟨-, hge, -⟩ | ⟨hge, heq⟩
       · omega
       · omega
-    have hsucc : ∃ b, (i, b) ∈ D.2.zip D.2.tail := by
-      rcases last_or_succ hiD with hlast | hs
+    have hsucc_before_last {a : ℕ} (ha : a ∈ D.2) (hlt : a < n + es.length * (3 * n)) :
+        ∃ b, (a, b) ∈ D.2.zip D.2.tail := by
+      rcases (trip_neighbors_of_mem ha).2 with hlast | hsucc
       · rw [← hlast] at he
-        rcases (pullIn_zero_iff hd hiN).mp he with ⟨h0, -⟩ | ⟨_, c, _, hw⟩
+        rcases (pullIn_zero_iff hd (hlt_of_mem D hD a ha)).mp he with ⟨h0, -⟩ | ⟨_, c, _, hw⟩
         · omega
         · unfold wire at hw; omega
-      · exact hs
-    obtain ⟨b, hbp⟩ := hsucc
+      · exact hsucc
+    obtain ⟨b, hbp⟩ := hsucc_before_last hiD (by omega)
     have hbN := hlt_of_mem D hD b (hzip_mem hbp).2
     have hcb : ∃ c < 3, b = wire n i c 0 := by
       rcases (cost_eq_zero_iff hiN hbN).mp (hzc _ hbp) with ⟨_, c, hclt, rfl⟩ |
@@ -1062,41 +878,16 @@ private theorem colProper_of_feasible {n : ℕ} {es : List (ℕ × ℕ)}
     | succ j ih =>
       have hmem_j : wire n i c j ∈ D.2 := ih (by omega)
       have hlt_j : wire n i c j < N := wire_lt_numV hi hclt (by omega)
-      have hsucc_j : ∃ v, (wire n i c j, v) ∈ D.2.zip D.2.tail := by
-        rcases last_or_succ hmem_j with hlast | hs
-        · rw [← hlast] at he
-          rcases (pullIn_zero_iff hd hlt_j).mp he with ⟨h0, -⟩ | ⟨_, c', hc', hw⟩
-          · omega
-          · have hltm := wire_lt_last hi hclt (show j < es.length by omega)
-            unfold wire at hltm hw
-            omega
-        · exact hs
-      obtain ⟨v, hvp⟩ := hsucc_j
+      obtain ⟨v, hvp⟩ := hsucc_before_last hmem_j (wire_lt_last hi hclt hj)
       have hvN := hlt_of_mem D hD v (hzip_mem hvp).2
       rcases (cost_eq_zero_iff hlt_j hvN).mp (hzc _ hvp) with ⟨hlt, -⟩ |
-          ⟨j', hj', i', hi', c', hc', hw, (hv_eq | ⟨-, hv_eq⟩)⟩
+          ⟨j', -, i', hi', c', hc', hw, hnext⟩
       · unfold wire at hlt; omega
       · obtain ⟨rfl, rfl, rfl⟩ := wire_inj hi hclt hi' hc' hw
-        rw [← hv_eq]
-        exact (hzip_mem hvp).2
-      · obtain ⟨rfl, rfl, rfl⟩ := wire_inj hi hclt hi' hc' hw
-        have hcmem : conf n es.length j c ∈ D.2 := hv_eq ▸ (hzip_mem hvp).2
-        have hcN : conf n es.length j c < N := conf_lt_numV hj' hclt
-        rcases last_or_succ hcmem with hlast | ⟨w, hwp⟩
-        · rw [← hlast] at he
-          rcases (pullIn_zero_iff hd hcN).mp he with ⟨h0, -⟩ | ⟨-, c'', hc'', hwe⟩
-          · omega
-          · have hlt1 : wire n (D.1 - 2) c'' es.length < edgeBase n es.length :=
-              wire_lt_edgeBase (by omega) hc'' le_rfl
-            unfold conf at hwe
-            omega
-        · have hwN := hlt_of_mem D hD w (hzip_mem hwp).2
-          rcases (cost_eq_zero_iff hcN hwN).mp (hzc _ hwp) with ⟨hlt, -⟩ |
-              ⟨j'', hj'', i'', hi'', c'', hc'', hwe, -⟩
-          · unfold conf edgeBase at hlt; omega
-          · have := wire_lt_edgeBase hi'' hc'' (by omega : j'' ≤ es.length)
-            unfold conf at hwe
-            omega
+        rcases hnext with rfl | ⟨-, rfl⟩
+        · exact (hzip_mem hvp).2
+        · have := hconf_depot D hD j c (hzip_mem hvp).2
+          omega
   let col : ℕ → Fin 3 := fun i => if hi : i < n then (hwire_cover i hi).choose else 0
   have hcol_cover : ∀ i (hi : i < n), ∃ D ∈ duties, D.1 = 2 + i ∧
       ∀ j ≤ es.length, wire n i (col i).val j ∈ D.2 := by
@@ -1107,40 +898,20 @@ private theorem colProper_of_feasible {n : ℕ} {es : List (ℕ × ℕ)}
   obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp he
   intro heq
   let u := es[j].1
-  let v := es[j].2
-  have huv : u < n ∧ v < n ∧ u ≠ v := hb es[j] (List.getElem_mem hj)
   let c := (col u).val
   have hclt : c < 3 := (col u).isLt
   have hcN : conf n es.length j c < N := conf_lt_numV hj hclt
   obtain ⟨D', hD', hcD'⟩ := List.mem_flatMap.mp (hperm.symm.subset (List.mem_range.mpr hcN))
   have hd' : D'.1 < (depotsOf n es.length).length := (hvalid D' hD').1
-  have hd'lt : D'.1 < n + 2 := by
-    have hlen : (depotsOf n es.length).length = n + 2 := by simp [depotsOf]
-    omega
-  obtain ⟨ho', he', hzc'⟩ := hzero D' hD'
+  have hd'0 := hconf_depot D' hD' j c hcD'
+  obtain ⟨ho', -, hzc'⟩ := hzero D' hD'
   have hpred : ∃ a, (a, conf n es.length j c) ∈ D'.2.zip D'.2.tail := by
-    rcases head_or_pred hcD' with hhead | hp
+    rcases (trip_neighbors_of_mem hcD').1 with hhead | hp
     · rw [← hhead] at ho'
-      rcases (pullOut_zero_iff hd' hcN).mp ho' with ⟨-, -, hlt⟩ | ⟨-, heq'⟩
+      rcases (pullOut_zero_iff hd' hcN).mp ho' with ⟨-, -, hlt⟩ | ⟨hge, -⟩
       · unfold conf at hlt; omega
-      · unfold conf edgeBase at heq'; omega
+      · omega
     · exact hp
-  have hd'0 : D'.1 = 0 := by
-    rcases last_or_succ hcD' with hlast | ⟨w, hwp⟩
-    · rw [← hlast] at he'
-      rcases (pullIn_zero_iff hd' hcN).mp he' with ⟨h0, -⟩ | ⟨hge, c'', hc'', hwe⟩
-      · exact h0
-      · have hlt1 : wire n (D'.1 - 2) c'' es.length < edgeBase n es.length :=
-          wire_lt_edgeBase (by omega) hc'' le_rfl
-        unfold conf at hwe
-        omega
-    · have hwN := hlt_of_mem D' hD' w (hzip_mem hwp).2
-      rcases (cost_eq_zero_iff hcN hwN).mp (hzc' _ hwp) with ⟨hlt, -⟩ |
-          ⟨j'', hj'', i'', hi'', c'', hc'', hwe, -⟩
-      · unfold conf edgeBase at hlt; omega
-      · have := wire_lt_edgeBase hi'' hc'' (by omega : j'' ≤ es.length)
-        unfold conf at hwe
-        omega
   obtain ⟨a, hap⟩ := hpred
   have haN := hlt_of_mem D' hD' a (hzip_mem hap).1
   rcases (cost_eq_zero_iff haN hcN).mp (hzc' _ hap) with ⟨ha_lt, c'', hc'', hw⟩ |
@@ -1160,15 +931,13 @@ private theorem colProper_of_feasible {n : ℕ} {es : List (ℕ × ℕ)}
     have hsymm : Std.Symm (Function.onFun List.Disjoint (Prod.snd : ℕ × List ℕ → List ℕ)) :=
       ⟨fun _ _ h _ ha hb => h hb ha⟩
     have hdisj := (List.nodup_flatMap.mp hnodup).2
-    rcases hmem with rfl | rfl
-    · obtain ⟨Du, hDu, hDu1, hDuW⟩ := hcol_cover u huv.1
-      have hne : D' ≠ Du := fun hEq => by have := congrArg Prod.fst hEq; omega
-      exact (hdisj.forall hD' hDu hne (hzip_mem hap).1 (hDuW j (by omega))).elim
-    · obtain ⟨Dv, hDv, hDv1, hDvW⟩ := hcol_cover v huv.2.1
-      have hcv : (col v).val = c := by rw [← heq]
-      have hmemv : wire n v c j ∈ Dv.2 := hcv ▸ hDvW j (by omega)
-      have hne : D' ≠ Dv := fun hEq => by have := congrArg Prod.fst hEq; omega
-      exact (hdisj.forall hD' hDv hne (hzip_mem hap).1 hmemv).elim
+    have hci : (col i').val = c := by
+      rcases hmem with rfl | rfl
+      · rfl
+      · rw [← heq]
+    obtain ⟨D, hD, hd, hW⟩ := hcol_cover i' hi'
+    have hne : D' ≠ D := fun hEq => by have := congrArg Prod.fst hEq; omega
+    exact hdisj.forall hD' hD hne (hzip_mem hap).1 (hci ▸ hW j hj.le)
 
 private theorem target_iff {n : ℕ} {es : List (ℕ × ℕ)}
     (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) :
@@ -1177,7 +946,7 @@ private theorem target_iff {n : ℕ} {es : List (ℕ × ℕ)}
   rw [colorable_iff_exists_colProper hb]
   simp only [multipleDepotVehicleSchedulingDec, bitDecode_bitEncode, decide_eq_true_eq,
     wellFormed_target, true_and]
-  exact ⟨colProper_of_feasible hb, fun ⟨col, hcol⟩ => feasible_of_colProper hb hcol⟩
+  exact ⟨colProper_of_feasible, fun ⟨col, hcol⟩ => feasible_of_colProper hb hcol⟩
 
 /-! ### Polynomial-time bitstring encoder for `encodeE n es` -/
 
@@ -1228,30 +997,6 @@ private def eUnaryStep : Fin 3 → Bool → Fin 3 × Bits
 
 private def eUnary : Bits → Bits := scan eUnaryStep (fun _ => []) 0
 
-private theorem eUnary_encodeE (n : ℕ) (es : List (ℕ × ℕ)) :
-    eUnary (encodeE n es) = unary es.length := by
-  have hq : ∀ q : Fin 3, eUnaryStep q true = (q, []) := fun q => by fin_cases q <;> rfl
-  have hskip : ∀ k (q : Fin 3) r,
-      scan eUnaryStep (fun _ => []) q (List.replicate k true ++ r) =
-      scan eUnaryStep (fun _ => []) q r := by
-    intro k q r
-    induction k with
-    | zero => rfl
-    | succ k ih => rw [List.replicate_succ, List.cons_append, scan, hq, List.nil_append, ih]
-  rw [encodeE_eq, eUnary, hskip n 0]
-  simp only [scan, eUnaryStep, List.nil_append]
-  induction es with
-  | nil => rfl
-  | cons e es ih =>
-    have he : edgeBits (e :: es) = List.replicate e.1 true ++ false ::
-        (List.replicate e.2 true ++ false :: edgeBits es) := by
-      simp [edgeBits, List.append_assoc]
-    rw [he, hskip e.1 1]
-    simp only [scan, eUnaryStep, List.nil_append]
-    rw [hskip e.2 2]
-    simp only [scan, eUnaryStep, List.singleton_append, ih, unary, List.length_cons,
-      List.replicate_succ]
-
 private def eFramesStep : Bool → Bool → Bool × Bits
   | false, true => (false, [])
   | false, false => (true, [])
@@ -1263,14 +1008,23 @@ private def eFrames : Bits → Bits := scan eFramesStep (fun _ => []) false
 private def edgeUnaryList (es : List (ℕ × ℕ)) : List Bits :=
   es.flatMap fun e => [unary e.1, unary e.2]
 
-private theorem eFrames_encodeE (n : ℕ) (es : List (ℕ × ℕ)) :
-    eFrames (encodeE n es) = ((edgeUnaryList es).map delimit).flatten := by
-  have hskip : ∀ k r, scan eFramesStep (fun _ => []) false (List.replicate k true ++ r) =
-      scan eFramesStep (fun _ => []) false r := by
-    intro k r
+private theorem edgeScans_encodeE (n : ℕ) (es : List (ℕ × ℕ)) :
+    eUnary (encodeE n es) = unary es.length ∧
+      eFrames (encodeE n es) = ((edgeUnaryList es).map delimit).flatten := by
+  rw [encodeE_eq, eUnary, eFrames]
+  induction n
+  case succ n ih =>
+    simpa only [List.replicate_succ, List.cons_append, scan, eUnaryStep, eFramesStep,
+      List.nil_append] using ih
+  simp only [List.replicate_zero, List.nil_append, scan, eUnaryStep, eFramesStep]
+  have hq : ∀ q : Fin 3, eUnaryStep q true = (q, []) := fun q => by fin_cases q <;> rfl
+  have hskip : ∀ k (q : Fin 3) r,
+      scan eUnaryStep (fun _ => []) q (List.replicate k true ++ r) =
+      scan eUnaryStep (fun _ => []) q r := by
+    intro k q r
     induction k with
     | zero => rfl
-    | succ k ih => simp [List.replicate_succ, scan, eFramesStep, ih]
+    | succ k ih => rw [List.replicate_succ, List.cons_append, scan, hq, List.nil_append, ih]
   have hnum : ∀ k r, scan eFramesStep (fun _ => []) true (List.replicate k true ++ false :: r) =
       delimit (unary k) ++ scan eFramesStep (fun _ => []) true r := by
     intro k r
@@ -1278,22 +1032,27 @@ private theorem eFrames_encodeE (n : ℕ) (es : List (ℕ × ℕ)) :
     | zero => simp [scan, eFramesStep, unary, delimit]
     | succ k ih =>
       simp [List.replicate_succ, scan, eFramesStep, ih, unary, delimit]
-  rw [encodeE_eq, eFrames, hskip n]
-  simp only [scan, eFramesStep, List.nil_append]
   induction es with
-  | nil => rfl
+  | nil => exact ⟨rfl, rfl⟩
   | cons e es ih =>
     have he : edgeBits (e :: es) = List.replicate e.1 true ++ false ::
         (List.replicate e.2 true ++ false :: edgeBits es) := by
       simp [edgeBits, List.append_assoc]
-    rw [he, hnum, hnum, ih]
-    simp [edgeUnaryList]
+    rw [he]
+    constructor
+    · rw [hskip e.1 1]
+      simp only [scan, eUnaryStep, List.nil_append]
+      rw [hskip e.2 2]
+      simp only [scan, eUnaryStep, List.singleton_append, ih.1, unary, List.length_cons,
+        List.replicate_succ]
+    · rw [hnum, hnum, ih.2]
+      simp [edgeUnaryList]
 
 private theorem frameAt_eFrames {n : ℕ} {es : List (ℕ × ℕ)} {j : ℕ} (hj : j < es.length) :
     frameAt (encodeNat (2 * j)) (eFrames (encodeE n es)) = unary (es.getD j (0, 0)).1 ∧
     frameAt (encodeNat (2 * j + 1)) (eFrames (encodeE n es)) = unary (es.getD j (0, 0)).2 := by
-  rw [eFrames_encodeE, frameAt, frameAt, undelimitBlocks_flatten_delimit, decode_encodeNat,
-    decode_encodeNat]
+  rw [(edgeScans_encodeE n es).2, frameAt, frameAt, undelimitBlocks_flatten_delimit,
+    decode_encodeNat, decode_encodeNat]
   induction es generalizing j with
   | nil => simp at hj
   | cons e es ih =>
@@ -1885,8 +1644,8 @@ private theorem reduceFromCol_encodeE (n : ℕ) (es : List (ℕ × ℕ)) :
   have htheta : repEntryBits (unary (numV n m)) (unary (numV n m)) = bitEncode (thetaOf n m) := by
     rw [thetaOf, ← repEntryBits_eq, ← unary_eq_bitEncode_zeros]
   dsimp only [reduceFromCol]
-  rw [vUnary_encodeE, eUnary_encodeE, unary_three, unary_three, heb, hN, tripsBits_eq, htheta,
-    costBits_eq, depotsBits_eq]
+  rw [vUnary_encodeE, (edgeScans_encodeE n es).1, unary_three, unary_three, heb, hN,
+    tripsBits_eq, htheta, costBits_eq, depotsBits_eq]
   rfl
 
 /-- **SAT reduces to MULTIPLE-DEPOT VEHICLE SCHEDULING.** The reduction is polynomial-time and

@@ -314,9 +314,6 @@ theorem mem_kernel {φ : Isogeny W₁ W₂} {P : W₁.toAffine.Point} :
     P ∈ φ.kernel ↔ φ.pointMap P = 0 :=
   Iff.rfl
 
-theorem zero_mem_kernel (φ : Isogeny W₁ W₂) : (0 : W₁.toAffine.Point) ∈ φ.kernel :=
-  φ.pointMap_zero
-
 /-- **Separable isogeny.** An isogeny $\varphi : W_1 \to W_2$ of elliptic curves over a field $F$
 is separable when $\varphi \ne 0$ and the function field $F(W_1)$ is a separable algebraic
 extension of the image $\varphi^* F(W_2)$ of the pullback $\varphi^* : F(W_2) \to F(W_1)$, which

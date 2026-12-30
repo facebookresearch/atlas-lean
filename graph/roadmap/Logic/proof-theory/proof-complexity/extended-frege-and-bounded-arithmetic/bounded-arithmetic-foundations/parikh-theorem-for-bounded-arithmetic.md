@@ -20,11 +20,17 @@ In particular, in $I\Delta_0$ every provably total $\Delta_0$-definable function
 
 ## Depends on
 
-- [Buss's bounded arithmetic theories S^i_2 and T^i_2](../bounded-arithmetic-correspondences/buss-theories-s2i-and-t2i.md)
+- [Buss's language of bounded arithmetic](../bounded-arithmetic-correspondences/buss-language.md)
+- [Buss's theory $S^i_2$](../bounded-arithmetic-correspondences/buss-s2i.md)
+- [Buss's theory $T^i_2$](../bounded-arithmetic-correspondences/buss-t2i.md)
+- [Buss's theory $S_2$](../bounded-arithmetic-correspondences/buss-s2.md)
 
 ## Proof depends on
 
-- [Buss's bounded arithmetic theories S^i_2 and T^i_2](../bounded-arithmetic-correspondences/buss-theories-s2i-and-t2i.md)
+- [Buss's language of bounded arithmetic](../bounded-arithmetic-correspondences/buss-language.md)
+- [Buss's theory $S^i_2$](../bounded-arithmetic-correspondences/buss-s2i.md)
+- [Buss's theory $T^i_2$](../bounded-arithmetic-correspondences/buss-t2i.md)
+- [Buss's theory $S_2$](../bounded-arithmetic-correspondences/buss-s2.md)
 
 ## Sources
 

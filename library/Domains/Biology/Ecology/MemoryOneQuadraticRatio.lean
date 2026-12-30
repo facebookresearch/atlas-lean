@@ -200,24 +200,25 @@ theorem isStationary_stationaryVector {p q : Fin 4 → ℝ} (hp : IsStrategy p)
     Classical.choose_spec (exists_stationary (markovMatrix_mem_rowStochastic_of_mem_Icc hp hq))
   exact ⟨h2, h0, h1⟩
 
-/- Glynatsi and Knight's Theorem 1 with the explicit coefficients of their Eqs. (5)–(8): for
-memory-one strategies `p, q ∈ [0, 1]⁴` with nonzero denominator, every stationary distribution
-`v` of `M(p, q)` has `v · (R, S, T, P)` equal to the ratio. -/
-theorem dotProduct_payoffX_eq_div {R S T P : ℝ} {p q v : Fin 4 → ℝ} (hp : IsStrategy p)
-    (hq : IsStrategy q) (hv : IsStationary (markovMatrix p q) v)
+/- Glynatsi and Knight's Theorem 1 with the explicit coefficients of their Eqs. (5)–(8): for any
+`p, q : Fin 4 → ℝ` with nonzero denominator (Glynatsi and Knight assume `p, q ∈ [0, 1]⁴`; the
+statement for arbitrary `p, q` is derived here), every stationary distribution `v` of `M(p, q)` has
+`v · (R, S, T, P)` equal to the ratio. -/
+theorem dotProduct_payoffX_eq_div {R S T P : ℝ} {p q v : Fin 4 → ℝ}
+    (hv : IsStationary (markovMatrix p q) v)
     (hD : payoffDenominator q p ≠ 0) :
     v ⬝ᵥ payoffX R S T P = payoffNumerator R S T P q p / payoffDenominator q p := by
   have hD' : pdDet p q 1 ≠ 0 := by
     rw [pdDet_one]
     exact neg_ne_zero.mpr hD
-  rw [dotProduct_eq_div_pdDet hp hq hv hD', pdDet_payoffX, pdDet_one, neg_div_neg_eq]
+  rw [dotProduct_eq_div_pdDet hv hD', pdDet_payoffX, pdDet_one, neg_div_neg_eq]
 
 /- For memory-one strategies `p, q ∈ [0, 1]⁴` with nonzero denominator, the long-run payoff
 is the ratio. -/
 theorem longRunPayoff_eq_div {R S T P : ℝ} {p q : Fin 4 → ℝ} (hp : IsStrategy p)
     (hq : IsStrategy q) (hD : payoffDenominator q p ≠ 0) :
     longRunPayoff R S T P p q = payoffNumerator R S T P q p / payoffDenominator q p :=
-  dotProduct_payoffX_eq_div hp hq (isStationary_stationaryVector hp hq) hD
+  dotProduct_payoffX_eq_div (isStationary_stationaryVector hp hq) hD
 
 /- A row-stochastic matrix with a nonzero fixed row vector of zero sum has two different
 stationary distributions: the normalized positive and negative parts of the vector. -/
@@ -280,8 +281,8 @@ theorem payoffDenominator_ne_zero_iff {p q : Fin 4 → ℝ} (hp : IsStrategy p)
       exact neg_ne_zero.mpr hD
     refine ⟨stationaryVector p q, isStationary_stationaryVector hp hq, fun w hw => ?_⟩
     funext i
-    have h1 := dotProduct_eq_div_pdDet hp hq hw hD' (Pi.single i 1)
-    have h2 := dotProduct_eq_div_pdDet hp hq (isStationary_stationaryVector hp hq) hD'
+    have h1 := dotProduct_eq_div_pdDet hw hD' (Pi.single i 1)
+    have h2 := dotProduct_eq_div_pdDet (isStationary_stationaryVector hp hq) hD'
       (Pi.single i 1)
     simp only [dotProduct_single, mul_one] at h1 h2
     rw [h1, h2]
@@ -495,7 +496,7 @@ theorem memoryOne_payoff_quadratic_ratio :
     · simp [denominatorA]
   simp only [hnum, hden]
   refine ⟨fun p q hp hq => ⟨payoffDenominator_ne_zero_iff hp hq,
-    fun hD => ⟨longRunPayoff_eq_div hp hq hD, fun v hv => dotProduct_payoffX_eq_div hp hq hv hD⟩⟩,
+    fun hD => ⟨longRunPayoff_eq_div hp hq hD, fun v hv => dotProduct_payoffX_eq_div hv hD⟩⟩,
     fun N qs p hp hqs hD => ?_, fun N qs pstar hqs hp hmax huniq =>
     mem_candidateSet_of_isLocalMaxOn hqs hp hmax huniq⟩
   congr 1

@@ -11,6 +11,7 @@ module
 public import MathlibExt.Combinatorics.SimpleGraph.GraphLimits.GraphonCounting
 public import MathlibExt.Probability.CorrelationInequalities.ContinuousFKG
 public import Mathlib.Data.Fin.Tuple.Take
+import MathlibExt.Combinatorics.SimpleGraph.GraphLimits.Graphon
 import MathlibExt.Combinatorics.SimpleGraph.GraphLimits.WeakRegularity
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Pi
@@ -1024,31 +1025,6 @@ private lemma tendsto_graphonHomDensity_stepK
   rw [abs_le]
   constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
 
-/-- Products over the edges of a graph on `Fin k` are products over the ordered pairs `i < j` of
-adjacent vertices. -/
-private lemma prod_edgeFinset_eq_prod_prod {k : ℕ} (F : SimpleGraph (Fin k)) [DecidableRel F.Adj]
-    (f : Sym2 (Fin k) → ℝ) :
-    ∏ e ∈ F.edgeFinset, f e =
-      ∏ i : Fin k, ∏ j : Fin k, if i < j ∧ F.Adj i j then f s(i, j) else 1 := by
-  rw [← Fintype.prod_prod_type' (fun i j => if i < j ∧ F.Adj i j then f s(i, j) else 1),
-    ← Finset.prod_filter]
-  symm
-  refine Finset.prod_nbij (fun p => s(p.1, p.2)) (fun p hp => ?_) (fun p hp q hq hpq => ?_)
-    (fun e he => ?_) (fun _ _ => rfl)
-  · have hp' := (Finset.mem_filter.mp hp).2
-    exact SimpleGraph.mem_edgeFinset.mpr (F.mem_edgeSet.mpr hp'.2)
-  · have hp' := (Finset.mem_filter.mp (Finset.mem_coe.mp hp)).2.1
-    have hq' := (Finset.mem_filter.mp (Finset.mem_coe.mp hq)).2.1
-    rcases Sym2.eq_iff.mp hpq with h | h
-    · exact Prod.ext h.1 h.2
-    · exact (lt_asymm hq' (by rw [← h.1, ← h.2]; exact hp')).elim
-  · induction e using Sym2.ind with
-    | _ i j =>
-      have hij := F.mem_edgeSet.mp (SimpleGraph.mem_edgeFinset.mp (Finset.mem_coe.mp he))
-      rcases lt_or_gt_of_ne hij.ne with h | h
-      · exact ⟨(i, j), by simp [h, hij], rfl⟩
-      · exact ⟨(j, i), by simp [h, hij.symm], Sym2.eq_swap⟩
-
 /-- **Densities of a step kernel.** The density of `F` in the level-`j` step kernel is the
 polynomial in the masses and averaged weights of the cells. -/
 private lemma graphonHomDensity_stepK
@@ -1064,7 +1040,7 @@ private lemma graphonHomDensity_stepK
       if i < i' ∧ F.Adj i i' then binaryStepKernel a e j (x i, x i') else 1) =
         fun x => homWeight F Dt (fun i => binaryCell a (x i) j) := by
     funext x
-    rw [homWeight, prod_edgeFinset_eq_prod_prod]
+    rw [homWeight, prod_edgeFinset_eq_prod_lt_adj]
     simp only [Sym2.map_mk, hDt, binaryStepKernel, binaryCellPair]
   rw [hfun, integral_comp_fintype hcv]
   refine Finset.sum_congr rfl fun σ _ => ?_

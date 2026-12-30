@@ -87,31 +87,32 @@ theorem mem_vanishingAt
 
 /-! ## Extension by zero -/
 
-/-- Let `A` be a possibly nonunital complex C*-algebra. The domain is the positive half-line inside
-the nonnegative reals, and the target consists of `A`-valued functions vanishing at infinity.
+/-- Let `A` be a topological space with a zero element; a possibly nonunital complex C*-algebra
+is the special case used below. The domain is the positive half-line inside the nonnegative
+reals, and the target consists of `A`-valued functions vanishing at infinity.
 
 The underlying extension-by-zero function from the positive half-line to the nonnegative reals. -/
 def positiveNNRealExtendZeroFun
-    {A : Type v} [NonUnitalCStarAlgebra A]
+    {A : Type v} [TopologicalSpace A] [Zero A]
     (f : C₀(Set.Ioi (0 : ℝ≥0), A)) : ℝ≥0 → A :=
   Subtype.val.extend f 0
 
 @[simp]
 theorem positiveNNRealExtendZeroFun_apply
-    {A : Type v} [NonUnitalCStarAlgebra A]
+    {A : Type v} [TopologicalSpace A] [Zero A]
     (f : C₀(Set.Ioi (0 : ℝ≥0), A)) (x : Set.Ioi (0 : ℝ≥0)) :
     positiveNNRealExtendZeroFun f x = f x :=
   Subtype.val_injective.extend_apply f 0 x
 
 theorem positiveNNRealExtendZeroFun_apply_of_pos
-    {A : Type v} [NonUnitalCStarAlgebra A]
+    {A : Type v} [TopologicalSpace A] [Zero A]
     (f : C₀(Set.Ioi (0 : ℝ≥0), A)) {x : ℝ≥0} (hx : 0 < x) :
     positiveNNRealExtendZeroFun f x = f ⟨x, hx⟩ := by
   simpa only using positiveNNRealExtendZeroFun_apply f ⟨x, hx⟩
 
 @[simp]
 theorem positiveNNRealExtendZeroFun_zero
-    {A : Type v} [NonUnitalCStarAlgebra A]
+    {A : Type v} [TopologicalSpace A] [Zero A]
     (f : C₀(Set.Ioi (0 : ℝ≥0), A)) :
     positiveNNRealExtendZeroFun f 0 = 0 := by
   apply Function.extend_apply'
@@ -142,13 +143,14 @@ theorem positiveNNRealCompactIccSpace :
     rw [himage]
     exact isCompact_Icc
 
-/-- Let `A` be a possibly nonunital complex C*-algebra. The domain is the positive half-line inside
-the nonnegative reals, and the target consists of `A`-valued functions vanishing at infinity.
+/-- Let `A` be a topological space with a zero element; a possibly nonunital complex C*-algebra
+is the special case used below. The domain is the positive half-line inside the nonnegative
+reals, and the target consists of `A`-valued functions vanishing at infinity.
 
 Extension by zero from the positive half-line is continuous at the endpoint as well as at every
 positive point. -/
 theorem positiveNNRealExtendZeroFun_continuous
-    {A : Type v} [NonUnitalCStarAlgebra A]
+    {A : Type v} [TopologicalSpace A] [Zero A]
     (f : C₀(Set.Ioi (0 : ℝ≥0), A)) :
     Continuous (positiveNNRealExtendZeroFun f) := by
   rw [continuous_iff_continuousAt]
@@ -177,12 +179,13 @@ theorem positiveNNRealExtendZeroFun_continuous
       (Filter.Eventually.of_forall fun y ↦
         (positiveNNRealExtendZeroFun_apply f y).symm)
 
-/-- Let `A` be a possibly nonunital complex C*-algebra. The domain is the positive half-line inside
-the nonnegative reals, and the target consists of `A`-valued functions vanishing at infinity.
+/-- Let `A` be a topological space with a zero element; a possibly nonunital complex C*-algebra
+is the special case used below. The domain is the positive half-line inside the nonnegative
+reals, and the target consists of `A`-valued functions vanishing at infinity.
 
 Extension by zero from the positive half-line vanishes at infinity. -/
 theorem positiveNNRealExtendZeroFun_zeroAtInfty
-    {A : Type v} [NonUnitalCStarAlgebra A]
+    {A : Type v} [TopologicalSpace A] [Zero A]
     (f : C₀(Set.Ioi (0 : ℝ≥0), A)) :
     Tendsto (positiveNNRealExtendZeroFun f) (cocompact ℝ≥0) (nhds 0) := by
   let _ : CompactIccSpace (Set.Ioi (0 : ℝ≥0)) :=
@@ -195,12 +198,13 @@ theorem positiveNNRealExtendZeroFun_zeroAtInfty
   exact htop.congr' (Filter.Eventually.of_forall fun x ↦
     (positiveNNRealExtendZeroFun_apply f x).symm)
 
-/-- Let `A` be a possibly nonunital complex C*-algebra. The domain is the positive half-line inside
-the nonnegative reals, and the target consists of `A`-valued functions vanishing at infinity.
+/-- Let `A` be a topological space with a zero element; a possibly nonunital complex C*-algebra
+is the special case used below. The domain is the positive half-line inside the nonnegative
+reals, and the target consists of `A`-valued functions vanishing at infinity.
 
 Extension by zero from the positive half-line as a `C₀` function. -/
 def positiveNNRealExtendZero
-    {A : Type v} [NonUnitalCStarAlgebra A]
+    {A : Type v} [TopologicalSpace A] [Zero A]
     (f : C₀(Set.Ioi (0 : ℝ≥0), A)) : C₀(ℝ≥0, A) where
   toFun := positiveNNRealExtendZeroFun f
   continuous_toFun := positiveNNRealExtendZeroFun_continuous f

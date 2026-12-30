@@ -14,25 +14,23 @@ $$
 
 When taken across all heights $0 \le k \le n$ simultaneously, conditions (1)–(2) are equivalent to the natural equivalence $L_n^f \xrightarrow{\sim} L_n$ of smashing localizations. At height $n = 0$, $T(0) = K(0) = H\mathbb{Q}$ so the statement holds tautologically; at height $n = 1$, it holds for every prime $p$ by the height-$1$ telescope theorem of Miller and Mahowald.
 
-## Expansion
-
-Break the supporting infrastructure into: (1) equivalence of $\langle T(n) \rangle = \langle K(n) \rangle$ with $L_{T(n)} \simeq L_{K(n)}$ and with $K(n)$-locality of a height-$n$ telescope $v^{-1} F$ (Ravenel 1992, Chapter 7; Hovey–Strickland 1999, Section 6); (2) equivalence of the all-heights-$\le n$ form with $L_n^f \simeq L_n$ via the chromatic fracture square and smashingness; and (3) verification of the $n = 0$ and $n = 1$ cases.
-
 ## Depends on
 
+- [Mapping telescope of a periodic self-map](telescopic-spectrum.md)
 - [Independence of the telescopic Bousfield class](telescopic-bousfield-class-independence.md)
 - [Finite chromatic localization](finite-chromatic-localization.md)
 - [Chromatic localization](../chromatic-localization.md)
-- [Height-one telescope theorem](height-one-telescope-theorem.md)
 
 ## Proof depends on
 
-- [Independence of the telescopic Bousfield class](telescopic-bousfield-class-independence.md)
-- [Finite chromatic localization](finite-chromatic-localization.md)
-- [Chromatic fracture square](../chromatic-fracture-square.md)
-- [Height-one telescope theorem](height-one-telescope-theorem.md)
+- [Localization of a finite spectrum at its chromatic type](localization-at-the-type-of-a-finite-spectrum.md), for the interpretation of $v^{-1}F$ as a localization of $F$.
+- [Testing the height-$n$ comparison on one telescope](single-telescope-comparison-criterion.md), for the equivalences at a fixed height.
+- [Sphere test for the finite chromatic localization comparison](finite-localization-sphere-test.md), for the simultaneous conditions through height $n$.
+- [Mapping telescope of a periodic self-map](telescopic-spectrum.md), part 2, and [Morava K-theory](../morava-k-theory.md), for $T(0)$ and $K(0)$ respectively.
+- [Height-one telescope theorem](height-one-telescope-theorem.md), for $n=1$ at every prime.
 
 ## Sources
 
-- D. C. Ravenel, [“Localization with respect to certain periodic homology theories”](https://doi.org/10.2307/2374308), *American Journal of Mathematics* **106** (1984), 351–414, Conjecture 10.5.
-- D. C. Ravenel, [*Nilpotence and Periodicity in Stable Homotopy Theory*](https://doi.org/10.1515/9781400882489), Annals of Mathematics Studies **128**, Princeton University Press, 1992, Chapter 1, Conjecture 1.5.7, and Chapter 7, Section 7.5.
+- D. C. Ravenel, “Localization with respect to certain periodic homology theories”, *American Journal of Mathematics* **106** (1984), 351–414, Conjecture 10.5 (not read; unverified).
+- D. C. Ravenel, [*Nilpotence and Periodicity in Stable Homotopy Theory*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Annals of Mathematics Studies **128**, Princeton University Press, 1992, October 2026 online version, Proposition 1.5.2(i), (7.2.8), (7.5.4), Conjecture 7.5.5 and the discussion of heights zero and one on p. 83.
+- F. Luke Wolcott, [*Variations of the telescope conjecture and Bousfield lattices for localized categories of spectra*](https://arxiv.org/abs/1307.3351v2), *Pacific Journal of Mathematics* **276** (2015), 483–509, arXiv:1307.3351v2, §1, Definition 3.1 and Theorem 3.2, for the formulations and their relationship.

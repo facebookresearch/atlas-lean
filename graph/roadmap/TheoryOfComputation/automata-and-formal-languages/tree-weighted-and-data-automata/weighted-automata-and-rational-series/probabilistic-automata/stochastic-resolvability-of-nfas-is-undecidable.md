@@ -15,7 +15,7 @@ The problem is decidable for finitely ambiguous automata, and the undecidability
 
 ## Proof depends on
 
-- [The emptiness problem for probabilistic automata is undecidable](../part-01/emptiness-problem-for-probabilistic-automata.md)
+- [The emptiness problem for probabilistic automata is undecidable](../part-01/undecidability-of-emptiness-for-probabilistic-automata.md)
 
 ## Expansion
 

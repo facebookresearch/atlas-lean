@@ -773,6 +773,39 @@ private theorem dist_circle_aux {k : Fin 2} {z : EuclideanSpace ℝ (Fin 2)} (hz
   rw [dist_eq_norm]
   exact hfin
 
+/-- At a largest-magnitude coordinate, the rational snap satisfies the real stereographic
+formulas, with the pole sign chosen so that the signed coordinate is nonnegative. -/
+private theorem stereoSnap_real {n : ℕ} (w : Fin (n + 1) → ℚ) (k : Fin (n + 1))
+    (hk : ∀ j, |w j| ≤ |w k|) :
+    ∃ (s D : ℝ) (T : Fin (n + 1) → ℝ) (R : ℝ),
+      s ^ 2 = 1 ∧ D = 1 + s * w k ∧ T k = 0 ∧
+      (∀ j, j ≠ k → T j = (w j : ℝ) / D) ∧ R = ∑ i, T i ^ 2 ∧
+      (∀ j, toEuclid (stereoSnap w k) j =
+        if j = k then s * (1 - R) / (1 + R) else 2 * T j / (1 + R)) ∧
+      (∀ j, |(w j : ℝ)| ≤ |(w k : ℝ)|) ∧ 0 ≤ s * w k := by
+  let sQ : ℚ := if 0 ≤ w k then 1 else -1
+  let DQ := 1 + sQ * w k
+  let TQ := fun j => if j = k then 0 else w j / DQ
+  let RQ := ∑ i, TQ i ^ 2
+  obtain ⟨hs2, hsgnQ⟩ : sQ ^ 2 = 1 ∧ sQ * w k = |w k| := by
+    by_cases h : 0 ≤ w k
+    · simp [sQ, h, abs_of_nonneg h]
+    · simp [sQ, h, abs_of_neg (lt_of_not_ge h)]
+  refine ⟨sQ, DQ, fun j => TQ j, RQ, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact_mod_cast hs2
+  · simp [DQ]
+  · simp [TQ]
+  · intro j hj
+    simp [TQ, hj]
+  · simp only [RQ, Rat.cast_sum, Rat.cast_pow]
+  · intro j
+    change ((if j = k then sQ * (1 - RQ) / (1 + RQ) else 2 * TQ j / (1 + RQ) : ℚ) : ℝ) = _
+    split_ifs <;> simp
+  · intro j
+    exact_mod_cast hk j
+  · rw [← Rat.cast_mul, hsgnQ, Rat.cast_abs]
+    exact abs_nonneg _
+
 /-- **Stereographic snapping to rational points of the circle.** Let `z` be a unit vector in `ℝ²`
 and let `w ∈ ℚ²` approximate it coordinatewise, `|w j - z j| ≤ δ` for every `j`, with `δ ≤ 1/4`. If
 `k` is a coordinate of largest magnitude of `w` (`|w j| ≤ |w k|` for all `j`), then `stereoSnap w k`
@@ -786,75 +819,9 @@ theorem dist_stereoSnap_le_circle {z : EuclideanSpace ℝ (Fin 2)} (hz : ‖z‖
     {w : Fin 2 → ℚ} {δ : ℝ} (hδ : δ ≤ 1 / 4) (hw : ∀ j, |(w j : ℝ) - z j| ≤ δ)
     {k : Fin 2} (hk : ∀ j, |w j| ≤ |w k|) :
     dist (toEuclid (stereoSnap w k)) z ≤ 3 * δ := by
-  set sQ : ℚ := if 0 ≤ w k then 1 else -1 with hsQ
-  set DQ : ℚ := 1 + sQ * w k with hDQ
-  set TQ : Fin 2 → ℚ := fun j => if j = k then 0 else w j / DQ with hTQ
-  set RQ : ℚ := ∑ j, (TQ j ^ 2) with hRQ
-  have hs2 : sQ ^ 2 = 1 := by
-    rw [hsQ]
-    by_cases h : (0 : ℚ) ≤ w k
-    · rw [ite_eq_left h]; norm_num
-    · rw [ite_eq_right h]; norm_num
-  have hs : ((sQ : ℚ) : ℝ) ^ 2 = 1 := by
-    rw [hsQ]
-    by_cases h : (0 : ℚ) ≤ w k
-    · simp only [ite_eq_left h]
-      push_cast
-      norm_num
-    · simp only [ite_eq_right h]
-      push_cast
-      norm_num
-  have hsgnQ : sQ * w k = |w k| := by
-    rw [hsQ]
-    by_cases h : (0 : ℚ) ≤ w k
-    · rw [ite_eq_left h, one_mul, abs_of_nonneg h]
-    · rw [ite_eq_right h]
-      have hneg : w k < 0 := lt_of_not_ge h
-      rw [abs_of_neg hneg]
-      ring
-  have hwk : (0 : ℝ) ≤ ((sQ : ℚ) : ℝ) * ((w k : ℚ) : ℝ) := by
-    rw [hsQ]
-    by_cases h : (0 : ℚ) ≤ w k
-    · simp only [ite_eq_left h]
-      have hR : (0 : ℝ) ≤ ((w k : ℚ) : ℝ) := by exact_mod_cast h
-      have h1 : (((1 : ℚ)) : ℝ) = 1 := by norm_cast
-      rw [h1, one_mul]
-      exact hR
-    · simp only [ite_eq_right h]
-      push_neg at h
-      have hR : ((w k : ℚ) : ℝ) < 0 := by exact_mod_cast h
-      have hm1 : (((-1 : ℚ)) : ℝ) = -1 := by norm_cast
-      rw [hm1]
-      have hle : ((w k : ℚ) : ℝ) ≤ 0 := le_of_lt hR
-      linarith
-  have hkR : ∀ j : Fin 2, |((w j : ℚ) : ℝ)| ≤ |((w k : ℚ) : ℝ)| := by
-    intro j
-    exact_mod_cast hk j
-  have hTj : ∀ j : Fin 2, j ≠ k → (((TQ j : ℚ)) : ℝ) = ((w j : ℚ) : ℝ) / (((DQ : ℚ)) : ℝ) := by
-    intro j hj
-    rw [hTQ]
-    simp only [hj, ite_false]
-    exact_mod_cast rfl
-  have hX : ∀ j : Fin 2, (toEuclid (stereoSnap w k)) j
-      = (if j = k then ((sQ : ℚ) : ℝ) * (1 - ((RQ : ℚ) : ℝ)) / (1 + ((RQ : ℚ) : ℝ))
-        else 2 * (((TQ j : ℚ)) : ℝ) / (1 + ((RQ : ℚ) : ℝ))) := by
-    intro j
-    show ((stereoSnap w k j : ℚ) : ℝ) = _
-    by_cases hj : j = k
-    · subst hj
-      show ((if j = j then sQ * (1 - RQ) / (1 + RQ) else 2 * TQ j / (1 + RQ) : ℚ) : ℝ) = _
-      simp only [eq_self_iff_true, ite_true]
-      norm_cast
-    · show ((if j = k then sQ * (1 - RQ) / (1 + RQ) else 2 * TQ j / (1 + RQ) : ℚ) : ℝ) = _
-      simp only [hj, ite_false]
-      norm_cast
-  exact dist_circle_aux hz (fun j => ((w j : ℚ) : ℝ))
-    ((sQ : ℚ) : ℝ) hs
-    (((DQ : ℚ)) : ℝ) (by rw [hDQ]; push_cast; ring_nf)
-    (fun j => (((TQ j : ℚ)) : ℝ))
-    (by rw [hTQ]; simp only [eq_self_iff_true, ite_true]; norm_num) hTj
-    (((RQ : ℚ)) : ℝ)
-    (by rw [hRQ]; push_cast; simp only [])
+  obtain ⟨s, D, T, R, hs, hD, hTk, hTj, hR, hX, hkR, hwk⟩ :=
+    stereoSnap_real (n := 1) w k hk
+  exact dist_circle_aux hz (fun j => (w j : ℝ)) s hs D hD T hTk hTj R hR
     (toEuclid (stereoSnap w k)) hX δ hδ hw hkR hwk
 
 /-- Real-analytic core of `S^3` snapping: the chordal estimate for a general pole.
@@ -1168,75 +1135,9 @@ theorem dist_stereoSnap_le_three_sphere {z : EuclideanSpace ℝ (Fin 4)} (hz : �
     {w : Fin 4 → ℚ} {δ : ℝ} (hδ : δ ≤ 1 / 8) (hw : ∀ j, |(w j : ℝ) - z j| ≤ δ)
     {k : Fin 4} (hk : ∀ j, |w j| ≤ |w k|) :
     dist (toEuclid (stereoSnap w k)) z ≤ 4 * δ := by
-  set sQ : ℚ := if 0 ≤ w k then 1 else -1 with hsQ
-  set DQ : ℚ := 1 + sQ * w k with hDQ
-  set TQ : Fin 4 → ℚ := fun j => if j = k then 0 else w j / DQ with hTQ
-  set RQ : ℚ := ∑ j, (TQ j ^ 2) with hRQ
-  have hs2 : sQ ^ 2 = 1 := by
-    rw [hsQ]
-    by_cases h : (0 : ℚ) ≤ w k
-    · rw [ite_eq_left h]; norm_num
-    · rw [ite_eq_right h]; norm_num
-  have hs : ((sQ : ℚ) : ℝ) ^ 2 = 1 := by
-    rw [hsQ]
-    by_cases h : (0 : ℚ) ≤ w k
-    · simp only [ite_eq_left h]
-      push_cast
-      norm_num
-    · simp only [ite_eq_right h]
-      push_cast
-      norm_num
-  have hsgnQ : sQ * w k = |w k| := by
-    rw [hsQ]
-    by_cases h : (0 : ℚ) ≤ w k
-    · rw [ite_eq_left h, one_mul, abs_of_nonneg h]
-    · rw [ite_eq_right h]
-      have hneg : w k < 0 := lt_of_not_ge h
-      rw [abs_of_neg hneg]
-      ring
-  have hwk : (0 : ℝ) ≤ ((sQ : ℚ) : ℝ) * ((w k : ℚ) : ℝ) := by
-    rw [hsQ]
-    by_cases h : (0 : ℚ) ≤ w k
-    · simp only [ite_eq_left h]
-      have hR : (0 : ℝ) ≤ ((w k : ℚ) : ℝ) := by exact_mod_cast h
-      have h1 : (((1 : ℚ)) : ℝ) = 1 := by norm_cast
-      rw [h1, one_mul]
-      exact hR
-    · simp only [ite_eq_right h]
-      push_neg at h
-      have hR : ((w k : ℚ) : ℝ) < 0 := by exact_mod_cast h
-      have hm1 : (((-1 : ℚ)) : ℝ) = -1 := by norm_cast
-      rw [hm1]
-      have hle : ((w k : ℚ) : ℝ) ≤ 0 := le_of_lt hR
-      linarith
-  have hkR : ∀ j : Fin 4, |((w j : ℚ) : ℝ)| ≤ |((w k : ℚ) : ℝ)| := by
-    intro j
-    exact_mod_cast hk j
-  have hTj : ∀ j : Fin 4, j ≠ k → (((TQ j : ℚ)) : ℝ) = ((w j : ℚ) : ℝ) / (((DQ : ℚ)) : ℝ) := by
-    intro j hj
-    rw [hTQ]
-    simp only [hj, ite_false]
-    exact_mod_cast rfl
-  have hX : ∀ j : Fin 4, (toEuclid (stereoSnap w k)) j
-      = (if j = k then ((sQ : ℚ) : ℝ) * (1 - ((RQ : ℚ) : ℝ)) / (1 + ((RQ : ℚ) : ℝ))
-        else 2 * (((TQ j : ℚ)) : ℝ) / (1 + ((RQ : ℚ) : ℝ))) := by
-    intro j
-    show ((stereoSnap w k j : ℚ) : ℝ) = _
-    by_cases hj : j = k
-    · subst hj
-      show ((if j = j then sQ * (1 - RQ) / (1 + RQ) else 2 * TQ j / (1 + RQ) : ℚ) : ℝ) = _
-      simp only [eq_self_iff_true, ite_true]
-      norm_cast
-    · show ((if j = k then sQ * (1 - RQ) / (1 + RQ) else 2 * TQ j / (1 + RQ) : ℚ) : ℝ) = _
-      simp only [hj, ite_false]
-      norm_cast
-  exact dist_three_sphere_aux hz (fun j => ((w j : ℚ) : ℝ))
-    ((sQ : ℚ) : ℝ) hs
-    (((DQ : ℚ)) : ℝ) (by rw [hDQ]; push_cast; ring_nf)
-    (fun j => (((TQ j : ℚ)) : ℝ))
-    (by rw [hTQ]; simp only [eq_self_iff_true, ite_true]; norm_num) hTj
-    (((RQ : ℚ)) : ℝ)
-    (by rw [hRQ]; push_cast; simp only [])
+  obtain ⟨s, D, T, R, hs, hD, hTk, hTj, hR, hX, hkR, hwk⟩ :=
+    stereoSnap_real (n := 3) w k hk
+  exact dist_three_sphere_aux hz (fun j => (w j : ℝ)) s hs D hD T hTk hTj R hR
     (toEuclid (stereoSnap w k)) hX δ hδ hw hkR hwk
 
 /-- **Rational snapping to the circle is within 3δ.** For a unit vector $z \in \mathbb{R}^2$ and a

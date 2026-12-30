@@ -357,16 +357,6 @@ private theorem goodFraction_bounds (hp : 0 < p) (hp1 : p < 1) (hq : 0 ≤ q)
   · nlinarith [mul_nonneg hpq h2.le]
   · nlinarith [mul_nonneg hpq (sub_nonneg.2 h4.le)]
 
-theorem goodFraction_pos (hp : 0 < p) (hp1 : p < 1) (hq : 0 ≤ q)
-    (he : ∀ s, 0 < e s ∧ e s < 1) (a : ActionRule) : 0 < goodFraction p q e n a := by
-  obtain ⟨h0, h1⟩ := goodFraction_bounds (n := n) hp hp1 hq he a
-  exact div_pos h0 (h0.trans h1)
-
-theorem goodFraction_lt_one (hp : 0 < p) (hp1 : p < 1) (hq : 0 ≤ q)
-    (he : ∀ s, 0 < e s ∧ e s < 1) (a : ActionRule) : goodFraction p q e n a < 1 := by
-  obtain ⟨h0, h1⟩ := goodFraction_bounds (n := n) hp hp1 hq he a
-  exact (div_lt_one (h0.trans h1)).2 h1
-
 /- `goodFraction p q e n a` is the unique rest point of the reputation dynamics of residents
 following `a`, `dg/dt = reputationDrift p q e n a g g`. -/
 
@@ -441,8 +431,9 @@ theorem mutantPayoff_lt_of_forall_lt (hp : 0 < p) (hp1 : p < 1) (hq : 0 ≤ q)
         actionValue c q e n (marginalValue b p q a) s r (a s r))
     {t : ActionRule} (ht : t ≠ a) :
     mutantPayoff b c p q e n t a < mutantPayoff b c p q e n a a := by
-  have hg0 := goodFraction_pos (n := n) hp hp1 hq he a
-  have hg1 := goodFraction_lt_one (n := n) hp hp1 hq he a
+  obtain ⟨hb0, hb1⟩ := goodFraction_bounds (n := n) hp hp1 hq he a
+  have hg0 : 0 < goodFraction p q e n a := div_pos hb0 (hb0.trans hb1)
+  have hg1 : goodFraction p q e n a < 1 := (div_lt_one (hb0.trans hb1)).2 hb1
   set g := goodFraction p q e n a
   set V := actionValue c q e n (marginalValue b p q a)
   have hle : ∀ s r, V s r (t s r) - V s r (a s r) ≤ 0 := by
@@ -483,8 +474,9 @@ theorem actionValue_le_of_isEvolutionarilyStable (hp : 0 < p) (hp1 : p < 1) (hq 
     (r : Reputation) (x : Action) :
     actionValue c q e n (marginalValue b p q a) s r x ≤
       actionValue c q e n (marginalValue b p q a) s r (a s r) := by
-  have hg0 := goodFraction_pos (n := n) hp hp1 hq he a
-  have hg1 := goodFraction_lt_one (n := n) hp hp1 hq he a
+  obtain ⟨hb0, hb1⟩ := goodFraction_bounds (n := n) hp hp1 hq he a
+  have hg0 : 0 < goodFraction p q e n a := div_pos hb0 (hb0.trans hb1)
+  have hg1 : goodFraction p q e n a < 1 := (div_lt_one (hb0.trans hb1)).2 hb1
   set g := goodFraction p q e n a
   set V := actionValue c q e n (marginalValue b p q a)
   -- the mutant that differs from `a` only in situation `s` against reputation `r`

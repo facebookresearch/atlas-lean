@@ -29,7 +29,9 @@ open Filter MeasureTheory Set Topology
 
 namespace SobolevInterval
 
-/-- Let `I` be a nonempty open interval in `ℝ`, possibly unbounded on either side.
+/-- Let `I` be an interval in `ℝ` (an order-connected set), possibly unbounded on either
+side, open, closed or half-open, and possibly empty or a single point (then the statement is
+vacuous or trivial).
 Write a complex `Hᵐ(I)` function and its successive derivatives as `v 0, …, v m`, with
 `1 ≤ m`. They are square integrable on `I`; below order `m` we use representatives
 absolutely continuous on each compact subinterval, with derivative a.e. equal to the
@@ -37,17 +39,24 @@ next member. Each of these lower representatives has a finite limit from inside 
 at every finite boundary point, and tends to zero at either infinite end present
 (`I ∈ atBot` or `I ∈ atTop`). In particular `v 0` is bounded throughout `I`.
 
+The cited setting, a nonempty open interval, is the special case `IsOpen I` and
+`I.Nonempty`; neither assumption is needed here.
+
 Source: [G. Teschl, *Mathematical Methods in Quantum Mechanics* (2nd ed., §2.7,
 (2.117)–(2.121) and Lemma 2.31, p. 95) (not read; unverified)][teschl2014mathematical]. -/
-public theorem endpoint_limits {I : Set ℝ} (ho : IsOpen I) (hc : I.OrdConnected)
-    (hne : I.Nonempty) {m : ℕ} (hm : 1 ≤ m) {v : ℕ → ℝ → ℂ}
+public theorem endpoint_limits {I : Set ℝ} (hc : I.OrdConnected)
+    {m : ℕ} (hm : 1 ≤ m) {v : ℕ → ℝ → ℂ}
     (hL : ∀ j ≤ m, MemLp (v j) 2 (volume.restrict I))
     (hac : ∀ j < m, ∀ x ∈ I, ∀ y ∈ I, AbsolutelyContinuousOnInterval (v j) x y)
     (hd : ∀ j < m, ∀ᵐ x ∂volume.restrict I, HasDerivAt (v j) (v (j + 1) x) x) :
     (∀ j < m, (∀ a ∈ frontier I, ∃ z : ℂ, Tendsto (v j) (𝓝[I] a) (𝓝 z)) ∧
       (I ∈ atBot → Tendsto (v j) atBot (𝓝 0)) ∧ (I ∈ atTop → Tendsto (v j) atTop (𝓝 0))) ∧
     ∃ C : ℝ, ∀ x ∈ I, ‖v 0 x‖ ≤ C := by
-  obtain ⟨c, hci⟩ := hne
+  rcases I.eq_empty_or_nonempty with rfl | ⟨c, hci⟩
+  · refine ⟨fun j _ => ⟨by simp, fun h => ?_, fun h => ?_⟩, 0, by simp⟩
+    · exact absurd h (Filter.empty_notMem _)
+    · exact absurd h (Filter.empty_notMem _)
+  have hIm : MeasurableSet I := hc.measurableSet
   have coord (j : ℕ) (hj : j < m) (L : ℂ →L[ℝ] ℝ) :
       (∀ a : ℝ, ∃ z : ℝ, Tendsto (L ∘ v j) (𝓝[I] a) (𝓝 z)) ∧
       (I ∈ atBot → Tendsto (L ∘ v j) atBot (𝓝 0)) ∧
@@ -60,12 +69,12 @@ public theorem endpoint_limits {I : Set ℝ} (ho : IsOpen I) (hc : I.OrdConnecte
     have ha (x : ℝ) (hx : x ∈ I) : AbsolutelyContinuousOnInterval f c x :=
       L.lipschitzWith.comp_absolutelyContinuousOnInterval (hac j hj c hci x hx)
     have hd' : ∀ᵐ t, t ∈ I → deriv f t = g t := by
-      filter_upwards [(ae_restrict_iff' ho.measurableSet).mp (hd j hj)] with t ht htI
+      filter_upwards [(ae_restrict_iff' hIm).mp (hd j hj)] with t ht htI
       exact (L.hasFDerivAt.comp_hasDerivAt t (ht htI)).deriv
     -- Extending g by zero gives a continuous primitive on the whole line.
     constructor
     · intro a
-      have hloc := ((memLp_indicator_iff_restrict ho.measurableSet.nullMeasurableSet).mpr
+      have hloc := ((memLp_indicator_iff_restrict hIm.nullMeasurableSet).mpr
         hg).locallyIntegrable (by norm_num)
       have hprim := intervalIntegral.continuous_primitive (f := I.indicator g) (μ := volume)
         (fun _ _ => intervalIntegrable_iff.mpr <|
@@ -80,7 +89,7 @@ public theorem endpoint_limits {I : Set ℝ} (ho : IsOpen I) (hc : I.OrdConnecte
       rw [indicator_of_mem htI, ht htI]
     -- The derivative of f² is globally integrable, even when g is only locally integrable.
     let q := I.indicator (g * f + f * g)
-    have hq : Integrable q := (integrable_indicator_iff ho.measurableSet).mpr
+    have hq : Integrable q := (integrable_indicator_iff hIm).mpr
       ((hg.integrable_mul hf).add (hf.integrable_mul hg))
     have hsq (x : ℝ) (hx : x ∈ I) : (∫ t in c..x, q t) = f x ^ 2 - f c ^ 2 := by
       rw [sq, sq, ← (ha x hx).integral_deriv_mul_eq_sub (ha x hx)]

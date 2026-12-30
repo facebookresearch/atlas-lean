@@ -25,10 +25,9 @@ largest entry is last.
 namespace MetaMathlibExt
 
 open MathlibExt.Combinatorics.Enumerative.OddFibonacciWanted
+open ascDesGF
 
 namespace ascDesGF_132_321
-
-private abbrev Perm (n : ℕ) := Equiv.Perm (Fin n)
 
 -- If the last two entries of a triple form a descent, the first must lie between them.
 private def Good {n : ℕ} (σ : Perm n) : Prop :=
@@ -202,23 +201,6 @@ private theorem eq_rotate {n : ℕ} {σ : Perm (n + 1)} (hσ : Good σ)
   intro i
   simpa using hmono.apply_eq (x := rotate m i)
 
-private theorem card_adjacent {n : ℕ} (r : Fin (n + 1) → Fin (n + 1) → Prop)
-    [DecidableRel r] :
-    (Finset.univ.filter fun i : Fin (n + 1) =>
-      ∃ h : i.val + 1 < n + 1, r i ⟨i.val + 1, h⟩).card =
-      ∑ i : Fin n, if r i.castSucc i.succ then 1 else 0 := by
-  rw [Finset.card_filter, Fin.sum_univ_castSucc]
-  simp
-  rfl
-
-private theorem ascents_eq_sum {n : ℕ} (σ : Perm (n + 1)) :
-    permAscents σ = ∑ i : Fin n, if σ i.castSucc < σ i.succ then 1 else 0 :=
-  card_adjacent (fun i j => σ i < σ j)
-
-private theorem descents_eq_sum {n : ℕ} (σ : Perm (n + 1)) :
-    permDescents σ = ∑ i : Fin n, if σ i.succ < σ i.castSucc then 1 else 0 :=
-  card_adjacent (fun i j => σ j < σ i)
-
 private theorem ascents_appendMax {n : ℕ} (σ : Perm (n + 1)) :
     permAscents (appendMax σ) = permAscents σ + 1 := by
   simp only [ascents_eq_sum]
@@ -287,13 +269,6 @@ private noncomputable def avoiderEquiv (n : ℕ) :
         Fin.lt_last_iff_ne_last.mpr fun he => h (σ.val.symm_apply_eq.mp he).symm
       let m : Fin (n + 1) := (σ.val.symm (Fin.last (n + 1))).castLT hm
       exact ⟨Sum.inr m, Subtype.ext (eq_rotate σ.property (σ.val.apply_symm_apply _)).symm⟩
-
-private abbrev R := MvPolynomial (Fin 2) ℚ
-private noncomputable abbrev P : R := MvPolynomial.X 0
-private noncomputable abbrev Q : R := MvPolynomial.X 1
-
-private noncomputable def weight {n : ℕ} (σ : Perm n) : R :=
-  P ^ permAscents σ * Q ^ permDescents σ
 
 private noncomputable def total (n : ℕ) : R := by
   classical exact ∑ σ : {σ : Perm n // Good σ}, weight σ.val

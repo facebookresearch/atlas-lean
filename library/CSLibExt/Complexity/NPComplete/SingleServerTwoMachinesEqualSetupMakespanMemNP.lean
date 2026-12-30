@@ -18,6 +18,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Order.Interval.Set.Disjoint
 
 /-!
@@ -52,8 +53,7 @@ that the tags are pairwise different.
 
 The helpers copied or adapted from other modules say so where they are declared. `verify` and
 `polyVerify` are adapted from the verifier layer of `ConjunctiveBooleanQueryMemNP`, which
-`BanksWinnerMemNP` shares: `verify` stands with `length_encode_list_le`, a copy of the lemma of the
-same name of `EdgeMatchingPuzzle`, in the section of adapted helpers, and `polyVerify` follows the
+`BanksWinnerMemNP` shares. `polyVerify` follows the
 proof that the raw check is polynomial-time. The proof of `eq_bitEncode_of_bitDecode_list` follows
 the private `canonical_list` of `HornCoreMemNP`, and `countCheck_tags` applies it as that module's
 `canonical_rows` does; the counting argument of `countCheck_tags` is adapted from the private
@@ -407,9 +407,7 @@ private theorem checkRaw_eq {x w : List Bool}
       exact all2_innerRaw_eq hR hU hr hu
   simp only [checkRaw, check, h₁, h₂, countCheck_tags hU]
 
-/-! ### Helpers adapted from other modules
-
-Each helper of this section is copied or adapted from another module, as its comment says. -/
+/-! ### The verifier -/
 
 -- The verifier: the instance and the certificate decode, and the raw check passes. (Adapted
 -- from the private `verify` of `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`, a
@@ -417,20 +415,6 @@ Each helper of this section is copied or adapted from another module, as its com
 private def verify (q : List Bool × List Bool) : Bool :=
   (bitDecode (α := SingleServerTwoMachinesEqualSetupMakespanInstance) q.1).isSome &&
     (bitDecode (α := List Row × List (List Bool)) q.2).isSome && checkRaw q.1 q.2
-
--- (Copy of the private `length_encode_list_le` of
--- `CSLibExt.Complexity.NPComplete.EdgeMatchingPuzzle`.)
-private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : List α) (M : ℕ)
-    (h : ∀ a ∈ l, (bitEncode a).length ≤ M) :
-    (bitEncode l).length ≤ l.length * (2 * M + 1) := by
-  induction l with
-  | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
-  | cons a l ih =>
-    have ha := h a (by simp)
-    have hl := ih fun b hb => h b (by simp [hb])
-    change (delimit (bitEncode a) ++ bitEncode l).length ≤ _
-    simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul, Nat.one_mul]
-    omega
 
 /-! ### The verifier is polynomial-time -/
 
@@ -547,8 +531,8 @@ private theorem length_certOf_le {x : List Bool} {s K : ℕ} {P : List ℕ}
     rw [length_bitEncode_bits, List.length_replicate]
     have := j.2
     omega
-  have hR := length_encode_list_le _ _ hrow
-  have hU := length_encode_list_le _ _ htag
+  have hR := PolyTimeKit.length_bitEncode_list_le hrow
+  have hU := PolyTimeKit.length_bitEncode_list_le htag
   have hl₁ : (certOf s P.get μ t).1.length = P.length := List.length_ofFn
   have hl₂ : (certOf s P.get μ t).2.length = P.length := List.length_ofFn
   rw [hl₁] at hR

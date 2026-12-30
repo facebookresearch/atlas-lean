@@ -146,9 +146,9 @@ theorem imageWeightClient :
 theorem outsideWeightClient :
     SingleObj.objectAdjustmentWeight overlapInclusion overlapWeights (four 2) = 1 ∧
       SingleObj.objectAdjustmentWeight overlapInclusion overlapWeights (four 3) = 1 := by
-  exact ⟨SingleObj.objectAdjustmentWeight_of_not_mem_range overlapInclusion overlapWeights
+  exact ⟨Function.extend_apply' (fun c => (overlapWeights c)⁻¹) (fun _ => 1)
       (four 2) outsideObjectsClient.1,
-    SingleObj.objectAdjustmentWeight_of_not_mem_range overlapInclusion overlapWeights
+    Function.extend_apply' (fun c => (overlapWeights c)⁻¹) (fun _ => 1)
       (four 3) outsideObjectsClient.2⟩
 
 /-- The original image arrow is nontrivial, with its noncommutative order visible at zero. -/

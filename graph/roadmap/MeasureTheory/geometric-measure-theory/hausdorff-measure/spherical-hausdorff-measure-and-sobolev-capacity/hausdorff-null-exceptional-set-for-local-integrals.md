@@ -16,19 +16,29 @@ has $\mathcal S^s(E)=0$, where $B(x,r)$ is the open Euclidean ball and $\mathcal
 - [Lebesgue integral](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Measurable function](../../../measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Limit superior in $[0,\infty]$ as $r\downarrow 0$](../../../../Topology/ordered-topological-spaces/limit-superior-along-a-filter/the-infimum-of-eventual-upper-bounds.md)
 
 ## Proof depends on
 
 
 - [Lebesgue differentiation theorem for doubling measures](../../../differentiation-of-measures/differentiation-of-measures/lebesgue-differentiation-theorem/ae-tendsto-average.md): at Lebesgue points of $|f|$, the scaled integral tends to zero because $n-s>0$.
 - [Countable subadditivity of a measure](../../../measures/measures-and-countable-additivity/measures/measure-i-union-le.md): combines null sets for countably many positive thresholds, and then the truncations of $f$ to balls of increasing radius.
+- [Compactness of closed Euclidean balls (Heine–Borel)](../../../../Topology/metric-spaces/heine-borel.md)
+- [Fivefold covering of a bounded union of open balls by dilates of a countable disjoint subfamily](../../../differentiation-of-measures/fivefold-covering-by-disjoint-open-balls.md)
 - [Volume bound for disjoint balls with large local integrals](volume-bound-for-disjoint-balls.md)
+- [Agreement of the real and lower integrals of a nonnegative integrable function](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/of-real-integral-eq-lintegral-of-real.md)
+- [Absolute continuity of the finite lower integral on sets of small measure](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/small-set-integral.md)
 - [Integral decay over disjoint balls with shrinking radius bounds](integral-decay-over-disjoint-balls.md)
 - [Spherical content bound for a fivefold ball cover](spherical-content-bound-for-fivefold-cover.md)
 
 ## Expansion
 
-Attach the bounded-radius fivefold ball selection theorem: select a countable pairwise disjoint subfamily whose fivefold dilates cover the original centers. Discharge the integral-decay lemma’s explicit hypothesis for the globally integrable function in step (3) of Lemma 4.16: integrals of its absolute value over measurable sets are uniformly small when their Lebesgue measure is sufficiently small. Establish countable subadditivity on arbitrary subsets for the radius-weighted spherical Hausdorff measure of Definition 4.15, as used to combine the positive-threshold sets and then the exceptional sets for truncations to balls of increasing radius.
+Countable subadditivity of the radius-weighted spherical Hausdorff measure on arbitrary subsets of $\mathbb R^n$: for every sequence $(A_j)_{j\ge 1}$ of such sets,
+
+$$
+\mathcal S^s\left(\bigcup_{j=1}^\infty A_j\right)\le \sum_{j=1}^\infty \mathcal S^s(A_j).
+$$
 
 ## Sources
 

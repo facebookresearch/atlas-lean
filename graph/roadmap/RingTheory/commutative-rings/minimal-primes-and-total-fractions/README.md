@@ -19,6 +19,8 @@ instead of reducedness and identifies the factors as localizations.
 
 - [A reduced ring embeds into the fields at its minimal primes](embedding.md)
 - [The total ring of fractions as a product of minimal-prime localizations](total-decomposition.md)
+- [Finite products of commutative rings](finite-products-of-rings.md) — Define the coordinatewise ring operations and the empty product.
+- [The prime spectrum of the total ring of fractions](total-fraction-spectrum.md) — Identify the surviving primes and show that the spectrum is discrete.
 
 ## Related statements
 

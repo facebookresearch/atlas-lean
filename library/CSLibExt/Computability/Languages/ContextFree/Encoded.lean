@@ -192,15 +192,6 @@ the nonterminals of its right-hand side in order. Nonterminals may occur more th
 noncomputable def usedNT (G : ContextFreeGrammar T) : List G.NT :=
   G.initial :: G.rules.toList.flatMap fun r => r.input :: r.output.filterMap ntOf
 
-theorem input_mem_usedNT {G : ContextFreeGrammar T} {r : ContextFreeRule T G.NT}
-    (hr : r ∈ G.rules) : r.input ∈ usedNT G :=
-  List.mem_cons_of_mem _ (List.mem_flatMap.2 ⟨r, Finset.mem_toList.2 hr, List.mem_cons_self ..⟩)
-
-theorem output_mem_usedNT {G : ContextFreeGrammar T} {r : ContextFreeRule T G.NT}
-    (hr : r ∈ G.rules) {A : G.NT} (hA : Symbol.nonterminal A ∈ r.output) : A ∈ usedNT G :=
-  List.mem_cons_of_mem _ (List.mem_flatMap.2 ⟨r, Finset.mem_toList.2 hr,
-    List.mem_cons_of_mem _ (List.mem_filterMap.2 ⟨_, hA, rfl⟩)⟩)
-
 open Classical in
 /-- **Numbering of nonterminals.** For a context-free grammar $G$, the number of a nonterminal $A$
 of $G$ is the position, counting from $0$, of the first occurrence of $A$ in the list of
@@ -235,14 +226,17 @@ theorem mapRule_ntOfIndex_ntIndex {G : ContextFreeGrammar T} {r : ContextFreeRul
   cases r with
   | mk input output =>
     simp only [mapRule, List.map_map, ContextFreeRule.mk.injEq]
-    refine ⟨ntOfIndex_ntIndex (input_mem_usedNT hr), ?_⟩
+    refine ⟨ntOfIndex_ntIndex (List.mem_cons_of_mem _ (List.mem_flatMap.2
+      ⟨⟨input, output⟩, Finset.mem_toList.2 hr, List.mem_cons_self ..⟩)), ?_⟩
     conv_rhs => rw [← List.map_id output]
     refine List.map_congr_left fun s hs => ?_
     cases s with
     | terminal a => rfl
     | nonterminal A =>
         simp only [Function.comp_apply, mapSymbol_nonterminal, id_eq]
-        rw [ntOfIndex_ntIndex (output_mem_usedNT hr hs)]
+        rw [ntOfIndex_ntIndex (List.mem_cons_of_mem _ (List.mem_flatMap.2
+          ⟨⟨input, output⟩, Finset.mem_toList.2 hr,
+            List.mem_cons_of_mem _ (List.mem_filterMap.2 ⟨_, hs, rfl⟩)⟩))]
 
 end Numbering
 

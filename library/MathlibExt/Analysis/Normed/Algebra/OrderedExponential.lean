@@ -72,26 +72,21 @@ private lemma hasDerivAt_mul_left_aux {R : Type*} [NormedRing R] [NormedAlgebra 
   refine (hf.const_mul_left c).congr_left fun y => ?_
   simp only [mul_sub, mul_smul_comm]
 
-private lemma hasDerivAt_exp_smul_aux {R : Type*} [NormedRing R] [NormedAlgebra ℝ R]
-    [CompleteSpace R] (A : R) (x : ℝ) :
-    HasDerivAt (fun u : ℝ => exp (u • A)) (exp (x • A) * A) x :=
-  hasDerivAt_exp_smul_const (𝕂 := ℝ) A x
-
 private lemma continuous_exp_smul_aux {R : Type*} [NormedRing R] [NormedAlgebra ℝ R]
     [CompleteSpace R] (A : R) : Continuous fun u : ℝ => exp (u • A) :=
-  continuous_iff_continuousAt.2 fun x => (hasDerivAt_exp_smul_aux A x).continuousAt
+  continuous_iff_continuousAt.2 fun x => (hasDerivAt_exp_smul_const A x).continuousAt
 
 private lemma integral_exp_smul_aux {R : Type*} [NormedRing R] [NormedAlgebra ℝ R]
     [CompleteSpace R] (A : R) {a b : ℝ} (hab : a ≤ b) :
     ∫ r in a..b, exp (r • A) * A = exp (b • A) - exp (a • A) :=
-  intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hasDerivAt_exp_smul_aux A x)
+  intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hasDerivAt_exp_smul_const A x)
     (((continuous_exp_smul_aux A).mul continuous_const).continuousOn.intervalIntegrable_of_Icc hab)
 
 private lemma integral_mul_exp_smul_aux {R : Type*} [NormedRing R] [NormedAlgebra ℝ R]
     [CompleteSpace R] (c A : R) {a b : ℝ} (hab : a ≤ b) :
     ∫ r in a..b, c * (exp (r • A) * A) = c * exp (b • A) - c * exp (a • A) :=
   intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun u => c * exp (u • A))
-    (fun x _ => hasDerivAt_mul_left_aux c (hasDerivAt_exp_smul_aux A x))
+    (fun x _ => hasDerivAt_mul_left_aux c (hasDerivAt_exp_smul_const A x))
     ((continuous_const.mul
       ((continuous_exp_smul_aux A).mul continuous_const)).continuousOn.intervalIntegrable_of_Icc
         hab)

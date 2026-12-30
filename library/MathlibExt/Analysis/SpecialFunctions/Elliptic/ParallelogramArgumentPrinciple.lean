@@ -759,7 +759,7 @@ theorem MeromorphicOn.parallelogramBoundaryIntegral_logDeriv_of_im_pos {Ω : Set
   have hinsΩ : (range γ).inside ⊆ Ω := hins ▸ (pInt_subset_pCl z₀ ω₁ ω₂).trans hPΩ
   have hγf : ∀ z ∈ range γ, meromorphicOrderAt f z = 0 := fun z hz => by
     rw [hrange] at hz; exact hbd z hz.1 hz.2
-  obtain ⟨hfin, hres⟩ := MeromorphicOn.argument_principle hΩ hf hγ (injOn_parallelogramPath h)
+  obtain ⟨hfin, hres⟩ := MeromorphicOn.argument_principle hΩ hf hγ
     (fun w hw => windingNumber_eq_one hpos (hins ▸ hw)) hγΩ hinsΩ hγf
   rw [hins] at hfin hres
   set D := MeromorphicOn.divisor f Ω

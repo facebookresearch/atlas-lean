@@ -12,12 +12,14 @@ $$\frac{1}{2\pi i}\int_{C_n}F_n(z)\,dz\sim\epsilon_n e^{-i\phi_n/2}\frac{e^{f_n(
 
 ## Proof depends on
 
+
 - [Gaussian integral](../../../../../Analysis/real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md)
+- [Quadratic Gaussian integral on an oriented segment](oriented-quadratic-segment.md)
+- [Uniform quadratic approximation on a straight saddle segment](central-quadratic-approximation.md)
+- [Gaussian mass on an expanding scaled interval](scaled-gaussian-window.md)
+- [Negligible contour tails preserve the central asymptotic](negligible-contour-tail-reduction.md)
 
 ## Sources
 
 - Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§VIII.3, Eqs. (14)–(19) and Theorem VIII.3, printed pp. 551–553](https://ac.cs.princeton.edu/home/AC.pdf). The theorem assumes that the two endpoints of the original contour lie in opposite valleys. The estimate under the straight central segment and negligible-tail hypotheses stated here, without that endpoint condition, is derived here from the quadratic approximation and oriented Gaussian completion in (15)–(19).
 
-## Expansion
-
-Formalize the estimate with the stated straight central segment and the sign determined by its orientation.

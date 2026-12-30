@@ -14,10 +14,12 @@ Let $N\trianglelefteq G$, let $k$ be a field, and fix a simple $k[N]$-module $W$
 ## Proof depends on
 
 - [Homogeneous component of a simple module type](homogeneous-component.md)
+- [Coset decomposition of an induced module](coset-decomposition-of-an-induced-module.md)
+- [The homogeneous component of a module induced from the inertia group](homogeneous-component-of-an-induced-module.md)
 
 ## Expansion
 
-Proof inputs to attach: complete reducibility upon restriction in Theorem 3.2(a), the translate decomposition of induction, invariance of isomorphism under twisting in Lemma 3.1, and complete reducibility of submodules (Szechtman, proof of Theorem 3.3, p. 5).
+A good expansion first compares the statement with Theorem 3.3 and its proof in the paper of Szechtman cited below (p. 5). The coset decomposition, the restriction of $S$ to $N$ and the homogeneous component of the induced module have pages of their own; what remains is the final step, that a nonzero submodule of the induced module meets $1 \otimes S$ and therefore contains it.
 
 ## Sources
 

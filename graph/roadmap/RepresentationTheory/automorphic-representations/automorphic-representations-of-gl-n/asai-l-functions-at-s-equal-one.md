@@ -23,13 +23,13 @@ a unitary cuspidal automorphic representation of $\mathrm{GL}_N(\mathbb{A}_E)$.
 
 ## Expansion
 
-A good expansion has definition pages for the Asai representations and the Asai $L$-functions, with their local
-factors after Goldberg, and statement pages for the factorization and for Shahidi's non-vanishing at $s = 1$, each citing
-the sources below with locators.
+The signed Asai representations are defined in [The two Asai representations](asai-representations.md). The remaining steps are to define the two global Asai $L$-functions with their local factors and sign conventions after Goldberg; give a statement page for the Rankin–Selberg factorization in Mok, §2.5, (2.5.9), backed by the local factor identities; and give a statement page for Shahidi’s non-vanishing at $s=1$, with the hypotheses made explicit and with non-vanishing distinguished from holomorphy, since a pole is allowed.
 
 ## Depends on
 
+
 - [Rankin–Selberg L-functions for GLₙ × GLₘ](rankin-selberg-l-functions-for-gl-n.md), for $L(s, \varphi \times \varphi^c)$ and its pole
+- [The two Asai representations](asai-representations.md)
 
 ## Proof depends on
 

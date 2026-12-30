@@ -16,6 +16,7 @@ Let $(R,\mathfrak m)$ be a [regular](../../../../local-rings/regular-local-rings
 
 - [Kaplansky's theorem on projective modules over local rings](../../../../modules/kaplansky-projective-local-free.md)
 - [Finitely generated module](../../../../modules/finitely-generated-module.md)
+- [A finitely presented flat module is projective](../../../../modules/finitely-presented-flat-modules-are-projective.md)
 
 ## Expansion
 

@@ -64,9 +64,12 @@ example : (allocationMeasure 4 2 2).real {x | 1 ≤ affectedCount 1 {0, 1} x} = 
 example : (allocationMeasure 4 2 2).real {x | 1 ≤ affectedCount 1 {0, 1} x} ≠
     (allocationMeasure 4 2 2).real {x | 1 ≤ affectedCount 1 {0} x} +
       (allocationMeasure 4 2 2).real {x | 1 ≤ affectedCount 1 {1} x} := by
-  simp only [atLeastOne_probability (p := 4) (by decide), typeChance_nullisomy,
+  simp only [atLeastOne_probability (p := 4) (by decide),
     typeChance_monosomy (p := 4) (by decide) 2,
     typeChance_nullisomy_or_monosomy (p := 4) (by decide) 2]
+  have h0 : (typeChance (p := 4) (by decide) 2 1 {0} : ℝ) = ((4 - 2) / 4 : ℝ) ^ 2 :=
+    nullisomy_probability (by decide) 2 1
+  rw [h0]
   norm_num
 
 example : (allocationMeasure 3 2 0).real {x | 1 ≤ affectedCount 0 {1} x} = 0 := by

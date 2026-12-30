@@ -27,44 +27,27 @@ private abbrev resolvent {R : Type*} [Ring R] (x : R) :=
       1400 * x ^ 15 +
     x ^ 21
 
+private lemma adjoinRoot_cast_eq_zero {p : ℕ} (f : (ZMod p)[X]) : (p : AdjoinRoot f) = 0 := by
+  rw [← map_natCast (AdjoinRoot.mk f), CharP.cast_eq_zero _ p, map_zero]
+
 private abbrev factor5Row0 {R : Type*} [Ring R] (x : R) :=
   3 + 3 * x ^ 2 + 2 * x ^ 3 + x ^ 4 + 2 * x ^ 5 + x ^ 7
 
 private lemma factor5Row0Power2 :
     factor5Row0 (X : (ZMod 5)[X]) ∣ X ^ 25 - (2 + 4 * X + 3 * X ^ 3 + 3 * X ^ 4) := by
   let f := factor5Row0 (X : (ZMod 5)[X]); let z := AdjoinRoot.root f
-  have rel : 3 + 3 * z ^ 2 + 2 * z ^ 3 + z ^ 4 + 2 * z ^ 5 + z ^ 7 = 0 := by
-    have H := AdjoinRoot.mk_self (f := f);
-    simp only [f, factor5Row0, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at H;
-    linear_combination H
-  have ch : (5 : AdjoinRoot f) = 0 := by
-    simpa only [Nat.cast_ofNat, map_ofNat, map_zero] using
-      congrArg (AdjoinRoot.mk f) (CharP.cast_eq_zero ((ZMod 5)[X]) 5)
-  have h3 : z ^ 3 = z ^ 3 := by
-    calc
-      _ = (z ^ 1) ^ 2 * z := by ring
-      _ = _ := by
-        rw [pow_one]
-        ring
-  have h6 : z ^ 6 = z ^ 6 := by
-    calc
-      _ = (z ^ 3) ^ 2 := by ring
-      _ = _ := by
-        rw [h3]
-        ring
+  have rel := AdjoinRoot.mk_self (f := f)
+  simp only [f, factor5Row0, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at rel
+  have ch := adjoinRoot_cast_eq_zero f
   have h12 : z ^ 12 = 2 + 4 * z + 3 * z ^ 3 + 3 * z ^ 4 + z ^ 5 + z ^ 6 := by
-    calc
-      _ = (z ^ 6) ^ 2 := by ring
-      _ = _ := by
-        rw [h6]
-        linear_combination
-          (1 + 2 * z + 4 * z ^ 2 + 3 * z ^ 3 + z ^ 5) * rel +
-            (-1 - 2 * z - 3 * z ^ 2 - 4 * z ^ 3 - 4 * z ^ 4 - 5 * z ^ 5 - 3 * z ^ 6 -
-                      3 * z ^ 7 -
-                    2 * z ^ 8 -
-                  z ^ 9 -
-                z ^ 10) *
-              ch
+    linear_combination
+      (1 + 2 * z + 4 * z ^ 2 + 3 * z ^ 3 + z ^ 5) * rel +
+        (-1 - 2 * z - 3 * z ^ 2 - 4 * z ^ 3 - 4 * z ^ 4 - 5 * z ^ 5 - 3 * z ^ 6 -
+                  3 * z ^ 7 -
+                2 * z ^ 8 -
+              z ^ 9 -
+            z ^ 10) *
+          ch
   have h25 : z ^ 25 = 2 + 4 * z + 3 * z ^ 3 + 3 * z ^ 4 := by
     calc
       _ = (z ^ 12) ^ 2 * z := by ring
@@ -100,25 +83,11 @@ private lemma factor5Row0Coprime2 : IsCoprime (factor5Row0 (X : (ZMod 5)[X])) (X
 private lemma factor5Row0Power3 :
     factor5Row0 (X : (ZMod 5)[X]) ∣ X ^ 125 - (1 + 3 * X + 3 * X ^ 2 + X ^ 4 + 3 * X ^ 5) := by
   let f := factor5Row0 (X : (ZMod 5)[X]); let z := AdjoinRoot.root f
-  have rel : 3 + 3 * z ^ 2 + 2 * z ^ 3 + z ^ 4 + 2 * z ^ 5 + z ^ 7 = 0 := by
-    have H := AdjoinRoot.mk_self (f := f);
-    simp only [f, factor5Row0, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at H;
-    linear_combination H
-  have ch : (5 : AdjoinRoot f) = 0 := by
-    simpa only [Nat.cast_ofNat, map_ofNat, map_zero] using
-      congrArg (AdjoinRoot.mk f) (CharP.cast_eq_zero ((ZMod 5)[X]) 5)
-  have h3 : z ^ 3 = z ^ 3 := by
-    calc
-      _ = (z ^ 1) ^ 2 * z := by ring
-      _ = _ := by
-        rw [pow_one]
-        ring
+  have rel := AdjoinRoot.mk_self (f := f)
+  simp only [f, factor5Row0, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at rel
+  have ch := adjoinRoot_cast_eq_zero f
   have h7 : z ^ 7 = 2 + 2 * z ^ 2 + 3 * z ^ 3 + 4 * z ^ 4 + 3 * z ^ 5 := by
-    calc
-      _ = (z ^ 3) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h3]
-        linear_combination (1) * rel + (-1 - z ^ 2 - z ^ 3 - z ^ 4 - z ^ 5) * ch
+    linear_combination (1) * rel + (-1 - z ^ 2 - z ^ 3 - z ^ 4 - z ^ 5) * ch
   have h15 : z ^ 15 = 2 + 2 * z + 4 * z ^ 2 + 2 * z ^ 3 + 3 * z ^ 4 := by
     calc
       _ = (z ^ 7) ^ 2 * z := by ring
@@ -181,26 +150,33 @@ private lemma factor5Row0Coprime3 : IsCoprime (factor5Row0 (X : (ZMod 5)[X])) (X
         ch
   obtain ⟨a, c, C⟩ := A; use a - c * b, c; linear_combination C + c * H
 
+private lemma irreducible_of_degree_le_seven_of_isCoprime {p : ℕ} [hp : Fact p.Prime]
+    {g : (ZMod p)[X]} (D : g.natDegree ∈ Finset.Icc 1 7)
+    (c₂ : IsCoprime g (X ^ p ^ 2 - X)) (c₃ : IsCoprime g (X ^ p ^ 3 - X)) :
+    Irreducible g := by
+  rw [Finset.mem_Icc] at D
+  apply (irreducible_iff_lt_natDegree_lt (ne_zero_of_natDegree_gt D.1)
+    (g.not_isUnit_of_natDegree_pos D.1)).mpr
+  intro h mon deg dv
+  rw [Finset.mem_Ioc] at deg
+  obtain ⟨a, I, div⟩ := exists_irreducible_of_natDegree_pos deg.1
+  have le := natDegree_le_of_dvd div mon.ne_zero
+  have pos := I.natDegree_pos
+  have stop (k : ℕ) (d : a.natDegree ∣ k) (c : IsCoprime g (X ^ p ^ k - X)) : False := by
+    have V := (I.natDegree_dvd_iff_dvd_X_pow_card_pow_sub_X (n := k)).mp d
+    exact I.not_isUnit (c.isUnit_of_dvd' (div.trans dv) (by simpa using V))
+  have v : a.natDegree = 1 ∨ a.natDegree = 2 ∨ a.natDegree = 3 := by omega
+  rcases v with h | h | h
+  · exact stop 2 (by rw [h]; decide) c₂
+  · exact stop 2 (by rw [h]) c₂
+  · exact stop 3 (by rw [h]) c₃
+
 private lemma factor5Row0Irr : Irreducible (factor5Row0 (X : (ZMod 5)[X])) := by
   let primeModulus : Fact (Nat.Prime 5) := ⟨by decide⟩
   let g := factor5Row0 (X : (ZMod 5)[X]);
   have D : g.natDegree = 7 := by dsimp [g, factor5Row0]; compute_degree!
-  have M : g.Monic := by dsimp [g, factor5Row0]; monicity!
-  apply (M.irreducible_iff_lt_natDegree_lt (fun e ↦ by simp [e] at D)).mpr
-  intro h mon deg dv; rw [Finset.mem_Ioc, D] at deg
-  obtain ⟨a, I, div⟩ :=
-    WfDvdMonoid.exists_irreducible_factor (h.not_isUnit_of_natDegree_pos deg.1) mon.ne_zero
-  have le := natDegree_le_of_dvd div mon.ne_zero; have pos := I.natDegree_pos
-  have stop (k : ℕ) (d : a.natDegree ∣ k) (c : IsCoprime g (X ^ 5 ^ k - X)) : False := by
-    have V := (I.natDegree_dvd_iff_dvd_X_pow_card_pow_sub_X (n := k)).mp d
-    exact
-      I.not_isUnit
-        (c.isUnit_of_dvd' (div.trans dv) (by simpa [Nat.card_eq_fintype_card] using V))
-  have v : a.natDegree = 1 ∨ a.natDegree = 2 ∨ a.natDegree = 3 := by omega
-  rcases v with h | h | h
-  · exact stop 2 (by rw [h]; decide) factor5Row0Coprime2
-  · exact stop 2 (by rw [h]) factor5Row0Coprime2
-  · exact stop 3 (by rw [h]) factor5Row0Coprime3
+  exact irreducible_of_degree_le_seven_of_isCoprime (by rw [D]; decide)
+    factor5Row0Coprime2 factor5Row0Coprime3
 
 private abbrev factor5Row1 {R : Type*} [Ring R] (x : R) :=
   3 + 3 * x + x ^ 2 + 4 * x ^ 3 + x ^ 4 + 4 * x ^ 5 + x ^ 7
@@ -209,38 +185,18 @@ private lemma factor5Row1Power2 :
     factor5Row1 (X : (ZMod 5)[X]) ∣
       X ^ 25 - (2 * X ^ 2 + 4 * X ^ 3 + 2 * X ^ 4 + 4 * X ^ 5 + 2 * X ^ 6) := by
   let f := factor5Row1 (X : (ZMod 5)[X]); let z := AdjoinRoot.root f
-  have rel : 3 + 3 * z + z ^ 2 + 4 * z ^ 3 + z ^ 4 + 4 * z ^ 5 + z ^ 7 = 0 := by
-    have H := AdjoinRoot.mk_self (f := f);
-    simp only [f, factor5Row1, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at H;
-    linear_combination H
-  have ch : (5 : AdjoinRoot f) = 0 := by
-    simpa only [Nat.cast_ofNat, map_ofNat, map_zero] using
-      congrArg (AdjoinRoot.mk f) (CharP.cast_eq_zero ((ZMod 5)[X]) 5)
-  have h3 : z ^ 3 = z ^ 3 := by
-    calc
-      _ = (z ^ 1) ^ 2 * z := by ring
-      _ = _ := by
-        rw [pow_one]
-        ring
-  have h6 : z ^ 6 = z ^ 6 := by
-    calc
-      _ = (z ^ 3) ^ 2 := by ring
-      _ = _ := by
-        rw [h3]
-        ring
+  have rel := AdjoinRoot.mk_self (f := f)
+  simp only [f, factor5Row1, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at rel
+  have ch := adjoinRoot_cast_eq_zero f
   have h12 : z ^ 12 = 4 + 3 * z + 3 * z ^ 4 + z ^ 6 := by
-    calc
-      _ = (z ^ 6) ^ 2 := by ring
-      _ = _ := by
-        rw [h6]
-        linear_combination
-          (2 + 2 * z + 4 * z ^ 2 + z ^ 3 + z ^ 5) * rel +
-            (-2 - 3 * z - 4 * z ^ 2 - 5 * z ^ 3 - 4 * z ^ 4 - 6 * z ^ 5 - 4 * z ^ 6 -
-                      4 * z ^ 7 -
-                    2 * z ^ 8 -
-                  z ^ 9 -
-                z ^ 10) *
-              ch
+    linear_combination
+      (2 + 2 * z + 4 * z ^ 2 + z ^ 3 + z ^ 5) * rel +
+        (-2 - 3 * z - 4 * z ^ 2 - 5 * z ^ 3 - 4 * z ^ 4 - 6 * z ^ 5 - 4 * z ^ 6 -
+                  4 * z ^ 7 -
+                2 * z ^ 8 -
+              z ^ 9 -
+            z ^ 10) *
+          ch
   have h25 : z ^ 25 = 2 * z ^ 2 + 4 * z ^ 3 + 2 * z ^ 4 + 4 * z ^ 5 + 2 * z ^ 6 := by
     calc
       _ = (z ^ 12) ^ 2 * z := by ring
@@ -282,25 +238,11 @@ private lemma factor5Row1Power3 :
     factor5Row1 (X : (ZMod 5)[X]) ∣
       X ^ 125 - (2 * X + 2 * X ^ 2 + 3 * X ^ 3 + 4 * X ^ 4 + X ^ 5 + 2 * X ^ 6) := by
   let f := factor5Row1 (X : (ZMod 5)[X]); let z := AdjoinRoot.root f
-  have rel : 3 + 3 * z + z ^ 2 + 4 * z ^ 3 + z ^ 4 + 4 * z ^ 5 + z ^ 7 = 0 := by
-    have H := AdjoinRoot.mk_self (f := f);
-    simp only [f, factor5Row1, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at H;
-    linear_combination H
-  have ch : (5 : AdjoinRoot f) = 0 := by
-    simpa only [Nat.cast_ofNat, map_ofNat, map_zero] using
-      congrArg (AdjoinRoot.mk f) (CharP.cast_eq_zero ((ZMod 5)[X]) 5)
-  have h3 : z ^ 3 = z ^ 3 := by
-    calc
-      _ = (z ^ 1) ^ 2 * z := by ring
-      _ = _ := by
-        rw [pow_one]
-        ring
+  have rel := AdjoinRoot.mk_self (f := f)
+  simp only [f, factor5Row1, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at rel
+  have ch := adjoinRoot_cast_eq_zero f
   have h7 : z ^ 7 = 2 + 2 * z + 4 * z ^ 2 + z ^ 3 + 4 * z ^ 4 + z ^ 5 := by
-    calc
-      _ = (z ^ 3) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h3]
-        linear_combination (1) * rel + (-1 - z - z ^ 2 - z ^ 3 - z ^ 4 - z ^ 5) * ch
+    linear_combination (1) * rel + (-1 - z - z ^ 2 - z ^ 3 - z ^ 4 - z ^ 5) * ch
   have h15 : z ^ 15 = 3 + 3 * z + 3 * z ^ 2 + 3 * z ^ 4 + 4 * z ^ 6 := by
     calc
       _ = (z ^ 7) ^ 2 * z := by ring
@@ -378,22 +320,8 @@ private lemma factor5Row1Irr : Irreducible (factor5Row1 (X : (ZMod 5)[X])) := by
   let primeModulus : Fact (Nat.Prime 5) := ⟨by decide⟩
   let g := factor5Row1 (X : (ZMod 5)[X]);
   have D : g.natDegree = 7 := by dsimp [g, factor5Row1]; compute_degree!
-  have M : g.Monic := by dsimp [g, factor5Row1]; monicity!
-  apply (M.irreducible_iff_lt_natDegree_lt (fun e ↦ by simp [e] at D)).mpr
-  intro h mon deg dv; rw [Finset.mem_Ioc, D] at deg
-  obtain ⟨a, I, div⟩ :=
-    WfDvdMonoid.exists_irreducible_factor (h.not_isUnit_of_natDegree_pos deg.1) mon.ne_zero
-  have le := natDegree_le_of_dvd div mon.ne_zero; have pos := I.natDegree_pos
-  have stop (k : ℕ) (d : a.natDegree ∣ k) (c : IsCoprime g (X ^ 5 ^ k - X)) : False := by
-    have V := (I.natDegree_dvd_iff_dvd_X_pow_card_pow_sub_X (n := k)).mp d
-    exact
-      I.not_isUnit
-        (c.isUnit_of_dvd' (div.trans dv) (by simpa [Nat.card_eq_fintype_card] using V))
-  have v : a.natDegree = 1 ∨ a.natDegree = 2 ∨ a.natDegree = 3 := by omega
-  rcases v with h | h | h
-  · exact stop 2 (by rw [h]; decide) factor5Row1Coprime2
-  · exact stop 2 (by rw [h]) factor5Row1Coprime2
-  · exact stop 3 (by rw [h]) factor5Row1Coprime3
+  exact irreducible_of_degree_le_seven_of_isCoprime (by rw [D]; decide)
+    factor5Row1Coprime2 factor5Row1Coprime3
 
 private abbrev factor5Row2 {R : Type*} [Ring R] (x : R) :=
   3 + x + 4 * x ^ 2 + 2 * x ^ 3 + 3 * x ^ 4 + 4 * x ^ 5 + x ^ 7
@@ -401,37 +329,17 @@ private abbrev factor5Row2 {R : Type*} [Ring R] (x : R) :=
 private lemma factor5Row2Power2 :
     factor5Row2 (X : (ZMod 5)[X]) ∣ X ^ 25 - (1 + 2 * X ^ 2 + 2 * X ^ 3 + 3 * X ^ 4) := by
   let f := factor5Row2 (X : (ZMod 5)[X]); let z := AdjoinRoot.root f
-  have rel : 3 + z + 4 * z ^ 2 + 2 * z ^ 3 + 3 * z ^ 4 + 4 * z ^ 5 + z ^ 7 = 0 := by
-    have H := AdjoinRoot.mk_self (f := f);
-    simp only [f, factor5Row2, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at H;
-    linear_combination H
-  have ch : (5 : AdjoinRoot f) = 0 := by
-    simpa only [Nat.cast_ofNat, map_ofNat, map_zero] using
-      congrArg (AdjoinRoot.mk f) (CharP.cast_eq_zero ((ZMod 5)[X]) 5)
-  have h3 : z ^ 3 = z ^ 3 := by
-    calc
-      _ = (z ^ 1) ^ 2 * z := by ring
-      _ = _ := by
-        rw [pow_one]
-        ring
-  have h6 : z ^ 6 = z ^ 6 := by
-    calc
-      _ = (z ^ 3) ^ 2 := by ring
-      _ = _ := by
-        rw [h3]
-        ring
+  have rel := AdjoinRoot.mk_self (f := f)
+  simp only [f, factor5Row2, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at rel
+  have ch := adjoinRoot_cast_eq_zero f
   have h12 : z ^ 12 = 3 * z + 4 * z ^ 3 + 3 * z ^ 4 + 2 * z ^ 5 := by
-    calc
-      _ = (z ^ 6) ^ 2 := by ring
-      _ = _ := by
-        rw [h6]
-        linear_combination
-          (4 * z + 2 * z ^ 2 + z ^ 3 + z ^ 5) * rel +
-            (-3 * z - 2 * z ^ 2 - 5 * z ^ 3 - 4 * z ^ 4 - 5 * z ^ 5 - 5 * z ^ 6 - 3 * z ^ 7 -
-                    2 * z ^ 8 -
-                  z ^ 9 -
-                z ^ 10) *
-              ch
+    linear_combination
+      (4 * z + 2 * z ^ 2 + z ^ 3 + z ^ 5) * rel +
+        (-3 * z - 2 * z ^ 2 - 5 * z ^ 3 - 4 * z ^ 4 - 5 * z ^ 5 - 5 * z ^ 6 - 3 * z ^ 7 -
+                2 * z ^ 8 -
+              z ^ 9 -
+            z ^ 10) *
+          ch
   have h25 : z ^ 25 = 1 + 2 * z ^ 2 + 2 * z ^ 3 + 3 * z ^ 4 := by
     calc
       _ = (z ^ 12) ^ 2 * z := by ring
@@ -467,25 +375,11 @@ private lemma factor5Row2Coprime2 : IsCoprime (factor5Row2 (X : (ZMod 5)[X])) (X
 private lemma factor5Row2Power3 :
     factor5Row2 (X : (ZMod 5)[X]) ∣ X ^ 125 - (2 * X ^ 2 + 4 * X ^ 4 + X ^ 5) := by
   let f := factor5Row2 (X : (ZMod 5)[X]); let z := AdjoinRoot.root f
-  have rel : 3 + z + 4 * z ^ 2 + 2 * z ^ 3 + 3 * z ^ 4 + 4 * z ^ 5 + z ^ 7 = 0 := by
-    have H := AdjoinRoot.mk_self (f := f);
-    simp only [f, factor5Row2, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at H;
-    linear_combination H
-  have ch : (5 : AdjoinRoot f) = 0 := by
-    simpa only [Nat.cast_ofNat, map_ofNat, map_zero] using
-      congrArg (AdjoinRoot.mk f) (CharP.cast_eq_zero ((ZMod 5)[X]) 5)
-  have h3 : z ^ 3 = z ^ 3 := by
-    calc
-      _ = (z ^ 1) ^ 2 * z := by ring
-      _ = _ := by
-        rw [pow_one]
-        ring
+  have rel := AdjoinRoot.mk_self (f := f)
+  simp only [f, factor5Row2, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at rel
+  have ch := adjoinRoot_cast_eq_zero f
   have h7 : z ^ 7 = 2 + 4 * z + z ^ 2 + 3 * z ^ 3 + 2 * z ^ 4 + z ^ 5 := by
-    calc
-      _ = (z ^ 3) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h3]
-        linear_combination (1) * rel + (-1 - z - z ^ 2 - z ^ 3 - z ^ 4 - z ^ 5) * ch
+    linear_combination (1) * rel + (-1 - z - z ^ 2 - z ^ 3 - z ^ 4 - z ^ 5) * ch
   have h15 : z ^ 15 = 1 + z + z ^ 2 + z ^ 3 + 2 * z ^ 5 + z ^ 6 := by
     calc
       _ = (z ^ 7) ^ 2 * z := by ring
@@ -552,22 +446,8 @@ private lemma factor5Row2Irr : Irreducible (factor5Row2 (X : (ZMod 5)[X])) := by
   let primeModulus : Fact (Nat.Prime 5) := ⟨by decide⟩
   let g := factor5Row2 (X : (ZMod 5)[X]);
   have D : g.natDegree = 7 := by dsimp [g, factor5Row2]; compute_degree!
-  have M : g.Monic := by dsimp [g, factor5Row2]; monicity!
-  apply (M.irreducible_iff_lt_natDegree_lt (fun e ↦ by simp [e] at D)).mpr
-  intro h mon deg dv; rw [Finset.mem_Ioc, D] at deg
-  obtain ⟨a, I, div⟩ :=
-    WfDvdMonoid.exists_irreducible_factor (h.not_isUnit_of_natDegree_pos deg.1) mon.ne_zero
-  have le := natDegree_le_of_dvd div mon.ne_zero; have pos := I.natDegree_pos
-  have stop (k : ℕ) (d : a.natDegree ∣ k) (c : IsCoprime g (X ^ 5 ^ k - X)) : False := by
-    have V := (I.natDegree_dvd_iff_dvd_X_pow_card_pow_sub_X (n := k)).mp d
-    exact
-      I.not_isUnit
-        (c.isUnit_of_dvd' (div.trans dv) (by simpa [Nat.card_eq_fintype_card] using V))
-  have v : a.natDegree = 1 ∨ a.natDegree = 2 ∨ a.natDegree = 3 := by omega
-  rcases v with h | h | h
-  · exact stop 2 (by rw [h]; decide) factor5Row2Coprime2
-  · exact stop 2 (by rw [h]) factor5Row2Coprime2
-  · exact stop 3 (by rw [h]) factor5Row2Coprime3
+  exact irreducible_of_degree_le_seven_of_isCoprime (by rw [D]; decide)
+    factor5Row2Coprime2 factor5Row2Coprime3
 
 private lemma profile5 :
     resolvent (X : (ZMod 5)[X]) = factor5Row0 X * factor5Row1 X * factor5Row2 X := by
@@ -611,21 +491,10 @@ private lemma factors5 :
     simp only [List.map_cons, List.map_nil, D0, D1, D2]
   · intro g H; simp only [List.mem_cons, List.not_mem_nil, or_false] at H;
     rcases H with rfl | rfl | rfl; exacts [factor5Row0Irr, factor5Row1Irr, factor5Row2Irr]
-  · simp only [ne_eq, List.pairwise_cons, List.mem_cons, List.not_mem_nil, or_false,
-      forall_eq_or_imp, add_left_inj, forall_eq, IsEmpty.forall_iff, implies_true,
-      List.Pairwise.nil, and_self, and_true]; repeat' constructor
-    · intro H; have v := congrArg (Polynomial.eval (2 : ZMod 5)) H;
-      simp only [eval_add, eval_ofNat, eval_mul,
-        eval_pow, eval_X, ZMod.pow_card] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (1 : ZMod 5)) H;
-      simp only [eval_add, eval_ofNat, eval_mul,
-        eval_pow, eval_X, one_pow, mul_one] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (1 : ZMod 5)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_one,
-        eval_pow, one_pow] at v; revert v;
-      decide +kernel
+  · apply List.Nodup.of_map (Polynomial.eval (2 : ZMod 5))
+    simp only [List.map_cons, List.map_nil, factor5Row0, factor5Row1, factor5Row2,
+      eval_add, eval_ofNat, eval_mul, eval_X, eval_pow]
+    decide +kernel
 
 private abbrev factor23Row0 {R : Type*} [Ring R] (x : R) :=
   9 + x
@@ -687,33 +556,15 @@ private lemma factor23Row5Power2 :
     factor23Row5 (X : (ZMod 23)[X]) ∣
       X ^ 529 - (22 + 3 * X + 7 * X ^ 2 + 11 * X ^ 3 + 10 * X ^ 4 + 11 * X ^ 5) := by
   let f := factor23Row5 (X : (ZMod 23)[X]); let z := AdjoinRoot.root f
-  have rel : 16 + 11 * z + 8 * z ^ 3 + 7 * z ^ 4 + 21 * z ^ 5 + z ^ 6 = 0 := by
-    have H := AdjoinRoot.mk_self (f := f);
-    simp only [f, factor23Row5, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at H;
-    linear_combination H
-  have ch : (23 : AdjoinRoot f) = 0 := by
-    simpa only [Nat.cast_ofNat, map_ofNat, map_zero] using
-      congrArg (AdjoinRoot.mk f) (CharP.cast_eq_zero ((ZMod 23)[X]) 23)
-  have h2 : z ^ 2 = z ^ 2 := by
-    calc
-      _ = (z ^ 1) ^ 2 := by ring
-      _ = _ := by rw [pow_one]
-  have h4 : z ^ 4 = z ^ 4 := by
-    calc
-      _ = (z ^ 2) ^ 2 := by ring
-      _ = _ := by
-        rw [h2]
-        ring
+  have rel := AdjoinRoot.mk_self (f := f)
+  simp only [f, factor23Row5, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at rel
+  have ch := adjoinRoot_cast_eq_zero f
   have h8 : z ^ 8 = 2 + z + 8 * z ^ 2 + 13 * z ^ 3 + 5 * z ^ 4 + 18 * z ^ 5 := by
-    calc
-      _ = (z ^ 4) ^ 2 := by ring
-      _ = _ := by
-        rw [h4]
-        linear_combination
-          (20 + 2 * z + z ^ 2) * rel +
-            (-14 - 11 * z - 2 * z ^ 2 - 8 * z ^ 3 - 7 * z ^ 4 - 20 * z ^ 5 - 3 * z ^ 6 -
-                z ^ 7) *
-              ch
+    linear_combination
+      (20 + 2 * z + z ^ 2) * rel +
+        (-14 - 11 * z - 2 * z ^ 2 - 8 * z ^ 3 - 7 * z ^ 4 - 20 * z ^ 5 - 3 * z ^ 6 -
+            z ^ 7) *
+          ch
   have h16 : z ^ 16 = 6 + 12 * z + 18 * z ^ 2 + 21 * z ^ 3 + 6 * z ^ 4 + 20 * z ^ 5 := by
     calc
       _ = (z ^ 8) ^ 2 := by ring
@@ -820,36 +671,18 @@ private lemma factor23Row5Power3 :
     factor23Row5 (X : (ZMod 23)[X]) ∣
       X ^ 12167 - (1 + 5 * X + 12 * X ^ 2 + 2 * X ^ 3 + 7 * X ^ 4 + 13 * X ^ 5) := by
   let f := factor23Row5 (X : (ZMod 23)[X]); let z := AdjoinRoot.root f
-  have rel : 16 + 11 * z + 8 * z ^ 3 + 7 * z ^ 4 + 21 * z ^ 5 + z ^ 6 = 0 := by
-    have H := AdjoinRoot.mk_self (f := f);
-    simp only [f, factor23Row5, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at H;
-    linear_combination H
-  have ch : (23 : AdjoinRoot f) = 0 := by
-    simpa only [Nat.cast_ofNat, map_ofNat, map_zero] using
-      congrArg (AdjoinRoot.mk f) (CharP.cast_eq_zero ((ZMod 23)[X]) 23)
-  have h2 : z ^ 2 = z ^ 2 := by
-    calc
-      _ = (z ^ 1) ^ 2 := by ring
-      _ = _ := by rw [pow_one]
-  have h5 : z ^ 5 = z ^ 5 := by
-    calc
-      _ = (z ^ 2) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h2]
-        ring
+  have rel := AdjoinRoot.mk_self (f := f)
+  simp only [f, factor23Row5, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at rel
+  have ch := adjoinRoot_cast_eq_zero f
   have h11 : z ^ 11 = 13 + 7 * z + 20 * z ^ 2 + 6 * z ^ 3 + 5 * z ^ 4 + 21 * z ^ 5 := by
-    calc
-      _ = (z ^ 5) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h5]
-        linear_combination
-          (15 + 18 * z + 18 * z ^ 2 + 20 * z ^ 3 + 2 * z ^ 4 + z ^ 5) * rel +
-            (-11 - 20 * z - 22 * z ^ 2 - 28 * z ^ 3 - 22 * z ^ 4 - 28 * z ^ 5 - 30 * z ^ 6 -
-                      24 * z ^ 7 -
-                    20 * z ^ 8 -
-                  3 * z ^ 9 -
-                z ^ 10) *
-              ch
+    linear_combination
+      (15 + 18 * z + 18 * z ^ 2 + 20 * z ^ 3 + 2 * z ^ 4 + z ^ 5) * rel +
+        (-11 - 20 * z - 22 * z ^ 2 - 28 * z ^ 3 - 22 * z ^ 4 - 28 * z ^ 5 - 30 * z ^ 6 -
+                  24 * z ^ 7 -
+                20 * z ^ 8 -
+              3 * z ^ 9 -
+            z ^ 10) *
+          ch
   have h23 : z ^ 23 = 13 + 17 * z + 10 * z ^ 2 + 11 * z ^ 3 + 21 * z ^ 4 + 17 * z ^ 5 := by
     calc
       _ = (z ^ 11) ^ 2 * z := by ring
@@ -1012,22 +845,8 @@ private lemma factor23Row5Irr : Irreducible (factor23Row5 (X : (ZMod 23)[X])) :=
   let primeModulus : Fact (Nat.Prime 23) := ⟨by decide⟩
   let g := factor23Row5 (X : (ZMod 23)[X]);
   have D : g.natDegree = 6 := by dsimp [g, factor23Row5]; compute_degree!
-  have M : g.Monic := by dsimp [g, factor23Row5]; monicity!
-  apply (M.irreducible_iff_lt_natDegree_lt (fun e ↦ by simp [e] at D)).mpr
-  intro h mon deg dv; rw [Finset.mem_Ioc, D] at deg
-  obtain ⟨a, I, div⟩ :=
-    WfDvdMonoid.exists_irreducible_factor (h.not_isUnit_of_natDegree_pos deg.1) mon.ne_zero
-  have le := natDegree_le_of_dvd div mon.ne_zero; have pos := I.natDegree_pos
-  have stop (k : ℕ) (d : a.natDegree ∣ k) (c : IsCoprime g (X ^ 23 ^ k - X)) : False := by
-    have V := (I.natDegree_dvd_iff_dvd_X_pow_card_pow_sub_X (n := k)).mp d
-    exact
-      I.not_isUnit
-        (c.isUnit_of_dvd' (div.trans dv) (by simpa [Nat.card_eq_fintype_card] using V))
-  have v : a.natDegree = 1 ∨ a.natDegree = 2 ∨ a.natDegree = 3 := by omega
-  rcases v with h | h | h
-  · exact stop 2 (by rw [h]; decide) factor23Row5Coprime2
-  · exact stop 2 (by rw [h]) factor23Row5Coprime2
-  · exact stop 3 (by rw [h]) factor23Row5Coprime3
+  exact irreducible_of_degree_le_seven_of_isCoprime (by rw [D]; decide)
+    factor23Row5Coprime2 factor23Row5Coprime3
 
 private abbrev factor23Row6 {R : Type*} [Ring R] (x : R) :=
   16 + 5 * x + 15 * x ^ 2 + 10 * x ^ 3 + 18 * x ^ 4 + 22 * x ^ 5 + x ^ 6
@@ -1036,32 +855,14 @@ private lemma factor23Row6Power2 :
     factor23Row6 (X : (ZMod 23)[X]) ∣
       X ^ 529 - (X + 5 * X ^ 2 + 3 * X ^ 3 + X ^ 4 + 4 * X ^ 5) := by
   let f := factor23Row6 (X : (ZMod 23)[X]); let z := AdjoinRoot.root f
-  have rel : 16 + 5 * z + 15 * z ^ 2 + 10 * z ^ 3 + 18 * z ^ 4 + 22 * z ^ 5 + z ^ 6 = 0 := by
-    have H := AdjoinRoot.mk_self (f := f);
-    simp only [f, factor23Row6, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at H;
-    linear_combination H
-  have ch : (23 : AdjoinRoot f) = 0 := by
-    simpa only [Nat.cast_ofNat, map_ofNat, map_zero] using
-      congrArg (AdjoinRoot.mk f) (CharP.cast_eq_zero ((ZMod 23)[X]) 23)
-  have h2 : z ^ 2 = z ^ 2 := by
-    calc
-      _ = (z ^ 1) ^ 2 := by ring
-      _ = _ := by rw [pow_one]
-  have h4 : z ^ 4 = z ^ 4 := by
-    calc
-      _ = (z ^ 2) ^ 2 := by ring
-      _ = _ := by
-        rw [h2]
-        ring
+  have rel := AdjoinRoot.mk_self (f := f)
+  simp only [f, factor23Row6, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at rel
+  have ch := adjoinRoot_cast_eq_zero f
   have h8 : z ^ 8 = 19 + 4 * z ^ 2 + 12 * z ^ 3 + 5 * z ^ 4 + z ^ 5 := by
-    calc
-      _ = (z ^ 4) ^ 2 := by ring
-      _ = _ := by
-        rw [h4]
-        linear_combination
-          (6 + z + z ^ 2) * rel +
-            (-5 - 2 * z - 5 * z ^ 2 - 4 * z ^ 3 - 6 * z ^ 4 - 7 * z ^ 5 - 2 * z ^ 6 - z ^ 7) *
-              ch
+    linear_combination
+      (6 + z + z ^ 2) * rel +
+        (-5 - 2 * z - 5 * z ^ 2 - 4 * z ^ 3 - 6 * z ^ 4 - 7 * z ^ 5 - 2 * z ^ 6 - z ^ 7) *
+          ch
   have h16 : z ^ 16 = 5 * z + 9 * z ^ 3 + 5 * z ^ 4 + 22 * z ^ 5 := by
     calc
       _ = (z ^ 8) ^ 2 := by ring
@@ -1161,36 +962,18 @@ private lemma factor23Row6Power3 :
     factor23Row6 (X : (ZMod 23)[X]) ∣
       X ^ 12167 - (12 + 4 * X + 15 * X ^ 2 + 9 * X ^ 3 + 9 * X ^ 4 + 8 * X ^ 5) := by
   let f := factor23Row6 (X : (ZMod 23)[X]); let z := AdjoinRoot.root f
-  have rel : 16 + 5 * z + 15 * z ^ 2 + 10 * z ^ 3 + 18 * z ^ 4 + 22 * z ^ 5 + z ^ 6 = 0 := by
-    have H := AdjoinRoot.mk_self (f := f);
-    simp only [f, factor23Row6, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at H;
-    linear_combination H
-  have ch : (23 : AdjoinRoot f) = 0 := by
-    simpa only [Nat.cast_ofNat, map_ofNat, map_zero] using
-      congrArg (AdjoinRoot.mk f) (CharP.cast_eq_zero ((ZMod 23)[X]) 23)
-  have h2 : z ^ 2 = z ^ 2 := by
-    calc
-      _ = (z ^ 1) ^ 2 := by ring
-      _ = _ := by rw [pow_one]
-  have h5 : z ^ 5 = z ^ 5 := by
-    calc
-      _ = (z ^ 2) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h2]
-        ring
+  have rel := AdjoinRoot.mk_self (f := f)
+  simp only [f, factor23Row6, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at rel
+  have ch := adjoinRoot_cast_eq_zero f
   have h11 : z ^ 11 = 19 * z + 16 * z ^ 3 + 17 * z ^ 4 + z ^ 5 := by
-    calc
-      _ = (z ^ 5) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h5]
-        linear_combination
-          (6 * z + z ^ 2 + 6 * z ^ 3 + z ^ 4 + z ^ 5) * rel +
-            (-5 * z - 2 * z ^ 2 - 9 * z ^ 3 - 6 * z ^ 4 - 10 * z ^ 5 - 10 * z ^ 6 -
-                      7 * z ^ 7 -
-                    7 * z ^ 8 -
-                  2 * z ^ 9 -
-                z ^ 10) *
-              ch
+    linear_combination
+      (6 * z + z ^ 2 + 6 * z ^ 3 + z ^ 4 + z ^ 5) * rel +
+        (-5 * z - 2 * z ^ 2 - 9 * z ^ 3 - 6 * z ^ 4 - 10 * z ^ 5 - 10 * z ^ 6 -
+                  7 * z ^ 7 -
+                7 * z ^ 8 -
+              2 * z ^ 9 -
+            z ^ 10) *
+          ch
   have h23 : z ^ 23 = 6 + 8 * z + 22 * z ^ 2 + 4 * z ^ 3 + 6 * z ^ 4 + 15 * z ^ 5 := by
     calc
       _ = (z ^ 11) ^ 2 * z := by ring
@@ -1351,22 +1134,8 @@ private lemma factor23Row6Irr : Irreducible (factor23Row6 (X : (ZMod 23)[X])) :=
   let primeModulus : Fact (Nat.Prime 23) := ⟨by decide⟩
   let g := factor23Row6 (X : (ZMod 23)[X]);
   have D : g.natDegree = 6 := by dsimp [g, factor23Row6]; compute_degree!
-  have M : g.Monic := by dsimp [g, factor23Row6]; monicity!
-  apply (M.irreducible_iff_lt_natDegree_lt (fun e ↦ by simp [e] at D)).mpr
-  intro h mon deg dv; rw [Finset.mem_Ioc, D] at deg
-  obtain ⟨a, I, div⟩ :=
-    WfDvdMonoid.exists_irreducible_factor (h.not_isUnit_of_natDegree_pos deg.1) mon.ne_zero
-  have le := natDegree_le_of_dvd div mon.ne_zero; have pos := I.natDegree_pos
-  have stop (k : ℕ) (d : a.natDegree ∣ k) (c : IsCoprime g (X ^ 23 ^ k - X)) : False := by
-    have V := (I.natDegree_dvd_iff_dvd_X_pow_card_pow_sub_X (n := k)).mp d
-    exact
-      I.not_isUnit
-        (c.isUnit_of_dvd' (div.trans dv) (by simpa [Nat.card_eq_fintype_card] using V))
-  have v : a.natDegree = 1 ∨ a.natDegree = 2 ∨ a.natDegree = 3 := by omega
-  rcases v with h | h | h
-  · exact stop 2 (by rw [h]; decide) factor23Row6Coprime2
-  · exact stop 2 (by rw [h]) factor23Row6Coprime2
-  · exact stop 3 (by rw [h]) factor23Row6Coprime3
+  exact irreducible_of_degree_le_seven_of_isCoprime (by rw [D]; decide)
+    factor23Row6Coprime2 factor23Row6Coprime3
 
 private lemma profile23 :
     resolvent (X : (ZMod 23)[X]) =
@@ -1433,108 +1202,11 @@ private lemma factors23 :
     rcases H with rfl | rfl | rfl | rfl | rfl | rfl | rfl;
     exacts [factor23Row0Irr, factor23Row1Irr, factor23Row2Irr, factor23Row3Irr,
       factor23Row4Irr, factor23Row5Irr, factor23Row6Irr]
-  · simp only [ne_eq, List.pairwise_cons, List.mem_cons, List.not_mem_nil, or_false,
-      forall_eq_or_imp, add_left_inj, forall_eq, IsEmpty.forall_iff, implies_true,
-      List.Pairwise.nil, and_self, and_true]; repeat' constructor
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [eval_ofNat] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row0, factor23Row2, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row0, factor23Row3, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row0, factor23Row4, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row0, factor23Row5, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row0, factor23Row6, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row1, factor23Row2, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row1, factor23Row3, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row1, factor23Row4, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row1, factor23Row5, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row1, factor23Row6, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [eval_ofNat] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row2, factor23Row4, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row2, factor23Row5, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row2, factor23Row6, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row3, factor23Row4, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row3, factor23Row5, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row3, factor23Row6, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row4, factor23Row5, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row4, factor23Row6, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (2 : ZMod 23)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, eval_pow] at v; revert v;
-      decide +kernel
+  · apply List.Nodup.of_map (Polynomial.eval (2 : ZMod 23))
+    simp only [List.map_cons, List.map_nil, factor23Row0, factor23Row1, factor23Row2,
+      factor23Row3, factor23Row4, factor23Row5, factor23Row6,
+      eval_add, eval_ofNat, eval_mul, eval_X, eval_pow]
+    decide +kernel
 
 private abbrev factor31Row0 {R : Type*} [Ring R] (x : R) :=
   23 + 18 * x + 4 * x ^ 2 + x ^ 3
@@ -1692,86 +1364,11 @@ private lemma factors31 :
     rcases H with rfl | rfl | rfl | rfl | rfl | rfl | rfl;
     exacts [factor31Row0Irr, factor31Row1Irr, factor31Row2Irr, factor31Row3Irr,
       factor31Row4Irr, factor31Row5Irr, factor31Row6Irr]
-  · simp only [ne_eq, List.pairwise_cons, List.mem_cons, List.not_mem_nil, or_false,
-      forall_eq_or_imp, add_left_inj, forall_eq, IsEmpty.forall_iff, implies_true,
-      List.Pairwise.nil, and_self, and_true]; repeat' constructor
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_ofNat] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_ofNat, eval_add, eval_mul, eval_X, mul_zero, add_zero] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_ofNat, eval_add, eval_mul, eval_X, mul_zero, add_zero] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_ofNat, eval_add, eval_mul, eval_X, mul_zero, add_zero] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero] at v; revert v;
-      decide +kernel
+  · apply List.Nodup.of_map (Polynomial.eval (0 : ZMod 31))
+    simp only [List.map_cons, List.map_nil, factor31Row0, factor31Row1, factor31Row2,
+      factor31Row3, factor31Row4, factor31Row5, factor31Row6,
+      eval_add, eval_ofNat, eval_mul, eval_X, eval_pow]
+    decide +kernel
 
 private def possible : List ℕ → Finset ℕ
   | [] => {0}

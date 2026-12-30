@@ -16,10 +16,8 @@ public import CSLibExt.Complexity.NPComplete.TotalColoringDefs
 /-!
 # TOTAL COLORING OF REGULAR BIPARTITE GRAPHS: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.TotalColoringRegularBipartiteWanted` use, moved here so that their
-proofs can import them. The definitions take any `k`; `3 ≤ k` is a hypothesis of the wanted
-statements only.
+The definitions used by `CSLibExt.Complexity.NPComplete.TotalColoringRegularBipartiteNPComplete`
+take any `k`; `3 ≤ k` is a hypothesis of the NP-completeness theorem only.
 
 Fix an integer `k ≥ 3`.
 INSTANCE: a finite simple undirected graph `G = (V, E)` with `V` nonempty that is `k`-regular

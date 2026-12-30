@@ -11,10 +11,9 @@ module
 public import Mathlib.NumberTheory.Pell
 public import Mathlib.Data.Nat.Prime.Defs
 import Mathlib.Algebra.Field.ZMod
-import Mathlib.Algebra.GCDMonoid.Nat
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+import MathlibExt.NumberTheory.PellTwicePrimeFactorSplit
 
 /-!
 # The solvable sign of two in a family of Pell equations
@@ -26,35 +25,6 @@ import Mathlib.Tactic.Ring
 -/
 
 namespace MetaMathlibExt
-private lemma factor_split {p A B k : ℕ} (hp : p.Prime) (hc : A.Coprime B)
-    (hh : A * B = 2 * p * k ^ 2) : ∃ r s : ℕ,
-    (A=r^2 ∧ B=2*p*s^2) ∨ (A=2*r^2 ∧ B=p*s^2) ∨
-    (A=p*r^2 ∧ B=2*s^2) ∨ (A=2*p*r^2 ∧ B=s^2) := by
-  obtain ⟨d,e,hd,he,hde⟩ := Nat.dvd_mul.mp (show 2*p ∣ A*B from ⟨_,hh⟩)
-  obtain ⟨a,ha⟩ := hd; obtain ⟨b,hb⟩ := he
-  have hab : a*b=k^2 := by
-    apply Nat.eq_of_mul_eq_mul_left (Nat.mul_pos (by decide : 0 < 2) hp.pos)
-    calc 2*p*(a*b) = (d*a)*(e*b) := by rw [← hde]; ring
-         _ = _ := by rw [← ha,← hb,hh]
-  have hcop : a.Coprime b := Nat.Coprime.of_dvd_left (ha ▸ dvd_mul_left ..)
-    (Nat.Coprime.of_dvd_right (hb ▸ dvd_mul_left ..) hc)
-  have extSq {a b : ℕ} (H : a.Coprime b) (h : a*b=k^2) : ∃ t : ℕ, a=t^2 := by
-    apply exists_eq_pow_of_mul_eq_pow _ h; change IsUnit (Nat.gcd a b); rw [H.gcd_eq_one]; simp
-  obtain ⟨r,hr⟩ := extSq hcop hab; obtain ⟨s,hs⟩ := extSq hcop.symm (mul_comm a b ▸ hab)
-  rw [hr] at ha; rw [hs] at hb; refine ⟨r,s,?_⟩
-  obtain ⟨i,j,hi,hj,hij⟩ := Nat.dvd_mul.mp (show d ∣ 2*p from ⟨e,hde.symm⟩)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hi with h|h <;> subst i <;>
-    rcases (Nat.dvd_prime hp).mp hj with h|h <;> subst j <;> subst d
-  · simp only [one_mul] at hde ha; rw [hde] at hb; exact Or.inl ⟨ha,hb⟩
-  · simp only [one_mul] at hde ha
-    have E : e=2 := Nat.eq_of_mul_eq_mul_left hp.pos (hde.trans (mul_comm ..))
-    exact Or.inr (Or.inr (Or.inl ⟨ha,E ▸ hb⟩))
-  · simp only [mul_one] at hde ha
-    have E : e=p := Nat.eq_of_mul_eq_mul_left (by decide : 0<2) hde
-    exact Or.inr (Or.inl ⟨ha,E ▸ hb⟩)
-  · have E : e=1 := Nat.eq_of_mul_eq_mul_left (Nat.mul_pos (by decide : 0<2) hp.pos)
-      (by simpa using hde)
-    exact Or.inr (Or.inr (Or.inr ⟨ha,by simpa [E] using hb⟩))
 
 private lemma one_sign {p : ℕ} (hp : p.Prime) (hm : p % 4 = 3) :
     (∃ x y : ℤ, x^2-2*p*y^2=2) ∨ ∃ x y : ℤ, x^2-2*p*y^2= -2 := by

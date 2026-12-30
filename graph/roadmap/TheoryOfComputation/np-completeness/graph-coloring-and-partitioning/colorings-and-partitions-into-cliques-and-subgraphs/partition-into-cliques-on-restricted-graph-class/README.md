@@ -57,7 +57,7 @@
 - [PARTITION INTO CLIQUES ON LOCALLY CONNECTED GRAPHS is NP-complete](partition-into-cliques-locally-connected-2.md)
 - [Well-formed instances of PARTITION INTO CLIQUES ON GRAPHS OF MAXIMUM DEGREE AT MOST k](well-formed-10.md)
 - [PARTITION INTO CLIQUES ON GRAPHS OF MAXIMUM DEGREE AT MOST k as a decision problem](partition-into-cliques-max-degree-dec.md)
-- [PARTITION INTO CLIQUES on graphs of maximum degree at most `k` belongs to NP for every fixed `k ≥ 3`](partition-into-cliques-max-degree-mem-np.md)
+- [PARTITION INTO CLIQUES on graphs of maximum degree at most `k` belongs to NP for every fixed `k : ℕ`](partition-into-cliques-max-degree-mem-np.md)
 - [SAT reduces to PARTITION INTO CLIQUES on graphs of maximum degree at most `k` for every fixed `k ≥ 3`](sat-dec-poly-many-one-red-partition-into-11.md)
 - [PARTITION INTO CLIQUES ON GRAPHS OF MAXIMUM DEGREE AT MOST k is NP-complete](partition-into-cliques-max-degree-np-com.md)
 - [Monopolar graphs](is-monopolar.md)

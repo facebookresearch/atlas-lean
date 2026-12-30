@@ -19,12 +19,14 @@ First suppose $C \subseteq V \setminus S$ is nonempty and strictly $(1 - q)$-coh
 
 ## Depends on
 
-- [Networked coordination game and contagion threshold](../../../GameTheory/noncooperative-games/potential-games/network-contagion-and-influence/networked-coordination-game-and-contagion-threshold.md)
+- [Progressive best-response step](../../../GameTheory/noncooperative-games/potential-games/network-contagion-and-influence/progressive-best-response-step.md)
+- [Contagious sets under progressive updates](../../../GameTheory/noncooperative-games/potential-games/network-contagion-and-influence/contagious-sets.md)
 - [Monotonicity and termination of irreversible threshold processes](../../../GraphTheory/social-networks/termination-of-threshold-activation-processes.md)
 
 ## Proof depends on
 
-- [Networked coordination game and contagion threshold](../../../GameTheory/noncooperative-games/potential-games/network-contagion-and-influence/networked-coordination-game-and-contagion-threshold.md)
+- [Progressive best-response step](../../../GameTheory/noncooperative-games/potential-games/network-contagion-and-influence/progressive-best-response-step.md)
+- [Contagious sets under progressive updates](../../../GameTheory/noncooperative-games/potential-games/network-contagion-and-influence/contagious-sets.md)
 
 ## Sources
 

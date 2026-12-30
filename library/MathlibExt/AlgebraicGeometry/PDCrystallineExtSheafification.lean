@@ -37,7 +37,7 @@ namespace MathlibExt.AlgebraicGeometry.PDCrystallineExtSheafification
 open _root_.CategoryTheory _root_.CategoryTheory.Limits Opposite
 open GeometricPDCrystallineTests GeometricPDCrystallineSheaves
 
-variable (p : ℕ) [Fact p.Prime] (A : PDBase) (S : Over A.reduction)
+variable (p : ℕ) (A : PDBase) (S : Over A.reduction)
 
 /-- The additive-module coefficient ring is the actual structure-ring sheaf. -/
 def coefficientRing : Sheaf (topology p A S) RingCat.{1} :=
@@ -73,7 +73,6 @@ def nativeModule (n : ℕ) : GeometricPDModuleCrystals.Modules p A S :=
 def additiveSheaf (n : ℕ) : CoefficientSheaves p A S :=
   (SheafOfModules.toSheaf (coefficientRing p A S)).obj (moduleSheaf p A S F n)
 
-omit [Fact p.Prime] in
 /-- Restriction of coefficients changes no additive section or restriction map. -/
 theorem nativeModule_isSheaf (n : ℕ) : Presheaf.IsSheaf (topology p A S)
     (nativeModule p A S F n).presheaf := by

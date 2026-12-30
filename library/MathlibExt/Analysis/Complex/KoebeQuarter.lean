@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.Complex.Basic
 import Mathlib.Algebra.Module.StablyFree.Basic
 import Mathlib.Algebra.Order.Star.Real
@@ -2058,7 +2059,9 @@ private theorem koebe_c_le_one (k G : ℂ → ℂ) (m : ℂ → ℂ) (c : ℂ)
       linarith
     linarith [hδle, g1, g2, hfin]
 
-private theorem koebe_bieberbach
+/-- If `g` is holomorphic and injective on the open unit disk with `g(0) = 0` and `g'(0) = 1`,
+then `‖g''(0)‖ ≤ 4`. -/
+theorem koebe_bieberbach
     (g : ℂ → ℂ)
     (hg : DifferentiableOn ℂ g (Metric.ball (0 : ℂ) 1))
     (hginj : Set.InjOn g (Metric.ball (0 : ℂ) 1))

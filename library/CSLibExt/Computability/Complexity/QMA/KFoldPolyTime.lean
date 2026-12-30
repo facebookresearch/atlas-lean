@@ -152,13 +152,23 @@ private theorem filter_flatMap_eq {β γ : Type} (p : β → Bool) (f : β → L
 
 /-! ### Gates on computed qubit indices -/
 
-private theorem polyRaw_controlledGate (U : Matrix (Fin 2) (Fin 2) QuantumGates.GRat) {c t : α → ℕ}
+/-- **Controlled gates are raw polynomial-time in their qubits.** For a fixed $2 \times 2$
+matrix $U$ of Gaussian rationals and raw polynomial-time maps $c, t : \alpha \to \mathbb{N}$, the
+map sending $a$ to the gate $U$ on target $t(a)$ controlled by $c(a)$ is raw polynomial-time.
+
+Source: derived here. -/
+theorem polyRaw_controlledGate (U : Matrix (Fin 2) (Fin 2) QuantumGates.GRat) {c t : α → ℕ}
     (hc : PolyRaw c) (ht : PolyRaw t) :
     PolyRaw (fun a => QuantumGates.controlledGate U (c a) (t a)) :=
   (polyRaw_iteLt hc ht (PolyRaw.pair hc (PolyRaw.pair ht (PolyRaw.const _)))
     (PolyRaw.pair ht (PolyRaw.pair hc (PolyRaw.const _)))).congr fun _ => rfl
 
-private theorem polyRaw_embeddedGate (U : Matrix (Fin 2) (Fin 2) QuantumGates.GRat) {c t : α → ℕ}
+/-- **Embedded gates are raw polynomial-time in their qubits.** For a fixed $2 \times 2$ matrix
+$U$ of Gaussian rationals and raw polynomial-time maps $c, t : \alpha \to \mathbb{N}$, the map
+sending $a$ to the gate $U$ on qubit $c(a)$ with spectator $t(a)$ is raw polynomial-time.
+
+Source: derived here. -/
+theorem polyRaw_embeddedGate (U : Matrix (Fin 2) (Fin 2) QuantumGates.GRat) {c t : α → ℕ}
     (hc : PolyRaw c) (ht : PolyRaw t) :
     PolyRaw (fun a => QuantumGates.embeddedGate U (c a) (t a)) :=
   (polyRaw_iteLt hc ht (PolyRaw.pair hc (PolyRaw.pair ht (PolyRaw.const _)))

@@ -23,7 +23,7 @@ example : ¬ generalizedTau 6 1 ≡ 0 [ZMOD 3] := by
 
 -- For k = -4 and n = 2, the index and the modulus share a factor.
 example : 2 * generalizedTau (-4) 3 ≡ 0 [ZMOD 4] :=
-  mul_generalizedTau_succ_modEq_zero 2 (by decide) (-4) (by decide)
+  mul_generalizedTau_succ_modEq_zero 2 (by decide) (-4)
 
 -- At n = k = 2, the unweighted coefficient is odd.
 open PowerSeries in

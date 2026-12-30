@@ -1,6 +1,11 @@
 # Conjunctive queries
 
-- [Bag semantics of CQs: bag containment and bag equivalence](bag-semantics-of-cqs-bag-containment-and-bag-equivalence.md)
+- [Answer multiplicity of a conjunctive query on a bag database](bag-answer-multiplicity.md)
+- [Bag containment of conjunctive queries](bag-containment-of-conjunctive-queries.md)
+- [Bag equivalence of conjunctive queries](bag-equivalence-of-conjunctive-queries.md)
+- [Isomorphism of conjunctive queries with repeated atoms](isomorphism-of-conjunctive-queries-with-repetitions.md)
+- [Bag equivalence is query isomorphism](bag-equivalence-iff-query-isomorphism.md)
+- [Bag equivalence and graph isomorphism are polynomial-time equivalent](bag-equivalence-and-graph-isomorphism.md)
 - [Equivalence of conjunctive queries is NP-complete](remaining-clauses-of-containment-equivalence-and-evaluation.md)
 - [Answers of a conjunctive query](answers-of-a-conjunctive-query.md)
 - [Conjunctive queries are preserved under homomorphisms](conjunctive-queries-are-preserved-under-homomorphisms.md)
@@ -194,3 +199,5 @@
 - [Containment of unions of conjunctive queries with inequalities](contained-4.md)
 
 - [Answers of a union of conjunctive queries with inequalities](answers-4.md)
+
+The set-semantics homomorphism criterion does not suffice for bag containment. For example, $R(x),R(x)$ and $R(x)$ with head $x$ admit the identity mapping in either direction if atom repetitions are ignored. At a fact of multiplicity two the first query returns four copies and the second returns two. This is Example 5.1 of S. Chaudhuri and M. Y. Vardi, *Optimization of Real Conjunctive Queries*, PODS 1993, §5, p. 65 (not read; unverified).

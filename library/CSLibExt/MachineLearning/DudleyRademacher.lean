@@ -310,20 +310,6 @@ private lemma levelRad_zero {n : ℕ} : levelRad (n := n) 0 = √↑n := rfl
 private lemma levelRad_succ {n : ℕ} (j : ℕ) :
     levelRad (n := n) (j + 1) = ↑(dudleyScale j * NNReal.sqrt n) := rfl
 
-private lemma levelSet_subset {n : ℕ} (hn : 1 ≤ n) {U : Set (Fin n → ℝ)}
-    (h0 : 0 ∈ U) (hU : ∀ a ∈ U, ∀ i, |a i| ≤ 1) (ℓ : ℕ) :
-    levelSet hn h0 hU ℓ ⊆ U := by
-  cases ℓ with
-  | zero =>
-      rw [levelSet_zero]
-      intro x hx
-      simp only [Set.mem_singleton_iff] at hx
-      subst hx
-      exact h0
-  | succ j =>
-      rw [levelSet_succ]
-      exact (coverSet_spec hn h0 hU j).1
-
 private lemma levelSet_finite {n : ℕ} (hn : 1 ≤ n) {U : Set (Fin n → ℝ)}
     (h0 : 0 ∈ U) (hU : ∀ a ∈ U, ∀ i, |a i| ≤ 1) (ℓ : ℕ) :
     (levelSet hn h0 hU ℓ).Finite := by

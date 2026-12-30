@@ -135,13 +135,6 @@ theorem hasDerivAt_log_frontier (t : ℝ) {q : ℝ} (hq : 0 < q) :
     div_one, Real.rpow_neg_one]
   exact ((Real.hasDerivAt_exp t).mul_const q⁻¹).neg
 
-theorem tendsto_tail (t : ℝ) : Tendsto (fun q : ℝ => q ^ ((1 : ℝ) * 1) *
-    (1 - (source t (Iic q)).toReal)) atTop (𝓝 0) := by
-  refine tendsto_const_nhds.congr' ?_
-  filter_upwards [eventually_ge_atTop 1] with q hq
-  rw [source, Measure.dirac_apply_of_mem (mem_Iic.2 hq)]
-  simp
-
 -- The theorem applies: both claims hold for the example.
 theorem frechet_example :
     (∀ t q, 0 < q → HasDerivAt (fun s => Real.log (frontier s (Iic q)).toReal)
@@ -152,18 +145,14 @@ theorem frechet_example :
   have key := hasDerivAt_log_frontier_and_tendsto (θ := 1) (β := 1) (F := frontier)
     (G := source) (α := Real.exp) one_pos
     (fun t => isProbabilityMeasure_frechet (Real.exp_pos t))
-    (fun t => by rw [frontier, frechet_measure_Iic, frechetCdf_of_nonpos _ le_rfl,
-      ENNReal.ofReal_zero])
     (fun t q hq => by rw [frontier_Iic, frechetCdf_of_pos _ hq]; exact Real.exp_pos _)
-    (fun t => ⟨by rw [source]; infer_instance,
-      by simp [source]⟩)
     Real.exp_pos
     (fun t => by
       by_contra h
       have h1 := moment_source t
       rw [integral_undef h] at h1
       exact zero_ne_one h1)
-    (fun t q hq => hasDerivAt_log_frontier t hq) tendsto_tail
+    (fun t q hq => hasDerivAt_log_frontier t hq)
   refine ⟨key.1, key.2 (fun t => by rw [knowledgeStock_eq]; exact ENNReal.ofReal_ne_top) ?_⟩
   simp only [knowledgeStock_eq, ENNReal.toReal_ofReal (Real.exp_pos _).le]
   exact Real.tendsto_exp_atTop

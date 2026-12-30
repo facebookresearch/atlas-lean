@@ -1,6 +1,6 @@
 # Breaking points are bounded by a level of at most 2n − 1 lines
 
-Let $(p, H)$ be an apportionment instance with $n$ states. At most $2n - 1$ of its seat lines meet the threshold $\lambda_H$. Let $F$ be the family of the seat lines that meet $\lambda_H$, and let $k$ be the number of seat lines that lie strictly below $\lambda_H$ on all of $[0, 1]$. Then $1 \le H - k \le |F|$ and $\lambda_H = \lambda^F_{H - k}$ on $[0, 1]$. Consequently the number of breaking points of $(p, H)$ in $(0, 1)$ is at most the number of vertices of $\lambda^F_{H - k}$ in $(0, 1)$.
+Let $(p, H)$ be an apportionment instance with $n \ge 1$ states. At most $2n - 1$ of its seat lines meet the threshold $\lambda_H$. Let $F$ be the family of the seat lines that meet $\lambda_H$, and let $k$ be the number of seat lines that lie strictly below $\lambda_H$ on all of $[0, 1]$. Then $1 \le H - k \le |F|$ and $\lambda_H = \lambda^F_{H - k}$ on $[0, 1]$. Consequently the number of breaking points of $(p, H)$ in $(0, 1)$ is at most the number of vertices of $\lambda^F_{H - k}$ in $(0, 1)$.
 
 ## Remarks
 
@@ -27,6 +27,8 @@ Write $\ell_{i,t}$ for the seat lines and $\lambda = \lambda_H$. Lines are count
 
 ## Depends on
 
+- [Apportionment instance](apportionment-instance.md)
+- [Breaking points](breaking-points.md)
 - [Seat lines and the threshold of an apportionment instance](seat-lines-and-the-threshold-of-an-apportionment-instance.md)
 
 ## Proof depends on

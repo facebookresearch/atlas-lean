@@ -34,6 +34,10 @@ Break the construction and well-definedness into: (1) definition of the function
 - [Pontryagin–Thom isomorphism for framed cobordism](../spectra-and-framed-bordism/pontryagin-thom-framed-bordism.md)
 - [Poincaré duality: for a closed R-oriented n-manifold M, α ↦ [M] ⌢ α is an isomorphism H^k(M; R) → H_{n−k}(M; R)](../../orientation-duality/poincare-duality-theorem.md)
 - [Mod-2 Steenrod squares](../steenrod-algebra-and-adams-spectral-sequence/steenrod-squares.md)
+- [Alternating bilinear forms](../../../../LinearAlgebra/bilinear-and-quadratic-forms/bilinear-forms-are-determined-on-pairs-of-basis/alternating-bilinear-forms.md), for the condition $\langle x,x\rangle=0$ on the middle cohomology pairing.
+- [Nondegenerate bilinear forms](../../../../LinearAlgebra/bilinear-and-quadratic-forms/bilinear-forms-are-determined-on-pairs-of-basis/nondegenerate-bilinear-forms.md), for separation in both arguments of the pairing.
+- [The interaction term of an additive increment](../../../../LinearAlgebra/bilinear-and-quadratic-forms/polarization-by-finite-differences/the-interaction-term-of-an-additive-increment.md), for the polarization of $q$ in the quadratic refinement identity.
+- [Is Symplectic Basis](../../../../LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/is-symplectic-basis.md), for the pairs $e_i,f_i$ in the Arf sum.
 
 ## Proof depends on
 
@@ -41,6 +45,7 @@ Break the construction and well-definedness into: (1) definition of the function
 - [Pontryagin–Thom isomorphism for framed cobordism](../spectra-and-framed-bordism/pontryagin-thom-framed-bordism.md)
 - [Poincaré duality: for a closed R-oriented n-manifold M, α ↦ [M] ⌢ α is an isomorphism H^k(M; R) → H_{n−k}(M; R)](../../orientation-duality/poincare-duality-theorem.md)
 - [Mod-2 Steenrod squares](../steenrod-algebra-and-adams-spectral-sequence/steenrod-squares.md)
+- [Linear Darboux theorem](../../../../LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/exists-is-symplectic-basis.md), for existence of a symplectic basis of the finite-dimensional $\mathbb F_2$-space with its nondegenerate alternating pairing.
 
 ## Sources
 

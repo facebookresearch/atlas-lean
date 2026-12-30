@@ -838,9 +838,6 @@ private def gramE8 : Fin 8 → Fin 8 → ℤ :=
 private theorem gramOK : ∀ i j : Fin 8, ∑ k : Fin 8, basisB i k * basisB j k = 4 * gramE8 i j := by
   decide +kernel
 
-private theorem normOK : ∀ i : Fin 8, ∑ k : Fin 8, basisB i k ^ 2 = 8 := by
-  decide +kernel
-
 private theorem latticeFwd (v c : Fin 8 → ℤ)
     (hc : ∀ k : Fin 8, ∑ i : Fin 8, c i * basisB i k = v k) :
     (∀ k : Fin 8, v k % 2 = v 0 % 2) ∧ (∑ k : Fin 8, v k) % 4 = 0 := by

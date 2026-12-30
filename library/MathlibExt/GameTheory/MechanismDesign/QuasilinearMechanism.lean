@@ -383,12 +383,12 @@ theorem vickrey_isIndividuallyRational {n : ℕ} [Nonempty (Fin n)] :
     intro i v b hv hb
     rw [vickrey_utility, vickreyUtility_fin_one]
     exact hv
-  · intro i v b hv hb
+  · intro i v b _ _
     have hn : 2 ≤ n := by
       have hlt := i.isLt
       omega
     rw [vickrey_utility]
-    exact vickrey_ir hn i hv b
+    exact vickrey_ir hn i b
 
 /-- **The Vickrey auction is normalized:** with a positive number of bidders, a bidder who
 bids `0` against nonnegative bids pays `0`. -/

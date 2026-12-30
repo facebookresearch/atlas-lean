@@ -834,17 +834,10 @@ private theorem wittLongestLyndonSuffix_le_suffix {α : Type*} [LinearOrder α]
 
 private theorem wittStandardFactorization_append {α : Type*} [LinearOrder α]
     {u v : List α} (hu : IsLyndonWord u) (hv : IsLyndonWord v)
-    (hu2 : 2 ≤ u.length)
-    (hvu : v ≤ wittLongestLyndonSuffix u hu2) :
-    let hw2 : 2 ≤ (u ++ v).length := by
-      simp only [List.length_append]
-      omega
+    (hw2 : 2 ≤ (u ++ v).length)
+    (hvu : ∀ hu2 : 2 ≤ u.length, v ≤ wittLongestLyndonSuffix u hu2) :
     wittLongestLyndonPrefix (u ++ v) hw2 = u ∧
       wittLongestLyndonSuffix (u ++ v) hw2 = v := by
-  dsimp only
-  have hw2 : 2 ≤ (u ++ v).length := by
-    simp only [List.length_append]
-    omega
   let k := wittLongestLyndonSuffixIndex (u ++ v) hw2
   have huk : k ≤ u.length := by
     apply wittLongestLyndonSuffixIndex_min (u ++ v) hw2
@@ -865,6 +858,7 @@ private theorem wittStandardFactorization_append {α : Type*} [LinearOrder α]
       rw [List.length_drop]
       omega
     have hk0 : 0 < k := (wittLongestLyndonSuffixIndex_spec (u ++ v) hw2).1
+    have hu2 : 2 ≤ u.length := by omega
     have ht : u.take k ≠ [] := by
       apply List.ne_nil_of_length_pos
       rw [List.length_take, min_eq_left hku_lt.le]
@@ -881,7 +875,7 @@ private theorem wittStandardFactorization_append {α : Type*} [LinearOrder α]
     have hqv : q < v := by
       rw [hsuffix] at hltv
       exact wittAppend_lt_right_imp_left_lt hltv
-    exact (not_lt_of_ge (hvu.trans hbq)) hqv
+    exact (not_lt_of_ge ((hvu hu2).trans hbq)) hqv
   constructor
   · unfold wittLongestLyndonPrefix
     change (u ++ v).take k = u
@@ -894,64 +888,20 @@ private theorem wittStandardFactorization_append {α : Type*} [LinearOrder α]
 
 private theorem wittLyndonBracket_append (K : Type) [Field K] {r : ℕ}
     {u v : List (Fin r)} (hu : IsLyndonWord u) (hv : IsLyndonWord v) (_huv : u < v)
-    (hu2 : 2 ≤ u.length)
-    (hvu : v ≤ wittLongestLyndonSuffix u hu2) :
+    (hvu : ∀ hu2 : 2 ≤ u.length, v ≤ wittLongestLyndonSuffix u hu2) :
     wittLyndonBracket K (u ++ v)
         ((wittLyndon_iff_suffix (u ++ v)).mpr
           (wittSuffixLyndon_append ((wittLyndon_iff_suffix u).mp hu)
             ((wittLyndon_iff_suffix v).mp hv) _huv)) =
       ⁅wittLyndonBracket K u hu, wittLyndonBracket K v hv⁆ := by
   have hw2 : 2 ≤ (u ++ v).length := by
-    simp only [List.length_append]
-    omega
-  have hfac := wittStandardFactorization_append hu hv hu2 hvu
+    rw [List.length_append]
+    exact Nat.add_le_add (List.length_pos_of_ne_nil hu.1) (List.length_pos_of_ne_nil hv.1)
+  have hfac := wittStandardFactorization_append hu hv hw2 hvu
   rw [wittLyndonBracket]
   split_ifs with hlen
   · omega
   · simp only [hfac.1, hfac.2]
-
-private theorem wittLyndonBracket_append_of_length_one (K : Type) [Field K] {r : ℕ}
-    {u v : List (Fin r)} (hu : IsLyndonWord u) (hv : IsLyndonWord v) (_huv : u < v)
-    (hu1 : u.length = 1) :
-    wittLyndonBracket K (u ++ v)
-        ((wittLyndon_iff_suffix (u ++ v)).mpr
-          (wittSuffixLyndon_append ((wittLyndon_iff_suffix u).mp hu)
-            ((wittLyndon_iff_suffix v).mp hv) _huv)) =
-      ⁅wittLyndonBracket K u hu, wittLyndonBracket K v hv⁆ := by
-  have hw2 : 2 ≤ (u ++ v).length := by
-    have hv0 := List.length_pos_of_ne_nil hv.1
-    simp only [List.length_append]
-    omega
-  let k := wittLongestLyndonSuffixIndex (u ++ v) hw2
-  have huk : k ≤ u.length := by
-    apply wittLongestLyndonSuffixIndex_min (u ++ v) hw2
-    · rw [hu1]
-      omega
-    · simp only [List.length_append]
-      exact Nat.lt_add_of_pos_right (List.length_pos_of_ne_nil hv.1)
-    · simp only [hu1]
-      have hdrop : (u ++ v).drop 1 = v := by
-        obtain ⟨i, rfl⟩ := List.length_eq_one_iff.mp hu1
-        simp
-      rw [hdrop]
-      exact (wittLyndon_iff_suffix v).mp hv
-  have hk : k = u.length := by
-    have hk0 := (wittLongestLyndonSuffixIndex_spec (u ++ v) hw2).1
-    omega
-  have hp : wittLongestLyndonPrefix (u ++ v) hw2 = u := by
-    unfold wittLongestLyndonPrefix
-    change (u ++ v).take k = u
-    rw [hk]
-    simp
-  have hs : wittLongestLyndonSuffix (u ++ v) hw2 = v := by
-    unfold wittLongestLyndonSuffix
-    change (u ++ v).drop k = v
-    rw [hk]
-    simp
-  rw [wittLyndonBracket]
-  split_ifs with hlen
-  · omega
-  · simp only [hp, hs]
 
 private noncomputable def wittLyndonSpanFrom (K : Type) [Field K] {r : ℕ}
     (degree : Fin r → ℕ) (lower : List (Fin r)) :
@@ -1073,11 +1023,8 @@ private theorem wittOrderedBracket_mem_spanFrom_aux (K : Type) [Field K] {r : �
             change ⁅wittLyndonBracket K u hu, wittLyndonBracket K v hv⁆ ∈
               wittLyndonSpanFrom K (wittWordContent (u ++ v)) (u ++ v)
             by_cases hu1 : u.length = 1
-            · let hw : IsLyndonWord (u ++ v) := (wittLyndon_iff_suffix (u ++ v)).mpr
-                (wittSuffixLyndon_append ((wittLyndon_iff_suffix u).mp hu)
-                  ((wittLyndon_iff_suffix v).mp hv) huv)
-              have heq := wittLyndonBracket_append_of_length_one K hu hv huv hu1
-              exact heq ▸ wittLyndonBracket_mem_spanFrom K hw rfl le_rfl
+            · rw [← wittLyndonBracket_append K hu hv huv (fun hu2 => by omega)]
+              exact wittLyndonBracket_mem_spanFrom K _ rfl le_rfl
             · have hu2 : 2 ≤ u.length := by
                 have hu0 := List.length_pos_of_ne_nil hu.1
                 omega
@@ -1089,11 +1036,8 @@ private theorem wittOrderedBracket_mem_spanFrom_aux (K : Type) [Field K] {r : �
               have hb : IsLyndonWord b := hfac.2.1
               have hab : a < b := hfac.2.2
               by_cases hvb : v ≤ b
-              · let hw : IsLyndonWord (u ++ v) := (wittLyndon_iff_suffix (u ++ v)).mpr
-                  (wittSuffixLyndon_append ((wittLyndon_iff_suffix u).mp hu)
-                    ((wittLyndon_iff_suffix v).mp hv) huv)
-                have heq := wittLyndonBracket_append K hu hv huv hu2 hvb
-                exact heq ▸ wittLyndonBracket_mem_spanFrom K hw rfl le_rfl
+              · rw [← wittLyndonBracket_append K hu hv huv (fun _ => hvb)]
+                exact wittLyndonBracket_mem_spanFrom K _ rfl le_rfl
               · have hbv : b < v := lt_of_not_ge hvb
                 have ha0 := List.length_pos_of_ne_nil ha.1
                 have hb0 := List.length_pos_of_ne_nil hb.1

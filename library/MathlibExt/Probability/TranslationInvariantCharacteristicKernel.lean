@@ -110,9 +110,6 @@ private lemma integrable_featureMap (Λ : Measure (EuclideanSpace ℝ (Fin d))) 
     rw [hdiag]
     exact integrable_const _
 
-private lemma exp_norm (r : ℝ) : ‖Complex.exp ((r : ℂ) * Complex.I)‖ = 1 :=
-  Complex.norm_exp_ofReal_mul_I r
-
 private lemma double_integral
     (Λ : Measure (EuclideanSpace ℝ (Fin d))) [IsFiniteMeasure Λ]
     (hk : ∀ x y : EuclideanSpace ℝ (Fin d), (kernelValue H x y : ℂ) =
@@ -167,8 +164,9 @@ private lemma double_integral
     have e1 : ‖Complex.exp (-(↑⟪z.1, ω⟫_ℝ * Complex.I))‖ = 1 := by
       rw [show -(↑⟪z.1, ω⟫_ℝ * Complex.I) =
         ((-⟪z.1, ω⟫_ℝ : ℝ) : ℂ) * Complex.I by push_cast; ring]
-      exact exp_norm _
-    simp only [Function.uncurry_apply_pair, norm_mul, neg_mul, e1, exp_norm, mul_one,
+      exact Complex.norm_exp_ofReal_mul_I _
+    simp only [Function.uncurry_apply_pair, norm_mul, neg_mul, e1,
+      Complex.norm_exp_ofReal_mul_I, mul_one,
       norm_one, le_refl]
   rw [integral_congr_ae (Filter.Eventually.of_forall fun ω => hprod ω),
     integral_integral_swap hint]

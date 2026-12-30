@@ -123,8 +123,7 @@ example : ∃ (ν : Measure ℝ) (_hν : IsProbabilityMeasure ν) (x : ℝ),
   exact ne_of_lt (lt_of_le_of_lt hle (by norm_num))
 
 /-!
-Public API client probes carried from formal-math
-`MathlibExtTest/Probability/Quantile.lean`.
+Public API client probes carried from an earlier development.
 -/
 
 /-- The generalized cdf inverse is available through the public

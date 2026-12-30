@@ -13,13 +13,7 @@ The valuations are as follows, with every agent's valuation of $\emptyset$ equal
 
 Then this network has no [stable](stability-and-competitive-equilibrium-in-trading-networks.md) outcome, and hence no competitive equilibrium.
 
-## Depends on
-
-- [Stability and competitive equilibrium in trading networks](stability-and-competitive-equilibrium-in-trading-networks.md)
-
-## Proof depends on
-
-- [Competitive equilibria in trading networks are efficient and stable](competitive-equilibria-in-trading-networks-are-efficient-and-stable.md)
+## Proof sketch
 
 Let $A$ be an individually rational outcome. Then $k$ sells at most one of $\psi, \hat\psi$, and $l$ at most one of $\omega, \hat\omega$, since an agent with value $-\infty$ would rather drop everything. Individual rationality also makes every seller's price nonnegative. In each case a set $Z$ of new contracts blocks $A$. Each agent of $Z$ then has a unique choice from $Z \cup A$, and it contains its contracts in $Z$.
 

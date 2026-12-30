@@ -200,21 +200,6 @@ private theorem fourier_cap_isBigO {w : ℝ} (hw : 0 ≤ w) :
   rw [Real.norm_of_nonneg (Real.rpow_nonneg (abs_nonneg x) _)]
   exact (norm_fourier_cap_le_tailBound hw hx0).trans (tailBound_le w hx')
 
-private theorem summable_tailBound {w : ℝ} (hw : 0 ≤ w) : Summable fun n : ℤ => tailBound w n := by
-  refine Summable.of_norm_bounded_eventually (g := fun n : ℤ =>
-    (w / π ^ 2 + 1 / (2 * π ^ 3)) * |(n : ℝ)| ^ (-(2 : ℝ)))
-    ((Real.summable_abs_int_rpow (by norm_num : (1 : ℝ) < 2)).mul_left _) ?_
-  filter_upwards [(Finset.range 1).image (fun n : ℕ => (n : ℤ)) |>.finite_toSet.compl_mem_cofinite]
-    with n hn
-  have hn0 : n ≠ 0 := by rintro rfl; exact hn (by simp)
-  have h1 : 1 ≤ |(n : ℝ)| := by
-    rw [← Int.cast_abs]; exact_mod_cast Int.one_le_abs hn0
-  have h0 : 0 ≤ tailBound w n := by
-    simp only [tailBound, Int.cast_eq_zero, hn0, ↓reduceIte]
-    positivity
-  rw [Real.norm_of_nonneg h0]
-  exact tailBound_le w h1
-
 -- `ζ(3) = Σ_{n ≥ 1} n^{-3}`, written over `ℕ`.
 private noncomputable def zeta3 : ℝ := ∑' n : ℕ, 1 / ((n : ℝ) + 1) ^ 3
 

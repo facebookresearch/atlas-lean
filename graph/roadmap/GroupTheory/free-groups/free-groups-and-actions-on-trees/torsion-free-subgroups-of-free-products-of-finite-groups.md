@@ -13,6 +13,10 @@ Let $G$ and $H$ be finite groups. Every torsion-free subgroup of the free produc
 
 - [Is Tree coset Graph](../kurosh-rank/is-tree-coset-graph.md)
 - [A group is free if and only if it acts freely on a tree](free-groups-are-the-groups-acting-freely-on-trees.md)
+- [Stabilizers of points in one orbit are conjugate](../../permutation-groups/group-actions/stabilizers-in-one-orbit-are-conjugate.md)
+- [Stabilizer under restriction to a subgroup](../../permutation-groups/group-actions/orbits-stabilizers-and-blocks/the-orbit-equivalence-relation/stabilizer-under-restriction-to-a-subgroup.md)
+- [Eq one of finite of is Mul Torsion Free](../../abelian-groups/units-of-a-field-modulo-roots-of-unity/eq-one-of-finite-of-is-mul-torsion-free.md)
+- [Freeness on vertices and absence of inversions](is-free-graph-action-iff.md)
 
 Further prerequisites to separate are described under Expansion.
 

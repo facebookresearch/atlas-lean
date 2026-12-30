@@ -14,6 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import MathlibExt.NumberTheory.RoughNumberSieve
 public import MathlibExt.NumberTheory.Recurrences.EulerFunctionLinearRecurrence
+public import MathlibExt.NumberTheory.Recurrences.EulerFunctionLinearRecurrenceCardAbsLeDominantRootPowLeSqrt
 
 /-!
 Statements from Luca and Manape on the Euler function of linearly recurrent sequences.
@@ -51,34 +52,6 @@ public theorem_wanted zero_set_card_le_exp_exp_exp (E : LinearRecurrence ℂ) (U
     {n : ℕ | 1 ≤ n ∧ U n = 0}.Finite ∧
       ({n : ℕ | 1 ≤ n ∧ U n = 0}.ncard : ℝ) ≤
         Real.exp (Real.exp (Real.exp (3 * E.order * Real.log E.order)))
-
-/-- **Few small values of a nondegenerate integer linear recurrence.** Let $(U_n)_{n \ge 1}$ be a
-sequence of integers satisfying $U_{m+k} = c_0 U_m + c_1 U_{m+1} + \dots + c_{k-1} U_{m+k-1}$ for
-all $m \ge 1$, with integer coefficients $c_i$, where the order $k$ of this recurrence is minimal
-among all linear recurrences with integer coefficients satisfied by $(U_n)_{n \ge 1}$. Suppose the
-recurrence is nondegenerate: no complex root of its characteristic polynomial
-$X^k - c_{k-1} X^{k-1} - \dots - c_0$ is $0$, and no quotient of two distinct complex roots is a
-root of unity. Suppose also that the characteristic polynomial has at least two distinct complex
-roots, and let $\alpha_1$ be a complex root of maximal modulus. Then there are a real $c$ with
-$0 < c < 1/3$ and real constants $x_0$ and $C$ such that for every real $x \ge x_0$, the number of
-integers $1 \le n \le x$ with $|U_n| \le |\alpha_1|^{n(1 - x^{-c})}$ is at most $C \sqrt{x}$.
-
-Source: Florian Luca and Makoko Campbell Manape, *On the Euler Function of Linearly Recurrence
-Sequences*, Fibonacci Quarterly 62 (2024), Article 62-4/luca09162024rev2,
-Lemma 5 (`fq-2024-luca09162024rev2-lem-5`). -/
-public theorem_wanted card_abs_le_dominant_root_pow_le_sqrt (E : LinearRecurrence ℤ)
-    (U : ℕ → ℤ) (hU : E.IsSolution (fun n => U (n + 1)))
-    (hmin : ∀ E' : LinearRecurrence ℤ, E'.IsSolution (fun n => U (n + 1)) → E.order ≤ E'.order)
-    (hnd : ∀ α β : ℂ, (E.charPoly.map (Int.castRingHom ℂ)).IsRoot α →
-      (E.charPoly.map (Int.castRingHom ℂ)).IsRoot β →
-      α ≠ 0 ∧ (α ≠ β → ∀ m : ℕ, 0 < m → (α / β) ^ m ≠ 1))
-    (hs : ∃ α β : ℂ, (E.charPoly.map (Int.castRingHom ℂ)).IsRoot α ∧
-      (E.charPoly.map (Int.castRingHom ℂ)).IsRoot β ∧ α ≠ β)
-    (α₁ : ℂ) (hα₁ : (E.charPoly.map (Int.castRingHom ℂ)).IsRoot α₁)
-    (hmax : ∀ β : ℂ, (E.charPoly.map (Int.castRingHom ℂ)).IsRoot β → ‖β‖ ≤ ‖α₁‖) :
-    ∃ c : ℝ, 0 < c ∧ c < 1 / 3 ∧ ∃ x₀ C : ℝ, ∀ x : ℝ, x₀ ≤ x →
-      ((Finset.Icc 1 ⌊x⌋₊).filter (fun n =>
-          (|U n| : ℝ) ≤ ‖α₁‖ ^ ((n : ℝ) * (1 - x ^ (-c))))).card ≤ C * Real.sqrt x
 
 /-- **Euler's function and the sum of divisors along a linear recurrence.** Let
 $(U_n)_{n \ge 1}$ be a sequence of integers satisfying

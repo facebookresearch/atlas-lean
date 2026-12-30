@@ -77,7 +77,7 @@ uniform error against `x ↦ x ^ 2` on `[-1, 1]` is at most `1 / 2`. -/
 theorem sq_best_const {q : ℝ[X]} (hq : q.natDegree ≤ 1)
     (herr : ∀ y ∈ Set.Icc (-1 : ℝ) 1, |(fun y => y ^ 2) y - q.eval y| ≤ 1 / 2) :
     q = C (1 / 2 : ℝ) :=
-  eq_of_equioscillates equioscillates_sq hq herr
+  eq_of_equioscillates equioscillates_sq hq fun i hi => herr _ (equioscillates_sq.2.2.2.1 i hi)
 
 /-- No polynomial of degree at most `1` has uniform error against `x ↦ x ^ 2`
 on `[-1, 1]` strictly less than `1 / 2`. -/
@@ -123,7 +123,8 @@ error against `x ↦ x ^ 3` on `[-1, 1]` is at most `1 / 4`. -/
 theorem cube_best_quad {q : ℝ[X]} (hq : q.natDegree ≤ 2)
     (herr : ∀ y ∈ Set.Icc (-1 : ℝ) 1, |(fun y => y ^ 3) y - q.eval y| ≤ 1 / 4) :
     q = C (3 / 4 : ℝ) * X :=
-  eq_of_equioscillates equioscillates_cube hq herr
+  eq_of_equioscillates equioscillates_cube hq fun i hi =>
+    herr _ (equioscillates_cube.2.2.2.1 i hi)
 
 /-- The error of the constant `1 / 2` against `x ↦ x ^ 2` equioscillates at
 `0, 1` with amplitude `1 / 2` and sign `-1`. -/
@@ -157,7 +158,8 @@ theorem equioscillates_sq01 :
 theorem sq01_best_const {q : ℝ[X]} (hq : q.natDegree ≤ 0)
     (herr : ∀ y ∈ Set.Icc (0 : ℝ) 1, |(fun y => y ^ 2) y - q.eval y| ≤ 1 / 2) :
     q = C (1 / 2 : ℝ) :=
-  eq_of_equioscillates equioscillates_sq01 hq herr
+  eq_of_equioscillates equioscillates_sq01 hq fun i hi =>
+    herr _ (equioscillates_sq01.2.2.2.1 i hi)
 
 /-- De la Vallée Poussin applied to `x ↦ x ^ 2` on `[-1, 1]` with the
 constant `1 / 4`: no polynomial of degree at most `1` has uniform error
@@ -166,8 +168,7 @@ theorem dvp_sq_lower_bound {q : ℝ[X]} (hq : q.natDegree ≤ 1) :
     ¬ ∀ y ∈ Set.Icc (-1 : ℝ) 1, |(fun y => y ^ 2) y - q.eval y| < 1 / 4 := by
   apply de_la_vallee_poussin (σ := (1 : ℝ)) (η := 1 / 4)
     (p := C (1 / 4 : ℝ)) (x := ptsSq) (f := fun y => y ^ 2) (a := -1) (b := 1) (n := 1)
-  · left
-    rfl
+  · norm_num
   · simp [natDegree_C]
   · intro i hi j hj hij
     obtain ⟨h0i, h2i⟩ := hi
@@ -230,7 +231,8 @@ theorem reviewCounterexample_equioscillates_best :
 theorem reviewCounterexample_best_constant_unique {q : ℝ[X]} (hq : q.natDegree ≤ 0)
     (herr : ∀ y ∈ Set.Icc (0 : ℝ) 1, |reviewCounterexample y - q.eval y| ≤ 25 / 16) :
     q = C (9 / 16 : ℝ) :=
-  eq_of_equioscillates reviewCounterexample_equioscillates_best hq herr
+  eq_of_equioscillates reviewCounterexample_equioscillates_best hq fun i hi =>
+    herr _ (reviewCounterexample_equioscillates_best.2.2.2.1 i hi)
 
 /-- The certified constant improves on the interior error of the old zero candidate. -/
 theorem reviewCounterexample_zero_is_worse (y : ℝ) (hy : y ∈ Set.Icc (0 : ℝ) 1) :
@@ -252,8 +254,8 @@ theorem converse_recovers_sq :
     by_contra! hlt
     exact not_lt_of_equioscillates h (q := C (1 / 2 : ℝ)) (by simp) fun y hy =>
       (equioscillates_sq.2.2.2.2.2 y hy).trans_lt hlt
-  have hp : p = C (1 / 2 : ℝ) := eq_of_equioscillates equioscillates_sq h.2.1 fun y hy =>
-    (h.2.2.2.2.2 y hy).trans hE
+  have hp : p = C (1 / 2 : ℝ) := eq_of_equioscillates equioscillates_sq h.2.1 fun i hi =>
+    (h.2.2.2.2.2 _ (equioscillates_sq.2.2.2.1 i hi)).trans hE
   exact ⟨E, σ, x, hp ▸ h⟩
 
 /-- An exactly representable constant takes the zero-amplitude branch, even at degree four. -/
@@ -267,7 +269,7 @@ theorem converse_exact_constant :
     by_contra! hpos
     exact not_lt_of_equioscillates h (q := C (2 : ℝ)) (by simp) fun y _ => by
       simpa only [eval_C, sub_self, abs_zero] using hpos
-  have hpc : C (2 : ℝ) = p := eq_of_equioscillates h (q := C (2 : ℝ)) (by simp) fun y _ => by
+  have hpc : C (2 : ℝ) = p := eq_of_equioscillates h (q := C (2 : ℝ)) (by simp) fun i _ => by
     simpa only [eval_C, sub_self, abs_zero] using hE
   exact ⟨σ, x, by simpa only [← hpc, hz] using h⟩
 

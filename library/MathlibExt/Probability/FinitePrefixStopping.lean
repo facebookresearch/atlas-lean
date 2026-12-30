@@ -170,10 +170,6 @@ private noncomputable def listOptionEquiv : Option (Token × List Token) ≃ Lis
   right_inv | [] => rfl | a :: w => rfl
 
 omit [Fintype Token] in
-private theorem listOptionEquiv_apply_none :
-    listOptionEquiv none = ([] : List Token) := rfl
-
-omit [Fintype Token] in
 private theorem listOptionEquiv_apply_some (a : Token) (w : List Token) :
     listOptionEquiv (some (a, w)) = a :: w := rfl
 

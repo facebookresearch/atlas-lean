@@ -14,6 +14,18 @@ Frank states the determination of the optimal constant as Open Problem 2 and the
 
 This page records the cited research question and asserts no theorem or present-status certification.
 
+## Depends on
+
+- [Lieb–Thirring kinetic energy inequality](lieb-thirring-kinetic.md)
+
+## Proof depends on
+
+- [Localized Fourier projection: density and kinetic energy](fourier-sobolev-spaces/localized-fourier-projection-density-and-kinetic-energy.md)
+
+## Expansion
+
+The localized Fourier projection supplies a trial density and an explicit kinetic energy. Frank combines these formulas with the occupation-number relaxation (Lemma 3) and a cutoff limit to prove $K_3\le K_3^{\mathrm{cl}}$ (§1.3, equation (6)). This leaves the matching lower bound or a finite orthonormal family violating the semiclassical inequality.
+
 ## Sources
 
 - Rupert L. Frank, *The Lieb-Thirring inequalities: Recent results and open problems*, arXiv:2007.09326v1 (2020), Open Problem 2, Conjecture 4 and Theorem 5. <https://arxiv.org/abs/2007.09326v1>

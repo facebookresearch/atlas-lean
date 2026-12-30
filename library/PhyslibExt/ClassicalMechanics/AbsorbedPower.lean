@@ -150,22 +150,6 @@ private theorem cos_endpoint2 {ω a T : ℝ} (hT : ω * T = 2 * Real.pi) :
     Real.cos (2 * ω * (a + T)) = Real.cos (2 * ω * a) := by
   rw [endpoint_key2 hT, Real.cos_add_two_pi, Real.cos_add_two_pi]
 
-private theorem integral_cos_omega {ω a T : ℝ} (hω : ω ≠ 0)
-    (hT : ω * T = 2 * Real.pi) :
-    ∫ t in a..(a + T), Real.cos (ω * t) = 0 :=
-  integral_cos_linear_eq_zero (c := ω) hω (sin_endpoint hT)
-
-private theorem integral_sin_omega {ω a T : ℝ} (hω : ω ≠ 0)
-    (hT : ω * T = 2 * Real.pi) :
-    ∫ t in a..(a + T), Real.sin (ω * t) = 0 :=
-  integral_sin_linear_eq_zero (c := ω) hω (cos_endpoint hT)
-
-private theorem integral_cos_2omega {ω a T : ℝ} (hω : ω ≠ 0)
-    (hT : ω * T = 2 * Real.pi) :
-    ∫ t in a..(a + T), Real.cos (2 * ω * t) = 0 := by
-  have hc : 2 * ω ≠ 0 := mul_ne_zero two_ne_zero hω
-  exact integral_cos_linear_eq_zero (c := 2 * ω) hc (sin_endpoint2 hT)
-
 private theorem integral_sin_2omega {ω a T : ℝ} (hω : ω ≠ 0)
     (hT : ω * T = 2 * Real.pi) :
     ∫ t in a..(a + T), Real.sin (2 * ω * t) = 0 := by

@@ -169,156 +169,75 @@ private theorem malc_embed {V : Type u} {Γ : List (Formula V false)} {a : Formu
     | cut _ _ _ _ | starL _ _ _ _ | starR₀ | starR _ _ _ _ | omegaL _ _ | omegaR _ _ => trivial
   exact general h
 
+private theorem erase_context_iff {V : Type u} {i : Bool} {Γ Δ : List (Formula V i)}
+    {a : Formula V i} {c : Formula V false} :
+    ((∀ b ∈ Γ ++ a :: Δ, starFree b) → Derives .malc ((Γ ++ a :: Δ).map erase) c) ↔
+      ((∀ b ∈ Γ, starFree b) → starFree a → (∀ b ∈ Δ, starFree b) →
+        Derives .malc (Γ.map erase ++ erase a :: Δ.map erase) c) := by
+  simp only [List.forall_mem_append, List.forall_mem_cons, and_imp, List.map_append, List.map_cons]
+
 private theorem omega_erase {V : Type u} {Γ : List (Formula V true)} {a : Formula V true}
     (h : Derives .omega Γ a) (hΓ : ∀ b ∈ Γ, starFree b) (ha : starFree a) :
     Derives .malc (Γ.map erase) (erase a) := by
   have general {s : System} {Γ : List (Formula V s.hasStar)} {a}
-      (h : Derives s Γ a) :
-      (match s with
-      | .omega => (∀ b ∈ Γ, starFree b) → starFree a → Derives .malc (Γ.map erase) (erase a)
-      | _ => True) := by
+      (h : Derives s Γ a) : s = .omega → starFree a → (∀ b ∈ Γ, starFree b) →
+      Derives .malc (Γ.map erase) (erase a) := by
     induction h with
-    | @ax s a =>
-      cases s with
-      | malc | act => trivial
-      | omega =>
-        intro hg hc
-        exact .ax _
-    | @zeroL s Γ Δ c =>
-      cases s with
-      | malc | act => trivial
-      | omega =>
-        intro hg hc
-        simpa [erase] using
-          (Derives.zeroL (s := .malc) (Γ := Γ.map erase) (Δ := Δ.map erase) (c := erase c))
-    | @oneR s =>
-      cases s with
-      | malc | act => trivial
-      | omega =>
-        intro hg hc
-        exact .oneR
-    | @oneL s Γ Δ c d ih =>
-      cases s with
-      | malc | act => trivial
-      | omega =>
-        intro hg hc
-        simp only [List.mem_append, List.mem_cons, or_imp, forall_and, forall_eq, starFree] at hg hc
-        simpa [erase] using
-          (Derives.oneL (s := .malc) (Γ := Γ.map erase) (Δ := Δ.map erase)
-            (by simpa using (ih (by simp_all [or_imp]) (by simp_all))))
-    | @mulL s Γ Δ a b c d ih =>
-      cases s with
-      | malc | act => trivial
-      | omega =>
-        intro hg hc
-        simp only [List.mem_append, List.mem_cons, or_imp, forall_and, forall_eq, starFree] at hg hc
-        simpa [erase] using
-          (Derives.mulL (s := .malc) (Γ := Γ.map erase) (Δ := Δ.map erase)
-            (by simpa using (ih (by simp_all [or_imp]) (by simp_all))))
-    | @mulR s Γ Δ a b d e ih ij =>
-      cases s with
-      | malc | act => trivial
-      | omega =>
-        intro hg hc
-        simp only [List.mem_append, or_imp, forall_and, starFree] at hg hc
-        simpa [erase] using
-          (Derives.mulR (s := .malc) (by simpa using (ih (by simp_all) (by simp_all)))
-            (by simpa using (ij (by simp_all) (by simp_all))))
-    | @underL s Γ Δ P a b c d e ih ij =>
-      cases s with
-      | malc | act => trivial
-      | omega =>
-        intro hg hc
-        simp only [List.mem_append, List.mem_cons, or_imp, forall_and, forall_eq, starFree] at hg hc
-        simpa [erase] using
-          (Derives.underL (s := .malc) (Γ := Γ.map erase) (Δ := Δ.map erase)
-            (by simpa using (ih (by simp_all [or_imp]) (by simp_all)))
-            (by simpa using (ij (by simp_all [or_imp]) (by simp_all))))
-    | @underR s P a b d ih =>
-      cases s with
-      | malc | act => trivial
-      | omega =>
-        intro hg hc
-        simp only [starFree] at hg hc
-        simpa [erase] using
-          (Derives.underR (s := .malc) (by simpa using (ih (by simp_all [or_imp]) (by simp_all))))
-    | @overL s Γ Δ P a b c d e ih ij =>
-      cases s with
-      | malc | act => trivial
-      | omega =>
-        intro hg hc
-        simp only [List.mem_append, List.mem_cons, or_imp, forall_and, forall_eq, starFree] at hg hc
-        simpa [erase] using
-          (Derives.overL (s := .malc) (Γ := Γ.map erase) (Δ := Δ.map erase)
-            (by simpa using (ih (by simp_all [or_imp]) (by simp_all)))
-            (by simpa using (ij (by simp_all [or_imp]) (by simp_all))))
-    | @overR s P a b d ih =>
-      cases s with
-      | malc | act => trivial
-      | omega =>
-        intro hg hc
-        simp only [starFree] at hg hc
-        simpa [erase] using
-          (Derives.overR (s := .malc) (by simpa using (ih (by simp_all [or_imp]) (by simp_all))))
-    | @meetL₁ s Γ Δ a b c d ih =>
-      cases s with
-      | malc | act => trivial
-      | omega =>
-        intro hg hc
-        simp only [List.mem_append, List.mem_cons, or_imp, forall_and, forall_eq, starFree] at hg hc
-        simpa [erase] using
-          (Derives.meetL₁ (s := .malc) (Γ := Γ.map erase) (Δ := Δ.map erase) (b := erase b)
-            (by simpa using (ih (by simp_all [or_imp]) (by simp_all))))
-    | @meetL₂ s Γ Δ a b c d ih =>
-      cases s with
-      | malc | act => trivial
-      | omega =>
-        intro hg hc
-        simp only [List.mem_append, List.mem_cons, or_imp, forall_and, forall_eq, starFree] at hg hc
-        simpa [erase] using
-          (Derives.meetL₂ (s := .malc) (Γ := Γ.map erase) (Δ := Δ.map erase) (a := erase a)
-            (by simpa using (ih (by simp_all [or_imp]) (by simp_all))))
-    | @meetR s Γ a b d e ih ij =>
-      cases s with
-      | malc | act => trivial
-      | omega =>
-        intro hg hc
-        simp only [starFree] at hg hc
-        simpa [erase] using
-          (Derives.meetR (s := .malc) (by simpa using (ih (by simp_all) (by simp_all)))
-            (by simpa using (ij (by simp_all) (by simp_all))))
-    | @joinL s Γ Δ a b c d e ih ij =>
-      cases s with
-      | malc | act => trivial
-      | omega =>
-        intro hg hc
-        simp only [List.mem_append, List.mem_cons, or_imp, forall_and, forall_eq, starFree] at hg hc
-        simpa [erase] using
-          (Derives.joinL (s := .malc) (Γ := Γ.map erase) (Δ := Δ.map erase)
-            (by simpa using (ih (by simp_all [or_imp]) (by simp_all)))
-            (by simpa using (ij (by simp_all [or_imp]) (by simp_all))))
-    | @joinR₁ s Γ a b d ih =>
-      cases s with
-      | malc | act => trivial
-      | omega =>
-        intro hg hc
-        simp only [starFree] at hg hc
-        simpa [erase] using
-          (Derives.joinR₁ (s := .malc) (b := erase b)
-            (by simpa using (ih (by simp_all) (by simp_all))))
-    | @joinR₂ s Γ a b d ih =>
-      cases s with
-      | malc | act => trivial
-      | omega =>
-        intro hg hc
-        simp only [starFree] at hg hc
-        simpa [erase] using
-          (Derives.joinR₂ (s := .malc) (a := erase a)
-            (by simpa using (ih (by simp_all) (by simp_all))))
-    | cut _ _ _ _ | starL _ _ _ _ | starR₀ | starR _ _ _ _ => trivial
-    | @omegaL Γ Δ a c d ih => exact fun hg _ => False.elim (hg a.star (by simp))
-    | @omegaR blocks a d ih => exact fun _ hc => False.elim hc
-  exact general h hΓ ha
+    | ax => exact fun _ _ _ => .ax _
+    | zeroL => exact fun _ _ => erase_context_iff.mpr fun _ _ _ => .zeroL
+    | oneR => exact fun _ _ _ => .oneR
+    | oneL _ ih =>
+      intro hs hc
+      refine erase_context_iff.mpr fun hΓ _ hΔ => .oneL ?_
+      simpa using ih hs hc (List.forall_mem_append.mpr ⟨hΓ, hΔ⟩)
+    | mulL _ ih =>
+      intro hs hc
+      refine erase_context_iff.mpr fun hΓ hab hΔ => .mulL ?_
+      exact erase_context_iff.mp (ih hs hc) hΓ hab.1 (List.forall_mem_cons.mpr ⟨hab.2, hΔ⟩)
+    | mulR _ _ ih ij =>
+      intro hs hab hg
+      obtain ⟨hΓ, hΔ⟩ := List.forall_mem_append.mp hg
+      simpa [erase] using Derives.mulR (ih hs hab.1 hΓ) (ij hs hab.2 hΔ)
+    | underL _ _ ih ij =>
+      intro hs hc
+      refine erase_context_iff.mpr fun hg hab hΔ => ?_
+      obtain ⟨hΓ, hP⟩ := List.forall_mem_append.mp hg
+      rw [List.map_append]
+      exact .underL (ih hs hab.1 hP) (erase_context_iff.mp (ij hs hc) hΓ hab.2 hΔ)
+    | underR _ ih =>
+      intro hs hab hP
+      exact .underR (ih hs hab.2 (List.forall_mem_cons.mpr ⟨hab.1, hP⟩))
+    | overL _ _ ih ij =>
+      intro hs hc
+      simp only [List.append_assoc, List.singleton_append]
+      refine erase_context_iff.mpr fun hΓ hba hg => ?_
+      obtain ⟨hP, hΔ⟩ := List.forall_mem_append.mp hg
+      simpa [List.append_assoc, erase] using
+        Derives.overL (ih hs hba.2 hP) (erase_context_iff.mp (ij hs hc) hΓ hba.1 hΔ)
+    | overR _ ih =>
+      intro hs hba hP
+      apply Derives.overR
+      simpa using ih hs hba.1 (List.forall_mem_append.mpr ⟨hP, List.forall_mem_singleton.mpr hba.2⟩)
+    | meetL₁ _ ih =>
+      intro hs hc
+      exact erase_context_iff.mpr fun hΓ hab hΔ =>
+        .meetL₁ (erase_context_iff.mp (ih hs hc) hΓ hab.1 hΔ)
+    | meetL₂ _ ih =>
+      intro hs hc
+      exact erase_context_iff.mpr fun hΓ hab hΔ =>
+        .meetL₂ (erase_context_iff.mp (ih hs hc) hΓ hab.2 hΔ)
+    | meetR _ _ ih ij => exact fun hs hab hg => .meetR (ih hs hab.1 hg) (ij hs hab.2 hg)
+    | joinL _ _ ih ij =>
+      intro hs hc
+      exact erase_context_iff.mpr fun hΓ hab hΔ =>
+        .joinL (erase_context_iff.mp (ih hs hc) hΓ hab.1 hΔ)
+          (erase_context_iff.mp (ij hs hc) hΓ hab.2 hΔ)
+    | joinR₁ _ ih => exact fun hs hab hg => .joinR₁ (ih hs hab.1 hg)
+    | joinR₂ _ ih => exact fun hs hab hg => .joinR₂ (ih hs hab.2 hg)
+    | cut | starL | starR₀ | starR => intro hs; cases hs
+    | omegaL => exact fun _ _ => erase_context_iff.mpr fun _ ha _ => False.elim ha
+    | omegaR => exact fun _ hc => False.elim hc
+  exact general h rfl ha hΓ
 
 private theorem cut_admissible {V : Type u} {s : System}
     {Γ Δ P : List (Formula V s.hasStar)} {a c : Formula V s.hasStar}

@@ -19,7 +19,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 
 For nonnegative real weights, `multiplier_sequence_iff` characterizes preservation of splitting
 over the reals by splitting of the binomial-weighted polynomials with roots on one side of zero.
-Private helpers exclude positive roots for nonnegative coefficients and preserve splitting under
+Helpers exclude positive roots for nonnegative coefficients and preserve splitting under
 coefficient limits of fixed degree. The proof uses powers of `X + 1` and Schur composition.
 
 Source: Ming-Jian Ding and Jiang Zeng, *Some New Results on the Minuscule Polynomials of Type A*,
@@ -31,7 +31,7 @@ namespace MetaMathlibExt
 
 open Polynomial Filter Topology
 
-private theorem roots_nonpos_of_coeff_nonneg (p : ℝ[X]) (hp : ∀ k, 0 ≤ p.coeff k) :
+public theorem roots_nonpos_of_coeff_nonneg (p : ℝ[X]) (hp : ∀ k, 0 ≤ p.coeff k) :
     ∀ x ∈ p.roots, x ≤ 0 := by
   classical
   intro x hx
@@ -50,14 +50,23 @@ private theorem roots_nonpos_of_coeff_nonneg (p : ℝ[X]) (hp : ∀ k, 0 ≤ p.c
       (pow_ne_zero k hxpos.ne')
   · exact coeff_eq_zero_of_natDegree_lt (by omega)
 
-private theorem binomial_coeff_nonneg (t : ℕ → ℝ) (ht : ∀ k, 0 ≤ t k) (n : ℕ) :
-    ∀ k, 0 ≤ (∑ j ∈ Finset.range (n + 1), C ((n.choose j : ℝ) * t j) * X ^ j).coeff k := by
+@[expose] public noncomputable def jensenPolynomial (t : ℕ → ℝ) (n : ℕ) : ℝ[X] :=
+  ∑ k ∈ Finset.range (n + 1), C ((n.choose k : ℝ) * t k) * X ^ k
+
+public theorem jensenPolynomial_coeff (t : ℕ → ℝ) (n k : ℕ) :
+    (jensenPolynomial t n).coeff k = (n.choose k : ℝ) * t k := by
   classical
+  simp only [jensenPolynomial, finsetSum_coeff, coeff_C_mul_X_pow,
+    Finset.sum_ite_eq, Finset.mem_range]
+  split_ifs with hk
+  · rfl
+  · rw [Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero, zero_mul]
+
+public theorem jensenPolynomial_coeff_nonneg (t : ℕ → ℝ) (ht : ∀ k, 0 ≤ t k) (n : ℕ) :
+    ∀ k, 0 ≤ (jensenPolynomial t n).coeff k := by
   intro k
-  simp only [finsetSum_coeff, coeff_C_mul_X_pow, Finset.sum_ite_eq]
-  split_ifs
-  · exact mul_nonneg (Nat.cast_nonneg _) (ht k)
-  · exact le_rfl
+  rw [jensenPolynomial_coeff]
+  exact mul_nonneg (Nat.cast_nonneg _) (ht k)
 
 private theorem eval_norm_lower_bound (p : ℝ[X]) (hp : p.Splits) (z : ℂ) :
     ‖p.leadingCoeff‖ * |z.im| ^ p.natDegree ≤ ‖(p.map Complex.ofRealHom).eval z‖ := by
@@ -120,46 +129,21 @@ private theorem weightedPolynomial_coeff (p : ℝ[X]) (a : ℕ → ℝ) (k : ℕ
   · rfl
   · rw [coeff_eq_zero_of_natDegree_lt (by omega), zero_mul]
 
-private theorem schur_approximation_splits (t : ℕ → ℝ) (ht : ∀ k, 0 ≤ t k)
-    (h : ∀ n, 1 ≤ n →
-      (∑ k ∈ Finset.range (n + 1), C ((n.choose k : ℝ) * t k) * X ^ k).Splits)
-    (p : ℝ[X]) (hp : p.Splits) (n : ℕ) (hn : 1 ≤ n) :
-    (weightedPolynomial p
-      (fun k => t k * ((k.factorial : ℝ) * (n.choose k : ℝ) * (n : ℝ)⁻¹ ^ k))).Splits := by
+public theorem splits_factorial_coeff_mul_of_roots_nonpos (g : ℝ[X]) (hg : g.Splits)
+    (hroot : ∀ x ∈ g.roots, x ≤ 0) (p : ℝ[X]) (hp : p.Splits) :
+    (∑ k ∈ Finset.range (p.natDegree + 1),
+      C (p.coeff k * ((k.factorial : ℝ) * g.coeff k)) * X ^ k).Splits := by
   classical
-  let j : ℝ[X] := ∑ k ∈ Finset.range (n + 1), C ((n.choose k : ℝ) * t k) * X ^ k
-  let g := j.comp (C (n : ℝ)⁻¹ * X)
-  have hjcoeff : ∀ k, j.coeff k = (n.choose k : ℝ) * t k := by
-    intro k
-    simp only [j, finsetSum_coeff, coeff_C_mul_X_pow, Finset.sum_ite_eq, Finset.mem_range]
-    split_ifs with hk
-    · rfl
-    · rw [Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero, zero_mul]
-  have hgcoeff : ∀ k, g.coeff k = (n.choose k : ℝ) * t k * (n : ℝ)⁻¹ ^ k := by
-    intro k
-    dsimp only [g]
-    rw [comp_C_mul_X_coeff, hjcoeff]
-  have hg : g.Splits := (h n hn).comp_of_natDegree_le_one
-    ((natDegree_C_mul_le _ _).trans natDegree_X_le)
-  have hsign : ∀ x ∈ g.roots, x ≤ 0 := by
-    apply roots_nonpos_of_coeff_nonneg
-    intro k
-    rw [hgcoeff]
-    exact mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (ht k))
-      (pow_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _)) _)
-  have hs := schur_factorial_hadamard_real_roots hp hg (Or.inl hsign)
-  have heq : weightedPolynomial p
-      (fun k => t k * ((k.factorial : ℝ) * (n.choose k : ℝ) * (n : ℝ)⁻¹ ^ k)) =
+  have hs := schur_factorial_hadamard_real_roots hp hg (Or.inl hroot)
+  have heq : (∑ k ∈ Finset.range (p.natDegree + 1),
+      C (p.coeff k * ((k.factorial : ℝ) * g.coeff k)) * X ^ k) =
       ∑ k ∈ Finset.range (min p.natDegree g.natDegree + 1),
         C ((k.factorial : ℝ) * p.coeff k * g.coeff k) * X ^ k := by
-    unfold weightedPolynomial
     trans ∑ k ∈ Finset.range (p.natDegree + 1),
       C ((k.factorial : ℝ) * p.coeff k * g.coeff k) * X ^ k
     · apply Finset.sum_congr rfl
       intro k _
-      rw [hgcoeff]
-      congr 2
-      ring
+      rw [mul_left_comm, ← mul_assoc]
     · symm
       apply Finset.sum_subset (Finset.range_mono (by omega))
       intro k hk hk'
@@ -169,6 +153,31 @@ private theorem schur_approximation_splits (t : ℕ → ℝ) (ht : ∀ k, 0 ≤ 
       rw [coeff_eq_zero_of_natDegree_lt hkg, mul_zero, C_0, zero_mul]
   rw [heq]
   exact hs
+
+public theorem normalized_jensen_splits_and_coeff_nonneg (t : ℕ → ℝ) (ht : ∀ k, 0 ≤ t k)
+    (n : ℕ) (h : (jensenPolynomial t n).Splits) :
+    let g := (jensenPolynomial t n).comp (C (n : ℝ)⁻¹ * X)
+    g.Splits ∧ ∀ k, 0 ≤ g.coeff k := by
+  refine ⟨h.comp_of_natDegree_le_one ((natDegree_C_mul_le _ _).trans natDegree_X_le), ?_⟩
+  intro k
+  rw [comp_C_mul_X_coeff]
+  exact mul_nonneg (jensenPolynomial_coeff_nonneg t ht n k)
+    (pow_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _)) _)
+
+private theorem schur_approximation_splits (t : ℕ → ℝ) (ht : ∀ k, 0 ≤ t k)
+    (h : ∀ n, 1 ≤ n → (jensenPolynomial t n).Splits)
+    (p : ℝ[X]) (hp : p.Splits) (n : ℕ) (hn : 1 ≤ n) :
+    (weightedPolynomial p
+      (fun k => t k * ((k.factorial : ℝ) * (n.choose k : ℝ) * (n : ℝ)⁻¹ ^ k))).Splits := by
+  let g := (jensenPolynomial t n).comp (C (n : ℝ)⁻¹ * X)
+  obtain ⟨hg, hc⟩ := normalized_jensen_splits_and_coeff_nonneg t ht n (h n hn)
+  have hs : (weightedPolynomial p (fun k => (k.factorial : ℝ) * g.coeff k)).Splits :=
+    splits_factorial_coeff_mul_of_roots_nonpos g hg (roots_nonpos_of_coeff_nonneg g hc) p hp
+  convert hs using 2
+  funext k
+  dsimp only [g]
+  rw [comp_C_mul_X_coeff, jensenPolynomial_coeff]
+  ring
 
 @[expose] public section
 
@@ -198,7 +207,7 @@ public theorem multiplier_sequence_iff (t : ℕ → ℝ) (ht : ∀ k, 0 ≤ t k)
       simpa only [C_1] using (natDegree_pow_X_add_C n (1 : ℝ))
     rw [hd] at hs
     simp only [coeff_X_add_one_pow] at hs
-    exact ⟨hs, Or.inr (roots_nonpos_of_coeff_nonneg _ (binomial_coeff_nonneg t ht n))⟩
+    exact ⟨hs, Or.inr (roots_nonpos_of_coeff_nonneg _ (jensenPolynomial_coeff_nonneg t ht n))⟩
   · intro h p hp
     classical
     change (weightedPolynomial p t).Splits
@@ -235,10 +244,7 @@ public theorem multiplier_sequence_iff (t : ℕ → ℝ) (ht : ∀ k, 0 ≤ t k)
             exact_mod_cast (by omega : n + (p.natDegree + 1) ≠ 0)
     · intro k
       have hr : Tendsto (fun n : ℕ => (n : ℝ) * (n : ℝ)⁻¹) atTop (𝓝 1) := by
-        apply tendsto_const_nhds.congr'
-        filter_upwards [eventually_ge_atTop 1] with n hn
-        symm
-        exact mul_inv_cancel₀ (by exact_mod_cast (by omega : n ≠ 0))
+        simpa only [add_zero, div_eq_mul_inv] using tendsto_natCast_div_add_atTop (0 : ℝ)
       have hl := ProbabilityTheory.tendsto_choose_mul_pow_atTop k hr
       have hlim : Tendsto
           (fun n : ℕ => (k.factorial : ℝ) * (n.choose k : ℝ) * (n : ℝ)⁻¹ ^ k)

@@ -12,11 +12,9 @@ Let $q$ be a prime power, let $2<k<n$, and put $F=\mathbb F_{q^n}$. Consider a p
 
 - [A subspace polynomial relative to a finite field](subspace-polynomial.md), for divisibility by $X^{q^n}-X$ in the specified polynomial ring.
 - [Every element of a field with $q$ elements satisfies $a^q = a$](../../../FieldTheory/finite-fields/structure-of-finite-fields/every-element-is-a-root-of-x-pow-q-sub-x.md), for vanishing of $X^Q-X$ on the field of cardinality $Q$.
+- [A field with $p^m$ elements is a splitting field of $X^{p^m}-X$ over $\mathbb F_p$](../../../FieldTheory/finite-fields/structure-of-finite-fields/splitting-field-of-x-pow-q-sub-x.md), for splitting in $F[X]$ with $p$ prime, $q=p^e$ and $m=en$.
 - [Double root criterion](../taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md), since the derivative of $X^{q^n}-X$ is $-1$.
-
-## Expansion
-
-The needed factorization is that $X^{q^n}-X$ has exactly the elements of the specified finite field as roots, each occurring once.
+- [Unique factorization in polynomial rings](../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/polynomial-ring-over-a-ufd-is-a-ufd.md), for identifying the monic divisors of $X^{q^n}-X=\prod_{a\in F}(X-a)$ with products over subsets of $F$.
 
 ## Related results
 

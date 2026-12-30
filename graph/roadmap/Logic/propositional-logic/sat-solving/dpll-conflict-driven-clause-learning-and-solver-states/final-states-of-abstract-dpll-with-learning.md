@@ -16,6 +16,12 @@ Whenever some clause is false in $M$, either Fail applies (no decision literal) 
 ## Depends on
 
 - [Abstract DPLL with learning](abstract-dpll-with-learning.md)
+- [Finite reachability in Abstract DPLL](abstract-dpll-and-failing-search-trees/reachable.md)
+- [Final state for Basic DPLL](abstract-dpll-and-failing-search-trees/basic-final.md)
+
+## Proof depends on
+
+- [Chronological backtracking at a reachable conflict](abstract-dpll-and-failing-search-trees/backtrack.md)
 
 ## Sources
 

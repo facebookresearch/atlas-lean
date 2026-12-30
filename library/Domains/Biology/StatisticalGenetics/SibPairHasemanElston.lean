@@ -180,14 +180,6 @@ private theorem ols_le {n : ℕ} (x d : Fin n → ℝ) (α β : ℝ) :
 
 /-! ### Moments of squared Gaussian differences -/
 
-private theorem memLp_sq_of_memLp_four {Γ : Type*} [MeasurableSpace Γ] {ν : Measure Γ}
-    {f : Γ → ℝ} (hf : MemLp f 4 ν) : MemLp (fun ω => f ω ^ 2) 2 ν := by
-  rw [memLp_two_iff_integrable_sq (f := fun ω => f ω ^ 2) (hf.aestronglyMeasurable.pow 2)]
-  have h4 : MemLp f ((4 : ℕ) : ℝ≥0∞) ν := by exact_mod_cast hf
-  refine (h4.integrable_norm_pow (by norm_num)).congr (ae_of_all _ fun ω => ?_)
-  simp only [Real.norm_eq_abs]
-  rw [← pow_mul, (by norm_num : (4 : ℕ) = 2 * 2), Even.pow_abs ⟨2, by norm_num⟩]
-
 /-- A real Gaussian random variable `D` with mean zero satisfies `Var[D²] = 2 Var[D]²`. -/
 private theorem variance_sq_of_hasGaussianLaw {Γ : Type*} [MeasurableSpace Γ] {ν : Measure Γ}
     {D : Γ → ℝ} (hD : HasGaussianLaw D ν) (h0 : ν[D] = 0) :
@@ -199,20 +191,15 @@ private theorem variance_sq_of_hasGaussianLaw {Γ : Type*} [MeasurableSpace Γ] 
     rw [variance_map (by fun_prop) hmeas]; rfl
   rw [this, hmap, variance_fun_sq_gaussianReal, Real.coe_toNNReal _ (variance_nonneg _ _)]
 
-/-- The mean of a squared difference of two square-integrable variables with equal means. -/
-private theorem integral_sq_sub {Γ : Type*} [MeasurableSpace Γ] {ν : Measure Γ}
-    [IsProbabilityMeasure ν] {U V : Γ → ℝ} (hU : MemLp U 2 ν) (hV : MemLp V 2 ν)
-    (hm : ν[U] = ν[V]) :
-    ν[fun ω => (U ω - V ω) ^ 2] = Var[U; ν] - 2 * cov[U, V; ν] + Var[V; ν] := by
-  have hD : MemLp (U - V) 2 ν := hU.sub hV
-  have h := variance_eq_sub hD
-  rw [variance_sub hU hV] at h
-  have hmean : ν[U - V] = 0 := by
-    change ∫ ω, (U ω - V ω) ∂ν = 0
-    rw [integral_sub (hU.integrable one_le_two) (hV.integrable one_le_two), hm, sub_self]
-  rw [hmean] at h
-  simp only [Pi.pow_apply, Pi.sub_apply] at h
-  linarith
+private theorem difference_moments {Γ : Type*} [mΓ : MeasurableSpace Γ] {ν : Measure Γ}
+    [hν : IsFiniteMeasure ν] {U V : Γ → ℝ} {p t a x : ℝ}
+    (hMem : MemLp U 2 ν ∧ MemLp V 2 ν) (hm : ν[U] = ν[V])
+    (hv : Var[U; ν] = p ∧ Var[V; ν] = p) (hc : cov[U, V; ν] = p * t + a * (x - 1 / 2)) :
+    ν[U - V] = 0 ∧ Var[U - V; ν] = 2 * (p * (1 - t) - a * (x - 1 / 2)) := by
+  constructor
+  · rw [integral_sub' (hMem.1.integrable one_le_two) (hMem.2.integrable one_le_two), hm, sub_self]
+  · rw [variance_sub hMem.1 hMem.2, hv.1, hv.2, hc]
+    ring
 
 /-! ### The genome-wide IBD proportion -/
 
@@ -271,35 +258,25 @@ private theorem sharingVariance_eq {m : ℕ} (x : ℕ → ℝ) :
       (m : ℝ)⁻¹ * ∑ i ∈ Finset.range m, x i ^ 2 - ((m : ℝ)⁻¹ * ∑ i ∈ Finset.range m, x i) ^ 2 := by
   rcases Nat.eq_zero_or_pos m with rfl | hm
   · simp [sharingVariance]
-  · have hm' : (m : ℝ) ≠ 0 := by positivity
-    simp only [sharingVariance, centered, sampleMean]
-    rw [Fin.sum_univ_eq_sum_range (fun i => (x i - (∑ j : Fin m, x j) / m) ^ 2),
+  · simp only [sharingVariance, centered, ← fpSampleMean_eq]
+    rw [MathlibExt.Probability.FiniteProbability.sum_sq_sub_sampleMean, Fintype.card_fin,
+      fpSampleMean_eq, sampleMean, Fin.sum_univ_eq_sum_range (fun i => x i ^ 2),
       Fin.sum_univ_eq_sum_range x]
-    have : ∀ i ∈ Finset.range m, (x i - (∑ j ∈ Finset.range m, x j) / m) ^ 2 =
-        x i ^ 2 - 2 * ((∑ j ∈ Finset.range m, x j) / m) * x i +
-          ((∑ j ∈ Finset.range m, x j) / m) ^ 2 := fun i _ => by ring
-    rw [Finset.sum_congr rfl this, Finset.sum_add_distrib, Finset.sum_sub_distrib,
-      ← Finset.mul_sum, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
     field_simp
-    ring
 
 private theorem tendstoInMeasure_sharingVariance {Γ : Type*} [MeasurableSpace Γ]
     {ν : Measure Γ} [IsProbabilityMeasure ν] {ρ : Measure ℝ} (X : ℕ → Γ → ℝ)
-    (hind : iIndepFun X ν) (hlaw : ∀ i, HasLaw (X i) ρ ν) (h1 : Integrable id ρ)
-    (h2 : Integrable (fun z : ℝ => z ^ 2) ρ) :
+    (hind : iIndepFun X ν) (hlaw : ∀ i, HasLaw (X i) ρ ν) (hρ : MemLp id 2 ρ) :
     TendstoInMeasure ν (fun m ω => sharingVariance (fun i : Fin m => X i ω)) atTop
       (fun _ => Var[id; ρ]) := by
   have hident : ∀ i, IdentDistrib (X i) (X 0) ν ν := fun i =>
-    ⟨(hlaw i).aemeasurable, (hlaw 0).aemeasurable, by rw [(hlaw i).map_eq, (hlaw 0).map_eq]⟩
+    (hlaw i).identDistrib (hlaw 0)
   have hpair : Pairwise (fun i j => X i ⟂ᵢ[ν] X j) := fun i j hij => hind.indepFun hij
-  have hint : Integrable (X 0) ν := (hlaw 0).integrable h1
+  have hmem := (hlaw 0).memLp hρ
   have hsq : Measurable (fun z : ℝ => z ^ 2) := measurable_id.pow_const 2
-  have hint2 : Integrable (fun ω => X 0 ω ^ 2) ν := (hlaw 0).integrable_comp h2
-  have hlaw1 := strong_law_ae X hint hpair hident
-  have hlaw2 := strong_law_ae (fun i ω => X i ω ^ 2) hint2
+  have hlaw1 := strong_law_ae X (hmem.integrable one_le_two) hpair hident
+  have hlaw2 := strong_law_ae (fun i ω => X i ω ^ 2) hmem.integrable_sq
     (fun i j hij => (hpair hij).comp hsq hsq) (fun i => (hident i).comp hsq)
-  have hmem : MemLp (X 0) 2 ν :=
-    (memLp_two_iff_integrable_sq (hlaw 0).aemeasurable.aestronglyMeasurable).2 hint2
   have hvar : ν[fun ω => X 0 ω ^ 2] - ν[X 0] ^ 2 = Var[id; ρ] := by
     rw [← (hlaw 0).variance_eq, variance_eq_sub hmem]
     rfl
@@ -334,6 +311,17 @@ private theorem workingHeritabilityVariance_eq {n : ℕ} {p t : ℝ} (hp : 0 < p
   · field_simp
     ring
 
+private theorem working_wald {n : ℕ} {p t : ℝ} (hp : 0 < p) (ht : t < 1) (θ w : ℝ) :
+    waldNoncentrality θ (workingHeritabilityVariance n p t w) =
+      n / (2 * (1 - t) ^ 2) * (θ ^ 2 * w) := by
+  rw [workingHeritabilityVariance_eq hp ht, waldNoncentrality, div_div_eq_mul_div]
+  ring
+
+private theorem heritability_eq_mul_slope {n : ℕ} (x : Fin n → ℝ) (y : Fin n → ℝ × ℝ) (p : ℝ) :
+    heritabilityEstimate x y p = -(1 / (2 * p)) * slopeEstimate x (squaredDifferences y) := by
+  rw [heritabilityEstimate]
+  ring
+
 private theorem slopeEstimate_eq_sum {n : ℕ} (x d : Fin n → ℝ) :
     slopeEstimate x d = ∑ i, centered x i / (∑ j, centered x j ^ 2) * d i := by
   rw [slopeEstimate_eq, Finset.sum_div]
@@ -358,9 +346,11 @@ private theorem integral_squaredDifferences_slope {Γ : Type*} [MeasurableSpace 
   have hEd : ∀ i, ν[fun ω => squaredDifferences (fun i => Y i ω) i] =
       2 * p * (1 - t) + a - 2 * a * x i := by
     intro i
-    have h := integral_sq_sub (hMem i).1 (hMem i).2 (hMeans i)
+    obtain ⟨h0, hv⟩ := difference_moments (hMem i) (hMeans i) (hVariance i) (hAdditive i)
+    rw [variance_eq_integral ((hMem i).1.sub (hMem i).2).aemeasurable, h0] at hv
+    simp only [Pi.sub_apply, sub_zero] at hv
     simp only [squaredDifferences]
-    rw [h, (hVariance i).1, (hVariance i).2, hAdditive i]
+    rw [hv]
     ring
   refine ⟨hEd, ?_⟩
   have hx : MathlibExt.Probability.FiniteProbability.sxy x x ≠ 0 := by
@@ -376,7 +366,7 @@ private theorem integral_squaredDifferences_slope {Γ : Type*} [MeasurableSpace 
 /-! ### Variances under joint normality -/
 
 private theorem gaussian_variances {Γ : Type*} [MeasurableSpace Γ] {ν : Measure Γ}
-    [IsProbabilityMeasure ν] {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
+    [IsProbabilityMeasure ν] {n : ℕ} (x : Fin n → ℝ)
     (hx01 : ∀ i, x i ∈ Set.Icc 0 1) (Y : Fin n → Γ → ℝ × ℝ) (p a t : ℝ) (hp : 0 < p)
     (ha : 0 ≤ a) (ht : t < 1)
     (hMem : ∀ i, MemLp (fun ω => (Y i ω).1) 2 ν ∧ MemLp (fun ω => (Y i ω).2) 2 ν)
@@ -384,7 +374,7 @@ private theorem gaussian_variances {Γ : Type*} [MeasurableSpace Γ] {ν : Measu
     (hVariance : ∀ i, Var[fun ω => (Y i ω).1; ν] = p ∧ Var[fun ω => (Y i ω).2; ν] = p)
     (hAdditive : ∀ i, cov[fun ω => (Y i ω).1, fun ω => (Y i ω).2; ν] =
       p * t + a * (x i - 1 / 2))
-    (hDesign : 0 < sharingVariance x) (hG : ∀ i, HasGaussianLaw (Y i) ν)
+    (hS : 0 < ∑ i, centered x i ^ 2) (hG : ∀ i, HasGaussianLaw (Y i) ν)
     (hInd : iIndepFun Y ν) :
     let d : Γ → Fin n → ℝ := fun ω => squaredDifferences (fun i => Y i ω)
     let b : Γ → ℝ := fun ω => slopeEstimate x (d ω)
@@ -407,45 +397,30 @@ private theorem gaussian_variances {Γ : Type*} [MeasurableSpace Γ] {ν : Measu
           waldNoncentrality (a / p) H * (2 * delta + delta ^ 2) /
             (1 - (2 * delta + delta ^ 2))) := by
   intro d b h v delta B H
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have hnv : (0 : ℝ) < n * v := mul_pos hn' hDesign
   have hSnv : ∑ i, centered x i ^ 2 = n * v := sum_centered_sq_eq x
-  have hS : (0 : ℝ) < ∑ i, centered x i ^ 2 := hSnv ▸ hnv
   have h1t : 0 < 1 - t := by linarith
   have hP : 0 < p * (1 - t) := mul_pos hp h1t
   have hB : B = 8 * p ^ 2 * (1 - t) ^ 2 / (n * v) := workingSlopeVariance_eq hp ht v
   have hH : H = 2 * (1 - t) ^ 2 / (n * v) := workingHeritabilityVariance_eq hp ht v
-  have hBH : H = B / (4 * p ^ 2) := by
-    rw [hB, hH]; field_simp; ring
-  have hHpos : 0 < H := by rw [hH]; positivity
+  have hHpos : 0 < H := by rw [hH, ← hSnv]; positivity
   have hbsum : b = ∑ i, fun ω => centered x i / (∑ j, centered x j ^ 2) * d ω i := by
     funext ω
     rw [Finset.sum_apply]
     exact slopeEstimate_eq_sum x (d ω)
-  have hh : h = fun ω => -(1 / (2 * p)) * b ω := by
-    funext ω
-    simp only [h, heritabilityEstimate, b, d]
+  have hh : h = fun ω => -(1 / (2 * p)) * b ω :=
+    funext fun ω => heritability_eq_mul_slope x (fun i => Y i ω) p
+  have hDG : ∀ i, HasGaussianLaw ((fun ω => (Y i ω).1) - (fun ω => (Y i ω).2)) ν :=
+    fun i => HasGaussianLaw.sub (hG i)
+  have hdvar : ∀ i, Var[fun ω => d ω i; ν] = 8 * (p * (1 - t) - a * (x i - 1 / 2)) ^ 2 := by
+    intro i
+    obtain ⟨h0, hv⟩ := difference_moments (hMem i) (hMeans i) (hVariance i) (hAdditive i)
+    refine (variance_sq_of_hasGaussianLaw (hDG i) h0).trans ?_
+    rw [hv]
     ring
-  have hpair : ∀ i, HasGaussianLaw (fun ω => ((Y i ω).1, (Y i ω).2)) ν := fun i => by
-    simpa using hG i
-  have hDG : ∀ i, HasGaussianLaw (fun ω => (Y i ω).1 - (Y i ω).2) ν := fun i =>
-    (hpair i).fun_sub
-  have hD0 : ∀ i, ν[fun ω => (Y i ω).1 - (Y i ω).2] = 0 := fun i => by
-    rw [integral_sub ((hMem i).1.integrable one_le_two) ((hMem i).2.integrable one_le_two),
-      hMeans i, sub_self]
-  have hDvar : ∀ i, Var[fun ω => (Y i ω).1 - (Y i ω).2; ν] =
-      2 * (p * (1 - t) - a * (x i - 1 / 2)) := fun i => by
-    change Var[(fun ω => (Y i ω).1) - (fun ω => (Y i ω).2); ν] = _
-    rw [variance_sub (hMem i).1 (hMem i).2, (hVariance i).1, (hVariance i).2, hAdditive i]
-    ring
-  have hdvar : ∀ i, Var[fun ω => d ω i; ν] = 8 * (p * (1 - t) - a * (x i - 1 / 2)) ^ 2 :=
-    fun i => by
-      have h := variance_sq_of_hasGaussianLaw (hDG i) (hD0 i)
-      simp only [d, squaredDifferences]
-      rw [h, hDvar i]
-      ring
-  have hdmem : ∀ i, MemLp (fun ω => d ω i) 2 ν := fun i =>
-    memLp_sq_of_memLp_four ((hDG i).memLp (by simp))
+  have hdmem : ∀ i, MemLp (fun ω => d ω i) 2 ν := fun i => by
+    have h4 := (hDG i).memLp (p := 2 * 2) (ENNReal.mul_ne_top (by simp) (by simp))
+    simpa [d, squaredDifferences, Real.norm_eq_abs, Real.rpow_two, sq_abs,
+      ENNReal.mul_div_cancel_right] using h4.norm_rpow_div 2
   have hXmem : ∀ i, MemLp (fun ω => centered x i / (∑ j, centered x j ^ 2) * d ω i) 2 ν :=
     fun i => (hdmem i).const_mul _
   have hindep : Set.Pairwise (↑(Finset.univ : Finset (Fin n))) fun i j =>
@@ -514,8 +489,8 @@ private theorem gaussian_variances {Γ : Type*} [MeasurableSpace Γ] {ν : Measu
     field_simp
     ring
   have hVhH : |Var[h; ν] - H| ≤ (2 * delta + delta ^ 2) * H := by
-    rw [hVh, hBH, ← sub_div, abs_div, abs_of_pos (by positivity : (0 : ℝ) < 4 * p ^ 2),
-      mul_div_assoc']
+    rw [hVh, show H = B / (4 * p ^ 2) from rfl, ← sub_div, abs_div,
+      abs_of_pos (by positivity : (0 : ℝ) < 4 * p ^ 2), mul_div_assoc']
     exact div_le_div_of_nonneg_right hVbB (by positivity)
   refine ⟨hVb, hVbB, hVhH, fun pHat hpHat => ?_, fun hε => ?_⟩
   · have hlin : (fun ω => linearizedHeritability x (fun i => Y i ω) (pHat ω) p a) =
@@ -565,17 +540,10 @@ private theorem tendstoInMeasure_genomeIBD {Ω Γ ι : Type*} [MeasurableSpace �
   have hgb : ∀ ω, ‖M.genomeIBD ω‖ ≤ 1 := fun ω => by
     have h := genomeIBD_mem_Icc M hl ω
     rw [Real.norm_eq_abs, abs_of_nonneg h.1]; exact h.2
-  have hgi : Integrable M.genomeIBD μ :=
-    Integrable.of_bound hg.aestronglyMeasurable 1 (ae_of_all _ hgb)
-  have hg2i : Integrable (fun ω => M.genomeIBD ω ^ 2) μ :=
-    Integrable.of_bound (hg.pow_const 2).aestronglyMeasurable 1 (ae_of_all _ fun ω => by
-      rw [norm_pow]; exact pow_le_one₀ (norm_nonneg _) (hgb ω))
-  have h1 : Integrable id (μ.map M.genomeIBD) :=
-    (integrable_map_measure aestronglyMeasurable_id hg.aemeasurable).2 hgi
-  have h2 : Integrable (fun z : ℝ => z ^ 2) (μ.map M.genomeIBD) :=
-    (integrable_map_measure (measurable_id.pow_const 2).aestronglyMeasurable
-      hg.aemeasurable).2 hg2i
-  have hT := tendstoInMeasure_sharingVariance X hX hlawX h1 h2
+  have hρ : MemLp id 2 (μ.map M.genomeIBD) :=
+    (memLp_map_measure_iff aestronglyMeasurable_id hg.aemeasurable).2
+      (MemLp.of_bound hg.aestronglyMeasurable 1 (ae_of_all _ hgb))
+  have hT := tendstoInMeasure_sharingVariance X hX hlawX hρ
   rwa [variance_map aemeasurable_id hg.aemeasurable, Function.id_comp] at hT
 
 private theorem qtl_equivalence {n : ℕ} (hn : 0 < n) {p a t : ℝ} (hp : 0 < p) (ha : 0 ≤ a)
@@ -588,14 +556,8 @@ private theorem qtl_equivalence {n : ℕ} (hn : 0 < n) {p a t : ℝ} (hp : 0 < p
   have h1t : 0 < 1 - t := by linarith
   have hapos : 0 ≤ a / p := div_nonneg ha hp.le
   have hK : (0 : ℝ) < n / (2 * (1 - t) ^ 2) := by positivity
-  have hW : ∀ θ w : ℝ, 0 < w →
-      waldNoncentrality θ (workingHeritabilityVariance n p t w) =
-        n / (2 * (1 - t) ^ 2) * (θ ^ 2 * w) := by
-    intro θ w hw
-    rw [workingHeritabilityVariance_eq hp ht, waldNoncentrality]
-    field_simp
   refine ⟨?_, ?_⟩
-  · rw [hW _ _ hv, hW q2 (1 / 8) (by norm_num), mul_right_inj' hK.ne']
+  · rw [working_wald hp ht, working_wald hp ht, mul_right_inj' hK.ne']
     constructor <;> intro h <;> linarith
   · constructor
     · intro h
@@ -719,38 +681,34 @@ public theorem sib_pair_haseman_elston
           heritabilityEstimate x (fun i => Y i ω) pHat) := by
   intro x d b h v delta B H
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have hnv : (0 : ℝ) < n * v := mul_pos hn' hDesign
-  have hSnv : ∑ i, centered x i ^ 2 = n * v := sum_centered_sq_eq x
-  have hS : (0 : ℝ) < ∑ i, centered x i ^ 2 := hSnv ▸ hnv
+  have hS : (0 : ℝ) < ∑ i, centered x i ^ 2 := by
+    rw [sum_centered_sq_eq]; exact mul_pos hn' hDesign
   have hx01 : ∀ i, x i ∈ Set.Icc 0 1 := fun i => genomeIBD_mem_Icc M hl (realizations i)
-  have hB : B = 8 * p ^ 2 * (1 - t) ^ 2 / (n * v) := workingSlopeVariance_eq hp ht v
-  have hH : H = 2 * (1 - t) ^ 2 / (n * v) := workingHeritabilityVariance_eq hp ht v
   obtain ⟨hEd, hEb⟩ := integral_squaredDifferences_slope x Y p a t hMem hMeans hVariance
     hAdditive hS
-  have h1t : 0 < 1 - t := by linarith
   obtain ⟨hlocus, -, -, ⟨-, hgenome, -, -⟩, -⟩ := M.variance_ibd_sharing hl
   refine ⟨fun ω => ⟨slopeEstimate_eq x (d ω), fun α β => ols_le x (d ω) α β⟩, hEd, hEb,
-    fun ω pHat => rfl, ?_, hB, hH, ?_,
-    fun hG hInd => gaussian_variances hn x hx01 Y p a t hp ha ht hMem hMeans hVariance
-      hAdditive hDesign hG hInd,
+    fun ω pHat => rfl, ?_, workingSlopeVariance_eq hp ht v,
+    workingHeritabilityVariance_eq hp ht v, ?_,
+    fun hG hInd => gaussian_variances x hx01 Y p a t hp ha ht hMem hMeans hVariance
+      hAdditive hS hG hInd,
     fun k z hz => by obtain ⟨-, hvar, -⟩ := hlocus k z hz; exact hvar, ?_,
     fun vPop hv q2 hq2 => qtl_equivalence hn hp ha ht vPop hv q2 hq2, ?_,
     hgenome,
     fun X hX hlawX => tendstoInMeasure_genomeIBD M hl X hX hlawX, ?_⟩
   · -- the mean of the heritability estimate
-    have hh : h = fun ω => -(1 / (2 * p)) * b ω := by
-      funext ω
-      simp only [h, heritabilityEstimate, b, d]
-      ring
+    have hh : h = fun ω => -(1 / (2 * p)) * b ω :=
+      funext fun ω => heritability_eq_mul_slope x (fun i => Y i ω) p
     rw [hh, integral_const_mul, hEb]
     field_simp
   · -- the working Wald noncentrality
-    rw [hH, waldNoncentrality]
-    field_simp
+    rw [working_wald hp ht]
+    ring
   · -- the single-locus specialization
     refine ⟨by rw [workingSlopeVariance_eq hp ht]; field_simp; ring,
       by rw [workingHeritabilityVariance_eq hp ht]; field_simp; ring, fun q2 => ?_⟩
-    rw [workingHeritabilityVariance_eq hp ht, waldNoncentrality]
+    rw [working_wald hp ht]
+    have h1t := sub_pos.mpr ht
     field_simp
     ring
   · -- the human illustration

@@ -12,13 +12,6 @@ If $i$ is a monomorphism of $\mathrm{F\acute{E}t}_X$, the diagonal $Y' \to Y' \t
 isomorphism, so $i$ is a monomorphism of schemes; being étale, it is an open immersion; being finite
 over the separated $Y$, it is closed.
 
-## Depends on
-
-- [Finite limits of finite étale coverings](finite-limits-of-finite-etale-coverings.md), for fibre
-  products in $\mathrm{F\acute{E}t}_X$
-- [Finite coproducts of finite étale coverings](finite-coproducts-of-finite-etale-coverings.md),
-  for the coproduct $Y' \sqcup Y''$
-
 ## Sources
 
 - The Stacks Project, <https://stacks.math.columbia.edu>, at commit

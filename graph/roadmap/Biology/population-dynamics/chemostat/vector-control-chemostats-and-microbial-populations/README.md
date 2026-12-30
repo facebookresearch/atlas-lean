@@ -9,3 +9,4 @@
 - [Stochastic chemostat models](stochastic-chemostat-models/README.md)
 - [Within-host resistance by mutation and plasmid transfer](within-host-resistance-by-mutation-and-plasmid-transfer/README.md)
 - [Negative biomass derivative above a washout threshold](negative-biomass-derivative-above-a-washout-threshold.md)
+- [Feed-growth criterion for chemostat break-even](chemostat-feed-growth-criterion.md)

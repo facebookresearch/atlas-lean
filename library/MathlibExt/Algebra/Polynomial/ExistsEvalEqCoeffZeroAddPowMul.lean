@@ -51,15 +51,23 @@ private theorem natCast_dvd_pow_self_of_forall_prime_dvd {N : ℤ} (hN : N ≠ 0
     exact (Nat.factorization_lt q hd).le.trans
       ((hq.pow_dvd_iff_le_factorization (pow_ne_zero d hn)).1 (pow_dvd_pow_of_dvd hqn d))
 
-/-- For a rational polynomial whose coefficient denominators are supported
-on the primes dividing a nonzero integer `N`, the values `p (N ^ K * m)`
+/-- For a rational polynomial whose non-constant coefficients have denominators
+supported on the primes dividing an integer `N`, the values `p (N ^ K * m)`
 differ from the constant term `p.coeff 0` by a multiple of `N ^ (K - K₀)`,
-for one uniform `K₀`, all `K ≥ K₀`, and all integers `m`. -/
-public theorem exists_eval_eq_coeff_zero_add_pow_mul (p : Polynomial ℚ) (N : ℤ) (hN : N ≠ 0)
-    (hden : ∀ k : ℕ, ∀ q : ℕ, q.Prime → q ∣ (p.coeff k).den → (q : ℤ) ∣ N) :
+for one uniform `K₀`, all `K ≥ K₀`, and all integers `m`.
+
+No hypothesis is placed on the constant term, whose contribution cancels, and
+`N` need not be nonzero: for `N = 0` the statement holds with `K₀ = 1` and `z = 0`. The
+cited source statement, for a nonzero integer `N` whose prime divisors include
+those of the denominators of all coefficients of `p`, is the special case. -/
+public theorem exists_eval_eq_coeff_zero_add_pow_mul (p : Polynomial ℚ) (N : ℤ)
+    (hden : ∀ k : ℕ, k ≠ 0 → ∀ q : ℕ, q.Prime → q ∣ (p.coeff k).den → (q : ℤ) ∣ N) :
     ∃ K₀ : ℕ, ∀ K : ℕ, K₀ ≤ K → ∀ m : ℤ, ∃ z : ℤ,
       p.eval ((N : ℚ) ^ K * m) = p.coeff 0 + (N : ℚ) ^ (K - K₀) * z := by
-  suffices h : ∃ K₀ : ℕ, ∀ k : ℕ, ∃ c : ℤ, (c : ℚ) = p.coeff k * (N : ℚ) ^ K₀ by
+  rcases eq_or_ne N 0 with rfl | hN
+  · refine ⟨1, fun K hK m => ⟨0, ?_⟩⟩
+    simp [zero_pow (show K ≠ 0 by omega), coeff_zero_eq_eval_zero]
+  suffices h : ∃ K₀ : ℕ, ∀ k : ℕ, ∃ c : ℤ, k ≠ 0 → (c : ℚ) = p.coeff k * (N : ℚ) ^ K₀ by
     obtain ⟨K₀, key⟩ := h
     choose c hc using key
     refine ⟨K₀, fun K hK m => ?_⟩
@@ -71,19 +79,21 @@ public theorem exists_eval_eq_coeff_zero_add_pow_mul (p : Polynomial ℚ) (N : �
     rw [add_comm, Finset.mul_sum]
     congr 1
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [hc]
+    rw [hc (i + 1) (Nat.succ_ne_zero i)]
     ring
   refine ⟨∑ k ∈ p.support, (p.coeff k).den, fun k => ?_⟩
+  rcases eq_or_ne k 0 with rfl | hk0
+  · exact ⟨0, fun h => absurd rfl h⟩
   by_cases hk : k ∈ p.support
   · have hle : (p.coeff k).den ≤ ∑ k ∈ p.support, (p.coeff k).den :=
       Finset.single_le_sum (f := fun k => (p.coeff k).den) (fun i _ => Nat.zero_le _) hk
     obtain ⟨t, ht⟩ : ((p.coeff k).den : ℤ) ∣ N ^ ∑ k ∈ p.support, (p.coeff k).den :=
-      (natCast_dvd_pow_self_of_forall_prime_dvd hN (p.coeff k).den_nz (hden k)).trans
+      (natCast_dvd_pow_self_of_forall_prime_dvd hN (p.coeff k).den_nz (hden k hk0)).trans
         (pow_dvd_pow N hle)
-    refine ⟨(p.coeff k).num * t, ?_⟩
+    refine ⟨(p.coeff k).num * t, fun _ => ?_⟩
     have ht' : (N : ℚ) ^ (∑ k ∈ p.support, (p.coeff k).den) = ((p.coeff k).den : ℚ) * (t : ℚ) :=
       mod_cast ht
     rw [ht', ← mul_assoc, Rat.mul_den_eq_num, Int.cast_mul]
-  · exact ⟨0, by simp [Polynomial.notMem_support_iff.mp hk]⟩
+  · exact ⟨0, fun _ => by simp [Polynomial.notMem_support_iff.mp hk]⟩
 
 end Polynomial

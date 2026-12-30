@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-inference-and-testing/time-dependent-serological-prevalence-estimation/loss.md"}], "id": "af_6670594e43917b4209e4a8b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Diagnostics.SerologicalIncidence.loss"}}]}

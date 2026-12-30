@@ -25,8 +25,6 @@ namespace Cslib.Automata.MiddleLetter
 open Relation
 private abbrev W := List Bool
 private abbrev Raw := PDA.Config Bool Bool Bool
-private abbrev Act := Bool × Bool × List Bool
-
 /-- **Transition table for guessing the central one.**
 The state bit is false before the guess and true afterwards. The lookahead is a binary letter
 or the final blank, and the top symbol is false for bottom and true for a counter mark. A

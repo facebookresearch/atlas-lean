@@ -13,6 +13,7 @@ public import Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
 
 import MathlibExt.AlgebraicGeometry.EllipticCurve.ManinProjectiveDegree
+import MathlibExt.AlgebraicGeometry.EllipticCurve.ManinTwist
 import MathlibExt.AlgebraicGeometry.EllipticCurve.PointCount
 import Mathlib.Data.Nat.Log
 import Mathlib.Algebra.Polynomial.Degree.IsMonicOfDegree
@@ -1516,24 +1517,6 @@ private lemma ordinaryMinusOneGCD_natDegree_add_fiber_sum
     _ = 2 * Nat.card F := by
       simp [Nat.card_eq_fintype_card, mul_comm]
 
-private lemma charTwo_natDegree_num_div (p q : F[X]) (hq : q ≠ 0) :
-    (RatFunc.num
-      (algebraMap F[X] (RatFunc F) p /
-        algebraMap F[X] (RatFunc F) q)).natDegree =
-      (p / gcd p q).natDegree := by
-  have hg : gcd p q ≠ 0 := by
-    intro hzero
-    exact hq ((gcd_eq_zero_iff _ _).mp hzero).2
-  have hgdivq : gcd p q ∣ q := gcd_dvd_right _ _
-  have hmul : gcd p q * (q / gcd p q) = q :=
-    EuclideanDomain.mul_div_cancel' hg hgdivq
-  have hquotient : q / gcd p q ≠ 0 := by
-    intro hzero
-    rw [hzero, mul_zero] at hmul
-    exact hq hmul.symm
-  rw [RatFunc.num_div, Polynomial.natDegree_C_mul]
-  exact inv_ne_zero (Polynomial.leadingCoeff_ne_zero.mpr hquotient)
-
 private lemma ordinaryMinusOneQuotient_natDegree [Fintype F] [CharP F 2]
     (W : WeierstrassCurve F) [W.IsElliptic] [W.IsCharTwoJNeZeroNF] :
     (ordinaryMinusOneNumerator W / ordinaryMinusOneGCD W).natDegree =
@@ -1567,7 +1550,7 @@ private lemma num_natDegree_ordinaryMinusOneRat [Fintype F] [CharP F 2]
       (∑ x : F, Nat.card (charTwoFiber x ((ordinaryH W).eval x))) + 1 := by
   rw [← map_pow (algebraMap F[X] (RatFunc F))
     (charTwoFrobeniusPolynomial : F[X]) 2]
-  rw [charTwo_natDegree_num_div _ _
+  rw [ManinTwist.natDegree_num_div _ _
     (pow_ne_zero 2 charTwoFrobeniusPolynomial_ne_zero)]
   exact ordinaryMinusOneQuotient_natDegree W
 
@@ -2132,25 +2115,6 @@ private lemma ordinary_generic_neighbor_degree_identity [CharP F 2]
     (RatFunc.num_ne_zero (ratFunc_ne_zero_of_num_degree_gt hdegree)) hdegree
   omega
 
-private lemma num_natDegree_div_of_isCoprime (p q : F[X])
-    (hp : p ≠ 0) (hq : q ≠ 0) (hcop : IsCoprime p q) :
-    (RatFunc.num
-      (algebraMap F[X] (RatFunc F) p /
-        algebraMap F[X] (RatFunc F) q)).natDegree = p.natDegree := by
-  rw [charTwo_natDegree_num_div p q hq]
-  have hgUnit : IsUnit (gcd p q) :=
-    hcop.isUnit_of_dvd' (gcd_dvd_left _ _) (gcd_dvd_right _ _)
-  have hg : gcd p q ≠ 0 := hgUnit.ne_zero
-  have hmul : gcd p q * (p / gcd p q) = p :=
-    EuclideanDomain.mul_div_cancel' hg (gcd_dvd_left _ _)
-  have hquot : p / gcd p q ≠ 0 := by
-    intro hzero
-    rw [hzero, mul_zero] at hmul
-    exact hp hmul.symm
-  have hdegree := Polynomial.natDegree_mul hg hquot
-  rw [hmul, Polynomial.natDegree_eq_zero_of_isUnit hgUnit, zero_add] at hdegree
-  exact hdegree.symm
-
 private lemma ordinaryPoint_sub_one [Finite F] [CharP F 2]
     (W : WeierstrassCurve F) [W.IsElliptic] [W.IsCharTwoJNeZeroNF] (n : ℤ) :
     ordinaryPoint W (n - 1) = ordinaryPoint W n - ordinaryQ W := by
@@ -2243,7 +2207,7 @@ private lemma ordinary_num_natDegree_doubleQ [CharP F 2]
     (RatFunc.num
       (algebraMap F[X] (RatFunc F) (ordinaryDoubleNumerator W) /
         algebraMap F[X] (RatFunc F) (X ^ 2))).natDegree = 4 := by
-  rw [num_natDegree_div_of_isCoprime _ _
+  rw [ManinTwist.natDegree_num_div_of_isCoprime _ _
     (by
       intro hzero
       have hdegree := ordinaryDoubleNumerator_natDegree W
@@ -3167,7 +3131,7 @@ private lemma num_natDegree_superMinusOneRat [Fintype F] [CharP F 2]
       (∑ x : F, Nat.card (charTwoFiber W.a₃ ((superH W).eval x))) + 1 := by
   rw [← map_pow (algebraMap F[X] (RatFunc F))
     (charTwoFrobeniusPolynomial : F[X]) 2]
-  rw [charTwo_natDegree_num_div _ _
+  rw [ManinTwist.natDegree_num_div _ _
     (pow_ne_zero 2 charTwoFrobeniusPolynomial_ne_zero)]
   exact superMinusOneQuotient_natDegree W
 
@@ -3633,7 +3597,7 @@ private lemma super_num_natDegree_doubleQ [CharP F 2]
     (RatFunc.num
       (algebraMap F[X] (RatFunc F) (superDoubleNumerator W) /
         algebraMap F[X] (RatFunc F) (superDoubleDenominator W))).natDegree = 4 := by
-  rw [num_natDegree_div_of_isCoprime _ _
+  rw [ManinTwist.natDegree_num_div_of_isCoprime _ _
     (by
       intro hzero
       have hdegree := superDoubleNumerator_natDegree W

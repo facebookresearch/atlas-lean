@@ -208,7 +208,7 @@ def MatchesPattern (ωt ωs : LocalConfig) : Prop :=
 
 /-- Reachability in `E ⊔ triangle` implies reachability in `E ⊔ star` for matching states. -/
 theorem reach_tri_to_star (A B C O : V) (ωt ωs : LocalConfig)
-    (hAB : A ≠ B) (hAC : A ≠ C) (hBC : B ≠ C) (hOA : O ≠ A) (hOB : O ≠ B) (hOC : O ≠ C)
+    (hOA : O ≠ A) (hOB : O ≠ B) (hOC : O ≠ C)
     (hm : MatchesPattern ωt ωs) {u v : V}
     (h : (E ⊔ triCell A B C ωt).Reachable u v) :
     (E ⊔ starCell A B C O ωs).Reachable u v := by
@@ -244,7 +244,7 @@ theorem reach_tri_to_star (A B C O : V) (ωt ωs : LocalConfig)
 /-- Reachability in `E ⊔ star` between vertices other than `O` implies reachability in
 `E ⊔ triangle`, provided `E` has no edge at `O`. -/
 theorem reach_star_to_tri (A B C O : V) (ωt ωs : LocalConfig)
-    (hAB : A ≠ B) (hAC : A ≠ C) (hBC : B ≠ C) (hOA : O ≠ A) (hOB : O ≠ B) (hOC : O ≠ C)
+    (hAB : A ≠ B) (hAC : A ≠ C) (hBC : B ≠ C)
     (hm : MatchesPattern ωt ωs)
     (hEO : ∀ x, ¬ E.Adj x O) {u v : V} (hu : u ≠ O) (hv : v ≠ O)
     (h : (E ⊔ starCell A B C O ωs).Reachable u v) :
@@ -295,8 +295,8 @@ theorem starTriangle_reach_iff (A B C O : V) (ωt ωs : LocalConfig)
     (hAB : A ≠ B) (hAC : A ≠ C) (hBC : B ≠ C) (hOA : O ≠ A) (hOB : O ≠ B) (hOC : O ≠ C)
     (hm : MatchesPattern ωt ωs) (hEO : ∀ x, ¬ E.Adj x O) {u v : V} (hu : u ≠ O) (hv : v ≠ O) :
     (E ⊔ triCell A B C ωt).Reachable u v ↔ (E ⊔ starCell A B C O ωs).Reachable u v :=
-  ⟨reach_tri_to_star E A B C O ωt ωs hAB hAC hBC hOA hOB hOC hm,
-   reach_star_to_tri E A B C O ωt ωs hAB hAC hBC hOA hOB hOC hm hEO hu hv⟩
+  ⟨reach_tri_to_star E A B C O ωt ωs hOA hOB hOC hm,
+   reach_star_to_tri E A B C O ωt ωs hAB hAC hBC hm hEO hu hv⟩
 
 end Universality
 

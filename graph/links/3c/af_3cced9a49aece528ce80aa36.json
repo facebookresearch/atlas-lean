@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/preperiodic-points-and-grand-orbits/mem-forward-orbit-mul-vec-iff-exists-le.md"}], "id": "af_3cced9a49aece528ce80aa36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.mem_forwardOrbit_mulVec_iff_exists_le"}}]}

@@ -34,6 +34,7 @@
 - [Trivial projective of is Unit nat Card](trivial-projective-of-is-unit-nat-card.md)
 - [Is Zero succ of is Unit nat Card](is-zero-succ-of-is-unit-nat-card.md)
 - [Is Zero succ zmod of coprime nat Card](is-zero-succ-zmod-of-coprime-nat-card.md)
+- [Inhomogeneous group chains](inhomogeneous-group-chains.md)
 - [Group homology of a direct sum](biprod-iso.md)
 - [Forward map of the direct-sum isomorphism in group homology](biprod-iso-hom.md)
 - [Inverse map of the direct-sum isomorphism in group homology](biprod-iso-inv.md)

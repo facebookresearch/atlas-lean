@@ -1,10 +1,10 @@
 # The frontier of knowledge converges to a Fréchet distribution
 
-Let $\theta > 0$ and $\beta$ be real numbers. For each time $t \in \mathbb R$ let $F_t$ (the *frontier of knowledge*: the fraction of goods whose best productivity is at most $q$) and $G_t$ (the *source distribution* of insights) be distribution functions on $(0, \infty)$ with $F_t(q) > 0$ for every $q > 0$ (so that $\ln F_t(q)$ is defined), and let $A_t(z) = \alpha_t z^{-\theta}$, with $\alpha_t > 0$, be the arrival rate of ideas whose original component exceeds $z > 0$. A new idea combining an original component $z$ with an insight $q'$ drawn from $G_t$ has productivity $z q'^{\beta}$, so that the frontier evolves by
+Let $\theta > 0$ and $\beta$ be real numbers. For each time $t \in \mathbb R$ let $F_t$ be a probability measure on $\mathbb R$ with $F_t((-\infty, q]) > 0$ for every $q > 0$ and let $G_t$ be a measure on $\mathbb R$ for which $x^{\beta\theta}$ is integrable on $(0, \infty)$ (so that $\ln F_t(q)$ is defined), and let $A_t(z) = \alpha_t z^{-\theta}$, with $\alpha_t > 0$, be the arrival rate of ideas whose original component exceeds $z > 0$. A new idea combining an original component $z$ with an insight $q'$ drawn from $G_t$ has productivity $z q'^{\beta}$, so that the frontier evolves by
 
 $$\frac{d}{dt} \ln F_t(q) = -\int_0^\infty A_t\bigl(q/q'^{\beta}\bigr) \, dG_t(q') \qquad (q > 0).$$
 
-Suppose that for every $t$, $\lim_{q \to \infty} q^{\beta\theta} [1 - G_t(q)] = 0$.
+Buera and Oberfield assume that $F_t$ and $G_t$ are probability distributions supported on $(0, \infty)$ and that $\lim_{q \to \infty} q^{\beta\theta} [1 - G_t(q)] = 0$; the general statement without those assumptions is proved here.
 
 **Theorem.**
 
@@ -18,16 +18,6 @@ Suppose that for every $t$, $\lim_{q \to \infty} q^{\beta\theta} [1 - G_t(q)] = 
 $$\lim_{t \to \infty} F_t\bigl(\lambda_t^{1/\theta} q\bigr) = e^{-q^{-\theta}}.$$
 
 Whatever the initial frontier and the source distributions, the suitably rescaled frontier thus becomes Fréchet with shape $\theta$, the tail exponent of the original components, while the source distribution affects only the scale $\lambda_t$ through its $\beta\theta$ moment.
-
-**Proof (the source's).** Under the power law,
-
-$$\int_0^\infty A_t(q/q'^{\beta}) \, dG_t(q') = \alpha_t q^{-\theta} \int_0^\infty q'^{\beta\theta} \, dG_t(q'),$$
-
-so the evolution equation becomes part 1. Integrating part 1 in $t$ from $0$ gives $F_t(q) = F_0(q) e^{-(\lambda_t - \lambda_0) q^{-\theta}}$, hence
-
-$$F_t(\lambda_t^{1/\theta} q) = F_0(\lambda_t^{1/\theta} q) \, e^{-(1 - \lambda_0/\lambda_t) q^{-\theta}}.$$
-
-As $\lambda_t \to \infty$, the first factor tends to $1$ because $F_0$ is a distribution function, and the second tends to $e^{-q^{-\theta}}$.
 
 ## Sources
 

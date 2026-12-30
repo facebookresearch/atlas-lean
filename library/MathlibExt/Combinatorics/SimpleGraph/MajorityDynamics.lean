@@ -226,11 +226,8 @@ private lemma clique_count {V : Type*} (G : SimpleGraph V) {s : Finset V} (h : C
   have := card_pos.mpr ⟨x, hx⟩
   omega
 
-private lemma card_bound {V : Type*} [Fintype V] (s : Finset V) : s.card ≤ Fintype.card V := by
-  simpa using card_le_card (subset_univ s)
-
 private lemma card_compl_add {V : Type*} [Fintype V] (s : Finset V) : sᶜ.card + s.card = Fintype.card V := by
-  simp [card_compl, card_bound s, Nat.sub_add_cancel]
+  simp [card_compl, Finset.card_le_univ s, Nat.sub_add_cancel]
 
 private lemma protected_insert {V : Type*} [Fintype V] (G : SimpleGraph V) {s : Finset V} {x : V}
     (hp : Protected G s) (hx : 0 ≤ bal G s x) : Protected G (insert x s) := by

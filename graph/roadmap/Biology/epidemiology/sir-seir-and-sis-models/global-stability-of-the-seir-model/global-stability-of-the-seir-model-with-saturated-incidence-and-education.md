@@ -17,9 +17,28 @@ $$\mathcal R_0 = \frac{\beta \Pi \kappa (k_3 + \eta\sigma)}{\mu k_1 k_2 k_3}.$$
 2. The system is uniformly persistent in the interior of $\mathcal D$ if and only if $\mathcal R_0 > 1$, and then has at least one endemic equilibrium.
 3. If educated infected do not transmit ($\eta = 0$), then $\mathcal R_0^r = \beta\Pi\kappa/(\mu k_1 k_2)$ and for $\mathcal R_0^r > 1$ the endemic equilibrium is unique and globally asymptotically stable in the interior of $\mathcal D$.
 
+## Depends on
+
+- [Parameters of the SEIR model with education](parameters.md)
+- [Exit rate from exposure](exposed-exit-rate.md)
+- [Exit rate from infection before education](uneducated-exit-rate.md)
+- [Exit rate from infection after education](educated-exit-rate.md)
+- [Saturated force of infection with education](force-of-infection.md)
+- [Vector field for the SEIR model with education](vector-field.md)
+- [Feasible region for the SEIR model with education](feasible-region.md)
+- [Disease-free state of the SEIR model with education](disease-free-state.md)
+- [Basic reproduction number for the SEIR model with education](reproduction-number.md)
+- [Rates supporting an interior endemic state](interior-rates.md)
+- [Uniform persistence in the interior for SEIR with education](uniformly-persistent.md)
+- [Global asymptotic stability](../../deterministic-transmission-models/global-stability-of-sx1-xn-epidemic-models/sis-model-with-multi-layer-population-dispersal/globally-asymptotically-stable.md)
+
 ## Proof depends on
 
 - [LaSalle's invariance principle](../../../../Dynamics/smooth-dynamics/lasalle-s-invariance-principle/lasalle.md)
+- Uniform persistence theorem for semiflows with existence of an interior equilibrium.
+- [Disease-free equilibrium of the SEIR model with education](disease-free-equilibrium.md)
+- [Reproduction number formula with education](reproduction-number-eq.md)
+- [Reproduction number without transmission after education](reproduction-number-eq-of-no-transmissio.md)
 
 ## Expansion
 

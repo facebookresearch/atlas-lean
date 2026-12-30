@@ -30,32 +30,32 @@ namespace MathlibExtTest.AlgebraicGeometry.EllipticCurve.OneThirdFamily
 private instance : Fact (Nat.Prime 101) := ⟨by decide⟩
 
 example : ¬ (WeierstrassCurve.deuringCurve (0 : ZMod 101) (0 ^ 2)).IsElliptic := by
-  rw [(MetaMathlibExt.oneThirdFamily_Δ_isElliptic_j (p := 101) (by decide) (by decide) 0).2.1]
+  rw [(MetaMathlibExt.oneThirdFamily_Δ_isElliptic_j (k := ZMod 101) 0).2.1]
   simp
 
 example : ¬ (WeierstrassCurve.deuringCurve (27 : ZMod 101) (27 ^ 2)).IsElliptic := by
-  rw [(MetaMathlibExt.oneThirdFamily_Δ_isElliptic_j (p := 101) (by decide) (by decide) 27).2.1]
+  rw [(MetaMathlibExt.oneThirdFamily_Δ_isElliptic_j (k := ZMod 101) 27).2.1]
   simp
 
 example : (WeierstrassCurve.deuringCurve (2 : ZMod 101) (2 ^ 2)).Δ = 64 := by
-  rw [(MetaMathlibExt.oneThirdFamily_Δ_isElliptic_j (p := 101) (by decide) (by decide) 2).1]
+  rw [(MetaMathlibExt.oneThirdFamily_Δ_isElliptic_j (k := ZMod 101) 2).1]
   decide
 
 private instance : (WeierstrassCurve.deuringCurve (2 : ZMod 101) (2 ^ 2)).IsElliptic := by
-  rw [(MetaMathlibExt.oneThirdFamily_Δ_isElliptic_j (p := 101) (by decide) (by decide) 2).2.1]
+  rw [(MetaMathlibExt.oneThirdFamily_Δ_isElliptic_j (k := ZMod 101) 2).2.1]
   constructor <;> decide
 
 example : (WeierstrassCurve.deuringCurve (2 : ZMod 101) (2 ^ 2)).j = 60 := by
-  rw [(MetaMathlibExt.oneThirdFamily_Δ_isElliptic_j (p := 101) (by decide) (by decide) 2).2.2]
+  rw [(MetaMathlibExt.oneThirdFamily_Δ_isElliptic_j (k := ZMod 101) 2).2.2]
   rw [div_eq_iff (by decide)]
   decide
 
 private instance : (WeierstrassCurve.deuringCurve (24 : ZMod 101) (24 ^ 2)).IsElliptic := by
-  rw [(MetaMathlibExt.oneThirdFamily_Δ_isElliptic_j (p := 101) (by decide) (by decide) 24).2.1]
+  rw [(MetaMathlibExt.oneThirdFamily_Δ_isElliptic_j (k := ZMod 101) 24).2.1]
   constructor <;> decide
 
 example : (WeierstrassCurve.deuringCurve (24 : ZMod 101) (24 ^ 2)).j = 0 := by
-  rw [(MetaMathlibExt.oneThirdFamily_Δ_isElliptic_j (p := 101) (by decide) (by decide) 24).2.2]
+  rw [(MetaMathlibExt.oneThirdFamily_Δ_isElliptic_j (k := ZMod 101) 24).2.2]
   simp
 
 end MathlibExtTest.AlgebraicGeometry.EllipticCurve.OneThirdFamily

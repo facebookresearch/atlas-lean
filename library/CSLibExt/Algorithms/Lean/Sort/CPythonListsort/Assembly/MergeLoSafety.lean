@@ -1376,6 +1376,17 @@ theorem tempActiveValuesMode {origin : MergeState κ ν} {tempTotal : Nat}
   refine ⟨entry, ?_, hentryMode⟩
   simpa only [zero_add, Int.ofNat_eq_natCast, Nat.cast_add] using hread
 
+private theorem tempActiveInitialized {origin : MergeState κ ν} {tempTotal : Nat}
+    {endIndex : Int} {machine : MergeLoMachine κ ν}
+    (h : MergeLoMachineInvariant origin tempTotal endIndex machine) :
+    MergeLoTempRangeInitialized machine.state.a machine.aPos machine.na := by
+  intro offset hoffset
+  rcases h.tempActiveValuesMode offset hoffset with ⟨entry, hread, _⟩
+  refine ⟨entry, ?_⟩
+  rw [erase_mergeTempRead] at hread
+  rw [← mergeTempRead_ofNat]
+  simpa only [Int.ofNat_eq_natCast, Nat.cast_add] using hread
+
 theorem temporaryValidRange {origin : MergeState κ ν} {tempTotal : Nat}
     {endIndex : Int} {machine : MergeLoMachine κ ν}
     (h : MergeLoMachineInvariant origin tempTotal endIndex machine) :
@@ -1385,16 +1396,7 @@ theorem temporaryValidRange {origin : MergeState κ ν} {tempTotal : Nat}
     (by
       have haccounting := h.tempAccounting
       have hcapacity := h.tempCapacity
-      omega) (by
-      intro i hi
-      rcases h.tempActiveValuesMode i hi with ⟨entry, hread, _⟩
-      refine ⟨entry, ?_⟩
-      rw [erase_mergeTempRead] at hread
-      have hsum : Int.ofNat machine.aPos + Int.ofNat i =
-          Int.ofNat (machine.aPos + i) := by
-        simp only [Int.ofNat_eq_natCast, Nat.cast_add]
-      rw [hsum, mergeTempRead_ofNat] at hread
-      exact hread)
+      omega) h.tempActiveInitialized
 
 theorem bPosInBounds {origin : MergeState κ ν} {tempTotal : Nat}
     {endIndex : Int} {machine : MergeLoMachine κ ν}
@@ -1954,6 +1956,16 @@ private theorem prepend {α}
       stableFrame := hnext.stableFrame
       storageFrame := hnext.storageFrame }
 
+-- Both gallops use the reference evaluator's short-circuiting bind.
+private theorem gallopReference {origin : MergeState κ ν} {tempTotal : Nat}
+    {execution : TraceResult (MergeLoResult κ ν)} {result : MergeLoResult κ ν}
+    {search raw : Option GallopResult} {next : GallopResult → Option (MergeLoResult κ ν)}
+    (herase : search = raw)
+    (h : MergeLoCorePost origin tempTotal execution (search.bind next) result) :
+    MergeLoCorePost origin tempTotal execution (mergeLoBindOptionAcross raw next) result := by
+  subst raw
+  cases search <;> exact h
+
 end MergeLoCorePost
 
 /-- A single main-data incrementing copy has the full movement contract needed
@@ -2209,6 +2221,58 @@ theorem mergeLoCopyBTraced_safe
     exact MovementTraceSafe.bind _ _ moved hmove.success hmove.traceSafe
       (MovementTraceSafe.map _ _ hcellSafe)
 
+namespace MergeLoMachineInvariant
+
+private theorem readATraced_safe {origin : MergeState κ ν} {tempTotal : Nat}
+    {endIndex : Int} {machine : MergeLoMachine κ ν}
+    (h : MergeLoMachineInvariant origin tempTotal endIndex machine) (hna : 0 < machine.na) :
+    ∃ entry, (TraceResult.tempPayloadRead? machine.state.a (Int.ofNat machine.aPos)).result =
+      some entry ∧ MovementTraceSafe (TraceResult.tempPayloadRead? machine.state.a
+        (Int.ofNat machine.aPos)) := by
+  obtain ⟨entry, hread⟩ := h.tempReadable hna
+  refine ⟨entry, ?_, tempPayloadRead_safe _ _ (h.aPosInBounds hna) h.tempLive⟩
+  change (TraceResult.tempPayloadRead? machine.state.a (Int.ofNat machine.aPos)).erase = _
+  rw [TraceResult.erase_tempPayloadRead]
+  exact hread
+
+private theorem readBTraced_safe {origin : MergeState κ ν} {tempTotal : Nat}
+    {endIndex : Int} {machine : MergeLoMachine κ ν}
+    (h : MergeLoMachineInvariant origin tempTotal endIndex machine) (hnb : 0 < machine.nb) :
+    ∃ entry, (TraceResult.sortSliceKeysRead? machine.state.data machine.bPos).result = some entry ∧
+      MovementTraceSafe (TraceResult.sortSliceKeysRead? machine.state.data machine.bPos) := by
+  have hindex := h.bPosInBounds hnb
+  obtain ⟨entry, hread⟩ := SortSlice.read_eq_some_of_indexInBounds _ _ hindex
+  exact ⟨entry, hread, sortSliceKeysRead_safe _ _ hindex⟩
+
+-- In either comparison branch the same two reads precede the copy.
+private theorem ordinaryReads_safe {origin : MergeState κ ν} {tempTotal : Nat}
+    {endIndex : Int} {machine : MergeLoMachine κ ν}
+    (h : MergeLoMachineInvariant origin tempTotal endIndex machine)
+    (hna : 0 < machine.na) (hnb : 0 < machine.nb)
+    (traced : SortSliceEntry κ ν → SortSliceEntry κ ν → TraceResult (MergeLoResult κ ν))
+    (reference : SortSliceEntry κ ν → SortSliceEntry κ ν → Option (MergeLoResult κ ν))
+    (hnext : ∀ left right, ∃ result, MergeLoCorePost origin tempTotal
+      (traced left right) (reference left right) result) :
+    ∃ result, MergeLoCorePost origin tempTotal
+      ((TraceResult.tempPayloadRead? machine.state.a (Int.ofNat machine.aPos)).bind fun left =>
+        (TraceResult.sortSliceKeysRead? machine.state.data machine.bPos).bind (traced left))
+      ((mergeLoTempRead? machine.state.a machine.aPos).bind fun left =>
+        (machine.state.data.read? machine.bPos).bind (reference left)) result := by
+  obtain ⟨left, hleft, hleftSafe⟩ := h.readATraced_safe hna
+  obtain ⟨right, hright, hrightSafe⟩ := h.readBTraced_safe hnb
+  obtain ⟨result, hpost⟩ := hnext left right
+  have hreadB := MergeLoCorePost.prepend origin tempTotal
+    (TraceResult.sortSliceKeysRead? machine.state.data machine.bPos)
+    (traced left) (reference left) right result hright hrightSafe hpost
+  refine ⟨result, ?_⟩
+  simpa [mergeTempRead_ofNat, mergeLoTempRead?] using MergeLoCorePost.prepend origin tempTotal
+    (TraceResult.tempPayloadRead? machine.state.a (Int.ofNat machine.aPos))
+    (fun a => (TraceResult.sortSliceKeysRead? machine.state.data machine.bPos).bind (traced a))
+    (fun a => (machine.state.data.read? machine.bPos).bind (reference a))
+    left result hleft hleftSafe hreadB
+
+end MergeLoMachineInvariant
+
 /-- Ordinary-mode induction step, parameterized by the smaller-fuel driver
 contract so the galloping step can share the same structural induction. -/
 private theorem mergeLoOrdinaryTraced_safe
@@ -2227,26 +2291,6 @@ private theorem mergeLoOrdinaryTraced_safe
       (mergeLoLoopTraced? (fuel + 1) machine (.ordinary aCount bCount))
       (mergeLoLoop? (fuel + 1) machine (.ordinary aCount bCount)) result := by
   have hguard : ¬ (machine.na ≤ 1 ∨ machine.nb = 0) := by omega
-  rcases hinvariant.tempReadable (by omega) with ⟨firstA, hfirstA⟩
-  have hfirstAResult :
-      (TraceResult.tempPayloadRead? machine.state.a
-        (Int.ofNat machine.aPos)).result = some firstA := by
-    change (TraceResult.tempPayloadRead? machine.state.a
-      (Int.ofNat machine.aPos)).erase = some firstA
-    rw [TraceResult.erase_tempPayloadRead]
-    exact hfirstA
-  have hfirstASafe := tempPayloadRead_safe machine.state.a
-    (Int.ofNat machine.aPos) (hinvariant.aPosInBounds (by omega))
-    hinvariant.tempLive
-  rcases SortSlice.read_eq_some_of_indexInBounds machine.state.data machine.bPos
-      (hinvariant.bPosInBounds hnb) with ⟨firstB, hfirstB⟩
-  have hfirstBResult :
-      (TraceResult.sortSliceKeysRead? machine.state.data machine.bPos).result =
-        some firstB := by
-    change machine.state.data.read? machine.bPos = some firstB
-    exact hfirstB
-  have hfirstBSafe := sortSliceKeysRead_safe machine.state.data
-    machine.bPos (hinvariant.bPosInBounds hnb)
   let tracedAfterReads := fun (left right : SortSliceEntry κ ν) =>
     if iflt machine.state.key_compare right.key left.key then
       (mergeLoCopyBIncrTraced? machine).bind fun moved =>
@@ -2289,6 +2333,11 @@ private theorem mergeLoOrdinaryTraced_safe
             { moved with minGallop := moved.minGallop + 1 } .galloping
         else
           mergeLoLoop? fuel moved (.ordinary count 0)
+  suffices hstep : ∀ firstA firstB, ∃ result, MergeLoCorePost origin tempTotal
+      (tracedAfterReads firstA firstB) (referenceAfterReads firstA firstB) result by
+    simpa [mergeLoLoopTraced?, mergeLoLoop?, hguard, tracedAfterReads, referenceAfterReads] using
+      hinvariant.ordinaryReads_safe (by omega) hnb tracedAfterReads referenceAfterReads hstep
+  intro firstA firstB
   cases hcompare : iflt machine.state.key_compare firstB.key firstA.key with
   | false =>
       have hcompare' :
@@ -2334,16 +2383,9 @@ private theorem mergeLoOrdinaryTraced_safe
           have hnextNbPositive : 0 < next.nb := by simpa [hnextNb] using hnb
           by_cases hgallop :
               mergeLoCountAtLeastWord nextACount next.minGallop
-          · have hraisedInv : MergeLoMachineInvariant origin tempTotal endIndex
-                { next with minGallop := next.minGallop + 1 } := by
-              exact hnextInv.setMachineMinGallop _
-            have hraisedFuel : MergeLoFuelInvariant fuel
-                { next with minGallop := next.minGallop + 1 } := by
-              exact hnextFuel
-            simpa [tracedTail, referenceTail, hterminal, hgallop] using
+          · simpa [tracedTail, referenceTail, hterminal, hgallop] using
               ih { next with minGallop := next.minGallop + 1 } .galloping
-                hraisedInv hraisedFuel (by simpa using hnextNaPositive)
-                (by simpa using hnextNbPositive)
+                (hnextInv.setMachineMinGallop _) hnextFuel hnextNaPositive hnextNbPositive
           · simpa [tracedTail, referenceTail, hterminal, hgallop] using
               ih next (.ordinary nextACount 0) hnextInv hnextFuel
                 hnextNaPositive hnextNbPositive
@@ -2351,25 +2393,9 @@ private theorem mergeLoOrdinaryTraced_safe
       have hcopy := MergeLoCorePost.prepend origin tempTotal
         (mergeLoCopyAIncrTraced? machine) tracedTail referenceTail next result
         hnextResult hnextSafe htail
-      have hreadB := MergeLoCorePost.prepend origin tempTotal
-        (TraceResult.sortSliceKeysRead? machine.state.data machine.bPos)
-        (tracedAfterReads firstA) (referenceAfterReads firstA)
-        firstB result hfirstBResult hfirstBSafe (by
-          simpa [tracedAfterReads, referenceAfterReads, hcompare, hcompare',
-            tracedTail, referenceTail, nextACount,
-            erase_mergeLoCopyAIncrTraced] using hcopy)
-      have hreadA := MergeLoCorePost.prepend origin tempTotal
-        (TraceResult.tempPayloadRead? machine.state.a
-          (Int.ofNat machine.aPos))
-        (fun left =>
-          (TraceResult.sortSliceKeysRead? machine.state.data machine.bPos).bind
-            (tracedAfterReads left))
-        (fun left => machine.state.data.read? machine.bPos |>.bind
-          (referenceAfterReads left))
-        firstA result hfirstAResult hfirstASafe hreadB
       refine ⟨result, ?_⟩
-      simpa [mergeLoLoopTraced?, mergeLoLoop?, hguard, tracedAfterReads,
-        referenceAfterReads, mergeTempRead_ofNat, mergeLoTempRead?] using hreadA
+      simpa [tracedAfterReads, referenceAfterReads, hcompare, hcompare',
+        tracedTail, referenceTail, nextACount, erase_mergeLoCopyAIncrTraced] using hcopy
   | true =>
       have hcompare' :
           machine.state.key_compare firstB.key firstA.key = true := by
@@ -2408,16 +2434,9 @@ private theorem mergeLoOrdinaryTraced_safe
           have hnextNaPositive : 1 < next.na := by simpa [hnextNa] using hna
           by_cases hgallop :
               mergeLoCountAtLeastWord nextBCount next.minGallop
-          · have hraisedInv : MergeLoMachineInvariant origin tempTotal endIndex
-                { next with minGallop := next.minGallop + 1 } := by
-              exact hnextInv.setMachineMinGallop _
-            have hraisedFuel : MergeLoFuelInvariant fuel
-                { next with minGallop := next.minGallop + 1 } := by
-              exact hnextFuel
-            simpa [tracedTail, referenceTail, hterminal, hgallop] using
+          · simpa [tracedTail, referenceTail, hterminal, hgallop] using
               ih { next with minGallop := next.minGallop + 1 } .galloping
-                hraisedInv hraisedFuel (by simpa using hnextNaPositive)
-                (by simpa using hnextNbPositive)
+                (hnextInv.setMachineMinGallop _) hnextFuel hnextNaPositive hnextNbPositive
           · simpa [tracedTail, referenceTail, hterminal, hgallop] using
               ih next (.ordinary 0 nextBCount) hnextInv hnextFuel
                 hnextNaPositive hnextNbPositive
@@ -2425,25 +2444,9 @@ private theorem mergeLoOrdinaryTraced_safe
       have hcopy := MergeLoCorePost.prepend origin tempTotal
         (mergeLoCopyBIncrTraced? machine) tracedTail referenceTail next result
         hnextResult hnextSafe htail
-      have hreadB := MergeLoCorePost.prepend origin tempTotal
-        (TraceResult.sortSliceKeysRead? machine.state.data machine.bPos)
-        (tracedAfterReads firstA) (referenceAfterReads firstA)
-        firstB result hfirstBResult hfirstBSafe (by
-          simpa [tracedAfterReads, referenceAfterReads, hcompare, hcompare',
-            tracedTail, referenceTail, nextBCount,
-            erase_mergeLoCopyBIncrTraced] using hcopy)
-      have hreadA := MergeLoCorePost.prepend origin tempTotal
-        (TraceResult.tempPayloadRead? machine.state.a
-          (Int.ofNat machine.aPos))
-        (fun left =>
-          (TraceResult.sortSliceKeysRead? machine.state.data machine.bPos).bind
-            (tracedAfterReads left))
-        (fun left => machine.state.data.read? machine.bPos |>.bind
-          (referenceAfterReads left))
-        firstA result hfirstAResult hfirstASafe hreadB
       refine ⟨result, ?_⟩
-      simpa [mergeLoLoopTraced?, mergeLoLoop?, hguard, tracedAfterReads,
-        referenceAfterReads, mergeTempRead_ofNat, mergeLoTempRead?] using hreadA
+      simpa [tracedAfterReads, referenceAfterReads, hcompare, hcompare',
+        tracedTail, referenceTail, nextBCount, erase_mergeLoCopyBIncrTraced] using hcopy
 
 /-- Suffix of one galloping round after the A-side block has been copied.
 The weak budget is intentional: the mandatory B and A cell moves establish
@@ -2460,98 +2463,102 @@ private theorem mergeLoGallopSuffixTraced_safe
       ∃ result, MergeLoCorePost origin tempTotal
         (mergeLoLoopTraced? fuel next phase)
         (mergeLoLoop? fuel next phase) result) :
-    let traced :=
-      if machine.na = 0 then
-        mergeLoSucceedTraced? machine
-      else if machine.na = 1 then
-        mergeLoCopyBTraced? machine
+    let tracedAfterB := fun (count : Nat) (moved : MergeLoMachine κ ν) =>
+      if moved.nb = 0 then
+        mergeLoSucceedTraced? moved
       else
-        (mergeLoCopyBIncrTraced? machine).bind fun moved =>
-          if moved.nb = 0 then
-            mergeLoSucceedTraced? moved
-          else
-            (TraceResult.tempPayloadRead? moved.state.a
-              (Int.ofNat moved.aPos)).bind fun firstA =>
-              (gallopLeftTraced? moved.state
-                (.main moved.state.data moved.bPos)
-                firstA.key moved.nb 0).bind fun gallopB =>
-                if gallopB.fuelExhausted then
-                  mergeLoFuelFailureTraced moved
-                else
-                  let bCount := gallopB.index
-                  if bCount > moved.nb then
-                    TraceResult.failure
-                  else
-                    (mainDataMemmoveTraced? moved.state moved.dest moved.bPos
-                      bCount).bind fun state =>
-                      let moved : MergeLoMachine κ ν :=
-                        { moved with
-                          state := state
-                          dest := moved.dest + Int.ofNat bCount
-                          bPos := moved.bPos + Int.ofNat bCount
-                          nb := moved.nb - bCount }
-                      if moved.nb = 0 then
-                        mergeLoSucceedTraced? moved
-                      else
-                        (mergeLoCopyAIncrTraced? moved).bind fun moved =>
-                          if moved.na = 1 then
-                            mergeLoCopyBTraced? moved
-                          else if MIN_GALLOP.toNat ≤ aCount ∨
-                              MIN_GALLOP.toNat ≤ bCount then
-                            mergeLoLoopTraced? fuel moved .galloping
-                          else
-                            let minGallop := moved.minGallop + 1
-                            let state :=
-                              { moved.state with min_gallop := minGallop }
-                            mergeLoLoopTraced? fuel
-                              { moved with state := state, minGallop := minGallop }
-                              (.ordinary 0 0)
-    let reference :=
-      if machine.na = 0 then
-        mergeLoSucceed? machine
-      else if machine.na = 1 then
-        mergeLoCopyB? machine
-      else do
-        let moved ← mergeLoCopyBIncr? machine
-        if moved.nb = 0 then
-          mergeLoSucceed? moved
-        else
-          let firstA ← mergeLoTempRead? moved.state.a moved.aPos
-          mergeLoBindOptionAcross
-              (gallopLeft? moved.state moved.state.data moved.bPos
-                firstA.key moved.nb 0) fun gallopB =>
+        (TraceResult.tempPayloadRead? moved.state.a
+          (Int.ofNat moved.aPos)).bind fun firstA =>
+          (gallopLeftTraced? moved.state
+            (.main moved.state.data moved.bPos)
+            firstA.key moved.nb 0).bind fun gallopB =>
             if gallopB.fuelExhausted then
-              mergeLoGallopFuelFailure moved
+              mergeLoFuelFailureTraced moved
             else
               let bCount := gallopB.index
               if bCount > moved.nb then
-                none
-              else do
-                let data ← moved.state.data.memmove?
-                  moved.dest moved.bPos bCount
-                let moved : MergeLoMachine κ ν :=
-                  { moved with
-                    state := { moved.state with data := data }
-                    dest := moved.dest + Int.ofNat bCount
-                    bPos := moved.bPos + Int.ofNat bCount
-                    nb := moved.nb - bCount }
-                if moved.nb = 0 then
-                  mergeLoSucceed? moved
-                else do
-                  let moved ← mergeLoCopyAIncr? moved
-                  if moved.na = 1 then
-                    mergeLoCopyB? moved
-                  else if MIN_GALLOP.toNat ≤ aCount ∨
-                      MIN_GALLOP.toNat ≤ bCount then
-                    mergeLoLoop? fuel moved .galloping
+                TraceResult.failure
+              else
+                (mainDataMemmoveTraced? moved.state moved.dest moved.bPos
+                  bCount).bind fun state =>
+                  let moved : MergeLoMachine κ ν :=
+                    { moved with
+                      state := state
+                      dest := moved.dest + Int.ofNat bCount
+                      bPos := moved.bPos + Int.ofNat bCount
+                      nb := moved.nb - bCount }
+                  if moved.nb = 0 then
+                    mergeLoSucceedTraced? moved
                   else
-                    let minGallop := moved.minGallop + 1
-                    let state := { moved.state with min_gallop := minGallop }
-                    mergeLoLoop? fuel
-                      { moved with state := state, minGallop := minGallop }
-                      (.ordinary 0 0)
-    ∃ result, MergeLoCorePost origin tempTotal traced reference result := by
-  dsimp only
+                    (mergeLoCopyAIncrTraced? moved).bind fun moved =>
+                      if moved.na = 1 then
+                        mergeLoCopyBTraced? moved
+                      else if MIN_GALLOP.toNat ≤ count ∨
+                          MIN_GALLOP.toNat ≤ bCount then
+                        mergeLoLoopTraced? fuel moved .galloping
+                      else
+                        let minGallop := moved.minGallop + 1
+                        let state :=
+                          { moved.state with min_gallop := minGallop }
+                        mergeLoLoopTraced? fuel
+                          { moved with state := state, minGallop := minGallop }
+                          (.ordinary 0 0)
+    let referenceAfterB := fun (count : Nat) (moved : MergeLoMachine κ ν) =>
+      if moved.nb = 0 then
+        mergeLoSucceed? moved
+      else do
+        let firstA ← mergeLoTempRead? moved.state.a moved.aPos
+        mergeLoBindOptionAcross
+            (gallopLeft? moved.state moved.state.data moved.bPos
+              firstA.key moved.nb 0) fun gallopB =>
+          if gallopB.fuelExhausted then
+            mergeLoGallopFuelFailure moved
+          else
+            let bCount := gallopB.index
+            if bCount > moved.nb then
+              none
+            else do
+              let data ← moved.state.data.memmove?
+                moved.dest moved.bPos bCount
+              let moved : MergeLoMachine κ ν :=
+                { moved with
+                  state := { moved.state with data := data }
+                  dest := moved.dest + Int.ofNat bCount
+                  bPos := moved.bPos + Int.ofNat bCount
+                  nb := moved.nb - bCount }
+              if moved.nb = 0 then
+                mergeLoSucceed? moved
+              else do
+                let moved ← mergeLoCopyAIncr? moved
+                if moved.na = 1 then
+                  mergeLoCopyB? moved
+                else if MIN_GALLOP.toNat ≤ count ∨
+                    MIN_GALLOP.toNat ≤ bCount then
+                  mergeLoLoop? fuel moved .galloping
+                else
+                  let minGallop := moved.minGallop + 1
+                  let state := { moved.state with min_gallop := minGallop }
+                  mergeLoLoop? fuel
+                    { moved with state := state, minGallop := minGallop }
+                    (.ordinary 0 0)
+    let tracedAfterCopy := fun (count : Nat) (current : MergeLoMachine κ ν) =>
+      if current.na = 0 then
+        mergeLoSucceedTraced? current
+      else if current.na = 1 then
+        mergeLoCopyBTraced? current
+      else
+        (mergeLoCopyBIncrTraced? current).bind (tracedAfterB count)
+    let referenceAfterCopy := fun (count : Nat) (current : MergeLoMachine κ ν) =>
+      if current.na = 0 then
+        mergeLoSucceed? current
+      else if current.na = 1 then
+        mergeLoCopyB? current
+      else
+        (mergeLoCopyBIncr? current).bind (referenceAfterB count)
+    ∃ result, MergeLoCorePost origin tempTotal
+      (tracedAfterCopy aCount machine) (referenceAfterCopy aCount machine) result := by
+  intro tracedAfterB referenceAfterB tracedAfterCopy referenceAfterCopy
+  dsimp only [tracedAfterCopy, referenceAfterCopy]
   by_cases hnaZero : machine.na = 0
   · simpa [hnaZero] using
       mergeLoSucceedTraced_safe origin tempTotal endIndex machine hinvariant
@@ -2564,118 +2571,17 @@ private theorem mergeLoGallopSuffixTraced_safe
           hinvariant (by omega) hnb with
         ⟨afterB, hafterBResult, hafterBSafe, hafterBInv, hafterBNa,
           hafterBNb⟩
-      let tracedAfterB := fun (moved : MergeLoMachine κ ν) =>
-        if moved.nb = 0 then
-          mergeLoSucceedTraced? moved
-        else
-          (TraceResult.tempPayloadRead? moved.state.a
-            (Int.ofNat moved.aPos)).bind fun firstA =>
-            (gallopLeftTraced? moved.state
-              (.main moved.state.data moved.bPos)
-              firstA.key moved.nb 0).bind fun gallopB =>
-              if gallopB.fuelExhausted then
-                mergeLoFuelFailureTraced moved
-              else
-                let bCount := gallopB.index
-                if bCount > moved.nb then
-                  TraceResult.failure
-                else
-                  (mainDataMemmoveTraced? moved.state moved.dest moved.bPos
-                    bCount).bind fun state =>
-                    let moved : MergeLoMachine κ ν :=
-                      { moved with
-                        state := state
-                        dest := moved.dest + Int.ofNat bCount
-                        bPos := moved.bPos + Int.ofNat bCount
-                        nb := moved.nb - bCount }
-                    if moved.nb = 0 then
-                      mergeLoSucceedTraced? moved
-                    else
-                      (mergeLoCopyAIncrTraced? moved).bind fun moved =>
-                        if moved.na = 1 then
-                          mergeLoCopyBTraced? moved
-                        else if MIN_GALLOP.toNat ≤ aCount ∨
-                            MIN_GALLOP.toNat ≤ bCount then
-                          mergeLoLoopTraced? fuel moved .galloping
-                        else
-                          let minGallop := moved.minGallop + 1
-                          let state :=
-                            { moved.state with min_gallop := minGallop }
-                          mergeLoLoopTraced? fuel
-                            { moved with state := state, minGallop := minGallop }
-                            (.ordinary 0 0)
-      let referenceAfterB := fun (moved : MergeLoMachine κ ν) =>
-        if moved.nb = 0 then
-          mergeLoSucceed? moved
-        else do
-          let firstA ← mergeLoTempRead? moved.state.a moved.aPos
-          mergeLoBindOptionAcross
-              (gallopLeft? moved.state moved.state.data moved.bPos
-                firstA.key moved.nb 0) fun gallopB =>
-            if gallopB.fuelExhausted then
-              mergeLoGallopFuelFailure moved
-            else
-              let bCount := gallopB.index
-              if bCount > moved.nb then
-                none
-              else do
-                let data ← moved.state.data.memmove?
-                  moved.dest moved.bPos bCount
-                let moved : MergeLoMachine κ ν :=
-                  { moved with
-                    state := { moved.state with data := data }
-                    dest := moved.dest + Int.ofNat bCount
-                    bPos := moved.bPos + Int.ofNat bCount
-                    nb := moved.nb - bCount }
-                if moved.nb = 0 then
-                  mergeLoSucceed? moved
-                else do
-                  let moved ← mergeLoCopyAIncr? moved
-                  if moved.na = 1 then
-                    mergeLoCopyB? moved
-                  else if MIN_GALLOP.toNat ≤ aCount ∨
-                      MIN_GALLOP.toNat ≤ bCount then
-                    mergeLoLoop? fuel moved .galloping
-                  else
-                    let minGallop := moved.minGallop + 1
-                    let state := { moved.state with min_gallop := minGallop }
-                    mergeLoLoop? fuel
-                      { moved with state := state, minGallop := minGallop }
-                      (.ordinary 0 0)
       have hafterBBudget : afterB.na + afterB.nb < fuel := by
         omega
       have htail : ∃ result, MergeLoCorePost origin tempTotal
-          (tracedAfterB afterB) (referenceAfterB afterB) result := by
+          (tracedAfterB aCount afterB) (referenceAfterB aCount afterB) result := by
         by_cases hterminalB : afterB.nb = 0
         · simpa [tracedAfterB, referenceAfterB, hterminalB] using
             mergeLoSucceedTraced_safe origin tempTotal endIndex afterB
               hafterBInv
         · have hafterBNbPositive : 0 < afterB.nb :=
             Nat.pos_of_ne_zero hterminalB
-          rcases hafterBInv.tempReadable (by omega) with
-            ⟨firstA, hfirstA⟩
-          have hfirstAResult :
-              (TraceResult.tempPayloadRead? afterB.state.a
-                (Int.ofNat afterB.aPos)).result = some firstA := by
-            change (TraceResult.tempPayloadRead? afterB.state.a
-              (Int.ofNat afterB.aPos)).erase = some firstA
-            rw [TraceResult.erase_tempPayloadRead]
-            exact hfirstA
-          have hfirstASafe := tempPayloadRead_safe afterB.state.a
-            (Int.ofNat afterB.aPos)
-            (hafterBInv.aPosInBounds (by omega)) hafterBInv.tempLive
-          rcases mergeLoTempRun_exists_of_initialized afterB.state.a
-              afterB.aPos afterB.na (by
-                intro offset hoffset
-                rcases hafterBInv.tempActiveValuesMode offset hoffset with
-                  ⟨entry, hentry, _⟩
-                refine ⟨entry, ?_⟩
-                rw [erase_mergeTempRead] at hentry
-                have hsum : Int.ofNat afterB.aPos + Int.ofNat offset =
-                    Int.ofNat (afterB.aPos + offset) := by
-                  simp only [Int.ofNat_eq_natCast, Nat.cast_add]
-                rw [hsum, mergeTempRead_ofNat] at hentry
-                exact hentry) with ⟨_activeA, _hactiveA⟩
+          obtain ⟨firstA, hfirstAResult, hfirstASafe⟩ := hafterBInv.readATraced_safe (by omega)
           rcases gallopLeft_main_safe afterB.state afterB.state.data
               afterB.bPos firstA.key afterB.nb 0
               hafterBInv.rightValidRange hafterBNbPositive (by omega)
@@ -2898,16 +2804,8 @@ private theorem mergeLoGallopSuffixTraced_safe
               mergeLoBindOptionAcross
                 (gallopLeft? afterB.state afterB.state.data afterB.bPos
                   entry.key afterB.nb 0) referenceAfterGallop)
-            firstA result hfirstAResult hfirstASafe (by
-              have hbind :
-                  (gallopLeft? afterB.state afterB.state.data afterB.bPos
-                    firstA.key afterB.nb 0).bind referenceAfterGallop =
-                    mergeLoBindOptionAcross
-                      (gallopLeft? afterB.state afterB.state.data afterB.bPos
-                        firstA.key afterB.nb 0) referenceAfterGallop := by
-                cases gallopLeft? afterB.state afterB.state.data afterB.bPos
-                  firstA.key afterB.nb 0 <;> rfl
-              simpa [hgallopBErase, hbind] using hgallopPost)
+            firstA result hfirstAResult hfirstASafe
+            (MergeLoCorePost.gallopReference hgallopBErase hgallopPost)
           exact ⟨result, by
             simpa [tracedAfterB, referenceAfterB, hterminalB,
               tracedAfterGallop, referenceAfterGallop, tracedAfterMove,
@@ -2918,7 +2816,7 @@ private theorem mergeLoGallopSuffixTraced_safe
         simpa [hnaZero, hnaOne, tracedAfterB, referenceAfterB,
           erase_mergeLoCopyBIncrTraced] using
           MergeLoCorePost.prepend origin tempTotal
-            (mergeLoCopyBIncrTraced? machine) tracedAfterB referenceAfterB
+            (mergeLoCopyBIncrTraced? machine) (tracedAfterB aCount) (referenceAfterB aCount)
             afterB result hafterBResult hafterBSafe htail⟩
 
 /-- Galloping-mode induction step.  The adaptive `minGallop` machine field is
@@ -2953,31 +2851,9 @@ private theorem mergeLoGallopingTraced_safe
   have hadjustedInv : MergeLoMachineInvariant origin tempTotal endIndex adjusted :=
     hinvariant.setMinGallop minGallop
   have hadjustedNa : adjusted.na = machine.na := rfl
-  have hadjustedNb : adjusted.nb = machine.nb := rfl
-  rcases SortSlice.read_eq_some_of_indexInBounds adjusted.state.data adjusted.bPos
-      (hadjustedInv.bPosInBounds (by simpa [hadjustedNb] using hnb)) with
-    ⟨firstB, hfirstB⟩
-  have hfirstBResult :
-      (TraceResult.sortSliceKeysRead? adjusted.state.data adjusted.bPos).result =
-        some firstB := by
-    change adjusted.state.data.read? adjusted.bPos = some firstB
-    exact hfirstB
-  have hfirstBSafe := sortSliceKeysRead_safe adjusted.state.data
-    adjusted.bPos (hadjustedInv.bPosInBounds (by simpa [hadjustedNb] using hnb))
-  have hinitialized : MergeLoTempRangeInitialized adjusted.state.a
-      adjusted.aPos adjusted.na := by
-    intro offset hoffset
-    rcases hadjustedInv.tempActiveValuesMode offset hoffset with
-      ⟨entry, hentry, _⟩
-    refine ⟨entry, ?_⟩
-    rw [erase_mergeTempRead] at hentry
-    have hsum : Int.ofNat adjusted.aPos + Int.ofNat offset =
-        Int.ofNat (adjusted.aPos + offset) := by
-      simp only [Int.ofNat_eq_natCast, Nat.cast_add]
-    rw [hsum, mergeTempRead_ofNat] at hentry
-    exact hentry
+  obtain ⟨firstB, hfirstBResult, hfirstBSafe⟩ := hadjustedInv.readBTraced_safe hnb
   rcases mergeLoTempRun_exists_of_initialized adjusted.state.a adjusted.aPos
-      adjusted.na hinitialized with ⟨activeA, hactiveA⟩
+      adjusted.na hadjustedInv.tempActiveInitialized with ⟨activeA, hactiveA⟩
   have hactiveResult :
       (mergeLoTraceOption
         (mergeLoTempRun? adjusted.state.a adjusted.aPos adjusted.na)).result =
@@ -3037,99 +2913,11 @@ private theorem mergeLoGallopingTraced_safe
   have hafterANb : 0 < afterA.nb := by
     dsimp [afterA, adjusted]
     exact hnb
-  let tracedAfterCopy := fun (count : Nat) (current : MergeLoMachine κ ν) =>
-    if current.na = 0 then
-      mergeLoSucceedTraced? current
-    else if current.na = 1 then
-      mergeLoCopyBTraced? current
-    else
-      (mergeLoCopyBIncrTraced? current).bind fun moved =>
-        if moved.nb = 0 then
-          mergeLoSucceedTraced? moved
-        else
-          (TraceResult.tempPayloadRead? moved.state.a
-            (Int.ofNat moved.aPos)).bind fun firstA =>
-            (gallopLeftTraced? moved.state
-              (.main moved.state.data moved.bPos)
-              firstA.key moved.nb 0).bind fun gallopB =>
-              if gallopB.fuelExhausted then
-                mergeLoFuelFailureTraced moved
-              else
-                let bCount := gallopB.index
-                if bCount > moved.nb then
-                  TraceResult.failure
-                else
-                  (mainDataMemmoveTraced? moved.state moved.dest moved.bPos
-                    bCount).bind fun state =>
-                    let moved : MergeLoMachine κ ν :=
-                      { moved with
-                        state := state
-                        dest := moved.dest + Int.ofNat bCount
-                        bPos := moved.bPos + Int.ofNat bCount
-                        nb := moved.nb - bCount }
-                    if moved.nb = 0 then
-                      mergeLoSucceedTraced? moved
-                    else
-                      (mergeLoCopyAIncrTraced? moved).bind fun moved =>
-                        if moved.na = 1 then
-                          mergeLoCopyBTraced? moved
-                        else if MIN_GALLOP.toNat ≤ count ∨
-                            MIN_GALLOP.toNat ≤ bCount then
-                          mergeLoLoopTraced? fuel moved .galloping
-                        else
-                          let threshold := moved.minGallop + 1
-                          let state :=
-                            { moved.state with min_gallop := threshold }
-                          mergeLoLoopTraced? fuel
-                            { moved with state := state, minGallop := threshold }
-                            (.ordinary 0 0)
-  let referenceAfterCopy := fun (count : Nat)
-      (current : MergeLoMachine κ ν) =>
-    if current.na = 0 then
-      mergeLoSucceed? current
-    else if current.na = 1 then
-      mergeLoCopyB? current
-    else do
-      let moved ← mergeLoCopyBIncr? current
-      if moved.nb = 0 then
-        mergeLoSucceed? moved
-      else
-        let firstA ← mergeLoTempRead? moved.state.a moved.aPos
-        mergeLoBindOptionAcross
-            (gallopLeft? moved.state moved.state.data moved.bPos
-              firstA.key moved.nb 0) fun gallopB =>
-          if gallopB.fuelExhausted then
-            mergeLoGallopFuelFailure moved
-          else
-            let bCount := gallopB.index
-            if bCount > moved.nb then
-              none
-            else do
-              let data ← moved.state.data.memmove?
-                moved.dest moved.bPos bCount
-              let moved : MergeLoMachine κ ν :=
-                { moved with
-                  state := { moved.state with data := data }
-                  dest := moved.dest + Int.ofNat bCount
-                  bPos := moved.bPos + Int.ofNat bCount
-                  nb := moved.nb - bCount }
-              if moved.nb = 0 then
-                mergeLoSucceed? moved
-              else do
-                let moved ← mergeLoCopyAIncr? moved
-                if moved.na = 1 then
-                  mergeLoCopyB? moved
-                else if MIN_GALLOP.toNat ≤ count ∨
-                    MIN_GALLOP.toNat ≤ bCount then
-                  mergeLoLoop? fuel moved .galloping
-                else
-                  let threshold := moved.minGallop + 1
-                  let state := { moved.state with min_gallop := threshold }
-                  mergeLoLoop? fuel
-                    { moved with state := state, minGallop := threshold }
-                    (.ordinary 0 0)
-  rcases mergeLoGallopSuffixTraced_safe origin tempTotal endIndex fuel aCount
-      afterA hafterAInv hafterABudget hafterANb ih with ⟨result, hsuffix⟩
+  have hsuffix := mergeLoGallopSuffixTraced_safe origin tempTotal endIndex fuel aCount
+    afterA hafterAInv hafterABudget hafterANb ih
+  -- Reuse the same continuations under the copy and gallop binds.
+  extract_lets tracedAfterB referenceAfterB tracedAfterCopy referenceAfterCopy at hsuffix
+  obtain ⟨result, hsuffix⟩ := hsuffix
   have hcopyPost := MergeLoCorePost.prepend origin tempTotal
     (tempToMainMemcpyTraced? (.lo .gallopTempToData)
       mergeLoGallopTempToDataPermit aCount adjusted.state adjusted.dest
@@ -3146,8 +2934,7 @@ private theorem mergeLoGallopingTraced_safe
         dest := adjusted.dest + Int.ofNat aCount
         aPos := adjusted.aPos + aCount
         na := adjusted.na - aCount })
-    copiedState result hcopy.success hcopy.traceSafe (by
-      simpa [tracedAfterCopy, referenceAfterCopy, afterA] using hsuffix)
+    copiedState result hcopy.success hcopy.traceSafe hsuffix
   let tracedAfterGallop := fun (g : GallopResult) =>
     if g.fuelExhausted then
       mergeLoFuelFailureTraced adjusted
@@ -3225,30 +3012,7 @@ private theorem mergeLoGallopingTraced_safe
     (mergeLoTraceOption
       (mergeLoTempRun? adjusted.state.a adjusted.aPos adjusted.na))
     tracedAfterSlice referenceAfterSlice activeA result hactiveResult hactiveSafe
-    (by
-      have hbind :
-          (gallopRight? adjusted.state activeA 0 firstB.key adjusted.na 0).bind
-              referenceAfterGallop =
-            mergeLoBindOptionAcross
-              (gallopRight? adjusted.state activeA 0 firstB.key adjusted.na 0)
-              referenceAfterGallop := by
-        cases gallopRight? adjusted.state activeA 0 firstB.key adjusted.na 0 <;>
-          rfl
-      have href :
-          (gallopRightTraced? adjusted.state
-              (.temporary adjusted.state.a (Int.ofNat adjusted.aPos))
-              firstB.key adjusted.na 0).erase.bind referenceAfterGallop =
-            mergeLoBindOptionAcross
-              (gallopRight? adjusted.state activeA 0 firstB.key adjusted.na 0)
-              referenceAfterGallop := by
-        calc
-          _ = (gallopRight? adjusted.state activeA 0 firstB.key adjusted.na 0).bind
-                referenceAfterGallop :=
-            congrArg (fun option => option.bind referenceAfterGallop)
-              hgallopAErase
-          _ = _ := hbind
-      exact MergeLoCorePost.reference_eq origin tempTotal _ _ _ result href
-        hgallopPost)
+    (MergeLoCorePost.gallopReference hgallopAErase hgallopPost)
   let tracedAfterFirstB := fun (entry : SortSliceEntry κ ν) =>
     (mergeLoTraceOption
       (mergeLoTempRun? adjusted.state.a adjusted.aPos adjusted.na)).bind
@@ -3271,7 +3035,7 @@ private theorem mergeLoGallopingTraced_safe
     mergeLoGallopRound?, hguard, minGallop, adjusted, tracedAfterFirstB,
     referenceAfterFirstB, tracedAfterSlice, referenceAfterSlice,
     tracedAfterGallop, referenceAfterGallop, tracedAfterCopy,
-    referenceAfterCopy, mergeLoBindOptionAcross] using hfirstBPost
+    referenceAfterCopy, tracedAfterB, referenceAfterB, mergeLoBindOptionAcross] using hfirstBPost
 
 /-- Complete recursive driver contract.  Strict fuel slack rules out the
 zero-fuel marker and is decreased only after at least one real merge move. -/

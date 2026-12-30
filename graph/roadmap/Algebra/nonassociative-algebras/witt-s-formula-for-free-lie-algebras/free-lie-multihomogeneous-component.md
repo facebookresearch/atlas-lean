@@ -1,12 +1,13 @@
 # Multihomogeneous components of a free Lie algebra
 
-Let $K$ be a field, $r$ a natural
+Let $K$ be a commutative ring, $r$ a natural
 number, and $L$ the free Lie algebra over $K$ on generators $x_0, \dots, x_{r-1}$. For a
 multidegree $d \in \mathbb{N}^r$, the multihomogeneous component of $L$ of multidegree $d$ is the
 $K$-linear span of the homogeneous Lie monomials of multidegree $d$, that is, of the iterated
 brackets of the generators in which each $x_i$ occurs exactly $d_i$ times.
 
-These components distinguish multidegrees, not only the total bracket length.
+These components distinguish multidegrees, not only the total bracket length. The cited source
+works over a field; that is the special case where $K$ is a field.
 
 ## Sources
 

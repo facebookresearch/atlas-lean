@@ -123,8 +123,7 @@ example (x₀ : EuclideanSpace ℝ (Fin N)) (hx₀ : ‖x₀‖ ≤ 1) (y : ℝ 
       simp only [bregman, halfSqNorm, innerSL_apply_apply, @norm_sub_sq_real, inner_sub_right,
         real_inner_self_eq_norm_sq, real_inner_comm x y]
       linarith)
-    (fun _ => ContinuousLinearMap.id ℝ _)
-    (fun x _ => by simp [hessian_halfSqNorm]) continuousOn_const 0 continuousOn_const x₀ hx₀K
+    0 continuousOn_const x₀ hx₀K
   have hL : ∃ L : ℝ≥0, LipschitzOnWith L (hessian halfSqNorm) (Metric.closedBall 0 1) :=
     ⟨0, by
       have : hessian (halfSqNorm (N := N)) = fun _ => ContinuousLinearMap.id ℝ _ :=

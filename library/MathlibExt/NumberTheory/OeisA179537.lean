@@ -17,12 +17,7 @@ Authors: The Formal Conjectures Authors
 
 module
 
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.Finset.Range
-public import Mathlib.Data.Int.ModEq
-public import Mathlib.Data.Nat.Choose.Basic
-public import Mathlib.Data.Nat.Prime.Defs
-public import Mathlib.NumberTheory.LegendreSymbol.Basic
+public import MathlibExt.NumberTheory.OeisA179537Defs
 import Mathlib.Algebra.Polynomial.Eval.Degree
 import Mathlib.Algebra.QuadraticAlgebra.Basic
 import Mathlib.Data.Nat.Prime.Factorial
@@ -52,11 +47,6 @@ Zhi-Wei Sun, OEIS A179537, clause 2 (not read; unverified). The proof is derived
 namespace MathlibExt.NumberTheory.OeisA179537Wanted
 
 @[expose] public section
-
-/-- a(n) = ∑_{k=0}^{n} C(n,k)² C(n−k,k)² (−16)^k, the sequence OEIS A179537. -/
-def a (n : ℕ) : ℤ :=
-  ∑ k ∈ Finset.range (n + 1),
-    (n.choose k : ℤ) ^ 2 * ((n - k).choose k : ℤ) ^ 2 * (-16 : ℤ) ^ k
 
 /-- Zhi-Wei Sun, July 17, 2010. Source clause 2: for every prime p with (p/7) = −1, ∑_{k<p} (−1)^k
 a(k) ≡ 0 (mod p²). -/

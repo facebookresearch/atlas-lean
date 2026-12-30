@@ -302,7 +302,7 @@ private lemma normalCotangent_mk (x : P.ker) :
   exact Ideal.Cotangent.lift_toCotangent _ _ _
 
 set_option backward.isDefEq.respectTransparency false in
-private lemma translateNormal {n : ℕ} (iso : P.Ring ≃ₐ[ℂ] MvPolynomial (Fin n) ℂ)
+private lemma translateNormal (iso : P.Ring ≃ₐ[ℂ] MvPolynomial σ ℂ)
     (a : normalAlgebra P →ₐ[B] C) (τ : P.CotangentSpace →ₗ[B] C) :
     ∃ b : normalAlgebra P →ₐ[B] C, ∀ x,
       b (normalCotangent P x) = a (normalCotangent P x) + τ (P.cotangentComplex x) := by
@@ -319,29 +319,29 @@ private lemma translateNormal {n : ℕ} (iso : P.Ring ≃ₐ[ℂ] MvPolynomial (
   let δ : Derivation ℂ P.Ring C :=
     ((τ.restrictScalars P.Ring) ∘ₗ
       TensorProduct.mk P.Ring B (Ω[P.Ring⁄ℂ]) 1).compDer (KaehlerDifferential.D ℂ P.Ring)
-  let x (i : Fin n) := iso.symm (MvPolynomial.X i)
-  let v (i : Fin n) := δ (x i)
-  let h : P.Ring →ₐ[ℂ] Polynomial (MvPolynomial (Fin n) P.Ring) :=
+  let x (i : σ) := iso.symm (MvPolynomial.X i)
+  let v (i : σ) := δ (x i)
+  let h : P.Ring →ₐ[ℂ] Polynomial (MvPolynomial σ P.Ring) :=
     (MvPolynomial.aeval fun i => Polynomial.C (MvPolynomial.C (x i)) +
       Polynomial.C (MvPolynomial.X i) * Polynomial.X).comp iso.toAlgHom
-  have hX (i : Fin n) : h (x i) = Polynomial.C (MvPolynomial.C (x i)) +
+  have hX (i : σ) : h (x i) = Polynomial.C (MvPolynomial.C (x i)) +
       Polynomial.C (MvPolynomial.X i) * Polynomial.X := by
     simp [h, x, MvPolynomial.aeval_X]
   have h₀ (r : P.Ring) : (h r).coeff 0 = MvPolynomial.C r := by
-    have he : ((Polynomial.aeval (0 : MvPolynomial (Fin n) P.Ring)).restrictScalars ℂ).comp h =
-        IsScalarTower.toAlgHom ℂ P.Ring (MvPolynomial (Fin n) P.Ring) := by
+    have he : ((Polynomial.aeval (0 : MvPolynomial σ P.Ring)).restrictScalars ℂ).comp h =
+        IsScalarTower.toAlgHom ℂ P.Ring (MvPolynomial σ P.Ring) := by
       apply (AlgHom.cancel_right (f := iso.symm.toAlgHom) iso.symm.surjective).mp
       apply MvPolynomial.algHom_ext
       intro i
-      change Polynomial.aeval (0 : MvPolynomial (Fin n) P.Ring) (h (x i)) = _
+      change Polynomial.aeval (0 : MvPolynomial σ P.Ring) (h (x i)) = _
       rw [hX]
       simp [x]
     have H := DFunLike.congr_fun he r
-    change Polynomial.aeval (0 : MvPolynomial (Fin n) P.Ring) (h r) =
-      algebraMap P.Ring (MvPolynomial (Fin n) P.Ring) r at H
+    change Polynomial.aeval (0 : MvPolynomial σ P.Ring) (h r) =
+      algebraMap P.Ring (MvPolynomial σ P.Ring) r at H
     rw [MvPolynomial.algebraMap_eq] at H
     simpa only [Polynomial.coeff_zero_eq_eval_zero, Polynomial.coe_aeval_eq_eval] using H
-  let ev : MvPolynomial (Fin n) P.Ring →ₐ[ℂ] C :=
+  let ev : MvPolynomial σ P.Ring →ₐ[ℂ] C :=
     (MvPolynomial.aeval v).restrictScalars ℂ
   have hevar : ar.toRingHom.comp (algebraMap P.Ring (reesAlgebra P.ker)) =
       algebraMap P.Ring C := RingHom.ext ar.commutes
@@ -417,14 +417,17 @@ variable {B : Type} [CommRing B] [Algebra ℂ B]
   (P : Algebra.Extension.{0} ℂ B) (F : ConePresentation P)
 
 /-- Every actual degree-zero dual translation preserves the concrete atlas
-image, giving its affine quotient-cone presentation. -/
-public theorem cone_translation_stability [IsNoetherianRing B]
-    (_polynomial : ∃ n : ℕ, Nonempty (P.Ring ≃ₐ[ℂ] MvPolynomial (Fin n) ℂ))
-    (_pot : IsObstructionTheory F) (C : Type) [CommRing C] [Algebra B C]
+image, giving its affine quotient-cone presentation. It needs only a polynomial ambient
+ring in some, possibly infinite, set of variables, the finite case being a special case;
+neither Noetherianity of $B$ nor the obstruction-theory condition on the presentation is
+used. -/
+public theorem cone_translation_stability
+    (_polynomial : ∃ σ : Type, Nonempty (P.Ring ≃ₐ[ℂ] MvPolynomial σ ℂ))
+    (C : Type) [CommRing C] [Algebra B C]
     (a : AtlasPoint F C) (t : (Fin F.zeroRank → B) →ₗ[B] C) :
     ∃ b : AtlasPoint F C, coordinates F C b = coordinates F C a + t ∘ₗ F.differential
     := by
-  obtain ⟨n, ⟨iso⟩⟩ := _polynomial
+  obtain ⟨σ, ⟨iso⟩⟩ := _polynomial
   let aN := a.map.comp Algebra.TensorProduct.includeLeft
   let aE := a.map.comp Algebra.TensorProduct.includeRight
   obtain ⟨bN, hN⟩ := translateNormal P iso aN (t ∘ₗ F.splitting)

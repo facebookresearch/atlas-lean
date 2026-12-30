@@ -318,13 +318,6 @@ private theorem iterate_derivative_add (p q : ℝ[X]) (n : ℕ) :
   | zero => rfl
   | succ n ih => simp only [Function.iterate_succ_apply', ih, map_add]
 
-private theorem coeff_finset_sum (s : Finset ℕ) (f : ℕ → ℝ[X]) (j : ℕ) :
-    (∑ n ∈ s, f n).coeff j = ∑ n ∈ s, (f n).coeff j := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert x s hx ih =>
-    rw [Finset.sum_insert hx, Finset.sum_insert hx, Polynomial.coeff_add, ih]
-
 private theorem expansion_eq_sum_range (a : ℕ → ℝ) (h : ℝ) (phi : ℝ[X]) (D : ℕ)
     (hD : phi.natDegree + 1 ≤ D) :
     chapter5DerivativeExpansion a h phi
@@ -357,115 +350,31 @@ private theorem expansion_add (a : ℕ → ℝ) (h : ℝ) (p q : ℝ[X]) :
   intro n _
   rw [iterate_derivative_add, mul_add]
 
-private theorem descFactorial_eq_choose_mul_factorial (k n : ℕ) (h : n ≤ k) :
-    k.descFactorial n = k.choose n * n.factorial := by
-  have e := Nat.choose_mul_factorial_mul_factorial h
-  have ddvd : (k-n).factorial ∣ k.factorial :=
-    Nat.factorial_dvd_factorial (Nat.sub_le k n)
-  have d : k.descFactorial n * (k-n).factorial = k.factorial := by
-    rw [Nat.descFactorial_eq_div h, Nat.div_mul_cancel ddvd]
-  have hne : (k-n).factorial ≠ 0 := Nat.factorial_ne_zero _
-  exact mul_right_cancel₀ hne (d.trans e.symm)
-
-private theorem choose_mul_choose_eq (k n j : ℕ) (hjn : j + n ≤ k) :
-    ((k.choose n : ℕ):ℝ) * (((k-n).choose j : ℕ):ℝ)
-      = ((k.choose j : ℕ):ℝ) * ((((k-j).choose n : ℕ)):ℝ) := by
-  have hnk : n ≤ k := by omega
-  have hjkn : j ≤ k - n := by omega
-  have hjk : j ≤ k := by omega
-  have hnkj : n ≤ k - j := by omega
-  have hG : k - n - j = (k - j) - n := by omega
-  have e1 := Nat.choose_mul_factorial_mul_factorial hnk
-  have e2 := Nat.choose_mul_factorial_mul_factorial hjkn
-  have e3 := Nat.choose_mul_factorial_mul_factorial hjk
-  have e4 := Nat.choose_mul_factorial_mul_factorial hnkj
-  have g1 : ((k.choose n : ℕ):ℝ) * ((((n.factorial:ℕ)):ℝ)) * ((((k-n).factorial:ℕ)):ℝ)
-      = ((((k.factorial:ℕ)):ℝ)) := by
-    exact_mod_cast e1
-  have g2 : (((k-n).choose j : ℕ):ℝ) *
-      (((((j.factorial:ℕ)):ℝ)) * ((((k-n-j).factorial:ℕ)):ℝ))
-      = ((((k-n).factorial:ℕ)):ℝ) := by
-    rw [← mul_assoc]
-    exact_mod_cast e2
-  have g3 : ((k.choose j : ℕ):ℝ) * (((((j.factorial:ℕ)):ℝ)) * ((((k-j).factorial:ℕ)):ℝ))
-      = ((((k.factorial:ℕ)):ℝ)) := by
-    rw [← mul_assoc]
-    exact_mod_cast e3
-  have g4 : ((((k-j).choose n : ℕ)):ℝ) *
-      (((((n.factorial:ℕ)):ℝ)) * ((((k-n-j).factorial:ℕ)):ℝ))
-      = ((((k-j).factorial:ℕ)):ℝ) := by
-    rw [← mul_assoc, hG]
-    exact_mod_cast e4
-  have hn1 : ((((n.factorial:ℕ)):ℝ)) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero n
-  have hj1 : (((((j.factorial:ℕ)):ℝ))) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero j
-  have hg1 : ((((k-n-j).factorial:ℕ)):ℝ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero _
-  have hN : ((((n.factorial:ℕ)):ℝ)) * (((((j.factorial:ℕ)):ℝ)) *
-      ((((k-n-j).factorial:ℕ)):ℝ)) ≠ 0 :=
-    mul_ne_zero hn1 (mul_ne_zero hj1 hg1)
-  apply mul_right_cancel₀ hN
-  have key1 : (((k.choose n : ℕ):ℝ)) * ((((k-n).choose j : ℕ):ℝ)) *
-      (((((n.factorial:ℕ)):ℝ)) * (((((j.factorial:ℕ)):ℝ)) *
-        ((((k-n-j).factorial:ℕ)):ℝ)))
-      = ((((k.factorial:ℕ)):ℝ)) := by
-    linear_combination g1 + ((((k.choose n : ℕ):ℝ)) * ((((n.factorial:ℕ)):ℝ))) * g2
-  have key2 : ((k.choose j : ℕ):ℝ) * ((((k-j).choose n : ℕ)):ℝ) *
-      (((((n.factorial:ℕ)):ℝ)) * (((((j.factorial:ℕ)):ℝ)) *
-        ((((k-n-j).factorial:ℕ)):ℝ)))
-      = ((((k.factorial:ℕ)):ℝ)) := by
-    linear_combination g3 + (((k.choose j : ℕ):ℝ) * ((((j.factorial:ℕ)):ℝ))) * g4
-  linear_combination key1 - key2
-
 private theorem descFactorial_mul_choose (k n j : ℕ) (hjn : j + n ≤ k) :
     (((k.descFactorial n : ℕ)):ℝ) * ((((k-n).choose j : ℕ)):ℝ)
       = (((k.choose j : ℕ)):ℝ) * ((((k-j).descFactorial n : ℕ)):ℝ) := by
-  have hnk : n ≤ k := by omega
   have hnkj : n ≤ k - j := by omega
-  rw [descFactorial_eq_choose_mul_factorial k n hnk,
-    descFactorial_eq_choose_mul_factorial (k-j) n hnkj]
+  have hjk : j ≤ k := by omega
+  have hjkn : j ≤ k - n := by omega
+  have h := Nat.choose_mul (n := k) hnkj
+  rw [Nat.choose_symm hjk, show k - j - n = k - n - j by omega, Nat.choose_symm hjkn] at h
+  rw [Nat.descFactorial_eq_factorial_mul_choose, Nat.mul_comm n.factorial,
+    Nat.descFactorial_eq_factorial_mul_choose, Nat.mul_comm n.factorial]
   push_cast
   have hne : ((((n.factorial:ℕ)):ℝ)) ≠ 0 := by
     exact_mod_cast Nat.factorial_ne_zero n
   field_simp
-  rw [choose_mul_choose_eq k n j hjn]
+  exact_mod_cast h.symm
 
-private theorem a0_mul_descFactorial (m n : ℕ) (h : n ≤ m) :
+private theorem a0_mul_descFactorial (m n : ℕ) :
     chapter5Entry1PlusCoeff n * (((m.descFactorial n : ℕ)):ℝ)
       = (1 - (2:ℝ)^n) * (bernoulli n : ℝ) * (((m.choose n : ℕ)):ℝ) := by
   unfold chapter5Entry1PlusCoeff
-  rw [descFactorial_eq_choose_mul_factorial m n h]
+  rw [Nat.descFactorial_eq_factorial_mul_choose, Nat.mul_comm n.factorial]
   push_cast
   have hne : ((((n.factorial:ℕ)):ℝ)) ≠ 0 := by
     exact_mod_cast Nat.factorial_ne_zero n
   field_simp
-
-private theorem shift_pow_coeff (h : ℝ) (m j : ℕ) :
-    ((Polynomial.X + Polynomial.C h : ℝ[X])^m).coeff j
-      = if j ≤ m then (((m.choose j : ℕ)):ℝ) * h^(m-j) else 0 := by
-  rw [add_pow]
-  rw [coeff_finset_sum]
-  have hmono : ∀ i : ℕ, Polynomial.X ^ i * Polynomial.C h ^ (m - i) *
-      (((m.choose i : ℕ)):ℝ[X])
-      = Polynomial.C (h^(m-i) * (((m.choose i : ℕ)):ℝ)) * Polynomial.X ^ i := by
-    intro i
-    rw [← Polynomial.C_pow, ← map_natCast (Polynomial.C) _, mul_assoc, Polynomial.C_mul,
-      mul_comm]
-  have hterm : ∀ i ∈ Finset.range (m+1),
-      (Polynomial.X ^ i * Polynomial.C h ^ (m - i) * (((m.choose i : ℕ)):ℝ[X])).coeff j
-        = (if j = i then (h^(m-i) * (((m.choose i : ℕ)):ℝ)) else 0) := by
-    intro i _
-    rw [hmono i, Polynomial.coeff_C_mul_X_pow]
-  rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq]
-  have hval : h^(m-j) * (((m.choose j : ℕ)):ℝ) = (((m.choose j : ℕ)):ℝ) * h^(m-j) := by
-    ring
-  rw [hval]
-  by_cases hjm : j ≤ m
-  · rw [ite_eq_left hjm, ite_eq_left (Finset.mem_range.mpr (by omega : j < m + 1))]
-  · rw [ite_eq_right hjm, ite_eq_right (by
-      simp only [Finset.mem_range, not_lt] at hjm ⊢
-      omega)]
 
 private theorem ite_deriv_monomial_coeff (c : ℝ) (k j n : ℕ) (hjk : j ≤ k) (hnk : n ≤ k) :
     ((Polynomial.derivative^[n]) (Polynomial.monomial k c)).coeff j
@@ -487,7 +396,7 @@ private theorem expansion_monomial_coeff (c h : ℝ) (k j : ℕ) (hjk : j ≤ k)
     Polynomial.natDegree_monomial_le c
   have hEform := expansion_eq_sum_range chapter5Entry1PlusCoeff h
     (Polynomial.monomial k c) (k+1) (by omega)
-  rw [hEform, coeff_finset_sum]
+  rw [hEform, Polynomial.finsetSum_coeff]
   have hterm : ∀ n ∈ Finset.range (k+1),
       (Polynomial.C (chapter5Entry1PlusCoeff n * h^n) *
         ((Polynomial.derivative^[n]) (Polynomial.monomial k c))).coeff j
@@ -533,12 +442,11 @@ private theorem shift_monomial_coeff_term (c h : ℝ) (k j n : ℕ)
       = Polynomial.C (chapter5Entry1PlusCoeff n * h^n * (c * (((k.descFactorial n : ℕ)):ℝ))) *
         (Polynomial.X + Polynomial.C h)^(k-n) := by
     rw [← mul_assoc, ← Polynomial.C_mul]
-  rw [hC, Polynomial.coeff_C_mul, shift_pow_coeff h (k-n) j]
-  by_cases hQ : n ≤ k - j
-  · have hP : j ≤ k - n := by omega
-    rw [ite_eq_left hP, ite_eq_left hQ]
-  · have hP : ¬ j ≤ k - n := by omega
-    rw [ite_eq_right hP, ite_eq_right hQ, mul_zero]
+  rw [hC, Polynomial.coeff_C_mul, Polynomial.coeff_X_add_C_pow]
+  simp only [show n ≤ k - j ↔ j ≤ k - n by omega]
+  split_ifs with hj
+  · rw [mul_comm (h ^ (k - n - j))]
+  · rw [Nat.choose_eq_zero_of_lt (lt_of_not_ge hj), Nat.cast_zero, mul_zero, mul_zero]
 
 private theorem shift_expansion_monomial_coeff (c h : ℝ) (k j : ℕ) (hjk : j ≤ k) :
     (chapter5PolynomialShift h (chapter5DerivativeExpansion chapter5Entry1PlusCoeff h
@@ -546,7 +454,7 @@ private theorem shift_expansion_monomial_coeff (c h : ℝ) (k j : ℕ) (hjk : j 
       = ∑ n ∈ Finset.range (k-j+1),
         (chapter5Entry1PlusCoeff n * h^n * (c * (((k.descFactorial n : ℕ)):ℝ))) *
           (((((k-n).choose j : ℕ)):ℝ) * h^(k-n-j)) := by
-  rw [shift_expansion_form, coeff_finset_sum]
+  rw [shift_expansion_form, Polynomial.finsetSum_coeff]
   have hterm : ∀ n ∈ Finset.range (k+1),
       (Polynomial.C (chapter5Entry1PlusCoeff n * h ^ n) *
         (((Polynomial.derivative^[n]) (Polynomial.monomial k c)).comp
@@ -573,7 +481,7 @@ private theorem shift_term_factor (c h : ℝ) (k j n : ℕ) (hjk : j ≤ k) (hnm
         (((((k-j).choose n : ℕ)):ℝ) * (((1-(2:ℝ)^n) * (bernoulli n : ℝ)))) := by
   have hjn : j + n ≤ k := by omega
   have e1 := descFactorial_mul_choose k n j hjn
-  have e2 := a0_mul_descFactorial (k-j) n hnm
+  have e2 := a0_mul_descFactorial (k-j) n
   have e3 : h^n * h^(k-n-j) = h^(k-j) := by
     have hnm2 : n + (k - n - j) = k - j := by omega
     rw [← pow_add, hnm2]
@@ -588,10 +496,9 @@ private theorem expansion_monomial_value (c h : ℝ) (k j : ℕ) (hjk : j ≤ k)
         (c * (((k.descFactorial (k-j) : ℕ)):ℝ))
       = c * h^(k-j) * (((k.choose j : ℕ)):ℝ) *
         ((1-(2:ℝ)^(k-j)) * (bernoulli (k-j) : ℝ)) := by
-  have hmj : k - j ≤ k := Nat.sub_le k j
   have d1 : (((k.descFactorial (k-j) : ℕ)):ℝ)
       = (((k.choose (k-j) : ℕ)):ℝ) * ((((k-j).factorial : ℕ)):ℝ) := by
-    exact_mod_cast descFactorial_eq_choose_mul_factorial k (k-j) hmj
+    rw [Nat.descFactorial_eq_factorial_mul_choose, Nat.mul_comm, Nat.cast_mul]
   have d2 : (((k.choose (k-j) : ℕ)):ℝ) = (((k.choose j : ℕ)):ℝ) := by
     have hN : ((((k-j).factorial : ℕ)):ℝ) * ((((j.factorial : ℕ)):ℝ)) ≠ 0 := by
       apply mul_ne_zero <;> exact_mod_cast Nat.factorial_ne_zero _
@@ -616,26 +523,6 @@ private theorem expansion_monomial_value (c h : ℝ) (k j : ℕ) (hjk : j ≤ k)
   linear_combination (h^(k-j) * c) *
     (((((k.choose (k-j):ℕ)):ℝ)) * d3 + chapter5Entry1PlusCoeff (k-j) * d1 +
       (((1-(2:ℝ)^(k-j)) * (bernoulli (k-j):ℝ))) * d2)
-
-private theorem choose_succ_self_cast (k j : ℕ) (hj1 : j + 1 = k) (hjk : j ≤ k) :
-    (((k.choose j : ℕ)):ℝ) = (((k : ℕ)):ℝ) := by
-  have hN : ((((j.factorial : ℕ)):ℝ)) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero j
-  apply mul_right_cancel₀ hN
-  have f2 := Nat.choose_mul_factorial_mul_factorial hjk
-  have e2 : ((k.choose j:ℕ):ℝ) * ((((j.factorial:ℕ)):ℝ)) * ((((k-j).factorial:ℕ)):ℝ)
-      = ((((k.factorial:ℕ)):ℝ)) := by
-    exact_mod_cast f2
-  have hkj1 : k - j = 1 := by omega
-  rw [hkj1] at e2
-  simp only [Nat.factorial_one, Nat.cast_one, mul_one] at e2
-  have hfact : (((k.factorial:ℕ)):ℝ) = ((k:ℕ):ℝ) * ((((j.factorial:ℕ)):ℝ)) := by
-    have hfe : k.factorial = k * j.factorial := by
-      conv_lhs => rw [← hj1, Nat.factorial_succ]
-      rw [hj1]
-    exact_mod_cast hfe
-  rw [hfact] at e2
-  exact e2
 
 private theorem monomial_case (c h : ℝ) (k : ℕ) :
     chapter5PolynomialShift h
@@ -690,7 +577,7 @@ private theorem monomial_case (c h : ℝ) (k : ℕ) :
       have hkj : k - 1 = j := by omega
       rw [ite_eq_left hkj]
       have hj1 : j + 1 = k := by omega
-      rw [hm1, pow_one, choose_succ_self_cast k j hj1 hjk]
+      rw [hm1, pow_one, ← hj1, Nat.choose_succ_self_right]
       ring
     · rw [ite_eq_right hm1, mul_zero]
       by_cases hkj : k - 1 = j
@@ -705,7 +592,7 @@ private theorem monomial_case (c h : ℝ) (k : ℕ) :
   · have hkj : k < j := by omega
     have hE0 : (chapter5DerivativeExpansion chapter5Entry1PlusCoeff h
         (Polynomial.monomial k c)).coeff j = 0 := by
-      rw [hEform, coeff_finset_sum]
+      rw [hEform, Polynomial.finsetSum_coeff]
       apply Finset.sum_eq_zero
       intro n hn
       have hnk : n ≤ k := Nat.le_of_lt_succ (Finset.mem_range.mp hn)
@@ -713,7 +600,7 @@ private theorem monomial_case (c h : ℝ) (k : ℕ) :
         Polynomial.coeff_monomial_apply, ite_eq_right (by omega : ¬ k - n = j), mul_zero]
     have hS0 : (chapter5PolynomialShift h (chapter5DerivativeExpansion
         chapter5Entry1PlusCoeff h (Polynomial.monomial k c))).coeff j = 0 := by
-      rw [shift_expansion_form c h k, coeff_finset_sum]
+      rw [shift_expansion_form c h k, Polynomial.finsetSum_coeff]
       apply Finset.sum_eq_zero
       intro n hn
       have hnk : n ≤ k := Nat.le_of_lt_succ (Finset.mem_range.mp hn)
@@ -725,8 +612,8 @@ private theorem monomial_case (c h : ℝ) (k : ℕ) :
             (c * (((k.descFactorial n : ℕ)):ℝ))) *
             (Polynomial.X + Polynomial.C h)^(k-n) := by
         rw [← mul_assoc, ← Polynomial.C_mul]
-      rw [hC, Polynomial.coeff_C_mul, shift_pow_coeff h (k-n) j,
-        ite_eq_right (by omega : ¬ j ≤ k - n), mul_zero]
+      rw [hC, Polynomial.coeff_C_mul, Polynomial.coeff_X_add_C_pow,
+        Nat.choose_eq_zero_of_lt (show k - n < j by omega), Nat.cast_zero, mul_zero, mul_zero]
     have hR0 : (Polynomial.C h * (Polynomial.monomial k c).derivative).coeff j = 0 := by
       rw [Polynomial.derivative_monomial, Polynomial.coeff_C_mul, Polynomial.coeff_monomial_apply,
         ite_eq_right (by omega : ¬ k - 1 = j), mul_zero]

@@ -113,14 +113,14 @@ public theorem sum_twoPowOmega_error_isBigO :
   have hh₁ := log_le_harmonic_floor (N : ℝ) (Nat.cast_nonneg N)
   rw [Nat.floor_natCast] at hh₁
   have hh₂ := harmonic_le_one_add_log N
-  have hdiff : |c*N*((harmonic N : ℝ)-log N)| ≤ c*N := by
+  have hdiff : |c*N*((harmonic N : ℝ)-Real.log N)| ≤ c*N := by
     rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ c*(N : ℝ))]
     exact mul_le_of_le_one_right (by positivity) (abs_le.mpr ⟨by linarith, by linarith⟩)
   simp only [Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) N), hdecomp]
-  change |_ - c*N*log N| ≤ _
+  change |_ - c*N*Real.log N| ≤ _
   calc
     _ ≤ |(∑ d ∈ Ioc 0 N, ∑ a ∈ Ioc 0 (N/d), sf a)-c*N*(harmonic N : ℝ)| +
-        |c*N*((harmonic N : ℝ)-log N)| := by rw [mul_sub]; exact abs_sub_le ..
+        |c*N*((harmonic N : ℝ)-Real.log N)| := by rw [mul_sub]; exact abs_sub_le ..
     _ ≤ _ := by linarith
 
 end MetaMathlibExt

@@ -176,7 +176,7 @@ theorem variance_eq (ν : Measure ℝ) [IsProbabilityMeasure ν]
     (hν : ∀ k : ℕ, 1 ≤ k → Integrable (fun r : ℝ => r ^ k) ν) :
     variance lifetimeOutput (μ ν 0) =
       lifetimeMoments (μ ν) 2 0 - lifetimeMoments (μ ν) 1 0 * lifetimeMoments (μ ν) 1 0 := by
-  have h := lifetime_reproductive_output_statistics 1 1 one_pos one_pos 0 1 colStochastic
+  have h := lifetime_reproductive_output_statistics 1 1 0 1 colStochastic
     spectralRadius_lt (q ν) (μ ν) (isRewardProcess ν hν)
   dsimp only at h
   exact congrFun h.1 0
@@ -190,7 +190,7 @@ theorem skewness_eq (ν : Measure ℝ) [IsProbabilityMeasure ν]
       (lifetimeMoments (μ ν) 3 0 - 3 * lifetimeMoments (μ ν) 2 0 * lifetimeMoments (μ ν) 1 0 +
         2 * lifetimeMoments (μ ν) 1 0 ^ 3) *
         Real.rpow (variance lifetimeOutput (μ ν 0)) (-3 / 2 : ℝ) := by
-  have h := lifetime_reproductive_output_statistics 1 1 one_pos one_pos 0 1 colStochastic
+  have h := lifetime_reproductive_output_statistics 1 1 0 1 colStochastic
     spectralRadius_lt (q ν) (μ ν) (isRewardProcess ν hν)
   dsimp only at h
   exact h.2.2.2 0 hV

@@ -11,11 +11,24 @@ For a finite, explicitly written [converse-PDL](converse-pdl.md) formula, it is 
 
 ## Proof depends on
 
-None.
+- [Fischer–Ladner closure for PDL](../../propositional-dynamic-logic/fischer-ladner-closure.md)
+- [Closure rules for the Fischer–Ladner set of a PDL formula](../../propositional-dynamic-logic/fischer-ladner-closure-rules.md)
+- [Possibility in PDL](../../propositional-dynamic-logic/propositional-dynamic-logic-pdl/dia.md)
+- [Box of a sequential composition](../../propositional-dynamic-logic/propositional-dynamic-logic-pdl/sat-box-seq.md)
+- [Box of a choice](../../propositional-dynamic-logic/propositional-dynamic-logic-pdl/sat-box-choice.md)
+- [Box of a test](../../propositional-dynamic-logic/propositional-dynamic-logic-pdl/sat-box-test.md)
+- [Unfolding the box of an iteration](../../propositional-dynamic-logic/propositional-dynamic-logic-pdl/sat-box-star-unfold.md)
 
 ## Expansion
 
-Separate the tableau graph and its converse and eventuality rules from the soundness, completeness, and exponential-time bounds in the cited algorithm.
+Separate the following prerequisites for the cited tableau algorithm:
+
+- **Labels.** Specify a truth-preserving conversion to negation normal form, including formulas inside tests. Relate the resulting tableau labels to the Fischer–Ladner closure of the input, with a sign for truth or falsity on each formula. For each action $a$, the literals $a$ and $a^{-}$ are distinct syntactic labels.
+- **Tableau graph.** Specify the and–or nodes, the criterion for reusing a cached state, the local rules for Boolean connectives and compound programs, and the successor obligations for literal diamonds.
+- **Converse.** Specify the alternatives when a successor requires a formula absent from its predecessor’s label. The relations for $a$ and $a^{-}$ must be inverses, not independent relations.
+- **Eventualities.** Specify the status updates and acceptance condition for iterated diamonds, distinguishing a finite realization (possibly in zero steps) from indefinite postponement around a cycle.
+- **Correctness.** Separate soundness (an accepted input is satisfiable) from completeness (every satisfiable input is accepted).
+- **Running time.** Bound the number and encoded size of possible label formulas, the cost of constructing the whole graph including non-state nodes, and the number and cost of status updates. The total time, including normalization, must be at most $2^{p(n)}$ for some polynomial $p$, where $n$ counts the entire input including identifiers.
 
 ## Sources
 

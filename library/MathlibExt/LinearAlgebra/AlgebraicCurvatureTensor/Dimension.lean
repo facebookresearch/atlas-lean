@@ -624,17 +624,6 @@ private theorem alternatingTuple_perm_of_adjacent
     push_cast
     ring
 
-private theorem alternatingTuple_swap
-    {A : Fin n → Fin n → Fin n → Fin n → ℝ}
-    (h1 : ∀ i j l m, A i j l m = -A j i l m)
-    (h2 : ∀ i j l m, A i j l m = -A i l j m)
-    (h3 : ∀ i j l m, A i j l m = -A i j m l)
-    (u : Fin 4 → Fin n) (p q : Fin 4) (hpq : p ≠ q) :
-    alternatingTuple A (u ∘ Equiv.swap p q)
-      = - alternatingTuple A u := by
-  rw [alternatingTuple_perm_of_adjacent h1 h2 h3 u (Equiv.swap p q), Equiv.Perm.sign_swap hpq]
-  simp
-
 private theorem alternatingTuple_perm
     {A : Fin n → Fin n → Fin n → Fin n → ℝ}
     (h1 : ∀ i j l m, A i j l m = -A j i l m)

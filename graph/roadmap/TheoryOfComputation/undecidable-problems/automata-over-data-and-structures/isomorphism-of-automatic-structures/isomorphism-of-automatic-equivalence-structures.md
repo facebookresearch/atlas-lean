@@ -6,6 +6,8 @@ Whether two automatic presentations describe isomorphic equivalence structures i
 
 The construction turns an equivalence structure into a tree of height $2$ (a root, one child per class, and the elements of each class below it), so the isomorphism problem for automatic trees of height at most $2$ is $\Pi^0_1$-hard as well (Corollary 6).
 
+For trees of height at most $2$, the [bounded-height classification](automatic-tree-isomorphism-is-pi-2n-3-complete.md) gives the matching upper bound. It also covers every greater fixed height.
+
 ## Depends on
 
 - [Automatic structure](automatic-structure.md)
@@ -13,16 +15,16 @@ The construction turns an equivalence structure into a tree of height $2$ (a roo
 - [Equivalence relation](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/equivalence-relation.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Co-recognizability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
+- [Many-one reducibility](../../../degrees-and-hierarchies/many-one-reducible-mk.md)
+- [Partially ordered set](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md)
 
 ## Proof depends on
 
+- Class counts: [uniform decidability of first-order logic with the infinity quantifier on automatic structures](automatic-structure.md)
+- [The $\Sigma^0_1$ characterization of recursively enumerable predicates](../../../degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md)
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-
-## Expansion
-
-*Membership.* For an automatic equivalence structure $E$ let $h_E(n)$ be the number of classes of size $n \in \mathbb N \cup \{\aleph_0\}$. Each value $h_E(n)$ is computable from a presentation, because "there are exactly $k$ classes of size $n$" and "there are infinitely many" are expressible in first-order logic with the quantifier "there exist infinitely many", whose theory is decidable on automatic structures. Two countable equivalence structures are isomorphic iff $h_{E_1} = h_{E_2}$, a $\Pi^0_1$ condition.
-
-*Hardness.* The proof reduces the complement of Hilbert's tenth problem, in the form: given nonzero polynomials $p_1, p_2 \in \mathbb N[x_1, \dots, x_k]$, is $p_1(c) \neq p_2(c)$ for all $c \in \mathbb N_+^k$? For a polynomial $S$, a counting construction with automata (Lemmas 2 and 3) gives an automatic equivalence structure whose class sizes are exactly the values of $S$ on $\mathbb N_+^k$. With an injective polynomial pairing $C(y, z)$, take $\aleph_0$ copies of the structures for $C(p_1, p_2)$, $C(x_1 + x_2, x_1)$ and $C(x_1, x_1 + x_2)$; in the result each class size occurs infinitely often, it has a class of size $C(y, y)$ iff $p_1(c) = p_2(c)$ for some $c$, and is otherwise isomorphic to the structure $E_{\mathrm{Good}}$ having infinitely many classes of each size $C(y, z)$ with $y, z \in \mathbb N_+$ and $y \neq z$, and no others.
+- Polynomial class sizes: [regularity of word equality and closure of regular relations under intersection](../../../automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/regular-and-automatic-relations/regular-relations.md) and [closure of regular languages under inverse sequential transduction](../../../automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/is-regular-preimage.md)
+- [Strictness of the arithmetical hierarchy](../../../degrees-and-hierarchies/hierarchy-strict.md)
 
 ## Sources
 

@@ -491,18 +491,54 @@ private theorem gaussWeight_minpoly_pow (χ : MulChar F R) (ψ : AddChar F R) (x
   rw [mul_pow, norm_eq_pow_minpoly, map_pow, trace_eq_finrank_mul_minpoly_nextCoeff,
     div_degree_minpoly, ← nsmul_eq_mul, AddChar.map_nsmul_eq_pow]
 
-private theorem norm_one_sub_eq_pow_minpoly_eval (x : E) :
-    Algebra.norm F (1 - x) = (minpoly F x).eval 1 ^ (finrank F E / (minpoly F x).natDegree) := by
+private theorem norm_sub_eq_pow_minpoly_eval (a : F) (x : E) :
+    Algebra.norm F (algebraMap F E a - x) =
+      (minpoly F x).eval a ^ (finrank F E / (minpoly F x).natDegree) := by
   classical
   let B := adjoin.powerBasis (IsIntegral.of_finite F x)
   let y := AdjoinSimple.gen F x
-  have h₁ : Algebra.norm F (1 - y) = (minpoly F x).eval 1 := by
+  have h₁ : Algebra.norm F (algebraMap F F⟮x⟯ a - y) = (minpoly F x).eval a := by
     rw [← minpoly_gen F x, ← adjoin.powerBasis_gen (IsIntegral.of_finite F x),
       ← charpoly_leftMulMatrix B, Matrix.eval_charpoly, Algebra.norm_eq_matrix_det B.basis]
-    simp [B, y]
-  have h₂ : algebraMap F⟮x⟯ E (1 - y) = 1 - x := by simp [y]
+    simp [B, y, Matrix.algebraMap_eq_diagonal]
+    rfl
+  have h₂ : algebraMap F⟮x⟯ E (algebraMap F F⟮x⟯ a - y) =
+      algebraMap F E a - x := by simp [y]
   rw [div_degree_minpoly, ← h₂, ← Algebra.norm_norm (S := F⟮x⟯), Algebra.norm_algebraMap,
     map_pow, h₁]
+
+/-- Let a multiplicative weight on functions from a finite field to itself be
+evaluated on monic polynomials via their values on the field. For each positive
+degree, the corresponding coefficient of the logarithmic derivative is the sum
+of the weights of `t ↦ norm (t - x)` over elements `x` of an extension of that
+degree. The recurrence below includes the factor of the formal variable in
+front of the logarithmic derivative, and holds over any commutative semiring. -/
+public theorem monic_sum_recurrence {F R : Type*} [Field F] [Finite F] [CommSemiring R]
+    (W : (F → F) →* R) (s : ℕ → Finset F[X])
+    (hs : ∀ n p, p ∈ s n ↔ p.Monic ∧ p.natDegree = n) :
+    ∃ B : ℕ → R,
+      (∀ n : ℕ, (n : R) * (∑ p ∈ s n, W (fun t => p.eval t)) =
+        ∑ k ∈ Finset.Icc 1 n, B k * ∑ p ∈ s (n - k), W (fun t => p.eval t)) ∧
+      ∀ (E : Type*) [Field E] [Fintype E] [Algebra F E],
+        B (finrank F E) = ∑ x : E, W (fun t => Algebra.norm F (algebraMap F E t - x)) := by
+  let w (p : F[X]) := W (fun t => p.eval t)
+  have h : s = monics F := by
+    funext n
+    ext p
+    exact (hs n p).trans mem_monics.symm
+  subst s
+  refine ⟨primePowerSum w, fun n => coeff_identity w ?_ ?_ n, ?_⟩
+  · simpa only [w, eval_one] using! W.map_one
+  · intro p q _ _
+    simp only [w, eval_mul]
+    exact W.map_mul (fun t => p.eval t) (fun t => q.eval t)
+  intro E _ _ _
+  refine (sum_divisors_irreducible_pow_eq_sum_minpoly F E w).trans ?_
+  apply Finset.sum_congr rfl
+  intro x _
+  unfold w
+  rw [← map_pow]
+  exact congrArg W (funext fun t => (norm_sub_eq_pow_minpoly_eval t x).symm)
 
 end HasseDavenport
 
@@ -620,6 +656,7 @@ public theorem jacobiSum_hasseDavenport {F R : Type*} (E : Type*) [Field F] [Fie
     (sum_jacobiWeight_add_two χ₁ χ₂ h)
   have he (x : E) : jacobiWeight χ₁ χ₂ (minpoly F x) ^ (finrank F E / (minpoly F x).natDegree) =
       χ₁ (Algebra.norm F x) * χ₂ (Algebra.norm F (1 - x)) := by
-    rw [jacobiWeight, mul_pow, norm_eq_pow_minpoly, norm_one_sub_eq_pow_minpoly_eval,
-      map_pow, map_pow]
+    have hnorm := norm_sub_eq_pow_minpoly_eval (1 : F) x
+    rw [map_one] at hnorm
+    rw [jacobiWeight, mul_pow, norm_eq_pow_minpoly, hnorm, map_pow, map_pow]
   simpa only [he, jacobiSum, MulChar.normLift_apply] using hl

@@ -14,7 +14,7 @@ The log-barrier regularizer makes the iterates multiplicatively stable, which yi
 ## Proof depends on
 
 - [Regret bounded by variation in utilities for optimistic algorithms](rvu-property-optimistic-algorithms.md)
-- [No-swap-regret dynamics converge to correlated equilibria](../../no-regret-dynamics/no-swap-regret-dynamics-converge-to-correlated-equilibria.md)
+- [Mixed swap regret to the one-switch model](../../regret-and-empirical-equilibria/is-correlated-eq-expect-product-dist-of.md)
 
 ## Sources
 

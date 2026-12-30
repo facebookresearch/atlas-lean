@@ -5,3 +5,6 @@ Cherries (two leaves sharing a parent) and pitchforks (a cherry plus a sibling l
 - [Limit theorems for strictly balanced small urn models](limit-theorems-for-strictly-balanced-small-urns.md)
 - [Joint limit law of cherries and pitchforks under the YHK and PDA models](joint-limit-law-of-cherries-and-pitchforks.md)
 - [The cherry count of a uniform random tree](cherry-distribution/README.md)
+- [Strictly balanced small urn](is-small-urn.md)
+- [Total mass of a strictly balanced small urn](total.md)
+- [Small-urn covariance formula](small-urn-covariance.md)

@@ -17,18 +17,32 @@ The alphabet $\Sigma$ is the source's fixed finite alphabet, in which its reduct
 
 ## Depends on
 
+- [μ-expressions and their language model](mu-expressions-and-the-language-model.md)
 - [Equational calculus](equational-calculus.md)
 - [Context-free languages](../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md)
 - [The arithmetical class $\Sigma_n$](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
+- [Many-one completeness for the recursively enumerable sets](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-complete.md)
 - [Recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
 
-None.
+- [A recursively enumerable separator of an effectively inseparable pair of r.e. sets is $\Sigma^0_1$-complete](../../propositional-logic/intuitionistic-many-valued-and-substructural-logics/undecidable-substructural-calculi/commutative-action-logic/re-set-between-effectively-inseparable-sets-is-sigma-0-1-complete.md)
+- [Recognizability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
+- [Multi-stack recognizable predicates are exactly the r.e. predicates](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable-iff-re-pred.md)
+- [$\Sigma_1$ is the class of recursively enumerable predicates](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md)
 
 ## Expansion
 
 The proof uses effective inseparability. Productive context-free grammars have solutions in the basic theories, expressed by μ-expressions (via Bekić's lemma). For productive grammars, the set $\mathbf{R}$ of *regularly total* grammars (which contain productions $S \Rightarrow aYT$, $T \Rightarrow a$, $T \Rightarrow aT$ for all letters $a$, and for some $n > 0$ generate from $S$ all nonempty words of length at most $n+1$ and from $Y$ all words of length $n$) and the set of grammars that do not generate all nonempty words form an effectively inseparable pair (Theorem 20), by reduction from halting and looping of Turing machines, and any r.e. set separating an effectively inseparable pair is $\Sigma^0_1$-complete (Theorem 18). For a theory $\mathsf{U}$ as in the theorem, the productive grammars $G$ for which $\mathsf{U}$ proves that the solution $e^G_S$ of the start symbol contains all nonempty words separate the pair, since $\mathsf{U}$ is sound for $\mathcal{L}$ and contains the basic axioms; hence $\mathsf{U}$ is $\Sigma^0_1$-complete. Without idempotency, the expression $\mu x(e + \mu y(x + y))$ serves as an idempotent upper bound and interprets the idempotent argument. Inclusion of context-free languages is $\Pi^0_1$-complete, so no such theory proves all true inclusions.
+
+Still to be stated and linked:
+
+- Bekić-type solutions of the equations of productive context-free grammars by μ-expressions in the basic theories.
+- Effective inseparability of regularly total and non-total productive context-free grammars (Theorem 20).
+- For Theorem 24, a computable assignment of equations to grammars $G$ expressing that the start solution $e^G_S$ contains all nonempty words, with provability in $\mathsf U$ separating the regularly total grammars from the non-total ones.
+- For Theorem 37, the idempotent upper bound $\mu x(e + \mu y(x + y))$ and the interpretation of the idempotent theory without a multiplicative identity.
+- Recursive enumerability and soundness for the theories in Corollaries 28 and 38.
+- The $\Pi^0_1$-completeness of context-free language inclusion beyond the [co-recognizability bound](../../../TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/tm2-co-recognizable-language-le.md), and the failure of these theories to prove all true inclusions.
 
 ## Sources
 

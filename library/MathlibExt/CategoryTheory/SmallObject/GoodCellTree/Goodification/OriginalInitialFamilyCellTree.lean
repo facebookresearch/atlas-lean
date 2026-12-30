@@ -120,41 +120,6 @@ theorem rawTree_good (chi : Cardinal.{w}) [Fact chi.IsRegular]
   let : PartialOrder P := order S orders hDirected hMono hRestrict hBelow hCover
   exact InitialCellTreeGlue.rawTree_good L G hCover ho hm chi hg
 
-end CategoryTheory.SmallObject.OriginalInitialFamilyCellTree
-
-namespace CategoryTheory.SmallObject.OriginalInitialFamilyCellTree
-
-open Limits LowerSetColimits InitialOrderFamilyGlue
-
-variable {P I : Type w} [pOrder : PartialOrder P] [Preorder I]
-  (S : I → LowerSet P) (orders : ∀ i : I, PartialOrder (S i))
-  (hDirected : ∀ i j : I, ∃ k : I, i ≤ k ∧ j ≤ k)
-  (hMono : Monotone S)
-  (hRestrict : ∀ (i j : I) (hij : i ≤ j) (a b : P) (ha : a ∈ S i) (hb : b ∈ S i),
-    @LE.le (S i) (orders i).toLE ⟨a, ha⟩ ⟨b, hb⟩ ↔
-      @LE.le (S j) (orders j).toLE ⟨a, hMono hij ha⟩ ⟨b, hMono hij hb⟩)
-  (hInitial : ∀ (i j : I) (_ : i ≤ j) (a b : S j), b.1 ∈ S i →
-    @LE.le (S j) (orders j).toLE a b → a.1 ∈ S i)
-  (hBelow : ∀ (i : I) (a b : S i),
-    @LE.le (S i) (orders i).toLE a b → a.1 ≤ b.1)
-  (hCover : ∀ p : P, ∃ i : I, p ∈ S i)
-  {C : Type u} [Category.{v} C] [HasColimitsOfSize.{w, w} C]
-  {A : Type t} {s : A → Arrow C} {X : C}
-  (T : ∀ i : I, letI := orders i; CellTree s X (P := S i))
-  (hObjects : ∀ (i j : I) (_ : i ≤ j) (p : P) (hi : p ∈ S i) (hj : p ∈ S j),
-    (letI := orders i; (T i).vertex ⟨p, hi⟩) =
-      (letI := orders j; (T j).vertex ⟨p, hj⟩))
-  (hMaps : ∀ (i j : I) (hij : i ≤ j) (a b : P) (ha : a ∈ S i) (hb : b ∈ S i)
-    (hab : @LE.le (S i) (orders i).toLE ⟨a, ha⟩ ⟨b, hb⟩),
-    (letI := orders i
-     letI : Preorder (S i) := (orders i).toPreorder
-     (T i).diagram.map (homOfLE hab : (⟨a, ha⟩ : S i) ⟶ ⟨b, hb⟩)) ≍
-      (letI := orders j
-       letI : Preorder (S j) := (orders j).toPreorder
-       (T j).diagram.map
-         (homOfLE ((hRestrict i j hij a b ha hb).1 hab) :
-           (⟨a, hMono hij ha⟩ : S j) ⟶ ⟨b, hMono hij hb⟩)))
-
 variable
   (hFull :
     let L := lower S orders hDirected hMono hRestrict hBelow hCover
@@ -186,15 +151,8 @@ theorem tree_stage_diagram (i : I) :
     let Q := tree S orders hDirected hMono hRestrict hInitial hBelow hCover T hObjects hMaps hFull
     letI := order S orders hDirected hMono hRestrict hBelow hCover
     restriction Q.diagram (L i) = (G i).diagram := by
-  let L := lower S orders hDirected hMono hRestrict hBelow hCover
-  let G := InitialOrderCellTreeReindex.tree S orders hDirected hMono hRestrict
-    hInitial hBelow hCover T
-  let ho := InitialOrderCellTreeCompatibility.objects_overlap S orders hDirected hMono
-    hRestrict hInitial hBelow hCover T hObjects
-  let hm := InitialOrderCellTreeCompatibility.maps_overlap S orders hDirected hMono
-    hRestrict hInitial hBelow hCover T hMaps
-  let : PartialOrder P := order S orders hDirected hMono hRestrict hBelow hCover
-  exact InitialCellTreeFullGlue.stage_diagram L G hCover ho hm hFull i
+  exact rawTree_stage_diagram S orders hDirected hMono hRestrict hInitial hBelow hCover
+    T hObjects hMaps i
 
 /-- Every original local support bound proves the whole constructed original tree is good. -/
 theorem tree_good (chi : Cardinal.{w}) [Fact chi.IsRegular]
@@ -202,17 +160,8 @@ theorem tree_good (chi : Cardinal.{w}) [Fact chi.IsRegular]
     let Q := tree S orders hDirected hMono hRestrict hInitial hBelow hCover T hObjects hMaps hFull
     letI := order S orders hDirected hMono hRestrict hBelow hCover
     Q.IsGood chi := by
-  let L := lower S orders hDirected hMono hRestrict hBelow hCover
-  let G := InitialOrderCellTreeReindex.tree S orders hDirected hMono hRestrict
-    hInitial hBelow hCover T
-  let ho := InitialOrderCellTreeCompatibility.objects_overlap S orders hDirected hMono
-    hRestrict hInitial hBelow hCover T hObjects
-  let hm := InitialOrderCellTreeCompatibility.maps_overlap S orders hDirected hMono
-    hRestrict hInitial hBelow hCover T hMaps
-  let hg := fun i : I => InitialOrderCellTreeReindex.tree_good S orders hDirected hMono
-    hRestrict hInitial hBelow hCover T i chi (hGood i)
-  let : PartialOrder P := order S orders hDirected hMono hRestrict hBelow hCover
-  exact InitialCellTreeFullGlue.tree_good L G hCover ho hm hFull chi hg
+  exact rawTree_good S orders hDirected hMono hRestrict hInitial hBelow hCover
+    T hObjects hMaps chi hGood
 
 /-- The checked whole constructor preserves the same actual existing tree and all its choices. -/
 theorem tree_eq :

@@ -1,4 +1,4 @@
 # The (2, 4, 8) triangle group
 
-The $(2, 4, 8)$ triangle group is the group with
-presentation $\langle x, y \mid x^2 = y^4 = (xy)^8 = 1 \rangle$.
+The group with generators $x$ and $y$ and defining relations
+$x^2 = 1$, $y^4 = 1$ and $(xy)^8 = 1$.

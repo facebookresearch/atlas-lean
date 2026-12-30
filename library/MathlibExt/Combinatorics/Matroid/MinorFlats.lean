@@ -203,10 +203,6 @@ theorem forall_isColoop_iff_eq_freeOn : (∀ e ∈ M.E, M.IsColoop e) ↔ M = fr
   rw [IsColoop, h, freeOn_dual_eq]
   exact loopyOn_isLoop_iff.2 he
 
-/-- The flats of the free matroid on `E` are exactly the subsets of `E`. -/
-theorem isFlat_freeOn_iff {E X : Set α} : (freeOn E).IsFlat X ↔ X ⊆ E := by
-  rw [isFlat_iff_closure_eq, freeOn_closure_eq, inter_eq_left]
-
 /-! ### Ranks along chains of flats -/
 
 /-- If `F` is a flat of `M` and `F ⊂ G ⊆ M.E`, then `M.eRk F + 1 ≤ M.eRk G`. -/

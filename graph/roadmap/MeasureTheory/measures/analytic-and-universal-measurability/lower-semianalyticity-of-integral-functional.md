@@ -1,6 +1,6 @@
 # Lower semianalyticity of the integral functional of a sign-definite lower semianalytic function
 
-Let $Z$ be a Polish space with its [Polish space](../../measures/space-of-probability-measures-on-a-polish-space/probability-measures-on-a-polish-space-form-a-polish-space.md) $\mathcal P(Z)$ of Borel [probability measures](../../../Probability/foundations/probability-measures/is-probability-measure.md), and let $f : Z \to [-\infty, \infty]$ be [lower semianalytic](semianalytic-functions.md) with either $f \ge 0$ everywhere or $f \le 0$ everywhere. Then the functional $\theta_f : \mathcal P(Z) \to [-\infty, \infty]$ defined by
+Let $Z$ be a Polish space with its [Polish space](../../measures/space-of-probability-measures-on-a-polish-space/probability-measures-on-a-polish-space-form-a-polish-space.md) $\mathcal P(Z)$ of Borel [probability measures](../../../Probability/foundations/probability-measures/is-probability-measure.md), and let $f : Z \to [-\infty, \infty]$ be [lower semianalytic](../semianalytic-functions/lower-semianalytic-functions.md) with either $f \ge 0$ everywhere or $f \le 0$ everywhere. Then the functional $\theta_f : \mathcal P(Z) \to [-\infty, \infty]$ defined by
 
 $$\theta_f(p) = \int_Z f(z)\, dp(z)$$
 
@@ -8,7 +8,7 @@ through the [completion](universal-sigma-algebra.md) of $p$ is lower semianalyti
 
 ## Depends on
 
-- [Lower and upper semianalytic functions](semianalytic-functions.md)
+- [Lower semianalytic functions](../semianalytic-functions/lower-semianalytic-functions.md)
 - [Universal σ-algebra and universally measurable maps](universal-sigma-algebra.md)
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Probability measures on a Polish space form a Polish space](../../measures/space-of-probability-measures-on-a-polish-space/probability-measures-on-a-polish-space-form-a-polish-space.md)

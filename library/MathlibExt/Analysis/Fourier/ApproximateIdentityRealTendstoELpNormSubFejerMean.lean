@@ -162,11 +162,11 @@ open scoped FourierTransform
 
 private noncomputable def triangle (x : ℝ) : ℂ := (max (1 - |x|) 0 : ℝ)
 
-private lemma triangle_zero (x : ℝ) (hx : x ∉ Set.Ioc (-1 : ℝ) 1) : triangle x = 0 := by
+private lemma triangle_zero (x : ℝ) (hx : x ∉ Set.Ioo (-1 : ℝ) 1) : triangle x = 0 := by
   have h : 1 ≤ |x| := by
     by_contra hn
     have ha := abs_lt.mp (lt_of_not_ge hn)
-    exact hx ⟨ha.1, ha.2.le⟩
+    exact hx ⟨ha.1, ha.2⟩
   simp only [triangle, max_eq_right (sub_nonpos.mpr h), Complex.ofReal_zero]
 
 private lemma triangle_integrable : Integrable triangle := by
@@ -175,7 +175,7 @@ private lemma triangle_integrable : Integrable triangle := by
   intro x hx
   apply triangle_zero x
   intro h
-  exact hx ⟨h.1.le, h.2⟩
+  exact hx ⟨h.1.le, h.2.le⟩
 
 private lemma triangle_fourier (w : ℝ) :
     𝓕 triangle w = (sinc (π * w) ^ 2 : ℝ) := by
@@ -188,7 +188,8 @@ private lemma triangle_fourier (w : ℝ) :
     funext t
     by_cases ht : t ∈ Set.Ioc (-1 : ℝ) 1
     · simp only [Set.indicator_of_mem ht]
-    · simp only [Set.indicator_of_notMem ht, triangle_zero t ht, mul_zero]
+    · simp only [Set.indicator_of_notMem ht, triangle_zero t (fun h => ht ⟨h.1, h.2.le⟩),
+        mul_zero]
   rw [h, integral_indicator measurableSet_Ioc,
     ← intervalIntegral.integral_of_le (by norm_num : (-1 : ℝ) ≤ 1)]
   have he := triangle_kernel (-2 * π * w)
@@ -203,12 +204,6 @@ private lemma triangle_fourier (w : ℝ) :
   ring
 
 private noncomputable def fejerKernel (x : ℝ) : ℝ := (1 / (2 * π)) * sinc (x / 2) ^ 2
-
-private lemma fejerKernel_integrable : Integrable fejerKernel := by
-  change Integrable (fun x : ℝ => (1 / (2 * π)) * sinc (x / 2) ^ 2)
-  simpa only [div_eq_mul_inv, one_mul, mul_comm (2⁻¹ : ℝ)] using!
-    (integrable_sinc_sq.comp_mul_left' (by norm_num : (1 / 2 : ℝ) ≠ 0)).const_mul
-      (1 / (2 * π))
 
 private lemma fejerKernel_mass : (∫ x, fejerKernel x) = 1 := by
   have hF : Integrable (𝓕 triangle) := by
@@ -235,10 +230,12 @@ private lemma fejerKernel_mass : (∫ x, fejerKernel x) = 1 := by
   field_simp at hm ⊢
   linarith
 
-private lemma fejerKernel_frequency {N : ℝ} (hN : 0 < N) (x : ℝ) :
+private lemma fejerKernel_frequency {N : ℝ} (x : ℝ) :
     (1 / (2 * π) : ℂ) *
       (∫ ξ in -N..N, ((max (1 - |ξ / N|) 0 : ℝ) : ℂ) *
         Complex.exp ((x : ℂ) * ξ * Complex.I)) = (N * fejerKernel (N * x) : ℝ) := by
+  rcases eq_or_ne N 0 with rfl | hN
+  · simp
   have hi := intervalIntegral.smul_integral_comp_mul_left
     (fun ξ : ℝ => ((max (1 - |ξ / N|) 0 : ℝ) : ℂ) *
       Complex.exp ((x : ℂ) * ξ * Complex.I)) N (a := (-1 : ℝ)) (b := 1)
@@ -249,7 +246,7 @@ private lemma fejerKernel_frequency {N : ℝ} (hN : 0 < N) (x : ℝ) :
     apply intervalIntegral.integral_congr
     intro t _
     dsimp only
-    rw [mul_div_cancel_left₀ t hN.ne']
+    rw [mul_div_cancel_left₀ t hN]
     congr 2
     push_cast
     ring
@@ -260,13 +257,21 @@ private lemma fejerKernel_frequency {N : ℝ} (hN : 0 < N) (x : ℝ) :
 
 open scoped Convolution
 
-private lemma fejerMean_convolution {f : ℝ → ℂ} (hf : Integrable f) {N : ℝ}
-    (hN : 0 < N) (x : ℝ) :
+private lemma fejerMean_convolution {f : ℝ → ℂ} (hf : Integrable f) {N : ℝ} (x : ℝ) :
     (1 / (2 * π) : ℂ) *
       (∫ ξ in -N..N, ((max (1 - |ξ / N|) 0 : ℝ) : ℂ) *
         (∫ y : ℝ, Complex.exp (-(y * ξ * Complex.I)) * f y) *
           Complex.exp (x * ξ * Complex.I)) =
       ((fun y => N * fejerKernel (N * y)) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f) x := by
+  -- Negative `N` reduces to `-N` by evenness of the kernel; `N = 0` makes both sides vanish.
+  wlog hN : 0 < N generalizing N with H
+  · rcases (not_lt.mp hN).lt_or_eq with hN | rfl
+    · have h := H (N := -N) (neg_pos.mpr hN)
+      have hk (y : ℝ) : -N * fejerKernel (-N * y) = -(N * fejerKernel (N * y)) := by
+        simp only [fejerKernel, neg_mul, neg_div, sinc_neg]
+      simp only [neg_neg, div_neg, abs_neg, hk, convolution_lsmul, neg_smul, integral_neg] at h
+      rw [intervalIntegral.integral_symm, convolution_lsmul, mul_neg, h, neg_neg]
+    · simp [convolution]
   let μ : Measure ℝ := volume.restrict (Set.Ioc (-N) N)
   let g : ℝ × ℝ → ℂ := fun p => ((max (1 - |p.1 / N|) 0 : ℝ) : ℂ) *
     Complex.exp (-(p.2 * p.1 * Complex.I)) * f p.2 * Complex.exp (x * p.1 * Complex.I)
@@ -327,7 +332,7 @@ private lemma fejerMean_convolution {f : ℝ → ℂ} (hf : Integrable f) {N : �
       rw [integral_mul_const, ← intervalIntegral.integral_of_le (by linarith : -N ≤ N)]
       rw [← mul_assoc]
       exact congrArg (· * f y) (by
-        simpa only [Complex.ofReal_sub] using fejerKernel_frequency hN (x - y))
+        simpa only [Complex.ofReal_sub] using fejerKernel_frequency (x - y))
     _ = _ := by
       rw [convolution_lsmul]
       simpa only [sub_sub_cancel, Complex.real_smul] using
@@ -353,11 +358,10 @@ public theorem tendsto_eLpNorm_sub_fejerMean {f : ℝ → ℂ} (hf : Integrable 
           (∫ y : ℝ, Complex.exp (-(y * ξ * Complex.I)) * f y) * Complex.exp (x * ξ * Complex.I))
         1 volume) atTop (𝓝 0)
     := by
-  have h := (tendsto_eLpNorm_convolution_rescale_sub
-    fejerKernel_integrable fejerKernel_mass hf).comp
+  have h := (tendsto_eLpNorm_convolution_rescale_sub fejerKernel_mass hf).comp
     (tendsto_inv_atTop_nhdsGT_zero : Tendsto (fun N : ℝ => N⁻¹) atTop (𝓝[>] 0))
   refine h.congr' ?_
-  filter_upwards [eventually_gt_atTop (0 : ℝ)] with N hN
+  filter_upwards with N
   have hk : (fun y : ℝ => (N⁻¹)⁻¹ * fejerKernel (y / N⁻¹)) =
       (fun y : ℝ => N * fejerKernel (N * y)) := by
     funext y
@@ -373,6 +377,6 @@ public theorem tendsto_eLpNorm_sub_fejerMean {f : ℝ → ℂ} (hf : Integrable 
   apply Eventually.of_forall
   intro x
   dsimp only [Pi.sub_apply]
-  rw [fejerMean_convolution hf hN x]
+  rw [fejerMean_convolution hf x]
 
 end MathlibExt.Analysis.Fourier.ApproximateIdentityRealWanted

@@ -20,8 +20,8 @@ public import MathlibExt.NumberTheory.PowerFree
 public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Nat.Factorization.Defs
+import Mathlib.Data.Nat.Choose.Factorization
 import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Data.Nat.Prime.Factorial
 import Mathlib.Data.ZMod.Basic
 import Mathlib.FieldTheory.Finite.Basic
@@ -156,68 +156,6 @@ private lemma prod_prime_Ioc_split {a b c : ℕ} :
   exact Finset.prod_le_prod_of_subset_of_one_le hsub fun _ hp _ => by
     rcases Finset.mem_union.1 hp with h | h <;> exact (Finset.mem_filter.1 h).2.pos
 
-/-- `(k + 1) / p = k / p + 1` when `p ∣ k + 1`. -/
-private lemma succ_div_of_dvd {k p : ℕ} (hp : 0 < p) (h : p ∣ k + 1) :
-    (k + 1) / p = k / p + 1 := by
-  rcases h with ⟨q, hq⟩
-  rcases q with _ | q
-  · simp at hq
-  · have hk : k = p * q + (p - 1) := by rw [Nat.mul_succ] at hq; omega
-    rw [hq, Nat.mul_div_cancel_left _ hp, hk, Nat.mul_add_div hp,
-      Nat.div_eq_of_lt (by omega), add_zero]
-
-/-- `(k + 1) / p = k / p` when `¬ p ∣ k + 1`. -/
-private lemma succ_div_of_not_dvd {k p : ℕ} (hp : 0 < p) (h : ¬ p ∣ k + 1) :
-    (k + 1) / p = k / p := by
-  have hlt : k % p + 1 < p := by
-    by_contra hge
-    have hrem : k % p + 1 = p := by have := Nat.mod_lt k hp; omega
-    have hk1 : k + 1 = p * (k / p + 1) := by
-      have := Nat.div_add_mod k p; rw [Nat.mul_add, mul_one]; omega
-    exact h ⟨k / p + 1, hk1⟩
-  have hk1 : k + 1 = p * (k / p) + (k % p + 1) := by have := Nat.div_add_mod k p; omega
-  rw [hk1, Nat.mul_add_div hp, Nat.div_eq_of_lt hlt, add_zero]
-
-/-- Elementary lower bound `n / p ≤ (n !).factorization p` for any prime `p`. -/
-private lemma div_le_factorization_factorial {n p : ℕ} (hp : p.Prime) :
-    n / p ≤ (n !).factorization p := by
-  induction n with
-  | zero => simp
-  | succ k ih =>
-    rw [Nat.factorial_succ, Nat.factorization_mul (Nat.succ_ne_zero k) (Nat.factorial_ne_zero k),
-      Finsupp.coe_add, Pi.add_apply, Nat.succ_eq_add_one]
-    by_cases hdvd : p ∣ k + 1
-    · rw [succ_div_of_dvd hp.pos hdvd]
-      have hfac1 : 1 ≤ (k + 1).factorization p :=
-        (hp.pow_dvd_iff_le_factorization (Nat.succ_ne_zero k)).1 (by simpa using hdvd)
-      omega
-    · rw [succ_div_of_not_dvd hp.pos hdvd]
-      omega
-
-/-- When `n < p ^ 2`, `(n !).factorization p = n / p`. -/
-private lemma factorization_factorial_eq_div_of_lt_sq {n p : ℕ} (hp : p.Prime)
-    (hsq : n < p ^ 2) : (n !).factorization p = n / p := by
-  induction n with
-  | zero => simp
-  | succ k ih =>
-    have ih' := ih (by omega)
-    rw [Nat.factorial_succ, Nat.factorization_mul (Nat.succ_ne_zero k) (Nat.factorial_ne_zero k),
-      Finsupp.coe_add, Pi.add_apply, Nat.succ_eq_add_one, ih']
-    by_cases hdvd : p ∣ k + 1
-    · rw [succ_div_of_dvd hp.pos hdvd]
-      have hfac1 : (k + 1).factorization p = 1 := by
-        have hge : 1 ≤ (k + 1).factorization p :=
-          (hp.pow_dvd_iff_le_factorization (Nat.succ_ne_zero k)).1 (by simpa using hdvd)
-        have hlt : ¬ 2 ≤ (k + 1).factorization p := by
-          intro h2
-          have hd2 : p ^ 2 ∣ k + 1 :=
-            (hp.pow_dvd_iff_le_factorization (Nat.succ_ne_zero k)).2 h2
-          have := Nat.le_of_dvd (Nat.succ_pos k) hd2
-          omega
-        omega
-      omega
-    · rw [succ_div_of_not_dvd hp.pos hdvd, Nat.factorization_eq_zero_of_not_dvd hdvd, zero_add]
-
 /-- For `n ≥ 49` and `n ! + 1 = x ^ 2` with `y ∈ {x - 1, x + 1}` being `7`-free,
 `y ^ 60 ≤ (64 * (n + 1) ^ 10) ^ 60 * 2 ^ (217 * n)`. -/
 private lemma sevenFree_divisor_bound {n x y : ℕ} (hn : 49 ≤ n) (hsol : n ! + 1 = x ^ 2)
@@ -261,7 +199,11 @@ private lemma sevenFree_divisor_bound {n x y : ℕ} (hn : 49 ≤ n) (hsol : n ! 
           rw [h0, zero_mul] at hfac; exact Nat.factorial_ne_zero n hfac.symm
         rw [← hfac, Nat.factorization_mul hxm1 hy0]
         simp [Nat.factorization_eq_zero_of_not_dvd hnot]
-    have hleg_ge : n / p ≤ (n !).factorization p := div_le_factorization_factorial hprime
+    have hleg_ge : n / p ≤ (n !).factorization p := by
+      have hmem : 1 ∈ Finset.Ico 1 (Nat.log p n + 2) := Finset.mem_Ico.mpr ⟨le_rfl, by omega⟩
+      rw [Nat.factorization_factorial hprime (b := Nat.log p n + 2) (by omega)]
+      simpa only [pow_one] using
+        Finset.single_le_sum (f := fun i => n / p ^ i) (fun _ _ => Nat.zero_le _) hmem
     have hdiv_le6 : n / p ≤ 6 := by have := hv_le6 p; omega
     have hp_gt : n / 7 < p := by
       by_contra hle
@@ -276,7 +218,9 @@ private lemma sevenFree_divisor_bound {n x y : ℕ} (hn : 49 ≤ n) (hsol : n ! 
         have : 7 ≤ n / p := (Nat.le_div_iff_mul_le hprime.pos).2 (by omega)
         omega
       nlinarith
-    exact ⟨hp_gt, hv_eq.trans (factorization_factorial_eq_div_of_lt_sq hprime hsq_gt)⟩
+    refine ⟨hp_gt, hv_eq.trans ?_⟩
+    simpa only [Nat.Ico_succ_singleton, Finset.sum_singleton, pow_one] using
+      Nat.factorization_factorial hprime (Nat.log_lt_of_lt_pow' (by decide) hsq_gt)
   have hy_le : y ≤ 64 * ∏ p ∈ (Finset.Ioc (n / 7) n).filter Nat.Prime, p ^ (n / p) := by
     have hprod_y := Nat.prod_factorization_pow_eq_self hy0
     rw [Finsupp.prod] at hprod_y

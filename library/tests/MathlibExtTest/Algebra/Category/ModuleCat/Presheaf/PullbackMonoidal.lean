@@ -96,7 +96,7 @@ end free
 section pullback
 
 variable {C D : Type u} [SmallCategory C] [SmallCategory D]
-  [HasFiniteProducts C] [HasFiniteProducts D] (F : C ⥤ D) [PreservesFiniteProducts F]
+  [HasFiniteProducts C] (F : C ⥤ D) [PreservesFiniteProducts F]
   {R : Dᵒᵖ ⥤ CommRingCat.{u}} {S : Cᵒᵖ ⥤ CommRingCat.{u}} (φ : S ⟶ F.op ⋙ R)
 
 example : (PresheafOfModules.PullbackMonoidal.pb F φ).Monoidal :=

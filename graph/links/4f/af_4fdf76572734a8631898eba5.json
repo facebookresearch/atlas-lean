@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/astrophysics/gravitational-lensing/point-mass-lens.md"}], "id": "af_4fdf76572734a8631898eba5", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/astrophysics/gravitational-lensing/point-mass-lens.md"}], "id": "af_4fdf76572734a8631898eba5", "object": [{"location": {"declaration": "Astrophysics.GravitationalLensing.pointMassLens_images_magnifications"}}]}

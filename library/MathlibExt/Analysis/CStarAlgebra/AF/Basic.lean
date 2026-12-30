@@ -57,12 +57,15 @@ def IsAF (A : Type u) [NonUnitalCStarAlgebra A] : Prop :=
       (∀ n, IsFiniteDimensionalSubalgebra (stage n)) ∧
       closure (⋃ n, (stage n : Set A)) = Set.univ
 
-/-- **Finite-dimensional range of a star homomorphism.** If `D` and `A` are nonunital complex
-C*-algebras, `D` is finite-dimensional over `ℂ`, and `f : D → A` is a nonunital star-algebra
-homomorphism, its range is a closed finite-dimensional nonunital star subalgebra of `A`. The zero
+/-- **Finite-dimensional range of a star homomorphism.** Let `A` be a nonunital complex
+C*-algebra, and let `D` be a (not necessarily associative) nonunital ring with a star operation
+that is a finite-dimensional complex vector space. If `f : D → A` is a nonunital star-algebra
+homomorphism, its range is a closed finite-dimensional nonunital star subalgebra of `A`. No
+analytic structure on `D` is needed: closedness comes from finite-dimensionality inside `A`. The
+case of a finite-dimensional nonunital complex C*-algebra `D` is a special case. The zero
 homomorphism is included. -/
 theorem isFiniteDimensionalSubalgebra_range
-    {D : Type v} [NonUnitalCStarAlgebra D] [FiniteDimensional ℂ D]
+    {D : Type v} [NonUnitalNonAssocRing D] [Module ℂ D] [Star D] [FiniteDimensional ℂ D]
     {A : Type u} [NonUnitalCStarAlgebra A] (f : D →⋆ₙₐ[ℂ] A) :
     IsFiniteDimensionalSubalgebra f.range := by
   let L : D →ₗ[ℂ] f.range :=
@@ -79,13 +82,15 @@ theorem isFiniteDimensionalSubalgebra_range
   exact Submodule.isClosed_of_finiteDimensional _
 
 /-- **AF algebras from increasing finite-dimensional ranges.** Let `A` be a nonunital complex
-C*-algebra, let `Dₙ` be finite-dimensional nonunital complex C*-algebras, and let `fₙ : Dₙ → A` be
-nonunital star-algebra homomorphisms. If their ranges increase with `n ∈ ℕ` and their union is
-norm-dense in `A`, then `A` is approximately finite-dimensional. -/
+C*-algebra, let each `Dₙ` be a (not necessarily associative) nonunital ring with a star operation
+that is a finite-dimensional complex vector space, and let `fₙ : Dₙ → A` be nonunital
+star-algebra homomorphisms. If their ranges increase with `n ∈ ℕ` and their union is norm-dense
+in `A`, then `A` is approximately finite-dimensional. The case of finite-dimensional nonunital
+complex C*-algebras `Dₙ` is a special case. -/
 theorem isAF_of_monotone_dense_range
     {A : Type u} [NonUnitalCStarAlgebra A]
-    {D : ℕ → Type v} [∀ n, NonUnitalCStarAlgebra (D n)]
-    [∀ n, FiniteDimensional ℂ (D n)]
+    {D : ℕ → Type v} [∀ n, NonUnitalNonAssocRing (D n)] [∀ n, Module ℂ (D n)]
+    [∀ n, Star (D n)] [∀ n, FiniteDimensional ℂ (D n)]
     (f : ∀ n, D n →⋆ₙₐ[ℂ] A)
     (hmono : Monotone fun n => (f n).range)
     (hdense : Dense (⋃ n, Set.range (f n))) : IsAF A := by

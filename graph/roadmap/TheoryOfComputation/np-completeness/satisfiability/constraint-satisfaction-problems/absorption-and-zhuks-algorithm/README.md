@@ -28,7 +28,7 @@
 - [Weak Near Unanimity](weak-near-unanimity.md)
 - [Polymorphism](polymorphism.md)
 - [Closed Domains](closed-domains.md)
-- [Cycle-consistent, linked and irreducible CSP instances](cycle-consistent-linked-irreducible-instances.md)
+- [Polynomial-time enforcement of cycle-consistency and irreducibility](cycle-consistent-linked-irreducible-instances.md)
 - [Absorbing and binary absorbing subuniverses of a finite algebra](absorbing-and-binary-absorbing-subuniverses.md)
 - [Few subpowers, Mal'tsev operations and edge terms](few-subpowers-maltsev-edge-terms.md)
 - [Idziak–Marković–McKenzie–Valeriote–Willard: edge polymorphisms give polynomial-time CSPs via compact representations](few-subpowers-edge-term-tractability.md)

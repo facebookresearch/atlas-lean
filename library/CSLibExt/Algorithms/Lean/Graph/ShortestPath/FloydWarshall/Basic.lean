@@ -245,148 +245,79 @@ true exactly when $d_{vv} < 0$ for some vertex $v$. -/
 def hasNegativeDiagonal {n : Nat} (distance : Fin n → Fin n → WithTop Int) : Bool :=
   (List.finRange n).any fun vertex => decide (distance vertex vertex < 0)
 
-@[simp] private lemma zero_initializations : (0 : Cost).initializations = 0 := rfl
-@[simp] private lemma zero_transitions : (0 : Cost).transitions = 0 := rfl
-
-@[simp] private lemma add_initializations (left right : Cost) :
-    (left + right).initializations = left.initializations + right.initializations := rfl
-
-@[simp] private lemma add_transitions (left right : Cost) :
-    (left + right).transitions = left.transitions + right.transitions := rfl
-
-private lemma initializeRow_initializations {n : Nat}
+private lemma initializeRow_cost {n : Nat}
     (weight : Fin n → Fin n → WithTop Int) (rowIndex : Fin n)
     (j : Nat) (hj : j ≤ n) :
-    (floydWarshall.initializeRow weight rowIndex j hj).time.initializations = j := by
+    (floydWarshall.initializeRow weight rowIndex j hj).time = ⟨j, 0⟩ := by
   induction j with
-  | zero => simp [floydWarshall.initializeRow]
+  | zero => rfl
   | succ j ih =>
-      simp only [floydWarshall.initializeRow, TimeM.time_bind, TimeM.time_tick,
-        TimeM.time_pure, add_initializations, zero_initializations]
-      rw [ih (by omega)]
+      simp only [floydWarshall.initializeRow, TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, ih]
+      rfl
 
-private lemma initializeRow_transitions {n : Nat}
-    (weight : Fin n → Fin n → WithTop Int) (rowIndex : Fin n)
-    (j : Nat) (hj : j ≤ n) :
-    (floydWarshall.initializeRow weight rowIndex j hj).time.transitions = 0 := by
-  induction j with
-  | zero => simp [floydWarshall.initializeRow]
-  | succ j ih =>
-      simp only [floydWarshall.initializeRow, TimeM.time_bind, TimeM.time_tick,
-        TimeM.time_pure, add_transitions, zero_transitions]
-      rw [ih (by omega)]
-
-private lemma buildInitial_initializations {n : Nat}
+private lemma buildInitial_cost {n : Nat}
     (weight : Fin n → Fin n → WithTop Int) (i : Nat) (hi : i ≤ n) :
-    (floydWarshall.buildInitial weight i hi).time.initializations = i * n := by
+    (floydWarshall.buildInitial weight i hi).time = ⟨i * n, 0⟩ := by
   induction i with
-  | zero => simp [floydWarshall.buildInitial]
+  | zero => rw [Nat.zero_mul]; rfl
   | succ i ih =>
-      simp only [floydWarshall.buildInitial, TimeM.time_bind, TimeM.time_pure,
-        add_initializations, zero_initializations]
-      rw [ih (by omega), initializeRow_initializations]
-      simp [Nat.succ_mul]
+      simp only [floydWarshall.buildInitial, TimeM.time_bind, TimeM.time_pure, ih,
+        initializeRow_cost, Nat.succ_mul]
+      rfl
 
-private lemma buildInitial_transitions {n : Nat}
-    (weight : Fin n → Fin n → WithTop Int) (i : Nat) (hi : i ≤ n) :
-    (floydWarshall.buildInitial weight i hi).time.transitions = 0 := by
-  induction i with
-  | zero => simp [floydWarshall.buildInitial]
-  | succ i ih =>
-      simp only [floydWarshall.buildInitial, TimeM.time_bind, TimeM.time_pure,
-        add_transitions, zero_transitions]
-      rw [ih (by omega), initializeRow_transitions]
-
-private lemma buildStageRow_initializations {n : Nat}
+private lemma buildStageRow_cost {n : Nat}
     (tableGet : Vector (Vector (WithTop Int) n) n → Fin n → Fin n → WithTop Int)
     (previous : Vector (Vector (WithTop Int) n) n) (pivot rowIndex : Fin n)
     (j : Nat) (hj : j ≤ n) :
-    (floydWarshall.buildStageRow tableGet previous pivot rowIndex j hj).time.initializations =
-      0 := by
+    (floydWarshall.buildStageRow tableGet previous pivot rowIndex j hj).time = ⟨0, j⟩ := by
   induction j with
-  | zero => simp [floydWarshall.buildStageRow]
+  | zero => rfl
   | succ j ih =>
-      simp only [floydWarshall.buildStageRow, TimeM.time_bind, TimeM.time_tick,
-        TimeM.time_pure, add_initializations, zero_initializations]
-      rw [ih (by omega)]
+      simp only [floydWarshall.buildStageRow, TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, ih]
+      rfl
 
-private lemma buildStageRow_transitions {n : Nat}
-    (tableGet : Vector (Vector (WithTop Int) n) n → Fin n → Fin n → WithTop Int)
-    (previous : Vector (Vector (WithTop Int) n) n) (pivot rowIndex : Fin n)
-    (j : Nat) (hj : j ≤ n) :
-    (floydWarshall.buildStageRow tableGet previous pivot rowIndex j hj).time.transitions = j := by
-  induction j with
-  | zero => simp [floydWarshall.buildStageRow]
-  | succ j ih =>
-      simp only [floydWarshall.buildStageRow, TimeM.time_bind, TimeM.time_tick,
-        TimeM.time_pure, add_transitions, zero_transitions]
-      rw [ih (by omega)]
-
-private lemma buildStage_initializations {n : Nat}
+private lemma buildStage_cost {n : Nat}
     (tableGet : Vector (Vector (WithTop Int) n) n → Fin n → Fin n → WithTop Int)
     (previous : Vector (Vector (WithTop Int) n) n) (pivot : Fin n)
     (i : Nat) (hi : i ≤ n) :
-    (floydWarshall.buildStage tableGet previous pivot i hi).time.initializations = 0 := by
+    (floydWarshall.buildStage tableGet previous pivot i hi).time = ⟨0, i * n⟩ := by
   induction i with
-  | zero => simp [floydWarshall.buildStage]
+  | zero => rw [Nat.zero_mul]; rfl
   | succ i ih =>
-      simp only [floydWarshall.buildStage, TimeM.time_bind, TimeM.time_pure,
-        add_initializations, zero_initializations]
-      rw [ih (by omega), buildStageRow_initializations]
+      simp only [floydWarshall.buildStage, TimeM.time_bind, TimeM.time_pure, ih,
+        buildStageRow_cost, Nat.succ_mul]
+      rfl
 
-private lemma buildStage_transitions {n : Nat}
-    (tableGet : Vector (Vector (WithTop Int) n) n → Fin n → Fin n → WithTop Int)
-    (previous : Vector (Vector (WithTop Int) n) n) (pivot : Fin n)
-    (i : Nat) (hi : i ≤ n) :
-    (floydWarshall.buildStage tableGet previous pivot i hi).time.transitions = i * n := by
-  induction i with
-  | zero => simp [floydWarshall.buildStage]
-  | succ i ih =>
-      simp only [floydWarshall.buildStage, TimeM.time_bind, TimeM.time_pure,
-        add_transitions, zero_transitions]
-      rw [ih (by omega), buildStageRow_transitions]
-      simp [Nat.succ_mul]
-
-private lemma runStages_initializations {n : Nat}
+private lemma runStages_cost {n : Nat}
     (tableGet : Vector (Vector (WithTop Int) n) n → Fin n → Fin n → WithTop Int)
     (initial : Vector (Vector (WithTop Int) n) n) (k : Nat) (hk : k ≤ n) :
-    (floydWarshall.runStages tableGet initial k hk).time.initializations = 0 := by
+    (floydWarshall.runStages tableGet initial k hk).time = ⟨0, k * n ^ 2⟩ := by
   induction k with
-  | zero => simp [floydWarshall.runStages]
+  | zero => rw [Nat.zero_mul]; rfl
   | succ k ih =>
-      simp only [floydWarshall.runStages, TimeM.time_bind, add_initializations]
-      rw [ih (by omega), buildStage_initializations]
+      simp only [floydWarshall.runStages, TimeM.time_bind, ih, buildStage_cost,
+        Nat.succ_mul, pow_two]
+      rfl
 
-private lemma runStages_transitions {n : Nat}
-    (tableGet : Vector (Vector (WithTop Int) n) n → Fin n → Fin n → WithTop Int)
-    (initial : Vector (Vector (WithTop Int) n) n) (k : Nat) (hk : k ≤ n) :
-    (floydWarshall.runStages tableGet initial k hk).time.transitions = k * n ^ 2 := by
-  induction k with
-  | zero => simp [floydWarshall.runStages]
-  | succ k ih =>
-      simp only [floydWarshall.runStages, TimeM.time_bind, add_transitions]
-      rw [ih (by omega), buildStage_transitions]
-      simp [Nat.succ_mul, pow_two]
+private lemma floydWarshall_cost {n : Nat} (weight : Fin n → Fin n → WithTop Int) :
+    (floydWarshall weight).time = ⟨n ^ 2, n ^ 3⟩ := by
+  simp only [floydWarshall, TimeM.time_bind, TimeM.time_pure, buildInitial_cost, runStages_cost]
+  change Cost.mk (n * n) (0 + n * n ^ 2) = _
+  rw [Nat.zero_add, ← pow_two, ← pow_succ' n 2]
 
 /-- **Initialization count of Floyd–Warshall.** For every $n$ and every $n \times n$ matrix of
 weights in $\mathbb{Z} \cup \{+\infty\}$, the Floyd–Warshall algorithm performs exactly $n^2$
 initialization events, one for each ordered pair of vertices. -/
 theorem floydWarshall_initializations {n : Nat} (weight : Fin n → Fin n → WithTop Int) :
     (floydWarshall weight).time.initializations = n ^ 2 := by
-  simp only [floydWarshall, TimeM.time_bind, TimeM.time_pure, add_initializations,
-    zero_initializations]
-  rw [buildInitial_initializations, runStages_initializations]
-  simp [pow_two]
+  exact congrArg Cost.initializations (floydWarshall_cost weight)
 
 /-- **Transition count of Floyd–Warshall.** For every $n$ and every $n \times n$ matrix of weights
 in $\mathbb{Z} \cup \{+\infty\}$, the Floyd–Warshall algorithm performs exactly $n^3$ min-plus
 transition events, one for each triple $(k, i, j)$ of vertices. -/
 theorem floydWarshall_transitions {n : Nat} (weight : Fin n → Fin n → WithTop Int) :
     (floydWarshall weight).time.transitions = n ^ 3 := by
-  simp only [floydWarshall, TimeM.time_bind, TimeM.time_pure, add_transitions,
-    zero_transitions]
-  rw [buildInitial_transitions, runStages_transitions]
-  simp [pow_succ, Nat.mul_assoc]
+  exact congrArg Cost.transitions (floydWarshall_cost weight)
 
 /-- **Floyd–Warshall performs $n^2 + n^3$ steps.** For every $n$ and every $n \times n$ matrix of
 weights in $\mathbb{Z} \cup \{+\infty\}$, the total number of events counted by the Floyd–Warshall

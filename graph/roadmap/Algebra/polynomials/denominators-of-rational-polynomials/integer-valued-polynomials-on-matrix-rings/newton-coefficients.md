@@ -8,12 +8,12 @@ The factor multiplying the order-zero divided difference is the empty product, e
 
 ## Depends on
 
-- [Polynomial divided differences at possibly repeated nodes](polynomial-differences.md)
+- [Divided differences as formal polynomial quotients](formal-divided-difference.md)
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
 
 ## Proof depends on
 
-- [Polynomial divided differences at possibly repeated nodes](polynomial-differences.md)
+- [Divided differences as formal polynomial quotients](formal-divided-difference.md)
 - [Successive Newton products form a polynomial basis](newton-product-basis.md)
 
 ## Expansion

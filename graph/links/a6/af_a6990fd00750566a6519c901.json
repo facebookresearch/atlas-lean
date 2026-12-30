@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/probabilistic-serial-with-quotas/is-sdenvy-free.md"}], "id": "af_a6990fd00750566a6519c901", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.RandomAssignment.IsSDEnvyFree"}}]}

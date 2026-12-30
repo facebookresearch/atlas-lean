@@ -53,7 +53,7 @@ in `Y → ℝ` (`MathlibExt.Analysis.Convex.BrouwerFixedPoint.exists_fixedPoint`
 
 Public helpers: `preferenceAgainst`, `bestResponse`, `preference_add_preference_swap`,
 `preference_self`, `regularizedPreference_add_swap`, `regularizedPreference_self`,
-`bestResponse_ne_zero`, `regularizedPreference_eq_bestResponse_sub`,
+`toReal_klDiv_eq_zero_iff`, `bestResponse_ne_zero`, `regularizedPreference_eq_bestResponse_sub`,
 `isMaxOn_iff_eq_bestResponse`, `isMinOn_iff_eq_bestResponse`, `eq_of_eq_bestResponse` and
 `averagedRegularizedPreference_add_swap`.
 
@@ -204,7 +204,15 @@ private theorem klDiv_ne_top_of_ne_zero [Finite Y] {p q : PMF Y} (hq : ∀ y, q 
   klDiv_ne_top (toMeasure_absolutelyContinuous fun y h => absurd h (hq y)) Integrable.of_finite
 
 omit [Fintype Y] in
-private theorem toReal_klDiv_eq_zero_iff [Finite Y] {p q : PMF Y} (hq : ∀ y, q y ≠ 0) :
+/-- **The relative entropy to a law of full support vanishes only at that law.** Let $Y$ be a finite
+set and $p$ and $q$ probability mass functions on $Y$ with $q(y) \ne 0$ for every $y$. Then
+$\mathrm{KL}(p \,\|\, q)$, taken as a real number, is $0$ if and only if $p = q$.
+
+Source: the equality case of the information inequality, as in Y. Polyanskiy and Y. Wu, *Information
+Theory: From Coding to Learning*, Cambridge University Press, 2025, Theorem 2.3 (not read;
+unverified); here for the relative entropy taken as a real number, which is finite since $q$ has
+full support. -/
+theorem toReal_klDiv_eq_zero_iff [Finite Y] {p q : PMF Y} (hq : ∀ y, q y ≠ 0) :
     (klDiv p.toMeasure q.toMeasure).toReal = 0 ↔ p = q := by
   refine ⟨fun h => ?_, fun h => by rw [h, klDiv_self, ENNReal.toReal_zero]⟩
   rcases (ENNReal.toReal_eq_zero_iff _).1 h with h0 | h0

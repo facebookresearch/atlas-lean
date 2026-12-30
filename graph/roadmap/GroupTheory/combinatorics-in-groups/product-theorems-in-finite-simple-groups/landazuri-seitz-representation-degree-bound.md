@@ -10,16 +10,29 @@ Landazuri and Seitz determined explicit polynomial lower bounds in $q$ for every
 
 ## Depends on
 
+- [Simple group](../../group-basics/simple-group.md)
+- [Finite field of prime-power order](../../../FieldTheory/finite-fields/finite-field-existence.md)
 - [Minimal nontrivial representation degree and quasirandom groups](minimum-representation-degree-quasirandomness.md)
+- [Projective linear group](../../../Geometry/affine-and-projective-geometry/projective-transformations-and-cross-ratio/projectivity-and-projective-linear-group.md)
 
 ## Proof depends on
 
 - [Minimal nontrivial representation degree and quasirandom groups](minimum-representation-degree-quasirandomness.md)
 - [Frobenius representation lower bound and quasirandomness of $\mathrm{SL}_2(\mathbb{F}_p)$](../../../GraphTheory/algebraic-graph-theory/bourgain-gamburd-spectral-expansion/frobenius-quasirandomness-sl2.md)
+- [Representation degrees and fixed spaces for finite special linear groups](special-linear-representation-degrees.md)
+- [Order of the special linear group](../../linear-groups/general-linear-groups/centers-and-orders/special-linear-order.md)
+- [Order of the projective special linear group](../../linear-groups/general-linear-groups/centers-and-orders/projective-special-linear-order.md)
+- [Restriction to a subgroup](../../../RepresentationTheory/representations-of-groups/restriction-induction-and-coinduction-of-represe/clifford-theory/restriction-to-a-subgroup.md)
+- [Conjugacy and equal multiplicities of restriction constituents](../../../RepresentationTheory/representations-of-groups/restriction-induction-and-coinduction-of-represe/clifford-theory/restriction-orbit-and-multiplicities.md)
+- [Orbit–stabilizer formula](../../permutation-groups/group-actions/orbit-stabilizer-formula.md)
 
 ## Expansion
 
-Decompose across the Lie-type families: (1) restrict a nontrivial projective representation of $G$ to a root parabolic / Heisenberg-type unipotent subgroup $U$ and its Levi complement, (2) apply Clifford theory to the nontrivial $U$-characters on the abelianized unipotent radical, whose Levi orbit sizes supply explicit $q$-polynomial lower bounds on $\dim V$, and (3) tabulate the resulting lower bounds and small-$q$ exceptions across classical ($A_r, B_r, C_r, D_r$), twisted, and exceptional ($G_2, F_4, E_6, E_7, E_8$) families.
+The statement needs the family and Lie rank conventions and the definition of the minimum projective degree.
+The remaining order and degree bounds, including small-$q$ exceptions, concern the classical types
+$B_r,C_r,D_r$, the twisted families and the exceptional types $G_2,F_4,E_6,E_7,E_8$.
+The remaining root parabolic inputs include Levi orbit sizes for nontrivial characters of the abelianized
+unipotent radical and constituent degrees for Heisenberg-type radicals.
 
 ## Sources
 

@@ -828,40 +828,41 @@ theorem set_siftDown {l : BinaryTree α} {a : α} {r : BinaryTree α}
 theorem braun_siftDown_arg {l : BinaryTree α} {c : α} {r : BinaryTree α} {y : α} {l' : BinaryTree α}
     (hbraun : braun (Node l c r)) (hdl : delLeft l = some (y, l')) :
     braun (Node r y l') := by
+  obtain ⟨hsize, hl, hr⟩ := hbraun
+  refine ⟨?_, hr, delLeft_braun hdl hl⟩
+  have := delLeft_size hdl
+  omega
+
+-- Deleting the root combines the two child multisets. Only the heap conclusion
+-- needs the children to be heaps, just as in `siftDown_spec`.
+private theorem delMin_node_spec {l r : BinaryTree α} {a : α} (h : braun (Node l a r)) :
+    numNodes (delMin (Node l a r)) = numNodes l + numNodes r ∧
+    braun (delMin (Node l a r)) ∧
+    msetTree (delMin (Node l a r)) = msetTree l + msetTree r ∧
+    (CartesianTree.HeapOrdered l → CartesianTree.HeapOrdered r →
+      CartesianTree.HeapOrdered (delMin (Node l a r))) := by
   cases l with
-  | nil => simp [delLeft] at hdl
-  | node x₁ l₁ r₁ =>
-      obtain ⟨hsize, hbl, hbr⟩ := hbraun
-      have hl' : braun l' := delLeft_braun hdl hbl
-      rw [braun_node]
-      refine ⟨?_, hbr, hl'⟩
-      have hsz : numNodes (Node l₁ x₁ r₁) = numNodes l' + 1 := delLeft_size hdl
-      simp only [Node] at hsize hsz
-      rcases hsize with hs | hs <;> omega
+  | nil =>
+      have hsize := h.1
+      simp only [numNodes] at hsize
+      have hr : r = Leaf := numNodes_eq_zero_iff.mp (by omega)
+      subst r
+      exact ⟨rfl, braun_leaf, by simp [delMin, msetTree], fun _ _ => heap_leaf⟩
+  | node x ll lr =>
+      obtain ⟨y, l', hdl⟩ := delLeft_some_of_ne_leaf (t := Node ll x lr) (by simp)
+      obtain ⟨hm, hn, hh, -⟩ := delLeft_spec hdl
+      obtain ⟨hsize, hb, hset, hheap⟩ := siftDown_spec (braun_siftDown_arg h hdl)
+      simp only [delMin, hdl]
+      refine ⟨?_, hb, ?_, fun hl hr => hheap hr (hh hl)⟩
+      · rw [hsize, hn]; ac_rfl
+      · rw [hset, hm]; ac_rfl
 
 /-- `delMin` preserves `braun`: `braun (delMin t)` when `braun t` (on `Leaf`, `delMin` is the
     identity). -/
 theorem braun_delMin {t : BinaryTree α} (ht : braun t) : braun (delMin t) := by
   cases t with
-  | nil => exact trivial
-  | node c l r =>
-      cases l with
-      | nil => exact trivial
-      | node x₁ l₁ r₁ =>
-          cases hdl : delLeft (Node l₁ x₁ r₁) with
-          | none =>
-              have hsd : delMin (Node (Node l₁ x₁ r₁) c r)
-                  = Leaf := by
-                simp [delMin, hdl]
-              rw [hsd]; exact trivial
-          | some p =>
-              obtain ⟨y, l'⟩ := p
-              have hdl' : delLeft (Node l₁ x₁ r₁) = some (y, l') := hdl
-              have hs : braun (Node r y l') := braun_siftDown_arg ht hdl'
-              have hsd : delMin (Node (Node l₁ x₁ r₁) c r)
-                  = siftDown r y l' := by simp [delMin, hdl]
-              rw [hsd]
-              exact braun_siftDown hs
+  | nil => exact braun_leaf
+  | node => exact (delMin_node_spec ht).2.1
 
 /-- `delMin` preserves the heap invariant:
     `CartesianTree.HeapOrdered (delMin t)` when
@@ -869,28 +870,8 @@ theorem braun_delMin {t : BinaryTree α} (ht : braun t) : braun (delMin t) := by
 theorem heap_delMin {t : BinaryTree α} (hheap : CartesianTree.HeapOrdered t) (hbraun : braun t) :
     CartesianTree.HeapOrdered (delMin t) := by
   cases t with
-  | nil => exact trivial
-  | node c l r =>
-      cases l with
-      | nil => exact trivial
-      | node x₁ l₁ r₁ =>
-          cases hdl : delLeft (Node l₁ x₁ r₁) with
-          | none =>
-              have hsd : delMin (Node (Node l₁ x₁ r₁) c r)
-                  = Leaf := by
-                simp [delMin, hdl]
-              rw [hsd]; exact trivial
-          | some p =>
-              obtain ⟨y, l'⟩ := p
-              have hdl' : delLeft (Node l₁ x₁ r₁) = some (y, l') := hdl
-              have hs : braun (Node r y l') := braun_siftDown_arg hbraun hdl'
-              have hsd : delMin (Node (Node l₁ x₁ r₁) c r)
-                  = siftDown r y l' := by simp [delMin, hdl]
-              rw [hsd]
-              rw [heap_node] at hheap
-              obtain ⟨_, _, hhl, hhr⟩ := hheap
-              have hl' : CartesianTree.HeapOrdered l' := delLeft_heap hdl' hhl
-              exact heap_siftDown hs hhr hl'
+  | nil => exact heap_leaf
+  | node => exact (delMin_node_spec hbraun).2.2.2 hheap.1 hheap.2.1
 
 /-- In root form: if `t = Node l a r` is `braun`, then
     `msetTree (delMin t) = msetTree t - {a}`: exactly one occurrence of
@@ -900,43 +881,8 @@ theorem heap_delMin {t : BinaryTree α} (hheap : CartesianTree.HeapOrdered t) (h
 theorem mset_delMin {t : BinaryTree α} (hbraun : braun t) :
     ∀ l a r, t = Node l a r →
       msetTree (delMin t) = msetTree t - {a} := by
-  intro l a r hteq
-  subst hteq
-  cases l with
-  | nil =>
-      obtain ⟨hsize, _, _⟩ := hbraun
-      have hr0 : numNodes r = 0 := by
-        simp only [numNodes] at hsize
-        rcases hsize with hs | hs <;> omega
-      have hr : r = Leaf := by
-        cases r with
-        | nil => rfl
-        | node y l' r' => simp [numNodes] at hr0
-      subst hr
-      rw [delMin_node_leaf]
-      simp [msetTree]
-  | node x₁ l₁ r₁ =>
-      cases hdl : delLeft (Node l₁ x₁ r₁) with
-      | none =>
-          obtain ⟨y, l', hdl'⟩ := delLeft_some_of_ne_leaf
-            (show (Node l₁ x₁ r₁ : BinaryTree α) ≠ Leaf by simp)
-          rw [hdl'] at hdl; contradiction
-      | some p =>
-          obtain ⟨y, l'⟩ := p
-          have hdl' : delLeft (Node l₁ x₁ r₁) = some (y, l') := hdl
-          have hs : braun (Node r y l') := braun_siftDown_arg hbraun hdl'
-          have hsd : delMin (Node (Node l₁ x₁ r₁) a r)
-              = siftDown r y l' := by simp [delMin, hdl]
-          rw [hsd, mset_siftDown hs]
-          have hdelm : msetTree (Node l₁ x₁ r₁) = {y} + msetTree l' :=
-            delLeft_mset hdl'
-          have h1 : msetTree (Node (Node l₁ x₁ r₁) a r)
-              = {a} + msetTree (Node l₁ x₁ r₁) + msetTree r := rfl
-          rw [h1, hdelm]
-          rw [show ({a} + ({y} + msetTree l') + msetTree r)
-              = {a} + (({y} + msetTree l') + msetTree r) from by ac_rfl]
-          rw [add_tsub_cancel_left]
-          ac_rfl
+  rintro l a r rfl
+  rw [(delMin_node_spec hbraun).2.2.1, msetTree, add_assoc, add_tsub_cancel_left]
 
 /-- The element `delMin` deletes is `SplayTree.root? t`: for a non-empty
     `braun` tree there is `a` with `SplayTree.root? t = some a` and
@@ -955,37 +901,7 @@ theorem size_delMin {t : BinaryTree α} (hbraun : braun t) :
     numNodes (delMin t) = numNodes t - 1 := by
   cases t with
   | nil => rfl
-  | node c l r =>
-      cases l with
-      | nil =>
-          obtain ⟨hsize, _, _⟩ := hbraun
-          have hr0 : numNodes r = 0 := by
-            simp only [numNodes] at hsize
-            rcases hsize with hs | hs <;> omega
-          have hr : r = Leaf := by
-            cases r with
-            | nil => rfl
-            | node y l' r' => simp [numNodes] at hr0
-          subst hr
-          rfl
-      | node x₁ l₁ r₁ =>
-          cases hdl : delLeft (Node l₁ x₁ r₁) with
-          | none =>
-              obtain ⟨y, l', hdl'⟩ := delLeft_some_of_ne_leaf
-                (show (Node l₁ x₁ r₁ : BinaryTree α) ≠ Leaf by simp)
-              rw [hdl'] at hdl; contradiction
-          | some p =>
-              obtain ⟨y, l'⟩ := p
-              have hdl' : delLeft (Node l₁ x₁ r₁) = some (y, l') := hdl
-              have hs : braun (Node r y l') := braun_siftDown_arg hbraun hdl'
-              have hsd : delMin (Node (Node l₁ x₁ r₁) c r)
-                  = siftDown r y l' := by simp [delMin, hdl]
-              rw [hsd, size_siftDown hs]
-              have h1 : numNodes (Node (Node l₁ x₁ r₁) c r)
-                  = numNodes (Node l₁ x₁ r₁) + numNodes r + 1 := rfl
-              have hsz : numNodes (Node l₁ x₁ r₁) = numNodes l' + 1 := delLeft_size hdl'
-              simp only [Node] at h1 hsz ⊢
-              omega
+  | node => exact (delMin_node_spec hbraun).1
 
 
 
@@ -1169,41 +1085,14 @@ theorem T_delMin_le {t : BinaryTree α} (hbraun : braun t) :
   cases t with
   | nil => rfl
   | node c l r =>
-      cases l with
-      | nil =>
-          have hT : T_delMin (Node Leaf c r) = 0 := rfl
-          rw [hT]; exact Nat.zero_le _
-      | node x₁ l₁ r₁ =>
-          cases hdl : delLeft (Node l₁ x₁ r₁) with
-          | none =>
-              obtain ⟨y, l', hdl'⟩ := delLeft_some_of_ne_leaf
-                (show (Node l₁ x₁ r₁ : BinaryTree α) ≠ Leaf by simp)
-              rw [hdl'] at hdl; contradiction
-          | some p =>
-              obtain ⟨y, l'⟩ := p
-              have hdl' : delLeft (Node l₁ x₁ r₁) = some (y, l') := hdl
-              have hs : braun (Node r y l') := braun_siftDown_arg hbraun hdl'
-              have hT : T_delMin (Node (Node l₁ x₁ r₁) c r)
-                  = T_delLeft (Node l₁ x₁ r₁) + T_siftDown r y l' := by
-                simp [T_delMin, hdl]
-              rw [hT]
-              have h1 : T_delLeft (Node l₁ x₁ r₁)
-                  ≤ height (Node l₁ x₁ r₁) :=
-                T_delLeft_le (by simp)
-              have h2 : T_siftDown r y l' ≤ max (height r) (height l') + 1 :=
-                T_siftDown_le hs
-              have h3 : height l' ≤ height (Node l₁ x₁ r₁) :=
-                delLeft_height hdl'
-              have h4 : height (Node (Node l₁ x₁ r₁) c r)
-                  = max (height (Node l₁ x₁ r₁)) (height r) + 1 := rfl
-              have hle : height (Node l₁ x₁ r₁)
-                  ≤ max (height (Node l₁ x₁ r₁)) (height r) :=
-                le_max_left _ _
-              have hmax2 : max (height r) (height l')
-                  ≤ max (height (Node l₁ x₁ r₁)) (height r) :=
-                le_trans (max_le_max le_rfl h3) (le_of_eq (max_comm _ _))
-              simp only [Node] at h1 h2 h3 h4 hle hmax2 ⊢
-              omega
+      by_cases hl : l = Leaf
+      · subst l; exact Nat.zero_le _
+      obtain ⟨y, l', hdl⟩ := delLeft_some_of_ne_leaf hl
+      have hleft := T_delLeft_le hl
+      have hsift := T_siftDown_le (braun_siftDown_arg hbraun hdl)
+      have hheight := delLeft_height hdl
+      simp only [T_delMin_eq hl, hdl, height]
+      omega
 
 
 

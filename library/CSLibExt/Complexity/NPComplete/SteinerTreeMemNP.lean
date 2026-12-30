@@ -42,7 +42,7 @@ open MaximumLeafSpanningTree (mem_of_pairwise length_encode_list_le)
 open MaximumWeightConnectedSubgraph (polyNatAdd size_decodeNat_le)
 
 private abbrev Bits := List Bool
-private abbrev Edge := ℕ × ℕ × ℕ
+public abbrev Edge := ℕ × ℕ × ℕ
 private abbrev Entry := ℕ × Edge
 private abbrev Ranks := List (ℕ × ℕ)
 private abbrev Index := ℕ × List ℕ
@@ -50,7 +50,7 @@ private abbrev Cert := Index × Index × List Entry × Ranks
 
 /-! ### Local conditions on the selected edges and ranks -/
 
-private def joins (u v : ℕ) (e : Edge) : Prop :=
+@[expose] public def joins (u v : ℕ) (e : Edge) : Prop :=
   (e.1 = u ∧ e.2.1 = v) ∨ (e.1 = v ∧ e.2.1 = u)
 
 private def valid (n : ℕ) (e : Edge) : Prop :=
@@ -120,7 +120,7 @@ private def ranked (R : List ℕ) (T : List Edge) (D : Ranks) : Prop :=
   (∀ t ∈ R, ∃ d ∈ D, d.1 = t) ∧
     ∀ d ∈ D, d.1 = R.headD 0 ∨ ∃ p ∈ D, p.2 < d.2 ∧ ∃ e ∈ T, joins d.1 p.1 e
 
-private theorem adj_iff {i : SteinerTreeInstance} {T : List Edge} {u v : Fin i.1} :
+public theorem adj_iff {i : SteinerTreeInstance} {T : List Edge} {u v : Fin i.1} :
     (Graph i T).Adj u v ↔ u ≠ v ∧ ∃ e ∈ T, joins u v e := by
   simp only [Graph, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj, List.mem_map,
     Prod.mk.injEq, joins]

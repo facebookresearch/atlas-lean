@@ -389,8 +389,9 @@ lemma PeriodicPlaneEmbedding.translated_rectanglePairMergeErrorUnion_measureReal
 
 /-! ## C. Joined crossing events -/
 
-/-- `L` reaches the bottom side, `R` reaches the top side, and there is no merge error between `L`
-and `R` inside the rectangle. -/
+/-- Some vertex of `L` in an infinite open cluster is joined to the bottom side, and some vertex of
+`R` in an infinite open cluster to the top side, by open paths inside the rectangle, and there is no
+merge error between `L` and `R` inside the rectangle. -/
 def PeriodicPlaneEmbedding.finiteRectangleJoinedVerticalEvent
     (E : PeriodicPlaneEmbedding P) (a b c d : Real)
     (L R : Finset V) : Set (ConfigSpace (Sym2 V)) :=
@@ -462,8 +463,9 @@ lemma PeriodicPlaneEmbedding.finiteRectangleJoinedVerticalEvent_subset_verticalC
   exact (qyb.induce (E.rectVertices a b c d) hqyb).reachable.symm.trans
     (qyt.induce (E.rectVertices a b c d) hqyt).reachable
 
-/-- `L` reaches the left side, `R` reaches the right side, and there is no merge error between `L`
-and `R` inside the rectangle. -/
+/-- Some vertex of `L` in an infinite open cluster is joined to the left side, and some vertex of
+`R` in an infinite open cluster to the right side, by open paths inside the rectangle, and there is
+no merge error between `L` and `R` inside the rectangle. -/
 def PeriodicPlaneEmbedding.finiteRectangleJoinedHorizontalEvent
     (E : PeriodicPlaneEmbedding P) (a b c d : Real)
     (L R : Finset V) : Set (ConfigSpace (Sym2 V)) :=

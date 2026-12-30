@@ -2,14 +2,14 @@
 
 Let two inviscid, incompressible fluids of constant densities $\rho_->0$ and $\rho_+>0$ occupy the half-planes $D_-=\{y<0\}$ and $D_+=\{y>0\}$ in the reference state, with $x\in\mathbb R$ along their interface. Linearise about rest, with irrotational motion, no gravity and constant interfacial tension $\gamma>0$.
 
-For $k>0$ put $\omega=\omega(k)=\sqrt{\gamma k^3/(\rho_-+\rho_+)}$, $c=\omega/k$ and $\psi=kx-\omega t$ at time $t\in\mathbb R$. Take the travelling mode of amplitude $a>0$ with interface displacement $\eta$ and potentials $\phi_\pm$ given by
+For $k>0$ put $\omega=\omega(k)=\sqrt{\gamma k^3/(\rho_-+\rho_+)}$, $c=\omega/k$ and $\psi=kx-\omega t$ at time $t\in\mathbb R$. Consider the functions of amplitude $a>0$ with interface displacement $\eta$ and potentials $\phi_\pm$ given by
 
 $$
 \eta=a\cos\psi,\qquad
 \phi_-=-ac e^{ky}\sin\psi,\qquad \phi_+=ac e^{-ky}\sin\psi.
 $$
 
-The velocities $-\nabla\phi_\pm$ decay away from the interface, with $\nabla$ acting on $(x,y)$. Write $p_\pm=\rho_\pm\partial_t\phi_\pm$ for the pressure perturbations. The interface conditions at $y=0$ are $\eta_t=-\partial_y\phi_-=-\partial_y\phi_+$ and $p_--p_+=-\gamma\eta_{xx}$.
+Write $p_\pm=\rho_\pm\partial_t\phi_\pm$ for the pressure perturbations.
 
 At fixed $x$ average over $0\le t\le 2\pi/\omega$, writing this mean as $\langle\cdot\rangle$. Let $I_-=(-\infty,0)$ and $I_+=(0,\infty)$. Write $E$ for the mean wave energy per horizontal area, and $F_p,F_\gamma$ for the mean rightward power per unit transverse width from pressure and tension respectively:
 
@@ -31,16 +31,9 @@ F_p+F_\gamma&=\omega'(k)E=\tfrac32 cE.
 \end{aligned}
 $$
 
-## Depends on
-
-- [Group velocity of a narrow-band wave packet](group-velocity-of-a-wave-packet.md)
-- [Mean over one period](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/period-mean.md)
-- [Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
-
 ## Proof depends on
 
-- [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
-- [Exponential moments](../../../Analysis/special-functions/elementary-transcendental-functions/exponential-integral/integral-exp-neg-mul-pow-ioi.md) for the zeroth moment.
+- [Integral of a decaying exponential on a half-line](../../../Analysis/real-functions/integration/evaluations-of-definite-and-improper-integrals/improper-integrals/integral-of-a-decaying-exponential-on-a-half-line.md)
 
 ## Sources
 

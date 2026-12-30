@@ -94,6 +94,18 @@ theorem sorted_of_size_lt_two
       | nil => simp
       | cons next rest => simp at hlist
 
+private theorem taggedInitialMergeState
+    (lt : BoolComparator alpha) (input : ListSortInput alpha nu)
+    (hmax : input.slice.entries.size ≤ PY_LIST_MAX) :
+    let tagged := input.withOccurrenceKeys
+    tagged.slice.entries.size = input.slice.entries.size ∧
+      InitialMergeStatePackage (occurrenceComparator lt) tagged.hasKeyfunc tagged.slice
+        (initialMergeState (occurrenceComparator lt) tagged.hasKeyfunc tagged.slice).1 := by
+  have hsize : input.withOccurrenceKeys.slice.entries.size = input.slice.entries.size :=
+    tagSortSliceOccurrences_size input.slice
+  exact ⟨hsize, initialMergeState_package _ _ _ (hsize.trans_le hmax)
+    input.withOccurrenceKeys.valuesMode⟩
+
 /-- Inputs of length zero or one bypass the scan, but still return the exact
 tagged input snapshot and satisfy the full correctness post in either mode. -/
 theorem listSort_small_correct
@@ -102,50 +114,18 @@ theorem listSort_small_correct
     (hsize : input.slice.entries.size < 2)
     (hmax : input.slice.entries.size ≤ PY_LIST_MAX) :
     ∃ result, ListSortCorrectnessPost lt reverse input result := by
+  obtain ⟨htaggedSize, hinit⟩ := taggedInitialMergeState lt input hmax
   let tagged := input.withOccurrenceKeys
   let state :=
-    (initialMergeState (occurrenceComparator lt) input.hasKeyfunc
+    (initialMergeState (occurrenceComparator lt) tagged.hasKeyfunc
       tagged.slice).1
   let result : ListSortImplResult (Occurrence alpha) nu :=
     { state := mergeFreemem state
       returnCode := 0
       fuelExhausted := false }
-  have hstopped :
-      (initialMergeState (occurrenceComparator lt) tagged.hasKeyfunc
-        tagged.slice).2 = true := by
-    exact (initialMergeState_package (occurrenceComparator lt)
-      tagged.hasKeyfunc tagged.slice
-      (by simpa [tagged, ListSortInput.withOccurrenceKeys] using hmax)
-      tagged.valuesMode).minrunStopped
-  have htaggedMax : tagged.slice.entries.size ≤ PY_LIST_MAX := by
-    simpa [tagged, ListSortInput.withOccurrenceKeys] using hmax
-  have htaggedSmall : tagged.slice.entries.size < 2 := by
-    simpa [tagged, ListSortInput.withOccurrenceKeys] using hsize
-  have hpublicTaggedMax :
-      input.withOccurrenceKeys.slice.entries.size ≤ PY_LIST_MAX := by
-    simpa [tagged] using htaggedMax
-  have hpublicTaggedSmall :
-      input.withOccurrenceKeys.slice.entries.size < 2 := by
-    simpa [tagged] using htaggedSmall
-  have hpublicStopped :
-      (initialMergeState (occurrenceComparator lt)
-        input.withOccurrenceKeys.hasKeyfunc
-        input.withOccurrenceKeys.slice).2 = true := by
-    simpa [tagged] using hstopped
-  have hstoppedLiteral :
-      (initialMergeState (occurrenceComparator lt) input.hasKeyfunc
-        (tagSortSliceOccurrences input.slice)).2 = true := by
-    simpa [tagged, ListSortInput.withOccurrenceKeys] using hstopped
-  have hnoFinalReverse : ¬1 < tagged.slice.entries.size := by omega
-  have hsmallLe : input.slice.entries.size ≤ 1 := by omega
   have hdata : result.state.data = tagged.slice := by
-    change (mergeFreemem state).data = tagged.slice
-    have hframe := mergeFreemem_frame state
-      ((initialMergeState_package (occurrenceComparator lt)
-        input.hasKeyfunc tagged.slice
-        (by simpa [tagged, ListSortInput.withOccurrenceKeys] using hmax)
-        tagged.valuesMode).tempInvariant)
-    exact hframe.2.2.1.trans (by simp [state])
+    have hframe := mergeFreemem_frame state hinit.tempInvariant
+    exact hframe.2.2.1.trans hinit.data
   have hoccurrences :
       result.occurrences =
         tagOccurrences (input.slice.entries.map SortSliceEntry.key) := by
@@ -161,14 +141,10 @@ theorem listSort_small_correct
       sorted := ?_
       stable := ?_
       entrySnapshot := ?_ }
-  · have hfinish :
-        finishListSort? state reverse tagged.slice.entries.size 0 false =
-          some result := by
-      simp [finishListSort?, hnoFinalReverse, result]
-    simpa [listSort?, listSortImpl?, hpublicTaggedMax, hpublicStopped,
-      hpublicTaggedSmall, hmax, hstopped, hstoppedLiteral, hsmallLe, tagged, state,
-      ListSortInput.withOccurrenceKeys]
-      using hfinish
+  · simp only [listSort?, listSortImpl?, htaggedSize, ite_eq_left hmax,
+      hinit.minrunStopped, Bool.not_true, Bool.false_eq_true, ite_false, ite_eq_left hsize]
+    have hnoFinalReverse : ¬1 < input.slice.entries.size := by omega
+    simp [finishListSort?, hnoFinalReverse, result, state, tagged]
   · rw [hoccurrences]
     apply sorted_of_size_lt_two
     simpa [tagOccurrences] using hsize
@@ -188,10 +164,6 @@ theorem listSort_forward_correct
   by_cases hsmall : input.slice.entries.size < 2
   · exact listSort_small_correct lt false input hsmall hmax
   · have hlower : 2 ≤ input.slice.entries.size := by omega
-    let tagged := input.withOccurrenceKeys
-    let state :=
-      (initialMergeState (occurrenceComparator lt) input.hasKeyfunc
-        tagged.slice).1
     have hinitial := listSortScanCorrectnessInvariant_initial lt input hlower hmax
     rcases listSortScan_forward_correct horder hinitial (Nat.le_refl _) with
       ⟨terminal, collapsed, result, hscan, hstate, hsnapshot⟩
@@ -204,29 +176,6 @@ theorem listSort_forward_correct
       have hframe := mergeFreemem_frame collapsed.state
         hscan.collapseCorrectness.safety.tempInvariant
       rw [hframe.2.2.1]
-    have hstopped :
-        (initialMergeState (occurrenceComparator lt) input.hasKeyfunc
-          tagged.slice).2 = true := by
-      exact (initialMergeState_package (occurrenceComparator lt)
-        input.hasKeyfunc tagged.slice
-        (by simpa [tagged, ListSortInput.withOccurrenceKeys] using hmax)
-        tagged.valuesMode).minrunStopped
-    have hpublicTaggedMax :
-        input.withOccurrenceKeys.slice.entries.size ≤ PY_LIST_MAX := by
-      simpa [tagged, ListSortInput.withOccurrenceKeys] using hmax
-    have hpublicNotSmall :
-        ¬input.withOccurrenceKeys.slice.entries.size < 2 := by
-      simpa [tagged, ListSortInput.withOccurrenceKeys] using hsmall
-    have hpublicStopped :
-        (initialMergeState (occurrenceComparator lt)
-        input.withOccurrenceKeys.hasKeyfunc
-        input.withOccurrenceKeys.slice).2 = true := by
-      simpa [tagged, ListSortInput.withOccurrenceKeys] using hstopped
-    have hstoppedLiteral :
-        (initialMergeState (occurrenceComparator lt) input.hasKeyfunc
-          (tagSortSliceOccurrences input.slice)).2 = true := by
-      simpa [tagged, ListSortInput.withOccurrenceKeys] using hstopped
-    have hnotSmallLe : ¬input.slice.entries.size ≤ 1 := by omega
     refine ⟨result, ?_⟩
     refine
       { rawResultEq := ?_
@@ -235,10 +184,10 @@ theorem listSort_forward_correct
         sorted := ?_
         stable := ?_
         entrySnapshot := hsnapshot }
-    · simpa [listSort?, listSortImpl?, hpublicTaggedMax, hpublicStopped,
-        hpublicNotSmall, hmax, hstopped, hstoppedLiteral, hnotSmallLe, tagged, state,
-        ListSortInput.withOccurrenceKeys]
-        using hscan.resultEq
+    · obtain ⟨htaggedSize, hinit⟩ := taggedInitialMergeState lt input hmax
+      simp only [listSort?, listSortImpl?, htaggedSize, ite_eq_left hmax,
+        hinit.minrunStopped, Bool.not_true, Bool.false_eq_true, ite_false, ite_eq_right hsmall]
+      exact hscan.resultEq
     · simpa [hresultOccurrences] using hwhole.1
     · simpa [hresultOccurrences] using hwhole.2
 
@@ -254,78 +203,26 @@ theorem listSort_reverse_correct
   · have hlower : 2 ≤ input.slice.entries.size := by omega
     rcases reverseMode_correct lt horder input hlower hmax with
       ⟨result, hreverse⟩
-    let tagged := input.withOccurrenceKeys
-    let state :=
-      (initialMergeState (occurrenceComparator lt) input.hasKeyfunc
-        tagged.slice).1
-    have htaggedMax : tagged.slice.entries.size ≤ PY_LIST_MAX := by
-      simpa [tagged, ListSortInput.withOccurrenceKeys] using hmax
-    have hstopped :
-        (initialMergeState (occurrenceComparator lt) input.hasKeyfunc
-          tagged.slice).2 = true := by
-      exact (initialMergeState_package (occurrenceComparator lt)
-        input.hasKeyfunc tagged.slice htaggedMax tagged.valuesMode).minrunStopped
-    have hRange : SortSlice.RangeInBounds state.data 0
+    obtain ⟨htaggedSize, hinit⟩ := taggedInitialMergeState lt input hmax
+    have hRange : SortSlice.RangeInBounds input.withOccurrenceKeys.slice 0
         input.slice.entries.size := by
-      constructor
-      · omega
-      · simp [state, tagged, ListSortInput.withOccurrenceKeys]
-    rcases sortsliceReverse_correct state.data 0 input.slice.entries.size
-        hRange with
+      simp [SortSlice.RangeInBounds, htaggedSize]
+    rcases sortsliceReverse_correct input.withOccurrenceKeys.slice 0
+        input.slice.entries.size hRange with
       ⟨reversed, hreversed, hreversedFuel, hreversedEntries⟩
     have hReversedSlice :
-        reversed.slice = tagged.slice.reverseEntries := by
+        reversed.slice = input.withOccurrenceKeys.slice.reverseEntries := by
       apply congrArg SortSlice.mk
       rw [hreversedEntries]
-      apply Array.ext <;>
-        simp [state, tagged, ListSortInput.withOccurrenceKeys,
-          ReverseRangeSpec.reverseRangeEntries]
-    have hScanState :
-        { state with data := reversed.slice } =
-          actualReverseScanState lt input := by
-      rw [hReversedSlice]
-      simpa [state, tagged, ListSortInput.withOccurrenceKeys] using
-        (actualReverseScanState_eq_initial_with_reversed_data lt input).symm
-    have hpublicReverse :
-        sortsliceReverse? input.withOccurrenceKeys.slice 0
-            input.withOccurrenceKeys.slice.entries.size = some reversed := by
-      simpa [state, tagged, ListSortInput.withOccurrenceKeys] using hreversed
-    have hpublicReverseFuel : reversed.fuelExhausted = false :=
-      hreversedFuel
-    have hpublicScanState :
-        { (initialMergeState (occurrenceComparator lt)
-            input.withOccurrenceKeys.hasKeyfunc
-            input.withOccurrenceKeys.slice).1 with
-          data := reversed.slice } = actualReverseScanState lt input := by
-      simpa [state, tagged, ListSortInput.withOccurrenceKeys] using hScanState
-    have hpublicTaggedMax :
-        input.withOccurrenceKeys.slice.entries.size ≤ PY_LIST_MAX := by
-      simpa [tagged] using htaggedMax
-    have hpublicNotSmall :
-        ¬input.withOccurrenceKeys.slice.entries.size < 2 := by
-      simpa [tagged, ListSortInput.withOccurrenceKeys] using hsmall
-    have hpublicStopped :
-        (initialMergeState (occurrenceComparator lt)
-          input.withOccurrenceKeys.hasKeyfunc
-          input.withOccurrenceKeys.slice).2 = true := by
-      simpa [tagged, ListSortInput.withOccurrenceKeys] using hstopped
+      simp [ReverseRangeSpec.reverseRangeEntries, ← htaggedSize]
     refine ⟨result, ?_⟩
     exact
       { rawResultEq := by
-          change listSortImpl? (occurrenceComparator lt) true
-            input.withOccurrenceKeys.hasKeyfunc input.withOccurrenceKeys.slice =
-              some result
-          unfold listSortImpl?
-          rw [if_pos hpublicTaggedMax]
-          simp only [hpublicStopped, Bool.not_true, Bool.false_eq_true,
-            if_false]
-          rw [if_neg hpublicNotSmall]
-          simp only [if_true]
-          rw [initialMergeState_data]
-          rw [hpublicReverse]
-          simp only [hpublicReverseFuel, Bool.false_eq_true, if_false]
-          rw [hpublicScanState]
-          simpa [ListSortInput.withOccurrenceKeys] using hreverse.scanResultEq
+          simp only [listSort?, listSortImpl?, htaggedSize, ite_eq_left hmax,
+            hinit.minrunStopped, Bool.not_true, Bool.false_eq_true, ite_false,
+            ite_eq_right hsmall, ite_true, hinit.data, hreversed, hreversedFuel, hReversedSlice]
+          simpa only [actualReverseScanState_eq_initial_with_reversed_data,
+            ListSortInput.withOccurrenceKeys] using hreverse.scanResultEq
         returnCode := hreverse.returnCode
         resultFuel := hreverse.resultFuel
         sorted := by simpa [requestedComparator] using hreverse.sorted

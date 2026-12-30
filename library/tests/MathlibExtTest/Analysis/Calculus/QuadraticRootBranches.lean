@@ -31,7 +31,7 @@ example {r : ℝ × ℝ → ℝ} (hc : ContinuousOn r (Icc (1,0) (2,0)))
     rw [hy]; nlinarith [show 1 ≤ p.1 from h.1.1, sq_nonneg (p.1 - 1)]
   have hpre : IsPreconnected (Icc ((1,0) : ℝ × ℝ) (2,0)) := by
     rw [Icc_prod_eq]; exact isPreconnected_Icc.prod isPreconnected_Icc
-  rcases continuous_root_cannot_switch hpre hp hc hroot with h | h
+  rcases continuous_root_cannot_switch hpre (fun p h => (hp p h).ne') hc hroot with h | h
   · have H := h (left_mem_Icc.mpr hle)
     norm_num [hstart] at H
   · have H := h (right_mem_Icc.mpr hle); norm_num [sqrt_four] at H; exact H

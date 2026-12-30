@@ -35,7 +35,7 @@ This applies `ModuleCat.hasProjectiveDimensionLE_map` to scalar extension by `S 
 The `Small` hypothesis gives projective covers and identifies categorical projectivity
 with module projectivity in the source category. -/
 theorem hasProjectiveDimensionLE_tensorProduct_of_flat {R : Type u} {S : Type v}
-    [CommRing R] [CommRing S] [Algebra R S] [Module.Flat R S] [Small.{w} R]
+    [CommRing R] [Ring S] [Algebra R S] [Module.Flat R S] [Small.{w} R]
     (M : ModuleCat.{w} R) (n : ℕ) (h : HasProjectiveDimensionLE M n) :
     HasProjectiveDimensionLE (ModuleCat.of S (S ⊗[R] M)) n := by
   let F : ModuleCat.{w} R ⥤ ModuleCat.{max v w} S :=

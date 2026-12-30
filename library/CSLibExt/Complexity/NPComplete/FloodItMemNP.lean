@@ -704,10 +704,9 @@ private theorem polyVerify (c : ℕ) : IsPolyTime (verify c) := by
   simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
     StreamScan.unframeBits_encode, verify]
 
--- Membership itself does not need the lower bound on the palette size in the stated result.
-/-- **FLOOD-IT belongs to NP for every fixed number of colors `c ≥ 3`.** A yes-instance has a
+/-- **FLOOD-IT belongs to NP for every fixed number of colors `c : ℕ`.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
-public theorem floodIt_mem_NP (c : ℕ) (_hc : 3 ≤ c) :
+public theorem floodIt_mem_NP (c : ℕ) :
     floodItDec c ∈ Cslib.Complexity.NP := by
   classical
   refine ⟨Polynomial.C 27 * (Polynomial.X + Polynomial.C c + 1) ^ 2, verify c, polyVerify c,

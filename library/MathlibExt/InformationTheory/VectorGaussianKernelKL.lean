@@ -322,7 +322,7 @@ theorem klDiv_compProd_noiseKernel {ι κ : Type*} [Fintype ι] [DecidableEq ι]
     have hQ : ∀ (c : EuclideanSpace ℝ ι) (M : Matrix ι ι ℝ),
         Integrable (fun y => ofLp (y - c) ⬝ᵥ M *ᵥ ofLp (y - c))
           (multivariateGaussian (toEuclideanLin H x) R) := fun c M =>
-      VectorGaussianKL.integrable_quadratic_multivariateGaussian _ c R M hR.posSemidef
+      VectorGaussianKL.integrable_quadratic_multivariateGaussian _ c R M
     have hI : Integrable (fun y => Real.log (T.det / R.det) -
         ofLp (y - toEuclideanLin H x) ⬝ᵥ R⁻¹ *ᵥ ofLp (y - toEuclideanLin H x))
         (multivariateGaussian (toEuclideanLin H x) R) :=

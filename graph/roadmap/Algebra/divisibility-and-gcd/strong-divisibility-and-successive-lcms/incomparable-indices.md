@@ -8,7 +8,7 @@ No coprimality condition is imposed on factors at comparable indices. Relative p
 
 ## Depends on
 
-- [Strong divisibility in a gcd-domain](strong-divisibility.md)
+- [Strong divisibility in a gcd-domain](gcd-of-sequence-terms.md)
 - [Divisibility antichains](../../../NumberTheory/additive-number-theory/complete-sequences/complete-sequences-of-smooth-numbers/antichain.md)
 
 ## Proof depends on

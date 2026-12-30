@@ -32,11 +32,16 @@ The source's Theorem 3.19 (p. 54), on disjunctive syllogism, is stated on the pa
 ## Proof depends on
 
 - [Each formula A ∧ (¬A ∧ ∘A) is a bottom particle of bC](bottom-particle-of-bc.md)
+- [Eval](../../../../proof-theory/soundness-of-the-propositional-sequent-calculus/eval.md)
+- [Reducing bC consequence to Cmin with one premise per consistency subformula](reducing-bc-consequence-to-cmin.md)
+- [Paraconsistent iff not explosive](../paraconsistent-iff-not-explosive.md)
 - [Cmin with the explosion schema is sound and complete for classical propositional logic](cmin-with-explosion-axiomatizes-classical-logic.md)
 
 ## Expansion
 
-A good expansion gives each of the four results its own page, on a source that settles it, with the prerequisites of its proof; two of them have pages, listed above. The printed proofs use the following. Theorem 3.10: a bottom particle of bC, proof by cases (Fact 3.7, p. 49), which rests on the deduction metatheorem (Theorem 3.1, p. 48), and the classical truth tables with every formula $\circ A$ false. Theorem 3.12: in place of the printed proof, the semantic route the errata point to, in J. Marcos, *Possible-translations semantics for some weak classically-based paraconsistent logics* (research report, 2004; Chapter 2.2 of the thesis), not read for this page. Theorem 3.18: the semantics of bC in a follow-up paper the source cites, or the same failures for $\mathrm{C_{min}}$, which the source credits to an earlier paper of the authors, together with Theorem 3.12; the remark on LFI1 has no printed proof. Theorem 3.20: a short derivation in the extension from (Min1), (Min11) and modus ponens, and Theorem 3.9 for the claim that bC with the rule is classical logic.
+The four results still need separate pages with settled proofs. Missing inputs include the deduction metatheorem (Theorem 3.1, p. 48) and proof by cases (Fact 3.7, p. 49) for bC, soundness for classical truth tables with every $\circ A$ false, counterexamples to (ii)–(xii) in $\mathrm{C_{min}}$, the LFI1 rule classification and the precise scope of the classical-logic claim in Theorem 3.20.
+
+A further lead for Theorem 3.12 is the semantic route the errata point to, in J. Marcos, *Possible-translations semantics for some weak classically-based paraconsistent logics* (research report, 2004; Chapter 2.2 of the thesis), not read for this page. For Theorem 3.18 the source cites a follow-up paper on the semantics of bC and credits the $\mathrm{C_{min}}$ failures to an earlier paper of the authors.
 
 ## Sources
 

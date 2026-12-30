@@ -111,11 +111,11 @@ def bst_BoxOpenForest (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) : Prop :=
     (∀ v : (↑Vset : Type), F.degree v = 1 → (v : Site d) ∈ vertexBoundary d n)
 
 open Classical in
-lemma bst_deg_ge_three_of_boxOpenForest {ω : ConfigSpace (Sym2 (Site d))} {n : ℕ}
+lemma bst_deg_ge_three_of_boxOpenForest {ω : ConfigSpace (Sym2 (Site d))}
     {Vset : Finset (Site d)} {F : SimpleGraph (↑Vset : Type)} [DecidableRel F.Adj]
     {vx : Site d → (↑Vset : Type)} {b : Site d → Fin 3 → (↑Vset : Type)}
     (hπ : ∀ u v, F.Adj u v → (openSubgraph d ω).Adj (u : Site d) (v : Site d))
-    {x : Site d} (_hxbox : x ∈ box d n) (_htri : IsTrifurcation d ω x)
+    {x : Site d}
     (hvx : (vx x : Site d) = x)
     (hreach : ∀ i, F.Reachable (vx x) (b x i) ∧ b x i ≠ vx x)
     (hcut : ¬ Connected d (removeSite x ω) (b x 0 : Site d) (b x 1 : Site d) ∧
@@ -154,7 +154,7 @@ lemma bst_Tcount_le_boundary_of_boxOpenForest (ω : ConfigSpace (Sym2 (Site d)))
   have hdeg3 : ∀ x, x ∈ box d n → IsTrifurcation d ω x → 3 ≤ F.degree (vx x) := by
     intro x hxbox htri
     obtain ⟨hvx, hreach, hcut⟩ := htriData x hxbox htri
-    exact bst_deg_ge_three_of_boxOpenForest hπ hxbox htri hvx hreach hcut
+    exact bst_deg_ge_three_of_boxOpenForest hπ hvx hreach hcut
   have hvxinjOn : Set.InjOn vx Tf := by
     intro x hx y hy hxy
     rw [Finset.mem_coe, tfc_mem_trifFinset] at hx hy

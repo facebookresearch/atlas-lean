@@ -36,21 +36,28 @@ open CategoryTheory.Functor
 
 namespace HomotopicalAlgebra.ChosenReplacementDerivedAdjunction
 
+/-- The canonical localization functor `(weakEquivalences C).Q` at the weak equivalences of `C`.
+Only the weak equivalences of `C` are needed; a model structure on `C` is a special case. -/
+abbrev projection (C : Type uC) [Category.{vC} C] [CategoryWithWeakEquivalences C] :=
+  (weakEquivalences C).Q
+
+/-- The functor `q.Q ⋙ L ⋙ projection D` on the original category `C`. On the target `D` only the
+weak equivalences are needed; a model structure on `D` is a special case. -/
+abbrev leftRaw {C : Type uC} [Category.{vC} C] [ModelCategory C]
+    {D : Type uD} [Category.{vD} D] [CategoryWithWeakEquivalences D] {L : C ⥤ D}
+    (q : CofibrantReplacementData (C := C)) : C ⥤ (weakEquivalences D).Localization :=
+  q.Q ⋙ L ⋙ projection D
+
+/-- The functor `r.R ⋙ R ⋙ projection C` on the original category `D`. On the source `C` only the
+weak equivalences are needed; a model structure on `C` is a special case. -/
+abbrev rightRaw {C : Type uC} [Category.{vC} C] [CategoryWithWeakEquivalences C]
+    {D : Type uD} [Category.{vD} D] [ModelCategory D] {R : D ⥤ C}
+    (r : FibrantReplacementData (C := D)) : D ⥤ (weakEquivalences C).Localization :=
+  r.R ⋙ R ⋙ projection C
+
 variable {C : Type uC} [Category.{vC} C] [ModelCategory C]
   {D : Type uD} [Category.{vD} D] [ModelCategory D]
   {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R) [adj.IsQuillenAdjunction]
-
-/-- The canonical localization functor `(weakEquivalences C).Q` at the weak equivalences of `C`.
--/
-abbrev projection (C : Type uC) [Category.{vC} C] [ModelCategory C] := (weakEquivalences C).Q
-
-/-- The functor `q.Q ⋙ L ⋙ projection D` on the original category `C`. -/
-abbrev leftRaw (q : CofibrantReplacementData (C := C)) : C ⥤ (weakEquivalences D).Localization :=
-  q.Q ⋙ L ⋙ projection D
-
-/-- The functor `r.R ⋙ R ⋙ projection C` on the original category `D`. -/
-abbrev rightRaw (r : FibrantReplacementData (C := D)) : D ⥤ (weakEquivalences C).Localization :=
-  r.R ⋙ R ⋙ projection C
 
 include adj in
 /-- If `f` is weak in `C`, then `(projection D).map (L.map (q.Q.map f))` is an isomorphism. -/

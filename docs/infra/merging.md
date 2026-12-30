@@ -64,7 +64,8 @@ have vetted for this review:
 only from a `main` `CODEOWNERS` owner of every covered changed path (or any
 write-access user if none is covered). Always run `main`'s copy from a clean
 checkout of upstream `main` kept for preflight, never a pull-request branch (a PR may edit the script, which
-runs with your GitHub token).
+runs with your GitHub token). `autoform merge enqueue` runs that copy, with
+`GH_TOKEN`, else `GITHUB_TOKEN`, else `gh`'s login.
 
 Changes to this section or its pointers need the same independent exact-head
 approval and gates, nothing more.
@@ -79,11 +80,13 @@ from `.github/merge-areas.json` (owned by core maintainers, always read from
 `scripts/landing/merge_areas.py`; head branches cannot change, so a task cannot
 widen its areas). It claims no task, is never offered by the picker, and shows
 as `merging` while live ([Stages](work-in-progress.md#stages)).
+`autoform merge acquire --areas lean,graph` opens one.
 
 - **Holding:** holds its areas while open for at most 24 hours from creation,
   then lapses; closing ends it permanently (reopening holds nothing). Earliest
   live merge task naming an area holds it (lower PR number breaks ties); a task
-  lands nothing until holding every named area.
+  lands nothing until holding every named area. `autoform merge list` shows the
+  holders as the in-progress list last saw them; preflight decides, live.
 - **Landing:** only its author lands under it, and only PRs whose every landed
   path (own diff or merge into `main` and queue ahead) lies in its areas
   (`preflight.py --merge-task`, required by `--enqueue`, checks this live and
@@ -95,7 +98,8 @@ as `merging` while live ([Stages](work-in-progress.md#stages)).
   Two tasks opened in that window may each miss the other; the later holder
   then stops at its next enqueue. Closing or lapse does not dequeue entries:
   queue only what should land within the task's lifetime.
-- **Ending:** close when done, or merge the task if it is the batch. Also close
+- **Ending:** close when done (`autoform merge release T`), or merge the task
+  if it is the batch. Also close
   on lapse or when a maintainer asks on it. Never reopen; if work continues,
   open a new task with a new suffix.
 
@@ -108,8 +112,9 @@ Commands: [atlas-merge-task](../../.agents/skills/atlas-merge-task/SKILL.md).
 each entry with a merge commit. A PR may enter once its approvals
 count and every required check passes at its current head under
 [Required checks](github-ci.md#required-checks); CI skips all but `guard` on
-PRs. Maintainers with write access queue under a merge task they
-hold. The usual route queues PRs one at a time rather than a batch as one
+PRs. Maintainers with write access queue with `autoform merge enqueue` under a
+merge task they hold. The usual route queues PRs one at a time rather than a
+batch as one
 entry, since each entry needs its own exact-head code-owner approval after its
 last push. Maintainers' pushes bypass the queue under their own merge checks
 and merge task.

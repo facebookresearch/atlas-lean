@@ -13,15 +13,28 @@ If one factor is the zero isogeny, the composite is zero and the first formula h
 ## Depends on
 
 - [Isogeny of elliptic curves](isogeny-of-elliptic-curves.md)
+- [Composition of isogenies](comp.md)
+- [The pullback of functions along a nonzero isogeny](pullback.md)
+- [Degree of a field extension](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/degree-of-a-field-extension.md)
+- [The degree of an isogeny](degree.md)
 - [In positive characteristic, every nonzero isogeny is a separable isogeny after a power of Frobenius](frobenius-factorization-of-an-isogeny.md)
 
 ## Proof depends on
 
+- [The composite of nonzero isogenies is nonzero](comp-ne-zero.md)
+- [Pullback of a composite](pullback-comp.md)
+- [The function field extension of an isogeny is finite](../finite-dimensional-field-range-pullback.md)
+- [Tower law for degrees of field extensions](../../../../LinearAlgebra/bases-and-dimension/tower-law.md)
+- [Multiplicativity of the ordinary degree of isogenies](degree-comp.md)
 - [The kernel of a nonzero isogeny has order its separable degree](kernel-order-equals-separable-degree.md)
+- [Natural-valued separable degree of a field extension](../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/natural-valued-separable-degree-of-a-field-exten/counting-embeddings-with-a-natural-number-conven.md)
+- [Natural-valued inseparable degree of a field extension](../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/natural-valued-inseparable-degree.md)
+- [Tower law for natural-valued separable degrees](../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/tower-law-for-separable-degrees.md)
+- [Tower law for natural-valued inseparable degrees](../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/tower-law-for-inseparable-degrees.md)
 
 ## Expansion
 
-The composite is nonconstant because both factors are surjective on $\bar k$-points. The degree formula is the tower law for $\bar k(E_1)\supseteq\gamma^*\bar k(E_2)\supseteq\gamma^*\beta^*\bar k(E_3)$. For separable degrees, $\ker\alpha=\gamma^{-1}(\ker\beta)$ is a union of $\#\ker\beta$ cosets of $\ker\gamma$, since $\gamma$ is surjective, so $\#\ker\alpha=\#\ker\beta\,\#\ker\gamma$, and kernel orders are separable degrees. The inseparable degrees then multiply because $\deg=\deg_s\deg_i$.
+Let $\varphi\colon E\to E'$ be a nonzero isogeny over a field $k$ with algebraic closure $\bar k$, and let $\varphi^*$ denote pullback. The missing comparison identifies $\deg_s\varphi$ and $\deg_i\varphi$ from the [isogeny degree conventions](frobenius-factorization-of-an-isogeny.md) with the separable and inseparable degrees, respectively, of $\bar k(E)/\varphi^*\bar k(E')$.
 
 ## Sources
 

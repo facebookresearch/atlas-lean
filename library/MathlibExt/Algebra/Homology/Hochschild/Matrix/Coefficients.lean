@@ -143,7 +143,9 @@ theorem commute [Module A M] [Module Aᵐᵒᵖ M] [SMulCommClass A Aᵐᵒᵖ M
       intro q _
       rw [left_smul_apply, Finset.smul_sum]
 
-variable (k : Type u) [CommRing k] [Algebra k A] [Module k M]
+section Tower
+
+variable (k : Type u) [CommSemiring k] [Algebra k A] [Module k M]
 
 /-- Let k be commutative, A a k-algebra and M a left A-module
 with compatible k-action. For finite ι with decidable equality,
@@ -176,6 +178,10 @@ theorem rightTower [Module Aᵐᵒᵖ M] [IsScalarTower k Aᵐᵒᵖ M] :
       (IsScalarTower.algebraMap_smul Aᵐᵒᵖ c m)
   simp [MulOpposite.algebraMap_apply, Matrix.algebraMap_matrix_apply, apply_ite,
     hc]
+
+end Tower
+
+variable (k : Type u) [CommRing k] [Algebra k A] [Module k M]
 
 section CanonicalBar
 

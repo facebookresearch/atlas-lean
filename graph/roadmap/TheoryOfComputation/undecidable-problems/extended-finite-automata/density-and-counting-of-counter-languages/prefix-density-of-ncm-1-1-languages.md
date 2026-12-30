@@ -14,11 +14,9 @@ For deterministic machines the problem is decidable: prefix-density is decidable
 
 ## Proof depends on
 
-- [Suffix-density is undecidable for reversal-bounded counter languages](suffix-density-of-counter-languages.md)
-
-## Expansion
-
-Each class $\mathrm{NCM}(k, l)$ is effectively closed under reversal, and $\mathrm{pref}(L^R) = \Sigma^*$ if and only if $\mathrm{suff}(L) = \Sigma^*$. So the undecidability of suffix-density for $\mathrm{NCM}(1, 1)$ transfers to prefix-density.
+- [Suffix-density is undecidable for reversal-bounded counter languages](suffix-density-of-counter-languages.md), also for the decidable cases
+- [Languages of reversal-bounded counter machines are closed under reversal](reversal-closure-of-reversal-bounded-counter-languages.md)
+- [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

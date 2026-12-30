@@ -2,10 +2,10 @@
 
 The wiki's move ledger, scripts/card-moves.jsonl and the fragments of scripts/card-moves.d/ read as one logical ledger
 (docs/graph/cards.md#move-ledger), records every page and folder that moved and every card and statement retired.
-`scripts/cards.py moves` checks it and writes build/card-moves.json, its receipt, for the commit being built. This module
-reads the ledger and that receipt and replays the ledger's history over the pages render publishes (history()), so that
-every old address of a statement page or a folder leads to the published page or folder it is now. Render writes them
-into the whole-project map's search.json as "moved" (map_table, map_moved), where the map follows them for an old
+`scripts/graph/cards.py moves` checks it and writes build/card-moves.json, its receipt, for the commit being built. This
+module reads the ledger and that receipt and replays the ledger's history over the pages render publishes (history()),
+so that every old address of a statement page or a folder leads to the published page or folder it is now. Render writes
+them into the whole-project map's search.json as "moved" (map_table, map_moved), where the map follows them for an old
 #part= or #result=.
 
 Everything here but map_table, map_moved, the Pages base class and head_commit began as a copy of the old site's hook,

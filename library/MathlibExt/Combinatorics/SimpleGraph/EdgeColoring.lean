@@ -33,6 +33,13 @@ def IsProperEdgeColoring {V K : Type*} {G : _root_.SimpleGraph V}
   ∀ {v w₁ w₂ : V} (h₁ : G.Adj v w₁) (h₂ : G.Adj v w₂), w₁ ≠ w₂ →
     C ⟨Sym2.mk v w₁, G.mem_edgeSet.mpr h₁⟩ ≠ C ⟨Sym2.mk v w₂, G.mem_edgeSet.mpr h₂⟩
 
+-- Count the edges whose chosen endpoint lies in a given set of vertices.
+private lemma card_regular_preimage {E V : Type*} [Fintype E] [DecidableEq V]
+    (p : E → V) {d : ℕ} (h : ∀ v, (Finset.univ.filter fun e => p e = v).card = d)
+    (S : Finset V) : (Finset.univ.filter fun e => p e ∈ S).card = S.card * d := by
+  rw [← Finset.sum_card_fiberwise_eq_card_filter]
+  exact Finset.sum_const_nat fun v _ => h v
+
 /-- König's line coloring, regular multigraph case: a `d`-regular bipartite
 multigraph (given by endpoint projections) is `d`-edge-colorable. The proof
 extracts a perfect matching by Hall's theorem and inducts. Shared API also
@@ -68,69 +75,14 @@ theorem multigraph_regular_color.{u, v} (d : ℕ) (A B : Type u) (E : Type v)
     have hall : ∀ S : Finset A, S.card ≤
         (S.biUnion (fun a => (Finset.univ.filter (fun e : E => l e = a)).image r)).card := by
       intro S
-      have hES_eq : (Finset.univ.filter (fun e : E => l e ∈ S)).card = S.card * (d + 1) := by
-        have hmaps : Set.MapsTo l (↑(Finset.univ.filter (fun e : E => l e ∈ S)) : Set E)
-            (↑S : Set A) := by
-          intro e he
-          have heF : e ∈ Finset.univ.filter (fun e : E => l e ∈ S) := he
-          exact (Finset.mem_filter.mp heF).2
-        have hfib := Finset.card_eq_sum_card_fiberwise (f := l)
-          (s := Finset.univ.filter (fun e : E => l e ∈ S)) (t := S) hmaps
-        have hterm : ∀ a ∈ S, ({e ∈ Finset.univ.filter (fun e : E => l e ∈ S) | l e = a}).card = d +
-            1 := by
-          intro a ha
-          have hset_eq : {e ∈ Finset.univ.filter (fun e : E => l e ∈ S) | l e = a} =
-              Finset.univ.filter (fun e : E => l e = a) := by
-            ext e
-            simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-            constructor
-            · intro h; exact h.2
-            · intro h; exact ⟨h ▸ ha, h⟩
-          rw [hset_eq, hL]
-        calc (Finset.univ.filter (fun e : E => l e ∈ S)).card
-            = ∑ a ∈ S, ({e ∈ Finset.univ.filter (fun e : E => l e ∈ S) | l e = a}).card := hfib
-          _ = ∑ _ ∈ S, (d + 1) := Finset.sum_congr rfl hterm
-          _ = S.card * (d + 1) := by simp [Finset.sum_const, smul_eq_mul]
-      have hES_le : (Finset.univ.filter (fun e : E => l e ∈ S)).card ≤
-          (S.biUnion (fun a => (Finset.univ.filter (fun e : E => l e = a)).image r)).card *
-              (d + 1) := by
-        have hmaps2 : Set.MapsTo r (↑(Finset.univ.filter (fun e : E => l e ∈ S)) : Set E)
-            (↑(S.biUnion (fun a => (Finset.univ.filter (fun e : E => l e = a)).image r)) : Set
-                B) := by
-          intro e he
-          have heF : e ∈ Finset.univ.filter (fun e : E => l e ∈ S) := he
-          have hmemS : l e ∈ S := (Finset.mem_filter.mp heF).2
-          have hmem_im : r e ∈ (Finset.univ.filter (fun e' : E => l e' = l e)).image r :=
-            Finset.mem_image.mpr ⟨e, Finset.mem_filter.mpr ⟨Finset.mem_univ e, rfl⟩, rfl⟩
-          have hmem_bi : r e ∈ S.biUnion (fun a =>
-              (Finset.univ.filter (fun e' : E => l e' = a)).image r) :=
-            Finset.mem_biUnion.mpr ⟨l e, hmemS, hmem_im⟩
-          exact hmem_bi
-        have hfib2 := Finset.card_eq_sum_card_fiberwise (f := r)
-          (s := Finset.univ.filter (fun e : E => l e ∈ S))
-          (t := S.biUnion (fun a => (Finset.univ.filter (fun e : E => l e = a)).image r)) hmaps2
-        have hterm2 : ∀ b ∈ S.biUnion (fun a => (Finset.univ.filter (fun e : E => l e = a)).image
-            r),
-            ({e ∈ Finset.univ.filter (fun e : E => l e ∈ S) | r e = b}).card ≤ d + 1 := by
-          intro b _
-          have hsub : {e ∈ Finset.univ.filter (fun e : E => l e ∈ S) | r e = b} ⊆
-              Finset.univ.filter (fun e : E => r e = b) := by
-            intro e he
-            simp only [Finset.mem_filter, Finset.mem_univ, true_and] at he ⊢
-            exact he.2
-          calc ({e ∈ Finset.univ.filter (fun e : E => l e ∈ S) | r e = b}).card ≤
-                (Finset.univ.filter (fun e : E => r e = b)).card := Finset.card_le_card hsub
-            _ = d + 1 := hR b
-        calc (Finset.univ.filter (fun e : E => l e ∈ S)).card
-            = ∑ b ∈ S.biUnion (fun a => (Finset.univ.filter (fun e : E => l e = a)).image r),
-                ({e ∈ Finset.univ.filter (fun e : E => l e ∈ S) | r e = b}).card := hfib2
-          _ ≤ ∑ _ ∈ S.biUnion (fun a => (Finset.univ.filter (fun e : E => l e = a)).image r),
-              (d + 1) :=
-              Finset.sum_le_sum hterm2
-          _ = (S.biUnion (fun a => (Finset.univ.filter (fun e : E => l e = a)).image r)).card *
-              (d + 1) := by
-              simp [Finset.sum_const, smul_eq_mul]
-      exact Nat.le_of_mul_le_mul_right (hES_eq ▸ hES_le) (Nat.succ_pos d)
+      -- Every edge out of S ends in its neighborhood. Count both preimages.
+      refine Nat.le_of_mul_le_mul_right ?_ (Nat.succ_pos d)
+      rw [← card_regular_preimage l hL, ← card_regular_preimage r hR]
+      apply Finset.card_le_card
+      intro e he
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.mem_biUnion.mpr ?_⟩
+      exact ⟨l e, (Finset.mem_filter.mp he).2, Finset.mem_image.mpr
+        ⟨e, Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩, rfl⟩⟩
     -- matching
     obtain ⟨f, hf_inj, hf_ex⟩ :=
       (Finset.all_card_le_biUnion_card_iff_exists_injective
@@ -150,42 +102,10 @@ theorem multigraph_regular_color.{u, v} (d : ℕ) (A B : Type u) (E : Type v)
       exact h1.symm.trans h2
     -- card equality and bijectivity
     have hcard_eq : Fintype.card A = Fintype.card B := by
-      have hE_A : Fintype.card E = Fintype.card A * (d + 1) := by
-        have hmaps : Set.MapsTo l (↑(Finset.univ : Finset E) : Set E)
-            (↑(Finset.univ : Finset A) : Set A) := by
-          intro e _; exact Finset.mem_univ (l e)
-        have hfib := Finset.card_eq_sum_card_fiberwise (f := l) (s := Finset.univ)
-            (t := Finset.univ) hmaps
-        simp only [Finset.card_univ] at hfib
-        have hterm : ∀ a ∈ (Finset.univ : Finset A), ({e ∈ (Finset.univ : Finset E) | l e = a}).card
-            = d + 1 := by
-          intro a _
-          have hset_eq : {e ∈ (Finset.univ : Finset E) | l e = a} =
-              Finset.univ.filter (fun e : E => l e = a) := by ext e; simp
-          rw [hset_eq, hL]
-        calc Fintype.card E = ∑ a ∈ (Finset.univ : Finset A),
-            ({e ∈ (Finset.univ : Finset E) | l e = a}).card := hfib
-          _ = ∑ _ ∈ (Finset.univ : Finset A), (d + 1) := Finset.sum_congr rfl hterm
-          _ = Fintype.card A * (d + 1) := by simp [Finset.sum_const, smul_eq_mul]
-      have hE_B : Fintype.card E = Fintype.card B * (d + 1) := by
-        have hmaps : Set.MapsTo r (↑(Finset.univ : Finset E) : Set E)
-            (↑(Finset.univ : Finset B) : Set B) := by
-          intro e _; exact Finset.mem_univ (r e)
-        have hfib := Finset.card_eq_sum_card_fiberwise (f := r) (s := Finset.univ)
-            (t := Finset.univ) hmaps
-        simp only [Finset.card_univ] at hfib
-        have hterm : ∀ b ∈ (Finset.univ : Finset B), ({e ∈ (Finset.univ : Finset E) | r e = b}).card
-            = d + 1 := by
-          intro b _
-          have hset_eq : {e ∈ (Finset.univ : Finset E) | r e = b} =
-              Finset.univ.filter (fun e : E => r e = b) := by ext e; simp
-          rw [hset_eq, hR]
-        calc Fintype.card E = ∑ b ∈ (Finset.univ : Finset B),
-            ({e ∈ (Finset.univ : Finset E) | r e = b}).card := hfib
-          _ = ∑ _ ∈ (Finset.univ : Finset B), (d + 1) := Finset.sum_congr rfl hterm
-          _ = Fintype.card B * (d + 1) := by simp [Finset.sum_const, smul_eq_mul]
-      have h : Fintype.card A * (d + 1) = Fintype.card B * (d + 1) := hE_A.symm.trans hE_B
-      exact Nat.mul_right_cancel (Nat.succ_pos d) h
+      apply Nat.mul_right_cancel (Nat.succ_pos d)
+      calc
+        _ = Fintype.card E := by simpa using (card_regular_preimage l hL Finset.univ).symm
+        _ = _ := by simpa using card_regular_preimage r hR Finset.univ
     have hf_bij : Function.Bijective f :=
       (Fintype.bijective_iff_injective_and_card f).mpr ⟨hf_inj, hcard_eq⟩
     let fEquiv := Equiv.ofBijective f hf_bij
@@ -302,6 +222,15 @@ theorem multigraph_regular_color.{u, v} (d : ℕ) (A B : Type u) (E : Type v)
         have hsub := hC'R _ _ hr' hcs
         exact congrArg Subtype.val hsub
 
+-- Each original edge uses one of the d slots on this side of the graph.
+private lemma card_stubs {E V : Type*} [Fintype E] [Fintype V] [DecidableEq V]
+    (p : E → V) {d : ℕ} (h : ∀ v, (Finset.univ.filter fun e => p e = v).card ≤ d) :
+    Fintype.card (Σ v, Fin (d - (Finset.univ.filter fun e => p e = v).card)) =
+      Fintype.card V * d - Fintype.card E := by
+  simp only [Fintype.card_sigma, Fintype.card_fin]
+  rw [Finset.sum_tsub_distrib _ (f := fun _ => d) (fun v _ => h v),
+    Finset.sum_card_fiberwise_eq_card_filter]
+  simp
 
 /-- König's line coloring, bounded-degree multigraph case: a bipartite
 multigraph of maximum degree at most `d` is `d`-edge-colorable. The proof
@@ -324,119 +253,17 @@ theorem multigraph_bounded_color.{u, v} (d : ℕ) (A B : Type u) (E : Type v)
   let degL : A ⊕ B → ℕ := fun x => (Finset.univ.filter (fun e : E => lEmb e = x)).card
   let degR : B ⊕ A → ℕ := fun y => (Finset.univ.filter (fun e : E => rEmb e = y)).card
   have hdegL_le : ∀ x, degL x ≤ d := by
-    intro x
-    cases x with
-    | inl a =>
-      change (Finset.univ.filter (fun e : E => lEmb e = Sum.inl a)).card ≤ d
-      have heq : (Finset.univ.filter (fun e : E => lEmb e = Sum.inl a)) =
-          Finset.univ.filter (fun e : E => l e = a) := by
-        ext e
-        simp [lEmb]
-      rw [heq]
-      exact hL a
-    | inr b =>
-      change (Finset.univ.filter (fun e : E => lEmb e = Sum.inr b)).card ≤ d
-      have heq : (Finset.univ.filter (fun e : E => lEmb e = Sum.inr b)) = ∅ := by
-        rw [Finset.filter_eq_empty_iff]
-        intro e _ hcon
-        simp [lEmb] at hcon
-      rw [heq]
-      simp
+    rintro (a | b) <;> simp [degL, lEmb, hL]
   have hdegR_le : ∀ y, degR y ≤ d := by
-    intro y
-    cases y with
-    | inl b =>
-      change (Finset.univ.filter (fun e : E => rEmb e = Sum.inl b)).card ≤ d
-      have heq : (Finset.univ.filter (fun e : E => rEmb e = Sum.inl b)) =
-          Finset.univ.filter (fun e : E => r e = b) := by
-        ext e
-        simp [rEmb]
-      rw [heq]
-      exact hR b
-    | inr a =>
-      change (Finset.univ.filter (fun e : E => rEmb e = Sum.inr a)).card ≤ d
-      have heq : (Finset.univ.filter (fun e : E => rEmb e = Sum.inr a)) = ∅ := by
-        rw [Finset.filter_eq_empty_iff]
-        intro e _ hcon
-        simp [rEmb] at hcon
-      rw [heq]
-      simp
-  have hsumL : ∑ x : A ⊕ B, degL x = Fintype.card E := by
-    have hmaps : Set.MapsTo lEmb (↑(Finset.univ : Finset E) : Set E)
-        (↑(Finset.univ : Finset (A ⊕ B)) : Set (A ⊕ B)) := by
-      intro e _
-      exact Finset.mem_univ _
-    have hfib := Finset.card_eq_sum_card_fiberwise (f := lEmb)
-      (s := Finset.univ) (t := Finset.univ) hmaps
-    simp only [Finset.card_univ] at hfib
-    have hterm : ∀ x ∈ (Finset.univ : Finset (A ⊕ B)),
-        ({e ∈ (Finset.univ : Finset E) | lEmb e = x}).card = degL x := by
-      intro x _
-      have hset_eq : {e ∈ (Finset.univ : Finset E) | lEmb e = x} =
-          Finset.univ.filter (fun e : E => lEmb e = x) := by ext e; simp
-      exact congrArg Finset.card hset_eq
-    calc ∑ x : A ⊕ B, degL x
-        = ∑ x ∈ (Finset.univ : Finset (A ⊕ B)),
-          ({e ∈ (Finset.univ : Finset E) | lEmb e = x}).card := by
-            apply Finset.sum_congr rfl
-            intro x hx
-            exact (hterm x hx).symm
-      _ = Fintype.card E := hfib.symm
-  have hsumR : ∑ y : B ⊕ A, degR y = Fintype.card E := by
-    have hmaps : Set.MapsTo rEmb (↑(Finset.univ : Finset E) : Set E)
-        (↑(Finset.univ : Finset (B ⊕ A)) : Set (B ⊕ A)) := by
-      intro e _
-      exact Finset.mem_univ _
-    have hfib := Finset.card_eq_sum_card_fiberwise (f := rEmb)
-      (s := Finset.univ) (t := Finset.univ) hmaps
-    simp only [Finset.card_univ] at hfib
-    have hterm : ∀ y ∈ (Finset.univ : Finset (B ⊕ A)),
-        ({e ∈ (Finset.univ : Finset E) | rEmb e = y}).card = degR y := by
-      intro y _
-      have hset_eq : {e ∈ (Finset.univ : Finset E) | rEmb e = y} =
-          Finset.univ.filter (fun e : E => rEmb e = y) := by ext e; simp
-      exact congrArg Finset.card hset_eq
-    calc ∑ y : B ⊕ A, degR y
-        = ∑ y ∈ (Finset.univ : Finset (B ⊕ A)),
-          ({e ∈ (Finset.univ : Finset E) | rEmb e = y}).card := by
-            apply Finset.sum_congr rfl
-            intro y hy
-            exact (hterm y hy).symm
-      _ = Fintype.card E := hfib.symm
+    rintro (b | a) <;> simp [degR, rEmb, hR]
   let Lstub := Sigma (fun x : A ⊕ B => Fin (d - degL x))
   let Rstub := Sigma (fun y : B ⊕ A => Fin (d - degR y))
   have hcard_eq : Fintype.card Lstub = Fintype.card Rstub := by
-    have hLcard : Fintype.card Lstub = Fintype.card (A ⊕ B) * d - Fintype.card E := by
-      have h1 : Fintype.card Lstub = ∑ x ∈ (Finset.univ : Finset (A ⊕ B)), (d - degL x) := by
-        have hsig := Fintype.card_sigma (ι := A ⊕ B) (α := fun x => Fin (d - degL x))
-        simp only [Fintype.card_fin] at hsig
-        have hrr : (∑ x : A ⊕ B, (d - degL x)) =
-            ∑ x ∈ (Finset.univ : Finset (A ⊕ B)), (d - degL x) := rfl
-        rw [← hrr]
-        exact hsig
-      have h2 := Finset.sum_tsub_distrib (Finset.univ : Finset (A ⊕ B))
-        (f := fun _ => d) (g := degL) (fun x _ => hdegL_le x)
-      have hsum_d : ∑ x ∈ (Finset.univ : Finset (A ⊕ B)), d = Fintype.card (A ⊕ B) * d := by
-        simp [Finset.sum_const, smul_eq_mul, Finset.card_univ]
-      have hsum_deg : ∑ x ∈ (Finset.univ : Finset (A ⊕ B)), degL x = Fintype.card E := hsumL
-      rw [h1, h2, hsum_d, hsum_deg]
-    have hRcard : Fintype.card Rstub = Fintype.card (B ⊕ A) * d - Fintype.card E := by
-      have h1 : Fintype.card Rstub = ∑ y ∈ (Finset.univ : Finset (B ⊕ A)), (d - degR y) := by
-        have hsig := Fintype.card_sigma (ι := B ⊕ A) (α := fun y => Fin (d - degR y))
-        simp only [Fintype.card_fin] at hsig
-        have hrr : (∑ y : B ⊕ A, (d - degR y)) =
-            ∑ y ∈ (Finset.univ : Finset (B ⊕ A)), (d - degR y) := rfl
-        rw [← hrr]
-        exact hsig
-      have h2 := Finset.sum_tsub_distrib (Finset.univ : Finset (B ⊕ A))
-        (f := fun _ => d) (g := degR) (fun y _ => hdegR_le y)
-      have hsum_d : ∑ y ∈ (Finset.univ : Finset (B ⊕ A)), d = Fintype.card (B ⊕ A) * d := by
-        simp [Finset.sum_const, smul_eq_mul, Finset.card_univ]
-      have hsum_deg : ∑ y ∈ (Finset.univ : Finset (B ⊕ A)), degR y = Fintype.card E := hsumR
-      rw [h1, h2, hsum_d, hsum_deg]
-    have hAB : Fintype.card (A ⊕ B) = Fintype.card (B ⊕ A) := by
-      rw [Fintype.card_sum, Fintype.card_sum, Nat.add_comm]
-    rw [hLcard, hRcard, hAB]
+    calc
+      _ = Fintype.card (A ⊕ B) * d - Fintype.card E := card_stubs lEmb hdegL_le
+      _ = Fintype.card (B ⊕ A) * d - Fintype.card E := by
+        rw [Fintype.card_sum, Fintype.card_sum, Nat.add_comm]
+      _ = _ := (card_stubs rEmb hdegR_le).symm
   let equiv := Fintype.equivOfCardEq hcard_eq
   let E2 := E ⊕ Lstub
   let l2 : E2 → A ⊕ B := Sum.elim lEmb (fun s => s.1)
@@ -514,6 +341,17 @@ theorem multigraph_bounded_color.{u, v} (d : ℕ) (A B : Type u) (E : Type v)
     have hsub := hC2R _ _ hrr hce
     exact Sum.inl_injective hsub
 
+-- The edges assigned to v inject into the edges incident to v, for either endpoint choice.
+private lemma card_endpoint_fiber_le_maxDegree {V : Type*} (G : _root_.SimpleGraph V)
+    [Fintype V] [DecidableEq V] [DecidableRel G.Adj] (p : G.edgeSet → V)
+    (hp : ∀ e, p e ∈ e.val) (v : V) :
+    (Finset.univ.filter fun e => p e = v).card ≤ G.maxDegree := by
+  refine le_trans ?_ (G.degree_le_maxDegree v)
+  rw [← G.card_incidenceFinset_eq_degree v]
+  refine Finset.card_le_card_of_injOn Subtype.val ?_ Subtype.val_injective.injOn
+  intro e he
+  exact SimpleGraph.mem_incidenceFinset.mpr ⟨e.prop, (Finset.mem_filter.mp he).2 ▸ hp e⟩
+
 /--
 **König's line coloring theorem.** Every finite bipartite simple graph $G$ has a proper edge
 coloring with $\Delta(G)$ colors, where $\Delta(G)$ is the maximum degree of $G$.
@@ -542,73 +380,9 @@ theorem konig_line_coloring :
       · exact ⟨a, b, ha, hb, rfl⟩
       · exact ⟨b, a, hb, ha, Sym2.eq_swap⟩
   choose l r hls hrt hsym using hor
-  have hadj_lr : ∀ e : ↥G.edgeSet, G.Adj (l e) (r e) := by
-    intro e
-    have hmem : Sym2.mk (l e) (r e) ∈ G.edgeSet := hsym e ▸ e.prop
-    exact G.mem_edgeSet.mp hmem
-  have hor_inj_pair : ∀ e₁ e₂ : ↥G.edgeSet, l e₁ = l e₂ → r e₁ = r e₂ → e₁ = e₂ := by
-    intro e₁ e₂ hl hr
-    apply Subtype.ext
-    show e₁.val = e₂.val
-    rw [← hsym e₁, ← hsym e₂, hl, hr]
-  have hLb : ∀ a : V, (Finset.univ.filter (fun e : ↥G.edgeSet => l e = a)).card ≤ G.maxDegree := by
-    intro a
-    by_cases ha : a ∈ s
-    · have hle : (Finset.univ.filter (fun e : ↥G.edgeSet => l e = a)).card ≤
-          (G.neighborFinset a).card := by
-        apply Finset.card_le_card_of_injOn (fun e => r e)
-        · intro e he
-          have heF : e ∈ Finset.univ.filter (fun e : ↥G.edgeSet => l e = a) := he
-          have hla : l e = a := (Finset.mem_filter.mp heF).2
-          have hadj : G.Adj a (r e) := hla ▸ hadj_lr e
-          exact Finset.mem_coe.mpr ((SimpleGraph.mem_neighborFinset G a _).mpr hadj)
-        · intro e₁ he₁ e₂ he₂ hrr
-          have heF₁ : e₁ ∈ Finset.univ.filter (fun e : ↥G.edgeSet => l e = a) := he₁
-          have heF₂ : e₂ ∈ Finset.univ.filter (fun e : ↥G.edgeSet => l e = a) := he₂
-          have hl₁ : l e₁ = a := (Finset.mem_filter.mp heF₁).2
-          have hl₂ : l e₂ = a := (Finset.mem_filter.mp heF₂).2
-          have hl : l e₁ = l e₂ := hl₁.trans hl₂.symm
-          exact hor_inj_pair e₁ e₂ hl hrr
-      calc (Finset.univ.filter (fun e : ↥G.edgeSet => l e = a)).card
-          ≤ (G.neighborFinset a).card := hle
-        _ = G.degree a := SimpleGraph.card_neighborFinset_eq_degree G a
-        _ ≤ G.maxDegree := SimpleGraph.degree_le_maxDegree G a
-    · have hempty : Finset.univ.filter (fun e : ↥G.edgeSet => l e = a) = ∅ := by
-        rw [Finset.filter_eq_empty_iff]
-        intro e _ hcon
-        exact ha (hcon ▸ hls e)
-      rw [hempty]
-      simp
-  have hRb : ∀ b : V, (Finset.univ.filter (fun e : ↥G.edgeSet => r e = b)).card ≤ G.maxDegree := by
-    intro b
-    by_cases hb : b ∈ t
-    · have hle : (Finset.univ.filter (fun e : ↥G.edgeSet => r e = b)).card ≤
-          (G.neighborFinset b).card := by
-        apply Finset.card_le_card_of_injOn (fun e => l e)
-        · intro e he
-          have heF : e ∈ Finset.univ.filter (fun e : ↥G.edgeSet => r e = b) := he
-          have hrb : r e = b := (Finset.mem_filter.mp heF).2
-          have hadj : G.Adj (l e) b := hrb ▸ hadj_lr e
-          have hadj2 : G.Adj b (l e) := G.adj_symm hadj
-          exact Finset.mem_coe.mpr ((SimpleGraph.mem_neighborFinset G b _).mpr hadj2)
-        · intro e₁ he₁ e₂ he₂ hll
-          have heF₁ : e₁ ∈ Finset.univ.filter (fun e : ↥G.edgeSet => r e = b) := he₁
-          have heF₂ : e₂ ∈ Finset.univ.filter (fun e : ↥G.edgeSet => r e = b) := he₂
-          have hr₁ : r e₁ = b := (Finset.mem_filter.mp heF₁).2
-          have hr₂ : r e₂ = b := (Finset.mem_filter.mp heF₂).2
-          have hr : r e₁ = r e₂ := hr₁.trans hr₂.symm
-          exact hor_inj_pair e₁ e₂ hll hr
-      calc (Finset.univ.filter (fun e : ↥G.edgeSet => r e = b)).card
-          ≤ (G.neighborFinset b).card := hle
-        _ = G.degree b := SimpleGraph.card_neighborFinset_eq_degree G b
-        _ ≤ G.maxDegree := SimpleGraph.degree_le_maxDegree G b
-    · have hempty : Finset.univ.filter (fun e : ↥G.edgeSet => r e = b) = ∅ := by
-        rw [Finset.filter_eq_empty_iff]
-        intro e _ hcon
-        exact hb (hcon ▸ hrt e)
-      rw [hempty]
-      simp
-  obtain ⟨C, hCL, hCR⟩ := multigraph_bounded_color G.maxDegree V V ↥G.edgeSet l r hLb hRb
+  obtain ⟨C, hCL, hCR⟩ := multigraph_bounded_color G.maxDegree V V ↥G.edgeSet l r
+    (card_endpoint_fiber_le_maxDegree G l fun e => by rw [← hsym e]; exact Sym2.mem_mk_left ..)
+    (card_endpoint_fiber_le_maxDegree G r fun e => by rw [← hsym e]; exact Sym2.mem_mk_right ..)
   refine ⟨fun e => C ⟨e.val, e.prop⟩, ?_⟩
   intro v w₁ w₂ h₁ h₂ hne hcon
   let e1 : ↥G.edgeSet := ⟨Sym2.mk v w₁, G.mem_edgeSet.mpr h₁⟩

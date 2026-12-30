@@ -35,17 +35,23 @@ def IsStableSubmonoid (M : Submonoid (FreeMonoid α)) : Prop :=
 def basisProduct {B : Set (FreeMonoid α)} (xs : List B) : FreeMonoid α :=
   (xs.map Subtype.val).prod
 
-/-- A basis is a set of nonidentity members of the submonoid whose finite lists
-represent every member of the submonoid exactly once. -/
+/-- A basis is a set of members of the submonoid whose finite lists represent every
+member of the submonoid exactly once. Unique representation forces every basis word to be
+nonidentity (`IsSubmonoidBasis.one_not_mem`). -/
 structure IsSubmonoidBasis (M : Submonoid (FreeMonoid α)) (B : Set (FreeMonoid α)) : Prop where
   /-- Every basis word belongs to the submonoid. -/
   subset : B ⊆ (M : Set (FreeMonoid α))
-  /-- The empty word is not a basis word. -/
-  one_not_mem : 1 ∉ B
   /-- Two lists of basis words with the same product are equal. -/
   injective : Function.Injective (@basisProduct α B)
   /-- Every word in the submonoid is a product of basis words. -/
   factors : ∀ w ∈ M, ∃ xs : List B, basisProduct xs = w
+
+/-- The empty word is not a basis word: otherwise `[1]` and `[]` would be two different
+lists of basis words with the same product. -/
+theorem IsSubmonoidBasis.one_not_mem {M : Submonoid (FreeMonoid α)} {B : Set (FreeMonoid α)}
+    (hB : IsSubmonoidBasis M B) : (1 : FreeMonoid α) ∉ B := fun h =>
+  List.cons_ne_nil _ _ (hB.injective (a₁ := [⟨1, h⟩]) (a₂ := [])
+    (by simp [basisProduct]))
 
 /-- A submonoid of words is free if it has a basis for concatenation. -/
 def IsFreeSubmonoid (M : Submonoid (FreeMonoid α)) : Prop := ∃ B, IsSubmonoidBasis M B
@@ -192,7 +198,7 @@ private theorem atoms_injective {M : Submonoid (FreeMonoid α)} (hM : IsStableSu
 /-- In a stable submonoid, the nonidentity indecomposables are a basis. -/
 theorem IsStableSubmonoid.isSubmonoidBasis_atoms {M : Submonoid (FreeMonoid α)}
     (hM : IsStableSubmonoid M) : IsSubmonoidBasis M (submonoidAtoms M) :=
-  ⟨atoms_subset M, one_not_mem_atoms M, atoms_injective hM, factor_atoms M⟩
+  ⟨atoms_subset M, atoms_injective hM, factor_atoms M⟩
 
 /-- Every basis of a submonoid of words is exactly its set of nonidentity indecomposables. -/
 theorem IsSubmonoidBasis.eq_atoms {M : Submonoid (FreeMonoid α)} {B : Set (FreeMonoid α)}

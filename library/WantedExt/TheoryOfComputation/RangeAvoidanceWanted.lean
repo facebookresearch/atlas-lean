@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Cslib.Computability.Circuit.Basic
+public import CSLibExt.Computability.Circuit.AvoidInstance
 public import CSLibExt.Computability.Circuit.CircuitClass
 public import CSLibExt.Computability.Complexity.SearchProblems
 public import Mathlib.Data.List.OfFn
@@ -23,18 +24,6 @@ namespace Cslib.RangeAvoidanceWanted
 
 open Cslib.Circuits Cslib.SearchProblemsWanted
 open MetaMathlibExt MetaMathlibExt.BitstringEncoding
-
-/-- A circuit together with its input and output lengths, before checking positive stretch. -/
-structure AvoidInstance (σ : Signature.{0}) where
-  n : ℕ
-  m : ℕ
-  circuit : Circuit σ n m
-
-/-- Each output coordinate is computed by a single-output circuit in the given class. -/
-def OutputsIn {σ : Signature.{0}} (ι : Interpretation σ Bool) (𝒞 : CircuitClass σ)
-    {n m : ℕ} (C : Circuit σ n m) : Prop :=
-  ∀ j : Fin m, ∃ D : Circuit σ n 1,
-    D ∈ 𝒞 n 1 ∧ D.Computes ι (single (fun x => C.eval ι x j))
 
 /-- An answer is an `m`-bit string outside the image of the circuit. Coordinates are listed
 in increasing order by `List.ofFn`. -/

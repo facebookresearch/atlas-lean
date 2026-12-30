@@ -16,11 +16,12 @@ import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 /-!
 # Approximation by simple Cauchy kernels on the real line
 
-For each fixed pole in the family, all but at most one pole of the converging sequence
-are distinct from it. Partial fractions at just two poles therefore show that multiplication
-by the limiting kernel preserves the closed linear span. The same holds at the conjugate
-limit. We apply Stone–Weierstrass to the multipliers on the one-point compactification,
-without presupposing that the linear span is an algebra.
+After passing to a subsequence whose poles all differ from the limit, each fixed pole in the
+family is distinct from all but finitely many poles of the converging sequence. Partial
+fractions at just two poles therefore show that multiplication by the limiting kernel
+preserves the closed linear span. The same holds at the conjugate limit. We apply
+Stone–Weierstrass to the multipliers on the one-point compactification, without presupposing
+that the linear span is an algebra.
 -/
 
 noncomputable section
@@ -80,7 +81,7 @@ private theorem tendsto_cauchyKernel {z : ℕ → ℂ} {a : ℂ} (hz : ∀ n, (z
 variable {U : Set ℂ} (hU : ∀ z ∈ U, z.im ≠ 0)
 
 private theorem cauchyKernel_multiplier {z : ℕ → ℂ} {a : ℂ} (ha : a.im ≠ 0)
-    (hz : ∀ n, z n ∈ U) (hi : Function.Injective z) (ht : Tendsto z atTop (𝓝 a)) :
+    (hz : ∀ n, z n ∈ U) (hne : ∀ n, z n ≠ a) (ht : Tendsto z atTop (𝓝 a)) :
     let V := (Submodule.span ℂ
       (Set.range fun w : U => cauchyKernel w (hU w w.property))).topologicalClosure
     ∀ g : C(OnePoint ℝ, ℂ), g.toZeroAtInfty ∈ V →
@@ -98,10 +99,14 @@ private theorem cauchyKernel_multiplier {z : ℕ → ℂ} {a : ℂ} (ha : a.im �
     induction hf using Submodule.span_induction with
     | mem f hf =>
       obtain ⟨w, rfl⟩ := hf
-      -- At most one index has `z n = w`, so the two-pole identity applies eventually.
+      -- Eventually `z n ≠ w`: always if `w = a`, by convergence otherwise. So the two-pole
+      -- identity applies eventually.
       apply mem_closure_of_tendsto (hk.mul_const (k w))
-      have hcof : Tendsto z atTop cofinite := Nat.cofinite_eq_atTop ▸ hi.tendsto_cofinite
-      filter_upwards [hcof.eventually (eventually_cofinite_ne w.val)] with n hn
+      have hev : ∀ᶠ n in atTop, z n ≠ w.val := by
+        by_cases hw : a = w.val
+        · exact .of_forall fun n => hw ▸ hne n
+        · exact ht.eventually_ne hw
+      filter_upwards [hev] with n hn
       have h := S.smul_mem (z n - w.val)⁻¹ (S.sub_mem (hm ⟨z n, hz n⟩) (hm w))
       change (z n - w.val)⁻¹ • (cauchyKernel (z n) (hU _ (hz n)) -
         cauchyKernel w (hU w w.property)) ∈ S at h
@@ -128,18 +133,26 @@ private theorem continuous_toZeroAtInfty :
     (add_le_add (f.norm_coe_le_norm x) (f.norm_coe_le_norm ∞))
 
 /-- Suppose `U` consists of nonreal complex numbers, is closed under conjugation and contains
-an injective sequence `z` converging to a nonreal point `a`, not necessarily in `U`. Then the
-complex linear span of the functions `x ↦ (x - w)⁻¹` with `w ∈ U` is uniformly dense among
-continuous complex-valued functions on the real line vanishing at infinity. The approximants
-are finite sums of scalar multiples of simple kernels, without products or higher poles.
+a sequence `z` converging to a nonreal point `a`, not necessarily in `U`, with `z n ≠ a` for
+infinitely many `n` (equivalently, `a` is an accumulation point of `U`). Then the complex
+linear span of the functions `x ↦ (x - w)⁻¹` with `w ∈ U` is uniformly dense among continuous
+complex-valued functions on the real line vanishing at infinity. The approximants are finite
+sums of scalar multiples of simple kernels, without products or higher poles.
+
+The formulation with an injective sequence `z` is the special case where `z n ≠ a` for all but
+at most one `n`; repeated poles in `z` are allowed here.
 
 Source: [G. Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed.
 (§1.7, Problem 1.23, p. 61)][teschl2014mathematical] (not read; unverified) -/
 public theorem dense_span_cauchyKernel (hc : ∀ w ∈ U, conj w ∈ U) {z : ℕ → ℂ} {a : ℂ}
-    (ha : a.im ≠ 0) (hz : ∀ n, z n ∈ U) (hi : Function.Injective z)
+    (ha : a.im ≠ 0) (hz : ∀ n, z n ∈ U) (hi : ∃ᶠ n in atTop, z n ≠ a)
     (ht : Tendsto z atTop (𝓝 a)) :
     Dense (Submodule.span ℂ (Set.range fun w : U => cauchyKernel w (hU w w.property)) :
       Set C₀(ℝ, ℂ)) := by
+  -- Pass to a subsequence whose terms all differ from `a`.
+  obtain ⟨φ, hφ, hne⟩ := Filter.extraction_of_frequently_atTop hi
+  replace hz : ∀ n, z (φ n) ∈ U := fun n => hz (φ n)
+  replace ht : Tendsto (fun n => z (φ n)) atTop (𝓝 a) := ht.comp hφ.tendsto_atTop
   let S := Submodule.span ℂ (Set.range fun w : U => cauchyKernel w (hU w w.property))
   let V := S.topologicalClosure
   let K := (cauchyKernel a ha).toOnePoint
@@ -175,10 +188,11 @@ public theorem dense_span_cauchyKernel (hc : ∀ w ∈ U, conj w ∈ U) {z : ℕ
       push _ ∈ _ at hf
       rw [star_eq_iff_star_eq] at hf
       obtain rfl | rfl := hf
-      · exact cauchyKernel_multiplier hU ha hz hi ht
+      · exact cauchyKernel_multiplier hU ha hz hne ht
       · rw [hstar]
         exact cauchyKernel_multiplier hU hca (fun n => hc _ (hz n))
-          (star_injective.comp hi) ((Complex.continuous_conj.tendsto a).comp ht)
+          (fun n h => hne n ((starRingEnd ℂ).injective h))
+          ((Complex.continuous_conj.tendsto a).comp ht)
     | algebraMap r =>
       intro g hg
       rw [← Algebra.smul_def, ContinuousMap.toZeroAtInfty_smul]

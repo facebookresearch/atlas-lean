@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 from copy import deepcopy
 from dataclasses import replace
-from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -44,15 +43,9 @@ def test_index_offsets_preserve_node_order_metadata_and_every_typed_edge(tmp_pat
                          "data_url": "scopes/topic.json", "parent": parents[position], "area": "Analysis", "result": True}
                 for position, node_id in enumerate(ids)}
     original_view, original_links, original_metadata = deepcopy((view, links, metadata))
-    digests: list[str] = []
-    default = write_search_index(tmp_path / "default.json", view, context_links=links, metadata=metadata)
-    compact = write_search_index(tmp_path / "compact.json", view, context_links=links, metadata=metadata,
-                                 include_relations=True, sha256_out=digests)
-    baseline = json.loads(default.read_text(encoding="utf-8"))
+    compact = write_search_index(tmp_path / "compact.json", view, context_links=links, metadata=metadata)
     payload = json.loads(compact.read_text(encoding="utf-8"))
 
-    assert "relations" not in baseline
-    assert {key: value for key, value in payload.items() if key != "relations"} == baseline
     expected_nodes = [
         {"id": node_id, "kind": "node", "status": "fully_proved", "title": f"Result {position}",
          "lean": f"Project.result{position}",
@@ -71,13 +64,12 @@ def test_index_offsets_preserve_node_order_metadata_and_every_typed_edge(tmp_pat
     assert _decoded(payload) == [[edge.source, edge.target, edge.statement_count, edge.proof_count] for edge in view.edges]
     assert all(type(endpoint) is int for relation in payload["relations"] for endpoint in relation[:2])
     assert compact.read_bytes().endswith(b"\n")
-    assert digests == [sha256(compact.read_bytes()).hexdigest()]
     expanded = {**payload, "nodes": logical_nodes}
     expanded_bytes = (json.dumps(expanded, sort_keys=True, separators=(",", ":")) + "\n").encode()
     expected_savings = sum(len(json.dumps(parent).encode()) - len(str(offset))
                            for parent, offset in zip(parents, (1, 0, 2)))
     assert len(expanded_bytes) - len(compact.read_bytes()) == expected_savings > 0
-    again = write_search_index(tmp_path / "again.json", view, context_links=links, metadata=metadata, include_relations=True)
+    again = write_search_index(tmp_path / "again.json", view, context_links=links, metadata=metadata)
     assert again.read_bytes() == compact.read_bytes()
     assert (view, links, metadata) == (original_view, original_links, original_metadata)
 
@@ -111,8 +103,8 @@ def test_parent_offsets_preserve_canonical_identity_and_legacy_metadata(
     view = _view(ids)
     metadata = {ids[0]: details}
     original_view, original_metadata = deepcopy((view, metadata))
-    baseline_path = write_search_index(tmp_path / "baseline.json", view, context_links={}, include_relations=True)
-    path = write_search_index(tmp_path / "index.json", view, context_links={}, metadata=metadata, include_relations=True)
+    baseline_path = write_search_index(tmp_path / "baseline.json", view, context_links={})
+    path = write_search_index(tmp_path / "index.json", view, context_links={}, metadata=metadata)
     baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
     payload = json.loads(path.read_text(encoding="utf-8"))
 
@@ -136,7 +128,7 @@ def test_default_metadata_does_not_infer_a_parent_or_scope(
     view = _view(ids)
     options = {} if metadata is None else {"metadata": metadata}
     original_view, original_metadata = deepcopy((view, metadata))
-    path = write_search_index(tmp_path / "index.json", view, context_links={}, include_relations=True, **options)
+    path = write_search_index(tmp_path / "index.json", view, context_links={}, **options)
     payload = json.loads(path.read_text(encoding="utf-8"))
 
     assert payload["nodes"] == [
@@ -165,8 +157,7 @@ def test_parent_offsets_keep_full_summary_math_label_and_authored_fields(tmp_pat
                          "result": position != 1, "navigation": "transparent" if position == 1 else "normal"}
                 for position, node_id in enumerate(ids)}
     original_view, original_links, original_metadata = deepcopy((view, links, metadata))
-    path = write_search_index(tmp_path / "index.json", view, context_links=links, metadata=metadata,
-                              include_relations=True)
+    path = write_search_index(tmp_path / "index.json", view, context_links=links, metadata=metadata)
     payload = json.loads(path.read_text(encoding="utf-8"))
     expected_nodes = []
     for position, node in enumerate(view.nodes):
@@ -198,7 +189,7 @@ def test_long_article_identifiers_are_not_repeated_in_dependency_rows(tmp_path: 
     prefix = "/".join(f"authored-section-{position}" for position in range(30))
     ids = (f"{prefix}/first", f"{prefix}/second", f"{prefix}/unused")
     view = _view(ids)
-    path = write_search_index(tmp_path / "index.json", view, context_links={}, include_relations=True)
+    path = write_search_index(tmp_path / "index.json", view, context_links={})
     payload = json.loads(path.read_text(encoding="utf-8"))
     strings = {**payload, "relations": _decoded(payload)}
     previous = (json.dumps(strings, sort_keys=True, separators=(",", ":")) + "\n").encode()
@@ -211,7 +202,7 @@ def test_long_article_identifiers_are_not_repeated_in_dependency_rows(tmp_path: 
 def test_an_unknown_dependency_endpoint_is_not_encoded_as_an_unchecked_offset(tmp_path: Path) -> None:
     view = GraphView(kind="full", title="Invalid", nodes=_view(("a", "b", "c")).nodes, edges=(ViewEdge("absent", "a", 1, 0),))
     with pytest.raises(KeyError, match="absent"):
-        write_search_index(tmp_path / "index.json", view, context_links={}, include_relations=True)
+        write_search_index(tmp_path / "index.json", view, context_links={})
     assert not (tmp_path / "index.json").exists()
 
 
@@ -241,13 +232,10 @@ def test_a_row_keeps_its_context_url_only_without_a_route_the_reader_opens(tmp_p
 
 def test_the_index_is_written_as_ascii_and_reads_back_unchanged(tmp_path: Path) -> None:
     ids = ("z/topic/résultat", "a/topic/lemma", "unused/topic")
-    digests: list[str] = []
-    path = write_search_index(tmp_path / "index.json", _view(ids), context_links={}, include_relations=True,
-                              sha256_out=digests)
+    path = write_search_index(tmp_path / "index.json", _view(ids), context_links={})
     raw = path.read_bytes()
     payload = json.loads(raw.decode("ascii"))
 
     assert payload["nodes"][0]["id"] == "z/topic/résultat"
     assert payload["nodes"][0]["summary"] == "The complete searchable statement uses $V$ over ℝ."
     assert raw == (json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
-    assert digests == [sha256(raw).hexdigest()]

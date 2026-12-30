@@ -15,11 +15,10 @@ import CSLibExt.Computability.Complexity.ConstructiveSeparation
 import CSLibExt.Computability.Complexity.Karp.ColorComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
-import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PairEncodingConverter
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import MathlibExt.Computability.TuringMachine.Iteration
 import Mathlib.Data.Fin.Basic
 import Mathlib.Data.List.FinRange
 import Mathlib.Algebra.BigOperators.Fin
@@ -1036,83 +1035,8 @@ private theorem polyEmitRange {g : Bits → ℕ → Bits}
     (hg : ∀ {ctx fuel : Bits → Bits}, IsPolyTime ctx → IsPolyTime fuel →
       IsPolyTime fun x => g (ctx x) (fuel x).length)
     {x n : Bits → Bits} (hx : IsPolyTime x) (hn : IsPolyTime n) :
-    IsPolyTime fun s => (List.range (n s).length).flatMap (g (x s)) := by
-  obtain ⟨q, hq⟩ := (hg polyFirstFrame polyAfterFrame).length_bound
-  let Q := (Polynomial.X + 1) * q
-  let reserve (x t : Bits) := List.replicate (Q.eval (delimit x ++ t).length) false
-  let state (x t y : Bits) := delimit x ++ (delimit t ++ (delimit (reserve x t) ++ y))
-  let ctx := firstFrame
-  let todo := firstFrame ∘ afterFrame
-  let acc := afterFrame ∘ afterFrame ∘ afterFrame
-  let candidate (s : Bits) :=
-    state (ctx s) (todo s).tail (g (ctx s) (todo s).tail.length ++ acc s)
-  let step (s : Bits) :=
-    if (todo s).isEmpty then s
-    else if decide ((candidate s).length ≤ s.length) then candidate s else s
-  have hres {u v : Bits → Bits} (hu : IsPolyTime u) (hv : IsPolyTime v) :
-      IsPolyTime fun s => reserve (u s) (v s) :=
-    (polyPack hu hv).comp (polySize Q)
-  have hstate {u v w : Bits → Bits} (hu : IsPolyTime u) (hv : IsPolyTime v)
-      (hw : IsPolyTime w) : IsPolyTime fun s => state (u s) (v s) (w s) :=
-    polyPack hu (polyPack hv (polyPack (hres hu hv) hw))
-  have hctx : IsPolyTime ctx := polyFirstFrame
-  have htodo : IsPolyTime todo := polyAfterFrame.comp polyFirstFrame
-  have hacc : IsPolyTime acc := polyAfterFrame.comp (polyAfterFrame.comp polyAfterFrame)
-  have ht : IsPolyTime fun s => (todo s).tail := htodo.comp polyTail
-  have hc : IsPolyTime candidate := hstate hctx ht (polyAppend (hg hctx ht) hacc)
-  have hid : IsPolyTime (id : Bits → Bits) := polyDecode polyEncode
-  have hstep : IsPolyTime step := polyIte (htodo.comp polyIsEmpty) hid
-    (polyIte ((polyPair hid hc).comp polyLengthLe) hc hid)
-  have hiter := hstep.iterate 0 (fun s => by
-    simp only [length_bitEncode_bits, Nat.add_zero, step, decide_eq_true_eq]
-    split_ifs <;> omega)
-  have grow (x t : Bits) (b : Bool) :
-      (g x t.length).length + (reserve x t).length ≤ (reserve x (b :: t)).length := by
-    have hlen := hq (delimit x ++ t)
-    rw [firstFrame_delimit, afterFrame_delimit] at hlen
-    have he : (delimit x ++ b :: t).length = (delimit x ++ t).length + 1 := by
-      simp [Nat.add_assoc]
-    have hmon := TM2Composition.eval_mono q (Nat.le_succ (delimit x ++ t).length)
-    simp only [reserve, List.length_replicate, Q, Polynomial.eval_mul, Polynomial.eval_add,
-      Polynomial.eval_X, Polynomial.eval_one, he]
-    rw [Nat.add_mul (_ + 1) 1, Nat.one_mul]
-    exact (Nat.add_le_add hlen (Nat.mul_le_mul_left _ hmon)).trans
-      ((Nat.add_comm _ _).le.trans (Nat.add_le_add_left hmon _))
-  have run (x t y : Bits) (k : ℕ) (hk : t.length ≤ k) :
-      acc (step^[k] (state x t y)) = (List.range t.length).flatMap (g x) ++ y := by
-    induction t generalizing k y with
-    | nil =>
-      have hi : step^[k] (state x [] y) = state x [] y := by
-        induction k with
-        | zero => rfl
-        | succ k ih =>
-          rw [Function.iterate_succ_apply', ih (Nat.zero_le k)]
-          simp [step, state, todo]
-      simp [hi, acc, state]
-    | cons b t ih =>
-      cases k with
-      | zero => simp at hk
-      | succ k =>
-        have hEq : candidate (state x (b :: t) y) = state x t (g x t.length ++ y) := by
-          simp [candidate, state, ctx, todo, acc]
-        have hle : (candidate (state x (b :: t) y)).length ≤ (state x (b :: t) y).length := by
-          rw [hEq]
-          have hgrow := grow x t b
-          simp only [state, List.length_append, length_delimit, List.length_cons]
-          omega
-        have hstepEq : step (state x (b :: t) y) = state x t (g x t.length ++ y) := by
-          simp only [step, todo, Function.comp_apply, state, afterFrame_delimit,
-            firstFrame_delimit, List.isEmpty_cons, Bool.false_eq_true, ite_false, decide_eq_true_eq]
-          rw [ite_eq_left (by simpa only [state] using hle)]
-          exact hEq
-        rw [Function.iterate_succ_apply, hstepEq, ih _ _ (by simpa using hk)]
-        simp [List.range_succ, List.append_assoc]
-  have hcomp := ((hstate hx hn (polyConst [])).comp hiter).comp hacc
-  convert hcomp using 2 with s
-  have hle : (n s).length ≤ (bitEncode (state (x s) (n s) [])).length + 1 := by
-    simp only [state, length_bitEncode_bits, List.length_append, length_delimit]
-    omega
-  simpa [Function.comp_def] using (run (x s) (n s) [] _ hle).symm
+    IsPolyTime fun s => (List.range (n s).length).flatMap (g (x s)) :=
+  polyRange (f := g) (hg polyFirstFrame polyAfterFrame) hx hn
 
 open Cslib.Complexity.Refuters (unary)
 
@@ -1182,22 +1106,9 @@ private theorem polyECount : IsPolyTime eCount :=
 private theorem polyAlphabet : IsPolyTime alphabet :=
   polyAppend polyFirstFrame (polyAppend polyECount polyFirstFrame)
 
-open Cslib.Complexity.PolynomialEncoding.UnaryNat (component run_raw) in
 private theorem polyNumeral (p : Polynomial ℕ) :
     IsPolyTime fun x : Bits => bitEncode (p.eval x.length) := by
-  have h :
-      IsPolyTime fun x : Bits => Computability.encodeNat x.length := by
-    apply Cslib.Complexity.Host.isPolyTime_reduction
-      (c := component false) (cX := EmitSS.K.A) (cO := EmitSS.K.O)
-      (gX := fun _ => EmitSS.U) (start := .emit .hv) (done := .done)
-      (Equiv.refl Bool) _ (Polynomial.C 710 * Polynomial.X + Polynomial.C 306) rfl
-    intro x
-    obtain ⟨v, s, hrun, hout, _⟩ := run_raw x.length [] false
-      (Function.update (fun _ => []) .A (x.map fun _ => EmitSS.U))
-      (by simp [TM2Program.cnt]) (by simp) (by simp) (by simp) (by simp)
-    exact ⟨v, s, by simpa only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
-      Polynomial.eval_X] using hrun, by simpa using hout⟩
-  simpa [BinaryNatEncoding.bitEncode_nat, Function.comp_def] using (polySize p).comp h
+  simpa [BinaryNatEncoding.bitEncode_nat, Function.comp_def] using (polySize p).comp polyLength
 
 private theorem polyEqualLength {u v : Bits → Bits} (hu : IsPolyTime u) (hv : IsPolyTime v) :
     IsPolyTime fun s => decide ((u s).length = (v s).length) := by
@@ -1591,15 +1502,12 @@ private theorem color_graph_range (x : Bits) :
       fun e he => (colGood_colSt φ).em_lt e (List.mem_reverse.mp he)⟩
   · exact ⟨_, _, by decide, rfl, by decide⟩
 
-/-- **SAT reduces to JOB-SHOP SCHEDULING with `m = 3` processors when every task has length `1`
-(`J3|p_ij=1|C_max`).** The reduction is polynomial-time and preserves the decision on every bit
-string.
-
-For the underlying NP-hardness result: Lenstra and Rinnooy Kan (1979); Garey and Johnson (1979),
-[SS18], comment; Brucker and Knust's classification. -/
-public theorem satDec_polyManyOneRed_threeProcessorUnitJobShop :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec threeProcessorUnitJobShopDec := by
+/-- SAT has a polynomial-time reduction to three-processor unit-time job-shop scheduling
+whose output on every bit string is the canonical encoding of a well-formed instance. -/
+public theorem exists_satDec_reduction_wellFormed :
+    ∃ f : List Bool → List Bool, IsPolyTime f ∧ ∀ x,
+      (∃ i, f x = bitEncode i ∧ RestrictedWellFormed i) ∧
+      Cslib.CookLevin.satDec x = threeProcessorUnitJobShopDec (f x) := by
   let reduce := emitSchedule ∘ graphFrames ∘ reduceCol
   have hframes : IsPolyTime graphFrames := polyScan _ _ _
   refine ⟨reduce, (isPolyTime_reduceCol.comp hframes).comp polyEmitSchedule, fun x => ?_⟩
@@ -1607,13 +1515,13 @@ public theorem satDec_polyManyOneRed_threeProcessorUnitJobShop :
   let hr (e) (he : e ∈ es) : e.1 < n ∧ e.2 < n := ⟨(hb e he).1, (hb e he).2.1⟩
   have hbounds : ∀ e ∈ es, e.1 < n ∧ e.2 < n := hr
   let E := typedEdges es hr
+  have hout : reduce x = bitEncode (graphSchedule E) := by
+    change emitSchedule (graphFrames (reduceCol x)) = _
+    rw [hx, emitSchedule_encode es hr]
+  refine ⟨⟨_, hout, schedule_wellFormed E hn⟩, ?_⟩
   have hloop (e : Fin es.length) : (E e).1 ≠ (E e).2 :=
     fun h => (hb _ (es.get_mem e)).2.2 (congrArg Fin.val h)
-  rw [satDec_eq_col3Dec_reduceCol]
-  change col3Dec (reduceCol x) =
-    threeProcessorUnitJobShopDec (emitSchedule (graphFrames (reduceCol x)))
-  rw [hx, emitSchedule_encode es hr]
-  change col3Dec (encodeE n es) = threeProcessorUnitJobShopDec (bitEncode (graphSchedule E))
+  rw [satDec_eq_col3Dec_reduceCol, hout, hx]
   apply Bool.eq_iff_iff.mpr
   rw [col3Dec_encodeE_eq_true, colorable_iff_exists_colProper hb]
   simp only [threeProcessorUnitJobShopDec, bitDecode_bitEncode, decide_eq_true_eq,
@@ -1626,5 +1534,17 @@ public theorem satDec_polyManyOneRed_threeProcessorUnitJobShop :
     obtain ⟨i, rfl⟩ := List.mem_iff_get.mp he
     simp only [dite_eq_left (hr _ (es.get_mem i)).1, dite_eq_left (hr _ (es.get_mem i)).2]
     exact hc i
+
+/-- **SAT reduces to JOB-SHOP SCHEDULING with `m = 3` processors when every task has length `1`
+(`J3|p_ij=1|C_max`).** The reduction is polynomial-time and preserves the decision on every bit
+string.
+
+For the underlying NP-hardness result: Lenstra and Rinnooy Kan (1979); Garey and Johnson (1979),
+[SS18], comment; Brucker and Knust's classification. -/
+public theorem satDec_polyManyOneRed_threeProcessorUnitJobShop :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeProcessorUnitJobShopDec := by
+  obtain ⟨f, hf, h⟩ := exists_satDec_reduction_wellFormed
+  exact ⟨f, hf, fun x => (h x).2⟩
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeProcessorUnitJobShop

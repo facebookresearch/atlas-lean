@@ -91,7 +91,7 @@ $$\int_{\mathbb{R}/T\mathbb{Z}} e_n(t)\, f(x - t)\, dt = \hat f(n)\, e_n(x).$$
 Thus the $n$-th term of the partial Fourier sum of $f$ at $x$ is the convolution of $f$ with
 the Fourier character $e_n$. -/
 theorem fourier_integral_convolution (f : AddCircle T → ℂ)
-    (_hf : Integrable f haarAddCircle) (n : ℤ) (x : AddCircle T) :
+    (n : ℤ) (x : AddCircle T) :
     ∫ t : AddCircle T, (fourier n t : ℂ) • f (x - t) ∂haarAddCircle =
     fourierCoeff f n • (fourier n x : ℂ) := by
   have h1 : ∫ t : AddCircle T, (fourier n t : ℂ) • f (x - t) ∂haarAddCircle =
@@ -157,7 +157,7 @@ theorem cesaroMean_eq_fejer_convolution (f : AddCircle T → ℂ)
   rw [integral_finsetSum _ (fun n _ => (hf.comp_sub_left x).fourier_smul n)]
   unfold partialFourierSum
   congr 1; ext n
-  exact (fourier_integral_convolution f hf n x).symm
+  exact (fourier_integral_convolution f n x).symm
 
 /-- **The Fejér kernel has $L^1$ norm one.** Let $T > 0$. For every $N \in \mathbb{N}$, the
 $N$-th Fejér kernel $K_N$ on $\mathbb{R}/T\mathbb{Z}$ satisfies

@@ -5,7 +5,6 @@ Virasoro primary-gap bounds at zero angular potential. The setting is positive s
 ## Definitions
 
 - [Spinless Reduced Partition](spinless-reduced-partition.md)
-- [Admissible Spinless Spectrum](admissible-spinless-spectrum.md)
 - [Admissible spectrum for spinless modular crossing](admissible-spectrum.md)
 - [Planar radial Fourier transform in the shifted-dimension variable](radial-j0-transform.md)
 - [Cardy Kernel](cardy-kernel.md)
@@ -14,10 +13,10 @@ Virasoro primary-gap bounds at zero angular potential. The setting is positive s
 - [Cardy Mass](cardy-mass.md)
 - [Cardy Vacuum Action](cardy-vacuum-action.md)
 - [The Cardy weight and its transforms](cardy-weight-laplace-transforms.md)
-- [The Cardy weight and the vacuum action](cardy-weight.md)
 - [Odd radial functionals, vacuum feasibility, and last sign threshold](functional-class.md)
 - [Best gap certificate in the Virasoro functional class](best-gap-certificate.md)
 - [The slit-strip extremal potential and zero law](strip-potential-and-zero-law.md)
+- [The detuned product: convergence, bound on the strip, and the odd combination](detuned-product-of-the-attaining-functional.md)
 - [The explicit detuned attaining functional](explicit-attaining-functional.md)
 
 ## Results

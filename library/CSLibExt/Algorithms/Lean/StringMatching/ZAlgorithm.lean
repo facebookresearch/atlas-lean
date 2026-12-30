@@ -1003,12 +1003,6 @@ public theorem computeZ_replicate_push_time {α : Type u} [BEq α] [LawfulBEq α
   rw [ht, htail]
   omega
 
-private theorem computeZComparisons_le {α : Type u} [BEq α] {n : Nat}
-    (input : Vector α n) : computeZComparisons input ≤ 2 * (n - 1) := by
-  have he := computeZ_time_eq input
-  have hl := computeZ_time_le input
-  omega
-
 private theorem computeZComparisons_replicate {α : Type u} [BEq α] [LawfulBEq α]
     (a : α) (n : Nat) : computeZComparisons (Vector.replicate n a) = n - 1 := by
   have he := computeZ_time_eq (Vector.replicate n a)

@@ -15,9 +15,8 @@ public import MathlibExt.Computability.Complexity
 /-!
 # COVERING INTEGER PROGRAMMING: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.CoveringIntegerProgrammingWanted` use, moved here from that module
-so that their proofs can import them from `CSLibExt`.
+Definitions for COVERING INTEGER PROGRAMMING. The proofs that the problem is in NP and that SAT
+reduces to it import this module.
 
 INSTANCE: a rational `m × n` matrix `A ∈ [0, 1]^{m·n}`, a rational `m`-vector
 `b ∈ [1, ∞)^m`, a rational `n`-vector `c ∈ [0, 1]^n`, and a positive integer `K`.

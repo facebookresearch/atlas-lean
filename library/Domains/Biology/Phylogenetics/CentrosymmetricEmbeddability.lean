@@ -458,9 +458,6 @@ private noncomputable def Sunit : (Matrix (Fin 4) (Fin 4) ℝ)ˣ where
 
 private theorem coe_Sunit : (Sunit : Matrix (Fin 4) (Fin 4) ℝ) = S := rfl
 
-private theorem coe_Sunit_inv : ((Sunit⁻¹ : (Matrix (Fin 4) (Fin 4) ℝ)ˣ) :
-    Matrix (Fin 4) (Fin 4) ℝ) = S⁻¹ := rfl
-
 private theorem S_mul_S_inv : S * S⁻¹ = 1 := Sunit.val_inv
 
 private theorem S_inv_mul_S : S⁻¹ * S = 1 := Sunit.inv_val

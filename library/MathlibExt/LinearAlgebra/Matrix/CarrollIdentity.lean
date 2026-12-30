@@ -11,7 +11,6 @@ module
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Algebra.AffineMonoid.Basic
 import Mathlib.LinearAlgebra.Matrix.Adjugate
-import Mathlib.Tactic.LinearCombination
 
 namespace MetaMathlibExt.CarrollIdentity
 
@@ -217,198 +216,67 @@ private lemma carroll_reindex_full (M : Matrix (Fin (m + 2)) (Fin (m + 2)) S) (h
   ext x y
   cases x <;> cases y <;> rfl
 
-private lemma carroll_single_uncancelled (M : Matrix (Fin (m + 2)) (Fin (m + 2)) S)
+/-- Over a domain, let `D` be a nonempty principal block with nonzero determinant.
+For a border of size `k ≥ 1`, the bordered determinant times `D.det ^ (k - 1)` is the
+corresponding minor of the fraction-free Schur complement. -/
+private lemma carroll_schur_minor {ι T K : Type*} [decT : DecidableEq T] [finT : Fintype T]
+    [decK : DecidableEq K] [finK : Fintype K] [domain : IsDomain S]
+    (M : Matrix ι ι S) (r : T → ι) (f g : K → ι)
+    (ht : 1 ≤ Fintype.card T) (hk : 1 ≤ Fintype.card K) (hΔ : (M.submatrix r r).det ≠ 0) :
+    let D := M.submatrix r r
+    let A := D.det • M - M.submatrix id r * D.adjugate * M.submatrix r id
+    (fromBlocks D (M.submatrix r g) (M.submatrix f r) (M.submatrix f g)).det *
+      D.det ^ (Fintype.card K - 1) = (A.submatrix f g).det := by
+  intro D A
+  have hrestrict : D.det • M.submatrix f g - M.submatrix f r * D.adjugate * M.submatrix r g =
+      A.submatrix f g := by
+    ext a b
+    simp only [A, Matrix.sub_apply, Matrix.smul_apply, Matrix.mul_apply, Matrix.submatrix_apply,
+      id_eq]
+  have h := carroll_schur D (M.submatrix r g) (M.submatrix f r) (M.submatrix f g)
+  have hexp : Fintype.card T - 1 + Fintype.card K = Fintype.card K - 1 + Fintype.card T := by
+    omega
+  rw [hrestrict, ← pow_add, hexp, pow_add, ← mul_assoc, mul_comm (D.det ^ Fintype.card T)] at h
+  exact mul_right_cancel₀ (pow_ne_zero _ hΔ) h
+
+/-- Over a domain with nonempty common block of nonzero determinant, deleting row `p` and
+column `q` leaves a determinant equal to the `(u, v)` Schur entry times the sign of the
+permutation comparing the two splittings. -/
+private lemma carroll_single [domain : IsDomain S] (M : Matrix (Fin (m + 2)) (Fin (m + 2)) S)
+    (ht : 1 ≤ Fintype.card {k : Fin (m + 2) // k ≠ i ∧ k ≠ j})
+    (hΔ : (M.submatrix
+      (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
+      (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det ≠ 0)
     (p q u v : Fin (m + 2))
     (hp : p = i ∨ p = j) (hq : q = i ∨ q = j)
-    (hu : u = i ∨ u = j) (hv : v = i ∨ v = j)
-    (hpu : u ≠ p) (hqv : v ≠ q)
-    (er ec : Fin (m + 1) ≃ {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} ⊕ Fin 1)
-    (hrInr : ∀ a, Fin.succAbove p a = u → er a = Sum.inr 0)
-    (hrInl : ∀ a (h : Fin.succAbove p a ≠ u),
-      er a = Sum.inl ⟨Fin.succAbove p a, by
-        rcases hp with rfl | rfl <;> rcases hu with rfl | rfl
-        · exact absurd rfl hpu
-        · exact ⟨Fin.succAbove_ne _ _, h⟩
-        · exact ⟨h, Fin.succAbove_ne _ _⟩
-        · exact absurd rfl hpu⟩)
-    (hcInr : ∀ b, Fin.succAbove q b = v → ec b = Sum.inr 0)
-    (hcInl : ∀ b (h : Fin.succAbove q b ≠ v),
-      ec b = Sum.inl ⟨Fin.succAbove q b, by
-        rcases hq with rfl | rfl <;> rcases hv with rfl | rfl
-        · exact absurd rfl hqv
-        · exact ⟨Fin.succAbove_ne _ _, h⟩
-        · exact ⟨h, Fin.succAbove_ne _ _⟩
-        · exact absurd rfl hqv⟩) :
-    (M.submatrix (Fin.succAbove p) (Fin.succAbove q)).det *
-        ((M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det ^
-            (Fintype.card {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} - 1) *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det ^
-            Fintype.card (Fin 1)) =
-      (M.submatrix
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det ^
-        Fintype.card {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} *
-        (((Equiv.Perm.sign (ec.trans er.symm) : ℤ) : S) *
-          ((M.submatrix
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det *
-              M u v -
-            (∑ x, (∑ y, (M.submatrix (fun _ : Fin 1 => u)
-                (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))) 0 y *
-              (M.submatrix
-                (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-                (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate y x) *
-              (M.submatrix
-                (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-                (fun _ : Fin 1 => v)) x 0))) := by
-  have hFB : (fromBlocks
-      (M.submatrix
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2)))
-      (M.submatrix
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2)) (fun _ : Fin 1 => v))
-      (M.submatrix (fun _ : Fin 1 => u)
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2)))
-      (M.submatrix (fun _ : Fin 1 => u) (fun _ : Fin 1 => v))).submatrix er ec =
+    (hu : u = i ∨ u = j) (hv : v = i ∨ v = j) (hpu : u ≠ p) (hqv : v ≠ q) :
+    let r := (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
+    let D := M.submatrix r r
+    let A := D.det • M - M.submatrix id r * D.adjugate * M.submatrix r id
+    let er := carrollSplitEquiv i j p u hp hu hpu
+    let ec := carrollSplitEquiv i j q v hq hv hqv
+    (M.submatrix (Fin.succAbove p) (Fin.succAbove q)).det =
+      ((Equiv.Perm.sign (ec.trans er.symm) : ℤ) : S) * A u v := by
+  intro r D A er ec
+  let f := fun _ : Fin 1 => u
+  let g := fun _ : Fin 1 => v
+  have hFB : (fromBlocks D (M.submatrix r g) (M.submatrix f r) (M.submatrix f g)).submatrix er ec =
       M.submatrix (Fin.succAbove p) (Fin.succAbove q) := by
+    have hrInr := carrollSplitEquiv_inr i j p u hp hu hpu
+    have hrInl := carrollSplitEquiv_inl i j p u hp hu hpu
+    have hcInr := carrollSplitEquiv_inr i j q v hq hv hqv
+    have hcInl := carrollSplitEquiv_inl i j q v hq hv hqv
     ext a b
-    simp only [Matrix.submatrix_apply]
+    simp only [er, ec, Matrix.submatrix_apply]
     by_cases ha : Fin.succAbove p a = u <;> by_cases hb : Fin.succAbove q b = v
-    · rw [hrInr a ha, hcInr b hb, Matrix.fromBlocks_apply₂₂, Matrix.submatrix_apply,
-        ha, hb]
-    · rw [hrInr a ha, hcInl b hb, Matrix.fromBlocks_apply₂₁, Matrix.submatrix_apply, ha]
-    · rw [hrInl a ha, hcInr b hb, Matrix.fromBlocks_apply₁₂, Matrix.submatrix_apply, hb]
-    · rw [hrInl a ha, hcInl b hb, Matrix.fromBlocks_apply₁₁, Matrix.submatrix_apply]
-  have hdet : (M.submatrix (Fin.succAbove p) (Fin.succAbove q)).det =
-      ((Equiv.Perm.sign (ec.trans er.symm) : ℤ) : S) *
-        (fromBlocks
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2)))
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2)) (fun _ : Fin 1 => v))
-          (M.submatrix (fun _ : Fin 1 => u)
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2)))
-          (M.submatrix (fun _ : Fin 1 => u) (fun _ : Fin 1 => v))).det := by
-    rw [← hFB]
-    exact carroll_det_pair _ er ec
-  have hschur := carroll_schur
-    (M.submatrix
-      (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-      (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2)))
-    (M.submatrix
-      (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2)) (fun _ : Fin 1 => v))
-    (M.submatrix (fun _ : Fin 1 => u)
-      (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2)))
-    (M.submatrix (fun _ : Fin 1 => u) (fun _ : Fin 1 => v))
-  have h11 : ((M.submatrix
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det •
-        M.submatrix (fun _ : Fin 1 => u) (fun _ : Fin 1 => v) -
-      M.submatrix (fun _ : Fin 1 => u)
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2)) *
-        (M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate *
-        M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          (fun _ : Fin 1 => v)).det =
-      (M.submatrix
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det * M u v -
-        (∑ x, (∑ y, (M.submatrix (fun _ : Fin 1 => u)
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))) 0 y *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate y x) *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (fun _ : Fin 1 => v)) x 0) := by
-    simp only [Matrix.det_fin_one, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul,
-      Matrix.submatrix_apply, Matrix.mul_apply]
-  calc (M.submatrix (Fin.succAbove p) (Fin.succAbove q)).det *
-          ((M.submatrix
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det ^
-              (Fintype.card {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} - 1) *
-            (M.submatrix
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det ^
-              Fintype.card (Fin 1))
-        = (((Equiv.Perm.sign (ec.trans er.symm) : ℤ) : S) *
-          (fromBlocks
-            (M.submatrix
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2)))
-            (M.submatrix
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2)) (fun _ : Fin 1 => v))
-            (M.submatrix (fun _ : Fin 1 => u)
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2)))
-            (M.submatrix (fun _ : Fin 1 => u) (fun _ : Fin 1 => v))).det) *
-          ((M.submatrix
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det ^
-              (Fintype.card {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} - 1) *
-            (M.submatrix
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det ^
-              Fintype.card (Fin 1)) := by
-          rw [hdet]
-      _ = (M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det ^
-          Fintype.card {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} *
-          (((Equiv.Perm.sign (ec.trans er.symm) : ℤ) : S) *
-            ((M.submatrix
-                (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-                (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det *
-                M u v -
-              (∑ x, (∑ y, (M.submatrix (fun _ : Fin 1 => u)
-                  (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))) 0 y *
-                (M.submatrix
-                  (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-                  (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate y x) *
-                (M.submatrix
-                  (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-                  (fun _ : Fin 1 => v)) x 0))) := by
-          rw [mul_assoc, hschur, h11]
-          ring
-
-private lemma carroll_full_uncancelled (M : Matrix (Fin (m + 2)) (Fin (m + 2)) S)
-    (hij : i ≠ j) :
-    M.det * ((M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det ^
-          (Fintype.card {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} - 1) *
-        (M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det ^
-          Fintype.card (Fin 2)) =
-      (M.submatrix
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det ^
-        Fintype.card {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} *
-        ((M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det •
-            M.submatrix ![i, j] ![i, j] -
-          M.submatrix ![i, j]
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2)) *
-            (M.submatrix
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate *
-            M.submatrix
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-              ![i, j]).det := by
-  have hdetM : (M.submatrix (carrollFull i j hij) (carrollFull i j hij)).det = M.det :=
-    Matrix.det_submatrix_equiv_self _ _
-  rw [carroll_reindex_full i j M hij] at hdetM
-  rw [← hdetM]
-  exact carroll_schur _ _ _ _
+    · rw [hrInr a ha, hcInr b hb, ha, hb]; rfl
+    · rw [hrInr a ha, hcInl b hb, ha]; rfl
+    · rw [hrInl a ha, hcInr b hb, hb]; rfl
+    · rw [hrInl a ha, hcInl b hb]; rfl
+  rw [← hFB, carroll_det_pair]
+  congr 1
+  simpa only [Fintype.card_fin, Nat.sub_self, pow_zero, mul_one, Matrix.det_fin_one,
+    Matrix.submatrix_apply] using carroll_schur_minor M r f g ht (by simp) hΔ
 
 private lemma carroll_zero {R : Type*} [CommRing R] (C : Matrix (Fin (0 + 2)) (Fin (0 + 2)) R)
     (a b : Fin (0 + 2)) (hab : a ≠ b) :
@@ -468,427 +336,37 @@ private lemma carroll_domain (M : Matrix (Fin (m + 2)) (Fin (m + 2)) S) [IsDomai
       (M.submatrix (Fin.succAbove j) (Fin.succAbove j)).det -
     (M.submatrix (Fin.succAbove i) (Fin.succAbove j)).det *
       (M.submatrix (Fin.succAbove j) (Fin.succAbove i)).det := by
-  have hcT : Fintype.card {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} = m :=
-    carroll_card i j hij
-  have eX1 : ∀ d : S, d ^ (m - 1) * d ^ 1 = d ^ m := by
-    intro d
-    rw [← pow_add, Nat.sub_add_cancel hm]
-  have eXf : ∀ d : S, d ^ (m - 1) * d ^ 2 = d ^ m * d ^ 1 := by
-    intro d
-    rw [← pow_add, ← pow_add]
-    congr 1
-    omega
-  have hsign : ∀ σ : Equiv.Perm (Fin (m + 1)),
-      Equiv.Perm.sign σ.symm = Equiv.Perm.sign σ :=
-    fun σ => Equiv.Perm.sign_inv σ
-  have hsign' : ∀ σ : Equiv.Perm (Fin (m + 1)),
-      Equiv.Perm.sign σ⁻¹ = Equiv.Perm.sign σ :=
-    fun σ => Equiv.Perm.sign_inv σ
-  have s1 := carroll_single_uncancelled i j M (p := i) (q := i) (u := j) (v := j)
-    (hp := Or.inl rfl) (hq := Or.inl rfl) (hu := Or.inr rfl) (hv := Or.inr rfl)
-    (hpu := Ne.symm hij) (hqv := Ne.symm hij)
-    (er := carrollSplitEquiv i j i j (Or.inl rfl) (Or.inr rfl) (Ne.symm hij))
-    (ec := carrollSplitEquiv i j i j (Or.inl rfl) (Or.inr rfl) (Ne.symm hij))
-    (hrInr := fun a h => carrollSplitEquiv_inr _ _ _ _ _ _ _ a h)
-    (hrInl := fun a h => carrollSplitEquiv_inl _ _ _ _ _ _ _ a h)
-    (hcInr := fun a h => carrollSplitEquiv_inr _ _ _ _ _ _ _ a h)
-    (hcInl := fun a h => carrollSplitEquiv_inl _ _ _ _ _ _ _ a h)
-  have s2 := carroll_single_uncancelled i j M (p := j) (q := j) (u := i) (v := i)
-    (hp := Or.inr rfl) (hq := Or.inr rfl) (hu := Or.inl rfl) (hv := Or.inl rfl)
-    (hpu := hij) (hqv := hij)
-    (er := carrollSplitEquiv i j j i (Or.inr rfl) (Or.inl rfl) hij)
-    (ec := carrollSplitEquiv i j j i (Or.inr rfl) (Or.inl rfl) hij)
-    (hrInr := fun a h => carrollSplitEquiv_inr _ _ _ _ _ _ _ a h)
-    (hrInl := fun a h => carrollSplitEquiv_inl _ _ _ _ _ _ _ a h)
-    (hcInr := fun a h => carrollSplitEquiv_inr _ _ _ _ _ _ _ a h)
-    (hcInl := fun a h => carrollSplitEquiv_inl _ _ _ _ _ _ _ a h)
-  have s3 := carroll_single_uncancelled i j M (p := i) (q := j) (u := j) (v := i)
-    (hp := Or.inl rfl) (hq := Or.inr rfl) (hu := Or.inr rfl) (hv := Or.inl rfl)
-    (hpu := Ne.symm hij) (hqv := hij)
-    (er := carrollSplitEquiv i j i j (Or.inl rfl) (Or.inr rfl) (Ne.symm hij))
-    (ec := carrollSplitEquiv i j j i (Or.inr rfl) (Or.inl rfl) hij)
-    (hrInr := fun a h => carrollSplitEquiv_inr _ _ _ _ _ _ _ a h)
-    (hrInl := fun a h => carrollSplitEquiv_inl _ _ _ _ _ _ _ a h)
-    (hcInr := fun a h => carrollSplitEquiv_inr _ _ _ _ _ _ _ a h)
-    (hcInl := fun a h => carrollSplitEquiv_inl _ _ _ _ _ _ _ a h)
-  have s4 := carroll_single_uncancelled i j M (p := j) (q := i) (u := i) (v := j)
-    (hp := Or.inr rfl) (hq := Or.inl rfl) (hu := Or.inl rfl) (hv := Or.inr rfl)
-    (hpu := hij) (hqv := Ne.symm hij)
-    (er := carrollSplitEquiv i j j i (Or.inr rfl) (Or.inl rfl) hij)
-    (ec := carrollSplitEquiv i j i j (Or.inl rfl) (Or.inr rfl) (Ne.symm hij))
-    (hrInr := fun a h => carrollSplitEquiv_inr _ _ _ _ _ _ _ a h)
-    (hrInl := fun a h => carrollSplitEquiv_inl _ _ _ _ _ _ _ a h)
-    (hcInr := fun a h => carrollSplitEquiv_inr _ _ _ _ _ _ _ a h)
-    (hcInl := fun a h => carrollSplitEquiv_inl _ _ _ _ _ _ _ a h)
-  have f := carroll_full_uncancelled i j M hij
-  rw [hcT, Fintype.card_fin] at s1 s2 s3 s4 f
-  rw [eX1] at s1 s2 s3 s4
-  rw [eXf] at f
-  have hs1 : (carrollSplitEquiv i j i j (Or.inl rfl) (Or.inr rfl)
-      (Ne.symm hij)).trans
-      (carrollSplitEquiv i j i j (Or.inl rfl) (Or.inr rfl) (Ne.symm hij)).symm =
-      Equiv.refl _ := by
-    ext x
-    simp
-  have hs1one : ((Equiv.Perm.sign ((carrollSplitEquiv i j i j (Or.inl rfl) (Or.inr rfl)
-      (Ne.symm hij)).trans (carrollSplitEquiv i j i j (Or.inl rfl) (Or.inr rfl)
-      (Ne.symm hij)).symm) : ℤ) : S) = 1 := by
-    rw [hs1, Equiv.Perm.sign_refl, Units.val_one, Int.cast_one]
-  have hs2r : (carrollSplitEquiv i j j i (Or.inr rfl) (Or.inl rfl) hij).trans
-      (carrollSplitEquiv i j j i (Or.inr rfl) (Or.inl rfl) hij).symm =
-      Equiv.refl _ := by
-    ext x
-    simp
-  have hs2one : ((Equiv.Perm.sign ((carrollSplitEquiv i j j i (Or.inr rfl) (Or.inl rfl)
-      hij).trans (carrollSplitEquiv i j j i (Or.inr rfl) (Or.inl rfl)
-      hij).symm) : ℤ) : S) = 1 := by
-    rw [hs2r, Equiv.Perm.sign_refl, Units.val_one, Int.cast_one]
-  have hso : (carrollSplitEquiv i j j i (Or.inr rfl) (Or.inl rfl) hij).trans
-      (carrollSplitEquiv i j i j (Or.inl rfl) (Or.inr rfl) (Ne.symm hij)).symm =
-      ((carrollSplitEquiv i j i j (Or.inl rfl) (Or.inr rfl)
-        (Ne.symm hij)).trans (carrollSplitEquiv i j j i (Or.inr rfl) (Or.inl rfl)
-        hij).symm).symm := by
-    rw [Equiv.symm_trans, Equiv.symm_symm]
-  have hs34 : ((Equiv.Perm.sign ((carrollSplitEquiv i j i j (Or.inl rfl) (Or.inr rfl)
-      (Ne.symm hij)).trans (carrollSplitEquiv i j j i (Or.inr rfl) (Or.inl rfl)
-      hij).symm) : ℤ) : S) =
-      ((Equiv.Perm.sign ((carrollSplitEquiv i j j i (Or.inr rfl) (Or.inl rfl)
-        hij).trans (carrollSplitEquiv i j i j (Or.inl rfl) (Or.inr rfl)
-        (Ne.symm hij)).symm) : ℤ) : S) := by
-    rw [hso]
-    exact congrArg (fun u : ℤˣ => ((u : ℤ) : S))
-      (hsign ((carrollSplitEquiv i j i j (Or.inl rfl) (Or.inr rfl)
-        (Ne.symm hij)).trans (carrollSplitEquiv i j j i (Or.inr rfl) (Or.inl rfl)
-        hij).symm)).symm
-  have hs2 : ((Equiv.Perm.sign ((carrollSplitEquiv i j j i (Or.inr rfl) (Or.inl rfl)
-      hij).trans (carrollSplitEquiv i j i j (Or.inl rfl) (Or.inr rfl)
-      (Ne.symm hij)).symm) : ℤ) : S) *
-      ((Equiv.Perm.sign ((carrollSplitEquiv i j j i (Or.inr rfl) (Or.inl rfl)
-        hij).trans (carrollSplitEquiv i j i j (Or.inl rfl) (Or.inr rfl)
-        (Ne.symm hij)).symm) : ℤ) : S) = 1 := by
-    have h2 : (Equiv.Perm.sign ((carrollSplitEquiv i j j i (Or.inr rfl) (Or.inl rfl)
-        hij).trans (carrollSplitEquiv i j i j (Or.inl rfl) (Or.inr rfl)
-        (Ne.symm hij)).symm)) *
-        (Equiv.Perm.sign ((carrollSplitEquiv i j j i (Or.inr rfl) (Or.inl rfl)
-          hij).trans (carrollSplitEquiv i j i j (Or.inl rfl) (Or.inr rfl)
-          (Ne.symm hij)).symm)) = 1 := by
-      have h := Equiv.Perm.sign_mul
-        ((carrollSplitEquiv i j j i (Or.inr rfl) (Or.inl rfl)
-          hij).trans (carrollSplitEquiv i j i j (Or.inl rfl) (Or.inr rfl)
-          (Ne.symm hij)).symm)
-        ((carrollSplitEquiv i j j i (Or.inr rfl) (Or.inl rfl)
-          hij).trans (carrollSplitEquiv i j i j (Or.inl rfl) (Or.inr rfl)
-          (Ne.symm hij)).symm)⁻¹
-      rw [mul_inv_cancel, Equiv.Perm.sign_one, hsign' _] at h
-      exact h.symm
-    rw [← Int.cast_mul, ← Units.val_mul, h2, Units.val_one, Int.cast_one]
-  have c1 : (M.submatrix (Fin.succAbove i) (Fin.succAbove i)).det =
-      (M.submatrix
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det * M j j -
-        (∑ x, (∑ y, (M.submatrix (fun _ : Fin 1 => j)
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))) 0 y *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate y x) *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (fun _ : Fin 1 => j)) x 0) := by
-    have s1a := s1
-    rw [hs1one, one_mul, mul_comm (_ ^ _) _] at s1a
-    exact mul_right_cancel₀ (pow_ne_zero m hΔ) s1a
-  have c2 : (M.submatrix (Fin.succAbove j) (Fin.succAbove j)).det =
-      (M.submatrix
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det * M i i -
-        (∑ x, (∑ y, (M.submatrix (fun _ : Fin 1 => i)
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))) 0 y *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate y x) *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (fun _ : Fin 1 => i)) x 0) := by
-    have s2a := s2
-    rw [hs2one, one_mul, mul_comm (_ ^ _) _] at s2a
-    exact mul_right_cancel₀ (pow_ne_zero m hΔ) s2a
-  have c3 : (M.submatrix (Fin.succAbove i) (Fin.succAbove j)).det =
-      ((Equiv.Perm.sign ((carrollSplitEquiv i j j i (Or.inr rfl) (Or.inl rfl)
-        hij).trans (carrollSplitEquiv i j i j (Or.inl rfl) (Or.inr rfl)
-        (Ne.symm hij)).symm) : ℤ) : S) *
-        ((M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det * M j i -
-          (∑ x, (∑ y, (M.submatrix (fun _ : Fin 1 => j)
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))) 0 y *
-            (M.submatrix
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate y x) *
-            (M.submatrix
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-              (fun _ : Fin 1 => i)) x 0)) := by
-    have s3a := s3
-    rw [mul_comm (_ ^ _) _] at s3a
-    exact mul_right_cancel₀ (pow_ne_zero m hΔ) s3a
-  have c4 : (M.submatrix (Fin.succAbove j) (Fin.succAbove i)).det =
-      ((Equiv.Perm.sign ((carrollSplitEquiv i j j i (Or.inr rfl) (Or.inl rfl)
-        hij).trans (carrollSplitEquiv i j i j (Or.inl rfl) (Or.inr rfl)
-        (Ne.symm hij)).symm) : ℤ) : S) *
-        ((M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det * M i j -
-          (∑ x, (∑ y, (M.submatrix (fun _ : Fin 1 => i)
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))) 0 y *
-            (M.submatrix
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate y x) *
-            (M.submatrix
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-              (fun _ : Fin 1 => j)) x 0)) := by
-    have s4a := s4
-    rw [hs34, mul_comm (_ ^ _) _] at s4a
-    exact mul_right_cancel₀ (pow_ne_zero m hΔ) s4a
-  have cf : M.det * (M.submatrix
-      (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-      (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det =
-      ((M.submatrix
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det •
-        M.submatrix ![i, j] ![i, j] -
-      M.submatrix ![i, j]
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2)) *
-        (M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate *
-        M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          ![i, j]).det :=
-    mul_right_cancel₀ (pow_ne_zero m hΔ) (by
-      calc (M.det * (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det) *
-              (M.submatrix
-                (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-                (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det ^ m =
-            M.det * ((M.submatrix
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det ^ m *
-              (M.submatrix
-                (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-                (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det ^ 1) := by
-            ring
-        _ = (M.submatrix
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det ^ m *
-            ((M.submatrix
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det •
-              M.submatrix ![i, j] ![i, j] -
-            M.submatrix ![i, j]
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2)) *
-              (M.submatrix
-                (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-                (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate *
-              M.submatrix
-                (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-                ![i, j]).det := f
-        _ = ((M.submatrix
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det •
-              M.submatrix ![i, j] ![i, j] -
-            M.submatrix ![i, j]
-              (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2)) *
-              (M.submatrix
-                (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-                (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate *
-              M.submatrix
-                (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-                ![i, j]).det *
-              (M.submatrix
-                (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-                (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det ^ m := by
-            ring)
-  have hS00 : ((M.submatrix
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det •
-        M.submatrix ![i, j] ![i, j] -
-      M.submatrix ![i, j]
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2)) *
-        (M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate *
-        M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          ![i, j]) 0 0 =
-      (M.submatrix
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det * M i i -
-        (∑ x, (∑ y, (M.submatrix (fun _ : Fin 1 => i)
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))) 0 y *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate y x) *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (fun _ : Fin 1 => i)) x 0) := by
-    simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.submatrix_apply,
-      Matrix.mul_apply, Matrix.cons_val_zero]
-  have hS11 : ((M.submatrix
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det •
-        M.submatrix ![i, j] ![i, j] -
-      M.submatrix ![i, j]
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2)) *
-        (M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate *
-        M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          ![i, j]) 1 1 =
-      (M.submatrix
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det * M j j -
-        (∑ x, (∑ y, (M.submatrix (fun _ : Fin 1 => j)
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))) 0 y *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate y x) *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (fun _ : Fin 1 => j)) x 0) := by
-    simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.submatrix_apply,
-      Matrix.mul_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have hS01 : ((M.submatrix
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det •
-        M.submatrix ![i, j] ![i, j] -
-      M.submatrix ![i, j]
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2)) *
-        (M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate *
-        M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          ![i, j]) 0 1 =
-      (M.submatrix
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det * M i j -
-        (∑ x, (∑ y, (M.submatrix (fun _ : Fin 1 => i)
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))) 0 y *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate y x) *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (fun _ : Fin 1 => j)) x 0) := by
-    simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.submatrix_apply,
-      Matrix.mul_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have hS10 : ((M.submatrix
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det •
-        M.submatrix ![i, j] ![i, j] -
-      M.submatrix ![i, j]
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2)) *
-        (M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate *
-        M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          ![i, j]) 1 0 =
-      (M.submatrix
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det * M j i -
-        (∑ x, (∑ y, (M.submatrix (fun _ : Fin 1 => j)
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))) 0 y *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate y x) *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (fun _ : Fin 1 => i)) x 0) := by
-    simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.submatrix_apply,
-      Matrix.mul_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have hF2 : ((M.submatrix
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det •
-        M.submatrix ![i, j] ![i, j] -
-      M.submatrix ![i, j]
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2)) *
-        (M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate *
-        M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          ![i, j]).det =
-      ((M.submatrix
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det * M i i -
-        (∑ x, (∑ y, (M.submatrix (fun _ : Fin 1 => i)
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))) 0 y *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate y x) *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (fun _ : Fin 1 => i)) x 0)) *
-        ((M.submatrix
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det * M j j -
-        (∑ x, (∑ y, (M.submatrix (fun _ : Fin 1 => j)
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))) 0 y *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate y x) *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (fun _ : Fin 1 => j)) x 0)) -
-      ((M.submatrix
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det * M i j -
-        (∑ x, (∑ y, (M.submatrix (fun _ : Fin 1 => i)
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))) 0 y *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate y x) *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (fun _ : Fin 1 => j)) x 0)) *
-        ((M.submatrix
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-        (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det * M j i -
-        (∑ x, (∑ y, (M.submatrix (fun _ : Fin 1 => j)
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))) 0 y *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate y x) *
-          (M.submatrix
-            (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-            (fun _ : Fin 1 => i)) x 0)) := by
-    rw [Matrix.det_fin_two, hS00, hS11, hS01, hS10]
-  rw [cf, hF2, c1, c2, c3, c4]
-  linear_combination
-    (((M.submatrix
-      (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-      (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det * M j i -
-      (∑ x, (∑ y, (M.submatrix (fun _ : Fin 1 => j)
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))) 0 y *
-        (M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate y x) *
-        (M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          (fun _ : Fin 1 => i)) x 0)) *
-      ((M.submatrix
-      (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-      (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).det * M i j -
-      (∑ x, (∑ y, (M.submatrix (fun _ : Fin 1 => i)
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))) 0 y *
-        (M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))).adjugate y x) *
-        (M.submatrix
-          (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
-          (fun _ : Fin 1 => j)) x 0))) * hs2
+  let r := (Subtype.val : {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} → Fin (m + 2))
+  let D := M.submatrix r r
+  let A := D.det • M - M.submatrix id r * D.adjugate * M.submatrix r id
+  have ht : 1 ≤ Fintype.card {k : Fin (m + 2) // k ≠ i ∧ k ≠ j} := by
+    rw [carroll_card i j hij]
+    exact hm
+  have hfull : M.det * D.det = (A.submatrix ![i, j] ![i, j]).det := by
+    rw [← Matrix.det_submatrix_equiv_self (carrollFull i j hij) M, carroll_reindex_full]
+    simpa only [Fintype.card_fin, show 2 - 1 = 1 by rfl, pow_one] using
+      carroll_schur_minor M r ![i, j] ![i, j] ht (by simp) hΔ
+  have hII := carroll_single i j M ht hΔ i i j j (Or.inl rfl) (Or.inl rfl)
+    (Or.inr rfl) (Or.inr rfl) hij.symm hij.symm
+  have hJJ := carroll_single i j M ht hΔ j j i i (Or.inr rfl) (Or.inr rfl)
+    (Or.inl rfl) (Or.inl rfl) hij hij
+  have hIJ := carroll_single i j M ht hΔ i j j i (Or.inl rfl) (Or.inr rfl)
+    (Or.inr rfl) (Or.inl rfl) hij.symm hij
+  have hJI := carroll_single i j M ht hΔ j i i j (Or.inr rfl) (Or.inl rfl)
+    (Or.inl rfl) (Or.inr rfl) hij hij.symm
+  -- The off-diagonal permutations are inverses, so their signs cancel in the product.
+  let e₁ := carrollSplitEquiv i j i j (Or.inl rfl) (Or.inr rfl) hij.symm
+  let e₂ := carrollSplitEquiv i j j i (Or.inr rfl) (Or.inl rfl) hij
+  have hsign : ((Equiv.Perm.sign (e₂.trans e₁.symm) : ℤ) : S) *
+      ((Equiv.Perm.sign (e₁.trans e₂.symm) : ℤ) : S) = 1 := by
+    have hinv : (e₂.trans e₁.symm) * (e₁.trans e₂.symm) = (1 : Equiv.Perm (Fin (m + 1))) :=
+      mul_inv_cancel (e₂.trans e₁.symm)
+    rw [← Int.cast_mul, ← Units.val_mul, ← Equiv.Perm.sign_mul, hinv, Equiv.Perm.sign_one,
+      Units.val_one, Int.cast_one]
+  rw [hfull, Matrix.det_fin_two, hII, hJJ, hIJ, hJI]
+  simp only [Matrix.submatrix_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Equiv.self_trans_symm, Equiv.Perm.sign_refl, Units.val_one, Int.cast_one, one_mul]
+  rw [mul_mul_mul_comm _ (A j i) _ (A i j), hsign, one_mul, mul_comm (A j j), mul_comm (A j i)]
 
 /-- Carroll identity for `m ≥ 1` over any commutative ring, via universal
 reduction to the generic integral matrix. -/

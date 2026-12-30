@@ -20,7 +20,7 @@ positional determinacy are in [parity games](../parity-games/README.md).
 - [Progress measures](progress-measures/README.md)
 - [Separating automata and universal trees have the same size](separating-automata-and-universal-trees-have-the-same.md)
 - [Quasipolynomial lower bound on separating safety automata](quasipolynomial-lower-bound-on-separating-safety-automata.md)
-- [A quasipolynomial attractor decomposition algorithm](a-quasipolynomial-attractor-decomposition-algorithm.md)
+- [Quasipolynomial attractor decomposition](attractor-decomposition/README.md)
 - [Strategy improvement for parity games](strategy-improvement-for-parity-games.md)
 - [Polynomial-time solvability of parity games](polynomial-time-solvability-of-parity-games.md)
 
@@ -41,7 +41,3 @@ positional determinacy are in [parity games](../parity-games/README.md).
 
 - [Satisfies Parity From iff all Reachable Closed Walks Even](satisfies-parity-from-iff-all-reachable.md)
 - [Safety automaton acceptance](accepts-iff.md)
-
-## Ordered trees and progress measures
-
-- [Progress measures are the pre-fixed points of the progress operator](is-tree-progress-measure-iff-le-and-mono.md)

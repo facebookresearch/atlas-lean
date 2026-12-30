@@ -61,7 +61,7 @@ noncomputable def cutCoverDec : MetaMathlibExt.ComplexityTheory.DecisionProblem 
   | some i => decide (WellFormed i ∧ CutCoverFeasible i)
   | none => false
 
-private theorem feasible_iff_colorable (i : GraphColoringInstance) :
+theorem feasible_iff_colorable (i : GraphColoringInstance) :
     CutCoverFeasible i ↔ (Graph i).Colorable (2 ^ i.2.2) := by
   classical
   constructor

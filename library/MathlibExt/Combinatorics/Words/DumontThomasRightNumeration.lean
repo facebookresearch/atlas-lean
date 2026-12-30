@@ -151,78 +151,6 @@ private theorem dtSeed_iterate {A : Type*} (η : A → List A) (hη : IsSubstitu
   exact le_antisymm (Nat.le_of_lt_succ (hmono.reflect_lt (hlo'.trans_lt hhi)))
     (Nat.le_of_lt_succ (hmono.reflect_lt (hlo.trans_lt hhi')))
 
-/-- **Dumont–Thomas numeration.** Let $\eta$ be a substitution on an alphabet $A$, extended
-to finite words by concatenation, and let $u_0 u_1 u_2 \cdots$ be a right-infinite word over
-$A$ that is a fixed point of $\eta$ in the sense that $\eta(u_0 \cdots u_{n-1})$ is a prefix of
-$u_0 u_1 u_2 \cdots$ for every $n$. Suppose that $a = u_0$ is a growing letter, i.e.
-$|\eta^k(a)| \to \infty$. Then for every $n \ge 1$ there are a natural number $k$ and an
-$a$-admissible sequence $(m_i, a_i)_{0 \le i \le k}$ of pairs of a finite word and a letter
-such that $m_k$ is nonempty and $u_0 \cdots u_{n-1} = \eta^k(m_k) \cdots \eta^0(m_0)$.
-Moreover, if $k'$ and an $a$-admissible sequence $(m'_i, a'_i)_{0 \le i \le k'}$ have the
-same properties, then $k' = k$ and $(m'_i, a'_i) = (m_i, a_i)$ for every $i \le k$.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Theorem 3.2 (Dumont and Thomas, Theorem 1.5). -/
-public theorem dumontThomas_numeration {A : Type*} (η : A → List A)
-    (hη : IsSubstitution η) (a : A) (u : ℕ → A)
-    (hfix : ∀ n i (hi : i < (morphExtend η ((List.range n).map u)).length),
-      (morphExtend η ((List.range n).map u))[i] = u i)
-    (hu₀ : u 0 = a)
-    (hgrow : Filter.Tendsto (fun k => (morphIterate η k [a]).length) Filter.atTop
-      Filter.atTop)
-    (n : ℕ) (hn : 1 ≤ n) :
-    ∃ k s, (IsLetterAdmissibleSequence η a s k ∧ (s k).1 ≠ [] ∧
-        (List.range n).map u =
-          ((List.range (k + 1)).reverse.map fun j => morphIterate η j (s j).1).flatten) ∧
-      ∀ k' s', (IsLetterAdmissibleSequence η a s' k' ∧ (s' k').1 ≠ [] ∧
-        (List.range n).map u =
-          ((List.range (k' + 1)).reverse.map fun j => morphIterate η j (s' j).1).flatten) →
-        k' = k ∧ ∀ i ≤ k, s' i = s i := by
-  obtain ⟨hpre, hseed, huniq⟩ := dtSeed_iterate η hη a u hu₀ 1 hfix
-  simp only [Nat.one_mul] at hpre huniq
-  have hsingle : morphIterate η 1 [a] = η a := by simp [morphIterate, morphExtend]
-  rw [hsingle] at hseed
-  obtain ⟨k, _, hle, hlt⟩ :=
-    hgrow.exists_le_lt_succ (show (morphIterate η 0 [a]).length ≤ n from hn)
-  have hm : (List.range n).map u <+: morphIterate η (k + 1) [a] := hpre (k + 1) n hlt.le
-  obtain ⟨s, hs, hrep⟩ := dtExpand η (k + 1) a _ hm (by simpa using hlt)
-  have hadm : IsLetterAdmissibleSequence η a s k := hs (by omega)
-  have weight {p : ℕ} {t : ℕ → List A × A}
-      (ht : (List.range n).map u =
-        ((List.range p).reverse.map fun j => morphIterate η j (t j).1).flatten) :
-      n = ∑ j ∈ Finset.range p, (morphIterate η j (t j).1).length := by
-    have hw := congrArg List.length ht
-    rw [List.length_map, List.length_range] at hw
-    exact hw.trans (dtWord_length η t p)
-  have hw := weight hrep
-  have htop : (s k).1 ≠ [] := by
-    intro hempty
-    have hp : [(s k).2] <+: η a := by simpa only [hempty, List.nil_append] using hadm.2
-    have hc := List.prefix_of_prefix_length_le hp hseed (by simp)
-    have hletter := (List.cons_prefix_cons.mp hc).1
-    have hbound := admissibleSequence_weightedLength_lt η hη s k hadm.1
-    rw [hempty, List.nil_append, hletter, ← hw] at hbound
-    exact hbound.not_ge hle
-  refine ⟨k, s, ⟨hadm, htop, hrep⟩, ?_⟩
-  -- A competing expansion must put n in the same half-open interval of seed lengths.
-  intro k' s' ⟨hs', htop', hrep'⟩
-  have hw' := weight hrep'
-  have hpre' : (s' k').1 <+: η a := (List.prefix_append _ _).trans hs'.2
-  have hlead' : [a] <+: (s' k').1 :=
-    List.prefix_of_prefix_length_le hseed hpre' (List.length_pos_iff.mpr htop')
-  have hle' : (morphIterate η k' [a]).length ≤ n := by
-    have hlen := (morphIterate_prefix hlead' η k').length_le
-    rw [hw', Finset.sum_range_succ]
-    omega
-  have hlt' : n < (morphIterate η (k' + 1) [a]).length := by
-    rw [hw', morphIterate_succ_right, morphExtend, List.flatMap_singleton]
-    exact (admissibleSequence_weightedLength_lt η hη s' k' hs'.1).trans_le
-      (morphIterate_prefix hs'.2 η k').length_le
-  have hk : k' = k := huniq hle hlt hle' hlt'
-  subst k'
-  exact ⟨rfl, letterAdmissibleSequence_eq_of_weightedLength_eq η hη k a s' s hs' hadm
-    (hw'.symm.trans hw)⟩
-
 /-- **The top block of an admissible expansion.** For a path of depth `q + p`, reindex
 its first `p` steps by their position from the top, counting from zero. The prefix words
 at depths `q + p - 1 - i` receive `p - 1 - i` substitution steps within this block. -/
@@ -460,5 +388,43 @@ public theorem dumontThomas_numeration_rightPeriodic {A : Type*} (η : A → Lis
       ← hn', ← hlen]
   exact letterAdmissibleSequence_eq_of_weightedLength_eq η hη (k - 1) a s' s hs' hs he
     i (by omega)
+
+/-- **Dumont–Thomas numeration.** Let $\eta$ be a substitution on an alphabet $A$, extended
+to finite words by concatenation, and let $u_0 u_1 u_2 \cdots$ be a right-infinite word over
+$A$ that is a fixed point of $\eta$ in the sense that $\eta(u_0 \cdots u_{n-1})$ is a prefix of
+$u_0 u_1 u_2 \cdots$ for every $n$. Suppose that $a = u_0$ is a growing letter, i.e.
+$|\eta^k(a)| \to \infty$. Then for every $n \ge 1$ there are a natural number $k$ and an
+$a$-admissible sequence $(m_i, a_i)_{0 \le i \le k}$ of pairs of a finite word and a letter
+such that $m_k$ is nonempty and $u_0 \cdots u_{n-1} = \eta^k(m_k) \cdots \eta^0(m_0)$.
+Moreover, if $k'$ and an $a$-admissible sequence $(m'_i, a'_i)_{0 \le i \le k'}$ have the
+same properties, then $k' = k$ and $(m'_i, a'_i) = (m_i, a_i)$ for every $i \le k$.
+
+Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
+ℤ*, INTEGERS 24 (2024), Article A112, Theorem 3.2 (Dumont and Thomas, Theorem 1.5). -/
+public theorem dumontThomas_numeration {A : Type*} (η : A → List A)
+    (hη : IsSubstitution η) (a : A) (u : ℕ → A)
+    (hfix : ∀ n i (hi : i < (morphExtend η ((List.range n).map u)).length),
+      (morphExtend η ((List.range n).map u))[i] = u i)
+    (hu₀ : u 0 = a)
+    (hgrow : Filter.Tendsto (fun k => (morphIterate η k [a]).length) Filter.atTop
+      Filter.atTop)
+    (n : ℕ) (hn : 1 ≤ n) :
+    ∃ k s, (IsLetterAdmissibleSequence η a s k ∧ (s k).1 ≠ [] ∧
+        (List.range n).map u =
+          ((List.range (k + 1)).reverse.map fun j => morphIterate η j (s j).1).flatten) ∧
+      ∀ k' s', (IsLetterAdmissibleSequence η a s' k' ∧ (s' k').1 ≠ [] ∧
+        (List.range n).map u =
+          ((List.range (k' + 1)).reverse.map fun j => morphIterate η j (s' j).1).flatten) →
+        k' = k ∧ ∀ i ≤ k, s' i = s i := by
+  obtain ⟨l, s, ⟨-, hs, htop, hrep⟩, huniq⟩ :=
+    dumontThomas_numeration_rightPeriodic η hη a hgrow u hu₀ 1 le_rfl hfix n hn
+  -- The periodic theorem counts the levels, whereas k is the top index.
+  obtain _ | k := l
+  · have hzero : n = 0 := by simpa using congrArg List.length hrep
+    exact (Nat.ne_of_gt hn hzero).elim
+  refine ⟨k, s, ⟨hs, by simpa using htop, hrep⟩, ?_⟩
+  intro k' s' ⟨hs', htop', hrep'⟩
+  obtain ⟨hk, heq⟩ := huniq (k' + 1) s' ⟨one_dvd _, hs', by simpa using htop', hrep'⟩
+  exact ⟨Nat.succ.inj hk, fun i hi => heq i (Nat.lt_succ_of_le hi)⟩
 
 end MetaMathlibExt

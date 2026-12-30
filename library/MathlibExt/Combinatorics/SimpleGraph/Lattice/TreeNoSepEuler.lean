@@ -285,14 +285,6 @@ theorem tnse_singleHorizEdge_treeFreeDetour {R : ℕ} {x y : ℤ}
     fun h => hne1 (List.mem_singleton.mp h), fun h => hne2 (List.mem_singleton.mp h),
     fun h => hne3 (List.mem_singleton.mp h)⟩
 
-theorem tnse_box_minus_singleHorizEdge_connected_orderFree {R : ℕ} {x y : ℤ}
-    (hx : x.natAbs ≤ R) (hx1 : (x + 1).natAbs ≤ R) (hy : y.natAbs ≤ R) (hy1 : (y + 1).natAbs ≤ R) :
-    (tnse_deleteList (boxInduce R)
-      [s((⟨![x, y], mem_box2 hx hy⟩ : ↥(box 2 R)),
-         (⟨![x + 1, y], mem_box2 hx1 hy⟩ : ↥(box 2 R)))]).Connected :=
-  tnse_box_minus_treeFreeDetour_connected (List.nodup_singleton _)
-    (tnse_singleHorizEdge_treeFreeDetour hx hx1 hy hy1)
-
 theorem tnse_singleEdge_nonvacuous :
     (tnse_deleteList (boxInduce 2)
       [s((⟨![0, 0], mem_box2 (by decide) (by decide)⟩ : ↥(box 2 2)),

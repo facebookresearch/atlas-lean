@@ -45,7 +45,7 @@ public section
 /-- **Epigraph reformulation equivalence and convexity characterization.** Let $n$ be a natural
 number, $C \subseteq \mathbb{R}^n$ a set, and $f_0 \colon \mathbb{R}^n \to [-\infty, \infty]$ a
 function that never takes the value $-\infty$, that is, a function into
-$\mathbb{R} \cup \{+\infty\}$, and that is proper: not identically $+\infty$. Let
+$\mathbb{R} \cup \{+\infty\}$. Let
 $\operatorname{epi} f_0 = \{(x, t) \in \mathbb{R}^n \times \mathbb{R} : f_0(x) \le t\}$ be its
 epigraph and $\operatorname{dom} f_0 = \{x : f_0(x) < +\infty\}$ its domain. Call $f_0$ convex
 when $f_0(\theta x + (1 - \theta) y) \le \theta f_0(x) + (1 - \theta) f_0(y)$ for all
@@ -71,7 +71,7 @@ pair $(x, t)$. Then:
 5. every feasible pair $(x^\star, t^\star)$ that is optimal for $(P_{\mathrm{epi}})$ has
    $t^\star = f_0(x^\star)$, and $x^\star$ minimizes $f_0$ over $C$.
 
-Properness belongs to the setting of the statement; no conclusion uses it.
+No properness assumption is needed.
 
 Source: derived here, for the epigraph characterization of convexity and the epigraph form of a
 problem in S. Boyd and L. Vandenberghe, *Convex Optimization*, Cambridge University Press
@@ -92,8 +92,7 @@ sublevel sets, a set $C$ in place of constraint functions, on which $f_0$ may ta
 $+\infty$, the equality of the optimal values in $[-\infty, \infty]$, and item 3 are derived
 here. -/
 theorem epigraph_reformulation {n : ℕ} (C : Set (EuclideanSpace ℝ (Fin n)))
-    (f₀ : EuclideanSpace ℝ (Fin n) → EReal) (hbot : ∀ x, f₀ x ≠ ⊥)
-    (_hproper : ∃ x, f₀ x ≠ ⊤) :
+    (f₀ : EuclideanSpace ℝ (Fin n) → EReal) (hbot : ∀ x, f₀ x ≠ ⊥) :
     let epi : Set (EuclideanSpace ℝ (Fin n) × ℝ) := {p | f₀ p.1 ≤ p.2}
     let dom : Set (EuclideanSpace ℝ (Fin n)) := {x | f₀ x ≠ ⊤}
     let feas : Set (EuclideanSpace ℝ (Fin n) × ℝ) := {p | p ∈ epi ∧ p.1 ∈ C}

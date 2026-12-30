@@ -10,13 +10,16 @@ module
 
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.RingTheory.Algebraic.Defs
+public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Defs
 import Mathlib.Algebra.Group.UniqueProds.VectorSpace
 import Mathlib.Algebra.MonoidAlgebra.NoZeroDivisors
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Data.Nat.Prime.Int
+import Mathlib.FieldTheory.Minpoly.IsIntegrallyClosed
 import Mathlib.NumberTheory.Transcendental.Lindemann.AnalyticalPart
 import Mathlib.RingTheory.MvPolynomial.Symmetric.FundamentalTheorem
+import Mathlib.RingTheory.Polynomial.RationalRoot
 import Mathlib.RingTheory.Polynomial.Vieta
 import Mathlib.RingTheory.SimpleRing.Principal
 import Mathlib.Tactic.NormNum
@@ -34,71 +37,25 @@ This file proves the Hermite–Lindemann theorem: if `α : ℂ` is nonzero and a
 over `ℚ`, then `Complex.exp α` is transcendental over `ℚ`.
 -/
 
-/-- N1: strip powers of X from a monic integer polynomial killing a nonzero integral x. -/
-private theorem hl_exists_monic_coeff_zero_ne_zero_of_isIntegral (x : ℂ) (hx : x ≠ 0)
-    (hint : IsIntegral ℤ x) :
-    ∃ q : Polynomial ℤ, q.Monic ∧ q.coeff 0 ≠ 0 ∧ Polynomial.aeval x q = 0 := by
-  obtain ⟨p, hpmonic, hpeval⟩ := hint
-  have hp0 : p ≠ 0 := hpmonic.ne_zero
-  obtain ⟨q, hq_eq, hq_ndvd⟩ := Polynomial.exists_eq_pow_rootMultiplicity_mul_and_not_dvd p hp0 0
-  have hX0 : (Polynomial.X - Polynomial.C (0 : ℤ)) = Polynomial.X := by simp
-  rw [hX0] at hq_eq hq_ndvd
-  have hXpow_monic : ((Polynomial.X : Polynomial ℤ) ^ Polynomial.rootMultiplicity 0 p).Monic :=
-    Polynomial.monic_X_pow _
-  have hq_monic : q.Monic := by
-    have hprod_monic :
-        ((Polynomial.X : Polynomial ℤ) ^ Polynomial.rootMultiplicity 0 p
-          * q).Monic := by
-      rw [← hq_eq]; exact hpmonic
-    exact Polynomial.Monic.of_mul_monic_left hXpow_monic hprod_monic
-  refine ⟨q, hq_monic, ?_, ?_⟩
-  · intro hcoeff
-    exact hq_ndvd (Polynomial.X_dvd_iff.mpr hcoeff)
-  · have hpeval_a : Polynomial.aeval x p = 0 := hpeval
-    have haeval : Polynomial.aeval x p = Polynomial.aeval x
-        ((Polynomial.X : Polynomial ℤ) ^ Polynomial.rootMultiplicity 0 p * q) := by
-      rw [← hq_eq]
-    rw [map_mul, map_pow, Polynomial.aeval_X] at haeval
-    rw [hpeval_a] at haeval
-    have hxr : x ^ Polynomial.rootMultiplicity 0 p ≠ 0 := pow_ne_zero _ hx
-    rcases mul_eq_zero.mp haeval.symm with h1 | h1
-    · exact absurd h1 hxr
-    · exact h1
-
 open Classical in
-/-- N2: common monic integer polynomial vanishing at all nonzero integral
+/- N2: common monic integer polynomial vanishing at all nonzero integral
 points, with nonzero constant term. -/
-private theorem hl_exists_int_poly_eval_zero_ne_zero_of_isIntegral {ι : Type*}
+public theorem exists_int_poly_eval_zero_ne_zero_of_isIntegral {ι : Type*}
     [Finite ι] (x : ι → ℂ) (hint : ∀ i, IsIntegral ℤ (x i)) :
     ∃ F : Polynomial ℤ, F.Monic ∧ Polynomial.eval 0 F ≠ 0 ∧
       ∀ i, x i ≠ 0 → Polynomial.aeval (x i) F = 0 := by
   have := Fintype.ofFinite ι
-  have hex : ∀ i, ∃ q : Polynomial ℤ,
-      q.Monic ∧ (x i ≠ 0 → q.coeff 0 ≠ 0 ∧ Polynomial.aeval (x i) q = 0) := by
-    intro i
-    by_cases hi : x i ≠ 0
-    · obtain ⟨q, hqm, hq0, hqeval⟩ :=
-        hl_exists_monic_coeff_zero_ne_zero_of_isIntegral (x i) hi (hint i)
-      exact ⟨q, hqm, fun _ => ⟨hq0, hqeval⟩⟩
-    · exact ⟨1, Polynomial.monic_one, fun h => absurd h hi⟩
-  choose Q hQm hQ using hex
   let s : Finset ι := Finset.univ.filter (fun i => x i ≠ 0)
-  refine ⟨s.prod (fun i => Q i), ?_, ?_, ?_⟩
-  · exact Polynomial.monic_prod_of_monic s _ (fun i _ => hQm i)
+  refine ⟨∏ i ∈ s, minpoly ℤ (x i), ?_, ?_, ?_⟩
+  · exact Polynomial.monic_prod_of_monic s _ fun i _ => minpoly.monic (hint i)
   · rw [Polynomial.eval_prod]
-    apply Finset.prod_ne_zero_iff.mpr
-    intro i hi
-    have hne : x i ≠ 0 := (Finset.mem_filter.mp hi).2
-    have h := (hQ i hne).1
-    rwa [Polynomial.coeff_zero_eq_eval_zero] at h
+    refine Finset.prod_ne_zero_iff.mpr fun i hi => ?_
+    rw [← Polynomial.coeff_zero_eq_eval_zero]
+    simpa [minpoly.isIntegrallyClosed_eq_field_fractions' ℚ (hint i), Polynomial.coeff_map] using
+      minpoly.coeff_zero_ne_zero (A := ℚ) (hint i).tower_top (Finset.mem_filter.mp hi).2
   · intro i hi
-    have himem : i ∈ s := Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩
-    have hQi : Polynomial.aeval (x i) (Q i) = 0 := (hQ i hi).2
-    have hmap : Polynomial.aeval (x i) (s.prod (fun j => Q j))
-        = s.prod (fun j => Polynomial.aeval (x i) (Q j)) := by
-      rw [map_prod]
-    rw [hmap]
-    exact Finset.prod_eq_zero himem hQi
+    rw [map_prod]
+    exact Finset.prod_eq_zero (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩) (minpoly.aeval ℤ _)
 
 /-- Evaluating an integer `MvPolynomial` at integer casts is the cast of
 the integer evaluation. -/
@@ -948,8 +905,8 @@ private theorem hl_zero_fiber_weight_pos (n : ℕ) (a : Fin n → ℂ)
   exact hpos
 
 open Filter Topology in
-/-- N9: prime with factorial-dominated bound (Hermite size argument). -/
-private theorem hl_exists_prime_gt_mul_pow_div_factorial_lt_one (C : ℝ) (hC : 0 ≤ C)
+/- N9: prime with factorial-dominated bound (Hermite size argument). -/
+public theorem exists_prime_gt_mul_pow_div_factorial_lt_one (C : ℝ) (hC : 0 ≤ C)
     (W : ℝ) (hW : 0 ≤ W) (A : ℕ) :
     ∃ p : ℕ, Nat.Prime p ∧ A < p ∧ W * C ^ p / ((p - 1).factorial : ℝ) < 1 := by
   have htend : Filter.Tendsto (fun n : ℕ => C ^ n / ((n.factorial : ℝ))) Filter.atTop (nhds 0) :=
@@ -1063,8 +1020,11 @@ private theorem hl_exists_root_enum_of_isIntegral (α : ℂ) (hα : α ≠ 0) (h
     (Finset.prod Finset.univ (fun j => Polynomial.X - Polynomial.C (a j))
       = Polynomial.map (algebraMap ℤ ℂ) f) ∧
     (∀ j, a j ≠ 0) ∧ (∀ j, IsIntegral ℤ (a j)) ∧ (∃ j0, a j0 = α) := by
-  obtain ⟨f, hf_monic, hf_coeff0, hf_eval⟩ :=
-    hl_exists_monic_coeff_zero_ne_zero_of_isIntegral α hα hint
+  let f := minpoly ℤ α
+  have hf_monic : f.Monic := minpoly.monic hint
+  have hf_coeff0 : f.coeff 0 ≠ 0 := by
+    simpa [f, minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hint, Polynomial.coeff_map] using
+      minpoly.coeff_zero_ne_zero (A := ℚ) hint.tower_top hα
   let F : Polynomial ℂ := Polynomial.map (algebraMap ℤ ℂ) f
   have hFmonic : F.Monic := hf_monic.map _
   have hFne : F ≠ 0 := hFmonic.ne_zero
@@ -1132,12 +1092,8 @@ private theorem hl_exists_root_enum_of_isIntegral (α : ℂ) (hα : α ≠ 0) (h
     exact haeval
   · have hFroot : F.IsRoot α := by
       change Polynomial.eval α F = 0
-      have h1 : Polynomial.eval α F = Polynomial.eval₂ (algebraMap ℤ ℂ) α f := by
-        simp [F, Polynomial.eval_map]
-      rw [h1]
-      have h2 : Polynomial.eval₂ (algebraMap ℤ ℂ) α f = Polynomial.aeval α f := by
-        rw [Polynomial.aeval_def]
-      rw [h2, hf_eval]
+      rw [Polynomial.eval_map]
+      exact minpoly.aeval ℤ α
     have hmem : α ∈ F.roots := (Polynomial.mem_roots hFne).mpr hFroot
     have hmemL : α ∈ F.roots.toList := Multiset.mem_toList.mpr hmem
     rw [List.mem_iff_getElem] at hmemL
@@ -1200,7 +1156,7 @@ private theorem hl_lindemann_core (ι : Type*) [Fintype ι]
   obtain ⟨F, hFmonic, hF0, hFvan⟩ := h3
   obtain ⟨c, hc⟩ := LindemannWeierstrass.exp_polynomial_approx F hF0
   obtain ⟨p, hpprime, hpA, hplt⟩ :=
-    hl_exists_prime_gt_mul_pow_div_factorial_lt_one |c| (abs_nonneg c)
+    exists_prime_gt_mul_pow_div_factorial_lt_one |c| (abs_nonneg c)
       (∑ i, |(w i : ℝ)|)
       (Finset.sum_nonneg (fun i _ => abs_nonneg _))
       (max (Polynomial.eval 0 F).natAbs
@@ -1492,7 +1448,7 @@ theorem hermite_lindemann :
         exact IsIntegral.zsmul (haint j) _
       exact IsIntegral.sum _ hterm
     obtain ⟨F, hFmonic, hF0, hFvan⟩ :=
-      hl_exists_int_poly_eval_zero_ne_zero_of_isIntegral
+      exists_int_poly_eval_zero_ne_zero_of_isIntegral
         (fun u : Fin n → Fin (B.natDegree + 1)
           × Fin (B.natDegree + 1) =>
           ∑ j, (((((u j).1.val : ℤ) - ((u j).2.val : ℤ) : ℤ)

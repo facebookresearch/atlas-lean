@@ -448,9 +448,23 @@ private lemma hasDerivAt_taylorPoly_succ
   rw [hshift] at hsum
   exact hsum
 
+private lemma norm_sub_le_of_deriv_pow {f f' : ℝ → ℂ} {L R c t C : ℝ} (n : ℕ)
+    (hc : c ∈ Set.Icc L R) (ht : t ∈ Set.Icc L R) (hC : 0 ≤ C)
+    (hf : ∀ x ∈ Set.Icc L R, HasDerivAt f (f' x) x)
+    (hbound : ∀ x ∈ Set.Icc L R, ‖f' x‖ ≤ C * |x - c| ^ n) :
+    ‖f t - f c‖ ≤ C * |t - c| ^ (n + 1) := by
+  have hsub : segment ℝ c t ⊆ Set.Icc L R := (convex_Icc L R).segment_subset hc ht
+  rw [pow_succ, ← mul_assoc, ← Real.norm_eq_abs]
+  refine (convex_segment c t).norm_image_sub_le_of_norm_hasDerivWithin_le
+    (f' := f') (fun x hx => (hf x (hsub hx)).hasDerivWithinAt) ?_
+    (left_mem_segment ℝ c t) (right_mem_segment ℝ c t)
+  intro x hx
+  refine (hbound x (hsub hx)).trans (mul_le_mul_of_nonneg_left ?_ hC)
+  rw [← Real.norm_eq_abs]
+  exact pow_le_pow_left₀ (norm_nonneg _) (norm_sub_le_of_mem_segment hx) n
+
 private lemma taylor_remainder_bound
-    (φ : ℝ → ℂ) (L R c : ℝ) (hLR : L ≤ R)
-    (hc : c ∈ Set.Icc L R) (N : ℕ)
+    (φ : ℝ → ℂ) (L R c : ℝ) (hc : c ∈ Set.Icc L R) (N : ℕ)
     (hdiff : ∀ k ≤ N, ∀ x ∈ Set.Icc L R,
       DifferentiableAt ℝ (iteratedDeriv k φ) x)
     (C : ℝ) (hC : ∀ x ∈ Set.Icc L R,
@@ -458,248 +472,36 @@ private lemma taylor_remainder_bound
     ∀ t ∈ Set.Icc L R,
       ‖φ t - taylorPoly φ N c t‖
         ≤ C * |t - c| ^ (N + 1) := by
-  induction N generalizing φ L R c C with
+  induction N generalizing φ with
   | zero =>
     intro t ht
-    have hT0 : taylorPoly φ 0 c t = φ c := by
-      simp only [taylorPoly]
-      simp
+    have hT0 : taylorPoly φ 0 c t = φ c := by simp [taylorPoly]
     rw [hT0]
-    by_cases htc : t ≤ c
-    · have hsub : Set.Icc t c ⊆ Set.Icc L R := by
-        intro x hx
-        simp only [Set.mem_Icc] at hx hc ht ⊢
-        obtain ⟨hxt1, hxt2⟩ := hx
-        obtain ⟨hc1, hc2⟩ := hc
-        obtain ⟨ht1, ht2⟩ := ht
-        constructor
-        · linarith
-        · linarith
-      have hdiff0 : ∀ x ∈ Set.Icc t c,
-          HasDerivWithinAt φ
-            (iteratedDeriv 1 φ x)
-            (Set.Icc t c) x := by
-        intro x hx
-        have hxR : x ∈ Set.Icc L R := hsub hx
-        have hda := hdiff 0 (by omega) x hxR
-        rw [iteratedDeriv_zero] at hda
-        have hHas := hda.hasDerivAt
-        rw [← iteratedDeriv_one] at hHas
-        exact hHas.hasDerivWithinAt
-      have hbound : ∀ x ∈ Set.Ico t c,
-          ‖iteratedDeriv 1 φ x‖ ≤ C := by
-        intro x hx
-        have hxIcc : x ∈ Set.Icc t c :=
-          Set.Ico_subset_Icc_self hx
-        have hxR : x ∈ Set.Icc L R :=
-          hsub hxIcc
-        simpa using hC x hxR
-      have hMVT := norm_image_sub_le_of_norm_deriv_le_segment'
-        hdiff0 hbound c
-        (Set.mem_Icc.mpr ⟨htc, le_refl _⟩)
-      have hneg : ‖φ t - φ c‖
-          = ‖φ c - φ t‖ := by
-        rw [← norm_neg, neg_sub]
-      have habs : |t - c| = c - t := by
-        rw [abs_of_nonpos (sub_nonpos.mpr htc)]
-        ring
-      rw [hneg, habs]
-      simpa using hMVT
-    · push Not at htc
-      have hsub : Set.Icc c t ⊆ Set.Icc L R := by
-        intro x hx
-        simp only [Set.mem_Icc] at hx hc ht ⊢
-        obtain ⟨hxc1, hxc2⟩ := hx
-        obtain ⟨hc1, hc2⟩ := hc
-        obtain ⟨ht1, ht2⟩ := ht
-        constructor
-        · linarith
-        · linarith
-      have hdiff0 : ∀ x ∈ Set.Icc c t,
-          HasDerivWithinAt φ
-            (iteratedDeriv 1 φ x)
-            (Set.Icc c t) x := by
-        intro x hx
-        have hxR : x ∈ Set.Icc L R := hsub hx
-        have hda := hdiff 0 (by omega) x hxR
-        rw [iteratedDeriv_zero] at hda
-        have hHas := hda.hasDerivAt
-        rw [← iteratedDeriv_one] at hHas
-        exact hHas.hasDerivWithinAt
-      have hbound : ∀ x ∈ Set.Ico c t,
-          ‖iteratedDeriv 1 φ x‖ ≤ C := by
-        intro x hx
-        have hxIcc : x ∈ Set.Icc c t :=
-          Set.Ico_subset_Icc_self hx
-        have hxR : x ∈ Set.Icc L R :=
-          hsub hxIcc
-        simpa using hC x hxR
-      have hMVT := norm_image_sub_le_of_norm_deriv_le_segment'
-        hdiff0 hbound t
-        (Set.mem_Icc.mpr
-          ⟨le_of_lt htc, le_refl _⟩)
-      have habs : |t - c| = t - c := by
-        rw [abs_of_nonneg
-          (sub_nonneg.mpr (le_of_lt htc))]
-      rw [habs]
-      simpa using hMVT
+    refine norm_sub_le_of_deriv_pow (f' := deriv φ) 0 hc ht
+      ((norm_nonneg _).trans (hC c hc)) ?_ ?_
+    · intro x hx
+      simpa only [iteratedDeriv_zero] using (hdiff 0 le_rfl x hx).hasDerivAt
+    · intro x hx
+      simpa only [zero_add, iteratedDeriv_one, pow_zero, mul_one] using hC x hx
   | succ N ih =>
     intro t ht
-    have hc0 : φ c - taylorPoly φ (N + 1) c c = 0 := by
-      rw [taylorPoly_at_center]
-      simp
     have hdiff' : ∀ k ≤ N, ∀ x ∈ Set.Icc L R,
-        DifferentiableAt ℝ
-          (iteratedDeriv k (deriv φ)) x := by
+        DifferentiableAt ℝ (iteratedDeriv k (deriv φ)) x := by
       intro k hk x hx
-      have hle : k + 1 ≤ N + 1 := by omega
-      have h := hdiff (k + 1) hle x hx
-      rwa [iteratedDeriv_succ'] at h
-    have hC' : ∀ x ∈ Set.Icc L R,
-        ‖iteratedDeriv (N + 1) (deriv φ) x‖
-          ≤ C := by
+      simpa only [iteratedDeriv_succ'] using hdiff (k + 1) (Nat.succ_le_succ hk) x hx
+    have hC' : ∀ x ∈ Set.Icc L R, ‖iteratedDeriv (N + 1) (deriv φ) x‖ ≤ C := by
       intro x hx
       have h := hC x hx
       rwa [iteratedDeriv_succ'] at h
-    have ih' := ih (deriv φ) L R c hLR hc
-      hdiff' C hC'
-    have hC0 : 0 ≤ C := by
-      have hx0 : L ∈ Set.Icc L R :=
-        Set.mem_Icc.mpr ⟨le_refl _, hLR⟩
-      have hle := hC L hx0
-      exact le_trans (norm_nonneg _) hle
-    by_cases htc : t ≤ c
-    · have hsub : Set.Icc t c ⊆ Set.Icc L R := by
-        intro x hx
-        simp only [Set.mem_Icc] at hx hc ht ⊢
-        obtain ⟨hxt1, hxt2⟩ := hx
-        obtain ⟨hc1, hc2⟩ := hc
-        obtain ⟨ht1, ht2⟩ := ht
-        constructor
-        · linarith
-        · linarith
-      have hdiffH : ∀ x ∈ Set.Icc t c,
-          HasDerivWithinAt
-            (fun u => φ u - taylorPoly φ (N+1) c u)
-            ((deriv φ x) -
-              taylorPoly (deriv φ) N c x)
-            (Set.Icc t c) x := by
-        intro x hx
-        have hxR : x ∈ Set.Icc L R := hsub hx
-        have hda0 := hdiff 0 (by omega) x hxR
-        rw [iteratedDeriv_zero] at hda0
-        have hHasφ := hda0.hasDerivAt
-        have hHasT := hasDerivAt_taylorPoly_succ
-          φ N c x
-        have hHas := hHasφ.sub hHasT
-        exact hHas.hasDerivWithinAt
-      have hbound : ∀ x ∈ Set.Ico t c,
-          ‖(deriv φ x) -
-            taylorPoly (deriv φ) N c x‖
-            ≤ C * |t - c| ^ (N + 1) := by
-        intro x hx
-        have hxIcc : x ∈ Set.Icc t c :=
-          Set.Ico_subset_Icc_self hx
-        have hxR : x ∈ Set.Icc L R :=
-          hsub hxIcc
-        have hib := ih' x hxR
-        have hle : |x - c| ≤ |t - c| := by
-          have hxIcc' := hxIcc
-          simp only [Set.mem_Icc] at hxIcc'
-          obtain ⟨hxt1, hxt2⟩ := hxIcc'
-          have habsx : |x - c| = c - x := by
-            rw [abs_of_nonpos
-              (sub_nonpos.mpr hxt2)]
-            ring
-          have habst : |t - c| = c - t := by
-            rw [abs_of_nonpos (sub_nonpos.mpr htc)]
-            ring
-          rw [habsx, habst]
-          linarith
-        have hpow : |x - c| ^ (N + 1)
-            ≤ |t - c| ^ (N + 1) :=
-          pow_le_pow_left₀ (abs_nonneg _)
-            hle _
-        have hmul := mul_le_mul_of_nonneg_left
-          hpow hC0
-        exact hib.trans hmul
-      have hMVT := norm_image_sub_le_of_norm_deriv_le_segment'
-        hdiffH hbound c
-        (Set.mem_Icc.mpr ⟨htc, le_refl _⟩)
-      rw [hc0, zero_sub, norm_neg] at hMVT
-      have habs : |t - c| = c - t := by
-        rw [abs_of_nonpos (sub_nonpos.mpr htc)]
-        ring
-      rw [← habs, mul_assoc, ← pow_succ] at hMVT
-      exact hMVT
-    · push Not at htc
-      have hsub : Set.Icc c t ⊆ Set.Icc L R := by
-        intro x hx
-        simp only [Set.mem_Icc] at hx hc ht ⊢
-        obtain ⟨hxc1, hxc2⟩ := hx
-        obtain ⟨hc1, hc2⟩ := hc
-        obtain ⟨ht1, ht2⟩ := ht
-        constructor
-        · linarith
-        · linarith
-      have hdiffH : ∀ x ∈ Set.Icc c t,
-          HasDerivWithinAt
-            (fun u => φ u - taylorPoly φ (N+1) c u)
-            ((deriv φ x) -
-              taylorPoly (deriv φ) N c x)
-            (Set.Icc c t) x := by
-        intro x hx
-        have hxR : x ∈ Set.Icc L R := hsub hx
-        have hda0 := hdiff 0 (by omega) x hxR
-        rw [iteratedDeriv_zero] at hda0
-        have hHasφ := hda0.hasDerivAt
-        have hHasT := hasDerivAt_taylorPoly_succ
-          φ N c x
-        have hHas := hHasφ.sub hHasT
-        exact hHas.hasDerivWithinAt
-      have hbound : ∀ x ∈ Set.Ico c t,
-          ‖(deriv φ x) -
-            taylorPoly (deriv φ) N c x‖
-            ≤ C * |t - c| ^ (N + 1) := by
-        intro x hx
-        have hxIcc : x ∈ Set.Icc c t :=
-          Set.Ico_subset_Icc_self hx
-        have hxR : x ∈ Set.Icc L R :=
-          hsub hxIcc
-        have hib := ih' x hxR
-        have hle : |x - c| ≤ |t - c| := by
-          have hxIcc' := hxIcc
-          simp only [Set.mem_Icc] at hxIcc'
-          obtain ⟨hxc1, hxc2⟩ := hxIcc'
-          have habsx : |x - c| = x - c := by
-            rw [abs_of_nonneg
-              (sub_nonneg.mpr hxc1)]
-          have habst : |t - c| = t - c := by
-            rw [abs_of_nonneg
-              (sub_nonneg.mpr (le_of_lt htc))]
-          rw [habsx, habst]
-          linarith
-        have hpow : |x - c| ^ (N + 1)
-            ≤ |t - c| ^ (N + 1) :=
-          pow_le_pow_left₀ (abs_nonneg _)
-            hle _
-        have hmul := mul_le_mul_of_nonneg_left
-          hpow hC0
-        exact hib.trans hmul
-      have hMVT := norm_image_sub_le_of_norm_deriv_le_segment'
-        hdiffH hbound t
-        (Set.mem_Icc.mpr
-          ⟨le_of_lt htc, le_refl _⟩)
-      rw [hc0, sub_zero] at hMVT
-      have habs : |t - c| = t - c := by
-        rw [abs_of_nonneg
-          (sub_nonneg.mpr (le_of_lt htc))]
-      conv at hMVT =>
-        rhs
-        rw [habs]
-        rw [mul_assoc, ← pow_succ]
-        rw [← habs]
-      exact hMVT
+    have hder : ∀ x ∈ Set.Icc L R, HasDerivAt (fun u => φ u - taylorPoly φ (N + 1) c u)
+        (deriv φ x - taylorPoly (deriv φ) N c x) x := by
+      intro x hx
+      have hφ : DifferentiableAt ℝ φ x := by
+        simpa only [iteratedDeriv_zero] using hdiff 0 (Nat.zero_le _) x hx
+      exact hφ.hasDerivAt.sub (hasDerivAt_taylorPoly_succ φ N c x)
+    simpa only [taylorPoly_at_center, sub_self, sub_zero] using
+      norm_sub_le_of_deriv_pow (N + 1) hc ht ((norm_nonneg _).trans (hC c hc))
+        hder (ih (deriv φ) hdiff' hC')
 
 private lemma poisson_central_moment (x : ℝ)
     (n : ℕ) :
@@ -1059,9 +861,7 @@ private lemma poisson_highTerm_isBigO (M N : ℕ) (hM : 0 < M)
   have hratio_le : x ^ r / x ^ n ≤ 1 / x ^ M := by
     rw [hratio]
     exact one_div_le_one_div_of_le (pow_pos hxpos M) hden
-  have htarget : ‖G x / x ^ M‖ = G x / x ^ M := by
-    rw [Real.norm_eq_abs, abs_of_nonneg]
-    exact div_nonneg hG0 (pow_nonneg (le_of_lt hxpos) M)
+  have htarget := Real.norm_of_nonneg (div_nonneg hG0 (pow_nonneg hxpos.le M))
   simp only [poisson_taylorTerm]
   rw [norm_mul, norm_mul, norm_pow, Complex.norm_real,
     Real.norm_eq_abs, abs_of_nonneg (le_of_lt hxpos)]
@@ -1287,7 +1087,6 @@ private lemma poisson_taylor_remainder_eventually (M p : ℕ) (hM : 0 < M)
       ‖iteratedDeriv (2 * (p + M) - 1 + 1) φ y‖ ≤ D := by
     simpa only [Nat.sub_add_cancel (by omega : 1 ≤ 2 * (p + M))] using htop
   have hrem := taylor_remainder_bound φ (x / 2) (max x (j : ℝ)) x
-    (by exact le_trans (by linarith) (le_max_left _ _))
     (Set.mem_Icc.mpr ⟨by linarith, le_max_left _ _⟩)
     (2 * (p + M) - 1) hdiff D htop' (j : ℝ)
     (Set.mem_Icc.mpr ⟨hj, le_max_right _ _⟩)
@@ -1295,6 +1094,11 @@ private lemma poisson_taylor_remainder_eventually (M p : ℕ) (hM : 0 < M)
 
 private noncomputable def poisson_weight (x : ℝ) (j : ℕ) : ℝ :=
   Real.exp (-x) * (x ^ j / (Nat.factorial j : ℝ))
+
+private lemma poisson_weight_nonneg {x : ℝ} (hx : 0 ≤ x) (j : ℕ) :
+    0 ≤ poisson_weight x j := by
+  unfold poisson_weight
+  positivity
 
 private noncomputable def poisson_centralError (p M : ℕ) (φ : ℝ → ℂ)
     (x : ℝ) (j : ℕ) : ℂ :=
@@ -1345,9 +1149,7 @@ private lemma poisson_centralError_isBigO (M p : ℕ) (hM : 0 < M)
         (x ^ j / (Nat.factorial j : ℝ))) := by
     intro j
     by_cases hj : x / 2 ≤ (j : ℝ)
-    · have hw : 0 ≤ poisson_weight x j := by
-        exact mul_nonneg (Real.exp_pos _).le
-          (div_nonneg (pow_nonneg hxpos.le j) (Nat.cast_nonneg _))
+    · have hw := poisson_weight_nonneg hxpos.le j
       have hr := hrem j hj
       have hr' :
           ‖φ (j : ℝ) - taylorPoly φ (2 * (p + M) - 1) x (j : ℝ)‖ ≤
@@ -1372,9 +1174,7 @@ private lemma poisson_centralError_isBigO (M p : ℕ) (hM : 0 < M)
     poisson_tsum_norm_le_evenMoment_pow x (K / x ^ d) hx hxd q
       (poisson_centralError p M φ x) hterm
   have hd : d = q + M := by simp only [d, q]; omega
-  have htarget : ‖G x / x ^ M‖ = G x / x ^ M := by
-    rw [Real.norm_eq_abs, abs_of_nonneg]
-    exact div_nonneg (by linarith) (pow_nonneg hxpos.le M)
+  have htarget := Real.norm_of_nonneg (div_nonneg (zero_le_one.trans hG) (pow_nonneg hxpos.le M))
   calc
     ‖∑' j : ℕ, poisson_centralError p M φ x j‖ ≤
         (K / x ^ d) * (B * x ^ q) := hbound
@@ -1452,6 +1252,50 @@ private lemma poisson_left_markov (x : ℝ) (j n r : ℕ) (hx : 0 < x) (hj : (j 
     _ ≤ |(j : ℝ) - x| ^ n * ((2 / x) ^ r * |(j : ℝ) - x| ^ r) := by gcongr
     _ = (2 / x) ^ r * |(j : ℝ) - x| ^ (n + r) := by ring
 
+private lemma poisson_leftMoment_le {x K : ℝ} (hx : 1 ≤ x) (hK : 0 ≤ K)
+    (n r q : ℕ) (hnr : n + r = 2 * q) (f : ℕ → ℂ)
+    (hf : ∀ j : ℕ, ‖f j‖ ≤ if (j : ℝ) < x / 2 then
+      poisson_weight x j * |(j : ℝ) - x| ^ n * K else 0) :
+    ‖∑' j : ℕ, f j‖ ≤ K * (2 / x) ^ r *
+      ((∑ s ∈ Finset.range (2 * q + 1), |(twoAssocStirlingSecond (2 * q) s : ℝ)|) * x ^ q) := by
+  have hxpos : 0 < x := zero_lt_one.trans_le hx
+  refine poisson_tsum_norm_le_evenMoment_pow x _ hx (by positivity) q f fun j => ?_
+  refine (hf j).trans ?_
+  split_ifs with hj
+  · have hw := poisson_weight_nonneg hxpos.le j
+    have hm := poisson_left_markov x j n r hxpos hj
+    rw [hnr] at hm
+    calc
+      poisson_weight x j * |(j : ℝ) - x| ^ n * K ≤
+          poisson_weight x j * ((2 / x) ^ r * |(j : ℝ) - x| ^ (2 * q)) * K := by gcongr
+      _ = _ := by unfold poisson_weight; ring
+  · positivity
+
+private lemma poisson_leftPoly_isBigO (M p : ℕ) (G : ℝ → ℝ) (C : ℝ) (hC : 0 ≤ C)
+    (hG_ge : ∀ᶠ x in Filter.atTop, (1 : ℝ) ≤ G x) (f : ℝ → ℕ → ℂ)
+    (hf : ∀ᶠ x in Filter.atTop, ∀ j : ℕ, ‖f x j‖ ≤
+      if (j : ℝ) < x / 2 then poisson_weight x j * (C * x ^ p) else 0) :
+    Asymptotics.IsBigO Filter.atTop (fun x : ℝ => ∑' j : ℕ, f x j)
+      (fun x : ℝ => G x / x ^ M) := by
+  let q := p + M
+  let B := ∑ r ∈ Finset.range (2 * q + 1),
+    |(twoAssocStirlingSecond (2 * q) r : ℝ)|
+  have hB : 0 ≤ B := Finset.sum_nonneg fun _ _ => abs_nonneg _
+  refine Asymptotics.IsBigO.of_bound (C * B * 2 ^ (2 * q)) ?_
+  filter_upwards [hf, hG_ge, Filter.eventually_ge_atTop (1 : ℝ)] with x hterm hG hx
+  have hxpos : 0 < x := zero_lt_one.trans_le hx
+  calc
+    ‖∑' j : ℕ, f x j‖ ≤ C * x ^ p * (2 / x) ^ (2 * q) * (B * x ^ q) := by
+      refine poisson_leftMoment_le hx (by positivity) 0 (2 * q) q (zero_add _) (f x) ?_
+      simpa only [pow_zero, mul_one] using hterm
+    _ = (C * B * 2 ^ (2 * q)) * (1 / x ^ M) := by
+      simp only [q]
+      rw [div_pow]
+      field_simp
+      ring
+    _ ≤ (C * B * 2 ^ (2 * q)) * (G x / x ^ M) := by gcongr
+    _ ≤ _ := mul_le_mul_of_nonneg_left (Real.le_norm_self _) (by positivity)
+
 private lemma poisson_leftPhi_isBigO (M p : ℕ)
     (φ : ℝ → ℂ) (G : ℝ → ℝ) (F : Finset ℕ) (L : ℝ) (hL : 0 ≤ L)
     (hφ : ∀ j : ℕ, ‖φ (j : ℝ)‖ ≤ L * ((j : ℝ) + 1) ^ p)
@@ -1459,63 +1303,20 @@ private lemma poisson_leftPhi_isBigO (M p : ℕ)
     Asymptotics.IsBigO Filter.atTop
       (fun x : ℝ => ∑' j : ℕ, poisson_leftPhi F φ x j)
       (fun x : ℝ => G x / x ^ M) := by
-  let q := p + M
-  let B := ∑ r ∈ Finset.range (2 * q + 1),
-    |(twoAssocStirlingSecond (2 * q) r : ℝ)|
-  have hB : 0 ≤ B := Finset.sum_nonneg fun _ _ => abs_nonneg _
-  refine Asymptotics.IsBigO.of_bound (L * B * 2 ^ (2 * q)) ?_
-  filter_upwards [hG_ge, Filter.eventually_ge_atTop (2 : ℝ)] with x hG hx
-  have hxpos : 0 < x := lt_of_lt_of_le (by norm_num) hx
-  have hx0 : x ≠ 0 := ne_of_gt hxpos
-  let K := L * x ^ p * (2 / x) ^ (2 * q)
-  have hK : 0 ≤ K := by positivity
-  have hterm : ∀ j : ℕ, ‖poisson_leftPhi F φ x j‖ ≤
-      K * (Real.exp (-x) * |(j : ℝ) - x| ^ (2 * q) *
-        (x ^ j / (Nat.factorial j : ℝ))) := by
-    intro j
-    by_cases hj : (j : ℝ) < x / 2
-    · have hjx : (j : ℝ) + 1 ≤ x := by linarith
-      have hmarkov : (1 : ℝ) ≤
-          (2 / x) ^ (2 * q) * |(j : ℝ) - x| ^ (2 * q) := by
-        simpa only [pow_zero, zero_add] using poisson_left_markov x j 0 (2 * q) hxpos hj
-      have hw : 0 ≤ poisson_weight x j := by
-        exact mul_nonneg (Real.exp_pos _).le
-          (div_nonneg (pow_nonneg hxpos.le j) (Nat.cast_nonneg _))
-      have hφj : ‖φ (j : ℝ)‖ ≤ L * x ^ p :=
-        (hφ j).trans (mul_le_mul_of_nonneg_left
-          (pow_le_pow_left₀ (by positivity) hjx p) hL)
-      by_cases hjF : j ∈ F
-      · simp only [poisson_leftPhi, hj, hjF, ↓reduceIte, norm_zero]
-        positivity
-      · simp only [poisson_leftPhi, hj, hjF, ↓reduceIte]
-        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hw]
-        calc
-          poisson_weight x j * ‖φ (j : ℝ)‖ ≤
-              poisson_weight x j * (L * x ^ p) := by gcongr
-          _ ≤ poisson_weight x j * (L * x ^ p) *
-              ((2 / x) ^ (2 * q) * |(j : ℝ) - x| ^ (2 * q)) := by
-            simpa only [mul_one] using mul_le_mul_of_nonneg_left hmarkov
-              (mul_nonneg hw (mul_nonneg hL (pow_nonneg hxpos.le p)))
-          _ = K * (Real.exp (-x) * |(j : ℝ) - x| ^ (2 * q) *
-              (x ^ j / (Nat.factorial j : ℝ))) := by
-            simp only [K, poisson_weight]
-            ring
-    · simp only [poisson_leftPhi, hj, ↓reduceIte, norm_zero]
+  refine poisson_leftPoly_isBigO M p G L hL hG_ge (poisson_leftPhi F φ) ?_
+  filter_upwards [Filter.eventually_ge_atTop (2 : ℝ)] with x hx
+  intro j
+  have hw := poisson_weight_nonneg (x := x) (by linarith) j
+  by_cases hj : (j : ℝ) < x / 2
+  · simp only [poisson_leftPhi, hj, ↓reduceIte]
+    split_ifs with hjF
+    · rw [norm_zero]
       positivity
-  have hbound : ‖∑' j : ℕ, poisson_leftPhi F φ x j‖ ≤ K * (B * x ^ q) :=
-    poisson_tsum_norm_le_evenMoment_pow x K (by linarith) hK q (poisson_leftPhi F φ x) hterm
-  have htarget : ‖G x / x ^ M‖ = G x / x ^ M := by
-    rw [Real.norm_eq_abs, abs_of_nonneg]
-    exact div_nonneg (by linarith) (pow_nonneg hxpos.le M)
-  calc
-    ‖∑' j : ℕ, poisson_leftPhi F φ x j‖ ≤ K * (B * x ^ q) := hbound
-    _ = (L * B * 2 ^ (2 * q)) * (1 / x ^ M) := by
-      simp only [K, q]
-      rw [div_pow]
-      field_simp
-      ring
-    _ ≤ (L * B * 2 ^ (2 * q)) * (G x / x ^ M) := by gcongr
-    _ = (L * B * 2 ^ (2 * q)) * ‖G x / x ^ M‖ := by rw [htarget]
+    · rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hw]
+      have hjx : (j : ℝ) + 1 ≤ x := by linarith
+      apply mul_le_mul_of_nonneg_left _ hw
+      exact (hφ j).trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hjx p) hL)
+  · simp [poisson_leftPhi, hj]
 
 private noncomputable def poisson_leftTaylorTerm (n : ℕ) (φ : ℝ → ℂ)
     (x : ℝ) (j : ℕ) : ℂ :=
@@ -1524,6 +1325,17 @@ private noncomputable def poisson_leftTaylorTerm (n : ℕ) (φ : ℝ → ℂ)
       (iteratedDeriv n φ x / (Nat.factorial n : ℂ))
   else 0
 
+private lemma poisson_leftTaylorTerm_le (n : ℕ) (φ : ℝ → ℂ) {x K : ℝ}
+    (hx : 0 ≤ x) (hK : ‖iteratedDeriv n φ x / (Nat.factorial n : ℂ)‖ ≤ K) (j : ℕ) :
+    ‖poisson_leftTaylorTerm n φ x j‖ ≤ if (j : ℝ) < x / 2 then
+      poisson_weight x j * |(j : ℝ) - x| ^ n * K else 0 := by
+  by_cases hj : (j : ℝ) < x / 2
+  · have hw := poisson_weight_nonneg hx j
+    simp only [poisson_leftTaylorTerm, hj, ↓reduceIte, norm_mul, Complex.norm_real,
+      Real.norm_eq_abs, abs_of_nonneg hw, abs_pow]
+    exact mul_le_mul_of_nonneg_left hK (by positivity)
+  · simp [poisson_leftTaylorTerm, hj]
+
 private lemma poisson_leftTaylorTerm_zero_isBigO (M p : ℕ)
     (φ : ℝ → ℂ) (G : ℝ → ℝ) (C : ℝ) (hC : 0 ≤ C)
     (hφ_poly : ∀ᶠ x in Filter.atTop, ‖φ x‖ ≤ C * x ^ p)
@@ -1531,57 +1343,10 @@ private lemma poisson_leftTaylorTerm_zero_isBigO (M p : ℕ)
     Asymptotics.IsBigO Filter.atTop
       (fun x : ℝ => ∑' j : ℕ, poisson_leftTaylorTerm 0 φ x j)
       (fun x : ℝ => G x / x ^ M) := by
-  let q := p + M
-  let B := ∑ r ∈ Finset.range (2 * q + 1),
-    |(twoAssocStirlingSecond (2 * q) r : ℝ)|
-  have hB : 0 ≤ B := Finset.sum_nonneg fun _ _ => abs_nonneg _
-  refine Asymptotics.IsBigO.of_bound (C * B * 2 ^ (2 * q)) ?_
-  filter_upwards [hφ_poly, hG_ge, Filter.eventually_ge_atTop (2 : ℝ)] with x hφ hG hx
-  have hxpos : 0 < x := lt_of_lt_of_le (by norm_num) hx
-  have hx0 : x ≠ 0 := ne_of_gt hxpos
-  let K := C * x ^ p * (2 / x) ^ (2 * q)
-  have hK : 0 ≤ K := by positivity
-  have hterm : ∀ j : ℕ, ‖poisson_leftTaylorTerm 0 φ x j‖ ≤
-      K * (Real.exp (-x) * |(j : ℝ) - x| ^ (2 * q) *
-        (x ^ j / (Nat.factorial j : ℝ))) := by
-    intro j
-    by_cases hj : (j : ℝ) < x / 2
-    · have hmarkov : (1 : ℝ) ≤
-          (2 / x) ^ (2 * q) * |(j : ℝ) - x| ^ (2 * q) := by
-        simpa only [pow_zero, zero_add] using poisson_left_markov x j 0 (2 * q) hxpos hj
-      have hw : 0 ≤ poisson_weight x j := by
-        exact mul_nonneg (Real.exp_pos _).le
-          (div_nonneg (pow_nonneg hxpos.le j) (Nat.cast_nonneg _))
-      simp only [poisson_leftTaylorTerm, hj, ↓reduceIte, pow_zero, Nat.factorial_zero,
-        Nat.cast_one, div_one, iteratedDeriv_zero, Complex.ofReal_one, mul_one]
-      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hw]
-      calc
-        poisson_weight x j * ‖φ x‖ ≤ poisson_weight x j * (C * x ^ p) := by gcongr
-        _ ≤ poisson_weight x j * (C * x ^ p) *
-            ((2 / x) ^ (2 * q) * |(j : ℝ) - x| ^ (2 * q)) := by
-          simpa only [mul_one] using mul_le_mul_of_nonneg_left hmarkov
-            (mul_nonneg hw (mul_nonneg hC (pow_nonneg hxpos.le p)))
-        _ = K * (Real.exp (-x) * |(j : ℝ) - x| ^ (2 * q) *
-            (x ^ j / (Nat.factorial j : ℝ))) := by
-          simp only [K, poisson_weight]
-          ring
-    · simp only [poisson_leftTaylorTerm, hj, ↓reduceIte, norm_zero]
-      positivity
-  have hbound : ‖∑' j : ℕ, poisson_leftTaylorTerm 0 φ x j‖ ≤ K * (B * x ^ q) :=
-    poisson_tsum_norm_le_evenMoment_pow x K (by linarith) hK q
-      (poisson_leftTaylorTerm 0 φ x) hterm
-  have htarget : ‖G x / x ^ M‖ = G x / x ^ M := by
-    rw [Real.norm_eq_abs, abs_of_nonneg]
-    exact div_nonneg (by linarith) (pow_nonneg hxpos.le M)
-  calc
-    ‖∑' j : ℕ, poisson_leftTaylorTerm 0 φ x j‖ ≤ K * (B * x ^ q) := hbound
-    _ = (C * B * 2 ^ (2 * q)) * (1 / x ^ M) := by
-      simp only [K, q]
-      rw [div_pow]
-      field_simp
-      ring
-    _ ≤ (C * B * 2 ^ (2 * q)) * (G x / x ^ M) := by gcongr
-    _ = (C * B * 2 ^ (2 * q)) * ‖G x / x ^ M‖ := by rw [htarget]
+  refine poisson_leftPoly_isBigO M p G C hC hG_ge (poisson_leftTaylorTerm 0 φ) ?_
+  filter_upwards [hφ_poly, Filter.eventually_ge_atTop (0 : ℝ)] with x hφ hx
+  simpa only [pow_zero, mul_one] using
+    poisson_leftTaylorTerm_le 0 φ hx (K := C * x ^ p) (by simpa using hφ)
 
 private lemma poisson_leftTaylorTerm_pos_isBigO (M p n : ℕ) (hn : 0 < n)
     (hnq : n ≤ 2 * (p + M)) (φ : ℝ → ℂ) (G : ℝ → ℝ) (A : ℝ) (hA : 1 ≤ A)
@@ -1605,49 +1370,14 @@ private lemma poisson_leftTaylorTerm_pos_isBigO (M p n : ℕ) (hn : 0 < n)
   have hG0 : 0 ≤ G x := by linarith
   have hnr : n + r = 2 * q := by simp only [r, q]; omega
   let K := G x * (A / x) ^ n * (2 / x) ^ r
-  have hK : 0 ≤ K := by positivity
-  have hterm : ∀ j : ℕ, ‖poisson_leftTaylorTerm n φ x j‖ ≤
-      K * (Real.exp (-x) * |(j : ℝ) - x| ^ (2 * q) *
-        (x ^ j / (Nat.factorial j : ℝ))) := by
-    intro j
-    by_cases hj : (j : ℝ) < x / 2
-    · have hmarkov : |(j : ℝ) - x| ^ n ≤
-          (2 / x) ^ r * |(j : ℝ) - x| ^ (2 * q) := by
-        rw [← hnr]
-        exact poisson_left_markov x j n r hxpos hj
-      have hw : 0 ≤ poisson_weight x j := by
-        exact mul_nonneg (Real.exp_pos _).le
-          (div_nonneg (pow_nonneg hxpos.le j) (Nat.cast_nonneg _))
-      have hwnorm : ‖(poisson_weight x j : ℂ)‖ = poisson_weight x j := by
-        rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hw]
-      have hpownorm : ‖((((j : ℝ) - x) ^ n : ℝ) : ℂ)‖ =
-          |(j : ℝ) - x| ^ n := by
-        rw [Complex.norm_real, Real.norm_eq_abs, abs_pow]
-      simp only [poisson_leftTaylorTerm, hj, ↓reduceIte]
-      rw [norm_mul, norm_mul, hwnorm, hpownorm]
-      calc
-        poisson_weight x j * |(j : ℝ) - x| ^ n *
-            ‖iteratedDeriv n φ x / (Nat.factorial n : ℂ)‖ ≤
-          poisson_weight x j * |(j : ℝ) - x| ^ n *
-            (G x * (A / x) ^ n) := by gcongr; exact hder.2
-        _ ≤ poisson_weight x j *
-            ((2 / x) ^ r * |(j : ℝ) - x| ^ (2 * q)) *
-              (G x * (A / x) ^ n) := by gcongr
-        _ = K * (Real.exp (-x) * |(j : ℝ) - x| ^ (2 * q) *
-            (x ^ j / (Nat.factorial j : ℝ))) := by
-          simp only [K, poisson_weight]
-          ring
-    · simp only [poisson_leftTaylorTerm, hj, ↓reduceIte, norm_zero]
-      positivity
   have hbound : ‖∑' j : ℕ, poisson_leftTaylorTerm n φ x j‖ ≤ K * (B * x ^ q) :=
-    poisson_tsum_norm_le_evenMoment_pow x K (by linarith) hK q
-      (poisson_leftTaylorTerm n φ x) hterm
+    poisson_leftMoment_le (x := x) (by linarith) (K := G x * (A / x) ^ n)
+      (by positivity) n r q hnr (poisson_leftTaylorTerm n φ x)
+      (poisson_leftTaylorTerm_le n φ hxpos.le hder.2)
   have hqM : M ≤ q := by simp only [q]; omega
   have hratio : G x / x ^ q ≤ G x / x ^ M :=
     div_le_div_of_nonneg_left hG0 (pow_pos hxpos M) (pow_le_pow_right₀ (by linarith) hqM)
-  have htarget : ‖G x / x ^ M‖ = G x / x ^ M := by
-    rw [Real.norm_eq_abs, abs_of_nonneg]
-    exact div_nonneg hG0 (pow_nonneg hxpos.le M)
+  have htarget := Real.norm_of_nonneg (div_nonneg hG0 (pow_nonneg hxpos.le M))
   calc
     ‖∑' j : ℕ, poisson_leftTaylorTerm n φ x j‖ ≤ K * (B * x ^ q) := hbound
     _ = (A ^ n * 2 ^ r * B) * (G x / x ^ q) := by

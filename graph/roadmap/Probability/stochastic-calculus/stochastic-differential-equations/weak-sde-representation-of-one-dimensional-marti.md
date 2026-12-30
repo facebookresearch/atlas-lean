@@ -23,14 +23,15 @@ so $X$ is a weak solution of the corresponding SDE.
 - [Martingales and martingale problems are preserved by the usual augmentation](../../martingales/stopping-times-and-martingale-problems/martingales-and-martingale-problems-are-preserve.md)
 - [Lévy characterization of Brownian motion](../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/levy-characterization-of-brownian-motion.md)
 
-## Expansion
+## Proof depends on
 
-A full proof applies the martingale property to cutoffs of $f(x)=x$ and $f(x)=x^2$, localized at exit times of compact subintervals of $I$, to identify $M$ and $\langle M\rangle$; checks that the two integrands in $W$ are admissible and that $\langle W\rangle_t=t$; and verifies $\int\sqrt{a(X)}\,dW=M$ because $\int\mathbf 1_{\{a(X)=0\}}\,d\langle M\rangle=0$. It should check:
-
-- the full test domain is needed: on the domain spanned by $1$ and $x$, Brownian motion stopped at a hitting time solves the zero operator, and with such a domain the conclusion $dX=0$ would be false;
-- for Feller's diffusion, $a(x)=\gamma x$ vanishes at $0$, and the enlargement by $W'$ handles the set $\{a(X)=0\}$.
+- [Cutoff tests for the drift and bracket on an interval](interval-diffusion-cutoff-tests.md)
+- [Brownian representation from a bracket density](brownian-representation/representation.md)
 
 ## Sources
 
 - D. W. Stroock and S. R. S. Varadhan, *Multidimensional Diffusion Processes*, Grundlehren 233, Springer, 1979, <https://books.google.com/books?id=vKC1BwAAQBAJ>, weak solutions from martingale problems.
 - I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*, 2nd ed., Graduate Texts in Mathematics 113, Springer, 1991, <https://link.springer.com/book/10.1007/978-1-4612-0949-2>, martingale problem and weak solutions (Ch. 5, topic).
+- P. J. C. Spreij, [*Stochastic integration*](https://staff.fnwi.uva.nl/p.j.c.spreij/onderwijs/master/si.pdf), University of Amsterdam lecture notes, May 17, 2024, §10.4, proof of Theorem 10.14 through the bracket identification, pp. 97–98 (cutoff tests on the real line with fixed start), and §8.1, Proposition 8.1 and its proof, pp. 60–61 (the independent Brownian integral on the zero set).
+- A. Etheridge, [*Continuous martingales and stochastic calculus*](https://www.stats.ox.ac.uk/~etheridg/ctsmartingales.pdf), University of Oxford lecture notes, March 11, 2018, §5.4, Corollary 5.22(i), p. 35 (stopping a martingale), and §7.3, Definition 7.10 and Theorem 7.11, pp. 54–55 (local stochastic integration).
+- S. P. Lalley, [*Stochastic Differential Equations*](https://www.stat.uchicago.edu/~lalley/Courses/385/SDE.pdf), University of Chicago, Statistics 385, December 2, 2016, §3, (16)–(17), p. 7 (Feller diffusion with absorption at zero and variance coefficient $a(x)=\sigma^2 x$).

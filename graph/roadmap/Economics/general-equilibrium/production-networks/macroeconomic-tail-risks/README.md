@@ -10,7 +10,6 @@ The definitions above compare tail probabilities of aggregate output with those 
 
 - [Macroeconomic tail risk of a multisector economy](macroeconomic-tail-risk-of-a-multisector-economy.md)
 - [Aggregate output as a Domar-weighted sum of shocks](aggregate-output-as-a-domar-weighted-sum-of-shocks.md)
-- [Tail risk and kurtosis](tail-risk-and-kurtosis.md)
 - [Finite economies inherit microeconomic tail risks](finite-economies-inherit-microeconomic-tail-risks.md)
 - [Tail ratios of simple economies](tail-ratios-of-simple-economies.md)
 - [Normal shocks create no macroeconomic tail risks](normal-shocks-create-no-macroeconomic-tail-risks.md)

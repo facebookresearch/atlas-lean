@@ -8,20 +8,23 @@ modules), and $D \circ D$ is isomorphic to the identity on both.
 
 In particular $D(R) = E$ and $D(E) = R$.
 
-## Expansion
-
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: Noetherian rings; local rings. It also links, under Proof depends on, the results its proof uses that have no page of their own: the characterization of modules with the ascending and the descending chain condition by presentations by $R$ and by $E$ (Stacks Lemma 47.7.7).
-
 ## Depends on
 
 - [Residue field of a local ring](../../local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Injective hull of a module](injective-hull.md)
 - [Adically complete modules](../../adic-and-derived-completion/adic-completion/adically-complete-module.md)
 - [A module is Noetherian iff every increasing chain of submodules stabilizes](../../../noetherian-and-artinian-rings/noetherian-acc.md)
+- [Local ring](../../local-rings-and-residue-fields/local-ring.md)
+- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Artinian module](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-module.md)
 
 ## Proof depends on
 
 - [Endomorphisms of the injective hull of the residue field](matlis-endomorphism-ring.md)
+- [Maps to the injective hull of the residue field separate elements](maps-to-the-injective-hull-of-the-residue-field-separate-elements.md)
+- [Artinian modules over a complete Noetherian local ring as submodules of powers of the injective hull of the residue field](artinian-modules-over-a-complete-noetherian-local-ring.md)
+- [Finitely generated modules over a Noetherian ring are Noetherian](../../../noetherian-and-artinian-rings/finitely-generated-module-noetherian.md)
+- [The five lemma in an abelian category — statement](../../../../CategoryTheory/homological-algebra/complexes-and-homology/exact-sequences-and-diagram-lemmas/the-five-lemma-in-an-abelian-category/statement.md)
 
 ## Sources
 

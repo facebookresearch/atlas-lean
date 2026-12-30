@@ -14,7 +14,7 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.GroupTheory.FreeGroup.Reduce
 import Mathlib.SetTheory.Cardinal.Free
-import Mathlib.LinearAlgebra.CrossProduct
+import MathlibExt.LinearAlgebra.CrossProduct
 import Mathlib.LinearAlgebra.Matrix.DotProduct
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.Real.Pi.Irrational
@@ -501,129 +501,6 @@ private def btEll (s : Fin 2 × Bool) : Fin 3 → ZMod 5 :=
   else if s = (1, true) then ![0, 1, 3]
   else ![0, 3, 1]
 
-/-- The first generator preserves cross products. -/
-private theorem btCross_genA (u v : Fin 3 → ℝ) :
-    crossProduct
-        (Matrix.mulVec (btGenA : Matrix (Fin 3) (Fin 3) ℝ) u)
-        (Matrix.mulVec (btGenA : Matrix (Fin 3) (Fin 3) ℝ) v) =
-      Matrix.mulVec (btGenA : Matrix (Fin 3) (Fin 3) ℝ)
-        (crossProduct u v) := by
-  rw [btGenA_mat]
-  ext i
-  fin_cases i <;>
-    simp only [cross_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_three,
-      Fin.isValue, Fin.zero_eta, Fin.mk_one, Matrix.of_apply, Matrix.cons_val',
-      Matrix.cons_val_zero, Matrix.cons_val_fin_one, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.tail_cons, Matrix.cons_val_succ',
-      Matrix.head_cons, Matrix.head_fin_const] <;>
-    ring
-
-/-- The second generator preserves cross products. -/
-private theorem btCross_genB (u v : Fin 3 → ℝ) :
-    crossProduct
-        (Matrix.mulVec (btGenB : Matrix (Fin 3) (Fin 3) ℝ) u)
-        (Matrix.mulVec (btGenB : Matrix (Fin 3) (Fin 3) ℝ) v) =
-      Matrix.mulVec (btGenB : Matrix (Fin 3) (Fin 3) ℝ)
-        (crossProduct u v) := by
-  rw [btGenB_mat]
-  ext i
-  fin_cases i <;>
-    simp only [cross_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_three,
-      Fin.isValue, Fin.zero_eta, Fin.mk_one, Matrix.of_apply, Matrix.cons_val',
-      Matrix.cons_val_zero, Matrix.cons_val_fin_one, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.tail_cons, Matrix.cons_val_succ',
-      Matrix.head_cons, Matrix.head_fin_const] <;>
-    ring
-
-/-- The transpose of a cross-preserving orthogonal matrix preserves cross
-products. -/
-private theorem btCross_transpose (M : Matrix (Fin 3) (Fin 3) ℝ)
-    (hM : M ∈ Matrix.unitaryGroup (Fin 3) ℝ)
-    (hcross : ∀ u v : Fin 3 → ℝ,
-      crossProduct (Matrix.mulVec M u) (Matrix.mulVec M v) =
-        Matrix.mulVec M (crossProduct u v)) (u v : Fin 3 → ℝ) :
-    crossProduct
-        (Matrix.mulVec (Matrix.transpose M) u)
-        (Matrix.mulVec (Matrix.transpose M) v) =
-      Matrix.mulVec (Matrix.transpose M) (crossProduct u v) := by
-  have hMtM : Matrix.transpose M * M = 1 := by
-    have h := (Matrix.mem_unitaryGroup_iff').mp hM
-    rwa [Matrix.star_eq_conjTranspose,
-      Matrix.conjTranspose_eq_transpose_of_trivial] at h
-  have hMMt : M * Matrix.transpose M = 1 := by
-    have h := Matrix.mem_unitaryGroup_iff.mp hM
-    rwa [Matrix.star_eq_conjTranspose,
-      Matrix.conjTranspose_eq_transpose_of_trivial] at h
-  have hinj : Function.Injective (Matrix.mulVec M) := by
-    intro a b hab
-    have h2 := congrArg (Matrix.mulVec (Matrix.transpose M)) hab
-    simp only [Matrix.mulVec_mulVec, hMtM, Matrix.one_mulVec] at h2
-    exact h2
-  have e : ∀ w : Fin 3 → ℝ,
-      Matrix.mulVec M (Matrix.mulVec (Matrix.transpose M) w) = w := by
-    intro w
-    rw [Matrix.mulVec_mulVec, hMMt, Matrix.one_mulVec]
-  apply hinj
-  simp only [← hcross, e]
-
-/-- Every matrix in the image preserves cross products. -/
-private theorem btRho_cross (w : FreeGroup (Fin 2)) (u v : Fin 3 → ℝ) :
-    crossProduct
-        (Matrix.mulVec (btRho w : Matrix (Fin 3) (Fin 3) ℝ) u)
-        (Matrix.mulVec (btRho w : Matrix (Fin 3) (Fin 3) ℝ) v) =
-      Matrix.mulVec (btRho w : Matrix (Fin 3) (Fin 3) ℝ) (crossProduct u v) := by
-  induction w using FreeGroup.induction_on generalizing u v with
-  | one =>
-    simp only [map_one, Submonoid.coe_one, Matrix.one_mulVec]
-  | of x =>
-    have hx : x = 0 ∨ x = 1 := by fin_cases x <;> simp
-    rcases hx with rfl | rfl
-    · have h0 : (btRho (FreeGroup.of (0 : Fin 2)) : Matrix (Fin 3) (Fin 3) ℝ)
-          = (btGenA : Matrix (Fin 3) (Fin 3) ℝ) := by
-        simp only [btRho, FreeGroup.lift_apply_of, btGenFun,
-          Matrix.cons_val_zero]
-      rw [h0]
-      exact btCross_genA u v
-    · have h1 : (btRho (FreeGroup.of (1 : Fin 2)) : Matrix (Fin 3) (Fin 3) ℝ)
-          = (btGenB : Matrix (Fin 3) (Fin 3) ℝ) := by
-        simp only [btRho, FreeGroup.lift_apply_of, btGenFun,
-          Matrix.cons_val_one, Matrix.cons_val_zero]
-      rw [h1]
-      exact btCross_genB u v
-  | inv_of x ih =>
-    have hM : (btRho ((FreeGroup.of x)⁻¹) : Matrix (Fin 3) (Fin 3) ℝ)
-        = Matrix.transpose (btRho (FreeGroup.of x) : Matrix (Fin 3) (Fin 3) ℝ) := by
-      rw [map_inv, ← Unitary.star_eq_inv, Unitary.coe_star,
-        Matrix.star_eq_conjTranspose,
-        Matrix.conjTranspose_eq_transpose_of_trivial]
-    rw [hM]
-    exact btCross_transpose _ (btRho (FreeGroup.of x)).2 ih u v
-  | mul x y ihx ihy =>
-    have hM : (btRho (x * y) : Matrix (Fin 3) (Fin 3) ℝ)
-        = (btRho x : Matrix (Fin 3) (Fin 3) ℝ)
-          * (btRho y : Matrix (Fin 3) (Fin 3) ℝ) := by
-      rw [map_mul, Submonoid.coe_mul]
-    rw [hM, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ihx, ihy,
-      Matrix.mulVec_mulVec]
-
-/-- Every matrix in the image is orthogonal. -/
-private theorem btRho_star_mul (w : FreeGroup (Fin 2)) :
-    star (btRho w : Matrix (Fin 3) (Fin 3) ℝ) * (btRho w : Matrix (Fin 3) (Fin 3) ℝ) = 1 :=
-  (Matrix.mem_unitaryGroup_iff').mp (btRho w).2
-
-/-- Every matrix in the image preserves dot products. -/
-private theorem btRho_dot (w : FreeGroup (Fin 2)) (u v : Fin 3 → ℝ) :
-    dotProduct
-        (Matrix.mulVec (btRho w : Matrix (Fin 3) (Fin 3) ℝ) u)
-        (Matrix.mulVec (btRho w : Matrix (Fin 3) (Fin 3) ℝ) v) =
-      dotProduct u v := by
-  have hort : Matrix.transpose (btRho w : Matrix (Fin 3) (Fin 3) ℝ)
-      * (btRho w : Matrix (Fin 3) (Fin 3) ℝ) = 1 := by
-    have h := btRho_star_mul w
-    rwa [Matrix.star_eq_conjTranspose,
-      Matrix.conjTranspose_eq_transpose_of_trivial] at h
-  rw [Matrix.dotProduct_mulVec, Matrix.vecMul_mulVec, hort, Matrix.vecMul_one]
-
 /-- Transposes of the generators in explicit form. -/
 private theorem btGenA_transpose :
     Matrix.transpose (btGenA : Matrix (Fin 3) (Fin 3) ℝ) =
@@ -905,41 +782,23 @@ private theorem btFix_cross_eq_zero (w : FreeGroup (Fin 2)) (hw : w ≠ 1)
     fun h0 => hne ((dotProduct_self_eq_zero).mp h0)
   have hMn : Matrix.mulVec (btRho w : Matrix (Fin 3) (Fin 3) ℝ)
       (crossProduct u v) = crossProduct u v := by
-    rw [← btRho_cross, hu, hv]
-  have hdu : ∀ x : Fin 3 → ℝ,
-      dotProduct (Matrix.mulVec (btRho w : Matrix (Fin 3) (Fin 3) ℝ) x - x) u
-        = 0 := by
-    intro x
-    have hMx : dotProduct
-        (Matrix.mulVec (btRho w : Matrix (Fin 3) (Fin 3) ℝ) x) u =
-        dotProduct x u := by
-      have e := btRho_dot w x u
-      rw [hu] at e
-      exact e
-    rw [sub_dotProduct, hMx, sub_self]
-  have hdv : ∀ x : Fin 3 → ℝ,
-      dotProduct (Matrix.mulVec (btRho w : Matrix (Fin 3) (Fin 3) ℝ) x - x) v
-        = 0 := by
-    intro x
-    have hMx : dotProduct
-        (Matrix.mulVec (btRho w : Matrix (Fin 3) (Fin 3) ℝ) x) v =
-        dotProduct x v := by
-      have e := btRho_dot w x v
-      rw [hv] at e
-      exact e
-    rw [sub_dotProduct, hMx, sub_self]
-  have hdn : ∀ x : Fin 3 → ℝ,
-      dotProduct (Matrix.mulVec (btRho w : Matrix (Fin 3) (Fin 3) ℝ) x - x)
-        (crossProduct u v) = 0 := by
-    intro x
-    have hMx : dotProduct
-        (Matrix.mulVec (btRho w : Matrix (Fin 3) (Fin 3) ℝ) x)
-        (crossProduct u v) =
-        dotProduct x (crossProduct u v) := by
-      have e := btRho_dot w x (crossProduct u v)
-      rw [hMn] at e
-      exact e
-    rw [sub_dotProduct, hMx, sub_self]
+    have hdet :
+        Matrix.detMonoidHom.comp ((Matrix.unitaryGroup (Fin 3) ℝ).subtype.comp btRho) = 1 := by
+      apply FreeGroup.ext_hom
+      intro i
+      fin_cases i <;> norm_num [btRho, btGenFun, Matrix.det_fin_three, btGenA_mat, btGenB_mat]
+    have hdw : (btRho w : Matrix (Fin 3) (Fin 3) ℝ).det = 1 := DFunLike.congr_fun hdet w
+    simpa only [hu, hv, hdw, one_smul] using
+      (Matrix.mulVec_cross_mulVec_of_mem_orthogonalGroup (btRho w).2 u v).symm
+  have hdot {y : Fin 3 → ℝ} (hy : Matrix.mulVec (btRho w).1 y = y) (x : Fin 3 → ℝ) :
+      dotProduct (Matrix.mulVec (btRho w).1 x - x) y = 0 := by
+    rw [sub_dotProduct]
+    nth_rw 1 [← hy]
+    rw [Matrix.dotProduct_mulVec, Matrix.vecMul_mulVec,
+      (Matrix.mem_orthogonalGroup_iff' _ _).mp (btRho w).2, Matrix.vecMul_one, sub_self]
+  have hdu := hdot hu
+  have hdv := hdot hv
+  have hdn := hdot hMn
   have hcross : ∀ x : Fin 3 → ℝ,
       crossProduct (Matrix.mulVec (btRho w : Matrix (Fin 3) (Fin 3) ℝ) x - x)
         (crossProduct u v) = 0 := by
@@ -1646,18 +1505,6 @@ private theorem btOmega_halves :
 
 /-! ## From the free locus back to the ball -/
 
-/-- `ofLp` preserves addition, zero and negation. -/
-private theorem btOfLp_add (a b : btE) :
-    WithLp.ofLp (a + b) = WithLp.ofLp a + WithLp.ofLp b :=
-  map_add (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 3 => ℝ)) a b
-
-private theorem btOfLp_zero : WithLp.ofLp (0 : btE) = 0 :=
-  map_zero (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 3 => ℝ))
-
-private theorem btOfLp_neg (a : btE) :
-    WithLp.ofLp (-a) = -(WithLp.ofLp a) :=
-  map_neg (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 3 => ℝ)) a
-
 /-- Centre of the absorbing rotation for the ball. -/
 private noncomputable def btC : btE := WithLp.toLp 2 ![1 / 2, 0, (0 : ℝ)]
 
@@ -1667,20 +1514,6 @@ private theorem btC_coords : WithLp.ofLp btC = ![1 / 2, 0, (0 : ℝ)] := by
 
 private theorem btC_coord0 : WithLp.ofLp btC 0 = 1 / 2 := by
   simp [btC_coords, Matrix.cons_val_zero]
-
-/-- The norm of the rotation centre. -/
-private theorem btC_norm : ‖btC‖ = 1 / 2 := by
-  have e0 : btC 0 = (1 / 2 : ℝ) := rfl
-  have e1 : btC 1 = (0 : ℝ) := rfl
-  have e2 : btC 2 = (0 : ℝ) := rfl
-  rw [EuclideanSpace.norm_eq, Fin.sum_univ_three, e0, e1, e2]
-  have h1 : ‖(1 / 2 : ℝ)‖ = 1 / 2 := by
-    rw [Real.norm_eq_abs]
-    norm_num
-  rw [h1, norm_zero]
-  have h2 : (1 / 2 : ℝ) ^ 2 + (0 : ℝ) ^ 2 + (0 : ℝ) ^ 2 = (1 / 2) ^ 2 := by ring
-  rw [h2]
-  exact Real.sqrt_sq (by norm_num)
 
 /-- The absorbing rotation about the vertical line through `btC`. -/
 private noncomputable def btSigma : btE ≃ᵢ btE :=
@@ -1721,7 +1554,8 @@ private theorem btCongr_ball_punctured :
         ≤ ‖btC‖ + ‖btIsoOfUnitary (btRotZ ((n : ℝ) * 1)) (0 + -btC)‖ :=
           norm_add_le _ _
       _ = 1 := by
-          rw [btC_norm, btIsoOfUnitary_norm, zero_add, norm_neg, btC_norm]
+          rw [btIsoOfUnitary_norm, zero_add, norm_neg]
+          simp [EuclideanSpace.norm_eq, Fin.sum_univ_three, btC, Real.norm_eq_abs]
           norm_num
   have hY : ∀ n : ℕ, (⇑btSigma)^[n] '' ({0} : Set btE) ⊆
       Metric.closedBall (0 : btE) 1 := by
@@ -1738,9 +1572,8 @@ private theorem btCongr_ball_punctured :
     have hMfix : Matrix.mulVec (btRotZ ((n : ℝ) * 1) : Matrix (Fin 3) (Fin 3) ℝ)
         (-(WithLp.ofLp btC)) = -(WithLp.ofLp btC) := by
       have e := congrArg WithLp.ofLp hfixpt
-      rw [btIsoOfUnitary_apply, btOfLp_add, btOfLp_zero, btOfLp_neg] at e
-      rw [zero_add] at e
-      exact e
+      simpa only [btIsoOfUnitary_apply, WithLp.ofLp_add, WithLp.ofLp_zero, WithLp.ofLp_neg,
+        zero_add] using e
     have hcos : Real.cos ((n : ℝ) * 1) = 1 := by
       apply btRotZ_fix_cos _ _ hMfix
       intro hcon2
@@ -1786,19 +1619,6 @@ private theorem btRotY_mulVec (a b : ℝ) (Z : Fin 3 → ℝ) :
       Matrix.mulVec (btRotY (a + b) : Matrix (Fin 3) (Fin 3) ℝ) Z := by
   rw [btRotY_add, Submonoid.coe_mul, Matrix.mulVec_mulVec]
 
-/-- Y-rotations act injectively. -/
-private theorem btRotY_inj (a : ℝ) (X Y : Fin 3 → ℝ)
-    (hXY : Matrix.mulVec (btRotY a : Matrix (Fin 3) (Fin 3) ℝ) X =
-      Matrix.mulVec (btRotY a : Matrix (Fin 3) (Fin 3) ℝ) Y) : X = Y := by
-  have e1 := congrArg (Matrix.mulVec (btRotY (-a) : Matrix (Fin 3) (Fin 3) ℝ)) hXY
-  rw [btRotY_mulVec, btRotY_mulVec, neg_add_cancel] at e1
-  have h0 : ∀ Z : Fin 3 → ℝ,
-      Matrix.mulVec (btRotY (0 : ℝ) : Matrix (Fin 3) (Fin 3) ℝ) Z = Z := by
-    intro Z
-    simp [btRotY_zero]
-  simp only [h0] at e1
-  exact e1
-
 /-- The axis never has vanishing outer coordinates. -/
 private theorem btU_nz_all (w : FreeGroup (Fin 2)) :
     ((btU w) 0, (btU w) 2) ≠ (0, 0) := by
@@ -1839,7 +1659,7 @@ private theorem btBadAngle_countable (w v : FreeGroup (Fin 2)) (n : ℕ) (e : Bo
       rw [hmat] at hboth
       have hfix : Matrix.mulVec (btRotY ((n : ℝ) * (t - t₁)) : Matrix (Fin 3) (Fin 3) ℝ) (btU w) =
           btU w :=
-        btRotY_inj _ _ _ hboth
+        (Matrix.UnitaryGroup.toLinearEquiv (btRotY ((n : ℝ) * t₁))).injective hboth
       have hcos : Real.cos ((n : ℝ) * (t - t₁)) = 1 :=
         btRotY_fix_cos _ _ hfix (btU_nz_all w)
       obtain ⟨k, hk⟩ := (Real.cos_eq_one_iff _).mp hcos
@@ -1896,19 +1716,6 @@ private theorem btGoodAngle :
     refine ⟨w, v, n, false, hw, hv, hn, ?_⟩
     rw [hεm] at hcon
     exact hcon
-
-/-- Y-rotations preserve dot products. -/
-private theorem btRotY_dot (θ : ℝ) (u v : Fin 3 → ℝ) :
-    dotProduct
-        (Matrix.mulVec (btRotY θ : Matrix (Fin 3) (Fin 3) ℝ) u)
-        (Matrix.mulVec (btRotY θ : Matrix (Fin 3) (Fin 3) ℝ) v) =
-      dotProduct u v := by
-  have hort : Matrix.transpose (btRotY θ : Matrix (Fin 3) (Fin 3) ℝ)
-      * (btRotY θ : Matrix (Fin 3) (Fin 3) ℝ) = 1 := by
-    have h := (Matrix.mem_unitaryGroup_iff').mp (btRotY θ).2
-    rwa [Matrix.star_eq_conjTranspose,
-      Matrix.conjTranspose_eq_transpose_of_trivial] at h
-  rw [Matrix.dotProduct_mulVec, Matrix.vecMul_mulVec, hort, Matrix.vecMul_one]
 
 /-- The punctured ball is congruent to the free locus. -/
 private theorem btCongr_punctured_omega :
@@ -1969,7 +1776,7 @@ private theorem btCongr_punctured_omega :
       apply hz0
       have hz00 : WithLp.ofLp z = 0 := by rw [hs, h0, zero_smul]
       apply WithLp.ofLp_injective
-      exact hz00.trans btOfLp_zero.symm
+      exact hz00
     have hcoord : WithLp.ofLp ((btIsoOfUnitary (btRotY t))^[n] z) =
         Matrix.mulVec (btRotY (↑n * t) : Matrix (Fin 3) (Fin 3) ℝ)
           (WithLp.ofLp z) := by
@@ -1985,7 +1792,9 @@ private theorem btCongr_punctured_omega :
         (Matrix.mulVec (btRotY (↑n * t) : Matrix (Fin 3) (Fin 3) ℝ) (btU w))
         (Matrix.mulVec (btRotY (↑n * t) : Matrix (Fin 3) (Fin 3) ℝ) (btU w)) =
         1 := by
-      rw [btRotY_dot, btU_dot w hw]
+      rw [Matrix.dotProduct_mulVec, Matrix.vecMul_mulVec,
+        (Matrix.mem_orthogonalGroup_iff' _ _).mp (btRotY (↑n * t)).2, Matrix.vecMul_one,
+        btU_dot w hw]
     have hss : s * s = s' * s' := by
       have e1 : dotProduct
           (s • Matrix.mulVec (btRotY (↑n * t) : Matrix (Fin 3) (Fin 3) ℝ) (btU w))
@@ -2023,24 +1832,6 @@ private def btC₂ : btE := WithLp.toLp 2 ![3, 0, (0 : ℝ)]
 /-- Translation by the second centre. -/
 private noncomputable def btShift : btE ≃ᵢ btE := IsometryEquiv.addRight btC₂
 
-/-- The norm of the second centre. -/
-private theorem btC₂_norm : ‖btC₂‖ = 3 := by
-  have e0 : btC₂ 0 = (3 : ℝ) := rfl
-  have e1 : btC₂ 1 = (0 : ℝ) := rfl
-  have e2 : btC₂ 2 = (0 : ℝ) := rfl
-  rw [EuclideanSpace.norm_eq, Fin.sum_univ_three, e0, e1, e2]
-  have h1 : ‖(3 : ℝ)‖ = 3 := by
-    rw [Real.norm_eq_abs]
-    norm_num
-  rw [h1, norm_zero]
-  have h2 : (3 : ℝ) ^ 2 + (0 : ℝ) ^ 2 + (0 : ℝ) ^ 2 = 3 ^ 2 := by ring
-  rw [h2]
-  exact Real.sqrt_sq (by norm_num)
-
-/-- The distance between the two centres. -/
-private theorem btC₂_dist : dist (0 : btE) btC₂ = 3 := by
-  rw [dist_comm, dist_zero_right, btC₂_norm]
-
 /-- The ball duplicates. -/
 private theorem btCongr_ball_double :
     btCongr (Metric.closedBall (0 : btE) 1)
@@ -2057,7 +1848,7 @@ private theorem btCongr_ball_double :
       (btShift '' Metric.closedBall (0 : btE) 1) := by
     rw [himg]
     apply Metric.closedBall_disjoint_closedBall
-    rw [btC₂_dist]
+    simp [dist_zero_left, EuclideanSpace.norm_eq, Fin.sum_univ_three, btC₂, Real.norm_eq_abs]
     norm_num
   have hBallOm : btCongr (Metric.closedBall (0 : btE) 1) btOmega :=
     btCongr_trans btCongr_ball_punctured btCongr_punctured_omega

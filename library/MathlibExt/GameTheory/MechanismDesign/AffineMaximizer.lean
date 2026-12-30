@@ -64,6 +64,26 @@ noncomputable def weightedGrovesPayment (w : ι → ℝ) (c : S → ℝ)
     (h : ι → (ι → A → ℝ) → ℝ) (f : (ι → A → ℝ) → S) (v : ι → A → ℝ) (i : ι) : ℝ :=
   h i v - (c (f v) + VCG.othersWelfare (weightedProfile w v) i (f v : A)) / w i
 
+/-- **Weighted Groves mechanism.** Finitely many agents report valuations $v_i : A → ℝ$.
+Unlike a general affine maximizer, which allows nonnegative weights not all zero, a weighted
+Groves mechanism requires strictly positive weights and at least one agent.
+
+The choice rule $f$ and payments $p$ have this form on a fixed subrange $S ⊆ A$ if there
+are such weights $w_i$, offsets $c : S → ℝ$ and real pivot terms $h_i$ independent of agent
+$i$'s own report such that at every profile $v$, the rule chooses a maximizer of
+$c(a) + \sum_j w_j v_j(a)$ over $a ∈ S$ and charges each agent $i$
+
+$$p_i(v) = h_i(v_{-i}) - \frac{c(f(v)) + \sum_{j \ne i} w_j v_j(f(v))}{w_i}.$$
+
+Source: [N. Nisan, *Introduction to Mechanism Design (for Computer Scientists)*
+(§9.5.3, Definition 9.30 and Proposition 9.31)][nisan2007algorithmic] (not read; unverified);
+[R. Lavi, *Computationally Efficient Approximation Mechanisms*
+(Definition 12.23)][nisan2007algorithmic] (not read; unverified). -/
+def IsWeightedGrovesMechanism (f : (ι → A → ℝ) → S) (p : (ι → A → ℝ) → ι → ℝ) : Prop :=
+  ∃ (w : ι → ℝ) (c : S → ℝ) (h : ι → (ι → A → ℝ) → ℝ),
+    (∀ i, 0 < w i) ∧ (∃ i, 0 < w i) ∧ MaximizesScore f w c ∧ VCG.IndependentOfOwn h ∧
+    p = weightedGrovesPayment w c h f
+
 /-- At unit weights and zero outcome offsets, the weighted formula is the existing Groves
 payment for the same choice rule and pivot terms. -/
 theorem weightedGrovesPayment_unit (h : ι → (ι → A → ℝ) → ℝ) (f : (ι → A → ℝ) → S)

@@ -394,40 +394,6 @@ private theorem natCard_residueField_adicCompletionIntegers (v : HeightOneSpectr
   rw [Nat.card_congr (IsLocalRing.ResidueField.mapEquiv e).toEquiv,
     Nat.card_congr (PadicInt.residueField (p := primeOf v)).toEquiv, Nat.card_zmod]
 
-/-- Mathlib's isomorphism `ℚ_[p_v] ≃ ℚ_v` maps `ℤ_[p_v]` exactly onto the integers of `ℚ_v`. -/
-private theorem padicEquiv_symm_mem_range_iff (v : HeightOneSpectrum (𝓞 ℚ))
-    [Fact (primeOf v).Prime] (x : ℚ_[primeOf v]) :
-    x ∈ Set.range (algebraMap ℤ_[primeOf v] ℚ_[primeOf v]) ↔
-      (Rat.HeightOneSpectrum.adicCompletion.padicEquiv v).symm x ∈
-        Set.range (algebraMap (v.adicCompletionIntegers ℚ) (v.adicCompletion ℚ)) := by
-  have hb := Rat.HeightOneSpectrum.adicCompletion.padicEquiv_bijOn v
-  have hL : x ∈ Set.range (algebraMap ℤ_[primeOf v] ℚ_[primeOf v]) ↔
-      x ∈ PadicInt.subring (primeOf v) := by
-    rw [PadicInt.mem_subring_iff]
-    constructor
-    · rintro ⟨r, rfl⟩
-      exact r.norm_le_one
-    · intro h
-      exact ⟨⟨x, h⟩, rfl⟩
-  have hR : ∀ y : v.adicCompletion ℚ,
-      y ∈ Set.range (algebraMap (v.adicCompletionIntegers ℚ) (v.adicCompletion ℚ)) ↔
-        y ∈ v.adicCompletionIntegers ℚ := by
-    intro y
-    constructor
-    · rintro ⟨r, rfl⟩
-      exact r.2
-    · intro h
-      exact ⟨⟨y, h⟩, rfl⟩
-  rw [hL, hR]
-  constructor
-  · intro hx
-    obtain ⟨y, hy, hyx⟩ := hb.surjOn hx
-    rw [← hyx, ContinuousAlgEquiv.symm_apply_apply]
-    exact hy
-  · intro hx
-    have := hb.mapsTo hx
-    rwa [ContinuousAlgEquiv.apply_symm_apply] at this
-
 /-- The base change of `E` to `ℚ_v` is the transport of its base change to `ℚ_[p_v]`. -/
 private theorem map_padicEquiv_baseChange (E : WeierstrassCurve ℚ)
     (v : HeightOneSpectrum (𝓞 ℚ)) [Fact (primeOf v).Prime] :
@@ -446,7 +412,9 @@ private theorem hasGoodReduction_minimal_adicCompletion_iff (E : WeierstrassCurv
         (v.adicCompletionIntegers ℚ) ↔
       ((E.baseChange ℚ_[primeOf v]).minimal ℤ_[primeOf v]).HasGoodReduction ℤ_[primeOf v] := by
   rw [← map_padicEquiv_baseChange E v]
-  exact hasGoodReduction_minimal_map_iff _ (padicEquiv_symm_mem_range_iff v) _
+  refine hasGoodReduction_minimal_map_iff _ (fun x => ?_) _
+  exact Equiv.exists_congr (Rat.HeightOneSpectrum.adicCompletionIntegers.padicIntEquiv v).symm
+    fun _ => (Rat.HeightOneSpectrum.adicCompletion.padicEquiv v).symm.toEquiv.apply_eq_iff_eq.symm
 
 /-! ### The Euler factors of the L-function -/
 

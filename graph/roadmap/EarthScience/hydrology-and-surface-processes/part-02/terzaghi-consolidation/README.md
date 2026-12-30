@@ -1,8 +1,8 @@
 # Terzaghi consolidation
 
-One-dimensional consolidation of a saturated layer between two drained faces (Terzaghi): the
-fundamental sine mode of the excess pore pressure, its depth average, and the settlement it
-produces.
+Terzaghi's equation describes how excess pore pressure dissipates in a saturated layer.
+The fundamental mode below uses two drained faces and the full layer thickness. The
+section on general initial data covers both single and double drainage.
 
 ## The fundamental consolidation mode
 
@@ -27,4 +27,17 @@ produces.
 
 ## General initial data
 
-- [Consolidation with square-integrable initial data](consolidation-with-square-integrable-initial-data.md)
+For drainage path $H_{\mathrm{dr}}>0$, the layer has thickness $H_{\mathrm{dr}}$ with one
+face drained and $2H_{\mathrm{dr}}$ with both faces drained. A zero-flux mid-plane is valid
+in the second model exactly for symmetric initial pressure. For square-integrable data,
+convergence in $L^2$ at time zero is a separate requirement from uniform convergence
+on strips bounded away from zero.
+
+- [Sine expansion for a layer with one drained face](consolidation-sine-series.md)
+- [Spectral solution and initial trace for consolidation](spectral-consolidation-solution.md)
+- [Classical consolidation with one or two drained faces](classical-consolidation-boundaries.md)
+- [When the mid-plane is impermeable in a doubly drained layer](consolidation-mid-plane-reflection.md)
+
+## Sources
+
+- Arnold Verruijt, [*Soil Mechanics*](https://geo.verruijt.net/software/SoilMechBook2012.pdf#page=102), Delft University of Technology, 2012 screen version, §§16.1–16.2, pp. 102–103, for the drainage models and the series under uniform loading.

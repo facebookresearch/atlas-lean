@@ -22,9 +22,12 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 # Seismic waves, sources and free oscillations
 
 Formal target statements for Love-wave dispersion, the Burridge–Knopoff
-representation theorem, the Backus–Mulcahy moment tensor, Knott–Zoeppritz
-reflection and transmission, Lamb's problem by the Cagniard–de Hoop method,
-and the rotational and elliptical splitting of normal modes.
+representation theorem, the Backus–Mulcahy moment tensor, Lamb's problem by the
+Cagniard–de Hoop method, and the rotational and elliptical splitting of normal
+modes. Knott–Zoeppritz reflection and transmission is proved as
+`knott_zoeppritz_reflection_transmission`, in the namespace
+`WantedExt.EarthScience.SeismicWavesSourcesFreeOscillationsWanted`, in the module
+`Domains.EarthScience.KnottZoeppritz`.
 
 Green's-tensor statements are posed in the Laplace domain (`s > 0`), where the
 Green's tensor is a function rather than a distribution; by uniqueness of the
@@ -464,143 +467,6 @@ public theorem_wanted backus_mulcahy_double_couple_moment_tensor
       (∀ p, ∑ q, M p q * (ν q - sv q) / Real.sqrt 2 =
         -M₀ * ((ν p - sv p) / Real.sqrt 2)) ∧
       (∀ p q, M₀ * (ν p * sv q + ν q * sv p) = M p q))
-
-/-! ## Knott–Zoeppritz -/
-
--- Welded bimaterial. Two welded isotropic half-spaces with P speeds
--- $\alpha_j$, S speeds $\beta_j < \alpha_j$ and densities $\rho_j > 0$.
-private structure Bimaterial where
-  α₁ : ℝ
-  β₁ : ℝ
-  ρ₁ : ℝ
-  α₂ : ℝ
-  β₂ : ℝ
-  ρ₂ : ℝ
-  pos : 0 < β₁ ∧ β₁ < α₁ ∧ 0 < ρ₁ ∧ 0 < β₂ ∧ β₂ < α₂ ∧ 0 < ρ₂
-
--- Vertical slowness. The slowness $\sqrt{v^{-2} - p^2}$, taken with
--- nonnegative imaginary part when the radicand is negative.
-private def vslow (v p : ℝ) : ℂ :=
-  if p ^ 2 ≤ 1 / v ^ 2 then (Real.sqrt (1 / v ^ 2 - p ^ 2) : ℂ)
-  else Complex.I * (Real.sqrt (p ^ 2 - 1 / v ^ 2) : ℂ)
-
--- Plane-wave phase factor. $\exp(i \omega (p x + q z - t))$.
-private def phase (ω p : ℝ) (q : ℂ) (x z t : ℝ) : ℂ :=
-  Complex.exp (Complex.I * ω * ((p * x : ℝ) + q * z - t))
-
--- Upper half-space displacement. The displacement $(u_x, u_z)$ in $z < 0$:
--- incident P wave $\alpha_1 (p, \xi_1)$, reflected P wave $\alpha_1 (p, -\xi_1) R_{PP}$
--- and reflected SV wave $\beta_1 (-\eta_1, -p) R_{PS}$, with coefficient vector
--- $r = (R_{PP}, R_{PS}, T_{PP}, T_{PS})$.
-private def upperField (M : Bimaterial) (ω p : ℝ) (r : Fin 4 → ℂ) (x z t : ℝ) : Fin 2 → ℂ :=
-  let ξ := vslow M.α₁ p
-  let η := vslow M.β₁ p
-  ![M.α₁ * p * phase ω p ξ x z t + M.α₁ * p * r 0 * phase ω p (-ξ) x z t +
-      M.β₁ * (-η) * r 1 * phase ω p (-η) x z t,
-    M.α₁ * ξ * phase ω p ξ x z t + M.α₁ * (-ξ) * r 0 * phase ω p (-ξ) x z t +
-      M.β₁ * (-p) * r 1 * phase ω p (-η) x z t]
-
--- Lower half-space displacement. The displacement $(u_x, u_z)$ in $z > 0$:
--- transmitted P wave $\alpha_2 (p, \xi_2) T_{PP}$ and transmitted SV wave
--- $\beta_2 (\eta_2, -p) T_{PS}$.
-private def lowerField (M : Bimaterial) (ω p : ℝ) (r : Fin 4 → ℂ) (x z t : ℝ) : Fin 2 → ℂ :=
-  let ξ := vslow M.α₂ p
-  let η := vslow M.β₂ p
-  ![M.α₂ * p * r 2 * phase ω p ξ x z t + M.β₂ * η * r 3 * phase ω p η x z t,
-    M.α₂ * ξ * r 2 * phase ω p ξ x z t + M.β₂ * (-p) * r 3 * phase ω p η x z t]
-
--- Interface traction. The tractions $(\sigma_{xz}, \sigma_{zz})$ on $z = 0$ of
--- a field $u$ in a medium with $\mu = \rho \beta^2$ and $\lambda = \rho(\alpha^2 - 2\beta^2)$:
--- $\sigma_{xz} = \mu (\partial_z u_x + \partial_x u_z)$ and
--- $\sigma_{zz} = \lambda (\partial_x u_x + \partial_z u_z) + 2\mu \partial_z u_z$.
-private def interfaceTraction (α β ρ : ℝ) (u : ℝ → ℝ → ℝ → Fin 2 → ℂ) (x t : ℝ) : Fin 2 → ℂ :=
-  let dx := fun i => deriv (fun x' => u x' 0 t i) x
-  let dz := fun i => deriv (fun z => u x z t i) 0
-  ![(ρ * β ^ 2 : ℝ) * (dz 0 + dx 1),
-    (ρ * (α ^ 2 - 2 * β ^ 2) : ℝ) * (dx 0 + dz 1) + (2 * ρ * β ^ 2 : ℝ) * dz 1]
-
--- Welded contact. Continuity of $u_x$, $u_z$, $\sigma_{xz}$ and $\sigma_{zz}$
--- at $z = 0$ for all $x$ and $t$.
-private def WeldedContact (M : Bimaterial) (ω p : ℝ) (r : Fin 4 → ℂ) : Prop :=
-  ∀ x t : ℝ, upperField M ω p r x 0 t = lowerField M ω p r x 0 t ∧
-    interfaceTraction M.α₁ M.β₁ M.ρ₁ (upperField M ω p r) x t =
-      interfaceTraction M.α₂ M.β₂ M.ρ₂ (lowerField M ω p r) x t
-
--- Propagation indicator. Equal to $1$ if the vertical slowness
--- $\sqrt{v^{-2} - p^2}$ is real and positive, and $0$ otherwise.
-private def propagates (v p : ℝ) : ℝ := if p < 1 / v then 1 else 0
-
-/-- **Knott–Zoeppritz reflection, transmission and energy-flux partition.**
-A welded bimaterial consists of two isotropic half-spaces, medium 1 in $z < 0$ and medium 2 in $z >
-0$, with P speeds $\alpha_j$, S speeds $\beta_j$ and densities $\rho_j$, where $0 < \beta_j <
-\alpha_j$ and $\rho_j > 0$; in medium $j$, $\mu = \rho_j \beta_j^2$ and $\lambda =
-\rho_j(\alpha_j^2 - 2\beta_j^2)$. For a horizontal slowness $p$ and a speed $v$, the vertical
-slowness is $\sqrt{v^{-2} - p^2}$ when $p^2 \le v^{-2}$ and $i\sqrt{p^2 - v^{-2}}$ otherwise; write
-$\xi_j$ and $\eta_j$ for it with $v = \alpha_j$ and $v = \beta_j$. For a frequency $\omega$ and a
-coefficient vector $r = (R_{PP}, R_{PS}, T_{PP}, T_{PS}) \in \mathbb{C}^4$, with $E(q) =
-\exp(i\omega(px + qz - t))$, the displacement $(u_x, u_z)$ is $\alpha_1 (p, \xi_1) E(\xi_1) +
-\alpha_1 (p, -\xi_1) R_{PP} E(-\xi_1) + \beta_1 (-\eta_1, -p) R_{PS} E(-\eta_1)$ in medium 1
-(incident P, reflected P and reflected SV waves) and $\alpha_2 (p, \xi_2) T_{PP} E(\xi_2) + \beta_2
-(\eta_2, -p) T_{PS} E(\eta_2)$ in medium 2 (transmitted P and SV waves). Welded contact holds for
-$(\omega, p, r)$ when $u_x$, $u_z$ and the tractions $\sigma_{xz} = \mu(\partial_z u_x + \partial_x
-u_z)$ and $\sigma_{zz} = \lambda(\partial_x u_x + \partial_z u_z) + 2\mu \partial_z u_z$ of the two
-media agree at $z = 0$ for all $x$ and $t$. The propagation indicator $\chi_v(p)$ is $1$ if $p <
-1/v$ and $0$ otherwise.
-1. Plane waves $A_k e^{i(k_k x - \omega_k t)}$ with distinct real pairs $(k_k, \omega_k)$ and
-   complex $A_k$, finitely many, summing to zero for all $x, t$ all vanish (so interface
-   conditions force one horizontal slowness and frequency: generalized Snell's law);
-2. there are a $4 \times 4$ complex matrix $Z(p)$ and a vector $b(p)$ such that for
-   $0 \le p < 1/\alpha_1$ and every $\omega > 0$, welded contact is the linear system
-   $Z(p) r = b(p)$, independent of $\omega$, and it has exactly one solution $r$ when
-   $\det Z(p) \ne 0$;
-3. for $\omega > 0$, $0 \le p < 1/\alpha_1$ and welded $r$, with the real numbers
-   $\xi_j = \sqrt{\alpha_j^{-2} - p^2}$ and $\eta_j = \sqrt{\beta_j^{-2} - p^2}$ (used only when the
-   indicator is $1$) and $E_1 = \rho_1 \alpha_1^2 \xi_1$, the weighted squared coefficients of the
-   propagating waves sum to $1$:
-   $|R_{PP}|^2 + \frac{\rho_1 \beta_1^2 \eta_1}{E_1} |R_{PS}|^2 \chi_{\beta_1}(p) +
-   \frac{\rho_2 \alpha_2^2 \xi_2}{E_1} |T_{PP}|^2 \chi_{\alpha_2}(p) +
-   \frac{\rho_2 \beta_2^2 \eta_2}{E_1} |T_{PS}|^2 \chi_{\beta_2}(p) = 1$;
-4. at $p = 0$, for $\omega > 0$ and welded $r$, with impedances $Z_j = \rho_j \alpha_j$:
-   $R_{PS} = T_{PS} = 0$, $R_{PP} = (Z_2 - Z_1)/(Z_2 + Z_1)$, $T_{PP} = 2Z_1/(Z_1 + Z_2)$ and
-   $R_{PP}^2 + (Z_2/Z_1) T_{PP}^2 = 1$.
-
-Sources:
-- C. G. Knott, Reflexion and refraction of elastic waves, with seismological applications,
-  *Philosophical Magazine* (5) 48 (1899), pp. 64–97,
-  [DOI:10.1080/14786449908621305](https://doi.org/10.1080/14786449908621305), credited for items 1
-  to 3, as presented in K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University
-  Science Books (2002), §5.2.1, p. 128, §5.2.4, pp. 139–145, and §5.2.5, pp. 145–147
-  (not read; unverified).
-- K. Zoeppritz, Erdbebenwellen VII. VIIb. Über Reflexion und Durchgang seismischer Wellen durch
-  Unstetigkeitsflächen, *Nachrichten von der Königlichen Gesellschaft der Wissenschaften zu
-  Göttingen, Mathematisch-Physikalische Klasse* (1919), pp. 66–84, credited for items 1 and 2, as
-  presented in K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science
-  Books (2002), §5.2.1, p. 128, and §5.2.4, pp. 139–145 (not read; unverified).
-- K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002),
-  §5.2.1, p. 128, and §5.2.4, pp. 139–145, for items 1, 2 and 4, and §5.2.5, pp. 145–147, for
-  item 3 (not read; unverified). -/
-public theorem_wanted knott_zoeppritz_reflection_transmission (M : Bimaterial) :
-    (∀ (N : ℕ) (A : Fin N → ℂ) (kω : Fin N → ℝ × ℝ), Function.Injective kω →
-      (∀ x t : ℝ, ∑ j, A j * Complex.exp (Complex.I * ((kω j).1 * x - (kω j).2 * t)) = 0) →
-      ∀ j, A j = 0) ∧
-    (∃ (Z : ℝ → Matrix (Fin 4) (Fin 4) ℂ) (b : ℝ → Fin 4 → ℂ),
-      ∀ p : ℝ, 0 ≤ p → p < 1 / M.α₁ →
-        (∀ ω : ℝ, 0 < ω → ∀ r, WeldedContact M ω p r ↔ Matrix.mulVec (Z p) r = b p) ∧
-        ((Z p).det ≠ 0 → ∀ ω : ℝ, 0 < ω → ∃! r, WeldedContact M ω p r)) ∧
-    (∀ (ω p : ℝ) (r : Fin 4 → ℂ), 0 < ω → 0 ≤ p → p < 1 / M.α₁ → WeldedContact M ω p r →
-      let ξ₁ := Real.sqrt (1 / M.α₁ ^ 2 - p ^ 2)
-      let η₁ := Real.sqrt (1 / M.β₁ ^ 2 - p ^ 2)
-      let ξ₂ := Real.sqrt (1 / M.α₂ ^ 2 - p ^ 2)
-      let η₂ := Real.sqrt (1 / M.β₂ ^ 2 - p ^ 2)
-      let E := M.ρ₁ * M.α₁ ^ 2 * ξ₁
-      ‖r 0‖ ^ 2 + M.ρ₁ * M.β₁ ^ 2 * η₁ / E * ‖r 1‖ ^ 2 * propagates M.β₁ p +
-        M.ρ₂ * M.α₂ ^ 2 * ξ₂ / E * ‖r 2‖ ^ 2 * propagates M.α₂ p +
-        M.ρ₂ * M.β₂ ^ 2 * η₂ / E * ‖r 3‖ ^ 2 * propagates M.β₂ p = 1) ∧
-    (∀ (ω : ℝ) (r : Fin 4 → ℂ), 0 < ω → WeldedContact M ω 0 r →
-      let Z₁ := M.ρ₁ * M.α₁
-      let Z₂ := M.ρ₂ * M.α₂
-      r 1 = 0 ∧ r 3 = 0 ∧ r 0 = ((Z₂ - Z₁) / (Z₂ + Z₁) : ℝ) ∧ r 2 = (2 * Z₁ / (Z₁ + Z₂) : ℝ) ∧
-      ((Z₂ - Z₁) / (Z₂ + Z₁)) ^ 2 + Z₂ / Z₁ * (2 * Z₁ / (Z₁ + Z₂)) ^ 2 = 1)
 
 /-! ## Lamb's problem -/
 

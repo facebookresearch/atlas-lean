@@ -4,20 +4,22 @@ Deciding whether a Fractran program halts on every positive starting value is co
 
 **Theorem (Endrullis, Grabmayer and Hendriks).** The uniform halting problem for [Fractran programs](fractran-programs.md), which asks, given a program $P$, whether $P$ halts on every starting value $n_0 \in \mathbb{N}$ with $n_0 > 0$, is [$\Pi^0_2$](../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)-complete.
 
-Membership in $\Pi^0_2$ is immediate from the form $\forall n_0\, \exists i$ of the condition. The program is the input; there is no bound on its length or on its fractions.
+Completeness is under computable many-one reductions. The input is a finite list of positive fractions in an effective coding; there is no bound on its length or on its fractions.
 
 ## Depends on
 
-- [Fractran programs](fractran-programs.md)
-- [The arithmetical class $\Pi_n$](../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
+- [Fractran programs](fractran-programs.md): the step function and halting on positive inputs.
+- [The arithmetical class $\Pi_n$](../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md): the class $\Pi^0_2$.
+- [The emptiness index set](../../degrees-and-hierarchies/arithmetical-hierarchy/emptiness-index-set-is-pi01-complete.md): the definitions of many-one reduction and completeness.
 
 ## Proof depends on
 
-None.
+- [Uniform halting from every configuration of a single-tape machine](all-configuration-halting-on-one-tape.md): $\Pi^0_2$-completeness for arbitrary starting states and tapes with finitely many nonblank cells.
+- [Fractran simulation with halting from arbitrary starting values](fractran-simulation-from-arbitrary-inputs.md): a computable translation preserving and reflecting uniform halting, including on integers that are not configuration codes.
 
 ## Expansion
 
-Hardness is shown by reduction from the uniform halting problem for Turing machines, halting from every initial or intermediate configuration, which is $\Pi^0_2$-complete by a result of Herman that the source recalls (Theorem 2.4 there). A Turing machine is translated into a Fractran program in which pairwise distinct primes record the state, the symbol under the head and the two halves of the tape in their exponents, and one machine step is simulated by finitely many Fractran steps, whose number may depend on the tape contents (Lemma 2.8). The difficulty the source deals with is that the program must halt on every positive integer, including those that do not encode a configuration in the intended form, exactly when the machine halts from every configuration.
+The remaining membership result is the computability, uniformly in the program $P$, the positive starting value $n$ and the natural number $t$, of the predicate that $P$ halts on $n$ within $t$ steps.
 
 ## Sources
 

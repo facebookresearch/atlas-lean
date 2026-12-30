@@ -2,6 +2,8 @@
 
 Pointwise convergence at a differentiability point, uniform convergence under a Lipschitz bound, and divergence examples for continuous and integrable data.
 
+- [From one period of Lebesgue measure to circle measure](circle-measure-from-one-period.md)
+- [Circle Fourier coefficients over any period](circle-fourier-coefficients-over-any-period.md)
 - [Fourier convergence at a point of differentiability](fourier-convergence-at-a-point-of-differentiability.md)
 - [Uniform Fourier convergence for periodic Lipschitz functions](uniform-fourier-convergence-for-periodic-lipschitz-functions.md)
 - [Dense Fourier divergence for a continuous function](dense-fourier-divergence-for-a-continuous-function.md)

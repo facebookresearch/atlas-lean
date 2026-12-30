@@ -16,6 +16,7 @@ Ideals associated with the finite and zero loci of lower-semicontinuous extended
 - [The weight of a closed ideal is additively idempotent](closed-ideal-weight-is-idempotent.md)
 - [The finite trace ideal of a closed ideal weight](finite-ideal-of-ideal-weight.md)
 - [Ideal inclusion detected by addition of weights](ideal-inclusion-by-addition-of-weights.md)
+- [The positive cone of the finite trace ideal](positive-cone-of-finite-trace-ideal.md)
 - [Every additively idempotent extended trace is an ideal weight](idempotent-trace-is-ideal-weight.md)
 - [Additive trace transport carries ideal weights to ideal weights](additive-transport-of-ideal-weights.md)
 - [Trace-cone equivalence transports finite trace ideals](trace-cone-transport-of-finite-ideals.md)

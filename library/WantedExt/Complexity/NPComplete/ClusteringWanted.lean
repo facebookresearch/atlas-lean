@@ -21,7 +21,6 @@ Computer Science 38 (1985), 293-306, doi:10.1016/0304-3975(85)90224-5.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.ClusteringDefs
 
@@ -45,38 +44,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the membership target. The reduction `satDec_polyManyOneRed_clustering`
+is proved in `CSLibExt.Complexity.NPComplete.ClusteringHardness`.
 -/
-
-/-- Some surjective assignment `c` of the `n` elements to `K` parts puts only elements at
-distance at most `B` into a common part. -/
-def ClusteringFeasible (i : ClusteringInstance) : Prop :=
-  ∃ c : Fin i.1.length → Fin i.2.1, Function.Surjective c ∧
-    ∀ x y, c x = c y → distance i x y ≤ i.2.2
-
-open Classical in
-/-- CLUSTERING as a decision problem over bitstrings. -/
-noncomputable def clusteringDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ClusteringInstance) x with
-  | some i => decide (WellFormed i ∧ ClusteringFeasible i)
-  | none => false
 
 /-- **CLUSTERING belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
 in polynomial time. -/
 public theorem_wanted clustering_mem_NP :
     clusteringDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to CLUSTERING.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [MS9]; Brucker (1978); Gonzalez
-(1985). -/
-public theorem_wanted satDec_polyManyOneRed_clustering :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec clusteringDec
 
 end MetaMathlibExt.Complexity.NPComplete.Clustering

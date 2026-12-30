@@ -334,7 +334,8 @@ theorem integrable_of_ae_eq_virtualValue {f ψ : ℝ → ℝ} {a b : ℝ} (hab :
 positive almost everywhere there and integrates to `1` (no continuity is assumed), and let `ψ`
 be any function equal almost everywhere on `[a, b]` to Myerson's virtual
 value (for example the virtual value itself). For a mechanism `(p, x)` with measurable
-allocations in `[0, 1]`, payments integrable jointly and in every legal own-report slice, and
+allocations in `[0, 1]`, jointly integrable payments (no separate slice-integrability
+hypothesis is needed), and
 Bayesian incentive compatible interim rules on `[a, b]`, expected revenue is expected
 `ψ`-surplus minus the lowest types' utilities. -/
 theorem integral_sum_payment_eq_of_integrable {a b : ℝ} (hab : a < b) {f : ℝ → ℝ}
@@ -344,8 +345,6 @@ theorem integral_sum_payment_eq_of_integrable {a b : ℝ} (hab : a < b) {f : ℝ
     {p x : (Fin m → ℝ) → Fin m → ℝ} (hpm : ∀ i, Measurable fun t => p t i)
     (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1)
     (hx : ∀ i, Integrable (fun t => x t i) (Measure.pi fun _ : Fin m => densityLaw f a b))
-    (_hxs : ∀ i, ∀ s ∈ Icc a b, Integrable (fun t => x (Function.update t i s) i)
-      (Measure.pi fun _ : Fin m => densityLaw f a b))
     (hIC : ∀ i, IsIncentiveCompatibleOn
       (interimAlloc (Measure.pi fun _ : Fin m => densityLaw f a b) p i)
       (interimPayment (Measure.pi fun _ : Fin m => densityLaw f a b) x i) a b) :

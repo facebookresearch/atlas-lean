@@ -26,7 +26,8 @@ each margin, translates of a finite set `S` joined to that side of a box of the 
 probability `> p`. This file pairs a primal family (measure `mu` on `P`) with a dual family
 (measure `muDual` on `Pdual`):
 - `PairedAlignedMarginSchedule` interleaves horizontal and vertical margins tending to infinity
-  so that every band radius fits inside the next margin, for both lattices at once;
+  so that the bands of each direction fit inside the next margin of the other, for both lattices at
+  once;
 - `exists_pairedMixedGridDimensions` chooses common horizontal and vertical extents for the
   primal and dual grids;
 - `PairedMixedBoundaryScores` records primal and dual grids whose four sides have scores `> p`
@@ -94,9 +95,12 @@ variable {V W : Type*} [DecidableEq V] [DecidableEq W]
 /-! ## A. Interleaved margin schedules and common grid extents -/
 
 /-- An interleaved schedule of horizontal and vertical margins, both tending to infinity, such that
-for the primal and the dual band family the left/right band radii at horizontal margin `horizontal
-n` fit below `vertical n`, and the bottom/top band radii at `vertical n` fit below `horizontal (n +
-1)`, together with external requirements `verticalRequirement`, `horizontalRequirement`. -/
+for the primal and the dual band family `vertical n` is at least the margin that the left/right
+bands at horizontal margin `horizontal n` need to fit between the bottom and top bases
+(`fullVerticalRequirement`, which adds differences of base coordinates to the band radii), and
+`horizontal (n + 1)` is at least the margin that the bottom/top bands at `vertical n` need to fit
+between the left and right bases (`fullHorizontalRequirement`), together with external requirements
+`verticalRequirement`, `horizontalRequirement`. -/
 structure PairedAlignedMarginSchedule
     (E : PeriodicPlaneEmbedding P) (Edual : PeriodicPlaneEmbedding Pdual)
     {mu : Measure (ConfigSpace (Sym2 V))}

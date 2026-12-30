@@ -2,7 +2,7 @@
 
 Combining the characterization of partitioned assemblies with the description of realizability toposes as exact completions, Frey characterized the categories equivalent to a realizability topos.
 
-**Terminology.** An *exact category* is a finite-limit category with pullback-stable regular-epi/mono factorizations in which every equivalence relation is a kernel pair. An object $P$ is *projective* if for every regular epimorphism $e : Y \to X$ and every $f : P \to X$ there is $g : P \to Y$ with $e g = f$. A category *has enough projectives* if every object is the codomain of a regular epimorphism from a projective. $\Gamma = \mathcal X(1, -)$ is the global-sections functor. When $\Gamma$ has a right adjoint, closed arrows and discrete or separated objects are understood as in [the characterization of partitioned assemblies](characterization-of-partitioned-assemblies.md).
+**Terminology.** A category is *exact* when it has finite limits, every arrow factors as a regular epimorphism followed by a monomorphism, these factorizations are preserved by pullback, and each equivalence relation arises as the kernel pair of some arrow. An object $P$ is *projective* when every arrow $f : P \to X$ lifts along each regular epimorphism $e : Y \to X$, that is, $f = e g$ for some $g : P \to Y$. A category *has enough projectives* if every object is the codomain of a regular epimorphism from a projective. $\Gamma = \mathcal X(1, -)$ is the global-sections functor. When $\Gamma$ has a right adjoint, closed arrows and discrete or separated objects are understood as for [local categories](local-categories.md).
 
 **Theorem (Frey).** A locally small category $\mathcal X$ is equivalent to a realizability topos $\mathbf{RT}(A)$ over a PCA $A$ (in Frey's sense) if and only if
 
@@ -15,12 +15,13 @@ Combining the characterization of partitioned assemblies with the description of
 
 ## Depends on
 
-- [Categories of partitioned assemblies are the w.l.c.c. well-pointed local categories with a discrete generic object](characterization-of-partitioned-assemblies.md)
+- [Local categories](local-categories.md)
+- [Functionally complete discrete combinatory objects](functionally-complete-discrete-combinatory-objects.md)
 - [The standard realizability topos over a partial combinatory algebra](standard-realizability-topos.md)
 
 ## Proof depends on
 
-- [Categories of partitioned assemblies are the w.l.c.c. well-pointed local categories with a discrete generic object](characterization-of-partitioned-assemblies.md)
+- [Categories of partitioned assemblies are the w.l.c.c. well-pointed local categories with a discrete generic object](partitioned-assemblies-characterized-as-local-categories.md)
 - [The standard realizability topos over a partial combinatory algebra](standard-realizability-topos.md)
 
 ## Expansion

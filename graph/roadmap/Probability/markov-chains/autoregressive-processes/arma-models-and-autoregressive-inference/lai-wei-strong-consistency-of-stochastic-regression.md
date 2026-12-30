@@ -12,13 +12,27 @@ $\hat\beta_n \to \beta$ almost surely, with $\|\hat\beta_n - \beta\|^2 = O\bigl(
 
 ## Expansion
 
-The node needs: the recursive (rank-one update) form of least squares; the identity $\hat\beta_n - \beta = N_n^{-1}\sum_i x_i\varepsilon_i$; a martingale strong law for weighted sums $\sum_i u_i \varepsilon_i$ with predictable weights, bounding it by $O((\sum u_i^2)^{1/2}(\log\sum u_i^2)^{1/2 + \delta})$ or better; and the key estimate $Q_n = (\sum x_i\varepsilon_i)^\top N_n^{-1}(\sum x_i\varepsilon_i) = O(\log\lambda_{\max}(N_n))$ almost surely, proved through the matrix inversion lemma and a telescoping of $\log\det N_n$. Combining with $\|\hat\beta_n - \beta\|^2 \le Q_n/\lambda_{\min}(N_n)$ gives the result.
+- Nonnegative conditional moments and a strong law for predictably weighted martingale differences.
+- An almost-sure logarithmic bound for the regression noise quadratic form.
+- The smallest-eigenvalue bound for the squared estimation error and the almost-sure consistency criterion.
 
 ## Depends on
 
-- [Mann–Wald asymptotics of least squares in stochastic difference equations](mann-wald-asymptotics-of-least-squares-autoregression.md)
+- [Filtrations and stopping times](../../../martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
+- [Martingales, submartingales and supermartingales](../../../martingales/martingales-submartingales-and-supermartingales/martingale.md): martingale differences.
+- [Predictable sequence](../../../martingales/martingales-submartingales-and-supermartingales/predictable-sequence.md): regressor coordinates.
+- [Conditional expectation given a σ-field](../../../foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md): conditional means and truncated moments.
+- [Ordinary least-squares estimator](../../../linear-models-multivariate/ordinary-least-squares/sampling-properties-of-the-ordinary-least-square/ols-estimator.md): the full-rank case.
+- [Smallest eigenvalue](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-spectral-norm-of-hermitian-matri/largest-and-smallest-eigenvalues/lambda-min.md)
+- [Largest eigenvalue](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-spectral-norm-of-hermitian-matri/largest-and-smallest-eigenvalues/lambda-max.md)
+- [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
 
 ## Proof depends on
+
+- [Least-squares estimate under the linear model](../../../linear-models-multivariate/ordinary-least-squares/sampling-properties-of-the-ordinary-least-square/ols-estimator-add.md)
+- [Block update of the regression noise quadratic form](block-update-of-the-regression-noise-quadratic-form.md)
+
+## Related topics
 
 - [Mann–Wald asymptotics of least squares in stochastic difference equations](mann-wald-asymptotics-of-least-squares-autoregression.md)
 - [Martingale CLT under the conditional-variance normalization](../../../central-limit-theorems/martingale-clt-under-the-conditional-variance-no/tendsto-in-distribution-martingale-cond.md)

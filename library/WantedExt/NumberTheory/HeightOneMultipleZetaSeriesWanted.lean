@@ -59,34 +59,6 @@ public theorem_wanted hasSum_heightOneMultipleZeta_mul_pow {s r : ℂ} (hs : 1 <
     (hr : ‖r - 1‖ < ‖s - 1‖) (hrs : r.re < s.re) :
     HasSum (fun j : ℕ => heightOneMultipleZeta s j * (r - 1) ^ j) (multipleHurwitzZeta r s)
 
-/-- **Linear Laurent coefficient of the height one multiple zeta function.** Let $j \ge 1$ be an
-integer, write $\zeta(s, \{1\}^{j-1})$ for the height one multiple zeta function and $\zeta_r(s)$
-for the multiple Hurwitz zeta function of order $r$. There are complex numbers
-$c_0, \dots, c_{j-1}$ and a function $F$ analytic at $s = 1$ such that
-$\zeta(s, \{1\}^{j-1}) = \sum_{i=0}^{j-1} c_i (s - 1)^{-(i+1)} + F(s)$ for all $s$ near $1$
-with $\operatorname{Re} s > 1$, and
-$$-F'(1) = \int_0^1 \bigl((1 - r) \, \zeta_r(j + 2) - \zeta_r(j + 1)\bigr) \, dr - a_{j+1},$$
-where $a_{j+1}$ is the coefficient of $s^{j+1}$ in the Taylor expansion of $1/\Gamma(s + 1)$
-at $s = 0$.
-
-The number $-F'(1)$ generalizes the first Stieltjes constant $\gamma_1$: for $j = 1$ and
-$\operatorname{Re} s > 1$, $\zeta(s, \{1\}^0)$ equals the Riemann zeta function $\zeta(s)$, whose
-Laurent expansion at $s = 1$ is $\zeta(s) = \frac{1}{s - 1} + \gamma - \gamma_1 (s - 1) + \cdots$
-with Euler's constant $\gamma$, so $-F'(1) = \gamma_1$.
-
-Source: Paul Thomas Young, *Series of Height One Multiple Zeta Functions*, INTEGERS 24
-(2024), Article A43, Corollary 3 (`integers-2024-A43-cor-3`). -/
-public theorem_wanted heightOneMultipleZeta_laurent_linear_coeff (j : ℕ) (hj : 1 ≤ j) :
-    ∃ c : ℕ → ℂ, ∃ F : ℂ → ℂ, AnalyticAt ℂ F 1 ∧
-      (∀ᶠ s in nhdsWithin (1 : ℂ) {s | 1 < s.re},
-        heightOneMultipleZeta s (j - 1) =
-          ∑ i ∈ Finset.range j, c i / (s - 1) ^ (i + 1) + F s) ∧
-      -deriv F 1 =
-        (∫ r in (0 : ℝ)..1, ((1 - (r : ℂ)) * multipleHurwitzZeta r ((j : ℂ) + 2) -
-          multipleHurwitzZeta r ((j : ℂ) + 1))) -
-        iteratedDeriv (j + 1) (fun s : ℂ => (Complex.Gamma (s + 1))⁻¹) 0 /
-          ((j + 1).factorial : ℂ)
-
 end
 
 end MetaMathlibExt

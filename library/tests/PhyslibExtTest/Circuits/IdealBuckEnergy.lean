@@ -81,11 +81,10 @@ example :
       ∫ t in (0:ℝ)..1, (fun _ : ℝ => (1:ℝ)) t * (-1) * (fun _ : ℝ => (-1:ℝ)) t -
         ((fun _ : ℝ => (-1:ℝ)) t) ^ 2 / 1 :=
   buckStoredEnergy_sub_eq_integral_supplied_sub_loss 1 1 1 (-1)
-    one_pos one_pos one_pos (fun _ => 1) (fun _ => -1) (fun _ => -1) 0 1
+    one_pos (fun _ => 1) (fun _ => -1) (fun _ => -1) 0 1
     zero_le_one 1 (fun k : ℕ => (k : ℝ)) (by simp) (by simp)
     (fun k _ => by push_cast; linarith)
     continuousOn_const continuousOn_const
-    (fun _ _ => ⟨1, Or.inr rfl, fun _ _ => rfl⟩)
     (fun _ _ _ _ => by simp only [deriv_const]; norm_num)
     (fun _ _ _ _ => ⟨differentiableAt_const _, differentiableAt_const _⟩)
     (continuous_const.intervalIntegrable 0 1)
@@ -101,11 +100,10 @@ example :
       (∫ t in (0:ℝ)..1, (fun _ : ℝ => (1:ℝ)) t * 2 * (fun _ : ℝ => (2:ℝ)) t -
         ((fun _ : ℝ => (2:ℝ)) t) ^ 2 / 1) = 0 :=
   buckStoredEnergy_periodic_net_change_eq_zero 1 1 1 2
-    one_pos one_pos one_pos (fun _ => 1) (fun _ => 2) (fun _ => 2) 1
+    one_pos (fun _ => 1) (fun _ => 2) (fun _ => 2) 1
     zero_le_one 1 (fun k : ℕ => (k : ℝ)) (by simp) (by simp)
     (fun k _ => by push_cast; linarith)
     continuousOn_const continuousOn_const
-    (fun _ _ => ⟨1, Or.inr rfl, fun _ _ => rfl⟩)
     (fun _ _ _ _ => by simp only [deriv_const]; norm_num)
     (fun _ _ _ _ => ⟨differentiableAt_const _, differentiableAt_const _⟩)
     (continuous_const.intervalIntegrable 0 1) rfl rfl

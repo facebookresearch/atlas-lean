@@ -10,7 +10,7 @@ The source attributes the high undecidability to asynchronicity. Model checking 
 
 - [Temporal team logics with time evaluation functions](temporal-team-logics-with-time-evaluation.md)
 - [Kripke structures with initial states](../kripke-structures-with-initial-states.md)
-- [Analytical hierarchy](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [$\Sigma^1_n$-hardness under injective reductions](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/is-analytical-sigma-hard.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

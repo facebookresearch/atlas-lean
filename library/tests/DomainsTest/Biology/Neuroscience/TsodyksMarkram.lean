@@ -67,7 +67,7 @@ private theorem tsodyks_unit :
         Tendsto (fun τF : ℝ => uMinus τF k) (𝓝[>] (0 : ℝ)) (𝓝 (0 : ℝ)) ∧
         Tendsto (fun τF : ℝ => u τF (unitSpike k)) (𝓝[>] (0 : ℝ)) (𝓝 (1 / 2)) :=
   tsodyks_markram_synaptic_dynamics (1 / 2) 1 2 (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) unitSpike unitSpike_pos unitSpike_mono
+    (by norm_num) unitSpike unitSpike_pos unitSpike_mono
     unitSpike_unbounded
 
 /-- First spike: post-spike utilization `1 / 2` and pre-spike resources `1` give

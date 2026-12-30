@@ -33,13 +33,13 @@ example (a : ℝ) : ∃ γ : Path a a, γ.IsPiecewiseC1 ∧ range γ ⊆ univ :=
 -- A potential gives path independence.
 example {x y : ℝ} (p q : Path x y) (hp : p.IsPiecewiseC1) (hq : q.IsPiecewiseC1) :
     curveIntegral ω₁ p = curveIntegral ω₁ q :=
-  (pathIndependent_iff_exists_potential isOpen_univ isPreconnected_univ continuousOn_const).mpr
+  (pathIndependent_iff_exists_potential isOpen_univ continuousOn_const).mpr
     ⟨id, contDiffOn_id, fun x _ ↦ hasFDerivAt_id x⟩ p q hp hq (subset_univ _) (subset_univ _)
 
 -- Path independence gives a potential.
 example : ∃ F : ℝ → ℝ, ContDiffOn ℝ 1 F univ ∧
     ∀ x ∈ univ, HasFDerivAt F (ContinuousLinearMap.id ℝ ℝ) x :=
-  (pathIndependent_iff_exists_potential isOpen_univ isPreconnected_univ continuousOn_const).mp
+  (pathIndependent_iff_exists_potential isOpen_univ continuousOn_const).mp
     fun _ _ _ _ hp hq _ _ ↦
       (curveIntegral_eq_sub_of_isPiecewiseC1 hp (subset_univ _) continuousOn_const (F := id)
         (fun x _ ↦ hasFDerivAt_id x)).trans
@@ -48,13 +48,13 @@ example : ∃ F : ℝ → ℝ, ContDiffOn ℝ 1 F univ ∧
 
 -- A potential makes integrals around closed paths vanish.
 example {x : ℝ} (p : Path x x) (hp : p.IsPiecewiseC1) : curveIntegral ω₁ p = 0 :=
-  (closed_path_integrals_zero_iff_exists_potential isOpen_univ isPreconnected_univ
-    continuousOn_const).mpr ⟨id, contDiffOn_id, fun x _ ↦ hasFDerivAt_id x⟩ p hp (subset_univ _)
+  (closed_path_integrals_zero_iff_exists_potential isOpen_univ continuousOn_const).mpr
+    ⟨id, contDiffOn_id, fun x _ ↦ hasFDerivAt_id x⟩ p hp (subset_univ _)
 
 -- Vanishing closed-path integrals give a potential.
 example : ∃ F : ℝ → ℝ, ContDiffOn ℝ 1 F univ ∧
     ∀ x ∈ univ, HasFDerivAt F (ContinuousLinearMap.id ℝ ℝ) x :=
-  (closed_path_integrals_zero_iff_exists_potential isOpen_univ isPreconnected_univ
-    continuousOn_const).mp fun _ p hp _ ↦ by
+  (closed_path_integrals_zero_iff_exists_potential isOpen_univ continuousOn_const).mp
+    fun _ p hp _ ↦ by
       simpa using curveIntegral_eq_sub_of_isPiecewiseC1 hp (subset_univ _) continuousOn_const
         (F := id) (fun x _ ↦ hasFDerivAt_id x)

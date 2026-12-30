@@ -76,14 +76,6 @@ private lemma count_sum_replicate (s : Finset ℕ) (f : ℕ → ℕ) (x : ℕ) :
       simp [hb]
     · simp [hxb, Ne.symm hxb]
 
-private lemma sum_sum_replicate (s : Finset ℕ) (f : ℕ → ℕ) :
-    (∑ a ∈ s, Multiset.replicate (f a) a).sum = ∑ a ∈ s, a * f a := by
-  induction s using Finset.cons_induction with
-  | empty => simp
-  | cons b s hb ih =>
-    rw [Finset.sum_cons, Multiset.sum_add, Multiset.sum_replicate, smul_eq_mul, mul_comm,
-      Finset.sum_cons, ih]
-
 /-! ### Definition of `initialRepetitionsC2` and small values -/
 
 /-- **The partition function $c_2$ of Nyirenda and Mugwangwavari.** For an integer $n \ge 0$,

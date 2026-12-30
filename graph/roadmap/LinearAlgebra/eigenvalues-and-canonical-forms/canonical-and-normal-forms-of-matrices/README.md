@@ -9,6 +9,7 @@ The Jordan normal form and the real Jordan form, diagonalization and triangulari
 - [Smith normal form](smith-normal-form/README.md)
 - [Triangularization](triangularization/README.md)
 - [Spectral theorem for normal matrices](spectral-theorem-for-normal-matrices/README.md)
+- [Spectral theorem for Hermitian matrices](spectral-theorem-for-hermitian-matrices.md)
 - [Existence of eigenvalues](existence-of-eigenvalues/README.md)
 - [A finitely generated torsion-free module over a principal ideal domain is free](finite-torsion-free-module-pid-free.md)
 - [Minimal polynomial criterion for an eigenbasis](exists-eigenbasis-iff-minpoly-eq-prod-x.md)

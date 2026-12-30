@@ -2294,37 +2294,34 @@ private theorem RecType.Graph.pairCheck_forward {A C L : Type} [DecidableEq A]
       ((a, b) ∈ next ∨ (a = position ∧ b = position')) := by
   intro obs a htr
   rcases RecType.Graph.pairCheck_eq_some h with
-    ⟨h1, -, -⟩ | ⟨h1, h2, -⟩ | ⟨hd, x, y, h1, h2, rfl⟩ | ⟨ch, ts, ts', h1, h2, hl, rfl⟩
-  · cases htr <;> simp_all
-  · cases htr with
-    | done _ => exact ⟨_, .done h2, Or.inr ⟨rfl, rfl⟩⟩
-    | act h3 => rw [h1] at h3; cases h3
-    | choiceHead h3 => rw [h1] at h3; cases h3
-    | choice h3 _ => rw [h1] at h3; cases h3
-  · cases htr with
-    | done h3 => rw [h1] at h3; cases h3
-    | act h3 =>
-      rw [h1] at h3
-      simp only [Option.some.injEq, RecType.Node.act.injEq] at h3
-      obtain ⟨rfl, rfl⟩ := h3
-      exact ⟨_, .act h2, Or.inl (List.mem_singleton.2 rfl)⟩
-    | choiceHead h3 => rw [h1] at h3; cases h3
-    | choice h3 _ => rw [h1] at h3; cases h3
-  · cases htr with
-    | done h3 => rw [h1] at h3; cases h3
-    | act h3 => rw [h1] at h3; cases h3
-    | choiceHead h3 =>
-      rw [h1] at h3
-      simp only [Option.some.injEq, RecType.Node.choice.injEq] at h3
-      obtain ⟨rfl, -⟩ := h3
-      exact ⟨_, .choiceHead h2, Or.inr ⟨rfl, rfl⟩⟩
-    | choice h3 h4 =>
-      rw [h1] at h3
-      simp only [Option.some.injEq, RecType.Node.choice.injEq] at h3
-      obtain ⟨rfl, rfl⟩ := h3
-      obtain ⟨b, hb⟩ := Option.isSome_iff_exists.1
-        (((sameLabels_iff _ ts').1 hl).1 _ (lookup_mem' _ _ _ h4))
-      exact ⟨b, .choice h2 hb, Or.inl (labelPairs_mem h4 hb)⟩
+    ⟨h1, -, -⟩ | ⟨h1, h2, -⟩ | ⟨_, _, _, h1, h2, rfl⟩ | ⟨_, _, ts', h1, h2, hl, rfl⟩ <;>
+    rcases htr with ⟨he⟩ | ⟨he⟩ | ⟨he⟩ | ⟨he, hlookup⟩ <;> cases h1.symm.trans he
+  · exact ⟨_, .done h2, Or.inr ⟨rfl, rfl⟩⟩
+  · exact ⟨_, .act h2, Or.inl (List.mem_singleton.2 rfl)⟩
+  · exact ⟨_, .choiceHead h2, Or.inr ⟨rfl, rfl⟩⟩
+  · obtain ⟨b, hb⟩ := Option.isSome_iff_exists.1
+      (((sameLabels_iff _ ts').1 hl).1 _ (lookup_mem' _ _ _ hlookup))
+    exact ⟨b, .choice h2 hb, Or.inl (labelPairs_mem hlookup hb)⟩
+
+/-- A successful head check also succeeds in reverse, and each resulting pair occurs
+in the original list with its components exchanged. -/
+private theorem RecType.Graph.pairCheck_flip {A C L : Type} [instA : DecidableEq A]
+    [instC : DecidableEq C] [instL : DecidableEq L] {graph graph' : RecType.Graph A C L}
+    {position : Fin graph.size} {position' : Fin graph'.size}
+    {next : List (Fin graph.size × Fin graph'.size)}
+    (h : graph.pairCheck graph' position position' = some next) :
+    ∃ next', graph'.pairCheck graph position' position = some next' ∧
+      ∀ b a, (b, a) ∈ next' → (a, b) ∈ next := by
+  rcases RecType.Graph.pairCheck_eq_some h with
+    ⟨h1, h2, rfl⟩ | ⟨h1, h2, rfl⟩ | ⟨_, x, y, h1, h2, rfl⟩ | ⟨_, ts, ts', h1, h2, hl, rfl⟩
+  · exact ⟨[], by simp [RecType.Graph.pairCheck, h1, h2], by simp⟩
+  · exact ⟨[], by simp [RecType.Graph.pairCheck, h1, h2], by simp⟩
+  · exact ⟨[(y, x)], by simp [RecType.Graph.pairCheck, h1, h2], by simp [and_comm]⟩
+  · have hl' := (sameLabels_iff ts' ts).2 ((sameLabels_iff ts ts').1 hl).symm
+    refine ⟨RecType.Graph.labelPairs ts' ts, by simp [RecType.Graph.pairCheck, h1, h2, hl'], ?_⟩
+    intro b a hba
+    obtain ⟨_, hb, ha⟩ := mem_labelPairs hba
+    exact labelPairs_mem ha hb
 
 /-- A successful head check answers every observation of the second node. -/
 private theorem RecType.Graph.pairCheck_backward {A C L : Type} [DecidableEq A]
@@ -2335,38 +2332,9 @@ private theorem RecType.Graph.pairCheck_backward {A C L : Type} [DecidableEq A]
     ∀ obs b, graph'.Edge position' obs b → ∃ a, graph.Edge position obs a ∧
       ((a, b) ∈ next ∨ (a = position ∧ b = position')) := by
   intro obs b htr
-  rcases RecType.Graph.pairCheck_eq_some h with
-    ⟨-, h1, -⟩ | ⟨h2, h1, -⟩ | ⟨hd, x, y, h2, h1, rfl⟩ | ⟨ch, ts, ts', h2, h1, hl, rfl⟩
-  · cases htr <;> simp_all
-  · cases htr with
-    | done _ => exact ⟨_, .done h2, Or.inr ⟨rfl, rfl⟩⟩
-    | act h3 => rw [h1] at h3; cases h3
-    | choiceHead h3 => rw [h1] at h3; cases h3
-    | choice h3 _ => rw [h1] at h3; cases h3
-  · cases htr with
-    | done h3 => rw [h1] at h3; cases h3
-    | act h3 =>
-      rw [h1] at h3
-      simp only [Option.some.injEq, RecType.Node.act.injEq] at h3
-      obtain ⟨rfl, rfl⟩ := h3
-      exact ⟨_, .act h2, Or.inl (List.mem_singleton.2 rfl)⟩
-    | choiceHead h3 => rw [h1] at h3; cases h3
-    | choice h3 _ => rw [h1] at h3; cases h3
-  · cases htr with
-    | done h3 => rw [h1] at h3; cases h3
-    | act h3 => rw [h1] at h3; cases h3
-    | choiceHead h3 =>
-      rw [h1] at h3
-      simp only [Option.some.injEq, RecType.Node.choice.injEq] at h3
-      obtain ⟨rfl, -⟩ := h3
-      exact ⟨_, .choiceHead h2, Or.inr ⟨rfl, rfl⟩⟩
-    | choice h3 h4 =>
-      rw [h1] at h3
-      simp only [Option.some.injEq, RecType.Node.choice.injEq] at h3
-      obtain ⟨rfl, rfl⟩ := h3
-      obtain ⟨a, ha⟩ := Option.isSome_iff_exists.1
-        (((sameLabels_iff ts _).1 hl).2 _ (lookup_mem' _ _ _ h4))
-      exact ⟨a, .choice h2 ha, Or.inl (labelPairs_mem ha h4)⟩
+  obtain ⟨next', h', hflip⟩ := RecType.Graph.pairCheck_flip h
+  obtain ⟨a, ha, hnext⟩ := RecType.Graph.pairCheck_forward h' obs b htr
+  exact ⟨a, ha, hnext.imp (hflip b a) And.symm⟩
 
 /-- Inversion of a completion edge of a binding graph. -/
 private theorem RecType.Graph.edge_done_inv {A C L : Type} [DecidableEq L]
@@ -3388,6 +3356,66 @@ theorem LocalType.hnf_toRec {P S L : Type} (T : LocalType P S L) :
   apply RecType.hnf_of_leadingMus_eq_zero
   cases T <;> rfl
 
+/-- Embedded local types are tree-equal exactly when their heads match with tree-equal
+continuations. -/
+private theorem LocalType.treeEq_toRec_iff_head {P S L : Type} [instL : DecidableEq L]
+    (T T' : LocalType P S L) :
+    T.toRec.TreeEq T'.toRec ↔ RecType.HeadMatch RecType.TreeEq T.toRec T'.toRec := by
+  rw [RecType.treeEq_iff_head (LocalType.toRec_closed _) (LocalType.toRec_guarded _)
+    (LocalType.toRec_closed T') (LocalType.toRec_guarded T'), LocalType.hnf_toRec,
+    LocalType.hnf_toRec]
+
+/-- When tree and brace equality agree on the continuations, two sends or two receives
+match exactly when their peers and payloads agree and their continuations are brace-equal. -/
+private theorem LocalType.headMatch_act_iff {P S L : Type} [instP : DecidableEq P]
+    [instS : DecidableEq S] [instL : DecidableEq L] {dir : Bool} (peer peer' : P)
+    (payload payload' : S) {next next' : LocalType P S L}
+    (ih : next.toRec.TreeEq next'.toRec ↔ next.braceEq next' = true) :
+    RecType.HeadMatch RecType.TreeEq (.act (dir, peer, payload) next.toRec)
+      (.act (dir, peer', payload') next'.toRec) ↔
+      (peer == peer' && payload == payload' && next.braceEq next') = true := by
+  simp only [Bool.and_eq_true, beq_iff_eq]
+  constructor
+  · intro h
+    cases h with
+    | act h => exact ⟨⟨rfl, rfl⟩, ih.1 h⟩
+  · rintro ⟨⟨rfl, rfl⟩, h⟩
+    exact .act (ih.2 h)
+
+/-- For well-formed branch lists where tree and brace equality agree on continuations,
+two selections or two branchings match by peer and brace equality of the lists. -/
+private theorem LocalType.headMatch_choice_iff {P S L : Type} [instP : DecidableEq P]
+    [instS : DecidableEq S] [instL : DecidableEq L] {dir : Bool} (peer peer' : P)
+    {branches branches' : LocalType.Branches P S L}
+    (hbs : branches.WellFormed) (hbs' : branches'.WellFormed)
+    (ih : ∀ label x, branches.lookup label = some x → ∀ x', x'.WellFormed →
+      (x.toRec.TreeEq x'.toRec ↔ x.braceEq x' = true)) :
+    RecType.HeadMatch RecType.TreeEq (.choice (dir, peer) branches.toRec)
+      (.choice (dir, peer') branches'.toRec) ↔
+      (peer == peer' && branches.braceEq branches') = true := by
+  rw [Bool.and_eq_true, beq_iff_eq, LocalType.Branches.braceEq_iff branches branches'
+    (LocalType.Branches.labels_nodup_of_wellFormed _ hbs)
+    (LocalType.Branches.labels_nodup_of_wellFormed _ hbs')]
+  constructor
+  · intro h
+    cases h with
+    | choice hlab hcont =>
+      refine ⟨rfl, fun label => ?_, fun label x x' hx hx' => ?_⟩
+      · rw [← LocalType.Branches.labels_toRec, ← LocalType.Branches.labels_toRec]
+        exact hlab label
+      · exact (ih label x hx x' (LocalType.Branches.wellFormed_of_lookup _ _ _ hbs' hx')).1
+          (hcont label _ _ (by rw [LocalType.Branches.lookup_toRec, hx]; rfl)
+            (by rw [LocalType.Branches.lookup_toRec, hx']; rfl))
+  · rintro ⟨rfl, hlab, hcont⟩
+    refine .choice (fun label => ?_) (fun label y y' hy hy' => ?_)
+    · rw [LocalType.Branches.labels_toRec, LocalType.Branches.labels_toRec]
+      exact hlab label
+    · rw [LocalType.Branches.lookup_toRec] at hy hy'
+      obtain ⟨x, hx, rfl⟩ := Option.map_eq_some_iff.1 hy
+      obtain ⟨x', hx', rfl⟩ := Option.map_eq_some_iff.1 hy'
+      exact (ih label x hx x' (LocalType.Branches.wellFormed_of_lookup _ _ _ hbs' hx')).2
+        (hcont label x x' hx hx')
+
 mutual
 /-- For well-formed finite local types, regular-tree equality of the embeddings is brace
 equality, by structural recursion on the first type. -/
@@ -3396,109 +3424,43 @@ private theorem LocalType.treeEq_toRec_iff_aux {P S L : Type} [DecidableEq P] [D
     ∀ (T T' : LocalType P S L), T.WellFormed → T'.WellFormed →
       (T.toRec.TreeEq T'.toRec ↔ T.braceEq T' = true)
   | .end, T', _, _ => by
-    rw [RecType.treeEq_iff_head (LocalType.toRec_closed _) (LocalType.toRec_guarded _)
-      (LocalType.toRec_closed T') (LocalType.toRec_guarded T'), LocalType.hnf_toRec,
-      LocalType.hnf_toRec]
+    rw [LocalType.treeEq_toRec_iff_head]
     cases T' with
     | «end» => exact ⟨fun _ => rfl, fun _ => .done⟩
     | _ => exact ⟨fun h => (by cases h), fun h => (by simp [LocalType.braceEq] at h)⟩
   | .send peer payload next, T', hT, hT' => by
-    rw [RecType.treeEq_iff_head (LocalType.toRec_closed _) (LocalType.toRec_guarded _)
-      (LocalType.toRec_closed T') (LocalType.toRec_guarded T'), LocalType.hnf_toRec,
-      LocalType.hnf_toRec]
+    rw [LocalType.treeEq_toRec_iff_head]
     cases T' with
     | send peer' payload' next' =>
-      have ih := LocalType.treeEq_toRec_iff_aux next next' (by cases hT; assumption)
-        (by cases hT'; assumption)
-      simp only [LocalType.toRec, LocalType.braceEq, Bool.and_eq_true, beq_iff_eq]
-      constructor
-      · intro h
-        cases h with
-        | act h => exact ⟨⟨rfl, rfl⟩, ih.1 h⟩
-      · rintro ⟨⟨rfl, rfl⟩, h⟩
-        exact .act (ih.2 h)
+      exact LocalType.headMatch_act_iff peer peer' payload payload'
+        (LocalType.treeEq_toRec_iff_aux next next' (by cases hT; assumption)
+          (by cases hT'; assumption))
     | _ => exact ⟨fun h => (by cases h), fun h => (by simp [LocalType.braceEq] at h)⟩
   | .recv peer payload next, T', hT, hT' => by
-    rw [RecType.treeEq_iff_head (LocalType.toRec_closed _) (LocalType.toRec_guarded _)
-      (LocalType.toRec_closed T') (LocalType.toRec_guarded T'), LocalType.hnf_toRec,
-      LocalType.hnf_toRec]
+    rw [LocalType.treeEq_toRec_iff_head]
     cases T' with
     | recv peer' payload' next' =>
-      have ih := LocalType.treeEq_toRec_iff_aux next next' (by cases hT; assumption)
-        (by cases hT'; assumption)
-      simp only [LocalType.toRec, LocalType.braceEq, Bool.and_eq_true, beq_iff_eq]
-      constructor
-      · intro h
-        cases h with
-        | act h => exact ⟨⟨rfl, rfl⟩, ih.1 h⟩
-      · rintro ⟨⟨rfl, rfl⟩, h⟩
-        exact .act (ih.2 h)
+      exact LocalType.headMatch_act_iff peer peer' payload payload'
+        (LocalType.treeEq_toRec_iff_aux next next' (by cases hT; assumption)
+          (by cases hT'; assumption))
     | _ => exact ⟨fun h => (by cases h), fun h => (by simp [LocalType.braceEq] at h)⟩
   | .select peer branches, T', hT, hT' => by
-    rw [RecType.treeEq_iff_head (LocalType.toRec_closed _) (LocalType.toRec_guarded _)
-      (LocalType.toRec_closed T') (LocalType.toRec_guarded T'), LocalType.hnf_toRec,
-      LocalType.hnf_toRec]
+    rw [LocalType.treeEq_toRec_iff_head]
     cases T' with
     | select peer' branches' =>
       have hbs : branches.WellFormed := by cases hT; assumption
       have hbs' : branches'.WellFormed := by cases hT'; assumption
-      have ihB := LocalType.Branches.treeEq_toRec_iff_aux branches hbs
-      simp only [LocalType.toRec, LocalType.braceEq, Bool.and_eq_true, beq_iff_eq]
-      rw [LocalType.Branches.braceEq_iff branches branches'
-        (LocalType.Branches.labels_nodup_of_wellFormed _ hbs)
-        (LocalType.Branches.labels_nodup_of_wellFormed _ hbs')]
-      constructor
-      · intro h
-        cases h with
-        | choice hlab hcont =>
-          refine ⟨rfl, fun label => ?_, fun label x x' hx hx' => ?_⟩
-          · rw [← LocalType.Branches.labels_toRec, ← LocalType.Branches.labels_toRec]
-            exact hlab label
-          · exact (ihB label x hx x' (LocalType.Branches.wellFormed_of_lookup _ _ _ hbs' hx')).1
-              (hcont label _ _ (by rw [LocalType.Branches.lookup_toRec, hx]; rfl)
-                (by rw [LocalType.Branches.lookup_toRec, hx']; rfl))
-      · rintro ⟨rfl, hlab, hcont⟩
-        refine .choice (fun label => ?_) (fun label y y' hy hy' => ?_)
-        · rw [LocalType.Branches.labels_toRec, LocalType.Branches.labels_toRec]
-          exact hlab label
-        · rw [LocalType.Branches.lookup_toRec] at hy hy'
-          obtain ⟨x, hx, rfl⟩ := Option.map_eq_some_iff.1 hy
-          obtain ⟨x', hx', rfl⟩ := Option.map_eq_some_iff.1 hy'
-          exact (ihB label x hx x' (LocalType.Branches.wellFormed_of_lookup _ _ _ hbs' hx')).2
-            (hcont label x x' hx hx')
+      exact LocalType.headMatch_choice_iff peer peer' hbs hbs'
+        (LocalType.Branches.treeEq_toRec_iff_aux branches hbs)
     | _ => exact ⟨fun h => (by cases h), fun h => (by simp [LocalType.braceEq] at h)⟩
   | .branch peer branches, T', hT, hT' => by
-    rw [RecType.treeEq_iff_head (LocalType.toRec_closed _) (LocalType.toRec_guarded _)
-      (LocalType.toRec_closed T') (LocalType.toRec_guarded T'), LocalType.hnf_toRec,
-      LocalType.hnf_toRec]
+    rw [LocalType.treeEq_toRec_iff_head]
     cases T' with
     | branch peer' branches' =>
       have hbs : branches.WellFormed := by cases hT; assumption
       have hbs' : branches'.WellFormed := by cases hT'; assumption
-      have ihB := LocalType.Branches.treeEq_toRec_iff_aux branches hbs
-      simp only [LocalType.toRec, LocalType.braceEq, Bool.and_eq_true, beq_iff_eq]
-      rw [LocalType.Branches.braceEq_iff branches branches'
-        (LocalType.Branches.labels_nodup_of_wellFormed _ hbs)
-        (LocalType.Branches.labels_nodup_of_wellFormed _ hbs')]
-      constructor
-      · intro h
-        cases h with
-        | choice hlab hcont =>
-          refine ⟨rfl, fun label => ?_, fun label x x' hx hx' => ?_⟩
-          · rw [← LocalType.Branches.labels_toRec, ← LocalType.Branches.labels_toRec]
-            exact hlab label
-          · exact (ihB label x hx x' (LocalType.Branches.wellFormed_of_lookup _ _ _ hbs' hx')).1
-              (hcont label _ _ (by rw [LocalType.Branches.lookup_toRec, hx]; rfl)
-                (by rw [LocalType.Branches.lookup_toRec, hx']; rfl))
-      · rintro ⟨rfl, hlab, hcont⟩
-        refine .choice (fun label => ?_) (fun label y y' hy hy' => ?_)
-        · rw [LocalType.Branches.labels_toRec, LocalType.Branches.labels_toRec]
-          exact hlab label
-        · rw [LocalType.Branches.lookup_toRec] at hy hy'
-          obtain ⟨x, hx, rfl⟩ := Option.map_eq_some_iff.1 hy
-          obtain ⟨x', hx', rfl⟩ := Option.map_eq_some_iff.1 hy'
-          exact (ihB label x hx x' (LocalType.Branches.wellFormed_of_lookup _ _ _ hbs' hx')).2
-            (hcont label x x' hx hx')
+      exact LocalType.headMatch_choice_iff peer peer' hbs hbs'
+        (LocalType.Branches.treeEq_toRec_iff_aux branches hbs)
     | _ => exact ⟨fun h => (by cases h), fun h => (by simp [LocalType.braceEq] at h)⟩
 
 /-- For every continuation of a well-formed finite branch list, regular-tree equality of

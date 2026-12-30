@@ -8,7 +8,7 @@ has a product of Poisson laws as its stationary distribution.
 
 - [Mean and second-moment equations of first-order reaction networks](moment-equations-of-first-order-reaction-networks.md)
 - [Long-time means and stationary Poisson law of open first-order reaction networks](stationary-poisson-law-of-open-first-order-networks.md)
-- [Jump–hold paths of a stochastic reaction network solve the random time-change equations](jump-hold-paths-solve-the-random-time-change-equations.md)
+- [Lifting a jump–hold path to independent Poisson clocks](lifting-a-jump-hold-path-to-independent-poisson-clocks.md)
 
 ## Related topics
 

@@ -10,3 +10,6 @@
 
 - [Square values of factors after two quadratic iterates](factor-values-after-two-quadratic-iterations.md)
 - [Square products of factor values after three quadratic iterates](factor-value-products-after-three-iterations.md)
+- [Critical-orbit identity for tail length two](tail-two-critical-orbit-identity.md)
+- [Reflected factors at the second quadratic iterate](reflected-factors-at-second-quadratic-iterate.md)
+- [Paired fiber sums descend to the base field](paired-fiber-sums-descend.md)

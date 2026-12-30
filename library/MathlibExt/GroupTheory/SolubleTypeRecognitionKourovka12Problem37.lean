@@ -17,10 +17,10 @@ import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.Perm.Basic
 import Mathlib.GroupTheory.SemidirectProduct
-import Mathlib.GroupTheory.SpecificGroups.Dihedral
 import Mathlib.GroupTheory.SpecificGroups.Quaternion
 import Mathlib.NumberTheory.Divisors
 import Mathlib.Tactic.NormNum.Prime
+import MathlibExt.GroupTheory.SpecificGroups.Dihedral.Commutators
 
 /-!
 # Solubility is not determined by the type (Kourovka Notebook Problem 12.37)
@@ -265,30 +265,9 @@ private theorem isSolvable_semidirectProduct {N G : Type*} [Group N] [Group G]
   Group.isSolvable_of_ker_le_range SemidirectProduct.inl SemidirectProduct.rightHom
     SemidirectProduct.range_inl_eq_ker_rightHom.ge
 
-/-- The rotations of `DihedralGroup n`. -/
-private def dihedralRot (n : ℕ) : Multiplicative (ZMod n) →* DihedralGroup n where
-  toFun i := .r i.toAdd
-  map_one' := rfl
-  map_mul' _ _ := rfl
-
-/-- The sign of `DihedralGroup n`: rotations are even, reflections odd. -/
-private def dihedralSign (n : ℕ) : DihedralGroup n →* Multiplicative (ZMod 2) where
-  toFun
-    | .r _ => 1
-    | .sr _ => ofAdd 1
-  map_one' := rfl
-  map_mul' := by
-    rintro (i | i) (j | j) <;>
-      simp only [DihedralGroup.r_mul_r, DihedralGroup.r_mul_sr, DihedralGroup.sr_mul_r,
-        DihedralGroup.sr_mul_sr] <;> decide
-
 private theorem isSolvable_dihedral (n : ℕ) : Group.IsSolvable (DihedralGroup n) := by
-  have := isSolvable_multiplicative (ZMod n)
-  have := isSolvable_multiplicative (ZMod 2)
-  refine Group.isSolvable_of_ker_le_range (dihedralRot n) (dihedralSign n) ?_
-  rintro (i | i) h
-  · exact ⟨ofAdd i, rfl⟩
-  · exact absurd (h : dihedralSign n (.sr i) = 1) (by change ¬ ofAdd (1 : ZMod 2) = 1; decide)
+  rw [← Group.isSolvable_commutator_iff, (DihedralGroup.commutator_eq_zpowers_r_one_sq n).1]
+  infer_instance
 
 /-- The cyclic subgroup of index two of `QuaternionGroup n`. -/
 private def quaternionRot (n : ℕ) : Multiplicative (ZMod (2 * n)) →* QuaternionGroup n where
@@ -296,44 +275,25 @@ private def quaternionRot (n : ℕ) : Multiplicative (ZMod (2 * n)) →* Quatern
   map_one' := rfl
   map_mul' _ _ := rfl
 
-/-- The quotient of `QuaternionGroup n` by its cyclic subgroup of index two. -/
-private def quaternionSign (n : ℕ) : QuaternionGroup n →* Multiplicative (ZMod 2) where
-  toFun
-    | .a _ => 1
-    | .xa _ => ofAdd 1
-  map_one' := rfl
-  map_mul' := by
-    rintro (i | i) (j | j) <;>
-      simp only [QuaternionGroup.a_mul_a, QuaternionGroup.a_mul_xa, QuaternionGroup.xa_mul_a,
-        QuaternionGroup.xa_mul_xa] <;> decide
-
 private theorem isSolvable_quaternion (n : ℕ) : Group.IsSolvable (QuaternionGroup n) := by
-  have := isSolvable_multiplicative (ZMod (2 * n))
-  have := isSolvable_multiplicative (ZMod 2)
-  refine Group.isSolvable_of_ker_le_range (quaternionRot n) (quaternionSign n) ?_
-  rintro (i | i) h
-  · exact ⟨ofAdd i, rfl⟩
-  · exact absurd (h : quaternionSign n (.xa i) = 1)
-      (by change ¬ ofAdd (1 : ZMod 2) = 1; decide)
-
-/-- Extension by `1` at `0`. -/
-private def consOne (K : Type*) [Group K] (m : ℕ) : (Fin m → K) →* (Fin (m + 1) → K) where
-  toFun f := Fin.cons 1 f
-  map_one' := by ext i; cases i using Fin.cases <;> simp
-  map_mul' f g := by ext i; cases i using Fin.cases <;> simp
+  -- In all four cases the commutator has the form `a i`, so it lies in the cyclic subgroup.
+  have h : commutator (QuaternionGroup n) ≤ (quaternionRot n).range := by
+    rw [commutator_def, Subgroup.commutator_le]
+    rintro (i | i) _ (j | j) _ <;> exact ⟨ofAdd _, rfl⟩
+  rw [← Group.isSolvable_commutator_iff]
+  exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective h)
 
 private theorem isSolvable_pi (K : Type*) [Group K] [Group.IsSolvable K] :
-    ∀ m : ℕ, Group.IsSolvable (Fin m → K)
-  | 0 => inferInstance
-  | m + 1 => by
-    have := isSolvable_pi K m
-    refine Group.isSolvable_of_ker_le_range (consOne K m) (Pi.evalMonoidHom (fun _ => K) 0) ?_
-    intro f hf
-    refine ⟨Fin.tail f, ?_⟩
-    rw [MonoidHom.mem_ker, Pi.evalMonoidHom_apply] at hf
-    simp only [consOne, MonoidHom.coe_mk, OneHom.coe_mk]
-    rw [← hf]
-    exact Fin.cons_self_tail f
+    ∀ m : ℕ, Group.IsSolvable (Fin m → K) := by
+  intro m
+  obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := K)
+  refine ⟨⟨n, le_bot_iff.mp ?_⟩⟩
+  intro f hf
+  apply Subgroup.mem_bot.mpr
+  funext i
+  have hi : f i ∈ Subgroup.derivedSeries K n :=
+    Subgroup.map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom (fun _ => K) i) n ⟨f, hf, rfl⟩
+  exact Subgroup.mem_bot.mp (hn.le hi)
 
 attribute [local instance] isSolvable_multiplicative isSolvable_semidirectProduct
   isSolvable_dihedral isSolvable_quaternion isSolvable_pi

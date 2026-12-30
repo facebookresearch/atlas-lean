@@ -101,7 +101,7 @@ example : (∀ i, 1 ≤ i → i ≤ 4 → 0 < (sampleQuot i).natDegree) ∧
     intro i hi hin
     interval_cases i <;> rfl
   obtain ⟨hpos, hconv⟩ := polyContFract_of_farey_path sampleNum sampleDen sampleC 4 rfl hc hdeg
-    hdet sampleQuot ha0 ha1 ha2 ha
+    hdet sampleQuot ha0 (fun _ => ha1) (fun _ => ha2) ha
   obtain ⟨t1, ht1_eq, hn1, hd1, _⟩ := hconv 1 (by decide)
   have ht1 : t1 = (1 : ℚ) / 2 := by
     rw [ht1_eq]

@@ -6,11 +6,11 @@
 
 $$L(\lambda \mid g) = \sum_{i\ge0}\frac{e^{-\lambda}\lambda^i}{i!}\,\frac{\alpha_i(g)}{n^i},$$
 
-and the maximum likelihood estimates of $\lambda$, the maximisers of $L(\cdot \mid g)$ on $[0, \infty)$, are corrected rearrangement distances; write $\hat\lambda_g$ for their set, which may be empty. Since physical genomes have no preferred orientation or starting point, a genome is the coset $gD_N$ under the dihedral group $D_N$ of rotations and reflections of the $N$ regions, and its likelihood $L(\lambda \mid gD_N)$ is the probability that the walk from $e$ ends in $gD_N$. If $D_N \le \mathcal{G}$, then
+and the maximum likelihood estimates of $\lambda$, the maximisers of $L(\cdot \mid g)$ on $[0, \infty)$, are corrected rearrangement distances; write $\hat\lambda_g$ for their set, which may be empty. Since physical genomes have no preferred orientation or starting point, a genome is the coset $gD_N$ under the dihedral group $D_N$ of rotations and reflections of the $N$ regions, and its likelihood $L(\lambda \mid gD_N)$ is the probability that the walk from $e$ ends in $gD_N$. If $D_N \le \mathcal{G}$ and $h^{-1}\mathcal{S}h = \mathcal{S}$ for every $h \in D_N$, that is, $D_N$ lies in the normaliser $N_{\mathcal{G}}(\mathcal{S})$ of the generating set (defined below), as for adjacent-pair inversions on a circular chromosome, then
 
 $$L(\lambda \mid gD_N) = \sum_{d\in D_N}L(\lambda \mid gd).$$
 
-If moreover $h^{-1}\mathcal{S}h = \mathcal{S}$ for every $h \in D_N$, as for adjacent-pair inversions on a circular chromosome, the source counts the walks of each length between the cosets $g_1D_N$ and $g_2D_N$ from the single representative $g_1$ of the first: for every $d \in D_N$ and every length $i$, as many words $s_1 \cdots s_i$ over $\mathcal{S}$ take $g_1d$ into $g_2D_N$ as take $g_1$ there (Section 6).
+In that case the source counts the walks of each length between the cosets $g_1D_N$ and $g_2D_N$ from the single representative $g_1$ of the first: for every $d \in D_N$ and every length $i$, as many words $s_1 \cdots s_i$ over $\mathcal{S}$ take $g_1d$ into $g_2D_N$ as take $g_1$ there (Section 6).
 
 For example, for a circular genome with three regions and adjacent-pair inversions ($\mathcal{G} = S_3$, $\mathcal{S} = \{(12),(23),(31)\}$): $L(\lambda \mid e) = \frac{e^{-\lambda}}{3}(2 + \cosh\lambda)$, $L(\lambda \mid (12)) = \frac{e^{-\lambda}}{3}\sinh\lambda$, $L(\lambda \mid (123)) = \frac{e^{-\lambda}}{3}(\cosh\lambda - 1)$.
 
@@ -18,15 +18,9 @@ For example, for a circular genome with three regions and adjacent-pair inversio
 
 **Non-monotonicity relative to minimal distance.** Elements at the same minimal distance $d_{\min}$ can have different walk counts: for the linear adjacent-pair inversions $s_i = (i, i+1)$, $1 \le i \le 8$, on nine regions, $(1,4,3,2)$ and $(2,3)(4,5)(8,9)$ both have $d_{\min} = 3$ but different numbers of walks of length $3$ (the source's Example 1). Elements conjugate under $N_{\mathcal{G}}(\mathcal{S})$ have equal walk counts and likelihoods (the Proposition and its proof). In the circular model on nine regions, $d_{\min}((2,7,6,5,3)) = 6 < 7 = d_{\min}((2,3)(4,6)(7,9))$; the source's Figure 2 shows the likelihoods of these two elements, computed from series truncated at finitely many walk lengths (Section 3), peaking near $\lambda = 16$ and $\lambda = 12$ respectively, in the reverse order, a numerical observation for this pair.
 
-## Depends on
+## Remarks
 
-- [Walk counts on a rearrangement group](../maximum-likelihood-rearrangement-distance/walk-count.md)
-- [Likelihood of a rearrangement distance](../maximum-likelihood-rearrangement-distance/likelihood.md)
-- [Maximum likelihood estimates of a rearrangement distance](../maximum-likelihood-rearrangement-distance/mle-set.md)
-- [Likelihood of reaching a set of genome arrangements](../maximum-likelihood-rearrangement-distance/set-likelihood.md)
-- [Minimal rearrangement distance](../maximum-likelihood-rearrangement-distance/min-distance.md)
-- [Dihedral group of a circular genome](../maximum-likelihood-rearrangement-distance/dihedral-subgroup.md)
-- [Adjacent-pair inversions of a circular genome](../maximum-likelihood-rearrangement-distance/circular-swaps.md)
+The source's claims beyond the statement above. Serdoz et al. (Section 6, Eq. (3)) state the coset formula $L(\lambda \mid gD_N) = \sum_{d\in D_N}L(\lambda \mid gd)$ whenever $D_N \le \mathcal{G}$, without asking that $D_N$ lie in the normaliser of $\mathcal{S}$.
 
 ## Sources
 

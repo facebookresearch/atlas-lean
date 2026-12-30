@@ -9,6 +9,11 @@ module
 
 public import MathlibExt.AlgebraicGeometry.GlobalPerfectedPerfModels
 public import MathlibExt.AlgebraicGeometry.GeneralCoefficientHyperdescentModels
+public import MathlibExt.AlgebraicGeometry.ConstructibleFibreClosure.Strata
+public import MathlibExt.AlgebraicGeometry.ConstructibleTransitionTests.BaseTest
+public import MathlibExt.AlgebraicTopology.InitialEvaluationCylinder.Section
+public import MathlibExt.AlgebraicTopology.InitialSectionLifting.EvaluationLift
+public import MathlibExt.AlgebraicTopology.InitialSectionLifting.Restriction
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 
 /-!
@@ -25,6 +30,10 @@ the full actual family. Its comparison is the inverse of the fixed
 initial-index evaluation followed by whole-diagram restriction.
 The perfected Perf limit instead uses the direct all-affine module
 Grothendieck diagram and literal source reindexing.
+
+In `native_constructible_diagram_source`, the type `H : J ⥤ Over X` requires every
+diagram term to be qcqs. This is a stronger hypothesis than the one on the page,
+which requires only `X` to be qcqs.
 
 Sources: Bhatt--Mathew1807.04725v4, Theorem4.1, Theorems5.13/5.16,
 and the Milnor squares in their proofs. Native ring, Spec, section and
@@ -149,5 +158,81 @@ def coefficientDiagramComparison {Z : SSet.{2}} (q : Z ⟶ BaseSet)
       liftedCoefficientInclusion (coefficient_base_restriction H)
 
 end CoefficientDiagrams
+
+end MathlibExt.AlgebraicGeometry.NativeValuationDiagramModels
+
+namespace MathlibExt.AlgebraicGeometry.NativeValuationDiagramModels
+
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.AlgebraicGeometry
+open GeneralArcCoverModels GeneralEtaleCoefficientModels GeneralEtalePullbackCoherence
+open GeneralEtaleCoherentFamilies GeneralCoefficientHyperdescentModels
+open FrobeniusPerfectionModels GlobalFpPerfectionModels GlobalPerfectedPerfModels
+open OrdinarySchemeTorModels OrdinaryConstantCoefficientModels
+open MathlibExt.AlgebraicTopology.NativeInitialSectionModels
+open MathlibExt.AlgebraicTopology.QuasicategoricalModels
+open MathlibExt.AlgebraicGeometry.DerivedQCohModuleFamilies
+open MathlibExt.AlgebraicTopology.SimplicialAlgebraShuffle
+
+section Coefficients
+variable (Λ : Type) [Ring Λ]
+  [∀ Y : Scheme.{0}, HasSheafify Y.smallEtaleTopology (ModuleCat.{1} Λ)]
+  (S : ∀ {Y Z : Scheme.{0}} (f : Y ⟶ Z), EtalePullbackSource Λ f)
+  (U : ∀ Y : Scheme.{0}, EtaleComplexesPullbackCoherence.EtaleBaseChangeUnitSource Y)
+  (C : CoefficientPseudofunctorSource Λ S U) (D : DerivedCoefficientFamily Λ S U C)
+
+/-- **Evaluating constructible sections at the cone point of a diagram.** Let $\Lambda$ be a finite
+ring, not necessarily commutative, with sheafification of étale sheaves of $\Lambda$-modules on
+every scheme and the given étale coefficient data `S`, `U`, `C` and `D`. For a small category $J$,
+a qcqs scheme $X$ and a diagram $H$ of schemes over $X$ indexed by $J$: an equivalence, in the sense
+of `InitialSectionComparison`, between the sections of the family of constructible complexes over
+the augmented diagram (that of $H$ with $X$ adjoined as cone point) and the fibre of this family
+at $X$. It consists of the evaluation at the cone point, normalized by the section value there, an
+inverse map, natural equivalences between both composites and the identities, and the fact that
+the evaluation is a categorical weak equivalence. -/
+def native_constructible_diagram_source {J : Type} [Category.{0} J] {X : QcqsScheme}
+    (H : J ⥤ Over X) :
+  InitialSectionComparison (constructibleProjection Λ S U C D)
+    (augmentedCoefficientBase H) coefficientAugmentationVertex := by
+  letI : SSet.Quasicategory D.total := D.quasicategory
+  letI : SSet.InnerFibration (constructibleProjection Λ S U C D) :=
+    ⟨SSet.innerFibrations.comp_mem _ _ (SSet.mem_innerFibrations
+      (D.total.fullEnhancedSubcategory (IsConstructibleVertex Λ S U C D)).ι)
+      D.cocartesian.inner.mem⟩
+  let p := constructibleProjection Λ S U C D
+  let q := augmentedCoefficientBase H
+  let v := coefficientAugmentationVertex (J := J)
+  let ev : SectionFibreEvaluation p q v := by
+    let a := SSet.stdSimplex.isTerminalObj₀.from
+      (MathlibExt.AlgebraicTopology.CategoricalCocartesianSections.sectionsOver p q)
+    refine ⟨pullback.lift (sectionValue p q v) a ?_, pullback.lift_fst _ _ _⟩
+    ext n s
+    exact (s.property.1 n (𝟙 n) _).trans
+      (congrArg (fun g ↦ g (a.app n s)) (congr_app (SSet.const_comp v q) n))
+  apply MathlibExt.AlgebraicTopology.InitialEvaluationCylinder.comparisonOfLifts ev
+  apply MathlibExt.AlgebraicTopology.InitialSectionLifting.evaluation_lifts
+    (WithTerminal.starTerminal (C := J)).op
+  intro s _
+  apply MathlibExt.AlgebraicTopology.InitialSectionLifting.restrict_transport D.projection
+    (IsConstructibleVertex Λ S U C D) _ (D.cocartesian.lift _)
+  intro x y e _ he hx
+  have rep (Z : CoefficientFamilies Λ S U C) :
+      representative Λ S U C D (D.source.app _ (nerveEquiv.symm Z)) = Z := by
+    let r := Equiv.ofBijective _ D.source_objects
+    exact congrArg (fun u ↦ u.obj 0) (r.symm_apply_apply (nerveEquiv.symm Z))
+  obtain ⟨a, rfl⟩ := D.source_objects.surjective x
+  obtain ⟨b, rfl⟩ := D.source_objects.surjective y
+  obtain ⟨V, rfl⟩ := nerveEquiv.symm.surjective a
+  obtain ⟨W, rfl⟩ := nerveEquiv.symm.surjective b
+  unfold IsConstructibleVertex at hx ⊢
+  rw [rep] at hx ⊢
+  obtain ⟨g, hg⟩ := ConstructibleTransitionTests.exists_transport Λ S U C D e he
+  refine ConstructibleFibreClosure.bounded_inverse_image Λ S g.unop _ _ hx fun n ↦ ?_
+  have heq : sourceComplex Λ S U C (V.transport g) =
+      (complexPullback Λ (S g.unop)).obj (sourceComplex Λ S U C V) :=
+    CategoryTheory.Functor.congr_obj (ConstructibleTransitionTests.transport_eq Λ S U C g) V.fiber
+  rw [← heq]
+  exact hg n
+
+end Coefficients
 
 end MathlibExt.AlgebraicGeometry.NativeValuationDiagramModels

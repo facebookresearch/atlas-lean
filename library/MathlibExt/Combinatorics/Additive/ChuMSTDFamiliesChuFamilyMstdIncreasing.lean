@@ -588,15 +588,6 @@ private theorem sub_subset_Icc_long (k : ℕ) (hk : 0 < k) :
   rw [Finset.mem_Icc]
   omega
 
-private theorem add_subset_Icc_short (k : ℕ) (hk : 0 < k) :
-    Ashort k + Ashort k ⊆ Finset.Icc 0 (2 * (8 * (k : ℤ) + 20)) := by
-  intro s hs
-  obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.mp hs
-  have h1 := Ashort_bounds k hk a ha
-  have h2 := Ashort_bounds k hk b hb
-  rw [Finset.mem_Icc]
-  omega
-
 private theorem add_subset_Icc_long (k : ℕ) (hk : 0 < k) :
     Along k + Along k ⊆ Finset.Icc 0 (2 * (8 * (k : ℤ) + 21)) := by
   intro s hs

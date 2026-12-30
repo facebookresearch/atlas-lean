@@ -53,18 +53,18 @@ namespace PhyslibExtTest.EarthScience.Geotechnical.RankineCoefficient
 /-! ## A. Focused checks and non-vacuity -/
 
 /-- At `φ = 0` the formula is `σ3 = σ1 - 2c`. -/
-example (σ1 σ3 c : ℝ) (ho : σ3 ≤ σ1) (h3 : 0 ≤ σ3) (hc : 0 ≤ c) :
+example (σ1 σ3 c : ℝ) :
     (σ1 - σ3) / 2 = ((σ1 + σ3) / 2) * Real.sin 0 + c * Real.cos 0 ↔
       σ3 = σ1 - 2 * c := by
-  rw [rankine_principal_limit_iff ho h3 hc le_rfl (by positivity)]
+  rw [rankine_principal_limit_iff le_rfl (by positivity)]
   simp [rankineActiveCoefficient]
 
 /-- Cohesionless case: `σ3 = K_a σ1`. -/
-example (σ1 σ3 φ : ℝ) (ho : σ3 ≤ σ1) (h3 : 0 ≤ σ3) (h0 : 0 ≤ φ)
+example (σ1 σ3 φ : ℝ) (h0 : 0 ≤ φ)
     (h1 : φ < Real.pi / 2) :
     (σ1 - σ3) / 2 = ((σ1 + σ3) / 2) * Real.sin φ + 0 * Real.cos φ ↔
       σ3 = rankineActiveCoefficient φ * σ1 := by
-  rw [rankine_principal_limit_iff ho h3 le_rfl h0 h1]
+  rw [rankine_principal_limit_iff h0 h1]
   simp
 
 /-- Non-vacuity with strict nonzero data (`φ = π/6`,
@@ -143,22 +143,17 @@ example {φ : ℝ} (h0 : 0 ≤ φ) (h1 : φ < Real.pi / 2) :
 
 /-- Wall consumer: with `c = 0` and `σ1 = γ z`, the limit
 states `σ3 = rankineActivePressure K_a γ z`. -/
-example {γ z φ : ℝ} (hγz : 0 ≤ γ * z) (h0 : 0 ≤ φ)
+example {γ z φ : ℝ} (h0 : 0 ≤ φ)
     (h1 : φ < Real.pi / 2) :
     (γ * z - rankineActivePressure (rankineActiveCoefficient φ) γ z) / 2
       = ((γ * z
           + rankineActivePressure (rankineActiveCoefficient φ) γ z) / 2)
           * Real.sin φ + 0 * Real.cos φ := by
-  have hK1 : rankineActiveCoefficient φ ≤ 1 :=
-    (rankineActiveCoefficient_pos_le_one h0 h1).2
-  have hK0 : 0 ≤ rankineActiveCoefficient φ :=
-    (rankineActiveCoefficient_pos_le_one h0 h1).1.le
   have hp : rankineActivePressure (rankineActiveCoefficient φ) γ z
       = rankineActiveCoefficient φ * (γ * z) := by
     unfold rankineActivePressure
     ring
-  rw [rankine_principal_limit_iff (by rw [hp]; nlinarith)
-    (by rw [hp]; exact mul_nonneg hK0 hγz) le_rfl h0 h1, hp]
+  rw [rankine_principal_limit_iff h0 h1, hp]
   ring
 
 /-- The coefficient's positivity feeds the wall resultant

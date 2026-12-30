@@ -4,14 +4,27 @@ Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang, a complete discre
 
 ## Depends on
 
-- [Sen's operator of a C-representation](sen-operator.md), for $\Theta$
+- [Sen's operator of a C-representation](sen-operator.md), for $\Theta$ and the choice of a totally ramified $\mathbb{Z}_p$-extension $K_\infty/K$
+- [Maximal unramified subextension](../../../../../discriminants-ramification/maximal-unramified-subextension/maximal-unramified-subextension.md), for $K^{\mathrm{ur}} \subseteq \bar K$ in the definition $I_K = \operatorname{Gal}(\bar K/K^{\mathrm{ur}})$
 
 ## Proof depends on
 
-- [Sen's theorem on the Lie algebra of the image](sen-lie-algebra-theorem.md), for Theorem 4.47 when $k$ is algebraically closed: $\Theta = 0$ if and only if the Lie algebra $\mathfrak{g}$ of $\rho(G_K)$ is $0$, together with the fact listed there that $\mathfrak{g} = 0$ exactly when the compact $p$-adic Lie group $\rho(G_K)$ has a trivial open subgroup, that is, is finite
-- [Sen's operator of a C-representation](sen-operator.md), for the passage to the general case, in which $G_K$ is replaced by $I_K$ and $K$ by the completion of $K^{\mathrm{ur}}$, whose residue field is algebraically closed and whose absolute Galois group is $I_K$; this uses that $\Theta$ does not change under that replacement, which Fontaine–Ouyang leave implicit and which follows from the characterization (4.17)
+- [Kernel of Sen's operator and C-admissibility](kernel-of-the-sen-operator.md), for the criterion $\Theta = 0$ in terms of a $C$-basis of $G_K$-invariant vectors
+- [Sen's theorem on the Lie algebra of the image](sen-lie-algebra-theorem.md), for the minimal subspace description of $\operatorname{Lie}(\rho(G_K))$ in terms of the cyclotomic Sen operator when $k$ is algebraically closed
+- [Completion of the maximal unramified extension](ramification-estimates-for-z-p-extensions/completed-unramified-base-change/completion-of-the-maximal-unramified-extension.md), for the complete discretely valued field $K' = \widehat{K^{\mathrm{ur}}}$ with residue field $\bar k$
+- [The Ax–Sen–Tate theorem for a closed subgroup](../../../galois-invariants-of-the-p-adic-complex-numbers/forall-mem-map-eq-iff-mem-closure-fixed-2.md), for $C^{I_K} = K'$
+- [Linear disjointness from the maximal unramified extension](ramification-estimates-for-z-p-extensions/completed-unramified-base-change/linear-disjointness-from-the-maximal-unramified-extension.md), for the restriction isomorphism $\operatorname{Gal}(K_n K^{\mathrm{ur}}/K^{\mathrm{ur}}) \cong \operatorname{Gal}(K_n/K)$ at each finite layer $K_n$ of $K_\infty/K$
+- [Sen's almost étale descent and decompletion](sen-decompletion.md), for the description of the decompleted space by $K$-finite vectors and its basis over $K_\infty$
+- [Sen's operator of a C-representation](sen-operator.md), for the local exponential characterization (4.17) of $\Theta$
+- [Sen's operator as the derivative of the Γ-action](sen-operator-as-a-derivative.md), for the derivative formula (4.18) on decompleted vectors
 
 ## Expansion
+
+The remaining proof prerequisites are:
+
+- The equivalence, for a compact $p$-adic Lie group, of zero Lie algebra, openness of the trivial subgroup and finiteness.
+- The restriction isomorphism $G_{K'} \cong I_K$ with common completed algebraic closure $C$.
+- Equality of the Sen operators before and after restriction to $I_K$, for $K_\infty/K$ and $K'K_\infty/K'$ with topological generators corresponding under restriction.
 
 The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by S. Sen, Invent. Math. 62 (1980), 89–116 (locator to be checked).
 

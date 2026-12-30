@@ -50,28 +50,55 @@ private lemma norm_positivePhase (ξ t : ℝ) :
     ‖Complex.exp (((2 * Real.pi * ξ * t : ℝ) : ℂ) * Complex.I)‖ = 1 := by
   simp [Complex.norm_exp, Complex.mul_re]
 
-/-- The inverse Fourier integral of a square-integrable spectrum on the band is continuous. -/
-lemma continuous_bandLimitedSignal {B : ℝ} {g : ℝ → ℂ} (hB : 0 ≤ B)
-    (hg : MemLp g 2 (volume.restrict (Ioc (-B) B))) : Continuous (bandLimitedSignal B g) := by
-  have hb : -B ≤ B := by linarith
-  have hg₁ : IntegrableOn g (Ioc (-B) B) volume := hg.integrable (by norm_num)
-  unfold bandLimitedSignal
-  refine intervalIntegral.continuous_of_dominated_interval (bound := fun x => ‖g x‖) ?_ ?_ ?_ ?_
-  · intro t
-    rw [uIoc_of_le hb]
-    exact hg.aestronglyMeasurable.mul (by fun_prop)
-  · intro t
-    exact Filter.Eventually.of_forall fun ξ _ => by rw [norm_mul, norm_positivePhase, mul_one]
-  · exact (intervalIntegrable_iff_integrableOn_Ioc_of_le hb).2 hg₁.norm
-  · exact Filter.Eventually.of_forall fun ξ _ => by fun_prop
+/-- The inverse Fourier integral over the band is continuous, for every spectrum `g` and every `B`.
+If `g` is not interval integrable on the band, neither is any `g ξ e^{2πiξt}`, and the integral is
+identically zero; square-integrable spectra on a band with `0 ≤ B` are a special case. -/
+lemma continuous_bandLimitedSignal {B : ℝ} {g : ℝ → ℂ} : Continuous (bandLimitedSignal B g) := by
+  by_cases hI : IntervalIntegrable g volume (-B) B
+  · unfold bandLimitedSignal
+    refine intervalIntegral.continuous_of_dominated_interval (bound := fun x => ‖g x‖) ?_ ?_ ?_ ?_
+    · intro t
+      exact hI.def'.aestronglyMeasurable.mul (by fun_prop)
+    · intro t
+      exact Filter.Eventually.of_forall fun ξ _ => by rw [norm_mul, norm_positivePhase, mul_one]
+    · exact hI.norm
+    · exact Filter.Eventually.of_forall fun ξ _ => by fun_prop
+  · have h0 : bandLimitedSignal B g = fun _ => 0 := by
+      funext t
+      apply intervalIntegral.integral_undef
+      intro h
+      apply hI
+      have h2 : IntervalIntegrable (fun ξ => (g ξ *
+          Complex.exp (((2 * Real.pi * ξ * t : ℝ) : ℂ) * Complex.I)) *
+          Complex.exp (((2 * Real.pi * ξ * (-t) : ℝ) : ℂ) * Complex.I)) volume (-B) B :=
+        h.mul_continuousOn (by fun_prop)
+      have he : (fun ξ => (g ξ *
+          Complex.exp (((2 * Real.pi * ξ * t : ℝ) : ℂ) * Complex.I)) *
+          Complex.exp (((2 * Real.pi * ξ * (-t) : ℝ) : ℂ) * Complex.I)) = g := by
+        funext ξ
+        rw [mul_assoc, ← Complex.exp_add]
+        have : (((2 * Real.pi * ξ * t : ℝ) : ℂ) * Complex.I) +
+            (((2 * Real.pi * ξ * (-t) : ℝ) : ℂ) * Complex.I) = 0 := by push_cast; ring
+        rw [this, Complex.exp_zero, mul_one]
+      rwa [he] at h2
+    rw [h0]; exact continuous_const
 
 private lemma integral_extend {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {B a b : ℝ} (hB : 0 ≤ B) (hab : a ≤ b)
+    {B a b : ℝ} (hB : 0 ≤ B)
     (hsub : Ioc (-B) B ⊆ Ioc a b) (f : ℝ → E) :
     (∫ ξ in a..b, (Ioc (-B) B).indicator f ξ) = ∫ ξ in -B..B, f ξ := by
-  rw [intervalIntegral.integral_of_le hab, intervalIntegral.integral_of_le (by linarith : -B ≤ B),
-    integral_indicator measurableSet_Ioc, Measure.restrict_restrict measurableSet_Ioc,
-    inter_eq_left.mpr hsub]
+  rcases le_or_gt a b with hab | hab
+  · rw [intervalIntegral.integral_of_le hab,
+      intervalIntegral.integral_of_le (by linarith : -B ≤ B),
+      integral_indicator measurableSet_Ioc, Measure.restrict_restrict measurableSet_Ioc,
+      inter_eq_left.mpr hsub]
+  · have hB0 : B = 0 := by
+      by_contra hne
+      have hBpos : 0 < B := lt_of_le_of_ne hB (Ne.symm hne)
+      have hm := hsub (show B ∈ Ioc (-B) B from ⟨by linarith, le_rfl⟩)
+      linarith [hm.1, hm.2]
+    subst hB0
+    simp
 
 /-- If `0 < T` and `2 * B * T ≤ 1`, the band `Ioc (-B) B` lies in `Ioc (-(T⁻¹ / 2)) (T⁻¹ / 2)`. -/
 private lemma Ioc_subset_centered {B T : ℝ} (hT : 0 < T) (hBT : 2 * B * T ≤ 1) :
@@ -92,7 +119,7 @@ lemma fourierCoeffOn_extendSpectrum {B T : ℝ} {g : ℝ → ℂ} (hB : 0 ≤ B)
   rw [fourierCoeffOn_eq_integral]
   simp only [hd, one_div, inv_inv, smul_eq_mul, neg_neg]
   congr 1
-  rw [bandLimitedSignal, ← integral_extend hB hP hsub]
+  rw [bandLimitedSignal, ← integral_extend hB hsub]
   apply intervalIntegral.integral_congr
   intro ξ _
   simp only [extendSpectrum, indicator_mul_left, fourier_coe_apply]
@@ -119,7 +146,7 @@ lemma hasSum_sq_samples {B T : ℝ} {g : ℝ → ℂ} (hB : 0 ≤ B) (hT : 0 < T
   change HasSum (fun n : ℤ => ‖fourierCoeffOn hP (extendSpectrum B g) (-n)‖ ^ 2) _ at hco
   have hI : (∫ ξ in -(T⁻¹ / 2)..T⁻¹ / 2, ‖extendSpectrum B g ξ‖ ^ 2) =
       ∫ ξ in -B..B, ‖g ξ‖ ^ 2 := by
-    rw [← integral_extend hB hP.le hsub]
+    rw [← integral_extend hB hsub]
     apply intervalIntegral.integral_congr
     intro ξ _
     by_cases hξ : ξ ∈ Ioc (-B) B <;> simp [extendSpectrum, hξ]
@@ -331,7 +358,7 @@ private lemma eval_centeredSpectrum {B : ℝ} {g : ℝ → ℂ} (hB : 0 ≤ B) (
   change P • inner ℂ (centeredLp (pointPhase t) (memLp_pointPhase t))
     (centeredLp (extendSpectrum B g) hg) = _
   rw [inner_centeredLp, ← smul_assoc, smul_eq_mul, mul_inv_cancel₀ hP.out.ne', one_smul]
-  rw [bandLimitedSignal, ← integral_extend hB (neg_le_self (half_pos hP.out).le) hsub]
+  rw [bandLimitedSignal, ← integral_extend hB hsub]
   apply intervalIntegral.integral_congr
   intro ξ _
   simp only [extendSpectrum, indicator_mul_left, conj_pointPhase]
@@ -462,9 +489,26 @@ private lemma integral_mul_fourierInv_swap {f g : ℝ → ℂ} (hf : Integrable 
 
 /-- A square-integrable function whose `L²` Fourier transform vanishes almost everywhere off
 `[-B, B]` agrees almost everywhere with the continuous inverse integral of its spectrum. -/
-lemma ae_eq_bandLimitedSignal {B : ℝ} (hB : 0 ≤ B) (x : Lp ℂ 2 (volume : Measure ℝ))
+lemma ae_eq_bandLimitedSignal {B : ℝ} (x : Lp ℂ 2 (volume : Measure ℝ))
     (hx : ∀ᵐ ξ ∂(volume : Measure ℝ), ξ ∉ Icc (-B) B → (𝓕 x) ξ = 0) :
     (x : ℝ → ℂ) =ᵐ[volume] bandLimitedSignal B (𝓕 x : Lp ℂ 2 volume) := by
+  rcases lt_or_ge B 0 with hB | hB
+  · have hz : ((𝓕 x : Lp ℂ 2 volume) : ℝ → ℂ) =ᵐ[volume] 0 := by
+      filter_upwards [hx] with ξ hξ
+      exact hξ fun h => by linarith [h.1, h.2]
+    have hF : (𝓕 x : Lp ℂ 2 volume) = 0 := (Lp.eq_zero_iff_ae_eq_zero).2 hz
+    have hx0 : x = 0 := by
+      have h : (𝓕⁻ (𝓕 x : Lp ℂ 2 volume) : Lp ℂ 2 volume) = x := fourierInv_fourier_eq x
+      rw [← h, hF]
+      exact map_zero _
+    have hb : bandLimitedSignal B (𝓕 x : Lp ℂ 2 volume) = fun _ => 0 := by
+      funext t
+      rw [bandLimitedSignal, intervalIntegral.integral_of_ge (by linarith), neg_eq_zero]
+      refine integral_eq_zero_of_ae ?_
+      filter_upwards [ae_restrict_of_ae hz] with ξ hξ
+      simp [hξ]
+    rw [hb, hx0]
+    exact Lp.coeFn_zero _ _ _
   let G : Lp ℂ 2 (volume : Measure ℝ) := 𝓕 x
   have hg := (Lp.memLp G).mono_measure (Measure.restrict_le_self (s := Ioc (-B) B))
   have hband : extendSpectrum B (G : ℝ → ℂ) =ᵐ[volume] (G : ℝ → ℂ) := by
@@ -481,7 +525,7 @@ lemma ae_eq_bandLimitedSignal {B : ℝ} (hB : 0 ≤ B) (x : Lp ℂ 2 (volume : M
   have hpoint (t : ℝ) : 𝓕⁻ (G : ℝ → ℂ) t = bandLimitedSignal B G t :=
     (Real.fourierInv_congr_ae hband t).symm.trans (inverseFourier_eq_bandLimitedSignal hB G t)
   apply ae_eq_of_integral_contDiff_smul_eq ((Lp.memLp x).locallyIntegrable (by norm_num))
-    ((continuous_bandLimitedSignal hB hg).locallyIntegrable)
+    (continuous_bandLimitedSignal.locallyIntegrable)
   intro u hdiff hcompact
   have hcomp : HasCompactSupport (Complex.ofRealCLM ∘ u) := hcompact.comp_left rfl
   have hd := Complex.ofRealCLM.contDiff.comp hdiff
@@ -516,7 +560,7 @@ lemma inverseFourier_extendSpectrum_ae_eq {B : ℝ} {g : ℝ → ℂ} (hB : 0 �
     filter_upwards [hcoe] with ξ hξ hmem
     rw [show G ξ = extendSpectrum B g ξ from hξ, extendSpectrum, indicator_of_notMem]
     exact fun hm => hmem ⟨hm.1.le, hm.2⟩
-  have hrep := ae_eq_bandLimitedSignal hB x hsupport
+  have hrep := ae_eq_bandLimitedSignal x hsupport
   rw [hG] at hrep
   have hband : bandLimitedSignal B (G : ℝ → ℂ) = bandLimitedSignal B g := by
     apply bandLimitedSignal_congr_ae hB
@@ -528,16 +572,18 @@ end Representative
 
 open scoped FourierTransform
 
-/-- The Nyquist–Shannon theorem for a square-integrable spectrum on `[-B, B]`: for positive
-`B` and `T` with `2 * B * T ≤ 1`, the continuous inverse integral has square-summable samples
+/-- The Nyquist–Shannon theorem for a square-integrable spectrum on `[-B, B]`: for `0 ≤ B` and
+positive `T` with `2 * B * T ≤ 1`, the continuous inverse integral has square-summable samples
 with the exact weighted energy identity, equal samples determine the spectrum almost everywhere
 and the signal everywhere, and the cardinal sinc series is absolutely convergent pointwise and
 uniformly convergent along symmetric partial sums. The last two clauses identify the continuous
 representative for the spectrum and for any ordinary `L²` signal supported in frequency on the band.
+The cited theorems, stated for a positive band, are the special case `0 < B`; at `B = 0` every
+signal is zero and each clause holds trivially.
 
 See Vetterli–Kovačević–Goyal, *Foundations of Signal Processing* (2014, v1.1), §5.4.2,
 Definitions 5.12–5.13 and Theorems 5.14–5.15, and §4.5.2, Theorems 4.14–4.15. -/
-theorem nyquistShannon_sampling_l2 {B T : ℝ} {g : ℝ → ℂ} (hB : 0 < B) (hT : 0 < T)
+theorem nyquistShannon_sampling_l2 {B T : ℝ} {g : ℝ → ℂ} (hB : 0 ≤ B) (hT : 0 < T)
     (hBT : 2 * B * T ≤ 1) (hg : MemLp g 2 (volume.restrict (Ioc (-B) B))) :
     Continuous (bandLimitedSignal B g) ∧
     (Summable (fun n : ℤ => ‖bandLimitedSignal B g ((n : ℝ) * T)‖ ^ 2) ∧
@@ -555,10 +601,10 @@ theorem nyquistShannon_sampling_l2 {B T : ℝ} {g : ℝ → ℂ} (hB : 0 < B) (h
     (∀ x : Lp ℂ 2 (volume : Measure ℝ),
       (∀ᵐ ξ ∂(volume : Measure ℝ), ξ ∉ Icc (-B) B → (𝓕 x) ξ = 0) →
       (x : ℝ → ℂ) =ᵐ[volume] bandLimitedSignal B (𝓕 x : Lp ℂ 2 volume)) := by
-  obtain ⟨hs, hu⟩ := sinc_reconstruction hB.le hT hBT hg
-  refine ⟨continuous_bandLimitedSignal hB.le hg, sample_norm_eq hB.le hT hBT hg,
-    fun _ hg' h => bandLimitedSignal_eq_of_samples hB.le hT hBT hg hg' h,
+  obtain ⟨hs, hu⟩ := sinc_reconstruction hB hT hBT hg
+  refine ⟨continuous_bandLimitedSignal, sample_norm_eq hB hT hBT hg,
+    fun _ hg' h => bandLimitedSignal_eq_of_samples hB hT hBT hg hg' h,
     fun t => ⟨(hs t).1, (hs t).2.tsum_eq.symm⟩, hu,
-    inverseFourier_extendSpectrum_ae_eq hB.le hg, ae_eq_bandLimitedSignal hB.le⟩
+    inverseFourier_extendSpectrum_ae_eq hB hg, ae_eq_bandLimitedSignal⟩
 
 end MathlibExt.Analysis.Fourier.NyquistShannonL2

@@ -338,51 +338,6 @@ theorem mem_supportPairs {p : Finset (Fin m) × Finset (Fin n)} :
   exact ⟨fun h => ⟨mem_supports.mp h.1, mem_supports.mp h.2⟩,
     fun h => ⟨mem_supports.mpr h.1, mem_supports.mpr h.2⟩⟩
 
-/-- Helper: a sublist of a duplicate-free list is the filter by its own elements. -/
-private theorem filter_toFinset_mem_of_sublist {m : ℕ} (L : List (Fin m)) :
-    ∀ {s : List (Fin m)}, L.Nodup → s.Sublist L →
-      L.filter (fun a => decide (a ∈ s.toFinset)) = s := by
-  induction L with
-  | nil =>
-    intro s _hL h
-    have hs : s = [] := List.sublist_nil.mp h
-    subst hs
-    rfl
-  | cons b L ih =>
-    intro s hL h
-    rw [List.sublist_cons_iff] at h
-    rcases h with h' | ⟨r, rfl, h'⟩
-    · have hbL : b ∉ L := (List.nodup_cons.mp hL).1
-      have hL' : L.Nodup := (List.nodup_cons.mp hL).2
-      have hpb : (fun a => decide (a ∈ s.toFinset)) b = false := by
-        change decide (b ∈ s.toFinset) = false
-        rw [decide_eq_false_iff_not]
-        intro hmem
-        exact hbL (h'.subset (List.mem_toFinset.mp hmem))
-      have hneg : ¬ (fun a => decide (a ∈ s.toFinset)) b = true := by
-        intro hcon
-        rw [hpb] at hcon
-        simp at hcon
-      rw [List.filter_cons, ite_eq_right hneg]
-      exact ih hL' h'
-    · have hbL : b ∉ L := (List.nodup_cons.mp hL).1
-      have hL' : L.Nodup := (List.nodup_cons.mp hL).2
-      have hpb : (fun a => decide (a ∈ (b :: r).toFinset)) b = true := by
-        change decide (b ∈ (b :: r).toFinset) = true
-        simp [List.mem_toFinset]
-      rw [List.filter_cons, ite_eq_left hpb]
-      congr 1
-      have hcongr : L.filter (fun a => decide (a ∈ (b :: r).toFinset)) =
-          L.filter (fun a => decide (a ∈ r.toFinset)) := by
-        apply List.filter_congr
-        intro a ha
-        have hab : a ≠ b := by
-          rintro rfl
-          exact hbL ha
-        simp only [List.mem_toFinset, List.mem_cons, hab, false_or]
-      rw [hcongr]
-      exact ih hL' h'
-
 /-- Helper: no support is enumerated twice. -/
 private theorem nodup_supports {m : ℕ} : (supports m).Nodup := by
   rw [supports]
@@ -392,10 +347,8 @@ private theorem nodup_supports {m : ℕ} : (supports m).Nodup := by
     have hsub1 : l₁.Sublist (List.finRange m) := List.mem_sublists.mp hl₁.1
     have hsub2 : l₂.Sublist (List.finRange m) := List.mem_sublists.mp hl₂.1
     have hL : (List.finRange m).Nodup := List.nodup_finRange m
-    have e1 := filter_toFinset_mem_of_sublist (List.finRange m) (s := l₁) hL hsub1
-    have e2 := filter_toFinset_mem_of_sublist (List.finRange m) (s := l₂) hL hsub2
-    rw [heq] at e1
-    exact e1.symm.trans e2
+    exact (hL.perm_iff_eq_of_sublist hsub1 hsub2).mp
+      (List.perm_of_nodup_nodup_toFinset_eq (hsub1.nodup hL) (hsub2.nodup hL) heq)
   · exact List.Nodup.filter _ (List.nodup_sublists.mpr (List.nodup_finRange m))
 
 /-- No pair is enumerated twice. -/
@@ -403,61 +356,14 @@ theorem nodup_supportPairs : (supportPairs m n).Nodup := by
   rw [supportPairs]
   exact nodup_supports.product nodup_supports
 
-/-- Helper: filtering out the empty sublist is erasing it. -/
-private theorem filter_erase_nil {m : ℕ} (S : List (List (Fin m))) (hn : S.Nodup)
-    (hm : [] ∈ S) : S.filter (fun l => !l.isEmpty) = S.erase [] := by
-  induction S with
-  | nil => simp at hm
-  | cons x xs ih =>
-    have hnhead : x ∉ xs := (List.nodup_cons.mp hn).1
-    have hntail : xs.Nodup := (List.nodup_cons.mp hn).2
-    by_cases hx : x = []
-    · subst hx
-      have hnil : [] ∉ xs := hnhead
-      have hpfalse : (fun l : List (Fin m) => !l.isEmpty) [] = false := rfl
-      have hneg : ¬ (fun l : List (Fin m) => !l.isEmpty) [] = true := by
-        intro hcon
-        rw [hpfalse] at hcon
-        simp at hcon
-      rw [List.filter_cons, ite_eq_right hneg, List.erase_cons_head]
-      have htrue : ∀ y ∈ xs, (fun l : List (Fin m) => !l.isEmpty) y = true := by
-        intro y hy
-        have hyne : y ≠ [] := by
-          rintro rfl
-          exact hnil hy
-        cases y with
-        | nil => exact absurd rfl hyne
-        | cons a as => rfl
-      have hcongr : xs.filter (fun l => !l.isEmpty) = xs.filter (fun _ => true) :=
-        List.filter_congr fun y hy => htrue y hy
-      rw [hcongr, List.filter_true]
-    · have hpx : (fun l : List (Fin m) => !l.isEmpty) x = true := by
-        cases x with
-        | nil => simp at hx
-        | cons a as => rfl
-      have hmem : [] ∈ xs := by
-        have hmc := hm
-        simp only [List.mem_cons] at hmc
-        rcases hmc with hEq | hmem
-        · exact absurd hEq.symm hx
-        · exact hmem
-      rw [List.filter_cons, ite_eq_left hpx]
-      have hbeq : ¬(x == []) = true := by
-        rw [beq_iff_eq]
-        exact hx
-      rw [List.erase_cons_tail hbeq]
-      congr 1
-      exact ih hntail hmem
-
 /-- Helper: there are `2 ^ m - 1` nonempty supports. -/
 private theorem length_supports {m : ℕ} : (supports m).length = 2 ^ m - 1 := by
   have hmem : [] ∈ (List.finRange m).sublists :=
     List.mem_sublists.mpr (List.nil_sublist _)
   have hnod : (List.finRange m).sublists.Nodup :=
     List.nodup_sublists.mpr (List.nodup_finRange m)
-  rw [supports, List.length_map,
-    filter_erase_nil _ hnod hmem, List.length_erase_of_mem hmem,
-    List.length_sublists, List.length_finRange]
+  simpa only [supports, List.length_map, hnod.erase_eq_filter, bne, List.beq_nil_eq,
+    List.length_sublists, List.length_finRange] using List.length_erase_of_mem hmem
 
 /-- There are exactly `(2 ^ m - 1) * (2 ^ n - 1)` pairs of nonempty supports. -/
 theorem length_supportPairs : (supportPairs m n).length = (2 ^ m - 1) * (2 ^ n - 1) := by

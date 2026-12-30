@@ -1,6 +1,6 @@
 # Variance of the number of segregating sites with intragenic recombination
 
-Take two samples on a chromosome $[0, 1)$ with homogeneous recombination of total rate $R = \rho \ge 0$ and mutation rate $\theta$ for the whole chromosome, and let $T_x$ be the coalescence time at position $x$. By [the conditional Poisson process of mutations](conditional-mutation-ppp-on-the-measurable-tree.md), the number $S$ of segregating sites is a mixed Poisson variable,
+Take two samples on a chromosome $[0, 1)$ with homogeneous recombination of total rate $R = \rho \ge 0$ and mutation rate $\theta$ for the whole chromosome, and let $T_x$ be the coalescence time at position $x$. By [the conditional Poisson process of mutations](mutation-placement-on-local-trees/conditional-poisson-mutations-on-local-trees.md), the number $S$ of segregating sites is a mixed Poisson variable,
 
 $$S \mid \text{graph} \sim \operatorname{Poisson}\Bigl(\theta \int_0^1 T_x\, dx\Bigr),$$
 
@@ -18,7 +18,7 @@ For $R = 0$, $T_x = T \sim \operatorname{Exp}(1)$ for all $x$ and $\operatorname
 
 - [Covariance of the coalescence times, path form](../../two-locus-coalescent/covariance-coalescence-times.md)
 - [Continuum ARG (homogeneous recombination): finite-locus marginals and two-point law](../../two-locus-coalescent/continuum-arg-homogeneous-rho-dx-finite-locus-ma.md)
-- [Conditional Poisson process of mutations on the local trees](conditional-mutation-ppp-on-the-measurable-tree.md)
+- [Conditional Poisson process of mutations on the local trees](mutation-placement-on-local-trees/conditional-poisson-mutations-on-local-trees.md)
 
 ## Proof depends on
 

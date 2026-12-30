@@ -6,8 +6,16 @@ The radius determines what flip-width measures. At radius one, excluding a fixed
 
 - [Weak sparsity](weak-sparsity.md)
 - [Radius-one flip-width and degeneracy](radius-one-and-degeneracy.md)
+- [A graph of tree-width at most $k$ is $k$-degenerate](tree-width-bounds-degeneracy.md)
 - [Bounded expansion via shallow topological minors](shallow-topological-density.md)
-- [Bounded expansion implies bounded flip-width](bounded-expansion-implies-bounded-flip-width.md)
+- [Cop-width at a radius](cop-width.md)
+- [Weak coloring number](weak-coloring-number.md)
+- [Admissibility](admissibility.md)
+- [Cop-width between admissibility and weak coloring numbers](cop-width-between-admissibility-and-weak-coloring.md)
+- [Bounded expansion bounds the weak coloring numbers](bounded-expansion-bounds-weak-coloring.md)
+- [Admissibility bounds the shallow topological density](admissibility-bounds-shallow-density.md)
+- [Bounded expansion is bounded cop-width at every finite radius](bounded-expansion-iff-bounded-cop-width.md)
+- [Bounded expansion bounds the flip-width at every finite radius](bounded-expansion-bounds-flip-width.md)
 - [Flip-width and degeneracy bound shallow topological density](flip-width-bounds-shallow-density.md)
 - [Bounded expansion is weak sparsity plus bounded flip-width](weakly-sparse-bounded-flip-width.md)
 
@@ -15,7 +23,8 @@ The radius determines what flip-width measures. At radius one, excluding a fixed
 
 - [Infinite-radius flip-width and rank-width](infinite-radius-and-rank-width.md)
 - [Infinite-radius flip-width and clique-width](infinite-radius-and-clique-width.md)
-- [Infinite-radius flip-width and tree-width](infinite-radius-and-tree-width.md)
+- [Clique-width and tree-width on weakly sparse classes](clique-width-and-tree-width-on-weakly-sparse-classes.md)
+- [Infinite-radius flip-width and tree-width](tree-width-via-infinite-radius-flip-width.md)
 
 ## Twin-width
 

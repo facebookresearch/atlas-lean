@@ -7,11 +7,10 @@ and it has exactly one interior equilibrium.
 
 The parameters satisfy `0 < count`, `count < tubulin` (the source's `T̃ > N ℓ₀` with `ℓ₀ = 1`),
 `0 < halfSaturation`, `0 < growth i`, `0 < shrink i` and `0 < rescue i` for both ends,
-`rescue 0 = 1`, `0 < minimumCatastrophe < catastrophe i` for both ends, and `0 ≤ strength`.
+`0 < minimumCatastrophe`, and `0 ≤ strength`.
 
-The shape function `φ` is continuous and non-decreasing, and locally Lipschitz on [0, ∞), with
-`φ 0 = -1`, `φ 1 = 0`, and derivative `1` at `1`. The remaining assumptions on `φ` and `ψ` are those
-of Definitions 2.1 and 3.1. Here “increasing” for `ψ` is read strictly, as in the positive-shrinkage
+The shape function `φ` is continuous, non-decreasing, and locally Lipschitz on `[0, ∞)`, and `ψ`
+is `C¹`, strictly increasing, takes values in `[0, 1]` on `[0, ∞)`, and satisfies `ψ 0 = 0`. Here “increasing” for `ψ` is read strictly, as in the positive-shrinkage
 argument of Proposition 3.3. The local Lipschitz condition on `φ` is an assumption of this
 statement; Definition 2.1 does not include it. No Weibull specialization is imposed.
 

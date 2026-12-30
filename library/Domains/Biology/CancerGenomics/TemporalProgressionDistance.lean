@@ -444,9 +444,6 @@ theorem tpd_eq_dist (x y : ι) :
   rw [EuclideanSpace.dist_eq, tpd]
   simp [Real.dist_eq, sq_abs]
 
-theorem tpd_nonneg (x y : ι) : 0 ≤ C.tpd x y :=
-  Real.sqrt_nonneg _
-
 /-- `TPD(x, x) = 0`. -/
 @[simp]
 theorem tpd_self (x : ι) : C.tpd x x = 0 := by
@@ -498,9 +495,6 @@ theorem exists_spectral_accumulatedTransitions [Nonempty ι]
 @[simp]
 theorem progressionScore_self (x₀ : ι) : C.progressionScore x₀ x₀ = 0 :=
   C.tpd_self x₀
-
-theorem progressionScore_nonneg (x₀ x : ι) : 0 ≤ C.progressionScore x₀ x :=
-  C.tpd_nonneg x₀ x
 
 /-- **A root exists.** For every reference sample `x_ref` of maximal stage, some lowest-stage
 sample maximizes `TPD(·, x_ref)` among the lowest-stage samples. -/

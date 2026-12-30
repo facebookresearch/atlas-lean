@@ -31,25 +31,15 @@ With $U(s, a) = V_{\max} = 1/(1-\gamma)$ the counted set has at most $SA$ pairs 
 ## Proof depends on
 
 - [PAC-MDP theorem for optimistic greedy algorithms](pac-mdp-theorem-for-optimistic-algorithms.md)
-- [Hoeffding's inequality for averages of bounded variables](../../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-ge-le.md)
-- [Azuma-Hoeffding inequality for adaptive processes with bounded conditional ranges](../../../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/azuma-hoeffding-bounded-conditional-ranges.md)
-- [Bellman's operator is a contraction](../../../../../heuristic-search-and-planning/value-iteration/bellman-contracting.md)
-- [The optimal value solves the Bellman optimality equation](../../../../../heuristic-search-and-planning/value-iteration/bellman-optimal-value.md)
-- [A policy's value satisfies its Bellman equation](../../../../../heuristic-search-and-planning/value-iteration/policy-bellman-policy-value.md)
+- [Error of in-place value iteration and of its greedy policy](in-place-value-iteration-and-its-greedy-policy.md)
+- [Known state-action MDPs are optimistic](known-state-action-mdps-are-optimistic.md)
+- [Values in an empirical known state-action MDP](values-in-an-empirical-known-state-action-mdp.md)
 
-## Expansion
+## Remarks
 
-Write $\varepsilon_0 = \varepsilon/4$ and $\delta_0 = \delta/2$, give the model accuracy $\varepsilon_{\mathrm m} = \varepsilon_0/2 = \varepsilon/8$ and the planning input $\varepsilon_1 = \varepsilon_0/4 = \varepsilon/16$, write $\beta = \varepsilon_1(1-\gamma)/2$, and take $K_t = \{(s, a) : n_t(s, a) \ge m\}$. In the known state-action MDP $M_{K_t}$ and its empirical version $\hat M_{K_t}$, each unknown pair becomes a self-loop paying $(1-\gamma)U \le 1$, so both have rewards in $[0, 1]$ and values at most $V_{\max}$. Hoeffding's inequality for rewards and the $\ell_1$ deviation bound of Weissman et al. for next-state distributions, with a union bound over pairs at total confidence $\delta_0$, show that for $m \ge C V_{\max}^2 (S + \ln(SA/\delta_0))/(\varepsilon_{\mathrm m}^2(1-\gamma)^2)$, with probability at least $1-\delta_0$, every stationary policy's value in $\hat M_{K_t}$ is within $\varepsilon_{\mathrm m}$ of its value in $M_{K_t}$ at every time. This uses a simulation bound for models with rewards and transitions within $C\varepsilon_{\mathrm m}(1-\gamma)/V_{\max}$, valid because $V_{\max} \ge 1$. Since $\ln(SA/\delta_0) \le \ln(SA/\delta) + 1$ and $\varepsilon_{\mathrm m} = \varepsilon/8$, such an $m$ is within the stated bound.
+The source's claims beyond the statement above.
 
-*Planning.* The values stay in $[0, V_{\max}]$: they start at $U$, and an update $\hat R + \gamma\hat T\max Q$ of values in $[0, V_{\max}]$ stays there because $\hat R \in [0, 1]$. The model changes only when a pair joins $K$, and planning runs exactly then, so $Q_t$ is the output of the last run for the current model, or $U$, the model's exact solution, before any pair is known. The model's optimal action values $\hat Q^*$ also lie in $[0, V_{\max}]$, so a run starts within $V_{\max}$ of them. Each in-place sweep multiplies this sup-distance by at most $\gamma$, because every assignment in a sweep is a Bellman update of entries that are each no farther from $\hat Q^*$ than before the sweep. So after $N$ sweeps $\|Q_t - \hat Q^*\|_\infty \le \gamma^N V_{\max} \le e^{-(1-\gamma)N}/(1-\gamma) \le \beta$, as in the source's Proposition 4. For the greedy policy $\pi_t$ of $Q_t$, every state $s$ and every action $a$, $\hat Q^*(s, \pi_t(s)) \ge Q_t(s, \pi_t(s)) - \beta \ge Q_t(s, a) - \beta \ge \hat Q^*(s, a) - 2\beta$. With the Bellman equations for $\hat V^*$ and $\hat V^{\pi_t}$ this gives $\hat V^*(s) - \hat V^{\pi_t}(s) \le 2\beta + \gamma\max_{s'}(\hat V^*(s') - \hat V^{\pi_t}(s'))$, hence $\hat V^* - \hat V^{\pi_t} \le 2\beta/(1-\gamma) = \varepsilon_1$, the source's Proposition 3.
-
-*Conditions.* On the model event, with $V_t = \max_a Q_t(\cdot, a)$:
-
-- optimism: $V_t \ge \hat V^* - \beta \ge V^*_{M_{K_t}} - \varepsilon_{\mathrm m} - \beta \ge V^* - \varepsilon_0$, because replacing unknown pairs by self-loops paying $(1-\gamma)U$ can only raise values, and $\varepsilon_{\mathrm m} + \beta \le 5\varepsilon_0/8$;
-- accuracy: $V_t - V^{\pi_t}_{M_{K_t}} \le (V_t - \hat V^*) + (\hat V^* - \hat V^{\pi_t}) + (\hat V^{\pi_t} - V^{\pi_t}_{M_{K_t}}) \le \beta + \varepsilon_1 + \varepsilon_{\mathrm m} \le 7\varepsilon_0/8$;
-- learning complexity: a pair with $U(s, a) < V^*(s) - \varepsilon_0$ is never tried, since while unknown it has $Q_t(s, a) = U(s, a) < V^*(s) - \varepsilon_0 \le V_t(s)$. Every other pair escapes at most $m$ times before joining $K$, and the action values change only at the steps when a pair joins $K$ and planning runs, so update events (counted once per step, not per entry or sweep) and escape events number at most $2|\{(s, a) : U(s, a) \ge V^*(s) - \varepsilon_0\}|\, m \le 2|\{(s, a) : U(s, a) \ge V^*(s) - \varepsilon\}|\, m$.
-
-Since also $Q_t \le V_{\max}$ at all times, the PAC-MDP theorem at $(\varepsilon_0, \delta_0)$ gives $4\varepsilon_0 = \varepsilon$-optimality with probability at least $1 - 2\delta_0 = 1-\delta$ on all but the stated number of steps, with $\ln(1/\delta_0) = \ln(2/\delta)$, $\ln(1/(\varepsilon_0(1-\gamma))) = \ln(4/(\varepsilon(1-\gamma)))$ and $1/\varepsilon_0 = 4/\varepsilon$. The online samples are not independent, but the tail bounds still hold by a martingale argument. The source pairs this with a lower bound of order $(SA/\varepsilon^2)\ln(S/\delta)$ for algorithms with deterministic policies that change only at the current state (its Theorem 26).
+- The source pairs this with a lower bound of order $(SA/\varepsilon^2)\ln(S/\delta)$ for algorithms with deterministic policies that change only at the current state (its Theorem 26).
 
 ## Sources
 

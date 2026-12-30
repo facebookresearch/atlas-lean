@@ -411,43 +411,6 @@ private lemma run_length {V : Type*} [Finite V] [DecidableEq V]
     obtain ⟨s, hs⟩ := augmenting_length_odd (M (i + 1)) (hMG (i + 1)) (hM (i + 1)) q hq
     omega
 
-private lemma matching_card_bound {V : Type*} [Fintype V]
-    (G : SimpleGraph V) (N : Finset (Sym2 V))
-    (hNG : ∀ e ∈ N, e ∈ G.edgeSet)
-    (hN : ∀ e ∈ N, ∀ f ∈ N, e ≠ f → ∀ x : V, x ∈ e → x ∉ f) :
-    2 * N.card ≤ Fintype.card V := by
-  classical
-  let H := SimpleGraph.fromEdgeSet (N : Set (Sym2 V))
-  let : Fintype H.edgeSet := H.fintypeEdgeSet
-  have hdegree (x : V) : H.degree x ≤ 1 := by
-    rw [← H.card_neighborSet_eq_degree x]
-    apply Fintype.card_le_one_iff.mpr
-    intro y z
-    apply Subtype.ext
-    have hy : s(x, (y : V)) ∈ N :=
-      ((SimpleGraph.fromEdgeSet_adj (N : Set (Sym2 V))).mp y.property).1
-    have hz : s(x, (z : V)) ∈ N :=
-      ((SimpleGraph.fromEdgeSet_adj (N : Set (Sym2 V))).mp z.property).1
-    have heq : s(x, (y : V)) = s(x, (z : V)) := by
-      by_contra h
-      exact hN _ hy _ hz h x (Sym2.mem_mk_left _ _) (Sym2.mem_mk_left _ _)
-    have hne : x ≠ (z : V) := (hNG _ hz : s(x, (z : V)) ∈ G.edgeSet).ne
-    exact (Sym2.eq_iff.mp heq).elim And.right (fun h => False.elim (hne h.1))
-  have hcards : H.edgeFinset.card = N.card := by
-    congr 1
-    ext e
-    simp only [SimpleGraph.mem_edgeFinset]
-    change e ∈ (SimpleGraph.fromEdgeSet (N : Set (Sym2 V))).edgeSet ↔ e ∈ N
-    rw [SimpleGraph.edgeSet_fromEdgeSet]
-    change (e ∈ N ∧ ¬ e.IsDiag) ↔ e ∈ N
-    exact ⟨And.left, fun he => ⟨he, G.not_isDiag_of_mem_edgeSet (hNG e he)⟩⟩
-  calc
-    2 * N.card = ∑ x, H.degree x := by
-      have hsum := H.sum_degrees_eq_twice_card_edges
-      simpa only [hcards] using hsum.symm
-    _ ≤ ∑ _x : V, 1 := Finset.sum_le_sum fun x _ => hdegree x
-    _ = Fintype.card V := by simp
-
 private lemma deficit_bound (s m : ℕ) (hm : m ≤ s)
     (hdiv : Nat.ceil (Real.sqrt (s : ℝ)) ≤ m / (s - m)) :
     s - m ≤ Nat.floor (Real.sqrt (s : ℝ)) := by
@@ -588,7 +551,8 @@ public theorem shortest_augmenting_path_phase_bound {V : Type*} [Fintype V]
     have hf := Nat.floor_le (Real.sqrt_nonneg (N.card : ℝ))
     rw [Nat.cast_add]
     linarith
-  have hsize := matching_card_bound G N hNG hN
+  have hsize : 2 * N.card ≤ Fintype.card V :=
+    twice_card_matching_le G N Finset.univ hNG hN (fun _ _ => Finset.subset_univ _)
   have hsize' : 4 * (N.card : ℝ) ≤ 2 * (Fintype.card V : ℝ) := by
     have h : 2 * (N.card : ℝ) ≤ Fintype.card V := by exact_mod_cast hsize
     linarith

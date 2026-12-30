@@ -50,10 +50,10 @@ the reverse encompassment.
 * `MathlibExt.Logic.StrictEncompassmentWanted.IsSubterm`
 * `MathlibExt.Logic.StrictEncompassmentWanted.Encompasses`
 * `MathlibExt.Logic.StrictEncompassmentWanted.StrictEncompasses`
+* `MathlibExt.Logic.StrictEncompassmentWanted.subst_subst`
 * `MathlibExt.Logic.StrictEncompassmentWanted.strictEncompasses_transitive_irreflexive_wellFounded`
 
 Private helpers: `MathlibExt.Logic.StrictEncompassmentWanted.termSize`,
-`MathlibExt.Logic.StrictEncompassmentWanted.subst_subst`,
 `MathlibExt.Logic.StrictEncompassmentWanted.isSubterm_refl`,
 `MathlibExt.Logic.StrictEncompassmentWanted.isSubterm_trans`,
 `MathlibExt.Logic.StrictEncompassmentWanted.isSubterm_subst`,
@@ -108,7 +108,7 @@ plus the node counts of the arguments. -/
 
 /-- Successive substitutions compose: substituting `σ` then `τ` is substituting
 each variable for its `σ`-image with `τ` applied. -/
-private theorem subst_subst {L : FirstOrder.Language} {α β γ : Type*}
+theorem subst_subst {L : FirstOrder.Language} {α β γ : Type*}
     (t : L.Term α) (σ : α → L.Term β) (τ : β → L.Term γ) :
     (t.subst σ).subst τ = t.subst (fun x => (σ x).subst τ) := by
   induction t with

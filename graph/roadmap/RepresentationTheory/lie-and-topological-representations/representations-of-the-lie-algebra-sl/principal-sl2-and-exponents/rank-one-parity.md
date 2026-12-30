@@ -6,9 +6,17 @@ For an integer $n\ge0$, let $L_n$ denote the finite-dimensional irreducible comp
 
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
+## Proof depends on
+
+- [Invariant bilinear forms on the homogeneous polynomial module](invariant-bilinear-forms-on-the-homogeneous-polynomial-module.md), for the forms
+- [Classification of finite-dimensional irreducible $\mathfrak{sl}_2$-modules](../finite-dimensional-modules/classification-of-irreducibles.md), for $L_n \cong V_n$
+
 ## Expansion
 
-Still to attach: the second Frobenius–Schur indicator and its interpretation in terms of invariant bilinear forms.
+The invariant forms are given by [Invariant bilinear forms on the homogeneous polynomial module](invariant-bilinear-forms-on-the-homogeneous-polynomial-module.md).
+Still to attach for the type: the second Frobenius–Schur indicator of a representation of a compact group, the integration of $L_n$ to a
+representation of $\mathrm{SU}(2)$, and the criterion that an irreducible representation of a compact group has real (quaternionic) type exactly when it carries a
+nondegenerate invariant symmetric (alternating) bilinear form.
 
 ## Sources
 

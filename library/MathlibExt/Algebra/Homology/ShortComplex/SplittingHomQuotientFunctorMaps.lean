@@ -15,8 +15,8 @@ public import MathlibExt.Algebra.Homology.ShortComplex.SplittingHomQuotientCompo
 # Coefficient maps on endpoint Hom quotients
 
 The Hom action of an additive functor sends the last-map kernel into the mapped last-map
-kernel. Quotient descent defines the functor map; its reader formula gives injectivity
-under faithfulness.
+kernel. Quotient descent defines the functor map; faithfulness gives its injectivity, with
+no splitting needed.
 
 Let C be preadditive and let S₁ → S₂ → S₃ be a short complex with splitting s.
 Write f : S₁ → S₂, g : S₂ → S₃, r : S₂ → S₁ and σ : S₃ → S₂ for its maps,
@@ -96,19 +96,21 @@ theorem homQuotientFunctorMap_reader
   rw [homQuotientFunctorMap_mk]
   exact homQuotient_map_reader s H P x
 
-include s in
 /-- Faithful functors make the Hom quotient functor map injective.
 
 \(H\text{ faithful}\Longrightarrow\overline H_{S,P}\text{ injective}\).
 
+This holds for every short complex S: no splitting is needed. The split setting of this file is
+the special case.
+
 Source: derived here. -/
 theorem homQuotientFunctorMap_injective [H.Faithful] :
     Function.Injective (homQuotientFunctorMap (S := S) H P) := by
-  intro x y h
-  apply (homQuotientEquiv s P).injective
-  have hv := congrArg (homQuotientEquiv (s.map H) (H.obj P)) h
-  rw [homQuotientFunctorMap_reader,
-    homQuotientFunctorMap_reader] at hv
-  exact H.map_injective hv
+  intro x y
+  refine QuotientAddGroup.induction_on x (fun x => ?_)
+  refine QuotientAddGroup.induction_on y (fun y => ?_)
+  intro h
+  rw [homQuotientFunctorMap_mk, homQuotientFunctorMap_mk] at h
+  exact (homQuotient_map_eq_iff H P x y).mp h
 
 end CategoryTheory.ShortComplex.Splitting

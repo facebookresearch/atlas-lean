@@ -6,10 +6,6 @@ Let $\{M_P\}$ be a monotone span program with matrices of width $d$ over a finit
 
 $M_P R (z, \rho)^{\mathsf T} = M_P (z, \rho')^{\mathsf T}$ with $(z, \rho') = R(z, \rho)$; since the first row of $R$ is $e_1$, the first coordinate stays $z$, and $\rho \mapsto \rho'$ is an affine bijection preserving the uniform law.
 
-## Depends on
-
-- [Monotone span programs and linear secret sharing](monotone-span-programs.md)
-
 ## Sources
 
 - Dan Boneh and Victor Shoup, "A Graduate Course in Applied Cryptography", Version 0.6, 2023.

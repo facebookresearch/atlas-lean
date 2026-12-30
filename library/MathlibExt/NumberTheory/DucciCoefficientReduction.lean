@@ -27,7 +27,6 @@ namespace MathlibExt.NumberTheory.DucciWanted
 
 open Polynomial in
 -- Retain the source's bounds, although the coefficient argument does not need them.
-set_option linter.unusedVariables false in
 /-- **Reduction of Ducci coefficients modulo $p$.** For integers $N \ge 1$, $r \ge 0$ and $s \ge 1$
 write $a^{(N)}_{r,s} = \sum_{0 \le j \le r,\ j \equiv s - 1 \ (\mathrm{mod}\ N)} \binom{r}{j}$ for
 the Ducci coefficients of length $N$. Let $p$ be a prime, let $k \ge 0$ and $n_1 \ge 2$ be
@@ -39,7 +38,7 @@ Source: Mark L. Lewis and Shannon M. Tefft, "The Maximum
 Length for Ducci Sequences on `ℤ_m^n` when `n` is Even",
 Lemma 4. -/
 theorem ducciCoeff_reduce_mod (p k n1 c b : ℕ)
-    (hp : p.Prime) (hn1 : 2 ≤ n1) (hc : 1 ≤ c) (hb : b < n1) :
+    (hp : p.Prime) :
     ((ducciCoeff (p ^ k * n1) (c * p ^ k) (b * p ^ k + 1) : ℤ) :
       ZMod p) =
       ((ducciCoeff n1 c (b + 1) : ℤ) : ZMod p) := by

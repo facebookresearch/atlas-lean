@@ -16,6 +16,7 @@ The topics follow the order of Preskill's lecture notes (Chapter 7): the Knillâ€
 - [Stabilizer formalism](stabilizer-formalism/README.md)
 - [Clifford group](clifford-group/README.md)
 - [Topological codes](topological-codes/README.md)
+- [Spacetime paths in toric-code decoding](toric-code-spacetime-paths/README.md)
 - [Subsystem codes](subsystem-codes/README.md)
 - [Bosonic codes](bosonic-codes/README.md)
 

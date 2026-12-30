@@ -19,10 +19,11 @@ Let R be a commutative ring, K an ℕ-indexed chain complex with flat terms, and
 short exact coefficient sequence. Tensoring in the order coefficient⊗K gives a short exact
 sequence of complexes. Its homology sequence has connecting map δ : H_{n+1}(C⊗K) → H_n(A⊗K).
 
-The sequence is exact at each consecutive pair of maps, and H₀(B⊗K) → H₀(C⊗K) is epic. The
-connecting maps are natural both in coefficient-sequence morphisms and in maps between
-flat-term complexes. A cycle, lift, and differential-preimage equation compute δ on homology
-classes. Ring, coefficient, and chain-term universes remain independent.
+The sequence is exact at each consecutive pair of maps, and H₀(B⊗K) → H₀(C⊗K) is epic; this
+last fact needs only that B → C is epic. The connecting maps are natural both in
+coefficient-sequence morphisms and in maps between flat-term complexes. A cycle, lift, and
+differential-preimage equation compute δ on homology classes. Ring, coefficient, and chain-term
+universes remain independent.
 -/
 
 @[expose] public section
@@ -164,17 +165,18 @@ theorem connecting_naturality_complex
   HomologicalComplex.HomologySequence.δ_naturality (mapShortComplex R K f S)
     (shortExact R K hK S hS) (shortExact R L hL S hS) (n + 1) n rfl
 
-/-- For a commutative ring R, an ℕ-chain complex K, and a short exact coefficient
-sequence S₁ → S₂ →^g S₃, the induced map H₀(S₂⊗K) → H₀(S₃⊗K) is an epimorphism. If tensoring
-gives a short exact sequence of complexes (in particular, if every Kᵢ is flat), this is the
-last epimorphism of its long exact homology sequence. -/
+/-- For a commutative ring R, an ℕ-chain complex K, and a coefficient short complex
+S₁ → S₂ →^g S₃ whose map g is an epimorphism, the induced map H₀(S₂⊗K) → H₀(S₃⊗K) is an
+epimorphism. A short exact coefficient sequence is the special case. If tensoring gives a short
+exact sequence of complexes (in particular, if every Kᵢ is flat), this is the last epimorphism
+of its long exact homology sequence. -/
 theorem homologyMap_zero_epi
-    (S : ShortComplex (ModuleCat.{t} R)) (hS : S.ShortExact) :
+    (S : ShortComplex (ModuleCat.{t} R)) (hg : Epi S.g) :
     Epi ((homologyFunctor R K 0).map S.g) := by
   let g := (functor R K).map S.g
   let : Epi (g.f 0) := (ModuleCat.epi_iff_surjective _).mpr (by
     change Function.Surjective (S.g.hom.rTensor (K.X 0))
-    exact LinearMap.rTensor_surjective (K.X 0) hS.moduleCat_surjective_g)
+    exact LinearMap.rTensor_surjective (K.X 0) ((ModuleCat.epi_iff_surjective _).mp hg))
   change Epi (HomologicalComplex.homologyMap g 0)
   exact HomologicalComplex.epi_homologyMap_of_epi_of_not_rel g 0 (by
     intro j

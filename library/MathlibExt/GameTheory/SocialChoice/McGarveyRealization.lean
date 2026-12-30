@@ -45,14 +45,14 @@ open scoped Classical BigOperators
 @[expose] public section
 
 /-- Fixed enumeration rank of an alternative. -/
-private noncomputable def mcgRank {Alt : Type*} [Fintype Alt] [DecidableEq Alt] (a : Alt) : ℕ :=
+private noncomputable def mcgRank {Alt : Type*} [Fintype Alt] (a : Alt) : ℕ :=
   (Fintype.equivFin Alt a).val
 
-private theorem mcgRank_lt_card {Alt : Type*} [Fintype Alt] [DecidableEq Alt] (a : Alt) :
+private theorem mcgRank_lt_card {Alt : Type*} [Fintype Alt] (a : Alt) :
     mcgRank a < Fintype.card Alt :=
   (Fintype.equivFin Alt a).isLt
 
-private theorem mcgRank_inj {Alt : Type*} [Fintype Alt] [DecidableEq Alt] :
+private theorem mcgRank_inj {Alt : Type*} [Fintype Alt] :
     Function.Injective (mcgRank (Alt := Alt)) := by
   intro a b h
   exact (Fintype.equivFin Alt).injective (Fin.ext h)
@@ -67,97 +67,43 @@ private noncomputable def keyT {Alt : Type*} [Fintype Alt] [DecidableEq Alt] (x 
   else if a = y then Fintype.card Alt + 1
   else (Fintype.card Alt - 1 - mcgRank a)
 
+-- Giving one alternative a previously unused rank preserves injectivity.
+private theorem injective_key_override {Alt : Type*} [dec : DecidableEq Alt]
+    (x : Alt) (r : ℕ) {k : Alt → ℕ} (hk : Function.Injective k) (hfresh : ∀ a, k a ≠ r) :
+    Function.Injective (fun a => if a = x then r else k a) := by
+  intro a b h
+  dsimp only at h
+  split at h <;> split at h
+  next ha hb => exact ha.trans hb.symm
+  · exact (hfresh b h.symm).elim
+  · exact (hfresh a h).elim
+  · exact hk h
+
 private theorem injective_keyF {Alt : Type*} [Fintype Alt] [DecidableEq Alt] (x y : Alt) :
     Function.Injective (keyF x y) := by
-  intro a b h
-  simp only [keyF] at h
-  by_cases hax : a = x
-  · rw [ite_eq_left hax] at h
-    by_cases hbx : b = x
-    · rw [ite_eq_left hbx] at h
-      exact hax.trans hbx.symm
-    · rw [ite_eq_right hbx] at h
-      by_cases hby : b = y
-      · rw [ite_eq_left hby] at h
-        have hF : False := by omega
-        exact hF.elim
-      · rw [ite_eq_right hby] at h
-        have hF : False := by omega
-        exact hF.elim
-  · rw [ite_eq_right hax] at h
-    by_cases hay : a = y
-    · rw [ite_eq_left hay] at h
-      by_cases hbx : b = x
-      · rw [ite_eq_left hbx] at h
-        have hF : False := by omega
-        exact hF.elim
-      · rw [ite_eq_right hbx] at h
-        by_cases hby : b = y
-        · rw [ite_eq_left hby] at h
-          exact hay.trans hby.symm
-        · rw [ite_eq_right hby] at h
-          have hF : False := by omega
-          exact hF.elim
-    · rw [ite_eq_right hay] at h
-      by_cases hbx : b = x
-      · rw [ite_eq_left hbx] at h
-        have hF : False := by omega
-        exact hF.elim
-      · rw [ite_eq_right hbx] at h
-        by_cases hby : b = y
-        · rw [ite_eq_left hby] at h
-          have hF : False := by omega
-          exact hF.elim
-        · rw [ite_eq_right hby] at h
-          have hr : mcgRank a = mcgRank b := by omega
-          exact mcgRank_inj hr
+  unfold keyF
+  refine injective_key_override x 0 (injective_key_override y 1 ?_ ?_) ?_
+  · exact fun _ _ h => mcgRank_inj (Nat.add_right_cancel h)
+  · intro a
+    omega
+  · intro a
+    split <;> omega
 
 private theorem injective_keyT {Alt : Type*} [Fintype Alt] [DecidableEq Alt] (x y : Alt) :
     Function.Injective (keyT x y) := by
-  intro a b h
-  have hra : mcgRank a < Fintype.card Alt := mcgRank_lt_card a
-  have hrb : mcgRank b < Fintype.card Alt := mcgRank_lt_card b
-  simp only [keyT] at h
-  by_cases hax : a = x
-  · rw [ite_eq_left hax] at h
-    by_cases hbx : b = x
-    · rw [ite_eq_left hbx] at h
-      exact hax.trans hbx.symm
-    · rw [ite_eq_right hbx] at h
-      by_cases hby : b = y
-      · rw [ite_eq_left hby] at h
-        have hF : False := by omega
-        exact hF.elim
-      · rw [ite_eq_right hby] at h
-        have hF : False := by omega
-        exact hF.elim
-  · rw [ite_eq_right hax] at h
-    by_cases hay : a = y
-    · rw [ite_eq_left hay] at h
-      by_cases hbx : b = x
-      · rw [ite_eq_left hbx] at h
-        have hF : False := by omega
-        exact hF.elim
-      · rw [ite_eq_right hbx] at h
-        by_cases hby : b = y
-        · rw [ite_eq_left hby] at h
-          exact hay.trans hby.symm
-        · rw [ite_eq_right hby] at h
-          have hF : False := by omega
-          exact hF.elim
-    · rw [ite_eq_right hay] at h
-      by_cases hbx : b = x
-      · rw [ite_eq_left hbx] at h
-        have hF : False := by omega
-        exact hF.elim
-      · rw [ite_eq_right hbx] at h
-        by_cases hby : b = y
-        · rw [ite_eq_left hby] at h
-          have hF : False := by omega
-          exact hF.elim
-        · rw [ite_eq_right hby] at h
-          have hr : mcgRank a = mcgRank b := by omega
-          exact mcgRank_inj hr
+  unfold keyT
+  refine injective_key_override x _ (injective_key_override y _ ?_ ?_) ?_
+  · intro a b h
+    dsimp only at h
+    apply mcgRank_inj
+    have ha := mcgRank_lt_card a
+    have hb := mcgRank_lt_card b
+    omega
+  · intro a
+    omega
+  · intro a
+    have ha := mcgRank_lt_card a
+    split <;> omega
 
 /-- Ballot from an injective key. -/
 private def ballotOf {Alt : Type*} (k : Alt → ℕ) (hinj : Function.Injective k) :
@@ -176,17 +122,17 @@ private noncomputable def mcgBallot {Alt : Type*} [Fintype Alt] [DecidableEq Alt
 
 /-- The McGarvey profile: two voters per directed edge. -/
 private noncomputable def mcgProfile {Alt : Type*} [Fintype Alt] [DecidableEq Alt]
-    (beats : Alt → Alt → Prop) [DecidableRel beats] :
+    (beats : Alt → Alt → Prop) :
     Profile Alt ({p : Alt × Alt // beats p.1 p.2} × Bool) :=
   fun i => mcgBallot beats i.1 i.2
 
 private theorem P_lt_false {Alt : Type*} [Fintype Alt] [DecidableEq Alt]
-    (beats : Alt → Alt → Prop) [DecidableRel beats]
+    (beats : Alt → Alt → Prop)
     (e : {p : Alt × Alt // beats p.1 p.2}) (a b : Alt) :
     (mcgProfile beats (e, false)).lt a b = (keyF e.1.1 e.1.2 a < keyF e.1.1 e.1.2 b) := rfl
 
 private theorem P_lt_true {Alt : Type*} [Fintype Alt] [DecidableEq Alt]
-    (beats : Alt → Alt → Prop) [DecidableRel beats]
+    (beats : Alt → Alt → Prop)
     (e : {p : Alt × Alt // beats p.1 p.2}) (a b : Alt) :
     (mcgProfile beats (e, true)).lt a b = (keyT e.1.1 e.1.2 a < keyT e.1.1 e.1.2 b) := rfl
 
@@ -198,7 +144,7 @@ private theorem edge_ne_of_beats {Alt : Type*} (beats : Alt → Alt → Prop)
 
 /-- The gadget for `(a, b)` contributes `+2` to the `(a, b)` margin. -/
 private theorem inner_two {Alt : Type*} [Fintype Alt] [DecidableEq Alt]
-    (beats : Alt → Alt → Prop) [DecidableRel beats]
+    (beats : Alt → Alt → Prop)
     {a b : Alt} (hne : a ≠ b) (e : {p : Alt × Alt // beats p.1 p.2})
     (hx : e.1.1 = a) (hy : e.1.2 = b) :
     (∑ flag : Bool, (if (mcgProfile beats (e, flag)).lt a b then (1:ℤ) else -1)) = 2 := by
@@ -217,7 +163,7 @@ private theorem inner_two {Alt : Type*} [Fintype Alt] [DecidableEq Alt]
 
 /-- The gadget for `(b, a)` contributes `-2` to the `(a, b)` margin. -/
 private theorem inner_neg_two {Alt : Type*} [Fintype Alt] [DecidableEq Alt]
-    (beats : Alt → Alt → Prop) [DecidableRel beats]
+    (beats : Alt → Alt → Prop)
     {a b : Alt} (hne : a ≠ b) (e : {p : Alt × Alt // beats p.1 p.2})
     (hx : e.1.1 = b) (hy : e.1.2 = a) :
     (∑ flag : Bool, (if (mcgProfile beats (e, flag)).lt a b then (1:ℤ) else -1)) = -2 := by
@@ -235,7 +181,7 @@ private theorem inner_neg_two {Alt : Type*} [Fintype Alt] [DecidableEq Alt]
 
 /-- Every other gadget contributes `0` to the `(a, b)` margin: its two ballots cancel. -/
 private theorem inner_zero {Alt : Type*} [Fintype Alt] [DecidableEq Alt]
-    (beats : Alt → Alt → Prop) [DecidableRel beats]
+    (beats : Alt → Alt → Prop)
     (hirrefl : ∀ a, ¬ beats a a) {a b : Alt} (hne : a ≠ b)
     (e : {p : Alt × Alt // beats p.1 p.2}) (x y : Alt)
     (hx : e.1.1 = x) (hy : e.1.2 = y)

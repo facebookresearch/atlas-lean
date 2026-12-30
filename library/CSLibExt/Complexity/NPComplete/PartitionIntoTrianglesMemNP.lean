@@ -130,11 +130,11 @@ private theorem Valid.short {x : List Bool} {i : PartitionIntoTrianglesInstance}
 
 /-! ### Edge validity and vertex coverage via identity colorings -/
 
-private def graphCheck (N E : List Bool) : Bool :=
+@[no_expose] public def graphCheck (N E : List Bool) : Bool :=
   gcCheck (delimit N ++ (delimit E ++ N)) E
 
 open GraphColoring.Verification in
-private theorem graphCheck_iff {E : List Bool} {es : List (ℕ × ℕ)} (he : bitDecode E = some es)
+public theorem graphCheck_iff {E : List Bool} {es : List (ℕ × ℕ)} (he : bitDecode E = some es)
     (N : List Bool) : graphCheck N E = true ↔ WellFormed (decodeNat N, es) := by
   have hn : bitDecode (α := ℕ) N = some (decodeNat N) := rfl
   simp only [graphCheck, gcCheck, bitDecode_prod_eq, undelimit_delimit, Option.bind_some,
@@ -290,7 +290,7 @@ private theorem verify_iff {x w : List Bool} {i : PartitionIntoTrianglesInstance
   · intro t vs ht
     rw [Bool.eq_iff_iff, triangleCheck_iff he ht, decide_eq_true_eq]
 
-private theorem polyGraphCheck {N E : List Bool → List Bool} (hn : IsPolyTime N)
+public theorem polyGraphCheck {N E : List Bool → List Bool} (hn : IsPolyTime N)
     (he : IsPolyTime E) : IsPolyTime fun s => graphCheck (N s) (E s) :=
   (polyPair (polyPack hn (polyPack he hn)) he).comp isPolyTime_gcCheck
 

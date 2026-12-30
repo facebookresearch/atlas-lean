@@ -54,21 +54,30 @@ private lemma inner_pair {u v : ℝ → ℝ} (hu : MemLp u 2 μ) (hv : MemLp v 2
   filter_upwards [hu.coeFn_toLp, hv.coeFn_toLp] with x hx hy
   rw [hx, hy, Real.inner_apply, mul_comm]
 
-private lemma basis_countable {w : Set RealL2} (b : HilbertBasis w ℝ RealL2)
-    (hb : ⇑b = ((↑) : w → RealL2)) : Countable w := by
+private lemma basis_countable {w : Set RealL2} (b : HilbertBasis w ℝ RealL2) :
+    Countable w := by
   classical
   have : Fact ((2 : ENNReal) ≠ ⊤) := ⟨by norm_num⟩
-  have : DiscreteTopology w := by
+  have hinj : Function.Injective b := b.orthonormal.linearIndependent.injective
+  have : DiscreteTopology (Set.range b) := by
     apply discreteTopology_iff_isOpen_singleton.mpr
-    intro x
-    have he : ({x} : Set w) = {y : w | ⟪(y : RealL2), (x : RealL2)⟫ ≠ 0} := by
-      ext y
-      have hy := orthonormal_iff_ite.mp b.orthonormal y x
-      rw [hb] at hy
-      simp [hy]
+    rintro ⟨_, i, rfl⟩
+    have he : ({⟨b i, i, rfl⟩} : Set (Set.range b)) =
+        {y : Set.range b | ⟪(y : RealL2), b i⟫ ≠ 0} := by
+      ext ⟨_, j, rfl⟩
+      have hy := orthonormal_iff_ite.mp b.orthonormal j i
+      simp only [Set.mem_singleton_iff, Set.mem_ofPred_eq, hy]
+      by_cases hji : j = i
+      · subst hji; simp
+      · simp only [hji, ↓reduceIte, ne_eq, not_true_eq_false, iff_false]
+        intro h
+        exact hji (hinj (congrArg Subtype.val h))
     rw [he]
     exact isOpen_ne_fun (continuous_subtype_val.inner continuous_const) continuous_const
-  exact TopologicalSpace.separableSpace_iff_countable.mp inferInstance
+  have : Countable (Set.range b) :=
+    TopologicalSpace.separableSpace_iff_countable.mp inferInstance
+  exact Function.Injective.countable (f := fun i => (⟨b i, i, rfl⟩ : Set.range b))
+    fun i j h => hinj (congrArg Subtype.val h)
 
 /-- Use the reserved indices to enumerate both the old vectors at those indices and
 all the additional vectors in a Hilbert basis extension. -/
@@ -112,7 +121,7 @@ private lemma complete_system (u : ℕ → ℝ → ℝ) (hm : ∀ i, MemLp (u i)
   have hinj := hv.linearIndependent.injective
   obtain ⟨w, b, hw, hb⟩ :=
     ((orthonormal_subtype_range hinj).mpr hv).exists_hilbertBasis_extension
-  have := basis_countable b hb
+  have := basis_countable b
   let a : ℕ → w := fun i => ⟨v i, hw (Set.mem_range_self i)⟩
   obtain ⟨e, he⟩ := fill a (fun _ _ h => hinj (congrArg Subtype.val h)) R hr
   let φ : ℕ → ℝ → ℝ := fun i => if i ∈ R then ⇑(b (e i)) else u i
@@ -143,15 +152,17 @@ private lemma complete_system (u : ℕ → ℝ → ℝ) (hm : ∀ i, MemLp (u i)
 private lemma pairing_comm (u v : ℝ → ℝ) : pairing u v = pairing v u := by
   simp only [pairing, mul_comm]
 
-private lemma pairing_add {u v w : ℝ → ℝ} (hu : MemLp u 2 μ) (hv : MemLp v 2 μ)
-    (hw : MemLp w 2 μ) : pairing u (v + w) = pairing u v + pairing u w := by
+private lemma pairing_add {u v w : ℝ → ℝ} (huv : Integrable (fun x => u x * v x) μ)
+    (huw : Integrable (fun x => u x * w x) μ) :
+    pairing u (v + w) = pairing u v + pairing u w := by
   simp only [pairing, Pi.add_apply, mul_add]
-  exact integral_add (hu.integrable_mul hv) (hu.integrable_mul hw)
+  exact integral_add huv huw
 
-private lemma pairing_sub {u v w : ℝ → ℝ} (hu : MemLp u 2 μ) (hv : MemLp v 2 μ)
-    (hw : MemLp w 2 μ) : pairing u (v - w) = pairing u v - pairing u w := by
+private lemma pairing_sub {u v w : ℝ → ℝ} (huv : Integrable (fun x => u x * v x) μ)
+    (huw : Integrable (fun x => u x * w x) μ) :
+    pairing u (v - w) = pairing u v - pairing u w := by
   simp only [pairing, Pi.sub_apply, mul_sub]
-  exact integral_sub (hu.integrable_mul hv) (hu.integrable_mul hw)
+  exact integral_sub huv huw
 
 /-- The two halves have squared norm one half, so their sums and differences have norm one. -/
 private structure Halves where
@@ -182,15 +193,19 @@ private lemma Halves.ortho (h : Halves) (i j : ℕ ⊕ ℕ) :
     rw [pairing_comm, h.ab]
   have left (m : ℕ) (u : ℝ → ℝ) (hu : MemLp u 2 μ) :
       pairing (h.a m + h.b m) u = pairing (h.a m) u + pairing (h.b m) u := by
-    rw [pairing_comm, pairing_add hu (h.ha m) (h.hb m), pairing_comm u, pairing_comm u]
+    rw [pairing_comm, pairing_add (hu.integrable_mul (h.ha m)) (hu.integrable_mul (h.hb m)),
+      pairing_comm u, pairing_comm u]
   have right (m : ℕ) (u : ℝ → ℝ) (hu : MemLp u 2 μ) :
       pairing (h.a m - h.b m) u = pairing (h.a m) u - pairing (h.b m) u := by
-    rw [pairing_comm, pairing_sub hu (h.ha m) (h.hb m), pairing_comm u, pairing_comm u]
+    rw [pairing_comm, pairing_sub (hu.integrable_mul (h.ha m)) (hu.integrable_mul (h.hb m)),
+      pairing_comm u, pairing_comm u]
   cases i <;> cases j <;>
     simp only [rotate, left _ _ ((h.ha _).add (h.hb _)), left _ _ ((h.ha _).sub (h.hb _)),
       right _ _ ((h.ha _).add (h.hb _)), right _ _ ((h.ha _).sub (h.hb _)),
-      pairing_add (h.ha _) (h.ha _) (h.hb _), pairing_add (h.hb _) (h.ha _) (h.hb _),
-      pairing_sub (h.ha _) (h.ha _) (h.hb _), pairing_sub (h.hb _) (h.ha _) (h.hb _),
+      pairing_add ((h.ha _).integrable_mul (h.ha _)) ((h.ha _).integrable_mul (h.hb _)),
+      pairing_add ((h.hb _).integrable_mul (h.ha _)) ((h.hb _).integrable_mul (h.hb _)),
+      pairing_sub ((h.ha _).integrable_mul (h.ha _)) ((h.ha _).integrable_mul (h.hb _)),
+      pairing_sub ((h.hb _).integrable_mul (h.ha _)) ((h.hb _).integrable_mul (h.hb _)),
       h.aa, h.bb, h.ab, ba, Sum.inl.injEq, Sum.inr.injEq, reduceCtorEq, ite_false] <;>
     split <;> norm_num
 
@@ -319,12 +334,12 @@ private lemma continuous_mem (f : C(ℝ, ℝ)) : MemLp f 2 μ := by
   filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Icc] with x hx
   exact hC x hx
 
-private lemma input_lower {f a : ℝ → ℝ} (hf : MemLp f 2 μ) (ha : MemLp a 2 μ)
+private lemma input_lower {f a : ℝ → ℝ} (ha : Integrable a μ)
+    (hfa : Integrable (fun x => f x * a x) μ)
     {c r : ℝ} (h : ∀ x, 0 ≤ a x ∧ (a x ≠ 0 → c < r * f x)) :
     c * (∫ x, a x ∂μ) ≤ r * pairing f a := by
   rw [pairing, ← integral_const_mul, ← integral_const_mul]
-  apply integral_mono ((ha.integrable (by norm_num)).const_mul c)
-    ((hf.integrable_mul ha).const_mul r)
+  apply integral_mono (ha.const_mul c) (hfa.const_mul r)
   intro x
   change c * a x ≤ r * (f x * a x)
   rw [← mul_assoc]
@@ -372,11 +387,14 @@ private lemma Halves.diverge (h : Halves) (hw : h.windows)
     apply sum_le_sum
     intro i hi
     obtain ⟨hp, hq, hpr, hqr, hz, hsign, ha⟩ := hj i hi
-    have hl := input_lower (continuous_mem f) (h.ha (j i)) (c := c) (r := r) ha
+    have hl := input_lower ((h.ha (j i)).integrable (by norm_num))
+      ((continuous_mem f).integrable_mul (h.ha (j i))) (c := c) (r := r) ha
     dsimp only [v]
     rw [he _ hpr, he _ hqr, system, system, hp, hq, rotate, rotate,
-      pairing_add (continuous_mem f) (h.ha _) (h.hb _),
-      pairing_sub (continuous_mem f) (h.ha _) (h.hb _), Pi.add_apply, Pi.sub_apply, hz]
+      pairing_add ((continuous_mem f).integrable_mul (h.ha _))
+        ((continuous_mem f).integrable_mul (h.hb _)),
+      pairing_sub ((continuous_mem f).integrable_mul (h.ha _))
+        ((continuous_mem f).integrable_mul (h.hb _)), Pi.add_apply, Pi.sub_apply, hz]
     linarith only [mul_le_mul_of_nonneg_right hl hsign]
   apply hL.not_ge
   refine (le_abs_self _).trans ?_
@@ -523,7 +541,7 @@ private def bisects (F : Set (ℝ → ℝ)) (A : Set ℝ) :=
   ∃ L ⊆ A, MeasurableSet L ∧ μ.real L = μ.real A / 2 ∧
     ∀ f ∈ F, (∫ x in L, f x ∂μ) = (∫ x in A, f x ∂μ) / 2
 
-private lemma bisect_union {F : Set (ℝ → ℝ)} (hf : ∀ f ∈ F, regular f)
+private lemma bisect_union {F : Set (ℝ → ℝ)} (hf : ∀ f ∈ F, Integrable f μ)
     {A B : Set ℝ} (hd : Disjoint A B) (hb : MeasurableSet B)
     (ha' : bisects F A) (hb' : bisects F B) : bisects F (A ∪ B) := by
   obtain ⟨L, hl, ml, sl, fl⟩ := ha'
@@ -532,7 +550,7 @@ private lemma bisect_union {F : Set (ℝ → ℝ)} (hf : ∀ f ∈ F, regular f)
   refine ⟨L ∪ R, Set.union_subset_union hl hr, ml.union mr, ?_, ?_⟩
   · rw [measureReal_union h mr, measureReal_union hd hb, sl, sr, add_div]
   intro f hF
-  have hi := (hf f hF).2.2.integrable (by norm_num)
+  have hi := hf f hF
   rw [setIntegral_union h mr hi.integrableOn hi.integrableOn,
     setIntegral_union hd hb hi.integrableOn hi.integrableOn, fl f hF, fr f hF, add_div]
 
@@ -577,7 +595,8 @@ private lemma bisect (F : Set (ℝ → ℝ)) (fin : F.Finite) (hf : ∀ f ∈ F,
         intro x hx
         exact (Set.mem_insert_iff.mp (hB x hx.1)).resolve_left fun he => hx.2 ⟨hx.1, he⟩
       simpa only [Set.union_sdiff_cancel sub] using
-        bisect_union hf Set.disjoint_sdiff_right (MeasurableSet.diff mb mc) hc hd
+        bisect_union (fun g hg => (hf g hg).2.2.integrable (by norm_num))
+          Set.disjoint_sdiff_right (MeasurableSet.diff mb mc) hc hd
 
 private lemma pairing_supp {u v : ℝ → ℝ} {E E' : Set ℝ} (hu : ∀ x, u x ≠ 0 → x ∈ E)
     (hv : ∀ x, v x ≠ 0 → x ∈ E') (h : Disjoint E E') : pairing u v = 0 := by
@@ -723,19 +742,24 @@ private lemma haar_left {S L : Set ℝ} {β x : ℝ} (hx : x ∈ L) : haar S L �
   have : x ∉ S \ L := fun h => h.2 hx
   simp [haar, hx, this]
 
-private lemma split_integral {S L : Set ℝ} (hS : MeasurableSet S) (hL : MeasurableSet L)
+private lemma split_integral {S L : Set ℝ} (hL : MeasurableSet L)
     (hLS : L ⊆ S) {f : ℝ → ℝ} (hf : Integrable f μ) :
     ∫ x in S, f x ∂μ = ∫ x in L, f x ∂μ + ∫ x in S \ L, f x ∂μ := by
-  rw [← setIntegral_union Set.disjoint_sdiff_right (hS.diff hL) hf.integrableOn hf.integrableOn,
-    Set.union_sdiff_cancel hLS]
+  rw [add_comm, ← setIntegral_union Set.disjoint_sdiff_left hL hf.integrableOn hf.integrableOn,
+    Set.sdiff_union_of_subset hLS]
 
 private lemma pairing_haar {S L : Set ℝ} (hS : MeasurableSet S) (hL : MeasurableSet L)
-    (hLS : L ⊆ S) {f : ℝ → ℝ} (hf : MemLp f 2 μ) (β : ℝ) :
+    (hLS : L ⊆ S) {f : ℝ → ℝ} (hf : Integrable f μ) (β : ℝ) :
     pairing f (haar S L β) = ((∫ x in S, f x ∂μ) - 2 * ∫ x in L, f x ∂μ) * β := by
   unfold haar
-  rw [pairing_add hf (regular_indicator (hS.diff hL) _).2.2 (regular_indicator hL _).2.2,
+  have hi : ∀ {E : Set ℝ}, MeasurableSet E → ∀ c : ℝ,
+      Integrable (fun x => f x * E.indicator (fun _ => c) x) μ := by
+    intro E hE c
+    refine ((hf.indicator hE).mul_const c).congr (Filter.Eventually.of_forall fun x => ?_)
+    by_cases hx : x ∈ E <;> simp [hx]
+  rw [pairing_add (hi (hS.diff hL) _) (hi hL _),
     pairing_indicator _ (hS.diff hL), pairing_indicator _ hL,
-    split_integral hS hL hLS (hf.integrable (by norm_num))]
+    split_integral hL hLS hf]
   ring
 
 private lemma node_a {E : Set ℝ} (hE : MeasurableSet E) {α : ℝ} (hα : 0 < α)
@@ -771,8 +795,9 @@ private lemma node_b {S L : Set ℝ} (hS : MeasurableSet S) (hL : MeasurableSet 
     have h1 : x ∉ S \ L := fun h' => h h'.1
     have h2 : x ∉ L := fun h' => h (hLS h')
     simp [haar, h1, h2] at hx
-  · rw [pairing_haar hS hL hLS hr.2.2, setIntegral_congr_fun hL fun x hx => haar_left hx,
-      split_integral hS hL hLS (hr.2.2.integrable (by norm_num)),
+  · rw [pairing_haar hS hL hLS (hr.2.2.integrable (by norm_num)),
+      setIntegral_congr_fun hL fun x hx => haar_left hx,
+      split_integral hL hLS (hr.2.2.integrable (by norm_num)),
       setIntegral_congr_fun hL fun x hx => haar_left hx,
       setIntegral_congr_fun (hS.diff hL) fun x hx => haar_right hx,
       setIntegral_const, setIntegral_const, measureReal_sdiff hLS hL, hSm, hLm, smul_eq_mul,
@@ -781,8 +806,10 @@ private lemma node_b {S L : Set ℝ} (hS : MeasurableSet S) (hL : MeasurableSet 
     have hσ' : σ * (2 * σ)⁻¹ = 1 / 2 := by field_simp
     linear_combination σ * hc + hσ'
 
-private lemma size_eq {δ σ : ℝ} (hδ : 0 < δ) (hσ : 0 < σ) :
+private lemma size_eq {δ σ : ℝ} (hδ : 0 ≤ δ) (hσ : 0 < σ) :
     (√(2 * (4 * δ ^ 2 * σ)))⁻¹ * (4 * δ ^ 2 * σ) * (√(2 * σ))⁻¹ = δ := by
+  rcases hδ.eq_or_lt with rfl | hδ
+  · simp
   have h : √(2 * (4 * δ ^ 2 * σ)) * √(2 * σ) = 4 * δ * σ := by
     rw [← Real.sqrt_mul (by positivity),
       show 2 * (4 * δ ^ 2 * σ) * (2 * σ) = (4 * δ * σ) ^ 2 by ring]
@@ -793,7 +820,7 @@ private lemma size_eq {δ σ : ℝ} (hδ : 0 < δ) (hσ : 0 < σ) :
   field_simp
 
 private lemma tree_exists (d : ℕ) : ∀ (F : Set (ℝ → ℝ)), F.Finite → (∀ f ∈ F, regular f) →
-    ∀ (S A : Set ℝ), MeasurableSet S → MeasurableSet A → ∀ δ : ℝ, 0 < δ → 0 < μ.real S →
+    ∀ (S A : Set ℝ), MeasurableSet S → MeasurableSet A → ∀ δ : ℝ, δ ≠ 0 → 0 < μ.real S →
     4 * δ ^ 2 * μ.real S * d ≤ μ.real A → Nonempty (Tree F S A δ d) := by
   induction d with
   | zero =>
@@ -802,7 +829,18 @@ private lemma tree_exists (d : ℕ) : ∀ (F : Set (ℝ → ℝ)), F.Finite → 
       fun _ h => absurd h (Nat.not_lt_zero _), fun _ h => absurd h (Nat.not_lt_zero _),
       by simp, fun _ _ => .leaf 0⟩⟩
   | succ d ih =>
-    intro F hF hreg S A hS hA δ hδ hσ hmeas
+    intro F hF hreg S A hS hA δ hδ0 hσ hmeas
+    wlog hδ : 0 < δ generalizing δ
+    · -- A tree for `-δ` is one for `δ`: the bound only sees `δ ^ 2`, and `δ < 0 < -δ`.
+      have hneg : δ < 0 := lt_of_le_of_ne (not_lt.mp hδ) hδ0
+      obtain ⟨T⟩ := this (-δ) (neg_ne_zero.mpr hδ0) (by rwa [neg_sq]) (neg_pos.mpr hneg)
+      have mono : ∀ {b w : ℕ → ℝ} {l r k : ℕ}, Branch b w (-δ) l r k → Branch b w δ l r k := by
+        intro b w l r k H
+        induction H with
+        | leaf l => exact .leaf l
+        | pos lm hz sign size _ ih => exact .pos lm hz sign (by linarith) ih
+        | neg mr hz sign size _ ih => exact .neg mr hz sign (by linarith) ih
+      exact ⟨{ T with branch := fun x hx => mono (T.branch x hx) }⟩
     have hd : (0 : ℝ) ≤ d := Nat.cast_nonneg d
     push_cast at hmeas
     obtain ⟨L, hLS, hL, hLσ, hLf⟩ := bisect F hF hreg S hS
@@ -825,7 +863,7 @@ private lemma tree_exists (d : ℕ) : ∀ (F : Set (ℝ → ℝ)), F.Finite → 
     set b0 := haar S L (√(2 * μ.real S))⁻¹ with hb0
     have fb0 : ∀ f ∈ F, pairing f b0 = 0 := by
       intro f hf
-      rw [hb0, pairing_haar hS hL hLS (hreg f hf).2.2, hLf f hf]
+      rw [hb0, pairing_haar hS hL hLS ((hreg f hf).2.2.integrable (by norm_num)), hLf f hf]
       ring
     set F' := insert a0 (insert b0 F)
     have hF' : F'.Finite := (hF.insert b0).insert a0
@@ -834,8 +872,9 @@ private lemma tree_exists (d : ℕ) : ∀ (F : Set (ℝ → ℝ)), F.Finite → 
       exacts [ra0, rb0, hreg f hf]
     have hL0 : 0 < μ.real L := by rw [hLσ]; positivity
     have hR0 : 0 < μ.real (S \ L) := by rw [hRσ]; positivity
-    obtain ⟨TL⟩ := ih F' hF' hreg' L AL hL hAL δ hδ hL0 (by rw [hLσ, hALm])
-    obtain ⟨TR⟩ := ih F' hF' hreg' (S \ L) ((A \ Ar) \ AL) hR hAR δ hδ hR0 (by rw [hRσ]; exact hARm)
+    obtain ⟨TL⟩ := ih F' hF' hreg' L AL hL hAL δ hδ0 hL0 (by rw [hLσ, hALm])
+    obtain ⟨TR⟩ := ih F' hF' hreg' (S \ L) ((A \ Ar) \ AL) hR hAR δ hδ0 hR0
+      (by rw [hRσ]; exact hARm)
     have dLr : Disjoint AL Ar := Set.disjoint_of_subset_left hALA Set.disjoint_sdiff_left
     have dLR : Disjoint AL ((A \ Ar) \ AL) := Set.disjoint_sdiff_right
     have drR : Disjoint Ar ((A \ Ar) \ AL) :=
@@ -877,7 +916,7 @@ private lemma tree_exists (d : ℕ) : ∀ (F : Set (ℝ → ℝ)), F.Finite → 
       simp [join]
     have hsize : (∫ y, a0 y ∂μ) * (√(2 * μ.real S))⁻¹ = δ := by
       rw [ia0]
-      exact size_eq hδ hσ
+      exact size_eq hδ.le hσ
     by_cases hxL : x ∈ L
     · refine Branch.neg (m := TL.n) (by omega) (fun i hi hi' => ?_) ?_ ?_ ?_
       · obtain ⟨k, rfl⟩ : ∃ k, i = TL.n + 1 + k := ⟨i - (TL.n + 1), by omega⟩
@@ -914,46 +953,6 @@ private def extendible : Prop :=
     ∀ K ε : ℝ, 0 < ε → ∃ t : Stage, s.next t ∧
       ∀ h : Halves, t.agrees h.a h.b h.order h.reserve →
         μ {x | ¬ h.hit U x K} ≤ ENNReal.ofReal ε
-
-private lemma build (step : extendible) : ∃ h : Halves, h.trees := by
-  let B := {U : countableBasis ℝ // ((U : Set ℝ) ∩ Set.Icc 0 1).Nonempty}
-  have : Nonempty B := by
-    obtain ⟨U, hu, hx, _⟩ := (isBasis_countableBasis ℝ).exists_subset_of_mem_open
-      (Set.mem_univ (0 : ℝ)) isOpen_univ
-    exact ⟨⟨⟨U, hu⟩, 0, hx, by simp⟩⟩
-  obtain ⟨task, onto⟩ := exists_surjective_nat (B × ℕ × ℕ)
-  have aux (n : ℕ) (s : Stage) := step s (task n).1.val.val
-    (isOpen_of_mem_countableBasis (task n).1.val.property) (task n).1.property
-    (task n).2.1 (1 / ((task n).2.2 + 1 : ℝ)) (by positivity)
-  choose next hn hgood using aux
-  let S : ℕ → Stage := Nat.rec emptyStage next
-  obtain ⟨h, hh⟩ := stage_limit S (fun n => hn n (S n))
-  refine ⟨h, ?_⟩
-  intro U hu he
-  obtain ⟨x, hx, hx'⟩ := he
-  obtain ⟨V, hv, hvx, hsub⟩ := (isBasis_countableBasis ℝ).exists_subset_of_mem_open hx hu
-  let A : B := ⟨⟨V, hv⟩, x, hvx, hx'⟩
-  have hall (k : ℕ) : ∀ᵐ y ∂μ, h.hit V y k := by
-    rw [ae_iff]
-    by_contra hne
-    obtain ⟨r, hr, hr'⟩ := exists_between (pos_of_ne_zero hne)
-    have hrt := hr'.trans_le le_top
-    obtain ⟨m, hm⟩ := exists_nat_one_div_lt (ENNReal.toReal_pos hr.ne' hrt.ne)
-    obtain ⟨n, hn'⟩ := onto (A, k, m)
-    have hbound := hgood n (S n) h (hh (n + 1))
-    rw [hn'] at hbound
-    apply hr'.not_ge
-    refine hbound.trans ?_
-    exact (ENNReal.ofReal_le_ofReal hm.le).trans (ENNReal.ofReal_toReal hrt.ne).le
-  rw [← ae_all_iff, μ, ae_restrict_iff' measurableSet_Icc] at hall
-  filter_upwards [hall] with y hy
-  intro hy' K
-  obtain ⟨k, hk⟩ := exists_nat_gt K
-  obtain ⟨p, q, n, d, j, δ, hd, hj, hb⟩ := hy hy' k
-  refine ⟨p, q, n, d, j, δ, hk.trans hd, ?_, hb⟩
-  intro i hi
-  obtain ⟨hp, hq, hr, hs, hz, ha⟩ := hj i hi
-  exact ⟨hp, hq, hr, hs, hz, fun z => ⟨(ha z).1, fun hn => hsub ((ha z).2 hn)⟩⟩
 
 private lemma small_dense (η : ℝ) (hη : 0 < η) :
     ∃ W : Set ℝ, IsOpen W ∧ Dense W ∧ MeasurableSet W ∧ volume W ≤ ENNReal.ofReal η := by
@@ -1125,7 +1124,7 @@ private lemma extend : extendible := by
     have h2 : δ1 ≤ τ / 8 := min_le_right _ _
     nlinarith [mul_le_mul_of_nonneg_left hS0le (sq_nonneg δ1),
       mul_le_mul_of_nonneg_left h1 hδ1.le]
-  obtain ⟨T1⟩ := tree_exists 1 F0 hF0 hreg0 S0 A1 hS0 hA1 δ1 hδ1 hS0pos hT1
+  obtain ⟨T1⟩ := tree_exists 1 F0 hF0 hreg0 S0 A1 hS0 hA1 δ1 hδ1.ne' hS0pos hT1
   -- the main tree
   set F2 : Set (ℝ → ℝ) := F0 ∪ (T1.b '' Set.Iio T1.n) with hF2def
   have hF2 : F2.Finite := hF0.union ((Set.finite_Iio T1.n).image _)
@@ -1155,7 +1154,7 @@ private lemma extend : extendible := by
       field_simp
     rw [e, div_le_iff₀ hd0]
     nlinarith [mul_le_mul_of_nonneg_left hS0le (by positivity : (0 : ℝ) ≤ 4 * κ ^ 2)]
-  obtain ⟨T2⟩ := tree_exists d F2 hF2 hreg2 S0 (A \ A1) hS0 hA2 δ hδ hS0pos hT2
+  obtain ⟨T2⟩ := tree_exists d F2 hF2 hreg2 S0 (A \ A1) hS0 hA2 δ hδ.ne' hS0pos hT2
   -- the new pairs
   have sa : ∀ i < T2.n + T1.n, supp (join T2.n T2.a T1.a i) A :=
     join_all (P := fun g => supp g A) (fun i hi => supp_mono (T2.sa i hi) Set.sdiff_subset)
@@ -1228,6 +1227,46 @@ private lemma extend : extendible := by
       rw [add_zero, ← ENNReal.ofReal_add hη.le hτ.le]
       exact ENNReal.ofReal_le_ofReal (by linarith)
 
+private lemma build : ∃ h : Halves, h.trees := by
+  let B := {U : countableBasis ℝ // ((U : Set ℝ) ∩ Set.Icc 0 1).Nonempty}
+  have : Nonempty B := by
+    obtain ⟨U, hu, hx, _⟩ := (isBasis_countableBasis ℝ).exists_subset_of_mem_open
+      (Set.mem_univ (0 : ℝ)) isOpen_univ
+    exact ⟨⟨⟨U, hu⟩, 0, hx, by simp⟩⟩
+  obtain ⟨task, onto⟩ := exists_surjective_nat (B × ℕ × ℕ)
+  have aux (n : ℕ) (s : Stage) := extend s (task n).1.val.val
+    (isOpen_of_mem_countableBasis (task n).1.val.property) (task n).1.property
+    (task n).2.1 (1 / ((task n).2.2 + 1 : ℝ)) (by positivity)
+  choose next hn hgood using aux
+  let S : ℕ → Stage := Nat.rec emptyStage next
+  obtain ⟨h, hh⟩ := stage_limit S (fun n => hn n (S n))
+  refine ⟨h, ?_⟩
+  intro U hu he
+  obtain ⟨x, hx, hx'⟩ := he
+  obtain ⟨V, hv, hvx, hsub⟩ := (isBasis_countableBasis ℝ).exists_subset_of_mem_open hx hu
+  let A : B := ⟨⟨V, hv⟩, x, hvx, hx'⟩
+  have hall (k : ℕ) : ∀ᵐ y ∂μ, h.hit V y k := by
+    rw [ae_iff]
+    by_contra hne
+    obtain ⟨r, hr, hr'⟩ := exists_between (pos_of_ne_zero hne)
+    have hrt := hr'.trans_le le_top
+    obtain ⟨m, hm⟩ := exists_nat_one_div_lt (ENNReal.toReal_pos hr.ne' hrt.ne)
+    obtain ⟨n, hn'⟩ := onto (A, k, m)
+    have hbound := hgood n (S n) h (hh (n + 1))
+    rw [hn'] at hbound
+    apply hr'.not_ge
+    refine hbound.trans ?_
+    exact (ENNReal.ofReal_le_ofReal hm.le).trans (ENNReal.ofReal_toReal hrt.ne).le
+  rw [← ae_all_iff, μ, ae_restrict_iff' measurableSet_Icc] at hall
+  filter_upwards [hall] with y hy
+  intro hy' K
+  obtain ⟨k, hk⟩ := exists_nat_gt K
+  obtain ⟨p, q, n, d, j, δ, hd, hj, hb⟩ := hy hy' k
+  refine ⟨p, q, n, d, j, δ, hk.trans hd, ?_, hb⟩
+  intro i hi
+  obtain ⟨hp, hq, hr, hs, hz, ha⟩ := hj i hi
+  exact ⟨hp, hq, hr, hs, hz, fun z => ⟨(ha z).1, fun hn => hsub ((ha z).2 hn)⟩⟩
+
 end Helpers
 
 /--
@@ -1277,7 +1316,7 @@ public theorem banach186_orthonormal_system_divergent_ae :
       ho h.reserve h.infinite
     exact ⟨φ, fun i => ⟨(hm i).aestronglyMeasurable, hm i⟩, ho', hc,
       h.diverge (h.windows_of_trees ht) φ he⟩
-  exact build extend
+  exact build
 
 end MathlibExt.Analysis.FunctionalAnalysis.ScottishBook186Wanted
 

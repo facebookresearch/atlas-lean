@@ -87,16 +87,12 @@ theorem four_mul_listInv_le_of_reach {K : ℕ} :
     have : W.length ^ 2 ≤ K ^ 2 := Nat.pow_le_pow_left hw' 2
     nlinarith
 
-theorem listInv_vals {n : ℕ} (σ : Equiv.Perm (Fin n)) :
-    listInv (vals σ) = permInversionCount σ :=
-  listInv_map_val_ofFn σ
-
 -- A permutation obtainable in `k` steps of width at most `K` has at most `k K ^ 2 / 4` inversions.
 theorem four_mul_permInversionCount_le {K n k : ℕ} {σ : Equiv.Perm (Fin n)}
     (h : WidthObtainable K n k (List.ofFn σ)) : 4 * permInversionCount σ ≤ k * K ^ 2 := by
   have := four_mul_listInv_le_of_reach ((widthObtainable_iff_reach_vals σ).1 h)
-  rwa [listInv_vals, listInv_eq_zero_of_pairwise List.pairwise_lt_range, mul_zero, zero_add]
-    at this
+  rwa [show listInv (vals σ) = permInversionCount σ from listInv_map_val_ofFn σ,
+    listInv_eq_zero_of_pairwise List.pairwise_lt_range, mul_zero, zero_add] at this
 
 /-! ### A scenario that moves blocks to the front -/
 

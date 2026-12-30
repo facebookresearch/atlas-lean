@@ -22,6 +22,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.EuclideanLineCoverDefs
+public import CSLibExt.Complexity.NPComplete.EuclideanLineCoverSatDecPolyManyOneRedEuclideanLineCover
 
 @[expose] public section
 
@@ -64,19 +65,14 @@ and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to
 `euclideanLineCoverDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved NP-complete.
 `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
 NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
+
+Proved targets (`satDec_polyManyOneRed_euclideanLineCover`) are re-exported via the module
+header above.
 -/
 
 /-- **EUCLIDEAN LINE COVER belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem_wanted euclideanLineCover_mem_NP :
     euclideanLineCoverDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to EUCLIDEAN LINE COVER.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Megiddo and Tamir (1982); Johnson (1982). -/
-public theorem_wanted satDec_polyManyOneRed_euclideanLineCover :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec euclideanLineCoverDec
 
 end MetaMathlibExt.Complexity.NPComplete.EuclideanLineCover

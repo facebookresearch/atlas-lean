@@ -602,6 +602,29 @@ private lemma cf_contract_ssubset {V : Type*} [DecidableEq V] (G : SimpleGraph V
     exact hu
   exact ⟨hnu, hnv, hsub, hss⟩
 
+/-- Joining two cliques makes their union a clique, preserves all edges and adds
+no edges incident to a set disjoint from both. -/
+private lemma cf_contract_adjacency {V : Type*} [decEq : DecidableEq V] (G : SimpleGraph V)
+    {A B R : Finset V} (hA : ∀ x ∈ A, ∀ y ∈ A, x ≠ y → G.Adj x y)
+    (hB : ∀ x ∈ B, ∀ y ∈ B, x ≠ y → G.Adj x y) (hRA : Disjoint R A) (hRB : Disjoint R B) :
+    (∀ x ∈ A ∪ B, ∀ y ∈ A ∪ B, x ≠ y → (cfContract G A B).Adj x y) ∧
+    (∀ x y, ¬ (cfContract G A B).Adj x y → ¬ G.Adj x y) ∧
+    (∀ x y, x ∈ R ∨ y ∈ R → (cfContract G A B).Adj x y → G.Adj x y) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro x hx y hy hne
+    rw [Finset.mem_union] at hx hy
+    rw [cfContract, SimpleGraph.sup_adj, SimpleGraph.fromRel_adj]
+    rcases hx with hxA | hxB <;> rcases hy with hyA | hyB
+    · exact Or.inl (hA x hxA y hyA hne)
+    · exact Or.inr ⟨hne, Or.inl ⟨hxA, hyB⟩⟩
+    · exact Or.inr ⟨hne, Or.inr ⟨hyA, hxB⟩⟩
+    · exact Or.inl (hB x hxB y hyB hne)
+  · intro x y hn hxy
+    exact hn ((SimpleGraph.sup_adj _ _ _ _).mpr (Or.inl hxy))
+  · rintro x y (hx | hy)
+    · simp [cfContract, Finset.disjoint_left.mp hRA hx, Finset.disjoint_left.mp hRB hx]
+    · simp [cfContract, Finset.disjoint_left.mp hRA hy, Finset.disjoint_left.mp hRB hy]
+
 /-- The contracted graph is claw-free on the contracted set. -/
 private lemma cf_contract_clawFreeOn {V : Type*} [DecidableEq V] (G : SimpleGraph V)
     (S : Finset V) (u v : V) (hu : u ∈ S) (hv : v ∈ S) (hadj : G.Adj u v)
@@ -611,39 +634,7 @@ private lemma cf_contract_clawFreeOn {V : Type*} [DecidableEq V] (G : SimpleGrap
   have hSsub : cfS' G S u v ⊆ S := (cf_contract_ssubset G S u v hu).2.2.1
   obtain ⟨hdisjAB, hdisjRA, hdisjRB⟩ := cf_contract_disjoint G S u v
   obtain ⟨hclA, hclB⟩ := cf_clique_priv G S u v hu hv hadj hcf
-  have hcliqueAB : ∀ x ∈ cfPrivA G S u v ∪ cfPrivB G S u v,
-      ∀ y ∈ cfPrivA G S u v ∪ cfPrivB G S u v, x ≠ y →
-      (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj x y := by
-    intro x hx y hy hne
-    rw [Finset.mem_union] at hx hy
-    rcases hx with hxA | hxB <;> rcases hy with hyA | hyB
-    · exact (SimpleGraph.sup_adj _ _ _ _).mpr (Or.inl (hclA x hxA y hyA hne))
-    · exact (SimpleGraph.sup_adj _ _ _ _).mpr (Or.inr
-        ((SimpleGraph.fromRel_adj _ _ _).mpr ⟨hne, Or.inl ⟨hxA, hyB⟩⟩))
-    · exact (SimpleGraph.sup_adj _ _ _ _).mpr (Or.inr
-        ((SimpleGraph.fromRel_adj _ _ _).mpr ⟨hne, Or.inr ⟨hyA, hxB⟩⟩))
-    · exact (SimpleGraph.sup_adj _ _ _ _).mpr (Or.inl (hclB x hxB y hyB hne))
-  have hGofG' : ∀ x y,
-      ¬ (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj x y →
-      ¬ G.Adj x y := by
-    intro x y hnn hadj2
-    exact hnn ((SimpleGraph.sup_adj _ _ _ _).mpr (Or.inl hadj2))
-  have hGR : ∀ c w, (c ∈ cfR G S u v ∨ w ∈ cfR G S u v) →
-      (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj c w → G.Adj c w := by
-    intro c w hR hcw
-    have hcw' := (SimpleGraph.sup_adj _ _ _ _).mp hcw
-    rcases hcw' with h | h
-    · exact h
-    · rw [SimpleGraph.fromRel_adj] at h
-      obtain ⟨hne, hnew | hnew⟩ := h
-      · obtain ⟨hcA, hwB⟩ := hnew
-        rcases hR with hcR | hwR
-        · exact absurd hcA (Finset.disjoint_left.mp hdisjRA hcR)
-        · exact absurd hwB (Finset.disjoint_left.mp hdisjRB hwR)
-      · obtain ⟨hwA, hcB⟩ := hnew
-        rcases hR with hcR | hwR
-        · exact absurd hcB (Finset.disjoint_left.mp hdisjRB hcR)
-        · exact absurd hwA (Finset.disjoint_left.mp hdisjRA hwR)
+  obtain ⟨hcliqueAB, hGofG', hGR⟩ := cf_contract_adjacency G hclA hclB hdisjRA hdisjRB
   have hABmem : ∀ x ∈ cfS' G S u v, x ∉ cfR G S u v →
       x ∈ cfPrivA G S u v ∪ cfPrivB G S u v := by
     intro x hx hxR
@@ -897,39 +888,7 @@ private lemma cf_contract_identity {V : Type*} [DecidableEq V] (G : SimpleGraph 
   have hexpA' : cfZ G w (cfR G S u v ∪ cfPrivA G S u v) z = cfZ G w (cfR G S u v) z +
       (∑ a ∈ cfPrivA G S u v, (w a : ℂ) * z * cfZ G w (cfDel G (cfR G S u v) a) z) := by
     rw [hexpA, hsdA, eAsum]
-  have hcliqueAB : ∀ x ∈ cfPrivA G S u v ∪ cfPrivB G S u v,
-      ∀ y ∈ cfPrivA G S u v ∪ cfPrivB G S u v, x ≠ y →
-      (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj x y := by
-    intro x hx y hy hne
-    rw [Finset.mem_union] at hx hy
-    rcases hx with hxA | hxB <;> rcases hy with hyA | hyB
-    · exact (SimpleGraph.sup_adj _ _ _ _).mpr (Or.inl (hclA x hxA y hyA hne))
-    · exact (SimpleGraph.sup_adj _ _ _ _).mpr (Or.inr
-        ((SimpleGraph.fromRel_adj _ _ _).mpr ⟨hne, Or.inl ⟨hxA, hyB⟩⟩))
-    · exact (SimpleGraph.sup_adj _ _ _ _).mpr (Or.inr
-        ((SimpleGraph.fromRel_adj _ _ _).mpr ⟨hne, Or.inr ⟨hyA, hxB⟩⟩))
-    · exact (SimpleGraph.sup_adj _ _ _ _).mpr (Or.inl (hclB x hxB y hyB hne))
-  have hGofG' : ∀ x y,
-      ¬ (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj x y →
-      ¬ G.Adj x y := by
-    intro x y hnn hadj2
-    exact hnn ((SimpleGraph.sup_adj _ _ _ _).mpr (Or.inl hadj2))
-  have hGR : ∀ c w, (c ∈ cfR G S u v ∨ w ∈ cfR G S u v) →
-      (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj c w → G.Adj c w := by
-    intro c w hR hcw
-    have hcw' := (SimpleGraph.sup_adj _ _ _ _).mp hcw
-    rcases hcw' with h | h
-    · exact h
-    · rw [SimpleGraph.fromRel_adj] at h
-      obtain ⟨hne, hnew | hnew⟩ := h
-      · obtain ⟨hcA, hwB⟩ := hnew
-        rcases hR with hcR | hwR
-        · exact absurd hcA (Finset.disjoint_left.mp hdisjRA hcR)
-        · exact absurd hwB (Finset.disjoint_left.mp hdisjRB hwR)
-      · obtain ⟨hwA, hcB⟩ := hnew
-        rcases hR with hcR | hwR
-        · exact absurd hcB (Finset.disjoint_left.mp hdisjRB hcR)
-        · exact absurd hwA (Finset.disjoint_left.mp hdisjRA hwR)
+  obtain ⟨hcliqueAB, hGofG', hGR⟩ := cf_contract_adjacency G hclA hclB hdisjRA hdisjRB
   have hW : ∀ x ∈ cfR G S u v,
       cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t x = w x := by
     intro x hxR
@@ -2047,6 +2006,20 @@ private lemma cf_splits_of_no_roots_upperHalfPlane (p : Polynomial ℝ)
     Polynomial.map_injective Complex.ofRealHom hinj hqeq
   exact Polynomial.splits_iff_exists_multiset.mpr ⟨m, hp_eq⟩
 
+/-- The finset predicate in the independence sum agrees with graph independence. -/
+private lemma cfIndep_iff_isIndepSet {V : Type*} (G : SimpleGraph V) (s : Finset V) :
+    cfIndep G s ↔ G.IsIndepSet (s : Set V) :=
+  Iff.rfl
+
+/-- If every `k`-element set is independent, the independent `k`-sets are the full layer. -/
+private lemma cf_indepSetFinset_eq_powersetCard {V : Type*} [fin : Fintype V]
+    [decEq : DecidableEq V] (G : SimpleGraph V) [decAdj : DecidableRel G.Adj] (k : ℕ)
+    (hindep : ∀ s : Finset V, s.card = k → G.IsIndepSet (s : Set V)) :
+    G.indepSetFinset k = Finset.univ.powersetCard k := by
+  ext s
+  rw [SimpleGraph.mem_indepSetFinset_iff, SimpleGraph.isNIndepSet_iff, Finset.mem_powersetCard]
+  exact ⟨fun h => ⟨Finset.subset_univ s, h.2⟩, fun h => ⟨hindep s h.2, h.2⟩⟩
+
 @[expose] public section
 
 /-- **Chudnovsky–Seymour theorem.** Let $G$ be a claw-free simple graph on a finite vertex set
@@ -2083,15 +2056,7 @@ public theorem independencePoly_coeff {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) :
     (independencePoly G).coeff k = ((G.indepSetFinset k).card : ℤ) := by
   classical
-  have hindep : ∀ s : Finset V,
-      (∀ a ∈ s, ∀ b ∈ s, a ≠ b → ¬ G.Adj a b) ↔ G.IsIndepSet (s : Set V) := by
-    intro s
-    rw [SimpleGraph.isIndepSet_iff]
-    constructor
-    · intro h a ha b hb hne
-      exact h a (Finset.mem_coe.mp ha) b (Finset.mem_coe.mp hb) hne
-    · intro h a ha b hb hne
-      exact h (Finset.mem_coe.mpr ha) (Finset.mem_coe.mpr hb) hne
+  have hindep := cfIndep_iff_isIndepSet G
   have hcard : ∀ j : ℕ, (Finset.univ.filter
         (fun s : Finset V => s.card = j ∧ ∀ a ∈ s, ∀ b ∈ s, a ≠ b → ¬ G.Adj a b)).card
         = (G.indepSetFinset j).card := by
@@ -2140,15 +2105,7 @@ public theorem aeval_independencePoly {V : Type*} [Fintype V] [DecidableEq V]
       = ∑ s ∈ Finset.univ.filter (fun s : Finset V => G.IsIndepSet (s : Set V)),
         x ^ s.card := by
   classical
-  have hindep : ∀ s : Finset V,
-      (∀ a ∈ s, ∀ b ∈ s, a ≠ b → ¬ G.Adj a b) ↔ G.IsIndepSet (s : Set V) := by
-    intro s
-    rw [SimpleGraph.isIndepSet_iff]
-    constructor
-    · intro h a ha b hb hne
-      exact h a (Finset.mem_coe.mp ha) b (Finset.mem_coe.mp hb) hne
-    · intro h a ha b hb hne
-      exact h (Finset.mem_coe.mpr ha) (Finset.mem_coe.mpr hb) hne
+  have hindep := cfIndep_iff_isIndepSet G
   have hmem : ∀ s ∈ Finset.univ.filter (fun s : Finset V => G.IsIndepSet (s : Set V)),
       s.card ∈ Finset.range (Fintype.card V + 1) := by
     intro s _
@@ -2215,19 +2172,7 @@ public theorem independencePoly_bot {V : Type*} [Fintype V] [DecidableEq V] :
     rw [SimpleGraph.isIndepSet_iff]
     intro a _ b _ _
     simp only [SimpleGraph.bot_adj, not_false_eq_true]
-  have hset : (⊥ : SimpleGraph V).indepSetFinset k = Finset.univ.powersetCard k := by
-    ext s
-    constructor
-    · intro h
-      rw [SimpleGraph.mem_indepSetFinset_iff, SimpleGraph.isNIndepSet_iff] at h
-      obtain ⟨-, hcard⟩ := h
-      rw [Finset.mem_powersetCard]
-      exact ⟨Finset.subset_univ s, hcard⟩
-    · intro h
-      rw [Finset.mem_powersetCard] at h
-      obtain ⟨-, hcard⟩ := h
-      rw [SimpleGraph.mem_indepSetFinset_iff, SimpleGraph.isNIndepSet_iff]
-      exact ⟨hindep s, hcard⟩
+  have hset := cf_indepSetFinset_eq_powersetCard (⊥ : SimpleGraph V) k (fun s _ => hindep s)
   rw [independencePoly_coeff, Polynomial.coeff_one_add_X_pow, hset,
     Finset.card_powersetCard, Finset.card_univ]
 
@@ -2290,20 +2235,8 @@ public theorem independencePoly_top {V : Type*} [Fintype V] [DecidableEq V] :
       simp [hsing]
     · by_cases h1 : k = 1
       · subst h1
-        have hpow : (⊤ : SimpleGraph V).indepSetFinset 1 = Finset.univ.powersetCard 1 := by
-          ext s
-          constructor
-          · intro h
-            rw [SimpleGraph.mem_indepSetFinset_iff, SimpleGraph.isNIndepSet_iff] at h
-            obtain ⟨-, hcard⟩ := h
-            rw [Finset.mem_powersetCard]
-            exact ⟨Finset.subset_univ s, hcard⟩
-          · intro h
-            rw [Finset.mem_powersetCard] at h
-            obtain ⟨-, hcard⟩ := h
-            rw [SimpleGraph.mem_indepSetFinset_iff, SimpleGraph.isNIndepSet_iff]
-            refine ⟨(hindep s).mpr ?_, hcard⟩
-            rw [hcard]
+        have hpow := cf_indepSetFinset_eq_powersetCard (⊤ : SimpleGraph V) 1
+          (fun s hs => (hindep s).mpr hs.le)
         rw [hpow, Finset.card_powersetCard, Finset.card_univ, Nat.choose_one_right]
         simp
       · have hempty : (⊤ : SimpleGraph V).indepSetFinset k = ∅ := by

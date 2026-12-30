@@ -8,12 +8,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Economics.PerfectCompetitionWithAdverseSelection
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.MeasureTheory.Measure.Support
 public import Mathlib.Topology.MetricSpace.Isometry
-public import WantedExt.Economics.PerfectCompetitionWithAdverseSelectionWanted
-import all WantedExt.Economics.PerfectCompetitionWithAdverseSelectionWanted
 
 /-!
 # Properties of competitive equilibria with adverse selection
@@ -23,8 +22,7 @@ The wanted properties of the equilibria of perfect competition with adverse sele
 weak equilibrium, a contract with a positive price leaves some consumer indifferent, and the
 price vector is continuous; with the bound on marginal rates of substitution extended to all
 prices from zero to the largest cost, the price vector is Lipschitz and almost everywhere
-differentiable. The statement refers to the wanted set of equilibria as `❰equilibrium❱`, through
-`import all`.
+differentiable. The statement applies that set of equilibria directly.
 -/
 
 @[expose] public section
@@ -94,7 +92,7 @@ public theorem_wanted properties_of_mem_equilibrium (Θ X : Type*)
       p' ∈ Set.range (fun z : X × Θ => c z.1 z.2) →
       ∀ (x x' : X) (θ : Θ), U x p θ ≤ U x' p' θ → p' - p ≤ L * dist x x') :
     ∀ (p : X → ℝ) (α : FiniteMeasure (Θ × X)),
-      (p, α) ∈ (❰equilibrium❱ Θ X μ hμ U c hprice hcost hU hc L hL).1 →
+      (p, α) ∈ (equilibrium Θ X μ hμ U c hprice hcost hU hc L hL).1 →
       WeakEquilibrium Θ X μ (fun x q θ => (U x q θ : EReal)) c Set.univ p α ∧
         (∀ x' : X, 0 < p x' → ∃ (θ : Θ) (x : X), (θ, x) ∈ (α : Measure (Θ × X)).support ∧
           U x (p x) θ = U x' (p x') θ ∧ p x' ≤ c x' θ) ∧

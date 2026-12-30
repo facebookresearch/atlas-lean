@@ -320,13 +320,6 @@ private theorem expect_const_mul {k n : ℕ} (P : Fin (k + 1) → ℝ) (c : ℝ)
     ring
   simp only [hterm, ← Finset.mul_sum]
 
-private theorem expect_const {k n : ℕ} (P : Fin (k + 1) → ℝ) (c : ℝ) :
-    expect n P (fun _ => c) = c := by
-  have h : (fun _ : Fin (k + 1) → Fin (n + 1) => c) = (fun _ => c * 1) := by
-    funext r
-    exact (mul_one c).symm
-  rw [h, expect_const_mul, expect_mass, mul_one]
-
 private theorem expect_add {k n : ℕ} (P : Fin (k + 1) → ℝ)
     (f g : (Fin (k + 1) → Fin (n + 1)) → ℝ) :
     expect n P (fun r => f r + g r) = expect n P f + expect n P g := by

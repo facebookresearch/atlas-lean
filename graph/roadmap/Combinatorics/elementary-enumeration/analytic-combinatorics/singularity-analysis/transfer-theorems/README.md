@@ -4,7 +4,10 @@ Coefficient estimates from algebraic and logarithmic singular expansions, includ
 
 - [Transfer theorems in Delta domains](transfer-in-delta-domains/README.md)
 - [Algebraic and logarithmic model functions](algebraic-logarithmic-models.md)
-- [Hankel integral for the reciprocal gamma function](hankel-reciprocal-gamma.md)
+- [Hankel integral for the reciprocal gamma function](hankel-reciprocal-gamma-representation.md)
+- [Invariance of the Hankel integral under positive contour scaling](hankel-scaled-contour-integral.md)
+- [Shrinking Hankel contours and the two Euler ray limits](hankel-euler-ray-limits.md)
+- [The Hankel contour integral is entire in its exponent](hankel-integral-entire-in-exponent.md)
 - [Logarithmic moments of the Hankel integral for the reciprocal gamma function](hankel-log-moments.md)
 - [Coefficient expansion of an algebraic power](algebraic-power-coefficients.md)
 - [Inverse-logarithm coefficient expansion with Hankel moments](inverse-log-hankel-moment-expansion.md)

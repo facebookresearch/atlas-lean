@@ -10,7 +10,7 @@ There exists $k_0>0$ such that $h_m(F_k)>0$ for every real $k\ge k_0$. The asser
 
 ## Proof depends on
 
-- [Pesin’s entropy formula for area-preserving torus maps](pesin-formula-for-area-preserving-torus-maps.md)
+- [Pesin’s entropy formula for smooth area-preserving torus maps](torus-entropy-formula.md)
 
 ## Expansion
 

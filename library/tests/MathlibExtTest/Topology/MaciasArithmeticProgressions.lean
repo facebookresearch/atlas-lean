@@ -29,7 +29,7 @@ example : ∃ k : ℕ, 0 < k ∧ Nat.Coprime 70 (6 * k + 5) := by
 /-- Even the smallest prime alone does not form a dense set. -/
 example : ¬ @Dense ℕ+ maciasTopology {2} := by
   have h := MetaMathlibExt.infinite_iff_dense_maciasTopology_of_subset_primes {2}
-    (Set.singleton_nonempty _) (by rintro p rfl; exact Nat.prime_two)
+    (by rintro p rfl; exact Nat.prime_two)
   exact fun hd ↦ (h.mpr hd) (Set.finite_singleton _)
 
 /-- Deleting the prime 2 leaves a dense proper subset of the primes. -/
@@ -39,5 +39,5 @@ example : @Dense ℕ+ maciasTopology (primeSet \ {2}) := by
     intro p hp
     exact ⟨⟨p, hp.pos⟩, rfl⟩
   have hInf := h.sdiff (Set.finite_singleton (2 : ℕ+))
-  exact (MetaMathlibExt.infinite_iff_dense_maciasTopology_of_subset_primes _ hInf.nonempty
+  exact (MetaMathlibExt.infinite_iff_dense_maciasTopology_of_subset_primes (primeSet \ {2})
     fun _ hp ↦ hp.1).mp hInf

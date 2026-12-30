@@ -624,11 +624,6 @@ private theorem drop_eq_take_of_ov_eq {x y : List α} {n i : ℕ} (hx : x.length
   rw [← hx]
   exact this.2.2.2
 
-private theorem le_of_ov_eq {x y : List α} {n i : ℕ} (hx : x.length = n)
-    (h : ov x y = i) : i ≤ n := by
-  rw [← h, ← hx]
-  exact ov_le_length_left
-
 /-- **The overlap decomposition satisfies the HUB rule.**
 If `ℓs`, `ℓp` form an overlap labeling of length `r` of `R : S → P → Prop`, then
 `w u v = ov (ℓs u) (ℓp v)` is a decomposition of size `r` satisfying the HUB rule.

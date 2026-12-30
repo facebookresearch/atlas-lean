@@ -95,13 +95,6 @@ def block (x : Fin (β * u) → Fin s) (j : Fin β) : Fin u → Fin s :=
 def blockDistance (q : ℕ) (x : Fin (β * u) → Fin s) (y : Fin (β * v) → Fin s) : ℤ :=
   ∑ j : Fin β, distance q (block x j) (block y j)
 
-/-- Expanding the block objective gives the sum of the absolute differences of the actual
-occurrence counts in corresponding blocks, not a comparison of aligned gram positions. -/
-theorem blockDistance_eq_sum (x : Fin (β * u) → Fin s) (y : Fin (β * v) → Fin s) :
-    blockDistance q x y = ∑ j : Fin β, ∑ g : Fin q → Fin s,
-      |(profile (block x j) g : ℤ) - profile (block y j) g| := by
-  simp only [blockDistance, distance_eq_sum]
-
 /-- The triangle inequality also holds after partitioning each word into `β` blocks. -/
 theorem blockDistance_triangle (x : Fin (β * u) → Fin s) (y : Fin (β * v) → Fin s)
     (z : Fin (β * p) → Fin s) :

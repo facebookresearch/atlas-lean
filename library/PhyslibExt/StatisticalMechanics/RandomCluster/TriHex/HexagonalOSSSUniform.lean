@@ -408,93 +408,26 @@ lemma hexagonalCenteredShellEvent_iff_innerCross
       | refl a => intro ha hnot; exact (hnot ha).elim
       | @step a y z e hopen hpair hrest ih =>
           intro ha hz
+          have hedge : e.1 = s(a, y) :=
+            (hexagonalBox_end_coherent _ e).trans (Sym2.eq_iff.mpr hpair)
           have hay : (hexagonalBoxGraph (2 * k)).Adj a y := by
-            rcases hpair with hpair | hpair
-            · rw [← hpair.1, ← hpair.2]
-              exact hexagonalBox_end_adj (2 * k) e
-            · rw [← hpair.1, ← hpair.2]
-              exact (hexagonalBox_end_adj (2 * k) e).symm
+            rw [← SimpleGraph.mem_edgeSet, ← hedge]
+            exact e.2
           have hak : a.1.1 ∈ box 2 k := box_mono 2 (by omega) ha
-          by_cases hy : y.1.1 ∈ box 2 (k - 1)
-          · obtain ⟨w, hw, hwy⟩ := ih hy hz
-            let ai : HexagonalBoxVertex k :=
-              ⟨a.1, ⟨hak, Set.mem_univ _⟩⟩
-            let yi : HexagonalBoxVertex k :=
-              ⟨y.1, ⟨box_mono 2 (by omega : k - 1 ≤ k) hy,
-                Set.mem_univ _⟩⟩
-            let ei : (hexagonalBoxGraph k).edgeSet :=
-              ⟨s(ai, yi), by
-                rw [SimpleGraph.mem_edgeSet]
-                exact hay⟩
-            have hei : iota ei = e := by
-              apply Subtype.ext
-              have hedgeEq : e.1 = s(a, y) := by
-                have hout : s(hexagonalBoxEndU (2 * k) e,
-                    hexagonalBoxEndV (2 * k) e) = e.1 := e.1.out_eq
-                rcases hpair with hp | hp
-                · simp [hp.1, hp.2]
-                · simp [hp.1, hp.2, Sym2.eq_swap]
-              change Sym2.map (hexagonalBoxVertInclLE (by omega : k ≤ 2 * k))
-                ei.1 = e.1
-              have hia : hexagonalBoxVertInclLE (by omega : k ≤ 2 * k) ai = a :=
-                Subtype.ext (by rfl)
-              have hiy : hexagonalBoxVertInclLE (by omega : k ≤ 2 * k) yi = y :=
-                Subtype.ext (by rfl)
-              rw [show ei.1 = s(ai, yi) from rfl, Sym2.map_mk,
-                hia, hiy, ← hedgeEq]
-            have heiOpen : restrictConfig iota omega ei = true := by
-              change omega (iota ei) = true
-              rw [hei]
-              exact hopen
-            have heEnds :
-                ((hexagonalBoxEndU k ei = ai ∧ hexagonalBoxEndV k ei = yi) ∨
-                 (hexagonalBoxEndU k ei = yi ∧ hexagonalBoxEndV k ei = ai)) := by
-              have hout := ei.1.out_eq
-              change s(hexagonalBoxEndU k ei, hexagonalBoxEndV k ei) =
-                s(ai, yi) at hout
-              exact Sym2.eq_iff.mp hout
-            have htail : ReachOpen (hexagonalBoxEndU k) (hexagonalBoxEndV k)
-                (restrictConfig iota omega) yi w := by
-              simpa [yi] using hwy
-            refine ⟨w, hw, ?_⟩
-            simpa [ai] using ReachOpen.step ei heiOpen heEnds htail
-          · have hyk : y.1.1 ∈ box 2 k :=
-              hexagonal_adj_mem_box_of_mem_pred hk ha hay
-            let ai : HexagonalBoxVertex k :=
-              ⟨a.1, ⟨hak, Set.mem_univ _⟩⟩
-            let yi : HexagonalBoxVertex k :=
-              ⟨y.1, ⟨hyk, Set.mem_univ _⟩⟩
-            let ei : (hexagonalBoxGraph k).edgeSet :=
-              ⟨s(ai, yi), by rw [SimpleGraph.mem_edgeSet]; exact hay⟩
-            have hei : iota ei = e := by
-              apply Subtype.ext
-              have hedgeEq : e.1 = s(a, y) := by
-                have hout : s(hexagonalBoxEndU (2 * k) e,
-                    hexagonalBoxEndV (2 * k) e) = e.1 := e.1.out_eq
-                rcases hpair with hp | hp
-                · simp [hp.1, hp.2]
-                · simp [hp.1, hp.2, Sym2.eq_swap]
-              change Sym2.map (hexagonalBoxVertInclLE (by omega : k ≤ 2 * k))
-                ei.1 = e.1
-              have hia : hexagonalBoxVertInclLE (by omega : k ≤ 2 * k) ai = a :=
-                Subtype.ext (by rfl)
-              have hiy : hexagonalBoxVertInclLE (by omega : k ≤ 2 * k) yi = y :=
-                Subtype.ext (by rfl)
-              rw [show ei.1 = s(ai, yi) from rfl, Sym2.map_mk,
-                hia, hiy, ← hedgeEq]
-            have heiOpen : restrictConfig iota omega ei = true := by
-              change omega (iota ei) = true
-              rw [hei]
-              exact hopen
-            have heEnds :
-                ((hexagonalBoxEndU k ei = ai ∧ hexagonalBoxEndV k ei = yi) ∨
-                 (hexagonalBoxEndU k ei = yi ∧ hexagonalBoxEndV k ei = ai)) := by
-              have hout := ei.1.out_eq
-              change s(hexagonalBoxEndU k ei, hexagonalBoxEndV k ei) =
-                s(ai, yi) at hout
-              exact Sym2.eq_iff.mp hout
-            refine ⟨yi, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hyk, hy⟩, ?_⟩
-            simpa [ai] using ReachOpen.step ei heiOpen heEnds (ReachOpen.refl yi)
+          have hyk : y.1.1 ∈ box 2 k := hexagonal_adj_mem_box_of_mem_pred hk ha hay
+          let ai : HexagonalBoxVertex k := ⟨a.1, ⟨hak, Set.mem_univ _⟩⟩
+          let yi : HexagonalBoxVertex k := ⟨y.1, ⟨hyk, Set.mem_univ _⟩⟩
+          let ei : (hexagonalBoxGraph k).edgeSet :=
+            ⟨s(ai, yi), hay⟩
+          have hei : iota ei = e := Subtype.ext hedge.symm
+          have heiOpen : restrictConfig iota omega ei = true := (congrArg omega hei).trans hopen
+          have htail : ConnOpenSet (hexagonalBoxEndU k) (hexagonalBoxEndV k)
+              (restrictConfig iota omega) yi (hexagonalBoxShell k k) := by
+            by_cases hy : y.1.1 ∈ box 2 (k - 1)
+            · exact ih hy hz
+            · exact connOpenSet_of_mem (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hyk, hy⟩)
+          obtain ⟨w, hw, hwy⟩ := htail
+          exact ⟨w, hw, ReachOpen.step ei heiOpen (Sym2.eq_iff.mp ei.1.out_eq) hwy⟩
     simpa [incl, iota, hexagonalBoxRoot, openCrossEvent] using hfirst hreach hroot hbOuter
   · rintro ⟨b, hb, hreach⟩
     have hlift : ∀ {a b : HexagonalBoxVertex k},
@@ -639,120 +572,39 @@ lemma hexagonal_centeredConn_imp_transShell
     | refl a => intro ha hnot; exact (hnot ha).elim
     | @step a y z e hopen hpair hrest ih =>
         intro ha hz
+        have hedge : e.1 = s(a, y) :=
+          (hexagonalBox_end_coherent _ e).trans (Sym2.eq_iff.mpr hpair)
         have hay : (hexagonalBoxGraph n).Adj a y := by
-          rcases hpair with hp | hp
-          · rw [← hp.1, ← hp.2]
-            exact hexagonalBox_end_adj n e
-          · rw [← hp.1, ← hp.2]
-            exact (hexagonalBox_end_adj n e).symm
+          rw [← SimpleGraph.mem_edgeSet, ← hedge]
+          exact e.2
         have hadjSub : hexagonalGraph.Adj
             (a.1.1 - x.1.1, a.1.2) (y.1.1 - x.1.1, y.1.2) :=
           hexagonal_adj_sub_right x.1.1 hay
         have hak : a.1.1 - x.1.1 ∈ box 2 k := box_mono 2 (by omega) ha
-        by_cases hy : y.1.1 - x.1.1 ∈ box 2 (k - 1)
-        · obtain ⟨w, hw, hwy⟩ := ih hy hz
-          let av : HexagonalTransBoxVertex (2 * k) x.1.1 :=
-            ⟨a.1, ⟨box_mono 2 (by omega : k ≤ 2 * k) hak,
-              Set.mem_univ _⟩⟩
-          have hyk : y.1.1 - x.1.1 ∈ box 2 k := box_mono 2 (by omega) hy
-          let yt : HexagonalTransBoxVertex (2 * k) x.1.1 :=
-            ⟨y.1, ⟨box_mono 2 (by omega : k ≤ 2 * k) hyk,
-              Set.mem_univ _⟩⟩
-          let et : (hexagonalTransBoxGraph (2 * k) x.1.1).edgeSet :=
-            ⟨s(av, yt), by rw [SimpleGraph.mem_edgeSet]; exact hay⟩
-          let etOut : (hexagonalBoxGraph (2 * n)).edgeSet :=
-            ⟨ocd_innerEdge transIncl et.1, by
-              unfold ocd_innerEdge
-              rw [show et.1 = s(av, yt) from rfl, Sym2.map_mk,
-                SimpleGraph.mem_edgeSet]
-              change hexagonalGraph.Adj (transIncl av).1 (transIncl yt).1
-              exact hay⟩
-          have hedgeSource : e.1 = s(a, y) := by
-            have hout : s(hexagonalBoxEndU n e, hexagonalBoxEndV n e) = e.1 :=
-              e.1.out_eq
-            rcases hpair with hp | hp
-            · simp [hp.1, hp.2]
-            · simp [hp.1, hp.2, Sym2.eq_swap]
-          have houtEq : etOut = iotaN e := by
-            apply Subtype.ext
-            change Sym2.map transIncl et.1 =
-              Sym2.map (hexagonalBoxVertInclLE (by omega)) e.1
-            have hta : transIncl av = hexagonalBoxVertInclLE
-                (by omega : n ≤ 2 * n) a := Subtype.ext (by rfl)
-            have hty : transIncl yt = hexagonalBoxVertInclLE
-                (by omega : n ≤ 2 * n) y := Subtype.ext (by rfl)
-            rw [show et.1 = s(av, yt) from rfl,
-              Sym2.map_mk, hedgeSource, Sym2.map_mk, hta, hty]
-          have etOpen : transCfg et = true := by
-            change rho etOut = true
-            rw [houtEq]
-            exact hopen
-          have etEnds :
-              ((hexagonalTransBoxEndU (2 * k) x.1.1 et = av ∧
-                hexagonalTransBoxEndV (2 * k) x.1.1 et = yt) ∨
-               (hexagonalTransBoxEndU (2 * k) x.1.1 et = yt ∧
-                hexagonalTransBoxEndV (2 * k) x.1.1 et = av)) := by
-            have hout := et.1.out_eq
-            change s(hexagonalTransBoxEndU (2 * k) x.1.1 et,
-              hexagonalTransBoxEndV (2 * k) x.1.1 et) = s(av, yt) at hout
-            exact Sym2.eq_iff.mp hout
-          have htail : ReachOpen (hexagonalTransBoxEndU (2 * k) x.1.1)
-              (hexagonalTransBoxEndV (2 * k) x.1.1) transCfg yt w := by
-            simpa [yt] using hwy
-          refine ⟨w, hw, ?_⟩
-          simpa [av] using ReachOpen.step et etOpen etEnds htail
-        · have hyk : y.1.1 - x.1.1 ∈ box 2 k :=
-            hexagonal_adj_mem_box_of_mem_pred hk ha hadjSub
-          let av : HexagonalTransBoxVertex (2 * k) x.1.1 :=
-            ⟨a.1, ⟨box_mono 2 (by omega : k ≤ 2 * k) hak,
-              Set.mem_univ _⟩⟩
-          let yt : HexagonalTransBoxVertex (2 * k) x.1.1 :=
-            ⟨y.1, ⟨box_mono 2 (by omega : k ≤ 2 * k) hyk,
-              Set.mem_univ _⟩⟩
-          let et : (hexagonalTransBoxGraph (2 * k) x.1.1).edgeSet :=
-            ⟨s(av, yt), by rw [SimpleGraph.mem_edgeSet]; exact hay⟩
-          let etOut : (hexagonalBoxGraph (2 * n)).edgeSet :=
-            ⟨ocd_innerEdge transIncl et.1, by
-              unfold ocd_innerEdge
-              rw [show et.1 = s(av, yt) from rfl, Sym2.map_mk,
-                SimpleGraph.mem_edgeSet]
-              change hexagonalGraph.Adj (transIncl av).1 (transIncl yt).1
-              exact hay⟩
-          have hedgeSource : e.1 = s(a, y) := by
-            have hout : s(hexagonalBoxEndU n e, hexagonalBoxEndV n e) = e.1 :=
-              e.1.out_eq
-            rcases hpair with hp | hp
-            · simp [hp.1, hp.2]
-            · simp [hp.1, hp.2, Sym2.eq_swap]
-          have houtEq : etOut = iotaN e := by
-            apply Subtype.ext
-            change Sym2.map transIncl et.1 =
-              Sym2.map (hexagonalBoxVertInclLE (by omega)) e.1
-            have hta : transIncl av = hexagonalBoxVertInclLE
-                (by omega : n ≤ 2 * n) a := Subtype.ext (by rfl)
-            have hty : transIncl yt = hexagonalBoxVertInclLE
-                (by omega : n ≤ 2 * n) y := Subtype.ext (by rfl)
-            rw [show et.1 = s(av, yt) from rfl,
-              Sym2.map_mk, hedgeSource, Sym2.map_mk, hta, hty]
-          have etOpen : transCfg et = true := by
-            change rho etOut = true
-            rw [houtEq]
-            exact hopen
-          have etEnds :
-              ((hexagonalTransBoxEndU (2 * k) x.1.1 et = av ∧
-                hexagonalTransBoxEndV (2 * k) x.1.1 et = yt) ∨
-               (hexagonalTransBoxEndU (2 * k) x.1.1 et = yt ∧
-                hexagonalTransBoxEndV (2 * k) x.1.1 et = av)) := by
-            have hout := et.1.out_eq
-            change s(hexagonalTransBoxEndU (2 * k) x.1.1 et,
-              hexagonalTransBoxEndV (2 * k) x.1.1 et) = s(av, yt) at hout
-            exact Sym2.eq_iff.mp hout
-          have etMem : yt ∈ hexagonalTransBoxShell (2 * k) k x.1.1 := by
-            refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, hyk, ?_⟩
-            intro hsmall
-            exact hy hsmall
-          refine ⟨yt, etMem, ?_⟩
-          simpa [av] using ReachOpen.step et etOpen etEnds (ReachOpen.refl yt)
+        have hyk : y.1.1 - x.1.1 ∈ box 2 k :=
+          hexagonal_adj_mem_box_of_mem_pred hk ha hadjSub
+        let av : HexagonalTransBoxVertex (2 * k) x.1.1 :=
+          ⟨a.1, ⟨box_mono 2 (by omega : k ≤ 2 * k) hak, Set.mem_univ _⟩⟩
+        let yt : HexagonalTransBoxVertex (2 * k) x.1.1 :=
+          ⟨y.1, ⟨box_mono 2 (by omega : k ≤ 2 * k) hyk, Set.mem_univ _⟩⟩
+        let et : (hexagonalTransBoxGraph (2 * k) x.1.1).edgeSet :=
+          ⟨s(av, yt), hay⟩
+        let etOut : (hexagonalBoxGraph (2 * n)).edgeSet :=
+          ⟨s(transIncl av, transIncl yt), hay⟩
+        have houtEq : etOut = iotaN e := by
+          apply Subtype.ext
+          change s(transIncl av, transIncl yt) = Sym2.map (hexagonalBoxVertInclLE (by omega)) e.1
+          rw [hedge, Sym2.map_mk]
+          rfl
+        have etOpen : transCfg et = true := (congrArg rho houtEq).trans hopen
+        have htail : ConnOpenSet (hexagonalTransBoxEndU (2 * k) x.1.1)
+            (hexagonalTransBoxEndV (2 * k) x.1.1) transCfg yt
+            (hexagonalTransBoxShell (2 * k) k x.1.1) := by
+          by_cases hy : y.1.1 - x.1.1 ∈ box 2 (k - 1)
+          · exact ih hy hz
+          · exact connOpenSet_of_mem (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hyk, hy⟩)
+        obtain ⟨w, hw, hwy⟩ := htail
+        exact ⟨w, hw, ReachOpen.step et etOpen (Sym2.eq_iff.mp et.1.out_eq) hwy⟩
   have hresult := hfirst hreach hxInner hbOuter
   simpa [transCfg, transIncl, hsub, hadjm, iotaN,
     hexagonalTransShellEvent, hexagonalTransBoxCenter, openCrossEvent] using hresult

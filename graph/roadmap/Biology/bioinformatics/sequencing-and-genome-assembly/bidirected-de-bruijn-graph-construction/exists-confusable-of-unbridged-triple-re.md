@@ -3,7 +3,7 @@
 Let the
 sequence `s` carry a triple repeat `A` at the positions `t₁, t₂, t₃`, with `A` nonempty, the
 three copies pairwise disjoint and inside `s`, and the letters following the first two copies
-different; let the reads have length `L` with `2 ≤ L`, start at the positions listed in `T`, and
+different; let the reads have any natural length `L` (no `2 ≤ L` premise is needed), start at the positions listed in `T`, and
 each have its `L` letters inside `s`; and let none of the three copies be bridged by those
 reads. Then some sequence `s'` differs from `s`, has the same length, and carries the same
 reads: there are as many starting positions in `s'` as there are in `T`, each with its `L`

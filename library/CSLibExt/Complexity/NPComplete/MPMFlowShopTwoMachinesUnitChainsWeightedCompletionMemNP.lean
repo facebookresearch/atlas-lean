@@ -9,11 +9,11 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MPMFlowShopTwoMachinesUnitChainsWeightedCompletionDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.List.OfFn
@@ -32,7 +32,9 @@ namespace MetaMathlibExt.Complexity.NPComplete.MPMFlowShopTwoMachinesUnitChainsW
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyDecode polyEncode polyFromRaw)
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le size_le_self)
+open DecodedInputTests
+open Decoded.Reads (getD ltLen add le)
 open MultipurposeFlowShopPrecedenceMakespan (IsPrecedenceSchedule completionTime Prec)
 open MPMOpenShopTwoMachinesUnitChainsWeightedCompletion
   (MPMOpenShopTwoMachinesUnitChainsWeightedCompletionInstance WellFormed)
@@ -45,149 +47,6 @@ private abbrev Input := Shop × Ticket
 
 /-! ### Checking formulas on possibly noncanonical inputs -/
 
-section
-variable {A B D : Type} [BitstringEncoding A] [BitstringEncoding B] [BitstringEncoding D]
-
--- An output relation lets the same circuit describe either a payload or a truth value.
-private def Circuit {Y : Type} [BitstringEncoding Y] (spec : A → Y → Prop) : Prop :=
-  ∃ run : Word → Y, IsPolyTime run ∧ ∀ s a, bitDecode s = some a → spec a (run s)
-
-private abbrev Port (f : A → B) := Circuit fun a (w : Word) => bitDecode w = some (f a)
-private abbrev Test (p : A → Prop) := Circuit fun a (b : Bool) => (b = true ↔ p a)
-
-private theorem joinDecode {x y : Word} {a : A} {b : B} (h : bitDecode x = some a)
-    (k : bitDecode y = some b) : bitDecode (delimit x ++ y) = some (a, b) := by
-  change (match undelimit (delimit x ++ y) with
-    | none => none
-    | some (w, t) => match bitDecode (α := A) w, bitDecode (α := B) t with
-      | some i, some j => some (i, j)
-      | _, _ => none) = some (a, b)
-  simp [undelimit_delimit, h, k]
-
-private theorem raw : IsPolyTime (fun s : Word => s) := polyDecode polyEncode
-
-private theorem source : Port (id : A → A) := ⟨_, raw, fun _ _ e => e⟩
-
-private theorem lit (n : ℕ) : Port (fun _ : A => n) :=
-  ⟨_, polyConst (bitEncode n), fun _ _ _ => bitDecode_bitEncode n⟩
-
-private theorem splitPort {f : A → B × D} (h : Port f) :
-    Port (fun a => (f a).1) ∧ Port (fun a => (f a).2) := by
-  obtain ⟨_, ht, hs⟩ := h
-  exact ⟨⟨_, ht.comp polyFirstFrame, fun s a e => (decode_pair_fields (hs s a e)).1⟩,
-    ⟨_, ht.comp polyAfterFrame, fun s a e => (decode_pair_fields (hs s a e)).2⟩⟩
-
-private theorem Port.pre {f : A → B} (hf : Port f) {g : B → D} (hg : Port g) :
-    Port (fun a => g (f a)) := by
-  obtain ⟨_, p, hp⟩ := hf
-  obtain ⟨_, t, ht⟩ := hg
-  exact ⟨_, p.comp t, fun s a e => ht _ _ (hp s a e)⟩
-
-private theorem Port.up {f : A → B} (hf : Port f) (D : Type) [BitstringEncoding D] :
-    Port (fun a : A × D => f a.1) := (splitPort source).1.pre hf
-
-variable {u v : A → ℕ} {l : A → List B} {p q : A → Prop}
-
-private theorem Port.arith (op : ℕ → ℕ → ℕ)
-    (impl : ∀ {x y : Word → Word}, IsPolyTime x → IsPolyTime y →
-      IsPolyTime fun s => encodeNat (op (decodeNat (x s)) (decodeNat (y s))))
-    (a : Port u) (b : Port v) : Port (fun z => op (u z) (v z)) := by
-  obtain ⟨x, px, hx⟩ := a
-  obtain ⟨y, py, hy⟩ := b
-  refine ⟨_, impl px py, fun s z e => ?_⟩
-  dsimp only
-  have ex : decodeNat (x s) = u z := Option.some.inj (hx s z e)
-  have ey : decodeNat (y s) = v z := Option.some.inj (hy s z e)
-  rw [ex, ey]
-  exact bitDecode_bitEncode _
-
-private theorem Port.plus (a : Port u) (b : Port v) : Port fun z => u z + v z :=
-  Port.arith Nat.add polyEncodeAdd a b
-
-private theorem Port.times (a : Port u) (b : Port v) : Port fun z => u z * v z :=
-  Port.arith Nat.mul polyEncodeMul a b
-
-private theorem Port.less (a : Port u) (b : Port v) : Test fun z => u z < v z := by
-  obtain ⟨x, px, hx⟩ := a
-  obtain ⟨y, py, hy⟩ := b
-  refine ⟨_, polyNatLt px py, fun s z e => ?_⟩
-  dsimp only
-  have ex : decodeNat (x s) = u z := Option.some.inj (hx s z e)
-  have ey : decodeNat (y s) = v z := Option.some.inj (hy s z e)
-  rw [decide_eq_true_eq, ex, ey]
-
-private theorem Port.inRange (a : Port u) (b : Port l) : Test fun z => u z < (l z).length := by
-  obtain ⟨x, px, hx⟩ := a
-  obtain ⟨_, py, hy⟩ := b
-  refine ⟨_, polyFrameLt px py, fun s z e => ?_⟩
-  dsimp only
-  have ex : decodeNat (x s) = u z := Option.some.inj (hx s z e)
-  rw [frameLt_decode (hy s z e), decide_eq_true_eq, ex]
-
-private theorem Port.readAt (b : Port l) (a : Port u) (d : B) :
-    Port fun z => (l z).getD (u z) d := by
-  obtain ⟨x, px, hx⟩ := a
-  obtain ⟨_, py, hy⟩ := b
-  refine ⟨_, polyIte (polyFrameLt px py) (polyFrameAt px py) (polyConst (bitEncode d)), ?_⟩
-  intro s z e
-  dsimp only
-  have ex : decodeNat (x s) = u z := Option.some.inj (hx s z e)
-  simp only [← ex, frameLt_decode (hy s z e), decide_eq_true_eq]
-  split
-  next h => rw [List.getD_eq_getElem _ _ h]; exact frameAt_decode (hy s z e) h
-  next h => rw [List.getD_eq_default _ _ (not_lt.mp h), bitDecode_bitEncode]
-
-private theorem Test.via (a : Test p) (e : ∀ z, p z ↔ q z) : Test q := by
-  obtain ⟨_, t, h⟩ := a
-  exact ⟨_, t, fun s z hs => (h s z hs).trans (e z)⟩
-
-private theorem Test.both (a : Test p) (b : Test q) : Test fun z => p z ∧ q z := by
-  obtain ⟨_, t, h⟩ := a
-  obtain ⟨_, r, k⟩ := b
-  exact ⟨_, IsPolyTime.combine Bool.and t r, fun s z e =>
-    Bool.and_eq_true_iff.trans (and_congr (h s z e) (k s z e))⟩
-
-private theorem Test.neg (a : Test p) : Test fun z => ¬ p z := by
-  obtain ⟨_, t, h⟩ := a
-  exact ⟨_, polyNotB t, fun s z e => by simp [← h s z e]⟩
-
-private theorem Test.given (a : Test p) (b : Test q) : Test fun z => p z → q z :=
-  (a.both b.neg).neg.via fun _ => by tauto
-
-private theorem Port.le (a : Port u) (b : Port v) : Test fun z => u z ≤ v z :=
-  (b.less a).neg.via fun _ => not_lt
-
-private theorem Port.same (a : Port u) (b : Port v) : Test fun z => u z = v z :=
-  ((a.le b).both (b.le a)).via fun _ => le_antisymm_iff.symm
-
-private theorem Port.every (b : Port l) {r : A → B → Prop}
-    (body : Test fun z : A × B => r z.1 z.2) : Test fun z => ∀ i ∈ l z, r z i := by
-  classical
-  obtain ⟨_, pt, ht⟩ := b
-  obtain ⟨g, pg, hg⟩ := body
-  let f := fun s w => g (delimit s ++ w)
-  have pf : IsPolyTime fun s => f (firstFrame s) (afterFrame s) :=
-    (polyPack polyFirstFrame polyAfterFrame).comp pg
-  refine ⟨_, polyAllF (P := f) pf raw pt, fun s z hs => ?_⟩
-  rw [allF_decode (Q := fun i => decide (r z i)) (ht s z hs) ?_]
-  · simp
-  · intro w i hi
-    rw [Bool.eq_iff_iff, decide_eq_true_eq]
-    exact hg _ _ (joinDecode hs hi)
-
-private theorem Port.member {ns : A → List ℕ} (a : Port u) (b : Port ns) :
-    Test fun z => u z ∈ ns z := by
-  have h := b.every (r := fun z i => ¬ u z = i)
-    (((a.up ℕ).same (splitPort source).2).neg)
-  exact h.neg.via fun z => by simp
-
-private theorem Port.subset {xs ys : A → List ℕ} (x : Port xs) (y : Port ys) :
-    Test fun z => (xs z).toFinset ⊆ (ys z).toFinset := by
-  have h := x.every (r := fun z i => i ∈ ys z) ((splitPort source).2.member (y.up ℕ))
-  exact h.via fun _ => by simp [Finset.subset_iff]
-
-end
-
 private def Covers (q : List ℕ) (n : ℕ) := ∀ i, i < n → i ∈ q
 
 private def Loop {B : Type} (q : List ℕ) (l : List B) (r : ℕ → Prop) :=
@@ -197,16 +56,23 @@ section
 variable {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
   {qs : A → List ℕ} {ls : A → List B}
 
-private theorem Port.loop (q : Port qs) (l : Port ls) {r : A → ℕ → Prop}
-    (body : Test fun z : A × ℕ => r z.1 z.2) : Test fun z => Loop (qs z) (ls z) (r z) := by
-  have j : Port (Prod.snd : A × ℕ → ℕ) := (splitPort source).2
-  have k := j.plus (lit 1)
-  have h := (((lit 0).inRange l).given ((lit 0).member q)).both
-    (q.every (r := fun z i => (i + 1 < (ls z).length → i + 1 ∈ qs z) ∧
-      (i < (ls z).length → r z i)) (((k.inRange (l.up ℕ)).given (k.member (q.up ℕ))).both
-        ((j.inRange (l.up ℕ)).given body)))
-  apply h.via
-  intro z
+private theorem testSubset {xs ys : A → List ℕ} (x : Reads xs) (y : Reads ys) :
+    Checks fun z => (xs z).toFinset ⊆ (ys z).toFinset := by
+  simpa [Finset.subset_iff] using
+    Checks.all x (p := fun z i => i ∈ ys z) (Checks.mem Reads.self.snd y.lift)
+
+private theorem testLoop (q : Reads qs) (l : Reads ls) {r : A → ℕ → Prop}
+    (body : Checks fun z : A × ℕ => r z.1 z.2) : Checks fun z => Loop (qs z) (ls z) (r z) := by
+  have j : Reads (Prod.snd : A × ℕ → ℕ) := Reads.self.snd
+  have k := add j (Reads.const 1)
+  have h := (Checks.imp (ltLen (Reads.const 0) l) (Checks.mem (Reads.const 0) q)).and
+    (Checks.all q (p := fun z i => (i + 1 < (ls z).length → i + 1 ∈ qs z) ∧
+      (i < (ls z).length → r z i)) ((Checks.imp (ltLen k l.lift) (Checks.mem k q.lift)).and
+        (Checks.imp (ltLen j l.lift) body)))
+  convert h using 1
+  funext z
+  apply propext
+  symm
   constructor
   · rintro ⟨base, step⟩
     have cov : Covers (qs z) (ls z).length := by
@@ -221,20 +87,22 @@ private theorem Port.loop (q : Port qs) (l : Port ls) {r : A → ℕ → Prop}
 private def Unique {D : Type} (q : List ℕ) (l : List B) (key : B → D) :=
   Covers q l.length ∧ (l.map key).Nodup
 
-private theorem Port.unique {D : Type} (q : Port qs) (l : Port ls) (d : B) (key : B → D)
-    (eq : ∀ {X : Type} [BitstringEncoding X] {f g : X → B}, Port f → Port g →
-      Test fun x => key (f x) = key (g x)) : Test fun z => Unique (qs z) (ls z) key := by
-  have i : Port (Prod.snd : A × ℕ → ℕ) := (splitPort source).2
-  have j : Port (Prod.snd : (A × ℕ) × ℕ → ℕ) := (splitPort source).2
-  have r := (l.up ℕ).readAt i d
-  have s := ((l.up ℕ).up ℕ).readAt j d
-  have h := q.loop l (r := fun z a => Loop (qs z) (ls z) fun b =>
+private theorem testUnique {D : Type} (q : Reads qs) (l : Reads ls) (d : B) (key : B → D)
+    (eq : ∀ {X : Type} [BitstringEncoding X] {f g : X → B}, Reads f → Reads g →
+      Checks fun x => key (f x) = key (g x)) : Checks fun z => Unique (qs z) (ls z) key := by
+  have i : Reads (Prod.snd : A × ℕ → ℕ) := Reads.self.snd
+  have j : Reads (Prod.snd : (A × ℕ) × ℕ → ℕ) := Reads.self.snd
+  have r := getD l.lift i d
+  have s := getD l.lift.lift j d
+  have h := testLoop q l (r := fun z a => Loop (qs z) (ls z) fun b =>
     key ((ls z).getD a d) = key ((ls z).getD b d) → a = b)
-    ((q.up ℕ).loop (l.up ℕ) (r := fun z b =>
+    (testLoop q.lift l.lift (r := fun z b =>
       key ((ls z.1).getD z.2 d) = key ((ls z.1).getD b d) → z.2 = b)
-      ((eq (r.up ℕ) s).given ((i.up ℕ).same j)))
-  apply h.via
-  intro z
+      ((eq (Reads.lift r) s).imp (Checks.eq i.lift j)))
+  convert h using 1
+  funext z
+  apply propext
+  symm
   generalize ls z = t
   have e : (t.map key).Nodup ↔ ∀ i j : Fin t.length,
       key (t.getD i.val d) = key (t.getD j.val d) → i.val = j.val := by
@@ -284,67 +152,76 @@ private def Slots (i : Shop) (c : Ticket) :=
 private def Pass (z : Input) :=
   Shape z.1 z.2 ∧ Arcs z.1 z.2 ∧ Budget z.1 z.2 ∧ Slots z.1 z.2
 
-private theorem Port.cellAt {A : Type} [BitstringEncoding A] {g : A → Grid} {j s : A → ℕ}
-    (m : Port g) (a : Port j) (b : Port s) : Port (fun z => cell (g z) (j z) (s z)) :=
-  (m.readAt a []).readAt b 0
+private theorem readCell {A : Type} [BitstringEncoding A] {g : A → Grid} {j s : A → ℕ}
+    (m : Reads g) (a : Reads j) (b : Reads s) : Reads (fun z => cell (g z) (j z) (s z)) :=
+  getD (getD m a []) b 0
 
-private theorem lastVar {A B : Type} [BitstringEncoding A] [BitstringEncoding B] :
-    Port (Prod.snd : A × B → B) := (splitPort source).2
-
-private theorem testPass : Test Pass := by
-  obtain ⟨i, c⟩ := splitPort (source (A := Input))
-  obtain ⟨st, rest⟩ := splitPort i
-  obtain ⟨w, tail⟩ := splitPort rest
-  obtain ⟨ar, cap⟩ := splitPort tail
-  obtain ⟨q, data⟩ := splitPort c
-  obtain ⟨time, more⟩ := splitPort data
-  obtain ⟨mach, vals⟩ := splitPort more
-  obtain ⟨fin, cost⟩ := splitPort vals
-  have j : Port (Prod.snd : Input × ℕ → ℕ) := lastVar
-  have s : Port (Prod.snd : (Input × ℕ) × ℕ → ℕ) := lastVar
+private theorem testPass : Checks Pass := by
+  have i := (Reads.self (α := Input)).fst
+  have c := (Reads.self (α := Input)).snd
+  have st := i.fst
+  have w := i.snd.fst
+  have ar := i.snd.snd.fst
+  have cap := i.snd.snd.snd
+  have q := c.fst
+  have time := c.snd.fst
+  have mach := c.snd.snd.fst
+  have fin := c.snd.snd.snd.fst
+  have cost := c.snd.snd.snd.snd
+  have j : Reads (Prod.snd : Input × ℕ → ℕ) := Reads.self.snd
+  have s : Reads (Prod.snd : (Input × ℕ) × ℕ → ℕ) := Reads.self.snd
   unfold Pass Shape Arcs Budget Slots
-  refine Test.both ?_ (Test.both ?_ (Test.both ?_ ?_))
-  · refine ((lit 0).inRange st).both (Test.both ?_ (Test.both ?_ (Test.both ?_ ?_)))
-    · apply st.every
-      exact ((lit 0).inRange lastVar).both (lastVar.every (r := fun _ k => k < 2)
-        (lastVar.less (lit 2)))
-    · apply q.unique st []
+  refine Checks.and ?_ (Checks.and ?_ (Checks.and ?_ ?_))
+  · refine Checks.and (ltLen (Reads.const 0) st) (Checks.and ?_ (Checks.and ?_ (Checks.and ?_ ?_)))
+    · apply Checks.all st
+      exact Checks.and (ltLen (Reads.const 0) Reads.self.snd)
+        (Checks.all Reads.self.snd (p := fun _ k => k < 2)
+          (Checks.lt Reads.self.snd (Reads.const 2)))
+    · apply testUnique q st []
       intro X _ f g x y
-      exact ((x.subset y).both (y.subset x)).via fun _ => le_antisymm_iff.symm
-    · apply q.unique ar (0, 0)
+      simpa only [le_antisymm_iff] using (testSubset x y).and (testSubset y x)
+    · apply testUnique q ar (0, 0)
       intro X _ f g x y
-      exact (splitPort x).1.same (splitPort y).1
-    · apply q.unique ar (0, 0)
+      exact Checks.eq x.fst y.fst
+    · apply testUnique q ar (0, 0)
       intro X _ f g x y
-      exact (splitPort x).2.same (splitPort y).2
-  · apply ar.every
-    obtain ⟨a, b⟩ := splitPort (lastVar (A := Input) (B := ℕ × ℕ))
-    have u := (fin.up (ℕ × ℕ)).readAt a 0
-    have v := (fin.up (ℕ × ℕ)).readAt b 0
-    refine (a.inRange (w.up _)).both ((b.inRange (w.up _)).both ((u.less v).both ?_))
-    apply (q.up (ℕ × ℕ)).loop (st.up _)
-    exact (u.up ℕ).le (((time.up (ℕ × ℕ)).up ℕ).cellAt (b.up ℕ) lastVar)
-  · apply q.loop w
-    have next := (cost.up ℕ).readAt (j.plus (lit 1)) 0
-    have charge := ((w.up ℕ).readAt j 0).times ((fin.up ℕ).readAt j 0)
-    exact ((((cost.up ℕ).readAt j 0).plus charge).le next).both (next.le (cap.up ℕ))
-  · apply q.loop w
-    apply (q.up ℕ).loop (st.up ℕ)
-    have g := (time.up ℕ).up ℕ
-    have m := (mach.up ℕ).up ℕ
-    have t₁ := g.cellAt (j.up ℕ) s
-    have m₁ := m.cellAt (j.up ℕ) s
-    have succ := s.plus (lit 1)
-    have μ := (st.up ℕ).up ℕ
-    refine (m₁.member (μ.readAt s [])).both ((t₁.less (((fin.up ℕ).up ℕ).readAt (j.up ℕ) 0)).both
-      (((succ.inRange μ).given (t₁.less (g.cellAt (j.up ℕ) succ))).both ?_))
-    apply ((q.up ℕ).up ℕ).loop ((w.up ℕ).up ℕ)
-    apply (((q.up ℕ).up ℕ).up ℕ).loop (μ.up ℕ)
-    have k := lastVar (A := (Input × ℕ) × ℕ) (B := ℕ)
-    have t₂ := ((g.up ℕ).up ℕ).cellAt (k.up ℕ) lastVar
-    have m₂ := ((m.up ℕ).up ℕ).cellAt (k.up ℕ) lastVar
-    exact (((m₁.up ℕ).up ℕ).same m₂).given ((((t₁.up ℕ).up ℕ).same t₂).given
-      (((((j.up ℕ).up ℕ).up ℕ).same (k.up ℕ)).both (((s.up ℕ).up ℕ).same lastVar)))
+      exact Checks.eq x.snd y.snd
+  · apply Checks.all ar
+    have e := (Reads.self (α := Input × ℕ × ℕ)).snd
+    have u := getD fin.lift e.fst 0
+    have v := getD fin.lift e.snd 0
+    refine Checks.and (ltLen e.fst w.lift)
+      (Checks.and (ltLen e.snd w.lift) ((Checks.lt u v).and ?_))
+    apply testLoop q.lift st.lift
+    exact le (Reads.lift u) (readCell time.lift.lift e.snd.lift Reads.self.snd)
+  · apply testLoop q w
+    have next := getD cost.lift (add j (Reads.const 1)) 0
+    have charge : Reads (fun z : Input × ℕ =>
+        z.1.1.2.1.getD z.2 0 * z.1.2.2.2.2.1.getD z.2 0) := by
+      obtain ⟨_, px, hx⟩ := getD w.lift j 0
+      obtain ⟨_, py, hy⟩ := getD fin.lift j 0
+      refine ⟨_, polyEncodeMul px py, fun h => ?_⟩
+      rw [Option.some.inj (hx _ _ h), Option.some.inj (hy _ _ h)]
+      exact bitDecode_bitEncode _
+    exact Checks.and (le (add (getD cost.lift j 0) charge) next) (le next cap.lift)
+  · apply testLoop q w
+    apply testLoop q.lift st.lift
+    have g := (time.lift (γ := ℕ)).lift (γ := ℕ)
+    have m := (mach.lift (γ := ℕ)).lift (γ := ℕ)
+    have t₁ := readCell g j.lift s
+    have m₁ := readCell m j.lift s
+    have succ := add s (Reads.const 1)
+    have μ := (st.lift (γ := ℕ)).lift (γ := ℕ)
+    refine (Checks.mem m₁ (getD μ s [])).and
+      ((Checks.lt t₁ (getD fin.lift.lift j.lift 0)).and
+        ((Checks.imp (ltLen succ μ) (Checks.lt t₁ (readCell g j.lift succ))).and ?_))
+    apply testLoop q.lift.lift w.lift.lift
+    apply testLoop q.lift.lift.lift μ.lift
+    have k : Reads (Prod.snd : ((Input × ℕ) × ℕ) × ℕ → ℕ) := Reads.self.snd
+    have t₂ := readCell g.lift.lift k.lift Reads.self.snd
+    have m₂ := readCell m.lift.lift k.lift Reads.self.snd
+    exact (Checks.eq m₁.lift.lift m₂).imp ((Checks.eq t₁.lift.lift t₂).imp
+      ((Checks.eq j.lift.lift.lift k.lift).and (Checks.eq s.lift.lift Reads.self.snd)))
 
 /-! ### Soundness -/
 
@@ -541,20 +418,8 @@ private theorem rowLength {n y b : ℕ} (v : Fin n → ℕ) (hn : n ≤ y)
 private theorem gridLength {n r y b : ℕ} (g : Fin n → Fin r → ℕ) (hn : n ≤ y) (hr : r ≤ y)
     (h : ∀ j s, (g j s).size ≤ b) :
     (bitEncode (matrix g)).length ≤ y * (2 * (y * (2 * b + 1)) + 1) := by
-  let width := 2 * (y * (2 * b + 1)) + 1
-  have bound (rows : Grid) (ok : ∀ v ∈ rows, (bitEncode v).length ≤ y * (2 * b + 1)) :
-      (bitEncode rows).length ≤ rows.length * width := by
-    induction rows with
-    | nil => simp; rfl
-    | cons v vs ih =>
-      have a := ok v (by simp)
-      have t := ih fun w hw => ok w (by simp [hw])
-      change (delimit (bitEncode v) ++ bitEncode vs).length ≤ _
-      rw [List.length_append, length_delimit, List.length_cons, Nat.add_mul vs.length 1 width,
-        one_mul]
-      unfold width at *
-      omega
-  refine (bound _ ?_).trans (Nat.mul_le_mul_right _ (by simpa [matrix] using hn))
+  refine (length_bitEncode_list_le (m := y * (2 * b + 1)) ?_).trans
+    (Nat.mul_le_mul_right _ (by simpa [matrix] using hn))
   intro row hrow
   obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hrow
   exact rowLength _ hr (h j)
@@ -583,19 +448,18 @@ private theorem ticketLength {i : Shop} {x : Word} (e : bitDecode x = some i)
   let y := x.length + 1
   have hn : i.2.1.length ≤ y := nw.trans (Nat.le_succ _)
   have hr : i.1.length ≤ y := nr.trans (Nat.le_succ _)
-  have size (z : ℕ) : z.size ≤ z := Nat.size_le.mpr Nat.lt_two_pow_self
   have small : y ≤ y ^ 2 := by unfold y; nlinarith
   have limit : i.2.1.length * i.1.length + 1 ≤ y ^ 2 := by
     unfold y
     nlinarith [Nat.mul_le_mul nw nr]
   have idx := (list_nat_encode_length_le (List.range x.length) (y ^ 2) fun k hk =>
-    (size k).trans (le_trans (List.mem_range.mp hk).le ((Nat.le_succ _).trans small))).trans
+    (size_le_self k).trans (le_trans (List.mem_range.mp hk).le ((Nat.le_succ _).trans small))).trans
       (Nat.mul_le_mul_right _ (show (List.range x.length).length ≤ y by simp [y]))
   have t := gridLength σ hn hr (b := y ^ 2) fun j s =>
-    (size _).trans ((ht j s).trans (by omega))
+    (size_le_self _).trans ((ht j s).trans (by omega))
   have m := gridLength (fun j s => (a j s).val) hn hr (b := y ^ 2) fun j s =>
-    (size _).trans (by have := (a j s).isLt; omega)
-  have f := rowLength (finish σ) hn (b := y ^ 2) fun j => (size _).trans
+    (size_le_self _).trans (by have := (a j s).isLt; omega)
+  have f := rowLength (finish σ) hn (b := y ^ 2) fun j => (size_le_self _).trans
     (Finset.sup_le fun s _ => (Nat.add_le_add_right (ht j s) 1).trans limit)
   have p := rowLength (fun k : Fin (i.2.1.length + 1) => subtotal i σ k) (Nat.succ_le_succ nw)
     fun k => (Nat.size_le_size (subtotal_le hc (Nat.le_of_lt_succ k.isLt))).trans (cap.trans small)
@@ -612,60 +476,28 @@ private theorem ticketLength {i : Shop} {x : Word} (e : bitDecode x = some i)
   change _ ≤ y * (2 * y ^ 2 + 1) at p
   omega
 
-/-! ### Decoding and verification -/
-
-private theorem verifier : ∃ V : Word × Word → Bool, IsPolyTime V ∧
-    ∀ x w, V (x, w) = true ↔ ∃ i c, bitDecode x = some i ∧ bitDecode w = some c ∧ Pass (i, c) := by
-  obtain ⟨g, hg, spec⟩ := testPass
-  have n := polyDecodable_nat
-  have l := polyDecodable_list n
-  have grid := polyDecodable_list l
-  have arcs := polyDecodable_list (polyDecodable_prod n n)
-  have dec : PolyDecodable Input := polyDecodable_prod
-    (polyDecodable_prod grid (polyDecodable_prod l (polyDecodable_prod arcs n)))
-    (polyDecodable_prod l (polyDecodable_prod grid (polyDecodable_prod grid
-      (polyDecodable_prod l l))))
-  let run := fun s => (bitDecode (α := Input) s).isSome && g s
-  have pr : IsPolyTime run := IsPolyTime.combine Bool.and (dec _ raw) hg
-  refine ⟨fun z => run (delimit z.1 ++ z.2), ?_, fun x w => ?_⟩
-  · have un : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-    apply polyFromRaw ((polyPack (polyFirstFrame.comp un) (polyAfterFrame.comp un)).comp pr)
-    rintro ⟨x, w⟩
-    change run (delimit (StreamScan.unframeBits (firstFrame
-      (delimit (bitEncode x) ++ bitEncode w))) ++ StreamScan.unframeBits
-        (afterFrame (delimit (bitEncode x) ++ bitEncode w))) = _
-    simp [StreamScan.unframeBits_encode]
-  · simp only [run, Bool.and_eq_true, Option.isSome_iff_exists]
-    constructor
-    · rintro ⟨⟨⟨i, c⟩, h⟩, ok⟩
-      have fields := decode_pair_fields h
-      rw [firstFrame_delimit, afterFrame_delimit] at fields
-      exact ⟨i, c, fields.1, fields.2, (spec _ _ h).mp ok⟩
-    · rintro ⟨i, c, hi, hc, good⟩
-      have h := joinDecode hi hc
-      exact ⟨⟨_, h⟩, (spec _ _ h).mpr good⟩
-
 /-- **MPM FLOW SHOP FMPM2|chains;p_ij=1|Σw_iC_i belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem mpmFlowShopTwoMachinesUnitChainsWeightedCompletion_mem_NP :
     mpmFlowShopTwoMachinesUnitChainsWeightedCompletionDec ∈ Cslib.Complexity.NP := by
   classical
-  obtain ⟨V, poly, spec⟩ := verifier
-  refine ⟨Polynomial.C 50 * (Polynomial.X + 1) ^ 4, V, poly, fun x => ?_⟩
-  constructor
-  · intro yes
-    cases h : bitDecode (α := Shop) x with
-    | none => simp [mpmFlowShopTwoMachinesUnitChainsWeightedCompletionDec, h] at yes
-    | some i =>
-      simp only [mpmFlowShopTwoMachinesUnitChainsWeightedCompletionDec, h, decide_eq_true_eq] at yes
-      obtain ⟨σ, a, hs, hc, ht⟩ := compact yes.2
-      obtain ⟨nw, nr, ne, -⟩ := inputBounds h
-      refine ⟨bitEncode (ticket i x.length σ a), ?_, (spec _ _).mpr
-        ⟨_, _, h, bitDecode_bitEncode _, complete yes.1 hs hc nw nr ne⟩⟩
-      simpa using ticketLength h a hc ht
-  · rintro ⟨w, -, accept⟩
-    obtain ⟨i, c, h, -, pass⟩ := (spec _ _).mp accept
-    simpa only [mpmFlowShopTwoMachinesUnitChainsWeightedCompletionDec, h, decide_eq_true_eq]
-      using sound pass
+  have n := polyDecodable_nat
+  have l := polyDecodable_list n
+  have grid := polyDecodable_list l
+  have arcs := polyDecodable_list (polyDecodable_prod n n)
+  have shop : PolyDecodable Shop :=
+    polyDecodable_prod grid (polyDecodable_prod l (polyDecodable_prod arcs n))
+  have cert : PolyDecodable Ticket := polyDecodable_prod l
+    (polyDecodable_prod grid (polyDecodable_prod grid (polyDecodable_prod l l)))
+  refine mem_NP_of_checks (check := fun i c => Pass (i, c)) (good := fun i => WellFormed i ∧
+      MPMFlowShopTwoMachinesUnitChainsWeightedCompletionFeasible i)
+    shop cert (Polynomial.C 50 * (Polynomial.X + 1) ^ 4) (fun x => ?_)
+    testPass (fun _ _ h => sound h) (fun x i hx h => ?_)
+  · cases hx : bitDecode (α := Shop) x <;>
+      simp [mpmFlowShopTwoMachinesUnitChainsWeightedCompletionDec, hx]
+  · obtain ⟨σ, a, hs, hc, ht⟩ := compact h.2
+    obtain ⟨nw, nr, ne, -⟩ := inputBounds hx
+    exact ⟨ticket i x.length σ a, complete h.1 hs hc nw nr ne,
+      by simpa using ticketLength hx a hc ht⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MPMFlowShopTwoMachinesUnitChainsWeightedCompletion

@@ -222,9 +222,6 @@ private def rank : (n : ℕ) → (d : Fin n → ℕ) → Step n d → ℕ
 
 /-! ### Properties of the Horner chain -/
 
-private theorem lift_inl {n : ℕ} {d : Fin (n + 1) → ℕ} (t : Fin (d 0 + 1)) (c : ℝ) :
-    lift t (Sum.inl c : ℝ ⊕ Step n (Fin.tail d)) = Sum.inl c := rfl
-
 private theorem lift_eq_inr {n : ℕ} {d : Fin (n + 1) → ℕ} {t : Fin (d 0 + 1)}
     {o : ℝ ⊕ Step n (Fin.tail d)} {u : Step (n + 1) d} (h : lift t o = Sum.inr u) :
     ∃ u', o = Sum.inr u' ∧

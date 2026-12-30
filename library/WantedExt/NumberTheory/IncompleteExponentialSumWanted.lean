@@ -21,6 +21,7 @@ public import MathlibExt.NumberTheory.WeightedSineSum
 public import MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteMonicCubicSumLt
 public import MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteQuadraticSumLt
 public import MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteCubicSumLe
+public import MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteQuadraticSumLtSqrtAddSqrt
 
 /-!
 # Explicit estimates for incomplete exponential sums (statements)
@@ -42,6 +43,8 @@ Lemmas 3.4 and 3.5 are proved in `MathlibExt.NumberTheory.WeightedSineSum`.
 `MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteMonicCubicSumLt`.
 `norm_incomplete_quadratic_sum_lt` is proved in
 `MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteQuadraticSumLt`.
+The uniform bound for `1 ≤ B ≤ p` is proved in
+`MathlibExt.NumberTheory.IncompleteExponentialSumNormIncompleteQuadraticSumLtSqrtAddSqrt`.
 -/
 
 namespace MetaMathlibExt
@@ -92,41 +95,6 @@ public theorem_wanted norm_incompleteSum_le_min_mul_sup (p : ℕ) (hp : p.Prime)
         (((range p).sup fun y : ℕ =>
           ‖∑ x ∈ Icc 1 p,
             exp (2 * Real.pi * I * ((f.eval (x : ℤ) + y * x : ℤ) : ℂ) / p)‖₊ : NNReal) : ℝ)
-
-/-- **Uniform bound for incomplete quadratic exponential sums.** Let $p$ be a prime, write
-$e_p(t) = e^{2\pi i t/p}$, let $a, b, c$ be integers with $p \nmid a$, and let $B$ be an integer
-with $1 \le B \le p$. Then $\left|\sum_{x=1}^{B} e_p(a x^2 + b x + c)\right| <
-\sqrt{p} + \sqrt{\frac{2}{\pi} p \log p + \frac{p}{2}}$.
-
-Source: Todd Cochrane, *Explicit Estimates for Incomplete Exponential Sums*, INTEGERS 25
-(2025), Article A48, Corollary 6.1 (`integers-2025-A48-cor-6-1`). -/
-public theorem_wanted norm_incomplete_quadratic_sum_lt_sqrt_add_sqrt (p : ℕ) (hp : p.Prime)
-    (a b c : ℤ) (ha : ¬ (p : ℤ) ∣ a) (B : ℕ) (hB₁ : 1 ≤ B) (hB₂ : B ≤ p) :
-    ‖∑ x ∈ Icc 1 B, exp (2 * Real.pi * I * ((a * x ^ 2 + b * x + c : ℤ) : ℂ) / p)‖ <
-      Real.sqrt p + Real.sqrt (2 / Real.pi * p * Real.log p + p / 2)
-
-/-- **Explicit asymptotic for the logarithmic mean of the divisor function.** Let $\tau(n)$ be
-the number of positive divisors of $n$ and let $\gamma$ be the Euler–Mascheroni constant. There
-is a real constant $C$ such that $\sum_{k=1}^{N} \frac{\log k}{k} - \frac{(\log N)^2}{2}$ tends
-to $\frac{\gamma^2 - C}{2}$ as $N \to \infty$ and such that for every real $x \ge 2$,
-$\left|\sum_{1 \le n \le x} \frac{\tau(n)}{n} -
-\left(\frac{(\log x)^2}{2} + 2\gamma \log x + C\right)\right| \le \frac{2.1 \log x}{x^{2/3}}$.
-
-The first condition says that $C = \gamma^2 - 2\gamma_1$, where
-$\gamma_1 = \lim_{N \to \infty} \left(\sum_{k=1}^{N} \frac{\log k}{k} - \frac{(\log N)^2}{2}\right)$
-is the first Stieltjes constant.
-
-Source: Todd Cochrane, *Explicit Estimates for Incomplete Exponential Sums*, INTEGERS 25
-(2025), Article A48, Lemma 7.1 (`integers-2025-A48-lem-7-1`). -/
-public theorem_wanted exists_sum_card_divisors_div_sub_le :
-    ∃ C : ℝ,
-      Filter.Tendsto
-          (fun N : ℕ => ∑ k ∈ Icc 1 N, Real.log k / k - Real.log N ^ 2 / 2)
-          Filter.atTop (nhds ((Real.eulerMascheroniConstant ^ 2 - C) / 2)) ∧
-        ∀ x : ℝ, 2 ≤ x →
-          |∑ n ∈ Icc 1 ⌊x⌋₊, (n.divisors.card : ℝ) / n -
-              (Real.log x ^ 2 / 2 + 2 * Real.eulerMascheroniConstant * Real.log x + C)| ≤
-            2.1 * Real.log x / x ^ ((2 : ℝ) / 3)
 
 end
 

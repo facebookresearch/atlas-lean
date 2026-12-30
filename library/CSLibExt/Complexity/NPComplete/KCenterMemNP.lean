@@ -11,13 +11,18 @@ module
 public import CSLibExt.Complexity.NPComplete.KCenterDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.EdgeMatchingPuzzle
+import CSLibExt.Complexity.NPComplete.ExactWeightCodewordMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
+import CSLibExt.Computability.Complexity.PolyTime.Arithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameRows
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 
 /-!
@@ -189,17 +194,7 @@ private def eqRaw (a f : List Bool) : Bool :=
 private def clientRaw (c r a : List Bool) : Bool :=
   anyF eqRaw a (firstFrame c) && !decide (decodeNat (afterFrame c) < decodeNat (frameAt a r))
 
--- The scan that sends a binary payload to the canonical code of its value: it copies the payload
--- and appends `true` when the payload ends with `false`. The state is the last bit read.
-private def natStep : Option Bool → Bool → Option Bool × List Bool
-  | _, b => (some b, [b])
-
-private def natFinish (l : Option Bool) : List Bool :=
-  if l = some false then [true] else []
-
--- The canonical codes of the entries of a raw list of binary naturals, one frame each.
-private def natCodes (xs : List Bool) : List Bool :=
-  FrameMap.frameMap natStep natFinish none xs
+open ExactWeightCodeword (natCodes)
 
 /-- The check on a raw instance `x = delimit D ++ delimit K ++ B` and a raw certificate
 `w = delimit F ++ A`. -/
@@ -218,18 +213,9 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
-private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
-    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
-  Option.some.inj h
-
--- A decoded list is the concatenation of the frames of raw payloads, one per element.
-private theorem list_parts {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α}
-    (h : bitDecode r = some as) :
-    ∃ ps : List (List Bool), r = (ps.map delimit).flatten ∧
-      List.Forall₂ (fun p a => bitDecode p = some a) ps as := by
-  change (undelimitBlocks r).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨ps, blocks_decode_sound hps, List.mapM_eq_some_iff_forall₂.mp hm⟩
+open EdgeMatchingPuzzle (list_parts)
+open MetaMathlibExt.ComplexityTheory.PolyTime (decodeNat_of_decode)
+open ExactWeightCodeword (natCodes_eq)
 
 -- The entry of a decoded row at a binary position, `0` past its end.
 private theorem decodeNat_frameAt {r : List Bool} {row : List ℕ} (h : bitDecode r = some row)
@@ -242,7 +228,7 @@ private theorem decodeNat_frameAt {r : List Bool} {row : List ℕ} (h : bitDecod
   | nil => simpa using (decodeNat_eq_zero_iff []).mpr rfl
   | cons hp _ ih =>
     cases k with
-    | zero => simpa using decodeNat_eq_of_decode hp
+    | zero => simpa using decodeNat_of_decode hp
     | succ k => simpa using ih k
 
 -- The first row of a decoded matrix, the empty row if there is none.
@@ -254,56 +240,6 @@ private theorem decode_frameAt_zero {Dp : List Bool} {D : List (List ℕ)}
   cases hf with
   | nil => rfl
   | cons hp _ => simpa using hp
-
--- The scan copies its input and appends `true` after a final `false`.
-private theorem scan_natStep (l : Option Bool) (p : List Bool) :
-    scan natStep natFinish l p = p ++ natFinish (p.getLast?.or l) := by
-  induction p generalizing l with
-  | nil => simp [scan]
-  | cons b p ih =>
-    simp only [scan, natStep, ih, List.cons_append, List.getLast?_cons]
-    cases p.getLast? <;> rfl
-
-private theorem natCodes_eq {Fp : List Bool} {F : List ℕ} (h : bitDecode Fp = some F) :
-    natCodes Fp = (F.map fun f => delimit (encodeNat f)).flatten := by
-  obtain ⟨ps, rfl, hf⟩ := list_parts h
-  rw [natCodes, FrameMap.frameMap_frames]
-  congr 1
-  clear h
-  induction hf with
-  | nil => rfl
-  | cons hp _ ih =>
-    simp only [List.map_cons, ih, List.cons.injEq, and_true]
-    rw [scan_natStep, ← decodeNat_eq_of_decode hp,
-      ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-    cases hl : List.getLast? _ with
-    | none => simp [natFinish, Cslib.Complexity.FramedCNF.normalizeNat, hl]
-    | some b => cases b <;> simp [natFinish, Cslib.Complexity.FramedCNF.normalizeNat, hl]
-
--- On the frames of the canonical codes of a list of naturals, the multiplicity check with bound
--- two says that the list has no repeated entry.
-private theorem countCheck_codes (vs : List ℕ) :
-    FrameCount.countCheck false (vs.map fun v => delimit (encodeNat v)).flatten [true, true] =
-      decide vs.Nodup := by
-  have hm : (vs.map fun v => delimit (encodeNat v)) = (vs.map encodeNat).map delimit := by
-    simp [List.map_map, Function.comp_def]
-  have hinj : Function.Injective encodeNat := Function.LeftInverse.injective decode_encodeNat
-  rw [hm, FrameCount.countCheck, undelimitBlocks_flatten_delimit]
-  simp only [List.all_map, Function.comp_def, List.count_map_of_injective _ _ hinj]
-  rw [Bool.eq_iff_iff, List.all_eq_true, decide_eq_true_iff, List.nodup_iff_count_le_one]
-  have hb (a : ℕ) : (decide ([true, true].length ≤ vs.count a) == false) = true ↔
-      vs.count a ≤ 1 := by
-    simp only [List.length_cons, List.length_nil, beq_false, Bool.not_eq_true',
-      decide_eq_false_iff_not, not_le]
-    omega
-  constructor
-  · intro h a
-    by_cases ha : a ∈ vs
-    · exact (hb a).mp (h a ha)
-    · rw [List.count_eq_zero_of_not_mem ha]
-      omega
-  · intro h a _
-    exact (hb a).mpr (h a)
 
 /-- On a decoded instance and certificate, the raw check is the check. -/
 private theorem checkRaw_eq {x w : List Bool} {i : KCenterInstance} {c : Certificate}
@@ -322,7 +258,7 @@ private theorem checkRaw_eq {x w : List Bool} {i : KCenterInstance} {c : Certifi
   have hlocs : allF locRaw (frameAt [] (firstFrame x)) (firstFrame w) =
       F.all fun f => decide (f < (D.getD 0 []).length) := by
     refine allF_decode hF fun p f hp => ?_
-    rw [locRaw, frameLt_decode h₀, decodeNat_eq_of_decode hp]
+    rw [locRaw, frameLt_decode h₀, decodeNat_of_decode hp]
   have hclients : all2 clientRaw (delimit (firstFrame w) ++ afterFrame (afterFrame x))
       (firstFrame x) (afterFrame w) = (decide (D.length = A.length) &&
         (D.zip A).all fun p => F.any (fun f => decide (f = p.2)) &&
@@ -331,12 +267,12 @@ private theorem checkRaw_eq {x w : List Bool} {i : KCenterInstance} {c : Certifi
       !decide (B < row.getD av 0)) hD hA fun r a row av hr ha => ?_
     have hany : anyF eqRaw a (firstFrame w) = F.any fun f => decide (f = av) := by
       refine anyF_decode hF fun p f hp => ?_
-      rw [eqRaw, decodeNat_eq_of_decode hp, decodeNat_eq_of_decode ha]
+      rw [eqRaw, decodeNat_of_decode hp, decodeNat_of_decode ha]
     rw [clientRaw, firstFrame_delimit, afterFrame_delimit, hany, decodeNat_frameAt hr,
-      decodeNat_eq_of_decode ha, decodeNat_eq_of_decode hB]
-  rw [checkRaw, hrows, hlocs, natCodes_eq hF, countCheck_codes, frameLt_decode hF,
-    decodeNat_eq_of_decode hK, hclients]
-  rfl
+      decodeNat_of_decode ha, decodeNat_of_decode hB]
+  simp only [checkRaw, check, hrows, hlocs, natCodes_eq hF, frameLt_decode hF,
+    decodeNat_of_decode hK, hclients, ← FrameRows.countCheck_bitEncode, PolyRaw.encode_list,
+    List.map_map, Function.comp_def, BinaryNatEncoding.bitEncode_nat]
 
 private theorem verify_of_decode {x w : List Bool} {i : KCenterInstance} {c : Certificate}
     (hx : bitDecode x = some i) (hw : bitDecode w = some c) : verify (x, w) = check i c := by

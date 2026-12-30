@@ -36,7 +36,11 @@ universe u
 
 namespace MathlibExt.AlgebraicGeometry.EtaleFibreFrobenius
 
-variable {k : Type u} [Field k]
+variable {k : Type u}
+
+section CommRing
+
+variable [CommRing k]
 
 section Constant
 
@@ -66,6 +70,37 @@ private theorem constant_hom_ext {W : Scheme.{u}} {f g : (constant (Spec (.of k)
     (h : ∀ p, constantι P p ≫ f = constantι P p ≫ g) : f = g :=
   Sigma.hom_ext _ _ h
 
+/-- The inclusions of the copies of `Spec k` into the constant scheme are pairwise distinct. -/
+private theorem constantι_injective [Nontrivial k] :
+    Function.Injective (constantι (k := k) P) := by
+  intro p q h
+  let x : Spec (.of k) :=
+    ⟨(Ideal.exists_maximal k).choose, (Ideal.exists_maximal k).choose_spec.isPrime⟩
+  have hp := constantIndex_ι (S := Spec (.of k)) p x
+  change constantIndex _ P ((constantι P p) x) = p at hp
+  rw [h] at hp
+  change constantIndex _ P (Sigma.ι (fun _ : P ↦ Spec (.of k)) q x) = p at hp
+  rw [constantIndex_ι] at hp
+  exact hp.symm
+
+end Constant
+
+private theorem isFinite_toComma_hom (Y : FiniteEtaleOver (Spec (.of k))) :
+    IsFinite Y.toComma.hom :=
+  Y.prop.1
+
+private theorem etale_toComma_hom (Y : FiniteEtaleOver (Spec (.of k))) :
+    Etale Y.toComma.hom :=
+  Y.prop.2
+
+end CommRing
+
+variable [Field k]
+
+section Constant
+
+variable {P : Type u}
+
 /-- A section of the constant scheme on `P` over `Spec k` is the inclusion of one copy of
 `Spec k`. -/
 private theorem exists_eq_constantι (s : Spec (.of k) ⟶ (constant (Spec (.of k)) P).left)
@@ -85,30 +120,12 @@ private theorem exists_eq_constantι (s : Spec (.of k) ⟶ (constant (Spec (.of 
     rfl
   exact congrArg CommaMorphism.left h
 
-/-- The inclusions of the copies of `Spec k` into the constant scheme are pairwise distinct. -/
-private theorem constantι_injective : Function.Injective (constantι (k := k) P) := by
-  intro p q h
-  have hp := constantIndex_ι (S := Spec (.of k)) p default
-  change constantIndex _ P ((constantι P p) default) = p at hp
-  rw [h] at hp
-  change constantIndex _ P (Sigma.ι (fun _ : P ↦ Spec (.of k)) q default) = p at hp
-  rw [constantIndex_ι] at hp
-  exact hp.symm
-
 end Constant
 
 private theorem fibreFunctor_map_val {Y Z : FiniteEtaleOver (Spec (.of k))} (g : Y ⟶ Z)
     (s : geometricFibre (𝟙 (Spec (.of k))) Y) :
     ((fibreFunctor (𝟙 (Spec (.of k)))).map g s).1 = s.1 ≫ g.left :=
   rfl
-
-private theorem isFinite_toComma_hom (Y : FiniteEtaleOver (Spec (.of k))) :
-    IsFinite Y.toComma.hom :=
-  Y.prop.1
-
-private theorem etale_toComma_hom (Y : FiniteEtaleOver (Spec (.of k))) :
-    Etale Y.toComma.hom :=
-  Y.prop.2
 
 attribute [local instance] isFinite_toComma_hom etale_toComma_hom
 

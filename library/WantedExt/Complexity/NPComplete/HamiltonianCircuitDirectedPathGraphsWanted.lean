@@ -24,6 +24,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitDirectedPathGraphsDefs
+public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitDirectedPathGraphsHamiltonianCircuitDirectedPathGraphsMemNP
 
 @[expose] public section
 
@@ -73,11 +74,6 @@ proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved 
 turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with
 membership into NP-completeness.
 -/
-
-/-- **HAMILTONIAN CIRCUIT ON DIRECTED PATH GRAPHS belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted hamiltonianCircuitDirectedPathGraphs_mem_NP :
-    hamiltonianCircuitDirectedPathGraphsDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to HAMILTONIAN CIRCUIT ON DIRECTED PATH GRAPHS.** The reduction is
 polynomial-time and preserves the decision on every bit string.

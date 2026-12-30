@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Complexity.NPComplete.HospitalsResidentsWithCouplesDefs
 public import CSLibExt.Computability.Complexity.Defs
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
@@ -42,7 +43,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.HospitalsResidentsWithCouples
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.StreamScan Cslib.Complexity.PolynomialEncoding.FrameMap
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
+open DecodedInputTests (Reads Checks mem_NP_of_checks)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open Cslib.Complexity (isPolyTime_id)
 open CardinalitySubsetSum (polyFramedLength)
@@ -664,46 +666,6 @@ private theorem Val.blockPair (hi : Val R i) (hw : Val R w) :
 private def accepts (i : Market) (w : List ℕ) : Prop :=
   WellFormed i ∧ IsMatching i (placement i w) ∧ IsMMStable i (placement i w)
 
--- At the outermost level the two components are arbitrary strings. Require them to decode
--- before using the computation on decoded environments.
-private theorem exists_accepts_verifier :
-    ∃ v : Bits × Bits → Bool, IsPolyTime v ∧ ∀ x w, v (x, w) = true ↔
-      ∃ i t, bitDecode x = some i ∧ bitDecode w = some t ∧ accepts i t := by
-  let X := unframeBits ∘ firstFrame
-  let W := unframeBits ∘ afterFrame
-  let input (s : Bits) (z : Market × List ℕ) :=
-    bitDecode (X s) = some z.1 ∧ bitDecode (W s) = some z.2
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx : IsPolyTime X := polyFirstFrame.comp hu
-  have hw : IsPolyTime W := polyAfterFrame.comp hu
-  have hi : Val input Prod.fst := ⟨_, hx, fun _ _ h => h.1⟩
-  have ht : Val input Prod.snd := ⟨_, hw, fun _ _ h => h.2⟩
-  have test : Test input (fun z => accepts z.1 z.2) :=
-    hi.well.and ((hi.matching ht).and ((hi.blockSingle ht).neg.and
-      ((hi.blockHospital ht).neg.and (hi.blockPair ht).neg)))
-  obtain ⟨g, hg, eg⟩ := test
-  have hn := polyDecodable_nat
-  have hl := polyDecodable_list hn
-  have hp := polyDecodable_prod hn hn
-  have hs := polyDecodable_list (polyDecodable_prod hn hl)
-  have hM : PolyDecodable Market := polyDecodable_prod hs (polyDecodable_prod hs
-    (polyDecodable_list (polyDecodable_prod hp (polyDecodable_list hp))))
-  let f (s : Bits) := (bitDecode (α := Market) (X s)).isSome &&
-    (bitDecode (α := List ℕ) (W s)).isSome && g s
-  have hf : IsPolyTime f := combine Bool.and (combine Bool.and (hM _ hx) (hl _ hw)) hg
-  refine ⟨fun q => f (bitEncode q), polyFromRaw hf (fun _ => rfl), fun x w => ?_⟩
-  let s := bitEncode (x, w)
-  have e : s = delimit (bitEncode x) ++ bitEncode w := rfl
-  have ex : X s = x := by simp [X, e, unframeBits_encode]
-  have ew : W s = w := by simp [W, e, unframeBits_encode]
-  change f s = true ↔ _
-  simp only [f, ex, ew, Bool.and_eq_true, Option.isSome_iff_exists]
-  constructor
-  · rintro ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hg'⟩
-    exact ⟨a, b, ha, hb, (eg s (a, b) (by simp [input, ex, ew, ha, hb])).mp hg'⟩
-  · rintro ⟨a, b, ha, hb, h⟩
-    exact ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, (eg s (a, b) (by simp [input, ex, ew, ha, hb])).mpr h⟩
-
 private def witness (a : Market) (M : ℕ → Option ℕ) :=
   (residents a).map fun u => (M u).getD a.1.length
 
@@ -787,21 +749,24 @@ private theorem complete {a : Market} {M : ℕ → Option ℕ} (hf : WellFormed 
 certificate checkable in polynomial time. -/
 public theorem hospitalsResidentsWithCouples_mem_NP :
     hospitalsResidentsWithCouplesDec ∈ Cslib.Complexity.NP := by
-  obtain ⟨v, hv, ev⟩ := exists_accepts_verifier
+  let input (s : Bits) (z : Market × List ℕ) := bitDecode s = some z
+  have hi : Val input Prod.fst := Reads.self.fst
+  have ht : Val input Prod.snd := Reads.self.snd
+  have test : Checks (fun z : Market × List ℕ => accepts z.1 z.2) :=
+    hi.well.and ((hi.matching ht).and ((hi.blockSingle ht).neg.and
+      ((hi.blockHospital ht).neg.and (hi.blockPair ht).neg)))
+  have hn := polyDecodable_nat
+  have hl := polyDecodable_list hn
+  have hp := polyDecodable_prod hn hn
+  have hs := polyDecodable_list (polyDecodable_prod hn hl)
+  have hM : PolyDecodable Market := polyDecodable_prod hs (polyDecodable_prod hs
+    (polyDecodable_list (polyDecodable_prod hp (polyDecodable_list hp))))
   let p : Polynomial ℕ := Polynomial.C 3 * Polynomial.X + 1
-  refine ⟨p * (Polynomial.C 2 * p + 1), v, hv, fun x => ?_⟩
-  cases hx : bitDecode (α := Market) x with
-  | none => simp [hospitalsResidentsWithCouplesDec, hx, ev]
-  | some a =>
-    simp only [hospitalsResidentsWithCouplesDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hf, M, hm, hs⟩
-      refine ⟨bitEncode (witness a M), ?_, (ev _ _).mpr
-        ⟨a, witness a M, hx, bitDecode_bitEncode _, complete hf hm hs⟩⟩
-      simpa [p] using short hx hf hm
-    · rintro ⟨w, -, hw⟩
-      obtain ⟨i, t, hi, -, hf, hm, hs⟩ := (ev x w).mp hw
-      obtain rfl := Option.some.inj (hx.symm.trans hi)
-      exact ⟨hf, placement _ t, hm, hs⟩
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ HospitalsResidentsWithCouplesFeasible i)
+    (check := accepts) hM hl (p * (Polynomial.C 2 * p + 1)) (fun x => ?_) test
+    (fun i t h => ⟨h.1, placement i t, h.2⟩) (fun x a hx hg => ?_)
+  · cases hx : bitDecode (α := Market) x <;> simp [hospitalsResidentsWithCouplesDec, hx]
+  · obtain ⟨hf, M, hm, hs⟩ := hg
+    exact ⟨witness a M, complete hf hm hs, by simpa [p] using short hx hf hm⟩
 
 end MetaMathlibExt.Complexity.NPComplete.HospitalsResidentsWithCouples

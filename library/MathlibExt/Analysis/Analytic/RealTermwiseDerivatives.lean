@@ -116,16 +116,19 @@ theorem hasSum_iteratedRealDeriv_of_power_series [CompleteSpace E]
   simpa only [apply_eq_pow_smul_coeff, scalar_coeff] using (hd k).hasSum hh
 
 /-- **Real power series differentiated term by term.** Let a real power series with
-coefficients $c_n$, center $a$, and positive radius $R$ represent $f$ on its full open
-interval of convergence. At every real increment $h$ with $|h|<R$, $f$ is differentiable
-at $a+h$ and its derivative there is the sum of $\sum_{n\ge0}(n+1)c_{n+1}h^n$.
-The radius of this derivative series is $R$, including when $R=+\infty$.
+coefficients $c_n$, center $a$, and radius of convergence $R$ represent $f$ on the open
+interval of some positive radius $r$ about $a$ (possibly $r=+\infty$); then $r\le R$.
+At every real increment $h$ with $|h|<r$, $f$ is differentiable at $a+h$ and its
+derivative there is the sum of $\sum_{n\ge0}(n+1)c_{n+1}h^n$. The radius of this
+derivative series is $R$, including when $R=+\infty$.
 
 Source: Jiří Lebl, *Basic Analysis I*, v6.3, §6.2, Corollary 6.2.13, p. 242, and
-*Basic Analysis II*, v6.3, §11.3, p. 156, https://www.jirka.org/ra/. -/
+*Basic Analysis II*, v6.3, §11.3, p. 156, https://www.jirka.org/ra/. The cited result,
+where the series represents $f$ on its full open interval of convergence, is the special
+case $r=R$. -/
 theorem differentiableAt_and_hasSum_real_derivative
-    {p : FormalMultilinearSeries ℝ ℝ ℝ} {f : ℝ → ℝ} {a h : ℝ}
-    (hp : HasFPowerSeriesOnBall f p a p.radius) (hh : h ∈ Metric.eball 0 p.radius) :
+    {p : FormalMultilinearSeries ℝ ℝ ℝ} {f : ℝ → ℝ} {a h : ℝ} {r : ENNReal}
+    (hp : HasFPowerSeriesOnBall f p a r) (hh : h ∈ Metric.eball 0 r) :
     DifferentiableAt ℝ f (a + h) ∧
       HasSum (fun n : ℕ ↦ ((n + 1 : ℝ) * p.coeff (n + 1)) * h ^ n) (deriv f (a + h)) ∧
       (p.iteratedRealDerivSeries 1).radius = p.radius := by

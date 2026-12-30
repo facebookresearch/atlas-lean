@@ -36,7 +36,7 @@ public theorem josephus_fixed_succ_cases (k np : ℕ)
       MetaMathlibExt.josephus k (np + 1) = np) := by
   have survivor (q : ℕ) {j : ℕ} (hj : 1 ≤ j) (hj' : j ≤ np + 1)
       (hsum : np + k = q * (np + 1) + j) : MetaMathlibExt.josephus k (np + 1) = j := by
-    rw [MetaMathlibExt.josephus_succ k np hk hnp, hfix, hsum, Nat.add_sub_assoc hj,
+    rw [MetaMathlibExt.josephus_succ k np, hfix, hsum, Nat.add_sub_assoc hj,
       Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt (by omega)]
     omega
   refine ⟨?_, ?_, ?_, ?_⟩

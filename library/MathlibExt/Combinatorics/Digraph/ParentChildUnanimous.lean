@@ -19,9 +19,10 @@ Single-tree and clusterwise existence statements in Aguse, Qi and El-Kebir,
 
 The main result `ParentChildConsensus.retainsCommon_of_forall_cost_le` is stronger than Lemma 2
 in the source: *every* unrestricted single-tree optimum retains all unanimous arcs of a nonempty
-indexed family, with no distinctness assumption on the input trees. The source-faithful theorems
-`exists_unanimous_single` and `exists_unanimous_multiple` retain the distinct-input hypothesis
-only for fidelity to the paper.
+indexed family, with no distinctness assumption on the input trees.
+Likewise, `exists_unanimous_single` and `exists_unanimous_multiple` need no distinct-input
+hypothesis (Aguse, Qi, and El-Kebir assume distinct input trees; the statements without
+injectivity are derived here).
 -/
 
 @[expose] public section
@@ -344,10 +345,9 @@ theorem retainsCommon_of_forall_cost_le {V I : Type*} [DecidableEq V] [Finite V]
 /-- Some unrestricted single-tree optimum retains the unanimous arcs (Lemma 2).
 No observed-union condition is imposed on its remaining arcs. -/
 theorem exists_unanimous_single {V I : Type*} [DecidableEq V] [Finite V]
-    (T : I → Tree V) (A : Finset I) (hne : A.Nonempty) (hd : Set.InjOn T A) :
+    (T : I → Tree V) (A : Finset I) (hne : A.Nonempty) :
     ∃ R, (∀ Q, cost T A R ≤ cost T A Q) ∧ RetainsCommon T A R := by
   classical
-  let _ := hd
   have ⟨i₀, _⟩ := hne
   let P (b : ℕ) := ∃ R : Tree V, cost T A R = b
   have hex : ∃ b, P b := ⟨_, T i₀, rfl⟩
@@ -359,10 +359,9 @@ theorem exists_unanimous_single {V I : Type*} [DecidableEq V] [Finite V]
 /-- Some optimum has the edges shared by the observations in each nonempty cluster
 (Corollary 2); the quantifier concerns the assigned fiber only. -/
 theorem exists_unanimous_multiple {V : Type*} [DecidableEq V] [Finite V]
-    {n k : ℕ} (hk : 0 < k) (hkn : k ≤ n) (T : Fin n → Tree V) (hd : Function.Injective T) :
+    {n k : ℕ} (hk : 0 < k) (hkn : k ≤ n) (T : Fin n → Tree V) :
     ∃ (σ : Clustering (Fin n) (Fin k)) (R : Fin k → Tree V), Optimal T σ R ∧
       ∀ s, RetainsCommon T (univ.filter (σ.1 · = s)) (R s) := by
-  let _ := hd
   obtain ⟨σ, R, hopt⟩ := exists_optimal hk hkn T
   have hfixed := (fixed_optimum_iff T σ R).mp fun S ↦ hopt σ S
   refine ⟨σ, R, hopt, fun s ↦ ?_⟩

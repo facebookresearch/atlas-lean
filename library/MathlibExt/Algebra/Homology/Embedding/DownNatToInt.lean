@@ -217,12 +217,4 @@ lemma isZero_homology_extendDownNatToInt_neg
     ComplexShape.embeddingDownNatToInt z
     ((ComplexShape.notMem_range_embeddingDownNatToInt_iff z).mpr hz)
 
-/-- Preservation and reflection of `QuasiIso` by the zero-extension. -/
-lemma quasiIso_extendDownNatToInt_iff
-    {K L : ChainComplex C ℕ} (φ : K ⟶ L)
-    [∀ n : ℕ, K.HasHomology n] [∀ n : ℕ, L.HasHomology n] :
-    QuasiIso (HomologicalComplex.extendMap φ ComplexShape.embeddingDownNatToInt) ↔
-      QuasiIso φ :=
-  HomologicalComplex.quasiIso_extendMap_iff φ ComplexShape.embeddingDownNatToInt
-
 end Homology

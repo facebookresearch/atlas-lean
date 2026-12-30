@@ -343,7 +343,12 @@ namespace nColor_evenParts_generatingFunction
 open Finset Filter PowerSeries.WithPiTopology
 open scoped Topology
 
-private noncomputable def bounded (S : Finset (ℕ × ℕ)) (n : ℕ) :=
+/-- **Multisets from a finite palette.** Given a finite set $S$ of pairs of natural numbers
+and $n \ge 0$, apply `multisetsWithSizeSum` to the list `S.toList` and target $n$. For pairs
+of positive first coordinate this enumerates the multisets from $S$ of total first coordinate
+$n$. For a zero first coordinate the recursion bounds its multiplicity by the remaining
+target at that position in the chosen list. -/
+@[expose] public noncomputable def bounded (S : Finset (ℕ × ℕ)) (n : ℕ) :=
   multisetsWithSizeSum S.toList n
 
 private lemma mem_bounded {S : Finset (ℕ × ℕ)} (hS : ∀ c ∈ S, 0 < c.1) (n : ℕ)
@@ -352,11 +357,19 @@ private lemma mem_bounded {S : Finset (ℕ × ℕ)} (hS : ∀ c ∈ S, 0 < c.1) 
   simpa [bounded] using
     mem_multisetsWithSizeSum S.toList (fun p hp => hS p (Finset.mem_toList.mp hp)) n s
 
-private noncomputable def series (S : Finset (ℕ × ℕ)) (f : Multiset (ℕ × ℕ) → ℚ) : ℚ⟦X⟧ :=
+/-- **Weighted series of a finite palette.** For a finite set $S$ of pairs of natural numbers
+and a rational weight $f$ on multisets of such pairs, the coefficient of $X^n$ in this formal
+power series is the sum of $f(s)$ over the multisets $s$ in `bounded S n`. -/
+@[expose] public noncomputable def series (S : Finset (ℕ × ℕ))
+    (f : Multiset (ℕ × ℕ) → ℚ) : ℚ⟦X⟧ :=
   PowerSeries.mk fun n => ∑ s ∈ bounded S n, f s
 
-/-- Removing one copy of the new color accounts for all partitions using it. -/
-private lemma series_insert {S : Finset (ℕ × ℕ)} {c : ℕ × ℕ}
+/-- **Inserting a color in a weighted series.** Let $S$ be a finite set of pairs of natural
+numbers, $c=(k,j)$ a pair outside $S$, and $T=S\cup\{c\}$. Suppose all pairs in $T$ have
+positive first coordinate. For any rational weight $f$ on multisets of pairs, write $F_S(f)$
+for the weighted series of $S$. Then $F_T(f)=F_S(f)+X^k F_T(g)$, where $g(s)$ is the weight
+under $f$ of $s$ with one copy of $c$ added. -/
+public lemma series_insert {S : Finset (ℕ × ℕ)} {c : ℕ × ℕ}
     (hc : c ∉ S) (hpos : ∀ p ∈ insert c S, 0 < p.1) (f : Multiset (ℕ × ℕ) → ℚ) :
     series (insert c S) f = series S f +
       X ^ c.1 * series (insert c S) (fun s => f (c ::ₘ s)) := by
@@ -486,22 +499,33 @@ private lemma finite_size_identity (S : Finset (ℕ × ℕ)) (hS : ∀ c ∈ S, 
     rfl
   simpa only [hweight] using finite_marked_identity (fun c => P c.1) S hS
 
-/-- The colors of size `i + 1`, indexed by their second component. -/
-private def color (i : ℕ) : ℕ ↪ ℕ × ℕ :=
+/-- **Indexing colors of a fixed size.** For each natural number $i$, this is the embedding
+of the natural numbers into pairs of natural numbers taking $j$ to $(i+1,j+1)$. -/
+@[expose] public def color (i : ℕ) : ℕ ↪ ℕ × ℕ :=
   ⟨fun j => (i + 1, j + 1), fun _ _ h => by simpa using h⟩
 
-private lemma color_apply (i j : ℕ) : color i j = (i + 1, j + 1) := rfl
+/-- **Value of the color embedding.** For all natural numbers $i,j$, the embedding
+`color i` sends $j$ to $(i+1,j+1)$. -/
+public lemma color_apply (i j : ℕ) : color i j = (i + 1, j + 1) := rfl
 
-private def colors (i : ℕ) : Finset (ℕ × ℕ) := (range (i + 1)).map (color i)
+/-- **Colors of one size.** For $i \ge 0$, the finite set of pairs $(i+1,j+1)$ for
+natural numbers $j$ with $j<i+1$. -/
+@[expose] public def colors (i : ℕ) : Finset (ℕ × ℕ) := (range (i + 1)).map (color i)
 
-private def palette (N : ℕ) := (range N).biUnion colors
+/-- **Palette of bounded sizes.** For a natural number $N$, the union of the sets of
+colors of size $i+1$ over $0 \le i < N$, empty when $N=0$. -/
+@[expose] public def palette (N : ℕ) := (range N).biUnion colors
 
-private lemma mem_palette {c : ℕ × ℕ} {N : ℕ} :
+/-- **Membership in a palette.** For natural numbers $k,j,N$, the pair $(k,j)$ belongs to
+the palette of sizes up to $N$ if and only if $1 \le j \le k \le N$. -/
+public lemma mem_palette {c : ℕ × ℕ} {N : ℕ} :
     c ∈ palette N ↔ 1 ≤ c.2 ∧ c.2 ≤ c.1 ∧ c.1 ≤ N := by
   rw [← mem_nColorPartsUpTo]
   simp [palette, colors, color_apply, nColorPartsUpTo]
 
-private lemma disjoint_colors {i j : ℕ} (h : i ≠ j) : Disjoint (colors i) (colors j) := by
+/-- **Colors of distinct sizes are disjoint.** For unequal natural numbers $i,j$, the sets of
+colored parts of sizes $i+1$ and $j+1$ are disjoint. -/
+public lemma disjoint_colors {i j : ℕ} (h : i ≠ j) : Disjoint (colors i) (colors j) := by
   rw [Finset.disjoint_left]
   intro c hi hj
   obtain ⟨a, _, rfl⟩ := Finset.mem_map.mp hi
@@ -558,8 +582,10 @@ private lemma bounded_identity (N : ℕ) :
   change (∑ _j ∈ range (i + 1), if Even (i + 1) then term (i + 1) else 0) = _
   rw [sum_const, card_range]
 
-/-- Every part has size at most the total, so colors above that bound have no effect. -/
-private lemma bounded_stable {n N : ℕ} (h : n ≤ N) :
+/-- **Stability of the bounded palette.** For natural numbers $n \le N$, the multisets of
+total size $n$ from the palette of sizes up to $N$ form exactly the set of $n$-color
+partitions of $n$. -/
+public lemma bounded_stable {n N : ℕ} (h : n ≤ N) :
     bounded (palette N) n = nColorPartitions n := by
   ext s
   rw [mem_bounded (fun p hp => by have := mem_palette.mp hp; omega), mem_nColorPartitions]

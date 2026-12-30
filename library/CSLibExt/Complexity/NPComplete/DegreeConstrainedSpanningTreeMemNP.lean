@@ -11,16 +11,22 @@ module
 public import CSLibExt.Complexity.NPComplete.DegreeConstrainedSpanningTreeDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.EdgeMatchingPuzzle
+import CSLibExt.Complexity.NPComplete.ExactWeightCodewordMemNP
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
+import CSLibExt.Computability.Complexity.PolyTime.Arithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameHelpers
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameRows
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 
@@ -54,12 +60,9 @@ vertex of `L` as an endpoint.
   bit strings to `check`, and `polyVerify` makes the verifier polynomial-time.
 * `degreeConstrainedSpanningTree_mem_NP`: DEGREE-CONSTRAINED SPANNING TREE belongs to NP.
 
-Adapted code: `decodeNat_eq_of_decode` and the verifier scaffolding (`verify`, `verify_of_decode`,
+Adapted code: the verifier scaffolding (`verify`, `verify_of_decode`,
 `verify_of_decode_none_left`, `verify_of_decode_none_right`, `polyVerify` and the final proof)
-follow `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`; `natStep`, `natFinish` and
-`scan_natStep` are copied from the private `natStep`, `natFinish` and `scan_nat_aux` of
-`CSLibExt.Complexity.NPComplete.KAnonymityMemNP`; and `list_parts` adapts the private
-`blocks_of_decode` of `CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop`.
+follows `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 -/
 
 @[expose] public section
@@ -572,29 +575,7 @@ private def entryRaw (c d : List Bool) : Bool :=
       (delimit (firstFrame (afterFrame (afterFrame c))) ++
         (delimit (firstFrame d) ++ afterFrame (afterFrame (afterFrame d))))))
 
--- The scan that sends a binary payload to the canonical code of its value: it copies the payload
--- and appends `true` when the payload ends with `false`. The state is the last bit read.
-private def natStep : Option Bool → Bool → Option Bool × List Bool
-  | _, b => (some b, [b])
-
-private def natFinish (l : Option Bool) : List Bool :=
-  if l = some false then [true] else []
-
--- The canonical codes of the entries of a raw list of binary naturals, one frame each.
-private def natCodes (xs : List Bool) : List Bool :=
-  FrameMap.frameMap natStep natFinish none xs
-
--- The scan of a raw tuple `δ(p) ++ r`: it copies the payload `p` of the first frame, ignores what
--- follows, and appends `true` when `p` ends with `false`. The state records whether the frame is
--- over, whether a payload bit is due, and the last payload bit read.
-private def vertStep : Bool × Bool × Option Bool → Bool → (Bool × Bool × Option Bool) × List Bool
-  | (true, s), _ => ((true, s), [])
-  | (false, true, _), e => ((false, false, some e), [e])
-  | (false, false, l), true => ((false, true, l), [])
-  | (false, false, l), false => ((true, false, l), [])
-
-private def vertFinish : Bool × Bool × Option Bool → List Bool
-  | (_, _, l) => if l = some false then [true] else []
+open ExactWeightCodeword (natCodes vertStep vertFinish)
 
 -- The canonical codes of the vertices of the entries of a raw certificate, one frame each.
 private def vertCodes (w : List Bool) : List Bool :=
@@ -622,22 +603,10 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
-private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
-    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
-  Option.some.inj h
-
--- A decoded list is the concatenation of the frames of raw payloads, one per element.
-private theorem list_parts {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α}
-    (h : bitDecode r = some as) :
-    ∃ ps : List (List Bool), r = (ps.map delimit).flatten ∧
-      List.Forall₂ (fun p a => bitDecode p = some a) ps as := by
-  change (undelimitBlocks r).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨ps, blocks_decode_sound hps, List.mapM_eq_some_iff_forall₂.mp hm⟩
-
--- The empty payload has value `0`, and only it.
-private theorem isEmpty_eq_decide (p : List Bool) : p.isEmpty = decide (decodeNat p = 0) := by
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, decodeNat_eq_zero_iff, List.isEmpty_iff]
+open EdgeMatchingPuzzle (list_parts)
+open MetaMathlibExt.ComplexityTheory.PolyTime (decodeNat_of_decode)
+open FrameHelpers (isEmpty_eq)
+open ExactWeightCodeword (natCodes_eq scan_vertStep_done scan_vertStep_frame)
 
 -- The endpoints of the raw edge at a binary position of a raw edge list: those of `edgeAt`.
 private theorem edge_frameAt {Ep : List Bool} {E : List (ℕ × ℕ)} (h : bitDecode Ep = some E)
@@ -655,7 +624,7 @@ private theorem edge_frameAt {Ep : List Bool} {E : List (ℕ × ℕ)} (h : bitDe
     cases k with
     | zero =>
       obtain ⟨h₁, h₂⟩ := decode_pair_fields hp
-      simpa using ⟨decodeNat_eq_of_decode h₁, decodeNat_eq_of_decode h₂⟩
+      simpa using ⟨decodeNat_of_decode h₁, decodeNat_of_decode h₂⟩
     | succ k => simpa using ih k
 
 private theorem degRaw_eq {Kp Ep Ip vp Lp : List Bool} {E : List (ℕ × ℕ)} {I L : List ℕ}
@@ -665,11 +634,11 @@ private theorem degRaw_eq {Kp Ep Ip vp Lp : List Bool} {E : List (ℕ × ℕ)} {
   simp only [degRaw, degOk, firstFrame_delimit, afterFrame_delimit, frameLt_decode hL]
   congr 1
   refine allF_decode hI fun jp jv hj => ?_
-  have hj' := decodeNat_eq_of_decode hj
+  have hj' := decodeNat_of_decode hj
   obtain ⟨e₁, e₂⟩ := edge_frameAt hE jp
   have hany : anyF eqRaw jp Lp = L.any fun l => decide (l = jv) := by
     refine anyF_decode hL fun lp lv hl => ?_
-    rw [eqRaw, decodeNat_eq_of_decode hl, hj']
+    rw [eqRaw, decodeNat_of_decode hl, hj']
   rw [degItemRaw, firstFrame_delimit, afterFrame_delimit, firstFrame_delimit, afterFrame_delimit,
     hany, incRaw, e₁, e₂, hj', incident]
 
@@ -680,8 +649,8 @@ private theorem settledRaw_eq (wp tp : List Bool) {Pp : List Bool} {P : List Ent
   intro d dd hd
   obtain ⟨h₁, h₂⟩ := decode_pair_fields hd
   obtain ⟨h₃, -⟩ := decode_pair_fields h₂
-  simp only [settledRaw, firstFrame_delimit, afterFrame_delimit, decodeNat_eq_of_decode h₁,
-    decodeNat_eq_of_decode h₃]
+  simp only [settledRaw, firstFrame_delimit, afterFrame_delimit, decodeNat_of_decode h₁,
+    decodeNat_of_decode h₃]
 
 private theorem joinRaw_eq (up pp : List Bool) {Ep Ip : List Bool} {E : List (ℕ × ℕ)}
     {I : List ℕ} (hE : bitDecode Ep = some E) (hI : bitDecode Ip = some I) :
@@ -689,7 +658,7 @@ private theorem joinRaw_eq (up pp : List Bool) {Ep Ip : List Bool} {E : List (�
       I.any fun j => joins (edgeAt E j) (decodeNat up) (decodeNat pp) := by
   refine anyF_decode hI fun jp jv hj => ?_
   obtain ⟨e₁, e₂⟩ := edge_frameAt hE jp
-  rw [decodeNat_eq_of_decode hj] at e₁ e₂
+  rw [decodeNat_of_decode hj] at e₁ e₂
   simp only [joinRaw, firstFrame_delimit, afterFrame_delimit, e₁, e₂, joins]
 
 private theorem entryRaw_eq {Kp Ep Ip Pp d : List Bool} {E : List (ℕ × ℕ)} {I : List ℕ}
@@ -701,55 +670,9 @@ private theorem entryRaw_eq {Kp Ep Ip Pp d : List Bool} {E : List (ℕ × ℕ)} 
   obtain ⟨h₁, h₂⟩ := decode_pair_fields hd
   obtain ⟨h₃, h₄⟩ := decode_pair_fields h₂
   obtain ⟨h₅, h₆⟩ := decode_pair_fields h₄
-  simp only [entryRaw, firstFrame_delimit, afterFrame_delimit, isEmpty_eq_decide,
+  simp only [entryRaw, firstFrame_delimit, afterFrame_delimit, isEmpty_eq,
     joinRaw_eq _ _ hE hI, settledRaw_eq _ _ hP, degRaw_eq hE hI h₆, entryOk,
-    decodeNat_eq_of_decode h₁, decodeNat_eq_of_decode h₃, decodeNat_eq_of_decode h₅]
-
--- The scan copies its input and appends `true` after a final `false`.
-private theorem scan_natStep (l : Option Bool) (p : List Bool) :
-    scan natStep natFinish l p = p ++ natFinish (p.getLast?.or l) := by
-  induction p generalizing l with
-  | nil => simp [scan]
-  | cons b p ih =>
-    simp only [scan, natStep, ih, List.cons_append, List.getLast?_cons]
-    cases p.getLast? <;> rfl
-
-private theorem natCodes_eq {Ip : List Bool} {I : List ℕ} (h : bitDecode Ip = some I) :
-    natCodes Ip = (I.map fun j => delimit (encodeNat j)).flatten := by
-  obtain ⟨ps, rfl, hf⟩ := list_parts h
-  rw [natCodes, FrameMap.frameMap_frames]
-  congr 1
-  clear h
-  induction hf with
-  | nil => rfl
-  | cons hp _ ih =>
-    simp only [List.map_cons, ih, List.cons.injEq, and_true]
-    rw [scan_natStep, ← decodeNat_eq_of_decode hp,
-      ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-    cases hl : List.getLast? _ with
-    | none => simp [natFinish, Cslib.Complexity.FramedCNF.normalizeNat, hl]
-    | some b => cases b <;> simp [natFinish, Cslib.Complexity.FramedCNF.normalizeNat, hl]
-
--- Once the frame is over, the scan reads the rest of the input without output.
-private theorem scan_vertStep_done (s : Bool × Option Bool) :
-    ∀ rest, scan vertStep vertFinish (true, s) rest = vertFinish (true, s)
-  | [] => rfl
-  | _ :: rest => by simpa [scan, vertStep] using scan_vertStep_done s rest
-
--- On a complete frame, the scan copies its payload and remembers its last bit.
-private theorem scan_vertStep_frame (q rest : List Bool) (l : Option Bool) :
-    scan vertStep vertFinish (false, false, l) (delimit q ++ rest) =
-      q ++ scan vertStep vertFinish (true, false, q.getLast?.or l) rest := by
-  induction q generalizing l with
-  | nil => simp [delimit, scan, vertStep]
-  | cons e q ih =>
-    simp only [delimit, List.cons_append, scan, vertStep, List.nil_append, ih]
-    cases q with
-    | nil => simp
-    | cons b bs =>
-      cases hz : (b :: bs).getLast? with
-      | none => simp at hz
-      | some z => simp [List.getLast?_cons_cons, hz]
+    decodeNat_of_decode h₁, decodeNat_of_decode h₃, decodeNat_of_decode h₅]
 
 -- The scan sends a raw entry to the canonical binary code of its vertex.
 private theorem scan_vertStep_entry {p : List Bool} {d : Entry} (h : bitDecode p = some d) :
@@ -772,31 +695,6 @@ private theorem vertCodes_eq {Pp : List Bool} {P : List Entry} (h : bitDecode Pp
   | nil => rfl
   | cons hd _ ih => simp [scan_vertStep_entry hd, ih]
 
--- On the frames of the canonical codes of a list of naturals, the multiplicity check with bound
--- two says that the list has no repeated entry.
-private theorem countCheck_codes (vs : List ℕ) :
-    FrameCount.countCheck false (vs.map fun v => delimit (encodeNat v)).flatten [true, true] =
-      decide vs.Nodup := by
-  have hm : (vs.map fun v => delimit (encodeNat v)) = (vs.map encodeNat).map delimit := by
-    simp [List.map_map, Function.comp_def]
-  have hinj : Function.Injective encodeNat := Function.LeftInverse.injective decode_encodeNat
-  rw [hm, FrameCount.countCheck, undelimitBlocks_flatten_delimit]
-  simp only [List.all_map, Function.comp_def, List.count_map_of_injective _ _ hinj]
-  rw [Bool.eq_iff_iff, List.all_eq_true, decide_eq_true_iff, List.nodup_iff_count_le_one]
-  have hb (a : ℕ) : (decide ([true, true].length ≤ vs.count a) == false) = true ↔
-      vs.count a ≤ 1 := by
-    simp only [List.length_cons, List.length_nil, beq_false, Bool.not_eq_true',
-      decide_eq_false_iff_not, not_le]
-    omega
-  constructor
-  · intro h a
-    by_cases ha : a ∈ vs
-    · exact (hb a).mp (h a ha)
-    · rw [List.count_eq_zero_of_not_mem ha]
-      omega
-  · intro h a _
-    exact (hb a).mpr (h a)
-
 /-- On a decoded instance and certificate, the raw check is the check. -/
 private theorem checkRaw_eq {x w : List Bool} {i : DegreeConstrainedSpanningTreeInstance}
     {c : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
@@ -807,8 +705,8 @@ private theorem checkRaw_eq {x w : List Bool} {i : DegreeConstrainedSpanningTree
   obtain ⟨hE, hK⟩ := decode_pair_fields hEK
   obtain ⟨hI, hLP⟩ := decode_pair_fields hw
   obtain ⟨hL, hP⟩ := decode_pair_fields hLP
-  have en := decodeNat_eq_of_decode hN
-  have eK := decodeNat_eq_of_decode hK
+  have en := decodeNat_of_decode hN
+  have eK := decodeNat_of_decode hK
   have hinst :
       bitDecode (α := GraphColoring.GraphColoringInstance) (wfInst x) = some (n, E, n) := by
     rw [wfInst, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
@@ -830,18 +728,17 @@ private theorem checkRaw_eq {x w : List Bool} {i : DegreeConstrainedSpanningTree
   have hlt : allF ltRaw (firstFrame (afterFrame x)) (firstFrame w) =
       I.all fun j => decide (j < E.length) := by
     refine allF_decode hI fun jp jv hj => ?_
-    rw [ltRaw, frameLt_decode hE, decodeNat_eq_of_decode hj]
+    rw [ltRaw, frameLt_decode hE, decodeNat_of_decode hj]
   have hent : allF entryRaw (delimit (afterFrame (afterFrame x)) ++
       (delimit (firstFrame (afterFrame x)) ++ (delimit (firstFrame w) ++
         afterFrame (afterFrame w)))) (afterFrame (afterFrame w)) =
       P.all (entryOk E I K P) := by
     refine allF_decode hP fun d dd hd => ?_
     rw [entryRaw_eq hE hI hP hd, eK]
-  simp only [checkRaw, check, hgc, isEmpty_eq_decide, en, hlt, natCodes_eq hI, countCheck_codes,
-    frameCountEq_decode hI0, List.length_cons, hall,
-    degRaw_eq hE hI hL, eK, hz, vertCodes_eq hP, hent]
-  rw [← countCheck_codes (P.map Prod.fst), List.map_map]
-  rfl
+  simp only [checkRaw, check, hgc, isEmpty_eq, en, hlt, natCodes_eq hI,
+    frameCountEq_decode hI0, List.length_cons, hall, degRaw_eq hE hI hL, eK, hz, vertCodes_eq hP,
+    hent, ← FrameRows.countCheck_bitEncode, PolyRaw.encode_list, List.map_map, Function.comp_def,
+    BinaryNatEncoding.bitEncode_nat]
 
 private theorem verify_of_decode {x w : List Bool} {i : DegreeConstrainedSpanningTreeInstance}
     {c : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :

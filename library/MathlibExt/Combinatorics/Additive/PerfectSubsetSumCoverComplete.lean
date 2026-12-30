@@ -36,6 +36,7 @@ import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Dimension.Finite
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 import Mathlib.Tactic.Ring
 
 /-!
@@ -1282,103 +1283,11 @@ public theorem count_zmod_two_pow_prod_recurrence :
 private theorem card_ordered_linIndep_zmod2 (m k : ℕ) :
     Nat.card {v : Fin k → (Fin m → ZMod 2) // LinearIndependent (ZMod 2) v} =
       ∏ i ∈ Finset.range k, (2 ^ m - 2 ^ i) := by
-  classical
-  rw [Nat.card_eq_fintype_card]
-  induction k with
-  | zero =>
-    simp only [Finset.range_zero, Finset.prod_empty]
-    have : Unique {v : Fin 0 → (Fin m → ZMod 2) // LinearIndependent (ZMod 2) v} :=
-      { default := ⟨Fin.elim0, linearIndependent_empty_type⟩
-        uniq := fun ⟨v, _⟩ => Subtype.ext (funext fun i => i.elim0) }
-    exact Fintype.card_unique
-  | succ k ih =>
-    rw [Finset.prod_range_succ, ← ih]
-    let e : {v : Fin (k + 1) → (Fin m → ZMod 2) // LinearIndependent (ZMod 2) v} ≃
-        Σ w : {v : Fin k → (Fin m → ZMod 2) // LinearIndependent (ZMod 2) v},
-          {x : Fin m → ZMod 2 // x ∉ Submodule.span (ZMod 2) (Set.range w.1)} :=
-      { toFun := fun ⟨v, hv⟩ =>
-          ⟨⟨v ∘ Fin.castSucc, hv.comp _ (Fin.castSucc_injective k)⟩,
-           ⟨v (Fin.last k), by
-             intro hmem
-             have h1 := linearIndependent_iff_notMem_span.mp hv (Fin.last k)
-             apply h1
-             refine Submodule.span_mono ?_ hmem
-             rintro _ ⟨i, rfl⟩
-             exact ⟨Fin.castSucc i, ⟨Set.mem_univ _, Fin.castSucc_ne_last i⟩, rfl⟩⟩⟩
-        invFun := fun ⟨⟨w, hw⟩, ⟨x, hx⟩⟩ =>
-          ⟨Fin.snoc w x, by
-            rw [Fintype.linearIndependent_iff] at hw ⊢
-            intro c hc
-            rw [Fin.sum_univ_castSucc] at hc
-            simp only [Fin.snoc_castSucc, Fin.snoc_last] at hc
-            have hclast : c (Fin.last k) = 0 := by
-              by_contra hne
-              have hx_eq : x = ∑ i : Fin k, (-(c (Fin.last k))⁻¹ * c i.castSucc) • w i := by
-                have h1 : c (Fin.last k) • x = -(∑ i : Fin k, c i.castSucc • w i) :=
-                  eq_neg_of_add_eq_zero_right hc
-                have h2 := congrArg ((c (Fin.last k))⁻¹ • ·) h1
-                rw [inv_smul_smul₀ hne, smul_neg, Finset.smul_sum, ← Finset.sum_neg_distrib] at h2
-                rw [h2]
-                refine Finset.sum_congr rfl fun i _ => ?_
-                rw [smul_smul, neg_mul, neg_smul]
-              apply hx
-              rw [hx_eq]
-              exact Submodule.sum_mem _ fun i _ =>
-                Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
-            rw [hclast, zero_smul, add_zero] at hc
-            have hci := hw (fun i => c i.castSucc) hc
-            intro i
-            refine Fin.lastCases hclast hci i⟩
-        left_inv := fun ⟨v, _⟩ => Subtype.ext (Fin.snoc_init_self v)
-        right_inv := fun ⟨⟨w, hw⟩, ⟨x, hx⟩⟩ => by
-          have hw_eq : (⟨(Fin.snoc w x) ∘ Fin.castSucc,
-              (by
-                have := (show LinearIndependent (ZMod 2) (Fin.snoc w x) by
-                  rw [Fintype.linearIndependent_iff] at hw ⊢
-                  intro c hc; rw [Fin.sum_univ_castSucc] at hc
-                  simp only [Fin.snoc_castSucc, Fin.snoc_last] at hc
-                  have hclast : c (Fin.last k) = 0 := by
-                    by_contra hne
-                    have hx_eq : x = ∑ i : Fin k, (-(c (Fin.last k))⁻¹ * c i.castSucc) • w i := by
-                      have h1 : c (Fin.last k) • x = -(∑ i : Fin k, c i.castSucc • w i) :=
-                        eq_neg_of_add_eq_zero_right hc
-                      have h2 := congrArg ((c (Fin.last k))⁻¹ • ·) h1
-                      rw [inv_smul_smul₀ hne, smul_neg, Finset.smul_sum,
-                        ← Finset.sum_neg_distrib] at h2
-                      rw [h2]; refine Finset.sum_congr rfl fun i _ => ?_
-                      rw [smul_smul, neg_mul, neg_smul]
-                    apply hx; rw [hx_eq]
-                    exact Submodule.sum_mem _ fun i _ =>
-                      Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
-                  rw [hclast, zero_smul, add_zero] at hc
-                  exact Fin.lastCases hclast (hw (fun i => c i.castSucc) hc))
-                exact this.comp _ (Fin.castSucc_injective k))⟩ :
-              {v : Fin k → (Fin m → ZMod 2) // LinearIndependent (ZMod 2) v}) = ⟨w, hw⟩ := by
-            apply Subtype.ext; funext i; simp [Fin.snoc_castSucc]
-          apply Sigma.ext hw_eq
-          have htr : ∀ (w' : {v : Fin k → (Fin m → ZMod 2) // LinearIndependent (ZMod 2) v})
-              (hw' : w' = ⟨w, hw⟩)
-              (y : {x : Fin m → ZMod 2 // x ∉ Submodule.span (ZMod 2) (Set.range w'.1)}),
-              y.1 = x → HEq y (⟨x, hx⟩ : {x : Fin m →
-                ZMod 2 // x ∉ Submodule.span (ZMod 2) (Set.range w)}) := by
-            rintro _ rfl ⟨y, _⟩ h; exact heq_of_eq (Subtype.ext h)
-          exact htr _ hw_eq _ (by simp [Fin.snoc_last]) }
-    rw [Fintype.card_congr e, Fintype.card_sigma]
-    have hfiber (w : {v : Fin k → (Fin m → ZMod 2) // LinearIndependent (ZMod 2) v}) :
-        Fintype.card {x : Fin m → ZMod 2 // x ∉ Submodule.span (ZMod 2) (Set.range w.1)} =
-          2 ^ m - 2 ^ k := by
-      let U := Submodule.span (ZMod 2) (Set.range w.1)
-      have hU_rank : Module.finrank (ZMod 2) U = k := by
-        rw [finrank_span_eq_card w.2, Fintype.card_fin]
-      have hU_card : Fintype.card U = 2 ^ k := by
-        let eU : U ≃ₗ[ZMod 2] (Fin k → ZMod 2) :=
-          LinearEquiv.ofFinrankEq U (Fin k →
-            ZMod 2) (by rw [hU_rank, Module.finrank_pi, Fintype.card_fin])
-        rw [Fintype.card_congr eU.toEquiv]; simp [ZMod.card]
-      have htot : Fintype.card (Fin m → ZMod 2) = 2 ^ m := by simp [ZMod.card]
-      have hcompl := Fintype.card_subtype_compl (fun x : Fin m → ZMod 2 => x ∈ U)
-      rw [hcompl, htot, hU_card]
-    simp [hfiber]
+  rcases le_or_gt k m with hkm | hmk
+  · rw [card_linearIndependent, Module.finrank_fin_fun, ZMod.card, Finset.prod_range]
+    simpa using hkm
+  · rw [Finset.prod_eq_zero (Finset.mem_range.mpr hmk) (by simp), Finite.card_eq_zero_iff]
+    exact ⟨fun v => hmk.not_ge (by simpa using v.2.fintype_card_le_finrank)⟩
 
 /-- Number of complements of a `k`-dimensional subspace `U` of `Fin m → ZMod 2` is
 `2 ^ (k * (m - k))`. -/

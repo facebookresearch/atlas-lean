@@ -251,8 +251,8 @@ class Reader:
         if future is None:
             return None
         try:
-            # Polled, as lean_probe's pool is: an interrupt inside an unbounded
-            # wait could leave the future's lock held.
+            # Polled: an interrupt inside an unbounded wait could leave the
+            # future's lock held.
             while not future.done():
                 wait([future], timeout=0.05)
             results = future.result()

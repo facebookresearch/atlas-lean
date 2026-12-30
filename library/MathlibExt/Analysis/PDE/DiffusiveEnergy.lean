@@ -130,13 +130,11 @@ theorem energy_deriv {L D U : ℝ}
   rw [hmain] at hInter
   exact hInter
 
-set_option linter.unusedVariables false in
 /-- Sign of the dissipation term of `energy_deriv`: `-D * ∫_0^L c_x^2 ≤ 0` for `D ≥ 0`. This is
 only the sign of that term, not a monotonicity statement; combined with `energy_deriv` it shows
 that the energy derivative at `t` is nonpositive. -/
 theorem dissipation_nonpos {L D : ℝ} (hL : 0 < L) (hD : 0 ≤ D)
-    (cx : ℝ → ℝ → ℝ) (t : ℝ)
-    (hInt_cx2 : IntervalIntegrable (fun x => (cx t x) ^ 2) volume 0 L) :
+    (cx : ℝ → ℝ → ℝ) (t : ℝ) :
     -D * ∫ x in (0 : ℝ)..L, (cx t x) ^ 2 ≤ 0 := by
   have hnonneg : 0 ≤ ∫ x in (0 : ℝ)..L, (cx t x) ^ 2 :=
     integral_nonneg_of_forall (le_of_lt hL) (fun u => sq_nonneg _)

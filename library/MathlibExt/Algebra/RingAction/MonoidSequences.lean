@@ -15,7 +15,8 @@ public import Mathlib.GroupTheory.GroupAction.Hom
 /-!
 # Rings of monoid-indexed sequences
 
-On the pointwise ring `M → R`, the shift by `m` reads the coordinate `l * m`.
+The values may lie in any semiring `R`. On the pointwise semiring `M → R`, the shift by `m` reads
+the coordinate `l * m`.
 Right multiplication on indices gives a *left* action on sequences: shifting by `b` and
 then by `a` reads `(l * a) * b`. No commutativity of the indices is needed.
 
@@ -26,19 +27,21 @@ and north. On the free monoid over a finite alphabet, a shift appends a word on 
 
 See G. Pogudin, T. Scanlon and M. Wibmer, *Solving difference equations in sequences:
 universality and undecidability*, §2, Examples 2.2 and 2.7–2.9
-(https://arxiv.org/pdf/1909.03239v2).
+(https://arxiv.org/pdf/1909.03239v2). There the values lie in a commutative ring, a special case
+of the semirings allowed here.
 -/
 
 @[expose] public section
 
 namespace MonoidSequences
 
-variable (M R : Type*) [Monoid M] [CommRing R]
+variable (M R : Type*) [Monoid M] [Semiring R]
 
-/-- The ring of `M`-sequences with values in a commutative ring `R` is the pointwise ring
-`M → R`, equipped with this action by ring endomorphisms. The shift by `m` precomposes with right
-multiplication by `m`. The action is explicit, so it does not replace the usual pointwise actions
-on functions. -/
+/-- The semiring of `M`-sequences with values in a semiring `R` is the pointwise semiring
+`M → R`, equipped with this action by semiring endomorphisms. The shift by `m` precomposes with
+right multiplication by `m`. The action is explicit, so it does not replace the usual pointwise
+actions on functions. For a commutative ring `R` this is the ring of `M`-sequences of Pogudin,
+Scanlon and Wibmer, a special case. -/
 def rightShiftAction : M →* ((M → R) →+* (M → R)) where
   toFun m := RingHom.pi fun l => Pi.evalRingHom (fun _ : M => R) (l * m)
   map_one' := RingHom.ext fun x => funext fun l => congrArg x (mul_one l)
@@ -65,12 +68,13 @@ theorem rightShiftAction_ofList {α : Type*} (w : List α) (x : FreeMonoid α �
 
 section Equivariant
 
-variable (A : Type*) [CommRing A] [MulSemiringAction M A]
+variable (A : Type*) [Semiring A] [MulSemiringAction M A]
 
-/-- Ring maps from a commutative `M`-ring `A` to a commutative ring `R` correspond to
-equivariant ring maps into the sequence ring. The forward map records each orbit; its inverse
-evaluates at the identity index. The target uses the tautological action of ring endomorphisms
-along `rightShiftAction M R`. -/
+/-- Ring maps from a semiring `A` with an action of `M` by semiring endomorphisms to a semiring
+`R` correspond to equivariant ring maps into the sequence semiring. The forward map records each
+orbit; its inverse evaluates at the identity index. The target uses the tautological action of
+ring endomorphisms along `rightShiftAction M R`. Commutative `M`-rings `A` and commutative rings
+`R` are a special case. -/
 def liftEquiv : (A →+* R) ≃ (A →ₑ+*[rightShiftAction M R] (M → R)) where
   toFun f :=
     { RingHom.pi (fun m => f.comp (MulSemiringAction.toRingHom M A m)) with

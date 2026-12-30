@@ -33,6 +33,7 @@ Decompose Margulis's two-half proof (showing $\Gamma / N$ is both Kazhdan and am
 - [Amenable groups with property (T) are compact](../../kazhdan-property-t/amenable-groups-with-property-t-are-compact.md)
 - [Borel density theorem](borel-density-theorem.md)
 - [Amenable group (Følner condition)](../../amenable-groups/is-amenable.md)
+- [Finite index and finite coset spaces](../../../../GroupTheory/group-basics/coset-spaces-and-quotient-groups/multiplicativity-of-index-in-a-subgroup-chain/finite-index-and-finite-coset-spaces.md), for the fourth expansion item.
 
 ## Sources
 

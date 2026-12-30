@@ -15,7 +15,7 @@ The Lipschitz estimate applies to products with independently chosen parameters,
 
 ## Proof depends on
 
-- [Contracting blocks with independent parameters](contracting-blocks-with-independent-parameters.md)
+- [Contracting blocks with independent parameters](continuity-and-contraction-of-mixed-parameter-blocks.md)
 - [Continuity from comparison at one fixed point](continuity-from-comparison-at-one-fixed-point.md): restrict the continuous fixed point of the block family to diagonal parameter tuples.
 - [Iteration with a convergent parameter sequence](iteration-with-a-convergent-parameter-sequence.md): for each residue $j$ modulo the chosen block length $m$, apply the moving iteration to the consecutive parameter tuples starting at $km+j$; each tuple tends to $(\lambda,\ldots,\lambda)$.
 - [The fixed point of a contracting iterate](the-fixed-point-of-a-contracting-iterate.md): the fixed point for the limiting diagonal block $K_\lambda^m$ is fixed by $K_\lambda$.

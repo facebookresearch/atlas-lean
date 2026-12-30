@@ -28,14 +28,14 @@ namespace CategoryTheory.ShortComplex.SnakeInput
 
 variable {C D : Type*} [Category C] [Category D] [Abelian C] [Abelian D]
 
-/-- Let C,D be abelian categories and F : C → D preserve zero morphisms, finite limits and finite
-colimits. Let S consist of four short-complex rows L₀ → L₁ → L₂ → L₃, with L₀ the kernel and L₃
-the cokernel of L₁ → L₂. Assume L₁,L₂ are exact, L₁'s second arrow is epi and L₂'s first arrow
-is mono. Applying F to every object and map gives the corresponding snake-lemma input in D,
-preserving the kernel and cokernel rows, row exactness, and the required epi and mono arrows. -/
+/-- Let C,D be abelian categories and F : C → D preserve finite limits and finite colimits (such
+an F automatically preserves zero morphisms). Let S consist of four short-complex rows
+L₀ → L₁ → L₂ → L₃, with L₀ the kernel and L₃ the cokernel of L₁ → L₂. Assume L₁,L₂ are exact,
+L₁'s second arrow is epi and L₂'s first arrow is mono. Applying F to every object and map gives
+the corresponding snake-lemma input in D, preserving the kernel and cokernel rows, row
+exactness, and the required epi and mono arrows. -/
 noncomputable def mapExactFunctor (S : SnakeInput C) (F : C ⥤ D)
-    [F.PreservesZeroMorphisms] [PreservesFiniteLimits F]
-    [PreservesFiniteColimits F] : SnakeInput D where
+    [PreservesFiniteLimits F] [PreservesFiniteColimits F] : SnakeInput D where
   L₀ := F.mapShortComplex.obj S.L₀
   L₁ := F.mapShortComplex.obj S.L₁
   L₂ := F.mapShortComplex.obj S.L₂
@@ -88,8 +88,7 @@ noncomputable def mapExactFunctor (S : SnakeInput C) (F : C ⥤ D)
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem mapExactFunctorκ_φ₂ (S : SnakeInput C) (F : C ⥤ D)
-    [F.PreservesZeroMorphisms] [PreservesFiniteLimits F]
-    [PreservesFiniteColimits F] :
+    [PreservesFiniteLimits F] [PreservesFiniteColimits F] :
     pullbackComparison F S.L₁.g S.v₀₁.τ₃ ≫ (S.mapExactFunctor F).φ₂ = F.map S.φ₂ := by
   have hfst := pullbackComparison_comp_fst F S.L₁.g S.v₀₁.τ₃
   change pullbackComparison F S.L₁.g S.v₀₁.τ₃ ≫
@@ -100,8 +99,7 @@ private theorem mapExactFunctorκ_φ₂ (S : SnakeInput C) (F : C ⥤ D)
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem mapExactFunctorκ_φ₁ (S : SnakeInput C) (F : C ⥤ D)
-    [F.PreservesZeroMorphisms] [PreservesFiniteLimits F]
-    [PreservesFiniteColimits F] :
+    [PreservesFiniteLimits F] [PreservesFiniteColimits F] :
     pullbackComparison F S.L₁.g S.v₀₁.τ₃ ≫ (S.mapExactFunctor F).φ₁ = F.map S.φ₁ := by
   have := S.mono_L₂_f
   rw [← cancel_mono (F.map S.L₂.f)]
@@ -120,14 +118,14 @@ private theorem mapExactFunctorκ_φ₁ (S : SnakeInput C) (F : C ⥤ D)
         rw [F.map_comp]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Let C,D be abelian categories and F : C → D preserve zero morphisms, finite limits and finite
-colimits. Let S consist of four short-complex rows L₀ → L₁ → L₂ → L₃, with L₀ the kernel and L₃
-the cokernel of L₁ → L₂. Assume L₁,L₂ are exact, L₁'s second arrow is epi and L₂'s first arrow
-is mono. If δ_S : (L₀)₃ → (L₃)₁ is the snake connecting morphism, then the connecting morphism
-of the image diagram is F(δ_S) : F((L₀)₃) → F((L₃)₁), with the same sign convention. -/
+/-- Let C,D be abelian categories and F : C → D preserve finite limits and finite colimits (such
+an F automatically preserves zero morphisms). Let S consist of four short-complex rows
+L₀ → L₁ → L₂ → L₃, with L₀ the kernel and L₃ the cokernel of L₁ → L₂. Assume L₁,L₂ are exact,
+L₁'s second arrow is epi and L₂'s first arrow is mono. If δ_S : (L₀)₃ → (L₃)₁ is the snake
+connecting morphism, then the connecting morphism of the image diagram is
+F(δ_S) : F((L₀)₃) → F((L₃)₁), with the same sign convention. -/
 theorem mapExactFunctor_δ (S : SnakeInput C) (F : C ⥤ D)
-    [F.PreservesZeroMorphisms] [PreservesFiniteLimits F]
-    [PreservesFiniteColimits F] :
+    [PreservesFiniteLimits F] [PreservesFiniteColimits F] :
     (S.mapExactFunctor F).δ = F.map S.δ := by
   have := S.epi_L₁_g
   rw [← cancel_epi (F.map (pullback.snd S.L₁.g S.v₀₁.τ₃))]

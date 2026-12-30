@@ -11,3 +11,5 @@ Source: Mathlib, [`MulAction.IsMultiplyPretransitive`](https://github.com/leanpr
 ## Statements
 
 - [Pretransitivity on ordered tuples of distinct points](transitivity-on-tuples.md)
+- [Rank two and double cosets](rank-two-and-double-cosets.md) — detects double transitivity from the double cosets of a point stabilizer.
+- [Normalizers acting on fixed tuples](normalizer-on-fixed-tuples.md) — characterizes multiple transitivity on fixed points by conjugacy in a tuple stabilizer.

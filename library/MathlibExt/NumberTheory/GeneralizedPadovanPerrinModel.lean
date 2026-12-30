@@ -20,7 +20,7 @@ The `([k]; p; s)`-generalized Padovan–Perrin recurrence `v n = k₁ v (n - s) 
 has the characteristic polynomial `P(z) = z^{s+p} - k₁ z^p - k₂`. This file shows that `P` has
 only simple roots, stated as separability over `ℂ`, in two cases:
 
-* `padovanPerrin_charPoly_separable_of_p_eq_one`: `p = 1`, and `k₁, k₂, s` are positive integers
+* `padovanPerrin_charPoly_separable_of_p_eq_one`: `p = 1`, `k₁, s` are positive integers, `k₂ : ℕ`
   with `(-k₂ (s + 1) / (k₁ s))^s ≠ k₁ / (s + 1)`;
 * `padovanPerrin_charPoly_separable`: `k₁, k₂, p, s` are natural numbers with `k₁ > 0`, `p ≥ 2`,
   `p < s` and `k₁ ^ 2 < k₂`.
@@ -35,7 +35,8 @@ For `p = 1`, `P' = (s + 1) z^s - k₁`. Eliminating the leading power,
 `(s + 1) P - z P' = -(s k₁ z + (s + 1) k₂)`, so `a = -k₂ (s + 1) / (k₁ s)` is rational, and
 `P'(a) = 0` says `a^s = k₁ / (s + 1)`: this is the case the hypothesis excludes.
 
-For `p ≥ 1`, `z P'(z) = z^p ((s + p) z^s - p k₁)` and `P(0) = -k₂ ≠ 0`, so a common root `a`
+For `padovanPerrin_charPoly_separable` (where `p ≥ 2` and `k₁ ^ 2 < k₂`, hence `k₂ > 0`),
+`z P'(z) = z^p ((s + p) z^s - p k₁)` and `P(0) = -k₂ ≠ 0`, so a common root `a`
 satisfies `(s + p) a^s = p k₁`, and then `(s + p) P(a) = 0` gives `s k₁ a^p = -(s + p) k₂`.
 Taking absolute values, `|a|^s < k₁` and, as `k₁ ^ 2 < k₂`, `|a|^p > k₁ ≥ 1`. This is impossible
 for `p ≤ s`: if `|a| ≥ 1` then `|a|^p ≤ |a|^s`, and if `|a| < 1` then `|a|^p < 1`.
@@ -48,10 +49,8 @@ The conditions cannot be dropped. For `k₁ = 3`, `k₂ = 2`, `s = 2` both sides
 
 ## Implementation notes
 
-Both theorems keep the full names and statements they had as wanted theorems in
-`WantedExt.NumberTheory.GeneralizedPadovanPerrinModelWanted`.
-`padovanPerrin_charPoly_separable_of_p_eq_one` keeps the source's hypothesis `0 < k₂`, which its
-proof does not use; the unused-variables linter is turned off for this declaration only. The proof
+`padovanPerrin_charPoly_separable_of_p_eq_one` omits the unused hypothesis `0 < k₂` (the case
+`k₂ = 0` holds by the same proof). The proof
 of `padovanPerrin_charPoly_separable` uses `p ≥ 2` only through `p ≠ 0`, and `p < s` only through
 `p ≤ s`.
 
@@ -68,18 +67,17 @@ namespace MetaMathlibExt
 
 open Polynomial
 
--- `hk₂` is a hypothesis of the source statement, kept for fidelity; the proof does not need it.
-set_option linter.unusedVariables false in
-/-- **Simple roots of the Padovan–Perrin polynomial for $p = 1$.** Let $k_1, k_2, s$ be positive
-integers with $\left(-\frac{k_2 (s + 1)}{k_1 s}\right)^s \neq \frac{k_1}{s + 1}$. Then the
-polynomial $P(z) = z^{s+1} - k_1 z - k_2$ is separable over $\mathbb{C}$, that is, it has only
-simple roots.
+/-- **Simple roots of the Padovan–Perrin polynomial for $p = 1$.** Let $k_1, s$ be positive
+integers and $k_2 \in \mathbb{N}$ with
+$\left(-\frac{k_2 (s + 1)}{k_1 s}\right)^s \neq \frac{k_1}{s + 1}$. Then the polynomial
+$P(z) = z^{s+1} - k_1 z - k_2$ is separable over $\mathbb{C}$, that is, it has only simple roots.
 
 Source: Elen Viviani Pereira Spreafico, Mustapha Rachidi, and Paula Maria Machado Cruz Catarino,
 *On a Model of (k;p;s)-Generalized Padovan-Perrin and Fibonacci Fundamental System*, INTEGERS 24
-(2024), Article A49, Lemma 2 (`integers-2024-A49-lem-2`). -/
+(2024), Article A49, Lemma 2 (`integers-2024-A49-lem-2`).
+The source assumes $k_2 \ge 1$; the case $k_2 = 0$ is derived here. -/
 theorem padovanPerrin_charPoly_separable_of_p_eq_one (k₁ k₂ s : ℕ) (hk₁ : 0 < k₁)
-    (hk₂ : 0 < k₂) (hs : 0 < s)
+    (hs : 0 < s)
     (h : (-(k₂ : ℚ) * (s + 1) / (k₁ * s)) ^ s ≠ k₁ / (s + 1)) :
     (X ^ (s + 1) - C (k₁ : ℂ) * X - C (k₂ : ℂ)).Separable := by
   rw [separable_def, isCoprime_iff_aeval_ne_zero_of_isAlgClosed ℂ ℂ]

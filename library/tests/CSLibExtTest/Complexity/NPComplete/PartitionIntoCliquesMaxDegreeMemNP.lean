@@ -21,8 +21,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesMaxDegree
 open MetaMathlibExt.BitstringEncoding
 open PartitionIntoCliques (PartitionIntoCliquesInstance Graph)
 
-example (k : ℕ) (hk : 3 ≤ k) : partitionIntoCliquesMaxDegreeDec k ∈ Cslib.Complexity.NP :=
-  partitionIntoCliquesMaxDegree_mem_NP k hk
+example (k : ℕ) : partitionIntoCliquesMaxDegreeDec k ∈ Cslib.Complexity.NP :=
+  partitionIntoCliquesMaxDegree_mem_NP k
 
 private abbrev isolated (n : ℕ) : PartitionIntoCliquesInstance := (n, [], n)
 
@@ -38,7 +38,7 @@ example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
     (∀ i ∈ [reversedEdge, fourStar], ∀ w : List Bool, w.length ≤ p.eval (bitEncode i).length →
       R (bitEncode i, w) = false) := by
   classical
-  obtain ⟨p, R, hp, h⟩ := partitionIntoCliquesMaxDegree_mem_NP 3 le_rfl
+  obtain ⟨p, R, hp, h⟩ := partitionIntoCliquesMaxDegree_mem_NP 3
   refine ⟨p, R, hp, fun n hn => (h _).mp ?_, ?_⟩
   · simp only [partitionIntoCliquesMaxDegreeDec, bitDecode_bitEncode, decide_eq_true_eq]
     refine ⟨⟨by simp [PartitionIntoCliques.WellFormed, hn], fun v => ?_⟩,

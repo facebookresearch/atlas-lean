@@ -16,17 +16,12 @@ By contrast, boundedness is decidable in polynomial time for Gaussian Hamiltonia
 
 ## Proof depends on
 
-- [The ground energy of degree-8 bosonic Hamiltonians is undecidable](ground-energy-of-degree-8-bosonic-hamiltonians.md)
-
-## Expansion
-
-The proof reduces the ground-energy problem to boundedness. Given a degree-$8$ Hamiltonian $H$ on some modes whose ground energy is either at most $a$ or at least $b$, set $c=(a+b)/2$, add a fresh mode with number operator $N$, and form
-
-$$
-H'=N\otimes(H-c),
-$$
-
-of degree $2+8=10$ in the position and momentum operators, since $N$ has degree $2$ and $H$ degree $8$. Apply this to the Hamiltonians $H=r^{-1}\sum_i q_i(N_1,\dots,N_n)^2$ of the degree-8 construction, with $a=0$, $b=1/r$ and $c=1/(2r)$. Then $H'$ is diagonal in the Fock basis, hence essentially self-adjoint on the Schwartz space, and its coefficients are products of the bounded coefficients of $N$ and of $H$, together with $c\le1/2$, so they are bounded by a constant independent of the input. If $\lambda_{\min}(H)\le a$, then $H-c$ has spectrum below $0$ and, since $N$ takes every value in $\mathbb Z_+$, $H'$ is unbounded below; if $\lambda_{\min}(H)\ge b$, then $H-c\ge(b-a)/2=1/(2r)>0$ and $H'\ge0$ is bounded below. A Hamiltonian of degree $10$ also has degree at most $d$ for every $d\ge10$. So $H\mapsto H'$ sends yes instances of the ground-energy problem to Hamiltonians unbounded below and no instances to bounded ones; composed with the reduction of the degree-8 page it many-one reduces every recursively enumerable set to the complement of $\mathsf{HBound}^d_{\mathcal H}$, so the complement is $\mathbf{RE}$-hard, that is, $\mathsf{HBound}^d_{\mathcal H}$ is $\mathbf{co}$-$\mathbf{RE}$-hard. The step that $N$ takes every value in $\mathbb Z_+$ is the spectrum of the number operator, and a good expansion links a page for it.
+- [The ground energy of degree-8 bosonic Hamiltonians is undecidable](degree-8-bosonic-ground-energy-is-undecidable.md)
+- [Eigenvalues $m=0,1,\ldots$ of the one-mode number operator on Hermite functions (oscillator energies $2m+1$ at unit frequency)](../../../../Analysis/hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/cartesian-hermite-eigenbases/energy-of-each-hermite-factor.md)
+- [Orthonormality of the Cartesian oscillator eigenstates](../../harmonic-oscillator-eigenstates/eigenstates-orthonormal-of-one-dim.md)
+- [The finite span of the unit-width Hermite functions](../../../../Analysis/hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/cartesian-hermite-eigenbases/finite-span-of-hermite-gaussian-factors.md)
+- [Density of polynomial multiples of a Gaussian in Euclidean space](../../../../Analysis/hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/cartesian-hermite-eigenbases/density-of-polynomial-gaussians-in-euclidean-space.md)
+- [Essential self-adjointness of a symmetric operator with an orthonormal eigenbasis in its domain](../../../../Analysis/operator-theory/spectral-theory/partial-hilbert-operators/essential-self-adjointness-from-an-orthonormal-eigenbasis.md)
 
 ## Sources
 

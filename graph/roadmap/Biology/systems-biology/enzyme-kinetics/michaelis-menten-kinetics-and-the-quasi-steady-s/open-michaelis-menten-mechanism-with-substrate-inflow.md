@@ -6,7 +6,7 @@ $$\dot s = k_0 - k_1(e_T - c)s + k_{-1}c, \qquad \dot c = k_1(e_T - c)s - (k_{-1
 
 The open standard quasi-steady-state approximation (sQSSA) replaces $c$ by $w(s) = k_1 e_T s/(k_1 s + k_{-1} + k_2)$, giving $\dot s = k_0 - k_2 e_T s/(K_M + s)$ with $K_M = (k_{-1} + k_2)/k_1$.
 
-1. **Equilibria and invariance.** The first quadrant is positively invariant and solutions exist for all $t \ge 0$; if $k_{-1} + k_2 > 0$ they enter the invariant strip $c \le e_T$. Under the genericity conditions $k_1 \ne 0$, $k_2 \ne 0$, $k_2 e_T \ne k_0$ there is exactly one stationary point
+1. **Equilibria and invariance.** The first quadrant is positively invariant and solutions exist for all $t \ge 0$; if $k_{-1} + k_2 > 0$ and $e_T > 0$ they enter the invariant strip $c \le e_T$. Under the genericity conditions $k_1 \ne 0$, $k_2 \ne 0$, $k_2 e_T \ne k_0$ there is exactly one stationary point
 
 $$P_0 = \Bigl(\frac{(k_{-1} + k_2)k_0}{k_1(k_2 e_T - k_0)},\ \frac{k_0}{k_2}\Bigr),$$
 

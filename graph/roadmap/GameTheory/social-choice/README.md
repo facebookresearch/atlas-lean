@@ -44,7 +44,9 @@ For a semester course with worked problems, start with [Social choice and rank a
 - [The best minimum received value in the eleven-good instance is 20](eleven-good-instance-has-best-minimum-value-20.md)
 - [The universal maximin-share guarantee for goods is at most 20/21](universal-maximin-share-upper-bound-for-goods.md)
 - [Optimal metric distortion of randomized voting](optimal-metric-distortion-of-randomized-voting.md)
-- [Condorcet dimension](condorcet-dimension.md)
+- [Condorcet winning sets and the Condorcet dimension](condorcet-winning-sets-and-condorcet-dimension.md)
+- [An election with fifteen voters and fifteen candidates has Condorcet dimension 3](election-with-condorcet-dimension-3.md)
+- [Five candidates always suffice for a Condorcet winning set](five-candidates-suffice-for-a-condorcet-winning-set.md)
 - [Maximum size of Condorcet domains](maximum-size-of-condorcet-domains.md)
 
 - [Existence of complete EFX allocations](existence-of-complete-efx-allocations.md)

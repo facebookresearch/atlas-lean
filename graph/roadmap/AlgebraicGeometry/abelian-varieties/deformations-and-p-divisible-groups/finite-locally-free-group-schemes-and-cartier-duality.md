@@ -51,37 +51,50 @@ isogeny with $\operatorname{Ker}(f)^D$ (van der Geer–Moonen, Theorem (7.5)).
 - [The sheaf of morphisms between two sheaves](../../../CategoryTheory/sites-and-sheaves/sheaf-of-morphisms-of-sheaves.md),
   for the sheaf $\underline{\operatorname{Hom}}(G, \mathbb{G}_m)$, taken between sheaves of groups
   so that its sections are homomorphisms
+- [The abelian structure on a category of sheaves](../../../CategoryTheory/sites-and-sheaves/sheafification-and-limits-of-sheaves/the-abelian-structure-on-a-category-of-sheaves/statement.md),
+  for cokernels and exact sequences of fppf sheaves of abelian groups
+- [Quotient sheaf of a pre-relation](../../grothendieck-topologies/zariski-flat-and-quasi-compact-topologies/quotient-sheaf-of-a-pre-relation.md),
+  for the fppf orbit sheaves $G/H$ in 1 and $X/G$ in 3
 
 ## Proof depends on
 
+- [Quotients of schemes by finite locally free equivalence relations](../../schemes-and-morphisms/quotients-by-finite-locally-free-relations/exists-quotient-of-finite-locally-free-e.md),
+  for the finite locally free surjection with kernel pair $H \times_S G \rightrightarrows G$ in 1
+- [A scheme representing a quotient sheaf](../../grothendieck-topologies/zariski-flat-and-quasi-compact-topologies/representing-a-quotient-sheaf.md),
+  for the fppf representability criterion in 1
+- [Fibre rank of a composite of finite flat morphisms](../../schemes-and-morphisms/properties-of-morphisms/finiteness-presentation-and-separatedness/finrank-comp-of-finrank-eq-const.md),
+  for rank multiplication in 1 where $G \to G/H$ has constant fibre rank
 - [Closed immersions are the proper monomorphisms](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/zariski-s-main-theorem/closed-immersion-iff-proper-and-mono.md),
-  for the converse in 1: the monomorphism $G / K \to G''$, a morphism of finite $S$-schemes, is
-  proper, hence a closed immersion
+  for the closed immersion criterion for $G/K \to G''$ in 1
 - [Closed immersions preserving the rank over the base are isomorphisms](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/closed-and-open-immersions/is-iso-of-is-closed-immersion-of-finrank.md),
-  for the converse in 1: a closed immersion $G / K \to G''$ between finite locally free $S$-schemes
-  of the same rank is an isomorphism
+  for the equal-rank isomorphism criterion in 1
 - [Spectra of commutative Hopf algebras](../../schemes-and-morphisms/group-schemes-and-hopf-algebras/affine-group-schemes-and-hopf-algebras/spec-of-commutative-hopf-algebras.md),
-  for the group scheme $\operatorname{Spec}$ of the dual Hopf algebra over an affine open subscheme
-  on which $G$ is finite free, the candidate for $G^D$ there (Oort, I.2); its identification with
-  the character sheaf, the gluing and biduality are further steps
+  for the group scheme structure on a Hopf spectrum in 2
+- [Cartier dual of a Hopf spectrum](../../group-schemes/finite-locally-free/cartier-dual-hopf-spec-iso.md),
+  for the affine candidate $\operatorname{Spec}(A^\vee)$ for $G^D$ in 2 (Oort, I.2), where $A$ is the
+  coordinate Hopf algebra of $G$ over an affine open $\operatorname{Spec} R$ and
+  $A^\vee = \operatorname{Hom}_R(A,R)$
+- [The coordinate Hopf algebra of a Cartier dual](../../group-schemes/finite-locally-free/coordinate-hopf-algebra-cartier-dual-nat.md),
+  for the natural identification of the affine dual's coordinate Hopf algebra with $A^\vee$
+- [Cartier duality is involutive](../../group-schemes/finite-locally-free/cartier-dual-dual-nat-iso.md),
+  for the natural double-dual isomorphism over an affine base
 
 ## Expansion
 
-A good expansion has pages for: the affine model of $G^D$, the dual Hopf algebra of the coordinate
-algebra $H$ of $G$ over an affine open $\operatorname{Spec} R$ of $S$ on which $H$ is finite free
-(stated in the project as `CartierDual R H`, defined as `Module.Dual`,
-MathlibExt/RingTheory/HopfAlgebra/CartierDual.lean:54–56, with its Hopf algebra structure
-`CartierDual.instHopfAlgebra`, MathlibExt/RingTheory/HopfAlgebra/CartierDual.lean:1114–1118); the
-identification of its spectrum with the character sheaf, the gluing of these local identifications
-and biduality (Oort, I.2); the existence of fppf quotients of finite locally free group schemes by
-finite locally free closed subgroups, with the multiplicativity of ranks (Stacks Project, Tag 07S7,
-which applies to the action of $H$ on the affine $S$-scheme $G$); the exactness of Cartier duality
-(Tate, §§1.2–1.3); and, for 3, where the quotient is assumed to be a scheme, the descent of line
-bundles along the $G$-torsor $X \to Y$ (van der Geer–Moonen, (7.2)–(7.4)).
-
-A good expansion also states and links:
-
-- quotients of fppf sheaves of abelian groups, for the statement
+- Agreement of the fppf orbit sheaf $G/H$ with the cokernel of $H \hookrightarrow G$ in
+  sheaves of abelian groups.
+- The $H$-torsor structure of $G \to G/H$ (Stacks Project, Tag 07S7,
+  which applies to the action of $H$ on the affine $S$-scheme $G$).
+- Finite local freeness of $G/H$ over $S$.
+- The fibre rank of $G \to G/H$ as the pullback of the rank of $H$ over $S$.
+- Representation of the character sheaf by $\operatorname{Spec}(A^\vee)$ over $\operatorname{Spec} R$.
+- Gluing of the local character-sheaf identifications over $S$.
+- Identification of affine biduality with the canonical evaluation map to the double character
+  sheaf (Oort, I.2).
+- Exactness of Cartier duality for fppf short exact sequences (Tate, §§1.2–1.3).
+- Descent of line bundles along the $G$-torsor $X \to Y$ in 3 (van der Geer–Moonen, (7.2)–(7.4)).
+- Classification of $G_T$-linearisations of $\mathcal{O}_{X_T}$ by characters of $G_T$ under
+  the universal pushforward hypothesis in 3.
 
 ## Sources
 

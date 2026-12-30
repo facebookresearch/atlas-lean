@@ -551,21 +551,6 @@ private def fwdOrd {σ : Type*} [Fintype σ] [DecidableEq σ]
     (I J K : Interp σ) : Prop :=
   J ∈ upd {I} {J, K}
 
-private theorem fwdOrd_refl {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (upd : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ))
-    (h : SatisfiesKMUpdate upd) (I J : Interp σ) : fwdOrd upd I J J := by
-  classical
-  unfold fwdOrd
-  have hJJ : ({J, J} : Finset (Interp σ)) = {J} :=
-    Finset.insert_eq_of_mem (Finset.mem_singleton_self J)
-  rw [hJJ]
-  have hne : (upd {I} {J}).Nonempty :=
-    h.u3 {I} {J} ⟨I, Finset.mem_singleton_self I⟩
-      ⟨J, Finset.mem_singleton_self J⟩
-  have hsub : upd {I} {J} ⊆ {J} := h.u1 {I} {J}
-  rw [hne.subset_singleton_iff.mp hsub]
-  exact Finset.mem_singleton_self J
-
 private theorem fwdOrd_faithful {σ : Type*} [Fintype σ] [DecidableEq σ]
     (upd : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ))
     (h : SatisfiesKMUpdate upd) (I J : Interp σ) (hne : I ≠ J) :

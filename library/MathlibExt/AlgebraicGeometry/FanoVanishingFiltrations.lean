@@ -79,9 +79,12 @@ def localSectionValue {X Y : ComplexVariety} {f : Y ⟶ X} {y : Y.left}
     (hU.val.app (op ⊤)).hom (1 : Γ(e.openSet.toScheme, ⊤))
   (Y.left.presheaf.germ e.openSet y e.contains).hom (e.openSet.topIso.hom value)
 
-/-- The actual prime-divisor point. -/
+/-- The actual prime-divisor point: the image in `Y` of the generic point of the closed
+subscheme of `D`. Only irreducibility of that subscheme is needed for the generic point; the
+prime-divisor point, where the subscheme is integral (as `DivisorialModel` requires), is the
+special case. -/
 abbrev divisorPoint (Y : ComplexVariety) (D : Y.left.IdealSheafData)
-    [IsIntegral D.subscheme] : Y.left := D.subschemeι (_root_.genericPoint D.subscheme)
+    [IrreducibleSpace D.subscheme] : Y.left := D.subschemeι (_root_.genericPoint D.subscheme)
 
 /-- A smooth birational model with a genuine prime divisor and exact local data. -/
 structure DivisorialModel {X : ComplexVariety} {n : ℕ} (F : FanoData X n) where
@@ -143,8 +146,10 @@ def vanishingSubspace {X : ComplexVariety} {n : ℕ} {F : FanoData X n}
   Submodule.span ℂ {s | localSectionValue (D.frames m) s ∈
     IsLocalRing.maximalIdeal (LocalRing D.Y (divisorPoint D.Y D.divisor)) ^ j}
 
-/-- A genuine local unit does not change membership in an actual ideal-adic filtration. -/
-theorem idealVanishing_unit_iff {R : Type} [CommRing R] (I : Ideal R) (u : Rˣ) (a : R) :
+/-- A genuine local unit does not change membership in an actual ideal-adic filtration.
+This holds for left multiplication by a unit and an ideal of any semiring; the commutative
+local ring of the filtration is a special case. -/
+theorem idealVanishing_unit_iff {R : Type*} [Semiring R] (I : Ideal R) (u : Rˣ) (a : R) :
     (u : R) * a ∈ I ↔ a ∈ I := by
   constructor
   · intro h

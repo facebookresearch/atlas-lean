@@ -19,20 +19,26 @@ public import Mathlib.Algebra.Module.Submodule.LinearMap
 /-!
 # A directed submodule supremum is its categorical union colimit
 
-Let R be a ring, M an R-module and I a nonempty directed preorder.
+Let R be a ring, M an R-module and I a directed preorder.
 For a monotone family S_i⊆M, the inclusions S_i→S_j, i≤j, form
 a module diagram. Its supremum ⨆_i S_i is the directed union
-and is the colimit in the carrier world of M.
+and is the colimit in the carrier world of M. The index may be
+empty: then the supremum is the zero module, which is initial;
+the nonempty directed case is the special case usually stated.
 
 A compatible family of linear maps out of the stages extends uniquely
 to the supremum, retaining its value on every represented stage
-element. The colimit also holds after forgetting the module structure.
+element. For nonempty I the colimit also holds after forgetting the
+module structure (the empty type receives a cocone from the empty
+diagram, so nonemptiness is needed there).
 The scalar, carrier and index worlds u,v,w are independent, and
 the index world need not be bounded by the carrier world.
 
-A linear map f:M→N with f(S_i)⊆T_i induces the corresponding
-map on the suprema. When both families are monotone, its stage
-maps form a diagram morphism and commute with the colimit legs.
+For arbitrary families S_i⊆M, T_i⊆N over any index type, a linear
+map f:M→N with f(S_i)⊆T_i induces the corresponding map on the
+suprema; this needs only a semiring and additive commutative monoids.
+When both families are monotone, its stage maps form a diagram
+morphism and commute with the colimit legs.
 -/
 
 @[expose] public section
@@ -43,6 +49,8 @@ open CategoryTheory CategoryTheory.Limits
 universe u v w
 
 namespace ModuleCat.DirectedSubmoduleColimit
+
+section Ambient
 
 variable {R : Type u} [Ring R] {M : Type v} [AddCommGroup M] [Module R M]
   {ι : Type w} [Preorder ι]
@@ -163,57 +171,99 @@ def descLinear (S : ι → Submodule R M) (hS : Monotone S)
       _ = r • descFunction S hS s (k xi) :=
         congrArg (fun y => r • y) (descFunction_inclusion S hS s i xi).symm
 
-/-- For a ring R and a monotone submodule family S_i⊆M
-on a nonempty directed preorder, the inclusion cocone with
-point ⨆_i S_i is a colimit in ModuleCat^v(R).
-Its universal map is the linear descent of the stage maps. -/
-def isColimit (S : ι → Submodule R M) (hS : Monotone S) : IsColimit (cocone S hS) where
-  desc s := ModuleCat.ofHom (descLinear S hS s)
-  fac s i := by
-    apply ModuleCat.hom_ext
-    ext x
-    exact descFunction_inclusion S hS s i x
-  uniq s m hm := by
-    apply ModuleCat.hom_ext
-    ext x
-    obtain ⟨i, hx⟩ := (Submodule.mem_iSup_of_directed S hS.directed_le).mp x.property
-    let xi : S i := ⟨x.val, hx⟩
-    have he : Submodule.inclusion (le_iSup S i) xi = x := Subtype.ext rfl
-    rw [← he]
-    have h := congrArg (fun f : ModuleCat.of R (S i) ⟶ s.pt => f.hom xi) (hm i)
-    exact h.trans (descFunction_inclusion S hS s i xi).symm
+end Directed
 
-/-- For a monotone submodule family S_i⊆M on a nonempty
-directed preorder I, the inclusion diagram has a colimit,
+section DirectedOrder
+
+variable [IsDirectedOrder ι]
+
+/-- For a ring R and a monotone submodule family S_i⊆M
+on a directed preorder I, the inclusion cocone with
+point ⨆_i S_i is a colimit in ModuleCat^v(R).
+For nonempty I its universal map is the linear descent of the
+stage maps; for empty I the supremum is the zero module and the
+universal map is zero. The nonempty directed case is the special
+case usually stated. -/
+def isColimit (S : ι → Submodule R M) (hS : Monotone S) : IsColimit (cocone S hS) := by
+  classical
+  by_cases hι : Nonempty ι
+  · exact
+      { desc := fun s => ModuleCat.ofHom (descLinear S hS s)
+        fac := fun s i => by
+          apply ModuleCat.hom_ext
+          ext x
+          exact descFunction_inclusion S hS s i x
+        uniq := fun s m hm => by
+          apply ModuleCat.hom_ext
+          ext x
+          obtain ⟨i, hx⟩ := (Submodule.mem_iSup_of_directed S hS.directed_le).mp x.property
+          let xi : S i := ⟨x.val, hx⟩
+          have he : Submodule.inclusion (le_iSup S i) xi = x := Subtype.ext rfl
+          rw [← he]
+          have h := congrArg (fun f : ModuleCat.of R (S i) ⟶ s.pt => f.hom xi) (hm i)
+          exact h.trans (descFunction_inclusion S hS s i xi).symm }
+  · haveI : IsEmpty ι := not_nonempty_iff.mp hι
+    exact
+      { desc := fun _ => 0
+        fac := fun _ i => isEmptyElim i
+        uniq := fun _ _ _ => by
+          apply ModuleCat.hom_ext
+          ext x
+          have hall : ∀ y : ↥(⨆ i, S i : Submodule R M), y = 0 := by
+            rintro ⟨z, hz⟩
+            apply Subtype.ext
+            have e : (⨆ i, S i : Submodule R M) = ⊥ := iSup_of_empty S
+            rw [e] at hz
+            exact (Submodule.mem_bot R).mp hz
+          have hx : x = 0 := hall x
+          subst hx
+          simp }
+
+/-- For a monotone submodule family S_i⊆M on a directed
+preorder I, possibly empty, the inclusion diagram has a colimit,
 namely its supremum submodule inside M.
 This is existence for that diagram, with independent scalar,
 index and carrier worlds. -/
 instance hasColimit (S : ι → Submodule R M) (hS : Monotone S) :
     HasColimit (diagram S hS) := ⟨_, isColimit S hS⟩
 
-section Coefficients
+end DirectedOrder
 
-variable {N : Type v} [AddCommGroup N] [Module R N]
+end Ambient
 
-/-- For a monotone directed nonempty family S_i⊆M,
-an arbitrary family T_i⊆N and an R-linear map f with
-f(S_i)⊆T_i, there is an R-linear map
+section SupremumMap
+
+variable {R : Type u} [Semiring R] {M N : Type v} [AddCommMonoid M] [Module R M]
+  [AddCommMonoid N] [Module R N] {ι : Type w}
+
+/-- For a semiring R, arbitrary families S_i⊆M and T_i⊆N
+of submodules over any index type and an R-linear map f
+with f(S_i)⊆T_i, there is an R-linear map
 ⨆_i S_i→⨆_i T_i with underlying value f(x).
-The target family need not be assumed monotone for this map. -/
-def iSupMap (S : ι → Submodule R M) (hS : Monotone S) (T : ι → Submodule R N)
+Neither family needs to be monotone and no order on the index
+is used; the monotone directed nonempty case is a special case. -/
+def iSupMap (S : ι → Submodule R M) (T : ι → Submodule R N)
     (f : M →ₗ[R] N) (hf : ∀ i x, x ∈ S i → f x ∈ T i) :
     ↥(⨆ i, S i : Submodule R M) →ₗ[R] ↥(⨆ i, T i : Submodule R N) :=
   (f.domRestrict (⨆ i, S i : Submodule R M)).codRestrict (⨆ i, T i : Submodule R N) (fun x => by
-    obtain ⟨i, hx⟩ := (Submodule.mem_iSup_of_directed S hS.directed_le).mp x.property
-    exact Submodule.mem_iSup_of_mem i (hf i x.val hx))
+    have hle : (⨆ i, S i : Submodule R M) ≤ (⨆ i, T i : Submodule R N).comap f :=
+      iSup_le fun i y hy => Submodule.mem_iSup_of_mem i (hf i y hy)
+    exact hle x.property)
 
 /-- For a stage-preserving R-linear map f:M→N, the induced
 map ⨆_i S_i→⨆_i T_i sends an element represented by x∈M
 to the element represented by f(x)∈N.
-The source family is monotone on a nonempty directed preorder. -/
-lemma iSupMap_val (S : ι → Submodule R M) (hS : Monotone S) (T : ι → Submodule R N)
+No monotonicity or order on the index is assumed. -/
+lemma iSupMap_val (S : ι → Submodule R M) (T : ι → Submodule R N)
     (f : M →ₗ[R] N) (hf : ∀ i x, x ∈ S i → f x ∈ T i) (x : ↥(⨆ i, S i : Submodule R M)) :
-    (iSupMap S hS T f hf x).val = f x.val := rfl
+    (iSupMap S T f hf x).val = f x.val := rfl
+
+end SupremumMap
+
+section Coefficients
+
+variable {R : Type u} [Ring R] {M N : Type v} [AddCommGroup M] [Module R M]
+  [AddCommGroup N] [Module R N] {ι : Type w} [Preorder ι]
 
 /-- For monotone submodule families S_i⊆M,T_i⊆N and
 an R-linear f with f(S_i)⊆T_i, its restrictions S_i→T_i
@@ -228,34 +278,33 @@ def coefficientDiagramMap (S : ι → Submodule R M) (hS : Monotone S)
     ext x
     rfl
 
-/-- For monotone directed nonempty families S_i,T_i and
+/-- For monotone families S_i,T_i on a preorder and
 an R-linear map f preserving each stage, the square
 S_i→⨆S and T_i→⨆T commutes with f|_(S_i) and the
 induced supremum map. Both paths have underlying value f(x). -/
 lemma inclusion_coefficient (S : ι → Submodule R M) (hS : Monotone S)
     (T : ι → Submodule R N) (hT : Monotone T) (f : M →ₗ[R] N)
     (hf : ∀ i x, x ∈ S i → f x ∈ T i) (i : ι) :
-    (cocone S hS).ι.app i ≫ ModuleCat.ofHom (iSupMap S hS T f hf) =
+    (cocone S hS).ι.app i ≫ ModuleCat.ofHom (iSupMap S T f hf) =
       (coefficientDiagramMap S hS T hT f hf).app i ≫ (cocone T hT).ι.app i := by
   apply ModuleCat.hom_ext
   ext x
   rfl
 
-/-- For monotone directed nonempty submodule families
-S_i⊆M,T_i⊆N and a stage-preserving R-linear f, universal
-descent of the T-cocone precomposed with the restricted
+/-- For monotone submodule families S_i⊆M,T_i⊆N on a
+directed preorder (possibly empty) and a stage-preserving R-linear f,
+universal descent of the T-cocone precomposed with the restricted
 stage maps equals the induced map ⨆S→⨆T. -/
-lemma desc_coefficient (S : ι → Submodule R M) (hS : Monotone S)
+lemma desc_coefficient [IsDirectedOrder ι] (S : ι → Submodule R M) (hS : Monotone S)
     (T : ι → Submodule R N) (hT : Monotone T) (f : M →ₗ[R] N)
     (hf : ∀ i x, x ∈ S i → f x ∈ T i) :
     (isColimit S hS).desc ((Cocone.precompose
       (coefficientDiagramMap S hS T hT f hf)).obj (cocone T hT)) =
-        ModuleCat.ofHom (iSupMap S hS T f hf) := by
+        ModuleCat.ofHom (iSupMap S T f hf) := by
   apply (isColimit S hS).hom_ext
   intro i
   exact ((isColimit S hS).fac _ i).trans
     (inclusion_coefficient S hS T hT f hf i).symm
 
 end Coefficients
-end Directed
 end ModuleCat.DirectedSubmoduleColimit

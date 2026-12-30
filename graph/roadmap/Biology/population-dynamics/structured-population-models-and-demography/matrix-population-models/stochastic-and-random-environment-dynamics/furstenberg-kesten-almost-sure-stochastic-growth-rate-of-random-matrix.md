@@ -6,16 +6,32 @@ $$a = \lim_{t \to \infty} \frac1t \log N_t(i) = \lim_{t \to \infty} \frac1t \log
 
 exists almost surely and is deterministic: almost every realization gives the same value, for every stage $i$, because the environmental process is ergodic; it is the stochastic growth rate, the leading Lyapunov exponent of the random matrix product (Steinsaltz, Tuljapurkar and Horvitz, Section 2, under the conditions above). The normalized structure $N_t/\sum_i N_t(i)$ need not converge almost surely; it converges in distribution. The existence of the leading Lyapunov exponent goes back to Furstenberg and Kesten (1960).
 
+## Depends on
+
+- [Independence of the environmental variables in the i.i.d. model](../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Equality in distribution of the environmental variables in the i.i.d. model](../../../../../Probability/foundations/identically-distributed-random-variables/equality-in-distribution-on-possibly-different-m.md)
+- [Finite-state Markov chain](../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/is-finite-markov-chain.md)
+- [Ergodicity of a finite Markov chain](../../../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/is-ergodic.md)
+- [Stationary distribution of the chain](../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md)
+- [Forward product of population projection matrices](../forward-product.md)
+- [Logarithm of the norm of a random matrix product](../log-norm-product.md)
+- [Normalization of a population vector](../normalize.md)
+
 ## Proof depends on
 
+- [Ergodicity of the shift under the i.i.d. law](../../../../../Dynamics/ergodic-theory/mixing/ergodic-shift.md)
+- [Ergodicity of the shift under the stationary law of an irreducible finite Markov chain](../../../../../Dynamics/ergodic-theory/entropy-of-factors-and-processes/stationary-laws-on-markov-paths.md)
 - [Kingman's subadditive ergodic theorem](../../../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/kingman-s-subadditive-ergodic-theorem/kingman-ae-general.md)
+- [Furstenberg–Kesten theorem for stationary random matrices with $E \log^+\|X_1\| < \infty$: almost-sure convergence of $\frac1n\log\|X_n \cdots X_1\|$ and constancy of the limit under ergodicity](../furstenberg-kesten.md)
+- [Independence of the limiting growth rate from the choice of equivalent matrix norm](../../../../../Dynamics/ergodic-theory/measured-matrix-cocycles/norm-growth.md)
+- [Uniform geometric contraction in Hilbert's projective metric](../hilbert-metric-forward-product-le.md)
+- [Demographic weak ergodicity for products from an ergodic set of matrices](../tendsto-normalize-sub.md)
 
 ## Expansion
 
-1. The model: the environmental process, the projection matrices and conditions (i)–(ii), which give demographic weak ergodicity.
-2. The general theorem for stationary random matrices with $E \log^+\|X_1\| < \infty$: $\frac1n\log\|X_n \cdots X_1\|$ converges almost surely, to a constant under ergodicity, by subadditivity and Kingman's theorem.
-3. Independence of the norm, and the identification of the norm growth rate with the growth rate of every stage under conditions (i)–(ii).
-4. Convergence in distribution of the normalized structure, as a separate statement.
+1. Finiteness of the matrix norm growth rate under conditions (i)–(ii) and its equality with the growth rates of every stage and of the total population.
+2. Convergence in distribution of the normalized structure, as a separate statement.
+3. A model satisfying (i)–(ii) in which the normalized structure has no almost-sure limit.
 
 ## Sources
 

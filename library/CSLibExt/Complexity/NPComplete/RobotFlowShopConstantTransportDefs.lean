@@ -17,10 +17,6 @@ public import CSLibExt.Complexity.NPComplete.FlowShopSchedulingDefs
 
 Two-machine flow shop, single transport robot, constant transport times.
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.RobotFlowShopConstantTransportWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`.
-
 INSTANCE: two machines `M₁, M₂` in a flow shop and jobs `j`, each consisting of an operation of
 length `p₁ⱼ ∈ ℤ₀⁺` on `M₁` followed by an operation of length `p₂ⱼ ∈ ℤ₀⁺` on `M₂`, each machine
 processing at most one operation at a time; between its two operations each job is transported

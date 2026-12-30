@@ -224,42 +224,25 @@ private theorem paramsAux_cost (acc S K : ℕ) (as : List ℕ) :
     rw [hsum, ih]
     ring_nf
 
+private theorem sum_consecutive_pairs {α : Type} [AddCommMonoid α] {n : ℕ}
+    (f : Fin (2 * n) → α) :
+    ∑ u, f u = ∑ i : Fin n, (f ⟨2 * i.1, by omega⟩ + f ⟨2 * i.1 + 1, by omega⟩) := by
+  let e : Fin n × Fin 2 ≃ Fin (2 * n) := finProdFinEquiv.trans (finCongr (Nat.mul_comm n 2))
+  rw [← Equiv.sum_comp e f, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Fin.sum_univ_two]
+  have he (j : Fin 2) : e (i, j) = ⟨2 * i.1 + j.1, by omega⟩ := Fin.ext (Nat.add_comm _ _)
+  simp [he]
+
 private theorem halfLengths_sum_pairs (as : List ℕ) :
     (halfLengths as).sum =
       ∑ i : Fin as.length,
         ((halfLengths as)[2 * i.1]'(by rw [halfLengths, halfLengthsAux_length]; omega) +
           (halfLengths as)[2 * i.1 + 1]'(by rw [halfLengths, halfLengthsAux_length]; omega)) := by
-  suffices ∀ acc (bs : List ℕ),
-      (halfLengthsAux acc bs).sum =
-        ∑ i : Fin bs.length,
-          ((halfLengthsAux acc bs)[2 * i.1]'(by rw [halfLengthsAux_length]; omega) +
-            (halfLengthsAux acc bs)[2 * i.1 + 1]'(by rw [halfLengthsAux_length]; omega)) from
-    this 2 as
-  intro acc bs
-  induction bs generalizing acc with
-  | nil => simp [halfLengthsAux]
-  | cons a bs ih =>
-    have hsum :
-        ∑ i : Fin (bs.length + 1),
-          ((halfLengthsAux acc (a :: bs))[2 * i.1]'(by rw [halfLengthsAux_length]; simp; omega) +
-            (halfLengthsAux acc (a :: bs))[2 * i.1 + 1]'(by
-              rw [halfLengthsAux_length]; simp; omega)) =
-        (acc + (acc + a)) +
-        ∑ i : Fin bs.length,
-          ((halfLengthsAux (acc + a + 1) bs)[2 * i.1]'(by rw [halfLengthsAux_length]; omega) +
-            (halfLengthsAux (acc + a + 1) bs)[2 * i.1 + 1]'(by
-              rw [halfLengthsAux_length]; omega)) := by
-      rw [Fin.sum_univ_succ]
-      refine congrArg₂ (· + ·) (by simp [halfLengthsAux]) ?_
-      refine Finset.sum_congr rfl fun i _ => ?_
-      simp only [Fin.val_succ, halfLengthsAux, Nat.mul_succ, Nat.add_assoc]
-      rfl
-    change (halfLengthsAux acc (a :: bs)).sum =
-      ∑ i : Fin (bs.length + 1),
-        ((halfLengthsAux acc (a :: bs))[2 * i.1]'(by rw [halfLengthsAux_length]; simp; omega) +
-          (halfLengthsAux acc (a :: bs))[2 * i.1 + 1]'(by rw [halfLengthsAux_length]; simp; omega))
-    rw [hsum, ← ih (acc + a + 1)]
-    simp [halfLengthsAux, Nat.add_assoc]
+  have hlen : (halfLengths as).length = 2 * as.length := halfLengthsAux_length 2 as
+  rw [← Fin.sum_univ_getElem, ← Equiv.sum_comp (finCongr hlen).symm
+    (fun u : Fin (halfLengths as).length => (halfLengths as)[u.1]), sum_consecutive_pairs]
+  rfl
 
 /-! #### Pure algebraic lower bound for common preferred midtime -/
 
@@ -314,24 +297,16 @@ private def rankEquivPos (n : ℕ) : Fin (2 * n + 1) ≃ Fin (2 * n + 1) where
 
 private theorem posWeight_rankToPos (n : ℕ) (u : Fin (2 * n + 1)) :
     posWeight n (rankToPos n u) = rankWeight n u := by
-  unfold rankToPos
   by_cases h0 : u.1 = 0
-  · simp [h0, posWeight, rankWeight]
-  · by_cases hm : u.1 % 2 = 1
-    · have hne : n - 1 - (u.1 - 1) / 2 ≠ n := by omega
-      have hmin : min (n - 1 - (u.1 - 1) / 2) (2 * n - (n - 1 - (u.1 - 1) / 2)) =
-          n - 1 - (u.1 - 1) / 2 := by omega
-      have hcast : ((n - 1 - (u.1 - 1) / 2 : ℕ) : ℝ) + 1 = ((n - (u.1 - 1) / 2 : ℕ) : ℝ) := by
-        exact_mod_cast (show n - 1 - (u.1 - 1) / 2 + 1 = n - (u.1 - 1) / 2 by omega)
-      simp only [h0, hm, ↓reduceDIte, ↓reduceIte, posWeight, rankWeight, Fin.val_mk, hne, hmin]
-      linarith
-    · have hne : n + 1 + (u.1 - 1) / 2 ≠ n := by omega
-      have hmin : min (n + 1 + (u.1 - 1) / 2) (2 * n - (n + 1 + (u.1 - 1) / 2)) =
-          n - 1 - (u.1 - 1) / 2 := by omega
-      have hcast : ((n - 1 - (u.1 - 1) / 2 : ℕ) : ℝ) + 1 = ((n - (u.1 - 1) / 2 : ℕ) : ℝ) := by
-        exact_mod_cast (show n - 1 - (u.1 - 1) / 2 + 1 = n - (u.1 - 1) / 2 by omega)
-      simp only [h0, hm, ↓reduceDIte, ↓reduceIte, posWeight, rankWeight, Fin.val_mk, hne, hmin]
-      linarith
+  · simp [h0, rankToPos, posWeight, rankWeight]
+  · have hpos : (rankToPos n u).1 ≠ n ∧
+        min (rankToPos n u).1 (2 * n - (rankToPos n u).1) = n - 1 - (u.1 - 1) / 2 := by
+      simp only [rankToPos, h0, ↓reduceDIte]
+      split <;> dsimp only <;> omega
+    simp only [posWeight, rankWeight, hpos.1, hpos.2, h0, ↓reduceIte]
+    have hcast : ((n - 1 - (u.1 - 1) / 2 : ℕ) : ℝ) + 1 = ((n - (u.1 - 1) / 2 : ℕ) : ℝ) := by
+      exact_mod_cast (show n - 1 - (u.1 - 1) / 2 + 1 = n - (u.1 - 1) / 2 by omega)
+    linarith
 
 /-- Involution swapping `{2i + 1, 2i + 2}` whenever `b i = true`, preserving `rankWeight`. -/
 private def pairSwapFun {n : ℕ} (b : Fin n → Bool) (u : Fin (2 * n + 1)) : Fin (2 * n + 1) :=
@@ -975,26 +950,7 @@ private theorem rankWeight_midLength_eq_targetCost (as : List ℕ) :
           (f ⟨2 * i.1 + 1, by omega⟩ + f ⟨2 * i.1 + 2, by omega⟩) := by
     rw [Fin.sum_univ_succ]
     congr 1
-    have h2 : ∀ (m : ℕ) (g : Fin (2 * m) → ℝ),
-        ∑ u : Fin (2 * m), g u =
-          ∑ i : Fin m, (g ⟨2 * i.1, by omega⟩ + g ⟨2 * i.1 + 1, by omega⟩) := by
-      intro m g
-      induction m with
-      | zero => simp
-      | succ m ih =>
-        rw [Fin.sum_univ_castSucc]
-        have hstep := ih (fun u => g ⟨u.1, by omega⟩)
-        have h1 : ∑ u : Fin (2 * (m + 1)), g u =
-            (∑ u : Fin (2 * m + 1), g ⟨u.1, by omega⟩) + g ⟨2 * m + 1, by omega⟩ :=
-          Fin.sum_univ_castSucc (n := 2 * m + 1) g
-        have h2' : ∑ u : Fin (2 * m + 1), g ⟨u.1, by omega⟩ =
-            (∑ u : Fin (2 * m), g ⟨u.1, by omega⟩) + g ⟨2 * m, by omega⟩ :=
-          Fin.sum_univ_castSucc (n := 2 * m) (fun u => g ⟨u.1, by omega⟩)
-        rw [h1, h2', hstep]
-        simp only [Fin.val_castSucc, Fin.val_last]
-        ring
-    have := h2 as.length (fun u => f u.succ)
-    simpa [Fin.succ] using this
+    simpa [Fin.succ] using sum_consecutive_pairs (n := as.length) (fun u => f u.succ)
   rw [hsplit]
   have hcost := paramsAux_cost 2 0 0 as
   change _ = ((paramsAux 2 0 0 as).2.2 : ℝ)
@@ -1032,42 +988,18 @@ private theorem rankWeight_midLength_eq_targetCost (as : List ℕ) :
   simp_rw [hpair]
   simp only [mul_zero, zero_add]
 
-private theorem mkInstance_taskLength_mid (as : List ℕ) (u : Fin (2 * as.length + 1)) :
+private theorem mkInstance_mid (as : List ℕ) (u : Fin (2 * as.length + 1)) :
     taskLength (mkInstance as) ⟨u.1 + 1, by rw [mkInstance, mkTasks_length]; omega⟩ =
-      midLength as u := by
-  rcases u with ⟨_ | k, hu⟩
-  · rfl
-  · unfold taskLength mkInstance mkTasks midLength
-    have hk : k < (halfLengths as).length := by rw [halfLengths, halfLengthsAux_length]; omega
-    simp only [List.get_eq_getElem, Nat.add_eq_zero_iff, one_ne_zero, and_false,
-      ↓reduceDIte, Nat.add_sub_cancel]
-    let rest := ((halfLengths as).map fun c => (2 * c, totalHalfSum as + 3)) ++
-      [(2, 2 * totalHalfSum as + 5)]
-    have hrest : k < rest.length := by
-      simp only [rest, List.length_append, List.length_map, List.length_cons, List.length_nil]
-      omega
-    change (((2, 1) :: (2, totalHalfSum as + 3) :: rest)[k + 2]'(by simp [hrest])).1 = _
-    change (rest[k]'hrest).1 = _
-    dsimp only [rest]
-    rw [List.getElem_append_left (by simpa using hk), List.getElem_map]
-
-private theorem mkInstance_pref_mid (as : List ℕ) (u : Fin (2 * as.length + 1)) :
+      midLength as u ∧
     preferredMidtime (mkInstance as) ⟨u.1 + 1, by rw [mkInstance, mkTasks_length]; omega⟩ =
       totalHalfSum as + 3 := by
   rcases u with ⟨_ | k, hu⟩
-  · rfl
-  · unfold preferredMidtime mkInstance mkTasks
-    have hk : k < (halfLengths as).length := by rw [halfLengths, halfLengthsAux_length]; omega
-    simp only [List.get_eq_getElem]
-    let rest := ((halfLengths as).map fun c => (2 * c, totalHalfSum as + 3)) ++
-      [(2, 2 * totalHalfSum as + 5)]
-    have hrest : k < rest.length := by
-      simp only [rest, List.length_append, List.length_map, List.length_cons, List.length_nil]
-      omega
-    change (((2, 1) :: (2, totalHalfSum as + 3) :: rest)[k + 2]'(by simp [hrest])).2 = _
-    change (rest[k]'hrest).2 = _
-    dsimp only [rest]
+  · exact ⟨rfl, rfl⟩
+  · have hk : k < (halfLengths as).length := by rw [halfLengths, halfLengthsAux_length]; omega
+    simp only [taskLength, preferredMidtime, mkInstance, mkTasks, List.cons_append,
+      List.get_eq_getElem, List.getElem_cons_succ]
     rw [List.getElem_append_left (by simpa using hk), List.getElem_map]
+    simp [midLength]
 
 private theorem mkInstance_left_blocker (as : List ℕ) :
     taskLength (mkInstance as) ⟨0, by rw [mkInstance, mkTasks_length]; omega⟩ = 2 ∧
@@ -1116,6 +1048,21 @@ private theorem sum_tasks_split (as : List ℕ) (f : Task (mkInstance as) → �
   simp_rw [h0, hmid, hR]
   ring
 
+private theorem mkInstance_cost (as : List ℕ) (s : Task (mkInstance as) → ℝ) :
+    (∑ t, |s t + (taskLength (mkInstance as) t : ℝ) / 2 - preferredMidtime (mkInstance as) t|) =
+      |s ⟨0, by rw [mkInstance, mkTasks_length]; omega⟩| +
+      (∑ u : Fin (2 * as.length + 1),
+        |s ⟨u.1 + 1, by rw [mkInstance, mkTasks_length]; omega⟩ + (midLength as u : ℝ) / 2 -
+          ((totalHalfSum as + 3 : ℕ) : ℝ)|) +
+      |s ⟨2 * as.length + 2, by rw [mkInstance, mkTasks_length]; omega⟩ -
+        (2 * totalHalfSum as + 4 : ℝ)| := by
+  rw [sum_tasks_split, (mkInstance_left_blocker as).1, (mkInstance_left_blocker as).2,
+    (mkInstance_right_blocker as).1, (mkInstance_right_blocker as).2]
+  refine congrArg₂ (· + ·) (congrArg₂ (· + ·) ?_ ?_) ?_
+  · norm_num
+  · exact Finset.sum_congr rfl fun u _ => by rw [(mkInstance_mid as u).1, (mkInstance_mid as u).2]
+  · congr 1; push_cast; ring
+
 private theorem totalHalfSum_decomp (as : List ℕ) :
     totalHalfSum as =
       2 * (∑ i : Fin as.length,
@@ -1152,6 +1099,25 @@ private theorem pick_sum_eq : ∀ (l : List ℕ) (m : List Bool),
         List.getElem_cons_succ]
       cases c <;> simp [pick_sum_eq l m]
 
+private theorem left_sum_eq_iff_partition {as : List ℕ}
+    (π : Equiv.Perm (Fin (2 * as.length + 1))) (w : List Bool)
+    (hleft : ∀ i : Fin as.length, π ⟨as.length - 1 - i.1, by omega⟩ =
+      if w.getD i.1 false then ⟨2 * i.1 + 2, by omega⟩ else ⟨2 * i.1 + 1, by omega⟩) :
+    (∑ i : Fin as.length, midLength as (π ⟨as.length - 1 - i.1, by omega⟩)) = totalHalfSum as ↔
+      (SSVerify.pick as w).sum * 2 = as.sum := by
+  have hsum : (∑ i : Fin as.length, midLength as (π ⟨as.length - 1 - i.1, by omega⟩)) =
+      2 * (∑ i : Fin as.length,
+        (halfLengths as)[2 * i.1]'(by rw [halfLengths, halfLengthsAux_length]; omega)) +
+        2 * (SSVerify.pick as w).sum := by
+    rw [pick_sum_eq, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [hleft i]
+    cases w.getD i.1 false <;> simp only [Bool.false_eq_true, ↓reduceIte]
+    · simp [midLength]
+    · have hstep := halfLengthsAux_getElem_pair 2 as i.1 i.2
+      simp [midLength, halfLengths, hstep, Nat.mul_add]
+  rw [hsum, totalHalfSum_decomp, add_right_inj, Nat.mul_comm 2 (SSVerify.pick as w).sum]
+
 private theorem mkInstance_feasible_mp {as : List ℕ} (hne : as ≠ []) (hpos : ∀ a ∈ as, 0 < a) :
     TotalDiscrepancyFeasible (mkInstance as) → Partition.PartitionFeasible as := by
   set n := as.length
@@ -1168,52 +1134,20 @@ private theorem mkInstance_feasible_mp {as : List ℕ} (hne : as ≠ []) (hpos :
     have hne' : tM a ≠ tM b := fun h =>
       hab (Fin.ext (by have := congrArg Fin.val h; simp [tM] at this; omega))
     have h := hs (tM a) (tM b) hne'
-    rwa [mkInstance_taskLength_mid, mkInstance_taskLength_mid] at h
-  rw [sum_tasks_split as] at hcost
-  have hL := mkInstance_left_blocker as
-  have hR := mkInstance_right_blocker as
-  have hmid_eq :
-      (∑ u : Fin (2 * n + 1),
-        |s (tM u) + (taskLength (mkInstance as) (tM u) : ℝ) / 2 -
-          (preferredMidtime (mkInstance as) (tM u) : ℝ)|) =
-      ∑ u : Fin (2 * n + 1), |sMid u + (midLength as u : ℝ) / 2 - M| :=
-    Finset.sum_congr rfl fun u _ => by rw [mkInstance_taskLength_mid, mkInstance_pref_mid]
-  change |s tL + (taskLength (mkInstance as) tL : ℝ) / 2 -
-        (preferredMidtime (mkInstance as) tL : ℝ)| +
-      (∑ u : Fin (2 * n + 1), |s (tM u) + (taskLength (mkInstance as) (tM u) : ℝ) / 2 -
-        (preferredMidtime (mkInstance as) (tM u) : ℝ)|) +
-      |s tR + (taskLength (mkInstance as) tR : ℝ) / 2 -
-        (preferredMidtime (mkInstance as) tR : ℝ)| ≤ (targetCost as : ℝ) at hcost
-  rw [hmid_eq] at hcost
-  have hopt := rankWeight_midLength_eq_targetCost as
+    rwa [(mkInstance_mid as a).1, (mkInstance_mid as b).1] at h
+  rw [mkInstance_cost, show (mkInstance as).2 = targetCost as from rfl,
+    ← rankWeight_midLength_eq_targetCost] at hcost
   have hbound := commonMidtime_bound hn (midLength_pos as) (midLength_strictMono hpos) M hsMid
+  have hLnn := abs_nonneg (s tL)
+  have hRnn := abs_nonneg (s tR - (2 * S + 4 : ℝ))
   have hmid_le : ∑ u : Fin (2 * n + 1), |sMid u + (midLength as u : ℝ) / 2 - M| ≤
       ∑ u : Fin (2 * n + 1), rankWeight n u * (midLength as u : ℝ) := by
-    rw [hopt]
-    linarith [abs_nonneg (s tL + (taskLength (mkInstance as) tL : ℝ) / 2 -
-        (preferredMidtime (mkInstance as) tL : ℝ)),
-      abs_nonneg (s tR + (taskLength (mkInstance as) tR : ℝ) / 2 -
-        (preferredMidtime (mkInstance as) tR : ℝ))]
-  have hL_zero : s tL = 0 := by
-    have habs : |s tL + (taskLength (mkInstance as) tL : ℝ) / 2 -
-        (preferredMidtime (mkInstance as) tL : ℝ)| = 0 := by
-      have := hbound.1; rw [hopt] at this
-      linarith [abs_nonneg (s tL + (taskLength (mkInstance as) tL : ℝ) / 2 -
-          (preferredMidtime (mkInstance as) tL : ℝ)),
-        abs_nonneg (s tR + (taskLength (mkInstance as) tR : ℝ) / 2 -
-          (preferredMidtime (mkInstance as) tR : ℝ))]
-    have hsub := sub_eq_zero.mp (abs_eq_zero.mp habs)
-    rw [hL.1, hL.2] at hsub; norm_num at hsub; linarith
-  have hR_zero : s tR = (2 * S + 4 : ℝ) := by
-    have habs : |s tR + (taskLength (mkInstance as) tR : ℝ) / 2 -
-        (preferredMidtime (mkInstance as) tR : ℝ)| = 0 := by
-      have := hbound.1; rw [hopt] at this
-      linarith [abs_nonneg (s tL + (taskLength (mkInstance as) tL : ℝ) / 2 -
-          (preferredMidtime (mkInstance as) tL : ℝ)),
-        abs_nonneg (s tR + (taskLength (mkInstance as) tR : ℝ) / 2 -
-          (preferredMidtime (mkInstance as) tR : ℝ))]
-    have hsub := sub_eq_zero.mp (abs_eq_zero.mp habs)
-    rw [hR.1, hR.2] at hsub; push_cast at hsub; linarith
+    linarith only [hcost, hLnn, hRnn]
+  have hblock : |s tL| + |s tR - (2 * S + 4 : ℝ)| = 0 := by
+    linarith only [hcost, hbound.1, hLnn, hRnn]
+  obtain ⟨hL_zero, hR_zero⟩ := (add_eq_zero_iff_of_nonneg hLnn hRnn).mp hblock
+  rw [abs_eq_zero] at hL_zero
+  rw [abs_eq_zero, sub_eq_zero] at hR_zero
   obtain ⟨hcenter, hgap, hπn, hpairs⟩ := hbound.2 hmid_le
   set π := Tuple.sort sMid
   have hsn : sMid (π ⟨n, by omega⟩) = (S + 2 : ℝ) := by
@@ -1232,7 +1166,7 @@ private theorem mkInstance_feasible_mp {as : List ℕ} (hne : as ≠ []) (hpos :
       simp only [hidx] at htouch
       have hno := hs tL (tM (π ⟨n - (d + 1), by omega⟩))
         (fun h => by have := congrArg Fin.val h; simp [tL, tM] at this)
-      rw [hL_zero, hL.1, mkInstance_taskLength_mid] at hno
+      rw [hL_zero, (mkInstance_left_blocker as).1, (mkInstance_mid as _).1] at hno
       rcases hno with hok | hbad
       · norm_num at hok; exact hok
       · linarith
@@ -1248,7 +1182,7 @@ private theorem mkInstance_feasible_mp {as : List ℕ} (hne : as ≠ []) (hpos :
       have htouch := hgap ⟨n + d, by omega⟩
       have hno := hs tR (tM (π ⟨n + d + 1, by omega⟩))
         (fun h => by have := congrArg Fin.val h; simp [tR, tM] at this; omega)
-      rw [hR_zero, hR.1, mkInstance_taskLength_mid] at hno
+      rw [hR_zero, (mkInstance_right_blocker as).1, (mkInstance_mid as _).1] at hno
       rcases hno with hbad | hok
       · norm_num at hbad; linarith
       · exact hok
@@ -1318,40 +1252,13 @@ private theorem mkInstance_feasible_mp {as : List ℕ} (hne : as ≠ []) (hpos :
   let f : Fin n → Bool := fun i => decide (π ⟨n - 1 - i.1, by omega⟩ = ⟨2 * i.1 + 2, by omega⟩)
   let mask : List Bool := List.ofFn f
   refine ⟨SSVerify.pick as mask, SSVerify.pick_sublist as mask, ?_⟩
-  have hpick_sum : (SSVerify.pick as mask).sum =
-      ∑ i : Fin n, if π ⟨n - 1 - i.1, by omega⟩ = ⟨2 * i.1 + 2, by omega⟩ then as[i.1] else 0 := by
-    rw [pick_sum_eq]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    have hget : mask.getD i.1 false = f i := by
-      have hi : i.1 < mask.length := by simp only [mask, List.length_ofFn]; exact i.2
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]
-      simp [mask]
-    rw [hget]
-    simp [f]
-  have hleft_nat : ∑ i : Fin n, midLength as (π ⟨n - 1 - i.1, by omega⟩) = S := by
-    exact_mod_cast hleft_eq_S
-  have hleft_decomp :
-      ∑ i : Fin n, midLength as (π ⟨n - 1 - i.1, by omega⟩) =
-      2 * (∑ i : Fin n,
-        (halfLengths as)[2 * i.1]'(by rw [halfLengths, halfLengthsAux_length]; omega)) +
-        2 * (SSVerify.pick as mask).sum := by
-    rw [hpick_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    have hstep := halfLengthsAux_getElem_pair 2 as i.1 i.2
-    rcases hpairs i with ⟨h1, _⟩ | ⟨h1, _⟩
-    · have hne' : π ⟨n - 1 - i.1, by omega⟩ ≠ ⟨2 * i.1 + 2, by omega⟩ := by
-        rw [h1]; intro h; have := congrArg Fin.val h; simp only at this; omega
-      simp only [hne', ↓reduceIte]
-      rw [h1]
-      simp [midLength]
-    · simp only [h1, ↓reduceIte, midLength, Nat.add_eq_zero_iff, OfNat.ofNat_ne_zero, and_false,
-        ↓reduceDIte]
-      have hsub : 2 * i.1 + 2 - 1 = 2 * i.1 + 1 := by omega
-      simp only [hsub, halfLengths, hstep]; ring
-  have hS_decomp : S = 2 * (∑ i : Fin n,
-      (halfLengths as)[2 * i.1]'(by rw [halfLengths, halfLengthsAux_length]; omega)) + as.sum :=
-    totalHalfSum_decomp as
-  omega
+  refine (left_sum_eq_iff_partition (as := as) π mask ?_).mp (by exact_mod_cast hleft_eq_S)
+  intro i
+  have hget : mask.getD i.1 false = f i := by
+    rw [List.getD_eq_getElem mask false (by simpa only [mask, List.length_ofFn] using i.2)]
+    simp [mask]
+  rw [hget]
+  rcases hpairs i with ⟨h1, _⟩ | ⟨h1, _⟩ <;> rw [h1] <;> simp [f, h1, Fin.ext_iff]
 
 private theorem mkInstance_feasible_mpr {as : List ℕ} :
     Partition.PartitionFeasible as → TotalDiscrepancyFeasible (mkInstance as) := by
@@ -1361,8 +1268,6 @@ private theorem mkInstance_feasible_mpr {as : List ℕ} :
   rintro ⟨sub, hsub, hsum⟩
   obtain ⟨w, _, rfl⟩ := SSVerify.exists_pick hsub
   let b : Fin n → Bool := fun i => w.getD i.1 false
-  have hpick_sum : (SSVerify.pick as w).sum = ∑ i : Fin n, if b i then as[i.1] else 0 :=
-    pick_sum_eq as w
   let π : Equiv.Perm (Fin (2 * n + 1)) := (rankEquivPos n).symm.trans (pairSwap b)
   have hπ_n : π ⟨n, by omega⟩ = ⟨0, by omega⟩ := by
     change pairSwapFun b (posToRank n ⟨n, by omega⟩) = ⟨0, by omega⟩
@@ -1394,33 +1299,11 @@ private theorem mkInstance_feasible_mpr {as : List ℕ} :
       have ht : t.1 < (mkTasks as).length := t.2
       rw [mkTasks_length] at ht; omega⟩)
   have hleft_sum : ∑ j : Fin n, (midLength as (π ⟨j.1, by omega⟩) : ℝ) = (S : ℝ) := by
-    have hre : ∑ j : Fin n, (midLength as (π ⟨j.1, by omega⟩) : ℝ) =
-        ∑ i : Fin n, (midLength as (π ⟨n - 1 - i.1, by omega⟩) : ℝ) := by
-      refine Finset.sum_nbij (fun j : Fin n => ⟨n - 1 - j.1, by omega⟩) ?_ ?_ ?_ ?_
-      · intro _ _; exact Finset.mem_univ _
-      · intro a _ b _ h; exact Fin.ext (by have := congrArg Fin.val h; simp at this; omega)
-      · intro i _; exact ⟨⟨n - 1 - i.1, by omega⟩, Finset.mem_univ _, Fin.ext (by simp; omega)⟩
-      · intro j _; congr 3; exact Fin.ext (by dsimp; omega)
-    rw [hre]
-    suffices ∑ i : Fin n, midLength as (π ⟨n - 1 - i.1, by omega⟩) = S by exact_mod_cast this
-    have hnat :
-        ∑ i : Fin n, midLength as (π ⟨n - 1 - i.1, by omega⟩) =
-        2 * (∑ i : Fin n,
-          (halfLengths as)[2 * i.1]'(by rw [halfLengths, halfLengthsAux_length]; omega)) +
-          2 * (SSVerify.pick as w).sum := by
-      rw [hpick_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      have hstep := halfLengthsAux_getElem_pair 2 as i.1 i.2
-      rw [hπ_left i]
-      cases hb : b i <;> simp only [Bool.false_eq_true, ↓reduceIte]
-      · simp [midLength]
-      · simp only [midLength, Nat.add_eq_zero_iff, OfNat.ofNat_ne_zero, and_false, ↓reduceDIte]
-        have hsub : 2 * i.1 + 2 - 1 = 2 * i.1 + 1 := by omega
-        simp only [hsub, halfLengths, hstep]; ring
-    have hS_decomp : S = 2 * (∑ i : Fin n,
-        (halfLengths as)[2 * i.1]'(by rw [halfLengths, halfLengthsAux_length]; omega)) + as.sum :=
-      totalHalfSum_decomp as
-    omega
+    rw [← Equiv.sum_comp Fin.revPerm (fun j : Fin n => (midLength as (π ⟨j.1, by omega⟩) : ℝ))]
+    have hrev (i : Fin n) : (Fin.revPerm i).1 = n - 1 - i.1 := by
+      rw [Fin.revPerm_apply, Fin.val_rev]; omega
+    simp_rw [hrev]
+    exact_mod_cast (left_sum_eq_iff_partition (as := as) π w hπ_left).mpr hsum
   have hmid_tot : ∑ r : Fin (2 * n + 1), (midLength as (π r) : ℝ) = (2 * S + 2 : ℝ) := by
     rw [Equiv.sum_comp π (fun u => (midLength as u : ℝ)), Fin.sum_univ_succ]
     have h0 : (midLength as 0 : ℝ) = 2 := by simp [midLength]
@@ -1483,18 +1366,22 @@ private theorem mkInstance_feasible_mpr {as : List ℕ} :
       · intro q hq; exact ⟨⟨q.1, (Finset.mem_filter.mp hq).2⟩, Finset.mem_univ _, Fin.ext rfl⟩
       · intro _ _; rfl
     rw [hfilt, hleft_sum]; ring
+  have hstart_mid (r : Fin (2 * n + 1)) : s (tM (π r)) = startPos r := by
+    have hneR : (π r).1 ≠ 2 * n + 1 := by omega
+    simp [s, tM, hneR]
   refine ⟨s, ?_, ?_⟩
   · intro a b hab
     have hL := mkInstance_left_blocker as
-    have hbounds (t : Task (mkInstance as)) (ht0 : t.1 ≠ 0) (htR : t.1 ≠ 2 * n + 2) :
-        2 ≤ s t ∧ s t + (taskLength (mkInstance as) t : ℝ) ≤ 2 * S + 4 := by
+    have hmiddle (t : Task (mkInstance as)) (ht0 : t.1 ≠ 0) (htR : t.1 ≠ 2 * n + 2) :
+        ∃ r, t = tM (π r) := by
       have htlt : t.1 < 2 * n + 3 := by simpa [mkInstance, mkTasks_length] using t.2
       let u : Fin (2 * n + 1) := ⟨t.1 - 1, by omega⟩
-      have ht_eq : t = tM u := Fin.ext (by simp [tM, u]; omega)
-      have hsl : s t = startPos (π.symm u) := by simp [s, ht0, htR, u]
-      have htl : taskLength (mkInstance as) t = midLength as (π (π.symm u)) := by
-        rw [Equiv.apply_symm_apply, ht_eq, mkInstance_taskLength_mid]
-      rw [hsl, htl]; exact hstart_bounds (π.symm u)
+      exact ⟨π.symm u, by rw [Equiv.apply_symm_apply]; exact Fin.ext (by simp [tM, u]; omega)⟩
+    have hbounds (t : Task (mkInstance as)) (ht0 : t.1 ≠ 0) (htR : t.1 ≠ 2 * n + 2) :
+        2 ≤ s t ∧ s t + (taskLength (mkInstance as) t : ℝ) ≤ 2 * S + 4 := by
+      obtain ⟨r, rfl⟩ := hmiddle t ht0 htR
+      rw [hstart_mid, (mkInstance_mid as (π r)).1]
+      exact hstart_bounds r
     have h0_le (t : Task (mkInstance as)) (ht0 : t.1 ≠ 0) :
         s tL + (taskLength (mkInstance as) tL : ℝ) ≤ s t := by
       rw [hL.1]; have hs0 : s tL = 0 := by simp [s, tL]
@@ -1522,58 +1409,17 @@ private theorem mkInstance_feasible_mpr {as : List ℕ} :
           exact Or.inr (hR_ge b fun h => hab (Fin.ext (haR.trans h.symm)))
         · by_cases hbR : b.1 = 2 * n + 2
           · rw [show b = tR from Fin.ext hbR]; exact Or.inl (hR_ge a haR)
-          · have halt : a.1 < 2 * n + 3 := by simpa [mkInstance, mkTasks_length] using a.2
-            have hblt : b.1 < 2 * n + 3 := by simpa [mkInstance, mkTasks_length] using b.2
-            let ua : Fin (2 * n + 1) := ⟨a.1 - 1, by omega⟩
-            let ub : Fin (2 * n + 1) := ⟨b.1 - 1, by omega⟩
-            have hae : a = tM ua := Fin.ext (by simp [tM, ua]; omega)
-            have hbe : b = tM ub := Fin.ext (by simp [tM, ub]; omega)
-            have hne_r : π.symm ua ≠ π.symm ub := fun h => hab (Fin.ext (by
-              have := congrArg Fin.val (π.symm.injective h); simp [ua, ub] at this; omega))
-            have hsa : s a = startPos (π.symm ua) := by simp [s, ha0, haR, ua]
-            have hsb : s b = startPos (π.symm ub) := by simp [s, hb0, hbR, ub]
-            have hla : taskLength (mkInstance as) a = midLength as (π (π.symm ua)) := by
-              rw [Equiv.apply_symm_apply, hae, mkInstance_taskLength_mid]
-            have hlb' : taskLength (mkInstance as) b = midLength as (π (π.symm ub)) := by
-              rw [Equiv.apply_symm_apply, hbe, mkInstance_taskLength_mid]
-            rw [hsa, hsb, hla, hlb']
-            rcases lt_or_gt_of_ne hne_r with hlt | hgt
-            · exact Or.inl (hstart_mono _ _ hlt)
-            · exact Or.inr (hstart_mono _ _ hgt)
-  · rw [sum_tasks_split]
-    have hL := mkInstance_left_blocker as
-    have hR := mkInstance_right_blocker as
-    have hL0 : |s tL + (taskLength (mkInstance as) tL : ℝ) / 2 -
-        (preferredMidtime (mkInstance as) tL : ℝ)| = 0 := by rw [hL.1, hL.2]; simp [s, tL]
-    have hR0 : |s tR + (taskLength (mkInstance as) tR : ℝ) / 2 -
-        (preferredMidtime (mkInstance as) tR : ℝ)| = 0 := by
-      rw [hR.1, hR.2]; have hsR : s tR = 2 * S + 4 := by simp [s, tR]
-      rw [hsR]; push_cast
-      rw [show (2 * (S : ℝ) + 4) + 2 / 2 - (2 * (S : ℝ) + 5) = 0 by ring, abs_zero]
-    change |s tL + (taskLength (mkInstance as) tL : ℝ) / 2 -
-        (preferredMidtime (mkInstance as) tL : ℝ)| +
-      (∑ u : Fin (2 * n + 1), |s (tM u) + (taskLength (mkInstance as) (tM u) : ℝ) / 2 -
-        (preferredMidtime (mkInstance as) (tM u) : ℝ)|) +
-      |s tR + (taskLength (mkInstance as) tR : ℝ) / 2 -
-        (preferredMidtime (mkInstance as) tR : ℝ)| ≤ (targetCost as : ℝ)
-    rw [hL0, hR0, zero_add, add_zero]
-    have hmid_simp :
-        (∑ u : Fin (2 * n + 1), |s (tM u) + (taskLength (mkInstance as) (tM u) : ℝ) / 2 -
-          (preferredMidtime (mkInstance as) (tM u) : ℝ)|) =
-        ∑ r : Fin (2 * n + 1), |startPos r + (midLength as (π r) : ℝ) / 2 - M| := by
-      rw [← Equiv.sum_comp π (fun u : Fin (2 * n + 1) =>
-        |s (tM u) + (taskLength (mkInstance as) (tM u) : ℝ) / 2 -
-          (preferredMidtime (mkInstance as) (tM u) : ℝ)|)]
-      refine Finset.sum_congr rfl fun r _ => ?_
-      rw [mkInstance_taskLength_mid, mkInstance_pref_mid]
-      have hne0 : (π r).1 + 1 ≠ 0 := by omega
-      have hneR : (π r).1 + 1 ≠ 2 * n + 2 := by omega
-      have hst : s (tM (π r)) = startPos r := by
-        simp only [s, tM, hne0, hneR, ↓reduceDIte]; congr 1
-        rw [show (⟨(π r).1 + 1 - 1, by omega⟩ : Fin (2 * n + 1)) = π r from Fin.ext (by simp),
-          Equiv.symm_apply_apply]
-      rw [hst]
-    rw [hmid_simp, sum_fin_two_mul_add_one]
+          · obtain ⟨i, rfl⟩ := hmiddle a ha0 haR
+            obtain ⟨j, rfl⟩ := hmiddle b hb0 hbR
+            have hij : i ≠ j := fun h => hab (congrArg (fun r => tM (π r)) h)
+            rw [hstart_mid, hstart_mid, (mkInstance_mid as (π i)).1, (mkInstance_mid as (π j)).1]
+            exact (lt_or_gt_of_ne hij).imp (hstart_mono i j) (hstart_mono j i)
+  · have hsL : s tL = 0 := by simp [s, tL]
+    have hsR : s tR = 2 * S + 4 := by simp [s, tR]
+    rw [mkInstance_cost, hsL, hsR, sub_self, abs_zero, zero_add, add_zero]
+    rw [← Equiv.sum_comp π (fun u => |s (tM u) + (midLength as u : ℝ) / 2 - M|)]
+    simp_rw [hstart_mid]
+    rw [sum_fin_two_mul_add_one]
     have hcen0 : |startPos ⟨n, by omega⟩ + (midLength as (π ⟨n, by omega⟩) : ℝ) / 2 - M| = 0 := by
       rw [hstart_n, hπ_n]; simp only [midLength, ↓reduceDIte, M, Nat.cast_add, Nat.cast_ofNat]
       rw [show ((S : ℝ) + 2) + (2 : ℝ) / 2 - ((S : ℝ) + 3) = 0 by ring, abs_zero]
@@ -1614,7 +1460,7 @@ private theorem mkInstance_feasible_mpr {as : List ℕ} :
       change posWeight n (rankToPos n ((pairSwap b).symm u)) = rankWeight n u
       rw [posWeight_rankToPos]
       exact rankWeight_pairSwap b u
-    rw [hwt_eq, rankWeight_midLength_eq_targetCost]
+    exact (hwt_eq.trans (rankWeight_midLength_eq_targetCost as)).le
 
 private theorem mkInstance_feasible_iff {as : List ℕ} (hne : as ≠ []) (hpos : ∀ a ∈ as, 0 < a) :
     TotalDiscrepancyFeasible (mkInstance as) ↔ Partition.PartitionFeasible as :=
@@ -1850,6 +1696,34 @@ private theorem length_addB_max : ∀ (c : Bool) (xs ys : List Bool),
     simp only [SSVerify.addB, List.length_cons]
     have ht : xs.tail.length ≤ xs.length - 1 := by cases xs <;> simp
     omega
+
+private theorem isPolyTime_of_quadratic_run {K L : Type} [DecidableEq K] [Finite K] [Finite L]
+    {prog : L → TM2.Stmt (fun _ : K => Bool) L Bool}
+    {inp out : K} {start done : L} {spec : List Bool → List Bool} {C : ℕ}
+    (run : ∀ x : List Bool, ∃ v S, RunLe prog (C * (x.length + 5) ^ 2)
+      ⟨some start, false, update (fun _ => []) inp x⟩ ⟨some done, v, S⟩ ∧ S out = spec x)
+    (hdone : prog done = .halt) : IsPolyTime spec := by
+  classical
+  let _ := Fintype.ofFinite K
+  let _ := Fintype.ofFinite L
+  let comp : Host.Comp := {
+    K := K
+    Γ := fun _ => Bool
+    L := L
+    prog := prog
+    ks := Finset.univ.toList
+    ks_nodup := Finset.nodup_toList _
+    mem_ks := fun k => Finset.mem_toList.mpr (Finset.mem_univ k) }
+  refine Host.isPolyTime_reduction (c := comp) (cX := inp) (cO := out) (gX := id)
+    (start := start) (done := done) (Equiv.refl Bool) spec
+    (Polynomial.C C * (Polynomial.X + 5) ^ 2) hdone fun x => ?_
+  obtain ⟨v, S, hr, ho⟩ := run x
+  refine ⟨v, S, ?_, ?_⟩
+  · change RunLe prog _ ⟨some start, false, update (fun _ => []) inp (x.map id)⟩ _
+    rw [List.map_id]
+    exact hr.mono (by simp)
+  · change S out = (spec x).map id
+    rwa [List.map_id]
 
 /-! #### Machine 1: `ParamsMachine` -/
 
@@ -2248,99 +2122,93 @@ private theorem loop_run : ∀ (fuel : ℕ) (r u s k cs : List Bool) (N : ℕ) (
           800 * r.length * (N + 5))
         ⟨some .loop, v, st r u s k cs⟩ ⟨some .done, v', S⟩ ∧
       S .out = ((undelimitBlocksAux fuel r).map (evalBits u s k cs)).getD [] := by
-  intro fuel
-  induction fuel with
-  | zero =>
-    intro r u s k cs N v hrf hrN hu hs hk hcs
-    have hr : r = [] := List.eq_nil_of_length_eq_zero (by omega)
-    subst hr
+  intro fuel r
+  induction fuel, r using undelimitBlocksAux.induct with
+  | case1 =>
+    intro u s k cs N v hrf hrN hu hs hk hcs
     obtain ⟨v', S, hr', ho⟩ := finish_run u s k cs v
     refine ⟨v', S, hr'.mono ?_, ?_⟩
     · simp only [List.length_nil, Nat.sub_zero, Nat.mul_zero] at hs hk hcs ⊢
       omega
     · simpa [undelimitBlocksAux] using ho
-  | succ fuel ih =>
-    intro r u s k cs N v hrf hrN hu hs hk hcs
-    cases r with
-    | nil =>
-      obtain ⟨v', S, hr', ho⟩ := finish_run u s k cs v
-      refine ⟨v', S, hr'.mono ?_, ?_⟩
-      · simp only [List.length_nil, Nat.sub_zero, Nat.mul_zero] at hs hk hcs ⊢
-        omega
-      · simpa [undelimitBlocksAux] using ho
-    | cons b bs =>
-      generalize hr : b :: bs = r at *
+  | case2 =>
+    intro u s k cs N v hrf hrN hu hs hk hcs
+    simp at hrf
+  | case3 fuel r hr ih =>
+    intro u s k cs N v hrf hrN hu hs hk hcs
+    rw [undelimitBlocksAux.eq_3 r fuel hr]
+    cases hd : undelimit r with
+    | none =>
       have hL : Run prog 1 ⟨some .loop, v, st r u s k cs⟩ ⟨some .readA, true, st r u s k cs⟩ :=
-        Run.single (by rw [← hr]; simp [prog, TM2.stepAux, st])
-      have hAux : undelimitBlocksAux (fuel + 1) r =
-          (undelimit r).bind fun p => (undelimitBlocksAux fuel p.2).map (p.1 :: ·) := by
-        rw [← hr]; rfl
-      cases hd : undelimit r with
-      | none =>
-        obtain ⟨v', S', hbad, hframe⟩ := readBlock_none_frame (M := prog)
-          (a := K.inp) (b := K.tmp) (self := Lab.readA) (good := .revCur) (bad := .done)
-          rfl (by decide) r true (st r u s k cs) rfl hd
-        have hout : S' .out = [] := hframe .out (by decide) (by decide)
-        refine ⟨v', S', ((hL.le le_rfl).trans hbad).mono ?_, ?_⟩
-        · have hrpos : 1 ≤ r.length := by rw [← hr]; simp
-          have hm : 800 * r.length * 1 ≤ 800 * r.length * (N + 5) :=
-            Nat.mul_le_mul_left _ (by omega)
-          omega
-        · simp [hAux, hd, hout]
-      | some pr =>
-        obtain ⟨a, r'⟩ := pr
-        have heq := (Cslib.CookLevin.undelimit_eq_some_iff r a r').mp hd
-        have hlen : r.length = 2 * a.length + 1 + r'.length := by
-          rw [heq, List.length_append, length_delimit]
-        have hstep_r := round_run a r' u s k cs v
-        rw [← heq] at hstep_r
-        obtain ⟨v₁, h1⟩ := hstep_r
-        let k1 := add0 k s
-        let s1 := add0 s u
-        let u2 := add0 u a
-        let s2 := add0 s1 u2
-        let k2 := add0 k1 s2
-        let k3 := add0 k2 (encodeNat 2)
-        let u3 := add0 u2 (encodeNat 1)
-        have hlu2 : u2.length ≤ max u.length a.length + 1 := length_addB_max false u a
-        have hls1 : s1.length ≤ max s.length u.length + 1 := length_addB_max false s u
-        have hls2 : s2.length ≤ max s1.length u2.length + 1 := length_addB_max false s1 u2
-        have hlk1 : k1.length ≤ max k.length s.length + 1 := length_addB_max false k s
-        have hlk2 : k2.length ≤ max k1.length s2.length + 1 := length_addB_max false k1 s2
-        have hlk3 : k3.length ≤ max k2.length (encodeNat 2).length + 1 :=
-          length_addB_max false k2 (encodeNat 2)
-        have hlu3 : u3.length ≤ max u2.length (encodeNat 1).length + 1 :=
-          length_addB_max false u2 (encodeNat 1)
-        have hl1 : (encodeNat 1).length = 1 := rfl
-        have hl2 : (encodeNat 2).length = 2 := rfl
-        have hdiff : N - r'.length = (N - r.length) + (2 * a.length + 1) := by omega
-        have hu3_le : u3.length ≤ 4 * (N - r'.length) + 2 := by omega
-        have hs2_le : s2.length ≤ 4 * (N - r'.length) + 2 := by omega
-        have hk3_le : k3.length ≤ 4 * (N - r'.length) + 2 := by omega
-        have hcs'_le : ((delimit u2).reverse ++ (delimit u).reverse ++ cs).length ≤
+        Run.single (by
+          obtain ⟨b, bs, rfl⟩ := List.exists_cons_of_ne_nil hr
+          simp [prog, TM2.stepAux, st])
+      obtain ⟨v', S', hbad, hframe⟩ := readBlock_none_frame (M := prog)
+        (a := K.inp) (b := K.tmp) (self := Lab.readA) (good := .revCur) (bad := .done)
+        rfl (by decide) r true (st r u s k cs) rfl hd
+      have hout : S' .out = [] := hframe .out (by decide) (by decide)
+      refine ⟨v', S', ((hL.le le_rfl).trans hbad).mono ?_, ?_⟩
+      · have hrpos : 1 ≤ r.length := List.length_pos_iff.mpr hr
+        have hm : 800 * r.length * 1 ≤ 800 * r.length * (N + 5) :=
+          Nat.mul_le_mul_left _ (by omega)
+        omega
+      · simp [hout]
+    | some pr =>
+      obtain ⟨a, r'⟩ := pr
+      have heq := (Cslib.CookLevin.undelimit_eq_some_iff r a r').mp hd
+      have hlen : r.length = 2 * a.length + 1 + r'.length := by
+        rw [heq, List.length_append, length_delimit]
+      have hstep_r := round_run a r' u s k cs v
+      rw [← heq] at hstep_r
+      obtain ⟨v₁, h1⟩ := hstep_r
+      let k1 := add0 k s
+      let s1 := add0 s u
+      let u2 := add0 u a
+      let s2 := add0 s1 u2
+      let k2 := add0 k1 s2
+      let k3 := add0 k2 (encodeNat 2)
+      let u3 := add0 u2 (encodeNat 1)
+      have hlu2 : u2.length ≤ max u.length a.length + 1 := length_addB_max false u a
+      have hls1 : s1.length ≤ max s.length u.length + 1 := length_addB_max false s u
+      have hls2 : s2.length ≤ max s1.length u2.length + 1 := length_addB_max false s1 u2
+      have hlk1 : k1.length ≤ max k.length s.length + 1 := length_addB_max false k s
+      have hlk2 : k2.length ≤ max k1.length s2.length + 1 := length_addB_max false k1 s2
+      have hlk3 : k3.length ≤ max k2.length (encodeNat 2).length + 1 :=
+        length_addB_max false k2 (encodeNat 2)
+      have hlu3 : u3.length ≤ max u2.length (encodeNat 1).length + 1 :=
+        length_addB_max false u2 (encodeNat 1)
+      have hl1 : (encodeNat 1).length = 1 := rfl
+      have hl2 : (encodeNat 2).length = 2 := rfl
+      have hdiff : N - r'.length = (N - r.length) + (2 * a.length + 1) := by omega
+      have hu3_le : u3.length ≤ 4 * (N - r'.length) + 2 := by omega
+      have hs2_le : s2.length ≤ 4 * (N - r'.length) + 2 := by omega
+      have hk3_le : k3.length ≤ 4 * (N - r'.length) + 2 := by omega
+      have hcs'_le : ((delimit u2).reverse ++ (delimit u).reverse ++ cs).length ≤
+          18 * (N - r'.length) * (N + 2) := by
+        simp only [List.length_append, List.length_reverse, length_delimit]
+        have h1' : 2 * u2.length + 1 + (2 * u.length + 1) ≤ 18 * (N + 2) := by omega
+        have h2' : 18 * (N - r.length) * (N + 2) + 18 * (N + 2) ≤
             18 * (N - r'.length) * (N + 2) := by
-          simp only [List.length_append, List.length_reverse, length_delimit]
-          have h1' : 2 * u2.length + 1 + (2 * u.length + 1) ≤ 18 * (N + 2) := by omega
-          have h2' : 18 * (N - r.length) * (N + 2) + 18 * (N + 2) ≤
-              18 * (N - r'.length) * (N + 2) := by
-            have hstep : 18 * (N - r.length + 1) ≤ 18 * (N - r'.length) := by omega
-            have hm := Nat.mul_le_mul_right (N + 2) hstep
-            linarith
+          have hstep : 18 * (N - r.length + 1) ≤ 18 * (N - r'.length) := by omega
+          have hm := Nat.mul_le_mul_right (N + 2) hstep
+          linarith
+        omega
+      specialize ih (a, r')
+      dsimp only at ih
+      obtain ⟨v₂, S₂, h2, ho⟩ := ih u3 s2 k3
+        ((delimit u2).reverse ++ (delimit u).reverse ++ cs) N v₁
+        (by omega) (by omega) hu3_le hs2_le hk3_le hcs'_le
+      refine ⟨v₂, S₂, (h1.trans h2).mono ?_, ?_⟩
+      · have hb1 : 60 * (a.length + u.length + s.length + k.length + 10) ≤ 800 * (N + 5) := by
           omega
-        obtain ⟨v₂, S₂, h2, ho⟩ := ih r' u3 s2 k3
-          ((delimit u2).reverse ++ (delimit u).reverse ++ cs) N v₁
-          (by omega) (by omega) hu3_le hs2_le hk3_le hcs'_le
-        refine ⟨v₂, S₂, (h1.trans h2).mono ?_, ?_⟩
-        · have hb1 : 60 * (a.length + u.length + s.length + k.length + 10) ≤ 800 * (N + 5) := by
-            omega
-          have hb2 : 800 * (N + 5) ≤ 800 * (2 * a.length + 1) * (N + 5) :=
-            Nat.mul_le_mul_right (N + 5) (by omega)
-          have hmul : 800 * r.length * (N + 5) =
-              800 * (2 * a.length + 1) * (N + 5) + 800 * r'.length * (N + 5) := by
-            rw [hlen]; ring
-          omega
-        · rw [ho, hAux, hd]
-          cases h : undelimitBlocksAux fuel r' <;> simp [h, evalBits, u3, s2, k3, u2, s1, k2, k1]
+        have hb2 : 800 * (N + 5) ≤ 800 * (2 * a.length + 1) * (N + 5) :=
+          Nat.mul_le_mul_right (N + 5) (by omega)
+        have hmul : 800 * r.length * (N + 5) =
+            800 * (2 * a.length + 1) * (N + 5) + 800 * r'.length * (N + 5) := by
+          rw [hlen]; ring
+        omega
+      · rw [ho]
+        cases h : undelimitBlocksAux fuel r' <;> simp [h, evalBits, u3, s2, k3, u2, s1, k2, k1]
 
 private theorem run (x : List Bool) :
     ∃ v S, RunLe prog (1400 * (x.length + 5) ^ 2)
@@ -2367,26 +2235,8 @@ private theorem run (x : List Bool) :
   · rw [ho, spec, undelimitBlocks]
     cases undelimitBlocksAux x.length x <;> rfl
 
-private noncomputable def comp : Host.Comp where
-  K := K
-  Γ := fun _ => Bool
-  L := Lab
-  prog := prog
-  ks := Finset.univ.toList
-  ks_nodup := Finset.nodup_toList _
-  mem_ks := fun k => Finset.mem_toList.mpr (Finset.mem_univ k)
-
 private theorem isPolyTime_spec : IsPolyTime spec :=
-  Host.isPolyTime_reduction (c := comp) (cX := .inp) (cO := .out) (gX := id)
-    (start := .init) (done := .done) (Equiv.refl Bool)
-    spec (Polynomial.C 1400 * (Polynomial.X + 5) ^ 2) rfl fun x => by
-      obtain ⟨v, S, hr, ho⟩ := run x
-      refine ⟨v, S, ?_, ?_⟩
-      · change RunLe prog _ ⟨some .init, false, update (fun _ => []) .inp (x.map id)⟩ _
-        rw [List.map_id]
-        exact hr.mono (by simp)
-      · change S .out = (spec x).map id
-        rwa [List.map_id]
+  isPolyTime_of_quadratic_run run rfl
 
 private theorem spec_encode (as : List ℕ) :
     spec (as.flatMap fun a => delimit (encodeNat a)) =
@@ -2518,49 +2368,46 @@ private theorem loop_run (mid : List Bool) : ∀ (fuel : ℕ) (r acc : List Bool
     obtain ⟨v', hrev⟩ := moveBool_run (M := prog) (a := K.acc) (b := K.out) (self := Lab.doneRev)
       (next := .done) rfl (by decide) acc false (st [] mid acc) rfl
     exact ⟨v', _, (hL.trans hrev).le (by omega), by simp [st]⟩
-  intro fuel
-  induction fuel with
-  | zero =>
-    intro r acc v hrf
-    have hr : r = [] := List.eq_nil_of_length_eq_zero (by omega)
-    subst hr
+  intro fuel r
+  induction fuel, r using undelimitBlocksAux.induct with
+  | case1 =>
+    intro acc v hrf
     obtain ⟨v', S, hr', ho⟩ := hnil acc v
     exact ⟨v', S, hr'.mono (by nlinarith), by simpa [undelimitBlocksAux] using ho⟩
-  | succ fuel ih =>
-    intro r acc v hrf
-    cases r with
-    | nil =>
-      obtain ⟨v', S, hr', ho⟩ := hnil acc v
-      exact ⟨v', S, hr'.mono (by nlinarith), by simpa [undelimitBlocksAux] using ho⟩
-    | cons b bs =>
-      generalize hr : b :: bs = r at *
+  | case2 =>
+    intro acc v hrf
+    simp at hrf
+  | case3 fuel r hr ih =>
+    intro acc v hrf
+    rw [undelimitBlocksAux.eq_3 r fuel hr]
+    cases hd : undelimit r with
+    | none =>
       have hL : Run prog 1 ⟨some .loop, v, st r mid acc⟩ ⟨some .readC, true, st r mid acc⟩ :=
-        Run.single (by rw [← hr]; simp [prog, TM2.stepAux, st])
-      have hAux : undelimitBlocksAux (fuel + 1) r =
-          (undelimit r).bind fun p => (undelimitBlocksAux fuel p.2).map (p.1 :: ·) := by
-        rw [← hr]; rfl
-      cases hd : undelimit r with
-      | none =>
-        obtain ⟨v', S', hbad, hframe⟩ := readBlock_none_frame (M := prog)
-          (a := K.inp) (b := K.tmp) (self := Lab.readC) (good := .revC) (bad := .done)
-          rfl (by decide) r true (st r mid acc) rfl hd
-        have hout : S' .out = [] := hframe .out (by decide) (by decide)
-        exact ⟨v', S', ((hL.le le_rfl).trans hbad).mono (by nlinarith), by simp [hAux, hd, hout]⟩
-      | some pr =>
-        obtain ⟨c, r'⟩ := pr
-        have heq := (Cslib.CookLevin.undelimit_eq_some_iff r c r').mp hd
-        have hlen : r.length = 2 * c.length + 1 + r'.length := by
-          rw [heq, List.length_append, length_delimit]
-        have h1' := round_run mid c r' acc v
-        rw [← heq] at h1'
-        obtain ⟨v₁, h1⟩ := h1'
-        obtain ⟨v₂, S₂, h2, ho⟩ := ih r' ((pairFrame mid c).reverse ++ acc) v₁ (by omega)
-        have hpf : (pairFrame mid c).length = 4 * c.length + 2 * mid.length + 7 := by
-          simp [pairFrame, length_delimit]; omega
-        refine ⟨v₂, S₂, (h1.trans h2).mono ?_, ?_⟩
-        · simp only [List.length_append, List.length_reverse, hpf]; nlinarith
-        · rw [ho, hAux, hd]
-          cases h : undelimitBlocksAux fuel r' <;> simp [h, List.reverse_append, List.append_assoc]
+        Run.single (by
+          obtain ⟨b, bs, rfl⟩ := List.exists_cons_of_ne_nil hr
+          simp [prog, TM2.stepAux, st])
+      obtain ⟨v', S', hbad, hframe⟩ := readBlock_none_frame (M := prog)
+        (a := K.inp) (b := K.tmp) (self := Lab.readC) (good := .revC) (bad := .done)
+        rfl (by decide) r true (st r mid acc) rfl hd
+      have hout : S' .out = [] := hframe .out (by decide) (by decide)
+      exact ⟨v', S', ((hL.le le_rfl).trans hbad).mono (by nlinarith), by simp [hout]⟩
+    | some pr =>
+      obtain ⟨c, r'⟩ := pr
+      have heq := (Cslib.CookLevin.undelimit_eq_some_iff r c r').mp hd
+      have hlen : r.length = 2 * c.length + 1 + r'.length := by
+        rw [heq, List.length_append, length_delimit]
+      have h1' := round_run mid c r' acc v
+      rw [← heq] at h1'
+      obtain ⟨v₁, h1⟩ := h1'
+      specialize ih (c, r')
+      dsimp only at ih
+      obtain ⟨v₂, S₂, h2, ho⟩ := ih ((pairFrame mid c).reverse ++ acc) v₁ (by omega)
+      have hpf : (pairFrame mid c).length = 4 * c.length + 2 * mid.length + 7 := by
+        simp [pairFrame, length_delimit]; omega
+      refine ⟨v₂, S₂, (h1.trans h2).mono ?_, ?_⟩
+      · simp only [List.length_append, List.length_reverse, hpf]; nlinarith
+      · rw [ho]
+        cases h : undelimitBlocksAux fuel r' <;> simp [h, List.reverse_append, List.append_assoc]
 
 private theorem run (x : List Bool) :
     ∃ v S, RunLe prog (40 * (x.length + 5) ^ 2)
@@ -2596,26 +2443,8 @@ private theorem run (x : List Bool) :
     · rw [ho, spec, hd]; simp only [undelimitBlocks, List.reverse_nil, List.nil_append]
       cases undelimitBlocksAux rest.length rest <;> rfl
 
-private noncomputable def comp : Host.Comp where
-  K := K
-  Γ := fun _ => Bool
-  L := Lab
-  prog := prog
-  ks := Finset.univ.toList
-  ks_nodup := Finset.nodup_toList _
-  mem_ks := fun k => Finset.mem_toList.mpr (Finset.mem_univ k)
-
 private theorem isPolyTime_spec : IsPolyTime spec :=
-  Host.isPolyTime_reduction (c := comp) (cX := .inp) (cO := .out) (gX := id)
-    (start := .readMid) (done := .done) (Equiv.refl Bool)
-    spec (Polynomial.C 40 * (Polynomial.X + 5) ^ 2) rfl fun x => by
-      obtain ⟨v, S, hr, ho⟩ := run x
-      refine ⟨v, S, ?_, ?_⟩
-      · change RunLe prog _ ⟨some .readMid, false, update (fun _ => []) .inp (x.map id)⟩ _
-        rw [List.map_id]
-        exact hr.mono (by simp)
-      · change S .out = (spec x).map id
-        rwa [List.map_id]
+  isPolyTime_of_quadratic_run run rfl
 
 private theorem spec_encode (M : ℕ) (cs : List ℕ) (hpos : ∀ c ∈ cs, 0 < c) :
     spec (delimit (encodeNat M) ++ cs.flatMap fun c => delimit (encodeNat c)) =

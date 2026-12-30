@@ -108,7 +108,7 @@ def complexFrame (m : ℕ) (v : Fin m → Coordinates n) : Fin (m * 2) → Coord
   fun j ↦ let a := (finProdFinEquiv : Fin m × Fin 2 ≃ Fin (m * 2)).symm j
     if a.2 = 0 then v a.1 else Complex.I • v a.1
 
-def IsPositiveTest (h : 0 < n) (beta : Forms n M (n * 2 - 2)) : Prop :=
+def IsPositiveTest (beta : Forms n M (n * 2 - 2)) : Prop :=
   IsBalancedType n M (n * 2 - 2) beta ∧
     ∀ (x : M) (v : Fin (n - 1) → Coordinates n),
       0 ≤ beta.val ⟨x, by trivial⟩
@@ -123,13 +123,13 @@ def IsClosedCurrent (T : Current n M 2) : Prop :=
   ∀ h : 3 ≤ n * 2, differentialFunctional n M T h = 0
 
 def Dominates (h : 0 < n) (T : Current n M 2) (eta : Forms n M 2) (epsilon : ℝ) : Prop :=
-  ∀ beta : Forms n M (n * 2 - 2), IsPositiveTest n M h beta →
+  ∀ beta : Forms n M (n * 2 - 2), IsPositiveTest n M beta →
     epsilon * formFunctional n M R A 2 (by omega) eta beta ≤ T.functional beta
 
-def Represents [CurrentDifferentialTheory n M] (h : 0 < n) (T : Current n M 2)
+def Represents (h : 0 < n) (T : Current n M 2)
     (alpha : ClosedTwoForms n M) : Prop :=
   ∃ S : Current n M 1, ∀ beta : Forms n M (n * 2 - 2),
     T.functional beta - formFunctional n M R A 2 (by omega) alpha.val beta =
-      (differential n M S (by omega)).functional beta
+      differentialFunctional n M S (by omega) beta
 
 end MathlibExt.AlgebraicGeometry.AnalyticCurrents

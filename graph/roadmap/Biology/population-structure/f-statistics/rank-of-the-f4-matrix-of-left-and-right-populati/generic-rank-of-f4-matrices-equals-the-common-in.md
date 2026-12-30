@@ -26,6 +26,9 @@ this includes an empty edge set or a zero row or column dimension.
 
 ## Proof depends on
 
+- [The Cauchy–Binet formula for minors of a matrix product](../../../../LinearAlgebra/determinants-and-matrix-identities/compound/compound-mul.md)
+- [Matrix rank as the largest order of a nonzero minor](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-block-matrices-and-the-fixed-rank-locus/rank-is-the-largest-order-of-a-nonzero-minor.md)
+- [Haar-null zero sets of nonzero multivariate polynomials](../../../../MeasureTheory/lebesgue-measure/null-sets/zero-sets-of-polynomials/measure-set-of-eval-eq-zero-of-ne-zero.md)
 - [Matroid intersection for abstract rank functions](../../../../Combinatorics/matroid-theory/matroid-intersection-theorem/exists-common-indep-of-cut-le.md), for the rank-partition characterization below, not for the Cauchy–Binet argument.
 
 ## Expansion

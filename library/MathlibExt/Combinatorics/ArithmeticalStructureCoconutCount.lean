@@ -117,9 +117,6 @@ private abbrev Labels (n : ℕ) (ι : Type) := (Vertex n ι → ℕ) × (Vertex 
 private abbrev center (n : ℕ) (ι : Type) : Vertex n ι := .inl (Fin.last n)
 
 -- The path is padded on the left by zero and on the right by the sum over the leaves.
-private def level (n s k : ℕ) : Set (Vertex n (Fin s)) :=
-  {v | Sum.elim (fun i : Fin (n + 1) => i.val + 1) (fun _ : Fin s => n + 2) v = k}
-
 private noncomputable def value {n : ℕ} {ι : Type} [Fintype ι]
     (r : Vertex n ι → ℕ) (k : ℕ) : ℕ :=
   if hk : 0 < k ∧ k ≤ n + 1 then r (.inl ⟨k - 1, by omega⟩)
@@ -135,43 +132,19 @@ private theorem value_path {n : ℕ} {ι : Type} [Fintype ι] (r : Vertex n ι �
 private theorem value_leaves {n : ℕ} {ι : Type} [Fintype ι] (r : Vertex n ι → ℕ) :
     value r (n + 2) = ∑ j, r (.inr j) := by simp [value]
 
-private theorem finsum_level {n s : ℕ} (r : Vertex n (Fin s) → ℕ) {k : ℕ} (hk : k ≤ n + 2) :
-    (∑ᶠ w ∈ level n s k, r w) = value r k := by
-  by_cases h0 : k = 0
-  · subst k
-    have he : level n s 0 = ∅ := by ext (i | j) <;> simp [level]
-    rw [he, finsum_mem_empty, value_zero]
-  by_cases ht : k = n + 2
-  · subst k
-    have he : level n s (n + 2) = Set.range Sum.inr := by
-      ext (i | j)
-      · have hi := i.isLt
-        simp [level, i.isLt.ne]
-      · simp [level]
-    rw [he, finsum_mem_range Sum.inr_injective, finsum_eq_sum_of_fintype, value_leaves]
-  let i : Fin (n + 1) := ⟨k - 1, by omega⟩
-  have hi : k = i.val + 1 := by dsimp [i]; omega
-  rw [hi, value_path]
-  have he : level n s (i.val + 1) = {Sum.inl i} := by
-    ext (j | j)
-    · simp [level, Fin.ext_iff]
-    · have h := i.isLt
-      simp [level, show n + 2 ≠ i.val + 1 by omega]
-  rw [he, finsum_mem_singleton]
-
+open coconutTree in
 private theorem path_neighborSum {n s : ℕ} (r : Vertex n (Fin s) → ℕ) (i : Fin (n + 1)) :
     (∑ᶠ w ∈ {w | (coconutTree (n + 1) s).Adj (.inl i) w}, r w) =
       value r i.val + value r (i.val + 2) := by
-  have he : {w | (coconutTree (n + 1) s).Adj (.inl i) w} =
-      level n s i.val ∪ level n s (i.val + 2) := by
-    ext (j | j) <;> simp [level, coconutTree_adj_inl_inl, coconutTree_adj_inl_inr] <;> omega
-  have hd : Disjoint (level n s i.val) (level n s (i.val + 2)) := by
-    rw [Set.disjoint_left]
-    intro w hw hw'
-    simp only [level, Set.mem_ofPred_eq] at hw hw'
-    omega
-  rw [he, finsum_mem_union hd (Set.toFinite _) (Set.toFinite _), finsum_level (hk := by omega),
-    finsum_level (hk := by omega)]
+  have hlevel (k : ℕ) (hk : k ≤ n + 2) : levelSum r k = value r k := by
+    rcases k with _ | k
+    · rw [levelSum_zero, value_zero]
+    by_cases h : k = n + 1
+    · subst k
+      exact (levelSum_leaves r).trans (value_leaves r).symm
+    let j : Fin (n + 1) := ⟨k, by omega⟩
+    exact (levelSum_path r j).trans (value_path r j).symm
+  rw [finsum_adj_inl, hlevel _ (by omega), hlevel _ (by omega)]
 
 private theorem leaf_neighborSum {n s : ℕ} (r : Vertex n (Fin s) → ℕ) (j : Fin s) :
     (∑ᶠ w ∈ {w | (coconutTree (n + 1) s).Adj (.inr j) w}, r w) = r (center n (Fin s)) := by
@@ -1072,40 +1045,12 @@ private theorem isolated_valid : Valid ((0, 1) : Labels 0 (Fin 0)) := by
   · exact fun g h => Nat.dvd_one.mp (h (.inl 0))
 
 private theorem no_smooth_path (n : ℕ) (hn : 0 < n) (x : Stage n (Fin 0) 0) : False := by
-  have hgrow (k : ℕ) (hk : k ≤ n) : value x.val.2 k < value x.val.2 (k + 1) := by
-    induction k with
-    | zero =>
-      change value x.val.2 0 < value x.val.2 ((0 : Fin (n + 1)).val + 1)
-      rw [value_zero, value_path]
-      exact x.property.1.r_pos _
-    | succ k ih =>
-      let i : Fin (n + 1) := ⟨k, by omega⟩
-      have hp := x.property.1.d_pos (.inl i) (by
-        intro h
-        have he := congrArg Fin.val (Sum.inl.inj h)
-        change k = n at he
-        omega)
-      have hne := x.property.2.2 i (Nat.zero_le _) (by change k < n; omega)
-      have htwo : 2 ≤ x.val.1 (.inl i) := by omega
-      have he := x.property.1.path_eq i
-      have hr := value_path x.val.2 i
-      have hb := Nat.mul_le_mul_right (x.val.2 (.inl i)) htwo
-      change _ = value x.val.2 k + value x.val.2 (k + 2) at he
-      change value x.val.2 (k + 1) = _ at hr
-      have hprev := ih (by omega)
-      change value x.val.2 (k + 1) < value x.val.2 (k + 2)
-      omega
-  have h := hgrow n le_rfl
-  have he := x.property.1.path_eq (Fin.last n)
-  have hp := x.property.1.center_pos (Or.inl hn)
-  have hb := Nat.mul_le_mul_right (x.val.2 (center n _)) (show 1 ≤ x.val.1 (center n _) from hp)
-  have hc := value_path x.val.2 (Fin.last n)
-  have hz : value x.val.2 (n + 2) = 0 := (value_leaves _).trans (by simp)
-  simp only [Fin.val_last, hz, Nat.add_zero] at he
-  change value x.val.2 (n + 1) = x.val.2 (center n _) at hc
-  change x.val.1 (center n _) * x.val.2 (center n _) = _ at he
-  rw [one_mul] at hb
-  omega
+  have h := (valid_iff (Or.inl hn) x.val).mp x.property.1
+  have hs : IsSmoothCoconut (n + 1) 0 x.val.1 x.val.2 := by
+    refine ⟨h, fun i hi => ?_, fun j => j.elim0⟩
+    have hne := x.property.2.2 i (Nat.zero_le _) (Nat.lt_of_succ_lt_succ hi)
+    exact lt_of_le_of_ne (h.1 (.inl i)) hne.symm
+  exact Nat.succ_ne_self 1 (hs.eq_one_of_dvd_leaves (g := 2) fun j => j.elim0)
 
 private theorem isolated_stage_count : Nat.card (Stage 0 (Fin 0) 0) = 1 := by
   apply Nat.card_eq_one_iff_unique.mpr

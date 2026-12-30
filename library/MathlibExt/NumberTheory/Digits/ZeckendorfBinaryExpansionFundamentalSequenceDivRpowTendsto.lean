@@ -65,24 +65,12 @@ namespace MetaMathlibExt
 
 section Helpers
 
-private theorem theta_apply (L : List ℕ) (m j : ℕ) :
-    periodicTheta L m j = if j < m then L.getD ((m - 1 - j) % L.length) 0 else 0 := by
-  classical
-  simp [periodicTheta, Finsupp.finsetSum_apply, Finsupp.single_apply, Finset.sum_ite_eq',
-    Finset.mem_range]
-
 private theorem theta_top (L : List ℕ) {m : ℕ} (hm : 1 ≤ m) :
     periodicTheta L m (m - 1) = L.getD 0 0 := by
-  rw [theta_apply, ite_eq_left (by omega), show m - 1 - (m - 1) = 0 by omega, Nat.zero_mod]
+  rw [periodicTheta_apply, ite_eq_left (by omega), show m - 1 - (m - 1) = 0 by omega, Nat.zero_mod]
 
 private theorem theta_ge (L : List ℕ) {m j : ℕ} (hj : m ≤ j) : periodicTheta L m j = 0 := by
-  rw [theta_apply, ite_eq_right (by omega)]
-
-private theorem block_eq {L : List ℕ} {ζ : ℕ →₀ ℕ} {lo m j : ℕ}
-    (h : IsLBlock L ζ lo m) (hj : lo < j) : ζ j = periodicTheta L m j := by
-  rcases h.2.2 with ⟨_, rfl⟩ | ⟨hfilter, _, _⟩
-  · rfl
-  · simpa only [Finsupp.filter_apply, ite_eq_left hj] using DFunLike.congr_fun hfilter j
+  rw [periodicTheta_apply, ite_eq_right (by omega)]
 
 private theorem block_zero {L : List ℕ} {ζ : ℕ →₀ ℕ} {lo m j : ℕ}
     (h : IsLBlock L ζ lo m) (hj : j < lo ∨ m ≤ j) : ζ j = 0 := by
@@ -91,7 +79,7 @@ private theorem block_zero {L : List ℕ} {ζ : ℕ →₀ ℕ} {lo m j : ℕ}
     · omega
     · simpa only [Finsupp.filter_apply, ite_eq_left hjlo, Finsupp.zero_apply] using
         DFunLike.congr_fun hfilter j
-  · rw [block_eq h (h.2.1.trans_le hju), theta_ge L hju]
+  · rw [h.digit_eq (h.2.1.trans_le hju), theta_ge L hju]
 
 private theorem listSum_apply (l : List ((ℕ →₀ ℕ) × ℕ × ℕ)) (i : ℕ) :
     (l.map Prod.fst).sum i = (l.map fun b => b.1 i).sum := by
@@ -129,7 +117,7 @@ private theorem decomp {L : List ℕ} (he : L.getD 0 0 ≠ 0) {μ : ℕ →₀ �
     have hmn : m = n := by
       by_contra hne
       have h1 : ζ (m - 1) = L.getD 0 0 := by
-        rw [block_eq hB (by omega), theta_top L (by omega)]
+        rw [hB.digit_eq (by omega), theta_top L (by omega)]
       have h2 := hle (m - 1)
       rw [hsupp (m - 1) (by omega), h1] at h2
       omega
@@ -168,7 +156,7 @@ private theorem decomp {L : List ℕ} (he : L.getD 0 0 ≠ 0) {μ : ℕ →₀ �
       rw [hμi, hrest0 i (Nat.zero_le _), add_zero, hζ]
     · right
       refine ⟨lo, hB.2.1, fun i hi => ?_, ?_, ?_⟩
-      · rw [hμi, hrest0 i hi.le, add_zero, block_eq hB hi]
+      · rw [hμi, hrest0 i hi.le, add_zero, hB.digit_eq hi]
       · rw [hμi, hrest0 lo le_rfl, add_zero]
         exact hlt
       · convert hrestE using 1
@@ -317,7 +305,7 @@ private theorem add_block {L : List ℕ} (he : L.getD 0 0 ≠ 0) {ζ : ℕ →�
     have hlo : j ≤ b.2.1 := by
       by_contra hlo
       have h1 : b.1 (b.2.2 - 1) = L.getD 0 0 := by
-        rw [block_eq hB (by omega), theta_top L (by omega)]
+        rw [hB.digit_eq (by omega), theta_top L (by omega)]
       have h2 := hle (b.2.2 - 1)
       rw [hsupp _ (by omega), h1] at h2
       omega
@@ -882,9 +870,9 @@ private theorem compare {L L' : List ℕ} (he : L.getD 0 0 ≠ 0) (hlen' : 1 ≤
       hsub.subset (block_mem ⟨hn1, hn1, Or.inl ⟨rfl, rfl⟩⟩)
     have hsupp : ∀ i, n ≤ i → periodicTheta L n i = 0 := fun i hi => theta_ge L hi
     have hθp : periodicTheta L n (n - 1 - t0) = L.getD (t0 % L.length) 0 := by
-      rw [theta_apply, ite_eq_left (by omega), show n - 1 - (n - 1 - t0) = t0 by omega]
+      rw [periodicTheta_apply, ite_eq_left (by omega), show n - 1 - (n - 1 - t0) = t0 by omega]
     have hθ'p : periodicTheta L' n (n - 1 - t0) = L'.getD (t0 % L'.length) 0 := by
-      rw [theta_apply, ite_eq_left (by omega), show n - 1 - (n - 1 - t0) = t0 by omega]
+      rw [periodicTheta_apply, ite_eq_left (by omega), show n - 1 - (n - 1 - t0) = t0 by omega]
     rcases decomp he' hμ hn1 hsupp with h | ⟨k, hk, hagree, hlt, hmem⟩
     · exact absurd (hθp.symm.trans ((DFunLike.congr_fun h _).trans hθ'p)) ht0
     · have hkp : k = n - 1 - t0 := by
@@ -893,9 +881,9 @@ private theorem compare {L L' : List ℕ} (he : L.getD 0 0 ≠ 0) (hlen' : 1 ≤
         · exact h
         · exfalso
           have e1 : periodicTheta L n k = L.getD ((n - 1 - k) % L.length) 0 := by
-            rw [theta_apply, ite_eq_left hk]
+            rw [periodicTheta_apply, ite_eq_left hk]
           have e2 : periodicTheta L' n k = L'.getD ((n - 1 - k) % L'.length) 0 := by
-            rw [theta_apply, ite_eq_left hk]
+            rw [periodicTheta_apply, ite_eq_left hk]
           rw [e1, e2, hmin _ (by omega)] at hlt
           exact lt_irrefl _ hlt
       have hν := bound he' H' k (fun j _ => hH' j) _ hmem (fun i hi => by
@@ -917,8 +905,8 @@ private theorem compare {L L' : List ℕ} (he : L.getD 0 0 ≠ 0) (hlen' : 1 ≤
         exact Nat.mul_le_mul_right _ hlt
       have hq := term_le_eval H' ((periodicTheta L' n).filter (· < k)) (n - 1 - t1)
       have hq2 : ((periodicTheta L' n).filter (· < k)) (n - 1 - t1) = L'.getD 0 0 := by
-        rw [Finsupp.filter_apply, ite_eq_left (by omega), theta_apply, ite_eq_left (by omega),
-          show n - 1 - (n - 1 - t1) = t1 by omega, hat1]
+        rw [Finsupp.filter_apply, ite_eq_left (by omega), periodicTheta_apply,
+          ite_eq_left (by omega), show n - 1 - (n - 1 - t1) = t1 by omega, hat1]
       rw [hq2] at hq
       have hq3 : H' (n - 1 - t1) ≤ L'.getD 0 0 * H' (n - 1 - t1) :=
         Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero he')

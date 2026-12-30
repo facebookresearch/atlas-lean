@@ -467,7 +467,7 @@ def bdp_WiredOffCentreSandwich (N : ℕ) : Prop :=
 lemma bdp_freeUniformBulkDeviation_of_sandwich (N : ℕ)
     (hsand : bdp_FreeOffCentreSandwich (d := d) N) :
     ubd_FreeUniformBulkDeviation (d := d) N := by
-  intro e' t
+  intro e' _ t
   obtain ⟨In, δ, hIE, hδ0, hδlim, hhom, hlow, hbdy⟩ := hsand e' t
   refine ⟨In, δ, hIE, hδ0, hδlim, ?_, hbdy⟩
   intro n e he

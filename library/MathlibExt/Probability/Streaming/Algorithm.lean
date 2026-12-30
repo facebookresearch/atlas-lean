@@ -19,12 +19,15 @@ public import Mathlib.Data.Finset.Lattice.Fold
 A randomized streaming algorithm over an alphabet `α` with `s` bits of memory reads a stream
 `a₁, …, a_m` once, keeping only a state in `Fin (2 ^ s)`, and outputs a real number at the end.
 Its randomness is a seed `r` drawn uniformly from a finite nonempty set `R` and visible at every
-step. This is the model of N. Alon, Y. Matias and M. Szegedy, "The space complexity of
-approximating the frequency moments", J. Comput. System Sci. 58 (1999) 137–147, Section 1, with
-one difference: the seed is not charged to the memory. This is the standard public-randomness
-(random-oracle) streaming model. Every algorithm of the source's model, whose random bits are
-stored in memory or drawn during the pass, is an algorithm of this model with the same memory,
-so a space lower bound proved here is at least as strong as the source's.
+step. The model is based on that of N. Alon, Y. Matias and M. Szegedy, "The space complexity of
+approximating the frequency moments", J. Comput. System Sci. 58 (1999) 137–147, Section 1. The
+formal model does not charge the seed to the memory. This is the standard public-randomness
+(random-oracle) streaming model. The seed is drawn once, ahead of the stream, and a transition
+depends on the seed, the memory content and the element read, but not on the position of that
+element. Algorithms that draw fresh random values during the pass, each uniform on a fixed finite
+nonempty set and independent of the others, are modelled by `FreshCoinAlgorithm` in
+`MathlibExt.Probability.Streaming.ClockedAlgorithm`; the two space lower bounds for them are
+`freshCoin_space_lower_bound_maxFreq` and `freshCoin_space_lower_bound_freqMoment`.
 
 The free seed does not weaken the source's lower bounds (`space_lower_bound_maxFreq`,
 `space_lower_bound_freqMoment`), because their proofs turn the seed into the public coin of a
@@ -61,9 +64,11 @@ namespace MathlibExt.Probability.Streaming
 alphabet `α` whose state is one of `2 ^ s` memory contents, given by an initial state, a
 transition reading one stream element, and a real output, all depending on a random seed in `R`
 (N. Alon, Y. Matias and M. Szegedy, J. Comput. System Sci. 58 (1999), Section 1). The seed is not
-counted in the memory (the public-randomness model). The source's algorithms are special cases,
-and the source's lower-bound proofs use the seed only as a public coin, as explained in the module
-documentation. -/
+counted in the memory (the public-randomness model). It is drawn once, ahead of the stream, and the
+transition does not see the position of the element read; for algorithms that draw random bits
+during the pass, see `FreshCoinAlgorithm`, `freshCoin_space_lower_bound_maxFreq` and
+`freshCoin_space_lower_bound_freqMoment`. The source's lower-bound proofs use the seed only as a
+public coin, as explained in the module documentation. -/
 structure StreamingAlgorithm (α R : Type*) (s : ℕ) where
   /-- The initial memory content for each seed. -/
   init : R → Fin (2 ^ s)

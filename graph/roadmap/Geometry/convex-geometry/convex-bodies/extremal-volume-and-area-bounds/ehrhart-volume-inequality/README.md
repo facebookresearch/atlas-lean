@@ -2,7 +2,7 @@
 
 - [The centered dilation of the standard simplex](centered-simplex.md)
 - [Barycenter of the centered simplex, as a statement](barycenter-of-the-centered-simplex.md)
-- [Lattice-normalized volume of the centered simplex, as a statement](volume-of-the-centered-simplex.md)
+- [Lattice-normalized volume of the centered simplex, as a statement](normalized-volume-of-the-centered-simplex.md)
 - [Centered bodies attaining the Ehrhart constant, as a statement](sharp-centered-body-in-each-positive-dimension.md)
 - [Ehrhart volume upper bound for centered convex bodies, as a statement](ehrhart-volume-upper-bound.md)
 - [Mem solid Simplex iff](mem-solid-simplex-iff.md)

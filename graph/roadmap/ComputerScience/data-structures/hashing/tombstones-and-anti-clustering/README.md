@@ -10,7 +10,6 @@
 - [Classical Period](classical-period.md)
 - [Hovers](hovers.md)
 - [Linear probing with tombstones and periodic rebuilding](linear-probing-with-tombstones-2.md)
-- [Linear probing with tombstones and periodic rebuilds](linear-probing-with-tombstones.md)
 - [Ordered linear probing](ordered-linear-probing.md)
 - [Even perfectly spread free slots force $\Omega(x)$ scan length](spread-free-slots-force-linear-cost.md)
 - [Graveyard hashing](graveyard-hashing.md)

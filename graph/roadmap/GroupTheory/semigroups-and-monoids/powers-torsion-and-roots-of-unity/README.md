@@ -9,3 +9,4 @@ Powers in multiplicative structures: integer exponents, squares, idempotents, to
 - [Roots of unity in commutative monoids](roots-of-unity-in-commutative-monoids/README.md)
 - [Primitive roots of unity](primitive-roots-of-unity/README.md)
 - [Enough roots of unity](enough-roots-of-unity/README.md)
+- [Nilpotence for natural number powers](nilpotence-for-natural-powers.md)

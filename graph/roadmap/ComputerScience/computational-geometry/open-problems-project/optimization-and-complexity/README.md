@@ -1,6 +1,14 @@
 # Geometric optimization and complexity
 
 - TOPP 11: [Subquadratic algorithms for 3SUM-hard geometry problems](subquadratic-algorithms-for-3sum-hard-geometry-problems.md)
+- [TOPP 11: Three-set integer 3SUM](three-set-integer-3sum.md)
+- [TOPP 11: Constant-call 3SUM reductions on the real RAM](constant-call-3sum-reductions.md)
+- [TOPP 11: Three-set 3SUM on three horizontal lines](three-set-3sum-on-three-lines.md)
+- [TOPP 11: From three-set 3SUM to triangle coverage](3sum-to-triangle-coverage.md)
+- [TOPP 11: Triangle union area](triangle-union-area.md)
+- [TOPP 11: Testing triangle coverage by area](triangle-coverage-by-area.md)
+- [TOPP 11: 3SUM-hardness of triangle union area](3sum-to-triangle-union-area.md)
+- [TOPP 11: A logarithmic saving for common polygon interiors](common-polygon-interiors.md)
 - TOPP 33: [Separating two sums of square roots](separating-two-sums-of-square-roots.md)
 - TOPP 35: [Minimum completion time for metric freeze-tag](minimum-completion-time-for-metric-freeze-tag.md)
 - TOPP 41: [Sorting a sumset](sorting-a-sumset.md)

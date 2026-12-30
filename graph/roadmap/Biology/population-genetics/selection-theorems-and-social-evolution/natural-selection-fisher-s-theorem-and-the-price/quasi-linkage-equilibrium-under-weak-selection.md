@@ -16,22 +16,21 @@ The multilocus contraction of linkage disequilibrium, the multilocus quasi-linka
 
 ## Depends on
 
+- [Probability Simplex](../../../phylogenetics/inference-and-comparison/identifiability-of-phylogenetic-tree-mixtures/tree-space-consensus-and-identifiability/algebraic-matroid-certificates-of-generic-identifiability/probability-simplex.md)
+- [Allele frequency at the first locus](../../linkage-disequilibrium-and-haldane-s-map-functio/allele-freq-fst.md)
+- [Allele frequency at the second locus](../../linkage-disequilibrium-and-haldane-s-map-functio/allele-freq-snd.md)
+- [Linkage disequilibrium of a two-locus gamete law](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
+- [Marginal fitness of an allele](marginal-fitness.md)
+- [Diploid mean fitness under Hardy–Weinberg proportions](diploid-mean-fitness.md)
 - [Two-locus quasi-linkage equilibrium approximation](two-locus-quasi-linkage-equilibrium-approximatio.md)
 - [Diploid two-locus viability selection followed by meiosis](two-locus-viability-selection-with-recombination.md)
 
 ## Proof depends on
 
+- [Marginal fitness for symmetric genotype fitnesses](marginal-fitness-of-symm.md)
+- [Pairwise disequilibrium in the biallelic case](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq-bool.md)
 - [A uniform weak-selection bound on two-locus linkage disequilibrium](two-locus-ld-contraction-under-weak-selection.md)
 - [Global existence and uniqueness for globally Lipschitz ODEs](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md), for comparing the recursion with the continuous-time LD-free flow $\dot p=g(p)$
-
-## Expansion
-
-A full proof page must establish the following.
-
-- The exact allele-frequency recursion: since $e_1+e_2=e_1+e_3=0$, the recombination term cancels and $p_{A,t+1}-p_{A,t}=\varepsilon\,h_A(x_t)/(1+\varepsilon\bar a(x_t))$ with $h_A(y)=\sum_{i\in\{1,2\}}y_i(a_i(y)-\bar a(y))$, and similarly for $B$ with $\{1,3\}$.
-- $g=h\circ\hat x$, and $h$ is Lipschitz on the simplex with a constant independent of the fitness array; since $x_t=\hat x(p_t)+D_te$, the error is at most $\varepsilon(L|D_t|\,\|e\|+C\varepsilon)$.
-- $|D_t|=O(\varepsilon)$ for $t\ge T(\varepsilon)$, from part (b) of the quasi-linkage-equilibrium approximation. The weaker bound $|D_t|\le(1-r_0)^t/4+6\varepsilon/r_0$ of the [uniform LD bound](two-locus-ld-contraction-under-weak-selection.md) already gives $|D_t|=O(\varepsilon/r_0)$ after $O(\log(1/\varepsilon)/r_0)$ generations, so the full tracking estimate is not needed for this step.
-- The neutral case, treated separately.
 
 ## Sources
 

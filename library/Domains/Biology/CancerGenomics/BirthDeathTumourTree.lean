@@ -213,9 +213,9 @@ infinitely many branches carry some). -/
 noncomputable def sfsNewCount (N₀ : ℕ) (b d : ℝ) (t : ℝ) (k : ℕ) (ω : Noise) : ℕ :=
   ∑ᶠ c ∈ branches N₀ b d t k ω, newMutations ω c
 
-/-- The non-founder cells born by time `t` with at least one living descendant (themselves
-included) at time `t`: the nodes of the cell tree on `[0, t]` that carry new mutations still
-present at time `t`. -/
+/-- The non-founder cells born by time `t` with a finite, nonempty set of living descendants
+(themselves included) at time `t`. Membership does not require the cell to have received any new
+mutations. -/
 def livingNodes (N₀ : ℕ) (b d : ℝ) (t : ℝ) (ω : Noise) : Set Cell :=
   {c | c.2 ≠ [] ∧ BornBy N₀ b d ω t c ∧ 1 ≤ familySize N₀ b d t ω c}
 

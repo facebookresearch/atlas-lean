@@ -15,8 +15,12 @@ Let $x$ be the fraction of packing weight on trees crossing $S$ at most twice; a
 ## Depends on
 
 - [Fractional spanning tree packings and the packing value](fractional-spanning-tree-packing.md)
-- [Cuts that k-respect a spanning tree](cuts-k-respecting-a-spanning-tree.md)
+- [KRespects](krespects.md)
 - [Steiner minimum cuts of a terminal set](../isolating-cuts-and-steiner-min-cuts/steiner-minimum-cut.md)
+
+## Proof depends on
+
+- [Tree Cut characterization](tree-cut-characterization.md)
 
 ## Sources
 

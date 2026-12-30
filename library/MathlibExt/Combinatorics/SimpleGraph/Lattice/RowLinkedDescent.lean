@@ -148,7 +148,7 @@ noncomputable def rlc_lexMeasure (M : ℤ) (z : Site 2) : ℕ :=
 column) order. -/
 theorem rlc_lexMeasure_lt {M : ℤ} {z z' : Site 2}
     (hz0 : -M < z 0) (hz0' : z 0 ≤ M) (hz1 : -M < z 1) (hz1' : z 1 ≤ M)
-    (hz'0 : -M < z' 0) (hz'0' : z' 0 ≤ M) (hz'1 : -M < z' 1) (_hz'1' : z' 1 ≤ M)
+    (hz'0 : -M < z' 0) (hz'0' : z' 0 ≤ M) (hz'1 : -M < z' 1)
     (hlex : z' 1 < z 1 ∨ (z' 1 = z 1 ∧ z' 0 < z 0)) :
     rlc_lexMeasure M z' < rlc_lexMeasure M z := by
   unfold rlc_lexMeasure
@@ -238,12 +238,11 @@ theorem rlc_descend_via_leftStep {a : Site 2} (Vc : (hypercubicLattice 2).Walk a
     have hz'L : (![x - 1, y] : Site 2) ∈ jec_leftRegion Vc :=
       (jil_mem_offSupportInterior Vc _ |>.mp hz').2
     obtain ⟨⟨hb0a, hb0b⟩, ⟨hb1a, hb1b⟩⟩ := hMb _ hzL
-    obtain ⟨⟨hd0a, hd0b⟩, ⟨hd1a, hd1b⟩⟩ := hMb _ hz'L
-    refine rlc_lexMeasure_lt hb0a hb0b hb1a hb1b ?_ ?_ ?_ ?_ ?_
+    obtain ⟨⟨hd0a, hd0b⟩, ⟨hd1a, _⟩⟩ := hMb _ hz'L
+    refine rlc_lexMeasure_lt hb0a hb0b hb1a hb1b ?_ ?_ ?_ ?_
     · simpa using hd0a
     · simpa using hd0b
     · simpa using hd1a
-    · simpa using hd1b
     · right; simp
   · have hadj : (hypercubicLattice 2).Adj (![x, y] : Site 2) ![x - 1, y] := by
       rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp
@@ -274,12 +273,11 @@ theorem rlc_descend_via_downStep {a : Site 2} (Vc : (hypercubicLattice 2).Walk a
     have hz'L : (![cx, y - 1] : Site 2) ∈ jec_leftRegion Vc :=
       (jil_mem_offSupportInterior Vc _ |>.mp hz').2
     obtain ⟨⟨hb0a, hb0b⟩, ⟨hb1a, hb1b⟩⟩ := hMb _ hzL
-    obtain ⟨⟨hd0a, hd0b⟩, ⟨hd1a, hd1b⟩⟩ := hMb _ hz'L
-    refine rlc_lexMeasure_lt hb0a hb0b hb1a hb1b ?_ ?_ ?_ ?_ ?_
+    obtain ⟨⟨hd0a, hd0b⟩, ⟨hd1a, _⟩⟩ := hMb _ hz'L
+    refine rlc_lexMeasure_lt hb0a hb0b hb1a hb1b ?_ ?_ ?_ ?_
     · simpa using hd0a
     · simpa using hd0b
     · simpa using hd1a
-    · simpa using hd1b
     · left; simp
   · have hadj : (hypercubicLattice 2).Adj (![cx, y] : Site 2) ![cx, y - 1] := by
       rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp

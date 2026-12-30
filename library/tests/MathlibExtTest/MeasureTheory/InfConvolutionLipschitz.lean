@@ -17,10 +17,10 @@ open MathlibExt.MeasureTheory.InfConvolutionLipschitzWanted
 variable {X : Type*} [MetricSpace X]
 
 -- At slope zero the estimate gives equality at every pair of points.
-example (f : X → ENNReal) (hf : LowerSemicontinuous f) (hp : ∃ p, f p < ⊤) (x y : X) :
+example (f : X → ENNReal) (hp : ∃ p, f p < ⊤) (x y : X) :
     (g f 0 x).toReal = (g f 0 y).toReal := by
   simpa only [Nat.cast_zero, zero_mul, abs_nonpos_iff, sub_eq_zero] using
-    abs_toReal_g_sub_le_mul_dist f hf hp 0 x y
+    abs_toReal_g_sub_le_mul_dist f hp 0 x y
 
 -- A function zero at one point and infinite elsewhere gives exactly the distance penalty.
 example [DecidableEq X] (a x : X) (n : ℕ) :

@@ -45,7 +45,7 @@ These are teaching links. Only the prerequisites in each page's dependency secti
 ## Research directions
 
 - [Menu-size complexity of revenue approximation](menu-size-complexity-of-revenue-approximation.md)
-- [Optimal prophet-secretary ratio](optimal-prophet-secretary-ratio.md)
+- [Exact value of the prophet-secretary ratio](exact-prophet-secretary-ratio.md)
 - [Triangular extremality for the optimal auction versus the anonymous reserve](triangular-extremality-for-optimal-auction-vs-anonymous-reserve.md)
 
 - [Computing Clarke payments with two outcomes](computing-clarke-payments-with-two-outcomes/README.md)

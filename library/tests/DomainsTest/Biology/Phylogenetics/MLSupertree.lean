@@ -8,10 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Domains.Biology.Phylogenetics.MLSupertree.Attainment
 import Domains.Biology.Phylogenetics.MLSupertree.Risk
 import Mathlib.Tactic.NormNum
 
-/-! # Regression tests for restriction and weak quartet coverage -/
+/-! # Regression tests for restrictions, quartet coverage, and supertree likelihood -/
 
 open Finset Domains.Biology.Phylogenetics.MLSupertree
 
@@ -166,6 +167,18 @@ example : twoPointModel.risk truth candidate (L := fun _ => univ) (k := 2)
     ENNReal.toReal_ofReal (by norm_num : (0 : ℝ) ≤ 3 / 4),
     ENNReal.toReal_ofReal (by norm_num : (0 : ℝ) ≤ 1 / 2)]
   ring
+
+-- One maximizer works simultaneously against every comparison tree, even when the sampled
+-- leaf sets vary and no positivity or identifiability hypothesis is available.
+example (M : Model Taxon 3) (hLip : M.LocalLogLipschitz) {L : ℕ → Finset Taxon} {k : ℕ}
+    (y : Sample L k) : ∃ T, ∀ U, M.risk U T y ≤ 0 := by
+  obtain ⟨T, hT⟩ := exists_mle M (by norm_num) hLip y
+  exact ⟨T, fun U => risk_mle_nonpos M U T y hT⟩
+
+-- With no observations, the collapsed tree and the tree with positive branches tie.
+example (L : ℕ → Finset Taxon) (y : Sample L 0) :
+    twoPointModel.IsMLE y truth ∧ twoPointModel.IsMLE y candidate := by
+  constructor <;> intro U <;> simp [Model.logLikelihood]
 
 end Likelihood
 

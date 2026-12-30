@@ -24,7 +24,8 @@ The source's claims beyond the statement above. "The square-root of the matrix d
 - [Saddle-point form of the local residue integral at a simple pole](saddle-form-of-the-local-residue-integral.md)
 - [Stationarity of the implicit logarithmic phase](stationarity-of-the-implicit-log-phase.md)
 - [Real part of the phase at a strictly minimal point](phase-real-part-at-a-strictly-minimal-point.md)
-- [Gaussian expansion at a complex stationary saddle](complex-stationary-saddle-expansion.md)
+- [Gaussian expansion at a complex stationary saddle](stationary-saddle-gaussian-expansion.md)
+- [Exponential decay against real powers](exponential-decay-against-real-powers.md), for the exponentially small error terms
 
 ## Proof outline
 
@@ -32,7 +33,7 @@ Up to an exponentially small error the coefficient $a_r$ equals the local residu
 
 ## Expansion
 
-The source proves the expansion by applying its Theorem 5.2 to the saddle integral (9.16) for each direction. A good expansion adds, from a settled source, a page for the Gaussian expansion at a complex stationary saddle with remainder bounds uniform over the compact family of amplitudes and phases that arise for $u\in R$, and links it under `## Proof depends on`.
+The remaining estimate is a Gaussian expansion on the inner angular patches with remainder uniform in $u\in R$, not just a separate expansion for each fixed direction. The normalized coefficients must be computable from the local derivatives, with leading coefficient $-P(w)/(w_d\partial_dQ(w))$.
 
 ## Sources
 

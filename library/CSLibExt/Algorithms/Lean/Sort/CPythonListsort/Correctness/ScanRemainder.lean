@@ -161,23 +161,31 @@ theorem canonicalOccurrenceSegment_drop {α} (input : Array α)
   simp [canonicalOccurrenceSegment, List.extract, List.drop_take,
     List.drop_drop]
 
-/-- Advancing an exact list-range equality past a changed prefix.  Suppose
-`xs` and `zs` agree on the range of length `len - scanned` starting at
-`base + scanned`, and `xs` and `ys` agree on the range of length
-`len - (scanned + consumed)` starting at `base + (scanned + consumed)`.  Then
-`ys` and `zs` agree on that later range. -/
-private theorem drop_take_eq_of_frame {β : Type*} {xs ys zs : List β}
-    {base len scanned consumed : Nat}
-    (h : (xs.drop (base + scanned)).take (len - scanned) =
-      (zs.drop (base + scanned)).take (len - scanned))
-    (hframe :
-      (xs.drop (base + (scanned + consumed))).take (len - (scanned + consumed)) =
-        (ys.drop (base + (scanned + consumed))).take (len - (scanned + consumed))) :
-    (ys.drop (base + (scanned + consumed))).take (len - (scanned + consumed)) =
-      (zs.drop (base + (scanned + consumed))).take (len - (scanned + consumed)) := by
-  rw [← hframe]
-  simpa [List.drop_take, List.drop_drop, Nat.add_assoc, Nat.sub_sub] using
-    congrArg (List.drop consumed) h
+private theorem keys_eq_of_entries_eq {κ ν} {left right : SortSlice κ ν} {start count : Nat}
+    (h : (sortSliceRangeEntries left start count).toList =
+      (sortSliceRangeEntries right start count).toList) :
+    (sortSliceRangeKeys left start count).toList =
+      (sortSliceRangeKeys right start count).toList := by
+  simp only [sortSliceRangeKeys, Array.toList_map, h]
+
+/-- Updating the scanned prefix preserves the stop bound and all remaining entries. -/
+private theorem suffix_of_prefix_update {κ ν} {before after : SortSlice κ ν}
+    {base scanned len : Nat} (hframe : SortSlice.EqualOutsideRange before after base scanned)
+    (hstop : base + len ≤ before.entries.size) :
+    base + len ≤ after.entries.size ∧
+      (sortSliceRangeEntries after (base + scanned) (len - scanned)).toList =
+        (sortSliceRangeEntries before (base + scanned) (len - scanned)).toList :=
+  ⟨hstop.trans_eq hframe.size_eq,
+    congrArg Array.toList (hframe.entries_eq_of_disjoint _ _ (Or.inr le_rfl)).symm⟩
+
+/-- A write to the newly consumed interval lies within the enlarged, in-bounds prefix. -/
+private theorem advance_scan_frame {κ ν} {before after : SortSlice κ ν}
+    {base len scanned consumed : Nat} (hscanned : scanned ≤ len)
+    (hconsumed : consumed ≤ len - scanned)
+    (hframe : SortSlice.EqualOutsideRange before after (base + scanned) consumed) :
+    scanned + consumed ≤ len ∧ SortSlice.EqualOutsideRange before after base (scanned + consumed) :=
+  ⟨Nat.add_le_of_le_sub' hscanned hconsumed,
+    hframe.widen (Nat.le_add_right ..) (Nat.add_assoc ..).le⟩
 
 /-- A mutation confined to the already-consumed prefix preserves the exact
 unscanned suffix.  Structural fields are named explicitly so callers cannot
@@ -191,18 +199,12 @@ theorem preserve_consumed_update {α ν}
     (hframe : SortSlice.EqualOutsideRange before.data after.data
       before.basekeys scanned) :
     ScanRemainderMatches input after scanned := by
-  refine
-    { scanned_le := by simpa [hlistlen] using h.scanned_le
-      state_stop_le := ?_
-      input_stop_le := by simpa [hbase, hlistlen] using h.input_stop_le
-      keys_eq := ?_ }
-  · simpa [hbase, hlistlen, hframe.size_eq] using h.state_stop_le
-  · have hsuffix := hframe.keys_eq_of_disjoint
-        (before.basekeys + scanned) (before.listlen.toNat - scanned)
-        (Or.inr le_rfl)
-    rw [hbase, hlistlen]
-    rw [← hsuffix]
-    exact h.keys_eq
+  obtain ⟨hstop, hsuffix⟩ := suffix_of_prefix_update hframe h.state_stop_le
+  constructor <;> simp only [hbase, hlistlen]
+  · exact h.scanned_le
+  · exact hstop
+  · exact h.input_stop_le
+  · exact (keys_eq_of_entries_eq hsuffix).trans h.keys_eq
 
 /-- Consuming `consumed` keys and changing only that newly consumed interval
 advances the snapshot invariant to the shorter untouched suffix. -/
@@ -216,26 +218,11 @@ theorem advance {α ν}
     (hframe : SortSlice.EqualOutsideRange before.data after.data
       (before.basekeys + scanned) consumed) :
     ScanRemainderMatches input after (scanned + consumed) := by
-  have hscannedConsumed :
-      scanned + consumed ≤ before.listlen.toNat := by
-    have hscanned := h.scanned_le
-    omega
-  have hsuffix := hframe.keys_eq_of_disjoint
-    (before.basekeys + (scanned + consumed))
-    (before.listlen.toNat - (scanned + consumed)) (Or.inr (by omega))
-  refine
-    { scanned_le := by simpa [hlistlen] using hscannedConsumed
-      state_stop_le := by
-        simpa [hbase, hlistlen, hframe.size_eq] using h.state_stop_le
-      input_stop_le := by simpa [hbase, hlistlen] using h.input_stop_le
-      keys_eq := ?_ }
-  have hrange := congrArg Array.toList hsuffix
-  have hkeys := h.keys_eq
-  simp only [sortSliceRangeKeys_toList, canonicalOccurrenceSegment,
-    Array.toList_extract, List.extract_eq_take_drop, Nat.add_sub_cancel_left,
-    List.map_drop, List.map_take] at hrange hkeys ⊢
-  rw [hbase, hlistlen]
-  exact drop_take_eq_of_frame hkeys hrange
+  obtain ⟨hle, hprefix⟩ := advance_scan_frame h.scanned_le hconsumed hframe
+  refine preserve_consumed_update ⟨hle, h.state_stop_le, h.input_stop_le, ?_⟩
+    hbase hlistlen hprefix
+  simpa only [sortSliceRangeKeys_toList_drop, canonicalOccurrenceSegment_drop,
+    Nat.add_assoc, Nat.sub_sub] using congrArg (List.drop consumed) h.keys_eq
 
 end ScanRemainderMatches
 
@@ -253,28 +240,9 @@ theorem toScanRemainderMatches {κ ν}
       state_stop_le := h.state_stop_le
       input_stop_le := by simpa using h.source_stop_le
       keys_eq := ?_ }
-  have hkeys := congrArg (List.map SortSliceEntry.key) h.entries_eq
-  calc
-    (sortSliceRangeKeys state.data (state.basekeys + scanned)
-        (state.listlen.toNat - scanned)).toList =
-        (sortSliceRangeEntries state.data (state.basekeys + scanned)
-          (state.listlen.toNat - scanned)).toList.map
-            SortSliceEntry.key := by simp [sortSliceRangeKeys]
-    _ =
-        (sortSliceRangeEntries (tagSortSliceOccurrences source)
-          (state.basekeys + scanned)
-          (state.listlen.toNat - scanned)).toList.map
-            SortSliceEntry.key := hkeys
-    _ =
-        (sortSliceRangeKeys (tagSortSliceOccurrences source)
-          (state.basekeys + scanned)
-          (state.listlen.toNat - scanned)).toList := by
-            simp [sortSliceRangeKeys]
-    _ = canonicalOccurrenceSegment
-          (source.entries.map SortSliceEntry.key)
-          (state.basekeys + scanned) (state.listlen.toNat - scanned) := by
-      rw [sortSliceRangeKeys_tagSortSliceOccurrences]
-      rfl
+  rw [ScanRemainderMatches.keys_eq_of_entries_eq h.entries_eq,
+    sortSliceRangeKeys_tagSortSliceOccurrences]
+  rfl
 
 /-- A mutation confined to the already-consumed prefix preserves the exact
 unscanned whole-entry suffix. -/
@@ -287,18 +255,12 @@ theorem preserve_consumed_update {κ ν}
     (hframe : SortSlice.EqualOutsideRange before.data after.data
       before.basekeys scanned) :
     ScanRemainderEntriesMatch source after scanned := by
-  refine
-    { scanned_le := by simpa [hlistlen] using h.scanned_le
-      state_stop_le := ?_
-      source_stop_le := by simpa [hbase, hlistlen] using h.source_stop_le
-      entries_eq := ?_ }
-  · simpa [hbase, hlistlen, hframe.size_eq] using h.state_stop_le
-  · have hsuffix := hframe.entries_eq_of_disjoint
-        (before.basekeys + scanned) (before.listlen.toNat - scanned)
-        (Or.inr le_rfl)
-    rw [hbase, hlistlen]
-    rw [← hsuffix]
-    exact h.entries_eq
+  obtain ⟨hstop, hsuffix⟩ := ScanRemainderMatches.suffix_of_prefix_update hframe h.state_stop_le
+  constructor <;> simp only [hbase, hlistlen]
+  · exact h.scanned_le
+  · exact hstop
+  · exact h.source_stop_le
+  · exact hsuffix.trans h.entries_eq
 
 /-- Consuming `consumed` entries and changing only that consumed interval
 advances whole-entry suffix agreement to the remaining range. -/
@@ -313,24 +275,11 @@ theorem advance {κ ν}
     (hframe : SortSlice.EqualOutsideRange before.data after.data
       (before.basekeys + scanned) consumed) :
     ScanRemainderEntriesMatch source after (scanned + consumed) := by
-  have hscannedConsumed :
-      scanned + consumed ≤ before.listlen.toNat := by
-    have hscanned := h.scanned_le
-    omega
-  have hsuffix := hframe.entries_eq_of_disjoint
-    (before.basekeys + (scanned + consumed))
-    (before.listlen.toNat - (scanned + consumed)) (Or.inr (by omega))
-  refine
-    { scanned_le := by simpa [hlistlen] using hscannedConsumed
-      state_stop_le := by
-        simpa [hbase, hlistlen, hframe.size_eq] using h.state_stop_le
-      source_stop_le := by simpa [hbase, hlistlen] using h.source_stop_le
-      entries_eq := ?_ }
-  have hrange := congrArg Array.toList hsuffix
-  have hentries := h.entries_eq
-  simp only [sortSliceRangeEntries_toList] at hrange hentries ⊢
-  rw [hbase, hlistlen]
-  exact ScanRemainderMatches.drop_take_eq_of_frame hentries hrange
+  obtain ⟨hle, hprefix⟩ := ScanRemainderMatches.advance_scan_frame h.scanned_le hconsumed hframe
+  refine preserve_consumed_update ⟨hle, h.state_stop_le, h.source_stop_le, ?_⟩
+    hbase hlistlen hprefix
+  simpa only [sortSliceRangeEntries_toList_drop, Nat.add_assoc, Nat.sub_sub] using
+    congrArg (List.drop consumed) h.entries_eq
 
 end ScanRemainderEntriesMatch
 
@@ -374,15 +323,12 @@ theorem scanRemainderEntriesMatch_initial {κ ν}
     rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt]
     norm_num [PY_LIST_MAX, PY_SSIZE_T_MAX, PY_OBJECT_PTR_BYTES] at hsize ⊢
     omega
-  refine
-    { scanned_le := by
-        simp [initialMergeState, minrunInitTraced, hword]
-      state_stop_le := by
-        simp [initialMergeState, minrunInitTraced, hword]
-      source_stop_le := by
-        simp [initialMergeState, minrunInitTraced, hword]
-      entries_eq := ?_ }
-  simp [initialMergeState, minrunInitTraced, hword]
+  let state := (initialMergeState keyCompare hasKeyfunc (tagSortSliceOccurrences source)).1
+  have hstop : state.basekeys + state.listlen.toNat = source.entries.size := by
+    simp only [state, initialMergeState, minrunInitTraced, tagSortSliceOccurrences_size,
+      Nat.zero_add, hword]
+  exact ⟨Nat.zero_le _, hstop.le.trans_eq (tagSortSliceOccurrences_size source).symm,
+    hstop.le, rfl⟩
 
 /-- Validated-input form of whole-entry initialization.  It runs
 `initialMergeState` with exactly the input's proof-carrying `hasKeyfunc` mode. -/
@@ -422,6 +368,19 @@ theorem scanRemainderMatches_initial {α}
   have h := (scanRemainderEntriesMatch_initial keyCompare false source
     (by simpa [source] using hsize)).toScanRemainderMatches
   simpa [source, hslice, Function.comp_def] using h
+
+private theorem reject_mismatched_occurrence {α ν} {input : Array α}
+    {state : MergeState (Occurrence α) ν} (i : Nat) (hi : i < state.listlen.toNat)
+    (hne : state.data.entries[state.basekeys + i]?.map SortSliceEntry.key ≠
+      input[state.basekeys + i]?.map (fun value => ⟨value, state.basekeys + i⟩)) :
+    ¬ScanRemainderMatches input state 0 := by
+  intro h
+  apply hne
+  simpa only [Nat.add_zero, Nat.sub_zero, sortSliceRangeKeys_toList, canonicalOccurrenceSegment,
+    tagOccurrences, Array.toList_extract, List.extract_eq_take_drop, Nat.add_sub_cancel_left,
+    Array.toList_map, Array.toList_zipIdx, List.getElem?_map, List.getElem?_take_of_lt hi,
+    List.getElem?_drop, List.getElem?_zipIdx, Nat.zero_add, Array.getElem?_toList,
+    Option.map_map, Function.comp_def] using congrArg (fun xs => xs[i]?) h.keys_eq
 
 set_option backward.privateInPublic true in
 private def scanRemainderRegressionLt : BoolComparator Nat :=
@@ -471,13 +430,8 @@ theorem pendingRunsCorrect_allows_wrong_suffix_but_scanRemainder_rejects :
       canonicalOccurrenceSegment, scanRemainderRegressionInput,
       scanRemainderWrongSuffixState, PySSize.Nonnegative,
       BitVec.toNat_ofNat, BitVec.msb, BitVec.getMsbD, BitVec.getLsbD]
-    all_goals decide
-  · intro h
-    have hkeys := h.keys_eq
-    norm_num [sortSliceRangeKeys, sortSliceRangeEntries,
-      canonicalOccurrenceSegment, tagOccurrences,
-      scanRemainderRegressionInput, scanRemainderWrongSuffixState,
-      scanRemainderRegressionEntry] at hkeys
+    decide
+  · exact reject_mismatched_occurrence 0 (by decide) (by decide)
 
 set_option backward.privateInPublic true in
 private def scanRemainderNonzeroBaseInput : Array Nat :=
@@ -521,23 +475,9 @@ theorem scanRemainder_nonzero_base_wrong_origin_rejected :
         (scanRemainderNonzeroBaseInput.extract 1 3).toList ∧
       ¬ScanRemainderMatches scanRemainderNonzeroBaseInput
         scanRemainderNonzeroBaseWrongOriginState 0 := by
-  constructor
-  · norm_num [sortSliceRangeKeys, sortSliceRangeEntries,
-      canonicalOccurrenceSegment, tagOccurrences,
-      scanRemainderNonzeroBaseInput,
-      scanRemainderNonzeroBaseWrongOriginState,
-      scanRemainderRegressionEntry]
-  constructor
-  · norm_num [sortSliceRangeKeys, sortSliceRangeEntries,
-      scanRemainderNonzeroBaseInput,
-      scanRemainderNonzeroBaseWrongOriginState,
-      scanRemainderRegressionEntry]
-  · intro h
-    have hkeys := h.keys_eq
+  refine ⟨?_, ?_, reject_mismatched_occurrence 1 (by decide) (by decide)⟩ <;>
     norm_num [sortSliceRangeKeys, sortSliceRangeEntries,
-      canonicalOccurrenceSegment, tagOccurrences,
-      scanRemainderNonzeroBaseInput,
-      scanRemainderNonzeroBaseWrongOriginState,
-      scanRemainderRegressionEntry] at hkeys
+      canonicalOccurrenceSegment, tagOccurrences, scanRemainderNonzeroBaseInput,
+      scanRemainderNonzeroBaseWrongOriginState, scanRemainderRegressionEntry]
 
 end CPythonListsort

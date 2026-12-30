@@ -17,3 +17,5 @@ Combinations of description logics with linear-time or branching-time temporal l
 - [Interpreting fresh names by role restrictions preserves concept extensions](ctl-alc-transitivity-forward-preservation.md)
 - [The fresh-name expansion satisfies the global translation TBox](ctl-alc-transitivity-expansion-models-tbox.md)
 - [Closing the rigid role recovers the translated concept extensions](ctl-alc-transitivity-closure-preservation.md)
+- [Eventuality-only branching-time ALC with rigid roles is nonelementary over the empty TBox](ctl-alc-ef-empty-tbox-nonelementary.md)
+- [Next-only branching-time ALC with rigid roles is nonelementary over the empty TBox](ctl-alc-ex-empty-tbox-nonelementary.md)

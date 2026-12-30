@@ -22,6 +22,9 @@ Conventions: the dimension $d$ is fixed and the complex is the input. In contras
 - [Skeleton of a finite simplicial complex](simplicial-complex-skeleton.md)
 - [Paths avoiding a top simplex can be rerouted through the skeleton](skeleton-minus-simplex-boundary-connected.md)
 - [The codimension-one skeleton of a PL sphere embeds in Euclidean space](pl-sphere-skeleton-embeds.md)
+- [Simply connected space](../../algebraic-topology/simply-connected-spaces/simply-connected.md)
+- [Simply Connected Space sphere of three le finrank](../../algebraic-topology/simply-connected-spaces/simply-connected-space-sphere-of-three-l.md)
+- [Simple connectivity is invariant under homotopy equivalence](../../algebraic-topology/homotopy-theory/simply-connected-spaces/simple-connectivity-under-homotopy-equivalence.md)
 
 ## Expansion
 

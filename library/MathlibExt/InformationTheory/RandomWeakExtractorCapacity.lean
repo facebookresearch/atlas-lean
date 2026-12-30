@@ -12,6 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Probability.Distributions.Uniform
 public import Mathlib.Probability.Moments.SubGaussian
 public import MathlibExt.InformationTheory.ExtractorSamplerTradeoff
+import MathlibExt.InformationTheory.RandomStrongExtractor
 import Mathlib.Tactic
 
 /-!
@@ -67,32 +68,6 @@ public theorem extracts_iff_extractor {N D M : ℕ} (hd : 0 < D) (hm : 0 < M)
   exact ⟨fun h w hw hn T ↦ h w (fun x ↦ (hw x).1) hn (fun x ↦ (hw x).2) T,
     fun h p h0 hn hc T ↦ h p (fun x ↦ ⟨h0 x, hc x⟩) hn T⟩
 
-private theorem extremal {N K : ℕ} (hK : 0 < K) (hN : K ≤ N) (f p : Fin N → ℝ)
-    (hp : ∀ x, 0 ≤ p x) (hs : ∑ x, p x = 1) (hc : ∀ x, p x ≤ 1 / K) :
-    ∃ S : Finset (Fin N), S.card = K ∧ (∑ x, p x * f x) * K ≤ ∑ x ∈ S, f x := by
-  obtain ⟨S, hS, hmax⟩ := (univ.powersetCard K).exists_max_image (fun S ↦ ∑ x ∈ S, f x)
-    (powersetCard_nonempty.mpr (by simpa using hN))
-  have hk := (mem_powersetCard.mp hS).2
-  obtain ⟨b, hb, hmin⟩ := S.exists_min_image f (card_pos.mp (hk ▸ hK))
-  have hout (x) (hx : x ∉ S) : f x ≤ f b := by
-    have hx' : x ∉ S.erase b := fun h ↦ hx (mem_of_mem_erase h)
-    have h := hmax (insert x (S.erase b)) (mem_powersetCard.mpr ⟨subset_univ _, by
-      rw [card_insert_of_notMem hx', card_erase_of_mem hb, hk]; omega⟩)
-    rw [sum_insert hx'] at h
-    linarith [sum_erase_add S f hb]
-  have kpos : (0 : ℝ) < K := by exact_mod_cast hK
-  have h := sum_le_sum (s := univ) (g := fun x ↦ if x ∈ S then f x - f b else 0) (fun x _ ↦
-    show p x * K * (f x - f b) ≤ _ by
-      split_ifs with hx
-      · have h := mul_le_mul_of_nonneg_right ((le_div_iff₀ kpos).mp (hc x))
-          (sub_nonneg.mpr (hmin x hx))
-        simpa using h
-      · exact mul_nonpos_of_nonneg_of_nonpos (mul_nonneg (hp x) kpos.le)
-          (sub_nonpos.mpr (hout x hx)))
-  simp only [sum_ite_mem, univ_inter, mul_sub, sum_sub_distrib, sum_const, nsmul_eq_mul, hk] at h
-  simp_rw [mul_right_comm (p _) (K : ℝ), ← sum_mul, hs, one_mul] at h
-  exact ⟨S, hk, by linarith⟩
-
 /-- **Flat supports exactly characterize ordinary extraction.** For $1≤K≤N$, a fixed table
 passes every capped source if and only if it passes every uniform $K$-point input support and
 all output events. On the right the unnormalized sum of the row acceptance probabilities is
@@ -118,9 +93,9 @@ public theorem flat_iff {N K D M : ℕ} (hk : 0 < K) (hN : K ≤ N)
     rw [one_div_mul_eq_div, div_le_iff₀ hK, mul_comm] at hh
     exact hh
   · intro h p hp hs hc T
-    obtain ⟨S, hS, hb⟩ := extremal hk hN
-      (fun x ↦ (∑ s : Fin D, if E (x, s) ∈ T then (1 : ℝ) else 0) / D) p hp hs hc
-    exact le_of_mul_le_mul_right (by simpa [mul_comm (K : ℝ)] using hb.trans (h T S hS)) hK
+    obtain ⟨S, hS, hb⟩ := RandomStrongExtractor.capped_max hk hN
+      (fun x ↦ (∑ s : Fin D, if E (x, s) ∈ T then (1 : ℝ) else 0) / D)
+    exact (hb p (fun x ↦ ⟨hp x, hc x⟩) hs).trans ((div_le_iff₀' hK).mpr (h T S hS))
 
 /-- **Absolute error of an output test.** For positive seed and output sizes, a table passing
 the one-sided tests has absolute event-probability error at most $ε$ for every normalized
@@ -174,59 +149,6 @@ public theorem support_bound {N K D M : ℕ} (hk : 0 < K) (hN : K ≤ N) (hd : 0
   have hc : 1 ≤ (T.card : ℝ) / M + ε := le_of_mul_le_mul_left (by simpa using hh) hK
   exact hc.trans (by gcongr; exact_mod_cast hT)
 
-private abbrev Table (N D M : ℕ) := Fin N × Fin D → Fin M
-
-private def bad {N D M K : ℕ} (ε : ℝ) (S : Finset (Fin N)) (T : Finset (Fin M)) :
-    Set (Table N D M) := {E | K * (D : ℝ) * ε ≤ ∑ i ∈ S ×ˢ (univ : Finset (Fin D)),
-      ((if E i ∈ T then (1 : ℝ) else 0) - T.card / M)}
-
-private noncomputable abbrev law (N D M : ℕ) := Measure.pi (fun _ : Fin N × Fin D ↦
-  Measure.uniformOfFinset (univ : Finset (Fin M)))
-
-private instance uniformProb (M : ℕ) [NeZero M] :
-    IsProbabilityMeasure (Measure.uniformOfFinset (univ : Finset (Fin M))) :=
-  ⟨by simpa [Measure.uniformOfFinset_apply] using
-    ENNReal.div_self (a := (M : ENNReal)) (by exact_mod_cast NeZero.ne M) (by finiteness)⟩
-
-private instance lawProb {N D M : ℕ} [NeZero M] : IsProbabilityMeasure (law N D M) := by
-  unfold law; infer_instance
-
-private theorem tail {N D M K : ℕ} [NeZero M] (hd : 0 < D) (hk : 0 < K) (ε : ℝ) (he : 0 ≤ ε)
-    (S : Finset (Fin N)) (hS : S.card = K) (T : Finset (Fin M)) :
-    (law N D M).real (bad (K := K) ε S T) ≤ exp (-2 * K * D * ε ^ 2) := by
-  classical
-  let μ := Measure.uniformOfFinset (univ : Finset (Fin M))
-  let P := law N D M
-  let f (z : Fin M) : ℝ := if z ∈ T then 1 else 0
-  let c := (T.card : ℝ) / M
-  have hμ : μ.real T = c := by
-    simp [μ, Measure.real, Measure.uniformOfFinset_apply, c]
-  have hi (i : Fin N × Fin D) : ∫ E, f (E i) ∂P = c := by
-    let U := (fun E : Table N D M ↦ E i) ⁻¹' (T : Set (Fin M))
-    have hU : MeasurableSet U := (measurable_pi_apply i) T.measurableSet
-    calc ∫ E, f (E i) ∂P = ∫ E, U.indicator (1 : Table N D M → ℝ) E ∂P := by
-           congr 1; funext E; simp [U, f, Set.indicator]
-         _ = P.real U := integral_indicator_one hU
-         _ = c := ((measurePreserving_eval (fun _ ↦ μ) i).measureReal_preimage
-           T.measurableSet.nullMeasurableSet).trans hμ
-  have hind : iIndepFun (fun i (E : Table N D M) ↦ f (E i) - c) P :=
-    iIndepFun_pi (μ := fun _ ↦ μ) (X := fun _ z ↦ f z - c)
-      (fun _ ↦ Measurable.of_discrete.aemeasurable)
-  have hsub (i : Fin N × Fin D) : HasSubgaussianMGF (fun (E : Table N D M) ↦ f (E i) - c)
-      (1 / 4) P := by
-    have hh := hasSubgaussianMGF_of_mem_Icc (μ := P) (a := (0 : ℝ)) (b := 1)
-      (X := fun E ↦ f (E i))
-      ((Measurable.of_discrete (f := f)).comp (measurable_pi_apply i)).aemeasurable
-      (ae_of_all _ fun E ↦ by simp only [f]; split_ifs <;> constructor <;> norm_num)
-    rw [hi] at hh
-    convert hh using 1; norm_num
-  have h := HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun hind
-    (s := S ×ˢ (univ : Finset (Fin D))) (fun i _ ↦ hsub i) (ε := K * (D : ℝ) * ε) (by positivity)
-  apply h.trans_eq
-  congr 1
-  simp [hS, Nat.cast_mul]
-  field_simp; ring
-
 /-- **Finite random-table existence criterion.** Let $1≤K≤N$ and $D,M>0$. If the product of
 $\binom NK$ input supports, $2^M$ output tests and $\exp(-2KDε^2)$ is below one,
 a single table extracts with error $ε≥0$ from every probability vector capped at $1/K$.
@@ -243,37 +165,33 @@ public theorem finite_capacity {N K D M : ℕ} (hk : 0 < K) (hN : K ≤ N) (hd :
   classical
   let : NeZero M := ⟨hm.ne'⟩
   let A := (univ : Finset (Fin N)).powersetCard K
-  let P := law N D M
-  let B (S : A) (T : Finset (Fin M)) := bad (D := D) (K := K) ε S.val T
+  let P := RandomStrongExtractor.randomTable N D M
+  -- Output tests ignore the seed, so only these 2^M rectangles enter the union bound.
+  let U (T : Finset (Fin M)) := (univ : Finset (Fin D)) ×ˢ T
+  let B (S : A) (T : Finset (Fin M)) := {E : Fin N × Fin D → Fin M |
+    ε ≤ (∑ x ∈ S.val, RandomStrongExtractor.row E (U T) x) / K - (U T).card / (D * M : ℝ)}
   have hU : P.real (⋃ S, ⋃ T, B S T) < 1 := by
     calc P.real _ ≤ ∑ S, P.real (⋃ T, B S T) := measureReal_iUnion_fintype_le _
          _ ≤ ∑ S, ∑ T, P.real (B S T) := sum_le_sum fun _ _ ↦ measureReal_iUnion_fintype_le _
          _ ≤ ∑ _S : A, ∑ _T : Finset (Fin M), exp (-2 * K * D * ε ^ 2) := by
            exact sum_le_sum fun S _ ↦ sum_le_sum fun T _ ↦
-             tail hd hk ε he S.val (mem_powersetCard.mp S.property).2 T
+             RandomStrongExtractor.flat_tail S.val (mem_powersetCard.mp S.property).2 hk (U T) he
          _ = _ := by simp [A, Fintype.card_finset, mul_assoc]
          _ < 1 := budget
   obtain ⟨E, hE⟩ : ∃ E, E ∉ (⋃ S, ⋃ T, B S T) := by
     by_contra! h
     rw [Set.eq_univ_of_forall h, probReal_univ] at hU
     exact lt_irrefl _ hU
-  refine ⟨E, ?_⟩; intro p hp hs hc T
-  let f (x : Fin N) := ∑ s : Fin D, if E (x, s) ∈ T then (1 : ℝ) else 0
-  obtain ⟨S, hS, hmax⟩ := extremal hk hN f p hp hs hc
+  refine ⟨E, (flat_iff hk hN E ε).mpr ?_⟩
+  intro T S hS
   let S' : A := ⟨S, mem_powersetCard.mpr ⟨subset_univ _, hS⟩⟩
   have hbad : E ∉ B S' T := fun h ↦ hE (Set.mem_iUnion.mpr ⟨S', Set.mem_iUnion.mpr ⟨T, h⟩⟩)
   change ¬ _ ≤ _ at hbad
-  have bound := lt_of_not_ge hbad
-  change ∑ i ∈ S ×ˢ (univ : Finset (Fin D)), _ < _ at bound
-  rw [sum_sub_distrib, sum_product] at bound
-  change (∑ x ∈ S, f x) - _ < _ at bound
-  simp only [sum_const, nsmul_eq_mul, card_product, card_univ, Fintype.card_fin, hS,
-    Nat.cast_mul] at bound
-  change (∑ x, p x * (f x / D)) ≤ _
-  simp_rw [← mul_div_assoc, ← sum_div]
-  rw [div_le_iff₀ (by exact_mod_cast hd)]
-  apply le_of_mul_le_mul_right (a := (K : ℝ)) _ (by exact_mod_cast hk)
-  linarith
+  rw [← div_le_iff₀' (Nat.cast_pos.mpr hk), ← sub_le_iff_le_add']
+  have hD : (D : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hd.ne'
+  simpa only [S', U, RandomStrongExtractor.row, mem_product, mem_univ, true_and,
+    card_product, card_univ, Fintype.card_fin, Nat.cast_mul, mul_div_mul_left _ _ hD]
+    using (lt_of_not_ge hbad).le
 
 private theorem choose_bound (K g : ℕ) : ((K * 2 ^ g).choose K : ℝ) ≤ exp (K * (g + 1 : ℝ)) := by
   have two : (2 : ℝ) ≤ exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]

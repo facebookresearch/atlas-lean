@@ -40,9 +40,8 @@ Source: [M. J. Osborne and A. Rubinstein, *Bargaining and Markets* (authors' rep
 23 February 2005: Definition 2.1, §2.1, p. 10, and proof of Theorem 2.2, part (a), §2.3, p. 13;
 PDF pages 22 and 25)][osborne2005bargaining]. The hypotheses are those of Definition 2.1,
 and part (a) states that $S_d$ is compact. -/
-@[nolint unusedArguments]
 public theorem isCompact_feasible_ge_disagreement {S : Set (ℝ × ℝ)} (hS : IsCompact S)
-    (hconv : Convex ℝ S) {d : ℝ × ℝ} (hd : d ∈ S) (hstrict : ∃ s ∈ S, d.1 < s.1 ∧ d.2 < s.2) :
+    {d : ℝ × ℝ} :
     IsCompact {s ∈ S | d.1 ≤ s.1 ∧ d.2 ≤ s.2} :=
   hS.inter_right ((isClosed_le continuous_const continuous_fst).inter
     (isClosed_le continuous_const continuous_snd))

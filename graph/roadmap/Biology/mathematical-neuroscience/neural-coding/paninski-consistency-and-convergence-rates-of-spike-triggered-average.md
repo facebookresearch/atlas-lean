@@ -12,7 +12,7 @@ He gives the corresponding consistency and rate results for spike-triggered cova
 
 ## Proof depends on
 
-- [The spike-triggered average recovers the filter for spherically symmetric stimuli](spike-triggered-average-is-proportional-to-the-linear-filter-for-radia.md)
+- [Filter recovery by the spike-triggered average under spherical symmetry](spherical-spike-triggered-average.md)
 
 ## Expansion
 

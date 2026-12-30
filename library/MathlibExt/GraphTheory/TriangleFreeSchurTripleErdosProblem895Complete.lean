@@ -7855,12 +7855,6 @@ private def hChunk34 : List (List Nat) := [
   [1327153, 1326655, 1298978, 1320622, 998400]
 ]
 
-private def allHints : List (List (List Nat)) := [
-  hChunk0, hChunk1, hChunk2, hChunk3, hChunk4, hChunk5, hChunk6, hChunk7, hChunk8, hChunk9,
-  hChunk10, hChunk11, hChunk12, hChunk13, hChunk14, hChunk15, hChunk16, hChunk17, hChunk18,
-  hChunk19, hChunk20, hChunk21, hChunk22, hChunk23, hChunk24, hChunk25, hChunk26, hChunk27,
-  hChunk28, hChunk29, hChunk30, hChunk31, hChunk32, hChunk33, hChunk34]
-
 private theorem initTri_ok : (checkInitChunk 10 0 initTriangles).1 = true := by
   decide
 

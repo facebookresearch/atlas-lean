@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/speculative-noninterference/non-spec-projection.md"}], "id": "af_5645fd22c88812f9df1668c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.Security.MuASM.nonSpecProjection"}}]}

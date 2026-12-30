@@ -17,9 +17,15 @@ public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
 /-!
 # DOMINATING SET on locally connected graphs: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.DominatingSetLocallyConnectedWanted` use, moved here unchanged so
-that their proofs can import them.
+INSTANCE: a locally connected graph `G = (V, E)`, i.e. for every vertex `v` the open
+neighbourhood `N(v)` induces a connected graph, and a positive integer `K ≤ |V|`.
+QUESTION: is there a dominating set of size `K` or less for `G`, i.e. a subset `V' ⊆ V` with
+`|V'| ≤ K` such that every vertex of `V - V'` is adjacent to a vertex of `V'`?
+
+Mathlib's `Connected` includes nonemptiness, so a graph with an isolated vertex is not locally
+connected here.
+
+The proofs that this problem is in NP and that SAT reduces to it import this module.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the

@@ -31,7 +31,7 @@ example :
 example :
     let w := (⟨1, 51⟩ : QuadraticAlgebra (ZMod 389) 69 0) ^ ((389 - 1) / 2)
     (153 : ZMod 389) ∈ ({-w.re / w.im, (1 - w.re) / w.im, (-1 - w.re) / w.im} : Set (ZMod 389)) :=
-  split_quadratic_root_witness 389 (by norm_num) 69 51 (by decide) (by decide +kernel) 153
+  split_quadratic_root_witness 389 (by norm_num) 69 51 (by decide +kernel) 153
     (by decide)
 
 end MathlibExtTest.NumberTheory.SplitQuadraticRootWitness

@@ -68,11 +68,9 @@ private theorem upper_bound_max (m : ℤ) {n : ℕ} (hn : 1 < n) :
 
 end longestAPLength_min_of_not_squarefree_of_not_isPrimePow
 
--- The hypotheses are retained from the source statement; the bounds use only `1 < n`.
 open longestAPLength_min_of_not_squarefree_of_not_isPrimePow in
-set_option linter.unusedVariables false in
 /-- **Minimum longest progression length when $n$ is neither squarefree nor a prime power.** Let
-$n > 1$ be a natural number that is neither squarefree nor a prime power, $\operatorname{rad}(n)$
+$n > 1$ be a natural number, $\operatorname{rad}(n)$
 the product of its distinct prime factors and $\operatorname{gpf}(n)$ its largest prime factor.
 For an integer $m$ let $f_m(n)$ be the length of the longest arithmetic progression with positive
 common difference contained in the set $R_m(n)$ of integers $a$ with $m + 1 \le a \le m + n$ and
@@ -85,7 +83,7 @@ Source: Chaninat Phothila, Natthakan Thoket and Narakorn Rompurk Kanasri, *Lengt
 Arithmetic Progressions in a Certain Reduced Residue System*, INTEGERS 26 (2026), Article A6,
 Theorem 3 (`integers-2026-A6-thm-3`). -/
 public theorem longestAPLength_min_of_not_squarefree_of_not_isPrimePow {n : ℕ}
-    (hn : 1 < n) (hsq : ¬ Squarefree n) (hpp : ¬ IsPrimePow n) :
+    (hn : 1 < n) :
     ((∀ m : ℤ, n / radical n ≤ longestAPLength m n) ∧
       ∃ m : ℤ, longestAPLength m n ≤ max (n / radical n) (n.primeFactors.sup id - 1)) ∧
     (n.primeFactors.sup id - 1 ≤ n / radical n →

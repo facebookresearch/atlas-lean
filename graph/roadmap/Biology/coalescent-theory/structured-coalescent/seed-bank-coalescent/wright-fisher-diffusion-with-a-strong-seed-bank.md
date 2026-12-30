@@ -33,13 +33,17 @@ The seed bank only exchanges genes with the active population, so genetic drift 
 - The passage from the source's exact relation $M=N/K$, under which its generator convergence is proved, to integer sequences $M_N$ with $N/M_N\to K$.
 - The interpretation of the source's pointwise convergence $A^Nf(x,y)\to Af(x,y)$ on all of $[0,1]^2$, since $A^N$ is defined only on $I^N\times I^M$.
 - The one-step increment moments and Taylor-remainder estimates from the Appendix proof of the source's Proposition 2.4.
+- [Generator identity on seed-bank monomials](generator-identity-on-seed-bank-monomials.md)
 
 ## Expansion
+
 
 1. The one-step transition law as a sum over the hypergeometric number of germinating seeds of the type and two independent binomials (Proposition 2.2 of the source).
 2. Moments of the one-step increments under the scaling $\varepsilon = c/N$, $\delta_N = c/M_N$ with $N\delta_N \to cK$, and the Taylor expansion giving the generator limit.
 3. Tightness on the compact square and identification of the limit through the martingale problem for $A$, which is the generator of a Markov process.
 4. The duality, from $Ax^ny^m$ being the dual generator applied to $(n, m) \mapsto x^ny^m$.
+
+[Generator identity on seed-bank monomials](generator-identity-on-seed-bank-monomials.md) isolates the generator calculation in item 4. The frequency-grid estimates in item 2, the tightness and martingale-problem arguments in item 3, and the passage from the generator identity to equality of time-$t$ moments remain to be justified.
 
 ## Sources
 

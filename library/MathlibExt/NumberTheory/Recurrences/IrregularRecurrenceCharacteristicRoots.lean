@@ -68,10 +68,14 @@ private theorem two_ne_zero_of_prime {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
     ((ZMod.natCast_eq_zero_iff 2 p).mp h))
 
 /-- **Lemma 2.2 (iii).** Let `p` be an odd prime and `w` satisfy `w_{n+2} = a w_{n+1} + b w_n`, with
-`D = a² + 4b`. If `p ∤ b`, `p ∤ gcd(w₀, w₁)`, and `(D/p) = 1`, then the characteristic roots `α, β`
+`D = a² + 4b`. If `p ∤ b` and `(D/p) = 1` (no `p ∤ gcd(w₀, w₁)` premise is needed),
+then the characteristic roots `α, β`
 (with `α + β = a`, `αβ = -b`) lie in `ℤ/pℤ`, `αβ ≠ 0`, `w` is `p`-irregular iff `w₁ ≡ α w₀` or
 `w₁ ≡ β w₀`, and `w₁ ≡ α w₀` implies `w_n ≡ αⁿ w₀` for all `n` (the `β` case is the same statement
 with the roots swapped).
+
+Somer and Křížek (Lemma 2.2 (iii)) assume `p` does not divide both `w 0` and `w 1`; the
+broader statement without that hypothesis is derived here.
 
 Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
 Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
@@ -79,13 +83,12 @@ Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
 theorem not_isRegularMod_iff_of_legendreSym_eq_one
     {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) {p : ℕ} [Fact p.Prime]
         (hp2 : p ≠ 2) (hb : ¬ (p : ℤ) ∣ b)
-    (hw01 : ¬ ((p : ℤ) ∣ w 0 ∧ (p : ℤ) ∣ w 1)) (hD : legendreSym p (a ^ 2 + 4 * b) = 1) :
+    (hD : legendreSym p (a ^ 2 + 4 * b) = 1) :
     (∃ α β : ZMod p, α + β = a ∧ α * β = -b) ∧
       ∀ α β : ZMod p, α + β = a → α * β = -b →
         α * β ≠ 0 ∧
           (¬ IsRegularMod w p ↔ (w 1 : ZMod p) = α * w 0 ∨ (w 1 : ZMod p) = β * w 0) ∧
           ((w 1 : ZMod p) = α * w 0 → ∀ n : ℕ, (w n : ZMod p) = α ^ n * w 0) := by
-  have _ := hw01
   have h2 := two_ne_zero_of_prime hp2
   have hcard := legendreSym.card_sqrts p hp2 (a ^ 2 + 4 * b)
   rw [hD] at hcard
@@ -106,10 +109,13 @@ theorem not_isRegularMod_iff_of_legendreSym_eq_one
     rw [hprod, neg_ne_zero]
     exact fun h => hb ((ZMod.intCast_zmod_eq_zero_iff_dvd b p).mp h)
 
-/-- **Lemma 2.2 (iv).** If `p` is an odd prime, `p ∤ b`, `p ∤ gcd(w₀, w₁)`, and `p ∣ D`, then
+/-- **Lemma 2.2 (iv).** If `p` is an odd prime, `p ∤ b`, and `p ∣ D`, then
 `a ≢ 0 (mod p)`, `w` is `p`-irregular iff `w₁ ≡ (a/2) w₀ (mod p)`, and in that case
 `w_n ≡ (a/2)ⁿ w₀` for all `n`. (The congruence `α ≡ β ≡ a/2` for the characteristic roots is not
 formalized.) Here `w_{n+2} = a w_{n+1} + b w_n` and `D = a² + 4b`.
+
+Somer and Křížek (Lemma 2.2 (iv)) assume `p` does not divide both `w 0` and `w 1`; the
+broader statement without that hypothesis is derived here.
 
 Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
 Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
@@ -117,12 +123,11 @@ Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
 theorem not_isRegularMod_iff_of_dvd_discr
     {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) {p : ℕ} [Fact p.Prime]
         (hp2 : p ≠ 2) (hb : ¬ (p : ℤ) ∣ b)
-    (hw01 : ¬ ((p : ℤ) ∣ w 0 ∧ (p : ℤ) ∣ w 1)) (hD : (p : ℤ) ∣ a ^ 2 + 4 * b) :
+    (hD : (p : ℤ) ∣ a ^ 2 + 4 * b) :
     ¬ (p : ℤ) ∣ a ∧
       (¬ IsRegularMod w p ↔ (w 1 : ZMod p) = (a : ZMod p) * (2 : ZMod p)⁻¹ * w 0) ∧
       (¬ IsRegularMod w p →
         ∀ n : ℕ, (w n : ZMod p) = ((a : ZMod p) * (2 : ZMod p)⁻¹) ^ n * w 0) := by
-  have _ := hw01
   have h2 := two_ne_zero_of_prime hp2
   have hD' : (a : ZMod p) ^ 2 + 4 * (b : ZMod p) = 0 := by
     have h := (ZMod.intCast_zmod_eq_zero_iff_dvd (a ^ 2 + 4 * b) p).mpr hD

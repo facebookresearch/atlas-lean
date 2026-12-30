@@ -229,10 +229,6 @@ theorem le_anonymousReserveBenchmark {ρ : ℝ} (hρ : 0 ≤ ρ) :
     eagerReserveRevenue μ (fun _ => ρ) ≤ anonymousReserveBenchmark μ :=
   le_ciSup (bddAbove_anonymousReserveRevenue hnn hint) ⟨ρ, hρ⟩
 
-theorem le_personalizedReserveBenchmark {r : Fin n → ℝ} (hr : 0 ≤ r) :
-    eagerReserveRevenue μ r ≤ personalizedReserveBenchmark μ :=
-  le_ciSup (bddAbove_personalizedReserveRevenue hnn hint) ⟨r, hr⟩
-
 theorem anonymousReserveBenchmark_nonneg : 0 ≤ anonymousReserveBenchmark μ :=
   (eagerReserveRevenue_nonneg (r := fun _ => (0 : ℝ)) (fun _ => le_rfl)).trans
     (le_anonymousReserveBenchmark hnn hint le_rfl)
@@ -251,8 +247,8 @@ most the personalized-reserve benchmark: each anonymous reserve auction is the p
 a constant reserve vector. -/
 theorem anonymousReserveBenchmark_le_personalized :
     anonymousReserveBenchmark μ ≤ personalizedReserveBenchmark μ :=
-  ciSup_le fun ρ => le_personalizedReserveBenchmark hnn hint (r := fun _ => (ρ : ℝ))
-    (fun _ => ρ.2)
+  ciSup_le fun ρ => le_ciSup (bddAbove_personalizedReserveRevenue hnn hint)
+    ⟨fun _ => (ρ : ℝ), fun _ => ρ.2⟩
 
 /-- **Every anonymous posted price earns at most AR.** If `μ`-almost every bid profile is
 nonnegative and every coordinate `t ↦ t i` is `μ`-integrable, the integrated receipt of every real

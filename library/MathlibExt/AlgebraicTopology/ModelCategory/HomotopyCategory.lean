@@ -20,7 +20,7 @@ localization `(weakEquivalences C).Q`.
 Every arrow in such a localization is isomorphic, in the arrow category, to the
 image of a morphism in the model category.
 
-The original Formal-Math development is by Tsutomu Okano.
+The original development is by Tsutomu Okano.
 -/
 
 open CategoryTheory MorphismProperty

@@ -14,5 +14,5 @@ open InformationTheory Finset
 -- A prior supported outside the allowed singleton still permits an encoder into that set.
 example := constrained_feinstein_code (fun x : Bool => if x then 1 else 0)
   (fun x y : Bool => if x=y then 1 else 0) (by intro x; cases x <;> norm_num) (by norm_num)
-  (by intros; split <;> norm_num) (by simp) {false} (singleton_nonempty false) 2 (by decide)
+  (by intros; split <;> norm_num) (by simp) {false} (singleton_nonempty false) 2
   (by norm_num : (0:ℝ) < 2)

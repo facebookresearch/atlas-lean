@@ -6023,4 +6023,74 @@ public theorem finite_of_divisible_approximations
             Real.rpow (q.den : ℝ) (ν l) ≤ (p l : ℝ) ^ b l} :=
   roth_ridout_finite_approximations_small_exponent α hα ε hε hεone
     S p μ ν hμ hν hσ
+
+/-! ## Coefficient estimates for auxiliary polynomials -/
+
+/-- In a positive degree box with m positive, the indices of weight below
+m(1/2 − γ) give at most half as many rows as columns when each such index
+contributes d rows, γ is positive and d ≤ 2mγ². The total column count is at most
+two to the sum of the degrees. These are `roth_low_equation_twice_card_le`
+and `roth_box_card_le_two_pow_sum` in finite box notation. -/
+public theorem low_index_card_bounds {m d : ℕ} {r : Fin m → ℕ}
+    (hr : ∀ h, 0 < r h) (hm : 0 < m) {γ : ℝ} (hγ : 0 < γ)
+    (hparam : (d : ℝ) ≤ 2 * m * γ ^ 2) :
+    2 * ((Finset.univ.filter (fun j : ∀ h, Fin (r h + 1) ↦
+      (∑ h, ((j h : ℕ) : ℝ) / r h) < (m : ℝ) * (1 / 2 - γ))).card * d) ≤
+      Fintype.card (∀ h, Fin (r h + 1)) ∧
+    Fintype.card (∀ h, Fin (r h + 1)) ≤ 2 ^ (∑ h, r h) := by
+  have h := roth_low_equation_twice_card_le hr hm hγ hparam
+  rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_coe] at h
+  exact ⟨h, roth_box_card_le_two_pow_sum hr⟩
+
+/-- For a monotone sequence of m + 1 denominators at least two growing faster
+than K-th powers, choose antitone degrees at least R, separated by δ and with
+sum at most twice the first degree. Each denominator raised to its degree lies
+between the first such power and its (1 + η)-th power. Here η and β are positive,
+β ≤ δ, mβ ≤ 1 and βK ≥ 2. This exposes `roth_exists_balanced_degrees`. -/
+public theorem exists_balanced_degrees {m : ℕ}
+    (d : Fin (m + 1) → ℕ) (K R : ℕ) (δ β η : ℝ)
+    (hd : ∀ h, 2 ≤ d h) (hdmono : Monotone d)
+    (hchain : ∀ i : Fin m, d i.castSucc ^ K < d i.succ)
+    (hβ : 0 < β) (hβδ : β ≤ δ) (hη : 0 < η)
+    (hβm : (m : ℝ) * β ≤ 1) (hK : 2 ≤ β * K) :
+    ∃ r : Fin (m + 1) → ℕ,
+      (∀ h, R ≤ r h) ∧ Antitone r ∧
+      (∀ i : Fin m, (r i.succ : ℝ) ≤ δ * r i.castSucc) ∧
+      (∀ h, d 0 ^ r 0 ≤ d h ^ r h) ∧
+      (∑ h, r h) ≤ 2 * r 0 ∧
+      (∀ h, ((d h : ℝ) ^ r h) ≤
+        Real.rpow ((d 0 : ℝ) ^ r 0) (1 + η)) :=
+  roth_exists_balanced_degrees d K R δ β η hd hdmono hchain hβ hβδ hη hβm hK
+
+/-- For n + 1 rational arguments and 0 < θ ≤ 1, Roth's index lemma gives
+a separation factor δ in (0,1] and thresholds Q ≥ 2 and R ≥ 1. For monotone
+denominators starting at least at Q and antitone degrees at least R separated
+by δ, suppose the first powered denominator is minimal. For any nonzero integer
+coefficient array whose sum of absolute values is at most the first powered
+denominator to the power δ, some Hasse evaluation of weight below θ is nonzero.
+This is `roth_lemma` evaluated using `rothMvHasse_eval_ofCoeff_index`. -/
+public theorem coefficient_avoidance (n : ℕ) (θ : ℝ) (hθ : 0 < θ) (hθone : θ ≤ 1) :
+    ∃ (δ : ℝ) (Q R : ℕ), 0 < δ ∧ δ ≤ 1 ∧ 2 ≤ Q ∧ 1 ≤ R ∧
+      ∀ (r : Fin (n + 1) → ℕ) (q : Fin (n + 1) → ℚ)
+        (c : (∀ h, Fin (r h + 1)) → ℤ), c ≠ 0 → (∀ h, R ≤ r h) → Q ≤ (q 0).den →
+        Monotone (fun h ↦ (q h).den) → Antitone r →
+        (∀ i : Fin n, (r i.succ : ℝ) ≤ δ * r i.castSucc) →
+        (∀ h, (q 0).den ^ r 0 ≤ (q h).den ^ r h) →
+        (((∑ j, (c j).natAbs : ℕ) : ℝ) ≤ Real.rpow (q 0).den (δ * r 0)) →
+        ∃ i : Fin (n + 1) → ℕ, (∑ h, (i h : ℝ) / r h) < θ ∧
+          (∑ j, (c j : ℚ) * ∏ h, (Nat.choose (j h) (i h) : ℚ) * q h ^ (j h - i h)) ≠ 0 := by
+  obtain ⟨δ, Q, R, hd, hd1, hq, hr, h⟩ := roth_lemma n θ hθ hθone
+  refine ⟨δ, Q, R, hd, hd1, hq, hr, ?_⟩
+  intro r q c hc hr' hq' hmono ha hs hp hm
+  have hl : (rothMvL1 (rothMvOfCoeff c) : ℝ) ≤ Real.rpow (q 0).den (δ * r 0) := by
+    exact le_trans (by exact_mod_cast rothMvL1_ofCoeff_le c) hm
+  have hx := h ⟨rothMvOfCoeff c, r, q, rothMvOfCoeff_ne_zero hc,
+    rothMvOfCoeff_degreeBound c, hr', hq', hmono, ha, hs, hp, hl⟩
+  obtain ⟨i, hi, hn⟩ := roth_exists_nonzero_hasse_of_not_vanishesBelow hx
+  refine ⟨fun j ↦ i j, hi, ?_⟩
+  change MvPolynomial.eval q (rothMvHasse i (MvPolynomial.map (algebraMap ℤ ℚ)
+    (rothMvOfCoeff c))) ≠ 0 at hn
+  rw [← rothMvHasse_map, ← MvPolynomial.eval₂_eq_eval_map, rothMvHasse_eval_ofCoeff_index] at hn
+  exact hn
+
 end MathlibExt.NumberTheory.RothAuxiliary

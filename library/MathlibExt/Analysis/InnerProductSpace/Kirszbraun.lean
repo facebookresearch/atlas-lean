@@ -151,45 +151,6 @@ private theorem kirszbraunPotential_perturb
   rw [hDiff]
   ring
 
--- N4: inline simplex is compact
-private theorem kirszbraun_isCompact_simplex_fintype
-    {ι : Type*} [Fintype ι] :
-    IsCompact {a : ι → ℝ | (∀ i, 0 ≤ a i) ∧ ∑ i, a i = 1} := by
-  apply IsCompact.of_isClosed_subset isCompact_Icc
-  · -- closedness
-    have h1 : IsClosed {a : ι → ℝ | ∀ i, 0 ≤ a i} := by
-      have : {a : ι → ℝ | ∀ i, 0 ≤ a i} = ⋂ i, {a : ι → ℝ | 0 ≤ a i} := by
-        ext a; simp [Set.mem_iInter]
-      rw [this]
-      apply isClosed_iInter
-      intro i
-      exact isClosed_le continuous_const (continuous_apply i)
-    have h2 : IsClosed {a : ι → ℝ | ∑ i, a i = 1} := by
-      apply isClosed_eq _ continuous_const
-      apply continuous_finsetSum _ (fun i _ => continuous_apply i)
-    have hinter : IsClosed ({a : ι → ℝ | (∀ i, 0 ≤ a i) ∧ ∑ i, a i = 1}) := by
-      have : {a : ι → ℝ | (∀ i, 0 ≤ a i) ∧ ∑ i, a i = 1}
-          = {a : ι → ℝ | ∀ i, 0 ≤ a i} ∩ {a : ι → ℝ | ∑ i, a i = 1} := by
-        ext a; simp [Set.mem_inter_iff]
-      rw [this]
-      exact h1.inter h2
-    exact hinter
-  · -- subset of Icc 0 1
-    intro a ha
-    simp only [Set.mem_ofPred_eq] at ha
-    obtain ⟨hnn, hsum⟩ := ha
-    constructor
-    · intro i
-      exact hnn i
-    · intro i
-      simp only
-      -- a i ≤ 1 via single_le_sum
-      have hle : a i ≤ ∑ j, a j := by
-        apply Finset.single_le_sum (fun j _ => hnn j)
-        exact Finset.mem_univ i
-      rw [hsum] at hle
-      simpa using hle
-
 private theorem kirszbraun_exists_mem_norm_sub_sq_le_of_convex
     {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
     {C : Set F} (hne : C.Nonempty) (hcomp : IsComplete C) (hconv : Convex ℝ C) :
@@ -305,7 +266,10 @@ private theorem kirszbraun_exists_forall_norm_sub_le_of_fintype
     obtain ⟨i0⟩ := hempty
     -- simplex set
     set Δ : Set (ι → ℝ) := {a : ι → ℝ | (∀ i, 0 ≤ a i) ∧ ∑ i, a i = 1} with hΔ
-    have hcompact : IsCompact Δ := kirszbraun_isCompact_simplex_fintype
+    have hcompact : IsCompact Δ := by
+      simpa only [hΔ, Set.ofPred_and, Set.ofPred_forall,
+        Convexity.StdSimplex.range_toFun_comp_weights] using
+        isCompact_range (Convexity.StdSimplex.isEmbedding_toFun_comp_weights ℝ ι).continuous
     have hne : Δ.Nonempty := by
       refine ⟨Pi.single i0 1, ?_, ?_⟩
       · intro j

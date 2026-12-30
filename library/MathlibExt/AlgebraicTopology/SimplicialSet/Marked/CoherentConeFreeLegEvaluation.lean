@@ -25,8 +25,9 @@ open CategoryTheory Limits Opposite
 namespace SSet.Marked.CoherentWeight
 attribute [local instance] markedSimplicialCategory enrichedDiagramCategory vertexDecidableEq
 
-variable {n : ℕ} {ι : Type v} [LinearOrder ι] (e : ι →o Vertex.{u} n)
+variable {n : ℕ} {ι : Type v} [LinearOrder ι] (e : ι → Vertex.{u} n)
 
+omit [LinearOrder ι] in
 /-- The whole original free vertex leg evaluates to the original coefficient identity. -/
 theorem coneVertexFreeLeg_unit (j : ι) :
     enrichedFreeHomEquiv (Index.{u} n)ᵒᵖ (op (SimplicialThickening.mk (e j)))

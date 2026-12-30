@@ -17,7 +17,7 @@ Structural study of formal proofs and provability: sequent calculi, linear logic
 - [Substructural sequent calculi beyond classical linear logic](substructural-calculi-beyond-classical-linear-logic.md)
 
 - [Arithmetization of syntax and the diagonal lemma](arithmetization-of-syntax-and-the-diagonal-lemma.md)
-- [Reverse mathematics](reverse-mathematics.md)
+- [Reverse mathematics and the Big Five](reverse-mathematics-and-the-big-five/README.md)
 - [Craig interpolation for first-order logic](craig-interpolation-for-first-order-logic.md)
 - [Cut elimination for the classical sequent calculus](cut-elimination-for-the-classical-sequent-calcul/README.md)
 - [Logic of bunched implications](bunched-implications-foundations/README.md)

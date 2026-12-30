@@ -14,9 +14,6 @@ public import CSLibExt.Complexity.NPComplete.UnorderedTreeEditDistanceDefs
 /-!
 # COMMON EMBEDDED SUBTREE: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.CommonEmbeddedSubtreeWanted`
-use, moved here so that their proofs can import them.
-
 INSTANCE: rooted trees `T₁` and `T₂` with labels on the nodes, and a positive integer `K`.
 QUESTION: is there a common embedded subtree of size at least `K`, i.e. a labeled tree `T'`
 with `|T'| ≥ K` that can be embedded into both `T₁` and `T₂`? An embedding of `T'` into `T`

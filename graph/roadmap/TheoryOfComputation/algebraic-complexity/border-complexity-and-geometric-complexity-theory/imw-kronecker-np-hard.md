@@ -1,14 +1,10 @@
 # Ikenmeyer–Mulmuley–Walter: deciding positivity of Kronecker coefficients is NP-hard
 
-Given partitions $\lambda, \mu, \nu$ of $N$ encoded in unary, deciding whether $g(\lambda, \mu, \nu) > 0$ is NP-hard. Moreover, there are infinitely many triples $(\lambda, \mu, \nu)$ of partitions with $g(\lambda,\mu,\nu) = 0$ although the triple lies in the Kronecker polytope (the moment polytope of the corresponding representations), so Kronecker coefficients do not have the saturation property.
+Let $S_N$ be the symmetric group on $N \ge 0$ letters. For partitions $\lambda,\mu,\nu$ of $N$, the [Kronecker coefficient](kronecker-coefficients.md) $g(\lambda,\mu,\nu)$ is the complex dimension of the space of $S_N$-equivariant maps from the Specht module of $\nu$ to the tensor product of those of $\lambda$ and $\mu$. Set $g=0$ for partitions of unequal sizes.
 
-## Proof sketch
+Deciding whether $g(\lambda,\mu,\nu)>0$ for partitions given in unary is **NP-hard**: every language in NP has a polynomial-time many-one reduction to this problem. A bitstring is accepted exactly when it decodes under the canonical list and pair encoding to three partitions with positive coefficient. Each partition is a nonincreasing list of positive parts, each part written as a nonempty string of ones. The empty list represents the partition of zero. Malformed inputs are rejected.
 
-Reduce from 3-dimensional matching (or a variant of it) by encoding a matching problem in the lower bound for Kronecker coefficients given by counting certain $3$-dimensional binary contingency tables with prescribed marginals; for two-row shapes the Kronecker coefficient equals such a count, and zero counts correspond to the absence of a perfect matching. The non-saturation statement follows from explicit families constructed by the same encoding.
-
-## Depends on
-
-- [Kronecker coefficients of the symmetric group](kronecker-coefficients.md)
+Infinitely many triples $(\lambda,\mu,\nu)$ of partitions of equal size have $g(\lambda,\mu,\nu)=0$ despite lying in the **Kronecker cone**, the moment cone of the corresponding representations. For each such triple there is an integer $r \ge 0$ bounding the number of parts of each partition. Pad each partition with zeros to length $r$. The resulting triple of vectors is a finite sum of nonnegative rational multiples of triples obtained in the same way from partitions with at most $r$ parts and positive Kronecker coefficient.
 
 ## Sources
 

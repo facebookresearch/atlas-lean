@@ -24,7 +24,21 @@ $(g(1,1),g(2,2),g(3,3))=(394,444,413)/139$, averaging to three.
 
 ## Depends on
 
+- [Finite rate matrices](../../../Probability/markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
+- [Irreducible matrices](../../../Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/irreducible-matrix.md)
 - [Finite continuous-time transition semigroup](../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition.md)
+- [Law of the driving steps of a finite continuous-time chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure.md)
+- [Hitting time of a target set](../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/ctmc-hitting-time.md)
+
+## Proof depends on
+
+- [Non-explosion of a finite continuous-time chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ae-tendsto-ctmc-jump-time.md)
+- [Joint law of the chain at fixed observation times](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure-real-ctmc-path-fdd.md)
+- [Geometric tail and finite mean of absorption in a finite discrete-time chain with a reachable closed target](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/geometric-tail-of-the-absorption-time.md)
+- [First-step equation for the mean hitting time at positive exit rate](../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/lintegral-ctmc-hitting-time.md)
+- [Zero mean hitting time on the target set](../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/lintegral-ctmc-hitting-time-of-mem.md)
+- [Nonsingularity of irreducibly diagonally dominant matrices](../../../Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/irreducibly-diagonally-dominant-matrices-are-nonsingular.md)
+- [Equivalence of semigroup invariance and the stationary row equation](../../../Probability/markov-chains/finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/vec-mul-eq-zero-iff-forall-vec-mul-ctmc.md)
 
 ## Background
 
@@ -32,6 +46,14 @@ $(g(1,1),g(2,2),g(3,3))=(394,444,413)/139$, averaging to three.
 - [Symmetric-island within-deme mean](within-time.md)
 
 ## Expansion
+
+1. A positive lower bound on the probability of absorption by a fixed
+   time $t>0$, uniform over all starting pairs.
+2. Uniqueness of the solution to the ordered-pair first-step equations
+   with value zero at absorption, and its invariance under simultaneous
+   deme permutations preserving $Q$ and the sizes $c_i$.
+3. Stationarity of $\pi\otimes\pi$ for independent migration without
+   coalescence, even when $Q$ is not reversible.
 
 The pair process is a finite nonexplosive chain. Irreducibility of $Q$
 provides, from every pair state, a finite positive-rate path to a diagonal

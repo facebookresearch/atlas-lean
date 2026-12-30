@@ -6,10 +6,6 @@ Let $s$ be an ex-post Nash equilibrium of a game with incomplete information. In
 
 In the restricted game every opponent action profile is $s_{-i}(t_{-i})$ for some types, against which $s_i(t_i)$ is a best response by the ex-post condition.
 
-## Depends on
-
-- [Game with incomplete information, dominant-strategy and ex-post Nash equilibria](game-with-incomplete-information-dominant-strategy-and-ex-post-nash-equilibria.md)
-
 ## Sources
 
 - Noam Nisan, "Introduction to Mechanism Design (for Computer Scientists)", Algorithmic Game Theory, Cambridge University Press, 2007.

@@ -2,7 +2,7 @@
 
 Operational rules in abstract GSOS form automatically yield a compositional semantics, and when the behaviour functor preserves weak pullbacks this semantics identifies exactly the bisimilar programs; for concrete GSOS this is the theorem that strong bisimilarity is a congruence.
 
-Let $\Sigma$ and $B$ be endofunctors on sets, with $\Sigma$ freely generating the term monad $T$ and $B$ cofreely generating a comonad $D$, and let $\rho \colon \Sigma(\mathrm{Id} \times B) \Rightarrow BT$ be an [abstract GSOS rule](gsos-rules-as-natural-transformations.md). A *$\rho$-model* is a set $X$ with a $\Sigma$-algebra structure $h \colon \Sigma X \to X$ and a $B$-coalgebra structure $k \colon X \to BX$ such that $k \circ h = B(h^*) \circ \rho_X \circ \Sigma\langle \mathrm{id}, k \rangle$, where $h^* \colon TX \to X$ extends $h$; these are the bialgebras of the distributive law of $T$ over $D$ induced by $\rho$.
+Let $\Sigma$ and $B$ be endofunctors on sets, with $\Sigma$ freely generating the term monad $T$ and $B$ cofreely generating a comonad $D$, and let $\rho \colon \Sigma(\mathrm{Id} \times B) \Rightarrow BT$ be an [abstract GSOS rule](abstract-gsos-rule.md). A *$\rho$-model* is a set $X$ with a $\Sigma$-algebra structure $h \colon \Sigma X \to X$ and a $B$-coalgebra structure $k \colon X \to BX$ such that $k \circ h = B(h^*) \circ \rho_X \circ \Sigma\langle \mathrm{id}, k \rangle$, where $h^* \colon TX \to X$ extends $h$; these are the bialgebras of the distributive law of $T$ over $D$ induced by $\rho$.
 
 **Theorem (Turi and Plotkin).**
 
@@ -15,12 +15,13 @@ For the behaviour functor $BX = (\mathcal{P}_{\mathrm{fin}}X)^A$ of image-finite
 
 ## Depends on
 
-- [GSOS rules are natural transformations](gsos-rules-as-natural-transformations.md)
+- [Abstract GSOS rule](abstract-gsos-rule.md)
+- [The natural transformation of an image-finite set of GSOS rules](natural-transformation-of-a-gsos-rule-set.md)
 - [Lambek's lemma for final coalgebras](lambek-lemma-for-final-coalgebras.md)
 
 ## Proof depends on
 
-- [GSOS rules are natural transformations](gsos-rules-as-natural-transformations.md)
+- [The natural transformation of an image-finite set of GSOS rules](natural-transformation-of-a-gsos-rule-set.md)
 - [Lambek's lemma for final coalgebras](lambek-lemma-for-final-coalgebras.md)
 
 ## Expansion

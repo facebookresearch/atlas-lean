@@ -88,7 +88,7 @@ private theorem exists_next_highExtremal {a : ℕ} (ha : IsJosephusThreeHighExtr
   -- The first step wraps to 2 after a fixed point and to 1 after a pure extremal point.
   have hj : j + (a - josephus 3 a) = 2 := by
     dsimp [j]
-    rw [josephus_succ 3 a (by decide) ha₁]
+    rw [josephus_succ 3 a]
     have h : josephus 3 a + 3 - 1 = a + 1 + (josephus 3 a + 1 - a) := by omega
     rw [h, Nat.add_mod_left, Nat.mod_eq_of_lt (by omega)]
     omega

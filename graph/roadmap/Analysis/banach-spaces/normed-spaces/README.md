@@ -16,6 +16,7 @@ Seminormed and normed vector spaces, balls and spheres, finite-dimensional norm 
 - [Riesz's lemma](riesz-s-lemma/README.md)
 - [Seminorm from subadditivity and scalar homogeneity](seminorm-from-subadditivity-and-scalar-homogenei/README.md)
 - [Normed vector space](normed-space.md)
+- [Completeness in the function-and-derivative norm on an interval](completeness-in-the-function-and-derivative-norm.md)
 - [Finite-dimensional normed spaces](finite-dimensional-normed-spaces/README.md)
 - [Path connectedness in normed spaces](path-connectedness-in-normed-spaces/README.md)
 - [Unitization and completion of normed algebras](unitization-and-completion-of-normed-algebras/README.md)

@@ -13,7 +13,7 @@ import MathlibExt.Computability.TuringMachine.Composition
 import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 import Mathlib.Computability.PartrecCode
 import Mathlib.Data.Finsupp.Encodable
-import Mathlib.Analysis.SpecificLimits.Normed
+import MathlibExt.Analysis.SpecialFunctions.PolynomialExponentialBound
 
 /-!
 # Baker–Gill–Solovay oracles
@@ -200,8 +200,10 @@ private theorem countable_computable {α β : Type} [Primcodable α] [Primcodabl
   have he := congrFun (congrArg Subtype.val h) (Encodable.encode a)
   exact Encodable.encode_injective (by simpa [g] using he)
 
-private theorem countable_poly {β : Type} [BitstringEncoding β] :
-    Countable {f : Input → β // IsPolyTime f} := by
+/-- Polynomial-time functions on a binary input word and an oracle query history form a
+countable type. -/
+scoped instance countable_poly {β : Type} [BitstringEncoding β] :
+    Countable {f : List Bool × List (List Bool × Bool) → β // IsPolyTime f} := by
   let := countable_computable (α := Input) (β := Bits)
   let g (f : {f : Input → β // IsPolyTime f}) : {g : Input → Bits // Computable g} :=
     ⟨bitEncode ∘ f.1, f.2.elim fun h => computable_encoded primrec_encode_input
@@ -646,22 +648,6 @@ private theorem eval_agrees_on_trace (cap : ℕ) (next : Input → Bits) (final 
       exact ih _ (fun q hq => ha q (Or.inr hq))
     · simp [evalOracle, hq]
 
-open Filter Asymptotics in
-private theorem eventually_eval_lt_pow (p : Polynomial ℕ) :
-    ∀ᶠ n in atTop, p.eval n < 2 ^ n := by
-  have h : (fun n : ℕ => ((p.eval n : ℕ) : ℝ)) =o[atTop] (fun n : ℕ => (2 : ℝ) ^ n) := by
-    induction p using Polynomial.induction_on' with
-    | add p q hp hq => simpa only [Pi.add_apply, eval_add, Nat.cast_add] using hp.add hq
-    | monomial d a =>
-      simpa only [eval_monomial, Nat.cast_mul, Nat.cast_pow] using
-        (isLittleO_pow_const_const_pow_of_one_lt (R := ℝ) d (show (1 : ℝ) < 2 by norm_num)
-          ).const_mul_left (a : ℝ)
-  filter_upwards [h.bound (show (0 : ℝ) < 1 / 2 by norm_num)] with n hn
-  norm_num [Real.norm_eq_abs, abs_of_nonneg ((Nat.cast_nonneg (α := ℝ) (p.eval n))),
-    abs_of_nonneg (show (0 : ℝ) ≤ 2 ^ n by positivity)] at hn
-  have hpos : (0 : ℝ) < 2 ^ n := by positivity
-  exact_mod_cast (show ((p.eval n : ℕ) : ℝ) < (2 : ℝ) ^ n by linarith)
-
 private structure Stage where
   cutoff : ℕ
   yes : Finset Bits
@@ -685,7 +671,7 @@ private theorem diagonal_step (s : Stage) (m : Machine) :
       max (m.cap.eval x.length) (54 * x.length + 25) ≤ t.cutoff ∧
         witnessLanguage t.oracle x ≠ m.run t.oracle x x := by
   classical
-  obtain ⟨n, hn, hp⟩ := ((eventually_eval_lt_pow m.fuel).and
+  obtain ⟨n, hn, hp⟩ := ((m.fuel.eventually_eval_lt_pow_of_one_lt (b := 2) one_lt_two).and
     (Filter.eventually_gt_atTop s.cutoff)).exists
   let x : Bits := List.replicate n false
   have hx : x.length = n := List.length_replicate

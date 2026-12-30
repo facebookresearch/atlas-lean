@@ -16,9 +16,11 @@ import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Data.Nat.Choose.Vandermonde
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Group.ForwardDiff
 import Mathlib.LinearAlgebra.Matrix.SemiringInverse
 import Mathlib.NumberTheory.BernoulliPolynomials
 import Mathlib.Tactic
+import MathlibExt.Algebra.BigOperators.CyclicAlternatingSum
 
 @[expose] public section
 
@@ -380,83 +382,16 @@ private lemma S_orig_eq_zero (K i1 j1 : ℕ) (hi1 : 1 ≤ i1) (hiK : i1 < K)
     rw [h1, h2]
   rw [hrw, hsum]
 
-/-- Alternating binomial sum over `ℚ`. -/
-private lemma alt_sum_choose (M : ℕ) :
-    ∑ u ∈ Finset.range (M + 1), (-1 : ℚ) ^ u * ((M.choose u : ℚ))
-      = if M = 0 then 1 else 0 := by
-  have h := add_pow (-1 : ℚ) 1 M
-  have h0 : (-1 : ℚ) + 1 = 0 := by ring
-  rw [h0] at h
-  have hsum : ∑ m ∈ Finset.range (M + 1), (-1 : ℚ) ^ m * (1 : ℚ) ^ (M - m)
-      * ((M.choose m : ℚ))
-      = ∑ u ∈ Finset.range (M + 1), (-1 : ℚ) ^ u * ((M.choose u : ℚ)) := by
-    refine Finset.sum_congr rfl fun m _ => ?_
-    simp only [one_pow, mul_one]
-  rw [hsum] at h
-  by_cases hm : M = 0
-  · subst hm
-    simp only [pow_zero] at h
-    simp only [ite_true]
-    exact h.symm
-  · have hz : (0 : ℚ) ^ M = 0 := zero_pow hm
-    rw [hz] at h
-    simp only [hm, ite_false]
-    exact h.symm
-
 /-- Alternating convolution of two binomial coefficients. -/
 private lemma zmi_alt_choose_mul (M c : ℕ) :
     ∑ k ∈ Finset.range (M + 1),
       (-1 : ℚ) ^ k * (M.choose k : ℚ) * (k.choose c : ℚ)
       = if c = M then (-1 : ℚ) ^ M else 0 := by
-  by_cases hc : c ≤ M
-  · have hsplit := Finset.sum_range_add
-      (fun k => (-1 : ℚ) ^ k * (M.choose k : ℚ) * (k.choose c : ℚ))
-      c (M - c + 1)
-    have hlen : c + (M - c + 1) = M + 1 := by omega
-    rw [hlen] at hsplit
-    have hfirst : ∑ k ∈ Finset.range c,
-        (-1 : ℚ) ^ k * (M.choose k : ℚ) * (k.choose c : ℚ) = 0 := by
-      refine Finset.sum_eq_zero fun k hk => ?_
-      have hkc : k < c := Finset.mem_range.mp hk
-      rw [Nat.choose_eq_zero_of_lt hkc]
-      simp only [Nat.cast_zero, mul_zero]
-    have hsecond : ∑ u ∈ Finset.range (M - c + 1),
-        (-1 : ℚ) ^ (c + u) * (M.choose (c + u) : ℚ) * ((c + u).choose c : ℚ)
-        = (-1 : ℚ) ^ c * (M.choose c : ℚ)
-          * ∑ u ∈ Finset.range (M - c + 1),
-            (-1 : ℚ) ^ u * ((M - c).choose u : ℚ) := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun u _ => ?_
-      have hchoose : (M.choose (c + u) : ℚ) * ((c + u).choose c : ℚ)
-          = (M.choose c : ℚ) * ((M - c).choose u : ℚ) := by
-        have hchooseNat := Nat.choose_mul (n := M) (k := c + u) (s := c) (by omega)
-        have hsub : c + u - c = u := by omega
-        rw [hsub] at hchooseNat
-        exact_mod_cast hchooseNat
-      rw [pow_add]
-      calc
-        (-1 : ℚ) ^ c * (-1 : ℚ) ^ u * (M.choose (c + u) : ℚ)
-            * ((c + u).choose c : ℚ)
-            = (-1 : ℚ) ^ c * (-1 : ℚ) ^ u
-              * ((M.choose (c + u) : ℚ) * ((c + u).choose c : ℚ)) := by ring
-        _ = (-1 : ℚ) ^ c * (M.choose c : ℚ)
-              * ((-1 : ℚ) ^ u * ((M - c).choose u : ℚ)) := by rw [hchoose]; ring
-    rw [hfirst, hsecond, alt_sum_choose] at hsplit
-    rw [hsplit]
-    by_cases heq : c = M
-    · subst c
-      simp
-    · have hsub : M - c ≠ 0 := by omega
-      simp [heq, hsub]
-  · have hlt : M < c := by omega
-    have hne : c ≠ M := by omega
-    simp only [hne, ite_false]
-    refine Finset.sum_eq_zero fun k hk => ?_
-    have hklt : k < M + 1 := Finset.mem_range.mp hk
-    have hkM : k ≤ M := by omega
-    have hkc : k < c := by omega
-    rw [Nat.choose_eq_zero_of_lt hkc]
-    simp only [Nat.cast_zero, mul_zero]
+  -- The M-th forward difference at zero uses the sign (-1)^(M - k) instead of (-1)^k.
+  apply mul_left_cancel₀ (show (-1 : ℚ) ^ M ≠ 0 by simp)
+  simpa [fwdDiff_iter_eq_sum_shift, zsmul_eq_mul, mul_assoc,
+    TauCeti.sum_range_neg_one_pow_sub_mul, mul_ite, ← mul_pow, eq_comm] using
+    fwdDiff_iter_choose_zero (R := ℚ) c M
 
 /-- Pairing odd and even indices gives a finite alternating sum. -/
 private lemma zmi_pair_sum (N : ℕ) (f : ℕ → ℚ) :

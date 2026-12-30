@@ -18,6 +18,8 @@ public import MathlibExt.Combinatorics.Additive.LargeSumFreeSets
 public import MathlibExt.Combinatorics.Additive.MaximalDistinctSumFreeSets
 public import MathlibExt.Combinatorics.SimpleGraph.MaximalIndependentSets
 public import MathlibExt.GroupTheory.FiniteAbelian.SubgroupCount
+public import MathlibExt.Combinatorics.Additive.SumFreeAbelianGroupsLargestSumFreeCardUnivEq
+public import MathlibExt.Combinatorics.Additive.SumFreeAbelianGroupsTendstoProbLargestSumFreeCardRandom
 
 /-!
 # Sum-free sets in abelian groups
@@ -30,6 +32,10 @@ independent sets in graphs are in `MathlibExt.Combinatorics.SimpleGraph.MaximalI
 
 A *Schur triple* is `x + y = z`; it is *distinct* when `x, y, z` are pairwise distinct. The
 paper's decompositions `G = ℤ_{2^{α₁}} ⊕ … ⊕ K` are written as explicit products.
+
+Proved and moved to
+`MathlibExt.Combinatorics.Additive.SumFreeAbelianGroupsLargestSumFreeCardUnivEq`:
+`largestSumFreeCard_univ_eq`.
 -/
 
 namespace MetaMathlibExt
@@ -81,26 +87,6 @@ public theorem isTypeOneGroup_iff (G : Type*) [Fintype G] (p : ℕ) :
       ∀ q : ℕ, q.Prime → q % 3 = 2 → q ∣ Fintype.card G → p ≤ q :=
   Iff.rfl
 
-/-- **Diananda–Yap and Green–Ruzsa theorem.** Let $G$ be a finite abelian group of order $n$, and
-let $\mu(G)$ be the largest size of a sum-free subset of $G$. If $G$ is of type $\mathrm{I}(p)$
-for a natural number $p$, then $\mu(G) = n\left(\frac{1}{3} + \frac{1}{3p}\right)$. If no prime
-$q \equiv 2 \pmod 3$ divides $n$ and $3 \mid n$ (type $\mathrm{II}$), then $\mu(G) = n/3$. If no
-prime $q \equiv 2 \pmod 3$ divides $n$ and $3 \nmid n$ (type $\mathrm{III}$), then
-$\mu(G) = n\left(\frac{1}{3} - \frac{1}{3m}\right)$, where $m$ is the exponent of $G$.
-
-The paper quotes this result from Diananda–Yap and Green–Ruzsa.
-
-Source: Nathanaël Hassler and Andrew Treglown, *Notes on Sum-Free Sets in Abelian Groups*,
-INTEGERS 26 (2026), Article A97, Theorem 1 (`integers-2026-A97-thm-1`), with Definition 1. -/
-public theorem_wanted largestSumFreeCard_univ_eq {G : Type*} [AddCommGroup G] [Fintype G] :
-    (∀ p, IsTypeOneGroup G p →
-      (largestSumFreeCard (Set.univ : Set G) : ℚ) = Fintype.card G * (1 / 3 + 1 / (3 * p))) ∧
-    ((∀ q : ℕ, q.Prime → q % 3 = 2 → ¬ q ∣ Fintype.card G) → 3 ∣ Fintype.card G →
-      (largestSumFreeCard (Set.univ : Set G) : ℚ) = Fintype.card G / 3) ∧
-    ((∀ q : ℕ, q.Prime → q % 3 = 2 → ¬ q ∣ Fintype.card G) → ¬ 3 ∣ Fintype.card G →
-      (largestSumFreeCard (Set.univ : Set G) : ℚ) =
-        Fintype.card G * (1 / 3 - 1 / (3 * AddMonoid.exponent G)))
-
 /-- **Container lemma.** For every real $\delta > 0$ there is a natural number $n_0$ such that
 every finite abelian group $G$ of order $n \ge n_0$ has a family $\mathcal{F}$ of subsets of $G$
 with the following properties: (i) each $F \in \mathcal{F}$ contains at most $\delta n^2$ ordered
@@ -118,35 +104,6 @@ public theorem_wanted exists_distinct_sumFree_containers (δ : ℝ) (hδ : 0 < �
         (𝓕.ncard : ℝ) ≤ (2 : ℝ) ^ (δ * Fintype.card G) ∧
         ∀ F ∈ 𝓕, ∃ A B : Set G, F = A ∪ B ∧ IsSumFreeSet A ∧
           (B.ncard : ℝ) ≤ δ * Fintype.card G
-
-/-- **Random sum-free sets.** For a finite abelian group $G$ let $\mu(G)$ be the size of a
-largest sum-free subset of $G$. Let $(G_n)_{n \ge 0}$ be finite abelian groups with
-$|G_i| < |G_j|$ and $\mu(G_i)/|G_i| = \mu(G_j)/|G_j|$ whenever $i < j$. Then for every
-$\varepsilon > 0$ there is $C > 0$ such that for every sequence $(p_n)$ in $[0, 1]$ with
-$C |G_n|^{-1/2} \le p_n$ for all large enough $n$, the probability that the largest sum-free subset
-of the binomial random subset $G_{n,p_n}$ has size within $\varepsilon \mu(G_n) p_n$ of
-$\mu(G_n) p_n$ tends to $1$ as $n \to \infty$. Here $G_{n,p}$ contains each element of $G_n$
-independently with probability $p$, so this probability is
-$\sum_S p_n^{|S|} (1-p_n)^{|G_n|-|S|}$ over the subsets $S \subseteq G_n$ with that property.
-
-Source: Nathanaël Hassler and Andrew Treglown, *Notes on Sum-Free Sets in Abelian Groups*,
-INTEGERS 26 (2026), Article A97, Theorem 2 (`integers-2026-A97-thm-2`). -/
-public theorem_wanted tendsto_prob_largestSumFreeCard_random (G : ℕ → Type)
-    [∀ n, AddCommGroup (G n)] [∀ n, Fintype (G n)] [∀ n, DecidableEq (G n)]
-    (hcard : ∀ i j, i < j → Fintype.card (G i) < Fintype.card (G j))
-    (hdens : ∀ i j, i < j →
-      (largestSumFreeCard (Set.univ : Set (G i)) : ℝ) / Fintype.card (G i) =
-        (largestSumFreeCard (Set.univ : Set (G j)) : ℝ) / Fintype.card (G j))
-    (ε : ℝ) (hε : 0 < ε) :
-    ∃ C : ℝ, 0 < C ∧ ∀ p : ℕ → ℝ,
-      (∀ᶠ n in atTop, C * (Fintype.card (G n) : ℝ) ^ (-(1 / 2 : ℝ)) ≤ p n) →
-      (∀ n, 0 ≤ p n ∧ p n ≤ 1) →
-      Tendsto (fun n => ∑ S : Finset (G n),
-          (p n) ^ S.card * (1 - p n) ^ (Fintype.card (G n) - S.card) *
-            (if |(largestSumFreeCard (S : Set (G n)) : ℝ) -
-                largestSumFreeCard (Set.univ : Set (G n)) * p n| ≤
-                ε * largestSumFreeCard (Set.univ : Set (G n)) * p n then 1 else 0))
-        atTop (nhds 1)
 
 /-- **Counting maximal sum-free sets in elementary abelian 2- and 3-groups.** Let $f_{\max}(G)$
 be the number of maximal sum-free subsets of $G$. As $k \to \infty$, with $n = 2^k$,

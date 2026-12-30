@@ -27,5 +27,5 @@ so they form a Cauchy sequence, which converges by completeness; continuity of $
 - [Error bounds for iteration with varying parameters](error-bounds-for-iteration-with-varying-parameters.md): one-step and accumulated errors relative to the limiting fixed point.
 - [Iteration with a convergent parameter sequence](iteration-with-a-convergent-parameter-sequence.md): iteration while the parameter converges.
 - [The fixed point of a contracting iterate](the-fixed-point-of-a-contracting-iterate.md): identifies the fixed point of an iterate.
-- [Contracting blocks with independent parameters](contracting-blocks-with-independent-parameters.md): continuity of finite compositions.
+- [Contracting blocks with independent parameters](continuity-and-contraction-of-mixed-parameter-blocks.md): continuity of finite compositions.
 - [Moving iteration under summable composition bounds](moving-iteration-under-summable-composition-bounds.md): convergence under summable composition bounds.

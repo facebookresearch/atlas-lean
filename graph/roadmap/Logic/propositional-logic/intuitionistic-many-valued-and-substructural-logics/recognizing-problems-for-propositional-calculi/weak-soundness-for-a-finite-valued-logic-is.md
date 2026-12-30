@@ -10,14 +10,19 @@ The source contrasts weak soundness with two stronger notions in which every axi
 
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Non-deterministic logical matrices and their decision problems](non-deterministic-logical-matrices.md)
+- [Propositional Hilbert-type calculi and their theorems](hilbert-type-calculi-and-their-theorems.md)
+- [Finite-valued logics and weak soundness](finite-valued-logics-and-weak-soundness.md)
 
 ## Proof depends on
 
-None.
+- [Some superintuitionistic propositional calculus with three-variable axioms is undecidable](three-variable-superintuitionistic-calculus.md)
+- [Calculi with modus ponens and substitution as Hilbert-type calculi](modus-ponens-calculi-as-hilbert-type-calculi.md)
+- [A calculus that derives a new constant exactly when a formula is a theorem](calculus-that-derives-a-new-constant.md)
+- [A two-valued logic that tests whether a constant is a theorem](two-valued-logic-that-tests-a-constant.md)
 
-## Expansion
+## Proof sketch
 
-Fix a propositional calculus $C$ with an undecidable set of theorems, which exists by a classical result the source cites, and a formula $F$. Add a new constant $c$ and new constants $c_i$ for the variables $X_i$ of $F$, and let $\sigma$ map $X_i$ to $c_i$, so that $C \vdash F$ iff $C \vdash F\sigma$. Let $C'$ be $C$ with the extra rule $F\sigma / c$, and let $M$ give $c$ a non-designated value and interpret every other connective as a constant function with a designated value. Every formula of the original language other than a variable is then a tautology of $M$ and $c$ is not, so $C'$ is weakly sound for $M$ iff $C' \nvdash c$, that is, iff $C \nvdash F$. A decision procedure for weak soundness would therefore decide theoremhood in $C$.
+There is a calculus with modus ponens and substitution whose set of derivable formulas is undecidable, and this set is $\mathrm{Thm}(C)$ for a Hilbert-type calculus $C$. For a formula $F$ in the language of $C$, form the calculus $C_F$ that derives a new constant $c$ exactly when $F\in\mathrm{Thm}(C)$, and the two-valued logic $M_c$ over its language. Then $C_F$ is weakly sound for $M_c$ if and only if $c\notin\mathrm{Thm}(C_F)$, that is, if and only if $F\notin\mathrm{Thm}(C)$. Both $C_F$ and $M_c$ are computed from $F$, so an algorithm that decides weak soundness would decide $\mathrm{Thm}(C)$.
 
 ## Sources
 

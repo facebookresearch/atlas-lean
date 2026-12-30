@@ -23,12 +23,12 @@ $$
 ## Depends on
 
 - [$A_\infty$-algebras and the Stasheff quadratic relations](a-infinity-algebra-and-stasheff-relations.md)
-- [DG twisting cochains and bar–cobar comparison](../../../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/dg-twisting-and-bar-cobar.md)
+- [Tensor coalgebra of a graded module](../../../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/tensor-coalgebra.md)
 
 ## Proof depends on
 
 - [$A_\infty$-algebras and the Stasheff quadratic relations](a-infinity-algebra-and-stasheff-relations.md)
-- [DG twisting cochains and bar–cobar comparison](../../../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/dg-twisting-and-bar-cobar.md)
+- [Cofreeness of the tensor coalgebra among conilpotent coalgebras](../../../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/tensor-coalgebra-cofreeness.md)
 
 ## Sources
 

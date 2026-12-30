@@ -23,12 +23,19 @@ For $\theta_1, \theta_2 > 0$ the reversible stationary density is proportional t
 - [Well-posedness of the Wright–Fisher martingale problem with mutation](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/well-posedness-of-the-mutation-martingale-proble.md)
 - [Scale-function ratio with dominance](../selection-duality-and-general-one-dimensional-di/fixation-prob-dominance.md)
 - [Mutation WF transition kernel and canonical path measure](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/mutation-wf-transition-kernel-and-canonical-path.md)
+- [Martingale problems](../../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md)
+- [Wright–Fisher generator with two-way mutation](../wright-fisher-diffusion-with-mutation/mutation-generator.md)
+- [Drift of an allele under selection with dominance](../selection-duality-and-general-one-dimensional-di/dominance-drift.md)
 
-## Expansion
+## Proof depends on
 
-1. The identity $b_{\mathrm{sel}} = x(1 - x) V'$ and the bound on $\mathcal{L}_{0, \theta} g / g$.
-2. Existence by the tilt and uniqueness by the inverse tilt.
-3. The stationary density from the speed density for $\theta_1, \theta_2 > 0$.
+- [Fourth-moment increment bound and continuous modification for the mutation diffusion](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/fourth-moment-increment-bound-and-continuous-mod.md)
+- [Law of a continuous modification on the space of continuous paths, measurable in the initial point](../construction-and-markov-properties-of-wright-fisher/construction-of-the-neutral-wright-fisher-diffus/law-of-a-continuous-modification-on-c-0-infinity.md)
+- [Exponential martingale of a positive test function in a martingale problem](../../../../Probability/markov-chains/martingale-problems/exponential-martingale-for-positive-test-functio.md)
+- [Extension of consistent measures on the canonical filtration of continuous paths](../../../../Probability/foundations/consistent-measures-on-continuous-path-space.md)
+- [Beta-mixture marginals for every mutation Wright-Fisher solution](../construction-and-markov-properties-of-wright-fisher/transition-densities-of-wright-fisher-diffusions/line-of-descent-mixture-representation-of-the-tr.md)
+- [Beta-function identity for densities](../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/beta-distribution/beta-pdfreal-mul-pow.md)
+- [Dynkin's π–λ theorem](../../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md)
 
 ## Sources
 

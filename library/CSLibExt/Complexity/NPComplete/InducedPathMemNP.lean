@@ -160,22 +160,8 @@ private theorem main_sound {n K : ℕ} {E : List (ℕ × ℕ)} {P : List ℕ} (h
 -- With each edge colored by its own endpoints, GRAPH COLORING's check of `(n, E, n)` passes on a
 -- well-formed edge list.
 theorem ok_self {n K : ℕ} {E : List (ℕ × ℕ)} (hw : GraphColoring.WellFormed (n, E, K)) :
-    ok n n E E = true := by
-  obtain ⟨hnd, hE⟩ := hw
-  have hr : GraphColoring.Verification.recs E E = E.map fun e => (e.1, e.2, e.1, e.2) :=
-    List.zipWith_self
-  simp only [ok, hr, beq_self_eq_true, Bool.true_and, Bool.and_eq_true, List.all_map,
-    List.all_eq_true, Function.comp_apply, GraphColoring.Verification.allPairs_iff,
-    List.pairwise_map]
-  refine ⟨⟨by cases n <;> rfl, fun e he => ?_⟩, hnd.imp_of_mem fun he he' hne => ?_⟩
-  · obtain ⟨h₁, h₂, h₃, -⟩ := hE e he
-    exact (GraphColoring.Verification.single_iff _ _ _).2 ⟨h₁, h₂, h₁, h₂, h₃, h₃⟩
-  · rw [GraphColoring.Verification.pairOk_iff]
-    dsimp only
-    refine ⟨fun h => hne (Prod.ext h.1 h.2), fun h => (hE _ he).2.2.2 ?_, fun h => h,
-      fun h => h, fun h => h, fun h => h⟩
-    rw [h.1, h.2]
-    exact he'
+    ok n n E E = true :=
+  GraphColoring.Verification.ok_identity_of_wellFormed hw
 
 /-- **Completeness.** An induced path on `m ≥ K` vertices of a well-formed instance gives a vertex
 list without repetitions, of at most `2 |E| + 1` vertices below `n`, that passes `main`. -/
@@ -387,6 +373,16 @@ private theorem gcCheck_reduce {x : List Bool} {n K : ℕ} {E : List (ℕ × ℕ
     simp only [reduce, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
       undelimit_delimit, Option.bind_some, hN, hE, Option.map_some]
   simp only [gcCheck, hr, hE]
+
+/-- On a decoded instance `(n, E, K)`, the GRAPH COLORING check with `n` colours and
+`E` as its own list of colour pairs accepts exactly the well-formed edge lists. -/
+theorem selfColoring_iff {x : List Bool} {n K : ℕ} {E : List (ℕ × ℕ)}
+    (hx : bitDecode x = some (n, E, K)) :
+    gcCheck (delimit (firstFrame x) ++ (delimit (firstFrame (afterFrame x)) ++ firstFrame x))
+      (firstFrame (afterFrame x)) = true ↔ GraphColoring.WellFormed (n, E, K) := by
+  change gcCheck (reduce x) _ = true ↔ _
+  rw [gcCheck_reduce hx]
+  exact ⟨fun h => (GraphColoring.Verification.sound h).1, ok_self⟩
 
 private theorem decode_pathRaw {w : List Bool} {D : List ℕ} {l : ℕ}
     (hw : bitDecode w = some (D, l)) : bitDecode (α := List ℕ) (pathRaw w) = some (D ++ [l]) := by

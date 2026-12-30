@@ -8,10 +8,14 @@ Let $\{\mathcal{C}_i\}$ be a family of $[[n_i, k_i, d_i]]$ quantum LDPC codes wi
 
 ## Expansion
 
-This is an umbrella frontier fault-tolerance theorem. A complete expansion adds pages for:
+This is an umbrella fault-tolerance theorem. The preparation of code states with concatenated codes has a page of its own. A complete expansion also adds pages for:
 
-- Fault-tolerant gate teleportation into high-rate LDPC code blocks using auxiliary concatenated-code ancilla blocks of sublinear size $o(N)$ (Gottesman 2014, Sections 4–6), so that the overhead of the auxiliary blocks vanishes asymptotically while supplying universal logical gates.
-- Analysis of single-shot syndrome-extraction circuits on quantum expander codes under circuit-level gate noise (Fawzi–Grospellier–Leverrier 2018, Section 5), bounding error propagation across bounded-weight CNOT schedules.
+- the hypotheses (i)–(iv) of Gottesman's Theorem 1, stated on their own page instead of by reference;
+- syndrome extraction for quantum LDPC codes under circuit noise, with the passage from the basic to the simplified noise model that Gottesman gives in Section 7, in the proof of Theorem 1, for Shor error correction with cat-state ancillas;
+- repeated rounds of error correction with quantum expander codes under circuit noise, starting from one run of the decoder (Theorem 13 of Fawzi, Grospellier and Leverrier, in the numbering of arXiv:1808.03821v1), and saying how the success event of one round enters the hypothesis of the next;
+- the logical measurements (Gottesman, Section 6) and fast parallel decoding (Fawzi, Grospellier and Leverrier, Section 4);
+- the combination in Gottesman's Section 7: blocks of size below $n/\operatorname{polylog}(n)$, error correction cycled over sets of blocks, and condition (iii);
+- fault-tolerant gate teleportation into the LDPC code blocks with the prepared ancilla blocks, whose overhead vanishes asymptotically.
 
 ## Depends on
 
@@ -24,8 +28,9 @@ This is an umbrella frontier fault-tolerance theorem. A complete expansion adds 
 - [The threshold theorem](../fault-tolerance-and-threshold/threshold-theorem.md)
 - [Stochastic threshold and single-shot decoding of quantum expander codes](stochastic-threshold-and-single-shot-decoding-of-quantum-expander-codes.md)
 - [Gate teleportation](../fault-tolerant-gates/gate-teleportation.md)
+- [Preparing code states with concatenated codes](preparing-code-states-with-concatenated-codes.md)
 
 ## Sources
 
-- D. Gottesman, *Fault-tolerant quantum computation with constant overhead*, Quantum Inf. Comput. 14 (2014), 1338–1372, Theorem 1. <https://doi.org/10.26421/QIC14.15-16-5>
+- D. Gottesman, *Fault-tolerant quantum computation with constant overhead*, Quantum Inf. Comput. 14 (2014), 1338–1371, Theorem 1. <https://doi.org/10.26421/QIC14.15-16-5>
 - O. Fawzi, A. Grospellier and A. Leverrier, *Constant overhead quantum fault-tolerance with quantum expander codes*, Proc. 59th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2018), 743–754, Theorem 1 and the sentence before it. <https://doi.org/10.1109/FOCS.2018.00076>

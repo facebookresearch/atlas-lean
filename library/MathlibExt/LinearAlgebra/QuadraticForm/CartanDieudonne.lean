@@ -158,14 +158,6 @@ private theorem prodR_nil (Q : QuadraticForm K V) : prodR Q [] = 1 := by simp [p
 private theorem prodR_cons (Q : QuadraticForm K V) (u : V) (l : List V) :
     prodR Q (u :: l) = refl Q u * prodR Q l := by simp [prodR]
 
-private theorem Q_prodR (Q : QuadraticForm K V) {l : List V} (hl : ∀ u ∈ l, Q u ≠ 0) (v : V) :
-    Q (prodR Q l v) = Q v := by
-  induction l with
-  | nil => simp [prodR_nil]
-  | cons u l ih =>
-    rw [prodR_cons, mul_apply_eq_comp, Q_refl Q (hl u List.mem_cons_self),
-      ih fun w hw => hl w (List.mem_cons_of_mem u hw)]
-
 private theorem det_prodR [FiniteDimensional K V] (Q : QuadraticForm K V) {l : List V}
     (hl : ∀ u ∈ l, Q u ≠ 0) : LinearMap.det (prodR Q l) = (-1) ^ l.length := by
   induction l with

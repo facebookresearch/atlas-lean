@@ -165,10 +165,6 @@ lemma percolationEvent_subset_crossingEvent (n : ℕ) :
   obtain ⟨v, hv, hvnot⟩ := hnsub
   exact ⟨v, hv, hvnot⟩
 
-lemma theta_le_crossProb (p : ℝ≥0) (hp : p ≤ 1) (n : ℕ) :
-    theta d p hp ≤ crossProb d p hp n :=
-  measureReal_mono (percolationEvent_subset_crossingEvent n)
-
 /-- The mean-field lower bound `θ(p) ≥ (p - p₀)/(p(1 - p₀))` from the differential inequality for
 crossing probabilities. Reference: H. Duminil-Copin, V. Tassion, "A new proof of the sharpness of
 the phase transition for Bernoulli percolation and the Ising model", Comm. Math. Phys. 343 (2016)

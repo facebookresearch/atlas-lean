@@ -31,13 +31,15 @@ The row on $y$ comes first in the superscript of the minor. With this sign conve
 
 ## Proof depends on
 
-- Rauh, proof of Theorem 2, Step 1 (v1, p. 3), uses induction on path length to express each candidate in the edge-generated ideal.
-- [Buchberger's criterion](../../gr-bner-bases/is-groebner-basis-of-s-polynomial.md) and Rauh’s Lemma 3 (v1, pp. 2–3) give the reduction step for the S-pairs. Step 2 tracks the row and vertex multidegrees during reduction (v1, pp. 3–4).
-- [Admissible paths and antitone row labels](admissible-paths-and-antitone-labels.md), used again in Step 3 (v1, p. 4) to rule out divisibility between terms from different basis elements.
+- [Admissible paths and antitone row labels](admissible-paths-and-antitone-labels.md)
+- [Monomials modulo a generalized binomial edge ideal](monomials-modulo-a-generalized-binomial-edge-ideal.md)
+- [Each monomial is congruent to exactly one sorted monomial, the least in its class](sorted-monomials-are-least-in-their-class.md)
+- [Path binomials lie in the generalized binomial edge ideal](path-binomials-lie-in-the-edge-ideal.md)
+- [An unsorted monomial is divisible by the leading monomial of a path binomial](unsorted-monomials-are-divisible-by-a-path-monomial.md)
 
-## Expansion
+## Informally uses
 
-Separate membership, reduction of S-pairs and reducedness as in the three steps of Rauh’s proof. In the last step compare both the vertices and their row labels, since a variable is indexed by one of each.
+- [Buchberger's criterion](../../gr-bner-bases/is-groebner-basis-of-s-polynomial.md), in Rauh's proof of Theorem 2.
 
 ## Related results
 

@@ -33,8 +33,6 @@ private def exchange {I : Type*} (s t a b : I) := (s=a ∧ t=b) ∨ (s=b ∧ t=a
 private def peaks (s t : Bool × Bool) := exchange s t (true,true) (false,false)
 private def slopes (s t : Bool × Bool) := exchange s t (true,false) (false,true)
 private def leftOnly (s t : Bool × Bool) := exchange s t (true,true) (false,true)
-private def rightOnly (s t : Bool × Bool) := exchange s t (true,true) (true,false)
-
 private theorem codes (A B : ℝ) (b : 1 < B) (ba : B ≤ A) :
     menu A B (true,true)=A/(A+B+1) ∧ menu A B (true,false)=A*B/(A*B+B+1) ∧
     menu A B (false,true)=A*B/(A*B+A+1) ∧ menu A B (false,false)=A*B/(A*B+A+B) := by

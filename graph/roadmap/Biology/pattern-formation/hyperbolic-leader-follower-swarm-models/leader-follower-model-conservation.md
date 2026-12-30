@@ -1,7 +1,7 @@
 # Mass conservation in the hyperbolic leader–follower swarm model
 
 Let `p` be admissible parameters (`Admissible p`) and let `d` solve the hyperbolic
-leader–follower model on a ring of length `L > 0` over `[0,T]` with `T > 0`
+leader–follower model on a ring of length `L > 0` over `[0, T]` for any real `T` (no `T > 0` premise is needed: `[0, T]` is empty for `T < 0` and a singleton at `T = 0`)
 (`IsSolution p d L T`). Then the follower mass `∫₀ᴸ (u₊ + u₋) dx` and the leader mass
 `∫₀ᴸ (v₊ + v₋) dx` are separately constant on `[0,T]`. The turning rate
 `λ₁ + λ₂ (1/2 + 1/2 tanh(y − y₀))` is monotone in `y`. When `α₊ = α₋ = 1`,

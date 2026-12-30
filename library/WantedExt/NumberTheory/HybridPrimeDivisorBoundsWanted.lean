@@ -64,27 +64,6 @@ public theorem_wanted prime_ramified_bound {p : ℕ} (hp : p.Prime) {x : ℕ} (h
         1 + p ^ 2 * R₀ (k - 1) * R₁ k ≤ x ^ p
       else (∀ i < k, 0 < r₀ i) ∧ 1 + R₀ k ≤ x ∧ 1 + p * R₀ k * R₁ k ≤ x ^ p)
 
-/-- **Cohen's prime sieve for the line problem.** Let $q$ and $n$ be natural numbers, let $\omega$
-be the number of distinct prime factors of $q^n - 1$, and let $S$ be a set of $s$ prime factors of
-$q^n - 1$ with $\delta = 1 - \sum_{\rho \in S} 1/\rho > 0$. Suppose that
-$q > (n - 1)^2 \, 2^{2(\omega - s)} \left(\frac{s - 1}{\delta} + 2\right)^2$. Then for all finite
-fields $K$ and $L$ with $L$ an extension of $K$, $|K| = q$ and $[L : K] = n$, and all nonzero
-$\gamma_1, \gamma_2 \in L$ with $K(\gamma_1/\gamma_2) = L$, there is $a \in K$ such that
-$a\gamma_2 + \gamma_1$ generates the multiplicative group $L^\times$.
-
-Source: Gustav Kjærbye Bagger, *Hybrid Bounds for Prime Divisors*, INTEGERS 26 (2026),
-Article A95, Proposition 5 (`integers-2026-A95-prop-5`), quoting S. D. Cohen,
-Proposition 4.3. -/
-public theorem_wanted mem_lineProblem_of_prime_sieve {q n : ℕ} (S : Finset ℕ)
-    (hS : S ⊆ (q ^ n - 1).primeFactors)
-    (hδ : 0 < 1 - ∑ ρ ∈ S, (1 : ℚ) / ρ)
-    (hbound : ((n : ℚ) - 1) ^ 2 * 2 ^ (2 * ((q ^ n - 1).primeFactors.card - S.card)) *
-        (((S.card : ℚ) - 1) / (1 - ∑ ρ ∈ S, (1 : ℚ) / ρ) + 2) ^ 2 < q)
-    (K L : Type) [Field K] [Fintype K] [Field L] [Fintype L] [Algebra K L]
-    (hK : Fintype.card K = q) (hL : Module.finrank K L = n) (γ₁ γ₂ : L) (h₁ : γ₁ ≠ 0)
-    (h₂ : γ₂ ≠ 0) (hgen : IntermediateField.adjoin K {γ₁ / γ₂} = ⊤) :
-    ∃ a : K, IsPrimitiveRoot (algebraMap K L a * γ₂ + γ₁) (Fintype.card L - 1)
-
 /-- **Cohen's modified prime sieve for the line problem.** Let $q$ and $n$ be natural numbers such
 that $q^n - 1$ has $\omega \ge 2$ distinct prime factors. Let $S$ be a set of $s$ prime factors of
 $q^n - 1$, let $l$ be a prime factor of $q^n - 1$ not in $S$, let $k$ be the product of the prime
@@ -235,20 +214,6 @@ public theorem_wanted mem_primitiveSum_of_sixteen_pow_lt {q n : ℕ} (hcop : q.C
     (L : Type) [Field L] [Fintype L] (hL : Fintype.card L = q ^ n) :
     ∃ α : L, IsPrimitiveRoot α (Fintype.card L - 1) ∧
       IsPrimitiveRoot (α + α⁻¹) (Fintype.card L - 1)
-
-/-- **Finite fields with a primitive element sum.** For every natural number $q$, we have
-$q \notin \{2, 3, 4, 5, 7, 9, 13, 25, 121\}$ if and only if every finite field $L$ with $q$
-elements contains an element $\alpha$ such that both $\alpha$ and $\alpha + \alpha^{-1}$ generate
-the multiplicative group $L^\times$.
-
-Source: Gustav Kjærbye Bagger, *Hybrid Bounds for Prime Divisors*, INTEGERS 26 (2026),
-Article A95, Proposition 11 (`integers-2026-A95-prop-11`), quoting Cohen, Oliveira e Silva,
-Sutherland and Trudgian, Corollary 2. -/
-public theorem_wanted mem_primitiveSum_one_iff {q : ℕ} :
-    q ∉ ({2, 3, 4, 5, 7, 9, 13, 25, 121} : Finset ℕ) ↔
-      ∀ (L : Type) [Field L] [Fintype L], Fintype.card L = q →
-        ∃ α : L, IsPrimitiveRoot α (Fintype.card L - 1) ∧
-          IsPrimitiveRoot (α + α⁻¹) (Fintype.card L - 1)
 
 /-- **Primitive element sums away from exceptional pairs.** Let $q$ and $n > 1$ be coprime natural
 numbers, and let $\omega$ be the number of distinct prime factors of $q^n - 1$. Suppose that the

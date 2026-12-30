@@ -15,9 +15,9 @@ import Mathlib.Tactic.Linarith
 /-!
 # Equal diffusion rates exclude diffusion-driven instability
 
-For a reaction term differentiable at a homogeneous equilibrium, with Hurwitz Jacobian and
-constant diffusion rate `δ ≥ 0`, every Fourier mode with squared wavenumber `μ > 0` remains
-Hurwitz. Equal diffusion shifts the spectrum left by `μ * δ`. This excludes zero determinant,
+For any real Hurwitz matrix `J` and constant diffusion rate `δ ≥ 0`, every Fourier mode with
+squared wavenumber `μ > 0` keeps `J - μ D` Hurwitz. Equal diffusion shifts the spectrum left by
+`μ * δ`. This excludes zero determinant,
 nonzero purely imaginary eigenvalues, and real or nonreal eigenvalues with positive real part.
 
 Source: E. Villar-Sepúlveda and A. R. Champneys, *General conditions for Turing and wave
@@ -32,10 +32,8 @@ namespace Domains.Biology.EqualDiffusionStability
 open Matrix
 
 /-- **Equal diffusion rates exclude diffusion-driven instability** (Villar-Sepúlveda–Champneys
-2023, Theorem 3). Let `f : ℝⁿ → ℝⁿ` be the reaction term of `∂ₜ u = D ∇² u + f(u)`,
-differentiable at a homogeneous equilibrium `P` (`f(P) = 0`), and let `J` be the Jacobian matrix
-of `f` at `P`. Suppose `P` is stable without diffusion: every complex eigenvalue of `J` has
-negative real part (`J` is Hurwitz). Let `D = diag(D₁, …, Dₙ)` with `D₁ = ⋯ = Dₙ = δ ≥ 0`. Then
+2023, Theorem 3). Let `J` be a real `n × n` Hurwitz matrix (every complex eigenvalue of `J` has
+negative real part), and let `D = diag(D₁, …, Dₙ)` with `D₁ = ⋯ = Dₙ = δ ≥ 0`. Then
 for every `μ > 0` (the squared wavenumber `|k|²` of a Fourier mode):
 
 * every eigenvalue of `J - μ D` has negative real part (`J - μ D` is Hurwitz);
@@ -46,16 +44,17 @@ for every `μ > 0` (the squared wavenumber `|k|²` of a Fourier mode):
 * there is no growing mode: no real eigenvalue with positive real part (Turing instability) and
   no nonreal eigenvalue with positive real part (wave instability).
 
-Eigenvalues are the complex spectrum of the complexified matrix, as in `Matrix.IsHurwitz`. The
-source assumes smooth kinetics; only differentiability at `P` is assumed here.
+Eigenvalues are the complex spectrum of the complexified matrix, as in `Matrix.IsHurwitz`.
+Villar-Sepúlveda and Champneys (2023, Theorem 3) state this for the Jacobian `J` of smooth
+kinetics `f` at a homogeneous equilibrium `P` (`f(P) = 0`); the matrix-level statement for any
+real Hurwitz matrix `J` (without requiring a reaction map `f` or equilibrium `P`) is derived
+here.
 
 Source: E. Villar-Sepúlveda and A. R. Champneys, *General conditions for Turing and wave
 instabilities in reaction–diffusion systems*, J. Math. Biol. 86 (2023), 39, Section 4,
 Theorem 3, doi:10.1007/s00285-023-01870-3. -/
 public theorem isHurwitz_sub_smul_diagonal_of_forall_eq {n : ℕ}
-    (f : (Fin n → ℝ) → (Fin n → ℝ)) (P : Fin n → ℝ) (hf : DifferentiableAt ℝ f P)
-    (hP : f P = 0) {J : Matrix (Fin n) (Fin n) ℝ}
-    (hJ : MetaMathlibExt.jacobianMatrix f P = J) (hstab : J.IsHurwitz)
+    {J : Matrix (Fin n) (Fin n) ℝ} (hstab : J.IsHurwitz)
     (D : Fin n → ℝ) (δ : ℝ) (hδ : 0 ≤ δ) (hD : ∀ i, D i = δ)
     (μ : ℝ) (hμ : 0 < μ) :
     (J - μ • diagonal D).IsHurwitz ∧
@@ -67,9 +66,6 @@ public theorem isHurwitz_sub_smul_diagonal_of_forall_eq {n : ℕ}
       (∀ z ∈ spectrum ℂ ((J - μ • diagonal D).map (algebraMap ℝ ℂ)),
         z.im ≠ 0 → ¬ 0 < z.re)
     := by
-  have _ := hf
-  have _ := hP
-  have _ := hJ
   have hdiag : diagonal D = δ • (1 : Matrix (Fin n) (Fin n) ℝ) := by
     rw [smul_one_eq_diagonal]
     exact congrArg diagonal (funext hD)

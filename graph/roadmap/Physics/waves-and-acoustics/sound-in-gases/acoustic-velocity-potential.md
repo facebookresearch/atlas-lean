@@ -22,21 +22,6 @@ $$
 
 Here the gradient, divergence and Laplacian act on space alone.
 
-## Depends on
-
-- [Speed of sound in an ideal gas](speed-of-sound-in-an-ideal-gas.md): the adiabatic coefficient at equilibrium.
-- [Linearized acoustic equations](../acoustic-helmholtz-and-radiation/linearized-acoustic-helmholtz-equation.md): set both sources to zero.
-- [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Divergence of a vector field](../../../Probability/stochastic-calculus/fokker-planck-equation/divergence.md): spatial divergence at fixed time.
-- [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
-- [Euclidean Laplacian in an orthonormal basis](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
-
-## Proof depends on
-
-- [Parameter derivative of a fixed-interval integral](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-a-fixed-interval-integral.md): the parameter is $x$.
-- [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrate the velocity derivative componentwise, reversing endpoints for $t<0$.
-- [Derivative with respect to the upper endpoint](../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
-
 ## Sources
 
 - H. Lamb, [*Hydrodynamics*](https://archive.org/details/hydrodynamics00lamb), 6th ed. (1932), Dover printing (1945), Art. 285 (1)–(6), p. 489, and Art. 287 (1)–(4), pp. 492–493. The potential here is the negative of Lamb's; $p_1$ denotes his $\kappa s$. The differentiability assumptions specify a classical reading of his integration and elimination.

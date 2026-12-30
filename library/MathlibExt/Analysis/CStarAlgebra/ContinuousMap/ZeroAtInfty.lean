@@ -233,14 +233,14 @@ theorem starAlgEquivPrecomp_trans
 
 /-! ## The `C₀` exponential law -/
 
-/-- Let `X` be a T₁ topological space, let `Y` be a topological space, and let `A` be a possibly
-nonunital complex C*-algebra. Both function algebras consist of continuous functions vanishing
-at infinity.
+/-- Let `X` and `Y` be topological spaces, and let `A` be a possibly nonunital complex C*-algebra.
+Both function algebras consist of continuous functions vanishing at infinity. No separation axiom
+is needed on `X`; the case of a T₁ space `X` is a special case.
 
 The `C₀` exponential law, with uncurrying as the forward action. -/
 def uncurryStarAlgEquiv
     {X : Type u} {Y : Type v} {A : Type w}
-    [TopologicalSpace X] [T1Space X] [TopologicalSpace Y]
+    [TopologicalSpace X] [TopologicalSpace Y]
     [NonUnitalCStarAlgebra A] :
     C₀(X, C₀(Y, A)) ≃⋆ₐ[ℂ] C₀(X × Y, A) := by
   have compact_uniformly_small
@@ -282,11 +282,12 @@ def uncurryStarAlgEquiv
     { toFun := fun y ↦ (x, y)
       continuous_toFun := continuous_const.prodMk continuous_id
       cocompact_tendsto' := by
-        let h : IsClosedEmbedding (fun y : Y ↦ (x, y)) :=
-          ⟨isEmbedding_prodMkRight x, by
-            rw [← Set.image_univ]
-            exact isClosedMap_prodMk_left x Set.univ isClosed_univ⟩
-        exact h.tendsto_cocompact }
+        intro s hs
+        obtain ⟨K, hK, hKs⟩ := Filter.mem_cocompact.mp hs
+        refine Filter.mem_cocompact.mpr ⟨Prod.snd '' K, hK.image continuous_snd, ?_⟩
+        intro y hy
+        change (x, y) ∈ s
+        exact hKs fun hmem ↦ hy ⟨(x, y), hmem, rfl⟩ }
   let currySectionLocal : C₀(X × Y, A) → X → C₀(Y, A) :=
     fun F x ↦ F.comp (prodMkCocompact x)
   have continuous_section (F : C₀(X × Y, A)) : Continuous (currySectionLocal F) := by
@@ -424,7 +425,7 @@ def uncurryStarAlgEquiv
 @[simp]
 theorem uncurryStarAlgEquiv_apply
     {X : Type u} {Y : Type v} {A : Type w}
-    [TopologicalSpace X] [T1Space X] [TopologicalSpace Y]
+    [TopologicalSpace X] [TopologicalSpace Y]
     [NonUnitalCStarAlgebra A]
     (f : C₀(X, C₀(Y, A))) (x : X) (y : Y) :
     uncurryStarAlgEquiv f (x, y) = f x y :=
@@ -433,7 +434,7 @@ theorem uncurryStarAlgEquiv_apply
 @[simp]
 theorem uncurryStarAlgEquiv_symm_apply
     {X : Type u} {Y : Type v} {A : Type w}
-    [TopologicalSpace X] [T1Space X] [TopologicalSpace Y]
+    [TopologicalSpace X] [TopologicalSpace Y]
     [NonUnitalCStarAlgebra A]
     (F : C₀(X × Y, A)) (x : X) (y : Y) :
     uncurryStarAlgEquiv.symm F x y = F (x, y) :=

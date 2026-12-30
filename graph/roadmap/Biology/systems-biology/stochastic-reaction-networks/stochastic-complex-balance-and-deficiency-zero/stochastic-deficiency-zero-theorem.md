@@ -1,6 +1,6 @@
 # Stochastic deficiency zero theorem
 
-Let $\mathcal G$ be a reaction network with deficiency $\delta = |\mathcal C| - \ell - s$ ($\ell$ linkage classes, $s$ the dimension of the stoichiometric subspace), modelled stochastically on $\mathbb N^n$. A reaction $y \to y'$ is **terminal** if every directed path in the reaction graph starting with it lies in a closed directed path; let $\mathcal S^*$ be the species of the terminal subnetwork. The network is **essential** if its state space is a union of closed irreducible components. Use the notions of [active reactions, $\Gamma$-networks and positive components](stochastic-complex-balance-is-equivalent-to-deterministic-complex-balance.md).
+Let $\mathcal G$ be a reaction network with deficiency $\delta = |\mathcal C| - \ell - s$ ($\ell$ linkage classes, $s$ the dimension of the stoichiometric subspace), modelled stochastically on $\mathbb N^n$. A reaction $y \to y'$ is **terminal** if every directed path in the reaction graph starting with it lies in a closed directed path; let $\mathcal S^*$ be the species of the terminal subnetwork. The network is **essential** if its state space is a union of closed irreducible components. Use the notions of [active reactions, $\Gamma$-networks and positive components](complex-balanced-distribution-on-a-component.md).
 
 **Theorem (boundary behaviour).** Suppose $\delta = 0$. If $x$ lies in an irreducible component $\Gamma$ and the reaction $y \to y'$ is active on $x$ ($y \le x$), then $y \to y'$ is terminal; in particular $\mathcal G_\Gamma$ is a weakly reversible deficiency-zero subnetwork of the terminal network. Under mass action the stationary distribution on $\Gamma$ is
 
@@ -17,7 +17,9 @@ These mirror the deterministic deficiency zero theorem: absence of positive equi
 
 ## Depends on
 
-- [Stochastic complex balance is equivalent to deterministic complex balance](stochastic-complex-balance-is-equivalent-to-deterministic-complex-balance.md)
+- [Complex balanced distribution on a component](complex-balanced-distribution-on-a-component.md)
+- [Stochastic iff deterministic complex balance](stochastic-iff-deterministic-complex-balance.md)
+- [Stochastic complex balance for all rates](stochastic-complex-balance-for-all-rates.md)
 
 ## Expansion
 

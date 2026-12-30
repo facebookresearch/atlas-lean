@@ -57,8 +57,8 @@ series). -/
 theorem ConvergesOnPuncturedUnitDisc.realL (hA : A.ConvergesOnPuncturedUnitDisc) {h : ℝ}
     (hh : 0 < h) :
     ModularCurve.RealL h A fun τ => ∑' n : ℤ, A.coeff n * qParam h (τ : ℂ) ^ n := fun τ => by
-  obtain ⟨h0, h1⟩ := qParam_ne_zero_and_norm_lt_one hh τ
-  exact ((hA.summable_norm h0 h1).of_norm).hasSum
+  obtain ⟨-, h1⟩ := qParam_ne_zero_and_norm_lt_one hh τ
+  exact ((hA.summable_norm h1).of_norm).hasSum
 
 /-- **Product of Laurent series.** For Laurent series `A`, `B` convergent on the punctured unit
 disc and `0 < ‖w‖ < 1`, `∑ₙ (A * B)ₙ wⁿ` has sum `(∑ₙ Aₙ wⁿ)(∑ₙ Bₙ wⁿ)`.

@@ -37,21 +37,15 @@ private theorem separated : (3 : ℝ) - 1 < 4 - Real.sqrt 2 := by
   have hn := Real.sqrt_nonneg 2
   nlinarith
 
-private theorem start_not_nat : 4 - Real.sqrt 2 ∉ Set.range ((↑) : ℕ → ℝ) := by
-  rintro ⟨i, hi⟩
-  apply irrational_sqrt_two.ne_int (4 - (i : ℤ))
-  norm_num
-  linarith only [hi]
-
 private theorem hits_nat (m : ℕ) (hm : 1 ≤ m) :
     ∃ j, 1 ≤ j ∧ j ≤ m ∧ (4 - Real.sqrt 2) + j * Real.sqrt 2 ∈ Set.range ((↑) : ℕ → ℝ) := by
   refine ⟨1, le_rfl, hm, 4, ?_⟩
   norm_num
 
 example : ¬ IsMSTDSet (realIntervalSet 3 ∪ realAPSet (4 - Real.sqrt 2) 1 (Real.sqrt 2)) :=
-  not_isMSTDSet_intervalAP_irrational_of_exists_nat 3 1 _ _ (by decide) start_not_nat
+  not_isMSTDSet_intervalAP_irrational_of_exists_nat 3 1 _ _ (by decide)
     irrational_sqrt_two (Real.sqrt_pos.2 (by norm_num)) separated (hits_nat 1 le_rfl)
 
 example : ¬ IsMSTDSet (realIntervalSet 3 ∪ realAPSet (4 - Real.sqrt 2) 2 (Real.sqrt 2)) :=
-  not_isMSTDSet_intervalAP_irrational_of_exists_nat 3 2 _ _ (by decide) start_not_nat
+  not_isMSTDSet_intervalAP_irrational_of_exists_nat 3 2 _ _ (by decide)
     irrational_sqrt_two (Real.sqrt_pos.2 (by norm_num)) separated (hits_nat 2 (by decide))

@@ -7,12 +7,15 @@ Without a qualification condition the inclusion can be strict. In $\mathbb R^2$,
 ## Depends on
 
 - [Subdifferential of a convex function](convex-subdifferential.md)
+- [Interior relative to the affine span](../../convex-sets-hulls-and-combinations/relative-interior-and-boundary/interior-relative-to-the-affine-span.md)
 
-## Expansion
+## Proof depends on
 
-This page becomes ready once:
-
-- the equality is proved from the [Hahn–Banach separation theorem](../../../banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-separation.md), separating the epigraph of $f - x^*$ from the hypograph of $-g$, with the qualification condition ruling out a vertical separating hyperplane (proof obligation)
+- [Membership in the convex subdifferential](mem-convex-subdifferential-iff.md)
+- [Epigraph reformulation equivalence and convexity characterization](../../optimization-algorithms/performance-estimation-and-verifiable-modeling/verifiable-dcp-and-conic-optimization-modeling/epigraph-reformulation-equivalence.md)
+- [The real line as an open subspace of the extended real line](../../../../Topology/ordered-topological-spaces/the-open-embedding-of-the-real-line-into-the-ext/the-real-line-as-an-open-subspace-of-the-extende.md)
+- [Hahn–Banach separation of an open convex set from a disjoint convex set](../../../banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-separation.md)
+- [Strong duality under Slater's condition with affine equality constraints](../lagrange-duality/strong-duality-under-slater-with-affine-equality-constraints.md)
 
 ## Sources
 

@@ -27,19 +27,12 @@ vertex set": NP-complete.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import WantedExt.Complexity.NPComplete.FeedbackVertexSetWanted
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetPlanarDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetPlanar
-
-open MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSet
-  (FeedbackVertexSetInstance Graph FeedbackVertexSetFeasible)
 
 /-!
 # FEEDBACK VERTEX SET on planar graphs is NP-complete
@@ -64,36 +57,14 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The reduction from SAT is proved in
+`CSLibExt.Complexity.NPComplete.FeedbackVertexSetBipartitePlanarHardness`. The remaining
+request is membership in `Cslib.Complexity.NP`.
 -/
-
-/-- Well-formedness of an instance: a well-formed FEEDBACK VERTEX SET instance (a simple edge
-list on `Fin n`) whose graph is planar, with `0 < K ≤ n`. -/
-def WellFormed (i : FeedbackVertexSetInstance) : Prop :=
-  FeedbackVertexSet.WellFormed i ∧ (Graph i).IsPlanar ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-open Classical in
-/-- FEEDBACK VERTEX SET on planar graphs as a decision problem over bitstrings. -/
-noncomputable def feedbackVertexSetPlanarDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := FeedbackVertexSetInstance) x with
-  | some i => decide (WellFormed i ∧ FeedbackVertexSetFeasible i)
-  | none => false
 
 /-- **FEEDBACK VERTEX SET on planar graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem_wanted feedbackVertexSetPlanar_mem_NP :
     feedbackVertexSetPlanarDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to FEEDBACK VERTEX SET on planar graphs.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Speckenmeyer (1983, 1988), via planar graphs of maximum
-degree 4, as recorded by Munaro (2017); ISGCI, class `gc_43`. -/
-public theorem_wanted satDec_polyManyOneRed_feedbackVertexSetPlanar :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec feedbackVertexSetPlanarDec
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetPlanar

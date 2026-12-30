@@ -75,12 +75,16 @@ reproduction integral `ℛ(A) = (1/ρd) ∫₀¹ α(x, A) exp ((1/ρd) ∫₀ˣ 
 * `lt_integral_const_iff`, `Model.one_lt_reproductionNumber_iff_of_const`: for an
   `x`-independent return rate `a`, `ℛ > 1` iff `a > b*`.
 
+The time-dependent extinction result `zeroGloballyAttractive_of_reproductionNumber_le_one` is
+proved in `Domains.Biology.CancerGenomics.LeukaemicStemCellAttractivity`, and the instability result
+`not_zeroStable_of_one_lt_reproductionNumber` in
+`Domains.Biology.CancerGenomics.LeukaemicStemCellExtinctionNotZeroStableOfOneLtReproductionNumber`.
+
 ## References
 
-* M. Doumic-Jauffret, P. S. Kim and B. Perthame, "Stability Analysis of a Simplified Yet Complete
-  Model for Chronic Myelegenous Leukemia", arXiv:0909.0637 (2009),
-  <https://doi.org/10.48550/arXiv.0909.0637>, Section 3.3 (Approximation 3, equations
-  (3.10)–(3.12)), Section 3.4, and Propositions 5.1, 5.2, 5.3 and 5.5.
+* [M. Doumic-Jauffret, P. S. Kim and B. Perthame, *Stability Analysis of a Simplified Yet Complete
+  Model for Chronic Myelegenous Leukemia* (§§3.3–3.4, (3.10)–(3.12); Props. 5.1, 5.2, 5.3 and
+  5.5)][doumicKimPerthame2009leukemia].
 -/
 
 @[expose] public section
@@ -103,8 +107,10 @@ private theorem continuousOn_primitive {g : ℝ → ℝ} (hg : ContinuousOn g (I
     (f := g) (by rw [uIcc_of_le zero_le_one]; exact hg.integrableOn_Icc)
   rwa [uIcc_of_le zero_le_one] at h
 
-/-- A function on `[0, 1]` solving `Ω' = g Ω / ρ` in the interior is `Ω 0 * exp ((1/ρ) ∫₀ˣ g)`. -/
-private theorem eq_mul_exp_of_hasDerivAt {ρ : ℝ} (hρ : ρ ≠ 0) {g Ω : ℝ → ℝ}
+/-- **Characteristic formula.** For $\rho\ne 0$ and continuous $g$ and $\Omega$ on $[0,1]$,
+if $\rho\Omega'=g\Omega$ on $(0,1)$, then
+$\Omega(x)=\Omega(0)\exp(\rho^{-1}\int_0^x g(s)\,ds)$ throughout $[0,1]$. -/
+theorem eq_mul_exp_of_hasDerivAt {ρ : ℝ} (hρ : ρ ≠ 0) {g Ω : ℝ → ℝ}
     (hg : ContinuousOn g (Icc 0 1)) (hΩc : ContinuousOn Ω (Icc 0 1))
     (hΩ : ∀ x ∈ Ioo (0 : ℝ) 1, HasDerivAt Ω (g x * Ω x / ρ) x) :
     ∀ x ∈ Icc (0 : ℝ) 1, Ω x = Ω 0 * Real.exp ((1 / ρ) * ∫ s in (0 : ℝ)..x, g s) := by
@@ -158,12 +164,14 @@ private theorem clamp01_mem (x : ℝ) : clamp01 x ∈ Icc (0 : ℝ) 1 :=
 private theorem clamp01_of_mem {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) : clamp01 x = x := by
   simp [clamp01, hx.1, hx.2]
 
-/-- `∫₀¹ r x * exp ((1/ρ) ∫₀ˣ (b - r s) ds) dx`. -/
-private noncomputable def kInt (ρ b : ℝ) (r : ℝ → ℝ) : ℝ :=
+/-- **Unnormalized reproduction integral.** For return rate $r$, integrate $r(x)e^{U(x)}$
+over $[0,1]$, where $U(x)=\rho^{-1}\int_0^x(b-r(s))\,ds$. -/
+noncomputable def kInt (ρ b : ℝ) (r : ℝ → ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..1, r x * Real.exp ((1 / ρ) * ∫ s in (0 : ℝ)..x, (b - r s))
 
-/-- `∫₀¹ exp (-(1/ρ) ∫ₓ¹ (b - r s) ds) dx`, written with integrals from `0`. -/
-private noncomputable def hInt (ρ b : ℝ) (r : ℝ → ℝ) : ℝ :=
+/-- **Auxiliary threshold integral.** For $U(x)=\rho^{-1}\int_0^x(b-r(s))\,ds$, integrate
+$e^{U(x)-U(1)}$ over $[0,1]$. -/
+noncomputable def hInt (ρ b : ℝ) (r : ℝ → ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..1,
     Real.exp ((1 / ρ) * ((∫ s in (0 : ℝ)..x, (b - r s)) - ∫ s in (0 : ℝ)..1, (b - r s)))
 
@@ -189,7 +197,10 @@ private theorem integral_sub_mul_expo {ρ b : ℝ} (hρ : ρ ≠ 0) {r : ℝ →
     convert this using 1
     field_simp
 
-private theorem kInt_sub {ρ b : ℝ} (hρ : ρ ≠ 0) {r : ℝ → ℝ} (hr : ContinuousOn r (Icc 0 1)) :
+/-- **Factorization at the threshold.** For $r$ continuous on $[0,1]$ and $\rho\ne0$, the difference
+$K-\rho$ equals $e^{U(1)}(bH-\rho)$, where $K$ is `kInt`, $H$ is `hInt`, and
+$U(1)=\rho^{-1}\int_0^1(b-r(s))\,ds$. -/
+theorem kInt_sub {ρ b : ℝ} (hρ : ρ ≠ 0) {r : ℝ → ℝ} (hr : ContinuousOn r (Icc 0 1)) :
     kInt ρ b r - ρ =
       Real.exp ((1 / ρ) * ∫ s in (0 : ℝ)..1, (b - r s)) * (b * hInt ρ b r - ρ) := by
   have hE := continuousOn_expo (ρ := ρ) (b := b) hr
@@ -214,8 +225,9 @@ private theorem kInt_sub {ρ b : ℝ} (hρ : ρ ≠ 0) {r : ℝ → ℝ} (hr : C
   rw [hsplit, hE1] at h1
   linear_combination -h1
 
-/-- A larger rate gives a larger `hInt`. -/
-private theorem hInt_lt_hInt {ρ b : ℝ} (hρ : 0 < ρ) {r₁ r₂ : ℝ → ℝ}
+/-- **Comparison of auxiliary integrals.** At positive maturation speed, a strictly larger
+return rate at every maturity gives a strictly larger `hInt` for continuous rates on $[0,1]$. -/
+theorem hInt_lt_hInt {ρ b : ℝ} (hρ : 0 < ρ) {r₁ r₂ : ℝ → ℝ}
     (h₁ : ContinuousOn r₁ (Icc 0 1)) (h₂ : ContinuousOn r₂ (Icc 0 1))
     (hlt : ∀ x ∈ Icc (0 : ℝ) 1, r₁ x < r₂ x) : hInt ρ b r₁ < hInt ρ b r₂ := by
   have hg₁ : ContinuousOn (fun s => b - r₁ s) (Icc 0 1) := continuousOn_const.sub h₁
@@ -379,7 +391,10 @@ private theorem strictMono_hInt_const {ρ b : ℝ} (hρ : 0 < ρ) :
     StrictMono fun a : ℝ => hInt ρ b (fun _ => a) :=
   fun _ _ h => hInt_lt_hInt hρ continuousOn_const continuousOn_const fun _ _ => h
 
-private theorem kInt_sub_pos_iff {ρ b : ℝ} (hρ : 0 < ρ) {r : ℝ → ℝ}
+/-- **Supercriticality criterion.** For $\rho>0$ and continuous $r$ on $[0,1]$, the
+unnormalized reproduction integral $K$ exceeds $\rho$ exactly when $bH>\rho$, for $H$ the
+auxiliary threshold integral. -/
+theorem kInt_sub_pos_iff {ρ b : ℝ} (hρ : 0 < ρ) {r : ℝ → ℝ}
     (hr : ContinuousOn r (Icc 0 1)) : ρ < kInt ρ b r ↔ ρ < b * hInt ρ b r := by
   have h := kInt_sub (b := b) hρ.ne' hr
   have hpos := Real.exp_pos ((1 / ρ) * ∫ s in (0 : ℝ)..1, (b - r s))
@@ -858,8 +873,9 @@ theorem isSolution_const_iff (A : ℝ) (Ω : ℝ → ℝ) :
       simp only [mul_zero, add_zero] at this
       exact this.congr_deriv (div_mul_cancel₀ _ M.ρd_pos.ne')
 
-/-- The return rate `α(·, A)` is continuous on `[0, 1]` for `A ≥ 0`. -/
-private theorem continuousOn_rateAt {A : ℝ} (hA : 0 ≤ A) :
+/-- **Continuity in maturity.** At each fixed quiescent population $A\ge0$, the return rate
+$x\mapsto\alpha(x,A)$ is continuous on $[0,1]$. -/
+theorem continuousOn_rateAt {A : ℝ} (hA : 0 ≤ A) :
     ContinuousOn (fun x => M.α x A) (Icc 0 1) :=
   M.α_continuousOn.comp (continuousOn_id.prodMk continuousOn_const) fun _ hx => ⟨hx, hA⟩
 
@@ -867,7 +883,9 @@ private theorem reproductionIntegral_eq (A : ℝ) :
     M.reproductionIntegral A = (1 / M.ρd) * kInt M.ρd M.b (fun x => M.α x A) :=
   rfl
 
-private theorem one_lt_reproductionIntegral_iff (A : ℝ) :
+/-- **Threshold normalization.** The reproduction integral at $A$ exceeds one exactly when
+the unnormalized integral for $x\mapsto\alpha(x,A)$ exceeds the maturation speed. -/
+theorem one_lt_reproductionIntegral_iff (A : ℝ) :
     1 < M.reproductionIntegral A ↔ M.ρd < kInt M.ρd M.b (fun x => M.α x A) := by
   rw [reproductionIntegral_eq, one_div, lt_inv_mul_iff₀ M.ρd_pos, mul_one]
 
@@ -876,8 +894,9 @@ private theorem reproductionIntegral_eq_one_iff (A : ℝ) :
   rw [reproductionIntegral_eq, one_div, inv_mul_eq_one₀ M.ρd_pos.ne']
   exact eq_comm
 
-/-- `hInt` of the rate at `A`, strictly decreasing in `A ≥ 0`. -/
-private theorem strictAntiOn_hInt :
+/-- **Strict decrease with the quiescent population.** The auxiliary integral for the rate
+$x\mapsto\alpha(x,A)$ decreases strictly as $A$ increases on $[0,\infty)$. -/
+theorem strictAntiOn_hInt :
     StrictAntiOn (fun A => hInt M.ρd M.b (fun x => M.α x A)) (Ici 0) := by
   intro A₁ h₁ A₂ h₂ hlt
   exact hInt_lt_hInt M.ρd_pos (M.continuousOn_rateAt h₂) (M.continuousOn_rateAt h₁)

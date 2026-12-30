@@ -10,7 +10,7 @@ $J$ of [Hecke endomorphisms](../../../NumberTheory/modular-forms-q-series/modula
 
 $$\mu \circ [\Gamma \alpha \Gamma]_2 = \delta\{\Gamma \alpha \Gamma\} \circ \mu,$$
 
-with $\delta$ the pullback of [holomorphic $1$-forms](holomorphic-one-forms-and-tangent-space.md). Consequently, for
+with $\delta$ the pullback of [holomorphic $1$-forms](forms-and-differentials-at-the-origin.md). Consequently, for
 every $n \ge 1$, the Hecke operator $T_n$ and the Hecke endomorphism $\xi_n$ satisfy
 
 $$\mu \circ T_n = \delta\xi_n \circ \mu, \qquad \text{that is}, \qquad \mu(g \mid T_n) = \delta\xi_n(\mu(g)) \quad (g \in S_2(\Gamma)).$$
@@ -29,23 +29,31 @@ $\det(\alpha) > 0$, in the form $\mu \circ [\Gamma' \alpha \Gamma]_2 = \delta\{\
 - [The double coset operator $[\Gamma \alpha \Gamma]_2$ on weight-two cusp forms](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/double-coset-operator-on-weight-two-cusp-forms.md), for $[\Gamma \alpha \Gamma]_2$
 - [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md)
 - [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md)
-- [Holomorphic $1$-forms and tangent space of a complex abelian variety](holomorphic-one-forms-and-tangent-space.md), for $\delta$
+- [Holomorphic $1$-forms and tangent space of a complex abelian variety](forms-and-differentials-at-the-origin.md), for $\delta$
 
 ## Proof depends on
 
-- [Holomorphic $1$-forms and tangent space of a complex abelian variety](holomorphic-one-forms-and-tangent-space.md), for the behaviour of $\delta$ under sums and composition
+- [Pullback of holomorphic $1$-forms and the dual of the differential](pullback-and-composition.md), for the behaviour of $\delta$ under sums and composition
 - [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md), for $T_n = T_m T_q$
-- [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for $\xi_n = \xi_m \xi_q$
+- [The $\mathbb{C}$-linearity of $\mu$ and its description by Abel–Jacobi pullback](cusp-forms-as-one-forms-on-the-modular-jacobian.md)
+- [The right action $g \mid T_n = (g \mid T_m) \mid T_q$](../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/hecke-operators/hecke-t.md),
+  with $q$ the largest divisor of $n$ prime to $N$ and $m = n/q$
+- [The single double coset of $\operatorname{diag}(1,m)$ defining $T_m$](../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/hecke-operators/hecke-tm.md)
+- [Finiteness of the set of double cosets indexing $T_q$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/finitely-many-double-cosets-in-the-hecke-operator-tq.md)
+- [The sum $g \mid T_q = \sum_\beta (g \mid [\Gamma \beta \Gamma]_2)$](../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/hecke-operators/hecke-tq-apply-eq-sum.md),
+  with one representative per double coset of integral matrices $\beta$ satisfying
+  $\det \beta = q$ and $\beta \equiv \operatorname{diag}(1,q) \pmod N$
+- [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for $\xi_n = \xi_m \xi_q$,
+  with $\xi_m$ attached to the same diagonal matrix as $T_m$ and $\xi_q = \sum_\beta \{\Gamma \beta \Gamma\}$ over the same double cosets as $T_q$
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
+The commutative diagrams (7.2.2) and (7.2.6) of Shimura's *Introduction*, as cited by Shimura (1973),
+p. 525, remain to be linked. For the correspondence with maps $\pi_1$ and $\pi_2$ induced by
+$z \mapsto z$ and $z \mapsto \alpha z$, respectively, the missing comparisons on holomorphic differentials are:
 
-- the commutative diagrams (7.2.2) and (7.2.6) of Shimura's *Introduction*, from which (1.3) follows, as cited
-  by Shimura (1973), p. 525;
-- the passage from (1.3) to $\mu \circ T_n = \delta\xi_n \circ \mu$ through the definitions $T_n = T_m T_q$,
-  $T_q = \sum_\beta [\Gamma \beta \Gamma]_2$, $\xi_n = \xi_m \xi_q$ and $\xi_q = \sum_\beta \{\Gamma \beta \Gamma\}$, with the order of
-  composition fixed by the right action $g \mapsto g \mid T_n$ and the reversal of products by $\delta$.
+- the identification of $[\Gamma \alpha \Gamma]_2$ under $g \mapsto g(z)\,dz$ with pullback along $\pi_2$ followed by trace along $\pi_1$;
+- the identification of $\delta((\pi_2)_* \circ \pi_1^*)$ under Abel–Jacobi pullback with the same operator on differentials of $X_\Gamma$.
 
 ## Sources
 
@@ -54,3 +62,9 @@ This node is still to be broken down. A good expansion states and links:
   $T_n$ and $\xi_n$, and $\mu \circ T_n = \delta\xi_n \circ \mu$); p. 526 (in the proof of Theorem 1).
 - G. Shimura, *Introduction to the Arithmetic Theory of Automorphic Functions*, Publ. Math. Soc.
   Japan 11, Iwanami Shoten and Princeton University Press, 1971: (7.2.2), (7.2.6) and §3.4, as cited in Shimura (1973) above; not read for this page.
+- E. Kani, *Endomorphisms of Jacobians of modular curves*, Arch. Math. (2008); read in the author's version: §3, p. 5
+  (double cosets acting on cusp forms); §4, p. 8, proof of Proposition 14 (the action of the extended Hecke algebra on
+  $S_2(\Gamma)$ agrees with its double-coset action).
+- F. Brunault, *On the modularity of endomorphism algebras*, Bull. Polish Acad. Sci. Math. 71 (2023), 23–33; read in
+  arXiv:1705.08225, version of 19 January 2020: §2, pp. 2–3 (adelic double-coset actions on curve differentials and on
+  Jacobians of geometrically connected modular curves, compared via the differential at the origin).

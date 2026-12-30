@@ -7,6 +7,9 @@ Status (18 December 2026): the boundary-flux form for a bounded open region with
 - [Euler's identity for the Jacobian of a flow](euler-s-identity-for-the-flow-jacobian.md)
 - [Reynolds transport theorem for a region carried by a flow](reynolds-transport-theorem-volume-form.md)
 - [Reynolds transport theorem in boundary-flux form](reynolds-transport-theorem-flux-form.md)
+- [Conservative momentum balance with variable density and forcing](conservative-momentum-balance-with-variable-density.md)
+- [Kinetic energy flux and body-force work](kinetic-energy-flux-and-body-force-work.md)
+- [Capillary traction at a viscous interface and a free surface](capillary-traction-at-a-viscous-interface.md)
 
 - [Fluid dynamics curriculum](fluid-dynamics-curriculum.md)
 

@@ -10,12 +10,13 @@ module
 public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeMaximumCumulativeCostDefs
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.CookLevin
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
+public import CSLibExt.Complexity.KeyTheorems.PHCollapse
+public import CSLibExt.Computability.Complexity.Karp.Clique
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.CliqueComplete
 import CSLibExt.Computability.Complexity.Karp.CliqueVerify
 import CSLibExt.Computability.Complexity.MapFirst
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
 import CSLibExt.Logics.Propositional.CookReckhowProperties
 import MathlibExt.Computability.TuringMachine.Iteration
@@ -57,7 +58,7 @@ open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
 private def trim (s : Bits) : Bits :=
   if (firstFrame s).isEmpty then s else delimit (firstFrame s).tail ++ (afterFrame s).tail
 
-private theorem polyDrop {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
+public theorem polyDrop {a b : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b) :
     IsPolyTime fun s => (b s).drop (a s).length := by
   have hp : IsPolyTime trim := polyIte (polyFirstFrame.comp polyIsEmpty) isPolyTime_id
     (polyPack (polyFirstFrame.comp polyTail) (polyAfterFrame.comp polyTail))
@@ -85,11 +86,15 @@ private theorem polyDrop {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyT
   convert ((polyPack ha hb).comp (hp.iterate 3 bound)).comp polyAfterFrame using 2 with s
   exact (run _ _ _ (by rw [length_bitEncode_bits, List.length_append, length_delimit]; omega)).symm
 
-private abbrev tally (i : ℕ) := List.replicate i false
+/-- The unary representation of `i` as a string of `i` false bits. -/
+public abbrev tally (i : ℕ) := List.replicate i false
 
-private def Unary (n : Bits → ℕ) : Prop := IsPolyTime fun s => tally (n s)
+/-- A natural-valued function on bit strings is `Unary` if its output as a string of
+false bits is computable in polynomial time. -/
+@[expose] public def Unary (n : Bits → ℕ) : Prop := IsPolyTime fun s => tally (n s)
 
-private theorem unaryLength {f : Bits → Bits} (h : IsPolyTime f) :
+/-- If a bit-string map is polynomial-time, its output length is polynomial-time in unary. -/
+public theorem unaryLength {f : Bits → Bits} (h : IsPolyTime f) :
     Unary (fun s => (f s).length) := by
   simpa [Unary, tally, Function.comp_def] using h.comp (polySize Polynomial.X)
 
@@ -154,7 +159,10 @@ private theorem emitRun (f : Bits → ℕ → Bits) (x : Bits) (n : ℕ) (y pad 
 -- The index is the length of the initial frame, followed by the original input. If the
 -- longest such input has length m and q bounds one output, then m * q(m) bits suffice for
 -- the concatenation. Reserve twice that many for its delimited representation.
-private theorem polyBlocksRange {n : Bits → ℕ} {f : Bits → ℕ → Bits} (hn : Unary n)
+/-- Suppose `n` is polynomial-time in unary and the map sending each bit string `s` to
+`f (afterFrame s) (firstFrame s).length` is polynomial-time. Then concatenating the blocks
+`f s i` for `i` from zero up to but excluding `n s`, in order, is polynomial-time. -/
+public theorem polyBlocksRange {n : Bits → ℕ} {f : Bits → ℕ → Bits} (hn : Unary n)
     (h : IsPolyTime fun s => f (afterFrame s) (firstFrame s).length) :
     IsPolyTime fun s => (List.range (n s)).flatMap (f s) := by
   obtain ⟨q, hq⟩ := h.length_bound
@@ -199,24 +207,33 @@ private theorem polyBlocksRange {n : Bits → ℕ} {f : Bits → ℕ → Bits} (
 
 /-! ### Unary counters and binary output -/
 
-private theorem num (k : ℕ) : Unary fun _ => k := polyConst (tally k)
+/-- The constant function with value `k` is polynomial-time in unary. -/
+public theorem num (k : ℕ) : Unary fun _ => k := polyConst (tally k)
 
-private theorem indexPoly : Unary fun s => (firstFrame s).length := unaryLength polyFirstFrame
+/-- The length of the first frame's payload, as read by `firstFrame`, is polynomial-time
+in unary. -/
+public theorem indexPoly : Unary fun s => (firstFrame s).length := unaryLength polyFirstFrame
 
 namespace Unary
 
 variable {a b : Bits → ℕ}
 
-private theorem shift (ha : Unary a) : Unary fun s => a (afterFrame s) :=
+/-- If `a` is polynomial-time in unary, so is applying `a` to the suffix after the first
+frame of the input. -/
+public theorem shift (ha : Unary a) : Unary fun s => a (afterFrame s) :=
   polyAfterFrame.comp ha
 
-private theorem add (ha : Unary a) (hb : Unary b) : Unary fun s => a s + b s := by
+/-- The pointwise sum of two functions polynomial-time in unary is polynomial-time in unary. -/
+public theorem add (ha : Unary a) (hb : Unary b) : Unary fun s => a s + b s := by
   simpa only [Unary, tally, List.replicate_add] using polyAppend ha hb
 
-private theorem sub (ha : Unary a) (hb : Unary b) : Unary fun s => a s - b s := by
+/-- If `a` and `b` are polynomial-time in unary, so is their pointwise difference truncated
+at zero. -/
+public theorem sub (ha : Unary a) (hb : Unary b) : Unary fun s => a s - b s := by
   simpa only [Unary, tally, List.length_replicate, List.drop_replicate] using polyDrop hb ha
 
-private theorem mul (ha : Unary a) (hb : Unary b) : Unary fun s => a s * b s := by
+/-- The pointwise product of two functions polynomial-time in unary is polynomial-time in unary. -/
+public theorem mul (ha : Unary a) (hb : Unary b) : Unary fun s => a s * b s := by
   have h := polyBlocksRange (f := fun s _ => tally (b s)) ha hb.shift
   simpa [Unary, tally, List.flatMap_def, List.map_const', List.flatten_replicate_replicate] using h
 
@@ -224,10 +241,12 @@ private theorem le (ha : Unary a) (hb : Unary b) : IsPolyTime fun s => decide (a
   simpa only [Function.comp_def, tally, List.length_replicate] using
     (polyPair hb ha).comp polyLengthLe
 
-private theorem lt (ha : Unary a) (hb : Unary b) : IsPolyTime fun s => decide (a s < b s) :=
+/-- If `a` and `b` are polynomial-time in unary, testing `a s < b s` is polynomial-time. -/
+public theorem lt (ha : Unary a) (hb : Unary b) : IsPolyTime fun s => decide (a s < b s) :=
   (ha.add (num 1)).le hb
 
-private theorem eq (ha : Unary a) (hb : Unary b) : IsPolyTime fun s => decide (a s = b s) := by
+/-- If `a` and `b` are polynomial-time in unary, testing `a s = b s` is polynomial-time. -/
+public theorem eq (ha : Unary a) (hb : Unary b) : IsPolyTime fun s => decide (a s = b s) := by
   convert (ha.le hb).combine Bool.and (hb.le ha) using 2 with s
   simp [le_antisymm_iff]
 
@@ -256,16 +275,20 @@ end Unary
 
 /-! ### Reading Karp's pair bits -/
 
--- Mark just the row and column requested, in the same order as the graph encoding. Entries
--- below the diagonal are unchecked: both orientations occur in the refund table.
-private def flags (n i j : ℕ) : Bits :=
+/-- The mask on Karp's ordered list of increasing pairs below `n` that marks exactly `(i,j)`.
+If `i < j < n` fails, every bit is false. -/
+@[expose] public def flags (n i j : ℕ) : Bits :=
   (pairs n).map fun p => decide (i = p.1) && decide (j = p.2)
 
-private def full (n : ℕ) (bits : Bits) (i j : ℕ) : Bool :=
+/-- Test that `i < n`, that `bits` has one bit per increasing pair below `n`, and that
+every position marked by `flags n i j` has a true bit. -/
+@[expose] public def full (n : ℕ) (bits : Bits) (i j : ℕ) : Bool :=
   decide (i < n) && all2 (fun _ u v => !u.headD false || v.headD false) []
     (bitEncode (flags n i j)) (bitEncode bits)
 
-private theorem full_iff {n : ℕ} {bits : Bits} (h : bits.length = (pairs n).length) (i j : ℕ) :
+/-- Given one bit per increasing pair below `n`, `full` holds exactly when `i < n` and,
+if `i < j < n`, the adjacency bit of `(i,j)` is set. -/
+public theorem full_iff {n : ℕ} {bits : Bits} (h : bits.length = (pairs n).length) (i j : ℕ) :
     full n bits i j = true ↔ i < n ∧ (i < j → j < n → adjBits n bits i j = true) := by
   let P (p : ℕ × ℕ) (b : Bool) := !(decide (i = p.1) && decide (j = p.2)) || b
   have e : full n bits i j = (decide (i < n) &&
@@ -300,7 +323,9 @@ private theorem polyFlags {n i j : Bits → ℕ} (hn : Unary n) (hi : Unary i) (
     using 2 with s
   simp only [Function.comp_apply, decide_eq_true_eq]
 
-private theorem polyFull {n i j : Bits → ℕ} {b : Bits → Bits} (hn : Unary n) (hb : IsPolyTime b)
+/-- If `n`, `i` and `j` are polynomial-time in unary and `b` is a polynomial-time bit-string
+map, applying `full` to their outputs is polynomial-time. -/
+public theorem polyFull {n i j : Bits → ℕ} {b : Bits → Bits} (hn : Unary n) (hb : IsPolyTime b)
     (hi : Unary i) (hj : Unary j) : IsPolyTime fun s => full (n s) (b s) (i s) (j s) := by
   refine (hi.lt hn).combine Bool.and (polyAll2 (P := fun _ u v => !u.headD false || v.headD false)
     ?_ (polyConst []) ((polyFlags hn hi hj).comp polyEncode) (hb.comp polyEncode))
@@ -369,11 +394,14 @@ private theorem polyTarget {k n : Bits → ℕ} {b : Bits → Bits} (hk : Unary 
     exact polyPack (indexPoly.shift.pair hrank) (polyPack (indexPoly.pair hrank) (polyConst []))
   exact polyPack costs (polyPack edges ((((hk.add (num 2)).mul hk).mul hr).pair (num 0)))
 
--- Frame the initial run of ones, consuming its zero separator.
-private def splitUnary := scan (fun (q b : Bool) =>
+/-- Double each bit of the initial run of true bits, leaving the first false bit and the
+remaining suffix unchanged. An all-true input has all its bits doubled. -/
+@[expose] public def splitUnary := scan (fun (q b : Bool) =>
   (q && b, if q && b then [true, true] else [b])) (fun _ => []) true
 
-private theorem splitUnary_eq (n : ℕ) (x : Bits) :
+/-- On `n` true bits followed by a false bit and a suffix `x`, `splitUnary` frames the
+`n` true bits with `delimit` and appends `x`. -/
+public theorem splitUnary_eq (n : ℕ) (x : Bits) :
     splitUnary (List.replicate n true ++ false :: x) = delimit (List.replicate n true) ++ x := by
   unfold splitUnary
   induction n with

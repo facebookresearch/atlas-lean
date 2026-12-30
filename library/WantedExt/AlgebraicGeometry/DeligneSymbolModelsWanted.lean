@@ -45,13 +45,4 @@ public def_wanted symbols {X Y : Scheme.{0}} (f : X ⟶ Y) (n : ℕ)
     (D : DeligneLine I f n L P) (s : RegularTuple f n L) :
     SymbolSources I f n L P D s
 
-/-- The source construction is independent of adapted bases, localizations
-and coherent affine cochain presentations on the SAME original Deligne line. -/
-public theorem_wanted symbols_independent {X Y : Scheme.{0}} (f : X ⟶ Y) (n : ℕ)
-    (scope : RelativeScope f n) (L : Fin (n+1) → X.Modules)
-    (I : DeterminantSources)
-    (P : ∀ (R : CommRingCat.{0}) (a : Spec R ⟶ Y), Presentations f L R a)
-    (D : DeligneLine I f n L P) (s : RegularTuple f n L)
-    (S T : SymbolSources I f n L P D s) : S.sectionValue = T.sectionValue
-
 end WantedExt.AlgebraicGeometry.DeligneSymbolModels

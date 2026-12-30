@@ -159,18 +159,12 @@ mutual
 theorem LocalType.braceEq_refl {P S L : Type} [DecidableEq P]
     [DecidableEq S] [DecidableEq L] (t : LocalType P S L) :
     t.braceEq t = true := by
-  cases t with
-  | «end» => rfl
-  | send peer payload next =>
+  cases t
+  case «end» => rfl
+  case send next | recv next =>
     simp only [LocalType.braceEq, beq_self_eq_true, Bool.and_eq_true,
       LocalType.braceEq_refl next, and_self]
-  | recv peer payload next =>
-    simp only [LocalType.braceEq, beq_self_eq_true, Bool.and_eq_true,
-      LocalType.braceEq_refl next, and_self]
-  | select peer branches =>
-    simp only [LocalType.braceEq, beq_self_eq_true, Bool.and_eq_true,
-      LocalType.Branches.braceEq_refl branches, and_self]
-  | branch peer branches =>
+  case select branches | branch branches =>
     simp only [LocalType.braceEq, beq_self_eq_true, Bool.and_eq_true,
       LocalType.Branches.braceEq_refl branches, and_self]
 
@@ -193,50 +187,14 @@ theorem LocalType.braceEq_symm {P S L : Type} [DecidableEq P]
     [DecidableEq S] [DecidableEq L] {t u : LocalType P S L} :
     t.braceEq u = true → u.braceEq t = true := by
   intro hu
-  cases t with
-  | «end» =>
-    cases u
-    · rfl
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at hu
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at hu
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at hu
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at hu
-  | send peer payload next =>
-    cases u
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at hu
-    · simp only [LocalType.braceEq, Bool.and_eq_true, beq_iff_eq] at hu ⊢
-      obtain ⟨⟨rfl, rfl⟩, hcont⟩ := hu
-      exact ⟨⟨rfl, rfl⟩, LocalType.braceEq_symm hcont⟩
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at hu
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at hu
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at hu
-  | recv peer payload next =>
-    cases u
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at hu
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at hu
-    · simp only [LocalType.braceEq, Bool.and_eq_true, beq_iff_eq] at hu ⊢
-      obtain ⟨⟨rfl, rfl⟩, hcont⟩ := hu
-      exact ⟨⟨rfl, rfl⟩, LocalType.braceEq_symm hcont⟩
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at hu
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at hu
-  | select peer branches =>
-    cases u
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at hu
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at hu
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at hu
-    · simp only [LocalType.braceEq, Bool.and_eq_true, beq_iff_eq] at hu ⊢
-      obtain ⟨rfl, hbr⟩ := hu
-      exact ⟨rfl, LocalType.Branches.braceEq_symm hbr⟩
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at hu
-  | branch peer branches =>
-    cases u
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at hu
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at hu
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at hu
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at hu
-    · simp only [LocalType.braceEq, Bool.and_eq_true, beq_iff_eq] at hu ⊢
-      obtain ⟨rfl, hbr⟩ := hu
-      exact ⟨rfl, LocalType.Branches.braceEq_symm hbr⟩
+  cases t <;> cases u <;>
+    simp only [LocalType.braceEq, Bool.false_eq_true, Bool.and_eq_true, beq_iff_eq] at hu ⊢
+  case send.send | recv.recv =>
+    obtain ⟨⟨rfl, rfl⟩, hcont⟩ := hu
+    exact ⟨⟨rfl, rfl⟩, LocalType.braceEq_symm hcont⟩
+  case select.select | branch.branch =>
+    obtain ⟨rfl, hbr⟩ := hu
+    exact ⟨rfl, LocalType.Branches.braceEq_symm hbr⟩
 
 /-- Brace equality is symmetric on local branch lists. -/
 theorem LocalType.Branches.braceEq_symm {P S L : Type} [DecidableEq P]
@@ -392,79 +350,18 @@ theorem LocalType.braceEq_trans {P S L : Type} [DecidableEq P]
     t.braceEq u = true → u.braceEq v = true →
       t.braceEq v = true := by
   intro h1 h2
-  cases t with
-  | «end» =>
-    cases u
-    · cases v
-      · rfl
-      · simp only [LocalType.braceEq, Bool.false_eq_true] at h2
-      · simp only [LocalType.braceEq, Bool.false_eq_true] at h2
-      · simp only [LocalType.braceEq, Bool.false_eq_true] at h2
-      · simp only [LocalType.braceEq, Bool.false_eq_true] at h2
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at h1
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at h1
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at h1
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at h1
-  | send peer payload next =>
-    cases u
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at h1
-    · cases v
-      · simp only [LocalType.braceEq, Bool.false_eq_true] at h2
-      · simp only [LocalType.braceEq, Bool.and_eq_true, beq_iff_eq] at h1 h2 ⊢
-        obtain ⟨⟨rfl, rfl⟩, hn1⟩ := h1
-        obtain ⟨⟨rfl, rfl⟩, hn2⟩ := h2
-        exact ⟨⟨rfl, rfl⟩, LocalType.braceEq_trans hn1 hn2⟩
-      · simp only [LocalType.braceEq, Bool.false_eq_true] at h2
-      · simp only [LocalType.braceEq, Bool.false_eq_true] at h2
-      · simp only [LocalType.braceEq, Bool.false_eq_true] at h2
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at h1
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at h1
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at h1
-  | recv peer payload next =>
-    cases u
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at h1
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at h1
-    · cases v
-      · simp only [LocalType.braceEq, Bool.false_eq_true] at h2
-      · simp only [LocalType.braceEq, Bool.false_eq_true] at h2
-      · simp only [LocalType.braceEq, Bool.and_eq_true, beq_iff_eq] at h1 h2 ⊢
-        obtain ⟨⟨rfl, rfl⟩, hn1⟩ := h1
-        obtain ⟨⟨rfl, rfl⟩, hn2⟩ := h2
-        exact ⟨⟨rfl, rfl⟩, LocalType.braceEq_trans hn1 hn2⟩
-      · simp only [LocalType.braceEq, Bool.false_eq_true] at h2
-      · simp only [LocalType.braceEq, Bool.false_eq_true] at h2
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at h1
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at h1
-  | select peer branches =>
-    cases u
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at h1
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at h1
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at h1
-    · cases v
-      · simp only [LocalType.braceEq, Bool.false_eq_true] at h2
-      · simp only [LocalType.braceEq, Bool.false_eq_true] at h2
-      · simp only [LocalType.braceEq, Bool.false_eq_true] at h2
-      · simp only [LocalType.braceEq, Bool.and_eq_true, beq_iff_eq] at h1 h2 ⊢
-        obtain ⟨rfl, hb1⟩ := h1
-        obtain ⟨rfl, hb2⟩ := h2
-        exact ⟨rfl, LocalType.Branches.braceEq_trans hb1 hb2⟩
-      · simp only [LocalType.braceEq, Bool.false_eq_true] at h2
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at h1
-  | branch peer branches =>
-    cases u
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at h1
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at h1
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at h1
-    · simp only [LocalType.braceEq, Bool.false_eq_true] at h1
-    · cases v
-      · simp only [LocalType.braceEq, Bool.false_eq_true] at h2
-      · simp only [LocalType.braceEq, Bool.false_eq_true] at h2
-      · simp only [LocalType.braceEq, Bool.false_eq_true] at h2
-      · simp only [LocalType.braceEq, Bool.false_eq_true] at h2
-      · simp only [LocalType.braceEq, Bool.and_eq_true, beq_iff_eq] at h1 h2 ⊢
-        obtain ⟨rfl, hb1⟩ := h1
-        obtain ⟨rfl, hb2⟩ := h2
-        exact ⟨rfl, LocalType.Branches.braceEq_trans hb1 hb2⟩
+  cases t <;> cases u <;>
+    simp only [LocalType.braceEq, Bool.false_eq_true, Bool.and_eq_true, beq_iff_eq] at h1
+  all_goals cases v <;>
+    simp only [LocalType.braceEq, Bool.false_eq_true, Bool.and_eq_true, beq_iff_eq] at h2 ⊢
+  case send.send.send | recv.recv.recv =>
+    obtain ⟨⟨rfl, rfl⟩, hn1⟩ := h1
+    obtain ⟨⟨rfl, rfl⟩, hn2⟩ := h2
+    exact ⟨⟨rfl, rfl⟩, LocalType.braceEq_trans hn1 hn2⟩
+  case select.select.select | branch.branch.branch =>
+    obtain ⟨rfl, hb1⟩ := h1
+    obtain ⟨rfl, hb2⟩ := h2
+    exact ⟨rfl, LocalType.Branches.braceEq_trans hb1 hb2⟩
 
 /-- Brace equality is transitive on local branch lists. -/
 theorem LocalType.Branches.braceEq_trans {P S L : Type} [DecidableEq P]

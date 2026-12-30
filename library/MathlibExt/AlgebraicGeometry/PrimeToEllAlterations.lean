@@ -25,6 +25,10 @@ the actual finrank for that scalar action, with finiteness recorded.
 The boundary is the actual reduced scheme pullback and must satisfy the
 completed strict crossings model. No free degree or boundary oracle occurs.
 
+Only the generic points are used, so the schemes are assumed irreducible rather than integral
+and the smooth proper models are taken over a commutative ring. The proper integral pairs over
+a field of the reference below are the special case.
+
 Reference: Gabber, in Illusie--Laszlo--Orgogozo,
 Travaux de Gabber sur l'uniformisation locale et la cohomologie étale des
 schémas quasi-excellents, Exposé X, Theorem 2.1.
@@ -38,38 +42,41 @@ open MathlibExt.AlgebraicGeometry.NormalCrossingsModels
 
 universe u
 
-/-- The actual function-field map, pinned by the generic scheme stalk map. -/
-def genericFieldMap {X Y : Scheme.{u}} [IsIntegral X] [IsIntegral Y]
+/-- The actual function-field map of a morphism of irreducible schemes, pinned by the generic
+scheme stalk map. -/
+def genericFieldMap {X Y : Scheme.{u}} [IrreducibleSpace X] [IrreducibleSpace Y]
     (f : Y ⟶ X) (h : f (genericPoint Y) = genericPoint X) : X.functionField ⟶ Y.functionField :=
   eqToHom (congrArg (fun x : X ↦ X.presheaf.stalk x) h.symm) ≫ f.stalkMap (genericPoint Y)
 
-/-- The degree of the actual generic field extension, with its canonical scalar action, as
-`Module.finrank`: it is `0` when the extension is infinite. `PrimeToEllAlteration.finiteField`
-records finiteness where the degree is used. -/
-def genericDegree {X Y : Scheme.{u}} [IsIntegral X] [IsIntegral Y]
+/-- The degree of the actual generic field extension of a morphism of irreducible schemes, with
+its canonical scalar action, as `Module.finrank`: it is `0` when the extension is infinite.
+`PrimeToEllAlteration.finiteField` records finiteness where the degree is used. -/
+def genericDegree {X Y : Scheme.{u}} [IrreducibleSpace X] [IrreducibleSpace Y]
     (f : Y ⟶ X) (h : f (genericPoint Y) = genericPoint X) : ℕ :=
   letI : Algebra X.functionField Y.functionField := (genericFieldMap f h).hom.toAlgebra
   Module.finrank X.functionField Y.functionField
 
-/-- The generic field map of the identity is the identity. -/
+/-- The generic field map of the identity of an irreducible scheme is the identity. -/
 @[simp]
-theorem genericFieldMap_id (X : Scheme.{u}) [IsIntegral X]
-    (h : (𝟙 X : X ⟶ X) (genericPoint X) = genericPoint X) :
-    genericFieldMap (𝟙 X) h = 𝟙 X.functionField := by
+theorem genericFieldMap_id (X : Scheme.{u}) [IrreducibleSpace X] :
+    genericFieldMap (𝟙 X) (by simp) = 𝟙 X.functionField := by
   simp only [genericFieldMap, Scheme.Hom.stalkMap_id]
   change eqToHom (rfl : X.functionField = X.functionField) ≫ 𝟙 _ = _
   simp
 
-/-- The identity has generic degree one. -/
+/-- The identity of an irreducible scheme has generic degree one. -/
 @[simp]
-theorem genericDegree_id (X : Scheme.{u}) [IsIntegral X]
-    (h : (𝟙 X : X ⟶ X) (genericPoint X) = genericPoint X) : genericDegree (𝟙 X) h = 1 := by
+theorem genericDegree_id (X : Scheme.{u}) [IrreducibleSpace X] :
+    genericDegree (𝟙 X) (by simp) = 1 := by
   unfold genericDegree
   rw [genericFieldMap_id]
+  have : IsLocalRing X.functionField :=
+    inferInstanceAs (IsLocalRing (X.presheaf.stalk (genericPoint X)))
   exact Module.finrank_self _
 
-/-- A genuine smooth proper integral model over the coefficient field. -/
-structure SmoothProperModel (k : Type u) [Field k] where
+/-- A genuine smooth proper integral model over the commutative base ring `k`; the models over
+the coefficient field used below are the special case. -/
+structure SmoothProperModel (k : Type u) [CommRing k] where
   variety : Over (Spec (.of k))
   integral : IsIntegral variety.left
   smooth : Smooth variety.hom
@@ -77,9 +84,10 @@ structure SmoothProperModel (k : Type u) [Field k] where
 
 attribute [instance] SmoothProperModel.integral SmoothProperModel.smooth SmoothProperModel.proper
 
-/-- One actual prime-to-ell alteration of the displayed proper integral pair. -/
+/-- One actual prime-to-ell alteration of the displayed pair `(X, D)` with `X` irreducible. The
+proper integral pairs of Gabber's theorem (ILO Exposé X, Theorem 2.1) are the special case. -/
 structure PrimeToEllAlteration {k : Type u} [Field k]
-    (X : Over (Spec (.of k))) [IsIntegral X.left]
+    (X : Over (Spec (.of k))) [IrreducibleSpace X.left]
     (D : X.left.IdealSheafData) (ell : ℕ) where
   /-- The genuine smooth proper source. -/
   source : SmoothProperModel k
@@ -99,9 +107,10 @@ structure PrimeToEllAlteration {k : Type u} [Field k]
   /-- The actual reduced inverse-image boundary has strict crossings. -/
   crossings : IsStrictNormalCrossings source.variety (reducedPullbackBoundary morphism.left D)
 
-/-- The displayed proper generic-point-dominating morphism is genuinely surjective. -/
+/-- The displayed proper generic-point-dominating morphism onto an irreducible target is genuinely
+surjective. -/
 theorem PrimeToEllAlteration.surjective {k : Type u} [Field k]
-    {X : Over (Spec (.of k))} [IsIntegral X.left] {D : X.left.IdealSheafData} {ell : ℕ}
+    {X : Over (Spec (.of k))} [IrreducibleSpace X.left] {D : X.left.IdealSheafData} {ell : ℕ}
     (a : PrimeToEllAlteration X D ell) : Function.Surjective a.morphism.left := by
   let : IsProper a.morphism.left := a.properMorphism
   apply Set.range_eq_univ.mp

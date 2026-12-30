@@ -38,7 +38,10 @@ public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 import Mathlib.AlgebraicGeometry.GammaSpecAdjunction
 import Mathlib.AlgebraicGeometry.Morphisms.Affine
 import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
+import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
+import Mathlib.AlgebraicGeometry.Morphisms.Flat
 import Mathlib.AlgebraicGeometry.Noetherian
+import Mathlib.AlgebraicGeometry.Sites.Fpqc
 import Mathlib.FieldTheory.IntermediateField.Basic
 
 @[expose] public section
@@ -66,7 +69,7 @@ private noncomputable def sup2 (L L' : FinIF k K) : FinIF k K :=
   ⟨L.1 ⊔ L'.1, IntermediateField.finiteDimensional_sup L.1 L'.1⟩
 
 private theorem existsUnique_ringHom_forall_comp_eq [Algebra.IsAlgebraic k K]
-    (R : Type u) [CommRing R] (φ : ∀ L : FinIF k K, L.1 →+* R)
+    (R : Type u) [NonAssocSemiring R] (φ : ∀ L : FinIF k K, L.1 →+* R)
     (hφ : ∀ (L L' : FinIF k K) (h : L.1 ≤ L'.1) (x : L.1), φ L' ⟨x.1, h x.2⟩ = φ L x) :
     ∃! ψ : K →+* R, ∀ (L : FinIF k K) (x : L.1), ψ x.1 = φ L x := by
   classical
@@ -390,6 +393,101 @@ private scoped instance quasiSeparatedSpace_D_obj [QuasiSeparatedSpace X] (i : (
 
 end Instances
 
+section Descent
+
+/-- Base change along `q` of the projection `X ×_S T ⟶ X`, written as a map of pullbacks. -/
+private theorem pullbackMap_eq_snd {X X' T S : Scheme.{u}} (q : X' ⟶ X) (fX : X ⟶ S) (h : T ⟶ S) :
+    pullback.map (q ≫ fX) h fX h q (𝟙 T) (𝟙 S) (by simp) (by simp) =
+      (pullbackRightPullbackFstIso fX h q).inv ≫ pullback.snd q (pullback.fst fX h) := by
+  rw [Iso.eq_inv_comp]
+  apply pullback.hom_ext
+  · simp [pullback.condition]
+  · simp
+
+private theorem epi_pullbackMap {X X' T S : Scheme.{u}} (q : X' ⟶ X) [Flat q] [Surjective q]
+    [LocallyOfFinitePresentation q] (fX : X ⟶ S) (h : T ⟶ S) :
+    Epi (pullback.map (q ≫ fX) h fX h q (𝟙 T) (𝟙 S) (by simp) (by simp)) := by
+  rw [pullbackMap_eq_snd]
+  infer_instance
+
+/-- The descent condition along the base change of `q`, for base morphisms `gL`, `gK` and
+`ι` with `ι ≫ gL = gK` and every base change of `ι` an epimorphism. -/
+private theorem desc_cond {S SL SK X X' Y : Scheme.{u}} (gL : SL ⟶ S) (gK : SK ⟶ S)
+    (ι : SK ⟶ SL) (hι : ι ≫ gL = gK)
+    (hepi : ∀ {Z : Scheme.{u}} (z : Z ⟶ SL), Epi (pullback.fst z ι))
+    (q : X' ⟶ X) (fX : X ⟶ S) (fY : Y ⟶ S)
+    (f : pullback fX gK ⟶ pullback fY gK)
+    (g' : pullback (q ≫ fX) gL ⟶ pullback fY gL)
+    (hg'snd : g' ≫ pullback.snd fY gL = pullback.snd (q ≫ fX) gL)
+    (hg' : (pullback.map (q ≫ fX) gK fX gK q (𝟙 _) (𝟙 _) (by simp) (by simp) ≫ f) ≫
+        pullback.map fY gK fY gL (𝟙 Y) ι (𝟙 _)
+            (by rw [Category.comp_id, Category.id_comp]) (by rw [Category.comp_id, hι]) =
+        pullback.map (q ≫ fX) gK (q ≫ fX) gL (𝟙 X') ι (𝟙 _)
+            (by rw [Category.comp_id, Category.id_comp]) (by rw [Category.comp_id, hι]) ≫ g')
+    {Z : Scheme.{u}} (g₁ g₂ : Z ⟶ pullback (q ≫ fX) gL)
+    (h12 : g₁ ≫ pullback.map (q ≫ fX) gL fX gL q (𝟙 _) (𝟙 _) (by simp) (by simp) =
+        g₂ ≫ pullback.map (q ≫ fX) gL fX gL q (𝟙 _) (𝟙 _) (by simp) (by simp)) :
+    g₁ ≫ g' = g₂ ≫ g' := by
+  have hsnd : g₁ ≫ pullback.snd (q ≫ fX) gL = g₂ ≫ pullback.snd (q ≫ fX) gL := by
+    have := congrArg (· ≫ pullback.snd fX gL) h12
+    simpa using this
+  have hfst : g₁ ≫ pullback.fst (q ≫ fX) gL ≫ q = g₂ ≫ pullback.fst (q ≫ fX) gL ≫ q := by
+    have := congrArg (· ≫ pullback.fst fX gL) h12
+    simpa using this
+  have hρ : pullback.fst (g₁ ≫ pullback.snd (q ≫ fX) gL) ι ≫ g₁ ≫ pullback.snd (q ≫ fX) gL =
+      pullback.snd (g₁ ≫ pullback.snd (q ≫ fX) gL) ι ≫ ι := pullback.condition
+  have key : ∀ (gi : Z ⟶ pullback (q ≫ fX) gL)
+      (hi : gi ≫ pullback.snd (q ≫ fX) gL = g₁ ≫ pullback.snd (q ≫ fX) gL)
+      (hcond : (pullback.fst (g₁ ≫ pullback.snd (q ≫ fX) gL) ι ≫ gi ≫
+          pullback.fst (q ≫ fX) gL ≫ q) ≫ fX =
+          pullback.snd (g₁ ≫ pullback.snd (q ≫ fX) gL) ι ≫ gK),
+      pullback.fst (g₁ ≫ pullback.snd (q ≫ fX) gL) ι ≫ gi ≫ g' ≫ pullback.fst fY gL =
+        pullback.lift _ _ hcond ≫ f ≫ pullback.fst fY gK := by
+    intro gi hi hcond
+    have hcond' : (pullback.fst (g₁ ≫ pullback.snd (q ≫ fX) gL) ι ≫ gi ≫
+        pullback.fst (q ≫ fX) gL) ≫ (q ≫ fX) =
+        pullback.snd (g₁ ≫ pullback.snd (q ≫ fX) gL) ι ≫ gK := by
+      simpa only [Category.assoc] using hcond
+    let σ := pullback.lift _ _ hcond'
+    have hσ : pullback.fst (g₁ ≫ pullback.snd (q ≫ fX) gL) ι ≫ gi =
+        σ ≫ pullback.map (q ≫ fX) gK (q ≫ fX) gL (𝟙 X') ι (𝟙 _)
+          (by rw [Category.comp_id, Category.id_comp]) (by rw [Category.comp_id, hι]) := by
+      apply pullback.hom_ext
+      · simp [σ]
+      · simp only [Category.assoc, pullback.lift_snd, σ, pullback.lift_snd_assoc, hi]
+        exact hρ
+    have hσq : σ ≫ pullback.map (q ≫ fX) gK fX gK q (𝟙 _) (𝟙 _) (by simp) (by simp) =
+        pullback.lift _ _ hcond := by
+      apply pullback.hom_ext <;> simp [σ]
+    have := congrArg (σ ≫ · ≫ pullback.fst fY gL) hg'
+    simp only [Category.assoc] at this
+    rw [← Category.assoc, hσ, Category.assoc, ← this, ← hσq]
+    simp
+  have hc₁ : (pullback.fst (g₁ ≫ pullback.snd (q ≫ fX) gL) ι ≫ g₁ ≫
+      pullback.fst (q ≫ fX) gL ≫ q) ≫ fX =
+      pullback.snd (g₁ ≫ pullback.snd (q ≫ fX) gL) ι ≫ gK := by
+    simp only [Category.assoc]
+    rw [pullback.condition, ← hι]
+    simpa only [Category.assoc] using congrArg (· ≫ gL) hρ
+  have hc₂ : (pullback.fst (g₁ ≫ pullback.snd (q ≫ fX) gL) ι ≫ g₂ ≫
+      pullback.fst (q ≫ fX) gL ≫ q) ≫ fX =
+      pullback.snd (g₁ ≫ pullback.snd (q ≫ fX) gL) ι ≫ gK := by
+    rw [← hfst]; exact hc₁
+  have := hepi (g₁ ≫ pullback.snd (q ≫ fX) gL)
+  rw [← cancel_epi (pullback.fst (g₁ ≫ pullback.snd (q ≫ fX) gL) ι)]
+  apply pullback.hom_ext
+  · simp only [Category.assoc]
+    rw [key g₁ rfl hc₁, key g₂ hsnd.symm hc₂]
+    congr 1
+    apply pullback.hom_ext
+    · simp only [pullback.lift_fst]
+      rw [hfst]
+    · simp
+  · simp only [Category.assoc, hg'snd]
+    rw [hsnd]
+
+end Descent
+
 end FinSubfieldAux
 
 namespace AlgebraicGeometry
@@ -397,11 +495,15 @@ namespace AlgebraicGeometry
 open FinSubfieldAux in
 set_option backward.isDefEq.respectTransparency false in
 /-- A morphism between schemes pulled back along an algebraic field
-extension descends to a finite intermediate field of definition. -/
+extension descends to a finite intermediate field of definition.
+
+Only quasi-compactness of `X` is assumed. The cited source states the result
+for `X` quasi-compact and quasi-separated; that statement is the special case
+with `[QuasiSeparatedSpace X]`, and is the first step of the proof. -/
 public theorem exists_intermediateField_finiteDimensional_comp_pullback_map_eq_of_isAlgebraic
     (k K : Type u) [Field k] [Field K] [Algebra k K] [Algebra.IsAlgebraic k K]
     (X Y : Scheme.{u}) (fX : X ⟶ Spec (CommRingCat.of k)) (fY : Y ⟶ Spec (CommRingCat.of k))
-    [CompactSpace X] [QuasiSeparatedSpace X] [LocallyOfFiniteType fY]
+    [CompactSpace X] [LocallyOfFiniteType fY]
     (f : pullback fX (Spec.map (CommRingCat.ofHom (algebraMap k K))) ⟶ pullback fY (Spec.map
         (CommRingCat.ofHom (algebraMap k K))))
     (hf : f ≫ pullback.snd fY (Spec.map (CommRingCat.ofHom (algebraMap k K))) =
@@ -426,40 +528,137 @@ public theorem exists_intermediateField_finiteDimensional_comp_pullback_map_eq_o
             (𝟙 X) (Spec.map (CommRingCat.ofHom (algebraMap L K))) (𝟙 _)
             (by rw [Category.comp_id, Category.id_comp]) (by rw [Category.comp_id, hι]) ≫ g := by
   classical
-  let Dg := FinSubfieldAux.D k K X fX
-  let tg := FinSubfieldAux.t k K X fX
-  let cg := FinSubfieldAux.c k K X fX
-  have hc : IsLimit cg := FinSubfieldAux.isLimitCone
-  haveI : LocallyOfFinitePresentation fY :=
-      LocallyOfFinitePresentation.iff_locallyOfFiniteType.mpr inferInstance
-  let a : cg.pt ⟶ Y := f ≫ pullback.fst fY (Spec.map (CommRingCat.ofHom (algebraMap k K)))
-  have ha : cg.π ≫ tg = (Functor.const _).map (a ≫ fY) := by
-    ext i
-    change cg.π.app i ≫ (pullback.fst fX (gF k K i.unop) ≫ fX) = a ≫ fY
-    have e1 := FinSubfieldAux.c_π_fst (k := k) (K := K) (X := X) (fX := fX) i
-    exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ fX) e1).trans (pullback.condition.trans
-      ((congrArg (· ≫ gK k K) hf).symm.trans ((Category.assoc f _ _).trans
-        ((congrArg (f ≫ ·) pullback.condition.symm).trans (Category.assoc _ _ _).symm)))))
-  haveI hC : ∀ i : (FinSubfieldAux.FinIF k K)ᵒᵖ, CompactSpace ↥(Dg.obj i) :=
-    fun i => FinSubfieldAux.compactSpace_pullback_gF k K X fX i.unop
-  haveI hQ : ∀ i : (FinSubfieldAux.FinIF k K)ᵒᵖ, QuasiSeparatedSpace ↥(Dg.obj i) :=
-    fun i => FinSubfieldAux.quasiSeparatedSpace_pullback_gF k K X fX i.unop
-  obtain ⟨i, g₀, hg₀a, hg₀f⟩ :=
-    Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation Dg tg fY cg hc a ha
-  obtain ⟨L⟩ := i
+  -- Quasi-separated case: limit argument over the finite subextensions.
+  have step : ∀ (X : Scheme.{u}) (fX : X ⟶ Spec (CommRingCat.of k)) [CompactSpace X]
+      [QuasiSeparatedSpace X]
+      (f : pullback fX (Spec.map (CommRingCat.ofHom (algebraMap k K))) ⟶ pullback fY (Spec.map
+        (CommRingCat.ofHom (algebraMap k K))))
+      (_ : f ≫ pullback.snd fY (Spec.map (CommRingCat.ofHom (algebraMap k K))) =
+        pullback.snd fX (Spec.map (CommRingCat.ofHom (algebraMap k K)))),
+      ∃ (L : IntermediateField k K) (_ : FiniteDimensional k L)
+        (g : pullback fX (Spec.map (CommRingCat.ofHom (algebraMap k L))) ⟶ pullback fY (Spec.map
+            (CommRingCat.ofHom (algebraMap k L))))
 
-  have hw : g₀ ≫ fY = pullback.snd fX (gF k K L) ≫ gF k K L := by
-    rw [hg₀f]
-    exact pullback.condition
-  let g : pullback fX (gF k K L) ⟶ pullback fY (gF k K L) := pullback.lift g₀ (pullback.snd fX
-      (gF k K L)) hw
-  refine ⟨L.1, L.2, g, toK_comp_gF k K L, pullback.lift_snd _ _ _, ?_⟩
-  have hπ : cg.π.app (op L) ≫ g₀ = a := hg₀a
-  dsimp only [cg, FinSubfieldAux.c] at hπ
-  apply pullback.hom_ext
-  · rw [Category.assoc, pullback.lift_fst, Category.comp_id, Category.assoc, pullback.lift_fst]
-    exact hπ.symm
-  · rw [Category.assoc, pullback.lift_snd, Category.assoc, pullback.lift_snd, ← Category.assoc,
-      hf, pullback.lift_snd]
+        (hι : Spec.map (CommRingCat.ofHom (algebraMap L K)) ≫ Spec.map (CommRingCat.ofHom
+            (algebraMap k L)) =
+          Spec.map (CommRingCat.ofHom (algebraMap k K))),
 
+        g ≫ pullback.snd fY (Spec.map (CommRingCat.ofHom (algebraMap k L))) =
+          pullback.snd fX (Spec.map (CommRingCat.ofHom (algebraMap k L))) ∧
+
+        f ≫ pullback.map fY (Spec.map (CommRingCat.ofHom (algebraMap k K))) fY (Spec.map
+            (CommRingCat.ofHom (algebraMap k L)))
+              (𝟙 Y) (Spec.map (CommRingCat.ofHom (algebraMap L K))) (𝟙 _)
+              (by rw [Category.comp_id, Category.id_comp]) (by rw [Category.comp_id, hι]) =
+          pullback.map fX (Spec.map (CommRingCat.ofHom (algebraMap k K))) fX (Spec.map
+              (CommRingCat.ofHom (algebraMap k L)))
+              (𝟙 X) (Spec.map (CommRingCat.ofHom (algebraMap L K))) (𝟙 _)
+              (by rw [Category.comp_id, Category.id_comp]) (by rw [Category.comp_id, hι]) ≫ g := by
+    intro X fX _ _ f hf
+    let Dg := FinSubfieldAux.D k K X fX
+    let tg := FinSubfieldAux.t k K X fX
+    let cg := FinSubfieldAux.c k K X fX
+    have hc : IsLimit cg := FinSubfieldAux.isLimitCone
+    haveI : LocallyOfFinitePresentation fY :=
+        LocallyOfFinitePresentation.iff_locallyOfFiniteType.mpr inferInstance
+    let a : cg.pt ⟶ Y := f ≫ pullback.fst fY (Spec.map (CommRingCat.ofHom (algebraMap k K)))
+    have ha : cg.π ≫ tg = (Functor.const _).map (a ≫ fY) := by
+      ext i
+      change cg.π.app i ≫ (pullback.fst fX (gF k K i.unop) ≫ fX) = a ≫ fY
+      have e1 := FinSubfieldAux.c_π_fst (k := k) (K := K) (X := X) (fX := fX) i
+      exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ fX) e1).trans
+        (pullback.condition.trans ((congrArg (· ≫ gK k K) hf).symm.trans
+          ((Category.assoc f _ _).trans
+            ((congrArg (f ≫ ·) pullback.condition.symm).trans (Category.assoc _ _ _).symm)))))
+    haveI hC : ∀ i : (FinSubfieldAux.FinIF k K)ᵒᵖ, CompactSpace ↥(Dg.obj i) :=
+      fun i => FinSubfieldAux.compactSpace_pullback_gF k K X fX i.unop
+    haveI hQ : ∀ i : (FinSubfieldAux.FinIF k K)ᵒᵖ, QuasiSeparatedSpace ↥(Dg.obj i) :=
+      fun i => FinSubfieldAux.quasiSeparatedSpace_pullback_gF k K X fX i.unop
+    obtain ⟨i, g₀, hg₀a, hg₀f⟩ :=
+      Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation Dg tg fY cg hc a ha
+    obtain ⟨L⟩ := i
+
+    have hw : g₀ ≫ fY = pullback.snd fX (gF k K L) ≫ gF k K L := by
+      rw [hg₀f]
+      exact pullback.condition
+    let g : pullback fX (gF k K L) ⟶ pullback fY (gF k K L) := pullback.lift g₀ (pullback.snd fX
+        (gF k K L)) hw
+    refine ⟨L.1, L.2, g, toK_comp_gF k K L, pullback.lift_snd _ _ _, ?_⟩
+    have hπ : cg.π.app (op L) ≫ g₀ = a := hg₀a
+    dsimp only [cg, FinSubfieldAux.c] at hπ
+    apply pullback.hom_ext
+    · rw [Category.assoc, pullback.lift_fst, Category.comp_id, Category.assoc, pullback.lift_fst]
+      exact hπ.symm
+    · rw [Category.assoc, pullback.lift_snd, Category.assoc, pullback.lift_snd, ← Category.assoc,
+        hf, pullback.lift_snd]
+  -- General case: a finite affine open cover gives an affine (so quasi-separated) source
+  -- `∐ 𝒰.X` with a flat, surjective, finitely presented map `q`; the descent from `step`
+  -- glues along the base change of `q`, which is an effective epimorphism (fpqc descent).
+  let 𝒰 := X.affineCover.finiteSubcover
+  let q : (∐ 𝒰.X) ⟶ X := Sigma.desc 𝒰.f
+  have : Flat q := inferInstance
+  have : IsZariskiLocalAtSource @LocallyOfFinitePresentation :=
+    HasRingHomProperty.instIsZariskiLocalAtSource (P := @LocallyOfFinitePresentation)
+  have : LocallyOfFinitePresentation q :=
+    IsZariskiLocalAtSource.sigmaDesc (P := @LocallyOfFinitePresentation) fun _ => inferInstance
+  have : Surjective q := inferInstance
+  have hf' : (pullback.map (q ≫ fX) (Spec.map (CommRingCat.ofHom (algebraMap k K))) fX
+      (Spec.map (CommRingCat.ofHom (algebraMap k K))) q (𝟙 _) (𝟙 _) (by simp) (by simp) ≫ f) ≫
+        pullback.snd fY (Spec.map (CommRingCat.ofHom (algebraMap k K))) =
+      pullback.snd (q ≫ fX) (Spec.map (CommRingCat.ofHom (algebraMap k K))) := by
+    simp [hf]
+  obtain ⟨L, hL, g', hι, hg'snd, hg'⟩ := step (∐ 𝒰.X) (q ≫ fX) _ hf'
+  have hepi : ∀ {Z : Scheme.{u}} (z : Z ⟶ Spec (CommRingCat.of L)),
+      Epi (pullback.fst z (Spec.map (CommRingCat.ofHom (algebraMap L K)))) :=
+    fun _ => inferInstance
+  have hφ := FinSubfieldAux.pullbackMap_eq_snd q fX (Spec.map (CommRingCat.ofHom (algebraMap k L)))
+  have hcond : ∀ {Z : Scheme.{u}} (g₁ g₂ : Z ⟶ pullback q
+        (pullback.fst fX (Spec.map (CommRingCat.ofHom (algebraMap k L))))),
+      g₁ ≫ pullback.snd q (pullback.fst fX (Spec.map (CommRingCat.ofHom (algebraMap k L)))) =
+        g₂ ≫ pullback.snd q (pullback.fst fX (Spec.map (CommRingCat.ofHom (algebraMap k L)))) →
+        g₁ ≫ (pullbackRightPullbackFstIso fX
+          (Spec.map (CommRingCat.ofHom (algebraMap k L))) q).hom ≫ g' =
+        g₂ ≫ (pullbackRightPullbackFstIso fX
+          (Spec.map (CommRingCat.ofHom (algebraMap k L))) q).hom ≫ g' := by
+    intro Z g₁ g₂ h
+    rw [← Category.assoc, ← Category.assoc]
+    refine FinSubfieldAux.desc_cond _ _ _ hι hepi q fX fY f g' hg'snd hg' _ _ ?_
+    rw [hφ]
+    simpa using h
+  let g := EffectiveEpi.desc (pullback.snd q
+    (pullback.fst fX (Spec.map (CommRingCat.ofHom (algebraMap k L)))))
+    ((pullbackRightPullbackFstIso fX (Spec.map (CommRingCat.ofHom (algebraMap k L))) q).hom ≫ g')
+    hcond
+  have hg : pullback.map (q ≫ fX) (Spec.map (CommRingCat.ofHom (algebraMap k L))) fX
+      (Spec.map (CommRingCat.ofHom (algebraMap k L))) q (𝟙 _) (𝟙 _) (by simp) (by simp) ≫ g =
+      g' := by
+    rw [hφ, Category.assoc, EffectiveEpi.fac, Iso.inv_hom_id_assoc]
+  let φL := pullback.map (q ≫ fX) (Spec.map (CommRingCat.ofHom (algebraMap k L))) fX
+      (Spec.map (CommRingCat.ofHom (algebraMap k L))) q (𝟙 _) (𝟙 _) (by simp) (by simp)
+  let φK := pullback.map (q ≫ fX) (Spec.map (CommRingCat.ofHom (algebraMap k K))) fX
+      (Spec.map (CommRingCat.ofHom (algebraMap k K))) q (𝟙 _) (𝟙 _) (by simp) (by simp)
+  have : Epi φL :=
+    FinSubfieldAux.epi_pullbackMap q fX (Spec.map (CommRingCat.ofHom (algebraMap k L)))
+  have : Epi φK :=
+    FinSubfieldAux.epi_pullbackMap q fX (Spec.map (CommRingCat.ofHom (algebraMap k K)))
+  refine ⟨L, hL, g, hι, ?_, ?_⟩
+  · rw [← cancel_epi φL, ← Category.assoc]
+    change (pullback.map (q ≫ fX) (Spec.map (CommRingCat.ofHom (algebraMap k L))) fX
+      (Spec.map (CommRingCat.ofHom (algebraMap k L))) q (𝟙 _) (𝟙 _) (by simp) (by simp) ≫ g) ≫ _ = _
+    rw [hg, hg'snd]
+    simp [φL]
+  · rw [← cancel_epi φK]
+    have e1 : φK ≫ f ≫ pullback.map fY (Spec.map (CommRingCat.ofHom (algebraMap k K))) fY
+        (Spec.map (CommRingCat.ofHom (algebraMap k L)))
+          (𝟙 Y) (Spec.map (CommRingCat.ofHom (algebraMap L K))) (𝟙 _)
+          (by rw [Category.comp_id, Category.id_comp]) (by rw [Category.comp_id, hι]) =
+        pullback.map (q ≫ fX) (Spec.map (CommRingCat.ofHom (algebraMap k K))) (q ≫ fX)
+          (Spec.map (CommRingCat.ofHom (algebraMap k L)))
+          (𝟙 _) (Spec.map (CommRingCat.ofHom (algebraMap L K))) (𝟙 _)
+          (by rw [Category.comp_id, Category.id_comp]) (by rw [Category.comp_id, hι]) ≫ g' := by
+      rw [← Category.assoc]; exact hg'
+    rw [e1, ← hg]
+    simp only [← Category.assoc]
+    congr 1
+    apply pullback.hom_ext <;> simp [φK]
 end AlgebraicGeometry

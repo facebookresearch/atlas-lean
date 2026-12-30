@@ -24,6 +24,24 @@ where $\kappa_1 = \kappa_{2|1}$ and $\kappa_2 = \kappa_{1|2}$ are the rates of l
 
 $$\mathrm{var}(\lambda) = \int_{\phi_2^+}^{\phi_1^+} \frac{I(\phi)^2}{q(\phi)}\,d\phi.$$
 
+## Depends on
+
+- [Population paths with blind phenotype switching](../is-population-path.md)
+- [Finite-time growth variance per unit time](../variance-rate.md)
+- The stationary law, generator and adjoint of the joint fraction and environment process.
+- Inverses of the negative generator and its symmetric part on their respective domains.
+
+## Proof depends on
+
+- [Cancellation of switching flows](../sum-switching-eq-zero.md)
+- [Logarithmic growth between jumps](../has-deriv-at-log-total.md)
+- [Two-phenotype fraction dynamics](../has-deriv-at-first-fraction.md)
+- Ergodicity and the additive-functional representation of log growth across jumps.
+- The Green–Kubo identity for the asymptotic variance and its generator-inverse representation.
+- The jump Dirichlet form and the variational principle for the non-reversible generator.
+- The two-state stationary densities, their support and zero-flux identity.
+- The two-state Poisson equation solution and its endpoint conditions.
+
 ## Proof sketch
 
 $\log N(T) = \int_0^T f_{\mathrm{growth}}(\phi(t); s(t))\,dt$ is an additive functional of an ergodic Markov process, so its variance growth rate is given by the Green–Kubo formula $2\int_0^\infty \mathrm{Cov}_{\mathbb{P}}(\delta f(\Phi_0), \delta f(\Phi_t))\,dt = 2((-\mathcal{L})^{-1}\delta f, \delta f)_{\mathbb{P}}$. The variational formula is the standard dual representation for non-reversible generators. In the two-state case the Poisson equation $-\mathcal{L}u = \delta f$ reduces, using $v_1\mathbb{P}_1 = -v_2\mathbb{P}_2$, to a first-order ODE for $u_1 - u_2$ that integrates explicitly, giving the closed form; this quantifies the risk (fluctuation) side of the trade-off between mean fitness $\lambda$ and its variance in bet-hedging strategies.

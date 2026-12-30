@@ -114,9 +114,8 @@ theorem tableau_complete (s : List (M.Γ M.k₀)) {T H : ℕ}
 -- most the alphabet size of their stack.
 theorem code_lt (c : M.Cfg) : E.code c < E.A0 := E.lc_lt _
 
-theorem cell_run_le (s : List (M.Γ M.k₀)) (t k j : ℕ) (hk : k < E.KK) :
+theorem cell_run_le (s : List (M.Γ M.k₀)) (t k j : ℕ) :
     E.cell (runI M (initList M s) t) k j ≤ E.sz (E.kd k) := by
-  have _ := hk
   unfold Enc.cell
   rcases h : ((runI M (initList M s) t).stk (E.kd k))[j]? with _ | x
   · exact Nat.zero_le _

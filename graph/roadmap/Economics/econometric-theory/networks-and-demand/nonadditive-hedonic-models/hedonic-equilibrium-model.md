@@ -6,10 +6,10 @@ The *supply function* $s(x, \varepsilon)$ is the optimal choice on $\tilde X \ti
 
 - the first-order condition $P_z(s(x, \varepsilon)) - U_z(s(x, \varepsilon), x, \varepsilon) = 0$ holds on $\tilde X \times \tilde E$;
 - for each $x \in \tilde X$, $s(x, \cdot)$ is strictly increasing, hence injective, on $\tilde E$;
-- at each $\varepsilon$ interior to $\tilde E$ where $D = P_{zz}(s(x, \varepsilon)) - U_{zz}(s(x, \varepsilon), x, \varepsilon)$ is nonzero, $D < 0$, and $s(x, \cdot)$ is differentiable at $\varepsilon$ with derivative $U_{z\varepsilon}(s(x, \varepsilon), x, \varepsilon)/D$, which is positive.
+- for each $x \in \tilde X$ and each $\varepsilon$ interior to $\tilde E$ where $D = P_{zz}(s(x, \varepsilon)) - U_{zz}(s(x, \varepsilon), x, \varepsilon)$ is nonzero, $D < 0$, and $s(x, \cdot)$ is differentiable at $\varepsilon$ with derivative $U_{z\varepsilon}(s(x, \varepsilon), x, \varepsilon)/D$, which is positive.
 
-The data of a single market are the price function $P$ and the joint distribution of $(z, x) = (s(x, \varepsilon), x)$ among workers, the image of the law of $(x, \varepsilon)$.
+The map $(x, \varepsilon) \mapsto (s(x, \varepsilon), x)$ is almost everywhere measurable for the worker law. Its pushforward of that law is the joint distribution $\mu$ of the chosen attribute and observed characteristics. The worker side of the model consists of the triple $(s, P, \mu)$; the data of a single market are $(P, \mu)$.
 
 ## Sources
 
-- J. J. Heckman, R. L. Matzkin and L. Nesheim, "Nonparametric identification and estimation of nonadditive hedonic models", *Econometrica* 78(5):1569–1591, 2010, <https://doi.org/10.3982/ECTA6388>: Section 2 (the worker's problem, the maintained assumptions, equation (2.1) and the statement that $s$ is strictly monotonic in $\varepsilon$).
+- J. J. Heckman, R. L. Matzkin and L. Nesheim, [*Nonparametric identification and estimation of nonadditive hedonic models*](https://onlinelibrary.wiley.com/doi/10.3982/ECTA6388), *Econometrica* 78(5):1569–1591, 2010, Section 2 (the worker's problem, the maintained assumptions, equation (2.1) and the statement that $s$ is strictly monotonic in $\varepsilon$) (not read; unverified).

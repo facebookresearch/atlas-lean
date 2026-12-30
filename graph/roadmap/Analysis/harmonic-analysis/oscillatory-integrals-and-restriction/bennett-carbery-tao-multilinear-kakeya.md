@@ -22,15 +22,21 @@ Here $B(0,1)$ is the Euclidean unit ball and both norms are [$L^p$ norms](../../
 ## Depends on
 
 - [Multilinear Kakeya estimates with scale loss](multilinear-kakeya-scale-loss.md)
+- [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
+- [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
+- [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
+- [Indicator function of a set](../../../Algebra/algebraic-identities/indicator-one.md)
+- [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
 ## Proof depends on
 
 - [Approximate monotonicity of perturbed Gaussian mixtures](perturbed-gaussian-approximate-monotonicity.md)
 - [Determinant bound for perturbed Gaussian mixtures](perturbed-gaussian-determinant-bound.md)
-
-## Expansion
-
-- Prove that the local endpoint estimate on $B(0,1)$ with loss $\delta^{-\varepsilon}$ for every $\varepsilon>0$ is equivalent to $K^*(1\times\cdots\times1\to\frac{d}{d-1};\varepsilon)$ for every $\varepsilon>0$ (Bennett–Carbery–Tao, Section 2, stated without proof).
+- [Volumetric covering bound for Euclidean balls](../../banach-spaces/geometry-of-banach-spaces/metric-and-nonlinear-geometry/euclidean-ball-net.md)
+- [Lebesgue measure under an invertible affine map](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/gaussian-density/map-affine-equiv-volume.md)
+- [Monotonicity of the integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono.md)
+- [Additivity of the integral when one function is measurable](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/lintegral-add-left.md)
+- [Hölder's inequality, geometric-mean form](../../../InformationTheory/channel-coding/random-coding-bound-and-gallager-s-exponent/sum-rpow-mul-rpow-le.md)
 
 ## Sources
 

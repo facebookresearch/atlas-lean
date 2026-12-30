@@ -170,6 +170,21 @@ private lemma abtp_antitoneOn_of_tendsto_deriv_le
   exact antitoneOn_of_frequently_antitoneOn_of_tendsto
     (Filter.Eventually.of_forall hanti).frequently hconv
 
+private lemma abtp_eventually_upper {X : Type*} [inst : TopologicalSpace X]
+    {M : X → Real} {x : X} {epsilon : Real} (hcont : ContinuousAt M x) (hepsilon : 0 < epsilon)
+    (p : Real → X) (hp : ContinuousAt p 0) (hp0 : p 0 = x) :
+    ∀ᶠ d in 𝓝[>] 0, 0 < d ∧ M (p d) < M x + epsilon := by
+  subst x
+  exact eventually_mem_nhdsWithin.and
+    (((hcont.comp hp).tendsto.mono_left nhdsWithin_le_nhds).eventually_lt_const
+      (lt_add_of_pos_right _ hepsilon))
+
+private lemma abtp_le_of_antitone_characteristic {g : Real → Real} {d db c dh : Real}
+    (hd : 0 < d) (hg : AntitoneOn g (Icc 0 d))
+    (hline : HasDerivAt g (db - c * dh) 0) : db ≤ c * dh := by
+  exact sub_nonpos.mp (hline.hasDerivWithinAt.nonpos_of_antitoneOn
+    (uniqueDiffOn_Icc hd 0 (left_mem_Icc.mpr hd.le)).accPt hg)
+
 lemma abtp_inequality_at_of_characteristics
     (Mn : Nat -> Real -> Real -> Real) (M : Real -> Real -> Real)
     (J beta h : Real)
@@ -200,20 +215,8 @@ lemma abtp_inequality_at_of_characteristics
     intro epsilon hepsilon
     let c : Real := J * (M beta h + epsilon)
     have hc : 0 <= c := mul_nonneg hJ (add_nonneg hM hepsilon.le)
-    have hopen : {b : Real | M b h < M beta h + epsilon} ∈ nhds beta :=
-      hcontBeta (Iio_mem_nhds (lt_add_of_pos_right _ hepsilon))
-    obtain ⟨r, hr, hrsub⟩ := Metric.mem_nhds_iff.mp hopen
-    let d : Real := r / 2
-    have hd : 0 < d := by dsimp [d]; linarith
-    have hMd : M (beta + d) h < M beta h + epsilon := by
-      apply hrsub
-      change dist (beta + d) beta < r
-      rw [Real.dist_eq]
-      have habs : |beta + d - beta| = d := by
-        rw [add_sub_cancel_left, abs_of_pos hd]
-      rw [habs]
-      dsimp [d]
-      linarith
+    obtain ⟨d, hd, hMd⟩ := (abtp_eventually_upper hcontBeta hepsilon
+      (fun d => beta + d) (by fun_prop) (by simp)).exists
     let fn : Nat -> Real -> Real :=
       fun n t => Mn n (beta + t) (h - c * t)
     let g : Real -> Real := fun t => M (beta + t) (h - c * t)
@@ -238,13 +241,7 @@ lemma abtp_inequality_at_of_characteristics
         (fun n t _ => hfield n (beta + t) (h - c * t))
         (fun n t ht => mul_le_mul_of_nonneg_left (hbound n t ht) hJ)
         (fun t _ => hconv (beta + t) (h - c * t))
-    have hchar : deriv (fun b => M b h) beta -
-        c * deriv (fun y => M beta y) h <= 0 := by
-      rw [← (hlineLimit c).hasDerivWithinAt.derivWithin
-        (uniqueDiffOn_Icc hd 0 (left_mem_Icc.mpr hd.le))]
-      exact hganti.derivWithin_nonpos
-    dsimp [c] at hchar
-    nlinarith
+    simpa only [c, mul_assoc] using abtp_le_of_antitone_characteristic hd hganti (hlineLimit c)
   exact abtp_le_of_forall_pos_add _ J (M beta h) (deriv (fun y => M beta y) h) hepsilon
 
 lemma abtp_inequality_at_of_jointDifferentiable
@@ -309,29 +306,11 @@ lemma abtp_inequality_at_of_characteristics_physical
     intro epsilon hepsilon
     let c : Real := J * (M beta h + epsilon)
     have hc : 0 <= c := mul_nonneg hJ (add_nonneg hM hepsilon.le)
-    have hc1 : 0 < c + 1 := by linarith
-    have hopen : {b : Real | M b h < M beta h + epsilon} ∈ nhds beta :=
-      hcontBeta (Iio_mem_nhds (lt_add_of_pos_right _ hepsilon))
-    obtain ⟨r, hr, hrsub⟩ := Metric.mem_nhds_iff.mp hopen
-    let d : Real := min (r / 2) (h / (c + 1))
-    have hd : 0 < d := by
-      dsimp [d]
-      exact lt_min (by linarith) (div_pos hh hc1)
-    have hdr : d <= r / 2 := min_le_left _ _
-    have hdfield : d <= h / (c + 1) := min_le_right _ _
-    have hcd : c * d < h := by
-      calc
-        c * d <= c * (h / (c + 1)) := mul_le_mul_of_nonneg_left hdfield hc
-        _ = (c * h) / (c + 1) := by ring
-        _ < h := (div_lt_iff₀ hc1).2 (by nlinarith)
-    have hMd : M (beta + d) h < M beta h + epsilon := by
-      apply hrsub
-      change dist (beta + d) beta < r
-      rw [Real.dist_eq]
-      have habs : |beta + d - beta| = d := by
-        rw [add_sub_cancel_left, abs_of_pos hd]
-      rw [habs]
-      linarith
+    have hsmall : ∀ᶠ d in 𝓝[>] (0 : Real), c * d < h :=
+      (show ContinuousWithinAt (fun d => c * d) (Ioi 0) 0 by fun_prop).tendsto.eventually_lt_const
+        (by simpa using hh)
+    obtain ⟨d, hcd, hd, hMd⟩ := (hsmall.and (abtp_eventually_upper hcontBeta hepsilon
+      (fun d => beta + d) (by fun_prop) (by simp))).exists
     let fn : Nat -> Real -> Real :=
       fun n t => Mn n (beta + t) (h - c * t)
     let g : Real -> Real := fun t => M (beta + t) (h - c * t)
@@ -366,13 +345,7 @@ lemma abtp_inequality_at_of_characteristics_physical
         (fun n t ht => hfield n (beta + t) (h - c * t) (hphysical t ht).1 (hphysical t ht).2)
         (fun n t ht => mul_le_mul_of_nonneg_left (hbound n t ht) hJ)
         (fun t ht => hconv (beta + t) (h - c * t) (hphysical t ht).1 (hphysical t ht).2)
-    have hchar : deriv (fun b => M b h) beta -
-        c * deriv (fun y => M beta y) h <= 0 := by
-      rw [← (hlineLimit c).hasDerivWithinAt.derivWithin
-        (uniqueDiffOn_Icc hd 0 (left_mem_Icc.mpr hd.le))]
-      exact hganti.derivWithin_nonpos
-    dsimp [c] at hchar
-    nlinarith
+    simpa only [c, mul_assoc] using abtp_le_of_antitone_characteristic hd hganti (hlineLimit c)
   exact abtp_le_of_forall_pos_add _ J (M beta h) (deriv (fun y => M beta y) h) hepsilon
 
 lemma abtp_inequality_at_of_partialDifferentiable_physical_envelope
@@ -404,44 +377,8 @@ lemma abtp_inequality_at_of_partialDifferentiable_physical_envelope
     intro epsilon hepsilon
     let c : Real := J * (M beta h + epsilon)
     have hc : 0 <= c := mul_nonneg hJ (add_nonneg hM hepsilon.le)
-    have hc1 : 0 < c + 1 := by linarith
-    have hopen : {z : Real × Real |
-        Function.uncurry M z < M beta h + epsilon} ∈ nhds (beta, h) :=
-      hcont (Iio_mem_nhds (lt_add_of_pos_right _ hepsilon))
-    obtain ⟨r, hr, hrsub⟩ := Metric.mem_nhds_iff.mp hopen
-    let d : Real := min (r / 2) (r / (2 * (c + 1)))
-    have hd : 0 < d := by
-      dsimp [d]
-      exact lt_min (div_pos hr (by norm_num))
-        (div_pos hr (mul_pos (by norm_num) hc1))
-    have hdr : d <= r / 2 := min_le_left _ _
-    have hdrc : d <= r / (2 * (c + 1)) := min_le_right _ _
-    have hupper : M (beta + d) (h + c * d) < M beta h + epsilon := by
-      change Function.uncurry M (beta + d, h + c * d) < M beta h + epsilon
-      apply hrsub
-      change dist ((beta + d, h + c * d) : Real × Real) (beta, h) < r
-      rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-      have hbabs : |beta + d - beta| = d := by
-        rw [add_sub_cancel_left, abs_of_pos hd]
-      have hhabs : |h + c * d - h| = c * d := by
-        rw [add_sub_cancel_left, abs_of_nonneg (mul_nonneg hc hd.le)]
-      rw [hbabs, hhabs, max_lt_iff]
-      constructor
-      · linarith
-      · have hcd : c * d <= c * (r / (2 * (c + 1))) :=
-          mul_le_mul_of_nonneg_left hdrc hc
-        have hfrac : c * (r / (2 * (c + 1))) < r := by
-          rw [div_eq_mul_inv]
-          have hratio : c / (c + 1) < 1 := by
-            rw [div_lt_one hc1]
-            linarith
-          have hr2 : 0 < r / 2 := div_pos hr (by norm_num)
-          calc
-            c * (r * (2 * (c + 1))⁻¹) = (r / 2) * (c / (c + 1)) := by
-              field_simp
-            _ < (r / 2) * 1 := mul_lt_mul_of_pos_left hratio hr2
-            _ < r := by linarith
-        exact hcd.trans_lt hfrac
+    obtain ⟨d, hd, hupper⟩ := (abtp_eventually_upper hcont hepsilon
+      (fun d => (beta + d, h + c * d)) (by fun_prop) (by simp)).exists
     have hendpoint : forall t, t ∈ Icc (0 : Real) d ->
         M (beta + t) h <= M beta (h + c * t) := by
       intro t ht

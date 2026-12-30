@@ -14,7 +14,7 @@ The filtering and the construction of all $B_i$ take $O(|V|+|E|)$ time.
 
 ## Depends on
 
-- [Max-flow bounds on good flow over all flow decompositions](max-flow-bounds-on-good-flow-over-all-flow-decompositions.md)
+- [Max-flow bounds on good flow over all decompositions (OR-Quant)](or-quant-eq-max-flow-interval.md)
 
 ## Expansion
 

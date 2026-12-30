@@ -23,20 +23,29 @@ initial concentrations are nonnegative, the solution stays nonnegative as long a
 
 ## Expansion
 
-A good expansion proves nonnegativity by a comparison argument applied to a modified system whose nonlinearity is extended to
-negative values by $f_i(u^+)$, where $u^+ = (\max(u_1, 0), \dots, \max(u_m, 0))$, using the scalar parabolic maximum principle for each component (see the
-[weak maximum principle for the heat equation](../../../../Analysis/partial-differential-equations/parabolic-equations/heat-equation/exists-mem-parabolic-boundary-is-max-on.md))
-and uniqueness of strong solutions, so that every strong solution with nonnegative bounded initial data is nonnegative, not only the one constructed, and treats local existence and the continuation criterion as separate steps. Global
-existence for mass-controlled systems, energy coupling and nonisothermal kinetics are separate nodes.
+- Linear diffusion: link generation of a strongly continuous contraction semigroup on $L^2(\Omega)$ by the Neumann Laplacian and preservation of the bounds $0\le h\le 1$ for initial data $h$.
+- Local existence: relate bounded mild and strong Neumann solutions for $L^\infty$ data. Clarify the time regularity required of strong solutions for locally Lipschitz reactions.
+- Nonnegativity: link scalar Neumann comparison for the modified reaction $f_i(u^+)$, where $u^+=(\max(u_1,0),\dots,\max(u_m,0))$, and uniqueness for the original system. The goal is nonnegativity of every strong solution from nonnegative bounded data. The [weak maximum principle for the heat equation](../../../../Analysis/partial-differential-equations/parabolic-equations/heat-equation/exists-mem-parabolic-boundary-is-max-on.md) uses boundary values rather than normal derivatives.
+- Continuation: link the restart of strong solutions with a lifespan uniform on bounded sets of initial data in $L^\infty$.
+
+Global existence for mass-controlled systems, energy coupling and nonisothermal kinetics are separate nodes.
 
 ## Depends on
 
 - [Quasipositive reaction terms](quasipositive-reaction-terms.md)
 - [Strong solutions of a reaction-diffusion system with homogeneous Neumann conditions](strong-solutions-of-neumann-reaction-diffusion-systems.md)
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): bounded data and continuation norm.
+- [Essential supremum](../../../../MeasureTheory/lp-spaces/essential-supremum/ess-sup.md): the $L^\infty$ convention.
 
 ## Proof depends on
 
-- [Weak maximum principle for the heat equation](../../../../Analysis/partial-differential-equations/parabolic-equations/heat-equation/exists-mem-parabolic-boundary-is-max-on.md), for the comparison step listed under Expansion.
+- [A locally Lipschitz map on a compact set is Lipschitz there](lipschitz-on-compact-sets.md): uniform reaction bounds on boxes.
+- [The unit clamp is $1$-Lipschitz](../../../../Probability/markov-chains/dirichlet-forms/lipschitz-with-unit-clamp.md): componentwise cutoff.
+- [Lipschitz superposition on $L^p$](lipschitz-superposition-on-lp.md): centred cutoff reaction on $L^2$.
+- [Continuity of the Duhamel term](../../../../Analysis/partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/strongly-continuous-semigroups-and-mild-solution/continuous-duhamel.md): mild solution space.
+- [Difference estimate for Duhamel terms](../../../../Analysis/partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/strongly-continuous-semigroups-and-mild-solution/norm-duhamel-sub-le.md): short-time contraction.
+- [Fixed points of maps contracting on a complete invariant set](../../../../Analysis/fixed-point-theory/banach-contraction-principle/exists-fixed-point-in-complete-invariant-set.md): uniform local existence.
+- [Gronwall inequality in integral form](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md): uniqueness on common intervals.
 
 ## Related topics
 

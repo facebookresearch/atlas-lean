@@ -177,7 +177,7 @@ private theorem upper_cost_invariant {N : ℕ} {l : List ℕ} (hl : l.Perm (List
   · intro e _
     rfl
 
-private theorem sum_idxOf {N : ℕ} {l : List ℕ} (hl : l.Perm (List.range N)) (f : ℕ → ℕ) :
+theorem sum_idxOf {N : ℕ} {l : List ℕ} (hl : l.Perm (List.range N)) (f : ℕ → ℕ) :
     (∑ v ∈ range N, f (l.idxOf v)) = ∑ t ∈ range N, f t := by
   have hlen : l.length = N := hl.length_eq.trans List.length_range
   have hm (v : ℕ) : v ∈ l ↔ v < N := hl.mem_iff.trans List.mem_range

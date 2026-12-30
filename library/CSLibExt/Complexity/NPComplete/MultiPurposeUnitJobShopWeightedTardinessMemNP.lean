@@ -11,10 +11,9 @@ module
 public import CSLibExt.Complexity.NPComplete.MultiPurposeUnitJobShopWeightedTardinessDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
@@ -49,10 +48,9 @@ of `(machine, start)` across jobs with distinct `idx`, `T = C - d`, `P = w * T` 
 increase of `idx`, and the running sum ending at `S ≤ K` (or vacuously `0 ≤ K` when there are no
 jobs). On raw bit strings, the checks are composed from the frame loops and binary comparisons of
 `Cslib.Complexity.PolynomialEncoding.FrameLoop` and the SUBSET-SUM verifier
-`Cslib.Complexity.Karp.SSVerify.ssCheck` for `a + b = c` (`polyNatAdd`, adapted from
-`CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP`, together with its raw framing
-and list-length bound pattern). A yes-instance `x` has a certificate of at most
-`200 * (|x| + 1) ^ 3` bits (`length_certificate_le`).
+`Cslib.Complexity.Karp.SSVerify.ssCheck` for `a + b = c` (`polyNatAdd` from
+`CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP`). A yes-instance `x` has a
+certificate of at most `200 * (|x| + 1) ^ 3` bits (`length_certificate_le`).
 
 Source:
 NP membership is derived here for the decision problem defined in
@@ -73,7 +71,9 @@ open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open MultiPurposeJobShopThreeJobs (MPMJobShopInstance Operation opLength eligible
   IsMPMJobShopSchedule MPMWellFormed)
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MaximumWeightConnectedSubgraph (frames_of_decode polyNatAdd size_decodeNat_le)
 
 /-! ### Time compression for unit-time MPM job shops -/
 
@@ -859,15 +859,6 @@ private def checkRaw (x w : List Bool) : Bool :=
 
 /-! ### Relating `checkRaw` to `check` on decoded inputs -/
 
-private theorem frames_of_decode {α : Type} [BitstringEncoding α] {x : List Bool} {as : List α}
-    (h : bitDecode (α := List α) x = some as) :
-    ∃ bs, x = (bs.map delimit).flatten ∧
-      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨bs, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb,
-    List.mapM_eq_some_iff_forall₂.mp hm⟩
-
 private theorem isEmpty_of_decode_list {α : Type} [BitstringEncoding α] {r : List Bool}
     {as : List α} (h : bitDecode (α := List α) r = some as) : r.isEmpty = as.isEmpty := by
   obtain ⟨bs, rfl, hf⟩ := frames_of_decode h
@@ -1093,31 +1084,6 @@ private theorem checkRaw_eq {x w : List Bool}
 
 /-! ### Binary addition and the polynomial-time verifier -/
 
--- `a + b = c` on raw payloads, checked by `ssCheck` on `[a, b]` with target `c` and mask `[1, 1]`
--- (adapted from `CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP`).
-private theorem polyNatAdd {a b c : List Bool → List Bool} (ha : IsPolyTime a)
-    (hb : IsPolyTime b) (hc : IsPolyTime c) :
-    IsPolyTime fun s => decide (decodeNat (a s) + decodeNat (b s) = decodeNat (c s)) := by
-  have hn := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
-  have hin : IsPolyTime fun s => delimit (Cslib.Complexity.FramedCNF.normalizeNat (c s)) ++
-      (delimit (Cslib.Complexity.FramedCNF.normalizeNat (a s)) ++
-        delimit (Cslib.Complexity.FramedCNF.normalizeNat (b s))) :=
-    polyPack (hc.comp hn) (polyPack (ha.comp hn)
-      ((hb.comp hn).comp Cslib.Complexity.PolynomialEncoding.StreamScan.polyDelimit))
-  have h := (Cslib.Complexity.PolynomialEncoding.StreamScan.polyPair hin
-    (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true, true])).comp
-      Cslib.Complexity.Karp.isPolyTime_ssCheck
-  convert h using 1
-  funext s
-  have he : delimit (Cslib.Complexity.FramedCNF.normalizeNat (c s)) ++
-      (delimit (Cslib.Complexity.FramedCNF.normalizeNat (a s)) ++
-        delimit (Cslib.Complexity.FramedCNF.normalizeNat (b s))) =
-      Cslib.Complexity.Karp.encodeSS [decodeNat (a s), decodeNat (b s)] (decodeNat (c s)) := by
-    simp [Cslib.Complexity.Karp.encodeSS, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  simp only [Function.comp_apply, he]
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, Cslib.Complexity.Karp.SSVerify.ssCheck_encode]
-  simp [Cslib.Complexity.Karp.SSVerify.pick]
-
 private theorem polyInstM : IsPolyTime instM := polyFirstFrame.comp polyFirstFrame
 
 private theorem polyInstJobs : IsPolyTime instJobs :=
@@ -1278,22 +1244,6 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### The certificate is short -/
 
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-
-private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (m : ℕ) :
-    ∀ l : List α, (∀ e ∈ l, (bitEncode e).length ≤ m) →
-      (bitEncode l).length ≤ l.length * (2 * m + 1)
-  | [], _ => by simp only [List.length_nil, Nat.zero_mul]; rfl
-  | e :: l, h => by
-    have he := h e List.mem_cons_self
-    have hl := length_encode_list_le m l fun f hf => h f (List.mem_cons_of_mem _ hf)
-    change (delimit (bitEncode e) ++ bitEncode l).length ≤ _
-    simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
-    omega
-
 private theorem length_certificate_le {x : List Bool}
     {i : MultiPurposeUnitJobShopWeightedTardinessInstance}
     (hx : bitDecode x = some i) {cert : Certificate}
@@ -1360,7 +1310,7 @@ private theorem length_certificate_le {x : List Bool}
     have hSS : e.2.2.2.2.1.size ≤ 3 * L := Nat.size_le.mpr <|
       (hS.trans (Nat.mul_le_mul hnL (Nat.mul_le_mul hmaxLe hNL))).trans_lt hpow3
     have hopsEnc : (bitEncode e.2.2.2.2.2.1).length ≤ L * (2 * L + 11) := by
-      have h1 := length_encode_list_le (L + 5) e.2.2.2.2.2.1 fun p hp => by
+      have h1 := length_bitEncode_list_le (l := e.2.2.2.2.2.1) (m := L + 5) fun p hp => by
         obtain ⟨ha, hσ⟩ := hopsB p hp
         have haS : p.1.size ≤ 2 := Nat.size_le.mpr (by omega)
         have hσS : p.2.size ≤ L := Nat.size_le.mpr ((hσ.trans_le hNL).trans hLpow)
@@ -1379,7 +1329,7 @@ private theorem length_certificate_le {x : List Bool}
     simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
     dsimp only at hidxS hCS hTS hPS hSS hopsEnc hmsEnc
     nlinarith
-  have hlist := length_encode_list_le (8 * L ^ 2 + 39 * L + 6) cert hentry
+  have hlist := length_bitEncode_list_le hentry
   have hcertLen : cert.length ≤ L := hlen.symm ▸ hnL
   have hbound : (bitEncode cert).length ≤ L * (2 * (8 * L ^ 2 + 39 * L + 6) + 1) :=
     hlist.trans (Nat.mul_le_mul_right _ hcertLen)

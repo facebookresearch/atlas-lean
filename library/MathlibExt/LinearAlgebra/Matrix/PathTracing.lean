@@ -234,11 +234,6 @@ private theorem pathWeight_singleton {n : ℕ} {R : Type*} [CommRing R]
     pathWeight B [x] = 1 := by
   simp [pathWeight]
 
-private theorem pathWeight_pair {n : ℕ} {R : Type*} [CommRing R]
-    {B : Matrix (Fin n) (Fin n) R} (k x : Fin n) :
-    pathWeight B [k, x] = B x k := by
-  simp [pathWeight]
-
 private theorem pathWeight_append_last {n : ℕ} {R : Type*} [CommRing R]
     {B : Matrix (Fin n) (Fin n) R} (L' : List (Fin n)) (k x : Fin n) :
     pathWeight B (L' ++ [k, x]) = pathWeight B (L' ++ [k]) * B x k := by

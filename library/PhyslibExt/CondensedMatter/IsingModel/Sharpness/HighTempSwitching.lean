@@ -85,91 +85,45 @@ lemma mem_symmDiff_singleton_iff {α : Type*} [DecidableEq α]
   simp only [Finset.mem_symmDiff, Finset.mem_singleton]
   tauto
 
+private lemma symmDiff_singleton_eq {α : Type*} [DecidableEq α] (F : Finset α) (e : α) :
+    F ∆ {e} = if e ∈ F then F.erase e else insert e F := by
+  by_cases he : e ∈ F
+  · rw [ite_eq_left he, symmDiff_of_ge (singleton_subset_iff.mpr he), sdiff_singleton_eq_erase]
+  · rw [ite_eq_right he, symmDiff_eq_union (disjoint_singleton_right.mpr he), union_singleton]
+
 lemma card_pair_symmDiff_singleton {α : Type*} [DecidableEq α]
     (F H : Finset α) {e : α} (he : e ∈ F ∆ H) :
     (F ∆ {e}).card + (H ∆ {e}).card = F.card + H.card := by
-  simp only [Finset.mem_symmDiff] at he
-  by_cases heF : e ∈ F
-  · have heH : e ∉ H := by tauto
-    rw [show F ∆ {e} = F.erase e by
-        ext x
-        rw [mem_symmDiff_singleton_iff]
-        by_cases hxe : x = e
-        · subst x; simp [heF]
-        · simp [hxe],
-      show H ∆ {e} = insert e H by
-        ext x
-        rw [mem_symmDiff_singleton_iff]
-        by_cases hxe : x = e
-        · subst x; simp [heH]
-        · simp [hxe],
+  rcases Finset.mem_symmDiff.mp he with ⟨heF, heH⟩ | ⟨heH, heF⟩
+  · rw [symmDiff_singleton_eq, ite_eq_left heF, symmDiff_singleton_eq, ite_eq_right heH,
       card_erase_of_mem heF, card_insert_of_notMem heH]
     have hFpos : 0 < F.card := card_pos.mpr ⟨e, heF⟩
     omega
-  · have heH : e ∈ H := by tauto
-    rw [show F ∆ {e} = insert e F by
-        ext x
-        rw [mem_symmDiff_singleton_iff]
-        by_cases hxe : x = e
-        · subst x; simp [heF]
-        · simp [hxe],
-      show H ∆ {e} = H.erase e by
-        ext x
-        rw [mem_symmDiff_singleton_iff]
-        by_cases hxe : x = e
-        · subst x; simp [heH]
-        · simp [hxe],
+  · rw [symmDiff_singleton_eq, ite_eq_right heF, symmDiff_singleton_eq, ite_eq_left heH,
       card_insert_of_notMem heF, card_erase_of_mem heH]
     have hHpos : 0 < H.card := card_pos.mpr ⟨e, heH⟩
     omega
 
+-- Invariance under transferring one edge extends to any subset of the symmetric difference.
+private lemma pair_symmDiff_eq_of_singleton {α β : Type*} [DecidableEq α]
+    (f : Finset α → Finset α → β)
+    (hstep : ∀ (F H : Finset α) {e : α}, e ∈ F ∆ H → f (F ∆ {e}) (H ∆ {e}) = f F H)
+    (F H Q : Finset α) (hQ : Q ⊆ F ∆ H) : f (F ∆ Q) (H ∆ Q) = f F H := by
+  induction Q using Finset.induction_on generalizing F H with
+  | empty => exact congrArg₂ f (symmDiff_bot F) (symmDiff_bot H)
+  | @insert e Q heQ ih =>
+      have hQsub : Q ⊆ (F ∆ {e}) ∆ (H ∆ {e}) := by
+        rw [symmDiff_symmDiff_symmDiff_comm, symmDiff_self, symmDiff_bot]
+        exact (subset_insert e Q).trans hQ
+      rw [← singleton_union, ← symmDiff_eq_union (disjoint_singleton_left.mpr heQ),
+        ← symmDiff_assoc, ← symmDiff_assoc]
+      exact (ih _ _ hQsub).trans (hstep F H (hQ (mem_insert_self e Q)))
+
 lemma card_pair_symmDiff_eq {α : Type*} [DecidableEq α]
     (F H Q : Finset α) (hQ : Q ⊆ F ∆ H) :
     (F ∆ Q).card + (H ∆ Q).card = F.card + H.card := by
-  induction Q using Finset.induction_on generalizing F H with
-  | empty =>
-      have hF : F ∆ (∅ : Finset α) = F := by
-        ext x
-        simp [Finset.mem_symmDiff]
-      have hH : H ∆ (∅ : Finset α) = H := by
-        ext x
-        simp [Finset.mem_symmDiff]
-      rw [hF, hH]
-  | @insert e Q heQ ih =>
-      have heFH : e ∈ F ∆ H := hQ (by simp)
-      have hpair : (F ∆ {e}) ∆ (H ∆ {e}) = F ∆ H := by
-        ext x
-        by_cases hxe : x = e
-        · subst x
-          simp only [Finset.mem_symmDiff, Finset.mem_singleton]
-          tauto
-        · simp only [Finset.mem_symmDiff, Finset.mem_singleton]
-          simp only [hxe]
-          tauto
-      have hQsub : Q ⊆ (F ∆ {e}) ∆ (H ∆ {e}) := by
-        intro x hx
-        rw [hpair]
-        exact hQ (Finset.mem_insert_of_mem hx)
-      have hstep := card_pair_symmDiff_singleton F H heFH
-      have hrest := ih (F := F ∆ {e}) (H := H ∆ {e}) hQsub
-      have hFin : F ∆ insert e Q = (F ∆ {e}) ∆ Q := by
-        ext x
-        simp only [Finset.mem_symmDiff, Finset.mem_insert,
-          Finset.mem_singleton]
-        by_cases hxe : x = e
-        · subst x
-          simp [heQ]
-        · by_cases hxQ : x ∈ Q <;> simp [hxe, hxQ]
-      have hHin : H ∆ insert e Q = (H ∆ {e}) ∆ Q := by
-        ext x
-        simp only [Finset.mem_symmDiff, Finset.mem_insert,
-          Finset.mem_singleton]
-        by_cases hxe : x = e
-        · subst x
-          simp [heQ]
-        · by_cases hxQ : x ∈ Q <;> simp [hxe, hxQ]
-      rw [hFin, hHin]
-      exact hrest.trans hstep
+  exact pair_symmDiff_eq_of_singleton (fun A B => A.card + B.card)
+    card_pair_symmDiff_singleton F H Q hQ
 
 /-! ## B. Source pairs and paths -/
 
@@ -246,6 +200,34 @@ private lemma walk_edge_getElem {K : SimpleGraph V} {a b : V}
           rw [ih n (by omega), SimpleGraph.Walk.getVert_cons_succ,
             SimpleGraph.Walk.getVert_cons_succ]
 
+omit [Fintype V] in
+private lemma edge_notMem_take {K : SimpleGraph V} {a b : V}
+    (p : K.Walk a b) (hp : p.IsTrail) {k : ℕ} (hk : 1 ≤ k) (hle : k ≤ p.length) :
+    s(p.getVert (k - 1), p.getVert k) ∉ (p.take (k - 1)).edges.toFinset := by
+  have hi : k - 1 < p.length := by omega
+  have hlen : k - 1 < p.edges.length := by simpa using hi
+  have hedge := walk_edge_getElem p (k - 1) hi
+  rw [show k - 1 + 1 = k by omega] at hedge
+  intro he
+  rw [List.mem_toFinset, SimpleGraph.Walk.edges_take] at he
+  apply List.disjoint_take_drop hp.edges_nodup (le_refl (k - 1)) he
+  rw [List.drop_eq_getElem_cons hlen, hedge]
+  exact List.mem_cons_self
+
+omit [Fintype V] in
+private lemma mem_of_odd_edgeIndicatorCurrent {K : Finset (Sym2 V)} {e : Sym2 V}
+    (h : Odd (edgeIndicatorCurrent K e)) : e ∈ K := by
+  by_contra he
+  simp [edgeIndicatorCurrent, he] at h
+
+omit [Fintype V] in
+private lemma backbone_take_edges_subset {G : SimpleGraph V} {K : Finset (Sym2 V)} {o z : V}
+    (p : IsBackbonePath G (edgeIndicatorCurrent K) o z) (i : ℕ) :
+    (p.1.take i).edges.toFinset ⊆ K := by
+  intro e he
+  rw [List.mem_toFinset, SimpleGraph.Walk.edges_take] at he
+  exact mem_of_odd_edgeIndicatorCurrent (isBackbonePath_edge_odd G p (List.mem_of_mem_take he))
+
 lemma sourcePair_symmDiff_firstExit
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (F H : Finset (Sym2 V)) {o z : V}
@@ -278,47 +260,15 @@ lemma sourcePair_symmDiff_firstExit
   let Q := (p.1.take (k - 1)).edges.toFinset
   have hQbd : HasOddBoundary Q (sourcePair o x) := by
     exact hasOddBoundary_path_edges (p.1.take (k - 1)) (p.2.take (k - 1))
-  have hQsub : Q ⊆ F ∆ H := by
-    intro e he
-    have heTake : e ∈ (p.1.take (k - 1)).edges := by
-      exact List.mem_toFinset.mp he
-    have hePath : e ∈ p.1.edges := by
-      rw [SimpleGraph.Walk.edges_take] at heTake
-      exact List.mem_of_mem_take heTake
-    have heOdd := isBackbonePath_edge_odd G p hePath
-    by_contra heU
-    simp [edgeIndicatorCurrent, heU] at heOdd
-  have heQ : s(x, y) ∉ Q := by
-    intro he
-    have heTake : s(x, y) ∈ List.take (k - 1) p.1.edges := by
-      rw [← SimpleGraph.Walk.edges_take]
-      exact List.mem_toFinset.mp he
-    have hlenE : k - 1 < p.1.edges.length := by
-      rw [SimpleGraph.Walk.length_edges]
-      omega
-    have hedge :
-        s(x, y) = p.1.edges[k - 1]'hlenE := by
-      have h := walk_edge_getElem p.1 (k - 1) (by omega)
-      rw [show k - 1 + 1 = k by omega] at h
-      exact h.symm
-    have heDrop : s(x, y) ∈ List.drop (k - 1) p.1.edges := by
-      rw [List.drop_eq_getElem_cons hlenE, ← hedge]
-      exact List.mem_cons_self
-    exact List.disjoint_take_drop p.2.edges_nodup (le_refl (k - 1)) heTake heDrop
-  have heU : s(x, y) ∈ F ∆ H := by
-    by_contra he
-    simp [x, y, edgeIndicatorCurrent, he] at hodd
+  have hQsub : Q ⊆ F ∆ H := backbone_take_edges_subset p (k - 1)
+  have heQ : s(x, y) ∉ Q := edge_notMem_take p.1 p.2.isTrail hk1 hkle
+  have heU : s(x, y) ∈ F ∆ H := mem_of_odd_edgeIndicatorCurrent hodd
   exact ⟨x, hx, y, hy, Q, hQsub, hQbd, heQ, heU⟩
 
 lemma erase_eq_symmDiff_singleton {α : Type*} [DecidableEq α]
     (F : Finset α) {e : α} (he : e ∈ F) :
     F.erase e = F ∆ {e} := by
-  ext x
-  rw [mem_symmDiff_singleton_iff]
-  by_cases hxe : x = e
-  · subst x
-    simp [he]
-  · simp [hxe]
+  rw [symmDiff_singleton_eq, ite_eq_left he]
 
 lemma card_switch_erase_exit {α : Type*} [DecidableEq α]
     (F H Q : Finset α) {e : α} (hQ : Q ⊆ F ∆ H)
@@ -409,16 +359,7 @@ lemma exists_highTempFirstExit (G : SimpleGraph V) [DecidableRel G.Adj]
   let y := p.1.getVert k
   let qwalk := p.1.take (k - 1)
   let Q := qwalk.edges.toFinset
-  have hQsub : Q ⊆ K := by
-    intro e he
-    have heList : e ∈ qwalk.edges := by simpa [Q] using he
-    have hePath : e ∈ p.1.edges := by
-      change e ∈ (p.1.take (k - 1)).edges at heList
-      rw [SimpleGraph.Walk.edges_take] at heList
-      exact List.take_subset _ _ heList
-    have heOdd := isBackbonePath_edge_odd G p hePath
-    by_contra heK
-    simp [edgeIndicatorCurrent, heK] at heOdd
+  have hQsub : Q ⊆ K := backbone_take_edges_subset p (k - 1)
   have hQinside : ∀ e ∈ Q, edgeInside S e := by
     intro e he v hv
     have heList : e ∈ qwalk.edges := by simpa [Q] using he
@@ -438,24 +379,8 @@ lemma exists_highTempFirstExit (G : SimpleGraph V) [DecidableRel G.Adj]
   have hQsrc : HasOddBoundary Q (sourcePair o x) := by
     have hpath : qwalk.IsPath := p.2.take (k - 1)
     simpa only [Q, qwalk, x] using hasOddBoundary_path_edges qwalk hpath
-  have hexitK : s(x, y) ∈ K := by
-    by_contra heK
-    simp [x, y, edgeIndicatorCurrent, heK] at hodd
-  have hexitQ : s(x, y) ∉ Q := by
-    intro heQ
-    have heTake : s(x, y) ∈ List.take (k - 1) p.1.edges := by
-      have : s(x, y) ∈ (p.1.take (k - 1)).edges := by
-        simpa [Q, qwalk] using heQ
-      rwa [SimpleGraph.Walk.edges_take] at this
-    have hi : k - 1 < p.1.length := by omega
-    have hedgeEq : p.1.edges[k - 1]'(by simpa using hi) = s(x, y) := by
-      simpa only [x, y, show k - 1 + 1 = k by omega] using
-        walk_edge_getElem p.1 (k - 1) hi
-    have heDrop : s(x, y) ∈ List.drop (k - 1) p.1.edges := by
-      rw [List.drop_eq_getElem_cons (by simpa using hi), hedgeEq]
-      simp
-    exact (List.disjoint_take_drop p.2.isTrail.edges_nodup (le_refl (k - 1)))
-      heTake heDrop
+  have hexitK : s(x, y) ∈ K := mem_of_odd_edgeIndicatorCurrent hodd
+  have hexitQ : s(x, y) ∉ Q := edge_notMem_take p.1 p.2.isTrail hk1 hkle
   refine ⟨⟨x, y, Q, hx, hy, hQsub, hQinside, hQsrc,
     hexitK, hexitQ, ?_⟩⟩
   exact (SimpleGraph.mem_edgeFinset.mp (hK hexitK)).ne
@@ -484,68 +409,16 @@ lemma prod_pair_symmDiff_eq {α : Type*} [DecidableEq α]
     (t : α → ℝ) (F H Q : Finset α) (hQ : Q ⊆ F ∆ H) :
     (∏ e ∈ F ∆ Q, t e) * (∏ e ∈ H ∆ Q, t e) =
       (∏ e ∈ F, t e) * (∏ e ∈ H, t e) := by
-  induction Q using Finset.induction_on generalizing F H with
-  | empty =>
-      have hF : F ∆ (∅ : Finset α) = F := by
-        ext x
-        simp only [Finset.mem_symmDiff, Finset.notMem_empty, not_false_eq_true,
-          and_true, false_and, or_false]
-      have hH : H ∆ (∅ : Finset α) = H := by
-        ext x
-        simp only [Finset.mem_symmDiff, Finset.notMem_empty, not_false_eq_true,
-          and_true, false_and, or_false]
-      rw [hF, hH]
-  | @insert e Q heQ ih =>
-      have heFH : e ∈ F ∆ H := hQ (by simp)
-      have hpair : (F ∆ {e}) ∆ (H ∆ {e}) = F ∆ H := by
-        ext x
-        simp only [Finset.mem_symmDiff, Finset.mem_singleton]
-        tauto
-      have hQsub : Q ⊆ (F ∆ {e}) ∆ (H ∆ {e}) := by
-        intro x hx
-        rw [hpair]
-        exact hQ (Finset.mem_insert_of_mem hx)
-      have hrest := ih (F := F ∆ {e}) (H := H ∆ {e}) hQsub
-      have hFin : F ∆ insert e Q = (F ∆ {e}) ∆ Q := by
-        ext x
-        simp only [Finset.mem_symmDiff, Finset.mem_insert,
-          Finset.mem_singleton]
-        by_cases hxe : x = e
-        · subst x
-          simp [heQ]
-        · by_cases hxQ : x ∈ Q <;> simp [hxe, hxQ]
-      have hHin : H ∆ insert e Q = (H ∆ {e}) ∆ Q := by
-        ext x
-        simp only [Finset.mem_symmDiff, Finset.mem_insert,
-          Finset.mem_singleton]
-        by_cases hxe : x = e
-        · subst x
-          simp [heQ]
-        · by_cases hxQ : x ∈ Q <;> simp [hxe, hxQ]
-      rw [hFin, hHin, hrest]
-      rcases (Finset.mem_symmDiff.mp heFH) with ⟨heF, heH⟩ | ⟨heH, heF⟩
-      · have hFs : F ∆ {e} = F.erase e := by
-          ext x
-          rw [mem_symmDiff_singleton_iff]
-          by_cases hxe : x = e <;> simp [hxe, heF]
-        have hHs : H ∆ {e} = insert e H := by
-          ext x
-          rw [mem_symmDiff_singleton_iff]
-          by_cases hxe : x = e <;> simp [hxe, heH]
-        rw [hFs, hHs, Finset.prod_insert heH,
-          ← Finset.prod_erase_mul F t heF]
-        ring
-      · have hFs : F ∆ {e} = insert e F := by
-          ext x
-          rw [mem_symmDiff_singleton_iff]
-          by_cases hxe : x = e <;> simp [hxe, heF]
-        have hHs : H ∆ {e} = H.erase e := by
-          ext x
-          rw [mem_symmDiff_singleton_iff]
-          by_cases hxe : x = e <;> simp [hxe, heH]
-        rw [hFs, hHs, Finset.prod_insert heF,
-          ← Finset.prod_erase_mul H t heH]
-        ring
+  refine pair_symmDiff_eq_of_singleton (fun A B => (∏ e ∈ A, t e) * (∏ e ∈ B, t e))
+    ?_ F H Q hQ
+  intro A B e he
+  rcases Finset.mem_symmDiff.mp he with ⟨heA, heB⟩ | ⟨heB, heA⟩
+  · rw [symmDiff_singleton_eq, ite_eq_left heA, symmDiff_singleton_eq, ite_eq_right heB,
+      Finset.prod_insert heB, ← Finset.prod_erase_mul A t heA]
+    ring
+  · rw [symmDiff_singleton_eq, ite_eq_right heA, symmDiff_singleton_eq, ite_eq_left heB,
+      Finset.prod_insert heA, ← Finset.prod_erase_mul B t heB]
+    ring
 
 omit [Fintype V] in
 lemma prod_switch_erase_exit (t : Sym2 V → ℝ)

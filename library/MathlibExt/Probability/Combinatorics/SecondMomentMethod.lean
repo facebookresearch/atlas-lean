@@ -119,7 +119,7 @@ private lemma memLp_indicator_one (A : Set Ω) (hA : MeasurableSet A) [IsFiniteM
     MemLp (A.indicator (fun _ => (1 : ℝ))) 2 μ :=
   (memLp_const (1 : ℝ)).indicator hA.nullMeasurableSet
 
-private lemma memLp_count [IsFiniteMeasure μ] (A : ι → Set Ω) (hA : ∀ i, MeasurableSet (A i)) :
+lemma memLp_count [IsFiniteMeasure μ] (A : ι → Set Ω) (hA : ∀ i, MeasurableSet (A i)) :
     MemLp (count A) 2 μ := by
   unfold count
   exact memLp_finsetSum Finset.univ (fun i _ => memLp_indicator_one (μ := μ) (A i) (hA i))
@@ -133,7 +133,7 @@ private lemma integral_sum_indicator_one [IsFiniteMeasure μ] {κ : Type*} [Fint
     (fun k _ => (integrable_const (1 : ℝ)).indicator (hB k))]
   exact Finset.sum_congr rfl (fun k _ => integral_indicator_one (hB k))
 
-private lemma integral_count [IsProbabilityMeasure μ] (A : ι → Set Ω)
+lemma integral_count [IsProbabilityMeasure μ] (A : ι → Set Ω)
     (hA : ∀ i, MeasurableSet (A i)) :
     ∫ ω, count A ω ∂μ = expectedCount μ A := by
   simpa only [count, expectedCount] using integral_sum_indicator_one (μ := μ) A hA
@@ -146,7 +146,7 @@ private lemma count_sq (A : ι → Set Ω) :
   have h := congrFun (Set.inter_indicator_one (s := A i) (t := A j) (M₀ := ℝ)) ω
   simpa [Pi.one_def] using h.symm
 
-private lemma integral_count_sq [IsFiniteMeasure μ] (A : ι → Set Ω)
+lemma integral_count_sq [IsFiniteMeasure μ] (A : ι → Set Ω)
     (hA : ∀ i, MeasurableSet (A i)) :
     μ[(count A) ^ 2] = ∑ i, ∑ j, μ.real (A i ∩ A j) := by
   rw [count_sq]

@@ -130,23 +130,6 @@ private theorem pauli_zero_zero {n : ℕ} : pauli (0 : Fin n → ZMod 2) 0 = 1 :
   ext u v
   simp only [pauli, Matrix.of_apply, add_zero, zero_dotProduct, sign_zero, Matrix.one_apply]
 
-/-- A Pauli operator is Hermitian up to its square sign. -/
-private theorem pauli_conjTranspose {n : ℕ} (a b : Fin n → ZMod 2) :
-    (pauli a b)ᴴ = sign (b ⬝ᵥ a) • pauli a b := by
-  have hiff : ∀ u v : Fin n → ZMod 2, (v = u + a) ↔ (u = v + a) := by
-    intro u v
-    constructor
-    · rintro rfl; rw [add_assoc, add_self_eq_zero, add_zero]
-    · rintro rfl; rw [add_assoc, add_self_eq_zero, add_zero]
-  ext u v
-  simp only [Matrix.conjTranspose_apply, Matrix.smul_apply, smul_eq_mul, pauli,
-    Matrix.of_apply]
-  by_cases huv : u = v + a
-  · rw [ite_eq_left huv, ite_eq_left ((hiff u v).mpr huv), star_sign]
-    subst huv
-    rw [dotProduct_add, sign_add, mul_comm]
-  · rw [ite_eq_right huv, ite_eq_right (fun h => huv ((hiff u v).mp h)), star_zero, mul_zero]
-
 /-- The square of a Pauli operator is its sign times `1`. -/
 private theorem pauli_sq {n : ℕ} (a b : Fin n → ZMod 2) :
     pauli a b * pauli a b = sign (b ⬝ᵥ a) • 1 := by
@@ -224,7 +207,8 @@ private theorem generator_hermitian {n r : ℕ} {a b : Fin r → Fin n → ZMod 
     (generator a b c j)ᴴ = generator a b c j := by
   have hU : (generator a b c j)ᴴ * generator a b c j = 1 := by
     have hP : (pauli (a j) (b j))ᴴ * pauli (a j) (b j) = 1 := by
-      rw [pauli_conjTranspose, Matrix.smul_mul, pauli_sq, smul_smul, sign_mul_self, one_smul]
+      rw [QuantumCode.conjTranspose_pauli_mul_pauli, add_self_eq_zero, add_self_eq_zero,
+        dotProduct_zero, sign_zero, one_smul, pauli_zero_zero]
     have hx := generator_star_mul_self hsq j
     show (c j • pauli (a j) (b j))ᴴ * (c j • pauli (a j) (b j)) = 1
     rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hP, hx,
@@ -319,31 +303,14 @@ private theorem groupElem_self_mul {n r : ℕ} {a b : Fin r → Fin n → ZMod 2
   rw [groupElem_mul hsq hcomm T T, symmDiff_self]
   exact groupElem_empty a b c
 
-/-- Splitting a sum over `Fin (n+1)` at `0`. -/
-private theorem sum_split_succ {n : ℕ} {M : Type*} [AddCommMonoid M] (F : Fin (n + 1) → M)
-    (T : Finset (Fin (n + 1))) (T' : Finset (Fin n))
-    (hmem : ∀ i : Fin n, i ∈ T' ↔ i.succ ∈ T) :
-    (∑ j ∈ T, F j) = (if (0 : Fin (n + 1)) ∈ T then F 0 else 0)
-      + ∑ i ∈ T', F i.succ := by
-  have h1 : (∑ j ∈ T, F j) = ∑ j : Fin (n + 1), (if j ∈ T then F j else 0) := by
-    have hsub : (∑ j ∈ T, (if j ∈ T then F j else 0))
-        = ∑ j : Fin (n + 1), (if j ∈ T then F j else 0) :=
-      Finset.sum_subset (Finset.subset_univ T) (fun j _ hj => ite_eq_right hj)
-    rw [← hsub]
-    exact Finset.sum_congr rfl (fun j hj => (ite_eq_left hj).symm)
-  rw [h1, Fin.sum_univ_succ]
-  have hfun : (fun i : Fin n => if i.succ ∈ T then F i.succ else 0)
-      = (fun i => if i ∈ T' then F i.succ else 0) := by
-    funext i
-    simp only [← hmem i]
-  rw [hfun]
-  have hcongr : (∑ i : Fin n, (if i ∈ T' then F i.succ else 0)) = ∑ i ∈ T', F i.succ := by
-    have hsub : (∑ i ∈ T', (if i ∈ T' then F i.succ else 0))
-        = ∑ i : Fin n, (if i ∈ T' then F i.succ else 0) :=
-      Finset.sum_subset (Finset.subset_univ T') (fun i _ hi => ite_eq_right hi)
-    rw [← hsub]
-    exact Finset.sum_congr rfl (fun i hi => ite_eq_left hi)
-  rw [hcongr]
+/-- A fresh index contributes its generator to the subset product. -/
+private theorem groupElem_insert {n r : ℕ} {a b : Fin r → Fin n → ZMod 2}
+    {c : Fin r → ℂ} (hsq : ∀ j, generator a b c j * generator a b c j = 1)
+    (hcomm : ∀ j k, Commute (generator a b c j) (generator a b c k))
+    {j : Fin r} {T : Finset (Fin r)} (hj : j ∉ T) :
+    groupElem a b c (insert j T) = generator a b c j * groupElem a b c T := by
+  rw [generator_eq_groupElem_singleton, groupElem_mul hsq hcomm,
+    Finset.symmDiff_eq_union (Finset.disjoint_singleton_left.mpr hj), Finset.singleton_union]
 
 /-- A subset product is a nonzero scalar times the summed Pauli. -/
 private theorem groupElem_eq_smul_pauli {n r : ℕ} {a b : Fin r → Fin n → ZMod 2}
@@ -352,61 +319,16 @@ private theorem groupElem_eq_smul_pauli {n r : ℕ} {a b : Fin r → Fin n → Z
     (T : Finset (Fin r)) :
     ∃ σ : ℂ, σ ≠ 0 ∧ groupElem a b c T
       = σ • pauli (∑ j ∈ T, a j) (∑ j ∈ T, b j) := by
-  induction r with
-  | zero =>
-    have hTe : T = ∅ := by
-      ext j
-      exact Fin.elim0 j
+  induction T using Finset.induction_on with
+  | empty =>
     refine ⟨1, one_ne_zero, ?_⟩
-    rw [hTe, groupElem_empty, Finset.sum_empty, Finset.sum_empty, pauli_zero_zero, one_smul]
-  | succ n ih =>
-    set T' : Finset (Fin n) := Finset.univ.filter (fun i => i.succ ∈ T) with hT'def
-    have hmem : ∀ i : Fin n, i ∈ T' ↔ i.succ ∈ T := by
-      intro i
-      simp [hT'def]
-    have hsq' : ∀ i : Fin n, generator (fun i => a i.succ) (fun i => b i.succ)
-        (fun i => c i.succ) i * generator (fun i => a i.succ) (fun i => b i.succ)
-        (fun i => c i.succ) i = 1 := fun i => by simpa [generator] using hsq i.succ
-    have hcomm' : ∀ i k : Fin n,
-        Commute (generator (fun i => a i.succ) (fun i => b i.succ) (fun i => c i.succ) i)
-          (generator (fun i => a i.succ) (fun i => b i.succ) (fun i => c i.succ) k) :=
-      fun i k => by simpa only [generator] using hcomm i.succ k.succ
-    obtain ⟨σ', hσ'ne, hσ'eq⟩ := ih (a := fun i => a i.succ) (b := fun i => b i.succ) (c := fun i => c i.succ) hsq' hcomm' T'
-    have htail : (List.ofFn fun i : Fin n => if i.succ ∈ T then generator a b c i.succ
-        else 1).prod
-        = groupElem (fun i => a i.succ) (fun i => b i.succ) (fun i => c i.succ) T' := by
-      have hfun : (fun i : Fin n => if i.succ ∈ T then generator a b c i.succ else 1)
-          = (fun i => if i ∈ T' then generator (fun i => a i.succ) (fun i => b i.succ)
-            (fun i => c i.succ) i else 1) := by
-        funext i
-        by_cases h : i.succ ∈ T
-        · simp only [ite_eq_left h, ite_eq_left ((hmem i).mpr h), generator]
-        · simp only [ite_eq_right h, ite_eq_right (fun hi => h ((hmem i).mp hi))]
-      unfold groupElem
-      rw [hfun]
-    have hsumA : (∑ j ∈ T, a j) = (if (0 : Fin (n + 1)) ∈ T then a 0 else 0)
-        + ∑ i ∈ T', a i.succ :=
-      sum_split_succ a T T' hmem
-    have hsumB : (∑ j ∈ T, b j) = (if (0 : Fin (n + 1)) ∈ T then b 0 else 0)
-        + ∑ i ∈ T', b i.succ :=
-      sum_split_succ b T T' hmem
-    have hhead : groupElem a b c T
-        = (if (0 : Fin (n + 1)) ∈ T then generator a b c 0 else 1)
-          * (List.ofFn fun i : Fin n => if i.succ ∈ T then generator a b c i.succ
-            else 1).prod := by
-      unfold groupElem
-      simp only [List.ofFn_succ, List.prod_cons]
-    by_cases h0T : (0 : Fin (n + 1)) ∈ T
-    · refine ⟨(c 0 * σ') * sign ((b 0) ⬝ᵥ (∑ i ∈ T', a i.succ)), ?_, ?_⟩
-      · exact mul_ne_zero (mul_ne_zero (generator_scalar_ne_zero hsq 0) hσ'ne)
-          (sign_ne_zero _)
-      · rw [hhead, ite_eq_left h0T, htail, hσ'eq]
-        simp only [generator]
-        rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, pauli_mul, smul_smul, hsumA, hsumB,
-          ite_eq_left h0T, ite_eq_left h0T]
-    · refine ⟨σ', hσ'ne, ?_⟩
-      rw [hhead, ite_eq_right h0T, htail, hσ'eq, one_mul, hsumA, hsumB,
-        ite_eq_right h0T, ite_eq_right h0T, zero_add, zero_add]
+    rw [groupElem_empty, Finset.sum_empty, Finset.sum_empty, pauli_zero_zero, one_smul]
+  | insert j T hj ih =>
+    obtain ⟨σ, hσ, heq⟩ := ih
+    refine ⟨c j * σ * sign (b j ⬝ᵥ (∑ i ∈ T, a i)),
+      mul_ne_zero (mul_ne_zero (generator_scalar_ne_zero hsq j) hσ) (sign_ne_zero _), ?_⟩
+    rw [groupElem_insert hsq hcomm hj, heq, generator, Matrix.smul_mul, Matrix.mul_smul,
+      smul_smul, pauli_mul, smul_smul, Finset.sum_insert hj, Finset.sum_insert hj]
 
 /-- A sum of scaled pairs splits into the pair of sums. -/
 private theorem pair_sum_smul {n r : ℕ} (a b : Fin r → Fin n → ZMod 2)
@@ -479,60 +401,17 @@ private theorem sums_eq_zero_of_groupElem_eq_one {n r : ℕ} {a b : Fin r → Fi
   · rw [ite_eq_right hA0] at hentry
     exact absurd hentry hσne
 
-/-- A subset product commutes with `y` when every generator does. -/
-private theorem commute_groupElem_right {n r : ℕ} {a b : Fin r → Fin n → ZMod 2}
-    {c : Fin r → ℂ} (y : Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ)
-    (T : Finset (Fin r)) (h : ∀ j, Commute (generator a b c j) y) :
-    Commute (groupElem a b c T) y := by
-  show Commute (List.ofFn fun j => if j ∈ T then generator a b c j else 1).prod y
-  refine Commute.list_prod_left _ _ fun x hx => ?_
-  rw [List.mem_ofFn] at hx
-  obtain ⟨j, rfl⟩ := hx
-  by_cases hj : j ∈ T
-  · rw [ite_eq_left hj]
-    exact h j
-  · rw [ite_eq_right hj]
-    exact Commute.one_left y
 /-- A subset product of Hermitian generators is Hermitian. -/
 private theorem groupElem_hermitian {n r : ℕ} {a b : Fin r → Fin n → ZMod 2}
     {c : Fin r → ℂ} (hsq : ∀ j, generator a b c j * generator a b c j = 1)
     (hcomm : ∀ j k, Commute (generator a b c j) (generator a b c k))
     (T : Finset (Fin r)) : (groupElem a b c T)ᴴ = groupElem a b c T := by
-  induction r with
-  | zero =>
-    have hTe : T = ∅ := by
-      ext j
-      exact Fin.elim0 j
-    rw [hTe, groupElem_empty]
-    exact Matrix.conjTranspose_one
-  | succ n ih =>
-    set T' : Finset (Fin n) := Finset.univ.filter (fun i => i.succ ∈ T) with hT'def
-    have hmem : ∀ i : Fin n, i ∈ T' ↔ i.succ ∈ T := by
-      intro i
-      simp [hT'def]
-    have htail : (List.ofFn fun i : Fin n => if i.succ ∈ T then generator a b c i.succ
-        else 1).prod
-        = groupElem (fun i => a i.succ) (fun i => b i.succ) (fun i => c i.succ) T' := by
-      have hfun : (fun i : Fin n => if i.succ ∈ T then generator a b c i.succ else 1)
-          = (fun i => if i ∈ T' then generator (fun i => a i.succ) (fun i => b i.succ)
-            (fun i => c i.succ) i else 1) := by
-        funext i
-        simp only [hmem i, generator]
-      unfold groupElem
-      rw [hfun]
-    have hhead : groupElem a b c T
-        = (if (0 : Fin (n + 1)) ∈ T then generator a b c 0 else 1)
-          * (List.ofFn fun i : Fin n => if i.succ ∈ T then generator a b c i.succ
-            else 1).prod := by
-      unfold groupElem
-      simp only [List.ofFn_succ, List.prod_cons]
-    have hIH := @ih (fun i => a i.succ) (fun i => b i.succ) (fun i => c i.succ)
-      (fun i => hsq i.succ) (fun i k => hcomm i.succ k.succ) T'
-    rw [hhead, Matrix.conjTranspose_mul, htail, hIH]
-    by_cases h0T : (0 : Fin (n + 1)) ∈ T
-    · rw [ite_eq_left h0T, generator_hermitian hsq 0]
-      exact (commute_groupElem_right _ _ (fun i => hcomm i.succ 0)).eq
-    · rw [ite_eq_right h0T, Matrix.conjTranspose_one, mul_one, one_mul]
+  induction T using Finset.induction_on with
+  | empty => rw [groupElem_empty, Matrix.conjTranspose_one]
+  | insert j T hj ih =>
+    rw [groupElem_insert hsq hcomm hj, Matrix.conjTranspose_mul, ih, generator_hermitian hsq,
+      generator_eq_groupElem_singleton, groupElem_mul hsq hcomm, groupElem_mul hsq hcomm,
+      symmDiff_comm]
 
 /-- Left multiplication by a group element permutes the group sum. -/
 private theorem sum_mul_mem_stabilizerGroup {n r : ℕ} {a b : Fin r → Fin n → ZMod 2}

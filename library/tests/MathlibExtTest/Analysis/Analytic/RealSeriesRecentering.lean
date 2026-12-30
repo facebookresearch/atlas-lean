@@ -34,14 +34,14 @@ example : iteratedDeriv 0 geom 0 = 1 ∧ iteratedDeriv 3 geom 0 = 6 := by
     exact h
 
 example : AnalyticAt ℝ geom (1 / 2) := by
-  apply Real.analyticAt_of_power_series_partial_sums (by norm_num : (0 : ℝ) < 1) partials
+  apply Real.analyticAt_of_power_series_partial_sums partials
   norm_num
 
 -- Move from 0 to 1/2, then evaluate a further 1/4 from the new center.
 example : HasSum (fun n : ℕ ↦ ((1 / 4 : ℝ) ^ n / n.factorial) *
     iteratedDeriv n geom (1 / 2)) 4 := by
   have h := Real.hasSum_taylor_of_power_series_partial_sums (b := 1 / 2) (x := 3 / 4)
-    (by norm_num : (0 : ℝ) < 1) partials (by norm_num) (by norm_num)
+    partials (by norm_num) (by norm_num)
   convert h using 2 <;> norm_num [smul_eq_mul, geom]
 
 end RealSeriesRecenteringTest

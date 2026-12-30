@@ -14,10 +14,7 @@ Here $\sqrt D$ is a formal square root, and $u_1=u$, $v_1=v$. The choice of a fu
 
 None; this is a definition.
 
-## Expansion
-
-Define the positive-index sequence by the powers of the chosen fundamental solution in Kalaydzhieva, §1, p. 4.
-
 ## Sources
 
 - Nikoleta Kalaydzhieva, [*Properties of solutions to Pell’s equation over the polynomial ring*](https://arxiv.org/pdf/2101.12180v1), Proc. Amer. Math. Soc. 150 (2022), 3771–3785; arXiv:2101.12180v1, introduction, (1)–(2), pp. 1–2, and §1, p. 4.
+- Nikoleta Kalaydzhieva, *Properties of solutions to Pell’s equation over the polynomial ring*, arXiv:2101.12180v1 (2021), introduction, (1)–(2) and the paragraph spanning pp. 1–2 (minimal degree of the nonzero second coordinate); §1, p. 4, first display (powers for $n>1$) and the sentence before the last display ($v_1=v$).

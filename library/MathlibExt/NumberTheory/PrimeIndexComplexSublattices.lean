@@ -11,8 +11,9 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Algebra.Field.ZMod
-import Mathlib.GroupTheory.SpecificGroups.Cyclic
-import Mathlib.Tactic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import MathlibExt.GroupTheory.IntProdPrimeIndexSubgroups
 
 /-!
 # Prime-index sublattices of a based complex lattice
@@ -24,58 +25,27 @@ import Mathlib.Tactic
 
 namespace PeriodPair
 
-private def row (p : ℕ) (s : Option (ZMod p)) : ℤ × ℤ →+ ZMod p where
-  toFun v := match s with
-    | none => v.1
-    | some j => v.2-j*v.1
-  map_zero' := by cases s <;> simp
-  map_add' := by rintro ⟨x,y⟩ ⟨z,w⟩; cases s <;> simp; ring
-
-private lemma row_sur (p : ℕ) [Fact p.Prime] (s : Option (ZMod p)) :
-    Function.Surjective (row p s) := by
-  intro t; cases s with
-  | none => exact ⟨(t.val,0),by change ((t.val:ℤ):ZMod p)=t; simp⟩
-  | some j => exact ⟨(0,t.val),by change ((t.val:ℤ):ZMod p)-j*(0:ℤ)=t; simp⟩
-
-private lemma row_inj (p : ℕ) [Fact p.Prime] : Function.Injective (fun s => (row p s).ker) := by
-  intro s t h
-  change (row p s).ker=(row p t).ker at h
-  have eqn (x y : ℤ) : row p s (x,y)=0 ↔ row p t (x,y)=0 := by
-    change (x,y) ∈ (row p s).ker ↔ (x,y) ∈ (row p t).ker; rw [h]
-  cases s with
-  | none => cases t with
-    | none => rfl
-    | some k => have H := (eqn 0 1).mp (by simp [row]); simp [row] at H
-  | some j => cases t with
-    | none => have H := (eqn 0 1).mpr (by simp [row]); simp [row] at H
-    | some k =>
-      have H := (eqn 1 j.val).mp (by simp [row]); apply congrArg some
-      apply sub_eq_zero.mp; simpa [row] using H
-
-private lemma classify {p : ℕ} [hp : Fact p.Prime] (A : AddSubgroup (ℤ × ℤ)) (hA : A.index = p) :
-    ∃ s, (row p s).ker=A := by
-  classical
-  let G := (ℤ × ℤ) ⧸ A
-  have card : Nat.card G=p := hA
-  obtain ⟨iso⟩ : Nonempty (G ≃+ ZMod p) := by
-    let e := zmodAddCyclicAddEquiv (isAddCyclic_of_prime_card card)
-    exact ⟨e.symm.trans (ZMod.ringEquivCongr card).toAddEquiv⟩
-  let F := iso.toAddMonoidHom.comp (QuotientAddGroup.mk' A)
-  have ker : F.ker=A := by
-    ext v; change iso (QuotientAddGroup.mk v)=0 ↔ _
-    rw [map_eq_zero_iff _ iso.injective]; exact QuotientAddGroup.eq_zero_iff v
-  let a := F (1,0); let b := F (0,1)
-  have ev (x y : ℤ) : F (x,y) = x*a+y*b := by
-    have E : (x,y) = x • ((1,0):ℤ × ℤ) + y • (0,1) := by ext <;> simp
-    conv_lhs => rw [E,map_add,map_zsmul,map_zsmul]; simp [a,b]
-  rw [←ker]
-  by_cases hb : b=0
-  · have ha : a ≠ 0 := by
-      intro ha; obtain ⟨v,hv⟩ := (iso.surjective.comp (QuotientAddGroup.mk'_surjective A)) 1
-      obtain ⟨x,y⟩ := v; change F (x,y)=1 at hv; rw [ev,ha,hb] at hv; simp at hv
-    refine ⟨none,?_⟩; ext ⟨x,y⟩; change (x:ZMod p)=0 ↔ F (x,y)=0; rw [ev,hb]; simp [ha]
-  · refine ⟨some (-a/b),?_⟩; ext ⟨x,y⟩
-    change (y:ZMod p)-(-a/b)*x=0 ↔ F (x,y)=0; rw [ev]; field_simp; ring_nf
+public theorem prime_index_sublattice_rows (L : PeriodPair) (p : ℕ) [hp : Fact p.Prime] :
+    ∃ e : Option (ZMod p) ≃ {A : AddSubgroup L.lattice // A.index = p}, ∀ z : L.lattice,
+      let q := L.latticeEquivProd z
+      (z ∈ (e none).val ↔ (p : ℤ) ∣ q.1) ∧
+      ∀ j, z ∈ (e (some j)).val ↔ (p : ℤ) ∣ q.2 - j.val * q.1 := by
+  -- The integer classification uses the second coordinate for the exceptional row.
+  let B := L.latticeEquivProd.toAddEquiv.trans AddEquiv.prodComm
+  let e := (Equiv.optionCongr (ZMod.finEquiv p).symm.toEquiv).trans
+    (Equiv.ofBijective _ (AddSubgroup.bijective_primeIndexOfIntProd p))
+  refine ⟨e.trans (B.comapAddSubgroup.toEquiv.subtypeEquiv fun H => ?_), ?_⟩
+  · change H.index = p ↔ (H.comap B.toAddMonoidHom).index = p
+    rw [H.index_comap_of_surjective B.surjective]
+  intro z
+  refine ⟨AddSubgroup.mem_primeIndexOfIntProd_none (B z), fun j => ?_⟩
+  have hval : ((ZMod.finEquiv p).symm j).val = j.val := by
+    cases p with
+    | zero => exact (hp.out.ne_zero rfl).elim
+    | succ => rfl
+  change B z ∈ AddSubgroup.primeIndexOfIntProd p (some ((ZMod.finEquiv p).symm j)) ↔ _
+  rw [AddSubgroup.mem_primeIndexOfIntProd_some, hval]
+  rfl
 
 /-- **The prime-index sublattices of a based complex lattice.**
 For prime $p$, the lattice $\mathbb Z\omega_1+\mathbb Z\omega_2$ of a period pair
@@ -93,26 +63,8 @@ public theorem prime_index_complex_sublattice_representatives (L : PeriodPair) (
       ∀ j, z ∈ (e (some j)).val ↔ ∃ u v : ℤ,
         (z:ℂ)=(u:ℂ)*(L.ω₁+(j.val:ℂ)*L.ω₂)+(v:ℂ)*((p:ℂ)*L.ω₂) := by
   intro S
-  classical
+  obtain ⟨e, rows⟩ := prime_index_sublattice_rows L p
   let B := L.latticeEquivProd.toAddEquiv
-  let V (s : Option (ZMod p)) := (row p s).ker.comap B.toAddMonoidHom
-  have idx (s) : (V s).index=p := by
-    rw [AddSubgroup.index_comap_of_surjective _ B.surjective,AddSubgroup.index_ker,
-      AddMonoidHom.range_eq_top.mpr (row_sur p s),Nat.card_congr AddSubgroup.topEquiv.toEquiv,
-      Nat.card_zmod]
-  let mapS (s) : S := ⟨V s,idx s⟩
-  have inj : Function.Injective mapS := by
-    intro i j e; apply row_inj p; ext x
-    have eqn := congrArg Subtype.val e
-    have H : B.symm x ∈ V i ↔ B.symm x ∈ V j := by rw [show V i=V j from eqn]
-    simpa [V] using H
-  have sur : Function.Surjective mapS := by
-    rintro ⟨A,hA⟩
-    obtain ⟨s,hs⟩ := classify (p := p) (A.map B.toAddMonoidHom)
-      ((A.index_map_equiv B).trans hA)
-    refine ⟨s,Subtype.ext ?_⟩; change (row p s).ker.comap B.toAddMonoidHom=A
-    rw [hs,AddSubgroup.comap_map_eq_self_of_injective B.injective]
-  let e := Equiv.ofBijective mapS ⟨inj,sur⟩
   refine ⟨by rw [←Nat.card_congr e,Finite.card_option,Nat.card_zmod],e,?_⟩
   intro z
   let x := (B z).1; let y := (B z).2
@@ -121,13 +73,13 @@ public theorem prime_index_complex_sublattice_representatives (L : PeriodPair) (
     change (z:ℂ)=(B.symm (a,b):L.lattice).val ↔ _
     rw [Subtype.coe_inj,←B.apply_eq_iff_eq,B.apply_symm_apply,Prod.ext_iff]
   constructor
-  · change (x:ZMod p)=0 ↔ _; rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
+  · rw [(rows z).1]
     constructor
     · rintro ⟨u,hu⟩; exact ⟨u,y,(rep ..).mpr ⟨hu,rfl⟩⟩
     · rintro ⟨u,v,h⟩; exact ⟨u,((rep ..).mp h).1⟩
-  · intro j; change (y:ZMod p)-j*x=0 ↔ _
-    have jcast : ((j.val:ℤ):ZMod p)=j := by simp
-    conv_lhs => rw [←jcast,←Int.cast_mul,←Int.cast_sub,ZMod.intCast_zmod_eq_zero_iff_dvd]
+  · intro j
+    rw [(rows z).2 j]
+    change (p : ℤ) ∣ y - j.val * x ↔ _
     have form (u v : ℤ) : (u:ℂ)*(L.ω₁+(j.val:ℂ)*L.ω₂)+(v:ℂ)*((p:ℂ)*L.ω₂) =
         (u:ℂ)*L.ω₁+((j.val*u+p*v:ℤ):ℂ)*L.ω₂ := by push_cast; ring
     constructor

@@ -18,9 +18,8 @@ public import Mathlib.Data.Finset.Card
 
 Linear triple systems (`IsLinearTripleSystem`): families of three-element sets any two distinct
 members of which share at most one element, also called `3`-uniform linear hypergraphs or partial
-Steiner triple systems. This is the definition that the statements of
-`WantedExt.Combinatorics.LinearTripleSystemIndependenceErdosProblem1024Wanted`, and of the wanted
-modules built on it, use, moved here unchanged (name included) so that their proofs can import it.
+Steiner triple systems. The module `MathlibExt.Combinatorics.LinearTripleSystemIndependence` uses
+this definition to estimate the guaranteed size of an independent set.
 
 Source: T. F. Bloom, Erdős Problems, Problem #1024, https://www.erdosproblems.com/1024.
 -/

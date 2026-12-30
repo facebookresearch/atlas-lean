@@ -61,9 +61,9 @@ The integral over the line `Re s = σ` is `∫ f(σ + it) i dt`; `∫_Δ` is
 `RectilinearRectangle.indentedPathIntegral` and `∮_{∂R₀}` is the boundary integral over the
 rectangle with corners `c - η - iη'` and `σ + iη'`.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.2, p. 315 (the path `Δ` and the shift of the
-line of integration in the evaluation of `J(U)`). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.2,
+p. 315)][oesterle1985nombres], for the path `Δ` and the shift of the line of integration in the
+evaluation of `J(U)`. -/
 theorem integral_vertical_eq_indentedPathIntegral_add_boundaryIntegral {f : ℂ → ℂ}
     {c σ η η' : ℝ} (hcσ : c < σ) (hη : 0 < η) (hη' : 0 < η')
     (hf : DifferentiableOn ℂ f {s : ℂ | c ≤ s.re ∧ s.re ≤ σ ∧ η' ≤ |s.im|})

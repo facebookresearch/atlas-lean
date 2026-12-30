@@ -21,7 +21,8 @@ proper presentations, and realizes identities and composition on that same
 operator. Conditional rational functors and actual projector ranges are
 already constructed in MathlibExt; generic Karoubi work is not re-requested.
 
-The tensor comparison is bijectivity of the displayed actual Künneth map.
+The tensor comparison, bijectivity of the actual Künneth map, is proved in
+`MathlibExt.AlgebraicGeometry.BettiKunneth`.
 This packet is for effective pure complex Betti motives; it does not furnish
 an unspecified Frobenius, Galois or mixed-motive model.
 
@@ -62,9 +63,5 @@ public def_wanted correspondenceCalculus
     (S : BettiCycleRealization.CycleRealization D P) :
     CorrespondenceCalculus D P S
 
-/-- The actual finite tensor/cup/pullback map realizes the Künneth isomorphism
-on pure-dimensional smooth projective complex schemes. -/
-public theorem_wanted kunneth_bijective (X Y : SmoothObject) (n : ℤ) :
-    Function.Bijective (kunnethMap X Y n)
 
 end WantedExt.AlgebraicGeometry.ChowBettiRealizationWanted

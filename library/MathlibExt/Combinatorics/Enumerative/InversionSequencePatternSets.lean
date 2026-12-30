@@ -171,6 +171,54 @@ theorem coeff_invSeqAvoidGF (B : Set (Fin 3 → ℕ)) (n : ℕ) :
 
 end
 
+public theorem invSeqBounded_append {m : ℕ} {p q : List ℕ} :
+    (∀ i (hi : i < (p ++ q).length), (p ++ q)[i] ≤ m + i) ↔
+      (∀ i (hi : i < p.length), p[i] ≤ m + i) ∧
+      (∀ i (hi : i < q.length), q[i] ≤ m + p.length + i) := by
+  constructor
+  · intro h
+    constructor
+    · intro i hi
+      have hb := h i (by simp; omega)
+      rwa [List.getElem_append_left hi] at hb
+    · intro i hi
+      have hb := h (p.length + i) (by simpa using hi)
+      rw [List.getElem_append_right (by omega)] at hb
+      simpa [Nat.add_assoc] using hb
+  · rintro ⟨hp, hq⟩ i hi
+    by_cases h : i < p.length
+    · simpa [List.getElem_append_left h] using hp i h
+    · rw [List.getElem_append_right (by omega)]
+      have := hq (i - p.length) (by simp at hi; omega)
+      omega
+
+public theorem invSeq_split_prefix {P : ℕ → Prop} {l : List ℕ}
+    (h : l.Pairwise fun x y => ¬ P x → ¬ P y) :
+    ∃ p q, l = p ++ q ∧ (∀ x ∈ p, P x) ∧ ∀ y ∈ q, ¬ P y := by
+  induction l with
+  | nil => exact ⟨[], [], rfl, by simp, by simp⟩
+  | cons x l ih =>
+    obtain ⟨hx, hl⟩ := List.pairwise_cons.mp h
+    by_cases hp : P x
+    · obtain ⟨p, q, rfl, hp', hq⟩ := ih hl
+      exact ⟨x :: p, q, rfl, by simpa using And.intro hp hp', hq⟩
+    · exact ⟨[], x :: l, rfl, by simp, by simpa using And.intro hp (fun y hy => hx y hy hp)⟩
+
+public def invSeqWordEquivOfFlip (R : Bool → ℕ → ℕ → ℕ → Prop) (B : List ℕ → Prop)
+    (f : List ℕ → List ℕ) (hf : ∀ {b : Bool} {l : List ℕ}, l.Triplewise (R b) → B l →
+      (f l).Perm l ∧ (f l).Triplewise (R !b) ∧ B (f l) ∧ f (f l) = l) (n : ℕ) :
+    let W (b : Bool) := {l : List ℕ // l.Triplewise (R b) ∧ B l ∧ l.length = n}
+    W false ≃ W true := by
+  intro W
+  let go {b : Bool} (w : W b) : W (!b) :=
+    let h := hf w.2.1 w.2.2.1
+    ⟨f w.1, h.2.1, h.2.2.1, h.1.length_eq.trans w.2.2.2⟩
+  exact {
+    toFun := go
+    invFun := go
+    left_inv w := Subtype.ext (hf w.2.1 w.2.2.1).2.2.2
+    right_inv w := Subtype.ext (hf w.2.1 w.2.2.1).2.2.2 }
+
 namespace invSeq_wilf_000_010_100_120_101_110
 
 /-- The first three conditions exclude `000` and `010`, `100`, and `120`, respectively.

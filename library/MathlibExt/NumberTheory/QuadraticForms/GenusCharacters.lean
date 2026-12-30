@@ -225,10 +225,6 @@ theorem genusCharTwo_eq_one_or_neg_one (D : ℤ) {r : ℤ} (hr : r % 2 = 1) :
   · rw [h8']; split_ifs <;> simp
   · simp
 
-private theorem cancel_of_mul_eq_one {u v v' : ℤ} (h : u * v = 1) (h' : u * v' = 1) : v = v' := by
-  have hu : u ≠ 0 := by rintro rfl; simp at h
-  exact mul_left_cancel₀ hu (h.trans h'.symm)
-
 /-- **The $2$-adic genus character is constant on the odd values of a form.** For a primitive form
 $(a, b, c)$ of discriminant $4m$ with $m \equiv 2, 3 \pmod 4$, all its odd values at integer points
 have the same $2$-adic genus character.
@@ -268,7 +264,7 @@ theorem genusCharTwo_eq_of_values {m a b c : ℤ} (hm : m % 4 = 2 ∨ m % 4 = 3)
     rw [← genusCharTwo_mul, hUV]
     refine genusCharTwo_sq_sub hm ?_
     rw [← hUV, Int.mul_emod, hw, hxy]; rfl
-  exact cancel_of_mul_eq_one (hval x y hr) (hval x' y' hr')
+  exact inv_unique (hval x y hr) (hval x' y' hr')
 
 
 private theorem not_dvd_of_isCoprime {p r D : ℤ} (hp : ¬ IsUnit p) (h : IsCoprime r D)

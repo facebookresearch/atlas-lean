@@ -214,10 +214,6 @@ private theorem measurable_survivors [NeZero K] (n t : ℕ) :
     exact (measurable_of_finite (fun p : Finset (Fin K) × Fin K ↦ p.1.erase p.2)).comp
       (ih.prodMk hr)
 
-private theorem measurable_recommendation [NeZero K] (n : ℕ) :
-    Measurable (recommendation (K := K) n) :=
-  (measurable_of_finite pick).comp (measurable_survivors n (K-1))
-
 /-- **Rank-weighted gap complexity.** For $K\ge1$, enumerate the arms as $a_1,\ldots,a_K$ and
 let $d_j=\mu_{a_1}-\mu_{a_j}$. This is the maximum of $j/d_j^2$ over $1\le j\le K$, with a
 zero denominator contributing zero. The first entry therefore contributes zero, irrespective of

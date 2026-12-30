@@ -29,5 +29,4 @@
 - [Observation Law](observation-law.md)
 - [Round Law](round-law.md)
 - [Metapopulation SIRD Thompson-sampling allocation](exists-thompson-sampling-allocation.md)
-- [Thompson-sampling knapsack vaccine allocation in a metapopulation SIRD model](thompson-sampling-knapsack-vaccine-allocation-in-a-metapopulation-sird-model.md)
 - [Budget-balanced vaccine budget sharing](budget-balanced-vaccine-budget-sharing.md)

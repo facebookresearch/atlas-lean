@@ -14,7 +14,7 @@ import Mathlib.Tactic.Ring.RingNF
 /-!
 # Vanishing coefficients in a relation with powers of `1 - X²`
 
-If polynomials `V₀, …, Vₘ ∈ ℚ[X]` satisfy `Vⱼ(1) = 1` and `∑ⱼ cⱼ (1 - X²)^(m-j) Vⱼ = 0`, then all
+If polynomials `V₀, …, Vₘ ∈ ℚ[X]` satisfy `Vⱼ(1) ≠ 0` and `∑ⱼ cⱼ (1 - X²)^(m-j) Vⱼ = 0`, then all
 `cⱼ = 0`: the summands vanish at `X = 1` to the pairwise distinct orders `m - j` (as `1 + X` and
 `Vⱼ` do not vanish there), so they are linearly independent.
 -/
@@ -23,12 +23,13 @@ If polynomials `V₀, …, Vₘ ∈ ℚ[X]` satisfy `Vⱼ(1) = 1` and `∑ⱼ c�
 
 namespace Polynomial
 
-/-- If `Vⱼ(1) = 1` for `j ≤ m` and `∑ⱼ cⱼ (1 - X²)^(m-j) Vⱼ = 0`, then every `cⱼ` with `j ≤ m` is zero. -/
+/-- If `Vⱼ(1) ≠ 0` for `j ≤ m` and `∑ⱼ cⱼ (1 - X²)^(m-j) Vⱼ = 0`, then every `cⱼ` with `j ≤ m` is
+zero. The normalisation `Vⱼ(1) = 1` is a special case. -/
 theorem eq_zero_of_sum_C_mul_one_sub_X_sq_pow_mul_eq_zero
     (m : ℕ)
     (V : ℕ → Polynomial ℚ)
     (c : ℕ → ℚ)
-    (hV : ∀ j ≤ m, Polynomial.eval 1 (V j) = 1)
+    (hV : ∀ j ≤ m, Polynomial.eval 1 (V j) ≠ 0)
     (hrel :
       Finset.sum (Finset.range (m + 1)) (fun j =>
           Polynomial.C (c j) *
@@ -39,7 +40,7 @@ theorem eq_zero_of_sum_C_mul_one_sub_X_sq_pow_mul_eq_zero
       intro j hj
       have hj0 : j = 0 := by omega
       subst j
-      have hV0 : Polynomial.eval 1 (V 0) = 1 := hV 0 (by omega)
+      have hV0 : Polynomial.eval 1 (V 0) ≠ 0 := hV 0 (by omega)
       have h :=
         congrArg (Polynomial.evalRingHom (R := ℚ) 1) hrel
       simpa [Finset.sum_range_succ, hV0] using h
@@ -62,7 +63,7 @@ theorem eq_zero_of_sum_C_mul_one_sub_X_sq_pow_mul_eq_zero
           congrArg (Polynomial.evalRingHom (R := ℚ) 1) hrel
         simp only [map_add, map_zero] at h
         rw [hprefix_eval] at h
-        have hVtop : Polynomial.eval 1 (V (m + 1)) = 1 :=
+        have hVtop : Polynomial.eval 1 (V (m + 1)) ≠ 0 :=
           hV (m + 1) (by omega)
         simpa [hVtop] using h
       have hprefix_zero :

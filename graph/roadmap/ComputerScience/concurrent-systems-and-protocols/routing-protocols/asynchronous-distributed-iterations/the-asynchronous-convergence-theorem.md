@@ -7,11 +7,11 @@ In the [totally asynchronous iteration model](the-totally-asynchronous-iteration
 3. each $X^k$ is closed under a single communication: $x, x' \in X^k$ implies $C(x, x'; j) \in X^k$, where $C(x, x'; j)$ takes the coordinates in $I_j$ from $x'$ and the others from $x$;
 4. a synchronous round moves $X^k$ into $X^{k+1}$: if $x^1, \dots, x^n \in X^k$, then the vector $F$ with $F_i = f_i(x^j)$ for $i \in I_j$ lies in $X^{k+1}$.
 
-If the initial buffer contents of every node lie in $X^0$, then $\lim_{t \to \infty} x^t_i(j) = x^*_i$ for every coordinate $i$ and node $j$. Conditions 1 and 4 alone give convergence of the synchronous iteration; 2 and 3 make the sets robust to arbitrary interleavings.
+Take a history of the model in which every buffer has only finitely many updates in every bounded time interval, the updates of the buffer $B_{jj}$ being the ends of the computation intervals of node $j$, and those of $B_{jm}$, $m \ne j$, the ends of the transmission intervals from $m$ to $j$. If the initial buffer contents of every node lie in $X^0$, then $\lim_{t \to \infty} x^t_i(j) = x^*_i$ for every coordinate $i$ and node $j$. Conditions 1 and 4 alone give convergence of the synchronous iteration; 2 and 3 make the sets robust to arbitrary interleavings.
 
-## Depends on
+## Remarks
 
-- [The totally asynchronous iteration model](the-totally-asynchronous-iteration-model.md)
+The source's claims beyond the statement above. Bertsekas states the Proposition with no timing hypothesis beyond Assumption A (§3, the Proposition); without the hypothesis on update times the conclusion fails in the model above.
 
 ## Sources
 

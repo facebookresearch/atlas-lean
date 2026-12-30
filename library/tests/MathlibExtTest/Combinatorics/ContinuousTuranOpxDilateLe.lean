@@ -28,7 +28,7 @@ example : opx 10 ((fun p : ℝ × ℝ => (2 : ℝ) • p) '' (∅ : Set (ℝ × 
     simp
   have hP : (∅ : Set (ℝ × ℝ)).Finite := by simp
   have h := opx_dilate_le hP (c := 1) (d := 1) (q := 2) (n := 10)
-    (by norm_num) (by norm_num) (by norm_num) hx hy
+    (by norm_num) (by norm_num) hx hy
   have hk : ((⌈(2 : ℝ) * 1 / 1⌉ : ℝ) + 1) ^ 2 = (9 : ℝ) := by norm_num
   have hm : (⌈(⌈(10 : ℝ) / 1⌉ : ℝ) / ((⌈(2 : ℝ) * 1 / 1⌉ : ℝ) + 1)⌉ : ℝ) * (1 : ℝ)
       = (4 : ℝ) := by norm_num
@@ -55,7 +55,7 @@ example : opx 10 ((fun p : ℝ × ℝ => (2 : ℝ) • p) '' ({(0, 0)} : Set (�
     norm_num at hlt
   have hP : ({(0, 0)} : Set (ℝ × ℝ)).Finite := by simp
   have h := opx_dilate_le hP (c := 1) (d := 1) (q := 2) (n := 10)
-    (by norm_num) (by norm_num) (by norm_num) hx hy
+    (by norm_num) (by norm_num) hx hy
   have hk : ((⌈(2 : ℝ) * 1 / 1⌉ : ℝ) + 1) ^ 2 = (9 : ℝ) := by norm_num
   have hm : (⌈(⌈(10 : ℝ) / 1⌉ : ℝ) / ((⌈(2 : ℝ) * 1 / 1⌉ : ℝ) + 1)⌉ : ℝ) * (1 : ℝ)
       = (4 : ℝ) := by norm_num
@@ -86,7 +86,7 @@ example : opx 10 ((fun p : ℝ × ℝ => (2 : ℝ) • p) '' ({(0, 0), (1, 1)} :
     · norm_num at hlt
   have hP : ({(0, 0), (1, 1)} : Set (ℝ × ℝ)).Finite := by simp
   have h := opx_dilate_le hP (c := 1) (d := 1) (q := 2) (n := 10)
-    (by norm_num) (by norm_num) (by norm_num) hx hy
+    (by norm_num) (by norm_num) hx hy
   have hk : ((⌈(2 : ℝ) * 1 / 1⌉ : ℝ) + 1) ^ 2 = (9 : ℝ) := by norm_num
   have hm : (⌈(⌈(10 : ℝ) / 1⌉ : ℝ) / ((⌈(2 : ℝ) * 1 / 1⌉ : ℝ) + 1)⌉ : ℝ) * (1 : ℝ)
       = (4 : ℝ) := by norm_num

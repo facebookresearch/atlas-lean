@@ -24,6 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 import MathlibExt.Analysis.Ramanujan.SinSinc
 import MathlibExt.Analysis.SpecialFunctions.ArcsinSquareSeries
 import MathlibExt.Analysis.SpecialFunctions.ArcsinTaylorSeries
+import MathlibExt.Analysis.Ramanujan.CosDivSincIntegral
 
 @[expose] public section
 
@@ -53,8 +54,9 @@ open MathlibExt.Analysis.SpecialFunctions.ArcsinTaylorSeries
 open scoped Nat Real BigOperators Interval
 open Filter Finset Complex Topology MeasureTheory
 
-open MathlibExt.Analysis.Ramanujan.SinSinc (sin_cos_mem_Ioo norm_lt_one_and_ne_zero_of_mem_Ioo
+open MathlibExt.Analysis.Ramanujan.SinSinc (norm_lt_one_and_ne_zero_of_mem_Ioo
   mem_pi_div_two_of_pi_div_four arcsin_cos_of_mem continuousOn_mulLogSin)
+open MathlibExt.Analysis.Ramanujan.CosDivSincIntegral (arcsinIntegralSeries_one)
 
 noncomputable section
 
@@ -374,14 +376,6 @@ private def e22H (x : ℝ) : ℝ :=
       + (1 / 4 : ℝ) * e22S (Real.sin (2 * x))
       - (1 / 2 : ℝ) * chapter9Chi3AtOne)
 
-private lemma e22_two_mul_hasDerivAt (x : ℝ) :
-    HasDerivAt (fun x : ℝ => 2 * x) 2 x := by
-  simpa using (hasDerivAt_id' x).const_mul (2 : ℝ)
-
-private lemma e22_sin_two_mul_hasDerivAt (x : ℝ) :
-    HasDerivAt (fun x : ℝ => Real.sin (2 * x)) (Real.cos (2 * x) * 2) x :=
-  (Real.hasDerivAt_sin (2 * x)).comp x (e22_two_mul_hasDerivAt x)
-
 private lemma e22_Ssin_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) :
     HasDerivAt (fun x : ℝ => e22S (Real.sin x))
       ((Real.arcsin (Real.sin x) ^ 2 / (2 * Real.sin x)) * Real.cos x) x := by
@@ -398,14 +392,6 @@ private lemma e22_Scos_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4))
   have houter := e22S_hasDerivAt_arcsin_sq hnorm.2.1 hnorm.2.2.2
   exact houter.comp x (Real.hasDerivAt_cos x)
 
-private lemma e22_Fcos_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) :
-    HasDerivAt (fun x : ℝ => arcsinIntegralSeries (Real.cos x))
-      ((Real.arcsin (Real.cos x) / Real.cos x) * (-Real.sin x)) x := by
-  have hmem := mem_pi_div_two_of_pi_div_four hx
-  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hmem.1
-  have houter := hasDerivAt_arcsinIntegralSeries hnorm.2.1 hnorm.2.2.2
-  exact houter.comp x (Real.hasDerivAt_cos x)
-
 private lemma e22_Ssin2_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) :
     HasDerivAt (fun x : ℝ => e22S (Real.sin (2 * x)))
       ((Real.arcsin (Real.sin (2 * x)) ^ 2 / (2 * Real.sin (2 * x))) *
@@ -413,18 +399,7 @@ private lemma e22_Ssin2_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)
   have hmem := mem_pi_div_two_of_pi_div_four hx
   have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hmem.2
   have houter := e22S_hasDerivAt_arcsin_sq hnorm.1 hnorm.2.2.1
-  exact houter.comp x (e22_sin_two_mul_hasDerivAt x)
-
-private lemma e22_log_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) :
-    HasDerivAt (fun x : ℝ => Real.log (2 * Real.cos x))
-      ((2 * Real.cos x)⁻¹ * (2 * (-Real.sin x))) x := by
-  have hmem := mem_pi_div_two_of_pi_div_four hx
-  have hcos_pos : 0 < Real.cos x := (sin_cos_mem_Ioo hmem.1).2.1
-  have hne : 2 * Real.cos x ≠ 0 := ne_of_gt (by linarith)
-  have houter := Real.hasDerivAt_log hne
-  have hinner : HasDerivAt (fun x : ℝ => 2 * Real.cos x) (2 * (-Real.sin x)) x :=
-    (Real.hasDerivAt_cos x).const_mul 2
-  exact houter.comp x hinner
+  exact houter.comp x ((Real.hasDerivAt_sin (2 * x)).comp x (hasDerivAt_const_mul 2))
 
 private lemma e22H_hasDerivAt_zero {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)) :
     HasDerivAt e22H 0 x := by
@@ -440,9 +415,14 @@ private lemma e22H_hasDerivAt_zero {x : ℝ} (hx : x ∈ Set.Ioo 0 (Real.pi / 4)
     Real.arcsin_sin (by linarith [hmem.2.1, Real.pi_pos]) hmem.2.2.le
   have hSsin := e22_Ssin_hasDerivAt hx
   have hScos := e22_Scos_hasDerivAt hx
-  have hFcos := e22_Fcos_hasDerivAt hx
+  have hFcos : HasDerivAt (fun x : ℝ => arcsinIntegralSeries (Real.cos x))
+      ((Real.arcsin (Real.cos x) / Real.cos x) * (-Real.sin x)) x :=
+    (hasDerivAt_arcsinIntegralSeries hnorm.2.1 hcos_ne).comp x (Real.hasDerivAt_cos x)
   have hSsin2 := e22_Ssin2_hasDerivAt hx
-  have hlog := e22_log_hasDerivAt hx
+  have hlog : HasDerivAt (fun x : ℝ => Real.log (2 * Real.cos x))
+      ((2 * Real.cos x)⁻¹ * (2 * (-Real.sin x))) x := by
+    have houter := Real.hasDerivAt_log (mul_ne_zero two_ne_zero hcos_ne)
+    exact houter.comp x ((Real.hasDerivAt_cos x).const_mul 2)
   have hlogpart : HasDerivAt
       (fun x : ℝ => -(Real.pi ^ 2 / 8) * Real.log (2 * Real.cos x))
       (-(Real.pi ^ 2 / 8) * ((2 * Real.cos x)⁻¹ * (2 * (-Real.sin x)))) x :=
@@ -1421,63 +1401,9 @@ private lemma e22S_one_value :
   rw [e22S_one_eq_neg_integral_ulogsin]
   linarith [hdecomp]
 
-private def e22M (u : ℝ) : ℝ :=
-  arcsinIntegralSeries (Real.sin u) - u * Real.log (Real.sin u)
-
-private lemma e22M_hasDerivAt {u : ℝ} (hu : u ∈ Set.Ioo 0 (Real.pi / 2)) :
-    HasDerivAt e22M (-Real.log (Real.sin u)) u := by
-  have hnorm := norm_lt_one_and_ne_zero_of_mem_Ioo hu
-  have hF := (hasDerivAt_arcsinIntegralSeries hnorm.1 hnorm.2.2.1).comp u
-    (Real.hasDerivAt_sin u)
-  rw [Real.arcsin_sin (by linarith [hu.1, Real.pi_pos]) hu.2.le] at hF
-  have hlog : HasDerivAt (fun u : ℝ => Real.log (Real.sin u))
-      ((Real.sin u)⁻¹ * Real.cos u) u :=
-    (Real.hasDerivAt_log hnorm.2.2.1).comp u (Real.hasDerivAt_sin u)
-  have hmul := (hasDerivAt_id' u).mul hlog
-  unfold e22M
-  refine (hF.sub hmul).congr_deriv ?_
-  ring
-
-private lemma e22M_continuousOn :
-    ContinuousOn e22M (Set.Icc 0 (Real.pi / 2)) := by
-  have hFsin : ContinuousOn (fun u : ℝ => arcsinIntegralSeries (Real.sin u))
-      (Set.Icc 0 (Real.pi / 2)) :=
-    continuousOn_arcsinIntegralSeries.comp Real.continuous_sin.continuousOn
-      (fun u _ => Real.sin_mem_Icc u)
-  unfold e22M
-  exact hFsin.sub e22_ulogsin_continuousOn
-
-private lemma e22F_one_value :
-    arcsinIntegralSeries 1 = Real.pi / 2 * Real.log 2 := by
-  have hpi := Real.pi_pos
-  have hle : (0 : ℝ) ≤ Real.pi / 2 := by linarith
-  have hlog_int : IntervalIntegrable (fun u : ℝ => Real.log (Real.sin u))
-      MeasureTheory.volume 0 (Real.pi / 2) := by
-    change IntervalIntegrable (Real.log ∘ Real.sin)
-      MeasureTheory.volume 0 (Real.pi / 2)
-    exact intervalIntegrable_log_sin
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hle
-    e22M_continuousOn (fun u hu => e22M_hasDerivAt hu) hlog_int.neg
-  have hMpi : e22M (Real.pi / 2) = arcsinIntegralSeries 1 := by
-    unfold e22M
-    rw [Real.sin_pi_div_two, Real.log_one]
-    ring
-  have hM0 : e22M 0 = 0 := by
-    unfold e22M
-    rw [Real.sin_zero, arcsinIntegralSeries_zero]
-    ring
-  rw [hMpi, hM0, sub_zero] at hFTC
-  calc
-    arcsinIntegralSeries 1 = ∫ u in (0 : ℝ)..(Real.pi / 2), -Real.log (Real.sin u) := hFTC.symm
-    _ = -(∫ u in (0 : ℝ)..(Real.pi / 2), Real.log (Real.sin u)) := by
-      rw [intervalIntegral.integral_neg]
-    _ = Real.pi / 2 * Real.log 2 := by
-      rw [integral_log_sin_zero_pi_div_two]
-      ring
-
 private lemma e22H_zero : e22H 0 = 0 := by
   unfold e22H
-  rw [Real.sin_zero, Real.cos_zero, e22S_zero, e22S_one_value, e22F_one_value]
+  rw [Real.sin_zero, Real.cos_zero, e22S_zero, e22S_one_value, arcsinIntegralSeries_one]
   norm_num
   rw [e22S_zero]
   ring

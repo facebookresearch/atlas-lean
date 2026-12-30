@@ -22,6 +22,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.UnboundedParallelBatchingWeightedLateJobsDefs
+public import CSLibExt.Complexity.NPComplete.UnboundedParallelBatchingWeightedLateJobsSatDecPolyManyOneRedUnboundedParallelBatchingWeightedLateJobs
 
 @[expose] public section
 
@@ -62,14 +63,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted unboundedParallelBatchingWeightedLateJobs_mem_NP :
     unboundedParallelBatchingWeightedLateJobsDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to UNBOUNDED PARALLEL-BATCHING WEIGHTED NUMBER OF LATE JOBS
-(`1|p-batch|Σw_iU_i`).** The reduction is polynomial-time and preserves the decision on every bit
-string.
-
-For the underlying NP-hardness result: Brucker et al. (1998); Brucker and Knust, class bat_p. -/
-public theorem_wanted satDec_polyManyOneRed_unboundedParallelBatchingWeightedLateJobs :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec unboundedParallelBatchingWeightedLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnboundedParallelBatchingWeightedLateJobs

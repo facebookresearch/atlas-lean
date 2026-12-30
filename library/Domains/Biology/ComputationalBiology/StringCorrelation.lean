@@ -131,42 +131,6 @@ private lemma isSuffix_of_isInfix_not_dropLast {α : Type*} {A l : List α}
     rw [hdl]
     exact ⟨s, (x :: xs).dropLast, rfl⟩
 
-private lemma not_both_isSuffix {α : Type*} {A B l : List α}
-    (hA : A <:+ l) (hB : B <:+ l) (hAB : ¬ A <:+: B) (hBA : ¬ B <:+: A) : False := by
-  rcases hA with ⟨sA, hsA⟩
-  rcases hB with ⟨sB, hsB⟩
-  have hlenA : sA.length + A.length = l.length := by
-    rw [← List.length_append, hsA]
-  have hlenB : sB.length + B.length = l.length := by
-    rw [← List.length_append, hsB]
-  by_cases hle : A.length ≤ B.length
-  · apply hAB
-    have hdrop : l.drop (l.length - A.length) = A := by
-      rw [← hsA, List.length_append]
-      have : sA.length + A.length - A.length = sA.length := by omega
-      rw [this, List.drop_left]
-    have hdropB : l.drop (l.length - A.length) = B.drop (B.length - A.length) := by
-      rw [← hsB, List.length_append]
-      have : sB.length + B.length - A.length = sB.length + (B.length - A.length) := by omega
-      rw [this, drop_append_add]
-    have heq : B.drop (B.length - A.length) = A := hdropB.symm.trans hdrop
-    have htd := List.take_append_drop (B.length - A.length) B
-    rw [heq] at htd
-    exact ⟨B.take (B.length - A.length), [], by rw [List.append_nil, htd]⟩
-  · apply hBA
-    have hdrop : l.drop (l.length - B.length) = B := by
-      rw [← hsB, List.length_append]
-      have : sB.length + B.length - B.length = sB.length := by omega
-      rw [this, List.drop_left]
-    have hdropA : l.drop (l.length - B.length) = A.drop (A.length - B.length) := by
-      rw [← hsA, List.length_append]
-      have : sA.length + A.length - B.length = sA.length + (A.length - B.length) := by omega
-      rw [this, drop_append_add]
-    have heq : A.drop (A.length - B.length) = B := hdropA.symm.trans hdrop
-    have htd := List.take_append_drop (A.length - B.length) A
-    rw [heq] at htd
-    exact ⟨A.take (A.length - B.length), [], by rw [List.append_nil, htd]⟩
-
 private lemma isInfix_of_dropLast {α : Type*} {A l : List α} (h : A <:+: l.dropLast) :
     A <:+: l :=
   h.trans (List.dropLast_prefix l).isInfix
@@ -527,14 +491,17 @@ private lemma avoidCount_eq_sum_firstCount (A : List α) (hA : A ≠ []) (n : �
 /-! ### Theorem 1: Guibas–Odlyzko avoidance generating function -/
 
 /-- **The avoidance generating function** (Guibas–Odlyzko, in Odlyzko 1985): for a word `A` of
-length `k ≥ 1` over an alphabet of `q = |α| ≥ 2` letters, the series `G(x) = ∑_n f(n) x^n`
+length `k ≥ 1` over any finite alphabet `α` of `q = |α|` letters, the series `G(x) = ∑_n f(n) x^n`
 satisfies `G(x) · (x^k + (1 - q x) c(x)) = c(x)`, where `c(x) = ∑ x^{k-r}` (`corrSeries A`),
 summed over `r ∈ corrSet A A`: the lengths `1 ≤ r ≤ k` for which the length-`r` suffix of `A`
 equals its length-`r` prefix (`r = k` included); with `x = 1 / z` this is
 `F(z) = z AA_z / (1 + (z - q) AA_z)`.
 
+Odlyzko (1985) and Guibas–Odlyzko (1981) assume an alphabet of size `q ≥ 2`; the statement for
+any finite alphabet `α` is proved here.
+
 Source: Odlyzko (1985), presenting Guibas and Odlyzko (1981). -/
-public theorem avoidSeries_mul_eq (A : List α) (hA : A ≠ []) (_hq : 2 ≤ Fintype.card α) :
+public theorem avoidSeries_mul_eq (A : List α) (hA : A ≠ []) :
     PowerSeries.mk (fun n => (avoidCount A n : ℤ)) *
         (PowerSeries.X ^ A.length + (1 - (Fintype.card α : PowerSeries ℤ) * PowerSeries.X) *
           corrSeries A) = corrSeries A := by
@@ -1258,7 +1225,8 @@ private lemma avoidCount₂_eq_sum_winCount (A B : List α) (hA : A ≠ [])
         have hsufB : B <:+ l₁ := by
           rw [hl_eq]
           exact isSuffix_of_isInfix_not_dropLast hx₂.2.1 hx₂.2.2.1
-        exact not_both_isSuffix hsufA hsufB hAB hBA
+        exact (List.suffix_or_suffix_of_suffix hsufA hsufB).elim
+          (fun h => hAB h.isInfix) (fun h => hBA h.isInfix)
     | inr x₁ =>
       cases p₂ with
       | inl x₂ =>
@@ -1271,7 +1239,8 @@ private lemma avoidCount₂_eq_sum_winCount (A B : List α) (hA : A ≠ [])
         have hsufA : A <:+ l₁ := by
           rw [hl_eq]
           exact isSuffix_of_isInfix_not_dropLast hx₂.2.1 hx₂.2.2.1
-        exact not_both_isSuffix hsufA hsufB hAB hBA
+        exact (List.suffix_or_suffix_of_suffix hsufA hsufB).elim
+          (fun h => hAB h.isInfix) (fun h => hBA h.isInfix)
       | inr x₂ =>
         rcases x₁ with ⟨rx₁, vx₁⟩
         rcases x₂ with ⟨rx₂, vx₂⟩
@@ -1382,7 +1351,8 @@ private lemma set_waitingTime_lt_eq (A B : List α) (hA : A ≠ [])
       intro hBinf
       have hsufA : A <:+ List.ofFn w := isSuffix_of_isInfix_not_dropLast hAinf hAdl
       have hsufB : B <:+ List.ofFn w := isSuffix_of_isInfix_not_dropLast hBinf hBdl
-      exact not_both_isSuffix hsufA hsufB hAB hBA
+      exact (List.suffix_or_suffix_of_suffix hsufA hsufB).elim
+        (fun h => hAB h.isInfix) (fun h => hBA h.isInfix)
     have hltB : (n : ℕ∞) < waitingTime B ω := by
       rw [lt_waitingTime_iff, hfun]
       exact hB_not

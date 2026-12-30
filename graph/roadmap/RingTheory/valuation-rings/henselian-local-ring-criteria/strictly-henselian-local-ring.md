@@ -7,13 +7,9 @@ A commutative local ring $R$ with residue field $k$ is **strictly Henselian** wh
 - [Henselian local ring](henselian-local-ring.md)
 - [Local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md)
 - [Residue field of a local ring](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
-- [Separable extension](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-extension.md)
+- [Separably closed field](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-extensions-over-separably-closed-field/root-tests-for-separably-closed-fields/splitting-separable-polynomials.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
-
-## Expansion
-
-A formal definition needs the separably closed residue-field predicate; specifying the Henselian condition alone does not define strict Henselianity.
 
 ## Sources
 

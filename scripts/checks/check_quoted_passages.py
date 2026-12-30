@@ -53,7 +53,7 @@ MODE_VARIABLE = "ATLAS_QUOTE_CHECK"
 
 PAGES = ":(glob)graph/roadmap/**/*.md"
 LEAN = ":(glob)**/*.lean"
-# AutoformBot's Lean files are the engine's data, not the library (scripts/check_copyright.py).
+# autoform's Lean files are the engine's data, not the library (scripts/check_copyright.py).
 NOT_ATLAS = ":(exclude)autoform/"
 REGULAR = ("100644", "100755")
 

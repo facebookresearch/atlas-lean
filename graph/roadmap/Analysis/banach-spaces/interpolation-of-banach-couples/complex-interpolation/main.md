@@ -24,17 +24,24 @@ with $T$ transfers the endpoint bounds.
 ## Depends on
 
 - [Normed vector spaces](../../normed-spaces/normed-space.md)
+- [Complete uniform spaces](../../../../Topology/uniform-spaces/complete-space.md)
+- [Sum of a compatible Banach couple](compatible-sum.md)
+- [Strip functions and their boundary norm](strip-functions.md)
+- [Evaluation and the complex interpolation space](interpolation-space.md)
+- [Bounded linear operators and the operator norm](../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Proof depends on
 
 - [Norm-preserving Hahn–Banach extension](../../duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-norm-preserving-extension.md)
 - [Hadamard three-lines inequality](three-lines.md)
+- [Completeness of the strip-function space](strip-completeness.md)
+- [Quotient seminorm as distance to a subspace](../../duality-and-weak-topologies/hahn-banach-theorem/norm-mk-ql-apply.md)
+- [Completeness of a quotient by a submodule](quotient-completeness.md)
 
 ## Expansion
 
-Separate the compatible-couple sum, the strip-function Banach space, bounded evaluation,
-the quotient construction and completeness, and the exact operator estimate. Treat zero
-bounds by a limiting argument and keep boundary continuity in the endpoint norms explicit.
+Link the bound for evaluation into the sum, completeness of the evaluation image
+in the quotient norm, and the exact operator estimate including zero endpoint bounds.
 
 ## Sources
 

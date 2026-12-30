@@ -33,7 +33,7 @@ where `(D f)(γ) = d/dt f(γ + t)|_{t = 0}` is the drift. This file defines the 
 space with its Lebesgue–Poisson measure, the state space `E = L¹(λ)`, the domain
 `D(A) = W ∩ E_m` of the generator, its graph, classical solutions, the weighted norms
 `‖f‖_{α,σ}` and the honesty threshold `m₀`; the well-posedness theorem itself is in
-`WantedExt.Biology.CancerGenomics.DriftDivisionFokkerPlanckWanted`.
+`Domains.Biology.CancerGenomics.DriftDivisionEvolution`.
 
 ## Conventions
 

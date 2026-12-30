@@ -117,10 +117,6 @@ private def oddProfile (s : ℕ) : Fin (s / 2) ⊕ Unit → List ℕ
   | .inl i => [s - (i.val + 1), i.val + 1, 0]
   | .inr _ => [s - 2, 1, 1]
 
-private theorem oddProfile_length (s : ℕ) (x : Fin (s / 2) ⊕ Unit) :
-    (oddProfile s x).length = 3 := by
-  cases x <;> rfl
-
 private theorem oddProfile_sorted {s : ℕ} (hs : 9 ≤ s) (x : Fin (s / 2) ⊕ Unit) :
     (oddProfile s x).SortedGE := by
   cases x with

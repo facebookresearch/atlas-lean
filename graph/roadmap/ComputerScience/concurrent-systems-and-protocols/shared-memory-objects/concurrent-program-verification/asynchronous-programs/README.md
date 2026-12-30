@@ -18,3 +18,7 @@ Finite-data programs whose recursive handlers post further handler instances int
 - [Configuration reachability and boundedness of asynchronous programs with cancel are undecidable](reachability-and-boundedness-with-cancel.md)
 - [Non-termination of asynchronous programs with cancel is undecidable](nontermination-with-cancel-is-undecidable.md)
 - [Liveness and configuration reachability of order-2 asynchronous programs are undecidable](order-2-asynchronous-programs-liveness.md)
+- [Clocked resetting machine](clocked-reset-machine.md)
+- [Clocked resetting converts reachability to bounded infinite computation](clocked-reset-bounded-computation.md)
+- [Weak counter-machine simulation by a program with cancel](cancel-weak-simulation-program.md)
+- [Dispatch correspondence for the weak simulation with cancel](cancel-weak-simulation-step.md)

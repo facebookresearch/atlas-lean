@@ -81,9 +81,8 @@ This is the choice of $\varepsilon$ that ends Gaudron and Rémond's proof of Lem
 side is the constant left after factoring $b^4 \max(1, h_F(A), h_F(B))$ out of the bound given by
 Autissier's matrix lemma.
 
-Source: É. Gaudron and G. Rémond, *Polarisations et isogénies*, Duke Math. J. 163 (2014),
-2057–2108, <https://doi.org/10.1215/00127094-2782528>, the end of the proof of Lemme 8.4,
-p. 2094. -/
+Source: [É. Gaudron and G. Rémond, *Polarisations et isogénies* (the end of the proof of
+Lemme 8.4, p. 2094)][gaudronremond2014polarisations]. -/
 theorem eightPeriods_constant_le_exp :
     6 * 16 ^ 2 / ((1 - 1 / 8) * π) * (136 + 68 * log (2 * π ^ 2 / (1 / 8))) ≤ exp 12.5 := by
   have hlog : log (2 * π ^ 2 / (1 / 8)) = 4 * log 2 + 2 * log π := by
@@ -114,16 +113,16 @@ theorem eightPeriods_constant_le_exp :
 
 /-- Gaudron and Rémond's constant $c_1(b) = 1600\, e^{12.5} (4b)^{64 b^2 + 12} b^6$.
 
-Source: É. Gaudron and G. Rémond, *Polarisations et isogénies*, Duke Math. J. 163 (2014),
-2057–2108, <https://doi.org/10.1215/00127094-2782528>, p. 2096. -/
+Source: [É. Gaudron and G. Rémond, *Polarisations et isogénies*
+(p. 2096)][gaudronremond2014polarisations]. -/
 noncomputable def c₁ (b : ℕ) : ℝ :=
   1600 * exp 12.5 * (4 * b : ℝ) ^ (64 * b ^ 2 + 12) * (b : ℝ) ^ 6
 
 /-- Gaudron and Rémond's constant
 $c_2(b) = 174 + \log 800 + (64 b^2 + 12) \log(4b) + 6 \log b$.
 
-Source: É. Gaudron and G. Rémond, *Polarisations et isogénies*, Duke Math. J. 163 (2014),
-2057–2108, <https://doi.org/10.1215/00127094-2782528>, p. 2096. -/
+Source: [É. Gaudron and G. Rémond, *Polarisations et isogénies*
+(p. 2096)][gaudronremond2014polarisations]. -/
 noncomputable def c₂ (b : ℕ) : ℝ :=
   174 + log 800 + (64 * (b : ℝ) ^ 2 + 12) * log (4 * b) + 6 * log b
 
@@ -133,9 +132,8 @@ $c_2(1) \approx 286.04$.
 The proof bounds $\log 800 \le 10 \log 2$, $\log(4b) \le 2 \log 2 + b - 1$ and
 $\log b \le b - 1$, with $\log 2 < 0.6931471808$.
 
-Source: É. Gaudron and G. Rémond, *Polarisations et isogénies*, Duke Math. J. 163 (2014),
-2057–2108, <https://doi.org/10.1215/00127094-2782528>, p. 2097 ("On majore $c_2(b)$ par
-$287 b^3$"). -/
+Source: [É. Gaudron and G. Rémond, *Polarisations et isogénies* (p. 2097, the bound of $c_2(b)$ by
+$287 b^3$)][gaudronremond2014polarisations]. -/
 theorem c₂_le (b : ℕ) (hb : 1 ≤ b) : c₂ b ≤ 287 * (b : ℝ) ^ 3 := by
   have hbR : (1 : ℝ) ≤ b := by exact_mod_cast hb
   have hl := log_two_lt_d9
@@ -162,8 +160,8 @@ $$1600 \times 287 \times e^{12.5} (4b)^{12} b^9 \le 2^{64 b^2}.$$
 The proof uses $e^{12.5} \le e^{13} < 2.7182818286^{13}$ and $b \le 2^{b-1}$, which reduce the
 inequality to $b = 1$.
 
-Source: É. Gaudron and G. Rémond, *Polarisations et isogénies*, Duke Math. J. 163 (2014),
-2057–2108, <https://doi.org/10.1215/00127094-2782528>, p. 2097. -/
+Source: [É. Gaudron and G. Rémond, *Polarisations et isogénies*
+(p. 2097)][gaudronremond2014polarisations]. -/
 theorem key_le_two_pow (b : ℕ) (hb : 1 ≤ b) :
     1600 * 287 * exp 12.5 * (4 * b : ℝ) ^ 12 * (b : ℝ) ^ 9 ≤ 2 ^ (64 * b ^ 2) := by
   obtain ⟨k, rfl⟩ : ∃ k, b = k + 1 := ⟨b - 1, by omega⟩
@@ -209,9 +207,9 @@ $$c_1(b)\, c_2(b) \le (8b)^{64 b^2}.$$
 It is the product of `GaudronRemond.c₂_le` and `GaudronRemond.key_le_two_pow` with
 $(4b)^{64 b^2}$.
 
-Source: É. Gaudron and G. Rémond, *Polarisations et isogénies*, Duke Math. J. 163 (2014),
-2057–2108, <https://doi.org/10.1215/00127094-2782528>, the definitions of $c_1(b)$ and $c_2(b)$,
-p. 2096, and the estimate $c(b) \le (8b)^{64 b^2}$ for $c(b) = c_1(b) c_2(b)$, p. 2097. -/
+Source: [É. Gaudron and G. Rémond, *Polarisations et isogénies* (the definitions of $c_1(b)$ and
+$c_2(b)$, p. 2096, and the estimate $c(b) \le (8b)^{64 b^2}$ for $c(b) = c_1(b) c_2(b)$,
+p. 2097)][gaudronremond2014polarisations]. -/
 theorem c₁_mul_c₂_le (b : ℕ) (hb : 1 ≤ b) : c₁ b * c₂ b ≤ (8 * b : ℝ) ^ (64 * b ^ 2) := by
   have hc₁ : 0 ≤ c₁ b := by rw [c₁]; positivity
   calc c₁ b * c₂ b ≤ c₁ b * (287 * (b : ℝ) ^ 3) := mul_le_mul_of_nonneg_left (c₂_le b hb) hc₁
@@ -258,11 +256,11 @@ $\nu, \nu_i \ge 0$; the inequality does not need these hypotheses.
 This is the computation of the proof of Lemme 9.3, with $L = \Lambda \Lambda'$, $L_i = \Lambda_i$,
 $\nu = \nu(A)$ and $\nu_i = \nu(A_i)$, the bounds for $L$ and $L_i$ being those of Lemme 9.2.
 
-Source: É. Gaudron and G. Rémond, *Polarisations et isogénies*, Duke Math. J. 163 (2014),
-2057–2108, <https://doi.org/10.1215/00127094-2782528>, the proof of Lemme 9.3, pp. 2099–2100
-(the bound $g^{5g} (9g)^{32 g^2 + 32 g \sum_i n_i^2 g_i d_i}
+Source: [É. Gaudron and G. Rémond, *Polarisations et isogénies* (the proof of Lemme 9.3,
+pp. 2099–2100 (the bound $g^{5g} (9g)^{32 g^2 + 32 g \sum_i n_i^2 g_i d_i}
 P^{256 (g \nu(A) + \sum_i n_i^2 g_i d_i \nu(A_i))}$, the bounds $d_i \le d_i \nu(A_i) \le 2 g_i^2$
-and $\nu(A) \le 2 g^2$, and $g^{5g} \le (9g)^{32 g^2 (g^2 - 1)}$). -/
+and $\nu(A) \le 2 g^2$, and
+$g^{5g} \le (9g)^{32 g^2 (g^2 - 1)}$))][gaudronremond2014polarisations]. -/
 theorem isogeny_bound_exponents {t : ℕ} (g : ℕ) (hg : 1 ≤ g) (n gi d : Fin t → ℕ)
     (hsum : ∑ i, n i * gi i = g) (ν : ℝ) (νi : Fin t → ℝ) (hν : ν ≤ 2 * (g : ℝ) ^ 2)
     (hd : ∀ i, d i ≤ 2 * gi i ^ 2) (hdν : ∀ i, (d i : ℝ) * νi i ≤ 2 * (gi i : ℝ) ^ 2)

@@ -17,11 +17,15 @@ This strengthens the undecidability of DTA membership for timed automata with tw
 
 ## Proof depends on
 
-None.
+- [Lossy counter machines](../../../../ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/parameterized-and-infinite-state-verification/lossy-counter-machines/lossy-counter-machines.md)
+- [Equivalence of reachability-set finiteness and boundedness of the sum of the counters](../../../../ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/parameterized-and-infinite-state-verification/lossy-counter-machines/finiteness-for-lossy-counter-machines-sigma01-complete.md)
 
 ## Expansion
 
-As for register automata, the proof reduces the finiteness problem for lossy counter machines with $4$ counters (Mayr). A counter valuation $u$ is written $c_1^{u(c_1)}\cdots c_4^{u(c_4)}$, and a run $(p_0,u_0)\to\cdots\to(p_n,u_n)$ is encoded backwards as the timed word $p_n\delta_nu_n\cdots p_1\delta_1u_1\,p_0u_0$, consecutive configurations one time unit apart and every surviving unit of a counter matched with an occurrence exactly one time unit later. Read backwards, counters may only grow spontaneously, so the only error to detect is a unit without a match one time unit later, which a one-clock automaton without $\varepsilon$-transitions can guess; $A$ accepts the timed words that are not reversal encodings. If the machine reaches finitely many configurations, of size at most $k$, the encodings are recognized by a deterministic automaton with $k+1$ clocks, hence so is their complement $L(A)$. Otherwise a deterministic automaton with $k$ clocks reading the encoding of a run with a counter above $k$ must forget a time stamp $t$, and perturbing its partner at $t+1$ produces a non-encoding that it still treats as an encoding.
+- Undecidability of the finiteness problem for lossy counter machines with $4$ counters (Mayr).
+- Effective construction of a one-clock nondeterministic timed automaton without $\varepsilon$-transitions accepting exactly the words that are not reverse timed encodings of runs.
+- Deterministic recognition of the error language when every reachable counter sum is at most $k$: the $k+1$ clock bound and the $m$-DTA case for each fixed $m>0$.
+- The forgotten-timestamp obstruction to recognition of the error language by any DTA when the reachable counter sums are unbounded.
 
 ## Sources
 

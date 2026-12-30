@@ -16,14 +16,9 @@ Every word has a $p$-stable normal form, and it is unique: two $p$-stable normal
 
 ## Proof depends on
 
+- [Existence of p-stable factorizations](existence-of-p-stable-factorizations.md)
 - [Nontrivial rotations move a primitive word](../../../../Combinatorics/combinatorics-on-words/finite-words/lyndon-and-primitive-words/rotate-ne-of-is-primitive-word.md)
-
-## Expansion
-
-The definition is the source's Definition 2.6 and uniqueness its Proposition 2.7, proved by induction on $k$: minimality forces $k = \ell$; comparing the shorter of $u_0, v_0$ with the other and using that a primitive word $p$ occurs in $p^2$ only as a prefix or a suffix gives $u_0 = v_0$, then $\alpha_1 = \beta_1$, and the rest is the normal form of the remaining suffix. The occurrence fact is the statement that nontrivial rotations move a primitive word: if $p^2 = x p y$ with $x, y$ nonempty, then $p = x t$ with $|t| = |y|$ and the occurrence reads $p = t x$, a nontrivial rotation of $p$.
-
-This page becomes ready once existence of the normal form for every word is a page of its own; the report leaves it to Problem 2.1, a greedy computation of the $p$-stable normal form.
 
 ## Sources
 
-- Volker Diekert, "Makanin's Algorithm for Solving Word Equations with Regular Constraints", Report Nr. 1998/02, Fakultät Informatik, Universität Stuttgart (1998), https://elib.uni-stuttgart.de/server/api/core/bitstreams/3846bd76-7ca9-4e0d-8595-75cc76db3018/content; with minor modifications Chapter 12, "Makanin's Algorithm", of M. Lothaire, *Algebraic Combinatorics on Words*, Cambridge University Press (2002), 387–442, https://doi.org/10.1017/CBO9781107326019.013, Definition 2.6 and Proposition 2.7 (Section 2.3, "Stable normal forms")
+- Volker Diekert, "Makanin's Algorithm for Solving Word Equations with Regular Constraints", Report Nr. 1998/02, Fakultät Informatik, Universität Stuttgart (1998), https://elib.uni-stuttgart.de/server/api/core/bitstreams/3846bd76-7ca9-4e0d-8595-75cc76db3018/content, Definition 2.6 and Proposition 2.7 (Section 2.3, "Stable normal forms"); with minor modifications Chapter 12, "Makanin's Algorithm", of M. Lothaire, *Algebraic Combinatorics on Words*, Cambridge University Press (2002), 387–442, https://doi.org/10.1017/CBO9781107326019.013, the definition in Section 12.1.5 ("Stable normal forms") and Proposition 12.1.6, as numbered in the authors' copy of the chapter, http://www-igm.univ-mlv.fr/~berstel/Lothaire/ChapitresACW/C12.ps

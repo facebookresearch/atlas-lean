@@ -126,8 +126,6 @@ private lemma exp_12 : cexp (π * I / 12) = cexp (π * I / 24) ^ 2 := by
 private lemma exp_6 : cexp (π * I / 6) = cexp (π * I / 24) ^ 4 := by
   rw [← exp_eq_eps_pow]; congr 1; push_cast; ring
 
-private lemma exp_neg' (x : ℂ) : cexp (-x) = (cexp x)⁻¹ := Complex.exp_neg x
-
 private lemma I_eq_eps_pow : I = cexp (π * I / 24) ^ 12 := by
   rw [← exp_eq_eps_pow, show (π : ℂ) * I * ((12 : ℕ) : ℂ) / 24 = π / 2 * I by push_cast; ring,
     exp_mul_I]
@@ -157,7 +155,7 @@ theorem weberF_add_one {z : ℂ} (hz : 0 < z.im) :
 theorem weberF1_add_one {z : ℂ} (hz : 0 < z.im) :
     weberF1 (z + 1) = cexp (-(π * I / 24)) * weberF z := by
   have h0 := eta_ne_zero' hz
-  rw [weberF, weberF1, eta_add_one, exp_neg', exp_12]
+  rw [weberF, weberF1, eta_add_one, Complex.exp_neg, exp_12]
   have := eps_ne_zero
   field_simp
 
@@ -199,7 +197,7 @@ theorem weberF_neg_inv {z : ℂ} (hz : 0 < z.im) : weberF (-1 / z) = weberF z :=
   have e1 : ModularForm.eta ((z + 1) / 2) = cexp (π * I / 12) * ModularForm.eta a := by
     rw [← eta_add_one]; congr 1; simp [a]
   rw [weberF, weberF, key, eta_neg_inv hc', eta_neg_inv hz, hc, eta_sub_two, eta_neg_inv ha', e1,
-    exp_neg', exp_neg', exp_12, exp_6, sqrt_I_eq]
+    Complex.exp_neg, Complex.exp_neg, exp_12, exp_6, sqrt_I_eq]
   have := eps_ne_zero
   have h0 := eta_ne_zero' hz
   have h0a := eta_ne_zero' ha'
@@ -536,7 +534,7 @@ private lemma eps_pow_24 : cexp (π * I / 24) ^ 24 = -1 := by
   rw [show 24 = 12 * 2 by rfl, pow_mul, ← I_eq_eps_pow, I_sq]
 
 private lemma exp_neg_pow_24 : cexp (-(π * I / 24)) ^ 24 = -1 := by
-  rw [exp_neg', inv_pow, show 24 = 12 * 2 by rfl, pow_mul, ← I_eq_eps_pow, I_sq]; norm_num
+  rw [Complex.exp_neg, inv_pow, show 24 = 12 * 2 by rfl, pow_mul, ← I_eq_eps_pow, I_sq]; norm_num
 
 -- The three level-two functions `𝔣²⁴`, `-𝔣₁²⁴`, `-𝔣₂²⁴`, permuted by `T` and `S`.
 private def wA (z : ℂ) : ℂ := weberF z ^ 24

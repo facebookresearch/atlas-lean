@@ -226,31 +226,34 @@ theorem flatten_conjTranspose
   ext ⟨b, s⟩ ⟨a, r⟩
   rfl
 
-/-- Let `R` be a semiring. Let `m` be a finite index type. Let `i` be a finite index type. Let `A` be a
-module over `R`. `A` has a multiplication. `A` has a star operation. On finite square indices,
-flattening is a star-algebra equivalence.
+/-- Let `R` be a type of scalars. Let `m` be a finite index type. Let `i` be a finite index type.
+Let `A` be an additive commutative monoid with a scalar action of `R`. `A` has a multiplication.
+`A` has a star operation. On finite square indices, flattening is a star-algebra equivalence. The
+case of a semiring `R` and an `R`-module `A` is a special case.
 -/
 def flattenStarAlgEquiv
     (R : Type uR)
     {m : Type um} {i : Type ui} {A : Type uA}
     [Fintype m] [Fintype i]
-    [Semiring R] [AddCommMonoid A] [Mul A] [Module R A] [Star A] :
+    [AddCommMonoid A] [Mul A] [SMul R A] [Star A] :
     CStarMatrix m m (CStarMatrix i i A) ≃⋆ₐ[R]
       CStarMatrix (m × i) (m × i) A where
-  __ := flattenLinearEquiv R
+  __ := flattenAddEquiv
   map_mul' := flatten_mul
+  map_smul' _ _ := rfl
   map_star' := flatten_conjTranspose
 
-/-- Let `R` be a semiring. Let `m` be a finite index type. Let `i` be a finite index type. Let `A` be a
-module over `R`. `A` has a multiplication. `A` has a star operation. For `M : CStarMatrix m m
-(CStarMatrix i i A)`. The square star-algebra equivalence acts by `flatten`.
+/-- Let `R` be a type of scalars. Let `m` be a finite index type. Let `i` be a finite index type.
+Let `A` be an additive commutative monoid with a scalar action of `R`. `A` has a multiplication.
+`A` has a star operation. For `M : CStarMatrix m m (CStarMatrix i i A)`. The square star-algebra
+equivalence acts by `flatten`. The case of a semiring `R` and an `R`-module `A` is a special case.
 -/
 @[simp]
 theorem flattenStarAlgEquiv_apply
     (R : Type uR)
     {m : Type um} {i : Type ui} {A : Type uA}
     [Fintype m] [Fintype i]
-    [Semiring R] [AddCommMonoid A] [Mul A] [Module R A] [Star A]
+    [AddCommMonoid A] [Mul A] [SMul R A] [Star A]
     (M : CStarMatrix m m (CStarMatrix i i A)) :
     flattenStarAlgEquiv R M = flatten M :=
   rfl
@@ -385,42 +388,74 @@ theorem flattenFinEquiv_symm_apply
     flattenFinEquiv.symm M = unflattenFin M :=
   rfl
 
-/-- Let `R` be a semiring. Let `A` be a module over `R`. `A` has a multiplication. `A` has a star
-operation. For natural numbers `m` and `n`. Square finite nested matrices are star-algebra
-equivalent to matrices of size the product of the two sizes.
+set_option backward.isDefEq.respectTransparency.types false in
+/-- Let `R` be a type of scalars. Let `A` be an additive commutative monoid with a scalar action of
+`R`. `A` has a multiplication. `A` has a star operation. For natural numbers `m` and `n`. Square
+finite nested matrices are star-algebra equivalent to matrices of size the product of the two
+sizes. The case of a semiring `R` and an `R`-module `A` is a special case.
 -/
 def flattenFinStarAlgEquiv
     (R : Type uR) (A : Type uA) (m n : ℕ)
-    [Semiring R] [AddCommMonoid A] [Mul A] [Module R A] [Star A] :
+    [AddCommMonoid A] [Mul A] [SMul R A] [Star A] :
     CStarMatrix (Fin m) (Fin m)
         (CStarMatrix (Fin n) (Fin n) A) ≃⋆ₐ[R]
       CStarMatrix (Fin (m * n)) (Fin (m * n)) A :=
   (flattenStarAlgEquiv R).trans
-    (CStarMatrix.reindexₐ R A
-      (finProdFinEquiv : Fin m × Fin n ≃ Fin (m * n)))
+    { toFun := fun M => Matrix.reindex
+        (finProdFinEquiv : Fin m × Fin n ≃ Fin (m * n))
+        (finProdFinEquiv : Fin m × Fin n ≃ Fin (m * n)) M
+      invFun := fun M => Matrix.reindex
+        (finProdFinEquiv : Fin m × Fin n ≃ Fin (m * n)).symm
+        (finProdFinEquiv : Fin m × Fin n ≃ Fin (m * n)).symm M
+      left_inv := fun M => by ext; simp
+      right_inv := fun M => by
+        ext x y
+        change M ((finProdFinEquiv : Fin m × Fin n ≃ Fin (m * n))
+            ((finProdFinEquiv : Fin m × Fin n ≃ Fin (m * n)).symm x))
+          ((finProdFinEquiv : Fin m × Fin n ≃ Fin (m * n))
+            ((finProdFinEquiv : Fin m × Fin n ≃ Fin (m * n)).symm y)) = M x y
+        rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl
+      map_mul' := fun M N => by
+        ext x y
+        simp only [mul_apply]
+        refine Fintype.sum_equiv finProdFinEquiv _ _ ?_
+        intro k
+        simp
+      map_star' := fun M => by
+        ext x y
+        change (star M) ((finProdFinEquiv : Fin m × Fin n ≃ Fin (m * n)).symm x)
+            ((finProdFinEquiv : Fin m × Fin n ≃ Fin (m * n)).symm y) =
+          star (M ((finProdFinEquiv : Fin m × Fin n ≃ Fin (m * n)).symm y)
+            ((finProdFinEquiv : Fin m × Fin n ≃ Fin (m * n)).symm x))
+        rw [star_apply] }
 
-/-- Let `R` be a semiring. Let `A` be a module over `R`. `A` has a multiplication. `A` has a star
-operation. For natural numbers `m` and `n` and `M : CStarMatrix (Fin m) (Fin m) (CStarMatrix (Fin n)
-(Fin n) A)`. The canonical finite square star-algebra equivalence acts by `flattenFin`.
+/-- Let `R` be a type of scalars. Let `A` be an additive commutative monoid with a scalar action of
+`R`. `A` has a multiplication. `A` has a star operation. For natural numbers `m` and `n` and
+`M : CStarMatrix (Fin m) (Fin m) (CStarMatrix (Fin n) (Fin n) A)`. The canonical finite square
+star-algebra equivalence acts by `flattenFin`. The case of a semiring `R` and an `R`-module `A` is a
+special case.
 -/
 @[simp]
 theorem flattenFinStarAlgEquiv_apply
     (R : Type uR) (A : Type uA) (m n : ℕ)
-    [Semiring R] [AddCommMonoid A] [Mul A] [Module R A] [Star A]
+    [AddCommMonoid A] [Mul A] [SMul R A] [Star A]
     (M : CStarMatrix (Fin m) (Fin m)
       (CStarMatrix (Fin n) (Fin n) A)) :
     flattenFinStarAlgEquiv R A m n M = flattenFin M :=
   rfl
 
-/-- Let `R` be a semiring. Let `A` be a module over `R`. `A` has a multiplication. `A` has a star
-operation. For natural numbers `m` and `n`, `M : CStarMatrix (Fin m) (Fin m) (CStarMatrix (Fin n)
-(Fin n) A)` and `x` and `y : Fin (m * n)`. Entry formula for the canonical finite square
-star-algebra equivalence.
+/-- Let `R` be a type of scalars. Let `A` be an additive commutative monoid with a scalar action of
+`R`. `A` has a multiplication. `A` has a star operation. For natural numbers `m` and `n`,
+`M : CStarMatrix (Fin m) (Fin m) (CStarMatrix (Fin n) (Fin n) A)` and `x` and `y : Fin (m * n)`.
+Entry formula for the canonical finite square star-algebra equivalence. The case of a semiring `R`
+and an `R`-module `A` is a special case.
 -/
 @[simp]
 theorem flattenFinStarAlgEquiv_apply_entry
     (R : Type uR) (A : Type uA) (m n : ℕ)
-    [Semiring R] [AddCommMonoid A] [Mul A] [Module R A] [Star A]
+    [AddCommMonoid A] [Mul A] [SMul R A] [Star A]
     (M : CStarMatrix (Fin m) (Fin m)
       (CStarMatrix (Fin n) (Fin n) A))
     (x y : Fin (m * n)) :

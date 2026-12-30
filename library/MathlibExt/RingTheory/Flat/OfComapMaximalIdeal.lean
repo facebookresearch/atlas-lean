@@ -42,6 +42,8 @@ import Mathlib.RingTheory.Localization.AtPrime.Basic
 import Mathlib.Algebra.Module.Torsion.Basic
 import Mathlib.LinearAlgebra.DirectSum.Finsupp
 import Mathlib.LinearAlgebra.TensorProduct.Tower
+import Mathlib.RingTheory.TensorProduct.Finite
+import MathlibExt.Algebra.Category.ModuleCat.LocalizationUnitIso
 
 /-!
 # The local criterion for flatness
@@ -502,39 +504,6 @@ private theorem range_lTensor_inclusion_le_smul (𝔞 J 𝔟 : Ideal R) (h𝔟 :
 
 variable {S : Type*} [CommRing S] [Algebra R S] [Module S M] [IsScalarTower R S M]
 
-private theorem finite_lTensor_ideal [IsNoetherianRing R] [Module.Finite S M] (𝔞 : Ideal R) :
-    Module.Finite S (M ⊗[R] 𝔞) := by
-  classical
-  have h𝔞 : (⊤ : Submodule R 𝔞).FG := Module.Finite.fg_top
-  obtain ⟨t, ht⟩ := h𝔞
-  obtain ⟨s, hs⟩ := (Module.Finite.fg_top (R := S) (M := M))
-  refine ⟨⟨(s ×ˢ t).image (fun p => p.1 ⊗ₜ[R] p.2), ?_⟩⟩
-  rw [eq_top_iff]
-  rintro z -
-  induction z using TensorProduct.inductionOn with
-  | tmul m a =>
-    have hm : m ∈ Submodule.span S (s : Set M) := by rw [hs]; exact Submodule.mem_top
-    have ha : a ∈ Submodule.span R (t : Set 𝔞) := by rw [ht]; exact Submodule.mem_top
-    induction hm using Submodule.span_induction with
-    | mem m hm =>
-      induction ha using Submodule.span_induction with
-      | mem a ha =>
-        apply Submodule.subset_span
-        simp only [Finset.coe_image, Finset.coe_product, Set.mem_image, Set.mem_prod,
-          Prod.exists]
-        exact ⟨m, a, ⟨hm, ha⟩, rfl⟩
-      | zero => simp
-      | add a b _ _ iha ihb => rw [TensorProduct.tmul_add]; exact Submodule.add_mem _ iha ihb
-      | smul r a _ iha =>
-        rw [TensorProduct.tmul_smul, ← algebraMap_smul S r]
-        exact Submodule.smul_mem _ _ iha
-    | zero => simp
-    | add m m' _ _ ihm ihm' => rw [TensorProduct.add_tmul]; exact Submodule.add_mem _ ihm ihm'
-    | smul r m _ ihm =>
-      rw [← TensorProduct.smul_tmul']
-      exact Submodule.smul_mem _ _ ihm
-  | add x y hx hy => exact Submodule.add_mem _ hx hy
-
 private theorem flat_of_torVanish_pow [IsNoetherianRing R] [IsNoetherianRing S] [Module.Finite S M]
     (I : Ideal R) (hIS : I.map (algebraMap R S) ≤ (⊥ : Ideal S).jacobson)
     (hTV : ∀ (n : ℕ) (N : Type u) [AddCommGroup N] [Module R N],
@@ -576,7 +545,8 @@ private theorem flat_of_torVanish_pow [IsNoetherianRing R] [IsNoetherianRing S] 
     have h2 : x ∈ LinearMap.range ((Submodule.inclusion hle').lTensor M) :=
       LinearMap.range_comp_le_range _ _ h1
     exact range_lTensor_inclusion_le_smul 𝔞 (I ^ m) (I ^ m * 𝔞) le_rfl hle' h2
-  have : Module.Finite S (M ⊗[R] 𝔞) := finite_lTensor_ideal 𝔞
+  have : Module.Finite S (M ⊗[R] 𝔞) :=
+    Module.Finite.equiv (TensorProduct.AlgebraTensorModule.cancelBaseChange R S S M 𝔞)
   have hmemS : ∀ m : ℕ, x ∈ ((I.map (algebraMap R S)) ^ m • ⊤ : Submodule S (M ⊗[R] 𝔞)) := by
     intro m
     have key : ∀ y ∈ (I ^ m • ⊤ : Submodule R (M ⊗[R] 𝔞)),
@@ -603,28 +573,6 @@ section Split
 
 variable {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
 variable {S : Type*} [CommRing S] [Algebra R S] [Module S M] [IsScalarTower R S M]
-
-private theorem isLocalizedModule_id_of_units (T : Submonoid R)
-    (hT : ∀ t : T, IsUnit (algebraMap R S t)) :
-    IsLocalizedModule T (LinearMap.id : M →ₗ[R] M) where
-  map_units t := by
-    obtain ⟨w, hw⟩ := hT t
-    rw [Module.End.isUnit_iff]
-    have hsmul : ∀ m : M, (t : R) • m = (w : S) • m := fun m => by
-      rw [hw, algebraMap_smul]
-    constructor
-    · intro a b hab
-      have hab' : (t : R) • a = (t : R) • b := hab
-      rw [hsmul, hsmul] at hab'
-      have := congrArg (fun m => (↑w⁻¹ : S) • m) hab'
-      simp only [smul_smul, Units.inv_mul, one_smul] at this
-      exact this
-    · intro b
-      refine ⟨(↑w⁻¹ : S) • b, ?_⟩
-      change (t : R) • ((↑w⁻¹ : S) • b) = b
-      rw [hsmul, smul_smul, Units.mul_inv, one_smul]
-  surj y := ⟨(y, 1), by simp⟩
-  exists_of_eq h := ⟨1, by simpa using h⟩
 
 private theorem isTorsionBySet_baseChange (p : Ideal R) [p.IsPrime] {Q : Type*} [AddCommGroup Q]
     [Module R Q] (hQ : Module.IsTorsionBySet R Q p) :
@@ -654,7 +602,8 @@ private theorem lTensor_injective_of_torsion (p : Ideal R) [p.IsPrime]
     Function.Injective (g.lTensor M) := by
   let Rp := Localization.AtPrime p
   have : IsLocalizedModule p.primeCompl (LinearMap.id : M →ₗ[R] M) :=
-    isLocalizedModule_id_of_units (S := S) p.primeCompl hunit
+    IsLocalizedModule.idOfBijectiveSmul _ fun t => by
+      simpa only [algebraMap_smul] using (hunit t).smul_bijective (β := M)
   let : Module Rp M := IsLocalizedModule.module p.primeCompl (LinearMap.id : M →ₗ[R] M)
   have : IsScalarTower R Rp M :=
     IsLocalizedModule.isScalarTower_module p.primeCompl (LinearMap.id : M →ₗ[R] M)

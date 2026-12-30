@@ -12,7 +12,7 @@ public import CSLibExt.Complexity.NPComplete.PartitionIntoHamiltonianSubgraphsDe
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameDistinct
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -133,25 +133,6 @@ private theorem exists_cover {n : ℕ} {ps : List Bits} (hw : WellFormed (n, ps.
 
 /-! ### Distinctness by decoded key -/
 
-private def distinctFrames (x : Bits) : Bool := FrameCount.countCheck false x [true, true]
-
-private theorem distinctFrames_iff {x : Bits} {ps : List Bits}
-    (h : undelimitBlocks x = some ps) : distinctFrames x = true ↔ ps.Nodup := by
-  simp only [distinctFrames, FrameCount.countCheck, h, List.all_eq_true, beq_iff_eq,
-    decide_eq_false_iff_not, List.length_cons, List.length_nil, List.nodup_iff_count_eq_one]
-  exact forall_congr' fun p => forall_congr' fun hp => by
-    have := List.count_pos_iff.mpr hp
-    omega
-
--- The multiplicity test on two frames compares the payloads bit for bit.
-private def sameFrame (p q : Bits) : Bool := !distinctFrames (delimit p ++ delimit q)
-
-private theorem sameFrame_iff (p q : Bits) : sameFrame p q = true ↔ p = q := by
-  have h : undelimitBlocks (delimit p ++ delimit q) = some [p, q] := by
-    simpa using undelimitBlocks_flatten_delimit [p, q]
-  rw [sameFrame, Bool.not_eq_true', ← Bool.not_eq_true, distinctFrames_iff h]
-  simp
-
 private def uniqueBy {α : Type} [DecidableEq α] (key : Bits → α) (x : Bits) : Bool :=
   distinctFrames x && allF (fun xs p => allF (fun a b =>
     !decide (key a = key b) || sameFrame a b) p xs) x x
@@ -163,14 +144,6 @@ private theorem uniqueBy_iff {α : Type} [DecidableEq α] (key : Bits → α) {x
     Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, sameFrame_iff, ← imp_iff_not_or]
   exact ⟨fun ⟨hd, hi⟩ => hd.map_on hi, fun hd =>
     ⟨hd.of_map _, (List.nodup_map_iff_inj_on (hd.of_map _)).mp hd⟩⟩
-
-private theorem polyDistinctFrames {x : Bits → Bits} (hx : IsPolyTime x) :
-    IsPolyTime fun s => distinctFrames (x s) :=
-  (StreamScan.polyPair hx (polyConst [true, true])).comp (FrameCount.isPolyTime_countCheck false)
-
-private theorem polySameFrame : IsPolyTime fun s => sameFrame (firstFrame s) (afterFrame s) :=
-  polyNotB (polyDistinctFrames
-    (polyPack polyFirstFrame (polyAfterFrame.comp StreamScan.polyDelimit)))
 
 private theorem polyUniqueBy {α : Type} [DecidableEq α] (key : Bits → α)
     (hk : IsPolyTime fun s => decide (key (firstFrame s) = key (afterFrame s)))

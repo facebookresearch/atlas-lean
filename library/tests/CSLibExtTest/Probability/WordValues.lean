@@ -76,6 +76,40 @@ private noncomputable def stopNow : StoppingSource Bool Unit where
   row _ := PMF.pure none
   reachesStop s := ⟨s, .refl, by simp⟩
 
+private def emptyOnly : WeightedNFA Bool Unit where
+  start := Set.univ
+  accept := Set.univ
+  step _ _ := ∅
+  weight _ _ _ _ := 0
+
+/-- Stopping immediately gives an accepted empty word. The CDF includes its atom at zero. -/
+private theorem evaluate_empty :
+    (emptyOnly.markovEvaluation (.inl stopNow)).1 = 0 ∧
+    (emptyOnly.markovEvaluation (.inl stopNow)).2 0 = 1 := by
+  have law : stopNow.wordLaw = Measure.dirac [] := by
+    apply Measure.ext_of_singleton
+    intro w
+    cases w <;> simp [StoppingSource.wordMass, stopNow, pathMass]
+  have val : emptyOnly.sumValue [] = 0 := by
+    apply le_antisymm
+    · let r : emptyOnly.FiniteRun [] := ⟨(), (), trivial, trivial, .nil ()⟩
+      exact (iInf_le (fun p : emptyOnly.FiniteRun [] => ((emptyOnly.pathSum p.path : ℝ) : EReal))
+        r).trans (by simp [r])
+    · apply le_iInf
+      rintro ⟨s, t, _, _, p⟩
+      cases p
+      simp
+  simp [WeightedNFA.markovEvaluation, law, signedMean, wordCDF, val]
+
+/-- The very same machine has no infinite run, so no finite threshold captures any mass. -/
+private theorem evaluate_no_run (x : ℝ) :
+    (emptyOnly.markovEvaluation (.inr (MarkovSource.uniform Bool))).2 x = 0 := by
+  have val (w : ℕ → Bool) : emptyOnly.limAvgValue w = ⊤ := by
+    rw [WeightedNFA.limAvgValue_eq_top_iff]
+    rintro ⟨r⟩
+    exact r.follows 0
+  simp [WeightedNFA.markovEvaluation, wordCDF, funext val]
+
 private theorem missing_zero_vs_positive :
     fork.sumValue [true] = ⊤ ∧ stopNow.wordMass [true] = 0 ∧
     0 < (StoppingSource.uniform Bool).wordMass [true] := by

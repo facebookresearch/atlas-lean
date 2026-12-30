@@ -65,10 +65,6 @@ def forgetMarkings (F : Family q n g T b) {m : ℕ} (a : Fin m → Fin n)
     (injective : Function.Injective a) : Family q m g T b :=
   ⟨retainMarkings F.curve a injective, F.map, F.over⟩
 
-theorem composeTarget_evaluation (F : Family q n g T b) (h : V ⟶ Y) (over : h ≫ r = q)
-    (i : Fin n) : evaluation (composeTarget F h over) i = evaluation F i ≫ h := by
-  exact (Category.assoc _ _ _).symm
-
 theorem forgetMarkings_evaluation (F : Family q n g T b) {m : ℕ} (a : Fin m → Fin n)
     (injective : Function.Injective a) (i : Fin m) :
     evaluation (forgetMarkings F a injective) i = evaluation F (a i) := rfl

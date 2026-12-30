@@ -20,7 +20,7 @@ and only if it is forced by some condition in $G$.
 ## Depends on
 
 - [Forcing notions and generic filters](generic-filter.md)
-- [Names and the generic extension M[G]](generic-extension.md)
+- [Valuation of forcing names and the generic extension](valuation-of-forcing-names.md)
 
 ## Proof depends on
 

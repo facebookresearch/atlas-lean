@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/asymptotically-good-quantum-ldpc-codes/dimension-of-a-tensor-code.md"}], "id": "af_d5d7526639593711e86fb674", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.finrank_tensorCode"}}]}

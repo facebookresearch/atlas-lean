@@ -1110,11 +1110,6 @@ private theorem idx_eq_zero_iff (a b c : ℕ) : idx a b c = 0 ↔ a = 0 ∧ b = 
     · simpa [idx_apply_two] using congrArg (fun f : Fin 3 →₀ ℕ => f 2) h
   · rintro ⟨rfl, rfl, rfl⟩; simp [idx]
 
-private theorem isUnit_of_constantCoeff_eq_one (f : Q3)
-    (hf : MvPowerSeries.constantCoeff f = 1) : IsUnit f := by
-  rw [MvPowerSeries.isUnit_iff_constantCoeff, hf]
-  exact isUnit_one
-
 private theorem inv_mul_cancel_of_constantCoeff_one (f : Q3)
     (hf : MvPowerSeries.constantCoeff f = 1) : f⁻¹ * f = 1 :=
   MvPowerSeries.inv_mul_cancel f (by rw [hf]; exact one_ne_zero)

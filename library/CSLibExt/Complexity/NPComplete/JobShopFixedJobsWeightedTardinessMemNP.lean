@@ -572,7 +572,7 @@ every fixed `k ≥ 3`.** A yes-instance has a polynomially bounded certificate c
 polynomial time. -/
 public theorem jobShopFixedJobsWeightedTardiness_mem_NP (k : ℕ) (_hk : 3 ≤ k) :
     jobShopFixedJobsWeightedTardinessDec k ∈ Cslib.Complexity.NP := by
-  obtain ⟨p, R, hR, hL⟩ := jobShopFixedJobsWeightedLateJobs_mem_NP k _hk
+  obtain ⟨p, R, hR, hL⟩ := jobShopFixedJobsWeightedLateJobs_mem_NP k
   refine ⟨C 2 * (X * (C 10 * X + C 13)) + 1 + p.comp (X + C 2 * (X * (C 10 * X + C 13)) + C 6),
     verify k p R, polyVerify k p hR, fun x => ⟨fun h => ?_, fun ⟨w, _, hv⟩ => ?_⟩⟩
   · obtain ⟨t, hc, hl, hlen⟩ := complete h

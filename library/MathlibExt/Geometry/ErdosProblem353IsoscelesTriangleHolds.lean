@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 /-
 Portions of this file are adapted from:
 
-`FormalConjectures/ErdosProblems/353.lean` (the definition `isoscelesTriangle` and the statement
-of the theorem):
+`FormalConjectures/ErdosProblems/353.lean` (the definitions `isoscelesTriangle` and `conjecture`
+and the two theorem statements):
 Copyright 2026 The Formal Conjectures Authors.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: The Formal Conjectures Authors.
@@ -22,18 +22,26 @@ public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 public import MathlibExt.Geometry.TwoD
 import MathlibExt.MeasureTheory.Measure.Lebesgue.TriangleArea
+import Mathlib.Analysis.Convex.Join
+import Mathlib.MeasureTheory.Measure.Prod
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 
 /-!
-# Isosceles triangles of area one
+# Isosceles triangles and trapezoids of area one
 
 Every measurable subset of the Euclidean plane of infinite measure contains the vertices
 of an isosceles triangle of area one. The proof takes a compact subset of positive measure
 and rotates points around a distant point by an angle depending on their distance from it.
 Generalized polar coordinates show that this map preserves measure. Its displacement tends
 to zero as the center recedes, giving an overlap with the compact subset.
+
+Fubini's theorem gives a single such triangle with a positive-measure set of translates
+in the given set. By Steinhaus, two of these translates differ by a short vector parallel
+to the base. Keeping one equal side of each triangle as a diagonal gives an isosceles
+trapezoid. Its two triangles along the first diagonal have areas `1 - t` and `t`, where
+`t` is the fraction of the base length by which we translated.
 
 Sources:
 - J. Koizumi, Isosceles trapezoids of unit area with vertices in sets of infinite planar measure,
@@ -51,7 +59,7 @@ open scoped EuclideanSpace
 namespace MathlibExt.Geometry.ErdosProblem353Wanted
 
 open Metric Set
-open scoped Pointwise
+open scoped Pointwise Topology
 
 /-- Infinite-measure sets contain area-1 isosceles triangles. -/
 def isoscelesTriangle : Prop :=
@@ -59,6 +67,13 @@ def isoscelesTriangle : Prop :=
     ∃ a ∈ A, ∃ b ∈ A, ∃ c ∈ A,
       IsIsosceles a b c ∧
       volume (convexHull ℝ {a, b, c}) = 1
+
+/-- Infinite-measure sets contain area-1 isosceles trapezoids. -/
+def conjecture : Prop :=
+  ∀ A : Set ℝ², MeasurableSet A → volume A = ⊤ →
+    ∃ a ∈ A, ∃ b ∈ A, ∃ c ∈ A, ∃ d ∈ A,
+      IsIsoscelesTrapezoid a b c d ∧
+      volume (convexHull ℝ {a, b, c, d}) = 1
 
 local notation "planeO" => (positiveOrientation : Orientation ℝ ℝ² (Fin 2))
 private noncomputable def sphereEquiv (f : ℝ² ≃ₗᵢ[ℝ] ℝ²) :
@@ -229,25 +244,20 @@ private lemma volume_triangle_eq_abs_oriented (a b c : ℝ²) :
     ring
   rw [toReal_volume_convexHull_triangle, orientedTriangleArea_eq_det, abs_div, hdet]
   norm_num
-private lemma areaTwist_triangle (c x : ℝ²) (hr : 2 ≤ ‖x - c‖ ^ 2) :
-    IsIsosceles x (areaTwist c x) c ∧
-      volume (convexHull ℝ ({x, areaTwist c x, c} : Set ℝ²)) = 1 := by
+
+private lemma areaTwist_oriented (c x : ℝ²) (hr : 2 ≤ ‖x - c‖ ^ 2) :
+    orientedTriangleArea x (areaTwist c x) c = 1 := by
   have hsin := unitAreaAngle_sin ‖x - c‖ hr
-  have harea : orientedTriangleArea x (areaTwist c x) c = 1 := by
-    simp only [orientedTriangleArea, vsub_eq_sub, areaTwist, add_sub_cancel_left, twist,
-      Orientation.rotation_apply, Real.Angle.cos_coe, Real.Angle.sin_coe,
-      map_add, map_smul, smul_eq_mul,
-      Orientation.areaForm_apply_self, Orientation.areaForm_rightAngleRotation_right,
-      real_inner_self_eq_norm_sq, mul_zero, zero_add]
-    rw [hsin]
-    have hpos : 0 < ‖x - c‖ ^ 2 := by linarith
-    have hn : ‖x - c‖ ≠ 0 := by intro h; simp [h] at hpos
-    field_simp [hn]
-  refine ⟨Or.inr (Or.inl ?_), ?_⟩
-  · rw [areaTwist_dist, dist_comm c x]
-  · have h := volume_triangle_eq_abs_oriented x (areaTwist c x) c
-    rw [harea, abs_one] at h
-    exact (ENNReal.toReal_eq_one_iff _).mp h
+  simp only [orientedTriangleArea, vsub_eq_sub, areaTwist, add_sub_cancel_left, twist,
+    Orientation.rotation_apply, Real.Angle.cos_coe, Real.Angle.sin_coe,
+    map_add, map_smul, smul_eq_mul,
+    Orientation.areaForm_apply_self, Orientation.areaForm_rightAngleRotation_right,
+    real_inner_self_eq_norm_sq, mul_zero, zero_add]
+  rw [hsin]
+  have hpos : 0 < ‖x - c‖ ^ 2 := by linarith
+  have hn : ‖x - c‖ ≠ 0 := by intro h; simp [h] at hpos
+  field_simp [hn]
+
 private lemma areaTwist_embedding (c : ℝ²) : MeasurableEmbedding (areaTwist c) := by
   have h := (Homeomorph.addLeft c).measurableEmbedding.comp
     ((twistEquiv unitAreaAngle unitAreaAngle_measurable).measurableEmbedding.comp
@@ -256,34 +266,43 @@ private lemma areaTwist_embedding (c : ℝ²) : MeasurableEmbedding (areaTwist c
   funext x
   change c + twist unitAreaAngle (x - c) = c + twist unitAreaAngle (x + -c)
   rw [sub_eq_add_neg]
-/--
-Resolved true: Every formalized target is proved. Koizumi (arXiv:2501.01914, Proc. Amer. Math.
-Soc.) proved that every measurable planar set of infinite measure contains the vertices of an
-isosceles trapezoid, an isosceles triangle, and a right-angled triangle of area 1; Kovač and
-Predojević (arXiv:2412.11725) proved the cyclic-quadrilateral case. Their negative answer for
-convex polygons with congruent sides concerns a source variant that is not formalized here
-(erdosproblems.com/353, checked 2026-10-22: proved (Lean)). This target holds: Koizumi
-(arXiv:2501.01914) gives the affirmative answer for isosceles triangles: such a set contains the
-vertices of an isosceles triangle of area 1. Source: Junnosuke Koizumi, Isosceles trapezoids of
-unit area with vertices in sets of infinite planar measure, arXiv:2501.01914 (trapezoid,
-isosceles-triangle, and right-triangle parts), Proc. Amer. Math. Soc. 153 (2025), 4753–4758,
-https://arxiv.org/abs/2501.01914; Kovač–Predojević [KoPr24], Polygons of unit area with vertices
-in sets of infinite planar measure, arXiv:2412.11725 (cyclic-quadrilateral positive and
-congruent-sides negative parts), https://arxiv.org/abs/2412.11725. Moved from
-`OpenConjectures/Geometry/ErdosProblem353`.
--/
-public theorem isoscelesTriangle_holds : isoscelesTriangle := by
-  intro A hA hvol
+
+-- A single pair of displacement vectors works for a positive-measure set of centers.
+-- Otherwise Fubini makes the overlap null at almost every center, contradicting the
+-- compact-set argument even after the exceptional translations are removed.
+private lemma many_translates {A : Set ℝ²} (hA : MeasurableSet A) (hvol : volume A = ⊤) :
+    ∃ v : ℝ², 2 ≤ ‖v‖ ^ 2 ∧
+      0 < volume {c : ℝ² | c ∈ A ∧ c + v ∈ A ∧ c + twist unitAreaAngle v ∈ A} := by
+  by_contra! h
+  let fits (v c : ℝ²) := 2 ≤ ‖v‖ ^ 2 ∧ c ∈ A ∧ c + v ∈ A ∧ c + twist unitAreaAngle v ∈ A
+  have hm : MeasurableSet {p : ℝ² × ℝ² | ¬ fits p.1 p.2} := by
+    change MeasurableSet {p : ℝ² × ℝ² | fits p.1 p.2}ᶜ
+    apply MeasurableSet.compl
+    exact (measurableSet_le measurable_const (measurable_fst.norm.pow_const 2)).inter
+      ((hA.preimage measurable_snd).inter
+        ((hA.preimage (measurable_snd.add measurable_fst)).inter
+          (hA.preimage (measurable_snd.add
+            ((twist_measurable _ unitAreaAngle_measurable).comp measurable_fst)))))
+  have hae : ∀ᵐ c : ℝ² ∂volume, ∀ᵐ v : ℝ² ∂volume, ¬ fits v c := by
+    apply (Measure.ae_ae_comm (p := fun v c ↦ ¬ fits v c) hm).mp
+    refine Filter.Eventually.of_forall fun v ↦ ?_
+    rw [ae_iff]
+    simp only [not_not]
+    by_cases hv : 2 ≤ ‖v‖ ^ 2
+    · simpa only [fits, hv, true_and] using nonpos_iff_eq_zero.mp (h v hv)
+    · simp [fits, hv]
+  let N := {c : ℝ² | ¬ (∀ᵐ v : ℝ² ∂volume, ¬ fits v c)}
+  have hlarge : volume (A \ N) = ⊤ := (measure_sdiff_null (ae_iff.mp hae)).trans hvol
   obtain ⟨K, hKA, hKc, hKpos⟩ := hA.exists_lt_isCompact
     (by rw [hvol]; exact ENNReal.zero_lt_top)
   obtain ⟨U, hKU, hUo, hUvol⟩ := K.exists_isOpen_lt_add (μ := volume)
     hKc.measure_lt_top.ne hKpos.ne'
   obtain ⟨δ, hδ, hδU⟩ := hKc.exists_thickening_subset_open hUo hKU
   obtain ⟨M, hM⟩ := hKc.isBounded.exists_norm_le
-  have hnb : ¬ Bornology.IsBounded A := by
+  have hnb : ¬ Bornology.IsBounded (A \ N) := by
     intro hb
-    exact (hb.measure_lt_top (μ := volume)).ne hvol
-  obtain ⟨c, hcA, hc⟩ : ∃ c ∈ A, M + 4 / δ + 2 < ‖c‖ := by
+    exact (hb.measure_lt_top (μ := volume)).ne hlarge
+  obtain ⟨c, ⟨hcA, hcN⟩, hc⟩ : ∃ c ∈ A \ N, M + 4 / δ + 2 < ‖c‖ := by
     by_contra! h
     exact hnb (isBounded_iff_forall_norm_le.mpr ⟨M + 4 / δ + 2, h⟩)
   have hfar (x : ℝ²) (hx : x ∈ K) : 4 / δ + 2 < ‖x - c‖ := by
@@ -304,14 +323,218 @@ public theorem isoscelesTriangle_holds : isoscelesTriangle := by
       have h := (div_lt_iff₀ hδ).1 (show 4 / δ < ‖x - c‖ by linarith [hfar x hx])
       linarith
     exact (areaTwist_displacement c x (hsq x hx)).trans_lt hsmall
-  have hmeasure : volume (areaTwist c '' K) = volume K := by
+  have hnull : volume {v : ℝ² | fits v c} = 0 := by
+    have hgood : ∀ᵐ v : ℝ² ∂volume, ¬ fits v c := not_not.mp hcN
+    simpa only [ae_iff, not_not] using hgood
+  let L := K \ (fun x : ℝ² ↦ x + -c) ⁻¹' {v | fits v c}
+  have hL : volume L = volume K :=
+    measure_sdiff_null ((measure_preimage_add_right volume (-c) _).trans hnull)
+  have hmeasure : volume (areaTwist c '' L) = volume K := by
+    rw [← hL]
     symm
     simpa only [Set.preimage_image_eq _ (areaTwist_embedding c).injective] using
-      (areaTwist_preserving c).measure_preimage_emb (areaTwist_embedding c) (areaTwist c '' K)
-  obtain ⟨y, hyK, hyT⟩ := nonempty_inter_of_measure_lt_add volume
-    ((areaTwist_embedding c).measurableSet_image.mpr hKc.isClosed.measurableSet)
-    hKU hTU (by rwa [hmeasure])
-  obtain ⟨x, hxK, rfl⟩ := hyT
-  exact ⟨x, hKA hxK, areaTwist c x, hKA hyK, c, hcA, areaTwist_triangle c x (hsq x hxK)⟩
+      (areaTwist_preserving c).measure_preimage_emb (areaTwist_embedding c) (areaTwist c '' L)
+  have hLU : areaTwist c '' L ⊆ U := (image_mono sdiff_subset).trans hTU
+  obtain ⟨y, ⟨x, ⟨hxK, hx⟩, rfl⟩, hyK⟩ := nonempty_inter_of_measure_lt_add volume
+    hKc.isClosed.measurableSet hLU hKU (by rwa [hmeasure])
+  apply hx
+  change fits (x + -c) c
+  rw [← sub_eq_add_neg]
+  exact ⟨hsq x hxK, hcA, by simpa using hKA hxK, hKA hyK⟩
+
+/--
+Resolved true: Every formalized target is proved. Koizumi (arXiv:2501.01914, Proc. Amer. Math.
+Soc.) proved that every measurable planar set of infinite measure contains the vertices of an
+isosceles trapezoid, an isosceles triangle, and a right-angled triangle of area 1; Kovač and
+Predojević (arXiv:2412.11725) proved the cyclic-quadrilateral case. Their negative answer for
+convex polygons with congruent sides concerns a source variant that is not formalized here
+(erdosproblems.com/353, checked 2026-10-22: proved (Lean)). This target holds: Koizumi
+(arXiv:2501.01914) gives the affirmative answer for isosceles triangles: such a set contains the
+vertices of an isosceles triangle of area 1. Source: Junnosuke Koizumi, Isosceles trapezoids of
+unit area with vertices in sets of infinite planar measure, arXiv:2501.01914 (trapezoid,
+isosceles-triangle, and right-triangle parts), Proc. Amer. Math. Soc. 153 (2025), 4753–4758,
+https://arxiv.org/abs/2501.01914; Kovač–Predojević [KoPr24], Polygons of unit area with vertices
+in sets of infinite planar measure, arXiv:2412.11725 (cyclic-quadrilateral positive and
+congruent-sides negative parts), https://arxiv.org/abs/2412.11725. Moved from
+`OpenConjectures/Geometry/ErdosProblem353`.
+-/
+public theorem isoscelesTriangle_holds : isoscelesTriangle := by
+  intro A hA hvol
+  obtain ⟨v, hv, hpos⟩ := many_translates hA hvol
+  obtain ⟨c, hc, hx, hy⟩ := nonempty_of_measure_ne_zero hpos.ne'
+  let x := c + v
+  have hy' : areaTwist c x ∈ A := by simpa only [areaTwist, x, add_sub_cancel_left] using hy
+  refine ⟨x, hx, areaTwist c x, hy', c, hc, Or.inr (Or.inl ?_), ?_⟩
+  · rw [areaTwist_dist, dist_comm c x]
+  · apply (ENNReal.toReal_eq_one_iff _).mp
+    rw [volume_triangle_eq_abs_oriented, areaTwist_oriented, abs_one]
+    simpa only [x, add_sub_cancel_left] using hv
+
+private lemma sign_of_area_pos {a b c : ℝ²} (h : 0 < orientedTriangleArea a b c) :
+    (∡ a b c).sign = -1 := by
+  rw [← oangle_rotate_sign a b c, ← Real.Angle.toReal_neg_iff_sign_neg,
+    EuclideanGeometry.oangle, Orientation.oangle, Complex.arg_coe_angle_toReal_eq_arg,
+    Complex.arg_neg_iff, Orientation.kahler_apply_apply]
+  simp only [Complex.add_im, Complex.ofReal_im, Complex.smul_im, Complex.I_im,
+    smul_eq_mul, mul_one, zero_add]
+  rw [Orientation.areaForm_swap]
+  unfold orientedTriangleArea at h
+  linarith
+
+-- The diagonal `ac` cuts the quadrilateral into two triangles. For a point of the
+-- join of the diagonals, split its endpoint on `db` at the crossing point.
+private lemma split_at_crossing {a b c d p : ℝ²} (hp : p ∈ segment ℝ a c)
+    (hp' : p ∈ range (AffineMap.lineMap d b : ℝ → ℝ²)) :
+    convexHull ℝ ({a, b, c, d} : Set ℝ²) =
+      convexHull ℝ ({a, b, c} : Set ℝ²) ∪ convexHull ℝ ({a, d, c} : Set ℝ²) := by
+  refine Subset.antisymm ?_ (union_subset (convexHull_mono (by grind))
+    (convexHull_mono (by grind)))
+  rw [show ({a, b, c, d} : Set ℝ²) = {a, c, d, b} by ext; simp; tauto, ← convexJoin_segments]
+  intro z hz
+  obtain ⟨x, hx, y, hy, hz⟩ := mem_convexJoin.mp hz
+  have hseg (u : ℝ²) : segment ℝ a c ⊆ convexHull ℝ ({a, u, c} : Set ℝ²) :=
+    segment_subset_convexHull (by simp) (by simp)
+  have hb : b ∈ convexHull ℝ ({a, b, c} : Set ℝ²) := subset_convexHull ℝ _ (by simp)
+  have hd : d ∈ convexHull ℝ ({a, d, c} : Set ℝ²) := subset_convexHull ℝ _ (by simp)
+  suffices y ∈ convexHull ℝ ({a, b, c} : Set ℝ²) ∪ convexHull ℝ ({a, d, c} : Set ℝ²) by
+    exact this.imp (fun h ↦ (convex_convexHull _ _).segment_subset (hseg b hx) h hz)
+      (fun h ↦ (convex_convexHull _ _).segment_subset (hseg d hx) h hz)
+  rw [← insert_endpoints_openSegment] at hy
+  rcases hy with rfl | rfl | hy
+  · exact Or.inr hd
+  · exact Or.inl hb
+  rcases openSegment_subset_union d b hp' hy with rfl | hy | hy
+  · exact Or.inl (hseg b hp)
+  · exact Or.inr ((convex_convexHull _ _).openSegment_subset hd (hseg d hp) hy)
+  · exact Or.inl ((convex_convexHull _ _).openSegment_subset (hseg b hp) hb hy)
+
+-- Opposite signs put the two triangles in opposite closed half-planes. Their
+-- intersection on the separating line has zero area.
+private lemma diagonal_null {a b c d : ℝ²} (hb : 0 < orientedTriangleArea a b c)
+    (hd : orientedTriangleArea a d c < 0) :
+    volume (convexHull ℝ ({a, b, c} : Set ℝ²) ∩ convexHull ℝ ({a, d, c} : Set ℝ²)) = 0 := by
+  let f := (planeO).areaForm (a - c)
+  have ha : f a = f c := by
+    rw [← sub_eq_zero, ← map_sub]
+    exact Orientation.areaForm_apply_self _ _
+  change 0 < f (b - c) / 2 at hb
+  change f (d - c) / 2 < 0 at hd
+  rw [map_sub] at hb hd
+  have h₁ : convexHull ℝ ({a, b, c} : Set ℝ²) ⊆ {x | f c ≤ f x} := by
+    apply convexHull_min _ (convex_halfSpace_ge f.isLinear (f c))
+    rintro x (rfl | rfl | rfl) <;> simp only [mem_ofPred_eq] <;> linarith
+  have h₂ : convexHull ℝ ({a, d, c} : Set ℝ²) ⊆ {x | f x ≤ f c} := by
+    apply convexHull_min _ (convex_halfSpace_le f.isLinear (f c))
+    rintro x (rfl | rfl | rfl) <;> simp only [mem_ofPred_eq] <;> linarith
+  let L := AffineSubspace.mk' c (LinearMap.ker f)
+  have hL (x : ℝ²) : x ∈ L ↔ f x = f c := by
+    rw [show L = AffineSubspace.mk' c (LinearMap.ker f) from rfl,
+      AffineSubspace.mem_mk', LinearMap.mem_ker, vsub_eq_sub, map_sub, sub_eq_zero]
+  have hproper : L ≠ ⊤ := by
+    intro h
+    have he := (hL b).mp (by rw [h]; trivial)
+    linarith
+  exact measure_mono_null (fun x hx ↦ (hL x).mpr (le_antisymm (h₂ hx.2) (h₁ hx.1)))
+    (volume.addHaar_affineSubspace L hproper)
+
+private lemma trapezoid_of_shift {a y c : ℝ²} (hdist : dist a c = dist y c)
+    (harea : orientedTriangleArea a y c = 1) {t : ℝ} (ht : 0 < t) (ht' : t < 1) :
+    let b := y + t • (a - y)
+    let d := c + t • (a - y)
+    IsIsoscelesTrapezoid a b c d ∧ volume (convexHull ℝ ({a, b, c, d} : Set ℝ²)) = 1 := by
+  intro b d
+  have h₁ : orientedTriangleArea a b c = 1 - t := by
+    simp [b, orientedTriangleArea_eq_det, Matrix.det_fin_three] at harea ⊢
+    linear_combination (1 - t) * harea
+  have h₂ : orientedTriangleArea b c d = t := by
+    simp [b, d, orientedTriangleArea_eq_det, Matrix.det_fin_three] at harea ⊢
+    linear_combination t * harea
+  have h₃ : orientedTriangleArea a d c = -t := by
+    simp [d, orientedTriangleArea_eq_det, Matrix.det_fin_three] at harea ⊢
+    linear_combination -t * harea
+  have h₄ : orientedTriangleArea d a b = 1 - t := by
+    simp [d, b, orientedTriangleArea_eq_det, Matrix.det_fin_three] at harea ⊢
+    linear_combination (1 - t) * harea
+  have h₁' : 0 < orientedTriangleArea a b c := by linarith
+  have h₃' : orientedTriangleArea a d c < 0 := by linarith
+  refine ⟨⟨?_, ?_, ?_⟩, ?_⟩
+  · rw [isCcwConvexPolygon_four]
+    refine ⟨sign_of_area_pos h₁', sign_of_area_pos (by linarith), sign_of_area_pos ?_,
+      sign_of_area_pos (by linarith)⟩
+    have hswap : orientedTriangleArea c d a = -orientedTriangleArea a d c := by
+      simp [orientedTriangleArea_eq_det, Matrix.det_fin_three]
+      ring
+    linarith
+  · rw [AffineSubspace.affineSpan_pair_parallel_iff_exists_unit_smul]
+    refine ⟨Units.mk0 ((t - 1) / t) (div_ne_zero (sub_ne_zero.mpr ht'.ne) ht.ne'), ?_⟩
+    change ((t - 1) / t) • (d - c) = b - a
+    dsimp [d, b]
+    rw [add_sub_cancel_left, smul_smul, div_mul_cancel₀ _ ht.ne']
+    module
+  · simpa only [b, d, dist_add_right] using hdist
+  · have hp : AffineMap.lineMap d b t ∈ segment ℝ a c := by
+      refine ⟨t, 1 - t, ht.le, by linarith, by ring, ?_⟩
+      rw [AffineMap.lineMap_apply_module]
+      dsimp [d, b]
+      module
+    have hm (u : ℝ²) : IsCompact (convexHull ℝ ({a, u, c} : Set ℝ²)) :=
+      (by simp : Set.Finite ({a, u, c} : Set ℝ²)).isCompact_convexHull ℝ
+    have hv := measure_union_add_inter (μ := volume) (convexHull ℝ ({a, b, c} : Set ℝ²))
+      (hm d).isClosed.measurableSet
+    rw [diagonal_null h₁' h₃', add_zero] at hv
+    apply (ENNReal.toReal_eq_one_iff _).mp
+    rw [split_at_crossing hp ⟨t, rfl⟩, hv, ENNReal.toReal_add (hm b).measure_lt_top.ne
+      (hm d).measure_lt_top.ne, volume_triangle_eq_abs_oriented, volume_triangle_eq_abs_oriented,
+      abs_of_pos h₁', abs_of_neg h₃']
+    linarith
+
+/--
+Resolved true: Every formalized target is proved. Koizumi (arXiv:2501.01914, Proc. Amer. Math.
+Soc.) proved that every measurable planar set of infinite measure contains the vertices of an
+isosceles trapezoid, an isosceles triangle, and a right-angled triangle of area 1; Kovač and
+Predojević (arXiv:2412.11725) proved the cyclic-quadrilateral case. Their negative answer for
+convex polygons with congruent sides concerns a source variant that is not formalized here
+(erdosproblems.com/353, checked 2026-10-22: proved (Lean)). This target holds: Koizumi
+(arXiv:2501.01914): every measurable planar set of infinite measure contains the vertices of an
+isosceles trapezoid of area 1. Source: Junnosuke Koizumi, Isosceles trapezoids of unit area with
+vertices in sets of infinite planar measure, arXiv:2501.01914 (trapezoid, isosceles-triangle,
+and right-triangle parts), Proc. Amer. Math. Soc. 153 (2025), 4753–4758,
+https://arxiv.org/abs/2501.01914; Kovač–Predojević [KoPr24], Polygons of unit area with vertices
+in sets of infinite planar measure, arXiv:2412.11725 (cyclic-quadrilateral positive and
+congruent-sides negative parts), https://arxiv.org/abs/2412.11725. Moved from
+`OpenConjectures/Geometry/ErdosProblem353`.
+-/
+public theorem conjecture_holds : conjecture := by
+  intro A hA hvol
+  obtain ⟨v, hv, hpos⟩ := many_translates hA hvol
+  let w := twist unitAreaAngle v
+  let E := {c : ℝ² | c ∈ A ∧ c + v ∈ A ∧ c + w ∈ A}
+  have hm : MeasurableSet E := hA.inter ((hA.preimage (measurable_id.add measurable_const)).inter
+    (hA.preimage (measurable_id.add measurable_const)))
+  have hn := Measure.sub_mem_nhds_zero_of_addHaar_pos volume E hm hpos
+  have htend : Filter.Tendsto (fun t : ℝ ↦ t • (v - w)) (𝓝[>] 0) (𝓝 0) := by
+    have h : Continuous (fun t : ℝ ↦ t • (v - w)) := by fun_prop
+    simpa only [zero_smul] using (h.tendsto 0).mono_left
+      (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
+  have hsmall : ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < t ∧ t < 1 ∧ t • (v - w) ∈ E - E := by
+    filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num), htend hn] with t ht he
+    exact ⟨ht.1, ht.2, he⟩
+  obtain ⟨t, ht, ht', htE⟩ := hsmall.exists
+  obtain ⟨d, hd, c, hc, hdc⟩ := htE
+  let a := c + v
+  let y := c + w
+  have hy : areaTwist c a = y := by simp only [areaTwist, a, y, w, add_sub_cancel_left]
+  have he : t • (a - y) = d - c := by
+    rw [show a - y = v - w by dsimp [a, y]; abel]
+    exact hdc.symm
+  refine ⟨a, hc.2.1, y + t • (a - y), ?_, c, hc.1, c + t • (a - y), ?_,
+    trapezoid_of_shift ?_ ?_ ht ht'⟩
+  · rw [he, show y + (d - c) = d + w by dsimp [y]; abel]
+    exact hd.2.2
+  · rw [he, add_sub_cancel]
+    exact hd.1
+  · rw [← hy, areaTwist_dist]
+  · rw [← hy]
+    exact areaTwist_oriented _ _ (by simpa only [a, add_sub_cancel_left] using hv)
 
 end MathlibExt.Geometry.ErdosProblem353Wanted

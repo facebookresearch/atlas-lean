@@ -105,22 +105,22 @@ private lemma abs_ciSup_sub_ciSup_le {g h : ι → ℝ} (hg : BddAbove (Set.rang
   exact ⟨ciSup_le fun i => by linarith [(abs_le.1 (hgh i)).2, le_ciSup hh i],
     ciSup_le fun i => by linarith [(abs_le.1 (hgh i)).1, le_ciSup hg i]⟩
 
-/-- A family of reals bounded in absolute value by `B` is bounded above. -/
-private lemma bddAbove_range_of_abs_le {g : ι → ℝ} {B : ℝ} (hg : ∀ i, |g i| ≤ B) :
+-- A family of reals bounded in absolute value by `B` is bounded above.
+lemma bddAbove_range_of_abs_le {g : ι → ℝ} {B : ℝ} (hg : ∀ i, |g i| ≤ B) :
     BddAbove (Set.range g) :=
   ⟨B, by rintro _ ⟨i, rfl⟩; exact (le_abs_self _).trans (hg i)⟩
 
-/-- The supremum of a nonempty real family bounded in absolute value by `B` is bounded in absolute
-value by `B`. -/
-private lemma abs_ciSup_le [Nonempty ι] {g : ι → ℝ} {B : ℝ} (hg : ∀ i, |g i| ≤ B) :
+-- The supremum of a nonempty real family bounded in absolute value by `B` is bounded in absolute
+-- value by `B`.
+lemma abs_ciSup_le [Nonempty ι] {g : ι → ℝ} {B : ℝ} (hg : ∀ i, |g i| ≤ B) :
     |⨆ i, g i| ≤ B := by
   obtain ⟨i⟩ := ‹Nonempty ι›
   exact abs_le.2 ⟨(neg_le_of_abs_le (hg i)).trans (le_ciSup (bddAbove_range_of_abs_le hg) i),
     ciSup_le fun j => (le_abs_self _).trans (hg j)⟩
 
-/-- The mean of `n ≥ 1` reals bounded in absolute value by `b` is bounded in absolute value by
-`b`. -/
-private lemma abs_one_div_mul_sum_le {n : ℕ} (hn : 1 ≤ n) {g : Fin n → ℝ} {b : ℝ}
+-- The mean of `n ≥ 1` reals bounded in absolute value by `b` is bounded in absolute value by
+-- `b`.
+lemma abs_one_div_mul_sum_le {n : ℕ} (hn : 1 ≤ n) {g : Fin n → ℝ} {b : ℝ}
     (hg : ∀ k, |g k| ≤ b) : |1 / (n : ℝ) * ∑ k, g k| ≤ b := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   rw [abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 1 / n)]
@@ -131,12 +131,12 @@ private lemma abs_one_div_mul_sum_le {n : ℕ} (hn : 1 ≤ n) {g : Fin n → ℝ
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         field_simp
 
-/-- A sign `±1` does not change absolute values. -/
-private lemma abs_sign_mul (s : Bool) (a : ℝ) : |(if s then (1 : ℝ) else -1) * a| = |a| := by
+-- A sign `±1` does not change absolute values.
+lemma abs_sign_mul (s : Bool) (a : ℝ) : |(if s then (1 : ℝ) else -1) * a| = |a| := by
   cases s <;> simp
 
-/-- A bounded measurable real function is integrable for a finite measure. -/
-private lemma integrable_of_abs_le {α : Type*} [MeasurableSpace α] {μ : Measure α}
+-- A bounded measurable real function is integrable for a finite measure.
+lemma integrable_of_abs_le {α : Type*} [MeasurableSpace α] {μ : Measure α}
     [IsFiniteMeasure μ] {g : α → ℝ} (hg : Measurable g) {B : ℝ} (hgB : ∀ x, |g x| ≤ B) :
     Integrable g μ :=
   Integrable.of_bound hg.aestronglyMeasurable B
@@ -144,13 +144,13 @@ private lemma integrable_of_abs_le {α : Type*} [MeasurableSpace α] {μ : Measu
 
 variable {P : Measure 𝓧} [IsProbabilityMeasure P] {F : ι → 𝓧 → ℝ} {b : ℝ}
 
-/-- The expectation of a function bounded by `b` is bounded by `b`. -/
-private lemma abs_integral_le (hb : ∀ i y, |F i y| ≤ b) (i : ι) : |∫ y, F i y ∂P| ≤ b := by
+-- The expectation of a function bounded by `b` is bounded by `b`.
+lemma abs_integral_le (hb : ∀ i y, |F i y| ≤ b) (i : ι) : |∫ y, F i y ∂P| ≤ b := by
   simpa [probReal_univ] using norm_integral_le_of_norm_le_const (μ := P)
     (Filter.Eventually.of_forall fun y => (Real.norm_eq_abs (F i y)).trans_le (hb i y))
 
-/-- Each deviation of an empirical mean from its expectation is bounded by `2 b`. -/
-private lemma abs_deviation_le (hb : ∀ i y, |F i y| ≤ b) {n : ℕ} (hn : 1 ≤ n)
+-- Each deviation of an empirical mean from its expectation is bounded by `2 b`.
+lemma abs_deviation_le (hb : ∀ i y, |F i y| ≤ b) {n : ℕ} (hn : 1 ≤ n)
     (x : Fin n → 𝓧) (i : ι) : |1 / (n : ℝ) * ∑ k, F i (x k) - ∫ y, F i y ∂P| ≤ b + b :=
   (abs_sub _ _).trans (add_le_add (abs_one_div_mul_sum_le hn fun k => hb i (x k))
     (abs_integral_le hb i))
@@ -231,6 +231,31 @@ theorem uniformDeviation_le_integral_uniformDeviation_add [Countable ι]
 
 /-! ### Symmetrization -/
 
+-- The sign swap of symmetrization: for a sign vector `s`, exchanging the coordinates `k` with
+-- `s k = false` of two samples preserves the law of two independent samples of size `n` from `P`.
+theorem measurePreserving_signSwap (P : Measure 𝓧) [IsProbabilityMeasure P] {n : ℕ}
+    (s : Fin n → Bool) :
+    MeasurePreserving (fun p : (Fin n → 𝓧) × (Fin n → 𝓧) =>
+        ((fun k => if s k then p.1 k else p.2 k), fun k => if s k then p.2 k else p.1 k))
+      ((Measure.pi fun _ : Fin n => P).prod (Measure.pi fun _ : Fin n => P))
+      ((Measure.pi fun _ : Fin n => P).prod (Measure.pi fun _ : Fin n => P)) := by
+  let σ : Fin n → 𝓧 × 𝓧 → 𝓧 × 𝓧 := fun k q => if s k then q else q.swap
+  have hσ : ∀ k, MeasurePreserving (σ k) (P.prod P) (P.prod P) := by
+    intro k
+    by_cases hk : s k
+    · rw [show σ k = id from funext fun q => by simp [σ, hk]]
+      exact MeasurePreserving.id _
+    · rw [show σ k = Prod.swap from funext fun q => by simp [σ, hk]]
+      exact Measure.measurePreserving_swap
+  set e := MeasurableEquiv.arrowProdEquivProdArrow 𝓧 𝓧 (Fin n)
+  have he : MeasurePreserving e (Measure.pi fun _ => P.prod P)
+      ((Measure.pi fun _ : Fin n => P).prod (Measure.pi fun _ : Fin n => P)) :=
+    measurePreserving_arrowProdEquivProdArrow 𝓧 𝓧 (Fin n) (fun _ => P) (fun _ => P)
+  convert he.comp ((measurePreserving_pi _ _ hσ).comp he.symm) using 1
+  funext p
+  refine Prod.ext (funext fun k => ?_) (funext fun k => ?_) <;> by_cases hk : s k <;>
+    simp [σ, e, hk, MeasurableEquiv.arrowProdEquivProdArrow]
+
 /-- **Symmetrization** (Wainwright, *High-Dimensional Statistics*, 2019, §4.2, the symmetrization
 step, upper bound in expectation): for a countable class of measurable functions bounded by `b` and
 `n ≥ 1` independent
@@ -295,21 +320,9 @@ theorem integral_uniformDeviation_le_two_mul_rademacherComplexity
   -- step 3: for each sign vector, exchange the coordinates of the two samples with sign `-1`
   have h3 : ∀ s : Fin n → Bool, ∫ p, D p ∂(μ.prod μ) ≤ 2 * ∫ x, S s x ∂μ := by
     intro s
-    let σ : Fin n → 𝓧 × 𝓧 → 𝓧 × 𝓧 := fun k q => if s k then q else q.swap
-    have hσ : ∀ k, MeasurePreserving (σ k) (P.prod P) (P.prod P) := by
-      intro k
-      by_cases hk : s k
-      · rw [show σ k = id from funext fun q => by simp [σ, hk]]
-        exact MeasurePreserving.id _
-      · rw [show σ k = Prod.swap from funext fun q => by simp [σ, hk]]
-        exact Measure.measurePreserving_swap
-    set e := MeasurableEquiv.arrowProdEquivProdArrow 𝓧 𝓧 (Fin n)
-    have he : MeasurePreserving e (Measure.pi fun _ => P.prod P) (μ.prod μ) :=
-      measurePreserving_arrowProdEquivProdArrow 𝓧 𝓧 (Fin n) (fun _ => P) (fun _ => P)
     let T : (Fin n → 𝓧) × (Fin n → 𝓧) → (Fin n → 𝓧) × (Fin n → 𝓧) :=
-      fun p => e (fun k => σ k (e.symm p k))
-    have hT : MeasurePreserving T (μ.prod μ) (μ.prod μ) :=
-      he.comp ((measurePreserving_pi _ _ hσ).comp he.symm)
+      fun p => ((fun k => if s k then p.1 k else p.2 k), fun k => if s k then p.2 k else p.1 k)
+    have hT : MeasurePreserving T (μ.prod μ) (μ.prod μ) := measurePreserving_signSwap P s
     have hDT : ∀ p, D (T p) ≤ S s p.1 + S s p.2 := by
       intro p
       refine ciSup_le fun i => ?_
@@ -318,8 +331,8 @@ theorem integral_uniformDeviation_le_two_mul_rademacherComplexity
             (if s k then (1 : ℝ) else -1) * F i (p.2 k) := by
         intro k
         by_cases hk : s k
-        · simp [T, σ, e, hk, MeasurableEquiv.arrowProdEquivProdArrow]
-        · simp [T, σ, e, hk, MeasurableEquiv.arrowProdEquivProdArrow]
+        · simp [T, hk]
+        · simp [T, hk]
           ring
       simp_rw [hterm, Finset.sum_sub_distrib, mul_sub]
       exact (abs_sub _ _).trans (add_le_add

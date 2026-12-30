@@ -26,6 +26,8 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 public import CSLibExt.Complexity.NPComplete.CutCoverCutCoverMemNP
+import CSLibExt.Computability.Complexity.Basic
+import CSLibExt.Computability.Complexity.SatVerifierTM
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 import Mathlib.Data.List.TakeWhile
 
@@ -33,7 +35,8 @@ import Mathlib.Data.List.TakeWhile
 # SAT reduces to CUT COVER
 
 This module proves `MetaMathlibExt.Complexity.NPComplete.CutCover.satDec_polyManyOneRed_cutCover`:
-SAT has a polynomial-time many-one reduction to CUT COVER.
+SAT has a polynomial-time many-one reduction to CUT COVER. Together with membership in NP
+and the Cook–Levin theorem, this gives `cutCover_npComplete`.
 
 A graph has a cover by at most `K` cuts exactly when it is `2 ^ K`-colorable: give each vertex
 the bit vector recording which cuts contain it. The reduction therefore goes through
@@ -59,7 +62,7 @@ transducer and reuses that transducer's stacks, configurations and unary-to-bina
 
 namespace MetaMathlibExt.Complexity.NPComplete.CutCover
 
-open GraphColoring (GraphColoringInstance Graph WellFormed)
+open GraphColoring (GraphColoringInstance WellFormed)
 
 section Helpers
 
@@ -348,33 +351,6 @@ private theorem colorable_target_iff {n : ℕ} {es : List (ℕ × ℕ)}
     have hF : ∀ e ∈ es, F e.1 ≠ F e.2 ∧ F e.1 ≠ 3 ∧ F e.2 ≠ 3 := fun e he =>
       ⟨fun h => hf e he (Fin.ext (by have h' := congrArg Fin.val h; exact h')), hF3 _, hF3 _⟩
     exact ⟨ext F n es, ext_proper F n es n le_rfl hb hF⟩
-
-private theorem feasible_iff_colorable (i : GraphColoringInstance) :
-    CutCoverFeasible i ↔ (Graph i).Colorable (2 ^ i.2.2) := by
-  classical
-  constructor
-  · rintro ⟨m, hm, V, hV⟩
-    let c : (Graph i).Coloring (Fin m → Bool) := SimpleGraph.Coloring.mk
-      (fun u j => decide (u ∈ V j)) (by
-        intro u v huv he
-        obtain ⟨j, hj⟩ := hV u v huv
-        have he' := congrFun he j
-        rcases hj with hj | hj <;> simp [hj.1, hj.2] at he')
-    have hc := c.colorable
-    simp only [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin] at hc
-    exact hc.mono (Nat.pow_le_pow_right (by decide) hm)
-  · rintro ⟨c⟩
-    have hcard : Fintype.card (Fin i.2.2 → Bool) = 2 ^ i.2.2 := by simp
-    let e : (Fin i.2.2 → Bool) ≃ Fin (2 ^ i.2.2) :=
-      (Fintype.equivFin (Fin i.2.2 → Bool)).trans (finCongr hcard)
-    let V : Fin i.2.2 → Finset (Fin i.1) :=
-      fun j => Finset.univ.filter fun u => e.symm (c u) j = true
-    refine ⟨i.2.2, le_rfl, V, fun u v huv => ?_⟩
-    have hne : e.symm (c u) ≠ e.symm (c v) := fun h => c.valid huv (e.symm.injective h)
-    obtain ⟨j, hj⟩ := Function.ne_iff.mp hne
-    refine ⟨j, ?_⟩
-    cases hu : e.symm (c u) j <;> cases hv : e.symm (c v) j <;>
-      simp_all [V]
 
 /-- CUT COVER on the produced instance agrees with 3-COLOR on the source graph. -/
 private theorem cutCoverDec_target {n : ℕ} {es : List (ℕ × ℕ)}
@@ -1268,5 +1244,29 @@ public theorem satDec_polyManyOneRed_cutCover :
   obtain ⟨n, es, h, hb⟩ := GraphColoring.Hardness.reduceCol_range x
   rw [h, Transducer.convF_encodeE]
   exact (Gadget.cutCoverDec_target hb).symm
+
+/-- **CUT COVER is NP-complete.** Decode a bitstring as a triple $(n,E,K)$ using the canonical
+bitstring encoding. Here $n$ and $K$ are natural numbers and $E$ is a list of pairs of natural
+numbers. Reject decoding failures, endpoints outside $[0,n)$, loops and repeated edges
+(in either orientation). Accept a well-formed triple exactly when there is a family of at most
+$K$ vertex subsets such that for each edge some subset contains exactly one endpoint. The
+vertex set and the family of cuts may both be empty.
+
+This decision problem belongs to NP, and every decision problem in NP has a polynomial-time
+many-one reduction to it.
+
+Source: The decision result for this encoding is derived here. For NP-completeness, see
+[R. Motwani and J. Naor, *On exact and approximate cut covers of graphs* (Stanford technical
+note STAN-CS-TN-94-11, 1994, Theorem 2.1)][motwani1994cutcovers] (not read; unverified).
+For the optimization problem, see [P. Crescenzi and V. Kann (eds.), *A compendium of NP
+optimization problems* (web edition, 2000, MINIMUM CUT COVER)][crescenzi2000compendium]
+(not read; unverified) and [R. Loulou, *Minimal cut cover of a graph with an application
+to the testing of electronic boards* (Operations Research Letters 12, 1992,
+pp. 301-305)][loulou1992cutcover] (not read; unverified). -/
+public theorem cutCover_npComplete : Cslib.Complexity.NPComplete cutCoverDec :=
+  Cslib.Complexity.NPComplete.mk cutCover_mem_NP
+    (Cslib.Complexity.NPHard.of_polyManyOneRed
+      Cslib.Complexity.SatVerifier.Machine.cook_levin_SAT_np_complete.2
+      satDec_polyManyOneRed_cutCover)
 
 end MetaMathlibExt.Complexity.NPComplete.CutCover

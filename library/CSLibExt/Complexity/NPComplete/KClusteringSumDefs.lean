@@ -6,6 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+# K-CLUSTERING SUM is NP-complete
+
+Source:
+P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition,
+2000), problem MINIMUM K-CLUSTERING SUM;
+W. Fernandez de la Vega and C. Kenyon, "A randomized approximation scheme for metric MAX-CUT",
+Journal of Computer and System Sciences 63(4) (2001), 531-541, doi:10.1006/jcss.2001.1772
+(metric MAX-CUT is NP-complete; with two parts, a smallest within-cluster sum is a largest
+cut, since the two add up to the fixed total);
+Karthik C. S., E. Lee, Y. Rabani, C. Schwiegelshohn and S. Zhou, "A fixed parameter sublinear
+time approximation scheme for metric min-sum clustering", arXiv:2610.15148 (2026), Section 1
+(records that metric `k`-minsum clustering is NP-hard even for `k = 2`, by Fernandez de la Vega
+and Kenyon).
+-/
 module
 
 public import CSLibExt.Complexity.NPComplete.ClusteringSumOfDistancesDefs
@@ -16,7 +31,6 @@ public import CSLibExt.Complexity.NPComplete.ClusteringSumOfDistancesDefs
 K-CLUSTERING SUM restricts the sum-of-distances variant of CLUSTERING to metrics. It
 keeps the same partition into nonempty blocks and counts ordered pairs.
 
-The problem and its sources are described in `WantedExt.Complexity.NPComplete.KClusteringSumWanted`.
 The matrix entries, number of blocks and bound are binary naturals. The decision problem rejects
 inputs that fail to decode or decode to malformed instances.
 -/

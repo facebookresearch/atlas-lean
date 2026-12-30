@@ -7,6 +7,8 @@ Spectral equivalence and preconditioned conjugate gradient bounds, incomplete Ch
 - [Hackbusch smoothing and approximation properties for two-grid multigrid](hackbusch-smoothing-and-approximation-properties.md)
 - [Mesh-independent two-grid multigrid contraction theorem](two-grid-mesh-independent-contraction.md)
 - [Mesh-independent contraction of the variational multigrid V-cycle](multigrid-v-cycle-variational-contraction.md)
+- [Stable lifts with a prescribed relative error](stable-lifts-with-relative-error.md)
+- [Sharp bounds for local corrections with grouped interactions](grouped-interaction-bounds-for-local-corrections.md)
 - [Abstract additive Schwarz condition-number bound for domain decomposition](additive-schwarz-domain-decomposition-bound.md)
 
 ## Sources

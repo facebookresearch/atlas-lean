@@ -10,15 +10,9 @@ $$
 \eta_{Com} := \forall x\, \forall y\, \forall z\, \forall w\, \bigl( (H(x, y) \wedge V(x, z) \wedge H(z, w)) \to V(y, w) \bigr).
 $$
 
-A structure $\mathfrak M$ with domain $M$ satisfies $\Gamma$ exactly when every $a \in M$ has some $b \in M$ with $(a, b) \in H^{\mathfrak M}$ and some $c \in M$ with $(a, c) \in V^{\mathfrak M}$, and $(b, d) \in V^{\mathfrak M}$ for all $a, b, c, d \in M$ with $(a, b) \in H^{\mathfrak M}$, $(a, c) \in V^{\mathfrak M}$ and $(c, d) \in H^{\mathfrak M}$.
-
 ## Remarks
 
-The source writes formulas with meta-variables, and two meta-variables such as $y_1$ and $y_2$ may denote the same variable of VAR, whereas distinct variables $x_i$ of VAR are different (Section 2, p. 277); the page adds that $x$, $y$, $z$, $w$ are distinct.
-
-## Depends on
-
-None.
+The source's claims beyond the statement above. The source writes its formulas with meta-variables, and two different meta-variables can stand for a single variable of VAR, whereas the variables of VAR themselves are pairwise distinct (Section 2, p. 277).
 
 ## Sources
 

@@ -92,6 +92,13 @@ theorem stableOccurrencePermutation_append_untouched_suffix {α}
   intro a ha b hb
   exact hparts.2.2 a (hprefix.1.mem_iff.mp ha) b hb
 
+private theorem perm_insert_middle {α} {pre suf canonical : List α} (x : α)
+    (hperm : (pre ++ suf).Perm canonical) :
+    (pre ++ [x] ++ suf).Perm (canonical ++ [x]) := by
+  rw [List.append_assoc, List.singleton_append]
+  exact (List.perm_cons_append_cons x hperm.symm).symm.trans
+    (List.perm_append_singleton x canonical).symm
+
 /-- Moving a newly appended element to any insertion point preserves the
 permutation of the extended canonical sequence. -/
 theorem normalize_append_equivalent_perm {α}
@@ -101,18 +108,8 @@ theorem normalize_append_equivalent_perm {α}
     (normalize (current ++ [x]) (tailLength + 1)).Perm
       (canonical ++ [x]) := by
   rw [normalize_append_equivalent current x tailLength htail]
-  have hswap :
-      ([x] ++ (normalize current tailLength).drop tailLength).Perm
-        ((normalize current tailLength).drop tailLength ++ [x]) :=
-    List.perm_append_comm
-  have hinsert :
-      ((normalize current tailLength).take tailLength ++ [x] ++
-          (normalize current tailLength).drop tailLength).Perm
-        (normalize current tailLength ++ [x]) := by
-    have hmove := hswap.append_left
-      ((normalize current tailLength).take tailLength)
-    simpa only [← List.append_assoc, List.take_append_drop] using hmove
-  exact hinsert.trans (hperm.append_right [x])
+  apply perm_insert_middle
+  rwa [List.take_append_drop]
 
 /-- The strict-smaller branch prepends the new normalized element while the
 canonical sequence appends it; those sequences are permutations. -/
@@ -122,11 +119,7 @@ theorem normalize_after_strict_perm {α}
     (normalize (reverseSuffix current tailLength ++ [x]) 1).Perm
       (canonical ++ [x]) := by
   rw [normalize_after_strict]
-  have hswap :
-      ([x] ++ normalize current tailLength).Perm
-        (normalize current tailLength ++ [x]) :=
-    List.perm_append_comm
-  exact hswap.trans (hperm.append_right [x])
+  exact perm_insert_middle (pre := []) (suf := normalize current tailLength) x hperm
 
 /-- The semantic state carried through `count_run`'s descending scan.
 
@@ -154,38 +147,6 @@ private theorem strict_reverse_false {α}
   apply Bool.eq_false_iff.mpr
   intro hba
   exact horder.irrefl a (horder.trans a b a hab hba)
-
-private theorem strict_of_equivalent_left {α}
-    {lt : BoolComparator α} (horder : BoolStrictWeakOrder lt)
-    {a a' b : α} (hequiv : ComparatorEquivalent lt a a')
-    (hstrict : lt a' b = true) : lt a b = true := by
-  by_contra hnot
-  have hab : lt a b = false := Bool.eq_false_iff.mpr hnot
-  by_cases hba : lt b a = true
-  · have hnotA'A : ¬lt a' a = true := by simp [hequiv.2]
-    exact False.elim (hnotA'A (horder.trans a' b a hstrict hba))
-  · have hbaFalse : lt b a = false := Bool.eq_false_iff.mpr hba
-    have hincompA'A : ¬lt a' a = true ∧ ¬lt a a' = true := by
-      simp [hequiv.1, hequiv.2]
-    have hincompAB : ¬lt a b = true ∧ ¬lt b a = true := by
-      simp [hab, hbaFalse]
-    exact (horder.incomp_trans a' a b hincompA'A hincompAB).1 hstrict
-
-private theorem strict_of_equivalent_right {α}
-    {lt : BoolComparator α} (horder : BoolStrictWeakOrder lt)
-    {a b b' : α} (hstrict : lt a b = true)
-    (hequiv : ComparatorEquivalent lt b b') : lt a b' = true := by
-  by_contra hnot
-  have hab' : lt a b' = false := Bool.eq_false_iff.mpr hnot
-  by_cases hb'a : lt b' a = true
-  · have hnotB'B : ¬lt b' b = true := by simp [hequiv.2]
-    exact False.elim (hnotB'B (horder.trans b' a b hb'a hstrict))
-  · have hb'aFalse : lt b' a = false := Bool.eq_false_iff.mpr hb'a
-    have hincompAB' : ¬lt a b' = true ∧ ¬lt b' a = true := by
-      simp [hab', hb'aFalse]
-    have hincompB'B : ¬lt b' b = true ∧ ¬lt b b' = true := by
-      simp [hequiv.1, hequiv.2]
-    exact (horder.incomp_trans a b' b hincompAB' hincompB'B).1 hstrict
 
 namespace Invariant
 
@@ -225,6 +186,58 @@ theorem singleton {α}
   subst y
   exact horder.comparatorEquivalent_equivalence.refl x.value
 
+-- Both scan steps insert after a block of earlier equivalent occurrences.
+-- A strict comparison starts a new block, so the prefix is empty in that case.
+private theorem extend_at_split {α}
+    {lt : BoolComparator α} (horder : BoolStrictWeakOrder lt)
+    {canonical current : List (Occurrence α)} {tailLength : Nat}
+    (h : Invariant lt canonical current tailLength)
+    {pre suf scanned : List (Occurrence α)} {x : Occurrence α} {n : Nat}
+    (hsplit : pre ++ suf = normalize current tailLength)
+    (hlen : pre.length = n)
+    (hnorm : normalize (scanned ++ [x]) (n + 1) = pre ++ [x] ++ suf)
+    (hpre : ∀ y ∈ pre, ComparatorEquivalent lt y.value x.value ∧ y.origin < x.origin)
+    (hsuf : ∀ y ∈ suf, lt x.value y.value = true) :
+    Invariant lt (canonical ++ [x]) (scanned ++ [x]) (n + 1) := by
+  have hinsert : (normalize (scanned ++ [x]) (n + 1)).Pairwise
+      (fun a b => SortedRelation lt a b ∧ StableRelation lt a b) := by
+    rw [hnorm]
+    apply pairwise_insert_middle
+    · rw [hsplit]
+      exact h.sorted.and h.stable.2
+    · intro y hy
+      obtain ⟨hequiv, horigin⟩ := hpre y hy
+      exact ⟨hequiv.2, fun _ => horigin⟩
+    · intro y hy
+      have hlt := hsuf y hy
+      refine ⟨strict_reverse_false horder hlt, ?_⟩
+      intro hequiv
+      simp [hequiv.1] at hlt
+  obtain ⟨hsorted, hstable⟩ := List.pairwise_and_iff.mp hinsert
+  have hblock : (pre ++ [x]).length = n + 1 := by simp [hlen]
+  refine
+    { current_ne := by simp
+      tail_pos := Nat.succ_pos _
+      tail_le := ?_
+      sorted := hsorted
+      stable := ⟨?_, hstable⟩
+      tail_equiv := ?_
+      rest_greater := ?_ }
+  · rw [← normalize_length _ (n + 1), hnorm, List.length_append, hblock]
+    exact Nat.le_add_right ..
+  · rw [hnorm]
+    apply perm_insert_middle
+    rw [hsplit]
+    exact h.stable.1
+  · intro y hy
+    rw [List.getLast_append_singleton]
+    rw [hnorm, ← hblock, List.take_left, List.mem_append, List.mem_singleton] at hy
+    rcases hy with hy | rfl
+    · exact (hpre y hy).1
+    · exact horder.comparatorEquivalent_equivalence.refl _
+  · rw [hnorm, ← hblock, List.drop_left, List.getLast_append_singleton]
+    exact hsuf
+
 /-- Extending the final comparator-equivalence block preserves the semantic
 descending-run invariant.  The origin premise is exactly the stability fact
 needed for the newly appended occurrence against the canonical prefix. -/
@@ -239,92 +252,14 @@ theorem extend_equivalent {α}
       ComparatorEquivalent lt y.value x.value → y.origin < x.origin) :
     Invariant lt (canonical ++ [x]) (current ++ [x])
       (tailLength + 1) := by
-  let normalized := normalize current tailLength
-  let pre := normalized.take tailLength
-  let suf := normalized.drop tailLength
-  have hsplit : pre ++ suf = normalized := by
-    change normalized.take tailLength ++ normalized.drop tailLength = normalized
-    exact List.take_append_drop tailLength normalized
-  have hsortedSplit : (pre ++ suf).Pairwise (SortedRelation lt) := by
-    rw [hsplit]
-    exact h.sorted
-  have hstableSplit : (pre ++ suf).Pairwise (StableRelation lt) := by
-    rw [hsplit]
-    exact h.stable.2
-  have hequivRel := horder.comparatorEquivalent_equivalence
-  have hxRest : ∀ y ∈ suf, lt x.value y.value = true := by
-    intro y hy
-    exact strict_of_equivalent_left horder hequivalent
-      (h.rest_greater y (by simpa [suf] using hy))
-  have hsortedNew : (pre ++ [x] ++ suf).Pairwise (SortedRelation lt) := by
-    apply pairwise_insert_middle hsortedSplit
-    · intro y hy
-      have hyEquiv := h.tail_equiv y (by simpa [pre] using hy)
-      have hxy : ComparatorEquivalent lt x.value y.value :=
-        hequivRel.trans hequivalent (hequivRel.symm hyEquiv)
-      exact hxy.1
-    · intro y hy
-      exact strict_reverse_false horder (hxRest y hy)
-  have hstableNew : (pre ++ [x] ++ suf).Pairwise (StableRelation lt) := by
-    apply pairwise_insert_middle hstableSplit
-    · intro y hy _
-      apply horigin y
-      · apply h.stable.1.mem_iff.mp
-        exact List.mem_of_mem_take (by simpa [pre] using hy)
-      · exact hequivRel.trans
-          (h.tail_equiv y (by simpa [pre] using hy))
-          (hequivRel.symm hequivalent)
-    · intro y hy hxy
-      have htrue := hxRest y hy
-      simp [hxy.1] at htrue
-  have hnorm :
-      normalize (current ++ [x]) (tailLength + 1) = pre ++ [x] ++ suf := by
-    simpa [pre, suf, normalized] using
-      normalize_append_equivalent current x tailLength h.tail_le
-  have hpreLength : pre.length = tailLength := by
-    simp [pre, normalized, h.tail_le]
-  have hprefixLength : (pre ++ [x]).length = tailLength + 1 := by
-    simp [hpreLength]
-  have htake :
-      (pre ++ [x] ++ suf).take (tailLength + 1) = pre ++ [x] := by
-    rw [← hprefixLength]
-    exact List.take_left
-  have hdrop :
-      (pre ++ [x] ++ suf).drop (tailLength + 1) = suf := by
-    rw [← hprefixLength]
-    exact List.drop_left
-  refine
-    { current_ne := by simp
-      tail_pos := by omega
-      tail_le := by
-        simpa only [List.length_append, List.length_singleton] using
-          Nat.add_le_add_right h.tail_le 1
-      sorted := ?_
-      stable := ?_
-      tail_equiv := ?_
-      rest_greater := ?_ }
-  · rw [hnorm]
-    exact hsortedNew
-  · constructor
-    · exact normalize_append_equivalent_perm current canonical x tailLength
-        h.tail_le h.stable.1
-    · rw [hnorm]
-      exact hstableNew
+  refine h.extend_at_split horder (List.take_append_drop tailLength _)
+    (by simp [h.tail_le]) (normalize_append_equivalent current x tailLength h.tail_le) ?_ ?_
   · intro y hy
-    rw [hnorm, htake] at hy
-    rw [List.getLast_append_singleton]
-    rw [List.mem_append] at hy
-    rcases hy with hy | hy
-    · exact hequivRel.trans
-        (h.tail_equiv y (by simpa [pre] using hy))
-        (hequivRel.symm hequivalent)
-    · simp only [List.mem_singleton] at hy
-      subst y
-      exact hequivRel.refl x.value
+    have hequivRel := horder.comparatorEquivalent_equivalence
+    have hyx := hequivRel.trans (h.tail_equiv y hy) (hequivRel.symm hequivalent)
+    exact ⟨hyx, horigin y (h.stable.1.mem_iff.mp (List.mem_of_mem_take hy)) hyx⟩
   · intro y hy
-    rw [hnorm, hdrop] at hy
-    rw [List.getLast_append_singleton]
-    exact hxRest y hy
+    exact horder.strict_of_not_reverse_of_strict hequivalent.2 (h.rest_greater y hy)
 
 /-- Appending a strictly smaller occurrence closes and reverses the previous
 equivalence block, then starts a singleton final block. -/
@@ -336,60 +271,13 @@ theorem extend_strict {α}
     (hstrict : lt x.value (current.getLast h.current_ne).value = true) :
     Invariant lt (canonical ++ [x])
       (reverseSuffix current tailLength ++ [x]) 1 := by
-  let normalized := normalize current tailLength
-  have hequivRel := horder.comparatorEquivalent_equivalence
-  have hxAll : ∀ y ∈ normalized, lt x.value y.value = true := by
-    intro y hy
-    have hySplit :
-        y ∈ normalized.take tailLength ∨
-          y ∈ normalized.drop tailLength := by
-      rw [← List.mem_append]
-      simpa only [List.take_append_drop] using hy
-    rcases hySplit with hy | hy
-    · exact strict_of_equivalent_right horder hstrict
-        (hequivRel.symm
-          (h.tail_equiv y (by simpa [normalized] using hy)))
-    · exact horder.trans x.value (current.getLast h.current_ne).value
-        y.value hstrict
-        (h.rest_greater y (by simpa [normalized] using hy))
-  have hnorm :
-      normalize (reverseSuffix current tailLength ++ [x]) 1 =
-        x :: normalized := by
-    simpa [normalized] using normalize_after_strict current x tailLength
-  refine
-    { current_ne := by simp
-      tail_pos := by omega
-      tail_le := by simp
-      sorted := ?_
-      stable := ?_
-      tail_equiv := ?_
-      rest_greater := ?_ }
-  · rw [hnorm]
-    apply List.pairwise_cons.mpr
-    refine ⟨?_, h.sorted⟩
-    intro y hy
-    exact strict_reverse_false horder (hxAll y (by simpa [normalized] using hy))
-  · constructor
-    · exact normalize_after_strict_perm current canonical x tailLength
-        h.stable.1
-    · rw [hnorm]
-      apply List.pairwise_cons.mpr
-      refine ⟨?_, h.stable.2⟩
-      intro y hy hxy
-      have htrue := hxAll y (by simpa [normalized] using hy)
-      simp [hxy.1] at htrue
-  · intro y hy
-    rw [hnorm] at hy
-    change y ∈ [x] at hy
-    rw [List.mem_singleton] at hy
-    subst y
-    rw [List.getLast_append_singleton]
-    exact hequivRel.refl x.value
-  · intro y hy
-    rw [hnorm] at hy
-    change y ∈ normalized at hy
-    rw [List.getLast_append_singleton]
-    exact hxAll y (by simpa [normalized] using hy)
+  refine h.extend_at_split horder (pre := []) (suf := normalize current tailLength)
+    rfl rfl (normalize_after_strict current x tailLength) (by simp) ?_
+  intro y hy
+  rw [← List.take_append_drop tailLength (normalize current tailLength), List.mem_append] at hy
+  rcases hy with hy | hy
+  · exact horder.strict_of_strict_of_not_reverse hstrict (h.tail_equiv y hy).1
+  · exact horder.trans _ _ _ hstrict (h.rest_greater y hy)
 
 end Invariant
 

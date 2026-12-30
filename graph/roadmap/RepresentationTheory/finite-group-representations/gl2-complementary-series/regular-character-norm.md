@@ -17,10 +17,7 @@ $$
 - [Order of the general linear group over a finite field](../../../GroupTheory/linear-groups/card-general-linear-group-finite-field.md)
 - [Values of the complementary-series virtual character](complementary-character.md)
 - [A finite subgroup of the units of an integral domain is cyclic](../../../GroupTheory/group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md)
-
-## Expansion
-
-Attach Conjugacy classes of GL₂ over a finite field of odd order.
+- [Conjugacy classes of GL₂ over a finite field of odd order](../principal-series-of-gl2-over-finite-fields/conjugacy-classes.md), for the sizes and numbers of the classes in the class sum
 
 ## Sources
 

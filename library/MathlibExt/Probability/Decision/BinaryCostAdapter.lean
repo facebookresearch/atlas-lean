@@ -333,7 +333,7 @@ theorem posterior_lintegral_binaryShiftedLoss {𝓧 : Type*} [MeasurableSpace �
     (hp0 : ∀ x, 0 ≤ p0 x) (hp1 : ∀ x, 0 ≤ p1 x)
     (hP0 : P0 = μ.withDensity fun x => ENNReal.ofReal (p0 x))
     (hP1 : P1 = μ.withDensity fun x => ENNReal.ofReal (p1 x))
-    (pi0 pi1 : ℝ) (hpi0 : 0 < pi0) (hpi1 : 0 < pi1) (hpi : pi0 + pi1 = 1)
+    (pi0 pi1 : ℝ) (hpi0 : 0 < pi0) (hpi1 : 0 < pi1)
     (C00 C01 C10 C11 : ℝ) (hC0 : C00 < C10) (hC1 : C11 < C01) :
     ∀ᵐ x ∂(Kernel.boolKernel P0 P1 ∘ₘ binaryPrior pi0 pi1), ∀ y : Bool,
       ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x) *
@@ -380,12 +380,12 @@ theorem isArgminEstimator_binaryCostRule {𝓧 : Type*} [MeasurableSpace 𝓧]
     (hp0 : ∀ x, 0 ≤ p0 x) (hp1 : ∀ x, 0 ≤ p1 x)
     (hP0 : P0 = μ.withDensity fun x => ENNReal.ofReal (p0 x))
     (hP1 : P1 = μ.withDensity fun x => ENNReal.ofReal (p1 x))
-    (pi0 pi1 : ℝ) (hpi0 : 0 < pi0) (hpi1 : 0 < pi1) (hpi : pi0 + pi1 = 1)
+    (pi0 pi1 : ℝ) (hpi0 : 0 < pi0) (hpi1 : 0 < pi1)
     (C00 C01 C10 C11 : ℝ) (hC0 : C00 < C10) (hC1 : C11 < C01) (tie : Bool) :
     IsArgminEstimator (binaryShiftedLoss C00 C01 C10 C11) (Kernel.boolKernel P0 P1)
       (binaryPrior pi0 pi1) (binaryCostRule pi0 pi1 C00 C01 C10 C11 p0 p1 tie) := by
   have hpost := posterior_lintegral_binaryShiftedLoss μ P0 P1 p0 p1 hp0m hp1m hp0 hp1 hP0 hP1
-    pi0 pi1 hpi0 hpi1 hpi C00 C01 C10 C11 hC0 hC1
+    pi0 pi1 hpi0 hpi1 C00 C01 C10 C11 hC0 hC1
   have hne := marginal_ne_zero_ae μ P0 P1 p0 p1 hp0m hp1m hp0 hp1 hP0 hP1 pi0 pi1 hpi0.le
     hpi1.le
   refine ⟨measurable_binaryCostRule pi0 pi1 C00 C01 C10 C11 p0 p1 hp0m hp1m tie, ?_⟩
@@ -469,7 +469,8 @@ theorem isArgminEstimator_binaryCostRule {𝓧 : Type*} [MeasurableSpace 𝓧]
       · exact hle
 
 /-- **Finite-cost binary Bayes test.** For two laws dominated by `μ` with measurable
-nonnegative densities `p0`, `p1`, positive priors summing to one and costs with
+nonnegative densities `p0`, `p1`, positive prior weights `pi0`, `pi1` (not required to sum to one),
+and costs with
 `C10 > C00`, `C01 > C11`, the rule choosing `1` where
 `pi1 * (C01 - C11) * p1 > pi0 * (C10 - C00) * p0` (tie decision `tie` on equality) is
 measurable, and its deterministic decision kernel attains the Bayes risk of the shifted
@@ -480,13 +481,13 @@ theorem isBayesEstimator_binaryCostRule {𝓧 : Type*} [MeasurableSpace 𝓧]
     (hp0 : ∀ x, 0 ≤ p0 x) (hp1 : ∀ x, 0 ≤ p1 x)
     (hP0 : P0 = μ.withDensity fun x => ENNReal.ofReal (p0 x))
     (hP1 : P1 = μ.withDensity fun x => ENNReal.ofReal (p1 x))
-    (pi0 pi1 : ℝ) (hpi0 : 0 < pi0) (hpi1 : 0 < pi1) (hpi : pi0 + pi1 = 1)
+    (pi0 pi1 : ℝ) (hpi0 : 0 < pi0) (hpi1 : 0 < pi1)
     (C00 C01 C10 C11 : ℝ) (hC0 : C00 < C10) (hC1 : C11 < C01) (tie : Bool) :
     ∃ hf : Measurable (binaryCostRule pi0 pi1 C00 C01 C10 C11 p0 p1 tie),
       IsBayesEstimator (binaryShiftedLoss C00 C01 C10 C11) (Kernel.boolKernel P0 P1)
         (Kernel.deterministic _ hf) (binaryPrior pi0 pi1) := by
   have harg := isArgminEstimator_binaryCostRule μ P0 P1 p0 p1 hp0m hp1m hp0 hp1 hP0 hP1
-    pi0 pi1 hpi0 hpi1 hpi C00 C01 C10 C11 hC0 hC1 tie
+    pi0 pi1 hpi0 hpi1 C00 C01 C10 C11 hC0 hC1 tie
   have hl : Measurable (Function.uncurry (binaryShiftedLoss C00 C01 C10 C11)) :=
     measurable_of_finite _
   exact ⟨harg.measurable, harg.isBayesEstimator hl⟩
@@ -580,7 +581,7 @@ theorem binaryCostRule_minimizes_binaryCostAvgRisk {𝓧 : Type*} [MeasurableSpa
             (Kernel.deterministic _ hf) pi0 pi1 ≤
           binaryCostAvgRisk C00 C01 C10 C11 (Kernel.boolKernel P0 P1) κ pi0 pi1 := by
   obtain ⟨hf, hbayes⟩ := isBayesEstimator_binaryCostRule μ P0 P1 p0 p1 hp0m hp1m hp0 hp1
-    hP0 hP1 pi0 pi1 hpi0 hpi1 hpi C00 C01 C10 C11 hC0 hC1 tie
+    hP0 hP1 pi0 pi1 hpi0 hpi1 C00 C01 C10 C11 hC0 hC1 tie
   refine ⟨hf, fun κ hκ => ?_⟩
   haveI := hκ
   have hshift_rule := binaryCostAvgRisk_eq_toReal_avgRisk_add P0 P1 pi0 pi1 hpi0 hpi1

@@ -75,10 +75,8 @@ public theorem longestAPLength_eq_div_radical (m : ℤ) {n : ℕ} (hn : 1 < n)
     longestAPLength m n = n / radical n :=
   le_antisymm (upper_bound m hn h) (div_radical_le_longestAPLength m (by omega))
 
--- The prime-factor bound alone suffices for the window bounds.
-set_option linter.unusedVariables false in
 /-- **Average longest progression length for non-squarefree moduli.** Let $n > 1$ be a natural
-number that is not squarefree, $\operatorname{rad}(n)$ the product of its distinct prime factors
+number, $\operatorname{rad}(n)$ the product of its distinct prime factors
 and $\operatorname{gpf}(n)$ its largest prime factor, and suppose that
 $\operatorname{gpf}(n) - 1 \le n / \operatorname{rad}(n)$. For an integer $m$ let $f_m(n)$ be the
 length of the longest arithmetic progression with positive common difference contained in the
@@ -89,7 +87,7 @@ Source: Chaninat Phothila, Natthakan Thoket and Narakorn Rompurk Kanasri, *Lengt
 Arithmetic Progressions in a Certain Reduced Residue System*, INTEGERS 26 (2026), Article A6,
 Corollary 1 (`integers-2026-A6-cor-1`). -/
 public theorem average_longestAPLength_of_not_squarefree {n : ℕ} (hn : 1 < n)
-    (hsq : ¬ Squarefree n) (h : n.primeFactors.sup id - 1 ≤ n / radical n) :
+    (h : n.primeFactors.sup id - 1 ≤ n / radical n) :
     (1 / (n : ℚ)) * ∑ m ∈ Finset.range n, (longestAPLength m n : ℚ) = (n : ℚ) / radical n := by
   simp_rw [longestAPLength_eq_div_radical _ hn h]
   rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, ← mul_assoc,

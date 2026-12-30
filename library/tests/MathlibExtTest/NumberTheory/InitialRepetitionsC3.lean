@@ -42,5 +42,5 @@ example : initialRepetitionsC3 2 = 1 := by
 
 -- At residue five, the two discriminants reduce to six and eight modulo eleven.
 example (n : ℕ) : Even (initialRepetitionsC3 (11 * n + 5)) :=
-  initialRepetitionsC3_prime_mul_add_even 11 5 n (hp := by decide) (hp5 := by decide)
-    (hr := by decide) (h12 := by unfold IsSquare; decide) (h8 := by unfold IsSquare; decide)
+  initialRepetitionsC3_prime_mul_add_even 11 5 n
+    (h12 := by unfold IsSquare; decide) (h8 := by unfold IsSquare; decide)

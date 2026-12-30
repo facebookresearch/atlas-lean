@@ -29,6 +29,7 @@ In particular the subspace in this description is inside the field of values, an
 - [The root polynomial of a subspace power image](powered-subspace-root-polynomial.md)
 - [A linearized complement has nonzero constant derivative](linearized-complement-derivative.md)
 - [Affine changes of output preserve exact images and minimality](affine-transport-value-minimality.md)
+- [Evaluation of a polynomial power](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/functional-decomposition-of-polynomials/evaluation-of-a-polynomial-power.md), for the exact image of $M^v$.
 
 ## Expansion
 

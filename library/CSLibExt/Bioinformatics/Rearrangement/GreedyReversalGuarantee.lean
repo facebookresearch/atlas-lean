@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Rearrangement.SortingByReversals
+import Mathlib.Data.Finset.Max
+import Mathlib.Data.Finset.Prod
 
 /-!
 # The greedy breakpoint algorithm for unsigned sorting by reversals
@@ -127,20 +129,8 @@ private theorem mem_body {n : ℕ} {p : List ℤ} (h : UValid n p) (x : ℤ) :
       exact List.mem_range'.mpr ⟨x.toNat - 1, by omega, by omega⟩
     simpa [List.Icc] using hmem
 
-private theorem body_nodup {n : ℕ} {p : List ℤ} (h : UValid n p) : p.Nodup := by
-  apply h.nodup_iff.mpr
-  clear h
-  induction n with
-  | zero => simp [List.Icc]
-  | succ n ih =>
-    rw [target_succ, List.nodup_append]
-    refine ⟨ih, by simp, ?_⟩
-    intro x hx y hy
-    have hv : UValid n ((List.Icc 1 n).map Int.ofNat) := List.Perm.refl _
-    have hx' := (mem_body hv x).mp hx
-    have hy' : y = Int.ofNat (n + 1) := List.mem_singleton.mp hy
-    simp only [Int.ofNat_eq_natCast] at hy'
-    omega
+private theorem body_nodup {n : ℕ} {p : List ℤ} (h : UValid n p) : p.Nodup :=
+  h.nodup_iff.mpr ((Icc_nodup n).map (@Int.ofNat.inj))
 
 private theorem mem_frame {n : ℕ} {p : List ℤ} (h : UValid n p) (x : ℤ) :
     x ∈ framed n p ↔ 0 ≤ x ∧ x ≤ (n : ℤ) + 1 := by
@@ -539,33 +529,27 @@ private theorem desc_backward_bad {n : ℕ} {p : List ℤ} (h : UValid n p) {t :
   have e := value_inj h (i := t - 1) (j := t + 1) (by omega) (by omega) (by omega)
   omega
 
+private theorem bad_positions {n : ℕ} {p : List ℤ} (h : UValid n p) (hb : ∃ t, bad n p t) :
+    ∃ s : Finset ℕ, s.Nonempty ∧ ∀ t, t ∈ s ↔ bad n p t := by
+  classical
+  let s := (Finset.range (p.length + 1)).filter (bad n p)
+  have mem (t : ℕ) : t ∈ s ↔ bad n p t := by
+    rw [Finset.mem_filter, Finset.mem_range, length_of_valid h, Nat.lt_succ_iff]
+    exact and_iff_right_of_imp fun ht => ht.2.1
+  obtain ⟨t, ht⟩ := hb
+  exact ⟨s, ⟨t, (mem t).mpr ht⟩, mem⟩
+
 private theorem bad_min {n : ℕ} {p : List ℤ} (h : UValid n p)
     (hb : ∃ t, bad n p t) :
     ∃ t, bad n p t ∧ ∀ s, bad n p s → value n p t ≤ value n p s := by
-  classical
-  have hex : ∃ m : ℕ, ∃ t, bad n p t ∧ (value n p t).toNat = m := by
-    obtain ⟨t, ht⟩ := hb
-    exact ⟨_, t, ht, rfl⟩
-  obtain ⟨t, ht, he⟩ := Nat.find_spec hex
-  refine ⟨t, ht, fun s hs => ?_⟩
-  have key := Nat.find_min' hex ⟨s, hs, rfl⟩
-  have vt := (value_interior h ht.1 ht.2.1).1
-  have vs := (value_interior h hs.1 hs.2.1).1
-  omega
+  obtain ⟨s, hs, mem⟩ := bad_positions h hb
+  simpa only [mem] using s.exists_min_image (value n p) hs
 
 private theorem bad_max {n : ℕ} {p : List ℤ} (h : UValid n p)
     (hb : ∃ t, bad n p t) :
     ∃ t, bad n p t ∧ ∀ s, bad n p s → value n p s ≤ value n p t := by
-  classical
-  have hex : ∃ m : ℕ, ∃ t, bad n p t ∧ n - (value n p t).toNat = m := by
-    obtain ⟨t, ht⟩ := hb
-    exact ⟨_, t, ht, rfl⟩
-  obtain ⟨t, ht, he⟩ := Nat.find_spec hex
-  refine ⟨t, ht, fun s hs => ?_⟩
-  have key := Nat.find_min' hex ⟨s, hs, rfl⟩
-  obtain ⟨vt, vt'⟩ := value_interior h ht.1 ht.2.1
-  obtain ⟨vs, vs'⟩ := value_interior h hs.1 hs.2.1
-  omega
+  obtain ⟨s, hs, mem⟩ := bad_positions h hb
+  simpa only [mem] using s.exists_max_image (value n p) hs
 
 -- The least value in a decreasing strip and its predecessor each meet a
 -- gap on their right. The predecessor does not lie in a decreasing strip.
@@ -961,53 +945,28 @@ private theorem positive_of_decreasing {n : ℕ} {p : List ℤ} (h : UValid n p)
     exact False.elim (no_decreasing_identity n (hp ▸ hd))
   · omega
 
-private theorem removal_le_two {n : ℕ} {p : List ℤ} (h : UValid n p) {i j : ℕ}
-    (hr : IsReversal n (i, j)) : removal n p (i, j) ≤ 2 := by
-  have z := removal_seams (i := i) (j := j) h hr
-  have a := gap_bound n p i
-  have b := gap_bound n p (j + 1)
-  omega
-
 private theorem exists_greedy {n : ℕ} {p : List ℤ} (h : UValid n p)
     (hn : p ≠ identity n) : ∃ r, IsGreedyChoice n p r := by
   classical
-  have bound (r : ℕ × ℕ) (hr : IsReversal n r) : removal n p r ≤ 2 := by
-    rcases r with ⟨i, j⟩
-    exact removal_le_two h hr
-  by_cases ex2 : ∃ r, IsReversal n r ∧ removal n p r = 2
-  · obtain ⟨r, hr, he⟩ := ex2
-    refine ⟨r, hr, fun s hs => ?_, ?_⟩
-    · rw [he]
-      exact bound s hs
-    · omega
-  have bound1 (r : ℕ × ℕ) (hr : IsReversal n r) : removal n p r ≤ 1 := by
-    have h₂ := bound r hr
-    have not2 : removal n p r ≠ 2 := fun e => ex2 ⟨r, hr, e⟩
-    omega
-  by_cases ex1good : ∃ r, IsReversal n r ∧ removal n p r = 1 ∧
-      HasDecreasingStrip n (revBlock p r.1 r.2)
-  · obtain ⟨r, hr, he, hd⟩ := ex1good
-    refine ⟨r, hr, fun s hs => ?_, fun _ _ => hd⟩
-    rw [he]
-    exact bound1 s hs
-  by_cases ex1 : ∃ r, IsReversal n r ∧ removal n p r = 1
-  · obtain ⟨r, hr, he⟩ := ex1
-    refine ⟨r, hr, fun s hs => ?_, fun _ hh => False.elim (ex1good hh)⟩
-    rw [he]
-    exact bound1 s hs
-  have bound0 (r : ℕ × ℕ) (hr : IsReversal n r) : removal n p r ≤ 0 := by
-    have h₁ := bound1 r hr
-    have not1 : removal n p r ≠ 1 := fun e => ex1 ⟨r, hr, e⟩
-    omega
-  by_cases hd : HasDecreasingStrip n p
-  · obtain ⟨i, j, hr, hh | ⟨hh, _⟩⟩ := useful_if_decreasing h hd
-    · have zz := bound0 (i, j) hr
-      omega
-    · have zz := bound0 (i, j) hr
-      omega
-  obtain ⟨i, j, hr, h0⟩ := nonnegative_if_no_decreasing h hn hd
-  have h0' := bound0 (i, j) hr
-  exact ⟨(i, j), hr, fun s hs => by have := bound0 s hs; omega, fun ho _ => by omega⟩
+  let R := (Finset.range n ×ˢ Finset.range n).filter (IsReversal n)
+  have mem (r : ℕ × ℕ) : r ∈ R ↔ IsReversal n r := by
+    rw [Finset.mem_filter, Finset.mem_product, Finset.mem_range, Finset.mem_range]
+    exact and_iff_right_of_imp fun hr => ⟨hr.1.trans hr.2, hr.2⟩
+  have hR : R.Nonempty := by
+    by_cases hd : HasDecreasingStrip n p
+    · obtain ⟨i, j, hr, _⟩ := useful_if_decreasing h hd
+      exact ⟨(i, j), (mem _).mpr hr⟩
+    · obtain ⟨i, j, hr, _⟩ := nonnegative_if_no_decreasing h hn hd
+      exact ⟨(i, j), (mem _).mpr hr⟩
+  obtain ⟨r, hr, hmax⟩ := R.exists_max_image (removal n p) hR
+  simp only [mem] at hr hmax
+  by_cases ht : ∃ s, IsReversal n s ∧ removal n p s = removal n p r ∧
+      HasDecreasingStrip n (revBlock p s.1 s.2)
+  · obtain ⟨s, hs, he, hd⟩ := ht
+    rw [← he] at hmax
+    exact ⟨s, hs, hmax, fun _ _ => hd⟩
+  refine ⟨r, hr, hmax, fun he hex => (ht ?_).elim⟩
+  rwa [he]
 
 -- Charge a neutral reversal to the decreasing strip it creates. A
 -- one-breakpoint improvement cannot discard that credit while an equally

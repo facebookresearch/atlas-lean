@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(1, str(Path(__file__).resolve().parents[1]))
 import ci_scope  # noqa: E402
 import graph_folder  # noqa: E402
-import next_task  # noqa: E402
+from test_picker import picker  # noqa: E402
 
 SCRIPT = Path(graph_folder.__file__).resolve()
 ENV = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "t",
@@ -136,8 +136,8 @@ class Decide(unittest.TestCase):
 class Mirrors(unittest.TestCase):
     """The scripts that cannot import the helper write its names out: each is held to it here."""
 
-    def test_next_task_finds_the_checkout_s_folder_as_the_helper_does(self):
-        # AutoformBot loads next_task.py alone, as its taken_module, with nothing beside it importable.
+    def test_the_picker_finds_the_checkout_s_folder_as_the_helper_does(self):
+        # autoform's picker imports nothing from scripts/.
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             for made in (None, "blueprint/roadmap", "graph/links", "graph/roadmap"):
@@ -145,15 +145,15 @@ class Mirrors(unittest.TestCase):
                     shutil.rmtree(root / "blueprint")
                 if made:
                     (root / made).mkdir(parents=True)
-                self.assertEqual(next_task.wiki_folder(root), graph_folder.expected(root), made)
-            # Both folders: the helper refuses the checkout; next_task, which reads only the priorities file, takes
+                self.assertEqual(picker.wiki_folder(root), graph_folder.expected(root), made)
+            # Both folders: the helper refuses the checkout; the picker, which reads only the priorities file, takes
             # graph/ (both aside, as its docstring says).
             (root / "blueprint" / "links").mkdir(parents=True)
             with self.assertRaises(graph_folder.FolderError):
                 graph_folder.expected(root)
-            self.assertEqual(next_task.wiki_folder(root), "graph")
-        self.assertEqual(next_task.VAULT, graph_folder.checkout(next_task.CHECKOUT))
-        self.assertEqual(next_task.PRIORITIES.parent, next_task.CHECKOUT / next_task.VAULT)
+            self.assertEqual(picker.wiki_folder(root), "graph")
+        checkout = Path(__file__).resolve().parents[2]
+        self.assertEqual(picker.wiki_folder(checkout), graph_folder.checkout(checkout))
 
     def test_ci_scope_names_both_folders(self):
         # ci_scope.py runs alone, from a sparse checkout of its one file.

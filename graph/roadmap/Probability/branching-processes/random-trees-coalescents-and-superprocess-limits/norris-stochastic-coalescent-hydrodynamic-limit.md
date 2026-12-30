@@ -12,7 +12,8 @@ $$\sup_{s\le t}d(\varphi\mu^N_s,\varphi\mu_s)\to0\quad\text{in probability as }N
 
 ## Expansion
 
-Show existence and uniqueness of a maximal strong solution of Smoluchowski's equation by approximating with systems that only see the kernel on a compact set, using the second moment of phi to control the escape of mass. Write the generator of the Marcus-Lushnikov process on linear functionals and identify its drift with the coagulation operator. Construct a coupled family of particle systems approximating the stochastic coalescent on compact mass ranges, prove tightness of the phi-weighted empirical measures, and identify limits as strong solutions using the continuity of K off a null set for the convolution powers of the initial data.
+
+Couple the full coalescent to processes on nested cutoffs, each with a scalar that records discarded weight. For a fixed cutoff, use the distinct-particle pair measure to compute the drift and predictable quadratic variation of rescaled linear observables. It remains to construct and prove uniqueness of the maximal strong solution, prove tightness and identify the fixed-cutoff limits using the convolution-power null conditions, and control the cutoff error uniformly on time intervals strictly before the strong solution's lifetime.
 
 ## Depends on
 
@@ -21,6 +22,8 @@ Show existence and uniqueness of a maximal strong solution of Smoluchowski's equ
 ## Proof depends on
 
 - [Functional law of large numbers for the unit Poisson process](../../point-processes/poisson-processes/functional-lln-and-clt-for-the-unit-poisson-proc.md)
+- [Monotone coupling of Norris's truncated coalescents](norris-truncated-coalescent-coupling.md)
+- [Drift and quadratic variation of the truncated coalescent](norris-truncated-coalescent-martingale.md)
 
 ## Sources
 

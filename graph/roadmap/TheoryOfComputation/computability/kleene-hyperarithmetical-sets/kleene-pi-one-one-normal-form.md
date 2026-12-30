@@ -17,7 +17,7 @@ functions, not just computable ones.
 
 ## Depends on
 
-- [Analytical hierarchy](../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [The analytical class $\Pi^1_n$](../../degrees-and-hierarchies/analytical-hierarchy/is-analytical-pi.md)
 
 ## Proof depends on
 

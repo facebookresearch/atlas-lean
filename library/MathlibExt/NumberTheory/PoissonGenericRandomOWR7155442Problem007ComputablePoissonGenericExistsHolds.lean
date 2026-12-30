@@ -63,6 +63,11 @@ open Filter Topology
 
 section Helpers
 
+-- The helpers that are not private are shared with `PoissonGenericRandomOWR7155442Problem007`.
+-- `mesh n` is the weight `2⁻ⁿ` of one word, `hit` and `forecast` are what `Calibrated` compares,
+-- `cost` bounds the mean rise of `energy` per bit, `score x t` is `6 ^ t * energy x t`, and
+-- `readBits l` continues the string `l` with `false`.
+
 noncomputable section
 
 private def mass (k : ℕ) (t : ℝ) : ℝ :=
@@ -100,7 +105,7 @@ private lemma tail_deriv (k : ℕ) (t : ℝ) : HasDerivAt (tail (k + 1)) (mass k
     field_simp
     ring
 
-private def mesh (n : ℕ) : ℝ := 1 / 2 ^ n
+def mesh (n : ℕ) : ℝ := 1 / 2 ^ n
 
 private lemma mesh_pos (n : ℕ) : 0 < mesh n := by
   unfold mesh
@@ -130,7 +135,7 @@ private lemma empirical_initial (x : ℕ → Bool) (n k : ℕ) : empirical x n 0
 private def discrepancy (x : ℕ → Bool) (n i k : ℕ) : ℝ :=
   empirical x n i (k + 1) - mesh n * ∑ j ∈ Finset.range i, freq x n j k
 
-private def Balanced (x : ℕ → Bool) : Prop :=
+@[no_expose] def Balanced (x : ℕ → Bool) : Prop :=
   ∀ k : ℕ, ∀ L : ℝ, 0 < L → ∀ ε : ℝ, 0 < ε →
     ∀ᶠ n in atTop, ∀ i : ℕ, i * mesh n ≤ L → |discrepancy x n i k| ≤ ε
 
@@ -223,7 +228,7 @@ private lemma grid_limit (L : ℝ) (hL : 0 < L) :
     le_div_iff₀ (by positivity)]
   exact (Nat.lt_floor_add_one _).le
 
-private lemma generic_of_balanced {x : ℕ → Bool} (hx : Balanced x) : IsPoissonGeneric x := by
+lemma generic_of_balanced {x : ℕ → Bool} (hx : Balanced x) : IsPoissonGeneric x := by
   intro L hL k
   have ht := ((mass_continuous k).tendsto L).comp (grid_limit L hL)
   change Tendsto (fun n => freq x n ⌊L * 2 ^ n⌋₊ k) atTop (𝓝 (mass k L))
@@ -265,7 +270,7 @@ private lemma empirical_eq (x : ℕ → Bool) (n i k : ℕ) :
     intro w _
     split_ifs <;> norm_num <;> omega
 
-private def hit (x : ℕ → Bool) (n i k : ℕ) : ℝ :=
+@[no_expose] def hit (x : ℕ → Bool) (n i k : ℕ) : ℝ :=
   if occurrences x i n (block x n i) = k then 1 else 0
 
 private lemma empirical_sum (x : ℕ → Bool) (n i k : ℕ) :
@@ -304,7 +309,7 @@ private lemma extend_match_unique (x : ℕ → Bool) {i j n : ℕ} (hj : j < i)
     · rw [dite_eq_left (by omega), dite_eq_left (by omega)]
       exact ih _ (by omega) _
 
-private def forecast (x : ℕ → Bool) (n i k : ℕ) : ℝ :=
+@[no_expose] def forecast (x : ℕ → Bool) (n i k : ℕ) : ℝ :=
   ((Finset.univ.filter fun w : Fin n → Bool =>
     occurrences (extend x i w) i n w = k).card : ℝ) / 2 ^ n
 
@@ -367,12 +372,12 @@ private lemma forecast_error (x : ℕ → Bool) (n i k : ℕ) :
   · rw [sub_le_iff_le_add]
     exact_mod_cast (show A.card ≤ 2 * n + B.card by omega)
 
-private def Calibrated (x : ℕ → Bool) : Prop :=
+def Calibrated (x : ℕ → Bool) : Prop :=
   ∀ k : ℕ, ∀ L : ℝ, 0 < L → ∀ ε : ℝ, 0 < ε →
     ∀ᶠ n in atTop, ∀ i : ℕ, i * mesh n ≤ L →
       |mesh n * ∑ j ∈ Finset.range i, (hit x n j k - forecast x n j k)| ≤ ε
 
-private lemma balanced_of_calibrated {x : ℕ → Bool} (hx : Calibrated x) : Balanced x := by
+lemma balanced_of_calibrated {x : ℕ → Bool} (hx : Calibrated x) : Balanced x := by
   intro k L hL ε hε
   have ht : Tendsto (fun n : ℕ => L * (2 * n * mesh n)) atTop (𝓝 0) := by
     simp only [mul_assoc, mesh, one_div, ← inv_pow]
@@ -504,11 +509,11 @@ private lemma prediction_step {x y z : ℕ → Bool} {t : ℕ} (hy : ∀ a < t, 
   change _ = 2 * ((∑ w, f w) * mesh n)
   ring
 
-private def debt (x : ℕ → Bool) (t n k : ℕ) : ℝ :=
+@[no_expose] def debt (x : ℕ → Bool) (t n k : ℕ) : ℝ :=
   ∑ j ∈ Finset.range t, if n ≤ j then
     prediction x n j k t - prediction x n j k j else 0
 
-private lemma debt_inactive (x : ℕ → Bool) (t n k : ℕ) (h : t ≤ n) :
+lemma debt_inactive (x : ℕ → Bool) (t n k : ℕ) (h : t ≤ n) :
     debt x t n k = 0 := by
   apply Finset.sum_eq_zero
   intro j hj
@@ -577,16 +582,16 @@ private lemma debt_square {x y z : ℕ → Bool} {t : ℕ} (hy : ∀ a < t, y a 
   push_cast at hb
   nlinarith [sq_le_sq.mpr (hb.trans (le_abs_self _))]
 
-private def energy (x : ℕ → Bool) (t : ℕ) : ℝ :=
+def energy (x : ℕ → Bool) (t : ℕ) : ℝ :=
   ∑ n ∈ Finset.range t, (2 / 3 : ℝ) ^ n * ∑ k ∈ Finset.range n, debt x t n k ^ 2
 
-private def cost : ℝ := 4 * ∑' n : ℕ, (n : ℝ) ^ 3 * (2 / 3 : ℝ) ^ n
+@[no_expose] def cost : ℝ := 4 * ∑' n : ℕ, (n : ℝ) ^ 3 * (2 / 3 : ℝ) ^ n
 
 private lemma cost_nonneg : 0 ≤ cost := by
   unfold cost
   exact mul_nonneg (by norm_num) (tsum_nonneg fun _ => by positivity)
 
-private lemma energy_step {x y z : ℕ → Bool} {t : ℕ} (hy : ∀ a < t, y a = x a)
+lemma energy_step {x y z : ℕ → Bool} {t : ℕ} (hy : ∀ a < t, y a = x a)
     (hz : ∀ a < t, z a = x a) (hne : y t ≠ z t) :
     energy y (t + 1) + energy z (t + 1) ≤ 2 * (energy x t + cost) := by
   have hc := (summable_pow_mul_geometric_of_norm_lt_one 3
@@ -609,7 +614,7 @@ private lemma energy_step {x y z : ℕ → Bool} {t : ℕ} (hy : ∀ a < t, y a 
   rw [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   exact le_of_eq (by ring)
 
-private lemma debt_approx (x : ℕ → Bool) (i n k : ℕ) :
+lemma debt_approx (x : ℕ → Bool) (i n k : ℕ) :
     |(∑ j ∈ Finset.range i, (hit x n j k - forecast x n j k)) - debt x i n k| ≤ 2 * n := by
   have h₁ : |∑ j ∈ Finset.range i, (hit x n j k - prediction x n j k i)| ≤ n := by
     apply sum_last_bound
@@ -702,7 +707,7 @@ private def total (x : ℕ → Bool) (t n k : ℕ) (b : Bool) : ℕ :=
 
 private def squareDiff (a b : ℕ) := (a - b + (b - a)) ^ 2
 
-private def score (x : ℕ → Bool) (t : ℕ) : ℕ :=
+@[no_expose] def score (x : ℕ → Bool) (t : ℕ) : ℕ :=
   ∑ n ∈ Finset.range t, 6 ^ (t - n) * ∑ k ∈ Finset.range n,
     squareDiff (total x t n k true) (total x t n k false)
 
@@ -720,7 +725,7 @@ private lemma debt_total (x : ℕ → Bool) (t n k : ℕ) :
   intro j _
   split <;> simp [prediction, sub_mul]
 
-private lemma score_eq (x : ℕ → Bool) (t : ℕ) : (score x t : ℝ) = 6 ^ t * energy x t := by
+lemma score_eq (x : ℕ → Bool) (t : ℕ) : (score x t : ℝ) = 6 ^ t * energy x t := by
   unfold score energy
   rw [Nat.cast_sum, Finset.mul_sum]
   apply Finset.sum_congr rfl
@@ -853,9 +858,9 @@ private lemma powSix_prim : Primrec fun m : ℕ => 6 ^ m := by
   | zero => rfl
   | succ m ih => rw [pow_succ, ← ih]
 
-private def readBits (l : List Bool) (i : ℕ) := l.getD i false
+def readBits (l : List Bool) (i : ℕ) := l.getD i false
 
-private lemma score_prim : Primrec fun l : List Bool => score (readBits l) l.length := by
+lemma score_prim : Primrec fun l : List Bool => score (readBits l) l.length := by
   unfold score
   apply range_prim list_length
   change Primrec fun p : List Bool × ℕ => 6 ^ (p.1.length - p.2) *
@@ -907,7 +912,7 @@ private lemma build_agrees (t : ℕ) : ∀ a < t, readBits (build t) a = sequenc
     · rw [List.getD_append _ _ _ _ (by rwa [build_length])]
       exact ih _ h
 
-private lemma energy_congr {x y : ℕ → Bool} {t : ℕ} (h : ∀ a < t, x a = y a) :
+lemma energy_congr {x y : ℕ → Bool} {t : ℕ} (h : ∀ a < t, x a = y a) :
     energy x t = energy y t := by
   have hd (n k : ℕ) : debt x t n k = debt y t n k := by
     apply Finset.sum_congr rfl

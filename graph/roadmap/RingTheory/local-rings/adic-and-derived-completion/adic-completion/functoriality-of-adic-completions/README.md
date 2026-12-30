@@ -19,9 +19,14 @@
 
 ## Scalar extension and ideal multiples
 
+- [Naturality of the tensor comparison for adic completion](tensor-comparison-naturality.md)
 - [The tensor comparison surjects onto the completion of a finite module](tensor-comparison-surjects-for-finite-modules.md)
 - [The completed inclusion of a filtration step has image the reduction kernel](image-of-a-completed-filtration-step.md)
 - [The kernel of reduction for a finitely generated ideal of definition](kernel-of-reduction-for-a-finitely-generated-ideal.md)
+- [Images of ideal multiples under linear maps](images-of-ideal-multiples.md)
+- [Image of an ideal multiple after tensoring with the completed ring](image-of-a-tensored-ideal-multiple.md)
+- [Ideal multiples under restriction of scalars](ideal-action-under-restriction-of-scalars.md)
+- [The completion of a second ideal inside the completed ring](completion-of-a-second-ideal.md)
 - [Completion of a multiple of a finite module by a second ideal](completing-an-ideal-multiple.md)
 
 ## Ring maps and equivalences

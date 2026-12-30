@@ -16,12 +16,10 @@ None.
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-Energy balance: when the front advances by $da$, the debonded area grows by $w\,da$; with an inextensible arm at 90 degrees the load point moves by $da$ along the force, doing work $F\,da$, and in steady state the stored energy of the arm is unchanged, so $\Gamma w\,da = F\,da$. The general-angle result $F(1 - \cos\theta)/w$ (Rivlin) is conditional on the same assumptions and needs its own source.
+- [Work of a conservative force along a path](../../../../Physics/classical-mechanics/particles-and-oscillations/work-of-a-conservative-force/conservative-force-work-eq-potential-dec.md), with potential $-Fz$ for the applied force at load-point height $z$.
+- [Integrated energy balance](../../../../Physics/classical-mechanics/particles-and-oscillations/efficiency-and-energy-budget-of-exercise/energy-budget.md), with the peeling power as input, the power consumed in debonding as expenditure and no change in stored energy.
 
 ## Sources
 
 - H. Yuk, T. Zhang, S. Lin, G. A. Parada and X. Zhao, "Tough bonding of hydrogels to diverse non-porous surfaces", Nature Materials 15, 190–196 (2016), <https://doi.org/10.1038/nmat4463>; author manuscript read at <https://pmc.ncbi.nlm.nih.gov/articles/PMC4762474/>: Results, paragraph introducing the standard 90-degree peeling test at 50 mm/min with a stiff backing and the identification of interfacial toughness with steady-state peeling force per width; Eq. (1); Figure 2i
+- Yuk et al. (2016), [author manuscript PMC4762474.1](https://pmc.ncbi.nlm.nih.gov/articles/PMC4762474/), XML paragraphs P6 (the glass backing prevents elongation in the direction of pull during the 90-degree test) and P23 (Methods, first paragraph on measuring interfacial toughness: the authors average the force over the steady plateau and report $\Gamma = F/W$, where $W$ is the sheet width).

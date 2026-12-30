@@ -303,12 +303,11 @@ example (A0 B0 k t : ℝ) (hA0 : 0 < A0) (hB0 : 0 < B0) (hk : 0 < k)
   secondOrderABSol_unique A0 B0 k (secondOrderABSolA A0 B0 k)
     (secondOrderABSolB A0 B0 k) hA0 hB0 hk hΔ
     (fun s hs => by
-      have hM := secondOrderAB_denom_ne A0 B0 k s hA0 hB0 hk hΔ hs
+      have hM := secondOrderAB_denom_ne A0 B0 k s hA0 hk hΔ hs
       have hA := hasDerivAt_secondOrderABSolA A0 B0 k s hM
       simpa [secondOrderABSolB] using hA)
     (fun s hs => hasDerivAt_secondOrderABSolB A0 B0 k s
-      (secondOrderAB_denom_ne A0 B0 k s hA0 hB0 hk hΔ hs))
-    (fun s hs => secondOrderABSolA_pos A0 B0 k s hA0 hk hΔ hs)
+      (secondOrderAB_denom_ne A0 B0 k s hA0 hk hΔ hs))
     (fun s hs => secondOrderABSolB_pos A0 B0 k s hA0 hB0 hk hΔ hs)
     (secondOrderABSolA_zero A0 B0 k hΔ) (secondOrderABSolB_zero A0 B0 k hΔ) t ht
 

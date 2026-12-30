@@ -17,11 +17,13 @@ where $\Omega^{-1}(M) = \Omega^{n+1}(M) = 0$. Moreover, $G$ commutes with $d$, $
 ## Depends on
 
 - [Riemannian Hodge star, codifferential, and Hodge Laplacian](riemannian-hodge-star-and-codifferential.md)
-- [Harmonic forms and elliptic regularity of the Hodge Laplacian](harmonic-forms-and-elliptic-regularity.md)
+- [Harmonic differential forms](harmonic-forms.md)
 
 ## Proof depends on
 
-- [Harmonic forms and elliptic regularity of the Hodge Laplacian](harmonic-forms-and-elliptic-regularity.md)
+- [Harmonic forms are exactly the closed and coclosed forms](closed-and-coclosed-forms.md)
+- [Finite dimension of the space of harmonic forms](finite-dimensional-harmonic-space.md)
+- [Solvability of the Hodge equation on smooth forms](solvability-of-the-hodge-laplacian.md)
 
 ## Sources
 

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.PFrobeniusStarNumbersLeNine
+import MathlibExt.NumberTheory.PFrobeniusStarNumbersSylvesterCommon
 import MathlibExt.NumberTheory.PFrobeniusStarNumbers
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Algebra.BigOperators.Intervals
@@ -45,7 +46,8 @@ set_option autoImplicit false
 
 namespace MathlibExt.NumberTheory.PFrobeniusStarNumbersWanted
 
-open MetaMathlibExt.StarNumber (star_succ_eq star_succ_mul_inverse_modEq)
+open MathlibExt.NumberTheory.PFrobeniusStarSylvester
+open MetaMathlibExt.StarNumber (star_succ_eq)
 
 export MetaMathlibExt.StarNumber (star)
 
@@ -74,131 +76,6 @@ private theorem rep_finite (n N : ℕ) : Finite (StarRepresentation n N) := by
   refine Finite.of_injective f fun u v h => Subtype.ext ?_
   exact congrArg (fun p : Fin (N + 1) × Fin (N + 1) × Fin (N + 1) =>
     (p.1.val, p.2.1.val, p.2.2.val)) h
-
-private theorem star_coprime_succ (n : ℕ) :
-    (star n).Coprime (star (n + 1)) := by
-  exact (Nat.coprime_of_mul_modEq_one _ (star_succ_mul_inverse_modEq n)).symm
-
-private theorem star_relation_left (n : ℕ) (hn : 6 ≤ n) :
-    (2 * n + 1) * star (n + 1) = (n + 1) * star n + n * star (n + 2) := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  simp only [star, show k + 1 - 1 = k by omega, show k + 1 + 1 - 1 = k + 1 by omega,
-    show k + 1 + 2 - 1 = k + 2 by omega]
-  ring
-
-private theorem star_relation_middle (n : ℕ) (hn : 6 ≤ n) :
-    (2 * n - 10) * star (n + 1) + (2 * n + 1) * star (n + 2) =
-      (4 * n + 3) * star n := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 6 := ⟨n - 6, by omega⟩
-  simp only [star, show 2 * (k + 6) - 10 = 2 * k + 2 by omega,
-    show k + 6 - 1 = k + 5 by omega, show k + 6 + 1 - 1 = k + 6 by omega,
-    show k + 6 + 2 - 1 = k + 7 by omega]
-  ring
-
-private theorem star_relation_right (n : ℕ) (hn : 6 ≤ n) :
-    (3 * n + 1) * star (n + 2) = 11 * star (n + 1) + (3 * n + 2) * star n := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  simp only [star, show k + 1 - 1 = k by omega, show k + 1 + 1 - 1 = k + 1 by omega,
-    show k + 1 + 2 - 1 = k + 2 by omega]
-  ring
-
-private theorem difference_zero (n dy dz : ℤ) (hn : 6 ≤ n)
-    (hy0 : -(2 * n) ≤ dy) (hy1 : dy ≤ 2 * n)
-    (he : n * dy + (2 * n + 1) * dz = 0) : dy = 0 ∧ dz = 0 := by
-  obtain ⟨k, hk⟩ : ∃ k, dz = n * k := ⟨-(dy + 2 * dz), by nlinarith [he]⟩
-  have hnz : n ≠ 0 := by omega
-  have hey : dy + (2 * n + 1) * k = 0 := by
-    have hmul : n * (dy + (2 * n + 1) * k) = 0 := by
-      rw [hk] at he
-      linear_combination he
-    exact (mul_eq_zero.mp hmul).resolve_left hnz
-  have hkk : (2 * n + 1) * k = -dy := by linarith [hey]
-  have hk0 : k = 0 := by
-    by_contra hkcon
-    have hcases : 1 ≤ k ∨ k ≤ -1 := by omega
-    rcases hcases with hpos | hneg
-    · have h1 : (2 * n + 1) * 1 ≤ (2 * n + 1) * k :=
-        mul_le_mul_of_nonneg_left hpos (by omega)
-      linarith [hkk, h1, hy0]
-    · have h1 : (2 * n + 1) * k ≤ (2 * n + 1) * (-1) :=
-        mul_le_mul_of_nonneg_left hneg (by omega)
-      linarith [hkk, h1, hy1]
-  have hdy : dy = 0 := by
-    rw [hk0] at hey
-    linarith
-  have hdz : dz = 0 := by
-    rw [hk0] at hk
-    linarith
-  exact ⟨hdy, hdz⟩
-
-private theorem difference_one (n dy dz : ℤ) (hn : 6 ≤ n)
-    (hy1 : dy ≤ 2 * n) (hz1 : dz ≤ 3 * n)
-    (he : n * dy + (2 * n + 1) * dz = 6 * n * (n - 1) + 1) :
-    dy = 2 * n - 10 ∧ dz = 2 * n + 1 := by
-  obtain ⟨k, hk⟩ : ∃ k, dz - 1 = n * k :=
-    ⟨6 * n - 6 - dy - 2 * dz, by nlinarith [he]⟩
-  have hnz : n ≠ 0 := by omega
-  have hey : dy = 6 * n - 8 - (2 * n + 1) * k := by
-    have hmul : n * (dy - (6 * n - 8 - (2 * n + 1) * k)) = 0 := by
-      have hk' : dz = n * k + 1 := by linarith [hk]
-      rw [hk'] at he
-      linear_combination he
-    have h0 := (mul_eq_zero.mp hmul).resolve_left hnz
-    omega
-  have hklo : 2 ≤ k := by
-    by_contra! hkcon
-    have h1 : (2 * n + 1) * k ≤ (2 * n + 1) * 1 :=
-      mul_le_mul_of_nonneg_left (by omega : k ≤ 1) (by omega)
-    linarith [hey, h1, hy1]
-  have hkhi : k ≤ 2 := by
-    by_contra! hkcon
-    have hk' : dz = n * k + 1 := by linarith [hk]
-    have h1 : n * 3 ≤ n * k :=
-      mul_le_mul_of_nonneg_left (by omega : 3 ≤ k) (by omega)
-    linarith [hk', h1, hz1]
-  have hk2 : k = 2 := by omega
-  subst hk2
-  constructor <;> linarith
-
-private theorem difference_classification (n dy dz : ℤ) (hn : 6 ≤ n)
-    (hy0 : -(2 * n) ≤ dy) (hy1 : dy ≤ 2 * n)
-    (hz0 : -(3 * n) ≤ dz) (hz1 : dz ≤ 3 * n)
-    (hd : 6 * n * (n - 1) + 1 ∣ n * dy + (2 * n + 1) * dz) :
-    (dy = 0 ∧ dz = 0) ∨
-      (dy = 2 * n - 10 ∧ dz = 2 * n + 1) ∨
-      (dy = -(2 * n - 10) ∧ dz = -(2 * n + 1)) := by
-  obtain ⟨t, ht⟩ := hd
-  have ha : (0:ℤ) < 6 * n * (n - 1) + 1 := by
-    nlinarith [mul_nonneg (show (0:ℤ) ≤ n by omega) (show (0:ℤ) ≤ n - 1 by omega)]
-  have hupper : n * dy + (2 * n + 1) * dz ≤ 8 * n ^ 2 + 3 * n := by
-    have g1 : (0:ℤ) ≤ n * (2 * n - dy) := mul_nonneg (by omega) (by omega)
-    have g2 : (0:ℤ) ≤ (2 * n + 1) * (3 * n - dz) := mul_nonneg (by omega) (by omega)
-    linarith [g1, g2]
-  have hlower : -(8 * n ^ 2 + 3 * n) ≤ n * dy + (2 * n + 1) * dz := by
-    have g1 : (0:ℤ) ≤ n * (dy + 2 * n) := mul_nonneg (by omega) (by omega)
-    have g2 : (0:ℤ) ≤ (2 * n + 1) * (dz + 3 * n) := mul_nonneg (by omega) (by omega)
-    linarith [g1, g2]
-  have habound : 8 * n ^ 2 + 3 * n < 2 * (6 * n * (n - 1) + 1) := by
-    nlinarith [mul_nonneg (show (0:ℤ) ≤ n by omega) (show (0:ℤ) ≤ n - 6 by omega)]
-  have htlo : -1 ≤ t := by
-    by_contra! htcon
-    have h1 : (6 * n * (n - 1) + 1) * t ≤ (6 * n * (n - 1) + 1) * (-2) :=
-      mul_le_mul_of_nonneg_left (by omega : t ≤ -2) (le_of_lt ha)
-    linarith [ht, h1, hlower, habound]
-  have hthi : t ≤ 1 := by
-    by_contra! htcon
-    have h1 : (6 * n * (n - 1) + 1) * 2 ≤ (6 * n * (n - 1) + 1) * t :=
-      mul_le_mul_of_nonneg_left (by omega : 2 ≤ t) (le_of_lt ha)
-    linarith [ht, h1, hupper, habound]
-  have hcases : t = -1 ∨ t = 0 ∨ t = 1 := by omega
-  rcases hcases with rfl | rfl | rfl
-  · right; right
-    have h := difference_one n (-dy) (-dz) hn (by omega) (by omega) (by linarith [ht])
-    omega
-  · left
-    exact difference_zero n dy dz hn hy0 hy1 (by simpa using ht)
-  · right; left
-    exact difference_one n dy dz hn hy1 hz1 (by simpa using ht)
 
 private abbrev Canonical (n : ℕ) : Type :=
   (Fin (2 * n + 1) × Fin (n + 1)) ⊕
@@ -292,13 +169,6 @@ private theorem pairWeight_mod (n : ℕ) (y z : ℕ) :
   rw [heq, show (y + z) * star n + 12 * (n * y + (2 * n + 1) * z) =
       12 * (n * y + (2 * n + 1) * z) + (y + z) * star n from Nat.add_comm _ _]
   simp [Nat.ModEq]
-
-private theorem star_coprime_twelve (n : ℕ) : (star n).Coprime 12 := by
-  have h1 : (star n).Coprime (star n + 12 * n) := by
-    simpa only [← star_succ_eq n] using star_coprime_succ n
-  have h2 : (star n).Coprime (12 * n) := by
-    simpa only [Nat.coprime_self_add_right] using h1
-  exact h2.of_dvd_right (dvd_mul_right 12 n)
 
 private def weightResidue (n : ℕ) (p : Canonical n) : Fin (star n) :=
   ⟨pairWeight n (canonicalPair n p) % star n, by exact Nat.mod_lt _ (star_pos n)⟩
@@ -960,26 +830,6 @@ private theorem exceptional_card_eq_sum_two (n : ℕ) (hn : 6 ≤ n) :
   rw [pSylvesterStarCount, ← Nat.card_congr (Equiv.ofBijective f ⟨hi, hs⟩),
     Nat.card_eq_fintype_card, Fintype.card_sigma]
   simp only [Fintype.card_fin]
-
-private theorem fin_sum_twice (m : ℕ) :
-    2 * (∑ i : Fin m, i.val) = m * (m - 1) := by
-  have h2 : (∑ i : Fin m, i.val) = ∑ i ∈ Finset.range m, i :=
-    Fin.sum_univ_eq_sum_range (fun i : ℕ => i) m
-  rw [h2]
-  linear_combination Finset.sum_range_id_mul_two m
-
-private theorem rectangle_sum_twice (b c m k y0 z0 : ℕ) :
-    2 * (∑ i : Fin m, ∑ j : Fin k, ((y0 + i.val) * b + (z0 + j.val) * c)) =
-      b * k * (2 * m * y0 + m * (m - 1)) +
-        c * m * (2 * k * z0 + k * (k - 1)) := by
-  simp only [Finset.sum_add_distrib, add_mul, ← Finset.mul_sum, ← Finset.sum_mul,
-    Finset.sum_const, nsmul_eq_mul, Finset.card_univ, Fintype.card_fin, Nat.cast_id]
-  calc
-    _ = c * m * (2 * k * z0 + 2 * (∑ j : Fin k, j.val)) +
-        b * k * (2 * m * y0 + 2 * (∑ i : Fin m, i.val)) := by ring
-    _ = _ := by
-      rw [fin_sum_twice k, fin_sum_twice m]
-      ring
 
 private theorem sum_const_prod (m k c : ℕ) :
     (∑ _ : Fin m × Fin k, c) = m * (k * c) := by

@@ -17,13 +17,17 @@ In all these games the map size and the number of players are unbounded, and tea
 
 ## Proof depends on
 
+- [Finite winning trees for teams with private observations](finite-winning-trees.md)
+- [Mapping reductions are computed by multi-stack machines](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [The team DFA game is undecidable](the-team-dfa-game-is-undecidable.md)
 
 ## Expansion
 
-The source defines the team graph game informally (Definition 2), so a complete expansion first fixes its rules precisely: what each player observes in a frame through the visibility relation, how simultaneous moves along weighted edges are timed, exactly when the attack relation eliminates a token crossing a guarded edge, the order in which eliminations and arrivals at $w$ are resolved within a frame, and the strategies of each team member as functions of that member's own observation history.
-
-The map $h$ builds the graph from gadgets. The state of the DFA is the position of one blue player, the runner, inside a state transition gadget; the other blue players, the executors, supply the blue team's input bits by choosing among unguarded paths in choice gadgets, and red players supply the red team's input by guarding some of those paths. Delay gadgets, in which a red guard blocks the runner until an executor arrives to threaten it, synchronize all players so that inputs and transitions occur in the right order, and an initializer gadget sends players from their start nodes to their places. An accepting state of the DFA leaves the runner a free path to $w$. Each video game then realizes the gadgets with its own mechanics: hallways, glass walls, Demoman grenades and Sniper rifles in Team Fortress 2, Pikachu's Thunder attack in Super Smash Bros., and Bob-ombs on a battle course in Mario Kart.
+- Precise definitions and effective encodings of the team graph game and the team computation game. For the team graph game this includes visibility, traversal times, elimination on guarded edges and the order of eliminations and arrivals at $w$.
+- The reductions in both directions between the team computation game and the team DFA game (Lemma 7).
+- The computable reduction $h$ from the team DFA game to the team graph game (Theorem 3).
+- For each of Team Fortress 2, Super Smash Bros. and Mario Kart, a computable reduction from the team graph game that preserves and reflects forced wins.
 
 ## Sources
 

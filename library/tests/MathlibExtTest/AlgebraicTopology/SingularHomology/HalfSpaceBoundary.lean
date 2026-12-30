@@ -97,8 +97,8 @@ private lemma tang_pt (a : ℝ) : tangent (facePt a) = a := by simp [tangent, fa
 
 example : ¬IsPreconnected patch ∧ facePt 1 ∈ patch ∩ removed ∧
     ∃ h : ContinuousMap.HomotopyEquiv ↥(removedᶜ ∩ patch) patch, ∀ z, (h z).val = z.val := by
-  refine ⟨?_, ⟨?_, ?_⟩, complementEquiv patch_open removed (fun _ h => h.1),
-    complementEquiv_apply patch_open removed (fun _ h => h.1)⟩
+  refine ⟨?_, ⟨?_, ?_⟩, complementEquiv patch_open removed (fun _ h _ => h.1),
+    complementEquiv_apply patch_open removed (fun _ h _ => h.1)⟩
   · intro hp
     have hm : facePt (-1) ∈ patch := by change tangent _ ≠ 0; rw [tang_pt]; norm_num
     have hp' : facePt 1 ∈ patch := by change tangent _ ≠ 0; rw [tang_pt]; norm_num

@@ -87,7 +87,7 @@ first-order recurrences, not assertions about full diploid dynamics.
 See Juric, Aeschbacher, and Coop, *The Strength of Selection against Neanderthal
 Introgression*, Methods, “Model”, equations (1)–(3), and S1 Text, equations (2a)–(8) and
 (9a)–(12). -/
-theorem single_pulse_gene_flow (p₀ r s : ℝ) (_hp₀ : p₀ ∈ Set.Icc 0 1)
+theorem single_pulse_gene_flow (p₀ r s : ℝ)
     (hr : r ∈ Set.Icc 0 (1 / 2)) (hs : s ∈ Set.Ico 0 1)
     (linkedAutosome escapedAutosome linkedNonparX escapedNonparX : ℕ → ℝ)
     -- The single pulse introduces N₁S₁, not N₁S₂.

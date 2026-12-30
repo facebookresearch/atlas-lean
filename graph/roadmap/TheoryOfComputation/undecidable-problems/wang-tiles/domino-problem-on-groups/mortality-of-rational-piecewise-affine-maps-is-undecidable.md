@@ -12,11 +12,9 @@ Kari effectively encodes configurations of a deterministic Turing machine as pai
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-A further page is needed for Hooper's undecidability of Turing-machine mortality; ordinary blank-input halting is a different decision problem. Then separate the two-real encoding of a bi-infinite tape and state and the affine map associated to each transition. The remaining proof checks that the encoding is injective and preserves immortal configurations.
+- [Hooper's undecidability of Turing-machine mortality](hooper-turing-machine-mortality-is-undecidable.md)
+- [Two-real encoding of Turing-machine configurations and their affine maps](two-real-encoding-of-turing-machine-configurations.md)
+- [The two-real encoding is injective and preserves immortal configurations](the-two-real-encoding-preserves-immortality.md)
 
 ## Sources
 

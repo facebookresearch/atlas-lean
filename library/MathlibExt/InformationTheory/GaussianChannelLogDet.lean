@@ -205,16 +205,17 @@ private theorem multivariateGaussian_zero_zero {ι : Type*} [Fintype ι] [Decida
     multivariateGaussian (0 : EuclideanSpace ℝ ι) (0 : Matrix ι ι ℝ) = Measure.dirac 0 := by
   simp [multivariateGaussian, CFC.sqrt_zero]
 
-/-- Validation, `K = 0`: a zero-covariance (point-mass) Gaussian input carries no information. -/
+/-- Validation, `K = 0`: a zero-covariance (point-mass) Gaussian input carries no information
+for any real matrix `R` (positive definiteness is not needed; when `R` is positive semidefinite
+`multivariateGaussian 0 R` has covariance `R`, and otherwise it defaults to the point mass at `0`
+by `multivariateGaussian_of_not_posSemidef`). -/
 theorem measureMutualInformation_gaussianInput_zero {ι κ : Type*} [Fintype ι] [DecidableEq ι]
-    [Nonempty ι] [Fintype κ] [DecidableEq κ] (H : Matrix ι κ ℝ) {R : Matrix ι ι ℝ}
-    (hR : R.PosDef) :
+    [Nonempty ι] [Fintype κ] [DecidableEq κ] (H : Matrix ι κ ℝ) (R : Matrix ι ι ℝ) :
     measureMutualInformation
         (⟨multivariateGaussian 0 (0 : Matrix κ κ ℝ) ⊗ₘ
           MetaMathlibExt.noiseKernel (toEuclideanLin H)
             (MetaMathlibExt.continuous_toEuclideanLin H).measurable (multivariateGaussian 0 R),
           inferInstance⟩ : ProbabilityMeasure (EuclideanSpace ℝ κ × EuclideanSpace ℝ ι)) = 0 := by
-  have _ := hR
   have hJ : multivariateGaussian 0 (0 : Matrix κ κ ℝ) ⊗ₘ
         MetaMathlibExt.noiseKernel (toEuclideanLin H)
           (MetaMathlibExt.continuous_toEuclideanLin H).measurable (multivariateGaussian 0 R) =

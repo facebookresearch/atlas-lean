@@ -137,8 +137,9 @@ private theorem sumTransition_pow_eq_one (params : LucasSequenceParams) (n : ℕ
 
 public section
 
-/-- **Multiples of $3$ in the average set when $P \equiv -1$ and $Q \equiv 1$.** Let $(P, Q)$ be a
-nondegenerate Lucas pair with Lucas sequence $U$, period set $S(U)$ and average set $S'(U)$. Let
+/-- **Multiples of $3$ in the average set when $P \equiv -1$ and $Q \equiv 1$.** Let $(P, Q)$ be
+any Lucas pair (no nondegeneracy assumption is needed) with Lucas sequence $U$, period set $S(U)$
+and average set $S'(U)$. Let
 $n \ge 1$ be divisible by $3$, and suppose that $P \equiv -1$ and $Q \equiv 1 \pmod{\ell}$ for
 every prime $\ell$ dividing $n$. Then $n$ is the least element of $S'(U)$ divisible by $n$ and the
 least element of $S(U)$ divisible by $n$, and $n$ divides $w_1 + \dots + w_n$ for every integer
@@ -151,12 +152,10 @@ Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Averag
 Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.22
 (`integers-2024-A36-thm-2-22`). -/
 theorem isLeast_lucasAverageSet_of_three_dvd (params : LucasSequenceParams)
-    (hnd : IsNondegenerateLucasPair params.p params.q) (n : ℕ) (hn : 0 < n) (h3 : 3 ∣ n)
+    (n : ℕ) (hn : 0 < n) (h3 : 3 ∣ n)
     (hcong : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ n → params.p ≡ -1 [ZMOD ℓ] ∧ -params.q ≡ -1 [ZMOD ℓ]) :
     IsLeast {x | n ∣ x ∧ x ∈ lucasAverageSet params} n ∧
     IsLeast {x | n ∣ x ∧ x ∈ lucasPeriodSet params} n ∧ lucasAllAveragesIntegral params n := by
-  -- Nondegeneracy is not needed for the matrix argument; retain it as in the source.
-  have _ := hnd
   have hcoeff (p : ℕ) (hp : p.Prime) (hpn : p ∣ n) :
       (params.p : ZMod p) = -1 ∧ -(params.q : ZMod p) = -1 := by
     obtain ⟨hP, hQ⟩ := hcong p hp hpn

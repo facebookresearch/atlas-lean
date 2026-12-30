@@ -36,8 +36,11 @@ namespace CompletelyPositiveMap
 universe uA uB uC
 
 variable {A : Type uA} {B : Type uB} {C : Type uC}
-variable [NonUnitalCStarAlgebra A] [NonUnitalCStarAlgebra B]
-variable [NonUnitalCStarAlgebra C]
+
+section MatrixPair
+
+variable [NonUnitalSemiring B] [StarRing B] [Module ℂ B]
+variable [NonUnitalSemiring C] [StarRing C] [Module ℂ C]
 
 /-- Pair matrices over `B` and `C` entrywise into matrices over `B × C`.
 This private homomorphism is the positivity bridge for `prod`. -/
@@ -70,6 +73,11 @@ private def matrixPairStarAlgHom (n : Type*) [Fintype n] :
       (star (CStarMatrix.ofMatrix fun i j => (X.1 i j, X.2 i j))) i j
     rw [CStarMatrix.star_apply, CStarMatrix.star_apply, CStarMatrix.star_apply]
     rfl
+
+end MatrixPair
+
+variable [NonUnitalCStarAlgebra A] [NonUnitalCStarAlgebra B]
+variable [NonUnitalCStarAlgebra C]
 
 /-- **Product of completely positive maps.** For nonunital complex C*-algebras `A,B,C` in spectral
 order, CP maps `f : A → B` and `g : A → C` define the CP map `a ↦ (f(a), g(a))` into `B × C`,

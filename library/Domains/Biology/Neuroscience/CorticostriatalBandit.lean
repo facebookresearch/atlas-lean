@@ -159,12 +159,6 @@ theorem measurable_argmaxArm [NeZero A] {α : Type*} [MeasurableSpace α] {F : F
   · exact measurableSet_setOfPred.mp (measurableSet_le (hF a) (hF m))
   · exact measurableSet_setOfPred.mp (measurableSet_le (hF m) (hF a))
 
-/- For `A ≥ 1` arms, any learning rates, initial weights and choice `m` of the sampled weights, the
-arm chosen is a measurable function of the history. -/
-theorem measurable_sampledArm [NeZero A] (η : ℕ → ℝ) (V : Fin A → Fin M → ℝ) (t : ℕ)
-    (m : Fin A → Fin M) : Measurable fun h : History A t ↦ sampledArm η V h m :=
-  measurable_argmaxArm fun a ↦ measurable_weight η V t a (m a)
-
 /- The kernel of the algorithm at trial `t + 1`, for `A ≥ 1` arms: after the history `h` of `t`
 trials, the uniform mixture, over the choices `m : Fin A → Fin M` of the sampled weights, of the
 point masses at the arm chosen. For `M ≥ 1` weights per arm it is the law of the arm chosen when
@@ -179,7 +173,8 @@ noncomputable def policyKernel [NeZero A] (η : ℕ → ℝ) (V : Fin A → Fin 
     simp only [_root_.sum_apply, smul_apply, smul_eq_mul]
     refine Finset.measurable_sum _ fun m _ ↦ Measurable.const_mul ?_ _
     simp_rw [Measure.dirac_apply' _ hS]
-    exact (measurable_indicator_const_iff 1).mpr ((measurable_sampledArm η V t m) hS)
+    exact (measurable_indicator_const_iff 1).mpr
+      ((measurable_argmaxArm fun a ↦ measurable_weight η V t a (m a)) hS)
 
 /- The algorithm with sparsity `K = 1`, learning rates `η` and initial weights `V`, for `A ≥ 1`
 arms and `M ≥ 1` weights per arm, as a policy: its kernel at trial `t + 1` is `policyKernel η V t`.

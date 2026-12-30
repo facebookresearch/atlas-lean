@@ -117,7 +117,7 @@ private theorem hdist_test : ∀ i j : Fin 3, i ≠ j →
 
 private theorem instance_eq : weightedGlobalEfficiency dTest = weightedCost wTest :=
   weightedGlobalEfficiency_eq_weightedCost (Fin 3) (by decide) wTest dTest
-    hsymm_test hweights_test hdist_test hfactor_test
+    hweights_test hdist_test hfactor_test
 
 private theorem cost_value : weightedCost wTest = 3 / 4 := by
   have hoff : (Finset.univ : Finset (Fin 3)).offDiag

@@ -24,9 +24,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Computability.Complexity.Karp.Color
+public import CSLibExt.Complexity.NPComplete.CliqueClawFreeDefs
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import MathlibExt.Combinatorics.SimpleGraph.ClawFreeIndependencePoly
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -71,24 +70,12 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the vertex count `n` (vertices `0, ..., n - 1`), the edge list, and the bound
-`K`. -/
-abbrev CliqueClawFreeInstance := ℕ × List (ℕ × ℕ) × ℕ
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : CliqueClawFreeInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
-
 /-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
 duplicate edges in either orientation, no self-loops, endpoints in range), the graph is
 claw-free, and `0 < K ≤ n`. -/
 def WellFormed (i : CliqueClawFreeInstance) : Prop :=
   (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
     (Graph i).IsClawFree ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-/-- The graph has a clique of size `K` or more. -/
-def CliqueClawFreeFeasible (i : CliqueClawFreeInstance) : Prop :=
-  ∃ S : Finset (Fin i.1), i.2.2 ≤ S.card ∧ (Graph i).IsClique (S : Set (Fin i.1))
 
 open Classical in
 /-- CLIQUE for claw-free graphs as a decision problem over bitstrings. -/

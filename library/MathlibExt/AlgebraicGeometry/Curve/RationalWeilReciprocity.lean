@@ -77,9 +77,12 @@ open AlgebraicCurve.RationalFunctionField
 variable {K : Type*} [Field K]
 
 theorem ord_ofHeightOneSpectrum_eq_zero_of_notMem (w : HeightOneSpectrum K[X]) {q : K[X]}
-    (hq : q ≠ 0) (hmem : q ∉ w.asIdeal) :
+    (hmem : q ∉ w.asIdeal) :
     (Place.ofHeightOneSpectrum (K := K) (F := RatFunc K) w).ord
       (algebraMap K[X] (RatFunc K) q) = 0 := by
+  have hq : q ≠ 0 := by
+    rintro rfl
+    exact hmem w.asIdeal.zero_mem
   by_contra h
   exact hmem
     ((Place.ord_ofHeightOneSpectrum_ne_zero_iff (K := K) (F := RatFunc K) w hq).mp h)
@@ -88,9 +91,11 @@ section PlaceInftyOrd
 
 variable [DecidableEq (RatFunc K)]
 
-theorem ord_placeInfty_algebraMap {q : K[X]} (hq : q ≠ 0) :
+theorem ord_placeInfty_algebraMap {q : K[X]} :
     (placeInfty K).ord (algebraMap K[X] (RatFunc K) q) = -(q.natDegree : ℤ) := by
-  rw [ord_placeInfty (RatFunc.algebraMap_ne_zero hq), RatFunc.intDegree_polynomial]
+  rcases eq_or_ne q 0 with rfl | hq
+  · simp [Place.ord_zero]
+  · rw [ord_placeInfty (RatFunc.algebraMap_ne_zero hq), RatFunc.intDegree_polynomial]
 
 end PlaceInftyOrd
 
@@ -113,7 +118,7 @@ private theorem single_add_single_apply_eq_ord_loc {p : K[X]} (hp : Irreducible 
       exact (ord_ofHeightOneSpectrum_of_span (heightOneSpectrumOfIrreducible K hp) hp0
         (heightOneSpectrumOfIrreducible_asIdeal K hp)).symm
     · rw [Finsupp.single_eq_of_ne hcase]
-      refine (ord_ofHeightOneSpectrum_eq_zero_of_notMem w hp0 fun hmem => hcase ?_).symm
+      refine (ord_ofHeightOneSpectrum_eq_zero_of_notMem w fun hmem => hcase ?_).symm
       have hspan : Ideal.span {p} = w.asIdeal :=
         (PrincipalIdealRing.isMaximal_of_irreducible hp).eq_of_le w.isPrime.ne_top
           ((Ideal.span_singleton_le_iff_mem _).mpr hmem)
@@ -125,7 +130,7 @@ private theorem single_add_single_apply_eq_ord_loc {p : K[X]} (hp : Irreducible 
         (show placeInfty K ≠ finitePlace K hp from
           placeInfty_ne_ofHeightOneSpectrum K (heightOneSpectrumOfIrreducible K hp)),
       Finsupp.single_eq_same, zero_add]
-    exact (ord_placeInfty_algebraMap hp0).symm
+    exact ord_placeInfty_algebraMap.symm
 
 end IrreducibleDivisor
 
@@ -150,10 +155,12 @@ variable (K : Type*) [Field K]
 
 variable {K}
 
-theorem ord_placeOfPoint_algebraMap_eq_mul (a : K) {q : K[X]} (hq : q ≠ 0) :
+theorem ord_placeOfPoint_algebraMap_eq_mul (a : K) {q : K[X]} :
     (placeOfPoint K a).ord (algebraMap K[X] (RatFunc K) q)
       = (rootMultiplicity a q : ℤ)
           * (placeOfPoint K a).ord (algebraMap K[X] (RatFunc K) (X - C a)) := by
+  rcases eq_or_ne q 0 with rfl | hq
+  · simp [Place.ord_zero]
   obtain ⟨r, hr⟩ := pow_rootMultiplicity_dvd q a
   set m : ℕ := rootMultiplicity a q with hm
   have hXa : (X : K[X]) - C a ≠ 0 := X_sub_C_ne_zero a
@@ -184,8 +191,11 @@ theorem ord_placeOfPoint_algebraMap_eq_mul (a : K) {q : K[X]} (hq : q ≠ 0) :
     _ = (m : ℤ) * (placeOfPoint K a).ord (algebraMap K[X] (RatFunc K) (X - C a)) :=
         (placeOfPoint K a).ord_zpow _ _
 
-theorem dvd_ord_placeOfPoint (a : K) {f : RatFunc K} (hf : f ≠ 0) :
+theorem dvd_ord_placeOfPoint (a : K) {f : RatFunc K} :
     (placeOfPoint K a).ord (algebraMap K[X] (RatFunc K) (X - C a)) ∣ (placeOfPoint K a).ord f := by
+  rcases eq_or_ne f 0 with rfl | hf
+  · rw [Place.ord_zero]
+    exact dvd_zero _
   have hinj := IsFractionRing.injective K[X] (RatFunc K)
   have hnum : f.num ≠ 0 := RatFunc.num_ne_zero hf
   have hden : f.denom ≠ 0 := f.denom_ne_zero
@@ -195,7 +205,8 @@ theorem dvd_ord_placeOfPoint (a : K) {f : RatFunc K} (hf : f ≠ 0) :
       * (algebraMap K[X] (RatFunc K) f.denom)⁻¹ := by
     rw [← div_eq_mul_inv, f.num_div_denom]
   rw [hsplit, (placeOfPoint K a).ord_mul hnum' (inv_ne_zero hden'), Place.ord_inv,
-    ord_placeOfPoint_algebraMap_eq_mul a hnum, ord_placeOfPoint_algebraMap_eq_mul a hden]
+    ord_placeOfPoint_algebraMap_eq_mul a (q := f.num),
+    ord_placeOfPoint_algebraMap_eq_mul a (q := f.denom)]
   exact dvd_add (Dvd.intro_left _ rfl) ((Dvd.intro_left _ rfl).neg_right)
 
 theorem ord_placeOfPoint_X_sub_C (a : K) :
@@ -203,10 +214,8 @@ theorem ord_placeOfPoint_X_sub_C (a : K) :
   set v := placeOfPoint K a with hv
   set n : ℤ := v.ord (algebraMap K[X] (RatFunc K) (X - C a)) with hn
   obtain ⟨π, hπ⟩ := IsDiscreteValuationRing.exists_irreducible v.toValuationSubring
-  have hπ0 : (π : RatFunc K) ≠ 0 := by
-    simpa using hπ.ne_zero
   have h1 : v.ord (π : RatFunc K) = 1 := v.ord_coe_irreducible hπ
-  have hdvd : n ∣ 1 := h1 ▸ dvd_ord_placeOfPoint a hπ0
+  have hdvd : n ∣ 1 := h1 ▸ dvd_ord_placeOfPoint a (f := (π : RatFunc K))
   have hmem : algebraMap K[X] (RatFunc K) (X - C a) ∈ v.toValuationSubring := by
     rw [hv, placeOfPoint_eq_ofHeightOneSpectrum]
     exact algebraMap_mem_ofHeightOneSpectrum K _ _
@@ -215,9 +224,9 @@ theorem ord_placeOfPoint_X_sub_C (a : K) :
   · exact h
   · omega
 
-theorem ord_placeOfPoint_algebraMap (a : K) {q : K[X]} (hq : q ≠ 0) :
+theorem ord_placeOfPoint_algebraMap (a : K) {q : K[X]} :
     (placeOfPoint K a).ord (algebraMap K[X] (RatFunc K) q) = rootMultiplicity a q := by
-  rw [ord_placeOfPoint_algebraMap_eq_mul a hq, ord_placeOfPoint_X_sub_C a, mul_one]
+  rw [ord_placeOfPoint_algebraMap_eq_mul a, ord_placeOfPoint_X_sub_C a, mul_one]
 
 variable (K)
 
@@ -250,7 +259,7 @@ theorem evalAt_placeOfPoint_algebraMap (a : K) (q : K[X]) :
     rcases eq_or_ne (q - C (q.eval a)) 0 with h0 | h0
     · exact Or.inl (by rw [h0, map_zero])
     · refine Or.inr ?_
-      rw [ord_placeOfPoint_algebraMap a h0]
+      rw [ord_placeOfPoint_algebraMap a]
       have hroot : (q - C (q.eval a)).IsRoot a := by
         simp [IsRoot.def]
       exact_mod_cast (rootMultiplicity_pos h0).mpr hroot
@@ -266,9 +275,11 @@ section PlaceInfty
 
 variable [DecidableEq (RatFunc K)]
 
-theorem mem_placeInfty_of_intDegree_nonpos {f : RatFunc K} (hf : f ≠ 0)
-    (h : f.intDegree ≤ 0) : f ∈ (placeInfty K).toValuationSubring :=
-  (placeInfty K).mem_of_ord_nonneg hf (by rw [ord_placeInfty hf]; omega)
+theorem mem_placeInfty_of_intDegree_nonpos {f : RatFunc K}
+    (h : f.intDegree ≤ 0) : f ∈ (placeInfty K).toValuationSubring := by
+  rcases eq_or_ne f 0 with rfl | hf
+  · exact zero_mem _
+  · exact (placeInfty K).mem_of_ord_nonneg hf (by rw [ord_placeInfty hf]; omega)
 
 variable (K) in
 theorem isRational_placeInfty : (placeInfty K).IsRational :=
@@ -281,10 +292,7 @@ theorem evalAt_placeInfty_eq {f : RatFunc K} {c : K}
   have hsubmem : f - algebraMap K (RatFunc K) c ∈ (placeInfty K).toValuationSubring := by
     rcases h with h | h
     · rw [h]; exact zero_mem _
-    · refine mem_placeInfty_of_intDegree_nonpos ?_ h.le
-      intro h0
-      rw [h0] at h
-      simp [RatFunc.intDegree_zero] at h
+    · exact mem_placeInfty_of_intDegree_nonpos h.le
   have hmem : f ∈ (placeInfty K).toValuationSubring := by
     have : f = (f - algebraMap K (RatFunc K) c) + algebraMap K (RatFunc K) c := by ring
     rw [this]
@@ -382,13 +390,31 @@ theorem principalDivisor_X_sub_C_div (a a₀ : K) :
   ring
 
 omit [DecidableEq (RatFunc K)] in
-theorem evalAt_placeOfPoint_X_sub_C_div (a a₀ : K) {b : K} (hba₀ : b ≠ a₀) :
+theorem evalAt_placeOfPoint_X_sub_C_div (a a₀ : K) {b : K} (hba₀ : a ≠ a₀ ∨ b ≠ a₀) :
     (placeOfPoint K b).evalAt (isRational_placeOfPoint b)
         (algebraMap K[X] (RatFunc K) (X - C a) / algebraMap K[X] (RatFunc K) (X - C a₀))
       = (b - a) / (b - a₀) := by
   classical
   have hLa₀ : algebraMap K[X] (RatFunc K) (X - C a₀) ≠ 0 :=
     RatFunc.algebraMap_ne_zero (X_sub_C_ne_zero a₀)
+  by_cases hb : b = a₀
+  · -- `b = a₀ ≠ a`: the function has a pole at `b`, so `evalAt` gives `0`, as does `(b - a) / 0`.
+    subst hb
+    have haa : a ≠ b := hba₀.resolve_right (not_not.mpr rfl)
+    have hLa : algebraMap K[X] (RatFunc K) (X - C a) ≠ 0 :=
+      RatFunc.algebraMap_ne_zero (X_sub_C_ne_zero a)
+    have hord : (placeOfPoint K b).ord
+        (algebraMap K[X] (RatFunc K) (X - C a) / algebraMap K[X] (RatFunc K) (X - C b)) = -1 := by
+      rw [div_eq_mul_inv, (placeOfPoint K b).ord_mul hLa (inv_ne_zero hLa₀), Place.ord_inv,
+        ord_X_sub_C_placeOfPoint_of_ne (Ne.symm haa), ord_placeOfPoint_X_sub_C]
+      rfl
+    have hnot : algebraMap K[X] (RatFunc K) (X - C a) / algebraMap K[X] (RatFunc K) (X - C b)
+        ∉ (placeOfPoint K b).toValuationSubring := fun hm => by
+      have := (placeOfPoint K b).ord_nonneg_of_mem hm
+      omega
+    rw [Place.evalAt]
+    simp only [hnot, ↓reduceDIte, sub_self, div_zero]
+  replace hba₀ : b ≠ a₀ := hb
   have hord : (placeOfPoint K b).ord (algebraMap K[X] (RatFunc K) (X - C a₀)) = 0 :=
     ord_X_sub_C_placeOfPoint_of_ne hba₀
   rw [div_eq_mul_inv, (placeOfPoint K b).evalAt_mul (isRational_placeOfPoint b)
@@ -574,18 +600,64 @@ theorem exists_algebraMap_of_forall_ord_eq_zero {g : RatFunc K} (hg : g ≠ 0)
     ← RatFunc.algebraMap_eq_C, map_div₀]
 
 omit [IsAlgClosed K] [DecidableEq (RatFunc K)] in
-theorem crossRatio_reciprocity {a a₀ b : K} (hba : b ≠ a) (hba₀ : b ≠ a₀)
-    (hD₁ : ∀ v ∈ (principalDivisor (RatFunc.algebraMap_ne_zero (X_sub_C_ne_zero b))).support,
-      v.IsRational)
-    (hD₂ : ∀ v ∈ (principalDivisor (div_ne_zero (RatFunc.algebraMap_ne_zero (X_sub_C_ne_zero a))
-      (RatFunc.algebraMap_ne_zero (X_sub_C_ne_zero a₀)))).support, v.IsRational) :
+theorem crossRatio_reciprocity {a a₀ b : K} :
     CurveDivisor.evalFun
         (algebraMap K[X] (RatFunc K) (X - C a) / algebraMap K[X] (RatFunc K) (X - C a₀))
-        (principalDivisor (RatFunc.algebraMap_ne_zero (X_sub_C_ne_zero b))) hD₁
+        (principalDivisor (RatFunc.algebraMap_ne_zero (X_sub_C_ne_zero b))) (fun v hv => by
+          -- the instance is given explicitly, so the statement does not use the section's
+          -- `DecidableEq (RatFunc K)` (which this declaration omits)
+          rw [@principalDivisor_X_sub_C K _ (Classical.decEq _) b] at hv
+          rcases Finset.mem_union.mp (Finsupp.support_add hv) with h | h
+          · exact Finset.mem_singleton.mp (Finsupp.support_single_subset h) ▸
+              isRational_placeOfPoint b
+          · exact Finset.mem_singleton.mp (Finsupp.support_single_subset h) ▸
+              @isRational_placeInfty K _ (Classical.decEq _))
       = CurveDivisor.evalFun (algebraMap K[X] (RatFunc K) (X - C b))
         (principalDivisor (div_ne_zero (RatFunc.algebraMap_ne_zero (X_sub_C_ne_zero a))
-          (RatFunc.algebraMap_ne_zero (X_sub_C_ne_zero a₀)))) hD₂ := by
+          (RatFunc.algebraMap_ne_zero (X_sub_C_ne_zero a₀)))) (fun v hv => by
+          rw [principalDivisor_X_sub_C_div a a₀] at hv
+          rcases Finset.mem_union.mp (Finsupp.support_add hv) with h | h
+          · exact Finset.mem_singleton.mp (Finsupp.support_single_subset h) ▸
+              isRational_placeOfPoint a
+          · exact Finset.mem_singleton.mp (Finsupp.support_single_subset h) ▸
+              isRational_placeOfPoint a₀) := by
   classical
+  by_cases haa : a = a₀
+  · -- the function `(X - a) / (X - a)` is `1` and its divisor is `0`: both sides are `1`.
+    subst haa
+    have hLa : algebraMap K[X] (RatFunc K) (X - C a) ≠ 0 :=
+      RatFunc.algebraMap_ne_zero (X_sub_C_ne_zero a)
+    have key : ∀ (D₁ D₂ : Divisor K (RatFunc K)) (h₁ : ∀ v ∈ D₁.support, v.IsRational)
+        (h₂ : ∀ v ∈ D₂.support, v.IsRational),
+        D₂ = Finsupp.single (placeOfPoint K a) 1 + Finsupp.single (placeOfPoint K a) (-1) →
+        CurveDivisor.evalFun
+            (algebraMap K[X] (RatFunc K) (X - C a) / algebraMap K[X] (RatFunc K) (X - C a)) D₁ h₁
+          = CurveDivisor.evalFun (algebraMap K[X] (RatFunc K) (X - C b)) D₂ h₂ := by
+      rintro D₁ D₂ h₁ h₂ hD2
+      have h0 : D₂ = 0 := by rw [hD2, ← Finsupp.single_add, add_neg_cancel, Finsupp.single_zero]
+      subst h0
+      rw [CurveDivisor.evalFun_zero, div_self hLa, CurveDivisor.evalFun_def]
+      exact Finset.prod_eq_one fun v _ => by rw [Place.evalAt_one, one_zpow]
+    exact key _ _ _ _ (principalDivisor_X_sub_C_div a a)
+  -- evaluation on `[v₁] - [v₂]` for distinct rational places, with no nonvanishing hypothesis
+  have hsingle : ∀ (f : RatFunc K) {v₁ v₂ : Place K (RatFunc K)} (hv₁ : v₁.IsRational)
+      (hv₂ : v₂.IsRational), v₁ ≠ v₂ →
+      ∀ hD : ∀ v ∈ (Finsupp.single v₁ 1 + Finsupp.single v₂ (-1) :
+        Divisor K (RatFunc K)).support, v.IsRational,
+      CurveDivisor.evalFun f (Finsupp.single v₁ 1 + Finsupp.single v₂ (-1)) hD
+        = v₁.evalAt hv₁ f / v₂.evalAt hv₂ f := by
+    intro f v₁ v₂ hv₁ hv₂ h12 hD
+    let ev : Place K (RatFunc K) → K := fun v => if h : v.IsRational then v.evalAt h f else 0
+    rw [CurveDivisor.evalFun_eq_prod f _ hD ev fun v hv _ => by simp [ev, hv]]
+    have hsub : (Finsupp.single v₁ (1 : ℤ) + Finsupp.single v₂ (-1)).support ⊆ {v₁, v₂} := by
+      intro v hv
+      rcases Finset.mem_union.mp (Finsupp.support_add hv) with h | h
+      · exact Finset.mem_insert.mpr
+          (Or.inl (Finset.mem_singleton.mp (Finsupp.support_single_subset h)))
+      · exact Finset.mem_insert_of_mem (Finset.mem_singleton.mp (Finsupp.support_single_subset h) ▸
+          Finset.mem_singleton_self _)
+    rw [Finsupp.prod_of_support_subset _ hsub _ (fun _ _ => zpow_zero _), Finset.prod_pair h12]
+    simp [ev, hv₁, hv₂, h12, Ne.symm h12, div_eq_mul_inv]
   have key : ∀ (D₁ D₂ : Divisor K (RatFunc K)) (h₁ : ∀ v ∈ D₁.support, v.IsRational)
       (h₂ : ∀ v ∈ D₂.support, v.IsRational),
       D₁ = Finsupp.single (placeOfPoint K b) 1 + Finsupp.single (placeInfty K) (-1) →
@@ -594,22 +666,14 @@ theorem crossRatio_reciprocity {a a₀ b : K} (hba : b ≠ a) (hba₀ : b ≠ a�
           (algebraMap K[X] (RatFunc K) (X - C a) / algebraMap K[X] (RatFunc K) (X - C a₀)) D₁ h₁
         = CurveDivisor.evalFun (algebraMap K[X] (RatFunc K) (X - C b)) D₂ h₂ := by
     rintro D₁ D₂ h₁ h₂ rfl rfl
-    rw [CurveDivisor.evalFun_single_sub_single _ (isRational_placeOfPoint b)
-        (isRational_placeInfty K)
-        (by rw [evalAt_placeOfPoint_X_sub_C_div a a₀ hba₀]
-            exact div_ne_zero (sub_ne_zero.mpr hba) (sub_ne_zero.mpr hba₀))
-        (by rw [evalAt_placeInfty_X_sub_C_div a a₀]; exact one_ne_zero),
-      CurveDivisor.evalFun_single_sub_single _ (isRational_placeOfPoint a)
-        (isRational_placeOfPoint a₀)
-        (by rw [evalAt_placeOfPoint_X_sub_C]
-            exact sub_ne_zero.mpr fun h => hba h.symm)
-        (by rw [evalAt_placeOfPoint_X_sub_C]
-            exact sub_ne_zero.mpr fun h => hba₀ h.symm),
-      evalAt_placeOfPoint_X_sub_C_div a a₀ hba₀, evalAt_placeInfty_X_sub_C_div a a₀,
-      evalAt_placeOfPoint_X_sub_C, evalAt_placeOfPoint_X_sub_C, div_one]
-    rw [div_eq_div_iff (sub_ne_zero.mpr hba₀) (sub_ne_zero.mpr fun h => hba₀ h.symm)]
-    ring
-  exact key _ _ hD₁ hD₂ (principalDivisor_X_sub_C b) (principalDivisor_X_sub_C_div a a₀)
+    rw [hsingle _ (isRational_placeOfPoint b) (isRational_placeInfty K)
+        (placeOfPoint_ne_placeInfty K b),
+      hsingle _ (isRational_placeOfPoint a) (isRational_placeOfPoint a₀)
+        (fun h => haa (placeOfPoint_injective K h)),
+      evalAt_placeOfPoint_X_sub_C_div a a₀ (Or.inl haa), evalAt_placeInfty_X_sub_C_div a a₀,
+      evalAt_placeOfPoint_X_sub_C, evalAt_placeOfPoint_X_sub_C, div_one, ← neg_sub a b,
+      ← neg_sub a₀ b, neg_div_neg_eq]
+  exact key _ _ _ _ (principalDivisor_X_sub_C b) (principalDivisor_X_sub_C_div a a₀)
 
 omit [DecidableEq (RatFunc K)] in
 theorem reciprocity_of_forall_ord_eq_zero {f g : RatFunc K} (hf : f ≠ 0) (hg : g ≠ 0)
@@ -803,8 +867,7 @@ theorem reciprocity_linear (b : K) :
         = evalFunR (algebraMap K[X] (RatFunc K) (X - C b))
             (principalDivisor (zpow_ne_zero m hrne)) :=
       reciprocity_zpow_left hrne hLb m hd_r_Lb
-        (crossRatio_reciprocity (fun h => hab h.symm) (fun h => ha₀b h.symm)
-          (fun v _ => isRatR v) (fun v _ => isRatR v))
+        crossRatio_reciprocity
     have hih :
         evalFunR (f / (algebraMap K[X] (RatFunc K) (X - C a)
             / algebraMap K[X] (RatFunc K) (X - C a₀)) ^ m)

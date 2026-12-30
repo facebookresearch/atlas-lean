@@ -10,8 +10,8 @@ module
 
 public import Mathlib.RingTheory.PowerSeries.Exp
 public import MathlibExt.Combinatorics.AssociatedStirlingEulerian
+public import Mathlib.GroupTheory.Perm.ViaEmbedding
 import Mathlib.RingTheory.PowerSeries.Log
-import Mathlib.GroupTheory.Perm.ViaEmbedding
 
 /-!
 # Excedance generating functions with a prescribed number of cycles
@@ -43,8 +43,10 @@ private noncomputable def cycleEGF {R : Type*} [CommRing R] [Algebra ℚ R] (x :
     PowerSeries R :=
   permExcedanceCycleEGF (fun n σ => 0 < n ∧ ∀ i j, σ.SameCycle i j) x 1
 
-/-- Total excedance weight of the circular permutations of `n` points. -/
-private noncomputable def cycWeightSum {R : Type*} [CommRing R] (x : R) (n : ℕ) : R :=
+/-- For $x$ in a semiring and $n$ a natural number, the sum of $x^{e(σ)}$ over permutations
+of $\{0,\ldots,n-1\}$ consisting of a single cycle, where $e(σ)$ counts points $i$ with
+$σ(i)>i$. The sum is empty if $n=0$. -/
+@[expose] public noncomputable def cycWeightSum {R : Type*} [Semiring R] (x : R) (n : ℕ) : R :=
   ∑ σ ∈ Finset.univ.filter
     (fun σ : Equiv.Perm (Fin n) => 0 < n ∧ ∀ i j, σ.SameCycle i j),
     x ^ excedanceCount n σ
@@ -112,7 +114,7 @@ private theorem permEGF_zeroCycles {R : Type*} [CommRing R] [Algebra ℚ R]
 
 -- Working with the orbit rather than the support also accounts for fixed points.
 /-- The cycle of `x` under `p`, including `x` even when it is fixed. -/
-public noncomputable def orbitFinset {α : Type*} [Fintype α] (p : Equiv.Perm α) (x : α) :
+@[expose] public noncomputable def orbitFinset {α : Type*} [Fintype α] (p : Equiv.Perm α) (x : α) :
     Finset α := by
   classical
   exact Finset.univ.filter (p.SameCycle x)
@@ -158,7 +160,7 @@ private theorem markedBlock_label {n : ℕ} (p : Equiv.Perm (Fin (n + 1))) :
 
 -- Increasing relabeling preserves comparisons, and each block acts trivially on the other.
 /-- Combine permutations on a set and its complement by relabelling each in increasing order. -/
-public noncomputable def spliceBlocks {N a b : ℕ} (s : Finset (Fin N))
+@[expose] public noncomputable def spliceBlocks {N a b : ℕ} (s : Finset (Fin N))
     (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
     (q : Equiv.Perm (Fin b)) : Equiv.Perm (Fin N) :=
   p.viaEmbedding (s.orderEmbOfFin ha).toEmbedding *
@@ -271,7 +273,7 @@ public theorem spliceBlocks_orbit_eq_iff {N a b : ℕ} (s : Finset (Fin N))
     rw [huniv, Finset.map_orderEmbOfFin_univ]
 
 /-- Restrict a permutation to an invariant block and relabel it in increasing order. -/
-public noncomputable def restrictBlock {N a : ℕ} (s : Finset (Fin N)) (ha : s.card = a)
+@[expose] public noncomputable def restrictBlock {N a : ℕ} (s : Finset (Fin N)) (ha : s.card = a)
     (σ : Equiv.Perm (Fin N)) (hσ : ∀ x, σ x ∈ s ↔ x ∈ s) : Equiv.Perm (Fin a) :=
   (s.orderIsoOfFin ha).symm.toEquiv.permCongr (σ.subtypePerm hσ)
 
@@ -735,7 +737,7 @@ private noncomputable def joinEquiv (n k : ℕ) :
     CycleCase n k ≃ KCycPerm (n + 1) (k + 1) :=
   Equiv.ofBijective joinCase ⟨joinCase_injective n k, joinCase_surjective n k⟩
 
-private theorem pointing_identity {R : Type*} [CommRing R] [Algebra ℚ R] (x : R)
+private theorem pointing_identity {R : Type*} [CommRing R] (x : R)
     (n k : ℕ) :
     kCycWeightSum x (n + 1) (k + 1) =
       ∑ j ∈ Finset.range (n + 1),

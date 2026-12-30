@@ -625,11 +625,9 @@ private theorem iterate_son_daughter (j x y : ℕ) :
   · simpa only [add_right_iterate_apply, Nat.nsmul_eq_mul] using
       ((ht.iterate_right j).eq x).symm
 
--- The formulas only need `b ≤ a` and `c ≤ d`; the statement keeps the hypotheses `hb` and `hc`.
-set_option linter.unusedVariables false in
 /-- **Levels of the branches of an arch.** On numerator–denominator pairs write
 $s(x, y) = (x, x + y)$ for the son and $t(x, y) = (x + y, y)$ for the daughter of a vertex of the
-Calkin–Wilf tree. Let $a, b, c, d, k$ be natural numbers with $0 < b < a$ and $0 < c < d$. Then
+Calkin–Wilf tree. Let $a, b, c, d, k$ be natural numbers with $b < a$ and $c < d$. Then
 $t(s^k(a - b, b))$, the daughter of the $k$-fold son of $(a - b, b)$, has first entry
 $(k+1)a - kb$ and second entry $ka - (k-1)b$, and $s(t^k(c, d - c))$, the son of the $k$-fold
 daughter of $(c, d - c)$, has first entry $kd - (k-1)c$ and second entry $(k+1)d - kc$, the
@@ -640,8 +638,9 @@ the top) of its left branch, which descends by nieces, and of its right branch, 
 nephews; the formulas hold without the arch-top hypothesis.
 
 Source: Michael A. Jones and Brittany C. Ohlinger, *Self-Similar Structure of P-Positions
-of the Game Euclid*, The Fibonacci Quarterly 62.1 (2024), Lemma 5.1. -/
-public theorem arch_branch_levels (a b c d k : ℕ) (hb : 0 < b) (hab : b < a) (hc : 0 < c)
+of the Game Euclid*, The Fibonacci Quarterly 62.1 (2024), Lemma 5.1.
+The source assumes $0 < b$ and $0 < c$; the cases $b = 0$ and $c = 0$ are derived here. -/
+public theorem arch_branch_levels (a b c d k : ℕ) (hab : b < a)
     (hcd : c < d) :
     let s : ℕ × ℕ → ℕ × ℕ := fun p => (p.1, p.1 + p.2)
     let t : ℕ × ℕ → ℕ × ℕ := fun p => (p.1 + p.2, p.2)

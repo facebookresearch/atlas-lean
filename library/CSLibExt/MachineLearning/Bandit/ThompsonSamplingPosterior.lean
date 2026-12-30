@@ -116,7 +116,14 @@ private theorem compProd_atom {X Y : Type*} [MeasurableSpace X] [MeasurableSpace
   rw [← Set.singleton_prod_singleton, Measure.compProd_apply_prod (measurableSet_singleton _)
     (measurableSet_singleton _), lintegral_singleton, mul_comm]
 
-private theorem history_atom_snoc (ν : StochasticBandit k) (π : Policy k) (h : History k t)
+/-- **The probability of a bandit history extended by one round.** For a stochastic bandit $\nu$
+with $k$ arms, a policy $\pi$ and a history $h$ of $t$ rounds, the probability, under the law of the
+first $t + 1$ rounds, of $h$ followed by the arm $a$ and the reward $r$ is the probability of $h$
+under the law of the first $t$ rounds, times the probability that $\pi$ chooses $a$ after $h$, times
+the probability that the arm $a$ gives the reward $r$.
+
+Source: derived here. -/
+theorem history_atom_snoc (ν : StochasticBandit k) (π : Policy k) (h : History k t)
     (a : Fin k) (r : ℝ) :
     canonicalLaw ν π (t + 1) {Fin.snoc h (a, r)} =
       canonicalLaw ν π t {h} * π.kernel t h {a} * ν.law a {r} := by
@@ -128,7 +135,14 @@ private theorem history_atom_snoc (ν : StochasticBandit k) (π : Policy k) (h :
     simp [Fin.snoc_inj, and_assoc]
   rw [he, compProd_atom, compProd_atom, StochasticBandit.rewardKernel_apply]
 
-private theorem reward_atom (q : Fin k → ℝ) (a : Fin k) (b : ℕ) :
+/-- **A Bernoulli arm gives a natural reward with a binomial probability.** For real parameters
+$q_1, \dots, q_k$ of the Bernoulli bandit with $k$ arms, an arm $a$ and a natural number $b$, the
+probability that the arm $a$ gives the reward $b$ is the probability of $b$ under the binomial law
+with one trial and parameter $q_a$, both laws being defined for every real parameter in the same
+way.
+
+Source: derived here. -/
+theorem reward_atom (q : Fin k → ℝ) (a : Fin k) (b : ℕ) :
     (bernoulliEnvironment q).law a {(b : ℝ)} = Bayesian.binomialKernel 1 (q a) {b} := by
   change (Bayesian.binomialKernel 1 (q a)).map Nat.cast {(b : ℝ)} = _
   rw [Measure.map_apply (measurable_of_countable _) (measurableSet_singleton _)]

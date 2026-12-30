@@ -262,24 +262,6 @@ private theorem tables_of_feasible {x : List Bool} {n : ℕ} {es : List (ℕ × 
 
 /-! ### Checking the raw bitstrings -/
 
-open GraphColoring.Verification in
-/-- Reusing the vertex labels as colours gives a check for well-formedness alone. -/
-private theorem self_coloring (n : ℕ) (es : List (ℕ × ℕ)) :
-    ok n n es es = true ↔ WellFormed (n, es) := by
-  refine ⟨fun h => (sound h).1, fun hw => ?_⟩
-  have hr : recs es es = es.map (fun e => (e.1, e.2, e.1, e.2)) := by
-    simpa using recs_map es id
-  simp only [ok, hr, Bool.and_eq_true, beq_iff_eq, Bool.or_eq_true, bne_iff_ne,
-    List.all_eq_true, List.forall_mem_map, allPairs_iff, List.pairwise_map]
-  refine ⟨⟨⟨trivial, eq_or_ne _ _⟩, ?_⟩, ?_⟩
-  · intro e he
-    obtain ⟨ha, hb, hn, -⟩ := hw.2 _ he
-    exact (single_iff _ _ _).mpr ⟨ha, hb, ha, hb, hn, hn⟩
-  · refine hw.1.imp_of_mem fun {a b} ha hb hn => (pairOk_iff _ _).mpr ?_
-    refine ⟨fun h => hn (Prod.ext h.1 h.2), ?_, id, id, id, id⟩
-    intro hab
-    exact (hw.2 a ha).2.2.2 ((show b = (a.2, a.1) from Prod.ext hab.2.symm hab.1.symm) ▸ hb)
-
 private abbrev Bits := List Bool
 
 private def src (r : Bits) := firstFrame (firstFrame r)
@@ -379,8 +361,9 @@ private theorem verify_iff {x w : Bits} {n : ℕ} {es : List (ℕ × ℕ)} {t u 
     intro e p he
     exact congrArg₂ Bool.or (hasEdge_eq hT he) (hasEdge_eq hU he)
   simp only [verify, hx, hw, GraphColoring.Verification.gcCheck, hg, hE, checkRows_eq hT,
-    checkRows_eq hU, hc, Bool.and_eq_true, self_coloring, List.all_eq_true, Bool.or_eq_true,
-    Option.isSome_some, true_and, and_assoc]
+    checkRows_eq hU, hc, Bool.and_eq_true, GraphColoring.Verification.ok_self_iff_wellFormed,
+    List.all_eq_true, Bool.or_eq_true, Option.isSome_some, true_and, and_assoc]
+  rfl
 
 private theorem polyInside {v S : Bits → Bits} (hv : IsPolyTime v) (hS : IsPolyTime S) :
     IsPolyTime fun s => inside (v s) (S s) :=

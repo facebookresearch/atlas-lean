@@ -1,8 +1,5 @@
 # Analytic torsion and Quillen metrics
 
-This node is still to be broken down: its definitions are precise, but the analytic theorems below
-are not.
-
 Let $f \colon X \to Y$ be a projective morphism of [arithmetic varieties](arithmetic-variety.md),
 quasi-projective over an arithmetic ring $A$ as in Gillet and Soulé's Inventiones paper, whose
 restriction to the generic fibres is smooth, and choose on the relative tangent bundle
@@ -29,11 +26,26 @@ that the Quillen metric is smooth (on the inverse of the Knudsen–Mumford deter
 convention, with norms instead of scalar products and the Laplacian $2\Delta$), so that
 $(\lambda(\mathcal{F}), h_Q)$ is a hermitian line bundle on $Y$.
 
-The definitions above are precise, but the analytic theorems on which the
-[arithmetic Riemann–Roch theorem](arithmetic-riemann-roch-theorem.md) and Gillet and Soulé's form of
-the [arithmetic Hilbert–Samuel theorem](../arithmetic-positivity-and-volumes/arithmetic-hilbert-samuel-theorem.md) rest are not. A good
-expansion has pages for:
+Here $q$ is a nonnegative integer. The exponent $(-1)^q$ keeps the determinant line in even
+degrees and takes its dual in odd degrees. The $z_1,\ldots,z_d$ are local holomorphic coordinates
+on $X_y$. The arguments $s,t$ of the scalar product are smooth bundle-valued $(0,q)$-forms.
+Write $\bar\partial$ for the Dolbeault operator on these forms, $\bar\partial^*$ for its formal
+adjoint and $\Delta$ for the Laplacian with degree-$q$ part $\Delta_q$. In $\zeta_q(s)$, $s$ is
+a complex variable.
 
+## Expansion
+
+The linked Dolbeault complex and Hermitian Laplacians concern scalar forms. The following inputs
+for the [arithmetic Riemann–Roch theorem](arithmetic-riemann-roch-theorem.md) and Gillet and Soulé's
+form of the [arithmetic Hilbert–Samuel theorem](../arithmetic-positivity-and-volumes/arithmetic-hilbert-samuel-theorem.md)
+still need separate statements:
+
+- the canonical identification of $\lambda(\mathcal{F})_y$ with the alternating tensor product of
+  the determinant lines of the cohomology groups of $X_y$ with coefficients in $\mathcal{F}_\mathbb{C}$;
+- the Dolbeault Laplacian on $(0,q)$-forms with values in $\mathcal{F}_\mathbb{C}|_{X_y}$ and the
+  Hodge isomorphism between its kernel and $H^q(X_y,\mathcal{F}_\mathbb{C})$;
+- convergence of $\zeta_q(s)$ for $\operatorname{Re} s > d$, meromorphic continuation to
+  $\mathbb{C}$ and regularity at $s=0$;
 - the zeta-regularized determinant $\det' \Delta_q = \exp(-\zeta_q'(0))$ and the analytic torsion of
   a hermitian holomorphic vector bundle on a compact Kähler manifold (Ray and Singer, for flat
   bundles; Gillet–Soulé, Invent. 4.1.1, and Topology §§1.1.1–1.1.3, where the analogous sum has the
@@ -42,8 +54,10 @@ expansion has pages for:
   and Soulé, "Analytic torsion and holomorphic determinant bundles III", Corollary 3.9), the
   curvature theorem for it (I, Theorem 0.1; III, p. 350) and the anomaly formulas for a change of
   the metrics (I, Theorems 0.2–0.3; Gillet–Soulé, Topology, Theorem 1.4 (i));
-- the immersion formula: for $f = g \circ i$ with a closed immersion $i \colon X \to P$ over the
-  common base $Y$, a Kähler metric on $P$ and a resolution $0 \to E_m \to \dots \to E_0 \to i_* E
+- the immersion formula for a hermitian vector bundle $E$ on $X$ and a factorization
+  $f = g \circ i$ with a closed immersion $i \colon X \to P$ and a morphism $g \colon P \to Y$.
+  Write $\lambda_f$ and $\lambda_g$ for the respective determinants of cohomology. For a Kähler
+  metric on $P$ and a resolution $0 \to E_m \to \dots \to E_0 \to i_* E
   \to 0$ by hermitian vector bundles satisfying Bismut's condition (A) for the induced metrics on
   $X$ and on the normal bundle, Bismut and Lebeau compute the logarithm of the squared Quillen norm
   of the canonical isomorphism $\lambda_f(E) \cong \bigotimes_j \lambda_g(E_j)^{(-1)^j}$ (Theorem
@@ -64,11 +78,19 @@ expansion has pages for:
 ## Depends on
 
 - [Arithmetic varieties and hermitian vector bundles](arithmetic-variety.md)
+- [Coherent module sheaves](../../schemes-and-morphisms/derived-categories-of-coherent-sheaves/bounded-coherent/coherent-module.md)
+- [Derived pushforward](../../schemes-and-morphisms/derived-categories-of-coherent-sheaves/fourier-mukai/derived-pushforward.md)
+- [Alternating determinant of a bounded complex](../../schemes-and-morphisms/determinants-and-deligne-pairings/bounded-projective-determinants/determinant-object.md)
+- [Determinant line of a perfect complex](../../schemes-and-morphisms/determinants-and-deligne-pairings/global-bounded-determinant-models/determinant-line.md)
+- [Hermitian and Kähler manifolds](../../hodge-theory/kahler-hodge-theory/hermitian-and-kahler-manifolds.md)
+- [Dolbeault complex and cohomology](../../hodge-theory/kahler-hodge-theory/dolbeault-complex-and-cohomology.md)
+- [Hermitian Laplacians and the Dolbeault Hodge theorem](../../hodge-theory/kahler-hodge-theory/hermitian-laplacians-and-dolbeault-hodge-theorem.md)
+- [Hermitian holomorphic line bundles in local frames](../arithmetic-positivity-and-volumes/hermitian-lines.md)
 
 ## Proof depends on
 
-- [Arithmetic characteristic classes of hermitian vector bundles](arithmetic-chern-classes.md), for
-  the secondary Bott–Chern classes in the anomaly formulas
+- [Finiteness and comparison of algebraic and analytic coherent cohomology](../../birational-geometry/standard-results-of-coherent-cohomology.md)
+- [Secondary Bott–Chern classes in the anomaly formulas](arithmetic-chern-classes.md)
 
 ## Sources
 

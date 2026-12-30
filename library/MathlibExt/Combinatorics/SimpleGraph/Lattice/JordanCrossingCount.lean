@@ -209,58 +209,6 @@ theorem jcx_tc_deleteCycle (P : PlanarZ2Subgraph) (K : SimpleGraph P.V)
   have hclose := jic_tc_close_edge P Kq hKqle hadjG hnotKq hqreach.symm hccK
   rw [hKeq2, hclose, hKqdef, haddwalk]
 
-theorem jcx_addWalk_faceCount {V : Type*} [Finite V] {G : SimpleGraph V} :
-    ∀ {x y : V} (q : G.Walk x y) (H : SimpleGraph V), q.IsPath →
-      (∀ u ∈ q.support, u ≠ y → ∀ w, ¬ H.Adj u w) →
-      faceCount (H ⊔ q.toSubgraph.spanningCoe) = faceCount H ∧
-        (∀ u ∈ q.support, (H ⊔ q.toSubgraph.spanningCoe).Reachable x u) := by
-  classical
-  intro x y q
-  induction q with
-  | nil =>
-    intro H _ _
-    refine ⟨by rw [jvp_sup_nil_spanningCoe], ?_⟩
-    intro u hu
-    rw [Walk.support_nil, List.mem_singleton] at hu; subst hu
-    exact (jvp_sup_nil_spanningCoe _ H).symm ▸ Reachable.refl u
-  | @cons x z y hadj p ih =>
-    intro H hpath hiso
-    obtain ⟨hpp, hxns⟩ := (Walk.cons_isPath_iff hadj p).mp hpath
-    have hiso_p : ∀ u ∈ p.support, u ≠ y → ∀ w, ¬ H.Adj u w := fun u hu hne w =>
-      hiso u (by rw [Walk.support_cons]; exact List.mem_cons_of_mem _ hu) hne w
-    obtain ⟨ihface, ihreach⟩ := ih H hpp hiso_p
-    set Hp := H ⊔ p.toSubgraph.spanningCoe with hHp
-    have hunion : H ⊔ (Walk.cons hadj p).toSubgraph.spanningCoe = Hp ⊔ edge x z := by
-      rw [jvp_consSpanningCoe hadj p, hHp]; ac_rfl
-    have hxinsupp : x ∈ (Walk.cons hadj p).support := by
-      rw [Walk.support_cons]; exact List.mem_cons_self
-    have hxney : x ≠ y := by intro h; subst h; exact hxns (Walk.end_mem_support p)
-    have hxiso : ∀ w, ¬ Hp.Adj x w := by
-      intro w hadjw; rw [hHp, sup_adj] at hadjw
-      rcases hadjw with h | h
-      · exact hiso x hxinsupp hxney w h
-      · rw [Subgraph.spanningCoe_adj] at h
-        exact hxns (p.mem_verts_toSubgraph.mp (p.toSubgraph.edge_vert h))
-    have hxz : x ≠ z := fun h => hxns (h ▸ Walk.start_mem_support p)
-    have hnr : ¬ Hp.Reachable x z := by
-      rintro ⟨wk⟩; cases wk with
-      | nil => exact hxz rfl
-      | cons hh _ => exact hxiso _ hh
-    have hadjHp : ¬ Hp.Adj x z := fun h => hxiso z h
-    have hface : faceCount (Hp ⊔ edge x z) = faceCount Hp :=
-      faceCount_sup_edge_of_not_reachable Hp hxz hadjHp hnr
-    refine ⟨?_, ?_⟩
-    · rw [hunion, hface, hHp]; exact ihface
-    · intro u hu
-      rw [Walk.support_cons, List.mem_cons] at hu
-      rw [hunion]
-      have hle : Hp ≤ Hp ⊔ edge x z := le_sup_left
-      have hxz_reach : (Hp ⊔ edge x z).Reachable x z :=
-        Adj.reachable (by rw [sup_adj]; right; rw [edge_adj]; exact ⟨Or.inl ⟨rfl, rfl⟩, hxz⟩)
-      rcases hu with rfl | hup
-      · exact Reachable.refl _
-      · exact hxz_reach.trans ((ihreach u hup).mono hle)
-
 theorem jcx_faceCount_deleteCycle {V : Type*} [Finite V]
     (K : SimpleGraph V) {v : V} (p : K.Walk v v) (hp : p.IsCycle)
     (hiso : ∀ u ∈ p.support, u ≠ v →

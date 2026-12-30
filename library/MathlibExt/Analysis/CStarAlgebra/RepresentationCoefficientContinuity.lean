@@ -34,15 +34,18 @@ noncomputable section
 
 universe u v
 
-variable {A : Type u} [CStarAlgebra A]
+variable {A : Type u} [NonUnitalCStarAlgebra A]
 variable {H : Type v} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+variable {F : Type*} [FunLike F A (H →L[ℂ] H)] [NonUnitalAlgHomClass F ℂ A (H →L[ℂ] H)]
+  [StarHomClass F A (H →L[ℂ] H)]
 
-/-- **Continuity in the first coefficient vector.** Let `A` be a unital complex C*-algebra, `H` a
-complete complex Hilbert space, and `ρ : A → B(H)` a unital complex star representation. For a fixed
-`h ∈ H`, the map taking `g` to the continuous functional `a ↦ ⟨h,ρ(a)g⟩` is norm-continuous from `H`
-to the continuous dual of `A`. -/
+/-- **Continuity in the first coefficient vector.** Let `A` be a complex C*-algebra, not
+necessarily unital, `H` a complete complex Hilbert space, and `ρ : A → B(H)` a complex star
+representation that need not be unital. For a fixed `h ∈ H`, the map taking `g` to the
+continuous functional `a ↦ ⟨h,ρ(a)g⟩` is norm-continuous from `H` to the continuous dual of `A`. A
+unital star representation of a unital C*-algebra is a special case. -/
 theorem representationCoefficient_continuous_left
-    (ρ : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (h : H) :
+    (ρ : F) (h : H) :
     Continuous (fun g : H => representationCoefficient ρ g h) := by
   let L : H →ₗ[ℂ] StrongDual ℂ A :=
     { toFun := fun g => representationCoefficient ρ g h
@@ -52,12 +55,13 @@ theorem representationCoefficient_continuous_left
     exact (norm_representationCoefficient_le ρ g h).trans_eq (mul_comm ‖g‖ ‖h‖)
   exact (L.mkContinuous ‖h‖ hbound).continuous
 
-/-- **Continuity in the second coefficient vector.** Let `A` be a unital complex C*-algebra, `H` a
-complete complex Hilbert space, and `ρ : A → B(H)` a unital complex star representation. For a fixed
-`g ∈ H`, the map taking `h` to the continuous functional `a ↦ ⟨h,ρ(a)g⟩` is norm-continuous from `H`
-to the continuous dual of `A`. -/
+/-- **Continuity in the second coefficient vector.** Let `A` be a complex C*-algebra, not
+necessarily unital, `H` a complete complex Hilbert space, and `ρ : A → B(H)` a complex star
+representation that need not be unital. For a fixed `g ∈ H`, the map taking `h` to the
+continuous functional `a ↦ ⟨h,ρ(a)g⟩` is norm-continuous from `H` to the continuous dual of `A`. A
+unital star representation of a unital C*-algebra is a special case. -/
 theorem representationCoefficient_continuous_right
-    (ρ : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (g : H) :
+    (ρ : F) (g : H) :
     Continuous (fun h : H => representationCoefficient ρ g h) := by
   let L : H →ₗ⋆[ℂ] StrongDual ℂ A :=
     { toFun := fun h => representationCoefficient ρ g h

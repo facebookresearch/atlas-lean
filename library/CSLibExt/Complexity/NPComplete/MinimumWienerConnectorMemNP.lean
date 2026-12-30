@@ -9,18 +9,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.MinimumWienerConnectorDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
-import CSLibExt.Computability.Complexity.PairEncodingConverter
+import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import CSLibExt.Computability.Complexity.SSVerifierSum
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -36,18 +30,18 @@ all ordered pairs: duplicate records cannot decrease the sum of the charges for 
 Conversely, exact distances give passing tables by taking a step along a shortest path.
 
 The verifier also checks a GRAPH COLORING certificate with `n` colours for the edge-list
-conditions, a sorted copy of the queries for distinctness, and the charges and their total
-using the SUBSET SUM verifier with every item selected. All loops run over supplied frames,
-not binary bounds. Connectivity bounds `n` by twice the number of edges plus one.
+conditions and a sorted copy of the queries for distinctness. It compares the itemised charges
+with the connector table row by row and checks their sum against the supplied total. All loops
+run over supplied frames, not binary bounds. Connectivity bounds `n` by twice the number of edges
+plus one.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.MinimumWienerConnector
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MaximumLeafSpanningTree (ascending ascending_iff mem_of_pairwise length_encode_list_le
-  gcInst natLtRaw natLtRaw_eq)
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_list_le size_le_self)
+open MaximumLeafSpanningTree (ascending ascending_iff mem_of_pairwise)
 
 private abbrev Edges := List (ℕ × ℕ)
 private abbrev Row := ℕ × ℕ × ℕ
@@ -274,17 +268,13 @@ private theorem exactRows_bounds {V : Type} [Fintype V] {G : SimpleGraph V} (hG 
     obtain ⟨p, hp, he⟩ := hG.exists_path_of_dist u v
     exact ⟨hf u, hf v, he ▸ hp.length_lt.trans_le hv⟩
   refine ⟨hl, ?_, ?_⟩
-  · have hsize (a : ℕ) (ha : a < m) : a.size ≤ m :=
-      Nat.size_le.mpr (ha.trans Nat.lt_two_pow_self)
-    refine (length_encode_list_le _ (B := 5 * m + 2) ?_).trans
-      (Nat.mul_le_mul hl (by omega))
+  · refine (length_bitEncode_list_le (m := 5 * m + 2) ?_).trans (Nat.mul_le_mul hl (by omega))
     rintro ⟨u, v, d⟩ hr
     obtain ⟨hu, hv, hd⟩ := hd _ hr
-    change (delimit (bitEncode u) ++ (delimit (bitEncode v) ++ bitEncode d)).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-    have := hsize u hu
-    have := hsize v hv
-    have := hsize d hd
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    have := (size_le_self u).trans hu.le
+    have := (size_le_self v).trans hv.le
+    have := (size_le_self d).trans hd.le
     omega
   · intro d h
     obtain ⟨r, hr, rfl⟩ := List.mem_map.mp h
@@ -302,19 +292,15 @@ private theorem cert_length {m : ℕ} {C : Edges} {V P L : List ℕ} {A R : List
   let B := R.map charge
   have hbl : B.length ≤ m * m := by simpa [B] using hr
   have hb : (bitEncode B).length ≤ m * m * (2 * m + 1) :=
-    (list_nat_encode_length_le B m fun d h => Nat.size_le.mpr
-      ((hd d h).trans Nat.lt_two_pow_self)).trans (Nat.mul_le_mul_right _ hbl)
+    (list_nat_encode_length_le B m fun d h => (size_le_self d).trans (hd d h).le).trans
+      (Nat.mul_le_mul_right _ hbl)
   have hs : B.sum ≤ m * m * m := by
     have h := B.sum_le_length_nsmul m fun d h => (hd d h).le
     rw [smul_eq_mul] at h
     exact h.trans (Nat.mul_le_mul_right _ hbl)
-  have ht : B.sum.size ≤ m * m * m := Nat.size_le.mpr (hs.trans_lt Nat.lt_two_pow_self)
-  have pair {α β : Type} [BitstringEncoding α] [BitstringEncoding β] (a : α) (b : β) :
-      (bitEncode (a, b)).length = 2 * (bitEncode a).length + 1 + (bitEncode b).length := by
-    change (delimit (bitEncode a) ++ bitEncode b).length = _
-    rw [List.length_append, length_delimit]
+  have ht := (size_le_self B.sum).trans hs
   change (bitEncode (C, V, P, L, A, R, B.sum, B)).length ≤ _
-  simp only [pair, BinaryNatEncoding.length_bitEncode]
+  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
   linarith [Nat.zero_le m, Nat.zero_le (m * m), Nat.zero_le (m * m * m)]
 
 private theorem complete {x : List Bool} {n K : ℕ} {E : Edges} {Q : List ℕ}
@@ -394,315 +380,107 @@ private theorem complete {x : List Bool} {n K : ℕ} {E : Edges} {Q : List ℕ}
       (bounded_nat_list_encode_length_le L m hL fun a h => (hlb a h).trans_le hn)
       ha.2.1 hr.1 hr.2.1 hr.2.2
 
-/-! ### Checks on framed strings -/
+/-! ### Polynomial time on decoded inputs -/
 
-private abbrev Bits := List Bool
+open DecodedInputTests (Reads Checks mem_NP_of_checks)
 
--- In a packed pair `delimit a ++ b`, the two fields are `firstFrame` and `afterFrame`.
-private def second (r : Bits) := firstFrame (afterFrame r)
-private def third (r : Bits) := afterFrame (afterFrame r)
+section
 
-private def matchesEdge (c e : Bits) : Bool :=
-  (decide (decodeNat (firstFrame e) = decodeNat (firstFrame c)) &&
-    decide (decodeNat (afterFrame e) = decodeNat (afterFrame c))) ||
-  (decide (decodeNat (firstFrame e) = decodeNat (afterFrame c)) &&
-    decide (decodeNat (afterFrame e) = decodeNat (firstFrame c)))
+variable {α : Type} [enc : BitstringEncoding α]
 
-private def lowerBits (c t : Bits) : Bool :=
-  let r := afterFrame c
-  decide (decodeNat (firstFrame r) = decodeNat (firstFrame t)) &&
-    decide (decodeNat (third t) < decodeNat (third r)) &&
-    (!decide (decodeNat (second r) = decodeNat (second t)) &&
-      anyF matchesEdge (delimit (second r) ++ second t) (firstFrame c))
+-- Compare each entry with its successor, using the vertex count as the last successor.
+private theorem checkAscending {L : α → List ℕ} {n : α → ℕ} (hl : Reads L) (hn : Reads n) :
+    Checks (fun x => ascending id (L x) (n x) = true) := by
+  have shift : Reads (fun x => (L x).tail ++ [n x]) := by
+    obtain ⟨_, hL, eL⟩ := hl
+    obtain ⟨_, hN, eN⟩ := hn
+    exact ⟨_, StreamScan.polyAppend (hL.comp polyAfterFrame) (hN.comp StreamScan.polyDelimit),
+      fun h => MaximumLeafSpanningTree.decode_shift (eL h) (eN h)⟩
+  have h := BusRouting.Reads.zip (p := fun _ a b => a < b) hl shift
+    (Checks.lt Reads.self.snd.fst Reads.self.snd.snd)
+  simpa [ascending, List.forall₂_iff_zip, List.all_eq_true] using! h
 
-private def eqBits (a b : Bits) : Bool := decide (decodeNat a = decodeNat b)
+private theorem checkSubset {A B : α → List ℕ} (ha : Reads A) (hb : Reads B) :
+    Checks (fun x => subset (A x) (B x) = true) := by
+  simp only [subset_iff, List.subset_def]
+  apply Checks.all ha
+  exact Checks.mem Reads.self.snd hb.lift
 
-private def validBits (c r : Bits) : Bool :=
-  anyF eqBits (second r) (second c) && (eqBits (firstFrame r) (second r) ||
-    anyF lowerBits (delimit (firstFrame c) ++ r) (third c))
+private theorem checkTable {E : α → Edges} {L : α → List ℕ} {R : α → List Row}
+    (he : Reads E) (hl : Reads L) (hr : Reads R) :
+    Checks (fun x => table (E x) (L x) (R x) = true) := by
+  have hlink (e : Edges) (a b : ℕ) : link e a b = true ↔ DecodedInputTests.joins e a b := by
+    simp [link, DecodedInputTests.joins, List.any_eq_true, exists_or, and_or_left]
+  simp only [table, valid, lower, covers, hlink, Bool.and_eq_true, Bool.or_eq_true,
+    decide_eq_true_eq, List.all_eq_true, List.any_eq_true]
+  apply Checks.and
+  · apply Checks.all hr
+    apply Checks.and
+    · exact Checks.any hl.lift (Checks.eq Reads.self.fst.snd.snd.fst Reads.self.snd)
+    apply Checks.or (Checks.eq Reads.self.snd.fst Reads.self.snd.snd.fst)
+    apply Checks.any hr.lift
+    exact ((Checks.eq Reads.self.fst.snd.fst Reads.self.snd.fst).and
+      (Checks.lt Reads.self.snd.snd.snd Reads.self.fst.snd.snd.snd)).and
+      (Checks.joins he.lift.lift Reads.self.fst.snd.snd.fst Reads.self.snd.snd.fst)
+  · apply Checks.all hl
+    apply Checks.all hl.lift
+    apply Checks.any hr.lift.lift
+    exact (Checks.eq Reads.self.snd.fst Reads.self.fst.fst.snd).and
+      (Checks.eq Reads.self.snd.snd.fst Reads.self.fst.snd)
 
-private def coversBits (c r : Bits) : Bool :=
-  eqBits (firstFrame r) (firstFrame c) && eqBits (second r) (afterFrame c)
+private theorem checkCharges {R : α → List Row} {B : α → List ℕ} (hr : Reads R) (hb : Reads B) :
+    Checks (fun x => (R x).map charge = B x) := by
+  have he (rs : List Row) (bs : List ℕ) : rs.map charge = bs ↔
+      List.Forall₂ (fun r b => charge r = b) rs bs := by
+    rw [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff]
+  simp only [he]
+  refine BusRouting.Reads.zip (p := fun _ r b => charge r = b) hr hb ?_
+  have h : Reads (fun z : α × Row × ℕ => z) := Reads.self
+  have r := h.snd.fst
+  have lt := Checks.lt r.fst r.snd.fst
+  simp only [charge, ite_eq_iff]
+  exact (lt.and (Checks.eq r.snd.snd h.snd.snd)).or
+    (lt.not.and (Checks.eq (Reads.const 0) h.snd.snd))
 
-private def colBits (c v : Bits) : Bool :=
-  anyF coversBits (delimit (afterFrame c) ++ v) (firstFrame c)
+end
 
-private def rowBits (c u : Bits) : Bool :=
-  allF colBits (delimit (firstFrame c) ++ u) (afterFrame c)
+private theorem checkPoly : Checks (fun z : MinimumWienerConnectorInstance × Cert =>
+    check z.1 z.2 = true ∧ z.2.2.2.2.2.2.2.2.sum = z.2.2.2.2.2.2.2.1) := by
+  have h : Reads (fun z : MinimumWienerConnectorInstance × Cert => z) := Reads.self
+  have hn := h.fst.fst
+  have he := h.fst.snd.fst
+  have hq := h.fst.snd.snd.fst
+  have hk := h.fst.snd.snd.snd
+  have hc := h.snd.fst
+  have hv := h.snd.snd.fst
+  have hp := h.snd.snd.snd.fst
+  have hl := h.snd.snd.snd.snd.fst
+  have tables := h.snd.snd.snd.snd.snd
+  have ha := tables.fst
+  have hr := tables.snd.fst
+  have total := tables.snd.snd
+  simp only [check, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', decide_eq_true_eq,
+    decide_eq_false_iff_not, List.isEmpty_iff, ← List.length_eq_zero_iff, and_assoc]
+  apply Checks.and (Checks.colour hn he hc)
+  apply Checks.and (checkAscending hv hn)
+  apply Checks.and (Checks.lengthEq hv hn)
+  apply Checks.and ((Checks.lengthEq hp (Reads.const 0)).or (checkAscending hp hn))
+  apply Checks.and (Checks.lengthEq hp (Decoded.Readable.len hq))
+  apply Checks.and (checkSubset hp hq)
+  apply Checks.and (checkAscending hl hn)
+  apply Checks.and (checkSubset hq hl)
+  apply Checks.and (checkTable he hv ha)
+  apply Checks.and (checkTable he hl hr)
+  apply Checks.and (checkCharges hr total.snd)
+  apply Checks.and (Checks.lt hk total.fst).not
+  exact (Checks.eq hk (Reads.const 0)).not.and
+    (Checks.eq (Decoded.Readable.sum total.snd) total.fst)
 
-private def tableBits (E L R : Bits) : Bool :=
-  allF validBits (delimit E ++ (delimit L ++ R)) R && allF rowBits (delimit R ++ L) L
-
-private theorem row_fields {r : Bits} {p : Row} (h : bitDecode r = some p) :
-    decodeNat (firstFrame r) = p.1 ∧ decodeNat (second r) = p.2.1 ∧
-      decodeNat (third r) = p.2.2 := by
-  obtain ⟨hu, h'⟩ := decode_pair_fields h
-  obtain ⟨hv, hd⟩ := decode_pair_fields h'
-  exact ⟨Option.some.inj hu, Option.some.inj hv, Option.some.inj hd⟩
-
-private theorem lowerBits_eq {ew r t : Bits} {E : Edges} {p q : Row}
-    (he : bitDecode ew = some E) (hr : bitDecode r = some p) (ht : bitDecode t = some q) :
-    lowerBits (delimit ew ++ r) t = lower E p q := by
-  obtain ⟨ha, hb, hc⟩ := row_fields hr
-  obtain ⟨hd, hf, hg⟩ := row_fields ht
-  simp only [lowerBits, lower, link, firstFrame_delimit, afterFrame_delimit, ha, hb, hc, hd, hf, hg]
-  congr 2
-  refine anyF_decode he fun e a h => ?_
-  obtain ⟨x, y⟩ := a
-  obtain ⟨hx, hy⟩ := decode_pair_fields h
-  simp [matchesEdge, firstFrame_delimit, afterFrame_delimit, hb, hf, Option.some.inj hx,
-    Option.some.inj hy]
-
-private theorem tableBits_eq {ew l w : Bits} {E : Edges} {L : List ℕ} {R : List Row}
-    (he : bitDecode ew = some E) (hl : bitDecode l = some L) (hw : bitDecode w = some R) :
-    tableBits ew l w = table E L R := by
-  unfold tableBits table
-  congr 1
-  · refine allF_decode hw fun r p hr => ?_
-    obtain ⟨ha, hb, -⟩ := row_fields hr
-    simp only [validBits, valid, show second (delimit ew ++ (delimit l ++ w)) = l by
-      simp [second], show third (delimit ew ++ (delimit l ++ w)) = w by simp [third],
-      firstFrame_delimit, anyF_decode hw (fun t q ht => lowerBits_eq he hr ht)]
-    rw [anyF_decode (Q := fun a => decide (p.2.1 = a)) hl fun b a h => by
-      simp only [eqBits, hb, Option.some.inj h]]
-    simp only [eqBits, ha, hb]
-  · refine allF_decode hl fun u a hu => ?_
-    simp only [rowBits, firstFrame_delimit, afterFrame_delimit]
-    refine allF_decode hl fun v b hv => ?_
-    simp only [colBits, covers, firstFrame_delimit, afterFrame_delimit]
-    refine anyF_decode hw fun r p hr => ?_
-    obtain ⟨ha, hb, -⟩ := row_fields hr
-    simp only [coversBits, eqBits, firstFrame_delimit, afterFrame_delimit, ha, hb,
-      Option.some.inj hu, Option.some.inj hv]
-
-private def ascBits (n l : Bits) : Bool := all2 natLtRaw [] l (afterFrame l ++ delimit n)
-
-private theorem ascBits_eq {l N : Bits} {L : List ℕ} {n : ℕ} (hl : bitDecode l = some L)
-    (hn : bitDecode N = some n) : ascBits N l = ascending id L n ∧ l.isEmpty = L.isEmpty := by
-  have h := hl
-  rw [decode_list_nat] at h
-  obtain ⟨bs, hb, rfl⟩ := Option.map_eq_some_iff.mp h
-  have he := blocks_decode_sound hb
-  have hshift : afterFrame l ++ delimit N = ((bs.tail ++ [N]).map delimit).flatten := by
-    rw [he]
-    cases bs <;> simp [afterFrame_delimit]
-  have hs : bitDecode (α := List ℕ) (afterFrame l ++ delimit N) =
-      some ((bs.map decodeNat).tail ++ [n]) := by
-    rw [hshift, decode_list_nat, undelimitBlocks_flatten_delimit]
-    cases bs <;> simp [Option.some.inj hn]
-  constructor
-  · unfold ascBits ascending
-    exact all2_decode hl hs fun _ _ _ _ hu hv => natLtRaw_eq [] hu hv
-  · have hne (p : Bits) : delimit p ≠ [] := by
-      intro h
-      have := congrArg List.length h
-      simp [length_delimit] at this
-    rw [he]
-    cases bs <;> simp [hne]
-
-private def subBits (A B : Bits) : Bool := allF (fun c a => anyF eqBits a c) B A
-
-private theorem subBits_eq {a b : Bits} {A B : List ℕ} (ha : bitDecode a = some A)
-    (hb : bitDecode b = some B) : subBits a b = subset A B := by
-  refine allF_decode ha fun u x hu => anyF_decode hb fun v y hv => ?_
-  simp only [eqBits, Option.some.inj hu, Option.some.inj hv]
-
-private def chargeBits (_c r b : Bits) : Bool :=
-  if decodeNat (firstFrame r) < decodeNat (second r) then eqBits (third r) b else b.isEmpty
-
-private theorem charges_eq {w b : Bits} {R : List Row} {B : List ℕ}
-    (hw : bitDecode w = some R) (hb : bitDecode b = some B) :
-    all2 chargeBits [] w b = decide (R.map charge = B) := by
-  rw [all2_decode (Q := fun p a => decide (charge p = a)) hw hb (by
-    intro r v p a hr hv
-    obtain ⟨h₁, h₂, h₃⟩ := row_fields hr
-    have hz : v.isEmpty = decide (0 = a) := by
-      rw [Bool.eq_iff_iff, List.isEmpty_iff, decide_eq_true_eq, show 0 = a ↔ a = 0 from eq_comm,
-        ← Option.some.inj hv, decodeNat_eq_zero_iff]
-    simp only [chargeBits, charge, h₁, h₂, eqBits, h₃, hz, Option.some.inj hv]
-    split <;> rfl)]
-  rw [Bool.eq_iff_iff, decide_eq_true_eq, ← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff,
-    List.forall₂_iff_zip]
-  simp [List.all_eq_true]
-
-private def fields (N E Q K C V P L A R T B : Bits) : Bool :=
-  GraphColoring.Verification.gcCheck (gcInst N E) C && ascBits N V && frameCountEq N V &&
-    (P.isEmpty || ascBits N P) && all2 (fun _ _ _ => true) [] P Q && subBits P Q &&
-    ascBits N L && subBits Q L && tableBits E V A && tableBits E L R &&
-    all2 chargeBits [] R B && !decide (decodeNat K < decodeNat T) && !K.isEmpty
-
-private def raw (x w : Bits) : Bool :=
-  fields (firstFrame x) (second x) (firstFrame (third x)) (afterFrame (third x))
-    (firstFrame w) (second w) (firstFrame (third w)) (second (third w))
-    (firstFrame (third (third w))) (second (third (third w)))
-    (firstFrame (third (third (third w)))) (afterFrame (third (third (third w))))
-
-private theorem raw_eq {x w : Bits} {i : MinimumWienerConnectorInstance} {c : Cert}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) : raw x w = check i c := by
-  obtain ⟨n, E, Q, K⟩ := i
-  obtain ⟨C, V, P, L, A, R, t, B⟩ := c
-  obtain ⟨hN, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hE, hx₂⟩ := decode_pair_fields hx₁
-  obtain ⟨hQ, hK⟩ := decode_pair_fields hx₂
-  obtain ⟨hC, hw₁⟩ := decode_pair_fields hw
-  obtain ⟨hV, hw₂⟩ := decode_pair_fields hw₁
-  obtain ⟨hP, hw₃⟩ := decode_pair_fields hw₂
-  obtain ⟨hL, hw₄⟩ := decode_pair_fields hw₃
-  obtain ⟨hA, hw₅⟩ := decode_pair_fields hw₄
-  obtain ⟨hR, hw₆⟩ := decode_pair_fields hw₅
-  obtain ⟨hT, hB⟩ := decode_pair_fields hw₆
-  have hgc : GraphColoring.Verification.gcCheck (gcInst (firstFrame x) (second x))
-      (firstFrame w) = GraphColoring.Verification.ok n n E C := by
-    simp only [GraphColoring.Verification.gcCheck, gcInst, List.append_assoc, second,
-      Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
-      Option.bind_some, hN, hE, hC, Option.map_some]
-  have hz : (afterFrame (third x)).isEmpty = decide (K = 0) := by
-    rw [Bool.eq_iff_iff, List.isEmpty_iff, decide_eq_true_eq, ← Option.some.inj hK,
-      decodeNat_eq_zero_iff, third]
-  unfold raw fields
-  rw [hgc, hz]
-  simp only [second, third, check, (ascBits_eq hV hN).1, (ascBits_eq hP hN).1,
-    (ascBits_eq hP hN).2, (ascBits_eq hL hN).1, frameCountEq_decode hV, Option.some.inj hN,
-    subBits_eq hP hQ, subBits_eq hQ hL, tableBits_eq hE hV hA, tableBits_eq hE hL hR,
-    charges_eq hR hB, Option.some.inj hK, Option.some.inj hT]
-  have hall : (P.zip Q).all (fun _ => true) = true := List.all_eq_true.mpr fun _ _ => rfl
-  rw [all2_decode (Q := fun _ _ => true) hP hQ fun _ _ _ _ _ _ => rfl, hall, Bool.and_true]
-
-open Cslib.Complexity.Karp
-
--- The last two fields are themselves a SUBSET SUM instance. Unlike the input, they are
--- supplied by the prover, so we can require a canonical encoding of this suffix.
-private def totalBits (z : Bits) : Bool :=
-  SSVerify.ssCheck z (StreamScan.marks [true] (afterFrame z))
-
-private theorem totalBits_iff {z : Bits} {t : ℕ} {B : List ℕ}
-    (hz : bitDecode z = some (t, B)) :
-    totalBits z = true ↔ z = bitEncode (t, B) ∧ B.sum = t := by
-  have enc (a : ℕ) (l : List ℕ) : encodeSS l a = bitEncode (a, l) := by
-    change _ = delimit (encodeNat a) ++ bitEncode l
-    rw [Cslib.Complexity.DenseSAT.Converter.bitEncode_eq_flatMap, encodeSS]
-    rfl
-  have hm : StreamScan.marks [true] (afterFrame z) = List.replicate B.length true := by
-    have hb := (decode_pair_fields hz).2
-    rw [decode_list_nat] at hb
-    obtain ⟨bs, hbs, rfl⟩ := Option.map_eq_some_iff.mp hb
-    rw [blocks_decode_sound hbs, StreamScan.marks_frames, List.flatten_replicate_singleton,
-      List.length_map]
-  rw [totalBits, hm]
-  by_cases he : z = bitEncode (t, B)
-  · rw [he, ← enc, SSVerify.ssCheck_encode, Cslib.Complexity.SSVerifierSum.pick_all _ _ le_rfl]
-    simp
-  · have hn : SSVerify.decodeSS z = none := by
-      cases h : SSVerify.decodeSS z with
-      | none => rfl
-      | some p =>
-        obtain ⟨l, a⟩ := p
-        have eq := SSVerify.decodeSS_eq_some.mp h
-        rw [enc] at eq
-        rw [← eq, bitDecode_bitEncode, Option.some.injEq] at hz
-        exact (he (eq.symm.trans (congrArg bitEncode hz))).elim
-    simp [SSVerify.ssCheck, hn, he]
-
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := MinimumWienerConnectorInstance) q.1).isSome &&
-    (bitDecode (α := Cert) q.2).isSome && raw q.1 q.2 && totalBits (third (third (third q.2)))
-
-private theorem verify_iff {x w : Bits} {i : MinimumWienerConnectorInstance} {c : Cert}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    verify (x, w) = true ↔ check i c = true ∧
-      third (third (third w)) = bitEncode c.2.2.2.2.2.2 ∧
-      c.2.2.2.2.2.2.2.sum = c.2.2.2.2.2.2.1 := by
-  have hz : bitDecode (third (third (third w))) = some c.2.2.2.2.2.2 := by
-    have h₁ := (decode_pair_fields hw).2
-    have h₂ := (decode_pair_fields h₁).2
-    have h₃ := (decode_pair_fields h₂).2
-    have h₄ := (decode_pair_fields h₃).2
-    have h₅ := (decode_pair_fields h₄).2
-    exact (decode_pair_fields h₅).2
-  simp only [verify, hx, hw, raw_eq hx hw, Option.isSome_some, Bool.true_and, Bool.and_eq_true,
-    totalBits_iff hz]
-
-/-! ### Polynomial time -/
-
-private theorem polyTable {E L R : Bits → Bits} (he : IsPolyTime E) (hl : IsPolyTime L)
-    (hr : IsPolyTime R) : IsPolyTime fun s => tableBits (E s) (L s) (R s) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have S : IsPolyTime second := A.comp F
-  have D : IsPolyTime third := A.comp A
-  have hEdge : IsPolyTime fun s => matchesEdge (firstFrame s) (afterFrame s) :=
-    combine Bool.or
-      (combine Bool.and (polyNatEq (A.comp F) (F.comp F)) (polyNatEq (A.comp A) (F.comp A)))
-      (combine Bool.and (polyNatEq (A.comp F) (F.comp A)) (polyNatEq (A.comp A) (F.comp F)))
-  have J := F.comp A
-  have hLower : IsPolyTime fun s => lowerBits (firstFrame s) (afterFrame s) :=
-    combine Bool.and (combine Bool.and (polyNatEq (J.comp F) (A.comp F))
-      (polyNatLt (A.comp D) (J.comp D)))
-      (combine Bool.and (polyNotB (polyNatEq (J.comp S) (A.comp S)))
-        (polyAnyF hEdge (polyPack (J.comp S) (A.comp S)) (F.comp F)))
-  have hEq : IsPolyTime fun s => eqBits (firstFrame s) (afterFrame s) := polyNatEq F A
-  have hValid : IsPolyTime fun s => validBits (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyAnyF hEq (A.comp S) (F.comp S))
-      (combine Bool.or (polyNatEq (A.comp F) (A.comp S))
-        (polyAnyF hLower (polyPack (F.comp F) A) (F.comp D)))
-  have hCover : IsPolyTime fun s => coversBits (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNatEq (A.comp F) (F.comp F)) (polyNatEq (A.comp S) J)
-  have hCol : IsPolyTime fun s => colBits (firstFrame s) (afterFrame s) :=
-    polyAnyF hCover (polyPack J A) (F.comp F)
-  have hRow : IsPolyTime fun s => rowBits (firstFrame s) (afterFrame s) :=
-    polyAllF hCol (polyPack (F.comp F) A) J
-  exact combine Bool.and (polyAllF hValid (polyPack he (polyPack hl hr)) hr)
-    (polyAllF hRow (polyPack hr hl) hl)
-
-private theorem polyFields {N E Q K C V P L A R T B : Bits → Bits}
-    (hn : IsPolyTime N) (he : IsPolyTime E) (hq : IsPolyTime Q) (hk : IsPolyTime K)
-    (hc : IsPolyTime C) (hv : IsPolyTime V) (hp : IsPolyTime P) (hl : IsPolyTime L)
-    (ha : IsPolyTime A) (hr : IsPolyTime R) (ht : IsPolyTime T) (hb : IsPolyTime B) :
-    IsPolyTime fun s => fields (N s) (E s) (Q s) (K s) (C s) (V s) (P s) (L s)
-      (A s) (R s) (T s) (B s) := by
-  have F := polyFirstFrame
-  have U := polyAfterFrame
-  have S : IsPolyTime second := U.comp F
-  have D : IsPolyTime third := U.comp U
-  have hnil := MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []
-  have hgc := (StreamScan.polyPair (StreamScan.polyAppend
-    (StreamScan.polyAppend (hn.comp StreamScan.polyDelimit) (he.comp StreamScan.polyDelimit)) hn)
-    hc).comp GraphColoring.Verification.isPolyTime_gcCheck
-  have hlt : IsPolyTime fun s => natLtRaw (firstFrame s) (second s) (third s) := polyNatLt S D
-  have asc {X : Bits → Bits} (h : IsPolyTime X) : IsPolyTime fun s => ascBits (N s) (X s) :=
-    polyAll2 hlt hnil h (StreamScan.polyAppend (h.comp U) (hn.comp StreamScan.polyDelimit))
-  have hEq : IsPolyTime fun s => eqBits (firstFrame s) (afterFrame s) := polyNatEq F U
-  have sub {X Y : Bits → Bits} (h : IsPolyTime X) (h' : IsPolyTime Y) :
-      IsPolyTime fun s => subBits (X s) (Y s) :=
-    polyAllF (P := fun c a => anyF eqBits a c) (polyAnyF hEq U F) h' h
-  have hCharge : IsPolyTime fun s => chargeBits (firstFrame s) (second s) (third s) := by
-    simpa only [chargeBits, eqBits, Function.comp_apply, decide_eq_true_eq] using
-      polyIteB (polyNatLt (S.comp F) (S.comp S)) (polyNatEq (S.comp D) D) (D.comp polyIsEmpty)
-  have hLen := polyAll2 (P := fun _ _ _ => true) (hnil.comp polyIsEmpty) hnil hp hq
-  have h₁ := combine Bool.and (combine Bool.and hgc (asc hv)) (polyFrameCountEq hn hv)
-  have h₂ := combine Bool.and (combine Bool.and (combine Bool.and h₁
-    (combine Bool.or (hp.comp polyIsEmpty) (asc hp))) hLen) (sub hp hq)
-  have h₃ := combine Bool.and (combine Bool.and h₂ (asc hl)) (sub hq hl)
-  have h₄ := combine Bool.and (combine Bool.and h₃ (polyTable he hv ha)) (polyTable he hl hr)
-  exact combine Bool.and (combine Bool.and (combine Bool.and h₄ (polyAll2 hCharge hnil hr hb))
-    (polyNotB (polyNatLt hk ht))) (polyNotB (hk.comp polyIsEmpty))
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have X := polyFirstFrame.comp hu
-  have W := polyAfterFrame.comp hu
-  have F := polyFirstFrame
-  have U := polyAfterFrame
-  have S : IsPolyTime second := U.comp F
-  have D : IsPolyTime third := U.comp U
-  have Z := ((W.comp D).comp D).comp D
-  have hraw := polyFields (X.comp F) (X.comp S) ((X.comp D).comp F) ((X.comp D).comp U)
-    (W.comp F) (W.comp S) ((W.comp D).comp F) ((W.comp D).comp S)
-    (((W.comp D).comp D).comp F) (((W.comp D).comp D).comp S) (Z.comp F) (Z.comp U)
-  have hsum : IsPolyTime fun s => totalBits (third (third (third
-      (StreamScan.unframeBits (afterFrame s))))) :=
-    (StreamScan.polyPair Z ((Z.comp U).comp (StreamScan.polyBlocks _ _ _))).comp
-      isPolyTime_ssCheck
+/-- **MINIMUM WIENER CONNECTOR belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem minimumWienerConnector_mem_NP :
+    minimumWienerConnectorDec ∈ Cslib.Complexity.NP := by
+  classical
   have n := polyDecodable_nat
   have l := polyDecodable_list n
   have p := polyDecodable_prod n n
@@ -712,39 +490,14 @@ private theorem polyVerify : IsPolyTime verify := by
     polyDecodable_prod n (polyDecodable_prod e (polyDecodable_prod l n))
   have hc : PolyDecodable Cert := polyDecodable_prod e (polyDecodable_prod l (polyDecodable_prod l
     (polyDecodable_prod l (polyDecodable_prod r (polyDecodable_prod r (polyDecodable_prod n l))))))
-  have h := combine Bool.and (combine Bool.and (combine Bool.and (hi _ X) (hc _ W)) hraw) hsum
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify, raw]
-
-/-- **MINIMUM WIENER CONNECTOR belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem minimumWienerConnector_mem_NP :
-    minimumWienerConnectorDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 100 * (Polynomial.C 2 * Polynomial.X + 1 + 1) ^ 3,
-    verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := MinimumWienerConnectorInstance) x with
-  | none => simp [minimumWienerConnectorDec, hx, verify]
-  | some i =>
-    obtain ⟨n, E, Q, K⟩ := i
-    simp only [minimumWienerConnectorDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, ht, hlen⟩ := complete hx hw hf
-      refine ⟨bitEncode c, by simpa using hlen, (verify_iff hx (bitDecode_bitEncode c)).mpr
-        ⟨hc, ?_, ht⟩⟩
-      have snd {α β : Type} [BitstringEncoding α] [BitstringEncoding β] (a : α) (b : β) :
-          afterFrame (bitEncode (a, b)) = bitEncode b := afterFrame_delimit _ _
-      obtain ⟨C, V, P, L, A, R, t, B⟩ := c
-      simp only [third, snd]
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        obtain ⟨hc, -, ht⟩ := (verify_iff hx hw).mp hv
-        exact sound hc ht
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ MinimumWienerConnectorFeasible i)
+    (check := fun i c => check i c = true ∧ c.2.2.2.2.2.2.2.sum = c.2.2.2.2.2.2.1) hi hc
+    (Polynomial.C 100 * (Polynomial.C 2 * Polynomial.X + 1 + 1) ^ 3) (fun x => ?_)
+    checkPoly (fun i c h => ?_) (fun x i hx hg => ?_)
+  · cases hx : bitDecode (α := MinimumWienerConnectorInstance) x <;>
+      simp [minimumWienerConnectorDec, hx]
+  · exact sound h.1 h.2
+  · obtain ⟨c, hcheck, ht, hlen⟩ := complete hx hg.1 hg.2
+    exact ⟨c, ⟨hcheck, ht⟩, by simpa using hlen⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumWienerConnector

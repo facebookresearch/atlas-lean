@@ -110,6 +110,7 @@ This node is still to be broken down. A good expansion states and links:
   minimum](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/covolume-le-last-minimum-pow.md), for $\operatorname{vol}(\Gamma) \le
   \Lambda(\Gamma)^n$ in item 3 (Lemme 6.1)
 - [Siegel avoidance in a normed lattice](siegel-avoidance-for-lattices.md)
+- [Real powers of a base at least one are nondecreasing in the exponent](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-le-rpow-of-exponent-le.md)
 
 ## Sources
 

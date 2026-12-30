@@ -18,7 +18,6 @@ namespace MetaMathlibExt
 open Filter Topology Finset PadicInt Polynomial
 variable {p : ℕ} [hp : Fact p.Prime]
 private abbrev K := ℚ_[p]
-private abbrev Z := ℤ_[p]
 private noncomputable def t (r : ℕ) (x : ℤ_[p]) : ℚ_[p] :=
     (p:ℚ_[p])^(r/2)/(p:ℚ_[p])^r*Ring.choose (x:ℚ_[p]) (p^r-1)
 private lemma prod (n : ℕ) (x : ℚ_[p]) : Ring.choose x n*(n.factorial:ℚ_[p])=∏ j∈range n,(x-j) := by

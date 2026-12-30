@@ -165,15 +165,8 @@ theorem norm_rep_le {B : ℝ} {g : ℝ → ℂ} (hB : 0 < B) (hg : MemLp g 2 vol
     (t : ℝ) :
     ‖rep B g t‖ ≤ Real.sqrt (2 * B) * (eLpNorm g 2 volume).toReal := by
   have hle : -B ≤ B := by linarith
-  have hfin := Real.isFiniteMeasure_restrict_Ioc (-B) B
-  have h1 : MemLp (fun ν => ‖g ν‖) 2 (volume.restrict (Set.Ioc (-B) B)) :=
-    MemLp.restrict (Set.Ioc (-B) B) hg.norm
-  have h2 : MemLp (fun _ => (1 : ℝ)) 2 (volume.restrict (Set.Ioc (-B) B)) := memLp_const 1
-  have hInt : Integrable (fun ν => ‖g ν‖) (volume.restrict (Set.Ioc (-B) B)) :=
-    MemLp.integrable one_le_two h1
-  show ‖∫ ν in (-B)..B, g ν * Complex.exp (2 * Real.pi * Complex.I * ν * t)‖
-    ≤ Real.sqrt (2 * B) * (eLpNorm g 2 volume).toReal
-  rw [integral_of_le hle]
+  have hInt := integrable_norm_restrict hg (-B) B
+  rw [rep, integral_of_le hle]
   have hbound : ∀ᵐ ν ∂(volume.restrict (Set.Ioc (-B) B)),
       ‖g ν * Complex.exp (2 * Real.pi * Complex.I * ν * t)‖ ≤ ‖g ν‖ := by
     filter_upwards with ν
@@ -182,91 +175,17 @@ theorem norm_rep_le {B : ℝ} {g : ℝ → ℂ} (hB : 0 < B) (hg : MemLp g 2 vol
       ∂(volume.restrict (Set.Ioc (-B) B))‖
       ≤ ∫ ν, ‖g ν‖ ∂(volume.restrict (Set.Ioc (-B) B)) :=
     MeasureTheory.norm_integral_le_of_norm_le hInt hbound
-  have hholder : eLpNorm (fun ν => ‖g ν‖ * 1) 1 (volume.restrict (Set.Ioc (-B) B))
-      ≤ eLpNorm (fun ν => ‖g ν‖) 2 (volume.restrict (Set.Ioc (-B) B))
-        * eLpNorm (fun _ => (1 : ℝ)) 2 (volume.restrict (Set.Ioc (-B) B)) := by
-    have h := eLpNorm_le_eLpNorm_mul_eLpNorm_of_norm
-      (μ := volume.restrict (Set.Ioc (-B) B))
-      (f := fun ν => ‖g ν‖) (g := fun _ => (1 : ℝ)) (p := 2) (q := 2) (r := 1)
-      (fun x1 x2 : ℝ => x1 * x2) 1 ?hcont ?hae1 ?hae2 ?hbnd
-    · simpa using h
-    · exact Continuous.mul continuous_fst continuous_snd
-    · exact h1.aestronglyMeasurable
-    · exact aestronglyMeasurable_const
-    · filter_upwards with ν
-      simp
-  have hLp1 : (eLpNorm (fun ν => ‖g ν‖ * 1) 1 (volume.restrict (Set.Ioc (-B) B))).toReal
-      = ∫ ν, ‖g ν‖ * 1 ∂(volume.restrict (Set.Ioc (-B) B)) := by
-    have hInt1 : Integrable (fun ν => ‖g ν‖ * 1)
-        (volume.restrict (Set.Ioc (-B) B)) := by
-      have h3 := h1.integrable_mul h2
-      have hfun : (fun ν => ‖g ν‖) * (fun _ => (1 : ℝ)) = fun ν => ‖g ν‖ * 1 := by
-        funext ν
-        simp [Pi.mul_apply]
-      rw [hfun] at h3
-      exact h3
-    have hnonneg : 0 ≤ᵐ[volume.restrict (Set.Ioc (-B) B)] fun ν => ‖g ν‖ * 1 := by
-      filter_upwards with ν
-      positivity
-    have hae : AEStronglyMeasurable (fun ν => ‖g ν‖ * 1)
-        (volume.restrict (Set.Ioc (-B) B)) := hInt1.aestronglyMeasurable
-    have h1e := eLpNorm_one_eq_lintegral_eNorm hae
-    have h2e := ofReal_integral_eq_lintegral_ofReal hInt1 hnonneg
-    have h3e : (∫⁻ ν, ‖‖g ν‖ * 1‖ₑ ∂(volume.restrict (Set.Ioc (-B) B)))
-        = ∫⁻ ν, ENNReal.ofReal (‖g ν‖ * 1) ∂(volume.restrict (Set.Ioc (-B) B)) := by
-      apply lintegral_congr_ae
-      filter_upwards with ν
-      rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (by positivity)]
-    rw [h1e, h3e, ← h2e, ENNReal.toReal_ofReal (MeasureTheory.integral_nonneg_of_ae hnonneg)]
-  have hfin1 : eLpNorm (fun ν => ‖g ν‖) 2 (volume.restrict (Set.Ioc (-B) B)) ≠ ⊤ :=
-    ne_of_lt h1.eLpNorm_lt_top
-  have hfin2 : eLpNorm (fun _ => (1 : ℝ)) 2 (volume.restrict (Set.Ioc (-B) B)) ≠ ⊤ :=
-    ne_of_lt h2.eLpNorm_lt_top
-  have htoReal := ENNReal.toReal_mono (ENNReal.mul_ne_top hfin1 hfin2) hholder
-  rw [ENNReal.toReal_mul, hLp1] at htoReal
-  have hA : (eLpNorm (fun ν => ‖g ν‖) 2 (volume.restrict (Set.Ioc (-B) B))).toReal
-      ≤ (eLpNorm g 2 volume).toReal := by
-    have hnorm : eLpNorm (fun ν => ‖g ν‖) 2 (volume.restrict (Set.Ioc (-B) B))
-        = eLpNorm g 2 (volume.restrict (Set.Ioc (-B) B)) :=
-      eLpNorm_norm g hg.aestronglyMeasurable.restrict
-    rw [hnorm]
-    exact ENNReal.toReal_mono hg.eLpNorm_lt_top.ne (eLpNorm_restrict_le g 2 volume _)
-  have hB2 : (eLpNorm (fun _ => (1 : ℝ)) 2 (volume.restrict (Set.Ioc (-B) B))).toReal
-      = Real.sqrt (2 * B) := by
-    have h2B : (0 : ℝ) ≤ 2 * B := by linarith
-    have hμ : volume.restrict (Set.Ioc (-B) B) ≠ 0 := by
-      intro hcon
-      have hh1 : (volume.restrict (Set.Ioc (-B) B)) Set.univ
-          = volume (Set.Ioc (-B) B) :=
-        Measure.restrict_apply_univ _
-      rw [hcon] at hh1
-      have hvol : volume (Set.Ioc (-B) B) = 0 := by simpa using hh1.symm
-      rw [Real.volume_Ioc, ENNReal.ofReal_eq_zero] at hvol
-      linarith
-    have h2r : (2 : ENNReal).toReal = 2 := by norm_num
-    have hconst := eLpNorm_const (μ := volume.restrict (Set.Ioc (-B) B)) (p := 2) (1 : ℝ)
-      (by simp) hμ
-    have hsub : B - -B = 2 * B := by ring
-    rw [hconst, ENNReal.toReal_mul, enorm_one, ENNReal.toReal_one, one_mul,
-      Measure.restrict_apply_univ, Real.volume_Ioc, hsub, h2r, ← ENNReal.toReal_rpow,
-      ENNReal.toReal_ofReal h2B]
-    exact (Real.sqrt_eq_rpow _).symm
-  have hmul : (∫ ν, ‖g ν‖ ∂(volume.restrict (Set.Ioc (-B) B)))
-      = ∫ ν, ‖g ν‖ * 1 ∂(volume.restrict (Set.Ioc (-B) B)) := by simp
-  have hfinal : (∫ ν, ‖g ν‖ ∂(volume.restrict (Set.Ioc (-B) B)))
-      ≤ Real.sqrt (2 * B) * (eLpNorm g 2 volume).toReal := by
-    rw [hmul]
-    calc ∫ ν, ‖g ν‖ * 1 ∂(volume.restrict (Set.Ioc (-B) B))
-        ≤ (eLpNorm (fun ν => ‖g ν‖) 2 (volume.restrict (Set.Ioc (-B) B))).toReal
-          * (eLpNorm (fun _ => (1 : ℝ)) 2 (volume.restrict (Set.Ioc (-B) B))).toReal :=
-          htoReal
-      _ ≤ (eLpNorm g 2 volume).toReal
-          * (eLpNorm (fun _ => (1 : ℝ)) 2 (volume.restrict (Set.Ioc (-B) B))).toReal :=
-          mul_le_mul_of_nonneg_right hA ENNReal.toReal_nonneg
-      _ = Real.sqrt (2 * B) * (eLpNorm g 2 volume).toReal := by
-          rw [hB2]
-          exact mul_comm _ _
-  exact hstep1.trans hfinal
+  refine hstep1.trans ?_
+  have hmeas := (hg.restrict (Set.Ioc (-B) B)).aestronglyMeasurable
+  rw [integral_norm_eq_lintegral_eNorm hmeas, ← eLpNorm_one_eq_lintegral_eNorm hmeas]
+  have hcmp := eLpNorm_le_eLpNorm_mul_rpow_measure_univ one_le_two hmeas
+  rw [Measure.restrict_apply_univ, Real.volume_Ioc, sub_neg_eq_add, ← two_mul,
+    show 1 / (1 : ENNReal).toReal - 1 / (2 : ENNReal).toReal = 1 / 2 by norm_num] at hcmp
+  have hglobal := hcmp.trans (mul_le_mul_left (eLpNorm_restrict_le g 2 volume _) _)
+  have hreal := ENNReal.toReal_mono (ENNReal.mul_ne_top hg.eLpNorm_ne_top
+    (ENNReal.rpow_ne_top_of_nonneg (by norm_num) ENNReal.ofReal_ne_top)) hglobal
+  rwa [ENNReal.toReal_mul, ← ENNReal.toReal_rpow, ENNReal.toReal_ofReal (by positivity),
+    ← Real.sqrt_eq_rpow, mul_comm] at hreal
 
 private theorem ae_compl_Ioc_eq_zero {B a b : ℝ} {F : ℝ → ℂ}
     (hF : ∀ x, x ∉ Set.Icc (-B) B → F x = 0)

@@ -8,7 +8,7 @@ The source's proof of Theorem 3.7 (p. 59) gives this: order the players so that,
 
 ## Depends on
 
-- [Strong equilibrium, strong Nash equilibrium and k-resilience](strong-equilibrium-strong-nash-equilibrium-and-k-resilience.md)
+- [Strong equilibrium](strong-equilibrium-strong-nash-equilibrium-and-k-resilience.md)
 - [Fair connection game on a network](../../atomic-congestion-games-with-affine-delays/atomic-congestion-efficiency/fair-connection-game-on-a-network.md)
 
 ## Proof depends on

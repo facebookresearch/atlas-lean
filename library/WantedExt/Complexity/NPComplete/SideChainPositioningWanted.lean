@@ -25,6 +25,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Order.Interval.Finset.Fin
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.SideChainPositioningSatDecPolyManyOneRedSideChainPositioning
 
 @[expose] public section
 
@@ -61,62 +62,15 @@ in `Cslib.Complexity.NP` (`sideChainPositioning_mem_NP`) and a polynomial-time m
 `satDec_polyManyOneRed_sideChainPositioning`. `Cslib.Complexity.NPHard.of_polyManyOneRed`, applied
 to `Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into NP-hardness, and
 `Cslib.Complexity.NPComplete.mk` combines it with membership.
+
+Proved and moved to
+`CSLibExt.Complexity.NPComplete.SideChainPositioningSatDecPolyManyOneRedSideChainPositioning`:
+`satDec_polyManyOneRed_sideChainPositioning`.
 -/
-
-/-- An instance: the number `p` of positions, the position of each rotamer, the self energies,
-the pairwise energy matrix (rows and columns indexed by rotamers), and the bound `K`. -/
-abbrev SideChainPositioningInstance :=
-  ℕ × List ℕ × List (ℕ × ℕ) × List (List (ℕ × ℕ)) × (ℕ × ℕ)
-
-/-- The integer `a - b` encoded by the pair `(a, b)`. -/
-def intOf (z : ℕ × ℕ) : ℤ := (z.1 : ℤ) - (z.2 : ℤ)
-
-/-- Well-formedness of an instance: every rotamer is at one of the positions `0, …, p - 1`,
-every position has at least one rotamer, there is one self energy per rotamer, and the pairwise
-energies form an `R × R` matrix. -/
-def WellFormed (i : SideChainPositioningInstance) : Prop :=
-  (∀ j ∈ i.2.1, j < i.1) ∧ (∀ j < i.1, j ∈ i.2.1) ∧
-    i.2.2.1.length = i.2.1.length ∧ i.2.2.2.1.length = i.2.1.length ∧
-    ∀ row ∈ i.2.2.2.1, row.length = i.2.1.length
-
-/-- The self energy `E(r)` of rotamer `r`. -/
-def selfEnergy (i : SideChainPositioningInstance) (r : ℕ) : ℤ :=
-  intOf (i.2.2.1.getD r (0, 0))
-
-/-- The pairwise energy `E(r, s)` of rotamers `r` and `s`. -/
-def pairEnergy (i : SideChainPositioningInstance) (r s : ℕ) : ℤ :=
-  intOf ((i.2.2.2.1.getD r []).getD s (0, 0))
-
-/-- The total energy `∑ᵢ E(rᵢ) + ∑ᵢ ∑_{j < i} E(rᵢ, rⱼ)` of the choice `c` of rotamers. -/
-def totalEnergy (i : SideChainPositioningInstance) (c : Fin i.1 → ℕ) : ℤ :=
-  ∑ a, selfEnergy i (c a) + ∑ a, ∑ b ∈ Finset.Iio a, pairEnergy i (c a) (c b)
-
-/-- There is a choice of one rotamer at each position with total energy at most `K`. -/
-def SideChainPositioningFeasible (i : SideChainPositioningInstance) : Prop :=
-  ∃ c : Fin i.1 → ℕ, (∀ a, c a < i.2.1.length ∧ i.2.1.getD (c a) 0 = a) ∧
-    totalEnergy i c ≤ intOf i.2.2.2.2
-
-open Classical in
-/-- SIDE-CHAIN POSITIONING as a decision problem over bitstrings. -/
-noncomputable def sideChainPositioningDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SideChainPositioningInstance) x with
-  | some i => decide (WellFormed i ∧ SideChainPositioningFeasible i)
-  | none => false
 
 /-- **SIDE-CHAIN POSITIONING (PROTEIN DESIGN) belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem_wanted sideChainPositioning_mem_NP :
     sideChainPositioningDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to SIDE-CHAIN POSITIONING (PROTEIN DESIGN).** The reduction is polynomial-time
-and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Pierce and Winfree (2002); Chazelle, Kingsford and Singh
-(2004). -/
-public theorem_wanted satDec_polyManyOneRed_sideChainPositioning :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec sideChainPositioningDec
 
 end MetaMathlibExt.Complexity.NPComplete.SideChainPositioning

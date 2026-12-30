@@ -15,11 +15,7 @@ $$\sum_{A \supseteq \{x, y\}} f(A, x) \ge \sum_{A \supseteq \{x, y\}} f(A, y).$$
 
 **Proposition.** In each random utility model the collection $f$ is weakly $P$-monotone, and in each tremble model it is $P$-monotone.
 
-## Depends on
-
-- [The swaps index recovers a monotone preference](swaps-index-recovers-monotone-preference.md)
-
-## Proof depends on
+## Proof sketch
 
 None beyond the statement prerequisites. Fix $x \mathrel{P} y$. It suffices to show $\rho_A(x) \ge \rho_A(y)$ for every $A \in \mathcal M$ containing $x$ and $y$, and, for trembles, $\rho_{\{x, y\}}(x) > \rho_{\{x, y\}}(y)$: summing $r(A)\rho_A(x) \ge r(A)\rho_A(y)$ over $A \supseteq \{x, y\}$ gives the weak inequality, and when $r(\{x, y\}) > 0$ the term for $\{x, y\}$ is strict.
 

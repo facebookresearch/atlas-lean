@@ -77,12 +77,6 @@ private theorem restrictFinset_congr_finset {V α : Type*} [DecidableEq V]
     exact h v (hB hv)
   · simp [hv]
 
-private theorem dependsOn_restrictFinset {V α β : Type*} [DecidableEq V]
-    {r : V → α} {B : Finset V} {f : (V → α) → β} :
-    DependsOn (fun x => f (restrictFinset x r B)) ↑B := by
-  intro x y h
-  exact congrArg f (restrictFinset_congr_set h subset_rfl)
-
 private theorem marginal_univ_general {V α : Type*} [Fintype V] [DecidableEq V]
     [Fintype α] (p : (V → α) → ℝ) (x : V → α) : marginal p Set.univ x = p x := by
   have h1 : p x = ∑ y ∈ ({x} : Finset (V → α)), p y :=

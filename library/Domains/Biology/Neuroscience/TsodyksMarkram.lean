@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Tsodyks–Markram short-term synaptic plasticity
 
 For baseline utilization `U ∈ (0, 1]`, depression recovery time `τD > 0`, facilitation
-decay time `τF > 0`, absolute efficacy `A > 0` and a positive strictly increasing unbounded
+decay time `τF > 0`, absolute real efficacy `A` and a positive strictly increasing unbounded
 spike train, this module constructs the resting Tsodyks–Markram trajectory: exponential
 relaxation of available resources and release utilization between spikes, with ordered
 utilization-then-resource jumps at each spike. It proves invariance of `[0, 1] × [0, 1]`,
@@ -889,7 +889,7 @@ Neural Computation 10(4) (1998), 821–835, Eq. (2.2),
 https://doi.org/10.1162/089976698300017502. -/
 public theorem tsodyks_markram_synaptic_dynamics
     (U τD A : ℝ) (hU_pos : 0 < U) (hU_le : U ≤ 1)
-    (hτD : 0 < τD) (hA : 0 < A)
+    (hτD : 0 < τD)
     (spike : ℕ → ℝ) (hspike_pos : 0 < spike 0)
     (hspike_order : StrictMono spike) (hspike_unbounded : Tendsto spike atTop atTop) :
     ∃ (x u : ℝ → ℝ → ℝ) (xMinus uMinus : ℝ → ℕ → ℝ),
@@ -904,9 +904,6 @@ public theorem tsodyks_markram_synaptic_dynamics
       ∀ k : ℕ,
         Tendsto (fun τF : ℝ => uMinus τF k) (𝓝[>] (0 : ℝ)) (𝓝 (0 : ℝ)) ∧
         Tendsto (fun τF : ℝ => u τF (spike k)) (𝓝[>] (0 : ℝ)) (𝓝 U) := by
-  -- The proof does not need `hA`; it stays in the statement, which is kept
-  -- token for token, and this line keeps the unused-variable linter quiet.
-  have _ := hA
   refine ⟨fun τF t => trajX U τD τF spike hspike_unbounded t,
     fun τF t => trajU U τF spike hspike_unbounded t,
     fun τF k => preX U τD τF spike k,

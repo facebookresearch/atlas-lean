@@ -2,7 +2,7 @@
 
 Barrett reduction replaces division by a $k$-digit modulus $m$ with multiplication by the precomputed constant $\mu=\lfloor b^{2k}/m\rfloor$. The quotient estimate is never too large and at most two too small, so at most two subtractions of $m$ finish the reduction.
 
-Let the radix be an integer $b>3$ and let $k\ge 1$. Let $m$ be a positive integer with exactly $k$ base-$b$ digits, $b^{k-1}\le m<b^{k}$, and let $x$ be a positive integer with at most $2k$ base-$b$ digits, $x<b^{2k}$. Put $\mu=\lfloor b^{2k}/m\rfloor$, write $x=Qm+R$ with $0\le R<m$, and set
+Let the radix be an integer $b>3$ and let $k\ge 1$. Let $m$ be a positive integer with exactly $k$ base-$b$ digits, $b^{k-1}\le m<b^{k}$, and let $x$ be a natural number with at most $2k$ base-$b$ digits, $x<b^{2k}$ (Menezes, van Oorschot, and Vanstone state $x > 0$; $x = 0$ is also covered here). Put $\mu=\lfloor b^{2k}/m\rfloor$, write $x=Qm+R$ with $0\le R<m$, and set
 
 $$
 q_1=\Bigl\lfloor\frac{x}{b^{k-1}}\Bigr\rfloor,\qquad q_3=\Bigl\lfloor\frac{q_1\mu}{b^{k+1}}\Bigr\rfloor .

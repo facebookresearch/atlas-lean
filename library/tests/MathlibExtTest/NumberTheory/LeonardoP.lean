@@ -21,7 +21,7 @@ example : (leonardoPKZ 2 3 (-1), leonardoPKZ 2 3 0, leonardoPKZ 2 3 3) = (-3, 1,
 
 -- The sum through index four includes the term at index four.
 example : ∑ i ∈ Finset.range 5, leonardoPK 2 3 i = 17 := by
-  rw [sum_leonardoPK 2 3 4 (by decide) (by decide)]
+  rw [sum_leonardoPK 2 3 4]
   decide
 
 end MathlibExt.NumberTheory.LeonardoPWanted

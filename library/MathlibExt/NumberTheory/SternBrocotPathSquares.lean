@@ -122,7 +122,6 @@ end sq_add_sq_of_sternBrocot_path
 open exists_palindrome_continuedFraction_div (step eval_product)
 
 -- The congruences are used to obtain the palindrome, which is already supplied here.
-set_option linter.unusedVariables false in
 open sq_add_sq_of_sternBrocot_path in
 /-- **Sums of two squares from the Stern–Brocot tree.** Let $p$ be a prime with
 $p \equiv 1 \pmod 4$, and let $x_0$ be an integer with $0 < x_0 < p/2$ and
@@ -140,7 +139,7 @@ The fraction $x / y$ is the label of the path $M^{\mathsf T}$ in the Stern–Bro
 Source: Hongshen Chua, *Binary Trees and Sum of Two Squares*, INTEGERS 26 (2026), Article A76,
 Theorem 3 (`integers-2026-A76-thm-3`). -/
 public theorem sq_add_sq_of_sternBrocot_path {p x₀ : ℕ} (hp : p.Prime) (hp4 : p % 4 = 1)
-    (hx : (x₀ ^ 2 + 1) % p = 0) (hx₀ : 0 < x₀) (hxp : 2 * x₀ < p) (n : ℕ) (q : ℕ → ℕ)
+    (hx₀ : 0 < x₀) (hxp : 2 * x₀ < p) (n : ℕ) (q : ℕ → ℕ)
     (hq : ∀ i ≤ n, 1 ≤ q i)
     (hcf : (p : ℚ) / x₀ = ((List.range (2 * n + 2)).map fun i => q (min i (2 * n + 1 - i))).foldr
       (fun a acc => (a : ℚ) + acc⁻¹) 0) :

@@ -11,6 +11,7 @@ module
 public import Mathlib.Topology.Instances.CantorSet
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import MathlibExt.MeasureTheory.Measure.VitaliNonmeasurable
+import MathlibExt.MeasureTheory.Measure.RationalSelectorSubsets
 
 /-!
 # The Cantor set and the Cantor function
@@ -593,33 +594,6 @@ theorem not_countable_cantorSet : ¬ cantorSet.Countable := by
   rw [image_cantorFunction_cantorSet, Real.volume_Icc] at h1
   norm_num at h1
 
-private lemma exists_subset_Icc_not_nullMeasurableSet :
-    ∃ E ⊆ Icc (0 : ℝ) 1, ¬ NullMeasurableSet E volume := by
-  obtain ⟨s, hs⟩ := MeasureTheory.vitali_nonmeasurable
-  by_contra! H
-  apply hs
-  have hpieces : ∀ k : ℤ, NullMeasurableSet (s ∩ Icc (k : ℝ) (k + 1)) volume := by
-    intro k
-    have hE : (fun y ↦ y + (k : ℝ)) ⁻¹' (s ∩ Icc (k : ℝ) (k + 1)) ⊆ Icc 0 1 := by
-      intro y hy
-      simp only [mem_preimage, mem_inter_iff, mem_Icc] at hy
-      constructor <;> linarith [hy.2.1, hy.2.2]
-    have h1 := (H _ hE).preimage
-      (measurePreserving_add_right volume (-(k : ℝ))).quasiMeasurePreserving
-    convert h1 using 1
-    ext y
-    simp [add_comm]
-  have hs' : s = ⋃ k : ℤ, (s ∩ Icc (k : ℝ) (k + 1)) := by
-    ext y
-    simp only [mem_iUnion, mem_inter_iff, mem_Icc]
-    constructor
-    · intro hy
-      exact ⟨⌊y⌋, hy, Int.floor_le y, (Int.lt_floor_add_one y).le⟩
-    · rintro ⟨k, hy, -⟩
-      exact hy
-  rw [hs']
-  exact NullMeasurableSet.iUnion hpieces
-
 /-- **A continuous image of a Lebesgue null set can be non-measurable.** There is a set
 $A \subseteq [0, 1]$ that is Lebesgue measurable and has Lebesgue measure $0$ such that its image
 $\Lambda(A)$ under the Cantor function $\Lambda$ is not Lebesgue measurable. Here a set is
@@ -630,7 +604,8 @@ Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analys
 theorem exists_null_image_cantorFunction_not_nullMeasurableSet :
     ∃ A ⊆ Icc (0 : ℝ) 1, NullMeasurableSet A volume ∧ volume A = 0 ∧
       ¬ NullMeasurableSet (cantorFunction '' A) volume := by
-  obtain ⟨E, hE, hEm⟩ := exists_subset_Icc_not_nullMeasurableSet
+  obtain ⟨E, hE, hEm, -⟩ :=
+    (volume_pos_iff_exists_nonmeasurable_rational_selector (Icc (0 : ℝ) 1)).mp (by simp)
   have hA0 : volume (cantorSet ∩ cantorFunction ⁻¹' E) = 0 :=
     measure_mono_null inter_subset_left volume_cantorSet
   refine ⟨cantorSet ∩ cantorFunction ⁻¹' E, inter_subset_left.trans cantorSet_subset_unitInterval,

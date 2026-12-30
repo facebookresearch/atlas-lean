@@ -75,7 +75,7 @@ private theorem digits_prefix_iff {A : Type*} {k p : ℕ} (hpk : p ≤ k)
     v <+: digits k s ↔ digits p (fun j => s (j + (k - p))) = v := by
   rw [List.prefix_iff_eq_take, hv, take_digits hpk, eq_comm]
 
-private theorem exists_path {A : Type*} (η : A → List A) (hη : IsSubstitution η) (a : A)
+private theorem exists_path {A : Type*} (η : A → List A) (a : A)
     (v : List ℕ) (hv : 0 < v.length) (h : (substitutionAutomaton η a v).isSome) :
     ∃ s, IsLetterAdmissibleSequence η a s (v.length - 1) ∧ digits v.length s = v := by
   let d : ℕ → ℕ := fun j => v.reverse[j]?.getD 0
@@ -89,7 +89,7 @@ private theorem exists_path {A : Type*} (η : A → List A) (hη : IsSubstitutio
       simp only [show v.length - 1 - (v.length - 1 - i) = i by omega]
   have hr : (List.range v.length).map (fun i => d (v.length - 1 - i)) = v :=
     (map_reverse_range v.length d).symm.trans hlist
-  obtain ⟨s, hs, hd⟩ := exists_letterAdmissibleSequence_of_accepted η hη v.length hv a d
+  obtain ⟨s, hs, hd⟩ := exists_letterAdmissibleSequence_of_accepted η v.length hv a d
     (by rwa [hr])
   refine ⟨s, hs, ?_⟩
   calc
@@ -97,11 +97,11 @@ private theorem exists_path {A : Type*} (η : A → List A) (hη : IsSubstitutio
       List.map_congr_left fun j hj => hd j (List.mem_range.mp (List.mem_reverse.mp hj))
     _ = v := hlist
 
-private theorem run_digits {A : Type*} (η : A → List A) (hη : IsSubstitution η) {k : ℕ}
+private theorem run_digits {A : Type*} (η : A → List A) {k : ℕ}
     (hk : 0 < k) (a : A) {s : ℕ → List A × A}
     (hs : IsLetterAdmissibleSequence η a s (k - 1)) :
     (substitutionAutomaton η a (digits k s)).isSome := by
-  have hr := substitutionAutomaton_admissibleSequence η hη k hk a s hs 0 hk
+  have hr := substitutionAutomaton_admissibleSequence η k hk a s hs 0 hk
   have hrun : substitutionAutomaton η a (digits k s) = some (s 0).2 := by
     simpa only [digits, map_reverse_range, Nat.sub_zero] using hr
   rw [hrun]
@@ -330,7 +330,7 @@ public theorem range_dumontThomasRep {A : Type*} (η : A → List A) (u : ℤ �
       · obtain ⟨q, hq⟩ := hk
         exact ⟨q, by simp [Nat.mul_comm q p, ← hq]⟩
       · rw [seedAutomaton_zero_cons]
-        exact run_digits η hη hkpos (u 0) hs
+        exact run_digits η hkpos (u 0) hs
       · simpa only [digits, List.cons_prefix_cons, true_and] using
           (mt (zero_prefix_iff hpk s).mp htop)
     · obtain ⟨N, k, s, hN, _, hk, hNk, hs, htop, _, rfl⟩ := hneg
@@ -344,7 +344,7 @@ public theorem range_dumontThomasRep {A : Type*} (η : A → List A) (u : ℤ �
       · obtain ⟨q, hq⟩ := hk
         exact ⟨q, by simp [Nat.mul_comm q p, ← hq]⟩
       · rw [seedAutomaton_one_cons]
-        exact run_digits η hη hkpos (u (-1)) hs
+        exact run_digits η hkpos (u (-1)) hs
       · simpa only [digits, List.cons_prefix_cons, true_and] using
           (mt (last_prefix_iff η hne hp hpk (u (-1)) s hs).mp htop)
   · intro h
@@ -364,7 +364,7 @@ public theorem range_dumontThomasRep {A : Type*} (η : A → List A) (u : ℤ �
         have hvpos := Nat.pos_of_ne_zero hv
         have hpk := Nat.le_of_dvd hvpos hk
         rw [seedAutomaton_zero_cons] at haccept
-        obtain ⟨s, hs, hd⟩ := exists_path η hη (u 0) v hvpos haccept
+        obtain ⟨s, hs, hd⟩ := exists_path η (u 0) v hvpos haccept
         have htop : ¬ List.replicate p 0 <+: digits v.length s := by
           simpa only [hd, List.cons_prefix_cons, true_and] using hzero
         have hn := (zero_prefix_iff hpk s).not.mp htop
@@ -393,7 +393,7 @@ public theorem range_dumontThomasRep {A : Type*} (η : A → List A) (u : ℤ �
           have hvpos := Nat.pos_of_ne_zero hv
           have hpk := Nat.le_of_dvd hvpos hk
           rw [seedAutomaton_one_cons] at haccept
-          obtain ⟨s, hs, hd⟩ := exists_path η hη (u (-1)) v hvpos haccept
+          obtain ⟨s, hs, hd⟩ := exists_path η (u (-1)) v hvpos haccept
           have htop : ¬ lastLetterDigits η p (u (-1)) <+: digits v.length s := by
             simpa only [hd, List.cons_prefix_cons, true_and] using hlast
           have hn := (last_prefix_iff η hne hp hpk (u (-1)) s hs).not.mp htop

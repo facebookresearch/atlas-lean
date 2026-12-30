@@ -16,14 +16,6 @@ where $T(\cdot \mid x, a)$ has density $T(x' \mid x, a)$ with respect to a refer
 
 **Relation to linear MDPs.** Representation learning here means learning, from given candidate classes $\Phi$ and $\Upsilon$ that contain the true embeddings, features that predict the transition law; it need not identify $\phi^\star$ itself. The source notes that the same transition structure has been called a linear MDP, and that linear-MDP algorithms assume the feature maps $\phi^\star_h$ known (see [linear MDP](linear-mdp.md)); here the embeddings are unknown. No linear reward structure is assumed: the source works in a reward-free formulation and plans afterwards for an explicitly given reward. By Lemma 1 of the source, an accurate learned model $(\hat\phi_h, \hat\mu_h)$ makes Bellman backups of every value function with values in $[0, 1]$ approximately linear in $\hat\phi_h$ on the state-action distributions of all policies. That is the sense in which a learned representation supports linear methods downstream.
 
-## Depends on
-
-- [Probability measure](../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-
-## Proof depends on
-
-None.
-
 ## Remarks
 
 The source writes the transition operators as densities, $T(x' \mid x, a) = \langle \phi^\star(x,a), \mu^\star(x') \rangle$, and the normalization as $\int \mu^\star(x) g(x)\, dx$ for any function $g : \mathcal{X} \to [0, 1]$, without naming the measure $dx$ (Section 2, Definition 1).

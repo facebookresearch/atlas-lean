@@ -21,7 +21,6 @@ module
 public import MathlibExt.SetTheory.Cardinal.SimpleGraph
 public import Mathlib.SetTheory.Ordinal.Exponential
 import MathlibExt.Combinatorics.InfiniteRamsey
-import Mathlib.Data.Nat.Nth
 import Mathlib.Tactic.FinCases
 import Mathlib.Data.Fin.VecNotation
 
@@ -53,131 +52,64 @@ namespace MathlibExt.Combinatorics.ErdosProblem590Wanted
 def ramseyOmega2 : Prop :=
   OrdinalCardinalRamsey (ω ^ 2 : Ordinal.{u}) (ω ^ 2 : Ordinal.{u}) (3 : Cardinal.{u})
 
-private theorem canonical (G : SimpleGraph (ℕ × ℕ)) :
-    ∃ e : ℕ ↪o ℕ, ∀ f g : Fin 4 → ℕ, StrictMono f → StrictMono g →
-      ∀ a b c d : Fin 4,
-        G.Adj (e (f a), e (f b)) (e (f c), e (f d)) ↔
-          G.Adj (e (g a), e (g b)) (e (g c), e (g d)) := by
-  classical
-  let χ (s : Finset ℕ) : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Bool :=
-    if hs : s.card = 4 then fun a b c d ↦
-      decide (G.Adj (s.orderEmbOfFin hs a, s.orderEmbOfFin hs b)
-        (s.orderEmbOfFin hs c, s.orderEmbOfFin hs d))
-    else fun _ _ _ _ ↦ false
-  obtain ⟨H, _, hH, col, hcol⟩ :=
-    MetaMathlibExt.infinite_ramsey Set.infinite_univ 4 χ
-  let e : ℕ ↪o ℕ := OrderEmbedding.ofStrictMono (Nat.nth H.Mem) (Nat.nth_strictMono hH)
-  have he (n : ℕ) : e n ∈ H := Nat.nth_mem_of_infinite hH n
-  have hc (f : Fin 4 → ℕ) (hf : StrictMono f) :
-      (fun a b c d ↦ decide (G.Adj (e (f a), e (f b)) (e (f c), e (f d)))) = col := by
-    let s := Finset.univ.image (e ∘ f)
-    have hs : s.card = 4 := by
-      rw [Finset.card_image_of_injective _ (e.injective.comp hf.injective)]
-      exact Fintype.card_fin 4
-    have hsub : (s : Set ℕ) ⊆ H := by
-      rintro _ hx
-      obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
-      exact he (f i)
-    have heq : e ∘ f = s.orderEmbOfFin hs :=
-      Finset.orderEmbOfFin_unique hs (fun i ↦ Finset.mem_image.mpr ⟨i,
-        Finset.mem_univ i, rfl⟩) (e.strictMono.comp hf)
-    simpa only [χ, dite_eq_left hs, ← heq, Function.comp_apply] using hcol s hs hsub
-  refine ⟨e, fun f g hf hg a b c d ↦ ?_⟩
-  have hh := congrFun (congrFun (congrFun (congrFun
-    ((hc f hf).trans (hc g hg).symm) a) b) c) d
-  by_cases h : G.Adj (e (f a), e (f b)) (e (f c), e (f d)) <;>
-    by_cases k : G.Adj (e (g a), e (g b)) (e (g c), e (g d)) <;> simp_all
-private def quad (a b c d : ℕ) : Fin 4 → ℕ := ![a, b, c, d]
 private theorem quad_mono {a b c d : ℕ} (hab : a < b) (hbc : b < c)
-    (hcd : c < d) : StrictMono (quad a b c d) := by
+    (hcd : c < d) : StrictMono ![a, b, c, d] := by
   apply Fin.strictMono_iff_lt_succ.mpr
   intro i
   fin_cases i
   · exact hab
   · exact hbc
   · exact hcd
+
 private theorem patterns (G : SimpleGraph (ℕ × ℕ))
-    (hG : ∀ x y z, G.Adj x y → G.Adj y z → G.Adj x z → False)
-    (e : ℕ ↪o ℕ)
-    (hc : ∀ f g : Fin 4 → ℕ, StrictMono f → StrictMono g → ∀ a b c d : Fin 4,
-      G.Adj (e (f a), e (f b)) (e (f c), e (f d)) ↔
-        G.Adj (e (g a), e (g b)) (e (g c), e (g d))) :
-    (∀ a b c, a < b → b < c → ¬ G.Adj (e a, e b) (e a, e c)) ∧
-    (∀ a b c, a < b → b < c → ¬ G.Adj (e a, e c) (e b, e c)) ∧
-    (∀ a b c d, a < b → b < c → c < d → ¬ G.Adj (e a, e b) (e c, e d)) ∧
-    (∀ a b c d, a < b → b < c → c < d → ¬ G.Adj (e a, e c) (e b, e d)) ∧
-    (∀ a b c d, a < b → b < c → c < d → ¬ G.Adj (e a, e d) (e b, e c)) := by
-  have transfer {a b c d p q r s : ℕ} (hab : a < b) (hbc : b < c) (hcd : c < d)
-      (hpq : p < q) (hqr : q < r) (hrs : r < s) (i j k l : Fin 4) :=
-    hc (quad a b c d) (quad p q r s) (quad_mono hab hbc hcd)
-      (quad_mono hpq hqr hrs) i j k l
-  have t012 (a b c d : ℕ) (hab : a < b) (hbc : b < c) (hcd : c < d)
-      (i j k l : Fin 4) := transfer hab hbc hcd (by decide : 0 < 1)
-        (by decide : 1 < 2) (by decide : 2 < 3) i j k l
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    (hG : ∀ x y z, G.Adj x y → G.Adj y z → G.Adj x z → False) :
+    ∃ e : ℕ ↪o ℕ,
+      (∀ a b c, a < b → b < c → ¬ G.Adj (e a, e b) (e a, e c)) ∧
+      (∀ a b c, a < b → b < c → ¬ G.Adj (e a, e c) (e b, e c)) ∧
+      (∀ a b c d, a < b → b < c → c < d → ¬ G.Adj (e a, e b) (e c, e d)) ∧
+      (∀ a b c d, a < b → b < c → c < d → ¬ G.Adj (e a, e c) (e b, e d)) ∧
+      (∀ a b c d, a < b → b < c → c < d → ¬ G.Adj (e a, e d) (e b, e c)) := by
+  -- One coloring for each choice of the four endpoint positions.
+  let χ (pos : Fin 4 × Fin 4 × Fin 4 × Fin 4) (t : Fin 4 → ℕ) : Prop :=
+    let (i, j, k, l) := pos
+    G.Adj (t i, t j) (t k, t l)
+  obtain ⟨e, he, -, hc⟩ := Set.infinite_univ.exists_strictMono_homogeneous
+    (α := fun _ ↦ Prop) (fun _ ↦ 4) χ
+  have transfer {f : Fin 4 → ℕ} (hf : StrictMono f) (i j k l : Fin 4)
+      (h : G.Adj (e (f i), e (f j)) (e (f k), e (f l)))
+      (a b c d : ℕ) (hlt : a < b ∧ b < c ∧ c < d) :
+      χ (i, j, k, l) (e ∘ ![a, b, c, d]) := by
+    obtain ⟨_, hχ⟩ := hc (i, j, k, l)
+    rw [hχ _ (quad_mono hlt.1 hlt.2.1 hlt.2.2), ← hχ f hf]
+    exact h
+  refine ⟨OrderEmbedding.ofStrictMono e he, ?_, ?_, ?_, ?_, ?_⟩
   · intro a b c hab hbc h
-    have h01 : G.Adj (e 0, e 1) (e 0, e 2) :=
-      (t012 a b c (c + 1) hab hbc (Nat.lt_succ_self c) 0 1 0 2).mp h
-    have h02 : G.Adj (e 0, e 1) (e 0, e 3) :=
-      (transfer (by decide : 0 < 1) (by decide : 1 < 3) (by decide : 3 < 4)
-        (by decide : 0 < 1) (by decide : 1 < 2) (by decide : 2 < 3) 0 1 0 2).mpr h01
-    have h12 : G.Adj (e 0, e 2) (e 0, e 3) :=
-      (transfer (by decide : 0 < 2) (by decide : 2 < 3) (by decide : 3 < 4)
-        (by decide : 0 < 1) (by decide : 1 < 2) (by decide : 2 < 3) 0 1 0 2).mpr h01
-    exact hG _ _ _ h01 h12 h02
+    have edge := transfer (quad_mono hab hbc (Nat.lt_succ_self c)) 0 1 0 2 h
+    exact hG (e 0, e 1) (e 0, e 2) (e 0, e 3)
+      (edge 0 1 2 3 (by decide)) (edge 0 2 3 4 (by decide)) (edge 0 1 3 4 (by decide))
   · intro a b c hab hbc h
-    have h01 : G.Adj (e 0, e 2) (e 1, e 2) :=
-      (t012 a b c (c + 1) hab hbc (Nat.lt_succ_self c) 0 2 1 2).mp h
-    have h02 : G.Adj (e 0, e 3) (e 1, e 3) :=
-      (transfer (by decide : 0 < 1) (by decide : 1 < 3) (by decide : 3 < 4)
-        (by decide : 0 < 1) (by decide : 1 < 2) (by decide : 2 < 3) 0 2 1 2).mpr h01
-    have h12 : G.Adj (e 1, e 3) (e 2, e 3) :=
-      (transfer (by decide : 1 < 2) (by decide : 2 < 3) (by decide : 3 < 4)
-        (by decide : 0 < 1) (by decide : 1 < 2) (by decide : 2 < 3) 0 2 1 2).mpr h01
-    have h13 : G.Adj (e 0, e 3) (e 2, e 3) :=
-      (transfer (by decide : 0 < 2) (by decide : 2 < 3) (by decide : 3 < 4)
-        (by decide : 0 < 1) (by decide : 1 < 2) (by decide : 2 < 3) 0 2 1 2).mpr h01
-    exact hG _ _ _ h02 h12 h13
+    have edge := transfer (quad_mono hab hbc (Nat.lt_succ_self c)) 0 2 1 2 h
+    exact hG (e 0, e 3) (e 1, e 3) (e 2, e 3)
+      (edge 0 1 3 4 (by decide)) (edge 1 2 3 4 (by decide)) (edge 0 2 3 4 (by decide))
   · intro a b c d hab hbc hcd h
-    have h01 : G.Adj (e 0, e 1) (e 2, e 3) := (t012 a b c d hab hbc hcd 0 1 2 3).mp h
-    have h12 : G.Adj (e 2, e 3) (e 4, e 5) :=
-      (transfer (by decide : 2 < 3) (by decide : 3 < 4) (by decide : 4 < 5)
-        (by decide : 0 < 1) (by decide : 1 < 2) (by decide : 2 < 3) 0 1 2 3).mpr h01
-    have h02 : G.Adj (e 0, e 1) (e 4, e 5) :=
-      (transfer (by decide : 0 < 1) (by decide : 1 < 4) (by decide : 4 < 5)
-        (by decide : 0 < 1) (by decide : 1 < 2) (by decide : 2 < 3) 0 1 2 3).mpr h01
-    exact hG _ _ _ h01 h12 h02
+    have edge := transfer (quad_mono hab hbc hcd) 0 1 2 3 h
+    exact hG (e 0, e 1) (e 2, e 3) (e 4, e 5)
+      (edge 0 1 2 3 (by decide)) (edge 2 3 4 5 (by decide)) (edge 0 1 4 5 (by decide))
   · intro a b c d hab hbc hcd h
-    have h01 : G.Adj (e 0, e 2) (e 1, e 3) := (t012 a b c d hab hbc hcd 0 2 1 3).mp h
-    have h02 : G.Adj (e 0, e 3) (e 1, e 4) :=
-      (transfer (by decide : 0 < 1) (by decide : 1 < 3) (by decide : 3 < 4)
-        (by decide : 0 < 1) (by decide : 1 < 2) (by decide : 2 < 3) 0 2 1 3).mpr h01
-    have h12 : G.Adj (e 1, e 4) (e 2, e 5) :=
-      (transfer (by decide : 1 < 2) (by decide : 2 < 4) (by decide : 4 < 5)
-        (by decide : 0 < 1) (by decide : 1 < 2) (by decide : 2 < 3) 0 2 1 3).mpr h01
-    have h13 : G.Adj (e 0, e 3) (e 2, e 5) :=
-      (transfer (by decide : 0 < 2) (by decide : 2 < 3) (by decide : 3 < 5)
-        (by decide : 0 < 1) (by decide : 1 < 2) (by decide : 2 < 3) 0 2 1 3).mpr h01
-    exact hG _ _ _ h02 h12 h13
+    have edge := transfer (quad_mono hab hbc hcd) 0 2 1 3 h
+    exact hG (e 0, e 3) (e 1, e 4) (e 2, e 5)
+      (edge 0 1 3 4 (by decide)) (edge 1 2 4 5 (by decide)) (edge 0 2 3 5 (by decide))
   · intro a b c d hab hbc hcd h
-    have h01 : G.Adj (e 0, e 3) (e 1, e 2) := (t012 a b c d hab hbc hcd 0 3 1 2).mp h
-    have h02 : G.Adj (e 0, e 5) (e 1, e 4) :=
-      (transfer (by decide : 0 < 1) (by decide : 1 < 4) (by decide : 4 < 5)
-        (by decide : 0 < 1) (by decide : 1 < 2) (by decide : 2 < 3) 0 3 1 2).mpr h01
-    have h12 : G.Adj (e 1, e 4) (e 2, e 3) :=
-      (transfer (by decide : 1 < 2) (by decide : 2 < 3) (by decide : 3 < 4)
-        (by decide : 0 < 1) (by decide : 1 < 2) (by decide : 2 < 3) 0 3 1 2).mpr h01
-    have h13 : G.Adj (e 0, e 5) (e 2, e 3) :=
-      (transfer (by decide : 0 < 2) (by decide : 2 < 3) (by decide : 3 < 5)
-        (by decide : 0 < 1) (by decide : 1 < 2) (by decide : 2 < 3) 0 3 1 2).mpr h01
-    exact hG _ _ _ h02 h12 h13
+    have edge := transfer (quad_mono hab hbc hcd) 0 3 1 2 h
+    exact hG (e 0, e 5) (e 1, e 4) (e 2, e 3)
+      (edge 0 1 4 5 (by decide)) (edge 1 2 3 4 (by decide)) (edge 0 2 3 5 (by decide))
+
 private theorem independent_grid (G : SimpleGraph (ℕ × ℕ))
     (hG : ∀ x y z, G.Adj x y → G.Adj y z → G.Adj x z → False) :
     ∃ e : ℕ ↪o ℕ, ∀ i j k l : ℕ,
       ¬ G.Adj (e (2 * i), e (2 * (i + j) + 1))
         (e (2 * k), e (2 * (k + l) + 1)) := by
-  obtain ⟨e, hc⟩ := canonical G
-  obtain ⟨hfirst, hsecond, hsep, hcross, hnest⟩ := patterns G hG e hc
+  obtain ⟨e, hfirst, hsecond, hsep, hcross, hnest⟩ := patterns G hG
   have ordered {a b c d : ℕ} (hab : a < b) (hcd : c < d) (hac : a < c)
       (hbc : b ≠ c) : ¬ G.Adj (e a, e b) (e c, e d) := by
     rcases lt_trichotomy b c with h | h | h

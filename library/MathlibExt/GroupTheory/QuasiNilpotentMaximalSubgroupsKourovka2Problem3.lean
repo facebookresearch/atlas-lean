@@ -35,7 +35,7 @@ is self-normalizing in the first subgroup.
 
 * E. I. Khukhro and V. D. Mazurov (eds.), *Unsolved Problems in Group Theory:
   The Kourovka Notebook*, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems,
-  Problem 2.3 (Ya. G. Berkovich and M. I. Kravchuk), https://arxiv.org/html/1401.0300v49#p1441.
+  Problem 2.3 (Ya. G. Berkovich and M. I. Kravchuk).
   The counterexample and argument are credited there to V. D. Mazurov (1973).
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
@@ -517,8 +517,8 @@ private theorem mazurov_card : Nat.card MazurovGroup = 96 := by
  $\langle x, y, z, t \mid x^4 = y^4 = z^2 = t^3 = 1, [x, y] = z, [x, z] = [y, z] = 1, x^t = y,
  y^t = x^{-1}y^{-1} \rangle$, in which $A_1 = \langle zx^2, zy^2, t \rangle$ and
  $B_1 = \langle z, t \rangle$ violate the condition. V. D. Mazurov's (1973) counterexample is
- recorded under Ya. G. Berkovich and M. I. Kravchuk's Problem 2.3 in the Archive of Solved Problems,
- https://arxiv.org/html/1401.0300v49#p1441. -/
+ recorded under Ya. G. Berkovich and M. I. Kravchuk's Problem 2.3 in the Archive of Solved Problems.
+ -/
 theorem quasiNilpotentIffGammaQuasiNilpotent_refuted :
     ¬ quasiNilpotentIffGammaQuasiNilpotent := by
   intro h

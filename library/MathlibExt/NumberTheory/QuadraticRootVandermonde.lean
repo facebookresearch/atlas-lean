@@ -48,13 +48,12 @@ public theorem quad_roots_dvd_vandermonde {k : ℕ} (x : Fin k → ℤ) {a b : �
   exact dvd_mul_left ..
 
 /-- **Spacing of three roots of a quadratic congruence.**
-For integers $x<y<z$ with their squares congruent to the same residue $a$ modulo $b$, where
-$b>0$, $4b\le(z-x)^3$. This includes singular residues and even moduli. The hypothesis $b>0$
-matches the positive modulus of the source; the proof does not use it, since the bound is
-immediate for $b\le 0$.
+For integers $a, b$ and $x < y < z$ with $b \mid x^2 - a$, $b \mid y^2 - a$, and
+$b \mid z^2 - a$, we have $4b \le (z - x)^3$. This includes singular residues and even moduli.
+Cilleruelo and Granville assume $b > 0$; the statement for all $b \in \mathbb{Z}$ is proved here.
 
 Source: J. Cilleruelo and A. Granville, [*Lattice points on circles, squares in arithmetic progressions and sumsets of squares*](https://dms.umontreal.ca/~andrew/PDF/Conjavi.pdf), §4, Theorem 11, second proof, p. 8. The factor four in the three-point estimate is derived here by bounding the gap product. -/
-public theorem three_square_roots_spacing {a b x y z : ℤ} (_hb : 0 < b) (hxy : x < y) (hyz : y < z)
+public theorem three_square_roots_spacing {a b x y z : ℤ} (hxy : x < y) (hyz : y < z)
     (hx : b ∣ x ^ 2 - a) (hy : b ∣ y ^ 2 - a) (hz : b ∣ z ^ 2 - a) : 4 * b ≤ (z - x) ^ 3 := by
   obtain ⟨r,hr⟩ := hx; obtain ⟨s,hs⟩ := hy; obtain ⟨t,ht⟩ := hz
   have hprod : b ∣ (y-x)*(z-x)*(z-y) := by

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/induced-map-quotient-modules.md"}], "id": "af_1a8850a348f4f62b7477eb9a", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "Submodule.mapQ", "module": "Mathlib.LinearAlgebra.Quotient.Basic"}}]}

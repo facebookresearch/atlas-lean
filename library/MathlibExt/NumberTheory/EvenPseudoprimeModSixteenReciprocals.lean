@@ -38,8 +38,10 @@ namespace MathlibExt.NumberTheory.EvenPseudoprimeModSixteenReciprocals
 
 open Finset
 
--- Charge each term after the first to the logarithmic increment from its predecessor.
-private theorem sum_reciprocal_le_of_spacing (s : Finset ℕ) {a b d : ℝ}
+/-- For a finite set of natural numbers in a real interval `[a, b]`
+with `0 < a ≤ b` and successive gaps at least `d > 0`, the sum of their
+reciprocals is at most `1 / a + (log b - log a) / d`. -/
+public theorem sum_reciprocal_le_of_spacing (s : Finset ℕ) {a b d : ℝ}
     (ha : 0 < a) (hab : a ≤ b) (hd : 0 < d)
     (hwin : ∀ n ∈ s, a ≤ n ∧ (n : ℝ) ≤ b)
     (hgap : ∀ m ∈ s, ∀ n ∈ s, m < n → (m : ℝ) + d ≤ n) :

@@ -27,6 +27,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesUnitReleaseCompletionDefs
+public import CSLibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesUnitReleaseCompletionRobotFlowShopThreeMachinesUnitReleaseCompletionMemNP
 
 @[expose] public section
 
@@ -75,13 +76,11 @@ bitstrings decoding to malformed instances, are no-instances.
 The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
--/
 
-/-- **ROBOT FLOW SHOP, TOTAL COMPLETION TIME WITH RELEASE DATES `F3;R1|p_ij=1;t_ik;r_i|ΣC_i`
-belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial
-time. -/
-public theorem_wanted robotFlowShopThreeMachinesUnitReleaseCompletion_mem_NP :
-    robotFlowShopThreeMachinesUnitReleaseCompletionDec ∈ Cslib.Complexity.NP
+Proved and moved to
+`CSLibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesUnitReleaseCompletionRobotFlowShopThreeMachinesUnitReleaseCompletionMemNP`:
+`robotFlowShopThreeMachinesUnitReleaseCompletion_mem_NP`.
+-/
 
 /-- **SAT reduces to ROBOT FLOW SHOP, TOTAL COMPLETION TIME WITH RELEASE DATES
 `F3;R1|p_ij=1;t_ik;r_i|ΣC_i`.** The reduction is polynomial-time and preserves the decision on

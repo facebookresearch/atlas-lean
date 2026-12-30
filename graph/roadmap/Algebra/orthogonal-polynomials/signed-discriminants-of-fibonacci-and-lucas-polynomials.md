@@ -31,7 +31,7 @@ Specialize the derivative identities of Theorem 6, the equal-index case of Theor
 
 ## Related results
 
-- [Pairwise resultants of the Fibonacci and Lucas polynomials](https://github.com/facebookresearch/atlas-lean/blob/4769c955c058993b1c7945231f7156281c225e79/graph/roadmap/Algebra/orthogonal-polynomials/fibonacci-and-lucas-polynomial-resultants.md) supplies the mixed resultant at equal indices, not either discriminant.
+- [Resultant of a Lucas polynomial and a Fibonacci polynomial](resultant-of-a-lucas-and-a-fibonacci-polynomial.md) supplies the mixed resultant at equal indices, not either discriminant.
 
 ## Sources
 

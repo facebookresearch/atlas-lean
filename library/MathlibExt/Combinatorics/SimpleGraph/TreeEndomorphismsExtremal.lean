@@ -425,30 +425,6 @@ private lemma mul_four_pow_le_six_pow (a : ℕ) : a * 4 ^ a ≤ 6 ^ a := by
     | zero => decide
     | succ a => exact aux a
 
-private lemma path_le_of_large_degree {k : ℕ} (G : SimpleGraph (Fin (k + 2))) [DecidableRel G.Adj]
-    (hg : G.IsTree) (r : Fin (k + 2)) (hr : 6 ≤ G.degree r) :
-    numEndomorphisms (pathGraph (k + 2)) ≤ numEndomorphisms G := by
-  let c := hg.coloringTwo
-  obtain ⟨i, hi⟩ : ∃ i : Fin 2, k + 2 ≤ 2 * Nat.card {x // c x = i} := by
-    have h : Nat.card {x // c x = (0 : Fin 2)} + Nat.card {x // c x = (0 : Fin 2) + 1} =
-        k + 2 := color_fiber_total c (n := k + 1) 0
-    by_cases h₀ : k + 2 ≤ 2 * Nat.card {x // c x = (0 : Fin 2)}
-    · exact ⟨0, h₀⟩
-    · exact ⟨0 + 1, by omega⟩
-  let a := Nat.card {x // c x = i}
-  have hcount : 2 * ((k + 1) * 2 ^ (k + 1)) ≤ 2 * (a * 4 ^ a) := by
-    calc
-      _ = (k + 1) * 2 ^ (k + 2) := by rw [pow_succ' 2 (k + 1), Nat.mul_left_comm 2]
-      _ ≤ (2 * a) * 2 ^ (2 * a) :=
-        Nat.mul_le_mul ((Nat.le_succ _).trans hi) (pow_le_pow_right' (by decide) hi)
-      _ = _ := by rw [Nat.mul_assoc, pow_mul]; rfl
-  calc
-    _ ≤ (k + 1) * 2 ^ (k + 1) := path_end_le k
-    _ ≤ a * 4 ^ a := by omega
-    _ ≤ 6 ^ a := mul_four_pow_le_six_pow a
-    _ ≤ G.degree r ^ a := Nat.pow_le_pow_left hr _
-    _ ≤ numEndomorphisms G := degree_pow_le_end c i r
-
 private lemma sigma_subtype_ext {A B : Type} {p : A → B → Prop} {x y : Σ a, Subtype (p a)}
     (h₁ : x.1 = y.1) (h₂ : x.2.val = y.2.val) : x = y := by
   rcases x with ⟨x, a⟩

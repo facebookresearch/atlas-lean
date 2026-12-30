@@ -2,6 +2,7 @@
 
 Over a field of characteristic zero, a nonconstant polynomial $p$ can generate the image of a retraction of $K[x,y]$ without being a coordinate. An automorphism puts a retract generator into a form with an explicit retraction. A separate test asks only for an endomorphism sending $p$ to $x$.
 
+- [Abhyankar–Moh degree divisibility for two generators of a polynomial ring](abhyankar-moh-degree-divisibility.md)
 - [A normal form for a generator of a plane polynomial retract](normal-form.md)
 - [A generator test using an endomorphism of the polynomial plane](endomorphism-test.md)
 

@@ -34,11 +34,11 @@ The theorem `kSaturatedCount_one_of_odd` is proved in
 `Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountOneOfOdd`.
 The theorem `saturatedCount_eq_saturatedFormula` is proved in
 `Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksFormula`.
+The theorem `saturatedCount_two_eq_saturatedFormulaTwo` is proved in
+`Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksBinomial`.
 
 The statements recorded here:
 
-* `saturatedCount_two_eq_saturatedFormulaTwo`: for natural numbers `n` and `k` with $n \ge 1$,
-  $R_s(n, k; 2)$ is the binomial sum `saturatedFormulaTwo n k` (Corollary 1).
 * `kSaturatedCount_one_of_even`: for every even `n` with $n \ge 2$,
   $LO_1(n) = \frac{(n-2)(n-4)}{9216}(n^4 + 12n^3 + 68n^2 - 288n - 2304)$ (Corollary 2).
 * `extendedSaturatedCount_eq_extendedFormula`: for natural numbers `n` and `k` with $n \ge 6$
@@ -56,19 +56,6 @@ P. Clote, *Combinatorics of saturated secondary structures of RNA*, J. Comput. B
 namespace WantedExt.Biology.ComputationalBiology.SaturatedRegularSimpleStacksWanted
 
 open Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
-
-/-- **Enumeration of saturated 2-regular simple stacks by binomial sums.** For natural numbers
-`n` and `k` with $n \ge 1$, the number of saturated 2-regular simple stacks on $[n]$ with $k$ arcs
-is
-
-$$R_s(n, k; 2) = \frac{1}{k+1}\sum_{t=1}^{k+1}\binom{k+1}{t}\binom{2t+k-1}{t-1}
-\binom{t}{n-2k-t},$$
-
-with $\binom{t}{n-2k-t} = 0$ when $n - 2k - t < 0$.
-
-Source: Guo, Jin, Sun and Weng, arXiv:2112.13087 (2021), Corollary 1, equation (3.4). -/
-public theorem_wanted saturatedCount_two_eq_saturatedFormulaTwo (n k : ℕ) (hn : 1 ≤ n) :
-    (saturatedCount 2 n k : ℚ) = saturatedFormulaTwo n k
 
 /-- **Number of 1-saturated 2-regular simple stacks on an even number of vertices.** For every
 even natural number `n` with $n \ge 2$, the number of 1-saturated 2-regular simple stacks on $[n]$

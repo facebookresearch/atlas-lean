@@ -334,7 +334,7 @@ lemma ons_surgery_visitsBoth {E} [DecidableEq E] {n : ℕ} [NeZero n] {e : E} {r
     · rw [hl, hvl]
 
 lemma ons_l_surgery {E} [DecidableEq E] {n : ℕ} [NeZero n] {e : E} {rev : E → E}
-    (hrev : Function.Involutive rev) (hrne : rev e ≠ e) {v : Fin n → E}
+    (hrev : Function.Involutive rev) {v : Fin n → E}
     (h : (∃ i, v i = e) ∧ (∃ j, v j = rev e)) :
     ons_l e rev (ons_surgery e rev v) = ons_l e rev v := by
   have hwboth := ons_surgery_visitsBoth hrev h
@@ -358,11 +358,11 @@ lemma ons_l_surgery {E} [DecidableEq E] {n : ℕ} [NeZero n] {e : E} {rev : E �
   exact le_antisymm (Finset.min'_le _ _ hlin) (Finset.le_min' _ _ _ hlb)
 
 lemma ons_m_surgery {E} [DecidableEq E] {n : ℕ} [NeZero n] {e : E} {rev : E → E}
-    (hrev : Function.Involutive rev) (hrne : rev e ≠ e) {v : Fin n → E}
+    (hrev : Function.Involutive rev) {v : Fin n → E}
     (h : (∃ i, v i = e) ∧ (∃ j, v j = rev e)) :
     ons_m e rev (ons_surgery e rev v) = ons_m e rev v := by
   have hwboth := ons_surgery_visitsBoth hrev h
-  have hlpres := ons_l_surgery hrev hrne h
+  have hlpres := ons_l_surgery hrev h
   have hwl : ons_surgery e rev v (ons_l e rev v) = v (ons_l e rev v) := ons_surgery_l hrev h
   have hwm : ons_surgery e rev v (ons_m e rev v) = v (ons_m e rev v) := ons_surgery_m hrev h
   have hvm : v (ons_m e rev v) = rev (v (ons_l e rev v)) := ons_v_m hrev h
@@ -386,11 +386,11 @@ lemma ons_m_surgery {E} [DecidableEq E] {n : ℕ} [NeZero n] {e : E} {rev : E �
   exact le_antisymm (Finset.max'_le _ _ _ hub) (Finset.le_max' _ _ hmin)
 
 lemma ons_surgery_involutive {E} [DecidableEq E] {n : ℕ} [NeZero n] {e : E} {rev : E → E}
-    (hrev : Function.Involutive rev) (hrne : rev e ≠ e) {v : Fin n → E}
+    (hrev : Function.Involutive rev) {v : Fin n → E}
     (h : (∃ i, v i = e) ∧ (∃ j, v j = rev e)) :
     ons_surgery e rev (ons_surgery e rev v) = v := by
   have hwboth := ons_surgery_visitsBoth hrev h
-  rw [ons_surgery_eq_revSeg hwboth, ons_l_surgery hrev hrne h, ons_m_surgery hrev hrne h,
+  rw [ons_surgery_eq_revSeg hwboth, ons_l_surgery hrev h, ons_m_surgery hrev h,
     ons_surgery_eq_revSeg h]
   exact ons_revSeg_involutive hrev v
 
@@ -428,6 +428,6 @@ lemma ons_lemma5 {E} [Fintype E] [DecidableEq E] (Λ : Matrix E E ℂ)
     exact ons_surgery_visitsBoth hrev hv
   · intro v hv
     rw [ons_mem_loopSetBoth] at hv
-    exact ons_surgery_involutive hrev hrne hv
+    exact ons_surgery_involutive hrev hv
 
 end StatMech.Onsager

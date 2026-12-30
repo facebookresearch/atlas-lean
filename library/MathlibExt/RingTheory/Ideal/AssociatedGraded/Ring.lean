@@ -40,7 +40,8 @@ namespace Ideal
 
 variable {R : Type u} [CommRing R]
 
-private theorem idealPow_cast_coe (I : Ideal R) {m n : ℕ} (h : m = n)
+omit [CommRing R] in
+private theorem idealPow_cast_coe [Semiring R] (I : Ideal R) {m n : ℕ} (h : m = n)
     (x : (I ^ m : Ideal R)) :
     ((cast (congrArg (fun k => ((I ^ k : Ideal R) : Type u)) h) x :
       (I ^ n : Ideal R)) : R) = x := by

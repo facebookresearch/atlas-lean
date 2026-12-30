@@ -1,11 +1,14 @@
 # Code style
 
+This page says which library a Lean file belongs in, how to write it and which copyright
+header it starts with.
+
 ## Library roles
 
 Each added or changed module belongs in the library whose role fits its public
 model or theorem, not that of the application that motivated a generic result.
 Production libraries never import a test library, and no other library imports
-`WantedExt`.
+`WantedExt`. Keep imports narrow in the three reusable libraries.
 
 | Library | Contains | May import (only these project libraries) |
 | --- | --- | --- |
@@ -18,7 +21,8 @@ Production libraries never import a test library, and no other library imports
 
 `WantedExt` follows [its README](../../library/WantedExt/README.md), and
 `PhyslibExt` Physlib's conventions ([Coding style](#coding-style)).
-For retirement, check [Statement and proof tasks](working.md#statement-and-proof-tasks).
+When your proof replaces a `WantedExt` target,
+[retire the target](formalising.md#statement-and-proof-tasks), even if the names differ.
 
 ## Coding style
 
@@ -35,7 +39,8 @@ docstring, module documentation uses Physlib's numbered headings, and
 
 ## Copyright headers
 
-Every Lean file outside `autoform/` starts with the Meta header:
+Outside `autoform/`, every Lean file that is original, or mostly original, starts with the
+Meta header:
 
 ```lean
 /-

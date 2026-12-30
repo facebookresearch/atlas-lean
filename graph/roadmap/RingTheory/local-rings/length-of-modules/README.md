@@ -34,3 +34,4 @@ For additivity along exact maps, see [Length eq range add range of exact](../../
 - [Nat](length-to-nat-eq-add-of-exact-of-finite.md)
 - [Principal Annihilator](length-ne-top-of-is-torsion-by-non-zero.md)
 - [Quotient Intersection](quotient-map-ideal-length-ne-top.md)
+- [Module length from a composition series](module-length-from-a-composition-series.md)

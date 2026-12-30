@@ -1,6 +1,6 @@
 # Operator-vector correspondence
 
-Let $X=\mathbb{C}^{\Sigma}$ and $Y=\mathbb{C}^{\Gamma}$ be complex Euclidean spaces with standard bases indexed by the sets $\Sigma$ and $\Gamma$, respectively, denoted by $(e_a)_{a\in\Sigma}$ and $(e_b)_{b\in\Gamma}$. Write $\mathrm{L}(Y,X)$ for the space of [linear operators](../../Algebra/modules/linear-map.md) from $Y$ to $X$. For $a\in\Sigma$ and $b\in\Gamma$, let $E_{a,b}\in\mathrm{L}(Y,X)$ be the matrix unit whose entry in row $a$ and column $b$ is $1$ and whose other entries are $0$.
+Let $X=\mathbb{C}^{\Sigma}$ and $Y=\mathbb{C}^{\Gamma}$ be complex Euclidean spaces with standard bases indexed by the finite sets $\Sigma$ and $\Gamma$, respectively, denoted by $(e_a)_{a\in\Sigma}$ and $(e_b)_{b\in\Gamma}$. Write $\mathrm{L}(Y,X)$ for the space of [linear operators](../../Algebra/modules/linear-map.md) from $Y$ to $X$. For $a\in\Sigma$ and $b\in\Gamma$, let $E_{a,b}\in\mathrm{L}(Y,X)$ be the matrix unit whose entry in row $a$ and column $b$ is $1$ and whose other entries are $0$.
 
 Assigning to each matrix unit the corresponding elementary tensor,
 
@@ -10,14 +10,6 @@ $$
 $$
 
 and extending linearly gives the *operator-vector correspondence* $\operatorname{vec}:\mathrm{L}(Y,X)\to X\otimes Y$.
-
-## Depends on
-
-- [Linear map](../../Algebra/modules/linear-map.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

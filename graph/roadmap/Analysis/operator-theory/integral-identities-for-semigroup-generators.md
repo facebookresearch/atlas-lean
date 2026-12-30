@@ -13,7 +13,17 @@ $$T(t)f-f=\int_0^tT(s)Af\,ds .$$
 
 ## Expansion
 
-A proof page must establish item 1 by computing $h^{-1}(T(h)-I)\int_0^tT(s)f\,ds=h^{-1}\int_t^{t+h}T(s)f\,ds-h^{-1}\int_0^hT(s)f\,ds$ and letting $h\to0^+$ by continuity; the right derivative in item 2 from the semigroup property, the left derivative from the uniform bound $\lVert T(t-h)\rVert\le1$ and strong continuity; and the integral formula from the fundamental theorem of calculus for continuously differentiable $L$-valued functions.
+- Agreement of Riemann and Lebesgue–Bochner integrals for continuous Banach-space-valued functions on compact intervals.
+- The generator difference quotient of the integrated orbit in item 1 and the limits of its two endpoint averages.
+- Invariance of $\mathcal D(A)$ and differentiability of the orbit in item 2, with a right derivative at zero.
+- The integral formula for $f\in\mathcal D(A)$.
+
+## Proof depends on
+
+- [Continuous linear maps commute with interval integrals](../../MeasureTheory/integration/interval-circle-and-periodic-integrals/interval-integrals/continuous-linear-maps-commute-with-interval-integrals.md), for the action of $T(h)$ on the integral in item 1 when $h>0$.
+- [Subtracting interval integrals at four endpoints](../../MeasureTheory/integration/interval-circle-and-periodic-integrals/interval-integrals/subtracting-interval-integrals-at-four-endpoints.md), for the difference between the integrals over $[h,t+h]$ and $[0,t]$ in item 1, with $(a,b,c,d)=(h,t+h,0,t)$.
+- [Derivative of an interval integral at the upper endpoint](../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md), for the endpoint averages at $0$ and $t$ of the orbit extended by the constant value $f$ at negative times.
+- [Integral of a derivative on an ordered interval](../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md), for the integral formula in item 2.
 
 ## Sources
 

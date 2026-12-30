@@ -231,18 +231,9 @@ private lemma multichoose_cast_real (r : ℝ) (n : ℕ) :
     Complex.ofReal (Ring.multichoose r n) = Ring.multichoose (r : ℂ) n :=
   Ring.map_multichoose Complex.ofRealHom r n
 
-private lemma multichoose_nonneg_real (r : ℝ) (hr : 0 ≤ r) (n : ℕ) :
-    0 ≤ Ring.multichoose r n := by
-  have h : Ring.multichoose r n = (∏ j ∈ range n, (r + j)) / n.factorial := by
-    apply Complex.ofReal_injective
-    push_cast
-    rw [multichoose_cast_real, multichoose_product_complex]
-  rw [h]
-  exact div_nonneg (prod_nonneg fun j _ => by positivity) (by positivity)
-
 private lemma norm_multichoose_le (r : ℂ) (n : ℕ) :
     ‖Ring.multichoose r n‖ ≤ Ring.multichoose ‖r‖ n := by
-  rw [← Complex.norm_of_nonneg (multichoose_nonneg_real ‖r‖ (norm_nonneg _) n),
+  rw [← Complex.norm_of_nonneg (multichoose_nonnegative ‖r‖ (norm_nonneg _) n),
     multichoose_cast_real, multichoose_product_complex, multichoose_product_complex]
   simp only [norm_div, norm_prod, Complex.norm_natCast]
   apply div_le_div_of_nonneg_right _ (by positivity)
@@ -576,7 +567,7 @@ private lemma beta_order_powerSeries (a : ℂ) (ha : a ∈ gammaDomain) :
     have htarget : ‖Ring.multichoose (3 / 4 : ℂ) n‖ =
         (Ring.multichoose (3 / 4 : ℂ) n).re := by
       rw [show (3 / 4 : ℂ) = ((3 / 4 : ℝ) : ℂ) by norm_num, ← multichoose_cast_real,
-        Complex.norm_of_nonneg (multichoose_nonneg_real _ (by norm_num) _), Complex.ofReal_re]
+        Complex.norm_of_nonneg (multichoose_nonnegative _ (by norm_num) _), Complex.ofReal_re]
     rw [htarget]
     apply (hreal.div_const ‖(n : ℂ) + a‖).congr_fun
     intro k

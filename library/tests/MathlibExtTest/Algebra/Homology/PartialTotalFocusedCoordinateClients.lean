@@ -1732,13 +1732,13 @@ private lemma unit3_ne_zero : input3.hom (1 : ℤ) ≠ 0 := by
   exact zero_ne_one hv
 
 private lemma comparison_base_hom :
-    (twoColumn.pageTwoToPageIso 0 0 0 (by decide)).hom = 𝟙 (P2.X (0, 0)) := by
+    (twoColumn.pageTwoToPageIso 0 0 0).hom = 𝟙 (P2.X (0, 0)) := by
   simp only [IsTwoColumnAtTwo.pageTwoToPageIso_zero, SpectralSequence.pageXIsoOfEq,
     eqToIso_refl, Iso.refl_hom]
 
 private lemma comparison_succ_hom :
-    (twoColumn.pageTwoToPageIso 1 0 0 (by decide)).hom =
-      (twoColumn.pageSuccIso 0 0 0 (by decide)).hom := by
+    (twoColumn.pageTwoToPageIso 1 0 0).hom =
+      (twoColumn.pageSuccIso 0 0 0).hom := by
   rw [IsTwoColumnAtTwo.pageTwoToPageIso_succ, Iso.trans_hom,
     comparison_base_hom, Category.id_comp]
 
@@ -1756,7 +1756,7 @@ private lemma input2_lift : input2 ≫ cycles2Iso.inv = sc2.liftCycles input2 in
     _ = _ := (sc2.liftCycles_i input2 input2_cycle).symm
 
 private lemma comparison_succ_input :
-    input2 ≫ (twoColumn.pageTwoToPageIso 1 0 0 (by decide)).hom = input3 := by
+    input2 ≫ (twoColumn.pageTwoToPageIso 1 0 0).hom = input3 := by
   rw [comparison_succ_hom]
   change input2 ≫ ((cycles2Iso.inv ≫ sc2.homologyπ) ≫ next23.hom) = input3
   have h := congrArg
@@ -1766,21 +1766,21 @@ private lemma comparison_succ_input :
 -- The base comparison preserves the independently formed nonzero integer class.
 example :
     recover2.hom
-        ((twoColumn.pageTwoToPageIso 0 0 0 (by decide)).hom.hom (input2.hom (1 : ℤ))) = 1 ∧
-      (twoColumn.pageTwoToPageIso 0 0 0 (by decide)).hom.hom (input2.hom (1 : ℤ)) ≠ 0 := by
+        ((twoColumn.pageTwoToPageIso 0 0 0).hom.hom (input2.hom (1 : ℤ))) = 1 ∧
+      (twoColumn.pageTwoToPageIso 0 0 0).hom.hom (input2.hom (1 : ℤ)) ≠ 0 := by
   rw [comparison_base_hom]
   change recover2.hom (input2.hom (1 : ℤ)) = 1 ∧ input2.hom (1 : ℤ) ≠ 0
   exact ⟨unit2_value, unit2_ne_zero⟩
 
 -- The successor comparison reaches the native third-page cycle class, whose decoder reads one.
 example :
-    (twoColumn.pageTwoToPageIso 1 0 0 (by decide)).hom.hom (input2.hom (1 : ℤ)) =
+    (twoColumn.pageTwoToPageIso 1 0 0).hom.hom (input2.hom (1 : ℤ)) =
         input3.hom (1 : ℤ) ∧
       recover3.hom
-          ((twoColumn.pageTwoToPageIso 1 0 0 (by decide)).hom.hom (input2.hom (1 : ℤ))) = 1 ∧
-        (twoColumn.pageTwoToPageIso 1 0 0 (by decide)).hom.hom (input2.hom (1 : ℤ)) ≠ 0 := by
+          ((twoColumn.pageTwoToPageIso 1 0 0).hom.hom (input2.hom (1 : ℤ))) = 1 ∧
+        (twoColumn.pageTwoToPageIso 1 0 0).hom.hom (input2.hom (1 : ℤ)) ≠ 0 := by
   have h := congrArg (fun f : Z ⟶ P3.X (0, 0) => f.hom (1 : ℤ)) comparison_succ_input
-  change (twoColumn.pageTwoToPageIso 1 0 0 (by decide)).hom.hom (input2.hom (1 : ℤ)) =
+  change (twoColumn.pageTwoToPageIso 1 0 0).hom.hom (input2.hom (1 : ℤ)) =
     input3.hom (1 : ℤ) at h
   refine ⟨h, ?_, ?_⟩
   · rw [h]

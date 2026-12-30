@@ -8,3 +8,4 @@
 - [Delete-one jackknife covariance](jack-cov.md)
 - [Leave-one-out deviations of block means](loo-mean-sub-mean.md)
 - [Jackknife covariance as a scaled sample covariance](jack-cov-eq.md)
+- [The block jackknife for averages of M-dependent sequences](block-jackknife-for-averages-of-m-dependent-sequences.md)

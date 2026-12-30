@@ -125,7 +125,8 @@ private theorem family_one (n : ℕ) : family n 1 = 1 := by
   by_cases h : n = 0 <;> norm_num [family, h, scalarCP_apply, averageLinear]
 
 private theorem family_bound (n : ℕ) (a : Source) : ‖family n a‖ ≤ ‖a‖ :=
-  CompletelyPositiveMap.norm_canonical_apply_le_of_unital (family n) (family_one n) a
+  CompletelyPositiveMap.norm_canonical_apply_le_of_unital (family n)
+    (by rw [family_one n]; simp) a
 
 private abbrev boundedFamily : CompletelyPositiveMap.Canonical Source OperatorFamily :=
   CompletelyPositiveMap.lpFamily family family_bound

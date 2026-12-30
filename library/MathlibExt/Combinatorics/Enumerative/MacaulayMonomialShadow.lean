@@ -16,6 +16,10 @@ import Mathlib.Data.Nat.Find
 import Mathlib.Order.Fin.Basic
 import Mathlib.Order.Fin.Tuple
 
+/-! Every natural number has a unique strict binomial expansion in each positive rank, and the
+Macaulay lower transform bounds the shadow size of a finite family of monomials of the same
+positive degree from below. -/
+
 @[expose] public section
 
 namespace MetaMathlibExt
@@ -142,7 +146,7 @@ private lemma mms_rep_sum_lt (r bound : ℕ) (digits : Fin r → ℕ)
     omega
 
 /-- Strict binomial cascades of a fixed length are unique. -/
-private lemma mms_rep_unique (r : ℕ) (f g : Fin r → ℕ) (hf : StrictMono f)
+lemma mms_rep_unique (r : ℕ) (f g : Fin r → ℕ) (hf : StrictMono f)
     (hg : StrictMono g)
     (hsum : (∑ i, Nat.choose (f i) (i.1 + 1)) =
       ∑ i, Nat.choose (g i) (i.1 + 1)) : f = g := by

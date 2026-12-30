@@ -6,4 +6,5 @@ Infinite Galois extensions with the Krull topology and the correspondence with c
 - [Infinite Galois theory](infinite-galois-theory/README.md)
 - [Elements fixed by the full Galois group](elements-fixed-by-the-full-galois-group.md)
 - [The closure of a Galois subgroup is the fixing group of its fixed field](topological-closure-eq-fixing-subgroup-f.md)
+- [Quasi-finite subfields of an algebraically closed field](quasi-finite-subfields-of-an-algebraically-closed-field.md)
 - [Injectivity of the Bogomolov–Pop reconstruction correspondence](bogomolov-pop-graph-injectivity.md)

@@ -15,7 +15,8 @@ There exist a finite alphabet $\Sigma$ and a finite rewriting system $R$ on $\Si
 
 ## Proof depends on
 
-None.
+- [Adjoining an absorbing zero to a monoid](../monoid-structure-and-transport/adjoining-zero-to-a-group/adjoining-an-absorbing-zero-to-a-monoid.md)
+- [Products equal to an adjoined zero](../monoid-structure-and-transport/adjoining-zero-to-a-group/products-equal-to-an-adjoined-zero.md)
 
 ## Expansion
 

@@ -196,7 +196,7 @@ theorem sum_bweight_mul_cost_largeFragments_le (L : ℕ) (hL : 1 ≤ L) {q : ℝ
       simp only [hG]
       rw [ite_eq_right]
       rintro ⟨hSZ, hS⟩
-      obtain ⟨T, hTH, hT⟩ := mem_fragments.1
+      obtain ⟨T, hTH, hT⟩ := Finset.mem_image.1
         (mem_fragments_of_mem_minFragments (mem_minFragments_of_mem_largeFragments hS))
       refine hZ ⟨T, hTH, ?_⟩
       calc T ⊆ (Z \ S) ∪ T := subset_union_right

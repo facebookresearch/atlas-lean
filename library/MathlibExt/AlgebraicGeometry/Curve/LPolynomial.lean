@@ -708,8 +708,11 @@ private theorem finite_lSpace (hC : ConstantsAreBase K F) (D : Divisor K F) :
 private abbrev Eff (n : ℕ) : Type _ :=
   {D : Divisor K F // 0 ≤ D ∧ Divisor.degree D = (n : ℤ)}
 
-/-- Effective divisors whose difference from `C` is principal. -/
-private abbrev LinSys (C : Divisor K F) : Type _ :=
+/-- **Complete linear system.** Let $F$ be a field extension of $K$ and $C$ a divisor of $F$, a
+finitely supported integer combination of places of $F$ over $K$. The complete linear system of $C$
+is the set of the effective divisors linearly equivalent to $C$: the divisors $D \ge 0$ such that
+$D - C$ is the divisor of a nonzero element of $F$. -/
+abbrev LinSys (C : Divisor K F) : Type _ :=
   {D : Divisor K F // 0 ≤ D ∧ Divisor.IsPrincipal (D - C)}
 
 private theorem card_eff_zero : Nat.card (Eff (K := K) (F := F) 0) = 1 := by
@@ -810,9 +813,16 @@ private noncomputable def linSysEquiv (hC : ConstantsAreBase K F) (C : Divisor K
     ℙ K (LSpace C) ≃ LinSys (K := K) (F := F) C :=
   Equiv.ofBijective _ ⟨toLinSys_injective hC C, toLinSys_surjective C⟩
 
-/-- Counting the effective divisors in a complete linear system over a finite
-base: they correspond to the nonzero vectors of `L(C)` up to scaling. -/
-private theorem card_linSys [Finite K] (hC : ConstantsAreBase K F) (C : Divisor K F) :
+/-- **Size of a complete linear system over a finite field.** Let $F$ be the function field of a
+curve over a finite field $K$ with $q$ elements (`IsCurveOver K F`), with field of constants $K$
+(`ConstantsAreBase K F`). For a divisor $C$, let $\ell(C)$ be the dimension over $K$ of the space
+$L(C)$ of the $f \in F$ that are $0$ or have order at least $-C(v)$ at every place $v$. Then the
+number $N$ of effective divisors linearly equivalent to $C$ (`LinSys C`) satisfies
+$(q - 1) N + 1 = q^{\ell(C)}$.
+
+Source: H. Stichtenoth, *Algebraic Function Fields and Codes*, 2nd ed., Graduate Texts in
+Mathematics 254, Springer, 2009, Lemma 5.1.4. -/
+theorem card_linSys [Finite K] (hC : ConstantsAreBase K F) (C : Divisor K F) :
     (Nat.card K - 1) * Nat.card (LinSys (K := K) (F := F) C) + 1 = Nat.card K ^ ell C := by
   have hq : 1 < Nat.card K := Finite.one_lt_card
   have hP := Projectivization.card K (LSpace C)

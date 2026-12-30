@@ -315,49 +315,6 @@ private lemma hurwitz_id (u Y : ℚ) (N : ℕ) :
     Polynomial.eval_pow, Polynomial.eval_sub, Polynomial.eval_add, Polynomial.eval_X] at h
   exact h
 
--- Trinomial identity: C(n,a) C(n-a,l) = C(n,l) C(n-l,a).
-private lemma choose_trinomial_swap (n a l : ℕ) :
-    n.choose a * (n - a).choose l = n.choose l * (n - l).choose a := by
-  by_cases ha : a ≤ n
-  · by_cases hl : l ≤ n - a
-    · have hsym : n.choose a = n.choose (n - a) := (Nat.choose_symm ha).symm
-      have hmul := Nat.choose_mul (n := n) (k := n - a) (s := l) hl
-      have hal : a ≤ n - l := by omega
-      have hsub : n - a - l = n - l - a := by omega
-      have hsub2 : n - a - l = (n - l) - a := by omega
-      have hsym2 : (n - l).choose (n - a - l) = (n - l).choose a := by
-        have hthis := Nat.choose_symm hal
-        rw [← hsub2] at hthis
-        exact hthis
-      rw [hsym2] at hmul
-      rw [← hsym] at hmul
-      exact hmul
-    · have hlt : n - a < l := by omega
-      have h1 : (n - a).choose l = 0 := Nat.choose_eq_zero_of_lt hlt
-      rw [h1, Nat.mul_zero]
-      by_cases hln : l ≤ n
-      · have h2 : n - l < a := by omega
-        have h3 : (n - l).choose a = 0 := Nat.choose_eq_zero_of_lt h2
-        rw [h3, Nat.mul_zero]
-      · have hln' : n < l := by omega
-        have h3 : n.choose l = 0 := Nat.choose_eq_zero_of_lt hln'
-        rw [h3, Nat.zero_mul]
-  · have ha' : n < a := by omega
-    have h1 : n.choose a = 0 := Nat.choose_eq_zero_of_lt ha'
-    have h2 : n - l ≤ n := Nat.sub_le n l
-    have h3 : n - l < a := by omega
-    have h4 : (n - l).choose a = 0 := Nat.choose_eq_zero_of_lt h3
-    rw [h1, h4, Nat.zero_mul, Nat.mul_zero]
-
--- Trinomial reindex: C(n,l) C(n-l,i) = C(n,l+i) C(l+i,l).
-private lemma choose_trinomial_reindex (n l i : ℕ) :
-    n.choose l * (n - l).choose i = n.choose (l + i) * (l + i).choose l := by
-  have hle : l ≤ l + i := Nat.le_add_right l i
-  have h := Nat.choose_mul (n := n) (k := l + i) (s := l) hle
-  have hsub : l + i - l = i := by omega
-  rw [hsub] at h
-  exact h.symm
-
 -- Filter description of triangular ranges.
 private lemma filter_range_add_le (n a : ℕ) (ha : a ≤ n) :
     (Finset.range (n + 1)).filter (fun l => a + l ≤ n) = Finset.range (n - a + 1) := by
@@ -549,21 +506,8 @@ private lemma hurwitz_cons_term_eq (ι : Type*) [DecidableEq ι] (a : ι) (s : F
   rw [hmultQ, hprod]
   ring
 
--- ℚ cast of trinomial swap.
-private lemma choose_trinomial_swap_Q (n a l : ℕ) :
-    (((n.choose a : ℕ)) : ℚ) * (((n - a).choose l : ℕ) : ℚ)
-      = (((n.choose l : ℕ)) : ℚ) * ((((n - l).choose a : ℕ)) : ℚ) := by
-  exact_mod_cast choose_trinomial_swap n a l
-
--- ℚ cast of trinomial reindex.
-private lemma choose_trinomial_reindex_Q (n l i : ℕ) :
-    (((n.choose l : ℕ)) : ℚ) * ((((n - l).choose i : ℕ)) : ℚ)
-      = (((n.choose (l + i) : ℕ)) : ℚ) * ((((l + i).choose l : ℕ)) : ℚ) := by
-  exact_mod_cast choose_trinomial_reindex n l i
-
--- Swap-term equality for fixed a0, l with a0+l ≤ n.
-private lemma swap_term_eq (n a0 l : ℕ) (S u : ℚ) (c : ℕ)
-    (ha : a0 ≤ n) (hal : a0 + l ≤ n) :
+-- Choose a0 + l elements first, then split them into groups of sizes a0 and l in either order.
+private lemma swap_term_eq (n a0 l : ℕ) (S u : ℚ) (c : ℕ) (ha : a0 ≤ n) :
     ((((Nat.choose n a0 : ℕ)) : ℚ) * (u + (a0 : ℚ)) ^ a0
       * ((((Nat.choose (n - a0) l : ℕ)) : ℚ)
         * (((Nat.ascFactorial (c - 1) l : ℕ)) : ℚ)
@@ -571,31 +515,14 @@ private lemma swap_term_eq (n a0 l : ℕ) (S u : ℚ) (c : ℕ)
     = (((Nat.choose n l : ℕ) : ℚ) * (((Nat.ascFactorial (c - 1) l : ℕ)) : ℚ))
       * ((((Nat.choose (n - l) a0 : ℕ)) : ℚ) * (u + (a0 : ℚ)) ^ a0
         * ((S + (n : ℚ)) - (a0 : ℚ)) ^ (n - l - a0)) := by
-  have hC := choose_trinomial_swap_Q n a0 l
-  have hexp : n - a0 - l = n - l - a0 := by omega
-  have hcast : ((n - a0 : ℕ) : ℚ) = (n : ℚ) - (a0 : ℚ) := Nat.cast_sub ha
-  have hbase : S + ((n - a0 : ℕ) : ℚ) = (S + (n : ℚ)) - (a0 : ℚ) := by
-    rw [hcast]
-    ring
-  have hpow : (S + ((n - a0 : ℕ) : ℚ)) ^ (n - a0 - l)
-      = ((S + (n : ℚ)) - (a0 : ℚ)) ^ (n - l - a0) := by
-    rw [hexp, hbase]
-  have hLHS : (((Nat.choose n a0 : ℕ) : ℚ) * (u + (a0 : ℚ)) ^ a0
-        * (((Nat.choose (n - a0) l : ℕ) : ℚ)
-          * ((Nat.ascFactorial (c - 1) l : ℕ) : ℚ)
-          * (S + ((n - a0 : ℕ) : ℚ)) ^ (n - a0 - l)))
-      = (((Nat.choose n a0 : ℕ) : ℚ) * ((Nat.choose (n - a0) l : ℕ) : ℚ))
-        * ((u + (a0 : ℚ)) ^ a0 * ((Nat.ascFactorial (c - 1) l : ℕ) : ℚ)
-          * (S + ((n - a0 : ℕ) : ℚ)) ^ (n - a0 - l)) := by
-    ring
-  have hRHS : (((Nat.choose n l : ℕ) : ℚ) * ((Nat.ascFactorial (c - 1) l : ℕ) : ℚ))
-        * (((Nat.choose (n - l) a0 : ℕ) : ℚ) * (u + (a0 : ℚ)) ^ a0
-          * ((S + (n : ℚ)) - (a0 : ℚ)) ^ (n - l - a0))
-      = (((Nat.choose n l : ℕ) : ℚ) * ((Nat.choose (n - l) a0 : ℕ) : ℚ))
-        * ((u + (a0 : ℚ)) ^ a0 * ((Nat.ascFactorial (c - 1) l : ℕ) : ℚ)
-          * ((S + (n : ℚ)) - (a0 : ℚ)) ^ (n - l - a0)) := by
-    ring
-  rw [hLHS, hRHS, hC, hpow]
+  have hC : (n.choose a0 : ℚ) * (n - a0).choose l = (n.choose l : ℚ) * (n - l).choose a0 := by
+    have h := Nat.choose_mul (n := n) (Nat.le_add_right a0 l)
+    rw [Nat.add_sub_cancel_left, Nat.choose_symm_add, Nat.choose_mul (Nat.le_add_left l a0),
+      Nat.add_sub_cancel] at h
+    exact_mod_cast h.symm
+  rw [Nat.cast_sub ha, ← add_sub_assoc, Nat.sub_right_comm n a0 l,
+    mul_assoc ((n - a0).choose l : ℚ), mul_mul_mul_comm, hC]
+  ac_rfl
 
 -- Base case is `hurwitz_singleton` above; the cons step (piAntidiag_cons
 -- disjiUnion manipulation, trinomial reindexing via `hurwitz_id` and
@@ -685,10 +612,7 @@ private lemma hurwitz_finset (ι : Type*) [DecidableEq ι] (s : Finset ι) (hs :
           * ∑ i ∈ Finset.range (n - l + 1),
             (((Nat.choose (n - l) i : ℕ) : ℚ) * ((Nat.factorial i : ℕ) : ℚ)
               * (((∑ i ∈ s, y i) + (n : ℚ)) + y a) ^ (n - l - i)) := by
-      intro l hl
-      have hln : l ≤ n := by
-        have := Finset.mem_range.mp hl
-        omega
+      intro l _
       have hterm : ∀ a0 ∈ Finset.range (n - l + 1),
           (((Nat.choose n a0 : ℕ) : ℚ) * (y a + (a0 : ℚ)) ^ a0
             * (((Nat.choose (n - a0) l : ℕ) : ℚ)
@@ -698,12 +622,8 @@ private lemma hurwitz_finset (ι : Type*) [DecidableEq ι] (s : Finset ι) (hs :
             * ((((Nat.choose (n - l) a0 : ℕ) : ℚ) * (y a + (a0 : ℚ)) ^ a0
               * (((∑ i ∈ s, y i) + (n : ℚ)) - (a0 : ℚ)) ^ (n - l - a0))) := by
         intro a0 ha0
-        have ha0le : a0 ≤ n - l := by
-          have := Finset.mem_range.mp ha0
-          omega
-        have ha0n : a0 ≤ n := by omega
-        have hall : a0 + l ≤ n := by omega
-        exact swap_term_eq n a0 l (∑ i ∈ s, y i) (y a) s.card ha0n hall
+        have ha0le : a0 ≤ n - l := Finset.mem_range_succ_iff.mp ha0
+        exact swap_term_eq n a0 l (∑ i ∈ s, y i) (y a) s.card (ha0le.trans (Nat.sub_le n l))
       rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum]
       congr 1
       exact hurwitz_id (y a) ((∑ i ∈ s, y i) + (n : ℚ)) (n - l)
@@ -740,10 +660,7 @@ private lemma hurwitz_finset (ι : Type*) [DecidableEq ι] (s : Finset ι) (hs :
     have hcardpos : 1 ≤ s.card := Finset.card_pos.mpr hs'
     have hcard1 : s.card - 1 + 1 = s.card := Nat.sub_add_cancel hcardpos
     apply Finset.sum_congr rfl
-    intro j hj
-    have hjn : j ≤ n := by
-      have := Finset.mem_range.mp hj
-      omega
+    intro j _
     have hterm2 : ∀ l ∈ Finset.range (j + 1),
         (((Nat.choose n l : ℕ) : ℚ) * ((Nat.ascFactorial (s.card - 1) l : ℕ) : ℚ)
           * (((Nat.choose (n - l) (j - l) : ℕ) : ℚ)
@@ -755,40 +672,10 @@ private lemma hurwitz_finset (ι : Type*) [DecidableEq ι] (s : Finset ι) (hs :
               * ((Nat.factorial (j - l) : ℕ) : ℚ)))
             * (y a + (∑ i ∈ s, y i) + (n : ℚ)) ^ (n - j)) := by
       intro l hl
-      have hlj : l ≤ j := by
-        have := Finset.mem_range.mp hl
-        omega
-      have hexp : n - l - (j - l) = n - j := by omega
-      have hadd : l + (j - l) = j := Nat.add_sub_cancel' hlj
-      have htri := choose_trinomial_reindex_Q n l (j - l)
-      rw [hadd] at htri
-      -- htri : C(n,l)*C(n-l,j-l) = C(n,j)*C(j,l)
-      have hpow : (y a + (∑ i ∈ s, y i) + (n : ℚ)) ^ (n - l - (j - l))
-          = (y a + (∑ i ∈ s, y i) + (n : ℚ)) ^ (n - j) := by
-        rw [hexp]
-      -- Combine via ring + htri.
-      have hLHS : (((Nat.choose n l : ℕ) : ℚ)
-            * ((Nat.ascFactorial (s.card - 1) l : ℕ) : ℚ)
-            * (((Nat.choose (n - l) (j - l) : ℕ) : ℚ)
-              * ((Nat.factorial (j - l) : ℕ) : ℚ)
-              * (y a + (∑ i ∈ s, y i) + (n : ℚ)) ^ (n - l - (j - l))))
-          = ((((Nat.choose n l : ℕ) : ℚ)
-            * ((Nat.choose (n - l) (j - l) : ℕ) : ℚ)))
-            * (((Nat.ascFactorial (s.card - 1) l : ℕ) : ℚ)
-              * ((Nat.factorial (j - l) : ℕ) : ℚ)
-              * (y a + (∑ i ∈ s, y i) + (n : ℚ)) ^ (n - l - (j - l))) := by
-        ring
-      have hRHS : (((Nat.choose n j : ℕ) : ℚ)
-            * ((((Nat.choose j l : ℕ) : ℚ)
-              * ((Nat.ascFactorial (s.card - 1) l : ℕ) : ℚ)
-              * ((Nat.factorial (j - l) : ℕ) : ℚ)))
-            * (y a + (∑ i ∈ s, y i) + (n : ℚ)) ^ (n - j))
-          = ((((Nat.choose n j : ℕ) : ℚ) * ((Nat.choose j l : ℕ) : ℚ)))
-            * (((Nat.ascFactorial (s.card - 1) l : ℕ) : ℚ)
-              * ((Nat.factorial (j - l) : ℕ) : ℚ)
-              * (y a + (∑ i ∈ s, y i) + (n : ℚ)) ^ (n - j)) := by
-        ring
-      rw [hLHS, hRHS, htri, hpow]
+      have hlj : l ≤ j := Finset.mem_range_succ_iff.mp hl
+      rw [Nat.sub_sub, Nat.add_sub_cancel' hlj, mul_assoc ((n - l).choose (j - l) : ℚ),
+        mul_mul_mul_comm, ← Nat.cast_mul, ← Nat.choose_mul hlj, Nat.cast_mul]
+      ac_rfl
     rw [Finset.sum_congr rfl hterm2]
     have hfactor : ∑ l ∈ Finset.range (j + 1),
           (((Nat.choose n j : ℕ) : ℚ)
@@ -813,95 +700,17 @@ private lemma hurwitz_finset (ι : Type*) [DecidableEq ι] (s : Finset ι) (hs :
 private noncomputable def umbral : Polynomial ℚ →ₗ[ℚ] ℚ :=
   Polynomial.lsum (fun i => LinearMap.mulRight ℚ (_root_.bernoulli i))
 
-private lemma umbral_monomial (m : ℕ) (a : ℚ) :
-    umbral (Polynomial.monomial m a) = a * _root_.bernoulli m := by
-  unfold umbral
-  rw [Polynomial.lsum_apply,
-    Polynomial.sum_monomial_index _ _ (by simp [LinearMap.mulRight_apply]),
-    LinearMap.mulRight_apply]
-
--- Expansion of (X + C t)^k as monomials.
-private lemma X_add_C_pow_eq_sum (t : ℚ) (k : ℕ) :
-    (Polynomial.X + Polynomial.C t) ^ k
-      = ∑ m ∈ Finset.range (k + 1),
-        Polynomial.monomial m (((Nat.choose k m : ℕ) : ℚ) * t ^ (k - m)) := by
-  have hpow := add_pow Polynomial.X (Polynomial.C t) k
-  rw [hpow]
-  apply Finset.sum_congr rfl
-  intro m hm
-  have hC1 : (Polynomial.C t) ^ (k - m)
-      = Polynomial.C (t ^ (k - m)) := by
-    rw [← map_pow]
-  have hC2 : ((Nat.choose k m : Polynomial ℚ))
-      = Polynomial.C (((Nat.choose k m : ℕ) : ℚ)) := by
-    exact (map_natCast _ _).symm
-  -- Original term: X^m * (C t)^(k-m) * ↑choose
-  rw [hC1, hC2]
-  have hmul : Polynomial.X ^ m * Polynomial.C (t ^ (k - m))
-        * Polynomial.C (((Nat.choose k m : ℕ) : ℚ))
-      = Polynomial.C (((Nat.choose k m : ℕ) : ℚ) * t ^ (k - m))
-        * Polynomial.X ^ m := by
-    calc Polynomial.X ^ m * Polynomial.C (t ^ (k - m))
-            * Polynomial.C (((Nat.choose k m : ℕ) : ℚ))
-          = Polynomial.X ^ m
-            * (Polynomial.C (t ^ (k - m))
-              * Polynomial.C (((Nat.choose k m : ℕ) : ℚ))) := by
-            rw [mul_assoc]
-        _ = Polynomial.X ^ m
-            * Polynomial.C ((t ^ (k - m)) * ((Nat.choose k m : ℕ) : ℚ)) := by
-            rw [← Polynomial.C_mul]
-        _ = Polynomial.X ^ m
-            * Polynomial.C (((Nat.choose k m : ℕ) : ℚ) * t ^ (k - m)) := by
-            rw [mul_comm (t ^ (k - m)) (((Nat.choose k m : ℕ) : ℚ))]
-        _ = Polynomial.C (((Nat.choose k m : ℕ) : ℚ) * t ^ (k - m))
-            * Polynomial.X ^ m := by
-            rw [mul_comm]
-  rw [hmul, Polynomial.C_mul_X_pow_eq_monomial]
-
 -- Umbral evaluation gives Bernoulli polynomials.
 private lemma umbral_X_add_C_pow (t : ℚ) (k : ℕ) :
     umbral ((Polynomial.X + Polynomial.C t) ^ k)
       = Polynomial.eval t (Polynomial.bernoulli k) := by
-  rw [X_add_C_pow_eq_sum, map_sum]
-  have hLHS : ∑ m ∈ Finset.range (k + 1),
-        umbral (Polynomial.monomial m (((Nat.choose k m : ℕ) : ℚ) * t ^ (k - m)))
-      = ∑ m ∈ Finset.range (k + 1),
-        (((Nat.choose k m : ℕ) : ℚ) * t ^ (k - m) * _root_.bernoulli m) := by
-    apply Finset.sum_congr rfl
-    intro m _
-    rw [umbral_monomial]
-  rw [hLHS]
-  have hbern := Polynomial.bernoulli_def k
-  have hRHS : Polynomial.eval t (Polynomial.bernoulli k)
-      = ∑ i ∈ Finset.range (k + 1),
-        (_root_.bernoulli (k - i) * ((Nat.choose k i : ℕ) : ℚ) * t ^ i) := by
-    rw [hbern, Polynomial.eval_finsetSum]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [Polynomial.eval_monomial]
-  rw [hRHS]
-  -- Reindex LHS by m ↦ k-m via reflection.
-  have hreflect := Finset.sum_range_reflect
-    (fun m : ℕ => ((Nat.choose k m : ℕ) : ℚ) * t ^ (k - m) * _root_.bernoulli m)
-    (k + 1)
-  simp only [Nat.add_sub_cancel] at hreflect
-  rw [← hreflect]
+  rw [umbral, Polynomial.lsum_apply, Polynomial.sum_over_range _ (fun i => map_zero _),
+    Polynomial.natDegree_pow, Polynomial.natDegree_X_add_C, mul_one, Polynomial.bernoulli,
+    Polynomial.eval_finsetSum]
   apply Finset.sum_congr rfl
-  intro i hi
-  have hik : i ≤ k := by
-    have := Finset.mem_range.mp hi
-    omega
-  have hchoose : ((Nat.choose k (k - i) : ℕ) : ℚ)
-      = ((Nat.choose k i : ℕ) : ℚ) := by
-    have h := Nat.choose_symm hik
-    rw [← h]
-  have hexp : k - (k - i) = i := Nat.sub_sub_self hik
-  have hterm : ((Nat.choose k (k - i) : ℕ) : ℚ) * t ^ (k - (k - i))
-        * _root_.bernoulli (k - i)
-      = _root_.bernoulli (k - i) * ((Nat.choose k i : ℕ) : ℚ) * t ^ i := by
-    rw [hchoose, hexp]
-    ring
-  exact hterm
+  intro i _
+  rw [LinearMap.mulRight_apply, Polynomial.coeff_X_add_C_pow, Polynomial.eval_monomial]
+  ac_rfl
 
 private lemma umbral_C_mul (a : ℚ) (p : Polynomial ℚ) :
     umbral (Polynomial.C a * p) = a * umbral p := by

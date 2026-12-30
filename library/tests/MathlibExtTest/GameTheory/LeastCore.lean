@@ -149,4 +149,15 @@ example {Player : Type*} [Fintype Player] [DecidableEq Player] (v : CoopGame Pla
     (hcard : 2 ≤ Fintype.card Player) : (leastCore v hcard).1.Nonempty :=
   (exists_isMinOn_largestExcess v hcard).2
 
+/-- The equal split is an optimal payoff vector in the majority game. -/
+example : (fun _ => 1 / 3) ∈ (leastCore majority two_le_card).1 := by
+  obtain ⟨hmin, _, hopt, _, _⟩ := leastCore_linearProgram_csInf majority two_le_card
+  rw [← hopt, hmin.unique isLeast_majority]
+  exact ⟨by simp [majority, Set.ncard_univ], majority_equal_split⟩
+
+/-- The strong `t`-core of the unanimity game is nonempty exactly for `t ≥ -1/2`. -/
+example (t : ℝ) : (strongEpsilonCore unanimity t).Nonempty ↔ -1 / 2 ≤ t := by
+  obtain ⟨hmin, _, _, hstrong, _⟩ := leastCore_linearProgram_csInf unanimity two_le_card_two
+  rw [hstrong, hmin.unique isLeast_unanimity]
+
 end MathlibExt.GameTheory.LeastCoreTests

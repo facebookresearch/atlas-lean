@@ -4,6 +4,9 @@ The [TOPP 39 question](minimum-number-of-distinct-distances.md) asks for bounds 
 
 - [The question and its convention](minimum-number-of-distinct-distances.md)
 - [Guth–Katz's planar lower bound](planar-distinct-distances-lower-bound.md)
+- [Distinct distances, equal-distance quadruples and rigid motions](equal-distance-quadruples-and-rigid-motions.md)
+- [Rotations that carry one point to another form a line in space](rotations-between-points-as-lines-in-space.md)
+- [At most four n lines of a planar set lie on one regulus](lines-of-rotations-on-a-regulus.md)
 - [The square-grid upper bound in the plane](square-grid-distinct-distances-upper-bound.md)
 - [Solymosi–Vu's three-dimensional lower bound](three-dimensional-distinct-distances-lower-bound.md)
 - [The lattice-box upper bound in higher dimensions](lattice-box-distinct-distances-upper-bound.md)

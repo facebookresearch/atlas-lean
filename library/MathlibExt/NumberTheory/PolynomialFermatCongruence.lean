@@ -16,7 +16,7 @@ import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Algebra.Prime.Defs
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Data.Nat.Choose.Dvd
-import Mathlib.Data.Nat.Factorial.Basic
+import Mathlib.Data.Nat.Choose.Lucas
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.RingTheory.Int.Basic
@@ -37,63 +37,6 @@ Source: M. Agrawal, N. Kayal and N. Saxena, *PRIMES is in P*, Ann. of Math. 160 
 -/
 
 namespace Nat
-
-private theorem choose_eq_mul_choose_pred (n q t : ℕ) (hn : 2 ≤ n) (hq : 2 ≤ q)
-    (hqt : n = q * t) : n.choose q = t * (n - 1).choose (q - 1) := by
-  have hn1 : n - 1 + 1 = n := Nat.sub_add_cancel (by omega : 1 ≤ n)
-  have hq1 : q - 1 + 1 = q := Nat.sub_add_cancel (by omega : 1 ≤ q)
-  have h : n * (n - 1).choose (q - 1) = n.choose q * q := by
-    have h := Nat.add_one_mul_choose_eq (n - 1) (q - 1)
-    rwa [hn1, hq1] at h
-  have hq0 : 0 < q := by omega
-  have h2 : q * (t * (n - 1).choose (q - 1)) = q * n.choose q := by
-    calc q * (t * (n - 1).choose (q - 1))
-        = (q * t) * (n - 1).choose (q - 1) := by rw [mul_assoc]
-      _ = n * (n - 1).choose (q - 1) := by rw [← hqt]
-      _ = n.choose q * q := h
-      _ = q * n.choose q := by rw [mul_comm]
-  exact (Nat.mul_left_cancel hq0 h2).symm
-
-private theorem not_dvd_choose_pred_of_prime_dvd (n q : ℕ) (hq : q.Prime)
-    (hqn : q ∣ n) (hlt : q < n) : ¬ q ∣ (n - 1).choose (q - 1) := by
-  have hq2 := hq.two_le
-  have hn0 : 0 < n := by omega
-  have hqn_le : q ≤ n := Nat.le_of_dvd hn0 hqn
-  have hcop : ∀ k, k < q → ((n - 1).descFactorial k).Coprime q := by
-    intro k
-    induction k with
-    | zero =>
-      intro _
-      rw [Nat.descFactorial_zero]
-      exact Nat.coprime_one_left q
-    | succ k ih =>
-      intro hk
-      rw [Nat.descFactorial_succ]
-      have hkq : k < q := by omega
-      have ihk := ih hkq
-      have hfactor : (n - 1 - k).Coprime q := by
-        apply Nat.Coprime.symm
-        rw [hq.coprime_iff_not_dvd]
-        intro hdvd
-        have hkle : k + 1 ≤ n := by omega
-        have heq : n - 1 - k = n - (k + 1) := by omega
-        rw [heq] at hdvd
-        have hdvd2 : q ∣ k + 1 := by
-          have hsub := Nat.dvd_sub hqn hdvd
-          rwa [Nat.sub_sub_self hkle] at hsub
-        have hle : q ≤ k + 1 := Nat.le_of_dvd (by omega) hdvd2
-        omega
-      exact Nat.Coprime.mul_left hfactor ihk
-  have hkmem : q - 1 < q := by omega
-  have hcopmain := hcop (q - 1) hkmem
-  have hdesc := Nat.descFactorial_eq_factorial_mul_choose (n - 1) (q - 1)
-  intro hdvd
-  have hdvd2 : q ∣ (n - 1).descFactorial (q - 1) := by
-    rw [hdesc]
-    exact dvd_mul_of_dvd_right hdvd _
-  have hndvd : ¬ q ∣ (n - 1).descFactorial (q - 1) :=
-    hq.coprime_iff_not_dvd.mp hcopmain.symm
-  exact hndvd hdvd2
 
 /-- **Polynomial Fermat congruence characterizes primes.** For `n ≥ 2` and an integer `a`
 coprime to `n`, the number `n` is prime if and only if `(X + a)^n ≡ X^n + a (mod n)`.
@@ -142,10 +85,15 @@ public theorem prime_iff_polynomial_fermat_congruence (n : ℕ) (a : ℤ)
       rwa [ZMod.intCast_zmod_eq_zero_iff_dvd] at h0
     have hex := hqn
     obtain ⟨t, ht⟩ := hex
-    have hC : n.choose q = t * (n - 1).choose (q - 1) :=
-      choose_eq_mul_choose_pred n q t hn hq2 ht
-    have hD : ¬ q ∣ (n - 1).choose (q - 1) :=
-      not_dvd_choose_pred_of_prime_dvd n q hq hqn hqlt
+    have hC : n.choose q = t * (n - 1).choose (q - 1) := by
+      rw [ht, mul_comm q t, Nat.choose_mul_right hq0]
+    have hD : ¬ q ∣ (n - 1).choose (q - 1) := by
+      have := Fact.mk hq
+      have hmod : (n - 1) % q = (q - 1) % q :=
+        Nat.ModEq.sub_right hn0 hq.pos (hqn.modEq_zero_nat.trans Nat.modulus_modEq_zero.symm)
+      rw [Choose.choose_modEq_choose_mod_mul_choose_div_nat.dvd_iff dvd_rfl, hmod,
+        Nat.div_eq_of_lt (Nat.sub_one_lt hq0)]
+      simpa using hq.ne_one
     have hqprime : _root_.Prime (q : ℤ) := by
       rw [Int.prime_iff_natAbs_prime, Int.natAbs_natCast]
       exact hq

@@ -2,8 +2,8 @@
 
 Let $X$ be a
 simplicial set with finitely many nondegenerate $n$-simplices and $f:X\to X$ a simplicial map.
-On the normalized $n$-chains over a field $k$, the trace of $f$ equals the number, viewed in
-$k$, of nondegenerate $n$-simplices sent to themselves.
+On the normalized $n$-chains over a commutative ring $k$, the trace of $f$ equals the number,
+viewed in $k$, of nondegenerate $n$-simplices sent to themselves.
 
 ## Sources
 

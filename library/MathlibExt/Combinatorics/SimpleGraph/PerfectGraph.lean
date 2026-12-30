@@ -44,39 +44,6 @@ $|S| \le \alpha(G[S]) \cdot \omega(G[S])$. -/
 def PerfIneq {V : Type*} [Fintype V] (G : SimpleGraph V) : Prop :=
   ∀ s : Finset V, s.card ≤ (G.induce (↑s : Set V)).indepNum * (G.induce (↑s : Set V)).cliqueNum
 
-/-- Complement commutes with induce. -/
-private lemma induce_compl_eq {V : Type*} (G : SimpleGraph V) (s : Set V) :
-    Gᶜ.induce s = (G.induce s)ᶜ := by
-  ext x y
-  simp only [SimpleGraph.compl_adj, SimpleGraph.comap_adj]
-  constructor
-  · rintro ⟨hne, hnad⟩
-    refine ⟨?_, ?_⟩
-    · intro heq
-      apply hne
-      exact Subtype.ext_iff.mp heq
-    · intro hadj
-      exact hnad hadj
-  · rintro ⟨hne, hnad⟩
-    refine ⟨?_, ?_⟩
-    · intro heq
-      apply hne
-      exact Subtype.ext heq
-    · exact hnad
-
-/-- Build a coloring of `G[t]` from a separating function on `V`. -/
-private lemma colorable_of_fn {V : Type*} (G : SimpleGraph V) (t : Finset V)
-    (m : ℕ) (f : V → ℕ) (hbound : ∀ v ∈ t, f v < m)
-    (hadj : ∀ u ∈ t, ∀ v ∈ t, G.Adj u v → f u ≠ f v) :
-    (G.induce (↑t : Set V)).Colorable m := by
-  refine ⟨SimpleGraph.Coloring.mk
-    (fun x : ↥(↑t : Set V) => (⟨f (x : V), hbound (x : V) x.property⟩ : Fin m))
-    ?_⟩
-  intro x y hadj2
-  simp only [SimpleGraph.comap_adj] at hadj2
-  simp only [ne_eq, Fin.mk.injEq]
-  exact hadj (x : V) x.property (y : V) y.property hadj2
-
 /-- Read off a separating function on `V` from a coloring of `G[t]`. -/
 private lemma fn_of_colorable {V : Type*} (G : SimpleGraph V) (t : Finset V)
     (m : ℕ) (h : (G.induce (↑t : Set V)).Colorable m) :
@@ -95,73 +62,6 @@ private lemma fn_of_colorable {V : Type*} (G : SimpleGraph V) (t : Finset V)
     have hne := C.valid hadj'
     apply hne
     exact Fin.val_injective heq
-
-/-- A nonempty finset induces a graph with clique number at least one. -/
-private lemma one_le_cliqueNum_of_mem {V : Type*} [Finite V]
-    (G : SimpleGraph V) (u : Finset V) (x : V) (hx : x ∈ u) :
-    1 ≤ (G.induce (↑u : Set V)).cliqueNum := by
-  have := Fintype.ofFinite V
-  classical
-  have h1 : (G.induce (↑u : Set V)).IsClique
-      (↑({⟨x, hx⟩} : Finset (↥(↑u : Set V))) : Set _) := by
-    intro a ha b hb hab
-    simp only [Finset.mem_coe, Finset.mem_singleton] at ha hb
-    subst ha
-    subst hb
-    exact absurd rfl hab
-  have h2 := SimpleGraph.IsClique.card_le_cliqueNum h1
-  rw [Finset.card_singleton] at h2
-  exact h2
-
-/-- A nonempty finset induces a graph with independence number at least one. -/
-private lemma one_le_indepNum_of_mem {V : Type*} [Finite V]
-    (G : SimpleGraph V) (u : Finset V) (x : V) (hx : x ∈ u) :
-    1 ≤ (G.induce (↑u : Set V)).indepNum := by
-  have := Fintype.ofFinite V
-  classical
-  have h1 : (G.induce (↑u : Set V)).IsIndepSet
-      (↑({⟨x, hx⟩} : Finset (↥(↑u : Set V))) : Set _) := by
-    intro a ha b hb hne hadj
-    simp only [Finset.mem_coe, Finset.mem_singleton] at ha hb
-    subst ha
-    subst hb
-    exact absurd rfl hne
-  have h2 := SimpleGraph.IsIndepSet.card_le_indepNum h1
-  rw [Finset.card_singleton] at h2
-  exact h2
-
-/-- Clique number is monotone in the finset. -/
-private lemma cliqueNum_mono_finset {V : Type*} [Finite V] (G : SimpleGraph V)
-    {t s : Finset V} (hts : t ⊆ s) :
-    (G.induce (↑t : Set V)).cliqueNum ≤ (G.induce (↑s : Set V)).cliqueNum := by
-  have := Fintype.ofFinite V
-  classical
-  obtain ⟨K, hK⟩ := SimpleGraph.exists_isNClique_cliqueNum (G := G.induce (↑t : Set V))
-  have hKclique := hK.isClique
-  have hKcard := hK.card_eq
-  let emb : (↥(↑t : Set V)) → (↥(↑s : Set V)) := fun x => ⟨(x : V), hts x.property⟩
-  have hemb_inj : Function.Injective emb := by
-    intro a b hab
-    have hval : (emb a).val = (emb b).val := Subtype.ext_iff.mp hab
-    have hval2 : (a : V) = (b : V) := hval
-    exact Subtype.ext hval2
-  let K' := Finset.map ⟨emb, hemb_inj⟩ K
-  have hK'clique : (G.induce (↑s : Set V)).IsClique (↑K' : Set _) := by
-    intro x hx y hy hne
-    have hx' : x ∈ K' := Finset.mem_coe.mp hx
-    have hy' : y ∈ K' := Finset.mem_coe.mp hy
-    obtain ⟨a, ha, rfl⟩ := Finset.mem_map.mp hx'
-    obtain ⟨b, hb, rfl⟩ := Finset.mem_map.mp hy'
-    simp only [SimpleGraph.comap_adj]
-    have hab : a ≠ b := by
-      intro heq
-      apply hne
-      rw [heq]
-    have hadj := hKclique (Finset.mem_coe.mpr ha) (Finset.mem_coe.mpr hb) hab
-    simpa [SimpleGraph.comap_adj] using hadj
-  have hle := SimpleGraph.IsClique.card_le_cliqueNum hK'clique
-  rw [Finset.card_map] at hle
-  omega
 
 /-- **Perfect graphs satisfy condition (P).** Every finite perfect graph $G$ satisfies
 Gasparian's condition (P): for every set $S$ of its vertices, the induced subgraph $G[S]$,
@@ -212,25 +112,11 @@ theorem perfect_implies_ineq {V : Type*} [Fintype V]
 /-- (P) is symmetric under complement, since alpha and omega swap. -/
 private lemma ineq_compl_iff {V : Type*} [Fintype V]
     (G : SimpleGraph V) : PerfIneq G ↔ PerfIneq Gᶜ := by
-  classical
-  constructor
-  · intro h s
-    have hs := h s
-    rw [induce_compl_eq] at *
-    rw [SimpleGraph.cliqueNum_compl, SimpleGraph.indepNum_compl] at *
-    -- goal: card s ≤ (Hᶜ).indepNum * (Hᶜ).cliqueNum = H.cliqueNum * H.indepNum
-    -- hs: card s ≤ H.indepNum * H.cliqueNum
-    rw [mul_comm]
-    exact hs
-  · intro h s
-    have hs := h s
-    have e1 : (Gᶜ.induce (↑s : Set V)) = ((G.induce (↑s : Set V))ᶜ) :=
-      induce_compl_eq G (↑s : Set V)
-    rw [e1, SimpleGraph.cliqueNum_compl, SimpleGraph.indepNum_compl] at hs
-    -- hs : card s ≤ clique * indep; goal card s ≤ indep * clique
-    have e2 : ((G.induce (↑s : Set V)).cliqueNum * (G.induce (↑s : Set V)).indepNum) =
-        ((G.induce (↑s : Set V)).indepNum * (G.induce (↑s : Set V)).cliqueNum) := mul_comm _ _
-    rwa [e2] at hs
+  unfold PerfIneq
+  refine forall_congr' fun s => ?_
+  have e : Gᶜ.induce (↑s : Set V) = (G.induce (↑s : Set V))ᶜ :=
+    (SimpleGraph.Embedding.complEquiv (SimpleGraph.Embedding.induce (G := G) ↑s)).comap_eq
+  rw [e, SimpleGraph.cliqueNum_compl, SimpleGraph.indepNum_compl, mul_comm]
 
 /-- Step 2(a): deleting a nonempty independent set preserves omega,
 else the remainder's coloring extends with one fresh color. -/
@@ -246,9 +132,6 @@ private lemma step2a_aux {V : Type*} [Finite V] [DecidableEq V]
       (G.induce (↑s : Set V)).cliqueNum := by
   have := Fintype.ofFinite V
   classical
-  have hmono : (G.induce (↑(s \ S) : Set V)).cliqueNum ≤
-      (G.induce (↑s : Set V)).cliqueNum :=
-    cliqueNum_mono_finset G Finset.sdiff_subset
   have hssub : s \ S ⊂ s := by
     refine Finset.ssubset_iff_of_subset ?_ |>.mpr ?_
     · exact Finset.sdiff_subset
@@ -259,10 +142,11 @@ private lemma step2a_aux {V : Type*} [Finite V] [DecidableEq V]
   by_contra hlt_ne
   have hlt : (G.induce (↑(s \ S) : Set V)).cliqueNum <
       (G.induce (↑s : Set V)).cliqueNum := by
-    omega
-  obtain ⟨x0, hx0S⟩ := hne
-  have homega_pos : 1 ≤ (G.induce (↑s : Set V)).cliqueNum :=
-    one_le_cliqueNum_of_mem G s x0 (hSS hx0S)
+    refine lt_of_le_of_ne ?_ hlt_ne
+    let e := G.induceHomOfLE (Finset.coe_subset.mpr hssub.subset)
+    obtain ⟨K, hK⟩ := (G.induce (↑(s \ S) : Set V)).exists_isNClique_cliqueNum
+    have hK' := (hK.map (f := e.toEmbedding)).mono e.toHom.map_le
+    exact hK'.card_eq.symm.trans_le hK'.isClique.card_le_cliqueNum
   have hcol_rem : (G.induce (↑(s \ S) : Set V)).Colorable
       (G.induce (↑(s \ S) : Set V)).cliqueNum :=
     ih (s \ S) hssub
@@ -271,8 +155,11 @@ private lemma step2a_aux {V : Type*} [Finite V] [DecidableEq V]
   let ωr := (G.induce (↑(s \ S) : Set V)).cliqueNum
   have hωr_le : ωr ≤ ω - 1 := by omega
   refine hncol ?_
-  apply colorable_of_fn G s ω (fun v => if v ∈ S then ω - 1 else f v)
-  · intro v hv
+  refine (SimpleGraph.colorable_iff_exists_bdd_nat_coloring ω).mpr
+    ⟨SimpleGraph.Coloring.mk (fun v => if v.val ∈ S then ω - 1 else f v.val) ?_, ?bound⟩
+  case bound =>
+    rintro ⟨v, hv⟩
+    change (if v ∈ S then ω - 1 else f v) < ω
     by_cases hmv : v ∈ S
     · simp only [ite_eq_left hmv]
       omega
@@ -280,7 +167,7 @@ private lemma step2a_aux {V : Type*} [Finite V] [DecidableEq V]
       have hvm : v ∈ s \ S := Finset.mem_sdiff.mpr ⟨hv, hmv⟩
       have h1 := hfb v hvm
       omega
-  · intro u hu v hv hadj
+  · rintro ⟨u, hu⟩ ⟨v, hv⟩ hadj
     by_cases huS : u ∈ S <;> by_cases hvS : v ∈ S
     · have hmem : u ∈ (↑S : Set V) := Finset.mem_coe.mpr huS
       have hmem2 : v ∈ (↑S : Set V) := Finset.mem_coe.mpr hvS
@@ -302,73 +189,24 @@ private lemma step2a_aux {V : Type*} [Finite V] [DecidableEq V]
       have hvm : v ∈ s \ S := Finset.mem_sdiff.mpr ⟨hv, hvS⟩
       exact hfa u hum v hvm hadj
 
-/-- Map a finset of the subtype back to `V`. -/
-private noncomputable def subMap {V : Type*} (u : Finset V)
-    (s : Finset (↥(↑u : Set V))) : Finset V :=
-  open scoped Classical in s.map ⟨Subtype.val, Subtype.val_injective⟩
-
-private lemma subMap_card {V : Type*} (u : Finset V)
-    (s : Finset (↥(↑u : Set V))) :
-    (subMap u s).card = s.card := by
-  simp only [subMap, Finset.card_map]
-
-private lemma subMap_subset {V : Type*} (u : Finset V)
-    (s : Finset (↥(↑u : Set V))) :
-    subMap u s ⊆ u := by
-  intro x hx
-  obtain ⟨a, _, rfl⟩ := Finset.mem_map.mp hx
-  exact a.property
-
-private lemma indep_subMap {V : Type*} (G : SimpleGraph V) (u : Finset V)
-    (s : Finset (↥(↑u : Set V)))
-    (h : (G.induce (↑u : Set V)).IsIndepSet (↑s : Set _)) :
-    G.IsIndepSet (↑(subMap u s) : Set V) := by
-  classical
-  intro x hx y hy hne hadj
-  have hx' : x ∈ subMap u s := Finset.mem_coe.mp hx
-  have hy' : y ∈ subMap u s := Finset.mem_coe.mp hy
-  obtain ⟨a, ha, rfl⟩ := Finset.mem_map.mp hx'
-  obtain ⟨b, hb, rfl⟩ := Finset.mem_map.mp hy'
-  have hne2 : a ≠ b := by
-    intro heq; apply hne; rw [heq]
-  have hadj2 : (G.induce (↑u : Set V)).Adj a b := hadj
-  exact h (Finset.mem_coe.mpr ha) (Finset.mem_coe.mpr hb) hne2 hadj2
-
-private lemma clique_subMap {V : Type*} (G : SimpleGraph V) (u : Finset V)
-    (s : Finset (↥(↑u : Set V)))
-    (h : (G.induce (↑u : Set V)).IsClique (↑s : Set _)) :
-    G.IsClique (↑(subMap u s) : Set V) := by
-  classical
-  intro x hx y hy hne
-  have hx' : x ∈ subMap u s := Finset.mem_coe.mp hx
-  have hy' : y ∈ subMap u s := Finset.mem_coe.mp hy
-  obtain ⟨a, ha, rfl⟩ := Finset.mem_map.mp hx'
-  obtain ⟨b, hb, rfl⟩ := Finset.mem_map.mp hy'
-  have hne2 : a ≠ b := by
-    intro heq; apply hne; congr 1
-  have hadj2 := h (Finset.mem_coe.mpr ha) (Finset.mem_coe.mpr hb) hne2
-  simpa [SimpleGraph.comap_adj] using hadj2
-
 /-- Maximum independent set as a finset of `V`. -/
 private lemma exists_maxIndep_finset {V : Type*} (G : SimpleGraph V)
     (u : Finset V) :
     ∃ A0 : Finset V, A0 ⊆ u ∧ A0.card = (G.induce (↑u : Set V)).indepNum ∧
       G.IsIndepSet (↑A0 : Set V) := by
-  classical
   obtain ⟨s, hs⟩ := SimpleGraph.exists_isNIndepSet_indepNum (G := G.induce (↑u : Set V))
-  refine ⟨subMap u s, subMap_subset u s, ?_, indep_subMap G u s hs.isIndepSet⟩
-  rw [subMap_card, hs.card_eq]
+  rw [SimpleGraph.induce_eq_coe_induce_top] at hs ⊢
+  have h := (G.isNIndepSet_induce (s := s)).mp hs
+  exact ⟨_, Finset.coe_subset.mp s.map_subtype_subset, h.card_eq, h.isIndepSet⟩
 
 /-- Maximum clique as a finset of `V`. -/
 private lemma exists_maxClique_finset {V : Type*} (G : SimpleGraph V)
     (u : Finset V) :
     ∃ K : Finset V, K ⊆ u ∧ K.card = (G.induce (↑u : Set V)).cliqueNum ∧
       G.IsClique (↑K : Set V) := by
-  classical
   obtain ⟨s, hs⟩ := SimpleGraph.exists_isNClique_cliqueNum (G := G.induce (↑u : Set V))
-  have hcard : s.card = (G.induce (↑u : Set V)).cliqueNum := hs.card_eq
-  refine ⟨subMap u s, subMap_subset u s, ?_, clique_subMap G u s hs.isClique⟩
-  rw [subMap_card, hcard]
+  rw [SimpleGraph.isNClique_induce_iff] at hs
+  exact ⟨_, Finset.coe_subset.mp s.map_subtype_subset, hs.card_eq, hs.isClique⟩
 
 private lemma card_filter_subtype {V : Type*} [DecidableEq V]
     (u : Finset V) (S : Finset V) (hS : S ⊆ u) :
@@ -598,34 +436,13 @@ private lemma ineq_implies_perfect {V : Type*} [Fintype V]
         have hA := fun (S : Finset V) (hSS : S ⊆ u) (hne : S.Nonempty)
           (hind : G.IsIndepSet (↑S : Set V)) =>
           step2a_aux G u ihCol hcol S hSS hne hind
-        have hne_u : u.Nonempty := by
-          by_contra hempty
-          have hempty2 : u = ∅ := Finset.not_nonempty_iff_eq_empty.mp hempty
-          subst hempty2
-          apply hcol
-          have hemptyC : (G.induce ((↑(∅ : Finset V)) : Set V)).Colorable
-              0 := by
-            refine ⟨SimpleGraph.Coloring.mk (fun x => False.elim ?_) ?_⟩
-            · exact Finset.notMem_empty x.val (Finset.mem_coe.mp x.property)
-            · intro v w hadj
-              exact False.elim
-                (Finset.notMem_empty v.val (Finset.mem_coe.mp v.property))
-          have h0 : (G.induce ((↑(∅ : Finset V)) : Set V)).cliqueNum = 0 := by
-            obtain ⟨K, hKsub, hKcard, _⟩ :=
-              exists_maxClique_finset G (∅ : Finset V)
-            have hKe : K = ∅ := Finset.eq_empty_of_forall_notMem
-              (fun x hx => Finset.notMem_empty x (hKsub hx))
-            have hK0 : K.card = 0 := by
-              rw [hKe]
-              rfl
-            omega
-          rw [h0]
-          exact hemptyC
-        obtain ⟨x0, hx0⟩ := hne_u
+        have : Nonempty (↥(↑u : Set V)) :=
+          not_isEmpty_iff.mp fun _ => hcol (SimpleGraph.Colorable.of_isEmpty _)
         have homega_pos : 1 ≤ (G.induce (↑u : Set V)).cliqueNum :=
-          one_le_cliqueNum_of_mem G u x0 hx0
-        have halpha_pos : 1 ≤ (G.induce (↑u : Set V)).indepNum :=
-          one_le_indepNum_of_mem G u x0 hx0
+          (G.induce (↑u : Set V)).cliqueNum_ne_zero_of_finite.pos
+        have halpha_pos : 1 ≤ (G.induce (↑u : Set V)).indepNum := by
+          rw [← SimpleGraph.cliqueNum_compl]
+          exact (G.induce (↑u : Set V))ᶜ.cliqueNum_ne_zero_of_finite.pos
         obtain ⟨A0, hA0sub, hA0card, hA0indep⟩ := exists_maxIndep_finset G u
         have hA0ne : A0.Nonempty := by
           rw [← Finset.card_pos, hA0card]

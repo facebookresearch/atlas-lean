@@ -15,17 +15,18 @@ Let $M$ be a closed, connected, oriented smooth $n$-dimensional manifold without
 
 ## Proof depends on
 
+
 - [Lichnerowicz–Weitzenböck formula and Â-genus obstruction to positive scalar curvature](lichnerowicz-weitzenbock-and-ahat-obstruction.md)
 - [Sectional curvature](../../../curvature-of-riemannian-manifolds/sectional-curvature.md)
+- [A complex vector bundle over an even-dimensional sphere with nonzero top-degree Chern character](even-sphere-complex-bundle-chern-character.md)
+- [A squared contraction bound for pullbacks of two-forms](two-form-pullback-comass-bound.md)
 
 ## Expansion
 
-A complete expansion should decompose the proof into:
-
-1. The twisted Lichnerowicz–Weitzenböck formula $D_E^2 = \nabla^*\nabla + \frac{1}{4} R_g + \mathcal{R}^E$ for the Dirac operator twisted by a Hermitian vector bundle $(E, \nabla^E)$ with curvature $R^E$, and the pointwise bound $\|\mathcal{R}^E\| \le C(n)\,\|R^E\|$.
-2. Construction of a complex vector bundle $E_0 \to S^n$ with nonvanishing top Chern class (in even dimension $n$, reducing odd $n$ via $M \times S^1$) so that $E = f^* E_0$ on $\tilde M$ satisfies $\|R^E\| \le C \varepsilon^2$ while $\operatorname{ind}(D_E^+) = \int_{\tilde M} \hat{\mathbf{A}}(\tilde M)\operatorname{ch}(E) \ne 0$, contradicting $D_E^2 > 0$ for $\varepsilon$ small when $R_g > 0$.
-3. Kazdan–Warner conformal deformation (or Ricci flow) proving that a non-Ricci-flat metric with $R_g \ge 0$ can be deformed to $R > 0$, combined with the Cheeger–Gromoll splitting theorem to upgrade $\operatorname{Ric}_g \equiv 0$ on enlargeable manifolds to flatness.
-4. The Gromov–Lawson torpedo-metric construction on $S^p \times D^q$ ($q \ge 3$) interpolating smoothly from a positive-scalar-curvature tubular neighborhood metric to a product of round spheres $S^p \times S^{q-1}(\delta)$.
+1. Establish the twisted Lichnerowicz–Weitzenböck identity $D_E^2=\nabla^*\nabla+\tfrac14R_g+\mathcal R^E$ and the pointwise estimate $\|\mathcal R^E\|\le C(n)\|R^E\|$ for the curvature of the unitary twisting connection.
+2. In dimension $n=2m$, relate the nonzero top-degree Chern character of the complex vector bundle $E_0\to S^{2m}$ to $c_m(E_0)$. For $E=f^*E_0$ on the finite cover, use curvature naturality and the squared comass estimate to obtain $\|R^E\|\le C\varepsilon^2$. Compute the chiral index $\operatorname{ind}(D_E^+)=\langle\hat A(T\tilde M)\operatorname{ch}(E),[\tilde M]\rangle$ and compare it with the rank of $E$ times the untwisted index to isolate the nonzero degree term. Under positive scalar curvature, the untwisted index vanishes, while the small-curvature estimate forces the twisted index to vanish for sufficiently small $\varepsilon$. Justify the odd-dimensional reduction by verifying that passage to $M\times S^1$ preserves spin, finite-cover enlargeability, and positive scalar curvature for the product metric.
+3. Establish the deformation from nonnegative scalar curvature to strictly positive scalar curvature when the initial metric is not Ricci flat, by a Kazdan–Warner deformation argument or by Ricci flow. Separately, use the Cheeger–Gromoll splitting theorem to justify the upgrade from Ricci flatness to flatness under the enlargeability hypothesis.
+4. Construct the torpedo metric for $S^p\times D^q$, with $q=n-p\ge 3$, and prove that the interpolation from the original positive-scalar-curvature tubular metric to a product collar with round cross-section $S^p\times S^{q-1}(\delta)$ is smooth and preserves strictly positive scalar curvature.
 
 ## Sources
 

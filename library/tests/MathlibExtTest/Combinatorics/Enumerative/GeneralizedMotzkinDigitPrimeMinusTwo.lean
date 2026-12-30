@@ -23,7 +23,7 @@ example : (2 : ℤ) * generalizedMotzkin 1 0 16 ≡ 1 [ZMOD 3] := by
     norm_num [centralTrinomial_zero, centralTrinomial_one] at h
     omega
   have h := generalizedMotzkin_digit_prime_minus_two 1 0 3 0 1 1 16
-    (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide)
   have h' : (2 : ℤ) * generalizedMotzkin 1 0 16 ≡ -2 [ZMOD 3] := by
     simpa [centralTrinomial_zero, h₂] using h
   exact h'.trans (by decide)
@@ -35,7 +35,7 @@ example : (2 : ℤ) * generalizedMotzkin 1 1 298 ≡ 4 [ZMOD 5] := by
   have h₄ : centralTrinomial 1 1 4 = 19 :=
     congrArg (fun values : List ℤ => values[4]!) centralTrinomial_one_one_values
   have h := generalizedMotzkin_digit_prime_minus_two 1 1 5 2 1 1 298
-    (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide)
   rw [centralTrinomial_one, h₂, h₄] at h
   exact h.trans (by decide)
 
@@ -44,4 +44,4 @@ example : (2 : ℤ) * 0 ^ 2 * generalizedMotzkin 0 1 1 ≡
     centralTrinomial 0 1 0 * (1 * centralTrinomial 0 1 0 * centralTrinomial 0 1 2 ^ 1 -
       centralTrinomial 0 1 1) [ZMOD 3] := by
   exact generalizedMotzkin_digit_prime_minus_two 0 1 3 0 0 0 1
-    (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide)

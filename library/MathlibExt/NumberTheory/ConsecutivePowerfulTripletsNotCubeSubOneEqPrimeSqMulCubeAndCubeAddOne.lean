@@ -19,7 +19,7 @@ public import MathlibExt.NumberTheory.PrimeGCDCubeSplit
 public import MathlibExt.NumberTheory.SqAddAddOneEqThreeMulCube
 import Mathlib.Data.ZMod.Basic
 import Mathlib.NumberTheory.NumberField.Cyclotomic.PID
-import Mathlib.NumberTheory.NumberField.Cyclotomic.Three
+public import Mathlib.NumberTheory.NumberField.Cyclotomic.Three
 import Mathlib.RingTheory.Int.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -68,7 +68,12 @@ private noncomputable abbrev ζ : E := root_spec.toInteger
 
 private theorem root_quadratic : ζ ^ 2 + ζ + 1 = 0 := eta_sq_add_eta_add_one root_spec
 
-private noncomputable def pair (a b : ℤ) : E := a + b * ζ
+/-- The Eisenstein integer $a + b\zeta$ for integers $a,b$, where $\zeta$ is the distinguished
+primitive cube root of unity in the third cyclotomic field over $\mathbb{Q}$. -/
+@[expose] public noncomputable def pair (a b : ℤ) : 𝓞 (CyclotomicField 3 ℚ) :=
+  letI : IsCyclotomicExtension {3} ℚ (CyclotomicField 3 ℚ) :=
+    CyclotomicField.isCyclotomicExtension 3 ℚ
+  a + b * (IsCyclotomicExtension.zeta_spec 3 ℚ (CyclotomicField 3 ℚ)).toInteger
 
 private noncomputable def basis : Module.Basis (Fin 2) ℤ E :=
   root_spec.integralPowerBasis.basis.reindex
@@ -78,12 +83,16 @@ private theorem basis_apply (i : Fin 2) : basis i = ζ ^ i.val := by
   rw [basis, Module.Basis.reindex_apply, PowerBasis.coe_basis, root_spec.integralPowerBasis_gen]
   rfl
 
-private theorem exists_pair (z : E) : ∃ a b : ℤ, z = pair a b := by
+/-- Every algebraic integer in the third cyclotomic field over $\mathbb{Q}$ is $a+b\zeta$ for
+some integers $a,b$, where $\zeta$ is the distinguished primitive cube root of unity. -/
+public theorem exists_pair (z : 𝓞 (CyclotomicField 3 ℚ)) : ∃ a b : ℤ, z = pair a b := by
   refine ⟨basis.repr z 0, basis.repr z 1, ?_⟩
   conv_lhs => rw [← basis.sum_repr z]
   simp [Fin.sum_univ_two, basis_apply, pair, Algebra.smul_def]
 
-private theorem pair_eq {a b c d : ℤ} (h : pair a b = pair c d) : a = c ∧ b = d := by
+/-- Let $\zeta$ be the distinguished primitive cube root of unity in the third cyclotomic field
+over $\mathbb{Q}$. If $a+b\zeta=c+d\zeta$ for integers $a,b,c,d$, then $a=c$ and $b=d$. -/
+public theorem pair_eq {a b c d : ℤ} (h : pair a b = pair c d) : a = c ∧ b = d := by
   have coords (a b : ℤ) : pair a b = a • basis 0 + b • basis 1 := by
     simp [basis_apply, pair, Algebra.smul_def]
   rw [coords, coords] at h

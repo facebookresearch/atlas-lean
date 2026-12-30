@@ -616,6 +616,34 @@ private theorem hsStruct_nbrA {V C : Type*} [DecidableEq V] [DecidableEq C]
       (hsMem_reach H U K f α₀ (f z)).mpr ⟨hfzK, hreach⟩
     exact (Finset.mem_sdiff.mp hfzB).2 hmemA
 
+/-- Neighbour counts split over a disjoint vertex bipartition. -/
+private theorem hsSplit_nbr {V : Type*} [DecidableEq V]
+    (H : SimpleGraph V) [DecidableRel H.Adj]
+    (U A B : Finset V) (v : V) (hunion : A ∪ B = U) (hdisj : Disjoint A B) :
+    (hsNbr H U v).card = (hsNbr H A v).card + (hsNbr H B v).card := by
+  have h1 : hsNbr H U v = hsNbr H A v ∪ hsNbr H B v := by
+    conv_lhs => rw [← hunion]
+    simp only [hsNbr, Finset.filter_union]
+  have h2 : Disjoint (hsNbr H A v) (hsNbr H B v) := by
+    rw [Finset.disjoint_left]
+    intro w hwA hwB
+    rw [hsMem_nbr] at hwA hwB
+    exact (Finset.disjoint_left.mp hdisj hwA.1) hwB.1
+  rw [h1, Finset.card_union_of_disjoint h2]
+
+/-- Each color of `D` seen by `w` needs a distinct neighbour colored in `A`. -/
+private theorem hsCard_le_nbr {V C : Type*} [instV : DecidableEq V] [instC : DecidableEq C]
+    (H : SimpleGraph V) [instAdj : DecidableRel H.Adj]
+    (U : Finset V) (f : V → C) (w : V) {D A : Finset C} (hsub : D ⊆ A)
+    (hseen : ∀ c ∈ D, ∃ v ∈ hsCls U f c, H.Adj w v) :
+    D.card ≤ (hsNbr H (U.filter fun u => f u ∈ A) w).card := by
+  apply Finset.card_le_card_of_surjOn f
+  intro c hc
+  obtain ⟨v, hv, hadj⟩ := hseen c hc
+  obtain ⟨hvU, hfv⟩ := (hsMem_cls U f c v).mp hv
+  exact ⟨v, (hsMem_nbr H _ _ _).mpr
+    ⟨Finset.mem_filter.mpr ⟨hvU, hfv.symm ▸ hsub hc⟩, hadj⟩, hfv⟩
+
 /-- Degree bounds for vertices of B into A and B. -/
 private theorem hsStruct_degB {V C : Type*} [DecidableEq V] [DecidableEq C]
     (H : SimpleGraph V) [DecidableRel H.Adj]
@@ -631,40 +659,22 @@ private theorem hsStruct_degB {V C : Type*} [DecidableEq V] [DecidableEq C]
   intro z hz
   obtain ⟨_, _, hABdisj, hABunion, hKcard⟩ :=
     hsStruct_setup H U K f m α₀ β₀ hmaps hnear hβ₀
-  have hge : ∀ c ∈ hsReachSet H U K f α₀,
-      1 ≤ (hsNbr H (hsCls U f c) z).card := by
-    intro c hcA
-    obtain ⟨w, hwcls, hadj⟩ := hsStruct_nbrA H U K f α₀ hmaps z hz c hcA
-    have hmem : w ∈ hsNbr H (hsCls U f c) z :=
-      (hsMem_nbr H _ _ _).mpr ⟨hwcls, hadj⟩
-    exact Finset.card_pos.mpr ⟨w, hmem⟩
-  have hAle : (hsReachSet H U K f α₀).card ≤
-      (hsNbr H (U.filter fun u => f u ∈ hsReachSet H U K f α₀) z).card := by
-    calc (hsReachSet H U K f α₀).card
-        = ∑ _c ∈ hsReachSet H U K f α₀, 1 := by simp
-      _ ≤ ∑ c ∈ hsReachSet H U K f α₀, (hsNbr H (hsCls U f c) z).card :=
-        Finset.sum_le_sum hge
-      _ = (hsNbr H (U.filter fun u => f u ∈ hsReachSet H U K f α₀) z).card :=
-        (hsCount_nbr H U (hsReachSet H U K f α₀) f z).symm
-  have hsplit : (hsNbr H U z).card =
-      (hsNbr H (U.filter fun u => f u ∈ hsReachSet H U K f α₀) z).card +
-      (hsNbr H (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀) z).card := by
-    have h1 : hsNbr H U z =
-        hsNbr H (U.filter fun u => f u ∈ hsReachSet H U K f α₀) z ∪
-        hsNbr H (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀) z := by
-      conv_lhs => rw [← hABunion]
-      simp only [hsNbr, Finset.filter_union]
-    have h2 : Disjoint
-        (hsNbr H (U.filter fun u => f u ∈ hsReachSet H U K f α₀) z)
-        (hsNbr H (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀) z) := by
-      rw [Finset.disjoint_left]
-      intro w hwA hwB
-      rw [hsMem_nbr] at hwA hwB
-      exact (Finset.disjoint_left.mp hABdisj hwA.1) hwB.1
-    rw [h1, Finset.card_union_of_disjoint h2]
+  have hAle := hsCard_le_nbr H U f z (Finset.Subset.refl _)
+    (hsStruct_nbrA H U K f α₀ hmaps z hz)
+  have hsplit := hsSplit_nbr H U
+    (U.filter fun u => f u ∈ hsReachSet H U K f α₀)
+    (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀) z hABunion hABdisj
   have hzU : z ∈ U := (Finset.mem_filter.mp hz).1
   have hdegz : (hsNbr H U z).card < K.card := hdeg z hzU
   exact ⟨hAle, by omega⟩
+
+/-- Outside a set containing the short color, only the long color can have size other than `m`. -/
+private theorem hsNearly_card_sdiff {V C : Type*} [instV : DecidableEq V] [instC : DecidableEq C]
+    {U : Finset V} {K A : Finset C} {f : V → C} {m : ℕ} {α₀ β₀ c : C}
+    (hnear : hsNearly U K f m α₀ β₀) (hα : α₀ ∈ A) (hc : c ∈ K \ A) (hne : c ≠ β₀) :
+    (hsCls U f c).card = m := by
+  obtain ⟨hcK, hcA⟩ := Finset.mem_sdiff.mp hc
+  exact hnear.2.2.2.2.2 c hcK (fun h => hcA (h.symm ▸ hα)) hne
 
 /-- The sizes of A and B. -/
 private theorem hsStruct_cards {V C : Type*} [DecidableEq V] [DecidableEq C]
@@ -676,7 +686,7 @@ private theorem hsStruct_cards {V C : Type*} [DecidableEq V] [DecidableEq C]
       (hsReachSet H U K f α₀).card * m ∧
     (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).card =
       (K \ hsReachSet H U K f α₀).card * m + 1 := by
-  obtain ⟨hαK, hβK, _hne, hαm, hβm, hrest⟩ := hnear
+  have ⟨hαK, hβK, _hne, hαm, hβm, hrest⟩ := hnear
   have hαA : α₀ ∈ hsReachSet H U K f α₀ :=
     (hsMem_reach H U K f α₀ α₀).mpr ⟨hαK, Relation.ReflTransGen.refl⟩
   have hβB : β₀ ∈ K \ hsReachSet H U K f α₀ :=
@@ -719,18 +729,11 @@ private theorem hsStruct_cards {V C : Type*} [DecidableEq V] [DecidableEq C]
   have hBterms : ∀ c ∈ K \ hsReachSet H U K f α₀,
       (hsCls U f c).card = m + (if c = β₀ then 1 else 0) := by
     intro c hcB
-    have hcK : c ∈ K := (Finset.mem_sdiff.mp hcB).1
     by_cases hcb : c = β₀
     · subst hcb
       have e1 : (if c = c then (1 : ℕ) else 0) = 1 := ite_eq_left rfl
       omega
-    · have hca : c ≠ α₀ := by
-        intro hca
-        rw [hca] at hcB
-        exact (Finset.mem_sdiff.mp hcB).2 hαA
-      have e0 : (if c = β₀ then (1 : ℕ) else 0) = 0 := ite_eq_right hcb
-      have hdm := hrest c hcK hca hcb
-      omega
+    · rw [hsNearly_card_sdiff hnear hαA hcB hcb, ite_eq_right hcb, Nat.add_zero]
   have hBind : ∑ c ∈ K \ hsReachSet H U K f α₀, (if c = β₀ then (1 : ℕ) else 0)
       = 1 := by
     have h0 : ∀ b ∈ K \ hsReachSet H U K f α₀, b ≠ β₀ →
@@ -883,6 +886,12 @@ private theorem hsStruct_term {V C : Type*} [DecidableEq V] [DecidableEq C]
     rw [Finset.sum_const, smul_eq_mul]
   omega
 
+/-- Erasing a vertex leaves every class other than its own unchanged. -/
+private theorem hsCls_erase_of_ne {V C : Type*} [instV : DecidableEq V] [instC : DecidableEq C]
+    (U : Finset V) {f : V → C} {c : C} {v : V} (hne : c ≠ f v) :
+    (hsCls U f c).erase v = hsCls U f c :=
+  Finset.erase_eq_of_notMem fun h => hne ((hsMem_cls U f c v).mp h).2.symm
+
 /-- Recolor B minus one vertex with the colors ℬ. -/
 private theorem hsRecolorB {V C : Type*} [DecidableEq V] [DecidableEq C]
     (H : SimpleGraph V) [DecidableRel H.Adj]
@@ -924,8 +933,6 @@ private theorem hsRecolorB {V C : Type*} [DecidableEq V] [DecidableEq C]
   have hαK : α₀ ∈ K := hnear.1
   have hβK : β₀ ∈ K := hnear.2.1
   have hβm : (hsCls U f β₀).card = m + 1 := hnear.2.2.2.2.1
-  have hrest : ∀ c ∈ K, c ≠ α₀ → c ≠ β₀ → (hsCls U f c).card = m :=
-    hnear.2.2.2.2.2
   have hαA : α₀ ∈ hsReachSet H U K f α₀ :=
     (hsMem_reach H U K f α₀ α₀).mpr ⟨hαK, Relation.ReflTransGen.refl⟩
   have hβB : β₀ ∈ K \ hsReachSet H U K f α₀ :=
@@ -950,16 +957,9 @@ private theorem hsRecolorB {V C : Type*} [DecidableEq V] [DecidableEq C]
         exact ⟨hyU, hfy⟩
       rw [Finset.card_erase_of_mem hymem]
       omega
-    · have hynot : y ∉ hsCls U f c := by
-        rw [hsMem_cls]
-        exact fun ⟨_, hfc⟩ => hcb (hfy.symm.trans hfc).symm
-      rw [Finset.erase_eq_of_notMem hynot]
-      have hcK : c ∈ K := (Finset.mem_sdiff.mp hcB).1
-      have hca : c ≠ α₀ := by
-        intro hca
-        rw [hca] at hcB
-        exact (Finset.mem_sdiff.mp hcB).2 hαA
-      exact hrest c hcK hca hcb
+    · have hcfy : c ≠ f y := by rw [hfy]; exact hcb
+      rw [hsCls_erase_of_ne U hcfy]
+      exact hsNearly_card_sdiff hnear hαA hcB hcb
   · have hKlt : (K \ hsReachSet H U K f α₀).card < K.card :=
       (hsStruct_bfacts H U K f m α₀ β₀ hmaps hnear hβ₀).2
     have hdegB : hsDegLt H
@@ -985,35 +985,47 @@ private theorem hsRecolorB {V C : Type*} [DecidableEq V] [DecidableEq C]
           rw [hsMem_cls]
           exact ⟨hyU, rfl⟩
         rw [Finset.card_erase_of_mem hymem]
-        have hfyα : f y ≠ α₀ := by
-          intro hcon
-          rw [hcon] at hfyB
-          exact (Finset.mem_sdiff.mp hfyB).2 hαA
-        have hcl := hrest (f y) ((Finset.mem_sdiff.mp hfyB).1) hfyα hfy
+        have hcl := hsNearly_card_sdiff hnear hαA hfyB hfy
         have hpos : 0 < (hsCls U f (f y)).card :=
           Finset.card_pos.mpr ⟨y, hymem⟩
         omega
-      · rw [hclsB β₀ hβB]
-        have hynot : y ∉ hsCls U f β₀ := by
-          rw [hsMem_cls]
-          exact fun ⟨_, hfc⟩ => hfy hfc
-        rw [Finset.erase_eq_of_notMem hynot]
+      · rw [hclsB β₀ hβB, hsCls_erase_of_ne U (Ne.symm hfy)]
         exact hβm
       · intro c hcB hcfy hcβ
-        rw [hclsB c hcB]
-        have hynot : y ∉ hsCls U f c := by
-          rw [hsMem_cls]
-          exact fun ⟨_, hfc⟩ => hcfy hfc.symm
-        rw [Finset.erase_eq_of_notMem hynot]
-        have hcK : c ∈ K := (Finset.mem_sdiff.mp hcB).1
-        have hca : c ≠ α₀ := by
-          intro hca
-          rw [hca] at hcB
-          exact (Finset.mem_sdiff.mp hcB).2 hαA
-        exact hrest c hcK hca hcβ
+        rw [hclsB c hcB, hsCls_erase_of_ne U hcfy]
+        exact hsNearly_card_sdiff hnear hαA hcB hcβ
     exact hIH (K \ hsReachSet H U K f α₀)
       ((U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y)
       f m (f y) β₀ hKlt hmapsB hproperB hdegB hnearB
+
+/-- Restrict a color class to a part containing it and use any coloring agreeing there. -/
+private theorem hsCls_on {V C : Type*} [instV : DecidableEq V] [instC : DecidableEq C]
+    {U S : Finset V} {f g : V → C} {c : C} (hsub : S ⊆ U)
+    (hagree : ∀ u ∈ S, f u = g u) (hout : ∀ u ∈ U, u ∉ S → f u ≠ c) :
+    hsCls U f c = hsCls S g c := by
+  have heq : hsCls S f c = hsCls S g c := by
+    apply Finset.filter_congr
+    intro u hu
+    rw [hagree u hu]
+  rw [← heq, hsCls_sub S U f c hsub]
+  symm
+  apply Finset.filter_true_of_mem
+  intro u hu
+  obtain ⟨huU, hfu⟩ := (hsMem_cls U f c u).mp hu
+  by_contra h
+  exact hout u huU h hfu
+
+/-- Changing colors on `S` leaves the class of a color avoided there before and after unchanged. -/
+private theorem hsCls_off {V C : Type*} [instV : DecidableEq V] [instC : DecidableEq C]
+    {U : Finset V} {f g : V → C} {c : C} (S : Finset V)
+    (hagree : ∀ u ∈ U, u ∉ S → f u = g u)
+    (hf : ∀ u ∈ S, f u ≠ c) (hg : ∀ u ∈ S, g u ≠ c) :
+    hsCls U f c = hsCls U g c := by
+  apply Finset.filter_congr
+  intro u hu
+  by_cases h : u ∈ S
+  · simp only [hf u h, hg u h]
+  · rw [hagree u hu h]
 
 /-- Case 1 (a solo partner with an escapable color) gives an equitable coloring. -/
 private theorem hsCase1 {V C : Type*} [DecidableEq V] [DecidableEq C]
@@ -1271,54 +1283,24 @@ private theorem hsCase1 {V C : Type*} [DecidableEq V] [DecidableEq C]
         exact hproper3 u huU v hvU hadj
   have hclsA : ∀ d ∈ hsReachSet H U K f α₀, hsCls U h d = hsCls U f₂ d := by
     intro d hdA
-    ext u
-    simp only [hsMem_cls]
-    constructor
-    · rintro ⟨huU, hud⟩
-      by_cases huB : u ∈
-          (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y
-      · rw [hhB u huB] at hud
-        exfalso
-        rw [← hud] at hdA
-        exact (Finset.mem_sdiff.mp (hmapsG u huB)).2 hdA
-      · rw [hhA u huB] at hud
-        exact ⟨huU, hud⟩
-    · rintro ⟨huU, hud⟩
-      by_cases huB : u ∈
-          (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y
-      · exfalso
-        have hfu := hf2eq u huB
-        rw [hfu] at hud
-        have hfuB2 : f u ∈ K \ hsReachSet H U K f α₀ :=
-          (Finset.mem_filter.mp (Finset.erase_subset y _ huB)).2
-        rw [hud] at hfuB2
-        exact (Finset.mem_sdiff.mp hfuB2).2 hdA
-      · rw [hhA u huB]
-        exact ⟨huU, hud⟩
+    apply hsCls_off ((U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y)
+      (fun u _ => hhA u)
+    · intro u hu hud
+      rw [hhB u hu] at hud
+      exact (Finset.mem_sdiff.mp (hmapsG u hu)).2 (hud.symm ▸ hdA)
+    · intro u hu hud
+      rw [hf2eq u hu] at hud
+      have hfuB := (Finset.mem_filter.mp (Finset.erase_subset y _ hu)).2
+      exact (Finset.mem_sdiff.mp hfuB).2 (hud.symm ▸ hdA)
   have hclsB2 : ∀ d ∈ K \ hsReachSet H U K f α₀,
       hsCls U h d =
         hsCls ((U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y)
           g d := by
     intro d hdB
-    ext u
-    simp only [hsMem_cls]
-    constructor
-    · rintro ⟨huU, hud⟩
-      by_cases huB : u ∈
-          (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y
-      · rw [hhB u huB] at hud
-        exact ⟨huB, hud⟩
-      · rw [hhA u huB] at hud
-        exfalso
-        have hAt : f₂ u ∈ hsReachSet H U K f α₀ := hf2A' u huU huB
-        rw [hud] at hAt
-        exact (Finset.mem_sdiff.mp hdB).2 hAt
-    · rintro ⟨huB, hud⟩
-      have huB' : u ∈ U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀ :=
-        Finset.erase_subset y _ huB
-      have huU : u ∈ U := (Finset.mem_filter.mp huB').1
-      rw [hhB u huB]
-      exact ⟨huU, hud⟩
+    apply hsCls_on ((Finset.erase_subset y _).trans (Finset.filter_subset _ _)) hhB
+    intro u huU huB hud
+    rw [hhA u huB] at hud
+    exact (Finset.mem_sdiff.mp hdB).2 (hud ▸ hf2A' u huU huB)
   refine ⟨h, hmapsH, hproperH, ?_⟩
   intro d hdK
   by_cases hdA : d ∈ hsReachSet H U K f α₀
@@ -1329,20 +1311,37 @@ private theorem hsCase1 {V C : Type*} [DecidableEq V] [DecidableEq C]
     rw [hclsB2 d hdB]
     exact heqG d hdB
 
-/-- Neighbour counts split over a disjoint vertex bipartition. -/
-private theorem hsSplit_nbr {V : Type*} [DecidableEq V]
+/-- A solo vertex has at most `b` neighbours in `B`. -/
+private theorem hsFinish_b1 {V C : Type*} [DecidableEq V] [DecidableEq C]
     (H : SimpleGraph V) [DecidableRel H.Adj]
-    (U A B : Finset V) (v : V) (hunion : A ∪ B = U) (hdisj : Disjoint A B) :
-    (hsNbr H U v).card = (hsNbr H A v).card + (hsNbr H B v).card := by
-  have h1 : hsNbr H U v = hsNbr H A v ∪ hsNbr H B v := by
-    conv_lhs => rw [← hunion]
-    simp only [hsNbr, Finset.filter_union]
-  have h2 : Disjoint (hsNbr H A v) (hsNbr H B v) := by
-    rw [Finset.disjoint_left]
-    intro w hwA hwB
-    rw [hsMem_nbr] at hwA hwB
-    exact (Finset.disjoint_left.mp hdisj hwA.1) hwB.1
-  rw [h1, Finset.card_union_of_disjoint h2]
+    (U : Finset V) (K : Finset C) (f : V → C) (m : ℕ) (α₀ β₀ : C)
+    (hmaps : hsMaps U K f) (hdeg : hsDegLt H U K)
+    (hnear : hsNearly U K f m α₀ β₀)
+    (hβ₀ : β₀ ∉ hsReachSet H U K f α₀)
+    (w : V) (hwU : w ∈ U) (σ : C)
+    (hσT : σ ∈ hsTerminal H U K f α₀)
+    (hfail : ∀ ς ∈ hsReachSet H U K f α₀, ς ≠ σ →
+      ∃ u ∈ U, f u = ς ∧ H.Adj w u) :
+    (hsReachSet H U K f α₀).card ≤
+      (hsNbr H (U.filter fun u => f u ∈ hsReachSet H U K f α₀) w).card + 1 ∧
+    (hsNbr H (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀) w).card ≤
+      (K \ hsReachSet H U K f α₀).card := by
+  have hσA : σ ∈ hsReachSet H U K f α₀ :=
+    ((hsMem_term H U K f α₀ σ).mp hσT).1
+  obtain ⟨_, _, hABdisj, hABunion, hKcard⟩ :=
+    hsStruct_setup H U K f m α₀ β₀ hmaps hnear hβ₀
+  have hsum := hsCard_le_nbr H U f w (Finset.erase_subset σ (hsReachSet H U K f α₀))
+    (by
+      intro c hc
+      obtain ⟨hcne, hcA⟩ := Finset.mem_erase.mp hc
+      obtain ⟨u, huU, hfu, hadj⟩ := hfail c hcA hcne
+      exact ⟨u, (hsMem_cls U f c u).mpr ⟨huU, hfu⟩, hadj⟩)
+  have herase := Finset.card_erase_add_one hσA
+  have hsplit := hsSplit_nbr H U
+    (U.filter fun u => f u ∈ hsReachSet H U K f α₀)
+    (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀) w hABunion hABdisj
+  have hdegw := hdeg w hwU
+  omega
 
 /-- Case 2 (a doubly-solo vertex) grows the reach set. -/
 private theorem hsCase2 {V C : Type*} [DecidableEq V] [DecidableEq C]
@@ -1375,44 +1374,7 @@ private theorem hsCase2 {V C : Type*} [DecidableEq V] [DecidableEq C]
     ((hsMem_term H U K f α₀ (f w)).mp hωT).1
   obtain ⟨g, hmapsG, hproperG, heqG⟩ :=
     hsRecolorB H U K f m α₀ β₀ hmaps hproper hdeg hnear hβ₀ hIH y hyB
-  obtain ⟨_, _, hABdisj, hABunion, hKcard⟩ :=
-    hsStruct_setup H U K f m α₀ β₀ hmaps hnear hβ₀
-  have hge1 : ∀ c ∈ (hsReachSet H U K f α₀).erase (f w),
-      1 ≤ (hsNbr H (hsCls U f c) w).card := by
-    intro c hc
-    have hcA : c ∈ hsReachSet H U K f α₀ := Finset.erase_subset _ _ hc
-    have hcne : c ≠ f w := (Finset.mem_erase.mp hc).1
-    obtain ⟨u, huU, hfu, hadj⟩ := hfail c hcA hcne
-    have hmem : u ∈ hsNbr H (hsCls U f c) w := (hsMem_nbr H _ _ _).mpr
-      ⟨(hsMem_cls U f c u).mpr ⟨huU, hfu⟩, hadj⟩
-    exact Finset.card_pos.mpr ⟨u, hmem⟩
-  have hsum1 : ((hsReachSet H U K f α₀).erase (f w)).card ≤
-      ∑ c ∈ hsReachSet H U K f α₀, (hsNbr H (hsCls U f c) w).card := by
-    calc ((hsReachSet H U K f α₀).erase (f w)).card
-        = ∑ _c ∈ (hsReachSet H U K f α₀).erase (f w), 1 := by simp
-      _ ≤ ∑ c ∈ (hsReachSet H U K f α₀).erase (f w),
-          (hsNbr H (hsCls U f c) w).card := Finset.sum_le_sum hge1
-      _ ≤ ∑ c ∈ hsReachSet H U K f α₀, (hsNbr H (hsCls U f c) w).card := by
-        apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _)
-        intro c _ _
-        exact Nat.zero_le _
-  have hAw : ((hsReachSet H U K f α₀).erase (f w)).card ≤
-      (hsNbr H (U.filter fun u => f u ∈ hsReachSet H U K f α₀) w).card := by
-    rw [show hsNbr H (U.filter fun u => f u ∈ hsReachSet H U K f α₀) w =
-      (U.filter fun u => f u ∈ hsReachSet H U K f α₀).filter
-        (fun u => H.Adj w u) from rfl,
-      hsCount_nbr H U (hsReachSet H U K f α₀) f w]
-    exact hsum1
-  have hsplitw := hsSplit_nbr H U
-    (U.filter fun u => f u ∈ hsReachSet H U K f α₀)
-    (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀) w hABunion hABdisj
-  have hdegw := hdeg w hwU
-  have hae : ((hsReachSet H U K f α₀).erase (f w)).card =
-      (hsReachSet H U K f α₀).card - 1 :=
-    Finset.card_erase_of_mem hωA
-  have hBwle : (hsNbr H (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀)
-      w).card ≤ (K \ hsReachSet H U K f α₀).card := by
-    omega
+  have hBwle := (hsFinish_b1 H U K f m α₀ β₀ hmaps hdeg hnear hβ₀ w hwU (f w) hωT hfail).2
   have hwy : H.Adj w y := H.adj_symm hsoloy.1
   have hyw : y ≠ w := by
     intro h
@@ -1592,64 +1554,37 @@ private theorem hsCase2 {V C : Type*} [DecidableEq V] [DecidableEq C]
     intro h
     rw [h] at hωA
     exact hβ₀ hωA
-  have hA' : ∀ u ∈ U, u ≠ w → u ≠ y →
-      u ∉ (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y →
-      f u ∈ hsReachSet H U K f α₀ := by
-    intro u huU huw huy huB
-    by_contra hcon
-    have huBfull : u ∈ U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀ :=
-      Finset.mem_filter.mpr
-        ⟨huU, Finset.mem_sdiff.mpr ⟨hmaps u huU, hcon⟩⟩
-    exact huB (Finset.mem_erase.mpr ⟨huy, huBfull⟩)
+  let B := (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y
+  have hagreeB : ∀ u ∈ B, f' u = g u := by
+    intro u hu
+    exact e_B u hu (fun h => hwB (h ▸ hu)) (Finset.ne_of_mem_erase hu)
+  -- In a reachable class, the only possible changes are losing `w` and gaining `y`.
+  have hclsA : ∀ c ∈ hsReachSet H U K f α₀,
+      (hsCls U f' c).erase y = (hsCls U f c).erase w := by
+    intro c hcA
+    have hw : c ≠ f' w := by
+      rw [e_w]
+      exact fun h => (Finset.mem_sdiff.mp hγB).2 (h ▸ hcA)
+    have hy : c ≠ f y := fun h => (Finset.mem_sdiff.mp hfyB).2 (h ▸ hcA)
+    rw [← hsCls_erase_of_ne U hw, ← hsCls_erase_of_ne U hy,
+      Finset.erase_right_comm (a := y) (b := w)]
+    unfold hsCls
+    simp only [← Finset.filter_erase]
+    apply hsCls_off B
+    · intro u hu huB
+      obtain ⟨huy, hu'⟩ := Finset.mem_erase.mp hu
+      exact e_A u (Finset.ne_of_mem_erase hu') huy huB
+    · intro u hu he
+      rw [hagreeB u hu] at he
+      exact (Finset.mem_sdiff.mp (hmapsG u hu)).2 (he.symm ▸ hcA)
+    · intro u hu he
+      have hfuB := (Finset.mem_filter.mp (Finset.erase_subset y _ hu)).2
+      exact (Finset.mem_sdiff.mp hfuB).2 (he.symm ▸ hcA)
   have hclsA' : ∀ c ∈ hsReachSet H U K f α₀, c ≠ f w →
       hsCls U f' c = hsCls U f c := by
     intro c hcA hfw
-    ext u
-    simp only [hsMem_cls]
-    constructor
-    · rintro ⟨huU, hfu'⟩
-      by_cases huw : u = w
-      · exfalso
-        have hcon : γ = c := by rw [← e_w, ← huw]; exact hfu'
-        have hγA : γ ∈ hsReachSet H U K f α₀ := by
-          rw [hcon]
-          exact hcA
-        exact (Finset.mem_sdiff.mp hγB).2 hγA
-      · by_cases huy : u = y
-        · exfalso
-          have hcon : f w = c := by rw [← e_y, ← huy]; exact hfu'
-          exact hfw hcon.symm
-        · by_cases huB : u ∈
-              (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y
-          · exfalso
-            have hcon : g u = c := by
-              rw [← e_B u huB huw huy]
-              exact hfu'
-            have hgA : g u ∈ hsReachSet H U K f α₀ := by
-              rw [hcon]
-              exact hcA
-            exact (Finset.mem_sdiff.mp (hmapsG u huB)).2 hgA
-          · rw [e_A u huw huy huB] at hfu'
-            exact ⟨huU, hfu'⟩
-    · rintro ⟨huU, hfu⟩
-      by_cases huw : u = w
-      · exfalso
-        rw [huw] at hfu
-        exact hfw hfu.symm
-      · by_cases huy : u = y
-        · exfalso
-          rw [huy] at hfu
-          rw [hfu] at hfyB
-          exact (Finset.mem_sdiff.mp hfyB).2 hcA
-        · by_cases huB : u ∈
-              (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y
-          · exfalso
-            have hfuB : f u ∈ K \ hsReachSet H U K f α₀ :=
-              (Finset.mem_filter.mp (Finset.erase_subset y _ huB)).2
-            rw [hfu] at hfuB
-            exact (Finset.mem_sdiff.mp hfuB).2 hcA
-          · rw [e_A u huw huy huB]
-            exact ⟨huU, hfu⟩
+    have hy : c ≠ f' y := by rw [e_y]; exact hfw
+    simpa only [hsCls_erase_of_ne U hy, hsCls_erase_of_ne U hfw] using hclsA c hcA
   have hpres : ∀ σ τ, σ ∈ hsReachSet H U K f α₀ → τ ∈ hsReachSet H U K f α₀ →
       σ ≠ f w → τ ≠ f w → hsEdge H U K f σ τ → hsEdge H U K f' σ τ := by
     intro σ τ hσA hτA hσω hτω hst
@@ -1768,47 +1703,7 @@ private theorem hsCase2 {V C : Type*} [DecidableEq V] [DecidableEq C]
     rw [hclsA' c hcA hfw]
   have hsetW : hsCls U f' (f w) =
       insert y ((hsCls U f (f w)).erase w) := by
-    ext u
-    simp only [hsMem_cls, Finset.mem_insert, Finset.mem_erase]
-    constructor
-    · rintro ⟨huU, hfu'⟩
-      by_cases huw : u = w
-      · exfalso
-        have hcon : γ = f w := by conv_lhs => rw [← e_w, ← huw]; exact hfu'
-        have hγA : γ ∈ hsReachSet H U K f α₀ := by
-          rw [hcon]
-          exact hωA
-        exact (Finset.mem_sdiff.mp hγB).2 hγA
-      · by_cases huy : u = y
-        · exact Or.inl huy
-        · by_cases huB : u ∈
-              (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y
-          · exfalso
-            have hcon : g u = f w := by
-              rw [← e_B u huB huw huy]
-              exact hfu'
-            have hgA : g u ∈ hsReachSet H U K f α₀ := by
-              rw [hcon]
-              exact hωA
-            exact (Finset.mem_sdiff.mp (hmapsG u huB)).2 hgA
-          · rw [e_A u huw huy huB] at hfu'
-            exact Or.inr ⟨huw, huU, hfu'⟩
-    · rintro (rfl | ⟨hne, huU, hfu⟩)
-      · exact ⟨hyU, e_y⟩
-      · by_cases huy : u = y
-        · exfalso
-          rw [huy] at hfu
-          rw [hfu] at hfyB
-          exact (Finset.mem_sdiff.mp hfyB).2 hωA
-        · by_cases huB : u ∈
-              (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y
-          · exfalso
-            have hfuB : f u ∈ K \ hsReachSet H U K f α₀ :=
-              (Finset.mem_filter.mp (Finset.erase_subset y _ huB)).2
-            rw [hfu] at hfuB
-            exact (Finset.mem_sdiff.mp hfuB).2 hωA
-          · rw [e_A u hne huy huB]
-            exact ⟨huU, hfu⟩
+    rw [← hclsA (f w) hωA, Finset.insert_erase ((hsMem_cls _ _ _ _).mpr ⟨hyU, e_y⟩)]
   have hwclsW : w ∈ hsCls U f (f w) :=
     (hsMem_cls U f (f w) w).mpr ⟨hwU, rfl⟩
   have hynW : y ∉ (hsCls U f (f w)).erase w := by
@@ -1822,90 +1717,37 @@ private theorem hsCase2 {V C : Type*} [DecidableEq V] [DecidableEq C]
       Finset.card_erase_of_mem hwclsW]
     have hpos := Finset.card_pos.mpr ⟨w, hwclsW⟩
     omega
-  have hsetG : hsCls U f' γ =
-      insert w (hsCls
-        ((U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y) g γ) := by
-    ext u
-    simp only [hsMem_cls, Finset.mem_insert]
-    constructor
-    · rintro ⟨huU, hfu'⟩
-      by_cases huw : u = w
-      · exact Or.inl huw
-      · by_cases huy : u = y
-        · exfalso
-          have hcon : f w = γ := by rw [← e_y, ← huy]; exact hfu'
-          have hfwB : f w ∈ K \ hsReachSet H U K f α₀ := by
-            rw [hcon]
-            exact hγB
-          exact (Finset.mem_sdiff.mp hfwB).2 hωA
-        · by_cases huB : u ∈
-              (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y
-          · rw [e_B u huB huw huy] at hfu'
-            exact Or.inr ⟨huB, hfu'⟩
-          · exfalso
-            have huA := hA' u huU huw huy huB
-            rw [e_A u huw huy huB] at hfu'
-            have hγA : γ ∈ hsReachSet H U K f α₀ := by
-              rw [← hfu']
-              exact huA
-            exact (Finset.mem_sdiff.mp hγB).2 hγA
-    · rintro (rfl | ⟨huB, hgu⟩)
-      · exact ⟨hwU, e_w⟩
-      · have huU : u ∈ U :=
-          (Finset.mem_filter.mp (Finset.erase_subset y _ huB)).1
-        have huw : u ≠ w := by
-          intro h
-          rw [h] at huB
-          exact hwB huB
-        have huy : u ≠ y := (Finset.mem_erase.mp huB).1
-        rw [e_B u huB huw huy]
-        exact ⟨huU, hgu⟩
+  -- Every class on the other side agrees with `g` once `w` is removed.
+  have hclsB : ∀ c ∈ K \ hsReachSet H U K f α₀, (hsCls U f' c).erase w = hsCls B g c := by
+    intro c hcB
+    have hsub : B ⊆ U.erase w := by
+      intro u hu
+      exact Finset.mem_erase.mpr ⟨fun h => hwB (h ▸ hu),
+        (Finset.mem_filter.mp (Finset.erase_subset y _ hu)).1⟩
+    change ((U.filter fun u => f' u = c).erase w) = _
+    rw [← Finset.filter_erase]
+    apply hsCls_on hsub hagreeB
+    intro u hu huB he
+    obtain ⟨huw, huU⟩ := Finset.mem_erase.mp hu
+    apply (Finset.mem_sdiff.mp hcB).2
+    rw [← he]
+    by_cases huy : u = y
+    · rw [huy, e_y]
+      exact hωA
+    · rw [e_A u huw huy huB]
+      exact outA u huU huy huB
+  have hsetG : hsCls U f' γ = insert w (hsCls B g γ) := by
+    rw [← hclsB γ hγB, Finset.insert_erase ((hsMem_cls _ _ _ _).mpr ⟨hwU, e_w⟩)]
   have hcardG : (hsCls U f' γ).card = m + 1 := by
     have hmem : w ∉ hsCls
         ((U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y) g γ := by
       intro h
       exact hwB ((hsMem_cls _ _ _ _).mp h).1
     rw [hsetG, Finset.card_insert_of_notMem hmem, heqG γ hγB]
-  have hsetB : ∀ c ∈ K \ hsReachSet H U K f α₀, c ≠ γ →
-      hsCls U f' c = hsCls
-        ((U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y) g c := by
+  have hsetB : ∀ c ∈ K \ hsReachSet H U K f α₀, c ≠ γ → hsCls U f' c = hsCls B g c := by
     intro c hcB hcγ
-    ext u
-    simp only [hsMem_cls]
-    constructor
-    · rintro ⟨huU, hfu'⟩
-      by_cases huw : u = w
-      · exfalso
-        have hcon : γ = c := by rw [← e_w, ← huw]; exact hfu'
-        exact hcγ hcon.symm
-      · by_cases huy : u = y
-        · exfalso
-          have hcon : f w = c := by rw [← e_y, ← huy]; exact hfu'
-          have hfwB : f w ∈ K \ hsReachSet H U K f α₀ := by
-            rw [hcon]
-            exact hcB
-          exact (Finset.mem_sdiff.mp hfwB).2 hωA
-        · by_cases huB : u ∈
-              (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y
-          · rw [e_B u huB huw huy] at hfu'
-            exact ⟨huB, hfu'⟩
-          · exfalso
-            have huA := hA' u huU huw huy huB
-            rw [e_A u huw huy huB] at hfu'
-            have hcA : c ∈ hsReachSet H U K f α₀ := by
-              rw [← hfu']
-              exact huA
-            exact (Finset.mem_sdiff.mp hcB).2 hcA
-    · rintro ⟨huB, hgu⟩
-      have huU : u ∈ U :=
-        (Finset.mem_filter.mp (Finset.erase_subset y _ huB)).1
-      have huw : u ≠ w := by
-        intro h
-        rw [h] at huB
-        exact hwB huB
-      have huy : u ≠ y := (Finset.mem_erase.mp huB).1
-      rw [e_B u huB huw huy]
-      exact ⟨huU, hgu⟩
+    have hw : c ≠ f' w := by rw [e_w]; exact hcγ
+    simpa only [hsCls_erase_of_ne U hw] using hclsB c hcB
   have hcardB : ∀ c ∈ K \ hsReachSet H U K f α₀, c ≠ γ →
       (hsCls U f' c).card = m := by
     intro c hcB hcγ
@@ -2195,61 +2037,6 @@ private theorem hsFinish_a {V C : Type*} [DecidableEq V] [DecidableEq C]
   · intro w hw d hd
     exact hsForced_nbr H U K f α₀ ν τ d hτR hd w hw
 
-/-- A solo vertex has at most `b` neighbours in `B`. -/
-private theorem hsFinish_b1 {V C : Type*} [DecidableEq V] [DecidableEq C]
-    (H : SimpleGraph V) [DecidableRel H.Adj]
-    (U : Finset V) (K : Finset C) (f : V → C) (m : ℕ) (α₀ β₀ : C)
-    (hmaps : hsMaps U K f) (hdeg : hsDegLt H U K)
-    (hnear : hsNearly U K f m α₀ β₀)
-    (hβ₀ : β₀ ∉ hsReachSet H U K f α₀)
-    (w : V) (hwU : w ∈ U) (σ : C)
-    (hσT : σ ∈ hsTerminal H U K f α₀)
-    (hfail : ∀ ς ∈ hsReachSet H U K f α₀, ς ≠ σ →
-      ∃ u ∈ U, f u = ς ∧ H.Adj w u) :
-    (hsReachSet H U K f α₀).card ≤
-      (hsNbr H (U.filter fun u => f u ∈ hsReachSet H U K f α₀) w).card + 1 ∧
-    (hsNbr H (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀) w).card ≤
-      (K \ hsReachSet H U K f α₀).card := by
-  have hσA : σ ∈ hsReachSet H U K f α₀ :=
-    ((hsMem_term H U K f α₀ σ).mp hσT).1
-  obtain ⟨_, _, hABdisj, hABunion, hKcard⟩ :=
-    hsStruct_setup H U K f m α₀ β₀ hmaps hnear hβ₀
-  have hge : ∀ c ∈ (hsReachSet H U K f α₀).erase σ,
-      1 ≤ (hsNbr H (hsCls U f c) w).card := by
-    intro c hc
-    have hcA : c ∈ hsReachSet H U K f α₀ := Finset.erase_subset _ _ hc
-    have hcne : c ≠ σ := (Finset.mem_erase.mp hc).1
-    obtain ⟨u, huU, hfu, hadj⟩ := hfail c hcA hcne
-    exact Finset.card_pos.mpr ⟨u, (hsMem_nbr H _ _ _).mpr
-      ⟨(hsMem_cls U f c u).mpr ⟨huU, hfu⟩, hadj⟩⟩
-  have hsum : ((hsReachSet H U K f α₀).erase σ).card ≤
-      (hsNbr H (U.filter fun u => f u ∈ hsReachSet H U K f α₀) w).card := by
-    calc ((hsReachSet H U K f α₀).erase σ).card
-        = ∑ _c ∈ (hsReachSet H U K f α₀).erase σ, 1 := by simp
-      _ ≤ ∑ c ∈ (hsReachSet H U K f α₀).erase σ,
-          (hsNbr H (hsCls U f c) w).card := Finset.sum_le_sum hge
-      _ ≤ ∑ c ∈ hsReachSet H U K f α₀,
-          (hsNbr H (hsCls U f c) w).card := by
-        apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _)
-        intro c _ _
-        exact Nat.zero_le _
-      _ = (hsNbr H (U.filter fun u => f u ∈ hsReachSet H U K f α₀) w).card := by
-        rw [show hsNbr H (U.filter fun u => f u ∈ hsReachSet H U K f α₀) w =
-          (U.filter fun u => f u ∈ hsReachSet H U K f α₀).filter
-            (fun u => H.Adj w u) from rfl,
-          hsCount_nbr H U (hsReachSet H U K f α₀) f w]
-  have herase : ((hsReachSet H U K f α₀).erase σ).card + 1 =
-      (hsReachSet H U K f α₀).card := by
-    have h1 := Finset.card_erase_of_mem hσA
-    have hpos : 1 ≤ (hsReachSet H U K f α₀).card :=
-      Finset.card_pos.mpr ⟨σ, hσA⟩
-    omega
-  have hsplit := hsSplit_nbr H U
-    (U.filter fun u => f u ∈ hsReachSet H U K f α₀)
-    (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀) w hABunion hABdisj
-  have hdegw := hdeg w hwU
-  omega
-
 /-- A vertex of the class of `τ` has at most `b + a'` neighbours in `B`. -/
 private theorem hsFinish_b2 {V C : Type*} [DecidableEq V] [DecidableEq C]
     (H : SimpleGraph V) [DecidableRel H.Adj]
@@ -2268,24 +2055,7 @@ private theorem hsFinish_b2 {V C : Type*} [DecidableEq V] [DecidableEq C]
   have hwU : w ∈ U := ((hsMem_cls U f τ w).mp hw).1
   obtain ⟨_, _, hABdisj, hABunion, hKcard⟩ :=
     hsStruct_setup H U K f m α₀ β₀ hmaps hnear hβ₀
-  have hge : ∀ d ∈ D, 1 ≤ (hsNbr H (hsCls U f d) w).card := by
-    intro d hd
-    obtain ⟨v, hvcls, hadj⟩ := hforced w hw d hd
-    exact Finset.card_pos.mpr ⟨v, (hsMem_nbr H _ _ _).mpr ⟨hvcls, hadj⟩⟩
-  have hsum : D.card ≤
-      (hsNbr H (U.filter fun u => f u ∈ hsReachSet H U K f α₀) w).card := by
-    calc D.card = ∑ _c ∈ D, 1 := by simp
-      _ ≤ ∑ d ∈ D, (hsNbr H (hsCls U f d) w).card := Finset.sum_le_sum hge
-      _ ≤ ∑ c ∈ hsReachSet H U K f α₀,
-          (hsNbr H (hsCls U f c) w).card := by
-        apply Finset.sum_le_sum_of_subset_of_nonneg hDsub
-        intro c _ _
-        exact Nat.zero_le _
-      _ = (hsNbr H (U.filter fun u => f u ∈ hsReachSet H U K f α₀) w).card := by
-        rw [show hsNbr H (U.filter fun u => f u ∈ hsReachSet H U K f α₀) w =
-          (U.filter fun u => f u ∈ hsReachSet H U K f α₀).filter
-            (fun u => H.Adj w u) from rfl,
-          hsCount_nbr H U (hsReachSet H U K f α₀) f w]
+  have hsum := hsCard_le_nbr H U f w hDsub (hforced w hw)
   have hsplit := hsSplit_nbr H U
     (U.filter fun u => f u ∈ hsReachSet H U K f α₀)
     (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀) w hABunion hABdisj
@@ -2342,6 +2112,23 @@ private theorem hsMem_hsN {V C : Type*} [DecidableEq V] [DecidableEq C]
         ∃ w ∈ Sol, H.Adj z w := by
   simp only [hsN, Finset.mem_filter]
 
+/-- Solo vertices in the class of `τ` send at most `b * Sol.card` edges into `B`. -/
+private theorem hsSol_sum_le {V C : Type*} [instV : DecidableEq V] [instC : DecidableEq C]
+    {H : SimpleGraph V} [instAdj : DecidableRel H.Adj]
+    {U : Finset V} {K : Finset C} {f : V → C} {m : ℕ} {α₀ β₀ τ : C}
+    (hmaps : hsMaps U K f) (hdeg : hsDegLt H U K) (hnear : hsNearly U K f m α₀ β₀)
+    (hβ₀ : β₀ ∉ hsReachSet H U K f α₀) (hτT : τ ∈ hsTerminal H U K f α₀)
+    (hfailw : ∀ w ∈ hsSol H U K f α₀ τ, ∀ ς ∈ hsReachSet H U K f α₀, ς ≠ τ →
+      ∃ u ∈ U, f u = ς ∧ H.Adj w u) :
+    ∑ w ∈ hsSol H U K f α₀ τ, (hsNbr H (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀) w).card ≤
+      (K \ hsReachSet H U K f α₀).card * (hsSol H U K f α₀ τ).card := by
+  rw [Nat.mul_comm, ← smul_eq_mul, ← Finset.sum_const]
+  apply Finset.sum_le_sum
+  intro w hw
+  have hwT := ((hsMem_sol H U K f α₀ τ w).mp hw).1
+  have hwU := ((hsMem_cls U f τ w).mp hwT).1
+  exact (hsFinish_b1 H U K f m α₀ β₀ hmaps hdeg hnear hβ₀ w hwU τ hτT (hfailw w hw)).2
+
 /-- Step: `N.card ≤ b * Sol.card`. -/
 private theorem hsN_le {V C : Type*} [DecidableEq V] [DecidableEq C]
     (H : SimpleGraph V) [DecidableRel H.Adj]
@@ -2354,7 +2141,7 @@ private theorem hsN_le {V C : Type*} [DecidableEq V] [DecidableEq C]
       ∃ u ∈ U, f u = ς ∧ H.Adj w u) :
     (hsN H U K f α₀ (hsSol H U K f α₀ τ)).card ≤
       (K \ hsReachSet H U K f α₀).card * (hsSol H U K f α₀ τ).card := by
-  set Sol := hsSol H U K f α₀ τ with hSoldef
+  set Sol := hsSol H U K f α₀ τ
   set B := U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀ with hBdef
   set N := hsN H U K f α₀ Sol with hNdef
   have hsub : N ⊆ Sol.biUnion (fun w => hsNbr H B w) := by
@@ -2364,22 +2151,11 @@ private theorem hsN_le {V C : Type*} [DecidableEq V] [DecidableEq C]
       (hsMem_hsN H U K f α₀ Sol z).mp hz'
     exact Finset.mem_biUnion.mpr ⟨w, hwSol,
       (hsMem_nbr H _ _ _).mpr ⟨hzB, H.adj_symm hadj⟩⟩
-  have hterm : ∀ w ∈ Sol, (hsNbr H B w).card ≤
-      (K \ hsReachSet H U K f α₀).card := by
-    intro w hwSol
-    have hwSolU : w ∈ hsSol H U K f α₀ τ := hSoldef ▸ hwSol
-    obtain ⟨hwT, _, _, _, _⟩ := (hsMem_sol H U K f α₀ τ w).mp hwSolU
-    have hwU : w ∈ U := ((hsMem_cls U f τ w).mp hwT).1
-    have hb := hsFinish_b1 H U K f m α₀ β₀ hmaps hdeg hnear hβ₀ w hwU τ hτT
-      (fun ς hς hne => hfailw w hwSolU ς hς hne)
-    exact hb.2
   calc N.card ≤ (Sol.biUnion fun w => hsNbr H B w).card :=
         Finset.card_le_card hsub
     _ ≤ ∑ w ∈ Sol, (hsNbr H B w).card := Finset.card_biUnion_le
-    _ ≤ ∑ _w ∈ Sol, (K \ hsReachSet H U K f α₀).card :=
-        Finset.sum_le_sum hterm
-    _ = (K \ hsReachSet H U K f α₀).card * Sol.card := by
-        rw [Finset.sum_const, smul_eq_mul, Nat.mul_comm]
+    _ ≤ (K \ hsReachSet H U K f α₀).card * Sol.card :=
+        hsSol_sum_le hmaps hdeg hnear hβ₀ hτT hfailw
 
 /-- Step: a vertex of `B` outside `N` has two neighbours in `T`. -/
 private theorem hsTwo_nbr {V C : Type*} [DecidableEq V] [DecidableEq C]
@@ -2489,15 +2265,6 @@ private theorem hsDouble_le {V C : Type*} [DecidableEq V] [DecidableEq C]
       hBdef ▸ hzB
     rw [hNdef, hSoldef] at hzN
     exact hsTwo_nbr H U K f α₀ τ hmaps hτT z hzB' hzN
-  have hbS : ∀ w ∈ Sol, (hsNbr H B w).card ≤
-      (K \ hsReachSet H U K f α₀).card := by
-    intro w hwSol
-    have hwSolU : w ∈ hsSol H U K f α₀ τ := hSoldef ▸ hwSol
-    obtain ⟨hwT, _, _, _, _⟩ := (hsMem_sol H U K f α₀ τ w).mp hwSolU
-    have hwU : w ∈ U := ((hsMem_cls U f τ w).mp hwT).1
-    have hb := hsFinish_b1 H U K f m α₀ β₀ hmaps hdeg hnear hβ₀ w hwU τ hτT
-      (fun ς hς hne => hfailw w hwSolU ς hς hne)
-    exact hb.2
   have hbT : ∀ w ∈ T \ Sol, (hsNbr H B w).card ≤
       (K \ hsReachSet H U K f α₀).card + (hsTerminal H U K f α₀).card := by
     intro w hw
@@ -2536,11 +2303,7 @@ private theorem hsDouble_le {V C : Type*} [DecidableEq V] [DecidableEq C]
         Finset.sum_le_sum (fun z hz => h2B z hz)
   have hupS : ∑ w ∈ Sol, (hsNbr H B w).card ≤
       (K \ hsReachSet H U K f α₀).card * Sol.card := by
-    calc ∑ w ∈ Sol, (hsNbr H B w).card
-        ≤ ∑ _w ∈ Sol, (K \ hsReachSet H U K f α₀).card :=
-        Finset.sum_le_sum hbS
-      _ = (K \ hsReachSet H U K f α₀).card * Sol.card := by
-        rw [Finset.sum_const, smul_eq_mul, Nat.mul_comm]
+    exact hsSol_sum_le hmaps hdeg hnear hβ₀ hτT hfailw
   have hupT : ∑ w ∈ T \ Sol, (hsNbr H B w).card ≤
       ((K \ hsReachSet H U K f α₀).card + (hsTerminal H U K f α₀).card) *
         (T \ Sol).card := by

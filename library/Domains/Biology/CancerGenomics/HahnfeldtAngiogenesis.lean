@@ -248,8 +248,6 @@ theorem G_eq_zero_iff {z : ℝ × ℝ} (hx : 0 < z.1) (hθ : 0 < z.2) :
 
 /-! ### The square and its boundary -/
 
-theorem isOpen_square : IsOpen p.square := isOpen_Ioo.prod isOpen_Ioo
-
 theorem isCompact_closedSquare : IsCompact p.closedSquare := isCompact_Icc.prod isCompact_Icc
 
 /-- **The closed square is the closure of `Ω`.** -/
@@ -258,7 +256,8 @@ theorem closure_square : closure p.square = p.closedSquare := by
 
 /-- **`Γ` is the frontier of `Ω`.** -/
 theorem frontier_square : frontier p.square = p.boundary := by
-  rw [frontier, p.closure_square, p.isOpen_square.interior_eq, boundary]
+  have hopen : IsOpen p.square := isOpen_Ioo.prod isOpen_Ioo
+  rw [frontier, p.closure_square, hopen.interior_eq, boundary]
 
 theorem isCompact_boundary : IsCompact p.boundary :=
   p.isCompact_closedSquare.of_isClosed_subset

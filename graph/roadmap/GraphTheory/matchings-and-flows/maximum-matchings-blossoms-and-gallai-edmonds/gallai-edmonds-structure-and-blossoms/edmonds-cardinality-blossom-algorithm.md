@@ -16,7 +16,8 @@ By the shrinking lemma, maximality is preserved under shrinking, and augmenting 
 
 - [Alternating forests, flowers and blossoms of a matching](alternating-forests-and-blossoms.md)
 - [Augmenting path](../berge-s-lemma/is-augmenting-walk.md)
-- [Odd components and the Tutte deficiency of a vertex set](odd-components-and-tutte-deficiency.md)
+- [Vertices missed by a matching](../alternating-path-levels/is-free-alternating-path.md)
+- [Odd components after vertex deletion and vertex-set deficiency](vertex-set-deficiency.md)
 - [The Gallai-Edmonds partition D(G), A(G), C(G)](gallai-edmonds-partition.md)
 - [General matching decision problem](../../../../TheoryOfComputation/polynomial-time-problems/matching-in-general-graphs/matching-dec.md)
 

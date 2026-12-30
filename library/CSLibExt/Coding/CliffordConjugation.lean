@@ -453,21 +453,6 @@ private theorem conjH_toMatrix_Zhat {n : ℕ} (j : Fin n) :
   unfold PauliGroup.toMatrix
   rw [hph, hxx, hzz, ZMod.val_zero, pow_zero, one_smul]
 
-private theorem conjH_dot_update_single {n : ℕ} (j : Fin n)
-    (z : Fin n → ZMod 2) (a : ZMod 2) :
-    Function.update z j a ⬝ᵥ Pi.single j 1 = a := by
-  unfold dotProduct
-  rw [Fintype.sum_eq_single j
-    (fun x hx => by rw [Pi.single_eq_of_ne hx, mul_zero])]
-  rw [Function.update_self, Pi.single_eq_same, mul_one]
-
-private theorem conjH_dot_single {n : ℕ} (j : Fin n) (x : Fin n → ZMod 2) :
-    Pi.single j 1 ⬝ᵥ x = x j := by
-  unfold dotProduct
-  rw [Fintype.sum_eq_single j
-    (fun x hx => by rw [Pi.single_eq_of_ne hx, zero_mul])]
-  rw [Pi.single_eq_same, one_mul]
-
 private theorem conjH_hadamard_eq {n : ℕ} (j : Fin n) :
     Clifford.hadamardAt j = ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ •
       (CSS.pauli (Pi.single j 1) 0 + CSS.pauli 0 (Pi.single j 1)) := by
@@ -489,8 +474,8 @@ private theorem conjH_smul_single_mul_eq {n : ℕ} (j : Fin n) (P : PauliGroup n
   · show 0 + P.phase + 2 * ((b • Pi.single j 1 ⬝ᵥ P.x).val : ZMod 4) =
       (P.phase + 2 * ((P.x j * P.z j).val : ZMod 4)) + 0 +
         2 * ((Function.update P.z j (P.x j) ⬝ᵥ c • Pi.single j 1).val : ZMod 4)
-    rw [smul_dotProduct, conjH_dot_single, dotProduct_smul, conjH_dot_update_single,
-      smul_eq_mul, smul_eq_mul, zero_add, add_zero, add_assoc, hph]
+    rw [smul_dotProduct, single_one_dotProduct, dotProduct_smul, dotProduct_single_one,
+      Function.update_self, smul_eq_mul, smul_eq_mul, zero_add, add_zero, add_assoc, hph]
   · show a • Pi.single j 1 + P.x = Function.update P.x j (P.z j) + c • Pi.single j 1
     funext i
     by_cases hij : i = j
@@ -586,25 +571,9 @@ theorem toMatrix_conjHadamard {n : ℕ} (j : Fin n) (P : PauliGroup n) :
     _ = Clifford.hadamardAt j * P.toMatrix * (Clifford.hadamardAt j)ᴴ := by
         rw [hinter]
 
-private theorem conjRules_I_pow_mod (m : ℕ) :
-    Complex.I ^ (m % 4) = Complex.I ^ m := by
-  conv_rhs => rw [← Nat.div_add_mod m 4]
-  rw [pow_add]
-  have h4 : (Complex.I : ℂ) ^ (4 * (m / 4)) = 1 := by
-    rw [pow_mul]
-    have hI : (Complex.I : ℂ) ^ 4 = 1 := by
-      have h2 : (Complex.I : ℂ) ^ 2 = -1 := by
-        rw [pow_two]
-        exact Complex.I_mul_I
-      calc Complex.I ^ 4 = Complex.I ^ 2 * Complex.I ^ 2 := by ring
-        _ = (-1) * (-1) := by rw [h2]
-        _ = 1 := by norm_num
-    rw [hI, one_pow]
-  rw [h4, one_mul]
-
 private theorem conjRules_I_pow_val_add (a b : ZMod 4) :
     Complex.I ^ (a + b).val = Complex.I ^ a.val * Complex.I ^ b.val := by
-  rw [ZMod.val_add, conjRules_I_pow_mod, pow_add]
+  rw [ZMod.val_add, ← Complex.I_pow_eq_pow_mod, pow_add]
 
 private theorem conjRules_toMatrix_entry {n : ℕ} (P : PauliGroup n)
     (u v : Fin n → ZMod 2) :

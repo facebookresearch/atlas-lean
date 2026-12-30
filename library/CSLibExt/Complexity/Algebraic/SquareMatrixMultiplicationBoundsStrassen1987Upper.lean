@@ -14,6 +14,7 @@ public import Mathlib.Algebra.CharP.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 import CSLibExt.Complexity.Algebraic.BilinearRecursionSize
+import CSLibExt.Complexity.Algebraic.MatrixMultiplicationTensorBatches
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.FinCases
 import Mathlib.Combinatorics.Additive.AP.Three.Behrend
@@ -45,7 +46,7 @@ universe u v
 
 section Helpers
 
-open MatrixMultiplicationExponent
+open MatrixMultiplicationExponent MatrixMultiplicationTensor
 
 variable {F : Type u} [Field F] {n q t s : ℕ}
 
@@ -54,109 +55,16 @@ private abbrev Coord (n : ℕ) := MatrixCoordinate n n
 private abbrev Term (F : Type u) [Field F] (A : Type) :=
   RankOneTrilinearTerm F A A A
 
--- A batch of t independent products has ts scalar products available.
-private def Batch (F : Type u) [Field F] (q t s : ℕ) : Prop :=
-  ∃ p : Fin s × Fin t → Term F (Fin t × Coord q),
-    ∀ i j k a b c,
-      (if i = j ∧ j = k then squareMatrixMultiplicationTensor F q a b c else 0) =
-        ∑ r, (p r).eval (i, a) (j, b) (k, c)
-
-private theorem contract (p : Fin s × Fin t → Term F (Fin t × Coord q))
-    (hp : ∀ i j k a b c,
-      (if i = j ∧ j = k then squareMatrixMultiplicationTensor F q a b c else 0) =
-        ∑ r, (p r).eval (i, a) (j, b) (k, c))
-    (x y z : Fin t → F) (a b c : Coord q) :
-    (∑ i, x i * y i * z i) * squareMatrixMultiplicationTensor F q a b c =
-      ∑ r, (∑ i, x i * (p r).left (i, a)) * (∑ j, y j * (p r).middle (j, b)) *
-        (∑ k, z k * (p r).right (k, c)) := by
-  calc
-    _ = ∑ i, ∑ j, ∑ k, x i * y j * z k *
-        (if i = j ∧ j = k then squareMatrixMultiplicationTensor F q a b c else 0) := by
-      simp [ite_and, mul_ite, Finset.sum_mul]
-    _ = _ := by
-      conv_lhs => simp only [hp, Finset.mul_sum]
-      conv_lhs =>
-        enter [2, i, 2, j]
-        rw [Finset.sum_comm]
-      conv_lhs =>
-        enter [2, i]
-        rw [Finset.sum_comm]
-      rw [Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro r _
-      rw [Finset.sum_mul, Finset.sum_mul]
-      simp only [Finset.mul_sum, Finset.sum_mul, RankOneTrilinearTerm.eval]
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro j _
-      apply Finset.sum_congr rfl
-      intro k _
-      ring
-
-private def outer (a : Coord (n * q)) : Coord n :=
-  ((finProdFinEquiv.symm a.1).1, (finProdFinEquiv.symm a.2).1)
-
-private def inner (a : Coord (n * q)) : Coord q :=
-  ((finProdFinEquiv.symm a.1).2, (finProdFinEquiv.symm a.2).2)
-
-private theorem split_tensor (F : Type u) [Field F] (a b c : Coord (n * q)) :
-    squareMatrixMultiplicationTensor F (n * q) a b c =
-      squareMatrixMultiplicationTensor F n (outer a) (outer b) (outer c) *
-      squareMatrixMultiplicationTensor F q (inner a) (inner b) (inner c) := by
-  have h (i j : Fin (n * q)) : i = j ↔
-      (finProdFinEquiv.symm i : Fin n × Fin q).1 = (finProdFinEquiv.symm j).1 ∧
-      (finProdFinEquiv.symm i : Fin n × Fin q).2 = (finProdFinEquiv.symm j).2 :=
-    finProdFinEquiv.symm.injective.eq_iff.symm.trans Prod.ext_iff
-  simp only [squareMatrixMultiplicationTensor, matrixMultiplicationTensor, outer, inner, h]
-  split_ifs <;> simp_all
-
--- Group the outer rank terms into batches. Each step keeps just one factor of t.
-private theorem iterate_batch (ht : 0 < t) (h : Batch F q t s) (d : ℕ) :
-    ∃ p : Fin (s ^ d) × Fin t → Term F (Coord (q ^ d)),
-      ∀ a b c, squareMatrixMultiplicationTensor F (q ^ d) a b c =
-        ∑ r, (p r).eval a b c := by
-  obtain ⟨p, hp⟩ := h
-  induction d with
-  | zero =>
-    rw [pow_zero, pow_zero]
-    let j : Fin t := ⟨0, ht⟩
-    refine ⟨fun r => ⟨fun _ => if r.2 = j then 1 else 0, fun _ => 1, fun _ => 1⟩, ?_⟩
-    intro a b c
-    rw [Fintype.sum_prod_type]
-    simp [squareMatrixMultiplicationTensor, matrixMultiplicationTensor,
-      RankOneTrilinearTerm.eval, Subsingleton.elim a.2 b.1,
-      Subsingleton.elim b.2 c.1, Subsingleton.elim c.2 a.1]
-  | succ d ih =>
-    obtain ⟨w, hw⟩ := ih
-    rw [pow_succ, pow_succ]
-    let e : (Fin (s ^ d) × (Fin s × Fin t)) ≃ Fin (s ^ d * s) × Fin t :=
-      (Equiv.prodAssoc _ _ _).symm.trans (Equiv.prodCongr finProdFinEquiv (Equiv.refl _))
-    let v (r : Fin (s ^ d) × (Fin s × Fin t)) : Term F (Coord (q ^ d * q)) :=
-      ⟨fun a => ∑ i, (w (r.1, i)).left (outer a) * (p r.2).left (i, inner a),
-       fun b => ∑ i, (w (r.1, i)).middle (outer b) * (p r.2).middle (i, inner b),
-       fun c => ∑ i, (w (r.1, i)).right (outer c) * (p r.2).right (i, inner c)⟩
-    refine ⟨fun r => v (e.symm r), ?_⟩
-    intro a b c
-    rw [split_tensor, hw, Fintype.sum_prod_type, Finset.sum_mul, ← e.sum_comp]
-    simp only [Equiv.symm_apply_apply]
-    conv_rhs => rw [Fintype.sum_prod_type]
-    apply Finset.sum_congr rfl
-    intro r _
-    exact contract p hp (fun i => (w (r, i)).left (outer a))
-      (fun i => (w (r, i)).middle (outer b)) (fun i => (w (r, i)).right (outer c))
-      (inner a) (inner b) (inner c)
-
-private theorem rank_of_batch (ht : 0 < t) (h : Batch F q t s) (d : ℕ) :
+private theorem rank_of_batch (ht : 0 < t) (h : Batch F q q q t s) (d : ℕ) :
     HasTrilinearRankAtMost (squareMatrixMultiplicationTensor F (q ^ d)) (s ^ d * t) := by
-  obtain ⟨p, hp⟩ := iterate_batch ht h d
+  obtain ⟨p, hp⟩ := h.iterate ht d
   refine ⟨Finset.univ.toList.map p, by simp, ?_⟩
   intro a b c
-  simpa only [List.map_map, Finset.sum_map_toList, Function.comp_apply] using hp a b c
+  simpa only [squareMatrixMultiplicationTensor, List.map_map, Finset.sum_map_toList,
+    Function.comp_apply] using hp a b c
 
 private theorem exponent_of_batch (hq : 2 ≤ q) (ht : 0 < t) (hs : q ^ 2 < s)
-    (h : Batch F q t s) (d : ℕ) (hd : 0 < d) :
+    (h : Batch F q q q t s) (d : ℕ) (hd : 0 < d) :
     squareMatrixMultiplicationCircuitExponent F ≤
       ENNReal.ofReal (Real.logb (q ^ d) (s ^ d * t)) := by
   have hbase : 2 ≤ q ^ d := hq.trans (Nat.le_self_pow hd.ne' q)
@@ -182,7 +90,7 @@ private theorem numeric_bound (n : ℕ) (hn : 0 < n) :
     mul_pos (Nat.cast_pos.mpr hn : (0 : ℝ) < n) h36]
 
 private theorem of_laser_batch (n : ℕ) (hn : 0 < n)
-    (h : Batch F (36 ^ n) (42 ^ n) (6600 ^ n)) :
+    (h : Batch F (36 ^ n) (36 ^ n) (36 ^ n) (42 ^ n) (6600 ^ n)) :
     squareMatrixMultiplicationCircuitExponent F ≤ ENNReal.ofReal ((24785 : ℝ) / 10000) := by
   have hq : 2 ≤ 36 ^ n := (show 2 ≤ 36 by decide).trans (Nat.le_self_pow hn.ne' _)
   have hs : (36 ^ n) ^ 2 < 6600 ^ n := by
@@ -333,7 +241,7 @@ private theorem laser_sum (F : Type u) [Field F] (e : Fin t → Equiv.Perm (Axes
 
 private theorem batch_of_separated (F : Type u) [Field F]
     (e : Fin (42 ^ n) → Equiv.Perm (Axes n)) (he : Separated e) :
-    Batch F (36 ^ n) (42 ^ n) (6600 ^ n) := by
+    Batch F (36 ^ n) (36 ^ n) (36 ^ n) (42 ^ n) (6600 ^ n) := by
   classical
   have hcard : Fintype.card (Axes n → Slot) ≤ Fintype.card (Fin (6600 ^ n) × Fin (42 ^ n)) := by
     simp only [Fintype.card_fun, Fintype.card_prod, Fintype.card_sum, Fintype.card_bool,
@@ -344,7 +252,7 @@ private theorem batch_of_separated (F : Type u) [Field F]
   let z : Term F (Fin (42 ^ n) × Coord (36 ^ n)) := ⟨0, 0, 0⟩
   refine ⟨Function.extend f (laserTerm F e) (fun _ => z), ?_⟩
   intro i j k a b c
-  rw [← laser_sum F e he]
+  rw [← squareMatrixMultiplicationTensor, ← laser_sum F e he]
   apply Fintype.sum_of_injective f f.injective
   · intro r hr
     rw [Function.extend_apply' _ _ _ hr]

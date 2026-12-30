@@ -156,11 +156,6 @@ noncomputable def translatedLatticeEnumeratorPos (d : ℕ) (P : Set (Fin d → �
     (_hb : Bornology.IsBounded P) (t : {t : ℝ // 0 < t}) (x : Fin d → ℝ) : ℕ :=
   translatedLatticeEnumerator d P t.val x
 
-/-- **The origin is a lattice point.** For every $d \in \mathbb{N}$, the origin of $\mathbb{R}^d$
-lies in the standard integer lattice $\mathbb{Z}^d$. -/
-theorem zero_mem_stdLattice (d : ℕ) : (0 : Fin d → ℝ) ∈ stdLattice d :=
-  Submodule.zero_mem _
-
 /-- **The lattice-point count of the empty set vanishes.** For every natural number $d$ and every
 real number $t$, the lattice-point count of the empty set $\emptyset \subseteq \mathbb{R}^d$ at the
 dilate $t$ is $0$. -/

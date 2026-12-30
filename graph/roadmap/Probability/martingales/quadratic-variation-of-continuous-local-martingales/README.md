@@ -7,3 +7,5 @@
 - [Pasting bounded brackets at exit times](pasting-bounded-brackets-at-exit-times.md)
 - [Integrability of the bracket on a finite horizon](bracket-integrability-on-a-finite-horizon.md)
 - [Quadratic variation of continuous local martingales](quadratic-variation-process-m-for-continuous-loc.md)
+- [The bracket as a limit along nested partitions](bracket-limit-along-nested-partitions.md)
+- [Finite-variation perturbations of quadratic variation](finite-variation-perturbations-of-quadratic-variation.md)

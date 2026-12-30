@@ -102,7 +102,9 @@ private theorem lmer_eq_of_drop_eq {α : Type*} {S s P Q R R' : List α} {L i j 
 /-- **An unbridged triple repeat leaves the observed reads unchanged (Theorem 1).** Let the
 sequence `s` carry a triple repeat `A` at the positions `t₁, t₂, t₃`, with `A` nonempty, the
 three copies pairwise disjoint and inside `s`, and the letters following the first two copies
-different; let the reads have length `L` with `2 ≤ L`, start at the positions listed in `T`, and
+different; let the reads have any natural length `L` (no `2 ≤ L` premise is needed),
+start at the positions
+listed in `T`, and
 each have its `L` letters inside `s`; and let none of the three copies be bridged by those
 reads. Then some sequence `s'` differs from `s`, has the same length, and carries the same
 reads: there are as many starting positions in `s'` as there are in `T`, each with its `L`
@@ -112,7 +114,7 @@ Source: G. Bresler, M. Bresler and D. Tse, *Optimal assembly for high throughput
 sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Lower bounds", subsection
 "Ukkonen's condition", Theorem 1, for a triple repeat whose copies are all unbridged. -/
 public theorem exists_confusable_of_unbridged_tripleRepeat {α : Type*} {s A : List α}
-    {L t₁ t₂ t₃ : ℕ} (T : List ℕ) (hL : 2 ≤ L) (hT : ∀ t ∈ T, t + L ≤ s.length)
+    {L t₁ t₂ t₃ : ℕ} (T : List ℕ) (hT : ∀ t ∈ T, t + L ≤ s.length)
     (hA : A ≠ []) (h : IsTripleRepeat s A t₁ t₂ t₃)
     (hr : Cslib.Bioinformatics.Indexing.MaximalRepeats.rightChar s A t₁ ≠
       Cslib.Bioinformatics.Indexing.MaximalRepeats.rightChar s A t₂)
@@ -121,7 +123,6 @@ public theorem exists_confusable_of_unbridged_tripleRepeat {α : Type*} {s A : L
     ∃ s' : List α, s' ≠ s ∧ s'.length = s.length ∧
       ∃ T' : List ℕ, T'.length = T.length ∧ (∀ t' ∈ T', t' + L ≤ s'.length) ∧
         T'.map (fun t => lmer L s' t) = T.map (fun t => lmer L s t) := by
-  have _ := hL
   obtain ⟨hA₁, hA₂, hA₃, -, -, o₁, o₂, o₃⟩ := h
   have ha : 0 < A.length := by
     cases A with

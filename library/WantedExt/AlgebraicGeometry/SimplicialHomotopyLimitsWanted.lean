@@ -11,24 +11,17 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.SimplicialHomotopyLimits
 
 /-!
-# Wanted Quillen space-model choices
+# Wanted fibrant replacement of a simplicial-set diagram
 
-The outputs have actual diagonal/endpoint and diagram maps with the
-standard lifting conditions. The native pullbacks, limits and their
-comparisons are already computed in the public module. No geometric,
-closed-form, enhanced-category or descent theorem is an input.
-
-References: Bousfield--Kan, Chapters X--XI; the native pre-path and
-Kan-fibration interfaces imported by the public module.
+For a diagram of simplicial sets indexed by a small category, the replacement map must be an
+objectwise weak equivalence and the replacement diagram must have the injective fibrancy lifting
+property. Its limit and the comparison from a cone are already defined in the public module.
 -/
 
 open CategoryTheory
 open MathlibExt.AlgebraicGeometry.SimplicialHomotopyLimits
 
 universe u
-
-/-- Choose a path model of the actual Kan space. -/
-def_wanted simplicial_kan_path_model (Y : SSet.{u}) [SSet.KanComplex Y] : KanPathModel Y
 
 /-- Choose the actual injectively fibrant replacement of a small space diagram. -/
 def_wanted simplicial_fibrant_diagram_replacement (J : Type u) [Category.{u} J]

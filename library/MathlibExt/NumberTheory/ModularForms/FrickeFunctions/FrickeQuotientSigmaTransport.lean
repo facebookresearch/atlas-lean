@@ -149,23 +149,29 @@ variable (L : ℍ → PeriodPair) (hL : ∀ τ : ℍ, (L τ).ω₁ = (τ : ℂ) 
     (hφ : ∀ z : ↥K, (z : ℂ) = Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ)) →
       φ z = Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ)) ^ s)
 
-private abbrev Idx (N : ℕ) : Type := Option {v : Fin 2 → ZMod N // v ≠ 0}
+public abbrev sigmaTransportIdx (N : ℕ) : Type := Option {v : Fin 2 → ZMod N // v ≠ 0}
 
-private def gen (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) : Idx N → ℍ → ℂ :=
+@[expose] public def sigmaTransportGen (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) :
+    sigmaTransportIdx N → ℍ → ℂ :=
   fun o => o.elim jf fun v => fricke (t v.1)
 
 private def genSet : Set (ℍ → ℂ) :=
     insert jf {g : ℍ → ℂ | ∃ v : Fin 2 → ZMod N, v ≠ 0 ∧ g = fricke v}
 
-private def ev (t : (Fin 2 → ZMod N) → (Fin 2 →
-    ZMod N)) (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) : ℍ → ℂ :=
+open FrickeTransport renaming sigmaTransportIdx → Idx, sigmaTransportGen → gen
+
+@[expose] public def sigmaTransportEv (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N))
+    (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) : ℍ → ℂ :=
   MvPolynomial.aeval (gen fricke jf t) (MvPolynomial.map ψ R)
 
-private def ds (s : ℕ) (v : Fin 2 → ZMod N) : Fin 2 → ZMod N := ![v 0, (s : ZMod N) * v 1]
+@[expose] public def sigmaTransportDiag (s : ℕ) (v : Fin 2 → ZMod N) :
+    Fin 2 → ZMod N := ![v 0, (s : ZMod N) * v 1]
+
+open FrickeTransport renaming sigmaTransportEv → ev, sigmaTransportDiag → ds
 
 omit [NeZero N] in
-private theorem ds_ne_zero {s : ℕ} (hs : s.Coprime N) {v : Fin 2 →
-    ZMod N} (hv : v ≠ 0) : ds s v ≠ 0 := by
+public theorem sigmaTransportDiag_ne_zero {s : ℕ} (hs : s.Coprime N) {v : Fin 2 → ZMod N}
+    (hv : v ≠ 0) : ds s v ≠ 0 := by
   intro h
   apply hv
   have h0 : v 0 = 0 := by simpa [ds] using congrFun h 0
@@ -185,14 +191,14 @@ private theorem ev_ds_eq (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) :
       o.elim jf fun v => fricke ![v.1 0, (s : ZMod N) * v.1 1]) (MvPolynomial.map ψ R) := rfl
 
 omit [NeZero N] in
-private theorem ev_mul (t : (Fin 2 → ZMod N) → (Fin 2 →
-    ZMod N)) (ψ : K →+* ℂ) (R S : MvPolynomial (Idx N) K) :
+public theorem sigmaTransportEv_mul (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N))
+    (ψ : K →+* ℂ) (R S : MvPolynomial (Idx N) K) :
     ev fricke jf K t ψ (R * S) = ev fricke jf K t ψ R * ev fricke jf K t ψ S := by
   simp [ev]
 
 omit [NeZero N] in
-private theorem ev_pow (t : (Fin 2 → ZMod N) → (Fin 2 →
-    ZMod N)) (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) (n : ℕ) :
+public theorem sigmaTransportEv_pow (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N))
+    (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) (n : ℕ) :
     ev fricke jf K t ψ (R ^ n) = ev fricke jf K t ψ R ^ n := by
   simp [ev]
 
@@ -208,11 +214,6 @@ private theorem ev_sum {ι : Type*} (t : (Fin 2 → ZMod N) → (Fin 2 →
     (R : ι → MvPolynomial (Idx N) K) :
     ev fricke jf K t ψ (∑ i ∈ S, R i) = ∑ i ∈ S, ev fricke jf K t ψ (R i) := by
   simp [ev, map_sum]
-
-include hL hW hfricke in
-private theorem mdifferentiable_fricke {v : Fin 2 →
-    ZMod N} (hv : v ≠ 0) : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (fricke v) :=
-  ModularForm.mdifferentiable_frickeFunction N L hL W hW fricke hfricke hv
 
 include hL hW hfricke in
 private theorem isBoundedAtImInfty_fricke {v : Fin 2 →
@@ -249,13 +250,12 @@ private theorem mdifferentiable_gen (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod 
     (o : Idx N) : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (gen fricke jf t o) := by
   cases o with
   | none => exact mdifferentiable_jf jf hjf
-  | some v => exact mdifferentiable_fricke L hL W hW fricke hfricke (ht v.1 v.2)
+  | some v => exact mdifferentiable_frickeFunction _ L hL W hW fricke hfricke (ht v.1 v.2)
 
 include hL hW hfricke hjf in
-private theorem mdifferentiable_ev (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ht : ∀ v,
-    v ≠ 0 → t v ≠ 0)
-    (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (ev fricke jf K t ψ
-        R) := by
+public theorem mdifferentiable_sigmaTransportEv (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N))
+    (ht : ∀ v, v ≠ 0 → t v ≠ 0) (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) :
+    MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (ev fricke jf K t ψ R) := by
   rw [ev]
   induction (MvPolynomial.map ψ R) using MvPolynomial.induction_on with
   | C c => rw [MvPolynomial.aeval_C]; exact mdifferentiable_const
@@ -263,6 +263,10 @@ private theorem mdifferentiable_ev (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N
   | mul_X p o hp =>
       rw [map_mul, MvPolynomial.aeval_X]
       exact hp.mul (mdifferentiable_gen L hL W hW fricke hfricke jf hjf t ht o)
+
+open FrickeTransport renaming sigmaTransportDiag_ne_zero → ds_ne_zero,
+  sigmaTransportEv_mul → ev_mul, sigmaTransportEv_pow → ev_pow,
+  mdifferentiable_sigmaTransportEv → mdifferentiable_ev
 
 omit [NeZero N] in
 private theorem gen_mem_genSet (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ht : ∀ v,
@@ -550,8 +554,8 @@ private theorem tRel_fricke {v : Fin 2 → ZMod N} (hv : v ≠ 0) : TRel (N :=
   have hv' : ds s v ≠ 0 := ds_ne_zero hs hv
   obtain ⟨hp, hm⟩ := periodic_fricke L hL W hW fricke hfricke K hK hv
   obtain ⟨hp', hm'⟩ := periodic_fricke L hL W hW fricke hfricke K hK hv'
-  refine ⟨mdifferentiable_fricke L hL W hW fricke hfricke hv,
-      mdifferentiable_fricke L hL W hW fricke hfricke hv',
+  refine ⟨mdifferentiable_frickeFunction _ L hL W hW fricke hfricke hv,
+      mdifferentiable_frickeFunction _ L hL W hW fricke hfricke hv',
     1, ?_, ?_, ?_⟩
   · rw [pow_one]; exact ⟨hp, isBoundedAtImInfty_fricke L hL W hW fricke hfricke hv, hm⟩
   · rw [pow_one]; exact ⟨hp', isBoundedAtImInfty_fricke L hL W hW fricke hfricke hv', hm'⟩

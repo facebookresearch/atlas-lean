@@ -7,3 +7,4 @@ These pages cover the logarithmic companion of the regular Bessel solution at po
 - [Resonance determines the logarithm coefficient](resonance-determines-the-logarithm-coefficient.md)
 - [The free coefficient and the even tail](the-free-coefficient-and-the-even-tail.md)
 - [Harmonic-number normalization of the even tail](harmonic-number-normalization-of-the-even-tail.md)
+- [First difference of the Bessel tail quotient](first-difference-of-the-bessel-tail-quotient.md)

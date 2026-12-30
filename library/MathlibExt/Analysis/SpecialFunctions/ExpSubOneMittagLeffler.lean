@@ -154,11 +154,6 @@ private lemma expSubOnePole_pos (m : ℕ) : 0 < expSubOnePole m := by
   unfold expSubOnePole
   positivity
 
-private lemma expSubOneBound_nonneg (N : ℕ) : 0 ≤ expSubOneBound N := by
-  unfold expSubOneBound
-  exact mul_nonneg (by positivity) (tsum_nonneg fun m =>
-    inv_nonneg.mpr (pow_nonneg (expSubOnePole_pos m).le _))
-
 private lemma expSubOnePole_inv_pow_summable (q : ℕ) (hq : 2 ≤ q) :
     Summable (fun m : ℕ => (expSubOnePole m ^ q)⁻¹) := by
   have hs : Summable (fun m : ℕ => 1 / (((m + 1 : ℕ) : ℝ) ^ q)) := by

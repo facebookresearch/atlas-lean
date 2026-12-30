@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.OpinionDrivenSIS
+public import Domains.Biology.Epidemiology.OpinionDrivenSISTendstoOeeOfPos
 
 /-!
 # Wanted: second transcritical bifurcation and bistable convergence in the NOD-SIS model
@@ -73,21 +74,5 @@ theorem_wanted transcritical_at_betaStar (P : Params) (hδ : 0 < P.delta) (hτ :
           ∃ ρ > 0, ∀ z : ℝ → Fin 2 → ℝ, IsForwardSolution (P.withBeta b).field z →
             ‖z 0 - (P.withBeta b).oee (xb b)‖ < ρ →
               Tendsto z atTop (𝓝 ((P.withBeta b).oee (xb b))))
-
-/-- **Bistability: risk seekers converge to `OEE⁺`.** Let `δ > 0`, `τ_x > 0`, `k_p > 0`,
-`0 ≤ k_x < 1 / 3`, `0 ≤ u_0 < 1`, `k_p + u_0 > 1`, `β̄ > β̄*` and `β̄* < 1`, and suppose the roots
-of `f₂` in `(-1, 1) \ {0}` are exactly `x*₋ ≤ x*₊`. Then every forward solution `z` of the
-NOD-SIS model with `p(0) ∈ (0, 1)` and `x(0) ∈ (0, 1)` converges to the risk-seeking equilibrium
-`OEE⁺ = (1 - δ / (β̄ (1 + x*₊)), x*₊)`.
-
-Source: M. Ordorica Arango, A. Bizyaeva, S. A. Levin and N. E. Leonard (2025),
-arXiv:2410.12993, §IV-A, Corollary IV.1 ii). -/
-theorem_wanted tendsto_oee_of_pos (P : Params) (hδ : 0 < P.delta) (hτ : 0 < P.tau)
-    (hkp : 0 < P.kp) (hkx0 : 0 ≤ P.kx) (hkx : P.kx < 1 / 3) (hu0 : 0 ≤ P.u0)
-    (hu1 : P.u0 < 1) (hA : 1 < P.kp + P.u0) (hβs : P.betaStar < P.beta)
-    (hβs1 : P.betaStar < 1) {xm xp : ℝ}
-    (hle : xm ≤ xp) (hroots : P.opinionatedRoots = {xm, xp}) {z : ℝ → Fin 2 → ℝ}
-    (hz : IsForwardSolution P.field z) (hp0 : z 0 0 ∈ Ioo 0 1) (hx0 : z 0 1 ∈ Ioo 0 1) :
-    Tendsto z atTop (𝓝 (P.oee xp))
 
 end WantedExt.Biology.Epidemiology.OpinionDrivenSISWanted

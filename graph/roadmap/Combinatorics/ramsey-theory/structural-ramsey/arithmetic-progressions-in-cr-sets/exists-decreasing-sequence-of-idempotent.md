@@ -1,7 +1,7 @@
 # Essential F-sets contain shift-closed decreasing sequences (countable case)
 
 Let $S$ be
-a countable semigroup and $\mathcal F$ a family of subsets of $S$ with the Ramsey property. For
+a countable semigroup and $\mathcal F$ a family of subsets of $S$ (dropping the Ramsey property and subsemigroup closure of $\beta(\mathcal F)$ is derived here). For
 $x \in S$ and $E \subseteq S$ write $x^{-1}E = \{y \in S : xy \in E\}$, multiply ultrafilters on
 $S$ by $E \in pq$ iff $\{x \in S : x^{-1}E \in q\} \in p$, and assume $pq \in \beta(\mathcal F)$
 for all $p, q \in \beta(\mathcal F)$. If $A \subseteq S$ belongs to some $p \in \beta(\mathcal F)$

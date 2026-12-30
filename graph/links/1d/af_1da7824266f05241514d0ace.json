@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/ordered-sets/order-dimension/order-dimension-le-width.md"}], "id": "af_1da7824266f05241514d0ace", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "FinPoset.orderDimension_le_width"}}]}

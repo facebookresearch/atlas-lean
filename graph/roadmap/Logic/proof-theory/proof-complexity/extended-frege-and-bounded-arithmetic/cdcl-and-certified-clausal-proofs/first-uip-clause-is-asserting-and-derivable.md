@@ -16,7 +16,8 @@ Let $M \parallel F$ be a normal CDCL conflict state at decision level $k \ge 1$ 
 
 - [Existence and uniqueness of the First UIP](existence-and-uniqueness-of-first-uip.md)
 - [Conflict clauses and asserting clauses](../../../../propositional-logic/sat-solving/dpll-conflict-driven-clause-learning-and-solver-states/conflict-clauses-and-asserting-clauses.md)
-- [RUP and RAT clauses](../../../../propositional-logic/proof-certificates/rup-and-rat-clauses.md)
+- [Reverse unit propagation (RUP)](../../../../propositional-logic/proof-certificates/is-rup.md)
+- [Resolvent of two clauses](../../../../propositional-logic/resolution/resolvent.md)
 
 ## Proof depends on
 

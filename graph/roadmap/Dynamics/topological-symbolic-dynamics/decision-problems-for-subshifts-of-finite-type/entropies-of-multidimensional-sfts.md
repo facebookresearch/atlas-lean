@@ -12,14 +12,21 @@ The same class of numbers arises for $d$-dimensional sofic shifts (Theorem 1.2),
 
 - [Subshifts of finite type on a finitely generated group](subshifts-of-finite-type-on-groups.md)
 - [Recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Sofic subshifts on a finitely generated group](sofic-subshifts-on-groups.md)
 
 ## Proof depends on
 
 - [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [Multi-stack recognizable predicates are exactly the r.e. predicates](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable-iff-re-pred.md)
+- [Existential projection preserves recursive enumerability](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/exists.md)
+- [Strictly ordered limits give an eventual strict inequality](../../../Topology/ordered-topological-spaces/eventually-lt.md)
+- [Convergence of an order-reversing map to a greatest lower bound](../../../Topology/ordered-topological-spaces/tendsto-at-top-is-glb.md)
 
 ## Expansion
 
-That every entropy is right recursively enumerable follows because the number of locally admissible patterns on cubes, which can be counted, gives upper approximations converging to the entropy (Theorem 3.1, also due to Friedland). For the converse, given a Turing machine that computes a decreasing sequence of rationals converging to $h$, the source builds an SFT that simulates the machine in a self-similar hierarchical structure and uses its output to control the density of "free" symbols, which carry entropy, so that the entropy equals $h$. The existence of right recursively enumerable non-computable reals rests on the halting problem: the number $\sum_k \varepsilon_k 2^{-k}$, with $\varepsilon_k = 0$ exactly when the $k$-th machine halts, is an example. The hierarchical simulation construction is a prerequisite still to be added.
+- Convergence of computable entropy upper bounds from locally admissible cube patterns.
+- Hierarchical simulation and entropy realization for a nonnegative real given by a computable nonincreasing sequence of rational upper approximations.
+- Existence of a nonnegative right recursively enumerable real that is not computable.
 
 ## Sources
 

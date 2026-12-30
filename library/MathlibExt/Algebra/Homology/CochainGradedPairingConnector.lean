@@ -42,31 +42,15 @@ universe u
 
 variable (R : Type u) [CommRing R]
 
-private lemma moduleHom_comp_apply {A B C : ModuleCat.{u} R}
-    (f : A ⟶ B) (g : B ⟶ C) (x : A) :
-    (f ≫ g).hom x = g.hom (f.hom x) :=
-  rfl
-
-@[simp]
-private lemma moduleTensorHom_tmul {A B C D : ModuleCat.{u} R}
-    (f : A ⟶ B) (g : C ⟶ D) (x : A) (y : C) :
-    (f ⊗ₘ g).hom (x ⊗ₜ[R] y) = f.hom x ⊗ₜ[R] g.hom y :=
-  rfl
-
-@[simp]
-private lemma moduleHom_zsmul_apply {A B : ModuleCat.{u} R}
-    (n : ℤ) (f : A ⟶ B) (x : A) :
-    (n • f).hom x = n • f.hom x :=
-  rfl
-
 private theorem right_preimage_eq_d
     {K : CochainComplex (ModuleCat.{u} R) ℕ}
     {S T : ShortComplex (CochainComplex (ModuleCat.{u} R) ℕ)}
     (P₁ : CochainGradedPairing K S.X₁ T.X₁)
     (P₂ : CochainGradedPairing K S.X₂ T.X₂)
-    (hpair_f : ∀ p q, P₁.pair p q ≫ T.f.f (p + q) =
-      (𝟙 (K.X p) ⊗ₘ S.f.f q) ≫ P₂.pair p q)
-    (p q : ℕ) (x : K.cycles p) (y : S.X₂.X q)
+    (p q : ℕ)
+    (hpair_f : P₁.pair p (q + 1) ≫ T.f.f (p + (q + 1)) =
+      (𝟙 (K.X p) ⊗ₘ S.f.f (q + 1)) ≫ P₂.pair p (q + 1))
+    (x : K.cycles p) (y : S.X₂.X q)
     (a : S.X₁.X (q + 1))
     (ha : (S.f.f (q + 1)).hom a =
       (S.X₂.d q (q + 1)).hom y) :
@@ -95,11 +79,11 @@ private theorem right_preimage_eq_d
           ((T.f.f (p + (q + 1))).hom
             ((P₁.pair p (q + 1)).hom
               ((K.iCycles p).hom x ⊗ₜ[R] a))) := by
-    simpa only [moduleHom_comp_apply] using hnat
+    simpa only [ModuleCat.comp_apply] using hnat
   rw [hnat']
-  have hcompat := ConcreteCategory.congr_hom (hpair_f p (q + 1))
+  have hcompat := ConcreteCategory.congr_hom hpair_f
     ((K.iCycles p).hom x ⊗ₜ[R] a)
-  simp only [moduleHom_comp_apply, moduleTensorHom_tmul] at hcompat
+  simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul] at hcompat
   rw [hcompat, ha]
   simp
 
@@ -142,11 +126,12 @@ private theorem pairHomology_delta_right_apply_cycles
     (P₁ : CochainGradedPairing K S.X₁ T.X₁)
     (P₂ : CochainGradedPairing K S.X₂ T.X₂)
     (P₃ : CochainGradedPairing K S.X₃ T.X₃)
-    (hpair_f : ∀ p q, P₁.pair p q ≫ T.f.f (p + q) =
-      (𝟙 (K.X p) ⊗ₘ S.f.f q) ≫ P₂.pair p q)
-    (hpair_g : ∀ p q, P₂.pair p q ≫ T.g.f (p + q) =
+    (p q : ℕ)
+    (hpair_f : P₁.pair p (q + 1) ≫ T.f.f (p + (q + 1)) =
+      (𝟙 (K.X p) ⊗ₘ S.f.f (q + 1)) ≫ P₂.pair p (q + 1))
+    (hpair_g : P₂.pair p q ≫ T.g.f (p + q) =
       (𝟙 (K.X p) ⊗ₘ S.g.f q) ≫ P₃.pair p q)
-    (p q : ℕ) (x : K.cycles p) (z : S.X₃.cycles q) :
+    (x : K.cycles p) (z : S.X₃.cycles q) :
     (T.X₁.homologyIsoOfEq
         (show p + (q + 1) = p + q + 1 by omega)).hom.hom
       ((P₁.pairHomology p (q + 1)).hom
@@ -169,7 +154,7 @@ private theorem pairHomology_delta_right_apply_cycles
   have hdy :
       (S.g.f (q + 1)).hom ((S.X₂.d q (q + 1)).hom y) = 0 := by
     have hcomm := ConcreteCategory.congr_hom (S.g.comm q (q + 1)) y
-    simp only [moduleHom_comp_apply] at hcomm
+    simp only [ModuleCat.comp_apply] at hcomm
     rw [← hcomm, hy]
     exact ConcreteCategory.congr_hom (S.X₃.iCycles_d q (q + 1)) z
   have hSq1 : (S.map
@@ -196,9 +181,9 @@ private theorem pairHomology_delta_right_apply_cycles
   let w : T.X₂.X (p + q) :=
     (P₂.pair p q).hom ((K.iCycles p).hom x ⊗ₜ[R] y)
   have hwg : (T.g.f (p + q)).hom w = (T.X₃.iCycles (p + q)).hom zT := by
-    have hcompat := ConcreteCategory.congr_hom (hpair_g p q)
+    have hcompat := ConcreteCategory.congr_hom hpair_g
       ((K.iCycles p).hom x ⊗ₜ[R] y)
-    simp only [moduleHom_comp_apply, moduleTensorHom_tmul] at hcompat
+    simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul] at hcompat
     rw [hy] at hcompat
     have hzT := pairCycles_i_apply R P₃ p q x z
     exact hcompat.trans hzT.symm
@@ -210,7 +195,7 @@ private theorem pairHomology_delta_right_apply_cycles
   let b : T.X₁.X (p + q + 1) := s • b₀
   have hbf : (T.f.f (p + q + 1)).hom b =
       (T.X₂.d (p + q) (p + q + 1)).hom w := by
-    exact right_preimage_eq_d R P₁ P₂ hpair_f p q x y a ha
+    exact right_preimage_eq_d R P₁ P₂ p q hpair_f x y a ha
   let bCycle : T.X₁.cycles (p + q + 1) :=
     T.X₁.cyclesMk b (p + q + 2)
       (CochainComplex.next ℕ (p + q + 1))
@@ -238,7 +223,7 @@ private theorem pairHomology_delta_right_apply_cycles
         (T.X₁.iCycles (p + q + 1)).hom c =
           (T.X₁.XIsoOfEq e).hom.hom
             ((T.X₁.iCycles (p + (q + 1))).hom c₀) := by
-      simpa only [moduleHom_comp_apply] using hc_i
+      simpa only [ModuleCat.comp_apply] using hc_i
     have hc₀_i := pairCycles_i_apply R P₁ p (q + 1) x aCycle
     change (T.X₁.iCycles (p + q + 1)).hom c =
       (T.X₁.iCycles (p + q + 1)).hom (s • bCycle)
@@ -260,7 +245,7 @@ private theorem pairHomology_delta_right_apply_cycles
       (T.X₁.homologyIsoOfEq e).hom.hom
           ((T.X₁.homologyπ (p + (q + 1))).hom c₀) =
         (T.X₁.homologyπ (p + q + 1)).hom c := by
-    simpa only [moduleHom_comp_apply] using htransport
+    simpa only [ModuleCat.comp_apply] using htransport
   rw [htransport']
   rw [pairHomology_π_apply R P₃ p q x z]
   rw [hdeltaT]
@@ -298,19 +283,20 @@ theorem pairHomology_delta_right
   induction t using TensorProduct.inductionOn with
   | add t₁ t₂ ht₁ ht₂ => simpa only [map_add] using congrArg₂ (· + ·) ht₁ ht₂
   | tmul x z =>
-      simpa only [moduleHom_comp_apply, moduleTensorHom_tmul,
-        moduleHom_zsmul_apply, ModuleCat.id_apply] using
+      simpa only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
+        ModuleCat.hom_zsmul, LinearMap.smul_apply, ModuleCat.id_apply] using
         pairHomology_delta_right_apply_cycles R hS hT P₁ P₂ P₃
-          hpair_f hpair_g p q x z
+          p q (hpair_f p (q + 1)) (hpair_g p q) x z
 
 private theorem left_preimage_eq_d
     {K : CochainComplex (ModuleCat.{u} R) ℕ}
     {S T : ShortComplex (CochainComplex (ModuleCat.{u} R) ℕ)}
     (P₁ : CochainGradedPairing S.X₁ K T.X₁)
     (P₂ : CochainGradedPairing S.X₂ K T.X₂)
-    (hpair_f : ∀ p q, P₁.pair p q ≫ T.f.f (p + q) =
-      (S.f.f p ⊗ₘ 𝟙 (K.X q)) ≫ P₂.pair p q)
-    (p q : ℕ) (y : S.X₂.X p) (x : K.cycles q)
+    (p q : ℕ)
+    (hpair_f : P₁.pair (p + 1) q ≫ T.f.f ((p + 1) + q) =
+      (S.f.f (p + 1) ⊗ₘ 𝟙 (K.X q)) ≫ P₂.pair (p + 1) q)
+    (y : S.X₂.X p) (x : K.cycles q)
     (a : S.X₁.X (p + 1))
     (ha : (S.f.f (p + 1)).hom a =
       (S.X₂.d p (p + 1)).hom y) :
@@ -336,11 +322,11 @@ private theorem left_preimage_eq_d
           ((T.f.f ((p + 1) + q)).hom
             ((P₁.pair (p + 1) q).hom
               (a ⊗ₜ[R] (K.iCycles q).hom x))) := by
-    simpa only [moduleHom_comp_apply] using hnat
+    simpa only [ModuleCat.comp_apply] using hnat
   rw [hnat']
-  have hcompat := ConcreteCategory.congr_hom (hpair_f (p + 1) q)
+  have hcompat := ConcreteCategory.congr_hom hpair_f
     (a ⊗ₜ[R] (K.iCycles q).hom x)
-  simp only [moduleHom_comp_apply, moduleTensorHom_tmul] at hcompat
+  simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul] at hcompat
   rw [hcompat, ha]
   simp
 
@@ -351,11 +337,12 @@ private theorem pairHomology_delta_left_apply_cycles
     (P₁ : CochainGradedPairing S.X₁ K T.X₁)
     (P₂ : CochainGradedPairing S.X₂ K T.X₂)
     (P₃ : CochainGradedPairing S.X₃ K T.X₃)
-    (hpair_f : ∀ p q, P₁.pair p q ≫ T.f.f (p + q) =
-      (S.f.f p ⊗ₘ 𝟙 (K.X q)) ≫ P₂.pair p q)
-    (hpair_g : ∀ p q, P₂.pair p q ≫ T.g.f (p + q) =
+    (p q : ℕ)
+    (hpair_f : P₁.pair (p + 1) q ≫ T.f.f ((p + 1) + q) =
+      (S.f.f (p + 1) ⊗ₘ 𝟙 (K.X q)) ≫ P₂.pair (p + 1) q)
+    (hpair_g : P₂.pair p q ≫ T.g.f (p + q) =
       (S.g.f p ⊗ₘ 𝟙 (K.X q)) ≫ P₃.pair p q)
-    (p q : ℕ) (z : S.X₃.cycles p) (x : K.cycles q) :
+    (z : S.X₃.cycles p) (x : K.cycles q) :
     (T.X₁.homologyIsoOfEq
         (show (p + 1) + q = p + q + 1 by omega)).hom.hom
       ((P₁.pairHomology (p + 1) q).hom
@@ -377,7 +364,7 @@ private theorem pairHomology_delta_left_apply_cycles
   have hdy :
       (S.g.f (p + 1)).hom ((S.X₂.d p (p + 1)).hom y) = 0 := by
     have hcomm := ConcreteCategory.congr_hom (S.g.comm p (p + 1)) y
-    simp only [moduleHom_comp_apply] at hcomm
+    simp only [ModuleCat.comp_apply] at hcomm
     rw [← hcomm, hy]
     exact ConcreteCategory.congr_hom (S.X₃.iCycles_d p (p + 1)) z
   have hSp1 : (S.map
@@ -404,9 +391,9 @@ private theorem pairHomology_delta_left_apply_cycles
   let w : T.X₂.X (p + q) :=
     (P₂.pair p q).hom (y ⊗ₜ[R] (K.iCycles q).hom x)
   have hwg : (T.g.f (p + q)).hom w = (T.X₃.iCycles (p + q)).hom zT := by
-    have hcompat := ConcreteCategory.congr_hom (hpair_g p q)
+    have hcompat := ConcreteCategory.congr_hom hpair_g
       (y ⊗ₜ[R] (K.iCycles q).hom x)
-    simp only [moduleHom_comp_apply, moduleTensorHom_tmul] at hcompat
+    simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul] at hcompat
     rw [hy] at hcompat
     have hzT := pairCycles_i_apply R P₃ p q z x
     exact hcompat.trans hzT.symm
@@ -416,7 +403,7 @@ private theorem pairHomology_delta_left_apply_cycles
       ((P₁.pair (p + 1) q).hom (a ⊗ₜ[R] (K.iCycles q).hom x))
   have hbf : (T.f.f (p + q + 1)).hom b =
       (T.X₂.d (p + q) (p + q + 1)).hom w := by
-    exact left_preimage_eq_d R P₁ P₂ hpair_f p q y x a ha
+    exact left_preimage_eq_d R P₁ P₂ p q hpair_f y x a ha
   let bCycle : T.X₁.cycles (p + q + 1) :=
     T.X₁.cyclesMk b (p + q + 2)
       (CochainComplex.next ℕ (p + q + 1))
@@ -444,7 +431,7 @@ private theorem pairHomology_delta_left_apply_cycles
         (T.X₁.iCycles (p + q + 1)).hom c =
           (T.X₁.XIsoOfEq e).hom.hom
             ((T.X₁.iCycles ((p + 1) + q)).hom c₀) := by
-      simpa only [moduleHom_comp_apply] using hc_i
+      simpa only [ModuleCat.comp_apply] using hc_i
     have hc₀_i := pairCycles_i_apply R P₁ (p + 1) q aCycle x
     change (T.X₁.iCycles (p + q + 1)).hom c =
       (T.X₁.iCycles (p + q + 1)).hom bCycle
@@ -457,7 +444,7 @@ private theorem pairHomology_delta_left_apply_cycles
       (T.X₁.homologyIsoOfEq e).hom.hom
           ((T.X₁.homologyπ ((p + 1) + q)).hom c₀) =
         (T.X₁.homologyπ (p + q + 1)).hom c := by
-    simpa only [moduleHom_comp_apply] using htransport
+    simpa only [ModuleCat.comp_apply] using htransport
   rw [htransport']
   rw [pairHomology_π_apply R P₃ p q z x]
   rw [hdeltaT, hc_eq]
@@ -493,9 +480,9 @@ theorem pairHomology_delta_left
   induction t using TensorProduct.inductionOn with
   | add t₁ t₂ ht₁ ht₂ => simpa only [map_add] using congrArg₂ (· + ·) ht₁ ht₂
   | tmul z x =>
-      simpa only [moduleHom_comp_apply, moduleTensorHom_tmul,
+      simpa only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
         ModuleCat.id_apply] using
         pairHomology_delta_left_apply_cycles R hS hT P₁ P₂ P₃
-          hpair_f hpair_g p q z x
+          p q (hpair_f (p + 1) q) (hpair_g p q) z x
 
 end HomologicalComplex.CochainGradedPairing

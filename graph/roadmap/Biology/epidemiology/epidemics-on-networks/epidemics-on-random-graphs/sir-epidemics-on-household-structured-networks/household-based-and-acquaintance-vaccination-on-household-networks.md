@@ -22,7 +22,10 @@ and the early epidemic is a 6-type household branching process (primary case nam
 
 ## Depends on
 
-- [Threshold and final size for SIR epidemics on households embedded in a configuration network](threshold-and-final-size-for-households-on-configuration-networks.md)
+- [Household-network SIR epidemic threshold](household-network-sir-epidemic-threshold.md)
+- [Household-network SIR major outbreak probability](household-network-sir-major-outbreak-probability.md)
+- [Household backward offspring mean equals forward](household-backward-offspring-mean-equals-forward.md)
+- [Household-network SIR major outbreak final size](household-network-sir-major-outbreak-final-size.md)
 
 ## Expansion
 

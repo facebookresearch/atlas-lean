@@ -12,8 +12,8 @@ public import MathlibExt.MeasureTheory.Measure.Lebesgue.SolidAngle
 public import Mathlib.Analysis.InnerProductSpace.TwoDim
 public import Mathlib.Analysis.SpecialFunctions.PolarCoord
 public import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import MathlibExt.MeasureTheory.Function.NullImageOfDifferentiable
 
 /-!
 # Solid angles of wedges
@@ -67,97 +67,6 @@ private noncomputable def coordGaussian (p : ℝ × ℝ) : ℝ≥0∞ :=
 private noncomputable def radialPolarFactor : ℝ≥0∞ :=
   ∫⁻ r in Set.Ioi (0 : ℝ), ENNReal.ofReal (r * Real.exp (-r ^ 2))
 
-private theorem radialPolarFactor_pos_ne_top :
-    0 < radialPolarFactor ∧ radialPolarFactor ≠ ⊤ := by
-  constructor
-  · have hlower : ENNReal.ofReal (Real.exp (-4)) * 1 ≤ radialPolarFactor := by
-      unfold radialPolarFactor
-      have step_a : ENNReal.ofReal (Real.exp (-4)) * 1 =
-          ∫⁻ _r in Set.Ioc (1 : ℝ) 2, ENNReal.ofReal (Real.exp (-4)) := by
-        rw [MeasureTheory.setLIntegral_const, Real.volume_Ioc]
-        norm_num [mul_comm]
-      have step_b : (∫⁻ _r in Set.Ioc (1 : ℝ) 2, ENNReal.ofReal (Real.exp (-4))) ≤
-          ∫⁻ r in Set.Ioc (1 : ℝ) 2, ENNReal.ofReal (r * Real.exp (-r ^ 2)) := by
-        apply MeasureTheory.lintegral_mono_ae
-        filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioc] with r hr
-        apply ENNReal.ofReal_le_ofReal
-        have hr1 : (1 : ℝ) ≤ r := hr.1.le
-        have hr2 : r ≤ 2 := hr.2
-        have hexp : Real.exp (-4) ≤ Real.exp (-r ^ 2) :=
-          Real.exp_le_exp.mpr (by nlinarith)
-        calc Real.exp (-4) = 1 * Real.exp (-4) := (one_mul _).symm
-          _ ≤ r * Real.exp (-r ^ 2) :=
-            mul_le_mul hr1 hexp (Real.exp_nonneg _) (by linarith)
-      have step_c : (∫⁻ r in Set.Ioc (1 : ℝ) 2, ENNReal.ofReal (r * Real.exp (-r ^ 2))) ≤
-          ∫⁻ r in Set.Ioi (0 : ℝ), ENNReal.ofReal (r * Real.exp (-r ^ 2)) :=
-        MeasureTheory.lintegral_mono_set (fun r hr => by
-          have hr1 : (1 : ℝ) < r := hr.1
-          exact Set.mem_Ioi.mpr (by linarith))
-      exact step_a.le.trans (step_b.trans step_c)
-    have hpos : (0 : ℝ≥0∞) < ENNReal.ofReal (Real.exp (-4)) * 1 := by positivity
-    exact lt_of_lt_of_le hpos hlower
-  · have hint : MeasureTheory.IntegrableOn (fun r : ℝ => r * Real.exp (-r ^ 2))
-        (Set.Ioi (0 : ℝ)) := by
-      have h := integrableOn_rpow_mul_exp_neg_mul_sq (b := (1 : ℝ)) one_pos
-        (s := (1 : ℝ)) (by norm_num)
-      refine h.congr_fun (fun r _hr => ?_) measurableSet_Ioi
-      simp only [Real.rpow_one, neg_one_mul]
-    have hfin := hint.setLIntegral_lt_top (μ := MeasureTheory.volume)
-    exact ne_top_of_lt hfin
-
-private theorem integral_rect_gaussian {a b : ℝ} :
-    (∫⁻ p in Set.Ioi (0 : ℝ) ×ˢ Set.Ioo a b,
-      ENNReal.ofReal (p.1 * Real.exp (-p.1 ^ 2))) =
-      radialPolarFactor * ENNReal.ofReal (b - a) := by
-  classical
-  set rect : Set (ℝ × ℝ) := Set.Ioi (0 : ℝ) ×ˢ Set.Ioo a b with rect_def
-  have rect_meas : MeasurableSet rect := measurableSet_Ioi.prod measurableSet_Ioo
-  have F_meas : Measurable (fun p : ℝ × ℝ => ENNReal.ofReal (p.1 * Real.exp (-p.1 ^ 2))) :=
-    ENNReal.measurable_ofReal.comp
-      (measurable_fst.mul
-        (Real.measurable_exp.comp ((measurable_fst.pow_const 2).neg)))
-  rw [← MeasureTheory.lintegral_indicator rect_meas]
-  change (∫⁻ a : ℝ × ℝ, rect.indicator
-      (fun p : ℝ × ℝ => ENNReal.ofReal (p.1 * Real.exp (-p.1 ^ 2))) a
-      ∂(MeasureTheory.volume.prod MeasureTheory.volume)) = _
-  rw [MeasureTheory.lintegral_prod _
-    (Measurable.indicator F_meas rect_meas).aemeasurable]
-  have hinner : ∀ r : ℝ, (∫⁻ φ : ℝ, rect.indicator
-        (fun p : ℝ × ℝ => ENNReal.ofReal (p.1 * Real.exp (-p.1 ^ 2))) (r, φ)) =
-      (Set.Ioi (0 : ℝ)).indicator
-        (fun r : ℝ => ENNReal.ofReal (b - a) * ENNReal.ofReal (r * Real.exp (-r ^ 2))) r := by
-    intro r
-    by_cases hr : r ∈ Set.Ioi (0 : ℝ)
-    · rw [Set.indicator_of_mem hr]
-      have hset : (∫⁻ φ : ℝ, rect.indicator
-            (fun p : ℝ × ℝ => ENNReal.ofReal (p.1 * Real.exp (-p.1 ^ 2))) (r, φ)) =
-          ∫⁻ _φ in Set.Ioo a b, ENNReal.ofReal (r * Real.exp (-r ^ 2)) := by
-        rw [← MeasureTheory.lintegral_indicator measurableSet_Ioo]
-        apply MeasureTheory.lintegral_congr
-        intro φ
-        by_cases hφ : φ ∈ Set.Ioo a b
-        · rw [Set.indicator_of_mem (Set.mem_prod.mpr ⟨hr, hφ⟩), Set.indicator_of_mem hφ]
-        · rw [Set.indicator_of_notMem (fun h => hφ (Set.mem_prod.mp h).2),
-            Set.indicator_of_notMem hφ]
-      rw [hset, MeasureTheory.setLIntegral_const, Real.volume_Ioo]
-      exact mul_comm _ _
-    · rw [Set.indicator_of_notMem hr]
-      rw [MeasureTheory.lintegral_congr_ae
-        (Filter.Eventually.of_forall (fun φ => by
-          apply Set.indicator_of_notMem
-          intro h
-          exact hr h.1))]
-      simp
-  rw [MeasureTheory.lintegral_congr hinner]
-  rw [MeasureTheory.lintegral_indicator measurableSet_Ioi]
-  unfold radialPolarFactor
-  rw [MeasureTheory.lintegral_const_mul (ENNReal.ofReal (b - a))
-    (f := fun r : ℝ => ENNReal.ofReal (r * Real.exp (-r ^ 2)))
-    (ENNReal.measurable_ofReal.comp
-      (measurable_id.mul
-        (Real.measurable_exp.comp ((measurable_id.pow_const 2).neg))))]
-  exact mul_comm _ _
-
 /-- In polar coordinates `p = (r, φ)` with `p ∈ polarCoord.target`, the Jacobian `r` times the
 Gaussian density at `polarCoord.symm p` is `r * exp (-r ^ 2)`. -/
 private theorem polar_weight_coordGaussian {p : ℝ × ℝ} (hp : p ∈ polarCoord.target) :
@@ -185,9 +94,9 @@ private theorem coordGaussian_total :
   rw [MeasureTheory.setLIntegral_congr_fun polarCoord.open_target.measurableSet
     (fun p hp => polar_weight_coordGaussian hp)]
   rw [show polarCoord.target = Set.Ioi (0 : ℝ) ×ˢ Set.Ioo (-Real.pi) Real.pi from rfl]
-  rw [integral_rect_gaussian]
-  congr 1
-  congr 1
+  rw [MeasureTheory.Measure.volume_eq_prod, MeasureTheory.setLIntegral_prod_symm _ (by fun_prop)]
+  simp only [MeasureTheory.setLIntegral_const, Real.volume_Ioo, radialPolarFactor]
+  congr 2
   ring
 
 private theorem coordGaussian_polarSector {θ : ℝ} (hθ0 : 0 < θ) (hθπ : θ < Real.pi) :
@@ -232,8 +141,9 @@ private theorem coordGaussian_polarSector {θ : ℝ} (hθ0 : 0 < θ) (hθπ : θ
       ∫⁻ p in rect, (fun q : ℝ × ℝ => ENNReal.ofReal (q.1 * Real.exp (-q.1 ^ 2))) p := by
     rw [MeasureTheory.setLIntegral_indicator rect_meas]
     rw [Set.inter_eq_left.mpr rect_sub_target]
-  rw [htarget, rect_def, integral_rect_gaussian]
-  simp
+  rw [htarget, rect_def, MeasureTheory.Measure.volume_eq_prod,
+    MeasureTheory.setLIntegral_prod_symm _ (by fun_prop)]
+  simp only [MeasureTheory.setLIntegral_const, Real.volume_Ioo, radialPolarFactor, sub_zero]
 
 end PolarSector
 
@@ -416,29 +326,6 @@ end AdaptedCoordinates
 
 section SectorAE
 
-private theorem line_volume_zero (d : ℝ × ℝ) (hd : d ≠ 0) :
-    MeasureTheory.volume (Set.range (fun t : ℝ => t • d)) = 0 := by
-  have hspan : (Submodule.span ℝ {d} : Submodule ℝ (ℝ × ℝ)) ≠ ⊤ := by
-    intro htop
-    have h1 : Module.finrank ℝ (Submodule.span ℝ {d} : Submodule ℝ (ℝ × ℝ)) = 1 :=
-      finrank_span_singleton hd
-    have h2 : Module.finrank ℝ (Submodule.span ℝ {d} : Submodule ℝ (ℝ × ℝ)) = 2 := by
-      rw [htop, finrank_top]
-      simp [Module.finrank_prod]
-    omega
-  have hzero := MeasureTheory.Measure.addHaar_submodule MeasureTheory.volume
-    (Submodule.span ℝ {d} : Submodule ℝ (ℝ × ℝ)) hspan
-  have hrange : Set.range (fun t : ℝ => t • d) =
-      ((Submodule.span ℝ {d} : Submodule ℝ (ℝ × ℝ)) : Set (ℝ × ℝ)) := by
-    ext p
-    constructor
-    · rintro ⟨t, rfl⟩
-      exact (Submodule.span ℝ {d}).smul_mem t (Submodule.subset_span (Set.mem_singleton _))
-    · intro hp
-      obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.mp hp
-      exact ⟨t, ht⟩
-  exact hrange ▸ hzero
-
 private theorem sector_subset_coneSet {θ : ℝ} (hθ0 : 0 < θ) (hθπ : θ < Real.pi) :
     polarCoord.symm '' (Set.Ioi (0 : ℝ) ×ˢ Set.Ioo 0 θ) ⊆ coneSet θ := by
   have hsin : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi hθ0 hθπ
@@ -541,15 +428,10 @@ private theorem coneSet_ae_eq_sector {θ : ℝ} (hθ0 : 0 < θ) (hθπ : θ < Re
   constructor
   · apply MeasureTheory.measure_mono_null (coneSet_diff_sector_subset hθ0 hθπ)
     rw [MeasureTheory.measure_union_null_iff]
-    constructor
-    · exact line_volume_zero ((1, 0) : ℝ × ℝ) (by simp)
-    · exact line_volume_zero (Real.cos θ, Real.sin θ) (by
-        intro hzero
-        have h1 : Real.cos θ = 0 := congrArg Prod.fst hzero
-        have h2 : Real.sin θ = 0 := congrArg Prod.snd hzero
-        have := Real.cos_sq_add_sin_sq θ
-        rw [h1, h2] at this
-        norm_num at this)
+    constructor <;>
+      simpa only [Set.image_univ] using
+        DifferentiableOn.addHaar_image_eq_zero_of_finrank_lt_finrank MeasureTheory.volume
+          (f := fun t : ℝ => t • _) (s := Set.univ) (by fun_prop) (by simp [Module.finrank_prod])
   · apply MeasureTheory.measure_mono_null _
       (MeasureTheory.measure_empty (μ := MeasureTheory.volume))
     intro p hp
@@ -682,10 +564,12 @@ private theorem solidAngle_hull_pair_of_norm_eq_one {u v : Plane} (hu : ‖u‖ 
       exact Set.image_univ_of_surjective (coordEquiv b).surjective
     rw [← gaussianMass_coord_image b MeasurableSet.univ, himage, MeasureTheory.setLIntegral_univ]
     exact coordGaussian_total
+  obtain ⟨hpos, htop⟩ := gaussianMass_univ_pos_ne_top (E := Plane)
+  have hne := ENNReal.toReal_ne_zero.mpr ⟨hpos.ne', htop⟩
+  rw [hden, ENNReal.toReal_mul] at hne
   rw [hnum, hden, ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal h0.le,
-    ENNReal.toReal_ofReal (by positivity : (0 : ℝ) ≤ 2 * Real.pi)]
-  obtain ⟨hRpos, hRtop⟩ := radialPolarFactor_pos_ne_top
-  rw [mul_div_mul_left _ _ (ENNReal.toReal_ne_zero.mpr ⟨hRpos.ne', hRtop⟩)]
+    ENNReal.toReal_ofReal (by positivity : (0 : ℝ) ≤ 2 * Real.pi),
+    mul_div_mul_left _ _ (left_ne_zero_of_mul hne)]
 
 /-- **Solid angle of a planar wedge.** In a two-dimensional real inner product space, the wedge
 `PointedCone.hull ℝ {u, v}` (the vectors `a • u + b • v`, `a, b ≥ 0`) spanned by nonzero vectors

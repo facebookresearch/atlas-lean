@@ -10,21 +10,6 @@ $$\frac{1}{n}\sum_{k=0}^{n-1} f(X_k)\longrightarrow\sum_{y\in S}\pi(y)f(y).$$
 
 Neither assertion requires aperiodicity.
 
-## Depends on
-
-- [Finite-state Markov chain with a given transition matrix](../../stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/is-finite-markov-chain.md)
-- [Stationary law from a return cycle](../../stationary-laws-reversibility-and-absorption-in-finite-chains/stationary-law-from-return-cycle.md)
-- [Irreducible stochastic matrix](../../stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-irreducible.md)
-- [Stationary vector](../../stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md)
-
-## Proof depends on
-
-- [Geometric return tail for a finite irreducible Markov chain](geometric-return-tail-for-a-finite-irreducible-markov-chain.md)
-- [Strong Markov property for a.s.-finite stopping times](../../markov-and-strong-markov-properties/strong-markov-chain-ae-finite.md)
-- [Chebyshev's inequality](../../../moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
-- [Variance of a finite sum](../../../moments/variances-and-covariances/centering-and-variance-of-finite-sums/variance-sum-eq-sum-variance-add.md)
-- [First Borel–Cantelli lemma for outer measures](../../../foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
-
 ## Proof
 
 Fix $y$. The first hit $H_y$ is finite almost surely. Starting at that hit, the successive positive return increments $D_1,D_2,\ldots$ are independent and identically distributed by the strong Markov property: at each return the conditional law of the next increment given the stopped past is the same law as that of the first positive return started at $y$. The geometric return bound gives them finite variance. Set $A_j=\sum_{i=1}^j D_i$, $A_0=0$, and $m_y=\mathbb E_yR_y\geq 1$.

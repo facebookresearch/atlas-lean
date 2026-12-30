@@ -467,12 +467,6 @@ analysis](likelihood-le-mle-mle-cov.md). -/
 noncomputable def mleCov : Matrix ι ι ℝ :=
   scatter y x (mleMean y x)
 
-private theorem sum_members_quad (S : Matrix ι ι ℝ) (μ : C → ι → ℝ) :
-    ∑ c, ∑ k ∈ members y c, quad S (x k - μ c) = ∑ k, quad S (x k - μ (y k)) := by
-  rw [← sum_fiberwise univ y fun k => quad S (x k - μ (y k))]
-  refine sum_congr rfl fun c _ => sum_congr rfl fun k hk => ?_
-  rw [(mem_filter.1 hk).2]
-
 omit [Fintype C] [DecidableEq C] in
 /-- The likelihood with the residuals summed over the examples. -/
 private theorem likelihood_eq_prod (p : Params C ι) (hS : 0 < p.prec.det) :

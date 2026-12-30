@@ -13,7 +13,7 @@ public import Mathlib.Geometry.Euclidean.Volume.Measure
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.SphereRestrictionExponentLowerBoundThreeHolds
-public import MathlibExt.Analysis.SphereRestrictionExponentUpperBoundInfinityHolds
+public import MathlibExt.Analysis.SphereRestrictionExponentSteinTomas
 
 @[expose] public section
 
@@ -27,6 +27,8 @@ definition `upperBoundInfinity` is defined in
 The Fourier extension estimate on the unit
 sphere, the infimal finite admissible exponent, and the lower-bound row are
 defined in `MathlibExt.Analysis.SphereRestrictionExponentLowerBoundThreeHolds`.
+The `L²` estimate `SteinTomasL2Estimate` and `SteinTomasL2Estimate_holds` are in
+`MathlibExt.Analysis.SphereRestrictionExponentSteinTomas`.
 The historical analytic bounds in this file are recorded as propositions, not
 asserted as proved theorems. The theorem `lowerBoundThree_holds` is proved in
 `MathlibExt.Analysis.SphereRestrictionExponentLowerBoundThreeHolds`. The theorem
@@ -43,19 +45,6 @@ open scoped ENNReal
 open MeasureTheory
 
 namespace MathlibExt.Analysis.SphereRestrictionExponentWanted
-
-/--
-The source's explicit Stein--Tomas refinement: the exponent-four estimate has
-an `L²(S²)` norm on the right-hand side.
--/
-def SteinTomasL2Estimate : Prop :=
-  ∃ C : ENNReal, C < ⊤ ∧ ∀ f : AmbientSpace → ℂ,
-    MemLp f 2 surfaceMeasure →
-      (∀ x : AmbientSpace,
-        Integrable
-          (fun y => (Real.fourierChar (-(inner ℝ y x)) : ℂ) * f y)
-          surfaceMeasure) ∧
-      eLpNorm (extension f) 4 volume ≤ C * eLpNorm f 2 surfaceMeasure
 
 /-- Stein's 1967 row: `C₄₆ ≤ 6`. -/
 def upperBoundSix : Prop := restrictionExponent ≤ (6 : ENNReal)
@@ -224,18 +213,5 @@ analysis, in Harmonic analysis in Euclidean spaces, Proc. Sympos. Pure Math. 35,
 Soc., 1979, 3–20.
 -/
 public theorem_wanted conjectureRestrictionExponentEqThree_holds : conjectureRestrictionExponentEqThree
-
-/--
-The statement that the Stein--Tomas `L²` estimate holds: the Fourier extension from the unit
-two-sphere is bounded from `L²(S²)` to `L⁴(ℝ³)`.
-
-Source: Optimization Problems `constants/46a.md` at `f2042cd6e5b4b70634ebd41b9e45282ae982ee6c`,
-upper-bound row `4` ("From the Stein–Tomas theorem") and its note that in the Tomas–Stein theorem
-the right-hand side can be the `L²(S²)` norm: P. A. Tomas, A restriction theorem for the Fourier
-transform, Bull. Amer. Math. Soc. 81 (1975), no. 2, 477–478; E. M. Stein, Harmonic Analysis:
-Real-Variable Methods, Orthogonality, and Oscillatory Integrals, Princeton Math. Ser. 43, Princeton
-University Press, 1993.
--/
-public theorem_wanted SteinTomasL2Estimate_holds : SteinTomasL2Estimate
 
 end MathlibExt.Analysis.SphereRestrictionExponentWanted

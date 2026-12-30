@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/speculative-noninterference/window-at-most.md"}], "id": "af_5101891ebdeb60f143e7fec5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.Security.MuASM.PredictionOracle.WindowAtMost"}}]}

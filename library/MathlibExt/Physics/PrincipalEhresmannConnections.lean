@@ -237,9 +237,6 @@ private def integralOperator [CompleteSpace E] : C(𝕋, E) →L[ℝ] C(𝕋, E)
         _ ≤ ‖γ‖ * 2 := mul_le_mul_of_nonneg_left ht (norm_nonneg _)
         _ = 2 * ‖γ‖ := mul_comm _ _)
 
-private lemma integralOperator_apply [CompleteSpace E] (γ : C(𝕋, E)) (t : 𝕋) :
-    integralOperator γ t = primitive γ t := rfl
-
 private def nemytskii (g : E → F) (hg : Continuous g) : C(𝕋, E) → C(𝕋, F) :=
   fun γ => (⟨g, hg⟩ : C(E, F)).comp γ
 

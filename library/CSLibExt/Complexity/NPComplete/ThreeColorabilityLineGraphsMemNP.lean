@@ -41,13 +41,13 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 variable {n : ℕ} {α : Type} {G : SimpleGraph (Fin n)}
 
-private def Same (p q : α × α) : Prop :=
+@[expose] public def Same (p q : α × α) : Prop :=
   (p.1 = q.1 ∧ p.2 = q.2) ∨ (p.1 = q.2 ∧ p.2 = q.1)
 
-private def Meet (p q : α × α) : Prop :=
+@[expose] public def Meet (p q : α × α) : Prop :=
   p.1 = q.1 ∨ p.1 = q.2 ∨ p.2 = q.1 ∨ p.2 = q.2
 
-private def Represents (G : SimpleGraph (Fin n)) (p : Fin n → α × α) : Prop :=
+@[expose] public def Represents (G : SimpleGraph (Fin n)) (p : Fin n → α × α) : Prop :=
   (∀ v, (p v).1 ≠ (p v).2) ∧ ∀ u v, u ≠ v →
     ¬ Same (p u) (p v) ∧ (Meet (p u) (p v) ↔ G.Adj u v)
 
@@ -97,7 +97,7 @@ private theorem of_lineGraph (h : MetaMathlibExt.SimpleGraph.IsLineGraph G) :
     ⟨lt_of_lt_of_le (q v).1.isLt hk, lt_of_lt_of_le (q v).2.isLt hk⟩⟩
   simpa only [Represents, Same, Meet, ne_eq, Fin.ext_iff] using hq
 
-private theorem to_lineGraph {p : Fin n → α × α} (hp : Represents G p) :
+public theorem to_lineGraph {p : Fin n → α × α} (hp : Represents G p) :
     MetaMathlibExt.SimpleGraph.IsLineGraph G := by
   classical
   obtain ⟨k, -, q, hq⟩ := renumber hp

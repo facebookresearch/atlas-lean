@@ -12,6 +12,7 @@ Polymerase chain reaction modelled as a population-size-dependent Galton–Watso
 - [Replication probabilities lie between zero and the efficiency](replication-prob-mem-icc.md)
 - [Second form of the PCR mean map](mean-map-eq-sub.md)
 - [Zero is a fixed point of the PCR mean map](mean-map-iterate-zero.md)
+- [Tendsto mean Map iff](tendsto-mean-map-iff.md)
 - [Lipschitz bound for iterates of the mean map](abs-mean-map-iterate-sub-le.md)
 - [The PCR counts are dominated by the linear replication process](molecule-count-le-linear.md)
 - [Conditional mean of the next density](set-integral-density-succ.md)

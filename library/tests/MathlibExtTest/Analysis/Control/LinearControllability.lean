@@ -21,7 +21,7 @@ subspace contains `B u = u` for every `u`. -/
 example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [Nontrivial E] (A : E →L[ℝ] E) {T : ℝ} (hT : 0 < T) :
     IsControllableOn A (ContinuousLinearMap.id ℝ E) T := by
-  rw [isControllableOn_iff_kalman A _ hT, eq_top_iff]
+  rw [isControllableOn_iff_kalman A _ hT.ne', eq_top_iff]
   intro x _
   exact Submodule.subset_span ⟨0, Module.finrank_pos, x, by simp⟩
 
@@ -30,13 +30,13 @@ example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDime
 example {E U : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [Nontrivial E] [NormedAddCommGroup U] [InnerProductSpace ℝ U] [FiniteDimensional ℝ U]
     (A : E →L[ℝ] E) {T : ℝ} (hT : 0 < T) : ¬ IsControllableOn A (0 : U →L[ℝ] E) T := by
-  rw [isControllableOn_iff_kalman A _ hT, kalmanSubspace_eq_top_iff]
+  rw [isControllableOn_iff_kalman A _ hT.ne', kalmanSubspace_eq_top_iff]
   intro h
   obtain ⟨η, hη⟩ := exists_ne (0 : E)
   exact hη (h η fun k v => by simp)
 
 /-- At `T = 0` nothing nontrivial is controllable: the endpoint equals the starting point. The
-hypothesis `0 < T` of the criteria is therefore needed. -/
+hypothesis `T ≠ 0` of the Kalman criterion is therefore needed. -/
 example {E U : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [Nontrivial E] [NormedAddCommGroup U] [InnerProductSpace ℝ U] [FiniteDimensional ℝ U]
     (A : E →L[ℝ] E) (B : U →L[ℝ] E) : ¬ IsControllableOn A B 0 := by

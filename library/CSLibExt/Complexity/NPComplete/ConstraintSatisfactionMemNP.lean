@@ -10,13 +10,12 @@ module
 
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.TheoryOfComputation.ConstraintSatisfaction
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
+import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
+import CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import MathlibExt.Computability.TuringMachine.Composition
 
 /-!
 # CSP(A) belongs to NP
@@ -40,18 +39,10 @@ stays short when `n` is large.
   that lists `(x, f x)` at each occurrence of an element `x` in a tuple of `X`; that certificate
   has at most `(2 b + 11) (|x| + 1)²` bits on an encoding `x` of `X`, where `b` is the number of
   binary digits of `m` (`length_certificateOf_le_of_decode`).
-* `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
-  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
-  it to `check`.
+* `checkPoly`: polynomial-time tests on decoded inputs, using `BusRouting.Reads.zip` to
+  compare signatures, relations and tuples position by position.
 * `cspDec_mem_NP`: `CSP(A)` belongs to NP for every triple `A`; `csp_mem_NP`: the statement for
   well-formed templates.
-
-The raw checks of tuples, of certificate pairs and of their consistency, and the length bound for
-an encoded list of pairs, follow the private helpers of
-`CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`. The exact length of an encoded
-list of pairs is `encoded_pairs_length` of
-`MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification`, in
-`CSLibExt.Complexity.NPComplete.GraphColoring.Membership`, which this module does not import.
 -/
 
 @[expose] public section
@@ -60,7 +51,9 @@ namespace MetaMathlibExt.Complexity.CSP
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt.Complexity.NPComplete DecodedInputTests
+open ConjunctiveBooleanQuery (length_encode_pairs_le)
+open MinimumEquivalentDigraph (size_decodeNat_le)
 
 /-! ### The check on decoded structures -/
 
@@ -253,239 +246,57 @@ private theorem check_complete {A X : FinRelStruct} (hw : StructWellFormed X) (h
     rw [hp₂]
     exact hfA _ (hent hR ht hx)
 
-/-! ### The check on raw bit strings -/
+/-! ### Polynomial-time tests on decoded inputs -/
 
-/-- A tuple `t`, read on `delimit (delimit N ++ D) ++ t`: it has `D` entries, each below `N`. -/
-private def tupleOkRaw (c t : List Bool) : Bool :=
-  frameCountEq (afterFrame c) t &&
-    allF (fun N e => decide (decodeNat e < decodeNat N)) (firstFrame c) t
-
-/-- A relation `R` of arity `D`, read on `delimit N ++ delimit D ++ R`. -/
-private def relationOkRaw (N D R : List Bool) : Bool :=
-  allF tupleOkRaw (delimit N ++ D) R
-
-/-- A certificate pair `p` equal to the pair `k`, read on `delimit k ++ p`. -/
-private def pairEqRaw (k p : List Bool) : Bool :=
-  decide (decodeNat (firstFrame p) = decodeNat (firstFrame k)) &&
-    decide (decodeNat (afterFrame p) = decodeNat (afterFrame k))
-
-/-- The certificate `T` lists the pair `(a, b)`, read on `delimit T ++ delimit a ++ b`. -/
-private def entryRaw (T a b : List Bool) : Bool :=
-  anyF pairEqRaw (delimit a ++ b) T
-
-/-- The certificate `T` sends the tuple `t` to the tuple `u`, read on
-`delimit (delimit T ++ t) ++ u`. -/
-private def tupleMatchRaw (c u : List Bool) : Bool :=
-  all2 entryRaw (firstFrame c) (afterFrame c) u
-
-/-- The certificate `T` sends the tuple `t` to some tuple of the relation `U`, read on
-`delimit (delimit T ++ U) ++ t`. -/
-private def tupleHomRaw (c t : List Bool) : Bool :=
-  anyF tupleMatchRaw (delimit (firstFrame c) ++ t) (afterFrame c)
-
-/-- The certificate `T` sends every tuple of the relation `R` to some tuple of the relation `U`,
-read on `delimit T ++ delimit R ++ U`. -/
-private def relationHomRaw (T R U : List Bool) : Bool :=
-  allF tupleHomRaw (delimit T ++ U) R
-
-/-- Two certificate pairs `p` and `q` that agree when their elements agree, read on
-`delimit p ++ q`. -/
-private def consistentRaw (p q : List Bool) : Bool :=
-  !decide (decodeNat (firstFrame p) = decodeNat (firstFrame q)) ||
-    decide (decodeNat (afterFrame p) = decodeNat (afterFrame q))
-
-/-- The check on a raw structure `x` and a raw certificate `w`, for the triple `A`. -/
-private def checkRaw (A : FinRelStruct) (x w : List Bool) : Bool :=
-  allF (fun c r => decide (decodeNat c < decodeNat r)) [] (firstFrame x) &&
-    decide (decodeNat [] < decodeNat (firstFrame (afterFrame x))) &&
-    all2 relationOkRaw (firstFrame (afterFrame x)) (firstFrame x) (afterFrame (afterFrame x)) &&
-    all2 (fun _ a b => decide (decodeNat a = decodeNat b)) [] (firstFrame x) (bitEncode A.1) &&
-    all2 relationHomRaw w (afterFrame (afterFrame x)) (bitEncode (templateRels A)) &&
-    allF (fun T p => allF consistentRaw p T) w w &&
-    allF (fun c p => decide (decodeNat (afterFrame p) < decodeNat c)) (bitEncode A.2.1) w &&
-    decide (decodeNat [] < decodeNat (bitEncode A.2.1))
-
-/-- **The verifier.** The structure and the certificate decode, and the check passes. -/
-private def verify (A : FinRelStruct) (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := FinRelStruct) q.1).isSome && (bitDecode (α := Certificate) q.2).isSome &&
-    checkRaw A q.1 q.2
-
-/-! ### The raw check reads the decoded structure -/
-
-private theorem tupleOkRaw_eq (N D t : List Bool) {tl : List ℕ}
-    (ht : bitDecode (α := List ℕ) t = some tl) :
-    tupleOkRaw (delimit N ++ D) t =
-      (decide (tl.length = decodeNat D) && tl.all fun e => decide (e < decodeNat N)) := by
-  simp only [tupleOkRaw, firstFrame_delimit, afterFrame_delimit, frameCountEq_decode ht]
-  rw [allF_decode ht]
-  intro e v he
-  rw [Option.some.inj he]
-
-private theorem relationOkRaw_eq (N D R : List Bool) {r : ℕ} {rel : List (List ℕ)}
-    (hD : bitDecode (α := ℕ) D = some r) (hR : bitDecode R = some rel) :
-    relationOkRaw N D R = relationOk (decodeNat N) r rel := by
-  simp only [relationOkRaw, relationOk]
-  rw [allF_decode hR]
-  intro t tl ht
-  rw [tupleOkRaw_eq N D t ht, Option.some.inj hD]
-
-private theorem entryRaw_eq (Tw a b : List Bool) {T : Certificate} {u v : ℕ}
-    (hT : bitDecode Tw = some T) (ha : bitDecode (α := ℕ) a = some u)
-    (hb : bitDecode (α := ℕ) b = some v) : entryRaw Tw a b = entryIn T u v := by
-  simp only [entryRaw, entryIn]
-  rw [anyF_decode hT]
-  intro p q hp
-  obtain ⟨q₁, q₂⟩ := q
-  obtain ⟨hp₁, hp₂⟩ := decode_pair_fields hp
-  simp only [pairEqRaw, firstFrame_delimit, afterFrame_delimit, Option.some.inj hp₁,
-    Option.some.inj hp₂, Option.some.inj ha, Option.some.inj hb]
-
-private theorem relationHomRaw_eq (Tw R U : List Bool) {T : Certificate}
-    {rel urel : List (List ℕ)} (hT : bitDecode Tw = some T) (hR : bitDecode R = some rel)
-    (hU : bitDecode U = some urel) : relationHomRaw Tw R U = relationHom T rel urel := by
-  simp only [relationHomRaw, relationHom]
-  rw [allF_decode hR]
-  intro t tl ht
-  simp only [tupleHomRaw, firstFrame_delimit, afterFrame_delimit]
-  rw [anyF_decode hU]
-  intro u ul hu
-  simp only [tupleMatchRaw, firstFrame_delimit, afterFrame_delimit, tupleMatch]
-  exact all2_decode ht hu fun a b v v' ha hb => entryRaw_eq Tw a b hT ha hb
-
-private theorem consistent_eq {p q : List Bool} {x y : ℕ × ℕ} (hp : bitDecode p = some x)
-    (hq : bitDecode q = some y) :
-    consistentRaw p q = (!decide (x.1 = y.1) || decide (x.2 = y.2)) := by
-  obtain ⟨hp₁, hp₂⟩ := decode_pair_fields hp
-  obtain ⟨hq₁, hq₂⟩ := decode_pair_fields hq
-  simp only [consistentRaw, Option.some.inj hp₁, Option.some.inj hp₂,
-    Option.some.inj hq₁, Option.some.inj hq₂]
-
-/-- On a decoded structure and certificate, the raw check is the check. -/
-private theorem checkRaw_eq (A : FinRelStruct) {x w : List Bool} {X : FinRelStruct}
-    {T : Certificate} (hx : bitDecode x = some X) (hw : bitDecode w = some T) :
-    checkRaw A x w = check A X T := by
-  obtain ⟨σ, n, Rs⟩ := X
-  obtain ⟨hS, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hN, hR⟩ := decode_pair_fields hx₁
-  have en : decodeNat (firstFrame (afterFrame x)) = n := Option.some.inj hN
-  have em : decodeNat (bitEncode A.2.1) = A.2.1 := Option.some.inj (bitDecode_bitEncode A.2.1)
-  have e0 : decodeNat [] = 0 := rfl
-  simp only [checkRaw, check]
-  rw [allF_decode (Q := fun r => decide (0 < r)) hS (fun b r hb => by
-      rw [Option.some.inj hb, e0]),
-    all2_decode hS hR (fun D R r rel hD hR => relationOkRaw_eq _ D R hD hR),
-    all2_decode hS (bitDecode_bitEncode A.1) (fun a b u v ha hb => by
-      rw [Option.some.inj ha, Option.some.inj hb]),
-    all2_decode hR (bitDecode_bitEncode (templateRels A)) (fun R U rel urel hR hU =>
-      relationHomRaw_eq w R U hw hR hU),
-    allF_decode hw (fun p y hp => by
-      rw [allF_decode hw (fun q z hq => consistent_eq hp hq)]),
-    allF_decode (Q := fun p => decide (p.2 < A.2.1)) hw (fun p y hp => by
-      rw [Option.some.inj (decode_pair_fields hp).2, em]),
-    en, em, e0]
-  rfl
-
-private theorem verify_of_decode (A : FinRelStruct) {x w : List Bool} {X : FinRelStruct}
-    {T : Certificate} (hx : bitDecode x = some X) (hw : bitDecode w = some T) :
-    verify A (x, w) = check A X T := by
-  simp [verify, hx, hw, checkRaw_eq A hx hw]
-
-private theorem verify_of_decode_none_left (A : FinRelStruct) {x : List Bool}
-    (hx : bitDecode (α := FinRelStruct) x = none) (w : List Bool) : verify A (x, w) = false := by
-  simp [verify, hx]
-
-private theorem verify_of_decode_none_right (A : FinRelStruct) {w : List Bool}
-    (hw : bitDecode (α := Certificate) w = none) (x : List Bool) : verify A (x, w) = false := by
-  simp [verify, hw]
-
-/-! ### The verifier is polynomial-time -/
-
-private theorem polyCheckRaw (A : FinRelStruct) {X W : List Bool → List Bool}
-    (hX : IsPolyTime X) (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw A (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hTup : IsPolyTime fun s => tupleOkRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyFrameCountEq (hF.comp hA) hA)
-      (polyAllF (P := fun N e => decide (decodeNat e < decodeNat N)) (polyNatLt hA hF)
-        (hF.comp hF) hA)
-  have hRel : IsPolyTime fun s => relationOkRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    polyAllF hTup (polyPack hF (hA.comp hF)) (hA.comp hA)
-  have hPair : IsPolyTime fun s => pairEqRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNatEq (hA.comp hF) (hF.comp hF)) (polyNatEq (hA.comp hA) (hF.comp hA))
-  have hEntry : IsPolyTime fun s => entryRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    polyAnyF hPair (polyPack (hA.comp hF) (hA.comp hA)) hF
-  have hMatch : IsPolyTime fun s => tupleMatchRaw (firstFrame s) (afterFrame s) :=
-    polyAll2 hEntry (hF.comp hF) (hF.comp hA) hA
-  have hTupHom : IsPolyTime fun s => tupleHomRaw (firstFrame s) (afterFrame s) :=
-    polyAnyF hMatch (polyPack (hF.comp hF) hA) (hF.comp hA)
-  have hRelHom : IsPolyTime fun s => relationHomRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    polyAllF hTupHom (polyPack hF (hA.comp hA)) (hA.comp hF)
-  have hCons : IsPolyTime fun s => consistentRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNotB (polyNatEq (hF.comp hF) (hA.comp hF)))
-      (polyNatEq (hF.comp hA) (hA.comp hA))
-  have hRow : IsPolyTime fun s => allF consistentRaw (afterFrame s) (firstFrame s) :=
-    polyAllF hCons hA hF
-  have hE := MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []
-  have hSig := MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst (bitEncode A.1)
-  have hRels :=
-    MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst (bitEncode (templateRels A))
-  have hM := MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst (bitEncode A.2.1)
-  have hS := hX.comp hF
-  have hN := (hX.comp hA).comp hF
-  have hR := (hX.comp hA).comp hA
-  have h₁ := polyAllF (P := fun c r => decide (decodeNat c < decodeNat r)) (polyNatLt hF hA) hE hS
-  have h₂ := polyNatLt hE hN
-  have h₃ := polyAll2 hRel hN hS hR
-  have h₄ := polyAll2 (P := fun _ a b => decide (decodeNat a = decodeNat b))
-    (polyNatEq (hA.comp hF) (hA.comp hA)) hE hS hSig
-  have h₅ := polyAll2 hRelHom hW hR hRels
-  have h₆ := polyAllF (P := fun T p => allF consistentRaw p T) hRow hW hW
-  have h₇ := polyAllF (P := fun c p => decide (decodeNat (afterFrame p) < decodeNat c))
-    (polyNatLt (hA.comp hA) hF) hM hW
-  have h₈ := polyNatLt hE hM
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and (combine Bool.and h₁ h₂) h₃) h₄) h₅) h₆) h₇) h₈
-
-private theorem polyVerify (A : FinRelStruct) : IsPolyTime (verify A) := by
-  have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
-    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hstruct : PolyDecodable FinRelStruct :=
-    polyDecodable_prod (polyDecodable_list polyDecodable_nat) (polyDecodable_prod
-      polyDecodable_nat (polyDecodable_list (polyDecodable_list
-        (polyDecodable_list polyDecodable_nat))))
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have h := combine Bool.and (combine Bool.and (hstruct _ hX) (hcert _ hW)) (polyCheckRaw A hX hW)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
+private theorem checkPoly (A : FinRelStruct) :
+    Checks (fun z : FinRelStruct × Certificate => check A z.1 z.2 = true) := by
+  have h := Reads.self (α := FinRelStruct × Certificate)
+  have hσ := h.fst.fst
+  have hn := h.fst.snd.fst
+  have hR := h.fst.snd.snd
+  have hT := h.snd
+  simp only [check, Bool.and_eq_true, ← forall₂_iff_zipAll,
+    ← forall₂_iff_zipAll (fun a b : ℕ => decide (a = b)), and_assoc]
+  simp only [decide_eq_true_eq]
+  apply Checks.and
+  · simp only [List.all_eq_true, decide_eq_true_eq]
+    apply Checks.all hσ
+    exact Checks.lt (Reads.const 0) Reads.self.snd
+  apply Checks.and (Checks.lt (Reads.const 0) hn)
+  apply Checks.and
+  · apply BusRouting.Reads.zip hσ hR
+    simp only [relationOk, List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+    apply Checks.all Reads.self.snd.snd
+    apply Checks.and (Checks.lengthEq Reads.self.snd Reads.self.fst.snd.fst)
+    apply Checks.all Reads.self.snd
+    exact Checks.lt Reads.self.snd hn.lift.lift.lift
+  apply Checks.and
+  · apply BusRouting.Reads.zip hσ (Reads.const A.1)
+    exact Checks.eq Reads.self.snd.fst Reads.self.snd.snd
+  apply Checks.and
+  · apply BusRouting.Reads.zip hR (Reads.const (templateRels A))
+    simp only [relationHom, List.all_eq_true, List.any_eq_true]
+    apply Checks.all Reads.self.snd.fst
+    apply Checks.any Reads.self.fst.snd.snd
+    simp only [tupleMatch, Bool.and_eq_true, ← forall₂_iff_zipAll]
+    apply BusRouting.Reads.zip Reads.self.fst.snd Reads.self.snd
+    simp only [entryIn, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+    apply Checks.any hT.lift.lift.lift.lift
+    exact (Checks.eq Reads.self.snd.fst Reads.self.fst.snd.fst).and
+      (Checks.eq Reads.self.snd.snd Reads.self.fst.snd.snd)
+  apply Checks.and
+  · simp only [certificateOk, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true',
+      decide_eq_false_iff_not, decide_eq_true_eq]
+    apply Checks.all hT
+    apply Checks.all hT.lift
+    exact (Checks.eq Reads.self.fst.snd.fst Reads.self.snd.fst).not.or
+      (Checks.eq Reads.self.fst.snd.snd Reads.self.snd.snd)
+  refine Checks.and ?_ (Checks.lt (Reads.const 0) (Reads.const A.2.1))
+  simp only [List.all_eq_true, decide_eq_true_eq]
+  apply Checks.all hT
+  exact Checks.lt Reads.self.snd.snd (Reads.const A.2.1)
 
 /-! ### The certificate is short -/
-
-private theorem length_encode_pairs_le (T : Certificate) (a b : ℕ)
-    (h : ∀ p ∈ T, p.1.size ≤ a ∧ p.2.size ≤ b) :
-    (bitEncode T).length ≤ T.length * (4 * a + 2 * b + 3) := by
-  induction T with
-  | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
-  | cons p T ih =>
-    have hp := h p (by simp)
-    have hT := ih fun q hq => h q (by simp [hq])
-    change (delimit (bitEncode p) ++ bitEncode T).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.bitEncode_pair_nat_length,
-      List.length_cons, Nat.add_mul]
-    omega
-
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
 
 /-- **The certificate is short.** For a homomorphism `f` from a well-formed structure `X` to `A`,
 the certificate of `f` has at most `(2 b + 11) (|x| + 1)²` bits on an encoding `x` of `X`, where
@@ -553,25 +364,20 @@ canonical bitstring encodings of pairs of bit strings and of Booleans.
 Source: derived here. -/
 public theorem cspDec_mem_NP (A : FinRelStruct) : cspDec A ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C (2 * A.2.1.size + 11) * (Polynomial.X + 1) ^ 2, verify A, polyVerify A,
-    fun x => ?_⟩
-  cases hx : bitDecode (α := FinRelStruct) x with
-  | none =>
-    simp [cspDec, hx, verify_of_decode_none_left A hx]
-  | some X =>
-    simp only [cspDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, -, hsig, f, hf⟩
-      refine ⟨bitEncode (certificateOf X.2.2 f), ?_, ?_⟩
-      · simpa using length_certificateOf_le_of_decode hx hw hf
-      · rw [verify_of_decode A hx (bitDecode_bitEncode _)]
-        exact check_complete hw hsig hf
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify_of_decode_none_right A hw] at hv
-      | some T =>
-        rw [verify_of_decode A hx hw] at hv
-        exact check_sound hv
+  have hn := polyDecodable_nat
+  have ht := polyDecodable_list hn
+  have hi : PolyDecodable FinRelStruct := polyDecodable_prod ht
+    (polyDecodable_prod hn (polyDecodable_list (polyDecodable_list ht)))
+  have hc : PolyDecodable Certificate := polyDecodable_list (polyDecodable_prod hn hn)
+  refine mem_NP_of_checks
+    (good := fun X => StructWellFormed X ∧ 0 < X.2.1 ∧ X.1 = A.1 ∧ HomExists X A)
+    (check := fun X T => check A X T = true) hi hc
+    (Polynomial.C (2 * A.2.1.size + 11) * (Polynomial.X + 1) ^ 2) (fun x => ?_) (checkPoly A)
+    (fun _ _ h => check_sound h) (fun x X hx hg => ?_)
+  · cases hx : bitDecode (α := FinRelStruct) x <;> simp [cspDec, hx]
+  · obtain ⟨hw, -, hsig, f, hf⟩ := hg
+    exact ⟨certificateOf X.2.2 f, check_complete hw hsig hf,
+      by simpa using length_certificateOf_le_of_decode hx hw hf⟩
 
 -- The template hypothesis is not needed: `cspDec_mem_NP` proves this for every triple `A`.
 set_option linter.unusedVariables false in

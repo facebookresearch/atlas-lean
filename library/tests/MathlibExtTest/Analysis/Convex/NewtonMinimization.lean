@@ -49,7 +49,7 @@ private theorem gradient_q : gradient q = id := by
 example (x : ℝ) : gradient q (x + -x) = 0 := by
   have hH : ∀ y, HasFDerivAt (gradient q) (ContinuousLinearMap.id ℝ ℝ) y := by
     intro y; rw [gradient_q]; exact hasFDerivAt_id y
-  have h := norm_gradient_newton_step_le (L := 0) (m := 1) le_rfl one_pos hH
+  have h := norm_gradient_newton_step_le (L := 0) (m := 1) one_pos hH
     (fun y y' => by simp) (x := x) (Δ := -x) (fun v => by simp)
     (by simp [gradient_q])
   simpa using h

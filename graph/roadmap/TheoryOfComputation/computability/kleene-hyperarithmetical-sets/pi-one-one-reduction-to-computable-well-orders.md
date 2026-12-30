@@ -9,7 +9,7 @@ of $W$ in $\Pi^1_1$.
 
 ## Depends on
 
-- [Analytical hierarchy](../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [$\Pi^1_n$-hardness under injective reductions](../../degrees-and-hierarchies/analytical-hierarchy/is-analytical-pi-hard.md)
 - [Indices of computable well-orders](computable-well-order-indices.md)
 
 ## Proof depends on

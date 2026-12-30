@@ -13,6 +13,7 @@ public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
 public import Mathlib.Algebra.BigOperators.NatAntidiagonal
 import Mathlib.Tactic
+import MathlibExt.NumberTheory.MockSeriesWalk
 
 namespace MetaMathlibExt
 namespace OnoWatson
@@ -41,41 +42,7 @@ Source: defined here. -/
 public def walk (ops : ℕ → Op) : ℕ → S
   | 0 => 1
   | k+1 => let q:=ops k; walk ops k * (if q.2.2 then (lin q).invOfUnit 1 else lin q)
-private def shifted (f : ℕ → ℤ) (d n : ℕ) := if d≤n then f (n-d) else 0
-private def spec (q : Op) (v w : ℕ → ℤ) (n : ℕ) := if q.2.2 then
-  w n+q.2.1*shifted w q.1 n=v n else v n+q.2.1*shifted v q.1 n=w n
-private lemma coeffLin (v : S) (q : Op) (n : ℕ) : coeff n (v*lin q)=
-    coeff n v+q.2.1*shifted (fun i => coeff i v) q.1 n := by
-  rw [lin,mul_add,mul_one,map_add,←mul_assoc,coeff_mul_C,coeff_mul_X_pow']
-  exact congrArg (_+·) (mul_comm ..)
-private lemma walkEq (H K : ℕ) (ops : ℕ → Op) (t : ℕ → ℕ → ℤ)
-    (init : ∀ n ≤ H, t 0 n = if n = 0 then 1 else 0)
-    (good : ∀ k < K, 0 < (ops k).1 ∧ ∀ n ≤ H, spec (ops k) (t k) (t (k + 1)) n) :
-    ∀ k≤K,∀ n≤H,coeff n (walk ops k)=t k n := by
-  intro k; induction k with
-  | zero => intro _ n hh; rw [walk,coeff_one,init n hh]
-  | succ k ih =>
-    intro hk n hn; have old:=ih (by omega); obtain ⟨hd,law⟩:=good k (by omega)
-    cases flag:(ops k).2.2 with
-    | false =>
-      rw [walk,flag]; simp only [Bool.false_eq_true,ite_false]; rw [coeffLin]
-      have e:=law n hn; simp only [spec,flag,Bool.false_eq_true,ite_false] at e
-      rw [old _ hn]; unfold shifted at *; split <;> rename_i hv
-      · dsimp only; rw [old (n-(ops k).1) (by omega)]; simpa only [hv,ite_true] using e
-      · simpa only [hv,ite_false] using e
-    | true =>
-      have oneC : constantCoeff (lin (ops k))=1 := by
-        simp [lin,map_add,map_mul,map_pow,zero_pow (Nat.ne_of_gt hd)]
-      have back : walk ops (k+1)*lin (ops k)=walk ops k := by
-        rw [walk,flag]; simp only [ite_true]; rw [mul_assoc,invOfUnit_mul _ _ oneC,mul_one]
-      induction n using Nat.strong_induction_on with
-      | ind n inat =>
-        have z:=congrArg (coeff n) back; rw [coeffLin,old _ hn] at z
-        have e:=law n hn; simp only [spec,flag,ite_true] at e; unfold shifted at e z
-        split at z <;> rename_i hz
-        · rw [ite_eq_left hz] at e; dsimp only at z
-          rw [inat (n-(ops k).1) (by omega) (by omega)] at z; linarith
-        · rw [ite_eq_right hz] at e; linarith
+open MockSeriesWalk (spec walkEqOfChecks)
 private def cell (t : Array (Array ℤ)) (j n : ℕ) : ℤ := ((t[j]!).getD n 0)
 /-- **Factors of the mock theta denominators.** `facOp j` encodes the inverse of
 $1+q^{\lfloor j/2\rfloor+1}$, so `walk facOp (2*k)` is $\prod_{i=1}^{k}(1+q^i)^{-2}$.
@@ -1217,22 +1184,10 @@ private lemma facCheck2 : ∀ (a : Fin 6) (b : Fin 241), let k:=24+a.val
   unfold spec; decide +kernel
 private lemma facSound (k n : ℕ) (hk : k ≤ 30) (hn : n ≤ 240) :
     coeff n (walk facOp k) = facT k n := by
-  apply walkEq 240 30 facOp facT _ _ k hk n hn
-  · intro z hz; exact facInit ⟨z,by omega⟩
-  · intro j hj
-    have e (x : Fin 241) : 0<(facOp j).1 ∧ spec (facOp j) (facT j) (facT (j+1)) x.val := by
-      by_cases b0 : j<12
-      · have d : j=0+(j-0) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(facOp k).1 ∧ spec (facOp k) (facT k) (facT
-          (k+1)) x.val) d) (facCheck0 ⟨j-0,by omega⟩ x)
-      by_cases b12 : j<24
-      · have d : j=12+(j-12) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(facOp k).1 ∧ spec (facOp k) (facT k) (facT
-          (k+1)) x.val) d) (facCheck1 ⟨j-12,by omega⟩ x)
-      have d : j=24+(j-24) := by omega
-      exact Eq.mpr (congrArg (fun k => 0<(facOp k).1 ∧ spec (facOp k) (facT k) (facT
-        (k+1)) x.val) d) (facCheck2 ⟨j-24,by omega⟩ x)
-    exact ⟨(e 0).1,fun n hn => (e ⟨n,by omega⟩).2⟩
+  set_option smartUnfolding false in
+  exact walkEqOfChecks lin (fun _ => rfl) walk (fun _ => rfl) (fun _ _ => rfl)
+    240 30 facOp facT facInit
+    facCheck0 facCheck1 facCheck2 k hk n hn
 private def eTabPart0 : Array ℤ := #[1,-1,-1,0,0,1,0,1,0,0,0,0,-1,0,0,-1,0,0,0,0,0,0,1,0,0,0,
     1,0,0,0,0,0]
 private def eTabPart1 : Array ℤ := #[0,0,0,-1,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,
@@ -1357,14 +1312,32 @@ public def signedSum (n : ℕ) := ∑ k∈Finset.range n, let j:=k+1;let a:=j*(3
   if a≤n ∧ j∣n-a then (-1:ℤ)^(j+(n-a)/j) else 0
 private lemma signedEq (n : Fin 241) : signedSum n.val=sdata n.val :=
   (by decide +kernel : ∀ n:Fin 241,signedSum n.val=sdata n.val) n
+private lemma formulaTab0 : ∀ n:Fin 241, n.val<120 →
+    (∑ k∈Finset.range (n.val+1),eTab k*fdata (n.val-k))=if n.val=0 then 1 else 4*sdata n.val := by
+  decide +kernel
+private lemma formulaTab1 : ∀ n:Fin 241, 120≤n.val → n.val<170 →
+    (∑ k∈Finset.range (n.val+1),eTab k*fdata (n.val-k))=if n.val=0 then 1 else 4*sdata n.val := by
+  decide +kernel
+private lemma formulaTab2 : ∀ n:Fin 241, 170≤n.val → n.val<210 →
+    (∑ k∈Finset.range (n.val+1),eTab k*fdata (n.val-k))=if n.val=0 then 1 else 4*sdata n.val := by
+  decide +kernel
+private lemma formulaTab3 : ∀ n:Fin 241, 210≤n.val →
+    (∑ k∈Finset.range (n.val+1),eTab k*fdata (n.val-k))=if n.val=0 then 1 else 4*sdata n.val := by
+  decide +kernel
 private lemma formula (n : Fin 241) : coeff n.val (pentagonalSeries ℤ*mock)=if n.val=0 then 1
     else 4*signedSum n.val := by
   rw [coeff_mul,Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,signedEq]; calc
     _ = ∑ k∈Finset.range (n.val+1),eTab k*fdata (n.val-k) := by
       apply Finset.sum_congr rfl; intro k hk; have := Finset.mem_range.mp hk
       rw [ec _ (by have := n.isLt; omega),fEq _ (by have := n.isLt; omega)]
-    _ = _ := (by decide +kernel : ∀ n:Fin 241,(∑ k∈Finset.range (n.val+1),eTab k*fdata
-      (n.val-k))=if n.val=0 then 1 else 4*sdata n.val) n
+    _ = _ := by
+      by_cases h0 : n.val<120
+      · exact formulaTab0 n h0
+      by_cases h1 : n.val<170
+      · exact formulaTab1 n (by omega) h1
+      by_cases h2 : n.val<210
+      · exact formulaTab2 n (by omega) h2
+      exact formulaTab3 n (by omega)
 /-- **Frequency table of the signed sums.** Entry $j$ is the claimed number of $n$ with
 $1\le n\le240$ and `signedSum n` $=j-3$; the entries are $4,24,59,83,32,31,4,3$.
 

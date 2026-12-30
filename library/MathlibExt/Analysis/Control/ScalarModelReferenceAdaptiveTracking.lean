@@ -135,21 +135,6 @@ private theorem evolves_of_deriv {x f : ℝ → ℝ} (hf : ContinuousOn f (Ici 0
     hx u (by rw [uIcc_of_le ht] at hu; exact hu.1)) hi]
   ring
 
-private theorem reference_integrable {r : ℝ → ℝ} (hr : PiecewiseContinuousOnNonneg r)
-    {R : ℝ} (hR : ∀ t, 0 ≤ t → |r t| ≤ R) {T : ℝ} (hT : 0 ≤ T) :
-    IntervalIntegrable r volume 0 T := by
-  rcases hT.eq_or_lt with rfl | hT
-  · exact IntervalIntegrable.refl
-  obtain ⟨s, hs, hc⟩ := hr.1 T hT
-  apply (intervalIntegrable_iff_integrableOn_Icc_of_le hT.le).2
-  have he : Icc 0 T \ s =ᵐ[volume] Icc 0 T := sdiff_null_ae_eq_self (hs.countable.measure_zero _)
-  have hm : AEStronglyMeasurable r (volume.restrict (Icc 0 T)) := by
-    rw [← Measure.restrict_congr_set he]
-    exact hc.aestronglyMeasurable (measurableSet_Icc.diff hs.measurableSet)
-  apply Integrable.of_bound hm R
-  filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Icc] with t ht
-  exact hR t ht.1
-
 private theorem reference_trajectory {a R : ℝ} (ha : 0 < a) (r : ℝ → ℝ)
     (hr : ∀ t, 0 ≤ t → IntervalIntegrable r volume 0 t) (hR : ∀ t, 0 ≤ t → |r t| ≤ R)
     (c : ℝ) : ∃ m : ℝ → ℝ, Continuous m ∧ Evolves m c (fun t => -a * m t + r t) ∧
@@ -234,7 +219,7 @@ private theorem field_smooth (a g : ℝ) : ContDiff ℝ 1 (field a g) := by
 
 private def energy (g : ℝ) (z : ℝ × ℝ) := g * z.1 ^ 2 + z.2 ^ 2
 
-private theorem energy_nonneg {g : ℝ} (hg : 0 < g) (z : ℝ × ℝ) : 0 ≤ energy g z := by
+private theorem energy_nonneg {g : ℝ} (hg : 0 ≤ g) (z : ℝ × ℝ) : 0 ≤ energy g z := by
   unfold energy
   positivity
 
@@ -254,13 +239,13 @@ private theorem deriv_energy {z : ℝ → ℝ × ℝ} {a g t v : ℝ}
   ring
 
 private theorem energy_antitone {S : Set ℝ} (hS : Convex ℝ S) {a g : ℝ}
-    (ha : 0 < a) (hg : 0 < g) {z : ℝ → ℝ × ℝ} {m : ℝ → ℝ}
+    (ha : 0 ≤ a) (hg : 0 ≤ g) {z : ℝ → ℝ × ℝ} {m : ℝ → ℝ}
     (hd : ∀ t ∈ S, HasDerivAt z (field a g (m t, z t)) t) :
     AntitoneOn (fun t => energy g (z t)) S := by
   have h t ht := deriv_energy (hd t ht)
   exact antitoneOn_of_hasDerivWithinAt_nonpos hS (HasDerivAt.continuousOn h)
     (fun t ht => (h t (interior_subset ht)).hasDerivWithinAt) (fun t _ => by
-      nlinarith only [mul_nonneg (mul_nonneg ha.le hg.le) (sq_nonneg (z t).1)])
+      nlinarith only [mul_nonneg (mul_nonneg ha hg) (sq_nonneg (z t).1)])
 
 private theorem coordinates_bounded {g D : ℝ} (hg : 0 < g) {z : ℝ × ℝ} (h : energy g z ≤ D) :
     |z.1| ≤ Real.sqrt (D / g) ∧ |z.2| ≤ Real.sqrt D := by
@@ -273,7 +258,7 @@ private theorem coordinates_bounded {g D : ℝ} (hg : 0 < g) {z : ℝ × ℝ} (h
     rw [sq_abs]
     linarith [mul_nonneg hg.le (sq_nonneg z.1)]
 
-private theorem global_error {a g : ℝ} (ha : 0 < a) (hg : 0 < g) {m : ℝ → ℝ}
+private theorem global_error {a g : ℝ} (ha : 0 ≤ a) (hg : 0 < g) {m : ℝ → ℝ}
     (hm : Continuous m) (p : ℝ × ℝ) : ∃ z : ℝ → ℝ × ℝ, z 0 = p ∧
     (∀ t, 0 ≤ t → HasDerivAt z (field a g (m t, z t)) t) ∧
     ∀ t, 0 ≤ t → energy g (z t) ≤ energy g p := by
@@ -288,7 +273,7 @@ private theorem global_error {a g : ℝ} (ha : 0 < a) (hg : 0 < g) {m : ℝ → 
         simpa [lift, Prod.dist_eq] using hL.dist_le_mul _ hx.1 _ hy.1)
   have hbound (t : ℝ) (ht : t ∈ I) (ht₀ : 0 ≤ t) : energy g (z t) ≤ energy g p := by
     rw [← hz]
-    exact energy_antitone (convex_Icc 0 t) ha hg (m := m)
+    exact energy_antitone (convex_Icc 0 t) ha hg.le (m := m)
       (fun u hu => (hd u (hseg 0 h₀ t ht hu)).2) ⟨le_rfl, ht₀⟩ ⟨ht₀, le_rfl⟩ ht₀
   let A := Real.sqrt (energy g p / g)
   let B := Real.sqrt (energy g p)
@@ -311,15 +296,16 @@ private theorem global_error {a g : ℝ} (ha : 0 < a) (hg : 0 < g) {m : ℝ → 
     exact hleave t ht (le_max_left _ _) ⟨⟨ht₀, htb⟩, abs_le.1 he, abs_le.1 hφ⟩
   exact ⟨z, hz, fun t ht => (hd t (hglobal ht)).2, fun t ht => hbound t (hglobal ht) ht⟩
 
-private theorem error_unique {a g T : ℝ} {z y : ℝ → ℝ × ℝ} {m : ℝ → ℝ} (hm : Continuous m)
+private theorem error_unique {a g T : ℝ} {z y : ℝ → ℝ × ℝ} {m : ℝ → ℝ}
+    (hm : ContinuousOn m (Icc 0 T))
     (hz : ∀ t ∈ Icc 0 T, HasDerivWithinAt z (field a g (m t, z t)) (Icc 0 T) t)
     (hy : ∀ t ∈ Icc 0 T, HasDerivWithinAt y (field a g (m t, y t)) (Icc 0 T) t)
     (h₀ : y 0 = z 0) : EqOn y z (Icc 0 T) := by
   have hzc : ContinuousOn z (Icc 0 T) := fun t ht => (hz t ht).continuousWithinAt
   have hyc : ContinuousOn y (Icc 0 T) := fun t ht => (hy t ht).continuousWithinAt
   let K := (fun t => (m t, y t)) '' Icc 0 T ∪ (fun t => (m t, z t)) '' Icc 0 T
-  have hK : IsCompact K := (isCompact_Icc.image_of_continuousOn (hm.continuousOn.prodMk hyc)).union
-    (isCompact_Icc.image_of_continuousOn (hm.continuousOn.prodMk hzc))
+  have hK : IsCompact K := (isCompact_Icc.image_of_continuousOn (hm.prodMk hyc)).union
+    (isCompact_Icc.image_of_continuousOn (hm.prodMk hzc))
   obtain ⟨L, hL⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact hK
     (field_smooth a g).locallyLipschitz.locallyLipschitzOn
   apply ODE_solution_unique_of_mem_Icc_right (v := fun t u => field a g (m t, u))
@@ -340,11 +326,11 @@ private theorem error_limit {a g M : ℝ} (ha : 0 < a) (hg : 0 < g) {m : ℝ →
     (hb : ∀ t, 0 ≤ t → energy g (z t) ≤ energy g (z 0)) :
     Tendsto (fun t => (z t).1) atTop (𝓝 0) := by
   let W (t : ℝ) := energy g (z (max t 0))
-  have hanti := energy_antitone (convex_Ici 0) ha hg hd
-  have hW : Antitone W := fun _ _ h => hanti (le_max_right _ _) (le_max_right _ _)
-    (max_le_max h le_rfl)
+  have hanti := energy_antitone (convex_Ici (0 : ℝ)) ha.le hg.le hd
+  have hW : Antitone W := fun _ _ h =>
+    hanti (mem_Ici.2 (le_max_right _ _)) (mem_Ici.2 (le_max_right _ _)) (max_le_max h le_rfl)
   have hlim : Tendsto (fun t => energy g (z t)) atTop (𝓝 (⨅ t, W t)) := by
-    apply (tendsto_atTop_ciInf hW ⟨0, fun _ ⟨t, he⟩ => he ▸ energy_nonneg hg _⟩).congr'
+    apply (tendsto_atTop_ciInf hW ⟨0, fun _ ⟨t, he⟩ => he ▸ energy_nonneg hg.le _⟩).congr'
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
     simp [W, max_eq_left ht]
   let A := Real.sqrt (energy g (z 0) / g)
@@ -389,13 +375,13 @@ private theorem solution_iff {θ a g c d p : ℝ} {r x m k : ℝ → ℝ} :
       (hx t ht).2, (hm t ht).2, (hk t ht).2⟩
 
 private theorem reconstruct {θ a g c d p : ℝ} {r m : ℝ → ℝ} {z : ℝ → ℝ × ℝ}
-    (hm : Continuous m) (href : Evolves m d (fun t => -a * m t + r t))
+    (hm : ContinuousOn m (Ici 0)) (href : Evolves m d (fun t => -a * m t + r t))
     (hz₀ : z 0 = (c - d, p - θ))
     (hd : ∀ t, 0 ≤ t → HasDerivAt z (field a g (m t, z t)) t) :
     IsScalarMRACSolution θ a g r c d p (fun t => (z t).1 + m t) m (fun t => (z t).2 + θ) := by
   have hc : ContinuousOn (fun t => field a g (m t, z t)) (Ici 0) :=
     (field_smooth a g).continuous.comp_continuousOn
-      (hm.continuousOn.prodMk (HasDerivAt.continuousOn hd))
+      (hm.prodMk (HasDerivAt.continuousOn hd))
   have he := evolves_of_deriv hc.fst (fun t ht => deriv_fst (hd t ht))
   have hp := evolves_of_deriv hc.snd (fun t ht => deriv_snd (hd t ht))
   apply solution_iff.2
@@ -443,7 +429,7 @@ private theorem competing_error {θ a g c d p : ℝ} {r x m k : ℝ → ℝ} {T 
   exact (he.derivWithin hfc.fst ht).prodMk (hp.derivWithin hfc.snd ht)
 
 private theorem reconstructed_unique {θ a g c d p : ℝ} {r m : ℝ → ℝ} {z : ℝ → ℝ × ℝ}
-    (hr : ∀ t, 0 ≤ t → IntervalIntegrable r volume 0 t) (hm : Continuous m)
+    (hr : ∀ t, 0 ≤ t → IntervalIntegrable r volume 0 t) (hm : ContinuousOn m (Ici 0))
     (href : Evolves m d (fun t => -a * m t + r t)) (hz₀ : z 0 = (c - d, p - θ))
     (hd : ∀ t, 0 ≤ t → HasDerivAt z (field a g (m t, z t)) t)
     {x' m' k' : ℝ → ℝ} (hs : IsScalarMRACSolution θ a g r c d p x' m' k') :
@@ -453,7 +439,7 @@ private theorem reconstructed_unique {θ a g c d p : ℝ} {r m : ℝ → ℝ} {z
   have hmm (T : ℝ) (hT : 0 ≤ T) := reference_unique hT (hr T hT) (solution_iff.1 hs).2.1 href
   have heq (T : ℝ) (hT : 0 ≤ T) : y T = z T := by
     obtain ⟨hy₀, hy⟩ := competing_error hs hT
-    apply error_unique hm (a := a) (g := g) (T := T) (y := y)
+    apply error_unique (hm.mono Icc_subset_Ici_self) (a := a) (g := g) (T := T) (y := y)
       (fun t ht => (hd t ht.1).hasDerivWithinAt) _ (hy₀.trans hz₀.symm) ⟨hT, le_rfl⟩
     intro t ht
     rw [← hmm T hT ht]
@@ -468,7 +454,7 @@ private theorem reconstructed_unique {θ a g c d p : ℝ} {r m : ℝ → ℝ} {z
     linarith
 
 private theorem closed_loop_bound {θ a g c d p R : ℝ} {r m : ℝ → ℝ} {z : ℝ → ℝ × ℝ}
-    (ha : 0 < a) (hg : 0 < g) (hR : ∀ t, 0 ≤ t → |r t| ≤ R)
+    (ha : 0 ≤ a) (hg : 0 < g) (hR : ∀ t, 0 ≤ t → |r t| ≤ R)
     (hm : ∀ t, 0 ≤ t → |m t| ≤ |d| + R / a)
     (hb : ∀ t, 0 ≤ t → energy g (z t) ≤ energy g (c - d, p - θ)) :
     let x := fun t => (z t).1 + m t
@@ -489,19 +475,21 @@ private theorem closed_loop_bound {θ a g c d p R : ℝ} {r m : ℝ → ℝ} {z 
     _ ≤ |-(k t) * x t - a * x t| + |r t| := abs_add_le ..
     _ ≤ (|-(k t) * x t| + |a * x t|) + R := add_le_add (abs_sub ..) (hR t ht)
     _ ≤ U := by
-      rw [abs_mul, abs_mul, abs_neg, abs_of_pos ha]
+      rw [abs_mul, abs_mul, abs_neg, abs_of_nonneg ha]
       exact add_le_add (add_le_add (mul_le_mul hk hx (abs_nonneg _) ((abs_nonneg _).trans hk))
-        (mul_le_mul_of_nonneg_left hx ha.le)) le_rfl
+        (mul_le_mul_of_nonneg_left hx ha)) le_rfl
   exact ⟨hx.trans ((le_max_left ..).trans (le_max_left ..)),
     (hm t ht).trans ((le_max_right ..).trans (le_max_left ..)),
     hk.trans ((le_max_left ..).trans (le_max_right ..)),
     hu.trans ((le_max_right ..).trans (le_max_right ..))⟩
 
 /-- **Scalar model-reference adaptive tracking.** For any constant plant parameter `θ`,
-positive model rate `a_m` and adaptation gain `γ`, and bounded piecewise-continuous
-reference `r`, every initial triple admits a unique solution on `[0, ∞)`. The plant state,
+positive model rate `a_m` and adaptation gain `γ`, and bounded reference `r` that is integrable
+on every `[0, T]`, every initial triple admits a unique solution on `[0, ∞)`. The plant state,
 model state, parameter estimate and control stay bounded, and the tracking error tends
-to zero.
+to zero. The classical statement, for a bounded piecewise-continuous reference
+(`PiecewiseContinuousOnNonneg`), is the special case: such a reference is integrable on every
+`[0, T]`.
 
 The differential equations are read in the integral (Carathéodory) sense: trajectories are locally
 absolutely continuous and satisfy the integral equations from zero on each `[0, t]`; equivalently,
@@ -513,7 +501,7 @@ Source: B. Farkas and S.-A. Wegner, *Variations on Barbălat’s lemma*, America
 123(8) (2016), https://arxiv.org/abs/1411.1611 (the convergence lemma only). -/
 theorem scalar_model_reference_adaptive_tracking
     (θ a_m γ : ℝ) (ha_m : 0 < a_m) (hγ : 0 < γ) (r : ℝ → ℝ)
-    (hr : PiecewiseContinuousOnNonneg r)
+    (hr : ∀ T : ℝ, 0 ≤ T → IntervalIntegrable r volume 0 T)
     (hr_bounded : ∃ R : ℝ, ∀ t : ℝ, 0 ≤ t → |r t| ≤ R)
     (x₀ xm₀ θhat₀ : ℝ) :
     ∃ x xm θhat : ℝ → ℝ,
@@ -526,12 +514,11 @@ theorem scalar_model_reference_adaptive_tracking
           |scalarMRACControl a_m r x θhat t| ≤ C) ∧
       Tendsto (fun t => x t - xm t) atTop (𝓝 0) := by
   obtain ⟨R, hR⟩ := hr_bounded
-  have hi (t : ℝ) (ht : 0 ≤ t) := reference_integrable hr hR ht
-  obtain ⟨m, hm, href, hmB⟩ := reference_trajectory ha_m r hi hR xm₀
-  obtain ⟨z, hz, hd, hb⟩ := global_error ha_m hγ hm (x₀ - xm₀, θhat₀ - θ)
-  refine ⟨fun t => (z t).1 + m t, m, fun t => (z t).2 + θ, reconstruct hm href hz hd,
-    fun _ _ _ hs => reconstructed_unique hi hm href hz hd hs,
-    closed_loop_bound ha_m hγ hR hmB hb, ?_⟩
+  obtain ⟨m, hm, href, hmB⟩ := reference_trajectory ha_m r hr hR xm₀
+  obtain ⟨z, hz, hd, hb⟩ := global_error ha_m.le hγ hm (x₀ - xm₀, θhat₀ - θ)
+  refine ⟨fun t => (z t).1 + m t, m, fun t => (z t).2 + θ, reconstruct hm.continuousOn href hz hd,
+    fun _ _ _ hs => reconstructed_unique hr hm.continuousOn href hz hd hs,
+    closed_loop_bound ha_m.le hγ hR hmB hb, ?_⟩
   simpa only [add_sub_cancel_right] using error_limit ha_m hγ hmB hd
     (fun t ht => by rw [hz]; exact hb t ht)
 

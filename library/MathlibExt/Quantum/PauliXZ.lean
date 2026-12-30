@@ -37,7 +37,11 @@ theorem pauliXZ_apply {n : ℕ} (a b y x : Fin n → ZMod 2) :
     pauliXZ a b y x = if y = x + a then (-1 : ℂ) ^ (b ⬝ᵥ x).val else 0 :=
   rfl
 
-private theorem neg_one_pow_val_add (s t : ZMod 2) :
+/-- **Signs of sums in $\mathbb{Z}/2$.** For $s, t \in \mathbb{Z}/2$,
+$(-1)^{s + t} = (-1)^s (-1)^t$, with exponents read as natural numbers.
+
+Source: derived here. -/
+theorem neg_one_pow_val_add (s t : ZMod 2) :
     (-1 : ℂ) ^ (s + t).val = (-1 : ℂ) ^ s.val * (-1 : ℂ) ^ t.val := by
   have h2 : ∀ s : ZMod 2, s = 0 ∨ s = 1 := by decide
   have h11 : (1 + 1 : ZMod 2) = 0 := by decide

@@ -21,10 +21,7 @@ image of $Q$ in $S^{-1}A$.
 
 - [Membership in the saturation](../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/mem-localized-at.md)
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
-
-## Expansion
-
-The proof uses that taking the radical of an ideal commutes with localization (Abramovich, slide 11).
+- [The radical of an ideal commutes with localization](../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/radical-commutes-with-localization.md)
 
 ## Remarks
 

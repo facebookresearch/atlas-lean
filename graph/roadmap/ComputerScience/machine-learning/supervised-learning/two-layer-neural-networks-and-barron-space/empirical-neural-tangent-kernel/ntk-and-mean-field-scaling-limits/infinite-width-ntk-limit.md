@@ -18,14 +18,6 @@ $$
 
 where for $(u, v) \sim \mathcal{N}(0, \Sigma^{(\ell)}|_{x, x'})$, $\Sigma^{(\ell+1)}(x, x') = \mathbb{E}[\sigma(u)\sigma(v)] + \beta^2$ and $\dot{\Sigma}^{(\ell+1)}(x, x') = \mathbb{E}[\sigma'(u)\sigma'(v)]$.
 
-## Depends on
-
-- [Empirical neural tangent kernel](../ntk.md)
-
-## Proof depends on
-
-- [Empirical neural tangent kernel](../ntk.md)
-
 ## Sources
 
 - A. Jacot, F. Gabriel, and C. Hongler, *Neural tangent kernel: convergence and generalization in neural networks*, Advances in Neural Information Processing Systems 31 (NeurIPS 2018), Theorem 1. <https://proceedings.neurips.cc/paper/2018/hash/5a4be1fa34e62bb8a6ec6b91d2462f5a-Abstract.html>

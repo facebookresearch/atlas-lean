@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/algebraic-identities/finite-differences-and-newton-series/poly-lt-mono.md"}], "id": "af_0ca34864940155dd5927d17f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.PolynomialFunctions.polyLT_mono"}}]}

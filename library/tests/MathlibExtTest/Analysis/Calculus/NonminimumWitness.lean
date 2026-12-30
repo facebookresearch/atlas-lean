@@ -34,14 +34,6 @@ example (ε : ℝ) (hε : 0 < ε) :
       = fun t => -(t ^ 2) := by
     funext t
     simp
-  have hg0 : deriv (fun t : ℝ => (fun x : ℝ => -x^2) ((0 : ℝ) + t • (1 : ℝ))) 0
-      = 0 := by
-    rw [hfun]
-    have e : (fun t : ℝ => -(t ^ 2)) = -(fun t : ℝ => t ^ 2) := by
-      funext t
-      rfl
-    rw [e, deriv.neg, deriv_pow_field]
-    norm_num
   have hg2 : deriv (deriv (fun t : ℝ => (fun x : ℝ => -x^2)
         ((0 : ℝ) + t • (1 : ℝ)))) 0 < 0 := by
     rw [hfun]
@@ -60,5 +52,5 @@ example (ε : ℝ) (hε : 0 < ε) :
     have h := HasDerivAt.deriv
       (HasDerivAt.const_mul (-2 : ℝ) (hasDerivAt_id (0 : ℝ)))
     simpa using h
-  exact exists_lower_arbitrarily_close (fun x : ℝ => -x^2) 0 1 (by norm_num)
-    (by fun_prop) hg0 hg2 ε hε
+  exact exists_lower_arbitrarily_close (fun x : ℝ => -x^2) 0 1
+    (ContinuousAt.upperSemicontinuousAt (by fun_prop)) hg2 ε hε

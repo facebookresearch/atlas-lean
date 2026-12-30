@@ -58,10 +58,14 @@ namespace MathlibExt.Analysis.Complex.UpperHalfPlaneSelfMapSurjectiveWanted
 /-- **Surjectivity for half-plane self-maps that are real on the real axis.** Let
 $\mathbb{C}_{+} = \{z \in \mathbb{C} : \operatorname{Im} z > 0\}$ be the open upper half-plane and
 $\overline{\mathbb{C}_{+}} = \{z \in \mathbb{C} : \operatorname{Im} z \ge 0\}$ the closed one. Let
-$f : \mathbb{C} \to \mathbb{C}$ be continuous on $\overline{\mathbb{C}_{+}}$ with
-$f(\overline{\mathbb{C}_{+}}) \subseteq \overline{\mathbb{C}_{+}}$, suppose $f(x)$ is real for
+$f : \mathbb{C} \to \mathbb{C}$ be continuous within $\overline{\mathbb{C}_{+}}$ at every real
+point, with $f(\mathbb{C}_{+}) \subseteq \overline{\mathbb{C}_{+}}$, suppose $f(x)$ is real for
 every real $x$, and suppose $f$ is holomorphic on $\mathbb{C}_{+}$ and not constant on
 $\mathbb{C}_{+}$. Then $f(\mathbb{C}_{+}) = \mathbb{C}_{+}$.
+
+The cited problem is the special case in which $f$ is continuous on $\overline{\mathbb{C}_{+}}$
+and $f(\overline{\mathbb{C}_{+}}) \subseteq \overline{\mathbb{C}_{+}}$: continuity inside
+$\mathbb{C}_{+}$ follows from holomorphy, and on the real axis $f$ is real.
 
 Source: MA-ProofBench (L. Pu et al., arXiv:2606.13782), Level II (Functions of a complex
 variable; Geometric function theory), `benchmark/level2/ma_proofbench_l2_71.lean` at
@@ -69,12 +73,25 @@ openbmb/ma-proofbench@31bab4c.
 -/
 public theorem image_upperHalfPlane_eq_of_real_on_real
   (f : ℂ → ℂ)
-  (hcont : ContinuousOn f {z : ℂ | 0 ≤ z.im})
-  (hupper : ∀ z : ℂ, 0 ≤ z.im → 0 ≤ (f z).im)
+  (hcont : ∀ x : ℝ, ContinuousWithinAt f {z : ℂ | 0 ≤ z.im} x)
+  (hupper : ∀ z : ℂ, 0 < z.im → 0 ≤ (f z).im)
   (hreal : ∀ x : ℝ, (f x).im = 0)
   (hhol : DifferentiableOn ℂ f {z : ℂ | 0 < z.im})
   (hnconst : ¬ ∃ c : ℂ, ∀ z : ℂ, 0 < z.im → f z = c) :
   f '' {z : ℂ | 0 < z.im} = {w : ℂ | 0 < w.im} := by
+  have hre (z : ℂ) (hz : z.im = 0) : z = (z.re : ℂ) := Complex.ext rfl (by simpa using hz)
+  -- Continuity inside the half-plane follows from holomorphy; on the axis `f` is real.
+  replace hcont : ContinuousOn f {z : ℂ | 0 ≤ z.im} := by
+    intro z hz
+    rcases (show 0 ≤ z.im from hz).lt_or_eq with h | h
+    · exact (hhol.differentiableAt ((isOpen_lt continuous_const Complex.continuous_im).mem_nhds
+        h)).continuousAt.continuousWithinAt
+    · rw [hre z h.symm]; exact hcont z.re
+  replace hupper : ∀ z : ℂ, 0 ≤ z.im → 0 ≤ (f z).im := by
+    intro z hz
+    rcases hz.lt_or_eq with h | h
+    · exact hupper z h
+    · rw [hre z h.symm, hreal]
   have haxis (z : ℂ) (hz : z.im = 0) : (f z).im = 0 := by
     have heq : (z.re : ℂ) = z := Complex.ext rfl (by simpa using hz.symm)
     exact heq ▸ hreal z.re

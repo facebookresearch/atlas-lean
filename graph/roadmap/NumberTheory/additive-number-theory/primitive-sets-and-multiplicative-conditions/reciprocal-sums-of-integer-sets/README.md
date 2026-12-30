@@ -12,11 +12,15 @@ infinitely often.
 
 ## Prime and pseudoprime sets
 
+- [Counting base-2 Fermat pseudoprimes](odd-pseudoprime-counting-bound.md)
+- [Reciprocal tails under a logarithmic counting bound](reciprocal-tail-from-counting-bound.md)
 - [Odd base-2 Fermat pseudoprimes](odd-pseudoprime-reciprocal-sum.md), with reciprocal sum less than $33$.
 - [Carmichael numbers](carmichael-reciprocal-sum.md), with reciprocal sum less than $28$.
 - [Prime pairs with any fixed positive even gap](fixed-gap-prime-reciprocal-sum.md), not necessarily consecutive primes.
 - [Sophie Germain primes](sophie-germain-reciprocal-sum.md), and consequently safe primes.
 - [Primes $p$ with $ap+b$ prime](linear-prime-pair-reciprocal-sum.md), for coprime $a, b > 0$ with $ab$ even: Wagstaff's general theorem behind the two entries above.
+- [Upper bound for linear prime pairs](upper-bound-for-linear-prime-pairs.md)
+- [Summation by parts on a half-open interval](summation-by-parts-on-a-half-open-interval.md)
 
 ## Divisor conditions and perfect powers
 
@@ -25,6 +29,13 @@ infinitely often.
 - [Powerful numbers](powerful-reciprocal-sum.md), with an exact zeta quotient.
 - [Perfect powers](goldbach-euler-sum-over-perfect-powers.md): the Goldbach–Euler identity for shifted reciprocals, and convergence of the unshifted reciprocal sum.
 - [The Goldbach–Euler sum over perfect powers: the steps](goldbach-euler-perfect-powers-proof/README.md): the proof by convergent series, through the double series of reciprocal powers.
+- [Amicable pairs and their members](amicable-pair-data.md) — the divisor-sum definition and the weight of an unordered pair.
+- [Exceptional and residual classes of amicable pairs](amicable-proof-classes.md) — the filters and cutoff conventions for the reciprocal-sum proof.
+- [Reciprocal bound for the earlier amicable cases](amicable-prior-cases-bound.md) — bounds the weight outside the residual class by $204.267$.
+- [Reciprocal bound for the final amicable congruence class](amicable-final-congruence-class.md) — bounds the residual pair weight by $9.879$ using prime congruences.
+- [Unique square–cube factorization of powerful numbers](powerful-square-cube-factorization.md) — a squarefree cube factor makes the representation unique.
+- [The squarefree Dirichlet series at 3](squarefree-dirichlet-series-at-three.md) — evaluates the inverse-cube sum over squarefree integers.
+- [Reindexing the powerful-number reciprocal series](powerful-reciprocal-sum-reindexing.md) — separates the sum into the square and squarefree cube factors.
 
 ## Digit restrictions
 

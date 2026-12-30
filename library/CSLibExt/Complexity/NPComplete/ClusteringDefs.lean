@@ -35,4 +35,19 @@ def WellFormed (i : ClusteringInstance) : Prop :=
     (∀ x < i.1.length, ∀ y < i.1.length, distance i x y = distance i y x) ∧
     (∀ x < i.1.length, distance i x x = 0) ∧ 0 < i.2.1 ∧ 0 < i.2.2
 
+/-- Some surjective assignment `c` of the `n` elements to `K` parts puts only elements at
+distance at most `B` into a common part. -/
+def ClusteringFeasible (i : ClusteringInstance) : Prop :=
+  ∃ c : Fin i.1.length → Fin i.2.1, Function.Surjective c ∧
+    ∀ x y, c x = c y → distance i x y ≤ i.2.2
+
+open Classical in
+/-- CLUSTERING as a decision problem over bitstrings. -/
+noncomputable def clusteringDec :
+    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
+  match MetaMathlibExt.BitstringEncoding.bitDecode
+      (α := ClusteringInstance) x with
+  | some i => decide (WellFormed i ∧ ClusteringFeasible i)
+  | none => false
+
 end MetaMathlibExt.Complexity.NPComplete.Clustering

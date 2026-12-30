@@ -1,10 +1,12 @@
 # The roots and leading coefficient after Graeffe iteration
 
-Let $P$ be a complex polynomial of degree $n\ge2$, with leading coefficient $b_n\ne0$ and roots $z_1,\ldots,z_n$ listed with multiplicity. For $N\ge0$ Graeffe iterations, the result is
+Let $P\in\mathbb C[X]$ have degree $n\ge 2$, leading coefficient $b_n\ne 0$, and roots $z_1,\ldots,z_n\in\mathbb C$ listed with multiplicity. Write $G$ for the one-step Graeffe transform, including its degree-dependent sign. Set $P^{[0]}=P$ and define $P^{[k+1]}=G(P^{[k]})$ for every integer $k\ge 0$.
 
-$$P^{[N]}(X)=b_n^{2^N}\prod_{j=1}^{n}\big(X-z_j^{2^N}\big).$$
+For every integer $N\ge 0$, the iterate $P^{[N]}$ has degree $n$ and satisfies
 
-In particular the first step squares each root and the leading coefficient. The list on the right counts every occurrence: if roots have the same image after powering, their occurrences are not discarded.
+$$P^{[N]}(X)=b_n^{2^N}\prod_{j=1}^{n}\bigl(X-z_j^{2^N}\bigr).$$
+
+Its leading coefficient is $b_n^{2^N}$. For each $w\in\mathbb C$, its root multiplicity at $w$ is the number of indices $j\in\{1,\ldots,n\}$ for which $z_j^{2^N}=w$, with multiplicity zero if there is no such index.
 
 ## Depends on
 
@@ -14,16 +16,17 @@ In particular the first step squares each root and the leading coefficient. The 
 
 ## Proof depends on
 
-- [The Graeffe transform from even and odd coefficients](graeffe-transform.md)
-- [Nonconstant complex polynomials have a root](../../real-rooted-polynomials/roots-ne-zero-of-nat-degree-pos.md)
-- [Roots of a polynomial depend continuously on its coefficients](../../../../Analysis/complex-analysis/zeros-of-polynomials/roots-of-a-polynomial-depend-continuously-on-its-coefficients.md)
+- [The first Graeffe iterate factors over the squared roots](graeffe-one-step-factorization.md)
 - [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md)
 
-## Expansion
+## Proof
 
-The one-step proof identifies the leading term, factors the even–odd expression and accounts for colliding squared roots by perturbation. Repeated steps require the powered root multiset at each stage.
+For $N=0$, the formula is the factorization of $P$ over $\mathbb C$ with its roots repeated according to multiplicity. If it holds at $N=k$, the displayed product has degree $n$ because its scalar factor is nonzero and its $n$ linear factors are monic. Applying the one-step factorization to this polynomial squares $b_n^{2^k}$ and each listed $z_j^{2^k}$. Since $2\cdot 2^k=2^{k+1}$, this gives the formula at $N=k+1$. The product has one factor for each original index, so equal powered roots contribute all of their factors.
+
+## Remarks
+
+The cited version is an arXiv preprint.
 
 ## Sources
 
-- R. Becker, M. Sagraloff, V. Sharma and C. Yap, [*A near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*](https://arxiv.org/pdf/1509.06231v4), arXiv:1509.06231v4 (8 November 2016), §3.2, Theorem 3 and Algorithm 1, p. 14, for the factorization and leading term; Appendix 7.2, p. 57, for the multiplicities.
-- R. Becker, M. Sagraloff, V. Sharma and C. Yap, *A near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*, Journal of Symbolic Computation 86 (2018), 51–96 (not read; unverified)
+- R. Becker, M. Sagraloff, V. Sharma and C. Yap, [*A near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*](https://arxiv.org/html/1509.06231v4) (2016), §1.1 for the root-list convention and §3.2, Theorem 3 (first assertion) and Algorithm 1 (output specification and lines 1–3), for the factorization and iteration.

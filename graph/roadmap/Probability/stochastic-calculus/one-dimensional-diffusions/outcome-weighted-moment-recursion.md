@@ -17,15 +17,26 @@ by the same decomposition of $A^n$ and the Markov property at time $t$, since th
 - [Neutral conditional mean time to fixation](../../../Biology/population-genetics/diffusion-theory/selection-duality-and-general-one-dimensional-di/neutral-fixation-time.md)
 - [Scale function of a one-dimensional diffusion](../../../Biology/population-genetics/diffusion-theory/selection-duality-and-general-one-dimensional-di/scale-function.md)
 
+## Proof depends on
+
+- [The process after a deterministic time is a Markov family](../../../Biology/population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/strong-markov-wright-fisher-with-selection/is-kernel-markov-family-shift.md)
+- [Path law of a Markov family](../../../Biology/population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/strong-markov-wright-fisher-with-selection/map-restrict-path-eq-comp.md)
+- [Accessible endpoints give almost sure exit with finite mean exit time](../../../Biology/population-genetics/diffusion-theory/selection-duality-and-general-one-dimensional-di/finite-accessibility-integrals-at-both-endpoints.md)
+- [Normalizing a measure on an event](../../foundations/conditional-expectation-and-conditioning/the-measure-conditioned-on-an-event/normalizing-a-measure-on-an-event.md)
+- [Transition density of a diffusion conditioned on fixation](transition-density-conditioned-on-fixation.md)
+- [Generator of a diffusion conditioned on fixation](generator-conditioned-on-fixation.md)
+- [Occupation times and mean absorption time conditioned on fixation](../../../Biology/population-genetics/diffusion-theory/fixation-and-absorption-in-the-wright-fisher-dif/occupation-times-conditioned-on-fixation.md)
+- [Conditional sojourn time of the neutral diffusion](../../../Biology/population-genetics/diffusion-theory/selection-duality-and-general-one-dimensional-di/integral-conditional-green-neutral.md)
+
 ## Expansion
 
 1. The decomposition of $A^n$ on the event of fixation and the Markov property at time $t$.
 2. The recursion with $H_0 = u$ and bounds as in the unconditioned case.
-3. The diffusion conditioned to exit at $1$, its drift $\mu + \sigma^2S'/(S - S(0))$, and the identification of $H_n/u$ with its moments.
-4. The conditional mean fixation time ($g = 1$, $n = 1$) and its agreement with the neutral conditional mean time to fixation.
+3. The drift formula without assuming interior transition densities, and the identification of $H_n/u$ with the moments of the conditioned diffusion.
 
 ## Sources
 
 - S. Karlin and H. M. Taylor, *A Second Course in Stochastic Processes*, Academic Press, New York (1981), Chapter 15 (the Green's function and the occupation formula).
 - S. Zhao, M. Lascoux, A. D. J. Overall and D. Waxman, The characteristic trajectory of a fixing allele: a consequence of fictitious selection that arises from conditioning, Genetics 195 (2013), 993–1006, Appendix A. <https://doi.org/10.1534/genetics.113.156059>
 - T. Nagylaki, The moments of stochastic integrals and the distribution of sojourn times, Proc. Natl. Acad. Sci. USA 71 (1974), 746–749, abstract. <https://doi.org/10.1073/pnas.71.3.746>
+- R. Durrett, *Probability Models for DNA Sequence Evolution*, 2nd ed., Springer (2008), §7.9, pp. 287–289, the conditioned transition probability, (7.51)–(7.52) and Theorem 7.17, (7.55) (neutral mean fixation time), in the [author's final version](https://sites.math.duke.edu/~rtd/Gbook/PM4DNA_0317.pdf).

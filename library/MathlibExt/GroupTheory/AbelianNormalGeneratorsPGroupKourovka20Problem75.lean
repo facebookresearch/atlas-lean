@@ -14,9 +14,10 @@ import Mathlib.Algebra.Module.ZMod
 import Mathlib.FieldTheory.Finiteness
 import Mathlib.GroupTheory.Index
 import Mathlib.GroupTheory.SemidirectProduct
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
 import Mathlib.Tactic.Abel
+import Mathlib.Tactic.Linarith
 
 /-!
 # Abelian subgroups of finite p-groups (Kourovka Notebook Problems 20.75 and 20.76)
@@ -56,18 +57,25 @@ def abelianSubgroupGeneratorsLeTwiceNormal : Prop :=
     ∀ B : Subgroup G, (∀ x ∈ B, ∀ y ∈ B, x * y = y * x) →
       ∃ s : Finset G, s.card ≤ 2 * k ∧ Subgroup.closure (s : Set G) = B
 
-private abbrev F := ZMod 2
-private abbrev V := Fin 300 → F
-private abbrev W := Fin 32 → F
-private abbrev U := Fin 20 → F
-private abbrev Form := V →ₗ[F] V →ₗ[F] W
-private abbrev Block := U →ₗ[F] U →ₗ[F] W
-private abbrev Frame := (U × U) →ₗ[F] V
+end MathlibExt.GroupTheory.AbelianNormalGeneratorsPGroupKourovka20Problem75Wanted
 
--- On a 40-dimensional subspace, the off-diagonal block of the alternating part
+namespace MathlibExt.GroupTheory.BinaryBilinear
+
+abbrev F := ZMod 2
+abbrev Vec (d : ℕ) := Fin d → F
+abbrev Bilin (d m : ℕ) := Vec d →ₗ[F] Vec d →ₗ[F] Vec m
+private abbrev Frame (d k : ℕ) := (Vec k × Vec k) →ₗ[F] Vec d
+
+variable {d m k : ℕ}
+
+-- Bound the dimension of every subspace on which the map is symmetric.
+def SymmetricRankLt (b : Bilin d m) (r : ℕ) : Prop :=
+  ∀ D : Submodule F (Vec d), (∀ x ∈ D, ∀ y ∈ D, b x y = b y x) → Module.finrank F D < r
+
+-- On a 2k-dimensional subspace, the off-diagonal block of the alternating part
 -- of a bilinear map can take any value.
-private def blockMap (e : Frame) : Form →ₗ[F] Block where
-  toFun b := (b - b.flip).compl₁₂ (e.comp (.inl F U U)) (e.comp (.inr F U U))
+private def blockMap (e : Frame d k) : Bilin d m →ₗ[F] Bilin k m where
+  toFun b := (b - b.flip).compl₁₂ (e.comp (.inl F _ _)) (e.comp (.inr F _ _))
   map_add' a b := by
     ext x y i
     simp
@@ -76,25 +84,29 @@ private def blockMap (e : Frame) : Form →ₗ[F] Block where
     ext x y i
     simp [mul_sub]
 
-private theorem blockMap_surjective (e : Frame) (he : Function.Injective e) :
-    Function.Surjective (blockMap e) := by
+private theorem blockMap_surjective (e : Frame d k) (he : Function.Injective e) :
+    Function.Surjective (blockMap (m := m) e) := by
   obtain ⟨l, hl⟩ := e.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.mpr he)
   have h (x) : l (e x) = x := LinearMap.congr_fun hl x
   intro b
-  refine ⟨b.compl₁₂ ((LinearMap.fst F U U).comp l) ((LinearMap.snd F U U).comp l), ?_⟩
+  refine ⟨b.compl₁₂ ((LinearMap.fst F _ _).comp l) ((LinearMap.snd F _ _).comp l), ?_⟩
   ext x y i
   simp [blockMap, h]
 
-private theorem exists_form : ∃ b : Form, ∀ e : Frame, Function.Injective e → blockMap e b ≠ 0 := by
+-- There are more possible blocks than frames, so some form has no zero block
+-- on any injective frame.
+private theorem exists_nonzero_blocks (hlt : (k + k) * d < k * (k * m)) :
+    ∃ b : Bilin d m, ∀ e : Frame d k, Function.Injective e → blockMap e b ≠ 0 := by
   classical
   by_contra! h
   choose e he hz using h
   -- Encode a form and an arbitrary block by the bad frame and a translated form.
   -- Applying the block map recovers the block, then subtraction recovers the form.
-  let lift (f : Frame) (t : Block) := Function.invFun (blockMap f) t
-  have hl (b : Form) (t : Block) : blockMap (e b) (lift (e b) t) = t :=
+  let lift (f : Frame d k) (t : Bilin k m) := Function.invFun (blockMap f) t
+  have hl (b : Bilin d m) (t : Bilin k m) : blockMap (e b) (lift (e b) t) = t :=
     Function.rightInverse_invFun (blockMap_surjective (e b) (he b)) t
-  let encode (p : Form × Block) : Frame × Form := (e p.1, p.1 + lift (e p.1) p.2)
+  let encode (p : Bilin d m × Bilin k m) : Frame d k × Bilin d m :=
+    (e p.1, p.1 + lift (e p.1) p.2)
   have hinj : Function.Injective encode := by
     rintro ⟨a, s⟩ ⟨b, t⟩ hab
     obtain ⟨hf, hg⟩ := Prod.mk.inj hab
@@ -109,31 +121,46 @@ private theorem exists_form : ∃ b : Form, ∀ e : Frame, Function.Injective e 
       a = a + lift (e b) s - lift (e b) s := (add_sub_cancel_right a _).symm
       _ = b + lift (e b) s - lift (e b) s := congrArg (· - lift (e b) s) hg
       _ = b := add_sub_cancel_right b _
-  have : Finite Form := Module.finite_of_finite F
-  have : Finite Frame := Module.finite_of_finite F
+  have : Finite (Bilin d m) := Module.finite_of_finite F
+  have : Finite (Frame d k) := Module.finite_of_finite F
   have hc := Nat.card_le_card_of_injective encode hinj
-  rw [Nat.card_prod, Nat.card_prod, mul_comm (Nat.card Frame)] at hc
-  have hle := Nat.le_of_mul_le_mul_left hc (Nat.card_pos (α := Form))
-  rw [Module.natCard_eq_pow_finrank (K := F) (V := Block),
-    Module.natCard_eq_pow_finrank (K := F) (V := Frame)] at hle
-  simp only [Module.finrank_linearMap,
-    Module.finrank_prod, Module.finrank_pi, Fintype.card_fin, Nat.card_zmod] at hle
-  rw [Nat.pow_le_pow_iff_right (by decide : 1 < 2)] at hle
-  omega
+  rw [Nat.card_prod, Nat.card_prod, mul_comm (Nat.card (Frame d k))] at hc
+  have hle := Nat.le_of_mul_le_mul_left hc (Nat.card_pos (α := Bilin d m))
+  rw [Module.natCard_eq_pow_finrank (K := F) (V := Bilin k m),
+    Module.natCard_eq_pow_finrank (K := F) (V := Frame d k)] at hle
+  simp only [Bilin, Frame, Vec, Module.finrank_linearMap, Module.finrank_prod,
+    Module.finrank_pi, Fintype.card_fin, Nat.card_zmod] at hle
+  exact hlt.not_ge ((Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp hle)
 
-private theorem finrank_le_of_symmetric {b : Form}
-    (hb : ∀ e : Frame, Function.Injective e → blockMap e b ≠ 0)
-    (D : Submodule F V) (hD : ∀ x ∈ D, ∀ y ∈ D, b x y = b y x) :
-    Module.finrank F D ≤ 39 := by
+private theorem exists_form (d m k : ℕ) (hlt : (k + k) * d < k * (k * m)) :
+    ∃ b : Bilin d m, SymmetricRankLt b (k + k) := by
+  obtain ⟨b, hb⟩ := exists_nonzero_blocks hlt
+  refine ⟨b, fun D hD ↦ ?_⟩
   by_contra! h
-  have hr : Module.finrank F (U × U) ≤ Module.finrank F D := by
-    simp only [Module.finrank_prod, Module.finrank_pi, Fintype.card_fin]
-    omega
+  have hr : Module.finrank F (Vec k × Vec k) ≤ Module.finrank F D := by
+    simpa [Vec, Module.finrank_prod] using h
   obtain ⟨f, hf⟩ := finrank_le_iff_exists_linearMap.mp hr
   apply hb (D.subtype.comp f) (Subtype.val_injective.comp hf)
   apply LinearMap.ext₂
   intro x y
   exact sub_eq_zero.mpr (hD _ (f _).property _ (f _).property)
+
+theorem exists_form_sq (k : ℕ) (hk : 0 < k) :
+    ∃ b : Bilin (k * k) (3 * k), SymmetricRankLt b (k + k) :=
+  exists_form _ _ k (by nlinarith [Nat.mul_pos (Nat.mul_pos hk hk) hk])
+
+end MathlibExt.GroupTheory.BinaryBilinear
+
+namespace MathlibExt.GroupTheory.AbelianNormalGeneratorsPGroupKourovka20Problem75Wanted
+
+open MathlibExt.GroupTheory.BinaryBilinear (F Vec Bilin SymmetricRankLt)
+
+private abbrev V := Vec 300
+private abbrev W := Vec 32
+private abbrev Form := Bilin 300 32
+
+private theorem exists_form : ∃ b : Form, SymmetricRankLt b 40 :=
+  BinaryBilinear.exists_form 300 32 20 (by decide)
 
 -- A central extension of V × V by W × W. The two central coordinates record
 -- the same bilinear map with the roles of the two copies of V interchanged.
@@ -262,13 +289,13 @@ private theorem finrank_le_twice_diagonal (S : Submodule F (V × V))
   omega
 
 private theorem finrank_projected_le {b : Form}
-    (hb : ∀ e : Frame, Function.Injective e → blockMap e b ≠ 0)
+    (hb : SymmetricRankLt b 40)
     (A : Subgroup (G b)) (hn : A.Normal) (ha : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) :
     Module.finrank F (projected A) ≤ 78 := by
   have hswap (p) (hp : p ∈ projected A) : Prod.swap p ∈ projected A := by
     obtain ⟨a, ha, hx, hy⟩ := mem_projected.mp hp
     exact mem_projected.mpr ⟨swap b a, swap_mem hn ha, hy, hx⟩
-  have hd := finrank_le_of_symmetric hb ((projected A).comap diag) (by
+  have hd := hb ((projected A).comap diag) (by
     intro x hx y hy
     obtain ⟨a, hA, hax, hay⟩ := mem_projected.mp (show (x, x) ∈ projected A from hx)
     obtain ⟨c, hC, hcx, hcy⟩ := mem_projected.mp (show (y, y) ∈ projected A from hy)
@@ -278,10 +305,10 @@ private theorem finrank_projected_le {b : Form}
     change a.z + c.z + b a.x c.y = c.z + a.z + b c.x a.y at heq
     rw [add_comm c.z a.z, hax, hay, hcx, hcy] at heq
     exact add_left_cancel heq)
-  exact (finrank_le_twice_diagonal _ hswap).trans (Nat.mul_le_mul_left 2 hd)
+  exact (finrank_le_twice_diagonal _ hswap).trans (Nat.mul_le_mul_left 2 (Nat.le_of_lt_succ hd))
 
 private theorem card_le_of_normal_abelian {b : Form}
-    (hb : ∀ e : Frame, Function.Injective e → blockMap e b ≠ 0)
+    (hb : SymmetricRankLt b 40)
     (A : Subgroup (G b)) (hn : A.Normal) (ha : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) :
     Nat.card A ≤ 2 ^ 143 := by
   let encode (a : basePart A) : projected A × (W × W) :=
@@ -410,8 +437,7 @@ Problem 20.75 (L. Pyber); resolution: K. Muliarchyk, An explicit counterexample 
 Problem 20.75, preprint (2026), Kourovka Notebook site, Theorem 1.1: for N = 2124210350 an
 explicitly specified finite 2-group of order 2^(110N+1) in which every abelian normal subgroup can
 be generated by at most 32N + 1 elements and some elementary abelian subgroup needs 65N generators;
-Kourovka Notebook (21st issue), Problem 20.75: No, it is not,
-https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka_20.75_solution.pdf.
+Kourovka Notebook (21st issue), Problem 20.75: No, it is not.
 -/
 theorem abelianSubgroupGeneratorsLeTwiceNormal_refuted :
     ¬ abelianSubgroupGeneratorsLeTwiceNormal := by
@@ -455,8 +481,7 @@ resolution: K. Muliarchyk, Abelian subgroups of finite 2-groups: counterexamples
 and 20.76, preprint (2026), Kourovka Notebook site, Theorem 1.1: for e = 256363762 an explicitly
 specified finite 2-group of order 2^(144e+1) whose abelian normal subgroups have order at most
 2^(42e), with an elementary abelian subgroup of order 2^(85e) (p = 2, k = 42e); Kourovka Notebook
-(21st issue), Problem 20.76: No, it is not,
-https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka_20_75-20_76_solution.pdf.
+(21st issue), Problem 20.76: No, it is not.
 -/
 theorem abelianSubgroupOrderLeSquareNormal_refuted :
     ¬ abelianSubgroupOrderLeSquareNormal := by

@@ -14,7 +14,11 @@ Let $\phi:\mathbb R^d\to(-\infty,\infty]$ be an even, stable pair potential of f
 
 ## Expansion
 
-Define the reduced Campbell measure and show that the Radon-Nikodym derivative in condition Sigma is the Papangelou intensity, which gives the equivalence of 1 and 2. For finite-range Gibbs processes, write the DLR equations as local specifications on bounded regions given the outside configuration, whose densities with respect to the Poisson process are explicit, and verify the integral identity by expanding them. Conversely, show that the identity with the Boltzmann intensity determines the conditional laws on bounded regions, which are the Gibbs specifications.
+- Measurability of point deletion $(x,\mu)\mapsto\mu-\delta_x$ on the pairs with $\mu(\{x\})=1$.
+- The $\sigma$-finiteness of $C^!$ and its integral formula for nonnegative measurable functions.
+- Under condition $\Sigma$, existence of a finite-valued measurable version of $dC^!/d(dx\otimes\Pr_\eta)$ and its almost-everywhere identification with the Papangelou intensity.
+- Measurability and normalisation of the continuum Gibbs kernels on bounded regions given the exterior configuration.
+- The Georgii–Nguyen–Zessin identity with intensity $z e^{-E}$ for continuum Gibbs processes and, conversely, the DLR conditional laws on bounded regions for any process satisfying this identity.
 
 ## Depends on
 
@@ -23,6 +27,12 @@ Define the reduced Campbell measure and show that the Radon-Nikodym derivative i
 
 ## Proof depends on
 
+- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
+- [Integrating against a measure with a density](../../../MeasureTheory/absolute-continuity-densities/measures-with-a-density/lintegral-with-density-eq-lintegral-mul.md)
+- [Absolute continuity of a measure with a density](../../../MeasureTheory/absolute-continuity-densities/measures-with-a-density/with-density-absolutely-continuous.md)
+- [Radon–Nikodym derivative of a measure with a density](../../../MeasureTheory/absolute-continuity-densities/measures-with-a-density/rn-deriv-with-density.md)
+- [Lebesgue decomposition theorem](../../../MeasureTheory/absolute-continuity-densities/lebesgue-decomposition-of-measures/have-lebesgue-decomposition-of-sigma-finite.md)
+- [Integrating against a Radon–Nikodym derivative](../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/lintegral-rn-deriv-mul.md)
 - [Mecke equation](../poisson-point-processes/lintegral-lintegral-mecke.md)
 - [Gibbs specifications and the general DLR equation](../../../StatisticalMechanics/ensembles-and-thermodynamic-limit/dobrushin-and-pirogov-sinai/gibbs-specification-and-dlr-equation.md)
 - [Slivnyak's theorem on Palm distributions of Poisson processes](slivnyak-palm-distribution-of-poisson-process.md)

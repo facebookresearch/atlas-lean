@@ -292,7 +292,7 @@ theorem leftResolution_trivialFibration (X : C) (j : SimplexCategory) :
       SimplexCategory.reedy (leftFactor Fc).p X k (trivialFibrations C)).mp
         ((leftFactor Fc).hp k X)
   exact ReedyModel.component_trivialFibration_of_matchingCorners
-    SimplexCategory.reedy f hp j
+    SimplexCategory.reedy f j (fun k _ => hp k)
 
 /-- The same actual simplicial resolution has original trivial-cofibration components. -/
 theorem rightResolution_trivialCofibration (X : C) (j : SimplexCategoryᵒᵖ) :
@@ -305,7 +305,7 @@ theorem rightResolution_trivialCofibration (X : C) (j : SimplexCategoryᵒᵖ) :
       SimplicialObject.reedyStructure (rightFactor Ff).i X k (trivialCofibrations C)).mp
         ((rightFactor Ff).hi k X)
   exact ReedyModel.component_trivialCofibration_of_latchingCorners
-    SimplicialObject.reedyStructure f hi j
+    SimplicialObject.reedyStructure f j (fun k _ => hi k)
 
 /-- Every actual cosimplicial resolution map is weak in the same original coefficient model. -/
 theorem leftResolution_weak (X : C) (j : SimplexCategory) :

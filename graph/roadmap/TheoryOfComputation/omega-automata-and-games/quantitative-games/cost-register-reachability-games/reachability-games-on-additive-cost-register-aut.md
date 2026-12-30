@@ -1,33 +1,35 @@
 # Reachability games on additive cost register automata
 
-An additive cost register automaton reads a word deterministically while updating integer registers by copy-and-add instructions
-and outputs a register plus a constant; in the game version the system picks input symbols, the environment picks among
-transitions, and the system wants to reach an accepting state with output within a budget.
+In a reachability game on an additive cost register automaton, the system picks an input symbol at each step and the
+environment chooses a transition on that symbol if one exists. The system aims to reach an accepting state whose output
+is within a budget.
 
-**Automata.** An *additive cost register automaton* (ACRA) $M = (Q, \Sigma, V, \delta, \mu, q_0, F, \nu)$ has a finite set $Q$ of states, a
-finite input alphabet $\Sigma$, a finite set $V$ of registers, a transition function $\delta : Q \times \Sigma \to Q$, a register update function
-$\mu : Q \times \Sigma \times V \to V \times \mathbb{Z}$, a start state $q_0$, a nonempty set $F$ of accepting states and an output function
-$\nu : F \to V \times \mathbb{Z}$. On reading $a$ in state $q$, each register $u$ with $\mu(q, a, u) = (v, c)$ receives the old value of $v$ plus $c$
-(the update $u := v + c$, without tests). Starting with all registers $0$, the automaton maps a word to $\mathrm{val}(v) + c$ if it ends in a
-state $q_f \in F$ with $\nu(q_f) = (v, c)$, and to "undefined" otherwise. With registers ranging over a domain $\mathbb{D} \in \{\mathbb{N}, \mathbb{Z}\}$
-the model is written $\mathrm{ACRA}(\mathbb{D})$.
+**Games.** Let $\mathbb{D}$ be a set with a zero $0$, an addition $+$ and a relation $\le$ (the source takes $\mathbb{D} = \mathbb{N}$
+or $\mathbb{D} = \mathbb{Z}$ with the usual order and writes $\mathrm{ACRA}(\mathbb{D})$). A *reachability game* over $\mathbb{D}$
+consists of a finite set $Q$ of states, nonempty finite sets $\Sigma$ of input symbols and $V$ of registers, a start state
+$q_0 \in Q$, a transition relation $\delta \subseteq Q \times \Sigma \times Q$, a register update
+$\mu(t) : V \to V \times \mathbb{D}$ for each transition $t = (q, a, q') \in \delta$, and an output function $\nu$ that gives each
+state either an output instruction in $V \times \mathbb{D}$ or none. The states with an output instruction are the accepting
+states; there may be none. Update constants, output constants and budgets all lie in $\mathbb{D}$.
 
-**Games.** An $\mathrm{ACRA}(\mathbb{D})$ *reachability game* is played on $G = (Q, \Sigma, V, \delta, \mu, q_0, F, \nu)$ as above except that
-$\delta \subseteq Q \times \Sigma \times Q$ is a relation and $\mu : \delta \times V \to V \times \mathbb{D}$ updates registers per transition. In
-configuration $(q, \mathrm{val})$ the system chooses a symbol $a$ and the environment chooses a transition $q \to^a q'$ in $\delta$, which updates
-the registers. A strategy maps the history of states to the next symbol. A strategy is *winning with budget* $k \in \mathbb{D}$ from a
-configuration if on every run consistent with it some configuration $(q_i, \mathrm{val}_i)$ has $q_i \in F$ and output
-$\nu(q_i, \mathrm{val}_i) = \mathrm{val}_i(v) + c \le k$, where $\nu(q_i) = (v, c)$; the system may stop in such a configuration. Runs may be finite, since the environment may have no transition for the chosen symbol; a maximal run that ends before visiting $F$ within the budget is not won. Update and output constants, like the budget, lie in $\mathbb{D}$, so over $\mathbb{N}$ no update decreases a register. The problem asks whether
-the system has a winning strategy with budget $k$ from the initial configuration.
+A configuration is a pair $(q, \mathrm{val})$ of a state and a valuation $\mathrm{val} : V \to \mathbb{D}$; the initial
+configuration is $(q_0, 0)$, with every register $0$. A step on a symbol $a$ goes from $(q, \mathrm{val})$ to any
+$(q', \mathrm{val}')$ with $t = (q, a, q') \in \delta$ and $\mathrm{val}'(u) = \mathrm{val}(v) + c$ for every register $u$, where
+$\mu(t)(u) = (v, c)$: every register is updated at once from the old valuation. A configuration $(q, \mathrm{val})$ is a
+*target* for a budget $k \in \mathbb{D}$ if $\nu(q) = (v, c)$ for some instruction with $\mathrm{val}(v) + c \le k$.
 
-## Depends on
+A *strategy* $\theta$ maps the states $q_0' q_1' \cdots q_{n-1}'$ visited so far, in order, and the current state $q_n'$ to the
+next symbol; the environment then chooses the step on that symbol. A play $\gamma_0, \gamma_1, \ldots$ *follows* $\theta$ if each
+$\gamma_{i+1}$ is reached from $\gamma_i$ by a step on the symbol that $\theta$ chooses from the states of
+$\gamma_0, \ldots, \gamma_{i-1}$ and of $\gamma_i$. The strategy *wins with budget $k$* from a configuration $\gamma$ if
 
-None.
+1. every infinite play from $\gamma$ that follows $\theta$ visits a target for $k$, and
+2. every finite play $\gamma = \gamma_0, \ldots, \gamma_n$ that follows $\theta$, such that no step from $\gamma_n$ exists on the
+   symbol that $\theta$ chooses there, has a target for $k$ among $\gamma_0, \ldots, \gamma_n$.
 
-## Proof depends on
-
-None.
+A play is won once it visits a target, whatever follows. The system *has a winning strategy with budget $k$* if some strategy
+wins with budget $k$ from the initial configuration.
 
 ## Sources
 
-- R. Alur and M. Raghothaman, "Decision problems for additive regular functions", in *Automata, Languages, and Programming (ICALP 2013), Part II*, Lecture Notes in Computer Science 7966, pp. 37–48, Springer, 2013, doi:10.1007/978-3-642-39212-2_7; read in arXiv:1304.7029v1: Definition 1 (ACRAs) in Section 2 and Definition 10 ($\mathrm{ACRA}(\mathbb{D})$ reachability games) at the start of Section 5.
+- R. Alur and M. Raghothaman, *Decision problems for additive regular functions*, [arXiv:1304.7029v1](https://arxiv.org/abs/1304.7029v1), 2013: Section 5, pp. 21–22, especially Definition 10 on p. 22 ($\mathrm{ACRA}(\mathbb{D})$ reachability games, runs, strategies and winning with a budget). The system may stop at an accepting state (p. 21). Definition 10 quantifies over all consistent runs without an explicit maximality condition. Here clause 2 tests only finite plays that cannot continue on the chosen symbol. The arXiv listing names ICALP 2013. Conference edition: *Automata, Languages, and Programming (ICALP 2013), Part II*, Lecture Notes in Computer Science 7966, pp. 37–48, Springer, 2013, doi:10.1007/978-3-642-39212-2_7 (not read; unverified).

@@ -20,10 +20,9 @@ The sequence `ℳ₂` is the fixed point of an `8`-uniform morphism: each aligne
 eight consecutive values is a fixed pattern or its complement, according to the value of
 `ℳ₂` at the block index. Desubstituting by this morphism, every length-`8 * m` factor is
 assembled from a length-`m + 1` factor and an alignment in `Fin 8`; the alignment-`0`
-assembly only sees a length-`m` factor. Two assemblies with distinct alignments can only
-agree when the offset between them forces a run of three equal consecutive values, which
-never occurs, so for `m ≥ 3` the eight alignment images are pairwise disjoint; the case
-`m = 2` is checked by direct computation. Counting the disjoint union gives, for `m ≥ 2`,
+assembly only sees a length-`m` factor. The eight alignment images are pairwise disjoint
+at length `16` by direct computation. Every longer factor has the same alignment as its
+length-`16` prefix, so the images remain disjoint. Counting the disjoint union gives, for `m ≥ 2`,
 `p (8 * m) = p m + 7 * p (m + 1)` and `p (8 * m + 1) = 8 * p (m + 1)`. The values
 `p 2, …, p 5` and `p 8, p 9` are computed explicitly, while `p 16, p 17, p 32, p 33`
 follow from the recurrences at `m = 2` and `m = 4`. The two recurrences then propagate
@@ -115,13 +114,6 @@ private theorem m2_norun3 (i : ℕ) : metaAutomaticTwo i ≠ metaAutomaticTwo (i
     have e2 : i + 2 = 2 * (n + 1) + 1 := by omega
     rw [e1, e2]
     exact m2_adjacent_ne (n + 1)
-
-private theorem m2_norun3_false (i : ℕ) {a b c : Bool} (ha : metaAutomaticTwo i = a)
-    (hb : metaAutomaticTwo (i + 1) = b) (hc : metaAutomaticTwo (i + 2) = c)
-    (hab : a = b) (hbc : b = c) : False := by
-  have e1 : metaAutomaticTwo i = metaAutomaticTwo (i + 1) := by rw [ha, hb, hab]
-  have e2 : metaAutomaticTwo (i + 1) = metaAutomaticTwo (i + 2) := by rw [hb, hc, hbc]
-  exact (m2_norun3 i).elim (fun h => h e1) (fun h => h e2)
 
 -- Values of `ℳ₂` at `0, …, 9`, read off from `metaAutomaticTwo_small`.
 private theorem m2_0 : metaAutomaticTwo 0 = false := by
@@ -621,35 +613,19 @@ private theorem disjA_two_img (r r' : Fin 8) (hne : r ≠ r') :
   rw [Finset.mem_coe] at hw1 hw2
   exact (Finset.disjoint_left.mp (disjA_two r r' hne) hw1 hw2).elim
 
--- Truncating a length-`8 * m + 1` assembly to length `8 * m`.
-private theorem prefixB_mem_imgA (m : ℕ) (r : Fin 8) (u : Fin (m + 1) → Bool)
-    (w : Fin (8 * m + 1) → Bool) (hw : desub m (8 * m + 1) ↑r u = w) :
-    (fun j : Fin (8 * m) => w ⟨↑j, by have := j.isLt; omega⟩)
-      = desub m (8 * m) ↑r u := by
-  funext j
-  rw [← hw, desub_apply, desub_apply]
-
--- Disjointness for length `8 * m + 1` follows from length `8 * m`.
-private theorem disjB_of_disjA (m : ℕ)
-    (hA : ∀ r r' : Fin 8, r ≠ r' →
-      Disjoint (img m (8 * m) r) (img m (8 * m) r'))
-    (r r' : Fin 8) (hne : r ≠ r') :
-    Disjoint (img m (8 * m + 1) r) (img m (8 * m + 1) r') := by
-  rw [Set.disjoint_left]
-  rintro w hwr hwr'
-  simp only [img, Set.mem_image] at hwr hwr'
-  obtain ⟨u, hu, rfl⟩ := hwr
-  obtain ⟨u', hu', hw'⟩ := hwr'
-  set P : Fin (8 * m) → Bool :=
-    fun j : Fin (8 * m) => desub m (8 * m + 1) ↑r u ⟨↑j, by have := j.isLt; omega⟩
-    with hP
-  have hmem : P ∈ img m (8 * m) r := by
-    simp only [img, Set.mem_image]
-    exact ⟨u, hu, (prefixB_mem_imgA m r u _ rfl).symm⟩
-  have hmem' : P ∈ img m (8 * m) r' := by
-    simp only [img, Set.mem_image]
-    exact ⟨u', hu', (prefixB_mem_imgA m r' u' _ hw').symm⟩
-  exact (Set.disjoint_left.mp (hA r r' hne) hmem hmem').elim
+-- The first sixteen letters determine the alignment for both counting recurrences.
+private theorem disjoint_img {m L : ℕ} (hmin : 16 ≤ L) (hmax : L ≤ 8 * m + 1)
+    (r₁ r₂ : Fin 8) (hne : r₁ ≠ r₂) : Disjoint (img m L r₁) (img m L r₂) := by
+  let pref (w : Fin L → Bool) := w ∘ Fin.castLE hmin
+  have hsub (r : Fin 8) : img m L r ⊆ pref ⁻¹' img 2 16 r := by
+    rintro _ ⟨u, hu, rfl⟩
+    obtain ⟨t, rfl⟩ := InfiniteWord.mem_factorSet.mp hu
+    rw [← factor_desub m L t r r.isLt hmax]
+    refine ⟨InfiniteWord.factor metaAutomaticTwo 3 t, ⟨t, rfl⟩,
+      (factor_desub 2 16 t r r.isLt (by decide)).symm.trans ?_⟩
+    funext j
+    simp only [pref, Function.comp_apply, InfiniteWord.factor_apply, Fin.val_castLE]
+  exact ((disjA_two_img r₁ r₂ hne).preimage pref).mono (hsub r₁) (hsub r₂)
 
 private theorem m2_p16 : wordFactorComplexity metaAutomaticTwo 16 = 46 := by
   have h := desubA_count 2 (by decide) disjA_two_img
@@ -657,190 +633,17 @@ private theorem m2_p16 : wordFactorComplexity metaAutomaticTwo 16 = 46 := by
   omega
 
 private theorem m2_p17 : wordFactorComplexity metaAutomaticTwo 17 = 48 := by
-  have h := desubB_count 2 (disjB_of_disjA 2 disjA_two_img)
+  have h := desubB_count 2 (disjoint_img (by decide) le_rfl)
   rw [m2_p3, show 8 * 2 + 1 = 17 from rfl] at h
   omega
 
--- A length-eight window that is both a full block and a junction across it.
-private abbrev winCon (d : ℕ) (x a b : Bool) : Prop :=
-  ∀ s : Fin 8, (↑s < 8 - d → xor x (m2Pat ↑s) = xor a (m2Pat (d + ↑s))) ∧
-    (8 - d ≤ ↑s → xor x (m2Pat ↑s) = xor b (m2Pat (d + ↑s - 8)))
-
-private theorem winCon_one : ∀ x a b : Bool, winCon 1 x a b → False := by decide
-private theorem winCon_two : ∀ x a b : Bool, winCon 2 x a b → a = b := by decide
-private theorem winCon_three : ∀ x a b : Bool, winCon 3 x a b → False := by decide
-private theorem winCon_four : ∀ x a b : Bool, winCon 4 x a b → a = b := by decide
-private theorem winCon_five : ∀ x a b : Bool, winCon 5 x a b → False := by decide
-private theorem winCon_six : ∀ x a b : Bool, winCon 6 x a b → a = b := by decide
-private theorem winCon_seven : ∀ x a b : Bool, winCon 7 x a b → False := by decide
-
--- Two windows force equalities (odd offsets are impossible).
-private theorem winCon_chain (d : ℕ) (hd1 : 1 ≤ d) (hd7 : d ≤ 7)
-    (x0 a0 b0 x1 a1 b1 : Bool)
-    (h0 : winCon d x0 a0 b0) (h1 : winCon d x1 a1 b1) :
-    (a0 = b0 ∧ a1 = b1) := by
-  have hd : d = 1 ∨ d = 2 ∨ d = 3 ∨ d = 4 ∨ d = 5 ∨ d = 6 ∨ d = 7 := by omega
-  rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact (winCon_one x0 a0 b0 h0).elim
-  · exact ⟨winCon_two x0 a0 b0 h0, winCon_two x1 a1 b1 h1⟩
-  · exact (winCon_three x0 a0 b0 h0).elim
-  · exact ⟨winCon_four x0 a0 b0 h0, winCon_four x1 a1 b1 h1⟩
-  · exact (winCon_five x0 a0 b0 h0).elim
-  · exact ⟨winCon_six x0 a0 b0 h0, winCon_six x1 a1 b1 h1⟩
-  · exact (winCon_seven x0 a0 b0 h0).elim
-
--- A full block of one parse that straddles a cut of the other parse.
-private theorem windowA_general (m : ℕ) (u u' : Fin (m + 1) → Bool)
-    (w : Fin (8 * m) → Bool) (r₁ r₂ base ix ia ib d : ℕ)
-    (hw : desub m (8 * m) r₁ u = w) (hw' : desub m (8 * m) r₂ u' = w)
-    (hbase : base + 8 ≤ 8 * m)
-    (hix : ix < m + 1) (hia : ia < m + 1) (hib : ib < m + 1)
-    (hx_div : ∀ s : ℕ, s < 8 → (r₁ + (base + s)) / 8 = ix)
-    (hx_mod : ∀ s : ℕ, s < 8 → (r₁ + (base + s)) % 8 = s)
-    (ha_div : ∀ s : ℕ, s < 8 - d → (r₂ + (base + s)) / 8 = ia)
-    (ha_mod : ∀ s : ℕ, s < 8 - d → (r₂ + (base + s)) % 8 = d + s)
-    (hb_div : ∀ s : ℕ, s < 8 → 8 - d ≤ s → (r₂ + (base + s)) / 8 = ib)
-    (hb_mod : ∀ s : ℕ, s < 8 → 8 - d ≤ s → (r₂ + (base + s)) % 8 = d + s - 8) :
-    winCon d (u ⟨ix, hix⟩) (u' ⟨ia, hia⟩) (u' ⟨ib, hib⟩) := by
-  intro s
-  have hs := s.isLt
-  have hlt : base + ↑s < 8 * m := by omega
-  have hpar : desub m (8 * m) r₁ u ⟨base + ↑s, hlt⟩
-      = desub m (8 * m) r₂ u' ⟨base + ↑s, hlt⟩ := by
-    rw [hw, hw']
-  rw [desub_apply, desub_apply] at hpar
-  have hjv : (↑(⟨base + ↑s, hlt⟩ : Fin (8 * m)) : ℕ) = base + ↑s := rfl
-  rw [hjv] at hpar
-  constructor
-  · intro hs1
-    have eix : (r₁ + (base + ↑s)) / 8 % (m + 1) = ix := by
-      rw [hx_div ↑s hs]
-      exact Nat.mod_eq_of_lt hix
-    have eia : (r₂ + (base + ↑s)) / 8 % (m + 1) = ia := by
-      rw [ha_div ↑s hs1]
-      exact Nat.mod_eq_of_lt hia
-    have epx : (r₁ + (base + ↑s)) % 8 = ↑s := hx_mod ↑s hs
-    have epa : (r₂ + (base + ↑s)) % 8 = d + ↑s := ha_mod ↑s hs1
-    have fIx : (⟨(r₁ + (base + ↑s)) / 8 % (m + 1),
-        Nat.mod_lt _ (Nat.succ_pos m)⟩ : Fin (m + 1)) = ⟨ix, hix⟩ :=
-      Fin.ext eix
-    have fIa : (⟨(r₂ + (base + ↑s)) / 8 % (m + 1),
-        Nat.mod_lt _ (Nat.succ_pos m)⟩ : Fin (m + 1)) = ⟨ia, hia⟩ :=
-      Fin.ext eia
-    have eA1 : u ⟨(r₁ + (base + ↑s)) / 8 % (m + 1),
-        Nat.mod_lt _ (Nat.succ_pos m)⟩ = u ⟨ix, hix⟩ := congrArg u fIx
-    have eA2 : u' ⟨(r₂ + (base + ↑s)) / 8 % (m + 1),
-        Nat.mod_lt _ (Nat.succ_pos m)⟩ = u' ⟨ia, hia⟩ := congrArg u' fIa
-    have eP1 : m2Pat ((r₁ + (base + ↑s)) % 8) = m2Pat ↑s := congrArg m2Pat epx
-    have eP2 : m2Pat ((r₂ + (base + ↑s)) % 8) = m2Pat (d + ↑s) :=
-      congrArg m2Pat epa
-    rw [← eA1, ← eP1, ← eA2, ← eP2]
-    exact hpar
-  · intro hs2
-    have eix : (r₁ + (base + ↑s)) / 8 % (m + 1) = ix := by
-      rw [hx_div ↑s hs]
-      exact Nat.mod_eq_of_lt hix
-    have eib : (r₂ + (base + ↑s)) / 8 % (m + 1) = ib := by
-      rw [hb_div ↑s hs hs2]
-      exact Nat.mod_eq_of_lt hib
-    have epx : (r₁ + (base + ↑s)) % 8 = ↑s := hx_mod ↑s hs
-    have epb : (r₂ + (base + ↑s)) % 8 = d + ↑s - 8 := hb_mod ↑s hs hs2
-    have fIx : (⟨(r₁ + (base + ↑s)) / 8 % (m + 1),
-        Nat.mod_lt _ (Nat.succ_pos m)⟩ : Fin (m + 1)) = ⟨ix, hix⟩ :=
-      Fin.ext eix
-    have fIb : (⟨(r₂ + (base + ↑s)) / 8 % (m + 1),
-        Nat.mod_lt _ (Nat.succ_pos m)⟩ : Fin (m + 1)) = ⟨ib, hib⟩ :=
-      Fin.ext eib
-    have eA1 : u ⟨(r₁ + (base + ↑s)) / 8 % (m + 1),
-        Nat.mod_lt _ (Nat.succ_pos m)⟩ = u ⟨ix, hix⟩ := congrArg u fIx
-    have eA2 : u' ⟨(r₂ + (base + ↑s)) / 8 % (m + 1),
-        Nat.mod_lt _ (Nat.succ_pos m)⟩ = u' ⟨ib, hib⟩ := congrArg u' fIb
-    have eP1 : m2Pat ((r₁ + (base + ↑s)) % 8) = m2Pat ↑s := congrArg m2Pat epx
-    have eP2 : m2Pat ((r₂ + (base + ↑s)) % 8) = m2Pat (d + ↑s - 8) :=
-      congrArg m2Pat epb
-    rw [← eA1, ← eP1, ← eA2, ← eP2]
-    exact hpar
-
--- Two parses with distinct alignments force a run of three equal values.
-private theorem dblless (m tB rA rB : ℕ) (uA uB : Fin (m + 1) → Bool)
-    (w : Fin (8 * m) → Bool)
-    (huB : InfiniteWord.factor metaAutomaticTwo (m + 1) tB = uB)
-    (hwA : desub m (8 * m) rA uA = w) (hwB : desub m (8 * m) rB uB = w)
-    (hrA : rA < 8) (hrB : rB < 8) (hlt : rA < rB) (hm : 3 ≤ m) : False := by
-  have eB : ∀ k (hk : k < m + 1), uB ⟨k, hk⟩ = metaAutomaticTwo (tB + k) := by
-    intro k hk
-    rw [← huB, InfiniteWord.factor_apply]
-  by_cases hrA0 : rA = 0
-  · subst hrA0
-    have hd1 : 1 ≤ rB := by omega
-    have hd7 : rB ≤ 7 := by omega
-    have w0 := windowA_general m uA uB w 0 rB (8 * 0) 0 0 1 rB
-      hwA hwB (by omega) (by omega) (by omega) (by omega)
-      (fun s hs => by omega) (fun s hs => by omega)
-      (fun s hs => by omega) (fun s hs => by omega)
-      (fun s hs _ => by omega) (fun s hs _ => by omega)
-    have w1 := windowA_general m uA uB w 0 rB (8 * 1) 1 1 2 rB
-      hwA hwB (by omega) (by omega) (by omega) (by omega)
-      (fun s hs => by omega) (fun s hs => by omega)
-      (fun s hs => by omega) (fun s hs => by omega)
-      (fun s hs _ => by omega) (fun s hs _ => by omega)
-    obtain ⟨hab, hbc⟩ := winCon_chain rB hd1 hd7 _ _ _ _ _ _ w0 w1
-    have ha : metaAutomaticTwo tB = uB ⟨0, by omega⟩ := by
-      have h := (eB 0 (by omega)).symm
-      rw [Nat.add_zero] at h
-      exact h
-    have hb : metaAutomaticTwo (tB + 1) = uB ⟨1, by omega⟩ :=
-      (eB 1 (by omega)).symm
-    have hc : metaAutomaticTwo (tB + 2) = uB ⟨2, by omega⟩ :=
-      (eB 2 (by omega)).symm
-    exact m2_norun3_false tB ha hb hc hab hbc
-  · have hd1 : 1 ≤ rB - rA := by omega
-    have hd7 : rB - rA ≤ 7 := by omega
-    have w0 := windowA_general m uA uB w rA rB (8 - rA + 8 * 0) 1 1 2 (rB - rA)
-      hwA hwB (by omega) (by omega) (by omega) (by omega)
-      (fun s hs => by omega) (fun s hs => by omega)
-      (fun s hs => by omega) (fun s hs => by omega)
-      (fun s hs _ => by omega) (fun s hs _ => by omega)
-    have w1 := windowA_general m uA uB w rA rB (8 - rA + 8 * 1) 2 2 3 (rB - rA)
-      hwA hwB (by omega) (by omega) (by omega) (by omega)
-      (fun s hs => by omega) (fun s hs => by omega)
-      (fun s hs => by omega) (fun s hs => by omega)
-      (fun s hs _ => by omega) (fun s hs _ => by omega)
-    obtain ⟨hab, hbc⟩ := winCon_chain (rB - rA) hd1 hd7 _ _ _ _ _ _ w0 w1
-    have ha : metaAutomaticTwo (tB + 1) = uB ⟨1, by omega⟩ :=
-      (eB 1 (by omega)).symm
-    have hb : metaAutomaticTwo (tB + 1 + 1) = uB ⟨2, by omega⟩ := by
-      rw [show tB + 1 + 1 = tB + 2 by omega]
-      exact (eB 2 (by omega)).symm
-    have hc : metaAutomaticTwo (tB + 1 + 2) = uB ⟨3, by omega⟩ := by
-      rw [show tB + 1 + 2 = tB + 3 by omega]
-      exact (eB 3 (by omega)).symm
-    exact m2_norun3_false (tB + 1) ha hb hc hab hbc
-
-private theorem disjA_general (m : ℕ) (hm : 3 ≤ m) (r₁ r₂ : Fin 8)
-    (hne : r₁ ≠ r₂) : Disjoint (img m (8 * m) r₁) (img m (8 * m) r₂) := by
-  rw [Set.disjoint_left]
-  rintro w hw₁ hw₂
-  simp only [img, Set.mem_image] at hw₁ hw₂
-  obtain ⟨u, hu, rfl⟩ := hw₁
-  obtain ⟨u', hu', hw'⟩ := hw₂
-  rw [InfiniteWord.mem_factorSet] at hu hu'
-  obtain ⟨t, ht⟩ := hu
-  obtain ⟨t', ht'⟩ := hu'
-  have hne' : (r₁ : ℕ) ≠ (r₂ : ℕ) := fun h => hne (Fin.ext h)
-  rcases lt_or_gt_of_ne hne' with hlt | hlt
-  · exact dblless m t' ↑r₁ ↑r₂ u u' _ ht' rfl hw'
-      r₁.isLt r₂.isLt hlt hm
-  · exact dblless m t ↑r₂ ↑r₁ u' u _ ht hw' rfl
-      r₂.isLt r₁.isLt hlt hm
-
 private theorem m2_p32 : wordFactorComplexity metaAutomaticTwo 32 = 94 := by
-  have h := desubA_count 4 (by decide) (disjA_general 4 (by decide))
+  have h := desubA_count 4 (by decide) (disjoint_img (by decide) (Nat.le_succ _))
   rw [m2_p4, m2_p5, show 8 * 4 = 32 from rfl] at h
   omega
 
 private theorem m2_p33 : wordFactorComplexity metaAutomaticTwo 33 = 96 := by
-  have h := desubB_count 4 (disjB_of_disjA 4 (disjA_general 4 (by decide)))
+  have h := desubB_count 4 (disjoint_img (by decide) le_rfl)
   rw [m2_p5, show 8 * 4 + 1 = 33 from rfl] at h
   omega
 
@@ -853,9 +656,8 @@ private theorem stepQ (K : ℕ) (hK : 3 ≤ K) (A : ℕ)
   have h3K : 3 ≤ 2 ^ K :=
     le_trans (by decide) (Nat.pow_le_pow_right (by decide) (show 3 ≤ K by omega))
   have hm1 : 1 ≤ 2 ^ K := by omega
-  have hAcount := desubA_count (2 ^ K) hm1 (disjA_general (2 ^ K) h3K)
-  have hBcount :=
-    desubB_count (2 ^ K) (disjB_of_disjA (2 ^ K) (disjA_general (2 ^ K) h3K))
+  have hAcount := desubA_count (2 ^ K) hm1 (disjoint_img (by omega) (Nat.le_succ _))
+  have hBcount := desubB_count (2 ^ K) (disjoint_img (by omega) le_rfl)
   have e8 : 8 * 2 ^ K = 2 ^ (K + 3) := by
     rw [show (8:ℕ) = 2 ^ 3 from rfl, ← pow_add, Nat.add_comm 3 K]
   rw [e8] at hAcount

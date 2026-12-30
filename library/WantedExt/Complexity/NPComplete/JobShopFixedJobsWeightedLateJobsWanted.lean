@@ -27,6 +27,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.JobShopFixedJobsWeightedLateJobsDefs
+public import CSLibExt.Complexity.NPComplete.JobShopFixedJobsWeightedLateJobsSatDecPolyManyOneRedJobShopFixedJobsWeightedLateJobs
 
 @[expose] public section
 
@@ -74,17 +75,5 @@ This module states the polynomial-time many-one reduction `Cslib.Complexity.Poly
 from SAT (`Cslib.CookLevin.satDec`). Membership in `Cslib.Complexity.NP` is proved in
 `CSLibExt.Complexity.NPComplete.JobShopFixedJobsWeightedLateJobsMemNP`.
 -/
-
-/-- **SAT reduces to JOB SHOP WITH `k` JOBS, WEIGHTED NUMBER OF LATE JOBS `J|prec;r_i;n=k|Σw_iU_i`
-for every fixed `k ≥ 3`.** The reduction is polynomial-time and preserves the decision on every
-bit string.
-
-For the underlying NP-hardness result: per Brucker and Knust, *Complexity results for scheduling
-problems*, class "Job-shop problems without preemption", $J3|n = 3|C_{\max}$ is NP-hard, citing
-Sotskov and Shakhlevich (1995) (the special case with $m = 3$ machines and $k = 3$ jobs, common due
-dates, unit weights and bound $K = 0$). -/
-public theorem_wanted satDec_polyManyOneRed_jobShopFixedJobsWeightedLateJobs (k : ℕ) (_hk : 3 ≤ k) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (jobShopFixedJobsWeightedLateJobsDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.JobShopFixedJobsWeightedLateJobs

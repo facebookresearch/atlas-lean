@@ -10,3 +10,4 @@ Walks and paths in graphs and the distances they define: concatenation and overl
 - [Overlap of two walks](walk-overlap/README.md)
 - [Cycle Length](walk-split-dist.md)
 - [Weighted walk lengths and weighted distance](weighted-distance/README.md)
+- [Deterministic ball growing in finite multigraphs](deterministic-ball-growing-in-finite-multigraphs/README.md)

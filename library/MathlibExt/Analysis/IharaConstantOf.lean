@@ -65,25 +65,17 @@ theorem iharaConstantOf_le_of_eventually_ratio_le (N : ℕ → ℕ) {c : ENNReal
     iharaConstantOf N ≤ c :=
   Filter.limsup_le_of_le (h := h)
 
-/-- **Lower bound for the Ihara constant from the normalized ratios.** Let
-$N : \mathbb{N} \to \mathbb{N}$, let $c \in [0, \infty]$, and for each $g \in \mathbb{N}$ let
-$r_N(g) \in [0, \infty]$ be the normalized ratio $N(g)/g$, with $r_N(0) = 0$. If $c \le r_N(g)$
-for infinitely many $g$, then $c \le \limsup_{g \to \infty} r_N(g)$, the Ihara constant of $N$. -/
-theorem le_iharaConstantOf_of_frequently_ratio_le (N : ℕ → ℕ) {c : ENNReal}
-    (h : ∃ᶠ g in atTop, c ≤ iharaRatio N g) :
-    c ≤ iharaConstantOf N :=
-  Filter.le_limsup_of_frequently_le h
-
 /-- **Linear upper bound on a normalized ratio.** Let $N : \mathbb{N} \to \mathbb{N}$,
-$g \in \mathbb{N}$ and $c \in [0, \infty]$. If $N(g) \le c \cdot g$ in $[0, \infty]$, then the
-normalized ratio of $N$ at $g$ is at most $c$. -/
+$g \in \mathbb{N}$ and $c \in [0, \infty]$. If $N(g) \le c \cdot g$ in $[0, \infty]$ when $g > 0$,
+then the normalized ratio of $N$ at $g$ is at most $c$. Nothing is needed at $g = 0$, where the
+ratio is $0$; the unconditional bound $N(g) \le c \cdot g$ is a special case. -/
 theorem iharaRatio_le_of_le_mul (N : ℕ → ℕ) {c : ENNReal} {g : ℕ}
-    (h : (N g : ENNReal) ≤ c * (g : ENNReal)) :
+    (h : 0 < g → (N g : ENNReal) ≤ c * (g : ENNReal)) :
     iharaRatio N g ≤ c := by
   by_cases hg : g = 0
   · simp [iharaRatio, hg]
   · rw [iharaRatio, ite_eq_right hg]
-    exact ENNReal.div_le_of_le_mul h
+    exact ENNReal.div_le_of_le_mul (h (Nat.pos_of_ne_zero hg))
 
 /-- **Lower bound for one normalized Ihara ratio.** Let $N : \mathbb{N} \to \mathbb{N}$,
 $c \in [0, \infty]$ and $g > 0$ an integer. If $c \cdot g \le N(g)$ in $[0, \infty]$, then
@@ -104,7 +96,7 @@ theorem iharaConstantOf_le_of_eventually_le (N : ℕ → ℕ) {c : ENNReal}
     (h : ∀ᶠ g in atTop, (N g : ENNReal) ≤ c * (g : ENNReal)) :
     iharaConstantOf N ≤ c :=
   iharaConstantOf_le_of_eventually_ratio_le N
-    (h.mono fun _g hg => iharaRatio_le_of_le_mul N hg)
+    (h.mono fun _g hg => iharaRatio_le_of_le_mul N fun _ => hg)
 
 /-- **Eventual affine upper bound on the abstract Ihara constant.** Let
 $N : \mathbb{N} \to \mathbb{N}$, $c \in [0, \infty]$ and $d \in [0, \infty)$. If
@@ -141,24 +133,26 @@ theorem iharaConstantOf_le_of_eventually_le_add (N : ℕ → ℕ) {c d : ENNReal
     _ = (c + (ε : ENNReal)) * (g : ENNReal) := by rw [add_mul]
 
 /-- **Lower bound for the Ihara constant from a linear bound.** Let $N : \mathbb{N} \to \mathbb{N}$
-and $c \in [0, \infty]$. If there are infinitely many integers $g > 0$ with $c \cdot g \le N(g)$
+and $c \in [0, \infty]$. If there are infinitely many integers $g$ with $c \cdot g \le N(g)$
 in $[0, \infty]$, then $c \le \limsup_{g \to \infty} N(g)/g$, the Ihara constant of $N$, where the
 ratio $N(g)/g$ is taken in $[0, \infty]$ and set to $0$ at $g = 0$. -/
 theorem le_iharaConstantOf_of_frequently_le (N : ℕ → ℕ) {c : ENNReal}
-    (h : ∃ᶠ g : ℕ in atTop, 0 < g ∧ c * (g : ENNReal) ≤ (N g : ENNReal)) :
+    (h : ∃ᶠ g : ℕ in atTop, c * (g : ENNReal) ≤ (N g : ENNReal)) :
     c ≤ iharaConstantOf N :=
-  le_iharaConstantOf_of_frequently_ratio_le N
-    (h.mono fun _g hg => le_iharaRatio_of_mul_le N hg.1 hg.2)
+  Filter.le_limsup_of_frequently_le
+    ((h.and_eventually (eventually_gt_atTop 0)).mono fun _g hg =>
+      le_iharaRatio_of_mul_le N hg.2 hg.1)
 
 /-- **Monotonicity of the normalized ratio.** Let $N, M : \mathbb{N} \to \mathbb{N}$ and
-$g \in \mathbb{N}$. If $N(g) \le M(g)$, then the normalized ratio of $N$ at $g$ is at most the
-normalized ratio of $M$ at $g$. -/
-theorem iharaRatio_mono {N M : ℕ → ℕ} {g : ℕ} (h : N g ≤ M g) :
+$g \in \mathbb{N}$. If $N(g) \le M(g)$ when $g > 0$, then the normalized ratio of $N$ at $g$ is at
+most the normalized ratio of $M$ at $g$. Nothing is needed at $g = 0$, where both ratios are $0$;
+the unconditional comparison $N(g) \le M(g)$ is a special case. -/
+theorem iharaRatio_mono {N M : ℕ → ℕ} {g : ℕ} (h : 0 < g → N g ≤ M g) :
     iharaRatio N g ≤ iharaRatio M g := by
   by_cases hg : g = 0
   · simp [iharaRatio, hg]
   · rw [iharaRatio, iharaRatio, ite_eq_right hg, ite_eq_right hg]
-    exact ENNReal.div_le_div_right (by exact_mod_cast h) _
+    exact ENNReal.div_le_div_right (by exact_mod_cast h (Nat.pos_of_ne_zero hg)) _
 
 /-- **Monotonicity of the abstract Ihara constant.** Let $N, M : \mathbb{N} \to \mathbb{N}$. If
 $N(g) \le M(g)$ for all sufficiently large $g$, then the abstract Ihara constant of $N$ is at
@@ -166,7 +160,7 @@ most that of $M$. -/
 theorem iharaConstantOf_mono_of_eventually_le {N M : ℕ → ℕ}
     (h : ∀ᶠ g in atTop, N g ≤ M g) :
     iharaConstantOf N ≤ iharaConstantOf M :=
-  Filter.limsup_le_limsup (h.mono fun g hg => iharaRatio_mono hg)
+  Filter.limsup_le_limsup (h.mono fun g hg => iharaRatio_mono fun _ => hg)
 
 /-- **The abstract Ihara constant ignores finitely many values.** Let
 $N, M : \mathbb{N} \to \mathbb{N}$. If $N(g) = M(g)$ for all sufficiently large $g$, then $N$ and

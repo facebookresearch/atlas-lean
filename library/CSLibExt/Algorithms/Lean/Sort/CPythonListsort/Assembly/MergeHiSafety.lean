@@ -2406,11 +2406,6 @@ private theorem MergeHiCorePost.reference_eq
   subst second
   exact h
 
-private theorem movementTraceSafe_of_gallopTraceSafe {α}
-    (execution : TraceResult α) (h : GallopTraceSafe execution) :
-    MovementTraceSafe execution := by
-  exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩
-
 private theorem mainDataCopyDecr_temp_eq_of_result
     (state : MergeState κ ν) (dst src : Int)
     (result : MergeHiDataCursorResult κ ν)

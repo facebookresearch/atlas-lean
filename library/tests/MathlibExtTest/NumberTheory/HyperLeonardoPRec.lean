@@ -41,4 +41,4 @@ example : hyperLeonardoP 2 3 1 = 7 ∧ hyperLeonardoP 1 4 0 = 9 := by
 example : hyperLeonardoP 2 3 2 =
     hyperLeonardoP 2 1 2 + 2 * hyperLeonardoP 2 2 1 + hyperLeonardoP 2 3 0 := by
   simpa [Finset.sum_range_succ, Nat.choose, add_assoc] using
-    hyperLeonardoP_add 2 1 2 2 (by decide) (by decide) (by decide) (by decide)
+    hyperLeonardoP_add 2 1 2 2 (by decide) (by decide) (by decide)

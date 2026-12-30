@@ -94,7 +94,7 @@ $$\sum_{i=0}^{n} (-b)^{n-i} L_{2i+1} = F_{2n+2}
 Source: Emil Daniel Schwab, "Fibonacci Numbers
 via Dirichlet Convolution and Lucas Numbers via
 Unitary Convolution", Theorem 5(a). -/
-public theorem sum_neg_b_pow_lucasAB (a b : ℂ) (hb : b ≠ 0)
+public theorem sum_neg_b_pow_lucasAB (a b : ℂ)
     (n : ℕ) :
     (∑ i ∈ Finset.range (n + 1),
         (-b) ^ (n - i) * lucasAB a b (2 * i + 1) =
@@ -102,7 +102,6 @@ public theorem sum_neg_b_pow_lucasAB (a b : ℂ) (hb : b ≠ 0)
     (∑ i ∈ Finset.range (n + 1),
         (-b) ^ (n - i) * lucasAB a b (2 * i) =
       fibAB a b (2 * n + 1) + (-b) ^ n) := by
-  have _ : b ≠ 0 := hb
   constructor
   · simpa [fibAB_zero] using sum_neg_b_pow_lucasAB_stride a b 0 n
   · induction n with
@@ -151,7 +150,7 @@ and this sum also equals $F_{n+m+1} L_{n+m} + (-1)^n b^{n+1} F_m L_{m-1}$.
 Source: Emil Daniel Schwab, "Fibonacci Numbers
 via Dirichlet Convolution and Lucas Numbers via
 Unitary Convolution", Theorem 5(b). -/
-public theorem sum_neg_b_pow_lucasAB_shift (a b : ℂ) (hb : b ≠ 0)
+public theorem sum_neg_b_pow_lucasAB_shift (a b : ℂ)
     (m n : ℕ) :
     (∑ i ∈ Finset.range (n + 1),
         (-b) ^ (n - i) * lucasAB a b (2 * (i + m) + 1) =
@@ -170,8 +169,7 @@ public theorem sum_neg_b_pow_lucasAB_shift (a b : ℂ) (hb : b ≠ 0)
           (-b) ^ (n - i) * lucasAB a b (2 * (i + m)) =
         fibAB a b (n + m + 1) * lucasAB a b (n + m) +
           (-1) ^ n * b ^ (n + 1) * fibAB a b m * lucasAB a b (m - 1)) := by
-  -- Retain the source's hypothesis; the recurrence argument uses no divisions.
-  have _ : b ≠ 0 := hb
+
   have hweight : (-1 : ℂ) ^ n * b ^ (n + 1) = b * (-b) ^ n := by
     rw [show (-b) ^ n = (-1 : ℂ) ^ n * b ^ n by rw [← mul_pow, neg_one_mul], pow_succ]
     ring

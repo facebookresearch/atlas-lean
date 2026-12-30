@@ -43,7 +43,7 @@ local notation "R" => reachabilityMatrix A B
 local notation "traj" => ControlTheory.tvTraj (fun _ => A) (fun _ => B)
 
 /-- **Reachability and null-controllability of discrete-time linear systems.** For `n` state
-coordinates and `m ≥ 1` input coordinates over `ℝ` or `ℂ` (modeled by `RCLike`), let `R N` be
+coordinates and `m` input coordinates over `ℝ` or `ℂ` (modeled by `RCLike`), let `R N` be
 the matrix of the first `N` blocks `A ^ j * B`. At `N = 0` it has column span `⊥` and rank zero.
 From `x` the trajectory at step `N` is `A ^ N *ᵥ x` plus either the convolution sum or `R N`
 times the reversed first `N` inputs. The endpoints from zero are exactly the column span of `R N`.
@@ -52,12 +52,13 @@ All pairs of states can be steered in exactly `N` steps iff `R N` has rank `n`. 
 be zero after that prefix.
 The column span of `R N` equals that of `R n` for `N ≥ n`; thus all pairs can be steered in some
 number of steps iff `R n` has rank `n`. Finally, every state can be steered to zero in exactly
-`N` steps iff the column span of `A ^ N` is contained in that of `R N`. The state dimension
-`n` may be zero.
+`N` steps iff the column span of `A ^ N` is contained in that of `R N`.
+Neither `n` nor `m` is required to be positive.
+Sontag assumes `m ≥ 1`; the case `m = 0` is included here.
 
 See Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*, 2nd ed.,
 Section 3.2, Theorem 2 and equations (3.1)–(3.2), pp. 88–89, and Exercise 3.3.14(2), p. 99. -/
-theorem discrete_reachability_and_null_controllability (_hm : 1 ≤ m) :
+theorem discrete_reachability_and_null_controllability :
     (Submodule.span K (Set.range (R 0).col) = ⊥ ∧ (R 0).rank = 0) ∧
     (∀ N x u,
       traj u x N = A ^ N *ᵥ x + ∑ j : Fin N, (A ^ (N - 1 - (j : ℕ)) * B) *ᵥ u j) ∧

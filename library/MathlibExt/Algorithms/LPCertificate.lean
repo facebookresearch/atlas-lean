@@ -47,16 +47,14 @@ private theorem sum_dual_mul {m n : ℕ} (A : Fin m → Fin n → ℚ)
   rw [h, hzb i]
 
 /-- Optimality certificate for an equality-form LP: maximize `∑ j, c j * x j` subject to
-`∑ j, A i j * x j = b i` for every `i` and `x ≥ 0`. Let `x` be feasible (`_hx0`, `hxb`), let
-the dual vector `y` satisfy `c j ≤ ∑ i, y i * A i j` for every `j` (`hyA`), and let
-complementary slackness `x j * ((∑ i, y i * A i j) - c j) = 0` hold for every `j` (`hcs`).
-Then every feasible `x'` has objective at most that of `x`, so `x` is optimal. Both objectives
-are compared with the dual objective `∑ i, y i * b i`; the bound itself does not use `_hx0`,
-which only makes `x` feasible. -/
+`∑ j, A i j * x j = b i` for every `i` and `x' ≥ 0`. Let `x` satisfy `∑ j, A i j * x j = b i`
+for every `i` (`hxb`), let the dual vector `y` satisfy `c j ≤ ∑ i, y i * A i j` for every `j`
+(`hyA`), and let complementary slackness `x j * ((∑ i, y i * A i j) - c j) = 0` hold for every
+`j` (`hcs`). Then every feasible `x'` (`x' ≥ 0` and `A x' = b`) has objective at most that of
+`x` (nonnegativity of `x` is not required for this upper bound). -/
 theorem lp_optimal_of_certificate {m n : ℕ}
     (A : Fin m → Fin n → ℚ) (b : Fin m → ℚ) (c : Fin n → ℚ)
     (x : Fin n → ℚ) (y : Fin m → ℚ)
-    (_hx0 : ∀ j, 0 ≤ x j)
     (hxb : ∀ i, ∑ j, A i j * x j = b i)
     (hyA : ∀ j, c j ≤ ∑ i, y i * A i j)
     (hcs : ∀ j, x j * ((∑ i, y i * A i j) - c j) = 0)

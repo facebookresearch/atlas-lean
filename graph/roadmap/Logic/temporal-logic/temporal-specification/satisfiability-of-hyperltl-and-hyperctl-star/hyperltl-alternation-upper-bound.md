@@ -8,7 +8,7 @@ Fix a finite set $AP$ of atomic propositions and an integer $n\ge 1$. Use an eff
 
 ## Proof depends on
 
-- [HyperLTL satisfiability is Σ¹₁-complete](hyperltl-satisfiability-is-sigma-1-1-complete.md)
+- [HyperLTL satisfiability is in Σ¹₁](hyperltl-satisfiability-sigma-1-1/hyperltl-satisfiability-is-in-sigma-1-1.md)
 
 ## Sources
 

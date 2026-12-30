@@ -22,8 +22,10 @@ public import MathlibExt.Combinatorics.Enumerative.SeparatedCycleCancellation
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularEulerianEqEulerian
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRMinusAssociatedStirlingEulerianSucc
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRMinusPermEGFEq
+public import MathlibExt.Combinatorics.Enumerative.CircularLongCycleEGF
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRCyclePermEGFEq
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianInvolutionExcedanceCycleSum
+public import MathlibExt.Combinatorics.Enumerative.FixedPointExclusion
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianPermEGFCycleCountEq
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRMinusAssociatedPermEGFEqExp
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFixedPointFreeInvolutionEGFQEqExp
@@ -31,6 +33,7 @@ public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianExp
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFirstPointsExcedanceCycleSumNegSucc
 public import MathlibExt.Combinatorics.Enumerative.SeparatedRCyclePermEGF
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRCyclePermEGFCycleCountEq
+public import MathlibExt.Combinatorics.Enumerative.SeparatedLongCycleCount
 
 namespace MetaMathlibExt
 
@@ -89,37 +92,6 @@ paper's indeterminates). `permExcedanceCycleEGF P x q` is the paper's
 A statement `L = ln F` is rendered as `exp L = F` with `L(0) = 0`, and `F^q` as
 `exp (q ln F)`: for every `L` with zero constant term and `exp L = F`, the claim holds
 with `ln F := L` (over a `ℚ`-algebra such `L` exists and is unique). -/
-
-/-- **Excedance generating function of circular permutations of more than $r$ objects.** Let $R$
-be a commutative $\mathbb{Q}$-algebra, $x \in R$ and $r \ge 2$, and work with formal power series
-in $u$ over $R$. For a permutation $\sigma$ let $e(\sigma)$ be its number of excedances (indices
-$i$ with $\sigma(i) > i$). For $j \ge 0$ let $A_j(x) = \sum_{\sigma} x^{e(\sigma)}$, summed over
-all permutations $\sigma$ of $j$ objects, and let $A(x,u) = \sum_{n \ge 0} A_n(x)\, u^n/n!$. Let
-$C^{r+}(x,u) = \sum_{n \ge r+1} \sum_{\sigma} x^{e(\sigma)} u^n/n!$, where the inner sum runs over
-the circular permutations $\sigma$ of $n$ objects (those with a single cycle through all $n$
-points). Then
-$$\exp C^{r+}(x,u) =
-A(x,u) \exp\Bigl(-u - x \sum_{i=1}^{r-1} A_i(x)\, \frac{u^{i+1}}{(i+1)!}\Bigr).$$
-
-This is the identity
-$C^{r+}(x,u) = \ln\bigl(A(x,u) \exp(-u - x \sum_{i=1}^{r-1} A_i(x)\, u^{i+1}/(i+1)!)\bigr)$
-written in exponential form.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Theorem 9 (`jis-2025-25.5.7-thm-9`). -/
-public theorem_wanted exp_circularRPlusPermEGF_eq {R : Type*} [CommRing R] [Algebra ℚ R]
-    (x : R) (r : ℕ) (hr : 2 ≤ r) :
-    PowerSeries.subst
-        (permExcedanceCycleEGF (fun n σ => (0 < n ∧ ∀ i j, σ.SameCycle i j) ∧ r + 1 ≤ n) x 1)
-        (PowerSeries.exp R) =
-      permExcedanceCycleEGF (fun _ _ => True) x 1 *
-        PowerSeries.subst
-          (-(PowerSeries.X + ∑ i ∈ Finset.Icc 1 (r - 1),
-            PowerSeries.C ((((i + 1).factorial : ℚ)⁻¹) •
-              (x * ∑ σ : Equiv.Perm (Fin i), x ^ excedanceCount i σ)) *
-              PowerSeries.X ^ (i + 1)))
-          (PowerSeries.exp R)
 
 /-- **Logarithm of the generating function of permutations with short cycles.** Let $R$ be a
 commutative $\mathbb{Q}$-algebra, $x \in R$ and $r \ge 2$ an integer, and work with formal power
@@ -472,39 +444,6 @@ public theorem_wanted rMinusAssociatedPermEGF_firstPoints_cycleCount_iterate_der
             (x * ∑ σ : Equiv.Perm (Fin i), x ^ excedanceCount i σ)) * PowerSeries.X ^ i) ^ s *
         ((((k - s).factorial : ℚ)⁻¹) • L ^ (k - s))
 
-/-- **Derivative formula for $r$-cycle permutations with $k$ cycles and separated first points.**
-Let $R$ be a commutative $\mathbb{Q}$-algebra, $x \in R$, and let $r, s, k$ be natural numbers
-with $r \ge 2$ and $s \le k$. For a permutation $\sigma$ of $\{0, \dots, n-1\}$ write $e(\sigma)$
-for its number of excedances (indices $i$ with $\sigma(i) > i$) and $c(\sigma)$ for its number of
-cycles, fixed points included, and let $A_j(x) = \sum_{\sigma \in S_j} x^{e(\sigma)}$. Call
-$\sigma$ an $r$-cycle permutation when every cycle of $\sigma$, fixed points included, has exactly
-$r$ elements, and say that its first $s$ points are separated when the points $i < \min(s, n)$
-lie in pairwise distinct cycles. Let
-$A^{(r)}(x,u) = \sum_{n \ge 0} \sum_{\sigma} x^{e(\sigma)} u^n/n! \in R[[u]]$, the inner sum over
-the $r$-cycle permutations $\sigma$ of $\{0, \dots, n-1\}$, and let $F(u)$ be the same series
-with the inner sum restricted to those $\sigma$ with $c(\sigma) = k$ whose first $s$ points are
-separated. If $L \in R[[u]]$ has zero constant term and $\exp(L) = A^{(r)}(x,u)$, where $\exp$ of
-a series with zero constant term is its substitution into the exponential series, then the
-$s$-th derivative of $F$ with respect to $u$ is
-$$F^{(s)}(u) = x^s \left(\frac{A_{r-1}(x)\, u^{r-1}}{(r-1)!}\right)^s \frac{L^{k-s}}{(k-s)!}.$$
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Theorem 28 (`jis-2025-25.5.7-thm-28`). -/
-public theorem_wanted rCyclePermEGF_firstPoints_cycleCount_iterate_derivative {R : Type*}
-    [CommRing R] [Algebra ℚ R] (x : R) (r s k : ℕ) (hr : 2 ≤ r) (hk : s ≤ k)
-    (L : PowerSeries R) (hL0 : PowerSeries.constantCoeff L = 0)
-    (hL : PowerSeries.subst L (PowerSeries.exp R) = permExcedanceCycleEGF (IsRCyclePerm r) x 1) :
-    (PowerSeries.derivative (R := R))^[s]
-        (permExcedanceCycleEGF
-          (fun n σ => (IsRCyclePerm r n σ ∧ FirstPointsInDistinctCycles s n σ) ∧
-            cycleQuotientCount σ = k) x 1) =
-      PowerSeries.C (x ^ s) *
-        (PowerSeries.C ((((r - 1).factorial : ℚ)⁻¹) •
-          ∑ σ : Equiv.Perm (Fin (r - 1)), x ^ excedanceCount (r - 1) σ) *
-          PowerSeries.X ^ (r - 1)) ^ s *
-        ((((k - s).factorial : ℚ)⁻¹) • L ^ (k - s))
-
 /-- **Iterated derivative for cycles longer than $r$ with $s$ points in distinct cycles.** Let
 $R$ be a commutative $\mathbb{Q}$-algebra, $x \in R$, and let $r$, $s$ be natural numbers with
 $r \ge 1$. For a permutation $\sigma$ of $\{0, \dots, n-1\}$ let $\operatorname{exc}(\sigma)$ be
@@ -533,40 +472,6 @@ public theorem_wanted rAssociatedPermEGF_firstPoints_iterate_derivative {R : Typ
           PowerSeries.C (((n.factorial : ℚ)⁻¹) •
             ∑ σ : Equiv.Perm (Fin n), x ^ excedanceCount n σ) * PowerSeries.X ^ n) ^ s *
         permExcedanceCycleEGF (IsRAssociatedCyclePerm r) x 1
-
-/-- **Iterated derivative for $k$ cycles longer than $r$ with $s$ points in distinct cycles.**
-Let $R$ be a commutative $\mathbb{Q}$-algebra, $x \in R$, and let $r$, $s$, $k$ be natural
-numbers with $r \ge 1$ and $s \le k$. For a permutation $\sigma$ of $\{0, \dots, n-1\}$ let
-$\operatorname{exc}(\sigma)$ be the number of points $i$ with $\sigma(i) > i$, let
-$A_n(x) = \sum_{\sigma} x^{\operatorname{exc}(\sigma)}$, summed over all permutations of
-$\{0, \dots, n-1\}$, and let $A(x,u) = \sum_{n \ge 0} A_n(x) u^n/n!$. Let $A^r(x,u)$ be the
-series $\sum_{n \ge 0} \sum_{\sigma} x^{\operatorname{exc}(\sigma)} u^n/n!$ with the inner sum
-over the permutations of $\{0, \dots, n-1\}$ all of whose cycles (fixed points counted as
-cycles of length one) have length greater than $r$, and let $[A^r_k(x,u)]_s$ be the same
-series with the inner sum further restricted to the permutations that have exactly $k$ cycles
-and whose points among $0, \dots, s-1$ lie in pairwise distinct cycles. If $L$ is a formal
-power series in $u$ over $R$ with $L(0) = 0$ and $\exp L = A^r(x,u)$, then the $s$-th formal
-derivative in $u$ satisfies
-$$\frac{\partial^s}{\partial u^s} [A^r_k(x,u)]_s =
-x^s \left(A(x,u) - \sum_{n=0}^{r-1} \frac{A_n(x)\, u^n}{n!}\right)^s \frac{L^{k-s}}{(k-s)!}.$$
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Theorem 37 (`jis-2025-25.5.7-thm-37`). -/
-public theorem_wanted rAssociatedPermEGF_firstPoints_cycleCount_iterate_derivative
-    {R : Type*} [CommRing R] [Algebra ℚ R] (x : R) (r s k : ℕ) (hr : 1 ≤ r) (hk : s ≤ k)
-    (L : PowerSeries R) (hL0 : PowerSeries.constantCoeff L = 0)
-    (hL : PowerSeries.subst L (PowerSeries.exp R) =
-      permExcedanceCycleEGF (IsRAssociatedCyclePerm r) x 1) :
-    (PowerSeries.derivative (R := R))^[s]
-        (permExcedanceCycleEGF
-          (fun n σ => (IsRAssociatedCyclePerm r n σ ∧ FirstPointsInDistinctCycles s n σ) ∧
-            cycleQuotientCount σ = k) x 1) =
-      PowerSeries.C (x ^ s) *
-        (permExcedanceCycleEGF (fun _ _ => True) x 1 - ∑ n ∈ Finset.range r,
-          PowerSeries.C (((n.factorial : ℚ)⁻¹) •
-            ∑ σ : Equiv.Perm (Fin n), x ^ excedanceCount n σ) * PowerSeries.X ^ n) ^ s *
-        ((((k - s).factorial : ℚ)⁻¹) • L ^ (k - s))
 
 /-- **Derivative formula for permutations whose first $s$ points lie in distinct cycles.** Let
 $R$ be a commutative $\mathbb{Q}$-algebra, $x \in R$ and $s \in \mathbb{N}$. For a permutation
@@ -768,29 +673,6 @@ public theorem_wanted fixedPointsPerm_excedance_cycle_sum_neg {R : Type*} [CommR
         (∀ i : Fin n, σ i = i → (i : ℕ) < s) ∧ FirstPointsInDistinctCycles s n σ),
         x ^ excedanceCount n σ * (-(s : R)) ^ cycleQuotientCount σ =
       (-1) ^ s * (s : R) ^ n * x ^ (n - s)
-
-/-- **Signed excedance–cycle sum over s-fixed-points permutations, cycle weight -s-1.** Let
-$s \le n$ be natural numbers. Call a permutation $\sigma$ of $\{0, \dots, n-1\}$ an
-$s$-fixed-points permutation if every fixed point of $\sigma$ is less than $s$ and any two points
-less than $s$ in the same cycle of $\sigma$ are equal. Write $e(\sigma)$ for the number of $i$
-with $\sigma(i) > i$ and $c(\sigma)$ for the number of cycles of $\sigma$, fixed points included.
-Then, summing over the $s$-fixed-points permutations $\sigma$ of $\{0, \dots, n-1\}$, the sum
-$S = \sum_{\sigma} x^{e(\sigma)} (-s-1)^{c(\sigma)}$ in the polynomial ring $\mathbb{Z}[x]$
-satisfies
-$$(x - 1) S = (-1)^s (s+1)^s \left(x (s x + 1)^{n-s} - (s+1)^{n-s} x^{n-s}\right).$$
-
-This is the paper's formula with the denominator $x - 1$ cleared.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Corollary 61 (`jis-2025-25.5.7-cor-61`). -/
-public theorem_wanted fixedPointsPerm_excedance_cycle_sum_neg_succ (n s : ℕ) (hn : s ≤ n) :
-    (X - 1 : ℤ[X]) *
-        ∑ σ ∈ Finset.univ.filter (fun σ : Equiv.Perm (Fin n) =>
-            (∀ i : Fin n, σ i = i → (i : ℕ) < s) ∧ FirstPointsInDistinctCycles s n σ),
-          X ^ excedanceCount n σ * (-((s : ℤ[X]) + 1)) ^ cycleQuotientCount σ =
-      (-1) ^ s * ((s : ℤ[X]) + 1) ^ s *
-        (X * ((s : ℤ[X]) * X + 1) ^ (n - s) - ((s : ℤ[X]) + 1) ^ (n - s) * X ^ (n - s))
 
 /-- **Derivative formula for prescribed cycle lengths through the first $s$ points.** Let $R$ be
 a commutative $\mathbb{Q}$-algebra, $x \in R$, $s \in \mathbb{N}$ and

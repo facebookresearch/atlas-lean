@@ -54,8 +54,6 @@ private instance fact_prime_seven : Fact (Nat.Prime 7) := ⟨by norm_num⟩
 /-- The exact 3-coloring of `ℤ/7ℤ` with color classes `{0}`, `{±1}` and `{±2, ±3}`. -/
 private def c₇ : ZMod 7 → Fin 3 := fun x => if x = 0 then 0 else if x = 1 ∨ x = -1 then 1 else 2
 
--- Test section: `c₇` is exact and rainbow-free for `x - y = z ^ 2` (the squares mod `7` are
--- `0, 1, 2, 4`), so the hypotheses of the theorem are satisfiable.
 private theorem c₇_surjective : Function.Surjective c₇ := by decide
 
 private theorem c₇_rainbowFree :
@@ -65,19 +63,18 @@ private theorem c₇_rainbowFree :
 -- Test section: for `a = 3` we have `a ^ 2 = 2`, and the `2`-string at `1` of length `3` is
 -- `2, 4, 6`, with colors `2, 2, 1`. It is bichromatic, so it contains `c₇ 3 = 2`.
 example : c₇ 3 ∈ (Finset.range 3).image fun t : ℕ => c₇ ((1 + t) * 3 ^ 2) :=
-  color_dominant_powStrings_of_rainbowFree_zmod 7 2 c₇ c₇_surjective c₇_rainbowFree 3
-    (by decide) 1 3 (by decide)
+  color_dominant_powStrings_of_rainbowFree_zmod 7 2 c₇ c₇_rainbowFree 3 1 3 (by decide)
 
 -- Test section: strings of length two. If `i aᵏ` and `(i + 1) aᵏ` have different colors, one of
 -- them has the color `c a`.
-example (p k : ℕ) [Fact p.Prime] (c : ZMod p → Fin 3) (hc : Function.Surjective c)
+example (p k : ℕ) [Fact p.Prime] (c : ZMod p → Fin 3)
     (hrf : ∀ x y z : ZMod p, x - y = z ^ k → ¬ (c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z))
-    (a : ZMod p) (ha : a ≠ 0) (i : ZMod p) (hne : c (i * a ^ k) ≠ c ((i + 1) * a ^ k)) :
+    (a : ZMod p) (i : ZMod p) (hne : c (i * a ^ k) ≠ c ((i + 1) * a ^ k)) :
     c a = c (i * a ^ k) ∨ c a = c ((i + 1) * a ^ k) := by
   have hbi : ((Finset.range 2).image fun t : ℕ => c ((i + t) * a ^ k)).card = 2 := by
     simpa [Finset.range_add_one, Finset.image_insert] using Finset.card_pair hne.symm
   simpa [Finset.range_add_one, Finset.image_insert, or_comm] using
-    color_dominant_powStrings_of_rainbowFree_zmod p k c hc hrf a ha i 2 hbi
+    color_dominant_powStrings_of_rainbowFree_zmod p k c hrf a i 2 hbi
 
 /-- The exact 3-coloring of `ℤ/7ℤ` with color classes `{3}`, `{0}` and `{1, 2, 4, 5, 6}`. -/
 private def d₇ : ZMod 7 → Fin 3 := fun x => if x = 3 then 0 else if x = 0 then 1 else 2
@@ -87,15 +84,9 @@ private def d₇ : ZMod 7 → Fin 3 := fun x => if x = 3 then 0 else if x = 0 th
 -- rainbow solution of `x - y = z ^ 2` (for instance `(2, 0, 3)`).
 example : ¬ ∀ x y z : ZMod 7, x - y = z ^ 2 → ¬ (d₇ x ≠ d₇ y ∧ d₇ y ≠ d₇ z ∧ d₇ x ≠ d₇ z) := by
   intro hrf
-  have hmem := color_dominant_powStrings_of_rainbowFree_zmod 7 2 d₇ (by decide) hrf 3
-    (by decide) 0 2 (by decide)
+  have hmem := color_dominant_powStrings_of_rainbowFree_zmod 7 2 d₇ hrf 3 0 2 (by decide)
   revert hmem
   decide
-
-private theorem c₇_hits (j : Fin 3) : ∃ i : ℕ, 0 < i ∧ c₇ i = j := by
-  obtain ⟨a, ha⟩ := c₇_surjective j
-  refine ⟨a.val + 7, by omega, ?_⟩
-  simpa only [Nat.cast_add, ZMod.natCast_self, add_zero, ZMod.natCast_zmod_val] using ha
 
 private theorem c₇_nat_rainbowFree (x y z : ℕ) (_ : 0 < x) (_ : 0 < y) (_ : 0 < z)
     (h : x = y + z ^ 2) : ¬ (c₇ x ≠ c₇ y ∧ c₇ y ≠ c₇ z ∧ c₇ x ≠ c₇ z) := by
@@ -105,14 +96,14 @@ private theorem c₇_nat_rainbowFree (x y z : ℕ) (_ : 0 < x) (_ : 0 < y) (_ : 
 -- Lift the coloring modulo seven to the positive integers. On [2, 7) the color changes only
 -- at the last entry, where 6 has the color of 1.
 example : c₇ 1 ∈ (Finset.Ico 2 7).image (fun n : ℕ => c₇ n) :=
-  color_one_dominant_of_rainbowFree_powDiff 3 2 (fun n => c₇ n) c₇_hits c₇_nat_rainbowFree
+  color_one_dominant_of_rainbowFree_powDiff 3 2 (fun n => c₇ n) c₇_nat_rainbowFree
     2 5 (by decide) (by decide)
 
 -- Every block of seven contains all colors, so n₀ = 8 gives unbounded excess for all three.
 -- The non-dominant run at 2, 3, 4, 5 forces the uniform bound to be at least four.
 example : ∃ L : ℕ, 4 ≤ L ∧ ∀ i ℓ : ℕ, 0 < i → c₇ i ≠ c₇ 1 →
     (∀ t < ℓ, c₇ (i + t : ℕ) = c₇ i) → ℓ ≤ L := by
-  have hdom := color_one_dominant_of_rainbowFree_powDiff 3 2 (fun n => c₇ n) c₇_hits
+  have hdom := color_one_dominant_of_rainbowFree_powDiff 3 2 (fun n => c₇ n)
     c₇_nat_rainbowFree
   obtain ⟨L, hL⟩ := nondominant_string_length_bounded 2 (fun n => c₇ n) c₇_nat_rainbowFree
     8 (by decide) (by

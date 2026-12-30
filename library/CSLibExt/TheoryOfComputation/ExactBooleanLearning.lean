@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.MachineLearning.PACLearning.UniformBooleanExamples
 public import MathlibExt.Analysis.Fourier.BooleanCube
+import MathlibExt.Complexity.DegreeWalshGranularity
 import MathlibExt.Probability.HoeffdingBounded
 
 /-!
@@ -264,66 +265,6 @@ private theorem simultaneous_estimation (n k m : ℕ) (δ : ℝ≥0) (f : BoolCu
   rw [hP]
   linarith
 
-private theorem cubeChi_of_finset (n : ℕ) (S U : Finset (Fin n)) :
-    cubeChi n S (fun i => decide (i ∉ U)) = fourierChar S U := by
-  classical
-  let E := (Finset.univ : Finset (Fin n))
-  have hU : U ∈ E.powerset := Finset.mem_powerset.mpr (Finset.subset_univ U)
-  symm
-  rw [fourierChar_eq_cubeChi E S U (Finset.subset_univ S) hU]
-  have hmap : cubeChi E.card (reindexFinset E S (Finset.subset_univ S))
-      (powersetEquivBoolCube E ⟨U, hU⟩) = ∏ i ∈ S.attach,
-        cubeVal (powersetEquivBoolCube E ⟨U, hU⟩ (Finset.equivFin E
-          ⟨i.val, Finset.subset_univ S i.property⟩)) :=
-    Finset.prod_map S.attach _ _
-  rw [hmap]
-  change (∏ i ∈ S.attach, _) = ∏ i ∈ S, cubeVal (decide (i ∉ U))
-  rw [← Finset.prod_attach S (fun i => cubeVal (decide (i ∉ U)))]
-  apply Finset.prod_congr rfl
-  intro i _
-  rw [powersetEquivBoolCube_apply, Equiv.symm_apply_apply]
-
-private theorem cube_inversion (n : ℕ) (f : BoolCube n → ℝ) (x : BoolCube n) :
-    f x = ∑ S : Finset (Fin n), boolFourierCoeff n f S * cubeChi n S x := by
-  classical
-  let E := (Finset.univ : Finset (Fin n))
-  let q : ↥E ≃ Fin n := Equiv.ofBijective (fun i => i.val)
-    ⟨Subtype.val_injective, fun i => ⟨⟨i, Finset.mem_univ i⟩, rfl⟩⟩
-  let e : ↥E.powerset ≃ BoolCube n :=
-    (powersetEquivIndicator E).trans (q.arrowCongr (Equiv.refl Bool))
-  have he (U : ↥E.powerset) (i : Fin n) : e U i = decide (i ∉ U.val) := by
-    change decide ((q.symm i).val ∉ U.val) = decide (i ∉ U.val)
-    have hq : (q.symm i).val = i := q.apply_symm_apply i
-    rw [hq]
-  have hchi (S : Finset (Fin n)) (U : ↥E.powerset) :
-      fourierChar S U.val = cubeChi n S (e U) := by
-    rw [show e U = fun i => decide (i ∉ U.val) from funext (he U)]
-    exact (cubeChi_of_finset n S U.val).symm
-  let F : Finset (Fin n) → ℝ := fun U => f (fun i => decide (i ∉ U))
-  have hF (U : ↥E.powerset) : F U.val = f (e U) := by
-    change f (fun i => decide (i ∉ U.val)) = f (e U)
-    congr 1
-    funext i
-    exact (he U i).symm
-  have hc (S : Finset (Fin n)) : fourierCoeff E F S = boolFourierCoeff n f S := by
-    unfold fourierCoeff boolFourierCoeff
-    have hn : E.card = n := by simp [E]
-    rw [hn, card_boolCube, Nat.cast_pow, Nat.cast_ofNat]
-    congr 1
-    calc (∑ U ∈ E.powerset, F U * fourierChar S U) =
-        ∑ U : ↥E.powerset, F U.val * fourierChar S U.val :=
-          (Finset.sum_coe_sort E.powerset _).symm
-      _ = ∑ y : BoolCube n, f y * cubeChi n S y :=
-        Fintype.sum_equiv e _ _ (fun U => by rw [hF, hchi])
-  let T := e.symm x
-  have hFT : F T.val = f x := by rw [hF]; exact congrArg f (e.apply_symm_apply x)
-  have h := fourier_inversion E F T.val T.property
-  rw [hFT] at h
-  have hE : E.powerset = (Finset.univ : Finset (Finset (Fin n))) := by
-    ext S
-    simp [E]
-  simpa only [hc, hchi, hE, T, e.apply_symm_apply x] using h
-
 private theorem reconstruction_eq_of_coefficients (n k m : ℕ)
     (f : BoolCube n → Bool) (s : Fin m → BoolCube n)
     (hf : MultilinearDegreeLE n (cubeVal ∘ f) k)
@@ -347,171 +288,7 @@ private theorem reconstruction_eq_of_coefficients (n k m : ℕ)
       by_cases hS : S.card ≤ k
       · simp [hS]
       · simp [hS, hf S (Nat.lt_of_not_ge hS)]
-    _ = (cubeVal ∘ f) x := (cube_inversion n (cubeVal ∘ f) x).symm
-
-private theorem alternating_kernel (n : ℕ) (S T : Finset (Fin n)) :
-    ∑ U ∈ T.powerset, (-1 : ℝ) ^ U.card * fourierChar S U =
-      if T ⊆ S then (2 : ℝ) ^ T.card else 0 := by
-  classical
-  induction T using Finset.induction_on with
-  | empty => simp [fourierChar]
-  | @insert i T hi ih =>
-    rw [Finset.sum_powerset_insert hi, ← Finset.sum_add_distrib]
-    have ht (U : Finset (Fin n)) (hU : U ∈ T.powerset) :
-        (-1 : ℝ) ^ U.card * fourierChar S U +
-          (-1 : ℝ) ^ (insert i U).card * fourierChar S (insert i U) =
-        if i ∈ S then 2 * ((-1 : ℝ) ^ U.card * fourierChar S U) else 0 := by
-      have hiU : i ∉ U := fun h => hi ((Finset.mem_powerset.mp hU) h)
-      have hiI : i ∉ S ∩ U := fun h => hiU (Finset.mem_inter.mp h).2
-      by_cases hiS : i ∈ S
-      · have hI : S ∩ insert i U = insert i (S ∩ U) := by
-          ext j
-          by_cases hj : j = i <;> simp [hj, hiS]
-        simp only [hI, Finset.card_insert_of_notMem hiU, fourierChar,
-          Finset.card_insert_of_notMem hiI, ite_eq_left hiS, pow_succ]
-        ring
-      · have hI : S ∩ insert i U = S ∩ U := by
-          ext j
-          by_cases hj : j = i <;> simp [hj, hiS]
-        simp only [hI, Finset.card_insert_of_notMem hiU, fourierChar,
-          ite_eq_right hiS, pow_succ]
-        ring
-    rw [Finset.sum_congr rfl ht]
-    by_cases hiS : i ∈ S
-    · simp only [ite_eq_left hiS, ← Finset.mul_sum, ih]
-      by_cases hT : T ⊆ S <;> simp [hiS, hT, Finset.insert_subset_iff, hi, pow_succ, mul_comm]
-    · simp [hiS, Finset.insert_subset_iff]
-
-private noncomputable def upperCoeffSum (n : ℕ) (f : BoolCube n → Bool)
-    (T : Finset (Fin n)) : ℝ :=
-  ∑ S : Finset (Fin n), if T ⊆ S then boolFourierCoeff n (cubeVal ∘ f) S else 0
-
-private theorem alternating_values (n : ℕ) (f : BoolCube n → Bool) (T : Finset (Fin n)) :
-    (∑ U ∈ T.powerset, (-1 : ℝ) ^ U.card * cubeVal (f (fun i => decide (i ∉ U)))) =
-      (2 : ℝ) ^ T.card * upperCoeffSum n f T := by
-  classical
-  have hi (U : Finset (Fin n)) : cubeVal (f (fun i => decide (i ∉ U))) =
-      ∑ S : Finset (Fin n), boolFourierCoeff n (cubeVal ∘ f) S * fourierChar S U := by
-    simpa only [Function.comp_apply, cubeChi_of_finset] using
-      cube_inversion n (cubeVal ∘ f) (fun i => decide (i ∉ U))
-  calc
-    (∑ U ∈ T.powerset, (-1 : ℝ) ^ U.card * cubeVal (f (fun i => decide (i ∉ U)))) =
-        ∑ U ∈ T.powerset, ∑ S : Finset (Fin n),
-          (-1 : ℝ) ^ U.card * (boolFourierCoeff n (cubeVal ∘ f) S * fourierChar S U) := by
-      simp only [hi, Finset.mul_sum]
-    _ = ∑ S : Finset (Fin n), (∑ U ∈ T.powerset,
-        (-1 : ℝ) ^ U.card * fourierChar S U) * boolFourierCoeff n (cubeVal ∘ f) S := by
-      rw [Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro S _
-      rw [Finset.sum_mul]
-      apply Finset.sum_congr rfl
-      intro U _
-      ring
-    _ = (2 : ℝ) ^ T.card * upperCoeffSum n f T := by
-      simp only [alternating_kernel, upperCoeffSum, Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro S _
-      split_ifs <;> ring
-
-private theorem upperCoeffSum_integral (n k : ℕ) (hk : 1 ≤ k) (f : BoolCube n → Bool)
-    (T : Finset (Fin n)) (hT : T.card ≤ k) :
-    ∃ z : ℤ, (2 : ℝ) ^ (k - 1) * upperCoeffSum n f T = z := by
-  classical
-  by_cases hT0 : T = ∅
-  · subst T
-    have ht : upperCoeffSum n f ∅ = cubeVal (f (fun _ => true)) := by
-      have h := cube_inversion n (cubeVal ∘ f) (fun _ => true)
-      simpa [upperCoeffSum, cubeChi] using h.symm
-    rw [ht]
-    cases f (fun _ => true)
-    · exact ⟨-((2 : ℤ) ^ (k - 1)), by simp [cubeVal]⟩
-    · exact ⟨(2 : ℤ) ^ (k - 1), by simp [cubeVal]⟩
-  · let a (U : Finset (Fin n)) : ℤ := if f (fun i => decide (i ∉ U)) then 0 else 1
-    have ha (U : Finset (Fin n)) : cubeVal (f (fun i => decide (i ∉ U))) =
-        1 - 2 * (a U : ℝ) := by
-      dsimp only [a]
-      cases f (fun i => decide (i ∉ U)) <;> norm_num [cubeVal]
-    let z : ℤ := -(∑ U ∈ T.powerset, (-1 : ℤ) ^ U.card * a U)
-    have halt : (∑ U ∈ T.powerset, (-1 : ℝ) ^ U.card) = 0 := by
-      exact_mod_cast Finset.sum_powerset_neg_one_pow_card_of_nonempty
-        (Finset.nonempty_iff_ne_empty.mpr hT0)
-    have hz : (2 : ℝ) ^ T.card * upperCoeffSum n f T = 2 * (z : ℝ) := by
-      rw [← alternating_values, Finset.sum_congr rfl (fun U _ => congrArg
-        (fun v : ℝ => (-1 : ℝ) ^ U.card * v) (ha U))]
-      simp only [mul_sub, mul_one, Finset.sum_sub_distrib, halt, zero_sub]
-      dsimp [z]
-      push_cast
-      rw [mul_neg, Finset.mul_sum]
-      congr 1
-      apply Finset.sum_congr rfl
-      intro U _
-      ring
-    have hp : (2 : ℝ) ^ k = (2 : ℝ) ^ T.card * (2 : ℝ) ^ (k - T.card) := by
-      rw [← pow_add, Nat.add_sub_of_le hT]
-    have hp1 : (2 : ℝ) ^ k = 2 * (2 : ℝ) ^ (k - 1) := by
-      conv_lhs => rw [← Nat.sub_add_cancel hk, pow_succ]
-      ring
-    have hmul : (2 : ℝ) ^ k * upperCoeffSum n f T =
-        2 * (2 : ℝ) ^ (k - T.card) * (z : ℝ) := by
-      rw [hp]
-      calc (2 : ℝ) ^ T.card * (2 : ℝ) ^ (k - T.card) * upperCoeffSum n f T =
-          (2 : ℝ) ^ (k - T.card) * ((2 : ℝ) ^ T.card * upperCoeffSum n f T) := by ring
-        _ = _ := by rw [hz]; ring
-    refine ⟨(2 : ℤ) ^ (k - T.card) * z, ?_⟩
-    push_cast
-    rw [hp1] at hmul
-    linarith
-
-private theorem coefficient_granularity (n k : ℕ) (hk : 1 ≤ k)
-    (f : BoolCube n → Bool) (hf : MultilinearDegreeLE n (cubeVal ∘ f) k)
-    (S : Finset (Fin n)) :
-    ∃ z : ℤ, boolFourierCoeff n (cubeVal ∘ f) S = (2 / (2 : ℝ) ^ k) * z := by
-  classical
-  let c (T : Finset (Fin n)) := (2 : ℝ) ^ (k - 1) * boolFourierCoeff n (cubeVal ∘ f) T
-  have hrec (d : ℕ) : ∀ T : Finset (Fin n), n - T.card = d → ∃ z : ℤ, c T = z := by
-    induction d using Nat.strong_induction_on with
-    | ind d ih =>
-      intro T hTd
-      by_cases hTk : k < T.card
-      · exact ⟨0, by simp [c, hf T hTk]⟩
-      · obtain ⟨z, hz⟩ := upperCoeffSum_integral n k hk f T (Nat.le_of_not_gt hTk)
-        let supSet := (Finset.univ : Finset (Finset (Fin n))).filter (fun U => T ⊆ U)
-        have hsup : T ∈ supSet := by simp [supSet]
-        have hzsum : (∑ U ∈ supSet, c U) = (z : ℝ) := by
-          dsimp [supSet, c]
-          rw [Finset.sum_filter]
-          simpa only [upperCoeffSum, Finset.mul_sum, mul_ite, mul_zero] using hz
-        have hu : ∀ U ∈ supSet.erase T, ∃ w : ℤ, c U = w := by
-          intro U hU
-          have hmem := Finset.mem_erase.mp hU
-          have hTU := (Finset.mem_filter.mp hmem.2).2
-          have hlt := Finset.card_lt_card
-            (Finset.ssubset_iff_subset_ne.mpr ⟨hTU, Ne.symm hmem.1⟩)
-          have hUn : U.card ≤ n := by simpa using Finset.card_le_univ U
-          exact ih (n - U.card) (by omega) U rfl
-        let b (U : Finset (Fin n)) : ℤ :=
-          if hU : U ∈ supSet.erase T then Classical.choose (hu U hU) else 0
-        have hb (U : Finset (Fin n)) (hU : U ∈ supSet.erase T) : c U = (b U : ℝ) := by
-          dsimp only [b]
-          rw [dite_eq_left hU]
-          exact Classical.choose_spec (hu U hU)
-        have hsum := Finset.sum_erase_add supSet c hsup
-        rw [hzsum, Finset.sum_congr rfl hb] at hsum
-        refine ⟨z - ∑ U ∈ supSet.erase T, b U, ?_⟩
-        push_cast
-        linarith
-  obtain ⟨z, hz⟩ := hrec (n - S.card) S rfl
-  refine ⟨z, ?_⟩
-  have hp : (2 : ℝ) ^ k = 2 * (2 : ℝ) ^ (k - 1) := by
-    conv_lhs => rw [← Nat.sub_add_cancel hk, pow_succ]
-    ring
-  have hmul : boolFourierCoeff n (cubeVal ∘ f) S * (2 : ℝ) ^ k = 2 * (z : ℝ) := by
-    rw [hp]
-    dsimp only [c] at hz
-    nlinarith
-  field_simp
-  nlinarith
+    _ = (cubeVal ∘ f) x := sum_boolFourierCoeff_mul_cubeChi (cubeVal ∘ f) x
 
 private theorem recovery_of_close (n k m : ℕ) (hk : 1 ≤ k)
     (f : BoolCube n → Bool) (s : Fin m → BoolCube n)
@@ -523,8 +300,14 @@ private theorem recovery_of_close (n k m : ℕ) (hk : 1 ≤ k)
       boolFourierCoeff n (cubeVal ∘ f) S) ∧
     reconstruction n k m (fun j => (s j, f (s j))) = cubeVal ∘ f ∧
     fourierLearner n k m (fun j => (s j, f (s j))) = f := by
-  have hcoeff := roundedCoeff_eq_of_close n k m f s hf
-    (fun S _ => coefficient_granularity n k hk f hf S) hc
+  have hg := (degree_walsh_granularity (cubeVal ∘ f) hk
+    (fun x => mul_self_eq_one_iff.mp (cubeVal_mul_self (f x))) hf).1
+  have hcoeff := roundedCoeff_eq_of_close n k m f s hf (by
+    intro S _
+    obtain ⟨z, hz⟩ := hg S
+    refine ⟨z, ?_⟩
+    rw [← hz, ← mul_assoc, div_mul_eq_mul_div, ← pow_succ', Nat.sub_add_cancel hk,
+      div_self (by positivity), one_mul]) hc
   have hr := reconstruction_eq_of_coefficients n k m f s hf hcoeff
   exact ⟨hcoeff, hr, fourierLearner_eq_of_reconstruction n k m f s hr⟩
 

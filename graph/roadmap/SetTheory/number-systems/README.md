@@ -10,6 +10,7 @@ Construction, embeddings, arithmetic and order of the natural numbers, integers,
 - [Reconstructing a nonnegative rational from its natural numerator and denominator](reconstructing-a-nonnegative-rational-from-its-n/README.md)
 - [Integer parts of roots](integer-parts-of-roots/README.md)
 - [Order completeness of the real line](order-completeness-of-the-real-line/README.md)
+- [Order completeness and the Archimedean property of the reals](order-completeness-and-the-archimedean-property/README.md)
 - [Archimedean property of the real line](archimedean-property-of-the-real-line/README.md)
 - [Characterizing the real field by limits of rational sequences](rational-cauchy-completeness/README.md)
 - [The reals as strict rational lower cuts](strict-rational-cuts/README.md)

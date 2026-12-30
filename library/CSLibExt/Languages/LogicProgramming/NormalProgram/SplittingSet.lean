@@ -81,11 +81,10 @@ theorem mem_residualTop {s : GroundRule α} :
       { r with pos := r.pos.filter (· ∉ U), neg := r.neg.filter (· ∉ U) } = s := by
   simp only [residualTop, Finset.mem_image, Finset.mem_filter, and_assoc]
 
-/-- For a splitting set `U` of `P` and a bottom interpretation `X ⊆ U`, no rule of the
-residual top has its head or any positive or negated body atom in `U`. This follows directly
-from `mem_residualTop` for arbitrary `U` and `X`: the splitting and subset hypotheses specify
-the intended setting but are not needed for this syntactic property. -/
-theorem residualTop_avoids (_hU : (splittingSet α).isSplittingSet P U) (_hX : X ⊆ U) :
+/-- For arbitrary sets of atoms `U` and `X`, no rule of `P.residualTop U X` has its head or any
+positive or negated body atom in `U` (dropping the splitting-set and subset hypotheses `X ⊆ U` is
+derived here). -/
+theorem residualTop_avoids :
     ∀ r ∈ P.residualTop U X, r.head ∉ U ∧ (∀ a ∈ r.pos, a ∉ U) ∧ (∀ a ∈ r.neg, a ∉ U) := by
   classical
   intro r hr

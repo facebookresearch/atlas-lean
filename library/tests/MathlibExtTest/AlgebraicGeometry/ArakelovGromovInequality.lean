@@ -31,9 +31,8 @@ theorem pointwiseNorm_nonneg {n k l : ℕ} {M : Type*} [TopologicalSpace M]
   mul_nonneg (norm_nonneg _) (Finset.prod_nonneg fun a _ ↦
     pow_nonneg (H.weight_pos a _ x (U.covers x).choose_spec).le _)
 
-variable {n k l : ℕ} {M : Type*} [TopologicalSpace M] [T2Space M] [CompactSpace M] [Nonempty M]
-  [ChartedSpace (Fin n → ℂ) M] [IsManifold 𝓘(ℂ, Fin n → ℂ) ω M]
-  [MeasurableSpace M] [BorelSpace M]
+variable {n k l : ℕ} {M : Type*} [TopologicalSpace M] [CompactSpace M]
+  [ChartedSpace (Fin n → ℂ) M] [MeasurableSpace M] [OpensMeasurableSpace M]
 
 /-- For exponents `0 < p ≤ 1` the ceiling factor is `1`. -/
 theorem sup_rpow_le_of_le_one (U : Gromov.ChartCover n k M) (Ω : Gromov.PositiveVolume U)

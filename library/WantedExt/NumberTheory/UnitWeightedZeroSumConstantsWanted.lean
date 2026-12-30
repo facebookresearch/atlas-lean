@@ -33,6 +33,7 @@ public import MathlibExt.NumberTheory.PowerWeightedDavenportPrime
 public import MathlibExt.NumberTheory.UnitWeightedZeroSumConstantsExistsUnitWeightedZeroSumCard
 public import MathlibExt.NumberTheory.UnitWeightedZeroSumConstantsGaoUnitConstantOfEven
 public import MathlibExt.NumberTheory.UnitWeightedZeroSumConstantsUnitEquivProfileOfEExtremal
+public import MathlibExt.NumberTheory.UnitWeightedZeroSumConstantsDavenportProperSubgroupGeThree
 
 /-!
 # Weighted zero-sum free pairs over fields
@@ -44,6 +45,9 @@ weighted zero-sum subsequence.
 
 Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
 of `ℤ_n`*, INTEGERS 24 (2024), Article A38 (arXiv:2203.02665).
+
+`davenport_proper_subgroup_ge_three` is proved in
+`MathlibExt.NumberTheory.UnitWeightedZeroSumConstantsDavenportProperSubgroupGeThree`.
 -/
 
 open scoped ArithmeticFunction.Omega
@@ -76,20 +80,6 @@ subsequence of consecutive terms. -/
 local notation "NoConsecutiveUnitWeightedZeroSum" n:max L:max x:max =>
   ¬ ∃ s t : ℕ, s ≤ t ∧ t < L ∧ ∃ a : ℕ → ZMod n,
     (∀ i ∈ Finset.Icc s t, IsUnit (a i)) ∧ ∑ i ∈ Finset.Icc s t, a i * x i = 0
-
-/-- **Weighted zero-sum free pairs for a proper subgroup of $F^\times$.** Let $F$ be a field and
-$A$ a proper subgroup of the multiplicative group $F^\times$. Then some sequence $x_1, x_2$ in
-$F$ has no $A$-weighted zero-sum subsequence: there is no nonempty $I \subseteq \{1, 2\}$ with
-weights $a_i \in A$ for $i \in I$ such that $\sum_{i \in I} a_i x_i = 0$.
-
-Hence the weighted Davenport constant $D_A(F)$, the least positive $k$ such that every sequence
-of length $k$ in $F$ has an $A$-weighted zero-sum subsequence, is at least $3$ when it exists.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
-of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Corollary 7.7 (`integers-2024-A38-cor-7-7`). -/
-public theorem_wanted davenport_proper_subgroup_ge_three {F : Type*} [Field F]
-    (A : Subgroup Fˣ) (hA : A ≠ ⊤) :
-    2 ∉ davenportSet F F (((↑) : Fˣ → F) '' A)
 
 /-- **Weighted zero-sum free pairs for $k$-th power weights modulo a prime.** Let $k \ge 2$, let
 $p$ be a prime with $p \equiv 1 \pmod k$, and let $U(p)^k = \{u^k : u \in \mathbb{Z}_p^\times\}$.

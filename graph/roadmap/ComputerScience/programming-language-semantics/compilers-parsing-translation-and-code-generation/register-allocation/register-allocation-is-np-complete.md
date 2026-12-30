@@ -11,12 +11,11 @@ It is in NP because a register assignment is a certificate whose validity is che
 ## Proof depends on
 
 - [GRAPH COLORING is NP-complete](../../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-coloring/graph-coloring-np-complete.md)
+- [Every finite graph is the interference graph of a program](every-finite-graph-is-the-interference-graph-of-a-program.md), for the reduction
+- [Live-variables analysis](../../static-analysis/live-variables-analysis.md), for computing the interference graph in polynomial time
 
 ## Sources
 
 - F. M. Q. Pereira and J. Palsberg, "Register allocation after classical SSA elimination is NP-complete", *Foundations of Software Science and Computation Structures (FoSSaCS 2006)*, <https://web.cs.ucla.edu/~palsberg/paper/fossacs06.pdf>, Section 1.1: the definition of the core register allocation problem, with $K$ part of the input, and the statement that Chaitin et al. showed it NP-complete by a reduction from graph coloring whose essence is that every graph is the interference graph of some program.
 - A. C. Myers, *Register Allocation*, lecture notes for CS 4120, Cornell University, 2022, <https://courses.cs.cornell.edu/courses/cs4120/2022sp/notes/regalloc/index.html>: section "Interference Graphs" (register allocation with $k$ registers as $k$-coloring of the interference graph, credited to Chaitin et al.).
-
-## Expansion
-
-This page needs a source check before it is ready: the original paper of Chaitin et al. ("Register allocation via coloring", *Computer Languages*, 1981), which contains the reduction, has to be read to state its program construction and its exact assumptions.
+- The reduction through the [page on interference graphs of arbitrary graphs](every-finite-graph-is-the-interference-graph-of-a-program.md), in place of the construction of Chaitin et al., is derived here.

@@ -51,7 +51,8 @@ private lemma char_conj_unit {n : ℕ} (χ : DirichletCharacter ℂ n) (u : (ZMo
   apply mul_left_cancel₀ (MulChar.apply_ne_zero_iff.mpr u.isUnit)
   rw [h, ← map_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, map_one]
 
-private lemma character_parseval {n : ℕ} [NeZero n] (f : (ZMod n)ˣ → ℂ) :
+/-- Parseval's identity for functions on the units modulo `n` and the Dirichlet characters. -/
+lemma character_parseval {n : ℕ} [NeZero n] (f : (ZMod n)ˣ → ℂ) :
     ∑ χ : DirichletCharacter ℂ n, ‖∑ u : (ZMod n)ˣ, f u * χ u‖ ^ 2 =
       (n.totient : ℝ) * ∑ u : (ZMod n)ˣ, ‖f u‖ ^ 2 := by
   classical

@@ -8,15 +8,22 @@ Let C be a cofibrantly generated model category, with fixed generating sets I an
 - [Cofibrant factorization data](../../not-yet-classified/cofibrantly-generated-factorization/cofibrant-factorization-data.md)
 - [Fibrant factorization data](../../not-yet-classified/cofibrantly-generated-factorization/fibrant-factorization-data.md)
 
+## Proof depends on
+
+- [Cofibrant replacement from the generating cofibrations](../replacement-data-from-cofibrant-generation/from-generation.md) and [fibrant replacement from the generating trivial cofibrations](../replacement-data-from-cofibrant-generation/from-generation-2.md), for item 2.1
+- [Cofibrant replacement preserves weak equivalences](../cofibrant-and-fibrant-replacement-data/q-map-weak.md) and [fibrant replacement preserves weak equivalences](../cofibrant-and-fibrant-replacement-data/r-map-weak.md), for item 2.2
+- [Q comparison left weak](../weak-comparison-maps-between-replacement-functor/q-comparison-left-weak.md), [Q comparison right weak](../weak-comparison-maps-between-replacement-functor/q-comparison-right-weak.md) and [Q comparison counits](../weak-comparison-maps-between-replacement-functor/q-comparison-counits.md), for the span in item 2.3
+- [R comparison left weak](../weak-comparison-maps-between-replacement-functor/r-comparison-left-weak.md), [R comparison right weak](../weak-comparison-maps-between-replacement-functor/r-comparison-right-weak.md) and [R comparison units](../weak-comparison-maps-between-replacement-functor/r-comparison-units.md), for the cospan in item 2.3
+
 ## Expansion
 
 Retain the following mathematical requirements and their distinct source hypotheses.
 
-- **2.1** Use both chosen functorial factorizations of arrows from the generating-source data and their replacement functors Q and R with natural trivial-fibration and trivial-cofibration maps.
+- **2.1** Use both chosen functorial factorizations of arrows from the generating-source data and their replacement functors Q and R with natural trivial-fibration and trivial-cofibration maps. These are the replacements [from the generating cofibrations](../replacement-data-from-cofibrant-generation/from-generation.md) and [from the generating trivial cofibrations](../replacement-data-from-cofibrant-generation/from-generation-2.md).
 
-- **2.2** State their object maps, morphism maps, factor equations and naturality. Prove preservation of weak equivalences from the replacement maps and two-out-of-three.
+- **2.2** State their object maps, morphism maps, factor equations and naturality. Preservation of weak equivalences from the replacement maps and two-out-of-three is on the pages for [Q](../cofibrant-and-fibrant-replacement-data/q-map-weak.md) and [R](../cofibrant-and-fibrant-replacement-data/r-map-weak.md).
 
-- **2.3** Construct the natural weak spans and cospans comparing replacement choices and their induced natural isomorphisms after localization.
+- **2.3** The natural spans and cospans comparing two replacement choices, whose components are weak equivalences and which commute with the counits and units, are on the pages of the folder [Weak comparison maps between replacement functors](../weak-comparison-maps-between-replacement-functor/README.md). What remains is the induced natural isomorphisms after localization at the weak equivalences.
 
 ## Source-specific criteria
 

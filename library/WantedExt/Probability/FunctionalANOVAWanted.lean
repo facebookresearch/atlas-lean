@@ -21,7 +21,7 @@ open scoped BigOperators
 
 namespace WantedExt.Probability.FunctionalANOVA
 
-private noncomputable def integrateComplement {α : Type*} [MeasurableSpace α] {d : ℕ}
+@[expose] public noncomputable def integrateComplement {α : Type*} [MeasurableSpace α] {d : ℕ}
     (ν : Fin d → Measure α) (u : Finset (Fin d)) (f : (Fin d → α) → ℝ)
     (x : Fin d → α) : ℝ :=
   ∫ y : (j : ↥(uᶜ)) → α, f (Function.updateFinset x uᶜ y)

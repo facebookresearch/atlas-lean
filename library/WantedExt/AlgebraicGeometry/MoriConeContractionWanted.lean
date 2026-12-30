@@ -41,15 +41,6 @@ open scoped BigOperators
 
 universe u
 
-/-- The real space $N_1(X)$ of numerical curve classes is finite-dimensional, for $X$ an integral,
-proper and projective $k$-scheme smooth of relative dimension $n$ over an algebraically closed field
-$k$ of characteristic zero. Here $N_1(X)$ is the real span of the functions $L ↦ \deg(L|_C)$ on line
-bundles, for the curves $C → X$. -/
-theorem_wanted numerical_finiteDimensional (k : Type u) [Field k] [IsAlgClosed k] [CharZero k]
-    (X : Over (Spec (.of k))) [IsIntegral X.left] [IsProper X.hom]
-    (n : ℕ) [SmoothOfRelativeDimension n X.hom]
-    (projective : ProjectiveSpace.IsProjective X)
-    : FiniteDimensional ℝ (N1 X)
 
 /-- The cone theorem: let $k$ be an algebraically closed field of characteristic zero, $X$ an
 integral, proper, Noetherian and projective $k$-scheme smooth of relative dimension $n$, $K$ its

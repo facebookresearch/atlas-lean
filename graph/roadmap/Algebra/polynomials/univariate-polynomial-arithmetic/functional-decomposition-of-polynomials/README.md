@@ -4,10 +4,14 @@ A complete functional decomposition writes a polynomial as a composition of inde
 
 ## Substitution and decompositions
 
+- [Evaluation of a polynomial power](evaluation-of-a-polynomial-power.md)
 - [Substitution of one univariate polynomial into another](composition.md)
 - [Invertible affine substitution in a polynomial ring](invertible-affine-substitution.md)
 - [Natural degree is multiplicative under polynomial composition](degree.md)
 - [Complete functional decomposition over a coefficient field](complete.md)
+- [Absolute indecomposability under polynomial composition](absolute-indecomposability.md)
+- [Monic normalization of a two-factor polynomial decomposition](monic-bidecomposition-normalization.md)
+- [Normalized polynomial factors descend in the tame case](tame-normal-bidecomposition-descent.md)
 
 ## Cards
 

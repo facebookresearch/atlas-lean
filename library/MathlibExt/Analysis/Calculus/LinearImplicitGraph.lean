@@ -30,18 +30,19 @@ namespace ImplicitGraph
 
 section Linear
 
-variable {R E F G : Type*} [Semiring R] [AddCommGroup E] [Module R E]
-  [AddCommGroup F] [Module R F] [AddCommGroup G] [Module R G]
+variable {R E F G : Type*} [Semiring R] [AddCommMonoid E] [Module R E]
+  [AddCommGroup G] [Module R G]
 
-/-- **Solving a block linear equation.** Let $E,F,G$ be modules over a semiring, each an abelian
-group under addition, and let $A:E\times F\to G$ be linear. Suppose its second block
-$y\mapsto A(0,y)$ is the linear isomorphism $B:F\to G$. For any $x\in E$, $y\in F$ and
-$z\in G$, the equality $A(x,y)=z$ holds exactly when $y=B^{-1}(z-A(x,0))$.
+/-- **Solving a block linear equation.** Let $E,F,G$ be modules over a semiring, where $G$ is an
+abelian group under addition and $E,F$ need only be commutative monoids, and let
+$A:E\times F\to G$ be linear. Suppose its second block $y\mapsto A(0,y)$ is the linear
+isomorphism $B:F\to G$. For any $x\in E$, $y\in F$ and $z\in G$, the equality $A(x,y)=z$ holds
+exactly when $y=B^{-1}(z-A(x,0))$.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.5, Proposition
-8.5.5, p. 55. The source solves the zero-level equation in Euclidean spaces. Arbitrary right-hand
-sides and the module form are derived here. -/
-theorem apply_eq_iff_of_snd_block_equiv (A : E × F →ₗ[R] G) (B : F ≃ₗ[R] G)
+8.5.5, p. 55. -/
+theorem apply_eq_iff_of_snd_block_equiv [AddCommMonoid F] [Module R F]
+    (A : E × F →ₗ[R] G) (B : F ≃ₗ[R] G)
     (hB : A.comp (LinearMap.inr R E F) = B.toLinearMap) (x : E) (y : F) (z : G) :
     A (x, y) = z ↔ y = B.symm (z - A (x, 0)) := by
   have h : A (0, y) = B y := DFunLike.congr_fun hB y
@@ -49,15 +50,15 @@ theorem apply_eq_iff_of_snd_block_equiv (A : E × F →ₗ[R] G) (B : F ≃ₗ[R
     rw [← h, ← map_add]; simp
   rw [H, B.eq_symm_apply, eq_sub_iff_add_eq, add_comm]
 
-/-- **The kernel of a block equation as a graph.** Let $E,F,G$ be modules over a semiring with
-abelian additive groups. If a linear map $A:E\times F\to G$ has second block $B:y\mapsto A(0,y)$
-a linear isomorphism, then its kernel, as a submodule of $E\times F$, is the graph of the linear
-map $x\mapsto-B^{-1}(A(x,0))$.
+/-- **The kernel of a block equation as a graph.** Let $E,F,G$ be modules over a semiring, where
+$F$ and $G$ are abelian groups under addition and $E$ need only be a commutative monoid. If a
+linear map $A:E\times F\to G$ has second block $B:y\mapsto A(0,y)$ a linear isomorphism, then its
+kernel, as a submodule of $E\times F$, is the graph of the linear map $x\mapsto-B^{-1}(A(x,0))$.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.5, Proposition
-8.5.5, p. 55, treats the Euclidean zero-level equation. The submodule identity for general
-modules follows here by solving the general block equation at right-hand side zero. -/
-theorem ker_eq_graph_of_snd_block_equiv (A : E × F →ₗ[R] G) (B : F ≃ₗ[R] G)
+8.5.5, p. 55. -/
+theorem ker_eq_graph_of_snd_block_equiv [AddCommGroup F] [Module R F]
+    (A : E × F →ₗ[R] G) (B : F ≃ₗ[R] G)
     (hB : A.comp (LinearMap.inr R E F) = B.toLinearMap) :
     A.ker = (-(B.symm.toLinearMap.comp (A.comp (LinearMap.inl R E F)))).graph := by
   ext ⟨x, y⟩

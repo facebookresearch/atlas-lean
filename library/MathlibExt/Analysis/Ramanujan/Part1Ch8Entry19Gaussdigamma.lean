@@ -39,7 +39,6 @@ import Mathlib.Analysis.Calculus.FDeriv.Analytic
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Complex.Liouville
 import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.MellinTransform
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -66,7 +65,7 @@ namespace Entry19Gaussdigamma
 open scoped Nat Real BigOperators Interval Polynomial ContDiff
 open Asymptotics Filter Finset Complex Topology MeasureTheory
 open MathlibExt.Analysis.Ramanujan.Part1Ch7.Entry1Powersum
-open MetaMathlibExt (bernoulliKernel bernoulliKernel_continuous bernoulliKernel_norm_le)
+open MetaMathlibExt (bernoulliKernel bernoulliKernel_norm_le)
 
 noncomputable section
 
@@ -124,118 +123,9 @@ private theorem ch8e19_iteratedDeriv_re (m : ℕ) (s : ℝ) (hs : s ≠ 1) :
             ((analyticOn_riemannZeta.iteratedFDeriv m (s : ℂ) hsC).differentiableAt)
       exact hd.hasDerivAt.real_of_complex.deriv
 
-private theorem ch8e19Kernel_one (N : ℕ) (hN : 0 < N) :
-    bernoulliKernel (2 * N + 1) 1 = 0 := by
-  have hodd : Odd (2 * N + 1) := ⟨N, by omega⟩
-  have hgt : 1 < 2 * N + 1 := by omega
-  simp [bernoulliKernel, bernoulliFun_eval_zero,
-    bernoulli_eq_zero_of_odd hodd hgt]
-
-private noncomputable def ch8e19MellinBase (N : ℕ) (x : ℝ) : ℂ :=
-  if 1 ≤ x then (bernoulliKernel (2 * N + 1) x : ℂ) else 0
-
-private theorem ch8e19MellinBase_continuous (N : ℕ) (hN : 0 < N) :
-    Continuous (ch8e19MellinBase N) := by
-  have hp : 2 * N + 1 ≠ 1 := by omega
-  have hk : Continuous (fun x => (bernoulliKernel (2 * N + 1) x : ℂ)) :=
-    Complex.continuous_ofReal.comp (bernoulliKernel_continuous hp)
-  change Continuous (fun x : ℝ => if 1 ≤ x then
-    (bernoulliKernel (2 * N + 1) x : ℂ) else 0)
-  refine hk.if_le continuous_const continuous_const continuous_id ?_
-  intro x hx
-  have : x = 1 := by linarith
-  subst x
-  simp [ch8e19Kernel_one N hN]
-
-private theorem ch8e19MellinBase_locallyIntegrable (N : ℕ) (hN : 0 < N) :
-    LocallyIntegrableOn (ch8e19MellinBase N) (Set.Ioi 0) :=
-  (ch8e19MellinBase_continuous N hN).continuousOn.locallyIntegrableOn measurableSet_Ioi
-
-private theorem ch8e19MellinBase_isBigO_atTop (N : ℕ) (hN : 0 < N) :
-    ch8e19MellinBase N =O[atTop] (fun _ : ℝ => (1 : ℝ)) := by
-  obtain ⟨C, hC⟩ := bernoulliKernel_norm_le N hN
-  refine isBigO_iff.mpr ⟨C, ?_⟩
-  filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
-  simpa [ch8e19MellinBase, hx] using hC x
-
-private theorem ch8e19MellinBase_isBigO_zero (N : ℕ) (b : ℝ) :
-    ch8e19MellinBase N =O[𝓝[>] 0] (fun x : ℝ => x ^ (-b)) := by
-  refine isBigO_iff.mpr ⟨0, ?_⟩
-  have he : ∀ᶠ x : ℝ in 𝓝[>] 0, x < 1 :=
-    Filter.Eventually.filter_mono inf_le_left (Iio_mem_nhds zero_lt_one)
-  filter_upwards [he] with x hx
-  simp [ch8e19MellinBase, not_le.mpr hx]
-
-private noncomputable def ch8e19MellinIntegral (N : ℕ) (r : ℂ) : ℂ :=
-  mellin (ch8e19MellinBase N) (r - (2 * N + 1 : ℕ) + 1)
-
-private theorem ch8e19MellinIntegral_differentiableAt
-    (N : ℕ) (hN : 0 < N) (r : ℂ) (hu : r.re < 2 * N) :
-    DifferentiableAt ℂ (ch8e19MellinIntegral N) r := by
-  let s : ℂ := r - (2 * N + 1 : ℕ) + 1
-  have hs : s.re < 0 := by
-    dsimp [s]
-    norm_num [Nat.cast_add, Nat.cast_mul] at ⊢
-    linarith
-  have hm : DifferentiableAt ℂ (mellin (ch8e19MellinBase N)) s :=
-    mellin_differentiableAt_of_isBigO_rpow
-      (ch8e19MellinBase_locallyIntegrable N hN)
-      (by simpa using ch8e19MellinBase_isBigO_atTop N hN)
-      hs
-      (ch8e19MellinBase_isBigO_zero N (s.re - 1))
-      (by linarith)
-  have hg : DifferentiableAt ℂ (fun z : ℂ => z - (2 * N + 1 : ℕ) + 1) r := by
-    fun_prop
-  unfold ch8e19MellinIntegral
-  convert hm.comp r hg using 1
-  rfl
-
-private theorem ch8e19MellinIntegral_eq_integral
-    (N : ℕ) (hN : 0 < N) (r : ℂ) :
-    ch8e19MellinIntegral N r =
-      ∫ x : ℝ in Set.Ioi 1,
-        (x : ℂ) ^ (r - (2 * N + 1 : ℕ)) * (bernoulliKernel (2 * N + 1) x : ℂ) := by
-  unfold ch8e19MellinIntegral mellin
-  rw [setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi
-    (Set.Ioi_subset_Ioi zero_le_one)]
-  · apply setIntegral_congr_fun measurableSet_Ioi
-    intro x hx
-    rw [show r - (2 * N + 1 : ℕ) + 1 - 1 = r - (2 * N + 1 : ℕ) by ring]
-    simp [ch8e19MellinBase, hx.le, smul_eq_mul]
-  · intro x hx
-    rcases lt_or_eq_of_le (le_of_not_gt hx.2) with hlt | rfl
-    · simp [ch8e19MellinBase, not_le.mpr hlt]
-    · simp [ch8e19MellinBase, ch8e19Kernel_one N hN]
-
-private noncomputable def ch8e19Tail (N : ℕ) (r : ℂ) (n : ℕ) : ℂ :=
-  ∫ x : ℝ in Set.Ioi (n : ℝ),
-    (x : ℂ) ^ (r - (2 * N + 1 : ℕ)) * (bernoulliKernel (2 * N + 1) x : ℂ)
-
-private theorem ch8e19Tail_integrable
-    (N : ℕ) (hN : 0 < N) (r : ℂ) (hu : r.re < 2 * N) :
-    IntegrableOn
-      (fun x : ℝ => (x : ℂ) ^ (r - (2 * N + 1 : ℕ)) *
-        (bernoulliKernel (2 * N + 1) x : ℂ)) (Set.Ioi 1) := by
-  let s : ℂ := r - (2 * N + 1 : ℕ) + 1
-  have hs : s.re < 0 := by
-    dsimp [s]
-    norm_num [Nat.cast_add, Nat.cast_mul] at ⊢
-    linarith
-  have hconv : MellinConvergent (ch8e19MellinBase N) s :=
-    mellinConvergent_of_isBigO_rpow
-      (ch8e19MellinBase_locallyIntegrable N hN)
-      (by simpa using ch8e19MellinBase_isBigO_atTop N hN) hs
-      (ch8e19MellinBase_isBigO_zero N (s.re - 1)) (by linarith)
-  rw [MellinConvergent] at hconv
-  refine (hconv.mono_set (Set.Ioi_subset_Ioi zero_le_one)).congr_fun ?_ measurableSet_Ioi
-  intro x hx
-  have hsr : s - 1 = r - (2 * N + 1 : ℕ) := by simp [s]
-  rw [hsr]
-  simp [ch8e19MellinBase, hx.le, smul_eq_mul]
-
 private theorem ch8e19Tail_norm_le_uniform (N : ℕ) (hN : 0 < N) :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ r ∈ Metric.sphere (0 : ℂ) (1 / 2 : ℝ), ∀ x : ℕ, 1 ≤ x →
-      ‖ch8e19Tail N r x‖ ≤
+      ‖powerSumTail N r x‖ ≤
         D * Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1 / 2) := by
   obtain ⟨C, hC⟩ := bernoulliKernel_norm_le N hN
   have hC0 : 0 ≤ C := (norm_nonneg (bernoulliKernel (2 * N + 1) 0)).trans (hC 0)
@@ -284,7 +174,7 @@ private theorem ch8e19Tail_norm_le_uniform (N : ℕ) (hN : 0 < N) :
         ∫ t : ℝ in Set.Ioi (x : ℝ), C * t ^ a :=
     MeasureTheory.norm_integral_le_of_norm_le hg
       ((ae_restrict_mem measurableSet_Ioi).mono hpoint)
-  unfold ch8e19Tail
+  rw [powerSumTail_eq_integral]
   calc
     ‖∫ t : ℝ in Set.Ioi (x : ℝ),
         (t : ℂ) ^ (r - (2 * N + 1 : ℕ)) *
@@ -304,399 +194,6 @@ private theorem ch8e19Tail_norm_le_uniform (N : ℕ) (hN : 0 < N) :
       have hne : 2 * (N : ℝ) - 1 / 2 ≠ 0 := hden.ne'
       field_simp [hne]
       ring_nf
-
-private theorem ch8e19Kernel_eq_of_spec
-    (P : ℕ → ℝ → ℝ) (p : ℕ)
-    (hper : ∀ (m : ℕ) (x : ℝ), P m (x + 1) = P m x)
-    (hunit : ∀ x ∈ Set.Ico (0 : ℝ) 1, P p x =
-      ∑ j ∈ Finset.range (p + 1), (Nat.choose p j : ℝ) *
-        (if j = 1 then (-1 / 2 : ℝ) else (bernoulli j : ℝ)) * x ^ (p - j))
-    (x : ℝ) :
-    P p x = bernoulliKernel p x := by
-  have hp : Function.Periodic (P p) 1 := hper p
-  have hfract : P p (Int.fract x) = P p x := by
-    rw [Int.fract]
-    simpa only [mul_one] using hp.sub_int_mul_eq (Int.floor x)
-  rw [← hfract, hunit (Int.fract x) ⟨Int.fract_nonneg x, Int.fract_lt_one x⟩]
-  exact (MetaMathlibExt.bernoulliFun_eq_sum p (Int.fract x)).symm
-
-private theorem ch8e19EulerMaclaurin_real
-    (a b : ℤ) (p : ℕ) (f : ℝ → ℝ) (hab : a < b) (hp : 1 ≤ p)
-    (hdf : ContDiffOn ℝ (p : WithTop ℕ∞) f (Set.Icc (a : ℝ) (b : ℝ))) :
-    ∑ n ∈ Finset.Icc a b, f (n : ℝ) =
-      (∫ x in (a : ℝ)..(b : ℝ), f x) + (f a + f b) / 2 +
-        (∑ k ∈ Finset.Icc 1 (p / 2),
-          (bernoulli (2 * k) : ℝ) / (Nat.factorial (2 * k) : ℝ) *
-            (iteratedDerivWithin (2 * k - 1) f (Set.Icc (a : ℝ) (b : ℝ)) b -
-              iteratedDerivWithin (2 * k - 1) f (Set.Icc (a : ℝ) (b : ℝ)) a)) +
-        ((-1 : ℝ) ^ (p + 1) / (Nat.factorial p : ℝ) *
-          (∫ x in (a : ℝ)..(b : ℝ), bernoulliKernel p x *
-            iteratedDerivWithin p f (Set.Icc (a : ℝ) (b : ℝ)) x)) := by
-  obtain ⟨P, hper, hunit, hformula⟩ :=
-    MetaMathlibExt.eulerMaclaurinFormula a b p f hab hp hdf
-  simpa only [ch8e19Kernel_eq_of_spec P p hper hunit] using hformula
-
-private theorem ch8e19EulerMaclaurin_complex
-    (a b : ℤ) (p : ℕ) (f : ℝ → ℂ) (hab : a < b) (hp : 1 ≤ p) (hp1 : p ≠ 1)
-    (hdf : ContDiffOn ℝ (p : WithTop ℕ∞) f (Set.Icc (a : ℝ) (b : ℝ))) :
-    ∑ n ∈ Finset.Icc a b, f (n : ℝ) =
-      (∫ x in (a : ℝ)..(b : ℝ), f x) + (f a + f b) / 2 +
-        (∑ k ∈ Finset.Icc 1 (p / 2),
-          ((bernoulli (2 * k) : ℝ) : ℂ) / (Nat.factorial (2 * k) : ℝ) *
-            (iteratedDerivWithin (2 * k - 1) f (Set.Icc (a : ℝ) (b : ℝ)) b -
-              iteratedDerivWithin (2 * k - 1) f (Set.Icc (a : ℝ) (b : ℝ)) a)) +
-        ((((-1 : ℝ) ^ (p + 1) / (Nat.factorial p : ℝ) : ℝ) : ℂ) *
-          (∫ x in (a : ℝ)..(b : ℝ), (bernoulliKernel p x : ℂ) *
-            iteratedDerivWithin p f (Set.Icc (a : ℝ) (b : ℝ)) x)) := by
-  let s : Set ℝ := Set.Icc (a : ℝ) (b : ℝ)
-  have habr : (a : ℝ) < (b : ℝ) := by exact_mod_cast hab
-  have hs : UniqueDiffOn ℝ s := uniqueDiffOn_Icc habr
-  have hdfre : ContDiffOn ℝ (p : WithTop ℕ∞) (fun x => (f x).re) s := by
-    change ContDiffOn ℝ (p : WithTop ℕ∞) (Complex.reCLM ∘ f) s
-    exact hdf.continuousLinearMap_comp Complex.reCLM
-  have hdfim : ContDiffOn ℝ (p : WithTop ℕ∞) (fun x => (f x).im) s := by
-    change ContDiffOn ℝ (p : WithTop ℕ∞) (Complex.imCLM ∘ f) s
-    exact hdf.continuousLinearMap_comp Complex.imCLM
-  have hR := ch8e19EulerMaclaurin_real a b p (fun x => (f x).re) hab hp hdfre
-  have hI := ch8e19EulerMaclaurin_real a b p (fun x => (f x).im) hab hp hdfim
-  have hder_re (q : ℕ) (hq : q ≤ p) (x : ℝ) (hx : x ∈ s) :
-      iteratedDerivWithin q (fun y => (f y).re) s x =
-        (iteratedDerivWithin q f s x).re :=
-    ch7Entry1_iteratedDerivWithin_re q ((hdf x hx).of_le (by exact_mod_cast hq)) hs hx
-  have hder_im (q : ℕ) (hq : q ≤ p) (x : ℝ) (hx : x ∈ s) :
-      iteratedDerivWithin q (fun y => (f y).im) s x =
-        (iteratedDerivWithin q f s x).im :=
-    ch7Entry1_iteratedDerivWithin_im q ((hdf x hx).of_le (by exact_mod_cast hq)) hs hx
-  have hfint : IntervalIntegrable f volume (a : ℝ) (b : ℝ) :=
-    (hdf.continuousOn.mono (by simp [Set.uIcc_of_le habr.le])).intervalIntegrable
-  have hdcont : ContinuousOn (iteratedDerivWithin p f s) s :=
-    hdf.continuousOn_iteratedDerivWithin le_rfl hs
-  have hremint : IntervalIntegrable
-      (fun x => (bernoulliKernel p x : ℂ) * iteratedDerivWithin p f s x)
-      volume (a : ℝ) (b : ℝ) :=
-    (((Complex.continuous_ofReal.comp (bernoulliKernel_continuous hp1)).continuousOn.mul
-      hdcont).mono (by simp [s, Set.uIcc_of_le habr.le])).intervalIntegrable
-  have hrem_re :
-      (∫ x in (a : ℝ)..(b : ℝ), bernoulliKernel p x *
-          iteratedDerivWithin p (fun y => (f y).re) s x) =
-        (∫ x in (a : ℝ)..(b : ℝ), (bernoulliKernel p x : ℂ) *
-          iteratedDerivWithin p f s x).re := by
-    calc
-      _ = ∫ x in (a : ℝ)..(b : ℝ),
-          ((bernoulliKernel p x : ℂ) * iteratedDerivWithin p f s x).re := by
-        apply intervalIntegral.integral_congr
-        intro x hx
-        change bernoulliKernel p x * iteratedDerivWithin p (fun y => (f y).re) s x =
-          ((bernoulliKernel p x : ℂ) * iteratedDerivWithin p f s x).re
-        rw [hder_re p le_rfl x (by simpa [s, Set.uIcc_of_le habr.le] using hx)]
-        simp
-      _ = _ := intervalIntegral.intervalIntegral_re hremint
-  have hrem_im :
-      (∫ x in (a : ℝ)..(b : ℝ), bernoulliKernel p x *
-          iteratedDerivWithin p (fun y => (f y).im) s x) =
-        (∫ x in (a : ℝ)..(b : ℝ), (bernoulliKernel p x : ℂ) *
-          iteratedDerivWithin p f s x).im := by
-    calc
-      _ = ∫ x in (a : ℝ)..(b : ℝ),
-          ((bernoulliKernel p x : ℂ) * iteratedDerivWithin p f s x).im := by
-        apply intervalIntegral.integral_congr
-        intro x hx
-        change bernoulliKernel p x * iteratedDerivWithin p (fun y => (f y).im) s x =
-          ((bernoulliKernel p x : ℂ) * iteratedDerivWithin p f s x).im
-        rw [hder_im p le_rfl x (by simpa [s, Set.uIcc_of_le habr.le] using hx)]
-        simp
-      _ = _ := intervalIntegral.intervalIntegral_im hremint
-  have hf_re : (∫ x in (a : ℝ)..(b : ℝ), f x).re =
-      ∫ x in (a : ℝ)..(b : ℝ), (f x).re :=
-    (intervalIntegral.intervalIntegral_re hfint).symm
-  have hf_im : (∫ x in (a : ℝ)..(b : ℝ), f x).im =
-      ∫ x in (a : ℝ)..(b : ℝ), (f x).im :=
-    (intervalIntegral.intervalIntegral_im hfint).symm
-  have hsum_re :
-      (∑ k ∈ Finset.Icc 1 (p / 2),
-        (bernoulli (2 * k) : ℝ) / (Nat.factorial (2 * k) : ℝ) *
-          (iteratedDerivWithin (2 * k - 1) (fun x => (f x).re) s b -
-            iteratedDerivWithin (2 * k - 1) (fun x => (f x).re) s a)) =
-      ∑ k ∈ Finset.Icc 1 (p / 2),
-        (((bernoulli (2 * k) : ℝ) : ℂ) / (Nat.factorial (2 * k) : ℝ) *
-          (iteratedDerivWithin (2 * k - 1) f s b -
-            iteratedDerivWithin (2 * k - 1) f s a)).re := by
-    apply Finset.sum_congr rfl
-    intro k hk
-    have hq : 2 * k - 1 ≤ p := by
-      have := (Finset.mem_Icc.mp hk).2
-      omega
-    rw [hder_re _ hq b (by simp [s, habr.le]), hder_re _ hq a (by simp [s, habr.le])]
-    simp [Complex.mul_re]
-  have hsum_im :
-      (∑ k ∈ Finset.Icc 1 (p / 2),
-        (bernoulli (2 * k) : ℝ) / (Nat.factorial (2 * k) : ℝ) *
-          (iteratedDerivWithin (2 * k - 1) (fun x => (f x).im) s b -
-            iteratedDerivWithin (2 * k - 1) (fun x => (f x).im) s a)) =
-      ∑ k ∈ Finset.Icc 1 (p / 2),
-        (((bernoulli (2 * k) : ℝ) : ℂ) / (Nat.factorial (2 * k) : ℝ) *
-          (iteratedDerivWithin (2 * k - 1) f s b -
-            iteratedDerivWithin (2 * k - 1) f s a)).im := by
-    apply Finset.sum_congr rfl
-    intro k hk
-    have hq : 2 * k - 1 ≤ p := by
-      have := (Finset.mem_Icc.mp hk).2
-      omega
-    rw [hder_im _ hq b (by simp [s, habr.le]), hder_im _ hq a (by simp [s, habr.le])]
-    simp [Complex.mul_im]
-  apply Complex.ext
-  · simp only [Complex.re_sum, Complex.add_re, Complex.div_ofNat_re]
-    rw [hf_re, ← hsum_re]
-    simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-    rw [← hrem_re]
-    exact hR
-  · simp only [Complex.im_sum, Complex.add_im, Complex.div_ofNat_im]
-    rw [hf_im, ← hsum_im]
-    simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
-    rw [← hrem_im]
-    simpa [s] using hI
-
-private noncomputable def ch8e19RemainderFactor (N : ℕ) (r : ℂ) : ℂ :=
-  chapter7FallingGammaRatio r (2 * N + 1) / ((2 * N + 1).factorial : ℂ)
-
-private noncomputable def ch8e19Constant (N : ℕ) (r : ℂ) : ℂ :=
-  1 / 2 - 1 / (r + 1) - ∑ j ∈ Finset.range N, chapter7Entry1Term r 1 j +
-    ch8e19RemainderFactor N r * ch8e19MellinIntegral N r
-
-private theorem ch8e19_intervalIntegral_eq_mellin_sub_tail
-    (N : ℕ) (hN : 0 < N) (r : ℂ) (hu : r.re < 2 * N) (n : ℕ) (hn : 1 < n) :
-    (∫ x : ℝ in (1 : ℝ)..(n : ℝ),
-        (x : ℂ) ^ (r - (2 * N + 1 : ℕ)) * (bernoulliKernel (2 * N + 1) x : ℂ)) =
-      ch8e19MellinIntegral N r - ch8e19Tail N r n := by
-  let g : ℝ → ℂ := fun x => (x : ℂ) ^ (r - (2 * N + 1 : ℕ)) *
-    (bernoulliKernel (2 * N + 1) x : ℂ)
-  have hIoi : IntegrableOn g (Set.Ioi 1) := ch8e19Tail_integrable N hN r hu
-  have hIci : IntegrableOn g (Set.Ici 1) :=
-    (integrableOn_Ici_iff_integrableOn_Ioi).mpr hIoi
-  have hIciN : IntegrableOn g (Set.Ici (n : ℝ)) :=
-    hIci.mono_set (Set.Ici_subset_Ici.mpr (by exact_mod_cast hn.le))
-  have hsplit := intervalIntegral.integral_Ici_sub_Ici' hIci hIciN
-  rw [MeasureTheory.integral_Ici_eq_integral_Ioi,
-    MeasureTheory.integral_Ici_eq_integral_Ioi] at hsplit
-  calc
-    (∫ x : ℝ in (1 : ℝ)..(n : ℝ), g x) =
-        (∫ x : ℝ in Set.Ioi 1, g x) - ∫ x : ℝ in Set.Ioi (n : ℝ), g x := hsplit.symm
-    _ = ch8e19MellinIntegral N r - ch8e19Tail N r n := by
-      rw [ch8e19MellinIntegral_eq_integral N hN r]
-      rfl
-
-private theorem ch8e19_eulerMaclaurin_raw
-    (r : ℂ) (N n : ℕ) (hr : r ≠ -1) (hN : 0 < N) (hu : r.re < 2 * N)
-    (hn : 1 < n) :
-    chapter7PowerSum r n =
-      (chapter7NatCpow n (r + 1) - 1) / (r + 1) +
-        (1 + chapter7NatCpow n r) / 2 +
-        (∑ k ∈ Finset.Icc 1 N,
-          (((bernoulli (2 * k) : ℚ) : ℂ) / ((2 * k).factorial : ℂ)) *
-            chapter7FallingGammaRatio r (2 * k - 1) *
-              (chapter7NatCpow n (r - (2 * k : ℕ) + 1) - 1)) +
-        ch8e19RemainderFactor N r *
-          (ch8e19MellinIntegral N r - ch8e19Tail N r n) := by
-  let p := 2 * N + 1
-  have hp : 1 ≤ p := by simp [p]
-  have hp1 : p ≠ 1 := by omega
-  have hab : (1 : ℤ) < (n : ℤ) := by exact_mod_cast hn
-  have hdf : ContDiffOn ℝ (p : WithTop ℕ∞) (fun x : ℝ => (x : ℂ) ^ r)
-      (Set.Icc (1 : ℝ) (n : ℝ)) := ch7Entry1_cpow_contDiffOn r p n
-  have hem := ch8e19EulerMaclaurin_complex (1 : ℤ) (n : ℤ) p
-    (fun x : ℝ => (x : ℂ) ^ r) hab hp hp1
-      (by simpa only [Int.cast_one, Int.cast_natCast] using hdf)
-  simp only [Int.cast_one, Int.cast_natCast] at hem
-  rw [ch7Entry1_sum_int_eq_powerSum r n] at hem
-  have hpdiv : p / 2 = N := by omega
-  rw [hpdiv] at hem
-  have hle : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn.le
-  have hzero : (0 : ℝ) ∉ Set.uIcc (1 : ℝ) (n : ℝ) := by
-    rw [Set.uIcc_of_le hle]
-    intro h
-    exact (not_le_of_gt zero_lt_one) h.1
-  have hncast : (((n : ℝ) : ℂ)) = (n : ℂ) := Complex.ofReal_natCast n
-  have hint : (∫ x : ℝ in (1 : ℝ)..(n : ℝ), (x : ℂ) ^ r) =
-      (chapter7NatCpow n (r + 1) - 1) / (r + 1) := by
-    rw [integral_cpow (Or.inr ⟨hr, hzero⟩)]
-    rw [hncast, Complex.ofReal_one, Complex.one_cpow]
-    rfl
-  have hsum :
-      (∑ k ∈ Finset.Icc 1 N,
-        ((bernoulli (2 * k) : ℝ) : ℂ) / (Nat.factorial (2 * k) : ℝ) *
-          (iteratedDerivWithin (2 * k - 1) (fun x : ℝ => (x : ℂ) ^ r)
-              (Set.Icc (1 : ℝ) (n : ℝ)) n -
-            iteratedDerivWithin (2 * k - 1) (fun x : ℝ => (x : ℂ) ^ r)
-              (Set.Icc (1 : ℝ) (n : ℝ)) 1)) =
-      ∑ k ∈ Finset.Icc 1 N,
-        (((bernoulli (2 * k) : ℚ) : ℂ) / ((2 * k).factorial : ℂ)) *
-          chapter7FallingGammaRatio r (2 * k - 1) *
-            (chapter7NatCpow n (r - (2 * k : ℕ) + 1) - 1) := by
-    apply Finset.sum_congr rfl
-    intro k hk
-    have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hk).1
-    rw [ch7Entry1_iteratedDerivWithin_cpow r (2 * k - 1) n hn
-        (by exact ⟨by exact_mod_cast hn.le, le_rfl⟩),
-      ch7Entry1_iteratedDerivWithin_cpow r (2 * k - 1) n hn
-        (by exact ⟨le_rfl, by exact_mod_cast hn.le⟩)]
-    rw [show r - ((2 * k - 1 : ℕ) : ℂ) = r - (2 * k : ℕ) + 1 by
-      rw [Nat.cast_sub (by omega : 1 ≤ 2 * k)]
-      push_cast
-      ring]
-    rw [hncast]
-    unfold chapter7NatCpow
-    norm_cast
-    have hpow : (n : ℂ) ^ (r - (2 * k : ℕ) + 1) =
-        Complex.cpow (n : ℂ) (r - (2 * k : ℕ) + 1) := rfl
-    rw [hpow, Complex.one_cpow]
-    ring
-  have hrem :
-      (∫ x : ℝ in (1 : ℝ)..(n : ℝ), (bernoulliKernel p x : ℂ) *
-        iteratedDerivWithin p (fun y : ℝ => (y : ℂ) ^ r)
-          (Set.Icc (1 : ℝ) (n : ℝ)) x) =
-      chapter7FallingGammaRatio r p *
-        (ch8e19MellinIntegral N r - ch8e19Tail N r n) := by
-    calc
-      _ = ∫ x : ℝ in (1 : ℝ)..(n : ℝ), chapter7FallingGammaRatio r p *
-          ((x : ℂ) ^ (r - (p : ℕ)) * (bernoulliKernel p x : ℂ)) := by
-        apply intervalIntegral.integral_congr
-        intro x hx
-        change (bernoulliKernel p x : ℂ) *
-            iteratedDerivWithin p (fun y : ℝ => (y : ℂ) ^ r)
-              (Set.Icc (1 : ℝ) (n : ℝ)) x =
-          chapter7FallingGammaRatio r p *
-            ((x : ℂ) ^ (r - (p : ℕ)) * (bernoulliKernel p x : ℂ))
-        have hx' : x ∈ Set.Icc (1 : ℝ) (n : ℝ) := by
-          rcases Set.mem_uIcc.mp hx with hx | hx
-          · exact hx
-          · exact ⟨hle.trans hx.1, hx.2.trans hle⟩
-        rw [ch7Entry1_iteratedDerivWithin_cpow r p n hn hx']
-        ring
-      _ = chapter7FallingGammaRatio r p *
-          (∫ x : ℝ in (1 : ℝ)..(n : ℝ),
-            (x : ℂ) ^ (r - (p : ℕ)) * (bernoulliKernel p x : ℂ)) :=
-        intervalIntegral.integral_const_mul _ _
-      _ = _ := by
-        rw [show p = 2 * N + 1 by rfl,
-          ch8e19_intervalIntegral_eq_mellin_sub_tail N hN r hu n hn]
-  rw [hint, hsum, hrem] at hem
-  have hsign : (-1 : ℝ) ^ (p + 1) = 1 :=
-    Even.neg_one_pow ⟨N + 1, by simp [p]; ring⟩
-  have hend : (((1 : ℝ) : ℂ) ^ r + (((n : ℝ) : ℂ) ^ r)) / 2 =
-      (1 + chapter7NatCpow n r) / 2 := by
-    change (1 ^ r + (n : ℂ) ^ r) / 2 = (1 + chapter7NatCpow n r) / 2
-    simp [chapter7NatCpow]
-  rw [hend] at hem
-  have hlast :
-      ((((-1 : ℝ) ^ (p + 1) / (p.factorial : ℝ) : ℝ) : ℂ) *
-          (chapter7FallingGammaRatio r p *
-            (ch8e19MellinIntegral N r - ch8e19Tail N r n))) =
-        ch8e19RemainderFactor N r *
-          (ch8e19MellinIntegral N r - ch8e19Tail N r n) := by
-    rw [hsign]
-    simp only [one_div]
-    unfold ch8e19RemainderFactor
-    rw [show p = 2 * N + 1 by rfl]
-    push_cast
-    ring
-  rw [hlast] at hem
-  exact hem
-
-private theorem ch8e19_sum_Icc_eq_range {M : Type*} [AddCommMonoid M]
-    (N : ℕ) (f : ℕ → M) :
-    (∑ k ∈ Finset.Icc 1 N, f k) = ∑ j ∈ Finset.range N, f (j + 1) := by
-  rw [eq_comm]
-  apply Finset.sum_bij (fun j _ => j + 1)
-  · intro j hj
-    simp only [Finset.mem_range, Finset.mem_Icc] at hj ⊢
-    omega
-  · intro j₁ hj₁ j₂ hj₂ h
-    omega
-  · intro k hk
-    simp only [Finset.mem_Icc] at hk
-    refine ⟨k - 1, ?_, ?_⟩
-    · simp only [Finset.mem_range]
-      omega
-    · omega
-  · intro j hj
-    rfl
-
-private theorem ch8e19_exact_expansion
-    (r : ℂ) (N n : ℕ) (hr : r ≠ -1) (hN : 0 < N) (hu : r.re < 2 * N)
-    (hn : 1 < n) :
-    chapter7PowerSum r n =
-      ch8e19Constant N r + chapter7NatCpow n (r + 1) / (r + 1) +
-        chapter7NatCpow n r / 2 +
-        ∑ j ∈ Finset.range N, chapter7Entry1Term r n j -
-          ch8e19RemainderFactor N r * ch8e19Tail N r n := by
-  have hraw := ch8e19_eulerMaclaurin_raw r N n hr hN hu hn
-  have hsum :
-      (∑ k ∈ Finset.Icc 1 N,
-        (((bernoulli (2 * k) : ℚ) : ℂ) / ((2 * k).factorial : ℂ)) *
-          chapter7FallingGammaRatio r (2 * k - 1) *
-            (chapter7NatCpow n (r - (2 * k : ℕ) + 1) - 1)) =
-      (∑ j ∈ Finset.range N, chapter7Entry1Term r n j) -
-        ∑ j ∈ Finset.range N, chapter7Entry1Term r 1 j := by
-    rw [ch8e19_sum_Icc_eq_range]
-    rw [← Finset.sum_sub_distrib]
-    apply Finset.sum_congr rfl
-    intro j hj
-    simp only [chapter7Entry1Term]
-    have hone : chapter7NatCpow 1 (r - ((2 * (j + 1) : ℕ) : ℂ) + 1) = 1 := by
-      simp [chapter7NatCpow]
-    rw [hone]
-    have he : r - ((2 * (j + 1) : ℕ) : ℂ) + 1 =
-        r - ((2 * j + 2 : ℕ) : ℂ) + 1 := by
-      push_cast
-      ring
-    rw [he]
-    ring
-  rw [hsum] at hraw
-  unfold ch8e19Constant
-  linear_combination hraw
-
-private theorem ch8e19Tail_tendsto_zero (N : ℕ) (r : ℂ) :
-    Tendsto (ch8e19Tail N r) atTop (𝓝 0) := by
-  unfold ch8e19Tail
-  exact MeasureTheory.tendsto_integral_Ioi_zero tendsto_natCast_atTop_atTop
-
-private theorem ch8e19Constant_eq_zeta
-    (N : ℕ) (hN : 0 < N) (r : ℂ) (hr : r ≠ -1) (hu : r.re < 2 * N) :
-    ch8e19Constant N r = riemannZeta (-r) := by
-  have hpow : Tendsto
-      (fun n : ℕ => Real.rpow (n : ℝ) (r.re - 2 * (N : ℝ))) atTop (𝓝 0) := by
-    have h := (tendsto_rpow_neg_atTop
-      (by linarith : 0 < 2 * (N : ℝ) - r.re)).comp tendsto_natCast_atTop_atTop
-    convert h using 1
-    funext n
-    congr 1
-    ring
-  have hdiff :=
-    (ramanujan_part1_ch7_entry1_powersum r N hr hN hu).trans_tendsto hpow
-  have htail := ch8e19Tail_tendsto_zero N r
-  have hrem : Tendsto
-      (fun n : ℕ => ch8e19RemainderFactor N r * ch8e19Tail N r n)
-      atTop (𝓝 0) := by
-    simpa using tendsto_const_nhds.mul htail
-  have heq : ∀ᶠ n : ℕ in atTop,
-      chapter7PowerSum r n - chapter7Entry1Approx r N n =
-        (ch8e19Constant N r - riemannZeta (-r)) -
-          ch8e19RemainderFactor N r * ch8e19Tail N r n := by
-    filter_upwards [eventually_gt_atTop 1] with n hn
-    rw [ch8e19_exact_expansion r N n hr hN hu hn]
-    unfold chapter7Entry1Approx
-    ring
-  have hzero : Tendsto
-      (fun n : ℕ => (ch8e19Constant N r - riemannZeta (-r)) -
-        ch8e19RemainderFactor N r * ch8e19Tail N r n) atTop (𝓝 0) :=
-    hdiff.congr' heq
-  have hconst : Tendsto
-      (fun n : ℕ => (ch8e19Constant N r - riemannZeta (-r)) -
-        ch8e19RemainderFactor N r * ch8e19Tail N r n)
-      atTop (𝓝 (ch8e19Constant N r - riemannZeta (-r))) := by
-    simpa using tendsto_const_nhds.sub hrem
-  have := tendsto_nhds_unique hconst hzero
-  linear_combination this
 
 private theorem ch8e19_natCpow_eq_exp (k : ℕ) (hk : 0 < k) :
     chapter7NatCpow k =
@@ -887,17 +384,12 @@ private theorem ch8e19_powerSum_differentiable (x : ℕ) :
     have := (Finset.mem_Icc.mp hk).1
     omega)
 
-private theorem ch8e19_falling_differentiable (q : ℕ) :
-    Differentiable ℂ (fun r ↦ chapter7FallingGammaRatio r q) := by
-  unfold chapter7FallingGammaRatio
-  fun_prop
-
 private theorem ch8e19_entry1Term_differentiable (x j : ℕ) (hx : 0 < x) :
     Differentiable ℂ (fun r ↦ chapter7Entry1Term r x j) := by
   unfold chapter7Entry1Term
   dsimp only
   apply Differentiable.mul
-  · exact (differentiable_const _).mul (ch8e19_falling_differentiable _)
+  · exact (differentiable_const _).mul (ch7Entry1Falling_differentiable _)
   · exact (ch8e19_natCpow_differentiable x hx).comp (by fun_prop)
 
 private theorem ch8e19Error_diffContOnCl (N x : ℕ) (hx : 0 < x) :
@@ -937,7 +429,7 @@ private theorem ch8e19Error_diffContOnCl (N x : ℕ) (hx : 0 < x) :
 
 private theorem ch8e19Error_eq_tail (N x : ℕ) (hN : 0 < N) (hx : 1 < x)
     {r : ℂ} (hr : ‖r‖ ≤ (1 / 2 : ℝ)) :
-    ch8e19Error N x r = -ch8e19RemainderFactor N r * ch8e19Tail N r x := by
+    ch8e19Error N x r = -powerSumRemainderFactor N r * powerSumTail N r x := by
   have hrne : r ≠ -1 := by
     intro h
     subst r
@@ -947,8 +439,7 @@ private theorem ch8e19Error_eq_tail (N x : ℕ) (hN : 0 < N) (hx : 1 < x)
     have hNreal : (1 : ℝ) ≤ N := by exact_mod_cast hN
     linarith
   unfold ch8e19Error
-  rw [ch8e19_exact_expansion r N x hrne hN hre hx,
-    ch8e19Constant_eq_zeta N hN r hrne hre]
+  rw [chapter7PowerSum_exact_expansion r N x hrne hN hre hx]
   ring
 
 private noncomputable def ch8e19EntryCoeff (j : ℕ) (r : ℂ) : ℂ :=
@@ -998,9 +489,9 @@ private theorem ch8e19_entry1Term_norm_le_uniform (j : ℕ) :
 
 private theorem ch8e19RemainderFactor_norm_le (N : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ r ∈ Metric.sphere (0 : ℂ) (1 / 2 : ℝ),
-      ‖ch8e19RemainderFactor N r‖ ≤ C := by
-  have hc : Continuous (ch8e19RemainderFactor N) := by
-    unfold ch8e19RemainderFactor chapter7FallingGammaRatio
+      ‖powerSumRemainderFactor N r‖ ≤ C := by
+  have hc : Continuous (powerSumRemainderFactor N) := by
+    unfold powerSumRemainderFactor chapter7FallingGammaRatio
     fun_prop
   obtain ⟨C, hC⟩ :=
     (isCompact_sphere (0 : ℂ) (1 / 2 : ℝ)).exists_bound_of_continuousOn hc.continuousOn
@@ -1022,7 +513,7 @@ private theorem ch8e19Error_norm_le (N : ℕ) (hN : 0 < N) :
   have hrle : ‖r‖ ≤ (1 / 2 : ℝ) := (mem_sphere_zero_iff_norm.mp hr).le
   rw [ch8e19Error_eq_tail N x hN hx hrle, norm_mul, norm_neg]
   calc
-    ‖ch8e19RemainderFactor N r‖ * ‖ch8e19Tail N r x‖ ≤
+    ‖powerSumRemainderFactor N r‖ * ‖powerSumTail N r x‖ ≤
         CR * (D * Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1 / 2)) :=
       mul_le_mul (hfactor r hr) (htail r hr x hx.le) (norm_nonneg _) hCR0
     _ = CR * D * Real.rpow (x : ℝ) (-2 * (N : ℝ) + 1 / 2) := by ring
@@ -1232,7 +723,7 @@ private theorem ch8e19_falling_deriv_succ (m q : ℕ) :
     funext r
     exact chapter7FallingGammaRatio_succ r q]
   exact ch8e19_iteratedDeriv_mul_sub_nat m q _
-    ((ch8e19_falling_differentiable q).contDiff.contDiffAt)
+    ((ch7Entry1Falling_differentiable q).contDiff.contDiffAt)
 
 private theorem ch8e19_falling_deriv_eq_zero_of_lt (q n : ℕ) (hqn : q < n) :
     iteratedDeriv n (fun r ↦ chapter7FallingGammaRatio r q) 0 = 0 := by

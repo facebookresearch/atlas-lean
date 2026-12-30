@@ -193,18 +193,25 @@ private theorem inverse_isRoot_reverse {g : ℤ[X]} {z : ℂ} (hz : z ≠ 0)
   simpa only [invOf_eq_inv] using (eval₂_reverse_eq_zero_iff (Int.castRingHom ℂ) z g).2 hroot
 
 /-- **Perron's irreducibility criterion.** Let $f = x^n + a_{n-1} x^{n-1} + \cdots + a_0$ be a
-monic polynomial in $\mathbb{Z}[x]$ of degree $n \ge 1$ with $a_0 \neq 0$ and
+monic polynomial in $\mathbb{Z}[x]$ with $a_0 \neq 0$ and
 $|a_{n-1}| > 1 + \sum_{i=0}^{n-2} |a_i|$. Then $f$ is irreducible in $\mathbb{Z}[x]$.
+
+No hypothesis $n \ge 1$ on the degree is needed.
 
 Source: Hiroaki Kakuma, *Irreducibility of Polynomials with Coefficients in a Positive
 Arithmetic Progression*, INTEGERS 26 (2026), Article A92, Theorem 1 (Perron's criterion,
 quoted from the paper's reference [6]) (`integers-2026-A92-thm-1`). -/
-public theorem perron_irreducible {f : ℤ[X]} (hmonic : f.Monic) (hdeg : 1 ≤ f.natDegree)
+public theorem perron_irreducible {f : ℤ[X]} (hmonic : f.Monic)
     (h0 : f.coeff 0 ≠ 0)
     (hbig : 1 + ∑ i ∈ Finset.range (f.natDegree - 1), |f.coeff i| <
       |f.coeff (f.natDegree - 1)|) :
     Irreducible f := by
   classical
+  have hdeg : 1 ≤ f.natDegree := by
+    by_contra hlt
+    have hf : f = 1 := hmonic.natDegree_eq_zero.1 (by omega)
+    subst hf
+    simp at hbig
   let k := f.natDegree - 1
   have hk : f.natDegree = k + 1 := by omega
   have hnorm (i : ℕ) : ‖(f.coeff i : ℂ)‖ = (|f.coeff i| : ℤ) := by

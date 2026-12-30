@@ -78,7 +78,9 @@ noncomputable def edgeProductW (pf : Sym2 V → ℝ) (ω : ConfigSpace (Sym2 V))
 noncomputable def fkWeightW (pf : Sym2 V → ℝ) (q : ℝ) (ω : ConfigSpace (Sym2 V)) : ℝ :=
   edgeProductW G pf ω * q ^ numClusters G ω
 
-/-- The partition function of the inhomogeneous random-cluster measure. -/
+/-- The ambient normalizer of the inhomogeneous random-cluster weights, summing over every bit
+assignment on `Sym2 V`; each loop or nonedge contributes a factor of two relative to the edge
+partition function. -/
 noncomputable def fkZW (pf : Sym2 V → ℝ) (q : ℝ) : ℝ :=
   ∑ ω : ConfigSpace (Sym2 V), fkWeightW G pf q ω
 

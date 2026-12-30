@@ -13,7 +13,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Measure.Prod
 public import Mathlib.Topology.EMetricSpace.Lipschitz
 
-import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
+import Domains.Biology.CancerGenomics.CahnHilliardDarcySolute
 import Mathlib.Analysis.Convex.PathConnected
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Normed.Module.Convex
@@ -67,7 +67,7 @@ zero dissipation.
 open MeasureTheory Set Filter Topology
 open scoped ContDiff ENNReal
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E partialDeriv)
-open MathlibExt.Analysis.PDE.EllipticRegularityWanted (IsTestFunctionOn IsWeakPartialDerivOn)
+open MathlibExt.Analysis.PDE.EllipticRegularityWanted (IsWeakPartialDerivOn)
 
 @[expose] public section
 
@@ -459,22 +459,6 @@ theorem freeEnergy_const (c d : ℝ) :
 
 end Params
 
--- A smooth compactly supported function has partial derivatives with zero integral.
-private theorem integral_partialDeriv_eq_zero {ψ : E 3 → ℝ} (hψ : ContDiff ℝ ∞ ψ)
-    (hc : HasCompactSupport ψ) (i : Fin 3) : ∫ x, partialDeriv i ψ x = 0 := by
-  set v : E 3 := EuclideanSpace.single i (1 : ℝ)
-  have hd : Continuous fun x => fderiv ℝ ψ x v :=
-    (hψ.continuous_fderiv (by simp)).clm_apply continuous_const
-  have hdc : HasCompactSupport fun x => fderiv ℝ ψ x v :=
-    (hc.fderiv (𝕜 := ℝ)).comp_left (g := fun L : E 3 →L[ℝ] ℝ => L v) (by simp)
-  have key := integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable (μ := volume)
-    (f := fun _ : E 3 => (1 : ℝ)) (g := ψ) (v := v)
-    (by simp) (by simpa using hd.integrable_of_hasCompactSupport hdc)
-    (by simpa using hψ.continuous.integrable_of_hasCompactSupport hc)
-    (fun x _ => differentiableAt_const _)
-    (fun x _ => (hψ.differentiable (by simp)).differentiableAt)
-  simpa [partialDeriv, v] using key
-
 /-- **Constants have zero weak partial derivatives.** For every set `Ω ⊆ ℝ³`, coordinate `i` and
 constant `c`, the zero function is a weak partial derivative `∂ᵢ` of `u ≡ c` on `Ω`:
 `∫_Ω c ∂ᵢψ = 0` for every `ψ ∈ C_c^∞(Ω)`.
@@ -484,15 +468,7 @@ Source: S. Frigeri, K. F. Lam and E. Rocca, arXiv:1703.03553v1, Section 1, Notat
 theorem isWeakPartialDerivOn_const (Ω : Set (E 3)) (i : Fin 3) (c : ℝ) :
     IsWeakPartialDerivOn Ω i (fun _ => c) (fun _ => 0) := by
   intro ψ hψ
-  obtain ⟨hs, hc, hsub⟩ := hψ
-  have hzero : ∀ x, x ∉ Ω → c * partialDeriv i ψ x = 0 := by
-    intro x hx
-    have hx' : x ∉ tsupport ψ := fun h => hx (hsub h)
-    have hev : ψ =ᶠ[𝓝 x] fun _ => 0 := notMem_tsupport_iff_eventuallyEq.mp hx'
-    simp [partialDeriv, hev.fderiv_eq]
-  rw [setIntegral_eq_integral_of_forall_compl_eq_zero hzero, integral_const_mul,
-    integral_partialDeriv_eq_zero hs hc i]
-  simp
+  simp [integral_const_mul, CahnHilliardDarcySolute.integral_partialDeriv_eq_zero hψ i]
 
 /-- **Constants have zero `L²` weak gradient.** If `Ω` has finite Lebesgue measure, then for
 every constant `c` the zero functions form an `L²` weak gradient of `u ≡ c` on `Ω`.

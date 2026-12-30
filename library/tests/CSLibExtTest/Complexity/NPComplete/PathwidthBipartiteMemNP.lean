@@ -42,14 +42,6 @@ example : check (2, [(0, 1), (1, 0)], 1)
 example : check (3, [(0, 1), (1, 2), (2, 0)], 2)
     ([(0, 1), (1, 0), (0, 1)], [(0, [0, 1, 2])]) = false := by decide
 
-example : bagsOK [(0, 1)] 1 [(0, [0]), (1, [1])] = false := by decide
-
-example : bagsOK [(0, 1)] 1 [(0, [0, 1, 2])] = false := by decide
-
-example : bagsOK [] 1 [(1, [0]), (1, [])] = false := by decide
-
-example : bagsOK [] 1 [(3, [1]), (1, [1]), (2, [0])] = false := by decide
-
 example : verify ([], []) = false := by decide
 
 end CSLibExtTest.Complexity.NPComplete.PathwidthBipartiteMemNP

@@ -23,6 +23,7 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 public import Mathlib.Logic.Equiv.Basic
 public import Mathlib.Algebra.Order.Ring.Abs
+import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
@@ -504,10 +505,11 @@ private lemma order_two_core (R : Matrix (Fin 2) (Fin 2) ℝ)
     rw [hn1]
     decide
 
-/-- Two-dimensional rotation trace formula: an orthogonal `2 × 2` matrix of
-determinant one has trace `2 cos θ` for some angle `θ ∈ [0, π]`. -/
+/-- Two-dimensional orthogonal trace formula: every orthogonal `2 × 2` real matrix has trace
+`2 cos θ` for some angle `θ ∈ [0, π]` (for rotations `det R = 1` this is the rotation angle; for
+reflections `det R = -1`, `tr R = 0 = 2 cos (π / 2)`). -/
 lemma exists_angle_of_trace_two (R : Matrix (Fin 2) (Fin 2) ℝ)
-    (horth : Rᵀ * R = 1) (_hdet : R.det = 1) :
+    (horth : Rᵀ * R = 1) :
     ∃ θ : ℝ, 0 ≤ θ ∧ θ ≤ Real.pi ∧ R.trace = 2 * Real.cos θ := by
   have hbound := abs_trace_two_of_orthogonal R horth
   have h1 : -1 ≤ R.trace / 2 := by
@@ -537,111 +539,23 @@ theorem crystallographic_restriction_two (R : Matrix (Fin 2) (Fin 2) ℝ)
 
 /-! ## C. The three-dimensional restriction by planar reduction -/
 
-/-- The matrix with columns `x`, `y`, `z`. -/
-private def mkOrtho (x y z : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
-  fun i j => if j = 0 then x i else if j = 1 then y i else z i
-
-/-- A matrix with orthonormal columns is orthogonal. -/
-private lemma orthonormal_columns (x y z : Fin 3 → ℝ)
-    (hxx : x 0 * x 0 + x 1 * x 1 + x 2 * x 2 = 1)
-    (hyy : y 0 * y 0 + y 1 * y 1 + y 2 * y 2 = 1)
-    (hzz : z 0 * z 0 + z 1 * z 1 + z 2 * z 2 = 1)
-    (hxy : x 0 * y 0 + x 1 * y 1 + x 2 * y 2 = 0)
-    (hxz : x 0 * z 0 + x 1 * z 1 + x 2 * z 2 = 0)
-    (hyz : y 0 * z 0 + y 1 * z 1 + y 2 * z 2 = 0) :
-    (mkOrtho x y z)ᵀ * mkOrtho x y z = 1 ∧
-    mkOrtho x y z * (mkOrtho x y z)ᵀ = 1 := by
-  have q0 : ∀ i, mkOrtho x y z i 0 = x i := fun i => rfl
-  have q1 : ∀ i, mkOrtho x y z i 1 = y i := fun i => rfl
-  have q2 : ∀ i, mkOrtho x y z i 2 = z i := fun i => rfl
-  have hQQ : (mkOrtho x y z)ᵀ * mkOrtho x y z = 1 := by
-    refine Matrix.ext ?_
-    simp only [split3]
-    refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩⟩ <;>
-      simp [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three,
-        q0, q1, q2] <;>
-      linarith [hxx, hyy, hzz, hxy, hxz, hyz]
-  refine ⟨hQQ, ?_⟩
-  exact (Matrix.mul_eq_one_comm_of_card_eq (Fin 3) (Fin 3) ℝ rfl).mp hQQ
-
 /-- Every unit vector in `Fin 3 → ℝ` extends to an orthonormal basis: there is
 an orthogonal matrix with first column `u`. -/
 private lemma orthonormal_completion (u : Fin 3 → ℝ)
     (hunit : u 0 * u 0 + u 1 * u 1 + u 2 * u 2 = 1) :
     ∃ Q : Matrix (Fin 3) (Fin 3) ℝ,
       Qᵀ * Q = 1 ∧ Q * Qᵀ = 1 ∧ ∀ i, Q i 0 = u i := by
-  by_cases hS : u 0 * u 0 + u 1 * u 1 = 0
-  · -- Case B: u is ±e₂; complete with e₀, e₁.
-    have hnn0 : 0 ≤ u 0 * u 0 := mul_self_nonneg _
-    have hnn1 : 0 ≤ u 1 * u 1 := mul_self_nonneg _
-    rw [add_eq_zero_iff_of_nonneg hnn0 hnn1] at hS
-    obtain ⟨hu00, hu11⟩ := hS
-    have hu0 : u 0 = 0 := mul_self_eq_zero.mp hu00
-    have hu1 : u 1 = 0 := mul_self_eq_zero.mp hu11
-    have hyy : (1 : ℝ) * 1 + 0 * 0 + 0 * 0 = 1 := by norm_num
-    have hzz : (0 : ℝ) * 0 + 1 * 1 + 0 * 0 = 1 := by norm_num
-    have hxy : u 0 * 1 + u 1 * 0 + u 2 * 0 = 0 := by rw [hu0]; ring
-    have hxz : u 0 * 0 + u 1 * 1 + u 2 * 0 = 0 := by rw [hu1]; ring
-    have hyz : (1 : ℝ) * 0 + 0 * 1 + 0 * 0 = 0 := by norm_num
-    refine ⟨mkOrtho u ![1, 0, 0] ![0, 1, 0],
-      (orthonormal_columns u ![1, 0, 0] ![0, 1, 0]
-        hunit hyy hzz hxy hxz hyz).1,
-      (orthonormal_columns u ![1, 0, 0] ![0, 1, 0]
-        hunit hyy hzz hxy hxz hyz).2,
-      fun i => rfl⟩
-  · -- Case A: (u₀, u₁) ≠ 0; use v = (-u₁, u₀, 0)/r, w = u × v.
-    have hle : 0 ≤ u 0 * u 0 + u 1 * u 1 :=
-      add_nonneg (mul_self_nonneg _) (mul_self_nonneg _)
-    have hSpos : 0 < u 0 * u 0 + u 1 * u 1 :=
-      lt_of_not_ge (fun hge => hS (le_antisymm hge hle))
-    obtain ⟨r, hr2, hrpos⟩ : ∃ r : ℝ,
-        r ^ 2 = u 0 * u 0 + u 1 * u 1 ∧ 0 < r :=
-      ⟨Real.sqrt _, Real.sq_sqrt hle, Real.sqrt_pos.mpr hSpos⟩
-    have hr_ne : r ≠ 0 := ne_of_gt hrpos
-    have hr2ne : r ^ 2 ≠ 0 := by rw [hr2]; exact hS
-    have key_v : u 1 * u 1 + u 0 * u 0 = r ^ 2 := by
-      linear_combination -hr2
-    have key_w : (u 2 * u 0) * (u 2 * u 0) + (u 2 * u 1) * (u 2 * u 1) +
-        r ^ 2 * r ^ 2 = r ^ 2 := by
-      linear_combination (u 0 * u 0 + u 1 * u 1) * hunit +
-        (r ^ 2 + (u 0 * u 0 + u 1 * u 1) - 1) * hr2
-    have hyy : (-(u 1) / r) * (-(u 1) / r) + ((u 0) / r) * ((u 0) / r) +
-        0 * 0 = 1 := by
-      rw [← pow_two, ← pow_two, div_pow, div_pow, mul_zero, add_zero,
-        ← add_div, div_eq_iff hr2ne]
-      linear_combination key_v
-    have hzz : (-(u 2) * (u 0) / r) * (-(u 2) * (u 0) / r) +
-        (-(u 2) * (u 1) / r) * (-(u 2) * (u 1) / r) + r * r = 1 := by
-      rw [← pow_two, ← pow_two, div_pow, div_pow, ← add_div]
-      have e : ((-(u 2) * (u 0)) ^ 2 + (-(u 2) * (u 1)) ^ 2) / r ^ 2 =
-          1 - r * r := by
-        rw [div_eq_iff hr2ne]
-        linear_combination key_w
-      rw [e]
-      ring
-    have hxy : u 0 * (-(u 1) / r) + u 1 * ((u 0) / r) + u 2 * 0 = 0 := by
-      rw [← mul_div_assoc, ← mul_div_assoc, mul_zero, add_zero,
-        ← add_div, div_eq_iff hr_ne]
-      ring
-    have hxz : u 0 * (-(u 2) * (u 0) / r) + u 1 * (-(u 2) * (u 1) / r) +
-        u 2 * r = 0 := by
-      rw [← mul_div_assoc, ← mul_div_assoc]
-      have e : (u 0 * (-(u 2) * (u 0)) + u 1 * (-(u 2) * (u 1))) / r =
-          -(u 2 * r) := by
-        rw [div_eq_iff hr_ne]
-        linear_combination u 2 * hr2
-      rw [← add_div, e]
-      ring
-    have hyz : (-(u 1) / r) * (-(u 2) * (u 0) / r) +
-        ((u 0) / r) * (-(u 2) * (u 1) / r) + 0 * r = 0 := by
-      rw [div_mul_div_comm, div_mul_div_comm, zero_mul, add_zero,
-        ← add_div, div_eq_iff (mul_ne_zero hr_ne hr_ne)]
-      ring
-    refine ⟨mkOrtho u ![-(u 1) / r, (u 0) / r, 0]
-        ![-(u 2) * (u 0) / r, -(u 2) * (u 1) / r, r],
-      (orthonormal_columns u _ _ hunit hyy hzz hxy hxz hyz).1,
-      (orthonormal_columns u _ _ hunit hyy hzz hxy hxz hyz).2,
-      fun i => rfl⟩
+  let v : Fin 3 → EuclideanSpace ℝ (Fin 3) := fun _ => WithLp.toLp 2 u
+  have hv : Orthonormal ℝ (({0} : Set (Fin 3)).domRestrict v) := by
+    apply orthonormal_subsingleton_iff.mpr
+    intro i
+    rw [← pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero, EuclideanSpace.real_norm_sq_eq]
+    simp [Set.domRestrict, v, Fin.sum_univ_three, sq, hunit]
+  obtain ⟨b, hb⟩ := hv.exists_orthonormalBasis_extension_of_card_eq finrank_euclideanSpace
+  let e := EuclideanSpace.basisFun (Fin 3) ℝ
+  have hQ := e.toMatrix_orthonormalBasis_mem_orthogonal b
+  refine ⟨e.toBasis.toMatrix b, hQ.1, hQ.2, fun i => ?_⟩
+  simp [Module.Basis.toMatrix_apply, e, hb 0 (by simp), v]
 
 /-- The `2 × 2` planar block of a `3 × 3` matrix fixing `e₀`. -/
 private def planarSub (P : Matrix (Fin 3) (Fin 3) ℝ) :

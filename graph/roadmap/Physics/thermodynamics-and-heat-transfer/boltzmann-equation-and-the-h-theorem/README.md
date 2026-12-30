@@ -4,4 +4,5 @@ The spatially homogeneous Boltzmann equation for a dilute gas with elastic binar
 
 - [Elastic Boltzmann collision operator](elastic-boltzmann-collision-operator.md)
 - [Boltzmann's H-theorem for the spatially homogeneous equation](boltzmann-h-theorem.md)
-- [Equality in the H-theorem forces a Maxwellian](h-theorem-equality-is-maxwellian.md)
+- [Product balance gives a collision invariant for the logarithm](product-balance-and-logarithms.md)
+- [Equality in the H-theorem forces a Maxwellian](zero-dissipation-and-maxwellians.md)

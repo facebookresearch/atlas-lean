@@ -11,16 +11,22 @@ $$\mathbb{P}\bigl(T_{x_3} = T_{x_1} \ne T_{x_2}\bigr) = \mathbb{E}\bigl[\mathbf{
 
 ## Depends on
 
+- [The marked ancestral recombination graph with homogeneous recombination and half-open cuts](../site-frequency-spectrum/pairwise-differences-under-poisson-mutation/marked-whole-chromosome-arg-on-0-1-with-homogene.md)
+- [Conditional independence of two families of events given a $\sigma$-algebra](../../../Probability/foundations/conditional-independence/factorization-under-the-conditional-kernel.md)
+- [Regular conditional distributions as Markov kernels](../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
 - [Two-locus n = 2: joint law of the coalescence times is a diagonal atom plus an absolutely continuous part](two-locus-n-2-joint-law-of-t-a-t-b-is-diagonal-a.md)
 
 ## Proof depends on
 
 - [Continuum ARG with homogeneous recombination: finite-locus marginals and two-point law](continuum-arg-homogeneous-rho-dx-finite-locus-ma.md)
+- [Almost-everywhere uniqueness of conditional kernels under the first marginal](../../../Probability/kernels/almost-everywhere-uniqueness-of-conditional-kern/conditional-kernels-agree-off-a-marginal-null-se.md)
+- [The section formula for the composition-product of two kernels](../../../Probability/kernels/joint-kernels-from-sequential-transitions/the-section-formula-for-a-joint-transition.md)
+- [The first ringing time and winning probabilities of independent exponential clocks](../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/competing-exponential-clocks.md)
 
 ## Expansion
 
 1. An explicit positive lower bound on $\mathbb{P}(T_{x_3} = T_{x_1} \ne T_{x_2})$ from the composite event of step 3.
-2. The argument of step 2, using an event probability rather than pointwise conditional laws.
+2. Under the Markov hypothesis, the event-probability identity in step 2 with value zero for every version of $K$.
 
 ## Sources
 

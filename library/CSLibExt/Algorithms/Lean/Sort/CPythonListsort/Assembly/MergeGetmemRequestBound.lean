@@ -141,6 +141,13 @@ theorem GallopKeySource.main_validRange_of_base_add_le
       apply hnegative
       exact add_nonneg (Int.natCast_nonneg base) (Int.natCast_nonneg j)
 
+private theorem PendingLayout.run_end_le_data_size
+    {pre : MergeState κ ν} {scanned : Nat} {run : PendingRun}
+    (hlayout : PendingLayout pre scanned)
+    (hend : run.endIndex ≤ pre.basekeys + scanned) :
+    run.base + run.len.toNat ≤ pre.data.entries.size :=
+  hend.trans ((Nat.add_le_add_left hlayout.2.2.1 pre.basekeys).trans hlayout.2.1)
+
 private theorem mainRun_validRange
     (pre call : MergeState κ ν) (scanned : Nat) (run : PendingRun)
     (hlayout : PendingLayout pre scanned)
@@ -148,14 +155,9 @@ private theorem mainRun_validRange
     (hend : run.endIndex ≤ pre.basekeys + scanned) :
     (GallopKeySource.main call.data (Int.ofNat run.base)).ValidRange
       run.len.toNat := by
-  have hendData : run.base + run.len.toNat ≤ pre.data.entries.size := by
-    have hscanEnd : pre.basekeys + scanned ≤ pre.basekeys + pre.listlen.toNat :=
-      Nat.add_le_add_left hlayout.2.2.1 pre.basekeys
-    simpa only [PendingRun.endIndex] using
-      hend.trans (hscanEnd.trans hlayout.2.1)
   apply GallopKeySource.main_validRange_of_base_add_le
   rw [hdata]
-  exact hendData
+  exact hlayout.run_end_le_data_size hend
 
 /-- Exact facts exposed to the later `merge_lo`/`merge_hi` safety proofs. -/
 structure MergeGetmemRequestBoundFacts
@@ -251,6 +253,15 @@ private theorem mergeGetmem_not_guardRejected_of_le
       Bool.eq_false_of_not_eq_true hreuse
     simp [mergeGetmem, hreuseFalse, Nat.not_lt.mpr hlimit]
 
+private theorem gallop_index_le_of_erase
+    {traced : TraceResult GallopResult} {plain : Option GallopResult}
+    {result trim : GallopResult} {n : Nat}
+    (hresult : traced.result = some result) (hbound : result.index ≤ n)
+    (herase : traced.erase = plain) (htrim : plain = some trim) :
+    trim.index ≤ n := by
+  have heq : result = trim := Option.some.inj (hresult.symm.trans (herase.trans htrim))
+  exact heq ▸ hbound
+
 private theorem requestBound_of_callsiteEvidence
     (pre : MergeState κ ν) (scanned i requested : Nat)
     (call : MergeAtCall κ ν)
@@ -265,8 +276,8 @@ private theorem requestBound_of_callsiteEvidence
     hevidence.leftSelected hevidence.rightSelected
   have hleftPositive := hgeometry.leftPositive
   have hrightPositive := hgeometry.rightPositive
-  have hpairSpan := hgeometry.pairSpan
-  have hscannedBound := hgeometry.scannedBound
+  have hpairList := hgeometry.pairSpan.trans hgeometry.scannedBound
+  have hpairMax := hpairList.trans hmax
   have hleftEnd :
       call.left.endIndex ≤ pre.basekeys + scanned := by
     calc
@@ -277,104 +288,55 @@ private theorem requestBound_of_callsiteEvidence
     hlayout hevidence.data_eq hleftEnd
   have hrightValid := mainRun_validRange pre call.state scanned call.right
     hlayout hevidence.data_eq hgeometry.rightEnd
-  have hleftMax : call.left.len.toNat ≤ PY_LIST_MAX := by
-    omega
-  have hrightMax : call.right.len.toNat ≤ PY_LIST_MAX := by
-    omega
   rcases gallopRight_main_safe call.state call.state.data
       (Int.ofNat call.left.base) call.firstB.key call.left.len.toNat 0
-      hleftValid hleftPositive (by omega) hleftMax with
-    ⟨rightResult, hrightResult, _hrightFuel, hrightBound,
-      _hrightTraceFuel, _hrightTracePushes, _hrightTraceBounds,
-      _hrightTraceLive, hrightErase⟩
-  have hrightUntraced :
-      gallopRight? call.state call.state.data (Int.ofNat call.left.base)
-        call.firstB.key call.left.len.toNat 0 = some rightResult := by
-    rw [← hrightErase]
-    simpa [TraceResult.erase] using hrightResult
-  have htrimAEq : rightResult = call.trimA := by
-    rw [hevidence.rightGallop] at hrightUntraced
-    exact Option.some.inj hrightUntraced.symm
-  have htrimABound : call.trimA.index ≤ call.left.len.toNat := by
-    simpa [htrimAEq] using hrightBound
+      hleftValid hleftPositive hleftPositive (Nat.le_of_add_right_le hpairMax) with
+    ⟨_, hrightResult, _, hrightBound, _, _, _, _, hrightErase⟩
+  have htrimABound := gallop_index_le_of_erase hrightResult hrightBound
+    hrightErase hevidence.rightGallop
   rcases gallopLeft_main_safe call.state call.state.data
       (Int.ofNat call.right.base) call.lastA.key call.right.len.toNat
       (call.right.len.toNat - 1) hrightValid hrightPositive
-      (by omega) hrightMax with
-    ⟨leftResult, hleftResult, _hleftFuel, hleftBound,
-      _hleftTraceFuel, _hleftTracePushes, _hleftTraceBounds,
-      _hleftTraceLive, hleftErase⟩
-  have hleftUntraced :
-      gallopLeft? call.state call.state.data (Int.ofNat call.right.base)
-        call.lastA.key call.right.len.toNat (call.right.len.toNat - 1) =
-          some leftResult := by
-    rw [← hleftErase]
-    simpa [TraceResult.erase] using hleftResult
-  have htrimBEq : leftResult = call.trimB := by
-    rw [hevidence.leftGallop] at hleftUntraced
-    exact Option.some.inj hleftUntraced.symm
-  have htrimBBound : call.trimB.index ≤ call.right.len.toNat := by
-    simpa [htrimBEq] using hleftBound
+      (Nat.sub_lt hrightPositive Nat.zero_lt_one) (Nat.le_of_add_left_le hpairMax) with
+    ⟨_, hleftResult, _, hleftBound, _, _, _, _, hleftErase⟩
+  have htrimBBound := gallop_index_le_of_erase hleftResult hleftBound
+    hleftErase hevidence.leftGallop
   have hleftAccounting :
       call.na + call.trimA.index = call.left.len.toNat := by
     rw [hevidence.leftRemainder]
     exact Nat.sub_add_cancel htrimABound
-  have hleftTrimmed : call.na ≤ call.left.len.toNat := by
-    omega
+  have hleftTrimmed := Nat.le_of_add_right_le hleftAccounting.le
   have hrightTrimmed : call.nb ≤ call.right.len.toNat := by
     rw [hevidence.rightRemainder]
     exact htrimBBound
-  have htrimmedPair :
-      call.na + call.nb ≤ call.left.len.toNat + call.right.len.toNat := by
-    omega
-  have hremainingList : call.na + call.nb ≤ pre.listlen.toNat := by
-    omega
+  have htrimmedPair := Nat.add_le_add hleftTrimmed hrightTrimmed
+  have hremainingList := htrimmedPair.trans hpairList
   have hrequestMin : requested = min call.na call.nb := by
     rcases hdispatch with hdispatch | hdispatch
     · rw [hdispatch.1, Nat.min_eq_left hdispatch.2]
     · rw [hdispatch.1, Nat.min_eq_right (Nat.le_of_lt hdispatch.2)]
   have hrequestHalf : requested ≤ (call.na + call.nb) / 2 := by
-    rcases hdispatch with hdispatch | hdispatch
-    · rw [hdispatch.1]
-      omega
-    · rw [hdispatch.1]
-      omega
+    rw [hrequestMin, Nat.le_div_iff_mul_le (by decide), Nat.mul_two]
+    exact Nat.add_le_add (min_le_left _ _) (min_le_right _ _)
   have hhalfList :
       (call.na + call.nb) / 2 ≤ pre.listlen.toNat / 2 :=
     Nat.div_le_div_right hremainingList
-  have hrequestMax : requested ≤ PY_LIST_MAX := by
-    omega
+  have hrequestHalfMax : requested ≤ PY_LIST_MAX / 2 :=
+    hrequestHalf.trans (hhalfList.trans (Nat.div_le_div_right hmax))
+  have hrequestMax := hrequestHalfMax.trans (Nat.div_le_self _ _)
   have hroundtrip := ofNat64_toNat_of_le_pyListMax hrequestMax
   have hnonnegative := ofNat64_nonnegative_of_le_pyListMax hrequestMax
-  have hkeyed : call.state.a.hasValues = true →
+  have hlimit {values : Bool} (hvalues : call.state.a.hasValues = values) :
       mergeGetmemAllocationLimit call.state.a =
-          PY_SSIZE_T_MAX / PY_OBJECT_PTR_BYTES / 2 ∧
-        PY_SSIZE_T_MAX / PY_OBJECT_PTR_BYTES / 2 = 2 ^ 59 - 1 := by
-    intro hvalues
-    constructor
-    · simp [mergeGetmemAllocationLimit, TempStorage.multiplier, hvalues]
-    · norm_num [PY_SSIZE_T_MAX, PY_OBJECT_PTR_BYTES]
-  have hunkeyed : call.state.a.hasValues = false →
-      mergeGetmemAllocationLimit call.state.a =
-          PY_SSIZE_T_MAX / PY_OBJECT_PTR_BYTES ∧
-        PY_SSIZE_T_MAX / PY_OBJECT_PTR_BYTES = 2 ^ 60 - 1 := by
-    intro hvalues
-    constructor
-    · simp [mergeGetmemAllocationLimit, TempStorage.multiplier, hvalues]
-    · norm_num [PY_SSIZE_T_MAX, PY_OBJECT_PTR_BYTES]
+        if values then PY_LIST_MAX / 2 else PY_LIST_MAX := by
+    cases values <;> simp [mergeGetmemAllocationLimit, TempStorage.multiplier, hvalues, PY_LIST_MAX]
   have hrequestLimit :
       (BitVec.ofNat 64 requested).toNat ≤
         mergeGetmemAllocationLimit call.state.a := by
-    rw [hroundtrip]
-    cases hvalues : call.state.a.hasValues with
-    | false =>
-        rw [(hunkeyed hvalues).1, (hunkeyed hvalues).2]
-        norm_num [PY_LIST_MAX, PY_SSIZE_T_MAX, PY_OBJECT_PTR_BYTES] at hmax
-        omega
-    | true =>
-        rw [(hkeyed hvalues).1, (hkeyed hvalues).2]
-        norm_num [PY_LIST_MAX, PY_SSIZE_T_MAX, PY_OBJECT_PTR_BYTES] at hmax
-        omega
+    rw [hroundtrip, hlimit rfl]
+    split
+    · exact hrequestHalfMax
+    · exact hrequestMax
   exact
     { leftSelected := hevidence.leftSelected
       rightSelected := hevidence.rightSelected
@@ -395,8 +357,8 @@ private theorem requestBound_of_callsiteEvidence
       requestNonnegative := hnonnegative
       smallerHalfChain := ⟨hrequestHalf, hhalfList⟩
       requestWordHalfChain := ⟨by simpa [hroundtrip] using hrequestHalf, hhalfList⟩
-      keyedLimit := hkeyed
-      unkeyedLimit := hunkeyed
+      keyedLimit := fun h => ⟨hlimit h, rfl⟩
+      unkeyedLimit := fun h => ⟨hlimit h, rfl⟩
       requestWithinLimit := hrequestLimit
       guardNotRejected :=
         mergeGetmem_not_guardRejected_of_le call.state _ hrequestLimit }
@@ -411,61 +373,39 @@ private theorem mergeAtSafetyGeometry_of_evidence
     MergeAtSafetyGeometry pre scanned i call := by
   have hgeometry := hlayout.adjacentPair_geometry
     hevidence.leftSelected hevidence.rightSelected
-  have hscanData : pre.basekeys + scanned ≤ pre.data.entries.size := by
-    exact (Nat.add_le_add_left hlayout.2.2.1 pre.basekeys).trans hlayout.2.1
-  have hrightEndData :
-      call.right.base + call.right.len.toNat ≤ pre.data.entries.size := by
-    simpa only [PendingRun.endIndex] using hgeometry.rightEnd.trans hscanData
-  have hssaNaNat :
-      call.left.base + call.trimA.index + call.na = call.right.base := by
-    have hadjacent :
-        call.left.base + call.left.len.toNat = call.right.base := by
-      simpa only [PendingRun.endIndex] using hgeometry.adjacent
-    have hleftAccounting := hfacts.leftTrimAccounting
-    omega
-  have hrightNat :
-      call.right.base + call.nb ≤ call.state.data.entries.size := by
-    rw [hevidence.data_eq]
-    exact
-      (Nat.add_le_add_left hfacts.rightTrimmed call.right.base).trans
-        hrightEndData
-  have hmergedNat :
-      call.left.base + call.trimA.index + (call.na + call.nb) ≤
-        call.state.data.entries.size := by
-    calc
-      call.left.base + call.trimA.index + (call.na + call.nb) =
-          call.right.base + call.nb := by omega
-      _ ≤ call.state.data.entries.size := hrightNat
+  have hadjacent : call.ssa + Int.ofNat call.na = call.ssb := by
+    rw [hevidence.ssa_eq, hevidence.ssb_eq]
+    change Int.ofNat (call.left.base + call.trimA.index + call.na) = _
+    rw [Nat.add_assoc, Nat.add_comm call.trimA.index, hfacts.leftTrimAccounting]
+    exact congrArg Int.ofNat hgeometry.adjacent
+  have hrightRange : call.ssb + Int.ofNat call.nb ≤ Int.ofNat call.state.data.entries.size := by
+    rw [hevidence.ssb_eq, hevidence.dataSize_eq]
+    exact Int.ofNat_le.mpr ((Nat.add_le_add_left hfacts.rightTrimmed call.right.base).trans
+      (hlayout.run_end_le_data_size hgeometry.rightEnd))
   have hrunLength : call.na + call.nb ≤ pre.listlen.toNat := by
     rcases hfacts.runLengthChain with ⟨htrimmed, hspan, hscan⟩
-    omega
-  have hlistWord : PY_LIST_MAX ≤ PY_SSIZE_T_MAX := by
-    norm_num [PY_LIST_MAX, PY_SSIZE_T_MAX, PY_OBJECT_PTR_BYTES]
+    exact htrimmed.trans (hspan.trans hscan)
+  have hlistWord : PY_LIST_MAX ≤ PY_SSIZE_T_MAX := Nat.div_le_self _ _
+  have hrunWord := hrunLength.trans (hmax.trans hlistWord)
   refine
     { evidence := hevidence
       ssaNonnegative := ?_
       ssbNonnegative := ?_
-      adjacent := ?_
+      adjacent := hadjacent
       mergedRange := ?_
-      rightRange := ?_
+      rightRange := hrightRange
       leftPositive := hevidence.leftPositive
       rightPositive := hevidence.rightPositive
-      leftWordBound := by omega
-      rightWordBound := by omega
+      leftWordBound := Nat.le_of_add_right_le hrunWord
+      rightWordBound := Nat.le_of_add_left_le hrunWord
       runLengthBound := hrunLength }
   · rw [hevidence.ssa_eq]
     exact Int.natCast_nonneg _
   · rw [hevidence.ssb_eq]
     exact Int.natCast_nonneg _
-  · rw [hevidence.ssa_eq, hevidence.ssb_eq]
-    simpa only [Int.ofNat_eq_natCast, Nat.cast_add] using
-      congrArg (fun n : Nat => (n : Int)) hssaNaNat
-  · rw [hevidence.ssa_eq]
-    simpa only [Int.ofNat_eq_natCast, Nat.cast_add] using
-      (Int.ofNat_le.mpr hmergedNat)
-  · rw [hevidence.ssb_eq]
-    simpa only [Int.ofNat_eq_natCast, Nat.cast_add] using
-      (Int.ofNat_le.mpr hrightNat)
+  · change call.ssa + (Int.ofNat call.na + Int.ofNat call.nb) ≤ _
+    rw [← add_assoc, hadjacent]
+    exact hrightRange
 
 /-- The exact request made by an actual `merge_lo` continuation is admitted by
 the allocation guard.  The only premises are the layout, selected-platform

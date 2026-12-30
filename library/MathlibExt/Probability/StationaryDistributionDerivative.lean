@@ -177,19 +177,25 @@ theorem exists_sub_mulVec_eq [DecidableEq S] {P : Matrix S S ℝ} (hP : P ∈ ro
   refine ⟨h, ?_⟩
   simpa [hA, sub_mulVec] using hh
 
--- A stationary family near `w₀`, unique at `w₀`, of matrices continuous at `w₀`, tends to its
--- value at `w₀`.
-private theorem tendsto_stationary_of_eventually {P : ℝ → Matrix S S ℝ} {w₀ : ℝ}
-    (hP : ∀ s t, ContinuousAt (fun w => P w s t) w₀) {κ : ℝ → S → ℝ}
+/-- **Stationary distributions near a matrix with a single stationary distribution.** Let $S$ be a
+finite set, $X$ a topological space, $w_0 \in X$ and $P(w)$, for $w \in X$, real $S \times S$
+matrices whose entries are continuous at $w_0$. For every $w$ in a neighbourhood of $w_0$ let
+$\kappa(w)$ be a stationary distribution of $P(w)$: $\kappa(w)(s) \ge 0$, $\sum_s \kappa(w)(s) = 1$
+and $\kappa(w) P(w) = \kappa(w)$. If $\kappa(w_0)$ is the only vector with these three properties
+for $P(w_0)$, then $\kappa(w) \to \kappa(w_0)$ as $w \to w_0$.
+
+Source: derived here. -/
+theorem tendsto_stationary_of_eventually {X : Type*} [TopologicalSpace X] {P : X → Matrix S S ℝ}
+    {w₀ : X} (hP : ∀ s t, ContinuousAt (fun w => P w s t) w₀) {κ : X → S → ℝ}
     (hκ : ∀ᶠ w in 𝓝 w₀, (∀ s, 0 ≤ κ w s) ∧ ∑ s, κ w s = 1 ∧ κ w ᵥ* P w = κ w)
     (huniq : ∀ v : S → ℝ, (∀ s, 0 ≤ v s) → ∑ s, v s = 1 → v ᵥ* P w₀ = v → v = κ w₀) :
     Tendsto κ (𝓝 w₀) (𝓝 (κ w₀)) := by
   classical
-  set U : Set ℝ := {w | (∀ s, 0 ≤ κ w s) ∧ ∑ s, κ w s = 1 ∧ κ w ᵥ* P w = κ w} with hU
+  set U : Set X := {w | (∀ s, 0 ≤ κ w s) ∧ ∑ s, κ w s = 1 ∧ κ w ᵥ* P w = κ w} with hU
   have hUn : U ∈ 𝓝 w₀ := hκ
   have hw₀ : w₀ ∈ U := mem_of_mem_nhds hUn
-  set P₁ : ℝ → Matrix S S ℝ := fun w => if w ∈ U then P w else P w₀ with hP₁
-  set κ₁ : ℝ → S → ℝ := fun w => if w ∈ U then κ w else κ w₀ with hκ₁
+  set P₁ : X → Matrix S S ℝ := fun w => if w ∈ U then P w else P w₀ with hP₁
+  set κ₁ : X → S → ℝ := fun w => if w ∈ U then κ w else κ w₀ with hκ₁
   have hPeq : ∀ᶠ w in 𝓝 w₀, P₁ w = P w := by
     filter_upwards [hUn] with w hw
     simp [hP₁, hw]

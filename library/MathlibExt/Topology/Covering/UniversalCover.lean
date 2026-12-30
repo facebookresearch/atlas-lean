@@ -212,11 +212,6 @@ private theorem sheet_subset_of_mem {x₀ : X}
   change e''.2 = e.2.trans (Path.Homotopic.Quotient.mk (η.trans ξ))
   rw [s₁, s₂, Path.Homotopic.Quotient.trans_assoc, ← Path.Homotopic.Quotient.mk_trans]
 
-private theorem extend_mem_sheet {x₀ : X}
-    (e : UniversalCover x₀) {z : X} (η : Path e.1 z) {U : Set X}
-    (hη : ∀ t, η t ∈ U) : extend e η ∈ sheet e U :=
-  ⟨η, hη, rfl⟩
-
 private theorem extend_refl {x₀ : X}
     (e : UniversalCover x₀) : extend e (Path.refl e.1) = e := by
   refine Sigma.ext rfl (heq_of_eq ?_)

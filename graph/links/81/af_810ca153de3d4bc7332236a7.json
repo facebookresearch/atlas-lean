@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/is-periodic-sandpile.md"}], "id": "af_810ca153de3d4bc7332236a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.AbelianSandpileWanted.IsPeriodicSandpile"}}]}

@@ -86,32 +86,6 @@ private theorem not_exists_comp_sq {f : ℤ[X]} (h01 : IsZeroOnePoly f)
     simpa only [coeff_map, hleft, hmul, map_zero, map_add, map_one] using hcoeff
   exact (by decide : (0 : ZMod 4) ≠ 1 + 1) hbad
 
-/-- The three coefficient ranges of a square-substitution decomposition with an odd shift.
-Adapted from `coeff_evenOdd_sum`, `coeff_evenOdd_sum_even`, `coeff_evenOdd_sum_below`, and
-`coeff_evenOdd_sum_odd` in `MathlibExt/Algebra/Polynomial/ReciprocalEvenOddDecomposition.lean`. -/
-private theorem evenOdd_coefficients {f a b : ℤ[X]} {l : ℕ} (hl : Odd l)
-    (heq : f = a.comp (X ^ 2) + X ^ l * b.comp (X ^ 2)) :
-    (∀ i : ℕ, f.coeff (2 * i) = a.coeff i) ∧
-      (∀ n : ℕ, Odd n → n < l → f.coeff n = 0) ∧
-      (∀ i : ℕ, f.coeff (l + 2 * i) = b.coeff i) := by
-  have hc (n : ℕ) : f.coeff n = (if 2 ∣ n then a.coeff (n / 2) else 0) +
-      (if l ≤ n then (if 2 ∣ n - l then b.coeff ((n - l) / 2) else 0) else 0) := by
-    rw [heq, coeff_add, coeff_X_pow_mul', ← expand_eq_comp_X_pow, ← expand_eq_comp_X_pow,
-      coeff_expand two_pos, coeff_expand two_pos]
-  obtain ⟨t, ht⟩ := hl
-  refine ⟨?_, ?_, ?_⟩
-  · intro i
-    rw [hc, ite_eq_left (dvd_mul_right 2 i), Nat.mul_div_cancel_left _ two_pos]
-    by_cases hi : l ≤ 2 * i
-    · rw [ite_eq_left hi, ite_eq_right (by omega), add_zero]
-    · rw [ite_eq_right hi, add_zero]
-  · rintro n ⟨j, hj⟩ hnl
-    rw [hc, ite_eq_right (by omega), ite_eq_right (not_le.mpr hnl), add_zero]
-  · intro i
-    rw [hc, ite_eq_right (by omega), ite_eq_left (by omega),
-      show l + 2 * i - l = 2 * i by omega, ite_eq_left (dvd_mul_right 2 i),
-      Nat.mul_div_cancel_left _ two_pos, zero_add]
-
 /-- **Even–odd decomposition of a reciprocal 0,1-polynomial.** Let $f \in \mathbb{Z}[x]$ be
 an irreducible reciprocal $0,1$-polynomial of degree $2m$ such that $f(x^2)$ is not
 irreducible. Then there is exactly one $f_e \in \mathbb{Z}[x]$ for which there is exactly
@@ -147,45 +121,16 @@ theorem existsUnique_evenOdd_zeroOne (f : ℤ[X]) (m : ℕ)
     exact hmonic.leadingCoeff
   have hnsq := not_exists_comp_sq h01 hirr hf0
     (hmonic.natDegree_pos_of_not_isUnit hirr.not_isUnit) hred
-  obtain ⟨fe, ⟨fo, ⟨l, hp, -⟩, -⟩, -⟩ :=
-    existsUnique_evenOdd_reciprocal f m hrec hdeg hnsq
-  obtain ⟨herec, horec, hl, hlpos, hedeg, hodeg, hdecomp, hconst⟩ := hp
-  obtain ⟨hfe, hbelow, hfo⟩ := evenOdd_coefficients hl hdecomp
-  let P (a b : ℤ[X]) (j : ℕ) : Prop :=
-    IsZeroOnePoly a ∧ IsZeroOnePoly b ∧
-      IsReciprocalPoly a ∧ IsReciprocalPoly b ∧ Odd j ∧ 0 < j ∧
-      a.natDegree = m ∧ b.natDegree = m - j ∧
-      f = a.comp (X ^ 2) + X ^ j * b.comp (X ^ 2) ∧ a.eval 0 * b.eval 0 ≠ 0
-  have hP : P fe fo l := by
-    refine ⟨?_, ?_, herec, horec, hl, hlpos, hedeg, hodeg, hdecomp, hconst⟩
-    · intro i
-      simpa only [hfe i] using h01 (2 * i)
-    · intro i
-      simpa only [hfo i] using h01 (l + 2 * i)
-  have hshift {a b : ℤ[X]} {j : ℕ} (hc : ∀ i : ℕ, f.coeff (j + 2 * i) = b.coeff i)
-      (hnz : a.eval 0 * b.eval 0 ≠ 0) : f.coeff j ≠ 0 := by
-    have h := hc 0
-    rw [mul_zero, add_zero, coeff_zero_eq_eval_zero] at h
-    intro hz
-    exact hnz (by rw [← h, hz, mul_zero])
-  -- Every valid triple must use the same least supported odd exponent.
-  have hunique (a b : ℤ[X]) (j : ℕ) (hp : P a b j) : a = fe ∧ b = fo ∧ j = l := by
-    obtain ⟨-, -, -, -, hj, -, -, -, heq, hjconst⟩ := hp
-    obtain ⟨ha, hjbelow, hb⟩ := evenOdd_coefficients hj heq
-    have hjl : j = l := le_antisymm
-      (le_of_not_gt fun hlt => hshift hfo hconst (hjbelow l hl hlt))
-      (le_of_not_gt fun hlt => hshift hb hjconst (hbelow j hj hlt))
-    refine ⟨?_, ?_, hjl⟩
-    · ext i
-      exact (ha i).symm.trans (hfe i)
-    · subst j
-      ext i
-      exact (hb i).symm.trans (hfo i)
-  change ∃! a, ∃! b, ∃! j, P a b j
-  refine ⟨fe, ⟨fo, ⟨l, hP, fun j hj => (hunique fe fo j hj).2.2⟩, ?_⟩, ?_⟩
-  · rintro b ⟨j, hj, -⟩
-    exact (hunique fe b j hj).2.1
-  · rintro a ⟨b, ⟨j, hj, -⟩, -⟩
-    exact (hunique a b j hj).1
+  -- Both parts have 0,1 coefficients in every decomposition, so nested uniqueness transfers.
+  refine Iff.mp ?_ (existsUnique_evenOdd_reciprocal f m hrec hdeg hnsq)
+  refine existsUnique_congr fun a => existsUnique_congr fun b => existsUnique_congr fun j => ?_
+  refine ⟨?_, fun hp => hp.2.2⟩
+  intro hp
+  have ⟨_, _, hj, _, _, _, heq, _⟩ := hp
+  refine ⟨?_, ?_, hp⟩
+  · intro i
+    simpa only [heq, coeff_evenOdd_sum_even a b hj] using h01 (2 * i)
+  · intro i
+    simpa only [heq, coeff_evenOdd_sum_odd a b hj] using h01 (j + 2 * i)
 
 end MathlibExt.Algebra.PalindromicZeroOneWanted

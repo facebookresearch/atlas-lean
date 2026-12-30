@@ -377,51 +377,6 @@ private lemma abelB_rec (m n : ℝ) (k : ℕ) :
     push_cast
     ring
 
-private lemma gchoose_pascal (r : ℝ) (t : ℕ) :
-    gchoose r (t + 1) = gchoose (r - 1) (t + 1) + gchoose (r - 1) t := by
-  cases t with
-  | zero =>
-    change gchoose r 1 = gchoose (r - 1) 1 + gchoose (r - 1) 0
-    simp only [gchoose_zero]
-    have h1 : gchoose r 1 = r := by
-      simp only [gchoose, zero_add, Finset.range_one, Finset.prod_singleton,
-        Nat.factorial_one, Nat.cast_one, Nat.cast_zero, div_one, sub_zero]
-    have h2 : gchoose (r - 1) 1 = r - 1 := by
-      simp only [gchoose, zero_add, Finset.range_one, Finset.prod_singleton,
-        Nat.factorial_one, Nat.cast_one, Nat.cast_zero, div_one, sub_zero]
-    rw [h1, h2]
-    ring
-  | succ s =>
-    have hQ0 : ∏ i ∈ Finset.range (s + 1 + 1), (r - (i : ℝ))
-        = r * ∏ i ∈ Finset.range (s + 1), (r - 1 - (i : ℝ)) := by
-      rw [Finset.prod_range_succ', mul_comm]
-      congr 1
-      · simp only [Nat.cast_zero, sub_zero]
-      · apply Finset.prod_congr rfl
-        intro i _
-        push_cast
-        ring
-    have hQ1 : ∏ i ∈ Finset.range (s + 1 + 1), (r - 1 - (i : ℝ))
-        = (∏ i ∈ Finset.range (s + 1), (r - 1 - (i : ℝ)))
-          * (r - 1 - ((s + 1 : ℕ) : ℝ)) := by
-      rw [Finset.prod_range_succ]
-    have hfact :
-        (Nat.factorial (s + 1 + 1) : ℝ)
-          = ((s + 1 + 1 : ℕ) : ℝ) * (Nat.factorial (s + 1) : ℝ) := by
-      have h := Nat.factorial_succ (s + 1)
-      have hc : ((Nat.factorial (s + 1 + 1) : ℕ) : ℝ)
-          = ((((s + 1 + 1 : ℕ))) : ℝ) * ((Nat.factorial (s + 1) : ℕ) : ℝ) := by
-        exact_mod_cast h
-      exact hc
-    have hne : (Nat.factorial (s + 1) : ℝ) ≠ 0 := by
-      exact_mod_cast Nat.factorial_ne_zero _
-    have hKne : (((s + 1 + 1 : ℕ)) : ℝ) ≠ 0 := by
-      exact_mod_cast Nat.succ_ne_zero (s + 1)
-    rw [gchoose_succ, gchoose_succ, gchoose_succ, hQ0, hQ1, hfact]
-    field_simp
-    push_cast
-    ring
-
 private lemma abelB_zero_succ (n : ℝ) (k : ℕ) : abelB 0 n (k + 1) = 0 := by
   simp only [abelB_succ, zero_mul, zero_div]
 
@@ -580,9 +535,9 @@ private lemma hagenRothe_nat (N T : ℕ) (R : ℝ) (M : ℕ) :
         rw [Finset.sum_congr rfl hsub2] at hsplit2
         rw [h0b] at hsplit2
         linarith
-      rw [hsplit, hsum1, h0eq]
-      have hpas := gchoose_pascal R t
-      linarith [hA, hB, hpas]
+      rw [hsplit, hsum1, h0eq, add_right_comm, hA, hB, add_comm]
+      simpa only [sub_add_cancel, ← expSeries_gchoose_eq_ring_choose] using
+        (Ring.choose_succ_succ (R - 1) t).symm
 
 private noncomputable def expSeries_Bpoly (n : ℝ) (k : ℕ) : Polynomial ℝ :=
   match k with

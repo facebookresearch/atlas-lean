@@ -952,11 +952,6 @@ private lemma card_parts_add (n : ℕ) :
       rw [p6, o6, sq]
       omega
 
--- The number of actions with three cuts.
-lemma card_cutCount_eq_three :
-    Nat.card {a : RearrangementAction n // a.cutCount = 3} = n ^ 2 / 3 - n / 2 := by
-  rw [card_cutCount_eq_three_aux, ← card_parts_add n, Nat.add_sub_cancel]
-
 /-! ### The symmetrizer of the dihedral subgroup -/
 
 /-- **Symmetrizer of the dihedral subgroup of a circular genome.** The element
@@ -1080,7 +1075,8 @@ theorem distinct_inversion_transposition_actions :
     Nat.card {a : RearrangementAction n // a.cutCount = 3} = n ^ 2 / 3 - n / 2 := by
   have hk := number_of_kCut_rearrangements (n := n)
   refine ⟨symmetrizer_mul_mul_eq_iff, fun α β h => ?_, cutCount_actionOf, fun α => hk.2.2.2.2.1 α,
-    fun α => hk.2.2.2.2.2.1 α, card_cutCount_eq_two, ?_, card_cutCount_eq_three⟩
+    fun α => hk.2.2.2.2.2.1 α, card_cutCount_eq_two, ?_,
+    by rw [card_cutCount_eq_three_aux, ← card_parts_add n, Nat.add_sub_cancel]⟩
   · obtain ⟨d₁, hd₁, d₂, hd₂, rfl⟩ :=
       DoubleCoset.eq.1 ((symmetrizer_mul_mul_eq_iff α β).1 h)
     exact cuts_mul_mul hd₁ hd₂

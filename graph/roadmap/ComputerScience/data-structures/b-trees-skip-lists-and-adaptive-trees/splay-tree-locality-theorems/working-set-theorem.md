@@ -14,7 +14,7 @@ Use time-varying weights: before access $j$, give the key with recency rank $r$ 
 
 ## Depends on
 
-- [Finger distance and working-set numbers of an access sequence](finger-distance-and-working-set-numbers.md)
+- [Working-set number](working-set-number.md)
 - [Splay-tree potential](../splay-tree/potential.md)
 
 ## Proof depends on

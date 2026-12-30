@@ -85,10 +85,6 @@ lemma mem_hyperoctahedral {α : Perm (SignedPos n)} :
   rw [hyperoctahedral, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, Equiv.ext_iff]
   rfl
 
-lemma apply_bar {α : hyperoctahedral n} (x : SignedPos n) :
-    α.1 (bar n x) = bar n (α.1 x) :=
-  mem_hyperoctahedral.1 α.2 x
-
 /-- **Successor of signed positions of a circular genome.** The permutation
 `c = (1, …, n)(n̄, …, 1̄)` of `±[n]`: `c (p, false) = (p + 1, false)` and
 `c (p, true) = (p - 1, true)`. -/
@@ -288,7 +284,7 @@ lemma apply_eq (α : hyperoctahedral n) (i : ZMod n) (b : Bool) :
     α.1 (i, b) = ((α.1 (i, false)).1, xor b (α.1 (i, false)).2) := by
   cases b
   · simp
-  · have := apply_bar (α := α) (i, false)
+  · have := mem_hyperoctahedral.1 α.2 (i, false)
     simp only [bar_apply, Bool.not_false] at this
     rw [this]; simp
 

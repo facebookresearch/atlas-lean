@@ -22,24 +22,24 @@ polarized case.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links, following §3.2 of Gaudron
-and Rémond (pp. 10–11):
+The remaining prerequisites for §3.2 of Gaudron and Rémond (pp. 10–11) are:
 
-- adelic hermitian vector bundles over a number field, their normalized slope $\hat\mu$ and maximal
-  slope $\hat\mu_{\max}$, and the slope inequality for a morphism of norm at most $1$ at the finite
-  places;
-- the definition of $\overline{t_A}$, and the agreement of the norms at $\sigma$ and $\bar\sigma$
-  ([complex conjugation is an antilinear isometry](complex-conjugation-isometry.md));
+- adelic hermitian vector bundles over a number field and their normalized and maximal slopes
+  $\hat\mu$ and $\hat\mu_{\max}$;
+- the slope inequality for a morphism of norm at most $1$ at the finite places;
+- the definition of the adelic tangent bundle $\overline{t_A}$;
+- independence of its slopes from the choice of field of semistable reduction;
 - Lemme 3.7: $g\, \hat\mu(\overline{t_A}) = -h(A) - \frac{1}{2} \log h^0(A, L) + \frac{g}{2} \log
   \pi$;
-- Lemme 3.8: for a
-  principal polarization, $\hat\mu_{\max}(\overline{t_A}^\vee) \le (g + 1) h(A) + 2 g^5 \log 2$;
+- Lemme 3.8: for a principal polarization,
+  $\hat\mu_{\max}(\overline{t_A}^\vee) \le (g + 1) h(A) + 2 g^5 \log 2$;
+- the identity of the Riemann form of $f^* L$ with that of $L$ composed with $df$, so that $df$ is an
+  isometry at the archimedean places;
 - Lemme 3.9: for an isogeny $f \colon A \to B$ and a polarization $L$ of $B$,
-  $\hat\mu_{\max}(\overline{t_{(A, f^* L)}}) \le \hat\mu_{\max}(\overline{t_{(B, L)}})$, as $df$
-  is an isometry at the archimedean places and preserves the integral structures of the Néron
-  models;
-- the deduction of Proposition 3.10 from Lemmes 3.8 and 3.9 with [a polarization is the pullback
-  of a principal polarization](principal-polarization-by-isogeny.md).
+  $\hat\mu_{\max}(\overline{t_{(A, f^* L)}}) \le \hat\mu_{\max}(\overline{t_{(B, L)}})$;
+- the comparison of maximal slopes of the **cotangent** bundles for the
+  [isogeny to a principally polarized variety](principal-polarization-by-isogeny.md) in
+  Proposition 3.10.
 
 ## Depends on
 
@@ -61,6 +61,17 @@ and Rémond (pp. 10–11):
   (Lemme 3.5)
 - [Complex conjugation is an antilinear isometry of the tangent spaces](complex-conjugation-isometry.md),
   for the norms at conjugate embeddings
+- [Degree formula for an isogeny](../../stable-faltings-height/raynaud-isogeny-estimate/degree-formula-for-an-isogeny.md),
+  item 2, for $h_F(A)$ as the normalized degree of the line of invariant top forms under
+  semistable reduction
+- [Covolume of the lattice of periods](covolume-of-the-period-lattice.md), for the factor
+  $h^0(A, L)$ in the metric comparison in Lemme 3.7
+- [Extension of an isogeny to Néron models](../../stable-faltings-height/raynaud-isogeny-estimate/extension-of-an-isogeny-to-neron-models.md),
+  item 1, for the integral map at the finite places in Lemme 3.9
+- [Invariance of the stable Faltings height under finite extension](../../stable-faltings-height/faltings-height-field-base-change.md),
+  for comparing $h(A)$ over a field of definition of the isogeny
+- [Raynaud's estimate for the Faltings height under isogeny](../../stable-faltings-height/raynaud-isogeny-estimate/isogeny-height-estimate.md),
+  item 1, for $h(B) \le h(A) + \frac{1}{2} \log \deg f$
 
 ## Sources
 

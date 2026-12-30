@@ -8,16 +8,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Economics.PerfectCompetitionWithAdverseSelectionWanted
-import all WantedExt.Economics.PerfectCompetitionWithAdverseSelectionWanted
+public import Domains.Economics.PerfectCompetitionWithAdverseSelection
 
 /-!
 # Equilibria exist in markets with adverse selection
 
 The wanted existence theorem for the equilibria of perfect competition with adverse selection,
 `WantedExt.Economics.PerfectCompetitionWithAdverseSelection.equilibrium`, for economies with a
-nonempty set of contracts. The statement refers to that wanted set of equilibria as
-`❰equilibrium❱`, through `import all`.
+nonempty set of contracts. The statement applies that set of equilibria directly.
 -/
 
 @[expose] public section
@@ -71,6 +69,6 @@ public theorem_wanted equilibrium_nonempty (Θ X : Type*)
       p ∈ Set.range (fun z : X × Θ => c z.1 z.2) →
       p' ∈ Set.range (fun z : X × Θ => c z.1 z.2) →
       ∀ (x x' : X) (θ : Θ), U x p θ ≤ U x' p' θ → p' - p ≤ L * dist x x') :
-    (❰equilibrium❱ Θ X μ hμ U c hprice hcost hU hc L hL).1.Nonempty
+    (equilibrium Θ X μ hμ U c hprice hcost hU hc L hL).1.Nonempty
 
 end WantedExt.Economics.AdverseSelectionEquilibriumExists

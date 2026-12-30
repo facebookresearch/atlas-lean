@@ -21,9 +21,15 @@ $$
 
 - [Coupling inequalities and monotonicity of the coloured seed-bank coalescent](coloured-seed-bank-coalescent-dominance.md)
 - [Infinitely many deactivations occur before any positive time](infinitely-many-deactivations-before-any-positive-time.md)
+- [Finiteness of Kingman's block count at positive times](../../partition-valued-kingman-coalescent/kingman-s-coalescent-comes-down-from-infinity.md)
+- [Distribution function of an exponential law](../../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/measure-real-le-of-has-law-exp-measure.md)
+- [Independence of measurable functions of independent random variables](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-comp.md)
+- [Hoeffding lower-tail bound for Bernoulli sums](../../../../Probability/concentration-inequalities/hoeffding-s-inequality/hoeffding-binomial-lower-tail.md)
+- [Countable conjunction of almost-sure statements](../../../../Probability/bayesian-statistics/dirichlet-process/ae-forall-mem-icc.md)
 
 ## Expansion
 
+- The joint law of the dormant holding times of white blocks in a finite sample, conditional on their deactivation times.
 - Prove that $\mathbb P(\underline N_t < \infty) = 1$ for every $t > 0$, for the coloured seed-bank coalescent started from $(\infty, 0)$ (stated without proof in Blath, González Casanova, Kurt and Wilke-Berenguer, 2016, proof of Theorem 4.1).
 
 ## Sources

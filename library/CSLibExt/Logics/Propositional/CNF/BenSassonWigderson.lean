@@ -22,14 +22,14 @@ namespace MathlibExt.TheoryOfComputation.BenSassonWigdersonWanted
 
 open Cslib.Logic.LegacyPL Cslib.Logic.LegacyPL.CNF
 
-private theorem width_le_of_subset {C D : CNFClause} (h : C ⊆ D) : C.width ≤ D.width :=
+public theorem width_le_of_subset {C D : CNFClause} (h : C ⊆ D) : C.width ≤ D.width :=
   Finset.card_le_card (fun _ hl ↦ List.mem_toFinset.mpr (h (List.mem_toFinset.mp hl)))
 
 private theorem width_cons_le (l : (ℕ × Bool)) (C : CNFClause) :
     CNFClause.width (l :: C) ≤ C.width + 1 := by
   simpa only [CNFClause.width, List.toFinset_cons] using Finset.card_insert_le l C.toFinset
 
-private theorem derivationWidth_le_iff {π : List CNFClause} {w : ℕ} :
+public theorem derivationWidth_le_iff {π : List CNFClause} {w : ℕ} :
     derivationWidth π ≤ w ↔ ∀ C ∈ π, C.width ≤ w := by
   induction π with
   | nil => simp [derivationWidth]
@@ -37,7 +37,7 @@ private theorem derivationWidth_le_iff {π : List CNFClause} {w : ℕ} :
     change max C.width (derivationWidth π) ≤ w ↔ _
     simp [max_le_iff, ih]
 
-private theorem maxClauseWidth_restrict_le (φ : CNF) (l : (ℕ × Bool)) :
+public theorem maxClauseWidth_restrict_le (φ : CNF) (l : (ℕ × Bool)) :
     (φ.restrict l).maxClauseWidth ≤ φ.maxClauseWidth := by
   apply derivationWidth_le_iff.mpr
   intro C hC
@@ -92,7 +92,7 @@ private theorem restrict_tree {φ : CNF} {C : CNFClause} (t : ResolutionTree φ 
       simp only [ResolutionTree.proofSize]
       omega
 
-private abbrev WithinWidth (φ : CNF) (w : ℕ) (C : CNFClause) : Prop :=
+public abbrev WithinWidth (φ : CNF) (w : ℕ) (C : CNFClause) : Prop :=
   ∃ t : ResolutionTree φ C, t.proofWidth ≤ w
 
 private theorem WithinWidth.ax {φ : CNF} {w : ℕ} {C : CNFClause}
@@ -123,8 +123,9 @@ private theorem mem_restrict_or_complement {x : ℕ} {b : Bool} {C : CNFClause}
     cases b <;> cases c <;> simp_all
   · exact Or.inl (CNFClause.mem_restrict.mpr ⟨hl, hx⟩)
 
--- Lift a restricted derivation by adjoining the complementary literal.
-private theorem lift_tree {φ : CNF} {x w : ℕ} {b : Bool} {C : CNFClause}
+-- Lift a restricted derivation by adjoining the complementary literal
+-- (Ben-Sasson and Wigderson, Lemma 3.1).
+public theorem lift_tree {φ : CNF} {x w : ℕ} {b : Bool} {C : CNFClause}
     (t : ResolutionTree (φ.restrict (x, b)) C) (ht : t.proofWidth + 1 ≤ w)
     (hφ : φ.maxClauseWidth ≤ w) : WithinWidth φ w ((x, !b) :: C) := by
   have cons_le (D : CNFClause) (hD : D.width + 1 ≤ w) :
@@ -154,8 +155,9 @@ private theorem lift_tree {φ : CNF} {x w : ℕ} {b : Bool} {C : CNFClause}
       (List.mem_cons_of_mem _ hyC) (List.mem_cons_of_mem _ hyD)
       ((width_le_of_subset hsub).trans hwidth)).weaken hsub hwidth
 
--- A derived unit lets us simulate the axioms of the corresponding restriction.
-private theorem derive_with_unit {φ : CNF} {x w : ℕ} {b : Bool} {C : CNFClause}
+-- A derived unit lets us simulate the axioms of the corresponding
+-- restriction (Ben-Sasson and Wigderson, Lemma 3.2).
+public theorem derive_with_unit {φ : CNF} {x w : ℕ} {b : Bool} {C : CNFClause}
     (hφ : φ.maxClauseWidth ≤ w) (hu : WithinWidth φ w [(x, b)])
     (t : ResolutionTree (φ.restrict (x, b)) C) (ht : t.proofWidth ≤ w) :
     WithinWidth φ w C := by
@@ -301,7 +303,7 @@ private theorem derivation_append {φ : CNF} {π ρ : List CNFClause}
     rw [List.getElem_append_right hle, List.take_append]
     exact step_mono (hρ _ hi') (List.subset_append_right _ _)
 
-private theorem derivation_snoc {φ : CNF} {π : List CNFClause} {C : CNFClause}
+public theorem derivation_snoc {φ : CNF} {π : List CNFClause} {C : CNFClause}
     (hπ : IsResolutionDerivation φ π) (hC : IsResolutionStep φ π C) :
     IsResolutionDerivation φ (π ++ [C]) := by
   intro i hi
@@ -312,7 +314,7 @@ private theorem derivation_snoc {φ : CNF} {π : List CNFClause} {C : CNFClause}
     simpa only [List.take_append_of_le_length le_rfl, List.take_length,
       List.getElem_append_right le_rfl, Nat.sub_self, List.getElem_singleton] using hC
 
-private theorem flatten_tree {φ : CNF} {C : CNFClause} (t : ResolutionTree φ C) :
+public theorem flatten_tree {φ : CNF} {C : CNFClause} (t : ResolutionTree φ C) :
     ∃ π, IsResolutionDerivation φ π ∧ π.getLast? = some C ∧ derivationWidth π ≤ t.proofWidth := by
   induction t with
   | @ax C hC =>

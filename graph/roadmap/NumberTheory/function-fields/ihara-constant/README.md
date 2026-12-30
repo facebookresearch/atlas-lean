@@ -3,7 +3,7 @@
 - [Normalized Ihara ratio](ihara-ratio.md)
 - [Abstract Ihara constant of a sequence](ihara-constant-of.md)
 - [Eventual ratio bounds bound the abstract Ihara constant](ihara-constant-of-le-of-eventually-ratio.md)
-- [Lower bound for the Ihara constant from the normalized ratios](le-ihara-constant-of-of-frequently-ratio.md)
+- [Lower bound on limit superior from frequent lower bounds](le-ihara-constant-of-of-frequently-ratio.md)
 - [Linear upper bound on a normalized ratio](ihara-ratio-le-of-le-mul.md)
 - [Lower bound for one normalized Ihara ratio](le-ihara-ratio-of-mul-le.md)
 - [Eventual linear upper bound on the abstract Ihara constant](ihara-constant-of-le-of-eventually-le.md)

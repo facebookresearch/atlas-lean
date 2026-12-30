@@ -14,10 +14,7 @@ Let $p$ be a prime, $\bar{\mathbb{F}}_p$ an algebraic closure of $\mathbb{F}_p$,
 - [In positive characteristic, every nonzero isogeny is a separable isogeny after a power of Frobenius](frobenius-factorization-of-an-isogeny.md)
 - [The kernel of a nonzero isogeny has order its separable degree](kernel-order-equals-separable-degree.md)
 - [Degrees of isogenies multiply under composition](degree-is-multiplicative.md)
-
-## Expansion
-
-Because $\varphi$ is a homomorphism, $[p]_{E_2}\circ\varphi=\varphi\circ[p]_{E_1}$. Taking separable degrees and using multiplicativity, $\deg_s[p]_{E_2}=\deg_s[p]_{E_1}$, so $\#E_1[p]=\#E_2[p]$ by the kernel count; supersingularity is the vanishing of $E[p]$. Sutherland proves the statement for curves over any field of characteristic $p$, with supersingular meaning $E[p]=0$ over the algebraic closure.
+- [Multiplication by m has degree m squared](degree-of-multiplication-by-m.md), for $[p]$ being a nonzero isogeny
 
 ## Sources
 

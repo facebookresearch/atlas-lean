@@ -20,7 +20,7 @@ $$
 
 ## Proof depends on
 
-- [A finite morphism of curves has constant degree](../belyi-s-theorem-proof/degree-of-a-finite-morphism-of-curves.md)
+- [A finite morphism of curves has constant degree](../belyi-s-theorem-proof/finite-morphism-of-curves-constant-degree.md)
 - [Points and places over an algebraically closed field](../../divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/curve-models-of-a-function-field/point-equiv-place.md)
 - [Fibres of a finite morphism of curves and extensions of places](fibres-and-extensions-of-places.md)
 - [Rationality of places over an algebraically closed field](../../divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/is-rational-of-is-curve-over.md)

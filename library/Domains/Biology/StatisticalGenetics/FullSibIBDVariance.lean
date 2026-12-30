@@ -378,9 +378,6 @@ private lemma integral_vec [IsFiniteMeasure μ] (k : ι) {x : ℝ} (hx : x ∈ I
   have h := M.integral_vec_vec_same k hx hx (fun v _ => f v)
   simpa [MathlibExt.Biology.PopulationGenetics.Linkage.haldane] using h
 
-private lemma haldane_abs_nonneg (x y : ℝ) : 0 ≤ haldane |x - y| :=
-  MathlibExt.Biology.PopulationGenetics.Linkage.haldane_nonneg (abs_nonneg _)
-
 private lemma haldane_abs_le (x y : ℝ) : haldane |x - y| ≤ 1 / 2 :=
   (MathlibExt.Biology.PopulationGenetics.Linkage.haldane_lt_half _).le
 

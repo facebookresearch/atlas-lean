@@ -123,7 +123,7 @@ public theorem incompleteLucasLeonardoP_succ (p n k : ℕ) (hp : 1 ≤ p)
       incompleteLucasLeonardoP p (n - 1) (k + 1) + incompleteLucasLeonardoP p (n - p - 1) k +
         p
     := by
-  have h := congrArg (Int.cast : ℤ → ℚ) (incompleteLeonardoP_succ p n k hp (by omega) hk)
+  have h := congrArg (Int.cast : ℤ → ℚ) (incompleteLeonardoP_succ p n k (by omega))
   simp only [incompleteLeonardoP, Int.cast_add, Int.cast_sub, Int.cast_mul, Int.cast_natCast,
     Int.cast_one, Int.cast_sum] at h
   change ((p : ℚ) + 1) * chooseSum p n (k + 1) - p =

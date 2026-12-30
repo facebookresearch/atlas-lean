@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Rat.Defs
 public import MathlibExt.Combinatorics.Enumerative.ColoredCompositionsDyckPolygons
+public import MathlibExt.Combinatorics.Enumerative.CompositionSums
 public import MathlibExt.Combinatorics.Enumerative.PartialBellPolynomial
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
 import Mathlib.Algebra.Field.Rat
@@ -43,99 +44,6 @@ namespace MetaMathlibExt
 open Finset PowerSeries
 
 namespace coloredCompositionCount_eq_partialBell
-
-section Compositions
-
-variable {M : Type*} [AddCommMonoid M]
-
-/-- **Sum over compositions of zero.** For any function `f` from lists of natural numbers to
-an additive commutative monoid, the sum of `f` over the block lists of all compositions of zero
-is its value on the empty list. -/
-public theorem sum_zero (f : List ℕ → M) : ∑ c : Composition 0, f c.blocks = f [] := by
-  simp [(Composition.blocks_eq_nil _).mpr rfl, composition_card]
-
-/-- Remove the first part `a + 1` of a composition. -/
-private def tailComp {m k : ℕ} (a : ℕ) (c : Composition m) (ha : c.blocks.headI = a + 1)
-    (h : a + 1 + k = m) : Composition k where
-  blocks := c.blocks.tail
-  blocks_pos hi := c.blocks_pos (List.mem_of_mem_tail hi)
-  blocks_sum := by
-    have hs := c.blocks_sum
-    cases hc : c.blocks with
-    | nil => rw [hc] at ha; simp at ha
-    | cons b t =>
-      rw [hc] at ha hs
-      simp only [List.headI_cons] at ha
-      simp only [List.sum_cons] at hs
-      simp only [List.tail_cons]
-      omega
-
-/-- Prepend the part `a + 1` to a composition. -/
-private def consComp {m k : ℕ} (a : ℕ) (c : Composition m) (h : a + 1 + m = k) :
-    Composition k where
-  blocks := (a + 1) :: c.blocks
-  blocks_pos hi := by
-    rcases List.mem_cons.mp hi with rfl | hi
-    · exact Nat.succ_pos a
-    · exact c.blocks_pos hi
-  blocks_sum := by
-    rw [List.sum_cons, c.blocks_sum, h]
-
-/-- A composition of `n + 1` has a first part. -/
-private theorem exists_blocks_eq_cons {n : ℕ} (c : Composition (n + 1)) :
-    ∃ a t, c.blocks = (a + 1) :: t ∧ a + 1 + t.sum = n + 1 := by
-  have hs := c.blocks_sum
-  rcases hc : c.blocks with _ | ⟨b, t⟩
-  · rw [hc] at hs; simp at hs
-  · have hb : 0 < b := c.blocks_pos (by rw [hc]; exact List.mem_cons_self)
-    refine ⟨b - 1, t, by rw [Nat.sub_add_cancel hb], ?_⟩
-    rw [hc, List.sum_cons] at hs
-    omega
-
-/-- **Sum over compositions by first part.** Let `n` be a natural number and `f` a function
-from lists of natural numbers to an additive commutative monoid. The sum of `f` over the block
-lists of all compositions of `n + 1` equals the sum, over all natural pairs `a + b = n` and
-all compositions of `b`, of `f` on the block list with `a + 1` prepended. -/
-public theorem sum_succ (n : ℕ) (f : List ℕ → M) :
-    ∑ c : Composition (n + 1), f c.blocks =
-      ∑ p ∈ antidiagonal n, ∑ c : Composition p.2, f ((p.1 + 1) :: c.blocks) := by
-  rw [← Finset.sum_fiberwise_of_maps_to
-    (g := fun c : Composition (n + 1) => (c.blocks.headI - 1, n + 1 - c.blocks.headI))
-    (t := antidiagonal n) (fun c _ => by
-      obtain ⟨a, t, hc, hs⟩ := exists_blocks_eq_cons c
-      simp only [mem_antidiagonal, hc, List.headI_cons]
-      omega)]
-  refine Finset.sum_congr rfl fun p hp => ?_
-  have hp' : p.1 + p.2 = n := mem_antidiagonal.mp hp
-  refine Finset.sum_bij'
-    (fun c hc => tailComp p.1 c (by
-        obtain ⟨a, t, hct, hs⟩ := exists_blocks_eq_cons c
-        simp only [mem_filter, mem_univ, true_and, hct, List.headI_cons, Prod.ext_iff] at hc ⊢
-        omega) (by omega))
-    (fun c _ => consComp p.1 c (by omega)) ?_ ?_ ?_ ?_ ?_
-  · intro c _
-    exact mem_univ _
-  · intro c _
-    simp only [mem_filter, mem_univ, true_and, consComp, List.headI_cons, Prod.ext_iff]
-    omega
-  · intro c hc
-    obtain ⟨a, t, hct, hs⟩ := exists_blocks_eq_cons c
-    simp only [mem_filter, mem_univ, true_and, hct, List.headI_cons, Prod.ext_iff] at hc
-    ext1
-    simp only [consComp, tailComp, hct, List.tail_cons]
-    congr 1
-    omega
-  · intro c _
-    ext1
-    simp [consComp, tailComp]
-  · intro c hc
-    obtain ⟨a, t, hct, hs⟩ := exists_blocks_eq_cons c
-    simp only [mem_filter, mem_univ, true_and, hct, List.headI_cons, Prod.ext_iff] at hc
-    simp only [tailComp, hct, List.tail_cons]
-    congr 2
-    omega
-
-end Compositions
 
 /-- The colored weight of a list of parts, counted only when the list has `k` parts. -/
 private def weight (γ : ℕ → ℕ) (k : ℕ) (l : List ℕ) : ℕ :=
@@ -257,20 +165,20 @@ private theorem partialBell_eq_sum (γ : ℕ → ℕ) (n k : ℕ) :
 
 end coloredCompositionCount_eq_partialBell
 
--- The source assumes `n ≥ 1`, although the formula also holds for `n = 0`.
-set_option linter.unusedVariables false in
 open coloredCompositionCount_eq_partialBell in
 /-- **Hoggatt–Lind formula for colored compositions.** Let $\gamma = (\gamma_1, \gamma_2, \dots)$
 be a sequence of natural numbers and let $c_{n,k}(\gamma)$ be the number of compositions of $n$
-with $k$ parts in which each part $j$ carries one of $\gamma_j$ colors. For every natural number
-$n \ge 1$ and every natural number $k$, as rational numbers,
+with $k$ parts in which each part $j$ carries one of $\gamma_j$ colors. For all natural numbers
+$n$ and $k$, as rational numbers,
 $$c_{n,k}(\gamma) = \frac{k!}{n!} B_{n,k}(1! \, \gamma_1, 2! \, \gamma_2, \dots),$$
-where $B_{n,k}$ is the partial Bell polynomial.
+where $B_{n,k}$ is the partial Bell polynomial (at $n = 0$, both sides equal $1$ for $k = 0$ and
+$0$ for $k \ge 1$).
 
 Source: Gil, Hoover, and Shearer, *Bijections Between Colored Compositions, Dyck
 Paths, and Polygon Partitions*, Journal of Integer Sequences 27 (2024), Article
-24.5.2, Proposition 1 (`jis-2024-24.5.2-prop-1`), citing Hoggatt and Lind. -/
-public theorem coloredCompositionCount_eq_partialBell (γ : ℕ → ℕ) {n : ℕ} (hn : 1 ≤ n)
+24.5.2, Proposition 1 (`jis-2024-24.5.2-prop-1`), citing Hoggatt and Lind.
+The source assumes $n \ge 1$; the case $n = 0$ is derived here. -/
+public theorem coloredCompositionCount_eq_partialBell (γ : ℕ → ℕ) {n : ℕ}
     (k : ℕ) :
     (coloredCompositionCount γ n k : ℚ) =
       (k.factorial : ℚ) / n.factorial *

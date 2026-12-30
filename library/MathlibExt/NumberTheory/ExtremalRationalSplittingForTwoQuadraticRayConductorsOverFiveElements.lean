@@ -837,9 +837,6 @@ private lemma tieCount :
       (univ.filter (fun s : S => N s = 16)).card = 30 :=
   by decide +kernel
 
-private def undo (i : I) (u : K) : ℕ :=
-  i.val * 5 + u.val
-
 private def ix (i j : I) : ℕ :=
   ((List.finRange 45).find? (fun k => pairIdx (Fin.ofNat 450 (k.val * 10)) = (i, j))).getD
       0 |>.val

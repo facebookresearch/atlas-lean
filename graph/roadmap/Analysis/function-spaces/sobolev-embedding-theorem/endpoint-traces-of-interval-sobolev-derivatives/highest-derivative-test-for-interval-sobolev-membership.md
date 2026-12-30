@@ -2,18 +2,14 @@
 
 Let $m\ge1$ and $I=(a,b)$ be a nonempty real interval, bounded or unbounded. Suppose $f\in L^2(I)$ and that the derivatives $f^{(j)}$, $0\le j<m$, are represented by locally absolutely continuous functions, with successive derivatives taken almost everywhere. Then $f\in H^m(I)$ if and only if $f^{(m)}\in L^2(I)$. In the reverse implication no separate global square-integrability hypothesis on the intermediate derivatives is necessary.
 
-## Depends on
-
-- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Absolutely continuous function on an interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
-- [Sobolev class `W^{k,p}(U)`](../../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md): the underlying Sobolev class is the order-$m$, exponent-two class, with real and imaginary parts taken componentwise. Here its interval description uses locally absolutely continuous representatives as in (2.120).
+Here $H^m(I)$ means $W^{m,2}(I)$ for the real and imaginary parts separately.
 
 ## Proof depends on
 
-- [Hölder's inequality for functions with values in $[0, \infty]$](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): near a finite endpoint the highest derivative is integrable on a finite tail. Repeatedly integrating there shows each lower representative has a finite limit and is bounded on that tail.
-- [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): integrate successively on finite tails. At an infinite end, localize using a smooth cutoff equal to one on the far tail and zero before it; extend by zero where it already vanishes. All terms involving derivatives of the cutoff are supported on a compact interior interval, where the lower representatives are bounded.
-- [The full derivative of a distribution](../../../distributions/distributional-derivatives/exists-fderiv-distribution.md): for the localized function $u$ on the line, compactly supported integration by parts identifies $D^m u$ with the $L^2$ function given by the highest derivative. The two tempered distributions agree on compactly supported smooth tests, hence on Schwartz tests by density.
-- [Plancherel inner-product identity on $L^2$](../../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md): with the linked $2\pi$ convention the Fourier multiplier of $D^j$ is $(2\pi i\xi)^j$. Since $u,D^m u\in L^2$, both $\widehat u$ and $(2\pi i\xi)^m\widehat u$ are in $L^2$. The inequality $t^{2j}\le1+t^{2m}$ for $t\ge0$ gives the intermediate multipliers in $L^2$ as well. Their inverse transforms and the locally absolutely continuous intermediate derivatives have the same pairings with compactly supported tests, hence agree almost everywhere. On the whole line no cutoff is needed.
+- [Hölder's inequality for functions with values in $[0, \infty]$](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md)
+- [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
+- [The full derivative of a distribution](../../../distributions/distributional-derivatives/exists-fderiv-distribution.md)
+- [Plancherel inner-product identity on $L^2$](../../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md)
 
 ## Sources
 

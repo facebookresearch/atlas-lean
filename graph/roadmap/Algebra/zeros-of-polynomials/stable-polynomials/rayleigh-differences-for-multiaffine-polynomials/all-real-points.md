@@ -14,11 +14,12 @@ where $\Delta_{ij}(f)=(\partial_i f)(\partial_j f)-f\,\partial_i\partial_j f$. T
 ## Proof depends on
 
 - [Rayleigh differences after separating one variable](rayleigh-difference-in-the-remaining-variables.md)
-- Corollary 5.5 (v4, p. 9) tests stability of $h+z_n g$ by stability of all nonzero real combinations of $h,g$ and the signs of $g\,\partial_j h-h\,\partial_j g$. In the reverse implication of Theorem 5.6, Brändén uses induction on the number of variables and real specializations of $z_n$ to verify the conditions of that corollary (v4, p. 10).
+- [Real stability of a polynomial affine in one variable](real-stability-in-one-affine-variable.md)
+- [Nonnegative Rayleigh differences of real stable multiaffine polynomials](nonnegative-rayleigh-differences.md)
 
 ## Expansion
 
-Formalize the two implications of Brändén’s Theorem 5.6 for a nonzero real multiaffine polynomial (v4, pp. 9–10).
+The converse: real stability from nonnegative Rayleigh differences at all real points.
 
 ## Related results
 

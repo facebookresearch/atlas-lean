@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/cellular-automata/communication-bounded-cellular-automata/real-time-cellular-automata-with-communication-functions.md"}], "id": "af_5a142b337260ffd7a1f9df8c", "object": [{"location": {"declaration": "Cslib.Computability.CellularAcceptor.IsRealTime"}}]}

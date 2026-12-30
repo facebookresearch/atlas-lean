@@ -22,11 +22,11 @@ public import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 namespace Nat
 open Complex Finset
 
-private lemma free_mul {m n k : ℕ} (hc : m.Coprime n) (hk : 2 ≤ k) :
+private lemma free_mul {m n k : ℕ} (hc : m.Coprime n) :
     (m*n).IsPowerFree k ↔ m.IsPowerFree k ∧ n.IsPowerFree k := by
   refine ⟨fun h => ⟨h.of_dvd (dvd_mul_right ..), h.of_dvd (dvd_mul_left ..)⟩, ?_⟩
   rintro ⟨hm, hn⟩
-  refine ⟨hk, Nat.mul_pos hm.pos hn.pos, fun p hp hd => ?_⟩
+  refine ⟨hm.1, Nat.mul_pos hm.pos hn.pos, fun p hp hd => ?_⟩
   by_cases hpm : p ∣ m
   · have hpn := ((hp.coprime_iff_not_dvd).mpr (fun h => hp.not_dvd_one
       (hc.gcd_eq_one ▸ Nat.dvd_gcd hpm h))).pow_left k
@@ -64,7 +64,7 @@ public theorem LSeriesHasSum_powerFree {k : ℕ} (hk : 2 ≤ k) {s : ℂ} (hs : 
     simpa using (free_prime_pow hk Nat.prime_two 0).mpr (by omega)
   have hE := EulerProduct.eulerProduct_hasProd (f := LSeries.term f s)
     (show LSeries.term f s 1 = 1 by simp [f, hone])
-    (fun {m n} h => by simp only [ht, f, free_mul h hk, map_mul]; split_ifs <;> simp_all)
+    (fun {m n} h => by simp only [ht, f, free_mul h, map_mul]; split_ifs <;> simp_all)
     (summable_norm_iff.mpr hsum) (LSeries.term_zero _ _)
   have hk' : (1 : ℝ) ≤ k := by exact_mod_cast (by omega : 1 ≤ k)
   have hks : 1 < ((k : ℂ)*s).re := by simp [Complex.mul_re]; nlinarith

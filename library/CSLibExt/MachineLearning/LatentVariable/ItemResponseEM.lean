@@ -75,15 +75,6 @@ private theorem localIndepPMF_ne_top {d : ℕ} (q : Fin d → ℝ)
       calc ENNReal.ofReal (1 - q i) ≤ ENNReal.ofReal 1 := ENNReal.ofReal_le_ofReal h2
         _ = 1 := ENNReal.ofReal_one
   exact ne_top_of_le_ne_top ENNReal.one_ne_top hle
-private theorem localIndepPMF_ne_zero {d : ℕ} (q : Fin d → ℝ)
-    (hq0 : ∀ j, 0 < q j) (hq1 : ∀ j, q j < 1) (x : Fin d → Bool) :
-    localIndepPMF q (fun j => (hq0 j).le) (fun j => (hq1 j).le) x ≠ 0 := by
-  rw [localIndepPMF_apply, Finset.prod_ne_zero_iff]
-  intro i _
-  split
-  · exact ne_of_gt (ENNReal.ofReal_pos.mpr (hq0 i))
-  · exact ne_of_gt (ENNReal.ofReal_pos.mpr (sub_pos.mpr (hq1 i)))
-
 /-- The EM marginal evidence is positive. -/
 private theorem marginal_joint_pos {d K : ℕ} [Nonempty (Fin K)] (θ : ValidParams d K)
     (x : Fin d → Bool) :

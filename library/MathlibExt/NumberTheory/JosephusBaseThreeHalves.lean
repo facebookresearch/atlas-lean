@@ -264,7 +264,7 @@ private theorem exists_next_high {n : ℕ} (hn : IsHigh n) :
     dsimp [d]
     omega
   have hreset : josephus 3 (n + 1) = 2 - d := by
-    rw [josephus_succ 3 n (by decide) hn]
+    rw [josephus_succ 3 n]
     have hmod : (josephus 3 n + 3 - 1) % (n + 1) = 1 - d := by
       have hsplit : josephus 3 n + 3 - 1 = 1 - d + (n + 1) := by omega
       rw [hsplit, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]

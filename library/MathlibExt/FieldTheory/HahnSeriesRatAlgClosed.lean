@@ -197,45 +197,6 @@ private theorem nsmul_top_withTop {j : ℕ} (hj : 1 ≤ j) : j • (⊤ : WithTo
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hj
   rw [add_comm, succ_nsmul, add_top]
 
-private theorem nsmul_coe_withTop (j : ℕ) (q : ℚ) :
-    j • (q : WithTop ℚ) = ((j • q : ℚ) : WithTop ℚ) := by
-  induction j with
-  | zero => simp
-  | succ k ih => rw [succ_nsmul, succ_nsmul, ih]; push_cast; ring_nf
-
-private theorem nsmul_le_nsmul_iff_withTop {j : ℕ} (hj : 1 ≤ j) {a b : WithTop ℚ} :
-    j • a ≤ j • b ↔ a ≤ b := by
-  cases a with
-  | top =>
-    rw [nsmul_top_withTop hj]
-    simp only [top_le_iff]
-    cases b with
-    | top => simp [nsmul_top_withTop hj]
-    | coe q =>
-      rw [nsmul_coe_withTop]
-      exact ⟨fun h => absurd h WithTop.coe_ne_top, fun h => absurd h WithTop.coe_ne_top⟩
-  | coe p =>
-    cases b with
-    | top => simp [nsmul_top_withTop hj, nsmul_coe_withTop]
-    | coe q =>
-      rw [nsmul_coe_withTop, nsmul_coe_withTop, WithTop.coe_le_coe, WithTop.coe_le_coe,
-        nsmul_eq_mul, nsmul_eq_mul]
-      exact mul_le_mul_iff_of_pos_left (by exact_mod_cast hj)
-
-private theorem withTop_add_lt_add_left {a : WithTop ℚ} (ha : a ≠ ⊤) {b c : WithTop ℚ}
-    (h : a + b < a + c) : b < c := by
-  cases a with
-  | top => exact absurd rfl ha
-  | coe p =>
-    cases b with
-    | top => simp only [add_top, ← not_le, le_top, not_true] at h
-    | coe q =>
-      cases c with
-      | top => exact WithTop.coe_lt_top _
-      | coe s =>
-        rw [← WithTop.coe_add, ← WithTop.coe_add, WithTop.coe_lt_coe] at h
-        exact WithTop.coe_lt_coe.mpr (lt_of_add_lt_add_left h)
-
 private theorem eval_sub_eval_eq_sum_taylor (f : (HahnSeries ℚ K)[X]) (r h : HahnSeries ℚ K) :
     f.eval (r + h) - f.eval r =
       ∑ j ∈ Finset.range (f.natDegree + 1),
@@ -289,7 +250,7 @@ private theorem KaplanskySlope.mono {f : (HahnSeries ℚ K)[X]} {r r' r'' : Hahn
     KaplanskySlope f r r'' := by
   intro j hj hjle
   exact (h j hj hjle).trans
-    (add_le_add le_rfl ((nsmul_le_nsmul_iff_withTop hj).mpr hle))
+    (add_le_add le_rfl (nsmul_le_nsmul_right hle j))
 
 private theorem exists_addVal_taylor_coeff_of_addVal_eval_lt {f : (HahnSeries ℚ K)[X]}
     {r r' : HahnSeries ℚ K}
@@ -349,7 +310,7 @@ private theorem KaplanskySlope.of_kaplanskyLE_of_lt {f : (HahnSeries ℚ K)[X]}
   have hbne : HahnSeries.addVal ℚ K ((Polynomial.taylor r' f).coeff j₀) ≠ ⊤ := by
     intro htop; rw [htop, top_add, top_add] at hlt''; exact lt_irrefl _ hlt''
   have hηle : HahnSeries.addVal ℚ K (r' - r) ≤ HahnSeries.addVal ℚ K (r'' - r') :=
-    (nsmul_le_nsmul_iff_withTop hj₀1).mp (withTop_add_lt_add_left hbne hlt'').le
+    (lt_of_nsmul_lt_nsmul_right j₀ ((WithTop.add_lt_add_iff_left hbne).mp hlt'')).le
   refine hslope.mono ?_
   calc HahnSeries.addVal ℚ K (r' - r)
       = min (HahnSeries.addVal ℚ K (r' - r)) (HahnSeries.addVal ℚ K (r'' - r')) :=
@@ -421,7 +382,7 @@ private theorem exists_kaplanskyLE_of_eval_ne_zero [IsAlgClosed K] {f : (HahnSer
     · rw [hzero, AddValuation.map_zero, top_add]; exact le_top
     · have hjle' : j ≤ g.natDegree := by rw [hg, Polynomial.natDegree_taylor]; exact hjle
       rw [HahnSeries.addVal_apply_of_ne hne, HahnSeries.addVal_apply,
-        HahnSeries.orderTop_single hcne, ← hg, nsmul_coe_withTop]
+        HahnSeries.orderTop_single hcne, ← hg, ← WithTop.coe_nsmul]
       exact_mod_cast hslope j hj hjle' hne
 
 private theorem eval_eq_zero_of_kaplanskyLE_max [IsAlgClosed K] {f : (HahnSeries ℚ K)[X]}
@@ -441,11 +402,6 @@ private def KaplanskyBelowSlope (f : (HahnSeries ℚ K)[X]) (a : HahnSeries ℚ 
     HahnSeries.addVal ℚ K ((Polynomial.taylor a f).coeff j) + ((j • g : ℚ) : WithTop ℚ) <
       HahnSeries.addVal ℚ K (f.eval a)
 
-private theorem nsmul_lt_nsmul_iff_withTop {j : ℕ} (hj : 1 ≤ j) {a b : WithTop ℚ} :
-    j • a < j • b ↔ a < b := by
-  rw [lt_iff_le_not_ge, lt_iff_le_not_ge, nsmul_le_nsmul_iff_withTop hj,
-    nsmul_le_nsmul_iff_withTop hj]
-
 private theorem KaplanskyBelowSlope.lt_addVal_sub {a b : HahnSeries ℚ K} {g : ℚ}
     (hbelow : KaplanskyBelowSlope f a g) (hslope : KaplanskySlope f a b) :
     (g : WithTop ℚ) < HahnSeries.addVal ℚ K (b - a) := by
@@ -454,9 +410,9 @@ private theorem KaplanskyBelowSlope.lt_addVal_sub {a b : HahnSeries ℚ K} {g : 
   have hbne : HahnSeries.addVal ℚ K ((Polynomial.taylor a f).coeff j) ≠ ⊤ := by
     intro htop; rw [htop, top_add] at hjlt; exact not_top_lt hjlt
   have hlt : ((j • g : ℚ) : WithTop ℚ) < j • HahnSeries.addVal ℚ K (b - a) :=
-    withTop_add_lt_add_left hbne (lt_of_lt_of_le hjlt hj)
-  rw [← nsmul_coe_withTop] at hlt
-  exact (nsmul_lt_nsmul_iff_withTop hj1).mp hlt
+    (WithTop.add_lt_add_iff_left hbne).mp (lt_of_lt_of_le hjlt hj)
+  rw [WithTop.coe_nsmul] at hlt
+  exact lt_of_nsmul_lt_nsmul_right j hlt
 
 private theorem kaplanskyChain_coeff_eq {C : Set (HahnSeries ℚ K)}
     (hC : IsChain (KaplanskyLE f) C) {a b : HahnSeries ℚ K} (ha : a ∈ C) (hb : b ∈ C)
@@ -529,7 +485,7 @@ private theorem kaplanskySlope_kaplanskyLimit {C : Set (HahnSeries ℚ K)}
   set q : ℚ := (kaplanskyLimit hC - a).order with hq
   have hqval : HahnSeries.addVal ℚ K (kaplanskyLimit hC - a) = (q : WithTop ℚ) := by
     rw [HahnSeries.addVal_apply_of_ne hne, hq]
-  rw [hqval, nsmul_coe_withTop] at hlt
+  rw [hqval, ← WithTop.coe_nsmul] at hlt
 
   have hbelow : KaplanskyBelowSlope f a q := ⟨j, hj, hjle, hlt⟩
 

@@ -95,7 +95,7 @@ private theorem restriction_id_object (k : Type u) [CommRing k]
   simp [MathlibExt.CategoryTheory.DGScalarExtensionModels.restrictModule,
     EnrichedFunctor.comp]
 
-private theorem dgApp_heq_of_heq (k : Type u) [CommRing k]
+public theorem dgApp_heq_of_heq (k : Type u) [CommRing k]
     (C : DGCat k) (F G H : RightModule k C) (hGH : G = H)
     (a : DGHom k 0 F G) (b : DGHom k 0 F H) (hab : HEq a b) (x : Cᵒᵖ) :
     HEq (DGFunctor.dgApp k 0 x a) (DGFunctor.dgApp k 0 x b) := by
@@ -153,7 +153,7 @@ private theorem eqToIso_f_apply_heq (k : Type u) [CommRing k]
   subst L
   rfl
 
-private theorem restricted_value_hom_apply_heq (k : Type u) [CommRing k]
+public theorem restricted_value_hom_apply_heq (k : Type u) [CommRing k]
     (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N)
     (A B : CommAlgCat.{u} k) (f : A ⟶ B)
     (M : RightModule k (coefficientCategory N (ordinaryAlgebras.obj B)))
@@ -168,7 +168,7 @@ private theorem restricted_value_hom_apply_heq (k : Type u) [CommRing k]
     rfl
   exact eqToIso_f_apply_heq k _ _ h n x
 
-private theorem underlying_iso_heq_injective (k : Type u) [CommRing k]
+public theorem underlying_iso_heq_injective (k : Type u) [CommRing k]
     (N : ShuffleAlgebraFunctor k) (A : CommAlgCat.{u} k)
     (C : OrdinaryCoefficientSource N A) (V : OrdinaryModuleSource C)
     (M M' : RightModule k (coefficientCategory N (ordinaryAlgebras.obj A)))
@@ -238,7 +238,7 @@ private theorem tilde_pullback_hom_ext (A : CommRingCat.{u}) (M N : ModuleCat.{u
         ((tilde.functor A).obj M)).app ⊤ ((tilde.isoTop M).hom.hom x))
   simpa [globalPullbackUnit] using h x
 
-private theorem tilde_coefficient_component (A B : CommRingCat.{u}) (f : A ⟶ B)
+public theorem tilde_coefficient_component (A B : CommRingCat.{u}) (f : A ⟶ B)
     (T : TildeAffinePullbackSource f)
     (K : CochainComplex (ModuleCat.{u} A) ℤ) (K' : CochainComplex (ModuleCat.{u} B) ℤ)
     (a : ((ModuleCat.extendScalars f.hom).mapHomologicalComplex (.up ℤ)).obj K ⟶ K') (n : ℤ) :
@@ -246,14 +246,14 @@ private theorem tilde_coefficient_component (A B : CommRingCat.{u}) (f : A ⟶ B
       T.iso.hom.app (K.X n) ≫ (tilde.functor B).map (a.f n) := by
   simp [tildeCoefficientMap]
 
-private theorem tilde_map_top (A : CommRingCat.{u}) (M N : ModuleCat.{u} A)
+public theorem tilde_map_top (A : CommRingCat.{u}) (M N : ModuleCat.{u} A)
     (a : M ⟶ N) (x : M) :
     (((tilde.functor A).map a).app ⊤) ((tilde.isoTop M).hom.hom x) =
       (tilde.isoTop N).hom.hom (a.hom x) := by
   have h := congrArg (fun q => q.hom x) (tilde.toOpen_map_app a ⊤)
   exact h
 
-private theorem tilde_unit_top (A B : CommRingCat.{u}) (f : A ⟶ B)
+public theorem tilde_unit_top (A B : CommRingCat.{u}) (f : A ⟶ B)
     (T : TildeAffinePullbackSource f) (M : ModuleCat.{u} A) (x : M) :
     ((T.iso.hom.app M).app ⊤)
       ((globalPullbackUnit (Spec.map f) ((tilde.functor A).obj M))
@@ -399,7 +399,7 @@ private theorem tilde_test_identity (A : CommRingCat.{u})
   subst K'
   exact native_test_pasting A B _ (Spec.map_id A) (K.X n) (a.f n) (ha n) U
 
-private theorem etale_mate_component
+public theorem etale_mate_component
     (O : ∀ X : Scheme.{u}, EtaleStructureSource X) (L : EtalePullbackSystem O)
     (A B : CommRingCat.{u}) (f : A ⟶ B)
     (K : CochainComplex (EtaleModules O (Spec A)) ℤ)

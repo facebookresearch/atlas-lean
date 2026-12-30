@@ -10,7 +10,7 @@ Let $K$ be a complete discretely valued field with uniformizer $\pi$ and perfect
 
 - [The valuation of the maximal unramified extension](completed-maximal-unramified-extension/valuation-of-the-maximal-unramified-extension.md), for the valuation of $K^{\mathrm{ur}}$, discrete with uniformizer $\pi$
 - [The residue field of the maximal unramified extension](completed-maximal-unramified-extension/residue-field-of-the-maximal-unramified-extension.md), for the residue field $\bar k$ of $K^{\mathrm{ur}}$, as $k$ is perfect
-- [The completion of a discretely valued field](completed-maximal-unramified-extension/completion-of-a-discretely-valued-field.md), for $K'$ complete and discretely valued with the value group and the residue field of $K^{\mathrm{ur}}$
+- [The completion of a discretely valued field](../../../../../../../../../RingTheory/dedekind-domains/completions-of-dedekind-domains-at-primes/adic-completion-properties.md), for $K'$ complete and discretely valued with the value group and the residue field of $K^{\mathrm{ur}}$
 
 The valuation of $K$ extends uniquely to $K^{\mathrm{ur}}$, with the value group of $K$ and uniformizer $\pi$, and the residue field of $K^{\mathrm{ur}}$ is a separable closure of $k$, which is $\bar k$ as $k$ is perfect. The completion $K'$ of $K^{\mathrm{ur}}$ is complete and discretely valued with the same value group, so $\pi$ is a uniformizer of $K'$ and the valuation of $K'$ restricts to that of $K$, and with the same residue field $\bar k$, which is algebraically closed.
 

@@ -28,7 +28,9 @@ open _root_.CategoryTheory _root_.CategoryTheory.MonoidalCategory _root_.Algebra
 open LineBundleTaskContracts AlgebraicLineBundleFamilies
 open NativeTensorComparisons
 
-variable (X : Scheme.{0}) (E F : X.Modules) (U : X.Opens)
+universe u
+
+variable (X : Scheme.{u}) (E F : X.Modules) (U : X.Opens)
 
 abbrev Sections := E.val.obj (op U)
 
@@ -112,7 +114,7 @@ theorem tensor_hom_ext {G : X.Modules} {f g : moduleTensor X E F ⟶ G}
 
 section Pullback
 
-variable {Y Y' : Scheme.{0}}
+variable {Y Y' : Scheme.{u}}
 
 /-- A section of `E` over `U`, pulled back along `f` to `f ⁻¹ᵁ U` through the unit of the
 pullback/pushforward adjunction. -/

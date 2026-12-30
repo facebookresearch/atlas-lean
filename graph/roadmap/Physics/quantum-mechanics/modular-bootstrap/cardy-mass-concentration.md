@@ -19,7 +19,8 @@ The concentration theorem is by hand. The endpoint $\delta=x_*$ in the deficit i
 ## Depends on
 
 - [Admissible functional class](functional-class.md)
-- [Cardy weight and absolute mass](cardy-weight.md)
+- [Cardy weight](cardy-weight-2.md)
+- [Cardy-weighted mass](cardy-mass.md)
 - [Slit-strip potential and deficit](strip-potential-and-zero-law.md)
 
 ## Expansion

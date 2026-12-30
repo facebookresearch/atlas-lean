@@ -1,12 +1,18 @@
 # Irreducible matrix
 
-An $n \times n$ real or complex matrix $A$, $n \ge 1$, is *irreducible* if there is no permutation matrix $P$ such that
+Let $n \ge 1$ and let $A = (a_{ij})$ be an $n \times n$ real or complex matrix. Its directed adjacency graph has vertices $1, \dots, n$ and an edge from $i$ to $j$ whenever $i \ne j$ and $a_{ij} \ne 0$. Call $A$ *irreducible* when this graph is strongly connected: every vertex reaches every other vertex along a directed path, paths of length zero allowed ([support irreducibility](is-support-irreducible.md)). In particular every $1 \times 1$ matrix is irreducible.
+
+Then $A$ is irreducible exactly when there is no permutation matrix $P$ and no integer $k$ with $0 < k < n$ such that
 
 $$P A P^{\mathsf T} = \begin{pmatrix} A_{11} & A_{12} \\ 0 & A_{22} \end{pmatrix}$$
 
-with square diagonal blocks $A_{11}$ and $A_{22}$ of positive size. Equivalently, its directed adjacency graph, with vertices $1, \dots, n$ and an edge from $i$ to $j \ne i$ whenever $a_{ij} \ne 0$, is strongly connected: there is a path from every vertex to every other vertex. A $1 \times 1$ matrix is irreducible.
+with square diagonal blocks $A_{11}$ of size $k$ and $A_{22}$ of size $n - k$, that is, such that $(P A P^{\mathsf T})_{ij} = 0$ whenever $i > k \ge j$.
 
-A finite-difference matrix whose couplings go in both directions along the edges of a connected mesh, such as the five-point Laplacian, is irreducible; a one-sided stencil need not be, for example $\begin{pmatrix} 1 & 0 \\ -1 & 1 \end{pmatrix}$ on a path of two points. For nonnegative matrices the Perron–Frobenius pages use a variant that also requires paths of positive length from each vertex to itself.
+## Remarks
+
+The source's claims beyond the statement above. Demmel's notes observe that the model problem, the matrix of the discretized two-dimensional Poisson equation on a mesh, is irreducible since a mesh is strongly connected (Lecture 12, the paragraph after the definition of an irreducible matrix).
+
+Other pages state these related results. [Of reachable](of-reachable.md) gives a sufficient condition for irreducibility, which covers a connected mesh whose edges carry nonzero matrix entries in both directions. [Is Support Irreducible iff cut](is-support-irreducible-iff-cut.md) and [Is Support Irreducible iff no zero lower block](is-support-irreducible-iff-no-zero-lower.md) state the same criterion with an arbitrary cut of the indices and with a relabeling into two blocks. [Support irreducibility of the transpose](is-support-irreducible-transpose-iff.md) states that $A$ is irreducible exactly when $A^{\mathsf T}$ is.
 
 ## Sources
 

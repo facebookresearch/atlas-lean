@@ -125,8 +125,6 @@ private lemma two {a b t : ℝ} (hb : 0 < b) (lo : b ≤ t) (hi : t ≤ a) :
 private def peel {n : ℕ} (k : Fin (n + 1)) : Unit ⊕ Fin n ≃ Fin (n + 1) :=
   ((Equiv.sumComm _ _).trans (Equiv.optionEquivSumPUnit _).symm).trans (finSuccEquiv' k).symm
 private lemma peel_l {n : ℕ} (k : Fin (n + 1)) (x : Unit) : peel k (.inl x) = k := rfl
-private lemma peel_r {n : ℕ} (k : Fin (n + 1)) (j : Fin n) : peel k (.inr j) = k.succAbove j := rfl
-
 private abbrev ProdPre {n : ℕ} (x : Fin n → ℝ) (k : ℕ) := ∏ i : Fin n with i.val < k, x i
 
 private lemma prod_pre_zero {n : ℕ} (x : Fin n → ℝ) : ProdPre x 0 = 1 := by simp [ProdPre]

@@ -205,11 +205,6 @@ private theorem gapColumns_eq (A : Alignment α) : gapColumns A = gapsFirst A + 
     rcases c with ⟨_ | a, _ | b⟩ <;>
       simp only [gapColumns, gapsFirst, gapsSecond, List.countP_cons, ih] <;> simp <;> omega
 
-private theorem gapColumns_append (A B : Alignment α) :
-    gapColumns (A ++ B) = gapColumns A + gapColumns B := by
-  simp only [gapColumns_eq, gapsFirst, gapsSecond, List.countP_append]
-  omega
-
 -- The unit-cost score of an alignment is minus its number of mismatch and gap columns.
 private theorem alignmentScore_unit [BEq α] (A : Alignment α) :
     alignmentScore (fun a b => if a == b then 0 else -1) (-1) A =

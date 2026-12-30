@@ -7,7 +7,7 @@ $$\mathcal P(A, T) = \frac{A^2 S_0^2\, T}{2\pi^2 C}\Bigl(1 + \frac{\pi^2 R C}{T}
 
 the sum of the source's elastic power $A^2 S_0^2 T/(2\pi^2 C)$, with passive expiration, and its viscous power
 $R A^2 S_0^2/2$. Let $A(T) > 0$ be a
-given differentiable function of the period on an open interval (in the source, the amplitude at which the oxygen flow
+given differentiable function of the period on an open interval $(a, b)$ with $a \ge 0$ (vacuously when $b \le a$) (in the source, the amplitude at which the oxygen flow
 computed with its transport model, compare the
 [per-branch transport equations](per-branch-transport-equations-of-oxygen-and-carbon-dioxide-in-a-symmetric-lung-tree.md),
 equals a prescribed value). Then

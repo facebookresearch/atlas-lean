@@ -26,7 +26,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import WantedExt.Complexity.NPComplete.RayIntersectionCliqueWanted
+public import CSLibExt.Complexity.NPComplete.RayIntersectionClique.Problem
 public import CSLibExt.Complexity.NPComplete.SegmentIntersectionCliqueDefs
 
 @[expose] public section
@@ -45,7 +45,7 @@ segments adjacent when they share a point) contain a clique of size `K` or more?
 
 This is Garey and Johnson's [GT19] CLIQUE restricted to SEG graphs, the intersection graphs of
 straight line segments in the plane (ISGCI class `gc_862`), with the graph given by a geometric
-representation, as in `RayIntersectionCliqueWanted` (CLIQUE in ray intersection graphs, whose
+representation, as in `RayIntersectionClique.Problem` (CLIQUE in ray intersection graphs, whose
 integer encoding `toInt` is reused). Recognizing SEG graphs from the graph alone is not known to
 be in NP, so the segments are part of the input. Cabello, Cardinal and Langerman (2013) prove
 maximum clique NP-hard in ray intersection graphs, which, as their abstract states, implies

@@ -18,14 +18,16 @@ import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Analysis.InnerProductSpace.Continuous
 import Mathlib.Analysis.Normed.Module.Ball.Action
 import Mathlib.Analysis.Normed.Module.Connected
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.LinearAlgebra.Dimension.Free
 import Mathlib.Topology.Homotopy.Lifting
 
 /-!
 # Projective Hilbert space and Scottish Book Problem 35
 
-The antipodal quotient of the unit sphere in an infinite-dimensional real Hilbert space
-is not homeomorphic to the Hilbert space itself.
+The antipodal quotient of the unit sphere in a real inner product space is not homeomorphic
+to the space itself; the case of an infinite-dimensional real Hilbert space is Ulam's
+Problem 35.
 -/
 
 @[expose] public section
@@ -121,28 +123,48 @@ private theorem isQuotientCoveringMap_projectivize {E : Type} [NormedAddCommGrou
       exact (not_lt_of_ge (neg_nonpos.mpr (le_of_lt hy)) hgy).elim
 
 /--
-**Projective Hilbert space is not homeomorphic to Hilbert space.** Let $E$ be an
-infinite-dimensional real Hilbert space. Then the projective Hilbert space of $E$, the unit
-sphere $\{x \in E : \|x\| = 1\}$ with each $x$ identified with $-x$ and given the quotient
-topology, is not homeomorphic to $E$.
+**Projective Hilbert space is not homeomorphic to Hilbert space.** Let $E$ be a real inner
+product space. Then the projective Hilbert space of $E$, the unit sphere
+$\{x \in E : \|x\| = 1\}$ with each $x$ identified with $-x$ and given the quotient topology,
+is not homeomorphic to $E$. Neither completeness nor infinite dimension is needed.
 
-This answers Ulam's Problem 35 of the Scottish Book in the negative. The projective space is the
-standard model of the space of diameters of the unit sphere with the Hausdorff metric. Hilbert
-space is contractible, hence simply connected, while projective Hilbert space is not, its
-fundamental group being $\mathbb{Z}/2$ via the double covering by the unit sphere.
+The special case of an infinite-dimensional real Hilbert space answers Ulam's Problem 35 of the
+Scottish Book in the negative. The projective space is the standard model of the space of
+diameters of the unit sphere with the Hausdorff metric. The space $E$ is contractible, hence
+simply connected, while in infinite dimensions projective Hilbert space is not, its fundamental
+group being $\mathbb{Z}/2$ via the double covering by the unit sphere. In finite dimensions the
+projective space is empty when $E = 0$ and compact otherwise, while $E$ is nonempty and, when
+nonzero, not compact.
 
 Source: S. Ulam, Problem 35 of the Scottish Book; see the commentary of
 Holsztynski in R. D. Mauldin (ed.), The Scottish Book, 2nd ed. (Birkhäuser,
 2015), and the Hilbert-manifold classification by homotopy type.
 -/
 theorem projective_hilbert_space_not_homeomorphic_to_hilbert_space :
-    ∀ (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E],
-      ¬ Module.Finite ℝ E →
+    ∀ (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E],
       ¬ ProjectiveHilbertSpaceHomeomorphicToHilbertSpace E := by
-  intro E _ _ _ hInfinite ⟨e⟩
+  intro E _ _ ⟨e⟩
+  by_cases hFin : Module.Finite ℝ E
+  · rcases subsingleton_or_nontrivial E with hE | hE
+    · -- Trivial space: the sphere, hence the projective space, is empty, but `E` is not.
+      obtain ⟨x, -⟩ := Quot.exists_rep (e.symm 0)
+      have h1 : ‖(x : E)‖ = 1 := mem_sphere_zero_iff_norm.mp x.property
+      rw [Subsingleton.elim (x : E) 0, norm_zero] at h1
+      exact zero_ne_one h1
+    · -- Nontrivial finite-dimensional space: the projective space is compact, `E` is not.
+      have : FiniteDimensional ℝ E := hFin
+      have : CompactSpace (UnitSphere E) := isCompact_iff_compactSpace.mp (isCompact_sphere 0 1)
+      have hq := (isQuotientCoveringMap_projectivize (E := E)).toIsQuotientMap
+      have : CompactSpace (ProjectiveHilbertSpace E) :=
+        ⟨by simpa [Set.image_univ_of_surjective hq.surjective] using
+          isCompact_univ.image hq.continuous⟩
+      have : CompactSpace E := e.compactSpace
+      exact noncompact_univ E isCompact_univ
+  -- Infinite-dimensional space: the connected unit sphere double covers the projective space,
+  -- so the projective space is not simply connected, while `E` is.
   have hRank : 1 < Module.rank ℝ E :=
     Cardinal.one_lt_aleph0.trans_le
-      (le_of_not_gt fun h => hInfinite (Module.rank_lt_aleph0_iff.mp h))
+      (le_of_not_gt fun h => hFin (Module.rank_lt_aleph0_iff.mp h))
   have : PathConnectedSpace (UnitSphere E) :=
     isPathConnected_iff_pathConnectedSpace.mp (isPathConnected_sphere hRank 0 zero_le_one)
   have : SimplyConnectedSpace (ProjectiveHilbertSpace E) :=

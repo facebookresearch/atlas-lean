@@ -55,24 +55,11 @@ lemma expChar_norm {d : ℕ} (lam x : EuclideanSpace ℝ (Fin d)) :
 lemma expChar_memLp {d : ℕ} (Omega : Set (EuclideanSpace ℝ (Fin d)))
     (hOmega_fin : volume Omega < ⊤)
     (lam : EuclideanSpace ℝ (Fin d))
-    (p : ℝ≥0∞) (hp0 : p ≠ 0) (hp_top : p ≠ ⊤) :
+    (p : ℝ≥0∞) :
     MemLp (fun x => expChar lam x) p (volume.restrict Omega) := by
-  have h_enorm_one : ∀ x, ‖expChar (lam:=lam) x‖ₑ = 1 := by
-    intro x; rw [eNorm_eq_nnNorm]
-    have hnn : ‖expChar lam x‖₊ = 1 := by
-      rw [← NNReal.coe_inj]; simp [expChar_norm]
-    rw [hnn, ENNReal.coe_one]
-  have h_norm : eLpNorm (fun x => expChar lam x) p
-      (volume.restrict Omega) < ⊤ := by
-    rw [eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top hp0 hp_top]
-    · have h_eq : ∫⁻ x in Omega, ‖expChar lam x‖ₑ ^ ENNReal.toReal p
-          = volume Omega := by
-        have hr : ∀ x, ‖expChar lam x‖ₑ ^ ENNReal.toReal p = 1 := by
-          intro x; rw [h_enorm_one, ENNReal.one_rpow]
-        simp_rw [hr]; simp
-      rw [h_eq]; exact hOmega_fin
-    · exact (expChar_continuous lam).aestronglyMeasurable
-  exact h_norm
+  have : IsFiniteMeasure (volume.restrict Omega) := ⟨by simpa using hOmega_fin⟩
+  exact MemLp.of_bound (expChar_continuous lam).aestronglyMeasurable 1
+    (Filter.Eventually.of_forall fun x => (expChar_norm lam x).le)
 
 end MetaMathlibExt
 

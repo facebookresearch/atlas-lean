@@ -16,16 +16,6 @@ $$
 
 Then $(\widetilde{C}^\bullet, \widetilde{d})$ is a cochain complex (i.e., $(\varepsilon - \gamma \phi^{-1} \delta) \circ \beta = 0$ and $\nu \circ (\varepsilon - \gamma \phi^{-1} \delta) = 0$) and is strongly deformation-retract chain-homotopy equivalent to $(C^\bullet, d)$. Explicitly, the chain isomorphism $C^\bullet \cong \widetilde{C}^\bullet \oplus (0 \to B \xrightarrow{\phi} D \to 0)$ splits off the contractible two-term complex.
 
-## Depends on
-
-- [Cochain complexes](../../../CategoryTheory/homological-algebra/complexes-and-homology/cochain-complex.md)
-- [Homotopy equivalence of homological complexes](../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/homotopy-category-of-complexes/chain-homotopy-equivalence.md)
-
-## Proof depends on
-
-- [Cochain complexes](../../../CategoryTheory/homological-algebra/complexes-and-homology/cochain-complex.md)
-- [Homotopy equivalence of homological complexes](../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/homotopy-category-of-complexes/chain-homotopy-equivalence.md)
-
 ## Sources
 
 - D. Bar-Natan, *Fast Khovanov homology computations*, J. Knot Theory Ramifications 16 (2007), no. 3, 243-255, Lemma 4.2, [doi:10.1142/S0218216507005294](https://doi.org/10.1142/S0218216507005294).

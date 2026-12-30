@@ -12,7 +12,7 @@ LICENSE file in the root directory of this source tree.
 Source:
 F. Barahona, "On the computational complexity of Ising spin glass models", Journal of
 Physics A: Mathematical and General 15 (1982), 3241-3253,
-doi:10.1088/0305-4470/15/10/028.
+doi:10.1088/0305-4470/15/10/028, problem P3 (not read; unverified).
 -/
 module
 
@@ -33,9 +33,8 @@ on its edges, and an integer `E₀`.
 QUESTION: is there a spin assignment `s ∈ {-1, +1}^V` whose energy `-∑_{(ij) ∈ E} J_{ij} sᵢ sⱼ`
 is at most `E₀`?
 
-Barahona proves that finding a ground state of this model is NP-hard, "even in a two-level grid
-and with interactions restricted to be {-1, 0, 1}" (problem P3, the two-level spin glass); the
-energy of a given assignment is computable in polynomial time.
+The source locator for the hardness question is Barahona (1982), problem P3, the two-level
+spin glass (not read; unverified).
 
 The grid is the box `{0, …, a - 1} × {0, …, b - 1} × {0, …, c - 1}` of the cubic lattice,
 whose sites `((x, y), z)` are adjacent when they differ by one in exactly one coordinate:
@@ -50,15 +49,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.ThreeDimensionalIsingSpinGlassMemNP`. The remaining goal is a
+polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`).
 -/
-
-/-- **3D ISING SPIN GLASS GROUND STATE belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted threeDimensionalIsingSpinGlass_mem_NP :
-    threeDimensionalIsingSpinGlassDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to 3D ISING SPIN GLASS GROUND STATE.** The reduction is polynomial-time and
 preserves the decision on every bit string.

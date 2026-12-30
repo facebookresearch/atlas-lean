@@ -19,7 +19,6 @@ C. H. Papadimitriou, "On the complexity of edge traversing", Journal of the ACM 
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.ChinesePostmanMixedGraphsDefs
 public import CSLibExt.Complexity.NPComplete.ChinesePostmanMixedGraphsMemNP
@@ -49,19 +48,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-Of the two halves of NP-completeness described in `WantedExt/README.md`, the module states the
-polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
-(`Cslib.CookLevin.satDec`). Membership in `Cslib.Complexity.NP`,
+Both halves of NP-completeness are proved. Membership in `Cslib.Complexity.NP`,
 `chinesePostmanMixedGraphs_mem_NP`, is proved in
-`CSLibExt.Complexity.NPComplete.ChinesePostmanMixedGraphsMemNP`.
+`CSLibExt.Complexity.NPComplete.ChinesePostmanMixedGraphsMemNP`. The reduction from SAT,
+`satDec_polyManyOneRed_chinesePostmanMixedGraphs`, is proved in
+`CSLibExt.Complexity.NPComplete.ChinesePostmanMixedGraphsHardness`.
 -/
-
-/-- **SAT reduces to CHINESE POSTMAN FOR MIXED GRAPHS.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [ND25]; Papadimitriou (1976). -/
-public theorem_wanted satDec_polyManyOneRed_chinesePostmanMixedGraphs :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec chinesePostmanMixedGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.ChinesePostmanMixedGraphs

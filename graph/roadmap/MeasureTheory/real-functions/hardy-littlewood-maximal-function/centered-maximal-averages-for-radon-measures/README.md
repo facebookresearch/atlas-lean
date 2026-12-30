@@ -5,3 +5,5 @@ The centered maximal function with respect to a Euclidean Radon measure, its wea
 - [Centered maximal function relative to a Radon measure](centered-maximal-function-relative-to-a-radon-measure.md)
 - [Weak type one for centered Radon maximal averages](weak-type-one-for-centered-radon-maximal-averages.md)
 - [Strong type bounds for centered Radon maximal averages](strong-type-bounds-for-centered-radon-maximal-averages.md)
+- [Essential-supremum bound for centered Radon maximal averages](essential-supremum-bound-for-centered-radon-maximal-averages.md)
+- [Input-tail bound for centered Radon maximal averages](input-tail-bound-for-centered-radon-maximal-averages.md)

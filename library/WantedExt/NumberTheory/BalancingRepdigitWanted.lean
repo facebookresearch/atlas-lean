@@ -10,30 +10,12 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.BalancingRepdigit
+public import MathlibExt.NumberTheory.BalancingRepdigitBalancingNumConcatTwoRepdigits
 public import MathlibExt.NumberTheory.BalancingRepdigitLucasBalancingNumRepdigitDiff
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Balancing numbers that are concatenations of two repdigits.** For every natural number $k$,
-if the balancing number $B_k$ is a concatenation of two repdigits, then $B_k = 35$.
-
-Source: Mohapatra, Bhoi and Panda, *Balancing and Lucas-Balancing Numbers as the Difference of Two
-Repdigits*, INTEGERS 25 (2025), Article A15, Lemma 3 (`integers-2025-A15-lem-3`). -/
-public theorem_wanted balancingNum_concatTwoRepdigits (k : ℕ)
-    (h : IsConcatTwoRepdigits (balancingNum k).toNat) :
-    balancingNum k = 35
-
-/-- **Balancing numbers that are concatenations of three repdigits.** For every natural number
-$k$, if the balancing number $B_k$ is a concatenation of three repdigits, then $B_k = 204$ or
-$B_k = 1189$.
-
-Source: Mohapatra, Bhoi and Panda, *Balancing and Lucas-Balancing Numbers as the Difference of Two
-Repdigits*, INTEGERS 25 (2025), Article A15, Lemma 4 (`integers-2025-A15-lem-4`). -/
-public theorem_wanted balancingNum_concatThreeRepdigits (k : ℕ)
-    (h : IsConcatThreeRepdigits (balancingNum k).toNat) :
-    balancingNum k = 204 ∨ balancingNum k = 1189
 
 /-- **Lucas-balancing numbers that are concatenations of three repdigits.** For every natural
 number $k$, if the decimal expansion of the Lucas-balancing number $C_k$ consists of exactly

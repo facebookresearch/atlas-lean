@@ -550,7 +550,7 @@ theorem pow_finrank_mul_sum_le_of_lt_minDist {C : LinearCode F (Fin n)} {t : ℕ
       Fintype.card F ^ n := by
   classical
   have hH := MathlibExt.Combinatorics.Coding.HammingSpherePacking.hamming_sphere_packing_bound
-    (Finset.univ.filter (· ∈ C)) Fintype.one_lt_card (t := t) (fun c₁ h₁ c₂ h₂ hne ↦ by
+    (Finset.univ.filter (· ∈ C)) (t := t) (fun c₁ h₁ c₂ h₂ hne ↦ by
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h₁ h₂
       have := ht.trans_le (minDist_le h₁ h₂ hne)
       have : 2 * t < hammingDist c₁ c₂ := by exact_mod_cast this

@@ -19,9 +19,11 @@ public import Mathlib.Algebra.Star.BigOperators
 /-!
 # The finite Cuntz matrix fold
 
-An actual finite family in a unital star semiring, satisfying orthogonality
-and partition, gives the literal matrix fold and inverse. The scalar action
-need only be distributive and compatible with left/right multiplication.
+An actual finite family in a unital semiring whose star is an involution
+reversing products (it need not be additive), satisfying orthogonality and
+partition, gives the literal matrix fold and inverse. The scalar action need
+only be compatible with left/right multiplication; distributivity then follows
+from the unit. Star semirings with a distributive action are a special case.
 No coefficient norm, topology, C-star completeness or output fold is supplied.
 The finite index may be empty, in which case the partition forces `0=1`.
 -/
@@ -35,16 +37,17 @@ namespace CuntzFamily
 universe uS uR uI
 
 variable (S : Type uS) {R : Type uR} {ι : Type uI}
-variable [Monoid S] [Semiring R] [StarRing R]
-variable [DistribMulAction S R] [IsScalarTower S R R] [SMulCommClass S R R]
+variable [Semiring R] [StarMul R]
+variable [SMul S R] [IsScalarTower S R R] [SMulCommClass S R R]
 variable [Fintype ι] [DecidableEq ι]
 
-/-- Let `S` be a monoid acting additively on a star semiring `R`, compatibly with multiplication on both
-sides. Let `ι` be finite with decidable equality. For a family `v : ι → R` satisfying `star (v i) *
-v j = δij` and `∑ i, v i * star (v i) = 1`, the matrix fold is a star-algebra equivalence
-`CStarMatrix ι ι R ≃⋆ₐ[S] R`. It sends `X` to `∑ i,j, v i * X i j * star (v j)`; its inverse sends
-`z` to the matrix with entry `star (v i) * z * v j`. Here `δij` is one when `i = j` and zero
-otherwise.
+/-- Let `R` be a semiring whose star is an involution reversing products, and let `S` act on `R`
+compatibly with multiplication on both sides. Let `ι` be finite with decidable equality. For a
+family `v : ι → R` satisfying `star (v i) * v j = δij` and `∑ i, v i * star (v i) = 1`, the matrix
+fold is a star-algebra equivalence `CStarMatrix ι ι R ≃⋆ₐ[S] R`. It sends `X` to
+`∑ i,j, v i * X i j * star (v j)`; its inverse sends `z` to the matrix with entry
+`star (v i) * z * v j`. Here `δij` is one when `i = j` and zero otherwise. A monoid acting
+additively on a star semiring is a special case.
 -/
 def fold (v : ι → R)
     (hOrth : ∀ i j : ι, star (v i) * v j = if i = j then 1 else 0)
@@ -128,16 +131,28 @@ def fold (v : ι → R)
   · intro X Y
     simp only [Phi, CStarMatrix.add_apply, mul_add, add_mul, Finset.sum_add_distrib]
   · intro X
-    simp only [Phi, CStarMatrix.star_apply, star_sum, star_mul, star_star, mul_assoc]
-    rw [Finset.sum_comm]
+    have hPsiStar (z : R) : Psi (star z) = star (Psi z) := by
+      apply CStarMatrix.ext
+      intro i j
+      rw [CStarMatrix.star_apply]
+      change star (v i) * star z * v j = star (star (v j) * z * v i)
+      simp only [star_mul, star_star, mul_assoc]
+    apply hPsiInjective
+    rw [hLeft, hPsiStar, hLeft]
   · intro c X
-    simp only [Phi, CStarMatrix.smul_apply, mul_smul_comm, smul_mul_assoc, Finset.smul_sum]
+    have key : ∀ z : R, c • z = (c • (1 : R)) * z := fun z => by
+      rw [smul_mul_assoc, one_mul]
+    simp only [Phi, CStarMatrix.smul_apply, mul_smul_comm, smul_mul_assoc]
+    change _ = c • (∑ i : ι, ∑ j : ι, v i * X i j * star (v j))
+    rw [key (∑ i : ι, ∑ j : ι, v i * X i j * star (v j))]
+    simp only [Finset.mul_sum]
+    simp only [← key]
 
-/-- Let `S` be a monoid. Let `R` be a semiring. Let `ι` be a finite index type with decidable equality.
-The star on `R` is an additive involution reversing products. `S` acts on `R` preserving addition
-and zero. The `S`-scalar action on `R` is compatible with multiplication on both sides. For `v : ι →
-R` and `X : CStarMatrix ι ι R`. Assume `∀ i j : ι, star (v i) * v j = if i = j then 1 else 0` and
-`(∑ i : ι, v i * star (v i)) = 1`. The fold evaluates to its ordered double sum.
+/-- Let `R` be a semiring. Let `ι` be a finite index type with decidable equality. The star on `R`
+is an involution reversing products. `S` acts on `R` compatibly with multiplication on both sides.
+For `v : ι → R` and `X : CStarMatrix ι ι R`. Assume `∀ i j : ι, star (v i) * v j = if i = j then 1
+else 0` and `(∑ i : ι, v i * star (v i)) = 1`. The fold evaluates to its ordered double sum. A
+monoid acting additively on a star semiring is a special case.
 -/
 theorem fold_apply (v : ι → R)
     (hOrth : ∀ i j : ι, star (v i) * v j = if i = j then 1 else 0)
@@ -146,11 +161,11 @@ theorem fold_apply (v : ι → R)
       ∑ i : ι, ∑ j : ι, v i * X i j * star (v j) := by
   rfl
 
-/-- Let `S` be a monoid. Let `R` be a semiring. Let `ι` be a finite index type with decidable equality.
-The star on `R` is an additive involution reversing products. `S` acts on `R` preserving addition
-and zero. The `S`-scalar action on `R` is compatible with multiplication on both sides. For `v : ι →
-R`, `z : R` and `i` and `j : ι`. Assume `∀ i j : ι, star (v i) * v j = if i = j then 1 else 0` and
-`(∑ i : ι, v i * star (v i)) = 1`. The inverse fold has the ordered multiplier sandwich entries.
+/-- Let `R` be a semiring. Let `ι` be a finite index type with decidable equality. The star on `R`
+is an involution reversing products. `S` acts on `R` compatibly with multiplication on both sides.
+For `v : ι → R`, `z : R` and `i` and `j : ι`. Assume `∀ i j : ι, star (v i) * v j = if i = j then 1
+else 0` and `(∑ i : ι, v i * star (v i)) = 1`. The inverse fold has the ordered multiplier sandwich
+entries. A monoid acting additively on a star semiring is a special case.
 -/
 theorem fold_symm_apply_entry (v : ι → R)
     (hOrth : ∀ i j : ι, star (v i) * v j = if i = j then 1 else 0)

@@ -41,7 +41,7 @@ public section
 
 noncomputable section
 
-open UniformSpace TopologicalSpace
+open UniformSpace
 open scoped TensorProduct
 
 namespace MathlibExt.Analysis.InnerProductSpace.HilbertSumTensor
@@ -80,8 +80,8 @@ private def lpHilbertBasis {ι : Type*} [DecidableEq ι] {G : ι → Type*}
       rw [lp.coeFn_zero, Pi.zero_apply]
       exact (b i).repr.injective (by rw [hr, map_zero]))
 
-/-- **Hilbert tensor of a countable orthogonal sum.** Let $K$ and $H_j$ ($j \ge 1$) be separable
-complex Hilbert spaces. Write $\bigoplus_j H_j$ for the Hilbert sum: elements are families
+/-- **Hilbert tensor of a countable orthogonal sum.** Let $K$ and $H_j$ ($j \ge 1$) be complex
+Hilbert spaces. Write $\bigoplus_j H_j$ for the Hilbert sum: elements are families
 $x = (x_j)$ with $\sum_j \|x_j\|^2 < \infty$, with the sum of the coordinate inner products. The
 canonical unitary identification
 
@@ -92,15 +92,14 @@ sends $x \otimes y$ to $(x_j \otimes y)_j$. All tensor products are completed in
 norm. The pure-tensor formula is not an assertion that an arbitrary family of component tensors is
 itself a single pure tensor.
 
-The separability of $K$ and of the $H_j$ is part of the statement; the proof does not use it,
-since every Hilbert space has a Hilbert basis.
+No separability is assumed: every Hilbert space has a Hilbert basis. Teschl's statement for
+separable $K$ and $H_j$ is the special case.
 
 Source: [Gerald Teschl, *Mathematical Methods in Quantum Mechanics* (§1.4, (1.44)–(1.45),
 pp. 53–54, and Problem 1.13, p. 54) (not read; unverified)][teschl2014mathematical]. -/
 theorem hilbertSum_tensor_unitary {H : ℕ+ → Type*} [∀ j, NormedAddCommGroup (H j)]
-    [∀ j, InnerProductSpace ℂ (H j)] [∀ j, CompleteSpace (H j)] [_hH : ∀ j, SeparableSpace (H j)]
-    {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
-    [_hK : SeparableSpace K] :
+    [∀ j, InnerProductSpace ℂ (H j)] [∀ j, CompleteSpace (H j)]
+    {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K] :
     ∃! U : Completion (lp H 2 ⊗[ℂ] K) ≃ₗᵢ[ℂ] lp (fun j => Completion (H j ⊗[ℂ] K)) 2,
       ∀ (x : lp H 2) (y : K) (j : ℕ+),
         U ((x ⊗ₜ[ℂ] y : lp H 2 ⊗[ℂ] K) : Completion (lp H 2 ⊗[ℂ] K)) j =

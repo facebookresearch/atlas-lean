@@ -12,13 +12,13 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 import MathlibExt.Algebra.Polynomial.RisingFactorialBinomial
 
 @[expose] public section
@@ -45,94 +45,23 @@ private theorem riseFact_vandermonde (d : ℕ) (x y : ℝ) :
   push_cast
   field_simp
 
-private theorem digit_recon (b N m : ℕ) (hb : 2 ≤ b) (hm : m < b ^ N) :
+/-- Reconstruct `m` from its digits. We keep `_hb` to match the binomial theorem's base bound. -/
+private theorem digit_recon (b N m : ℕ) (_hb : 2 ≤ b) (hm : m < b ^ N) :
     ∑ i ∈ Finset.range N, (m / b ^ i % b) * b ^ i = m := by
-  induction N generalizing m with
-  | zero =>
-    rw [pow_zero] at hm
-    have hm0 : m = 0 := by omega
-    subst hm0
-    simp
-  | succ N ih =>
-    have hbpos : 0 < b := by omega
-    have hdiv : m / b < b ^ N := by
-      have h1 : m < b ^ N * b := by
-        have hps := pow_succ b N
-        omega
-      exact (Nat.div_lt_iff_lt_mul hbpos).mpr h1
-    have step := ih (m / b) hdiv
-    have hsplit := Finset.sum_range_succ' (fun i => (m / b ^ i % b) * b ^ i) N
-    rw [hsplit]
-    have h0 : (m / b ^ 0 % b) * b ^ 0 = m % b := by simp
-    have hterm : ∀ i ∈ Finset.range N,
-        (m / b ^ (i + 1) % b) * b ^ (i + 1) = b * (((m / b) / b ^ i % b) * b ^ i) := by
-      intro i _
-      have e1 : m / b ^ (i + 1) = (m / b) / b ^ i := by
-        have hbi : b ^ (i + 1) = b * b ^ i := pow_succ' b i
-        rw [hbi, ← Nat.div_div_eq_div_mul]
-      rw [e1, pow_succ]
-      ring
-    have hS : (∑ i ∈ Finset.range N, (m / b ^ (i + 1) % b) * b ^ (i + 1))
-        = b * (∑ i ∈ Finset.range N, (((m / b) / b ^ i % b) * b ^ i)) := by
-      rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl (fun i hi => hterm i hi)
-    rw [hS, h0, step, add_comm]
-    exact Nat.mod_add_div m b
+  rw [← Fin.sum_univ_eq_sum_range]
+  simpa only [finFunctionFinEquiv_apply, finFunctionFinEquiv_symm_apply_val, Fin.val_mk] using
+    congrArg Fin.val (finFunctionFinEquiv.apply_symm_apply (⟨m, hm⟩ : Fin (b ^ N)))
 
-private theorem digit_ofSum (b N : ℕ) (t : ℕ → ℕ) (hb : 2 ≤ b)
+/-- Recover each digit from the positional sum, keeping `_hb` as in `digit_recon`. -/
+private theorem digit_ofSum (b N : ℕ) (t : ℕ → ℕ) (_hb : 2 ≤ b)
     (ht : ∀ i ∈ Finset.range N, t i < b) :
     ∀ i ∈ Finset.range N, (∑ j ∈ Finset.range N, t j * b ^ j) / b ^ i % b = t i := by
-  induction N generalizing t with
-  | zero =>
-    intro i hi
-    have hlt : i < 0 := Finset.mem_range.mp hi
-    omega
-  | succ N ih =>
-    intro i hi
-    have hbpos : 0 < b := by omega
-    have hS : (∑ j ∈ Finset.range (N + 1), t j * b ^ j)
-        = t 0 + b * (∑ j ∈ Finset.range N, t (j + 1) * b ^ j) := by
-      have hsplit := Finset.sum_range_succ' (fun j => t j * b ^ j) N
-      rw [hsplit]
-      have h0 : t 0 * b ^ 0 = t 0 := by simp
-      have hterm : ∀ j ∈ Finset.range N,
-          t (j + 1) * b ^ (j + 1) = b * (t (j + 1) * b ^ j) := by
-        intro j _
-        rw [pow_succ]
-        ring
-      have hS2 : (∑ j ∈ Finset.range N, t (j + 1) * b ^ (j + 1))
-          = b * (∑ j ∈ Finset.range N, t (j + 1) * b ^ j) := by
-        rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl (fun j hj => hterm j hj)
-      rw [h0, hS2]
-      ring
-    have hiN1 : i < N + 1 := Finset.mem_range.mp hi
-    by_cases hi0 : i = 0
-    · subst hi0
-      rw [pow_zero, Nat.div_one, hS, Nat.add_mul_mod_self_left]
-      have ht0 : t 0 < b := ht 0 (Finset.mem_range.mpr (Nat.zero_lt_succ N))
-      exact Nat.mod_eq_of_lt ht0
-    · obtain ⟨k, hk_eq⟩ : ∃ k, i = k + 1 := ⟨i - 1, by omega⟩
-      subst hk_eq
-      have hkN : k < N := by
-        have hmem : k + 1 < N + 1 := Finset.mem_range.mp hi
-        omega
-      have hkmem : k ∈ Finset.range N := Finset.mem_range.mpr hkN
-      have ht0 : t 0 < b := ht 0 (Finset.mem_range.mpr (Nat.zero_lt_succ N))
-      have hdiv : (∑ j ∈ Finset.range (N + 1), t j * b ^ j) / b ^ (k + 1)
-          = (∑ j ∈ Finset.range N, t (j + 1) * b ^ j) / b ^ k := by
-        rw [hS]
-        have hdiv0 : (t 0 + b * (∑ j ∈ Finset.range N, t (j + 1) * b ^ j)) / b
-            = (∑ j ∈ Finset.range N, t (j + 1) * b ^ j) := by
-          rw [Nat.add_mul_div_left _ _ hbpos, Nat.div_eq_of_lt ht0, Nat.zero_add]
-        have hbk : b ^ (k + 1) = b * b ^ k := pow_succ' b k
-        rw [hbk, ← Nat.div_div_eq_div_mul, hdiv0]
-      rw [hdiv]
-      have ht' : ∀ j ∈ Finset.range N, t (j + 1) < b := by
-        intro j hj
-        have hjN : j < N := Finset.mem_range.mp hj
-        exact ht (j + 1) (Finset.mem_range.mpr (by omega))
-      exact ih (fun j => t (j + 1)) ht' k hkmem
+  intro i hi
+  let digits (j : Fin N) : Fin b := ⟨t j, ht j (Finset.mem_range.mpr j.isLt)⟩
+  have h := congrFun (finFunctionFinEquiv.symm_apply_apply digits) ⟨i, Finset.mem_range.mp hi⟩
+  rw [← Fin.sum_univ_eq_sum_range]
+  simpa only [finFunctionFinEquiv_symm_apply_val, finFunctionFinEquiv_apply, digits,
+    Fin.val_mk] using congrArg Fin.val h
 
 private theorem tuple_digit_lt (b N n : ℕ) (hb : 2 ≤ b)
     (x_ : (i : Fin N) → Fin (n / b ^ i.val % b + 1)) (i : ℕ) (hi : i < N) :

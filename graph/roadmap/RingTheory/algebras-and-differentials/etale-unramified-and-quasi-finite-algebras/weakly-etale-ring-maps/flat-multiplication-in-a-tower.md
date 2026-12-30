@@ -13,15 +13,18 @@ Let $A\to B\to C$ be unital maps of commutative rings. Assume the multiplication
 
 ## Proof depends on
 
-- [Flatness after extension of scalars](../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-after-extending-scalars.md)
-- [Flatness after restriction of scalars](../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-after-restricting-scalars.md)
-- [Scalar extension and restriction of commutative algebras](../../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/extend-restrict-scalars-adj.md)
-- [Universal-property criterion for a pushout square of algebras](../../tensor-products-and-base-change-of-algebras/is-pushout-of-forall-exists-unique-alg-h.md)
 - [The multiplication homomorphism from a tensor square](multiplying-the-tensor-factors.md)
+- [Flatness of the comparison map between tensor products](../../../modules/flatness-and-faithfully-flat-descent/locality-and-base-change-of-flatness/flat-comparison-of-tensor-products.md): for flatness of the comparison map.
+- [Composition of flat ring maps](../../../modules/flatness-and-faithfully-flat-descent/locality-and-base-change-of-flatness/composition-of-flat-ring-maps.md): for flatness of a composite.
+- [Universal-property criterion for a pushout square of algebras](../../tensor-products-and-base-change-of-algebras/is-pushout-of-forall-exists-unique-alg-h.md): the pushout description of the comparison map.
+- [Scalar extension and restriction of commutative algebras](../../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/extend-restrict-scalars-adj.md)
+- [Flatness after extension of scalars](../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-after-extending-scalars.md): the module form of the base change step.
+- [Flatness after restriction of scalars](../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-after-restricting-scalars.md): the module form of the composition step.
 
 ## Expansion
 
-Identify $C\otimes_B C$ with $(C\otimes_A C)\otimes_{B\otimes_A B}B$. Then $C\otimes_A C\to C\otimes_B C$ is flat by base change of the assumed-flat multiplication map for $B/A$, and $C\otimes_B C\to C$ is flat by the hypothesis for $C/B$. Their composite is multiplication over $A$, hence is flat. Relevant formal inputs are [RingHom.Flat.mapOfCompatibleSMul](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/RingHom/Flat.lean#L249 "RingHom.Flat.mapOfCompatibleSMul") and [RingHom.Flat.comp](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/RingHom/Flat.lean#L45 "RingHom.Flat.comp").
+- Factorization of multiplication over $A$ through the tensor square over $B$.
+- Invariance of multiplication-map flatness under passage to isomorphic copies of the rings in a common universe.
 
 ## Sources
 

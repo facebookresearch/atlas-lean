@@ -19,6 +19,7 @@ public import MathlibExt.Probability.Statistics.ParametricSubmodels
   a curve that does not pass through `P₀` at `0` is not regular.
 * Constant real- and vector-valued functionals are pathwise differentiable, with influence
   function `0`.
+* `L²₀(P₀)` is complete, and orthogonal projection onto the tangent space fixes its elements.
 -/
 
 @[expose] public section
@@ -79,5 +80,15 @@ example (k : ℕ) (v : Fin k → ℝ) :
   ((semiparametricDifferentialStructure 𝓧 model P₀).vectorPathwiseDifferentiable_iff k _).2
     fun j => ((semiparametricDifferentialStructure 𝓧 model P₀).pathwiseDifferentiable_iff _).2
       ⟨0, fun _ _ _ => by simpa using hasDerivAt_const (0 : ℝ) (v j)⟩
+
+/-- The mean-zero subspace `L²₀(P₀)` is complete. -/
+example : CompleteSpace (meanZeroL2 𝓧 P₀.1) := inferInstance
+
+/-- Orthogonal projection onto the tangent space is available, and it fixes the elements of the
+tangent space. -/
+example (s : meanZeroL2 𝓧 P₀.1)
+    (hs : s ∈ (semiparametricDifferentialStructure 𝓧 model P₀).tangentSpace) :
+    ((semiparametricDifferentialStructure 𝓧 model P₀).tangentSpace.starProjection s) = s :=
+  Submodule.starProjection_eq_self_iff.2 hs
 
 end MathlibExtTest.Probability.Statistics.ParametricSubmodels

@@ -24,3 +24,8 @@ Order topologies and order-closed topologies on ordered sets: the intermediate v
 - [The open embedding of the real line into the extended real line](the-open-embedding-of-the-real-line-into-the-ext/README.md)
 - [Closed real unit interval](closed-real-unit-interval/README.md)
 - [Hemicontinuity of set-valued maps](hemicontinuity-of-set-valued-maps/README.md)
+- [Strictly ordered limits give an eventual strict inequality](eventually-lt.md)
+- [Convergence of an order-reversing map to a greatest lower bound](tendsto-at-top-is-glb.md)
+- [Upper bound for a continuous image of a compact set](upper-bound-for-a-continuous-image-of-a-compact-set.md)
+- [Compact range of a continuous periodic function](compact-range-of-a-continuous-periodic-function.md)
+- [A local minimum on a set pulls back along a continuous map](local-minima-pull-back-along-continuous-maps.md)

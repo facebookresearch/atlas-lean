@@ -20,3 +20,4 @@
 - [Smooth representative from all local Sobolev orders](smooth-representative-from-all-local-sobolev-orders.md)
 - [Volume bound for zero-boundary Sobolev functions](volume-bound-for-zero-boundary-sobolev-functions.md)
 - [Sobolev oscillation on cubes](sobolev-oscillation-on-cubes/README.md)
+- [Closedness of the whole-space weak gradient in $L^p$](closedness-of-the-whole-space-weak-gradient.md)

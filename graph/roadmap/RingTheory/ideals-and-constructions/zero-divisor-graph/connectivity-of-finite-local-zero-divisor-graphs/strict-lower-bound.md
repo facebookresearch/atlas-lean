@@ -9,7 +9,8 @@ Failure of the witness condition is used together with the lower bound on the ni
 ## Depends on
 
 - [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md)
-- [The annihilator count for a finite local ring](common-annihilator.md)
+- [The nilpotency index of the maximal ideal of a finite local ring](nilpotency-index-of-the-maximal-ideal.md)
+- [The annihilator count for a finite local ring](nonzero-annihilator-count.md)
 - [Cut sizes and minimum degree for a zero-divisor graph](cut-parameters.md)
 - [Counting the neighbors of a zero divisor by its annihilator](degree-from-an-annihilator.md)
 

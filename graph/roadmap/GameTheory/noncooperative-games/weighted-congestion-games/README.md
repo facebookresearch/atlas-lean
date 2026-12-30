@@ -10,3 +10,8 @@
 - [Unit weights recover ordinary loads](weighted-load-one.md)
 - [Unit weights recover ordinary player costs](weighted-cost-one.md)
 - [Unit weights recover ordinary social cost](weighted-social-cost-one.md)
+
+## Sources
+
+- Noam Nisan, Tim Roughgarden, Eva Tardos and Vijay V. Vazirani, "Algorithmic Game Theory", Cambridge University Press, 2007.
+- Baruch Awerbuch, Yossi Azar and Amir Epstein, "The Price of Routing Unsplittable Flow", Proceedings of the 37th Annual ACM Symposium on Theory of Computing, 2005.

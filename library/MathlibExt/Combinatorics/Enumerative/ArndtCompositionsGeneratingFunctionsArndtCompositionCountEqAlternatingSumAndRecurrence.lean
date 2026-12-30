@@ -38,14 +38,10 @@ namespace MetaMathlibExt
 section Helpers
 
 open Finset PowerSeries
-
-/-- The weight generating function for Arndt compositions with exactly `m` parts. -/
-private noncomputable def countSeries (m : ℕ) : PowerSeries ℤ :=
-  mk fun n ↦ (arndtCompositionCount (fun _ => True) n m : ℤ)
-
-/-- The weight generating function for one descending pair of positive parts. -/
-private noncomputable def pairSeries : PowerSeries ℤ :=
-  mk fun n ↦ (((n - 1) / 2 : ℕ) : ℤ)
+open arndtCompositionCount_eq_positive_sum (pairSeries pairDenom pairSeries_mul_denom)
+open arndtCompositionCount_eq_positive_sum renaming partsSeries → countSeries,
+  partsSeries_zero → countSeries_zero, partsSeries_one → countSeries_one,
+  partsSeries_add_two → countSeries_add_two
 
 /-- The inverse of `1 + X`. -/
 private noncomputable def altSeries : PowerSeries ℤ :=
@@ -86,42 +82,6 @@ private lemma coeff_geomSeries (j : ℕ) : coeff j geomSeries = 1 := by
   rw [← pow_one geomSeries, coeff_geomSeries_pow, Nat.cast_one,
     show (1 : ℤ) + j - 1 = (j : ℤ) by ring, Ring.choose_natCast, Nat.choose_self, Nat.cast_one]
 
-private lemma countSeries_zero : countSeries 0 = 1 := by
-  ext n
-  cases n <;> simp [countSeries, arndtCompositionCount, coeff_one]
-
-private lemma countSeries_one : countSeries 1 = X * geomSeries := by
-  ext n
-  rcases n with _ | n
-  · simp [countSeries, arndtCompositionCount, Nat.antidiagonalTuple_one, Fin.forall_fin_one]
-  · simp [countSeries, arndtCompositionCount, Nat.antidiagonalTuple_one, Fin.forall_fin_one,
-      filter_singleton, coeff_succ_X_mul, coeff_geomSeries]
-
-private lemma countSeries_add_two (m : ℕ) :
-    countSeries (m + 2) = pairSeries * countSeries m := by
-  ext n
-  simp only [countSeries, pairSeries, coeff_mk, coeff_mul, arndtCompositionCount_add_two,
-    Nat.cast_sum, Nat.cast_mul]
-
--- Increasing both parts by one accounts for every pair whose smaller part exceeds one.
-private lemma pairSeries_mul_one_sub_sq : pairSeries * (1 - X ^ 2) = X ^ 3 * geomSeries := by
-  ext n
-  rw [mul_sub, mul_one, map_sub, coeff_mul_X_pow', coeff_X_pow_mul']
-  rcases n with _ | _ | _ | n
-  · norm_num [pairSeries]
-  · norm_num [pairSeries]
-  · norm_num [pairSeries]
-  · simp only [show 2 ≤ n + 3 by omega, show 3 ≤ n + 3 by omega, ↓reduceIte, pairSeries,
-      coeff_mk, coeff_geomSeries]
-    omega
-
-private noncomputable abbrev pairDenom : PowerSeries ℤ := (1 - X) * (1 - X ^ 2)
-
-private lemma pairSeries_mul_denom : pairSeries * pairDenom = X ^ 3 := by
-  calc
-    _ = (pairSeries * (1 - X ^ 2)) * (1 - X) := by dsimp only [pairDenom]; ac_rfl
-    _ = _ := by rw [pairSeries_mul_one_sub_sq, mul_assoc, geomSeries_mul, mul_one]
-
 private lemma pairSeries_eq : pairSeries = X ^ 3 * (geomSeries ^ 2 * altSeries) := by
   have h : pairDenom * (geomSeries ^ 2 * altSeries) = 1 := by
     calc
@@ -139,7 +99,7 @@ private lemma countSeries_eq (m : ℕ) :
   | ind m ih =>
     match m with
     | 0 => simp [countSeries_zero]
-    | 1 => simp [countSeries_one]
+    | 1 => simp [countSeries_one coeff_geomSeries]
     | k + 2 =>
       rw [countSeries_add_two, pairSeries_eq, ih k (by omega),
         show k + 2 + (k + 2) / 2 = k + k / 2 + 3 by omega,
@@ -178,7 +138,7 @@ private lemma count_recurrence (n m : ℕ) (hn : 3 ≤ n) (hm : 2 ≤ m) :
       _ = (pairSeries * countSeries (m - 2)) * pairDenom := by
         rw [← countSeries_add_two, Nat.sub_add_cancel hm]
       _ = _ := by rw [mul_right_comm, pairSeries_mul_denom]
-  have h' : countSeries m - countSeries m * X ^ 1 - countSeries m * X ^ 2 +
+  have h' : (countSeries m : PowerSeries ℤ) - countSeries m * X ^ 1 - countSeries m * X ^ 2 +
       countSeries m * X ^ 3 = X ^ 3 * countSeries (m - 2) := by
     rw [← h]
     dsimp only [pairDenom]

@@ -6,8 +6,8 @@ Given a finite system of linear or nonlinear constrained Horn clauses (CHCs) ove
 
 ## Expansion
 
-1. **Horn encodings of safety.** The [recursive-procedure safety certificate](recursive-procedure-safety-certificate.md) gives the formula conditions for a certificate. The equivalence between transition-system safety and satisfiability of its linear constrained Horn clauses, and the corresponding equivalence for recursive procedures and nonlinear clauses, remain separate results.
-2. **Arithmetic model-based projection.** The [projection definition](model-based-projection.md) gives the finite-cover condition, and the [rational test-selection rule](rational-projection-test-selection.md) specifies which Loos–Weispfenning test the model selects. The remaining steps are to specify the virtual substitutions and prove that the rational construction yields a sound quantifier-free under-approximation and finite cover; establish the real-arithmetic case by Loos–Weispfenning or model-guided Fourier–Motzkin projection; and state and prove the Cooper-style integer construction.
+1. **Horn encodings of safety.** State and prove the equivalence between recursive-procedure safety and satisfiability of the corresponding nonlinear constrained Horn clauses.
+2. **Arithmetic model-based projection.** Specify and prove the real-arithmetic construction by Loos–Weispfenning or model-guided Fourier–Motzkin projection.
 3. **SMT frames and theory generalization.** State the frame invariants for the SMT lifting of relative inductiveness and justify the theory-specific strengthening steps using Farkas certificates or interpolants.
 4. **Undecidability and convergence.** Prove undecidability of constrained Horn clause satisfiability over linear integer arithmetic and its consequence for universal termination of sound-and-complete PDR. Separately, specify and prove the relative completeness guarantee under a bounded-width inductive-invariant hypothesis in decidable theories.
 
@@ -23,8 +23,10 @@ Given a finite system of linear or nonlinear constrained Horn clauses (CHCs) ove
 
 - [Relative inductiveness and inductive clause generalization in IC3](relative-inductiveness-and-clause-generalization.md)
 - [IC3 decides safety of finite transition systems](../../safety-verification/ic3-decides-safety-of-finite-transition-systems.md)
+- [Transition-system safety as linear constrained Horn satisfiability](safety-as-linear-horn-clauses.md)
 - [Inductive safety certificates for recursive procedure summaries](recursive-procedure-safety-certificate.md)
-- [Model-guided test selection for rational projection](rational-projection-test-selection.md)
+- [Rational model-based projection by virtual substitution](rational-projection-by-virtual-substitution.md)
+- [Integer model-based projection by Cooper substitution](integer-projection-by-cooper-substitution.md)
 
 ## Sources
 

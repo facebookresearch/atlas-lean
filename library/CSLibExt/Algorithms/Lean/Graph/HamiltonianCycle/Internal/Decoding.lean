@@ -21,11 +21,6 @@ namespace Cslib.Algorithms.Lean.Graph
 
 open Cslib.Algorithms.Lean
 
-private lemma countedBits_empty_of_le (bits : Array Bool) (stop : Nat)
-    (h : stop ≤ bits.size) : countedBits bits stop stop = ⟨0, 0⟩ := by
-  simp [countedBits, Array.foldrM, h]
-  rfl
-
 private lemma countedBits_list (bits : List Bool) :
     bits.foldrM (fun bit value => do
       TimeM.tick 1

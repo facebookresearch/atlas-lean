@@ -26,3 +26,5 @@ Undecidable coverability, reachability and boundedness problems for Petri nets w
 - [Universal zenoness and semantic boundedness of dense-timed Petri nets are undecidable](universal-zenoness-and-semantic-boundedness-of-dense-timed-petri-nets.md)
 - [The token-count invariant in the reset-net simulation of two counters](reset-simulation-counter-invariant.md)
 - [Two-counter reachability with zero counters reduces to reset-net coverability with one inhibitor arc](zero-counter-to-reset-coverability.md)
+- [A four-case reduction for homogeneous 3-graphs](three-graph-four-case-reduction.md)
+- [Arbitrarily long induced paths yield an infinite path in a fixed color union](infinite-induced-path-in-color-union.md)

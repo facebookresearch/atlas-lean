@@ -17,7 +17,8 @@ import Mathlib.LinearAlgebra.Lagrange
 /-!
 # The divided-difference mean value theorem
 
-We prove the divided-difference mean value theorem: if $f$ is $C^k$ and $y_0 < \dots < y_k$, then
+We prove the divided-difference mean value theorem: if $f$ is $k$ times differentiable and
+$y_0 < \dots < y_k$, then
 $f^{(k)}(\xi) = k! \sum_i f(y_i) / \prod_{j \ne i} (y_i - y_j)$ for some $\xi \in [y_0, y_k]$.
 
 The proof subtracts from $f$ its Lagrange interpolation polynomial $p$ at the nodes
@@ -28,7 +29,8 @@ which vanishes at the nodes.
 ## Related results
 
 * `MathlibExt/Analysis/Calculus/IteratedDeriv/Rolle.lean` proves the iterated Rolle theorem for
-  smooth functions; `exists_iteratedDeriv_eq_zero_of_strictMono` here assumes only $C^n$.
+  smooth functions; `exists_iteratedDeriv_eq_zero_of_strictMono` here assumes only that $f$ is $n$
+  times differentiable (no continuity of $f^{(n)}$), so the $C^n$ case is a special case.
 * `MathlibExt/Analysis/Polynomial/InterpolationError.lean` proves the error formula of polynomial
   interpolation at a point, and `MathlibExt/Analysis/Polynomial/DividedDifferencesExplicit.lean`
   writes Mathlib's divided differences as the sum $\sum_i f(y_i) / \prod_{j \ne i} (y_i - y_j)$.
@@ -40,16 +42,21 @@ namespace MathlibExt.Analysis.Calculus.DividedDifference
 
 open Polynomial
 
-/-- **Iterated Rolle theorem.** If $f : \mathbb{R} \to \mathbb{R}$ is $C^n$ and vanishes at
-$x_0 < \dots < x_n$, then $f^{(n)}(\xi) = 0$ for some $\xi \in [x_0, x_n]$. -/
-theorem exists_iteratedDeriv_eq_zero_of_strictMono {n : ℕ} {f : ℝ → ℝ} (hf : ContDiff ℝ n f)
+/-- **Iterated Rolle theorem.** If $f : \mathbb{R} \to \mathbb{R}$ is $n$ times differentiable
+(that is, $f, f', \dots, f^{(n-1)}$ are differentiable) and vanishes at $x_0 < \dots < x_n$, then
+$f^{(n)}(\xi) = 0$ for some $\xi \in [x_0, x_n]$. The usual statement for $C^n$ functions is the
+special case obtained from `ContDiff.differentiable_iteratedDeriv`. -/
+theorem exists_iteratedDeriv_eq_zero_of_strictMono {n : ℕ} {f : ℝ → ℝ}
+    (hf : ∀ m < n, Differentiable ℝ (iteratedDeriv m f))
     {x : Fin (n + 1) → ℝ} (hx : StrictMono x) (hfx : ∀ i, f (x i) = 0) :
     ∃ ξ ∈ Set.Icc (x 0) (x (Fin.last n)), iteratedDeriv n f ξ = 0 := by
   induction n generalizing f with
   | zero => exact ⟨x 0, ⟨le_rfl, hx.monotone (by simp)⟩, by simpa using hfx 0⟩
   | succ n ih =>
-    have hf' : ContDiff ℝ ((n : WithTop ℕ∞) + 1) f := by exact_mod_cast hf
-    obtain ⟨hdiff, -, hderiv⟩ := contDiff_succ_iff_deriv.mp hf'
+    have hdiff : Differentiable ℝ f := by simpa using hf 0 (Nat.succ_pos n)
+    have hderiv : ∀ m < n, Differentiable ℝ (iteratedDeriv m (deriv f)) := fun m hm => by
+      have := hf (m + 1) (by omega)
+      rwa [iteratedDeriv_succ'] at this
     have hrolle : ∀ i : Fin (n + 1),
         ∃ c ∈ Set.Ioo (x i.castSucc) (x i.succ), deriv f c = 0 := fun i =>
       exists_deriv_eq_zero (hx Fin.castSucc_lt_succ) hdiff.continuous.continuousOn
@@ -87,11 +94,14 @@ private lemma iterate_derivative_of_natDegree_le {p : ℝ[X]} {k : ℕ} (hp : p.
   · rw [coeff_eq_zero_of_natDegree_lt (by omega), smul_zero]
     simp [hm.ne']
 
-/-- **Divided-difference mean value theorem.** If $f$ is $k$ times continuously differentiable
-and $y_0 < \dots < y_k$, then for some $\xi \in [y_0, y_k]$,
-$f^{(k)}(\xi) = k! \sum_i f(y_i) / \prod_{j \ne i} (y_i - y_j)$. -/
+/-- **Divided-difference mean value theorem.** If $f$ is $k$ times differentiable (that is,
+$f, f', \dots, f^{(k-1)}$ are differentiable) and $y_0 < \dots < y_k$, then for some
+$\xi \in [y_0, y_k]$, $f^{(k)}(\xi) = k! \sum_i f(y_i) / \prod_{j \ne i} (y_i - y_j)$. The usual
+statement for $k$ times continuously differentiable $f$ is the special case obtained from
+`ContDiff.differentiable_iteratedDeriv`. -/
 theorem exists_iteratedDeriv_eq_factorial_mul_sum_div_prod {k : ℕ} {f : ℝ → ℝ}
-    (hf : ContDiff ℝ k f) {y : Fin (k + 1) → ℝ} (hy : StrictMono y) :
+    (hf : ∀ m < k, Differentiable ℝ (iteratedDeriv m f)) {y : Fin (k + 1) → ℝ}
+    (hy : StrictMono y) :
     ∃ ξ ∈ Set.Icc (y 0) (y (Fin.last k)),
       iteratedDeriv k f ξ = (k.factorial : ℝ) *
         ∑ i, f (y i) / ∏ j ∈ Finset.univ.erase i, (y i - y j) := by
@@ -112,14 +122,29 @@ theorem exists_iteratedDeriv_eq_factorial_mul_sum_div_prod {k : ℕ} {f : ℝ �
     rw [hcard, ← hP] at h
     rw [h]
     simp only [hnode]
-  have hpc : ContDiff ℝ k (fun x => P.eval x) := by
-    simpa [coe_aeval_eq_eval] using P.contDiff_aeval (𝕜 := ℝ) k
+  have hpc : ∀ n : ℕ, ContDiff ℝ n (fun x => P.eval x) := fun n => by
+    simpa [coe_aeval_eq_eval] using P.contDiff_aeval (𝕜 := ℝ) n
+  have hPd : ∀ m : ℕ, Differentiable ℝ (iteratedDeriv m (fun x => P.eval x)) := fun m =>
+    (hpc (m + 1)).differentiable_iteratedDeriv m (by exact_mod_cast Nat.lt_succ_self m)
+  have hsub : ∀ m ≤ k, iteratedDeriv m (f - fun x => P.eval x) =
+      iteratedDeriv m f - iteratedDeriv m (fun x => P.eval x) := by
+    intro m
+    induction m with
+    | zero => intro _; simp
+    | succ m ih =>
+      intro hm
+      rw [iteratedDeriv_succ, iteratedDeriv_succ, iteratedDeriv_succ, ih (by omega)]
+      funext x
+      exact deriv_sub (hf m (by omega) x) (hPd m x)
+  have hg : ∀ m < k, Differentiable ℝ (iteratedDeriv m (f - fun x => P.eval x)) := by
+    intro m hm
+    rw [hsub m hm.le]
+    exact (hf m hm).sub (hPd m)
   have hzero : ∀ i, (f - fun x => P.eval x) (y i) = 0 := fun i => by
     simp only [Pi.sub_apply, hnode, sub_self]
-  obtain ⟨ξ, hξ, h0⟩ := exists_iteratedDeriv_eq_zero_of_strictMono (hf.sub hpc) hy hzero
+  obtain ⟨ξ, hξ, h0⟩ := exists_iteratedDeriv_eq_zero_of_strictMono hg hy hzero
   refine ⟨ξ, hξ, ?_⟩
-  change iteratedDeriv k (f - fun x => P.eval x) ξ = 0 at h0
-  rw [iteratedDeriv_sub hf.contDiffAt hpc.contDiffAt, iteratedDeriv_eval,
+  rw [hsub k le_rfl, Pi.sub_apply, iteratedDeriv_eval,
     iterate_derivative_of_natDegree_le hdeg, hcoeff] at h0
   simp only [eval_C] at h0
   linarith

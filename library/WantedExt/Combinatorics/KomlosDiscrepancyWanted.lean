@@ -15,6 +15,7 @@ public import MathlibExt.Combinatorics.VectorDiscrepancy
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.KomlosDiscrepancyBdg2019NumericalSqrtLogUpperBoundHolds
 
 /-!
 # Source requests for the Komlós discrepancy constant
@@ -38,20 +39,6 @@ constant in dimension $n$ is at most $c \sqrt{\log n}$, where $\log$ is the natu
 Source: optimization catalogue C24a, line 36, Banaszczyk (1998), also reported
 in retained BJ2025 introduction and BDG2019 Theorem `komlos`. -/
 def banaszczyk1998SqrtLogUpperBound : Prop :=
-  ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-    dimensionConstant n ≤ ENNReal.ofReal (c * Real.sqrt (Real.log n))
-
-/-- **Statement of the Bansal–Dadush–Garg Komlós bound.** The proposition that there are a real
-constant $c > 0$ and a natural number $N \ge 3$ such that for every natural number $n \ge N$, the
-Komlós constant in dimension $n$ is at most $c \sqrt{\log n}$, where $\log$ is the natural
-logarithm.
-
-Only this numerical bound is stated, not the polynomial-time algorithm of the source.
-
-Source: Bansal, Dadush, and Garg, arXiv1605.02882, retained introduction lines
-52-60, Theorem `komlos`; efficient randomized/high-probability computation is
-an explicit separate gap. -/
-def bdg2019NumericalSqrtLogUpperBound : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
     dimensionConstant n ≤ ENNReal.ofReal (c * Real.sqrt (Real.log n))
 
@@ -85,14 +72,6 @@ dimension $n$ is at most $c \sqrt{\log n}$, where $\log$ is the natural logarith
 
 Source: optimization catalogue C24a, line 36, Banaszczyk (1998). -/
 theorem_wanted banaszczyk1998SqrtLogUpperBound_holds : banaszczyk1998SqrtLogUpperBound
-
-/-- **Bansal–Dadush–Garg bound for the Komlós problem, numerical form.** There are a real
-constant $c > 0$ and a natural number $N \ge 3$ such that for every natural number $n \ge N$, the
-Komlós constant in dimension $n$ is at most $c \sqrt{\log n}$, where $\log$ is the natural
-logarithm.
-
-Source: BDG2019, arXiv1605.02882, retained Theorem `komlos`. -/
-theorem_wanted bdg2019NumericalSqrtLogUpperBound_holds : bdg2019NumericalSqrtLogUpperBound
 
 /-- **Bansal–Jiang bound for the Komlós problem.** There are a real constant $c > 0$, a natural
 number $p$ and a natural number $N \ge 3$ such that for every natural number $n \ge N$, the

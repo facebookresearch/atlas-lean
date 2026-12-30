@@ -7,6 +7,13 @@ Let $X$ and $Y$ be finite sets acted on by a finite group $G$, with complex perm
 - [A permutation character counts fixed points](permutation-character-counts-fixed-points.md)
 - [Action of a monoid or a group on a set](../../../permutation-groups/group-actions/group-action.md)
 - [Finite set](../../../../SetTheory/finite-sets/finite-set.md)
+- [Diagonal monoid action on a pair](../../../permutation-groups/group-actions/actions-on-products-and-subsets/coordinatewise-actions-on-products/product-of-two.md)
+
+## Proof depends on
+
+- [Points fixed by one element under an action](../../../permutation-groups/group-actions/points-fixed-by-an-element.md)
+- [Fixed points of a product map](../../../../Dynamics/topological-symbolic-dynamics/periodic-points-and-minimal-periods/fixed-points-of-a-product-map.md)
+- [Counting a finite Cartesian product](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/counting-a-finite-cartesian-product/counting-a-finite-cartesian-product.md)
 
 ## Expansion
 

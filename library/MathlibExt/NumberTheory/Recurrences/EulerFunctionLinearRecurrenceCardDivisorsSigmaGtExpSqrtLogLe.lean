@@ -13,8 +13,9 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import MathlibExt.NumberTheory.RoughNumberSieve
 public import MathlibExt.NumberTheory.Recurrences.EulerFunctionLinearRecurrence
+import Mathlib.Algebra.Order.Floor.Semifield
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.NumberTheory.Harmonic.Bounds
+import MathlibExt.NumberTheory.DirichletPolynomial.DivisorMoments
 
 /-!
 # Integers whose sum of divisors has many divisors
@@ -33,25 +34,14 @@ section Helpers
 
 open Finset Real ArithmeticFunction
 
-private theorem divisor_card_mul_le {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
-    (a * b).divisors.card ≤ a.divisors.card * b.divisors.card := by
-  rw [← card_product]
-  apply card_le_card_of_surjOn (fun z : ℕ × ℕ => z.1 * z.2)
-  intro d hd
-  obtain ⟨u, v, hu, hv, rfl⟩ := exists_dvd_and_dvd_of_dvd_mul (Nat.mem_divisors.mp hd).1
-  exact ⟨(u, v), mem_product.mpr ⟨Nat.mem_divisors.mpr ⟨hu, ha⟩,
-    Nat.mem_divisors.mpr ⟨hv, hb⟩⟩, rfl⟩
-
-private theorem divisor_card_prod_le {s : Finset ℕ} {f : ℕ → ℕ}
-    (hf : ∀ p ∈ s, f p ≠ 0) :
+private theorem divisor_card_prod_le {s : Finset ℕ} {f : ℕ → ℕ} :
     (∏ p ∈ s, f p).divisors.card ≤ ∏ p ∈ s, (f p).divisors.card := by
   induction s using Finset.induction_on with
   | empty => simp
   | @insert p s hp ih =>
     rw [prod_insert hp, prod_insert hp]
-    have hs (q) (hq : q ∈ s) := hf q (mem_insert_of_mem hq)
-    exact (divisor_card_mul_le (hf p (mem_insert_self p s)) (prod_ne_zero_iff.mpr hs)).trans
-      (Nat.mul_le_mul_left _ (ih hs))
+    exact (DirichletPolynomial.card_divisors_mul_le (f p) (∏ q ∈ s, f q)).trans
+      (Nat.mul_le_mul_left _ ih)
 
 private theorem card_interval_le {x : ℝ} (hx : 0 ≤ x) :
     ((Icc 1 ⌊x⌋₊).card : ℝ) ≤ x := by
@@ -60,37 +50,17 @@ private theorem card_interval_le {x : ℝ} (hx : 0 ≤ x) :
 private noncomputable def multiples (x : ℝ) (q : ℕ) : Finset ℕ :=
   (Icc 1 ⌊x⌋₊).filter (q ∣ ·)
 
-private theorem card_multiples_le {x : ℝ} (hx : 0 ≤ x) {q : ℕ} (hq : 0 < q) :
-    ((multiples x q).card : ℝ) ≤ x / q := by
-  have hq' : 0 < (q : ℝ) := by exact_mod_cast hq
-  have hcard : (multiples x q).card ≤ (Icc 1 ⌊x / q⌋₊).card := by
-    apply card_le_card_of_injOn (· / q)
-    · intro n hn
-      obtain ⟨hn, hd⟩ := mem_filter.mp hn
-      obtain ⟨hn₁, hn₂⟩ := mem_Icc.mp hn
-      have hmul := Nat.div_mul_cancel hd
-      apply mem_Icc.mpr
-      have hn0 : 0 < n := hn₁
-      refine ⟨Nat.div_pos (Nat.le_of_dvd hn0 hd) hq, ?_⟩
-      apply (Nat.le_floor_iff (div_nonneg hx hq'.le)).mpr
-      apply (le_div_iff₀ hq').mpr
-      rw [← Nat.cast_mul, hmul]
-      exact (Nat.le_floor_iff hx).mp hn₂
-    · intro a ha b hb he
-      have ha' := Nat.div_mul_cancel (mem_filter.mp ha).2
-      have hb' := Nat.div_mul_cancel (mem_filter.mp hb).2
-      exact ha'.symm.trans ((congrArg (· * q) he).trans hb')
-  exact (Nat.cast_le.mpr hcard).trans (card_interval_le (div_nonneg hx hq'.le))
-
 private theorem card_union_multiples_le {x : ℝ} (hx : 0 ≤ x) (s : Finset ℕ)
-    (q : ℕ → ℕ) (hq : ∀ j ∈ s, 0 < q j) :
+    (q : ℕ → ℕ) :
     ((s.biUnion (fun j => multiples x (q j))).card : ℝ) ≤
       x * ∑ j ∈ s, (q j : ℝ)⁻¹ := by
   rw [mul_sum]
   refine (Nat.cast_le.mpr (card_biUnion_le (s := s))).trans ?_
   rw [Nat.cast_sum]
-  exact sum_le_sum fun j hj => by
-    simpa only [div_eq_mul_inv] using card_multiples_le hx (hq j hj)
+  exact sum_le_sum fun j _ => by
+    rw [multiples, show Icc 1 ⌊x⌋₊ = Ioc 0 ⌊x⌋₊ from Icc_add_one_left_eq_Ioc 0 _,
+      Nat.Ioc_filter_dvd_card_eq_div, ← Nat.floor_div_natCast, ← div_eq_mul_inv]
+    exact Nat.floor_le (div_nonneg hx (Nat.cast_nonneg _))
 
 -- The reciprocal sum of the large squares is bounded by a telescoping sum.
 private theorem square_reciprocal_sum_le (K N : ℕ) (hK : 0 < K) :
@@ -125,7 +95,7 @@ private theorem card_square_multiples_le {x : ℝ} (hx : 0 ≤ x) {L : ℝ} (hL 
   have hK₂ : L ^ 2 ≤ 2 * (⌊L ^ 2⌋₊ : ℝ) := by linarith
   calc
     _ ≤ x * ∑ j ∈ Ico ⌊L ^ 2⌋₊ ⌊x⌋₊, (((j + 1) ^ 2 : ℕ) : ℝ)⁻¹ :=
-      card_union_multiples_le hx _ _ (fun _ _ => by positivity)
+      card_union_multiples_le hx _ _
     _ ≤ x * (⌊L ^ 2⌋₊ : ℝ)⁻¹ := by
       apply mul_le_mul_of_nonneg_left _ hx
       simpa only [Nat.cast_pow] using square_reciprocal_sum_le _ ⌊x⌋₊ hK
@@ -133,44 +103,9 @@ private theorem card_square_multiples_le {x : ℝ} (hx : 0 ≤ x) {L : ℝ} (hL 
       rw [← div_eq_mul_inv, div_le_div_iff₀ hK' (by positivity)]
       nlinarith [mul_nonneg hx (sub_nonneg.mpr hK₂)]
 
--- Expand the divisor count and send each term to a pair of complementary divisors.
-private theorem divisor_reciprocal_sum_le (N : ℕ) :
-    (∑ m ∈ Icc 1 N, (m.divisors.card : ℝ) * (m : ℝ)⁻¹) ≤ (harmonic N : ℝ) ^ 2 := by
-  simp only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast, pow_two,
-    sum_mul_sum, ← sum_product']
-  conv_lhs =>
-    enter [2, m]
-    rw [← nsmul_eq_mul, ← sum_const]
-  rw [sum_sigma']
-  apply sum_le_sum_of_injOn (fun z : Σ _ : ℕ, ℕ => (z.2, z.1 / z.2))
-  · rintro ⟨m, d⟩ hm ⟨n, e⟩ hn he
-    change (d, m / d) = (e, n / e) at he
-    obtain ⟨hde, hdiv⟩ := Prod.mk.inj he
-    subst e
-    have hd := Nat.div_mul_cancel (Nat.mem_divisors.mp (mem_sigma.mp hm).2).1
-    have he' := Nat.div_mul_cancel (Nat.mem_divisors.mp (mem_sigma.mp hn).2).1
-    exact congrArg (fun k : ℕ => (⟨k, d⟩ : Σ _ : ℕ, ℕ))
-      (hd.symm.trans ((congrArg (· * d) hdiv).trans he'))
-  · intro z hz
-    obtain ⟨⟨m, d⟩, hm, rfl⟩ := mem_image.mp hz
-    obtain ⟨hm, hd⟩ := mem_sigma.mp hm
-    have hdvd := (Nat.mem_divisors.mp hd).1
-    have hm' := (mem_Icc.mp hm).2
-    exact mem_product.mpr ⟨mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hd,
-      (Nat.divisor_le hd).trans hm'⟩, mem_Icc.mpr ⟨
-        Nat.div_pos (Nat.divisor_le hd) (Nat.pos_of_mem_divisors hd),
-        (Nat.div_le_self _ _).trans hm'⟩⟩
-  · rintro ⟨m, d⟩ hm
-    obtain ⟨_, hd⟩ := mem_sigma.mp hm
-    have h := Nat.div_mul_cancel (Nat.mem_divisors.mp hd).1
-    change (m : ℝ)⁻¹ ≤ (d : ℝ)⁻¹ * ((m / d : ℕ) : ℝ)⁻¹
-    rw [← mul_inv, mul_comm (d : ℝ), ← Nat.cast_mul, h]
-  · intros
-    positivity
-
 private theorem shifted_reciprocal_sum_le (N : ℕ) :
     (∑ p ∈ Icc 1 N, ((p + 1).divisors.card : ℝ) * (p : ℝ)⁻¹) ≤
-      2 * (harmonic (N + 1) : ℝ) ^ 2 := by
+      2 * (1 + log (N + 1 : ℕ)) ^ 2 := by
   calc
     _ ≤ ∑ p ∈ Icc 1 N, 2 * (((p + 1).divisors.card : ℝ) * ((p + 1 : ℕ) : ℝ)⁻¹) := by
       apply sum_le_sum
@@ -194,7 +129,10 @@ private theorem shifted_reciprocal_sum_le (N : ℕ) :
         rfl
       · intros
         positivity
-    _ ≤ _ := mul_le_mul_of_nonneg_left (divisor_reciprocal_sum_le _) (by norm_num)
+    _ ≤ _ := by
+      apply mul_le_mul_of_nonneg_left _ (by norm_num)
+      simpa only [pow_one, div_eq_mul_inv] using
+        DirichletPolynomial.sum_divisor_pow_div_le 1 (N + 1)
 
 private noncomputable def largeShift (N : ℕ) (L : ℝ) : Finset ℕ :=
   (Icc 1 N).filter (fun p => L ^ 12 < ((p + 1).divisors.card : ℝ))
@@ -211,7 +149,7 @@ private theorem card_shift_multiples_le {x : ℝ} (hx : 10 ≤ x) (hL : 1 ≤ lo
   have hL0 : 0 < log x := by linarith
   let N := ⌊x⌋₊
   let S := largeShift N (log x)
-  have hH : (harmonic (N + 1) : ℝ) ≤ 3 * log x := by
+  have hlogN : 1 + log (N + 1 : ℕ) ≤ 3 * log x := by
     have hlog : log (N + 1 : ℕ) ≤ log x + 1 := calc
       _ ≤ log (2 * x) := by
         apply log_le_log (by positivity)
@@ -221,7 +159,7 @@ private theorem card_shift_multiples_le {x : ℝ} (hx : 10 ≤ x) (hL : 1 ≤ lo
       _ ≤ _ := by
         rw [log_mul (by norm_num) hx0.ne']
         linarith [log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
-    linarith [harmonic_le_one_add_log (N + 1)]
+    linarith
   have hsum : (∑ p ∈ S, (p : ℝ)⁻¹) * log x ^ 12 ≤ 18 * log x ^ 2 := calc
     _ ≤ ∑ p ∈ S, ((p + 1).divisors.card : ℝ) * (p : ℝ)⁻¹ := by
       rw [sum_mul]
@@ -231,17 +169,16 @@ private theorem card_shift_multiples_le {x : ℝ} (hx : 10 ≤ x) (hL : 1 ≤ lo
     _ ≤ ∑ p ∈ Icc 1 N, ((p + 1).divisors.card : ℝ) * (p : ℝ)⁻¹ :=
       sum_le_sum_of_subset_of_nonneg (fun _ hp => (mem_largeShift.mp hp).1)
         (fun _ _ _ => by positivity)
-    _ ≤ 2 * (harmonic (N + 1) : ℝ) ^ 2 := shifted_reciprocal_sum_le N
+    _ ≤ 2 * (1 + log (N + 1 : ℕ)) ^ 2 := shifted_reciprocal_sum_le N
     _ ≤ 2 * (3 * log x) ^ 2 := by
+      have hN : 0 ≤ log (N + 1 : ℕ) := log_nonneg (by simp)
       gcongr
-      rw [harmonic_eq_sum_Icc, Rat.cast_sum]
-      exact sum_nonneg fun _ _ => by positivity
     _ = _ := by ring
   have hpow : log x ^ 4 ≤ log x ^ 12 :=
     pow_le_pow_right₀ hL (by norm_num)
   calc
     _ ≤ x * ∑ p ∈ S, (p : ℝ)⁻¹ :=
-      card_union_multiples_le hx0.le S id (fun _ hp => (mem_Icc.mp (mem_largeShift.mp hp).1).1)
+      card_union_multiples_le hx0.le S id
     _ ≤ x * (18 * log x ^ 2 / log x ^ 12) :=
       mul_le_mul_of_nonneg_left ((le_div_iff₀ (by positivity)).mpr hsum) hx0.le
     _ ≤ x * (18 * log x ^ 2 / log x ^ 4) := by gcongr
@@ -330,8 +267,7 @@ private theorem divisor_card_le_of_mem_compl {x : ℝ} {n : ℕ}
   calc
     _ ≤ ∏ p ∈ n.primeFactors, ((sigma 1 (p ^ n.factorization p)).divisors.card : ℝ) := by
       rw [hsigma, ← Nat.cast_prod]
-      exact Nat.cast_le.mpr (divisor_card_prod_le (fun p hp =>
-        (sigma_pos 1 _ (pow_ne_zero _ (Nat.prime_of_mem_primeFactors hp).ne_zero)).ne'))
+      exact Nat.cast_le.mpr divisor_card_prod_le
     _ ≤ (log x ^ 12) ^ n.primeFactors.card :=
       calc
         _ ≤ ∏ _p ∈ n.primeFactors, log x ^ 12 :=

@@ -9,11 +9,12 @@ Unlike the annihilator-witness criterion for equality of all the parameters, thi
 ## Depends on
 
 - [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md)
-- [The annihilator count for a finite local ring](common-annihilator.md)
+- [The annihilator of a semimodule](../../../local-rings/graduate-commutative-algebra/supports-and-annihilators/annihilator.md), for the notation $\operatorname{ann}(\mathfrak m)$.
 - [Cut sizes and minimum degree for a zero-divisor graph](cut-parameters.md)
 
 ## Proof depends on
 
+- [The annihilator count for a finite local ring](nonzero-annihilator-count.md)
 - [Common annihilators lie in every separating vertex cut](vertices-required-in-a-cut.md)
 - [Minimum edge cuts in a graph with a dominant vertex](edge-cuts-at-a-dominant-vertex.md)
 

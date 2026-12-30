@@ -138,12 +138,6 @@ private theorem W4_adj (a b : Fin 4) :
 private instance : DecidableRel W4.Adj := fun a b =>
   decidable_of_iff' _ (W4_adj a b)
 
-private theorem boxProd_adj_unfold (m : ℕ) (x y : Fin 4 × Fin m) :
-    (W4 □ SimpleGraph.pathGraph m).Adj x y ↔
-      (W4.Adj x.1 y.1 ∧ x.2 = y.2) ∨
-        ((SimpleGraph.pathGraph m).Adj x.2 y.2 ∧ x.1 = y.1) :=
-  boxProd_adj
-
 -- Horizontal matchings on `U ⊆ Fin 4`: fixed-point-free involutions using `W4`-edges.
 private def HorizPairing (U : Finset (Fin 4)) : Type :=
   { f : Fin 4 → Fin 4 //

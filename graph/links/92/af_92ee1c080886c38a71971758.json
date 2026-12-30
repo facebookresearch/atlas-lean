@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/ordered-sets/interval-orders/fishburn-theorem.md"}], "id": "af_92ee1c080886c38a71971758", "object": [{"location": {"declaration": "MathlibExt.Order.isIntervalOrder_iff_twoPlusTwo_free"}}]}

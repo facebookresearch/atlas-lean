@@ -27,7 +27,9 @@ $$
 
 ## Expansion
 
-Attach self-adjointness of multiplication by a real measurable function on its maximal domain (Teschl, §2.2, (2.22)–(2.27), pp. 68–69). Attach the integration formula for the image measure in §3.2, (3.68), p. 113.
+- Prove that for a Borel function $g:\mathbb R\to\mathbb C$, the adjoint of multiplication by $g$ on $\{u\in L^2(\nu):gu\in L^2(\nu)\}$ is multiplication by $\overline g$ on the same domain (Teschl, 2014, §2.2, (2.22)–(2.27), pp. 68–69).
+- Prove that multiplication by a real-valued Borel function on that domain is self-adjoint (Teschl, 2014, §2.2, p. 69).
+- Prove that for a real Borel function $h$ and the image measure $h_*\nu(B)=\nu(h^{-1}(B))$, $\int g\,d(h_*\nu)=\int g\circ h\,d\nu$ for every bounded Borel function $g$ (Teschl, 2014, §3.2, (3.67)–(3.68), p. 113).
 
 ## Sources
 

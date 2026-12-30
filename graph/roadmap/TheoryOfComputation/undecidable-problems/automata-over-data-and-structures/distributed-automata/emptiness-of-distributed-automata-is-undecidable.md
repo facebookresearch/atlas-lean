@@ -7,9 +7,6 @@ accepts some pointed graph at all.
 $\mathcal{A}$, it is undecidable whether $\mathcal{A}$ accepts some pointed directed path. The general emptiness problem, whether
 $\mathcal{A}$ accepts some pointed graph, is undecidable as well.
 
-By contrast, emptiness is decidable for *forgetful* distributed automata, in which the next state of a node does not depend on its
-own current state, and on directed paths forgetful automata are equivalent to finite word automata.
-
 ## Depends on
 
 - [Distributed automata](distributed-automata.md)
@@ -18,17 +15,14 @@ own current state, and on directed paths forgetful automata are equivalent to fi
 ## Proof depends on
 
 - [The halting problem for single-tape machines is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [A distributed automaton that follows a Turing machine along a directed path](distributed-automata-following-a-turing-machine-along-a-path.md)
+- [Distributed automata whose graph emptiness agrees with their path emptiness](reducing-graph-emptiness-to-path-emptiness.md)
 
-## Expansion
+## Remarks
 
-The proof reduces the halting problem for deterministic one-tape Turing machines started on the empty tape; the linked page states halting of a fixed machine on given inputs, from which blank-tape halting of a given machine follows by the standard step of building, for each input, a machine that writes it and then runs the fixed one. Since communication
-along a directed path goes only one way, the tape cannot be laid out along the path; instead space and time are exchanged: the
-$i$-th node of the path stays waiting for a number of rounds and then plays the role of a time step of the machine, its state
-holding the contents of the currently visited cell, so that the run of the automaton along the path traces the computation. The
-automaton accepts some pointed directed path exactly when the machine halts. For the general problem, make the automaton
-*monovisioned*: it enters a rejecting sink whenever a node sees more than one state among its incoming neighbors or sees the
-sink. Every nonempty language contains a pointed directed tree (by unraveling), and a monovisioned automaton accepting a tree
-also accepts a directed path, so the two emptiness problems coincide for monovisioned automata.
+The source's claims beyond the statement above.
+
+- Emptiness is decidable for *forgetful* distributed automata, in which the next state of a node does not depend on its own current state, and on directed paths forgetful automata are equivalent to finite word automata (Theorem 4 and Proposition 2 of the source).
 
 ## Sources
 

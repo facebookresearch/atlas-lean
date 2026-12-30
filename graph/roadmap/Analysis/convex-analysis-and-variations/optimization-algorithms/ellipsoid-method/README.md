@@ -34,6 +34,7 @@ Volumes of ellipsoids are proportional to $\sqrt{\det A}$, and the determinant o
 - [Volume after $k$ central-cut steps](volume-ratio-pow-lt-exp.md)
 - [Invariant of the ellipsoid method](ellipsoid-run-invariant.md)
 - [The ellipsoid method finds a point](ellipsoid-run-finds-point.md)
+- [Volume of an ellipsoid cut to a thin slab away from one of its points](thin-slab-cut-of-an-ellipsoid.md)
 
 ## Related topics
 

@@ -61,31 +61,11 @@ open scoped Real Manifold MatrixGroups ModularForm Topology
 
 namespace FrickeCuspTransport
 
+open EisensteinPowMul.WeightLoweringCriterion (exists_E₄_ne_zero exists_E₆_ne_zero)
+
 local notation "Δ" => ModularForm.discriminant
 
 section Analytic
-
-private theorem differentiableAt_comp_ofComplex {u : ℍ →
-    ℂ} (hu : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) u) (τ : ℍ) :
-    DifferentiableAt ℂ (u ∘ ofComplex) (τ : ℂ) :=
-  UpperHalfPlane.mdifferentiableAt_iff.1 (hu τ)
-
-private theorem eq_zero_of_mul_eq_zero {u v : ℍ → ℂ} (hu : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) u)
-    (hv : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) v) (huv : ∀ τ : ℍ, u τ * v τ = 0) {τ₀ : ℍ} (hv0 : v τ₀ ≠ 0) :
-    u = 0 := by
-  have hvc : ContinuousAt (v ∘ ofComplex) (τ₀ : ℂ) :=
-      (differentiableAt_comp_ofComplex hv τ₀).continuousAt
-  have hv0' : (v ∘ ofComplex) (τ₀ : ℂ) ≠ 0 := by simpa [Function.comp, ofComplex_apply] using hv0
-  have hu0 : (u ∘ ofComplex) =ᶠ[𝓝 (τ₀ : ℂ)] 0 := by
-    filter_upwards [hvc.eventually_ne hv0'] with z hz
-    have := huv (ofComplex z)
-    simp only [Function.comp_apply, Pi.zero_apply] at hz ⊢
-    exact (mul_eq_zero.1 this).resolve_right hz
-  have hEq := ((UpperHalfPlane.mdifferentiable_iff.1 hu).analyticOnNhd
-    isOpen_upperHalfPlaneSet).eqOn_zero_of_preconnected_of_eventuallyEq_zero
-    (convex_halfSpace_im_gt 0).isPreconnected τ₀.im_pos hu0
-  funext τ
-  simpa [Function.comp, ofComplex_apply] using hEq τ.im_pos
 
 private theorem exists_ne_zero {v : ℍ → ℂ} (hv : v ≠ 0) : ∃ τ, v τ ≠ 0 := by
   by_contra h
@@ -99,26 +79,10 @@ private theorem pow_ne_zero_fun {v : ℍ → ℂ} (hv : v ≠ 0) (p : ℕ) : v ^
   simp only [Pi.pow_apply, Pi.zero_apply] at this
   exact pow_ne_zero p hτ this
 
-private theorem mdifferentiable_disc : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (Δ : ℍ → ℂ) := by
-  rw [← CuspForm.coe_discriminant]; exact CuspForm.discriminant.holo'
-
-private theorem disc_ne_zero (τ : ℍ) : Δ τ ≠ 0 := discriminant_ne_zero τ
-
-private theorem periodic_disc_one : Periodic ((Δ : ℍ → ℂ) ∘ ofComplex) 1 := by
-  have := SlashInvariantFormClass.periodic_comp_ofComplex CuspForm.discriminant
-      one_mem_strictPeriods_SL
-  rwa [CuspForm.coe_discriminant] at this
-
-private theorem isBoundedAtImInfty_disc : IsBoundedAtImInfty (Δ : ℍ → ℂ) := by
-  have := ModularFormClass.bdd_at_infty CuspForm.discriminant
-  rwa [CuspForm.coe_discriminant] at this
-
-private theorem periodic_ofComplex_natCast {g : ℍ → ℂ} (h : Periodic (g ∘ ofComplex) 1) (n : ℕ) :
-    Periodic (g ∘ ofComplex) n := by
-  simpa using h.nat_mul n
-
-private theorem periodic_disc (N : ℕ) : Periodic ((Δ : ℍ → ℂ) ∘ ofComplex) N :=
-    periodic_ofComplex_natCast periodic_disc_one N
+private theorem periodic_disc (N : ℕ) : Periodic ((Δ : ℍ → ℂ) ∘ ofComplex) N := by
+  simpa only [Complex.ofReal_one, mul_one, CuspForm.coe_discriminant] using
+    (SlashInvariantFormClass.periodic_comp_ofComplex CuspForm.discriminant
+      one_mem_strictPeriods_SL).nat_mul N
 
 private theorem periodic_sub {g g' : ℍ → ℂ} {c : ℂ} (h : Periodic (g ∘ ofComplex) c)
     (h' : Periodic (g' ∘ ofComplex) c) : Periodic ((g - g') ∘ ofComplex) c := by
@@ -140,28 +104,14 @@ private theorem mdifferentiable_inv {g : ℍ → ℂ} (hg : MDifferentiable 𝓘
 private theorem mdifferentiable_div_disc_pow {g : ℍ →
     ℂ} (hg : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g) (r : ℕ) :
     MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (fun τ => g τ / Δ τ ^ r) := by
-  have := hg.mul (mdifferentiable_inv (mdifferentiable_disc.pow r) fun τ =>
-      pow_ne_zero _ (disc_ne_zero τ))
+  have := hg.mul (mdifferentiable_inv (CuspForm.discriminant.holo'.pow r) fun τ =>
+      pow_ne_zero _ (discriminant_ne_zero τ))
   exact this
 
-private theorem tendsto_E {k : ℕ} (hk3 : 3 ≤ k) (hk2 : Even k) :
-    Tendsto (⇑(ModularForm.E hk3) : ℍ → ℂ) atImInfty (𝓝 1) := by
-  have hanal := ModularFormClass.analyticAt_cuspFunction_zero (ModularForm.E hk3) one_pos
-    one_mem_strictPeriods_SL
-  have hper :=
-      SlashInvariantFormClass.periodic_comp_ofComplex (ModularForm.E hk3) one_mem_strictPeriods_SL
-  have hval : cuspFunction 1 (⇑(ModularForm.E hk3)) 0 = 1 := by
-    have h0 := qExpansion_coeff (⇑(ModularForm.E hk3)) (h := (1 : ℝ)) 0
-    rw [EisensteinSeries.E_qExpansion_coeff_zero hk3 hk2] at h0
-    simpa using h0.symm
-  have := (hanal.continuousAt.tendsto.comp (qParam_tendsto_atImInfty one_pos)).congr
-    (fun τ => eq_cuspFunction τ one_ne_zero hper)
-  simpa [hval] using this
-
 private theorem tendsto_E₄ : Tendsto (⇑E₄ : ℍ → ℂ) atImInfty (𝓝 1) :=
-    tendsto_E (by norm_num) ⟨2, rfl⟩
+    EisensteinSeries.tendsto_E_atImInfty (k := 4)
 private theorem tendsto_E₆ : Tendsto (⇑E₆ : ℍ → ℂ) atImInfty (𝓝 1) :=
-    tendsto_E (by norm_num) ⟨3, rfl⟩
+    EisensteinSeries.tendsto_E_atImInfty (k := 6)
 
 private theorem bdd_of_mul_tendsto_one {h e : ℍ → ℂ} (hhe : IsBoundedAtImInfty (h * e))
     (he : Tendsto e atImInfty (𝓝 1)) : IsBoundedAtImInfty h := by
@@ -180,33 +130,6 @@ private theorem bdd_pow {f : ℍ →
     simp only [pow_zero]
     exact Filter.const_boundedAtFilter atImInfty (1 : ℂ)
   | succ n ih => rw [pow_succ]; exact ih.mul hf
-
-private theorem mem_SL (A : SL(2, ℤ)) : (A : GL (Fin 2) ℝ) ∈ 𝒮ℒ := ⟨A, rfl⟩
-
-private theorem E₄_smul (A : SL(2, ℤ)) (τ : ℍ) :
-    E₄ (A • τ) = denom (A : GL (Fin 2) ℝ) τ ^ (4 : ℤ) * E₄ τ := by
-  have := SlashInvariantForm.slash_action_eqn'' E₄ (Γ := 𝒮ℒ) (γ := (A : GL (Fin 2) ℝ)) (mem_SL A) τ
-  rw [← ModularGroup.sl_moeb] at this
-  exact_mod_cast this
-
-private theorem disc_smul (A : SL(2, ℤ)) (τ : ℍ) :
-    Δ (A • τ) = denom (A : GL (Fin 2) ℝ) τ ^ (12 : ℤ) * Δ τ := by
-  have := SlashInvariantForm.slash_action_eqn'' CuspForm.discriminant (Γ := 𝒮ℒ)
-    (γ := (A : GL (Fin 2) ℝ)) (mem_SL A) τ
-  rw [CuspForm.coe_discriminant, ← ModularGroup.sl_moeb] at this
-  exact this
-
-private theorem exists_E₄_ne_zero : ∃ τ : ℍ, E₄ τ ≠ 0 := by
-  by_contra h
-  push Not at h
-  have : (E₄ : ModularForm 𝒮ℒ 4) = 0 := DFunLike.ext _ _ fun τ => by simpa using h τ
-  exact EisensteinSeries.E_ne_zero (by norm_num) ⟨2, rfl⟩ this
-
-private theorem exists_E₆_ne_zero : ∃ τ : ℍ, E₆ τ ≠ 0 := by
-  by_contra h
-  push Not at h
-  have : (E₆ : ModularForm 𝒮ℒ 6) = 0 := DFunLike.ext _ _ fun τ => by simpa using h τ
-  exact EisensteinSeries.E_ne_zero (by norm_num) ⟨3, rfl⟩ this
 
 end Analytic
 
@@ -230,39 +153,10 @@ variable (L : ℍ → PeriodPair) (hL : ∀ τ : ℍ, (L τ).ω₁ = (τ : ℂ) 
     (hφ : ∀ z : ↥K, (z : ℂ) = Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ)) →
       φ z = Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ)) ^ s)
 
-private abbrev Idx (N : ℕ) : Type := Option {v : Fin 2 → ZMod N // v ≠ 0}
-
-private def gen (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) : Idx N → ℍ → ℂ :=
-  fun o => o.elim jf fun v => fricke (t v.1)
-
-private def ev (t : (Fin 2 → ZMod N) → (Fin 2 →
-    ZMod N)) (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) : ℍ → ℂ :=
-  MvPolynomial.aeval (gen fricke jf t) (MvPolynomial.map ψ R)
-
-private def ds (s : ℕ) (v : Fin 2 → ZMod N) : Fin 2 → ZMod N := ![v 0, (s : ZMod N) * v 1]
-
-omit [NeZero N] in
-private theorem ds_ne_zero {s : ℕ} (hs : s.Coprime N) {v : Fin 2 →
-    ZMod N} (hv : v ≠ 0) : ds s v ≠ 0 := by
-  intro h
-  apply hv
-  have h0 : v 0 = 0 := by simpa [ds] using congrFun h 0
-  have h1 : (s : ZMod N) * v 1 = 0 := by simpa [ds] using congrFun h 1
-  have hu : IsUnit (s : ZMod N) := (ZMod.unitOfCoprime s hs).isUnit
-  have h1' : v 1 = 0 := by simpa using hu.mul_left_cancel (h1.trans (mul_zero _).symm)
-  funext i; fin_cases i <;> simp [h0, h1']
-
-omit [NeZero N] in
-private theorem ev_mul (t : (Fin 2 → ZMod N) → (Fin 2 →
-    ZMod N)) (ψ : K →+* ℂ) (R S : MvPolynomial (Idx N) K) :
-    ev fricke jf K t ψ (R * S) = ev fricke jf K t ψ R * ev fricke jf K t ψ S := by
-  simp [ev]
-
-omit [NeZero N] in
-private theorem ev_pow (t : (Fin 2 → ZMod N) → (Fin 2 →
-    ZMod N)) (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) (n : ℕ) :
-    ev fricke jf K t ψ (R ^ n) = ev fricke jf K t ψ R ^ n := by
-  simp [ev]
+open FrickeQuotientSigmaTransport.FrickeTransport renaming
+  sigmaTransportIdx → Idx, sigmaTransportGen → gen, sigmaTransportEv → ev, sigmaTransportDiag → ds,
+  sigmaTransportDiag_ne_zero → ds_ne_zero, sigmaTransportEv_mul → ev_mul,
+  sigmaTransportEv_pow → ev_pow, mdifferentiable_sigmaTransportEv → mdifferentiable_ev
 
 omit [NeZero N] in
 private theorem ev_sub (t : (Fin 2 → ZMod N) → (Fin 2 →
@@ -283,54 +177,26 @@ private theorem ev_C (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ψ : K →
       Algebra.algebraMap_self,
     RingHom.id_apply]
 
-include hL hW hfricke in
-private theorem mdifferentiable_fricke {v : Fin 2 →
-    ZMod N} (hv : v ≠ 0) : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (fricke v) :=
-  ModularForm.mdifferentiable_frickeFunction N L hL W hW fricke hfricke hv
-
-include hjf in
-private theorem mdifferentiable_jf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) jf := by
-  have : jf = fun τ => E₄ τ ^ 3 / Δ τ := funext hjf
-  rw [this]
-  intro τ
-  exact ((E₄.holo' τ).pow 3).div (mdifferentiable_disc τ) (discriminant_ne_zero τ)
-
-include hL hW hfricke hjf in
-private theorem mdifferentiable_gen (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ht : ∀ v,
-    v ≠ 0 → t v ≠ 0)
-    (o : Idx N) : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (gen fricke jf t o) := by
-  cases o with
-  | none => exact mdifferentiable_jf jf hjf
-  | some v => exact mdifferentiable_fricke L hL W hW fricke hfricke (ht v.1 v.2)
-
-include hL hW hfricke hjf in
-private theorem mdifferentiable_ev (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ht : ∀ v,
-    v ≠ 0 → t v ≠ 0)
-    (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (ev fricke jf K t ψ
-        R) := by
-  rw [ev]
-  induction (MvPolynomial.map ψ R) using MvPolynomial.induction_on with
-  | C c => rw [MvPolynomial.aeval_C]; exact mdifferentiable_const
-  | add p q hp hq => rw [map_add]; exact hp.add hq
-  | mul_X p o hp =>
-      rw [map_mul, MvPolynomial.aeval_X]
-      exact hp.mul (mdifferentiable_gen L hL W hW fricke hfricke jf hjf t ht o)
-
 include hjf in
 private theorem jf_smul (α : SL(2, ℤ)) (τ : ℍ) : jf (α • τ) = jf τ := by
   have hd : denom (α : GL (Fin 2) ℝ) τ ≠ 0 := denom_ne_zero _ τ
   have hΔ : Δ τ ≠ 0 := discriminant_ne_zero τ
-  rw [hjf, hjf, disc_smul, E₄_smul]
+  have hα : (α : GL (Fin 2) ℝ) ∈ 𝒮ℒ := ⟨α, rfl⟩
+  have hE := SlashInvariantForm.slash_action_eqn'' E₄ hα τ
+  have hD := SlashInvariantForm.slash_action_eqn'' CuspForm.discriminant hα τ
+  rw [← ModularGroup.sl_moeb] at hE hD
+  rw [CuspForm.coe_discriminant] at hD
+  rw [hjf, hjf, hD, hE]
   field_simp
 
 include hjf in
 private theorem E₄_cube_eq (τ : ℍ) : E₄ τ ^ 3 = jf τ * Δ τ := by
-  rw [hjf]; field_simp [disc_ne_zero τ]
+  rw [hjf]; field_simp [discriminant_ne_zero τ]
 
 include hjf in
 private theorem E₆_sq_eq (τ : ℍ) : E₆ τ ^ 2 = (jf τ - 1728) * Δ τ := by
   have h := discriminant_eq_E₄_cube_sub_E₆_sq τ
-  rw [hjf, sub_mul, div_mul_cancel₀ _ (disc_ne_zero τ)]
+  rw [hjf, sub_mul, div_mul_cancel₀ _ (discriminant_ne_zero τ)]
   linear_combination (1728 : ℂ) * h
 
 include hjf in
@@ -518,8 +384,6 @@ private theorem transportT {u : ℍ →
       hfricke jf hjf K hK
     s hs φ hφ u hu P Q hQ0 huQ
 
-private theorem natCast_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (NeZero.pos N)
-
 private theorem eq_of_TD {u F₁ F₂ : ℍ →
     ℂ} (h₁ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) F₁) (h₂ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) F₂)
     {m₁ m₂ : ℕ} (hT₁ : TD (N := N) K φ m₁ u F₁) (hT₂ : TD (N := N) K φ m₂ u F₂) : F₁ = F₂ := by
@@ -530,19 +394,18 @@ private theorem eq_of_TD {u F₁ F₂ : ℍ →
     ext n
     obtain ⟨z, hz⟩ : ∃ z : K, (z : ℂ) = (qExpansion N (u * Δ ^ M)).coeff n := ⟨⟨_, hmem n⟩, rfl⟩
     rw [hco₁ n z hz, hco₂ n z hz]
-  have hmd₁ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (F₁ * Δ ^ M) := h₁.mul (mdifferentiable_disc.pow M)
-  have hmd₂ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (F₂ * Δ ^ M) := h₂.mul (mdifferentiable_disc.pow M)
-  have han₁ := analyticAt_cuspFunction_zero (natCast_pos (N := N)) hper₁ hmd₁ hbd₁
-  have han₂ := analyticAt_cuspFunction_zero (natCast_pos (N := N)) hper₂ hmd₂ hbd₂
+  have hmd₁ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (F₁ * Δ ^ M) := h₁.mul (CuspForm.discriminant.holo'.pow M)
+  have hmd₂ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (F₂ * Δ ^ M) := h₂.mul (CuspForm.discriminant.holo'.pow M)
+  have hN : (0 : ℝ) < N := Nat.cast_pos.mpr (NeZero.pos N)
+  have han₁ := analyticAt_cuspFunction_zero hN hper₁ hmd₁ hbd₁
+  have han₂ := analyticAt_cuspFunction_zero hN hper₂ hmd₂ hbd₂
   have hzero : qExpansion N (F₁ * Δ ^ M - F₂ * Δ ^ M) = 0 := by
     rw [qExpansion_sub han₁ han₂, hexp, sub_self]
-  rw [qExpansion_eq_zero_iff (natCast_pos (N :=
-      N)) (periodic_sub hper₁ hper₂) (hmd₁.sub hmd₂) (hbd₁.sub hbd₂)]
-    at hzero
+  rw [qExpansion_eq_zero_iff hN (periodic_sub hper₁ hper₂) (hmd₁.sub hmd₂) (hbd₁.sub hbd₂)] at hzero
   funext τ
   have := congrFun hzero τ
   simp only [Pi.sub_apply, Pi.mul_apply, Pi.pow_apply, Pi.zero_apply] at this
-  have hΔ : Δ τ ^ M ≠ 0 := pow_ne_zero _ (disc_ne_zero τ)
+  have hΔ : Δ τ ^ M ≠ 0 := pow_ne_zero _ (discriminant_ne_zero τ)
   have : (F₁ τ - F₂ τ) * Δ τ ^ M = 0 := by rw [sub_mul]; exact this
   exact sub_eq_zero.1 ((mul_eq_zero.1 this).resolve_right hΔ)
 
@@ -552,7 +415,7 @@ private theorem isZero_of_TD {u u' : ℍ →
     IsZeroAtImInfty (u' * Δ ^ r) := by
   set M : ℕ := m₀ + 1 + r with hM
   obtain ⟨⟨hper, hbd, hmem⟩, ⟨hper', hbd', -⟩, hco⟩ := hT M (by omega)
-  have hΔ : ∀ τ : ℍ, Δ τ ≠ 0 := disc_ne_zero
+  have hΔ : ∀ τ : ℍ, Δ τ ≠ 0 := discriminant_ne_zero
   have gen_facts : ∀ (w : ℍ → ℂ),
       MDifferentiable 𝓘(ℂ) 𝓘(ℂ) w → Periodic ((w * Δ ^ M) ∘ ofComplex) N →
       let F : ℍ → ℂ := fun τ => w τ * Δ τ ^ r / Δ τ
@@ -575,7 +438,7 @@ private theorem isZero_of_TD {u u' : ℍ →
     · have hq : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (fun τ : ℍ => Δ τ ^ r / Δ τ) := by
         have h' : (fun τ : ℍ => Δ τ ^ r / Δ τ) = (fun τ => (Δ ^ r : ℍ → ℂ) τ / Δ τ ^ 1) := by
           funext τ; simp
-        rw [h']; exact mdifferentiable_div_disc_pow (mdifferentiable_disc.pow r) 1
+        rw [h']; exact mdifferentiable_div_disc_pow (CuspForm.discriminant.holo'.pow r) 1
       have : F = w * fun τ => Δ τ ^ r / Δ τ := by funext τ; simp only [F, Pi.mul_apply]; ring
       rw [this]; exact hw.mul hq
     · rw [hFeq]; exact periodic_div_disc_pow hwper (m₀ + 2)
@@ -619,11 +482,12 @@ private theorem transport_pow_div (p q : ℕ) (E : ℍ → ℂ) (J₀ : MvPolyno
   set J : ℍ → ℂ := 𝔢 J₀ with hJdef
   have hJhol : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) J :=
       mdifferentiable_ev L hL W hW fricke hfricke jf hjf K id (fun v hv => hv) _ J₀
-  have hΔ : ∀ τ : ℍ, Δ τ ≠ 0 := disc_ne_zero
+  have hΔ : ∀ τ : ℍ, Δ τ ≠ 0 := discriminant_ne_zero
   have hΔm : ∀ τ : ℍ, Δ τ ^ m ≠ 0 := fun τ => pow_ne_zero _ (hΔ τ)
+  have hΔhol : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (Δ : ℍ → ℂ) := CuspForm.discriminant.holo'
   let W₁ : ℍ → ℂ := fun τ => G τ * Δ τ ^ q / (Δ τ ^ m) ^ p
   have hW₁hol : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) W₁ := by
-    have := mdifferentiable_div_disc_pow (hG.mul (mdifferentiable_disc.pow q)) (m * p)
+    have := mdifferentiable_div_disc_pow (hG.mul (hΔhol.pow q)) (m * p)
     convert this using 1
     funext τ; simp only [W₁, pow_mul, Pi.mul_apply, Pi.pow_apply]
   have huW : ∀ τ : ℍ, u τ ^ p = J τ ^ q * W₁ τ := by
@@ -637,10 +501,10 @@ private theorem transport_pow_div (p q : ℕ) (E : ℍ → ℂ) (J₀ : MvPolyno
   have hden : 𝔢 (J₀ ^ q * Q ^ p) ≠ 0 := by
     rw [ev_mul, ev_pow, ev_pow]
     intro h0
-    obtain ⟨τ₀, hτ₀⟩ := exists_ne_zero (pow_ne_zero_fun hQ0 p)
-    have hz := eq_zero_of_mul_eq_zero (hJhol.pow q)
-      ((mdifferentiable_ev L hL W hW fricke hfricke jf hjf K id (fun v hv => hv) _ Q).pow p)
-      (fun τ => by simpa using congrFun h0 τ) hτ₀
+    have hQ := mdifferentiable_ev L hL W hW fricke hfricke jf hjf K id
+      (fun v hv => hv) (algebraMap K ℂ) Q
+    have hz := ((UpperHalfPlane.mul_eq_zero_iff (hJhol.pow q) (hQ.pow p)).mp h0).resolve_right
+      (pow_ne_zero_fun hQ0 p)
     obtain ⟨τ₁, hτ₁⟩ := hJ0
     exact pow_ne_zero q hτ₁ (by simpa using congrFun hz τ₁)
   have hW₁Q : W₁ * 𝔢 (J₀ ^ q * Q ^ p) = 𝔢 (P ^ p) := by
@@ -659,14 +523,13 @@ private theorem transport_pow_div (p q : ℕ) (E : ℍ → ℂ) (J₀ : MvPolyno
       simp only [Pi.mul_apply, Pi.pow_apply, Pi.sub_apply] at e1 e2 ⊢
       rw [← e2, mul_pow] at e1
       linear_combination -e1
-    obtain ⟨τ₀, hτ₀⟩ := exists_ne_zero (pow_ne_zero_fun hQ'0 p)
-    have := eq_zero_of_mul_eq_zero ((hF.pow p).sub ((hJhol.pow q).mul hW₁'))
-      ((mdifferentiable_ev L hL W hW fricke hfricke jf hjf K (ds s) (fun v hv =>
-          ds_ne_zero hs hv) φ Q).pow p)
-      hrel hτ₀
-    exact sub_eq_zero.1 this
+    have hQ := mdifferentiable_ev L hL W hW fricke hfricke jf hjf K (ds s)
+      (fun v hv => ds_ne_zero hs hv) φ Q
+    have hdiff := (hF.pow p).sub ((hJhol.pow q).mul hW₁')
+    have hz := (UpperHalfPlane.mul_eq_zero_iff hdiff (hQ.pow p)).mp (funext hrel)
+    exact sub_eq_zero.1 (hz.resolve_right (pow_ne_zero_fun hQ'0 p))
   refine ⟨fun τ => W₁' τ * (Δ τ ^ m) ^ p / Δ τ ^ q, ?_, fun τ => ?_⟩
-  · have := mdifferentiable_div_disc_pow (hW₁'.mul ((mdifferentiable_disc.pow m).pow p)) q
+  · have := mdifferentiable_div_disc_pow (hW₁'.mul ((hΔhol.pow m).pow p)) q
     convert this using 1
   · have h1 := congrFun hFW τ
     simp only [Pi.pow_apply, Pi.mul_apply] at h1
@@ -685,7 +548,7 @@ private theorem Φ_apply (f : CuspForm (Γ₁ℝ N) k) (τ : ℍ) : Φ (a := a) 
 omit [NeZero N] in
 private theorem Φ_mul_disc (f : CuspForm (Γ₁ℝ N) k) (τ : ℍ) :
     f τ * (E₄ τ ^ a * E₆ τ ^ b) = Φ (a := a) (b := b) (m := m) f τ * Δ τ ^ m := by
-  rw [Φ_apply, div_mul_cancel₀ _ (pow_ne_zero _ (disc_ne_zero τ))]
+  rw [Φ_apply, div_mul_cancel₀ _ (pow_ne_zero _ (discriminant_ne_zero τ))]
 
 omit [NeZero N] in
 private theorem mdifferentiable_Φ (f : CuspForm (Γ₁ℝ N) k) : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (Φ (a :=
@@ -703,7 +566,7 @@ private theorem main (f : CuspForm (Γ₁ℝ N) k) (P Q : MvPolynomial (Idx N) K
     funext τ
     have h1 := hid τ
     simp only [Pi.mul_apply]
-    apply mul_left_cancel₀ (pow_ne_zero m (disc_ne_zero τ))
+    apply mul_left_cancel₀ (pow_ne_zero m (discriminant_ne_zero τ))
     rw [← h1, Φ_mul_disc f τ]
     ring
   obtain ⟨h₁, h₂, h₃, h₄⟩ :=
@@ -738,10 +601,10 @@ private theorem main (f : CuspForm (Γ₁ℝ N) k) (P Q : MvPolynomial (Idx N) K
       have e2 := congrFun hF₂Q τ
       simp only [Pi.mul_apply, Pi.sub_apply] at e1 e2 ⊢
       rw [sub_mul, e1, e2, sub_self]
-    obtain ⟨τ₀, hτ₀⟩ := exists_ne_zero hQ'γ
-    have hz := eq_zero_of_mul_eq_zero ((mdifferentiable_cw hF γ).sub hF₂)
-      (mdifferentiable_ev L hL W hW fricke hfricke jf hjf K (ds s) (fun v hv =>
-          ds_ne_zero hs hv) φ _) hdiff hτ₀
+    have hQ := mdifferentiable_ev L hL W hW fricke hfricke jf hjf K (ds s)
+      (fun v hv => ds_ne_zero hs hv) φ (MvPolynomial.rename (idxMap γ') Q)
+    have hz := ((UpperHalfPlane.mul_eq_zero_iff ((mdifferentiable_cw hF γ).sub hF₂) hQ).mp
+      (funext hdiff)).resolve_right hQ'γ
     intro τ
     have := congrFun hz τ
     simp only [Pi.sub_apply, Pi.zero_apply, sub_eq_zero, cw_apply] at this
@@ -794,10 +657,10 @@ private theorem main (f : CuspForm (Γ₁ℝ N) k) (P Q : MvPolynomial (Idx N) K
       have e2 := congrFun hF₂Q τ
       simp only [Pi.mul_apply, Pi.sub_apply] at e1 e2 ⊢
       rw [sub_mul, e1, e2, sub_self]
-    obtain ⟨τ₀, hτ₀⟩ := exists_ne_zero hQ'A
-    have hz := eq_zero_of_mul_eq_zero ((mdifferentiable_cw hF A).sub hF₂)
-      (mdifferentiable_ev L hL W hW fricke hfricke jf hjf K (ds s) (fun v hv =>
-          ds_ne_zero hs hv) φ _) hdiff hτ₀
+    have hQ := mdifferentiable_ev L hL W hW fricke hfricke jf hjf K (ds s)
+      (fun v hv => ds_ne_zero hs hv) φ (MvPolynomial.rename (idxMap A') Q)
+    have hz := ((UpperHalfPlane.mul_eq_zero_iff ((mdifferentiable_cw hF A).sub hF₂) hQ).mp
+      (funext hdiff)).resolve_right hQ'A
     have hcwF₂ : cw F A = F₂ := sub_eq_zero.1 hz
     have : (F ∘ (A • ·)) = cw F A := rfl
     rw [this, hcwF₂]

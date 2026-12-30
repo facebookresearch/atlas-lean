@@ -94,7 +94,11 @@ private lemma norm_phase (x : ℝ) : ‖E x‖ = 1 := by
 
 -- Keep the last weight free. At each step we choose the preceding weight using the
 -- actual increment; its imaginary part pays exactly for the variation of the weights.
-private lemma norm_sum_away {l u k : ℤ} (hlu : l ≤ u) {δ : ℝ} (hδ : 0 < δ)
+/-- **First-derivative bound between successive integers.** Let $l≤u$ and $k$ be integers,
+and $δ>0$. If $f$ is differentiable on the real line with nondecreasing derivative on
+$[l,u]$ taking values in $[k+δ,k+1-δ]$, the sum of $e^{2π i f(n)}$ over the integers
+in $[l,u]$ has modulus at most $2/δ+1$. -/
+public lemma norm_sum_away {l u k : ℤ} (hlu : l ≤ u) {δ : ℝ} (hδ : 0 < δ)
     {f : ℝ → ℝ} (hf : Differentiable ℝ f)
     (hm : MonotoneOn (deriv f) (Set.Icc (l : ℝ) u))
     (hl : (k : ℝ) + δ ≤ deriv f l) (hu : deriv f u ≤ k + 1 - δ) :

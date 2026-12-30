@@ -34,6 +34,7 @@ public import MathlibExt.Combinatorics.Words.PeriodicRelativePosition
 public import MathlibExt.Combinatorics.Words.PisaEigenvector
 public import MathlibExt.Combinatorics.Words.PisaPositionReconstruction
 public import MathlibExt.Combinatorics.Words.PisaRelativePosition
+public import MathlibExt.Combinatorics.Words.LinearRelativePositions
 public import MathlibExt.Combinatorics.Words.RelativePositionBinaryWords
 public import MathlibExt.Combinatorics.Words.RelativePositionFrequency
 public import MathlibExt.Combinatorics.Words.RelativePositionIncrements
@@ -49,11 +50,13 @@ public import MathlibExt.Combinatorics.Words.ThueMorseRelativePosition
 public import MathlibExt.Combinatorics.Words.RelativePositionReflection
 public import MathlibExt.Combinatorics.RelativePositionBinaryWordsPrimitiveFixedPointMeanValues
 public import MathlibExt.Combinatorics.RelativePositionBinaryWordsRelativePositionIsomorphicIffThueMorse
+public import MathlibExt.Combinatorics.RelativePositionBinaryWordsFrequencyOfTendstoRelativePositionDiv
 public import MathlibExt.Combinatorics.RelativePositionBinaryWordsLetterPositionDiffIsomorphicIffFibonacci
 public import MathlibExt.Combinatorics.RelativePositionBinaryWordsLetterPositionDiffCodingsIffFibonacciReflect
 public import MathlibExt.Combinatorics.RelativePositionBinaryWordsRelativePositionEventuallyEqLinear
 public import MathlibExt.Combinatorics.RelativePositionBinaryWordsLetterPositionDiffCodingsIffFibonacci
 public import MathlibExt.Combinatorics.RelativePositionBinaryWordsPrimitiveRelativePositionDivTendstoOneIff
+public import MathlibExt.Combinatorics.RelativePositionBinaryWordsRelativePositionSelfCodingIffCloneThueMorse
 
 /-!
 # Relative position in binary words (Coons–Ramsey–Strungaru)
@@ -80,27 +83,6 @@ The Fibonacci word `f = abaab⋯` is `fun i => !fibInf i` (`fibInf` encodes `a` 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-open Filter Topology in
-/-- **The frequency of $b$ from the growth of the relative position.** Let $w$ be an infinite
-binary word in which both letters $a$ and $b$ occur infinitely often, let $r$ be its relative
-position function, and suppose that $r(n)/n$ converges to $L$ in the extended real line
-$[-\infty, \infty]$. Let $\#_b(m)$ be the number of letters $b$ among the first $m$ letters of
-$w$. Then $\#_b(m)/m$ converges, and its limit, the frequency of $b$ in $w$, is $0$ if
-$L = \infty$, $1$ if $L = -\infty$, $1/2$ if $L = 0$, and
-$(2 + L - \sqrt{4 + L^2})/(2L)$ if $L$ is a nonzero real number.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Proposition 33
-(`jis-2025-25.1.5-prop-33`). -/
-public theorem_wanted frequency_of_tendsto_relativePosition_div {w : ℕ → Bool}
-    (hw : BothLettersInfinite w) {L : EReal}
-    (hL : Tendsto (fun n : ℕ => (((relativePosition w n : ℝ) / n : ℝ) : EReal)) atTop (𝓝 L)) :
-    let freqB := fun m : ℕ => (letterCount w false m : ℝ) / m
-    (L = ⊤ → Tendsto freqB atTop (𝓝 0)) ∧ (L = ⊥ → Tendsto freqB atTop (𝓝 1)) ∧
-      (L = 0 → Tendsto freqB atTop (𝓝 (1 / 2))) ∧
-      ∀ x : ℝ, L = x → x ≠ 0 →
-        Tendsto freqB atTop (𝓝 ((2 + x - Real.sqrt (4 + x ^ 2)) / (2 * x)))
 
 open Filter Topology in
 /-- **Mean values of the position functions.** Let $w$ be an infinite word over $\{a, b\}$ in
@@ -173,34 +155,6 @@ public theorem_wanted pisa_frequency_tfae (j m : ℕ) (hj : 1 ≤ j) (hm : 1 ≤
           (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ).map (Nat.cast : ℕ → ℝ)).mulVec ![τ,
           1] = c • ![τ, 1]].TFAE
 
-/-- **Words with linear relative position function.** For integers $k, l, m \ge 0$ write
-$\sigma_{k,l,m}$ for the substitution $a \mapsto a^k b a^l$, $b \mapsto a^m$, and for a binary
-word $v$ let $r_v(n) = p_{b,v}(n) - p_{a,v}(n)$, where $p_{\alpha,v}(n)$ is the position (counted
-from $0$) of the $n$-th occurrence of the letter $\alpha$ in $v$.
-(a) For every $j \ge 1$, the word $v = (a^j b^j)^\omega$ has $r_v(n) = j$ for all $n \ge 1$.
-(b) For integers $0 \le j < k$, every fixed point $w$ of $\sigma_{k-j,j,1}$ that starts with $a$
-has $r_w(n) = kn - j$ for all $n \ge 1$.
-(c) For every $k \ge 1$, if $w$ is a fixed point of $\sigma_{1,k-1,1}$ that starts with $a$ and
-$D(w)$ is the word $w$ with its first $a$ and its first $b$ deleted, then $r_{D(w)}(n) = kn + 1$
-for all $n \ge 1$.
-
-The paper writes $k \ge 0$ in (c), but $\sigma_{1,k-1,1}$ needs $k \ge 1$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 64
-(`jis-2025-25.1.5-thm-64`). -/
-public theorem_wanted linear_relativePosition_examples :
-    (∀ j, 1 ≤ j → ∀ n, 1 ≤ n →
-        relativePosition (fun i => decide (i % (2 * j) < j)) n = j) ∧
-      (∀ k j : ℕ, j + 1 ≤ k → ∀ w : ℕ → Bool,
-        IsSubstitutionImage (fun x : Bool => if x then List.replicate (k - j) true ++ [false] ++
-            List.replicate j true else List.replicate 1 true) w w → w 0 = true →
-        ∀ n, 1 ≤ n → relativePosition w n = k * n - j) ∧
-      ∀ k : ℕ, 1 ≤ k → ∀ w : ℕ → Bool,
-        IsSubstitutionImage (fun x : Bool => if x then List.replicate 1 true ++ [false] ++
-            List.replicate (k - 1) true else List.replicate 1 true) w w → w 0 = true →
-        ∀ n, 1 ≤ n → relativePosition (deletion w) n = k * n + 1
-
 open Filter Topology in
 /-- **Primitive substitutions with asymptotically linear relative position.** Let $\varrho$ be a
 substitution on the letters $a, b$ with substitution matrix $M$, where $M_{11} = |\varrho(a)|_a$,
@@ -254,22 +208,6 @@ public theorem_wanted primitive_asymptotically_linear_classification (ϱ : Bool 
             (!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
             (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ) 1 1].TFAE
 
-
-/-- **Characterization of the cloned Thue–Morse words by their relative positions.** Let $k > 1$
-be an integer, let $w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite word over $\{a, b\}$ that starts
-with $a$ and in which both letters occur infinitely often, and let $r$ be its relative position
-function. Then $r(n) = k$ when $\ell_{n-1} = a$ and $r(n) = -k$ when $\ell_{n-1} = b$, for all
-$n \ge 1$, if and only if $w = \varphi_k(t)$, the word whose letter at position $i$ is
-$t_{\lfloor i/k \rfloor}$, where $t = abbabaab\cdots$ is the Thue–Morse word (the Thue–Morse
-sequence with $0$ read as $a$ and $1$ as $b$).
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 72
-(`jis-2025-25.1.5-thm-72`). -/
-public theorem_wanted relativePosition_self_coding_iff_clone_thueMorse (k : ℕ) (hk : 1 < k)
-    {w : ℕ → Bool} (hw : BothLettersInfinite w) (h₀ : w 0 = true) :
-    (∀ n, 1 ≤ n → relativePosition w n = if w (n - 1) then (k : ℤ) else -k) ↔
-      w = fun i => !thueMorse (i / k)
 
 end
 

@@ -15,12 +15,11 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Data.Matrix.Block
 public import MathlibExt.LinearAlgebra.Matrix.JordanBlock
 
-import Mathlib.Algebra.DirectSum.LinearMap
 import Mathlib.LinearAlgebra.Basis.VectorSpace
+import Mathlib.LinearAlgebra.Charpoly.ToMatrix
 import Mathlib.LinearAlgebra.Dimension.OrzechProperty
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-import Mathlib.LinearAlgebra.Eigenspace.Zero
 import Mathlib.LinearAlgebra.Matrix.Basis
+import MathlibExt.LinearAlgebra.Matrix.CofactorSpectralProjector
 
 /-!
 # Jordan normal form
@@ -404,41 +403,6 @@ theorem exists_jordanBasis_of_isNilpotent
   exact LinearMap.toMatrix_eq_blockDiagonal_jordanBlock d' b' f (fun _ ↦ 0)
     (by simpa using hzero') (by simpa using hsucc')
 
-private theorem jordan_isInternal_maxGenEigenspace_roots
-    {V : Type v} [DecidableEq K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-    (f : Module.End K V) (hf : f.charpoly.Splits) :
-    DirectSum.IsInternal
-      (fun μ : f.charpoly.roots.toFinset ↦ f.maxGenEigenspace (μ : K)) := by
-  classical
-  let S := f.charpoly.roots.toFinset
-  let A : S → Submodule K V := fun μ ↦ f.maxGenEigenspace (μ : K)
-  have hind : iSupIndep A :=
-    f.independent_maxGenEigenspace.comp Subtype.coe_injective
-  have hfinrank : finrank K (↑(⨆ μ, A μ)) = ∑ μ, finrank K (A μ) := by
-    calc
-      finrank K (↑(⨆ μ, A μ)) =
-          finrank K (LinearMap.range (DirectSum.coeLinearMap A)) := by
-            rw [DirectSum.range_coeLinearMap]
-      _ = finrank K (DirectSum S fun μ ↦ A μ) :=
-        LinearMap.finrank_range_of_inj hind.dfinsupp_lsum_injective
-      _ = ∑ μ, finrank K (A μ) := Module.finrank_directSum K (fun μ : S ↦ A μ)
-  have hsum : ∑ μ : S, f.charpoly.rootMultiplicity (μ : K) = finrank K V := by
-    calc
-      ∑ μ : S, f.charpoly.rootMultiplicity (μ : K) =
-          ∑ μ ∈ f.charpoly.roots.toFinset, f.charpoly.roots.count μ := by
-            simpa only [S, Polynomial.count_roots] using
-              (Finset.sum_subtype f.charpoly.roots.toFinset (fun _ ↦ Iff.rfl)
-                (fun μ ↦ f.charpoly.rootMultiplicity μ)).symm
-      _ = f.charpoly.roots.card := Multiset.toFinset_sum_count_eq _
-      _ = f.charpoly.natDegree := hf.natDegree_eq_card_roots.symm
-      _ = finrank K V := f.charpoly_natDegree
-  have htop : ⨆ μ, A μ = ⊤ := by
-    apply Submodule.eq_top_of_finrank_eq
-    rw [hfinrank]
-    simpa only [A, LinearMap.finrank_maxGenEigenspace_eq] using hsum
-  simpa only [A, S] using
-    DirectSum.isInternal_submodule_of_iSupIndep_of_iSup_eq_top hind htop
-
 /-- **Jordan chain basis for an endomorphism with split characteristic polynomial.** Let $V$ be
 a finite-dimensional vector space over a field $K$ and let $f$ be a linear endomorphism of $V$
 whose characteristic polynomial splits into linear factors over $K$. Then there are
@@ -485,8 +449,8 @@ theorem exists_jordanBasis_of_charpoly_splits
       (b a ⟨i, j.castSucc⟩ : E a) at h
     rw [sub_eq_iff_eq_add] at h
     simpa only [add_comm] using h
-  let hinter : DirectSum.IsInternal E := by
-    simpa only [E, S] using jordan_isInternal_maxGenEigenspace_roots f hf
+  let hinter : DirectSum.IsInternal E :=
+    (MathlibExt.LinearAlgebra.SpectralProjectors.normalized_cofactor_eq_projector f hf).2.choose
   let B := hinter.collectedBasis b
   let I := Σ a : S, Fin (k a)
   let dI : I → ℕ := fun q ↦ d q.1 q.2

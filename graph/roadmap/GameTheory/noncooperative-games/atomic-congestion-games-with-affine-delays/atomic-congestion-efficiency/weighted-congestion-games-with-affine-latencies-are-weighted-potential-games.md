@@ -8,7 +8,8 @@ Expand the change in $\Phi$ when player $i$ moves from $R_i(a)$ to $R_i(b)$: on 
 
 ## Depends on
 
-- [Weighted atomic congestion game](weighted-atomic-congestion-game.md)
+- [Weighted resource load](../../weighted-congestion-games/weighted-load.md) (here with finite strategy sets and finitely many resources per strategy)
+- [Weighted player cost](../../weighted-congestion-games/weighted-cost.md)
 - [Exact potential](../../potential-games/is-exact-potential.md)
 
 ## Proof depends on

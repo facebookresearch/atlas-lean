@@ -42,3 +42,6 @@ This node is still to be broken down. A good expansion states and links:
 
 - G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math. Soc.
   Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, p. 527, proof of Theorem 1; Theorem 1, p. 526.
+- E. Kani, *Endomorphisms of Jacobians of modular curves*, Arch. Math. (2008); read in the author's version: 
+  Corollary 4, p. 2, and its proof, p. 10 (abelian quotients of the Jacobian over $\mathbb{Q}$, up to equivalence,
+  correspond to their spaces of $1$-forms).

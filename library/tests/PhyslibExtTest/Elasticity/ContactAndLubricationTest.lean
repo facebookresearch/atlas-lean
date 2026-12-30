@@ -298,10 +298,10 @@ example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {n τ t : E
   normal_tangent_decomposition_iff hn
 
 /-- The public statement shapes of the cone results. -/
-example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {μ : ℝ} (hμ : 0 ≤ μ) :
+example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {μ : ℝ} :
     Convex ℝ (frictionCone (E := E) μ) ∧
       ¬ Convex ℝ {p : ℝ × ℝ | 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.1 * p.2 = 0} :=
-  ⟨convex_frictionCone hμ, not_convex_complementarity⟩
+  ⟨convex_frictionCone, not_convex_complementarity⟩
 
 /-- Frame coordinates directly from a traction: `N = -⟪τ, n⟫` and
 `t = τ - ⟪τ, n⟫ • n` give the decomposition `τ = t - N • n` with `t` orthogonal to `n`. -/

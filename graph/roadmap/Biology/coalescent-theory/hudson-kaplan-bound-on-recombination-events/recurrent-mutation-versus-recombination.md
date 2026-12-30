@@ -8,14 +8,16 @@ Under the infinite-sites model each site mutates at most once in the history of 
 - [Hudson and Kaplan's $R_m$](rm.md)
 - [$R_m$ is a lower bound on the size of a valid breakpoint set](rm-le-card-of-is-breakpoint-set.md)
 - [Perfect phylogeny and the four-gamete condition](../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/exists-perfect-phylogeny-iff.md)
+- [Mutation counts for two sites on a single tree](../../phylogenetics/inference-and-comparison/phylogenetic-network-identifiability-and-geometry/pairwise-homoplasy-index-test-for-recombination/joint-history-costs.md)
+- [Probability of repeated mutation at one site on a fixed genealogy](repeated-mutation-at-one-site.md)
 
-## Expansion
+## Proof depends on
 
-1. The four-gamete condition and $R_m$ as a lower bound on the number of recombination breakpoints.
-2. Compatibility of all site pairs on one genealogy under infinite sites, from the perfect-phylogeny characterization.
-3. The explicit homoplasy example with four gametes and no recombination.
-4. The probability of a site with more than one mutation under a finite-sites model, as a function of the mutation rate and the genealogy, as a separate statement.
+- [Compatibility of binary characters and the four-gamete test](../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/compatible-iff-not-four-gametes.md)
+- [Hudson and Kaplan's bound for tree-like blocks](rm-le-card-of-nested-or-disjoint.md)
+- [A valid breakpoint set with exactly $R_m$ elements](exists-is-breakpoint-set-card-eq-rm.md)
 
 ## Sources
 
 - R. R. Hudson and N. L. Kaplan, Statistical properties of the number of recombination events in the history of a sample of DNA sequences, Genetics 111 (1985), 147–164, Abstract. <https://doi.org/10.1093/genetics/111.1.147>
+- A. Ignatieva, R. B. Lyngsø, P. A. Jenkins and J. Hein, *KwARG: parsimonious reconstruction of ancestral recombination graphs with recurrent mutation*, Bioinformatics 37 (2021), 3277–3284 (PMC8504621, version 1), §2.2, first paragraph, for the four-gamete test and the alternative explanation by recurrent mutation, and §2.2.2, following equation (1), for the infinite-sites assumption behind the Hudson–Kaplan bound.

@@ -1,23 +1,39 @@
 # Metropolis–Hastings samplers over genealogies
 
-Markov chain Monte Carlo methods for coalescent inference sample a genealogy $G = (\Lambda, T, M)$, a topology $\Lambda$, coalescence times $T$ and mutation parameters $M$, from its posterior $\pi(G) = f(G \mid D)$ given sequence data $D$, with the likelihood $P(D \mid \Lambda, T)$ computed by peeling. In the Metropolis–Hastings scheme presented by Tavaré (2004, Section 9.5, Algorithm 9.1), a new state $G'$ is proposed from a kernel $Q(G \to G')$ and accepted with probability
+Kuhner, Yamato and Felsenstein use a Markov chain to sample genealogies of nonrecombining sequences from a single randomly mating population of constant size. They fix a sampling value $\Theta_0$ of $\Theta = 4N_e\mu$, where $N_e$ is the effective population size and $\mu$ the neutral mutation rate per site per generation. Their [target density](fixed-parameter-genealogy-posterior.md) weights the coalescent prior by the probability of the observed sequences on each tree.
 
-$$h = \min\Bigl(1, \frac{\pi(G')\,Q(G' \to G)}{\pi(G)\,Q(G \to G')}\Bigr)$$
-
-(equation (9.5.2)). The first such sampler, due to Kuhner, Yamato and Felsenstein (1995), proposes by choosing a target node that is neither a leaf nor the root, erasing the active lineages in its neighbourhood (the target, its child, its parent and the parent's other child), and redrawing them: the topology of the neighbourhood is rearranged and the new times of the target and its parent are drawn from a conditional coalescent distribution given the inactive lineages (Tavaré 2004, Section 9.5 and Fig. 9.1). Kuhner et al. use the resulting genealogies, sampled at one value $\theta_0$, to evaluate a relative likelihood curve at other values of $\theta = 4N_e\mu$ (abstract). Invariance of $\pi$ under such a chain is a property of each move; convergence and mixing need separate arguments.
+A step selects a node at random and uses the [local rearrangement and acceptance rule](genealogy-neighbourhood-step.md). The property to establish is invariance of the target under the full step, including node selection. The same run supplies genealogies for [evaluating a likelihood curve](genealogy-reweighting.md) at other parameter values.
 
 ## Depends on
 
-- [Detailed balance for Metropolis–Hastings](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/mh-detailed-balance.md)
+- [The Kingman genealogy prior in mutations per site](mutation-scaled-genealogy-prior.md)
+- [Posterior density of a genealogy at a fixed population parameter](fixed-parameter-genealogy-posterior.md)
+- [Local Metropolis step for a fixed genealogy neighbourhood](genealogy-neighbourhood-step.md)
+- [Reweighting genealogies from one chain for a likelihood curve](genealogy-reweighting.md)
+- [The genealogy-integrated likelihood](genealogy-integrated-likelihood.md)
+- [The site likelihood by pruning](../../../../phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/likelihood-eq-sum-prune.md)
+
+## Proof depends on
+
+- [Posterior measure of a potential](../../../../../Probability/bayesian-statistics/bayesian-inverse-problems/posterior.md)
+- [Metropolis–Hastings kernel for a prior-reversible proposal](../../../../../Probability/bayesian-statistics/function-space-mcmc/mh-kernel.md)
+- [Metropolis–Hastings with a prior-reversible proposal is reversible for the posterior](../../../../../Probability/bayesian-statistics/function-space-mcmc/is-reversible-mh-kernel.md)
+- [The posterior is invariant for Metropolis–Hastings with a prior-reversible proposal](../../../../../Probability/bayesian-statistics/function-space-mcmc/invariant-mh-kernel.md)
 
 ## Expansion
 
-1. The posterior on genealogies as a density with respect to a reference measure on topologies and times.
-2. The neighbourhood rearrangement of Kuhner et al.: its proposal density and that of the reverse move.
-3. The Hastings ratio (9.5.2) for this proposal and the resulting reversibility with respect to the posterior.
-4. Reweighting genealogies sampled at $\theta_0$ to estimate the likelihood at other $\theta$, and its conditions.
+1. Specify the full proposal kernel, including the law for choosing the target node, the boundaries of the erased region and the case where the target's parent is the root. Give the forward and reverse proposal densities on the redrawn coordinates, with their normalizing factors.
+2. Establish prior reversibility of this proposal. Check the hypotheses of the linked kernel results, including the representation of the sequence likelihood by a measurable potential. Account for zero likelihoods. Give the Hastings ratio and establish detailed balance and invariance for the resulting genealogy chain. Treat convergence and mixing separately.
+3. Give the normalization and conditions for interpreting the reweighting statistic as an estimate of a relative likelihood.
+4. Treat a state that includes mutation parameters as well as topology and coalescence times separately: specify its reference measure, posterior, [peeling likelihood](../../../../phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/likelihood-eq-sum-prune.md) and proposal for those parameters.
+
+## Background
+
+- [Detailed balance for Metropolis–Hastings](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/mh-detailed-balance.md) for probability mass functions.
 
 ## Sources
 
-- S. Tavaré, Ancestral inference in population genetics, in *Lectures on Probability Theory and Statistics*, Lecture Notes in Math. 1837, Springer, 2004, 1–188, Sections 9.4–9.5, Algorithm 9.1, equation (9.5.2) and Fig. 9.1.
-- M. K. Kuhner, J. Yamato and J. Felsenstein, Estimating effective population size and mutation rate from sequence data using Metropolis–Hastings sampling, Genetics 140 (1995), 1421–1430, abstract. <https://doi.org/10.1093/genetics/140.4.1421>
+- M. K. Kuhner, J. Yamato and J. Felsenstein, *Estimating effective population size and mutation rate from sequence data using Metropolis–Hastings sampling*, Genetics 140 (1995), 1421–1430, published abstract. <https://doi.org/10.1093/genetics/140.4.1421>
+- M. K. Kuhner, J. Yamato and J. Felsenstein, *Applications of Metropolis-Hastings genealogy sampling*, IMA Volumes in Mathematics and its Applications 87 (1997), 183–192, [authors' manuscript](https://felsenst.github.io/papers/ima/ima.tex), Introduction (lines 78–91, 122–127) and Methods (lines 140–156, 168–228).
+- J. Felsenstein, M. K. Kuhner, J. Yamato and P. Beerli, *Likelihoods on coalescents: a Monte Carlo sampling approach to inferring parameters from population samples of molecular data*, IMS Lecture Notes–Monograph Series 33 (1999), 163–185, [authors' manuscript](https://felsenst.github.io/papers/ims/ims.tex), §3 (lines 299–303), §4 (lines 334–384) and §5 (lines 394–410).
+- S. Tavaré, Ancestral inference in population genetics, in *Lectures on Probability Theory and Statistics*, Lecture Notes in Math. 1837, Springer, 2004, 1–188, Sections 9.4–9.5, Algorithm 9.1, equation (9.5.2) and Fig. 9.1 (not read; unverified).

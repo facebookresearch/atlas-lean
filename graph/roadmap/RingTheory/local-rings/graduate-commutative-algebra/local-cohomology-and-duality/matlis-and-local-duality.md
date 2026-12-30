@@ -17,7 +17,7 @@ every object $K$ of the derived category, with ${}^\wedge$ derived completion.
 
 ## Expansion
 
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: the derived category of a ring and derived Hom; Ext groups of modules. It also links, under Proof depends on, the results its proof uses that have no page of their own: the equivalence between derived complete and $\mathfrak m$-power torsion complexes (Stacks Proposition 47.12.2).
+The proof uses the local cohomology of the normalized dualizing complex to identify its derived maximal-ideal torsion with the injective hull of the residue field in degree zero (Stacks Lemma 47.18.1). The statement still needs pages for the derived category of a ring, derived Hom, and Ext. The proof still needs the comparison of derived completion with derived Hom and the equivalence between derived-complete and maximal-ideal-power torsion complexes used in Theorem 47.18.3, as well as the passage from derived completion to ordinary completion on cohomology used in Lemma 47.18.4.
 
 ## Depends on
 
@@ -30,6 +30,7 @@ A good expansion of this node links, under Depends on, each notion its statement
 ## Proof depends on
 
 - [Matlis duality](matlis-duality.md)
+- [Local cohomology of a normalized dualizing complex](local-cohomology-of-normalized-dualizing-complex.md)
 
 ## Sources
 

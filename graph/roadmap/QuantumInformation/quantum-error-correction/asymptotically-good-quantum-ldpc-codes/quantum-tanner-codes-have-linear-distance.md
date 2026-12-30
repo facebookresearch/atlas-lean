@@ -21,7 +21,10 @@ Let $x$ be a $Z$-type logical of small weight, viewed on the squares. Call a ver
 ## Depends on
 
 - [Quantum Tanner codes](quantum-tanner-codes.md)
-- [Tensor codes and dual tensor codes](tensor-codes-and-dual-tensor-codes.md)
+- [Tensor code](tensor-code.md)
+- [Dual tensor code](dual-tensor-code.md)
+- [Dual tensor code as an orthogonal complement](dual-tensor-code-as-an-orthogonal-complement.md)
+- [Dual code](../../../InformationTheory/error-correcting-codes/linear-codes/dual.md)
 - [Product-expansion of a pair of codes](product-expansion-of-a-pair-of-codes.md)
 
 ## Proof depends on

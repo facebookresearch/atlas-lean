@@ -4,6 +4,7 @@ Homotopy of maps and spaces: paths and path homotopy, homotopy equivalences, con
 
 - [Paths and path homotopies](paths-and-path-homotopies/README.md)
 - [Homotopy lifting for covering spaces](homotopy-lifting-for-covering-spaces/README.md)
+- [Simply connected spaces](simply-connected-spaces/README.md)
 - [Contractibility and local contractibility](contractibility-and-local-contractibility/README.md)
 - [Bing's house with two rooms](bing-s-house-with-two-rooms/README.md)
 - [Cones and suspensions](cones-and-suspensions/README.md)

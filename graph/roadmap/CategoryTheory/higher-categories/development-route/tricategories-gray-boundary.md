@@ -7,7 +7,7 @@ Develop algebraic tricategories with objects, one-, two- and three-cells. Retain
 - [Biequivalence and bicategory strictification](biequivalence-strictification.md)
 - [Bicategory](bicategories-and-two-cells.md)
 - [Pseudofunctor](pseudofunctors-transformations.md)
-- [Strict higher categories and groupoids by dimension](strict-higher-categories-groupoids.md)
+- [Strict omega-categories and strict n-categories](strict-higher-categories-and-groupoids/strict-omega-categories.md)
 - [Adjunction in a bicategory](bicategorical-prerequisites/adjunctions.md)
 - [Adjoint equivalence in a bicategory](bicategorical-prerequisites/adjoint-equivalences.md)
 - [Strong transformation between pseudofunctors](bicategorical-prerequisites/transformations/strong-between-pseudo.md)

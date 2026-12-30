@@ -103,13 +103,10 @@ public theorem private_erm_and_sco_setup {d n : ℕ} [NeZero n] {Z : Type*}
     (loss : EuclideanSpace ℝ (Fin d) → Z → ℝ) (ν : Measure Z) [IsProbabilityMeasure ν]
     (hW : W.Nonempty) (hclosed : IsClosed W) (hconvex : Convex ℝ W)
     (hdiam : ∀ u ∈ W, ∀ v ∈ W, dist u v ≤ D)
-    (hloss : ∀ z, ConvexOn ℝ W (fun w ↦ loss w z))
     (hlip : ∀ z, LipschitzOnWith L (fun w ↦ loss w z) W)
     (hmeas : ∀ w ∈ W, Measurable (loss w))
     (hfinite : ∃ w ∈ W, Integrable (loss w) ν)
-    (A : Kernel (Fin n → Z) W) [IsMarkovKernel A] (ε : ℝ) (δ : ℝ≥0∞)
-    (hε : 0 ≤ ε)
-    (hprivate : DifferentiallyPrivate hammingAdj (fun S ↦ A S) ε δ) :
+    (A : Kernel (Fin n → Z) W) [IsMarkovKernel A] :
     IsCompact W ∧
     (∀ w ∈ W, Integrable (loss w) ν) ∧
     (∀ S : Fin n → Z, ContinuousOn (empiricalRisk loss S) W) ∧

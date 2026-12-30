@@ -224,6 +224,13 @@ theorem sourceFreeVacuumMaxwell_polarized_iff (𝓕 : FreeSpace) (Ey Hz : ℝ �
     · rw [h2]; field_simp
     · rw [h1]; field_simp
 
+private lemma energyScale_relations (𝓕 : FreeSpace) :
+    (𝓕.c : ℝ) = 1 / (√𝓕.ε₀ * √𝓕.μ₀) ∧ 0 < √𝓕.ε₀ ∧ 0 < √𝓕.μ₀ ∧
+      𝓕.ε₀ = √𝓕.ε₀ ^ 2 ∧ 𝓕.μ₀ = √𝓕.μ₀ ^ 2 :=
+  ⟨by rw [FreeSpace.c_val, Real.sqrt_mul 𝓕.ε₀_pos.le],
+    Real.sqrt_pos.mpr 𝓕.ε₀_pos, Real.sqrt_pos.mpr 𝓕.μ₀_pos,
+    (Real.sq_sqrt 𝓕.ε₀_pos.le).symm, (Real.sq_sqrt 𝓕.μ₀_pos.le).symm⟩
+
 /-- **Normalized wave system.** If the polarized configuration satisfies the source-free
 vacuum Maxwell equations, then `u = sqrt ε₀ * E_y` and `v = -sqrt μ₀ * H_z` satisfy
 `u_t = c * v_x` and `v_t = c * u_x` at the free-space speed of light `c`. -/
@@ -238,12 +245,7 @@ theorem polarizedVacuumMaxwell_waveSystem (𝓕 : FreeSpace) (Ey Hz : ℝ → �
     have e : (fun y => -(b * f y)) = fun y => (-b) * f y := by funext y; ring
     rw [e, deriv_const_mul_field']
     ring
-  have c_eq : (𝓕.c : ℝ) = 1 / (√𝓕.ε₀ * √𝓕.μ₀) := by
-    rw [FreeSpace.c_val, Real.sqrt_mul 𝓕.ε₀_pos.le]
-  have hse := Real.sqrt_pos.mpr 𝓕.ε₀_pos
-  have hsm := Real.sqrt_pos.mpr 𝓕.μ₀_pos
-  have hε : 𝓕.ε₀ = √𝓕.ε₀ ^ 2 := (Real.sq_sqrt 𝓕.ε₀_pos.le).symm
-  have hμ : 𝓕.μ₀ = √𝓕.μ₀ ^ 2 := (Real.sq_sqrt 𝓕.μ₀_pos.le).symm
+  obtain ⟨c_eq, hse, hsm, hε, hμ⟩ := energyScale_relations 𝓕
   refine ⟨fun t x => ?_, fun t x => ?_⟩
   · simp only [energyU, energyV, deriv_const_mul_field', deriv_neg_mul]
     rw [(h t x).1, c_eq]
@@ -268,12 +270,7 @@ theorem gridEnergyCoordinates_physicalYeeStep {N : ℕ} (𝓕 : FreeSpace) (h dt
       leapfrogStep h (𝓕.c : ℝ) dt (gridEnergyCoordinates 𝓕 E H).1
         (gridEnergyCoordinates 𝓕 E H).2 := by
   have hadj := dPlusAdjoint_eq_neg_dMinus (N := N) h
-  have c_eq : (𝓕.c : ℝ) = 1 / (√𝓕.ε₀ * √𝓕.μ₀) := by
-    rw [FreeSpace.c_val, Real.sqrt_mul 𝓕.ε₀_pos.le]
-  have hse := Real.sqrt_pos.mpr 𝓕.ε₀_pos
-  have hsm := Real.sqrt_pos.mpr 𝓕.μ₀_pos
-  have hε : 𝓕.ε₀ = √𝓕.ε₀ ^ 2 := (Real.sq_sqrt 𝓕.ε₀_pos.le).symm
-  have hμ : 𝓕.μ₀ = √𝓕.μ₀ ^ 2 := (Real.sq_sqrt 𝓕.μ₀_pos.le).symm
+  obtain ⟨c_eq, hse, hsm, hε, hμ⟩ := energyScale_relations 𝓕
   simp only [gridEnergyCoordinates, physicalYeeStep, leapfrogStep, hadj, c_eq]
   set a := √𝓕.ε₀
   set b := √𝓕.μ₀
@@ -380,6 +377,18 @@ theorem polarizedVacuumMaxwell_isSmoothPeriodicSolution (𝓕 : FreeSpace)
 
 /-! ## G. The energy-coordinate error bound -/
 
+private lemma normalizedFieldError_eq_leapfrogPairError {N : ℕ} (𝓕 : FreeSpace)
+    (Ey Hz : ℝ → ℝ → ℝ) (h dt : ℝ) (E0 H0 : Fin N → ℝ) (n : ℕ) :
+    normalizedFieldError 𝓕 Ey Hz h dt E0 H0 n =
+      leapfrogPairError (energyU 𝓕 Ey) (energyV 𝓕 Hz) h (𝓕.c : ℝ) dt
+        (Real.sqrt 𝓕.ε₀ • E0) ((-Real.sqrt 𝓕.μ₀) • H0) n := by
+  have hV : (sampledV (energyV 𝓕 Hz) dt h n : Fin N → ℝ) =
+      (-Real.sqrt 𝓕.μ₀) • sampledV Hz dt h n := by
+    funext j; simp [sampledV, energyV]
+  rw [leapfrogPairError, ← gridEnergyCoordinates_physicalYeeIterate, hV,
+    normalizedFieldError, smul_sub, smul_sub]
+  rfl
+
 /-- **Periodic Yee error bound for the polarized vacuum Maxwell field.** On a periodic grid of
 `N > 0` cells of width `h > 0` with `L = N * h` and time step `dt > 0`, under the Courant bound
 `c * dt / h ≤ ρ < 1` at the free-space speed of light `c`, for a polarized field satisfying the
@@ -412,26 +421,14 @@ theorem periodicYeeMaxwell_error_le {N : ℕ} (hN : 0 < N) (𝓕 : FreeSpace)
   have hMx : 0 ≤ energySpaceBound 𝓕 MEx MHx :=
     le_trans (mul_nonneg (Real.sqrt_nonneg _) (le_trans (abs_nonneg _) (hbd.2.2.1 0 0)))
       (le_max_left _ _)
-  have hU : ∀ m, (sampledU (energyU 𝓕 Ey) dt h m : Fin N → ℝ) =
-      Real.sqrt 𝓕.ε₀ • sampledU Ey dt h m := fun _ => rfl
-  have hV : ∀ m, (sampledV (energyV 𝓕 Hz) dt h m : Fin N → ℝ) =
-      (-Real.sqrt 𝓕.μ₀) • sampledV Hz dt h m := fun m => by
-    funext j; simp [sampledV, energyV]
   have key := MathlibExt.Analysis.Numerical.PeriodicYeeError.leapfrogPairError_le hN h dt
     (𝓕.c : ℝ) L _ _ rho T hh hdt 𝓕.c.pos hL hMt hMx hr hrho _ _ hsol
     (Real.sqrt 𝓕.ε₀ • E0) ((-Real.sqrt 𝓕.μ₀) • H0) n hn
-  have hErr : normalizedFieldError 𝓕 Ey Hz h dt E0 H0 n =
-      leapfrogPairError (energyU 𝓕 Ey) (energyV 𝓕 Hz) h (𝓕.c : ℝ) dt
-        (Real.sqrt 𝓕.ε₀ • E0) ((-Real.sqrt 𝓕.μ₀) • H0) n := by
-    have hit := gridEnergyCoordinates_physicalYeeIterate 𝓕 h dt E0 H0 n
-    simp only [leapfrogPairError, ← hit, gridEnergyCoordinates, hU, hV, ← smul_sub]
-    rfl
+  have hErr := normalizedFieldError_eq_leapfrogPairError 𝓕 Ey Hz h dt E0 H0
   have hMis : normalizedInitialMismatch 𝓕 Ey Hz h dt E0 H0 =
       initialPairMismatch (energyU 𝓕 Ey) (energyV 𝓕 Hz) h dt
-        (Real.sqrt 𝓕.ε₀ • E0) ((-Real.sqrt 𝓕.μ₀) • H0) := by
-    simp only [initialPairMismatch, hU, hV, ← smul_sub]
-    rfl
-  rw [hErr, hMis]
+        (Real.sqrt 𝓕.ε₀ • E0) ((-Real.sqrt 𝓕.μ₀) • H0) := hErr 0
+  rw [hErr n, hMis]
   exact key
 
 /-- Under the hypotheses of `periodicYeeMaxwell_error_le`, exact staggered initialization of both
@@ -453,31 +450,10 @@ theorem periodicYeeMaxwell_error_le_of_exact_init {N : ℕ} (hN : 0 < N) (𝓕 :
       Real.sqrt ((1 + rho) / (1 - rho)) *
         (T * Real.sqrt L * (energyTimeBound 𝓕 MEt MHt * dt ^ 2 +
           (𝓕.c : ℝ) * energySpaceBound 𝓕 MEx MHx * h ^ 2) / 6) := by
-  have hsol := polarizedVacuumMaxwell_isSmoothPeriodicSolution 𝓕 L MEt MHt MEx MHx Ey Hz
-    hmax hper hEt hHt hEx hHx hbd
-  have hMt : 0 ≤ energyTimeBound 𝓕 MEt MHt :=
-    le_trans (mul_nonneg (Real.sqrt_nonneg _) (le_trans (abs_nonneg _) (hbd.1 0 0)))
-      (le_max_left _ _)
-  have hMx : 0 ≤ energySpaceBound 𝓕 MEx MHx :=
-    le_trans (mul_nonneg (Real.sqrt_nonneg _) (le_trans (abs_nonneg _) (hbd.2.2.1 0 0)))
-      (le_max_left _ _)
-  have hU : ∀ m, (sampledU (energyU 𝓕 Ey) dt h m : Fin N → ℝ) =
-      Real.sqrt 𝓕.ε₀ • sampledU Ey dt h m := fun _ => rfl
-  have hV : ∀ m, (sampledV (energyV 𝓕 Hz) dt h m : Fin N → ℝ) =
-      (-Real.sqrt 𝓕.μ₀) • sampledV Hz dt h m := fun m => by
-    funext j; simp [sampledV, energyV]
-  have key := MathlibExt.Analysis.Numerical.PeriodicYeeError.leapfrogPairError_le_of_exact_init
-    (N := N) hN h dt (𝓕.c : ℝ) L _ _ rho T hh hdt 𝓕.c.pos hL hMt hMx hr hrho _ _ hsol n hn
-  have hErr : normalizedFieldError (N := N) 𝓕 Ey Hz h dt (sampledU Ey dt h 0)
-      (sampledV Hz dt h 0) n =
-      leapfrogPairError (N := N) (energyU 𝓕 Ey) (energyV 𝓕 Hz) h (𝓕.c : ℝ) dt
-        (sampledU (energyU 𝓕 Ey) dt h 0) (sampledV (energyV 𝓕 Hz) dt h 0) n := by
-    have hit := gridEnergyCoordinates_physicalYeeIterate (N := N) 𝓕 h dt (sampledU Ey dt h 0)
-      (sampledV Hz dt h 0) n
-    simp only [leapfrogPairError, hU 0, hV 0, ← hit, gridEnergyCoordinates, hU, hV, ← smul_sub]
-    rfl
-  rw [hErr]
-  exact key
+  simpa [globalErrorBound, normalizedInitialMismatch, pairNorm, pairNormSq,
+    MathlibExt.Analysis.Numerical.PeriodicYeeEnergy.weightedNormSq, weightedInner] using
+    periodicYeeMaxwell_error_le hN 𝓕 h dt L MEt MHt MEx MHx rho T hh hdt hL hr hrho Ey Hz
+      hmax hper hEt hHt hEx hHx hbd (sampledU Ey dt h 0) (sampledV Hz dt h 0) n hn
 
 /-! ## H. The extremum form -/
 
@@ -569,37 +545,28 @@ noncomputable def travellingWaveE (𝓕 : FreeSpace) (A k : ℝ) : ℝ → ℝ �
 noncomputable def travellingWaveH (𝓕 : FreeSpace) (A k : ℝ) : ℝ → ℝ → ℝ :=
   fun t x => A * Real.sqrt (𝓕.ε₀ / 𝓕.μ₀) * Real.cos (k * (x - (𝓕.c : ℝ) * t))
 
+private lemma deriv_travellingCos_time (k c x t : ℝ) :
+    deriv (fun s => Real.cos (k * (x - c * s))) t = Real.sin (k * (x - c * t)) * (k * c) := by
+  rw [((((hasDerivAt_id' t).const_mul c).const_sub x).const_mul k).cos.deriv]
+  ring
+
+private lemma deriv_travellingCos_space (k c x t : ℝ) :
+    deriv (fun y => Real.cos (k * (y - c * t))) x = -(Real.sin (k * (x - c * t)) * k) := by
+  rw [(((hasDerivAt_id' x).sub_const (c * t)).const_mul k).cos.deriv]
+  ring
+
 /-- Validation (positive): the travelling wave satisfies the source-free vacuum Maxwell
 equations in the polarized configuration, and it is nonzero when `A ≠ 0`. -/
 theorem travellingWave_sourceFreeVacuumMaxwell (𝓕 : FreeSpace) (A k : ℝ) :
     sourceFreeVacuumMaxwell 𝓕.c (polarizedElectricField (travellingWaveE 𝓕 A k))
         (polarizedMagneticField 𝓕 (travellingWaveH 𝓕 A k)) ∧
       (A ≠ 0 → travellingWaveE 𝓕 A k 0 0 ≠ 0) := by
-  have hasDerivAt_wave_t : ∀ (A k c x t : ℝ), HasDerivAt (fun s => A * Real.cos (k * (x - c * s)))
-      (A * (Real.sin (k * (x - c * t)) * (k * c))) t := by
-    intro A k c x t
-    have := ((((hasDerivAt_id' t).const_mul c).const_sub x).const_mul k).cos.const_mul A
-    convert this using 1
-    ring
-  have hasDerivAt_wave_x : ∀ (A k c x t : ℝ), HasDerivAt (fun y => A * Real.cos (k * (y - c * t)))
-      (-(A * (Real.sin (k * (x - c * t)) * k))) x := by
-    intro A k c x t
-    have := ((((hasDerivAt_id' x).sub_const (c * t)).const_mul k).cos).const_mul A
-    convert this using 1
-    ring
-  have c_eq : (𝓕.c : ℝ) = 1 / (√𝓕.ε₀ * √𝓕.μ₀) := by
-    rw [FreeSpace.c_val, Real.sqrt_mul 𝓕.ε₀_pos.le]
   refine ⟨(sourceFreeVacuumMaxwell_polarized_iff 𝓕 _ _).mpr fun t x => ?_,
     fun hA => by simpa [travellingWaveE] using hA⟩
-  have hse := Real.sqrt_pos.mpr 𝓕.ε₀_pos
-  have hsm := Real.sqrt_pos.mpr 𝓕.μ₀_pos
-  have hε : 𝓕.ε₀ = √𝓕.ε₀ ^ 2 := (Real.sq_sqrt 𝓕.ε₀_pos.le).symm
-  have hμ : 𝓕.μ₀ = √𝓕.μ₀ ^ 2 := (Real.sq_sqrt 𝓕.μ₀_pos.le).symm
+  obtain ⟨c_eq, hse, hsm, hε, hμ⟩ := energyScale_relations 𝓕
   have hdiv : √(𝓕.ε₀ / 𝓕.μ₀) = √𝓕.ε₀ / √𝓕.μ₀ := Real.sqrt_div 𝓕.ε₀_pos.le _
-  simp only [travellingWaveE, travellingWaveH]
-  rw [(hasDerivAt_wave_t A k _ x t).deriv, (hasDerivAt_wave_x A k _ x t).deriv,
-    (hasDerivAt_wave_t (A * √(𝓕.ε₀ / 𝓕.μ₀)) k _ x t).deriv,
-    (hasDerivAt_wave_x (A * √(𝓕.ε₀ / 𝓕.μ₀)) k _ x t).deriv, hdiv, c_eq]
+  simp only [travellingWaveE, travellingWaveH, deriv_const_mul_field',
+    deriv_travellingCos_time, deriv_travellingCos_space, hdiv, c_eq]
   set a := √𝓕.ε₀
   set b := √𝓕.μ₀
   rw [hε, hμ]
@@ -613,18 +580,6 @@ theorem travellingWave_minusSign (𝓕 : FreeSpace) (A k : ℝ) :
       (A ≠ 0 → k ≠ 0 →
         ¬ satisfiesWaveSystem (𝓕.c : ℝ) (energyU 𝓕 (travellingWaveE 𝓕 A k))
           (fun t x => Real.sqrt 𝓕.μ₀ * travellingWaveH 𝓕 A k t x)) := by
-  have deriv_cos_t : ∀ (k c x t : ℝ),
-      deriv (fun s => Real.cos (k * (x - c * s))) t = Real.sin (k * (x - c * t)) * (k * c) := by
-    intro k c x t
-    have := ((((hasDerivAt_id' t).const_mul c).const_sub x).const_mul k).cos
-    rw [this.deriv]
-    ring
-  have deriv_cos_x : ∀ (k c x t : ℝ),
-      deriv (fun y => Real.cos (k * (y - c * t))) x = -(Real.sin (k * (x - c * t)) * k) := by
-    intro k c x t
-    have := ((((hasDerivAt_id' x).sub_const (c * t)).const_mul k).cos)
-    rw [this.deriv]
-    ring
   have hse := Real.sqrt_pos.mpr 𝓕.ε₀_pos
   have hsm := Real.sqrt_pos.mpr 𝓕.μ₀_pos
   have hdiv : √(𝓕.ε₀ / 𝓕.μ₀) = √𝓕.ε₀ / √𝓕.μ₀ := Real.sqrt_div 𝓕.ε₀_pos.le _
@@ -633,7 +588,7 @@ theorem travellingWave_minusSign (𝓕 : FreeSpace) (A k : ℝ) :
     field_simp
   · have h1 := hw.1 0 (Real.pi / 2 / k)
     simp only [energyU, travellingWaveH, travellingWaveE, deriv_const_mul_field', hdiv] at h1
-    rw [deriv_cos_t, deriv_cos_x] at h1
+    rw [deriv_travellingCos_time, deriv_travellingCos_space] at h1
     have hpi : k * (Real.pi / 2 / k - (𝓕.c : ℝ) * 0) = Real.pi / 2 := by
       field_simp; ring
     have hpi' : k * (Real.pi / 2 / k - 𝓕.c.val * 0) = Real.pi / 2 := hpi

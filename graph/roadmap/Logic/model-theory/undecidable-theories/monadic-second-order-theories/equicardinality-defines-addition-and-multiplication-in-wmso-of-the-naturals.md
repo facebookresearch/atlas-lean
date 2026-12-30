@@ -8,14 +8,15 @@ Let $\mathcal F$ be the set of finite subsets of $\mathbb N$. Weak monadic secon
 
 ## Proof depends on
 
-None.
+- [Cardinality of a left-open interval of natural numbers](../../../../Order/intervals-and-graded-orders/finitary-intervals/consecutive-enumeration-of-finite-natural-interv/cardinality-of-a-left-open-natural-interval.md), for the addition criterion.
+- [Cardinality of a right-open interval of natural numbers](../../../../Order/intervals-and-graded-orders/finitary-intervals/consecutive-enumeration-of-finite-natural-interv/cardinality-of-a-right-open-natural-interval.md), for initial segments and consecutive gaps.
 
 ## Expansion
 
-- Prove that $z = x + y$ if and only if $x \le z$ and $|(x, z]| = |[0, y)|$ (stated without proof in Bès, 2013, arXiv:1310.8182v2, proof of Proposition 3.1).
-- Prove that for $x, y, z \ge 1$, $z = xy$ if and only if some finite $A \subseteq [0, z]$ containing $0$ and $z$ has $|A| = |[0, x]|$ and $|[a_1, a_2)| = |[0, y)|$ for all consecutive elements $a_1 < a_2$ of $A$ (stated without proof in Bès, 2013, arXiv:1310.8182v2, proof of Proposition 3.1).
-- Find a source for the case of a zero factor, $z = xy$ with $x = 0$ or $y = 0$.
-- Find a source for the undecidability of the first-order theory of $(\mathbb N, +, \times)$, which the proof of Proposition 3.1 applies as known.
+- The addition criterion $x\le z$ and $|(x,z]|=|[0,y)|$ for $z=x+y$.
+- The positive multiplication criterion for $z=xy$: a finite set $A\subseteq[0,z]$ containing $0,z$, with $|A|=|[0,x]|$ and $|[a,b)|=|[0,y)|$ for every consecutive pair $a<b$ in $A$.
+- The zero-factor cases of multiplication.
+- Undecidability of the first-order theory of $(\mathbb N,+,\times)$ and its effective reduction to the expanded WMSO theory.
 
 ## Sources
 

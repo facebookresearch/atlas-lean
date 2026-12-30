@@ -33,3 +33,4 @@
 - [Hilbert's tenth problem over a ring does not depend on the coding](hilbert-tenth-decidable-congr.md)
 - [Hilbert's tenth problem over a ring of algebraic numbers does not depend on the presentation](hilbert-tenth-decidable-algebraic-congr.md)
 - [Single-fold Diophantine representations](single-fold-diophantine-representation.md)
+- [Integer zeros of a polynomial as solutions of a system of products in positive integers](integer-zeros-as-products-of-positive-integers.md)

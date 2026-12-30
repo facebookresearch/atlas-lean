@@ -16,7 +16,7 @@ Conversely, weak sparsity and the bound at radius one give a common degeneracy b
 
 ## Proof depends on
 
-- [Bounded expansion implies bounded flip-width](bounded-expansion-implies-bounded-flip-width.md)
+- [Bounded expansion bounds the flip-width at every finite radius](bounded-expansion-bounds-flip-width.md)
 - [Radius-one flip-width and degeneracy](radius-one-and-degeneracy.md)
 - [Flip-width and degeneracy bound shallow topological density](flip-width-bounds-shallow-density.md)
 

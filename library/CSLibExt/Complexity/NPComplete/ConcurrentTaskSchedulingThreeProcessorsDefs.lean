@@ -15,10 +15,6 @@ public import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingPreced
 /-!
 # CONCURRENT TASK SCHEDULING ON THREE PROCESSORS: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.ConcurrentTaskSchedulingThreeProcessorsWanted` use, moved here from
-that module so that their proofs can import them from `CSLibExt`.
-
 INSTANCE: `m = 3` identical processors, a set `T` of tasks, each with execution time `1` (a
 concurrent UET task system) and a degree of concurrency `q(t) ∈ {1, 2}`, a partial order `<` on
 `T` (precedence constraints), and a deadline `D ∈ ℤ⁺`. QUESTION: is there a schedule of length

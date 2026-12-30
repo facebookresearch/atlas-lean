@@ -31,7 +31,8 @@ example : endpointValue 0 ≠ 1 ∧
   have hae : endpointValue =ᵐ[μ] (fun _ => 1) := hne.mono fun x hx => by simp [endpointValue, hx]
   have hLp : MemLp endpointValue 1 μ := (memLp_congr_ae hae).mpr (memLp_const 1)
   refine ⟨by norm_num [endpointValue], ?_⟩
-  apply ae_eq_quadratic_of_integral_mul_iteratedDeriv_three_eq_zero endpointValue hLp
+  apply ae_eq_quadratic_of_integral_mul_iteratedDeriv_three_eq_zero endpointValue
+    (IntegrableOn.mono_set (hLp.integrable le_rfl) Ioo_subset_Icc_self).locallyIntegrableOn
   intro g hg ⟨a, b, hs, hu⟩
   have hg₁ := (contDiff_infty_iff_deriv.mp hg).2
   have hg₂ := (contDiff_infty_iff_deriv.mp hg₁).2

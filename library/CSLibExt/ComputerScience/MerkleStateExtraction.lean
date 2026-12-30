@@ -178,11 +178,10 @@ stated here. -/
 public theorem stateExtraction {K D R : ℕ → Type*} [∀ s, DecidableEq (D s)]
     [∀ s, Nonempty (D s)] [∀ s, Nonempty (R s)]
     (H : (s : ℕ) → HashFamily (K s) (D s × D s) (D s))
-    (size queries : Polynomial ℕ) (default : (s : ℕ) → D s)
+    (size : Polynomial ℕ) (default : (s : ℕ) → D s)
     (coins : (s : ℕ) → PMF (R s))
     (run : (s : ℕ) → K s → R s →
       D s × List (Fin (size.eval s) × D s × List (D s)))
-    (hqueries : ∀ s k ρ, (run s k ρ).2.length ≤ queries.eval s)
     (Admissible : ((s : ℕ) → CollisionFinder (K s) (D s × D s) (R s)) → Prop)
     (hCR : CollisionResistant H R Admissible)
     (hred : Admissible fun s => reduction (H s) (size.eval s) (default s) (coins s) (run s)) :
@@ -201,7 +200,6 @@ public theorem stateExtraction {K D R : ℕ → Type*} [∀ s, DecidableEq (D s)
     NegligibleAdv (fun s =>
       failureAdvantage (H s) (size.eval s) (default s) (coins s) (run s))
     := by
-  have _hqueries := hqueries
   have hbound := fun s => failureAdvantage_le (H s) (size.eval s) (default s) (coins s) (run s)
   refine ⟨?_, hbound, (hCR _ hred).mono hbound⟩
   intro s k ρ

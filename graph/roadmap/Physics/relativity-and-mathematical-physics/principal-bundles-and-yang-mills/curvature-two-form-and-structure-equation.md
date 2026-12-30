@@ -22,11 +22,11 @@ In a local section $s : U \to P$ with gauge potential $A = s^* \omega \in \Omega
 
 ## Depends on
 
-- [Principal bundles and Ehresmann connections](principal-bundle-and-ehresmann-connection.md)
+- [Principal bundles and Ehresmann connections](principal-ehresmann-connections.md)
 
 ## Proof depends on
 
-- [Principal bundles and Ehresmann connections](principal-bundle-and-ehresmann-connection.md)
+- [Principal bundles and Ehresmann connections](principal-ehresmann-connections.md)
 - [Exterior derivative of a one-form](../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/weinstein-conjecture/is-exterior-derivative.md)
 
 ## Sources

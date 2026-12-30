@@ -12,7 +12,6 @@ public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessHasUniqueMaxGen
 import MathlibExt.NumberTheory.GeneralizedMarkovTreeComputation
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessPairwiseCoprime
 import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessExistsUniqueMemGenCohnTree
 
@@ -95,25 +94,6 @@ private theorem tree_middle_ge_two (k : ℕ) (w : List Bool) :
     omega
   | append_singleton w d ih =>
     exact ih.trans (child_middle_ge k w d (tree_middle_ge k w).1 (tree_middle_ge k w).2)
-
-private theorem genMarkovTree_map_not (k : ℕ) (w : List Bool) :
-    genMarkovTree k (w.map Bool.not) =
-    ((genMarkovTree k w).2.2, (genMarkovTree k w).2.1, (genMarkovTree k w).1) := by
-  induction w using List.reverseRecOn with
-  | nil =>
-    simp only [List.map_nil, genMarkovTree_nil]
-  | append_singleton w d ih =>
-    have hmap : (w ++ [d]).map Bool.not = w.map Bool.not ++ [d.not] := by simp
-    rw [hmap, genMarkovTree_append_singleton, genMarkovTree_append_singleton, ih]
-    generalize genMarkovTree k w = t
-    obtain ⟨a, b, c⟩ := t
-    cases d
-    · simp only [Bool.not_false, genMarkovVieta_true, genMarkovVieta_false]
-      have h : b ^ 2 + k * b * a + a ^ 2 = a ^ 2 + k * a * b + b ^ 2 := by ring
-      rw [h]
-    · simp only [Bool.not_true, genMarkovVieta_true, genMarkovVieta_false]
-      have h : c ^ 2 + k * c * b + b ^ 2 = b ^ 2 + k * b * c + c ^ 2 := by ring
-      rw [h]
 
 private def fareySwap (t : (ℕ × ℕ) × (ℕ × ℕ) × (ℕ × ℕ)) :
     (ℕ × ℕ) × (ℕ × ℕ) × (ℕ × ℕ) :=
@@ -211,7 +191,7 @@ private theorem middle_swap_label (k : ℕ) (w : List Bool) :
     (genMarkovTree k (w.map Bool.not)).2.1 = (genMarkovTree k w).2.1 := by
   constructor
   · simp only [fareyTree_map_not, fareySwap]
-  · simp only [genMarkovTree_map_not]
+  · simp only [genMarkovTree_reflect_not]
 
 private theorem path_of_maximal (k : ℕ) (a b c : ℕ) (hb1 : b ≠ 1)
     (h : IsGenMarkovTriple k a b c) (ha : a ≤ b) (hc : c ≤ b) :
@@ -450,7 +430,7 @@ public theorem hasUniqueMaxGenMarkovTriple_iff_existsUnique_label {k b : ℕ}
           have hv'_eq : genMarkovTree k v' = (c0, b, a0) :=
             triple_eq e2a hv'markov e2c
           have hmap : genMarkovTree k (v.map Bool.not) = (c0, b, a0) := by
-            rw [genMarkovTree_map_not, hv_eq]
+            rw [genMarkovTree_reflect_not, hv_eq]
           have hvv : v.map Bool.not = v' :=
             markov_path_unique k c0 b a0 htriple_swap hc0lt ha0lt _ _ hmap hv'_eq
           obtain ⟨hswap1, hswap2⟩ := middle_swap_label k v
@@ -464,7 +444,7 @@ public theorem hasUniqueMaxGenMarkovTriple_iff_existsUnique_label {k b : ℕ}
           have hv'_eq : genMarkovTree k v' = (a0, b, c0) :=
             triple_eq e2a hv'markov e2c
           have hmap : genMarkovTree k (v'.map Bool.not) = (c0, b, a0) := by
-            rw [genMarkovTree_map_not, hv'_eq]
+            rw [genMarkovTree_reflect_not, hv'_eq]
           have hvv : v'.map Bool.not = v :=
             markov_path_unique k c0 b a0 htriple_swap hc0lt ha0lt _ _ hmap hv_eq
           obtain ⟨hswap1, hswap2⟩ := middle_swap_label k v'
@@ -522,7 +502,7 @@ public theorem hasUniqueMaxGenMarkovTriple_iff_existsUnique_label {k b : ℕ}
           · exact hswap1
           · exact hv0farey.trans hq1.symm
         have hMT : genMarkovTree k v0 = (c1, b, a1) := by
-          rw [← hvv, genMarkovTree_map_not, hw1]
+          rw [← hvv, genMarkovTree_reflect_not, hw1]
         have ha1e : a1 = (genMarkovTree k v0).2.2 := by rw [hMT]
         have hc1e : c1 = (genMarkovTree k v0).1 := by rw [hMT]
         exact Or.inr ⟨ha1e, hc1e⟩

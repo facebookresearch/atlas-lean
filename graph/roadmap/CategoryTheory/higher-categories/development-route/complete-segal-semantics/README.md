@@ -8,12 +8,17 @@ Start with the hom and core constructions. The minimal Γ-operations and actual 
 
 - [Recursive hom objects and parallel cells](recursive-hom-objects.md)
 - [Homotopy bicategories of complete two-fold Segal objects](homotopy-bicategory.md)
-- [Maximal cores and their derived universal mapping property](maximal-core-universal-map.md)
+- [Constant diagrams are left adjoint to evaluation at a terminal object](constant-diagrams-and-zero-evaluation.md)
+- [Constant diagrams and zero evaluation form a Quillen adjunction](zero-evaluation-is-right-quillen.md)
+- [The maximal core represents derived maps out of constant diagrams](mapping-spaces-from-constant-diagrams.md)
+- [The maximal core preserves equivalences and products](maximal-core-preserves-equivalences-and-products.md)
+- [Functors from a Kan complex into the core of a quasicategory](functors-from-kan-complexes-to-quasicategory-cores.md)
 - [Higher functor objects, evaluation and maximal cores](functor-objects-cores.md)
 - [Functorial bicategory extraction and replacement invariance](functorial-bicategories.md)
 
 ## Adjunctions and dualizability
 
+- [Prerequisites for object duality](duality-data/README.md)
 - [Minimal Γ-operations for object duality](gamma-object-duality.md)
 - [Actual adjunctions and walking-adjunction comparisons](adjunction-walking-comparison.md)
 - [Duals predicates on higher categorical cells](target-duals-predicate.md)

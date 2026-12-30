@@ -20,6 +20,7 @@ public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelFermatQuotientTwo
 public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelExistsBoundFermatQuotientIffFiniteIInter
 public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelReversal
 public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelTwoMulColoredFiniteMZVTwelve
+public import MathlibExt.NumberTheory.FiniteMultipleZetaLevelFermatFirstCaseOfNotIsWieferichPrime
 
 /-!
 # Regular primes, non-Wieferich primes and finite multiple zeta values of level `N`
@@ -42,6 +43,9 @@ For an index `k = (k₁, …, k_r)` (here `k : Fin r → ℕ`) and colors
 with `mᵢ ≡ αᵢ (mod N)` (`coloredFiniteMZV`). The color map `[j]` sends the class of `p`
 to `(-j p, …, -j p)`, so `ζ^{[j]}_{𝒜,N}(k)` has `p`-component
 `ζ^{(-jp, …, -jp)}_{p,N}(k)`.
+
+Proved targets (`fermat_first_case_of_not_isWieferichPrime`) are re-exported via the
+module header above.
 -/
 
 namespace MetaMathlibExt
@@ -62,16 +66,6 @@ theorem coloredFiniteMZV_zero (p N : ℕ) (k : Fin 0 → ℕ) (α : Fin 0 → ZM
   rw [coloredFiniteMZV, Finset.filter_true_of_mem fun m _ =>
     ⟨fun a => Fin.elim0 a, fun i => Fin.elim0 i⟩]
   simp
-
-/-- **Wieferich's criterion for the first case of Fermat's Last Theorem.** Let $p$ be a prime
-that is not a Wieferich prime, that is, $p^2 \nmid 2^{p-1} - 1$. Then there are no integers
-$x, y, z$ with $p \nmid xyz$ and $x^p + y^p = z^p$.
-
-Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
-Level N*, INTEGERS 24 (2024), Article A22, Theorem 2 (`integers-2024-A22-thm-2`). -/
-public theorem_wanted fermat_first_case_of_not_isWieferichPrime {p : ℕ} (hp : p.Prime)
-    (hW : ¬ p.IsWieferichPrime) (x y z : ℤ) (hxyz : ¬ (p : ℤ) ∣ x * y * z) :
-    x ^ p + y ^ p ≠ z ^ p
 
 /-- **Regular and non-Wieferich primes give non-vanishing finite multiple zeta values.**
 (i) Suppose that infinitely many odd primes $p$ are regular, in the sense that $p$ does not

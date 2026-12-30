@@ -27,16 +27,27 @@ The cohomological sequence is built from cohomology of the filtered space, with 
 
 - [Exact couples](../../../CategoryTheory/homological-algebra/spectral-sequences/exact-couples.md): the cohomology exact sequences of consecutive inverse images build the spectral sequence.
 - [The cohomology long exact sequence of a pair](../homology-cohomology/cohomology-long-exact-sequence-pair.md): relative cohomology of consecutive stages and the connecting maps give its first page and differential.
+- [Excision in relative singular cohomology](../../not-yet-classified/excision/is-iso-relative-singular-cohomology-exci.md): restriction isomorphisms for pairs of subspaces whose interiors cover the space.
+- [Homotopy sequence of a Serre fibration](../stable-homotopy-theory/unstable-to-stable-and-serre-finiteness/fibration-homotopy-long-exact-sequence.md): the relative homotopy groups of a disk pullback with respect to a fibre.
+- [Homology invariance under weak homotopy equivalences](../homology-cohomology/singular-homology/weak-equivalence-homology-isomorphism.md): the integral homology comparison for the inclusion of a fibre over a disk.
+- [Cohomology invariance under integral homology equivalences of pairs](../../not-yet-classified/excision/is-iso-relative-cohomology-pullback-of-i.md): the corresponding pullback isomorphisms with coefficients in $R$.
+- [Milnor exact sequence for complexes](../../../AlgebraicGeometry/grothendieck-topologies/first-pro-etale-cohomology/milnor-sequences-for-derived-limits.md): the comparison between cohomology of the derived inverse limit and the inverse limit of cohomology.
+- [Mittag–Leffler vanishing](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md): vanishing of $\varprojlim^1$ for towers with stabilising images.
 
 ## Expansion
 
-Use cohomological excision and the comparison over each
-characteristic disk to split the first page into cellular cochains
-on the base with fibre cohomology coefficients. Identify the first
-differential with the cellular coboundary for the local system,
-including pullback along the inverse paths. Verify that the abutment
-filtration is by kernels of restriction and that its two edge maps
-are induced by the projection and the inclusion of a fibre.
+Here $X_s=p^{-1}(B^{(s)})$ for $s\geq 0$ and $X_{-1}=\varnothing$.
+Each $s$-cell $e$ has a chosen orientation and centre $b_e$.
+
+- The comparison of degree $s+t$ cohomology of the pullback over a characteristic disk, relative to its boundary pullback, with $H^t(p^{-1}(b_e);R)$.
+- The first-page identification of $H^{s+t}(X_s,X_{s-1};R)$ with the product of these fibre groups over all $s$-cells.
+- The identification of $d_1$ with the cellular coboundary for $\mathcal H^t(F;R)$, including pullback along reversed paths.
+- The cellular–singular comparison for these local coefficients on $B$, giving the stated $E_2$ page.
+- The quasi-isomorphism from the singular cochains of $E$ to the derived inverse limit of the cochains of the $X_s$.
+- The restriction isomorphisms $H^n(X_{s+1};R)\to H^n(X_s;R)$ for $s>n\geq 0$.
+- Convergence to the filtration by kernels of restriction.
+- The factorisation of $p^*$ through the base edge via $R\to\mathcal H^0(F;R)$, which assigns a constant function to each scalar.
+- Restriction to a fibre as the fibre edge followed by evaluation at the corresponding point of $B$.
 
 ## Sources
 

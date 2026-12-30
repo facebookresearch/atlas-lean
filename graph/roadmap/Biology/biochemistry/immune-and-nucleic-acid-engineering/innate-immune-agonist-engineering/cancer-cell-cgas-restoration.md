@@ -18,7 +18,8 @@ Research level. The conceptual inversion - use an abundant cell type in the tumo
 ## Depends on
 
 - [The cGAS-STING axis as an engineering target](./cgas-sting-sensing-axis.md)
-- [Why delivering a STING agonist is harder than finding one](./sting-agonist-delivery-constraints.md)
+- [Bolus agonists in the tumour: rapid clearance and systemic exposure](./intratumoural-agonist-clearance-and-systemic-exposure.md)
+- [Why cGAMP itself is a poor drug: charge, cell entry and degradation](./cgamp-charge-entry-and-enpp1-degradation.md)
 - [Extracellular cGAMP and bystander activation](./extracellular-cgamp-and-bystander-activation.md)
 - [Species, model system and the scope of a preclinical claim](../preclinical-model-systems/species-and-model-system-scope.md)
 

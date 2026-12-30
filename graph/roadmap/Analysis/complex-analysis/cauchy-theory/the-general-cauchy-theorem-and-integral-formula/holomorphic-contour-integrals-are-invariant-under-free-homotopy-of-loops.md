@@ -10,19 +10,24 @@ In particular, the integral of $f$ along a closed piecewise $C^1$ path as above 
 
 ## Depends on
 
-- [Homotopy of continuous maps](../../../../Topology/algebraic-topology/homotopy-theory/homotopy.md): view each closed path as a continuous map from the parameter interval with its endpoints identified.
-- [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): each slice of the deformation is a continuous path.
-- [Holomorphic function](../cauchy-riemann-equations/holomorphic-function.md): complex differentiability throughout the open set.
-- [Fundamental theorem of contour integration](../contour-integrals-and-antiderivatives/contour-integral-of-has-deriv-at.md): the integral uses $f(\gamma(t))\gamma'(t)$ on each regular piece.
+- [Homotopy of continuous maps](../../../../Topology/algebraic-topology/homotopy-theory/homotopy.md)
+- [Nullhomotopic map](../../../../Topology/algebraic-topology/homotopy-theory/contractibility-and-local-contractibility/nullhomotopic-map.md)
+- [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
+- [Holomorphic function](../cauchy-riemann-equations/holomorphic-function.md)
+- [Piecewise smooth path in the complex plane](../contour-integrals-and-antiderivatives/piecewise-smooth-plane-path.md)
+- [Complex integral along a piecewise smooth path](../contour-integrals-and-antiderivatives/integral-on-a-piecewise-smooth-plane-path.md)
 
 ## Proof depends on
 
-- [Cauchy-type integral of a continuous density](../winding-numbers-of-closed-piecewise-c1-paths/cauchy-type-integral-of-a-continuous-density.md): for either regular endpoint loop and a point $p$ outside $U$, use the constant density $1$ and divide by $2\pi i$ to obtain the winding number.
-- [Cauchy's theorem for a curve minus small circles](../isolated-singularities-laurent-series-and-residues/residue-theorem/curve-integral-eq-sum-circle-integral.md): for the contraction case, use the empty family of circles once all exterior winding numbers are known to vanish.
+- [Winding number and null homology for a planar cycle](../isolated-singularities-laurent-series-and-residues/argument-principle/weights-and-signed-winding/null-homologous-plane-cycle.md)
+- [Homology of two planar cycles in an open set](homology-of-two-planar-cycles-in-an-open-set.md)
+- [Holomorphic integrals agree on cycles with the same exterior winding numbers](holomorphic-integrals-on-homologous-planar-cycles.md)
+- [Cauchy's theorem for cycles](sum-curve-integral-eq-zero.md)
 
 ## Expansion
 
-Attach the winding number of a continuous closed path and its agreement with the contour-integral winding number for closed piecewise $C^1$ paths (Lebl, Lemma 4.5.3, p. 110, and Definition 4.5.4, p. 111), invariance of the exterior winding numbers under a continuous free loop homotopy (Proposition 4.5.6, pp. 111–112), and the equality of holomorphic integrals over two homologous cycles (Corollary 4.2.5, p. 98).
+- The winding number of a continuous closed path and its agreement with the contour-integral winding number for the regular piecewise $C^1$ loops above (Lebl, Lemma 4.5.3, p. 110, and Definition 4.5.4, p. 111).
+- Invariance of exterior winding numbers under a continuous free homotopy of loops (Lebl, Proposition 4.5.6, pp. 111–112).
 
 ## Related topics
 

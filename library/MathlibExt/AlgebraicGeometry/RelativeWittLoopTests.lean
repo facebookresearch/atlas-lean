@@ -212,20 +212,11 @@ def integralTests : (PerfectAlgebra p k)ᵒᵖ ⥤ Over (Spec (.of B)) where
   map f := integralTestMap p k B f.unop
   map_id R := by
     apply Over.OverMorphism.ext
-    change Spec.map (CommRingCat.ofHom (integralMap p k B (𝟙 R.unop))) = 𝟙 _
-    rw [integralMap_id]
-    exact Spec.map_id _
+    simp [integralTestMap, integralMap_id]
+    rfl
   map_comp f g := by
     apply Over.OverMorphism.ext
-    change Spec.map (CommRingCat.ofHom (integralMap p k B (f ≫ g).unop)) =
-      Spec.map (CommRingCat.ofHom (integralMap p k B f.unop)) ≫
-        Spec.map (CommRingCat.ofHom (integralMap p k B g.unop))
-    rw [← Spec.map_comp]
-    change Spec.map (CommRingCat.ofHom (integralMap p k B (g.unop ≫ f.unop))) =
-      Spec.map (CommRingCat.ofHom ((integralMap p k B f.unop).comp
-        (integralMap p k B g.unop)))
-    exact congrArg (fun q ↦ Spec.map (CommRingCat.ofHom q))
-      (integralMap_comp p k B g.unop f.unop)
+    simp [integralTestMap, integralMap_comp]
 
 /-- The rational test functor uses every actual uniformizer-localized morphism. -/
 def rationalTests : (PerfectAlgebra p k)ᵒᵖ ⥤ Over (Spec (.of B)) where
@@ -233,20 +224,11 @@ def rationalTests : (PerfectAlgebra p k)ᵒᵖ ⥤ Over (Spec (.of B)) where
   map f := rationalTestMap p k B pi f.unop
   map_id R := by
     apply Over.OverMorphism.ext
-    change Spec.map (CommRingCat.ofHom (rationalMap p k B pi (𝟙 R.unop))) = 𝟙 _
-    rw [rationalMap_id]
-    exact Spec.map_id _
+    simp [rationalTestMap, rationalMap_id]
+    rfl
   map_comp f g := by
     apply Over.OverMorphism.ext
-    change Spec.map (CommRingCat.ofHom (rationalMap p k B pi (f ≫ g).unop)) =
-      Spec.map (CommRingCat.ofHom (rationalMap p k B pi f.unop)) ≫
-        Spec.map (CommRingCat.ofHom (rationalMap p k B pi g.unop))
-    rw [← Spec.map_comp]
-    change Spec.map (CommRingCat.ofHom (rationalMap p k B pi (g.unop ≫ f.unop))) =
-      Spec.map (CommRingCat.ofHom ((rationalMap p k B pi f.unop).comp
-        (rationalMap p k B pi g.unop)))
-    exact congrArg (fun q ↦ Spec.map (CommRingCat.ofHom q))
-      (rationalMap_comp p k B pi g.unop f.unop)
+    simp [rationalTestMap, rationalMap_comp]
 
 /-- Actual localization on the represented affine tests. -/
 def localization (R : PerfectAlgebra p k) :

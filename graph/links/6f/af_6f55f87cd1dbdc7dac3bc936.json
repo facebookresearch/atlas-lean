@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/approximate-and-symmetric-equilibria/symmetric-mixed-profile.md"}], "id": "af_6f55f87cd1dbdc7dac3bc936", "object": [{"type": "lean", "location": {"declaration": "MathlibExt.GameTheory.StrategicGame.IsSymmetricMixedProfile", "module": "MathlibExt.GameTheory.SymmetricGame"}}]}

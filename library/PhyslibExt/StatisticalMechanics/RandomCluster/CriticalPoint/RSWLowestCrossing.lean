@@ -3533,9 +3533,7 @@ lemma rlc_jointBottomTraceBoundary_safe {n : ℤ} (hn : 0 < n)
 
 lemma rlc_bottomTraceVertex_safe {n : ℤ} (hn : 0 < n)
     (gamma delta : RlcRightDiagonalPath n) {v : Site 2}
-    (hvBottom : v ∈ bottomSide 0 (2 * n) (-n) n)
-    (_hvPath : v ∈ rlc_pathVertices gamma.1 ∨
-      v ∈ rlc_pathVertices delta.1) :
+    (hvBottom : v ∈ bottomSide 0 (2 * n) (-n) n) :
     v ∉ rlc_rightUpperUnionSet gamma delta := by
   intro hvTop
   rcases hvTop with hvTopGamma | hvTopDelta
@@ -3587,7 +3585,7 @@ lemma rlc_jointBottomTraceFrontier_safe {n : ℤ} (hn : 0 < n)
     v ∉ rlc_rightUpperUnionSet gamma delta := by
   rcases hv with hvBoundary | ⟨hvBottom, hvPath⟩
   · exact rlc_jointBottomTraceBoundary_safe hn gamma delta hvBoundary
-  · exact rlc_bottomTraceVertex_safe hn gamma delta hvBottom hvPath
+  · exact rlc_bottomTraceVertex_safe hn gamma delta hvBottom
 
 /-- The intersection of the strict regions above two left diagonal paths. -/
 def rlc_commonStrictAboveSet {n : ℤ}
@@ -4066,7 +4064,7 @@ lemma rlc_right_endpoints_not_both_unsafe {n : ℤ}
     delta.1.2.1 hdeltaTopGamma
   omega
 
-lemma rlc_exists_safe_right_endpoint {n : ℤ} (hn : 0 < n)
+lemma rlc_exists_safe_right_endpoint {n : ℤ}
     (gamma delta : RlcRightDiagonalPath n) :
     (gamma.1.2.1 : Site 2) ∉ rlc_rightUpperUnionSet gamma delta ∨
       (delta.1.2.1 : Site 2) ∉ rlc_rightUpperUnionSet gamma delta := by
@@ -6152,7 +6150,7 @@ lemma rlc_rightSafeTraceReachability_of_commonSafeConnectivity {n : ℤ}
         simp only [rlc_pathVertices, Finset.mem_image, List.mem_toFinset]
         exact ⟨u.1, by simpa using huBoth.2, rfl⟩
       exact (Finset.disjoint_left.mp hdisj) huGamma huDelta
-    rcases rlc_exists_safe_right_endpoint hn gamma delta with hgamma | hdelta
+    rcases rlc_exists_safe_right_endpoint gamma delta with hgamma | hdelta
     · obtain ⟨v, hv⟩ := rlc_last_common_reaches_safe_gamma_endpoint
         gamma delta hinter hgamma
       exact ⟨gamma.1.2.1, gamma.2.2, hgamma,
@@ -8975,7 +8973,7 @@ lemma rlc_leftPathEdges_disjoint_mixedAdaptiveEdges {n : ℤ}
   · simp
   · exact rlc_leftPathEdges_disjoint_mixedAxisGapEdges _
 
-lemma rlc_mixedAdaptiveConnector_glues_horizontal (n : ℤ) (hn : 0 < n)
+lemma rlc_mixedAdaptiveConnector_glues_horizontal (n : ℤ)
     (gamma : RlcRightDiagonalPath n) (gamma' : RlcLeftDiagonalPath n) :
     rlc_pathOpen gamma.1 ∩ rlc_pathOpen gamma'.1 ∩
         rlc_mixedAdaptiveConnectorEvent gamma gamma' ⊆

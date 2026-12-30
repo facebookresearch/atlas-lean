@@ -60,6 +60,22 @@ private theorem wtaub_fourier_const_mul (a : ℂ) (u : ℝ → ℂ) (ξ : ℝ) :
   simp only [Circle.smul_def, smul_eq_mul]
   ring
 
+-- Junk value of the Fourier transform of a non-integrable function.
+private theorem wtaub_fourier_undef {u : ℝ → ℂ} (hu : ¬ Integrable u volume) (ξ : ℝ) :
+    𝓕 u ξ = 0 := by
+  rw [Real.fourier_real_eq]
+  apply integral_undef
+  intro h
+  apply hu
+  have hc : Continuous fun v : ℝ => ((Real.fourierChar (v * ξ) : Circle) : ℂ) :=
+    continuous_subtype_val.comp
+      (Real.continuous_fourierChar.comp (continuous_id.mul continuous_const))
+  refine (h.bdd_mul hc.aestronglyMeasurable
+    (ae_of_all _ fun v => le_of_eq (Circle.norm_coe _))).congr (ae_of_all _ fun v => ?_)
+  simp only [Circle.smul_def, smul_eq_mul]
+  rw [← mul_assoc, ← Circle.coe_mul, ← AddChar.map_add_eq_mul, add_neg_cancel,
+    AddChar.map_zero_eq_one, Circle.coe_one, one_mul]
+
 -- L¹ continuity of translation.
 private theorem wtaub_translate_tendsto_cs {u' : ℝ → ℂ}
     (hcont : Continuous u') (hs : HasCompactSupport u') :
@@ -460,9 +476,15 @@ private noncomputable def wtaubDil (W : ℝ → ℂ) (lam : ℝ) : ℝ → ℂ :
   fun x => (lam : ℂ) * W (lam * x)
 
 private theorem wtaub_modDil_integrable {V : ℝ → ℂ} (hV : Integrable V volume)
-    (w₀ : ℝ) {δ : ℝ} (hδ : 0 < δ) : Integrable (wtaubModDil V w₀ δ) volume := by
+    (w₀ : ℝ) {δ : ℝ} : Integrable (wtaubModDil V w₀ δ) volume := by
+  rcases eq_or_ne δ 0 with rfl | hδ
+  · have h0 : wtaubModDil V w₀ 0 = 0 := by
+      funext x
+      simp [wtaubModDil]
+    rw [h0]
+    exact integrable_zero _ _ _
   have hVδ : Integrable (fun x : ℝ => V (δ * x)) volume :=
-    hV.comp_mul_left' (ne_of_gt hδ)
+    hV.comp_mul_left' hδ
   have hD : Integrable (fun x : ℝ => (δ : ℂ) * V (δ * x)) volume :=
     hVδ.const_mul _
   have hc : Continuous fun x : ℝ => Real.fourierChar (w₀ * x) :=
@@ -482,31 +504,26 @@ private theorem wtaub_modDil_integrable {V : ℝ → ℂ} (hV : Integrable V vol
     change ‖((Real.fourierChar (w₀ * x) : Circle) : ℂ) * _‖ = _
     rw [norm_mul, Circle.norm_coe, one_mul]
   rw [enorm]
-  have e2 : (fun x : ℝ => ‖(δ : ℂ) * V (δ * x)‖) =
-      fun x : ℝ => δ * ‖V (δ * x)‖ := by
-    ext x
-    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hδ.le]
-  rw [e2]
-  exact (hV.norm.comp_mul_left' (ne_of_gt hδ)).const_mul _
+  exact hD.norm
 
 private theorem wtaub_modDil_norm {V : ℝ → ℂ}
-    (w₀ : ℝ) {δ : ℝ} (hδ : 0 < δ) :
+    (w₀ : ℝ) {δ : ℝ} (hδ : δ ≠ 0) :
     ∫ x, ‖wtaubModDil V w₀ δ x‖ = ∫ x, ‖V x‖ := by
   have enorm : (fun x => ‖wtaubModDil V w₀ δ x‖) =
-      fun x : ℝ => δ * ‖V (δ * x)‖ := by
+      fun x : ℝ => |δ| * ‖V (δ * x)‖ := by
     ext x
     change ‖((Real.fourierChar (w₀ * x) : Circle) : ℂ) * _‖ = _
     rw [norm_mul, Circle.norm_coe, one_mul, norm_mul, Complex.norm_real,
-      Real.norm_of_nonneg hδ.le]
-  have hsub : (∫ x : ℝ, ‖V (δ * x)‖) = δ⁻¹ * ∫ x, ‖V x‖ := by
+      Real.norm_eq_abs]
+  have hsub : (∫ x : ℝ, ‖V (δ * x)‖) = |δ|⁻¹ * ∫ x, ‖V x‖ := by
     have h := Measure.integral_comp_mul_left (fun y => ‖V y‖) δ
-    simpa [smul_eq_mul, abs_of_pos (inv_pos.mpr hδ)] using h
+    simpa [smul_eq_mul, abs_inv] using h
   calc ∫ x, ‖wtaubModDil V w₀ δ x‖
-        = δ * ∫ x : ℝ, ‖V (δ * x)‖ := by
+        = |δ| * ∫ x : ℝ, ‖V (δ * x)‖ := by
           rw [enorm]
           exact integral_const_mul _ _
       _ = ∫ x, ‖V x‖ := by
-          rw [hsub, ← mul_assoc, mul_inv_cancel₀ (ne_of_gt hδ), one_mul]
+          rw [hsub, ← mul_assoc, mul_inv_cancel₀ (abs_ne_zero.mpr hδ), one_mul]
 
 private theorem wtaub_modDil_fourier {V : ℝ → ℂ}
     (w₀ : ℝ) {δ : ℝ} (hδ : 0 < δ) (ξ : ℝ) :
@@ -649,23 +666,23 @@ private theorem wtaub_modDil_sub {V : ℝ → ℂ} (w₀ : ℝ) {δ : ℝ}
   simp only [hVδeq]
   linear_combination (-((δ : ℂ) * V (δ * x))) * hchar
 
-private theorem wtaub_local_small_norm {V : ℝ → ℂ} (w₀ : ℝ) {δ : ℝ} (hδ : 0 < δ)
+private theorem wtaub_local_small_norm {V : ℝ → ℂ} (w₀ : ℝ) {δ : ℝ} (hδ : 0 ≤ δ)
     (Vδ : ℝ → ℂ) (hVδeq : ∀ z : ℝ, Vδ z = V (δ * z)) (a : ℂ) (x y : ℝ) :
     ‖a * (wtaubModDil V w₀ δ (x - y) -
       ((Real.fourierChar (-(y * w₀)) : Circle) : ℂ) * wtaubModDil V w₀ δ x)‖ =
       ‖a‖ * (δ * ‖Vδ (x - y) - Vδ x‖) := by
   rw [wtaub_modDil_sub w₀ Vδ hVδeq x y, norm_mul, norm_mul, Circle.norm_coe,
-    one_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg hδ.le]
+    one_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg hδ]
 
 private theorem wtaub_local_small_rep {f V : ℝ → ℂ} (hf : Integrable f volume)
-    (hV : Integrable V volume) (w₀ : ℝ) {δ : ℝ} (hδ : 0 < δ) :
+    (hV : Integrable V volume) (w₀ : ℝ) {δ : ℝ} :
     ∀ᵐ x : ℝ ∂volume,
       (f ⋆[ContinuousLinearMap.mul ℂ ℂ] (wtaubModDil V w₀ δ)) x -
         𝓕 f w₀ * wtaubModDil V w₀ δ x =
       ∫ y, f y * (wtaubModDil V w₀ δ (x - y) -
         ((Real.fourierChar (-(y * w₀)) : Circle) : ℂ) * wtaubModDil V w₀ δ x) := by
   have hW : Integrable (wtaubModDil V w₀ δ) volume :=
-    wtaub_modDil_integrable hV w₀ hδ
+    wtaub_modDil_integrable hV w₀
   have ha : 𝓕 f w₀ =
       ∫ y, ((Real.fourierChar (-(y * w₀)) : Circle) : ℂ) * f y := by
     rw [Real.fourier_real_eq]
@@ -711,18 +728,39 @@ private theorem wtaub_local_small_rep {f V : ℝ → ℂ} (hf : Integrable f vol
   rw [e1, e2]
   exact eSub
 
-/-- Tonelli bound for a kernel integral. Let `ν` be an s-finite measure, `a` a nonnegative
-`ν`-integrable weight, `g, h ∈ L¹(ℝ)`, and `F` a kernel with
+/-- Tonelli bound for a kernel integral. Let `ν` be an s-finite measure, `a` a real-valued
+`ν`-integrable weight (no sign condition is needed), `g, h ∈ L¹(ℝ)`, and `F` a kernel with
 `‖F x t‖ = a t * ‖g (x - t) - h x‖`. If `Φ` is a.e. strongly measurable and
 `Φ x = ∫ t, F x t ∂ν` for a.e. `x`, then `Φ` is integrable and
 `∫ x, ‖Φ x‖ ≤ ∫ t, a t * (∫ x, ‖g (x - t) - h x‖) ∂ν`. -/
 private theorem wtaub_kernel_norm_le {ν : Measure ℝ} [SFinite ν] {a : ℝ → ℝ}
-    {g h Φ : ℝ → ℂ} {F : ℝ → ℝ → ℂ} (ha : Integrable a ν) (ha0 : ∀ t, 0 ≤ a t)
+    {g h Φ : ℝ → ℂ} {F : ℝ → ℝ → ℂ} (ha : Integrable a ν)
     (hg : Integrable g volume) (hh : Integrable h volume)
     (hΦ : AEStronglyMeasurable Φ volume) (hΦF : ∀ᵐ x ∂volume, Φ x = ∫ t, F x t ∂ν)
     (hF : ∀ x t, ‖F x t‖ = a t * ‖g (x - t) - h x‖) :
     Integrable Φ volume ∧
       ∫ x, ‖Φ x‖ ≤ ∫ t, a t * ∫ x, ‖g (x - t) - h x‖ ∂volume ∂ν := by
+  -- Where `a t < 0`, `hF` forces `g (x - t) = h x` for every `x`, so `a` may be replaced by `|a|`.
+  suffices key : ∀ a : ℝ → ℝ, Integrable a ν → (∀ t, 0 ≤ a t) →
+      (∀ x t, ‖F x t‖ = a t * ‖g (x - t) - h x‖) → Integrable Φ volume ∧
+        ∫ x, ‖Φ x‖ ≤ ∫ t, a t * ∫ x, ‖g (x - t) - h x‖ ∂volume ∂ν by
+    have hz : ∀ t, a t < 0 → ∀ x, ‖g (x - t) - h x‖ = 0 := fun t ht x => by
+      have h0 : 0 ≤ a t * ‖g (x - t) - h x‖ := hF x t ▸ norm_nonneg _
+      exact le_antisymm (by nlinarith [norm_nonneg (g (x - t) - h x)]) (norm_nonneg _)
+    have hF' : ∀ x t, ‖F x t‖ = |a t| * ‖g (x - t) - h x‖ := fun x t => by
+      rcases le_or_gt 0 (a t) with h0 | h0
+      · rw [abs_of_nonneg h0]; exact hF x t
+      · rw [hF x t, hz t h0 x, mul_zero, mul_zero]
+    have hRHS : (∫ t, |a t| * ∫ x, ‖g (x - t) - h x‖ ∂volume ∂ν) =
+        ∫ t, a t * ∫ x, ‖g (x - t) - h x‖ ∂volume ∂ν :=
+      integral_congr_ae (ae_of_all _ fun t => by
+        change |a t| * _ = a t * _
+        rcases le_or_gt 0 (a t) with h0 | h0
+        · rw [abs_of_nonneg h0]
+        · simp only [hz t h0, integral_zero, mul_zero])
+    rw [← hRHS]
+    refine key (fun t => |a t|) ha.abs (fun t => abs_nonneg _) hF'
+  intro a ha ha0 hF
   have hG : Integrable (fun p : ℝ × ℝ => a p.2 * ‖g (p.1 - p.2) - h p.1‖)
       (volume.prod ν) := by
     refine ((ha.convolution_integrand (ContinuousLinearMap.mul ℝ ℝ) hg.norm).add
@@ -747,53 +785,89 @@ private theorem wtaub_kernel_norm_le {ν : Measure ℝ} [SFinite ν] {a : ℝ �
     _ = ∫ t, a t * ∫ x, ‖g (x - t) - h x‖ ∂volume ∂ν := by simp only [integral_const_mul]
 
 private theorem wtaub_local_small {f V : ℝ → ℂ} (hf : Integrable f volume)
-    (hV : Integrable V volume) (w₀ : ℝ) {δ : ℝ} (hδ : 0 < δ) :
+    (hV : Integrable V volume) (w₀ : ℝ) {δ : ℝ} :
     ∫ x, ‖(f ⋆[ContinuousLinearMap.mul ℂ ℂ] (wtaubModDil V w₀ δ)) x -
         𝓕 f w₀ * wtaubModDil V w₀ δ x‖ ≤
       ∫ y, ‖f y‖ * ∫ x, ‖V (x - δ * y) - V x‖ := by
-  have hδne : δ ≠ 0 := ne_of_gt hδ
-  have hW : Integrable (wtaubModDil V w₀ δ) volume :=
-    wtaub_modDil_integrable hV w₀ hδ
-  set Vδ : ℝ → ℂ := fun z => V (δ * z) with hVδdef
-  have hVδ : Integrable Vδ volume := hV.comp_mul_left' hδne
-  have hVδeq : ∀ z : ℝ, Vδ z = V (δ * z) := fun z => rfl
-  have hdiff : Integrable
-      (fun x => (f ⋆[ContinuousLinearMap.mul ℂ ℂ] (wtaubModDil V w₀ δ)) x -
-        𝓕 f w₀ * wtaubModDil V w₀ δ x) volume :=
-    (wtaub_conv_integrable hf hW).sub (hW.const_mul _)
-  have hper : ∀ y : ℝ, ‖f y‖ * δ * ∫ x, ‖Vδ (x - y) - Vδ x‖ =
-      ‖f y‖ * ∫ x, ‖V (x - δ * y) - V x‖ := by
-    intro y
-    have hsub : (∫ x, ‖Vδ (x - y) - Vδ x‖) =
-        δ⁻¹ * ∫ x, ‖V (x - δ * y) - V x‖ := by
-      have h2 : ∀ x : ℝ, ‖Vδ (x - y) - Vδ x‖ =
-          ‖V (δ * x - δ * y) - V (δ * x)‖ := by
-        intro x
-        change ‖V (δ * (x - y)) - V (δ * x)‖ = _
-        rw [mul_sub]
-      rw [integral_congr_ae (ae_of_all _ h2)]
-      have h := Measure.integral_comp_mul_left (fun z => ‖V (z - δ * y) - V z‖) δ
-      simpa [smul_eq_mul, abs_of_pos (inv_pos.mpr hδ)] using h
-    rw [hsub, mul_assoc, mul_inv_cancel_left₀ hδne]
-  have hnorm : ∀ x y : ℝ, ‖f y * (wtaubModDil V w₀ δ (x - y) -
-      ((Real.fourierChar (-(y * w₀)) : Circle) : ℂ) * wtaubModDil V w₀ δ x)‖ =
-      ‖f y‖ * δ * ‖Vδ (x - y) - Vδ x‖ := by
-    intro x y
-    rw [wtaub_local_small_norm w₀ hδ Vδ hVδeq (f y) x y, mul_assoc]
-  calc ∫ x, ‖(f ⋆[ContinuousLinearMap.mul ℂ ℂ] (wtaubModDil V w₀ δ)) x -
-          𝓕 f w₀ * wtaubModDil V w₀ δ x‖
-        ≤ ∫ y, ‖f y‖ * δ * ∫ x, ‖Vδ (x - y) - Vδ x‖ :=
-          (wtaub_kernel_norm_le (hf.norm.mul_const δ)
-            (fun y => mul_nonneg (norm_nonneg _) hδ.le) hVδ hVδ hdiff.aestronglyMeasurable
-            (wtaub_local_small_rep hf hV w₀ hδ) hnorm).2
-      _ = ∫ y, ‖f y‖ * ∫ x, ‖V (x - δ * y) - V x‖ :=
-          integral_congr_ae (ae_of_all _ hper)
+  have key : ∀ (V : ℝ → ℂ), Integrable V volume → ∀ {δ : ℝ}, 0 < δ →
+      ∫ x, ‖(f ⋆[ContinuousLinearMap.mul ℂ ℂ] (wtaubModDil V w₀ δ)) x -
+        𝓕 f w₀ * wtaubModDil V w₀ δ x‖ ≤
+      ∫ y, ‖f y‖ * ∫ x, ‖V (x - δ * y) - V x‖ := by
+    intro V hV δ hδ
+    have hδne : δ ≠ 0 := ne_of_gt hδ
+    have hW : Integrable (wtaubModDil V w₀ δ) volume :=
+      wtaub_modDil_integrable hV w₀
+    set Vδ : ℝ → ℂ := fun z => V (δ * z) with hVδdef
+    have hVδ : Integrable Vδ volume := hV.comp_mul_left' hδne
+    have hVδeq : ∀ z : ℝ, Vδ z = V (δ * z) := fun z => rfl
+    have hdiff : Integrable
+        (fun x => (f ⋆[ContinuousLinearMap.mul ℂ ℂ] (wtaubModDil V w₀ δ)) x -
+          𝓕 f w₀ * wtaubModDil V w₀ δ x) volume :=
+      (wtaub_conv_integrable hf hW).sub (hW.const_mul _)
+    have hper : ∀ y : ℝ, ‖f y‖ * δ * ∫ x, ‖Vδ (x - y) - Vδ x‖ =
+        ‖f y‖ * ∫ x, ‖V (x - δ * y) - V x‖ := by
+      intro y
+      have hsub : (∫ x, ‖Vδ (x - y) - Vδ x‖) =
+          δ⁻¹ * ∫ x, ‖V (x - δ * y) - V x‖ := by
+        have h2 : ∀ x : ℝ, ‖Vδ (x - y) - Vδ x‖ =
+            ‖V (δ * x - δ * y) - V (δ * x)‖ := by
+          intro x
+          change ‖V (δ * (x - y)) - V (δ * x)‖ = _
+          rw [mul_sub]
+        rw [integral_congr_ae (ae_of_all _ h2)]
+        have h := Measure.integral_comp_mul_left (fun z => ‖V (z - δ * y) - V z‖) δ
+        simpa [smul_eq_mul, abs_of_pos (inv_pos.mpr hδ)] using h
+      rw [hsub, mul_assoc, mul_inv_cancel_left₀ hδne]
+    have hnorm : ∀ x y : ℝ, ‖f y * (wtaubModDil V w₀ δ (x - y) -
+        ((Real.fourierChar (-(y * w₀)) : Circle) : ℂ) * wtaubModDil V w₀ δ x)‖ =
+        ‖f y‖ * δ * ‖Vδ (x - y) - Vδ x‖ := by
+      intro x y
+      rw [wtaub_local_small_norm w₀ hδ.le Vδ hVδeq (f y) x y, mul_assoc]
+    calc ∫ x, ‖(f ⋆[ContinuousLinearMap.mul ℂ ℂ] (wtaubModDil V w₀ δ)) x -
+            𝓕 f w₀ * wtaubModDil V w₀ δ x‖
+          ≤ ∫ y, ‖f y‖ * δ * ∫ x, ‖Vδ (x - y) - Vδ x‖ :=
+            (wtaub_kernel_norm_le (hf.norm.mul_const δ)
+              hVδ hVδ hdiff.aestronglyMeasurable
+              (wtaub_local_small_rep hf hV w₀) hnorm).2
+        _ = ∫ y, ‖f y‖ * ∫ x, ‖V (x - δ * y) - V x‖ :=
+            integral_congr_ae (ae_of_all _ hper)
+  rcases lt_trichotomy δ 0 with hneg | rfl | hpos
+  · -- Reflect `V` to reduce to a positive dilation.
+    set V' : ℝ → ℂ := fun x => -V (-x) with hV'def
+    have hV' : Integrable V' volume := hV.comp_neg.neg
+    have hW : wtaubModDil V w₀ δ = wtaubModDil V' w₀ (-δ) := by
+      funext x
+      simp only [wtaubModDil, hV'def, neg_mul, neg_neg, Complex.ofReal_neg, mul_neg]
+    rw [hW]
+    refine (key V' hV' (neg_pos.mpr hneg)).trans_eq ?_
+    refine integral_congr_ae (ae_of_all _ fun y => ?_)
+    have hpt : ∀ x : ℝ, ‖V' (x - -δ * y) - V' x‖ = (fun z => ‖V (z - δ * y) - V z‖) (-x) := by
+      intro x
+      simp only [hV'def]
+      rw [show -(x - -δ * y) = -x - δ * y by ring, ← norm_neg]
+      congr 1
+      ring
+    simp only
+    rw [integral_congr_ae (ae_of_all _ hpt)]
+    exact congrArg _ (integral_neg_eq_self (fun z => ‖V (z - δ * y) - V z‖) volume)
+  · have h0 : wtaubModDil V w₀ 0 = 0 := by
+      funext x
+      simp [wtaubModDil]
+    rw [h0]
+    simp only [convolution_zero, Pi.zero_apply, mul_zero, sub_zero, norm_zero, integral_zero]
+    exact integral_nonneg fun y => mul_nonneg (norm_nonneg _)
+      (integral_nonneg fun x => norm_nonneg _)
+  · exact key V hV hpos
 
 -- Approximate identity bound and corollary.
-private theorem wtaub_approx_id_rep {W g : ℝ → ℂ} (hW : Integrable W volume)
+private theorem wtaub_approx_id_rep {W g : ℝ → ℂ}
     (hg : Integrable g volume) (h1 : ∫ x, W x = 1) {lam : ℝ} (hlam : 0 < lam) :
     ∀ᵐ x : ℝ ∂volume, ((wtaubDil W lam) ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x - g x =
       ∫ u, ((lam : ℂ) * W (lam * u)) * (g (x - u) - g x) := by
+  have hW : Integrable W volume := by
+    by_contra h
+    rw [integral_undef h] at h1
+    exact zero_ne_one h1
   have hlamne : lam ≠ 0 := ne_of_gt hlam
   have hWl : Integrable (wtaubDil W lam) volume :=
     (hW.comp_mul_left' hlamne).const_mul _
@@ -836,11 +910,15 @@ private theorem wtaub_approx_id_rep {W g : ℝ → ℂ} (hW : Integrable W volum
   conv_lhs => rw [e1, e2]
   exact eSub
 
-private theorem wtaub_approx_id {W g : ℝ → ℂ} (hW : Integrable W volume)
+private theorem wtaub_approx_id {W g : ℝ → ℂ}
     (hg : Integrable g volume) (h1 : ∫ x, W x = 1) {lam : ℝ}
     (hlam : 0 < lam) :
     ∫ x, ‖((wtaubDil W lam) ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x - g x‖ ≤
       ∫ s, ‖W s‖ * ∫ x, ‖g (x - lam⁻¹ * s) - g x‖ := by
+  have hW : Integrable W volume := by
+    by_contra h
+    rw [integral_undef h] at h1
+    exact zero_ne_one h1
   have hlamne : lam ≠ 0 := ne_of_gt hlam
   have hWl : Integrable (wtaubDil W lam) volume :=
     (hW.comp_mul_left' hlamne).const_mul _
@@ -876,14 +954,18 @@ private theorem wtaub_approx_id {W g : ℝ → ℂ} (hW : Integrable W volume)
       mul_inv_cancel_left₀ hlamne]
   calc ∫ x, ‖((wtaubDil W lam) ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x - g x‖
         ≤ ∫ u, (lam * ‖W (lam * u)‖) * ∫ x, ‖g (x - u) - g x‖ :=
-          (wtaub_kernel_norm_le hWt (fun u => mul_nonneg hlam.le (norm_nonneg _)) hg hg
-            hdiff.aestronglyMeasurable (wtaub_approx_id_rep hW hg h1 hlam) hnorm).2
+          (wtaub_kernel_norm_le hWt hg hg
+            hdiff.aestronglyMeasurable (wtaub_approx_id_rep hg h1 hlam) hnorm).2
       _ = ∫ s, ‖W s‖ * ∫ x, ‖g (x - lam⁻¹ * s) - g x‖ := hback
 
-private theorem wtaub_approx_id_small {W g : ℝ → ℂ} (hW : Integrable W volume)
+private theorem wtaub_approx_id_small {W g : ℝ → ℂ}
     (hg : Integrable g volume) (h1 : ∫ x, W x = 1) {ε : ℝ} (hε : 0 < ε) :
     ∃ lam : ℝ, 0 < lam ∧
       ∫ x, ‖((wtaubDil W lam) ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x - g x‖ < ε := by
+  have hW : Integrable W volume := by
+    by_contra h
+    rw [integral_undef h] at h1
+    exact zero_ne_one h1
   have hlim := wtaub_dilation_limit hW hg
   obtain ⟨d, hdpos, hd⟩ :=
     Metric.eventually_nhds_iff.mp ((Metric.tendsto_nhds.mp hlim) ε hε)
@@ -899,7 +981,7 @@ private theorem wtaub_approx_id_small {W g : ℝ → ℂ} (hW : Integrable W vol
         (integral_nonneg_of_ae (ae_of_all _ fun x => norm_nonneg _)))
   rw [dist_zero_right, Real.norm_of_nonneg hnn] at hΦ
   have hΦ' : (∫ s, ‖W s‖ * ∫ x, ‖g (x - (2 / d)⁻¹ * s) - g x‖) < ε := hΦ
-  exact (wtaub_approx_id hW hg h1 hlam).trans_lt hΦ'
+  exact (wtaub_approx_id hg h1 hlam).trans_lt hΦ'
 
 -- Neumann series for convolution.
 private theorem wtaub_neumann_pow {u v : ℝ → ℂ} (hu : Integrable u volume)
@@ -950,10 +1032,28 @@ private theorem wtaub_neumann_fourier {u v : ℝ → ℂ} (hu : Integrable u vol
       pow_succ]
     ring
 
-private theorem wtaub_neumann {u v : ℝ → ℂ} (hu : Integrable u volume)
-    (hv : Integrable v volume) (h : ∫ x, ‖u x‖ < 1) :
+private theorem wtaub_neumann {u v : ℝ → ℂ} (h : ∫ x, ‖u x‖ < 1) :
     ∃ S : ℝ → ℂ, Integrable S volume ∧ (∀ ξ : ℝ, 1 - 𝓕 u ξ ≠ 0) ∧
       ∀ ξ : ℝ, 𝓕 S ξ = 𝓕 v ξ / (1 - 𝓕 u ξ) := by
+  have hFbound' : ∀ ξ : ℝ, ‖𝓕 u ξ‖ ≤ ∫ x, ‖u x‖ := by
+    intro ξ
+    have e : ∀ x : ℝ, ‖Real.fourierChar (-(x * ξ)) • u x‖ = ‖u x‖ :=
+      fun x => Circle.norm_smul _ _
+    rw [Real.fourier_real_eq]
+    refine (norm_integral_le_integral_norm _).trans ?_
+    rw [integral_congr_ae (ae_of_all _ e)]
+  have hne' : ∀ ξ : ℝ, 1 - 𝓕 u ξ ≠ 0 := by
+    intro ξ h0
+    have hlt := lt_of_le_of_lt (hFbound' ξ) h
+    rw [← sub_eq_zero.mp h0, norm_one] at hlt
+    exact lt_irrefl _ hlt
+  by_cases hv : Integrable v volume; swap
+  · refine ⟨0, integrable_zero _ _ _, hne', fun ξ => ?_⟩
+    rw [wtaub_fourier_undef hv, zero_div, Real.fourier_real_eq]
+    simp
+  by_cases hu : Integrable u volume; swap
+  · refine ⟨v, hv, hne', fun ξ => ?_⟩
+    rw [wtaub_fourier_undef hu, sub_zero, div_one]
   have hqnn : 0 ≤ ∫ x, ‖u x‖ :=
     integral_nonneg_of_ae (ae_of_all _ fun x => norm_nonneg _)
   have hq1 : ‖(∫ x, ‖u x‖)‖ < 1 := by
@@ -1025,10 +1125,13 @@ private theorem wtaub_neumann {u v : ℝ → ℂ} (hu : Integrable u volume)
     rw [hmap, htsum, div_eq_mul_inv, mul_comm]
 
 -- Wiener's local inversion lemma.
-private theorem wtaub_local_inverse {f : ℝ → ℂ} (hf : Integrable f volume)
+private theorem wtaub_local_inverse {f : ℝ → ℂ}
     {w₀ : ℝ} (hw : 𝓕 f w₀ ≠ 0) :
     ∃ h : ℝ → ℂ, ∃ r : ℝ, 0 < r ∧ Integrable h volume ∧
       ∀ ξ : ℝ, |ξ - w₀| < r → 𝓕 f ξ * 𝓕 h ξ = 1 := by
+  have hf : Integrable f volume := by
+    by_contra h
+    exact hw (wtaub_fourier_undef h w₀)
   obtain ⟨V, _, hVint, _, hV1, _, _⟩ := wtaub_bump
   have hpos : 0 < ‖𝓕 f w₀‖ := norm_pos_iff.mpr hw
   have hlim := wtaub_dilation_limit hf hVint
@@ -1045,14 +1148,14 @@ private theorem wtaub_local_inverse {f : ℝ → ℂ} (hf : Integrable f volume)
         (integral_nonneg_of_ae (ae_of_all _ fun x => norm_nonneg _)))
   rw [dist_zero_right, Real.norm_of_nonneg hnnΦ] at hΦ
   have hWδ : Integrable (wtaubModDil V w₀ (d / 2)) volume :=
-    wtaub_modDil_integrable hVint w₀ hδ
+    wtaub_modDil_integrable hVint w₀
   have hconv : Integrable
       (f ⋆[ContinuousLinearMap.mul ℂ ℂ] (wtaubModDil V w₀ (d / 2))) volume :=
     wtaub_conv_integrable hf hWδ
   have hsmall : (∫ x, ‖(f ⋆[ContinuousLinearMap.mul ℂ ℂ]
         (wtaubModDil V w₀ (d / 2))) x - 𝓕 f w₀ * wtaubModDil V w₀ (d / 2) x‖) <
       ‖𝓕 f w₀‖ :=
-    lt_of_le_of_lt (wtaub_local_small hf hVint w₀ hδ) hΦ
+    lt_of_le_of_lt (wtaub_local_small hf hVint w₀) hΦ
   have hu : Integrable (fun x => wtaubModDil V w₀ (d / 2) x - (𝓕 f w₀)⁻¹ *
       (f ⋆[ContinuousLinearMap.mul ℂ ℂ] (wtaubModDil V w₀ (d / 2))) x) volume :=
     hWδ.sub (hconv.const_mul _)
@@ -1079,7 +1182,7 @@ private theorem wtaub_local_inverse {f : ℝ → ℂ} (hf : Integrable f volume)
     calc ‖𝓕 f w₀‖⁻¹ * _ < ‖𝓕 f w₀‖⁻¹ * ‖𝓕 f w₀‖ :=
           mul_lt_mul_of_pos_left hsmall (inv_pos.mpr hpos)
       _ = 1 := inv_mul_cancel₀ (ne_of_gt hpos)
-  obtain ⟨S, hSint, hneU, hSeq⟩ := wtaub_neumann hu hWδ hlt
+  obtain ⟨S, hSint, hneU, hSeq⟩ := wtaub_neumann (v := wtaubModDil V w₀ (d / 2)) hlt
   have hFu : ∀ ξ : ℝ, 𝓕 (fun x => wtaubModDil V w₀ (d / 2) x - (𝓕 f w₀)⁻¹ *
       (f ⋆[ContinuousLinearMap.mul ℂ ℂ] (wtaubModDil V w₀ (d / 2))) x) ξ =
       𝓕 (wtaubModDil V w₀ (d / 2)) ξ - (𝓕 f w₀)⁻¹ *
@@ -1113,11 +1216,35 @@ private theorem wtaub_local_inverse {f : ℝ → ℂ} (hf : Integrable f volume)
     mul_inv_cancel₀ hneAG]
 
 -- Gluing plus compactness.
-private theorem wtaub_glue {f h₁ h₂ : ℝ → ℂ} (hf : Integrable f volume)
-    (hh₁ : Integrable h₁ volume) (hh₂ : Integrable h₂ volume)
+private theorem wtaub_glue {f h₁ h₂ : ℝ → ℂ}
     {A B : Set ℝ} (e₁ : ∀ ξ ∈ A, 𝓕 f ξ * 𝓕 h₁ ξ = 1)
     (e₂ : ∀ ξ ∈ B, 𝓕 f ξ * 𝓕 h₂ ξ = 1) :
     ∃ h : ℝ → ℂ, Integrable h volume ∧ ∀ ξ ∈ A ∪ B, 𝓕 f ξ * 𝓕 h ξ = 1 := by
+  -- A non-integrable factor has Fourier transform `0`, which makes its set empty.
+  have v₁ : ¬ Integrable h₁ volume → ∀ ξ ∈ A, False := fun hn ξ hξ => by
+    have := e₁ ξ hξ
+    rw [wtaub_fourier_undef hn, mul_zero] at this
+    exact zero_ne_one this
+  have v₂ : ¬ Integrable h₂ volume → ∀ ξ ∈ B, False := fun hn ξ hξ => by
+    have := e₂ ξ hξ
+    rw [wtaub_fourier_undef hn, mul_zero] at this
+    exact zero_ne_one this
+  by_cases hf : Integrable f volume; swap
+  · refine ⟨0, integrable_zero _ _ _, fun ξ hξ => ?_⟩
+    rcases hξ with hA | hB
+    · have := e₁ ξ hA
+      rw [wtaub_fourier_undef hf, zero_mul] at this
+      exact (zero_ne_one this).elim
+    · have := e₂ ξ hB
+      rw [wtaub_fourier_undef hf, zero_mul] at this
+      exact (zero_ne_one this).elim
+  by_cases hh₂ : Integrable h₂ volume; swap
+  · by_cases hh₁ : Integrable h₁ volume
+    · exact ⟨h₁, hh₁, fun ξ hξ => hξ.elim (e₁ ξ) fun hB => (v₂ hh₂ ξ hB).elim⟩
+    · exact ⟨0, integrable_zero _ _ _, fun ξ hξ =>
+        hξ.elim (fun hA => (v₁ hh₁ ξ hA).elim) fun hB => (v₂ hh₂ ξ hB).elim⟩
+  by_cases hh₁ : Integrable h₁ volume; swap
+  · exact ⟨h₂, hh₂, fun ξ hξ => hξ.elim (fun hA => (v₁ hh₁ ξ hA).elim) (e₂ ξ)⟩
   have hfh1 : Integrable (f ⋆[ContinuousLinearMap.mul ℂ ℂ] h₁) volume :=
     wtaub_conv_integrable hf hh₁
   have h12 : Integrable
@@ -1154,14 +1281,14 @@ private theorem wtaub_glue {f h₁ h₂ : ℝ → ℂ} (hf : Integrable f volume
         = 1 + (𝓕 f ξ * 𝓕 h₂ ξ - 1) * (1 - 𝓕 f ξ * 𝓕 h₁ ξ) := by ring
     rw [hid, eB, sub_self, zero_mul, add_zero]
 
-private theorem wtaub_inverse_on_Icc {f : ℝ → ℂ} (hf : Integrable f volume)
+private theorem wtaub_inverse_on_Icc {f : ℝ → ℂ}
     (hF : ∀ w : ℝ, 𝓕 f w ≠ 0) (R : ℝ) :
     ∃ h : ℝ → ℂ, Integrable h volume ∧
       ∀ ξ ∈ Set.Icc (-R) R, 𝓕 f ξ * 𝓕 h ξ = 1 := by
   have hloc : ∀ w : ℝ, ∃ h : ℝ → ℂ, ∃ r : ℝ, 0 < r ∧ Integrable h volume ∧
       ∀ ξ ∈ Metric.ball w r, 𝓕 f ξ * 𝓕 h ξ = 1 := by
     intro w
-    obtain ⟨h, r, hr, hh, he⟩ := wtaub_local_inverse hf (hF w)
+    obtain ⟨h, r, hr, hh, he⟩ := wtaub_local_inverse (hF w)
     refine ⟨h, r, hr, hh, fun ξ hξ => he ξ ?_⟩
     rw [Metric.mem_ball, Real.dist_eq] at hξ
     exact hξ
@@ -1175,7 +1302,7 @@ private theorem wtaub_inverse_on_Icc {f : ℝ → ℂ} (hf : Integrable f volume
       simp at hξ
     | insert a s has ih =>
       obtain ⟨hprev, hhprev, heprev⟩ := ih
-      obtain ⟨h, hh, he⟩ := wtaub_glue hf (hhint a) hhprev (hhe a) heprev
+      obtain ⟨h, hh, he⟩ := wtaub_glue (hhe a) heprev
       refine ⟨h, hh, fun ξ hξ => he ξ ?_⟩
       rw [Set.mem_iUnion₂] at hξ
       obtain ⟨w, hwt, hξw⟩ := hξ
@@ -1190,11 +1317,28 @@ private theorem wtaub_inverse_on_Icc {f : ℝ → ℂ} (hf : Integrable f volume
   exact ⟨h, hh, fun ξ hξ => he ξ (hsub hξ)⟩
 
 -- Reproducing identity.
-private theorem wtaub_repro {f h k : ℝ → ℂ} (hf : Integrable f volume)
-    (hh : Integrable h volume) (hk : Integrable k volume) {R : ℝ}
+private theorem wtaub_repro {f h k : ℝ → ℂ} (hk : Integrable k volume) {R : ℝ}
     (h1h : ∀ ξ ∈ Set.Icc (-R) R, 𝓕 f ξ * 𝓕 h ξ = 1)
     (hsupp : ∀ ξ : ℝ, ξ ∉ Set.Icc (-R) R → 𝓕 k ξ = 0) :
     k =ᵐ[volume] ((k ⋆[ContinuousLinearMap.mul ℂ ℂ] h) ⋆[ContinuousLinearMap.mul ℂ ℂ] f) := by
+  rcases lt_or_ge R 0 with hR | hR
+  · -- Empty frequency window: `k` is a.e. zero, hence so is the right-hand side.
+    have hk0 : k =ᵐ[volume] 0 := wtaub_ae_zero hk fun ξ =>
+      hsupp ξ fun hξ => by linarith [hξ.1, hξ.2]
+    have hkh0 : (k ⋆[ContinuousLinearMap.mul ℂ ℂ] h) = 0 := by
+      rw [convolution_congr (ContinuousLinearMap.mul ℂ ℂ) hk0 (Filter.EventuallyEq.refl _ h),
+        zero_convolution]
+    rw [hkh0, zero_convolution]
+    exact hk0
+  have h0 := h1h 0 ⟨by linarith, hR⟩
+  have hf : Integrable f volume := by
+    by_contra hn
+    rw [wtaub_fourier_undef hn, zero_mul] at h0
+    exact zero_ne_one h0
+  have hh : Integrable h volume := by
+    by_contra hn
+    rw [wtaub_fourier_undef hn, mul_zero] at h0
+    exact zero_ne_one h0
   have hkh : Integrable (k ⋆[ContinuousLinearMap.mul ℂ ℂ] h) volume :=
     wtaub_conv_integrable hk hh
   have hq : Integrable
@@ -1308,7 +1452,7 @@ private theorem wtaub_piece_le {K' g : ℝ → ℂ} (hK' : Integrable K' volume)
         (hg.comp_sub_right a).aestronglyMeasurable.comp_fst)).integral_prod_right'
   obtain ⟨hP, hle⟩ := wtaub_kernel_norm_le (ν := volume.restrict s)
     (a := fun t => ‖K' t‖) (h := fun x => g (x - a)) hK'.norm.restrict
-    (fun t => norm_nonneg (K' t)) hg (hg.comp_sub_right a) hPmeas
+    hg (hg.comp_sub_right a) hPmeas
     (ae_of_all _ fun x => rfl) (fun x t => norm_mul (K' t) _)
   refine ⟨hP, hle.trans ?_⟩
   calc ∫ t in s, ‖K' t‖ * ∫ x, ‖g (x - t) - g (x - a)‖ ∂volume
@@ -1321,215 +1465,253 @@ private theorem wtaub_piece_le {K' g : ℝ → ℂ} (hK' : Integrable K' volume)
           rw [integral_mul_const, mul_comm]
 
 -- Riemann sums of translates.
-private theorem wtaub_riemann {K' g : ℝ → ℂ} (hK'c : Continuous K')
-    (hK's : HasCompactSupport K') (hg : Integrable g volume) {ε : ℝ}
+private theorem wtaub_riemann {K' g : ℝ → ℂ} (hK' : Integrable K' volume)
+    (hg : Integrable g volume) {ε : ℝ}
     (hε : 0 < ε) :
     ∃ s : Finset ℝ, ∃ c : ℝ → ℂ,
       ∫ x, ‖(K' ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x -
         ∑ t ∈ s, c t * g (x - t)‖ < ε := by
-  obtain ⟨M, hMpos, hsupp0, C, hC⟩ := wtaub_csupp_data hK'c hK's
-  have hK'int : Integrable K' volume := hK'c.integrable_of_hasCompactSupport hK's
-  have hnnK : 0 ≤ ∫ x, ‖K' x‖ :=
-    integral_nonneg_of_ae (ae_of_all _ fun x => norm_nonneg _)
-  have hApos : 0 < 1 + ∫ x, ‖K' x‖ := by linarith
-  obtain ⟨η₀, hη₀pos, hη₀⟩ := Metric.eventually_nhds_iff.mp
-    ((Metric.tendsto_nhds.mp (wtaub_translate_tendsto hg)) _
-      (div_pos hε hApos))
-  obtain ⟨N, hN⟩ := exists_nat_gt (2 * M / η₀)
-  have hNcast : (0 : ℝ) < N := by
-    have hle : (0 : ℝ) ≤ 2 * M / η₀ :=
-      div_nonneg (by linarith) hη₀pos.le
-    have hlt : (0 : ℝ) < N := lt_of_le_of_lt hle hN
-    exact_mod_cast Nat.cast_pos.mp hlt
-  set η : ℝ := 2 * M / N with hηdef
-  have hηnn : 0 ≤ η := by
-    rw [hηdef]
-    exact div_nonneg (by linarith) hNcast.le
-  have hηlt : η < η₀ := by
-    have h := (div_lt_iff₀ hη₀pos).mp hN
-    rw [hηdef, div_lt_iff₀ hNcast]
-    linarith [h]
-  have hηpos : 0 < η := by
-    rw [hηdef]
-    exact div_pos (by linarith) hNcast
-  have hηne : η ≠ 0 := ne_of_gt hηpos
-  set t : ℕ → ℝ := fun j => -M + j * η with htdef
-  have ht0 : t 0 = -M := by simp [htdef]
-  have hNη : (N : ℝ) * η = 2 * M := by
-    rw [hηdef, mul_comm, div_mul_cancel₀ _ (ne_of_gt hNcast)]
-  have htN : t N = M := by
-    simp only [htdef]
-    linarith [hNη]
-  have htsucc : ∀ j : ℕ, t (j + 1) = t j + η := by
-    intro j
-    simp only [htdef]
-    push_cast
-    ring
-  have htinj : Function.Injective t := by
-    intro j₁ j₂ h
-    simp only [htdef] at h
-    have h1 : (j₁ : ℝ) * η = (j₂ : ℝ) * η := add_left_cancel_iff.mp h
-    have h2 : (j₁ : ℝ) = j₂ := mul_right_cancel₀ hηne h1
-    exact Nat.cast_injective h2
-  set s : Finset ℝ := (Finset.range N).image t with hsdef
-  set c : ℝ → ℂ := fun u => ∫ v in Set.Ioc u (u + η), K' v ∂volume with hcdef
-  have hE : ∀ j : ℕ, ∀ τ ∈ Set.Ioc (t j) (t j + η),
-      ∫ x, ‖g (x - τ) - g (x - t j)‖ ∂volume ≤ ε / (1 + ∫ x, ‖K' x‖) := by
-    intro j τ hτ
-    rw [wtaub_translate_sub_eq (u := g) τ (t j)]
-    have hb : 0 ≤ τ - t j ∧ τ - t j ≤ η := by
-      obtain ⟨h1, h2⟩ := Set.mem_Ioc.mp hτ
-      constructor <;> linarith
-    have hdist : dist (τ - t j) 0 < η₀ := by
-      rw [dist_zero_right, Real.norm_eq_abs, abs_of_nonneg hb.1]
-      exact lt_of_le_of_lt hb.2 hηlt
-    have hΦ := hη₀ hdist
-    rw [dist_zero_right, Real.norm_of_nonneg (integral_nonneg_of_ae
-      (ae_of_all _ fun x => norm_nonneg _))] at hΦ
-    exact le_of_lt hΦ
-  have hpiece : ∀ j : ℕ, Integrable
-      (fun x => ∫ v in Set.Ioc (t j) (t j + η), K' v * (g (x - v) - g (x - t j)))
-      volume ∧
-      (∫ x, ‖∫ v in Set.Ioc (t j) (t j + η), K' v * (g (x - v) - g (x - t j))‖) ≤
-        (ε / (1 + ∫ x, ‖K' x‖)) *
-          ∫ v in Set.Ioc (t j) (t j + η), ‖K' v‖ :=
-    fun j => wtaub_piece_le hK'int hg (t j) measurableSet_Ioc (hE j)
-  have hconvx : ∀ x : ℝ, (K' ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x =
-      ∫ v, K' v * g (x - v) ∂volume := by
-    intro x
-    rw [MeasureTheory.convolution_def]
-    apply integral_congr_ae
-    filter_upwards with v
-    exact ContinuousLinearMap.mul_apply' _ _ _ _
-  have hsuppx : ∀ x : ℝ, (∫ v, K' v * g (x - v) ∂volume) =
-      ∫ v in Set.Icc (-M) M, K' v * g (x - v) ∂volume := by
-    intro x
-    symm
-    apply setIntegral_eq_integral_of_forall_compl_eq_zero
-    intro v hv
-    rw [hsupp0 v hv, zero_mul]
-  have hFx : ∀ x : ℝ, Integrable (fun v => K' v * g (x - v)) volume := by
-    intro x
-    have hshift : Integrable (fun v => g (x - v)) volume := by
-      have h1 := (hg.comp_add_left x).comp_neg
-      have e : (fun v => g (x - v)) = (fun v => g (x + -v)) := by
-        funext v
-        rw [sub_eq_add_neg]
-      rw [e]
-      exact h1
-    exact hshift.bdd_mul hK'c.aestronglyMeasurable (ae_of_all _ fun v => hC v)
-  have htile : ∀ x : ℝ,
-      (∫ v in Set.Icc (-M) M, K' v * g (x - v) ∂volume) =
-      ∑ j ∈ Finset.range N,
-        ∫ v in Set.Ioc (t j) (t j + η), K' v * g (x - v) ∂volume := by
-    intro x
-    have hinterv : ∀ k < N,
-        IntervalIntegrable (fun v => K' v * g (x - v)) volume (t k) (t (k + 1)) :=
-      fun k _ => (hFx x).intervalIntegrable
-    have hadj := intervalIntegral.sum_integral_adjacent_intervals hinterv
-    have hpiece_eq : ∀ j : ℕ,
-        (∫ v in Set.Ioc (t j) (t j + η), K' v * g (x - v) ∂volume) =
-        ∫ v in t j..t (j + 1), K' v * g (x - v) ∂volume := by
+  have key : ∀ K' : ℝ → ℂ, Continuous K' → HasCompactSupport K' → ∀ ε : ℝ, 0 < ε →
+      ∃ s : Finset ℝ, ∃ c : ℝ → ℂ,
+        ∫ x, ‖(K' ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x -
+          ∑ t ∈ s, c t * g (x - t)‖ < ε := by
+    intro K' hK'c hK's ε hε
+    obtain ⟨M, hMpos, hsupp0, C, hC⟩ := wtaub_csupp_data hK'c hK's
+    have hK'int : Integrable K' volume := hK'c.integrable_of_hasCompactSupport hK's
+    have hnnK : 0 ≤ ∫ x, ‖K' x‖ :=
+      integral_nonneg_of_ae (ae_of_all _ fun x => norm_nonneg _)
+    have hApos : 0 < 1 + ∫ x, ‖K' x‖ := by linarith
+    obtain ⟨η₀, hη₀pos, hη₀⟩ := Metric.eventually_nhds_iff.mp
+      ((Metric.tendsto_nhds.mp (wtaub_translate_tendsto hg)) _
+        (div_pos hε hApos))
+    obtain ⟨N, hN⟩ := exists_nat_gt (2 * M / η₀)
+    have hNcast : (0 : ℝ) < N := by
+      have hle : (0 : ℝ) ≤ 2 * M / η₀ :=
+        div_nonneg (by linarith) hη₀pos.le
+      have hlt : (0 : ℝ) < N := lt_of_le_of_lt hle hN
+      exact_mod_cast Nat.cast_pos.mp hlt
+    set η : ℝ := 2 * M / N with hηdef
+    have hηnn : 0 ≤ η := by
+      rw [hηdef]
+      exact div_nonneg (by linarith) hNcast.le
+    have hηlt : η < η₀ := by
+      have h := (div_lt_iff₀ hη₀pos).mp hN
+      rw [hηdef, div_lt_iff₀ hNcast]
+      linarith [h]
+    have hηpos : 0 < η := by
+      rw [hηdef]
+      exact div_pos (by linarith) hNcast
+    have hηne : η ≠ 0 := ne_of_gt hηpos
+    set t : ℕ → ℝ := fun j => -M + j * η with htdef
+    have ht0 : t 0 = -M := by simp [htdef]
+    have hNη : (N : ℝ) * η = 2 * M := by
+      rw [hηdef, mul_comm, div_mul_cancel₀ _ (ne_of_gt hNcast)]
+    have htN : t N = M := by
+      simp only [htdef]
+      linarith [hNη]
+    have htsucc : ∀ j : ℕ, t (j + 1) = t j + η := by
       intro j
-      rw [htsucc j]
-      exact (intervalIntegral.integral_of_le
-        (show t j ≤ t j + η by linarith)).symm
-    rw [integral_Icc_eq_integral_Ioc,
-      ← intervalIntegral.integral_of_le (show -M ≤ M by linarith),
-      ← ht0, ← htN, ← hadj]
-    exact Finset.sum_congr rfl (fun j _ => (hpiece_eq j).symm)
-  have hsum : ∀ x : ℝ, (∑ u ∈ s, c u * g (x - u)) =
-      ∑ j ∈ Finset.range N,
-        (∫ v in Set.Ioc (t j) (t j + η), K' v ∂volume) * g (x - t j) := by
-    intro x
-    rw [hsdef, Finset.sum_image htinj.injOn]
-  have hdiff : ∀ x : ℝ, (K' ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x -
-      ∑ u ∈ s, c u * g (x - u) =
-      ∑ j ∈ Finset.range N, (∫ v in Set.Ioc (t j) (t j + η),
-        K' v * (g (x - v) - g (x - t j)) ∂volume) := by
-    intro x
-    rw [hconvx x, hsuppx x, htile x, hsum x, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    have h1 : Integrable (fun v => K' v * g (x - v))
-        (volume.restrict (Set.Ioc (t j) (t j + η))) :=
-      (hFx x).restrict
-    have h2 : Integrable (fun v => K' v * g (x - t j))
-        (volume.restrict (Set.Ioc (t j) (t j + η))) :=
-      (hK'int.restrict).mul_const _
-    have hmul : (∫ v in Set.Ioc (t j) (t j + η), K' v * g (x - t j) ∂volume) =
-        (∫ v in Set.Ioc (t j) (t j + η), K' v ∂volume) * g (x - t j) :=
-      integral_mul_const _ _
-    have hsub : (∫ v in Set.Ioc (t j) (t j + η),
-          (K' v * g (x - v) - K' v * g (x - t j)) ∂volume) =
-        (∫ v in Set.Ioc (t j) (t j + η), K' v * g (x - v) ∂volume) -
-        ∫ v in Set.Ioc (t j) (t j + η), K' v * g (x - t j) ∂volume :=
-      integral_sub h1 h2
-    have hpt : ∀ v : ℝ, K' v * g (x - v) - K' v * g (x - t j) =
-        K' v * (g (x - v) - g (x - t j)) :=
-      fun v => (mul_sub _ _ _).symm
-    calc (∫ v in Set.Ioc (t j) (t j + η), K' v * g (x - v) ∂volume) -
-            ((∫ v in Set.Ioc (t j) (t j + η), K' v ∂volume) * g (x - t j))
-        = (∫ v in Set.Ioc (t j) (t j + η), K' v * g (x - v) ∂volume) -
-            ∫ v in Set.Ioc (t j) (t j + η), K' v * g (x - t j) ∂volume := by
-          rw [hmul]
-      _ = ∫ v in Set.Ioc (t j) (t j + η),
-            K' v * (g (x - v) - g (x - t j)) ∂volume := by
-          rw [← hsub]
-          exact integral_congr_ae (ae_of_all _ hpt)
-  have htileK : (∑ j ∈ Finset.range N,
-      ∫ v in Set.Ioc (t j) (t j + η), ‖K' v‖ ∂volume) =
-      ∫ v in Set.Icc (-M) M, ‖K' v‖ ∂volume := by
-    have hintervK : ∀ k < N,
-        IntervalIntegrable (fun v => ‖K' v‖) volume (t k) (t (k + 1)) :=
-      fun k _ => hK'int.norm.intervalIntegrable
-    have hadjK := intervalIntegral.sum_integral_adjacent_intervals hintervK
-    have hpieceK : ∀ j : ℕ, (∫ v in Set.Ioc (t j) (t j + η), ‖K' v‖ ∂volume) =
-        ∫ v in t j..t (j + 1), ‖K' v‖ ∂volume := by
-      intro j
-      rw [htsucc j]
-      exact (intervalIntegral.integral_of_le
-        (show t j ≤ t j + η by linarith)).symm
-    rw [integral_Icc_eq_integral_Ioc,
-      ← intervalIntegral.integral_of_le (show -M ≤ M by linarith),
-      ← ht0, ← htN, ← hadjK]
-    exact Finset.sum_congr rfl (fun j _ => hpieceK j)
-  refine ⟨s, c, ?_⟩
-  calc (∫ x, ‖(K' ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x - ∑ u ∈ s, c u * g (x - u)‖)
-      = ∫ x, ‖∑ j ∈ Finset.range N, ∫ v in Set.Ioc (t j) (t j + η),
-          K' v * (g (x - v) - g (x - t j)) ∂volume‖ := by simp only [hdiff]
-    _ ≤ ∫ x, ∑ j ∈ Finset.range N, ‖∫ v in Set.Ioc (t j) (t j + η),
-          K' v * (g (x - v) - g (x - t j))‖ := by
-        have hPsum : Integrable
-            (fun x => ∑ j ∈ Finset.range N, ∫ v in Set.Ioc (t j) (t j + η),
-              K' v * (g (x - v) - g (x - t j))) volume :=
-          integrable_finsetSum _ (fun j _ => (hpiece j).1)
-        exact integral_mono hPsum.norm
-          (integrable_finsetSum _ (fun j _ => ((hpiece j).1).norm))
-          (fun x => norm_sum_le _ _)
-    _ = ∑ j ∈ Finset.range N, ∫ x, ‖∫ v in Set.Ioc (t j) (t j + η),
-          K' v * (g (x - v) - g (x - t j))‖ :=
-        integral_finsetSum _ (fun j _ => ((hpiece j).1).norm)
-    _ ≤ ∑ j ∈ Finset.range N, (ε / (1 + ∫ x, ‖K' x‖)) *
-          ∫ v in Set.Ioc (t j) (t j + η), ‖K' v‖ := by
-        apply Finset.sum_le_sum
-        intro j _
-        exact (hpiece j).2
-    _ = (ε / (1 + ∫ x, ‖K' x‖)) *
-          ∑ j ∈ Finset.range N,
+      simp only [htdef]
+      push_cast
+      ring
+    have htinj : Function.Injective t := by
+      intro j₁ j₂ h
+      simp only [htdef] at h
+      have h1 : (j₁ : ℝ) * η = (j₂ : ℝ) * η := add_left_cancel_iff.mp h
+      have h2 : (j₁ : ℝ) = j₂ := mul_right_cancel₀ hηne h1
+      exact Nat.cast_injective h2
+    set s : Finset ℝ := (Finset.range N).image t with hsdef
+    set c : ℝ → ℂ := fun u => ∫ v in Set.Ioc u (u + η), K' v ∂volume with hcdef
+    have hE : ∀ j : ℕ, ∀ τ ∈ Set.Ioc (t j) (t j + η),
+        ∫ x, ‖g (x - τ) - g (x - t j)‖ ∂volume ≤ ε / (1 + ∫ x, ‖K' x‖) := by
+      intro j τ hτ
+      rw [wtaub_translate_sub_eq (u := g) τ (t j)]
+      have hb : 0 ≤ τ - t j ∧ τ - t j ≤ η := by
+        obtain ⟨h1, h2⟩ := Set.mem_Ioc.mp hτ
+        constructor <;> linarith
+      have hdist : dist (τ - t j) 0 < η₀ := by
+        rw [dist_zero_right, Real.norm_eq_abs, abs_of_nonneg hb.1]
+        exact lt_of_le_of_lt hb.2 hηlt
+      have hΦ := hη₀ hdist
+      rw [dist_zero_right, Real.norm_of_nonneg (integral_nonneg_of_ae
+        (ae_of_all _ fun x => norm_nonneg _))] at hΦ
+      exact le_of_lt hΦ
+    have hpiece : ∀ j : ℕ, Integrable
+        (fun x => ∫ v in Set.Ioc (t j) (t j + η), K' v * (g (x - v) - g (x - t j)))
+        volume ∧
+        (∫ x, ‖∫ v in Set.Ioc (t j) (t j + η), K' v * (g (x - v) - g (x - t j))‖) ≤
+          (ε / (1 + ∫ x, ‖K' x‖)) *
+            ∫ v in Set.Ioc (t j) (t j + η), ‖K' v‖ :=
+      fun j => wtaub_piece_le hK'int hg (t j) measurableSet_Ioc (hE j)
+    have hconvx : ∀ x : ℝ, (K' ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x =
+        ∫ v, K' v * g (x - v) ∂volume := by
+      intro x
+      rw [MeasureTheory.convolution_def]
+      apply integral_congr_ae
+      filter_upwards with v
+      exact ContinuousLinearMap.mul_apply' _ _ _ _
+    have hsuppx : ∀ x : ℝ, (∫ v, K' v * g (x - v) ∂volume) =
+        ∫ v in Set.Icc (-M) M, K' v * g (x - v) ∂volume := by
+      intro x
+      symm
+      apply setIntegral_eq_integral_of_forall_compl_eq_zero
+      intro v hv
+      rw [hsupp0 v hv, zero_mul]
+    have hFx : ∀ x : ℝ, Integrable (fun v => K' v * g (x - v)) volume := by
+      intro x
+      have hshift : Integrable (fun v => g (x - v)) volume := by
+        have h1 := (hg.comp_add_left x).comp_neg
+        have e : (fun v => g (x - v)) = (fun v => g (x + -v)) := by
+          funext v
+          rw [sub_eq_add_neg]
+        rw [e]
+        exact h1
+      exact hshift.bdd_mul hK'c.aestronglyMeasurable (ae_of_all _ fun v => hC v)
+    have htile : ∀ x : ℝ,
+        (∫ v in Set.Icc (-M) M, K' v * g (x - v) ∂volume) =
+        ∑ j ∈ Finset.range N,
+          ∫ v in Set.Ioc (t j) (t j + η), K' v * g (x - v) ∂volume := by
+      intro x
+      have hinterv : ∀ k < N,
+          IntervalIntegrable (fun v => K' v * g (x - v)) volume (t k) (t (k + 1)) :=
+        fun k _ => (hFx x).intervalIntegrable
+      have hadj := intervalIntegral.sum_integral_adjacent_intervals hinterv
+      have hpiece_eq : ∀ j : ℕ,
+          (∫ v in Set.Ioc (t j) (t j + η), K' v * g (x - v) ∂volume) =
+          ∫ v in t j..t (j + 1), K' v * g (x - v) ∂volume := by
+        intro j
+        rw [htsucc j]
+        exact (intervalIntegral.integral_of_le
+          (show t j ≤ t j + η by linarith)).symm
+      rw [integral_Icc_eq_integral_Ioc,
+        ← intervalIntegral.integral_of_le (show -M ≤ M by linarith),
+        ← ht0, ← htN, ← hadj]
+      exact Finset.sum_congr rfl (fun j _ => (hpiece_eq j).symm)
+    have hsum : ∀ x : ℝ, (∑ u ∈ s, c u * g (x - u)) =
+        ∑ j ∈ Finset.range N,
+          (∫ v in Set.Ioc (t j) (t j + η), K' v ∂volume) * g (x - t j) := by
+      intro x
+      rw [hsdef, Finset.sum_image htinj.injOn]
+    have hdiff : ∀ x : ℝ, (K' ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x -
+        ∑ u ∈ s, c u * g (x - u) =
+        ∑ j ∈ Finset.range N, (∫ v in Set.Ioc (t j) (t j + η),
+          K' v * (g (x - v) - g (x - t j)) ∂volume) := by
+      intro x
+      rw [hconvx x, hsuppx x, htile x, hsum x, ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      have h1 : Integrable (fun v => K' v * g (x - v))
+          (volume.restrict (Set.Ioc (t j) (t j + η))) :=
+        (hFx x).restrict
+      have h2 : Integrable (fun v => K' v * g (x - t j))
+          (volume.restrict (Set.Ioc (t j) (t j + η))) :=
+        (hK'int.restrict).mul_const _
+      have hmul : (∫ v in Set.Ioc (t j) (t j + η), K' v * g (x - t j) ∂volume) =
+          (∫ v in Set.Ioc (t j) (t j + η), K' v ∂volume) * g (x - t j) :=
+        integral_mul_const _ _
+      have hsub : (∫ v in Set.Ioc (t j) (t j + η),
+            (K' v * g (x - v) - K' v * g (x - t j)) ∂volume) =
+          (∫ v in Set.Ioc (t j) (t j + η), K' v * g (x - v) ∂volume) -
+          ∫ v in Set.Ioc (t j) (t j + η), K' v * g (x - t j) ∂volume :=
+        integral_sub h1 h2
+      have hpt : ∀ v : ℝ, K' v * g (x - v) - K' v * g (x - t j) =
+          K' v * (g (x - v) - g (x - t j)) :=
+        fun v => (mul_sub _ _ _).symm
+      calc (∫ v in Set.Ioc (t j) (t j + η), K' v * g (x - v) ∂volume) -
+              ((∫ v in Set.Ioc (t j) (t j + η), K' v ∂volume) * g (x - t j))
+          = (∫ v in Set.Ioc (t j) (t j + η), K' v * g (x - v) ∂volume) -
+              ∫ v in Set.Ioc (t j) (t j + η), K' v * g (x - t j) ∂volume := by
+            rw [hmul]
+        _ = ∫ v in Set.Ioc (t j) (t j + η),
+              K' v * (g (x - v) - g (x - t j)) ∂volume := by
+            rw [← hsub]
+            exact integral_congr_ae (ae_of_all _ hpt)
+    have htileK : (∑ j ∈ Finset.range N,
+        ∫ v in Set.Ioc (t j) (t j + η), ‖K' v‖ ∂volume) =
+        ∫ v in Set.Icc (-M) M, ‖K' v‖ ∂volume := by
+      have hintervK : ∀ k < N,
+          IntervalIntegrable (fun v => ‖K' v‖) volume (t k) (t (k + 1)) :=
+        fun k _ => hK'int.norm.intervalIntegrable
+      have hadjK := intervalIntegral.sum_integral_adjacent_intervals hintervK
+      have hpieceK : ∀ j : ℕ, (∫ v in Set.Ioc (t j) (t j + η), ‖K' v‖ ∂volume) =
+          ∫ v in t j..t (j + 1), ‖K' v‖ ∂volume := by
+        intro j
+        rw [htsucc j]
+        exact (intervalIntegral.integral_of_le
+          (show t j ≤ t j + η by linarith)).symm
+      rw [integral_Icc_eq_integral_Ioc,
+        ← intervalIntegral.integral_of_le (show -M ≤ M by linarith),
+        ← ht0, ← htN, ← hadjK]
+      exact Finset.sum_congr rfl (fun j _ => hpieceK j)
+    refine ⟨s, c, ?_⟩
+    calc (∫ x, ‖(K' ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x - ∑ u ∈ s, c u * g (x - u)‖)
+        = ∫ x, ‖∑ j ∈ Finset.range N, ∫ v in Set.Ioc (t j) (t j + η),
+            K' v * (g (x - v) - g (x - t j)) ∂volume‖ := by simp only [hdiff]
+      _ ≤ ∫ x, ∑ j ∈ Finset.range N, ‖∫ v in Set.Ioc (t j) (t j + η),
+            K' v * (g (x - v) - g (x - t j))‖ := by
+          have hPsum : Integrable
+              (fun x => ∑ j ∈ Finset.range N, ∫ v in Set.Ioc (t j) (t j + η),
+                K' v * (g (x - v) - g (x - t j))) volume :=
+            integrable_finsetSum _ (fun j _ => (hpiece j).1)
+          exact integral_mono hPsum.norm
+            (integrable_finsetSum _ (fun j _ => ((hpiece j).1).norm))
+            (fun x => norm_sum_le _ _)
+      _ = ∑ j ∈ Finset.range N, ∫ x, ‖∫ v in Set.Ioc (t j) (t j + η),
+            K' v * (g (x - v) - g (x - t j))‖ :=
+          integral_finsetSum _ (fun j _ => ((hpiece j).1).norm)
+      _ ≤ ∑ j ∈ Finset.range N, (ε / (1 + ∫ x, ‖K' x‖)) *
             ∫ v in Set.Ioc (t j) (t j + η), ‖K' v‖ := by
-        rw [Finset.mul_sum]
-    _ = (ε / (1 + ∫ x, ‖K' x‖)) * ∫ v in Set.Icc (-M) M, ‖K' v‖ ∂volume := by
-        rw [htileK]
-    _ ≤ (ε / (1 + ∫ x, ‖K' x‖)) * ∫ v, ‖K' v‖ ∂volume := by
-        apply mul_le_mul_of_nonneg_left _ (div_nonneg hε.le hApos.le)
-        exact setIntegral_le_integral hK'int.norm
-          (ae_of_all _ fun v => norm_nonneg _)
-    _ < ε := by
-        have hlt : (∫ v, ‖K' v‖ ∂volume) < 1 + ∫ x, ‖K' x‖ := by linarith
-        calc (ε / (1 + ∫ x, ‖K' x‖)) * ∫ v, ‖K' v‖ ∂volume
-            < (ε / (1 + ∫ x, ‖K' x‖)) * (1 + ∫ x, ‖K' x‖) :=
-              mul_lt_mul_of_pos_left hlt (div_pos hε hApos)
-          _ = ε := div_mul_cancel₀ _ (ne_of_gt hApos)
+          apply Finset.sum_le_sum
+          intro j _
+          exact (hpiece j).2
+      _ = (ε / (1 + ∫ x, ‖K' x‖)) *
+            ∑ j ∈ Finset.range N,
+              ∫ v in Set.Ioc (t j) (t j + η), ‖K' v‖ := by
+          rw [Finset.mul_sum]
+      _ = (ε / (1 + ∫ x, ‖K' x‖)) * ∫ v in Set.Icc (-M) M, ‖K' v‖ ∂volume := by
+          rw [htileK]
+      _ ≤ (ε / (1 + ∫ x, ‖K' x‖)) * ∫ v, ‖K' v‖ ∂volume := by
+          apply mul_le_mul_of_nonneg_left _ (div_nonneg hε.le hApos.le)
+          exact setIntegral_le_integral hK'int.norm
+            (ae_of_all _ fun v => norm_nonneg _)
+      _ < ε := by
+          have hlt : (∫ v, ‖K' v‖ ∂volume) < 1 + ∫ x, ‖K' x‖ := by linarith
+          calc (ε / (1 + ∫ x, ‖K' x‖)) * ∫ v, ‖K' v‖ ∂volume
+              < (ε / (1 + ∫ x, ‖K' x‖)) * (1 + ∫ x, ‖K' x‖) :=
+                mul_lt_mul_of_pos_left hlt (div_pos hε hApos)
+            _ = ε := div_mul_cancel₀ _ (ne_of_gt hApos)
+  -- Reduce to a continuous compactly supported kernel.
+  have hnng : 0 ≤ ∫ x, ‖g x‖ := integral_nonneg fun x => norm_nonneg _
+  have hA : 0 < 2 * (1 + ∫ x, ‖g x‖) := by linarith
+  obtain ⟨K'', hKs, hKclose, hKc, hKint⟩ :=
+    hK'.exists_hasCompactSupport_integral_sub_le (div_pos hε hA)
+  obtain ⟨s, c, hsc⟩ := key K'' hKc hKs (ε / 2) (half_pos hε)
+  refine ⟨s, c, ?_⟩
+  have hS : Integrable (fun x => ∑ t ∈ s, c t * g (x - t)) volume :=
+    integrable_finsetSum _ (fun u _ => (hg.comp_sub_right u).const_mul _)
+  have h1 : Integrable (fun x => ‖(K' ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x -
+      (K'' ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x‖) volume :=
+    ((wtaub_conv_integrable hK' hg).sub (wtaub_conv_integrable hKint hg)).norm
+  have h2 : Integrable (fun x => ‖(K'' ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x -
+      ∑ t ∈ s, c t * g (x - t)‖) volume :=
+    ((wtaub_conv_integrable hKint hg).sub hS).norm
+  have hrep : (∫ x, ‖(K' ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x -
+      (K'' ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x‖) < ε / 2 := by
+    refine (wtaub_kernel_replace hK' hKint hg).trans_lt ?_
+    calc (∫ x, ‖K' x - K'' x‖) * (∫ x, ‖g x‖)
+        ≤ ε / (2 * (1 + ∫ x, ‖g x‖)) * (∫ x, ‖g x‖) :=
+          mul_le_mul_of_nonneg_right hKclose hnng
+      _ < ε / (2 * (1 + ∫ x, ‖g x‖)) * (2 * (1 + ∫ x, ‖g x‖) / 2) :=
+          mul_lt_mul_of_pos_left (by linarith) (div_pos hε hA)
+      _ = ε / 2 := by field_simp
+  calc (∫ x, ‖(K' ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x - ∑ t ∈ s, c t * g (x - t)‖)
+      ≤ ∫ x, (‖(K' ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x -
+          (K'' ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x‖ +
+        ‖(K'' ⋆[ContinuousLinearMap.mul ℂ ℂ] g) x - ∑ t ∈ s, c t * g (x - t)‖) :=
+        integral_mono_of_nonneg (ae_of_all _ fun x => norm_nonneg _) (h1.add h2)
+          (ae_of_all _ fun x => norm_sub_le_norm_sub_add_norm_sub _ _ _)
+    _ = _ := integral_add h1 h2
+    _ < ε / 2 + ε / 2 := add_lt_add hrep hsc
+    _ = ε := add_halves ε
 
 end MathlibExt.Analysis.Fourier.WienerWanted
 
@@ -1541,8 +1723,8 @@ open scoped FourierTransform
 namespace MathlibExt.Analysis.Fourier.WienerWanted
 
 /--
-**Wiener's Tauberian theorem on $L^1(\mathbb{R})$.** Let $f : \mathbb{R} \to \mathbb{C}$ be
-Lebesgue integrable, and suppose that its Fourier transform
+**Wiener's Tauberian theorem on $L^1(\mathbb{R})$.** Let $f : \mathbb{R} \to \mathbb{C}$, and
+suppose that its Fourier transform
 $\hat f(w) = \int_{\mathbb{R}} e^{-2\pi i x w} f(x)\,dx$ vanishes at no real $w$. Then for every
 Lebesgue integrable $g : \mathbb{R} \to \mathbb{C}$ and every $\varepsilon > 0$ there are a finite
 set $S \subset \mathbb{R}$ and coefficients $c_t \in \mathbb{C}$ for $t \in S$ such that the
@@ -1550,21 +1732,29 @@ function $h(x) = g(x) - \sum_{t \in S} c_t f(x - t)$ is integrable and
 $\int_{\mathbb{R}} |h(x)|\,dx < \varepsilon$. In other words, the translates of $f$ span a dense
 subspace of $L^1(\mathbb{R})$.
 
+No separate integrability assumption on $f$ is needed. Here the Fourier transform of a
+non-integrable function is $0$ by convention, so the non-vanishing hypothesis already forces $f$
+to be Lebesgue integrable. Wiener's theorem, stated for Lebesgue integrable $f$, is the special
+case in which this is assumed.
+
 Proves `Wanted` entry `wiener_tauberian_L1`.
 
 Source: N. Wiener, Ann. of Math. 33 (1932) 1–100, DOI 10.2307/1968102, Thm I; Rudin, Fourier
 Analysis on Groups
 -/
 theorem wiener_tauberian_L1
-    (f : ℝ → ℂ) (hf : Integrable f volume)
+    (f : ℝ → ℂ)
     (hF : ∀ w : ℝ, 𝓕 f w ≠ 0) :
     ∀ (g : ℝ → ℂ), Integrable g volume → ∀ ε > 0,
       ∃ (s : Finset ℝ) (c : ℝ → ℂ),
         Integrable (fun x => g x - ∑ t ∈ s, c t * f (x - t)) volume ∧
         ∫ x, ‖g x - ∑ t ∈ s, c t * f (x - t)‖ < ε := by
   intro g hg ε hε
+  have hf : Integrable f volume := by
+    by_contra h
+    exact hF 0 (wtaub_fourier_undef h 0)
   obtain ⟨V, _, hVi, _, _, hV0, hVint1⟩ := wtaub_bump
-  obtain ⟨lam, hlampos, hlam⟩ := wtaub_approx_id_small hVi hg hVint1
+  obtain ⟨lam, hlampos, hlam⟩ := wtaub_approx_id_small hg hVint1
     (show (0 : ℝ) < ε / 3 by linarith)
   have hWdil : Integrable (wtaubDil V lam) volume :=
     (hVi.comp_mul_left' (ne_of_gt hlampos)).const_mul _
@@ -1594,14 +1784,14 @@ theorem wiener_tauberian_L1
       rw [abs_div, abs_of_pos hlampos, le_div_iff₀ hlampos]
       linarith [h2]
     rw [Real.fourier_mul_convolution_eq hWdil hg ξ, hWfourier ξ, hV0', zero_mul]
-  obtain ⟨h, hh, h1h⟩ := wtaub_inverse_on_Icc hf hF (2 * lam)
+  obtain ⟨h, hh, h1h⟩ := wtaub_inverse_on_Icc hF (2 * lam)
   set K : ℝ → ℂ := ((wtaubDil V lam ⋆[ContinuousLinearMap.mul ℂ ℂ] g)
     ⋆[ContinuousLinearMap.mul ℂ ℂ] h) with hKdef
   have hkh : Integrable K volume :=
     wtaub_conv_integrable (wtaub_conv_integrable hWdil hg) hh
   have hrepro : (wtaubDil V lam ⋆[ContinuousLinearMap.mul ℂ ℂ] g) =ᵐ[volume]
       (K ⋆[ContinuousLinearMap.mul ℂ ℂ] f) :=
-    wtaub_repro hf hh (wtaub_conv_integrable hWdil hg) h1h hksupp
+    wtaub_repro (wtaub_conv_integrable hWdil hg) h1h hksupp
   have hnnf : 0 ≤ ∫ x, ‖f x‖ :=
     integral_nonneg_of_ae (ae_of_all _ fun x => norm_nonneg _)
   have hAposf : 0 < 1 + ∫ x, ‖f x‖ := by linarith
@@ -1627,7 +1817,7 @@ theorem wiener_tauberian_L1
                   mul_lt_mul_of_pos_left hlt (div_pos hε (by linarith [hAposf]))
               _ = ε / 3 := e
     exact lt_of_le_of_lt hle hstep
-  obtain ⟨s, c, hN15⟩ := wtaub_riemann hKc hKs hf
+  obtain ⟨s, c, hN15⟩ := wtaub_riemann hKint hf
     (show (0 : ℝ) < ε / 3 by linarith)
   have hS : Integrable (fun x => ∑ t ∈ s, c t * f (x - t)) volume :=
     integrable_finsetSum _ (fun u _ => (hf.comp_sub_right u).const_mul _)

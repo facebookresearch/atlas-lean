@@ -2321,13 +2321,14 @@ end RankCommutation
 
 namespace Matrix
 
-/-- **Elek–Grabowski, Theorem 1.** For each positive error `ε` and positive tuple size `n`,
+/-- **Elek–Grabowski, Theorem 1.** For each positive error `ε` and tuple size `n : ℕ`,
 there is a positive threshold `δ` valid in every positive dimension `d`. If each complex
 `d × d` matrix in the tuple is unitary or self-adjoint and every commutator has normalized rank
 at most `δ`, there is a pairwise commuting tuple of complex `d × d` matrices whose differences
-from the corresponding inputs have normalized rank at most `ε`. -/
+from the corresponding inputs have normalized rank at most `ε`. Elek and Grabowski (Theorem 1)
+assume `n > 0`; the statement including `n = 0` is derived here. -/
 public theorem exists_commuting_near_of_normalizedRank_commutator_le
-    (ε : ℝ) (hε : 0 < ε) (n : ℕ) (_hn : 0 < n) :
+    (ε : ℝ) (hε : 0 < ε) (n : ℕ) :
     ∃ δ : ℝ, 0 < δ ∧
       ∀ (d : ℕ), 0 < d →
         ∀ A : Fin n → Matrix (Fin d) (Fin d) ℂ,

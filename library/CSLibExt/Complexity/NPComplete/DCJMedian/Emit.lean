@@ -426,6 +426,16 @@ private theorem exec_clear {PC : Type} {code : PC → Instr PC} {p next : PC} {r
   rw [heq] at hr
   exact ⟨w', S' (kAux .gb), hr.le (by simp)⟩
 
+private theorem cfg_setReg (st : MState) (r : Reg) (n : ℕ) :
+    cfg (st.setReg r n) = update (cfg st) (kReg r) (List.replicate n true) := by
+  funext k
+  rcases k with j | (r' | a)
+  · cases j <;> simp [cfg]
+  · by_cases h : r' = r
+    · subst r'; simp [MState.setReg, cfg]
+    · simp [MState.setReg, h, cfg]
+  · cases a <;> simp [MState.setReg, cfg]
+
 private theorem exec_addConst {PC : Type} {code : PC → Instr PC} {p next : PC} {r : Reg} {k : ℕ}
     (hc : code p = .addConst r k next) (st : MState) (w : Bool) :
     RunLe (compileProg code) 1
@@ -438,18 +448,7 @@ private theorem exec_addConst {PC : Type} {code : PC → Instr PC} {p next : PC}
     apply Run.single
     simp [compileProg, hc, compileInstr, stepAux_pushList, List.reverse_replicate,
       TM2.stepAux, cfg]
-  have heq : update (cfg st) (kReg r)
-      (List.replicate k true ++ List.replicate (st.regs r) true) =
-      cfg (st.setReg r (st.regs r + k)) := by
-    refine cfg_ext (fun j hj => by simp [cfg_ss_ne st [] j hj]) (by simp [cfg])
-      (fun r' => ?_) (by simp [MState.setReg, cfg]) (by simp [MState.setReg, cfg])
-      (by simp [cfg]) (by simp [MState.setReg, cfg])
-      (by simp [cfg]) (by simp [cfg]) (by simp [MState.setReg, cfg])
-    by_cases hrr : r' = r
-    · subst hrr
-      simp only [update_self, MState.setReg, ← List.replicate_add, Nat.add_comm]
-    · simp [MState.setReg, hrr, cfg]
-  rw [heq] at hstep
+  rw [← List.replicate_add, Nat.add_comm k, ← cfg_setReg] at hstep
   exact hstep.le le_rfl
 
 private theorem exec_subConst {PC : Type} {code : PC → Instr PC} {p next : PC} {r : Reg} {k : ℕ}
@@ -464,16 +463,7 @@ private theorem exec_subConst {PC : Type} {code : PC → Instr PC} {p next : PC}
         update (cfg st) (kReg r) ((List.replicate (st.regs r) true).drop k)⟩ := by
     apply Run.single
     simp [compileProg, hc, compileInstr, stepAux_popN, TM2.stepAux, cfg]
-  have heq : update (cfg st) (kReg r) ((List.replicate (st.regs r) true).drop k) =
-      cfg (st.setReg r (st.regs r - k)) := by
-    refine cfg_ext (fun j hj => by simp [cfg_ss_ne st [] j hj]) (by simp [cfg])
-      (fun r' => ?_) (by simp [MState.setReg, cfg]) (by simp [MState.setReg, cfg])
-      (by simp [cfg]) (by simp [MState.setReg, cfg])
-      (by simp [cfg]) (by simp [cfg]) (by simp [MState.setReg, cfg])
-    by_cases hrr : r' = r
-    · subst hrr; simp [MState.setReg]
-    · simp [MState.setReg, hrr, cfg]
-  rw [heq] at hstep
+  rw [List.drop_replicate, ← cfg_setReg] at hstep
   exact hstep.le le_rfl
 
 private theorem exec_addMul {PC : Type} {code : PC → Instr PC} {p next : PC}
@@ -536,15 +526,7 @@ private theorem exec_dec_pos {PC : Type} {code : PC → Instr PC} {p nz z : PC} 
       ⟨some (nz, .entry), true, update (cfg st) (kReg r) (List.replicate m true)⟩ := by
     apply Run.single
     simp [compileProg, hc, compileInstr, TM2.stepAux, cfg, hm, List.replicate_succ]
-  have heq : update (cfg st) (kReg r) (List.replicate m true) = cfg (st.setReg r m) := by
-    refine cfg_ext (fun j hj => by simp [cfg_ss_ne st [] j hj]) (by simp [cfg])
-      (fun r' => ?_) (by simp [MState.setReg, cfg]) (by simp [MState.setReg, cfg])
-      (by simp [cfg]) (by simp [MState.setReg, cfg])
-      (by simp [cfg]) (by simp [cfg]) (by simp [MState.setReg, cfg])
-    by_cases hrr : r' = r
-    · subst hrr; simp [MState.setReg]
-    · simp [MState.setReg, hrr, cfg]
-  rw [heq] at hstep
+  rw [← cfg_setReg] at hstep
   exact hstep.le le_rfl
 
 private theorem exec_dec_zero {PC : Type} {code : PC → Instr PC} {p nz z : PC} {r : Reg}
@@ -580,12 +562,15 @@ private theorem exec_isZero {PC : Type} {code : PC → Instr PC} {p z nz : PC} {
     refine ⟨true, (Run.single ?_).le le_rfl⟩
     simp [compileProg, hc, compileInstr, TM2.stepAux, cfg, h, List.replicate_succ]
 
-private theorem exec_cmpEq {PC : Type} {code : PC → Instr PC} {p eq ne : PC}
+-- Both exits of the comparison restore the common prefix to the two registers.
+private theorem cmpEq_branch {PC : Type} {code : PC → Instr PC} {p eq ne : PC}
     {r1 r2 : Reg} {hd : r1 ≠ r2}
-    (hc : code p = .cmpEq r1 r2 hd eq ne) (st : MState) (w : Bool) :
+    (hc : code p = .cmpEq r1 r2 hd eq ne) (st : MState) (w : Bool) (a b : SubLab) (next : PC)
+    (hbranch : (if st.regs r1 = st.regs r2 then (p, SubLab.s1) else (p, .s3)) = (p, a))
+    (ha : compileProg code (p, a) = moveB (kAux .tmp) (kReg r1) some id (p, a) (p, b))
+    (hb : compileProg code (p, b) = moveB (kAux .tmp2) (kReg r2) some id (p, b) (next, .entry)) :
     ∃ w', RunLe (compileProg code) (3 * st.regs r1 + 3)
-      ⟨some (p, .entry), w, cfg st⟩
-      ⟨some (if st.regs r1 = st.regs r2 then eq else ne, .entry), w', cfg st⟩ := by
+      ⟨some (p, .entry), w, cfg st⟩ ⟨some (next, .entry), w', cfg st⟩ := by
   have hd4 : Distinct4 (kReg r1) (kReg r2) (kAux .tmp) (kAux .tmp2) :=
     ⟨by simp [hd], by simp, by simp, by simp, by simp, by simp⟩
   obtain ⟨c, w₁, S₁, hcu, hcw, _, hr₁, h1a, h1b, h1ta, h1tb, h1o⟩ :=
@@ -599,112 +584,61 @@ private theorem exec_cmpEq {PC : Type} {code : PC → Instr PC} {p eq ne : PC}
       rfl rfl
   have hclen : c.length ≤ st.regs r1 := by
     have := hcu.length_le; simpa using this
-  have hceq1 : c ++ (List.replicate (st.regs r1) true).drop c.length =
-      List.replicate (st.regs r1) true := by
-    obtain ⟨t, ht⟩ := hcu; rw [← ht, List.drop_left]
-  have hceq2 : c ++ (List.replicate (st.regs r2) true).drop c.length =
-      List.replicate (st.regs r2) true := by
-    obtain ⟨t, ht⟩ := hcw; rw [← ht, List.drop_left]
-  have heq_iff : (List.replicate (st.regs r1) true = List.replicate (st.regs r2) true) ↔
+  have heq : List.replicate (st.regs r1) true = List.replicate (st.regs r2) true ↔
       st.regs r1 = st.regs r2 := by
     constructor
     · intro h; simpa using congrArg List.length h
     · intro h; rw [h]
-  by_cases hcond : st.regs r1 = st.regs r2
-  · have hcond' : List.replicate (st.regs r1) true = List.replicate (st.regs r2) true :=
-      heq_iff.2 hcond
-    simp only [hcond', ↓reduceIte] at hr₁
-    obtain ⟨w₂, S₂, hr₂, h2ta, h2a, h2o⟩ := moveB_run (M := compileProg code)
-      (self := (p, .s1)) (next := (p, .s2)) (a := kAux .tmp) (b := kReg r1)
-      (d := some) (g := id) (by simp [compileProg, hc, compileInstr]) (by simp)
-      c.reverse c.reverse [] w₁ S₁ (by simpa [cfg] using h1ta) (by simp [IsBitBlock]) rfl
-    obtain ⟨w₃, S₃, hr₃, h3tb, h3b, h3o⟩ := moveB_run (M := compileProg code)
-      (self := (p, .s2)) (next := (eq, .entry)) (a := kAux .tmp2) (b := kReg r2)
-      (d := some) (g := id) (by simp [compileProg, hc, compileInstr]) (by simp)
-      c.reverse c.reverse [] w₂ S₂
-      (by rw [h2o _ (by simp) (by simp)]; simpa [cfg] using h1tb)
-      (by simp [IsBitBlock]) rfl
-    have hS3 : S₃ = cfg st := by
-      refine cfg_ext (fun j hj => ?_) ?_ (fun r' => ?_) ?_ ?_ ?_ ?_ ?_ h3tb ?_
-      · exact (h3o _ (by simp) (by simp)).trans
-          ((h2o _ (by simp) (by simp)).trans
-            ((h1o _ (by simp) (by simp) (by simp) (by simp)).trans (cfg_ss_ne st [] j hj)))
-      · exact (h3o _ (by simp) (by simp)).trans
-          ((h2o _ (by simp) (by simp)).trans
-            ((h1o _ (by simp) (by simp) (by simp) (by simp)).trans rfl))
-      · by_cases hr2 : r' = r2
-        · subst hr2
-          rw [h3b, h2o (kReg r') (by simp) (by simp [hd.symm]), h1b]
-          simpa [cfg] using hceq2
-        · by_cases hr1 : r' = r1
-          · subst hr1
-            rw [h3o (kReg r') (by simp) (by simp [hr2]), h2a, h1a]
-            simpa [cfg] using hceq1
-          · exact (h3o _ (by simp) (by simp [hr2])).trans
-              ((h2o _ (by simp) (by simp [hr1])).trans
-                ((h1o _ (by simp [hr1]) (by simp [hr2]) (by simp) (by simp)).trans rfl))
-      · exact (h3o _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-          ((h1o _ (by simp) (by simp) (by simp) (by simp)).trans rfl))
-      · exact (h3o _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-          ((h1o _ (by simp) (by simp) (by simp) (by simp)).trans rfl))
-      · exact (h3o _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-          ((h1o _ (by simp) (by simp) (by simp) (by simp)).trans rfl))
-      · exact (h3o _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-          ((h1o _ (by simp) (by simp) (by simp) (by simp)).trans rfl))
-      · exact (h3o _ (by simp) (by simp)).trans h2ta
-      · exact (h3o _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-          ((h1o _ (by simp) (by simp) (by simp) (by simp)).trans rfl))
-    rw [hS3] at hr₃
-    refine ⟨w₃, ?_⟩
-    simp only [hcond, ↓reduceIte]
-    exact ((hr₁.trans hr₂).trans hr₃).le (by simp; omega)
-  · have hcond' : List.replicate (st.regs r1) true ≠ List.replicate (st.regs r2) true :=
-      fun h => hcond (heq_iff.1 h)
-    simp only [hcond', ↓reduceIte] at hr₁
-    obtain ⟨w₂, S₂, hr₂, h2ta, h2a, h2o⟩ := moveB_run (M := compileProg code)
-      (self := (p, .s3)) (next := (p, .s4)) (a := kAux .tmp) (b := kReg r1)
-      (d := some) (g := id) (by simp [compileProg, hc, compileInstr]) (by simp)
-      c.reverse c.reverse [] w₁ S₁ (by simpa [cfg] using h1ta) (by simp [IsBitBlock]) rfl
-    obtain ⟨w₃, S₃, hr₃, h3tb, h3b, h3o⟩ := moveB_run (M := compileProg code)
-      (self := (p, .s4)) (next := (ne, .entry)) (a := kAux .tmp2) (b := kReg r2)
-      (d := some) (g := id) (by simp [compileProg, hc, compileInstr]) (by simp)
-      c.reverse c.reverse [] w₂ S₂
-      (by rw [h2o _ (by simp) (by simp)]; simpa [cfg] using h1tb)
-      (by simp [IsBitBlock]) rfl
-    have hS3 : S₃ = cfg st := by
-      refine cfg_ext (fun j hj => ?_) ?_ (fun r' => ?_) ?_ ?_ ?_ ?_ ?_ h3tb ?_
-      · exact (h3o _ (by simp) (by simp)).trans
-          ((h2o _ (by simp) (by simp)).trans
-            ((h1o _ (by simp) (by simp) (by simp) (by simp)).trans (cfg_ss_ne st [] j hj)))
-      · exact (h3o _ (by simp) (by simp)).trans
-          ((h2o _ (by simp) (by simp)).trans
-            ((h1o _ (by simp) (by simp) (by simp) (by simp)).trans rfl))
-      · by_cases hr2 : r' = r2
-        · subst hr2
-          rw [h3b, h2o (kReg r') (by simp) (by simp [hd.symm]), h1b]
-          simpa [cfg] using hceq2
-        · by_cases hr1 : r' = r1
-          · subst hr1
-            rw [h3o (kReg r') (by simp) (by simp [hr2]), h2a, h1a]
-            simpa [cfg] using hceq1
-          · exact (h3o _ (by simp) (by simp [hr2])).trans
-              ((h2o _ (by simp) (by simp [hr1])).trans
-                ((h1o _ (by simp [hr1]) (by simp [hr2]) (by simp) (by simp)).trans rfl))
-      · exact (h3o _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-          ((h1o _ (by simp) (by simp) (by simp) (by simp)).trans rfl))
-      · exact (h3o _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-          ((h1o _ (by simp) (by simp) (by simp) (by simp)).trans rfl))
-      · exact (h3o _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-          ((h1o _ (by simp) (by simp) (by simp) (by simp)).trans rfl))
-      · exact (h3o _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-          ((h1o _ (by simp) (by simp) (by simp) (by simp)).trans rfl))
-      · exact (h3o _ (by simp) (by simp)).trans h2ta
-      · exact (h3o _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-          ((h1o _ (by simp) (by simp) (by simp) (by simp)).trans rfl))
-    rw [hS3] at hr₃
-    refine ⟨w₃, ?_⟩
-    simp only [hcond, ↓reduceIte]
-    exact ((hr₁.trans hr₂).trans hr₃).le (by simp; omega)
+  simp only [heq, hbranch] at hr₁
+  obtain ⟨w₂, S₂, hr₂, h2ta, h2a, h2o⟩ := moveB_restore (da := some) (et := id)
+    ha (by simp) (fun _ => rfl) (by simp) _ c (List.replicate (st.regs r1) true) [] []
+    w₁ S₁ (by simp [IsBitBlock]) hcu h1ta h1a rfl
+  obtain ⟨w₃, S₃, hr₃, h3tb, h3b, h3o⟩ := moveB_restore (da := some) (et := id)
+    hb (by simp) (fun _ => rfl) (by simp) _ c (List.replicate (st.regs r2) true) [] []
+    w₂ S₂ (by simp [IsBitBlock]) hcw (by rw [h2o _ (by simp) (by simp)]; exact h1tb)
+    (by rw [h2o _ (by simp) (by simp [hd.symm])]; exact h1b) rfl
+  have hS3 : S₃ = cfg st := by
+    funext k
+    by_cases ha : k = kReg r1
+    · subst k; rw [h3o _ (by simp) (by simp [hd]), h2a, List.append_nil]; rfl
+    by_cases hb : k = kReg r2
+    · subst k; rw [h3b, List.append_nil]; rfl
+    by_cases ht : k = kAux .tmp
+    · subst k; rw [h3o _ (by simp) (by simp)]; exact h2ta
+    by_cases ht' : k = kAux .tmp2
+    · subst k; exact h3tb
+    rw [h3o k ht' hb, h2o k ht ha, h1o k ha hb ht ht']
+  rw [hS3] at hr₃
+  exact ⟨w₃, ((hr₁.trans hr₂).trans hr₃).le (by omega)⟩
+
+private theorem exec_cmpEq {PC : Type} {code : PC → Instr PC} {p eq ne : PC}
+    {r1 r2 : Reg} {hd : r1 ≠ r2}
+    (hc : code p = .cmpEq r1 r2 hd eq ne) (st : MState) (w : Bool) :
+    ∃ w', RunLe (compileProg code) (3 * st.regs r1 + 3)
+      ⟨some (p, .entry), w, cfg st⟩
+      ⟨some (if st.regs r1 = st.regs r2 then eq else ne, .entry), w', cfg st⟩ := by
+  split <;> rename_i h
+  · exact cmpEq_branch hc st w .s1 .s2 eq (by simp [h])
+      (by simp [compileProg, hc, compileInstr]) (by simp [compileProg, hc, compileInstr])
+  · exact cmpEq_branch hc st w .s3 .s4 ne (by simp [h])
+      (by simp [compileProg, hc, compileInstr]) (by simp [compileProg, hc, compileInstr])
+
+private theorem cfg_setReg_inp (st : MState) (r : Reg) (n : ℕ) {S : ∀ k, List (Γ k)}
+    (hr : S (kReg r) = List.replicate n true)
+    (ho : ∀ k, k ≠ kAux .inp → k ≠ kReg r → S k = cfg st [] k) (inp : List Bool) :
+    update S (kAux .inp) inp = cfg { st.setReg r n with inp := inp } := by
+  funext k
+  by_cases hi : k = kAux .inp
+  · subst k; exact update_self ..
+  have h : cfg { st.setReg r n with inp := inp } [] k = cfg (st.setReg r n) [] k := by
+    rcases k with j | (r' | a)
+    · cases j <;> rfl
+    · rfl
+    · cases a <;> first | rfl | exact absurd rfl hi
+  rw [update_of_ne hi, h, cfg_setReg]
+  by_cases hk : k = kReg r
+  · subst k; rw [update_self, hr]
+  · rw [update_of_ne hk, ho k hi hk]
 
 theorem exec_rdUnary {PC : Type} {code : PC → Instr PC} {p ok bad : PC} {r : Reg}
     (hc : code p = .rdUnary r ok bad) (st : MState) (w : Bool) :
@@ -736,6 +670,7 @@ theorem exec_rdUnary {PC : Type} {code : PC → Instr PC} {p ok bad : PC} {r : R
       List.replicate (st.regs r + GraphColoring.Transducer.ones st.inp) true := by
     rw [h1r]
     simp only [cfg, List.map_replicate, List.reverse_replicate, ← List.replicate_add, Nat.add_comm]
+  have hcfg := cfg_setReg_inp st r _ h1r' h1o
   cases hd : st.inp.dropWhile id with
   | nil =>
     rw [hd] at h1i
@@ -743,24 +678,7 @@ theorem exec_rdUnary {PC : Type} {code : PC → Instr PC} {p ok bad : PC} {r : R
         ⟨some (bad, .entry), false, update S₁ (kAux .inp) []⟩ := by
       apply Run.single
       simp [compileProg, hc, compileInstr, TM2.stepAux, h1i]
-    have heq : update S₁ (kAux .inp) [] =
-        cfg { st.setReg r (st.regs r + GraphColoring.Transducer.ones st.inp) with inp := [] } := by
-      refine cfg_ext
-        (fun j hj => by
-          rw [update_of_ne (by simp), h1o (K.ss j) (by simp) (by simp)]
-          exact cfg_ss_ne st [] j hj)
-        (by rw [update_of_ne (by simp), h1o (.ss .O) (by simp) (by simp)]; rfl)
-        (fun r' => ?_) (by simp)
-        (by rw [update_of_ne (by simp), h1o (kAux .acc) (by simp) (by simp)]; rfl)
-        (by rw [update_of_ne (by simp), h1o (kAux .pay) (by simp) (by simp)]; rfl)
-        (by rw [update_of_ne (by simp), h1o (kAux .out) (by simp) (by simp)]; rfl)
-        (by rw [update_of_ne (by simp), h1o (kAux .tmp) (by simp) (by simp)]; rfl)
-        (by rw [update_of_ne (by simp), h1o (kAux .tmp2) (by simp) (by simp)]; rfl)
-        (by rw [update_of_ne (by simp), h1o (kAux .gb) (by simp) (by simp)]; rfl)
-      by_cases hrr : r' = r
-      · subst hrr; simp [MState.setReg, h1r']
-      · simp [MState.setReg, hrr, h1o (kReg r') (by simp) (by simp [hrr]), cfg]
-    rw [heq] at hstep
+    rw [hcfg] at hstep
     exact ⟨false, (hr₁.trans hstep).le (by simp; omega)⟩
   | cons b rest =>
     rw [hd] at h1i
@@ -768,25 +686,7 @@ theorem exec_rdUnary {PC : Type} {code : PC → Instr PC} {p ok bad : PC} {r : R
         ⟨some (ok, .entry), true, update S₁ (kAux .inp) rest⟩ := by
       apply Run.single
       simp [compileProg, hc, compileInstr, TM2.stepAux, h1i]
-    have heq : update S₁ (kAux .inp) rest =
-        cfg { st.setReg r (st.regs r + GraphColoring.Transducer.ones st.inp) with
-          inp := rest } := by
-      refine cfg_ext
-        (fun j hj => by
-          rw [update_of_ne (by simp), h1o (K.ss j) (by simp) (by simp)]
-          exact cfg_ss_ne st [] j hj)
-        (by rw [update_of_ne (by simp), h1o (.ss .O) (by simp) (by simp)]; rfl)
-        (fun r' => ?_) (by simp)
-        (by rw [update_of_ne (by simp), h1o (kAux .acc) (by simp) (by simp)]; rfl)
-        (by rw [update_of_ne (by simp), h1o (kAux .pay) (by simp) (by simp)]; rfl)
-        (by rw [update_of_ne (by simp), h1o (kAux .out) (by simp) (by simp)]; rfl)
-        (by rw [update_of_ne (by simp), h1o (kAux .tmp) (by simp) (by simp)]; rfl)
-        (by rw [update_of_ne (by simp), h1o (kAux .tmp2) (by simp) (by simp)]; rfl)
-        (by rw [update_of_ne (by simp), h1o (kAux .gb) (by simp) (by simp)]; rfl)
-      by_cases hrr : r' = r
-      · subst hrr; simp [MState.setReg, h1r']
-      · simp [MState.setReg, hrr, h1o (kReg r') (by simp) (by simp [hrr]), cfg]
-    rw [heq] at hstep
+    rw [hcfg] at hstep
     exact ⟨true, (hr₁.trans hstep).le (by simp; omega)⟩
 
 private theorem exec_inpEmpty {PC : Type} {code : PC → Instr PC} {p emp nonemp : PC}
@@ -821,6 +721,30 @@ theorem countFalsePairs_le (xs : List Bool) (s : Bool) (m : ℕ)
     · simp only [countFalsePairs] at h; exact Nat.le_succ_of_le (ih false m h)
     · simp only [countFalsePairs] at h; exact Nat.le_succ_of_le (ih true m h)
 
+-- A false bit toggles the pending-bit flag and completes a pair iff the flag was set.
+private theorem countFalsePairs_cons (b : Bool) (xs : List Bool) (s : Bool) :
+    countFalsePairs (b :: xs) s =
+      (countFalsePairs xs (if b then s else !s)).map (· + (if !b && s then 1 else 0)) := by
+  cases b <;> cases s <;> simp [countFalsePairs]
+
+private theorem copyInpCount_step {PC : Type} {code : PC → Instr PC} {p ok bad : PC} {regE : Reg}
+    (hc : code p = .copyInpCount regE ok bad) (b s : Bool) (xs accT : List Bool) (eCnt : ℕ)
+    (v : Bool) (S : ∀ j, List (Γ j)) (hI : S (kAux .inp) = b :: xs)
+    (hT : S (kAux .tmp) = accT) (hE : S (kReg regE) = List.replicate eCnt true) :
+    ∃ T, Run (compileProg code) 1 ⟨some (p, if s then .s1 else .entry), v, S⟩
+        ⟨some (p, if (if b then s else !s) then .s1 else .entry), b, T⟩ ∧
+      T (kAux .inp) = xs ∧ T (kAux .tmp) = b :: accT ∧
+      T (kReg regE) = List.replicate (eCnt + if !b && s then 1 else 0) true ∧
+      ∀ k, k ≠ kAux .inp → k ≠ kAux .tmp → k ≠ kReg regE → T k = S k := by
+  let U := update (update S (kAux .inp) xs) (kAux .tmp) (b :: accT)
+  refine ⟨if !b && s then update U (kReg regE) (true :: S (kReg regE)) else U, ?_, ?_, ?_, ?_, ?_⟩
+  · apply Run.single
+    cases b <;> cases s <;> simp [compileProg, hc, compileInstr, TM2.stepAux, hI, hT, U]
+  · split <;> simp [U]
+  · split <;> simp [U]
+  · split <;> simp [U, hE, List.replicate_succ]
+  · intro k h1 h2 h3; split <;> simp [U, h1, h2, h3]
+
 private theorem copyInpCount_loop {PC : Type} {code : PC → Instr PC} {p ok bad : PC} {regE : Reg}
     (hc : code p = .copyInpCount regE ok bad) :
     ∀ (xs : List Bool) (s : Bool) (accT : List Bool) (eCnt : ℕ) (v : Bool)
@@ -852,95 +776,23 @@ private theorem copyInpCount_loop {PC : Type} {code : PC → Instr PC} {p ok bad
       simp [compileProg, hc, compileInstr, TM2.stepAux, hI]
   | cons b xs ih =>
     intro s accT eCnt v S hI hT hE
-    cases b with
-    | true =>
-      cases s with
-      | false =>
-        let T := update (update S (kAux .inp) xs) (kAux .tmp) (true :: accT)
-        have hstep : Run (compileProg code) 1 ⟨some (p, .entry), v, S⟩
-            ⟨some (p, .entry), true, T⟩ := by
-          apply Run.single
-          simp [compileProg, hc, compileInstr, TM2.stepAux, hI, hT, T]
-        have hrec := ih false (true :: accT) eCnt true T
-          (by simp [T]) (by simp [T]) (by simp [T, hE])
-        simp only [countFalsePairs, Bool.false_eq_true, ↓reduceIte] at hrec ⊢
-        cases hcf : countFalsePairs xs false with
-        | none =>
-          rw [hcf] at hrec
-          obtain ⟨w', S', hr, hO⟩ := hrec
-          exact ⟨w', S', (hstep.trans hr).of_eq (by simp; omega), by simpa [T] using hO⟩
-        | some m =>
-          rw [hcf] at hrec
-          obtain ⟨w', S', hr, hi, ht, he, ho⟩ := hrec
-          refine ⟨w', S', (hstep.trans hr).of_eq (by simp; omega), hi, ?_, he, ?_⟩
-          · simpa [List.reverse_cons, List.append_assoc] using ht
-          · intro k h1 h2 h3; rw [ho k h1 h2 h3]; simp [T, h1, h2]
-      | true =>
-        let T := update (update S (kAux .inp) xs) (kAux .tmp) (true :: accT)
-        have hstep : Run (compileProg code) 1 ⟨some (p, .s1), v, S⟩
-            ⟨some (p, .s1), true, T⟩ := by
-          apply Run.single
-          simp [compileProg, hc, compileInstr, TM2.stepAux, hI, hT, T]
-        have hrec := ih true (true :: accT) eCnt true T
-          (by simp [T]) (by simp [T]) (by simp [T, hE])
-        simp only [countFalsePairs, ↓reduceIte] at hrec ⊢
-        cases hcf : countFalsePairs xs true with
-        | none =>
-          rw [hcf] at hrec
-          obtain ⟨w', S', hr, hO⟩ := hrec
-          exact ⟨w', S', (hstep.trans hr).of_eq (by simp; omega), by simpa [T] using hO⟩
-        | some m =>
-          rw [hcf] at hrec
-          obtain ⟨w', S', hr, hi, ht, he, ho⟩ := hrec
-          refine ⟨w', S', (hstep.trans hr).of_eq (by simp; omega), hi, ?_, he, ?_⟩
-          · simpa [List.reverse_cons, List.append_assoc] using ht
-          · intro k h1 h2 h3; rw [ho k h1 h2 h3]; simp [T, h1, h2]
-    | false =>
-      cases s with
-      | false =>
-        let T := update (update S (kAux .inp) xs) (kAux .tmp) (false :: accT)
-        have hstep : Run (compileProg code) 1 ⟨some (p, .entry), v, S⟩
-            ⟨some (p, .s1), false, T⟩ := by
-          apply Run.single
-          simp [compileProg, hc, compileInstr, TM2.stepAux, hI, hT, T]
-        have hrec := ih true (false :: accT) eCnt false T
-          (by simp [T]) (by simp [T]) (by simp [T, hE])
-        simp only [countFalsePairs, Bool.false_eq_true, ↓reduceIte] at hrec ⊢
-        cases hcf : countFalsePairs xs true with
-        | none =>
-          rw [hcf] at hrec
-          obtain ⟨w', S', hr, hO⟩ := hrec
-          exact ⟨w', S', (hstep.trans hr).of_eq (by simp; omega), by simpa [T] using hO⟩
-        | some m =>
-          rw [hcf] at hrec
-          obtain ⟨w', S', hr, hi, ht, he, ho⟩ := hrec
-          refine ⟨w', S', (hstep.trans hr).of_eq (by simp; omega), hi, ?_, he, ?_⟩
-          · simpa [List.reverse_cons, List.append_assoc] using ht
-          · intro k h1 h2 h3; rw [ho k h1 h2 h3]; simp [T, h1, h2]
-      | true =>
-        let T := update (update (update S (kAux .inp) xs) (kAux .tmp) (false :: accT))
-          (kReg regE) (true :: List.replicate eCnt true)
-        have hstep : Run (compileProg code) 1 ⟨some (p, .s1), v, S⟩
-            ⟨some (p, .entry), false, T⟩ := by
-          apply Run.single
-          simp [compileProg, hc, compileInstr, TM2.stepAux, hI, hT, hE, T]
-        have hrec := ih false (false :: accT) (eCnt + 1) false T
-          (by simp [T]) (by simp [T]) (by simp [T, List.replicate_succ])
-        simp only [countFalsePairs, Bool.false_eq_true, ↓reduceIte] at hrec ⊢
-        cases hcf : countFalsePairs xs false with
-        | none =>
-          rw [hcf] at hrec
-          obtain ⟨w', S', hr, hO⟩ := hrec
-          simp only [Option.map_none]
-          exact ⟨w', S', (hstep.trans hr).of_eq (by simp; omega), by simpa [T] using hO⟩
-        | some m =>
-          rw [hcf] at hrec
-          obtain ⟨w', S', hr, hi, ht, he, ho⟩ := hrec
-          simp only [Option.map_some]
-          refine ⟨w', S', (hstep.trans hr).of_eq (by simp; omega), hi, ?_, ?_, ?_⟩
-          · simpa [List.reverse_cons, List.append_assoc] using ht
-          · rw [he]; congr 1; omega
-          · intro k h1 h2 h3; rw [ho k h1 h2 h3]; simp [T, h1, h2, h3]
+    obtain ⟨T, hstep, hi, ht, he, ho⟩ := copyInpCount_step hc b s xs accT eCnt v S hI hT hE
+    have hrec := ih (if b then s else !s) (b :: accT) (eCnt + if !b && s then 1 else 0)
+      b T hi ht he
+    rw [countFalsePairs_cons]
+    cases hcf : countFalsePairs xs (if b then s else !s) with
+    | none =>
+      rw [hcf] at hrec
+      obtain ⟨w', S', hr, hO⟩ := hrec
+      exact ⟨w', S', (hstep.trans hr).of_eq (by simp; omega),
+        hO.trans (ho _ (by simp) (by simp) (by simp))⟩
+    | some m =>
+      rw [hcf] at hrec
+      obtain ⟨w', S', hr, hi', ht', he', ho'⟩ := hrec
+      refine ⟨w', S', (hstep.trans hr).of_eq (by simp; omega), hi', ?_, ?_, ?_⟩
+      · simpa [List.reverse_cons, List.append_assoc] using ht'
+      · rw [he', Nat.add_right_comm eCnt, Nat.add_assoc]
+      · exact fun k h1 h2 h3 => (ho' k h1 h2 h3).trans (ho k h1 h2 h3)
 
 theorem exec_copyInpCount {PC : Type} {code : PC → Instr PC} {p ok bad : PC} {regE : Reg}
     (hc : code p = .copyInpCount regE ok bad) (st : MState) (w : Bool) :
@@ -1197,6 +1049,32 @@ private theorem exec_emitPair {PC : Type} {code : PC → Instr PC} {p next : PC}
   refine ⟨false, (((((((hr₁.le le_rfl).trans (hr₂.le le_rfl)).trans hr₃).trans
     (hr₄.le le_rfl)).trans (hr₅.le le_rfl)).trans hr₆).trans (hr₇.le le_rfl)).mono (by omega)⟩
 
+-- Both output instructions frame a payload in the empty accumulator, then reverse it onto out.
+private theorem emitPayload_run {PC : Type} {code : PC → Instr PC} {p next : PC}
+    (hf : compileProg code (p, .s1) = emitFrame (kAux .pay) (kAux .acc) some id (p, .s1) (p, .s2))
+    (hm : compileProg code (p, .s2) = moveB (kAux .acc) (kAux .out) some id (p, .s2) (next, .entry))
+    (st : MState) (pay : List Bool) (w : Bool) (S : ∀ k, List (Γ k))
+    (ha : S (kAux .acc) = []) (hp : S (kAux .pay) = pay)
+    (ho : ∀ k, k ≠ kAux .acc → k ≠ kAux .pay → S k = cfg st [] k) :
+    ∃ w', Run (compileProg code) (3 * pay.length + 3) ⟨some (p, .s1), w, S⟩
+      ⟨some (next, .entry), w', cfg { st with acc := [], out := delimit pay ++ st.out }⟩ := by
+  obtain ⟨S₂, hr₂, h2p, h2a, h2o⟩ := emitFrame_run hf (by simp) id (fun _ => rfl)
+    pay [] w S rfl (by simpa using hp)
+  obtain ⟨w₃, S₃, hr₃, h3a, h3o, h3f⟩ := moveB_run hm (by simp)
+    (delimit pay).reverse (delimit pay).reverse [] false S₂
+    (by simpa [ha] using h2a) (by simp [IsBitBlock]) rfl
+  have keep (k : K) (a : k ≠ kAux .acc) (b : k ≠ kAux .pay) (c : k ≠ kAux .out) :
+      S₃ k = cfg st [] k := by rw [h3f k a c, h2o k b a, ho k a b]
+  have heq : S₃ = cfg { st with acc := [], out := delimit pay ++ st.out } := by
+    have hout : S₃ (kAux .out) = delimit pay ++ st.out := by
+      rw [h3o, h2o _ (by simp) (by simp), ho _ (by simp) (by simp)]; simp [cfg]
+    refine cfg_ext (fun j hj => ?_) ?_ (fun r' => ?_) ?_ h3a
+      ((h3f _ (by simp) (by simp)).trans h2p) hout ?_ ?_ ?_
+    · exact (keep _ (by simp) (by simp) (by simp)).trans (cfg_ss_ne st [] j hj)
+    all_goals exact keep _ (by simp) (by simp) (by simp)
+  rw [heq] at hr₃
+  exact ⟨w₃, (hr₂.trans hr₃).of_eq (by simp [length_delimit]; omega)⟩
+
 private theorem exec_flushList {PC : Type} {code : PC → Instr PC} {p next : PC}
     (hc : code p = .flushList next) (st : MState) (w : Bool) :
     ∃ w', RunLe (compileProg code) (4 * st.acc.length + 4)
@@ -1207,37 +1085,10 @@ private theorem exec_flushList {PC : Type} {code : PC → Instr PC} {p next : PC
     (self := (p, .entry)) (next := (p, .s1)) (a := kAux .acc) (b := kAux .pay)
     (d := some) (g := id) (by simp [compileProg, hc, compileInstr]) (by simp)
     st.acc st.acc [] w (cfg st) (by simp [cfg]) (by simp [IsBitBlock]) rfl
-  obtain ⟨S₂, hr₂, h2p, h2a, h2o⟩ := emitFrame_run (M := compileProg code)
-    (a := kAux .pay) (b := kAux .acc) (d := some) (g := id)
-    (self := (p, .s1)) (next := (p, .s2))
-    (by simp [compileProg, hc, compileInstr]) (by simp) id (fun _ => rfl)
-    st.acc.reverse [] w₁ S₁ rfl (by simpa [cfg] using h1p)
-  obtain ⟨w₃, S₃, hr₃, h3a, h3o, h3f⟩ := moveB_run (M := compileProg code)
-    (self := (p, .s2)) (next := (next, .entry)) (a := kAux .acc) (b := kAux .out)
-    (d := some) (g := id) (by simp [compileProg, hc, compileInstr]) (by simp)
-    (delimit st.acc.reverse).reverse (delimit st.acc.reverse).reverse [] false S₂
-    (by simpa [h1a] using h2a) (by simp [IsBitBlock]) rfl
-  have heq : S₃ = cfg { st with acc := [], out := delimit st.acc.reverse ++ st.out } := by
-    refine cfg_ext (fun j hj => ?_) ?_ (fun r' => ?_) ?_ h3a ?_ ?_ ?_ ?_ ?_
-    · exact (h3f _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-        ((h1o _ (by simp) (by simp)).trans (cfg_ss_ne st [] j hj)))
-    · exact (h3f _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-        ((h1o _ (by simp) (by simp)).trans rfl))
-    · exact (h3f _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-        ((h1o _ (by simp) (by simp)).trans rfl))
-    · exact (h3f _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-        ((h1o _ (by simp) (by simp)).trans rfl))
-    · exact (h3f _ (by simp) (by simp)).trans h2p
-    · rw [h3o, h2o _ (by simp) (by simp), h1o _ (by simp) (by simp)]
-      simp [cfg]
-    · exact (h3f _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-        ((h1o _ (by simp) (by simp)).trans rfl))
-    · exact (h3f _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-        ((h1o _ (by simp) (by simp)).trans rfl))
-    · exact (h3f _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-        ((h1o _ (by simp) (by simp)).trans rfl))
-  rw [heq] at hr₃
-  exact ⟨w₃, ((hr₁.trans hr₂).trans hr₃).le (by simp [length_delimit]; omega)⟩
+  obtain ⟨w', hr⟩ := emitPayload_run (code := code) (p := p) (next := next)
+    (by simp [compileProg, hc, compileInstr]) (by simp [compileProg, hc, compileInstr])
+    st st.acc.reverse w₁ S₁ h1a (by simpa [cfg] using h1p) h1o
+  exact ⟨w', (hr₁.trans hr).le (by simp; omega)⟩
 
 private theorem emitGenes_loop {PC : Type} {code : PC → Instr PC} {p next : PC} {r : Reg}
     (hc : code p = .emitGenes r next) (m : ℕ) :
@@ -1291,47 +1142,16 @@ private theorem exec_emitGenes {PC : Type} {code : PC → Instr PC} {p next : PC
       rw [List.replicate_succ]
       change (delimit [true] ++ bitEncode (List.replicate m true)).length = _
       simp [delimit, ih]; omega
-  obtain ⟨S₂, hr₂, h2p, h2a, h2o⟩ := emitFrame_run (M := compileProg code)
-    (a := kAux .pay) (b := kAux .acc) (d := some) (g := id)
-    (self := (p, .s1)) (next := (p, .s2))
-    (by simp [compileProg, hc, compileInstr]) (by simp) id (fun _ => rfl)
-    (bitEncode (List.replicate (st.regs r) true)) [] false S₁ rfl (by simpa using h1p')
-  have h2a' : S₂ (kAux .acc) =
-      (delimit (bitEncode (List.replicate (st.regs r) true))).reverse := by
-    rw [h2a, h1o _ (by simp) (by simp)]; simp [cfg, hacc]
-  obtain ⟨w₃, S₃, hr₃, h3a, h3o, h3f⟩ := moveB_run (M := compileProg code)
-    (self := (p, .s2)) (next := (next, .entry)) (a := kAux .acc) (b := kAux .out)
-    (d := some) (g := id) (by simp [compileProg, hc, compileInstr]) (by simp)
-    (delimit (bitEncode (List.replicate (st.regs r) true))).reverse
-    (delimit (bitEncode (List.replicate (st.regs r) true))).reverse [] false S₂
-    (by simpa using h2a') (by simp [IsBitBlock]) rfl
-  have heq : S₃ = cfg { st.setReg r 0 with
-      out := delimit (bitEncode (List.replicate (st.regs r) true)) ++ st.out } := by
-    refine cfg_ext (fun j hj => ?_) ?_ (fun r' => ?_) ?_ ?_ ?_ ?_ ?_ ?_ ?_
-    · exact (h3f _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-        ((h1o _ (by simp) (by simp)).trans (cfg_ss_ne st [] j hj)))
-    · exact (h3f _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-        ((h1o _ (by simp) (by simp)).trans rfl))
-    · by_cases hrr : r' = r
-      · subst hrr
-        rw [h3f _ (by simp) (by simp), h2o _ (by simp) (by simp), h1r]
-        simp [MState.setReg]
-      · exact (h3f _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-          ((h1o _ (by simp [hrr]) (by simp)).trans (by simp [MState.setReg, hrr, cfg])))
-    · exact (h3f _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-        ((h1o _ (by simp) (by simp)).trans rfl))
-    · rw [h3a]; exact hacc.symm
-    · exact (h3f _ (by simp) (by simp)).trans h2p
-    · rw [h3o, h2o _ (by simp) (by simp), h1o _ (by simp) (by simp)]
-      simp [cfg]
-    · exact (h3f _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-        ((h1o _ (by simp) (by simp)).trans rfl))
-    · exact (h3f _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-        ((h1o _ (by simp) (by simp)).trans rfl))
-    · exact (h3f _ (by simp) (by simp)).trans ((h2o _ (by simp) (by simp)).trans
-        ((h1o _ (by simp) (by simp)).trans rfl))
-  rw [heq] at hr₃
-  exact ⟨w₃, ((hr₁.trans hr₂).trans hr₃).le (by simp [length_delimit, hlen]; omega)⟩
+  obtain ⟨w', hr⟩ := emitPayload_run (code := code) (p := p) (next := next)
+    (by simp [compileProg, hc, compileInstr]) (by simp [compileProg, hc, compileInstr])
+    (st.setReg r 0) _ false S₁ (by rw [h1o _ (by simp) (by simp)]; exact hacc) h1p' (by
+      intro k _ hp
+      rw [cfg_setReg]
+      by_cases hk : k = kReg r
+      · subst k; rw [update_self, List.replicate_zero, h1r]
+      · rw [update_of_ne hk, h1o k hk hp])
+  refine ⟨w', ?_⟩
+  simpa [MState.setReg, hacc] using (hr₁.trans hr).le (show _ ≤ 10 * st.regs r + 4 by omega)
 
 private theorem exec_emitK {PC : Type} {code : PC → Instr PC} {p next : PC} {r : Reg}
     (hc : code p = .emitK r next) (st : MState) (w : Bool) :

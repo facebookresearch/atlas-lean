@@ -9,17 +9,13 @@ module
 
 public import CSLibExt.Complexity.NPComplete.GraphGrundyNumberingDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Stacks.ClosestBinarySucc
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
+import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
+import MathlibExt.Computability.TuringMachine.Composition
 
 /-!
 # GRAPH GRUNDY NUMBERING belongs to NP
@@ -44,12 +40,8 @@ most the number of arcs.
   Grundy numbering, and a well-formed instance with a Grundy numbering passes the certificate of
   that numbering, which has at most `14 (|x| + 1)²` bits on an encoding `x`
   (`length_certificateOf_le`).
-* `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
-  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`). The arcs, with both
-  numerals normalized, are pairwise distinct by the frame-multiplicity check
-  `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck`, and a head value `t - 1` is
-  recognized by adding one to its normalized numeral with a finite-state scan. `checkRaw_eq`
-  relates the raw check to `check`.
+* `checkPoly`: the decoded tests check distinctness of arcs, compare arcs with records in
+  lockstep, and search the records for the required predecessors by adding one to a head value.
 * `graphGrundyNumbering_mem_NP`: GRAPH GRUNDY NUMBERING belongs to NP.
 -/
 
@@ -58,10 +50,9 @@ most the number of arcs.
 namespace MetaMathlibExt.Complexity.NPComplete.GraphGrundyNumbering
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (scan polyScan polyPair)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit
+open DecodedInputTests
 
 /-! ### The check on decoded instances -/
 
@@ -346,32 +337,6 @@ private theorem le_length {n : ℕ} {A : List (ℕ × ℕ)} {f : Fin n → ℕ}
   have h := (Finset.card_le_card hsub).trans (List.toFinset_card_le _)
   simpa using h
 
-private theorem length_record_le (r : ArcRecord) (M : ℕ) (h₁ : r.1.size ≤ M)
-    (h₂ : r.2.1.size ≤ M) (h₃ : r.2.2.1.size ≤ M) (h₄ : r.2.2.2.size ≤ M) :
-    (bitEncode r).length ≤ 7 * M + 3 := by
-  change (delimit (encodeNat r.1) ++ (delimit (encodeNat r.2.1) ++
-    (delimit (encodeNat r.2.2.1) ++ encodeNat r.2.2.2))).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_encodeNat]
-  omega
-
-private theorem length_encode_records_le (R : Certificate) (M : ℕ)
-    (h : ∀ r ∈ R, r.1.size ≤ M ∧ r.2.1.size ≤ M ∧ r.2.2.1.size ≤ M ∧ r.2.2.2.size ≤ M) :
-    (bitEncode R).length ≤ R.length * (14 * M + 7) := by
-  induction R with
-  | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
-  | cons r R ih =>
-    have hr := h r (by simp)
-    have hR := ih fun s hs => h s (by simp [hs])
-    have hl := length_record_le r M hr.1 hr.2.1 hr.2.2.1 hr.2.2.2
-    change (delimit (bitEncode r) ++ bitEncode R).length ≤ _
-    simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
-    omega
-
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-
 /-- **The certificate is short.** The certificate of a Grundy numbering of a well-formed instance
 is at most `14 (|x| + 1)²` bits long on an encoding `x`. -/
 private theorem length_certificateOf_le {x : List Bool} {i : GraphGrundyNumberingInstance}
@@ -381,418 +346,104 @@ private theorem length_certificateOf_le {x : List Bool} {i : GraphGrundyNumberin
     (bitEncode (certificateOf i.2 g)).length ≤ 14 * (x.length + 1) ^ 2 := by
   obtain ⟨n, A⟩ := i
   obtain ⟨Np, Ap, rfl, hNp, hAp⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
-  have en : decodeNat Np = n := Option.some.inj hNp
-  have hA := Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hAp
-  have hsn := size_decodeNat_le Np
-  rw [en] at hsn
-  have hX : (delimit Np ++ Ap).length = 2 * Np.length + 1 + Ap.length := by
-    simp only [List.length_append, length_delimit]
+  have hA := decoded_list_length_le hAp
+  have hs : n.size ≤ Np.length + 1 := by
+    rw [← show decodeNat Np = n from Option.some.inj hNp]
+    exact MinimumEquivalentDigraph.size_decodeNat_le Np
   set X := (delimit Np ++ Ap).length
-  have hval : ∀ y, y < n → (g y).size ≤ X := by
-    intro y hy
-    have h₁ : g y = f ⟨y, hy⟩ := hg ⟨y, hy⟩
-    have h₂ := le_length hf ⟨y, hy⟩
-    have h₃ : (g y).size ≤ g y := Nat.size_le.mpr (g y).lt_two_pow_self
-    omega
-  have hM : ∀ r ∈ certificateOf A g, r.1.size ≤ X ∧ r.2.1.size ≤ X ∧
-      r.2.2.1.size ≤ X ∧ r.2.2.2.size ≤ X := by
-    intro r hr
+  have hX : X = 2 * Np.length + 1 + Ap.length := by simp [X, length_delimit]
+  have hval (y : ℕ) (hy : y < n) : (g y).size ≤ X := by
+    rw [show g y = f ⟨y, hy⟩ from hg ⟨y, hy⟩]
+    exact (size_le_self _).trans ((le_length hf _).trans (by omega))
+  have hl := length_bitEncode_list_le (l := certificateOf A g) (m := 7 * X + 3) fun r hr => by
     obtain ⟨e, he, rfl⟩ := List.mem_map.mp hr
     obtain ⟨h₁, h₂, -⟩ := hw.2 e he
     have hs₁ : e.1.size ≤ n.size := Nat.size_le_size h₁.le
     have hs₂ : e.2.size ≤ n.size := Nat.size_le_size h₂.le
-    refine ⟨?_, ?_, hval _ h₁, hval _ h₂⟩ <;> dsimp only <;> omega
-  have hl := length_encode_records_le _ X hM
-  have hlen : (certificateOf A g).length = A.length := by simp [certificateOf]
-  rw [hlen] at hl
-  have h₁ : A.length * (14 * X + 7) ≤ X * (14 * X + 7) := Nat.mul_le_mul_right _ (by omega)
-  change (bitEncode (certificateOf A g)).length ≤ 14 * (X + 1) ^ 2
-  nlinarith
-
-/-! ### The check on raw bit strings -/
-
-/-- The tail of a raw record `delimit u ++ delimit v ++ delimit a ++ b`. -/
-private def tailRaw (r : List Bool) : List Bool := firstFrame r
-
-/-- The head of a raw record. -/
-private def headRaw (r : List Bool) : List Bool := firstFrame (afterFrame r)
-
-/-- The tail value of a raw record. -/
-private def tailValRaw (r : List Bool) : List Bool := firstFrame (afterFrame (afterFrame r))
-
-/-- The head value of a raw record. -/
-private def headValRaw (r : List Bool) : List Bool := afterFrame (afterFrame (afterFrame r))
-
-/-- An arc `e`, read on `delimit N ++ e`: both ends below `N`, and no loop. -/
-private def arcOkRaw (N e : List Bool) : Bool :=
-  decide (decodeNat (firstFrame e) < decodeNat N) &&
-    decide (decodeNat (afterFrame e) < decodeNat N) &&
-    !decide (decodeNat (firstFrame e) = decodeNat (afterFrame e))
-
-/-- A record `r` naming the arc `e`, read on `delimit c ++ delimit e ++ r`; the context `c` is
-not read. -/
-private def sameArcRaw (_ e r : List Bool) : Bool :=
-  decide (decodeNat (firstFrame e) = decodeNat (tailRaw r)) &&
-    decide (decodeNat (afterFrame e) = decodeNat (headRaw r))
-
-/-- Two records `p` and `q` that give equal values to equal vertices, read on
-`delimit p ++ q`. -/
-private def consistentRaw (p q : List Bool) : Bool :=
-  (!decide (decodeNat (tailRaw p) = decodeNat (tailRaw q)) ||
-      decide (decodeNat (tailValRaw p) = decodeNat (tailValRaw q))) &&
-    (!decide (decodeNat (tailRaw p) = decodeNat (headRaw q)) ||
-      decide (decodeNat (tailValRaw p) = decodeNat (headValRaw q))) &&
-    (!decide (decodeNat (headRaw p) = decodeNat (headRaw q)) ||
-      decide (decodeNat (headValRaw p) = decodeNat (headValRaw q)))
-
-/-- A record `s` with tail `u` and head value `t - 1`, read on `delimit (delimit u ++ t) ++ s`. -/
-private def predRaw (c s : List Bool) : Bool :=
-  decide (decodeNat (tailRaw s) = decodeNat (firstFrame c)) &&
-    decide (decodeNat (headValRaw s) + 1 = decodeNat (afterFrame c))
-
-/-- `t = 0`, or some record of `W` with tail `u` has head value `t - 1`. -/
-private def hasPredRaw (W u t : List Bool) : Bool :=
-  t.isEmpty || anyF predRaw (delimit u ++ t) W
-
-/-- A record `s` with tail `v`, read on `delimit v ++ s`. -/
-private def tailIsRaw (v s : List Bool) : Bool :=
-  decide (decodeNat (tailRaw s) = decodeNat v)
-
-/-- The conditions on a record `r` against the records `W`, read on `delimit W ++ r`. -/
-private def recordOkRaw (W r : List Bool) : Bool :=
-  !decide (decodeNat (tailValRaw r) = decodeNat (headValRaw r)) &&
-    hasPredRaw W (tailRaw r) (tailValRaw r) &&
-    (!decide (decodeNat (headValRaw r) < decodeNat (tailValRaw r)) ||
-      hasPredRaw W (tailRaw r) (headValRaw r)) &&
-    ((headValRaw r).isEmpty || anyF tailIsRaw (headRaw r) W)
-
-/-- One step of normalizing both numerals of a raw arc `delimit p ++ q`. The state records
-whether the first frame is being read, whether its next bit is a payload bit, and the last payload
-bit read. -/
-private def arcNormStep :
-    Bool × Bool × Option Bool → Bool → (Bool × Bool × Option Bool) × List Bool
-  | (true, false, l), true => ((true, true, l), [])
-  | (true, false, l), false =>
-    ((false, false, none), (if l = some false then [true, true] else []) ++ [false])
-  | (true, true, _), b => ((true, false, some b), [true, b])
-  | (false, m, _), b => ((false, m, some b), [b])
-
-/-- The final output of the normalization of a raw arc. -/
-private def arcNormFinish : Bool × Bool × Option Bool → List Bool
-  | (false, _, l) => if l = some false then [true] else []
-  | _ => []
-
-/-- The raw arcs with both numerals of each normalized. -/
-private def normArcs : List Bool → List Bool :=
-  Cslib.Complexity.PolynomialEncoding.FrameMap.frameMap arcNormStep arcNormFinish
-    (true, false, none)
-
-/-- The check on a raw instance `x` and a raw certificate `w`. -/
-private def checkRaw (x w : List Bool) : Bool :=
-  allF arcOkRaw (firstFrame x) (afterFrame x) &&
-    Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck false (normArcs (afterFrame x))
-      [true, true] &&
-    all2 sameArcRaw [] (afterFrame x) w &&
-    allF (fun W p => allF consistentRaw p W) w w &&
-    allF recordOkRaw w w
-
-/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := GraphGrundyNumberingInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
-
-/-! ### The raw check reads the decoded instance -/
-
-private theorem arc_fields {e : List Bool} {a : ℕ × ℕ} (h : bitDecode e = some a) :
-    decodeNat (firstFrame e) = a.1 ∧ decodeNat (afterFrame e) = a.2 := by
-  obtain ⟨u, v⟩ := a
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields h
-  exact ⟨Option.some.inj h₁, Option.some.inj h₂⟩
-
-private theorem record_fields {r : List Bool} {x : ArcRecord} (h : bitDecode r = some x) :
-    decodeNat (tailRaw r) = x.1 ∧ decodeNat (headRaw r) = x.2.1 ∧
-      decodeNat (tailValRaw r) = x.2.2.1 ∧ decodeNat (headValRaw r) = x.2.2.2 := by
-  obtain ⟨u, v, a, b⟩ := x
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields h
-  obtain ⟨h₃, h₄⟩ := decode_pair_fields h₂
-  obtain ⟨h₅, h₆⟩ := decode_pair_fields h₄
-  exact ⟨Option.some.inj h₁, Option.some.inj h₃, Option.some.inj h₅, Option.some.inj h₆⟩
-
-private theorem isEmpty_eq_decide (t : List Bool) : t.isEmpty = decide (decodeNat t = 0) := by
-  rw [Bool.eq_iff_iff, List.isEmpty_iff, decide_eq_true_eq, decodeNat_eq_zero_iff]
-
-private theorem arcOkRaw_eq (N e : List Bool) {a : ℕ × ℕ} (h : bitDecode e = some a) :
-    arcOkRaw N e = arcOk (decodeNat N) a := by
-  obtain ⟨h₁, h₂⟩ := arc_fields h
-  simp only [arcOkRaw, arcOk, h₁, h₂]
-
-private theorem sameArcRaw_eq (c e r : List Bool) {a : ℕ × ℕ} {x : ArcRecord}
-    (he : bitDecode e = some a) (hr : bitDecode r = some x) :
-    sameArcRaw c e r = sameArc a x := by
-  obtain ⟨h₁, h₂⟩ := arc_fields he
-  obtain ⟨h₃, h₄, -, -⟩ := record_fields hr
-  simp only [sameArcRaw, sameArc, h₁, h₂, h₃, h₄]
-
-private theorem consistentRaw_eq {p q : List Bool} {x y : ArcRecord}
-    (hp : bitDecode p = some x) (hq : bitDecode q = some y) :
-    consistentRaw p q = consistent x y := by
-  obtain ⟨h₁, h₂, h₃, h₄⟩ := record_fields hp
-  obtain ⟨h₅, h₆, h₇, h₈⟩ := record_fields hq
-  simp only [consistentRaw, consistent, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈]
-
-private theorem hasPredRaw_eq {W : List Bool} {R : Certificate} (hW : bitDecode W = some R)
-    (u t : List Bool) : hasPredRaw W u t = hasPred R (decodeNat u) (decodeNat t) := by
-  simp only [hasPredRaw, hasPred, isEmpty_eq_decide]
-  congr 1
-  refine anyF_decode hW fun s x hs => ?_
-  obtain ⟨h₁, -, -, h₄⟩ := record_fields hs
-  simp only [predRaw, firstFrame_delimit, afterFrame_delimit, h₁, h₄]
-
-private theorem recordOkRaw_eq {W r : List Bool} {R : Certificate} {x : ArcRecord}
-    (hW : bitDecode W = some R) (hr : bitDecode r = some x) :
-    recordOkRaw W r = recordOk R x := by
-  obtain ⟨h₁, h₂, h₃, h₄⟩ := record_fields hr
-  have ht : anyF tailIsRaw (headRaw r) W = R.any fun s => decide (s.1 = x.2.1) := by
-    refine anyF_decode hW fun s y hs => ?_
-    simp only [tailIsRaw, (record_fields hs).1, h₂]
-  have hle : (!decide (x.2.2.2 < x.2.2.1)) = decide (x.2.2.1 ≤ x.2.2.2) := by
-    rw [Bool.eq_iff_iff]
-    simp [not_lt]
-  simp only [recordOkRaw, recordOk, hasPredRaw_eq hW, isEmpty_eq_decide, ht, h₁, h₃, h₄, hle]
-
-private theorem scan_arcNorm_snd (m : Bool) (l : Option Bool) (q : List Bool) :
-    scan arcNormStep arcNormFinish (false, m, l) q =
-      q ++ (if q.getLast?.or l = some false then [true] else []) := by
-  induction q generalizing l with
-  | nil => by_cases hl : l = some false <;> simp [scan, arcNormFinish, hl]
-  | cons b q ih =>
-    simp only [scan, arcNormStep, ih, List.cons_append, List.nil_append]
-    cases q <;> simp [List.getLast?_cons]
-
-private theorem scan_arcNorm_fst (l : Option Bool) (p r : List Bool) :
-    scan arcNormStep arcNormFinish (true, false, l) (delimit p ++ r) =
-      p.flatMap (fun b => [true, b]) ++
-        (if p.getLast?.or l = some false then [true, true] else []) ++ [false] ++
-        scan arcNormStep arcNormFinish (false, false, none) r := by
-  induction p generalizing l with
-  | nil => by_cases hl : l = some false <;> simp [delimit, scan, arcNormStep, hl]
-  | cons b p ih =>
-    simp only [delimit, List.cons_append, scan, arcNormStep, List.nil_append, ih,
-      List.flatMap_cons, List.append_assoc]
-    cases p <;> simp [List.getLast?_cons]
-
-/-- The normalization of a raw arc that decodes as `a` is the canonical encoding of `a`. -/
-private theorem scan_arcNorm {e : List Bool} {a : ℕ × ℕ} (h : bitDecode e = some a) :
-    scan arcNormStep arcNormFinish (true, false, none) e = bitEncode a := by
-  obtain ⟨u, v⟩ := a
-  obtain ⟨p, q, rfl, hp, hq⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts h
-  have hu : decodeNat p = u := Option.some.inj hp
-  have hv : decodeNat q = v := Option.some.inj hq
-  rw [scan_arcNorm_fst, scan_arcNorm_snd]
-  change _ = delimit (encodeNat u) ++ encodeNat v
-  rw [← hu, ← hv, ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  simp only [Option.or_none, Cslib.Complexity.FramedCNF.normalizeNat]
-  have hd (c : List Bool) : delimit c = c.flatMap (fun b => [true, b]) ++ [false] := by
-    simpa [delimit] using Cslib.Complexity.PolynomialEncoding.FrameMap.delimit_append c []
-  split_ifs <;> simp [hd, List.append_assoc]
-
-/-- The frame-multiplicity check on the normalized raw arcs tests that the arcs are pairwise
-distinct. -/
-private theorem countCheck_normArcs {Ar : List Bool} {A : List (ℕ × ℕ)}
-    (h : bitDecode Ar = some A) :
-    Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck false (normArcs Ar) [true, true] =
-      decide A.Nodup := by
-  change (undelimitBlocks Ar).bind (List.mapM bitDecode) = some A at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  have hf := List.mapM_eq_some_iff_forall₂.mp hm
-  have hmap : bs.map (scan arcNormStep arcNormFinish (true, false, none)) = A.map bitEncode := by
-    clear hb hm h
-    induction hf with
-    | nil => rfl
-    | cons hba _ ih => simp [scan_arcNorm hba, ih]
-  have he : (bs.map fun p => delimit (scan arcNormStep arcNormFinish (true, false, none) p)) =
-      (A.map bitEncode).map delimit := by
-    rw [← hmap, List.map_map]
-    rfl
-  rw [Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb, normArcs,
-    Cslib.Complexity.PolynomialEncoding.FrameMap.frameMap_frames, he]
-  have hinj : Function.Injective (bitEncode : ℕ × ℕ → List Bool) := fun a b hab =>
-    Option.some.inj (by rw [← bitDecode_bitEncode a, ← bitDecode_bitEncode b, hab])
-  rw [Bool.eq_iff_iff, decide_eq_true_eq, ← List.nodup_map_iff hinj,
-    List.nodup_iff_count_le_one]
-  simp only [Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck,
-    undelimitBlocks_flatten_delimit, List.all_eq_true, beq_iff_eq, decide_eq_false_iff_not,
-    not_le, List.length_cons, List.length_nil]
-  constructor
-  · intro hc a
-    by_cases ha : a ∈ A.map bitEncode
-    · have := hc a ha
-      omega
-    · rw [List.count_eq_zero_of_not_mem ha]
-      omega
-  · intro hc a _
-    have := hc a
+    have hv₁ := hval _ h₁
+    have hv₂ := hval _ h₂
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
     omega
+  rw [show (certificateOf A g).length = A.length by simp [certificateOf]] at hl
+  refine hl.trans ?_
+  rw [sq, mul_left_comm 14]
+  exact Nat.mul_le_mul (by omega) (by omega)
 
-/-- On a decoded instance and certificate, the raw check is the check. -/
-private theorem checkRaw_eq {x w : List Bool} {i : GraphGrundyNumberingInstance}
-    {R : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some R) :
-    checkRaw x w = check i R := by
-  obtain ⟨n, A⟩ := i
-  obtain ⟨hN, hA⟩ := decode_pair_fields hx
-  have en : decodeNat (firstFrame x) = n := Option.some.inj hN
-  simp only [checkRaw, check]
-  rw [allF_decode hA (fun e a he => arcOkRaw_eq _ e he), countCheck_normArcs hA,
-    all2_decode hA hw (fun e r a y he hr => sameArcRaw_eq [] e r he hr),
-    allF_decode hw (fun p y hp => by
-      rw [allF_decode hw (fun q z hq => consistentRaw_eq hp hq)]),
-    allF_decode hw (fun r y hr => recordOkRaw_eq hw hr), en]
+/-! ### Polynomial-time check -/
 
-private theorem verify_of_decode {x w : List Bool} {i : GraphGrundyNumberingInstance}
-    {R : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some R) :
-    verify (x, w) = check i R := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
+private theorem checksHasPred {α : Type} [inst : BitstringEncoding α] {R : α → Certificate}
+    {u t : α → ℕ} (hR : Reads R) (hu : Reads u) (ht : Reads t) :
+    Checks (fun x => hasPred (R x) (u x) (t x) = true) := by
+  simp only [hasPred_iff]
+  apply Checks.or (Checks.eq ht (Reads.const 0))
+  apply Checks.any hR
+  have hs : Reads (fun z : α × ArcRecord => z.2) := Reads.self.snd
+  exact (Checks.eq hs.fst hu.lift).and
+    (Checks.eq (Decoded.Reads.add hs.snd.snd.snd (Reads.const 1)) ht.lift)
 
-private theorem verify_of_decode_none_left {x : List Bool}
-    (hx : bitDecode (α := GraphGrundyNumberingInstance) x = none) (w : List Bool) :
-    verify (x, w) = false := by
-  simp [verify, hx]
-
-private theorem verify_of_decode_none_right {w : List Bool}
-    (hw : bitDecode (α := Certificate) w = none) (x : List Bool) : verify (x, w) = false := by
-  simp [verify, hw]
-
-/-! ### The verifier is polynomial-time -/
-
-/-- One step of adding one to a binary numeral, least significant bit first; the state is the
-carry. -/
-private def incStep (c b : Bool) : Bool × List Bool := (c && b, [b ^^ c])
-
-/-- The final output of adding one: the last carry. -/
-private def incFinish (c : Bool) : List Bool := if c then [true] else []
-
-private theorem scan_inc_false (l : List Bool) : scan incStep incFinish false l = l := by
-  induction l with
-  | nil => rfl
-  | cons b l ih => simp [scan, incStep, ih]
-
-/-- The scan is the successor on little-endian binary words. -/
-private theorem scan_inc (l : List Bool) :
-    scan incStep incFinish true l = Cslib.Complexity.ClosestBinarySucc.incBits l := by
-  induction l with
-  | nil => rfl
-  | cons b l ih =>
-    cases b <;> simp [scan, incStep, scan_inc_false, ih, Cslib.Complexity.ClosestBinarySucc.incBits]
-
-/-- **Recognizing a successor** on binary payloads is polynomial-time. -/
-private theorem polySucc {a b : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => decide (decodeNat (a s) + 1 = decodeNat (b s)) := by
-  have h := polyNatEq ((ha.comp
-    Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat).comp
-    (polyScan incStep incFinish true)) hb
-  simpa [Function.comp_def, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, scan_inc,
-    Cslib.Complexity.ClosestBinarySucc.incBits_encodeNat] using h
-
-private theorem polyRecord {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime (fun s => tailRaw (g s)) ∧ IsPolyTime (fun s => headRaw (g s)) ∧
-      IsPolyTime (fun s => tailValRaw (g s)) ∧ IsPolyTime (fun s => headValRaw (g s)) :=
-  ⟨hg.comp polyFirstFrame, (hg.comp polyAfterFrame).comp polyFirstFrame,
-    ((hg.comp polyAfterFrame).comp polyAfterFrame).comp polyFirstFrame,
-    ((hg.comp polyAfterFrame).comp polyAfterFrame).comp polyAfterFrame⟩
-
-private theorem polyHasPred {W u t : List Bool → List Bool} (hW : IsPolyTime W)
-    (hu : IsPolyTime u) (ht : IsPolyTime t) :
-    IsPolyTime fun s => hasPredRaw (W s) (u s) (t s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hPred : IsPolyTime fun s => predRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNatEq (polyRecord hA).1 (hF.comp hF))
-      (polySucc (polyRecord hA).2.2.2 (hF.comp hA))
-  exact combine Bool.or (ht.comp polyIsEmpty) (polyAnyF hPred (polyPack hu ht) hW)
-
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hArc : IsPolyTime fun s => arcOkRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (combine Bool.and (polyNatLt (hA.comp hF) hF) (polyNatLt (hA.comp hA) hF))
-      (polyNotB (polyNatEq (hA.comp hF) (hA.comp hA)))
-  have hSame : IsPolyTime fun s => sameArcRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) := by
-    obtain ⟨rt, rh, -, -⟩ := polyRecord (hA.comp hA)
-    exact combine Bool.and (polyNatEq ((hA.comp hF).comp hF) rt)
-      (polyNatEq ((hA.comp hF).comp hA) rh)
-  have hCons : IsPolyTime fun s => consistentRaw (firstFrame s) (afterFrame s) := by
-    obtain ⟨pt, ph, pa, pb⟩ := polyRecord hF
-    obtain ⟨qt, qh, qa, qb⟩ := polyRecord hA
-    exact combine Bool.and (combine Bool.and
-      (combine Bool.or (polyNotB (polyNatEq pt qt)) (polyNatEq pa qa))
-      (combine Bool.or (polyNotB (polyNatEq pt qh)) (polyNatEq pa qb)))
-      (combine Bool.or (polyNotB (polyNatEq ph qh)) (polyNatEq pb qb))
-  have hRec : IsPolyTime fun s => recordOkRaw (firstFrame s) (afterFrame s) := by
-    obtain ⟨rt, rh, ra, rb⟩ := polyRecord hA
-    have hTail : IsPolyTime fun s => tailIsRaw (firstFrame s) (afterFrame s) := polyNatEq rt hF
-    exact combine Bool.and (combine Bool.and (combine Bool.and
-      (polyNotB (polyNatEq ra rb)) (polyHasPred hF rt ra))
-      (combine Bool.or (polyNotB (polyNatLt rb ra)) (polyHasPred hF rt rb)))
-      (combine Bool.or (rb.comp polyIsEmpty) (polyAnyF hTail rh hF))
-  have hAr := hX.comp hA
-  have harcs := polyAllF hArc (hX.comp hF) hAr
-  have hnodup : IsPolyTime fun s => Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck
-      false (normArcs (afterFrame (X s))) [true, true] :=
-    (polyPair (hAr.comp (Cslib.Complexity.PolynomialEncoding.FrameMap.polyFrameMap arcNormStep
-      arcNormFinish (true, false, none))) (polyConst [true, true])).comp
-      (Cslib.Complexity.PolynomialEncoding.FrameCount.isPolyTime_countCheck false)
-  have hsame := polyAll2 hSame (polyConst []) hAr hW
-  have hRow := polyAllF hCons hA hF
-  have hcons := polyAllF (P := fun W p => allF consistentRaw p W) hRow hW hW
-  have hrecs := polyAllF hRec hW hW
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and harcs hnodup)
-    hsame) hcons) hrecs
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
-    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hinst : PolyDecodable GraphGrundyNumberingInstance :=
-    polyDecodable_prod polyDecodable_nat
-      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat (polyDecodable_prod
-      polyDecodable_nat (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
+private theorem checkPoly :
+    Checks (fun z : GraphGrundyNumberingInstance × Certificate => check z.1 z.2 = true) := by
+  have h : Reads (fun z : GraphGrundyNumberingInstance × Certificate => z) := Reads.self
+  have hA := h.fst.snd
+  have hR := h.snd
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
+  refine Checks.and (Checks.and (Checks.and (Checks.and ?_ ?_) ?_) ?_) ?_
+  · apply Checks.all hA
+    simp only [arcOk, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
+      decide_eq_true_eq]
+    exact ((Checks.lt Reads.self.snd.fst h.fst.fst.lift).and
+      (Checks.lt Reads.self.snd.snd h.fst.fst.lift)).and
+      (Checks.eq Reads.self.snd.fst Reads.self.snd.snd).not
+  · obtain ⟨_, hp, he⟩ := MinimumEquivalentDigraph.exists_polyNodupPairs
+    obtain ⟨_, ha, hd⟩ := hA
+    exact ⟨_, ha.comp hp, fun hx => he _ _ (hd hx)⟩
+  · have hz := BusRouting.Reads.zip hA hR (p := fun _ e r => sameArc e r = true) (by
+      simp only [sameArc, Bool.and_eq_true, decide_eq_true_eq]
+      exact (Checks.eq Reads.self.snd.fst.fst Reads.self.snd.snd.fst).and
+        (Checks.eq Reads.self.snd.fst.snd Reads.self.snd.snd.snd.fst))
+    simpa only [List.forall₂_iff_zip, Prod.forall] using! hz
+  · apply Checks.all hR
+    apply Checks.all hR.lift
+    simp only [consistent_iff]
+    have hrs := Reads.self (α := ((GraphGrundyNumberingInstance × Certificate) × ArcRecord) ×
+      ArcRecord)
+    have hr := hrs.fst.snd
+    have hs := hrs.snd
+    apply Checks.and ((Checks.eq hr.fst hs.fst).imp (Checks.eq hr.snd.snd.fst hs.snd.snd.fst))
+    apply Checks.and ((Checks.eq hr.fst hs.snd.fst).imp (Checks.eq hr.snd.snd.fst hs.snd.snd.snd))
+    exact (Checks.eq hr.snd.fst hs.snd.fst).imp (Checks.eq hr.snd.snd.snd hs.snd.snd.snd)
+  · apply Checks.all hR
+    simp only [recordOk_iff]
+    have hr : Reads (fun z : (GraphGrundyNumberingInstance × Certificate) × ArcRecord => z.2) :=
+      Reads.self.snd
+    have ha := hr.snd.snd.fst
+    have hb := hr.snd.snd.snd
+    apply Checks.and (Checks.eq ha hb).not
+    apply Checks.and (checksHasPred hR.lift hr.fst ha)
+    apply Checks.and (Checks.or (Decoded.Reads.le ha hb) (checksHasPred hR.lift hr.fst hb))
+    apply Checks.or (Checks.eq hb (Reads.const 0))
+    apply Checks.any hR.lift
+    exact Checks.eq Reads.self.snd.fst hr.snd.fst.lift
 
 /-- **GRAPH GRUNDY NUMBERING belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem graphGrundyNumbering_mem_NP :
     graphGrundyNumberingDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 14 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := GraphGrundyNumberingInstance) x with
-  | none =>
-    simp [graphGrundyNumberingDec, hx, verify_of_decode_none_left hx]
-  | some i =>
-    simp only [graphGrundyNumberingDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, f, hf⟩
-      have hg (v : Fin i.1) : Function.extend Fin.val f 0 v = f v :=
-        Fin.val_injective.extend_apply f 0 v
-      refine ⟨bitEncode (certificateOf i.2 (Function.extend Fin.val f 0)), ?_, ?_⟩
-      · simpa using length_certificateOf_le hx hw hf hg
-      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
-        exact check_complete hw hf hg
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify_of_decode_none_right hw] at hv
-      | some R =>
-        rw [verify_of_decode hx hw] at hv
-        exact check_sound hv
+  have hn := polyDecodable_nat
+  have hp := polyDecodable_prod hn hn
+  have hi : PolyDecodable GraphGrundyNumberingInstance :=
+    polyDecodable_prod hn (polyDecodable_list hp)
+  have hc : PolyDecodable Certificate :=
+    polyDecodable_list (polyDecodable_prod hn (polyDecodable_prod hn hp))
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ GraphGrundyNumberingFeasible i)
+    (check := fun i c => check i c = true) hi hc (Polynomial.C 14 * (Polynomial.X + 1) ^ 2)
+    (fun x => ?_) checkPoly (fun _ _ h => check_sound h) ?_
+  · cases hx : bitDecode (α := GraphGrundyNumberingInstance) x <;>
+      simp [graphGrundyNumberingDec, hx]
+  · rintro x i hx ⟨hw, f, hf⟩
+    have hg (v : Fin i.1) : Function.extend Fin.val f 0 v = f v :=
+      Fin.val_injective.extend_apply f 0 v
+    exact ⟨_, check_complete hw hf hg, by simpa using length_certificateOf_le hx hw hf hg⟩
 
 end MetaMathlibExt.Complexity.NPComplete.GraphGrundyNumbering

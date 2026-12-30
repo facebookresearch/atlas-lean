@@ -14,10 +14,16 @@ public import MathlibExt.AlgebraicGeometry.BoundedDeterminantBaseChange
 /-!
 # Source-normalized bounded determinant and global Deligne construction requests
 
-The scalar target is the actual native degreewise extension; exterior
-maps, dual evaluation, ordered tensor maps and zero-factor units are fixed.
-Global line comparisons retain the actual derived pullback transitions.
-The Deligne line retains every subset of the source tensor expression.
+For the bounded determinant, `scalarComparison` assembles the degreewise exterior and dual maps
+into the normalized tensor comparison, and `boundedTransport` transports determinants along
+derived isomorphisms. The two existence requests are `derivedScalarExtensions_exists`, for the
+left derived functor of termwise scalar extension, and `projectiveSources_exists`, for the
+invertibility of the determinant of a finite projective module.
+
+`derivedPullbackCoherence` asks for the associativity and unit laws of derived pullback;
+`derivedTildeComparison` identifies affine derived pullback with derived scalar extension.
+`globalDeterminant` asks for the resulting determinant line on the given derived object, and
+`globalDeligne` for the global Deligne line of the full subset tensor expression.
 
 Source: Knudsen--Mumford, Sections 1--2; Yuan--Zhang,
 arXiv:2105.13587v9, Section 4.2.1 and Theorem 4.1.3.
@@ -35,16 +41,6 @@ open MathlibExt.AlgebraicGeometry.BoundedDeterminantTransportModels
 open MathlibExt.AlgebraicGeometry.DeterminantScalarTensorModels
 open MathlibExt.AlgebraicGeometry.GlobalBoundedDeterminantModels
 open MathlibExt.AlgebraicGeometry.RelativeDeterminantPairings
-
-/-- Normalize the completed projective exterior and dual scalar sources in every degree. -/
-public def_wanted scalarTermSources {R S : CommRingCat.{0}} (g : R ⟶ S)
-    (C : MathlibExt.AlgebraicGeometry.BoundedProjectiveDeterminants.Complex R)
-    (D : ScalarPresentation g C) : TermSources g C D
-
-/-- The full scalar determinant comparison has the exact native adjunction-unit equation. -/
-public def_wanted scalarComparison {R S : CommRingCat.{0}} (g : R ⟶ S)
-    (C : MathlibExt.AlgebraicGeometry.BoundedProjectiveDeterminants.Complex R)
-    (D : ScalarPresentation g C) (T : TermSources g C D) : ScalarComparison g C D T
 
 /-- Transport determinant modules on actual arbitrary-amplitude derived isomorphisms. -/
 public def_wanted boundedTransport (R : Type) [CommRing R] : TransportSystem R

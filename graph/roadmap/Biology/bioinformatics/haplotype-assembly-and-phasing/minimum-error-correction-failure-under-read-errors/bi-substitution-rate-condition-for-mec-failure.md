@@ -22,11 +22,13 @@ A witness is $h_{ex}$ with the sign of entry $k$ inverted.
 
 $$P\{\text{c-MEC}\} = \prod_{j=1}^{l} \ \sum_{n=0}^{\lfloor c(j)/2 \rfloor} \binom{c(j)}{n} p_e^{\,n} (1-p_e)^{c(j)-n}.$$
 
-## Expansion
+## Remarks
 
-Theorem 1: by the closeness hypothesis, assigning each read to the haplotype copy $s_ih_{ex}$ it came from attains the minimum, so $\mathrm{MEC}(R,h_{ex}) = \sum_i D(r_i, s_ih_{ex})$. Inverting entry $k$ of the candidate changes, for each of the $c(k)$ reads covering site $k$, the mismatch count at $k$ by $\pm 1$: the $E(k)$ erroneous entries become matches and the $c(k)-E(k)$ correct entries become mismatches. Keeping the orientations $s_i$ gives $\mathrm{MEC}(R,h_d) \le \sum_i D(r_i, s_ih_d) = \mathrm{MEC}(R,h_{ex}) + c(k) - 2E(k)$, which is smaller when $E(k) > c(k)/2$. The source states Theorem 1 without the closeness hypothesis, and it is needed: with $l=2$, $h_{ex}=(1,1)$ and a single read $r=(-1,-1)$ from copy $h_{ex}$ with both entries flipped, $E(1)/c(1)=1$ but $\mathrm{MEC}(R,h_{ex}) = \min\{2,0\} = 0$, so no candidate does better. Theorem 2 multiplies, over independent sites, the binomial probability that site $j$ has at most $\lfloor c(j)/2 \rfloor$ errors.
+The source's claims beyond the statement above.
 
-Because the product runs over all $l$ sites, $P\{\text{c-MEC}\}$ decays geometrically with haplotype length at fixed coverage, and low-coverage sites dominate the failure probability. Plugging in typical error profiles, high-accuracy short reads keep $P\{\text{c-MEC}\}$ near $1$ already at moderate coverage, whereas error-prone long reads need substantially higher coverage; simulations with a max-cut based MEC assembler show switch error decreasing with coverage accordingly.
+**Closeness hypothesis.** We add the requirement that each read be no closer to the opposite copy than to its true copy. Majidian, Kahaei and de Ridder state the failure condition without this hypothesis in Theorem 1 (not read; unverified).
+
+**Counterexample without closeness.** Take a single read $r=(-1,-1)$ from $h_{ex}=(1,1)$ with both entries flipped. The bi-substitution rate is $1$ at both sites, yet $\mathrm{MEC}(R,h_{ex})=0$ and no candidate has a smaller score.
 
 ## Sources
 

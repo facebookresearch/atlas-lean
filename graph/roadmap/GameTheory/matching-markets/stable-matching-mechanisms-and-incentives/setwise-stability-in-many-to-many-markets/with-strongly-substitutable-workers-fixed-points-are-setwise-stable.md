@@ -1,6 +1,6 @@
 # With strongly substitutable workers, fixed points are setwise stable
 
-In a [many-to-many matching](../../many-to-many-stability/many-to-many-matching-pairwise-and-setwise-stability.md) market in which firms' preferences are substitutable and workers' preferences are [strongly substitutable](strongly-substitutable-preferences.md),
+In a [finite many-to-many matching market](../../many-to-many-stability/many-to-many-matching/definitions/market.md) in which firms' preferences are substitutable and workers' preferences are [strongly substitutable](strongly-substitutable-preferences.md),
 
 $$\mathcal E(P) = \mathrm{SW}(P) = \mathcal B(P) \qquad \text{and} \qquad \mathcal E(P) \subseteq \mathrm{IRC}(P),$$
 

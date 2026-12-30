@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/quotient-module-lift.md"}], "id": "af_faa8f14f56607e9ade55611e", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "Submodule.liftQ", "module": "Mathlib.LinearAlgebra.Quotient.Basic"}}]}

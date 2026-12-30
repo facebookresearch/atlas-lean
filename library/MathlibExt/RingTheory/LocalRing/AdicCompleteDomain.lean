@@ -41,7 +41,7 @@ public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Push
-import Mathlib.RingTheory.AdicCompletion.Noetherian
+import MathlibExt.RingTheory.AdicCompletion.ModuleFinite
 
 /-!
 # Finite domain algebras over adically complete local rings are local
@@ -60,42 +60,6 @@ open IsLocalRing Polynomial
 open scoped TensorProduct
 
 namespace AdicCompleteDomainAux
-
-section Complete
-
-universe u v
-
-variable {R : Type u} [CommRing R] (I : Ideal R)
-
-private theorem isAdicComplete_of_finite (M : Type v) [AddCommGroup M] [Module R M]
-    [IsNoetherianRing R] [Module.Finite R M] [IsAdicComplete I R] :
-    IsAdicComplete I M := by
-  refine
-    { toIsHausdorff := IsHausdorff.of_le_jacobson I M (IsAdicComplete.le_jacobson I)
-      toIsPrecomplete := ?_ }
-  rw [← AdicCompletion.of_surjective_iff]
-  obtain ⟨n, p, hp⟩ := Module.Finite.exists_fin' R M
-  have hfree : Function.Bijective (AdicCompletion.of I (Fin n → R)) := by
-    let e := AdicCompletion.piEquivOfFintype I (fun _ : Fin n ↦ R)
-    have h : ⇑e ∘ ⇑(AdicCompletion.of I (Fin n → R)) =
-        Pi.map fun _ : Fin n ↦ AdicCompletion.of I R := by
-      funext x j
-      rfl
-    have hb : Function.Bijective (⇑e ∘ ⇑(AdicCompletion.of I (Fin n → R))) := by
-      rw [h]
-      exact Function.Bijective.piMap fun _ ↦ AdicCompletion.of_bijective I R
-    exact (Function.Bijective.of_comp_iff' e.bijective _).mp hb
-  intro y
-  obtain ⟨z, rfl⟩ := AdicCompletion.map_surjective I hp y
-  obtain ⟨x, rfl⟩ := hfree.surjective z
-  exact ⟨p x, (AdicCompletion.map_of I p x).symm⟩
-
-private theorem isAdicComplete_map_algebraMap (S : Type v) [CommRing S] [Algebra R S]
-    [IsNoetherianRing R] [Module.Finite R S] [IsAdicComplete I R] :
-    IsAdicComplete (I.map (algebraMap R S)) S :=
-  (IsAdicComplete.map_algebraMap_iff I S).mpr (isAdicComplete_of_finite I S)
-
-end Complete
 
 section Idempotent
 
@@ -172,7 +136,8 @@ theorem of_isDomain_of_module_finite_of_isAdicComplete
       Ideal.isMaximal_under_of_isIntegral_of_isMaximal m
     exact (IsLocalRing.eq_maximalIdeal hcm).ge
   haveI hAC : IsAdicComplete J S :=
-    AdicCompleteDomainAux.isAdicComplete_map_algebraMap (IsLocalRing.maximalIdeal R) S
+    (IsAdicComplete.map_algebraMap_iff (IsLocalRing.maximalIdeal R) S).mpr
+      (IsAdicComplete.of_module_finite _)
   haveI : Module.Finite R (S ⧸ J) :=
     Module.Finite.of_surjective (IsScalarTower.toAlgHom R S (S ⧸ J)).toLinearMap
       Ideal.Quotient.mk_surjective

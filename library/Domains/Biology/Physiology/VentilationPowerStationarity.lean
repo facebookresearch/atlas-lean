@@ -46,6 +46,9 @@ viscous power `R A² S₀² / 2`. Noël and Mauroy (2019), Equation (5), define 
 `S₀`, `R` and `C`. Here every parameter is a real number, and a quotient with zero denominator is
 read as `0`, so `P = 0` when `T = 0` or `C = 0`.
 
+No separate `a < b` hypothesis is needed (the statement is vacuous when `b ≤ a`, and every
+`T ∈ (a, b)` satisfies `0 < T` from `0 ≤ a`).
+
 Source: F. Noël and B. Mauroy, "Interplay Between Optimal Ventilation and Gas Transport in a Model
 of the Human Lung", Frontiers in Physiology 10 (2019), 488,
 https://doi.org/10.3389/fphys.2019.00488, Section 2.6, Equation (5). -/
@@ -146,7 +149,7 @@ Source: F. Noël and B. Mauroy, "Interplay Between Optimal Ventilation and Gas T
 Model of the Human Lung", Frontiers in Physiology 10 (2019), 488, Section 2.6, Equation (5),
 https://doi.org/10.3389/fphys.2019.00488. The viscous power is the value in Equation (5). -/
 public theorem ventilationPower_stationarity (A : ℝ → ℝ) (a b S₀ R C : ℝ)
-    (ha : 0 ≤ a) (hab : a < b) (hS₀ : 0 < S₀) (hR : 0 < R) (hC : 0 < C)
+    (ha : 0 ≤ a) (hS₀ : 0 < S₀) (hR : 0 < R) (hC : 0 < C)
     (hA_pos : ∀ T ∈ Set.Ioo a b, 0 < A T)
     (hA_diff : DifferentiableOn ℝ A (Set.Ioo a b)) :
     ∀ T ∈ Set.Ioo a b,
@@ -161,7 +164,6 @@ public theorem ventilationPower_stationarity (A : ℝ → ℝ) (a b S₀ R C : �
         stationarityFunction A R' C' T = stationarityFunction A R C T ∧
           (deriv (fun t => ventilationPower (A t) t S₀ R' C') T = 0 ↔
             deriv (fun t => ventilationPower (A t) t S₀ R C) T = 0)) := by
-  have _ := hab
   intro T hTmem
   obtain ⟨hlo, hhi⟩ := hTmem
   have hTpos : 0 < T := lt_of_le_of_lt ha hlo

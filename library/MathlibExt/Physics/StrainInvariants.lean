@@ -16,8 +16,8 @@ import Mathlib.Tactic.NormNum
 /-!
 # Strain invariants and isochoric normalization
 
-For a real three-dimensional deformation gradient with positive determinant, a unit reference
-fibre direction, and two reference fibre-family directions, this module constructs the strain
+For a real three-dimensional deformation gradient with positive determinant, an arbitrary
+reference fibre vector, and two reference fibre-family directions, this module constructs the strain
 tensors and invariants and proves their isochoric scaling identities using determinant and
 trace scaling.
 
@@ -41,7 +41,9 @@ open Matrix
 
 /-- **Strain invariants of a fibre-reinforced solid and their isochoric counterparts.**
 Let `F` be a real `3 × 3` deformation gradient in orthonormal coordinates with
-`J = det F > 0`, let `M` be a unit reference fibre direction, and let `a₀ 0`, `a₀ 1` be the
+`J = det F > 0`, let `M : Fin 3 → ℝ` be any reference fibre vector
+(no unit-norm assumption `M · M = 1` is
+needed), and let `a₀ 0`, `a₀ 1` be the
 reference mean directions of two fibre families. Write `X : Y = trace (X * Yᵀ)` and use real
 powers. Then there are `C = Fᵀ F`, `B = F Fᵀ`, `I₁ = trace C`, `I₂ = (I₁² - trace C²) / 2`,
 `I₄ = M · C M`, `I₅ = M · C² M` and `I₄ᵢ = C : (a₀ i ⊗ a₀ i)`. Moreover `F̄ = J^(-1/3) F`
@@ -53,10 +55,13 @@ Source: G. A. Holzapfel and R. W. Ogden, "On the tension–compression switch in
 fibrous solids", European Journal of Mechanics A/Solids 49 (2015), 561–569,
 pp. 561–563, the unit vector M after (3), equations (9), (10), (21), and the text
 following (22),
-https://doi.org/10.1016/j.euromechsol.2014.09.005. -/
+https://doi.org/10.1016/j.euromechsol.2014.09.005.
+
+Holzapfel and Ogden take `M` to be a unit fibre vector (`M · M = 1`); the broader statement
+for arbitrary `M : Fin 3 → ℝ` is derived here. -/
 public theorem strain_invariants
     (F : Matrix (Fin 3) (Fin 3) ℝ) (M : Fin 3 → ℝ)
-    (a₀ : Fin 2 → Fin 3 → ℝ) (hJ : 0 < F.det) (hM : dotProduct M M = 1) :
+    (a₀ : Fin 2 → Fin 3 → ℝ) (hJ : 0 < F.det) :
     let J := F.det
     ∃ (C B Fbar Cbar : Matrix (Fin 3) (Fin 3) ℝ)
       (I₁ I₂ I₄ I₅ Ibar₁ : ℝ) (I₄family Ibar₄family : Fin 2 → ℝ),
@@ -77,7 +82,6 @@ public theorem strain_invariants
         Ibar₄family i = trace (Cbar * (vecMulVec (a₀ i) (a₀ i))ᵀ)) ∧
       (∀ i : Fin 2, Ibar₄family i = Real.rpow J (-(2 / 3 : ℝ)) * I₄family i)
     := by
-  have _ := hM
   have hs : Real.rpow F.det (-(1 / 3 : ℝ)) ^ 3 = F.det⁻¹ := by
     change (F.det ^ (-(1 / 3 : ℝ))) ^ 3 = F.det⁻¹
     rw [← Real.rpow_natCast, ← Real.rpow_mul hJ.le]

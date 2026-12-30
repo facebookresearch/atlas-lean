@@ -235,15 +235,6 @@ private theorem mismatch_shift_le {σ m n : Nat} (p : Vector (Fin σ) m)
   rw [max_def]
   split <;> omega
 
-private theorem mismatch_shift_le_length {σ m : Nat} (p : Vector (Fin σ) m)
-    (i : Fin m) (c : Fin σ) :
-    mismatchShift (preprocess p).ret.1 (preprocess p).ret.2 i c ≤ m := by
-  have hgood := (preprocess_goodSuffix p i).2.1
-  have hbad := badCharacter_le p c
-  unfold mismatchShift
-  rw [max_def]
-  split <;> omega
-
 private theorem compareRight_spec {σ m n : Nat} (p : Vector (Fin σ) m)
     (t : Vector (Fin σ) n) (s : Nat) (hs : s + m ≤ n) (r : Nat) (hr : r ≤ m) :
     let q := (compareRight p t s hs r hr).ret

@@ -16,7 +16,6 @@ import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Data.List.GetD
 import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import Mathlib.Tactic.FinCases
@@ -32,7 +31,7 @@ consecutive difference as a monomial times the product of the pair. Multiplying 
 identities over the pairs expresses the product of the differences as a monomial times
 the product of all `2 * l` paired generating functions. When there are `2 * l + 1`
 factors, the last generating function is left unchanged. Comparing coefficients gives
-both convolution identities for `l, m ≥ 1` and `n ≥ l * (m + l - 1)`. The four-fold
+both convolution identities for all `l` and `m` and every `n ≥ l * (m + l - 1)`. The four-fold
 specialization of orders 2, 3, 4 and 5 has an explicit linear expression in the four
 sequences for `n ≥ 5`. For `m ≥ 1` and `n ≥ 2 * m + 2`, the four-consecutive-step case is
 written as a sum over the index of the second difference.
@@ -69,70 +68,7 @@ def compProdSum {r : ℕ} (seqs : Fin r → ℕ → ℤ) (n : ℕ) : ℤ :=
   ∑ k ∈ (Finset.univ : Finset (Fin r → Fin (n + 1))).filter
       (fun k => ∑ i, (k i).val = n), ∏ i, seqs i (k i).val
 
-private lemma length_fibStepSeq (m n : ℕ) : (fibStepSeq m n).length = n + 1 := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    cases n with
-    | zero => rfl
-    | succ n => simp [fibStepSeq, ih]
-
-private lemma getD_fibStepSeq (m n k : ℕ) (hk : k ≤ n) :
-    (fibStepSeq m n).getD k 0 = fibStep m k := by
-  induction n with
-  | zero =>
-    obtain rfl : k = 0 := by omega
-    rfl
-  | succ n ih =>
-    obtain h | rfl := lt_or_eq_of_le hk
-    · cases n with
-      | zero =>
-        obtain rfl : k = 0 := by omega
-        rfl
-      | succ n =>
-        rw [fibStepSeq, List.getD_append _ _ _ _ (by simpa [length_fibStepSeq] using h)]
-        exact ih (by omega)
-    · rfl
-
-private lemma fibStep_add_two (m n : ℕ) :
-    fibStep m (n + 2) = ∑ j ∈ Finset.Icc 1 m, fibStep m (n + 2 - j) := by
-  rw [fibStep, fibStepSeq, List.getD_append_right _ _ _ _ (by simp [length_fibStepSeq])]
-  simp only [length_fibStepSeq, Nat.sub_self, List.getD_cons_zero]
-  exact Finset.sum_congr rfl fun j hj =>
-    getD_fibStepSeq m (n + 1) _ (by have := (Finset.mem_Icc.mp hj).1; omega)
-
 open PowerSeries
-
-private lemma coeff_shift (m j n : ℕ) :
-    coeff n (X ^ j * fibStepGF m) = (fibStep m (n - j) : ℚ) := by
-  rw [coeff_X_pow_mul']
-  split_ifs with hj
-  · exact coeff_mk ..
-  · rw [Nat.sub_eq_zero_of_le (by omega)]
-    rfl
-
-private lemma fibStepGF_denom (m : ℕ) :
-    (1 - ∑ j ∈ Finset.Icc 1 m, X ^ j) * fibStepGF m = X := by
-  ext n
-  simp only [sub_mul, one_mul, Finset.sum_mul, map_sub, map_sum, coeff_shift, coeff_X]
-  rw [fibStepGF, coeff_mk]
-  have h0 : fibStep m 0 = 0 := rfl
-  match n with
-  | 0 => simp [h0]
-  | 1 =>
-    have hz (j : ℕ) (hj : j ∈ Finset.Icc 1 m) : (fibStep m (1 - j) : ℚ) = 0 := by
-      simp [Nat.sub_eq_zero_of_le (Finset.mem_Icc.mp hj).1, h0]
-    simp [Finset.sum_eq_zero hz, show fibStep m 1 = 1 from rfl]
-  | n + 2 => simp [fibStep_add_two m n]
-
-private lemma fibStepGF_sub_succ (m : ℕ) :
-    fibStepGF m - fibStepGF (m + 1) =
-      -(X ^ m) * fibStepGF m * fibStepGF (m + 1) := by
-  have hm := fibStepGF_denom m
-  have hs := fibStepGF_denom (m + 1)
-  rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ m + 1), pow_succ] at hs
-  apply X_mul_cancel
-  linear_combination fibStepGF (m + 1) * hm - fibStepGF m * hs
 
 private lemma diff_single (t : ℕ) :
     fibStepGF (t + 1) - fibStepGF t = X ^ t * fibStepGF t * fibStepGF (t + 1) := by
@@ -324,12 +260,10 @@ private lemma coeff_compProdSum_diff (l m t : ℕ) :
   intro j k
   simp only [map_sub, coeff_fibStepGF, Int.cast_sub]
 
--- Coefficient comparison gives the result without using the positivity hypotheses.
-set_option linter.unusedVariables false in
 /-- **Convolution of an even number of consecutive Fibonacci step sequences.** Write $F^{(s)}_k$
 for the Fibonacci $s$-step numbers, and write $\sum_{K(r,N)}$ for a sum over all
-$(k_1, \dots, k_r) \in \mathbb{N}^r$ with $k_1 + \dots + k_r = N$. For all natural numbers
-$\ell \ge 1$, $m \ge 1$ and $n \ge \ell(m + \ell - 1)$,
+$(k_1, \dots, k_r) \in \mathbb{N}^r$ with $k_1 + \dots + k_r = N$. For all natural numbers $\ell$,
+$m$, and $n$ with $n \ge \ell(m + \ell - 1)$ (with truncated natural subtraction),
 $$
 \sum_{K(2\ell, n - \ell(m + \ell - 1))} \prod_{j=0}^{2\ell-1} F^{(m+j)}_{k_{j+1}} =
 \sum_{K(\ell, n)} \prod_{j=0}^{\ell-1} \left(F^{(m+2j+1)}_{k_{j+1}} - F^{(m+2j)}_{k_{j+1}}\right).
@@ -337,9 +271,11 @@ $$
 
 Source: Robert Frontczak and Karol Gryszka, "General
 Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 35. -/
-theorem compProdSum_even (l m n : ℕ) (hl : 1 ≤ l)
-    (hm : 1 ≤ m) (hn : l * (m + l - 1) ≤ n) :
+Theorem 35.
+The source assumes $\ell \ge 1$ and $m \ge 1$; the cases $\ell = 0$ and $m = 0$ are derived
+here. -/
+theorem compProdSum_even (l m n : ℕ)
+    (hn : l * (m + l - 1) ≤ n) :
     @compProdSum (2 * l) (fun (j : Fin (2 * l)) k =>
         fibStep (m + j.val) k) (n - l * (m + l - 1)) =
       @compProdSum l (fun (j : Fin l) k =>
@@ -401,11 +337,9 @@ theorem two_mul_compProdSum_four (n : ℕ) (hn : 5 ≤ n) :
   have h := congrArg (coeff (n + 4) (R := ℚ)) fibStepGF_four
   simp only [map_add, map_sub, coeff_ofNat_mul] at h
   rw [coeff_X_pow_mul', ite_eq_left hn₉] at h
-  have hc₀ (m : ℕ) := coeff_X_pow_mul_fibStepGF m 0 (n + 4)
   have hc₁ (m : ℕ) := coeff_X_pow_mul_fibStepGF m 1 (n + 4)
-  simp only [pow_zero, one_mul, Nat.sub_zero] at hc₀
   simp only [pow_one] at hc₁
-  simp only [hc₀, hc₁, coeff_X_pow_mul_fibStepGF, coeff_X, coeff_X_pow,
+  simp only [coeff_fibStepGF, hc₁, coeff_X_pow_mul_fibStepGF, coeff_X, coeff_X_pow,
     ite_eq_right (show n + 4 ≠ 1 by omega), ite_eq_right (show n + 4 ≠ 2 by omega),
     ite_eq_right (show n + 4 ≠ 3 by omega), sub_zero, add_zero] at h
   rw [show n + 4 - 9 = n - 5 by omega, show n + 4 - 1 = n + 3 by omega,
@@ -444,29 +378,25 @@ theorem compProdSum_four_consecutive (m n : ℕ)
         (fibStep (m + 3) j - fibStep (m + 2) j) *
           (fibStep (m + 1) (n - j) - fibStep m (n - j)) := by
   have hshift : 2 * (m + 2 - 1) = 2 * m + 2 := by omega
-  have h := compProdSum_even 2 m n (by decide) hm (by rwa [hshift])
+  have h := compProdSum_even 2 m n (by rwa [hshift])
   have hseq : (fun (i : Fin 4) k => fibStep (m + i.val) k) =
       (fun i k => ![fibStep m, fibStep (m + 1), fibStep (m + 2), fibStep (m + 3)] i k) := by
     funext i k
     fin_cases i <;> rfl
   rw [hseq, hshift, ← Nat.sub_sub] at h
   rw [h]
-  have hcoeff (s t : ℕ) : coeff t (fibStepGF s) = (fibStep s t : ℚ) := by
-    simpa only [pow_zero, one_mul, Nat.sub_zero] using coeff_X_pow_mul_fibStepGF s 0 t
   apply Int.cast_injective (α := ℚ)
   rw [coeff_compProdSum_diff, Fin.prod_univ_two]
   change coeff n ((fibStepGF (m + 1) - fibStepGF m) *
     (fibStepGF (m + 3) - fibStepGF (m + 2))) = _
   rw [mul_comm]
   push_cast
-  simp only [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, map_sub, hcoeff]
+  simp only [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, map_sub, coeff_fibStepGF]
 
--- As in the even case, the coefficient comparison does not use the positivity hypotheses.
-set_option linter.unusedVariables false in
 /-- **Convolution of an odd number of consecutive Fibonacci step sequences.** Write $F^{(s)}_k$
 for the Fibonacci $s$-step numbers, and write $\sum_{K(r,N)}$ for a sum over all
-$(k_1, \dots, k_r) \in \mathbb{N}^r$ with $k_1 + \dots + k_r = N$. For all natural numbers
-$\ell \ge 1$, $m \ge 1$ and $n \ge \ell(m + \ell - 1)$,
+$(k_1, \dots, k_r) \in \mathbb{N}^r$ with $k_1 + \dots + k_r = N$. For all natural numbers $\ell$,
+$m$, and $n$ with $n \ge \ell(m + \ell - 1)$ (with truncated natural subtraction),
 $$
 \sum_{K(2\ell+1, n - \ell(m + \ell - 1))} \prod_{j=0}^{2\ell} F^{(m+j)}_{k_{j+1}} =
 \sum_{K(\ell+1, n)} F^{(m+2\ell)}_{k_{\ell+1}} \prod_{j=0}^{\ell-1}
@@ -475,9 +405,11 @@ $$
 
 Source: Robert Frontczak and Karol Gryszka, "General
 Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 35. -/
-theorem compProdSum_odd (l m n : ℕ) (hl : 1 ≤ l)
-    (hm : 1 ≤ m) (hn : l * (m + l - 1) ≤ n) :
+Theorem 35.
+The source assumes $\ell \ge 1$ and $m \ge 1$; the cases $\ell = 0$ and $m = 0$ are derived
+here. -/
+theorem compProdSum_odd (l m n : ℕ)
+    (hn : l * (m + l - 1) ≤ n) :
     @compProdSum (2 * l + 1) (fun (j : Fin (2 * l + 1)) k =>
         fibStep (m + j.val) k) (n - l * (m + l - 1)) =
       @compProdSum (l + 1) (fun (j : Fin (l + 1)) k =>

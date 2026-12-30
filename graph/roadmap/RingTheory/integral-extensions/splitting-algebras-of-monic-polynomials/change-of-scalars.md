@@ -19,10 +19,7 @@ It extends the map $S\to S_B$ given by the ordered universal factorization over 
 - [Uniqueness with the universal roots fixed in order](uniqueness.md)
 - [Extend Scalars](../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/tensor-scalar-extension-of-commutative-algebras/extend-scalars.md)
 - [Extend Scalars Unit](../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/tensor-scalar-extension-of-commutative-algebras/extend-scalars-unit.md)
-
-## Expansion
-
-The missing input is the mapping property of scalar extension for commutative algebras, applied to the universal factorization with coefficients transported to the new base.
+- [Scalar extension and restriction of commutative algebras](../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/extend-restrict-scalars-adj.md)
 
 ## Sources
 

@@ -147,16 +147,20 @@ private theorem step_load (r : ℤ → Bool) (c : Cfg (k + 1) Bool (Fin s) x) :
 -- The word space is countable and discrete. Use its mass function for the public output law.
 local instance : MeasurableSpace (List Bool) := ⊤
 
-private theorem measurable_iterate_output (t : ℕ) (c : Cfg (k + 1) Bool (Fin s) x) :
-    Measurable fun r ↦ ((MultiTapeTM.stepWith M.transition)^[t] (loadTape r c)).output := by
+private theorem measurable_iterate_read {α : Type*} [MeasurableSpace α]
+    (read : Option (Fin s) → List Bool → α) (t : ℕ) (c : Cfg (k + 1) Bool (Fin s) x) :
+    Measurable fun r ↦
+      let d := (MultiTapeTM.stepWith M.transition)^[t] (loadTape r c)
+      read d.state d.output := by
   induction t generalizing c with
-  | zero => exact measurable_const
+  | zero => exact measurable_const (a := read c.state c.output)
   | succ t ih =>
     let next := fun b : Bool ↦ MultiTapeTM.stepWith M.transition (loadTape (fun _ ↦ b) c)
     have he : MeasurableSet {r : ℤ → Bool | r (c.workTapePos 0) = true} :=
       measurableSet_eq_fun (measurable_pi_apply _) measurable_const
     let out := fun b (r : ℤ → Bool) ↦
-      ((MultiTapeTM.stepWith M.transition)^[t] (loadTape r (next b))).output
+      let d := (MultiTapeTM.stepWith M.transition)^[t] (loadTape r (next b))
+      read d.state d.output
     have hm : Measurable fun r ↦ if r (c.workTapePos 0) = true then out true r else out false r :=
       Measurable.ite he (ih (next true)) (ih (next false))
     convert hm using 1
@@ -173,7 +177,21 @@ for the product σ-algebra on tapes and the discrete σ-algebra on binary words.
 Source: derived here. -/
 theorem measurable_run_output (x : List Bool) (t : ℕ) :
     Measurable[inferInstance, ⊤] fun r ↦ (M.run x r t).output := by
-  simp only [M.run_eq_iterate]; exact M.measurable_iterate_output ..
+  simp only [M.run_eq_iterate]
+  exact M.measurable_iterate_read (fun _ y ↦ y) t (.init M.start x)
+
+/-- **Measurability of halting by a deadline.** For a finite random-tape machine, a binary
+input $x$ and a natural number $t$, the set of random tapes on which the machine has halted
+after $t$ transitions is measurable for the product σ-algebra.
+
+Source: derived here. -/
+theorem measurableSet_run_halted (x : List Bool) (t : ℕ) :
+    MeasurableSet {r | (M.run x r t).Halted} := by
+  have h : Measurable fun r ↦ (M.run x r t).state.isNone := by
+    simp only [M.run_eq_iterate]
+    exact M.measurable_iterate_read (fun q _ ↦ q.isNone) t (.init M.start x)
+  simpa only [Option.isNone_iff_eq_none] using
+    (measurableSet_eq_fun h (measurable_const (a := true)))
 
 /-- **The distribution of the output word.** For a uniform probabilistic polynomial-time machine
 and an input $x$, the distribution on binary words obtained from the law of the random tape by

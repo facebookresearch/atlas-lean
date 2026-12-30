@@ -2617,24 +2617,6 @@ private theorem knTrue_mem_negCell {n : ℕ} {x : Finset (Bool × Fin n)}
   · intro hm
     exact ⟨(false, i), hm, rfl⟩
 
-private theorem knFalse_mem_negCell {n : ℕ} {x : Finset (Bool × Fin n)}
-    {i : Fin n} :
-    (false, i) ∈ knNegCell x ↔ (true, i) ∈ x := by
-  classical
-  rw [knMem_negCell]
-  constructor
-  · rintro ⟨m, hm, hml⟩
-    have h1 : m.1 = true := by
-      have h := congrArg Prod.fst hml
-      simpa [knNegLabel] using h
-    have h2 : m.2 = i := by
-      have h := congrArg Prod.snd hml
-      simpa [knNegLabel] using h
-    have hme : m = (true, i) := Prod.ext h1 h2
-    rwa [hme] at hm
-  · intro hm
-    exact ⟨(true, i), hm, rfl⟩
-
 private def knLabSmall {n : ℕ} (x : Finset (Bool × Fin n))
     (hne : x.Nonempty) (hn : 0 < n) : Bool × Fin n :=
   (decide ((true, knMinIdx x hne) ∈ x),

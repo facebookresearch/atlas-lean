@@ -111,11 +111,6 @@ structure SimonLieb (τ : V → V → ℝ) (o : V) (S : Finset V)
 noncomputable def simonConst (S : Finset V) (simWeight : V → V → ℝ) (boundaryTargets : Finset V) :
     ℝ := ∑ x ∈ S, ∑ y ∈ boundaryTargets, simWeight x y
 
-lemma simonConst_nonneg (S : Finset V) (simWeight : V → V → ℝ) (boundaryTargets : Finset V)
-    (hw : ∀ x y, 0 ≤ simWeight x y) :
-    0 ≤ simonConst S simWeight boundaryTargets :=
-  Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => hw _ _
-
 lemma susceptibility_self_consistent_sl [DecidableEq V] (τ : V → V → ℝ) (o : V) (S : Finset V)
     (simWeight : V → V → ℝ) (boundaryTargets : Finset V)
     (hSL : SimonLieb τ o S simWeight boundaryTargets)

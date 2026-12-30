@@ -231,10 +231,6 @@ Source: derived here from `MathlibExt.Probability.BinomialChain.matrix_apply`. -
 theorem matrix_last_last (h1 : ξ (Fin.last N) = 1) : matrix N ξ (Fin.last N) (Fin.last N) = 1 := by
   simp [matrix_apply, h1]
 
--- For every real `ξ`, the one-step weight from `i` to `N` is `(ξ i)^N`.
-private theorem matrix_apply_last (i : Fin (N + 1)) : matrix N ξ i (Fin.last N) = ξ i ^ N := by
-  simp [matrix_apply]
-
 /-- **An absorbing binomial chain moves from an interior state to every state.** If `ξ`
 satisfies `MathlibExt.Probability.BinomialChain.IsAbsorbing` and `0 < i < N`, every entry of row
 `i` of `matrix N ξ` is positive.

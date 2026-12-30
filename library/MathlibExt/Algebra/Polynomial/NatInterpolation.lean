@@ -18,7 +18,8 @@ For a finite index set `I`, exponents `e : I → ℕ`, and vectors `v_i` in a `�
 define `F(a)=∑ i, a^(e i) • v_i`.
 
 Two such families, possibly using different finite index sets and repeated exponents, agree
-for every rational parameter if they agree at every natural-number parameter.
+for every rational parameter if they agree at infinitely many natural-number parameters (in
+particular, if they agree at every natural-number parameter).
 
 Reference: Bourbaki, *Algebra*, Chapters II and IV.
 -/
@@ -36,12 +37,13 @@ variable {I : Type u} {J : Type v} [Fintype I] [Fintype J]
   {V : Type w} [AddCommGroup V] [Module ℚ V]
 
 /-- Let `I,J` be finite types, `V` a `ℚ`-vector space, and `e : I → ℕ`, `f : J → ℕ`, `v : I → V`,
-`w : J → V`. If the two weighted power sums agree at `(m : ℚ)` for every `m : ℕ`, then `∑ i,
-a^(e i) • v i = ∑ j, a^(f j) • w j` for every `a : ℚ`. -/
+`w : J → V`. If the two weighted power sums agree at `(m : ℚ)` for infinitely many `m : ℕ`, then
+`∑ i, a^(e i) • v i = ∑ j, a^(f j) • w j` for every `a : ℚ`. Agreement at every `m : ℕ` is a
+special case. -/
 theorem finiteWeightedPowerCombination_eq_of_nat (e : I → ℕ) (v : I → V)
     (f : J → ℕ) (w : J → V)
-    (h : ∀ m : ℕ, finiteWeightedPowerCombination e v (m : ℚ) =
-      finiteWeightedPowerCombination f w (m : ℚ)) (a : ℚ) :
+    (h : {m : ℕ | finiteWeightedPowerCombination e v (m : ℚ) =
+      finiteWeightedPowerCombination f w (m : ℚ)}.Infinite) (a : ℚ) :
     finiteWeightedPowerCombination e v a = finiteWeightedPowerCombination f w a := by
   classical
   apply sub_eq_zero.mp
@@ -52,11 +54,10 @@ theorem finiteWeightedPowerCombination_eq_of_nat (e : I → ℕ) (v : I → V)
   let q : Polynomial ℚ := ∑ j : J, monomial (f j) (φ (w j))
   have hpq : p = q := by
     apply eq_of_infinite_eval_eq
-    have hi : Set.Infinite (Set.range (fun m : ℕ => (m : ℚ))) :=
-      Set.infinite_range_of_injective Nat.cast_injective
+    have hi := h.image (Nat.cast_injective (R := ℚ)).injOn
     apply hi.mono
-    rintro x ⟨m, rfl⟩
-    have hm := congrArg φ (h m)
+    rintro x ⟨m, hm', rfl⟩
+    have hm := congrArg φ hm'
     change p.eval (m : ℚ) = q.eval (m : ℚ)
     simpa only [p, q, eval_finsetSum, eval_monomial, finiteWeightedPowerCombination,
       map_sum, map_smul, smul_eq_mul, mul_comm] using hm

@@ -4,6 +4,7 @@
 
 - [Projectivity via a section of the canonical free cover](projective-modules-and-the-canonical-free-cover.md)
 - [Lifting a map from a projective semimodule through a surjection](projective-lifting.md)
+- [Modules with a basis are projective](module-cat-projective-of-free.md)
 - [Schanuel’s comparison of two projective presentations](schanuels-comparison-of-projective-presentations.md)
 
 ## Finiteness of kernels and summands
@@ -13,6 +14,12 @@
 - [A finite projective module is finitely presented](finite-projective-modules-have-finite-presentations.md)
 - [Finiteness of homomorphisms from a finite projective module](hom-from-a-finite-projective-module.md)
 - [Finite presentation after extension of scalars](finite-presentation-under-base-change.md)
+
+## Cards
+
+- [Algebraic and categorical projectivity agree for modules](algebraic-and-categorical-projectivity-agree-for/README.md)
+- [Finite presentation is equivalent to finite generator and relation data](finite-presentation-is-equivalent-to-finite-gene/README.md)
+- [Systems of linear relations for module generators](systems-of-linear-relations-for-module-generator/README.md)
 
 ## Related results
 

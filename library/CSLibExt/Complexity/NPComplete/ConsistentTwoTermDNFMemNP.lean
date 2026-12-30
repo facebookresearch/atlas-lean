@@ -10,12 +10,11 @@ module
 
 public import CSLibExt.Complexity.NPComplete.ConsistentTwoTermDNFDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import MathlibExt.Computability.TuringMachine.Composition
+import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
 # CONSISTENT 2-TERM DNF belongs to NP
@@ -32,9 +31,7 @@ every negative example.
   formula with the literals of each term listed once, in the order of their variables. The
   certificate has at most `40 (|x| + 1)²` bits on an encoding `x`
   (`length_certificateOf_le_of_decode`).
-* `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
-  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
-  it to `check`.
+* `checkPoly`: nested list tests read each literal's variable in the example with default `false`.
 * `consistentTwoTermDNF_mem_NP`: CONSISTENT 2-TERM DNF belongs to NP.
 -/
 
@@ -43,10 +40,11 @@ every negative example.
 namespace MetaMathlibExt.Complexity.NPComplete.ConsistentTwoTermDNF
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod size_le_self)
+open MetaMathlibExt.Complexity.NPComplete.DecodedInputTests (mem_NP_of_checks)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MetaMathlibExt.Complexity.KeyTheorems.KarpLuby (dnfSat)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 
 /-! ### The check on decoded instances -/
 
@@ -174,191 +172,48 @@ private theorem check_complete {i : ConsistentTwoTermDNFInstance} (hw : WellForm
       · rfl
       · exact absurd ((sat_iff x φ).1 h) (hneg x hx)
 
-/-! ### The check on raw bit strings -/
+/-! ### Polynomial-time tests on decoded inputs -/
 
-/-- A literal `L` holding on an example `X`, read on `delimit X ++ L`. -/
-private def litRaw (X L : List Bool) : Bool :=
-  (if frameLt (firstFrame L) X then (frameAt (firstFrame L) X).headD false else false) ==
-    (afterFrame L).headD false
+private theorem checksSat {α : Type} [BitstringEncoding α] {x : α → List Bool}
+    {φ : α → Certificate} (hx : Decoded.Reads x) (hφ : Decoded.Reads φ) :
+    Decoded.Tests (fun a => sat (x a) (φ a) = true) := by
+  simp only [sat, termHolds, List.any_eq_true, List.all_eq_true]
+  apply hφ.ex
+  apply Decoded.source.right.all
+  have h := Decoded.source (α := (α × List (ℕ × Bool)) × (ℕ × Bool))
+  obtain ⟨_, hv, ev⟩ := hx.up.up.getD h.right.left false
+  obtain ⟨_, hb, eb⟩ := h.right.right
+  refine ⟨_, combine (· == ·) (polyHead hv) (polyHead hb), fun s z hz => ?_⟩
+  rw [bool_eq_of_decode (ev s z hz), bool_eq_of_decode (eb s z hz)]
+  rfl
 
-/-- All literals of a term `T` holding on an example `X`, read on `delimit X ++ T`. -/
-private def termRaw (X T : List Bool) : Bool :=
-  allF litRaw X T
-
-/-- A formula `W` true on an example `X`, read on `delimit W ++ X`. -/
-private def posRaw (W X : List Bool) : Bool :=
-  anyF termRaw X W
-
-/-- A formula `W` false on an example `X`, read on `delimit W ++ X`. -/
-private def negRaw (W X : List Bool) : Bool :=
-  !anyF termRaw X W
-
-/-- A literal `L` naming a variable below `N`, read on `delimit N ++ L`. -/
-private def litBoundRaw (N L : List Bool) : Bool :=
-  decide (decodeNat (firstFrame L) < decodeNat N)
-
-/-- All literals of a term `T` naming a variable below `N`, read on `delimit N ++ T`. -/
-private def termBoundRaw (N T : List Bool) : Bool :=
-  allF litBoundRaw N T
-
-/-- An example `X` of length `N`, read on `delimit N ++ X`. -/
-private def lengthRaw (N X : List Bool) : Bool :=
-  frameCountEq N X
-
-/-- The check on a raw instance `x` and a raw certificate `w`. -/
-private def checkRaw (x w : List Bool) : Bool :=
-  !frameLt (bitEncode (2 : ℕ)) w && allF termBoundRaw (firstFrame x) w &&
-    allF lengthRaw (firstFrame x) (firstFrame (afterFrame x)) &&
-    allF lengthRaw (firstFrame x) (afterFrame (afterFrame x)) &&
-    allF posRaw w (firstFrame (afterFrame x)) && allF negRaw w (afterFrame (afterFrame x))
-
-/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := ConsistentTwoTermDNFInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
-
-/-! ### The raw check reads the decoded instance -/
-
-private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
-    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
-  Option.some.inj h
-
-private theorem litRaw_eq {X L : List Bool} {x : List Bool} {l : ℕ × Bool}
-    (hX : bitDecode X = some x) (hL : bitDecode L = some l) : litRaw X L = litHolds x l := by
-  obtain ⟨v, b⟩ := l
-  obtain ⟨hv, hb⟩ := decode_pair_fields hL
-  have ev := decodeNat_eq_of_decode hv
-  simp only [litRaw, litHolds, frameLt_decode hX, ev, bool_eq_of_decode hb, List.headD_cons]
-  by_cases hlt : v < x.length
-  · have hfa := frameAt_decode hX (j := firstFrame L) (by rw [ev]; exact hlt)
-    simp only [ev] at hfa
-    simp only [hlt, decide_true, ite_true, bool_eq_of_decode hfa, List.headD_cons,
-      List.getD_eq_getElem _ _ hlt]
-  · simp only [hlt, decide_false, Bool.false_eq_true, ite_false,
-      List.getD_eq_default _ _ (not_lt.1 hlt)]
-
-private theorem termRaw_eq {X T : List Bool} {x : List Bool} {t : List (ℕ × Bool)}
-    (hX : bitDecode X = some x) (hT : bitDecode T = some t) : termRaw X T = termHolds x t := by
-  simp only [termRaw, termHolds]
-  exact allF_decode hT fun L l hL => litRaw_eq hX hL
-
-private theorem satRaw_eq {X W : List Bool} {x : List Bool} {φ : Certificate}
-    (hX : bitDecode X = some x) (hW : bitDecode W = some φ) : anyF termRaw X W = sat x φ := by
-  simp only [sat]
-  exact anyF_decode hW fun T t hT => termRaw_eq hX hT
-
-private theorem termBoundRaw_eq {N T : List Bool} {t : List (ℕ × Bool)}
-    (hT : bitDecode T = some t) :
-    termBoundRaw N T = t.all fun l => decide (l.1 < decodeNat N) := by
-  simp only [termBoundRaw]
-  refine allF_decode hT fun L l hL => ?_
-  obtain ⟨v, b⟩ := l
-  obtain ⟨hv, -⟩ := decode_pair_fields hL
-  simp only [litBoundRaw, decodeNat_eq_of_decode hv]
-
-/-- On a decoded instance and certificate, the raw check is the check. -/
-private theorem checkRaw_eq {x w : List Bool} {i : ConsistentTwoTermDNFInstance} {φ : Certificate}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some φ) : checkRaw x w = check i φ := by
-  obtain ⟨n, pos, neg⟩ := i
-  obtain ⟨hN, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hP, hNg⟩ := decode_pair_fields hx₁
-  have en := decodeNat_eq_of_decode hN
-  simp only [checkRaw, check]
-  rw [frameLt_decode hw, show decodeNat (bitEncode (2 : ℕ)) = 2 from decode_encodeNat 2,
-    allF_decode hw (fun T t hT => by rw [termBoundRaw_eq hT, en]),
-    allF_decode hP (fun X x hX => by rw [lengthRaw, frameCountEq_decode hX, en]),
-    allF_decode hNg (fun X x hX => by rw [lengthRaw, frameCountEq_decode hX, en]),
-    allF_decode hP (fun X x hX => by rw [posRaw, satRaw_eq hX hw]),
-    allF_decode hNg (fun X x hX => by rw [negRaw, satRaw_eq hX hw])]
-
-private theorem verify_of_decode {x w : List Bool} {i : ConsistentTwoTermDNFInstance}
-    {φ : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some φ) :
-    verify (x, w) = check i φ := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
-
-private theorem verify_of_decode_none_left {x : List Bool}
-    (hx : bitDecode (α := ConsistentTwoTermDNFInstance) x = none) (w : List Bool) :
-    verify (x, w) = false := by
-  simp [verify, hx]
-
-private theorem verify_of_decode_none_right {w : List Bool}
-    (hw : bitDecode (α := Certificate) w = none) (x : List Bool) : verify (x, w) = false := by
-  simp [verify, hw]
-
-/-! ### The verifier is polynomial-time -/
-
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hLit : IsPolyTime fun s => litRaw (firstFrame s) (afterFrame s) :=
-    combine (· == ·)
-      (polyIteB (polyFrameLt (hA.comp hF) hF) (polyHead (polyFrameAt (hA.comp hF) hF))
-        (polyHead (polyConst [])))
-      (polyHead (hA.comp hA))
-  have hTerm : IsPolyTime fun s => termRaw (firstFrame s) (afterFrame s) :=
-    polyAllF hLit hF hA
-  have hPos : IsPolyTime fun s => posRaw (firstFrame s) (afterFrame s) :=
-    polyAnyF hTerm hA hF
-  have hNeg : IsPolyTime fun s => negRaw (firstFrame s) (afterFrame s) :=
-    polyNotB hPos
-  have hLB : IsPolyTime fun s => litBoundRaw (firstFrame s) (afterFrame s) :=
-    polyNatLt (hA.comp hF) hF
-  have hTB : IsPolyTime fun s => termBoundRaw (firstFrame s) (afterFrame s) :=
-    polyAllF hLB hF hA
-  have hLen : IsPolyTime fun s => lengthRaw (firstFrame s) (afterFrame s) :=
-    polyFrameCountEq hF hA
-  have hN := hX.comp hF
-  have hP := (hX.comp hA).comp hF
-  have hNg := (hX.comp hA).comp hA
-  have h₁ := polyNotB (polyFrameLt (polyConst (bitEncode (2 : ℕ))) hW)
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and h₁ (polyAllF hTB hN hW)) (polyAllF hLen hN hP)) (polyAllF hLen hN hNg))
-    (polyAllF hPos hW hP)) (polyAllF hNeg hW hNg)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
-    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hinst : PolyDecodable ConsistentTwoTermDNFInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod
-      (polyDecodable_list (polyDecodable_list polyDecodable_bool))
-      (polyDecodable_list (polyDecodable_list polyDecodable_bool)))
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_list (polyDecodable_list (polyDecodable_prod polyDecodable_nat
-      polyDecodable_bool))
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
+private theorem checkPoly :
+    Decoded.Tests (fun z : ConsistentTwoTermDNFInstance × Certificate => check z.1 z.2 = true) := by
+  have h := Decoded.source (α := ConsistentTwoTermDNFInstance × Certificate)
+  have hn := h.left.left
+  have hp := h.left.right.left
+  have hm := h.left.right.right
+  have hφ := h.right
+  simp only [check, Bool.and_eq_true, Bool.not_eq_true', ← Bool.not_eq_true, decide_eq_true_eq,
+    List.all_eq_true, and_assoc]
+  apply Decoded.Tests.both ((Decoded.fixed 2).ltLen hφ).neg
+  apply Decoded.Tests.both
+  · apply hφ.all
+    apply Decoded.source.right.all
+    exact Decoded.source.right.left.lt hn.up.up
+  apply Decoded.Tests.both (hp.all (Decoded.source.right.lenEq hn.up))
+  apply Decoded.Tests.both (hm.all (Decoded.source.right.lenEq hn.up))
+  apply Decoded.Tests.both (hp.all (checksSat Decoded.source.right hφ.up))
+  exact hm.all (checksSat Decoded.source.right hφ.up).neg
 
 /-! ### The certificate is short -/
-
--- The encoding of a list whose entries have encodings of length at most `k`.
-private theorem length_bitEncode_list_le {α : Type} [BitstringEncoding α] (k : ℕ) :
-    ∀ (as : List α), (∀ a ∈ as, (bitEncode a).length ≤ k) →
-      (bitEncode as).length ≤ as.length * (2 * k + 1)
-  | [], _ => by change (0 : ℕ) ≤ _; exact Nat.zero_le _
-  | a :: as, h => by
-    have ha := h a (by simp)
-    have hs := length_bitEncode_list_le k as fun b hb => h b (by simp [hb])
-    change (delimit (bitEncode a) ++ bitEncode as).length ≤ _
-    simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul, Nat.one_mul]
-    omega
 
 -- A literal that names a variable below `n` has an encoding of at most `2 n + 2` bits.
 private theorem length_bitEncode_lit_le {n : ℕ} {l : ℕ × Bool} (hl : l.1 < n) :
     (bitEncode l).length ≤ 2 * n + 2 := by
-  obtain ⟨v, b⟩ := l
-  change (delimit (bitEncode v) ++ bitEncode b).length ≤ _
-  have hs : v.size ≤ v := Nat.size_le.2 Nat.lt_two_pow_self
-  have hv : (bitEncode v).length = v.size := BinaryNatEncoding.length_encodeNat v
-  have hb : (bitEncode b).length = 1 := rfl
-  simp only [List.length_append, length_delimit, hv, hb]
-  dsimp only at hl
+  rw [length_bitEncode_prod, show (bitEncode l.1).length = l.1.size from
+    BinaryNatEncoding.length_encodeNat _, show (bitEncode l.2).length = 1 from rfl]
+  have := size_le_self l.1
   omega
 
 /-- **The certificate is short.** For a well-formed instance and a formula with at most two
@@ -392,10 +247,10 @@ private theorem length_certificateOf_le_of_decode {x : List Bool}
     have hterm : ∀ t ∈ φ.map (canon n), (bitEncode t).length ≤ 2 * n * (2 * (2 * n + 2) + 1) := by
       intro t' ht'
       obtain ⟨t, -, rfl⟩ := List.mem_map.1 ht'
-      refine (length_bitEncode_list_le _ _ fun l hl => length_bitEncode_lit_le
+      refine (length_bitEncode_list_le fun l hl => length_bitEncode_lit_le
         (mem_canon.1 hl).2).trans ?_
       exact Nat.mul_le_mul_right _ (length_canon_le n t)
-    have hφ' := length_bitEncode_list_le _ _ hterm
+    have hφ' := length_bitEncode_list_le hterm
     rw [List.length_map] at hφ'
     have h₁ : φ.length * (2 * (2 * n * (2 * (2 * n + 2) + 1)) + 1) ≤
         2 * (2 * (2 * n * (2 * (2 * n + 2) + 1)) + 1) := Nat.mul_le_mul_right _ hφ
@@ -408,23 +263,19 @@ checkable in polynomial time. -/
 public theorem consistentTwoTermDNF_mem_NP :
     consistentTwoTermDNFDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 40 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := ConsistentTwoTermDNFInstance) x with
-  | none =>
-    simp [consistentTwoTermDNFDec, hx, verify_of_decode_none_left hx]
-  | some i =>
-    simp only [consistentTwoTermDNFDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, φ, hφ₁, hφ₂, hpos, hneg⟩
-      refine ⟨bitEncode (certificateOf i φ), ?_, ?_⟩
-      · simpa using length_certificateOf_le_of_decode hx hw hφ₁
-      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
-        exact check_complete hw hφ₁ hφ₂ hpos hneg
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify_of_decode_none_right hw] at hv
-      | some φ =>
-        rw [verify_of_decode hx hw] at hv
-        exact check_sound hv
+  have hexamples := polyDecodable_list (polyDecodable_list polyDecodable_bool)
+  have hi : PolyDecodable ConsistentTwoTermDNFInstance :=
+    polyDecodable_prod polyDecodable_nat (polyDecodable_prod hexamples hexamples)
+  have hc : PolyDecodable Certificate :=
+    polyDecodable_list (polyDecodable_list
+      (polyDecodable_prod polyDecodable_nat polyDecodable_bool))
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ ConsistentTwoTermDNFFeasible i)
+    (check := fun i φ => check i φ = true) hi hc (Polynomial.C 40 * (Polynomial.X + 1) ^ 2)
+    (fun x => ?_) checkPoly (fun _ _ h => check_sound h) (fun x i hx h => ?_)
+  · cases hx : bitDecode (α := ConsistentTwoTermDNFInstance) x <;>
+      simp [consistentTwoTermDNFDec, hx]
+  · obtain ⟨hw, φ, hφ₁, hφ₂, hpos, hneg⟩ := h
+    exact ⟨certificateOf i φ, check_complete hw hφ₁ hφ₂ hpos hneg,
+      by simpa using length_certificateOf_le_of_decode hx hw hφ₁⟩
 
 end MetaMathlibExt.Complexity.NPComplete.ConsistentTwoTermDNF

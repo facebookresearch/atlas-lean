@@ -18,10 +18,17 @@ The two tests use different weights once $p$ divides $k!$.
 - [Contracting a prime-power condition to a single residue class](one-residue-class.md)
 - [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-order-integer-additive.md)
 - [Ideal of a ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
-
-## Expansion
-
-Factor $p^k$ from an evaluation at $pt$ and use divisibility of the product of $k$ consecutive integers by $k!$, with equality of the valuation at $t=k$. The ordinary ideal test uses the monic degree-$k$ term as well as the $k$ factors in $(p,X)$.
+- [Scaling a monic linear factor](../../univariate-polynomial-arithmetic/scaling-the-roots-of-a-polynomial/linear-factor.md)
+- [Evaluating a scaled polynomial at a scaled argument](../../univariate-polynomial-arithmetic/scaling-the-roots-of-a-polynomial/evaluation.md)
+- [Factorial divisibility of a product of consecutive integers](consecutive-integer-product.md)
+- [The falling factorial of full length](full-falling-factorial.md), for the evaluation at $t=k$.
+- [Multiplicity after multiplication by a power of the base](multiplicity-base-power.md), with base $p$ and $m=k!$.
+- [The p-adic valuation of a factorial at a multiple of p](factorial-valuation-at-multiple.md)
+- [A product of elements in a product of ideals](product-membership.md), for the factors in $(p,X)$.
+- [Powers of an inverse image of an ideal](inverse-image-powers.md), for reduction modulo $p$.
+- [Powers of a two-sided principal left ideal](principal-ideal-powers.md), for the ideal $(X)$.
+- [Divisibility by a power of the indeterminate](indeterminate-power-divisibility.md)
+- [Viète’s formulas for a product of linear factors](../../multivariate-polynomials-and-their-coefficients/symmetric-polynomials/vieta.md), for the coefficient of $X^k$.
 
 ## Related results
 

@@ -8,6 +8,7 @@ Closed-loop stability and classical design for single loops: Routh–Hurwitz con
 - [Closed-loop transfer maps of a feedback loop](closed-loop-transfer-maps-of-a-feedback-loop.md)
 - [Stabilizing proportional and PI gains for first- and second-order plants](stabilizing-gains-for-first-and-second-order-plants.md)
 - [Closed-loop stability of placed state feedback, and hidden cancellations](closed-loop-stability-of-placed-state-feedback-and-hidden-cancellations.md)
+- [Coprime polynomials have no common zero in a nontrivial algebra](coprime-polynomials-have-no-common-zero.md)
 - [Nyquist's stability theorem](nyquist-s-stability-theorem.md)
 - [The large and small arcs of the Nyquist contour](the-large-and-small-arcs-of-the-nyquist-contour.md)
 - [Causal input–output operators](causal-input-output-operators/README.md)

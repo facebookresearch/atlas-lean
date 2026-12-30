@@ -22,6 +22,7 @@ import Mathlib.Topology.MetricSpace.Lipschitz
 import Mathlib.Algebra.Ring.Parity
 import Mathlib.Analysis.ODE.DiscreteGronwall
 import MathlibExt.Analysis.ODE.ExplicitEuler
+import MathlibExt.Analysis.ODE.ScalarLinearIntegratingFactor
 
 /-!
 # Numerical time stepping for ODEs and diffusion
@@ -128,17 +129,6 @@ private lemma decayContDiff (lam : ℝ) :
   rw [hfun]
   exact ContDiff.mul contDiff_const contDiff_snd
 
-private lemma decayLipschitz (lam : ℝ) (t₀ T : ℝ) :
-    ∀ t ∈ Set.Icc t₀ T, LipschitzWith ⟨|lam|, abs_nonneg lam⟩ (fun x : ℝ => -lam * x) := by
-  intro t _
-  apply LipschitzWith.of_dist_le_mul
-  intro x y
-  simp only [dist_eq_norm]
-  show ‖-lam * x - -lam * y‖ ≤ |lam| * ‖x - y‖
-  have hfactor : -lam * x - -lam * y = -lam * (x - y) := by ring
-  apply le_of_eq
-  rw [hfactor, norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_neg]
-
 /-- Quadratic local truncation bound for explicit Euler applied to scalar decay
 `x' = -λ * x` on `[0, T]`, by direct reuse of
 `ODE.exists_explicitEuler_localTruncationError_le` (existential constant, as in the
@@ -171,7 +161,7 @@ lemma decay_global_convergence {lam T : ℝ} (hT : 0 < T) :
   have hf : ContDiff ℝ 2 (Function.uncurry fun _ x : ℝ => -lam * x) := decayContDiff lam
   have hlip : ∀ t ∈ Set.Icc (0 : ℝ) T,
       LipschitzWith ⟨|lam|, abs_nonneg lam⟩ ((fun _ x : ℝ => -lam * x) t) :=
-    decayLipschitz lam 0 T
+    fun _ _ => by simpa only [nnNorm_neg, smul_eq_mul] using! lipschitzWith_smul (β := ℝ) (-lam)
   obtain ⟨x, hx0, hx, C, hC⟩ :=
     MathlibExt.Analysis.ODE.ExplicitEulerWanted.explicit_euler_first_order_convergence
       (fun _ x : ℝ => -lam * x) 0 T 1 ⟨|lam|, abs_nonneg lam⟩ hT hf hlip
@@ -338,45 +328,6 @@ The reused global-convergence theorem identifies Euler iterates against the exac
 decay solution (via uniqueness through an integrating factor), yielding a
 certified `O(h)` error bound with an explicit numeric instance. -/
 
-private lemma decay_solution_unique {lam T : ℝ} (hT : 0 ≤ T) {x y : ℝ → ℝ}
-    (hx : ∀ t ∈ Set.Icc (0 : ℝ) T, HasDerivAt x (-lam * x t) t)
-    (hy : ∀ t ∈ Set.Icc (0 : ℝ) T, HasDerivAt y (-lam * y t) t)
-    (h0 : x 0 = y 0) (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) T) : x t = y t := by
-  have hderiv : ∀ s ∈ Set.Icc (0 : ℝ) T,
-      HasDerivAt ((x - y) * fun s : ℝ => Real.exp (lam * s)) 0 s := by
-    intro s hs
-    have hsub := (hx s hs).sub (hy s hs)
-    have hlin : HasDerivAt (fun s : ℝ => lam * s) lam s := by
-      simpa using (hasDerivAt_id s).const_mul lam
-    have hexp : HasDerivAt (fun s : ℝ => Real.exp (lam * s)) (Real.exp (lam * s) * lam) s :=
-      hlin.exp
-    have hmul := hsub.mul hexp
-    simp only [Pi.sub_apply] at hmul
-    have hzero : (-lam * x s - -lam * y s) * Real.exp (lam * s) +
-        (x s - y s) * (Real.exp (lam * s) * lam) = 0 := by ring
-    rwa [hzero] at hmul
-  have hconst : ∀ s ∈ Set.Icc (0 : ℝ) T,
-      ((x - y) * fun s : ℝ => Real.exp (lam * s)) s =
-        ((x - y) * fun s : ℝ => Real.exp (lam * s)) 0 := by
-    intro s hs
-    have h0mem : (0 : ℝ) ∈ Set.Icc (0 : ℝ) T := ⟨le_rfl, hT⟩
-    have hle := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
-      (f := (x - y) * fun s : ℝ => Real.exp (lam * s)) (f' := fun _ => (0 : ℝ))
-      (C := (0 : ℝ)) (fun u hu => (hderiv u hu).hasDerivWithinAt) (fun u _ => by simp)
-      (convex_Icc 0 T) h0mem hs
-    simp only [zero_mul] at hle
-    have heq := norm_le_zero_iff.mp hle
-    exact sub_eq_zero.mp heq
-  have hgs := hconst t ht
-  simp only [Pi.mul_apply, Pi.sub_apply] at hgs
-  rw [h0, sub_self, zero_mul] at hgs
-  have hexp_ne : Real.exp (lam * t) ≠ 0 := (Real.exp_pos _).ne'
-  have hsub0 : x t - y t = 0 := by
-    rcases mul_eq_zero.mp hgs with h | h
-    · exact h
-    · exact absurd h hexp_ne
-  exact sub_eq_zero.mp hsub0
-
 /-- Certified first-order error bound for scalar-decay Euler iterates against the
 exact solution `Real.exp (-λ * (n * h))`, derived from the reused
 global-convergence theorem (existential constant, as in the source lemma). -/
@@ -390,7 +341,13 @@ lemma decay_euler_error_le {lam T : ℝ} (hT : 0 < T) :
   have hexp0 : (fun t : ℝ => Real.exp (-lam * t)) 0 = 1 := by simp
   have hxexp : ∀ t ∈ Set.Icc (0 : ℝ) T, x t = (fun t : ℝ => Real.exp (-lam * t)) t := by
     intro t ht
-    exact decay_solution_unique hT.le hx hexp_deriv (by rw [hx0]; exact hexp0.symm) t ht
+    refine eqOn_Icc_of_hasDerivWithinAt_linear (A := fun s => lam * s) (c := fun _ => lam)
+      (k := fun _ => 0) (g := fun s => Real.exp (-lam * s))
+      (fun _ _ => (hasDerivAt_const_mul lam).hasDerivWithinAt) ?_ ?_ (hx0.trans hexp0.symm) ht
+    · intro s hs
+      simpa only [zero_sub, neg_mul] using (hx s hs).hasDerivWithinAt
+    · intro s hs
+      simpa only [zero_sub, neg_mul] using (hexp_deriv s hs).hasDerivWithinAt
   refine ⟨C, ?_⟩
   intro h hh n hn
   have hX0 : (fun k : ℕ => (1 - lam * h) ^ k) 0 = 1 := by simp

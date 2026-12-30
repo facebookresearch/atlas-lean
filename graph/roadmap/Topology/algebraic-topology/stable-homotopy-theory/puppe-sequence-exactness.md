@@ -24,12 +24,15 @@ with maps defined by composition with the maps above. The sets are groups starti
 
 - [For a CW pair $(X, A)$ with $A$ contractible, the quotient map $X \to X/A$ is a homotopy equivalence](../homotopy-theory/cw-collapse-contractible-subcomplex-homotopy-equivalence.md)
 - [A CW subcomplex is a cofibration](../homotopy-theory/cw-pair-cofibration.md)
+- [Equality of unital operations under interchange](../../../Algebra/algebraic-identities/commutativity-from-the-interchange-law/equality-of-interchanging-operations.md): agreement of the products on $\langle\Sigma^2 A,K\rangle$ defined by concatenation in the two suspension coordinates.
+- [Associativity from the interchange law](../../../Algebra/algebraic-identities/commutativity-from-the-interchange-law/associativity-from-interchange.md): associativity of concatenation in the inner suspension coordinate on based homotopy classes.
+- [Commutativity from the interchange law](../../../Algebra/algebraic-identities/commutativity-from-the-interchange-law/statement.md): commutativity of the same product on double suspensions.
 
 ## Expansion
 
-- Prove that for a based CW complex $A$ and a based space $K$, $\langle\Sigma A,K\rangle$ is a group under concatenation in the suspension coordinate (used without proof in Hatcher, 2002, §4.3, p. 395).
-- Prove that the group $\langle\Sigma^2A,K\rangle$ is abelian (used without proof in Hatcher, 2002, §4.3, p. 396).
-- Prove that the maps of the Puppe sequence induce homomorphisms between the groups $\langle\Sigma^nA,K\rangle$, $\langle\Sigma^nX,K\rangle$ and $\langle\Sigma^n(X/A),K\rangle$ for $n\ge1$ (used without proof in Hatcher, 2002, §4.3, p. 398).
+- The group law on based homotopy classes out of a suspension, including descent of concatenation to classes, the constant class and reversal.
+- The interchange law for the two concatenations on a double suspension.
+- Preservation of the group law by precomposition with the suspended maps of the Puppe sequence.
 
 ## Sources
 

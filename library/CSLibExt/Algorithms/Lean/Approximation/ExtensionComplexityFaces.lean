@@ -51,16 +51,6 @@ private theorem append_eq_append_iff {α : Type*} {m n : ℕ} {u u' : Fin m → 
   · rintro ⟨rfl, rfl⟩
     rfl
 
-private theorem append_le_append_iff {α : Type*} [Preorder α] {m n : ℕ} {u u' : Fin m → α}
-    {v v' : Fin n → α} : Fin.append u v ≤ Fin.append u' v' ↔ u ≤ u' ∧ v ≤ v' := by
-  constructor
-  · intro h
-    exact ⟨fun i => by simpa using h (Fin.castAdd n i), fun j => by simpa using h (Fin.natAdd m j)⟩
-  · rintro ⟨hu, hv⟩ i
-    refine Fin.addCases (fun i => ?_) (fun j => ?_) i
-    · simpa using hu i
-    · simpa using hv j
-
 private theorem append_add_append {α : Type*} [Add α] {m n : ℕ} (u u' : Fin m → α)
     (v v' : Fin n → α) : Fin.append u v + Fin.append u' v' = Fin.append (u + u') (v + v') := by
   funext i

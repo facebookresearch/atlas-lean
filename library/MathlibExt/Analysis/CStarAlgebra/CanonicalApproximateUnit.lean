@@ -19,13 +19,14 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# The computed canonical C-star approximate unit on compact coefficient ranges
+# The computed canonical C-star approximate unit on totally bounded coefficient ranges
 
 Use the existing positive-contraction approximate-unit filter under the
 actual canonical spectral order. Its original pointwise multiplication
-limit and contraction bound become uniform on every compact set by a
-finite metric cover. This applies to arbitrary nonunital and zero algebras
-without countability or a supplied approximate-unit model.
+limit and contraction bound become uniform on every totally bounded set by a
+finite metric net; compact sets are the special case. This applies to
+arbitrary nonunital and zero algebras without countability or a supplied
+approximate-unit model.
 -/
 
 @[expose] public section
@@ -87,23 +88,21 @@ theorem tendsto_canonicalApproximateUnit_mul_left (x : A) :
   let _ : StarOrderedRing A := spectralOrderedRing A
   exact (increasingApproximateUnit A).tendsto_mul_left x
 
-/-- **Uniform approximate-unit convergence on compact sets.** Let `A` be a nonunital complex C*-algebra.
-For every norm-compact `K ⊆ A` and `ε > 0`, eventually `‖a x - x‖ < ε` for all `x ∈ K` as `a`
-follows the canonical positive contractive approximate-unit filter. -/
+/-- **Uniform approximate-unit convergence on totally bounded sets.** Let `A` be a nonunital complex
+C*-algebra. For every norm-totally-bounded `K ⊆ A` and `ε > 0`, eventually `‖a x - x‖ < ε` for all
+`x ∈ K` as `a` follows the canonical positive contractive approximate-unit filter. The uniform
+convergence on norm-compact sets is the special case obtained from `IsCompact.totallyBounded`. -/
 theorem canonicalApproximateUnit_eventually_compact_mul_sub_lt
-    (K : Set A) (hK : IsCompact K) (ε : ℝ) (hε : 0 < ε) :
+    (K : Set A) (hK : TotallyBounded K) (ε : ℝ) (hε : 0 < ε) :
     ∀ᶠ a in canonicalApproximateUnit A, ∀ x ∈ K, ‖a * x - x‖ < ε := by
   classical
   have hthird : 0 < ε / 3 := div_pos hε (by norm_num)
-  obtain ⟨t, hCover⟩ := hK.elim_finite_subcover
-    (fun y : A => Metric.ball y (ε / 3)) (fun _ => Metric.isOpen_ball) (by
-      intro x _hx
-      exact mem_iUnion.mpr ⟨x, Metric.mem_ball_self hthird⟩)
+  obtain ⟨t, ht, hCover⟩ := Metric.totallyBounded_iff.mp hK (ε / 3) hthird
   have hPoints : ∀ y ∈ t, ∀ᶠ a in canonicalApproximateUnit A, dist (a * y) y < ε / 3 := by
     intro y _hy
     exact Metric.tendsto_nhds.mp (tendsto_canonicalApproximateUnit_mul_right A y) (ε / 3) hthird
   have hAll : ∀ᶠ a in canonicalApproximateUnit A, ∀ y ∈ t, dist (a * y) y < ε / 3 :=
-    (Filter.eventually_all_finset t).mpr hPoints
+    ht.eventually_all.mpr hPoints
   filter_upwards [canonicalApproximateUnit_eventually_norm_le_one A, hAll] with a ha hAll
   intro x hx
   obtain ⟨y, hyt, hxy⟩ := mem_iUnion₂.mp (hCover hx)

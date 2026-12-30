@@ -27,7 +27,7 @@ $$
 ## Proof depends on
 
 - [Extremal conditional independence and extremal graphical models](extremal-conditional-independence.md)
-- [Extremal Hammersley–Clifford factorization theorem](extremal-hammersley-clifford-theorem.md)
+- [Extremal Hammersley–Clifford theorem on decomposable graphs](extremal-graphical-models-on-decomposable-graphs-factorize.md)
 - [Precision-matrix characterization of Hüsler–Reiss extremal graphical models](husler-reiss-precision-matrix-characterization.md)
 
 ## Sources

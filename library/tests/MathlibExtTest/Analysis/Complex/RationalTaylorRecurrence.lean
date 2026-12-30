@@ -39,7 +39,7 @@ example (n : ℕ) (hn : 2 ≤ n) :
       wimanTaylorCoefficient (fun z => (X : ℂ[X]).eval z / fibDen.eval z) (n - 1) +
         wimanTaylorCoefficient (fun z => (X : ℂ[X]).eval z / fibDen.eval z) (n - 2) := by
   have h := sum_coeff_mul_wimanTaylorCoefficient_div_eq_zero (A := X) fibDen_eval_zero
-    (n := n) (by rw [natDegree_X]; omega)
+    (n := n) (coeff_eq_zero_of_natDegree_lt (by rw [natDegree_X]; omega))
   rw [fibDen_natDegree, show min 2 n + 1 = 3 by omega] at h
   simp only [sum_range_succ, sum_range_zero, zero_add] at h
   have c0 : fibDen.coeff 0 = 1 := by simp [fibDen]

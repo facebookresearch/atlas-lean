@@ -44,15 +44,18 @@ open CategoryTheory Opposite
 
 universe u
 
-/-- Let `K` be formally unramified over `R`, `ψ : K →+* B` a ring map and `d : B →+ M` an additive
-map to a `B`-module satisfying the Leibniz rule and killing the image of `R`. Then `d` kills the
-image of `K`: `a ↦ d (ψ a)` is an `R`-derivation of `K`, and `Ω[K⁄R] = 0`. -/
+/-- Let `K` be formally unramified over `R`, `B` a semiring, `ψ : K →+* B` a ring map and
+`d : B →+ M` an additive map to a `B`-module satisfying the Leibniz rule and killing the image of
+`R`. Then `d` kills the image of `K`: `a ↦ d (ψ a)` is an `R`-derivation of `K`, and `Ω[K⁄R] = 0`.
+Neither commutativity of `B` nor negation in `M` is needed: through `ψ`, `M` is a module over the
+ring `K`, hence an additive group. -/
 lemma Algebra.FormallyUnramified.map_eq_zero_of_leibniz {R K B M : Type*} [CommRing R]
     [CommRing K] [Algebra R K]
-    [Algebra.FormallyUnramified R K] [CommRing B] [AddCommGroup M] [Module B M] (ψ : K →+* B)
+    [Algebra.FormallyUnramified R K] [Semiring B] [AddCommMonoid M] [Module B M] (ψ : K →+* B)
     (d : B →+ M) (hmul : ∀ a b, d (a * b) = a • d b + b • d a)
     (hR : ∀ r : R, d (ψ (algebraMap R K r)) = 0) (a : K) : d (ψ a) = 0 := by
   let _ : Module K M := Module.compHom M ψ
+  let _ : AddCommGroup M := Module.addCommMonoidToAddCommGroup K
   let _ : Module R M := Module.compHom M (ψ.comp (algebraMap R K))
   have : IsScalarTower R K M := ⟨fun r k m ↦ by
     change ψ (r • k) • m = ψ (algebraMap R K r) • ψ k • m

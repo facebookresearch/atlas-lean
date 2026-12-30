@@ -10,13 +10,19 @@ module
 public import CSLibExt.Complexity.NPComplete.MinimumTestSetSizeTwoDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.BottleneckTravelingSalesmanDistancesOneTwoMemNP
+import CSLibExt.Complexity.NPComplete.ClosureCertificatesRaw
+import CSLibExt.Complexity.NPComplete.EdgeMatchingPuzzle
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
+import CSLibExt.Complexity.NPComplete.MaxCardinalitySMTIMemNP
+import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
+import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import Mathlib.Data.List.NodupEquivFin
 import Mathlib.Tactic.Linarith
@@ -46,13 +52,11 @@ of them.
 * `minimumTestSetSizeTwo_mem_NP`: MINIMUM TEST SET with tests of size at most 2 belongs to NP.
 
 The bit-string wrappers `verify`, `verify_of_decode`, `verify_of_decode_none_left` and
-`verify_of_decode_none_right`, `decodeNat_eq_of_decode`, `polyVerify` and the proof of
+`verify_of_decode_none_right`, `polyVerify` and the proof of
 `minimumTestSetSizeTwo_mem_NP` are adapted from the private declarations of the same names
 (`conjunctiveBooleanQuery_mem_NP` for the last) in
-`CSLibExt/Complexity/NPComplete/ConjunctiveBooleanQueryMemNP.lean`; `blocks_of_decode'` is adapted
-from the private `blocks_of_decode` of
-`CSLibExt/Computability/Complexity/PolynomialEncoding/FrameLoop.lean`; and the normalizing scan
-`normStep`, `normFinish` with `scan_norm` is the scan of the private `natStep` and `natFinish` of
+`CSLibExt/Complexity/NPComplete/ConjunctiveBooleanQueryMemNP.lean`. The normalizing scan uses
+`natStep`, `natFinish` and `scan_nat` directly from
 `CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean`.
 -/
 
@@ -267,14 +271,14 @@ private theorem check_complete {i : MinimumTestSetInstance} (hw : WellFormed i)
 
 /-! ### The check on raw bit strings -/
 
-/-- One binary number is below another. -/
-private def ltR (a b : List Bool) : Bool := decide (decodeNat a < decodeNat b)
-
-/-- Two binary numbers are equal. -/
-private def eqR (a b : List Bool) : Bool := decide (decodeNat a = decodeNat b)
-
-/-- The entry `p` occurs in the test `t`. -/
-private def occR (p t : List Bool) : Bool := anyF (fun c b => eqR b c) p t
+open BottleneckTravelingSalesmanDistancesOneTwo (decode_at)
+open ClosureCertificatesRaw (natMemRaw natMemRaw_eq polyNatMemRaw)
+open EdgeMatchingPuzzle (natEqB)
+open KAnonymity (natStep natFinish scan_nat)
+open MaxCardinalitySMTI (ltR map_decodeNat zip_tail_all)
+open MaximumLeafSpanningTree (natLtRaw)
+open ResourceConstrainedScheduling (decodeNat_eq_of_decode blocks_of_decode)
+open Cslib.Complexity.FramedCNF (normalizeNat_eq_encode_decode)
 
 /-- The test `t` has at most two entries, the first below the second when there are two, and
 every entry is below `n`. -/
@@ -282,35 +286,26 @@ private def testOkR (n t : List Bool) : Bool :=
   !(frameLt [false, true] t) && (!(frameLt [true] t) || ltR (frameAt [] t) (frameAt [true] t)) &&
     allF (fun c b => ltR b c) n t
 
-/-- The step of the normalizing scan; the state is the last bit read. -/
-private def normStep (_ : Option Bool) (b : Bool) : Option Bool × List Bool := (some b, [b])
-
-/-- The end of the normalizing scan. -/
-private def normFinish (l : Option Bool) : List Bool := if l = some false then [true] else []
-
 /-- No test occurs twice: the canonical codes of the tests, with every entry normalized, are
 distinct. -/
 private def nodupR (C : List Bool) : Bool :=
-  countCheck false (frameMap (frameStep normStep normFinish none) (fun _ => []) (false, none) C)
+  countCheck false (frameMap (frameStep natStep natFinish none) (fun _ => []) (false, none) C)
     [true, true]
-
-/-- A consecutive pair of entries increases. -/
-private def ltR3 (_ x y : List Bool) : Bool := ltR x y
 
 /-- Every entry of `L` is below the next, and the last is below `m`. -/
 private def chainR (m L : List Bool) : Bool :=
-  L.isEmpty || all2 ltR3 [] L (afterFrame L ++ delimit m)
+  L.isEmpty || all2 natLtRaw [] L (afterFrame L ++ delimit m)
 
 /-- A chosen test `j` contains exactly one of `a` and `b`, read on
 `delimit a ++ (delimit b ++ C)`. -/
 private def sepPtR (c j : List Bool) : Bool :=
-  occR (firstFrame c) (frameAt j (afterFrame (afterFrame c))) !=
-    occR (firstFrame (afterFrame c)) (frameAt j (afterFrame (afterFrame c)))
+  natMemRaw (frameAt j (afterFrame (afterFrame c))) (firstFrame c) !=
+    natMemRaw (frameAt j (afterFrame (afterFrame c))) (firstFrame (afterFrame c))
 
 /-- `a = b`, or a chosen test separates them, read on `delimit a ++ (delimit C ++ (delimit J ++ U))`
 with `b` the frame. -/
 private def sepR (c b : List Bool) : Bool :=
-  eqR (firstFrame c) b ||
+  natEqB (firstFrame c) b ||
     anyF sepPtR (delimit (firstFrame c) ++ (delimit b ++ firstFrame (afterFrame c)))
       (firstFrame (afterFrame (afterFrame c)))
 
@@ -340,79 +335,16 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
-private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
-    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
-  Option.some.inj h
-
-private theorem blocks_of_decode' {α : Type} [BitstringEncoding α] {x : List Bool}
-    {as : List α} (h : bitDecode (α := List α) x = some as) :
-    ∃ bs, x = (bs.map delimit).flatten ∧
-      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨bs, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb,
-    List.mapM_eq_some_iff_forall₂.mp hm⟩
-
-/-- Past the last frame, `frameAt` is empty. -/
-private theorem frameAt_out {α : Type} [BitstringEncoding α] {x : List Bool} {as : List α}
-    (h : bitDecode (α := List α) x = some as) {j : List Bool} (hj : as.length ≤ decodeNat j) :
-    frameAt j x = [] := by
-  obtain ⟨bs, rfl, hf⟩ := blocks_of_decode' h
-  rw [frameAt, undelimitBlocks_flatten_delimit]
-  exact List.getD_eq_default _ _ (hf.length_eq ▸ hj)
-
-private theorem frameAt_list {α : Type} [BitstringEncoding α] {x : List Bool}
-    {as : List (List α)} (h : bitDecode (α := List (List α)) x = some as) (j : List Bool) :
-    bitDecode (α := List α) (frameAt j x) = some (as.getD (decodeNat j) []) := by
-  by_cases hj : decodeNat j < as.length
-  · rw [frameAt_decode h hj, List.getD_eq_getElem _ _ hj]
-  · rw [frameAt_out h (not_lt.mp hj), List.getD_eq_default _ _ (not_lt.mp hj)]
-    rfl
-
-private theorem frameAt_nat {x : List Bool} {as : List ℕ}
-    (h : bitDecode (α := List ℕ) x = some as) (j : List Bool) :
-    decodeNat (frameAt j x) = as.getD (decodeNat j) 0 := by
-  by_cases hj : decodeNat j < as.length
-  · rw [decodeNat_eq_of_decode (frameAt_decode h hj), List.getD_eq_getElem _ _ hj]
-  · rw [frameAt_out h (not_lt.mp hj), List.getD_eq_default _ _ (not_lt.mp hj)]
-    rfl
-
-private theorem occR_eq {pR tR : List Bool} {p : ℕ} {t : List ℕ}
-    (hp : bitDecode pR = some p) (ht : bitDecode tR = some t) : occR pR tR = decide (p ∈ t) := by
-  rw [occR, anyF_decode ht (Q := fun a => decide (a = p)) fun b a hb => by
-    simp [eqR, decodeNat_eq_of_decode hb, decodeNat_eq_of_decode hp]]
-  cases h : decide (p ∈ t) with
-  | true => exact List.any_eq_true.mpr ⟨p, of_decide_eq_true h, by simp⟩
-  | false =>
-    refine List.any_eq_false.mpr fun a ha hap => ?_
-    rw [of_decide_eq_true hap] at ha
-    simp [ha] at h
-
 private theorem testOkR_eq {nR tR : List Bool} {n : ℕ} {t : List ℕ}
     (hn : bitDecode nR = some n) (ht : bitDecode tR = some t) : testOkR nR tR = testOk n t := by
   have h2 : decodeNat [false, true] = 2 := rfl
   have h1 : decodeNat [true] = 1 := rfl
   have h0 : decodeNat [] = 0 := rfl
-  rw [testOkR, testOk, frameLt_decode ht, frameLt_decode ht, ltR, frameAt_nat ht, frameAt_nat ht,
-    h2, h1, h0, allF_decode ht (Q := fun x => decide (x < n)) fun b a hb => by
+  have atNat (j : List Bool) := decodeNat_eq_of_decode (decode_at (d := 0) rfl ht j)
+  rw [testOkR, testOk, frameLt_decode ht, frameLt_decode ht, ltR, atNat, atNat, h2, h1, h0,
+    allF_decode ht (Q := fun x => decide (x < n)) fun b a hb => by
       simp [ltR, decodeNat_eq_of_decode hb, decodeNat_eq_of_decode hn]]
   simp only [← decide_not, not_lt]
-
-private theorem scan_norm (p : List Bool) (l : Option Bool) :
-    scan normStep normFinish l p =
-      p ++ if (p.getLast?.or l) = some false then [true] else [] := by
-  induction p generalizing l with
-  | nil => rfl
-  | cons b p ih =>
-    simp only [scan, normStep, ih, List.cons_append, List.nil_append, List.getLast?_cons,
-      Option.or_some]
-    cases p.getLast? <;> rfl
-
-private theorem scan_norm_none (p : List Bool) :
-    scan normStep normFinish none p = encodeNat (decodeNat p) := by
-  rw [scan_norm, ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-    Cslib.Complexity.FramedCNF.normalizeNat, Option.or_none]
-  split_ifs <;> simp
 
 private theorem bitEncode_list_nat (t : List ℕ) :
     bitEncode t = (t.map fun a => delimit (encodeNat a)).flatten := by
@@ -425,19 +357,17 @@ private theorem bitEncode_list_nat (t : List ℕ) :
 
 /-- The normalizing map of a decoded test is the canonical code of the test. -/
 private theorem frameMap_norm {tR : List Bool} {t : List ℕ} (ht : bitDecode tR = some t) :
-    frameMap normStep normFinish none tR = bitEncode t := by
-  obtain ⟨qs, rfl, hq⟩ := blocks_of_decode' ht
-  have hmap : qs.map decodeNat = t := Option.some.inj
-    ((Cslib.Complexity.PolynomialEncoding.mapM_decode_nat qs).symm.trans
-      (List.mapM_eq_some_iff_forall₂.mpr hq))
+    frameMap natStep natFinish none tR = bitEncode t := by
+  obtain ⟨qs, rfl, hq⟩ := blocks_of_decode ht
+  have hmap := map_decodeNat hq
   rw [Cslib.Complexity.PolynomialEncoding.FrameMap.frameMap_frames, bitEncode_list_nat, ← hmap]
-  simp only [scan_norm_none, List.map_map]
+  simp only [scan_nat, normalizeNat_eq_encode_decode, List.map_map]
   rfl
 
 private theorem nodupR_eq {CR : List Bool} {C : List (List ℕ)}
     (h : bitDecode (α := List (List ℕ)) CR = some C) : nodupR CR = decide C.Nodup := by
-  obtain ⟨bs, rfl, hf⟩ := blocks_of_decode' h
-  have hmap : (bs.map fun p => delimit (scan (frameStep normStep normFinish none) (fun _ => [])
+  obtain ⟨bs, rfl, hf⟩ := blocks_of_decode h
+  have hmap : (bs.map fun p => delimit (scan (frameStep natStep natFinish none) (fun _ => [])
       (false, none) p)) = (C.map bitEncode).map delimit := by
     clear h
     induction hf with
@@ -462,24 +392,10 @@ private theorem nodupR_eq {CR : List Bool} {C : List (List ℕ)}
   · intro hc a _
     have := hc a; omega
 
-private theorem zip_tail_all {α : Type} (f : α → α → Bool) (c : α) : ∀ l : List α, l ≠ [] →
-    ((l.zip (l.tail ++ [c])).all fun p => f p.1 p.2) =
-      decide ((l ++ [c]).IsChain fun a b => f a b = true)
-  | [], h => absurd rfl h
-  | [a], _ => by simp
-  | a :: b :: l, _ => by
-    have ih := zip_tail_all f c (b :: l) (List.cons_ne_nil _ _)
-    have hz : (a :: b :: l).zip ((a :: b :: l).tail ++ [c]) =
-        (a, b) :: (b :: l).zip ((b :: l).tail ++ [c]) := by simp
-    rw [hz, List.all_cons, ih]
-    simp only [List.cons_append, List.isChain_cons_cons, Bool.decide_and, Bool.decide_eq_true]
-
 private theorem chainR_eq {mR LR : List Bool} {m : ℕ} {L : List ℕ}
     (hm : bitDecode mR = some m) (hL : bitDecode LR = some L) : chainR mR LR = chainOk m L := by
-  obtain ⟨bs, rfl, hf⟩ := blocks_of_decode' hL
-  have hmap : bs.map decodeNat = L := Option.some.inj
-    ((Cslib.Complexity.PolynomialEncoding.mapM_decode_nat bs).symm.trans
-      (List.mapM_eq_some_iff_forall₂.mpr hf))
+  obtain ⟨bs, rfl, hf⟩ := blocks_of_decode hL
+  have hmap := map_decodeNat hf
   by_cases hne : bs = []
   · subst hne
     cases hf
@@ -496,24 +412,25 @@ private theorem chainR_eq {mR LR : List Bool} {m : ℕ} {L : List ℕ}
   have hlen : decide (bs.length = (bs.tail ++ [mR]).length) = true := by
     have := List.length_pos_of_ne_nil hne
     simp; omega
-  rw [hlen, Bool.true_and, zip_tail_all (fun a b => ltR3 [] a b) mR bs hne]
+  rw [hlen, Bool.true_and, zip_tail_all (natLtRaw []) mR bs hne]
   have hn : [m] = [mR].map decodeNat := by simp [decodeNat_eq_of_decode hm]
   rw [hn, ← List.map_append]
   refine decide_eq_decide.mpr ?_
   rw [List.isChain_map]
-  exact List.IsChain.iff fun a b => by simp [ltR3, ltR]
+  exact List.IsChain.iff fun a b => by simp [natLtRaw]
 
 private theorem sepR_eq {aR CR JR UR bR : List Bool} {a b : ℕ} {C : List (List ℕ)}
     {J : List ℕ} (ha : bitDecode aR = some a) (hC : bitDecode CR = some C)
     (hJ : bitDecode JR = some J) (hb : bitDecode bR = some b) :
     sepR (delimit aR ++ (delimit CR ++ (delimit JR ++ UR))) bR = sepOk C J a b := by
-  simp only [sepR, sepOk, firstFrame_delimit, afterFrame_delimit, eqR,
+  simp only [sepR, sepOk, firstFrame_delimit, afterFrame_delimit, natEqB,
     decodeNat_eq_of_decode ha, decodeNat_eq_of_decode hb]
   congr 1
   refine anyF_decode hJ fun j k hj => ?_
   simp only [sepPtR, firstFrame_delimit, afterFrame_delimit]
-  have hd := frameAt_list hC j
-  rw [occR_eq ha hd, occR_eq hb hd, decodeNat_eq_of_decode hj]
+  have hd := decode_at (d := []) rfl hC j
+  simp only [natMemRaw_eq hd, List.contains_eq_mem, decodeNat_eq_of_decode ha,
+    decodeNat_eq_of_decode hb, decodeNat_eq_of_decode hj]
 
 private theorem rowR_eq {CR JR UR aR : List Bool} {a : ℕ} {C : List (List ℕ)}
     {J U : List ℕ} (hC : bitDecode CR = some C) (hJ : bitDecode JR = some J)
@@ -573,36 +490,26 @@ private theorem verify_of_decode_none_right {w : List Bool}
 
 /-! ### The verifier is polynomial-time -/
 
-private theorem polyLtR {A B : List Bool → List Bool} (hA : IsPolyTime A) (hB : IsPolyTime B) :
-    IsPolyTime fun s => ltR (A s) (B s) := polyNatLt hA hB
-
-private theorem polyEqR {A B : List Bool → List Bool} (hA : IsPolyTime A) (hB : IsPolyTime B) :
-    IsPolyTime fun s => eqR (A s) (B s) := polyNatEq hA hB
-
-private theorem polyOccR {P T : List Bool → List Bool} (hP : IsPolyTime P) (hT : IsPolyTime T) :
-    IsPolyTime fun s => occR (P s) (T s) :=
-  polyAnyF (P := fun c b => eqR b c) (polyEqR polyAfterFrame polyFirstFrame) hP hT
-
 private theorem polyTestOkR : IsPolyTime fun s => testOkR (firstFrame s) (afterFrame s) := by
   have hn := polyFirstFrame
   have ht := polyAfterFrame
   exact combine Bool.and (combine Bool.and (polyNotB (polyFrameLt (polyConst [false, true]) ht))
       (combine Bool.or (polyNotB (polyFrameLt (polyConst [true]) ht))
-        (polyLtR (polyFrameAt (polyConst []) ht) (polyFrameAt (polyConst [true]) ht))))
-    (polyAllF (P := fun c b => ltR b c) (polyLtR polyAfterFrame polyFirstFrame) hn ht)
+        (polyNatLt (polyFrameAt (polyConst []) ht) (polyFrameAt (polyConst [true]) ht))))
+    (polyAllF (P := fun c b => ltR b c) (polyNatLt polyAfterFrame polyFirstFrame) hn ht)
 
 private theorem polyNodupR {G : List Bool → List Bool} (hG : IsPolyTime G) :
     IsPolyTime fun s => nodupR (G s) := by
   have hm := hG.comp (Cslib.Complexity.PolynomialEncoding.FrameMap.polyFrameMap
-    (frameStep normStep normFinish none) (fun _ => []) (false, none))
+    (frameStep natStep natFinish none) (fun _ => []) (false, none))
   exact (Cslib.Complexity.PolynomialEncoding.StreamScan.polyPair hm (polyConst [true, true])).comp
     (Cslib.Complexity.PolynomialEncoding.FrameCount.isPolyTime_countCheck false)
 
 private theorem polyChainR {M L : List Bool → List Bool} (hM : IsPolyTime M) (hL : IsPolyTime L) :
     IsPolyTime fun s => chainR (M s) (L s) := by
   have hLt3 : IsPolyTime fun s =>
-      ltR3 (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
-    polyLtR (polyAfterFrame.comp polyFirstFrame) (polyAfterFrame.comp polyAfterFrame)
+      natLtRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
+    polyNatLt (polyAfterFrame.comp polyFirstFrame) (polyAfterFrame.comp polyAfterFrame)
   exact combine Bool.or (hL.comp polyIsEmpty) (polyAll2 hLt3 (polyConst []) hL
     (polyAppend (hL.comp polyAfterFrame) (hM.comp polyDelimit)))
 
@@ -612,10 +519,10 @@ private theorem polyRowR : IsPolyTime fun s => rowR (firstFrame s) (afterFrame s
   have hPt : IsPolyTime fun s => sepPtR (firstFrame s) (afterFrame s) := by
     have hC := (hF.comp hA).comp hA
     have hT := polyFrameAt hA hC
-    exact combine (fun a b => a != b) (polyOccR (hF.comp hF) hT)
-      (polyOccR ((hF.comp hA).comp hF) hT)
+    exact combine (fun a b => a != b) (polyNatMemRaw hT (hF.comp hF))
+      (polyNatMemRaw hT ((hF.comp hA).comp hF))
   have hSep : IsPolyTime fun s => sepR (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyEqR (hF.comp hF) hA)
+    combine Bool.or (polyNatEq (hF.comp hF) hA)
       (polyAnyF hPt (polyPack (hF.comp hF) (polyPack hA ((hF.comp hA).comp hF)))
         (((hF.comp hA).comp hA).comp hF))
   exact polyAllF hSep (polyPack hA hF) ((hF.comp hA).comp hA)
@@ -634,10 +541,10 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
   exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
     (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
       (combine Bool.and (combine Bool.and (polyAllF polyTestOkR hn hC) (polyNodupR hC))
-        (polyLtR (polyConst []) hK))
+        (polyNatLt (polyConst []) hK))
         (combine Bool.or (polyFrameLt hK hC) (polyFrameCountEq hK hC)))
         (polyFrameCountEq hn hU)) (polyChainR hn hU)) (polyFrameCountEq hcl hC))
-        (polyChainR hcl hJ)) (polyFrameCountEq hkz hJ)) (polyNotB (polyLtR hK hkz)))
+        (polyChainR hcl hJ)) (polyFrameCountEq hkz hJ)) (polyNotB (polyNatLt hK hkz)))
     (polyAllF polyRowR (polyPack hC (polyPack hJ hU)) hU)
 
 private theorem polyVerify : IsPolyTime verify := by

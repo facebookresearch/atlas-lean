@@ -13,9 +13,9 @@ import Mathlib.Data.Finset.BooleanAlgebra
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Image
 import Mathlib.Data.Finset.Max
-import Mathlib.Data.Finset.Prod
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Logic.Function.Basic
+import Mathlib.Order.Preorder.Finite
 
 /-! # Greedy reconstruction of zero-root perfect phylogenies
 
@@ -213,30 +213,16 @@ private theorem parent_exists {C : Type} [Fintype C]
     (H : Finset (Finset C)) (hier : IsHierarchy Finset.univ H) (O : Finset C)
     (hOH : O ∈ H) (hss : O ⊂ Finset.univ) : ∃ P, IsEdge H P O := by
   classical
-  have hmem : ∀ C_ ∈ H, C_.Nonempty ∧ C_ ⊆ Finset.univ := hier.2.1
-  have hpairs : ∀ C_ ∈ H, ∀ D_ ∈ H, C_ ⊆ D_ ∨ D_ ⊆ C_ ∨ Disjoint C_ D_ := hier.2.2.2
-  have hOne : O.Nonempty := (hmem O hOH).1
-  have hne : (H.filter fun E => O ⊂ E).Nonempty := by
-    refine ⟨Finset.univ, ?_⟩
-    rw [Finset.mem_filter]
-    exact ⟨hier.1, hss⟩
-  obtain ⟨E, hEmem, hmin⟩ := Finset.exists_min_image _ Finset.card hne
-  rw [Finset.mem_filter] at hEmem
-  refine ⟨E, hEmem.1, hOH, hEmem.2, fun E' hE' hOE' => ?_⟩
-  have hE'S : E' ∈ H.filter fun E => O ⊂ E := by
-    rw [Finset.mem_filter]
-    exact ⟨hE', hOE'⟩
-  have hle : E.card ≤ E'.card := hmin E' hE'S
-  have hndis : ¬Disjoint E E' := by
-    intro hdis
-    obtain ⟨x, hx⟩ := hOne
-    exact (Finset.disjoint_left.mp hdis (hEmem.2.subset hx) (hOE'.subset hx))
-  rcases hpairs E hEmem.1 E' hE' with hsub | hsub | hdis
-  · exact hsub
-  · have heq : E' = E := Finset.eq_of_subset_of_card_le hsub hle
-    subst heq
-    exact fun x hx => hx
-  · exact absurd hdis hndis
+  have hne : (H.filter fun E => O ⊂ E).Nonempty :=
+    ⟨Finset.univ, Finset.mem_filter.mpr ⟨hier.1, hss⟩⟩
+  obtain ⟨P, hP⟩ := Finset.exists_minimal hne
+  obtain ⟨hPH, hOP⟩ := Finset.mem_filter.mp hP.prop
+  refine ⟨P, hPH, hOH, hOP, fun E hE hOE => ?_⟩
+  rcases hier.2.2.2 P hPH E hE with hPE | hEP | hdis
+  · exact hPE
+  · exact hP.le_of_le (Finset.mem_filter.mpr ⟨hE, hOE⟩) hEP
+  · obtain ⟨x, hx⟩ := (hier.2.1 O hOH).1
+    exact (Finset.disjoint_left.mp hdis (hOP.subset hx) (hOE.subset hx)).elim
 
 /-- Unpack the phylogeny hypothesis into a hierarchy with states. -/
 private theorem phy_unpack {C S : Type} [Fintype C] [DecidableEq C] {k : ℕ}
@@ -380,36 +366,13 @@ private theorem exists_max_eligible {C S : Type} [DecidableEq S]
     (hex : ∃ q, IsEligible M s₀ A q) :
     ∃ q, IsEligible M s₀ A q ∧
       ∀ q', IsEligible M s₀ A q' → (carriers M A q').card ≤ (carriers M A q).card := by
-  classical
-  have hobs : ∀ q', IsEligible M s₀ A q' →
-      q' ∈ (A ×ˢ Finset.univ).image fun p : C × Fin k => (p.2, M p.1 p.2) := by
-    intro q' hq'
-    obtain ⟨c, hc⟩ := hq'.2.1
-    rw [mem_carriers] at hc
-    obtain ⟨hcA, hmc⟩ := hc
-    have hpair : (c, q'.1) ∈ A ×ˢ Finset.univ := by
-      rw [Finset.mem_product]
-      exact ⟨hcA, Finset.mem_univ q'.1⟩
-    have himg := Finset.mem_image_of_mem (fun p : C × Fin k => (p.2, M p.1 p.2)) hpair
-    have hqeq : (q'.1, M c q'.1) = q' := by
-      have h1 : (q'.1, M c q'.1) = (q'.1, q'.2) := by rw [hmc]
-      rw [h1]
-    rw [← hqeq]
-    exact himg
-  obtain ⟨q₀, hq₀⟩ := hex
-  have hneE : (((A ×ˢ Finset.univ).image fun p : C × Fin k => (p.2, M p.1 p.2)).filter
-      fun q => IsEligible M s₀ A q).Nonempty := by
-    refine ⟨q₀, ?_⟩
-    rw [Finset.mem_filter]
-    exact ⟨hobs q₀ hq₀, hq₀⟩
-  obtain ⟨q, hqmem, hmax⟩ := Finset.exists_max_image _ (fun q => (carriers M A q).card) hneE
-  rw [Finset.mem_filter] at hqmem
-  refine ⟨q, hqmem.2, fun q' hq' => ?_⟩
-  have hmem : q' ∈ (((A ×ˢ Finset.univ).image fun p : C × Fin k => (p.2, M p.1 p.2)).filter
-      fun q => IsEligible M s₀ A q) := by
-    rw [Finset.mem_filter]
-    exact ⟨hobs q' hq', hq'⟩
-  exact hmax q' hmem
+  let freq (q : Fin k × S) := (carriers M A q).card
+  have hfin : (freq '' {q | IsEligible M s₀ A q}).Finite := by
+    apply (Set.finite_le_nat A.card).subset
+    rintro _ ⟨q, _, rfl⟩
+    exact Finset.card_le_card (carriers_subset M A q)
+  obtain ⟨q, hq⟩ := Set.Finite.exists_maximalFor' freq _ hfin hex
+  exact ⟨q, hq.prop, fun _ hq' => hq.le hq'⟩
 
 /-- Greedy splitting completes on every nonempty subset. -/
 private theorem greedy_complete {C S : Type} [DecidableEq C] [DecidableEq S]

@@ -646,6 +646,11 @@ private theorem arccos_neg_one_half : Real.arccos (-(1 / 2)) = 2 * Real.pi / 3 :
     (by linarith [Real.pi_pos])]
   ring
 
+private theorem arccos_balanced {a : ℝ} (ha : 0 < a) :
+    Real.arccos (-a / √((a * 2) * (a * 2))) = 2 * Real.pi / 3 := by
+  rw [Real.sqrt_mul_self (by positivity), show -a / (a * 2) = -(1 / 2) by field_simp,
+    arccos_neg_one_half]
+
 -- A combination of the three block pseudometrics of three clades.
 private noncomputable def comb3 (X Y Z : Finset (Fin n)) (α β γ : ℝ) : DissimilaritySpace n :=
   α • blockDelta X Y + β • blockDelta X Z + γ • blockDelta Y Z
@@ -660,6 +665,14 @@ private theorem inner_comb3 (hXY : Disjoint X Y) (hXZ : Disjoint X Z) (hYZ : Dis
     or_true]
   ring
 
+-- The coefficient of each block meeting the third clade in a rooted resolution.
+private theorem rootedRay_coeff (hX : X.Nonempty) (hY : Y.Nonempty) (Z : Finset (Fin n)) :
+    1 - ((#X : ℝ) * #Z + #Y * #Z) / (#X * #Y + #X * #Z + #Y * #Z) =
+      #X * #Y / (#X * #Y + #X * #Z + #Y * #Z) := by
+  have hx : (0 : ℝ) < #X := Nat.cast_pos.mpr hX.card_pos
+  have hy : (0 : ℝ) < #Y := Nat.cast_pos.mpr hY.card_pos
+  rw [one_sub_div (by positivity), add_assoc, add_sub_cancel_right]
+
 -- The resolution ray joining `X` and `Y`, in the basis of the three block pseudometrics.
 private theorem rayXY_rooted {K : Set (Setoid (Fin n))} {x y z S : ℝ} (hXx : (#X : ℝ) = x)
     (hYy : (#Y : ℝ) = y) (hZz : (#Z : ℝ) = z) (hS : x * y + x * z + y * z = S)
@@ -672,17 +685,8 @@ private theorem rayXY_rooted {K : Set (Setoid (Fin n))} {x y z S : ℝ} (hXx : (
     (hρ : ∀ x y, ρ x y ↔ σ x y ∨ (x ∈ X ∪ Y ∧ y ∈ X ∪ Y)) :
     resolutionRay (partitionDelta '' K) (partitionDelta ρ) =
       comb3 X Y Z (-((x * z + y * z) / S)) (x * y / S) (x * y / S) := by
-  have hx : (0 : ℝ) < x := hXx ▸ Nat.cast_pos.mpr hX.card_pos
-  have hy : (0 : ℝ) < y := hYy ▸ Nat.cast_pos.mpr hY.card_pos
-  have hz : (0 : ℝ) < z := hZz ▸ Nat.cast_pos.mpr hZ.card_pos
-  have hS0 : 0 < S := hS ▸ by positivity
-  have hU : ∀ U : Finset (Fin n), U = X ∪ Y ∪ Z →
-      ∀ a b, τ a b ↔ σ a b ∨ (a ∈ U ∧ b ∈ U) := by
-    rintro U rfl
-    exact hτ
-  rw [resolutionRay_rooted hσK hτK hX hY hZ hXY hXZ hYZ hσX hσY hσZ hτ hK hρ, hXx, hYy, hZz,
-    hS, show 1 - (x * z + y * z) / S = x * y / S by rw [← hS]; field_simp; ring, comb3]
-  module
+  rw [resolutionRay_rooted hσK hτK hX hY hZ hXY hXZ hYZ hσX hσY hσZ hτ hK hρ,
+    rootedRay_coeff hX hY Z, hXx, hYy, hZz, hS, comb3, smul_add, add_assoc]
 
 -- The resolution ray joining `X` and `Z`, in the basis of the three block pseudometrics.
 private theorem rayXZ_rooted {K : Set (Setoid (Fin n))} {x y z S : ℝ} (hXx : (#X : ℝ) = x)
@@ -696,21 +700,10 @@ private theorem rayXZ_rooted {K : Set (Setoid (Fin n))} {x y z S : ℝ} (hXx : (
     (hρ : ∀ x y, ρ x y ↔ σ x y ∨ (x ∈ X ∪ Z ∧ y ∈ X ∪ Z)) :
     resolutionRay (partitionDelta '' K) (partitionDelta ρ) =
       comb3 X Y Z (x * z / S) (-(y * (x + z) / S)) (x * z / S) := by
-  have hx : (0 : ℝ) < x := hXx ▸ Nat.cast_pos.mpr hX.card_pos
-  have hy : (0 : ℝ) < y := hYy ▸ Nat.cast_pos.mpr hY.card_pos
-  have hz : (0 : ℝ) < z := hZz ▸ Nat.cast_pos.mpr hZ.card_pos
-  have hS0 : 0 < S := hS ▸ by positivity
-  have hU : ∀ U : Finset (Fin n), U = X ∪ Y ∪ Z →
-      ∀ a b, τ a b ↔ σ a b ∨ (a ∈ U ∧ b ∈ U) := by
-    rintro U rfl
-    exact hτ
-  have hXZY : X ∪ Z ∪ Y = X ∪ Y ∪ Z := by rw [Finset.union_right_comm]
-  rw [resolutionRay_rooted hσK hτK hX hZ hY hXZ hXY hYZ.symm hσX hσZ hσY (hU _ hXZY) hK hρ,
-    blockDelta_comm Z Y, hXx, hYy, hZz,
-    show (x * y + z * y) / (x * z + x * y + z * y) = y * (x + z) / S by
-      rw [div_eq_div_iff (by positivity) hS0.ne', ← hS]; ring,
-    show 1 - y * (x + z) / S = x * z / S by rw [← hS]; field_simp; ring, comb3]
-  module
+  rw [rayXY_rooted hXx hZz hYy (S := S) (by rw [← hS]; ring) hσK hτK hX hZ hY hXZ hXY
+    hYZ.symm hσX hσZ hσY (by rw [Finset.union_right_comm]; exact hτ) hK hρ,
+    comb3, comb3, blockDelta_comm Z Y, show x * y + z * y = y * (x + z) by ring]
+  abel
 
 -- The resolution ray joining `Y` and `Z`, in the basis of the three block pseudometrics.
 private theorem rayYZ_rooted {K : Set (Setoid (Fin n))} {x y z S : ℝ} (hXx : (#X : ℝ) = x)
@@ -724,22 +717,11 @@ private theorem rayYZ_rooted {K : Set (Setoid (Fin n))} {x y z S : ℝ} (hXx : (
     (hρ : ∀ x y, ρ x y ↔ σ x y ∨ (x ∈ Y ∪ Z ∧ y ∈ Y ∪ Z)) :
     resolutionRay (partitionDelta '' K) (partitionDelta ρ) =
       comb3 X Y Z (y * z / S) (y * z / S) (-(x * (y + z) / S)) := by
-  have hx : (0 : ℝ) < x := hXx ▸ Nat.cast_pos.mpr hX.card_pos
-  have hy : (0 : ℝ) < y := hYy ▸ Nat.cast_pos.mpr hY.card_pos
-  have hz : (0 : ℝ) < z := hZz ▸ Nat.cast_pos.mpr hZ.card_pos
-  have hS0 : 0 < S := hS ▸ by positivity
-  have hU : ∀ U : Finset (Fin n), U = X ∪ Y ∪ Z →
-      ∀ a b, τ a b ↔ σ a b ∨ (a ∈ U ∧ b ∈ U) := by
-    rintro U rfl
-    exact hτ
-  have hYZX : Y ∪ Z ∪ X = X ∪ Y ∪ Z := by
-    rw [Finset.union_comm _ X, ← Finset.union_assoc]
-  rw [resolutionRay_rooted hσK hτK hY hZ hX hYZ hXY.symm hXZ.symm hσY hσZ hσX (hU _ hYZX) hK
-    hρ, blockDelta_comm Y X, blockDelta_comm Z X, hXx, hYy, hZz,
-    show (y * x + z * x) / (y * z + y * x + z * x) = x * (y + z) / S by
-      rw [div_eq_div_iff (by positivity) hS0.ne', ← hS]; ring,
-    show 1 - x * (y + z) / S = y * z / S by rw [← hS]; field_simp; ring, comb3]
-  module
+  rw [rayXY_rooted hYy hZz hXx (S := S) (by rw [← hS]; ring) hσK hτK hY hZ hX hYZ hXY.symm
+    hXZ.symm hσY hσZ hσX (by rw [Finset.union_comm _ X, ← Finset.union_assoc]; exact hτ) hK hρ,
+    comb3, comb3, blockDelta_comm Y X, blockDelta_comm Z X,
+    show y * x + z * x = x * (y + z) by ring]
+  abel
 
 -- Inner products of the three resolution rays of a tritomy with clades `X`, `Y`, `Z`.
 private theorem inner_rays_rooted {x y z S : ℝ} (hXx : (#X : ℝ) = x) (hYy : (#Y : ℝ) = y)
@@ -791,6 +773,10 @@ end RootedCore
 namespace EquidistantTritomy
 
 variable (T : EquidistantTritomy n) {ρAB ρAC ρBC : Setoid (Fin n)}
+
+private theorem cladeSizes_pos : (0 : ℝ) < #T.A ∧ (0 : ℝ) < #T.B ∧ (0 : ℝ) < #T.C :=
+  ⟨Nat.cast_pos.mpr T.A_nonempty.card_pos, Nat.cast_pos.mpr T.B_nonempty.card_pos,
+    Nat.cast_pos.mpr T.C_nonempty.card_pos⟩
 
 -- The sum `ab + ac + bc` of products of clade sizes.
 private noncomputable def sz : ℝ := (#T.A : ℝ) * #T.B + #T.A * #T.C + #T.B * #T.C
@@ -847,15 +833,7 @@ theorem resolutionRay_equidistant (hAB : T.Resolves T.A T.B ρAB) :
           blockDelta T.A T.B +
         ((#T.A : ℝ) * #T.B / (#T.A * #T.B + #T.A * #T.C + #T.B * #T.C)) •
           (blockDelta T.A T.C + blockDelta T.B T.C) := by
-  rw [resolutionRay_rooted T.below_mem T.above_mem T.A_nonempty T.B_nonempty T.C_nonempty
-    T.disjoint_AB T.disjoint_AC T.disjoint_BC T.below_A T.below_B T.below_C T.above_iff
-    T.le_below_or_above_le hAB]
-  have ha : (0 : ℝ) < #T.A := Nat.cast_pos.mpr T.A_nonempty.card_pos
-  have hb : (0 : ℝ) < #T.B := Nat.cast_pos.mpr T.B_nonempty.card_pos
-  have hc : (0 : ℝ) < #T.C := Nat.cast_pos.mpr T.C_nonempty.card_pos
-  congr 2
-  field_simp
-  ring
+  rw [T.rayAB hAB, comb3, add_assoc, ← smul_add, sz]
 
 /-- **Angle between resolution cones at an equidistant tritomy.** Consider the dissimilarity maps on
 $[n]$ as vectors indexed by the unordered pairs of distinct leaves, with the Euclidean inner
@@ -879,9 +857,7 @@ theorem resolutionAngle_equidistant (hAC : T.Resolves T.A T.C ρAC)
     (hBC : T.Resolves T.B T.C ρBC) :
     resolutionAngle (partitionDelta '' T.K) (partitionDelta ρAC) (partitionDelta ρBC) =
       Real.arccos (-(#T.C : ℝ) / √((#T.A + #T.C) * (#T.B + #T.C))) := by
-  have ha : (0 : ℝ) < #T.A := Nat.cast_pos.mpr T.A_nonempty.card_pos
-  have hb : (0 : ℝ) < #T.B := Nat.cast_pos.mpr T.B_nonempty.card_pos
-  have hc : (0 : ℝ) < #T.C := Nat.cast_pos.mpr T.C_nonempty.card_pos
+  obtain ⟨ha, hb, hc⟩ := T.cladeSizes_pos
   obtain ⟨-, h2, h3, -, -, h6, -⟩ := inner_rays_rooted (rfl : (#T.A : ℝ) = #T.A) rfl rfl
     (by rw [sz] : _ = T.sz) T.A_nonempty T.B_nonempty T.C_nonempty T.disjoint_AB T.disjoint_AC
     T.disjoint_BC
@@ -897,9 +873,7 @@ private theorem angles (hAB : T.Resolves T.A T.B ρAB) (hAC : T.Resolves T.A T.C
         Real.arccos (-(#T.B : ℝ) / √((#T.A + #T.B) * (#T.B + #T.C))) ∧
       resolutionAngle (partitionDelta '' T.K) (partitionDelta ρAC) (partitionDelta ρBC) =
         Real.arccos (-(#T.C : ℝ) / √((#T.A + #T.C) * (#T.B + #T.C))) := by
-  have ha : (0 : ℝ) < #T.A := Nat.cast_pos.mpr T.A_nonempty.card_pos
-  have hb : (0 : ℝ) < #T.B := Nat.cast_pos.mpr T.B_nonempty.card_pos
-  have hc : (0 : ℝ) < #T.C := Nat.cast_pos.mpr T.C_nonempty.card_pos
+  obtain ⟨ha, hb, hc⟩ := T.cladeSizes_pos
   have hk : 0 < (#T.A : ℝ) * #T.B * #T.C / T.sz := by rw [sz]; positivity
   obtain ⟨h1, h2, h3, h4, h5, h6, -⟩ := inner_rays_rooted (rfl : (#T.A : ℝ) = #T.A) rfl rfl
     (by rw [sz] : _ = T.sz) T.A_nonempty T.B_nonempty T.C_nonempty T.disjoint_AB T.disjoint_AC
@@ -929,9 +903,7 @@ theorem finrank_span_resolutionRay_equidistant (hAB : T.Resolves T.A T.B ρAB)
       {resolutionRay (partitionDelta '' T.K) (partitionDelta ρAB),
         resolutionRay (partitionDelta '' T.K) (partitionDelta ρAC),
         resolutionRay (partitionDelta '' T.K) (partitionDelta ρBC)}) = 2 := by
-  have ha : (0 : ℝ) < #T.A := Nat.cast_pos.mpr T.A_nonempty.card_pos
-  have hb : (0 : ℝ) < #T.B := Nat.cast_pos.mpr T.B_nonempty.card_pos
-  have hc : (0 : ℝ) < #T.C := Nat.cast_pos.mpr T.C_nonempty.card_pos
+  obtain ⟨ha, hb, hc⟩ := T.cladeSizes_pos
   obtain ⟨h1, h2, -, h4, -, -, h7⟩ := inner_rays_rooted (rfl : (#T.A : ℝ) = #T.A) rfl rfl
     (by rw [sz] : _ = T.sz) T.A_nonempty T.B_nonempty T.C_nonempty T.disjoint_AB T.disjoint_AC
     T.disjoint_BC
@@ -962,9 +934,7 @@ theorem resolutionAngles_equidistant_eq_iff (hAB : T.Resolves T.A T.B ρAB)
       resolutionAngle (partitionDelta '' T.K) (partitionDelta ρAB) (partitionDelta ρBC) =
         resolutionAngle (partitionDelta '' T.K) (partitionDelta ρAC) (partitionDelta ρBC)) ↔
       #T.A = #T.B ∧ #T.B = #T.C := by
-  have ha : (0 : ℝ) < #T.A := Nat.cast_pos.mpr T.A_nonempty.card_pos
-  have hb : (0 : ℝ) < #T.B := Nat.cast_pos.mpr T.B_nonempty.card_pos
-  have hc : (0 : ℝ) < #T.C := Nat.cast_pos.mpr T.C_nonempty.card_pos
+  obtain ⟨ha, hb, hc⟩ := T.cladeSizes_pos
   obtain ⟨e1, e2, e3⟩ := T.angles hAB hAC hBC
   rw [e1, e2, e3]
   set a : ℝ := (#T.A : ℝ)
@@ -1003,14 +973,8 @@ theorem resolutionAngles_equidistant_of_card_eq (hAB : T.Resolves T.A T.B ρAB)
         2 * Real.pi / 3 ∧
       resolutionAngle (partitionDelta '' T.K) (partitionDelta ρAC) (partitionDelta ρBC) =
         2 * Real.pi / 3 := by
-  have ha : (0 : ℝ) < #T.A := Nat.cast_pos.mpr T.A_nonempty.card_pos
   obtain ⟨e1, e2, e3⟩ := T.angles hAB hAC hBC
-  rw [e1, e2, e3, ← h₂, ← h₁]
-  have : -(#T.A : ℝ) / √((#T.A + #T.A) * (#T.A + #T.A)) = -(1 / 2) := by
-    rw [show ((#T.A : ℝ) + #T.A) * (#T.A + #T.A) = (2 * #T.A) ^ 2 by ring,
-      Real.sqrt_sq (by positivity)]
-    field_simp
-  rw [this, arccos_neg_one_half]
+  rw [e1, e2, e3, ← h₂, ← h₁, ← mul_two, arccos_balanced T.cladeSizes_pos.1]
   exact ⟨rfl, rfl, rfl⟩
 
 end EquidistantTritomy
@@ -1062,18 +1026,9 @@ private theorem inner_splitDelta_blockDelta (hU : U ⊆ W) (hWV : Disjoint W V) 
 -- A split with a side inside the block `W` misses the pairs between two blocks other than `W`.
 private theorem inner_splitDelta_blockDelta_eq_zero (hU : U ⊆ W) (hWX : Disjoint W X)
     (hWY : Disjoint W Y) : ⟪splitDelta U, blockDelta X Y⟫_ℝ = 0 := by
-  rw [splitDelta_def, blockDelta_def, blockDelta_def, inner_pairIndicator_pairIndicator]
-  norm_cast
-  rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
-  rintro ⟨z, hz⟩ hmem
-  induction z using Sym2.ind with
-  | _ x y =>
-    have h1 : x ∈ U → x ∉ X := fun h => Finset.disjoint_left.mp hWX (hU h)
-    have h2 : y ∈ U → y ∉ X := fun h => Finset.disjoint_left.mp hWX (hU h)
-    have h3 : x ∈ U → x ∉ Y := fun h => Finset.disjoint_left.mp hWY (hU h)
-    have h4 : y ∈ U → y ∉ Y := fun h => Finset.disjoint_left.mp hWY (hU h)
-    simp only [Finset.mem_inter, mk_mem_crossPairs, Finset.mem_compl] at hmem
-    tauto
+  rw [splitDelta_def]
+  exact inner_blockDelta_eq_zero (Or.inl (Finset.disjoint_of_subset_left hU hWX))
+    (Or.inl (Finset.disjoint_of_subset_left hU hWY))
 
 -- A combination of the six block pseudometrics of four blocks.
 private noncomputable def comb6 (W X Y Z : Finset (Fin n)) (c₁ c₂ c₃ c₄ c₅ c₆ : ℝ) :
@@ -1094,29 +1049,21 @@ private theorem inner_comb6 (hWX : Disjoint W X) (hWY : Disjoint W Y) (hWZ : Dis
     hWZ.symm, hXY.symm, hXZ.symm, hYZ.symm, true_or, or_true]
   ring
 
+private theorem splitDelta_of_cover (hUV : Disjoint U V) (hcover : U ∪ V = univ) :
+    splitDelta U = blockDelta U V := by
+  have h : IsCompl U V := ⟨hUV, codisjoint_iff.mpr hcover⟩
+  rw [splitDelta_def, h.compl_eq]
+
 -- The split pseudometric of one of four blocks covering the leaves.
 private theorem splitDelta_block (hcover : W ∪ X ∪ Y ∪ Z = univ) (hWX : Disjoint W X)
     (hWY : Disjoint W Y) (hWZ : Disjoint W Z) (hXY : Disjoint X Y) (hXZ : Disjoint X Z)
     (hYZ : Disjoint Y Z) :
     splitDelta W = blockDelta W X + blockDelta W Y + blockDelta W Z := by
-  have hc : Wᶜ = X ∪ Y ∪ Z := by
-    ext a
-    simp only [Finset.mem_compl, Finset.mem_union]
-    constructor
-    · intro ha
-      have : a ∈ W ∪ X ∪ Y ∪ Z := hcover ▸ Finset.mem_univ a
-      simp only [Finset.mem_union] at this
-      rcases this with ((h | h) | h) | h
-      · exact absurd h ha
-      · exact Or.inl (Or.inl h)
-      · exact Or.inl (Or.inr h)
-      · exact Or.inr h
-    · rintro ((h | h) | h) hW
-      · exact Finset.disjoint_left.mp hWX hW h
-      · exact Finset.disjoint_left.mp hWY hW h
-      · exact Finset.disjoint_left.mp hWZ hW h
-  rw [splitDelta_def, hc, blockDelta_union_right (Finset.disjoint_union_left.mpr ⟨hXZ, hYZ⟩)
-    (Finset.disjoint_union_left.mpr ⟨hWX.symm, hWY.symm⟩), blockDelta_union_right hXY hWX.symm]
+  have hWXY : Disjoint W (X ∪ Y) := Finset.disjoint_union_right.mpr ⟨hWX, hWY⟩
+  have hd : Disjoint W (X ∪ Y ∪ Z) := Finset.disjoint_union_right.mpr ⟨hWXY, hWZ⟩
+  rw [splitDelta_of_cover hd (by simpa only [Finset.union_assoc] using hcover),
+    blockDelta_union_right (Finset.disjoint_union_left.mpr ⟨hXZ, hYZ⟩) hWXY.symm,
+    blockDelta_union_right hXY hWX.symm]
 
 -- The split pseudometric of the union of two of four blocks covering the leaves.
 private theorem splitDelta_union_block (hcover : W ∪ X ∪ Y ∪ Z = univ) (hWX : Disjoint W X)
@@ -1124,25 +1071,12 @@ private theorem splitDelta_union_block (hcover : W ∪ X ∪ Y ∪ Z = univ) (hW
     (hYZ : Disjoint Y Z) :
     splitDelta (W ∪ X) =
       blockDelta W Y + blockDelta W Z + blockDelta X Y + blockDelta X Z := by
-  have hc : (W ∪ X)ᶜ = Y ∪ Z := by
-    ext a
-    simp only [Finset.mem_compl, Finset.mem_union]
-    constructor
-    · intro ha
-      have : a ∈ W ∪ X ∪ Y ∪ Z := hcover ▸ Finset.mem_univ a
-      simp only [Finset.mem_union] at this
-      rcases this with ((h | h) | h) | h
-      · exact absurd (Or.inl h) ha
-      · exact absurd (Or.inr h) ha
-      · exact Or.inl h
-      · exact Or.inr h
-    · rintro (h | h) (hW | hW)
-      · exact Finset.disjoint_left.mp hWY hW h
-      · exact Finset.disjoint_left.mp hXY hW h
-      · exact Finset.disjoint_left.mp hWZ hW h
-      · exact Finset.disjoint_left.mp hXZ hW h
-  rw [splitDelta_def, hc, blockDelta_union_left hWX (Finset.disjoint_union_right.mpr ⟨hWY, hWZ⟩),
-    blockDelta_union_right hYZ hWY.symm, blockDelta_union_right hYZ hXY.symm]
+  have hWYZ : Disjoint W (Y ∪ Z) := Finset.disjoint_union_right.mpr ⟨hWY, hWZ⟩
+  have hd : Disjoint (W ∪ X) (Y ∪ Z) :=
+    Finset.disjoint_union_left.mpr ⟨hWYZ, Finset.disjoint_union_right.mpr ⟨hXY, hXZ⟩⟩
+  rw [splitDelta_of_cover hd (by rw [← Finset.union_assoc]; exact hcover),
+    blockDelta_union_left hWX hWYZ, blockDelta_union_right hYZ hWY.symm,
+    blockDelta_union_right hYZ hXY.symm]
   abel
 
 private theorem inner_splitDelta_comb6_W (hU : U ⊆ W) (hWX : Disjoint W X) (hWY : Disjoint W Y)
@@ -1374,11 +1308,13 @@ private theorem inner_rays :
   · simp only [uAB, uAC, uAD, comb6]
     module
 
+private theorem blockSizes_pos :
+    (0 : ℝ) < #T.A ∧ (0 : ℝ) < #T.B ∧ (0 : ℝ) < #T.C ∧ (0 : ℝ) < #T.D :=
+  ⟨Nat.cast_pos.mpr T.A_nonempty.card_pos, Nat.cast_pos.mpr T.B_nonempty.card_pos,
+    Nat.cast_pos.mpr T.C_nonempty.card_pos, Nat.cast_pos.mpr T.D_nonempty.card_pos⟩
+
 private theorem nrm_pos : 0 < T.nrm := by
-  have ha : (0 : ℝ) < #T.A := Nat.cast_pos.mpr T.A_nonempty.card_pos
-  have hb : (0 : ℝ) < #T.B := Nat.cast_pos.mpr T.B_nonempty.card_pos
-  have hc : (0 : ℝ) < #T.C := Nat.cast_pos.mpr T.C_nonempty.card_pos
-  have hd : (0 : ℝ) < #T.D := Nat.cast_pos.mpr T.D_nonempty.card_pos
+  obtain ⟨ha, hb, hc, hd⟩ := T.blockSizes_pos
   rw [nrm]
   positivity
 
@@ -1439,10 +1375,7 @@ theorem resolutionAngle_unrooted :
     resolutionAngle (splitDelta '' T.splits) (splitDelta (T.A ∪ T.B)) (splitDelta (T.A ∪ T.C)) =
       Real.arccos (-((#T.B : ℝ) * #T.C + #T.A * #T.D) /
         √((#T.A + #T.B) * (#T.A + #T.C) * (#T.B + #T.D) * (#T.C + #T.D))) := by
-  have ha : (0 : ℝ) < #T.A := Nat.cast_pos.mpr T.A_nonempty.card_pos
-  have hb : (0 : ℝ) < #T.B := Nat.cast_pos.mpr T.B_nonempty.card_pos
-  have hc : (0 : ℝ) < #T.C := Nat.cast_pos.mpr T.C_nonempty.card_pos
-  have hd : (0 : ℝ) < #T.D := Nat.cast_pos.mpr T.D_nonempty.card_pos
+  obtain ⟨ha, hb, hc, hd⟩ := T.blockSizes_pos
   have hN := T.nrm_pos
   obtain ⟨h1, h2, -, h4, -, -, -⟩ := T.inner_rays
   rw [resolutionAngle_def, T.rays.1, T.rays.2.1, angle_smul_left_of_pos _ _ (by positivity),
@@ -1470,10 +1403,7 @@ theorem finrank_span_resolutionRay_unrooted :
       {resolutionRay (splitDelta '' T.splits) (splitDelta (T.A ∪ T.B)),
         resolutionRay (splitDelta '' T.splits) (splitDelta (T.A ∪ T.C)),
         resolutionRay (splitDelta '' T.splits) (splitDelta (T.A ∪ T.D))}) = 2 := by
-  have ha : (0 : ℝ) < #T.A := Nat.cast_pos.mpr T.A_nonempty.card_pos
-  have hb : (0 : ℝ) < #T.B := Nat.cast_pos.mpr T.B_nonempty.card_pos
-  have hc : (0 : ℝ) < #T.C := Nat.cast_pos.mpr T.C_nonempty.card_pos
-  have hd : (0 : ℝ) < #T.D := Nat.cast_pos.mpr T.D_nonempty.card_pos
+  obtain ⟨ha, hb, hc, hd⟩ := T.blockSizes_pos
   have hN := T.nrm_pos
   obtain ⟨h1, h2, -, h4, -, -, h7⟩ := T.inner_rays
   obtain ⟨r1, r2, r3⟩ := T.rays
@@ -1511,7 +1441,7 @@ theorem resolutionAngles_unrooted_of_card_eq_one (hB : #T.B = 1) (hC : #T.C = 1)
           (splitDelta (T.A ∪ T.D)) = 2 * Real.pi / 3 ∧
       resolutionAngle (splitDelta '' T.splits) (splitDelta (T.A ∪ T.C))
           (splitDelta (T.A ∪ T.D)) = 2 * Real.pi / 3 := by
-  have ha : (0 : ℝ) < #T.A := Nat.cast_pos.mpr T.A_nonempty.card_pos
+  have ha := T.blockSizes_pos.1
   have hN := T.nrm_pos
   obtain ⟨h1, h2, h3, h4, h5, h6, -⟩ := T.inner_rays
   obtain ⟨r1, r2, r3⟩ := T.rays
@@ -1523,9 +1453,7 @@ theorem resolutionAngles_unrooted_of_card_eq_one (hB : #T.B = 1) (hC : #T.C = 1)
   have e : ∀ s P Q : ℝ, s = -(#T.A + 1) → P = (#T.A + 1) * 2 → Q = (#T.A + 1) * 2 →
       Real.arccos (s / √(P * Q)) = 2 * Real.pi / 3 := by
     rintro s P Q rfl rfl rfl
-    rw [show ((#T.A : ℝ) + 1) * 2 * ((#T.A + 1) * 2) = (2 * (#T.A + 1)) ^ 2 by ring,
-      Real.sqrt_sq (by positivity), show -((#T.A : ℝ) + 1) / (2 * (#T.A + 1)) = -(1 / 2) by
-        field_simp, arccos_neg_one_half]
+    exact arccos_balanced (by positivity)
   refine ⟨?_, ?_, ?_⟩
   · rw [angle_eq_arccos_of_inner hK (by positivity) (by positivity) h4 h1 h2]
     exact e _ _ _ (by ring) (by ring) (by ring)

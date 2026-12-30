@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Ported from fairinternal/formal-math at `9db2af32bec4c1fe1731f17c030e9410961257ed`.
 Original formalization by Zeina Migeed (@migeed-z); ported with permission.
 -/
 
@@ -24,7 +23,7 @@ preparation, and congruence of weak bisimilarity under parallel composition.
 
 namespace CslibTest.Languages.CCS.WeakParallel
 
-open Cslib.CCS Cslib.CCS.Process
+open Cslib.CCS CSLibExt.CCS.FiniteProcess
 open Cslib.LTS
 
 inductive Channel where
@@ -32,7 +31,7 @@ inductive Channel where
   | response
   deriving DecidableEq
 
-abbrev Process := Cslib.CCS.Process (Cslib.CCS.Label Channel)
+abbrev Process := CSLibExt.CCS.FiniteProcess (Cslib.CCS.Label Channel)
 abbrev Action := Cslib.CCS.Label Channel
 
 /-- The ordinary public import supplies the canonical silent-label instance. -/
@@ -133,8 +132,8 @@ example (process : Process) :
       (.parallel .nil process) process :=
   parallel_nil_left_weaklyBisimilar process
 
-#print axioms Cslib.CCS.Process.weakComplementary_parallel
-#print axioms Cslib.CCS.Process.parallel_weaklyBisimilar_congr
-#print axioms Cslib.CCS.Process.parallel_rootedWeaklyBisimilar_congr
+#print axioms CSLibExt.CCS.FiniteProcess.weakComplementary_parallel
+#print axioms CSLibExt.CCS.FiniteProcess.parallel_weaklyBisimilar_congr
+#print axioms CSLibExt.CCS.FiniteProcess.parallel_rootedWeaklyBisimilar_congr
 
 end CslibTest.Languages.CCS.WeakParallel

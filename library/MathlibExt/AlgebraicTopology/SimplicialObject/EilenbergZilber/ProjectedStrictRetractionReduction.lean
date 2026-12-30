@@ -130,6 +130,18 @@ theorem projected_shuffleBidegree_identity_of_cuts
   rw [Finset.sum_ite_eq']
   simp
 
+private lemma ιTensorObj_comp_tensorHom_shuffleComponent (p q : ℕ)
+    (f : (alternatingFaceMapComplex C).obj X ⟶ (alternatingFaceMapComplex C).obj X)
+    (g : (alternatingFaceMapComplex C).obj Y ⟶ (alternatingFaceMapComplex C).obj Y) :
+    HomologicalComplex.ιTensorObj ((alternatingFaceMapComplex C).obj X)
+        ((alternatingFaceMapComplex C).obj Y) p q (p + q) rfl ≫
+      (HomologicalComplex.tensorHom f g).f (p + q) ≫ shuffleComponent X Y (p + q) =
+    (f.f p ⊗ₘ g.f q) ≫ shuffleBidegree X Y p q := by
+  rw [HomologicalComplex.ι_mapBifunctorMap_assoc, ιTensorObj_comp_shuffleComponent,
+    eqToHom_refl, Category.comp_id]
+  dsimp only [curriedTensor]
+  rw [← MonoidalCategory.tensorHom_def_assoc]
+
 set_option backward.isDefEq.respectTransparency false in
 /-- The cutwise identities in each bidegree give the projector-sandwiched
 shuffle/Alexander--Whitney identity on the alternating complex. -/
@@ -183,50 +195,7 @@ theorem projected_alternatingMap_comp_alexanderWhitney_of_bidegrees
   subst n
   simp only [HomologicalComplex.comp_f, alternatingMap_f,
     AlgebraicTopology.AlexanderWhitney.alternatingMap_f]
-  rw [HomologicalComplex.ι_mapBifunctorMap_assoc]
-  dsimp only [curriedTensor]
-  rw [← MonoidalCategory.tensorHom_def_assoc]
-  have hShuffle :
-      ((PInfty : (AlgebraicTopology.alternatingFaceMapComplex C).obj X ⟶ _).f p ⊗ₘ
-          (PInfty : (AlgebraicTopology.alternatingFaceMapComplex C).obj Y ⟶ _).f q) ≫
-        HomologicalComplex.ιTensorObj
-          ((AlgebraicTopology.alternatingFaceMapComplex C).obj X)
-          ((AlgebraicTopology.alternatingFaceMapComplex C).obj Y)
-          p q (p + q) rfl ≫
-        shuffleComponent X Y (p + q) ≫
-        AlgebraicTopology.AlexanderWhitney.alternatingComponent X Y (p + q) ≫
-        (HomologicalComplex.tensorHom
-          (K₁ := (AlgebraicTopology.alternatingFaceMapComplex C).obj X)
-          (K₂ := (AlgebraicTopology.alternatingFaceMapComplex C).obj Y)
-          (L₁ := (AlgebraicTopology.alternatingFaceMapComplex C).obj X)
-          (L₂ := (AlgebraicTopology.alternatingFaceMapComplex C).obj Y)
-          (PInfty : (AlgebraicTopology.alternatingFaceMapComplex C).obj X ⟶ _)
-          (PInfty : (AlgebraicTopology.alternatingFaceMapComplex C).obj Y ⟶ _)).f (p + q) =
-      ((PInfty : (AlgebraicTopology.alternatingFaceMapComplex C).obj X ⟶ _).f p ⊗ₘ
-          (PInfty : (AlgebraicTopology.alternatingFaceMapComplex C).obj Y ⟶ _).f q) ≫
-        shuffleBidegree X Y p q ≫
-        AlgebraicTopology.AlexanderWhitney.alternatingComponent X Y (p + q) ≫
-        (HomologicalComplex.tensorHom
-          (K₁ := (AlgebraicTopology.alternatingFaceMapComplex C).obj X)
-          (K₂ := (AlgebraicTopology.alternatingFaceMapComplex C).obj Y)
-          (L₁ := (AlgebraicTopology.alternatingFaceMapComplex C).obj X)
-          (L₂ := (AlgebraicTopology.alternatingFaceMapComplex C).obj Y)
-          (PInfty : (AlgebraicTopology.alternatingFaceMapComplex C).obj X ⟶ _)
-          (PInfty : (AlgebraicTopology.alternatingFaceMapComplex C).obj Y ⟶ _)).f (p + q) := by
-    simpa only [Category.assoc, eqToHom_refl, Category.comp_id] using congrArg
-      (fun t =>
-        ((PInfty : (AlgebraicTopology.alternatingFaceMapComplex C).obj X ⟶ _).f p ⊗ₘ
-            (PInfty : (AlgebraicTopology.alternatingFaceMapComplex C).obj Y ⟶ _).f q) ≫
-          t ≫ AlgebraicTopology.AlexanderWhitney.alternatingComponent X Y (p + q) ≫
-          (HomologicalComplex.tensorHom
-            (K₁ := (AlgebraicTopology.alternatingFaceMapComplex C).obj X)
-            (K₂ := (AlgebraicTopology.alternatingFaceMapComplex C).obj Y)
-            (L₁ := (AlgebraicTopology.alternatingFaceMapComplex C).obj X)
-            (L₂ := (AlgebraicTopology.alternatingFaceMapComplex C).obj Y)
-            (PInfty : (AlgebraicTopology.alternatingFaceMapComplex C).obj X ⟶ _)
-            (PInfty : (AlgebraicTopology.alternatingFaceMapComplex C).obj Y ⟶ _)).f (p + q))
-      (ιTensorObj_comp_shuffleComponent X Y p q (p + q) rfl)
-  exact hShuffle.trans
-    (projected_shuffleBidegree_identity_of_cuts X Y p q (hbidegree p q))
+  rw [reassoc_of% (ιTensorObj_comp_tensorHom_shuffleComponent X Y p q)]
+  exact projected_shuffleBidegree_identity_of_cuts X Y p q (hbidegree p q)
 
 end AlgebraicTopology.EilenbergZilber

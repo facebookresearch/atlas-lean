@@ -12,6 +12,17 @@ import MathlibExt.Combinatorics.RationalSimplicialHomologyShared
 
 open MathlibExt.Combinatorics.RationalSimplicialHomologyShared
 
+-- Skeletons neither add an empty face to the void complex nor discard one already present.
+example {K : Finset (Finset ℕ)} (hK : IsSimplicialComplex K) (k : ℕ) :
+    ∅ ∈ (hK.skeleton k).val ↔ ∅ ∈ K := by
+  simp [IsSimplicialComplex.skeleton]
+
+-- The edge first appears at level one, while both vertices survive at level zero.
+example : let K := ({0, 1} : Finset ℕ).powerset
+    let hK : IsSimplicialComplex K := fun _ hσ _ hτσ =>
+      Finset.mem_powerset.mpr (hτσ.trans (Finset.mem_powerset.mp hσ))
+    (hK.skeleton 0).val = {∅, {0}, {1}} ∧ (hK.skeleton 1).val = K := by decide
+
 -- The middle vertex of the oriented triangle contributes the negative boundary coefficient.
 example : let K := ({0, 1, 2} : Finset ℕ).powerset
     boundaryMatrix K 2 ⟨{0, 2}, by decide⟩ ⟨{0, 1, 2}, by decide⟩ = -1 := by decide +kernel

@@ -59,12 +59,13 @@ theorem isUnit_ofMatrix_diagonal [Semiring R] (d : ι → R) (hd : ∀ i, IsUnit
         rfl }
   exact w.isUnit
 
-/-- Let `ι` be a finite index type with decidable equality. Let `R` be a possibly nonunital semiring.
-The star on `R` is an additive involution reversing products. For `d : ι → R`. Assume `∀ i,
-IsStarProjection (d i)`. A finite diagonal of star projections is a star projection in the matrix
-copy.
+/-- Let `ι` be a finite index type with decidable equality. Let `R` be a possibly nonunital,
+not necessarily associative semiring. The star on `R` is an additive involution; it need not
+reverse products. For `d : ι → R`. Assume `∀ i, IsStarProjection (d i)`. A finite diagonal of star
+projections is a star projection in the matrix copy. The case of an associative semiring whose
+star reverses products (a star ring) is a special case.
 -/
-theorem isStarProjection_ofMatrix_diagonal [NonUnitalSemiring R] [StarRing R]
+theorem isStarProjection_ofMatrix_diagonal [NonUnitalNonAssocSemiring R] [StarAddMonoid R]
     (d : ι → R) (hd : ∀ i, IsStarProjection (d i)) :
     IsStarProjection (ofMatrix (Matrix.diagonal d)) := by
   refine ⟨?_, ?_⟩

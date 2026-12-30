@@ -1146,9 +1146,6 @@ private theorem Q1_eq {K : Type*} [Field K] [NumberField K] (E : EisModel K)
       exact master_bwd E (by rw [hN]; omega)
         (Or.inr (Or.inr (Or.inl ⟨hdvd, by rw [hN]; norm_num only; omega⟩)))
 
-private theorem absNorm_lit {K : Type*} [Field K] [NumberField K] (E : EisModel K) (n : ℕ) :
-    Ideal.absNorm (Ideal.span {((n : ℕ) : 𝓞 K)}) = n ^ 2 := absNorm_natCast E n
-
 private theorem Q2_eq {K : Type*} [Field K] [NumberField K] (E : EisModel K)
     [IsPrincipalIdealRing (𝓞 K)] :
     quadSchatunowskySet K 2 =
@@ -1225,7 +1222,7 @@ private theorem Q2_eq {K : Type*} [Field K] [NumberField K] (E : EisModel K)
         rw [e]
         exact h'.trans (dvd_mul_left _ _)
       have h14 : Ideal.absNorm (Ideal.span {(14 : 𝓞 K)}) = 196 := by
-        have := absNorm_lit E 14
+        have := absNorm_natCast E 14
         simp only [Nat.cast_ofNat] at this
         rw [this]
         norm_num
@@ -1280,7 +1277,7 @@ private theorem Q3_eq {K : Type*} [Field K] [NumberField K] (E : EisModel K)
       by_cases hg4 : Ideal.absNorm (Ideal.span {γ}) ≤ 4
       · have h7γ : Ideal.absNorm (Ideal.span {((7 : ℕ) : 𝓞 K) * γ}) =
             49 * Ideal.absNorm (Ideal.span {γ}) := by
-          rw [absNorm_span_mul, absNorm_lit E]
+          rw [absNorm_span_mul, absNorm_natCast E]
           ring
         exact Or.inr (Or.inr (Or.inl ⟨((7 : ℕ) : 𝓞 K) * γ, E.ζ - 1, absNorm_pi E, by omega,
           by omega, by push_cast; ring⟩))
@@ -1316,7 +1313,7 @@ private theorem Q3_eq {K : Type*} [Field K] [NumberField K] (E : EisModel K)
         rw [e]
         exact h'.trans (dvd_mul_left _ _)
       have h14 : Ideal.absNorm (Ideal.span {(14 : 𝓞 K)}) = 196 := by
-        have := absNorm_lit E 14
+        have := absNorm_natCast E 14
         simp only [Nat.cast_ofNat] at this
         rw [this]
         norm_num
@@ -1333,7 +1330,7 @@ private theorem Q3_eq {K : Type*} [Field K] [NumberField K] (E : EisModel K)
         rw [e]
         exact h'.trans hassoc.symm.dvd
       have h182 : Ideal.absNorm (Ideal.span {(182 : 𝓞 K)}) = 33124 := by
-        have := absNorm_lit E 182
+        have := absNorm_natCast E 182
         simp only [Nat.cast_ofNat] at this
         rw [this]
         norm_num
@@ -1350,7 +1347,7 @@ private theorem Q1_max {K : Type*} [Field K] [NumberField K] (E : EisModel K)
           (Ideal.absNorm (Ideal.span {α}) = Ideal.absNorm (Ideal.span {(4 * π)}) →
             Associated α (4 * π)) := by
   have h4 : Ideal.absNorm (Ideal.span {(4 : 𝓞 K)}) = 16 := by
-    have := absNorm_lit E 4
+    have := absNorm_natCast E 4
     simp only [Nat.cast_ofNat] at this
     rw [this]
     norm_num
@@ -1399,7 +1396,7 @@ private theorem Q2_max {K : Type*} [Field K] [NumberField K] (E : EisModel K)
         (Ideal.absNorm (Ideal.span {α}) = Ideal.absNorm (Ideal.span {(42 : 𝓞 K)}) →
           Associated α 42) := by
   have h42 : Ideal.absNorm (Ideal.span {(42 : 𝓞 K)}) = 1764 := by
-    have := absNorm_lit E 42
+    have := absNorm_natCast E 42
     simp only [Nat.cast_ofNat] at this
     rw [this]
     norm_num
@@ -1445,7 +1442,7 @@ private theorem Q3_max {K : Type*} [Field K] [NumberField K] (E : EisModel K)
           (Ideal.absNorm (Ideal.span {α}) = Ideal.absNorm (Ideal.span {(182 * π)}) →
             Associated α (182 * π)) := by
   have h182 : Ideal.absNorm (Ideal.span {(182 : 𝓞 K)}) = 33124 := by
-    have := absNorm_lit E 182
+    have := absNorm_natCast E 182
     simp only [Nat.cast_ofNat] at this
     rw [this]
     norm_num

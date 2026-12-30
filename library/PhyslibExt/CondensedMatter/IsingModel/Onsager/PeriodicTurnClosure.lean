@@ -486,8 +486,7 @@ lemma ons_mem_outsideConnector_vertices_dropLast
   simpa [ons_outsideConnectorVertexList, eq_comm] using hz
 
 lemma ons_outsideConnectorVertexList_nodup
-    (dx dy top : ℤ) (hdx : 0 < dx) (hdy : dy < top)
-    (_htop : 0 < top) :
+    (dx dy top : ℤ) (hdx : 0 < dx) (hdy : dy < top) :
     (ons_outsideConnectorVertexList dx dy top).Nodup := by
   simp [ons_outsideConnectorVertexList, List.nodup_append]
   repeat' apply And.intro
@@ -510,7 +509,7 @@ lemma ons_outsideConnector_vertices_dropLast_nodup
     (htop : 0 < top) :
     (ons_pathVertices (ons_outsideConnector dx dy top)).dropLast.Nodup := by
   rw [ons_outsideConnector_vertices_dropLast_eq dx dy top hdx hdy htop]
-  exact ons_outsideConnectorVertexList_nodup dx dy top hdx hdy htop
+  exact ons_outsideConnectorVertexList_nodup dx dy top hdx hdy
 
 lemma ons_pathDisplacement_not_mem_dropLast_of_vertices_nodup
     (l : List (Fin 4)) (hnodup : (ons_pathVertices l).Nodup) :

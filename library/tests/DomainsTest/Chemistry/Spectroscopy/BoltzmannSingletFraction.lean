@@ -36,6 +36,19 @@ private theorem canonical_shifted_energies_check (E : ℝ) :
   simpa using boltzmannProb_singlet (E + Real.log 2) E 1 1 (by norm_num) |>.trans
     (by simpa using positive_gap_check (k_B := 1) (T := 1) zero_lt_one zero_lt_one)
 
+-- A fifth level contributes to the partition function, but not to the conditional fraction.
+open Chemistry.FiniteEnsembles in
+private theorem conditioning_check (E_S E_T E_other : ℝ) :
+    let E := ![E_S, E_T, E_T, E_T, E_other]
+    let n := fun i : Fin 4 => boltzmannProb E 1 i.castSucc
+    n 0 / (∑ i, n i) = singletFraction (E_S - E_T) 1 1 := by
+  intro E n
+  refine ((equilibrium_singletFraction zero_lt_one zero_lt_one).1 E_S E_T n ?_).2
+  refine ⟨(partitionFunction E 1)⁻¹, inv_pos.mpr (partitionFunction_pos E 1), fun i => ?_⟩
+  have hE : E i.castSucc = ![E_S, E_T, E_T, E_T] i := by fin_cases i <;> rfl
+  simp only [n, boltzmannProb, hE, one_mul, div_one]
+  exact div_eq_inv_mul _ _
+
 private theorem inverted_gap_check {k_B T : ℝ} (hk : 0 < k_B) (hT : 0 < T) :
     singletFraction (-(k_B * T * Real.log 3)) k_B T = 1 / 2 := by
   rw [singletFraction, neg_div, mul_div_cancel_left₀ _ (mul_pos hk hT).ne', Real.exp_neg,

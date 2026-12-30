@@ -27,12 +27,12 @@ For HyperLTL, single-trace satisfiability coincides with LTL satisfiability and 
 - [Common stuttering expansions preserve the configuration sequence](stuttering-preserves-configurations.md)
 - [Temporal test for one-segment-shifted alignment](shifted-segment-alignment.md)
 - [Temporal test for a machine step between aligned segments](aligned-counter-successor-test.md)
+- [A two-variable asynchronous HyperLTL sentence for counter-machine recurrence](two-variable-recurrence-sentence.md)
+- [Singleton models of the recurrence sentence and recurrent computations](recurrence-singleton-model-equivalence.md)
 
 ## Expansion
 
-The source problem is recurrence for a nondeterministic two-counter machine: a computation starts with the designated initial transition and both counters zero, and must use the designated recurrent transition infinitely often. The segment code represents configurations over $\Delta\cup\{c_1,c_2,\#,\mathit{beg},\mathit{pad}\}$. Stuttering invariance identifies the configuration sequences of the two readings of one trace. The boundary test aligns segment $i$ of the first reading with segment $i+1$ of the second for $i\ge 2$, and the local successor test checks the machine step at each such boundary.
-
-The remaining step is to assemble the two-variable sentence $\varphi_M=\exists x_1\,\exists x_2\,\mathsf E\psi$ and prove the singleton-model equivalence. The matrix must enforce infinite concatenations of well-formed segments on both readings, the zero-counter initial configuration and its immediate successor on the first reading (accounting for the normalization that the initial transition increments the first counter), and infinitely many occurrences of the recurrent transition. It must also impose shifted alignment and the local successor test at every aligned boundary after the initial segments. For soundness, recover the recurrent computation from the two readings induced by a satisfying fair trajectory. For completeness, show how a recurrent computation yields one trace with padding and a fair trajectory realizing the required alignment, with at least one variable advancing at each global step.
+The remaining prerequisite is a computable reduction from recurrence of instruction 1 in the linked two-counter machine problem to recurrence of a designated transition in a machine whose initial transition increments counter 1.
 
 ## Sources
 

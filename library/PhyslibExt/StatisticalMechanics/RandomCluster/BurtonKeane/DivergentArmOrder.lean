@@ -34,9 +34,10 @@ and the trifurcation count.
 ## i. Overview
 
 Tree selection is single-cut branch separation `daep2_SingleCutBranchSeparation ω n`
-(SingleCutSeparation). An arm placement `fsp_ArmPlacement` puts `b x` and `b y` in arms at `x` that
-are disconnected without `x`. The rooted arm order `fsp_RootedArmOrder` asks for such placements and
-gives tree selectors. `fsp_armWitness ω x v` chooses the neighbour of `x` through which `v` is
+(SingleCutSeparation). An arm placement `fsp_ArmPlacement` puts `b x` and `b y` in different
+clusters once the edges at `x` are closed (that they are connected to `x` is not required). The
+rooted arm order `fsp_RootedArmOrder` asks for such placements and gives tree selectors.
+`fsp_armWitness ω x v` chooses the neighbour of `x` through which `v` is
 reached. The divergent arm order `fsp_DivergentArmOrder` asks the arm witnesses of connected
 trifurcations to lie in different arms and gives the rooted arm order. All give the count bound;
 they hold with no trifurcation, one, or two.
@@ -81,8 +82,9 @@ variable {d : ℕ}
 
 /-! ## A. Arm placements and the rooted order -/
 
-/-- `b x` and `b y` lie in arms at `x` through sites `a`, `c` that are disconnected after `x` is
-removed. -/
+/-- After the edges at `x` are closed, `b x` is connected to a site `a` and `b y` to a site `c`,
+with `a` and `c` disconnected. That `b x` and `b y` are connected to `x` and differ from it is not
+required. -/
 def fsp_ArmPlacement (ω : ConfigSpace (Sym2 (Site d))) (b : Site d → Site d) (x y : Site d) :
     Prop :=
   ∃ a c : Site d, ¬ Connected d (removeSite x ω) a c ∧
@@ -249,7 +251,6 @@ lemma fsp_rootedArmOrder_of_uniqueTrif (ω : ConfigSpace (Sym2 (Site d))) (n : �
 
 lemma fsp_rootedArmOrder_of_twoTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x₀ y₀ : Site d} (b : Site d → Site d)
-    (hx0y0 : x₀ ≠ y₀)
     (htwo : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀ ∨ x = y₀)
     (hdata_x : b x₀ ∈ box d n ∧ Connected d ω x₀ (b x₀) ∧
       (cluster d (removeSites (tfc_trifFinset ω n) ω) (b x₀)).Infinite)

@@ -29,5 +29,6 @@ Adding two reversal-bounded counters to one-way checking stack automata makes no
 - [Emptiness Problem](emptiness-problem.md)
 - [Model](model.md)
 - [Checking stack automata with reversal-bounded counters](checking-stack-automata-with-reversal-bounded.md)
+- [Nondeterministic membership and deterministic emptiness for checking stacks with two counters](store-machine-membership-and-emptiness.md)
 - [Emptiness for deterministic checking stack automata with two counters is undecidable](emptiness-for-deterministic-checking-stack.md)
 - [Membership for nondeterministic checking stack automata with two counters is undecidable](membership-for-nondeterministic-checking-stack.md)

@@ -10,9 +10,15 @@ definitions.
 
 ## Expansion
 
-This node states a precise definition. A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
+- The correspondence between mass-action reaction rates and the holding times and jumps of the continuous-time Markov chain up to explosion.
 
-- Statement prerequisite: stochastic chemical reaction networks with mass-action propensities and their continuous-time Markov chain semantics.
+## Depends on
+
+- [Stochastic chemical reaction network](../../../Chemistry/chemical-kinetics/non-explosion-of-stochastic-reaction-networks/stochastic-crn.md)
+- [Stochastic mass-action propensity](../stochastic-mass-action-metabolic-control-and-flu/propensity.md)
+- [Total propensity of a stochastic reaction network](../../../Chemistry/chemical-kinetics/non-explosion-of-stochastic-reaction-networks/total-rate.md)
+- [State after one reaction firing](../stochastic-mass-action-metabolic-control-and-flu/fire.md)
+- [Jump kernel of a stochastic reaction network](../../../Chemistry/chemical-kinetics/non-explosion-of-stochastic-reaction-networks/jump-pmf.md)
 
 ## Sources
 

@@ -39,33 +39,7 @@ section SecondHurwitz
 open Filter Topology
 open MetaMathlibExt.CompleteQuotients (cq fract_cq_ne_zero revFn revFn_one revFn_succ one_lt_cq
   one_le_floor_cq rev_nonneg floor_cq_add_revFn_add_fract tendsto_convergent quality lt_quality_iff)
-
-private theorem quality_convergent {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) :
-    quality ξ (ξ.convergent k) =
-      (⌊cq ξ (k + 1)⌋ : ℝ) + revFn (fun i => ⌊cq ξ i⌋) (k + 1) + Int.fract (cq ξ (k + 1)) := by
-  have h := (convergent_quality_and_lagrange_limsup ξ hξ).1 (k + 1) (by omega)
-  change (-1 : ℝ) ^ (k + 1) / (((ξ.convergent (k + 1 - 1)).den : ℝ) ^ 2 *
-    ((ξ.convergent (k + 1 - 1) : ℝ) - ξ)) = (⌊cq ξ (k + 1)⌋ : ℝ) +
-      revFn (fun i ↦ ⌊cq ξ i⌋) (k + 1) + Int.fract (cq ξ (k + 1)) at h
-  rw [Nat.add_sub_cancel] at h
-  have hpos : 0 < (⌊cq ξ (k + 1)⌋ : ℝ) + revFn (fun i => ⌊cq ξ i⌋) (k + 1) +
-      Int.fract (cq ξ (k + 1)) := by
-    have h1 : 1 < cq ξ (k + 1) := one_lt_cq hξ (by omega)
-    have h2 := rev_nonneg hξ (k + 1)
-    rw [floor_cq_add_revFn_add_fract]
-    linarith [h1, h2]
-  have hdenpos : 0 < ((ξ.convergent k).den : ℝ) := by exact_mod_cast (ξ.convergent k).pos
-  rw [quality, ← abs_of_pos hpos, ← h, abs_div, abs_pow, abs_neg, abs_one, one_pow, abs_mul,
-    abs_of_pos (pow_pos hdenpos 2)]
-
--- The public limsup formula indexes cuts starting at zero, and convergent k uses cut k+1.
-private theorem limsup_quality_convergent {x : ℝ} (hx : Irrational x) :
-    nLagrangeApproximability 1 x = limsup (fun k ↦ (quality x (x.convergent k) : EReal)) atTop := by
-  let cut (k : ℕ) := (⌊cq x k⌋ : ℝ) + revFn (fun i ↦ ⌊cq x i⌋) k + Int.fract (cq x k)
-  have h : nLagrangeApproximability 1 x = limsup (fun k ↦ (cut k : EReal)) atTop :=
-    (convergent_quality_and_lagrange_limsup x hx).2
-  rw [h, ← limsup_nat_add (fun k ↦ (cut k : EReal)) 1]
-  exact limsup_congr (.of_forall fun k ↦ congrArg Real.toEReal (quality_convergent hx k).symm)
+open convergent_quality_and_lagrange_limsup (quality_convergent limsup_quality_convergent)
 
 private noncomputable abbrev back (x : ℝ) (k : ℕ) := revFn (fun i ↦ ⌊cq x i⌋) k
 private noncomputable abbrev digit (x : ℝ) (k : ℕ) := ⌊cq x k⌋

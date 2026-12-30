@@ -14,8 +14,8 @@ public import MathlibExt.Computability.Complexity
 /-!
 # EDGE DOMINATING SET: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.EdgeDominatingSetWanted`
-use, moved here unchanged so that their proofs can import them.
+These are the definitions of EDGE DOMINATING SET. `EdgeDominatingSetMemNP` proves that it belongs to
+NP, and `EdgeDominatingSetHardness` reduces SAT to it.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), EDGE DOMINATING SET; M.

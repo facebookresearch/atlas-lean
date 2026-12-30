@@ -10,7 +10,6 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import MathlibExt.NumberTheory.PrimeCounting.ResidueClass
-import Mathlib.Data.Int.CardIntervalMod
 import Mathlib.NumberTheory.EulerProduct.Basic
 import Mathlib.NumberTheory.Harmonic.Bounds
 import MathlibExt.NumberTheory.SelbergSieve
@@ -32,90 +31,33 @@ This file proves a uniform upper bound for primes in one residue class.
 namespace MathlibExt.NumberTheory.PrimeCounting.BrunTitchmarshUniformWanted
 
 open MathlibExt.SelbergSieve
-
-private noncomputable def brunTitchmarshInvNat : ℕ →* ℝ where
-  toFun n := (n : ℝ)⁻¹
-  map_one' := by simp
-  map_mul' m n := by simp only [Nat.cast_mul, mul_inv]
-
-private noncomputable def brunTitchmarshNu : ArithmeticFunction ℝ :=
-  ⟨brunTitchmarshInvNat, by simp [brunTitchmarshInvNat]⟩
-
-@[simp] private theorem brunTitchmarshNu_apply (n : ℕ) :
-    brunTitchmarshNu n = (n : ℝ)⁻¹ := rfl
-
-private theorem brunTitchmarshNu_mult : brunTitchmarshNu.IsMultiplicative := by
-  constructor
-  · simp
-  · intro m n _
-    simp only [brunTitchmarshNu_apply, Nat.cast_mul, mul_inv]
-
-private def brunTitchmarshPrimes (R k : ℕ) : Finset ℕ :=
-  (Finset.range (R + 1)).filter fun p ↦ p.Prime ∧ ¬p ∣ k
-
-private def brunTitchmarshPrimeProduct (R k : ℕ) : ℕ :=
-  ∏ p ∈ brunTitchmarshPrimes R k, p
-
-private theorem brunTitchmarshPrimeProduct_squarefree (R k : ℕ) :
-    Squarefree (brunTitchmarshPrimeProduct R k) := by
-  unfold brunTitchmarshPrimeProduct brunTitchmarshPrimes
-  apply Finset.squarefree_prod_of_pairwise_isCoprime
-  · intro p hp q hq hpq
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at hp hq
-    exact (Nat.coprime_iff_isRelPrime.mp <| (Nat.coprime_primes hp.2.1 hq.2.1).mpr hpq)
-  · intro p hp
-    simp only [Finset.mem_filter, Finset.mem_range] at hp
-    exact hp.2.1.prime.squarefree
-
-private theorem brunTitchmarshPrimeProduct_ne_zero (R k : ℕ) :
-    brunTitchmarshPrimeProduct R k ≠ 0 := by
-  unfold brunTitchmarshPrimeProduct
-  rw [Finset.prod_ne_zero_iff]
-  intro p hp
-  simp only [brunTitchmarshPrimes, Finset.mem_filter, Finset.mem_range] at hp
-  exact hp.2.1.ne_zero
-
-private theorem brunTitchmarshPrime_dvd_product (R k p : ℕ) (hp : p.Prime) :
-    p ∣ brunTitchmarshPrimeProduct R k ↔ p ≤ R ∧ ¬p ∣ k := by
-  constructor
-  · intro hdiv
-    rw [brunTitchmarshPrimeProduct, Prime.dvd_finsetProd_iff hp.prime] at hdiv
-    obtain ⟨q, hq, hpq⟩ := hdiv
-    simp only [brunTitchmarshPrimes, Finset.mem_filter, Finset.mem_range] at hq
-    have hpq' : p = q := (Nat.prime_dvd_prime_iff_eq hp hq.2.1).mp hpq
-    subst q
-    exact ⟨Nat.lt_succ_iff.mp hq.1, hq.2.2⟩
-  · rintro ⟨hpR, hpk⟩
-    unfold brunTitchmarshPrimeProduct
-    apply Finset.dvd_prod_of_mem
-    simp only [brunTitchmarshPrimes, Finset.mem_filter, Finset.mem_range]
-    exact ⟨Nat.lt_succ_iff.mpr hpR, hp, hpk⟩
+open BrunTitchmarsh
 
 private noncomputable def brunTitchmarshSieve (X k ell R : ℕ) : BoundingSieve where
   support := (Finset.range (X + 1)).filter fun n ↦ n ≡ ell [MOD k]
-  prodPrimes := brunTitchmarshPrimeProduct R k
-  prodPrimes_squarefree := brunTitchmarshPrimeProduct_squarefree R k
+  prodPrimes := sievePrimeProduct R k
+  prodPrimes_squarefree := sievePrimeProduct_squarefree R k
   weights := fun _ ↦ 1
   weights_nonneg := fun _ ↦ zero_le_one
   totalMass := (X + 1 : ℕ) / (k : ℝ)
-  nu := brunTitchmarshNu
-  nu_mult := brunTitchmarshNu_mult
+  nu := sieveDensity
+  nu_mult := sieveDensity_isMultiplicative
   nu_pos_of_prime := by
     intro p hp _
-    rw [brunTitchmarshNu_apply, inv_pos]
+    rw [sieveDensity_apply, inv_pos]
     exact_mod_cast hp.pos
   nu_lt_one_of_prime := by
     intro p hp _
-    rw [brunTitchmarshNu_apply]
+    rw [sieveDensity_apply]
     exact inv_lt_one_of_one_lt₀ (by exact_mod_cast hp.one_lt)
 
 private theorem brunTitchmarshSieve_siftedSum (X k ell R : ℕ) :
     (brunTitchmarshSieve X k ell R).siftedSum =
       (((brunTitchmarshSieve X k ell R).support.filter fun n ↦
-        Nat.Coprime (brunTitchmarshPrimeProduct R k) n).card : ℝ) := by
+        Nat.Coprime (sievePrimeProduct R k) n).card : ℝ) := by
   unfold BoundingSieve.siftedSum
   change (∑ n ∈ (brunTitchmarshSieve X k ell R).support,
-    if Nat.Coprime (brunTitchmarshPrimeProduct R k) n then (1 : ℝ) else 0) = _
+    if Nat.Coprime (sievePrimeProduct R k) n then (1 : ℝ) else 0) = _
   rw [Finset.sum_boole]
 
 private theorem brunTitchmarshSieve_multSum (X k ell R d : ℕ) :
@@ -126,69 +68,12 @@ private theorem brunTitchmarshSieve_multSum (X k ell R d : ℕ) :
     if d ∣ n then (1 : ℝ) else 0) = _
   rw [Finset.sum_boole]
 
-private theorem brunTitchmarsh_card_mod_sub_div_abs_le (N d a : ℕ)
-    (hd : 0 < d) (ha : a < d) :
-    |(((Finset.range N).filter (fun n ↦ n % d = a)).card : ℝ) - (N : ℝ) / d| ≤ 1 := by
-  have hcount := Nat.count_modEq_card N hd a
-  have hmod : a % d = a := Nat.mod_eq_of_lt ha
-  have hcard : Nat.count (fun x ↦ x ≡ a [MOD d]) N =
-      ((Finset.range N).filter (fun n ↦ n % d = a)).card := by
-    rw [Nat.count_eq_card_filter_range]
-    congr 1
-    ext n
-    simp only [Finset.mem_filter, Finset.mem_range]
-    constructor
-    · rintro ⟨hn, hna⟩
-      exact ⟨hn, by simpa only [Nat.ModEq, hmod] using hna⟩
-    · rintro ⟨hn, hna⟩
-      exact ⟨hn, by simpa only [Nat.ModEq, hmod] using hna⟩
-  rw [hcard, hmod] at hcount
-  have hdR : (0 : ℝ) < d := by exact_mod_cast hd
-  have hdecomp : (N : ℝ) = d * (N / d : ℕ) + (N % d : ℕ) := by
-    have h := Nat.div_add_mod N d
-    exact_mod_cast h.symm
-  have hlt : ((N % d : ℕ) : ℝ) < d := by
-    exact_mod_cast Nat.mod_lt N hd
-  have hdiv : (N : ℝ) / d = (N / d : ℕ) + (N % d : ℕ) / (d : ℝ) := by
-    field_simp
-    linarith
-  have hfrac_nonneg : (0 : ℝ) ≤ (N % d : ℕ) / (d : ℝ) := by positivity
-  have hfrac_le_one : ((N % d : ℕ) : ℝ) / d ≤ 1 := by
-    rw [div_le_one hdR]
-    exact hlt.le
-  by_cases hif : a < N % d
-  · simp only [hif, ite_true] at hcount
-    have hcast : ((((Finset.range N).filter (fun n ↦ n % d = a)).card : ℕ) : ℝ) =
-        (N / d : ℕ) + 1 := by exact_mod_cast hcount
-    rw [hcast, hdiv]
-    rw [show ((N / d : ℕ) : ℝ) + 1 -
-      ((N / d : ℕ) + (N % d : ℕ) / (d : ℝ)) =
-        1 - (N % d : ℕ) / (d : ℝ) by ring]
-    rw [abs_sub_le_iff]
-    constructor <;> linarith
-  · simp only [hif, ite_false] at hcount
-    have hcast : ((((Finset.range N).filter (fun n ↦ n % d = a)).card : ℕ) : ℝ) =
-        (N / d : ℕ) := by exact_mod_cast hcount
-    rw [hcast, hdiv]
-    rw [show ((N / d : ℕ) : ℝ) -
-      ((N / d : ℕ) + (N % d : ℕ) / (d : ℝ)) =
-        -((N % d : ℕ) / (d : ℝ)) by ring, abs_neg,
-      abs_of_nonneg hfrac_nonneg]
-    exact hfrac_le_one
-
-private theorem brunTitchmarsh_coprime_of_dvd_primeProduct {R k d : ℕ}
-    (hd : d ∣ brunTitchmarshPrimeProduct R k) : d.Coprime k := by
-  apply Nat.coprime_of_dvd
-  intro p hp hpd hpk
-  have hpP : p ∣ brunTitchmarshPrimeProduct R k := hpd.trans hd
-  exact (brunTitchmarshPrime_dvd_product R k p hp).mp hpP |>.2 hpk
-
 private theorem brunTitchmarshSieve_abs_rem_le (X k ell R d : ℕ)
-    (hk : 0 < k) (hdP : d ∣ brunTitchmarshPrimeProduct R k) :
+    (hk : 0 < k) (hdP : d ∣ sievePrimeProduct R k) :
     |(brunTitchmarshSieve X k ell R).rem d| ≤ 1 := by
-  have hP0 := brunTitchmarshPrimeProduct_ne_zero R k
+  have hP0 := (sievePrimeProduct_squarefree R k).ne_zero
   have hd0 : d ≠ 0 := ne_zero_of_dvd_ne_zero hP0 hdP
-  have hcop : d.Coprime k := brunTitchmarsh_coprime_of_dvd_primeProduct hdP
+  have hcop : d.Coprime k := (sievePrimeProduct_coprime R k).of_dvd_left hdP
   let c := Nat.chineseRemainder hcop 0 ell
   let a : ℕ := c
   have ha : a < d * k := Nat.chineseRemainder_lt_mul hcop 0 ell hd0 hk.ne'
@@ -221,11 +106,11 @@ private theorem brunTitchmarshSieve_abs_rem_le (X k ell R d : ℕ)
           rwa [Nat.mod_eq_of_lt ha]
         have hnad : n ≡ a [MOD d] := hna.of_dvd ⟨k, rfl⟩
         exact Nat.modEq_zero_iff_dvd.mp (hnad.trans had)
-  have hcard := brunTitchmarsh_card_mod_sub_div_abs_le
+  have hcard := abs_card_filter_range_mod_sub_div_le
     (X + 1) (d * k) a (Nat.mul_pos hd0.bot_lt hk) ha
   unfold BoundingSieve.rem
   rw [brunTitchmarshSieve_multSum, hfilter]
-  simp only [brunTitchmarshSieve, brunTitchmarshNu_apply]
+  simp only [brunTitchmarshSieve, sieveDensity_apply]
   convert hcard using 1
   field_simp
   simp only [Nat.cast_mul]
@@ -235,18 +120,18 @@ private def brunTitchmarshRadAway (k n : ℕ) : ℕ :=
   ∏ p ∈ n.primeFactors.filter (fun p ↦ ¬p ∣ k), p
 
 private theorem brunTitchmarshInvNat_nonneg (n : ℕ) :
-    0 ≤ brunTitchmarshInvNat n := by
+    0 ≤ reciprocalNatHom n := by
   change 0 ≤ (n : ℝ)⁻¹
   positivity
 
 private theorem brunTitchmarshInvNat_norm_prime {p : ℕ} (hp : p.Prime) :
-    ‖brunTitchmarshInvNat p‖ < 1 := by
+    ‖reciprocalNatHom p‖ < 1 := by
   change ‖(p : ℝ)⁻¹‖ < 1
   rw [Real.norm_eq_abs, abs_of_pos (inv_pos.mpr <| by exact_mod_cast hp.pos)]
   exact inv_lt_one_of_one_lt₀ (by exact_mod_cast hp.one_lt)
 
 private theorem brunTitchmarsh_prod_primeFactors_inv_one_sub (k : ℕ) (hk : 0 < k) :
-    (∏ p ∈ k.primeFactors, (1 - brunTitchmarshInvNat p)⁻¹) =
+    (∏ p ∈ k.primeFactors, (1 - reciprocalNatHom p)⁻¹) =
       (k : ℝ) / Nat.totient k := by
   have htotQ := Nat.totient_eq_mul_prod_factors k
   have htot : (Nat.totient k : ℝ) =
@@ -265,21 +150,21 @@ private theorem brunTitchmarsh_prod_primeFactors_inv_one_sub (k : ℕ) (hk : 0 <
   field_simp
 
 private theorem brunTitchmarsh_fiber_le (X k ell R l : ℕ) (hk : 0 < k)
-    (hl : l ∣ brunTitchmarshPrimeProduct R k) (T : Finset ℕ)
+    (hl : l ∣ sievePrimeProduct R k) (T : Finset ℕ)
     (hT : ∀ m ∈ T, m ∈ Nat.factoredNumbers (l.primeFactors ∪ k.primeFactors)) :
-    ∑ m ∈ T, brunTitchmarshInvNat (l * m) ≤
+    ∑ m ∈ T, reciprocalNatHom (l * m) ≤
       (k : ℝ) / Nat.totient k *
         (brunTitchmarshSieve X k ell R).selbergTerms l := by
   let S := l.primeFactors ∪ k.primeFactors
   have hsel : (brunTitchmarshSieve X k ell R).selbergTerms l =
-      brunTitchmarshInvNat l *
-        ∏ p ∈ l.primeFactors, (1 - brunTitchmarshInvNat p)⁻¹ := by
+      reciprocalNatHom l *
+        ∏ p ∈ l.primeFactors, (1 - reciprocalNatHom p)⁻¹ := by
     rw [BoundingSieve.selbergTerms_apply]
-    simp only [brunTitchmarshSieve, brunTitchmarshNu_apply]
+    simp only [brunTitchmarshSieve, sieveDensity_apply]
     rfl
   have heuler :=
     EulerProduct.summable_and_hasSum_factoredNumbers_prod_filter_prime_geometric
-      (f := brunTitchmarshInvNat) (fun {_p} hp ↦ brunTitchmarshInvNat_norm_prime hp) S
+      (f := reciprocalNatHom) (fun {_p} hp ↦ brunTitchmarshInvNat_norm_prime hp) S
   obtain ⟨-, hhas⟩ := heuler
   have hfilter : S.filter (fun p ↦ p.Prime) = S := by
     apply Finset.filter_true_of_mem
@@ -289,31 +174,31 @@ private theorem brunTitchmarsh_fiber_le (X k ell R l : ℕ) (hk : 0 < k)
     · exact Nat.prime_of_mem_primeFactors hp
   rw [hfilter] at hhas
   have hsub : ∑ m ∈ Finset.subtype (fun m ↦ m ∈ Nat.factoredNumbers S) T,
-      brunTitchmarshInvNat (m : ℕ) ≤
-      ∏ p ∈ S, (1 - brunTitchmarshInvNat p)⁻¹ := by
+      reciprocalNatHom (m : ℕ) ≤
+      ∏ p ∈ S, (1 - reciprocalNatHom p)⁻¹ := by
     exact sum_le_hasSum _ (fun i _ ↦ brunTitchmarshInvNat_nonneg i) hhas
   have hsubEq : ∑ m ∈ Finset.subtype (fun m ↦ m ∈ Nat.factoredNumbers S) T,
-      brunTitchmarshInvNat (m : ℕ) = ∑ m ∈ T, brunTitchmarshInvNat m :=
-    Finset.sum_subtype_of_mem brunTitchmarshInvNat hT
-  have hcop := brunTitchmarsh_coprime_of_dvd_primeProduct hl
+      reciprocalNatHom (m : ℕ) = ∑ m ∈ T, reciprocalNatHom m :=
+    Finset.sum_subtype_of_mem reciprocalNatHom hT
+  have hcop := (sievePrimeProduct_coprime R k).of_dvd_left hl
   have hdis : Disjoint l.primeFactors k.primeFactors := hcop.disjoint_primeFactors
   have hkprod := brunTitchmarsh_prod_primeFactors_inv_one_sub k hk
   calc
-    ∑ m ∈ T, brunTitchmarshInvNat (l * m) =
-        ∑ m ∈ T, brunTitchmarshInvNat l * brunTitchmarshInvNat m := by
+    ∑ m ∈ T, reciprocalNatHom (l * m) =
+        ∑ m ∈ T, reciprocalNatHom l * reciprocalNatHom m := by
       apply Finset.sum_congr rfl
       intro m _
-      exact map_mul brunTitchmarshInvNat l m
-    _ = brunTitchmarshInvNat l * ∑ m ∈ T, brunTitchmarshInvNat m := by
+      exact map_mul reciprocalNatHom l m
+    _ = reciprocalNatHom l * ∑ m ∈ T, reciprocalNatHom m := by
       rw [Finset.mul_sum]
-    _ ≤ brunTitchmarshInvNat l *
-        ∏ p ∈ S, (1 - brunTitchmarshInvNat p)⁻¹ := by
+    _ ≤ reciprocalNatHom l *
+        ∏ p ∈ S, (1 - reciprocalNatHom p)⁻¹ := by
       apply mul_le_mul_of_nonneg_left _ (brunTitchmarshInvNat_nonneg l)
       rw [← hsubEq]
       exact hsub
-    _ = brunTitchmarshInvNat l *
-        ((∏ p ∈ l.primeFactors, (1 - brunTitchmarshInvNat p)⁻¹) *
-          ∏ p ∈ k.primeFactors, (1 - brunTitchmarshInvNat p)⁻¹) := by
+    _ = reciprocalNatHom l *
+        ((∏ p ∈ l.primeFactors, (1 - reciprocalNatHom p)⁻¹) *
+          ∏ p ∈ k.primeFactors, (1 - reciprocalNatHom p)⁻¹) := by
       rw [Finset.prod_union hdis]
     _ = (k : ℝ) / Nat.totient k *
         (brunTitchmarshSieve X k ell R).selbergTerms l := by
@@ -332,7 +217,7 @@ private theorem brunTitchmarsh_harmonic_le_mul_levelSum
   let B := Finset.Icc 1 R
   let s := brunTitchmarshSieve X k ell R
   let L := levelSet s R
-  have hP0 := brunTitchmarshPrimeProduct_ne_zero R k
+  have hP0 := (sievePrimeProduct_squarefree R k).ne_zero
   have hmaps : ∀ n ∈ B, brunTitchmarshRadAway k n ∈ L := by
     intro n hn
     have hn' := Finset.mem_Icc.mp hn
@@ -341,22 +226,22 @@ private theorem brunTitchmarsh_harmonic_le_mul_levelSum
     have hradLe : brunTitchmarshRadAway k n ≤ R :=
       (Nat.le_of_dvd hnpos hradDvd).trans hn'.2
     have hsub : n.primeFactors.filter (fun p ↦ ¬p ∣ k) ⊆
-        brunTitchmarshPrimes R k := by
+        sievePrimes R k := by
       intro p hp
       rw [Finset.mem_filter] at hp
-      simp only [brunTitchmarshPrimes, Finset.mem_filter, Finset.mem_range]
+      simp only [sievePrimes, Finset.mem_filter, Finset.mem_range]
       have hpdvd := Nat.dvd_of_mem_primeFactors hp.1
       have hpR := (Nat.le_of_dvd hnpos hpdvd).trans hn'.2
       exact ⟨Nat.lt_succ_iff.mpr hpR, Nat.prime_of_mem_primeFactors hp.1, hp.2⟩
-    have hradP : brunTitchmarshRadAway k n ∣ brunTitchmarshPrimeProduct R k := by
+    have hradP : brunTitchmarshRadAway k n ∣ sievePrimeProduct R k := by
       exact Finset.prod_dvd_prod_of_subset _ _ _ hsub
     simp only [L, levelSet, Finset.mem_filter, Nat.mem_divisors, s]
     exact ⟨⟨hradP, hP0⟩, hradLe⟩
-  have hfiber : (∑ n ∈ B, brunTitchmarshInvNat n) =
+  have hfiber : (∑ n ∈ B, reciprocalNatHom n) =
       ∑ l ∈ L, ∑ n ∈ B.filter (fun n ↦ brunTitchmarshRadAway k n = l),
-        brunTitchmarshInvNat n := by
+        reciprocalNatHom n := by
     rw [Finset.sum_fiberwise_of_maps_to hmaps]
-  have hsum : (∑ n ∈ B, brunTitchmarshInvNat n) ≤
+  have hsum : (∑ n ∈ B, reciprocalNatHom n) ≤
       (k : ℝ) / Nat.totient k * ∑ l ∈ L, s.selbergTerms l := by
     rw [hfiber, Finset.mul_sum]
     apply Finset.sum_le_sum
@@ -397,8 +282,8 @@ private theorem brunTitchmarsh_harmonic_le_mul_levelSum
         rw [mul_comm]
         exact (Nat.mul_div_cancel' hln).symm
       exact Nat.mem_factoredNumbers_of_dvd hnFact hdiv
-    have hsumEq : (∑ n ∈ F, brunTitchmarshInvNat n) =
-        ∑ m ∈ T, brunTitchmarshInvNat (l * m) := by
+    have hsumEq : (∑ n ∈ F, reciprocalNatHom n) =
+        ∑ m ∈ T, reciprocalNatHom (l * m) := by
       have hinj : Set.InjOn (fun n ↦ n / l) (F : Set ℕ) := by
         intro n1 hn1 n2 hn2 heq
         simp only [F, Finset.mem_coe, Finset.mem_filter] at hn1 hn2
@@ -408,9 +293,9 @@ private theorem brunTitchmarsh_harmonic_le_mul_levelSum
         rw [← Nat.mul_div_cancel' hln1, ← Nat.mul_div_cancel' hln2]
         exact congrArg (fun q ↦ l * q) heq
       have himage := Finset.sum_image (s := F) (g := fun n ↦ n / l)
-        (f := fun m ↦ brunTitchmarshInvNat (l * m)) hinj
-      change (∑ n ∈ F, brunTitchmarshInvNat n) =
-        ∑ m ∈ F.image (fun n ↦ n / l), brunTitchmarshInvNat (l * m)
+        (f := fun m ↦ reciprocalNatHom (l * m)) hinj
+      change (∑ n ∈ F, reciprocalNatHom n) =
+        ∑ m ∈ F.image (fun n ↦ n / l), reciprocalNatHom (l * m)
       rw [himage]
       apply Finset.sum_congr rfl
       intro n hn
@@ -419,7 +304,7 @@ private theorem brunTitchmarsh_harmonic_le_mul_levelSum
       rw [Nat.mul_div_cancel' hln]
     rw [show B.filter (fun n ↦ brunTitchmarshRadAway k n = l) = F from rfl, hsumEq]
     exact brunTitchmarsh_fiber_le X k ell R l hk hl.1.1 T hmemT
-  have hharm : (∑ n ∈ B, brunTitchmarshInvNat n) = (harmonic R : ℝ) := by
+  have hharm : (∑ n ∈ B, reciprocalNatHom n) = (harmonic R : ℝ) := by
     change (∑ n ∈ Finset.Icc 1 R, (n : ℝ)⁻¹) = (harmonic R : ℝ)
     simp only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast]
   rw [← hharm]
@@ -463,13 +348,13 @@ private theorem brunTitchmarsh_primeCount_le_siftedSum (X k ell R : ℕ) :
       _ = (R + 1 : ℕ) := by simp
   have hlargeSub : T.filter (fun p ↦ ¬p ≤ R) ⊆
       (brunTitchmarshSieve X k ell R).support.filter
-        (fun n ↦ Nat.Coprime (brunTitchmarshPrimeProduct R k) n) := by
+        (fun n ↦ Nat.Coprime (sievePrimeProduct R k) n) := by
     intro p hp
     simp only [T, Finset.mem_filter, Finset.mem_range, brunTitchmarshSieve] at hp ⊢
     refine ⟨⟨hp.1.1, hp.1.2.2⟩, ?_⟩
     apply Nat.coprime_of_dvd
     intro q hq hqP hqp
-    have hqR := (brunTitchmarshPrime_dvd_product R k q hq).mp hqP |>.1
+    have hqR := (prime_dvd_sievePrimeProduct R k q hq).mp hqP |>.1
     have hqpEq := (Nat.prime_dvd_prime_iff_eq hq hp.1.2.1).mp hqp
     omega
   have hlarge : ((T.filter fun p ↦ ¬p ≤ R).card : ℝ) ≤

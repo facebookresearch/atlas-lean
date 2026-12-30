@@ -1,3 +1,4 @@
 # Baer Fiber Kernel Map coordinates
 
-Both framed kernel coordinates map through the actual restricted coefficient morphism.
+Each framed kernel coordinate maps through the actual restricted coefficient morphism of its
+own base-relative map.

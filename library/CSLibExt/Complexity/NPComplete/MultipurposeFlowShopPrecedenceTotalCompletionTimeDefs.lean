@@ -16,9 +16,9 @@ public import CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakes
 /-!
 # MPM FLOW SHOP, PRECEDENCE, TOTAL COMPLETION TIME (FMPM|prec; p_ij = 1|ΣC_i): definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceTotalCompletionTimeWanted` use, moved
-here from that module so that their proofs can import them from `CSLibExt`.
+Definitions for `FMPM|prec; p_ij = 1|ΣC_i`, used by the proofs of
+`multipurposeFlowShopPrecedenceTotalCompletionTime_mem_NP` and
+`satDec_polyManyOneRed_multipurposeFlowShopPrecedenceTotalCompletionTime`.
 
 INSTANCE: machines `M_1, …, M_m`; an MPM flow shop with `r ≥ 1` stages and machine sets
 `μ_1, …, μ_r ⊆ {M_1, …, M_m}`, pairwise different; jobs `J_1, …, J_n`, each consisting of `r`

@@ -62,8 +62,9 @@ variable {V : Type*} [DecidableEq V] [Countable V]
 
 /-! ## A. The finite deep connector event -/
 
-/-- Infinite clusters from `L` and `U` exit the half-plane `{x ≥ r}` through its lower and upper
-boundary rays and are joined inside the strip `R ≤ x ≤ R + width`. -/
+/-- Some infinite cluster from `L` and some infinite cluster from `U` exit the half-plane `{x ≥ r}`
+through its lower and upper boundary rays respectively, and any `v ∈ L` and `w ∈ U` that both lie in
+infinite clusters are joined to each other inside the strip `R ≤ x ≤ R + width`. -/
 def PeriodicPlaneEmbedding.finiteDeepOpenExitedJoinedBoundaryArmEvent
     (E : PeriodicPlaneEmbedding P) (r R c d : Real) (width : Nat)
     (L U : Finset V) : Set (ConfigSpace (Sym2 V)) :=

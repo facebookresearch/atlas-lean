@@ -4,7 +4,7 @@ On an $m\times m$ array of independent variables, write $P_m=\sum_{\sigma\in S_m
 
 ## Depends on
 
-- [Gate-list circuits](gate-lists-for-polynomial-families.md)
+- [Gate-list circuit](gate-list-circuit.md)
 
 ## Proof depends on
 

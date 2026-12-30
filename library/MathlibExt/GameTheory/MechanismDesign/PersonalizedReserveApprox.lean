@@ -561,8 +561,9 @@ theorem integrable_eagerReserve_pay (hab : ∀ i, a i < b i)
 and independent buyers with continuous, positive, normalized densities on `[a i, b i]`, where `0
 ≤ a i < b i`. Each reserve is at least its buyer’s lowest type. On the support, the virtual value
 is nonnegative at or above the reserve and is positive only at or above it. Allocations are
-measurable, lie in `[0, 1]`, and sum to at most one almost surely. Each payment is integrable
-under the product law, both jointly and after fixing any own report in its support. The
+measurable, lie in `[0, 1]`, and sum to at most one almost surely. Each payment is jointly
+integrable
+under the product law (no separate slice-integrability hypothesis is needed). The
 comparator is interim incentive-compatible on each support and interim individually rational at
 each lowest type. Expected comparator revenue is at most twice expected eager revenue with those
 reserves. -/
@@ -576,8 +577,6 @@ theorem integral_revenue_le_two_mul_eagerReserve (hab : ∀ i, a i < b i) (ha0 :
     (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1)
     (hfeas : ∀ᵐ t ∂(Measure.pi (valueLaw f a b)), ∑ i, p t i ≤ 1)
     (hx : ∀ i, Integrable (fun t => x t i) (Measure.pi (valueLaw f a b)))
-    (hxs : ∀ i, ∀ s ∈ Icc (a i) (b i), Integrable (fun t => x (Function.update t i s) i)
-      (Measure.pi (valueLaw f a b)))
     (hIC : ∀ i, IsIncentiveCompatibleOn (interimAlloc (Measure.pi (valueLaw f a b)) p i)
       (interimPayment (Measure.pi (valueLaw f a b)) x i) (a i) (b i))
     (hIR : ∀ i, 0 ≤ truthfulUtility (interimAlloc (Measure.pi (valueLaw f a b)) p i)
@@ -599,17 +598,14 @@ theorem integral_revenue_le_two_mul_eagerReserve (hab : ∀ i, a i < b i) (ha0 :
   have hVpm : ∀ i, Measurable fun t => V.alloc t i := measurable_eagerReserve_alloc r
   have hVx : ∀ i, Integrable (fun t => V.pay t i) μ :=
     integrable_eagerReserve_pay hab ha0 hfc hfpos hf1 hr0
-  have hVxs : ∀ i z, Integrable (fun t => V.pay (Function.update t i z) i) μ :=
-    integrable_eagerReserve_pay_update μ hr0
   have hVIC : ∀ i, IsIncentiveCompatibleOn (interimAlloc μ V.alloc i)
       (interimPayment μ V.pay i) (a i) (b i) :=
     fun i => eagerReserve_isIncentiveCompatibleOn μ hr0 i (a i) (b i)
   have hVU : ∀ i, truthfulUtility (interimAlloc μ V.alloc i) (interimPayment μ V.pay i) (a i)
       ≤ 0 := fun i => eagerReserve_truthfulUtility_nonpos μ hr0 i (hra i)
   -- the two revenue identities
-  have hVid := integral_sum_payment_eq f a b hab hfc hfpos hf1 hVpm hVp hVx
-    (fun i s _ => hVxs i s) hVIC
-  have hMid := integral_sum_payment_eq f a b hab hfc hfpos hf1 hpm hp hx hxs hIC
+  have hVid := integral_sum_payment_eq f a b hab hfc hfpos hf1 hVpm hVp hVx hVIC
+  have hMid := integral_sum_payment_eq f a b hab hfc hfpos hf1 hpm hp hx hIC
   rw [← hμ] at hVid hMid
   -- integrability of the virtual surpluses
   have habs : ∀ t i, |p t i| ≤ 1 := fun t i => by
@@ -645,8 +641,9 @@ theorem integral_revenue_le_two_mul_eagerReserve (hab : ∀ i, a i < b i) (ha0 :
 /-- **Hartline–Roughgarden, single item (Theorem 3.7).** For one item, buyers have independent,
 continuous, positive, normalized densities on compact nonnegative intervals of positive length
 and monotone virtual values. Allocations are measurable, lie in `[0, 1]`, and sum to at most one
-almost surely. Each payment is integrable under the product law, both jointly and after fixing
-any own report in its support. The comparator is interim incentive-compatible on each support and
+almost surely. Each payment is jointly integrable
+under the product law (no separate slice-integrability hypothesis is needed). The comparator is
+interim incentive-compatible on each support and
 interim individually rational at each lowest type. Expected comparator revenue is at most twice
 the expected revenue of the eager auction with personalized monopoly reserves (Hartline and
 Roughgarden, Theorem 3.7). -/
@@ -658,8 +655,6 @@ theorem integral_revenue_le_two_mul_monopolyReserve (hab : ∀ i, a i < b i)
     (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1)
     (hfeas : ∀ᵐ t ∂(Measure.pi (valueLaw f a b)), ∑ i, p t i ≤ 1)
     (hx : ∀ i, Integrable (fun t => x t i) (Measure.pi (valueLaw f a b)))
-    (hxs : ∀ i, ∀ s ∈ Icc (a i) (b i), Integrable (fun t => x (Function.update t i s) i)
-      (Measure.pi (valueLaw f a b)))
     (hIC : ∀ i, IsIncentiveCompatibleOn (interimAlloc (Measure.pi (valueLaw f a b)) p i)
       (interimPayment (Measure.pi (valueLaw f a b)) x i) (a i) (b i))
     (hIR : ∀ i, 0 ≤ truthfulUtility (interimAlloc (Measure.pi (valueLaw f a b)) p i)
@@ -674,13 +669,14 @@ theorem integral_revenue_le_two_mul_monopolyReserve (hab : ∀ i, a i < b i)
     (fun i v hv h => virtualValue_nonneg_of_monopolyReserve_le (hab i) (hb0 i) (hfc i)
       (hfpos i) (hf1 i) (hreg i) hv h)
     (fun i v hv h => monopolyReserve_le_of_virtualValue_nonneg (hf1 i) hv h.le)
-    hpm hp hfeas hx hxs hIC hIR
+    hpm hp hfeas hx hIC hIR
 
 /-- **Identical regular bidders: the anonymous reserve.** For one item, buyers are independent
 draws from the same continuous, positive, normalized density on a compact nonnegative interval of
 positive length, with monotone virtual value. Allocations are measurable, lie in `[0, 1]`, and
-sum to at most one almost surely. Each payment is integrable under the product law, both jointly
-and after fixing any own report in its support. The comparator is interim incentive-compatible on
+sum to at most one almost surely. Each payment is jointly integrable
+under the product law (no separate slice-integrability hypothesis is needed). The comparator is
+interim incentive-compatible on
 each support and interim individually rational at each lowest type. Expected comparator revenue
 is at most twice the expected revenue of the second-price auction with the common monopoly
 reserve. -/
@@ -693,8 +689,6 @@ theorem integral_revenue_le_two_mul_anonymousReserve {f₀ : ℝ → ℝ} {a₀ 
     (hfeas : ∀ᵐ t ∂(Measure.pi (valueLaw (fun _ => f₀) (fun _ => a₀) (fun _ => b₀))),
       ∑ i, p t i ≤ 1)
     (hx : ∀ i, Integrable (fun t => x t i)
-      (Measure.pi (valueLaw (fun _ => f₀) (fun _ => a₀) (fun _ => b₀))))
-    (hxs : ∀ i, ∀ s ∈ Icc a₀ b₀, Integrable (fun t => x (Function.update t i s) i)
       (Measure.pi (valueLaw (fun _ => f₀) (fun _ => a₀) (fun _ => b₀))))
     (hIC : ∀ i, IsIncentiveCompatibleOn
       (interimAlloc (Measure.pi (valueLaw (fun _ => f₀) (fun _ => a₀) (fun _ => b₀))) p i)
@@ -709,7 +703,7 @@ theorem integral_revenue_le_two_mul_anonymousReserve {f₀ : ℝ → ℝ} {a₀ 
           ∂(Measure.pi (valueLaw (fun _ => f₀) (fun _ => a₀) (fun _ => b₀))) :=
   integral_revenue_le_two_mul_monopolyReserve (f := fun _ => f₀) (a := fun _ => a₀)
     (b := fun _ => b₀) (fun _ => hab) (fun _ => ha0) (fun _ => hfc) (fun _ => hfpos)
-    (fun _ => hf1) (fun _ => hreg) hpm hp hfeas hx hxs hIC hIR
+    (fun _ => hf1) (fun _ => hreg) hpm hp hfeas hx hIC hIR
 
 /-- **Monopoly reserves versus any other personalized reserves.** For independent buyers with
 continuous, positive, normalized densities on compact nonnegative intervals of positive length
@@ -730,7 +724,6 @@ theorem integral_eagerReserve_le_two_mul_monopolyReserve (hab : ∀ i, a i < b i
     (measurable_eagerReserve_alloc r') eagerReserve_alloc_mem_Icc
     (ae_of_all _ sum_eagerReserve_alloc_le_one)
     (integrable_eagerReserve_pay hab ha0 hfc hfpos hf1 hr')
-    (fun i s _ => integrable_eagerReserve_pay_update _ hr' i s)
     (fun i => eagerReserve_isIncentiveCompatibleOn _ hr' i (a i) (b i))
     (fun i => eagerReserve_truthfulUtility_nonneg _ hr' i (a i))
 

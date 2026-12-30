@@ -15,5 +15,6 @@ Differentiation on normed spaces, from Fréchet derivatives and tangent cones to
 
 - [Constant rank theorem](constant-rank-theorem.md)
 - [Inverse function theorem](inverse-function-theorem.md)
+- [Local inversion on open sets](local-inversion/README.md)
 - [Fermat's theorem](fermat-rule/README.md)
 - [Analytic maps and power series](analytic-maps/README.md)

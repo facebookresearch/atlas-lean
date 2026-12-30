@@ -36,7 +36,7 @@ example :
     iIndepFun_infinitePi (X := fun _ ↦ id) (fun _ ↦ measurable_id)
   have lawA (n : ℕ) : HasLaw (fun (ω : ℕ → ℕ) ↦ ω n) ν P :=
     (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ ν) n).hasLaw
-  have h := mg1_embedded_departure_chain P 1 one_pos B _ measurable_pi_apply ind
+  have h := mg1_embedded_departure_chain P 1 B _ measurable_pi_apply ind
     (fun n ↦ by simpa only [one_mul] using lawA n) 2 total (fun _ ↦ rfl) (fun _ _ ↦ rfl)
   simp only [one_mul] at h
   obtain ⟨_, hm, K, hK, mc, rows⟩ := h
@@ -72,7 +72,7 @@ example :
 -- The queue theorem also applies when each service record retains its duration as well as
 -- the arrival count. Conditional on duration t, draw a Poisson count of mean rate * t.
 open MathlibExt.Probability.MarkovChainChapmanKolmogorov in
-example (rate : ℝ≥0) (hrate : 0 < rate) (B : Measure ℝ≥0) [IsProbabilityMeasure B] :
+example (rate : ℝ≥0) (B : Measure ℝ≥0) [IsProbabilityMeasure B] :
     let κ := poissonMeasureKernel.comap (fun t : ℝ≥0 ↦ rate * t) (by fun_prop)
     let records := B ⊗ₘ κ
     let X := fun n (ω : ℕ → ℝ≥0 × ℕ) ↦ total n (fun i ↦ (ω i).2) - n
@@ -87,6 +87,6 @@ example (rate : ℝ≥0) (hrate : 0 < rate) (B : Measure ℝ≥0) [IsProbability
     ⟨measurable_snd.aemeasurable, Measure.snd_compProd B κ⟩
   have lawA (n : ℕ) : HasLaw (A n) (B.bind fun t ↦ poissonMeasure (rate * t)) P :=
     marginal.comp (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ records) n).hasLaw
-  obtain ⟨_, hm, K, hK, mc, _⟩ := mg1_embedded_departure_chain P rate hrate B A hA ind lawA 2
+  obtain ⟨_, hm, K, hK, mc, _⟩ := mg1_embedded_departure_chain P rate B A hA ind lawA 2
     (fun n ω ↦ total n (fun i ↦ (ω i).2)) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
   exact ⟨hm, K, hK, mc⟩

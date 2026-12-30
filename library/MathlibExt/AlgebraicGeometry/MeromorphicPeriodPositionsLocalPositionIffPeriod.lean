@@ -550,7 +550,9 @@ private theorem fwdImp (p : ℕ) [Fact p.Prime] {E : MixedField p} (K : Coeffici
   rw [←hassoc, ←hmap] at hQ
   exact hQ
 
-/-- Exact source position agrees with the actual period double orbit, retaining its unit. -/
+/-- Exact source position agrees with the actual period double orbit, retaining its unit. The
+group scheme $G$ need not be reductive; the reductive case, the setting of Fargues--Scholze, is a
+special case. -/
 public theorem localPosition_iff_period (p : ℕ) [Fact p.Prime] {E : MixedField p}
     (K : CoefficientData p E) (R : AffineRealization p) (I : IntegerPresentation p K)
     (A : RelativeFFCurveFamilies.Family p K I) {S : Base p K}
@@ -570,7 +572,6 @@ public theorem localPosition_iff_period (p : ℕ) [Fact p.Prime] {E : MixedField
     (M : Hecke p E.field G H P d U)
     (left : IntegralFrame p E.field G H d U Q (originalModification p E.field G H P d U M).left)
     (right : IntegralFrame p E.field G H d U Q (originalModification p E.field G H P d U M).right)
-    [ReductiveGroupSchemeModels.IsReductive (Spec (.of E.field)) G]
     (μ : Cocharacter E.field G) :
     HasLocalPosition p E.field G H P d U Q Aq Bq F h C M left right μ ↔
       HasPeriodPosition p K R I A T D V d U Q B G H P Aq Bq F h C M left right μ := by

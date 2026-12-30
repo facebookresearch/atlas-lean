@@ -193,8 +193,8 @@ theorem run_invariant (xs : List ((ι → K) × Bool))
       · rw [step_of_correct hm]
         exact ih' w m h1 h2
 
-/-- Mathlib's Cauchy-Schwarz `Finset.sum_mul_sq_le_sq_mul_sq`, read for the dot product. -/
-private theorem dotProduct_sq_le (v w : ι → K) : (v ⬝ᵥ w) ^ 2 ≤ (v ⬝ᵥ v) * (w ⬝ᵥ w) := by
+-- Mathlib's Cauchy-Schwarz `Finset.sum_mul_sq_le_sq_mul_sq`, read for the dot product.
+theorem dotProduct_sq_le (v w : ι → K) : (v ⬝ᵥ w) ^ 2 ≤ (v ⬝ᵥ v) * (w ⬝ᵥ w) := by
   have := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ v w
   simpa [dotProduct, sq] using this
 

@@ -5,3 +5,7 @@
 - [Rossby dispersion relation with the denominator cleared](rossby-dispersion-clear-denom.md)
 - [Solved and product forms of the Rossby dispersion relation agree](rossby-dispersion-iff.md)
 - [Zonal phase speed of a Rossby wave](rossby-phase-speed.md)
+- [Rigid-lid vertical modes of Rossby waves](rigid-lid-vertical-modes.md)
+- [Equivalent-depth reduction for a vertical Rossby mode](equivalent-depth-reduction.md)
+- [Dispersion of a baroclinic Rossby mode](baroclinic-rossby-mode-dispersion.md)
+- [Charney–Drazin criterion for vertical propagation](charney-drazin-vertical-propagation.md)

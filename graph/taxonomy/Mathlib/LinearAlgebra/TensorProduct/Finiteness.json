@@ -1,1 +1,1 @@
-{"module": "Mathlib/LinearAlgebra/TensorProduct/Finiteness", "title": "Tensor products of free and finite modules", "to": "LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products"}
+{"module": "Mathlib/LinearAlgebra/TensorProduct/Finiteness", "title": "Finite sets of tensors come from finitely generated factors", "to": "LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products"}

@@ -111,10 +111,6 @@ private theorem first_length_le (s : List Bool) : (firstFrame s).length ≤ s.le
   have := length_frames s
   omega
 
-private theorem bAny_iff {α : Type} {f : α → Bool} {l : List α} :
-    l.any f = true ↔ ∃ a ∈ l, f a = true :=
-  List.any_eq_true
-
 private theorem bAll_iff {α : Type} {f : α → Bool} {l : List α} :
     l.all f = true ↔ ∀ a ∈ l, f a = true :=
   List.all_eq_true
@@ -309,7 +305,7 @@ private theorem anyF_spec {α : Type} [BitstringEncoding α] {P : Bits → Bits 
     anyF P c x = true ↔ ∃ u ∈ xs, Q u := by
   classical
   rw [anyF_decode (Q := fun u => decide (Q u)) hx]
-  · simp only [bAny_iff, decide_eq_true_eq]
+  · simp only [List.any_eq_true, decide_eq_true_eq]
   · intro a u hu
     exact Bool.eq_iff_iff.mpr ((h a u hu).trans (by simp))
 

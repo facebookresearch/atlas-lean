@@ -643,6 +643,28 @@ theorem splitSet_eq_splitSet (T : UnrootedBinaryTree X) (a b : X) :
     splitSet T a = splitSet T b := by
   rw [splitSet_eq_edgeSplits, splitSet_eq_edgeSplits]
 
+open Finset in
+/-- **Clusters seen from a leaf are the edge sides avoiding it.** Let $Z$ be a finite set of
+taxa, $U$ an unrooted binary phylogenetic tree on $Z$ (a finite tree whose leaves, the vertices of
+degree $1$, are labelled bijectively by $Z$ and whose other vertices have degree $3$), and
+$b \in Z$. Removing an edge of $U$ splits $Z$ into two sides. The cluster of a vertex $v$ of $U$
+seen from $b$ is the set of taxa $x \neq b$ such that $v$ lies on the path from the leaf of $b$ to
+the leaf of $x$. Then the clusters of the vertices of $U$ seen from $b$ are exactly the sides of
+the edges of $U$ that do not contain $b$.
+
+Source: derived here. -/
+theorem clusterSet_eq_filter {Z : Type} [Fintype Z] [DecidableEq Z]
+    (U : UnrootedBinaryTree Z) (b : Z) : clusterSet U b = (edgeSplits U).filter (b ∉ ·) := by
+  rw [← splitSet_eq_edgeSplits U b, splitSet, filter_union]
+  ext C
+  simp only [mem_union, mem_filter, mem_image]
+  constructor
+  · intro hC
+    exact Or.inl ⟨hC, notMem_of_mem_clusterSet U b hC⟩
+  · rintro (⟨hC, -⟩ | ⟨⟨D, hD, rfl⟩, hb⟩)
+    · exact hC
+    · exact absurd (mem_compl.2 (notMem_of_mem_clusterSet U b hD)) hb
+
 /-- Any two splits of one tree are compatible. -/
 theorem compatible_of_mem_splitSet {T : UnrootedBinaryTree X} {a : X} {A B : Finset X}
     (hA : A ∈ splitSet T a) (hB : B ∈ splitSet T a) : Compatible A B := by

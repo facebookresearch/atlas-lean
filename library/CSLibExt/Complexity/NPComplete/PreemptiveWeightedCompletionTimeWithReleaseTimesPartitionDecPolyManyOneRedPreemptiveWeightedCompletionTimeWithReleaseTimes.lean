@@ -57,6 +57,42 @@ private theorem end_le {n : ℕ} (S : Fin n → Finset ℕ) (t : Fin n) {c : ℕ
   unfold completionTime
   omega
 
+private theorem schedule_cons_Ico {ds : List ℕ} {S : Fin ds.length → Finset ℕ}
+    (hs : IsPreemptiveOneProcessorSchedule ds.get S) (a : ℕ) {d : ℕ} (hd : 0 < d)
+    (hfree : ∀ t u, u ∈ S t → u < a ∨ a + d ≤ u) :
+    let T : Fin (d :: ds).length → Finset ℕ := Fin.cons (Finset.Ico a (a + d)) S
+    IsPreemptiveOneProcessorSchedule (d :: ds).get T ∧ completionTime T 0 ≤ a + d := by
+  intro T
+  have hdis (j) : Disjoint (Finset.Ico a (a + d)) (S j) := by
+    apply Finset.disjoint_left.mpr
+    intro u hu hv
+    have := hfree j u hv
+    simp only [Finset.mem_Ico] at hu
+    omega
+  refine ⟨⟨?_, pairwise_fin_succ_iff.mpr ⟨fun j => (hdis j).symm, hdis, hs.2⟩⟩,
+    end_le T 0 (by omega) (fun _ hu => (Finset.mem_Ico.mp hu).2)⟩
+  intro t
+  exact Fin.cases (by simp [T]) (fun j => hs.1 j) t
+
+-- Place the next job in a free interval, keeping all slots in the allowed region.
+private theorem pack_cons {ds : List ℕ} {S : Fin ds.length → Finset ℕ} {d k : ℕ}
+    {P : ℕ → Prop} (hs : IsPreemptiveOneProcessorSchedule ds.get S) (a c : ℕ)
+    (hd : 0 < d) (hend : a + d ≤ c) (hnew : ∀ u, a ≤ u → u < a + d → P u)
+    (hold : ∀ t u, u ∈ S t → (u < a ∨ a + d ≤ u) ∧ P u)
+    (hcost : d * c + ∑ t, ds.get t * completionTime S t ≤ k) :
+    ∃ T : Fin (d :: ds).length → Finset ℕ,
+      IsPreemptiveOneProcessorSchedule (d :: ds).get T ∧
+      (∀ t u, u ∈ T t → P u) ∧
+      ∑ t, (d :: ds).get t * completionTime T t ≤ k := by
+  obtain ⟨hT, ht⟩ := schedule_cons_Ico hs a hd fun t u hu => (hold t u hu).1
+  refine ⟨_, hT, ?_, ?_⟩
+  · intro t
+    refine Fin.cases ?_ (fun j u hu => (hold j u hu).2) t
+    intro u hu
+    exact (Finset.mem_Ico.mp hu).elim (hnew u)
+  · simp only [List.length_cons, Fin.sum_univ_succ]
+    exact (Nat.add_le_add_right (Nat.mul_le_mul_left d (ht.trans hend)) _).trans hcost
+
 private theorem pack {us ds : List ℕ} (hu : us.Sublist ds)
     (hp : ∀ d ∈ ds, 0 < d) (l r e f : ℕ) (her : e ≤ r)
     (hl : l + us.sum ≤ e) (hr : r + ds.sum ≤ f + us.sum) :
@@ -69,108 +105,31 @@ private theorem pack {us ds : List ℕ} (hu : us.Sublist ds)
     exact ⟨Fin.elim0, ⟨by intro t; exact t.elim0, by intro t; exact t.elim0⟩,
       by intro t; exact t.elim0, by simp⟩
   | @cons us ds d hu ih =>
-    simp only [List.length_cons] at *
     have hd := hp d (by simp)
     have hsum := hu.sum_le_sum (fun _ _ => Nat.zero_le _)
     have hp' : ∀ a ∈ ds, 0 < a := fun a ha => hp a (by simp [ha])
-    obtain ⟨S, hs, hw, hc⟩ := ih hp' l (r + d) (by omega) hl (by
-      simp only [List.sum_cons] at hr; omega)
-    let T : Fin (d :: ds).length → Finset ℕ := Fin.cons (Finset.Ico r (r + d)) S
-    have hT : completionTime T 0 ≤ f := end_le T 0 (by
-      simp only [List.sum_cons] at hr
-      omega) (by
-      intro u hu
-      change u ∈ Finset.Ico r (r + d) at hu
-      simp only [Finset.mem_Ico] at hu
-      simp only [List.sum_cons] at hr
-      omega)
-    refine ⟨T, ⟨?_, ?_⟩, ?_, ?_⟩
-    · intro t
-      refine Fin.cases ?_ (fun j => ?_) t
-      · simp [T]
-      · simpa [T] using hs.1 j
-    · intro t t'
-      refine Fin.cases ?_ (fun i => ?_) t
-      · intro hne
-        refine Fin.cases (fun h => (h rfl).elim) (fun j _ => ?_) t' hne
-        apply Finset.disjoint_left.mpr
-        intro u hu hv
-        have hh := hw j u hv
-        simp only [T, Fin.cons_zero, Finset.mem_Ico] at hu
-        omega
-      · intro hne
-        refine Fin.cases (fun _ => ?_) (fun j h => ?_) t' hne
-        · apply Disjoint.symm
-          apply Finset.disjoint_left.mpr
-          intro u hu hv
-          have hh := hw i u hv
-          simp only [T, Fin.cons_zero, Finset.mem_Ico] at hu
-          omega
-        · exact hs.2 (fun h' => h (congrArg Fin.succ h'))
-    · intro t u
-      refine Fin.cases ?_ (fun j hu => ?_) t
-      · intro hu
-        right
-        simp only [T, Fin.cons_zero, Finset.mem_Ico] at hu
-        simp only [List.sum_cons] at hr
-        omega
-      · have hh := hw j u hu
-        omega
-    · rw [Fin.sum_univ_succ]
-      change d * completionTime T 0 + ∑ j, ds.get j * completionTime S j ≤ _
-      have hmul := Nat.mul_le_mul_left d hT
-      simp only [List.sum_cons]
-      have he : d + ds.sum - us.sum = d + (ds.sum - us.sum) := by omega
-      rw [he, Nat.add_mul]
+    simp only [List.sum_cons] at hr ⊢
+    obtain ⟨S, hs, hw, hc⟩ := ih hp' l (r + d) (by omega) hl (by omega)
+    refine pack_cons hs r f hd (by omega) ?_ ?_ ?_
+    · intro u h₁ h₂
+      exact Or.inr ⟨h₁, by omega⟩
+    · intro t u hu
+      have := hw t u hu
+      omega
+    · rw [Nat.add_sub_assoc hsum, Nat.add_mul]
       omega
   | @cons_cons us ds d hu ih =>
-    simp only [List.length_cons] at *
     have hd := hp d (by simp)
-    have hsum := hu.sum_le_sum (fun _ _ => Nat.zero_le _)
     have hp' : ∀ a ∈ ds, 0 < a := fun a ha => hp a (by simp [ha])
     simp only [List.sum_cons] at hl hr ⊢
     obtain ⟨S, hs, hw, hc⟩ := ih hp' (l + d) r her (by omega) (by omega)
-    let T : Fin (d :: ds).length → Finset ℕ := Fin.cons (Finset.Ico l (l + d)) S
-    have hT : completionTime T 0 ≤ e := end_le T 0 (by omega) (by
-      intro u hu
-      change u ∈ Finset.Ico l (l + d) at hu
-      simp only [Finset.mem_Ico] at hu
-      omega)
-    refine ⟨T, ⟨?_, ?_⟩, ?_, ?_⟩
-    · intro t
-      refine Fin.cases ?_ (fun j => ?_) t
-      · simp [T]
-      · simpa [T] using hs.1 j
-    · intro t t'
-      refine Fin.cases ?_ (fun i => ?_) t
-      · intro hne
-        refine Fin.cases (fun h => (h rfl).elim) (fun j _ => ?_) t' hne
-        apply Finset.disjoint_left.mpr
-        intro u hu hv
-        have hh := hw j u hv
-        simp only [T, Fin.cons_zero, Finset.mem_Ico] at hu
-        omega
-      · intro hne
-        refine Fin.cases (fun _ => ?_) (fun j h => ?_) t' hne
-        · apply Disjoint.symm
-          apply Finset.disjoint_left.mpr
-          intro u hu hv
-          have hh := hw i u hv
-          simp only [T, Fin.cons_zero, Finset.mem_Ico] at hu
-          omega
-        · exact hs.2 (fun h' => h (congrArg Fin.succ h'))
-    · intro t u
-      refine Fin.cases ?_ (fun j hu => ?_) t
-      · intro hu
-        left
-        simp only [T, Fin.cons_zero, Finset.mem_Ico] at hu
-        omega
-      · have hh := hw j u hu
-        omega
-    · rw [Fin.sum_univ_succ]
-      change d * completionTime T 0 + ∑ j, ds.get j * completionTime S j ≤ _
-      have hmul := Nat.mul_le_mul_left d hT
-      rw [Nat.add_mul, Nat.add_sub_add_left]
+    refine pack_cons hs l e hd (by omega) ?_ ?_ ?_
+    · intro u h₁ h₂
+      exact Or.inl ⟨h₁, by omega⟩
+    · intro t u hu
+      have := hw t u hu
+      omega
+    · rw [Nat.add_mul, Nat.add_sub_add_left]
       omega
 
 private theorem extract (ds : List ℕ) (S : Fin ds.length → Finset ℕ)
@@ -287,6 +246,7 @@ private theorem instance_feasible (b : ℕ) (ds : List ℕ)
     PreemptiveWeightedCompletionTimeWithReleaseTimesFeasible (instanceOf b ds) ↔
       ∃ us : List ℕ, us.Sublist ds ∧ us.sum = b := by
   rw [feasible_slots]
+  have hpos : 0 < spanLength b := by simp [spanLength]
   constructor
   · rintro ⟨S, h0, hcards, hdis, hrel, hcost⟩
     let c := completionTime S 0
@@ -296,7 +256,6 @@ private theorem instance_feasible (b : ℕ) (ds : List ℕ)
     have hlen : spanLength b ≤ c - b := by
       have := Finset.card_le_card hsub
       simpa [h0] using this
-    have hpos : 0 < spanLength b := by simp [spanLength]
     have hmin : b + spanLength b ≤ c := by omega
     have hmax : c ≤ b + spanLength b := by
       have hh : separatorWeight b * c ≤ bound b := (Nat.le_add_right _ _).trans hcost
@@ -339,32 +298,11 @@ private theorem instance_feasible (b : ℕ) (ds : List ℕ)
   · rintro ⟨us, hu, he⟩
     obtain ⟨S, hs, hw, hc⟩ := pack hu hp 0 (b + spanLength b) b (2 * b + spanLength b)
       (by omega) (by omega) (by omega)
-    let T : Fin (ds.length + 1) → Finset ℕ :=
-      Fin.cons (Finset.Ico b (b + spanLength b)) S
-    have ht : completionTime T 0 ≤ b + spanLength b := end_le T 0
-      (by dsimp [spanLength]; omega) (by
-        intro u hu
-        change u ∈ Finset.Ico b (b + spanLength b) at hu
-        exact (Finset.mem_Ico.mp hu).2)
-    refine ⟨T, by simp [T], fun t => hs.1 t, ?_, ?_, ?_⟩
-    · intro t t'
-      refine Fin.cases ?_ (fun i => ?_) t
-      · intro hne
-        refine Fin.cases (fun h => (h rfl).elim) (fun j _ => ?_) t' hne
-        apply Finset.disjoint_left.mpr
-        intro u hu hv
-        have hh := hw j u hv
-        simp only [T, Fin.cons_zero, Finset.mem_Ico] at hu
-        omega
-      · intro hne
-        refine Fin.cases (fun _ => ?_) (fun j h => ?_) t' hne
-        · apply Disjoint.symm
-          apply Finset.disjoint_left.mpr
-          intro u hu hv
-          have hh := hw i u hv
-          simp only [T, Fin.cons_zero, Finset.mem_Ico] at hu
-          omega
-        · exact hs.2 (fun h' => h (congrArg Fin.succ h'))
+    obtain ⟨hT, ht⟩ := schedule_cons_Ico hs b hpos (by
+      intro t u hu
+      have := hw t u hu
+      omega)
+    refine ⟨_, hT.1 0, fun t => hs.1 t, hT.2, ?_, ?_⟩
     · intro u hu
       exact (Finset.mem_Ico.mp hu).1
     · have hh := Nat.mul_le_mul_left (separatorWeight b) ht

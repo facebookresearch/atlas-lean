@@ -26,9 +26,8 @@ public import CSLibExt.Complexity.NPComplete.PlanarThreeSatDefs
 /-!
 # PLANAR MONOTONE RECTILINEAR 3SAT: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.PlanarMonotoneRectilinearThreeSatWanted` uses, moved here from that
-module so that its proof can import them from `CSLibExt`.
+`CSLibExt.Complexity.NPComplete.PlanarMonotoneRectilinearThreeSatNPComplete` proves
+NP-completeness for the decision problem defined here.
 
 INSTANCE: a set `U` of variables and a collection `C` of clauses over `U`, each with at most
 three literals on distinct variables, every clause monotone (all of its literals positive, or

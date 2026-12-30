@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import MathlibExt.AlgebraicGeometry.AlgebraicMovingEulerModels
+import MathlibExt.AlgebraicGeometry.FiniteMovingEulerInverse
 import MathlibExt.AlgebraicGeometry.EquivariantDualBundleSourceModels
 import Mathlib.Algebra.TrivSqZeroExt.Basic
 
@@ -61,6 +61,14 @@ example (F : SchemeData) (E : List (DualMovingSummand F)) :
   simp only [leadingCoefficient, leadingInverse]
   rw [mul_mul_mul_comm, ← map_mul, mul_inv_cancel₀ hp, map_one, one_mul,
     ← LaurentPolynomial.T_add, add_neg_cancel, LaurentPolynomial.T_zero]
+
+/-- In dimension at most zero the inverse needs only its leading Laurent scalar. -/
+example (F : SchemeData) (E : List (DualMovingSummand F))
+    (h : topologicalKrullDim F.scheme.left ≤ (0 : ℕ)) :
+    movingEuler F E * scalarOperator F (leadingInverse F E) = 1 ∧
+      scalarOperator F (leadingInverse F E) * movingEuler F E = 1 := by
+  simpa [inverseMovingEuler] using
+    WantedExt.AlgebraicGeometry.VirtualLocalizationSources.finite_moving_euler_inverse F E 0 h
 
 /-- The weighted Euler cap of a summand has the dual weight of the original
 character: a cotangent character of weight `-1` contributes `+t`. -/

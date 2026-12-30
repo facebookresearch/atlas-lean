@@ -10,11 +10,11 @@ There exist $s\in(0,1)$ and a polynomially bounded function $p:\mathbb N\to\math
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-- Prove that there exists a constant $0<s<1$ such that there is a polynomial-time reduction from the halting problem to $\mathrm{SuccinctCSP}_{c\text{-}v}(\mathrm{3SAT})_{1,s}^\ast$ (used without proof in Culf, Mastel, Paddock and Spirig, 2026, Theorem 16, citing E. Culf and K. Mastel, *RE-completeness of entangled constraint satisfaction problems*, 2024).
+- [3-clause](../../../../Combinatorics/probabilistic-combinatorics/random-3-sat-threshold/clause.md)
+- [Satisfaction of a 3-clause](../../../../Combinatorics/probabilistic-combinatorics/random-3-sat-threshold/clause-sat.md)
+- [Polymorphisms of a finite structure and its polymorphism clone Pol(A)](../../../../TheoryOfComputation/np-completeness/satisfiability/constraint-satisfaction-problems/finite-domain-csp-dichotomy/polymorphism-clone-of-a-finite-structure.md)
+- [Weak near-unanimity, Taylor, Siggers and cyclic operations on a finite set](../../../../TheoryOfComputation/np-completeness/satisfiability/constraint-satisfaction-problems/finite-domain-csp-dichotomy/wnu-taylor-siggers-cyclic-operations.md)
+- [Entangled constraint satisfaction problems without a weak near-unanimity polymorphism are RE-complete in the non-TVF, Boolean and 3-coloring cases](entangled-csps-with-np-complete-constraints-are.md)
 
 ## Sources
 

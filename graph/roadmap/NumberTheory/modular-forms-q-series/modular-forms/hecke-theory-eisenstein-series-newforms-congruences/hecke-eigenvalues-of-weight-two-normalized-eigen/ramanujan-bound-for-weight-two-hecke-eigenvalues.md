@@ -11,21 +11,12 @@ In particular $\lambda \ne p + 1$, since $p + 1 - 2\sqrt{p} = (\sqrt{p} - 1)^2 >
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
+Remaining results for $p\nmid N$ and $\ell\ne p$:
 
-- the Eichler–Shimura congruence relation: $X_0(N)$ has good reduction at $p$, and on the reduction $X_0(N)/\mathbb{F}_p$
-  the Hecke correspondence is $T_p = F + F^t$, with $F$ the graph of the Frobenius morphism and $F^t$ its transpose
-  (Darmon, p. 19); on the Jacobian $J_0(N)$ mod $p$ it reads $T_p = \mathrm{Frob} + \mathrm{Ver}$ with
-  $\mathrm{Frob} \circ \mathrm{Ver} = p$;
-- the Riemann hypothesis for the curve $X_0(N)/\mathbb{F}_p$, the case of curves of
-  [the Weil conjectures](../../../../../AlgebraicGeometry/arithmetic-geometry/weil-conjectures.md): every eigenvalue $\alpha$ of
-  $\mathrm{Frob}$ on the $\ell$-adic Tate module of $J_0(N)$, $\ell \ne p$, satisfies $\lvert \alpha \rvert = \sqrt{p}$ under every
-  complex embedding;
-- the comparison of $T_\ell(J_0(N)) \otimes \mathbb{C}$ with $S_2(\Gamma_0(N)) \oplus \overline{S_2(\Gamma_0(N))}$ as modules over
-  the [Hecke endomorphisms](../../modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), and the
-  reduction of $J_0(N)$ at $p$, through which an eigenvalue $\lambda$ of $T_p$ on $S_2(\Gamma_0(N))$ is an eigenvalue of
-  $\mathrm{Frob} + p\,\mathrm{Frob}^{-1}$ on a common eigenvector, $\lambda = \alpha + p/\alpha = \alpha + \bar{\alpha}$, so
-  $\lvert \lambda \rvert \le 2\sqrt{p}$ (worked out here).
+- Compatibility of the two rational Hecke actions and of $\xi_p$ with specialization.
+- The Hecke-equivariant comparison over $\mathbb C$ between the rational Tate module of the reduced Jacobian and two copies of the full cusp space, including oldforms.
+- The spectral relation between $T_p$ and Frobenius on the reduced Jacobian.
+- Agreement of the Frobenius multiset, with multiplicities, with the degree-one multiset in the Weil formula over finite extensions.
 
 ## Depends on
 
@@ -35,18 +26,16 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
-- [The Weil conjectures](../../../../../AlgebraicGeometry/arithmetic-geometry/weil-conjectures.md), for $\lvert \alpha \rvert = \sqrt{p}$ on the reduction of $X_0(N)$ at $p$
+- [Weight-two cusp forms are free of rank one over the Hecke algebra](../../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/cusp-forms-free-of-rank-one-over-the-hecke-algebra.md)
+- [The rational Tate module of $J_0(N)$ over the Hecke algebra](rank-two-hecke-module-of-the-modular-jacobian.md)
+- [Hecke operators on cusp forms and Hecke endomorphisms of the Jacobian](../../../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/hecke-operators-and-hecke-endomorphisms-under-mu.md)
+- [Frobenius roots and the point count for the reduction of $X_0(N)$](frobenius-spectrum-and-point-counts-on-x0-n.md)
+- [Eigenvalues are the roots of the characteristic polynomial](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/has-eigenvalue-iff-is-root-charpoly.md)
+- [Eichler–Shimura congruence for the Hecke correspondence on $X_0(N)$](eichler-shimura-congruence-on-x0-n.md), for the reduction of the correspondence at $p$
 - [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for $T_p$ on $J_0(N)$
-
-The rest of its proof is that of the sources below, as the Expansion describes.
+- [Eichler–Shimura congruence relation and isomorphism for modular curves](../../../../../RepresentationTheory/automorphic-representations/trace-formula-shimura-and-global-langlands/eichler-shimura-congruence-relation.md), for part 1 on $J_0(N)$ with trivial diamond action
+- [The Weil conjectures](../../../../../AlgebraicGeometry/arithmetic-geometry/weil-conjectures.md), for the absolute values in degree one of the point-count formula
 
 ## Sources
 
-- H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference Series in Mathematics 101,
-  American Mathematical Society, 2004; author's version,
-  <https://www.math.mcgill.ca/darmon/pub/Articles/Research/36.NSF-CBMS/chapter.pdf>, cited by the page numbers
-  printed in that version: §2.5, p. 19 ("if $p$ does not divide $N$ then the modular curve $X_0(N)$ has an integral model
-  with good reduction at $p$ … and one has $T_p = F + F^t$ on $X_0(N)/\mathbb{F}_p$, where $F$ is the graph of the
-  Frobenius morphism in characteristic $p$ and $F^t$ is its transpose"), the relation from which the bound follows.
-  The bound for every eigenvalue on $S_2(\Gamma_0(N))$ is deduced here from that relation and the Riemann hypothesis
-  for curves; Darmon's text does not state it in this form.
+- Henri Darmon, [*Rational points on modular elliptic curves*](https://www.math.mcgill.ca/darmon/pub/Articles/Research/36.NSF-CBMS/chapter.pdf), CBMS Regional Conference Series in Mathematics 101, American Mathematical Society, 2004. In the author’s version, §2.5, proof sketch of Theorem 2.10, p. 18 describes the Hecke correspondence and p. 19 states the good reduction and congruence as known results. This passage supplies the curve-level step, not a statement of the bound for every eigenvalue on the space of cusp forms.

@@ -238,9 +238,6 @@ private def region (a b : ℝ) := (hole a b)ᶜ ∩ (Ioi (-(2 * a)) ×ˢ Ioi (-(
 private theorem hole_ms (a b : ℝ) : MeasurableSet (hole a b) :=
   measurableSet_Ioc.prod measurableSet_Ioi
 
-private theorem region_ms (a b : ℝ) : MeasurableSet (region a b) :=
-  (hole_ms a b).compl.inter (measurableSet_Ioi.prod measurableSet_Ioi)
-
 private theorem region_split {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     base.restrict (region a b) =
       (unitLaw.restrict (low a)).prod (unitLaw.restrict (low b)) +

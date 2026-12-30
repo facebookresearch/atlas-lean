@@ -92,10 +92,9 @@ of polynomials over `R`. Then
 Both rest on the fact that a nonzero element of `R` lies in only finitely many prime ideals: a
 nonzero coefficient of `R - S`, for `R ≠ S`, or of `P - Q`, for `P ≠ Q ∈ Y`.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, §8.5, pp. 525–526 ("Comme Y est fini, il existe un R tel que la congruence
-ci-dessus soit satisfaite pour une infinité de l, et l'on a donc l'égalité"), and §8.6, p. 526
-("l'ensemble L - L' est fini"). -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (§8.5, pp. 525–526, and §8.6,
+p. 526)][deligne1974formes]: in §8.5, as `Y` is finite, one element of `Y` satisfies the congruence
+there for infinitely many `l`, which gives the equality; in §8.6, the set `L - L'` is finite. -/
 theorem congr_mod_primes_properties (Y : Finset R[X]) :
     {𝔭 : Ideal R | 𝔭.IsPrime ∧
         ¬Set.InjOn (Polynomial.map (Ideal.Quotient.mk 𝔭)) (Y : Set R[X])}.Finite ∧

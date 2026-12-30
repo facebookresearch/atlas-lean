@@ -12,11 +12,18 @@ The proof: polynomials approximate $f$, $f'$ and $f''$ uniformly on $[0, 1]$, po
 
 - [Countable bounded-pointwise graph core for martingale problems](../../../../Probability/markov-chains/martingale-problems/countable-bounded-pointwise-graph-core-for-marti.md)
 - [Generator of the Wright–Fisher diffusion with selection and mutation](selection-mutation-generator.md)
+- [Bounded continuous functions](../../../../Topology/function-spaces/bounded-continuous-functions/bounded-continuous-functions.md)
+- [Continuous differentiability on a set](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Definition of countable types](../../../../SetTheory/sets-functions-relations/countable-types/definition-of-countable-types.md)
+- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 
-## Expansion
+## Proof depends on
 
-1. The approximation of $f \in C^2[0, 1]$ by polynomials in the $C^2$ norm, then by polynomials with rational coefficients.
-2. Uniform, hence bounded-pointwise, convergence of $\mathcal{L}_{\alpha, \theta}\, p_n$ to $\mathcal{L}_{\alpha, \theta} f$ when $p_n \to f$ in $C^2$.
+- [Uniform polynomial approximation on a closed interval](../../../../Analysis/approximation-theory/polynomial-approximation-and-interpolation/weierstrass-approximation-theorem/uniform-polynomial-approximation-on-a-closed-int.md)
+- [Evaluating the formal derivative](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/differentiation-of-polynomial-functions/evaluating-the-formal-derivative.md)
+- [Integral of a derivative on an ordered interval](../../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [Rational density in an Archimedean ordered field](../../../../SetTheory/number-systems/archimedean-property-of-the-real-line/rational-density.md)
+- [The sup norm of a bounded continuous function](../../../../Topology/function-spaces/bounded-continuous-functions/the-sup-norm-of-a-bounded-continuous-function.md)
 
 ## Sources
 

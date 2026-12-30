@@ -14,6 +14,7 @@ public import MathlibExt.Combinatorics.SimpleGraph.MatrixTree
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.LinearAlgebra.Matrix.Defs
 import Mathlib.Tactic.Ring
+import MathlibExt.Combinatorics.SimpleGraph.TreewidthDuality
 
 @[expose] public section
 
@@ -610,137 +611,24 @@ private theorem card_acyclicMaps_mul {α : Type*} [Fintype α] [DecidableEq α]
     (acyclicMaps U R).card * U.card = R.card * U.card ^ (U.card - R.card) :=
   card_acyclicMaps_mul_aux U.card U R hRU rfl
 
-/-- Connectivity half: parent map gives a connected graph. -/
-private theorem fromRel_connected_of_mem {V : Type*} [Fintype V] [DecidableEq V]
+/-- Bundle a single-root forest with a witnessing rank function. -/
+private noncomputable def parentTreeOfMem {V : Type*} [instV : Fintype V] [decV : DecidableEq V]
     {r : V} {f : V → V} (hf : f ∈ acyclicMaps Finset.univ {r}) :
-    (SimpleGraph.fromRel (fun u v => f u = v)).Connected := by
-  rw [mem_acyclicMaps] at hf
-  obtain ⟨ha, hb, h, hh⟩ := hf
-  have hmem : ∀ x : V, (x ∈ Finset.univ \ {r} ↔ x ≠ r) := by
-    intro x
-    simp [Finset.mem_sdiff, Finset.mem_singleton]
-  have hfr : f r = r := by
-    apply ha
-    simp [hmem]
-  rw [SimpleGraph.connected_iff_exists_forall_reachable]
-  refine ⟨r, fun w => ?_⟩
-  -- strong induction on h w
-  have key : ∀ (k : ℕ) (x : V), h x = k →
-      (SimpleGraph.fromRel (fun u v => f u = v)).Reachable x r := by
-    intro k
-    induction k using Nat.strong_induction_on with
-    | _ k ih =>
-      intro x hx
-      by_cases heq : x = r
-      · subst heq
-        exact SimpleGraph.Reachable.refl _
-      · have hxUR : x ∈ Finset.univ \ {r} := (hmem x).mpr heq
-        have hlt : h (f x) < h x := hh x hxUR
-        have hihr := ih (h (f x)) (by omega) (f x) rfl
-        have hne : x ≠ f x := by
-          intro heq2
-          have heq3 : h x = h (f x) := congrArg h heq2
-          omega
-        have hadj : (SimpleGraph.fromRel (fun u v => f u = v)).Adj x (f x) := by
-          rw [SimpleGraph.fromRel_adj]
-          exact ⟨hne, Or.inl rfl⟩
-        exact hadj.reachable.trans hihr
-  exact (key (h w) w rfl).symm
-
-/-- Edge half: the edges of the parent-map graph are exactly
-`Sym2.mk x (f x)` for `x ≠ r`. -/
-private theorem edgeFinset_fromRel_of_mem {V : Type*} [Fintype V] [DecidableEq V]
-    {r : V} {f : V → V} (hf : f ∈ acyclicMaps Finset.univ {r}) :
-    (SimpleGraph.fromRel (fun u v => f u = v)).edgeFinset =
-      (Finset.univ.erase r).image (fun x => Sym2.mk x (f x)) := by
-  rw [mem_acyclicMaps] at hf
-  obtain ⟨ha, _, h, hh⟩ := hf
-  have hmem : ∀ x : V, (x ∈ Finset.univ \ {r} ↔ x ≠ r) := by
-    intro x
-    simp [Finset.mem_sdiff, Finset.mem_singleton]
-  have hfr : f r = r := ha r (by simp [hmem])
-  have hfx : ∀ x : V, x ≠ r → x ≠ f x := by
-    intro x hxr heq
-    have hcon : h x = h (f x) := congrArg h heq
-    have hlt := hh x ((hmem x).mpr hxr)
-    omega
-  ext e
-  induction e using Sym2.ind with
-  | h u v =>
-    rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet,
-      SimpleGraph.fromRel_adj]
-    simp only [Finset.mem_image, Finset.mem_erase, Finset.mem_univ, and_true]
-    constructor
-    · rintro ⟨huv, hfu | hfv⟩
-      · have hur : u ≠ r := by
-          rintro rfl
-          rw [hfr] at hfu
-          exact huv hfu
-        exact ⟨u, hur, by rw [hfu]⟩
-      · have hvr : v ≠ r := by
-          rintro rfl
-          rw [hfr] at hfv
-          exact huv hfv.symm
-        exact ⟨v, hvr, by rw [hfv]; exact Sym2.eq_swap⟩
-    · rintro ⟨x, hxr, heq⟩
-      rw [Sym2.eq_iff] at heq
-      rcases heq with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · subst h1
-        subst h2
-        exact ⟨hfx _ hxr, Or.inl rfl⟩
-      · subst h1
-        subst h2
-        exact ⟨fun he => hfx _ hxr he.symm, Or.inr rfl⟩
-
-/-- The graph of an acyclic parent map is a tree. -/
-private theorem isTree_fromRel_of_mem {V : Type*} [Fintype V] [DecidableEq V]
-    {r : V} {f : V → V} (hf : f ∈ acyclicMaps Finset.univ {r}) :
-    (SimpleGraph.fromRel (fun u v => f u = v)).IsTree := by
-  rw [SimpleGraph.isTree_iff_connected_and_card]
-  refine ⟨fromRel_connected_of_mem hf, ?_⟩
-  have hinj : Set.InjOn (fun x => Sym2.mk x (f x)) ↑(Finset.univ.erase r) := by
-    rw [mem_acyclicMaps] at hf
-    obtain ⟨_, _, h, hh⟩ := hf
-    have hmem : ∀ x : V, (x ∈ Finset.univ \ {r} ↔ x ≠ r) := by
-      intro x
-      simp [Finset.mem_sdiff, Finset.mem_singleton]
-    intro x hx y hy heq
-    simp only [Finset.mem_coe, Finset.mem_erase, Finset.mem_univ, and_true] at hx hy
-    by_contra hne
-    rw [Sym2.eq_iff] at heq
-    rcases heq with ⟨h1, _⟩ | ⟨h1, h2⟩
-    · exact hne h1
-    · have h1' := hh x ((hmem x).mpr hx)
-      have h2' := hh y ((hmem y).mpr hy)
-      subst h1
-      rw [h2] at h1'
-      omega
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card,
-    ← SimpleGraph.edgeFinset_card, edgeFinset_fromRel_of_mem hf,
-    Finset.card_image_of_injOn hinj,
-    Finset.card_erase_of_mem (Finset.mem_univ r), Finset.card_univ]
-  have hpos : 0 < Fintype.card V := Fintype.card_pos_iff.mpr ⟨r⟩
-  omega
+    MetaMathlibExt.TreewidthDuality.ParentTree :=
+  let h : f r = r ∧ ∃ d : V → ℕ, ∀ x, x ≠ r → d (f x) < d x := by
+    simpa [mem_acyclicMaps] using hf
+  ⟨V, r, f, h.2.choose, h.1, h.2.choose_spec⟩
 
 /-- Depth function for an acyclic parent map, agreeing with distance. -/
 private theorem fromRel_depth_spec {V : Type*} [Fintype V] [DecidableEq V]
     {r : V} {f : V → V} (hf : f ∈ acyclicMaps Finset.univ {r}) :
     ∃ d : V → ℕ, d r = 0 ∧ (∀ x : V, x ≠ r → d (f x) + 1 = d x) ∧
       ∀ x : V, (SimpleGraph.fromRel (fun u v => f u = v)).dist x r = d x := by
-  rw [mem_acyclicMaps] at hf
-  obtain ⟨ha, hb, h, hh⟩ := hf
-  have hmem : ∀ x : V, (x ∈ Finset.univ \ {r} ↔ x ≠ r) := by
-    intro x
-    simp [Finset.mem_sdiff, Finset.mem_singleton]
-  have hfr : f r = r := ha r (by simp [hmem])
-  have hfx : ∀ x : V, x ≠ r → x ≠ f x := by
-    intro x hxr heq
-    have hcon : h x = h (f x) := congrArg h heq
-    have hlt := hh x ((hmem x).mpr hxr)
-    omega
-  have hconn : (SimpleGraph.fromRel (fun u v => f u = v)).Connected :=
-    fromRel_connected_of_mem (mem_acyclicMaps.mpr ⟨ha, hb, h, hh⟩)
+  let T := parentTreeOfMem hf
+  have hfr : f r = r := T.fixed
+  have hconn : (SimpleGraph.fromRel (fun u v => f u = v)).Connected := T.isTree.connected
   have hex : ∀ x : V, ∃ k : ℕ, f^[k] x = r := by
+    let h : V → ℕ := T.depth
     have key : ∀ k : ℕ, ∀ x : V, h x = k → ∃ j : ℕ, f^[j] x = r := by
       intro k
       induction k using Nat.strong_induction_on with
@@ -748,7 +636,7 @@ private theorem fromRel_depth_spec {V : Type*} [Fintype V] [DecidableEq V]
         intro x hx
         by_cases hxr : x = r
         · exact ⟨0, by simp [hxr]⟩
-        · have hlt : h (f x) < h x := hh x ((hmem x).mpr hxr)
+        · have hlt : h (f x) < h x := T.down x hxr
           obtain ⟨j, hj⟩ := ih (h (f x)) (by omega) (f x) rfl
           refine ⟨j + 1, ?_⟩
           rw [show j + 1 = j.succ from rfl, Function.iterate_succ_apply]
@@ -800,9 +688,7 @@ private theorem fromRel_depth_spec {V : Type*} [Fintype V] [DecidableEq V]
             have he := heq x hxr
             omega
           obtain ⟨p, hp⟩ := ih _ hlt _ rfl
-          have hadj : (SimpleGraph.fromRel (fun u v => f u = v)).Adj x (f x) := by
-            rw [SimpleGraph.fromRel_adj]
-            exact ⟨hfx x hxr, Or.inl rfl⟩
+          have hadj : (SimpleGraph.fromRel (fun u v => f u = v)).Adj x (f x) := T.adj_parent hxr
           refine ⟨p.cons hadj, ?_⟩
           rw [SimpleGraph.Walk.length_cons, hp, heq x hxr]
           exact hx
@@ -867,27 +753,15 @@ private theorem treeParent_fromRel {V : Type*} [Fintype V] [DecidableEq V]
     {r : V} {f : V → V} (hf : f ∈ acyclicMaps Finset.univ {r}) :
     treeParent (SimpleGraph.fromRel (fun u v => f u = v)) r = f := by
   obtain ⟨d, hdr, hdf, hdist⟩ := fromRel_depth_spec hf
-  rw [mem_acyclicMaps] at hf
-  obtain ⟨ha, _, h, hh⟩ := hf
-  have hmem : ∀ x : V, (x ∈ Finset.univ \ {r} ↔ x ≠ r) := by
-    intro x
-    simp [Finset.mem_sdiff, Finset.mem_singleton]
-  have hfr : f r = r := ha r (by simp [hmem])
-  have hfx : ∀ x : V, x ≠ r → x ≠ f x := by
-    intro x hxr heq
-    have hcon : h x = h (f x) := congrArg h heq
-    have hlt := hh x ((hmem x).mpr hxr)
-    omega
+  let T := parentTreeOfMem hf
+  have hfr : f r = r := T.fixed
   funext v
   by_cases hvr : v = r
   · subst hvr
     unfold treeParent
     rw [dite_eq_left rfl]
     exact hfr.symm
-  · have hfv_adj : (SimpleGraph.fromRel (fun u v => f u = v)).Adj v (f v) := by
-      rw [SimpleGraph.fromRel_adj]
-      exact ⟨hfx v hvr, Or.inl rfl⟩
-    have hfv_lt : (SimpleGraph.fromRel (fun u v => f u = v)).dist (f v) r
+  · have hfv_lt : (SimpleGraph.fromRel (fun u v => f u = v)).dist (f v) r
         < (SimpleGraph.fromRel (fun u v => f u = v)).dist v r := by
       rw [hdist (f v), hdist v]
       have hde := hdf v hvr
@@ -895,7 +769,7 @@ private theorem treeParent_fromRel {V : Type*} [Fintype V] [DecidableEq V]
     have hex : ∃ u, (SimpleGraph.fromRel (fun u v => f u = v)).Adj v u ∧
         (SimpleGraph.fromRel (fun u v => f u = v)).dist u r
           < (SimpleGraph.fromRel (fun u v => f u = v)).dist v r :=
-      ⟨f v, hfv_adj, hfv_lt⟩
+      ⟨f v, T.adj_parent hvr, hfv_lt⟩
     have hTP : treeParent (SimpleGraph.fromRel (fun u v => f u = v)) r v
         = Classical.choose hex := by
       unfold treeParent
@@ -967,7 +841,7 @@ private theorem fromRel_treeParent {V : Type*} [Fintype V] [DecidableEq V]
   classical
   have hconn := hT.connected
   have hGtree : (SimpleGraph.fromRel (fun u v => treeParent T r u = v)).IsTree :=
-    isTree_fromRel_of_mem hmem
+    (parentTreeOfMem hmem).isTree
   have hle : SimpleGraph.fromRel (fun u v => treeParent T r u = v) ≤ T := by
     intro u v hadj
     rw [SimpleGraph.fromRel_adj] at hadj
@@ -1015,7 +889,7 @@ private theorem card_isTree_eq_card_acyclicMaps {V : Type*} [Fintype V]
   { toFun := fun T => ⟨treeParent T.1 r,
       treeParent_mem_acyclicMaps T.2.connected⟩
     invFun := fun f => ⟨SimpleGraph.fromRel (fun u v => f.1 u = v),
-      isTree_fromRel_of_mem f.2⟩
+      (parentTreeOfMem f.2).isTree⟩
     left_inv := fun T =>
       Subtype.ext (fromRel_treeParent T.2 (treeParent_mem_acyclicMaps T.2.connected))
     right_inv := fun f => Subtype.ext (treeParent_fromRel f.2) }

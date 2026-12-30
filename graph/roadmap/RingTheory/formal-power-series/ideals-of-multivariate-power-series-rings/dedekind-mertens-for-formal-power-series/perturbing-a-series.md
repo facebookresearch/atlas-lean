@@ -22,10 +22,6 @@ The implication transfers the comparison for the modified series back to the ori
 - [Quotient module](../../../../Algebra/modules/quotient-module.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md), applied to an ideal as an $R$-module.
 
-## Expansion
-
-Apply Nakayama first to the quotient formed from $c(g)$ and $c(h)$, then to the quotient of $Jc(f)c(g)$ by $Jc(fg)$. Both applications require finite generation; use Noetherianity and track the maximal-ideal multiple in each comparison.
-
 ## Sources
 
 - N. Epstein and J. Shapiro, [*A Dedekind–Mertens theorem for power series rings*](https://arxiv.org/pdf/1402.1100v2), arXiv:1402.1100v2 (8 October 2014), §2, Lemma 2.4, pp. 3–4, including its second assertion for an arbitrary ideal $J$. Published in *Proceedings of the American Mathematical Society* 144 (2016), 917–924.

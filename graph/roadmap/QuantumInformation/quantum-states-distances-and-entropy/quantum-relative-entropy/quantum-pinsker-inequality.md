@@ -21,7 +21,7 @@ Assume finite divergence and let $d = \|\rho-\sigma\|_1$, attained as $\operator
 ## Proof depends on
 
 - [Integral representation of relative entropy by the resolvent kernel](relative-entropy-resolvent-integral.md)
-- [Resolvent kernel of quantum relative entropy](relative-entropy-resolvent-kernel.md)
+- [Resolvent Kernel variational](relative-entropy-resolvent-kernel.md)
 
 ## Sources
 

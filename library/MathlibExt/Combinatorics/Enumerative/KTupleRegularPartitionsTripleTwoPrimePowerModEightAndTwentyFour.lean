@@ -425,11 +425,11 @@ public theorem tripleTwo_primePower_mod_eight_and_twentyFour (p n α : ℕ)
     · have he : 3 * (i / 3) + 1 = i := by omega
       rw [tripleRegularPartitionCount, ← he]
       simpa using kTupleRegularPartition_primePower_congruent 3 1 2 1 1 1 (i / 3)
-        Nat.prime_three (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+        Nat.prime_three (by decide) (by decide) (by decide)
     · have he : 3 * (i / 3) + 2 = i := by omega
       rw [tripleRegularPartitionCount, ← he]
       simpa using kTupleRegularPartition_primePower_congruent 3 1 2 1 1 2 (i / 3)
-        Nat.prime_three (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+        Nat.prime_three (by decide) (by decide) (by decide)
   exact (Nat.modEq_and_modEq_iff_modEq_mul (by decide : Nat.Coprime 8 3)).mp ⟨h8, h3⟩
 
 end

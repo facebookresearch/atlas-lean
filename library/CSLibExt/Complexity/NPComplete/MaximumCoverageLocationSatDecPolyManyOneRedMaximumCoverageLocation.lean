@@ -13,7 +13,7 @@ public import CSLibExt.Complexity.NPComplete.MaximumCoverageLocationDefs
 import CSLibExt.Complexity.NPComplete.DominatingSetSplitGraphs
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Tabulate
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
-import CSLibExt.Computability.Complexity.Karp.CardinalitySubsetSum
+import CSLibExt.Computability.Complexity.PolyTimeKit.RawFrames
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import Mathlib.Tactic.Linarith
@@ -315,20 +315,13 @@ private def convertNetwork (x : List Bool) : List Bool :=
       (delimit (customers (decodeNat (firstFrame x)) (2 * x.length + 1)) ++
       (delimit (afterFrame (afterFrame x)) ++ firstFrame x)))
 
-private theorem first_delimit (s : List Bool) : firstFrame (delimit s) = s := by
-  simpa using firstFrame_delimit s []
-
-private theorem poly_lengthCode : IsPolyTime fun x : List Bool => encodeNat x.length := by
-  have h := CardinalitySubsetSum.polyFramedLength.comp polyFirstFrame
-  simpa only [Function.comp_def, first_delimit] using h
-
 private theorem poly_convertNetwork : IsPolyTime convertNetwork := by
   have hc : IsPolyTime fun x : List Bool =>
       customers (decodeNat (firstFrame x)) (2 * x.length + 1) := by
     have ht : IsPolyTime fun s : List Bool =>
         if (firstFrame s).length < decodeNat (afterFrame s) then
           delimit (bitEncode ((1, 3, 2) : ℕ × ℕ × ℕ)) else [] := by
-      have hi := polyFirstFrame.comp poly_lengthCode
+      have hi := polyFirstFrame.comp Cslib.Complexity.PolyTimeKit.polyLengthBinary
       simpa using polyIte (polyNatLt hi polyAfterFrame)
         (polyConst (delimit (bitEncode ((1, 3, 2) : ℕ × ℕ × ℕ)))) (polyConst [])
     have h := polyTabulate (f := fun i c => if i.length < decodeNat c then

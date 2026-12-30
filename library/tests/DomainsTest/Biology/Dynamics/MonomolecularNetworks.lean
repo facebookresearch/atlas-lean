@@ -164,30 +164,24 @@ private theorem testX_nondeg :
 /-- Any two positive nondegenerate steady states of the test network in one
 stoichiometric compatibility class coincide. -/
 private theorem test_unique (x y : Fin 1 → ℝ)
-    (hx : ∀ s, 0 < x s) (hy : ∀ s, 0 < y s)
     (hxy : x - y ∈ testNet.stoichiometricSubspace)
     (hxe : testNet.massActionField testK x = 0)
     (hye : testNet.massActionField testK y = 0)
     (hxnd : testNet.stoichiometricSubspace.map
       (fderiv ℝ (testNet.massActionField testK) x).toLinearMap =
-      testNet.stoichiometricSubspace)
-    (hynd : testNet.stoichiometricSubspace.map
-      (fderiv ℝ (testNet.massActionField testK) y).toLinearMap =
       testNet.stoichiometricSubspace) :
     x = y :=
-  eq_of_pos_nondegenerate_steadyState testNet testNet_reactant testK_pos hx hy hxy hxe
-    hye hxnd hynd
+  eq_of_pos_nondegenerate_steadyState testNet testNet_reactant hxy hxe hye hxnd
 
 /-- The test point is the unique positive nondegenerate steady state in its
 stoichiometric compatibility class. -/
 private theorem testX_is_unique (x : Fin 1 → ℝ)
-    (hx : ∀ s, 0 < x s)
     (hxx : x - testX ∈ testNet.stoichiometricSubspace)
     (hxe : testNet.massActionField testK x = 0)
     (hxnd : testNet.stoichiometricSubspace.map
       (fderiv ℝ (testNet.massActionField testK) x).toLinearMap =
       testNet.stoichiometricSubspace) :
     x = testX :=
-  test_unique x testX hx testX_pos hxx hxe testX_steady hxnd testX_nondeg
+  test_unique x testX hxx hxe testX_steady hxnd
 
 end DomainsTest.Biology.Dynamics.MonomolecularNetworks

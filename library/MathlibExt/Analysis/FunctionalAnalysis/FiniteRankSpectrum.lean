@@ -35,17 +35,22 @@ This is a companion to the spectral material of
 `v1/Atlas/IntroductionToFunctionalAnalysis/code/SpectralTheory.lean`
 (the Fredholm alternative for compact self-adjoint operators and the spectral
 theorem for compact self-adjoint operators), not one of the 72 v1 targets:
-v1 never discusses finite-rank operators. The spectrum statements use
-Mathlib's Fredholm alternative for compact operators
-(`IsCompactOperator.hasEigenvalue_iff_mem_spectrum`); the new content is the
-finite-rank compactness (factorization through the finite-dimensional range)
-and the eigenvalue-count bound, which is neither in the pinned Mathlib nor in
-base MathlibExt: Mathlib has the per-eigenspace finiteness for compact
-self-adjoint operators and the statement that the eigenvalues of a compact
-operator accumulate only at `0`, but no bound on the number of distinct
-nonzero eigenvalues of a finite-rank operator, and no finiteness of its
-spectrum. See e.g. Reed–Simon, *Methods of Modern Mathematical Physics I:
-Functional Analysis*, Theorem VI.14, for the classical statements.
+v1 never discusses finite-rank operators. The spectrum statements are proved
+directly, so they hold over any complete nontrivially normed field and need no
+completeness of `E`. For a Banach space over `ℝ` or `ℂ`,
+`spectrum_subset_insert_zero_hasEigenvalue` is a special case of Mathlib's Fredholm alternative
+for compact operators (`IsCompactOperator.hasEigenvalue_iff_mem_spectrum`). Compactness of a
+finite-rank operator needs only a scalar field whose closed balls are compact.
+The new content is the finite-rank compactness (factorization through the
+finite-dimensional range) and the eigenvalue-count bound, which is neither in
+the pinned Mathlib nor in base MathlibExt: Mathlib has the per-eigenspace
+finiteness for compact self-adjoint operators and the statement that the
+eigenvalues of a compact operator accumulate only at `0`, but no bound on the
+number of distinct nonzero eigenvalues of a finite-rank operator, and no
+finiteness of its spectrum. See e.g. Reed–Simon, *Methods of Modern
+Mathematical Physics I: Functional Analysis*, Theorem VI.14, for the classical
+statements; those for Banach spaces over `ℝ` or `ℂ` are the special case of a
+complete `E` and `RCLike` scalars.
 
 ## Main declarations
 
@@ -140,12 +145,13 @@ end LinearAlgebra
 
 section Compactness
 
-variable {𝕜 : Type*} [RCLike 𝕜] {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-  {T : E →L[𝕜] E}
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [ProperSpace 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] {T : E →L[𝕜] E}
 
 /-- A finite-rank operator is compact: it factors through its
 finite-dimensional range, and every continuous linear map out of a
-finite-dimensional (hence locally compact) space is compact. -/
+finite-dimensional (hence locally compact) space is compact. The scalar field
+only needs compact closed balls; `ℝ` and `ℂ` are special cases. -/
 theorem isCompactOperator_of_finiteDimensional_range
     (hF : FiniteDimensional 𝕜 (LinearMap.range (T : E →ₗ[𝕜] E))) :
     IsCompactOperator T := by
@@ -174,12 +180,16 @@ end Compactness
 
 section Spectrum
 
-variable {𝕜 : Type*} [RCLike 𝕜] {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-  [CompleteSpace E] {T : E →L[𝕜] E}
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {T : E →L[𝕜] E}
 
 /-- The spectrum of a finite-rank operator is contained in
-`{0} ∪ {eigenvalues}`: every nonzero spectral value is an eigenvalue, by
-the Fredholm alternative for compact operators. -/
+`{0} ∪ {eigenvalues}`. For `μ ≠ 0` not an eigenvalue, `S = μ - T` is
+injective and restricts to a bijection `e` of the finite-dimensional range
+`R`, and `y ↦ μ⁻¹ • (y + e⁻¹ (T y))` is a continuous two-sided inverse of `S`.
+This needs no completeness of `E`. For a Banach space over `ℝ` or `ℂ` it is a
+special case of the Fredholm alternative for compact operators. -/
 theorem spectrum_subset_insert_zero_hasEigenvalue
     (hF : FiniteDimensional 𝕜 (LinearMap.range (T : E →ₗ[𝕜] E))) :
     spectrum 𝕜 T ⊆ insert 0
@@ -187,17 +197,81 @@ theorem spectrum_subset_insert_zero_hasEigenvalue
   intro μ hμ
   by_cases hμ0 : μ = 0
   · simp [hμ0]
-  · have hcomp := isCompactOperator_of_finiteDimensional_range (T := T) hF
-    have hiff := IsCompactOperator.hasEigenvalue_iff_mem_spectrum hcomp hμ0
-    rw [Set.mem_insert_iff]
-    exact Or.inr (hiff.mpr hμ)
+  refine Or.inr ?_
+  by_contra hne
+  rw [spectrum.mem_iff] at hμ
+  apply hμ
+  have := hF
+  set R := LinearMap.range (T : E →ₗ[𝕜] E) with hR
+  set S : E →L[𝕜] E := algebraMap 𝕜 (E →L[𝕜] E) μ - T with hSdef
+  have hS : ∀ x, S x = μ • x - T x := fun x => rfl
+  have hSinj : Function.Injective S := by
+    intro x y hxy
+    by_contra hxy'
+    apply hne
+    have hv : x - y ≠ 0 := sub_ne_zero.mpr hxy'
+    have hTv : (T : E →ₗ[𝕜] E) (x - y) = μ • (x - y) := by
+      rw [hS, hS, sub_eq_sub_iff_sub_eq_sub] at hxy
+      rw [ContinuousLinearMap.coe_coe, map_sub, smul_sub]
+      exact hxy.symm
+    exact Module.End.hasEigenvalue_of_hasEigenvector
+      (Module.End.hasEigenvector_iff.mpr ⟨Module.End.mem_eigenspace_iff.mpr hTv, hv⟩)
+  have hSR : ∀ x ∈ R, (S : E →ₗ[𝕜] E) x ∈ R := by
+    rintro _ ⟨z, rfl⟩
+    refine ⟨μ • z - T z, ?_⟩
+    simp [hS, map_sub, map_smul]
+  let SR : R →ₗ[𝕜] R := (S : E →ₗ[𝕜] E).restrict hSR
+  have hSRinj : Function.Injective SR := by
+    intro a b hab
+    apply Subtype.ext
+    apply hSinj
+    exact congrArg Subtype.val hab
+  have hSRsurj : Function.Surjective SR := LinearMap.injective_iff_surjective.mp hSRinj
+  let e : R ≃ₗ[𝕜] R := LinearEquiv.ofBijective SR ⟨hSRinj, hSRsurj⟩
+  have he : ∀ r, ((e r : R) : E) = S r := fun r => rfl
+  let einv : R →L[𝕜] R := LinearMap.toContinuousLinearMap (e.symm : R →ₗ[𝕜] R)
+  let Tc : E →L[𝕜] R := T.codRestrict R (fun x => LinearMap.mem_range_self _ x)
+  let Inv : E →L[𝕜] E :=
+    μ⁻¹ • (ContinuousLinearMap.id 𝕜 E + R.subtypeL.comp (einv.comp Tc))
+  have hInv : ∀ y, Inv y =
+      μ⁻¹ • (y + ((e.symm ⟨T y, LinearMap.mem_range_self _ y⟩ : R) : E)) := fun y => rfl
+  have h1 : ∀ y, S (Inv y) = y := by
+    intro y
+    have hw : S ((e.symm ⟨T y, LinearMap.mem_range_self _ y⟩ : R) : E) = T y := by
+      rw [← he, LinearEquiv.apply_symm_apply]
+    rw [hInv, map_smul, map_add, hw, hS, sub_add_cancel, smul_smul,
+      inv_mul_cancel₀ hμ0, one_smul]
+  have h2 : ∀ x, Inv (S x) = x := by
+    intro x
+    have hT : (⟨T (S x), LinearMap.mem_range_self _ (S x)⟩ : R) =
+        e ⟨T x, LinearMap.mem_range_self _ x⟩ := by
+      apply Subtype.ext
+      rw [he]
+      simp only [hS, map_sub, map_smul]
+    rw [hInv, hT, LinearEquiv.symm_apply_apply]
+    change μ⁻¹ • (S x + T x) = x
+    rw [hS, sub_add_cancel, smul_smul, inv_mul_cancel₀ hμ0, one_smul]
+  exact ⟨⟨S, Inv, ContinuousLinearMap.ext h1, ContinuousLinearMap.ext h2⟩, rfl⟩
 
-/-- Every eigenvalue of a finite-rank operator lies in its spectrum. -/
+omit [CompleteSpace 𝕜] in
+/-- Every eigenvalue of a bounded operator lies in its spectrum: if `μ - T`
+were a unit, it would send an eigenvector for `μ` to `0`. No completeness of
+`𝕜` or `E` is needed. -/
 theorem hasEigenvalue_subset_spectrum :
     {μ | Module.End.HasEigenvalue (T : E →ₗ[𝕜] E) μ} ⊆ spectrum 𝕜 T := by
-  intro μ hμ
-  rw [ContinuousLinearMap.spectrum_eq]
-  exact Module.End.HasEigenvalue.mem_spectrum hμ
+  intro μ hμ hu
+  obtain ⟨v, hv⟩ := Module.End.HasEigenvalue.exists_hasEigenvector hμ
+  obtain ⟨hvmem, hv0⟩ := Module.End.hasEigenvector_iff.mp hv
+  have hTv : (T : E →ₗ[𝕜] E) v = μ • v := Module.End.mem_eigenspace_iff.mp hvmem
+  have hSv : (algebraMap 𝕜 (E →L[𝕜] E) μ - T) v = 0 := by
+    change μ • v - T v = 0
+    rw [show T v = μ • v from hTv, sub_self]
+  obtain ⟨u, hu'⟩ := hu
+  apply hv0
+  have h := congrArg (fun L : E →L[𝕜] E => L v) u.inv_val
+  change ((u⁻¹ : (E →L[𝕜] E)ˣ) : E →L[𝕜] E) ((u : E →L[𝕜] E) v) = v at h
+  rw [hu', hSv, map_zero] at h
+  exact h.symm
 
 /-- The spectrum of a finite-rank operator is finite. -/
 theorem finite_spectrum_of_finiteDimensional_range
@@ -230,7 +304,8 @@ theorem ncard_spectrum_le_finrank_range_add_one
           (Module.End.ncard_nonzero_hasEigenvalue_le_finrank_range (T := (T : E →ₗ[𝕜] E)) hF) 1
 
 /-- **Spectrum of a finite-rank operator on an infinite-dimensional space.**
-The spectrum is exactly `{0} ∪ {eigenvalues}`. -/
+The spectrum is exactly `{0} ∪ {eigenvalues}`. Here `0` is an eigenvalue:
+an injective `T` would embed `E` into its finite-dimensional range. -/
 theorem spectrum_eq_insert_zero_hasEigenvalue
     (hF : FiniteDimensional 𝕜 (LinearMap.range (T : E →ₗ[𝕜] E)))
     (hInf : ¬ FiniteDimensional 𝕜 E) :
@@ -242,8 +317,16 @@ theorem spectrum_eq_insert_zero_hasEigenvalue
     rw [Set.mem_insert_iff] at hμ
     rcases hμ with h | h
     · rw [h]
-      exact CompactOperatorNotUnit.zero_mem_spectrum_of_isCompactOperator hInf T
-        (isCompactOperator_of_finiteDimensional_range hF)
+      apply hasEigenvalue_subset_spectrum
+      change Module.End.HasEigenvalue (T : E →ₗ[𝕜] E) 0
+      rw [Module.End.hasEigenvalue_iff, Module.End.eigenspace_zero]
+      intro hker
+      apply hInf
+      have := hF
+      have hinj : Function.Injective (T : E →ₗ[𝕜] E).rangeRestrict := by
+        rw [← LinearMap.ker_eq_bot, LinearMap.ker_rangeRestrict]
+        exact hker
+      exact FiniteDimensional.of_injective _ hinj
     · exact hasEigenvalue_subset_spectrum h
 
 end Spectrum

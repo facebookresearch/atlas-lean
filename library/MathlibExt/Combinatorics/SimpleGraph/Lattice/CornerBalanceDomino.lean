@@ -138,11 +138,6 @@ def SimplePolygonCornerBalance (K : Set (Site 2)) (a : {e : Dart // IsBoundaryDa
     rightCornerCount K a.1 (dartOrbitPeriod K a) -
       leftCornerCount K a.1 (dartOrbitPeriod K a) = -4
 
-theorem turningIsFullRevolution_of_simplePolygon (K : Set (Site 2))
-    (a : {e : Dart // IsBoundaryDart K e}) (h : SimplePolygonCornerBalance K a) :
-    TurningIsFullRevolution K a :=
-  turningIsFullRevolution_of_corner_diff_four K a h
-
 theorem simplePolygonCornerBalance_iff (K : Set (Site 2))
     (a : {e : Dart // IsBoundaryDart K e}) :
     SimplePolygonCornerBalance K a ↔ TurningIsFullRevolution K a := by

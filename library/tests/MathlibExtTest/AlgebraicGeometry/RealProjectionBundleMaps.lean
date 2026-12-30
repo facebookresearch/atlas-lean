@@ -72,18 +72,18 @@ example (P : ProjectionBundle X r) (x : X.locus) :
 
 -- Pulling back composes the classifying map and keeps the fibres.
 example {m : ℕ} (P : ProjectionBundle X r) (Y : RealVariety m) (f : Y.locus → X.locus)
-    (hf : Continuous f) (y : Y.locus) :
+    (hf : Continuous (P.projection ∘ f)) (y : Y.locus) :
     classifying (pullback P Y f hf) y = classifying P (f y) :=
   congrFun (pullback_classifying P Y f hf) y
 
 example {m : ℕ} (P : ProjectionBundle X r) (Y : RealVariety m) (f : Y.locus → X.locus)
-    (hf : Continuous f) (y : Y.locus) :
+    (hf : Continuous (P.projection ∘ f)) (y : Y.locus) :
     (pullback P Y f hf).fiber y = P.fiber (f y) :=
   pullback_fiber P Y f hf y
 
 -- Pulling back along the identity changes nothing.
 example (P : ProjectionBundle X r) :
-    (pullback P X id continuous_id).projection = P.projection :=
+    (pullback P X id (P.continuous.comp continuous_id)).projection = P.projection :=
   rfl
 
 /-! ### Regular maps -/

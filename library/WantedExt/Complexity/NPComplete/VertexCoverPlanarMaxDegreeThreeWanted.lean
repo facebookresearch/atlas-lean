@@ -59,23 +59,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from VERTEX COVER (`Cslib.Complexity.Karp.vertexCoverDec`).
+This module retains the membership request. The reduction from VERTEX COVER is proved in
+`CSLibExt.Complexity.NPComplete.VertexCoverPlanarMaxDegreeThreeHardness`.
 -/
 
 /-- **VERTEX COVER on planar graphs of maximum degree 3 belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted vertexCoverPlanarMaxDegreeThree_mem_NP :
     vertexCoverPlanarMaxDegreeThreeDec ∈ Cslib.Complexity.NP
-
-/-- **VERTEX COVER reduces to VERTEX COVER on planar graphs of maximum degree 3.** The reduction
-is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT1] and [GT20], comments;
-Garey, Johnson and Stockmeyer (1976); Mohar (2001), Theorem 4.1(a). -/
-public theorem_wanted vertexCoverDec_polyManyOneRed_vertexCoverPlanarMaxDegreeThree :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.Complexity.Karp.vertexCoverDec vertexCoverPlanarMaxDegreeThreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.VertexCoverPlanarMaxDegreeThree

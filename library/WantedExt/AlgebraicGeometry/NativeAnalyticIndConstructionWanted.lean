@@ -17,12 +17,12 @@ public import MathlibExt.AlgebraicGeometry.ConjugateCanonicalCarrier
 /-!
 # Genuine native analytic Ind construction requests
 
-Every constructor targets the complete already normalized source type:
-actual alpha/left-beta and tensor coherence, original differential
-constants, all ordinary module actions, all LF/subanalytic probes and
-both compact-closure local-End distribution actions. Full analytic
-construction proofs are tracked here separately from the public
-definitions and computed de Rham/solution expressions.
+The Ind-space request assumes a Hausdorff, locally compact, σ-compact space with sheafification
+for complex modules and a compact-sheaf source. Further requests cover differential β-sources,
+ordinary β-modules, opposite bimodules, the coefficient opposite ring, and the tensor, Hom,
+exactness and boundedness laws. The analytic requests include the conjugate structure module.
+The tempered distribution source is requested for a Hausdorff, locally compact, second-countable
+complex manifold; it includes the LF/subanalytic probes and both compact-closure local-End actions.
 Source: DK1311.2374v2 Sections2.2,4.10,5.1,5.2.
 -/
 
@@ -130,11 +130,6 @@ def_wanted actual_conjugate_structure_module : ConjugateStructureModuleSource n 
 
 def_wanted actual_native_tempered_distribution_source [T2Space M] [LocallyCompactSpace M]
     [SecondCountableTopology M] : NativeTemperedSourcePacket n M
-
-/-- The opposite monoid structure whose carrier is the β-image of the canonical carrier. -/
-def_wanted actual_conjugate_opposite_ring
-    (c : CanonicalOppositeRings.CanonicalOppositeCarrier M (analyticConjugateCoefficients n M)) :
-  {RO : OppositeMonoidSource (Dbar n M) (DbarOp n M) // CanonicalOppositeRings.IsCanonicalOpposite c RO}
 
 def_wanted actual_coefficient_opposite_ring : OppositeMonoidSource (K M) (K M)
 

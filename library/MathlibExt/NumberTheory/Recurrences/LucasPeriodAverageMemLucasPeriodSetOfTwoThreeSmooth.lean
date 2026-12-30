@@ -9,12 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverage
-import Mathlib.Algebra.BigOperators.ModEq
-import Mathlib.Algebra.Ring.Periodic
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
-import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
-
 
 /-!
 # Smooth moduli in Lucas period sets
@@ -78,119 +73,6 @@ private theorem residues_twenty_four : ∀ p q : ZMod 24,
       residues 24 p q 24 = (0, 1, 0, 0) := by
   decide +kernel
 
-private theorem shift_congruence (params : LucasSequenceParams) (m : ℕ)
-    (hm : m ∈ lucasPeriodSet params) (w : ℕ → ℤ)
-    (hw : ∀ j, w (j + 2) = params.p * w (j + 1) - params.q * w j) :
-    ∀ j, w (j + m) ≡ w j [ZMOD m] := by
-  have h := (lucasUPeriod_isPeriod_of_secondOrder params m hm.1 hm.2.1 w hw).2.2.1
-  have hp : Function.Periodic (fun j => (w j : ZMod m)) (lucasUPeriod params m) := by
-    intro j
-    exact (ZMod.intCast_eq_intCast_iff _ _ m).mpr (h j)
-  obtain ⟨t, ht⟩ := hm.2.2
-  intro j
-  apply (ZMod.intCast_eq_intCast_iff _ _ m).mp
-  have hh := hp.nat_mul t j
-  simp only [Nat.cast_id] at hh
-  rw [Nat.mul_comm, ← ht] at hh
-  exact hh
-
-private theorem lift_good (params : LucasSequenceParams) (m k : ℕ)
-    (hm : m ∈ lucasPeriodSet params) (ha : lucasAllAveragesIntegral params m)
-    (hk : 0 < k) (hkm : k ∣ m) :
-    m * k ∈ lucasPeriodSet params ∧ lucasAllAveragesIntegral params (m * k) := by
-  have hm0 : (m : ℤ) ≠ 0 := Int.natCast_ne_zero.mpr hm.1.ne'
-  have hdiv : (m * k : ℤ) ∣ (m : ℤ) * m :=
-    mul_dvd_mul_left (m : ℤ) (Int.natCast_dvd_natCast.mpr hkm)
-  have hreturn (w : ℕ → ℤ)
-      (hw : ∀ j, w (j + 2) = params.p * w (j + 1) - params.q * w j) :
-      (∀ j, w (j + m * k) ≡ w j [ZMOD m * k]) ∧
-      (m * k : ℤ) ∣ ∑ i ∈ Finset.Icc 1 (m * k), w i := by
-    have hd (j : ℕ) : (m : ℤ) ∣ w (j + m) - w j :=
-      dvd_sub_comm.mp (Int.modEq_iff_dvd.mp (shift_congruence params m hm w hw j))
-    choose v hv using hd
-    have heq (j : ℕ) : w (j + m) = w j + (m : ℤ) * v j := by
-      linear_combination hv j
-    have hvrec (j : ℕ) : v (j + 2) = params.p * v (j + 1) - params.q * v j := by
-      apply mul_left_cancel₀ hm0
-      have h₀ := heq j
-      have h₁ := heq (j + 1)
-      have h₂ := heq (j + 2)
-      have hw' := hw (j + m)
-      rw [Nat.add_right_comm j 2 m] at h₂
-      rw [Nat.add_right_comm j 1 m] at h₁
-      linear_combination hw' - hw j - h₂ + params.p * h₁ - params.q * h₀
-    have hvper (t j : ℕ) : v (j + m * t) ≡ v j [ZMOD m] := by
-      induction t with
-      | zero => simp
-      | succ t ih =>
-        rw [Nat.mul_succ, ← Nat.add_assoc]
-        exact (shift_congruence params m hm v hvrec _).trans ih
-    have hval (t j : ℕ) :
-        w (j + m * t) ≡ w j + (m : ℤ) * t * v j [ZMOD m * k] := by
-      induction t with
-      | zero => simp
-      | succ t ih =>
-        rw [Nat.mul_succ, ← Nat.add_assoc, heq]
-        have hscale := ((hvper t j).mul_left' (c := (m : ℤ))).of_dvd hdiv
-        have h := ih.add hscale
-        simpa only [Nat.cast_succ] using h.trans (by
-          apply Int.modEq_iff_dvd.mpr
-          refine ⟨0, ?_⟩
-          ring)
-    have hblock (t : ℕ) :
-        (∑ i ∈ Finset.range m, w (m * t + (i + 1))) ≡
-          ∑ i ∈ Finset.range m, w (i + 1) [ZMOD m * k] := by
-      have hs := Int.ModEq.sum (s := Finset.range m) (fun i _ => hval t (i + 1))
-      simp only [Finset.sum_add_distrib, ← Finset.mul_sum] at hs
-      have hvsum : (m : ℤ) ∣ ∑ i ∈ Finset.range m, v (i + 1) := by
-        simpa only [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range,
-          Nat.add_sub_cancel, Nat.add_comm 1] using ha v hvrec
-      have hc : (m * k : ℤ) ∣ (m : ℤ) * t * ∑ i ∈ Finset.range m, v (i + 1) := by
-        exact hdiv.trans (by
-          obtain ⟨a, ha⟩ := hvsum
-          refine ⟨(t : ℤ) * a, ?_⟩
-          rw [ha]
-          ring)
-      have hz := Int.modEq_zero_iff_dvd.mpr hc
-      simpa [Finset.sum_add_distrib, ← Finset.mul_sum, Nat.add_comm] using hs.trans
-        ((Int.ModEq.refl (∑ i ∈ Finset.range m, w (i + 1))).add hz)
-    have hsum (t : ℕ) :
-        (∑ i ∈ Finset.range (m * t), w (i + 1)) ≡
-          (t : ℤ) * ∑ i ∈ Finset.range m, w (i + 1) [ZMOD m * k] := by
-      induction t with
-      | zero => simp
-      | succ t ih =>
-        rw [Nat.mul_succ, Finset.sum_range_add, Nat.cast_succ, add_mul, one_mul]
-        exact ih.add (hblock t)
-    constructor
-    · intro j
-      have hz : w j + (m : ℤ) * k * v j ≡ w j [ZMOD m * k] := by
-        apply Int.modEq_iff_dvd.mpr
-        refine ⟨-v j, ?_⟩
-        ring
-      exact (hval k j).trans hz
-    · have hs : (m : ℤ) ∣ ∑ i ∈ Finset.range m, w (i + 1) := by
-        simpa only [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range,
-          Nat.add_sub_cancel, Nat.add_comm 1] using ha w hw
-      have hd : (m * k : ℤ) ∣ (k : ℤ) * ∑ i ∈ Finset.range m, w (i + 1) := by
-        simpa only [mul_comm (k : ℤ) (m : ℤ)] using mul_dvd_mul_left (k : ℤ) hs
-      have hh := (hsum k).trans (Int.modEq_zero_iff_dvd.mpr hd)
-      have hz := Int.modEq_zero_iff_dvd.mp hh
-      simpa only [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range,
-        Nat.add_sub_cancel, Nat.add_comm 1, Nat.cast_mul] using hz
-  have hu := hreturn (lucasU params) (lucasU_add_two params)
-  refine ⟨⟨Nat.mul_pos hm.1 hk, ?_, ?_⟩, fun w hw => ?_⟩
-  · rw [Nat.cast_mul]
-    exact hm.2.1.mul_left (hm.2.1.of_isCoprime_of_dvd_left
-      (Int.natCast_dvd_natCast.mpr hkm))
-  · apply (lucasUPeriod_dvd_iff params (m * k) (m * k)).mpr
-    constructor
-    · simpa only [Nat.zero_add, lucasU, Nat.cast_mul] using
-        Int.modEq_zero_iff_dvd.mp (hu.1 0)
-    · simpa only [Nat.add_comm 1, lucasU, Nat.cast_mul, sub_zero] using
-        dvd_sub_comm.mp (Int.modEq_iff_dvd.mp (hu.1 1))
-  · simpa only [Nat.cast_mul] using (hreturn w hw).2
-
 private theorem coprime_twenty_four (q : ℤ)
     (hq : q ≡ 1 [ZMOD 6] ∨ q ≡ -1 [ZMOD 6]) : IsCoprime (24 : ℤ) q := by
   have h6 : IsCoprime (6 : ℤ) q := by
@@ -213,7 +95,8 @@ private theorem good_mul_pow (params : LucasSequenceParams) (m k : ℕ)
   | zero => simpa only [pow_zero, mul_one] using And.intro hm ha
   | succ t ih =>
     rw [pow_succ, ← Nat.mul_assoc]
-    exact lift_good params (m * k ^ t) k ih.1 ih.2 hk (dvd_mul_of_dvd_left hkm _)
+    exact lift_full_of_mem_lucasPeriodSet_of_dvd params (m * k ^ t) k ih.1 ih.2 hk
+      (dvd_mul_of_dvd_left hkm _)
 
 private theorem family_of_base (params : LucasSequenceParams) (s : ℕ) (hs : 1 ≤ s)
     (hb : 2 ^ s * 3 ∈ lucasPeriodSet params ∧ lucasAllAveragesIntegral params (2 ^ s * 3)) :

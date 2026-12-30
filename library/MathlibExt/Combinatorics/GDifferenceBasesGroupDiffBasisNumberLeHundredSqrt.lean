@@ -235,13 +235,6 @@ private theorem sqrt_natcast_pow_succ (p k : ℕ) :
     ring
   rw [hexp, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (Nat.cast_nonneg _)]
 
-private theorem sqrt_le_half_of_four_le (p k : ℕ) (h : (4 : ℝ) ≤ ((p ^ k : ℕ) : ℝ)) :
-    Real.sqrt ((p ^ k : ℕ) : ℝ) ≤ ((p ^ k : ℕ) : ℝ) / 2 := by
-  have ht0 : 0 ≤ Real.sqrt ((p ^ k : ℕ) : ℝ) := Real.sqrt_nonneg _
-  have htsq : Real.sqrt ((p ^ k : ℕ) : ℝ) ^ 2 = ((p ^ k : ℕ) : ℝ) :=
-    Real.sq_sqrt (Nat.cast_nonneg _)
-  nlinarith [sq_nonneg (Real.sqrt ((p ^ k : ℕ) : ℝ) - 2), h, htsq, ht0]
-
 private theorem four_hundred_sqrt_le (p k : ℕ) (h : (625 / 36 : ℝ) ≤ ((p ^ k : ℕ) : ℝ)) :
     400 * Real.sqrt ((p ^ k : ℕ) : ℝ) ≤ 96 * ((p ^ k : ℕ) : ℝ) := by
   have ht0 : 0 ≤ Real.sqrt ((p ^ k : ℕ) : ℝ) := Real.sqrt_nonneg _

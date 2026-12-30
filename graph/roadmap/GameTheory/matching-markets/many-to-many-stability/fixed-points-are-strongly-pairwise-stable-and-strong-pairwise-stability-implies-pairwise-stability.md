@@ -1,6 +1,6 @@
 # Fixed points are strongly pairwise stable, and strong pairwise stability implies pairwise stability
 
-In a [many-to-many matching](many-to-many-matching-pairwise-and-setwise-stability.md) market with arbitrary strict preferences,
+In a [finite many-to-many matching market](many-to-many-matching/definitions/market.md) with arbitrary strict preferences,
 
 $$\mathcal E(P) \subseteq S^*(P) \subseteq S(P),$$
 

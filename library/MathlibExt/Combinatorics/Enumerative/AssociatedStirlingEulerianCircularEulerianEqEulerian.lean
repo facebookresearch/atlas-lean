@@ -41,11 +41,6 @@ private theorem rAssociated_zero_eq_card (n m : ℕ) :
   unfold rAssociatedStirlingEulerian
   rw [Finset.filter_true_of_mem (fun σ _ => isRAssociated_zero n σ)]
 
-private theorem excedanceCount_le (n : ℕ) (σ : Equiv.Perm (Fin n)) :
-    excedanceCount n σ ≤ n := by
-  have h := Finset.card_filter_le Finset.univ (fun i : Fin n => i < σ i)
-  simpa [excedanceCount] using h
-
 private theorem excedanceCount_lt_of_pos (n : ℕ) (σ : Equiv.Perm (Fin n)) (hn : 0 < n) :
     excedanceCount n σ < n := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
@@ -187,238 +182,44 @@ private theorem excedanceCount_symm_succ (n : ℕ) (q : Fin n) (e : Equiv.Perm (
     omega
   · omega
 
-private theorem card_preimage_excedance (n : ℕ) (e : Equiv.Perm (Fin n)) :
-    (Finset.univ.filter (fun q : Fin n => e.symm q < q)).card = excedanceCount n e := by
-  unfold excedanceCount
-  refine Finset.card_bij (fun q _ => e.symm q) ?_ ?_ ?_
-  · intro q hq
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hq ⊢
-    rw [Equiv.apply_symm_apply]
-    exact hq
-  · intro a _ b _ hab
-    have hcon := congrArg (⇑e) hab
-    simp only [Equiv.apply_symm_apply] at hcon
-    exact hcon
-  · intro i hi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
-    refine ⟨e i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, ?_⟩
-    · rw [Equiv.symm_apply_apply]
-      exact hi
-    · exact Equiv.symm_apply_apply e i
+-- Inserting a fixed point contributes the first term. At every other position,
+-- the condition on the larger permutation reduces to the same test on the smaller one.
+private theorem card_succ_fiber (n M : ℕ) (hM : 1 ≤ M)
+    (P : Equiv.Perm (Fin n) → Prop) [decP : DecidablePred P]
+    (Q : Equiv.Perm (Fin (n + 1)) → Prop) [decQ : DecidablePred Q]
+    (hsucc : ∀ (q : Fin n) e, Q (Equiv.Perm.decomposeFin.symm (q.succ, e)) ↔ P e) :
+    (Finset.univ.filter (fun σ => Q σ ∧ excedanceCount (n + 1) σ = M)).card =
+      (Finset.univ.filter (fun e => Q (Equiv.Perm.decomposeFin.symm (0, e)) ∧
+        excedanceCount n e = M)).card +
+      ((n + 1 - M) * (Finset.univ.filter (fun e => P e ∧ excedanceCount n e = M - 1)).card +
+        M * (Finset.univ.filter (fun e => P e ∧ excedanceCount n e = M)).card) := by
+  rw [Finset.card_filter, ← Equiv.Perm.decomposeFin.symm.sum_comp, Fintype.sum_prod_type,
+    Fin.sum_univ_succ]
+  simp only [excedanceCount_symm_zero, hsucc, Finset.card_filter]
+  apply congrArg (_ + ·)
+  rw [Finset.sum_comm, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  -- Reindex q by its predecessor i. Splicing after i leaves the count unchanged
+  -- if i was an excedance and increases it by one otherwise.
+  rw [← Equiv.sum_comp e]
+  simp only [excedanceCount_symm_succ, Equiv.symm_apply_apply]
+  let f := fun k : ℕ => if P e ∧ excedanceCount n e + k = M then (1 : ℕ) else 0
+  change (∑ i, f (if i < e i then 0 else 1)) = _
+  rw [Finset.sum_apply_ite, Finset.sum_const, Finset.sum_const, Finset.filter_not,
+    Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, Fintype.card_fin, add_comm]
+  have hshift : excedanceCount n e + 1 = M ↔ excedanceCount n e = M - 1 := by omega
+  rw [← excedanceCount]
+  simp only [f, add_zero, hshift, Nat.nsmul_eq_mul, mul_ite, mul_one, mul_zero]
+  congr 1 <;> split <;> omega
 
-private theorem card_qfiber (n : ℕ) (e : Equiv.Perm (Fin n)) (M : ℕ) :
-    (Finset.univ.filter (fun q : Fin n =>
-      excedanceCount (n + 1) (Equiv.Perm.decomposeFin.symm (q.succ, e)) = M)).card =
-      (if excedanceCount n e + 1 = M then n - excedanceCount n e else 0) +
-      (if excedanceCount n e = M then excedanceCount n e else 0) := by
-  have hexc : ∀ q : Fin n, excedanceCount (n + 1)
-      (Equiv.Perm.decomposeFin.symm (q.succ, e)) =
-      excedanceCount n e + (if e.symm q < q then 0 else 1) :=
-    fun q => excedanceCount_symm_succ n q e
-  by_cases hjM : excedanceCount n e = M
-  · by_cases hj1M : excedanceCount n e + 1 = M
-    · omega
-    · have hset : Finset.univ.filter (fun q : Fin n =>
-          excedanceCount (n + 1) (Equiv.Perm.decomposeFin.symm (q.succ, e)) = M) =
-          Finset.univ.filter (fun q : Fin n => e.symm q < q) := by
-        ext q
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        rw [hexc q]
-        by_cases hq : e.symm q < q
-        · simp [hq, hjM]
-        · simp [hq, hj1M]
-      rw [hset, card_preimage_excedance]
-      simp only [ite_eq_right hj1M, ite_eq_left hjM, zero_add]
-  · by_cases hj1M : excedanceCount n e + 1 = M
-    · have hset : Finset.univ.filter (fun q : Fin n =>
-          excedanceCount (n + 1) (Equiv.Perm.decomposeFin.symm (q.succ, e)) = M) =
-          Finset.univ.filter (fun q : Fin n => ¬ e.symm q < q) := by
-        ext q
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        rw [hexc q]
-        by_cases hq : e.symm q < q
-        · simp [hq, hjM]
-        · simp [hq, hj1M]
-      rw [hset]
-      have hcard : (Finset.univ.filter (fun q : Fin n => ¬ e.symm q < q)).card =
-          n - excedanceCount n e := by
-        rw [Finset.filter_not, Finset.card_sdiff, Finset.inter_univ,
-          card_preimage_excedance, Finset.card_univ, Fintype.card_fin]
-      rw [hcard, ite_eq_left hj1M, ite_eq_right hjM, add_zero]
-    · have hset : Finset.univ.filter (fun q : Fin n =>
-          excedanceCount (n + 1) (Equiv.Perm.decomposeFin.symm (q.succ, e)) = M) =
-          ∅ := by
-        ext q
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty]
-        rw [hexc q]
-        by_cases hq : e.symm q < q
-        · simp [hq, hjM]
-        · simp [hq, hj1M]
-      rw [hset]
-      simp only [Finset.card_empty, ite_eq_right hj1M, ite_eq_right hjM, add_zero]
-
-private theorem card_succ_fiber (n : ℕ) (P : Equiv.Perm (Fin n) → Prop) [DecidablePred P]
-    (M : ℕ) (hM1 : 1 ≤ M) (hMn : M ≤ n) :
-    ((Finset.univ ×ˢ Finset.univ).filter
-      (fun qe : Fin n × Equiv.Perm (Fin n) =>
-        P qe.2 ∧ excedanceCount (n + 1)
-          (Equiv.Perm.decomposeFin.symm (qe.1.succ, qe.2)) = M)).card =
-      (n + 1 - M) * (Finset.univ.filter
-        (fun e : Equiv.Perm (Fin n) => P e ∧ excedanceCount n e = M - 1)).card +
-      M * (Finset.univ.filter
-        (fun e : Equiv.Perm (Fin n) => P e ∧ excedanceCount n e = M)).card := by
-  rw [Finset.card_eq_sum_ones, Finset.sum_filter, Finset.sum_product, Finset.sum_comm]
-  dsimp only
-  have hinner : ∀ e : Equiv.Perm (Fin n),
-      (∑ q ∈ (Finset.univ : Finset (Fin n)), (if P e ∧ excedanceCount (n + 1)
-        (Equiv.Perm.decomposeFin.symm (q.succ, e)) = M then (1 : ℕ) else 0)) =
-      (if P e then (if excedanceCount n e + 1 = M then n - excedanceCount n e else 0) +
-        (if excedanceCount n e = M then excedanceCount n e else 0) else 0) := by
-    intro e
-    by_cases hP : P e
-    · simp only [hP, true_and, ite_true]
-      simp only [← Finset.sum_filter, ← Finset.card_eq_sum_ones]
-      exact card_qfiber n e M
-    · simp only [hP, false_and, ite_false, Finset.sum_const_zero]
-  simp only [hinner, ← Finset.sum_filter]
-  have hmaps : ∀ e ∈ Finset.univ.filter P, excedanceCount n e ∈ Finset.range (n + 1) := by
-    intro e _
-    rw [Finset.mem_range]
-    exact Nat.lt_succ_of_le (excedanceCount_le n e)
-  simp only [← Finset.sum_fiberwise_of_maps_to hmaps]
-  have hfib : ∀ j : ℕ, (∑ e ∈ (Finset.univ.filter P).filter
-        (fun e : Equiv.Perm (Fin n) => excedanceCount n e = j),
-        ((if excedanceCount n e + 1 = M then n - excedanceCount n e else 0) +
-        (if excedanceCount n e = M then excedanceCount n e else 0))) =
-      (Finset.univ.filter
-        (fun e : Equiv.Perm (Fin n) => P e ∧ excedanceCount n e = j)).card *
-        ((if j + 1 = M then n - j else 0) + (if j = M then j else 0)) := by
-    intro j
-    simp only [Finset.filter_filter]
-    have hterm : ∀ e ∈ Finset.univ.filter
-        (fun e : Equiv.Perm (Fin n) => P e ∧ excedanceCount n e = j),
-        ((if excedanceCount n e + 1 = M then n - excedanceCount n e else 0) +
-        (if excedanceCount n e = M then excedanceCount n e else 0)) =
-        ((if j + 1 = M then n - j else 0) + (if j = M then j else 0)) := by
-      intro e he
-      have h2 : excedanceCount n e = j := (Finset.mem_filter.mp he).2.2
-      rw [h2]
-    rw [Finset.sum_congr rfl hterm, Finset.sum_const, Nat.nsmul_eq_mul]
-  simp only [hfib]
-  have hsplit : ∀ j : ℕ, (Finset.univ.filter
-        (fun e : Equiv.Perm (Fin n) => P e ∧ excedanceCount n e = j)).card *
-        ((if j + 1 = M then n - j else 0) + (if j = M then j else 0)) =
-      (Finset.univ.filter (fun e : Equiv.Perm (Fin n) => P e ∧ excedanceCount n e = j)).card *
-        (if j + 1 = M then n - j else 0) +
-      (Finset.univ.filter (fun e : Equiv.Perm (Fin n) => P e ∧ excedanceCount n e = j)).card *
-        (if j = M then j else 0) := by
-    intro j
-    rw [mul_add]
-  simp only [hsplit, Finset.sum_add_distrib]
-  have hA : (∑ j ∈ Finset.range (n + 1), (Finset.univ.filter
-        (fun e : Equiv.Perm (Fin n) => P e ∧ excedanceCount n e = j)).card *
-        (if j + 1 = M then n - j else 0)) =
-      (Finset.univ.filter (fun e : Equiv.Perm (Fin n) => P e ∧ excedanceCount n e = M - 1)).card *
-        (if M - 1 + 1 = M then n - (M - 1) else 0) := by
-    apply Finset.sum_eq_single (M - 1)
-    · intro j _ hjne
-      have hne : j + 1 ≠ M := by omega
-      rw [ite_eq_right hne, mul_zero]
-    · intro hcon
-      exfalso
-      simp only [Finset.mem_range] at hcon
-      omega
-  have hB : (∑ j ∈ Finset.range (n + 1), (Finset.univ.filter
-        (fun e : Equiv.Perm (Fin n) => P e ∧ excedanceCount n e = j)).card *
-        (if j = M then j else 0)) =
-      (Finset.univ.filter (fun e : Equiv.Perm (Fin n) => P e ∧ excedanceCount n e = M)).card *
-        (if M = M then M else 0) := by
-    apply Finset.sum_eq_single M
-    · intro j _ hjne
-      rw [ite_eq_right hjne, mul_zero]
-    · intro hcon
-      exfalso
-      simp only [Finset.mem_range] at hcon
-      omega
-  rw [hA, hB]
-  have hM1' : M - 1 + 1 = M := by omega
-  have hMM : M = M := rfl
-  rw [ite_eq_left hM1', ite_eq_left hMM]
-  have he : n - (M - 1) = n + 1 - M := by omega
-  rw [he, mul_comm _ (n + 1 - M), mul_comm _ M]
-
-private theorem rAssociated_zero_succ (n M : ℕ) (hM1 : 1 ≤ M) (hMn : M ≤ n) :
+private theorem rAssociated_zero_succ (n M : ℕ) (hM1 : 1 ≤ M) :
     rAssociatedStirlingEulerian 0 (n + 1) M =
       (n + 1 - M) * rAssociatedStirlingEulerian 0 n (M - 1) +
       (M + 1) * rAssociatedStirlingEulerian 0 n M := by
+  have h := card_succ_fiber n M hM1 (fun _ => True) (fun _ => True) (fun _ _ => Iff.rfl)
+  simp only [true_and] at h
   simp only [rAssociated_zero_eq_card]
-  have hreindex : (Finset.univ.filter
-        (fun σ : Equiv.Perm (Fin (n + 1)) => excedanceCount (n + 1) σ = M)).card =
-      ((Finset.univ ×ˢ Finset.univ).filter
-        (fun pe : Fin (n + 1) × Equiv.Perm (Fin n) =>
-          excedanceCount (n + 1) (Equiv.Perm.decomposeFin.symm pe) = M)).card := by
-    apply Finset.card_bij (fun σ _ => Equiv.Perm.decomposeFin σ)
-    · intro σ hσ
-      simp only [Finset.mem_filter, Finset.mem_univ, Finset.mem_product,
-        true_and] at hσ ⊢
-      rw [Equiv.symm_apply_apply]
-      exact hσ
-    · intro a _ b _ hab
-      have hcon := congrArg (⇑(Equiv.Perm.decomposeFin.symm)) hab
-      simp only [Equiv.symm_apply_apply] at hcon
-      exact hcon
-    · intro pe hpe
-      simp only [Finset.mem_filter, Finset.mem_univ, Finset.mem_product,
-        true_and] at hpe
-      refine ⟨Equiv.Perm.decomposeFin.symm pe, ?_, ?_⟩
-      · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        exact hpe
-      · exact Equiv.apply_symm_apply _ _
-  rw [hreindex]
-  have hprod : ((Finset.univ ×ˢ Finset.univ).filter
-        (fun pe : Fin (n + 1) × Equiv.Perm (Fin n) =>
-          excedanceCount (n + 1) (Equiv.Perm.decomposeFin.symm pe) = M)).card =
-      ∑ p ∈ (Finset.univ : Finset (Fin (n + 1))),
-        ∑ e ∈ (Finset.univ : Finset (Equiv.Perm (Fin n))),
-          (if excedanceCount (n + 1) (Equiv.Perm.decomposeFin.symm (p, e)) = M then
-            (1 : ℕ) else 0) := by
-    rw [Finset.card_eq_sum_ones, Finset.sum_filter, Finset.sum_product]
-  rw [hprod, Fin.sum_univ_succ]
-  have hzero : (∑ e ∈ (Finset.univ : Finset (Equiv.Perm (Fin n))),
-        (if excedanceCount (n + 1)
-          (Equiv.Perm.decomposeFin.symm (0, e)) = M then (1 : ℕ) else 0)) =
-      (Finset.univ.filter
-        (fun e : Equiv.Perm (Fin n) => excedanceCount n e = M)).card := by
-    have hcongr : ∀ e : Equiv.Perm (Fin n),
-        (if excedanceCount (n + 1) (Equiv.Perm.decomposeFin.symm (0, e)) = M then
-          (1 : ℕ) else 0) = (if excedanceCount n e = M then 1 else 0) := by
-      intro e
-      simp only [excedanceCount_symm_zero]
-    simp only [hcongr, ← Finset.sum_filter, ← Finset.card_eq_sum_ones]
-  have hsucc : (∑ q ∈ (Finset.univ : Finset (Fin n)),
-        ∑ e ∈ (Finset.univ : Finset (Equiv.Perm (Fin n))),
-          (if excedanceCount (n + 1)
-            (Equiv.Perm.decomposeFin.symm (q.succ, e)) = M then (1 : ℕ) else 0)) =
-      (n + 1 - M) * (Finset.univ.filter
-        (fun e : Equiv.Perm (Fin n) => excedanceCount n e = M - 1)).card +
-      M * (Finset.univ.filter
-        (fun e : Equiv.Perm (Fin n) => excedanceCount n e = M)).card := by
-    have h := card_succ_fiber n (fun _ => True) M hM1 hMn
-    simp only [true_and] at h
-    have hb : (∑ q ∈ (Finset.univ : Finset (Fin n)),
-          ∑ e ∈ (Finset.univ : Finset (Equiv.Perm (Fin n))),
-            (if excedanceCount (n + 1)
-              (Equiv.Perm.decomposeFin.symm (q.succ, e)) = M then (1 : ℕ) else 0)) =
-        ((Finset.univ ×ˢ Finset.univ).filter
-          (fun qe : Fin n × Equiv.Perm (Fin n) =>
-            excedanceCount (n + 1)
-              (Equiv.Perm.decomposeFin.symm (qe.1.succ, qe.2)) = M)).card := by
-      symm
-      rw [Finset.card_eq_sum_ones, Finset.sum_filter, Finset.sum_product]
-    rw [hb, h]
-  rw [hzero, hsucc]
-  have hadd : ∀ X : ℕ, (M + 1) * X = M * X + X := fun X => by rw [add_mul, one_mul]
-  rw [hadd]
+  rw [h, add_mul, one_mul]
   ac_rfl
 
 private theorem circularEulerian_eq_card (n m : ℕ) (hn : 0 < n) :
@@ -435,101 +236,15 @@ private theorem circularEulerian_eq_card (n m : ℕ) (hn : 0 < n) :
   · intro h
     exact ⟨⟨hn, h.1⟩, h.2⟩
 
-private theorem circularEulerian_succ (n M : ℕ) (hn : 0 < n) (hM1 : 1 ≤ M) (hMn : M ≤ n) :
+private theorem circularEulerian_succ (n M : ℕ) (hn : 0 < n) (hM1 : 1 ≤ M) :
     circularEulerian (n + 1) M =
       (n + 1 - M) * circularEulerian n (M - 1) + M * circularEulerian n M := by
   rw [circularEulerian_eq_card (n + 1) M (by omega),
     circularEulerian_eq_card n (M - 1) hn, circularEulerian_eq_card n M hn]
-  have hreindex : (Finset.univ.filter
-        (fun σ : Equiv.Perm (Fin (n + 1)) =>
-          (∀ i j : Fin (n + 1), σ.SameCycle i j) ∧ excedanceCount (n + 1) σ = M)).card =
-      ((Finset.univ ×ˢ Finset.univ).filter
-        (fun pe : Fin (n + 1) × Equiv.Perm (Fin n) =>
-          (∀ i j : Fin (n + 1), (Equiv.Perm.decomposeFin.symm pe).SameCycle i j) ∧
-            excedanceCount (n + 1) (Equiv.Perm.decomposeFin.symm pe) = M)).card := by
-    apply Finset.card_bij (fun σ _ => Equiv.Perm.decomposeFin σ)
-    · intro σ hσ
-      simp only [Finset.mem_filter, Finset.mem_univ, Finset.mem_product,
-        true_and] at hσ ⊢
-      obtain ⟨hcirc, hexc⟩ := hσ
-      rw [Equiv.symm_apply_apply]
-      exact ⟨hcirc, hexc⟩
-    · intro a _ b _ hab
-      have hcon := congrArg (⇑(Equiv.Perm.decomposeFin.symm)) hab
-      simp only [Equiv.symm_apply_apply] at hcon
-      exact hcon
-    · intro pe hpe
-      simp only [Finset.mem_filter, Finset.mem_univ, Finset.mem_product,
-        true_and] at hpe
-      refine ⟨Equiv.Perm.decomposeFin.symm pe, ?_, ?_⟩
-      · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        exact hpe
-      · exact Equiv.apply_symm_apply _ _
-  rw [hreindex]
-  have hprod : ((Finset.univ ×ˢ Finset.univ).filter
-        (fun pe : Fin (n + 1) × Equiv.Perm (Fin n) =>
-          (∀ i j : Fin (n + 1), (Equiv.Perm.decomposeFin.symm pe).SameCycle i j) ∧
-            excedanceCount (n + 1) (Equiv.Perm.decomposeFin.symm pe) = M)).card =
-      ∑ p ∈ (Finset.univ : Finset (Fin (n + 1))),
-        ∑ e ∈ (Finset.univ : Finset (Equiv.Perm (Fin n))),
-          (if (∀ i j : Fin (n + 1),
-            (Equiv.Perm.decomposeFin.symm (p, e)).SameCycle i j) ∧
-            excedanceCount (n + 1) (Equiv.Perm.decomposeFin.symm (p, e)) = M then
-            (1 : ℕ) else 0) := by
-    rw [Finset.card_eq_sum_ones, Finset.sum_filter, Finset.sum_product]
-  rw [hprod, Fin.sum_univ_succ]
-  have hzero : (∑ e ∈ (Finset.univ : Finset (Equiv.Perm (Fin n))),
-        (if (∀ i j : Fin (n + 1), (Equiv.Perm.decomposeFin.symm (0, e)).SameCycle i j) ∧
-          excedanceCount (n + 1) (Equiv.Perm.decomposeFin.symm (0, e)) = M then
-          (1 : ℕ) else 0)) = 0 := by
-    apply Finset.sum_eq_zero
-    intro e _
-    apply ite_eq_right
-    intro h
-    exact not_circular_symm_zero n e hn h.1
-  have hsucc : (∑ q ∈ (Finset.univ : Finset (Fin n)),
-        ∑ e ∈ (Finset.univ : Finset (Equiv.Perm (Fin n))),
-          (if (∀ i j : Fin (n + 1),
-            (Equiv.Perm.decomposeFin.symm (q.succ, e)).SameCycle i j) ∧
-            excedanceCount (n + 1)
-              (Equiv.Perm.decomposeFin.symm (q.succ, e)) = M then
-            (1 : ℕ) else 0)) =
-      (n + 1 - M) * (Finset.univ.filter
-        (fun e : Equiv.Perm (Fin n) =>
-          (∀ i j : Fin n, e.SameCycle i j) ∧ excedanceCount n e = M - 1)).card +
-      M * (Finset.univ.filter
-        (fun e : Equiv.Perm (Fin n) =>
-          (∀ i j : Fin n, e.SameCycle i j) ∧ excedanceCount n e = M)).card := by
-    have hcongr : ∀ q : Fin n, ∀ e : Equiv.Perm (Fin n),
-        (if (∀ i j : Fin (n + 1),
-          (Equiv.Perm.decomposeFin.symm (q.succ, e)).SameCycle i j) ∧
-          excedanceCount (n + 1) (Equiv.Perm.decomposeFin.symm (q.succ, e)) = M then
-          (1 : ℕ) else 0) =
-        (if (∀ i j : Fin n, e.SameCycle i j) ∧
-          excedanceCount (n + 1) (Equiv.Perm.decomposeFin.symm (q.succ, e)) = M then
-          1 else 0) := by
-      intro q e
-      have hiff := circular_symm_succ n q e hn
-      simp only [hiff]
-    simp only [hcongr]
-    have h := card_succ_fiber n
-      (fun e : Equiv.Perm (Fin n) => ∀ i j : Fin n, e.SameCycle i j) M hM1 hMn
-    beta_reduce at h
-    have hb : (∑ q ∈ (Finset.univ : Finset (Fin n)),
-          ∑ e ∈ (Finset.univ : Finset (Equiv.Perm (Fin n))),
-            (if (∀ i j : Fin n, e.SameCycle i j) ∧
-              excedanceCount (n + 1)
-                (Equiv.Perm.decomposeFin.symm (q.succ, e)) = M then
-              (1 : ℕ) else 0)) =
-        ((Finset.univ ×ˢ Finset.univ).filter
-          (fun qe : Fin n × Equiv.Perm (Fin n) =>
-            (∀ i j : Fin n, qe.2.SameCycle i j) ∧
-              excedanceCount (n + 1)
-                (Equiv.Perm.decomposeFin.symm (qe.1.succ, qe.2)) = M)).card := by
-      symm
-      rw [Finset.card_eq_sum_ones, Finset.sum_filter, Finset.sum_product]
-    rw [hb, h]
-  rw [hzero, hsucc, zero_add]
+  have h := card_succ_fiber n M hM1 (fun e => ∀ i j, e.SameCycle i j)
+    (fun σ => ∀ i j, σ.SameCycle i j) (fun q e => circular_symm_succ n q e hn)
+  simpa only [not_circular_symm_zero n _ hn, false_and, Finset.filter_false,
+    Finset.card_empty, zero_add] using h
 
 private theorem circularEulerian_zero_of_two_le (n : ℕ) (hn : 2 ≤ n) :
     circularEulerian n 0 = 0 := by
@@ -673,7 +388,7 @@ private theorem circular_eq_rAssociated (n : ℕ) (hn : 2 ≤ n) (m : ℕ) (hm1 
     · subst hm_eq
       rw [circularEulerian_top, rAssociated_zero_top ((n + 1) - 1) (by omega)]
     · have hmn' : m ≤ n := by omega
-      have hC := circularEulerian_succ n m (by omega) hm1 hmn'
+      have hC := circularEulerian_succ n m (by omega) hm1
       by_cases hm1' : m = 1
       · subst hm1'
         have r1 : (1 : ℕ) - 1 = 0 := by omega
@@ -682,7 +397,7 @@ private theorem circular_eq_rAssociated (n : ℕ) (hn : 2 ≤ n) (m : ℕ) (hm1 
         rw [ih1, r1, rAssociated_zero_zero, rAssociated_zero_zero]
         simp
       · have hm2 : 2 ≤ m := by omega
-        have hA := rAssociated_zero_succ (n - 1) (m - 1) (by omega) (by omega)
+        have hA := rAssociated_zero_succ (n - 1) (m - 1) (by omega)
         rw [Nat.sub_add_cancel (by omega : 1 ≤ n)] at hA
         have ih1 := ih (m - 1) (by omega) (by omega)
         have ih2 := ih m hm1 hmn'

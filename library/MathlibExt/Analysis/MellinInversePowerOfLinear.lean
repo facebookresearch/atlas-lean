@@ -263,9 +263,8 @@ $$t \mapsto x^{-\sigma-it}(\sigma - a + it)^{-m}$$
 is integrable on `ℝ`, i.e. the inverse Mellin integral
 $\frac{1}{2\pi}\int_{-\infty}^{\infty} x^{-\sigma-it}(\sigma-a+it)^{-m}\,dt$ converges absolutely.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.3, Lemme 1 and the sentence after it
-(p. 315). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.3, Lemme 1 and the
+sentence after it, p. 315)][oesterle1985nombres]. -/
 theorem integrable_cpow_mul_inv_sub_pow {m : ℕ} (hm : 2 ≤ m) {a σ x : ℝ} (ha : a < σ)
     (hx : 0 < x) :
     Integrable (fun t : ℝ => (x : ℂ) ^ (-((σ : ℂ) + t * I)) * (((σ : ℂ) + t * I - a) ^ m)⁻¹) := by
@@ -281,9 +280,8 @@ Then
 $$\frac{1}{2\pi i}\int_{\sigma-i\infty}^{\sigma+i\infty} x^{-s}(s-a)^{-m}\,ds
   = \frac{x^{-a}\,|\log x|^{m-1}}{(m-1)!}.$$
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.3, Lemme 1 and the sentence after it
-(p. 315). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.3, Lemme 1 and the
+sentence after it, p. 315)][oesterle1985nombres]. -/
 theorem mellinInv_inv_sub_pow_of_le_one {m : ℕ} (hm : 2 ≤ m) {a σ x : ℝ} (ha : a < σ)
     (hx : 0 < x) (hx1 : x ≤ 1) :
     mellinInv σ (fun s => ((s - a) ^ m)⁻¹) x =
@@ -295,9 +293,8 @@ theorem mellinInv_inv_sub_pow_of_le_one {m : ℕ} (hm : 2 ≤ m) {a σ x : ℝ} 
 /-- **Value for `x ≥ 1`.** Let `m ≥ 2` be an integer, let `a < σ` be real and `x ≥ 1`. Then
 $$\frac{1}{2\pi i}\int_{\sigma-i\infty}^{\sigma+i\infty} x^{-s}(s-a)^{-m}\,ds = 0.$$
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.3, Lemme 1 and the sentence after it
-(p. 315). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.3, Lemme 1 and the
+sentence after it, p. 315)][oesterle1985nombres]. -/
 theorem mellinInv_inv_sub_pow_of_one_le {m : ℕ} (hm : 2 ≤ m) {a σ x : ℝ} (ha : a < σ)
     (hx1 : 1 ≤ x) : mellinInv σ (fun s => ((s - a) ^ m)⁻¹) x = 0 := by
   obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
@@ -308,9 +305,8 @@ two abscissae `σ, σ' > a`,
 $$\int_{\sigma-i\infty}^{\sigma+i\infty} x^{-s}(s-a)^{-m}\,\frac{ds}{2\pi i}
   = \int_{\sigma'-i\infty}^{\sigma'+i\infty} x^{-s}(s-a)^{-m}\,\frac{ds}{2\pi i}.$$
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.3, Lemme 1 and the sentence after it
-(p. 315). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.3, Lemme 1 and the
+sentence after it, p. 315)][oesterle1985nombres]. -/
 theorem mellinInv_inv_sub_pow_indep {m : ℕ} (hm : 2 ≤ m) {a σ σ' x : ℝ} (ha : a < σ)
     (ha' : a < σ') (hx : 0 < x) :
     mellinInv σ (fun s => ((s - a) ^ m)⁻¹) x = mellinInv σ' (fun s => ((s - a) ^ m)⁻¹) x := by
@@ -331,9 +327,8 @@ Here `I(x)` is Mathlib's `mellinInv σ (fun s => ((s - a) ^ m)⁻¹) x`. The con
 absolute convergence, independence of `σ`, the value on `(0, 1]`, the value on `[1, ∞)`, and the
 vanishing of the first formula at `x = 1`.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.3, Lemme 1 and the sentence after it
-(p. 315). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.3, Lemme 1 and the
+sentence after it, p. 315)][oesterle1985nombres]. -/
 theorem mellinInv_inv_sub_pow {m : ℕ} (hm : 2 ≤ m) {a σ x : ℝ} (ha : a < σ) (hx : 0 < x) :
     Integrable (fun t : ℝ => (x : ℂ) ^ (-((σ : ℂ) + t * I)) * (((σ : ℂ) + t * I - a) ^ m)⁻¹) ∧
       (∀ σ' : ℝ, a < σ' →

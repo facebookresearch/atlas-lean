@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/logic-and-tree-automata/bottom-up-runs-and-languages/deterministic.md"}], "id": "af_d4fe6a6786e5970656a1013d", "object": [{"location": {"declaration": "Cslib.Automata.BottomUpTreeAutomaton.Deterministic"}}]}

@@ -27,6 +27,8 @@ Decompose Agol's proof (2013) into four major components:
 ## Proof depends on
 
 - [Hyperplanes and halfspaces in CAT(0) cube complexes](hyperplanes-and-halfspaces-in-cat0-cube-complexes.md)
+- [Embedded convex hyperplanes of smaller dimension](embedded-midcube-hyperplanes.md): use the lower dimension in the induction on hyperplane stabilizers.
+- [The convex product carrier of a hyperplane](convex-product-carrier.md): use the product neighborhoods in the universal cover.
 - [Local isometries of special cube complexes into RAAG Salvetti complexes](haglund-wise-special-embedding-into-raags.md)
 - [Linearity and quasiconvex subgroup separability of virtually special groups](virtually-special-groups-and-separability.md)
 

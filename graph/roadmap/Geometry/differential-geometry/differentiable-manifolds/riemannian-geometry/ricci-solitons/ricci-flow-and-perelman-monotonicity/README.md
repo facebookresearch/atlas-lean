@@ -8,6 +8,10 @@ Hamilton's Ricci flow equation, DeTurck short-time existence and uniqueness, cur
 - [Hamilton's theorem on three-manifolds with positive Ricci curvature](hamilton-three-manifold-theorem.md)
 - [Perelman's F- and W-entropy functionals and monotonicity formulas](perelman-f-and-w-entropy-monotonicity.md)
 - [Perelman's no local collapsing theorem for Ricci flow](perelman-no-local-collapsing.md)
+- [The Ricci tensor determines curvature in dimension three](three-dimensional-curvature-identity.md)
+- [Preservation of a lower Ricci pinching bound in dimension three](preservation-of-lower-ricci-pinching.md)
+- [Improved trace-free Ricci pinching in dimension three](three-dimensional-trace-free-ricci-pinching.md)
+- [Scalar-curvature gradient estimate for positive-Ricci three-dimensional flow](positive-ricci-scalar-gradient-estimate.md)
 
 ## Sources
 

@@ -7,6 +7,7 @@
 - [Flatness of a direct sum is tested on its summands](flatness-of-a-direct-sum.md)
 - [A faithfully flat summand suffices in a direct sum of flat modules](a-faithfully-flat-summand.md)
 - [Projective semimodules are flat](projective-semimodules-are-flat.md)
+- [Free semimodules are flat](module-flat-of-free.md)
 - [Nonzero free modules are faithfully flat](nonzero-free-modules-are-faithfully-flat.md)
 - [Flatness of a tensor product with scalars acting on the first factor](flatness-of-a-tensor-product.md)
 - [The tensor product of two faithfully flat modules](faithful-flatness-of-a-tensor-product.md)

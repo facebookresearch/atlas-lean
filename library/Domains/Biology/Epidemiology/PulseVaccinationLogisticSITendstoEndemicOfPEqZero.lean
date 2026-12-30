@@ -971,13 +971,12 @@ of Eq. (7).
 Source: J. P. S. Maurício de Carvalho and A. A. Rodrigues, "Pulse vaccination in a SIR model: global
 dynamics, bifurcations and seasonality", arXiv:2312.02306v2 (2024), Section 3.3, Eq. (7), and
 Section 3.4, Theorem A (5). -/
-public theorem tendsto_endemic_of_p_eq_zero (P : Params) {T : ℝ} (hA : 0 < P.A)
+public theorem tendsto_endemic_of_p_eq_zero (P : Params) {T : ℝ}
     (hβ : 0 < P.β₀) (hσg : 0 < P.σ + P.g) (hc : P.criticalLevel < P.A) (hT : 0 < T)
     {S I : ℝ → ℝ} (h : P.IsSolution T 0 S I) (hS : ∀ t, 0 ≤ t → 0 ≤ S t)
     (hI : ∀ t, 0 ≤ t → 0 ≤ I t) (hS0 : 0 < S 0) (hI0 : 0 < I 0) :
     Tendsto S atTop (𝓝 P.criticalLevel) ∧
       Tendsto I atTop (𝓝 ((P.A - P.criticalLevel) / P.β₀)) := by
-  have _ : 0 < P.A := hA
   have hSc : 0 < P.criticalLevel := div_pos hσg hβ
   have hIstar : 0 < (P.A - P.criticalLevel) / P.β₀ := div_pos (sub_pos.2 hc) hβ
   have hSlim := tendsto_S P hT hβ hSc hIstar h hS hI hS0 hI0

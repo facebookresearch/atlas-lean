@@ -11,4 +11,6 @@ Classical multi-prover interactive proof systems $\mathrm{MIP}$: the Fortnow–R
 - [Babai–Fortnow–Lund theorem: $\mathrm{MIP} = \mathrm{NEXP}$](bfl-mip-equals-nexp.md)
 - [Feige–Lovász one-round two-prover characterization of $\mathrm{NEXP}$](feige-lovasz-two-prover-one-round-nexp.md)
 - [FGLSS scaled-down $\mathrm{PCP}$ for $\mathrm{NP}$ and Clique inapproximability](scaled-down-bfl-to-pcp-bridge.md)
+- [Scaled-down low-degree embedding of a 3-SAT witness](scaled-down-low-degree-embedding.md)
+- [Scaled-down low-degree testing and sum-check](scaled-down-low-degree-testing-and-sum-check.md)
 - [Arora–Barak–Steurer subexponential algorithm for Unique Games and Small-Set Expansion](arora-barak-steurer-subexponential-unique-games.md)

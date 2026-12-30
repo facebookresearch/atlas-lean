@@ -584,10 +584,11 @@ end P2mTowerNoetherian
 between comparable stages and with the maximal ideal of each stage extending
 to the maximal ideal of any larger stage, is itself Noetherian
 and local, and is faithfully flat over every stage, with each stage maximal
-ideal extending to the maximal ideal of the union. -/
+ideal extending to the maximal ideal of the union. The index set is not assumed to
+be nonempty. -/
 public theorem
     Subring.exists_isLocalRing_isNoetherianRing_faithfullyFlat_of_directed_of_flat_of_map_maximalIdeal_eq
-    (A : Type u) [CommRing A] {ι : Type v} [Preorder ι] [Nonempty ι] [IsDirected ι (· ≤ ·)]
+    (A : Type u) [CommRing A] {ι : Type v} [Preorder ι] [IsDirected ι (· ≤ ·)]
     (S : ι → Subring A) (hS : Monotone S) (hcov : ∀ x : A, ∃ i, x ∈ S i)
     [∀ i, IsLocalRing (S i)] [∀ i, IsNoetherianRing (S i)]
     (hflat : ∀ ⦃i j : ι⦄ (h : i ≤ j), (Subring.inclusion (hS h)).Flat)
@@ -598,4 +599,5 @@ public theorem
       ∀ i, Module.FaithfullyFlat (S i) A ∧
         Ideal.map (algebraMap (S i) A) (IsLocalRing.maximalIdeal (S i)) =
           IsLocalRing.maximalIdeal A :=
+  have : Nonempty ι := ⟨(hcov 0).choose⟩
   P2mTowerNoetherian.main S hS hcov hflat hmax

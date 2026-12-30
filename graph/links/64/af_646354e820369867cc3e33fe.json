@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/without-guessing/dra-recognizable.md"}], "id": "af_646354e820369867cc3e33fe", "object": [{"location": {"declaration": "Cslib.Automata.Register.IsDRARecognizable"}}]}

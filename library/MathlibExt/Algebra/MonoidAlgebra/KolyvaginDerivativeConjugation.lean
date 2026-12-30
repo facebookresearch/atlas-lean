@@ -41,8 +41,9 @@ namespace MonoidAlgebra
 
 variable {Δ : Type*} [Group Δ]
 
+omit [Group Δ] in
 /-- Reversing the order of summation in `τ D⁰`. -/
-private theorem sum_succ_smul_of_pow_reflect (σ : Δ) (ℓ : ℕ) :
+private theorem sum_succ_smul_of_pow_reflect [Monoid Δ] (σ : Δ) (ℓ : ℕ) :
     ∑ i ∈ range ℓ, ((i + 1 : ℕ) : ℤ) • of ℤ Δ (σ ^ (ℓ - i)) =
       ∑ i ∈ range ℓ, ((ℓ - i : ℕ) : ℤ) • of ℤ Δ (σ ^ (i + 1)) := by
   rw [← sum_range_reflect]

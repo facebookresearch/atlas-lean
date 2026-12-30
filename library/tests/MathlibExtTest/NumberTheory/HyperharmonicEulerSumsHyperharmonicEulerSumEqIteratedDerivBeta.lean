@@ -37,7 +37,7 @@ private lemma two_mul_ne_one (m : ℕ) : (2 : ℝ) * m ≠ 1 := by
 
 /-- The sum `∑ (1/2)_n / (n! (n + 1))` equals `B(1, 1/2) = 2`. -/
 example : hyperharmonicEulerSum 0 (1 / 2) 1 1 = 2 := by
-  have h := hyperharmonicEulerSum_eq_iteratedDeriv_beta 0 0 (1 / 2) 1 (by norm_num) (by norm_num)
+  have h := hyperharmonicEulerSum_eq_iteratedDeriv_beta 0 0 (1 / 2) 1 (by norm_num)
     (fun m hm => two_mul_ne_one m (by
       have := congrArg Complex.re hm
       norm_num at this
@@ -61,7 +61,6 @@ example : hyperharmonicEulerSum 1 (3 / 2) 2 (-1 / 2) =
       Complex.Gamma b * Complex.Gamma (1 - s) * (Complex.Gamma (b + 1 - s))⁻¹) (3 / 2))
         (-1 / 2) := by
   have h := hyperharmonicEulerSum_eq_iteratedDeriv_beta 1 1 (3 / 2) (-1 / 2) (by norm_num)
-    (by norm_num)
     (fun m hm => two_mul_ne_one m (by
       have := congrArg Complex.re hm
       norm_num at this

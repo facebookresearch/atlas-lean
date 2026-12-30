@@ -36,16 +36,6 @@ private noncomputable def atom (q : Bias) (b : Bool) : ℝ := if b then q.val el
 private noncomputable def wordMass {n : ℕ} (w : Fin n → Bias) (y : Fin n → Bool) : ℝ :=
   ∏ i, atom (w i) (y i)
 
-private theorem sum_wordMass {n : ℕ} (w : Fin n → Bias) :
-    (∑ y, wordMass w y) = 1 := by
-  classical
-  have h (q : Bias) : (∑ b : Bool, atom q b) = 1 := by
-    rw [Fintype.sum_bool]
-    simp [atom]
-  unfold wordMass
-  rw [← Fintype.prod_sum (fun (i : Fin n) (b : Bool) => atom (w i) b)]
-  simp only [h, Finset.prod_const_one]
-
 private def Achievable (n : ℕ) (B : ℝ) (M : ℕ) : Prop :=
   ∃ (enc : Fin M → Fin n → Bias) (dec : (Fin n → Bool) → Fin M),
     (∀ m, cost (enc m) ≤ B) ∧

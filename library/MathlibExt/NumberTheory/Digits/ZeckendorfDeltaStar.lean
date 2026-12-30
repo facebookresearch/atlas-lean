@@ -329,7 +329,7 @@ private theorem rev_max (L : List ℕ) (n : ℕ) :
 
 -- A discrepancy between the two maximal words gives a uniform strict upper bound
 -- for the evaluations of all finite prefixes of the smaller word in the larger system.
-private theorem first_weight_lt (hp : IsPeriodicZeckendorfPair L L')
+public theorem first_weight_lt (hp : IsPeriodicZeckendorfPair L L')
     (hQ : IsLStarFundamentalSequence L Q) (hQ' : IsLStarFundamentalSequence L' Q') :
     Q' 0 < Q 0 := by
   have hne : maxLStarBlock L 0 ≠ maxLStarBlock L' 0 := by
@@ -524,5 +524,100 @@ public theorem zeckendorfDeltaStar_lt_add_fundamental {L L' : List ℕ}
       hQ'.eq_pow hp.two_le_length' hp.head_ne_zero' m, pow_succ (Q' 0)]
     refine lt_of_le_of_lt (mul_le_mul_of_nonneg_left ?_ hg.le) (generic_bound ha hb hba hm)
     exact (div_le_iff₀ hx0).mpr (mul_le_mul_of_nonneg_left hx (pow_pos hb _).le)
+
+private theorem rev_blocks {L : List ℕ} {x : ℕ → ℕ}
+    (h : ∀ b, ∃ k, b ≤ k ∧ x k < maxLStarBlock L b k ∧
+      ∀ i, b ≤ i → i < k → x i = maxLStarBlock L b i) (m b : ℕ) :
+    ∃ blocks : List ((ℕ →₀ ℕ) × ℕ × ℕ),
+      (∀ t ∈ blocks, IsLBlock L t.1 t.2.1 t.2.2 ∧ t.2.2 ≤ m) ∧
+      blocks.Pairwise (fun a c => a.2.2 ≤ c.2.1 ∨ c.2.2 ≤ a.2.1) ∧
+      zeckendorfRev m (fun i => x (b + i)) = (blocks.map Prod.fst).sum := by
+  induction m using Nat.strong_induction_on generalizing b with
+  | ind m ih =>
+    by_cases hm : m = 0
+    · exact ⟨[], by simp [hm, zeckendorfRev]⟩
+    obtain ⟨k, hbk, hk, hp⟩ := h b
+    have he (j : ℕ) (hj : j < m) (hj' : b + (m - 1 - j) < k) :
+        x (b + (m - 1 - j)) = periodicTheta L m j := by
+      rw [hp _ (by omega) hj', maxLStarBlock_of_le (by omega), Nat.add_sub_cancel_left,
+        periodicTheta_apply, ite_eq_left hj]
+    by_cases hkm : b + m ≤ k
+    · refine ⟨[(periodicTheta L m, 0, m)], ?_, by simp, ?_⟩
+      · simp only [List.mem_singleton, forall_eq]
+        exact ⟨⟨by omega, by omega, Or.inl ⟨rfl, rfl⟩⟩, le_rfl⟩
+      · simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
+        ext j
+        rw [zeckendorfRev_apply]
+        split
+        · exact he j ‹j < m› (by omega)
+        · rw [periodicTheta_apply, ite_eq_right ‹¬j < m›]
+    -- Reflect the first complete block and recurse on the shorter prefix after it.
+    let a := b + m - 1 - k
+    have ha : a < m := by dsimp [a]; omega
+    let μ := zeckendorfRev m (fun i => x (b + i))
+    let z := μ.filter (a ≤ ·)
+    have hz : IsLBlock L z a m := by
+      refine ⟨by omega, ha, Or.inr ⟨?_, ?_, ?_⟩⟩
+      · ext j
+        simp only [z, μ, Finsupp.filter_apply, zeckendorfRev_apply]
+        by_cases haj : a < j
+        · rw [ite_eq_left haj, ite_eq_left haj, ite_eq_left haj.le]
+          split
+          · exact he j ‹j < m› (by dsimp [a] at haj; omega)
+          · rw [periodicTheta_apply, ite_eq_right ‹¬j < m›]
+        · simp [haj]
+      · rw [maxLStarBlock_of_le hbk] at hk
+        simp only [z, μ, Finsupp.filter_apply, le_refl, ite_true, zeckendorfRev_apply,
+          periodicTheta_apply, ha, show m - 1 - a = k - b by dsimp [a]; omega,
+          Nat.add_sub_of_le hbk]
+        exact hk
+      · ext j
+        simp only [z, Finsupp.filter_apply, Finsupp.zero_apply]
+        split_ifs <;> first | rfl | omega
+    obtain ⟨ts, ht, hd, hs⟩ := ih a ha (k + 1)
+    refine ⟨(z, a, m) :: ts, ?_, List.pairwise_cons.mpr ⟨fun t hmem =>
+      Or.inr (ht t hmem).2, hd⟩, ?_⟩
+    · intro t hmem
+      rcases List.mem_cons.mp hmem with rfl | ht'
+      · exact ⟨hz, le_rfl⟩
+      · exact ⟨(ht t ht').1, (ht t ht').2.trans ha.le⟩
+    · rw [List.map_cons, List.sum_cons, ← hs]
+      ext j
+      simp only [z, μ, Finsupp.add_apply, Finsupp.filter_apply, zeckendorfRev_apply]
+      by_cases hj : j < a
+      · simp [hj, hj.trans ha, not_le.mpr hj,
+          show k + 1 + (a - 1 - j) = b + (m - 1 - j) by dsimp [a] at *; omega]
+      · simp [hj, le_of_not_gt hj]
+
+/-- If the first digit is positive and every tail first differs from its maximal block by a
+smaller digit, the reversal-and-bar map fixes the sequence. -/
+public theorem zeckendorfRevBar_eq_of_forall_tail {L : List ℕ} {x : ℕ → ℕ} (hx : 0 < x 0)
+    (h : ∀ b, ∃ k, b ≤ k ∧ x k < maxLStarBlock L b k ∧
+      ∀ i, b ≤ i → i < k → x i = maxLStarBlock L b i) : zeckendorfRevBar L x = x := by
+  classical
+  obtain ⟨k, _, hk, hp⟩ := h 0
+  have hlt : DescLexLT x (maxLStarBlock L 0) := ⟨k, hk, fun i hi => hp i (Nat.zero_le _) hi⟩
+  rw [zeckendorfRevBar, ite_eq_left hlt]
+  funext i
+  have hev : ∀ᶠ n in Filter.atTop,
+      zeckendorfRev n (zeckendorfBar (periodicZeckendorfCollection L) (zeckendorfRev n x)) i =
+        x i := by
+    filter_upwards [Filter.eventually_gt_atTop i] with n hn
+    obtain ⟨ts, ht, hd, hs⟩ := rev_blocks h n 0
+    have hm : zeckendorfRev n x ∈ periodicZeckendorfCollection L :=
+      ⟨ts, fun t hmem => (ht t hmem).1, hd, by simpa using hs⟩
+    have hne : zeckendorfRev n x ≠ 0 := by
+      intro heq
+      have := DFunLike.congr_fun heq (n - 1)
+      simp [zeckendorfRev_apply, show n - 1 < n by omega, hx.ne'] at this
+    rw [zeckendorfBar_eq_of_mem_periodic hm hne,
+      zeckendorfRev_apply, ite_eq_left hn, zeckendorfRev_apply, ite_eq_left (by omega),
+      show n - 1 - (n - 1 - i) = i by omega]
+  split
+  · rename_i hex
+    obtain ⟨n, h₁, h₂⟩ := (hex.choose_spec.and hev).exists
+    exact h₁.symm.trans h₂
+  · rename_i hnot
+    exact (hnot ⟨x i, hev⟩).elim
 
 end MetaMathlibExt

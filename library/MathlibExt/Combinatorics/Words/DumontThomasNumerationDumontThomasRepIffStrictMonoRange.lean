@@ -327,46 +327,6 @@ private theorem neg_top_prefix {A : Type*} (η : A → List A) (u : ℤ → A) (
   rw [hord, ht0] at hexp
   exact hexp
 
-/-- Left prefixes of left seed images. (Cf. the private `left_prefix` in
-`MathlibExt/Combinatorics/Words/DumontThomasNegativeOffset.lean`; the left seed image
-equation it needs is proved inline below.) -/
-private theorem left_prefix {A : Type*} {η : A → List A} {u : ℤ → A} {p k : ℕ}
-    {m : List A} (hu : IsTwoSidedPeriodicPoint η u p) (hk : p ∣ k)
-    (hm : m <+: morphIterate η k [u (-1)]) :
-    (List.range m.length).map (fun i : ℕ => u ((i : ℤ) - (morphIterate η k [u (-1)]).length)) =
-      m := by
-  have himage : morphIterate η k [u (-1)] =
-      (List.range (morphIterate η k [u (-1)]).length).reverse.map
-        (fun j : ℕ => u (-1 - (j : ℤ))) := by
-    clear hm
-    obtain ⟨t, rfl⟩ := hk
-    induction t with
-    | zero => simp [morphIterate_zero, List.range_one]
-    | succ t ih =>
-      rw [Nat.mul_succ, morphIterate_add, ih]
-      apply List.ext_getElem
-      · simp
-      · intro i hi hj
-        let l := morphIterate η p
-          ((List.range (morphIterate η (p * t) [u (-1)]).length).reverse.map
-            (fun j : ℕ => u (-1 - (j : ℤ))))
-        have hidx : l.length - 1 - i < l.length := by dsimp only [l]; omega
-        have hback : l.length - 1 - (l.length - 1 - i) = i := by dsimp only [l]; omega
-        simpa only [l, hback, List.getElem_map, List.getElem_reverse, List.length_range,
-          List.getElem_range] using hu.2.2 _ (l.length - 1 - i) hidx
-  have hlen := hm.length_le
-  apply List.ext_getElem
-  · simp
-  · intro i _ hi
-    have he := hm.getElem hi
-    rw [List.getElem_of_eq himage] at he
-    simp only [List.getElem_map, List.getElem_reverse, List.length_range,
-      List.getElem_range] at he
-    simp only [List.getElem_map, List.getElem_range]
-    rw [he]
-    congr 1
-    omega
-
 /-- The negative head word is a taken prefix. -/
 private theorem left_prefix_take {A : Type*} (η : A → List A) (u : ℤ → A) (p : ℕ)
     (hu : IsPeriodicPointWithGrowingSeed η u p) (k N : ℕ) (hk : p ∣ k) :
@@ -378,7 +338,7 @@ private theorem left_prefix_take {A : Type*} (η : A → List A) (u : ℤ → A)
       ((morphIterate η k [u (-1)]).length - N) <+:
       morphIterate η k [u (-1)] :=
     List.take_prefix _ _
-  have h := left_prefix hu.isTwoSidedPeriodicPoint hk htake
+  have h := hu.isTwoSidedPeriodicPoint.left_prefix hk htake
   have hlen : ((morphIterate η k [u (-1)]).take
       ((morphIterate η k [u (-1)]).length - N)).length =
       (morphIterate η k [u (-1)]).length - N := by

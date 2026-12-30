@@ -54,6 +54,29 @@ noncomputable def graphonHomDensity {k : ℕ} (F : SimpleGraph (Fin k)) [Decidab
   ∫ x in Set.univ.pi fun _ : Fin k => Set.Icc (0 : ℝ) 1,
     ∏ i : Fin k, ∏ j : Fin k, if i < j ∧ F.Adj i j then W (x i) (x j) else 1
 
+public lemma prod_edgeFinset_eq_prod_lt_adj {k : ℕ} (F : SimpleGraph (Fin k)) [DecidableRel F.Adj]
+    (f : Sym2 (Fin k) → ℝ) :
+    ∏ e ∈ F.edgeFinset, f e =
+      ∏ i : Fin k, ∏ j : Fin k, if i < j ∧ F.Adj i j then f s(i, j) else 1 := by
+  rw [← Fintype.prod_prod_type' (fun i j => if i < j ∧ F.Adj i j then f s(i, j) else 1),
+    ← Finset.prod_filter]
+  symm
+  refine Finset.prod_nbij (fun p => s(p.1, p.2)) (fun p hp => ?_) (fun p hp q hq hpq => ?_)
+    (fun e he => ?_) (fun _ _ => rfl)
+  · have hp' := (Finset.mem_filter.mp hp).2
+    exact SimpleGraph.mem_edgeFinset.mpr (F.mem_edgeSet.mpr hp'.2)
+  · have hp' := (Finset.mem_filter.mp (Finset.mem_coe.mp hp)).2.1
+    have hq' := (Finset.mem_filter.mp (Finset.mem_coe.mp hq)).2.1
+    rcases Sym2.eq_iff.mp hpq with h | h
+    · exact Prod.ext h.1 h.2
+    · exact (lt_asymm hq' (by rw [← h.1, ← h.2]; exact hp')).elim
+  · induction e using Sym2.ind with
+    | _ i j =>
+      have hij := F.mem_edgeSet.mp (SimpleGraph.mem_edgeFinset.mp (Finset.mem_coe.mp he))
+      rcases lt_or_gt_of_ne hij.ne with h | h
+      · exact ⟨(i, j), by simp [h, hij], rfl⟩
+      · exact ⟨(j, i), by simp [h, hij.symm], Sym2.eq_swap⟩
+
 /-- **Measurable rectangles of the unit square.** The admissible pairs `(S, T)` in the cut norm:
 measurable subsets of `[0, 1]`. -/
 def CutPair : Type := {p : Set ℝ × Set ℝ //

@@ -52,13 +52,13 @@ example : substitutionAutomaton letterMap false [0] = some true := by
   have hadm : IsLetterAdmissibleSequence letterMap false path 0 :=
     IsLetterAdmissibleSequence.of_top_prefix (isAdmissibleSequence_zero _ _) ⟨[false], rfl⟩
   exact substitutionAutomaton_admissibleSequence
-    letterMap letterMap_isSubstitution 1 (by decide) false path hadm 0 (by decide)
+    letterMap 1 (by decide) false path hadm 0 (by decide)
 
 -- The first digit reaches the intermediate letter, and the next digit changes it.
 example : substitutionAutomaton letterMap false [1] = some false ∧
     substitutionAutomaton letterMap false [1, 0] = some true := by
   have h := substitutionAutomaton_admissibleSequence
-    letterMap letterMap_isSubstitution 2 (by decide) false path path_isLetterAdmissible
+    letterMap 2 (by decide) false path path_isLetterAdmissible
   exact ⟨h 1 (by decide), h 0 (by decide)⟩
 
 end MetaMathlibExt.substitutionAutomaton_admissibleSequence.Tests

@@ -30,7 +30,7 @@ Two normalizations serve different purposes: $\rho(G)=\psi(G)/\psi(C_{|G|})$ com
 - [Solvability when $\rho(G)>211/1617$](solvability-cyclic-threshold.md)
 - [Cyclicity when $\sigma(G)>7/16$](square-threshold-cyclic.md)
 - [Commutativity when $\sigma(G)>27/64$](square-threshold-abelian.md)
-- [Nilpotency when $\sigma(G)>13/36$](square-threshold-nilpotent.md)
+- [Nilpotency when $\sigma(G)>13/36$](nilpotency-from-the-square-normalized-order-sum/README.md)
 - [Supersolvability when $\sigma(G)>31/144$](square-threshold-supersoluble.md)
 - [Solvability when $\sigma(G)>211/3600$](square-threshold-solvable.md)
 

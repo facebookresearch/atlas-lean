@@ -24,7 +24,7 @@ private def twoCarMomentNumerator (ℓ : ℕ) : ℕ :=
 private theorem evaluatedMoment (ℓ : ℕ) :
     (derivative^[ℓ] (luckyGenPoly 2)).eval 1 / ((↑(2 : ℕ) : ℚ) + 1) ^ (2 - 1) =
       (twoCarMomentNumerator ℓ : ℚ) / 3 := by
-  rw [← expected_descFactorial_luckyCount 2 ℓ (hn := by decide),
+  rw [← expected_descFactorial_luckyCount 2 ℓ,
     twoCarMomentNumerator, Nat.cast_sum]
   norm_num
 

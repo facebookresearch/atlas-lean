@@ -16,10 +16,13 @@ Graphs here are finite simple graphs, so $\mathrm{Forb}(\mathcal F)$ is given by
 ## Proof depends on
 
 - [The tiling problem is undecidable](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
+- [Failure of joint embedding is recognizable for finitely many forbidden induced subgraphs](failure-of-joint-embedding-is-recognizable.md), for the co-recognizability
 
 ## Expansion
 
-The proof reduces the tiling problem for the quadrant $\mathbb N^2$ (Berger), given by finitely many tile types and forbidden horizontal and vertical adjacencies. It is first carried out for graphs with finitely many unary predicates (colors). One builds a colored graph $A^*$ representing a grid and a colored graph $B^*$ representing a supply of tiles, and chooses finitely many forbidden configurations such that a joint embedding of $A^*$ and $B^*$ encodes a tiling; conversely, if the tiling problem has a solution, the class admits a joint embedding procedure for all pairs. Thus the class $\mathcal G_{\mathcal T}$ built from a tiling problem $\mathcal T$ has the JEP iff $\mathcal T$ has a solution (Proposition 3.2). The colors are then removed: each color is replaced by attaching a member of an infinite antichain of $2$-connected graphs with base points, which yields a reduction to hereditary classes of plain graphs preserving the JEP (Section 4). Failure of the JEP is recursively enumerable (Section 2 of the source): if $A$ and $B$ embed jointly into some $C \in \mathrm{Forb}(\mathcal F)$, they embed jointly into the induced subgraph of $C$ on the union of the two images, which lies in $\mathrm{Forb}(\mathcal F)$ and has at most $|A| + |B|$ vertices, so it suffices to search finitely many candidates for each pair.
+The proof reduces the tiling problem for the quadrant $\mathbb N^2$ (Berger), given by finitely many tile types and forbidden horizontal and vertical adjacencies. It is first carried out for graphs with finitely many unary predicates (colors). One builds a colored graph $A^*$ representing a grid and a colored graph $B^*$ representing a supply of tiles, and chooses finitely many forbidden configurations such that a joint embedding of $A^*$ and $B^*$ encodes a tiling; conversely, if the tiling problem has a solution, the class admits a joint embedding procedure for all pairs. Thus the class $\mathcal G_{\mathcal T}$ built from a tiling problem $\mathcal T$ has the JEP iff $\mathcal T$ has a solution (Proposition 3.2). The colors are then removed: each color is replaced by attaching a member of an infinite antichain of $2$-connected graphs with base points, which yields a reduction to hereditary classes of plain graphs preserving the JEP (Section 4).
+
+A good expansion adds pages, each with its source, for the reduction from the tiling problem to the joint embedding property of colored graph classes (Proposition 3.2) and for the removal of the colors (Section 4).
 
 ## Sources
 

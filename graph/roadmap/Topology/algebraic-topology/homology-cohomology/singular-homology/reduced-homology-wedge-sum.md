@@ -8,14 +8,24 @@ Each $\{x_\alpha\}$ is closed in $X_\alpha$ and has a neighborhood that deformat
 
 ## Expansion
 
-A good expansion of this node links each result it uses: Direct sum $\bigoplus_\alpha A_\alpha$ of a family of abelian groups, with the summand inclusions $A_\beta \to \bigoplus_\alpha A_\alpha$; Good pair $(X, A)$: a nonempty closed subspace $A$ of a topological space $X$ that is a deformation retract of some neighbourhood of $A$ in $X$; Reduced homology groups H̃_n(X) of a nonempty space, from the augmented singular chain complex; Wedge sum of a family of pointed topological spaces; Additivity of singular homology: for a disjoint union of spaces (or of pairs) $\bigsqcup_\alpha X_\alpha$, the inclusions induce an isomorphism $\bigoplus_\alpha H_n(X_\alpha) \cong H_n(\bigsqcup_\alpha X_\alpha)$.
+- The wedge of a family of pointed spaces, its basepoint and the inclusions of the summands.
+- The empty family: the isomorphism for the empty direct sum and the one-point wedge.
+- Additivity of integral singular homology for disjoint unions of spaces and of pairs, with the maps induced by the inclusions.
+
+## Depends on
+
+- [Good pair $(X, A)$: a nonempty closed subspace $A$ of a topological space $X$ that is a deformation retract of some neighbourhood of $A$ in $X$](good-pair.md)
+- [Reduced homology groups H̃_n(X) of a nonempty space, from the augmented singular chain complex](reduced-homology.md)
+- [The external direct sum](../../../../Algebra/graded-structures/the-external-direct-sum/statement.md), for the domain of $\Phi$.
+- [Inclusion of a summand in an external direct sum](../../../../Algebra/graded-structures/the-external-direct-sum/inclusion-of-a-summand.md), for the maps $\iota_\alpha$ from the individual homology groups into that domain.
 
 ## Proof depends on
 
+- [Evaluation of an induced additive map on a summand](../../../../Algebra/graded-structures/the-external-direct-sum/induced-map-on-a-summand.md), for the identity $\Phi(\iota_\alpha(c))=(i_\alpha)_*c$ on each summand.
 - [A contractible space has trivial reduced singular homology](contractible-reduced-homology-vanishes.md)
 - [The homology of a good pair is the reduced homology of its quotient](good-pair-quotient-homology.md)
 - [Naturality of the long exact sequence of a pair in singular homology: a map of pairs $f\colon (X, A) \to (Y, B)$ induces a commutative ladder between the long exact sequences, so the connecting homomorphisms satisfy $\partial \circ f_* = (f|_A)_* \circ \partial$](homology-long-exact-sequence-pair-naturality.md)
-- [Long exact sequence of reduced homology of a pair: for a nonempty subspace $A$ of $X$, $\cdots \to \tilde H_n(A) \to \tilde H_n(X) \to H_n(X, A) \to \tilde H_{n-1}(A) \to \cdots$ is exact](reduced-homology-long-exact-sequence-pair.md)
+- [Long exact sequence of reduced homology of a pair: for a nonempty subspace $A$ of $X$, $\cdots \to \tilde H_n(A) \to \tilde H_n(X) \to H_n(X, A) \to \tilde H_{n-1}(A) \to \cdots$ is exact](../../../not-yet-classified/reduced-pair-sequence/reduced-singular-homology-pair-exact.md)
 
 ## Sources
 

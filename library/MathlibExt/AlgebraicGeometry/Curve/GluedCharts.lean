@@ -281,13 +281,36 @@ private theorem range_ιInf_inter_range_ι₀_nonempty :
 
 end Glue
 
+section AdjoinInv
+
+omit t in
+theorem adjoin_inv_eq_adjoin (t : L) : K⟮t⁻¹⟯ = K⟮t⟯ := by
+  refine le_antisymm ?_ ?_
+  · exact adjoin_simple_le_iff.mpr (inv_mem (mem_adjoin_simple_self K t))
+  · refine adjoin_simple_le_iff.mpr ?_
+    have h : t = (t⁻¹)⁻¹ := (inv_inv t).symm
+    rw [h]
+    exact inv_mem (by rw [← h]; exact mem_adjoin_simple_self K t⁻¹)
+
+omit t in
+theorem finiteDimensional_adjoin_inv (t : L) [FiniteDimensional K⟮t⟯ L] :
+    FiniteDimensional K⟮t⁻¹⟯ L := by
+  rw [adjoin_inv_eq_adjoin K t]; infer_instance
+
+omit t in
+theorem isSeparable_adjoin_inv (t : L) [Algebra.IsSeparable K⟮t⟯ L] :
+    Algebra.IsSeparable K⟮t⁻¹⟯ L := by
+  rw [adjoin_inv_eq_adjoin K t]; infer_instance
+
+end AdjoinInv
+
+attribute [local instance] finiteDimensional_adjoin_inv isSeparable_adjoin_inv
+
 section Qualities
 
 variable [Algebra.IsSeparable K⟮t⟯ L] [Fact (t ≠ 0)] [FiniteDimensional K⟮t⟯ L]
-    [FiniteDimensional K⟮t⁻¹⟯ L] [Algebra.IsSeparable K⟮t⁻¹⟯ L]
 
-omit [Algebra.IsSeparable K⟮t⟯ L] [FiniteDimensional K⟮t⟯ L] [FiniteDimensional K⟮t⁻¹⟯ L]
-    [Algebra.IsSeparable K⟮t⁻¹⟯ L] in
+omit [Algebra.IsSeparable K⟮t⟯ L] [FiniteDimensional K⟮t⟯ L] in
 instance isIntegral_glued : IsIntegral (glued K t) := by
   let 𝒰 := Scheme.IsLocallyDirected.openCover (span (f₀ K t) (fInf K t))
   have : ∀ i, IsReduced (𝒰.X i) := by
@@ -347,15 +370,13 @@ def overlapFunctionFieldAlgEquiv :
 /-- The inclusion of the overlap chart into the glued scheme. -/
 def ιU : XOverlap K t ⟶ glued K t := f₀ K t ≫ ι₀ K t
 
-omit [Algebra.IsSeparable K⟮t⟯ L] [FiniteDimensional K⟮t⟯ L] [FiniteDimensional K⟮t⁻¹⟯ L]
-    [Algebra.IsSeparable K⟮t⁻¹⟯ L] in
+omit [Algebra.IsSeparable K⟮t⟯ L] [FiniteDimensional K⟮t⟯ L] in
 theorem ιU_eq : ιU K t = f₀ K t ≫ ι₀ K t := rfl
 
 instance isOpenImmersion_ιU : IsOpenImmersion (ιU K t) :=
   inferInstanceAs (IsOpenImmersion (f₀ K t ≫ ι₀ K t))
 
-omit [Algebra.IsSeparable K⟮t⟯ L] [FiniteDimensional K⟮t⟯ L] [FiniteDimensional K⟮t⁻¹⟯ L]
-    [Algebra.IsSeparable K⟮t⁻¹⟯ L] in
+omit [Algebra.IsSeparable K⟮t⟯ L] [FiniteDimensional K⟮t⟯ L] in
 theorem ιU_gluedToBase : ιU K t ≫ gluedToBase K t =
     Spec.map (CommRingCat.ofHom (algebraMap K (chartRing K ({t, t⁻¹} : Set L)))) := by
   have h : (incl₀ K t).toRingHom.comp (algebraMap K (chartRing K ({t} : Set L))) =
@@ -364,8 +385,7 @@ theorem ιU_gluedToBase : ιU K t ≫ gluedToBase K t =
   rw [ιU_eq, Category.assoc, ι₀_gluedToBase]
   simp only [← Spec.map_comp, ← CommRingCat.ofHom_comp, h]
 
-omit [Algebra.IsSeparable K⟮t⟯ L] [FiniteDimensional K⟮t⟯ L] [FiniteDimensional K⟮t⁻¹⟯ L]
-    [Algebra.IsSeparable K⟮t⁻¹⟯ L] in
+omit [Algebra.IsSeparable K⟮t⟯ L] [FiniteDimensional K⟮t⟯ L] in
 theorem ιU_genericPoint :
     (ιU K t).base (genericPoint (XOverlap K t)) = genericPoint (glued K t) :=
   genericPoint_eq_of_isOpenImmersion (ιU K t)
@@ -382,8 +402,7 @@ def gluedFunctionFieldEquiv : L ≃+* (glued K t).functionField :=
   (overlapFunctionFieldAlgEquiv K t).toRingEquiv.trans
     (gluedFunctionFieldIsoOverlap K t).commRingCatIsoToRingEquiv.symm
 
-omit [Algebra.IsSeparable K⟮t⟯ L] [FiniteDimensional K⟮t⟯ L] [FiniteDimensional K⟮t⁻¹⟯ L]
-    [Algebra.IsSeparable K⟮t⁻¹⟯ L] in
+omit [Algebra.IsSeparable K⟮t⟯ L] [FiniteDimensional K⟮t⟯ L] in
 private theorem gluedFunctionFieldIsoOverlap_baseToFunctionField (a : K) :
     (gluedFunctionFieldIsoOverlap K t).hom (baseToFunctionField (gluedToBase K t) a) =
       algebraMap (chartRing K ({t, t⁻¹} : Set L)) (XOverlap K t).functionField
@@ -408,7 +427,7 @@ private theorem gluedFunctionFieldIsoOverlap_baseToFunctionField (a : K) :
   rw [h1]
   rfl
 
-omit [Algebra.IsSeparable K⟮t⟯ L] [FiniteDimensional K⟮t⁻¹⟯ L] [Algebra.IsSeparable K⟮t⁻¹⟯ L] in
+omit [Algebra.IsSeparable K⟮t⟯ L] in
 theorem gluedFunctionFieldEquiv_algebraMap (a : K) :
     gluedFunctionFieldEquiv K t (algebraMap K L a) =
       baseToFunctionField (gluedToBase K t) a := by
@@ -434,16 +453,26 @@ private theorem not_isField_chartRing (ht : Transcendental K t) :
         (fun _ _ h => Subtype.ext (congrArg Subtype.val h :)) hF)
       (Polynomial.algEquivOfTranscendental K t ht).toMulEquiv)
 
-theorem isMaximal_iff_ne_bot (ht : Transcendental K t) [FiniteDimensional K⟮t⟯ L]
-    [Algebra.IsSeparable K⟮t⟯ L]
-    (𝔭 : Ideal (chartRing K ({t} : Set L))) [𝔭.IsPrime] : 𝔭.IsMaximal ↔ 𝔭 ≠ ⊥ :=
-  ⟨fun h => Ring.ne_bot_of_isMaximal_of_not_isField h (not_isField_chartRing K t ht),
-   fun h => Ideal.IsPrime.isMaximal inferInstance h⟩
+theorem isMaximal_iff_ne_bot (ht : Transcendental K t)
+    (𝔭 : Ideal (chartRing K ({t} : Set L))) [𝔭.IsPrime] : 𝔭.IsMaximal ↔ 𝔭 ≠ ⊥ := by
+  refine ⟨fun h => Ring.ne_bot_of_isMaximal_of_not_isField h (not_isField_chartRing K t ht),
+    fun h => ?_⟩
+  set R := Algebra.adjoin K ({t} : Set L)
+  set Q := 𝔭.comap (algebraMap R (chartRing K ({t} : Set L)))
+  have hQ : Q ≠ ⊥ := fun hQ => h (Ideal.eq_bot_of_under_eq_bot hQ)
+  let e : R ≃+* Polynomial K := (Polynomial.algEquivOfTranscendental K t ht).toRingEquiv.symm
+  have hQe : (Q.map e).IsMaximal := by
+    refine Ideal.IsPrime.isMaximal (Ideal.map_isPrime_of_equiv e) ?_
+    rwa [Ne, Ideal.map_eq_bot_iff_of_injective e.injective]
+  have hQ' : Q.IsMaximal := by
+    have := Ideal.comap_isMaximal_of_equiv e (p := Q.map e)
+    rwa [Ideal.comap_map_of_bijective e e.bijective] at this
+  exact Ideal.isMaximal_of_isIntegral_of_isMaximal_comap _
+    (fun x => Algebra.IsIntegral.isIntegral x) 𝔭 hQ'
 
 section FiniteType
 
 variable [Algebra.IsSeparable K⟮t⟯ L] [Fact (t ≠ 0)] [FiniteDimensional K⟮t⟯ L]
-    [FiniteDimensional K⟮t⁻¹⟯ L] [Algebra.IsSeparable K⟮t⁻¹⟯ L]
 
 instance locallyOfFiniteType_gluedToBase : LocallyOfFiniteType (gluedToBase K t) := by
   have h₀' : LocallyOfFiniteType (ι₀ K t ≫ gluedToBase K t) := by
@@ -668,10 +697,8 @@ end StalkRange
 section PlaceMap
 
 variable [Algebra.IsSeparable K⟮t⟯ L] [Fact (t ≠ 0)] [FiniteDimensional K⟮t⟯ L]
-    [FiniteDimensional K⟮t⁻¹⟯ L] [Algebra.IsSeparable K⟮t⁻¹⟯ L]
 
-omit [Algebra.IsSeparable K⟮t⟯ L] [Fact (t ≠ 0)] [FiniteDimensional K⟮t⟯ L]
-    [FiniteDimensional K⟮t⁻¹⟯ L] [Algebra.IsSeparable K⟮t⁻¹⟯ L] in
+omit [Algebra.IsSeparable K⟮t⟯ L] [Fact (t ≠ 0)] [FiniteDimensional K⟮t⟯ L] in
 theorem transcendental_inv (ht : Transcendental K t) : Transcendental K t⁻¹ :=
   fun h => ht (IsAlgebraic.inv_iff.mp h)
 
@@ -700,8 +727,7 @@ def primeOfιInf (ht : Transcendental K t) (xi : XInf K t)
 @[simp] theorem primeOfιInf_asIdeal (ht : Transcendental K t) (xi : XInf K t) (hx) :
     (primeOfιInf K t ht xi hx).asIdeal = xi.asIdeal := rfl
 
-omit [Algebra.IsSeparable K⟮t⟯ L] [FiniteDimensional K⟮t⟯ L] [FiniteDimensional K⟮t⁻¹⟯ L]
-    [Algebra.IsSeparable K⟮t⁻¹⟯ L] in
+omit [Algebra.IsSeparable K⟮t⟯ L] [FiniteDimensional K⟮t⟯ L] in
 theorem mem_range_ιInf_of_not_mem_range_ι₀ {x : glued K t}
     (h : x ∉ Set.range (ι₀ K t).base) : x ∈ Set.range (ιInf K t).base :=
   (mem_range_ι₀_or_mem_range_ιInf K t x).resolve_left h
@@ -767,8 +793,7 @@ private theorem t_not_mem_of_ιInf (ht : Transcendental K t) (xi : XInf K t) (hx
   rw [mul_inv_cancel₀ (Fact.out : t ≠ 0), map_one] at h3
   exact lt_irrefl _ h3
 
-omit [Algebra.IsSeparable K⟮t⟯ L] [FiniteDimensional K⟮t⟯ L] [FiniteDimensional K⟮t⁻¹⟯ L]
-    [Algebra.IsSeparable K⟮t⁻¹⟯ L] in
+omit [Algebra.IsSeparable K⟮t⟯ L] [FiniteDimensional K⟮t⟯ L] in
 private theorem tInvChart_mem_of_not_mem_range (xi : XInf K t)
     (h : (ιInf K t).base xi ∉ Set.range (ι₀ K t).base) : tInvChart K t ∈ xi.asIdeal := by
   by_contra hne

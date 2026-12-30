@@ -62,19 +62,48 @@ private theorem primitive_at (q : ℂ[X]) (z v : ℂ) :
   exact ⟨s + C (v - s.eval z), by simp [hs], by simp⟩
 
 /-- **Simultaneous polynomial approximation with prescribed endpoint derivatives.**
-Let $f:[a,b]\to\mathbb C$ be $C^k$, with $a<b$ and $k$ a nonnegative integer. For each
+Let $f:[a,b]\to\mathbb C$ be $C^k$, with $k$ a nonnegative integer. For each
 $\varepsilon>0$ there is a complex polynomial $p$ such that, for $0\le j\le k$ and $x\in[a,b]$,
 $|p^{(j)}(x)-f^{(j)}(x)|\le\varepsilon$. At $a$ the derivatives of all orders below $k$ agree
-exactly. Derivatives of $f$ are taken relative to the interval.
+exactly. Derivatives of $f$ are taken relative to the interval. No assumption $a<b$ is needed:
+when $b\le a$ the interval has at most one point, every relative derivative of positive order
+vanishes, and the constant polynomial $f(a)$ works.
 
 Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
-II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7, Exercise 11.7.12, p. 191; exact
-agreement at the endpoint for orders below $k$ is derived here. -/
-theorem exists_polynomial_approx_derivatives_anchored (k : ℕ) {a b : ℝ} (hab : a < b)
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7, Exercise 11.7.12, p. 191, on a
+nondegenerate interval $a<b$, which is the special case; exact agreement at the endpoint for
+orders below $k$ is derived here. -/
+theorem exists_polynomial_approx_derivatives_anchored (k : ℕ) {a b : ℝ}
     {f : ℝ → ℂ} (hf : ContDiffOn ℝ k f (Icc a b)) {ε : ℝ} (hε : 0 < ε) :
     ∃ p : ℂ[X], (∀ j ≤ k, ∀ x ∈ Icc a b,
       ‖(derivative^[j] p).eval (x : ℂ) - iteratedDerivWithin j f (Icc a b) x‖ ≤ ε) ∧
       ∀ j < k, (derivative^[j] p).eval (a : ℂ) = iteratedDerivWithin j f (Icc a b) a := by
+  rcases lt_or_ge a b with hab | hba
+  swap
+  · -- Degenerate interval: `Icc a b ⊆ {a}` has no accumulation point, so every relative
+    -- derivative of positive order vanishes and the constant polynomial `f a` works.
+    have hsub : Icc a b ⊆ {a} := fun x hx => le_antisymm (hx.2.trans hba) hx.1
+    have hacc (x : ℝ) : ¬ AccPt x (𝓟 (Icc a b)) := by
+      rw [accPt_iff_nhds]
+      intro h
+      by_cases hxa : x = a
+      · obtain ⟨y, hy, hyx⟩ := h univ univ_mem
+        exact hyx ((hsub hy.2).trans hxa.symm)
+      · obtain ⟨y, hy, hyx⟩ := h {a}ᶜ (isOpen_compl_singleton.mem_nhds hxa)
+        exact hy.1 (hsub hy.2)
+    have hz (j : ℕ) (x : ℝ) : iteratedDerivWithin (j + 1) f (Icc a b) x = 0 := by
+      rw [iteratedDerivWithin_succ]
+      exact derivWithin_zero_of_not_accPt (hacc x)
+    have hd (j : ℕ) : derivative^[j + 1] (C (f a)) = 0 := by
+      rw [Function.iterate_succ_apply, derivative_C, iterate_derivative_zero]
+    refine ⟨C (f a), fun j _ x hx => ?_, fun j _ => ?_⟩
+    · obtain rfl : x = a := hsub hx
+      cases j with
+      | zero => simp [hε.le]
+      | succ j => simp [hd, hz, hε.le]
+    · cases j with
+      | zero => simp
+      | succ j => simp [hd, hz]
   induction k generalizing f ε with
   | zero =>
     obtain ⟨p, hp⟩ := approx_complex hf.continuousOn hε
@@ -123,18 +152,20 @@ theorem exists_polynomial_approx_derivatives_anchored (k : ℕ) {a b : ℝ} (hab
         exact hqa j (by omega)
 
 /-- **Polynomial approximation in the finite-order differentiability norm.**
-For a complex-valued $C^k$ function $f$ on $[a,b]$, with $a<b$ and a nonnegative integer $k$,
-there are complex polynomials $p_n$ for which the sum, from $j=0$ to $k$, of the uniform norms
-of $p_n^{(j)}-f^{(j)}$ tends to zero. Derivatives at the endpoints are relative derivatives.
+For a complex-valued $C^k$ function $f$ on $[a,b]$, with $k$ a nonnegative integer and no
+assumption $a<b$, there are complex polynomials $p_n$ for which the sum, from $j=0$ to $k$, of
+the uniform norms of $p_n^{(j)}-f^{(j)}$ tends to zero. Derivatives at the endpoints are
+relative derivatives.
 
 Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
-II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7, Exercise 11.7.12(b), p. 191. -/
-theorem exists_polynomial_tendsto_Ck_norm (k : ℕ) {a b : ℝ} (hab : a < b)
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7, Exercise 11.7.12(b), p. 191, on a
+nondegenerate interval $a<b$, which is the special case. -/
+theorem exists_polynomial_tendsto_Ck_norm (k : ℕ) {a b : ℝ}
     {f : ℝ → ℂ} (hf : ContDiffOn ℝ k f (Icc a b)) : ∃ p : ℕ → ℂ[X],
     Tendsto (fun n => ∑ j ∈ range (k + 1), ⨆ x : Icc a b,
       ‖(derivative^[j] (p n)).eval (x.1 : ℂ) - iteratedDerivWithin j f (Icc a b) x‖)
       atTop (𝓝 0) := by
-  have hex (n : ℕ) := exists_polynomial_approx_derivatives_anchored k hab hf
+  have hex (n : ℕ) := exists_polynomial_approx_derivatives_anchored k hf
     (ε := 1 / (n + 1 : ℝ)) (by positivity)
   choose p h _ using hex
   have hlim (j : ℕ) (hj : j ∈ range (k + 1)) : Tendsto (fun n => ⨆ x : Icc a b,
@@ -146,18 +177,20 @@ theorem exists_polynomial_tendsto_Ck_norm (k : ℕ) {a b : ℝ} (hab : a < b)
   exact ⟨p, by simpa only [sum_const_zero] using tendsto_finsetSum (range (k + 1)) hlim⟩
 
 /-- **Polynomial approximation in the first-derivative norm.**
-For every complex-valued $C^1$ function $f$ on a real interval $[a,b]$ with $a<b$, there is a
-sequence of complex polynomials $p_n$ such that $\|p_n-f\|_\infty+\|p_n'-f'\|_\infty\to0$.
-Both uniform norms are over $[a,b]$, with derivatives taken relative to this interval.
+For every complex-valued $C^1$ function $f$ on a real interval $[a,b]$, with no assumption
+$a<b$, there is a sequence of complex polynomials $p_n$ such that
+$\|p_n-f\|_\infty+\|p_n'-f'\|_\infty\to0$. Both uniform norms are over $[a,b]$, with derivatives
+taken relative to this interval.
 
 Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
-II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7, Exercise 11.7.12(a), p. 191. -/
-theorem exists_polynomial_tendsto_C1_norm {a b : ℝ} (hab : a < b) {f : ℝ → ℂ}
+II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7, Exercise 11.7.12(a), p. 191, on a
+nondegenerate interval $a<b$, which is the special case. -/
+theorem exists_polynomial_tendsto_C1_norm {a b : ℝ} {f : ℝ → ℂ}
     (hf : ContDiffOn ℝ 1 f (Icc a b)) : ∃ p : ℕ → ℂ[X],
     Tendsto (fun n => (⨆ x : Icc a b, ‖(p n).eval (x.1 : ℂ) - f x‖) +
       ⨆ x : Icc a b, ‖(p n).derivative.eval (x.1 : ℂ) - derivWithin f (Icc a b) x‖)
       atTop (𝓝 0) := by
-  obtain ⟨p, hp⟩ := exists_polynomial_tendsto_Ck_norm 1 hab hf
+  obtain ⟨p, hp⟩ := exists_polynomial_tendsto_Ck_norm 1 hf
   exact ⟨p, by simpa [sum_range_succ, iteratedDerivWithin_one] using hp⟩
 
 end Polynomial

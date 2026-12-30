@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Combinatorics.Enumerative.Partition.LevelFiveEulerDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.FiveCoreAnalogs
 public import MathlibExt.Data.Set.Density
 import all MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
@@ -58,7 +59,8 @@ open oddDistincts_pentagonal_recurrence (norm_pow_lt)
 
 local notation "𝕢" => Periodic.qParam 1
 
-private lemma represents_expand {F : ℤ⟦X⟧} {f : ℂ → ℂ} (k : ℕ) (hk : k ≠ 0)
+/-- Expanding the series by `k ≠ 0` represents substitution of `q ^ k` for `q`. -/
+public lemma represents_expand {F : ℤ⟦X⟧} {f : ℂ → ℂ} (k : ℕ) (hk : k ≠ 0)
     (hf : Represents F f) : Represents (PowerSeries.expand k hk F) (fun q ↦ f (q ^ k)) := by
   intro τ
   let τ' : ℍ := ⟨(k : ℂ) * τ, by
@@ -91,7 +93,9 @@ private lemma represents_rescale_neg {F : ℤ⟦X⟧} {f : ℂ → ℂ}
   rw [neg_pow]
   ring
 
-private lemma represents_ramanujanThetaPow (i j : ℕ+) :
+/-- The formal theta series with positive exponents `i, j` represents Ramanujan’s
+theta function at `q ^ i, q ^ j`. -/
+public lemma represents_ramanujanThetaPow (i j : ℕ+) :
     Represents (ramanujanThetaPow i j)
       (fun q ↦ ramanujanThetaRaw (q ^ (i : ℕ)) (q ^ (j : ℕ))) := by
   intro τ
@@ -161,7 +165,8 @@ private lemma phi_eval {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
   rw [ht, odd_plus h]
   ring
 
-private lemma psi_eval {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
+/-- For nonzero `q` in the unit disc, `f(q, q³) = E₂² / E₁`. -/
+public lemma psi_eval {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     ramanujanThetaRaw q (q ^ 3) = E q 2 ^ 2 / E q 1 := by
   have ht := theta_factors (s := 1) (.inl rfl) hq h 1 3 (by decide)
   simp only [one_mul, pow_one, Nat.reduceAdd] at ht

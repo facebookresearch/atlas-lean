@@ -2,6 +2,7 @@
 
 EDS association asks for the division-polynomial value at a hidden index. EDS residue asks only whether that value is a square. In characteristic $2$ every element of a finite field is a square.
 
+- [Division polynomials of a Weierstrass curve](division-polynomials-of-a-weierstrass-curve.md)
 - [EDS association problem](eds-association-problem.md)
 - [EDS residue at the minimal multiplier](residuosity-at-the-minimal-multiplier.md)
 - [Normalising factor for a point sequence](eds-normalising-factor.md)

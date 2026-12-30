@@ -35,7 +35,11 @@ $$
 
 ## Expansion
 
-Attach transport along an autonomous flow and its inhomogeneous formula, Driver, Lemma 37.1 and Theorems 37.2 and 37.7(1), as used in Theorem 37.11.
+- Prove that for $f\in C^1(\mathbb R)$, $\frac{d}{dt}f(\varphi_t(x))=c(\varphi_t(x))\,f'(\varphi_t(x))$ wherever $\varphi_t(x)$ is defined (Driver, 2003, §37.1, proof of Lemma 37.1, p. 787).
+- Prove that for $f\in C^1(\mathbb R)$, $\frac{d}{dt}f(\varphi_t(x))=\bigl(\tilde C(f\circ\varphi_t)\bigr)(x)$ wherever $\varphi_t(x)$ is defined (Driver, 2003, §37.1, Lemma 37.1, (37.3), p. 787).
+- Prove that $u(t,x)=f(\varphi_t(x))$ is the unique continuously differentiable solution of $u_t=\tilde Cu$ with $u(0,\cdot)=f$ on the domain of the flow (Driver, 2003, §37.1, Theorem 37.2, p. 788).
+- Prove that for $h\in C^1(\mathbb R\times\mathbb R)$ every continuously differentiable solution of $u_t=\tilde Cu+h$ with $u(0,\cdot)=f$ equals $f(\varphi_t(x))+\int_0^th(\tau,\varphi_{t-\tau}(x))\,d\tau$ on the domain of the flow (Driver, 2003, §37.1, proof of Theorem 37.7(1), p. 790).
+- Prove that $u(t,x)=f(\varphi_t(x))+\int_0^th(\tau,\varphi_{t-\tau}(x))\,d\tau$ is continuously differentiable and solves $u_t=\tilde Cu+h$ with $u(0,\cdot)=f$ (stated without proof in Driver, 2003, §37.1, Theorem 37.7(1), p. 790).
 
 ## Sources
 

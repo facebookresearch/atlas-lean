@@ -88,7 +88,7 @@ $q^{n+1}$ divides $a - b$.
 Source: Kenneth G. Monks, *On q-Analogs of the 3x+1 Dynamical System*, Journal of Integer
 Sequences 28 (2025), Article 25.6.8, Theorem 11 (`jis-2025-25.6.8-thm-11`). -/
 public theorem qCollatzParityVector_modEq_iff (A B : PowerSeries (ZMod 2))
-    (hA : constantCoeff A ≠ 0) (hB : constantCoeff B ≠ 0) (n : ℕ) (a b : PowerSeries (ZMod 2)) :
+    (hA : constantCoeff A ≠ 0) (n : ℕ) (a b : PowerSeries (ZMod 2)) :
     PadicInt.toZModPow (n + 1) (qCollatzParityVector A B a) =
         PadicInt.toZModPow (n + 1) (qCollatzParityVector A B b) ↔
       X ^ (n + 1) ∣ a - b := by
@@ -107,7 +107,7 @@ public theorem qCollatzParityVector_modEq_iff (A B : PowerSeries (ZMod 2))
       ZMod.val_natCast_of_lt (binaryPrefix_lt _ _)] at hsum
     have hj : n + 1 ≤ j := by
       by_contra! hlt
-      exact qCollatz_iterate_parity_flip A B hA hB j b v hv (hab ▸ binaryPrefix_inj hsum j hlt)
+      exact qCollatz_iterate_parity_flip A B hA j b v hv (hab ▸ binaryPrefix_inj hsum j hlt)
     exact (pow_dvd_pow X hj).trans X_pow_order_dvd
   · intro h
     have hj : n + 1 ≤ j := by
@@ -120,7 +120,7 @@ public theorem qCollatzParityVector_modEq_iff (A B : PowerSeries (ZMod 2))
     have hkj : k < j := (mem_range.mp hk).trans_le hj
     obtain ⟨l, hl⟩ := Nat.exists_eq_succ_of_ne_zero (show j ≠ 0 by omega)
     change j = l + 1 at hl
-    obtain ⟨w, _, hw⟩ := qCollatz_iterate_add_X_pow_mul A B hA hB l b v hv k (by omega)
+    obtain ⟨w, _, hw⟩ := qCollatz_iterate_add_X_pow_mul A B hA l b v hv k (by omega)
     rw [← hl, ← hab] at hw
     rw [hw, map_add, map_mul, map_pow, constantCoeff_X, zero_pow (by omega), zero_mul, add_zero]
 

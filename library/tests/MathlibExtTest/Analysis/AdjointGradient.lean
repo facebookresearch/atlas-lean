@@ -74,10 +74,6 @@ example : jacobianMatrix (fun q : Fin 1 → ℝ => fun _ : Fin 1 =>
     simp only [jacobianMatrix, f, x, p, id_eq, Pi.add_apply, Pi.smul_apply,
       Pi.single_apply, smul_eq_mul, one_pow]
     simpa using (((hasDerivAt_id (0 : ℝ)).const_add 1).fun_pow 2).const_sub 1 |>.deriv
-  have hfx : IsUnit (jacobianMatrix (fun y => f (y, p)) (x p)) := by
-    rw [hjf]
-    apply (Matrix.isUnit_iff_isUnit_det _).mpr
-    norm_num [Matrix.det_fin_one]
   have ha : (jacobianMatrix (fun y => f (y, p)) (x p)).transpose.mulVec
       (fun _ => 1 / 2) = jacobianMatrix (fun y => fun _ : Fin 1 => g (y, p)) (x p) 0 := by
     ext i
@@ -85,8 +81,10 @@ example : jacobianMatrix (fun q : Fin 1 → ℝ => fun _ : Fin 1 =>
     rw [hjf, hjg]
     norm_num [Matrix.mulVec, dotProduct]
   have h := (adjoint_gradient_eq Set.univ Set.univ f g x isOpen_univ isOpen_univ
-    hf.contDiffOn hg.contDiffOn hx.contDiffOn (fun _ _ => Set.mem_univ _)
-    (fun _ _ => by ext; simp [f, x]) p (Set.mem_univ _) hfx (fun _ => 1 / 2) ha).1
+    (hf.differentiable one_ne_zero).differentiableOn (fun _ _ => Set.mem_univ _)
+    (fun _ _ => by ext; simp [f, x]) p (Set.mem_univ _)
+    (hg.differentiable one_ne_zero).differentiableAt
+    (hx.differentiable one_ne_zero).differentiableAt (fun _ => 1 / 2) ha).1
   have hi := congrFun h 0
   norm_num [hjgp, hjfp, Matrix.vecMul, dotProduct] at hi
   exact hi
@@ -112,16 +110,6 @@ example : (!![(1 : ℝ), 1; 0, 2]).transpose.mulVec (fun _ : Fin 2 => 1) = ![1, 
     apply contDiff_pi.mpr
     intro i
     fin_cases i <;> dsimp [x] <;> fun_prop
-  have hA : ContDiff ℝ 1 A := by
-    apply contDiff_pi.mpr
-    intro i
-    apply contDiff_pi.mpr
-    intro j
-    fin_cases i <;> fin_cases j <;> dsimp [A] <;> fun_prop
-  have hb : ContDiff ℝ 1 b := by
-    apply contDiff_pi.mpr
-    intro i
-    fin_cases i <;> dsimp [b] <;> fun_prop
   have hjf : jacobianMatrix (fun y => f (y, p)) (x p) = A p := by
     ext i j
     fin_cases i <;> fin_cases j <;>
@@ -158,10 +146,6 @@ example : (!![(1 : ℝ), 1; 0, 2]).transpose.mulVec (fun _ : Fin 2 => 1) = ![1, 
     intro i
     fin_cases i
     exact hDA.deriv
-  have hfx : IsUnit (jacobianMatrix (fun y => f (y, p)) (x p)) := by
-    rw [hjf]
-    apply (Matrix.isUnit_iff_isUnit_det (A p)).mpr
-    norm_num [A, p, Matrix.det_fin_two]
   have ha : (jacobianMatrix (fun y => f (y, p)) (x p)).transpose.mulVec
       (fun _ => 1) = jacobianMatrix (fun y => fun _ : Fin 1 => g (y, p)) (x p) 0 := by
     rw [hjf, hjg]
@@ -177,8 +161,9 @@ example : (!![(1 : ℝ), 1; 0, 2]).transpose.mulVec (fun _ : Fin 2 => 1) = ![1, 
     ext i
     fin_cases i <;> simp [f, A, b, dotProduct, Fin.sum_univ_two]
   have h := (adjoint_gradient_eq Set.univ Set.univ f g x isOpen_univ isOpen_univ
-    hf.contDiffOn hg.contDiffOn hx.contDiffOn (fun _ _ => Set.mem_univ _) hstate
-    p (Set.mem_univ _) hfx (fun _ => 1) ha).2 A b hA.contDiffOn hb.contDiffOn hlinear
+    (hf.differentiable one_ne_zero).differentiableOn (fun _ _ => Set.mem_univ _) hstate
+    p (Set.mem_univ _) (hg.differentiable one_ne_zero).differentiableAt
+    (hx.differentiable one_ne_zero).differentiableAt (fun _ => 1) ha).2 A b hlinear
   refine ⟨by simpa only [hjg, A, p] using h.1, ?_⟩
   have hi := congrFun h.2 0
   simp only [hDAi, hjb, hjgp, Pi.sub_apply] at hi

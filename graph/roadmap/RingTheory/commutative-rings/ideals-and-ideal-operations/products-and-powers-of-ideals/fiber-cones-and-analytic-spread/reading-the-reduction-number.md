@@ -11,12 +11,14 @@ Let $(R,\mathfrak m)$ be a Noetherian local ring with residue field $k=R/\mathfr
 
 ## Proof depends on
 
-- [Detecting a reduction of an ideal power in the fiber cone](finite-over-the-fiber-subalgebra.md)
+- [When a submodule maps onto a quotient module](../../../../../Algebra/modules/map-mk-q-eq-top.md)
+- [The Jacobson radical of a local ring is its maximal ideal](../../../../local-rings/local-rings-and-residue-fields/jacobson-radical-of-a-local-ring.md)
 - [Nakayama's lemma for maps onto a finite module](../../../../local-rings/nakayama-surjectivity-criterion.md)
 
 ## Expansion
 
-Corollary 8.2.2 gives the degree bound for homogeneous module generators in the Rees algebra; transferring the bound to its fiber uses Nakayama’s lemma.
+- The homogeneous generator degree bound for the Rees algebra of an ideal power.
+- The degree criterion for minimal homogeneous generators modulo the positive-degree ideal of the coefficient algebra.
 
 ## Sources
 

@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.RelativeWittLatticeTransport
 public import MathlibExt.AlgebraicGeometry.RelativeWittGroupIndModels
+public import MathlibExt.AlgebraicGeometry.UnramifiedLatticeFunctor
 
 /-!
 # Direct Witt normalization and general reductive ind-geometry requests
@@ -36,17 +37,6 @@ open MathlibExt.AlgebraicGeometry.RelativeWittCoefficientDVRModels
 open MathlibExt.AlgebraicGeometry.RelativeWittUnramifiedNormalization
 open MathlibExt.AlgebraicGeometry.RelativeWittGroupIndModels
 open MathlibExt.AlgebraicGeometry.ReductiveGroupSchemeModels
-
-/-- The unramified lattice model over a perfect field: for a prime $p$, a perfect field $k$ of
-characteristic $p$ (its Frobenius $x ↦ x^p$ is bijective) and $n ∈ ℕ$, an `UnramifiedModel`: a
-scalar extension, along maps of perfect $k$-algebras $R$, of the lattices in
-$(W(R) ⊗_{W(k)} W(k))[1/p]^n$, a transport of these lattices to $W(R)$-lattices in $W(R)[1/p]^n$ for
-it (`LatticeComparison`), and an action of the invertible $n × n$ matrices over
-$(W(R) ⊗_{W(k)} W(k))[1/p]$ on these lattices, with a standard lattice (`MatrixAction`). -/
-public def_wanted unramifiedLatticeFunctor
-    (p : ℕ) [Fact p.Prime] (k : Type) [Field k] [CharP k p]
-    (perfect : Function.Bijective (fun x : k ↦ x ^ p)) (n : ℕ) :
-    UnramifiedModel p k n
 
 /-- Ind-representability of the Witt vector affine Grassmannian (Zhu, Theorem 1.4): let $p$ be a
 prime, $k$ a field of characteristic $p$, `C` coefficient data making the domain $B$ a $π$-adically

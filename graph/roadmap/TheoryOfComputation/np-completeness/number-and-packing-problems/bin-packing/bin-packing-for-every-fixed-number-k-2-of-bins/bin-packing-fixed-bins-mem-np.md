@@ -1,4 +1,4 @@
-# BIN PACKING belongs to NP for every fixed number `K ≥ 2` of bins
+# BIN PACKING belongs to NP for every fixed number `K` of bins
 
-A yes-instance has a
+For every natural number `K`, a yes-instance has a
 polynomially bounded certificate checkable in polynomial time.

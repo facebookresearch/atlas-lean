@@ -111,7 +111,7 @@ private theorem exact_card (n t : ℕ) (α ν : ℝ) (ht : 2 ≤ t)
     (fun d : ℕ => ⌊((n : ℝ) - ν) / (d : ℝ) + α⌋ = t)
   rw [he, hn] at h
   have hc := congrArg (fun k : ℕ => (k : ℤ)) h
-  have htails := (shifted_floor_sequence_card_ge n α ν hα₀ hα₁ hν₀ hν₁ hν).2
+  have htails := (shifted_floor_sequence_card_ge n α ν hα₁ hν₀ hν).2
   dsimp only [S] at hc
   rw [Nat.cast_add] at hc
   rw [htails t ht, htails (t + 1) (by omega)] at hc
@@ -130,7 +130,7 @@ private theorem residue_count_sum (n r m : ℕ) (α ν : ℝ) (hn : 1 ≤ n)
   let q : ℕ → ℤ := fun d => ⌊((n : ℝ) - ν) / (d : ℝ) + α⌋
   let T : ℕ → Finset ℕ := fun i =>
     (Finset.Icc 1 n).filter (fun d => q d = r + (m : ℤ) * i)
-  have hge := (shifted_floor_sequence_card_ge n α ν hα₀ hα₁ hν₀ hν₁ hν).1
+  have hge := (shifted_floor_sequence_card_ge n α ν hα₁ hν₀ hν).1
   have hfilter : (Finset.Icc 1 n).filter (fun d => (1 : ℤ) ≤ q d) =
       Finset.Icc 1 n := by
     apply Finset.eq_of_subset_of_card_le (Finset.filter_subset _ _)
@@ -338,7 +338,7 @@ private theorem residue_integral_error (n r m : ℕ) (α ν : ℝ) (hn : 1 ≤ n
     (residue_count_sum n r m α ν hn hr hrm hα₀ hα₁ hν₀ hν₁ hν)
   simp only [Int.cast_natCast, Int.cast_sum, Int.cast_sub] at hc
   rw [← hc] at herror
-  rw [← tsum_alternating_inv_eq_integral r m hr hrm α hα₀ hα₁]
+  rw [← tsum_alternating_inv_eq_integral r m hr hrm α hα₁]
   simpa only [mul_comm] using herror
 
 open scoped Classical in
@@ -348,7 +348,7 @@ private theorem residue_count_total (n m : ℕ) (α ν : ℝ) (hm : 1 ≤ m)
     (∑ r ∈ Finset.Icc 1 m, shiftedFloorResidueCount n α ν r m) = n := by
   let q : ℕ → ℤ := fun d => ⌊((n : ℝ) - ν) / (d : ℝ) + α⌋
   let T : ℕ → Finset ℕ := fun r => (Finset.Icc 1 n).filter (fun d => q d ≡ r [ZMOD m])
-  have hge := (shifted_floor_sequence_card_ge n α ν hα₀ hα₁ hν₀ hν₁ hν).1
+  have hge := (shifted_floor_sequence_card_ge n α ν hα₁ hν₀ hν).1
   have hfilter : (Finset.Icc 1 n).filter (fun d => (1 : ℤ) ≤ q d) = Finset.Icc 1 n := by
     apply Finset.eq_of_subset_of_card_le (Finset.filter_subset _ _)
     simpa only [Nat.card_Icc, Nat.add_sub_cancel, q, hge] using le_rfl (a := n)

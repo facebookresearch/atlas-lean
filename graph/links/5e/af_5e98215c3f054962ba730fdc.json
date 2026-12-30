@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/selfish-routing-bounds-and-pricing/pigou-bound-of-polynomial-latency-functions.md"}], "id": "af_5e98215c3f054962ba730fdc", "object": [{"location": {"declaration": "MathlibExt.GameTheory.Pigou.bound_polynomials"}}]}

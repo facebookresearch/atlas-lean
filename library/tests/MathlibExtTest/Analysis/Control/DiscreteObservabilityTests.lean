@@ -54,7 +54,7 @@ private theorem first_mem_ker :
 -- So the first basis vector and the zero state give the same outputs under zero input, the
 -- output map is not injective, and the two-block observability matrix has rank less than two.
 example : (observabilityMatrix shift sensor 2).rank ≠ 2 := by
-  obtain ⟨h1, h1b, -⟩ := discrete_observability shift noInput sensor le_rfl
+  obtain ⟨h1, h1b, -⟩ := discrete_observability shift noInput sensor
   intro hr
   have hmem : ![(1 : ℝ), 0] ∈ {x : Fin 2 → ℝ | ∀ k : Fin 2,
       sensor *ᵥ ControlTheory.tvTraj (fun _ => shift) (fun _ => noInput) 0 x k =
@@ -68,6 +68,6 @@ example : (observabilityMatrix shift sensor 2).rank ≠ 2 := by
 example (A : Matrix (Fin 2) (Fin 2) ℝ) (B : Matrix (Fin 2) (Fin 1) ℝ)
     (C : Matrix (Fin 1) (Fin 2) ℝ) :
     (observabilityMatrix A C 2).rank = 2 ↔ (reachabilityMatrix Aᵀ Cᵀ 2).rank = 2 :=
-  (discrete_observability A B C le_rfl).2.2.2.2.2.2.2
+  (discrete_observability A B C).2.2.2.2.2.2.2
 
 end MathlibExtTest.Analysis.Control.DiscreteObservability

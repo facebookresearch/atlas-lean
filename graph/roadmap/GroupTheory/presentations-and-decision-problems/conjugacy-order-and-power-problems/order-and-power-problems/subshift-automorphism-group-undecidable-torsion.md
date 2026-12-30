@@ -6,7 +6,7 @@ Let $A$ be a finite alphabet and $\sigma$ the shift on $A^{\mathbb{Z}}$. A subsh
 
 ## Depends on
 
-- [Order problem and torsion problem of a finitely generated group](order-problem.md)
+- [Solvable torsion problem](solvable-torsion-problem.md)
 - [Group](../../../group-basics/group.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Full shift space](../../../../Dynamics/topological-symbolic-dynamics/full-shift-and-cellular-automata/full-shift-space.md)

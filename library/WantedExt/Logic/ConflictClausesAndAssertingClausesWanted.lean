@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Algorithms.SAT.UnitPropagation.StatesDefs
 public import CSLibExt.Logics.Propositional.CNF.ResolutionWidth
-public import WantedExt.Logic.UnitResolutionSATStatesWanted
 
 /-!
 # Conflict clauses and asserting clauses

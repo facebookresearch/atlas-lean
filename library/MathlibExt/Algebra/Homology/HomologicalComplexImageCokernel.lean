@@ -43,33 +43,26 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
   (f : K ⟶ L)
 
 /-- Let C be abelian, c any complex shape and f:K → L a morphism of
-complexes. For a degree i with chosen homology objects of Coker(j)
-and Coker(f), where j:Im(f) → L is the image inclusion, the canonical
-isomorphism Hᵢ(Coker(j)) ≅ Hᵢ(Coker(f)) induced by the image-quotient
-isomorphism. -/
-def imageCokernelHomologyIso (i : ι)
-    [(cokernel (Abelian.image.ι f)).HasHomology i] [(cokernel f).HasHomology i] :
+complexes. For a degree i (homology exists in an abelian category), where j:Im(f) → L is
+the image inclusion, the canonical isomorphism Hᵢ(Coker(j)) ≅ Hᵢ(Coker(f)) induced by the
+image-quotient isomorphism. -/
+def imageCokernelHomologyIso (i : ι) :
     (cokernel (Abelian.image.ι f)).homology i ≅ (cokernel f).homology i :=
   isoOfQuasiIsoAt (Abelian.imageCokernelIso f).hom i
 
 /-- In an abelian category C, let f:K → L be a complex morphism of any
-shape and j:Im(f) → L its image inclusion. With the chosen homology
-objects of Coker(j) and Coker(f) at i, the forward homology comparison
+shape and j:Im(f) → L its image inclusion. At a degree i, the forward homology comparison
 is the homology map of the canonical isomorphism Coker(j) ≅ Coker(f). -/
-theorem imageCokernelHomologyIso_hom (i : ι)
-    [(cokernel (Abelian.image.ι f)).HasHomology i] [(cokernel f).HasHomology i] :
+theorem imageCokernelHomologyIso_hom (i : ι) :
     (imageCokernelHomologyIso f i).hom = homologyMap (Abelian.imageCokernelIso f).hom i :=
   rfl
 
 /-- Let f:K → L be a complex morphism of any shape in an abelian category,
 j:Im(f) → L its image inclusion, and π_j:L → Coker(j),
-π_f:L → Coker(f) the projections. With chosen homology objects of
-L and the two quotients at i, the comparison αᵢ satisfies
+π_f:L → Coker(f) the projections. At a degree i, the comparison αᵢ satisfies
 αᵢ ∘ Hᵢ(π_j) = Hᵢ(π_f). -/
 @[reassoc]
-theorem imageCokernelHomologyIso_projection (i : ι)
-    [L.HasHomology i] [(cokernel (Abelian.image.ι f)).HasHomology i]
-    [(cokernel f).HasHomology i] :
+theorem imageCokernelHomologyIso_projection (i : ι) :
     homologyMap (cokernel.π (Abelian.image.ι f)) i ≫ (imageCokernelHomologyIso f i).hom =
       homologyMap (cokernel.π f) i := by
   rw [imageCokernelHomologyIso_hom, ← homologyMap_comp,
@@ -77,15 +70,12 @@ theorem imageCokernelHomologyIso_projection (i : ι)
 
 /-- Let f:K → L and g:K′ → L′ be complex morphisms of one shape in an
 abelian category C, and let a:K → K′, b:L → L′ satisfy b∘f=g∘a.
-At i choose the homology objects of both image quotients and both
-cokernels. If Q_I is the induced map of image quotients and Q the
+Fix a degree i. If Q_I is the induced map of image quotients and Q the
 induced cokernel map, their comparisons satisfy
 α_g ∘ Hᵢ(Q_I) = Hᵢ(Q) ∘ α_f. -/
 @[reassoc]
 theorem imageCokernelHomologyIso_naturality {K' L' : HomologicalComplex C c}
-    {g : K' ⟶ L'} (a : Arrow.mk f ⟶ Arrow.mk g) (i : ι)
-    [(cokernel (Abelian.image.ι f)).HasHomology i] [(cokernel f).HasHomology i]
-    [(cokernel (Abelian.image.ι g)).HasHomology i] [(cokernel g).HasHomology i] :
+    {g : K' ⟶ L'} (a : Arrow.mk f ⟶ Arrow.mk g) (i : ι) :
     homologyMap (Abelian.imageCokernelMap f a) i ≫ (imageCokernelHomologyIso g i).hom =
       (imageCokernelHomologyIso f i).hom ≫
         homologyMap (cokernel.map f g a.left a.right a.w.symm) i := by
@@ -94,23 +84,18 @@ theorem imageCokernelHomologyIso_naturality {K' L' : HomologicalComplex C c}
 
 /-- Let C be abelian, c any complex shape and f:K → L a morphism of
 complexes. Write b:Coim(f) → L for the factor map through the coimage.
-At a degree i with chosen homology objects of Coker(b) and Coker(f),
-the canonical isomorphism Hᵢ(Coker(b)) ≅ Hᵢ(Coker(f)) induced by
-the coimage-quotient isomorphism. -/
-def coimageCokernelHomologyIso (i : ι)
-    [(cokernel (Abelian.factorThruCoimage f)).HasHomology i] [(cokernel f).HasHomology i] :
+At a degree i (homology exists in an abelian category), the canonical isomorphism
+Hᵢ(Coker(b)) ≅ Hᵢ(Coker(f)) induced by the coimage-quotient isomorphism. -/
+def coimageCokernelHomologyIso (i : ι) :
     (cokernel (Abelian.factorThruCoimage f)).homology i ≅ (cokernel f).homology i :=
   isoOfQuasiIsoAt (Abelian.coimageCokernelIso f).hom i
 
 /-- Let f:K → L be a complex morphism of any shape in an abelian category,
 b:Coim(f) → L its coimage factor map, and π_b:L → Coker(b),
-π_f:L → Coker(f) the projections. With chosen homology objects of
-L and the two quotients at i, the coimage-quotient comparison βᵢ
+π_f:L → Coker(f) the projections. At a degree i, the coimage-quotient comparison βᵢ
 satisfies βᵢ ∘ Hᵢ(π_b) = Hᵢ(π_f). -/
 @[reassoc]
-theorem coimageCokernelHomologyIso_projection (i : ι)
-    [L.HasHomology i] [(cokernel (Abelian.factorThruCoimage f)).HasHomology i]
-    [(cokernel f).HasHomology i] :
+theorem coimageCokernelHomologyIso_projection (i : ι) :
     homologyMap (cokernel.π (Abelian.factorThruCoimage f)) i ≫
         (coimageCokernelHomologyIso f i).hom = homologyMap (cokernel.π f) i := by
   change homologyMap (cokernel.π (Abelian.factorThruCoimage f)) i ≫
@@ -119,15 +104,12 @@ theorem coimageCokernelHomologyIso_projection (i : ι)
 
 /-- Let f:K → L and g:K′ → L′ be complex morphisms of one shape in an
 abelian category, and let a:K → K′, b:L → L′ form a commuting square.
-Choose the homology objects of the two coimage quotients and the two
-cokernels at i. If Q_C is the induced coimage-quotient map and Q the
+Fix a degree i. If Q_C is the induced coimage-quotient map and Q the
 cokernel map, the comparisons satisfy
 β_g ∘ Hᵢ(Q_C) = Hᵢ(Q) ∘ β_f. -/
 @[reassoc]
 theorem coimageCokernelHomologyIso_naturality {K' L' : HomologicalComplex C c}
-    {g : K' ⟶ L'} (a : Arrow.mk f ⟶ Arrow.mk g) (i : ι)
-    [(cokernel (Abelian.factorThruCoimage f)).HasHomology i] [(cokernel f).HasHomology i]
-    [(cokernel (Abelian.factorThruCoimage g)).HasHomology i] [(cokernel g).HasHomology i] :
+    {g : K' ⟶ L'} (a : Arrow.mk f ⟶ Arrow.mk g) (i : ι) :
     homologyMap (Abelian.coimageCokernelMap f a) i ≫ (coimageCokernelHomologyIso g i).hom =
       (coimageCokernelHomologyIso f i).hom ≫
         homologyMap (cokernel.map f g a.left a.right a.w.symm) i := by

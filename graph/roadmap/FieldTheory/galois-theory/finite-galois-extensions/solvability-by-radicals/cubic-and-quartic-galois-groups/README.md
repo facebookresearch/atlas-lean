@@ -9,6 +9,8 @@
 - [The cubic resolvent from the three pairings of four roots](pairing-resolvent.md)
 - [Coefficients and discriminant of the cubic resolvent](quartic-resolvent-coefficients-and-discriminant.md)
 - [The splitting field of the resolvent as a fixed field](the-resolvent-fixed-field.md)
+- [Transitive subgroups of the symmetric group on four letters](transitive-subgroups-of-s4.md)
+- [A separable polynomial whose roots form one Galois orbit is irreducible](irreducibility-from-transitivity-on-roots.md)
 - [Determining a quartic Galois group from its cubic resolvent](quartic-group-from-resolvent-degree.md)
 - [The kernel of the action on the three pairings of four letters](four-letter-pairing-action-kernel.md)
 - [Transitive subgroups of the symmetric group on three letters](transitive-subgroups-of-s3.md)

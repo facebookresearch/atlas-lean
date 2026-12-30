@@ -4,17 +4,21 @@ Let $X$ be a continuous $[0, 1]$-valued solution of the martingale problem for $
 
 $$\mathbb{P}_x(X_\tau = 1) = \frac{S(x)}{S(1)}, \qquad x \in (0, 1).$$
 
-This is the special case $[l, r] = [0, 1]$ of [the scale function and exit probabilities](scale-function-and-exit-probabilities-for-one-di.md), whose hypothesis $\mathbb{P}_x(\tau < \infty) = 1$ is supplied by [the accessibility lemma](finite-accessibility-integrals-at-both-endpoints.md).
-
 ## Depends on
 
-- [Scale function and exit probabilities for one-dimensional diffusions (process level)](scale-function-and-exit-probabilities-for-one-di.md)
-- [Accessible endpoints give almost sure exit with finite mean exit time](finite-accessibility-integrals-at-both-endpoints.md)
+- [Martingale problems](../../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md)
+- [Backward generator of a one-dimensional diffusion](diffusion-generator.md)
 - [Scale density of a one-dimensional diffusion](scale-density.md)
+- [Scale function of a one-dimensional diffusion](scale-function.md)
+- [Speed measure of a one-dimensional diffusion](../scale-and-speed-of-one-dimensional-diffusions/speed-measure.md)
+- [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+- [Hitting time of a closed set](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/hitting-times-of-closed-sets-by-continuous-adapt.md)
+- [Dirichlet ratio of the scale function](fixation-prob.md)
 
-## Expansion
+## Proof depends on
 
-The statement follows from the two results it cites: the accessibility lemma gives almost sure hitting, and the exit-probability theorem then gives the ratio.
+- [Accessible endpoints give almost sure exit with finite mean exit time](finite-accessibility-integrals-at-both-endpoints.md)
+- [Scale function and exit probabilities for one-dimensional diffusions (process level)](scale-function-and-exit-probabilities-for-one-di.md)
 
 ## Sources
 

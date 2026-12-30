@@ -22,7 +22,7 @@ example : weightedFileNumber 3 [0, 1, 2] 2 = -1 := by decide
 
 example : ∑ k ∈ Finset.range 4,
     weightedFileNumber 3 [0, 1, 2] k * mFallingFactorial (-2) (3 - k) 3 = -48 := by
-  exact (weightedFileNumber_factorization 3 (by decide) [0, 1, 2] (by decide) (-2)).trans
+  exact (weightedFileNumber_factorization 3 [0, 1, 2] (by decide) (-2)).trans
     (by decide)
 
 -- The left column has only one cell in the chosen level, but the next column has both rows.

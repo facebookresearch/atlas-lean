@@ -692,21 +692,26 @@ private theorem gPt_comp {B : Type u} [CommRing B] [Algebra R B] (y : F.obj (U (
     (gPt e y).comp (IsScalarTower.toAlgHom R S₁ C₁) = Algebra.TensorProduct.includeRight :=
   ((e (B ⊗[R] S₁) (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] B ⊗[R] S₁)) y).2
 
+variable
+  (hsheaf : ∀ (B B' : Under (CommRingCat.of R)) (φ : B ⟶ B'),
+    φ.right.hom.Flat → Function.Surjective (PrimeSpectrum.comap φ.right.hom) →
+      Function.Injective (F.map φ) ∧
+      ∀ y : F.obj B', F.map (pushout.inl φ φ) y = F.map (pushout.inr φ φ) y →
+        ∃ x : F.obj B, F.map φ x = y)
+  (he : DatumFromFunctor.Natural F S₁ C₁ e)
+  (hφ : ∀ (D : Type u) [CommRing D] [Algebra R D] (d : S₁ ⊗[R] S₁ →ₐ[R] D)
+      (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R D)))),
+      Algebra.TensorProduct.lift
+          ((e D (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
+          (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))
+          (fun _ _ => Commute.all _ _) =
+        (Algebra.TensorProduct.lift
+          (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))
+          ((e D (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
+          (fun _ _ => Commute.all _ _)).comp φ.toAlgHom)
+
+include he hφ in
 private theorem descends_iff
-    (he : ∀ (B B' : Type u) [CommRing B] [Algebra R B] [CommRing B'] [Algebra R B']
-      (j : S₁ →ₐ[R] B) (ψ : B →ₐ[R] B') (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R B)))),
-      ((e B' (ψ.comp j)) (F.map (Under.homMk (CommRingCat.ofHom ψ.toRingHom)
-        (by ext r; exact ψ.commutes r)) x)).1 = ψ.comp ((e B j) x).1)
-    (hφ : ∀ (D : Type u) [CommRing D] [Algebra R D] (d : S₁ ⊗[R] S₁ →ₐ[R] D)
-        (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R D)))),
-        Algebra.TensorProduct.lift
-            ((e D (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
-            (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))
-            (fun _ _ => Commute.all _ _) =
-          (Algebra.TensorProduct.lift
-            (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))
-            ((e D (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
-            (fun _ _ => Commute.all _ _)).comp φ.toAlgHom)
     (hsurj : Function.Surjective (ι₀ S₁ C₁ φ))
     {B : Type u} [CommRing B] [Algebra R B] (y : F.obj (U (R := R) (B ⊗[R] S₁))) :
     F.map (pushout.inl (ιU (R := R) S₁ B) (ιU (R := R) S₁ B)) y = F.map (pushout.inr (ιU (R := R)
@@ -854,13 +859,8 @@ private theorem descends_iff
       rw [AlgHom.comp_apply, hGa, ← hb₀]
       exact hcond b₀
 
-private theorem hsheaf_at
-    (hsheaf : ∀ (B B' : Under (CommRingCat.of R)) (φ : B ⟶ B'),
-      φ.right.hom.Flat → Function.Surjective (PrimeSpectrum.comap φ.right.hom) →
-        Function.Injective (F.map φ) ∧
-        ∀ y : F.obj B', F.map (pushout.inl φ φ) y = F.map (pushout.inr φ φ) y → ∃ x : F.obj B,
-            F.map φ x = y)
-    (B : Type u) [CommRing B] [Algebra R B] :
+include hsheaf in
+private theorem hsheaf_at (B : Type u) [CommRing B] [Algebra R B] :
     Function.Injective (F.map (ιU (R := R) S₁ B)) ∧
       ∀ y : F.obj (U (R := R) (B ⊗[R] S₁)),
         F.map (pushout.inl (ιU (R := R) S₁ B) (ιU (R := R) S₁ B)) y
@@ -903,62 +903,17 @@ private theorem fOf_congr {B : Type u} [CommRing B] [Algebra R B] {g₁ g₂ : C
 
 section Assembly
 
-private noncomputable def theta
-    (he : ∀ (B B' : Type u) [CommRing B] [Algebra R B] [CommRing B'] [Algebra R B']
-      (j : S₁ →ₐ[R] B) (ψ : B →ₐ[R] B') (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R B)))),
-      ((e B' (ψ.comp j)) (F.map (Under.homMk (CommRingCat.ofHom ψ.toRingHom)
-        (by ext r; exact ψ.commutes r)) x)).1 = ψ.comp ((e B j) x).1)
-    (hφ : ∀ (D : Type u) [CommRing D] [Algebra R D] (d : S₁ ⊗[R] S₁ →ₐ[R] D)
-        (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R D)))),
-        Algebra.TensorProduct.lift
-            ((e D (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
-            (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))
-            (fun _ _ => Commute.all _ _) =
-          (Algebra.TensorProduct.lift
-            (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))
-            ((e D (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
-            (fun _ _ => Commute.all _ _)).comp φ.toAlgHom)
-    (hbij : Function.Bijective (ι₀ S₁ C₁ φ)) {B : Type u} [CommRing B] [Algebra R B] (x : F.obj
-        (U (R := R) B)) : ↥(Cst S₁ C₁ φ) →ₐ[R] B :=
+variable (hbij : Function.Bijective (ι₀ S₁ C₁ φ)) {B : Type u} [CommRing B] [Algebra R B]
+
+private noncomputable def theta (x : F.obj (U (R := R) B)) : ↥(Cst S₁ C₁ φ) →ₐ[R] B :=
   fOf (gPt e (F.map (ιU (R := R) S₁ B) x)) ((descends_iff e φ he hφ hbij.2 _).mp (descends_map x))
 
-private theorem includeLeft_theta
-    (he : ∀ (B B' : Type u) [CommRing B] [Algebra R B] [CommRing B'] [Algebra R B']
-      (j : S₁ →ₐ[R] B) (ψ : B →ₐ[R] B') (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R B)))),
-      ((e B' (ψ.comp j)) (F.map (Under.homMk (CommRingCat.ofHom ψ.toRingHom)
-        (by ext r; exact ψ.commutes r)) x)).1 = ψ.comp ((e B j) x).1)
-    (hφ : ∀ (D : Type u) [CommRing D] [Algebra R D] (d : S₁ ⊗[R] S₁ →ₐ[R] D)
-        (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R D)))),
-        Algebra.TensorProduct.lift
-            ((e D (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
-            (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))
-            (fun _ _ => Commute.all _ _) =
-          (Algebra.TensorProduct.lift
-            (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))
-            ((e D (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
-            (fun _ _ => Commute.all _ _)).comp φ.toAlgHom)
-    (hbij : Function.Bijective (ι₀ S₁ C₁ φ)) {B : Type u} [CommRing B] [Algebra R B] (x : F.obj
-        (U (R := R) B)) (a : ↥(Cst S₁ C₁ φ)) :
+private theorem includeLeft_theta (x : F.obj (U (R := R) B)) (a : ↥(Cst S₁ C₁ φ)) :
     (theta e φ he hφ hbij x a) ⊗ₜ[R] (1 : S₁) = gPt e (F.map (ιU (R := R) S₁ B) x) (a : C₁) :=
   includeLeft_fOf _ _ a
 
-private theorem yOf_descends
-    (he : ∀ (B B' : Type u) [CommRing B] [Algebra R B] [CommRing B'] [Algebra R B']
-      (j : S₁ →ₐ[R] B) (ψ : B →ₐ[R] B') (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R B)))),
-      ((e B' (ψ.comp j)) (F.map (Under.homMk (CommRingCat.ofHom ψ.toRingHom)
-        (by ext r; exact ψ.commutes r)) x)).1 = ψ.comp ((e B j) x).1)
-    (hφ : ∀ (D : Type u) [CommRing D] [Algebra R D] (d : S₁ ⊗[R] S₁ →ₐ[R] D)
-        (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R D)))),
-        Algebra.TensorProduct.lift
-            ((e D (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
-            (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))
-            (fun _ _ => Commute.all _ _) =
-          (Algebra.TensorProduct.lift
-            (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))
-            ((e D (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
-            (fun _ _ => Commute.all _ _)).comp φ.toAlgHom)
-    (hbij : Function.Bijective (ι₀ S₁ C₁ φ)) {B : Type u} [CommRing B] [Algebra R B] (f : ↥(Cst S₁
-        C₁ φ) →ₐ[R] B) :
+include he hφ in
+private theorem yOf_descends (f : ↥(Cst S₁ C₁ φ) →ₐ[R] B) :
     F.map (pushout.inl (ιU (R := R) S₁ B) (ιU (R := R) S₁ B)) (yOf e φ hbij f) =
       F.map (pushout.inr (ιU (R := R) S₁ B) (ιU (R := R) S₁ B)) (yOf e φ hbij f) := by
   rw [descends_iff e φ he hφ hbij.2]
@@ -966,77 +921,14 @@ private theorem yOf_descends
   rw [gPt_yOf, gOf_coe]
   exact ⟨f a, rfl⟩
 
-private noncomputable def psi
-    (hsheaf : ∀ (B B' : Under (CommRingCat.of R)) (φ : B ⟶ B'),
-      φ.right.hom.Flat → Function.Surjective (PrimeSpectrum.comap φ.right.hom) →
-        Function.Injective (F.map φ) ∧
-        ∀ y : F.obj B', F.map (pushout.inl φ φ) y = F.map (pushout.inr φ φ) y → ∃ x : F.obj B,
-            F.map φ x = y)
-    (he : ∀ (B B' : Type u) [CommRing B] [Algebra R B] [CommRing B'] [Algebra R B']
-      (j : S₁ →ₐ[R] B) (ψ : B →ₐ[R] B') (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R B)))),
-      ((e B' (ψ.comp j)) (F.map (Under.homMk (CommRingCat.ofHom ψ.toRingHom)
-        (by ext r; exact ψ.commutes r)) x)).1 = ψ.comp ((e B j) x).1)
-    (hφ : ∀ (D : Type u) [CommRing D] [Algebra R D] (d : S₁ ⊗[R] S₁ →ₐ[R] D)
-        (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R D)))),
-        Algebra.TensorProduct.lift
-            ((e D (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
-            (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))
-            (fun _ _ => Commute.all _ _) =
-          (Algebra.TensorProduct.lift
-            (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))
-            ((e D (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
-            (fun _ _ => Commute.all _ _)).comp φ.toAlgHom)
-    (hbij : Function.Bijective (ι₀ S₁ C₁ φ)) {B : Type u} [CommRing B] [Algebra R B] (f : ↥(Cst S₁
-        C₁ φ) →ₐ[R] B) : F.obj (U (R := R) B) :=
+private noncomputable def psi (f : ↥(Cst S₁ C₁ φ) →ₐ[R] B) : F.obj (U (R := R) B) :=
   ((hsheaf_at (S₁ := S₁) hsheaf B).2 (yOf e φ hbij f) (yOf_descends e φ he hφ hbij f)).choose
 
-private theorem map_psi
-    (hsheaf : ∀ (B B' : Under (CommRingCat.of R)) (φ : B ⟶ B'),
-      φ.right.hom.Flat → Function.Surjective (PrimeSpectrum.comap φ.right.hom) →
-        Function.Injective (F.map φ) ∧
-        ∀ y : F.obj B', F.map (pushout.inl φ φ) y = F.map (pushout.inr φ φ) y → ∃ x : F.obj B,
-            F.map φ x = y)
-    (he : ∀ (B B' : Type u) [CommRing B] [Algebra R B] [CommRing B'] [Algebra R B']
-      (j : S₁ →ₐ[R] B) (ψ : B →ₐ[R] B') (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R B)))),
-      ((e B' (ψ.comp j)) (F.map (Under.homMk (CommRingCat.ofHom ψ.toRingHom)
-        (by ext r; exact ψ.commutes r)) x)).1 = ψ.comp ((e B j) x).1)
-    (hφ : ∀ (D : Type u) [CommRing D] [Algebra R D] (d : S₁ ⊗[R] S₁ →ₐ[R] D)
-        (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R D)))),
-        Algebra.TensorProduct.lift
-            ((e D (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
-            (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))
-            (fun _ _ => Commute.all _ _) =
-          (Algebra.TensorProduct.lift
-            (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))
-            ((e D (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
-            (fun _ _ => Commute.all _ _)).comp φ.toAlgHom)
-    (hbij : Function.Bijective (ι₀ S₁ C₁ φ)) {B : Type u} [CommRing B] [Algebra R B] (f : ↥(Cst S₁
-        C₁ φ) →ₐ[R] B) :
+private theorem map_psi (f : ↥(Cst S₁ C₁ φ) →ₐ[R] B) :
     F.map (ιU (R := R) S₁ B) (psi e φ hsheaf he hφ hbij f) = yOf e φ hbij f :=
   ((hsheaf_at (S₁ := S₁) hsheaf B).2 (yOf e φ hbij f) (yOf_descends e φ he hφ hbij f)).choose_spec
 
-private theorem theta_psi
-    (hsheaf : ∀ (B B' : Under (CommRingCat.of R)) (φ : B ⟶ B'),
-      φ.right.hom.Flat → Function.Surjective (PrimeSpectrum.comap φ.right.hom) →
-        Function.Injective (F.map φ) ∧
-        ∀ y : F.obj B', F.map (pushout.inl φ φ) y = F.map (pushout.inr φ φ) y → ∃ x : F.obj B,
-            F.map φ x = y)
-    (he : ∀ (B B' : Type u) [CommRing B] [Algebra R B] [CommRing B'] [Algebra R B']
-      (j : S₁ →ₐ[R] B) (ψ : B →ₐ[R] B') (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R B)))),
-      ((e B' (ψ.comp j)) (F.map (Under.homMk (CommRingCat.ofHom ψ.toRingHom)
-        (by ext r; exact ψ.commutes r)) x)).1 = ψ.comp ((e B j) x).1)
-    (hφ : ∀ (D : Type u) [CommRing D] [Algebra R D] (d : S₁ ⊗[R] S₁ →ₐ[R] D)
-        (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R D)))),
-        Algebra.TensorProduct.lift
-            ((e D (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
-            (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))
-            (fun _ _ => Commute.all _ _) =
-          (Algebra.TensorProduct.lift
-            (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))
-            ((e D (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
-            (fun _ _ => Commute.all _ _)).comp φ.toAlgHom)
-    (hbij : Function.Bijective (ι₀ S₁ C₁ φ)) {B : Type u} [CommRing B] [Algebra R B] (f : ↥(Cst S₁
-        C₁ φ) →ₐ[R] B) :
+private theorem theta_psi (f : ↥(Cst S₁ C₁ φ) →ₐ[R] B) :
     theta e φ he hφ hbij (psi e φ hsheaf he hφ hbij f) = f := by
   have h : gPt e (F.map (ιU (R := R) S₁ B) (psi e φ hsheaf he hφ hbij f)) = gOf hbij f := by
     rw [map_psi, gPt_yOf]
@@ -1044,48 +936,11 @@ private theorem theta_psi
   rw [fOf_congr φ h _ (fun a => by rw [gOf_coe]; exact ⟨f a, rfl⟩)]
   exact fOf_gOf hbij f _
 
-private theorem gPt_map_eq_gOf_theta
-    (he : ∀ (B B' : Type u) [CommRing B] [Algebra R B] [CommRing B'] [Algebra R B']
-      (j : S₁ →ₐ[R] B) (ψ : B →ₐ[R] B') (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R B)))),
-      ((e B' (ψ.comp j)) (F.map (Under.homMk (CommRingCat.ofHom ψ.toRingHom)
-        (by ext r; exact ψ.commutes r)) x)).1 = ψ.comp ((e B j) x).1)
-    (hφ : ∀ (D : Type u) [CommRing D] [Algebra R D] (d : S₁ ⊗[R] S₁ →ₐ[R] D)
-        (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R D)))),
-        Algebra.TensorProduct.lift
-            ((e D (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
-            (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))
-            (fun _ _ => Commute.all _ _) =
-          (Algebra.TensorProduct.lift
-            (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))
-            ((e D (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
-            (fun _ _ => Commute.all _ _)).comp φ.toAlgHom)
-    (hbij : Function.Bijective (ι₀ S₁ C₁ φ)) {B : Type u} [CommRing B] [Algebra R B] (x : F.obj
-        (U (R := R) B)) :
+private theorem gPt_map_eq_gOf_theta (x : F.obj (U (R := R) B)) :
     gPt e (F.map (ιU (R := R) S₁ B) x) = gOf hbij (theta e φ he hφ hbij x) :=
   gOf_unique hbij _ _ (gPt_comp e _) (fun a => (includeLeft_theta e φ he hφ hbij x a).symm)
 
-private theorem psi_theta
-    (hsheaf : ∀ (B B' : Under (CommRingCat.of R)) (φ : B ⟶ B'),
-      φ.right.hom.Flat → Function.Surjective (PrimeSpectrum.comap φ.right.hom) →
-        Function.Injective (F.map φ) ∧
-        ∀ y : F.obj B', F.map (pushout.inl φ φ) y = F.map (pushout.inr φ φ) y → ∃ x : F.obj B,
-            F.map φ x = y)
-    (he : ∀ (B B' : Type u) [CommRing B] [Algebra R B] [CommRing B'] [Algebra R B']
-      (j : S₁ →ₐ[R] B) (ψ : B →ₐ[R] B') (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R B)))),
-      ((e B' (ψ.comp j)) (F.map (Under.homMk (CommRingCat.ofHom ψ.toRingHom)
-        (by ext r; exact ψ.commutes r)) x)).1 = ψ.comp ((e B j) x).1)
-    (hφ : ∀ (D : Type u) [CommRing D] [Algebra R D] (d : S₁ ⊗[R] S₁ →ₐ[R] D)
-        (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R D)))),
-        Algebra.TensorProduct.lift
-            ((e D (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
-            (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))
-            (fun _ _ => Commute.all _ _) =
-          (Algebra.TensorProduct.lift
-            (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))
-            ((e D (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
-            (fun _ _ => Commute.all _ _)).comp φ.toAlgHom)
-    (hbij : Function.Bijective (ι₀ S₁ C₁ φ)) {B : Type u} [CommRing B] [Algebra R B] (x : F.obj
-        (U (R := R) B)) :
+private theorem psi_theta (x : F.obj (U (R := R) B)) :
     psi e φ hsheaf he hφ hbij (theta e φ he hφ hbij x) = x := by
   apply (hsheaf_at (S₁ := S₁) hsheaf B).1
   rw [map_psi]
@@ -1094,55 +949,14 @@ private theorem psi_theta
   apply Subtype.ext
   exact (gPt_map_eq_gOf_theta e φ he hφ hbij x).symm
 
-private noncomputable def equivB
-    (hsheaf : ∀ (B B' : Under (CommRingCat.of R)) (φ : B ⟶ B'),
-      φ.right.hom.Flat → Function.Surjective (PrimeSpectrum.comap φ.right.hom) →
-        Function.Injective (F.map φ) ∧
-        ∀ y : F.obj B', F.map (pushout.inl φ φ) y = F.map (pushout.inr φ φ) y → ∃ x : F.obj B,
-            F.map φ x = y)
-    (he : ∀ (B B' : Type u) [CommRing B] [Algebra R B] [CommRing B'] [Algebra R B']
-      (j : S₁ →ₐ[R] B) (ψ : B →ₐ[R] B') (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R B)))),
-      ((e B' (ψ.comp j)) (F.map (Under.homMk (CommRingCat.ofHom ψ.toRingHom)
-        (by ext r; exact ψ.commutes r)) x)).1 = ψ.comp ((e B j) x).1)
-    (hφ : ∀ (D : Type u) [CommRing D] [Algebra R D] (d : S₁ ⊗[R] S₁ →ₐ[R] D)
-        (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R D)))),
-        Algebra.TensorProduct.lift
-            ((e D (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
-            (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))
-            (fun _ _ => Commute.all _ _) =
-          (Algebra.TensorProduct.lift
-            (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))
-            ((e D (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
-            (fun _ _ => Commute.all _ _)).comp φ.toAlgHom)
-    (hbij : Function.Bijective (ι₀ S₁ C₁ φ)) (B : Type u) [CommRing B] [Algebra R B] : (↥(Cst S₁ C₁
-        φ) →ₐ[R] B) ≃ F.obj (U (R := R) B) where
+variable (B) in
+private noncomputable def equivB : (↥(Cst S₁ C₁ φ) →ₐ[R] B) ≃ F.obj (U (R := R) B) where
   toFun := psi e φ hsheaf he hφ hbij
   invFun := theta e φ he hφ hbij
   left_inv := theta_psi e φ hsheaf he hφ hbij
   right_inv := psi_theta e φ hsheaf he hφ hbij
 
-private theorem psi_natural
-    (hsheaf : ∀ (B B' : Under (CommRingCat.of R)) (φ : B ⟶ B'),
-      φ.right.hom.Flat → Function.Surjective (PrimeSpectrum.comap φ.right.hom) →
-        Function.Injective (F.map φ) ∧
-        ∀ y : F.obj B', F.map (pushout.inl φ φ) y = F.map (pushout.inr φ φ) y → ∃ x : F.obj B,
-            F.map φ x = y)
-    (he : ∀ (B B' : Type u) [CommRing B] [Algebra R B] [CommRing B'] [Algebra R B']
-      (j : S₁ →ₐ[R] B) (ψ : B →ₐ[R] B') (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R B)))),
-      ((e B' (ψ.comp j)) (F.map (Under.homMk (CommRingCat.ofHom ψ.toRingHom)
-        (by ext r; exact ψ.commutes r)) x)).1 = ψ.comp ((e B j) x).1)
-    (hφ : ∀ (D : Type u) [CommRing D] [Algebra R D] (d : S₁ ⊗[R] S₁ →ₐ[R] D)
-        (x : F.obj (Under.mk (CommRingCat.ofHom (algebraMap R D)))),
-        Algebra.TensorProduct.lift
-            ((e D (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
-            (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))
-            (fun _ _ => Commute.all _ _) =
-          (Algebra.TensorProduct.lift
-            (d.comp (Algebra.TensorProduct.includeLeft : S₁ →ₐ[R] S₁ ⊗[R] S₁))
-            ((e D (d.comp (Algebra.TensorProduct.includeRight : S₁ →ₐ[R] S₁ ⊗[R] S₁))) x).1
-            (fun _ _ => Commute.all _ _)).comp φ.toAlgHom)
-    (hbij : Function.Bijective (ι₀ S₁ C₁ φ)) {B B' : Type u} [CommRing B] [Algebra R B] [CommRing
-        B'] [Algebra R B']
+private theorem psi_natural {B' : Type u} [CommRing B'] [Algebra R B']
     (ψ : B →ₐ[R] B') (f : ↥(Cst S₁ C₁ φ) →ₐ[R] B) :
     psi e φ hsheaf he hφ hbij (ψ.comp f) = F.map (algToUnder ψ) (psi e φ hsheaf he hφ hbij f) := by
   apply (hsheaf_at (S₁ := S₁) hsheaf B').1

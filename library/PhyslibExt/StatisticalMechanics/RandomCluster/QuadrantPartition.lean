@@ -198,7 +198,7 @@ lemma qp_fkZ_comapComap {V W X : Type*} [Fintype V] [Fintype X] [DecidableEq V] 
 omit [DecidableRel K₀.Adj] in
 /-- The left part of the restriction to `insert τ S`, split by tag `τ`, has the partition function
 of the block of `τ`. -/
-lemma qp_left_eq (τ : T) (S : Finset T) (hτ : τ ∉ S) (p q : ℝ) :
+lemma qp_left_eq (τ : T) (S : Finset T) (p q : ℝ) :
     fkZ (agl_left (qp_restG K₀ tag (insert τ S)) (fun x => tag x.1 = τ)) p q
       = fkZ (qp_blkG K₀ tag τ) p q := by
   change fkZ (((K₀.comap (Subtype.val : {x // tag x ∈ insert τ S} → U)).comap
@@ -338,7 +338,7 @@ lemma qp_peel_le (p q : ℝ) (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
       (fun x => tag x.1 = τ) hp hp1 hq
     rw [show -Real.log (fkZ (agl_left (qp_restG K₀ tag (insert τ S)) (fun x => tag x.1 = τ)) p q)
         = qp_ambientNegLogZ (qp_blkG K₀ tag τ) p q from by rw [qp_ambientNegLogZ, qp_left_eq K₀ tag
-          τ S hτ]] at hpart
+          τ S]] at hpart
     rw [show -Real.log (fkZ (agl_right (qp_restG K₀ tag (insert τ S)) (fun x => tag x.1 = τ)) p q)
         = qp_ambientNegLogZ (qp_restG K₀ tag S) p q from by rw [qp_ambientNegLogZ, qp_right_eq K₀
           tag τ S hτ]] at hpart
@@ -393,7 +393,7 @@ lemma shift_adj (d n : ℕ) (i : Fin d) (x : Site d) (b : ℤ) (hb : b = 1 ∨ b
   · intro h; exact absurd (Finset.mem_univ _) h
 
 /-- For `b = ±1`, `2n (2n + 1)^{d-1}` sites of `Λ_n` stay in `Λ_n` after the shift. -/
-lemma card_shiftDom (d n : ℕ) (i : Fin d) (b : ℤ) (hb : b = 1 ∨ b = -1) (hd : 1 ≤ d) :
+lemma card_shiftDom (d n : ℕ) (i : Fin d) (b : ℤ) (hb : b = 1 ∨ b = -1) :
     (shiftDom d n i b).card = (2 * n) * (2 * n + 1) ^ (d - 1) := by
   unfold shiftDom boxSV_boxF
   have heq : ((Fintype.piFinset (fun _ : Fin d => Finset.Icc (-(n : ℤ)) n)).filter
@@ -527,12 +527,12 @@ lemma fwd_bwd_disjoint (d n : ℕ) (i : Fin d) :
   omega
 
 /-- There are `2 · 2n (2n + 1)^{d-1}` ordered pairs in each direction. -/
-lemma card_edgeAxisI (d n : ℕ) (i : Fin d) (hd : 1 ≤ d) :
+lemma card_edgeAxisI (d n : ℕ) (i : Fin d) :
     (edgeAxisI d n i).card = 2 * ((2 * n) * (2 * n + 1) ^ (d - 1)) := by
   rw [edgeAxisI_eq, Finset.card_union_of_disjoint (fwd_bwd_disjoint d n i),
     Finset.card_image_of_injective _ (shiftMap_inj d n i 1),
     Finset.card_image_of_injective _ (shiftMap_inj d n i (-1)),
-    card_shiftDom d n i 1 (Or.inl rfl) hd, card_shiftDom d n i (-1) (Or.inr rfl) hd]
+    card_shiftDom d n i 1 (Or.inl rfl), card_shiftDom d n i (-1) (Or.inr rfl)]
   ring
 
 /-- The ordered nearest-neighbor pairs of `Λ_n` are the union over directions. -/
@@ -560,19 +560,19 @@ lemma edgeAxis_disjoint (d n : ℕ) (i j : Fin d) (hij : i ≠ j) :
   exact hpj.2 (coord_eq_of_sum_natAbs_eq_one p.1 p.2 hadj hij hpi.2)
 
 /-- The box `Λ_n` has `d · 2 · 2n (2n + 1)^{d-1}` ordered nearest-neighbor pairs. -/
-lemma edgeCard_eq (d n : ℕ) (hd : 1 ≤ d) :
+lemma edgeCard_eq (d n : ℕ) :
     boxSV_edgeCard d n = d * (2 * ((2 * n) * (2 * n + 1) ^ (d - 1))) := by
   unfold boxSV_edgeCard
   rw [edgeF_biUnion, Finset.card_biUnion (fun i _ j _ hij => edgeAxis_disjoint d n i j hij),
-    Finset.sum_congr rfl (fun i _ => card_edgeAxisI d n i hd),
+    Finset.sum_congr rfl (fun i _ => card_edgeAxisI d n i),
     Finset.sum_const, Finset.card_univ, Fintype.card_fin]
   ring
 
 /-- The box `Λ_n` has `d · 2n (2n + 1)^{d-1}` edges. -/
-lemma boxGraph_edgeCard (d n : ℕ) (hd : 1 ≤ d) :
+lemma boxGraph_edgeCard (d n : ℕ) :
     (boxGraph d n).edgeFinset.card = d * ((2 * n) * (2 * n + 1) ^ (d - 1)) := by
   have h := fup_edge_card_eq d n
-  rw [edgeCard_eq d n hd] at h
+  rw [edgeCard_eq d n] at h
   set Z := d * ((2 * n) * (2 * n + 1) ^ (d - 1)) with hZ
   have h2 : d * (2 * ((2 * n) * (2 * n + 1) ^ (d - 1))) = 2 * Z := by rw [hZ]; ring
   rw [h2] at h
@@ -990,7 +990,7 @@ lemma qp_box_neglog_doubling (d K : ℕ) (t : ℝ) :
 lemma qp_edge_le (d K : ℕ) (hd : 1 ≤ d) :
     (2 : ℝ) ^ d * ((boxGraph d K).edgeFinset.card)
       ≤ ((boxGraph d (2 * K + 1)).edgeFinset.card) := by
-  rw [EdgeCount.boxGraph_edgeCard d K hd, EdgeCount.boxGraph_edgeCard d (2 * K + 1) hd]
+  rw [EdgeCount.boxGraph_edgeCard d K, EdgeCount.boxGraph_edgeCard d (2 * K + 1)]
   push_cast
   have key : (2 : ℝ) ^ d * (2 * K * (2 * K + 1) ^ (d - 1))
       ≤ (2 * (2 * K + 1)) * (2 * (2 * K + 1) + 1) ^ (d - 1) := by
@@ -1010,7 +1010,7 @@ lemma qp_edge_gap_le (d K : ℕ) (hd : 1 ≤ d) :
     (((boxGraph d (2 * K + 1)).edgeFinset.card : ℝ))
         - (2 : ℝ) ^ d * ((boxGraph d K).edgeFinset.card)
       ≤ (d : ℝ) * (d + 2) * (4 * K + 3) ^ (d - 1) := by
-  rw [EdgeCount.boxGraph_edgeCard d K hd, EdgeCount.boxGraph_edgeCard d (2 * K + 1) hd]
+  rw [EdgeCount.boxGraph_edgeCard d K, EdgeCount.boxGraph_edgeCard d (2 * K + 1)]
   push_cast
   rw [show (2 * (2 * (K : ℝ) + 1) + 1) = 4 * K + 3 by ring,
     show (2 * (2 * (K : ℝ) + 1)) = 4 * K + 2 by ring]

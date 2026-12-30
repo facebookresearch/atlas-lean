@@ -179,7 +179,7 @@ private lemma hasQuadraticExpansion_of_ge_two (l : ℕ) (hl : 2 ≤ l) : hasQuad
   refine ⟨C, hC, ?_⟩
   have herr : (fun n : ℕ => (gobelSequence 2 l n : ℝ) / C ^ (2 ^ n) - expTwo n)
       =O[atTop] (fun n : ℕ => ((n : ℝ) ^ 2)⁻¹) := by
-    refine (gobelSequence_error_isBigO 2 l (by decide) hl C hlim 2 (by norm_num)).neg_left.congr'
+    refine (gobelSequence_error_isBigO 2 l (by decide) hl C hlim 2).neg_left.congr'
       ?_ (Eventually.of_forall (fun n => ?_))
     · filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
       have hg : 0 ≤ (gobelSequence 2 l n : ℝ) := by

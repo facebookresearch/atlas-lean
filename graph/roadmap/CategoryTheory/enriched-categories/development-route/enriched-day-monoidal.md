@@ -5,12 +5,12 @@ Let V be a cosmos: a locally small, complete and cocomplete closed symmetric mon
 ## Depends on
 
 - [Enriched Yoneda, weighted limits and Kan extension](enriched-yoneda-kan.md)
+- [Lax, strong and oplax monoidal structures on an enriched functor](enriched-monoidal-functors.md) — the unit and tensor constraints, enriched naturality and coherence laws.
 
 ## Expansion
 
-1. Define enriched monoidal constraints with their variance: lax constraints have directions 1_D→F(1_C) and F(a)⊗F(b)→F(a⊗b); strong constraints are invertible; oplax constraints reverse these directions. Retain their enriched naturality and associativity and unit equations.
-2. Construct Day convolution by its actual enriched coend and left Kan extension, with the Yoneda unit and the associativity and symmetry comparisons.
-3. Construct both internal-Hom adjunctions by the corresponding ends and retain all variables in their naturality and coherence equations.
+1. The enriched coend formula for Day convolution and its identification with the left Kan extension, including the Kan extension unit, the Yoneda unit, and the associativity and symmetry comparisons.
+2. For each $V$-functor $G:C\to V$, the internal-Hom end formulas for the right adjoints to $-\star G$ and $G\star -$, with both adjunctions, naturality in all variables and the coherence equations.
 
 ## Source-specific criteria
 

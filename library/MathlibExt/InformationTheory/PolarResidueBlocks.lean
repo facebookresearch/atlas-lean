@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.InformationTheory.PolarTransform
+import MathlibExt.InformationTheory.MutualInformation
 
 /-!
 # Residue columns at intermediate polar layers
@@ -213,23 +214,6 @@ theorem column_complement (j : ℕ) {m : ℕ} (p : Fin m → PMF (Fin (2 ^ j) �
         (productLaw (fun d : {d // d ≠ c} ↦ (p d).map (butterfly j))) := by
   rw [layer_product, split_product]
 
-private theorem entropy_prod {A B : Type*} [Fintype A] [Fintype B] (p : PMF A) (q : PMF B) :
-    shannonEntropy (prodJoint p q) = shannonEntropy p + shannonEntropy q := by
-  have hp := p.tsum_coe
-  have hq := q.tsum_coe
-  rw [tsum_fintype] at hp hq
-  have fst : (prodJoint p q).map Prod.fst = p := by
-    ext x; rw [PMF.map_fst_apply]; simp only [prodJoint_apply, ← mul_sum, hq, mul_one]
-  have snd : (prodJoint p q).map Prod.snd = q := by
-    ext x; rw [PMF.map_snd_apply]; simp only [prodJoint_apply, ← sum_mul, hp, one_mul]
-  have h := mutualInfo_prodJoint p q
-  rw [mutualInfo, finiteMutualInformation_eq, fst, snd] at h
-  exact sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_right (Real.log_pos one_lt_two).ne') |>.symm
-
-private theorem map_pair {A B C D : Type*} (p : PMF A) (q : PMF B) (f : A → C) (g : B → D) :
-    (prodJoint p q).map (Prod.map f g) = prodJoint (p.map f) (q.map g) := by
-  simp [prodJoint, PMF.map_bind, PMF.bind_map, PMF.map_comp, Function.comp_def, Prod.map]
-
 private theorem ignore_other {A B X Y Z : Type*} [Fintype X] [Fintype Y] [Fintype Z]
     (p : PMF A) (q : PMF B) (f : A → X) (g : B → Y) (b : A → Z) :
     finiteConditionalEntropy ((prodJoint p q).map fun z ↦ ((f z.1, g z.2), b z.1)) =
@@ -241,14 +225,14 @@ private theorem ignore_other {A B X Y Z : Type*} [Fintype X] [Fintype Y] [Fintyp
       (Equiv.prodAssoc X Y Z).symm)
   have joint : shannonEntropy L = shannonEntropy J + shannonEntropy (q.map g) := by
     have he : (prodJoint J (q.map g)).map e = L := by
-      rw [← map_pair, PMF.map_comp]; rfl
-    rw [← he, shannonEntropy_map_equiv, entropy_prod]
+      rw [← map_prodJoint, PMF.map_comp]; rfl
+    rw [← he, shannonEntropy_map_equiv, shannonEntropy_prodJoint]
   have marg : L.map Prod.fst = prodJoint (J.map Prod.fst) (q.map g) := by
     rw [show L.map Prod.fst = (prodJoint p q).map (Prod.map f g) from PMF.map_comp _ _ _,
-      map_pair]
+      map_prodJoint]
     simp only [J, PMF.map_comp]; rfl
   have h := shannonEntropy_eq_add_finiteConditionalEntropy L
-  rw [joint, marg, entropy_prod] at h
+  rw [joint, marg, shannonEntropy_prodJoint] at h
   linarith [shannonEntropy_eq_add_finiteConditionalEntropy J]
 
 /-- **Earlier rows seen in one column.** At target row $a$ and column $c$, column $d$ supplies

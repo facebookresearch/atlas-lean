@@ -25,22 +25,28 @@ Serre and Atiyah–Hirzebruch both use a skeletal filtration. In the Atiyah–Hi
 - [Singular homology with coefficients](../homology-cohomology/singular-homology-functor.md): ordinary homology gives the homological second page.
 - [Singular cohomology](../homology-cohomology/singular-cohomology-coefficients.md): ordinary cohomology gives the cohomological second page.
 - [Cellular chain complex](../homology-cohomology/cellular-chain-complex.md)
+- [Quotients by based subcomplexes](../../not-yet-classified/based-cwcomplex/quotient.md)
+- [Wedges of based CW complexes](../../not-yet-classified/based-cwcomplex/wedge.md)
 
 ## Proof depends on
 
 - [Exact couples](../../../CategoryTheory/homological-algebra/spectral-sequences/exact-couples.md): the long exact sequences of skeletal pairs produce the pages and connecting homomorphisms.
+- [Quotients of consecutive skeleta](../homology-cohomology/singular-homology/cw-skeleta-quotient-wedge-of-spheres.md): the wedge description in positive dimensions for nonempty $X$.
+- [Generalized homology and cohomology of a skeletal cofiber](skeletal-cofiber-groups.md): the first page has one coefficient group per cell, including the vertices.
 - [Cellular chains compute singular homology](../homology-cohomology/cellular-homology.md): the ordinary cellular differential identifies the homological second page.
+- [Cellular cochains compute singular cohomology](cellular-cochain-comparison.md): use the constant group $T^t(\mathrm{pt})$ in row $t$.
+- [Abutment filtrations for a finite CW filtration](finite-filtration-abutments.md): apply the image and restriction-kernel formulas to $X^s$.
 
 ## Expansion
 
-Separate the cofiber description of each pair of consecutive skeleta,
-the suspension and wedge identifications of the generalized groups of
-the cofibres, and the proof that the connecting maps give the ordinary
-cellular differential with coefficients in the theory of a point.
-Include the cellular cochain comparison for the cohomological second
-page and the finite filtration of each abutment.
+Identify the first differentials in the sphere coordinates. Show that the
+connecting maps act by the integral cellular boundary matrix on the sums
+with coefficients $T_t(\mathrm{pt})$ and by its transpose on the products
+with coefficients $T^t(\mathrm{pt})$. Match the suspension and orientation
+conventions, including the endpoint signs for a one-cell.
 
 ## Sources
 
+- Douglas C. Ravenel, [*Nilpotence and Periodicity in Stable Homotopy Theory*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Princeton University Press, 1992, author's online edition, Appendix A, (A.3.6) and Theorem A.3.7(a)–(b), pp. 135–136, for the skeletal construction in homology and both second pages.
 - Allen Hatcher, [*Spectral Sequences in Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/SSAT/SSch1.pdf), §1.1, “General Homology Theories,” for the Atiyah–Hirzebruch special case and its cohomology analogue.
 - John McCleary, [*A User’s Guide to Spectral Sequences*](https://doi.org/10.1017/CBO9780511626289.014), second edition, “More Spectral Sequences in Topology.”

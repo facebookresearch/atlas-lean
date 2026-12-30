@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/quantifier-instantiation/essentially-uninterpreted-clauses/ground-instantiation.md"}], "id": "af_f7e3ea89889d9fd5e3a28c87", "object": [{"location": {"declaration": "Cslib.Logic.EssentiallyUninterpreted.groundInstances"}}]}

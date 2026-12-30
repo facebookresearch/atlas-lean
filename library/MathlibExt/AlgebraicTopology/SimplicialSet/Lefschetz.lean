@@ -34,7 +34,9 @@ universe u
 
 namespace SSet
 
-variable {X : SSet.{u}} (f : X ⟶ X) (k : Type u) [Field k]
+section CommRing
+
+variable {X : SSet.{u}} (f : X ⟶ X) (k : Type u) [CommRing k]
 
 private abbrev R := ModuleCat.of k k
 
@@ -60,8 +62,8 @@ private theorem ndBasis_apply {n : ℕ} (x : X.nonDegenerate n) : ndBasis k n x 
 
 /-- **The normalized chain trace counts fixed nondegenerate simplices.** Let $X$ be a
 simplicial set with finitely many nondegenerate $n$-simplices and $f:X\to X$ a simplicial map.
-On the normalized $n$-chains over a field $k$, the trace of $f$ equals the number, viewed in
-$k$, of nondegenerate $n$-simplices sent to themselves.
+On the normalized $n$-chains over a commutative ring $k$, the trace of $f$ equals the number,
+viewed in $k$, of nondegenerate $n$-simplices sent to themselves.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.C, proof of Theorem 2C.3, p. 181, for the cellular diagonal-trace argument.
@@ -112,6 +114,12 @@ private theorem ordinary_trace_eq_normalized (n : ℕ) :
     rw [LinearEquiv.conj_apply_apply, e.symm_apply_apply]
     exact (ConcreteCategory.congr_hom w x).symm
   exact (LinearMap.trace_conj' g.hom e).symm.trans (congrArg (LinearMap.trace k _) he)
+
+end CommRing
+
+section Field
+
+variable {X : SSet.{u}} (f : X ⟶ X) (k : Type u) [Field k]
 
 /-- **The simplicial Lefschetz number counts fixed simplices with alternating signs.**
 Let $X$ be a finite simplicial set with no nondegenerate simplices above degree $N$ and
@@ -166,5 +174,7 @@ theorem exists_fixed_of_lefschetz_ne_zero [X.Finite] (N : ℕ) [X.HasDimensionLT
     exact hfix
   exact ⟨⟨v, hfix⟩, toTop.map a default,
     ConcreteCategory.congr_hom ((toTop.map_comp a f).symm.trans (congrArg toTop.map ha)) default⟩
+
+end Field
 
 end SSet

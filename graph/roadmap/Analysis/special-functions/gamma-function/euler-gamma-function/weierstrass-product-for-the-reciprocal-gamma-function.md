@@ -24,7 +24,7 @@ The product denotes the limit of its partial products in increasing order. At a 
 - [Analyticity of the Gamma function](../digamma-and-trigamma-functions/analytic-at-gamma.md): holomorphy of the Gamma factor away from its poles.
 - [Euler’s limit for gamma in the right half-plane](euler-limit-for-gamma-in-the-right-half-plane.md): the finite gamma approximant times its reciprocal is one on the right half-plane; both factors have limits there.
 - [Explicit harmonic error bound at integers](../../../../NumberTheory/special-numbers/harmonic-numbers/harmonic-numbers-and-the-euler-mascheroni-consta/abs-harmonic-sub-log-sub-euler-mascheron.md): the harmonic sum minus the logarithm tends to the stated constant.
-- [Convergence of the regularized gamma product](convergence-of-the-regularized-gamma-product.md): the regularized infinite product defines an entire function on the plane.
+- [Convergence of the regularized gamma product](regularized-gamma-product-and-its-simple-zeros.md): the regularized infinite product defines an entire function on the plane.
 - [Identity theorem for holomorphic maps](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): on the connected plane with the nonpositive integers removed, the product of gamma with the proposed entire expression agrees with the constant one on the right half-plane.
 
 ## Sources

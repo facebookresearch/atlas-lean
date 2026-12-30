@@ -35,6 +35,7 @@ Eq. (1.4) (arXiv:1312.7449).
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Epidemiology.SISLogisticRateMatrix
 public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.HittingTime
 public import MathlibExt.Probability.Distributions.Gumbel
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
@@ -45,16 +46,6 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 namespace WantedExt.Biology.Epidemiology.SISLogisticExtinctionTimeWanted
 
 open MeasureTheory ProbabilityTheory Filter Topology
-
-/-- The rate matrix of the SIS logistic chain on the states `0, …, N`: from `x` the chain jumps
-to `x + 1` at rate `λ x (1 - x / N)` and to `x - 1` at rate `μ x`; the diagonal entry is minus
-the total rate. It is a rate matrix (`IsRateMatrix`) whenever `λ, μ ≥ 0`. -/
-noncomputable def sisRateMatrix (N : ℕ) (lam mu : ℝ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
-  fun i j =>
-    if (j : ℕ) = (i : ℕ) + 1 then lam * (i : ℝ) * (1 - (i : ℝ) / N)
-    else if (j : ℕ) + 1 = (i : ℕ) then mu * (i : ℝ)
-    else if j = i then -(lam * (i : ℝ) * (1 - (i : ℝ) / N) + mu * (i : ℝ))
-    else 0
 
 /-- The extinction time `T_N`: the hitting time of the absorbing state `0` by the SIS logistic
 chain started at `x₀`, for the step sequence `ω` (valued in `ℝ≥0∞`). -/

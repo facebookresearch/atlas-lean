@@ -62,13 +62,13 @@ private def S : GL (Fin 2) ℚ :=
 /-- The translation sends `i` to `i + 1`. -/
 private theorem pmoebius_T_I :
     pmoebius ℚ (Matrix.ProjGenLinGroup.mk T) Complex.I = Complex.I + 1 := by
-  rw [pmoebius_mk ℚ T Complex.I (by simp [T])]
+  rw [pmoebius_mk ℚ T Complex.I]
   simp [moebius, T]
 
-/-- The inversion sends `w` to `1 / w` for every nonzero `w`. -/
-private theorem pmoebius_S {w : ℂ} (hw : w ≠ 0) :
+/-- The inversion sends `w` to `1 / w` for every `w`; at the pole `w = 0` both sides are `0`. -/
+private theorem pmoebius_S (w : ℂ) :
     pmoebius ℚ (Matrix.ProjGenLinGroup.mk S) w = 1 / w := by
-  rw [pmoebius_mk ℚ S w (by simpa [S] using hw)]
+  rw [pmoebius_mk ℚ S w]
   simp [moebius, S]
 
 /-- The inversion sends `i` to `-i`, a point of the upper half plane again. -/
@@ -76,7 +76,7 @@ example : pmoebius ℚ (Matrix.ProjGenLinGroup.mk S) Complex.I = -Complex.I ∧
     pmoebius ℚ (Matrix.ProjGenLinGroup.mk S) Complex.I ∈ upperHalfPlane ℚ ℂ ∧
     -Complex.I ∈ upperHalfPlane ℚ ℂ := by
   refine ⟨?_, pmoebius_mem_upperHalfPlane ℚ I_mem _, mem_of_im_ne_zero (by simp)⟩
-  rw [pmoebius_S Complex.I_ne_zero, one_div, Complex.inv_I]
+  rw [pmoebius_S Complex.I, one_div, Complex.inv_I]
 
 /-- The translation keeps `i` in the upper half plane, and its image is `i + 1`. -/
 example : pmoebius ℚ (Matrix.ProjGenLinGroup.mk T) Complex.I ∈ upperHalfPlane ℚ ℂ ∧
@@ -97,17 +97,15 @@ example : pmoebius ℚ (Matrix.ProjGenLinGroup.mk S * Matrix.ProjGenLinGroup.mk 
     rw [Complex.I_sq]
     ring
   refine ⟨?_, ?_⟩
-  · rw [pmoebius_mul ℚ I_mem, pmoebius_T_I, pmoebius_S I_add_one_ne_zero, hval]
-  · rw [pmoebius_mk ℚ (S * T) Complex.I (by simpa [S, T, add_comm] using I_add_one_ne_zero),
-      ← hval]
+  · rw [pmoebius_mul ℚ I_mem, pmoebius_T_I, pmoebius_S, hval]
+  · rw [pmoebius_mk ℚ (S * T) Complex.I, ← hval]
     simp [moebius, S, T, add_comm]
 
 /-- The other order: translating after inverting sends `i` to `1 - i`, so the order of composition
 matters. -/
 example : pmoebius ℚ (Matrix.ProjGenLinGroup.mk T * Matrix.ProjGenLinGroup.mk S) Complex.I =
     1 - Complex.I := by
-  rw [pmoebius_mul ℚ I_mem, pmoebius_S Complex.I_ne_zero,
-    pmoebius_mk ℚ T _ (by simp [T]), one_div, Complex.inv_I]
+  rw [pmoebius_mul ℚ I_mem, pmoebius_S Complex.I, pmoebius_mk ℚ T _, one_div, Complex.inv_I]
   simp [moebius, T, sub_eq_neg_add]
 
 /-- Scalar descent: the representative `2 T` of the class of `T` in `PGL(2, ℚ)` gives the same
@@ -119,7 +117,7 @@ example : Matrix.ProjGenLinGroup.mk
       (Matrix.GeneralLinearGroup.scalar (Fin 2) (Units.mk0 (2 : ℚ) two_ne_zero) * T))
       Complex.I = Complex.I + 1 := by
   refine ⟨by rw [map_mul, Matrix.ProjGenLinGroup.mk_scalar, one_mul], ?_⟩
-  rw [pmoebius_mk ℚ _ Complex.I (by simp [T, Matrix.GeneralLinearGroup.scalar])]
+  rw [pmoebius_mk ℚ _ Complex.I]
   simp only [moebius, T, Matrix.GeneralLinearGroup.scalar]
   field_simp
   simp
@@ -142,9 +140,8 @@ example (z₀ z : ℂ) :
     thetaFactor (MonoidHom.id PGL(2, ℚ)) ⟨Complex.I, I_mem⟩
         ⟨2 * Complex.I, mem_of_im_ne_zero (by simp)⟩ z₀ z (Matrix.ProjGenLinGroup.mk S) =
       crossRatio z z₀ (-Complex.I) (-(Complex.I / 2)) := by
-  have h2 : (2 : ℂ) * Complex.I ≠ 0 := mul_ne_zero two_ne_zero Complex.I_ne_zero
   simp only [thetaFactor, MonoidHom.id_apply]
-  rw [pmoebius_S Complex.I_ne_zero, pmoebius_S h2, one_div, one_div, Complex.inv_I, mul_inv,
+  rw [pmoebius_S Complex.I, pmoebius_S (2 * Complex.I), one_div, one_div, Complex.inv_I, mul_inv,
     Complex.inv_I]
   ring_nf
 
@@ -153,9 +150,8 @@ does not go through `crossRatio`, so a reversed cross-ratio convention (giving `
 example : thetaFactor (MonoidHom.id PGL(2, ℚ)) ⟨Complex.I, I_mem⟩
       ⟨2 * Complex.I, mem_of_im_ne_zero (by simp)⟩ Complex.I 0 (Matrix.ProjGenLinGroup.mk S) =
     3 / 2 := by
-  have h2 : (2 : ℂ) * Complex.I ≠ 0 := mul_ne_zero two_ne_zero Complex.I_ne_zero
   simp only [thetaFactor, MonoidHom.id_apply, crossRatio]
-  rw [pmoebius_S Complex.I_ne_zero, pmoebius_S h2, one_div, one_div, Complex.inv_I, mul_inv,
+  rw [pmoebius_S Complex.I, pmoebius_S (2 * Complex.I), one_div, one_div, Complex.inv_I, mul_inv,
     Complex.inv_I]
   ring_nf
   rw [Complex.I_sq]

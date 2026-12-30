@@ -1,6 +1,8 @@
 # Automorphisms fixing the standard cyclic subgroup pointwise
 
-For $n\ge3$ let $A=\langle x\rangle$ be the standard cyclic subgroup of order $2^{n-1}$ in $Q_{2^n}$. Include $n=2$ by taking $Q_4=C_4$ and $A$ its subgroup of order two. Given $g,h\in Q_{2^n}\setminus A$, exactly one automorphism fixes every element of $A$ and sends $g$ to $h$.
+Let $n\ge 2$ be an integer. For $n\ge 3$, let $Q_{2^n}$ be the generalized quaternion group of order $2^n$ with standard generators $x,y$, and put $A=\langle x\rangle$, of order $2^{n-1}$. For $n=2$, take $Q_4$ to be cyclic of order four with generator $y$, put $x=y^2$, and again set $A=\langle x\rangle$.
+
+For every pair $g,h\in Q_{2^n}\setminus A$, there is exactly one automorphism $f$ of $Q_{2^n}$ such that $f(a)=a$ for every $a\in A$ and $f(g)=h$.
 
 ## Depends on
 
@@ -11,11 +13,15 @@ For $n\ge3$ let $A=\langle x\rangle$ be the standard cyclic subgroup of order $2
 ## Proof depends on
 
 - [Automorphisms of a generalized quaternion group of order at least sixteen](affine-automorphism-group.md)
+- [Replacing the second generator of the quaternion group of order eight](replacing-the-second-generator-of-q8.md)
+- [Inversion in the cyclic group of order four](inversion-in-the-cyclic-group-of-order-four.md)
 
-## Expansion
+## Remarks
 
-The cases $Q_4$ and $Q_8$ are outside the range of the full automorphism-group description in Theorem 4.7. The action fixing the designated cyclic subgroup in those two cases remains to be attached.
+Since $A$ has index two and $y\notin A$, write $g=x^i y$ and $h=x^j y$ with $i,j$ unique modulo $2^{n-1}$. Fixing $A$ pointwise is equivalent to fixing $x$. With $x$ fixed, the condition $f(g)=h$ is equivalent to $f(y)=x^{j-i}y$. These two generator images determine $f$.
+
+For $n\ge 4$, the affine description supplies the automorphism with those images. For $n=3$, the generator-replacement result supplies it without using the full automorphism group. For $n=2$, the required map is the identity when $i=j$ modulo two and inversion otherwise, since $xy=y^{-1}$.
 
 ## Sources
 
-Source: Keith Conrad, [*Generalized quaternions*](https://kconrad.math.uconn.edu/blurbs/grouptheory/genquat.pdf) (PDF SHA-256: `e135c1fb2750d3561c1b145410fba6911b7d1772192b78452b1fc4c73022aec9`), §4, Corollary 4.8 and proof, pp. 7–8; §3, p. 3, for $Q_4$.
+- Keith Conrad, [*Generalized quaternions*](https://kconrad.math.uconn.edu/blurbs/grouptheory/genquat.pdf), undated, §4, Corollary 4.8 and its proof, pp. 7–8; Theorem 4.7, p. 7, for the affine description with $n\ge 4$; §3, p. 3, for the convention $Q_4=\langle y\rangle$ with $x=y^2$. PDF SHA-256: `e135c1fb2750d3561c1b145410fba6911b7d1772192b78452b1fc4c73022aec9`.

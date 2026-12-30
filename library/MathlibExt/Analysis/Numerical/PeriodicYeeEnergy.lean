@@ -248,14 +248,6 @@ private theorem dPlus_sub {N : ℕ} (h : ℝ) (u v : Fin N → ℝ) :
   simp only [Pi.sub_apply]
   ring
 
-private theorem scaledForwardDifference_add {N : ℕ} (h c dt : ℝ)
-    (u v : Fin N → ℝ) :
-    scaledForwardDifference h c dt (u + v) =
-      scaledForwardDifference h c dt u +
-        scaledForwardDifference h c dt v := by
-  unfold scaledForwardDifference
-  rw [dPlus_add, smul_add]
-
 private theorem scaledForwardDifference_sub {N : ℕ} (h c dt : ℝ)
     (u v : Fin N → ℝ) :
     scaledForwardDifference h c dt (u - v) =

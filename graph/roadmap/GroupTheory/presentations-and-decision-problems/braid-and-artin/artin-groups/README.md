@@ -26,6 +26,17 @@
 
 - [Contractibility of the full lifted Salvetti realization](lifted-salvetti-cover-contractible.md)
 
+## The right-angled Artin group of a four-vertex path
+
+- [An embedding in the four-strand braid group](path-four-embeds-in-braid-group-four.md)
+- [A fixed submonoid with undecidable membership](path-four-undecidable-submonoid.md)
+
+## Right-angled Artin groups of anti-trees
+
+- [Every right-angled Artin group embeds in the right-angled Artin group of an anti-tree](every-raag-embeds-in-an-anti-tree-raag.md)
+- [Some finite subtree of the complement's universal cover gives an embedding of a right-angled Artin group](finite-subtree-of-the-universal-cover-gives-an-embedding.md)
+- [Embeddings in right-angled Artin groups of anti-trees combine over joins](anti-tree-embeddings-combine-over-joins.md)
+
 ## Artin group of type D4
 
 - [The Artin group of type D4 and its free normal subgroup](artin-group-of-type-d4/README.md)

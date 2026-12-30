@@ -609,12 +609,10 @@ private theorem mem_of_nonneg (α : ℚ) (hα : 0 ≤ α) :
     · rintro ⟨w, -, hf, hk, hw⟩
       exact ⟨hf, masked w i.2.2.1, masked_sublist _ _, hk, hw⟩
 
-/-- **COPELAND^α CONSTRUCTIVE CONTROL BY ADDING VOTERS belongs to NP for every rational `0 ≤ α ≤
-1`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem copelandConstructiveControlByAddingVoters_mem_NP (α : ℚ) (h₀ : 0 ≤ α)
-    (h₁ : α ≤ 1) :
-    copelandConstructiveControlByAddingVotersDec α ∈ Cslib.Complexity.NP := by
-  have _ := h₁
-  exact mem_of_nonneg α h₀
+/-- **COPELAND^α CONSTRUCTIVE CONTROL BY ADDING VOTERS belongs to NP for every rational `0 ≤ α`.**
+A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem copelandConstructiveControlByAddingVoters_mem_NP (α : ℚ) (h₀ : 0 ≤ α) :
+    copelandConstructiveControlByAddingVotersDec α ∈ Cslib.Complexity.NP :=
+  mem_of_nonneg α h₀
 
 end MetaMathlibExt.Complexity.NPComplete.CopelandConstructiveControlByAddingVoters

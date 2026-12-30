@@ -8,16 +8,9 @@ $$
 dx_1x_2y_1y_2\ne1\qquad\text{and}\qquad dx_1x_2y_1y_2\ne-1 .
 $$
 
-For $a=1$ this is Bernstein and Lange's completeness of the Edwards addition law for non-square $d$, stated for $x^2+y^2=c^2(1+dx^2y^2)$; that curve reduces to the case $c=1$ by the scaling $(x,y)\mapsto(x/c,y/c)$, which replaces $d$ by $dc^4$, a non-square exactly when $d$ is.
+## Proof sketch
 
-## Depends on
-
-- [Twisted Edwards curve](twisted-edwards-curve.md)
-- [Twisted Edwards addition law](twisted-edwards-addition-law.md), for the conclusion that the law is defined for every pair of $k$-points
-
-## Proof depends on
-
-None.
+- Twisted Edwards addition law, for the conclusion that the law is defined for every pair of $k$-points
 
 ## Expansion
 
@@ -27,7 +20,7 @@ $$
 (\sqrt a\,x_1\pm\epsilon y_1)^2=dx_1^2y_1^2(\sqrt a\,x_2\pm y_2)^2 .
 $$
 
-If $\sqrt a\,x_2+y_2\ne0$ or $\sqrt a\,x_2-y_2\ne0$, then $d$ is a square, a contradiction; if both vanish then $x_2=0$, also a contradiction. Completeness here concerns $k$-rational points; over an algebraic closure the denominators do vanish for some pairs, and Bosma and Lenstra show that on a Weierstrass model a complete system for all points over all extensions needs two addition laws.
+If $\sqrt a\,x_2+y_2\ne0$ or $\sqrt a\,x_2-y_2\ne0$, then $d$ is a square, a contradiction; if both vanish then $x_2=0$, also a contradiction. Completeness here concerns $k$-rational points; Bosma and Lenstra show that on a Weierstrass model a complete system for all points over all extensions needs two addition laws.
 
 ## Sources
 

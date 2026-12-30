@@ -155,7 +155,7 @@ lemma cfc_removeSite_walk_to_ambient (ω : ConfigSpace (Sym2 (Site d))) (x : Sit
 lemma cfc_x_reaches_z (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x a z : Site d} (hxbox : x ∈ box d n)
     (hadjxa : (openSubgraph d ω).Adj x a)
-    (w : (openSubgraph d (removeSite x ω)).Walk a z) (hwx : x ∉ w.support)
+    (w : (openSubgraph d (removeSite x ω)).Walk a z)
     (hwbox : ∀ v ∈ w.support, v ∈ box d (n + 1)) :
     (cfc_T ω n).Reachable x z := by
   obtain ⟨w', hw'supp⟩ := cfc_removeSite_walk_to_ambient ω x w
@@ -191,12 +191,12 @@ lemma cfc_extract_arm {T : SimpleGraph (Site d)} {x z : Site d}
 lemma cfc_per_arm (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x a z : Site d} (hxbox : x ∈ box d n)
     (hadjxa : (openSubgraph d ω).Adj x a)
-    (w : (openSubgraph d (removeSite x ω)).Walk a z) (hwx : x ∉ w.support)
+    (w : (openSubgraph d (removeSite x ω)).Walk a z)
     (hwbox : ∀ v ∈ w.support, v ∈ box d (n + 1)) (hzx : z ≠ x) :
     ∃ c : Site d, (cfc_T ω n).Adj x c ∧
       (∃ wt : (cfc_T ω n).Walk c z, x ∉ wt.support) ∧
       Connected d (removeSite x ω) c z := by
-  have hreach : (cfc_T ω n).Reachable x z := cfc_x_reaches_z ω n hxbox hadjxa w hwx hwbox
+  have hreach : (cfc_T ω n).Reachable x z := cfc_x_reaches_z ω n hxbox hadjxa w hwbox
   have hxz : x ≠ z := fun h => hzx h.symm
   obtain ⟨c, rest, hadjxc, hrestx⟩ := cfc_extract_arm hreach hxz
   refine ⟨c, hadjxc, ⟨rest, hrestx⟩, ?_⟩
@@ -285,7 +285,7 @@ lemma cfc_trif_data (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) (hn : 1 ≤ n)
   have hper : ∀ i, ∃ c : Site d, (cfc_T ω n).Adj x c ∧
       (∃ wt : (cfc_T ω n).Walk c (z i), x ∉ wt.support) ∧
       Connected d (removeSite x ω) c (z i) := fun i =>
-    cfc_per_arm ω n hxbox (hadj i) (w i) (hwx i) (hwbox1 i) (hzx i)
+    cfc_per_arm ω n hxbox (hadj i) (w i) (hwbox1 i) (hzx i)
   choose c hadjxc htail hconn using hper
   have hzc0 : ∀ i, Connected d (removeSite x ω) (c0 i) (z i) := fun i => ⟨w i⟩
   have hcc0 : ∀ i, Connected d (removeSite x ω) (c i) (c0 i) := fun i =>

@@ -35,10 +35,6 @@ derivative in $\sigma$, and under the declaration in $\rho$, has the sign of $\z
 the share decreases with $\sigma$ and $\rho$ when $\Delta < \zeta_0 \eta c / \zeta_1$ and increases with them
 when $\Delta > \zeta_0 \eta c / \zeta_1$.
 
-## Depends on
-
-- [Replicator Field](../../../population-dynamics/stability-of-boundary-evolutionarily-stable-stra/replicator-field.md)
-
 ## Expansion
 
 The bracket is affine in $x$, so it has one root; it is decreasing in $x$ exactly when the marginal

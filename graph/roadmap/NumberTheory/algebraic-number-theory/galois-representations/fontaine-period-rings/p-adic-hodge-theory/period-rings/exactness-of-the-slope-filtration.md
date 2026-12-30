@@ -17,11 +17,12 @@ See also: [Newton Number eq add of exact](../newton-number-eq-add-of-exact.md).
 - [Harder–Narasimhan filtration of a φ-module over K_0](harder-narasimhan-filtration-of-a-phi-module.md), for the second-to-last term $D'$ of the Harder–Narasimhan filtration of $D$, a term $D^{\mu_{r-1}}$ of the slope filtration
 - [Left continuity of the slope filtration](left-continuity-of-the-slope-filtration.md), for the exactness of $0 \to D'^\mu \to D^\mu \to D''^\mu \to 0$ with $D'' = D/D'$ (Lemma 8.28 (2))
 - [The subspaces D^μ of a φ-module over K_0](slope-filtration-of-phi-modules.md), for the left exactness (Lemma 8.28 (1))
-- induction on $\dim_{K_0} D$, the snake lemma and diagram chasing in the $3 \times 3$ diagram formed from $D_1' = D_1 \cap D'$, $D_2' = D'/D_1'$, $D_1'' = D_1/D_1'$ and $D_2'' = D''/D_1'' \cong D_2/D_2'$, whose rows and columns other than the middle row are exact after taking $(\cdot)^\mu$ by induction
+- [The snake lemma in an abelian category](../../../../../../CategoryTheory/homological-algebra/complexes-and-homology/exact-sequences-and-diagram-lemmas/the-snake-lemma-in-an-abelian-category/statement.md), with induction on $\dim_{K_0} D$ and diagram chasing in the $3 \times 3$ diagram formed from $D_1' = D_1 \cap D'$, $D_2' = D'/D_1'$, $D_1'' = D_1/D_1'$ and $D_2'' = D''/D_1'' \cong D_2/D_2'$, whose rows and columns other than the middle row are exact after taking $(\cdot)^\mu$ by induction
 
 ## Expansion
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Katz's 1979 paper on slope filtrations of F-crystals in Astérisque 63 (locator to be checked).
+- Surjectivity of $D^\mu \to D_2^\mu$ for every $\mu \in \mathbb{Q}$ when $D$ has a single slope.
+- A settling source for exactness over an arbitrary perfect field $k$. The book draft cited below provides context only. A candidate is Katz's 1979 paper on slope filtrations of F-crystals in Astérisque 63 (locator to be checked) (not read; unverified).
 
 ## Sources
 

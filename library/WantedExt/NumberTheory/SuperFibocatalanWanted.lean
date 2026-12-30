@@ -27,7 +27,7 @@ coefficients" are stated as the existence of such a polynomial
 `MvPolynomial (Fin 2) ℤ`, and rational identities are cleared
 of denominators, as in the paper's proofs.
 
-Of the paper's thirteen numbered statements, eleven are
+Of the paper's thirteen numbered statements, ten are
 available here (including the super FiboCatalan half of
 Corollary 5). The product identities, FiboCatalan numbers and their identity,
 super FiboCatalan integrality, fibonomial coefficients and the integral fibonomial quotient,
@@ -36,7 +36,10 @@ Lucas factorial and Lucas Catalan identity are imported from
 non-negativity of the Lucas super FiboCatalan coefficients (Theorem 3)
 and the Lucas quotient (Corollary 12) are imported from
 `MathlibExt.NumberTheory.LucasProductQuotient`. Theorem 13 is proved in
-`MathlibExt.NumberTheory.LucasKDivSuperCatalan`. One further statement is already covered in
+`MathlibExt.NumberTheory.LucasKDivSuperCatalan`. Theorem 4 is proved as
+`exists_nonneg_poly_generalizedLucasCatalan` in
+`MathlibExt.NumberTheory.SuperFibocatalanExistsNonnegPolyGeneralizedLucasCatalan`. One further
+statement is already covered in
 MathlibExt and is not restated: Corollary 9, via
 `MetaMathlibExt.generalizedFibonacciCatalan_isPosInt` (with
 `generalizedFibonacciCatalan_r1`), which also proves the
@@ -63,6 +66,7 @@ public import MathlibExt.NumberTheory.GeneralizedFibocatalanNumber
 public import MathlibExt.NumberTheory.SuperFibocatalan
 public import MathlibExt.NumberTheory.LucasProductQuotient
 public import MathlibExt.NumberTheory.LucasKDivSuperCatalan
+public import MathlibExt.NumberTheory.SuperFibocatalanExistsNonnegPolyGeneralizedLucasCatalan
 
 set_option autoImplicit false
 
@@ -71,25 +75,6 @@ set_option autoImplicit false
 namespace MathlibExt.NumberTheory.SuperFibocatalanWanted
 
 open MetaMathlibExt
-
-/-- **Lucas generalized FiboCatalan numbers have non-negative coefficients.** Let $\{k\}$ be
-the Lucas polynomials in $s$ and $t$ ($\{0\} = 0$, $\{1\} = 1$, $\{k+2\} = s\{k+1\} + t\{k\}$)
-and let $\{k\}! = \{1\}\{2\} \cdots \{k\}$ be the Lucas factorial. For all natural numbers
-$r$ and $n$ there is a polynomial $p \in \mathbb{Z}[s, t]$ with non-negative coefficients such
-that $p \, \{r\}! \, \{n\}! \, \{n+r+1\}! = \{2r+1\}! \, \{2n\}!$; that is, with
-$J_{\{r\}} = \{2r+1\}!/\{r\}!$, the Lucas analogue $J_{\{r\}} \, \{2n\}!/(\{n\}! \, \{n+r+1\}!)$
-of the generalized FiboCatalan number is a polynomial in $s$ and $t$ with non-negative integer
-coefficients.
-
-Source: Kendra Killpatrick, "Super FiboCatalan Numbers and
-Their Lucas Analogues", Theorem 4. -/
-theorem_wanted exists_nonneg_poly_generalizedLucasCatalan
-    (r n : ℕ) :
-    ∃ p : MvPolynomial (Fin 2) ℤ,
-      (∀ σ : Fin 2 →₀ ℕ, 0 ≤ p.coeff σ) ∧
-      p * (lucasFactorial r * lucasFactorial n *
-          lucasFactorial (n + r + 1)) =
-        lucasFactorial (2 * r + 1) * lucasFactorial (2 * n)
 
 /-- **Lemma 2** (Sagan and Tirrell, Lemma 3.1, quoted): for
 `d ≥ 2`, `log_d {n}! = ⌊n/d⌋`, i.e. `P_d^{⌊n/d⌋}` exactly divides

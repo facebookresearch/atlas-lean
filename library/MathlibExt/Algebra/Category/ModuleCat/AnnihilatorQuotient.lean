@@ -27,8 +27,9 @@ Let `R` be a commutative ring and `M` an `R`-module with an independently chosen
 universe. If an ideal `I` annihilates `M`, its scalar action descends to `R ⧸ I` with `[r] • m
 = r • m`. Restricting this action along the quotient map gives the same `R`-module.
 
-The quotient by the full annihilator embeds in the additive endomorphism ring of `M`, so it is
-small in the carrier universe of `M`. Restriction along a surjective ring map is full, and
+Over any ring `R`, not necessarily commutative, the quotient by the full annihilator embeds in
+the additive endomorphism ring of `M`, so it is small in the carrier universe of `M`; the
+commutative case is a special case. Restriction along a surjective ring map is full, and
 restriction along any ring map preserves epimorphisms. These facts transfer categorical
 projectivity to the annihilator quotient; finite generation also descends.
 -/
@@ -44,25 +45,35 @@ namespace ModuleCat
 
 universe u v w
 
-variable (R : Type u) [CommRing R]
+variable (R : Type u)
+
+section Ring
+
+variable [Ring R]
 
 /-- Annihilator quotient is small in the module-carrier universe.
 
-For a commutative ring `R` and an `R`-module `M : Type v`, the quotient `R ⧸
-Module.annihilator R M` is `Small.{v}`. The quotient embeds in the additive endomorphism ring
-of `M` through the scalar action. -/
-theorem small_annihilatorQuotient (M : Type v) [AddCommGroup M] [Module R M] :
-    Small.{v} (R ⧸ Module.annihilator R M) :=
-  small_of_injective (RingHom.quotientKerEquivRange (Module.toAddMonoidEnd R M)).injective
+For a ring `R`, not necessarily commutative, and an `R`-module `M : Type v` over an additive
+commutative monoid, the quotient `R ⧸ Module.annihilator R M` is `Small.{v}`; the case of a
+commutative ring and an additive group is a special case. The quotient embeds in the additive
+endomorphism ring of `M` through the scalar action. -/
+theorem small_annihilatorQuotient (M : Type v) [AddCommMonoid M] [Module R M] :
+    Small.{v} (R ⧸ Module.annihilator R M) := by
+  let : AddCommGroup M := Module.addCommMonoidToAddCommGroup R
+  exact small_of_injective (RingHom.quotientKerEquivRange (Module.toAddMonoidEnd R M)).injective
 
 /-- Annihilator of a triple product is the intersection.
 
-For `R`-modules `P`, `J`, and `U`, the annihilator of `P × J × U` is `ann(P) ⊓ ann(J) ⊓
-ann(U)`. -/
+For a ring `R`, not necessarily commutative, and `R`-modules `P`, `J`, and `U`, the annihilator
+of `P × J × U` is `ann(P) ⊓ ann(J) ⊓ ann(U)`. -/
 theorem annihilator_tuple (P J U : ModuleCat.{v} R) :
     Module.annihilator R (P × J × U) =
       Module.annihilator R P ⊓ Module.annihilator R J ⊓ Module.annihilator R U := by
   rw [Module.annihilator_prod, Module.annihilator_prod, inf_assoc]
+
+end Ring
+
+variable [CommRing R]
 
 /-- Restriction of the quotient action gives the same module.
 

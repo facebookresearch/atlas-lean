@@ -13,6 +13,9 @@ The Serre spectral sequence relates the homology or cohomology of a fibration to
 - [The total-degree Leibniz rule for Serre differentials](serre-differentials-as-derivations.md)
 - [The Serre filtration and the associated graded cup product](serre-filtration-and-the-associated-graded-cup-product.md)
 - [Worked example: the Hopf fibration](worked-hopf-fibration.md) determines a transgression from a four-entry integral page.
+- [Generalized homology and cohomology of a skeletal cofiber](skeletal-cofiber-groups.md): the contribution of each cell to the first page.
+- [Cellular cochains compute singular cohomology](cellular-cochain-comparison.md): the comparison for a row of cellular cochains.
+- [Abutment filtrations for a finite CW filtration](finite-filtration-abutments.md): the subquotients computed by the limiting page.
 - [Atiyah–Hirzebruch spectral sequence](atiyah-hirzebruch-spectral-sequence.md) uses the skeleta of a space to compute a generalized theory.
 
 The [Leibniz rule](serre-differentials-as-derivations.md) lets one compute a differential on products from its values on generators. In the [Hopf fibration](worked-hopf-fibration.md), the transgression goes from the fibre edge to the base edge. More generally, let $R$ be a commutative ring. For an $R$-oriented spherical fibration with fibre an $R$-homology $(n-1)$-sphere, $n\ge 2$, the differential $d_n$ on the orientation class in bidegree $(0,n-1)$ gives the Euler class in bidegree $(n,0)$ (Miller, §29, p. 102).

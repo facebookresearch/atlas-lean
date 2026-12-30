@@ -114,12 +114,6 @@ of $g$, the interpretation of $u$ under $V$ is contained in $V(A)$. -/
 def IsValuation (g : ContextFreeGrammar T) (V : g.NT → Language T) : Prop :=
   ∀ r ∈ g.rules, evalForm V r.output ≤ V r.input
 
-private theorem mul_le_mul_of_le {a b c d : Language T} (hac : a ≤ c) (hbd : b ≤ d) :
-    a * b ≤ c * d := by
-  intro w hw
-  obtain ⟨x, hx, y, hy, hxy⟩ := Language.mem_mul.mp hw
-  exact Language.mem_mul.mpr ⟨x, hac hx, y, hbd hy, hxy⟩
-
 /-- **A production step shrinks interpretations under a valuation.** Let $g$ be a context-free
 grammar and $V$ a valuation of $g$. If a sentential form $u$ rewrites to $v$ by one production of
 $g$, then the language that $v$ denotes under $V$ is contained in the language that $u$ denotes
@@ -134,7 +128,7 @@ theorem evalForm_le_of_produces {V : g.NT → Language T} (hV : IsValuation g V)
     evalForm V v = evalForm V p * evalForm V r.output * evalForm V q := by
           rw [hv, evalForm_append, evalForm_append]
     _ ≤ evalForm V p * V r.input * evalForm V q :=
-          mul_le_mul_of_le (mul_le_mul_of_le le_rfl (hV r hr)) le_rfl
+          mul_le_mul' (mul_le_mul' le_rfl (hV r hr)) le_rfl
     _ = evalForm V u := by
           rw [hu, evalForm_append, evalForm_append, hsingle]
 

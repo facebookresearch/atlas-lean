@@ -259,8 +259,6 @@ private instance shiftGroupGroup : Group (ShiftGroup f) where
 
 private theorem mul_apply (x y : ShiftGroup f) : x * y = shiftGroupMul x y := rfl
 
-private theorem inv_apply (x : ShiftGroup f) : x⁻¹ = shiftGroupInv x := rfl
-
 private theorem one_apply : (1 : ShiftGroup f) = ⟨0, 0, 0, 0⟩ := rfl
 
 private def mapLamp (ρ : R →+* S) (σ : I →+ J) :

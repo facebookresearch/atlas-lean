@@ -304,9 +304,6 @@ theorem SemanticallySolid.semanticallyTight {T : MembershipTheory} (h : Semantic
 
 end
 
-private abbrev ofRel (M : Type u) (E : M → M → Prop) : MembershipStructure.{u} :=
-  ⟨M, membershipStructure E⟩
-
 private abbrev MembershipStructure.Realize (M : MembershipStructure.{u}) {α : Type}
     (φ : MembershipFormula α) (v : α → M) : Prop :=
   @FirstOrder.Language.Formula.Realize setMembershipLanguage M M.str α φ v

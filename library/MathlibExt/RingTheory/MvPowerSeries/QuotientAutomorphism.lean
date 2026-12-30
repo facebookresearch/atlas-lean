@@ -41,70 +41,22 @@ public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import Mathlib.RingTheory.Filtration
 public import Mathlib.RingTheory.Noetherian.Basic
 import Mathlib.RingTheory.Ideal.Quotient.Noetherian
+import MathlibExt.RingTheory.MvPowerSeries.Span
+import MathlibExt.RingTheory.MvPowerSeries.VariableIdealPower
 
 @[expose] public section
 
 open MvPowerSeries
 
-
-private theorem mem_pow_span_X_of_coeff_eq_zero (R : Type*) [CommRing R] :
-    ∀ (n : ℕ) (F : MvPowerSeries (Fin 2) R),
-      (∀ m : Fin 2 →₀ ℕ, Finsupp.degree m < n → coeff m F = 0) →
-        F ∈ (Ideal.span {(X 0 : MvPowerSeries (Fin 2) R), X 1}) ^ n := by
-  classical
-  intro n
-  induction n with
-  | zero => intro F _; simp
-  | succ n ih =>
-      intro F hF
-      let F₁ : MvPowerSeries (Fin 2) R := fun m => if m 0 = 0 then F m else 0
-      have hF₁c : ∀ m : Fin 2 →₀ ℕ, coeff m F₁ = if m 0 = 0 then coeff m F else 0 := fun m => rfl
-      have h1 : (X 1 : MvPowerSeries (Fin 2) R) ∣ F₁ := by
-        rw [X_dvd_iff]
-        intro m hm1
-        rw [hF₁c]
-        split_ifs with hm0
-        · have hm : m = 0 := by
-            ext i; fin_cases i
-            · simpa using hm0
-            · simpa using hm1
-          subst hm
-          exact hF 0 (by simp)
-        · rfl
-      have h0 : (X 0 : MvPowerSeries (Fin 2) R) ∣ F - F₁ := by
-        rw [X_dvd_iff]
-        intro m hm0
-        rw [map_sub, hF₁c, ite_eq_left hm0, sub_self]
-      obtain ⟨G₁, hG₁⟩ := h1
-      obtain ⟨G₀, hG₀⟩ := h0
-      have hcoefX : ∀ (k : Fin 2) (G : MvPowerSeries (Fin 2) R) (m : Fin 2 →₀ ℕ),
-          coeff (m + Finsupp.single k 1) (X k * G) = coeff m G := by
-        intro k G m
-        rw [X_def k, coeff_monomial_mul, ite_eq_left (by simp), one_mul, add_tsub_cancel_right]
-      have hG₁z : ∀ m : Fin 2 →₀ ℕ, Finsupp.degree m < n → coeff m G₁ = 0 := by
-        intro m hm
-        rw [← hcoefX 1 G₁ m, ← hG₁, hF₁c]
-        split_ifs with h
-        · exact hF _ (by rw [map_add, Finsupp.degree_single]; omega)
-        · rfl
-      have hG₀z : ∀ m : Fin 2 →₀ ℕ, Finsupp.degree m < n → coeff m G₀ = 0 := by
-        intro m hm
-        rw [← hcoefX 0 G₀ m, ← hG₀, map_sub, hF₁c]
-        have : coeff (m + Finsupp.single 0 1) F = 0 := hF _
-          (by rw [map_add, Finsupp.degree_single]; omega)
-        rw [this]
-        split_ifs <;> simp
-      have e : F = X 0 * G₀ + X 1 * G₁ := by rw [← hG₀, ← hG₁]; ring
-      rw [e, pow_succ']
-      exact Ideal.add_mem _ (Ideal.mul_mem_mul (Ideal.subset_span (by simp)) (ih G₀ hG₀z))
-        (Ideal.mul_mem_mul (Ideal.subset_span (by simp)) (ih G₁ hG₁z))
-
 private theorem sub_coe_truncTotal_mem_pow (R : Type*) [CommRing R] (n : ℕ)
   (F : MvPowerSeries (Fin 2) R) :
     F - ((truncTotal n F : MvPolynomial (Fin 2) R) : MvPowerSeries (Fin 2) R) ∈
-      (Ideal.span {(X 0 : MvPowerSeries (Fin 2) R), X 1}) ^ n :=
-  mem_pow_span_X_of_coeff_eq_zero R n _ (fun m hm => by
-    rw [map_sub, MvPolynomial.coeff_coe, coeff_truncTotal _ hm, sub_self])
+      (Ideal.span {(X 0 : MvPowerSeries (Fin 2) R), X 1}) ^ n := by
+  have hX : Set.range (X : Fin 2 → MvPowerSeries (Fin 2) R) = {X 0, X 1} := by
+    ext; simp [Set.mem_range, Fin.exists_fin_two, eq_comm]
+  rw [← hX]
+  refine MvPowerSeries.mem_pow_span_X_of_coeff_eq_zero n _ fun m hm => ?_
+  rw [map_sub, MvPolynomial.coeff_coe, coeff_truncTotal _ hm, sub_self]
 
 private theorem span_mk_X_le_jacobson (R : Type*) [CommRing R]
   (I : Ideal (MvPowerSeries (Fin 2) R)) :
@@ -184,18 +136,6 @@ private theorem eqOn_poly_of_eqOn_C_X {R A : Type*} [CommRing R] [CommRing A]
     · intro r; simpa using hC r
     · intro i; simpa using hX i
   exact congrArg (fun f => f p) this |>.trans rfl
-
-private theorem constantCoeff_eq_zero_of_mem_span_X {R : Type*} [CommRing R]
-  (P : MvPowerSeries (Fin 2) R)
-    (hP : P ∈ Ideal.span {(X 0 : MvPowerSeries (Fin 2) R), X 1}) : constantCoeff P = 0 := by
-  have hle : Ideal.span {(X 0 : MvPowerSeries (Fin 2) R), X 1} ≤ RingHom.ker
-    (constantCoeff : MvPowerSeries (Fin 2) R →+* R) := by
-    rw [Ideal.span_le]
-    intro x hx
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-    rw [SetLike.mem_coe, RingHom.mem_ker]
-    rcases hx with rfl | rfl <;> simp
-  exact hle hP
 
 private theorem exists_lift_mem_span_X {R : Type*} [CommRing R]
   (I : Ideal (MvPowerSeries (Fin 2) R))
@@ -386,9 +326,11 @@ theorem exists_ringEquiv_quotient_span_comp_map_eq_of_ringEquiv_of_linearPart_of
         (Ideal.mul_mem_mul (Ideal.subset_span (by simp)) hZ₂J)
   choose P hPmk hPJ hPlin using hP
 
+  have hker := MvPowerSeries.span_range_X_eq_ker_constantCoeff (R := W₀) 2
+  rw [Fin.range_fin_succ, Set.range_unique] at hker
   have haP : MvPowerSeries.HasSubst P :=
-    ⟨fun s => by rw [constantCoeff_eq_zero_of_mem_span_X _ (hPJ s)]; exact IsNilpotent.zero, fun d
-      => Set.toFinite _⟩
+    ⟨fun s => by rw [RingHom.mem_ker.mp (hker.le (hPJ s))]; exact IsNilpotent.zero,
+      fun _ => Set.toFinite _⟩
   let Φ₀ : MvPowerSeries (Fin 2) W₀ →ₐ[W₀] MvPowerSeries (Fin 2) W₀ := MvPowerSeries.substAlgHom haP
   have hΦ₀X : ∀ i : Fin 2, Φ₀ (X i) = P i := fun i => MvPowerSeries.substAlgHom_X haP i
   have hΦ₀C : ∀ w : W₀, Φ₀ (C w) = C w := fun w => by rw [hC₀]; exact Φ₀.commutes w
@@ -421,8 +363,8 @@ theorem exists_ringEquiv_quotient_span_comp_map_eq_of_ringEquiv_of_linearPart_of
     exact exists_lift_mem_span_X (Ideal.span {g₀}) _ hmem
   choose Q hQmk hQJ using hQ
   have haQ : MvPowerSeries.HasSubst Q :=
-    ⟨fun s => by rw [constantCoeff_eq_zero_of_mem_span_X _ (hQJ s)]; exact IsNilpotent.zero, fun d
-      => Set.toFinite _⟩
+    ⟨fun s => by rw [RingHom.mem_ker.mp (hker.le (hQJ s))]; exact IsNilpotent.zero,
+      fun _ => Set.toFinite _⟩
   let Ψ₀ : MvPowerSeries (Fin 2) W₀ →ₐ[W₀] MvPowerSeries (Fin 2) W₀ := MvPowerSeries.substAlgHom haQ
   have hΨ₀X : ∀ i : Fin 2, Ψ₀ (X i) = Q i := fun i => MvPowerSeries.substAlgHom_X haQ i
   have hΨ₀C : ∀ w : W₀, Ψ₀ (C w) = C w := fun w => by rw [hC₀]; exact Ψ₀.commutes w

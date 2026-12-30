@@ -27,6 +27,6 @@ example : perimeterDistinctCount 1 2 3 ≤ perimeterDistinctCount 1 1 3 ∧
     perimeterDistinctCount 2 1 3 ≤ perimeterDistinctCount 1 1 3 ∧
     perimeterDistinctCount 1 1 3 ≤ perimeterDistinctCount 1 1 4 :=
   perimeterDistinctCount_shift_inequalities (d := 1) (a := 1) (n := 3)
-    (hd := by decide) (hn := by decide) (ha := by decide)
+    (ha := by decide)
 
 end MetaMathlibExt

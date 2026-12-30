@@ -17,10 +17,8 @@ public import Mathlib.Combinatorics.SimpleGraph.Prod
 /-!
 # ORIENTAL HOUSE: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.OrientalHouseWanted` use,
-moved here unchanged so that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.OrientalHouseWanted` states the problem and the encoding
-conventions that these definitions follow.
+The instance, arrow rule and bitstring encoding used in the NP-completeness proof in
+`CSLibExt.Complexity.NPComplete.OrientalHouse`.
 
 Source:
 H. Tang, "On the NP-Completeness of Satisfying Certain Path and Loop Puzzles",

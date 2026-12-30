@@ -1047,9 +1047,6 @@ theorem hasDerivAt_restEnergy {vr wr t : ℝ} (hv : HasDerivAt v (vField I (v t)
   push_cast
   ring
 
-theorem restEnergy_nonneg (hε : 0 < ε) (vr wr v w : ℝ) : 0 ≤ restEnergy ε vr wr v w :=
-  add_nonneg (sq_nonneg _) (div_nonneg (sq_nonneg _) hε.le)
-
 theorem sq_sub_le_restEnergy (hε : 0 < ε) (vr wr v w : ℝ) :
     (v - vr) ^ 2 ≤ restEnergy ε vr wr v w := by
   unfold restEnergy energy
@@ -1152,7 +1149,8 @@ theorem tendsto_of_restEnergy_le_exp (hε : 0 < ε) {vr wr κ E₀ : ℝ} (hκ :
       Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop (by positivity))
     simpa [neg_mul] using this.mul_const E₀
   have h0 : Tendsto (fun t => restEnergy ε vr wr (v t) (w t)) atTop (𝓝 0) :=
-    squeeze_zero' (Eventually.of_forall fun t => restEnergy_nonneg hε _ _ _ _)
+    squeeze_zero'
+      (Eventually.of_forall fun _ => add_nonneg (sq_nonneg _) (div_nonneg (sq_nonneg _) hε.le))
       ((eventually_ge_atTop 0).mono fun t ht => hE t ht) hexp
   have h0' : Tendsto (fun t => ε * restEnergy ε vr wr (v t) (w t)) atTop (𝓝 0) := by
     simpa using h0.const_mul ε

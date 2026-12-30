@@ -6,8 +6,10 @@ For a set $X$ of variables let $\forall X.\, p = \{(s, h) : (s[s_X], h) \in p \t
 
 ## Depends on
 
+
 - [Heap-language commands are safety monotone, termination monotone and framing](heap-language-commands-satisfy-locality.md)
 - [Safety monotonicity and the frame property](safety-monotonicity-and-the-frame-property.md)
+- [Small-step semantics of the integer heap language](integer-heap-language-step-semantics.md)
 
 ## Proof depends on
 
@@ -15,7 +17,11 @@ For a set $X$ of variables let $\forall X.\, p = \{(s, h) : (s[s_X], h) \in p \t
 
 ## Expansion
 
-Missing prerequisites of a proof page: the operational semantics of this heap language (shared with the page above) and the locality of variables, that an execution leaves unchanged every variable not assigned in the command. Given $s, h_0 \models p$ and $s, h_1 \models r$, termination monotonicity makes $C, s, h_0 \ast h_1$ terminate normally; for a terminal $s', h$ the frame property gives $h = h_0' \ast h_1$ with $s', h_0' \models q$, and since $s'$ agrees with $s$ outside $\mathrm{Modifies}(C)$ and $r$ is independent of those variables, $s', h_1 \models r$. The same source proves the fault-avoiding partial-correctness version, using safety monotonicity instead of termination monotonicity. That partial-correctness frame rule, for a heap language with natural-number heap values, is the page [frame rule](../../separation-logic/frame.md); this page differs from it in its total-correctness reading and in the language, which has integer values and nondeterministic allocation. The abstract, variable-free counterpart, an equivalence, is [frame rule soundness is equivalent to safety monotonicity and the frame property](frame-rule-soundness-and-operational-locality.md).
+The [small-step semantics of the integer heap language](integer-heap-language-step-semantics.md) defines the transitions for the language used here and in the [command-locality theorem](heap-language-commands-satisfy-locality.md). The remaining proof prerequisite is variable locality: if a finite execution of $C$ from $(s,h)$ ends normally at $(s',h')$, then $s'(x)=s(x)$ for every $x\notin\mathrm{Modifies}(C)$. The proof of Theorem 1 invokes this property without deriving it from the transition rules.
+
+Given $(s,h_0)\in p$ and $(s,h_1)\in r$ on disjoint heaps, termination monotonicity transfers normal must-termination from $h_0$ to $h_0\ast h_1$. For each terminal outcome $(s',h)$ on the combined heap, the frame property gives a terminal execution on $h_0$ with outcome $(s',h'_0)$ and $h=h'_0\ast h_1$. The premise gives $(s',h'_0)\in q$, while variable locality and $\mathrm{Modifies}(C)\mathbin{\#}r$ give $(s',h_1)\in r$. Thus $(s',h)\in q\ast r$.
+
+Theorem 1 also proves the fault-avoiding partial-correctness version for this language, using safety monotonicity in place of termination monotonicity. The existing [frame rule](../../separation-logic/frame.md) is the partial-correctness counterpart for a language with natural-number heap values, not the total-correctness rule for this language with integer values and nondeterministic allocation. The [equivalence between frame-rule soundness and operational locality](frame-rule-soundness-and-operational-locality.md) is the abstract, variable-free counterpart.
 
 ## Sources
 

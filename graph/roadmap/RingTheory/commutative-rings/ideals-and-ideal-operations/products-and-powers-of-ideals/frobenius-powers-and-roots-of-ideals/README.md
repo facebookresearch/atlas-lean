@@ -7,6 +7,7 @@ Fix a prime power $q$ in a regular $F$-finite ring of characteristic $p$, with $
 - [Iterated Frobenius map](iterated-frobenius.md)
 - [Frobenius power of an ideal](bracket-power.md)
 - [Generators and iteration of Frobenius powers](generators-and-iteration.md)
+- [The Frobenius map of a regular $F$-finite ring is finite projective](frobenius-is-finite-projective-on-a-regular-f-finite-ring.md)
 - [Frobenius powers commute with arbitrary intersections](intersections.md)
 - [The least ideal defining a Frobenius root](least-root.md)
 
@@ -16,7 +17,10 @@ Fix a prime power $q$ in a regular $F$-finite ring of characteristic $p$, with $
 - [A product bound for Frobenius roots](products.md)
 - [Comparison between a bracket power and its Frobenius root](bracket-root-comparison.md)
 - [Comparison with two successive Frobenius roots](successive-roots.md)
+- [Powers of elements of a left ideal](powers-of-elements.md)
 - [An ordinary ideal power inside a higher Frobenius-root bound](ordinary-powers.md)
+- [Frobenius powers preserve ideal inclusion](bracket-powers-preserve-inclusion.md) — Inclusion of ideals gives inclusion of their bracket powers.
+- [Frobenius powers commute with ideal sums](bracket-power-of-a-sum.md) — The bracket power of a sum is the sum of the bracket powers.
 
 ## Computing and changing the ring
 
@@ -27,10 +31,17 @@ Fix a prime power $q$ in a regular $F$-finite ring of characteristic $p$, with $
 - [Least critical exponents in height one](least-critical-exponents-in-height-one/README.md)
 - [Frobenius roots commute with localization](localization.md)
 - [Frobenius roots commute with completion of a local ring](completion.md)
+- [Frobenius powers commute with localization](bracket-power-localization.md) — extend the ideal before or after taking its bracket power.
+- [Frobenius powers of colons by an element](bracket-power-element-colon.md) — flat Frobenius carries a colon by an element to a colon by its corresponding power.
+- [Frobenius powers preserve saturation at a multiplicative set](bracket-power-saturation.md) — a saturated ideal stays saturated after taking a bracket power.
 
 ## F-pure thresholds
 
 - [F-pure thresholds of generic minor ideals](f-pure-thresholds-of-generic-minor-ideals/README.md)
+
+## F-pure thresholds
+
+- [Generic thresholds of homogeneous forms](generic-thresholds-of-homogeneous-forms/README.md)
 
 ## Related results
 

@@ -115,8 +115,10 @@ private lemma summable_log_mul_rpow {σ₀ : ℝ} (hσ : 1 / 2 < σ₀) :
             ring
           rw [← Real.rpow_add hpos, hex]
 
-/-- The uniform majorant for the correction series is summable when `σ₀ > 1 / 2`. -/
-private lemma summable_correctionMajorant {σ₀ : ℝ} (hσ : 1 / 2 < σ₀) :
+/-- **Summable majorant for the prime-power correction.** For every real $\sigma_0 > 1/2$,
+$\log p \cdot p^{-(k+2)\sigma_0}$ is summable over all pairs of a prime $p$ and a natural
+number $k \ge 0$. -/
+lemma summable_correctionMajorant {σ₀ : ℝ} (hσ : 1 / 2 < σ₀) :
     Summable
       (fun x : Nat.Primes × ℕ => Real.log (((x.1 : ℕ)) : ℝ) *
         ((((x.1 : ℕ)) : ℝ) ^ (-(((x.2 + 2 : ℕ)) : ℝ) * σ₀))) := by
@@ -183,8 +185,10 @@ private lemma summable_correctionMajorant {σ₀ : ℝ} (hσ : 1 / 2 < σ₀) :
           rw [hnpow]
           exact pow_le_pow_left₀ (Real.rpow_nonneg (le_of_lt hppos) _) hbase k
 
-/-- Norm bound for one correction summand, uniform for `σ₀ ≤ w.re`. -/
-private lemma norm_correctionTerm_le (p : Nat.Primes) (k : ℕ) (w : ℂ) (σ₀ : ℝ)
+/-- **Bound for a prime-power correction term.** For a prime $p$, a natural number $k \ge 0$,
+a complex number $w$ and a real $\sigma_0 \le \operatorname{Re} w$, the absolute value of
+$\log p / (p^{k+2})^w$ is at most $\log p \cdot p^{-(k+2)\sigma_0}$. -/
+lemma norm_correctionTerm_le (p : Nat.Primes) (k : ℕ) (w : ℂ) (σ₀ : ℝ)
     (hw : σ₀ ≤ w.re) :
     ‖logDirichletCorrectionTerm p k w‖
       ≤ Real.log (((p : ℕ)) : ℝ) *

@@ -133,80 +133,12 @@ public def sbaliR : Tree α (Color × ℕ) → α → Tree α (Color × ℕ) →
 /-- `set` for `sbaliL` (Isabelle `set_baliL`). -/
 public theorem set_sbaliL (l : Tree α (Color × ℕ)) (a : α) (r : Tree α (Color × ℕ)) :
     set_tree (sbaliL l a r) = set_tree l ∪ {a} ∪ set_tree r := by
-  cases l with
-  | Leaf => simp [sbaliL, sB]
-  | Node ll kv rl =>
-    obtain ⟨a', ch⟩ := kv
-    obtain ⟨c, _⟩ := ch
-    cases ll with
-    | Leaf =>
-      cases c with
-      | Red =>
-        cases rl with
-        | Leaf => simp [sbaliL, sB]
-        | Node t2 kv2 t3 =>
-          obtain ⟨b, ch2⟩ := kv2
-          obtain ⟨c2, _⟩ := ch2
-          cases c2 with
-          | Red => simp only [sbaliL, sR, sB, set_tree]; ext y; simp only [Set.mem_union, Set.mem_singleton_iff, Set.mem_insert_iff]; tauto
-          | Black => simp [sbaliL, sB]
-      | Black => simp [sbaliL, sB]
-    | Node t1 kv1 t2 =>
-      obtain ⟨a1, ch1⟩ := kv1
-      obtain ⟨c1, _⟩ := ch1
-      cases c with
-      | Red =>
-        cases c1 with
-        | Red => simp only [sbaliL, sR, sB, set_tree]; ext y; simp only [Set.mem_union, Set.mem_singleton_iff, Set.mem_insert_iff]; tauto
-        | Black =>
-          cases rl with
-          | Leaf => simp [sbaliL, sB]
-          | Node t2 kv2 t3 =>
-            obtain ⟨b, ch2⟩ := kv2
-            obtain ⟨c2, _⟩ := ch2
-            cases c2 with
-            | Red => simp only [sbaliL, sR, sB, set_tree]; ext y; simp only [Set.mem_union, Set.mem_singleton_iff, Set.mem_insert_iff]; tauto
-            | Black => simp [sbaliL, sB]
-      | Black => simp [sbaliL, sB]
+  fun_cases sbaliL l a r <;> ext y <;> simp only [sR, sB, set_tree, Set.mem_union] <;> tauto
 
 /-- `set` for `sbaliR` (Isabelle `set_baliR`). -/
 public theorem set_sbaliR (l : Tree α (Color × ℕ)) (a : α) (r : Tree α (Color × ℕ)) :
     set_tree (sbaliR l a r) = set_tree l ∪ {a} ∪ set_tree r := by
-  cases r with
-  | Leaf => simp [sbaliR, sB]
-  | Node lr kv rr =>
-    obtain ⟨b, ch⟩ := kv
-    obtain ⟨c, _⟩ := ch
-    cases rr with
-    | Leaf =>
-      cases c with
-      | Red =>
-        cases lr with
-        | Leaf => simp [sbaliR, sB]
-        | Node t2 kv2 t3 =>
-          obtain ⟨b', ch2⟩ := kv2
-          obtain ⟨c2, _⟩ := ch2
-          cases c2 with
-          | Red => simp only [sbaliR, sR, sB, set_tree]; ext y; simp only [Set.mem_union, Set.mem_singleton_iff, Set.mem_insert_iff]; tauto
-          | Black => simp [sbaliR, sB]
-      | Black => simp [sbaliR, sB]
-    | Node t3 kv1 t4 =>
-      obtain ⟨d, ch1⟩ := kv1
-      obtain ⟨dc, _⟩ := ch1
-      cases c with
-      | Red =>
-        cases dc with
-        | Red => simp only [sbaliR, sR, sB, set_tree]; ext y; simp only [Set.mem_union, Set.mem_singleton_iff, Set.mem_insert_iff]; tauto
-        | Black =>
-          cases lr with
-          | Leaf => simp [sbaliR, sB]
-          | Node t2 kv2 t3 =>
-            obtain ⟨b', ch2⟩ := kv2
-            obtain ⟨c2, _⟩ := ch2
-            cases c2 with
-            | Red => simp only [sbaliR, sR, sB, set_tree]; ext y; simp only [Set.mem_union, Set.mem_singleton_iff, Set.mem_insert_iff]; tauto
-            | Black => simp [sbaliR, sB]
-      | Black => simp [sbaliR, sB]
+  fun_cases sbaliR l a r <;> ext y <;> simp only [sR, sB, set_tree, Set.mem_union] <;> tauto
 
 /-- `bst` for `sbaliL` (Isabelle `bst_baliL`). -/
 public theorem bst_sbaliL [LinearOrder α] (l : Tree α (Color × ℕ)) (a : α) (r : Tree α (Color × ℕ))
@@ -235,206 +167,16 @@ public theorem sbaliL_inv (l : Tree α (Color × ℕ)) (a : α) (r : Tree α (Co
     (hinvh_l : sinvh l) (hinvh_r : sinvh r) (hinvc2 : sinvc2 l) (hinvc : sinvc r)
     (hbh : sbh l = sbh r) :
     sinvc (sbaliL l a r) ∧ sinvh (sbaliL l a r) ∧ sbh (sbaliL l a r) = sbh l + 1 := by
-  cases l with
-  | Leaf =>
-    have heq : sbaliL (Tree.Leaf : Tree α (Color × ℕ)) a r = sB Tree.Leaf a r := rfl
-    rw [heq]
-    simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-  | Node ll kv rl =>
-    obtain ⟨b, ch⟩ := kv
-    obtain ⟨c, h⟩ := ch
-    cases ll with
-    | Leaf =>
-      cases c with
-      | Red =>
-        cases rl with
-        | Leaf =>
-          have heq : sbaliL (Tree.Node Tree.Leaf (b, (.Red, h)) Tree.Leaf) a r =
-              sB (Tree.Node Tree.Leaf (b, (.Red, h)) Tree.Leaf) a r := rfl
-          rw [heq]
-          simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-        | Node t2 kv2 t3 =>
-          obtain ⟨b', ch2⟩ := kv2
-          obtain ⟨c2, h2⟩ := ch2
-          cases c2 with
-          | Red =>
-            have heq : sbaliL (Tree.Node Tree.Leaf (b, (.Red, h)) (Tree.Node t2 (b', (.Red, h2)) t3)) a r =
-                sR (sB Tree.Leaf b t2) b' (sB t3 a r) := rfl
-            rw [heq]
-            simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-          | Black =>
-            have heq : sbaliL (Tree.Node Tree.Leaf (b, (.Red, h)) (Tree.Node t2 (b', (.Black, h2)) t3)) a r =
-                sB (Tree.Node Tree.Leaf (b, (.Red, h)) (Tree.Node t2 (b', (.Black, h2)) t3)) a r := rfl
-            rw [heq]
-            simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-      | Black =>
-        have heq : sbaliL (Tree.Node Tree.Leaf (b, (.Black, h)) rl) a r =
-            sB (Tree.Node Tree.Leaf (b, (.Black, h)) rl) a r := rfl
-        rw [heq]
-        simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-    | Node t1 kv1 t2 =>
-      obtain ⟨a1, ch1⟩ := kv1
-      obtain ⟨c1, h1⟩ := ch1
-      cases c with
-      | Red =>
-        cases c1 with
-        | Red =>
-          have heq : sbaliL (Tree.Node (Tree.Node t1 (a1, (.Red, h1)) t2) (b, (.Red, h)) rl) a r =
-              sR (sB t1 a1 t2) b (sB rl a r) := rfl
-          rw [heq]
-          simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-        | Black =>
-          cases rl with
-          | Leaf =>
-            have heq : sbaliL (Tree.Node (Tree.Node t1 (a1, (.Black, h1)) t2) (b, (.Red, h)) Tree.Leaf) a r =
-                sB (Tree.Node (Tree.Node t1 (a1, (.Black, h1)) t2) (b, (.Red, h)) Tree.Leaf) a r := rfl
-            rw [heq]
-            simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-          | Node t2' kv2' t3' =>
-            obtain ⟨b', ch2'⟩ := kv2'
-            obtain ⟨c2', h2'⟩ := ch2'
-            cases c2' with
-            | Red =>
-              have heq : sbaliL (Tree.Node (Tree.Node t1 (a1, (.Black, h1)) t2) (b, (.Red, h)) (Tree.Node t2' (b', (.Red, h2')) t3')) a r =
-                  sR (sB (Tree.Node t1 (a1, (.Black, h1)) t2) b t2') b' (sB t3' a r) := rfl
-              rw [heq]
-              simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-            | Black =>
-              have heq : sbaliL (Tree.Node (Tree.Node t1 (a1, (.Black, h1)) t2) (b, (.Red, h)) (Tree.Node t2' (b', (.Black, h2')) t3')) a r =
-                  sB (Tree.Node (Tree.Node t1 (a1, (.Black, h1)) t2) (b, (.Red, h)) (Tree.Node t2' (b', (.Black, h2')) t3')) a r := rfl
-              rw [heq]
-              simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-      | Black =>
-        cases c1 with
-        | Red =>
-          have heq : sbaliL (Tree.Node (Tree.Node t1 (a1, (.Red, h1)) t2) (b, (.Black, h)) rl) a r =
-              sB (Tree.Node (Tree.Node t1 (a1, (.Red, h1)) t2) (b, (.Black, h)) rl) a r := rfl
-          rw [heq]
-          simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-        | Black =>
-          have heq : sbaliL (Tree.Node (Tree.Node t1 (a1, (.Black, h1)) t2) (b, (.Black, h)) rl) a r =
-              sB (Tree.Node (Tree.Node t1 (a1, (.Black, h1)) t2) (b, (.Black, h)) rl) a r := rfl
-          rw [heq]
-          simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
+  rcases l with _ | ⟨_ | ⟨_, ⟨_, _ | _, _⟩, _⟩, ⟨_, _ | _, _⟩, _ | ⟨_, ⟨_, _ | _, _⟩, _⟩⟩ <;>
+    grind [sbaliL, sinvc, sinvc2, sinvh, sbh, scol, sR, sB]
 
 /-- Invariants for `sbaliR` (Isabelle `inv_baliR`). -/
 public theorem sbaliR_inv (l : Tree α (Color × ℕ)) (a : α) (r : Tree α (Color × ℕ))
     (hinvh_l : sinvh l) (hinvh_r : sinvh r) (hinvc : sinvc l) (hinvc2 : sinvc2 r)
     (hbh : sbh l = sbh r) :
     sinvc (sbaliR l a r) ∧ sinvh (sbaliR l a r) ∧ sbh (sbaliR l a r) = sbh l + 1 := by
-  cases r with
-  | Leaf =>
-    have heq : sbaliR l a (Tree.Leaf : Tree α (Color × ℕ)) = sB l a Tree.Leaf := rfl
-    rw [heq]
-    simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-  | Node lr kv rr =>
-    obtain ⟨b, ch⟩ := kv
-    obtain ⟨c, h⟩ := ch
-    cases rr with
-    | Leaf =>
-      cases c with
-      | Red =>
-        cases lr with
-        | Leaf =>
-          have heq : sbaliR l a (Tree.Node Tree.Leaf (b, (.Red, h)) Tree.Leaf) =
-              sB l a (Tree.Node Tree.Leaf (b, (.Red, h)) Tree.Leaf) := rfl
-          rw [heq]
-          simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-        | Node t2 kv2 t3 =>
-          obtain ⟨b', ch2⟩ := kv2
-          obtain ⟨c2, h2⟩ := ch2
-          cases c2 with
-          | Red =>
-            have heq : sbaliR l a (Tree.Node (Tree.Node t2 (b', (.Red, h2)) t3) (b, (.Red, h)) Tree.Leaf) =
-                sR (sB l a t2) b' (sB t3 b Tree.Leaf) := rfl
-            rw [heq]
-            simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-          | Black =>
-            have heq : sbaliR l a (Tree.Node (Tree.Node t2 (b', (.Black, h2)) t3) (b, (.Red, h)) Tree.Leaf) =
-                sB l a (Tree.Node (Tree.Node t2 (b', (.Black, h2)) t3) (b, (.Red, h)) Tree.Leaf) := rfl
-            rw [heq]
-            simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-      | Black =>
-        cases lr with
-        | Leaf =>
-          have heq : sbaliR l a (Tree.Node Tree.Leaf (b, (.Black, h)) Tree.Leaf) =
-              sB l a (Tree.Node Tree.Leaf (b, (.Black, h)) Tree.Leaf) := rfl
-          rw [heq]
-          simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-        | Node t2 kv2 t3 =>
-          obtain ⟨b', ch2⟩ := kv2
-          obtain ⟨c2, h2⟩ := ch2
-          cases c2 with
-          | Red =>
-            have heq : sbaliR l a (Tree.Node (Tree.Node t2 (b', (.Red, h2)) t3) (b, (.Black, h)) Tree.Leaf) =
-                sB l a (Tree.Node (Tree.Node t2 (b', (.Red, h2)) t3) (b, (.Black, h)) Tree.Leaf) := rfl
-            rw [heq]
-            simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-          | Black =>
-            have heq : sbaliR l a (Tree.Node (Tree.Node t2 (b', (.Black, h2)) t3) (b, (.Black, h)) Tree.Leaf) =
-                sB l a (Tree.Node (Tree.Node t2 (b', (.Black, h2)) t3) (b, (.Black, h)) Tree.Leaf) := rfl
-            rw [heq]
-            simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-    | Node t3 kv1 t4 =>
-      obtain ⟨d, ch1⟩ := kv1
-      obtain ⟨dc, h1⟩ := ch1
-      cases c with
-      | Red =>
-        cases dc with
-        | Red =>
-          have heq : sbaliR l a (Tree.Node lr (b, (.Red, h)) (Tree.Node t3 (d, (.Red, h1)) t4)) =
-              sR (sB l a lr) b (sB t3 d t4) := rfl
-          rw [heq]
-          simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-        | Black =>
-          cases lr with
-          | Leaf =>
-            have heq : sbaliR l a (Tree.Node Tree.Leaf (b, (.Red, h)) (Tree.Node t3 (d, (.Black, h1)) t4)) =
-                sB l a (Tree.Node Tree.Leaf (b, (.Red, h)) (Tree.Node t3 (d, (.Black, h1)) t4)) := rfl
-            rw [heq]
-            simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-          | Node t2' kv2' t3' =>
-            obtain ⟨b', ch2'⟩ := kv2'
-            obtain ⟨c2', h2'⟩ := ch2'
-            cases c2' with
-            | Red =>
-              have heq : sbaliR l a (Tree.Node (Tree.Node t2' (b', (.Red, h2')) t3') (b, (.Red, h)) (Tree.Node t3 (d, (.Black, h1)) t4)) =
-                  sR (sB l a t2') b' (sB t3' b (Tree.Node t3 (d, (.Black, h1)) t4)) := rfl
-              rw [heq]
-              simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-            | Black =>
-              have heq : sbaliR l a (Tree.Node (Tree.Node t2' (b', (.Black, h2')) t3') (b, (.Red, h)) (Tree.Node t3 (d, (.Black, h1)) t4)) =
-                  sB l a (Tree.Node (Tree.Node t2' (b', (.Black, h2')) t3') (b, (.Red, h)) (Tree.Node t3 (d, (.Black, h1)) t4)) := rfl
-              rw [heq]
-              simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-      | Black =>
-        cases dc with
-        | Red =>
-          cases lr with
-          | Leaf =>
-            have heq : sbaliR l a (Tree.Node Tree.Leaf (b, (.Black, h)) (Tree.Node t3 (d, (.Red, h1)) t4)) =
-                sB l a (Tree.Node Tree.Leaf (b, (.Black, h)) (Tree.Node t3 (d, (.Red, h1)) t4)) := rfl
-            rw [heq]
-            simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-          | Node t2' kv2' t3' =>
-            obtain ⟨b', ch2'⟩ := kv2'
-            obtain ⟨c2', h2'⟩ := ch2'
-            cases c2' with
-            | Red =>
-              have heq : sbaliR l a (Tree.Node (Tree.Node t2' (b', (.Red, h2')) t3') (b, (.Black, h)) (Tree.Node t3 (d, (.Red, h1)) t4)) =
-                  sB l a (Tree.Node (Tree.Node t2' (b', (.Red, h2')) t3') (b, (.Black, h)) (Tree.Node t3 (d, (.Red, h1)) t4)) := rfl
-              rw [heq]
-              simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-            | Black =>
-              have heq : sbaliR l a (Tree.Node (Tree.Node t2' (b', (.Black, h2')) t3') (b, (.Black, h)) (Tree.Node t3 (d, (.Red, h1)) t4)) =
-                  sB l a (Tree.Node (Tree.Node t2' (b', (.Black, h2')) t3') (b, (.Black, h)) (Tree.Node t3 (d, (.Red, h1)) t4)) := rfl
-              rw [heq]
-              simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
-        | Black =>
-          have heq : sbaliR l a (Tree.Node lr (b, (.Black, h)) (Tree.Node t3 (d, (.Black, h1)) t4)) =
-              sB l a (Tree.Node lr (b, (.Black, h)) (Tree.Node t3 (d, (.Black, h1)) t4)) := rfl
-          rw [heq]
-          simp_all [sinvc.eq_1, sinvc.eq_2, sinvc2.eq_1, sinvc2.eq_2, sinvh.eq_1, sinvh.eq_2, sbh.eq_1, sbh.eq_2, scol.eq_1, scol.eq_2, sR, sB] <;> try omega
+  rcases r with _ | ⟨_ | ⟨_, ⟨_, _ | _, _⟩, _⟩, ⟨_, _ | _, _⟩, _ | ⟨_, ⟨_, _ | _, _⟩, _⟩⟩ <;>
+    grind [sbaliR, sinvc, sinvc2, sinvh, sbh, scol, sR, sB]
 
 
 
@@ -525,187 +267,41 @@ public def sjoin (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × �
 /-- `set` for `sjoinL` (Isabelle `set_joinL`). -/
 public theorem set_sjoinL (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × ℕ)) :
     set_tree (sjoinL l x r) = set_tree l ∪ {x} ∪ set_tree r := by
-  induction r generalizing l with
-  | Leaf =>
-    simp [sjoinL, sR, set_tree]
-  | Node l' kv r' ih =>
-    obtain ⟨x', ch⟩ := kv
-    obtain ⟨c', h'⟩ := ch
-    by_cases hb : sbh (Tree.Node l' (x', (c', h')) r') ≤ sbh l
-    · simp only [sjoinL, ite_eq_left hb]
-      ext y; simp only [sR, set_tree_node, Set.mem_union, Set.mem_singleton_iff] <;> try tauto
-    · simp only [sjoinL, ite_eq_right hb]
-      cases c' with
-      | Black =>
-        simp only [eq_self_iff_true, ite_true]
-        rw [set_sbaliL, ih]
-        ext y; simp only [set_tree_node, Set.mem_union, Set.mem_singleton_iff] <;> try tauto
-      | Red =>
-        simp only [reduceCtorEq, ite_false]
-        rw [set_sR, ih]
-        ext y; simp only [set_tree_node, Set.mem_union, Set.mem_singleton_iff] <;> try tauto
+  fun_induction sjoinL l x r <;> grind [set_tree, set_sbaliL, sR]
 
 /-- `set` for `sjoinR` (Isabelle `set_joinR`). -/
 public theorem set_sjoinR (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × ℕ)) :
     set_tree (sjoinR l x r) = set_tree l ∪ {x} ∪ set_tree r := by
-  induction l generalizing r with
-  | Leaf =>
-    simp [sjoinR, sR, set_tree]
-  | Node l' kv r' ihl ihr =>
-    obtain ⟨x', ch⟩ := kv
-    obtain ⟨c', h'⟩ := ch
-    by_cases hb : sbh (Tree.Node l' (x', (c', h')) r') ≤ sbh r
-    · simp only [sjoinR, ite_eq_left hb]
-      ext y; simp only [sR, set_tree_node, Set.mem_union, Set.mem_singleton_iff] <;> try tauto
-    · simp only [sjoinR, ite_eq_right hb]
-      cases c' with
-      | Black =>
-        simp only [eq_self_iff_true, ite_true]
-        rw [set_sbaliR, ihr]
-        ext y; simp only [set_tree_node, Set.mem_union, Set.mem_singleton_iff] <;> try tauto
-      | Red =>
-        simp only [reduceCtorEq, ite_false]
-        rw [set_sR, ihr]
-        ext y; simp only [set_tree_node, Set.mem_union, Set.mem_singleton_iff] <;> try tauto
+  fun_induction sjoinR l x r <;> grind [set_tree, set_sbaliR, sR]
 
 /-- `bst` for `sjoinL` (Isabelle `bst_joinL`). -/
 public theorem bst_sjoinL [LinearOrder α] (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × ℕ))
     (b : Color × ℕ) (h : bst (Tree.Node l (x, b) r)) : bst (sjoinL l x r) := by
-  revert h
-  induction r generalizing l with
-  | Leaf =>
-    intro h
-    have heq : sjoinL l x (Tree.Leaf : Tree α (Color × ℕ)) = sR l x Tree.Leaf := by
-      simp [sjoinL]
-    rw [heq]
-    exact bst_node.mpr ⟨h.1, trivial, h.2.2.1, by simp⟩
-  | Node l' kv r' ih =>
-    intro h
-    obtain ⟨x', ch⟩ := kv
-    obtain ⟨c', h'⟩ := ch
-    obtain ⟨hbl, hbr, hl, hr⟩ := h
-    have hbl' : bst l' := hbr.1
-    have hbr' : bst r' := hbr.2.1
-    have hl' : ∀ y ∈ set_tree l', y < x' := hbr.2.2.1
-    have hr' : ∀ y ∈ set_tree r', x' < y := hbr.2.2.2
-    have hxx' : x < x' := hr x' (by
-      simp only [set_tree_node, Set.mem_union, Set.mem_singleton_iff]
-      exact Or.inl (Or.inr trivial))
-    have hbst_node : bst (Tree.Node l (x, b) l') :=
-      ⟨hbl, hbl', hl, fun y hy => hr y (by
-        simp only [set_tree_node, Set.mem_union, Set.mem_singleton_iff]
-        exact Or.inl (Or.inl hy))⟩
-    have hjoinl : bst (sjoinL l x l') := ih l hbst_node
-    have hbound : ∀ y ∈ set_tree (sjoinL l x l'), y < x' := by
-      intro y hy
-      rw [set_sjoinL] at hy
-      simp only [set_tree_node, Set.mem_union, Set.mem_singleton_iff] at hy
-      rcases hy with (hy | rfl) | hy
-      · exact lt_trans (hl y hy) hxx'
-      · exact hxx'
-      · exact hl' y hy
-    have hr'_bound : ∀ y ∈ set_tree r', x' < y := hr'
-    by_cases hb : sbh (Tree.Node l' (x', (c', h')) r') ≤ sbh l
-    · simp only [sjoinL, ite_eq_left hb]
-      exact bst_node.mpr ⟨hbl, hbr, hl, hr⟩
-    · simp only [sjoinL, ite_eq_right hb]
-      cases c' with
-      | Black =>
-        simp only [eq_self_iff_true, ite_true]
-        exact bst_sbaliL (sjoinL l x l') x' r' hjoinl hbr' hbound hr'_bound
-      | Red =>
-        simp only [reduceCtorEq, ite_false]
-        exact bst_node.mpr ⟨hjoinl, hbr', hbound, hr'_bound⟩
+  fun_induction sjoinL l x r with
+  | case1 | case2 => exact h
+  | case3 _ x _ x' | case4 _ x _ x' =>
+    have hx : x < x' := h.2.2.2 x' (by simp)
+    grind [bst, bst_sbaliL, set_sjoinL, set_tree, sR]
 
 /-- `bst` for `sjoinR` (Isabelle `bst_joinR`). -/
 public theorem bst_sjoinR [LinearOrder α] (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × ℕ))
     (b : Color × ℕ) (h : bst (Tree.Node l (x, b) r)) : bst (sjoinR l x r) := by
-  revert h
-  induction l generalizing r with
-  | Leaf =>
-    intro h
-    have heq : sjoinR (Tree.Leaf : Tree α (Color × ℕ)) x r = sR Tree.Leaf x r := by
-      simp [sjoinR]
-    rw [heq]
-    exact bst_node.mpr ⟨trivial, h.2.1, by simp, h.2.2.2⟩
-  | Node l' kv r' ihl ihr =>
-    intro h
-    obtain ⟨x', ch⟩ := kv
-    obtain ⟨c', h'⟩ := ch
-    obtain ⟨hbl, hbr, hl, hr⟩ := h
-    have hbl' : bst l' := hbl.1
-    have hbr' : bst r' := hbl.2.1
-    have hl' : ∀ y ∈ set_tree l', y < x' := hbl.2.2.1
-    have hr' : ∀ y ∈ set_tree r', x' < y := hbl.2.2.2
-    have hxx' : x' < x := hl x' (by
-      simp only [set_tree_node, Set.mem_union, Set.mem_singleton_iff]
-      exact Or.inl (Or.inr trivial))
-    have hbst_node : bst (Tree.Node r' (x, b) r) :=
-      ⟨hbr', hbr, fun y hy => hl y (by
-        simp only [set_tree_node, Set.mem_union, Set.mem_singleton_iff]
-        exact Or.inr hy), hr⟩
-    have hjoinr : bst (sjoinR r' x r) := ihr r hbst_node
-    have hbound : ∀ y ∈ set_tree (sjoinR r' x r), x' < y := by
-      intro y hy
-      rw [set_sjoinR] at hy
-      simp only [set_tree_node, Set.mem_union, Set.mem_singleton_iff] at hy
-      rcases hy with (hy | rfl) | hy
-      · exact hr' y hy
-      · exact hxx'
-      · exact lt_trans hxx' (hr y hy)
-    have hl'_bound : ∀ y ∈ set_tree l', y < x' := hl'
-    by_cases hb : sbh (Tree.Node l' (x', (c', h')) r') ≤ sbh r
-    · simp only [sjoinR, ite_eq_left hb]
-      exact bst_node.mpr ⟨hbl, hbr, hl, hr⟩
-    · simp only [sjoinR, ite_eq_right hb]
-      cases c' with
-      | Black =>
-        simp only [eq_self_iff_true, ite_true]
-        exact bst_sbaliR l' x' (sjoinR r' x r) hbl' hjoinr hl'_bound hbound
-      | Red =>
-        simp only [reduceCtorEq, ite_false]
-        exact bst_node.mpr ⟨hbl', hjoinr, hl'_bound, hbound⟩
+  fun_induction sjoinR l x r with
+  | case1 | case2 => exact h
+  | case3 x _ _ x' | case4 x _ _ x' =>
+    have hx : x' < x := h.2.2.1 x' (by simp)
+    grind [bst, bst_sbaliR, set_sjoinR, set_tree, sR]
 
 /-- Color of `sjoinL`: a red root is passed upwards unchanged
 (Isabelle `col_joinL`). -/
 public theorem col_sjoinL (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × ℕ))
     (hbh : sbh l < sbh r) (hcol : scol r = .Red) : scol (sjoinL l x r) = .Red := by
-  cases r with
-  | Leaf =>
-    exfalso
-    have h0 : sbh (Tree.Leaf : Tree α (Color × ℕ)) = 0 := rfl
-    omega
-  | Node l' kv r' =>
-    obtain ⟨x', ch⟩ := kv
-    obtain ⟨c', h'⟩ := ch
-    by_cases hb : sbh (Tree.Node l' (x', (c', h')) r') ≤ sbh l
-    · exfalso; omega
-    · simp only [sjoinL, ite_eq_right hb]
-      cases c' with
-      | Black => simp [scol] at hcol
-      | Red =>
-        simp only [reduceCtorEq, ite_false]
-        rfl
+  fun_cases sjoinL l x r <;> grind [scol, sR]
 
 /-- Color of `sjoinR` (Isabelle `col_joinR`). -/
 public theorem col_sjoinR (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × ℕ))
     (hbh : sbh r < sbh l) (hcol : scol l = .Red) : scol (sjoinR l x r) = .Red := by
-  cases l with
-  | Leaf =>
-    exfalso
-    have h0 : sbh (Tree.Leaf : Tree α (Color × ℕ)) = 0 := rfl
-    omega
-  | Node l' kv r' =>
-    obtain ⟨x', ch⟩ := kv
-    obtain ⟨c', h'⟩ := ch
-    by_cases hb : sbh (Tree.Node l' (x', (c', h')) r') ≤ sbh r
-    · exfalso; omega
-    · simp only [sjoinR, ite_eq_right hb]
-      cases c' with
-      | Black => simp [scol] at hcol
-      | Red =>
-        simp only [reduceCtorEq, ite_false]
-        rfl
+  fun_cases sjoinR l x r <;> grind [scol, sR]
 
 /-- Invariants for `sjoinL` (Isabelle `inv_joinL`). -/
 public theorem inv_sjoinL (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × ℕ))
@@ -713,58 +309,10 @@ public theorem inv_sjoinL (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Co
     (hbh : sbh l ≤ sbh r) :
     sinvc2 (sjoinL l x r) ∧ (sbh l ≠ sbh r ∧ scol r = .Black → sinvc (sjoinL l x r))
       ∧ sinvh (sjoinL l x r) ∧ sbh (sjoinL l x r) = sbh r := by
-  revert hinvc_l hinvc_r hinvh_l hinvh_r hbh
-  induction r generalizing l with
-  | Leaf =>
-    intro hinvc_l hinvc_r hinvh_l hinvh_r hbh
-    have hbhl : sbh l = 0 := Nat.le_zero.mp hbh
-    have heq : sjoinL l x (Tree.Leaf : Tree α (Color × ℕ)) = sR l x Tree.Leaf := by
-      simp [sjoinL]
-    rw [heq]
-    refine ⟨⟨hinvc_l, trivial⟩, ?_, ⟨hbhl, rfl, hinvh_l, trivial⟩, hbhl⟩
-    intro hcon
-    exact False.elim (hcon.1 (hbhl.trans rfl))
-  | Node l' kv r' ih =>
-    intro hinvc_l hinvc_r hinvh_l hinvh_r hbh
-    obtain ⟨x', ch⟩ := kv
-    obtain ⟨c', h'⟩ := ch
-    have hinvc_l' : sinvc l' := hinvc_r.2.1
-    have hinvc_r' : sinvc r' := hinvc_r.2.2
-    have hinvh_l' : sinvh l' := hinvh_r.2.2.1
-    have hinvh_r' : sinvh r' := hinvh_r.2.2.2
-    have hbh_lr : sbh l' = sbh r' := hinvh_r.1
-    have hh' : h' = if c' = .Black then sbh l' + 1 else sbh l' := hinvh_r.2.1
-    have hNode : sbh (Tree.Node l' (x', (c', h')) r') = h' := rfl
-    by_cases hb : sbh (Tree.Node l' (x', (c', h')) r') ≤ sbh l
-    · have hbh_eq : sbh l = sbh (Tree.Node l' (x', (c', h')) r') := by omega
-      simp only [sjoinL, ite_eq_left hb]
-      refine ⟨⟨hinvc_l, hinvc_r⟩, fun hcon => absurd hcon.1 (by simp [hbh_eq]),
-        ⟨hbh_eq, rfl, hinvh_l, hinvh_r⟩, hbh_eq⟩
-    · simp only [sjoinL, ite_eq_right hb]
-      cases c' with
-      | Black =>
-        simp only [eq_self_iff_true, ite_true] at hh' ⊢
-        have hbh_l' : sbh l ≤ sbh l' := by omega
-        obtain ⟨hinvc2_j, hcond_j, hinvh_j, hbh_j⟩ :=
-          ih l hinvc_l hinvc_l' hinvh_l hinvh_l' hbh_l'
-        obtain ⟨hinvc_b, hinvh_b, hbh_b⟩ :=
-          sbaliL_inv (sjoinL l x l') x' r' hinvh_j hinvh_r' hinvc2_j hinvc_r' (by omega)
-        refine ⟨sinvc2_of_sinvc _ hinvc_b, fun _ => hinvc_b, hinvh_b, ?_⟩
-        omega
-      | Red =>
-        simp only [reduceCtorEq, ite_false] at hh' ⊢
-        have hbh_l' : sbh l ≤ sbh l' := by omega
-        obtain ⟨hinvc2_j, hcond_j, hinvh_j, hbh_j⟩ :=
-          ih l hinvc_l hinvc_l' hinvh_l hinvh_l' hbh_l'
-        have hbhR : sbh (sR (sjoinL l x l') x' r') = sbh (sjoinL l x l') := rfl
-        have hcol_l' : scol l' = .Black := (hinvc_r.1 rfl).1
-        have hinvc_j : sinvc (sjoinL l x l') :=
-          hcond_j ⟨by omega, hcol_l'⟩
-        refine ⟨⟨hinvc_j, hinvc_r'⟩, fun hcon => absurd hcon.2 (by simp [scol]),
-          ⟨?_, ?_, hinvh_j, hinvh_r'⟩, ?_⟩
-        · omega
-        · rfl
-        · rw [hbhR]; omega
+  fun_induction sjoinL l x r with
+  | case1 | case2 => grind [sinvc, sinvc2, sinvh, sbh, sR]
+  | case3 => grind [sinvc, sinvh, sbh, sbaliL_inv, sinvc2_of_sinvc]
+  | case4 _ _ _ _ c => cases c <;> grind [sinvc, sinvc2, sinvh, sbh, scol, sR]
 
 /-- Invariants for `sjoinR` (Isabelle `inv_joinR`). -/
 public theorem inv_sjoinR (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × ℕ))
@@ -772,293 +320,85 @@ public theorem inv_sjoinR (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Co
     (hbh : sbh r ≤ sbh l) :
     sinvc2 (sjoinR l x r) ∧ (sbh l ≠ sbh r ∧ scol l = .Black → sinvc (sjoinR l x r))
       ∧ sinvh (sjoinR l x r) ∧ sbh (sjoinR l x r) = sbh l := by
-  revert hinvc_l hinvc_r hinvh_l hinvh_r hbh
-  induction l generalizing r with
-  | Leaf =>
-    intro hinvc_l hinvc_r hinvh_l hinvh_r hbh
-    have hbhr : sbh r = 0 := Nat.le_zero.mp hbh
-    have heq : sjoinR (Tree.Leaf : Tree α (Color × ℕ)) x r = sR Tree.Leaf x r := by
-      simp [sjoinR]
-    rw [heq]
-    refine ⟨⟨trivial, hinvc_r⟩, ?_, ⟨hbhr.symm, rfl, trivial, hinvh_r⟩, rfl⟩
-    intro hcon
-    exact False.elim (hcon.1 ((rfl : sbh Tree.Leaf = 0).trans hbhr.symm))
-  | Node l' kv r' ihl ihr =>
-    intro hinvc_l hinvc_r hinvh_l hinvh_r hbh
-    obtain ⟨x', ch⟩ := kv
-    obtain ⟨c', h'⟩ := ch
-    have hinvc_l' : sinvc l' := hinvc_l.2.1
-    have hinvc_r' : sinvc r' := hinvc_l.2.2
-    have hinvh_l' : sinvh l' := hinvh_l.2.2.1
-    have hinvh_r' : sinvh r' := hinvh_l.2.2.2
-    have hbh_lr : sbh l' = sbh r' := hinvh_l.1
-    have hh' : h' = if c' = .Black then sbh l' + 1 else sbh l' := hinvh_l.2.1
-    have hNode : sbh (Tree.Node l' (x', (c', h')) r') = h' := rfl
-    by_cases hb : sbh (Tree.Node l' (x', (c', h')) r') ≤ sbh r
-    · have hbh_eq : sbh (Tree.Node l' (x', (c', h')) r') = sbh r := by omega
-      simp only [sjoinR, ite_eq_left hb]
-      refine ⟨⟨hinvc_l, hinvc_r⟩, fun hcon => absurd hcon.1 (by simp [hbh_eq]),
-        ⟨hbh_eq, rfl, hinvh_l, hinvh_r⟩, rfl⟩
-    · simp only [sjoinR, ite_eq_right hb]
-      cases c' with
-      | Black =>
-        simp only [eq_self_iff_true, ite_true] at hh' ⊢
-        have hbh_r' : sbh r ≤ sbh r' := by omega
-        obtain ⟨hinvc2_j, hcond_j, hinvh_j, hbh_j⟩ :=
-          ihr r hinvc_r' hinvc_r hinvh_r' hinvh_r hbh_r'
-        obtain ⟨hinvc_b, hinvh_b, hbh_b⟩ :=
-          sbaliR_inv l' x' (sjoinR r' x r) hinvh_l' hinvh_j hinvc_l' hinvc2_j (by omega)
-        refine ⟨sinvc2_of_sinvc _ hinvc_b, fun _ => hinvc_b, hinvh_b, ?_⟩
-        omega
-      | Red =>
-        simp only [reduceCtorEq, ite_false] at hh' ⊢
-        have hbh_r' : sbh r ≤ sbh r' := by omega
-        obtain ⟨hinvc2_j, hcond_j, hinvh_j, hbh_j⟩ :=
-          ihr r hinvc_r' hinvc_r hinvh_r' hinvh_r hbh_r'
-        have hbhR : sbh (sR l' x' (sjoinR r' x r)) = sbh l' := rfl
-        have hcol_r' : scol r' = .Black := (hinvc_l.1 rfl).2
-        have hinvc_j : sinvc (sjoinR r' x r) :=
-          hcond_j ⟨by omega, hcol_r'⟩
-        refine ⟨⟨hinvc_l', hinvc_j⟩, fun hcon => absurd hcon.2 (by simp [scol]),
-          ⟨?_, ?_, hinvh_l', hinvh_j⟩, ?_⟩
-        · omega
-        · rfl
-        · rw [hbhR]; omega
+  fun_induction sjoinR l x r with
+  | case1 | case2 => grind [sinvc, sinvc2, sinvh, sbh, sR]
+  | case3 => grind [sinvc, sinvh, sbh, sbaliR_inv, sinvc2_of_sinvc]
+  | case4 _ _ _ _ c => cases c <;> grind [sinvc, sinvc2, sinvh, sbh, scol, sR]
 
 /-- `set` for `sblacken` (Isabelle `set_blacken`). -/
 public theorem set_sblacken (t : Tree α (Color × ℕ)) : set_tree (sblacken t) = set_tree t := by
-  cases t with
-  | Leaf => rfl
-  | Node l kv r =>
-    obtain ⟨a, ch⟩ := kv
-    obtain ⟨c, h⟩ := ch
-    cases c with
-    | Black => rfl
-    | Red =>
-      by_cases hc : scol l = .Red ∨ scol r = .Red
-      · have h1 : sblacken (Tree.Node l (a, (.Red, h)) r) = sB l a r := by
-          simp [sblacken, hc]
-        rw [h1, set_sB]
-        rfl
-      · have h1 : sblacken (Tree.Node l (a, (.Red, h)) r) =
-            Tree.Node l (a, (.Red, h)) r := by
-          simp [sblacken, hc]
-        rw [h1]
+  fun_cases sblacken t <;> rfl
 
 /-- `bst` for `sblacken` (Isabelle `bst_blacken`). -/
 public theorem bst_sblacken [LinearOrder α] (t : Tree α (Color × ℕ)) :
     bst (sblacken t) = bst t := by
-  cases t with
-  | Leaf => rfl
-  | Node l kv r =>
-    obtain ⟨a, ch⟩ := kv
-    obtain ⟨c, h⟩ := ch
-    cases c with
-    | Black => rfl
-    | Red =>
-      by_cases hc : scol l = .Red ∨ scol r = .Red
-      · simp only [sblacken, ite_eq_left hc]
-        rfl
-      · simp only [sblacken, ite_eq_right hc]
+  fun_cases sblacken t <;> rfl
 
 /-- Invariants for `sblacken` (Isabelle `inv_blacken`). -/
 public theorem inv_sblacken (t : Tree α (Color × ℕ)) (h2 : sinvc2 t) (hh : sinvh t) :
     sinvc (sblacken t) ∧ sinvh (sblacken t) := by
-  cases t with
-  | Leaf => exact ⟨trivial, trivial⟩
-  | Node l kv r =>
-    obtain ⟨a, ch⟩ := kv
-    obtain ⟨c, h⟩ := ch
-    have h2l : sinvc l := h2.1
-    have h2r : sinvc r := h2.2
-    have hhl : sinvh l := hh.2.2.1
-    have hhr : sinvh r := hh.2.2.2
-    have hbh : sbh l = sbh r := hh.1
-    cases c with
-    | Black =>
-      exact ⟨⟨fun h => by simp at h, h2l, h2r⟩, hh⟩
-    | Red =>
-      by_cases hc : scol l = .Red ∨ scol r = .Red
-      · have h1 : sblacken (Tree.Node l (a, (.Red, h)) r) = sB l a r := by
-          simp [sblacken, hc]
-        rw [h1]
-        exact ⟨sinvc_sB h2l h2r, sinvh_sB hhl hhr hbh⟩
-      · have h1 : sblacken (Tree.Node l (a, (.Red, h)) r) =
-            Tree.Node l (a, (.Red, h)) r := by
-          simp [sblacken, hc]
-        rw [h1]
-        have hcol : scol l = .Black ∧ scol r = .Black := by
-          constructor
-          · cases h : scol l with
-            | Black => rfl
-            | Red => exact absurd (Or.inl h) hc
-          · cases h : scol r with
-            | Black => rfl
-            | Red => exact absurd (Or.inr h) hc
-        exact ⟨⟨fun _ => hcol, h2l, h2r⟩, hh⟩
+  rcases t with _ | ⟨l, ⟨a, _ | _, k⟩, r⟩
+  · exact ⟨trivial, trivial⟩
+  · by_cases hc : scol l = .Red ∨ scol r = .Red
+    · simpa only [sblacken, ite_eq_left hc] using
+        And.intro (sinvc_sB h2.1 h2.2) (sinvh_sB hh.2.2.1 hh.2.2.2 hh.1)
+    · simp only [sblacken, ite_eq_right hc]
+      refine ⟨⟨fun _ => ?_, h2⟩, hh⟩
+      cases hl : scol l <;> cases hr : scol r <;> simp_all
+  · exact ⟨⟨nofun, h2⟩, hh⟩
 
 /-- `sblacken` is the identity on already-`sinvc` trees (Isabelle `blacken_id`). -/
 public theorem sblacken_id (t : Tree α (Color × ℕ)) (h : sinvc t) : sblacken t = t := by
-  cases t with
-  | Leaf => rfl
-  | Node l kv r =>
-    obtain ⟨a, ch⟩ := kv
-    obtain ⟨c, h⟩ := ch
-    cases c with
-    | Black => rfl
-    | Red =>
-      have hcol : scol l = .Black ∧ scol r = .Black := (h.1 rfl)
-      simp [sblacken, hcol.1, hcol.2]
+  fun_cases sblacken t <;> grind [sinvc]
 
 /-- `set` for `sjoin` (Isabelle `set_join`). -/
 public theorem set_sjoin (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × ℕ)) :
     set_tree (sjoin l x r) = set_tree l ∪ {x} ∪ set_tree r := by
-  by_cases h1 : sbh r < sbh l
-  · have hjoin : sjoin l x r = sblacken (sjoinR l x r) := by simp [sjoin, h1]
-    rw [hjoin, set_sblacken, set_sjoinR]
-  · by_cases h2 : sbh l < sbh r
-    · have hjoin : sjoin l x r = sblacken (sjoinL l x r) := by simp [sjoin, h1, h2]
-      rw [hjoin, set_sblacken, set_sjoinL]
-    · have hjoin : sjoin l x r =
-          (if scol l = .Black ∧ scol r = .Black then sR l x r else sB l x r) := by
-        simp [sjoin, h1, h2]
-      rw [hjoin]
-      by_cases h3 : scol l = .Black ∧ scol r = .Black
-      · rw [ite_eq_left h3, set_sR]
-      · rw [ite_eq_right h3, set_sB]
+  fun_cases sjoin l x r <;> simp only [set_sblacken, set_sjoinR, set_sjoinL, set_sR, set_sB]
 
 /-- `bst` for `sjoin` (Isabelle `bst_join`). -/
 public theorem bst_sjoin [LinearOrder α] (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × ℕ))
     (b : Color × ℕ) (h : bst (Tree.Node l (x, b) r)) : bst (sjoin l x r) := by
-  by_cases h1 : sbh r < sbh l
-  · have hjoin : sjoin l x r = sblacken (sjoinR l x r) := by simp [sjoin, h1]
-    rw [hjoin, bst_sblacken]
-    exact bst_sjoinR l x r b h
-  · by_cases h2 : sbh l < sbh r
-    · have hjoin : sjoin l x r = sblacken (sjoinL l x r) := by simp [sjoin, h1, h2]
-      rw [hjoin, bst_sblacken]
-      exact bst_sjoinL l x r b h
-    · have hjoin : sjoin l x r =
-          (if scol l = .Black ∧ scol r = .Black then sR l x r else sB l x r) := by
-        simp [sjoin, h1, h2]
-      rw [hjoin]
-      by_cases h3 : scol l = .Black ∧ scol r = .Black
-      · rw [ite_eq_left h3]
-        exact bst_node.mpr ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩
-      · rw [ite_eq_right h3]
-        exact bst_node.mpr ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩
+  fun_cases sjoin l x r with
+  | case1 => exact (bst_sblacken _).mpr (bst_sjoinR l x r b h)
+  | case2 => exact (bst_sblacken _).mpr (bst_sjoinL l x r b h)
+  | case3 | case4 => exact h
 
 /-- Invariants for `sjoin` (Isabelle `inv_join`). -/
 public theorem inv_sjoin (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × ℕ))
     (hinv_l : srbt l) (hinv_r : srbt r) : srbt (sjoin l x r) := by
-  by_cases h1 : sbh r < sbh l
-  · have hjoin : sjoin l x r = sblacken (sjoinR l x r) := by simp [sjoin, h1]
-    rw [hjoin]
-    obtain ⟨hinvc2_j, -, hinvh_j, -⟩ :=
-      inv_sjoinR l x r hinv_l.1 hinv_r.1 hinv_l.2 hinv_r.2 (le_of_lt h1)
-    exact inv_sblacken _ hinvc2_j hinvh_j
-  · by_cases h2 : sbh l < sbh r
-    · have hjoin : sjoin l x r = sblacken (sjoinL l x r) := by simp [sjoin, h1, h2]
-      rw [hjoin]
-      obtain ⟨hinvc2_j, -, hinvh_j, -⟩ :=
-        inv_sjoinL l x r hinv_l.1 hinv_r.1 hinv_l.2 hinv_r.2 (le_of_lt h2)
-      exact inv_sblacken _ hinvc2_j hinvh_j
-    · have hbh : sbh l = sbh r := by omega
-      have hjoin : sjoin l x r =
-          (if scol l = .Black ∧ scol r = .Black then sR l x r else sB l x r) := by
-        simp [sjoin, h1, h2]
-      rw [hjoin]
-      by_cases h3 : scol l = .Black ∧ scol r = .Black
-      · rw [ite_eq_left h3]
-        exact ⟨sinvc_sR h3 hinv_l.1 hinv_r.1, sinvh_sR hinv_l.2 hinv_r.2 hbh⟩
-      · rw [ite_eq_right h3]
-        exact ⟨sinvc_sB hinv_l.1 hinv_r.1, sinvh_sB hinv_l.2 hinv_r.2 hbh⟩
+  fun_cases sjoin l x r with
+  | case1 h =>
+    obtain ⟨hc, -, hh, -⟩ := inv_sjoinR l x r hinv_l.1 hinv_r.1 hinv_l.2 hinv_r.2 h.le
+    exact inv_sblacken _ hc hh
+  | case2 _ h =>
+    obtain ⟨hc, -, hh, -⟩ := inv_sjoinL l x r hinv_l.1 hinv_r.1 hinv_l.2 hinv_r.2 h.le
+    exact inv_sblacken _ hc hh
+  | case3 _ _ h =>
+    exact ⟨sinvc_sR h hinv_l.1 hinv_r.1, sinvh_sR hinv_l.2 hinv_r.2 (by omega)⟩
+  | case4 => exact ⟨sinvc_sB hinv_l.1 hinv_r.1, sinvh_sB hinv_l.2 hinv_r.2 (by omega)⟩
 
 /-- Node count for `sjoinL` (Isabelle `size_joinL`). -/
 public theorem tsize_sjoinL (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × ℕ)) :
     tsize (sjoinL l x r) = tsize l + tsize r + 1 := by
-  induction r generalizing l with
-  | Leaf =>
-    simp [sjoinL, tsize, sR]
-  | Node l' kv r' ih =>
-    obtain ⟨x', ch⟩ := kv
-    obtain ⟨c', h'⟩ := ch
-    by_cases hb : sbh (Tree.Node l' (x', (c', h')) r') ≤ sbh l
-    · simp only [sjoinL, ite_eq_left hb]
-      simp [tsize, sR]
-    · simp only [sjoinL, ite_eq_right hb]
-      cases c' with
-      | Black =>
-        simp only [eq_self_iff_true, ite_true]
-        rw [tsize_sbaliL, ih]
-        simp [tsize]
-        omega
-      | Red =>
-        simp only [reduceCtorEq, ite_false]
-        have h : tsize (sR (sjoinL l x l') x' r') = tsize (sjoinL l x l') + tsize r' + 1 := rfl
-        rw [h, ih]
-        simp [tsize]
-        omega
+  fun_induction sjoinL l x r <;> grind [tsize, tsize_sbaliL, sR]
 
 /-- Node count for `sjoinR` (Isabelle `size_joinR`). -/
 public theorem tsize_sjoinR (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × ℕ)) :
     tsize (sjoinR l x r) = tsize l + tsize r + 1 := by
-  induction l generalizing r with
-  | Leaf =>
-    simp [sjoinR, tsize, sR]
-  | Node l' kv r' ihl ihr =>
-    obtain ⟨x', ch⟩ := kv
-    obtain ⟨c', h'⟩ := ch
-    by_cases hb : sbh (Tree.Node l' (x', (c', h')) r') ≤ sbh r
-    · simp only [sjoinR, ite_eq_left hb]
-      simp [tsize, sR]
-    · simp only [sjoinR, ite_eq_right hb]
-      cases c' with
-      | Black =>
-        simp only [eq_self_iff_true, ite_true]
-        rw [tsize_sbaliR, ihr]
-        simp [tsize]
-        omega
-      | Red =>
-        simp only [reduceCtorEq, ite_false]
-        have h : tsize (sR l' x' (sjoinR r' x r)) = tsize l' + tsize (sjoinR r' x r) + 1 := rfl
-        rw [h, ihr]
-        simp [tsize]
-        omega
+  fun_induction sjoinR l x r <;> grind [tsize, tsize_sbaliR, sR]
 
 /-- Node count for `sblacken` (Isabelle `size_blacken`). -/
 public theorem tsize_sblacken (t : Tree α (Color × ℕ)) : tsize (sblacken t) = tsize t := by
-  cases t with
-  | Leaf => rfl
-  | Node l kv r =>
-    obtain ⟨a, ch⟩ := kv
-    obtain ⟨c, h⟩ := ch
-    cases c with
-    | Black => rfl
-    | Red =>
-      by_cases hc : scol l = .Red ∨ scol r = .Red
-      · simp only [sblacken, ite_eq_left hc]
-        rfl
-      · simp only [sblacken, ite_eq_right hc]
+  fun_cases sblacken t <;> rfl
 
 /-- Node count for `sjoin` (Isabelle `join_size`). -/
 public theorem tsize_sjoin (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × ℕ)) :
     tsize (sjoin l x r) = tsize l + tsize r + 1 := by
-  by_cases h1 : sbh r < sbh l
-  · have hjoin : sjoin l x r = sblacken (sjoinR l x r) := by simp [sjoin, h1]
-    rw [hjoin, tsize_sblacken, tsize_sjoinR]
-  · by_cases h2 : sbh l < sbh r
-    · have hjoin : sjoin l x r = sblacken (sjoinL l x r) := by simp [sjoin, h1, h2]
-      rw [hjoin, tsize_sblacken, tsize_sjoinL]
-    · have hjoin : sjoin l x r =
-          (if scol l = .Black ∧ scol r = .Black then sR l x r else sB l x r) := by
-        simp [sjoin, h1, h2]
-      rw [hjoin]
-      by_cases h3 : scol l = .Black ∧ scol r = .Black
-      · rw [ite_eq_left h3]
-        rfl
-      · rw [ite_eq_right h3]
-        rfl
+  fun_cases sjoin l x r with
+  | case1 => rw [tsize_sblacken, tsize_sjoinR]
+  | case2 => rw [tsize_sblacken, tsize_sjoinL]
+  | case3 | case4 => rfl
 
 /-- The stored-height red–black `JoinData` instance (`Set2_Join`, `tree_rb`). -/
 public def sjoinData [LinearOrder α] : JoinData α (Color × ℕ) where
@@ -1079,37 +419,18 @@ public def srk (t : Tree α (Color × ℕ)) : ℕ := 2 * sbh t + (if scol t = .R
 /-- The rank is sandwiched between `2 * sbh t` and `2 * sbh t + 1`. -/
 public theorem srk_bounds (t : Tree α (Color × ℕ)) :
     2 * sbh t ≤ srk t ∧ srk t ≤ 2 * sbh t + 1 := by
-  cases t with
-  | Leaf => exact ⟨le_refl 0, Nat.zero_le _⟩
-  | Node l kv r =>
-    obtain ⟨a, ch⟩ := kv; obtain ⟨c, hst⟩ := ch
-    cases c with
-    | Black =>
-      constructor <;> simp only [srk, sbh, scol, reduceCtorEq, ite_false] <;> omega
-    | Red =>
-      constructor <;> simp only [srk, sbh, scol, eq_self_iff_true, ite_true] <;> omega
+  unfold srk
+  split <;> omega
 
 /-- Rank of a black-rooted tree. -/
 public theorem srk_of_scol_black (t : Tree α (Color × ℕ)) (h : scol t = .Black) :
     srk t = 2 * sbh t := by
-  cases t with
-  | Leaf => rfl
-  | Node l kv r =>
-    obtain ⟨a, ch⟩ := kv; obtain ⟨c, hst⟩ := ch
-    have hc : c = .Black := h
-    rw [hc]
-    rfl
+  simp [srk, h]
 
 /-- Rank of a red-rooted tree. -/
 public theorem srk_of_scol_red (t : Tree α (Color × ℕ)) (h : scol t = .Red) :
     srk t = 2 * sbh t + 1 := by
-  cases t with
-  | Leaf => simp [scol] at h
-  | Node l kv r =>
-    obtain ⟨a, ch⟩ := kv; obtain ⟨c, hst⟩ := ch
-    have hc : c = .Red := h
-    rw [hc]
-    rfl
+  simp [srk, h]
 
 /-- The balancing rule for the rank (AFP `rk_children`): the rank of a
 well-formed node is at least one more than the max of the children's
@@ -1118,39 +439,8 @@ public theorem srk_children {l r : Tree α (Color × ℕ)} {a : α} {c : Color} 
     (h : srbt (Tree.Node l (a, (c, hst)) r)) :
     max (srk l) (srk r) + 1 ≤ srk (Tree.Node l (a, (c, hst)) r) ∧
     srk (Tree.Node l (a, (c, hst)) r) ≤ min (srk l) (srk r) + 2 := by
-  have hb : sbh l = sbh r := h.2.1
-  have hsto : hst = if c = .Black then sbh l + 1 else sbh l := h.2.2.1
-  have hsinvc : c = .Red → scol l = .Black ∧ scol r = .Black := h.1.1
-  cases c with
-  | Black =>
-    simp only [eq_self_iff_true, ite_true] at hsto
-    cases hc1 : scol l with
-    | Black =>
-      cases hc2 : scol r with
-      | Black =>
-        simp only [srk, sbh.eq_2, scol.eq_2, hc1, hc2, eq_self_iff_true, ite_true,
-          reduceCtorEq, ite_false]
-        omega
-      | Red =>
-        simp only [srk, sbh.eq_2, scol.eq_2, hc1, hc2, eq_self_iff_true, ite_true,
-          reduceCtorEq, ite_false]
-        omega
-    | Red =>
-      cases hc2 : scol r with
-      | Black =>
-        simp only [srk, sbh.eq_2, scol.eq_2, hc1, hc2, eq_self_iff_true, ite_true,
-          reduceCtorEq, ite_false]
-        omega
-      | Red =>
-        simp only [srk, sbh.eq_2, scol.eq_2, hc1, hc2, eq_self_iff_true, ite_true,
-          reduceCtorEq, ite_false]
-        omega
-  | Red =>
-    simp only [reduceCtorEq, ite_false] at hsto
-    have hcol := hsinvc rfl
-    simp only [srk, sbh.eq_2, scol.eq_2, hcol.1, hcol.2, eq_self_iff_true, ite_true,
-      reduceCtorEq, ite_false]
-    omega
+  obtain ⟨⟨hc, -⟩, hb, hh, -⟩ := h
+  cases c <;> grind [srk, sbh, scol]
 
 /-- Every well-formed stored-height red–black tree satisfies the balancing
 rule (AFP `rule_bal`). -/
@@ -1171,35 +461,7 @@ public theorem srbt_rule_bal (t : Tree α (Color × ℕ)) (h : srbt t) :
 /-- Rank of `sblacken` (AFP `rk_blacken`). -/
 public theorem srk_sblacken (t : Tree α (Color × ℕ)) (h : sinvh t) :
     srk t ≤ srk (sblacken t) ∧ srk (sblacken t) ≤ 2 * sbh t + 2 := by
-  cases t with
-  | Leaf => exact ⟨le_refl 0, Nat.zero_le _⟩
-  | Node l kv r =>
-    obtain ⟨a, ch⟩ := kv; obtain ⟨c, hst⟩ := ch
-    have hb : sbh l = sbh r := h.1
-    have hsto : hst = if c = .Black then sbh l + 1 else sbh l := h.2.1
-    cases c with
-    | Black =>
-      simp only [eq_self_iff_true, ite_true] at hsto
-      have e : srk (sblacken (Tree.Node l (a, (.Black, hst)) r)) = 2 * hst := rfl
-      have e2 : srk (Tree.Node l (a, (.Black, hst)) r) = 2 * hst := rfl
-      have e3 : sbh (Tree.Node l (a, (.Black, hst)) r) = hst := rfl
-      rw [e, e2, e3]
-      exact ⟨le_refl _, by omega⟩
-    | Red =>
-      simp only [reduceCtorEq, ite_false] at hsto
-      by_cases hc : scol l = .Red ∨ scol r = .Red
-      · have h1 : sblacken (Tree.Node l (a, (.Red, hst)) r) = sB l a r := by
-          simp [sblacken, hc]
-        rw [h1]
-        simp only [srk, sB, sbh.eq_2, scol.eq_2, reduceCtorEq, ite_false, eq_self_iff_true,
-          ite_true]
-        omega
-      · have h1 : sblacken (Tree.Node l (a, (.Red, hst)) r) =
-            Tree.Node l (a, (.Red, hst)) r := by
-          simp [sblacken, hc]
-        rw [h1]
-        simp only [srk, sbh.eq_2, scol.eq_2, eq_self_iff_true, ite_true]
-        omega
+  fun_cases sblacken t <;> grind [sinvh, sbh, scol, sB, srk]
 
 /-- If `small` has smaller black height than `big`, and `t` satisfies `sinvh`, has the black
 height of `big`, is red whenever `big` is red and satisfies `sinvc` whenever `big` is black,
@@ -1255,54 +517,17 @@ public theorem srk_sjoinL (l r : Tree α (Color × ℕ)) (x : α) (hl : srbt l) 
 public theorem srk_sjoin (l r : Tree α (Color × ℕ)) (x : α) (hl : srbt l) (hr : srbt r) :
     max (srk l) (srk r) ≤ srk (sjoin l x r) ∧
     srk (sjoin l x r) ≤ max (srk l) (srk r) + 1 := by
-  rcases lt_trichotomy (sbh r) (sbh l) with h1 | h1 | h1
-  · have hjoin : sjoin l x r = sblacken (sjoinR l x r) := by simp [sjoin, h1]
-    rw [hjoin]
-    exact srk_sjoinR l r x hl hr h1
-  · have hbh : sbh l = sbh r := h1.symm
-    have hjoin : sjoin l x r =
-        (if scol l = .Black ∧ scol r = .Black then sR l x r else sB l x r) := by
-      simp [sjoin, show ¬ sbh r < sbh l by omega, show ¬ sbh l < sbh r by omega]
-    rw [hjoin]
-    by_cases hc1 : scol l = .Black
-    · by_cases hc2 : scol r = .Black
-      · rw [ite_eq_left ⟨hc1, hc2⟩]
-        have e1 : srk l = 2 * sbh l := srk_of_scol_black l hc1
-        have e2 : srk r = 2 * sbh r := srk_of_scol_black r hc2
-        have e3 : srk (sR l x r) = 2 * sbh l + 1 := rfl
-        constructor <;> omega
-      · have hc2' : scol r = .Red := by
-          cases h : scol r with
-          | Black => exact absurd h hc2
-          | Red => rfl
-        rw [ite_eq_right (by simp [hc1, hc2'])]
-        have e1 : srk l = 2 * sbh l := srk_of_scol_black l hc1
-        have e2 : srk r = 2 * sbh r + 1 := srk_of_scol_red r hc2'
-        have e3 : srk (sB l x r) = 2 * (sbh l + 1) := rfl
-        constructor <;> omega
-    · have hc1' : scol l = .Red := by
-        cases h : scol l with
-        | Black => exact absurd h hc1
-        | Red => rfl
-      by_cases hc2 : scol r = .Black
-      · rw [ite_eq_right (by simp [hc1', hc2])]
-        have e1 : srk l = 2 * sbh l + 1 := srk_of_scol_red l hc1'
-        have e2 : srk r = 2 * sbh r := srk_of_scol_black r hc2
-        have e3 : srk (sB l x r) = 2 * (sbh l + 1) := rfl
-        constructor <;> omega
-      · have hc2' : scol r = .Red := by
-          cases h : scol r with
-          | Black => exact absurd h hc2
-          | Red => rfl
-        rw [ite_eq_right (by simp [hc1', hc2'])]
-        have e1 : srk l = 2 * sbh l + 1 := srk_of_scol_red l hc1'
-        have e2 : srk r = 2 * sbh r + 1 := srk_of_scol_red r hc2'
-        have e3 : srk (sB l x r) = 2 * (sbh l + 1) := rfl
-        constructor <;> omega
-  · have hjoin : sjoin l x r = sblacken (sjoinL l x r) := by
-      simp [sjoin, show ¬ sbh r < sbh l by omega, show sbh l < sbh r from h1]
-    rw [hjoin]
-    exact srk_sjoinL l r x hl hr h1
+  fun_cases sjoin l x r with
+  | case1 h => exact srk_sjoinR l r x hl hr h
+  | case2 _ h => exact srk_sjoinL l r x hl hr h
+  | case3 h1 h2 h3 =>
+    have e : srk (sR l x r) = 2 * sbh l + 1 := rfl
+    rw [e, srk_of_scol_black l h3.1, srk_of_scol_black r h3.2]
+    omega
+  | case4 h1 h2 h3 =>
+    have e : srk (sB l x r) = 2 * (sbh l + 1) := rfl
+    rw [e]
+    cases hl : scol l <;> cases hr : scol r <;> simp_all only [srk] <;> grind
 
 /-- Monotonicity rule for the rank (AFP `rule_mono`). -/
 public theorem srbt_rule_mono {l r : Tree α (Color × ℕ)} {a : α} (hl : srbt l) (hr : srbt r) :
@@ -1362,124 +587,37 @@ public def Tsjoin (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × �
 public theorem TsjoinL_bound (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × ℕ))
     (hinvc_r : sinvc r) (hinvh_r : sinvh r) (hbh : sbh l ≤ sbh r) :
     TsjoinL l x r + 2 * sbh l ≤ 2 * sbh r + 1 + (if scol r = .Red then 1 else 0) := by
-  revert hinvc_r hinvh_r hbh
-  induction r generalizing l with
-  | Leaf =>
-    intro hinvc_r hinvh_r hbh
-    have h0 : sbh (Tree.Leaf : Tree α (Color × ℕ)) = 0 := rfl
-    have hT : TsjoinL l x (Tree.Leaf : Tree α (Color × ℕ)) = 1 := by
-      simp only [TsjoinL, sbh.eq_1, Nat.zero_le, ite_true]
-    rw [hT]
-    simp only [sbh.eq_1, scol.eq_1, reduceCtorEq, ite_false]
-    omega
-  | Node l' kv r' ih =>
-    intro hinvc_r hinvh_r hbh
-    obtain ⟨x', ch⟩ := kv; obtain ⟨c', h'⟩ := ch
-    have hinvc_l' : sinvc l' := hinvc_r.2.1
-    have hinvh_l' : sinvh l' := hinvh_r.2.2.1
-    have hbh_lr : sbh l' = sbh r' := hinvh_r.1
-    have hh' : h' = if c' = .Black then sbh l' + 1 else sbh l' := hinvh_r.2.1
-    have hNode : sbh (Tree.Node l' (x', (c', h')) r') = h' := rfl
-    by_cases hb : sbh (Tree.Node l' (x', (c', h')) r') ≤ sbh l
-    · simp only [TsjoinL, ite_eq_left hb]
-      omega
-    · simp only [TsjoinL, ite_eq_right hb]
-      cases c' with
-      | Black =>
-        simp only [eq_self_iff_true, ite_true] at hh'
-        simp only [scol.eq_2, reduceCtorEq, ite_false]
-        have hbh_l' : sbh l ≤ sbh l' := by omega
-        have hIH := ih l hinvc_l' hinvh_l' hbh_l'
-        have hX : (if scol l' = .Red then (1:ℕ) else 0) ≤ 1 := by split <;> omega
-        omega
-      | Red =>
-        simp only [reduceCtorEq, ite_false] at hh'
-        simp only [scol.eq_2, eq_self_iff_true, ite_true]
-        have hcol_l' : scol l' = .Black := (hinvc_r.1 rfl).1
-        have hbh_l' : sbh l ≤ sbh l' := by omega
-        have hIH := ih l hinvc_l' hinvh_l' hbh_l'
-        have hX : (if scol l' = .Red then (1:ℕ) else 0) = 0 := by simp [hcol_l']
-        omega
+  fun_induction TsjoinL l x r with
+  | case1 => omega
+  | case2 => grind [sbh]
+  | case3 _ _ _ _ c => cases c <;> grind [sinvc, sinvh, sbh, scol]
 
 /-- Bound for `TsjoinR` (AFP `T_joinR`). -/
 public theorem TsjoinR_bound (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Color × ℕ))
     (hinvc_l : sinvc l) (hinvh_l : sinvh l) (hbh : sbh r ≤ sbh l) :
     TsjoinR l x r + 2 * sbh r ≤ 2 * sbh l + 1 + (if scol l = .Red then 1 else 0) := by
-  revert hinvc_l hinvh_l hbh
-  induction l generalizing r with
-  | Leaf =>
-    intro hinvc_l hinvh_l hbh
-    have h0 : sbh (Tree.Leaf : Tree α (Color × ℕ)) = 0 := rfl
-    have hT : TsjoinR (Tree.Leaf : Tree α (Color × ℕ)) x r = 1 := by
-      simp only [TsjoinR, sbh.eq_1, Nat.zero_le, ite_true]
-    rw [hT]
-    simp only [sbh.eq_1, scol.eq_1, reduceCtorEq, ite_false]
-    omega
-  | Node l' kv r' ihl ihr =>
-    intro hinvc_l hinvh_l hbh
-    obtain ⟨x', ch⟩ := kv; obtain ⟨c', h'⟩ := ch
-    have hinvc_r' : sinvc r' := hinvc_l.2.2
-    have hinvh_r' : sinvh r' := hinvh_l.2.2.2
-    have hbh_lr : sbh l' = sbh r' := hinvh_l.1
-    have hh' : h' = if c' = .Black then sbh l' + 1 else sbh l' := hinvh_l.2.1
-    have hNode : sbh (Tree.Node l' (x', (c', h')) r') = h' := rfl
-    by_cases hb : sbh (Tree.Node l' (x', (c', h')) r') ≤ sbh r
-    · simp only [TsjoinR, ite_eq_left hb]
-      omega
-    · simp only [TsjoinR, ite_eq_right hb]
-      cases c' with
-      | Black =>
-        simp only [eq_self_iff_true, ite_true] at hh'
-        simp only [scol.eq_2, reduceCtorEq, ite_false]
-        have hbh_r' : sbh r ≤ sbh r' := by omega
-        have hIH := ihr r hinvc_r' hinvh_r' hbh_r'
-        have hX : (if scol r' = .Red then (1:ℕ) else 0) ≤ 1 := by split <;> omega
-        omega
-      | Red =>
-        simp only [reduceCtorEq, ite_false] at hh'
-        simp only [scol.eq_2, eq_self_iff_true, ite_true]
-        have hcol_r' : scol r' = .Black := (hinvc_l.1 rfl).2
-        have hbh_r' : sbh r ≤ sbh r' := by omega
-        have hIH := ihr r hinvc_r' hinvh_r' hbh_r'
-        have hX : (if scol r' = .Red then (1:ℕ) else 0) = 0 := by simp [hcol_r']
-        omega
+  fun_induction TsjoinR l x r with
+  | case1 => omega
+  | case2 => grind [sbh]
+  | case3 _ _ _ _ c => cases c <;> grind [sinvc, sinvh, sbh, scol]
 
 /-- Cost rule, right-heavy case (AFP `rule_cost_R`). -/
 public theorem srbt_rule_cost_R (l r : Tree α (Color × ℕ)) (x : α) (hl : srbt l)
     (hbh : sbh r < sbh l) : Tsjoin l x r + srk r ≤ srk l + 2 := by
   have hT : Tsjoin l x r = TsjoinR l x r := by simp [Tsjoin, hbh]
-  rw [hT]
-  have hB := TsjoinR_bound l x r hl.1 hl.2 (le_of_lt hbh)
-  cases hc : scol l with
-  | Red =>
-    have hsrk_l : srk l = 2 * sbh l + 1 := srk_of_scol_red l hc
-    have hif : (if scol l = .Red then (1:ℕ) else 0) = 1 := by simp [hc]
-    have hb2 := (srk_bounds r).2
-    omega
-  | Black =>
-    have hsrk_l : srk l = 2 * sbh l := srk_of_scol_black l hc
-    have hif : (if scol l = .Red then (1:ℕ) else 0) = 0 := by simp [hc]
-    have hb2 := (srk_bounds r).2
-    omega
+  have hB := TsjoinR_bound l x r hl.1 hl.2 hbh.le
+  have hb := (srk_bounds r).2
+  unfold srk at *
+  omega
 
 /-- Cost rule, left-heavy case (AFP `rule_cost_L`). -/
 public theorem srbt_rule_cost_L (l r : Tree α (Color × ℕ)) (x : α) (hr : srbt r)
     (hbh : sbh l < sbh r) : Tsjoin l x r + srk l ≤ srk r + 2 := by
-  have hT : Tsjoin l x r = TsjoinL l x r := by
-    simp [Tsjoin, show ¬ sbh r < sbh l by omega, hbh]
-  rw [hT]
-  have hB := TsjoinL_bound l x r hr.1 hr.2 (le_of_lt hbh)
-  cases hc : scol r with
-  | Red =>
-    have hsrk_r : srk r = 2 * sbh r + 1 := srk_of_scol_red r hc
-    have hif : (if scol r = .Red then (1:ℕ) else 0) = 1 := by simp [hc]
-    have hb2 := (srk_bounds l).2
-    omega
-  | Black =>
-    have hsrk_r : srk r = 2 * sbh r := srk_of_scol_black r hc
-    have hif : (if scol r = .Red then (1:ℕ) else 0) = 0 := by simp [hc]
-    have hb2 := (srk_bounds l).2
-    omega
+  have hT : Tsjoin l x r = TsjoinL l x r := by simp [Tsjoin, hbh, hbh.le]
+  have hB := TsjoinL_bound l x r hr.1 hr.2 hbh.le
+  have hb := (srk_bounds l).2
+  unfold srk at *
+  omega
 
 /-- Cost rule, equal-height case (AFP `rule_cost_EQ`). -/
 public theorem srbt_rule_cost_EQ (l r : Tree α (Color × ℕ)) (x : α) (h : sbh l = sbh r) :

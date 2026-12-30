@@ -71,10 +71,6 @@ private theorem myAdj_sh_ad {V : Type*} {G : SimpleGraph V} (v : V) :
     myAdj G (some (v, true)) none :=
   Or.inr (Or.inr (Or.inr (Or.inl ⟨v, rfl, rfl⟩)))
 
-private theorem myAdj_ad_sh {V : Type*} {G : SimpleGraph V} (v : V) :
-    myAdj G none (some (v, true)) :=
-  Or.inr (Or.inr (Or.inr (Or.inr ⟨v, rfl, rfl⟩)))
-
 private theorem myAdj_apex_left {V : Type*} {G : SimpleGraph V} {y : Option (V × Bool)}
     (h : myAdj G none y) : ∃ v, y = some (v, true) := by
   simp only [myAdj] at h

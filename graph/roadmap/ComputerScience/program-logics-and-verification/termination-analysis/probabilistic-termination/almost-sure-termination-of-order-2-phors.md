@@ -11,7 +11,10 @@ The scheme is part of the input; the order is fixed at $2$. For $r = 0$ both set
 
 ## Depends on
 
-- [Probabilistic higher-order recursion schemes](probabilistic-higher-order-recursion-schemes.md)
+- [Probabilistic higher-order recursion schemes](phors-scheme.md)
+- [Order of a probabilistic higher-order recursion scheme](phors-order.md)
+- [Termination probability of a probabilistic higher-order recursion scheme](phors-termination-probability.md)
+- [Almost-sure termination of a probabilistic higher-order recursion scheme](phors-almost-sure-termination.md)
 - [The arithmetical class Πₙ](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

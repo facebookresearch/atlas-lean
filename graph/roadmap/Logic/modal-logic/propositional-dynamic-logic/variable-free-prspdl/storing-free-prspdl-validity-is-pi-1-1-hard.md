@@ -14,7 +14,7 @@ The source does not name its reductions. Its proof (p. 30) ends by reducing the 
 
 - [PDL with parallel composition (PRSPDL)](../pdl-with-parallel-composition-prspdl.md)
 - [∗-separated PRSPDL models](star-separated-prspdl-models.md)
-- [Analytical hierarchy](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [The analytical class $\Pi^1_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/is-analytical-pi.md)
 - [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md)
 
 ## Proof depends on

@@ -13,11 +13,19 @@ Stability of switched linear systems, the joint spectral radius of finite sets o
 ## The planar lower bound
 
 - [Semialgebraicity of bounded-complexity Lyapunov certificates](semialgebraicity-of-bounded-lyapunov-certificates.md)
+- [Joint spectral radius with a rank-one generator](joint-spectral-radius-with-a-rank-one-generator.md)
+- [Fourth-order growth for projected rotations](fourth-order-growth-for-projected-rotations.md)
 - [Alternating joint spectral radius in Kozyakin's family](alternating-joint-spectral-radius-in-kozyakins-family.md)
-- [Stable planar matrix pairs are not a semialgebraic set](nonsemialgebraicity-of-stable-planar-matrix-pairs.md)
+- [Semialgebraic subsets of the real line](semialgebraic-subsets-of-the-real-line.md)
+- [Kozyakin's family is a semialgebraic curve of matrix pairs](kozyakins-family-is-a-semialgebraic-curve.md)
+- [Stable planar matrix pairs are not a semialgebraic set](stable-planar-matrix-pairs-are-not-semialgebraic.md)
 - [No uniform Lyapunov complexity bound for pairs of planar matrices](unbounded-lyapunov-complexity-for-planar-pairs.md)
 - [Two planar shears generate infinitely many directions](infinitely-many-directions-for-two-planar-shears.md)
-- [Unbounded polynomial Lyapunov degree for normalized shears](unbounded-polynomial-lyapunov-degree-for-normalized-shears.md)
+- [The joint spectral radius of a scaled pair of shears is strictly increasing](joint-spectral-radius-of-scaled-shears-is-increasing.md)
+- [Finiteness property of a matrix family](finiteness-property-of-a-matrix-family.md)
+- [The critical pair of scaled shears does not have the finiteness property](critical-shear-pair-lacks-the-finiteness-property.md)
+- [An extremal polynomial Lyapunov function gives the finiteness property](extremal-polynomial-lyapunov-function-gives-the-finiteness-property.md)
+- [Unbounded polynomial Lyapunov degree for normalized shears](polynomial-lyapunov-degree-is-unbounded-for-normalized-shears.md)
 
 ## The fixed-dimension undecidability argument
 

@@ -19,6 +19,12 @@ Identities and transformations of power series and exponential-type series: Lagr
 - [The sum of a power series is analytic on its ball of convergence](sum-analytic-on-ball-of-convergence.md)
 - [Substituting a bounded operator into a scalar power series](power-series-at-a-bounded-operator.md)
 
+## Taylor coefficients in several variables
+
+- [Iterated Fréchet derivatives of an analytic map are analytic](iterated-derivatives-of-an-analytic-map.md)
+- [Joint analyticity of multilinear evaluation](multilinear-evaluation.md)
+- [The iterated derivative as a sum over permutations](symmetrising-a-multilinear-coefficient.md)
+
 ## Geometric series in several variables
 
 - [The geometric series on the unit polydisc](the-geometric-series-on-the-unit-polydisc.md)
@@ -26,3 +32,7 @@ Identities and transformations of power series and exponential-type series: Lagr
 ## Differential equations for power series
 
 - [The normalized differential equation determines the exponential series](the-normalized-differential-equation-determines-the-exponential-series.md)
+
+## Convergence in a complex disc
+
+- [Coefficient bounds on smaller discs characterize power series convergence](coefficient-bounds-on-smaller-discs-characterize-power-series-convergence.md)

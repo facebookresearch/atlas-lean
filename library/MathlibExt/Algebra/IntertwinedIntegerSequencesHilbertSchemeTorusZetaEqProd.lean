@@ -1711,7 +1711,7 @@ private theorem signedCoeff (p : ℕ × ℤ) (r : ℤ) :
 
 private theorem row_coeff (n : ℕ) (hn : 0 < n) (r : ℤ) : (row n).coeff r = sSum n r + sSum n
     (-r) := by
-  rw [row, (kasselReutenauer_C_div_pow_eq_sum n hn).1, AddMonoidAlgebra.coeff_sum,
+  rw [row, (kasselReutenauer_C_div_pow_eq_sum n).1, AddMonoidAlgebra.coeff_sum,
       Finsupp.finsetSum_apply]
   simp only [signedCoeff, sum_add_distrib]
   exact congrArg₂ (· + ·) (slice n hn r) (slice n hn (-r))

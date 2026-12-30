@@ -23,7 +23,8 @@ $$
 ## Proof depends on
 
 - [Chambolle–Pock primal-dual hybrid gradient algorithm](chambolle-pock-primal-dual-algorithm.md)
-- [Firmly nonexpansive and averaged operators](../function-and-operator-interpolation/firmly-nonexpansive-and-averaged-operators.md)
+- [Firmly nonexpansive operators](../function-and-operator-interpolation/firmly-nonexpansive-and-averaged-operators/firmly-nonexpansive-operators.md)
+- [Firm nonexpansiveness through the complementary operator](../function-and-operator-interpolation/firmly-nonexpansive-and-averaged-operators/firm-nonexpansiveness-through-the-complementary-operator.md)
 - [Saddle points of the Lagrangian are primal–dual optimal pairs](../../../optimality-conditions-duality-and-subdifferentials/lagrange-duality/saddle-points-of-the-lagrangian.md)
 
 ## Sources

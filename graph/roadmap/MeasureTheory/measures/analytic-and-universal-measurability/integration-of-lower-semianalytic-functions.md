@@ -1,6 +1,6 @@
 # Integrating a lower semianalytic function against a stochastic kernel
 
-Let $X$ and $Y$ be Polish spaces, let $f : X \times Y \to [-\infty, \infty]$ be [lower semianalytic](semianalytic-functions.md), and let $q(dy \mid x)$ be a Borel-measurable [stochastic kernel](universally-measurable-stochastic-kernels.md) on $Y$ given $X$. Then the function $\lambda : X \to [-\infty, \infty]$,
+Let $X$ and $Y$ be Polish spaces, let $f : X \times Y \to [-\infty, \infty]$ be [lower semianalytic](../semianalytic-functions/lower-semianalytic-functions.md), and let $q(dy \mid x)$ be a Borel-measurable [stochastic kernel](universally-measurable-stochastic-kernels.md) on $Y$ given $X$. Then the function $\lambda : X \to [-\infty, \infty]$,
 
 $$\lambda(x) = \int f(x, y) \, q(dy \mid x),$$
 
@@ -8,7 +8,7 @@ is lower semianalytic, where each integral is taken through the completion of $q
 
 ## Depends on
 
-- [Lower and upper semianalytic functions](semianalytic-functions.md)
+- [Lower semianalytic functions](../semianalytic-functions/lower-semianalytic-functions.md)
 - [Universally measurable stochastic kernels](universally-measurable-stochastic-kernels.md)
 - [Analytic sets are universally measurable](analytic-sets-are-universally-measurable.md)
 

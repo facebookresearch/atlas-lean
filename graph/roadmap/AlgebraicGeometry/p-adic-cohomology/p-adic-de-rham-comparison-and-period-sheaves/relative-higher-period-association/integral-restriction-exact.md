@@ -1,8 +1,6 @@
 # Restriction of scalars to the inverse image of $\hat{\mathbb{Z}}_p$ is exact
 
-Let
-$f : X \to Y$ be a proper smooth morphism of smooth, locally Noetherian analytic spaces over the
-base realization $B$ of $K$ (`RelativeScope`), with the given period, base-change, point-projection,
+Given a morphism $f : X \to Y$ over the base realization $B$ of $K$ (no separate `RelativeScope` hypothesis is needed for scalar restriction exactness), with the given period, base-change, point-projection,
 local-system and relative de Rham data of $f$, the given data `H` associating the integral local
 system $L$ on $X$ with a filtered vector bundle with connection (`BaseData`), and the standing
 technical hypotheses on the sheaf and module categories involved (such as the existence of

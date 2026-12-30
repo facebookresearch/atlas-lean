@@ -16,7 +16,9 @@ $t - 1$ for the constant sequence.
 
 ## Depends on
 
-- [Skolem, positivity and bounded reachability problems for LRS](skolem-positivity-and-bounded-reachability-problems-for-lrs.md)
+- [Matrix presentations of integer linear recurrence sequences](lrs-matrix-presentation.md)
+- [Positivity of an integer linear recurrence sequence](lrs-positivity.md)
+- [The matrix Skolem problem](matrix-skolem-problem.md)
 
 ## Proof depends on
 

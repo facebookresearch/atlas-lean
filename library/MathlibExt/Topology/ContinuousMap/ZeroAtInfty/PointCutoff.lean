@@ -92,9 +92,4 @@ theorem exists_point_cutoff
     (x : X) : ∃ φ : C₀(X, ℂ), φ x = 1 ∧ ‖φ‖ ≤ 1 :=
   ⟨pointCutoff x, pointCutoff_apply x, norm_pointCutoff_le x⟩
 
-private theorem pointCutoff_lch
-    {X : Type u} [TopologicalSpace X] [T2Space X] [LocallyCompactSpace X]
-    (x : X) : pointCutoff x x = 1 ∧ ‖pointCutoff x‖ ≤ 1 :=
-  ⟨pointCutoff_apply x, norm_pointCutoff_le x⟩
-
 end ZeroAtInftyContinuousMap

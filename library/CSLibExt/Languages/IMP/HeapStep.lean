@@ -279,13 +279,14 @@ theorem Safe.of_steps {cfg cfg' : HConfig} (hsafe : Safe cfg)
 
 namespace HStep
 
-/-- **Adding a frame heap preserves the ability to step.** Let $h$ and $h_f$ be disjoint heaps,
+/-- **Adding a frame heap preserves the ability to step.** Let $h$ and $h_f$ be heaps (no
+disjointness assumption is needed),
 $c$ a heap command and $s$ a store. If the configuration $(c, s, h)$ can take a small step, then
 so can $(c, s, h \cup h_f)$.
 
 Allocation may choose a different fresh address on the larger heap. -/
 theorem exists_step_frame {c : HeapCmd} {s : State} {h hf : Heap}
-    (_hd : Heap.Disjoint h hf) (hex : ∃ cfg', HStep (c, s, h) cfg') :
+    (hex : ∃ cfg', HStep (c, s, h) cfg') :
     ∃ cfg', HStep (c, s, h ∪ hf) cfg' := by
   have key : ∀ {cfg cfg' : HConfig} {hf : Heap}, HStep cfg cfg' →
       ∃ cfg'', HStep (cfg.1, cfg.2.1, cfg.2.2 ∪ hf) cfg'' := by

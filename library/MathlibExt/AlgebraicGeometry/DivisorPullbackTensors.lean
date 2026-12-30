@@ -30,14 +30,16 @@ open AlgebraicLineBundleFamilies LineBundleTaskContracts NativeTensorComparisons
 open GeometricHiggsFamilies
 open scoped TensorProduct
 
-variable {X Y : Scheme.{0}} (f : X ⟶ Y)
+universe u
+
+variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
 private abbrev pb := PresheafOfModules.PullbackMonoidal.pb (TopologicalSpace.Opens.map f.base) f.c
 private abbrev pf := PresheafOfModules.PullbackMonoidal.pf (TopologicalSpace.Opens.map f.base) f.c
 private abbrev pa := PresheafOfModules.PullbackMonoidal.adj (TopologicalSpace.Opens.map f.base) f.c
 private abbrev sa := Scheme.Modules.pullbackPushforwardAdjunction f
 
-private abbrev up (Z : Scheme.{0}) (A : ModulePresheaves Z) (U : Z.Opens) (s : A.obj (op U)) :=
+private abbrev up (Z : Scheme.{u}) (A : ModulePresheaves Z) (U : Z.Opens) (s : A.obj (op U)) :=
   ((moduleAdjunction Z).unit.app A).app' (op U) s
 
 private abbrev prePull (A : ModulePresheaves Y) (U : Y.Opens) (s : A.obj (op U)) :
@@ -89,7 +91,7 @@ private def comparison (M N : Y.Modules) :
     asIso (pairComparison X ((pb f).obj M.val) ((pb f).obj N.val)) ≪≫
     NativeTensorComparisons.tensorIso ((pullIso f).symm.app M) ((pullIso f).symm.app N)
 
-private abbrev pbEv {Z : Scheme.{0}} {A B : Z.Modules} (k : A ⟶ B) (U : Z.Opens)
+private abbrev pbEv {Z : Scheme.{u}} {A B : Z.Modules} (k : A ⟶ B) (U : Z.Opens)
     (s : Γ(A, U)) := (k.val.app (op U)).hom s
 
 private lemma pullIso_inv_apply (M : Y.Modules) (U : Y.Opens) (s : Γ(M, U)) :
@@ -135,7 +137,7 @@ private lemma pulled_tensor_ext {M N : Y.Modules} {G : X.Modules}
   apply ((sa f).homEquiv _ _).injective
   exact SheafTensorSections.tensor_hom_ext Y M N h
 
-private lemma tensor_map_pure {Z : Scheme.{0}} {M M' N N' : Z.Modules} (a : M ⟶ M') (b : N ⟶ N')
+private lemma tensor_map_pure {Z : Scheme.{u}} {M M' N N' : Z.Modules} (a : M ⟶ M') (b : N ⟶ N')
     (U : Z.Opens) (s : Γ(M, U)) (t : Γ(N, U)) :
     pbEv (tensorMap a b) U (localTensor M N U s t) =
       localTensor M' N' U (pbEv a U s) (pbEv b U t) :=

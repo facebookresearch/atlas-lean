@@ -8,7 +8,10 @@ Induction on $j' - i$: write $c(i, j')$ and $c(i', j)$ with their optimal roots 
 
 ## Depends on
 
-- [The quadrangle inequality and monotonicity on intervals](quadrangle-inequality.md)
+- [The quadrangle inequality](quadrangle-inequality-on-intervals.md)
+- [Monotonicity on intervals](monotonicity-on-intervals.md)
+- [The interval recurrence](interval-recurrence.md)
+- [Knuth's weight for binary search trees](knuth-weight.md)
 
 ## Sources
 

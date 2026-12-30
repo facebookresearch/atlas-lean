@@ -62,7 +62,7 @@ private lemma norm_fderiv_le_of_norm_le_one_sub {F : ℂ → ℂ} {C₀ α m : �
 
 theorem arc_segment_bound
     (F : ℂ → ℂ) (C₀ : ℝ) (α : ℝ) (ρ : ℝ) (t₁ t₂ : ℝ)
-    (hC₀ : 0 ≤ C₀) (_hα_pos : 0 < α) (hα_le : α ≤ 1)
+    (hC₀ : 0 ≤ C₀) (hα_le : α ≤ 1)
     (hρ_pos : 0 < ρ) (hρ_le : ρ ≤ 1)
     (hdiff : DifferentiableOn ℝ F (Metric.ball 0 1))
     (hgrad : SatisfiesGradientBound F C₀ α)
@@ -229,7 +229,7 @@ theorem holder_boundary_of_gradient_bound
           |t₁ - t₂| hρ_pos hρ_le
       have hL3 := radial_segment_bound F C α t₂ hC_nn hα_pos hα_le hcont hdiff hgrad
           |t₁ - t₂| hρ_pos hρ_le
-      have hL2 := arc_segment_bound F C α |t₁ - t₂| t₁ t₂ hC_nn hα_pos hα_le
+      have hL2 := arc_segment_bound F C α |t₁ - t₂| t₁ t₂ hC_nn hα_le
           hρ_pos hρ_le hdiff hgrad le_rfl
       have htri : ‖F (circleMap 0 1 t₁) - F (circleMap 0 1 t₂)‖ ≤
           ‖F (circleMap 0 1 t₁) - F (circleMap 0 (1 - |t₁ - t₂|) t₁)‖ +

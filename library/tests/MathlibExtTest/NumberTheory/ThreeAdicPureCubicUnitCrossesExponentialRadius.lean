@@ -13,7 +13,7 @@ import MathlibExt.NumberTheory.ThreeAdicPureCubicUnitCrossesExponentialRadius
 open MetaMathlibExt
 
 example {K : Type*} [NormedField K] [NormedAlgebra ℚ_[3] K] [IsUltrametricDist K]
-    (hK : Module.finrank ℚ_[3] K = 3) (t : K) (ht : t ^ 3 = 2) :
+    (t : K) (ht : t ^ 3 = 2) :
     ‖(t - 1) ^ 3 - 1‖ ^ 2 < ‖(t - 1) - 1‖ ^ 2 := by
-  obtain ⟨_,_,_,_,h,j⟩ := norm_cbrt_two_sub_one_pow_three_sub_one_sq_lt hK t ht
+  obtain ⟨_,_,_,_,h,j⟩ := norm_cbrt_two_sub_one_pow_three_sub_one_sq_lt t ht
   exact h.trans j

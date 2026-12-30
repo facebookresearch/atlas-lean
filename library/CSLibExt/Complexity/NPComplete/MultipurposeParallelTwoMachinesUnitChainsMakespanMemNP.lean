@@ -14,7 +14,7 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
@@ -46,21 +46,21 @@ open Cslib.Complexity.PolynomialEncoding FrameLoop
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 
-private abbrev Inst := MultipurposeParallelTwoMachinesUnitChainsMakespanInstance
-private abbrev Pairs := List (ℕ × ℕ)
-private abbrev Job := List (ℕ × List ℕ)
+public abbrev Inst := MultipurposeParallelTwoMachinesUnitChainsMakespanInstance
+public abbrev Pairs := List (ℕ × ℕ)
+public abbrev Job := List (ℕ × List ℕ)
 
 /-! ### Certifying which arcs may be discarded -/
 
-private def via (E R : Pairs) (e : ℕ × ℕ) : Prop :=
+public def via (E R : Pairs) (e : ℕ × ℕ) : Prop :=
   ∃ f ∈ E, f.2 = e.2 ∧ (e.1, f.1) ∈ R
 
-private def justified (E R : Pairs) : Prop := ∀ e ∈ R, e ∈ E ∨ via E R e
+public def justified (E R : Pairs) : Prop := ∀ e ∈ R, e ∈ E ∨ via E R e
 
-private def forks (E R : Pairs) : Prop :=
+public def forks (E R : Pairs) : Prop :=
   ∀ e ∈ E, ∀ f ∈ E, via E R e ∨ via E R f ∨ e = f ∨ (e.1 ≠ f.1 ∧ e.2 ≠ f.2)
 
-private def respects (S E : Pairs) : Prop :=
+public def respects (S E : Pairs) : Prop :=
   ∀ e ∈ E, e.1 < S.length ∧ e.2 < S.length ∧
     (S.getD e.1 (0, 0)).2 < (S.getD e.2 (0, 0)).2
 
@@ -113,7 +113,7 @@ private theorem chains_of_forks {i : Inst} {R : Pairs} {t : Fin i.1.2.1.length �
     · exact (h.2 rfl).elim
 
 open Classical in
-private noncomputable def table (n : ℕ) (E : Pairs) : Pairs :=
+public noncomputable def table (n : ℕ) (E : Pairs) : Pairs :=
   (((List.finRange n) ×ˢ (List.finRange n)).filter fun p =>
     decide (Relation.TransGen (Prec E) p.1 p.2)).map fun p => (p.1.val, p.2.val)
 
@@ -121,7 +121,7 @@ private theorem mem_table {n : ℕ} {E : Pairs} {e : ℕ × ℕ} : e ∈ table n
     ∃ j k : Fin n, Relation.TransGen (Prec E) j k ∧ (j.val, k.val) = e := by
   simp [table, List.mem_product]
 
-private theorem table_complete (i : Inst) (hw : WellFormed i) :
+public theorem table_complete (i : Inst) (hw : WellFormed i) :
     justified i.2 (table i.1.2.1.length i.2) ∧ forks i.2 (table i.1.2.1.length i.2) := by
   let n := i.1.2.1.length
   let R := table n i.2
@@ -164,16 +164,16 @@ private theorem table_complete (i : Inst) (hw : WellFormed i) :
 
 /-! ### Reading the schedule -/
 
-private def row (K : ℕ) (job : Job) (s : ℕ × ℕ) : Prop :=
+public def row (K : ℕ) (job : Job) (s : ℕ × ℕ) : Prop :=
   s.2 < K ∧ job.length = 1 ∧ ∀ o ∈ job,
     o.1 = 1 ∧ (∀ m ∈ o.2, m = 1 ∨ m = 2) ∧ s.1 ∈ o.2
 
-private def good (i : Inst) (S R : Pairs) : Prop :=
+public def good (i : Inst) (S R : Pairs) : Prop :=
   i.1.1 = 2 ∧ S.length = i.1.2.1.length ∧
   (∀ p ∈ i.1.2.1.zip S, row i.1.2.2 p.1 p.2) ∧ S.Nodup ∧ respects S i.2 ∧
     justified i.2 R ∧ forks i.2 R
 
-private theorem sound {i : Inst} {S R : Pairs} (h : good i S R) :
+public theorem sound {i : Inst} {S R : Pairs} (h : good i S R) :
     WellFormed i ∧ MultipurposeParallelTwoMachinesUnitChainsMakespanFeasible i := by
   obtain ⟨hm, hl, rows, distinct, arcs, valid, hf⟩ := h
   let slot := fun j : Fin i.1.2.1.length => S.getD j.val (0, 0)
@@ -293,7 +293,7 @@ private theorem complete {i : Inst} (hw : WellFormed i)
 
 /-! ### Raw verifier -/
 
-private abbrev Bits := List Bool
+public abbrev Bits := List Bool
 private abbrev pack (x y : Bits) := delimit x ++ y
 private abbrev num (x : Bits) := decodeNat x
 private abbrev pair (x : Bits) := (num (firstFrame x), num (afterFrame x))
@@ -340,7 +340,7 @@ private def uniqueTest (S : Bits) : Bool :=
   allF (fun _ p => canonical (firstFrame p) && canonical (afterFrame p)) [] S &&
     FrameCount.countCheck false S [true, true]
 
-private def checkRaw (x w : Bits) : Bool :=
+@[no_expose] public def checkRaw (x w : Bits) : Bool :=
   let E := afterFrame x
   let S := firstFrame w
   let c := pack E (afterFrame w)
@@ -517,7 +517,7 @@ private theorem uniqueTest_iff {s : Bits} {S : Pairs} (hs : bitDecode s = some S
     have hbs := (Option.some.inj hb).symm
     exact ⟨hbs, hbs.symm ▸ hd.map hinj⟩
 
-private theorem checkRaw_iff {x w : Bits} {i : Inst} {S R : Pairs} (hx : bitDecode x = some i)
+public theorem checkRaw_iff {x w : Bits} {i : Inst} {S R : Pairs} (hx : bitDecode x = some i)
     (hw : bitDecode w = some (S, R)) :
     checkRaw x w = true ↔ firstFrame w = bitEncode S ∧ good i S R := by
   classical
@@ -594,7 +594,7 @@ private theorem polyUnique {S : Bits → Bits} (hS : IsPolyTime S) :
     canonical (afterFrame p)) (combine Bool.and (can (polyAfterFrame.comp polyFirstFrame))
       (can (polyAfterFrame.comp polyAfterFrame))) (polyConst []) hS) count
 
-private theorem polyCheck {X W : Bits → Bits} (hX : IsPolyTime X) (hW : IsPolyTime W) :
+public theorem polyCheck {X W : Bits → Bits} (hX : IsPolyTime X) (hW : IsPolyTime W) :
     IsPolyTime fun s => checkRaw (X s) (W s) := by
   have F := polyFirstFrame
   have A := polyAfterFrame
@@ -660,12 +660,12 @@ private theorem data_bound {x : Bits} {i : Inst} (hx : bitDecode x = some i) :
   simp only [List.length_append, length_delimit]
   exact ⟨hlen.trans (by omega), hsize.trans (by omega)⟩
 
-private noncomputable def budget : Polynomial ℕ :=
+public noncomputable def budget : Polynomial ℕ :=
   let B := Polynomial.X + Polynomial.C 2
   let perPair := Polynomial.C 6 * B + Polynomial.C 3
   Polynomial.C 2 * (B * perPair) + 1 + B * B * perPair
 
-private theorem short {x : Bits} {i : Inst} {S : Pairs} (hx : bitDecode x = some i)
+public theorem short {x : Bits} {i : Inst} {S : Pairs} (hx : bitDecode x = some i)
     (h : good i S (table i.1.2.1.length i.2)) :
     (bitEncode (S, table i.1.2.1.length i.2)).length ≤ budget.eval x.length := by
   let B := x.length + 2

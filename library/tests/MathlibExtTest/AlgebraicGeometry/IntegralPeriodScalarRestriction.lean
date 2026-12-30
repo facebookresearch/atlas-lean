@@ -81,7 +81,7 @@ private theorem uniquePostLift_of_iso {D : Type*} [Category* D] {V W : D}
   simp
 
 -- Unique lifting through the actual derived comparison on every bounded-below complex.
-example (h : RelativeScope p B X Y f) (K₀ : CochainComplex.Plus (Modules (Zhat p X.left PX))) :
+example (K₀ : CochainComplex.Plus (Modules (Zhat p X.left PX))) :
     let F := (NativeRestrictionCohomologyMaps.restrictX
       (baseZ (p := p) (K := K) (B := B) (X := X) (Y := Y) (f := f)
         (PX := PX) (PY := PY) (E := E) (Q := Q))
@@ -89,7 +89,7 @@ example (h : RelativeScope p B X Y f) (K₀ : CochainComplex.Plus (Modules (Zhat
       (baseZScalar (p := p) (K := K) (B := B) (X := X) (Y := Y) (f := f)
         (PX := PX) (PY := PY) (E := E) (Q := Q) (N := N) (PS := PS)))
     UniquePostLift (F.rightDerivedFunctorPlusUnit.app K₀) := by
-  let witness := integralRestrictionExact p K B X Y f PX PY E Q N PS h
+  let witness := integralRestrictionExact p K B X Y f PX PY E Q N PS
   exact @uniquePostLift_of_iso _ _ _ _ _ (witness.unitIso K₀)
 
 end MathlibExtTest.AlgebraicGeometry.IntegralPeriodScalarRestriction

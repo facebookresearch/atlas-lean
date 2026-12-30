@@ -1,6 +1,6 @@
 # Gibbs' conditioning principle (finite alphabet)
 
-Let $Q > 0$ be a distribution on a finite alphabet and $\Gamma$ a set of distributions satisfying
+Let $Q > 0$ be a positive weight function on a finite alphabet (dropping $\sum Q = 1$, $P^* \in \overline{\Gamma}$, and $D(P^* \| Q) = r$ is derived here) and $\Gamma$ a set of distributions satisfying
 (III.21) in the explicit form of [Sanov's theorem for finite alphabets](sanov-theorem-for-finite-alphabets.md):
 $r \le D(P\|Q)$ on $\Gamma$, and $n$-types $s_n$, in $\Gamma$ for all large $n$, with
 $D(P_{s_n}\|Q) \to r$. Since $Q > 0$, $D(\Gamma\|Q) < \infty$ for nonempty $\Gamma$, so this form is

@@ -55,15 +55,6 @@ Fermat conditions and the equation contradict the sign of the source.
 
 namespace MathlibExt.Analysis.PDE.ScalarParabolicComparison
 
-private theorem hasDerivAt_add_const {f : ℝ → ℝ} {f' x C : ℝ}
-    (hf : HasDerivAt f f' x) :
-    HasDerivAt (fun y => f y + C) f' x :=
-  (hasDerivAt_add_const_iff C).mpr hf
-
-private theorem hasDerivAt_affine {a b x : ℝ} :
-    HasDerivAt (fun y => a * y + b) a x :=
-  (hasDerivAt_add_const_iff b).mpr (hasDerivAt_const_mul a)
-
 private theorem isMinOn_hasDerivAt_le_zero {f : ℝ → ℝ} {f' x : ℝ}
     (hf : HasDerivAt f f' x)
     {s : Set ℝ} (hmin : IsMinOn f s x) (hmem : s ∈ nhdsWithin x (Set.Iio x)) :

@@ -19,7 +19,9 @@ Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The source is machine-generated proof code built around a proof-extraction
 framework; the statement and proof are reused here with that machinery
-removed and the name restated in Mathlib style.
+removed and the name restated in Mathlib style. Two source hypotheses that the
+others imply (a right identity for `F`, and injectivity of `e`) are dropped; the
+source statements are special cases, as the theorem docstrings record.
 
 The upstream NOTICE also credits Mathlib as a whole:
 https://github.com/leanprover-community/mathlib4
@@ -50,7 +52,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Let `F` be a holomorphic map defined on `B(0, ρ) × B(0, ρ)` in `ℂ^g` that is a local commutative
 group law: `0` is a two-sided identity, and `F` is commutative and associative wherever the
-relevant values stay in `B(0, ρ)`. Then `F` has a local exponential map: a holomorphic map `e`
+relevant values stay in `B(0, ρ)`. (Only the left identity is assumed; the right one follows
+from commutativity.) Then `F` has a local exponential map: a holomorphic map `e`
 near `0`, tangent to the identity at `0`, injective on a ball and covering a neighborhood of
 `0`, with `e (v + w) = F (e v) (e w)`.
 
@@ -756,7 +759,6 @@ private theorem exists_openPartialHomeomorph_of_hasFDerivAt_id {f : E → E}
 variable [CompleteSpace E] in
 private theorem core (hρ : 0 < ρ) (hF2 : ContDiffOn ℂ 2 (uc F) (S ρ))
     (hzero_left : ∀ v ∈ ball (0 : E) ρ, F 0 v = v)
-    (hzero_right : ∀ v ∈ ball (0 : E) ρ, F v 0 = v)
     (hcomm : ∀ v w : E, v ∈ ball (0 : E) ρ → w ∈ ball (0 : E) ρ → F v w = F w v)
     (hassoc : ∀ u v w : E, u ∈ ball (0 : E) ρ → v ∈ ball (0 : E) ρ → w ∈ ball (0 : E) ρ →
       F u v ∈ ball (0 : E) ρ → F v w ∈ ball (0 : E) ρ → F (F u v) w = F u (F v w)) :
@@ -769,6 +771,8 @@ private theorem core (hρ : 0 < ρ) (hF2 : ContDiffOn ℂ 2 (uc F) (S ρ))
       (∀ v w : E, v ∈ ball (0 : E) r → w ∈ ball (0 : E) r → v + w ∈ ball (0 : E) r →
         e (v + w) = F (e v) (e w)) ∧
       (∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ ball (0 : E) δ, ∃ v ∈ ball (0 : E) r, e v = x) := by
+  have hzero_right : ∀ v ∈ ball (0 : E) ρ, F v 0 = v := fun v hv =>
+    (hcomm v 0 hv (zero_mem_ball hρ)).trans (hzero_left v hv)
   obtain ⟨r₀, hr₀p, hr₀, hunit⟩ := exists_radius_isUnit hρ hF2 hzero_left
   have hω := fun u (hu : u ∈ ball (0 : E) r₀) => hasFDerivAt_ω hF2 hr₀ hunit hu
   have hωc := continuousOn_ω hF2 hr₀ hunit
@@ -906,10 +910,15 @@ private theorem contDiffOn_two_of_differentiableOn {g : ℕ} {ρ : ℝ}
 end glue
 
 private theorem eq_of_additive_of_hasFDerivAt {k : E → E} {A : E →L[ℂ] E} {s : ℝ}
-    (hk0 : k 0 = 0)
     (hadd : ∀ v w : E, v ∈ ball (0 : E) s → w ∈ ball (0 : E) s → v + w ∈ ball (0 : E) s →
       k (v + w) = k v + k w)
     (hA : HasFDerivAt k A 0) {v : E} (hv : v ∈ ball (0 : E) s) : k v = A v := by
+  have hk0 : k 0 = 0 := by
+    have hs : (0 : E) ∈ ball (0 : E) s :=
+      mem_ball_self (lt_of_le_of_lt (norm_nonneg v) (mem_ball_zero_iff.mp hv))
+    have h := hadd 0 0 hs hs (by rwa [add_zero])
+    rw [add_zero] at h
+    simpa using h
   have hhalf_mem : ∀ m : ℕ, ((2 : ℂ)⁻¹ ^ m) • v ∈ ball (0 : E) s := by
     intro m
     rw [mem_ball_zero_iff] at hv ⊢
@@ -1034,7 +1043,7 @@ private theorem core_unique {r : ℝ} (hr : 0 < r) (F : E → E → E)
         (hsumr (hkr2 (hs₂s₁ hv)) (hkr2 (hs₂s₁ hw))),
       hek (hs₂s₁ hv), hek (hs₂s₁ hw)]
   have hklin : ∀ v ∈ ball (0 : E) s₂, k v = A v := fun v hv =>
-    eq_of_additive_of_hasFDerivAt hk0 hkadd hkA hv
+    eq_of_additive_of_hasFDerivAt hkadd hkA hv
   refine ⟨s₂, hs₂p, min_le_right _ _, fun v hv => ⟨?_, ?_⟩⟩
   · rw [← hklin v hv]; exact hr2r (hkr2 (hs₂s₁ hv))
   · rw [← hklin v hv]; exact (hek (hs₂s₁ hv)).symm
@@ -1044,13 +1053,15 @@ end
 /-- A holomorphic commutative local group law on a ball of `ℂ^g` has a local exponential map:
 a holomorphic map `e` with `e 0 = 0` and derivative the identity at `0`, injective on a ball
 `B(0, r)` and mapping it into `B(0, ρ)`, with `e (v + w) = F (e v) (e w)` whenever `v`, `w` and
-`v + w` lie in `B(0, r)`, and whose image contains a ball around `0`. -/
+`v + w` lie in `B(0, r)`, and whose image contains a ball around `0`.
+Only the left identity `F 0 v = v` is assumed: the right identity `F v 0 = v` follows from it
+and commutativity. The source statement, which also assumes the right identity, is the special
+case. -/
 theorem exists_localExp_of_differentiableOn_of_comm_of_assoc
     {g : ℕ} {ρ : ℝ} (hρ : 0 < ρ) (F : (Fin g → ℂ) → (Fin g → ℂ) → (Fin g → ℂ))
     (hF : DifferentiableOn ℂ (fun p : (Fin g → ℂ) × (Fin g → ℂ) => F p.1 p.2)
       (Metric.ball (0 : Fin g → ℂ) ρ ×ˢ Metric.ball (0 : Fin g → ℂ) ρ))
     (hzero_left : ∀ v ∈ Metric.ball (0 : Fin g → ℂ) ρ, F 0 v = v)
-    (hzero_right : ∀ v ∈ Metric.ball (0 : Fin g → ℂ) ρ, F v 0 = v)
     (hcomm : ∀ v w : Fin g → ℂ, v ∈ Metric.ball (0 : Fin g → ℂ) ρ →
       w ∈ Metric.ball (0 : Fin g → ℂ) ρ → F v w = F w v)
     (hassoc : ∀ u v w : Fin g → ℂ, u ∈ Metric.ball (0 : Fin g → ℂ) ρ →
@@ -1068,19 +1079,20 @@ theorem exists_localExp_of_differentiableOn_of_comm_of_assoc
         e (v + w) = F (e v) (e w)) ∧
       (∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ Metric.ball (0 : Fin g → ℂ) δ,
         ∃ v ∈ Metric.ball (0 : Fin g → ℂ) r, e v = x) :=
-  core hρ (contDiffOn_two_of_differentiableOn F hF) hzero_left hzero_right hcomm hassoc
+  core hρ (contDiffOn_two_of_differentiableOn F hF) hzero_left hcomm hassoc
 
-/-- Let `e` be a local exponential map of `F` on `B(0, r)`, as produced by
-`LocalGroupLaw.exists_localExp_of_differentiableOn_of_comm_of_assoc`: holomorphic, injective,
-with `e 0 = 0`, derivative the identity at `0`, and `e (v + w) = F (e v) (e w)`. Let `h` be a map
+/-- Let `e` be a local exponential map of `F` on `B(0, r)`, such as the one produced by
+`LocalGroupLaw.exists_localExp_of_differentiableOn_of_comm_of_assoc`: holomorphic, with
+`e 0 = 0`, derivative the identity at `0`, and `e (v + w) = F (e v) (e w)`. Let `h` be a map
 on `B(0, s)` with `h 0 = 0`, `h (v + w) = F (h v) (h w)` and derivative `A` at `0`. Then near `0`
-the map `h` factors as `e ∘ A`. Only differentiability of `h` at `0` is needed. -/
+the map `h` factors as `e ∘ A`. Only differentiability of `h` at `0` is needed, and `e` need not
+be injective on `B(0, r)`: the inverse function theorem makes it injective near `0`. The source
+statement, which also assumes `e` injective on `B(0, r)`, is the special case. -/
 theorem exists_ball_eq_localExp_comp_fderiv_of_map_add
     {g : ℕ} {r : ℝ} (hr : 0 < r) (F : (Fin g → ℂ) → (Fin g → ℂ) → (Fin g → ℂ))
     (e : (Fin g → ℂ) → (Fin g → ℂ)) (he0 : e 0 = 0)
     (he : DifferentiableOn ℂ e (Metric.ball (0 : Fin g → ℂ) r))
     (hde : HasFDerivAt e (ContinuousLinearMap.id ℂ (Fin g → ℂ)) 0)
-    (hinj : Set.InjOn e (Metric.ball (0 : Fin g → ℂ) r))
     (hhom : ∀ v w : Fin g → ℂ, v ∈ Metric.ball (0 : Fin g → ℂ) r →
       w ∈ Metric.ball (0 : Fin g → ℂ) r → v + w ∈ Metric.ball (0 : Fin g → ℂ) r →
       e (v + w) = F (e v) (e w))
@@ -1095,6 +1107,14 @@ theorem exists_ball_eq_localExp_comp_fderiv_of_map_add
   have heC : ContDiffAt ℂ 1 e 0 :=
     ((Complex.contDiffOn_infty_of_differentiableOn_pi Metric.isOpen_ball he).of_le
       (WithTop.coe_le_coe.mpr le_top)).contDiffAt (Metric.ball_mem_nhds _ hr)
-  exact core_unique hr F e he0 heC hde hinj hhom hs h hh0 hhhom A hA
+  -- `e` is injective on a smaller ball, by the inverse function theorem
+  obtain ⟨H, hHcoe, h0s, -, -, -, -⟩ := exists_openPartialHomeomorph_of_hasFDerivAt_id heC he0 hde
+  obtain ⟨r₁, hr₁, hsub⟩ := Metric.mem_nhds_iff.mp
+    (Filter.inter_mem (H.open_source.mem_nhds h0s) (Metric.ball_mem_nhds (0 : Fin g → ℂ) hr))
+  have hinj : Set.InjOn e (Metric.ball (0 : Fin g → ℂ) r₁) := by
+    rw [← hHcoe]; exact H.injOn.mono fun v hv => (hsub hv).1
+  obtain ⟨s', hs', hs's, hmain⟩ := core_unique hr₁ F e he0 heC hde hinj
+    (fun v w hv hw hvw => hhom v w (hsub hv).2 (hsub hw).2 (hsub hvw).2) hs h hh0 hhhom A hA
+  exact ⟨s', hs', hs's, fun v hv => ⟨(hsub (hmain v hv).1).2, (hmain v hv).2⟩⟩
 
 end LocalGroupLaw

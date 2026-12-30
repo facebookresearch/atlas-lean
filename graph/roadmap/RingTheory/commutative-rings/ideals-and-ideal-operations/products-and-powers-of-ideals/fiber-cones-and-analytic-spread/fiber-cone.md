@@ -15,6 +15,8 @@ Here $I^0=R$, so the component of degree zero is $k$. In every degree the quotie
 - [Quotient ring of a commutative ring by an ideal](../../quotient-ring.md)
 - [Quotient module](../../../../../Algebra/modules/quotient-module.md)
 - [Graded Algebra](../../../homogeneous-ideals-and-their-radicals/graded-algebra.md)
+- [A product of left ideals lies in the right factor](../ideal-product-in-right-factor.md)
+- [Right multiplication by the whole semiring preserves a two-sided ideal](../two-sided-ideal-times-the-whole-semiring.md)
 
 ## Proof depends on
 

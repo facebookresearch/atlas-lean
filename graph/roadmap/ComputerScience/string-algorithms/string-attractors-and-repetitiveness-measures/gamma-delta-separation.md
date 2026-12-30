@@ -9,7 +9,7 @@ Let $S_\infty$ have $\mathtt{b}$ at the positions $2^j$ ($j \ge 0$) and $\mathtt
 ## Depends on
 
 - [Substring complexity $\delta$](substring-complexity.md)
-- [String attractors](string-attractor.md)
+- [String attractors](../../../TheoryOfComputation/np-completeness/strings-and-puzzles/string-sequence-and-phylogeny-problems/string-problems/is-string-attractor.md)
 
 ## Proof depends on
 

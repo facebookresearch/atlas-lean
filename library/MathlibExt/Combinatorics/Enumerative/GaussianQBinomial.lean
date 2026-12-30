@@ -250,20 +250,6 @@ private lemma mem_desc (n : ℕ) (w : Fin n → Fin 2) (j : Fin n) :
   · rintro ⟨he, h2, hlt⟩
     exact ⟨he, partner n j, partner_succ n j he h2, hlt⟩
 
-private lemma fin2_of_lt (a b : Fin 2) (h : a < b) : a = 0 ∧ b = 1 := by
-  have hlt : a.val < b.val := h
-  have hai := a.isLt
-  have hbi := b.isLt
-  have ha : a.val = 0 := by omega
-  have hb : b.val = 1 := by omega
-  constructor
-  · apply Fin.ext
-    show a.val = (0 : Fin 2).val
-    rw [ha]; rfl
-  · apply Fin.ext
-    show b.val = (1 : Fin 2).val
-    rw [hb]; rfl
-
 private lemma ps_empty_desc (n : ℕ) (w : Fin n → Fin 2) (h : psb n w = true) :
     descSet n w = ∅ := by
   have hall := of_decide_eq_true h

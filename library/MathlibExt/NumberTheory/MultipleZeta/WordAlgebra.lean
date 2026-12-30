@@ -205,10 +205,6 @@ theorem zWordPNat_mem_hOne (l : List PNat) :
       rw [FreeMonoid.ofList_append]
     exact wordSubmonoidHOne.mul_mem hk ih
 
-theorem zWord_mem_hOne (idx : Index) :
-    zWord idx ∈ wordSubmonoidHOne :=
-  zWordPNat_mem_hOne idx.pnatEntries
-
 theorem exists_hoffmanBlock_eq_xWord_mul_yWord (k : PNat) (hk : 2 ≤ k.val) :
     ∃ u, hoffmanBlock k = xWord * u * yWord := by
   refine ⟨FreeMonoid.ofList (List.replicate (k.val - 2) false), ?_⟩
@@ -293,7 +289,7 @@ theorem mem_hZero_iff_support_subset (a : FreeAlgebra ℚ Bool) :
 
 theorem zMonomial_mem_hOne (idx : Index) : zMonomial idx ∈ hOne := by
   rw [mem_hOne_iff_support_subset]
-  simpa [zMonomial] using zWord_mem_hOne idx
+  simpa [zMonomial, zWord] using zWordPNat_mem_hOne idx.pnatEntries
 
 theorem zMonomial_mem_hZero (idx : Index) (h : IsHZeroIndex idx) :
     zMonomial idx ∈ hZero := by

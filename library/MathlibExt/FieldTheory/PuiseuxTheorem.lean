@@ -976,13 +976,6 @@ private theorem exists_root_monic {K : Type*} [Field K]
     (hf : f.Monic) (hn : 0 < f.natDegree) : ∃ x, f.IsRoot x :=
   exists_root_monic_of_natDegree_le (K := K) f.natDegree f hf hn le_rfl
 
-private theorem hahnSeries_isAlgClosed {K : Type*} [Field K]
-    [IsAlgClosed K] [CharZero K] : IsAlgClosed (HahnSeries Rat K) := by
-  apply IsAlgClosed.of_exists_root
-  intro f hf hirr
-  exact exists_root_monic f hf
-    (natDegree_pos_iff_degree_pos.mpr (degree_pos_of_irreducible hirr))
-
 end puiseux
 
 end

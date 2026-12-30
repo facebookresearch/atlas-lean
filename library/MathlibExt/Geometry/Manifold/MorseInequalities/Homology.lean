@@ -129,14 +129,17 @@ private def altSum (x : ℕ → ℤ) (k : ℕ) : ℤ :=
 private lemma altSum_zero (x : ℕ → ℤ) : altSum x 0 = x 0 := by
   simp [altSum]
 
-private lemma altSum_succ (x : ℕ → ℤ) (k : ℕ) : altSum x (k + 1) = x (k + 1) - altSum x k := by
+/-- **Successor recurrence for alternating sums.** The next partial sum is the new term minus
+the preceding partial sum. -/
+lemma altSum_succ (x : ℕ → ℤ) (k : ℕ) :
+    (∑ j ∈ Finset.range (k + 1 + 1), (-1 : ℤ) ^ (k + 1 - j) * x j) =
+      x (k + 1) - ∑ j ∈ Finset.range (k + 1), (-1 : ℤ) ^ (k - j) * x j := by
   have h : ∀ j ∈ Finset.range (k + 1),
       (-1 : ℤ) ^ (k + 1 - j) * x j = -((-1) ^ (k - j) * x j) := by
     intro j hj
     rw [Finset.mem_range] at hj
     rw [show k + 1 - j = k - j + 1 by omega, pow_succ]
     ring
-  simp only [altSum]
   rw [Finset.sum_range_succ, Finset.sum_congr rfl h, Finset.sum_neg_distrib, Nat.sub_self,
     pow_zero, one_mul]
   ring
@@ -153,7 +156,7 @@ private lemma altSum_key (u v w a b c kf : ℤ → ℤ) (hw : ∀ z, w z = a z +
     norm_num at h1
     linarith [hw 0, hu 0, hv 0]
   | succ k ih =>
-    rw [altSum_succ, altSum_succ, altSum_succ]
+    simp only [altSum, altSum_succ] at ih ⊢
     have h1 := hc ((k : ℤ) + 1 + 1)
     rw [show (k : ℤ) + 1 + 1 - 1 = k + 1 by ring] at h1
     push_cast

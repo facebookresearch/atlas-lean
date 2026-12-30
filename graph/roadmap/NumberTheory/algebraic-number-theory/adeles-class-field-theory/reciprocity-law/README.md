@@ -14,5 +14,6 @@ Sections V.5, VII.7, VII.8 and VIII.4.
 - [The local invariants of a global class in H² sum to zero](sum-of-local-invariants.md)
 - [The global Artin map is trivial on principal idèles](artin-map-trivial-on-principal-ideles.md)
 - [Global reciprocity law](global-reciprocity-law.md)
+- [The global Artin map is surjective and open](the-global-artin-map-is-surjective-and-open.md)
 - [The global Artin map on the Galois group of the maximal abelian extension](artin-map-on-the-maximal-abelian-extension.md)
 - [Fundamental class of global class field theory](fundamental-class.md)

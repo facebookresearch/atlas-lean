@@ -227,20 +227,19 @@ theorem mutant_block (t y : ℝ) (x : Fin 4 → ℝ) (j : Fin 2 → ℝ) :
   fin_cases k <;>
     simp [mutantInfections, mutantTransfers, mulVec, dotProduct, Fin.sum_univ_two, L, M] <;> ring
 
-/-- **Mutant reproduction number and linear invasion criterion.** For nonnegative resident
-and mutant traits $t,y$ and nonnegative resident state $(S,I₁,I₂,R)$, set $L=a_t I₁+α₂ I₂$
+/-- **Mutant reproduction number and linear invasion criterion.** For a real resident trait $t$,
+a nonnegative mutant trait $y$, and nonnegative resident state $(S,I₁,I₂,R)$, set $L=a_t I₁+α₂ I₂$
 using first-stage transmission $a_t$. Suppose $d=n_y+δ+σL$ and $e=ν₂+δ$ are positive, where
 $n_y$ is mutant progression. The spectral radius of the infection matrix times the inverse
 transfer matrix is $(a_y/d+(n_y/d)(α₂/e))(S+σI₁)$. The difference of those matrices
 (infections minus transfers) has an eigenvalue of positive real part exactly when this
 number exceeds one. At the endemic state this gives the invasion reproduction number;
-the identity for other frozen states and the spectral criterion are derived here. The
-restriction $t ≥ 0$ retains the model's trait domain; the algebra does not need it once
-$d>0$ is assumed.
+the identity for other frozen states and the spectral criterion are derived here. The source
+assumes $t ≥ 0$; the algebra does not need it once $d>0$ is assumed.
 
 Source: C. M. Saad-Roy et al., *Superinfection and the evolution of an initial asymptomatic
 stage*, Royal Society Open Science 8 (2021), equation (2.3) (not read; unverified). -/
-theorem mutant_reproduction_number {t y : ℝ} (_ht : 0 ≤ t) (hy : 0 ≤ y)
+theorem mutant_reproduction_number {t y : ℝ} (hy : 0 ≤ y)
     {x : Fin 4 → ℝ} (hx : 0 ≤ x) (h₁ : 0 < p.progression y + p.δ +
       p.σ * (p.transmission t * x 1 + p.α₂ * x 2)) (h₂ : 0 < (p.ν₂ : ℝ) + p.δ) :
     let d := p.progression y + p.δ + p.σ * (p.transmission t * x 1 + p.α₂ * x 2)
@@ -314,7 +313,7 @@ theorem equal_latency_neutral {t : ℝ} (ht : 0 ≤ t) (h₁ : 0 < p.progression
   have hd := add_pos_of_pos_of_nonneg h₁ (mul_nonneg p.sigma_pos.le hL)
   have e₁ : x 0 * L - (p.progression t + p.δ) * x 1 = 0 := congrFun eq 1
   have e₂ : p.progression t * x 1 - ((p.ν₂ : ℝ) + p.δ) * x 2 = 0 := congrFun eq 2
-  rw [(p.mutant_reproduction_number ht ht hx hd h₂).1]
+  rw [(p.mutant_reproduction_number ht hx hd h₂).1]
   have he : (p.transmission t + p.progression t * (p.α₂ / ((p.ν₂ : ℝ) + p.δ))) * x 1 = L := by
     rw [add_mul, mul_assoc, mul_comm (p.α₂ / _ : ℝ), ← mul_assoc, sub_eq_zero.mp e₂]
     dsimp [L]

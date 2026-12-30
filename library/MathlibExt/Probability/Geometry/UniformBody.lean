@@ -157,7 +157,8 @@ theorem dimensionBodySupremum_le_lawSupremum (n : ℕ) :
   apply iSup_le
   intro K
   rw [← bodyLogConcaveLaw_isotropicConstant K]
-  exact lawIsotropicConstant_le_dimensionSupremum (bodyLogConcaveLaw K)
+  exact le_iSup (fun μ : LogConcaveLaw n => ENNReal.ofReal (lawIsotropicConstant μ))
+    (bodyLogConcaveLaw K)
 
 theorem bodySupremum_le_fullDimensionalLawSupremum :
     bodySupremum ≤ fullDimensionalLawSupremum := by

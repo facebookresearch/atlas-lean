@@ -1,8 +1,8 @@
 # McKenzie Compaction Length and Magma Solitary Waves
 
-McKenzie (1984) and Scott and Stevenson (1984) state that, in McKenzie's two-phase theory of melt migration, the compaction length sets the scale of dispersion, and that the one-dimensional magma equation has a one-parameter family of solitary porosity waves whose speed increases with amplitude.
+In McKenzie's two-phase theory of melt migration, the compaction length sets the length scale for the dispersion relation and solitary-wave profiles below.
 
-Let melt of viscosity $\mu$ percolate through a matrix with shear viscosity $\eta$ and bulk viscosity $\zeta$. The permeability is $k_{\phi}=k_0(\phi/\phi_0)^n$ with exponent $n>1$, and the background porosity is $\phi_0\ll1$. Let $\Delta\rho$ be the melt–matrix density contrast. McKenzie (1984) defines the compaction length and the percolation speed as
+Let melt of viscosity $\mu$ percolate through a matrix with shear viscosity $\eta$ and bulk viscosity $\zeta$. The permeability is $k_{\phi}=k_0(\phi/\phi_0)^n$ with real exponent $n>1$, where $k_0$ is the permeability at the background porosity $\phi_0\ll1$. Let $\Delta\rho$ be the melt–matrix density contrast and $g$ the gravitational acceleration. McKenzie (1984) defines the compaction length and the percolation speed as
 
 $$\delta_c=\sqrt{\frac{k_0\left(\zeta+\frac{4}{3}\eta\right)}{\mu}},\qquad w_0=\frac{k_0\Delta\rho\,g}{\mu\phi_0}.$$
 
@@ -10,31 +10,27 @@ Scale porosity by $\phi_0$, the vertical coordinate $z$ (pointing upward) by $\d
 
 $$\partial_t\phi+\partial_z\left(\phi^n\right)-\partial_z\left(\phi^n\,\partial_z\partial_t\phi\right)=0.$$
 
-The theorem has three parts.
+For any real exponent $n>1$ and scaled peak porosity $A>1$, the theorem has three parts.
 
-1. **Dispersion.** Barcilon and Richter (1986) state that small perturbations $\phi=1+\epsilon e^{i(\kappa z-\omega t)}$ obey, to first order in $\epsilon$,
+1. **Dispersion.** For all real wave numbers $\kappa$ and frequencies $\omega$, the mode $\psi(z,t)=\cos(\kappa z-\omega t)$ satisfies the linearized equation
+
+    $$\partial_t\psi+n\,\partial_z\psi-\partial_z^2\partial_t\psi=0$$
+
+    at every $(z,t)\in\mathbb{R}^2$ if and only if
 
     $$\omega=\frac{n\kappa}{1+\kappa^2}.$$
 
-2. **Solitary waves.** Scott and Stevenson (1984) and Barcilon and Richter (1986) state that for every amplitude $A>1$ there is a unique speed $c>n$ such that
+2. **Solitary waves.** There is exactly one real speed $c>n$ that satisfies
 
-    $$\int_1^A\frac{c(s-1)-(s^n-1)}{s^n}\,ds=0,$$
+    $$\int_1^A\frac{c(s-1)-(s^n-1)}{s^n}\,ds=0$$
 
-    and a traveling wave $\phi=f(z-ct)$ that is unique up to translation, even about its maximum $f=A$, and satisfies $1<f\leq{A}$ and $f\to1$ exponentially as $|z-ct|\to\infty$, and that, with $\xi=z-ct$, the profile satisfies
+    and admits exactly one profile $f:\mathbb{R}\to\mathbb{R}$ with all the following properties, including item 3. In the traveling coordinate $\xi=z-ct$, the profile is even and of class $C^2$, with $f(0)=A$ and $1<f(\xi)\leq A$ for every real $\xi$. There are constants $\alpha,C>0$ such that $|f(\xi)-1|\leq C e^{-\alpha|\xi|}$ for every $\xi$. The profile satisfies the first integral
 
-    $$\frac{1}{2}\left(f'\right)^2=\int_1^f\frac{c(s-1)-(s^n-1)}{c\,s^n}\,ds.$$
+    $$\frac{1}{2}\left(f'(\xi)\right)^2=\int_1^{f(\xi)}\frac{c(s-1)-(s^n-1)}{c\,s^n}\,ds\qquad(\xi\in\mathbb{R}).$$
 
-3. **Explicit case $n=3$.** Scott and Stevenson (1984) state that the speed is $c=2A+1$ and that, with the peak at $\xi=0$, the profile is given implicitly for $1<f\leq{A}$ by
+3. **Explicit case $n=3$.** If $n=3$, then $c=2A+1$ and for every $\xi$ with $1<f(\xi)<A$ the value $y=f(\xi)$ satisfies
 
-    $$|\xi|=\sqrt{A+\tfrac{1}{2}}\left[2\sqrt{A-f}+\frac{1}{\sqrt{A-1}}\ln\frac{\sqrt{A-1}+\sqrt{A-f}}{\sqrt{A-1}-\sqrt{A-f}}\right].$$
-
-## Depends on
-
-- [Darcy law with intrinsic permeability and hydraulic head](../../../Physics/fluid-mechanics/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
-
-## Proof depends on
-
-- [Darcy law with intrinsic permeability and hydraulic head](../../../Physics/fluid-mechanics/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
+    $$|\xi|=\sqrt{A+\tfrac{1}{2}}\left[2\sqrt{A-y}+\frac{1}{\sqrt{A-1}}\ln\frac{\sqrt{A-1}+\sqrt{A-y}}{\sqrt{A-1}-\sqrt{A-y}}\right].$$
 
 ## Sources
 

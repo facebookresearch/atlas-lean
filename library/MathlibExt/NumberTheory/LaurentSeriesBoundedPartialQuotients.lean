@@ -520,14 +520,16 @@ public theorem laurentMobius_sub_identity [Fintype K] (A B C D : Polynomial K)
 /-- **Difference identities for a Möbius–Frobenius fixed point.** Let $K$ be a finite field with
 $q$ elements, let $A, B, C, D \in K[x]$ with $\Delta = AD - BC \ne 0$, and let
 $\alpha \in K((x^{-1}))$ be irrational with $\alpha = (A \alpha^q + B) / (C \alpha^q + D)$. Let
-$P, Q \in K[x]$ with $Q \ne 0$, put $R_1 = DP - BQ$, $S_1 = -CP + AQ$, $R_2 = AP^q + BQ^q$ and
+$P, Q \in K[x]$, put $R_1 = DP - BQ$, $S_1 = -CP + AQ$, $R_2 = AP^q + BQ^q$ and
 $S_2 = CP^q + DQ^q$, and assume $S_1 \ne 0$ and $S_2 \ne 0$. Then
 $\alpha^q - R_1 / S_1 = \Delta (Q \alpha - P) / ((A - C \alpha) S_1)$ and
 $\alpha - R_2 / S_2 = \Delta (Q \alpha - P)^q / ((C \alpha^q + D) S_2)$.
 
 For $C \ne 0$ the conditions $S_1 \ne 0$ and $S_2 \ne 0$ say $P/Q \ne A/C$ and
-$(P/Q)^q \ne -D/C$. The source also assumes $\gcd(A, B, C, D) = 1$ and that $P/Q$ is a
-convergent of $\alpha$ in lowest terms; the identities do not need these hypotheses.
+$(P/Q)^q \ne -D/C$. Chaichana, Chitmung and Laohakosol assume $Q \ne 0$,
+$\gcd(A, B, C, D) = 1$, and that $P/Q$ is a
+convergent of $\alpha$ in lowest terms; the general identities without those assumptions are
+proved here.
 
 Source: Tuangrat Chaichana, Natthaphong Chitmung, and Vichian Laohakosol, *Certain Algebraic
 Formal Laurent Series with Bounded Partial Quotients*, INTEGERS 26 (2026), Article A57,
@@ -536,7 +538,7 @@ public theorem laurentMobius_sub_identities [Fintype K] (A B C D : Polynomial K)
     (hΔ : A * D - B * C ≠ 0) (α : LaurentSeries K) (hα : LaurentIsIrrational α)
     (hfix : α = (polyToLaurentInv A * α ^ Fintype.card K + polyToLaurentInv B) /
       (polyToLaurentInv C * α ^ Fintype.card K + polyToLaurentInv D))
-    (P Q : Polynomial K) (_hQ : Q ≠ 0) (hS₁ : -C * P + A * Q ≠ 0)
+    (P Q : Polynomial K) (hS₁ : -C * P + A * Q ≠ 0)
     (hS₂ : C * P ^ Fintype.card K + D * Q ^ Fintype.card K ≠ 0) :
     α ^ Fintype.card K - polyToLaurentInv (D * P - B * Q) / polyToLaurentInv (-C * P + A * Q) =
         polyToLaurentInv (A * D - B * C) * (polyToLaurentInv Q * α - polyToLaurentInv P) /

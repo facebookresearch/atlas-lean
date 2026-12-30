@@ -37,11 +37,11 @@ universe uB uE uF
 variable {B : Type uB} [NonUnitalCStarAlgebra B]
 variable [PartialOrder Bᵐᵒᵖ] [StarOrderedRing Bᵐᵒᵖ]
 variable {E : Type uE} [NormedAddCommGroup E] [NormedSpace ℂ E]
-  [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E] [CompleteSpace E]
+  [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E]
 variable {F : Type uF} [NormedAddCommGroup F] [NormedSpace ℂ F]
-  [SMul Bᵐᵒᵖ F] [CStarModule Bᵐᵒᵖ F] [CompleteSpace F]
+  [SMul Bᵐᵒᵖ F] [CStarModule Bᵐᵒᵖ F]
 
-omit [StarOrderedRing Bᵐᵒᵖ] [CompleteSpace E] [CompleteSpace F] in
+omit [StarOrderedRing Bᵐᵒᵖ] in
 /-- Let `B` be a possibly nonunital complex C-star algebra with a partial order on `Bᵐᵒᵖ`, and let
 `E` and `F` be normed right C-star modules over `B` with compatible complex normed-space
 structures. Let `g : ℕ → E` be a sequence such that the complex span of all `g n <• b`
@@ -65,9 +65,11 @@ private lemma apply_mem_of_dense_span (L : CStarModule.AdjointableOperator B E F
     (hC.preimage L.toContinuousLinearMap.continuous) x
 
 /-- Let B be a possibly nonunital complex C-star algebra and let the factors be normed right
-C-star modules over B, with their coefficient-valued inner products. If E and F are complete
-countably generated right Hilbert B-modules, their two-factor Hilbert-module product is
-countably generated. -/
+C-star modules over B, with their coefficient-valued inner products. If E and F are countably
+generated, their two-factor C-star-module product is countably generated.
+
+Completeness of E and F is not needed. The statement for complete countably generated right
+Hilbert B-modules, whose product is again a Hilbert B-module, is the special case. -/
 theorem prod
     (hE : CStarModule.IsCountablyGenerated (B := B) (E := E))
     (hF : CStarModule.IsCountablyGenerated (B := B) (E := F)) :

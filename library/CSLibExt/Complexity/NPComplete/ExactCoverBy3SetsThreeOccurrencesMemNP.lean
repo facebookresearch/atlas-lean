@@ -26,7 +26,7 @@ import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import all CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import MathlibExt.Combinatorics.InfiniteWord.GeneralizedThueMorseSequence
@@ -58,12 +58,12 @@ listed twice in the members of `S` together; and that `S` has `q` members.
 The section on helpers copied from other modules collects the declarations copied or closely
 adapted from other modules: the normalizing scan `natStep`, `natFinish`, `scan_nat_aux`,
 `scan_nat` and the lemma `unframeBits_frames` of `CSLibExt.Complexity.NPComplete.KAnonymityMemNP`,
-the lemma `blocks_of_decode` of `CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop`,
 and the verifier `verify`, its decoding lemmas and `polyVerify` of
 `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`. `checkRaw_eq`, `polyCheckRaw` and
 the proof of membership follow that module too; the SUBSET SUM test `sumOkRaw` and the
 multiplicity lemmas `countCheck_bitEncode` and `countCheck_two` adapt helpers of
 `CSLibExt.Complexity.NPComplete.KAnonymityMemNP`, as their docstrings say.
+`frameMap_of_decode` reuses `FrameLoop.blocks_of_decode`.
 -/
 
 @[expose] public section
@@ -252,17 +252,6 @@ private theorem unframeBits_frames (zs : List (List Bool)) :
     unfold unframeBits at ih ⊢
     rw [blocks_frame, ih]
     simp
-
-/-- A raw list that decodes as a list is a sequence of frames whose payloads decode as its
-entries. Copy of the private lemma `blocks_of_decode` of `FrameLoop.lean`. -/
-private theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bool}
-    {as : List α} (h : bitDecode (α := List α) x = some as) :
-    ∃ bs, undelimitBlocks x = some bs ∧
-      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨bs, hb, List.mapM_eq_some_iff_forall₂.mp hm⟩
-
 
 /-- **The verifier** for a raw check `R`: the instance and the certificate decode, and `R`
 accepts them. Adapted from `verify` of `ConjunctiveBooleanQueryMemNP.lean`. -/

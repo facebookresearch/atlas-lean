@@ -11,6 +11,7 @@ Locales and frames. A *frame* is a complete lattice in which finite meets distri
 - [Category of bornological spaces](category-of-bornological-spaces/README.md)
 - [Category of uniform spaces](category-of-uniform-spaces/README.md)
 - [Category of topological pairs](category-of-topological-pairs/README.md)
+- [Homotopies between maps of topological pairs](homotopy-of-pair-maps.md)
 - [Euclidean spheres and disks as spaces](euclidean-spheres-and-disks-as-spaces/README.md)
 - [Alexandrov-discrete spaces and preorders](alexandrov-discrete-spaces-and-preorders/README.md)
 - [Locales and the frame of open sets](locales-and-the-frame-of-open-sets/README.md)

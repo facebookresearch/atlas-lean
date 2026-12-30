@@ -24,6 +24,7 @@ For $\mathcal{N}=1$ the central charges vanish and $\mathfrak{g}$ is the $\mathc
 
 - [Coleman–Mandula theorem](coleman-mandula-theorem.md)
 - [Four-dimensional N = 1 super-Poincaré Lie superalgebra](super-poincare-lie-superalgebra.md)
+- [Four-dimensional N-extended super-Poincaré Lie superalgebra with central charges](extended-super-poincare-lie-superalgebra.md)
 
 ## Proof depends on
 
@@ -32,7 +33,7 @@ For $\mathcal{N}=1$ the central charges vanish and $\mathfrak{g}$ is the $\mathc
 
 ## Expansion
 
-The node needs, beyond the prerequisites listed on the Coleman–Mandula page: the definition of a real Lie superalgebra and of its unitary representations by graded operators; graded tensor products of one-particle states with fermion statistics, and the graded action of odd symmetry generators on them; and the finite-dimensional representation theory of $\mathfrak{sl}(2,\mathbb{C})$ used to show that the odd generators transform in $(\tfrac12,0)\oplus(0,\tfrac12)$. A good expansion first states the $\mathcal{N}$-extended super-Poincaré algebra with central charges as a planned definition page, then splits the proof into: the odd generators commute with translations and are Weyl spinors; the anticommutator of $Q$ and $\bar Q$ is proportional to $\sigma^\mu P_\mu$ with a positive-definite coefficient matrix that can be normalized to $\delta^I_J$; and the anticommutator of two $Q$'s is central.
+The node needs, beyond the prerequisites listed on the Coleman–Mandula page: the definition of a real Lie superalgebra and of its unitary representations by graded operators; graded tensor products of one-particle states with fermion statistics, and the graded action of odd symmetry generators on them; and the finite-dimensional representation theory of $\mathfrak{sl}(2,\mathbb{C})$ used to show that the odd generators transform in $(\tfrac12,0)\oplus(0,\tfrac12)$. The $\mathcal{N}$-extended super-Poincaré algebra with central charges has [its own definition page](extended-super-poincare-lie-superalgebra.md). A good expansion splits the proof into: the odd generators commute with translations and are Weyl spinors; the anticommutator of $Q$ and $\bar Q$ is proportional to $\sigma^\mu P_\mu$ with a positive-definite coefficient matrix that can be normalized to $\delta^I_J$; and the anticommutator of two $Q$'s is central.
 
 ## Sources
 

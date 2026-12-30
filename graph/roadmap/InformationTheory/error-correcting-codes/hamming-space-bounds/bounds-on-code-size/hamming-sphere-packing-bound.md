@@ -1,18 +1,12 @@
 # Hamming bound
 
-Let $\alpha$ be a finite alphabet with $q \ge 2$ letters, and let $n$ and
+Let $\alpha$ be an arbitrary finite alphabet of size $q$ (Guruswami, Rudra, and Sudan assume $q \ge 2$; the sphere-packing bound for every finite alphabet is derived here), and let $n$ and
 $t$ be natural numbers. If $C$ is a set of words of length $n$ over $\alpha$ in which any two
 distinct words are at Hamming distance at least $2t + 1$, then
 
 $$|C| \sum_{i=0}^{t} \binom{n}{i} (q - 1)^i \le q^n.$$
 
-The proof packs disjoint radius-$t$ Hamming balls around the codewords into the ambient space:
-the distance hypothesis forces the balls apart (any overlap would give a triangle-inequality
-contradiction), and each ball contains exactly $\sum_{i=0}^{t} \binom{n}{i} (q - 1)^i$ words.
-
-This is the $q$-ary generalization of Hamming's binary sphere-packing bound. The original paper
-assumes binary words and derives the $2^n$ form; the same disjoint-ball counting argument gives
-the formula above for an arbitrary finite alphabet.
+This is the $q$-ary generalization of Hamming's binary sphere-packing bound.
 
 ## Background
 

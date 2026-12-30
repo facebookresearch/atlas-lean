@@ -32,7 +32,7 @@ exponential clock, not that any sample obeys it.
 
 - `EarthScience.decay_hasDerivAt`: `N(t) = N0*exp(-λ*t)` satisfies `N' = -λ*N`.
 - `EarthScience.decay_halfLife_value`: `N(log 2 / λ) = N0 / 2`.
-- `EarthScience.decay_halfLife_unique`: any `t ≥ 0` with `N(t) = N0/2`
+- `EarthScience.decay_halfLife_unique`: any real `t` with `N(t) = N0/2`
   equals `log 2 / λ`.
 
 ## iii. References
@@ -75,11 +75,10 @@ theorem decay_halfLife_value (lam N0 : ℝ) (hlam : 0 < lam) :
     Real.exp_zero, mul_one] at h
   exact h
 
-set_option linter.unusedVariables false in
-/-- The positive half-life is unique: for `λ > 0` and `N0 > 0`, any `t ≥ 0` with
+/-- The half-life is unique: for `λ > 0` and `N0 > 0`, any real `t` with
 `N(t) = N0/2` equals `log 2 / λ`. -/
 theorem decay_halfLife_unique (lam N0 t : ℝ) (hlam : 0 < lam) (hN0 : 0 < N0)
-    (ht : 0 ≤ t) (h : N0 * Real.exp (-lam * t) = N0 / 2) :
+    (h : N0 * Real.exp (-lam * t) = N0 / 2) :
     t = Real.log 2 / lam := by
   have hN0' : N0 ≠ 0 := ne_of_gt hN0
   have hlam' : lam ≠ 0 := ne_of_gt hlam

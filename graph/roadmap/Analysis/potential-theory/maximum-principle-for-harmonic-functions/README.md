@@ -26,6 +26,7 @@ every dimension are stated as well.
 - [Weak maximum principle for harmonic functions](exists-mem-frontier-is-max-on-of-harmoni.md)
 - [Weak minimum principle for harmonic functions](exists-mem-frontier-is-min-on-of-harmoni.md)
 - [Uniqueness for the Dirichlet problem for Poisson's equation](eq-on-closure-of-neg-laplacian-eq.md)
+- [Dirichlet uniqueness from decay at infinity](dirichlet-uniqueness-from-decay-at-infinity.md)
 - [Mean-value property of harmonic functions, and its converse](harmonic-on-nhd-iff-forall-average-close.md)
 - [Strong maximum principle for harmonic functions](eq-on-closure-of-is-max-on-harmonic-on-n.md)
 - [A planar harmonic function is constant near an interior maximum](exists-ball-eq-on-of-is-max-on-complex.md)
@@ -37,7 +38,7 @@ every dimension are stated as well.
 ## Radial profiles on spherical shells
 
 - [Radial harmonic profile between two isothermal spheres](radial-harmonic-profile-on-a-spherical-shell.md)
-- [Gaussian barrier on the annulus between radii one-half and one](gaussian-barrier-on-an-annulus.md)
+- [Bounds and outward derivative of the Gaussian barrier on an annulus](outer-normal-derivative-of-the-gaussian-barrier.md)
 
 ## Related topics
 

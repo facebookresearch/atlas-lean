@@ -12,7 +12,8 @@ So the bistable switch of multisite phosphorylation survives exchange of any col
 
 ## Depends on
 
-- [Maximal multistationarity of multisite phosphorylation](../maximal-multistationarity-of-multisite-phosphorylation.md)
+- [Species of the n-site cycle](../../chemical-reaction-network-theory/multisite-phosphorylation/futile-cycle-steady-states/state.md)
+- [Reactions and rate constants of the n-site cycle](../../chemical-reaction-network-theory/multisite-phosphorylation/futile-cycle-steady-states/rates.md)
 - [Lifting nondegenerate multistationarity to networks with intermediates](lifting-nondegenerate-multistationarity-to-networks-with-intermediates.md)
 
 ## Expansion

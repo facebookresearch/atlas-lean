@@ -16,13 +16,14 @@ action of $M$ on the sheaf is an action on $V$ over $X$ by Yoneda.
 
 - [The torsor of a Galois covering](torsor-of-a-galois-covering.md), for Galois coverings and their
   torsors
-- [Torsors under a sheaf of modules](torsors-under-a-sheaf-of-modules.md), for $M$-torsors
+- [Sheaf Torsor](../../../../../CategoryTheory/sites-and-sheaves/sheaf-cohomology-hypercovers-and-torsors/torsors-under-a-sheaf-of-modules/sheaf-torsor.md), for $M$-torsors
+- [Hom](../../../../../CategoryTheory/sites-and-sheaves/sheaf-cohomology-hypercovers-and-torsors/torsors-under-a-sheaf-of-modules/hom.md), for their morphisms
 
 ## Proof depends on
 
 - [Finite locally constant sheaves are represented by finite étale coverings](finite-locally-constant-sheaves-are-representable.md),
   for the representing scheme
-- [Morphisms of torsors and trivial torsors](morphisms-of-torsors-and-trivial-torsors.md), for the
+- [Morphisms of torsors and trivial torsors](../../../../../CategoryTheory/sites-and-sheaves/sheaf-cohomology-hypercovers-and-torsors/torsors-under-a-sheaf-of-modules/is-iso-and-nonempty-iso-trivial-iff.md), for the
   local triviality of a torsor
 - [The small étale site is subcanonical](small-etale-site-is-subcanonical.md), for the action on
   $V$ by Yoneda

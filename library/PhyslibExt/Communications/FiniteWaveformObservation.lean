@@ -217,7 +217,7 @@ theorem projectionObservation_hasLaw_pi {Ω ι : Type*} [Fintype ι] [DecidableE
     [MeasurableSpace Ω] (P : Measure Ω) (T : ℝ)
     (φ : ι → ℝ → ℝ) (horth : IsOrthonormalOn T φ)
     (hint : ∀ i j, IntervalIntegrable (fun t => φ i t * φ j t) volume 0 T)
-    (a : ι → ℝ) (Z : ι → Ω → ℝ) (N0 : ℝ) (hN0 : 0 < N0)
+    (a : ι → ℝ) (Z : ι → Ω → ℝ) (N0 : ℝ)
     (hZ : ∀ i, HasLaw (Z i) (gaussianReal 0 (noiseVariance N0)) P)
     (hind : iIndepFun Z P) :
     HasLaw (fun ω j => projectionObservation T φ a Z ω j)
@@ -244,7 +244,7 @@ theorem projectionObservation_hasLaw_multivariateGaussian {Ω ι : Type*} [Finty
     HasLaw (fun ω => (WithLp.toLp 2 (fun j => projectionObservation T φ a Z ω j) :
         EuclideanSpace ℝ ι))
       (multivariateGaussian (WithLp.toLp 2 a) ((N0 / 2) • (1 : Matrix ι ι ℝ))) P := by
-  have hpi := projectionObservation_hasLaw_pi P T φ horth hint a Z N0 hN0 hZ hind
+  have hpi := projectionObservation_hasLaw_pi P T φ horth hint a Z N0 hZ hind
   have hS : ((N0 / 2) • (1 : Matrix ι ι ℝ)).PosSemidef :=
     Matrix.PosSemidef.one.smul (by positivity)
   have hv : ((noiseVariance N0 : NNReal) : ℝ) = N0 / 2 := Real.coe_toNNReal _ (by positivity)
@@ -287,7 +287,7 @@ theorem orthonormalObservation_correct {Ω ι : Type*} [Fintype ι] [DecidableEq
           EuclideanSpace ℝ ι))
         (multivariateGaussian (WithLp.toLp 2 a) ((N0 / 2) • (1 : Matrix ι ι ℝ))) P := by
   exact ⟨fun ω j => projectionObservation_eq T φ horth hint a Z ω j,
-    projectionObservation_hasLaw_pi P T φ horth hint a Z N0 hN0 hZ hind,
+    projectionObservation_hasLaw_pi P T φ horth hint a Z N0 hZ hind,
     projectionObservation_hasLaw_multivariateGaussian P T φ horth hint a Z N0 hN0 hZ hind⟩
 
 /-! ## C. Sufficiency of the projection statistic -/
@@ -416,7 +416,7 @@ coordinates with law `N(a j, N0/2)`. -/
 theorem projectionStatistic_hasLaw {ι : Type*} [Fintype ι] [DecidableEq ι] (T : ℝ)
     (φ : ι → ℝ → ℝ) (horth : IsOrthonormalOn T φ)
     (hint : ∀ i j, IntervalIntegrable (fun t => φ i t * φ j t) volume 0 T)
-    (N0 : ℝ) (hN0 : 0 < N0) (a : ι → ℝ) :
+    (N0 : ℝ) (a : ι → ℝ) :
     HasLaw (projectionStatistic T φ) (Measure.pi fun j => gaussianReal (a j) (noiseVariance N0))
       (receivedWaveformLaw T φ N0 a) := by
   have hZ : ∀ i, HasLaw (fun z : ι → ℝ => z i) (gaussianReal 0 (noiseVariance N0))
@@ -425,7 +425,7 @@ theorem projectionStatistic_hasLaw {ι : Type*} [Fintype ι] [DecidableEq ι] (T
   have hind : iIndepFun (fun (i : ι) (z : ι → ℝ) => z i)
       (Measure.pi fun _ : ι => gaussianReal 0 (noiseVariance N0)) :=
     iIndepFun_pi (X := fun _ => id) fun _ => aemeasurable_id
-  have h := projectionObservation_hasLaw_pi _ T φ horth hint a _ N0 hN0 hZ hind
+  have h := projectionObservation_hasLaw_pi _ T φ horth hint a _ N0 hZ hind
   have hS : Measurable[observationMeasurableSpace T φ] (projectionStatistic T φ) :=
     Measurable.of_comap_le (projectionStatistic_comap_le T φ)
   refine ⟨hS.aemeasurable, ?_⟩
@@ -442,7 +442,7 @@ coordinates. -/
 theorem projectionStatistic_sufficient_correct {ι : Type*} [Fintype ι] [DecidableEq ι]
     (T : ℝ) (φ : ι → ℝ → ℝ) (horth : IsOrthonormalOn T φ)
     (hint : ∀ i j, IntervalIntegrable (fun t => φ i t * φ j t) volume 0 T)
-    (N0 : ℝ) (hN0 : 0 < N0) :
+    (N0 : ℝ) :
     (∀ (a : ι → ℝ) (z : ι → ℝ),
       synthesize φ (projectionStatistic T φ
         (receivedWaveform φ a (fun (i : ι) (z : ι → ℝ) => z i) z))
@@ -454,7 +454,7 @@ theorem projectionStatistic_sufficient_correct {ι : Type*} [Fintype ι] [Decida
         (receivedWaveformLaw T φ N0 a) := by
   exact ⟨fun a z => synthesize_projectionObservation T φ horth hint a _ z,
     projectionStatistic_isSufficient T φ horth hint N0,
-    projectionStatistic_hasLaw T φ horth hint N0 hN0⟩
+    projectionStatistic_hasLaw T φ horth hint N0⟩
 
 /-! ## D. The in-phase and quadrature carriers -/
 
@@ -503,7 +503,7 @@ theorem iqProjection_correct {Ω ι : Type*} [Fintype ι] [DecidableEq ι]
     (hint : ∀ i j, IntervalIntegrable (fun t => φ i t * φ j t) volume 0 T)
     (iI iQ : ι) (hIQ : iI ≠ iQ) (hφI : φ iI = inPhaseWaveform T k)
     (hφQ : φ iQ = quadratureWaveform T k)
-    (a : ι → ℝ) (Z : ι → Ω → ℝ) (N0 : ℝ) (hN0 : 0 < N0)
+    (a : ι → ℝ) (Z : ι → Ω → ℝ) (N0 : ℝ)
     (hZ : ∀ i, HasLaw (Z i) (gaussianReal 0 (noiseVariance N0)) P)
     (hind : iIndepFun Z P) :
     (∀ ω, waveformInner T (receivedWaveform φ a Z ω) (inPhaseWaveform T k) = a iI + Z iI ω) ∧

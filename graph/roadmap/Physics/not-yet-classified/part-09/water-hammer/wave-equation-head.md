@@ -1,6 +1,6 @@
 # Water-hammer head satisfies the wave equation
 
-Let $a, g, A > 0$. Suppose the head $h(t, x)$ and discharge $q(t, x)$ have partial derivatives $h_t$, $h_x$, $q_t$, $q_x$ everywhere and satisfy
+Let $a, g, A > 0$. Suppose the head $h(t, x)$ has partial derivatives $h_t$, $h_x$ everywhere and fields $q_t$, $q_x$ (without requiring an underlying discharge potential $q$) satisfy everywhere
 
 $$h_t + \frac{a^2}{gA}\,q_x = 0, \qquad q_t + gA\,h_x = 0,$$
 

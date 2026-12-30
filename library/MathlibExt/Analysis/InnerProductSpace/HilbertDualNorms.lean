@@ -10,6 +10,8 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Dual
 public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.Analysis.Normed.Lp.lpSpace
+import Mathlib.Analysis.InnerProductSpace.Completion
+import Mathlib.Analysis.Normed.Operator.Extend
 import Mathlib.Analysis.Normed.Operator.Prod
 import Mathlib.Analysis.SpecificLimits.Basic
 
@@ -22,6 +24,8 @@ vector. Two consequences:
 * every functional on a nonzero Hilbert space attains its norm on some nonzero vector, while on
   $\ell^1$ the functional $f\mapsto\sum_k(1-1/(k+2))f_k$ never does;
 * if $\|\varphi+\psi\|=\|\varphi\|+\|\psi\|$, one functional is a scalar multiple of the other.
+  This holds on every inner product space, complete or not: extend both functionals to the
+  completion.
 
 The second statement fails in the Banach space $\mathbb R^2$ with the max norm.
 -/
@@ -154,36 +158,71 @@ private theorem norm_smul_eq_of_norm_add_eq {x y : V} (h : ‖x + y‖ = ‖x‖
   let := InnerProductSpace.rclikeToReal 𝕜 V
   exact norm_add_eq_iff_real.mp h
 
-/-- **Equality in the triangle inequality for functionals on a Hilbert space.** Let $V$ be a
-Hilbert space over $\mathbb R$ or $\mathbb C$ and $\varphi,\psi$ bounded linear functionals on $V$
-with $\|\varphi+\psi\|=\|\varphi\|+\|\psi\|$. Then one of $\varphi,\psi$ is a scalar multiple of
-the other.
+omit [CompleteSpace V] in
+/-- **Equality in the triangle inequality for functionals on an inner product space.** Let $V$ be
+an inner product space over $\mathbb R$ or $\mathbb C$, not necessarily complete, and
+$\varphi,\psi$ bounded linear functionals on $V$ with $\|\varphi+\psi\|=\|\varphi\|+\|\psi\|$.
+Then one of $\varphi,\psi$ is a scalar multiple of the other.
 
 Source: posed as Exercise 24(a) in Section 8B of Sheldon Axler, *Measure, Integration & Real
 Analysis*, GTM 282, 2020 edition, p. 236 (not read; unverified). The proof is derived here. -/
 theorem exists_smul_of_norm_add_eq {φ ψ : StrongDual 𝕜 V} (h : ‖φ + ψ‖ = ‖φ‖ + ‖ψ‖) :
     (∃ c : 𝕜, φ = c • ψ) ∨ ∃ c : 𝕜, ψ = c • φ := by
-  set x := (toDual 𝕜 V).symm φ with hx
-  set y := (toDual 𝕜 V).symm ψ with hy
+  let ι : V →L[𝕜] UniformSpace.Completion V := UniformSpace.Completion.toComplL
+  have hd : DenseRange ι := UniformSpace.Completion.denseRange_coe
+  have hu : IsUniformInducing ι := UniformSpace.Completion.isUniformInducing_coe V
+  let E : StrongDual 𝕜 V → StrongDual 𝕜 (UniformSpace.Completion V) := fun f => f.extend ι
+  have hE : ∀ f x, E f (ι x) = f x := fun f x => ContinuousLinearMap.extend_eq f hd hu x
+  have hext : ∀ L₁ L₂ : StrongDual 𝕜 (UniformSpace.Completion V),
+      (∀ x, L₁ (ι x) = L₂ (ι x)) → L₁ = L₂ :=
+    fun L₁ L₂ hL => ContinuousLinearMap.coeFn_injective
+      (hd.equalizer L₁.continuous L₂.continuous (funext hL))
+  have hnorm : ∀ f, ‖E f‖ = ‖f‖ := by
+    intro f
+    refine le_antisymm ?_ ?_
+    · simpa using ContinuousLinearMap.opNorm_extend_le f (N := 1) hd
+        (fun x => by simp [ι, UniformSpace.Completion.norm_coe])
+    · refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun x => ?_
+      rw [← hE f x]
+      simpa [ι, UniformSpace.Completion.norm_coe] using (E f).le_opNorm (ι x)
+  have hadd : E (φ + ψ) = E φ + E ψ :=
+    hext _ _ fun x => by simp only [hE, add_apply]
+  have h' : ‖E φ + E ψ‖ = ‖E φ‖ + ‖E ψ‖ := by rw [← hadd, hnorm, hnorm, hnorm, h]
+  have hres : ∀ (f g : StrongDual 𝕜 V) (c : 𝕜), E f = c • E g → f = c • g := by
+    intro f g c hfg
+    ext x
+    have := congrArg (fun L : StrongDual 𝕜 (UniformSpace.Completion V) => L (ι x)) hfg
+    simpa [hE] using this
+  suffices key : (∃ c : 𝕜, E φ = c • E ψ) ∨ ∃ c : 𝕜, E ψ = c • E φ by
+    rcases key with ⟨c, hc⟩ | ⟨c, hc⟩
+    · exact Or.inl ⟨c, hres _ _ c hc⟩
+    · exact Or.inr ⟨c, hres _ _ c hc⟩
+  -- The complete case, on the completion, through the Riesz representation.
+  set x := (toDual 𝕜 (UniformSpace.Completion V)).symm (E φ) with hx
+  set y := (toDual 𝕜 (UniformSpace.Completion V)).symm (E ψ) with hy
   have hxy : ‖x + y‖ = ‖x‖ + ‖y‖ := by
     rw [hx, hy, ← map_add, LinearIsometryEquiv.norm_map, LinearIsometryEquiv.norm_map,
-      LinearIsometryEquiv.norm_map, h]
+      LinearIsometryEquiv.norm_map, h']
   have hsm := norm_smul_eq_of_norm_add_eq (𝕜 := 𝕜) hxy
   rcases eq_or_ne x 0 with hx0 | hx0
   · left
-    have hφ0 : φ = 0 := by rw [← (toDual 𝕜 V).apply_symm_apply φ, ← hx, hx0, map_zero]
-    exact ⟨0, by rw [hφ0]; exact (zero_smul 𝕜 ψ).symm⟩
+    have hφ0 : E φ = 0 := by
+      rw [← (toDual 𝕜 (UniformSpace.Completion V)).apply_symm_apply (E φ), ← hx, hx0, map_zero]
+    exact ⟨0, by rw [hφ0]; exact (zero_smul 𝕜 (E ψ)).symm⟩
   · right
     have hxn : (‖x‖ : 𝕜) ≠ 0 := ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hx0)
     refine ⟨((‖y‖ / ‖x‖ : ℝ) : 𝕜), ?_⟩
     have hyx : y = ((‖y‖ / ‖x‖ : ℝ) : 𝕜) • x := by
       rw [ofReal_div, div_eq_mul_inv, mul_comm, mul_smul, hsm, smul_smul, inv_mul_cancel₀ hxn,
         one_smul]
-    have hdy : (toDual 𝕜 V) y = ((‖y‖ / ‖x‖ : ℝ) : 𝕜) • (toDual 𝕜 V) x := by
+    have hdy : (toDual 𝕜 (UniformSpace.Completion V)) y =
+        ((‖y‖ / ‖x‖ : ℝ) : 𝕜) • (toDual 𝕜 (UniformSpace.Completion V)) x := by
       conv_lhs => rw [hyx]
       rw [LinearIsometryEquiv.map_smulₛₗ, RCLike.conj_ofReal]
-    have eψ : ψ = (toDual 𝕜 V) y := by rw [hy, LinearIsometryEquiv.apply_symm_apply]
-    have eφ : φ = (toDual 𝕜 V) x := by rw [hx, LinearIsometryEquiv.apply_symm_apply]
+    have eψ : E ψ = (toDual 𝕜 (UniformSpace.Completion V)) y := by
+      rw [hy, LinearIsometryEquiv.apply_symm_apply]
+    have eφ : E φ = (toDual 𝕜 (UniformSpace.Completion V)) x := by
+      rw [hx, LinearIsometryEquiv.apply_symm_apply]
     rw [eψ, hdy, ← eφ]
 
 /-- **For the max norm, triangle equality does not align two functionals.**

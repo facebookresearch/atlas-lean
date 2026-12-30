@@ -25,15 +25,20 @@ The source's claims beyond the statement above. Phillips describes the result as
 
 ## Proof depends on
 
-None.
+- [Univariate invariance principle under strong mixing](univariate-invariance-principle-under-strong-mixing.md)
+- [Weak convergence and tightness of the scalar path laws](../../../Probability/infinite-divisibility-regular-variation/levy-processes-and-functional-limits/prokhorov-tightness-bridge-c-and-d.md)
+- [Tightness of coordinate laws on a product of Skorokhod spaces](tightness-of-coordinate-laws-on-a-product-of-skorokhod-spaces.md)
+- [Skorokhod evaluation maps](../../../Probability/convergence-of-measures/skorokhod-space/skorokhod-space-d-0-t-e-for-a-metric-space-e-j1.md)
+- [Continuous mapping theorem](../../../Probability/convergence-of-measures/continuous-mapping-on-polish-and-outer-approxima/tendsto-map-of-tendsto-of-ae-continuous.md)
+- [Cramér–Wold device](../../../Probability/convergence-of-measures/cramer-wold-theorem/cramer-wold-device.md)
+- [Convergence to multivariate Wiener measure](convergence-to-multivariate-wiener-measure.md)
 
 ## Expansion
 
-A good expansion of this node contains:
+The remaining step is joint finite-dimensional convergence under Assumption 1.
 
-- **Univariate invariance principle under strong mixing:** for a real sequence satisfying conditions (a), (b) and (d) of Assumption 1, with $\sigma^2 = \lim_{T \to \infty} T^{-1} \mathbb{E}(S_T^2) > 0$, the process $r \mapsto T^{-1/2} \sigma^{-1} S_{\lfloor T r \rfloor}$ converges in distribution in $D[0,1]$ to standard Brownian motion, stated from a read refereed source with exact locators (the univariate results of McLeish 1975a and Herrndorf 1984 that Phillips cites).
-- **Passage to vectors:** every fixed linear combination $c^\top \xi_t$ with $c \ne 0$ again satisfies the univariate conditions with long-run variance $c^\top \Sigma c > 0$; finite-dimensional convergence then follows by the Cramér–Wold device, and tightness of each coordinate gives tightness in $D[0,1]^n$, identifying the limit as $\Sigma^{1/2}$ times a standard Brownian motion before standardization.
-- A read statement and proof of the corresponding result of Phillips, *Econometric Theory* 3 (1987) 45–68 (Theorem 2.2 of its discussion-paper version), to settle the multivariate statement and its locator.
+- For each fixed $c\in\mathbb R^n\setminus\{0\}$, verify the scalar hypotheses for $c^\top\xi_t$ with long-run variance $c^\top\Sigma c$. Include the projections giving the coordinates of $Z_T$.
+- For $0=r_0<r_1<\cdots<r_k\le 1$, justify asymptotic independence of the vector increments $Z_T(r_j)-Z_T(r_{j-1})$ under the stated mixing condition. The Cramér–Wold test for the joint law allows a different vector of coefficients on each interval. Phillips and Durlauf invoke asymptotic independence in Appendix §2, p. 488, but their Theorem 2.1 also assumes a covariance limit for shifted blocks (p. 475, condition (e)). The missing step must use Assumption 1 without adding that hypothesis.
 
 ## Related topics
 
@@ -44,5 +49,7 @@ A good expansion of this node contains:
 
 - P. C. B. Phillips, "Understanding spurious regressions in econometrics", *Journal of Econometrics* 33:311–340, 1986, [doi:10.1016/0304-4076(86)90001-1](https://doi.org/10.1016/0304-4076(86)90001-1), Appendix A.1, the definition of $Z_T$ and of the metric $d_n$, Lemma A.1 and the paragraphs after it, pp. 324–325; author's copy: http://korora.econ.yale.edu/phillips/pubs/art/a044.pdf.
 - P. C. B. Phillips, "Asymptotic expansions for non-stationary vector autoregressions", *Econometric Theory* 3:45–68, 1987 (published version of Cowles Foundation Discussion Paper No. 765, Yale University, 1985, whose Theorem 2.2 the source cites for Lemma A.1) (not read; unverified).
+- P. C. B. Phillips, [*Asymptotic Expansions in Nonstationary Vector Autoregressions*](http://korora.econ.yale.edu/phillips/pubs/art/a048.pdf), *Econometric Theory* 3 (1987), 45–68, equations (1)–(4), p. 47, Theorem 2.2, p. 49, and Mathematical Appendix, proofs of Theorems 2.1 and 2.2, p. 64. The theorem states the limit for the unstandardized process $X_T$, with Brownian covariance $\Sigma$; the proof uses the standardized process $X_T^*=\Sigma^{-1/2}X_T$. The moment in Theorem 2.2(a) has exponent $\beta$, whereas Assumption 1(b) above uses $\beta+\varepsilon$.
+- P. C. B. Phillips and S. N. Durlauf, [*Multiple Time Series Regression with Integrated Processes*](http://korora.econ.yale.edu/phillips/pubs/art/a043.pdf), *Review of Economic Studies* 53 (1986), 473–495, Theorem 2.1, pp. 475–476, and Appendix §§2–4, pp. 487–489, especially the projections and increment argument preceding Lemma A.2 and the marginal tightness criterion in Lemma A.3.
 - N. Herrndorf, "A functional central limit theorem for weakly dependent sequences of random variables", *Annals of Probability* 12:141–153, 1984 (not read; unverified).
 - D. L. McLeish, "Invariance principles for dependent variables", *Zeitschrift für Wahrscheinlichkeitstheorie und verwandte Gebiete* 32:165–178, 1975 (not read; unverified).

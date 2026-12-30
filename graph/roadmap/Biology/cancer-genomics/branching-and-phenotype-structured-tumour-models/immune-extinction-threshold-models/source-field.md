@@ -1,8 +1,8 @@
 # Vector field of the immunotherapy limit system
 
-The right-hand side of the quadratic
-system of the large-population limit at rescaled abundances `n`, with `a(p) = netBirth M n p`,
-`⌊a⌋₊ = max a 0` and `⌊a⌋₋ = max (-a) 0`.
+The right-hand side of the piecewise
+quadratic system of the large-population limit at rescaled abundances `n`, with
+`a(p) = netBirth M n p`, `⌊a⌋₊ = max a 0` and `⌊a⌋₋ = max (-a) 0`.
 
 * At a cancer type `(g, p)`:
   `n_{(g,p)} ((1 - μ_g) ⌊a(p)⌋₊ - ⌊a(p)⌋₋ - d(p) - ∑_{(g̃,p̃)} c(p, p̃) n_{(g̃,p̃)} -`

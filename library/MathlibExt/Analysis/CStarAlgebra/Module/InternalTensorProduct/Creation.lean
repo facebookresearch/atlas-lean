@@ -13,7 +13,6 @@ module
 
 public import MathlibExt.Analysis.CStarAlgebra.Module.InternalTensorProduct.Completion
 
-import MathlibExt.Analysis.CStarAlgebra.Module.InternalTensorProduct.Bounds
 import MathlibExt.Analysis.CStarAlgebra.Module.InternalTensorProduct.ModelComparison.Algebraic
 import Mathlib.Analysis.Normed.Operator.Extend
 
@@ -51,13 +50,50 @@ universe uB₁ uB₂ uE₁ uE₂ uX
 variable {B₁ : Type uB₁} [NonUnitalCStarAlgebra B₁]
   [PartialOrder B₁ᵐᵒᵖ]
 variable {B₂ : Type uB₂} [NonUnitalCStarAlgebra B₂]
-  [PartialOrder B₂ᵐᵒᵖ] [StarOrderedRing B₂ᵐᵒᵖ]
+  [PartialOrder B₂ᵐᵒᵖ]
 variable {E₁ : Type uE₁} [NormedAddCommGroup E₁] [NormedSpace ℂ E₁]
   [SMul B₁ᵐᵒᵖ E₁] [CStarModule B₁ᵐᵒᵖ E₁] [CompleteSpace E₁]
 variable {E₂ : Type uE₂} [NormedAddCommGroup E₂] [NormedSpace ℂ E₂]
   [SMul B₂ᵐᵒᵖ E₂] [CStarModule B₂ᵐᵒᵖ E₂] [CompleteSpace E₂]
 variable {X : Type uX} [NormedAddCommGroup X] [NormedSpace ℂ X]
   [SMul B₂ᵐᵒᵖ X] [CStarModule B₂ᵐᵒᵖ X] [CompleteSpace X]
+
+/-- An order-free bound for pure vectors: ‖pure(x,y)‖ ≤ √(4‖φ(⟨x,x⟩)‖)·‖y‖. -/
+private theorem norm_pure_le_sqrt
+    (φ : B₁ →⋆ₙₐ[ℂ] AdjointableOperator.End B₂ E₂)
+    (pure : E₁ → E₂ → X) (hX : IsModel φ pure) (x : E₁) (y : E₂) :
+    ‖pure x y‖ ≤ Real.sqrt (4 * ‖φ (rightInner (B := B₁) x x)‖) * ‖y‖ := by
+  set a : B₁ := rightInner (B := B₁) x x
+  have hTy : ‖φ a y‖ ≤ ‖φ a‖ * ‖y‖ := by
+    simpa only [CStarModule.AdjointableOperator.norm_eq,
+      CStarModule.AdjointableOperator.coe_toContinuousLinearMap] using
+        (φ a).toContinuousLinearMap.le_opNorm y
+  have hsq : ‖pure x y‖ ^ 2 ≤ 4 * ‖φ a‖ * ‖y‖ ^ 2 := by
+    calc
+      ‖pure x y‖ ^ 2 = ‖rightInner (B := B₂) (pure x y) (pure x y)‖ :=
+        (CStarModule.norm_rightInner_self (B := B₂) (pure x y)).symm
+      _ = ‖rightInner (B := B₂) y (φ a y)‖ := by
+        rw [hX.2.2.2.2.2.2.1 x x y y]
+      _ ≤ 4 * ‖y‖ * ‖φ a y‖ := CStarModule.norm_rightInner_le_four_mul y (φ a y)
+      _ ≤ 4 * ‖y‖ * (‖φ a‖ * ‖y‖) :=
+        mul_le_mul_of_nonneg_left hTy (by positivity)
+      _ = 4 * ‖φ a‖ * ‖y‖ ^ 2 := by ring
+  have h4 : 0 ≤ 4 * ‖φ a‖ := by positivity
+  calc
+    ‖pure x y‖ = Real.sqrt (‖pure x y‖ ^ 2) := (Real.sqrt_sq (norm_nonneg _)).symm
+    _ ≤ Real.sqrt (4 * ‖φ a‖ * ‖y‖ ^ 2) := Real.sqrt_le_sqrt hsq
+    _ = Real.sqrt (4 * ‖φ a‖) * ‖y‖ := by
+      rw [Real.sqrt_mul h4, Real.sqrt_sq (norm_nonneg _)]
+
+omit [CompleteSpace X] in
+/-- Order-free continuity of w ↦ ⟨v, w⟩. -/
+private theorem continuous_rightInner_right_of_four_mul (v : X) :
+    Continuous fun w : X => rightInner (B := B₂) v w := by
+  let f : X →+ B₂ := AddMonoidHom.mk' (fun w => rightInner (B := B₂) v w)
+    (rightInner_add_right v)
+  exact AddMonoidHomClass.continuous_of_bound f (4 * ‖v‖) fun w => by
+    simpa only [f, AddMonoidHom.mk'_apply, mul_assoc] using
+      CStarModule.norm_rightInner_le_four_mul (B := B₂) v w
 
 private def modelPureRightCLM
     (φ : B₁ →⋆ₙₐ[ℂ] AdjointableOperator.End B₂ E₂)
@@ -67,9 +103,9 @@ private def modelPureRightCLM
     { toFun := pure x
       map_add' := hX.2.1 x
       map_smul' := fun c y => hX.2.2.2.1 c x y }
-  exact L.mkContinuous ‖x‖ fun y => by
-    change ‖pure x y‖ ≤ ‖x‖ * ‖y‖
-    exact IsModel.norm_pure_le hX x y
+  exact L.mkContinuous (Real.sqrt (4 * ‖φ (rightInner (B := B₁) x x)‖)) fun y => by
+    change ‖pure x y‖ ≤ _ * ‖y‖
+    exact norm_pure_le_sqrt φ pure hX x y
 
 private theorem modelPureRightCLM_apply
     (φ : B₁ →⋆ₙₐ[ℂ] AdjointableOperator.End B₂ E₂)
@@ -104,7 +140,7 @@ private def rawCreationAdjoint
           map_smul, AdjointableOperator.smul_apply, LinearMap.smul_apply,
           RingHom.id_apply] }
 
-omit [StarOrderedRing B₂ᵐᵒᵖ] [CompleteSpace E₁] [CompleteSpace E₂] in
+omit [CompleteSpace E₁] [CompleteSpace E₂] in
 private theorem rawCreationAdjoint_tmul
     (φ : B₁ →⋆ₙₐ[ℂ] AdjointableOperator.End B₂ E₂)
     (x z : E₁) (y : E₂) :
@@ -113,7 +149,6 @@ private theorem rawCreationAdjoint_tmul
   simp only [rawCreationAdjoint, TensorProduct.lift.tmul,
     LinearMap.coe_mk, AddHom.coe_mk]
 
-omit [StarOrderedRing B₂ᵐᵒᵖ] in
 private theorem rawCreationPairing
     (φ : B₁ →⋆ₙₐ[ℂ] AdjointableOperator.End B₂ E₂)
     (pure : E₁ → E₂ → X) (hX : IsModel φ pure)
@@ -127,7 +162,6 @@ private theorem rawCreationPairing
   | add q r hq hr =>
       simp only [map_add, rightInner_add_right, hq, hr]
 
-omit [StarOrderedRing B₂ᵐᵒᵖ] in
 private theorem denseRange_rawModelMap
     (φ : B₁ →⋆ₙₐ[ℂ] AdjointableOperator.End B₂ E₂)
     (pure : E₁ → E₂ → X) (hX : IsModel φ pure) :
@@ -147,14 +181,17 @@ private theorem rawCreationAdjoint_norm_le
     (φ : B₁ →⋆ₙₐ[ℂ] AdjointableOperator.End B₂ E₂)
     (pure : E₁ → E₂ → X) (hX : IsModel φ pure)
     (x : E₁) (q : AlgebraicTensor E₁ E₂) :
-    ‖rawCreationAdjoint φ x q‖ ≤ ‖x‖ * ‖rawModelMap φ pure hX q‖ := by
+    ‖rawCreationAdjoint φ x q‖ ≤
+      (4 * Real.sqrt (4 * ‖φ (rightInner (B := B₁) x x)‖)) * ‖rawModelMap φ pure hX q‖ := by
+  set C : ℝ := Real.sqrt (4 * ‖φ (rightInner (B := B₁) x x)‖)
+  have hC : 0 ≤ C := Real.sqrt_nonneg _
   let s : E₂ := rawCreationAdjoint φ x q
   by_cases hs : s = 0
   · change rawCreationAdjoint φ x q = 0 at hs
     rw [hs, norm_zero]
-    exact mul_nonneg (norm_nonneg x) (norm_nonneg _)
+    positivity
   · have hspos : 0 < ‖s‖ := norm_pos_iff.mpr hs
-    have hmul : ‖s‖ * ‖s‖ ≤ ‖s‖ * (‖x‖ * ‖rawModelMap φ pure hX q‖) := by
+    have hmul : ‖s‖ * ‖s‖ ≤ ‖s‖ * ((4 * C) * ‖rawModelMap φ pure hX q‖) := by
       calc
         ‖s‖ * ‖s‖ = ‖s‖ ^ 2 := by rw [pow_two]
         _ = ‖rightInner (B := B₂) s s‖ :=
@@ -162,15 +199,12 @@ private theorem rawCreationAdjoint_norm_le
         _ = ‖rightInner (B := B₂) (pure x s) (rawModelMap φ pure hX q)‖ := by
           congr 1
           simpa only [s] using (rawCreationPairing φ pure hX x s q).symm
-        _ ≤ ‖pure x s‖ * ‖rawModelMap φ pure hX q‖ := by
-          simpa only [CStarModule.rightInner, MulOpposite.norm_unop] using
-            (CStarModule.norm_inner_le X (A := B₂ᵐᵒᵖ)
-              (x := pure x s) (y := rawModelMap φ pure hX q))
-        _ ≤ (‖x‖ * ‖s‖) * ‖rawModelMap φ pure hX q‖ :=
-          mul_le_mul_of_nonneg_right (IsModel.norm_pure_le hX x s)
-            (norm_nonneg _)
-        _ = ‖s‖ * (‖x‖ * ‖rawModelMap φ pure hX q‖) := by
-          ac_rfl
+        _ ≤ 4 * ‖pure x s‖ * ‖rawModelMap φ pure hX q‖ :=
+          CStarModule.norm_rightInner_le_four_mul _ _
+        _ ≤ 4 * (C * ‖s‖) * ‖rawModelMap φ pure hX q‖ := by
+          gcongr
+          exact norm_pure_le_sqrt φ pure hX x s
+        _ = ‖s‖ * ((4 * C) * ‖rawModelMap φ pure hX q‖) := by ring
     exact le_of_mul_le_mul_left hmul hspos
 
 private noncomputable def modelCreationAdjointCLM
@@ -188,7 +222,7 @@ private theorem modelCreationAdjointCLM_raw
   change (rawCreationAdjoint φ x).extendOfNorm (rawModelMap φ pure hX)
     (rawModelMap φ pure hX q) = rawCreationAdjoint φ x q
   exact LinearMap.extendOfNorm_eq (denseRange_rawModelMap φ pure hX)
-    ⟨‖x‖, rawCreationAdjoint_norm_le φ pure hX x⟩ q
+    ⟨_, rawCreationAdjoint_norm_le φ pure hX x⟩ q
 
 private theorem modelCreationPairing
     (φ : B₁ →⋆ₙₐ[ℂ] AdjointableOperator.End B₂ E₂)
@@ -200,9 +234,8 @@ private theorem modelCreationPairing
       (fun w : X => rightInner (B := B₂) (modelPureRightCLM φ pure hX x y) w) =
         fun w : X => rightInner (B := B₂) y (modelCreationAdjointCLM φ pure hX x w) := by
     apply Continuous.ext_on (denseRange_rawModelMap φ pure hX)
-    · exact CStarModule.continuous_rightInner_right
-        (B := B₂) (modelPureRightCLM φ pure hX x y)
-    · exact (CStarModule.continuous_rightInner_right (B := B₂) y).comp
+    · exact continuous_rightInner_right_of_four_mul (modelPureRightCLM φ pure hX x y)
+    · exact (continuous_rightInner_right_of_four_mul y).comp
         (modelCreationAdjointCLM φ pure hX x).continuous
     · rintro _ ⟨q, rfl⟩
       change rightInner (B := B₂) (modelPureRightCLM φ pure hX x y)
@@ -215,8 +248,9 @@ private theorem modelCreationPairing
   exact congrFun hEq z
 
 /--
-Let B₁ and B₂ be possibly nonunital complex C*-algebras, with a partial order on B₁ᵐᵒᵖ and a
-star-compatible partial order on B₂ᵐᵒᵖ. Let E₁ be a complete normed right inner-product
+Let B₁ and B₂ be possibly nonunital complex C*-algebras, each with a partial order on its
+opposite algebra; neither order needs to be star-compatible (the case with a star-compatible
+order on B₂ᵐᵒᵖ is the special case). Let E₁ be a complete normed right inner-product
 B₁-module, and let E₂ and X be complete normed right inner-product B₂-modules, all with
 compatible complex normed-space structures. Let φ be a nonunital complex star representation of
 B₁ by adjointable endomorphisms of E₂. Let pure : E₁ × E₂ → X. Assume pure is complex-linear in
@@ -237,8 +271,9 @@ noncomputable def creationOnModel
         (modelCreationPairing φ pure hX x) }
 
 /--
-Let B₁ and B₂ be possibly nonunital complex C*-algebras, with a partial order on B₁ᵐᵒᵖ and a
-star-compatible partial order on B₂ᵐᵒᵖ. Let E₁ be a complete normed right inner-product
+Let B₁ and B₂ be possibly nonunital complex C*-algebras, each with a partial order on its
+opposite algebra; neither order needs to be star-compatible (the case with a star-compatible
+order on B₂ᵐᵒᵖ is the special case). Let E₁ be a complete normed right inner-product
 B₁-module, and let E₂ and X be complete normed right inner-product B₂-modules, all with
 compatible complex normed-space structures. Let φ be a nonunital complex star representation of
 B₁ by adjointable endomorphisms of E₂. Let pure : E₁ × E₂ → X. Assume pure is complex-linear in
@@ -257,8 +292,9 @@ theorem creationOnModel_apply
   exact modelPureRightCLM_apply φ pure hX x y
 
 /--
-Let B₁ and B₂ be possibly nonunital complex C*-algebras, with a partial order on B₁ᵐᵒᵖ and a
-star-compatible partial order on B₂ᵐᵒᵖ. Let E₁ be a complete normed right inner-product
+Let B₁ and B₂ be possibly nonunital complex C*-algebras, each with a partial order on its
+opposite algebra; neither order needs to be star-compatible (the case with a star-compatible
+order on B₂ᵐᵒᵖ is the special case). Let E₁ be a complete normed right inner-product
 B₁-module, and let E₂ and X be complete normed right inner-product B₂-modules, all with
 compatible complex normed-space structures. Let φ be a nonunital complex star representation of
 B₁ by adjointable endomorphisms of E₂. Let pure : E₁ × E₂ → X. Assume pure is complex-linear in
@@ -281,7 +317,7 @@ theorem creationOnModel_adjoint_pure
 
 section Completed
 
-variable [StarOrderedRing B₁ᵐᵒᵖ]
+variable [StarOrderedRing B₁ᵐᵒᵖ] [StarOrderedRing B₂ᵐᵒᵖ]
 
 /--
 Let B₁ and B₂ be possibly nonunital complex C*-algebras with star-compatible partial orders on

@@ -1,33 +1,40 @@
 # Kurtz's law of large numbers for density-dependent chains
 
-Let $X^N$ be the density-dependent chains of the [random time-change representation](poisson-clock-construction-on-the-lattice.md): finitely many jump directions $l\in\Lambda\subset\mathbb Z^d$, bounded continuous rates $\beta_l$, and
+Fix an integer $d\ge 1$, a finite (possibly empty) set $\Lambda\subseteq\mathbb Z^d\setminus\{0\}$ of jump directions and bounded continuous rates $\beta_l:\mathbb R^d\to[0,\infty)$ for $l\in\Lambda$.
 
-$$X^N_t=X^N_0+\sum_{l\in\Lambda}\frac lN\,Y_l\!\left(N\int_0^t\beta_l(X^N_s)\,ds\right).$$
+Let the $Y_l$ be independent unit-rate [Poisson counting processes](../../point-processes/poisson-processes/is-poisson-process.md) starting at zero. For each integer $N\ge 1$, let $X^N_0$ be a random point of $N^{-1}\mathbb Z^d$ independent of the clocks. Consider the càdlàg chain given by the [Poisson clock construction](poisson-clock-construction-on-the-lattice.md), with [jump rate](jump-rates-of-a-poisson-time-change.md) $N\beta_l(z)$ from $z$ to $z+l/N$:
 
-Assume that the drift $F(x)=\sum_{l\in\Lambda}l\,\beta_l(x)$ is globally Lipschitz on $\mathbb R^d$, and let $x$ be the unique solution of $\dot x(t)=F(x(t))$, $x(0)=x_0$. If $X^N_0\to x_0$ in probability as $N\to\infty$, then for every $T>0$
+$$X^N_t=X^N_0+\sum_{l\in\Lambda}\frac lN\,Y_l\!\left(N\int_0^t\beta_l(X^N_s)\,ds\right),\qquad t\ge 0.$$
+
+Assume that the drift $F(z)=\sum_{l\in\Lambda}l\,\beta_l(z)$ is globally Lipschitz on $\mathbb R^d$. For $x_0\in\mathbb R^d$ let $x$ be the unique solution of $\dot x(t)=F(x(t))$, $x(0)=x_0$. If $X^N_0\to x_0$ in probability as $N\to\infty$, then for every $T>0$
 
 $$\sup_{0\le t\le T}\bigl|X^N_t-x(t)\bigr|\longrightarrow0\qquad\text{in probability}.$$
 
-Example (selection in a large Moran population): for $d=1$, $\Lambda=\{1,-1\}$, $\beta_1(x)=(1+s)x(1-x)$ and $\beta_{-1}(x)=x(1-x)$ on $[0,1]$, so that $NX^N$ counts the favoured type in a population of size $N$ in which the favoured type reproduces at rate $1+s$ and every birth replaces a uniformly chosen individual, the limit is the logistic equation $\dot x=s\,x(1-x)$.
+For the Moran model with selection, take $d=1$, $\Lambda=\{1,-1\}$ and $X^N_0\in[0,1]$ almost surely. In a population of size $N$, individuals of the two types reproduce at rates $1+s\ge 0$ and $1$, respectively, and each birth replaces a uniformly chosen individual. Here $NX^N$ counts the first type. The rate functions for its frequency are
+
+$$\beta_1(z)=(1+s)z(1-z),\qquad \beta_{-1}(z)=z(1-z)\qquad (0\le z\le 1),$$
+
+extended by zero outside $[0,1]$. The limiting equation is $\dot x=s\,x(1-x)$.
+
+For a related result with nonnegative counts and locally Lipschitz reaction rates, see [Kurtz's law of large numbers in supremum form](../../../Chemistry/chemical-kinetics/kurtz-s-law-of-large-numbers-for-reaction-networ/tendsto-measure-i-sup-deviation.md).
 
 ## Depends on
 
-- [Random time-change representation of density-dependent chains](poisson-clock-construction-on-the-lattice.md)
+- [Poisson process](../../point-processes/poisson-processes/is-poisson-process.md)
+- [Poisson clock construction of bounded lattice jump paths](poisson-clock-construction-on-the-lattice.md)
+- [Jump rates of a Poisson time change](jump-rates-of-a-poisson-time-change.md)
 - [Global existence and uniqueness for globally Lipschitz ODEs](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
 
 ## Proof depends on
 
+- [Additivity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
+- [Homogeneity of the integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-smul.md)
+- [Monotonicity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
 - [Functional law of large numbers for the unit Poisson process](../../point-processes/poisson-processes/functional-lln-and-clt-for-the-unit-poisson-proc.md)
-- [Gronwall inequality (integral form)](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
-
-## Expansion
-
-A full proof page must establish the following.
-
-- The decomposition $X^N_t=X^N_0+\sum_l\frac lN\tilde Y_l\bigl(N\int_0^t\beta_l(X^N_s)ds\bigr)+\int_0^tF(X^N_s)\,ds$ with the centred processes $\tilde Y_l(u)=Y_l(u)-u$.
-- Since the internal times are at most $NT\sup\beta_l$, the [functional law of large numbers for the unit Poisson process](../../point-processes/poisson-processes/functional-lln-and-clt-for-the-unit-poisson-proc.md) makes the martingale terms tend to zero uniformly on $[0,T]$ almost surely.
-- Gronwall's inequality with the Lipschitz constant of $F$ then bounds $\sup_{t\le T}|X^N_t-x(t)|$ by $(|X^N_0-x_0|+\varepsilon_N)e^{\mathrm{Lip}(F)T}$ with $\varepsilon_N\to0$.
-- The Moran example: compute $F(x)=s\,x(1-x)$; the rates are given on $[0,1]$ and are extended to bounded continuous functions with Lipschitz drift outside it, which does not affect the chain started in $[0,1]$.
+- [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [Norm of an integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)
+- [Gronwall inequality in integral form](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Convergence in probability via subsequential a.s. convergence](../../convergence-of-measures/convergence-in-probability/convergence-in-probability-iff-subsequen.md)
 
 ## Sources
 

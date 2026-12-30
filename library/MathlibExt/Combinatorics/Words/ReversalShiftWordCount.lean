@@ -3226,13 +3226,6 @@ lemma ncard_centeredTreeBits_eq_a (m : ℕ) :
   rw [coeff_suffix_mul_step_geometric]
   exact coeff_suffix_mul_fibPartial_eq_a m
 
-
-lemma coeff_step_geometric_eq_fibTreePartial_diag (m : ℕ) :
-    PowerSeries.coeff m
-        (∑ i ∈ Finset.range (m + 1), treeStepSeries ^ i) =
-      PowerSeries.coeff m (fibTreePartialSeries m) :=
-  coeff_step_geometric_eq_fibTreePartial_le m m le_rfl
-
 @[simp] lemma coordLeft_ne (q : EdgeCoord) : coordLeft q ≠ q := by
   rcases q with ⟨k, e⟩
   cases e <;> simp [coordLeft]

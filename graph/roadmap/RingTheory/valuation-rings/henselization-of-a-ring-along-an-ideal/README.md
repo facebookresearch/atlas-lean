@@ -14,6 +14,13 @@ The input is a ring and a chosen ideal, not necessarily a local ring and its max
 - [Maps from a closed-fibre neighborhood to a Henselian target](maps-from-a-neighborhood.md)
 - [Constructing the henselization as a filtered colimit of rings](filtered-colimit-construction.md)
 
+## Flatness at the stages and in the colimit
+
+- [Étale ring maps and flatness](etale-ring-maps-and-flatness.md)
+- [The finite relation criterion for flatness](finite-relation-criterion.md)
+- [Stage representatives for filtered colimits of modules](filtered-colimit-of-modules.md)
+- [Filtered colimits of flat modules are flat](filtered-colimits-of-flat-modules.md)
+
 ## The structure map
 
 - [The ring map to the henselization of a pair is flat](flatness.md)

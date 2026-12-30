@@ -13,6 +13,7 @@ public import MathlibExt.AlgebraicGeometry.DerivedClosedFormComplexes
 public import Mathlib.Algebra.Homology.Homotopy
 public import MathlibExt.AlgebraicGeometry.DerivedPullbackFunctorialityNcPullbackCompHomotopic
 public import MathlibExt.AlgebraicGeometry.DerivedPullbackFunctorialityNcPullbackIdHomotopic
+public import MathlibExt.AlgebraicGeometry.GlobalClosedPullbackLocalizedId
 
 /-!
 # Well-definedness and functoriality of the global pullback maps
@@ -63,11 +64,6 @@ theorem_wanted globalClosedPullbackOf_localized {X Y : Prestack k} (f : X ⟶ Y)
     (spaceQ.{u}).map (globalClosedPullbackOf f MY MX ℓ) =
       (spaceQ.{u}).map (globalClosedPullbackOf f MY MX ℓ')
 
-/-- After inverting weak equivalences, pullback along the identity is the identity. -/
-theorem_wanted globalClosedPullback_localized_id {X : Prestack k}
-    (M : GlobalFormModel D p n NC X) :
-    (spaceQ.{u}).map (globalClosedPullback (𝟙 X) M M) = 𝟙 _
-
 /-- After inverting weak equivalences, pullback along a composite is the composite of the
 pullbacks. -/
 theorem_wanted globalClosedPullback_localized_comp {X Y Z : Prestack k} (f : X ⟶ Y) (g : Y ⟶ Z)
@@ -83,28 +79,8 @@ section Derivations
 
 variable {X : Prestack k} {B : DerivationBase X}
 
-/-- Two lifts give the same map of global derivation spaces after inverting weak equivalences. -/
-theorem_wanted derivationMapOf_localized {E F : SquareZeroFamily X} (f : SquareZeroFamilyMap E F)
-    (h : liftMap f ≫ liftProjection X F = liftProjection X E)
-    (DE : DerivationModel B E) (DF : DerivationModel B F)
-    {ℓ ℓ' : DE.replacement.diagram ⟶ DF.replacement.diagram}
-    (hℓ : IsDerivationLift f h DE DF ℓ) (hℓ' : IsDerivationLift f h DE DF ℓ') :
-    (spaceQ.{u}).map (derivationMapOf ℓ) = (spaceQ.{u}).map (derivationMapOf ℓ')
 
-/-- After inverting weak equivalences, the identity induces the identity of derivation spaces. -/
-theorem_wanted derivationMap_localized_id {E : SquareZeroFamily X} (DE : DerivationModel B E)
-    (h : liftMap (squareZeroFamilyId E) ≫ liftProjection X E = liftProjection X E) :
-    (spaceQ.{u}).map (derivationMap (squareZeroFamilyId E) h DE DE) = 𝟙 _
 
-/-- After inverting weak equivalences, the maps of derivation spaces compose. -/
-theorem_wanted derivationMap_localized_comp {E F H : SquareZeroFamily X}
-    (f : SquareZeroFamilyMap E F) (g : SquareZeroFamilyMap F H)
-    (hf : liftMap f ≫ liftProjection X F = liftProjection X E)
-    (hg : liftMap g ≫ liftProjection X H = liftProjection X F)
-    (hfg : liftMap (squareZeroFamilyComp f g) ≫ liftProjection X H = liftProjection X E)
-    (DE : DerivationModel B E) (DF : DerivationModel B F) (DH : DerivationModel B H) :
-    (spaceQ.{u}).map (derivationMap (squareZeroFamilyComp f g) hfg DE DH) =
-      (spaceQ.{u}).map (derivationMap f hf DE DF) ≫ (spaceQ.{u}).map (derivationMap g hg DF DH)
 
 end Derivations
 

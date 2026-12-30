@@ -10,16 +10,19 @@ Let $K$, $v_K$, $e$, $K_\infty$, $\Gamma_n$ and $K_n$ be as on [Different of the
 
     $$v_K\bigl(p^{-1}\operatorname{Tr}_{K_{n+1}/K_n}(x)\bigr) \ge v_K(x) - ap^{-n}.$$
 
-Clause 1 follows from clause 2 by the transitivity of traces, $\operatorname{Tr}_{K_n/K} = \operatorname{Tr}_{K_1/K} \circ \dots \circ \operatorname{Tr}_{K_n/K_{n-1}}$, and the convergence of $\sum_n ap^{-n}$. In clause 2 the value of the different comes from (1.70) and the transitivity of the different.
-
 ## Depends on
 
+- [Trace of an element of a commutative algebra](../../../../../../../../RingTheory/algebras-and-differentials/norms-traces-and-discriminants/norm-and-trace-of-algebras/algebra-trace.md), for the field traces $\operatorname{Tr}_{K_n/K}$ and $\operatorname{Tr}_{K_{n+1}/K_n}$
 - [Different and discriminant ideals](../../../../../../../../RingTheory/ramification/different-and-discriminant-ideals/README.md), for the different $\mathfrak{D}_{K_{n+1}/K_n}$
 
 ## Proof depends on
 
 - [Different of the layers of a totally ramified Z_p-extension](different-of-the-layers-of-a-totally-ramified-z-p-extension.md), for (1.70) for $K_n/K$ and $K_{n+1}/K$
+- Transitivity of the different in $K \subseteq K_n \subseteq K_{n+1}$ (Mathlib, `differentIdeal_eq_differentIdeal_mul_differentIdeal`)
+- [Additive valuations scale by the ramification index](../../../../../../../../RingTheory/ramification/ramification-index-and-inertia-degree/add-val-algebra-map-eq-ramification-idx.md), for the factor $p^n$ relating the normalized valuations of $K_n$ and $K$ on $\mathcal O_K$
 - [Trace of powers of the maximal ideal](../../../../../../../../RingTheory/ramification/different-and-discriminant-ideals/map-trace-maximal-ideal-zpow.md), for $\operatorname{Tr}_{K_{n+1}/K_n}(\mathfrak{m}_{n+1}^i) = \mathfrak{m}_n^j$ with $j = \lfloor (i + d_{n+1})/p \rfloor$, where $\mathfrak{D}_{K_{n+1}/K_n} = \mathfrak{m}_{n+1}^{d_{n+1}}$
+- [Composition of traces in a tower](../../../../../../../../RingTheory/algebras-and-differentials/norms-traces-and-discriminants/norm-and-trace-of-algebras/trace-in-a-tower.md), for $\operatorname{Tr}_{K_{n+1}/K} = \operatorname{Tr}_{K_n/K} \circ \operatorname{Tr}_{K_{n+1}/K_n}$
+- [The real geometric series](../../../../../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md), for $\sum_{n \ge 0} p^{-n} = (1-p^{-1})^{-1}$
 
 ## Expansion
 

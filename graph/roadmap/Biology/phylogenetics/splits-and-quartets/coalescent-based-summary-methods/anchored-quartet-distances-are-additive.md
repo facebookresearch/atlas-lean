@@ -23,6 +23,10 @@ $$D^*_{uv}[a,b] = -\ln p(ab.uv)$$
 - [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md)
 - [Split decomposition of a tree metric](../../distance-methods/neighbor-joining/dist-eq-sum-darts.md)
 
+## Proof depends on
+
+- [Independent taxon deletion commutes with the multispecies coalescent](../../../coalescent-theory/multispecies-coalescent/gene-tree-prob-restrict-clusters.md)
+
 ## Expansion
 
 Under the multispecies coalescent, a quartet with internal species-tree length $\tau$ (coalescent units) has its matching gene-tree topology with probability $1 - \tfrac23 e^{-\tau}$ and each alternative with probability $\tfrac13 e^{-\tau}$. Hence $-\ln p(ab.uv) = \ln 3 + \tau$ when $ab|uv$ is not the species quartet, and $\ln 3 - \ln(3 - 2e^{-\tau})$ when it is, which is exactly the anchored formula with the stated $\alpha, \beta, f$. Theorem 1 therefore lets any consistent estimator of quartet topologies and quartet lengths be turned into pairwise distances whose tree is correct, even though the branch lengths are distorted. For $D''$, any two non-sister leaves $a,b$ admit anchors for which $ab|uv$ is not the quartet topology and the quartet length equals $d_T(a,b)$ minus the two terminal branches.

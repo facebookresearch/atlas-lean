@@ -22,8 +22,10 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 Executed fixtures over `ℚ` on the maintenance MDP of the value-iteration tests (`γ = 9/10`,
 optimal policy `![0, 1, 1]`). For perturbations `V = V* + δ` with `|δ| ≤ d`, the run computes a
 greedy policy for `V` (first action of largest value), evaluates it exactly, and checks
-`0 ≤ V*(s) - V^π(s) ≤ 2 γ d / (1 - γ)` (`optimalValue_sub_policyValue_greedy_le`); it throws
-otherwise. Closed checks instantiate the theorems over `ℝ`.
+`0 ≤ V*(s) - V^π(s) ≤ 2 γ d / (1 - γ)` (`optimalValue_sub_policyValue_greedy_le`) and the
+stopping bound with `‖V - T V‖∞` in place of `d`
+(`dist_optimalValue_policyValue_le_residual_of_greedy`). Closed checks instantiate the theorems
+over `ℝ`.
 -/
 
 set_option autoImplicit false
@@ -75,9 +77,12 @@ private meta def greedyQ (V : St → ℚ) : St → Ac := fun s =>
       let V : St → ℚ := fun s => Vs s + δ s
       let π := greedyQ V
       let Vπ := evaluate π
+      let residual : ℚ := sts.foldl (fun r s => max r |V s - bellman machine γm V s|) 0
       for s in sts do
         unless 0 ≤ Vs s - Vπ s ∧ Vs s - Vπ s ≤ 2 * γm * d / (1 - γm) do
           throw (IO.userError s!"Singh-Yee bound fails for d = {d}")
+        unless Vs s - Vπ s ≤ 2 * γm / (1 - γm) * residual do
+          throw (IO.userError s!"stopping bound fails for residual = {residual} at state {s}")
         checks := checks + 1
   IO.println s!"greedy policies of approximate values: {checks} exact checks passed"
 
@@ -88,6 +93,16 @@ example (M : MDP St Ac ℝ) (γ : ℝ) (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (h�
     optimalValue M γ hM hγ0 hγ1 s - policyValue M γ hM hγ0 hγ1 (greedy M γ V) s ≤
       2 * γ * 1 / (1 - γ) :=
   (optimalValue_sub_policyValue_greedy_le hM hγ0 hγ1 hV s).2
+
+-- At discount 1/2, a change of at most ε/2 certifies the selected policy is ε-optimal.
+example (M : MDP St Ac ℝ) (hM : M.Stochastic) (V : St → ℝ) (ε : ℝ)
+    (hV : dist V (bellman M (1 / 2) V) ≤ ε / 2) :
+    dist (optimalValue M (1 / 2) hM (by norm_num) (by norm_num))
+      (policyValue M (1 / 2) hM (by norm_num) (by norm_num) (greedy M (1 / 2) V)) ≤ ε := by
+  refine (dist_optimalValue_policyValue_le_residual_of_greedy hM (by norm_num) (by norm_num)
+    V _ (policyBellman_greedy V)).trans ?_
+  norm_num
+  linarith only [hV]
 
 -- Each action jumps to its own state, but immediate rewards do not depend on the action.
 private def tiedActions : MDP Ac Ac ℝ where
@@ -137,6 +152,7 @@ example (π : Ac → Ac) :
     (by norm_num) 0 π (tiedActions_greedy 0 π)
   exact dist_le_zero.mp (by simpa only [mul_zero, zero_div, zero_mul] using h)
 
+#print axioms dist_optimalValue_policyValue_le_residual_of_greedy
 #print axioms dist_optimalValue_policyValue_le_of_greedy
 #print axioms optimalValue_sub_policyValue_greedy_le
 #print axioms optimalValue_sub_policyValue_greedy_valueIteration_le

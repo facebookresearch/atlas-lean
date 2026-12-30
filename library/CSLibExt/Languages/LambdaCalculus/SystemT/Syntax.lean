@@ -165,21 +165,7 @@ def weaken {Γ : List Ty} {A B : Ty} (t : Tm Γ A) : Tm (B :: Γ) A := rename .s
 term identically. -/
 theorem rename_congr {Γ Δ : List Ty} {A : Ty} {ρ ρ' : Ren Γ Δ}
     (h : ∀ {B} (x : Var Γ B), ρ x = ρ' x) (t : Tm Γ A) : rename ρ t = rename ρ' t :=
-  by
-    induction t generalizing Δ with
-    | var x => simp [h]
-    | lam body ih =>
-        simp only [rename]
-        congr 1
-        apply ih
-        intro C x
-        cases x with
-        | zero => rfl
-        | succ x => simp [h]
-    | app f a ihf iha => simp [ihf h, iha h]
-    | zero => rfl
-    | succ t ih => simp [ih h]
-    | natRec u v t ihu ihv iht => simp [ihu h, ihv h, iht h]
+  congrArg (fun r : Ren Γ Δ => rename r t) (funext₂ @h)
 
 /-- **Renaming by the identity.** Renaming a term along the identity renaming gives the term. -/
 @[simp] theorem rename_id {Γ : List Ty} {A : Ty} (t : Tm Γ A) :
@@ -354,21 +340,7 @@ into its body. -/
 identically on every term. -/
 theorem subst_congr {Γ Δ : List Ty} {A : Ty} {σ τ : Sub Γ Δ}
     (h : ∀ {B} (x : Var Γ B), σ x = τ x) (t : Tm Γ A) : subst σ t = subst τ t :=
-  by
-    induction t generalizing Δ with
-    | var x => exact h x
-    | lam body ih =>
-        simp only [subst]
-        congr 1
-        apply ih
-        intro C x
-        cases x with
-        | zero => rfl
-        | succ x => simp [h]
-    | app f a ihf iha => simp [ihf h, iha h]
-    | zero => rfl
-    | succ t ih => simp [ih h]
-    | natRec u v t ihu ihv iht => simp [ihu h, ihv h, iht h]
+  congrArg (fun s : Sub Γ Δ => subst s t) (funext₂ @h)
 
 /-- **Substitution by the identity.** Applying the identity substitution to a term gives the
 term. -/

@@ -25,7 +25,7 @@ Indeed $S_1\le0$ with equality at $g=f$, which $\mathcal T_{\mathrm{adm}}$ attai
 
 ## Proof depends on
 
-- [Profiling the admixture proportions in the qpGraph fit](../../admixture-graph-models/fitting-admixture-graphs-by-least-squares/outer-optimization-over-admixture-proportions.md)
+- [Profiling the edge lengths reduces the qpGraph fit to the admixture weights](../../admixture-graph-models/fitting-admixture-graphs-by-least-squares/sup-score-s1-eq-sup-profile.md)
 - [Which drift models have the f-statistics of a star tree](f-equivalence-classes-of-drift-models.md)
 - [Star tree with matching lengths and admixture model have equal f3](f3-star-eq-f3-admix.md)
 - [Star tree and admixture model have equal f4](f4-star-eq-f4-admix.md)

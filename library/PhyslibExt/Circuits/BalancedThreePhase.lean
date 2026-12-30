@@ -212,11 +212,9 @@ private lemma norm_sqrt3 : ‖(Real.sqrt 3 : ℂ)‖ = Real.sqrt 3 := by
 
 private lemma norm_three : ‖(3 : ℂ)‖ = 3 := by simp
 
-private lemma norm_conj_eq (B : ℂ) : ‖conj B‖ = ‖B‖ := Complex.norm_conj B
-
 private lemma norm_three_mul_conj (A B : ℂ) :
     ‖3 * (A * conj B)‖ = 3 * (‖A‖ * ‖B‖) := by
-  rw [norm_mul, norm_mul, norm_conj_eq, norm_three]
+  rw [norm_mul, norm_mul, Complex.norm_conj, norm_three]
 
 private lemma norm_exp_pi_div_six :
     ‖Complex.exp (((Real.pi / 6 : ℝ) : ℂ) * Complex.I)‖ = 1 :=

@@ -81,8 +81,10 @@ attribute [instance] InvariantAlgebraModel.grading
 /-- The actual projective GIT quotient of the chosen invariant algebra. -/
 abbrev gitScheme [InvariantAlgebraModel G W L] := Proj (invariantGrading G W L)
 
-/-- The actual affine invariant-function quotient. -/
-abbrev affineQuotient := Spec (.of (invariantRing G W))
+/-- The actual affine invariant-function quotient. Only the monoid action of `G` on `W` is
+needed; the group case of Ciocan-Fontanine–Kim–Maulik, §2.2, is a special case. -/
+abbrev affineQuotient {S : Scheme.{u}} (G W : Over S) [MonObj G] [ModObj G W] :=
+  Spec (.of (invariantRing G W))
 
 /-- The affine-quotient arrow is the native degree-zero Proj structure map. -/
 def gitAffineProjection [A : InvariantAlgebraModel G W L] :
@@ -100,27 +102,39 @@ instance invariantAlgebraScalars [InvariantAlgebraModel G W L] :
     Algebra (invariantRing G W) (InvariantAlgebra G W L) :=
   (invariantScalarMap G W L).toAlgebra
 
-/-- Evaluate every homogeneous invariant at the actual stable open. -/
-def gitEvaluation [InvariantAlgebraModel G W L] (U : W.left.Opens) :
+/-- Evaluate every homogeneous invariant at the actual stable open. Only the graded
+multiplication of the invariant pieces is needed, not the rest of an invariant-algebra model. -/
+def gitEvaluation [SetLike.GradedMonoid (invariantPiece G W L)] (U : W.left.Opens) :
     InvariantAlgebra G W L →+* Γ(U, ⊤) :=
   U.ι.appTop.hom.comp (DirectSum.coeRingHom (invariantPiece G W L))
 
-section ProjCover
+section ProjCoverCondition
 
-variable {σ : Type*} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
-  (𝒜 : ℕ → σ) [GradedRing 𝒜] {X : Scheme.{u}} (f : A →+* Γ(X, ⊤))
+variable {σ : Type*} {A : Type u} [NonAssocSemiring A] [SetLike σ A]
+  (𝒜 : ℕ → σ) {X : Scheme.{u}} (f : A →+* Γ(X, ⊤))
 
 /-- The basic opens of the images of the positive-degree homogeneous elements
 cover `X`: the irrelevant ideal generates the unit ideal sheaf. Generating the
 unit ideal of `Γ(X, ⊤)` implies this but is strictly stronger: for the scalar
 action on `𝔸² ∖ {0}`, whose global section ring is `ℂ[x, y]`, the coordinates
-cover but generate a proper ideal. -/
+cover but generate a proper ideal. The condition is stated for any family `𝒜`
+of subsets of a (not necessarily associative or commutative) semiring `A`; the
+graded commutative ring case used for `Proj` is a special case. -/
 def IrrelevantCovers : Prop :=
   ⨆ ir : Σ' i r, 0 < i ∧ r ∈ 𝒜 i, X.basicOpen (f ir.2.1) = ⊤
 
-/-- The open cover of `X` by the basic opens of positive-degree homogeneous elements. -/
+/-- The open cover of `X` by the basic opens of positive-degree homogeneous elements,
+for any family `𝒜` of subsets of a (not necessarily associative or commutative)
+semiring `A`. -/
 def irrelevantOpenCover (h : IrrelevantCovers 𝒜 f) : X.OpenCover :=
   X.openCoverOfIsOpenCover (fun ir : Σ' i r, 0 < i ∧ r ∈ 𝒜 i ↦ X.basicOpen (f ir.2.1)) h
+
+end ProjCoverCondition
+
+section ProjCover
+
+variable {σ : Type*} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
+  (𝒜 : ℕ → σ) [GradedRing 𝒜] {X : Scheme.{u}} (f : A →+* Γ(X, ⊤))
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.defeqAttrib.useBackward true in

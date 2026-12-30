@@ -143,7 +143,7 @@ private lemma mul_red (m : ℕ) : mul m ≫ red m = 0 := by
   rw [mul_apply, one_mul]; simp
 
 private def redColimit (m : ℕ) : IsColimit (CokernelCofork.ofπ (red m) (mul_red m)) :=
-  AddCommGrpCat.intModIsCokernel m (mul m) (by rw [mul_apply, one_mul]) (mul_red m)
+  AddCommGrpCat.intModIsCokernel m (mul m) (by rw [mul_apply, one_mul])
 
 private lemma dual_out_zero (m n : ℕ) : (DM m n).d (n + 1) (n + 2) = 0 := by
   apply AddCommGrpCat.hom_ext; apply AddMonoidHom.ext; intro f

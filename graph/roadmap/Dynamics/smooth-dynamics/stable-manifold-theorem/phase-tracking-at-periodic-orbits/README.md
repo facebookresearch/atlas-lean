@@ -11,3 +11,4 @@ These pages concern trajectories tracking a periodic solution at a fixed phase, 
 - [Exponential bounds for the weighted half-line graph kernel](weighted-half-line-graph-kernel.md)
 - [Uniform contraction and parameter continuity for the graph equation](graph-contraction-with-parameters.md)
 - [Parameter-dependent local charts for the stable and unstable manifolds of a periodic orbit](local-manifold-charts-for-a-parameter-family.md)
+- [Uniform smallness of the nonlinear remainder along a periodic orbit](uniform-smallness-of-the-periodic-remainder.md)

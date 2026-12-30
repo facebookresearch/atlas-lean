@@ -1,10 +1,13 @@
 # An order-2 recursion scheme fails to terminate almost surely exactly when one polynomial falls below another
 
-For any positive integer $k$ and any polynomials $P, Q$ in $x_1, \ldots, x_k$ with non-negative integer coefficients, there is an order-$2$ [probabilistic higher-order recursion scheme](probabilistic-higher-order-recursion-schemes.md) $\mathcal{G}^2_{P,Q}$, computable from $P$ and $Q$, whose termination probability $\mathcal{P}(\mathcal{G}^2_{P,Q})$ is strictly less than $1$ if and only if $P(n_1, \ldots, n_k) < Q(n_1, \ldots, n_k)$ for some $n_1, \ldots, n_k \in \mathbb{N}$.
+For any positive integer $k$ and any polynomials $P, Q$ in $x_1, \ldots, x_k$ with non-negative integer coefficients, there is an order-$2$ [probabilistic higher-order recursion scheme](phors-scheme.md) $\mathcal{G}^2_{P,Q}$, computable from $P$ and $Q$, whose termination probability $\mathcal{P}(\mathcal{G}^2_{P,Q})$ is strictly less than $1$ if and only if $P(n_1, \ldots, n_k) < Q(n_1, \ldots, n_k)$ for some $n_1, \ldots, n_k \in \mathbb{N}$.
 
 ## Depends on
 
-- [Probabilistic higher-order recursion schemes](probabilistic-higher-order-recursion-schemes.md)
+- [Probabilistic higher-order recursion schemes](phors-scheme.md)
+- [Order of a probabilistic higher-order recursion scheme](phors-order.md)
+- [Termination probability of a probabilistic higher-order recursion scheme](phors-termination-probability.md)
+- [Almost-sure termination of a probabilistic higher-order recursion scheme](phors-almost-sure-termination.md)
 
 ## Proof depends on
 

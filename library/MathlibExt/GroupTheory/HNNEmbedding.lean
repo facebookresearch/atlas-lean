@@ -189,7 +189,7 @@ private theorem comp_eqB (G : Type*) [Group G] (g : ℕ → G) :
 private theorem beta_injective (G : Type*) [Group G] (g : ℕ → G) : Function.Injective
     (beta G g) :=
   injective_of_comp_eq psiB (comp_eqB G g)
-private theorem enum_surj (G : Type*) [Group G] [Countable G] :
+private theorem enum_surj (G : Type*) [One G] [Countable G] :
     ∃ g : ℕ → G, g 0 = 1 ∧ Function.Surjective g := by
   have hne : Nonempty G := ⟨1⟩
   obtain ⟨e, he⟩ := @exists_surjective_nat G hne _

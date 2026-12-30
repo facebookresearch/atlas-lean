@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Module.Equiv.Basic
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.ZMod.Basic
@@ -260,14 +261,20 @@ open Polynomial Function Fin.NatCast
 
 variable {m n : ℕ} [NeZero n]
 
-private def ducciShift (m n : ℕ) [NeZero n] : Module.End (ZMod m) (Fin n → ZMod m) :=
+/-- **Cyclic shift of $\mathbb{Z}_m^n$.** The $\mathbb{Z}_m$-linear endomorphism $S$ of
+$\mathbb{Z}_m^n$ (tuples `Fin n → ZMod m`) that reads each coordinate from the next one, indices
+taken modulo $n$: $S(x)_i = x_{i+1}$. It is `LinearMap.funLeft` along $i \mapsto i + 1$. -/
+def ducciShift (m n : ℕ) [NeZero n] : Module.End (ZMod m) (Fin n → ZMod m) :=
   LinearMap.funLeft (ZMod m) (ZMod m) (fun i => i + 1)
 
 private noncomputable abbrev ducciEval (m n : ℕ) [NeZero n] :
     (ZMod m)[X] →ₐ[ZMod m] Module.End (ZMod m) (Fin n → ZMod m) :=
   aeval (ducciShift m n)
 
-private theorem ducciShift_pow_apply (r : ℕ) (x : Fin n → ZMod m) (i : Fin n) :
+/-- **Powers of the cyclic shift.** For every $r \in \mathbb{N}$, the $r$-th power of the cyclic
+shift `ducciShift` reads each coordinate $r$ places ahead, indices taken modulo $n$:
+$(S^r x)_i = x_{i+r}$. -/
+theorem ducciShift_pow_apply (r : ℕ) (x : Fin n → ZMod m) (i : Fin n) :
     (ducciShift m n ^ r) x i = x (i + (r : Fin n)) := by
   induction r generalizing i with
   | zero => simp [one_apply_eq_self]
@@ -276,7 +283,9 @@ private theorem ducciShift_pow_apply (r : ℕ) (x : Fin n → ZMod m) (i : Fin n
     change (ducciShift m n ^ r) x (i + 1) = x (i + ((r + 1 : ℕ) : Fin n))
     rw [ih, Nat.cast_add, Nat.cast_one, add_assoc, add_comm (1 : Fin n)]
 
-private theorem ducciShift_pow_length :
+/-- **The `n`-th power of the cyclic shift is the identity.** The cyclic shift `ducciShift` of
+$\mathbb{Z}_m^n$ satisfies $S^n = 1$. -/
+theorem ducciShift_pow_length :
     ducciShift m n ^ n = 1 := by
   ext x i
   simp [ducciShift_pow_apply]
@@ -387,7 +396,12 @@ private theorem ducci_period_of_factor [NeZero m] {e : ℕ} {B : (ZMod m)[X]}
   obtain ⟨β, hβ, hperiod⟩ := mem_periodicPts.mp (hinj.mem_periodicPts x)
   exact ⟨β, hβ, hperiod.map (show Semiconj Subtype.val step (ducciMap m n) from fun _ => rfl)⟩
 
-private theorem map_iterate_ducciBasic {d : ℕ} (f : ZMod m →+* ZMod d) (r : ℕ) (i : Fin n) :
+/-- **Ring maps carry the basic Ducci sequence to the basic Ducci sequence.** Let
+$f : \mathbb{Z}_m \to \mathbb{Z}_d$ be a ring homomorphism, $D$ the Ducci map `ducciMap` and
+$u = (0, \dots, 0, 1)$ the basic tuple `ducciBasic`. For every $r \in \mathbb{N}$ and every index
+$i$, $f(D^r(u)_i) = D^r(u)_i$, where the left side is computed in $\mathbb{Z}_m^n$ and the right
+side in $\mathbb{Z}_d^n$. -/
+theorem map_iterate_ducciBasic {d : ℕ} (f : ZMod m →+* ZMod d) (r : ℕ) (i : Fin n) :
     f ((ducciMap m n)^[r] (ducciBasic m n) i) = (ducciMap d n)^[r] (ducciBasic d n) i := by
   have hf : Semiconj (fun x i => f (x i)) (ducciMap m n) (ducciMap d n) := by
     intro x
@@ -399,7 +413,11 @@ private theorem map_iterate_ducciBasic {d : ℕ} (f : ZMod m →+* ZMod d) (r : 
     split <;> simp
   exact congrFun ((hf.iterate_right r) (ducciBasic m n)) i |>.trans (by rw [hb])
 
-private theorem ducci_iterate_eq_mul_iff {p d : ℕ} (hcop : p.Coprime d) {a b : ℕ} :
+/-- **Chinese remainder splitting of the basic Ducci sequence.** Let $p$ and $d$ be coprime, $D$
+the Ducci map `ducciMap` and $u = (0, \dots, 0, 1)$ the basic tuple `ducciBasic`. For all
+$a, b \in \mathbb{N}$, $D^a(u) = D^b(u)$ in $\mathbb{Z}_{pd}^n$ if and only if $D^a(u) = D^b(u)$ in
+$\mathbb{Z}_p^n$ and in $\mathbb{Z}_d^n$. -/
+theorem ducci_iterate_eq_mul_iff {p d : ℕ} (hcop : p.Coprime d) {a b : ℕ} :
     (ducciMap (p * d) n)^[a] (ducciBasic (p * d) n) =
         (ducciMap (p * d) n)^[b] (ducciBasic (p * d) n) ↔
       (ducciMap p n)^[a] (ducciBasic p n) = (ducciMap p n)^[b] (ducciBasic p n) ∧

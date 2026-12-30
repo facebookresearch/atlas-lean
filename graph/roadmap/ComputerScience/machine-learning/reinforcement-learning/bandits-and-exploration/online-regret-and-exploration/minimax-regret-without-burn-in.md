@@ -18,6 +18,7 @@ These values agree with those of the MDP whose deterministic reward is the mean 
 ## Proof depends on
 
 - [Freedman's maximal inequality for adaptive supermartingales](../../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/freedman-maximal-inequality.md)
+- [Empirical Bernstein inequality of Maurer and Pontil](../../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/maurer-pontil-empirical-bernstein-inequality.md)
 
 ## Expansion
 
@@ -31,7 +32,6 @@ A good expansion adds pages for the results that the proof of Theorem 1 (Section
 
 - Freedman's inequality in the form of Lemma 15, for martingales with increments bounded by $c$ and with the predictable quadratic variation inside the bound. The graph's Freedman page is stated for processes with discrete steps, which covers the transition terms but not the reward terms, whose distributions on $[0, H]$ are arbitrary.
 - Lemma 16, $\mathrm{Var}(X^2) \le 4C^2\mathrm{Var}(X)$ for a random variable $X$ with $\lvert X\rvert \le C$ almost surely, since $\mathrm{Var}(X^2) \le \mathbb{E}[(X - \mathbb{E}X)^2(X + \mathbb{E}X)^2]$. The source words the hypothesis as "$C_{\max}$ is the largest possible value of $X$", which must be read as a bound on $\lvert X\rvert$: for $X$ uniform on $\{-1, 0\}$ the largest value is $0$ while $\mathrm{Var}(X^2) = 1/4$. Its applications satisfy the bound on $\lvert X\rvert$, with $X$ in $[-H, H]$ in the bound on $T_8$ before (78) and in $[0, H]$ in the proof of Lemma 7 (Appendix B.3).
-- Lemma 19, the empirical Bernstein inequality of Maurer and Pontil, used in the proof of the optimism Lemma 8 and in Lemma 21.
 - Lemma 20, the bound $2SAH\log_2 K$ on $\sum_{k \le K,\, h \le H} 1/\max\{N_h^k(s_h^k, a_h^k), 1\}$, where $N_h^k(s, a)$ is the size of the latest batch for $(s, a, h)$ before episode $k$, and $1$ before its first visit. For a triple visited $n$ times, its first two visits contribute $1$ each, and each later visit made after $c$ earlier ones, $2^j \le c < 2^{j+1}$ with $j \ge 1$, contributes $1/2^{j-1}$, at most $2$ for each $j$; so its contribution is $1$ if $n = 1$ and at most $2\log_2 n \le 2\log_2 K$ if $n \ge 2$. The printed bound therefore holds for $K \ge 2$, but at $K = 1$ the sum is $H$ while $2SAH\log_2 K = 0$. The derived bound $2SAH\log_2(2K)$ holds for every $K \ge 1$. Theorem 1 is unaffected: the regret of one episode is at most $H$, and $0$ when $A = 1$, and for $A \ge 2$ the right side at $K = 1$ is at least $H$ once $C \ge 2$, since then $\log(SAH/\delta) \ge \log 2$.
 - The steps specific to the algorithm: the counting Lemma 5 and the uniform concentration Lemmas 6 and 7 behind the decoupling, optimism (Lemma 8), the regret decomposition (Lemma 9), the bounds of Lemmas 10 and 11 on the terms of that decomposition, and the reward-estimation Lemma 21.
 

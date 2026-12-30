@@ -16,6 +16,7 @@ import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import all CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import Mathlib.Data.Finset.Card
@@ -57,7 +58,9 @@ namespace MetaMathlibExt.Complexity.NPComplete.ApprovalBribery
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend polyDelimit unframeBits polyBlocks)
+open Cslib.Complexity.PolynomialEncoding.ListChecks
+  (chainTo chainToRaw chainToRaw_eq polyChainToRaw)
+open Cslib.Complexity.PolynomialEncoding.StreamScan (polyDelimit unframeBits polyBlocks)
 open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
@@ -83,11 +86,6 @@ private def rowOk (c : ℕ) (v : List Bool) (r : Row) : Bool :=
 private def entryOk (R : List Row) (A p : ℕ) (e : Entry) : Bool :=
   (decide (R.length = e.2.length) && (R.zip e.2).all fun q => q.1.1.getD e.1 false == q.2) &&
     decide (e.2.count true ≤ A) && (!decide (e.1 = p) || decide (e.2.count true = A))
-
--- Consecutive entries of `L`, the last one followed by `z`, pass `Q`; `false` for the empty
--- list.
-private def chainTo {α : Type} (Q : α → α → Bool) (L : List α) (z : α) : Bool :=
-  decide (L.length = (L.tail ++ [z]).length) && (L.zip (L.tail ++ [z])).all fun q => Q q.1 q.2
 
 -- The check of a certificate `(R, A, E)` against a decoded instance `(c, V, p, k)`.
 private def check (i : ApprovalBriberyInstance) (T : Certificate) : Bool :=
@@ -382,47 +380,6 @@ private theorem frameAt_bit {y W : List Bool} (h : bitDecode (α := List Bool) y
     simp
   · rw [List.getD_eq_default _ _ (by simpa using hj), List.getD_eq_default _ _ (by omega)]
     rfl
-
-/-! ### Checks of consecutive frames -/
-
--- Consecutive frames of `xs`, the last one followed by the frame `δ(z)`, pass `P` with the
--- context `c`.
-private def chainToRaw (P : List Bool → List Bool → List Bool → Bool) (c xs z : List Bool) :
-    Bool :=
-  all2 P c xs (afterFrame xs ++ delimit z)
-
-private theorem chainToRaw_eq {α : Type} [BitstringEncoding α]
-    {P : List Bool → List Bool → List Bool → Bool} {Q : α → α → Bool} {c xs z : List Bool}
-    {L : List α} {zv : α} (hxs : bitDecode (α := List α) xs = some L)
-    (hz : bitDecode (α := α) z = some zv)
-    (hPQ : ∀ b b' a a', bitDecode (α := α) b = some a → bitDecode (α := α) b' = some a' →
-      P c b b' = Q a a') :
-    chainToRaw P c xs z = chainTo Q L zv := by
-  obtain ⟨bs, rfl, hf⟩ := list_parts hxs
-  have hshift : afterFrame (bs.map delimit).flatten ++ delimit z =
-      ((bs.tail ++ [z]).map delimit).flatten := by
-    cases bs <;> simp
-  have hft : List.Forall₂ (fun b a => bitDecode (α := α) b = some a) (bs.tail ++ [z])
-      (L.tail ++ [zv]) := by
-    refine List.rel_append ?_ (List.Forall₂.cons hz List.Forall₂.nil)
-    cases hf with
-    | nil => exact List.Forall₂.nil
-    | cons _ h => exact h
-  have hdec : ∀ {bs : List (List Bool)} {L : List α},
-      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs L →
-        bitDecode (α := List α) (bs.map delimit).flatten = some L := fun h => by
-    change (undelimitBlocks _).bind (List.mapM bitDecode) = _
-    rw [undelimitBlocks_flatten_delimit]
-    exact List.mapM_eq_some_iff_forall₂.2 h
-  rw [chainToRaw, hshift, all2_decode (hdec hf) (hdec hft) hPQ]
-  rfl
-
-private theorem polyChainToRaw {P : List Bool → List Bool → List Bool → Bool}
-    (hP : IsPolyTime fun s =>
-      P (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)))
-    {C X Z : List Bool → List Bool} (hC : IsPolyTime C) (hX : IsPolyTime X) (hZ : IsPolyTime Z) :
-    IsPolyTime fun s => chainToRaw P (C s) (X s) (Z s) :=
-  polyAll2 hP hC hX (polyAppend (hX.comp polyAfterFrame) (hZ.comp polyDelimit))
 
 /-! ### The check on raw bit strings -/
 

@@ -53,7 +53,7 @@ Source: [V. Ivrii, *Partial Differential Equations* (§14.2.1, (14.2.2)–(14.2.
 §14.2.3, (14.2.7), p. 398)][ivrii2026pde]. The result for an arbitrary positive constant
 permeability on an open region is derived here. -/
 public theorem magneticDiffusion {Ω : Set (Space 3)} {I : Set ℝ} {μ σ : ℝ}
-    (hΩ : IsOpen Ω) (_hI : I.OrdConnected) (hμ : 0 < μ) (hσ : 0 < σ)
+    (hΩ : IsOpen Ω) (hμ : 0 < μ) (hσ : 0 < σ)
     (E B J : Space 3 × ℝ → V) (hE : ContDiffOn ℝ ∞ E (Ω ×ˢ I))
     (hB : ContDiffOn ℝ ∞ B (Ω ×ˢ I))
     (hOhm : ∀ x ∈ Ω, ∀ t ∈ I, ∀ i, J (x, t) i = ohmCurrentDensity σ (E (x, t) i))

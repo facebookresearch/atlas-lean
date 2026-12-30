@@ -5,6 +5,8 @@ Arithmetic varieties and hermitian vector bundles, Green forms, arithmetic Chow 
 - [Arithmetic varieties and hermitian vector bundles](arithmetic-variety.md)
 - [Green forms of logarithmic type and the star product](green-forms-of-logarithmic-type.md)
 - [Arithmetic Chow groups](arithmetic-chow-group.md)
+- [Locally finite coefficients with prescribed support](locally-finite-coefficients-with-prescribed-support.md)
+- [Codimension under open immersions](codimension-under-open-immersions.md)
 - [Chow groups with supports and their products](chow-groups-with-supports.md)
 - [Arithmetic intersection product](arithmetic-intersection-product.md)
 - [Poincaré–Lelong formula on arithmetic cycles](poincare-lelong-formula-on-arithmetic-cycles.md)

@@ -23,6 +23,8 @@ is functorial and additive.
 If `S` is a `k`-algebra and the `k` and `S` actions on `Q` form a scalar
 tower, restriction of scalars identifies this functor with the ground-linear
 balanced tensor functor. The comparison is the identity on balanced classes.
+The tower already makes the `S` and `k` actions commute, so this comparison
+needs no separate compatibility assumption between them.
 -/
 
 @[expose] public section
@@ -39,7 +41,10 @@ namespace ModuleCat.BalancedTensor.Left
 variable (k : Type u) (R : Type v) (S : Type v') (Q : Type w)
   [CommRing k] [Ring R] [Ring S] [Algebra k R]
   [AddCommGroup Q] [Module k Q] [Module Rᵐᵒᵖ Q] [Module S Q]
-  [SMulCommClass S k Q] [SMulCommClass S Rᵐᵒᵖ Q]
+
+section
+
+variable [SMulCommClass S k Q] [SMulCommClass S Rᵐᵒᵖ Q]
 
 /-- The original quotient, bundled with its computed outer module. -/
 def obj (N : ModuleCat.{z} R) : ModuleCat.{max w z} S :=
@@ -190,10 +195,14 @@ theorem additive : (functor k R S Q : ModuleCat.{z} R ⥤ ModuleCat.{max w z} S)
         (map_mk k R S Q g q n).symm (map_mk k R S Q h q n).symm
     exact h₀.trans (h₁.trans (h₂.trans h₃))
 
-variable [Algebra k S] [hSQ : IsScalarTower k S Q]
+end
+
+variable [SMulCommClass S Rᵐᵒᵖ Q] [Algebra k S] [hSQ : IsScalarTower k S Q]
 
 include hSQ in
-/-- Restriction of the outer scalar action identifies the two functors by the identity on balanced classes. -/
+/-- Restriction of the outer scalar action identifies the two functors by the identity on
+balanced classes. Only the scalar tower `k → S → Q` is assumed: it already makes the `S` and `k`
+actions on `Q` commute. -/
 def groundIso :
     functor k R S Q ⋙ ModuleCat.restrictScalars (algebraMap k S) ≅
       ModuleCat.BalancedTensor.functor k R Q := by

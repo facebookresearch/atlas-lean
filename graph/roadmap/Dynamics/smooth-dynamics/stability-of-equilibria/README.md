@@ -14,6 +14,7 @@
 - [Stability from the sign of `F` on both sides of a zero](is-lyapunov-stable-of-pos-of-neg.md)
 - [Stability from the sign of `F` below a zero](is-lyapunov-stable-of-pos-of-subset-iic.md)
 - [Instability from the sign of `F` below a zero](not-is-lyapunov-stable-of-neg.md)
+- [Stable and unstable sets under time reversal](equilibrium-and-unstable-set-eq-image.md)
 - [Lyapunov stability of an equilibrium of real solutions](is-lyapunov-stable.md)
 - [Local attractivity of an equilibrium of a delay equation](is-locally-attracting.md)
 - [Local asymptotic stability of an equilibrium of a delay equation](is-locally-asymptotically-stable.md)

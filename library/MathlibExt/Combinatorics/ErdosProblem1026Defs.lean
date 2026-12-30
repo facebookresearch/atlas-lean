@@ -1,0 +1,64 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/1026.lean` (google-deepmind/formal-conjectures, commit
+d84b4526a3216805f21a76456e93d47badb13a00):
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
+/-
+# Erdős Problem 1026
+-/
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Order.Bounds.Basic
+public import Mathlib.Order.Filter.AtTopBot.Basic
+public import Mathlib.Order.Monotone.Basic
+public import MathlibExt.Combinatorics.Order.WeightedErdosSzekeres
+
+@[expose] public section
+
+open Filter
+
+namespace MathlibExt.Combinatorics.ErdosProblem1026Wanted
+
+/-- The set of admissible constants `c`. -/
+def admissibleConstants : Set ℝ :=
+  {c : ℝ | ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∀ x : Fin n → ℝ,
+    Function.Injective x → (∀ i, 0 < x i) →
+    ∃ S ∈ monotonicSubsequenceSums x,
+      (c - ε) / Real.sqrt (n : ℝ) * (∑ i, x i) ≤ S}
+
+/-- One is an upper bound on the admissible constants (established). -/
+def upperBoundOne : Prop :=
+  1 ∈ upperBounds admissibleConstants
+
+/-- `1 / √2` is admissible (established). -/
+def lowerBoundSqrtTwo : Prop :=
+  1 / Real.sqrt 2 ∈ admissibleConstants
+
+/-- Hanani's partition bound (established). -/
+def hananiPartition : Prop :=
+  ∀ (ε : ℝ), 0 < ε →
+    ∀ᶠ n : ℕ in atTop, ∀ x : Fin n → ℝ, Function.Injective x →
+      ∃ (m : ℕ) (I : Fin m → Finset (Fin n)),
+        (∀ j, MonotoneOn x ↑(I j) ∨ AntitoneOn x ↑(I j)) ∧
+        (Pairwise fun j k => Disjoint (I j) (I k)) ∧
+        (Finset.univ : Finset (Fin m)).biUnion I = Finset.univ ∧
+        (m : ℝ) ≤ (Real.sqrt 2 + ε) * Real.sqrt (n : ℝ)
+
+end MathlibExt.Combinatorics.ErdosProblem1026Wanted

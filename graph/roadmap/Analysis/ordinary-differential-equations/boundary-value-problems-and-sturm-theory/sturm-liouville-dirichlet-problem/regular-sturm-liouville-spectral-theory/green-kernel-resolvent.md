@@ -1,12 +1,12 @@
 # Green kernel of the regular Sturm–Liouville resolvent
 
-Let $L$ be the regular separated Sturm–Liouville operator with weight $r$, and choose $z\in\mathbb C$ such that the boundary Wronskian $W(z)$ is nonzero. For $x,t\in[a,b]$ the Green kernel is
+Let $L$ be the regular separated Sturm–Liouville operator on $H_0=C([a,b],\mathbb C)$ with weight $r$. Let $u_a,u_b$ be the left and right normalized boundary solutions at $z\in\mathbb C$. Suppose the boundary Wronskian $W(z)$, taken in the order $u_b,u_a$, is nonzero. For $x,t\in[a,b]$ the Green kernel is
 
 $$
-G_z(x,t)=\frac{u_a(z,\min\{x,t\})\,u_b(z,\max\{x,t\})}{W(z)},
+G_z(x,t)=\frac{u_a(z,\min\{x,t\})\,u_b(z,\max\{x,t\})}{W(z)}.
 $$
 
-where $u_a,u_b$ are the left and right normalized boundary solutions. The map $R_z$ given by
+The map $R_z$ given by
 
 $$
 (R_zg)(x)=\int_a^b G_z(x,t)g(t)r(t)\,dt
@@ -22,10 +22,7 @@ is the inverse of $L-zI:D(L)\to H_0$: it maps $H_0$ onto $D(L)$, with $(L-zI)R_z
 ## Proof depends on
 
 - [Variation of constants for time-varying linear systems](../../../linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md)
-
-## Expansion
-
-Attach the Lagrange identity and its endpoint boundary terms used to verify the inverse formula (Teschl, §5.4, (5.56)–(5.57) and (5.69), pp. 157, 159).
+- [Lagrange identity at the endpoints](../boundary-data-for-sturm-liouville-operators/lagrange-identity-at-the-endpoints.md) with the [endpoint Wronskians](../boundary-data-for-sturm-liouville-operators/endpoint-wronskians-on-the-maximal-domain.md) in the regular case (Teschl, §5.4, (5.56)–(5.57) and (5.69), pp. 157, 159).
 
 ## Sources
 

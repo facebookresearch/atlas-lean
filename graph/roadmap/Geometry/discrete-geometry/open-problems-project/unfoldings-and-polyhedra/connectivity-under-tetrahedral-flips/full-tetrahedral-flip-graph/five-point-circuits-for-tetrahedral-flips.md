@@ -8,12 +8,14 @@ $$
 
 When the sides of the partition have sizes $2$ and $3$, either complete family contained in $T$ can be replaced by the other. This is a geometric 2-to-3 or 3-to-2 flip that retains every site of $A$. A partition of sizes $1$ and $4$ instead gives a vertex insertion or deletion and does not give a fixed-vertex move.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [General position of affine points](../../../../part-01/convex-and-general-position-of-point-sets/is-general-position.md), for the no-four-coplanar hypothesis.
 - A geometric tetrahedralization is a simplicial subdivision of the convex hull; the maximal simplices are nondegenerate tetrahedra, and simplices meet only in common faces.
 
-## Proof depends on
+Proof prerequisites:
 
 - The signed affine dependence of a circuit is unique up to a nonzero scale and has no zero coefficient. Its positive and negative supports give the Radon partition, unordered if the sign is not fixed. The convex hulls of the two supports intersect in their relative interiors.
 - The two circuit triangulations and the common-link rule for a geometric bistellar flip: Pournin and Liebling, §2, Theorem 3 and Definition 4; Santos, §1.2, Lemma 1.13 and Definition 1.14.

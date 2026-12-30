@@ -21,6 +21,7 @@ A good expansion of this node links each result it uses: Direct sum M_1 ⊕ ... 
 - [The singular homology Mayer–Vietoris sequence](../mayer-vietoris.md)
 - [Singular homology functor](../singular-homology-functor.md)
 - [A homotopy equivalence between topological spaces induces isomorphisms on all singular homology groups](homotopy-equivalence-homology-isomorphism.md)
+- [Contractibility along a homeomorphism](../../homotopy-theory/contractibility-and-local-contractibility/contractibility-along-a-homeomorphism.md)
 
 ## Sources
 

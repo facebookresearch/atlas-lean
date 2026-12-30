@@ -16,16 +16,16 @@ namespace MathlibExtTest.NumberTheory.Recurrences.ABFibonacciIdentitiesSumNegBPo
 
 -- For `n = 2`: `b² L₁ - b L₃ + L₅ = F₆`, spelled out at `(a, b) = (1, 1)`.
 example : (∑ i ∈ Finset.range 3, (-1 : ℂ) ^ (2 - i) * lucasAB 1 1 (2 * i + 1)) = fibAB 1 1 6 :=
-  (sum_neg_b_pow_lucasAB 1 1 one_ne_zero 2).1
+  (sum_neg_b_pow_lucasAB 1 1 2).1
 
 -- The even-indexed sum at `(a, b) = (2, 3)` and `n = 1`.
 example : (∑ i ∈ Finset.range 2, (-3 : ℂ) ^ (1 - i) * lucasAB 2 3 (2 * i)) =
     fibAB 2 3 3 + (-3) ^ 1 :=
-  (sum_neg_b_pow_lucasAB 2 3 (by norm_num) 1).2
+  (sum_neg_b_pow_lucasAB 2 3 1).2
 
 -- The recurrence at `n = 0` is `L₀ = F₁ + 1`.
 example : lucasAB 5 7 0 = fibAB 5 7 1 + 1 := by
-  simpa using (sum_neg_b_pow_lucasAB 5 7 (by norm_num) 0).2
+  simpa using (sum_neg_b_pow_lucasAB 5 7 0).2
 
 -- Independently evaluate the shifted odd and even sums at m = n = 1.
 example :
@@ -46,6 +46,6 @@ example :
     (∑ i ∈ Finset.range (1 + 1), (-(-1) : ℂ) ^ (1 - i) * lucasAB 2 (-1) (2 * (i + 1))) =
       fibAB 2 (-1) 3 * lucasAB 2 (-1) 2 +
         (-1) ^ 1 * (-1 : ℂ) ^ (1 + 1) * fibAB 2 (-1) 1 * lucasAB 2 (-1) 0 :=
-  ((sum_neg_b_pow_lucasAB_shift 2 (-1) (by norm_num) 1 1).2 (by decide)).2
+  ((sum_neg_b_pow_lucasAB_shift 2 (-1) 1 1).2 (by decide)).2
 
 end MathlibExtTest.NumberTheory.Recurrences.ABFibonacciIdentitiesSumNegBPowLucasAB

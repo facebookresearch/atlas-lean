@@ -12,4 +12,4 @@ be nontrivial here: a trivial component is abelian, and removing it leaves a par
 
 ## Sources
 
-- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 15.26 (Ya. G. Berkovich); G. Cat, A Frattini-free component in every partition, and Kourovka 15.26, preprint (2026), Theorem B (a partition of a finite p-group into nontrivial components has an abelian component), derived from Theorem A, https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/08/kourovka_15-26-ai.pdf.
+- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue (2026), Problem 15.26 (Ya. G. Berkovich); G. Cat, A Frattini-free component in every partition, and Kourovka 15.26, preprint (2026), Theorem B (a partition of a finite p-group into nontrivial components has an abelian component), derived from Theorem A.

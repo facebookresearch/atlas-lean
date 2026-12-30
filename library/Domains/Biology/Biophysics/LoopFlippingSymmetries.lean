@@ -143,9 +143,6 @@ instance : MulAction Symmetry Configuration where
     · change (g * h) • c = (g • (h • c).mirror).mirror
       rw [← Configuration.mirror_smul, Configuration.mirror_mirror, mul_smul]
 
-theorem symmetry_order : Nat.card Symmetry = 16 := by
-  rw [Nat.card_prod, DihedralGroup.nat_card, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-
 theorem generator_relations :
     orderOf (DihedralGroup.r 1 : DihedralGroup 4) = 4 ∧
     orderOf (DihedralGroup.sr 0 : DihedralGroup 4) = 2 ∧
@@ -262,7 +259,10 @@ private def stabilizerEquiv (c : Configuration) :
 theorem full_orbit_card (c : Configuration) : Nat.card (MulAction.orbit Symmetry c) =
     if c.red.rightTwists = c.green.rightTwists then 8 else 16 := by
   have h := Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup Symmetry c)
-  rw [Nat.card_prod, symmetry_order, Nat.card_congr (stabilizerEquiv c), stabilizer_card] at h
+  rw [Nat.card_prod, show Nat.card Symmetry = 16 by
+      rw [Nat.card_prod, DihedralGroup.nat_card, Nat.card_congr Multiplicative.toAdd,
+        Nat.card_zmod],
+    Nat.card_congr (stabilizerEquiv c), stabilizer_card] at h
   split_ifs at * <;> omega
 
 private def orderedPair (a b : ℤ) : ℤ × ℤ := (min a b, max a b)

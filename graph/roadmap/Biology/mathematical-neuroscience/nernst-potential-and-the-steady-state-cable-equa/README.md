@@ -4,6 +4,7 @@
 
 - [Nernst potential of an ion species](nernst-potential.md)
 - [Molar electrochemical potential of an ion species](electrochemical-potential.md)
+- [Proton electrochemical potential difference across a membrane](proton-electrochemical-potential-difference.md)
 - [One-dimensional Nernst–Planck flux](nernst-planck-flux.md)
 - [For zF ≠ 0, equal electrochemical potentials iff the Nernst voltage](electrochemical-potential-eq-iff.md)
 - [Nernst equilibrium from zero Nernst–Planck flux](sub-eq-nernst-potential-of-flux-eq-zero.md)

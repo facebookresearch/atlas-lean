@@ -139,16 +139,17 @@ private lemma attained (a b : E → V) {x : E → ℝ} (hx : x ∈ labelledPerfe
 
 open Classical in
 /-- **Maximum entropy is attained at every feasible matching marginal.** Let $x$ belong to the
-perfect-matching polytope of a finite loopless multigraph with distinct edge labels. Some law on
+perfect-matching polytope of a finite multigraph with distinct edge labels. Some law on
 its perfect matchings has edge marginals $x$ and entropy equal to the supremum at $x$, with
 natural logarithms and $0\log 0=0$. No edge marginal is required to be positive.
 
 Source: OpenAI, *Entropy and Face Dimension of the Perfect-Matching Polytope* (23 September 2026),
-[§3, Lemma 3.1, p. 10](https://raw.githubusercontent.com/openai/math/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Entropy-and-Face-Dimension-of-the-Perfect-Matching-Polytope-September-23-2026/main.pdf#page=10),
-attainment clause. The finite loopless graph convention is retained; only finiteness of the
-matching family is needed for the compactness argument. -/
+§3, Lemma 3.1, p. 10 (not read; unverified),
+attainment clause. OpenAI assumes a finite loopless multigraph; the statement without a separate
+looplessness hypothesis is derived here, since only finiteness of the matching family is needed for
+the compactness argument. -/
 public theorem exists_matchingLaw_entropy_eq_max [_finite : Finite V] (a b : E → V)
-    (_loopless : ∀ e, a e ≠ b e) {x : E → ℝ} (hx : x ∈ labelledPerfectMatchingPolytope a b) :
+    {x : E → ℝ} (hx : x ∈ labelledPerfectMatchingPolytope a b) :
     ∃ p : PMF Ω(a,b), matchingEdgeMarginals a b p = x ∧
       shannonEntropyNats p = maxMatchingEntropy a b x := by
   obtain ⟨p, hp, hbest⟩ := attained a b hx

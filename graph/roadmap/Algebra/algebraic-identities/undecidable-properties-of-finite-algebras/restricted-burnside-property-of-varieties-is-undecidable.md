@@ -17,13 +17,11 @@ Conventions: the type is part of the input, and isomorphic algebras are counted 
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-The survey derives the result from a theorem of Bridson and Wilton, itself proved from Slobodskoi's undecidability of the universal theory of finite groups: there is no algorithm that decides, given a finite presentation of a group, whether the group has only finitely many finite quotients. The survey states that Sapir's monograph uses this theorem to prove the result, by a reduction from finitely presented groups to finite sets of identities; the survey does not reproduce the reduction.
-
-A good expansion adds and links pages for the Bridson–Wilton theorem on finitely presented groups with finitely many finite quotients and for the reduction from it.
+- [Having only finitely many finite quotients is undecidable for finitely presented groups](../../../GroupTheory/profinite-and-topological-groups/triviality-problem-for-profinite-completions/finitely-many-finite-quotients-undecidable.md)
+- [The variety of actions of a finitely presented group has the restricted Burnside property exactly when the group has finitely many finite quotients](unary-identities-of-a-group-presentation-and-the-restricted-burnside-property.md)
+- [Mapping reductions are computed by multi-stack machines](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Single-tape and multi-stack machines decide the same predicates](../../../TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/single-tape-decidable-iff-tm2-decidable.md)
 
 ## Sources
 

@@ -328,15 +328,17 @@ incomplete gamma function. `Real.Gamma` is the Euler gamma function; the
 sequences are modelled on all of `ℕ` with hypotheses above `N₀`, the finite
 prefix being irrelevant to the limits.
 
+Rempala and Pawlikowska assume $N_0 \ge 1$ and that $\alpha_N$ is eventually non-increasing;
+the statement without those two hypotheses is derived here.
+
 Source: Grzegorz A. Rempala and Iwona Pawlikowska, "Limit theorems for
 hybridization reactions on oligonucleotide microarrays", *Journal of Multivariate
 Analysis* 99(9) (2008), 2082–2095, https://doi.org/10.1016/j.jmva.2008.02.014;
 Section 3 (Lemma 2) of the authors' manuscript https://doi.org/10.48550/arXiv.0802.1192. -/
 public theorem langmuir_gamma_sum_asymptotic
     (α β : ℝ) (hα : 0 < α) (hβ : 0 < β)
-    (N₀ : ℕ) (_hN₀ : 1 ≤ N₀)
+    (N₀ : ℕ)
     (α_seq β_seq : ℕ → ℝ)
-    (_hα_mono : ∀ N, N₀ ≤ N → α_seq (N + 1) ≤ α_seq N)
     (hα_ge : ∀ N, N₀ ≤ N → α ≤ α_seq N)
     (hα_lim : Tendsto α_seq atTop (𝓝 α))
     (hα_rate : Tendsto (fun N => (α_seq N - α) * Real.log N) atTop (𝓝 0))

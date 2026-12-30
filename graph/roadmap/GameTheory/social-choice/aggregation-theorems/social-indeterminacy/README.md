@@ -4,12 +4,18 @@ If a sequence of strong simple games aggregates information, in the sense that a
 
 ## Idea
 
-McGarvey showed that simple majority can realize every tournament as a majority relation ([McGarvey realization of tournaments with ties](../../voting-rules-and-majority-relations/mcgarvey-realization-of-tournaments-with-ties/README.md)). Kalai's argument transfers this to any rule that aggregates information as [Condorcet's jury theorem](../../condorcet-s-jury-theorem/README.md) says majority does: sample a large electorate from a small society that realizes a tournament by majority; each pairwise majority of the small society becomes a bias above one half for each sampled voter, which an aggregating rule turns into the same social preference with high probability, simultaneously for all pairs.
+Information aggregation concerns a single pair of alternatives: how reliably does the rule detect a bias in independent votes? Social indeterminacy concerns the whole set of alternatives: which patterns of pairwise results can the rule produce? Even a rule that detects every fixed bias in the limit can produce cycles of social preferences. Compare [Condorcet's jury theorem](../../condorcet-s-jury-theorem/README.md) and [McGarvey realization of tournaments with ties](../../voting-rules-and-majority-relations/mcgarvey-realization-of-tournaments-with-ties/README.md).
 
 ## Statements
 
 - [Information aggregation implies social indeterminacy](aggregation-implies-social-indeterminacy.md)
-- [Strong simple games, information aggregation and social indeterminacy](strong-simple-games-and-aggregation.md): the definitions
+- [Strong game](strong-game.md)
+- [Winning probability of a random coalition](winning-probability.md)
+- [Social preference of a game](social-preference.md)
+- [Social preference in a strong simple game is a tournament](social-preference-tournament.md)
+- [Image of the social welfare function](social-welfare-image.md)
+- [Asymptotically complete aggregation of information](asymptotically-complete-aggregation.md)
+- [Complete social indeterminacy](complete-social-indeterminacy.md)
 
 ## Sources
 

@@ -388,39 +388,9 @@ theorem expect_firstMin_mem {U : Type*} [Fintype U] {l : ℕ} (hl : 0 < l)
 -- finite-coordinate argument is adapted from `ModMinimizer`'s proof for a single context.
 private theorem expect_subword [Fintype α] [Nonempty α] {l i : ℕ} (h : i + l ≤ n)
     (g : (Fin l → α) → ℝ) : (𝔼 S : Fin n → α, g (subword S i h)) = 𝔼 W, g W := by
-  classical
   let e : Fin l ↪ Fin n := ⟨fun j => ⟨i + j, by have := j.isLt; omega⟩,
     fun a b hab => Fin.ext (Nat.add_left_cancel (congrArg Fin.val hab))⟩
-  let T := univ.map e
-  let E := Equiv.piEquivPiSubtypeProd (fun z => z ∈ T) (fun _ => α)
-  have hι : Function.Bijective (fun j : Fin l => (⟨e j, by simp [T]⟩ : {z // z ∈ T})) := by
-    refine ⟨fun a b he => e.injective (congrArg Subtype.val he), ?_⟩
-    rintro ⟨z, hz⟩
-    obtain ⟨j, _, rfl⟩ := mem_map.mp hz
-    exact ⟨j, rfl⟩
-  let b := Equiv.ofBijective _ hι
-  have hin (u : {z // z ∈ T} → α) (v : {z // z ∉ T} → α) :
-      subword (E.symm (u, v)) i h = u ∘ b := by
-    change (E.symm (u, v)) ∘ e = u ∘ b
-    funext j
-    simp [E, b, T, Equiv.piEquivPiSubtypeProd_symm_apply]
-  have hsum : ∑ S : Fin n → α, g (subword S i h) =
-      (Fintype.card α : ℝ) ^ (n - l) * ∑ W, g W := by
-    rw [← Equiv.sum_comp E.symm, Fintype.sum_prod_type]
-    simp only [hin, sum_const, card_univ, nsmul_eq_mul]
-    have hcard : Fintype.card ({z // z ∉ T} → α) = Fintype.card α ^ (n - l) := by
-      rw [Fintype.card_fun, Fintype.card_subtype_compl, Fintype.card_coe, card_map,
-        card_univ, Fintype.card_fin, Fintype.card_fin]
-    rw [← mul_sum, hcard, Nat.cast_pow]
-    congr 1
-    exact Fintype.sum_equiv (Equiv.arrowCongr b (Equiv.refl α)).symm _ _ (fun _ => rfl)
-  rw [expect_eq_sum_div_card, expect_eq_sum_div_card, hsum, card_univ, card_univ,
-    Fintype.card_fun, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
-  have hσ : (0 : ℝ) < Fintype.card α := by exact_mod_cast Fintype.card_pos
-  push_cast
-  rw [show (Fintype.card α : ℝ) ^ n = (Fintype.card α : ℝ) ^ (n - l) *
-    (Fintype.card α : ℝ) ^ l by rw [← pow_add]; congr 1; omega]
-  field_simp
+  exact MetaMathlibExt.WordCounting.expect_comp_embedding e g
 
 private theorem pointwise_count (hk : 0 < k) (P : (Fin k → α) → Prop) [DecidablePred P]
     (S : Fin n → α) : (((pointwise hk P).positions S).card : ℝ) =
@@ -501,23 +471,8 @@ theorem pick_step [LinearOrder β] (a : ℕ → β) (d i : ℕ) :
 private theorem card_picks [LinearOrder β] (a : ℕ → β) (d m : ℕ) :
     ((range (m + 1)).image (pick a d)).card = 1 +
       ∑ i ∈ range m, if pick a d i ≠ pick a d (i + 1) then 1 else 0 := by
-  have hmono := monotone_nat_of_le_succ (fun i => (pick_step a d i).1)
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have hm : pick a d (m + 1) ∈ (range (m + 1)).image (pick a d) ↔
-        pick a d m = pick a d (m + 1) := by
-      constructor
-      · rintro h
-        obtain ⟨j, hj, h⟩ := mem_image.mp h
-        exact le_antisymm (hmono (Nat.le_succ _))
-          (h ▸ hmono (Nat.le_of_lt_succ (mem_range.mp hj)))
-      · exact fun h => mem_image.mpr ⟨m, by simp, h⟩
-    rw [range_add_one (n := m + 1), image_insert, sum_range_succ]
-    by_cases h : pick a d m = pick a d (m + 1)
-    · simp [Finset.card_insert_of_mem (hm.mpr h), ih, h]
-    · rw [Finset.card_insert_of_notMem (fun h' => h (hm.mp h')), ih]
-      simp [h, Nat.add_assoc]
+  rw [MetaMathlibExt.WordCounting.card_image_range_succ (pick a d) m
+    (fun i _ => (pick_step a d i).1), Finset.card_filter]
 
 private def scoreAt [LinearOrder β] (rank : (Fin k → α) → β) (S : Fin n → α) (hk : k ≤ n)
     (i : ℕ) : β := rank (if h : i + k ≤ n then subword S i h else subword S 0 (by omega))

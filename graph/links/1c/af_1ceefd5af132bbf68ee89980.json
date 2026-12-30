@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/quantitative-realizability/winning-controller-strategy.md"}], "id": "af_1ceefd5af132bbf68ee89980", "object": [{"location": {"declaration": "Cslib.Automata.FunctionalWeighted.IsWinning"}}]}

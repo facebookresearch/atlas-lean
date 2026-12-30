@@ -41,7 +41,11 @@ universe u v w
 namespace ChevalleyEilenberg
 
 variable (R : Type u) [CommRing R]
-variable (L : Type v) [LieRing L] [LieAlgebra R L]
+
+section ModuleOnly
+
+/- The two degree-membership lemmas below use only the R-module structure of L. -/
+variable (L : Type v) [AddCommGroup L] [Module R L]
 variable (M : Type w) [AddCommGroup M] [Module R M]
 
 local notation "E" => ExteriorAlgebra R L
@@ -57,6 +61,14 @@ private theorem coefficientDegree_tmul_mem (n : ℕ) (a : E)
 private theorem coefficientDegree_ιMulti_tmul_mem (n : ℕ) (a : Fin n → L) (m : M) :
     ExteriorAlgebra.ιMulti R n a ⊗ₜ[R] m ∈ DirectSum.decomposeTensor G M n :=
   coefficientDegree_tmul_mem R L M n _ (ExteriorAlgebra.ιMulti_range R n ⟨a, rfl⟩) m
+
+end ModuleOnly
+
+variable (L : Type v) [LieRing L] [LieAlgebra R L]
+variable (M : Type w) [AddCommGroup M] [Module R M]
+
+local notation "E" => ExteriorAlgebra R L
+local notation "G" => fun n : ℕ => (⋀[R]^n L)
 
 variable [LieRingModule L M] [LieModule R L M]
 

@@ -12,6 +12,7 @@ public import MathlibExt.NumberTheory.DirichletCharacter.PrimitiveEquiv
 public import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 public import Mathlib.Analysis.Complex.Basic
+import all MathlibExt.NumberTheory.PrimitiveDirichletCharactersExistExceptAtTwiceOddLevel
 import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Tactic
@@ -19,8 +20,6 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 noncomputable section
 open DirichletCharacter ArithmeticFunction Finset
-private abbrev P (n : ℕ) := {χ : DirichletCharacter ℂ n // χ.IsPrimitive}
-private def N (n : ℕ) := Nat.card (P n)
 private def E (n : ℕ) := Nat.card {χ : P n // χ.1.Even}
 private def O (n : ℕ) := Nat.card {χ : P n // χ.1.Odd}
 private def D (n : ℕ) : ℤ := E n - O n
@@ -31,14 +30,6 @@ private def partition (n : ℕ) (hn : n ≠ 0) : DirichletCharacter ℂ n ≃ Σ
       invFun := fun ⟨d,z⟩ ↦ ⟨d.val,(Nat.mem_divisors.mp d.property).1,z.val,z.property⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
-private lemma total (n : ℕ) (hn : 0 < n) : ∑ d∈n.divisors,N d=n.totient := by
-  classical
-  let parityLevelNZ : NeZero n := ⟨hn.ne'⟩
-  let parityExponentNZ : NeZero (Monoid.exponent (ZMod n)ˣ) :=
-    ⟨Monoid.exponent_ne_zero_of_finite⟩
-  have h := Nat.card_congr (partition n hn.ne')
-  rw [card_eq_totient_of_hasEnoughRootsOfUnity,Nat.card_sigma] at h
-  exact (Finset.sum_attach _ N).symm.trans h.symm
 private lemma splitN (n : ℕ) (hn : 0 < n) : E n+O n=N n := by
   classical
   let paritySplitNZ : NeZero n := ⟨hn.ne'⟩
@@ -85,37 +76,6 @@ private lemma signFormula (n : ℕ) (hn : 0 < n) :
   simp only [B,mul_add,Finset.sum_add_distrib,mul_ite,mul_one,mul_zero,Finset.sum_ite_eq',
     Nat.one_mem_divisors.mpr hn.ne',ite_true,Nat.div_one,Nat.mem_divisors]
   simp [hn.ne']
-
-private def phi : ArithmeticFunction ℤ := ⟨fun n ↦ n.totient, by simp⟩
-private def A := moebius * phi
-private lemma mult : A.IsMultiplicative := by
-  apply isMultiplicative_moebius.mul
-  exact ⟨by simp [phi],fun h ↦ by simp [phi,Nat.totient_mul h]⟩
-private lemma number (n : ℕ) (hn : 0 < n) : A n=N n := by
-  apply (sum_eq_iff_sum_mul_moebius_eq (f:=fun k ↦ (N k:ℤ)) (g:=fun k ↦ (k.totient:ℤ))).mp _ n hn
-  intro k hk; exact_mod_cast total k hk
-private lemma successive (p : ℕ) (hp : p.Prime) (j : ℕ) :
-    N (p^(j+1))+(p^j).totient=(p^(j+1)).totient := by
-  have B (k : ℕ) := total (p^k) (pow_pos hp.pos k)
-  simp_rw [Nat.sum_divisors_prime_pow hp] at B
-  have h := B (j+1); rw [sum_range_succ,B j,add_comm] at h; exact h
-private lemma localCount (p e : ℕ) (hp : p.Prime) (he : 0 < e) :
-    N (p^e)=(if e=1 then p-2 else p^(e-2)*(p-1)^2) := by
-  obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero he.ne'; cases j with
-  | zero => have h := successive p hp 0; simp [Nat.totient_prime hp] at h; simp; omega
-  | succ k =>
-    have h := successive p hp (k+1); rw [Nat.totient_prime_pow_succ hp,
-      Nat.totient_prime_pow_succ hp] at h
-    have hp1 := hp.one_lt
-    change N (p^(k+1+1))=(if k+1+1=1 then _ else _)
-    rw [ite_eq_right (by omega)]
-    change N (p^(k+1+1))=p^k*(p-1)^2
-    have t : p^(k+1)*(p-1)=p^k*(p-1)^2+p^k*(p-1) := by
-      rw [pow_succ]; have t1 : p= (p-1)+1 := by omega
-      nth_rw 2 [t1]; ring
-    omega
-
-
 
 private def localF (p e : ℕ) := if e=1 then p-2 else p^(e-2)*(p-1)^2
 private def countF (n : ℕ) := ∏ p∈n.primeFactors,localF p (n.factorization p)

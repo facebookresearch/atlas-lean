@@ -156,6 +156,28 @@ def connCell (x0 x1 ck ck1 vBase : ℕ) (pol : Bool) (r col : ℕ) : ℕ :=
   | 15 => if pol then quadCell v4 v5 ck ck1 col else 3
   | _ => 3
 
+-- In an XOR square, `a,c` form the solid edge and `b,d` the dashed edge.
+-- We use the same four rows to read a square from a solution and to construct one.
+private def SquareRows (P : (ℕ → ℕ) → Prop) (a b c d : ℕ) : Prop :=
+  P (pairCell a 1 c 1) ∧ P (pairCell b 1 d 0) ∧ P (pairCell b 0 d 1) ∧ P (quadCell a b c d)
+
+private theorem quadCell_swap (a b c d : ℕ) : quadCell a b c d = quadCell b a d c := by
+  funext col
+  simp only [quadCell, Bool.or_eq_true, decide_eq_true_eq, or_left_comm, or_comm]
+
+-- The second and fourth squares have their solid edge on the opposite side.
+private theorem connCell_rows_iff (P : (ℕ → ℕ) → Prop) (x0 x1 ck ck1 v : ℕ) (pol : Bool) :
+    (∀ r < 16, P (connCell x0 x1 ck ck1 v pol r)) ↔
+      SquareRows P x0 x1 v (v + 1) ∧ SquareRows P (v + 1) v (v + 3) (v + 2) ∧
+      if pol then
+        SquareRows P (v + 2) (v + 3) (v + 4) (v + 5) ∧ SquareRows P (v + 5) (v + 4) ck1 ck
+      else SquareRows P (v + 2) (v + 3) ck ck1 ∧ P (fun _ => 3) := by
+  unfold SquareRows
+  rw [quadCell_swap (v + 1) v (v + 3) (v + 2), quadCell_swap (v + 5) (v + 4) ck1 ck]
+  cases pol <;>
+    simp only [Nat.forall_lt_succ_right, Nat.not_lt_zero, IsEmpty.forall_iff, implies_true,
+      true_and, Bool.false_eq_true, ↓reduceIte, and_assoc] <;> tauto
+
 -- Cell value for one of the 9 clause rows (`t ∈ 0..8`) of clause `j` with clause base `cBase`.
 def clauseBaseCell (cBase : ℕ) (t col : ℕ) : ℕ :=
   match t with
@@ -409,6 +431,31 @@ private theorem xor_square_flip {X ι : Type} {H : X × Bool → ι → Bool}
   cases h1 : H (j, false) a0 <;> cases h2 : H (j, false) b0 <;>
     cases h3 : H (j, false) a1 <;> cases h4 : H (j, false) b1 <;> simp_all
 
+-- One indexed pair of rows of `H` agrees with all specified cells.
+private def MatchesRow {X : Type} {m : ℕ} (H : X × Bool → Fin m → Bool) (cell : ℕ → ℕ) : Prop :=
+  ∃ i : X,
+    (∀ k : Fin m, cell k.val = 0 → H (i, false) k = false ∧ H (i, true) k = false) ∧
+    (∀ k : Fin m, cell k.val = 1 → H (i, false) k = true ∧ H (i, true) k = true) ∧
+    (∀ k : Fin m, cell k.val = 2 → H (i, false) k ≠ H (i, true) k)
+
+private theorem disj_comm {X ι : Type} {H : X → ι → Bool} (a b : ι) :
+    Disj H a b ↔ Disj H b a := by
+  simp only [Disj, and_comm]
+
+private theorem disj_flip_of_square {X : Type} {m : ℕ} {H : X × Bool → Fin m → Bool}
+    (hnofg : ∀ a b, ¬ FourGametes (H · a) (H · b)) {r0 : X × Bool} (hr0 : ∀ a, H r0 a = false)
+    (a b c d : Fin m) (hac : c.val ≠ a.val) (hbd : d.val ≠ b.val)
+    (hs : SquareRows (MatchesRow H) a.val b.val c.val d.val) :
+    Disj H c d ↔ ¬ Disj H a b := by
+  obtain ⟨⟨i, _, h11, _⟩, ⟨j, hj0, hj1, _⟩, ⟨k, hk0, hk1, _⟩, ⟨l, _, _, h2⟩⟩ := hs
+  have hsol : ¬ Disj H a c := fun h =>
+    h (i, false) ⟨(h11 a (pairCell_left ..)).1, (h11 c (pairCell_right hac ..)).1⟩
+  have hdash : Disj H b d := disj_of_zero_one_one_zero hnofg hr0
+    ⟨(j, false), (hj1 b (pairCell_left ..)).1, (hj0 d (pairCell_right hbd ..)).1⟩
+    ⟨(k, false), (hk0 b (pairCell_left ..)).1, (hk1 d (pairCell_right hbd ..)).1⟩
+  exact xor_square_flip hnofg hr0 (h2 a (by simp [quadCell])) (h2 b (by simp [quadCell]))
+    (h2 c (by simp [quadCell])) (h2 d (by simp [quadCell])) (Or.inl ⟨hsol, hdash⟩)
+
 theorem backward_of_feasible {n : ℕ} {φ : Cslib.Logic.LegacyPL.CNF}
     (hw : MonotoneThreeSat.WellFormed (n, φ))
     (hfe : IncompletePerfectPhylogenyHaplotypingFeasible (toIpph (n, φ))) :
@@ -439,18 +486,11 @@ theorem backward_of_feasible {n : ℕ} {φ : Cslib.Logic.LegacyPL.CNF}
       obtain ⟨hcomp, hexp⟩ := hce ⟨0, by simp [G, matrixRows]⟩
       have hg : G.get ⟨0, by simp [G, matrixRows]⟩ = List.replicate m 0 := rfl
       refine (row_val_zero hcomp hexp (by rw [hg]; simp) ?_).1
-      rw [hg, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simp [col.isLt]),
-        Option.getD_some, List.getElem_replicate]
+      rw [hg, List.getD_replicate 0 col.isLt]
     set r0 : Fin G.length × Bool := (⟨0, by simp [G, matrixRows]⟩, false)
     -- Helper: extract facts from clause row `(j, t)`.
     have getRow : ∀ (j : ℕ) (hj : j < s) (t : ℕ) (ht : t < 57),
-        ∃ idx : Fin G.length,
-          (∀ col : Fin m, clauseCell lits s j t col.val = 0 →
-            H (idx, false) col = false ∧ H (idx, true) col = false) ∧
-          (∀ col : Fin m, clauseCell lits s j t col.val = 1 →
-            H (idx, false) col = true ∧ H (idx, true) col = true) ∧
-          (∀ col : Fin m, clauseCell lits s j t col.val = 2 →
-            H (idx, false) col ≠ H (idx, true) col) := by
+        MatchesRow H (clauseCell lits s j t) := by
       intro j hj t ht
       obtain ⟨idx, hidx⟩ := List.get_of_mem (mem_matrixRows_clause hj ht)
       obtain ⟨hcomp, hexp⟩ := hce idx
@@ -530,12 +570,9 @@ theorem backward_of_feasible {n : ℕ} {φ : Cslib.Logic.LegacyPL.CNF}
         (by simp [clauseCell, clauseBaseCell, pairCell, cV, clV])
         (by simp [clauseCell, clauseBaseCell, pairCell, cV, clV])
       have hsub54 := no_fg_imp_sub_of_one_zero hnofg hr0 h54_10 h54_11
-      have hsub43 := no_fg_imp_sub_of_one_zero hnofg hr0 h43_10
-        (fun hd => h34 (fun r hr => hd r ⟨hr.2, hr.1⟩))
-      have hsub32 := no_fg_imp_sub_of_one_zero hnofg hr0 h32_10
-        (fun hd => h23 (fun r hr => hd r ⟨hr.2, hr.1⟩))
-      have hsub21 := no_fg_imp_sub_of_one_zero hnofg hr0 h21_10
-        (fun hd => h12 (fun r hr => hd r ⟨hr.2, hr.1⟩))
+      have hsub43 := no_fg_imp_sub_of_one_zero hnofg hr0 h43_10 (mt (disj_comm _ _).mp h34)
+      have hsub32 := no_fg_imp_sub_of_one_zero hnofg hr0 h32_10 (mt (disj_comm _ _).mp h23)
+      have hsub21 := no_fg_imp_sub_of_one_zero hnofg hr0 h21_10 (mt (disj_comm _ _).mp h12)
       have hsub10 := no_fg_imp_sub_of_one_zero hnofg hr0 h10_10 h10_11
       have hdisj50 : Disj H (cV 5) (cV 0) :=
         disj_of_zero_one_one_zero hnofg hr0 h50_10
@@ -567,10 +604,10 @@ theorem backward_of_feasible {n : ℕ} {φ : Cslib.Logic.LegacyPL.CNF}
         simp [conV, m, numCols]; have := k.isLt; have := u.isLt; omega⟩
       -- Base sub-row offset `base = 9 + 16 * k`.
       let base : ℕ := 9 + 16 * k.val
-      have hcell : ∀ r < 16, ∀ col : Fin m,
-          clauseCell lits s j (base + r) col.val =
-            connCell x0.val x1.val ck.val ck1.val (conV s j k.val 0) lit.2 r col.val := by
-        intro r hr col
+      have hcell : ∀ r < 16, clauseCell lits s j (base + r) =
+          connCell x0.val x1.val ck.val ck1.val (conV s j k.val 0) lit.2 r := by
+        intro r hr
+        funext col
         fin_cases k
         · dsimp only [Fin.zero_eta, Fin.val_zero, base, x0, x1, ck, ck1, cV] at hlit_eq ⊢
           have hlit0 : lits.getD (3 * j) (0, false) = lit := by simpa using hlit_eq
@@ -596,51 +633,14 @@ theorem backward_of_feasible {n : ℕ} {φ : Cslib.Logic.LegacyPL.CNF}
         simp [ck, cV, vV, clV, conV]; have := k.isLt; omega
       have hne_ck1_v5 : ck1.val ≠ (vV 5).val := by
         simp [ck1, cV, vV, clV, conV]; have := k.isLt; omega
-      have hv_eq : ∀ u : Fin 6, (vV u).val = conV s j k.val 0 + u.val := fun u => by
-        simp [vV, conV]
-      -- Step 0-1: `Disj (vV 0) (vV 1) ↔ ¬ Disj x0 x1`.
-      have hs01 : Disj H (vV 0) (vV 1) ↔ ¬ Disj H x0 x1 := by
-        have hsol := get_pair11 j hj (base + 0) (by have := k.isLt; omega) x0 (vV 0)
-          (by rw [hcell 0 (by omega)]; exact pairCell_left ..)
-          (by rw [hcell 0 (by omega), hv_eq 0]
-              exact pairCell_right (by simpa [hv_eq 0] using hne_v0_x0) ..)
-        have hd1 := get_pair10 j hj (base + 1) (by have := k.isLt; omega) x1 (vV 1)
-          (by rw [hcell 1 (by omega)]; exact pairCell_left ..)
-          (by rw [hcell 1 (by omega), hv_eq 1]
-              exact pairCell_right (by simpa [hv_eq 1] using hne_v1_x1) ..)
-        have hd2 := get_pair10 j hj (base + 2) (by have := k.isLt; omega) (vV 1) x1
-          (by rw [hcell 2 (by omega), hv_eq 1]
-              exact pairCell_right (by simpa [hv_eq 1] using hne_v1_x1) ..)
-          (by rw [hcell 2 (by omega)]; exact pairCell_left ..)
-        have hdash : Disj H x1 (vV 1) :=
-          disj_of_zero_one_one_zero hnofg hr0 hd1 (by obtain ⟨r, a, b⟩ := hd2; exact ⟨r, b, a⟩)
-        obtain ⟨idx, _, _, h2⟩ := getRow j hj (base + 3) (by have := k.isLt; omega)
-        exact xor_square_flip hnofg hr0
-          (h2 x0 (by rw [hcell 3 (by omega)]; simp [connCell, quadCell]))
-          (h2 x1 (by rw [hcell 3 (by omega)]; simp [connCell, quadCell]))
-          (h2 (vV 0) (by rw [hcell 3 (by omega)]; simp [connCell, quadCell, vV, conV]))
-          (h2 (vV 1) (by rw [hcell 3 (by omega)]; simp [connCell, quadCell, vV, conV]))
-          (Or.inl ⟨hsol, hdash⟩)
-      -- Step 1-2: `Disj (vV 2) (vV 3) ↔ ¬ Disj (vV 0) (vV 1)`.
+      obtain ⟨sq01, sq12, rest⟩ :=
+        (connCell_rows_iff (MatchesRow H) x0.val x1.val ck.val ck1.val (conV s j k.val 0) lit.2).mp
+          fun r hr => hcell r hr ▸ getRow j hj (base + r) (by have := k.isLt; omega)
+      have hs01 := disj_flip_of_square hnofg hr0 x0 x1 (vV 0) (vV 1) hne_v0_x0 hne_v1_x1 sq01
       have hs12 : Disj H (vV 2) (vV 3) ↔ ¬ Disj H (vV 0) (vV 1) := by
-        have hd1 := get_pair10 j hj (base + 4) (by have := k.isLt; omega) (vV 0) (vV 2)
-          (by rw [hcell 4 (by omega), hv_eq 0]; exact pairCell_left ..)
-          (by rw [hcell 4 (by omega), hv_eq 2]; exact pairCell_right (by omega) ..)
-        have hd2 := get_pair10 j hj (base + 5) (by have := k.isLt; omega) (vV 2) (vV 0)
-          (by rw [hcell 5 (by omega), hv_eq 2]; exact pairCell_right (by omega) ..)
-          (by rw [hcell 5 (by omega), hv_eq 0]; exact pairCell_left ..)
-        have hdash : Disj H (vV 0) (vV 2) :=
-          disj_of_zero_one_one_zero hnofg hr0 hd1 (by obtain ⟨r, a, b⟩ := hd2; exact ⟨r, b, a⟩)
-        have hsol := get_pair11 j hj (base + 6) (by have := k.isLt; omega) (vV 1) (vV 3)
-          (by rw [hcell 6 (by omega), hv_eq 1]; exact pairCell_left ..)
-          (by rw [hcell 6 (by omega), hv_eq 3]; exact pairCell_right (by omega) ..)
-        obtain ⟨idx, _, _, h2⟩ := getRow j hj (base + 7) (by have := k.isLt; omega)
-        exact xor_square_flip hnofg hr0
-          (h2 (vV 0) (by rw [hcell 7 (by omega)]; simp [connCell, quadCell, vV, conV]))
-          (h2 (vV 1) (by rw [hcell 7 (by omega)]; simp [connCell, quadCell, vV, conV]))
-          (h2 (vV 2) (by rw [hcell 7 (by omega)]; simp [connCell, quadCell, vV, conV]))
-          (h2 (vV 3) (by rw [hcell 7 (by omega)]; simp [connCell, quadCell, vV, conV]))
-          (Or.inr ⟨hdash, hsol⟩)
+        rw [disj_comm (vV 2) (vV 3), disj_comm (vV 0) (vV 1)]
+        exact disj_flip_of_square hnofg hr0 (vV 1) (vV 0) (vV 3) (vV 2)
+          (by simp [vV, conV]) (by simp [vV, conV]) sq12
       have hlit_lt : lit.1 < n := hCbd lit (List.getElem_mem _)
       have hget : (List.ofFn (fun i : Fin n => tau i.val)).getD lit.1 false =
           decide (Disj H x0 x1) := by
@@ -650,75 +650,20 @@ theorem backward_of_feasible {n : ℕ} {φ : Cslib.Logic.LegacyPL.CNF}
         rw [dite_eq_left hp_lt]
       change ((List.ofFn (fun i : Fin n => tau i.val)).getD lit.1 false) = lit.2
       rw [hget]
-      cases hpol : lit.2
+      cases hpol : lit.2 <;> simp only [hpol, Bool.false_eq_true, ↓reduceIte] at rest
       · -- Negative connector: Step 2-3 flips directly to `(ck, ck1)`.
-        have hs23 : Disj H ck ck1 ↔ ¬ Disj H (vV 2) (vV 3) := by
-          have hsol := get_pair11 j hj (base + 8) (by have := k.isLt; omega) (vV 2) ck
-            (by rw [hcell 8 (by omega), hpol, hv_eq 2]; exact pairCell_left ..)
-            (by rw [hcell 8 (by omega), hpol]
-                exact pairCell_right (by simpa [hv_eq 2] using hne_ck_v2) ..)
-          have hd1 := get_pair10 j hj (base + 9) (by have := k.isLt; omega) (vV 3) ck1
-            (by rw [hcell 9 (by omega), hpol, hv_eq 3]; exact pairCell_left ..)
-            (by rw [hcell 9 (by omega), hpol]
-                exact pairCell_right (by simpa [hv_eq 3] using hne_ck1_v3) ..)
-          have hd2 := get_pair10 j hj (base + 10) (by have := k.isLt; omega) ck1 (vV 3)
-            (by rw [hcell 10 (by omega), hpol]
-                exact pairCell_right (by simpa [hv_eq 3] using hne_ck1_v3) ..)
-            (by rw [hcell 10 (by omega), hpol, hv_eq 3]; exact pairCell_left ..)
-          have hdash : Disj H (vV 3) ck1 :=
-            disj_of_zero_one_one_zero hnofg hr0 hd1 (by obtain ⟨r, a, b⟩ := hd2; exact ⟨r, b, a⟩)
-          obtain ⟨idx, _, _, h2⟩ := getRow j hj (base + 11) (by have := k.isLt; omega)
-          exact xor_square_flip hnofg hr0
-            (h2 (vV 2) (by rw [hcell 11 (by omega), hpol]; simp [connCell, quadCell, vV, conV]))
-            (h2 (vV 3) (by rw [hcell 11 (by omega), hpol]; simp [connCell, quadCell, vV, conV]))
-            (h2 ck (by rw [hcell 11 (by omega), hpol]; simp [connCell, quadCell]))
-            (h2 ck1 (by rw [hcell 11 (by omega), hpol]; simp [connCell, quadCell]))
-            (Or.inl ⟨hsol, hdash⟩)
+        have hs23 := disj_flip_of_square hnofg hr0 (vV 2) (vV 3) ck ck1
+          hne_ck_v2 hne_ck1_v3 rest.1
         have hnd : ¬ Disj H x0 x1 := fun hd0 =>
           (hs23.mp hdk) (hs12.mpr (fun h01 => hs01.mp h01 hd0))
         exact decide_eq_false hnd
       · -- Positive connector: Step 2-3 and Step 3-4 preserve.
-        have hs23 : Disj H (vV 4) (vV 5) ↔ ¬ Disj H (vV 2) (vV 3) := by
-          have hsol := get_pair11 j hj (base + 8) (by have := k.isLt; omega) (vV 2) (vV 4)
-            (by rw [hcell 8 (by omega), hpol, hv_eq 2]; exact pairCell_left ..)
-            (by rw [hcell 8 (by omega), hpol, hv_eq 4]; exact pairCell_right (by omega) ..)
-          have hd1 := get_pair10 j hj (base + 9) (by have := k.isLt; omega) (vV 3) (vV 5)
-            (by rw [hcell 9 (by omega), hpol, hv_eq 3]; exact pairCell_left ..)
-            (by rw [hcell 9 (by omega), hpol, hv_eq 5]; exact pairCell_right (by omega) ..)
-          have hd2 := get_pair10 j hj (base + 10) (by have := k.isLt; omega) (vV 5) (vV 3)
-            (by rw [hcell 10 (by omega), hpol, hv_eq 5]; exact pairCell_right (by omega) ..)
-            (by rw [hcell 10 (by omega), hpol, hv_eq 3]; exact pairCell_left ..)
-          have hdash : Disj H (vV 3) (vV 5) :=
-            disj_of_zero_one_one_zero hnofg hr0 hd1 (by obtain ⟨r, a, b⟩ := hd2; exact ⟨r, b, a⟩)
-          obtain ⟨idx, _, _, h2⟩ := getRow j hj (base + 11) (by have := k.isLt; omega)
-          exact xor_square_flip hnofg hr0
-            (h2 (vV 2) (by rw [hcell 11 (by omega), hpol]; simp [connCell, quadCell, vV, conV]))
-            (h2 (vV 3) (by rw [hcell 11 (by omega), hpol]; simp [connCell, quadCell, vV, conV]))
-            (h2 (vV 4) (by rw [hcell 11 (by omega), hpol]; simp [connCell, quadCell, vV, conV]))
-            (h2 (vV 5) (by rw [hcell 11 (by omega), hpol]; simp [connCell, quadCell, vV, conV]))
-            (Or.inl ⟨hsol, hdash⟩)
+        have hs23 := disj_flip_of_square hnofg hr0 (vV 2) (vV 3) (vV 4) (vV 5)
+          (by simp [vV, conV]) (by simp [vV, conV]) rest.1
         have hs34 : Disj H ck ck1 ↔ ¬ Disj H (vV 4) (vV 5) := by
-          have hd1 := get_pair10 j hj (base + 12) (by have := k.isLt; omega) (vV 4) ck
-            (by rw [hcell 12 (by omega), hpol, hv_eq 4]; exact pairCell_left ..)
-            (by rw [hcell 12 (by omega), hpol]
-                exact pairCell_right (by simpa [hv_eq 4] using hne_ck_v4) ..)
-          have hd2 := get_pair10 j hj (base + 13) (by have := k.isLt; omega) ck (vV 4)
-            (by rw [hcell 13 (by omega), hpol]
-                exact pairCell_right (by simpa [hv_eq 4] using hne_ck_v4) ..)
-            (by rw [hcell 13 (by omega), hpol, hv_eq 4]; exact pairCell_left ..)
-          have hdash : Disj H (vV 4) ck :=
-            disj_of_zero_one_one_zero hnofg hr0 hd1 (by obtain ⟨r, a, b⟩ := hd2; exact ⟨r, b, a⟩)
-          have hsol := get_pair11 j hj (base + 14) (by have := k.isLt; omega) (vV 5) ck1
-            (by rw [hcell 14 (by omega), hpol, hv_eq 5]; exact pairCell_left ..)
-            (by rw [hcell 14 (by omega), hpol]
-                exact pairCell_right (by simpa [hv_eq 5] using hne_ck1_v5) ..)
-          obtain ⟨idx, _, _, h2⟩ := getRow j hj (base + 15) (by have := k.isLt; omega)
-          exact xor_square_flip hnofg hr0
-            (h2 (vV 4) (by rw [hcell 15 (by omega), hpol]; simp [connCell, quadCell, vV, conV]))
-            (h2 (vV 5) (by rw [hcell 15 (by omega), hpol]; simp [connCell, quadCell, vV, conV]))
-            (h2 ck (by rw [hcell 15 (by omega), hpol]; simp [connCell, quadCell]))
-            (h2 ck1 (by rw [hcell 15 (by omega), hpol]; simp [connCell, quadCell]))
-            (Or.inr ⟨hdash, hsol⟩)
+          rw [disj_comm ck ck1, disj_comm (vV 4) (vV 5)]
+          exact disj_flip_of_square hnofg hr0 (vV 5) (vV 4) ck1 ck
+            hne_ck1_v5 hne_ck_v4 rest.2
         have hd0 : Disj H x0 x1 := by
           have h45 : ¬ Disj H (vV 4) (vV 5) := hs34.mp hdk
           have h23 : Disj H (vV 2) (vV 3) := by_contra fun h => h45 (hs23.mpr h)
@@ -1046,18 +991,21 @@ private theorem parentOf_clV {s j u : ℕ} (hj : j < s) (hu : u < 6) (lits : Lis
   have h4 : (clV s j u - 6 * s) % 6 = u := by simp [clV]; omega
   simp [parentOf, h1, h2, h3, h4]
 
+-- The connector column lies in its block and decodes to the original clause, slot and vertex.
+private theorem conV_decode {s j k u : ℕ} (hj : j < s) (hk : k < 3) (hu : u < 6) :
+    let v := conV s j k u
+    ¬ v < 6 * s ∧ ¬ v < 12 * s ∧ v < 30 * s ∧ (v - 12 * s) / 18 = j ∧
+      ((v - 12 * s) % 18) / 6 = k ∧ ((v - 12 * s) % 18) % 6 = u := by
+  dsimp only [conV]
+  omega
+
 private theorem parentOf_conV {s j k u : ℕ} (hj : j < s) (hk : k < 3) (hu : u < 6)
     (lits : List (ℕ × Bool)) (assign : List Bool) :
     parentOf s lits assign (conV s j k u) =
       let l := lits.getD (3 * j + k) (0, false)
       let p := firstIdx lits l.1
       conParent s j k p l.2 (varBool lits assign p) u := by
-  have h1 : ¬ conV s j k u < 6 * s := by simp [conV]; omega
-  have h2 : ¬ conV s j k u < 12 * s := by simp [conV]; omega
-  have h3 : conV s j k u < 30 * s := by simp [conV]; omega
-  have h4 : (conV s j k u - 12 * s) / 18 = j := by simp [conV]; omega
-  have h5 : ((conV s j k u - 12 * s) % 18) / 6 = k := by simp [conV]; omega
-  have h6 : ((conV s j k u - 12 * s) % 18) % 6 = u := by simp [conV]; omega
+  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := conV_decode hj hk hu
   simp [parentOf, h1, h2, h3, h4, h5, h6]
 
 private theorem rankOf_conV {s j k u : ℕ} (hj : j < s) (hk : k < 3) (hu : u < 6)
@@ -1065,12 +1013,7 @@ private theorem rankOf_conV {s j k u : ℕ} (hj : j < s) (hk : k < 3) (hu : u < 
     rankOf s lits assign (conV s j k u) =
       let l := lits.getD (3 * j + k) (0, false)
       conRank l.2 (varBool lits assign (firstIdx lits l.1)) u := by
-  have h1 : ¬ conV s j k u < 6 * s := by simp [conV]; omega
-  have h2 : ¬ conV s j k u < 12 * s := by simp [conV]; omega
-  have h3 : conV s j k u < 30 * s := by simp [conV]; omega
-  have h4 : (conV s j k u - 12 * s) / 18 = j := by simp [conV]; omega
-  have h5 : ((conV s j k u - 12 * s) % 18) / 6 = k := by simp [conV]; omega
-  have h6 : ((conV s j k u - 12 * s) % 18) % 6 = u := by simp [conV]; omega
+  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := conV_decode hj hk hu
   simp [rankOf, h1, h2, h3, h4, h5, h6]
 
 private theorem parentOf_rank_lt {s : ℕ} {lits : List (ℕ × Bool)} (hlen : lits.length = 3 * s)
@@ -1292,6 +1235,76 @@ private theorem row_quad_ok {m u0 u1 u2 u3 : ℕ} (parent : ℕ → Option ℕ)
     · omega
   · intro col; rw [hg col]; exact quadCell_le_three _ _ _ _ _
 
+-- A row pattern can be completed by two targets in the forest, at any matrix width.
+private def Realizes (par : ℕ → Option ℕ) (cell : ℕ → ℕ) : Prop :=
+  ∀ (m : ℕ) (g : List ℕ), g.length = m → (∀ col : Fin m, g.getD col.val 0 = cell col.val) →
+    ∃ opt0 opt1 : Option ℕ,
+      Completes g (completionOf (hapOf m par opt0) (hapOf m par opt1)) ∧
+        Explains (completionOf (hapOf m par opt0) (hapOf m par opt1))
+          (hapOf m par opt0) (hapOf m par opt1)
+
+private theorem realizes_pair11 {par : ℕ → Option ℕ} {a b : ℕ}
+    (hor : Anc par a b ∨ Anc par b a) : Realizes par (pairCell a 1 b 1) := by
+  intro m g hglen hrow
+  rcases hor with h | h
+  · exact ⟨some b, some b, row_pair_ok par g hglen hrow (Or.inr rfl) (Or.inr rfl) b
+      ⟨fun _ => h, by omega⟩ ⟨fun _ => anc_refl _ _, by omega⟩⟩
+  · exact ⟨some a, some a, row_pair_ok par g hglen hrow (Or.inr rfl) (Or.inr rfl) a
+      ⟨fun _ => anc_refl _ _, by omega⟩ ⟨fun _ => h, by omega⟩⟩
+
+private theorem realizes_pair10 {par : ℕ → Option ℕ} {a b : ℕ}
+    (hna : ¬ Anc par b a) : Realizes par (pairCell a 1 b 0) := by
+  intro m g hglen hrow
+  exact ⟨some a, some a, row_pair_ok par g hglen hrow (Or.inr rfl) (Or.inl rfl) a
+    ⟨fun _ => anc_refl _ _, by omega⟩ ⟨by omega, fun _ => hna⟩⟩
+
+private theorem realizes_pair01 {par : ℕ → Option ℕ} {a b : ℕ}
+    (hna : ¬ Anc par a b) : Realizes par (pairCell a 0 b 1) := by
+  intro m g hglen hrow
+  exact ⟨some b, some b, row_pair_ok par g hglen hrow (Or.inl rfl) (Or.inr rfl) b
+    ⟨by omega, fun _ => hna⟩ ⟨fun _ => anc_refl _ _, by omega⟩⟩
+
+private theorem realizes_all3 (par : ℕ → Option ℕ) : Realizes par (fun _ => 3) := by
+  intro m g hglen hrow
+  refine ⟨none, none, completes_and_explains_of_hap hglen ?_ ?_ ?_ ?_⟩
+  all_goals intro col; rw [hrow col]
+  all_goals simp
+
+-- A true variable gives the same initial chain for either polarity.
+private theorem true_connector_chain {par : ℕ → Option ℕ} {s j k p : ℕ} {pol : Bool}
+    (hpar : ∀ u < 6, par (conV s j k u) = conParent s j k p pol true u) :
+    let v := conV s j k 0
+    Anc par (varX0 p) v ∧ Anc par v (v + 1) ∧ Anc par (v + 1) (v + 3) := by
+  cases pol <;> exact ⟨anc_of_parent (hpar 0 (by decide)), anc_of_parent (hpar 1 (by decide)),
+    anc_of_parent (hpar 3 (by decide))⟩
+
+-- Both solid endpoints and one dashed endpoint are ancestors of `t`. The other dashed
+-- endpoint is in a different tree, so it supplies the second target of the quad row.
+private theorem realizes_square {par : ℕ → Option ℕ} {rank : ℕ → ℕ}
+    (hr : ∀ v u, par v = some u → rank u < rank v) (h13 : ∀ v, rank v ≤ 13)
+    {a b c d t : ℕ} (hne : follow par 13 b ≠ follow par 13 d)
+    (ha : Anc par a t) (hc : Anc par c t) (hside : Anc par b t ∨ Anc par d t) :
+    SquareRows (Realizes par) a b c d := by
+  obtain ⟨hbd, hdb⟩ := not_anc_of_follow_ne hr (h13 _) (h13 _) hne
+  refine ⟨realizes_pair11 (anc_forest ha hc), realizes_pair10 hdb, realizes_pair01 hbd, ?_⟩
+  obtain ⟨w, htw, hb, hd⟩ : ∃ w, follow par 13 t ≠ follow par 13 w ∧
+      (Anc par b t ∨ Anc par b w) ∧ (Anc par d t ∨ Anc par d w) := by
+    rcases hside with h | h
+    · exact ⟨d, by rwa [← follow_eq_of_anc hr h (h13 _)], Or.inl h, Or.inr (anc_refl _ _)⟩
+    · exact ⟨b, by rw [← follow_eq_of_anc hr h (h13 _)]; exact hne.symm,
+        Or.inr (anc_refl _ _), Or.inl h⟩
+  intro m g hglen hrow
+  refine ⟨some t, some w, row_quad_ok par g hglen hrow t w fun u hu => ?_⟩
+  have h : Anc par u t ∨ Anc par u w := by
+    rcases hu with rfl | rfl | rfl | rfl
+    · exact Or.inl ha
+    · exact hb
+    · exact Or.inl hc
+    · exact hd
+  have hnot : Anc par u t → ¬ Anc par u w := fun h₁ h₂ =>
+    htw ((follow_eq_of_anc hr h₁ (h13 _)).symm.trans (follow_eq_of_anc hr h₂ (h13 _)))
+  exact h.elim (fun h₁ => Or.inl ⟨h₁, hnot h₁⟩) (fun h₂ => Or.inr ⟨fun h₁ => hnot h₁ h₂, h₂⟩)
+
 -- Every clause row `(j, t)` has a pair of targets `(opt0, opt1)` valid for `parentOf`.
 private theorem exists_targets_clauseRow {n : ℕ} {φ : Cslib.Logic.LegacyPL.CNF}
     (hw : MonotoneThreeSat.WellFormed (n, φ)) {assign : List Bool}
@@ -1337,70 +1350,13 @@ private theorem exists_targets_clauseRow {n : ℕ} {φ : Cslib.Logic.LegacyPL.CN
     · exact Or.inl hlv
     · exact Or.inr (Or.inl hlv)
     · exact Or.inr (Or.inr hlv)
-  have doPair11 : ∀ a b'
-      (hrow : ∀ col : Fin m, g.getD col.val 0 = pairCell a 1 b' 1 col.val),
-      (Anc par a b' ∨ Anc par b' a) →
-      ∃ opt0 opt1 : Option ℕ,
-        Completes g (completionOf (hapOf m par opt0) (hapOf m par opt1)) ∧
-          Explains (completionOf (hapOf m par opt0) (hapOf m par opt1))
-            (hapOf m par opt0) (hapOf m par opt1) := by
-    intro a b' hrow hor
-    rcases hor with h | h
-    · exact ⟨some b', some b', row_pair_ok par g hglen hrow (Or.inr rfl) (Or.inr rfl) b'
-        ⟨fun _ => h, by omega⟩ ⟨fun _ => anc_refl _ _, by omega⟩⟩
-    · exact ⟨some a, some a, row_pair_ok par g hglen hrow (Or.inr rfl) (Or.inr rfl) a
-        ⟨fun _ => anc_refl _ _, by omega⟩ ⟨fun _ => h, by omega⟩⟩
-  have doPair10 : ∀ a b'
-      (hrow : ∀ col : Fin m, g.getD col.val 0 = pairCell a 1 b' 0 col.val),
-      ¬ Anc par b' a →
-      ∃ opt0 opt1 : Option ℕ,
-        Completes g (completionOf (hapOf m par opt0) (hapOf m par opt1)) ∧
-          Explains (completionOf (hapOf m par opt0) (hapOf m par opt1))
-            (hapOf m par opt0) (hapOf m par opt1) := fun a b' hrow hna =>
-    ⟨some a, some a, row_pair_ok par g hglen hrow (Or.inr rfl) (Or.inl rfl) a
-      ⟨fun _ => anc_refl _ _, by omega⟩ ⟨by omega, fun _ => hna⟩⟩
-  have doPair01 : ∀ a b'
-      (hrow : ∀ col : Fin m, g.getD col.val 0 = pairCell a 0 b' 1 col.val),
-      ¬ Anc par a b' →
-      ∃ opt0 opt1 : Option ℕ,
-        Completes g (completionOf (hapOf m par opt0) (hapOf m par opt1)) ∧
-          Explains (completionOf (hapOf m par opt0) (hapOf m par opt1))
-            (hapOf m par opt0) (hapOf m par opt1) := fun a b' hrow hna =>
-    ⟨some b', some b', row_pair_ok par g hglen hrow (Or.inl rfl) (Or.inr rfl) b'
-      ⟨by omega, fun _ => hna⟩ ⟨fun _ => anc_refl _ _, by omega⟩⟩
-  have doQuad : ∀ u0 u1 u2 u3
-      (hrow : ∀ col : Fin m, g.getD col.val 0 = quadCell u0 u1 u2 u3 col.val)
-      (t0 t1 : ℕ), follow par 13 t0 ≠ follow par 13 t1 →
-      (∀ u, u = u0 ∨ u = u1 ∨ u = u2 ∨ u = u3 → Anc par u t0 ∨ Anc par u t1) →
-      ∃ opt0 opt1 : Option ℕ,
-        Completes g (completionOf (hapOf m par opt0) (hapOf m par opt1)) ∧
-          Explains (completionOf (hapOf m par opt0) (hapOf m par opt1))
-            (hapOf m par opt0) (hapOf m par opt1) := by
-    intro u0 u1 u2 u3 hrow t0 t1 hne hu
-    refine ⟨some t0, some t1, row_quad_ok par g hglen hrow t0 t1 fun u hmem => ?_⟩
-    rcases hu u hmem with h | h
-    · exact Or.inl ⟨h, fun h' => hne ((follow_eq_of_anc hr h (h13 _)).symm.trans
-        (follow_eq_of_anc hr h' (h13 _)))⟩
-    · exact Or.inr ⟨fun h' => hne ((follow_eq_of_anc hr h' (h13 _)).symm.trans
-        (follow_eq_of_anc hr h (h13 _))), h⟩
-  have doAll3 : (∀ col : Fin m, g.getD col.val 0 = 3) →
-      ∃ opt0 opt1 : Option ℕ,
-        Completes g (completionOf (hapOf m par opt0) (hapOf m par opt1)) ∧
-          Explains (completionOf (hapOf m par opt0) (hapOf m par opt1))
-            (hapOf m par opt0) (hapOf m par opt1) := fun h3 =>
-    ⟨none, none, completes_and_explains_of_hap hglen
-      (fun col hc => by rw [h3 col] at hc; omega)
-      (fun col hc => by rw [h3 col] at hc; omega)
-      (fun col hc => by rw [h3 col] at hc; omega)
-      (fun col => by rw [h3 col])⟩
-  have hdisj : ∀ a b', follow par 13 a ≠ follow par 13 b' →
-      ¬ Anc par a b' ∧ ¬ Anc par b' a := fun a b' hne =>
-    not_anc_of_follow_ne hr (h13 a) (h13 b') hne
   by_cases ht9 : t < 9
   · -- Clause base rows `t = 0..8`.
     have hcl : ∀ col : Fin m, g.getD col.val 0 = clauseBaseCell (clV s j 0) t col.val := by
       intro col; rw [hget col]; simp [clauseCell, ht9]
-    have hclV : ∀ u, clV s j 0 + u = clV s j u := fun u => by simp [clV]
+    suffices h : Realizes par (clauseBaseCell (clV s j 0) t) from h m g hglen hcl
+    have hdisj := not_anc_of_follow_ne hr (h13 _) (h13 _)
+      (ne_of_lt (follow_clV0_lt_clV5 hj hlitsLen assign hjSat))
     have hanc54 : Anc par (clV s j 5) (clV s j 4) :=
       anc_of_parent (by
         rw [show par = parentOf s lits assign from rfl, parentOf_clV hj (by omega)]; rfl)
@@ -1415,22 +1371,15 @@ private theorem exists_targets_clauseRow {n : ℕ} {φ : Cslib.Logic.LegacyPL.CN
     have htcases :
         t = 0 ∨ t = 1 ∨ t = 2 ∨ t = 3 ∨ t = 4 ∨ t = 5 ∨ t = 6 ∨ t = 7 ∨ t = 8 := by omega
     rcases htcases with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact doPair10 _ _ (by simpa [clauseBaseCell, hclV] using hcl)
-        (hnot_rank 4 5 (by omega) (by omega) (by omega))
-    · exact doPair11 _ _ (by simpa [clauseBaseCell, hclV] using hcl) (Or.inl hanc54)
-    · exact doPair10 _ _ (by simpa [clauseBaseCell, hclV] using hcl)
-        (hnot_rank 3 4 (by omega) (by omega) (by omega))
-    · exact doPair10 _ _ (by simpa [clauseBaseCell, hclV] using hcl)
-        (hnot_rank 2 3 (by omega) (by omega) (by omega))
-    · exact doPair10 _ _ (by simpa [clauseBaseCell, hclV] using hcl)
-        (hnot_rank 1 2 (by omega) (by omega) (by omega))
-    · exact doPair10 _ _ (by simpa [clauseBaseCell, hclV] using hcl)
-        (hnot_rank 0 1 (by omega) (by omega) (by omega))
-    · exact doPair11 _ _ (by simpa [clauseBaseCell, hclV] using hcl) (Or.inl hanc10)
-    · exact doPair10 _ _ (by simpa [clauseBaseCell, hclV] using hcl)
-        (hdisj _ _ (ne_of_lt (follow_clV0_lt_clV5 hj hlitsLen assign hjSat))).1
-    · exact doPair01 _ _ (by simpa [clauseBaseCell, hclV] using hcl)
-        (hdisj _ _ (ne_of_lt (follow_clV0_lt_clV5 hj hlitsLen assign hjSat))).2
+    · exact realizes_pair10 (hnot_rank 4 5 (by omega) (by omega) (by omega))
+    · exact realizes_pair11 (Or.inl hanc54)
+    · exact realizes_pair10 (hnot_rank 3 4 (by omega) (by omega) (by omega))
+    · exact realizes_pair10 (hnot_rank 2 3 (by omega) (by omega) (by omega))
+    · exact realizes_pair10 (hnot_rank 1 2 (by omega) (by omega) (by omega))
+    · exact realizes_pair10 (hnot_rank 0 1 (by omega) (by omega) (by omega))
+    · exact realizes_pair11 (Or.inl hanc10)
+    · exact realizes_pair10 hdisj.1
+    · exact realizes_pair01 hdisj.2
   · -- Connector rows: identify slot `k ∈ {0, 1, 2}` and sub-row `r < 16`.
     let k : ℕ := if t < 25 then 0 else if t < 41 then 1 else 2
     let r : ℕ := if t < 25 then t - 9 else if t < 41 then t - 25 else t - 41
@@ -1461,7 +1410,6 @@ private theorem exists_targets_clauseRow {n : ℕ} {φ : Cslib.Logic.LegacyPL.CN
       · by_cases h41 : t < 41
         · simp only [ht9, h25, h41, ↓reduceIte, k, r, l, p, x0, x1, ck, ck1, vb, clV]
         · simp only [ht9, h25, h41, ↓reduceIte, k, r, l, p, x0, x1, ck, ck1, vb, clV]
-    have hvb : ∀ a, vb + a = conV s j k a := fun a => by simp [vb, conV]
     have hpar_con : ∀ u < 6, par (conV s j k u) = conParent s j k p l.2 b u :=
       fun u hu => parentOf_conV hj hk hu lits assign
     have hpar_ck : par ck = if litVal lits assign j k then none else some ck1 := by
@@ -1483,310 +1431,81 @@ private theorem exists_targets_clauseRow {n : ℕ} {φ : Cslib.Logic.LegacyPL.CN
       simp only [par, x1, x0, parentOf_varX1 hp_lt, hb, Bool.false_eq_true, ↓reduceIte]
     have hfck1_bd : ck1 ≤ follow par 13 ck1 ∧ follow par 13 ck1 ≤ clV s j 5 :=
       follow_clV_bounds hj (show k + 2 < 6 by omega) hlitsLen assign
-    have hrcases : r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 3 ∨ r = 4 ∨ r = 5 ∨ r = 6 ∨ r = 7 ∨
-        r = 8 ∨ r = 9 ∨ r = 10 ∨ r = 11 ∨ r = 12 ∨ r = 13 ∨ r = 14 ∨ r = 15 := by omega
-    cases hpol : l.2 <;> cases hb : b
-    · -- Case `pol = false` (`Neg`), `b = false` (`litVal = true`, `par ck = none`).
-      have hp_v0 : par vb = some x1 := by
-        simpa [vb, conParent, hpol, hb] using hpar_con 0 (by omega)
-      have hp_v3 : par (vb + 3) = some ck := by
-        simpa [hvb, conParent, hpol, hb] using hpar_con 3 (by omega)
-      have hp_v2 : par (vb + 2) = some (vb + 3) := by
-        simpa [hvb, conParent, hpol, hb] using hpar_con 2 (by omega)
-      have hp_v1 : par (vb + 1) = some (vb + 2) := by
-        simpa [hvb, conParent, hpol, hb] using hpar_con 1 (by omega)
-      have hp_x1 : par x1 = some x0 := hfx1_f hb
-      have hp_ck : par ck = none := by rw [hpar_ck, hlit_eq, hpol, hb]; rfl
-      have hfv0 : follow par 13 vb = x0 := by
-        rw [follow_eq_of_parent hr hp_v0 (h13 _), follow_eq_of_parent hr hp_x1 (h13 _), hfx0]
-      have hfx1 : follow par 13 x1 = x0 := by
-        rw [follow_eq_of_parent hr hp_x1 (h13 _), hfx0]
-      have hfck : follow par 13 ck = ck := follow_of_none hp_ck 13
-      have hfv3 : follow par 13 (vb + 3) = ck := by
-        rw [follow_eq_of_parent hr hp_v3 (h13 _), hfck]
-      have hfv2 : follow par 13 (vb + 2) = ck := by
-        rw [follow_eq_of_parent hr hp_v2 (h13 _), hfv3]
-      have hfv1 : follow par 13 (vb + 1) = ck := by
-        rw [follow_eq_of_parent hr hp_v1 (h13 _), hfv2]
-      have hne_x0_ck : x0 ≠ ck := by simp [x0, ck, varX0, clV]; omega
-      have hne_ck_ck1 : ck ≠ follow par 13 ck1 := by
-        have := hfck1_bd.1; simp [ck, ck1, clV] at this ⊢; omega
-      have hax0v0 : Anc par x0 vb := anc_trans (anc_of_parent hp_x1) (anc_of_parent hp_v0)
-      have hax1v0 : Anc par x1 vb := anc_of_parent hp_v0
-      have hackv3 : Anc par ck (vb + 3) := anc_of_parent hp_v3
-      have hav3v2 : Anc par (vb + 3) (vb + 2) := anc_of_parent hp_v2
-      have hav2v1 : Anc par (vb + 2) (vb + 1) := anc_of_parent hp_v1
-      have hackv2 : Anc par ck (vb + 2) := anc_trans hackv3 hav3v2
-      have hav3v1 : Anc par (vb + 3) (vb + 1) := anc_trans hav3v2 hav2v1
-      have hrow := fun col => by simpa [hpol] using hconCell col
-      rcases hrcases with hr' | hr' | hr' | hr' | hr' | hr' | hr' | hr' |
-        hr' | hr' | hr' | hr' | hr' | hr' | hr' | hr' <;>
-        (simp only [hr', connCell] at hrow)
-      · exact doPair11 x0 vb hrow (Or.inl hax0v0)
-      · exact doPair10 x1 (vb + 1) hrow (hdisj _ _ (by rw [hfx1, hfv1]; exact hne_x0_ck)).2
-      · exact doPair01 x1 (vb + 1) hrow (hdisj _ _ (by rw [hfx1, hfv1]; exact hne_x0_ck)).1
-      · exact doQuad x0 x1 vb (vb + 1) hrow vb (vb + 1)
-          (by rw [hfv0, hfv1]; exact hne_x0_ck)
-          (by rintro u (rfl | rfl | rfl | rfl)
-              · exact Or.inl hax0v0
-              · exact Or.inl hax1v0
-              · exact Or.inl (anc_refl _ _)
-              · exact Or.inr (anc_refl _ _))
-      · exact doPair10 vb (vb + 2) hrow (hdisj _ _ (by rw [hfv0, hfv2]; exact hne_x0_ck)).2
-      · exact doPair01 vb (vb + 2) hrow (hdisj _ _ (by rw [hfv0, hfv2]; exact hne_x0_ck)).1
-      · exact doPair11 (vb + 1) (vb + 3) hrow (Or.inr hav3v1)
-      · exact doQuad vb (vb + 1) (vb + 2) (vb + 3) hrow vb (vb + 1)
-          (by rw [hfv0, hfv1]; exact hne_x0_ck)
-          (by rintro u (rfl | rfl | rfl | rfl)
-              · exact Or.inl (anc_refl _ _)
-              · exact Or.inr (anc_refl _ _)
-              · exact Or.inr hav2v1
-              · exact Or.inr hav3v1)
-      · exact doPair11 (vb + 2) ck hrow (Or.inr hackv2)
-      · exact doPair10 (vb + 3) ck1 hrow (hdisj _ _ (by rw [hfv3]; exact hne_ck_ck1)).2
-      · exact doPair01 (vb + 3) ck1 hrow (hdisj _ _ (by rw [hfv3]; exact hne_ck_ck1)).1
-      · exact doQuad (vb + 2) (vb + 3) ck ck1 hrow (vb + 2) ck1
-          (by rw [hfv2]; exact hne_ck_ck1)
-          (by rintro u (rfl | rfl | rfl | rfl)
-              · exact Or.inl (anc_refl _ _)
-              · exact Or.inl hav3v2
-              · exact Or.inl hackv2
-              · exact Or.inr (anc_refl _ _))
-      · exact doAll3 hrow
-      · exact doAll3 hrow
-      · exact doAll3 hrow
-      · exact doAll3 hrow
-    · -- Case `pol = false` (`Neg`), `b = true` (`litVal = false`, `par ck = some ck1`).
-      have hp_v0 : par vb = some x0 := by
-        simpa [vb, conParent, hpol, hb] using hpar_con 0 (by omega)
-      have hp_v1 : par (vb + 1) = some vb := by
-        simpa [hvb, conParent, hpol, hb] using hpar_con 1 (by omega)
-      have hp_v3 : par (vb + 3) = some (vb + 1) := by
-        simpa [hvb, conParent, hpol, hb] using hpar_con 3 (by omega)
-      have hp_v2 : par (vb + 2) = some ck := by
-        simpa [hvb, conParent, hpol, hb] using hpar_con 2 (by omega)
-      have hp_ck : par ck = some ck1 := by rw [hpar_ck, hlit_eq, hpol, hb]; rfl
-      have hfv0 : follow par 13 vb = x0 := by rw [follow_eq_of_parent hr hp_v0 (h13 _), hfx0]
-      have hfv1 : follow par 13 (vb + 1) = x0 := by rw [follow_eq_of_parent hr hp_v1 (h13 _), hfv0]
-      have hfv3 : follow par 13 (vb + 3) = x0 := by rw [follow_eq_of_parent hr hp_v3 (h13 _), hfv1]
-      have hfx1 : follow par 13 x1 = x1 := hfx1_t hb
-      have hfck : follow par 13 ck = follow par 13 ck1 := follow_eq_of_parent hr hp_ck (h13 _)
-      have hfv2 : follow par 13 (vb + 2) = follow par 13 ck1 := by
-        rw [follow_eq_of_parent hr hp_v2 (h13 _), hfck]
-      have hne_x0_x1 : x0 ≠ x1 := by simp [x0, x1, varX0, varX1]
-      have hne_x0_ck1 : x0 ≠ follow par 13 ck1 := by
+    have root {a b : ℕ} (h : Anc par a b) : follow par 13 a = follow par 13 b :=
+      follow_eq_of_anc hr h (h13 _)
+    have hne_ck : ck ≠ follow par 13 ck1 := by
+      have := hfck1_bd.1; simp [ck, ck1, clV] at this ⊢; omega
+    refine (connCell_rows_iff (Realizes par) x0 x1 ck ck1 vb l.2).mpr ?_ r hr16 m g hglen hconCell
+    rw [hlit_eq] at hpar_ck
+    cases hb : b <;> rw [hb] at hpar_con hpar_ck
+    · -- The false variable puts both variable vertices above `vb`.
+      have hx : Anc par x0 x1 := anc_of_parent (hfx1_f hb)
+      have hx1 : Anc par x1 vb := anc_of_parent (hpar_con 0 (by decide))
+      have hfv0 : follow par 13 vb = x0 := by rw [← root hx1, ← root hx, hfx0]
+      have sq01 (hne : x0 ≠ follow par 13 (vb + 1)) :
+          SquareRows (Realizes par) x0 x1 vb (vb + 1) :=
+        realizes_square hr h13 (by rw [← root hx, hfx0]; exact hne)
+          (anc_trans hx hx1) (anc_refl _ _) (Or.inl hx1)
+      cases hpol : l.2 <;> rw [hpol] at hpar_con hpar_ck
+      · -- Negative: `ck` is the root of the chain through vertices 3, 2, 1.
+        have hc3 : Anc par ck (vb + 3) := anc_of_parent (hpar_con 3 (by decide))
+        have h32 : Anc par (vb + 3) (vb + 2) := anc_of_parent (hpar_con 2 (by decide))
+        have h21 : Anc par (vb + 2) (vb + 1) := anc_of_parent (hpar_con 1 (by decide))
+        have hf3 : follow par 13 (vb + 3) = ck := by rw [← root hc3, follow_of_none hpar_ck]
+        have hne : x0 ≠ ck := by simp [x0, ck, varX0, clV]; omega
+        exact ⟨sq01 (by rw [← root h21, ← root h32, hf3]; exact hne),
+          realizes_square hr h13 (by rw [hfv0, ← root h32, hf3]; exact hne)
+            (anc_refl _ _) (anc_trans h32 h21) (Or.inr h21),
+          realizes_square hr h13 (by rw [hf3]; exact hne_ck)
+            (anc_refl _ _) (anc_trans hc3 h32) (Or.inl h32), realizes_all3 par⟩
+      · -- Positive: vertex 1 is a root; vertex 5 belongs to the clause tree.
+        have h12 : Anc par (vb + 1) (vb + 2) := anc_of_parent (hpar_con 2 (by decide))
+        have h23 : Anc par (vb + 2) (vb + 3) := anc_of_parent (hpar_con 3 (by decide))
+        have h34 : Anc par (vb + 3) (vb + 4) := anc_of_parent (hpar_con 4 (by decide))
+        have hc5 : Anc par ck (vb + 5) := anc_of_parent (hpar_con 5 (by decide))
+        have hcc : Anc par ck1 ck := anc_of_parent hpar_ck
+        have hf1 : follow par 13 (vb + 1) = vb + 1 := follow_of_none (hpar_con 1 (by decide)) 13
+        have hne : x0 ≠ vb + 1 := by simp [x0, vb, varX0, conV]; omega
+        have hne' : vb + 1 ≠ follow par 13 ck1 := by
+          have := hfck1_bd.2; simp [vb, conV, clV] at this ⊢; omega
+        have hf3 : follow par 13 (vb + 3) = vb + 1 := by rw [← root h23, ← root h12, hf1]
+        exact ⟨sq01 (by rw [hf1]; exact hne),
+          realizes_square hr h13 (by rw [hfv0, ← root h12, hf1]; exact hne)
+            (anc_trans h12 h23) (anc_refl _ _) (Or.inr h23),
+          realizes_square hr h13 (by rw [hf3, ← root hc5, ← root hcc]; exact hne')
+            (anc_trans h23 h34) (anc_refl _ _) (Or.inl h34),
+          realizes_square hr h13 (by rw [← root h34, hf3, ← root hcc]; exact hne')
+            (anc_refl _ _) (anc_trans hcc hc5) (Or.inr hc5)⟩
+    · -- For a true variable the first two squares share the chain `x0, vb, vb+1, vb+3`.
+      obtain ⟨hx0, h01, hv13⟩ := true_connector_chain hpar_con
+      have hf0 : follow par 13 vb = x0 := by rw [← root hx0, hfx0]
+      have hf1 : follow par 13 (vb + 1) = x0 := by rw [← root h01, hf0]
+      have hf3 : follow par 13 (vb + 3) = x0 := by rw [← root hv13, hf1]
+      have hne : x0 ≠ follow par 13 ck1 := by
         have := hfck1_bd.1; simp [x0, ck1, varX0, clV] at this ⊢; omega
-      have hax0v0 : Anc par x0 vb := anc_of_parent hp_v0
-      have hav0v1 : Anc par vb (vb + 1) := anc_of_parent hp_v1
-      have hav1v3 : Anc par (vb + 1) (vb + 3) := anc_of_parent hp_v3
-      have hax0v1 : Anc par x0 (vb + 1) := anc_trans hax0v0 hav0v1
-      have hav0v3 : Anc par vb (vb + 3) := anc_trans hav0v1 hav1v3
-      have hackv2 : Anc par ck (vb + 2) := anc_of_parent hp_v2
-      have hack1v2 : Anc par ck1 (vb + 2) := anc_trans (anc_of_parent hp_ck) hackv2
-      have hrow := fun col => by simpa [hpol] using hconCell col
-      rcases hrcases with hr' | hr' | hr' | hr' | hr' | hr' | hr' | hr' |
-        hr' | hr' | hr' | hr' | hr' | hr' | hr' | hr' <;>
-        (simp only [hr', connCell] at hrow)
-      · exact doPair11 x0 vb hrow (Or.inl hax0v0)
-      · exact doPair10 x1 (vb + 1) hrow (hdisj _ _ (by rw [hfx1, hfv1]; exact hne_x0_x1.symm)).2
-      · exact doPair01 x1 (vb + 1) hrow (hdisj _ _ (by rw [hfx1, hfv1]; exact hne_x0_x1.symm)).1
-      · exact doQuad x0 x1 vb (vb + 1) hrow (vb + 1) x1
-          (by rw [hfv1, hfx1]; exact hne_x0_x1)
-          (by rintro u (rfl | rfl | rfl | rfl)
-              · exact Or.inl hax0v1
-              · exact Or.inr (anc_refl _ _)
-              · exact Or.inl hav0v1
-              · exact Or.inl (anc_refl _ _))
-      · exact doPair10 vb (vb + 2) hrow (hdisj _ _ (by rw [hfv0, hfv2]; exact hne_x0_ck1)).2
-      · exact doPair01 vb (vb + 2) hrow (hdisj _ _ (by rw [hfv0, hfv2]; exact hne_x0_ck1)).1
-      · exact doPair11 (vb + 1) (vb + 3) hrow (Or.inl hav1v3)
-      · exact doQuad vb (vb + 1) (vb + 2) (vb + 3) hrow (vb + 3) (vb + 2)
-          (by rw [hfv3, hfv2]; exact hne_x0_ck1)
-          (by rintro u (rfl | rfl | rfl | rfl)
-              · exact Or.inl hav0v3
-              · exact Or.inl hav1v3
-              · exact Or.inr (anc_refl _ _)
-              · exact Or.inl (anc_refl _ _))
-      · exact doPair11 (vb + 2) ck hrow (Or.inr hackv2)
-      · exact doPair10 (vb + 3) ck1 hrow (hdisj _ _ (by rw [hfv3]; exact hne_x0_ck1)).2
-      · exact doPair01 (vb + 3) ck1 hrow (hdisj _ _ (by rw [hfv3]; exact hne_x0_ck1)).1
-      · exact doQuad (vb + 2) (vb + 3) ck ck1 hrow (vb + 2) (vb + 3)
-          (by rw [hfv2, hfv3]; exact hne_x0_ck1.symm)
-          (by rintro u (rfl | rfl | rfl | rfl)
-              · exact Or.inl (anc_refl _ _)
-              · exact Or.inr (anc_refl _ _)
-              · exact Or.inl hackv2
-              · exact Or.inl hack1v2)
-      · exact doAll3 hrow
-      · exact doAll3 hrow
-      · exact doAll3 hrow
-      · exact doAll3 hrow
-    · -- Case `pol = true` (`Pos`), `b = false` (`litVal = false`, `par ck = some ck1`).
-      have hp_v0 : par vb = some x1 := by
-        simpa [vb, conParent, hpol, hb] using hpar_con 0 (by omega)
-      have hp_v1 : par (vb + 1) = none := by
-        simpa [hvb, conParent, hpol, hb] using hpar_con 1 (by omega)
-      have hp_v2 : par (vb + 2) = some (vb + 1) := by
-        simpa [hvb, conParent, hpol, hb] using hpar_con 2 (by omega)
-      have hp_v3 : par (vb + 3) = some (vb + 2) := by
-        simpa [hvb, conParent, hpol, hb] using hpar_con 3 (by omega)
-      have hp_v4 : par (vb + 4) = some (vb + 3) := by
-        simpa [hvb, conParent, hpol, hb] using hpar_con 4 (by omega)
-      have hp_v5 : par (vb + 5) = some ck := by
-        simpa [hvb, conParent, hpol, hb] using hpar_con 5 (by omega)
-      have hp_x1 : par x1 = some x0 := hfx1_f hb
-      have hp_ck : par ck = some ck1 := by rw [hpar_ck, hlit_eq, hpol, hb]; rfl
-      have hfx1 : follow par 13 x1 = x0 := by rw [follow_eq_of_parent hr hp_x1 (h13 _), hfx0]
-      have hfv0 : follow par 13 vb = x0 := by rw [follow_eq_of_parent hr hp_v0 (h13 _), hfx1]
-      have hfv1 : follow par 13 (vb + 1) = vb + 1 := follow_of_none hp_v1 13
-      have hfv2 : follow par 13 (vb + 2) = vb + 1 := by
-        rw [follow_eq_of_parent hr hp_v2 (h13 _), hfv1]
-      have hfv3 : follow par 13 (vb + 3) = vb + 1 := by
-        rw [follow_eq_of_parent hr hp_v3 (h13 _), hfv2]
-      have hfv4 : follow par 13 (vb + 4) = vb + 1 := by
-        rw [follow_eq_of_parent hr hp_v4 (h13 _), hfv3]
-      have hfck : follow par 13 ck = follow par 13 ck1 := follow_eq_of_parent hr hp_ck (h13 _)
-      have hfv5 : follow par 13 (vb + 5) = follow par 13 ck1 := by
-        rw [follow_eq_of_parent hr hp_v5 (h13 _), hfck]
-      have hne_x0_v1 : x0 ≠ vb + 1 := by simp [x0, vb, varX0, conV]; omega
-      have hne_v1_ck1 : vb + 1 ≠ follow par 13 ck1 := by
-        have := hfck1_bd.2; simp [vb, conV, clV] at this ⊢; omega
-      have hax0v0 : Anc par x0 vb := anc_trans (anc_of_parent hp_x1) (anc_of_parent hp_v0)
-      have hax1v0 : Anc par x1 vb := anc_of_parent hp_v0
-      have hav1v2 : Anc par (vb + 1) (vb + 2) := anc_of_parent hp_v2
-      have hav2v3 : Anc par (vb + 2) (vb + 3) := anc_of_parent hp_v3
-      have hav3v4 : Anc par (vb + 3) (vb + 4) := anc_of_parent hp_v4
-      have hav1v3 : Anc par (vb + 1) (vb + 3) := anc_trans hav1v2 hav2v3
-      have hav2v4 : Anc par (vb + 2) (vb + 4) := anc_trans hav2v3 hav3v4
-      have hackv5 : Anc par ck (vb + 5) := anc_of_parent hp_v5
-      have hack1v5 : Anc par ck1 (vb + 5) := anc_trans (anc_of_parent hp_ck) hackv5
-      have hrow := fun col => by simpa [hpol] using hconCell col
-      rcases hrcases with hr' | hr' | hr' | hr' | hr' | hr' | hr' | hr' |
-        hr' | hr' | hr' | hr' | hr' | hr' | hr' | hr' <;>
-        (simp only [hr', connCell] at hrow)
-      · exact doPair11 x0 vb hrow (Or.inl hax0v0)
-      · exact doPair10 x1 (vb + 1) hrow (hdisj _ _ (by rw [hfx1, hfv1]; exact hne_x0_v1)).2
-      · exact doPair01 x1 (vb + 1) hrow (hdisj _ _ (by rw [hfx1, hfv1]; exact hne_x0_v1)).1
-      · exact doQuad x0 x1 vb (vb + 1) hrow vb (vb + 1)
-          (by rw [hfv0, hfv1]; exact hne_x0_v1)
-          (by rintro u (rfl | rfl | rfl | rfl)
-              · exact Or.inl hax0v0
-              · exact Or.inl hax1v0
-              · exact Or.inl (anc_refl _ _)
-              · exact Or.inr (anc_refl _ _))
-      · exact doPair10 vb (vb + 2) hrow (hdisj _ _ (by rw [hfv0, hfv2]; exact hne_x0_v1)).2
-      · exact doPair01 vb (vb + 2) hrow (hdisj _ _ (by rw [hfv0, hfv2]; exact hne_x0_v1)).1
-      · exact doPair11 (vb + 1) (vb + 3) hrow (Or.inl hav1v3)
-      · exact doQuad vb (vb + 1) (vb + 2) (vb + 3) hrow vb (vb + 3)
-          (by rw [hfv0, hfv3]; exact hne_x0_v1)
-          (by rintro u (rfl | rfl | rfl | rfl)
-              · exact Or.inl (anc_refl _ _)
-              · exact Or.inr hav1v3
-              · exact Or.inr hav2v3
-              · exact Or.inr (anc_refl _ _))
-      · exact doPair11 (vb + 2) (vb + 4) hrow (Or.inl hav2v4)
-      · exact doPair10 (vb + 3) (vb + 5) hrow (hdisj _ _ (by rw [hfv3, hfv5]; exact hne_v1_ck1)).2
-      · exact doPair01 (vb + 3) (vb + 5) hrow (hdisj _ _ (by rw [hfv3, hfv5]; exact hne_v1_ck1)).1
-      · exact doQuad (vb + 2) (vb + 3) (vb + 4) (vb + 5) hrow (vb + 4) (vb + 5)
-          (by rw [hfv4, hfv5]; exact hne_v1_ck1)
-          (by rintro u (rfl | rfl | rfl | rfl)
-              · exact Or.inl hav2v4
-              · exact Or.inl hav3v4
-              · exact Or.inl (anc_refl _ _)
-              · exact Or.inr (anc_refl _ _))
-      · exact doPair10 (vb + 4) ck hrow (hdisj _ _ (by rw [hfv4, hfck]; exact hne_v1_ck1)).2
-      · exact doPair01 (vb + 4) ck hrow (hdisj _ _ (by rw [hfv4, hfck]; exact hne_v1_ck1)).1
-      · exact doPair11 (vb + 5) ck1 hrow (Or.inr hack1v5)
-      · exact doQuad (vb + 4) (vb + 5) ck ck1 hrow (vb + 4) (vb + 5)
-          (by rw [hfv4, hfv5]; exact hne_v1_ck1)
-          (by rintro u (rfl | rfl | rfl | rfl)
-              · exact Or.inl (anc_refl _ _)
-              · exact Or.inr (anc_refl _ _)
-              · exact Or.inr hackv5
-              · exact Or.inr hack1v5)
-    · -- Case `pol = true` (`Pos`), `b = true` (`litVal = true`, `par ck = none`).
-      have hp_v0 : par vb = some x0 := by
-        simpa [vb, conParent, hpol, hb] using hpar_con 0 (by omega)
-      have hp_v1 : par (vb + 1) = some vb := by
-        simpa [hvb, conParent, hpol, hb] using hpar_con 1 (by omega)
-      have hp_v3 : par (vb + 3) = some (vb + 1) := by
-        simpa [hvb, conParent, hpol, hb] using hpar_con 3 (by omega)
-      have hp_v5 : par (vb + 5) = some ck1 := by
-        simpa [hvb, conParent, hpol, hb] using hpar_con 5 (by omega)
-      have hp_v4 : par (vb + 4) = some (vb + 5) := by
-        simpa [hvb, conParent, hpol, hb] using hpar_con 4 (by omega)
-      have hp_v2 : par (vb + 2) = some (vb + 4) := by
-        simpa [hvb, conParent, hpol, hb] using hpar_con 2 (by omega)
-      have hp_ck : par ck = none := by rw [hpar_ck, hlit_eq, hpol, hb]; rfl
-      have hfx1 : follow par 13 x1 = x1 := hfx1_t hb
-      have hfv0 : follow par 13 vb = x0 := by rw [follow_eq_of_parent hr hp_v0 (h13 _), hfx0]
-      have hfv1 : follow par 13 (vb + 1) = x0 := by rw [follow_eq_of_parent hr hp_v1 (h13 _), hfv0]
-      have hfv3 : follow par 13 (vb + 3) = x0 := by rw [follow_eq_of_parent hr hp_v3 (h13 _), hfv1]
-      have hfck : follow par 13 ck = ck := follow_of_none hp_ck 13
-      have hfv5 : follow par 13 (vb + 5) = follow par 13 ck1 := follow_eq_of_parent hr hp_v5 (h13 _)
-      have hfv4 : follow par 13 (vb + 4) = follow par 13 ck1 := by
-        rw [follow_eq_of_parent hr hp_v4 (h13 _), hfv5]
-      have hfv2 : follow par 13 (vb + 2) = follow par 13 ck1 := by
-        rw [follow_eq_of_parent hr hp_v2 (h13 _), hfv4]
-      have hne_x0_x1 : x0 ≠ x1 := by simp [x0, x1, varX0, varX1]
-      have hne_x0_ck1 : x0 ≠ follow par 13 ck1 := by
-        have := hfck1_bd.1; simp [x0, ck1, varX0, clV] at this ⊢; omega
-      have hne_ck1_ck : follow par 13 ck1 ≠ ck := by
-        have := hfck1_bd.1; simp [ck, ck1, clV] at this ⊢; omega
-      have hax0v0 : Anc par x0 vb := anc_of_parent hp_v0
-      have hav0v1 : Anc par vb (vb + 1) := anc_of_parent hp_v1
-      have hav1v3 : Anc par (vb + 1) (vb + 3) := anc_of_parent hp_v3
-      have hax0v1 : Anc par x0 (vb + 1) := anc_trans hax0v0 hav0v1
-      have hav0v3 : Anc par vb (vb + 3) := anc_trans hav0v1 hav1v3
-      have hack1v5 : Anc par ck1 (vb + 5) := anc_of_parent hp_v5
-      have hav5v4 : Anc par (vb + 5) (vb + 4) := anc_of_parent hp_v4
-      have hav4v2 : Anc par (vb + 4) (vb + 2) := anc_of_parent hp_v2
-      have hack1v4 : Anc par ck1 (vb + 4) := anc_trans hack1v5 hav5v4
-      have hav5v2 : Anc par (vb + 5) (vb + 2) := anc_trans hav5v4 hav4v2
-      have hrow := fun col => by simpa [hpol] using hconCell col
-      rcases hrcases with hr' | hr' | hr' | hr' | hr' | hr' | hr' | hr' |
-        hr' | hr' | hr' | hr' | hr' | hr' | hr' | hr' <;>
-        (simp only [hr', connCell] at hrow)
-      · exact doPair11 x0 vb hrow (Or.inl hax0v0)
-      · exact doPair10 x1 (vb + 1) hrow (hdisj _ _ (by rw [hfx1, hfv1]; exact hne_x0_x1.symm)).2
-      · exact doPair01 x1 (vb + 1) hrow (hdisj _ _ (by rw [hfx1, hfv1]; exact hne_x0_x1.symm)).1
-      · exact doQuad x0 x1 vb (vb + 1) hrow (vb + 1) x1
-          (by rw [hfv1, hfx1]; exact hne_x0_x1)
-          (by rintro u (rfl | rfl | rfl | rfl)
-              · exact Or.inl hax0v1
-              · exact Or.inr (anc_refl _ _)
-              · exact Or.inl hav0v1
-              · exact Or.inl (anc_refl _ _))
-      · exact doPair10 vb (vb + 2) hrow (hdisj _ _ (by rw [hfv0, hfv2]; exact hne_x0_ck1)).2
-      · exact doPair01 vb (vb + 2) hrow (hdisj _ _ (by rw [hfv0, hfv2]; exact hne_x0_ck1)).1
-      · exact doPair11 (vb + 1) (vb + 3) hrow (Or.inl hav1v3)
-      · exact doQuad vb (vb + 1) (vb + 2) (vb + 3) hrow (vb + 3) (vb + 2)
-          (by rw [hfv3, hfv2]; exact hne_x0_ck1)
-          (by rintro u (rfl | rfl | rfl | rfl)
-              · exact Or.inl hav0v3
-              · exact Or.inl hav1v3
-              · exact Or.inr (anc_refl _ _)
-              · exact Or.inl (anc_refl _ _))
-      · exact doPair11 (vb + 2) (vb + 4) hrow (Or.inr hav4v2)
-      · exact doPair10 (vb + 3) (vb + 5) hrow (hdisj _ _ (by rw [hfv3, hfv5]; exact hne_x0_ck1)).2
-      · exact doPair01 (vb + 3) (vb + 5) hrow (hdisj _ _ (by rw [hfv3, hfv5]; exact hne_x0_ck1)).1
-      · exact doQuad (vb + 2) (vb + 3) (vb + 4) (vb + 5) hrow (vb + 2) (vb + 3)
-          (by rw [hfv2, hfv3]; exact hne_x0_ck1.symm)
-          (by rintro u (rfl | rfl | rfl | rfl)
-              · exact Or.inl (anc_refl _ _)
-              · exact Or.inr (anc_refl _ _)
-              · exact Or.inl hav4v2
-              · exact Or.inl hav5v2)
-      · exact doPair10 (vb + 4) ck hrow (hdisj _ _ (by rw [hfv4, hfck]; exact hne_ck1_ck)).2
-      · exact doPair01 (vb + 4) ck hrow (hdisj _ _ (by rw [hfv4, hfck]; exact hne_ck1_ck)).1
-      · exact doPair11 (vb + 5) ck1 hrow (Or.inr hack1v5)
-      · exact doQuad (vb + 4) (vb + 5) ck ck1 hrow (vb + 4) ck
-          (by rw [hfv4, hfck]; exact hne_ck1_ck)
-          (by rintro u (rfl | rfl | rfl | rfl)
-              · exact Or.inl (anc_refl _ _)
-              · exact Or.inl hav5v4
-              · exact Or.inr (anc_refl _ _)
-              · exact Or.inl hack1v4)
+      have sq12 (hf2 : follow par 13 (vb + 2) = follow par 13 ck1) :
+          SquareRows (Realizes par) (vb + 1) vb (vb + 3) (vb + 2) :=
+        realizes_square hr h13 (by rw [hf0, hf2]; exact hne)
+          hv13 (anc_refl _ _) (Or.inl (anc_trans h01 hv13))
+      refine ⟨realizes_square hr h13 (by rw [hfx1_t hb, hf1]; simp [x0, x1, varX0, varX1])
+        (anc_trans hx0 h01) h01 (Or.inr (anc_refl _ _)), ?_⟩
+      cases hpol : l.2 <;> rw [hpol] at hpar_con hpar_ck
+      · -- Negative: the clause chain ends at vertex 2.
+        have hc2 : Anc par ck (vb + 2) := anc_of_parent (hpar_con 2 (by decide))
+        have hcc : Anc par ck1 ck := anc_of_parent hpar_ck
+        exact ⟨sq12 (root (anc_trans hcc hc2)).symm,
+          realizes_square hr h13 (by rw [hf3]; exact hne)
+            (anc_refl _ _) hc2 (Or.inr (anc_trans hcc hc2)), realizes_all3 par⟩
+      · -- Positive: the clause chain runs through vertices 5, 4, 2 and skips `ck`.
+        have hc5 : Anc par ck1 (vb + 5) := anc_of_parent (hpar_con 5 (by decide))
+        have h54 : Anc par (vb + 5) (vb + 4) := anc_of_parent (hpar_con 4 (by decide))
+        have h42 : Anc par (vb + 4) (vb + 2) := anc_of_parent (hpar_con 2 (by decide))
+        have hc4 := anc_trans hc5 h54
+        exact ⟨sq12 (root (anc_trans hc4 h42)).symm,
+          realizes_square hr h13 (by rw [hf3, ← root hc5]; exact hne)
+            (anc_refl _ _) h42 (Or.inr (anc_trans h54 h42)),
+          realizes_square hr h13 (by rw [← root hc4, follow_of_none hpar_ck]; exact hne_ck.symm)
+            h54 hc4 (Or.inl (anc_refl _ _))⟩
 
 theorem forward_of_feasible {n : ℕ} {φ : Cslib.Logic.LegacyPL.CNF}
     (hw : MonotoneThreeSat.WellFormed (n, φ))
@@ -1809,23 +1528,10 @@ theorem forward_of_feasible {n : ℕ} {φ : Cslib.Logic.LegacyPL.CNF}
       have hmem : G.get idx ∈ matrixRows φ := List.get_mem G idx
       simp only [matrixRows, List.mem_cons] at hmem
       rcases hmem with hroot | hcl
-      · refine ⟨none, none, completes_and_explains_of_hap (by rw [hroot]; simp [m, s]) ?_ ?_ ?_ ?_⟩
+      · rw [hroot]
+        refine ⟨none, none, completes_and_explains_of_hap (List.length_replicate ..) ?_ ?_ ?_ ?_⟩
         · intro col _; simp [hapOf]
-        · intro col hc
-          rw [hroot, List.getD_eq_getElem?_getD,
-            List.getElem?_eq_getElem (by simp only [List.length_replicate]; exact col.isLt),
-            Option.getD_some, List.getElem_replicate] at hc
-          omega
-        · intro col hc
-          rw [hroot, List.getD_eq_getElem?_getD,
-            List.getElem?_eq_getElem (by simp only [List.length_replicate]; exact col.isLt),
-            Option.getD_some, List.getElem_replicate] at hc
-          omega
-        · intro col
-          rw [hroot, List.getD_eq_getElem?_getD,
-            List.getElem?_eq_getElem (by simp only [List.length_replicate]; exact col.isLt),
-            Option.getD_some, List.getElem_replicate]
-          omega
+        all_goals simp
       · simp only [clauseRows, List.mem_flatMap, List.mem_map, List.mem_range] at hcl
         obtain ⟨j, hj, t, ht, heq⟩ := hcl
         rw [← heq]

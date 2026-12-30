@@ -49,8 +49,8 @@ natural-power convention `0 ^ 0 = 1` (Ghosh, Roughgarden, and Sundararajan,
 2012, Example 2.1, equation (1) and the zero-decay case stated after it). -/
 noncomputable def twoSidedGeometric (α : ℝ≥0∞) (hα : α < 1) : PMF ℤ :=
   if h : 0 < α then
-    PMF.normalize (geomUnnorm α) (geomUnnorm_tsum_ne_zero α h hα)
-      (geomUnnorm_tsum_ne_top α h hα)
+    PMF.normalize (geomUnnorm α) (geomUnnorm_tsum_ne_zero α)
+      (geomUnnorm_tsum_ne_top α hα)
   else PMF.pure 0
 
 /-- **Zero decay.** At `α = 0` the two-sided geometric law is the point mass at `0`. -/
@@ -68,7 +68,7 @@ theorem twoSidedGeometric_apply (α : ℝ≥0∞) (hα : α < 1) (z : ℤ) :
     by_cases hz : z = 0
     · simp [hz]
     · simp [hz, zero_pow (Int.natAbs_ne_zero.mpr hz)]
-  · rw [twoSidedGeometric, dite_eq_left h, PMF.normalize_apply, geomUnnorm_inv_tsum α h hα,
+  · rw [twoSidedGeometric, dite_eq_left h, PMF.normalize_apply, geomUnnorm_inv_tsum α hα,
       geomUnnorm_apply, mul_comm]
 
 /-- **Additive release with two-sided geometric noise.** For `ε > 0` and an
@@ -88,7 +88,7 @@ theorem twoSidedGeometric_map_eq_geomMech {D : Type*} (f : D → ℤ) (ε : ℝ)
   ext o
   rw [PMF.map_apply, tsum_eq_single (o - f x)]
   · rw [ite_eq_left (by omega), twoSidedGeometric_apply, hα, geomMech_apply,
-      geomUnnorm_inv_tsum _ (geomRho_pos ε) (geomRho_lt_one ε hε), geomUnnorm_apply, mul_comm]
+      geomUnnorm_inv_tsum _ (geomRho_lt_one ε hε), geomUnnorm_apply, mul_comm]
   · intro z hz
     exact ite_eq_right (by omega)
 

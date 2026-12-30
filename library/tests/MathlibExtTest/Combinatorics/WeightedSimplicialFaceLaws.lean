@@ -132,4 +132,62 @@ example (r : ℕ) : ¬ Nonempty (PureWeightedComplexOfRank ∅ r) := by
   obtain ⟨σ, _⟩ := X.topLaw.support_nonempty
   simpa [facesOfCard] using σ.property
 
+-- Conditioning on {3} keeps two of three triangles. Its graph is the path 0–1–2.
+private def triangles := ({0, 1, 3} : Finset ℕ).powerset ∪ ({1, 2, 3} : Finset ℕ).powerset ∪
+  ({0, 1, 2} : Finset ℕ).powerset
+
+private def apex : facesOfCard triangles 1 := ⟨{3}, by decide⟩
+private abbrev L := link triangles apex.val
+private def u : facesOfCard L 1 := ⟨{0}, by decide⟩
+private def v : facesOfCard L 1 := ⟨{1}, by decide⟩
+private def z : facesOfCard L 1 := ⟨{2}, by decide⟩
+private def uv : facesOfCard L 2 := ⟨{0, 1}, by decide⟩
+private def vz : facesOfCard L 2 := ⟨{1, 2}, by decide⟩
+
+variable (X : PureWeightedComplex triangles 2)
+
+example : (X.link apex (by decide)).complex.topLaw uv =
+    X.topLaw ⟨{0, 1, 3}, by decide⟩ /
+      (X.topLaw ⟨{0, 1, 3}, by decide⟩ + X.topLaw ⟨{1, 2, 3}, by decide⟩) := by
+  let f := fun s => X.topLaw (PureWeightedComplex.linkAmbientFacet apex (by decide : 1 < 2) s)
+  change f uv * (∑' s : facesOfCard L 2, f s)⁻¹ = _
+  rw [tsum_fintype, show (Finset.univ : Finset (facesOfCard L 2)) = {uv, vz} by decide,
+    Finset.sum_pair (by decide : uv ≠ vz), div_eq_mul_inv]
+  rfl
+
+example : (X.link apex (by decide)).graph u v = (X.link apex (by decide)).complex.topLaw uv := by
+  change (X.link apex (by decide)).complex.faceLaw (le_refl 2) uv = _
+  rw [PureWeightedComplexOfRank.faceLaw_top]
+
+example : (X.link apex (by decide)).graph u z = 0 := by rfl
+
+-- At the middle vertex the relative weights of the two edges determine the walk.
+example : let Z := X.link apex (by decide)
+    Z.walk v u = Z.graph v u / (Z.graph v u + Z.graph v z) := by
+  let Z := X.link apex (by decide)
+  change Z.graph v u * (∑' t, Z.graph v t)⁻¹ = _
+  rw [tsum_fintype, show (Finset.univ : Finset (facesOfCard L 1)) = {u, v, z} by decide,
+    Finset.sum_insert (by decide : u ∉ ({v, z} : Finset _)), Finset.sum_pair (by decide : v ≠ z),
+    show Z.graph v v = 0 by rfl, zero_add, div_eq_mul_inv]
+
+-- The endpoint has only one neighbour, even for a nonuniform weighting.
+example : (X.link apex (by decide)).operator u v = 1 := by
+  let Z := X.link apex (by decide)
+  have h := (Z.walk u).tsum_coe
+  rw [tsum_fintype] at h
+  have huu : Z.walk u u = 0 := by
+    change Z.graph u u * (∑' t, Z.graph u t)⁻¹ = 0
+    rw [show Z.graph u u = 0 by rfl, zero_mul]
+  have huz : Z.walk u z = 0 := by
+    change Z.graph u z * (∑' t, Z.graph u t)⁻¹ = 0
+    rw [show Z.graph u z = 0 by rfl, zero_mul]
+  rw [show (Finset.univ : Finset (facesOfCard L 1)) = {u, v, z} by decide,
+    Finset.sum_insert (by decide : u ∉ ({v, z} : Finset _)), Finset.sum_pair (by decide : v ≠ z),
+    huu, huz, zero_add, add_zero] at h
+  change (Z.walk u v).toReal = 1
+  rw [h, ENNReal.toReal_one]
+
+example : (weighted.link weighted.emptyFace (by decide)).complex ≍ weighted :=
+  weighted.link_empty (by decide)
+
 end WeightedSimplicialFaceLawsTest

@@ -260,9 +260,6 @@ private def digF (w : ℂ) : ℂ :=
 private def digG (w : ℂ) : ℂ :=
   ∑' j : ℕ, digTerm j w
 
-private lemma U_isOpen : IsOpen U :=
-  Complex.isOpen_compl_range_intCast
-
 private lemma U_preconnected : IsPreconnected U :=
   (Set.Countable.isConnected_compl_of_one_lt_rank
     (by rw [Complex.rank_real_complex]; norm_num)
@@ -473,7 +470,7 @@ private lemma digG_analytic : AnalyticOnNhd ℂ digG U := by
     hHead.add hTail
   apply hSum.congr
   have h1 := Metric.isOpen_ball.mem_nhds hw0_ball
-  have h2 := U_isOpen.mem_nhds hw0
+  have h2 := Complex.isOpen_compl_range_intCast.mem_nhds hw0
   have hmem : Metric.ball (0 : ℂ) R ∩ U ∈ 𝓝 w0 :=
     Filter.inter_mem h1 h2
   apply Filter.eventuallyEq_of_mem hmem

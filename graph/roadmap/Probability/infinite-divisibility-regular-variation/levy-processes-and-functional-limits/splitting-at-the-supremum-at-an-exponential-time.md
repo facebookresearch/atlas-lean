@@ -16,15 +16,16 @@ Let $X = (X_t)_{t \ge 0}$ be a real-valued [Lévy process](levy-process-definiti
 
 ## Proof depends on
 
-- [Duality of a Lévy process under time reversal](duality-of-levy-processes-under-time-reversal.md)
+- [Characteristic functions determine finite measures](../../characteristic-functions/characteristic-functions-of-finite-measures/inversion-formula/char-fun-determines-finite-measures.md): item 1, identification of the product law
+- [Duality of a Lévy process under time reversal](duality-of-levy-processes-under-time-reversal.md): item 2, fixed-time duality for $-X$
 - [Law of a Lévy process started at $x$](../../foundations/laws-of-random-variables-and-identical-distribut/levy-process-law.md)
 - [Evaluation events are measurable](../../stochastic-calculus/markov-properties-and-paths-of-brownian-motion/markov-property-of-processes-with-independent-in/measurable-set-pi-eval-preimage.md)
 - [Joint law of a finite independent family of random variables](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
-- [Product integral as an iterated integral](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md)
+- [Product integral as an iterated integral](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md): mixing over the independent horizon
 
 ## Expansion
 
-The independence assertion still needs the joint transform of the maximum and the signed remainder for a random walk observed at an independent geometric time, including the case of repeated maxima. For Sato's route from that transform, the missing continuous-time prerequisites are the compound Poisson transform at an independent exponential time and its passage to general Lévy processes, including convergence of the two weighted factors. The equality in law in item 2 uses fixed-time duality for the reflected process $-X$ and mixing over the independent horizon.
+For item 1, Sato's route still needs the joint transforms of the maximum and the signed remainder (terminal value minus maximum) for a random walk at an independent geometric time, allowing repeated maxima, and for a compound Poisson process at an independent exponential time. The passage to a general Lévy process also needs convergence of the joint transform and of both factors with weight $e^{-qt}/t$, including control near $t=0$.
 
 ## Sources
 

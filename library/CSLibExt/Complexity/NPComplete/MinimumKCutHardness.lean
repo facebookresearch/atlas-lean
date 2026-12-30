@@ -10,7 +10,8 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MinimumKCutDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
+public import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Correct
+public import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Stacks.ClosestBinarySucc
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
@@ -44,7 +45,8 @@ open Finset
 
 /-! ### The extremal count -/
 
-private def unitEdges (es : List (ℕ × ℕ)) : List (ℕ × ℕ × ℕ) :=
+/-- The list of weighted edges `(u, v, 1)` for the pairs `(u, v)` in `es`, in the same order. -/
+@[expose] public def unitEdges (es : List (ℕ × ℕ)) : List (ℕ × ℕ × ℕ) :=
   es.map fun e => (e.1, e.2, 1)
 
 private def saved (p : ℕ → ℕ) (es : List (ℕ × ℕ)) :=
@@ -152,7 +154,10 @@ private theorem large_part {n k : ℕ} (hk : 0 < k) (hkn : k ≤ n) (p : ℕ →
     omega
   exact ⟨mem_filter.mpr ⟨hu', hec⟩, mem_filter.mpr ⟨hv', heq.symm.trans hec⟩⟩
 
-private def target (n k : ℕ) (es : List (ℕ × ℕ)) : MinimumKCutInstance :=
+/-- The MINIMUM k-CUT instance with `n + 1` vertices, the pairs in `es` as edges of weight one,
+`n + 2 - k` parts and the bound `es.length - k.choose 2`. Both subtractions are truncated at
+zero. -/
+@[expose] public def target (n k : ℕ) (es : List (ℕ × ℕ)) : MinimumKCutInstance :=
   (n + 1, unitEdges es, n + 2 - k, es.length - k.choose 2)
 
 private theorem make_cut {n k : ℕ} {es : List (ℕ × ℕ)} (hk : 0 < k)
@@ -394,7 +399,10 @@ private theorem addWeights_eq (es : List (ℕ × ℕ)) :
   rw [pair, triple, one, show encodeNat 1 = [true] by decide]
 
 -- `x` is the CLIQUE word and `y` the corresponding DENSEST k-SUBGRAPH word, empty on failure.
-private def convertInput (x y : Bits) : Bits :=
+/-- Convert a CLIQUE input `x` and the corresponding DENSEST k-SUBGRAPH input `y` to a MINIMUM
+k-CUT input. An empty `y` maps to the empty bit string; `convert_eq` gives the value on the
+encodings of corresponding instances. -/
+public def convertInput (x y : Bits) : Bits :=
   let es := firstFrame (afterFrame y)
   let k := firstFrame (afterFrame (afterFrame y))
   let m := afterFrame (afterFrame (afterFrame y))
@@ -405,9 +413,12 @@ private def convertInput (x y : Bits) : Bits :=
   delimit (incBits (firstFrame y)) ++ (delimit (addWeights es) ++
     (delimit (countAfter k ([true, true] ++ vertices x)) ++ countAfter m marks))
 
-private def reduce (x : Bits) := convertInput x (cliqueToDensest x)
+/-- The map from CLIQUE inputs to MINIMUM k-CUT inputs: `convertInput` applied to `x` and the
+DENSEST k-SUBGRAPH input `cliqueToDensest x`. -/
+@[expose] public def reduce (x : Bits) := convertInput x (cliqueToDensest x)
 
-private theorem polyReduce : IsPolyTime reduce := by
+/-- The map `reduce` from CLIQUE inputs to MINIMUM k-CUT inputs is computable in polynomial time. -/
+public theorem polyReduce : IsPolyTime reduce := by
   have hy := Cslib.Complexity.DensestKSubgraph.Internal.CliqueReduction.isPolyTime_cliqueToDensest
   have he := (hy.comp polyAfterFrame).comp polyFirstFrame
   have hkm := (hy.comp polyAfterFrame).comp polyAfterFrame
@@ -425,7 +436,11 @@ private theorem polyReduce : IsPolyTime reduce := by
         (polyPack ((hy.comp polyFirstFrame).comp polyInc)
           (polyPack (he.comp hw) (polyPack hparts (polyCountAfter hm hmarks))))))
 
-private theorem convert_eq (k n : ℕ) (bs : Bits) (es : List (ℕ × ℕ)) :
+/-- The value of `convertInput` on the CLIQUE input `encodeKG k n bs` and the encoding of the
+DENSEST k-SUBGRAPH instance `(n, es, k, k.choose 2)`, for arbitrary `bs` and `es`. If `k = 0`, it
+is the encoding of `(2, [], 2, 0)`. Otherwise it is the empty bit string if `es` has fewer than
+`k.choose 2` entries, and the encoding of `target n k es` if not. -/
+public theorem convert_eq (k n : ℕ) (bs : Bits) (es : List (ℕ × ℕ)) :
     convertInput (encodeKG k n bs) (bitEncode (n, es, k, k.choose 2)) =
       if k = 0 then bitEncode ((2, [], 2, 0) : MinimumKCutInstance)
       else if es.length < k.choose 2 then [] else bitEncode (target n k es) := by
@@ -441,7 +456,8 @@ private theorem convert_eq (k n : ℕ) (bs : Bits) (es : List (ℕ × ℕ)) :
     vertices_eq, List.length_append, List.length_cons, List.length_nil, Nat.add_comm 2 n]
   rfl
 
-private theorem reduce_correct (x : Bits) : cliqueDec x = minimumKCutDec (reduce x) := by
+/-- For every bit string `x`, CLIQUE accepts `x` if and only if MINIMUM k-CUT accepts `reduce x`. -/
+public theorem reduce_correct (x : Bits) : cliqueDec x = minimumKCutDec (reduce x) := by
   have reject : minimumKCutDec [] = false := rfl
   have empty (x : Bits) : convertInput x [] = [] := rfl
   unfold reduce cliqueToDensest cliqueDec

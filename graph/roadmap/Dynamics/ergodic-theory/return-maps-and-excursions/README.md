@@ -8,6 +8,10 @@ Watching an orbit only when it visits a chosen set changes its clock. In a finit
 - [Summing an observable over one excursion](induced-function.md)
 - [Induced sums and the occupation identity](induced-sums-and-occupation.md)
 - [Comparing orbit sums by counting excursions](excursion-sums-and-ratio-limits.md)
+- [Wandering sets](wandering-set.md)
+- [Points with no positive return form a wandering set](no-return-set-wandering.md)
+- [Points with finitely many forward visits have a last visit](finite-visits-last-visit.md)
+- [Conservativity gives infinitely many positive returns](conservative-positive-returns.md)
 
 ## Sources
 

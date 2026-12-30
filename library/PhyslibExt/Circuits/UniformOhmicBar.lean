@@ -192,9 +192,10 @@ lemma voltage_mul_terminalCurrent_nonneg (σ A ℓ V : ℝ) (S : Set (ℝ × ℝ
   rw [hEq]
   exact mul_nonneg hG (mul_self_nonneg V)
 
-/-- A nonuniform field needs an integral: for a measurable cross-section `S` of area `A > 0` and
-`σ > 0`, on a unit-length bar the axial field `E x = 2 x` has terminal voltage `∫₀¹ E = 1`, yet the
-flux through the cross-section at `x = 0` is `0`, not the constant-field value `(σ A / 1) · 1`. -/
+/-- A nonuniform field needs an integral: for any measurable set `S`, `A > 0`, and `σ > 0` (no
+area equality `volume S = ENNReal.ofReal A` is needed), on a unit-length bar the axial field
+`E x = 2 x` has terminal voltage `∫₀¹ E = 1`, yet the flux through `S` at `x = 0` is `0`, not the
+constant-field value `(σ A / 1) · 1`. -/
 lemma nonuniformField_constantShortcut_fails (σ A : ℝ) (S : Set (ℝ × ℝ))
     (hS : MeasurableSet S) (hA : 0 < A) (hσ : 0 < σ) :
     (∫ x in (0 : ℝ)..1, 2 * x) = 1 ∧

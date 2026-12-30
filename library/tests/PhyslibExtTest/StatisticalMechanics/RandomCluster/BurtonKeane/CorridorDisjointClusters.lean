@@ -41,7 +41,7 @@ example : bc2_PairwiseSeparated (⊥ : ConfigSpace (Sym2 (Site 3))) 0 1 2 1 2 3 
 -- In the empty configuration the cut cluster of a nonzero site is a singleton.
 example : cluster 3 (removeSite 0 (⊥ : ConfigSpace (Sym2 (Site 3)))) (hrHD_rayPt 0 1)
     = {hrHD_rayPt 0 1} :=
-  bc3_cluster_bot_singleton _ (fun h => by simpa [hrHD_rayPt] using congrFun h 0)
+  bc3_cluster_bot_singleton _
 
 -- The mouth lies in its cluster neighbourhood; corridor unions commute.
 example : (hrHD_rayPt (0 : Fin 3) 1 : Site 3) ∈ bc3_clusterNbhd ⊥ 0 2 ∧

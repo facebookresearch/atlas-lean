@@ -18,15 +18,18 @@ connected component of a non-connected reductive group over $F$; let $G' = \math
 
 ## Expansion
 
-A good expansion has definition pages for twisted orbital integrals, the norm map and the twisted trace formula, and
-statement pages for the invariant twisted trace formula with its Paley–Wiener condition, for its verification in the
-base change case, and for Kottwitz's fundamental lemma, each citing the sources below with locators.
+The norm map, twisted orbital integrals at finite places, smooth transfer and the unit-element identity have pages, linked
+below. Still to be stated: a definition page for the twisted trace formula, statement pages for the invariant twisted trace
+formula with its Paley–Wiener condition and for its verification in the base change case, and twisted orbital integrals at
+the archimedean places, each citing the sources below with locators.
 The density argument at the top of p. 196 of Arthur and Clozel has a gap that Arthur fills in "A stable trace formula
 III", Lemma 8.2; a statement page for that lemma, after reading it, belongs beside these.
 
 ## Depends on
 
-- [Automorphic forms, cusp forms and automorphic representations](../automorphic-forms-on-reductive-groups/automorphic-forms-and-automorphic-representations.md), for automorphic representations; non-connected groups, twisted orbital integrals, the norm map and the twisted trace formula are the node's own definitions, as the Expansion says
+- [Automorphic forms, cusp forms and automorphic representations](../automorphic-forms-on-reductive-groups/automorphic-forms-and-automorphic-representations.md), for automorphic representations; non-connected groups and the twisted trace formula are the node's own definitions, as the Expansion says
+- [The norm map on GLₙ for a cyclic extension](cyclic-base-change/norm-map-on-gl-n-for-a-cyclic-extension.md)
+- [Twisted orbital integrals on GLₙ](cyclic-base-change/twisted-orbital-integrals-on-gl-n.md)
 - [Adelic points of reductive groups: the norm-one subgroup and maximal compact subgroups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/adelic-points-of-reductive-groups.md), for the adelic points of $G^0$ and $G'$ and the maximal compact subgroups $G^0(\mathcal{O}_v)$ at almost all places
 - [Smooth vectors and K-finite vectors of continuous representations](../../lie-and-topological-representations/smooth-and-k-finite-vectors.md), for the test functions at the archimedean places, the smooth compactly supported functions on $G(F_v)$ that are $K$-finite under left and right translation (Arthur and Clozel, Chapter 1, §7), acting through the integrated action; they are functions on the whole group, not the $K$-supported distributions of the $(\mathfrak{g}, K)$ Hecke algebra
 - [Hecke-algebra corners of smooth representations and independence of their characters](../../reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/hecke-algebra-corners-and-character-independence.md), for the Hecke algebras of test functions at the finite places
@@ -34,7 +37,10 @@ III", Lemma 8.2; a statement page for that lemma, after reading it, belongs besi
 
 ## Proof depends on
 
-Its proof is that of the sources below, as the Expansion describes.
+- [Smooth transfer for cyclic base change on GLₙ](cyclic-base-change/smooth-transfer-for-cyclic-base-change-on-gl-n.md)
+- [The fundamental lemma for the unit elements in cyclic base change](cyclic-base-change/fundamental-lemma-for-the-unit-elements.md), for the second item above
+
+The rest of its proof is that of the sources below, as the Expansion describes.
 
 ## Sources
 

@@ -8,7 +8,7 @@ $f(q_1(x_1), \dots, q_n(x_n)) \to q(f(x_1, \dots, x_n))$ and exchanges initial a
 ## Depends on
 
 - [Top-down tree automata](top-down-tree-automata.md)
-- [Bottom-up finite tree automata](bottom-up-finite-tree-automata.md)
+- [Recognizable tree language](bottom-up-runs-and-languages/is-recognizable.md)
 
 ## Sources
 

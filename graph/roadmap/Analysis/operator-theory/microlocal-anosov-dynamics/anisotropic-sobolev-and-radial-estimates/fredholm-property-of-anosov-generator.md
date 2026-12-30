@@ -25,12 +25,12 @@ A complete expansion of this theorem should supply:
 
 ## Depends on
 
-- [Global microlocal propagation estimate along Anosov bicharacteristics](propagation-along-anosov-bicharacteristics.md)
+- [Global microlocal propagation estimate along Anosov bicharacteristics](global-anisotropic-estimate-for-anosov-lifts.md)
 - [Atkinson's compact-parametrix characterization](../../compact-and-fredholm/atkinson-compact-parametrix.md)
 
 ## Proof depends on
 
-- [Global microlocal propagation estimate along Anosov bicharacteristics](propagation-along-anosov-bicharacteristics.md)
+- [Global microlocal propagation estimate along Anosov bicharacteristics](global-anisotropic-estimate-for-anosov-lifts.md)
 - [Duality and compact inclusions of anisotropic Sobolev spaces](dual-anisotropic-sobolev-pairing.md)
 - [Atkinson's compact-parametrix characterization](../../compact-and-fredholm/atkinson-compact-parametrix.md)
 - [Fredholm index is constant on preconnected families](../../compact-and-fredholm/homotopy-invariance-of-the-fredholm-index/index-eq-of-preconnected.md)

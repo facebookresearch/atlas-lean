@@ -10,6 +10,7 @@ The [Poisson likelihood of an observed count](../../../../Biology/statistical-ge
 ## Definition
 
 - [Normalized density family](normalized-density-family.md)
+- [Pushforward of a probability mass function](pushforward-of-a-probability-mass-function.md)
 
 ## Likelihood and maximum likelihood
 
@@ -24,9 +25,10 @@ The [Poisson likelihood of an observed count](../../../../Biology/statistical-ge
 - [Normal location family with fixed variance](gaussian-mean-family.md)
 - [The sample mean maximizes the normal likelihood with known variance](sample-mean-is-the-normal-mean-mle.md)
 - [Score, information and the most informative item in the two-parameter logistic model](ability-estimation-in-the-two-parameter-logistic-model.md)
+- [Affine invariance of the two-parameter logistic response law](affine-invariance-of-the-two-parameter-logistic-response-law.md)
 - [Invariance of a finite-mixture two-parameter logistic model under a change of ability scale](scale-invariance-of-a-finite-mixture-two-parameter-logistic-model.md)
 - [Linear linking of score scales](linear-linking-of-score-scales.md)
-- [Equipercentile linking of score distributions](equipercentile-linking-of-score-distributions.md)
+- [Equipercentile linking of score distributions](../../../distributions/distribution-functions/equipercentile-linking/equipercentile-link-spec.md)
 
 
 ## Likelihood of independent Poisson counts
@@ -37,7 +39,6 @@ The [Poisson likelihood of an observed count](../../../../Biology/statistical-ge
 
 ## Incidental parameters and latent structure
 
-- [Neyman–Scott inconsistency for groups of any size](neyman-scott-incidental-parameter-inconsistency.md)
 - [The Neyman–Scott problem](neyman-scott/README.md)
 - [Hidden Markov and latent structure models](hidden-markov-and-latent-structure-models/README.md)
 

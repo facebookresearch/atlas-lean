@@ -12,9 +12,9 @@ $$Q = \pi\,\Sigma_1 + (1-\pi)\,\Sigma_0 + R, \qquad R = \frac{1-\pi}{\pi}\,\mu_0
 
 $$\operatorname{Cov}(Z_{ij_1}, Z_{ij_2}) = \frac{1-\pi}{\pi}\,\mu_{j_10}\,\mu_{j_20},$$
 
-so the off-diagonal entries of $Q$ coincide with those of the rank-one matrix $R$, whose leading eigenvector is proportional to $\mu_0$, i.e. to the separation $|\mu_{j1} - \mu_{j0}|$ of each score.
+so the off-diagonal entries of $Q$ coincide with those of $R$, which for $\mu_0 \neq 0$ is a rank-one matrix whose leading eigenvector is proportional to $\mu_0$, i.e. to the separations $\mu_{j1} - \mu_{j0} = -\mu_{j0}/\pi$ of the scores.
 
-**Lemma (blockwise identification).** Suppose the scores split into three or more disjoint exhaustive blocks such that scores in different blocks are conditionally independent given $C_i$ (scores within a block may be dependent). Writing $|q_{ij}| = e^{t_i} e^{t_j}$, the system
+**Lemma (blockwise identification).** Suppose the scores split into three or more disjoint exhaustive blocks such that scores in different blocks are conditionally independent given $C_i$ (scores within a block may be dependent), and that every between-block covariance $q_{ij}$ is nonzero. Writing $|q_{ij}| = e^{t_i} e^{t_j}$, the system
 
 $$\log|q_{ij}| = t_i + t_j \qquad (i, j \text{ in different blocks})$$
 
@@ -36,7 +36,7 @@ Its proof consists of the steps listed under Expansion.
 
 ## Expansion
 
-The decomposition is the law of total covariance applied to the two-component mixture; conditional independence kills the within-component covariances off the diagonal, leaving the between-component term $R$. For identification, taking $i \in B_1$, $j \in B_2$, $l \in B_3$ gives $t_i = \tfrac12(\log|q_{ij}| + \log|q_{il}| - \log|q_{jl}|)$, which fixes every $t_i$; with only two blocks the system is invariant under $t_i \mapsto t_i + c$ on one block and $t_j \mapsto t_j - c$ on the other, so three blocks are needed. Larger eigenvector entries flag more discriminative annotations, so they serve as weights in the linear meta-score.
+The decomposition is the law of total covariance applied to the two-component mixture; conditional independence kills the within-component covariances off the diagonal, leaving the between-component term $R$. For identification, taking $i \in B_1$, $j \in B_2$, $l \in B_3$ gives $t_i = \tfrac12(\log|q_{ij}| + \log|q_{il}| - \log|q_{jl}|)$, which fixes every $t_i$; with only two blocks the system is invariant under $t_i \mapsto t_i + c$ on one block and $t_j \mapsto t_j - c$ on the other, so three blocks are needed. Eigenvector entries of larger absolute value flag more discriminative annotations, so they serve as weights in the linear meta-score.
 
 ## Sources
 

@@ -19,7 +19,10 @@ Proof uses the Minty bijection for nonexpansiveness of $R_{\gamma A}, R_{\gamma 
 
 - [Douglas–Rachford splitting operator](douglas-rachford-splitting-definition.md)
 - [Minty bijection between maximally monotone and firmly nonexpansive operators](../function-and-operator-interpolation/minty-bijection-maximal-monotone-and-firmly-nonexpansive.md)
-- [Firmly nonexpansive and averaged operators](../function-and-operator-interpolation/firmly-nonexpansive-and-averaged-operators.md)
+- [Firmly nonexpansive operators](../function-and-operator-interpolation/firmly-nonexpansive-and-averaged-operators/firmly-nonexpansive-operators.md)
+- [Averaged operators](../function-and-operator-interpolation/firmly-nonexpansive-and-averaged-operators/averaged-operators.md)
+- [Firm nonexpansiveness through the complementary operator](../function-and-operator-interpolation/firmly-nonexpansive-and-averaged-operators/firm-nonexpansiveness-through-the-complementary-operator.md)
+- [Firmly nonexpansive operators are the 1/2-averaged operators](../function-and-operator-interpolation/firmly-nonexpansive-and-averaged-operators/firmly-nonexpansive-iff-half-averaged.md)
 
 ## Sources
 

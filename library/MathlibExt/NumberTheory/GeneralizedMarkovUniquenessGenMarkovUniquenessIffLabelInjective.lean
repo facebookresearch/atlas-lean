@@ -126,22 +126,6 @@ private theorem genMarkovNumber_eq_one_or_middle {k b : ℕ} (hb : IsGenMarkovNu
       (genMarkovTree_isGenMarkovTriple_and_once k).2 a c b hperm haclt hbclt
     exact tree_entry_eq_one_or_middle k b w (Or.inr (Or.inr (by rw [hw])))
 
-private theorem genMarkovTree_reflect (k : ℕ) (w : List Bool) :
-    genMarkovTree k (w.map Bool.not) =
-      ((genMarkovTree k w).2.2, (genMarkovTree k w).2.1, (genMarkovTree k w).1) := by
-  induction w using List.reverseRecOn with
-  | nil => simp only [List.map_nil, genMarkovTree_nil]
-  | append_singleton w d ih =>
-    rw [List.map_append, List.map_singleton, genMarkovTree_append_singleton,
-      genMarkovTree_append_singleton, ih]
-    generalize genMarkovTree k w = t
-    obtain ⟨a, b, c⟩ := t
-    cases d
-    · simp only [Bool.not_false, genMarkovVieta_true, genMarkovVieta_false]
-      ac_rfl
-    · simp only [Bool.not_true, genMarkovVieta_false, genMarkovVieta_true]
-      ac_rfl
-
 private theorem fareyTree_reflect (w : List Bool) :
     fareyTree (w.map Bool.not) =
       ((fareyTree w).2.2.swap, (fareyTree w).2.1.swap, (fareyTree w).1.swap) := by
@@ -166,7 +150,7 @@ private theorem exists_label_of_genMarkovNumber {k b : ℕ} (hb : IsGenMarkovNum
     · exact ⟨_, hle, w, Or.inr (Or.inl ⟨rfl, hw⟩)⟩
     · refine ⟨(fareyTree w).2.1.swap, hle, w.map Bool.not, Or.inr (Or.inl ⟨?_, ?_⟩)⟩
       · rw [fareyTree_reflect]
-      · rw [genMarkovTree_reflect]
+      · rw [genMarkovTree_reflect_not]
         exact hw
 
 end Helpers

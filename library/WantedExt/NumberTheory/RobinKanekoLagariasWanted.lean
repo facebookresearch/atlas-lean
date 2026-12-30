@@ -32,6 +32,7 @@ public import MathlibExt.NumberTheory.RobinKanekoLagariasExpHarmonicExtensionMul
 public import MathlibExt.NumberTheory.RobinKanekoLagariasExistsBoundMulProdSqLtExpEulerMascheroniMul
 public import MathlibExt.NumberTheory.RobinKanekoLagariasHarmonicExtensionMulLogDivSqLtDeriv
 public import MathlibExt.NumberTheory.RobinKanekoLagariasLogLogPrimorialDivPrimeGt
+public import MathlibExt.NumberTheory.RobinKanekoLagariasRobinInequalityOfNotDvd
 
 namespace MetaMathlibExt
 
@@ -58,21 +59,6 @@ Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Theorem 1, equatio
 public theorem_wanted nth_prime_bounds (k : ℕ) (hk : 6 ≤ k) :
     (k : ℝ) * (log k + log (log k) - 1) < Nat.nth Nat.Prime (k - 1) ∧
       (Nat.nth Nat.Prime (k - 1) : ℝ) < k * (log k + log (log k))
-
-/-- **Robin's inequality for $n > 5040$ when one of $2, 3, 5$ does not divide $n$.** Let
-$\sigma(n)$ denote the sum of the divisors of $n$ and $\gamma$ the Euler–Mascheroni constant.
-Let $p \in \{2, 3, 5\}$ and let $n > 5040$ be a natural number not divisible by $p$. Then Robin's
-inequality $\sigma(n) < e^{\gamma} n \log \log n$ holds.
-
-The paper prints Robin's inequality as $\sigma(n) < e^{\gamma} \log \log n$, dropping the factor
-$n$; the standard form, which the paper uses in Section 2, is formalized.
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Theorem 4 (`integers-2026-A86-thm-4`).
--/
-public theorem_wanted robin_inequality_of_not_dvd (p : ℕ) (hp : p ∈ ({2, 3, 5} : Finset ℕ))
-    (n : ℕ) (hn : 5040 < n) (hdvd : ¬ p ∣ n) :
-    (ArithmeticFunction.sigma 1 n : ℝ) < exp eulerMascheroniConstant * n * log (log n)
 
 /-- **Robin's inequality for $2^k n$ with $n$ odd and large.** Let $\sigma(N)$ denote the sum of
 the divisors of $N$ and $\gamma$ the Euler–Mascheroni constant. Let $k \ge 1$ and let $n$ be an

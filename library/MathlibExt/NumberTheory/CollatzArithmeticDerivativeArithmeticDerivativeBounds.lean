@@ -48,10 +48,6 @@ private theorem derivative_sum_real (n : ℕ) :
   rw [Nat.cast_div (Nat.dvd_of_mem_primeFactors hq) (by
     exact_mod_cast (Nat.prime_of_mem_primeFactors hq).ne_zero)]
 
-private theorem log_factorization (n : ℕ) :
-    Real.log n = ∑ q ∈ n.primeFactors, (n.factorization q : ℝ) * Real.log q := by
-  exact Real.log_nat_eq_sum_factorization n
-
 private theorem primePow_iff_factors (n : ℕ) (hn : 2 ≤ n) :
     IsPrimePow n ↔ ∀ q ∈ n.primeFactors, q = n.minFac := by
   have hp := Nat.minFac_prime (by omega : n ≠ 1)
@@ -184,7 +180,7 @@ private theorem upper_bound (n : ℕ) (hn : 2 ≤ n) :
     rw [derivative_sum_real, ← hsum]
     exact Finset.sum_le_sum hterm
   have hlog : om * Real.log p ≤ Real.log n := by
-    rw [log_factorization n]
+    rw [Real.log_nat_eq_sum_factorization n]
     calc
       om * Real.log p = ∑ q ∈ n.primeFactors,
           (n.factorization q : ℝ) * Real.log p := by
@@ -224,7 +220,7 @@ private theorem upper_bound (n : ℕ) (hn : 2 ≤ n) :
       rw [derivative_sum_real, ← hsum]
       exact Finset.sum_congr rfl fun q hq => by rw [hall q hq]
     have hl : Real.log n = om * Real.log p := by
-      rw [log_factorization n]
+      rw [Real.log_nat_eq_sum_factorization n]
       calc
         ∑ q ∈ n.primeFactors, (n.factorization q : ℝ) * Real.log q =
             ∑ q ∈ n.primeFactors, (n.factorization q : ℝ) * Real.log p := by

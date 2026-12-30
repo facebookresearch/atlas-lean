@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/residence-times-multipatch-sis-model/infected-field.md"}], "id": "af_c3041b94aa490c10e0739aae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ResidenceTimesSIS.infectedField"}}]}

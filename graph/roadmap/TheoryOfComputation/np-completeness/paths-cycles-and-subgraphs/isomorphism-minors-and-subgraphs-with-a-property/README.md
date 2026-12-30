@@ -22,3 +22,4 @@ Graph and subgraph isomorphism, common subgraphs, subgraph matching, motifs and 
 - [Maximum subforest](maximum-subforest/README.md)
 - [Maximum subgraph matching](maximum-subgraph-matching/README.md)
 - [Maximum weight connected subgraph](maximum-weight-connected-subgraph/README.md)
+- [Graph isomorphism (GI)](simple-graph-iso-dec.md)

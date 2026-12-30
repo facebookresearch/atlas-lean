@@ -18,10 +18,6 @@ The inverse permutation in this formula specifies the reindexing convention. The
 - [The universal roots give a complete factorization](universal-factorization.md)
 - [Symmetric group: the group of permutations of a set](../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md)
 
-## Expansion
-
-Reordering the factors gives another factorization of the same polynomial; the inverse reordering and uniqueness give the inverse algebra map.
-
 ## Sources
 
 - T. Ekedahl and D. Laksov, [*Splitting algebras, symmetric functions and Galois theory*](https://arxiv.org/pdf/math/0211125v1), J. Algebra Appl. 4 (2005), 59–75; arXiv:math/0211125v1, §1.6, p. 4, for the maps induced by permutations of the ordered factors.

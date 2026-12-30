@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control/neurons-channels-and-neural-coding/node.md"}], "id": "af_cdd1102d4057e9cdf9ec8832", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.TimeSeries.Node"}}]}

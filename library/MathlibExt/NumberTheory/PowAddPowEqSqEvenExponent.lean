@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Ring.Parity
-public import Mathlib.Data.Nat.Prime.Defs
 import Mathlib.Data.ZMod.Basic
 
 /-!
@@ -23,15 +22,14 @@ public section
 
 namespace MathlibExt.NumberTheory.PowAddPowEqSqWanted
 
--- The congruence argument works for every natural number `p`.
-set_option linter.unusedVariables false in
-/-- **Evenness of $x$ in $n^x + (5p)^y = z^2$ when $n \equiv 2, 3 \pmod 5$.** Let $p$ be a prime
-and $n$ a natural number with $n \equiv 2 \pmod 5$ or $n \equiv 3 \pmod 5$. If natural numbers
-$x$, $y$, $z$ with $y > 0$ satisfy $n^x + (5p)^y = z^2$, then $x$ is even.
+/-- **Evenness of $x$ in $n^x + (5p)^y = z^2$ when $n \equiv 2, 3 \pmod 5$.** Let $p$ and $n$ be
+natural numbers with $n \equiv 2 \pmod 5$ or $n \equiv 3 \pmod 5$. If natural numbers $x$, $y$,
+$z$ with $y > 0$ satisfy $n^x + (5p)^y = z^2$, then $x$ is even.
 
 Source: Suton Tadee, "On the Diophantine Equation
-`n^x + (5p)^y = z^2`", Lemma 2. -/
-theorem even_of_pos_exp (n p x y z : ℕ) (hp : p.Prime)
+`n^x + (5p)^y = z^2`", Lemma 2.
+The source assumes $p$ is prime; the general natural-number case is derived here. -/
+theorem even_of_pos_exp (n p x y z : ℕ)
     (hn : n % 5 = 2 ∨ n % 5 = 3) (hy : 0 < y)
     (h : n ^ x + (5 * p) ^ y = z ^ 2) :
     Even x := by

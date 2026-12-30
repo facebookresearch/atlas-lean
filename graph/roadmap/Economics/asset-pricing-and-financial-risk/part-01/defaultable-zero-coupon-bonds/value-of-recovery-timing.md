@@ -4,4 +4,17 @@ Let $Q$ be a probability measure, $\tau \ge 0$ a random default time, $T \ge 0$,
 
 ## Expansion
 
-- A primary source that states this result in the form given here is to be located and checked before the statement is relied on.
+- A settled source that states this comparison for a general deterministic discount function $D$ as above, or a proof in Lean, is still needed.
+
+## Related results
+
+- [Defaultable zero-coupon bond with recovery of face value](recovery-of-face-value.md): the bond whose recovery is paid at default.
+- [Defaultable zero-coupon bond with recovery of treasury](recovery-of-treasury.md): the bond whose recovery at default is a fraction of the price of the default-free bond.
+
+## Depends on
+
+- None: the statement defines both contracts itself.
+
+## Proof depends on
+
+- None yet: what is still needed is listed under Expansion.

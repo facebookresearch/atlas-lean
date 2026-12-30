@@ -1,25 +1,20 @@
 # Quotients of the unit filtration of a local field
 
-Let $L$ be a local field in the sense of Fontaine–Ouyang, a complete discretely valued field whose residue field is
-perfect of characteristic $p > 0$, with ring of integers $\mathcal{O}_L$, maximal ideal $\mathfrak{m}_L$ and residue
-field $k_L$, let $U_L = \mathcal{O}_L^\times$ and $U_L^i = 1 + \mathfrak{m}_L^i$ for $i \ge 1$. Then:
+Let $B$ be a discrete valuation ring with maximal ideal $\mathfrak{m}$ and residue field $k = B/\mathfrak{m}$.
+Write $U = B^\times$ and $U^i = 1 + \mathfrak{m}^i$ for integers $i \ge 1$.
+For a local field $L$ in the sense of Fontaine–Ouyang (a complete discretely valued field with perfect residue
+field of characteristic $p > 0$), take $B = \mathcal{O}_L$, its ring of integers. Then $U = U_L$ and $U^i = U_L^i$.
 
-1. reduction modulo $\mathfrak{m}_L$ induces an isomorphism $U_L/U_L^1 \cong k_L^\times$;
-2. for $i \ge 1$, the map $1 + y \mapsto y \bmod \mathfrak{m}_L^{i+1}$ induces an isomorphism of
-   $U_L^i/U_L^{i+1}$ with the additive group $\mathfrak{m}_L^i/\mathfrak{m}_L^{i+1}$, which does not depend on any
-   choice; and multiplication by $\pi_L^{-i}$ for a uniformizer $\pi_L$ identifies $\mathfrak{m}_L^i/\mathfrak{m}_L^{i+1}$
-   with the additive group of $k_L$, an isomorphism that depends on $\pi_L$.
+1. Reduction modulo $\mathfrak{m}$ induces a group isomorphism $U/U^1 \cong k^\times$.
+2. For each $i \ge 1$, the map $1 + y \mapsto y \bmod \mathfrak{m}^{i+1}$ for $y \in \mathfrak{m}^i$ induces a
+   canonical isomorphism from $U^i/U^{i+1}$ to the additive group of $\mathfrak{m}^i/\mathfrak{m}^{i+1}$.
+   For each uniformizer $\pi$ (a generator of $\mathfrak{m}$), the map sending the class of $r \in B$ in $k$
+   to the class of $r\pi^i$ in $\mathfrak{m}^i/\mathfrak{m}^{i+1}$ is a $k$-linear isomorphism. Its inverse
+   identifies the graded piece with the additive group of $k$ by dividing by $\pi^i$ and reducing modulo
+   $\mathfrak{m}$. This identification uses the choice of $\pi$.
 
-Item 1 holds for any valuation subring of a field, as Mathlib's
+For item 1 over an arbitrary valuation subring of a field, see Mathlib's
 `ValuationSubring.unitsModPrincipalUnitsEquivResidueFieldUnits`.
-
-## Depends on
-
-This page has no prerequisites.
-
-## Proof depends on
-
-This page has no prerequisites.
 
 ## Sources
 

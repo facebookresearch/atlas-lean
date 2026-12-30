@@ -17,6 +17,8 @@ The zero condition comes from the homogeneous side data; the axis selects the re
 - [Axial separation energy in the Dirichlet cylinder](axial-separation-energy-in-the-dirichlet-cylinder.md): use the transverse energy after subtracting the axial eigenvalue from the Helmholtz energy.
 - [Partial derivative as the derivative of a coordinate slice](../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv-spec.md): in the polar Laplacian (6.3.3), substitute $v=R\Theta$ and $\Theta''=-\ell^2\Theta$. At a nonzero angle factor this gives the radial equation on $0<r<a$; a nonzero radial multiple must vanish on the side because $v(a,\theta)=0$ at every angle.
 - [Weak maximum principle for subharmonic functions](../../../potential-theory/maximum-principle-for-harmonic-functions/exists-mem-frontier-is-max-on-of-laplaci.md): to verify the stated exclusion of $\lambda\le0$, apply the principle on the Cartesian disk to $|v|^2$. Its boundary value is zero and $\Delta |v|^2=2|\nabla v|^2-2\lambda |v|^2\ge0$, so $v=0$, a contradiction. The axis is interior to this disk.
+- [Integer-order Bessel functions of the first kind are entire](../../elementary-transcendental-functions/integer-order-bessel-functions-are-entire.md)
+- [General solution of Bessel’s equation at integer order](../integer-order-general-solution.md)
 
 ## Expansion
 

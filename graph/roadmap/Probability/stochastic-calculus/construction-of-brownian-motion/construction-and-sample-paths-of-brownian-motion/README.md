@@ -31,6 +31,8 @@ reaches arbitrarily high and low levels and hits every real number.
 - [Dirichlet forms](../../../markov-chains/dirichlet-forms/README.md): the Dirichlet form of Brownian motion is $\tfrac12 \int |\nabla f|^2$, the model of the general theory.
 
 - [Lévy's characterization of multidimensional Brownian motion](levy-characterization-of-brownian-motion.md)
+- [Independence of processes is preserved by modifications](independence-of-processes-under-modifications.md)
+- [Evaluations generate the Borel σ-algebra of continuous maps](borel-sigma-algebra-of-continuous-maps.md)
 - [Multidimensional Brownian motion](multidimensional-brownian-motion.md)
 - [$d$-dimensional Brownian motion](d-dimensional-brownian-motion.md)
 - [Independent real Brownian motions form a Brownian motion in $\mathbb R^d$](independent-real-brownian-motions-form-a-brownian-motion-in-rd.md)

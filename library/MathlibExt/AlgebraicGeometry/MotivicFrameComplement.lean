@@ -8,15 +8,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.GeneralMotivicBundleFrameMaps
+import MathlibExt.AlgebraicGeometry.FreeSheafCoordinates
 import Mathlib.AlgebraicGeometry.PullbackCarrier
 
 /-!
 # Restricting a bundle frame to the complement of zero
 
-On a test scheme where the affine frame map factors through the origin, all coordinates of
-its pulled-back universal section vanish. The free coordinate projections detect zero, so the
-classifying map factors through the bundle zero section. Applied on the fibre product with the
-origin, this gives the range inclusion needed to lift through the affine open immersion.
+A chosen trivialization of a rank-`d` bundle module over a smooth scheme over a field induces a
+`FrameComplementMap` from the complement of the zero section to affine `d`-space minus the origin.
 -/
 
 set_option autoImplicit false
@@ -104,19 +103,6 @@ private theorem scalar_pull_zero {X Y : Scheme.{0}} (f : X ⟶ Y)
   rw [he, Adjunction.homEquiv_unit, Functor.map_zero, comp_zero]
   exact (val_zero_iff (s ≫ u)).mp h
 
-private theorem coord_total (X : Scheme.{0}) (d : ℕ) :
-    ∑ i : Fin d, freeCoordinate X d i ≫ SheafOfModules.ιFree i = 𝟙 _ := by
-  apply Cofan.IsColimit.hom_ext (SheafOfModules.isColimitFreeCofan (R := X.ringCatSheaf) (Fin d))
-  intro j
-  have hj (i : Fin d) : SheafOfModules.ιFree j ≫ freeCoordinate X d i =
-      if j = i then 𝟙 _ else 0 := by
-    rw [← SheafOfModules.unitHomEquiv_symm_freeHomEquiv_apply]
-    simp [freeCoordinate]
-  simp only [SheafOfModules.freeCofan_inj, Preadditive.comp_sum, ← Category.assoc, hj]
-  calc
-    _ = SheafOfModules.ιFree j := by simp [ite_comp]
-    _ = _ := (Category.comp_id _).symm
-
 private theorem detect_zero {X Y : Scheme.{0}} (F : X.Modules ⥤ Y.Modules) [F.Additive]
     {L : Y.Modules} {M : X.Modules} {d : ℕ}
     (φ : M ≅ SheafOfModules.free (R := X.ringCatSheaf) (Fin d)) (s : L ⟶ F.obj M)
@@ -125,7 +111,7 @@ private theorem detect_zero {X Y : Scheme.{0}} (F : X.Modules ⥤ Y.Modules) [F.
   calc
     s ≫ F.map φ.hom = (s ≫ F.map φ.hom) ≫ F.map (𝟙 _) := by simp
     _ = 0 := by
-      rw [← coord_total X d, F.map_sum, Preadditive.comp_sum]
+      rw [← sum_freeCoordinate_ιFree X d, F.map_sum, Preadditive.comp_sum]
       apply Finset.sum_eq_zero
       intro i _
       rw [Functor.map_comp, Category.assoc, ← Category.assoc (F.map φ.hom),

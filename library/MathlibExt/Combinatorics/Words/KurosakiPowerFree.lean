@@ -229,11 +229,6 @@ private theorem kurS01_inv : kurS01⁻¹ = kurS01 := by
 
 private theorem kurS12_sq' : kurS12 * kurS12 = 1 := Equiv.swap_mul_self 1 2
 
-private theorem kurS12_inv : kurS12⁻¹ = kurS12 := by
-  have h := congrArg (kurS12⁻¹ * ·) kurS12_sq'
-  simp only [← mul_assoc, inv_mul_cancel, one_mul, mul_one] at h
-  exact h.symm
-
 private theorem kurTau_ge2 (d : ℕ) (h : 2 ≤ d) : kurTau d = kurS12 := by
   match d with
   | 0 => omega

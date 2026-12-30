@@ -196,13 +196,6 @@ theorem mem_range_evalOrderHom_snoc_of_lt {m : ℕ} (c : DeltaChain n m)
       evalOrderHom_snoc_apply c i a
     rw [h_eq, ha, h_succ]
 
-theorem mem_range_evalOrderHom_snoc_castPred_iff_of_lt {m : ℕ} (c : DeltaChain n m)
-    (i : Fin (m + 2)) (j : Fin (m + 2)) (h : j < i) :
-    j ∈ Set.range (evalOrderHom (c.snoc i)) ↔
-      (j.castPred (Fin.ne_last_of_lt (Fin.lt_of_lt_of_le h i.le_last))) ∈
-        Set.range (evalOrderHom c) :=
-  mem_range_evalOrderHom_snoc_of_lt c i j h
-
 theorem mem_range_evalOrderHom_snoc_of_gt {m : ℕ} (c : DeltaChain n m)
     (i : Fin (m + 2)) (j : Fin (m + 2)) (h : i < j) :
     j ∈ Set.range (evalOrderHom (c.snoc i)) ↔
@@ -228,12 +221,6 @@ theorem mem_range_evalOrderHom_snoc_of_gt {m : ℕ} (c : DeltaChain n m)
     have h_eq : evalOrderHom (c.snoc i) a = i.succAbove (evalOrderHom c a) :=
       evalOrderHom_snoc_apply c i a
     rw [h_eq, ha, h_succ]
-
-theorem mem_range_evalOrderHom_snoc_pred_iff_of_gt {m : ℕ} (c : DeltaChain n m)
-    (i : Fin (m + 2)) (j : Fin (m + 2)) (h : i < j) :
-    j ∈ Set.range (evalOrderHom (c.snoc i)) ↔
-      (j.pred (Fin.ne_zero_of_lt h)) ∈ Set.range (evalOrderHom c) :=
-  mem_range_evalOrderHom_snoc_of_gt c i j h
 
 /--
 Homogeneous natural-number list of the stored face indices, in stored order.

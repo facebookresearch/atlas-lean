@@ -1,5 +1,7 @@
 # Walks and paths
 
+- [A walk in a simple graph](walk-in-a-simple-graph.md)
+- [The vertex list of a walk in a simple graph](vertex-list-of-a-walk.md)
 - [Weighted length of a walk](walk-length.md)
 - [Consistent edge](is-consistent-edge.md)
 - [Path-consistent graph](is-path-consistent.md)
@@ -17,3 +19,4 @@
 - [Two-consistent edge sets hit every violated triangle](is-consistent-edge-set-two-iff.md)
 - [A violated triangle has three edges](card-edges-of-is-violated-triangle.md)
 - [Consistent filterings of the apex join](exists-is-consistent-edge-set-apex-join.md)
+- [Vertices of the path extracted from a walk](vertices-of-the-path-extracted-from-a-walk.md)

@@ -35,8 +35,7 @@ and maps onto `Spec A` (`AdjoinRoot.comap_surjective_X_pow_sub_C`).
 
 ## References
 
-* The Stacks project, Lemma 59.28.1 (Tag 03PL) and its proof,
-  <https://stacks.math.columbia.edu/tag/03PL>.
+* [The Stacks project authors, *The Stacks Project* (Tag 03PL)][stacks-project] and its proof.
 -/
 
 @[expose] public section
@@ -157,7 +156,8 @@ the Kummer sequence `0 → μ_l → 𝔾_m → 𝔾_m → 0` of sheaves on the s
 last map is the `l`-th power map of the sheaf of units `𝔾_m`, is short exact in the category of
 sheaves of abelian groups with Mathlib's abelian structure.
 
-Source: the Stacks project, Lemma 59.28.1 (Tag 03PL) and its proof. -/
+Source: [The Stacks project authors, *The Stacks Project* (Tag 03PL)][stacks-project] and its
+proof. -/
 theorem kummerExactness_of_isUnit {l : ℕ} (hl : IsUnit (l : Γ(X, ⊤))) : KummerExactness X G l := by
   have : Epi (kummerSequence X G l).g := epi_powerMap X G hl
   have : Mono (kummerSequence X G l).f := by

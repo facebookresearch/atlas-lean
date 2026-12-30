@@ -2820,9 +2820,6 @@ private lemma summable_qCoeff_term {q : ℂ} (hq : ‖q‖ < 1) (m : ℤ) :
   rw [← Int.toNat_of_nonneg hnn, zpow_natCast]
   exact pow_le_pow_of_le_one hqnn hq.le hle
 
-private lemma neg_one_zpow_add_two (k : ℤ) : (-1 : ℂ) ^ (k + 2) = (-1 : ℂ) ^ k := by
-  rw [zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0)]
-  norm_num
 
 private lemma neg_one_zpow_neg (k : ℤ) : (-1 : ℂ) ^ (-k) = (-1 : ℂ) ^ k := by
   rw [zpow_neg, inv_eq_iff_eq_inv]

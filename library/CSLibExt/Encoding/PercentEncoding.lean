@@ -15,7 +15,7 @@ An encoder with a caller-supplied keep predicate and a strict decoder for the pe
 triplets of RFC 3986 §2.1. Encoding uses uppercase hex digits. Decoding accepts either
 case and returns the original octets whenever the encoder escapes the percent octet.
 
-Copied from the RFC 3986 URI formalization in formal-math.
+Copied from an earlier RFC 3986 URI formalization.
 -/
 
 namespace Cslib.Encoding.PercentEncoding

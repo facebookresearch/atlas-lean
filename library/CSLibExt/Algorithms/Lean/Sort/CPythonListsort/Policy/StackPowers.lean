@@ -136,40 +136,27 @@ theorem ExactBoundaryPowers.pair_of_append {basekeys : Nat}
 theorem increasingPendingPowers_nil : IncreasingPendingPowers [] := by
   exact ⟨[], rfl, by simp, by simp⟩
 
+private theorem IncreasingPendingPowers.power_of_mem_map {runs : List PendingRun}
+    (h : IncreasingPendingPowers runs) {p : Option Nat} (hp : p ∈ runs.map PendingRun.power) :
+    ∃ power, p = some power ∧ 1 ≤ power ∧ power ≤ 60 := by
+  obtain ⟨powers, hmap, hrange, _⟩ := h
+  rw [hmap] at hp
+  obtain ⟨power, hmem, rfl⟩ := List.mem_map.mp hp
+  exact ⟨power, rfl, hrange power hmem⟩
+
 theorem increasingPendingPowers_singleton_iff (run : PendingRun) :
     IncreasingPendingPowers [run] ↔
       ∃ power, run.power = some power ∧ 1 ≤ power ∧ power ≤ 60 := by
-  constructor
-  · rintro ⟨powers, hpowers, hrange, _⟩
-    cases powers with
-    | nil => simp at hpowers
-    | cons power rest =>
-        simp only [List.map_cons, List.cons.injEq] at hpowers
-        rcases hpowers with ⟨hrun, hrest⟩
-        have : rest = [] := by
-          simpa using hrest
-        subst rest
-        exact ⟨power, hrun, (hrange power (by simp)).1,
-          (hrange power (by simp)).2⟩
-  · rintro ⟨power, hpower, hlower, hupper⟩
-    refine ⟨[power], by simp [hpower], ?_, by simp⟩
-    intro candidate hcandidate
-    simp only [List.mem_singleton] at hcandidate
-    subst candidate
-    exact ⟨hlower, hupper⟩
+  refine ⟨fun h => h.power_of_mem_map (by simp), ?_⟩
+  rintro ⟨power, hpower, hrange⟩
+  exact ⟨[power], by simp [hpower], by simpa using hrange, by simp⟩
 
 /-- Every run covered by `IncreasingPendingPowers` has a concrete initialized
 power in the selected range. -/
 theorem IncreasingPendingPowers.run_power {runs : List PendingRun}
     (h : IncreasingPendingPowers runs) {run : PendingRun} (hrun : run ∈ runs) :
     ∃ power, run.power = some power ∧ 1 ≤ power ∧ power ≤ 60 := by
-  rcases h with ⟨powers, hpowers, hrange, _⟩
-  have hmapped : run.power ∈ powers.map some := by
-    rw [← hpowers]
-    exact List.mem_map.mpr ⟨run, hrun, rfl⟩
-  rcases List.mem_map.mp hmapped with ⟨power, hpowerMem, hpower⟩
-  exact ⟨power, hpower.symm, (hrange power hpowerMem).1,
-    (hrange power hpowerMem).2⟩
+  exact h.power_of_mem_map (List.mem_map_of_mem hrun)
 
 /-- The witness powers have exactly as many entries as the runs they label. -/
 theorem IncreasingPendingPowers.length_eq {runs : List PendingRun}
@@ -207,14 +194,19 @@ theorem PoweredPrefix.split_of_nonempty {κ ν} {state : MergeState κ ν}
           state.pending.toList := by
   exact h.resolve_left hne
 
+private theorem PoweredPrefix.invariants {κ ν} {state : MergeState κ ν} (h : PoweredPrefix state) :
+    IncreasingPendingPowers state.pending.toList.dropLast ∧
+      ExactBoundaryPowers state.basekeys state.listlen state.pending.toList := by
+  rcases h with hempty | ⟨older, newest, hsplit, hpowers, hexact⟩
+  · simp [hempty]
+  · exact ⟨by simpa [hsplit] using hpowers, hexact⟩
+
 /-- A steady-state stack carries exact `powerloop` labels at every adjacent
 boundary; the empty and singleton cases are vacuous. -/
 theorem PoweredPrefix.exact_boundary_powers {κ ν} {state : MergeState κ ν}
     (h : PoweredPrefix state) :
     ExactBoundaryPowers state.basekeys state.listlen state.pending.toList := by
-  rcases h with hempty | ⟨_, _, _, _, hexact⟩
-  · simp [hempty]
-  · exact hexact
+  exact h.invariants.2
 
 /-- Project the exact `powerloop` label for any adjacent pair in a
 steady-state stack. -/
@@ -235,19 +227,8 @@ theorem PoweredPrefix.run_power_of_mem_prefix {κ ν} {state : MergeState κ ν}
     (hsplit : state.pending.toList = olderRuns ++ [newest])
     (hrun : run ∈ olderRuns) :
     ∃ power, run.power = some power ∧ 1 ≤ power ∧ power ≤ 60 := by
-  rcases h with hempty |
-    ⟨actualOlderRuns, actualNewest, hactual, hpowers, _hexact⟩
-  · rw [hempty] at hsplit
-    simp at hsplit
-  · have heq : olderRuns ++ [newest] = actualOlderRuns ++ [actualNewest] :=
-      hsplit.symm.trans hactual
-    have hlength : olderRuns.length = actualOlderRuns.length := by
-      have hlengthWithTop := congrArg List.length heq
-      simp only [List.length_append, List.length_singleton] at hlengthWithTop
-      exact Nat.add_right_cancel hlengthWithTop
-    have hparts := List.append_inj heq hlength
-    rw [hparts.1] at hrun
-    exact hpowers.run_power hrun
+  have hpowers : IncreasingPendingPowers olderRuns := by simpa [hsplit] using h.invariants.1
+  exact hpowers.run_power hrun
 
 theorem ReadyToPush.layout {κ ν} {state : MergeState κ ν} {scanned : Nat}
     {newRun : PendingRun} (h : ReadyToPush state scanned newRun) :
@@ -300,21 +281,8 @@ example {κ ν} (state : MergeState κ ν) (older newest : PendingRun)
     (holder : older.power = none) (_hnewest : newest.power = none) :
     ¬PoweredPrefix { state with pending := #[older, newest] } := by
   intro h
-  rcases h with hempty | ⟨olderRuns, top, hsplit, hpowers, _hexact⟩
-  · simp at hempty
-  · have hsplit' : [older, newest] = olderRuns ++ [top] := by simpa using hsplit
-    have holderRunsLength : olderRuns.length = 1 := by
-      have := congrArg List.length hsplit'
-      simp only [List.length_cons, List.length_nil, List.length_append] at this
-      omega
-    obtain ⟨only, rfl⟩ := List.length_eq_one_iff.mp holderRunsLength
-    simp only [List.singleton_append, List.cons.injEq] at hsplit'
-    have honly := hpowers.run_power (run := only) (by simp)
-    rcases honly with ⟨power, hsome, _⟩
-    have hsomeOlder : older.power = some power := by
-      simpa [hsplit'.1] using hsome
-    rw [holder] at hsomeOlder
-    simp at hsomeOlder
+  have hpowers := h.invariants.1
+  simp [increasingPendingPowers_singleton_iff, holder] at hpowers
 
 private def mislabeledOlder : PendingRun :=
   { base := 0, len := 1, power := some 2 }

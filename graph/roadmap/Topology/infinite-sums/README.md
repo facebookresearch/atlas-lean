@@ -21,3 +21,4 @@ Unconditional summation of families in topological monoids, groups, rings and mo
 - [Upper bounds for infinite products](upper-bounds-for-infinite-products/README.md)
 - [Finite products of absolutely summable families](has-sum-prod-pi-of-summable-norm.md)
 - [Sum of a finite product over a function space](has-sum-prod-pi.md)
+- [Sum of a series after removing its initial terms](sum-of-a-series-after-removing-its-initial-terms.md)

@@ -57,28 +57,9 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-open Classical in
-/-- CLUSTERING with the sum of within-cluster distances as a decision problem over
-bitstrings. -/
-noncomputable def clusteringSumOfDistancesDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ClusteringInstance) x with
-  | some i => decide (Clustering.WellFormed i ∧ ClusteringSumOfDistancesFeasible i)
-  | none => false
-
 /-- **CLUSTERING with the sum of within-cluster distances belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted clusteringSumOfDistances_mem_NP :
     clusteringSumOfDistancesDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to CLUSTERING with the sum of within-cluster distances.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [MS9], comment; Brucker (1978).
--/
-public theorem_wanted satDec_polyManyOneRed_clusteringSumOfDistances :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec clusteringSumOfDistancesDec
 
 end MetaMathlibExt.Complexity.NPComplete.ClusteringSumOfDistances

@@ -1,15 +1,16 @@
 # Reduced Gale diagram in codimension two
 
-Let $n\ge 2$ and let $A\in\mathbb Z^{(n-2)\times n}$ have rank $n-2$ over $\mathbb Q$. Choose $B\in\mathbb Z^{n\times 2}$ so that every $z\in\mathbb Z^n$ with $Az=0$ has a unique expression $z=Bc$ with $c\in\mathbb Z^2$. Assume that each row $b_i=(x_i,y_i)$ of $B$ is nonzero. The reduced Gale diagram for this choice of $B$ is the list of vectors $\widetilde b_i=(-y_i,x_i)/\gcd(|x_i|,|y_i|)$ for $1\le i\le n$, where the greatest common divisor is positive.
+Let `n ≥ 2` and let `A ∈ ℤ^{(n-2)×n}` have
+rank `n - 2` over `ℚ`. Let `B ∈ ℤ^{n×2}` be such that every integer vector `z ∈ ℤⁿ` with
+`A z = 0` has exactly one expression `z = B c` with `c ∈ ℤ²`, and assume that each row
+`bᵢ = (xᵢ, yᵢ)` of `B` is nonzero. The reduced Gale diagram for this choice of `B` is the list,
+indexed by `i ∈ Fin n`, of the vectors `(-yᵢ, xᵢ) / gcd(|xᵢ|, |yᵢ|)`, where the greatest common
+divisor (`Int.gcd`) is positive; the divisions are exact.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+The value depends only on `B`. The hypotheses `n ≥ 2`, the rank of `A`, the unique expression
+property of `B` and the nonzero rows are kept as arguments, named with a leading underscore, so
+that the definition is used only in this setting.
 
 ## Sources
 
-- Seth Sullivant, "Strongly robust toric ideals in codimension 2", Journal of Algebraic Statistics 10 (2019), no. 1, 128–136, doi:10.18409/jas.v10i1.62; arXiv:1610.07476v2, Section 2, pp. 3–4, reduced Gale diagram construction.
+- [S. Sullivant, *Strongly robust toric ideals in codimension 2* (§1, p. 2, Gale transform; §2, pp. 3-4, reduced Gale configuration)](<https://arxiv.org/abs/1610.07476v2>); published as [S. Sullivant, *Strongly robust toric ideals in codimension 2*, J. Algebr. Stat. 10 (2019), no. 1, 128-136 (§2) (not read; unverified)](<https://doi.org/10.18409/jas.v10i1.62>).

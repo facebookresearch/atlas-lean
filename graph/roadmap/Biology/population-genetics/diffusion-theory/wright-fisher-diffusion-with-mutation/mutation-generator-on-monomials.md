@@ -1,6 +1,6 @@
 # The mutation generator on monomials
 
-Let $\theta_1, \theta_2 > 0$, let $\theta = \theta_1 + \theta_2$, and let $L = L_{\theta_1, \theta_2}$ be the [Wright–Fisher generator with two-way mutation](mutation-generator.md), $Lf = \frac12x(1 - x)f'' + \frac12(\theta_1 - \theta x)f'$. Then $L1 = 0$ and, for every integer $n \ge 1$,
+Let $\theta_1, \theta_2 \in \mathbb{R}$ (Griffiths and Spanò assume $\theta_1, \theta_2 > 0$; the identities for arbitrary real $\theta_1, \theta_2$ are derived here), let $\theta = \theta_1 + \theta_2$, and let $L = L_{\theta_1, \theta_2}$ be the [Wright–Fisher generator with two-way mutation](mutation-generator.md), $Lf = \frac12x(1 - x)f'' + \frac12(\theta_1 - \theta x)f'$. Then $L1 = 0$ and, for every integer $n \ge 1$,
 
 $$Lx^n = \tfrac12 n(n - 1 + \theta_1)\,x^{n-1} - \lambda_n x^n, \qquad \lambda_n = \tfrac12 n(n - 1 + \theta).$$
 

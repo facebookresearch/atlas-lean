@@ -15,12 +15,12 @@ import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Complex.AbsMax
-import Mathlib.Analysis.Complex.HasPrimitives
 import Mathlib.Analysis.InnerProductSpace.OfNorm
 import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Analysis.Complex.LogOnBall
 import MathlibExt.Analysis.Complex.NormalFamilies
 
 @[expose] public section
@@ -335,99 +335,9 @@ private theorem norm_eq_one_on_ball_of_norm_eq_one_near (ψ : ℂ → ℂ) (c : 
   have hze := heqOn hz
   simpa [hxval] using congrArg Norm.norm hze
 
-private theorem exists_differentiableOn_pow_eq_of_ne_zero_on_ball
-    (g : ℂ → ℂ) (c : ℂ) (r : ℝ) (n : ℕ) (hn : n ≠ 0)
-    (hg : DifferentiableOn ℂ g (Metric.ball c r))
-    (hgz : ∀ z ∈ Metric.ball c r, g z ≠ 0) :
-    ∃ ψ : ℂ → ℂ, DifferentiableOn ℂ ψ (Metric.ball c r)
-      ∧ ∀ z ∈ Metric.ball c r, ψ z ^ n = g z := by
-  by_cases hr : r ≤ 0
-  · refine ⟨fun _ => 0, differentiableOn_const 0, fun z hz => ?_⟩
-    have hlt : dist z c < r := Metric.mem_ball.mp hz
-    have hnn : 0 ≤ dist z c := dist_nonneg
-    linarith
-  · push Not at hr
-    have hopen : IsOpen (Metric.ball c r) := Metric.isOpen_ball
-    have hc : c ∈ Metric.ball c r := Metric.mem_ball_self hr
-    have hana : AnalyticOnNhd ℂ g (Metric.ball c r) :=
-      hg.analyticOnNhd hopen
-    have hderiv : DifferentiableOn ℂ (deriv g) (Metric.ball c r) :=
-      (hana.deriv_of_isOpen hopen).differentiableOn
-    have hhDiff : DifferentiableOn ℂ (fun z => deriv g z / g z)
-        (Metric.ball c r) :=
-      hderiv.div hg hgz
-    obtain ⟨L, hL⟩ := hhDiff.isExactOn_ball
-    have hLdiff : DifferentiableOn ℂ L (Metric.ball c r) := by
-      intro z hz
-      exact ((hL z hz).differentiableAt).differentiableWithinAt
-    have hGdiff : DifferentiableOn ℂ (fun z => g z * Complex.exp (-L z))
-        (Metric.ball c r) :=
-      hg.mul (hLdiff.neg.cexp)
-    have hderiv0 : Set.EqOn
-        (deriv (fun z => g z * Complex.exp (-L z))) 0
-        (Metric.ball c r) := by
-      intro z hz
-      have hgz0 : g z ≠ 0 := hgz z hz
-      have he : Complex.exp (-L z) ≠ 0 := Complex.exp_ne_zero _
-      have h1 : HasDerivAt g (deriv g z) z :=
-        (hg.differentiableAt (hopen.mem_nhds hz)).hasDerivAt
-      have h4 : HasDerivAt (fun w => Complex.exp (-L w))
-          (Complex.exp (-L z) * (-(deriv g z / g z))) z :=
-        (hL z hz).neg.cexp
-      have h5 : HasDerivAt (fun w => g w * Complex.exp (-L w))
-          (deriv g z * Complex.exp (-L z)
-            + g z * (Complex.exp (-L z) * (-(deriv g z / g z)))) z :=
-        h1.mul h4
-      have hval : deriv g z * Complex.exp (-L z)
-          + g z * (Complex.exp (-L z) * (-(deriv g z / g z))) = 0 := by
-        field_simp
-        ring
-      rw [hval] at h5
-      exact h5.deriv
-    have hpre : IsPreconnected (Metric.ball c r) :=
-      (convex_ball c r).isPreconnected
-    have hconst : ∀ z ∈ Metric.ball c r,
-        g z * Complex.exp (-L z) = g c * Complex.exp (-L c) := by
-      intro z hz
-      exact hopen.is_const_of_deriv_eq_zero hpre hGdiff hderiv0 hz hc
-    have hGc : g c * Complex.exp (-L c) ≠ 0 :=
-      mul_ne_zero (hgz c hc) (Complex.exp_ne_zero _)
-    have hexpκ : Complex.exp (Complex.log (g c * Complex.exp (-L c)))
-        = g c * Complex.exp (-L c) :=
-      Complex.exp_log hGc
-    have hexpL : ∀ z ∈ Metric.ball c r,
-        g z
-          = Complex.exp (L z + Complex.log (g c * Complex.exp (-L c))) := by
-      intro z hz
-      have h2 : g z * Complex.exp (-L z)
-          = Complex.exp (Complex.log (g c * Complex.exp (-L c))) := by
-        rw [hconst z hz]
-        exact hexpκ.symm
-      have he : Complex.exp (-L z) ≠ 0 := Complex.exp_ne_zero _
-      have hkey : Complex.exp (L z + Complex.log (g c * Complex.exp (-L c)))
-          * Complex.exp (-L z)
-          = Complex.exp (Complex.log (g c * Complex.exp (-L c))) := by
-        rw [← Complex.exp_add]
-        congr 1
-        ring
-      apply mul_right_cancel₀ he
-      rw [hkey]
-      exact h2
-    refine ⟨fun z => Complex.exp
-      ((L z + Complex.log (g c * Complex.exp (-L c))) / n), ?_, ?_⟩
-    · exact ((hLdiff.add_const _).div_const (n : ℂ)).cexp
-    · intro z hz
-      have hnC : (n : ℂ) ≠ 0 := by exact_mod_cast hn
-      have hlog : g z
-          = Complex.exp (L z + Complex.log (g c * Complex.exp (-L c))) :=
-        hexpL z hz
-      rw [hlog, ← Complex.exp_nat_mul]
-      congr 1
-      rw [← mul_div_assoc, mul_div_cancel_left₀ _ hnC]
-
 private theorem root_family_of_zero_free_sections (a : ℕ → ℂ)
     (hradius : (FormalMultilinearSeries.ofScalars Complex a).radius = 1)
-    (z0 : ℂ) (hz0 : ‖z0‖ = 1) (ε : ℝ) (hε1 : ε ≤ 1)
+    (z0 : ℂ) (hz0 : ‖z0‖ = 1) (ε : ℝ) (hε0 : 0 < ε) (hε1 : ε ≤ 1)
     (N₀ : ℕ) (hN₀ : 1 ≤ N₀)
     (hzero : ∀ n : ℕ, N₀ ≤ n → ∀ w ∈ Metric.ball z0 ε,
       (∑ k ∈ Finset.range (n + 1), a k * w ^ k) ≠ 0) :
@@ -436,21 +346,24 @@ private theorem root_family_of_zero_free_sections (a : ℕ → ℂ)
       ∧ (∀ k, ∀ z ∈ Metric.ball z0 ε, F k z ^ (k + N₀)
         = ∑ j ∈ Finset.range (k + N₀ + 1), a j * z ^ j)
       ∧ (∀ k, ∀ z ∈ Metric.ball z0 ε, ‖F k z‖ ≤ A) := by
-  have hdiff : ∀ k : ℕ, DifferentiableOn ℂ
-      (fun w => ∑ j ∈ Finset.range (k + N₀ + 1), a j * w ^ j)
-      (Metric.ball z0 ε) := by
-    intro k
+  let s (k : ℕ) (w : ℂ) := ∑ j ∈ Finset.range (k + N₀ + 1), a j * w ^ j
+  have hdiff (k : ℕ) : DifferentiableOn ℂ (s k) (Metric.ball z0 ε) := by
     apply DifferentiableOn.fun_sum
     intro j _
     exact (differentiableOn_const (a j)).mul (differentiableOn_id.pow j)
-  have hne : ∀ k : ℕ, ∀ w ∈ Metric.ball z0 ε,
-      (fun w => ∑ j ∈ Finset.range (k + N₀ + 1), a j * w ^ j) w ≠ 0 := by
-    intro k w hw
-    exact hzero (k + N₀) (Nat.le_add_left N₀ k) w hw
-  choose F hFdiff hFpow using fun k =>
-    exists_differentiableOn_pow_eq_of_ne_zero_on_ball
-      (fun w => ∑ j ∈ Finset.range (k + N₀ + 1), a j * w ^ j)
-      z0 ε (k + N₀) (by omega) (hdiff k) (hne k)
+  have hne (k : ℕ) : ∀ w ∈ Metric.ball z0 ε, s k w ≠ 0 :=
+    hzero (k + N₀) (Nat.le_add_left N₀ k)
+  have hmem : z0 ∈ Metric.ball z0 ε := Metric.mem_ball_self hε0
+  choose L hLdiff _ hExp using fun k =>
+    exists_log_of_ne_zero_on_ball z0 ε (s k) (hdiff k) (hne k)
+      (Complex.log (s k z0)) (Complex.exp_log (hne k z0 hmem)) hmem
+  let F (k : ℕ) (z : ℂ) := Complex.exp (L k z / ↑(k + N₀))
+  have hFdiff (k : ℕ) : DifferentiableOn ℂ (F k) (Metric.ball z0 ε) :=
+    ((hLdiff k).div_const ↑(k + N₀)).cexp
+  have hFpow (k : ℕ) (z : ℂ) (hz : z ∈ Metric.ball z0 ε) : F k z ^ (k + N₀) = s k z := by
+    have hn : (↑(k + N₀) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    dsimp only [F]
+    rw [← Complex.exp_nat_mul, mul_div_cancel₀ _ hn, hExp k z hz]
   have hball2 : ∀ z ∈ Metric.ball z0 ε, ‖z‖ ≤ 2 := by
     intro z hz
     have hdist : ‖z - z0‖ < ε := by
@@ -585,7 +498,7 @@ theorem jentzsch_zeros_of_power_series_sections (a : Nat -> Complex)
     have hle := hcon2 n hnN w hroot
     linarith
   obtain ⟨F, A, hA0, hFdiff, hFpow, hAbound⟩ :=
-    root_family_of_zero_free_sections a hradius z0 hz0 ε' hε'1
+    root_family_of_zero_free_sections a hradius z0 hz0 ε' hε'0 hε'1
       N₀ hN₀1 hzero
   have hUopen : IsOpen (Metric.ball z0 ε' ∩ Metric.ball 0 1) :=
     Metric.isOpen_ball.inter Metric.isOpen_ball

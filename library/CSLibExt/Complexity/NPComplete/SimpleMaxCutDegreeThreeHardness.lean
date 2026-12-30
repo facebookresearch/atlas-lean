@@ -12,12 +12,13 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.SimpleMaxCutDegreeThreeDefs
 
-import CSLibExt.Complexity.NPComplete.SimpleMaxCutDegreeThree.Internal.ReductionGraph
+public import CSLibExt.Complexity.NPComplete.SimpleMaxCutDegreeThree.Internal.ReductionGraph
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.Karp.ColorComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArithMachine
 import CSLibExt.Computability.Complexity.Host
 import MathlibExt.Computability.TuringMachine.Iteration
 import Mathlib.Tactic.FinCases
@@ -56,7 +57,7 @@ M. Yannakakis, *Node- and edge-deletion NP-complete problems*, Proc. 10th Annual
 Theory of Computing (1978), 253-264, doi:10.1145/800133.804355 (not read; unverified).
 -/
 
-@[expose] public section
+public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutDegreeThree
 
@@ -75,22 +76,6 @@ open Cslib.Complexity.PolynomialEncoding.StreamScan
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 open Cslib.Complexity.DenseSAT.Converter (bitEncode_cons bitEncode_eq_flatMap)
-
-private theorem polyReverse : IsPolyTime (List.reverse : List Bool → List Bool) := by
-  let prog : Bool → TM2.Stmt (fun _ : Fin 2 => Bool) Bool Bool
-    | false => moveB 0 1 some id false true
-    | true => .halt
-  let comp : Host.Comp := {
-    K := Fin 2, Γ := fun _ => Bool, L := Bool, prog := prog,
-    ks := [0, 1], ks_nodup := by decide, mem_ks := by decide }
-  apply Host.isPolyTime_reduction (c := comp) (cX := 0) (cO := 1) (gX := id)
-    (start := false) (done := true) (Equiv.refl Bool) List.reverse (Polynomial.X + 1) rfl
-  intro x
-  obtain ⟨v, S, hr, _, ho, _⟩ := moveB_run (M := prog) (self := false) (next := true)
-    (a := (0 : Fin 2)) (b := 1) (d := some) (g := id) rfl (by decide) x x [] false
-    (update (fun _ : Fin 2 => ([] : List Bool)) 0 (x.map id)) (by simp) (by simp [IsBitBlock]) rfl
-  refine ⟨v, S, hr.le (by simp), ?_⟩
-  simpa [comp] using ho
 
 private theorem scan_length_le {Q : Type} (step : Q → Bool → Q × List Bool)
     (finish : Q → List Bool) (φ : Q → ℕ)
@@ -217,8 +202,9 @@ private def rotFin : RotQ → List Bool
 private def moveBackToFront7 (s : List Bool) : List Bool :=
   (scan rotStep rotFin (.rd 0 0) s.reverse).reverse
 
+open Cslib.Complexity.PolynomialEncoding.BinaryNatArith in
 private theorem polyMoveBackToFront7 : IsPolyTime moveBackToFront7 :=
-  (polyReverse.comp (polyScan rotStep rotFin (.rd 0 0))).comp polyReverse
+  (isPolyTime_reverse.comp (polyScan rotStep rotFin (.rd 0 0))).comp isPolyTime_reverse
 
 private theorem length_moveBackToFront7_le (s : List Bool) :
     (moveBackToFront7 s).length ≤ s.length := by
@@ -2362,7 +2348,7 @@ private theorem emitE2_encodeE (n : ℕ) (es : List (ℕ × ℕ)) :
 
 /-! #### Full reduction `convF` and main NP-hardness theorem -/
 
-private def convF (x : List Bool) : List Bool :=
+def convF (x : List Bool) : List Bool :=
   delimit (emitN x) ++
     (delimit (emitZ x ++ emitX x ++ emitV x ++ emitE1 x ++ emitE2 x) ++ emitK x)
 
@@ -2382,10 +2368,10 @@ private theorem polyCombine {fN fZ fX fV fE1 fE2 fK : List Bool → List Bool}
     polyAppend h6 hK
   exact polyAppend h1 h7
 
-private theorem polyConvF : IsPolyTime convF :=
+theorem polyConvF : IsPolyTime convF :=
   polyCombine polyEmitN polyEmitZ polyEmitX polyEmitV polyEmitE1 polyEmitE2 polyEmitK
 
-private theorem convF_encodeE (n : ℕ) (es : List (ℕ × ℕ)) :
+theorem convF_encodeE (n : ℕ) (es : List (ℕ × ℕ)) :
     convF (encodeE n es) = bitEncode (targetInstance n es) := by
   unfold convF targetInstance targetEdges
   rw [emitN_encodeE, emitZ_encodeE, emitX_encodeE, emitV_encodeE, emitE1_encodeE,

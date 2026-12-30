@@ -215,18 +215,6 @@ private theorem switchedPath_eq_flow (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) {
     have hmono := ctmcJumpTime_mono (Q := rateMatrix q₁₂ q₂₁) i ω (Nat.succ_le_of_lt hlt)
     exact absurd (lt_of_lt_of_le this hmono) (not_lt.mpr e₁)
   simp only [switchedPath, dite_eq_left_of_eq_true (eq_true h), hfind]
-
--- Between the jumps the regime is the `n`-th state of the jump chain.
-private theorem regime_eq (h₁ : 0 < q₁₂) (h₂ : 0 < q₂₁) {n : ℕ} {t : ℝ} (ht0 : 0 ≤ t)
-    (hn₁ : (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω n).toReal ≤ t)
-    (hn₂ : t < (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω (n + 1)).toReal) :
-    regime q₁₂ q₂₁ i ω t = ctmcJumpChain i ω n :=
-  ctmcPath_eq_of_mem i ω
-    ((ENNReal.le_ofReal_iff_toReal_le (ctmcJumpTime_ne_top h₁ h₂ _) ht0).2 hn₁)
-    ((ENNReal.ofReal_lt_iff_lt_toReal ht0 (ctmcJumpTime_ne_top h₁ h₂ _)).2 hn₂)
-
--- The path at a time `t ≥ 0` before the explosion lies between some pair of consecutive jump
--- times.
 private theorem exists_jumpTime_le_lt
     (htend : Tendsto (fun n => (ctmcJumpTime (rateMatrix q₁₂ q₂₁) i ω n).toReal) atTop atTop)
     {t : ℝ} (ht0 : 0 ≤ t) :

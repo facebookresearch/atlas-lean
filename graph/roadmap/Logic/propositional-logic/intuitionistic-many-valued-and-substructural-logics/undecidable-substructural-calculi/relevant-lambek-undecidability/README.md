@@ -14,6 +14,7 @@ Kanovich, Kuznetsov and Scedrov prove that derivability in the [Lambek calculus 
 - [Marked-code simulation of the second Buszkowski rule](simulate-second-buszkowski-rule.md)
 - [Right-division calculus with a set of marked antecedent formulas](right-division-marked-set-calculus.md)
 - [Normal form for right-division derivations with marked rule codes](normalize-marked-rule-code-derivations.md)
+- [Decoding normalized marked derivations into Buszkowski rule extensions](decode-normalized-marked-derivations.md)
 
 ## Remarks
 

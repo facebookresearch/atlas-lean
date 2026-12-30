@@ -1048,16 +1048,6 @@ theorem nextMatchingCone_π (q : r.Through d) (a : (r.throughStructure d).Matchi
         (oldObjIso r f L F ((r.throughStructure d).matchingTarget a)
           (CategoryTheory.ReedyStructure.StageBoundaryCones.matchingTarget_lt r q a)).inv := rfl
 
-theorem nextI_old (q : r.Through d) (hq : r.degree q.obj < d) :
-    (StageFactory.nextPrefix r f L F).i.app q =
-      L.i.app (⟨q.obj, hq⟩ : r.Below d) ≫ (oldObjIso r f L F q hq).inv :=
-  StageFactory.leftTransformation_old r f L F q hq
-
-theorem nextP_old (q : r.Through d) (hq : r.degree q.obj < d) :
-    (StageFactory.nextPrefix r f L F).p.app q =
-      (oldObjIso r f L F q hq).hom ≫ L.p.app (⟨q.obj, hq⟩ : r.Below d) :=
-  StageFactory.rightTransformation_old r f L F q hq
-
 theorem nextI_new (q : r.Through d) (hq : r.degree q.obj = d) :
     (StageFactory.nextPrefix r f L F).i.app q =
       StageFactory.newI r f L F q.obj hq ≫ (newObjIso r f L F q hq).inv :=
@@ -1116,11 +1106,11 @@ theorem throughLatchingComparison (q : r.Through d) :
     colimit (CategoryTheory.ReedyStructure.StageBoundaryCones.lowerLatchingAt
     r L.Z q) :=
     colimit.ι (CategoryTheory.ReedyStructure.StageBoundaryCones.lowerLatchingAt r L.Z q) b
-  change (StageFactory.nextPrefix r f L F).i.app k ≫
-    (oldObjIso r f L F k hk).hom ≫ ι =
-    colimit.ι (r.latchingDiagram X q.obj) b ≫ latchingIAt r f L q
-  rw [nextI_old, Category.assoc, Iso.inv_hom_id_assoc]
-  exact (latchingIAt_ι r f L q b).symm
+  exact (congrArg (· ≫ ((StageFactory.layer r f L F).oldIso k hk).hom ≫ ι)
+    (StageFactory.leftTransformation_old r f L F k hk)).trans
+    ((Category.assoc _ _ _).trans
+      ((congrArg (L.i.app _ ≫ ·) (Iso.inv_hom_id_assoc _ _)).trans
+        (latchingIAt_ι r f L q b).symm))
 
 /-- The next source-produced prefix keeps the full original lower right matching comparison. -/
 theorem throughMatchingComparison (q : r.Through d) :
@@ -1138,10 +1128,10 @@ theorem throughMatchingComparison (q : r.Through d) :
     L.Z.obj (⟨k.obj, hk⟩ :
     r.Below d) :=
     limit.π (CategoryTheory.ReedyStructure.StageBoundaryCones.lowerMatchingAt r L.Z q) b
-  change (π ≫ (oldObjIso r f L F k hk).inv) ≫
-    (StageFactory.nextPrefix r f L F).p.app k =
+  change (π ≫ ((StageFactory.layer r f L F).oldIso k hk).inv) ≫
+    (StageFactory.rightTransformation r f L F).app k =
     matchingPAt r f L q ≫ limit.π (r.matchingDiagram Y q.obj) b
-  rw [nextP_old, Category.assoc, Iso.inv_hom_id_assoc]
+  rw [StageFactory.rightTransformation_old, Category.assoc, Iso.inv_hom_id_assoc]
   exact (matchingPAt_π r f L q b).symm
 
 /-- A map `m` out of the next prefix's latching cocone point is its latching map at `q` as soon
@@ -1389,8 +1379,11 @@ theorem latchingChosen_old (q : r.Through d) (hq : r.degree q.obj < d) :
     latchingChosen r f L F q ≫
       (StageCornerMaps.oldObjIso r f L F q hq).hom = belowLatchingChosen r f L q hq := by
   apply pushout.hom_ext
-  · rw [← Category.assoc, latchingChosen_inl, StageCornerMaps.nextI_old r f L F q hq,
-      Category.assoc, Iso.inv_hom_id, Category.comp_id, belowLatchingChosen_inl]
+  · rw [← Category.assoc, latchingChosen_inl, belowLatchingChosen_inl]
+    exact (congrArg (· ≫ ((StageFactory.layer r f L F).oldIso q hq).hom)
+      (StageFactory.leftTransformation_old r f L F q hq)).trans
+      ((Category.assoc _ _ _).trans
+        ((congrArg (L.i.app _ ≫ ·) (Iso.inv_hom_id _)).trans (Category.comp_id _)))
   · rw [← Category.assoc, latchingChosen_inr, StageCornerMaps.throughLatchingMap_old r f L F q hq,
       Category.assoc, Iso.inv_hom_id, Category.comp_id, belowLatchingChosen_inr]
 
@@ -1580,8 +1573,11 @@ theorem matchingChosen_old (q : r.Through d) (hq : r.degree q.obj < d) :
   apply pullback.hom_ext
   · rw [matchingChosen_fst, StageCornerMaps.throughMatchingMap_old r f L F q hq, Category.assoc,
     belowMatchingChosen_fst]
-  · rw [matchingChosen_snd, StageCornerMaps.nextP_old r f L F q hq, Category.assoc,
-    belowMatchingChosen_snd]
+  · rw [matchingChosen_snd]
+    dsimp only [StageFactory.nextPrefix]
+    rw [StageFactory.rightTransformation_old r f L F q hq, Category.assoc,
+      belowMatchingChosen_snd]
+    rfl
 
 /-- The canonical actual new-degree matching corner is Arrow-isomorphic to the original
 coefficient factory right map.

@@ -7,3 +7,5 @@
 - [Averages of a monotone function increase with the interval](mul-integral-le-mul-integral-of-monotone.md)
 - [Averages of an antitone function decrease with the interval](mul-integral-le-mul-integral-of-antitone.md)
 - [Endpoint correction of uniform Riemann sums](tendsto-sum-sub-mul-integral-of-cont-dif.md)
+- [Integral test: integrability implies summability](integral-test-integrability-implies-summability.md)
+- [Integral test: summability implies integrability](integral-test-summability-implies-integrability.md)

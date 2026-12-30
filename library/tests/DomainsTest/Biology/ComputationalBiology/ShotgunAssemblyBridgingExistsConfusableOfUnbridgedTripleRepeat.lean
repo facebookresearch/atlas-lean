@@ -85,7 +85,7 @@ example : ∃ s' : List ℕ, s' ≠ testSeq ∧ s'.length = 11 ∧
           [5, 1, 2], [1, 2, 6]] := by
   obtain ⟨s', hne, hlen, T', htlen, -, hreads⟩ :=
     @exists_confusable_of_unbridged_tripleRepeat ℕ testSeq testA 3 1 4 8
-      [0, 1, 2, 3, 4, 5, 6, 7, 8] (by decide) testT3_bound testA_ne testH testHr
+      [0, 1, 2, 3, 4, 5, 6, 7, 8] testT3_bound testA_ne testH testHr
       testT3_hb1 testT3_hb2 testT3_hb3
   refine ⟨s', hne, ?_, T', ?_, ?_⟩
   · rw [hlen]; rfl
@@ -125,7 +125,7 @@ example : ∃ s' : List ℕ, s' ≠ testSeq ∧ s'.length = 11 ∧
         = [[1, 2, 3, 1], [2, 3, 1, 2], [1, 2, 4, 5], [2, 4, 5, 1], [4, 5, 1, 2]] := by
   obtain ⟨s', hne, hlen, T', htlen, -, hreads⟩ :=
     @exists_confusable_of_unbridged_tripleRepeat ℕ testSeq testA 4 1 4 8
-      [1, 2, 4, 5, 6] (by decide) testT4_bound testA_ne testH testHr
+      [1, 2, 4, 5, 6] testT4_bound testA_ne testH testHr
       testT4_hb1 testT4_hb2 testT4_hb3
   refine ⟨s', hne, ?_, T', ?_, ?_⟩
   · rw [hlen]; rfl

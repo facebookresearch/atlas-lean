@@ -554,6 +554,19 @@ theorem MergeHiSemanticCursorInvariant.order
   rw [h.comparator]
   exact horder.occurrenceComparator
 
+private theorem MergeHiSemanticCursorInvariant.setGallopControl
+    {lt : BoolComparator alpha}
+    {call : MergeAtCall (Occurrence alpha) nu}
+    {cursor : MergeHiCursor (Occurrence alpha) nu}
+    (h : MergeHiSemanticCursorInvariant lt call cursor)
+    (stateGallop minGallop : PySSize) (phase : MergeHiPhase) :
+    MergeHiSemanticCursorInvariant lt call
+      { cursor with
+        state := { cursor.state with min_gallop := stateGallop }
+        minGallop := minGallop
+        phase := phase } := by
+  exact { h with safety := (h.safety.setMinGallop stateGallop).setControl minGallop phase }
+
 /-- Control-only cursor updates preserve every semantic component.  This is
 the semantic counterpart of `MergeHiCursorInvariant.setControl` and keeps the
 loop proof independent of streak counters and the local gallop threshold. -/
@@ -565,19 +578,7 @@ theorem MergeHiSemanticCursorInvariant.setControl
     (minGallop : PySSize) (phase : MergeHiPhase) :
     MergeHiSemanticCursorInvariant lt call
       { cursor with minGallop := minGallop, phase := phase } := by
-  exact
-    { safety := h.safety.setControl minGallop phase
-      basea_eq := h.basea_eq
-      comparator := h.comparator
-      leftCount := h.leftCount
-      rightCount := h.rightCount
-      rightPositive := h.rightPositive
-      activeLeft := h.activeLeft
-      activeRight := h.activeRight
-      remainingTarget := h.remainingTarget
-      filledTarget := h.filledTarget
-      frame := h.frame
-      lowSentinel := h.lowSentinel }
+  exact h.setGallopControl cursor.state.min_gallop minGallop phase
 
 /-- Updating the state/local gallop threshold together changes no semantic
 data.  It is used at the beginning and end of a galloping round. -/
@@ -591,19 +592,7 @@ theorem MergeHiSemanticCursorInvariant.setMinGallop
       { cursor with
         state := { cursor.state with min_gallop := minGallop }
         minGallop := minGallop } := by
-  exact
-    { safety := h.safety.setMinGallop minGallop
-      basea_eq := h.basea_eq
-      comparator := h.comparator
-      leftCount := h.leftCount
-      rightCount := h.rightCount
-      rightPositive := h.rightPositive
-      activeLeft := h.activeLeft
-      activeRight := h.activeRight
-      remainingTarget := h.remainingTarget
-      filledTarget := h.filledTarget
-      frame := h.frame
-      lowSentinel := h.lowSentinel }
+  exact h.setGallopControl minGallop minGallop cursor.phase
 
 /-- Natural-indexed form of the live cursor's signed main-range bound. -/
 theorem MergeHiSemanticCursorInvariant.naturalMainRange
@@ -813,7 +802,95 @@ theorem MergeHiSemanticCursorInvariant.activeRight_snoc
     rw [show cursor.nb = (cursor.nb - 1) + 1 by omega,
       List.take_succ_eq_append_getElem hbound, heq]
 
+section
+
+variable {lt : BoolComparator alpha}
+  {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
+  {call : MergeAtCall (Occurrence alpha) nu}
+  {cursor : MergeHiCursor (Occurrence alpha) nu}
+
+private theorem MergeHiSemanticCursorInvariant.activeLeft_snoc_of_read
+    (h : MergeHiSemanticCursorInvariant lt call cursor)
+    (hgeometry : MergeAtSafetyGeometry pre scanned i call) (hna : 0 < cursor.na)
+    {left : SortSliceEntry (Occurrence alpha) nu}
+    (hleft : cursor.state.data.read? cursor.ssa = some left) :
+    (mergeHiLeftEntries call).take cursor.na =
+      (mergeHiLeftEntries call).take (cursor.na - 1) ++ [left] := by
+  obtain ⟨entry, hread, hsnoc⟩ := h.activeLeft_snoc hgeometry hna
+  rw [← Option.some.inj (hread.symm.trans hleft)]
+  exact hsnoc
+
+private theorem MergeHiSemanticCursorInvariant.activeRight_snoc_of_read
+    (h : MergeHiSemanticCursorInvariant lt call cursor)
+    (hgeometry : MergeAtSafetyGeometry pre scanned i call)
+    {right : SortSliceEntry (Occurrence alpha) nu}
+    (hright : mergeHiTempRead? cursor.state.a cursor.ssb = some right) :
+    (mergeHiRightEntries call).take cursor.nb =
+      (mergeHiRightEntries call).take (cursor.nb - 1) ++ [right] := by
+  obtain ⟨entry, hread, hsnoc⟩ := h.activeRight_snoc hgeometry
+  rw [← Option.some.inj (hread.symm.trans hright)]
+  exact hsnoc
+
+private theorem MergeHiSemanticCursorInvariant.activeLeft_of_frame
+    (h : MergeHiSemanticCursorInvariant lt call cursor)
+    {data : SortSlice (Occurrence alpha) nu} {start count na : Nat}
+    (hframe : SortSlice.EqualOutsideRange cursor.state.data data start count)
+    (hna : na ≤ cursor.na) (hstop : call.ssa.toNat + na ≤ start) :
+    (sortSliceRangeEntries data call.ssa.toNat na).toList =
+      (mergeHiLeftEntries call).take na := by
+  rw [← hframe.entries_eq_of_disjoint _ _ (Or.inl hstop),
+    mergeHi_rangeEntries_prefix _ _ _ _ hna, h.activeLeft,
+    List.take_take, Nat.min_eq_left hna]
+
+private theorem MergeHiSemanticCursorInvariant.lowSentinel_of_frame
+    (h : MergeHiSemanticCursorInvariant lt call cursor)
+    {data : SortSlice (Occurrence alpha) nu} {a : TempStorage (Occurrence alpha) nu}
+    {dest : Int} {count : Nat}
+    (hframe : SortSlice.ReadFrame cursor.state.data data dest count)
+    (htemp : a = cursor.state.a) (hbefore : call.ssa < dest) :
+    ∃ leftFirst rightFirst,
+      data.read? call.ssa = some leftFirst ∧
+      mergeHiTempRead? a 0 = some rightFirst ∧
+      lt rightFirst.key.value leftFirst.key.value = true := by
+  rw [hframe.2 call.ssa (Or.inl hbefore), htemp]
+  exact h.lowSentinel
+
+private theorem last_not_lt_of_sorted (horder : BoolStrictWeakOrder lt)
+    {entries : List (SortSliceEntry (Occurrence alpha) nu)}
+    (hsorted : entries.Pairwise (fun earlier later =>
+      lt later.key.value earlier.key.value = false))
+    {last : SortSliceEntry (Occurrence alpha) nu}
+    (hlast : entries.getLast? = some last) :
+    ∀ entry ∈ entries, lt last.key.value entry.key.value = false := by
+  have hne : entries ≠ [] := by
+    rintro rfl
+    simp at hlast
+  rw [← (List.getLast_eq_iff_getLast?_eq_some hne).2 hlast]
+  intro entry hentry
+  exact hsorted.rel_getLast_of_rel_getLast_getLast hentry
+    (Bool.eq_false_iff.mpr (horder.irrefl _))
+
+end
+
 /-! ## Exact one-cell semantic transitions -/
+
+private theorem mergeHi_singleton_write
+    {before after : SortSlice alpha nu} {dest : Int} {start : Nat}
+    {entry : SortSliceEntry alpha nu} (hdest : dest = Int.ofNat start)
+    (hframe : SortSlice.ReadFrame before after dest 1)
+    (hread : after.read? dest = some entry) :
+    SortSlice.EqualOutsideRange before after start 1 ∧
+      (sortSliceRangeEntries after start 1).toList = [entry] := by
+  subst dest
+  refine ⟨hframe.equalOutsideRange_ofNat, ?_⟩
+  apply sortSliceRangeEntries_toList_eq_of_reads
+  · rw [SortSlice.read?_ofNat] at hread
+    exact (Array.getElem?_eq_some_iff.mp hread).1
+  · rfl
+  · intro offset hoffset
+    have : offset = 0 := by omega
+    subst offset
+    exact hread
 
 /-- A successful ordinary A-side copy peels the final active left entry from
 the mathematical merge and installs that same whole entry at the next output
@@ -866,69 +943,19 @@ theorem MergeHiSemanticCursorInvariant.copyA
     rw [h.basea_eq, ← hbaseCast] at heq
     simp only [Int.ofNat_eq_natCast, Nat.cast_add] at heq ⊢
     omega
-  have hstepFrame : SortSlice.EqualOutsideRange cursor.state.data
-      copied.state.data
-      (call.ssa.toNat + (cursor.na - 1) + cursor.nb) 1 := by
-    rw [hdest] at hreadFrame
-    simpa [Nat.add_assoc] using hreadFrame.equalOutsideRange_ofNat
-  have hstop : call.ssa.toNat + (cursor.na + cursor.nb) ≤
-      copied.state.data.entries.size := by
-    have hold := h.naturalMainRange hgeometry
-    rw [← hreadFrame.1]
-    exact hold
-  have hblock :
-      (sortSliceRangeEntries copied.state.data
-        (call.ssa.toNat + (cursor.na - 1) + cursor.nb) 1).toList = [left] := by
-    apply sortSliceRangeEntries_toList_eq_of_reads
-    · omega
-    · simp
-    · intro offset hoffset
-      have hoffsetZero : offset = 0 := by omega
-      subst offset
-      have hdestRead' : copied.state.data.read?
-          (Int.ofNat (call.ssa.toNat + ((cursor.na - 1) + cursor.nb))) =
-          some left := by
-        rw [← hdest]
-        exact hdestRead.trans hleft
-      simpa [Nat.add_assoc] using hdestRead'
-  rcases h.activeLeft_snoc hgeometry hna with
-    ⟨left', hleft', hleftSnoc⟩
-  have hleftEq : left' = left := by
-    rw [hleft] at hleft'
-    exact Option.some.inj hleft'.symm
-  subst left'
-  rcases h.activeRight_snoc hgeometry with
-    ⟨right', hright', hrightSnoc⟩
-  have hrightEq : right' = right := by
-    rw [hright] at hright'
-    exact Option.some.inj hright'.symm
-  subst right'
-  have hrightTakeSorted :
-      ((mergeHiRightEntries call).take cursor.nb).Pairwise
-        (fun earlier later =>
-          lt later.key.value earlier.key.value = false) :=
-    hrightSorted.take
+  obtain ⟨hstepFrame, hblock⟩ :=
+    mergeHi_singleton_write hdest hreadFrame (hdestRead.trans hleft)
+  have hleftSnoc := h.activeLeft_snoc_of_read hgeometry hna hleft
+  have hrightSnoc := h.activeRight_snoc_of_read hgeometry hright
   have hrightLast :
       ((mergeHiRightEntries call).take cursor.nb).getLast? = some right := by
     rw [hrightSnoc]
     simp
-  have hrightNe : (mergeHiRightEntries call).take cursor.nb ≠ [] := by
-    rw [hrightSnoc]
-    simp
-  have hrightLastEq :
-      ((mergeHiRightEntries call).take cursor.nb).getLast hrightNe = right :=
-    (List.getLast_eq_iff_getLast?_eq_some hrightNe).2 hrightLast
-  have hallRightSuffix := all_right_lt_suffix_of_pairwise_of_last_lt horder
-    ((mergeHiRightEntries call).take cursor.nb) [left] hrightNe
-    hrightTakeSorted (by
-      intro suffixEntry hsuffix
-      simp only [List.mem_singleton] at hsuffix
-      subst suffixEntry
-      simpa only [hrightLastEq] using hcompare)
   have hallRight : ∀ entry ∈ (mergeHiRightEntries call).take cursor.nb,
       lt entry.key.value left.key.value = true := by
     intro entry hentry
-    exact hallRightSuffix entry hentry left (by simp)
+    exact horder.strict_of_not_reverse_of_strict
+      (last_not_lt_of_sorted horder hrightSorted.take hrightLast entry hentry) hcompare
   have hpure :
       stableEntryMerge lt
           ((mergeHiLeftEntries call).take cursor.na)
@@ -938,41 +965,14 @@ theorem MergeHiSemanticCursorInvariant.copyA
             ((mergeHiRightEntries call).take cursor.nb) ++ [left] := by
     rw [hleftSnoc]
     exact stableEntryMerge_snoc_left_of_all_right_lt lt _ _ left hallRight
-  have hactiveLeft :
-      (sortSliceRangeEntries copied.state.data call.ssa.toNat
-        (cursor.na - 1)).toList =
-      (mergeHiLeftEntries call).take (cursor.na - 1) := by
-    calc
-      _ = (sortSliceRangeEntries cursor.state.data call.ssa.toNat
-          (cursor.na - 1)).toList := by
-            exact congrArg Array.toList
-              (hstepFrame.entries_eq_of_disjoint call.ssa.toNat
-                (cursor.na - 1) (Or.inl (by omega))).symm
-      _ = (sortSliceRangeEntries cursor.state.data call.ssa.toNat
-          cursor.na).toList.take (cursor.na - 1) :=
-            mergeHi_rangeEntries_prefix _ _ _ _ (by omega)
-      _ = ((mergeHiLeftEntries call).take cursor.na).take
-          (cursor.na - 1) := by rw [h.activeLeft]
-      _ = (mergeHiLeftEntries call).take (cursor.na - 1) := by
-            rw [List.take_take, Nat.min_eq_left (by omega)]
+  have hactiveLeft := h.activeLeft_of_frame hstepFrame (Nat.sub_le cursor.na 1) (by omega)
   have hactiveRight : MergeHiTempPrefixMatches copied.state.a
       (mergeHiRightEntries call) cursor.nb := by
     simpa [MergeHiTempPrefixMatches, htemp] using h.activeRight
-  have hlow :
-      ∃ leftFirst rightFirst,
-        copied.state.data.read? call.ssa = some leftFirst ∧
-        mergeHiTempRead? copied.state.a 0 = some rightFirst ∧
-        lt rightFirst.key.value leftFirst.key.value = true := by
-    rcases h.lowSentinel with
-      ⟨leftFirst, rightFirst, hfirstLeft, hfirstRight, hfirstCompare⟩
-    refine ⟨leftFirst, rightFirst, ?_, ?_, hfirstCompare⟩
-    · have hbaseLtDest : call.ssa < cursor.dest := by
-        have hnb := h.rightPositive
-        rw [← hbaseCast, hdest]
-        exact Int.ofNat_lt.mpr (by omega)
-      have hpreserve := hreadFrame.2 call.ssa (Or.inl hbaseLtDest)
-      exact hpreserve.trans hfirstLeft
-    · simpa [htemp] using hfirstRight
+  have hlow := h.lowSentinel_of_frame hreadFrame htemp (by
+    have hnb := h.rightPositive
+    rw [← hbaseCast, hdest]
+    exact Int.ofNat_lt.mpr (by omega))
   apply h.peelBlock hgeometry hsafety
   · exact h.basea_eq
   · exact hsafety.stableFrame.comparator.trans
@@ -1040,69 +1040,19 @@ theorem MergeHiSemanticCursorInvariant.copyB
     rw [h.basea_eq, ← hbaseCast] at heq
     simp only [Int.ofNat_eq_natCast, Nat.cast_add] at heq ⊢
     omega
-  have hstepFrame : SortSlice.EqualOutsideRange cursor.state.data
-      copied.state.data
-      (call.ssa.toNat + cursor.na + (cursor.nb - 1)) 1 := by
-    rw [hdest] at hreadFrame
-    simpa [Nat.add_assoc] using hreadFrame.equalOutsideRange_ofNat
-  have hstop : call.ssa.toNat + (cursor.na + cursor.nb) ≤
-      copied.state.data.entries.size := by
-    have hold := h.naturalMainRange hgeometry
-    rw [← hreadFrame.1]
-    exact hold
-  have hblock :
-      (sortSliceRangeEntries copied.state.data
-        (call.ssa.toNat + cursor.na + (cursor.nb - 1)) 1).toList = [right] := by
-    apply sortSliceRangeEntries_toList_eq_of_reads
-    · omega
-    · simp
-    · intro offset hoffset
-      have hoffsetZero : offset = 0 := by omega
-      subst offset
-      have hdestRead' : copied.state.data.read?
-          (Int.ofNat (call.ssa.toNat + (cursor.na + (cursor.nb - 1)))) =
-          some right := by
-        rw [← hdest]
-        exact hdestRead.trans hright
-      simpa [Nat.add_assoc] using hdestRead'
-  rcases h.activeLeft_snoc hgeometry hna with
-    ⟨left', hleft', hleftSnoc⟩
-  have hleftEq : left' = left := by
-    rw [hleft] at hleft'
-    exact Option.some.inj hleft'.symm
-  subst left'
-  rcases h.activeRight_snoc hgeometry with
-    ⟨right', hright', hrightSnoc⟩
-  have hrightEq : right' = right := by
-    rw [hright] at hright'
-    exact Option.some.inj hright'.symm
-  subst right'
-  have hleftTakeSorted :
-      ((mergeHiLeftEntries call).take cursor.na).Pairwise
-        (fun earlier later =>
-          lt later.key.value earlier.key.value = false) :=
-    hleftSorted.take
+  obtain ⟨hstepFrame, hblock⟩ :=
+    mergeHi_singleton_write hdest hreadFrame (hdestRead.trans hright)
+  have hleftSnoc := h.activeLeft_snoc_of_read hgeometry hna hleft
+  have hrightSnoc := h.activeRight_snoc_of_read hgeometry hright
   have hleftLast :
       ((mergeHiLeftEntries call).take cursor.na).getLast? = some left := by
     rw [hleftSnoc]
     simp
-  have hleftNe : (mergeHiLeftEntries call).take cursor.na ≠ [] := by
-    rw [hleftSnoc]
-    simp
-  have hleftLastEq :
-      ((mergeHiLeftEntries call).take cursor.na).getLast hleftNe = left :=
-    (List.getLast_eq_iff_getLast?_eq_some hleftNe).2 hleftLast
-  have hallLeftSuffix := all_suffix_not_lt_left_of_pairwise_of_not_lt_last
-    horder ((mergeHiLeftEntries call).take cursor.na) [right] hleftNe
-    hleftTakeSorted (by
-      intro suffixEntry hsuffix
-      simp only [List.mem_singleton] at hsuffix
-      subst suffixEntry
-      simpa only [hleftLastEq] using hcompare)
   have hallLeft : ∀ entry ∈ (mergeHiLeftEntries call).take cursor.na,
       lt right.key.value entry.key.value = false := by
     intro entry hentry
-    exact hallLeftSuffix entry hentry right (by simp)
+    exact horder.false_trans
+      (last_not_lt_of_sorted horder hleftSorted.take hleftLast entry hentry) hcompare
   have hpure :
       stableEntryMerge lt
           ((mergeHiLeftEntries call).take cursor.na)
@@ -1112,16 +1062,7 @@ theorem MergeHiSemanticCursorInvariant.copyB
             ((mergeHiRightEntries call).take (cursor.nb - 1)) ++ [right] := by
     rw [hrightSnoc]
     exact stableEntryMerge_snoc_right_of_all_not_lt lt _ _ right hallLeft
-  have hactiveLeft :
-      (sortSliceRangeEntries copied.state.data call.ssa.toNat cursor.na).toList =
-      (mergeHiLeftEntries call).take cursor.na := by
-    calc
-      _ = (sortSliceRangeEntries cursor.state.data call.ssa.toNat
-          cursor.na).toList := by
-            exact congrArg Array.toList
-              (hstepFrame.entries_eq_of_disjoint call.ssa.toNat cursor.na
-                (Or.inl (by omega))).symm
-      _ = _ := h.activeLeft
+  have hactiveLeft := h.activeLeft_of_frame hstepFrame le_rfl (by omega)
   have hactiveRight : MergeHiTempPrefixMatches copied.state.a
       (mergeHiRightEntries call) (cursor.nb - 1) := by
     refine ⟨?_, ?_⟩
@@ -1129,19 +1070,9 @@ theorem MergeHiSemanticCursorInvariant.copyB
     · intro offset hoffset
       rw [htemp]
       exact h.activeRight.2 offset (by omega)
-  have hlow :
-      ∃ leftFirst rightFirst,
-        copied.state.data.read? call.ssa = some leftFirst ∧
-        mergeHiTempRead? copied.state.a 0 = some rightFirst ∧
-        lt rightFirst.key.value leftFirst.key.value = true := by
-    rcases h.lowSentinel with
-      ⟨leftFirst, rightFirst, hfirstLeft, hfirstRight, hfirstCompare⟩
-    refine ⟨leftFirst, rightFirst, ?_, ?_, hfirstCompare⟩
-    · have hbaseLtDest : call.ssa < cursor.dest := by
-        rw [← hbaseCast, hdest]
-        exact Int.ofNat_lt.mpr (by omega)
-      exact (hreadFrame.2 call.ssa (Or.inl hbaseLtDest)).trans hfirstLeft
-    · simpa [htemp] using hfirstRight
+  have hlow := h.lowSentinel_of_frame hreadFrame htemp (by
+    rw [← hbaseCast, hdest]
+    exact Int.ofNat_lt.mpr (by omega))
   apply h.peelBlock hgeometry hsafety
   · exact h.basea_eq
   · exact hsafety.stableFrame.comparator.trans
@@ -1194,10 +1125,8 @@ theorem MergeHiPrepared.semanticInitial
     rw [← hbaseCast] at hadjacent ⊢
     simp only [Int.ofNat_eq_natCast, Nat.cast_add, Nat.cast_sub hnb] at hadjacent ⊢
     omega
-  have hstepFrame : SortSlice.EqualOutsideRange copied.data forced.state.data
-      (call.ssa.toNat + (call.na - 1) + call.nb) 1 := by
-    rw [hdest] at hforcedFrame
-    simpa [Nat.add_assoc] using hforcedFrame.equalOutsideRange_ofNat
+  obtain ⟨hstepFrame, hblock⟩ := mergeHi_singleton_write hdest hforcedFrame
+    (hforcedRead.trans (by rw [h.copiedData_eq]; exact hleftLastRead))
   have htempCopied : MergeHiTempPrefixMatches copied.a
       (mergeHiRightEntries call) call.nb := by
     refine ⟨?_, ?_⟩
@@ -1239,24 +1168,15 @@ theorem MergeHiPrepared.semanticInitial
     hleftLastRead
   have hrightSnoc := mergeHiRightEntries_snoc_of_geometry hgeometry rightLast
     hrightLastRead
-  have hrightNe : mergeHiRightEntries call ≠ [] := by
+  have hrightLast : (mergeHiRightEntries call).getLast? = some rightLast := by
     rw [hrightSnoc]
     simp
-  have hrightLast : (mergeHiRightEntries call).getLast hrightNe = rightLast := by
-    apply (List.getLast_eq_iff_getLast?_eq_some hrightNe).2
-    rw [hrightSnoc]
-    simp
-  have hallRightSuffix := all_right_lt_suffix_of_pairwise_of_last_lt horder
-    (mergeHiRightEntries call) [leftLast] hrightNe
-      hsemantic.rightEntriesPairwise (by
-      intro suffixEntry hsuffix
-      simp only [List.mem_singleton] at hsuffix
-      subst suffixEntry
-      simpa only [hrightLast] using hhighCompare)
   have hallRight : ∀ entry ∈ mergeHiRightEntries call,
       lt entry.key.value leftLast.key.value = true := by
     intro entry hentry
-    exact hallRightSuffix entry hentry leftLast (by simp)
+    exact horder.strict_of_not_reverse_of_strict
+      (last_not_lt_of_sorted horder hsemantic.rightEntriesPairwise hrightLast entry hentry)
+      hhighCompare
   have hpure : mergeHiTargetEntries lt call =
       stableEntryMerge lt
           ((mergeHiLeftEntries call).take (call.na - 1))
@@ -1288,27 +1208,6 @@ theorem MergeHiPrepared.semanticInitial
   have hcurrentFrame : SortSlice.EqualOutsideRange call.state.data copied.data
       call.ssa.toNat (call.na + call.nb) :=
     SortSlice.EqualOutsideRange.of_eq h.copiedData_eq.symm _ _
-  have hstop : call.ssa.toNat + (call.na + call.nb) ≤
-      forced.state.data.entries.size := by
-    rw [← hforcedFrame.1, h.copiedData_eq]
-    exact hgeometry.naturalMergedRange
-  have hblock :
-      (sortSliceRangeEntries forced.state.data
-        (call.ssa.toNat + (call.na - 1) + call.nb) 1).toList = [leftLast] := by
-    apply sortSliceRangeEntries_toList_eq_of_reads
-    · omega
-    · simp
-    · intro offset hoffset
-      have hoffsetZero : offset = 0 := by omega
-      subst offset
-      have hread' : forced.state.data.read?
-          (Int.ofNat (call.ssa.toNat + ((call.na - 1) + call.nb))) =
-          some leftLast := by
-        rw [← hdest]
-        exact hforcedRead.trans (by
-          rw [h.copiedData_eq]
-          exact hleftLastRead)
-      simpa [Nat.add_assoc] using hread'
   have hfilledBefore :
       (sortSliceRangeEntries copied.data
         (call.ssa.toNat + (call.na + call.nb))
@@ -1585,12 +1484,7 @@ theorem MergeHiSemanticCursorInvariant.gallopLeftIndex_pos
     0 < index := by
   rcases h.lowSentinel_lt_activeLeft hgeometry horder hleftSorted hna with
     ⟨rightFirst, hrightFirst, hallLeft⟩
-  rcases h.activeLeft_snoc hgeometry hna with
-    ⟨left', hleft', hleftSnoc⟩
-  have hleftEq : left' = left := by
-    rw [hleft] at hleft'
-    exact Option.some.inj hleft'.symm
-  subst left'
+  have hleftSnoc := h.activeLeft_snoc_of_read hgeometry hna hleft
   have hleftMem : left ∈ (mergeHiLeftEntries call).take cursor.na := by
     rw [hleftSnoc]
     simp
@@ -1679,12 +1573,7 @@ theorem MergeHiSemanticCursorInvariant.copyABlock
       _ = _ := by
         rw [List.take_take,
           Nat.min_eq_left (Nat.sub_le cursor.na count)]
-  rcases h.activeRight_snoc hgeometry with
-    ⟨right', hright', hrightSnoc⟩
-  have hrightEq : right' = right := by
-    rw [hright] at hright'
-    exact Option.some.inj hright'.symm
-  subst right'
+  have hrightSnoc := h.activeRight_snoc_of_read hgeometry hright
   have hrightTakeSorted :
       ((mergeHiRightEntries call).take cursor.nb).Pairwise
         (fun earlier later =>
@@ -1766,36 +1655,11 @@ theorem MergeHiSemanticCursorInvariant.copyABlock
         block := by
     rw [sortSliceRangeEntries_toList_eq_of_copiesRange hcopies hsourceStop
       hdestStop, hsourceBlock]
-  have hactiveLeft :
-      (sortSliceRangeEntries data call.ssa.toNat (cursor.na - count)).toList =
-      (mergeHiLeftEntries call).take (cursor.na - count) := by
-    calc
-      _ = (sortSliceRangeEntries cursor.state.data call.ssa.toNat
-          (cursor.na - count)).toList := by
-            exact congrArg Array.toList
-              (hstepFrame.entries_eq_of_disjoint call.ssa.toNat
-                (cursor.na - count) (Or.inl (by omega))).symm
-      _ = (sortSliceRangeEntries cursor.state.data call.ssa.toNat
-          cursor.na).toList.take (cursor.na - count) :=
-            mergeHi_rangeEntries_prefix _ _ _ _ (Nat.sub_le _ _)
-      _ = ((mergeHiLeftEntries call).take cursor.na).take
-          (cursor.na - count) := by rw [h.activeLeft]
-      _ = (mergeHiLeftEntries call).take (cursor.na - count) := by
-            rw [List.take_take, Nat.min_eq_left (Nat.sub_le _ _)]
-  have hlow :
-      ∃ leftFirst rightFirst,
-        data.read? call.ssa = some leftFirst ∧
-        mergeHiTempRead? cursor.state.a 0 = some rightFirst ∧
-        lt rightFirst.key.value leftFirst.key.value = true := by
-    rcases h.lowSentinel with
-      ⟨leftFirst, rightFirst, hleftFirst, hrightFirst, hstrict⟩
-    refine ⟨leftFirst, rightFirst, ?_, hrightFirst, hstrict⟩
+  have hactiveLeft := h.activeLeft_of_frame hstepFrame (Nat.sub_le cursor.na count) (by omega)
+  have hlow := h.lowSentinel_of_frame hframeSigned rfl (by
     have hnb := h.rightPositive
-    have hbaseBefore : call.ssa <
-        Int.ofNat (call.ssa.toNat + ((cursor.na - count) + cursor.nb)) := by
-      rw [← hbaseCast]
-      exact Int.ofNat_lt.mpr (by omega)
-    exact (hframeSigned.2 call.ssa (Or.inl hbaseBefore)).trans hleftFirst
+    rw [← hbaseCast]
+    exact Int.ofNat_lt.mpr (by omega))
   apply h.peelBlock hgeometry hsafety
   · exact h.basea_eq
   · exact hsafety.stableFrame.comparator.trans
@@ -1876,12 +1740,7 @@ theorem MergeHiSemanticCursorInvariant.copyBBlock
       _ = _ := by
         rw [List.take_take,
           Nat.min_eq_left (Nat.sub_le cursor.nb count)]
-  rcases h.activeLeft_snoc hgeometry hna with
-    ⟨left', hleft', hleftSnoc⟩
-  have hleftEq : left' = left := by
-    rw [hleft] at hleft'
-    exact Option.some.inj hleft'.symm
-  subst left'
+  have hleftSnoc := h.activeLeft_snoc_of_read hgeometry hna hleft
   have hleftTakeSorted :
       ((mergeHiLeftEntries call).take cursor.na).Pairwise
         (fun earlier later =>
@@ -1962,16 +1821,7 @@ theorem MergeHiSemanticCursorInvariant.copyBBlock
         rw [if_pos (by omega)]
       simpa only [Int.ofNat_eq_natCast, Nat.cast_add] using
         hread.trans (htempRead.trans hblockGet.symm)
-  have hactiveLeft :
-      (sortSliceRangeEntries state.data call.ssa.toNat cursor.na).toList =
-      (mergeHiLeftEntries call).take cursor.na := by
-    calc
-      _ = (sortSliceRangeEntries cursor.state.data call.ssa.toNat
-          cursor.na).toList := by
-            exact congrArg Array.toList
-              (hstepFrame.entries_eq_of_disjoint call.ssa.toNat cursor.na
-                (Or.inl (by omega))).symm
-      _ = _ := h.activeLeft
+  have hactiveLeft := h.activeLeft_of_frame hstepFrame le_rfl (by omega)
   have hactiveRight : MergeHiTempPrefixMatches state.a
       (mergeHiRightEntries call) (cursor.nb - count) := by
     refine ⟨?_, ?_⟩
@@ -1979,21 +1829,9 @@ theorem MergeHiSemanticCursorInvariant.copyBBlock
     · intro offset hoffset
       rw [htempEq]
       exact h.activeRight.2 offset (by omega)
-  have hlow :
-      ∃ leftFirst rightFirst,
-        state.data.read? call.ssa = some leftFirst ∧
-        mergeHiTempRead? state.a 0 = some rightFirst ∧
-        lt rightFirst.key.value leftFirst.key.value = true := by
-    rcases h.lowSentinel with
-      ⟨leftFirst, rightFirst, hleftFirst, hrightFirst, hstrict⟩
-    refine ⟨leftFirst, rightFirst, ?_, ?_, hstrict⟩
-    · have hnewNb : 0 < cursor.nb - count := Nat.sub_pos_of_lt hcount
-      have hbaseBefore : call.ssa <
-          Int.ofNat (call.ssa.toNat + (cursor.na + (cursor.nb - count))) := by
-        rw [← hbaseCast]
-        exact Int.ofNat_lt.mpr (by omega)
-      exact (hframeSigned.2 call.ssa (Or.inl hbaseBefore)).trans hleftFirst
-    · simpa [htempEq] using hrightFirst
+  have hlow := h.lowSentinel_of_frame hframeSigned htempEq (by
+    rw [← hbaseCast]
+    exact Int.ofNat_lt.mpr (by omega))
   apply h.peelBlock hgeometry hsafety
   · exact h.basea_eq
   · exact hsafety.stableFrame.comparator.trans
@@ -2312,19 +2150,8 @@ theorem all_entries_lt_of_last_lt
     (hlast : entries.getLast? = some last)
     (hcompare : lt last.key.value high.key.value = true) :
     ∀ entry ∈ entries, lt entry.key.value high.key.value = true := by
-  have hne : entries ≠ [] := by
-    intro hempty
-    subst entries
-    simp at hlast
-  have hlastEq : entries.getLast hne = last :=
-    (List.getLast_eq_iff_getLast?_eq_some hne).2 hlast
   intro entry hentry
-  have hnotReverse :
-      lt (entries.getLast hne).key.value entry.key.value = false :=
-    hsorted.rel_getLast_of_rel_getLast_getLast hentry (by
-      exact Bool.eq_false_iff.mpr
-        (horder.irrefl (entries.getLast hne).key.value))
-  rw [hlastEq] at hnotReverse
+  have hnotReverse := last_not_lt_of_sorted horder hsorted hlast entry hentry
   exact horder.strict_of_not_reverse_of_strict hnotReverse hcompare
 
 /-- In a sorted entry list, if a candidate is not below its last entry, it is
@@ -2339,19 +2166,8 @@ theorem all_entries_not_lt_of_not_lt_last
     (hlast : entries.getLast? = some last)
     (hcompare : lt candidate.key.value last.key.value = false) :
     ∀ entry ∈ entries, lt candidate.key.value entry.key.value = false := by
-  have hne : entries ≠ [] := by
-    intro hempty
-    subst entries
-    simp at hlast
-  have hlastEq : entries.getLast hne = last :=
-    (List.getLast_eq_iff_getLast?_eq_some hne).2 hlast
   intro entry hentry
-  have hnotReverse :
-      lt (entries.getLast hne).key.value entry.key.value = false :=
-    hsorted.rel_getLast_of_rel_getLast_getLast hentry (by
-      exact Bool.eq_false_iff.mpr
-        (horder.irrefl (entries.getLast hne).key.value))
-  rw [hlastEq] at hnotReverse
+  have hnotReverse := last_not_lt_of_sorted horder hsorted hlast entry hentry
   exact horder.false_trans hnotReverse hcompare
 
 end CPythonListsort

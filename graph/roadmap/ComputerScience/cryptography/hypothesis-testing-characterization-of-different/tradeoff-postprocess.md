@@ -1,6 +1,6 @@
 # Post-processing can only increase the tradeoff function
 
-Let $P, Q$ be probability mass functions on a finite type $\Omega$ and $k$ a channel from $\Omega$ to probability mass functions on a finite type $\Omega_2$. For every $\alpha$ with $0 \le \alpha \le 1$,
+Let $P, Q$ be probability mass functions on a finite type $\Omega$ and $k$ a channel from $\Omega$ to probability mass functions on a finite type $\Omega_2$. For every $\alpha \ge 0$ (dropping $\alpha \le 1$ is derived here),
 
 $$
 T(P, Q)(\alpha) \le T(P k, Q k)(\alpha),

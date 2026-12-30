@@ -9,6 +9,7 @@ For the identity functor this is the category of objects under the fixed source;
 ## Statements
 
 - [Structured arrows from a fixed object: definition](statement.md) (`CategoryTheory.StructuredArrow`)
+- [Universal structured arrows](universal-structured-arrow.md) (`CategoryTheory.StructuredArrow.IsUniversal`)
 
 ## In Mathlib
 

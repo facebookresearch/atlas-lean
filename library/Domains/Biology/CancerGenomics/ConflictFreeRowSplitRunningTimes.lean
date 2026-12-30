@@ -173,12 +173,13 @@ private def phaseEmit : Prog :=
 -- Cell `t` := cell `t + mem 2`, using word `0`.
 private def copyCell (t : ℕ) : Prog := iLit 0 t ;; iAdd 0 0 2 ;; iRead t 0
 
--- Copies cells `t + mem 2` to cells `t` for the listed `t`.
+-- Copies cells `t + mem 2` to cells `t` for the listed `t`, when each of them is from `3` to `63`
+-- and `mem 2` is a natural number at least `64`.
 private def copyCells : List ℕ → Prog
   | [] => Prog.skip
   | t :: ts => copyCell t ;; copyCells ts
 
--- Cells `0, …, 63` := cells `mem 2, …, mem 2 + 63`.
+-- Cells `0, …, 63` := cells `mem 2, …, mem 2 + 63`, when `mem 2` is a natural number at least `64`.
 private def copyLow : Prog :=
   copyCells ((List.range 61).reverse.map (· + 3)) ;;
   iLit 0 0 ;; iAdd 0 0 2 ;; iLit 1 1 ;; iAdd 1 1 2 ;; iSub 2 1 0 ;; iAdd 2 2 1 ;;
@@ -305,7 +306,8 @@ private structure In1 (m n k : ℕ) (M : Matrix (Fin m) (Fin n) Bool) (cols : Fi
   hcols : ∀ i, inp (66 + m * n + 1 + i.val) = (cols i).val
   hq : ∀ i, inp (66 + m * n + 1 + k + i.val) = q i
 
-/-- Registers and input cells kept throughout the general part of the first program. -/
+/-- Registers and input cells kept by the phases of the general part of the first program between
+its set-up and its final copy. -/
 private def Base1 (m n k : ℕ) (inp mem : ℕ → ℝ) : Prop :=
   mem 0 = 0 ∧ mem 1 = 1 ∧ mem 3 = m ∧ mem 4 = n ∧ mem 5 = k ∧ mem 6 = (m : ℝ) - 1 ∧
     mem 7 = (n : ℝ) - 1 ∧ mem 8 = (k : ℝ) - 1 ∧ mem 9 = ((66 + m * n + 1 : ℕ) : ℝ) ∧
@@ -2334,8 +2336,9 @@ private def cards : Prog :=
     forLoop 14 8 1 (splitEntryU ;; iAdd 31 31 29) ;;
     iAdd 23 18 16 ;; iWrite 23 31)
 
--- `PTR[u]` := `1 +` the class `v` whose split support is the least proper superset of the
--- split support of class `u`, if that support is nonempty and has one, else `0`.
+-- `PTR[u]` := `1 +` a class `v` whose split support is a proper superset of least cardinality of
+-- the split support of class `u`, if that support is nonempty and has a proper superset, else `0`;
+-- for a conflict-free split this is the least proper superset.
 private def parents : Prog :=
   forLoop 16 27 1 (
     iAdd 32 0 0 ;;
@@ -2418,8 +2421,9 @@ def prog2 : Prog :=
            (iMul 29 14 4 ;; iAdd 29 29 24 ;; iAdd 29 29 9 ;; iAdd 29 29 1) ;; iRead 29 29) ;;
           iAdd 31 31 29) ;;
         iAdd 23 18 16 ;; iWrite 23 31)) ;;
-     -- `PTR[u]` := `1 +` the class `v` whose split support is the least proper superset of the
-     -- split support of class `u`, if that support is nonempty and has one, else `0`.
+     -- `PTR[u]` := `1 +` a class `v` whose split support is a proper superset of least cardinality
+     -- of the split support of class `u`, if that support is nonempty and has a proper superset,
+     -- else `0`; for a conflict-free split this is the least proper superset.
      (forLoop 16 27 1 (
         iAdd 32 0 0 ;;
         iAdd 23 18 16 ;; iRead 33 23 ;;
@@ -2474,7 +2478,8 @@ private structure In2 (m n m' : ℕ) (M : Matrix (Fin m) (Fin n) Bool)
   hM' : ∀ r j, inp (66 + m * n + 1 + r.val * n + j.val) = bv (M' r j)
   hp : ∀ r, inp (66 + m * n + 1 + m' * n + r.val) = (p r).val
 
-/-- Registers and input cells kept throughout the general part of the second program. -/
+/-- Registers and input cells kept by the phases of the general part of the second program between
+its set-up and its final copy. -/
 private def Base2 (m n m' : ℕ) (inp mem : ℕ → ℝ) : Prop :=
   mem 0 = 0 ∧ mem 1 = 1 ∧ mem 3 = m ∧ mem 4 = n ∧ mem 6 = (m : ℝ) - 1 ∧
     mem 7 = (n : ℝ) - 1 ∧ mem 8 = (m' : ℝ) - 1 ∧ mem 9 = ((66 + m * n : ℕ) : ℝ) ∧
@@ -3486,8 +3491,9 @@ private theorem spec_subsetLoop {m n m' k : ℕ} {M : Matrix (Fin m) (Fin n) Boo
         exact Matrix.mem_colSupport.1 (h (Matrix.mem_colSupport.2 hr))
     simp only [this]
 
-/-- The parent pointer `ptr` of class `u` names the least proper superset of `S u` among the
-sets `S v`, when `S u` is nonempty and has one, and is `0` otherwise. -/
+/-- The parent pointer `ptr` of class `u` names a proper superset of `S u` of least cardinality
+among the sets `S v`, when `S u` is nonempty and has a proper superset there, and is `0` otherwise;
+for laminar sets this is the least proper superset. -/
 private def PtrOK {m' k : ℕ} (S : Fin k → Finset (Fin m')) (u : Fin k) (ptr : ℕ) : Prop :=
   (ptr = 0 ∧ (S u = ∅ ∨ ∀ v, ¬ S u ⊂ S v)) ∨
     (∃ v : Fin k, ptr = v.val + 1 ∧ (S u).Nonempty ∧ S u ⊂ S v ∧

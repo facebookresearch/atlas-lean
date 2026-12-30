@@ -365,9 +365,10 @@ private lemma isInt (k : ℕ) : ∃ a : ℤ, (a : L) = (VP w).coeff k := by
   have eq : g.toRingHom ∘ w = w ∘ gact g := _root_.funext fun j ↦ (eqAct g j).symm
   change g.toRingHom _ = _; rw [← coeff_map, vpMap, eq, vpPerm]
 
-private lemma modular (p : ℕ) [Fact p.Prime] (v : Pt → ZMod p) (inj : Function.Injective v)
-    (root : ∀ i, hor (v i) = 0) (a : ℤ) (k : ℕ) (ha : (a : L) = (VP w).coeff k) :
-    (a : ZMod p) = (VP v).coeff k := by
+private lemma exists_root_reduction_perm {p : ℕ} [Fact p.Prime] {v : Pt → ZMod p}
+    (inj : Function.Injective v) (root : ∀ i, hor (v i) = 0) :
+    ∃ (T : Type) (_ : Field T) (m : 𝓞 L →+* T) (ρ : ZMod p →+* T) (σ : Equiv.Perm Pt),
+      (m ∘ ow) ∘ σ = ρ ∘ v := by
   classical
   let number : NumberField L :=
     { to_charZero := inferInstance, to_finiteDimensional := inferInstance };
@@ -394,15 +395,18 @@ private lemma modular (p : ℕ) [Fact p.Prime] (v : Pt → ZMod p) (inj : Functi
   have si : Function.Injective s := fun i j h =>
     inj (ρ.injective ((hs i).symm.trans ((congrArg (fun j => m (ow j)) h).trans (hs j))))
   let σ := Equiv.ofBijective s ((Finite.injective_iff_bijective).mp si);
-  have e : (fun i => m (ow (σ i))) = ρ ∘ v := _root_.funext hs
+  exact ⟨T, inferInstance, m, ρ, σ, _root_.funext hs⟩
+
+private lemma modular (p : ℕ) [Fact p.Prime] (v : Pt → ZMod p) (inj : Function.Injective v)
+    (root : ∀ i, hor (v i) = 0) (a : ℤ) (k : ℕ) (ha : (a : L) = (VP w).coeff k) :
+    (a : ZMod p) = (VP v).coeff k := by
+  obtain ⟨T, _, m, ρ, σ, e⟩ := exists_root_reduction_perm inj root
   let ι := algebraMap (𝓞 L) L;
   have aa : (a : 𝓞 L) = (VP ow).coeff k := by
     apply Subtype.ext; change (a : L) = ι _;
     rw [← coeff_map, vpMap]; exact ha
   apply ρ.injective; change ρ (a : ZMod p) = ρ ((VP v).coeff k);
-  rw [map_intCast, ← coeff_map, vpMap, ← e]; have sy := vpPerm (m ∘ ow) σ;
-  rw [show (fun i ↦ m (ow (σ i))) = (m ∘ ow) ∘ σ by rfl, sy, ← vpMap, coeff_map, ← aa,
-    map_intCast]
+  rw [map_intCast, ← coeff_map, vpMap, ← e, vpPerm, ← vpMap, coeff_map, ← aa, map_intCast]
 
 private def ladd {R : Type*} [Add R] : List R → List R → List R
   | [], b => b
@@ -779,33 +783,7 @@ private lemma allDistinct : Function.Injective valR := by
   have root : ∀ j, hor (v j) = 0 := by decide +kernel
   have inj : Function.Injective v := by decide +kernel
   have I : Function.Injective (fun j : Id ↦ value v (pats j)) := by decide +kernel
-  let number : NumberField L :=
-    { to_charZero := inferInstance, to_finiteDimensional := inferInstance };
-  let P : Ideal ℤ := Ideal.span {(p : ℤ)}; have pm := Int.ideal_span_isMaximal_of_prime p
-  obtain ⟨Q, mQ, lies⟩ :=
-    Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := NumberField.RingOfIntegers L) P
-  let := mQ; let := lies; let := Ideal.Quotient.field Q;
-  let T := NumberField.RingOfIntegers L ⧸ Q; let m := Ideal.Quotient.mk Q;
-  let ρ : ZMod p →+* T :=
-    (algebraMap (ℤ ⧸ P) T).comp (Int.quotientSpanNatEquivZMod p).symm.toRingHom
-  have fsplit := congrArg (Polynomial.map m) splitIntegral;
-  simp only [Polynomial.map_prod, Polynomial.map_sub, Polynomial.map_pow,
-    Polynomial.map_one, map_X, map_C] at fsplit
-  change ZF T = ∏ j : Pt, (X - C (m (ow j))) at fsplit
-  have all (i : Pt) : ∃ j, m (ow j) = ρ (v i) := by
-    have h : (ZF T).eval (ρ (v i)) = 0 := by
-      rw [← coe_aeval_eq_eval, hEval];
-      simpa only [hor, map_add, map_pow, map_ofNat, map_zero, map_one, map_sub] using
-        congrArg ρ (root i)
-    rw [fsplit, eval_prod] at h;
-    simp only [eval_sub, eval_X, eval_C, Finset.prod_eq_zero_iff, Finset.mem_univ, true_and,
-      sub_eq_zero] at h;
-    exact h.imp fun j e => e.symm
-  choose s hs using all;
-  have si : Function.Injective s := fun i j h =>
-    inj (ρ.injective ((hs i).symm.trans ((congrArg (fun j => m (ow j)) h).trans (hs j))))
-  let σ := Equiv.ofBijective s ((Finite.injective_iff_bijective).mp si);
-  have e : (fun i => m (ow (σ i))) = ρ ∘ v := _root_.funext hs
+  obtain ⟨T, _, m, ρ, σ, e⟩ := exists_root_reduction_perm inj root
   intro i j eq; let ι := algebraMap (𝓞 L) L
   have E : value ow (pats i) = value ow (pats j) :=
     (FaithfulSMul.algebraMap_injective (𝓞 L) L) (by rw [mapValue, mapValue]; exact eq)
@@ -813,7 +791,7 @@ private lemma allDistinct : Function.Injective valR := by
     simpa only [mapValue] using congrArg m E
   obtain ⟨π, hπ⟩ := permutes σ;
   have H (j : Id) : ρ (value v (pats j)) = value (m ∘ ow) (pats (π j)) := by
-    rw [mapValue, ← e]; change value ((m ∘ ow) ∘ σ) _ = _; rw [changeValue, hπ]
+    rw [mapValue, ← e, changeValue, hπ]
   obtain ⟨i', rfl⟩ := π.surjective i; obtain ⟨j', rfl⟩ := π.surjective j;
   exact congrArg π (I (ρ.injective ((H i').trans (E'.trans (H j').symm))))
 
@@ -1006,6 +984,18 @@ private lemma irrfac2x1 : Irreducible fac2x1 := by
   have D : fac2x1.natDegree = 1 := by dsimp [fac2x1]; compute_degree!
   rw [D]; rfl
 
+private lemma irreducible_binary_septic {G : (ZMod 2)[X]} (deg : G.natDegree = 7)
+    (h128 : AdjoinRoot.root G ^ 128 = AdjoinRoot.root G) (cop : IsCoprime G (X ^ 2 - X)) :
+    Irreducible G := by
+  rw [Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime (by omega),
+    Nat.card_zmod, deg]
+  constructor
+  · rw [← AdjoinRoot.mk_eq_zero, map_sub, map_pow, AdjoinRoot.mk_X]
+    exact sub_eq_zero.mpr h128
+  · intro m hm ne
+    obtain rfl := ((Nat.dvd_prime (by decide : Nat.Prime 7)).mp hm).resolve_right ne
+    exact cop
+
 private noncomputable abbrev fac2x2 : (ZMod 2)[X] :=
   X ^ 7 + X ^ 6 + X ^ 5 + X ^ 4 + 1
 
@@ -1020,17 +1010,9 @@ private lemma irrfac2x2 : Irreducible fac2x2 := by
     have H := AdjoinRoot.mk_self (f := G);
     change AdjoinRoot.mk G (X ^ 7 + X ^ 6 + X ^ 5 + X ^ 4 + 1) = 0 at H;
     simpa only [map_add, map_pow, map_mul, map_ofNat, map_one, AdjoinRoot.mk_X] using H
-  have h2 : x ^ 2 = x ^ 2 :=
-    calc
-      _ = (x) ^ 2 := by ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
-  have h4 : x ^ 4 = x ^ 4 :=
-    calc
-      _ = (x ^ 2) ^ 2 := by rw [← h2]; ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
   have h8 : x ^ 8 = x ^ 4 + x + 1 :=
     calc
-      _ = (x ^ 4) ^ 2 := by rw [← h4]; ring
+      _ = (x ^ 4) ^ 2 := by ring
       _ = _ := by linear_combination (x - 1) * hx + (-x) * hp
   have h16 : x ^ 16 = x ^ 4 + x ^ 2 + x :=
     calc
@@ -1048,24 +1030,10 @@ private lemma irrfac2x2 : Irreducible fac2x2 := by
     calc
       _ = (x ^ 4 + x ^ 2 + 1) ^ 2 := by rw [← h64]; ring
       _ = _ := by linear_combination (x - 1) * hx + (x ^ 6 + 2 * x ^ 4 + x ^ 2 - x + 1) * hp
-  apply
-    (Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime
-        (by rw [D]; decide : 0 < G.natDegree)).mpr;
-  rw [Nat.card_zmod, D]; constructor
-  · apply AdjoinRoot.mk_eq_zero.mp; rw [map_sub, map_pow, AdjoinRoot.mk_X];
-    exact sub_eq_zero.mpr h128
-  · intro m hm ne;
-    have cases : m = 1 := by
-      have pos := Nat.pos_of_dvd_of_pos hm (by decide : 0 < 7);
-      have le := Nat.le_of_dvd (by decide : 0 < 7) hm; interval_cases m <;> norm_num at *
-    rcases cases with rfl
-    · apply copCong (b := (X ^ 2 - X))
-      · apply AdjoinRoot.mk_eq_zero.mp;
-        simp only [map_sub, map_pow, AdjoinRoot.mk_X];
-        change (x ^ 2 - x) - (x ^ 2 - x) = 0; rw [h2]; ring
-      · refine ⟨1, X ^ 5 + X ^ 3, ?_⟩;
-        change (1) * (X ^ 7 + X ^ 6 + X ^ 5 + X ^ 4 + 1) + (X ^ 5 + X ^ 3) * (X ^ 2 - X) = 1;
-        linear_combination (X ^ 7 + X ^ 5) * primeEq
+  apply irreducible_binary_septic D h128
+  refine ⟨1, X ^ 5 + X ^ 3, ?_⟩;
+  change (1) * (X ^ 7 + X ^ 6 + X ^ 5 + X ^ 4 + 1) + (X ^ 5 + X ^ 3) * (X ^ 2 - X) = 1;
+  linear_combination (X ^ 7 + X ^ 5) * primeEq
 
 private noncomputable abbrev fac2x3 : (ZMod 2)[X] :=
   X ^ 7 + X ^ 5 + X ^ 4 + X ^ 3 + 1
@@ -1081,17 +1049,9 @@ private lemma irrfac2x3 : Irreducible fac2x3 := by
     have H := AdjoinRoot.mk_self (f := G);
     change AdjoinRoot.mk G (X ^ 7 + X ^ 5 + X ^ 4 + X ^ 3 + 1) = 0 at H;
     simpa only [map_add, map_pow, map_mul, map_ofNat, map_one, AdjoinRoot.mk_X] using H
-  have h2 : x ^ 2 = x ^ 2 :=
-    calc
-      _ = (x) ^ 2 := by ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
-  have h4 : x ^ 4 = x ^ 4 :=
-    calc
-      _ = (x ^ 2) ^ 2 := by rw [← h2]; ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
   have h8 : x ^ 8 = x ^ 6 + x ^ 5 + x ^ 4 + x :=
     calc
-      _ = (x ^ 4) ^ 2 := by rw [← h4]; ring
+      _ = (x ^ 4) ^ 2 := by ring
       _ = _ := by linear_combination (x) * hx + (-x ^ 6 - x ^ 5 - x ^ 4 - x) * hp
   have h16 : x ^ 16 = x ^ 6 + x ^ 5 + x ^ 4 + x ^ 3 + 1 :=
     calc
@@ -1118,26 +1078,12 @@ private lemma irrfac2x3 : Irreducible fac2x3 := by
     calc
       _ = (x ^ 5 + 1) ^ 2 := by rw [← h64]; ring
       _ = _ := by linear_combination (x ^ 3 - x - 1) * hx + (2 * x ^ 5 + x ^ 4 + 1) * hp
-  apply
-    (Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime
-        (by rw [D]; decide : 0 < G.natDegree)).mpr;
-  rw [Nat.card_zmod, D]; constructor
-  · apply AdjoinRoot.mk_eq_zero.mp; rw [map_sub, map_pow, AdjoinRoot.mk_X];
-    exact sub_eq_zero.mpr h128
-  · intro m hm ne;
-    have cases : m = 1 := by
-      have pos := Nat.pos_of_dvd_of_pos hm (by decide : 0 < 7);
-      have le := Nat.le_of_dvd (by decide : 0 < 7) hm; interval_cases m <;> norm_num at *
-    rcases cases with rfl
-    · apply copCong (b := (X ^ 2 - X))
-      · apply AdjoinRoot.mk_eq_zero.mp;
-        simp only [map_sub, map_pow, AdjoinRoot.mk_X];
-        change (x ^ 2 - x) - (x ^ 2 - x) = 0; rw [h2]; ring
-      · refine ⟨1, X ^ 5 + X ^ 4 + X ^ 2, ?_⟩;
-        change
-          (1) * (X ^ 7 + X ^ 5 + X ^ 4 + X ^ 3 + 1) + (X ^ 5 + X ^ 4 + X ^ 2) * (X ^ 2 - X) =
-            1;
-        linear_combination (X ^ 7 + X ^ 4) * primeEq
+  apply irreducible_binary_septic D h128
+  refine ⟨1, X ^ 5 + X ^ 4 + X ^ 2, ?_⟩;
+  change
+    (1) * (X ^ 7 + X ^ 5 + X ^ 4 + X ^ 3 + 1) + (X ^ 5 + X ^ 4 + X ^ 2) * (X ^ 2 - X) =
+      1;
+  linear_combination (X ^ 7 + X ^ 4) * primeEq
 
 private noncomputable abbrev fac2x4 : (ZMod 2)[X] :=
   X ^ 7 + X ^ 4 + X ^ 3 + X ^ 2 + 1
@@ -1153,17 +1099,9 @@ private lemma irrfac2x4 : Irreducible fac2x4 := by
     have H := AdjoinRoot.mk_self (f := G);
     change AdjoinRoot.mk G (X ^ 7 + X ^ 4 + X ^ 3 + X ^ 2 + 1) = 0 at H;
     simpa only [map_add, map_pow, map_mul, map_ofNat, map_one, AdjoinRoot.mk_X] using H
-  have h2 : x ^ 2 = x ^ 2 :=
-    calc
-      _ = (x) ^ 2 := by ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
-  have h4 : x ^ 4 = x ^ 4 :=
-    calc
-      _ = (x ^ 2) ^ 2 := by rw [← h2]; ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
   have h8 : x ^ 8 = x ^ 5 + x ^ 4 + x ^ 3 + x :=
     calc
-      _ = (x ^ 4) ^ 2 := by rw [← h4]; ring
+      _ = (x ^ 4) ^ 2 := by ring
       _ = _ := by linear_combination (x) * hx + (-x ^ 5 - x ^ 4 - x ^ 3 - x) * hp
   have h16 : x ^ 16 = x ^ 3 + x + 1 :=
     calc
@@ -1189,27 +1127,13 @@ private lemma irrfac2x4 : Irreducible fac2x4 := by
         linear_combination
           (x ^ 5 + 2 * x ^ 4 + x ^ 3 - x ^ 2 - 3 * x - 2) * hx +
             (x ^ 5 + 2 * x ^ 4 + 2 * x ^ 3 + 2 * x ^ 2 + x + 1) * hp
-  apply
-    (Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime
-        (by rw [D]; decide : 0 < G.natDegree)).mpr;
-  rw [Nat.card_zmod, D]; constructor
-  · apply AdjoinRoot.mk_eq_zero.mp; rw [map_sub, map_pow, AdjoinRoot.mk_X];
-    exact sub_eq_zero.mpr h128
-  · intro m hm ne;
-    have cases : m = 1 := by
-      have pos := Nat.pos_of_dvd_of_pos hm (by decide : 0 < 7);
-      have le := Nat.le_of_dvd (by decide : 0 < 7) hm; interval_cases m <;> norm_num at *
-    rcases cases with rfl
-    · apply copCong (b := (X ^ 2 - X))
-      · apply AdjoinRoot.mk_eq_zero.mp;
-        simp only [map_sub, map_pow, AdjoinRoot.mk_X];
-        change (x ^ 2 - x) - (x ^ 2 - x) = 0; rw [h2]; ring
-      · refine ⟨1, X ^ 5 + X ^ 4 + X ^ 3 + X, ?_⟩;
-        change
-          (1) * (X ^ 7 + X ^ 4 + X ^ 3 + X ^ 2 + 1) +
-              (X ^ 5 + X ^ 4 + X ^ 3 + X) * (X ^ 2 - X) =
-            1;
-        linear_combination (X ^ 7 + X ^ 3) * primeEq
+  apply irreducible_binary_septic D h128
+  refine ⟨1, X ^ 5 + X ^ 4 + X ^ 3 + X, ?_⟩;
+  change
+    (1) * (X ^ 7 + X ^ 4 + X ^ 3 + X ^ 2 + 1) +
+        (X ^ 5 + X ^ 4 + X ^ 3 + X) * (X ^ 2 - X) =
+      1;
+  linear_combination (X ^ 7 + X ^ 3) * primeEq
 
 private noncomputable abbrev fac2x5 : (ZMod 2)[X] :=
   X ^ 7 + X ^ 5 + X ^ 3 + X + 1
@@ -1225,17 +1149,9 @@ private lemma irrfac2x5 : Irreducible fac2x5 := by
     have H := AdjoinRoot.mk_self (f := G);
     change AdjoinRoot.mk G (X ^ 7 + X ^ 5 + X ^ 3 + X + 1) = 0 at H;
     simpa only [map_add, map_pow, map_mul, map_ofNat, map_one, AdjoinRoot.mk_X] using H
-  have h2 : x ^ 2 = x ^ 2 :=
-    calc
-      _ = (x) ^ 2 := by ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
-  have h4 : x ^ 4 = x ^ 4 :=
-    calc
-      _ = (x ^ 2) ^ 2 := by rw [← h2]; ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
   have h8 : x ^ 8 = x ^ 6 + x ^ 4 + x ^ 2 + x :=
     calc
-      _ = (x ^ 4) ^ 2 := by rw [← h4]; ring
+      _ = (x ^ 4) ^ 2 := by ring
       _ = _ := by linear_combination (x) * hx + (-x ^ 6 - x ^ 4 - x ^ 2 - x) * hp
   have h16 : x ^ 16 = x ^ 6 + x ^ 5 + x ^ 4 + x ^ 3 + x :=
     calc
@@ -1258,25 +1174,11 @@ private lemma irrfac2x5 : Irreducible fac2x5 := by
     calc
       _ = (x ^ 4 + x ^ 3 + x ^ 2 + x) ^ 2 := by rw [← h64]; ring
       _ = _ := by linear_combination (x + 2) * hx + (x ^ 6 + x ^ 5 + x ^ 4 - 2 * x - 1) * hp
-  apply
-    (Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime
-        (by rw [D]; decide : 0 < G.natDegree)).mpr;
-  rw [Nat.card_zmod, D]; constructor
-  · apply AdjoinRoot.mk_eq_zero.mp; rw [map_sub, map_pow, AdjoinRoot.mk_X];
-    exact sub_eq_zero.mpr h128
-  · intro m hm ne;
-    have cases : m = 1 := by
-      have pos := Nat.pos_of_dvd_of_pos hm (by decide : 0 < 7);
-      have le := Nat.le_of_dvd (by decide : 0 < 7) hm; interval_cases m <;> norm_num at *
-    rcases cases with rfl
-    · apply copCong (b := (X ^ 2 - X))
-      · apply AdjoinRoot.mk_eq_zero.mp;
-        simp only [map_sub, map_pow, AdjoinRoot.mk_X];
-        change (x ^ 2 - x) - (x ^ 2 - x) = 0; rw [h2]; ring
-      · refine ⟨1, X ^ 5 + X ^ 4 + X + 1, ?_⟩;
-        change
-          (1) * (X ^ 7 + X ^ 5 + X ^ 3 + X + 1) + (X ^ 5 + X ^ 4 + X + 1) * (X ^ 2 - X) = 1;
-        linear_combination (X ^ 7 + X ^ 3) * primeEq
+  apply irreducible_binary_septic D h128
+  refine ⟨1, X ^ 5 + X ^ 4 + X + 1, ?_⟩;
+  change
+    (1) * (X ^ 7 + X ^ 5 + X ^ 3 + X + 1) + (X ^ 5 + X ^ 4 + X + 1) * (X ^ 2 - X) = 1;
+  linear_combination (X ^ 7 + X ^ 3) * primeEq
 
 private lemma reduction2 :
     RP (ZMod 2) = fac2x0 * fac2x1 * fac2x2 * fac2x3 * fac2x4 * fac2x5 := by
@@ -1312,6 +1214,25 @@ private lemma reduction2 :
         454334704376) *
       hp
 
+private lemma irreducible_ternary_degree_ten {G : (ZMod 3)[X]} (deg : G.natDegree = 10)
+    (h59049 : AdjoinRoot.root G ^ 59049 = AdjoinRoot.root G)
+    (cop9 : IsCoprime G (X ^ 9 - X)) (cop243 : IsCoprime G (X ^ 243 - X)) :
+    Irreducible G := by
+  rw [Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime (by omega),
+    Nat.card_zmod, deg]
+  constructor
+  · rw [← AdjoinRoot.mk_eq_zero, map_sub, map_pow, AdjoinRoot.mk_X]
+    exact sub_eq_zero.mpr h59049
+  · intro m hm ne
+    have cases : m = 1 ∨ m = 2 ∨ m = 5 := by
+      have pos := Nat.pos_of_dvd_of_pos hm (by decide : 0 < 10)
+      have le := Nat.le_of_dvd (by decide : 0 < 10) hm
+      interval_cases m <;> norm_num at *
+    rcases cases with rfl | rfl | rfl
+    · exact cop9.of_isCoprime_of_dvd_right (dvd_pow_pow_sub_self_of_dvd (p := 3) (one_dvd 2))
+    · exact cop9
+    · exact cop243
+
 private noncomputable abbrev fac3x0 : (ZMod 3)[X] :=
   X ^ 10 + X ^ 8 + 2 * X ^ 7 + X ^ 6 + X ^ 3 + X ^ 2 + 1
 
@@ -1326,29 +1247,9 @@ private lemma irrfac3x0 : Irreducible fac3x0 := by
     have H := AdjoinRoot.mk_self (f := G);
     change AdjoinRoot.mk G (X ^ 10 + X ^ 8 + 2 * X ^ 7 + X ^ 6 + X ^ 3 + X ^ 2 + 1) = 0 at H;
     simpa only [map_add, map_pow, map_mul, map_ofNat, map_one, AdjoinRoot.mk_X] using H
-  have h3 : x ^ 3 = x ^ 3 :=
-    calc
-      _ = (x) ^ 2 * x := by ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
-  have h2 : x ^ 2 = x ^ 2 :=
-    calc
-      _ = (x) ^ 2 := by ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
-  have h4 : x ^ 4 = x ^ 4 :=
-    calc
-      _ = (x ^ 2) ^ 2 := by rw [← h2]; ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
-  have h9 : x ^ 9 = x ^ 9 :=
-    calc
-      _ = (x ^ 4) ^ 2 * x := by rw [← h4]; ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
-  have h7 : x ^ 7 = x ^ 7 :=
-    calc
-      _ = (x ^ 3) ^ 2 * x := by rw [← h3]; ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
   have h15 : x ^ 15 = 2 * x ^ 9 + 2 * x ^ 5 + 2 * x ^ 4 + x ^ 2 + 2 :=
     calc
-      _ = (x ^ 7) ^ 2 * x := by rw [← h7]; ring
+      _ = (x ^ 7) ^ 2 * x := by ring
       _ = _ := by
         linear_combination
           (x ^ 5 - x ^ 3 - 2 * x ^ 2 + 4) * hx +
@@ -1406,7 +1307,7 @@ private lemma irrfac3x0 : Irreducible fac3x0 := by
     x ^ 14 =
       x ^ 9 + 2 * x ^ 8 + x ^ 7 + 2 * x ^ 6 + x ^ 5 + 2 * x ^ 4 + 2 * x ^ 3 + x ^ 2 + 2 * x :=
     calc
-      _ = (x ^ 7) ^ 2 := by rw [← h7]; ring
+      _ = (x ^ 7) ^ 2 := by ring
       _ = _ := by
         linear_combination (x ^ 4 - x ^ 2 - 2 * x) * hx + (x ^ 9 + x ^ 8 - x ^ 6) * hp
   have h28 :
@@ -1565,80 +1466,56 @@ private lemma irrfac3x0 : Irreducible fac3x0 := by
     calc
       _ = (1) ^ 2 * x := by rw [← h29524]; ring
       _ = _ := by linear_combination (0) * hx + (0) * hp
-  apply
-    (Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime
-        (by rw [D]; decide : 0 < G.natDegree)).mpr;
-  rw [Nat.card_zmod, D]; constructor
-  · apply AdjoinRoot.mk_eq_zero.mp; rw [map_sub, map_pow, AdjoinRoot.mk_X];
-    exact sub_eq_zero.mpr h59049
-  · intro m hm ne;
-    have cases : m = 1 ∨ m = 2 ∨ m = 5 := by
-      have pos := Nat.pos_of_dvd_of_pos hm (by decide : 0 < 10);
-      have le := Nat.le_of_dvd (by decide : 0 < 10) hm; interval_cases m <;> norm_num at *
-    rcases cases with rfl | rfl | rfl
-    · apply copCong (b := (X ^ 3 - X))
-      · apply AdjoinRoot.mk_eq_zero.mp;
-        simp only [map_sub, map_pow, AdjoinRoot.mk_X];
-        change (x ^ 3 - x) - (x ^ 3 - x) = 0; rw [h3]; ring
-      · refine ⟨X ^ 2 + 1, 2 * X ^ 9 + X ^ 6 + X ^ 5 + 2 * X ^ 4 + X ^ 2 + 2 * X, ?_⟩;
-        change
-          (X ^ 2 + 1) * (X ^ 10 + X ^ 8 + 2 * X ^ 7 + X ^ 6 + X ^ 3 + X ^ 2 + 1) +
-              (2 * X ^ 9 + X ^ 6 + X ^ 5 + 2 * X ^ 4 + X ^ 2 + 2 * X) * (X ^ 3 - X) =
-            1;
-        linear_combination (X ^ 12 + X ^ 9 + X ^ 8 + X ^ 7 + X ^ 4) * primeEq
-    · apply copCong (b := (X ^ 9 - X))
-      · apply AdjoinRoot.mk_eq_zero.mp;
-        simp only [map_sub, map_pow, AdjoinRoot.mk_X];
-        change (x ^ 9 - x) - (x ^ 9 - x) = 0; rw [h9]; ring
-      · refine
-          ⟨X ^ 8 + 2 * X ^ 6 + 2 * X ^ 5 + X ^ 2 + X + 1,
-            2 * X ^ 9 + 2 * X ^ 6 + 2 * X ^ 3 + 2 * X ^ 2 + 2 * X + 1, ?_⟩;
-        change
-          (X ^ 8 + 2 * X ^ 6 + 2 * X ^ 5 + X ^ 2 + X + 1) *
-                (X ^ 10 + X ^ 8 + 2 * X ^ 7 + X ^ 6 + X ^ 3 + X ^ 2 + 1) +
-              (2 * X ^ 9 + 2 * X ^ 6 + 2 * X ^ 3 + 2 * X ^ 2 + 2 * X + 1) * (X ^ 9 - X) =
-            1;
-        linear_combination
-          (X ^ 18 + X ^ 16 + 2 * X ^ 15 + X ^ 14 + 2 * X ^ 13 + 3 * X ^ 12 + 2 * X ^ 11 +
-                        X ^ 10 +
-                      2 * X ^ 9 +
-                    3 * X ^ 8 +
-                  X ^ 7 +
-                X ^ 6 +
-              X ^ 5) *
-            primeEq
-    · apply copCong (b := (X ^ 9 + 2 * X ^ 8 + X ^ 7 + X ^ 6 + X ^ 4 + 2 * X ^ 3 + 2 * X ^ 2))
-      · apply AdjoinRoot.mk_eq_zero.mp;
-        simp only [map_sub, map_add, map_mul, map_pow, map_ofNat, AdjoinRoot.mk_X];
-        change
-          (x ^ 243 - x) -
-              (x ^ 9 + 2 * x ^ 8 + x ^ 7 + x ^ 6 + x ^ 4 + 2 * x ^ 3 + 2 * x ^ 2) =
-            0;
-        rw [h243]; ring
-      · refine
-          ⟨2 * X ^ 8 + X ^ 7 + 2 * X ^ 6 + 2 * X ^ 5 + 2 * X ^ 4 + 2 * X ^ 3 + 1,
-            X ^ 9 + X ^ 7 + 2 * X ^ 6 + 2 * X ^ 5 + X ^ 4 + 2 * X ^ 3 + X ^ 2 + 2 * X + 1,
-            ?_⟩;
-        change
-          (2 * X ^ 8 + X ^ 7 + 2 * X ^ 6 + 2 * X ^ 5 + 2 * X ^ 4 + 2 * X ^ 3 + 1) *
-                (X ^ 10 + X ^ 8 + 2 * X ^ 7 + X ^ 6 + X ^ 3 + X ^ 2 + 1) +
-              (X ^ 9 + X ^ 7 + 2 * X ^ 6 + 2 * X ^ 5 + X ^ 4 + 2 * X ^ 3 + X ^ 2 + 2 * X +
-                  1) *
-                (X ^ 9 + 2 * X ^ 8 + X ^ 7 + X ^ 6 + X ^ 4 + 2 * X ^ 3 + 2 * X ^ 2) =
-            1;
-        linear_combination
-          (X ^ 18 + X ^ 17 + 2 * X ^ 16 + 4 * X ^ 15 + 5 * X ^ 14 + 6 * X ^ 13 + 6 * X ^ 12 +
-                                7 * X ^ 11 +
-                              7 * X ^ 10 +
-                            7 * X ^ 9 +
-                          7 * X ^ 8 +
-                        6 * X ^ 7 +
-                      5 * X ^ 6 +
-                    4 * X ^ 5 +
-                  3 * X ^ 4 +
-                3 * X ^ 3 +
-              X ^ 2) *
-            primeEq
+  apply irreducible_ternary_degree_ten D h59049
+  · refine
+      ⟨X ^ 8 + 2 * X ^ 6 + 2 * X ^ 5 + X ^ 2 + X + 1,
+        2 * X ^ 9 + 2 * X ^ 6 + 2 * X ^ 3 + 2 * X ^ 2 + 2 * X + 1, ?_⟩;
+    change
+      (X ^ 8 + 2 * X ^ 6 + 2 * X ^ 5 + X ^ 2 + X + 1) *
+            (X ^ 10 + X ^ 8 + 2 * X ^ 7 + X ^ 6 + X ^ 3 + X ^ 2 + 1) +
+          (2 * X ^ 9 + 2 * X ^ 6 + 2 * X ^ 3 + 2 * X ^ 2 + 2 * X + 1) * (X ^ 9 - X) =
+        1;
+    linear_combination
+      (X ^ 18 + X ^ 16 + 2 * X ^ 15 + X ^ 14 + 2 * X ^ 13 + 3 * X ^ 12 + 2 * X ^ 11 +
+                    X ^ 10 +
+                  2 * X ^ 9 +
+                3 * X ^ 8 +
+              X ^ 7 +
+            X ^ 6 +
+          X ^ 5) *
+        primeEq
+  · apply copCong (b := (X ^ 9 + 2 * X ^ 8 + X ^ 7 + X ^ 6 + X ^ 4 + 2 * X ^ 3 + 2 * X ^ 2))
+    · apply AdjoinRoot.mk_eq_zero.mp;
+      simp only [map_sub, map_add, map_mul, map_pow, map_ofNat, AdjoinRoot.mk_X];
+      change
+        (x ^ 243 - x) -
+            (x ^ 9 + 2 * x ^ 8 + x ^ 7 + x ^ 6 + x ^ 4 + 2 * x ^ 3 + 2 * x ^ 2) =
+          0;
+      rw [h243]; ring
+    · refine
+        ⟨2 * X ^ 8 + X ^ 7 + 2 * X ^ 6 + 2 * X ^ 5 + 2 * X ^ 4 + 2 * X ^ 3 + 1,
+          X ^ 9 + X ^ 7 + 2 * X ^ 6 + 2 * X ^ 5 + X ^ 4 + 2 * X ^ 3 + X ^ 2 + 2 * X + 1,
+          ?_⟩;
+      change
+        (2 * X ^ 8 + X ^ 7 + 2 * X ^ 6 + 2 * X ^ 5 + 2 * X ^ 4 + 2 * X ^ 3 + 1) *
+              (X ^ 10 + X ^ 8 + 2 * X ^ 7 + X ^ 6 + X ^ 3 + X ^ 2 + 1) +
+            (X ^ 9 + X ^ 7 + 2 * X ^ 6 + 2 * X ^ 5 + X ^ 4 + 2 * X ^ 3 + X ^ 2 + 2 * X +
+                1) *
+              (X ^ 9 + 2 * X ^ 8 + X ^ 7 + X ^ 6 + X ^ 4 + 2 * X ^ 3 + 2 * X ^ 2) =
+          1;
+      linear_combination
+        (X ^ 18 + X ^ 17 + 2 * X ^ 16 + 4 * X ^ 15 + 5 * X ^ 14 + 6 * X ^ 13 + 6 * X ^ 12 +
+                              7 * X ^ 11 +
+                            7 * X ^ 10 +
+                          7 * X ^ 9 +
+                        7 * X ^ 8 +
+                      6 * X ^ 7 +
+                    5 * X ^ 6 +
+                  4 * X ^ 5 +
+                3 * X ^ 4 +
+              3 * X ^ 3 +
+            X ^ 2) *
+          primeEq
 
 private noncomputable abbrev fac3x1 : (ZMod 3)[X] :=
   X ^ 10 + X ^ 9 + X ^ 6 + X ^ 5 + 2 * X ^ 4 + X ^ 3 + 2 * X + 2
@@ -1656,29 +1533,9 @@ private lemma irrfac3x1 : Irreducible fac3x1 := by
       AdjoinRoot.mk G (X ^ 10 + X ^ 9 + X ^ 6 + X ^ 5 + 2 * X ^ 4 + X ^ 3 + 2 * X + 2) =
         0 at H;
     simpa only [map_add, map_pow, map_mul, map_ofNat, map_one, AdjoinRoot.mk_X] using H
-  have h3 : x ^ 3 = x ^ 3 :=
-    calc
-      _ = (x) ^ 2 * x := by ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
-  have h2 : x ^ 2 = x ^ 2 :=
-    calc
-      _ = (x) ^ 2 := by ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
-  have h4 : x ^ 4 = x ^ 4 :=
-    calc
-      _ = (x ^ 2) ^ 2 := by rw [← h2]; ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
-  have h9 : x ^ 9 = x ^ 9 :=
-    calc
-      _ = (x ^ 4) ^ 2 * x := by rw [← h4]; ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
-  have h7 : x ^ 7 = x ^ 7 :=
-    calc
-      _ = (x ^ 3) ^ 2 * x := by rw [← h3]; ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
   have h15 : x ^ 15 = x ^ 9 + x ^ 8 + 2 * x ^ 6 + x ^ 5 + 2 * x ^ 2 :=
     calc
-      _ = (x ^ 7) ^ 2 * x := by rw [← h7]; ring
+      _ = (x ^ 7) ^ 2 * x := by ring
       _ = _ := by
         linear_combination (x ^ 5 - x ^ 4 + x ^ 3 - x ^ 2) * hx + (-x ^ 9 - x ^ 6) * hp
   have h30 :
@@ -1727,7 +1584,7 @@ private lemma irrfac3x1 : Irreducible fac3x1 := by
               hp
   have h14 : x ^ 14 = x ^ 8 + x ^ 7 + 2 * x ^ 5 + x ^ 4 + 2 * x :=
     calc
-      _ = (x ^ 7) ^ 2 := by rw [← h7]; ring
+      _ = (x ^ 7) ^ 2 := by ring
       _ = _ := by linear_combination (x ^ 4 - x ^ 3 + x ^ 2 - x) * hx + (-x ^ 8 - x ^ 5) * hp
   have h28 : x ^ 28 = 2 * x ^ 9 + 2 * x ^ 8 + 2 * x ^ 7 + x ^ 5 + x ^ 4 + x ^ 2 + x + 2 :=
     calc
@@ -1862,87 +1719,56 @@ private lemma irrfac3x1 : Irreducible fac3x1 := by
     calc
       _ = (2) ^ 2 * x := by rw [← h29524]; ring
       _ = _ := by linear_combination (0) * hx + (x) * hp
-  apply
-    (Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime
-        (by rw [D]; decide : 0 < G.natDegree)).mpr;
-  rw [Nat.card_zmod, D]; constructor
-  · apply AdjoinRoot.mk_eq_zero.mp; rw [map_sub, map_pow, AdjoinRoot.mk_X];
-    exact sub_eq_zero.mpr h59049
-  · intro m hm ne;
-    have cases : m = 1 ∨ m = 2 ∨ m = 5 := by
-      have pos := Nat.pos_of_dvd_of_pos hm (by decide : 0 < 10);
-      have le := Nat.le_of_dvd (by decide : 0 < 10) hm; interval_cases m <;> norm_num at *
-    rcases cases with rfl | rfl | rfl
-    · apply copCong (b := (X ^ 3 - X))
-      · apply AdjoinRoot.mk_eq_zero.mp;
-        simp only [map_sub, map_pow, AdjoinRoot.mk_X];
-        change (x ^ 3 - x) - (x ^ 3 - x) = 0; rw [h3]; ring
-      · refine ⟨X ^ 2 + 2 * X + 2, 2 * X ^ 9 + X ^ 7 + X ^ 6 + X ^ 4 + 2, ?_⟩;
-        change
-          (X ^ 2 + 2 * X + 2) *
-                (X ^ 10 + X ^ 9 + X ^ 6 + X ^ 5 + 2 * X ^ 4 + X ^ 3 + 2 * X + 2) +
-              (2 * X ^ 9 + X ^ 7 + X ^ 6 + X ^ 4 + 2) * (X ^ 3 - X) =
-            1;
-        linear_combination
-          (X ^ 12 + X ^ 11 + X ^ 10 + X ^ 9 + X ^ 7 + 2 * X ^ 6 + 2 * X ^ 5 + 2 * X ^ 4 +
-                    2 * X ^ 3 +
-                  2 * X ^ 2 +
-                2 * X +
-              1) *
-            primeEq
-    · apply copCong (b := (X ^ 9 - X))
-      · apply AdjoinRoot.mk_eq_zero.mp;
-        simp only [map_sub, map_pow, AdjoinRoot.mk_X];
-        change (x ^ 9 - x) - (x ^ 9 - x) = 0; rw [h9]; ring
-      · refine
-          ⟨X ^ 7 + X ^ 6 + 2 * X ^ 4 + X ^ 2 + X + 2,
-            2 * X ^ 8 + X ^ 7 + 2 * X ^ 6 + X ^ 5 + X ^ 2 + X, ?_⟩;
-        change
-          (X ^ 7 + X ^ 6 + 2 * X ^ 4 + X ^ 2 + X + 2) *
-                (X ^ 10 + X ^ 9 + X ^ 6 + X ^ 5 + 2 * X ^ 4 + X ^ 3 + 2 * X + 2) +
-              (2 * X ^ 8 + X ^ 7 + 2 * X ^ 6 + X ^ 5 + X ^ 2 + X) * (X ^ 9 - X) =
-            1;
-        linear_combination
-          (X ^ 17 + X ^ 16 + X ^ 15 + X ^ 14 + X ^ 13 + X ^ 12 + 2 * X ^ 11 + 3 * X ^ 10 +
-                                X ^ 9 +
-                              2 * X ^ 8 +
-                            2 * X ^ 7 +
-                          2 * X ^ 6 +
-                        3 * X ^ 5 +
-                      3 * X ^ 4 +
-                    X ^ 3 +
-                  X ^ 2 +
-                2 * X +
-              1) *
-            primeEq
-    · apply copCong (b := (2 * X ^ 8 + X ^ 7 + X ^ 6 + 2 * X ^ 5 + X ^ 2 - X + 2))
-      · apply AdjoinRoot.mk_eq_zero.mp;
-        simp only [map_sub, map_add, map_mul, map_pow, map_ofNat, AdjoinRoot.mk_X];
-        change (x ^ 243 - x) - (2 * x ^ 8 + x ^ 7 + x ^ 6 + 2 * x ^ 5 + x ^ 2 - x + 2) = 0;
-        rw [h243]; ring
-      · refine
-          ⟨2 * X ^ 7 + X ^ 6 + X ^ 5 + 2 * X ^ 4 + X ^ 3 + X,
-            2 * X ^ 9 + 2 * X ^ 8 + X ^ 4 + X ^ 3 + X ^ 2 + 2, ?_⟩;
-        change
-          (2 * X ^ 7 + X ^ 6 + X ^ 5 + 2 * X ^ 4 + X ^ 3 + X) *
-                (X ^ 10 + X ^ 9 + X ^ 6 + X ^ 5 + 2 * X ^ 4 + X ^ 3 + 2 * X + 2) +
-              (2 * X ^ 9 + 2 * X ^ 8 + X ^ 4 + X ^ 3 + X ^ 2 + 2) *
-                (2 * X ^ 8 + X ^ 7 + X ^ 6 + 2 * X ^ 5 + X ^ 2 - X + 2) =
-            1;
-        linear_combination
-          (2 * X ^ 17 + 3 * X ^ 16 + 2 * X ^ 15 + 3 * X ^ 14 + 3 * X ^ 13 + 2 * X ^ 12 +
-                                  4 * X ^ 11 +
-                                4 * X ^ 10 +
-                              4 * X ^ 9 +
-                            7 * X ^ 8 +
-                          5 * X ^ 7 +
-                        3 * X ^ 6 +
-                      4 * X ^ 5 +
-                    3 * X ^ 4 +
-                  X ^ 3 +
-                2 * X ^ 2 +
-              1) *
-            primeEq
+  apply irreducible_ternary_degree_ten D h59049
+  · refine
+      ⟨X ^ 7 + X ^ 6 + 2 * X ^ 4 + X ^ 2 + X + 2,
+        2 * X ^ 8 + X ^ 7 + 2 * X ^ 6 + X ^ 5 + X ^ 2 + X, ?_⟩;
+    change
+      (X ^ 7 + X ^ 6 + 2 * X ^ 4 + X ^ 2 + X + 2) *
+            (X ^ 10 + X ^ 9 + X ^ 6 + X ^ 5 + 2 * X ^ 4 + X ^ 3 + 2 * X + 2) +
+          (2 * X ^ 8 + X ^ 7 + 2 * X ^ 6 + X ^ 5 + X ^ 2 + X) * (X ^ 9 - X) =
+        1;
+    linear_combination
+      (X ^ 17 + X ^ 16 + X ^ 15 + X ^ 14 + X ^ 13 + X ^ 12 + 2 * X ^ 11 + 3 * X ^ 10 +
+                            X ^ 9 +
+                          2 * X ^ 8 +
+                        2 * X ^ 7 +
+                      2 * X ^ 6 +
+                    3 * X ^ 5 +
+                  3 * X ^ 4 +
+                X ^ 3 +
+              X ^ 2 +
+            2 * X +
+          1) *
+        primeEq
+  · apply copCong (b := (2 * X ^ 8 + X ^ 7 + X ^ 6 + 2 * X ^ 5 + X ^ 2 - X + 2))
+    · apply AdjoinRoot.mk_eq_zero.mp;
+      simp only [map_sub, map_add, map_mul, map_pow, map_ofNat, AdjoinRoot.mk_X];
+      change (x ^ 243 - x) - (2 * x ^ 8 + x ^ 7 + x ^ 6 + 2 * x ^ 5 + x ^ 2 - x + 2) = 0;
+      rw [h243]; ring
+    · refine
+        ⟨2 * X ^ 7 + X ^ 6 + X ^ 5 + 2 * X ^ 4 + X ^ 3 + X,
+          2 * X ^ 9 + 2 * X ^ 8 + X ^ 4 + X ^ 3 + X ^ 2 + 2, ?_⟩;
+      change
+        (2 * X ^ 7 + X ^ 6 + X ^ 5 + 2 * X ^ 4 + X ^ 3 + X) *
+              (X ^ 10 + X ^ 9 + X ^ 6 + X ^ 5 + 2 * X ^ 4 + X ^ 3 + 2 * X + 2) +
+            (2 * X ^ 9 + 2 * X ^ 8 + X ^ 4 + X ^ 3 + X ^ 2 + 2) *
+              (2 * X ^ 8 + X ^ 7 + X ^ 6 + 2 * X ^ 5 + X ^ 2 - X + 2) =
+          1;
+      linear_combination
+        (2 * X ^ 17 + 3 * X ^ 16 + 2 * X ^ 15 + 3 * X ^ 14 + 3 * X ^ 13 + 2 * X ^ 12 +
+                                4 * X ^ 11 +
+                              4 * X ^ 10 +
+                            4 * X ^ 9 +
+                          7 * X ^ 8 +
+                        5 * X ^ 7 +
+                      3 * X ^ 6 +
+                    4 * X ^ 5 +
+                  3 * X ^ 4 +
+                X ^ 3 +
+              2 * X ^ 2 +
+            1) *
+          primeEq
 
 private noncomputable abbrev fac3x2 : (ZMod 3)[X] :=
   X ^ 10 + 2 * X ^ 9 + X ^ 7 + X ^ 6 + 2 * X ^ 4 + 2 * X ^ 3 + 2 * X + 2
@@ -1961,29 +1787,9 @@ private lemma irrfac3x2 : Irreducible fac3x2 := by
           (X ^ 10 + 2 * X ^ 9 + X ^ 7 + X ^ 6 + 2 * X ^ 4 + 2 * X ^ 3 + 2 * X + 2) =
         0 at H;
     simpa only [map_add, map_pow, map_mul, map_ofNat, map_one, AdjoinRoot.mk_X] using H
-  have h3 : x ^ 3 = x ^ 3 :=
-    calc
-      _ = (x) ^ 2 * x := by ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
-  have h2 : x ^ 2 = x ^ 2 :=
-    calc
-      _ = (x) ^ 2 := by ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
-  have h4 : x ^ 4 = x ^ 4 :=
-    calc
-      _ = (x ^ 2) ^ 2 := by rw [← h2]; ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
-  have h9 : x ^ 9 = x ^ 9 :=
-    calc
-      _ = (x ^ 4) ^ 2 * x := by rw [← h4]; ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
-  have h7 : x ^ 7 = x ^ 7 :=
-    calc
-      _ = (x ^ 3) ^ 2 * x := by rw [← h3]; ring
-      _ = _ := by linear_combination (0) * hx + (0) * hp
   have h15 : x ^ 15 = 2 * x ^ 9 + x ^ 8 + 2 * x ^ 7 + 2 * x ^ 4 + x ^ 2 + 2 :=
     calc
-      _ = (x ^ 7) ^ 2 * x := by rw [← h7]; ring
+      _ = (x ^ 7) ^ 2 * x := by ring
       _ = _ := by
         linear_combination
           (x ^ 5 - 2 * x ^ 4 + 4 * x ^ 3 - 9 * x ^ 2 + 19 * x - 40) * hx +
@@ -2057,7 +1863,7 @@ private lemma irrfac3x2 : Irreducible fac3x2 := by
               hp
   have h14 : x ^ 14 = 2 * x ^ 9 + x ^ 7 + x ^ 6 + 2 * x ^ 5 + x ^ 2 + x + 1 :=
     calc
-      _ = (x ^ 7) ^ 2 := by rw [← h7]; ring
+      _ = (x ^ 7) ^ 2 := by ring
       _ = _ := by
         linear_combination
           (x ^ 4 - 2 * x ^ 3 + 4 * x ^ 2 - 9 * x + 19) * hx +
@@ -2264,88 +2070,57 @@ private lemma irrfac3x2 : Irreducible fac3x2 := by
     calc
       _ = (2) ^ 2 * x := by rw [← h29524]; ring
       _ = _ := by linear_combination (0) * hx + (x) * hp
-  apply
-    (Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime
-        (by rw [D]; decide : 0 < G.natDegree)).mpr;
-  rw [Nat.card_zmod, D]; constructor
-  · apply AdjoinRoot.mk_eq_zero.mp; rw [map_sub, map_pow, AdjoinRoot.mk_X];
-    exact sub_eq_zero.mpr h59049
-  · intro m hm ne;
-    have cases : m = 1 ∨ m = 2 ∨ m = 5 := by
-      have pos := Nat.pos_of_dvd_of_pos hm (by decide : 0 < 10);
-      have le := Nat.le_of_dvd (by decide : 0 < 10) hm; interval_cases m <;> norm_num at *
-    rcases cases with rfl | rfl | rfl
-    · apply copCong (b := (X ^ 3 - X))
-      · apply AdjoinRoot.mk_eq_zero.mp;
-        simp only [map_sub, map_pow, AdjoinRoot.mk_X];
-        change (x ^ 3 - x) - (x ^ 3 - x) = 0; rw [h3]; ring
-      · refine ⟨X ^ 2 + X + 2, 2 * X ^ 9 + X ^ 7 + X ^ 6 + 2 * X ^ 5 + X ^ 4 + X ^ 3 + X, ?_⟩;
-        change
-          (X ^ 2 + X + 2) *
-                (X ^ 10 + 2 * X ^ 9 + X ^ 7 + X ^ 6 + 2 * X ^ 4 + 2 * X ^ 3 + 2 * X + 2) +
-              (2 * X ^ 9 + X ^ 7 + X ^ 6 + 2 * X ^ 5 + X ^ 4 + X ^ 3 + X) * (X ^ 3 - X) =
-            1;
-        linear_combination
-          (X ^ 12 + X ^ 11 + X ^ 10 + 2 * X ^ 9 + X ^ 8 + X ^ 7 + X ^ 6 + X ^ 5 + 2 * X ^ 4 +
-                    2 * X ^ 3 +
-                  X ^ 2 +
-                2 * X +
-              1) *
-            primeEq
-    · apply copCong (b := (X ^ 9 - X))
-      · apply AdjoinRoot.mk_eq_zero.mp;
-        simp only [map_sub, map_pow, AdjoinRoot.mk_X];
-        change (x ^ 9 - x) - (x ^ 9 - x) = 0; rw [h9]; ring
-      · refine
-          ⟨2 * X ^ 8 + X ^ 7 + 2 * X ^ 6 + X ^ 4 + 2 * X ^ 3 + 2 * X ^ 2 + X + 2,
-            X ^ 9 + X ^ 8 + 2 * X ^ 7 + 2 * X ^ 5 + 2 * X ^ 4, ?_⟩;
-        change
-          (2 * X ^ 8 + X ^ 7 + 2 * X ^ 6 + X ^ 4 + 2 * X ^ 3 + 2 * X ^ 2 + X + 2) *
-                (X ^ 10 + 2 * X ^ 9 + X ^ 7 + X ^ 6 + 2 * X ^ 4 + 2 * X ^ 3 + 2 * X + 2) +
-              (X ^ 9 + X ^ 8 + 2 * X ^ 7 + 2 * X ^ 5 + 2 * X ^ 4) * (X ^ 9 - X) =
-            1;
-        linear_combination
-          (X ^ 18 + 2 * X ^ 17 + 2 * X ^ 16 + 2 * X ^ 15 + 2 * X ^ 14 + 3 * X ^ 13 +
-                                      4 * X ^ 12 +
-                                    4 * X ^ 11 +
-                                  4 * X ^ 10 +
-                                5 * X ^ 9 +
-                              3 * X ^ 8 +
-                            5 * X ^ 7 +
-                          4 * X ^ 6 +
-                        2 * X ^ 5 +
-                      4 * X ^ 4 +
-                    4 * X ^ 3 +
-                  2 * X ^ 2 +
-                2 * X +
-              1) *
-            primeEq
-    · apply copCong (b := (2 * X ^ 6 + X ^ 4 - X))
-      · apply AdjoinRoot.mk_eq_zero.mp;
-        simp only [map_sub, map_add, map_mul, map_pow, map_ofNat, AdjoinRoot.mk_X];
-        change (x ^ 243 - x) - (2 * x ^ 6 + x ^ 4 - x) = 0; rw [h243]; ring
-      · refine
-          ⟨2 * X ^ 5 + X ^ 4 + X ^ 3 + 2 * X ^ 2 + X + 2,
-            2 * X ^ 9 + 2 * X ^ 8 + 2 * X ^ 7 + 2 * X ^ 6 + X ^ 5 + X ^ 3 + X ^ 2, ?_⟩;
-        change
-          (2 * X ^ 5 + X ^ 4 + X ^ 3 + 2 * X ^ 2 + X + 2) *
-                (X ^ 10 + 2 * X ^ 9 + X ^ 7 + X ^ 6 + 2 * X ^ 4 + 2 * X ^ 3 + 2 * X + 2) +
-              (2 * X ^ 9 + 2 * X ^ 8 + 2 * X ^ 7 + 2 * X ^ 6 + X ^ 5 + X ^ 3 + X ^ 2) *
-                (2 * X ^ 6 + X ^ 4 - X) =
-            1;
-        linear_combination
-          (2 * X ^ 15 + 3 * X ^ 14 + 3 * X ^ 13 + 4 * X ^ 12 + 4 * X ^ 11 + 2 * X ^ 10 +
-                                4 * X ^ 9 +
-                              3 * X ^ 8 +
-                            2 * X ^ 7 +
-                          4 * X ^ 6 +
-                        4 * X ^ 5 +
-                      3 * X ^ 4 +
-                    3 * X ^ 3 +
-                  2 * X ^ 2 +
-                2 * X +
-              1) *
-            primeEq
+  apply irreducible_ternary_degree_ten D h59049
+  · refine
+      ⟨2 * X ^ 8 + X ^ 7 + 2 * X ^ 6 + X ^ 4 + 2 * X ^ 3 + 2 * X ^ 2 + X + 2,
+        X ^ 9 + X ^ 8 + 2 * X ^ 7 + 2 * X ^ 5 + 2 * X ^ 4, ?_⟩;
+    change
+      (2 * X ^ 8 + X ^ 7 + 2 * X ^ 6 + X ^ 4 + 2 * X ^ 3 + 2 * X ^ 2 + X + 2) *
+            (X ^ 10 + 2 * X ^ 9 + X ^ 7 + X ^ 6 + 2 * X ^ 4 + 2 * X ^ 3 + 2 * X + 2) +
+          (X ^ 9 + X ^ 8 + 2 * X ^ 7 + 2 * X ^ 5 + 2 * X ^ 4) * (X ^ 9 - X) =
+        1;
+    linear_combination
+      (X ^ 18 + 2 * X ^ 17 + 2 * X ^ 16 + 2 * X ^ 15 + 2 * X ^ 14 + 3 * X ^ 13 +
+                                  4 * X ^ 12 +
+                                4 * X ^ 11 +
+                              4 * X ^ 10 +
+                            5 * X ^ 9 +
+                          3 * X ^ 8 +
+                        5 * X ^ 7 +
+                      4 * X ^ 6 +
+                    2 * X ^ 5 +
+                  4 * X ^ 4 +
+                4 * X ^ 3 +
+              2 * X ^ 2 +
+            2 * X +
+          1) *
+        primeEq
+  · apply copCong (b := (2 * X ^ 6 + X ^ 4 - X))
+    · apply AdjoinRoot.mk_eq_zero.mp;
+      simp only [map_sub, map_add, map_mul, map_pow, map_ofNat, AdjoinRoot.mk_X];
+      change (x ^ 243 - x) - (2 * x ^ 6 + x ^ 4 - x) = 0; rw [h243]; ring
+    · refine
+        ⟨2 * X ^ 5 + X ^ 4 + X ^ 3 + 2 * X ^ 2 + X + 2,
+          2 * X ^ 9 + 2 * X ^ 8 + 2 * X ^ 7 + 2 * X ^ 6 + X ^ 5 + X ^ 3 + X ^ 2, ?_⟩;
+      change
+        (2 * X ^ 5 + X ^ 4 + X ^ 3 + 2 * X ^ 2 + X + 2) *
+              (X ^ 10 + 2 * X ^ 9 + X ^ 7 + X ^ 6 + 2 * X ^ 4 + 2 * X ^ 3 + 2 * X + 2) +
+            (2 * X ^ 9 + 2 * X ^ 8 + 2 * X ^ 7 + 2 * X ^ 6 + X ^ 5 + X ^ 3 + X ^ 2) *
+              (2 * X ^ 6 + X ^ 4 - X) =
+          1;
+      linear_combination
+        (2 * X ^ 15 + 3 * X ^ 14 + 3 * X ^ 13 + 4 * X ^ 12 + 4 * X ^ 11 + 2 * X ^ 10 +
+                              4 * X ^ 9 +
+                            3 * X ^ 8 +
+                          2 * X ^ 7 +
+                        4 * X ^ 6 +
+                      4 * X ^ 5 +
+                    3 * X ^ 4 +
+                  3 * X ^ 3 +
+                2 * X ^ 2 +
+              2 * X +
+            1) *
+          primeEq
 
 private lemma reduction3 : RP (ZMod 3) = fac3x0 * fac3x1 * fac3x2 := by
   rw [rpFormula]
@@ -2471,38 +2246,12 @@ private lemma sqperm {R : Type*} [CommRing R] (v : Pt → R) (g : Equiv.Perm Pt)
 private lemma discMod (p : ℕ) [Fact p.Prime] (v : Pt → ZMod p) (inj : Function.Injective v)
     (root : ∀ i, hor (v i) = 0) (a : ℤ) (ha : (a : L) = δ ^ 2) :
     (a : ZMod p) = discRoot v ^ 2 := by
-  classical
-  let number : NumberField L :=
-    { to_charZero := inferInstance, to_finiteDimensional := inferInstance };
-  let P : Ideal ℤ := Ideal.span {(p : ℤ)}; have pm := Int.ideal_span_isMaximal_of_prime p
-  obtain ⟨Q, mQ, lies⟩ :=
-    Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := NumberField.RingOfIntegers L) P
-  let := mQ; let := lies; let := Ideal.Quotient.field Q;
-  let T := NumberField.RingOfIntegers L ⧸ Q; let m := Ideal.Quotient.mk Q;
-  let ρ : ZMod p →+* T :=
-    (algebraMap (ℤ ⧸ P) T).comp (Int.quotientSpanNatEquivZMod p).symm.toRingHom
-  have fsplit := congrArg (Polynomial.map m) splitIntegral;
-  simp only [Polynomial.map_prod, Polynomial.map_sub, Polynomial.map_pow,
-    Polynomial.map_one, map_X, map_C] at fsplit
-  change ZF T = ∏ j : Pt, (X - C (m (ow j))) at fsplit
-  have all (i : Pt) : ∃ j, m (ow j) = ρ (v i) := by
-    have h : (ZF T).eval (ρ (v i)) = 0 := by
-      rw [← coe_aeval_eq_eval, hEval];
-      simpa [hor, map_ofNat] using congrArg ρ (root i)
-    rw [fsplit, eval_prod] at h;
-    simp only [eval_sub, eval_X, eval_C, Finset.prod_eq_zero_iff, Finset.mem_univ, true_and,
-      sub_eq_zero] at h;
-    exact h.imp fun j e => e.symm
-  choose s hs using all;
-  have si : Function.Injective s := fun i j h =>
-    inj (ρ.injective ((hs i).symm.trans ((congrArg (fun j => m (ow j)) h).trans (hs j))))
-  let σ := Equiv.ofBijective s ((Finite.injective_iff_bijective).mp si);
-  have e : (fun i => m (ow (σ i))) = ρ ∘ v := _root_.funext hs
+  obtain ⟨T, _, m, ρ, σ, e⟩ := exists_root_reduction_perm inj root
   have aa : (a : 𝓞 L) = discRoot ow ^ 2 := by
     apply Subtype.ext;
     change (a : L) = (algebraMap (𝓞 L) L) (discRoot ow ^ 2); rw [map_pow, discMap]; exact ha
-  apply ρ.injective; rw [map_intCast, map_pow, discMap, ← e];
-  change _ = discRoot ((m ∘ ow) ∘ σ) ^ 2; rw [sqperm, ← discMap, ← map_pow, ← aa, map_intCast]
+  apply ρ.injective
+  rw [map_intCast, map_pow, discMap, ← e, sqperm, ← discMap, ← map_pow, ← aa, map_intCast]
 
 private lemma square_disc : δ ^ 2 = -776887 := by
   let ι := algebraMap (𝓞 L) L;

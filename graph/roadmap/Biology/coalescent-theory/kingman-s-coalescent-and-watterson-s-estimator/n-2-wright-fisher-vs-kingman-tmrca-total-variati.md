@@ -4,20 +4,39 @@ In the neutral haploid [Wright–Fisher model](../../population-genetics/wright-
 $1 - 1/M$, independently, so their coalescence time $T$ in generations satisfies $\mathbb P(T > k) = (1 - 1/M)^k$ for $k \in \mathbb N$. Then:
 
 - $T/M$ takes values in the lattice $\frac1M \mathbb N$, a Lebesgue-null set of full $T/M$-probability, so its total-variation distance from $\mathrm{Exp}(1)$ is exactly $1$ for every $M$: no rate in total variation exists.
-- In Kolmogorov distance, $\sup_{x \ge 0} |\mathbb P(T/M > x) - e^{-x}| \le 1/M$. With $a = 1 - 1/M$ and $k = \lfloor Mx \rfloor$, write $a^k - e^{-x} = (a^k - e^{-k/M}) + (e^{-k/M} - e^{-x})$: the first term lies in $[-\frac{1}{eM}, 0]$, since $a \le e^{-1/M}$ and $a\,e^{1/M} \ge 1 - 1/M^2$ (from $(1 - u)e^u \ge (1 - u)(1 + u) = 1 - u^2$ on $[0, 1]$), giving $0 \le e^{-k/M} - a^k \le e^{-k/M} k/M^2 \le \frac{1}{eM}$; the second lies in $[0, 1 - e^{-1/M}] \subseteq [0, \frac1M]$. Having opposite signs, their sum is at most $\frac1M$ in absolute value.
+- In Kolmogorov distance, $\sup_{x \ge 0} |\mathbb P(T/M > x) - e^{-x}| \le 1/M$.
 
-The supremum equals $1 - e^{-1/M}$ and is approached, not attained, as $x \uparrow 1/M$: on $[k/M, (k+1)/M)$ the gap
-$a^k - e^{-x}$ is at most $e^{-k/M}(1 - e^{-1/M}) \le 1 - e^{-1/M}$, with equality in the limit for $k = 0$, while $e^{-k/M} - a^k \le \frac{1}{eM} < 1 - e^{-1/M}$
+The supremum equals $1 - e^{-1/M}$ and is approached, not attained, as $x \uparrow 1/M$
 for $M \ge 2$. This quantifies the [convergence of Wright–Fisher coalescence times to exponential laws](tendsto-no-coal-prob-pow-floor.md) for a pair.
+
+Here $\mathbb N$ includes zero and the geometric waiting time $T$ counts generations up to and including the first merger.
+The rate-one exponential law $\mathrm{Exp}(1)$ is the holding-time law for two lineages in Kingman's coalescent.
+Total variation is the supremum of the absolute difference in probabilities over Borel sets.
 
 ## Depends on
 
 - [Neutral Wright–Fisher transition matrix](../../population-genetics/wright-fisher-markov-chain/wright-fisher.md)
+- [Probability of no coalescence in one Wright–Fisher generation](no-coal-prob.md)
+- [Geometric number of trials](../../../Probability/distributions/discrete/geometric-distribution/geometric-trials-pmf.md)
+- [Holding times of Kingman's coalescent](kingman-times.md)
+- [Exponential law](../../../Probability/stochastic-processes/coalescence-and-consensus-limit-laws/exponential-law.md)
+- [Total variation distance between finite measures](../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
-## Related topics
+## Proof depends on
 
-- [Wright–Fisher coalescence times converge to exponential laws](tendsto-no-coal-prob-pow-floor.md)
+- [Distribution function of an exponential law](../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/measure-real-le-of-has-law-exp-measure.md)
+- [The cdf is continuous exactly at the non-atoms](../../../Probability/distributions/distribution-functions/cumulative-distribution-function/continuous-at-cdf-iff-measure-singleton.md)
+- [Countable sets for measures vanishing on singletons](../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/countable-null.md)
+- [Total variation distance between probability measures is at most one](../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist-le-one.md)
+- [Strict survival probability](../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/survival-eq-one-sub-cdf.md)
+- [Linear lower bound for the exponential](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/add-one-le-exp.md)
 
 ## Sources
 
-- R. Durrett, *Probability Models for DNA Sequence Evolution*, 2nd ed., Springer (2008) (pair coalescence in the Wright–Fisher model). The bounds are derived above and checked numerically for M = 2, …, 200.
+- R. Durrett, *Probability Models for DNA Sequence Evolution*, 2nd ed., Springer (2008) (pair coalescence in the Wright–Fisher model). The bounds are derived here and checked numerically for M = 2, …, 200.
+
+## Expansion
+
+The remaining results are the geometric law of the first merger generation for a Wright–Fisher pair,
+the total variation distance between a countably supported law and an atomless law on the real line,
+and the sharp Kolmogorov distance from a geometric trial count scaled by its success probability to the rate-one exponential law.

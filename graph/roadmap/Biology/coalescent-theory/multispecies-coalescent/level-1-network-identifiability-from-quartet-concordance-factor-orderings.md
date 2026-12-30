@@ -13,7 +13,8 @@ Moreover, if a set $\{a, b, c, d\}$ satisfies the Cycle property but not the Big
 ## Depends on
 
 - [Concordance-factor signatures of cycles in level-1 quartet networks](big-cycle-property-detects-4-cycles.md)
-- [Identifiability of networks under the network multispecies coalescent](network-coalescent-identifiability-questions-spe.md)
+- [Gene-tree topology weights under independent inheritance](fixed-network-coalescent/network-gene-tree-weight.md)
+- [Quartet concordance factors and induced semidirected networks](quartet-concordance-factors-depend-only-on-the-unrooted-quartet-network.md)
 
 ## Proof depends on
 

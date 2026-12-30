@@ -15,8 +15,8 @@ public import MathlibExt.Combinatorics.Enumerative.QRWhitneyNumbers
 public import MathlibExt.NumberTheory.QRDowlingPolynomial
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Order.SuccPred.Nat
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 @[expose] public section
@@ -64,36 +64,8 @@ private theorem pascal_sum_aux
     (g : ℕ → ℂ) (a : ℕ) :
     ∑ j ∈ Finset.range (a + 1 + 1), (Nat.choose (a + 1) j : ℂ) * g j =
       ∑ j ∈ Finset.range (a + 1), (Nat.choose a j : ℂ) * g j +
-      ∑ j ∈ Finset.range (a + 1), (Nat.choose a j : ℂ) * g (j + 1) := by
-  have peel : ∀ (h : ℕ → ℂ) (t : ℕ),
-      ∑ i ∈ Finset.range (t + 1), h i =
-        h 0 + ∑ c ∈ Finset.range t, h (c + 1) := by
-    intro h t
-    rw [Finset.sum_range_succ']
-    exact add_comm _ _
-  have eLHS : ∑ j ∈ Finset.range (a + 1 + 1), (Nat.choose (a + 1) j : ℂ) * g j =
-      g 0 + (∑ j ∈ Finset.range (a + 1), (Nat.choose a j : ℂ) * g (j + 1) +
-        ∑ j ∈ Finset.range (a + 1), (Nat.choose a (j + 1) : ℂ) * g (j + 1)) := by
-    rw [peel _ (a + 1)]
-    simp only [Nat.choose_zero_right, Nat.cast_one, one_mul]
-    congr 1
-    rw [← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro c hc
-    rw [Nat.choose_succ_succ, Nat.cast_add, add_mul]
-  have eR1 : ∑ j ∈ Finset.range (a + 1), (Nat.choose a j : ℂ) * g j =
-      g 0 + ∑ c ∈ Finset.range a, (Nat.choose a (c + 1) : ℂ) * g (c + 1) := by
-    have h1 := peel (fun i => (Nat.choose a i : ℂ) * g i) a
-    simp only [Nat.choose_zero_right, Nat.cast_one, one_mul] at h1
-    exact h1
-  have eSb : ∑ j ∈ Finset.range (a + 1), (Nat.choose a (j + 1) : ℂ) * g (j + 1) =
-      ∑ c ∈ Finset.range a, (Nat.choose a (c + 1) : ℂ) * g (c + 1) := by
-    rw [Finset.sum_range_succ]
-    have hz : (Nat.choose a (a + 1) : ℂ) * g (a + 1) = 0 := by
-      rw [Nat.choose_eq_zero_of_lt (by omega : a < a + 1), Nat.cast_zero,
-        zero_mul]
-    rw [hz, add_zero]
-  linear_combination eLHS - eR1 + eSb
+      ∑ j ∈ Finset.range (a + 1), (Nat.choose a j : ℂ) * g (j + 1) :=
+  Finset.sum_choose_succ_mul (fun i _ => g i) a
 
 /-- **(q, r)-Whitney numbers of the second kind through q-Stirling numbers.** Let
 $m, r, q \in \mathbb{C}$ and write $[k + 1]_q = 1 + q + \dots + q^k$. Let $S$ be a complex-valued

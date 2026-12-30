@@ -10,6 +10,8 @@ A monic polynomial over an absolutely integrally closed ring splits without enla
 ## Changing the ring
 
 - [Quotients of absolutely integrally closed rings](quotients.md)
+- [Clearing polynomial denominators by scaling the roots](clearing-polynomial-denominators.md)
+- [Root scaling preserves and reflects monicity](monic-root-scaling.md)
 - [Localizations of absolutely integrally closed rings](localizations.md)
 - [Recovering absolute integral closedness from a localization](descent.md)
 

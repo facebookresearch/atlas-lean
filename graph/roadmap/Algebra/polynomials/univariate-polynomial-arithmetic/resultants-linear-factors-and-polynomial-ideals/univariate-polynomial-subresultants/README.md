@@ -26,6 +26,7 @@ The resultant gives one scalar. Higher orders keep polynomial information from p
 - [The rank of stacked Bézout matrices gives the degree of a polynomial gcd](https://github.com/facebookresearch/atlas-lean/blob/8a28fbd8b2f686287251f9f8511f3eecfa197147/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/bezout-matrices-and-polynomial-gcds/stacked-rank.md)
 - [Truncating the last column of a subresultant determinant](truncate-subresultant-column.md)
 - [The subresultant at the remainder degree is proportional to the remainder](subresultant-at-remainder-degree.md)
+- [Rescaling the column blocks of the subresultant matrix](rescaling-subresultant-column-blocks.md)
 
 ## Sources
 

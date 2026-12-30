@@ -111,8 +111,36 @@ private theorem sum_odd_neg (n : ℕ) :
       show -(2 * (n : ℤ) + 1) + 1 = -(2 * (n : ℤ)) by ring] at h
     linarith
 
--- The even positions from `-2n` to `2n` give a base phi expansion of `L_{2n+1}`.
-private theorem even_expansion (n : ℕ) :
+-- `1 + ∑_{k ≤ m} F_{2k} = F_{2m+1}`.
+private theorem sum_fib_even (m : ℕ) :
+    ∑ k ∈ Finset.range (m + 1), Nat.fib (2 * k) + 1 = Nat.fib (2 * m + 1) := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    rw [Finset.sum_range_succ, show 2 * (m + 1) + 1 = 2 * m + 1 + 2 by ring, Nat.fib_add_two,
+      show 2 * (m + 1) = 2 * m + 1 + 1 by ring, Nat.fib_add_one (by omega)]
+    rw [show 2 * m + 1 - 1 = 2 * m by omega] at *
+    omega
+
+-- `1 + ∑_{k < n} F_{2k+3} = F_{2n+2}`.
+private theorem sum_fib_odd (n : ℕ) :
+    ∑ k ∈ Finset.range n, Nat.fib (2 * k + 3) + 1 = Nat.fib (2 * n + 2) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    have hf := Nat.fib_add_two (n := 2 * n + 2)
+    rw [show 2 * n + 2 + 1 = 2 * n + 3 by ring] at hf
+    rw [Finset.sum_range_succ, show 2 * (n + 1) + 2 = 2 * n + 2 + 2 by ring, hf]
+    omega
+
+end basePhi_lucas_border_codes
+
+open basePhi_lucas_border_codes in
+/-- **Base phi expansion of a Lucas number of odd index.** For every natural number $n$, the set
+$\{2j : -n \le j \le n\}$ of the even positions from $-2n$ to $2n$ is a base phi expansion (a set
+of positions of the digits $1$) of the Lucas number $L_{2n+1}$; that is,
+$L_{2n+1} = \sum_{j=-n}^{n} \varphi^{2j}$, where $\varphi$ is the golden ratio. -/
+public theorem isBasePhiExpansion_lucasNumber_two_mul_add_one (n : ℕ) :
     IsBasePhiExpansion (lucasNumber (2 * n + 1))
       (insert 0 ((Finset.range n).image (fun i : ℕ => 2 * (i : ℤ) + 2) ∪
         (Finset.range n).image (fun i : ℕ => -(2 * (i : ℤ) + 2)))) := by
@@ -143,9 +171,13 @@ private theorem even_expansion (n : ℕ) :
     push_cast
     ring_nf
 
--- The positions `2n + 1`, `-1, -3, …, -(2n-1)` and `-2n - 2` give a base phi expansion of
--- `L_{2n+1} + 1`.
-private theorem odd_expansion (n : ℕ) :
+open basePhi_lucas_border_codes in
+/-- **Base phi expansion of a Lucas number of odd index plus one.** For every natural number $n$,
+the set $\{2n + 1\} \cup \{-1, -3, \dots, -(2n - 1)\} \cup \{-2n - 2\}$ is a base phi expansion (a
+set of positions of the digits $1$) of $L_{2n+1} + 1$, where $L_k$ is the $k$-th Lucas number;
+that is, $L_{2n+1} + 1 = \varphi^{2n+1} + \sum_{j=1}^{n} \varphi^{1-2j} + \varphi^{-2n-2}$, where
+$\varphi$ is the golden ratio. -/
+public theorem isBasePhiExpansion_lucasNumber_two_mul_add_one_add_one (n : ℕ) :
     IsBasePhiExpansion (lucasNumber (2 * n + 1) + 1)
       (insert (2 * (n : ℤ) + 1) (insert (-(2 * (n : ℤ) + 2))
         ((Finset.range n).image (fun i : ℕ => -(2 * (i : ℤ) + 1))))) := by
@@ -163,37 +195,13 @@ private theorem odd_expansion (n : ℕ) :
       simp only [Finset.mem_insert, Finset.mem_image, Finset.mem_range, not_or, not_exists,
         not_and]
       exact ⟨by omega, fun a _ => by omega⟩
-    have h₃ := pow_add_prev (-(2 * (n : ℤ) + 1))
+    have h₃ := BasePhiRepresentations.pow_add_prev (-(2 * (n : ℤ) + 1))
     rw [show -(2 * (n : ℤ) + 1) - 1 = -(2 * (n : ℤ) + 2) by ring,
       show -(2 * (n : ℤ) + 1) + 1 = -(2 * (n : ℤ)) by ring] at h₃
     rw [basePhiValue_eq_sum, Finset.sum_insert h₂, Finset.sum_insert h₁,
       Finset.sum_image (fun a _ b _ h => by omega), Nat.cast_add, Nat.cast_one,
       ← odd_value]
     linarith [sum_odd_neg n]
-
--- `1 + ∑_{k ≤ m} F_{2k} = F_{2m+1}`.
-private theorem sum_fib_even (m : ℕ) :
-    ∑ k ∈ Finset.range (m + 1), Nat.fib (2 * k) + 1 = Nat.fib (2 * m + 1) := by
-  induction m with
-  | zero => rfl
-  | succ m ih =>
-    rw [Finset.sum_range_succ, show 2 * (m + 1) + 1 = 2 * m + 1 + 2 by ring, Nat.fib_add_two,
-      show 2 * (m + 1) = 2 * m + 1 + 1 by ring, Nat.fib_add_one (by omega)]
-    rw [show 2 * m + 1 - 1 = 2 * m by omega] at *
-    omega
-
--- `1 + ∑_{k < n} F_{2k+3} = F_{2n+2}`.
-private theorem sum_fib_odd (n : ℕ) :
-    ∑ k ∈ Finset.range n, Nat.fib (2 * k + 3) + 1 = Nat.fib (2 * n + 2) := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    have hf := Nat.fib_add_two (n := 2 * n + 2)
-    rw [show 2 * n + 2 + 1 = 2 * n + 3 by ring] at hf
-    rw [Finset.sum_range_succ, show 2 * (n + 1) + 2 = 2 * n + 2 + 2 by ring, hf]
-    omega
-
-end basePhi_lucas_border_codes
 
 open basePhi_lucas_border_codes in
 /-- **Border words and codes of Lucas numbers.** Let $n \ge 1$, and write $F_k$ for the Fibonacci
@@ -232,10 +240,10 @@ public theorem basePhi_lucas_border_codes (n : ℕ) (hn : 1 ≤ n) (S₁ S₂ S�
     ∑ i ∈ S₄.filter (· < 0), Nat.fib (i + 2 * n + 2).toNat = 0 := by
   have hS₁ := (IsBasePhiExpansion.iff_eq_of_bergman_value (pair_expansion n hn).1
     (pair_expansion n hn).2).mp h₁
-  have hS₂ := (IsBasePhiExpansion.iff_eq_of_bergman_value (even_expansion n).1
-    (even_expansion n).2).mp h₂
-  have hS₃ := (IsBasePhiExpansion.iff_eq_of_bergman_value (odd_expansion n).1
-    (odd_expansion n).2).mp h₃
+  have e₂ := isBasePhiExpansion_lucasNumber_two_mul_add_one n
+  have hS₂ := (IsBasePhiExpansion.iff_eq_of_bergman_value e₂.1 e₂.2).mp h₂
+  have e₃ := isBasePhiExpansion_lucasNumber_two_mul_add_one_add_one n
+  have hS₃ := (IsBasePhiExpansion.iff_eq_of_bergman_value e₃.1 e₃.2).mp h₃
   have h₄' : IsBasePhiExpansion (lucasNumber (2 * (n + 1)) - 1) S₄ := h₄
   have hS₄ := (basePhi_trident_splitting (n + 1) (by omega) S₄ _ _ h₄'
     (pair_expansion (n + 1) (by omega)) (pair_zero_expansion (n + 1) (by omega))).1

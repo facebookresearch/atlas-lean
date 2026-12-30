@@ -167,171 +167,51 @@ private theorem three_sumset_card_sq_le {G : Type*} [AddCommGroup G] [LinearOrde
     have ht' := (hf t ht).2.2.2
     rw [hst] at hs'
     exact hs'.symm.trans ht'
+  -- A competing triple bounds the first coordinate, then the second if the first is fixed.
+  have hmin (s : G) (hs : s ∈ T) {a b c : G} (ha : a ∈ A) (hb : b ∈ B) (hc : c ∈ C)
+      (hsum : a + b + c = s) : (f s).1 ≤ a ∧ ((f s).1 = a → (f s).2.1 ≤ b) := by
+    have h := canonicalRep_le hs (r := toLexTriple (a, b, c))
+      (mem_reps_iff.2 ⟨ha, hb, hc, hsum⟩)
+    have hlex := Prod.Lex.le_iff'.1 h
+    exact ⟨hlex.1, fun heq => (Prod.Lex.le_iff'.1 (hlex.2 heq)).1⟩
+  -- For equal pair sums, comparing the first coordinates in both directions suffices:
+  -- cancellation then gives equality of the second coordinates.
+  have card_projection_le (p : G × G × G → G × G) (D : Finset G)
+      (hmem : ∀ s ∈ T, (p (f s)).1 + (p (f s)).2 ∈ D)
+      (hfirst : ∀ s ∈ T, ∀ t ∈ T, (p (f s)).1 + (p (f s)).2 = (p (f t)).1 + (p (f t)).2 →
+        (p (f s)).1 ≤ (p (f t)).1) : (S.image p).card ≤ D.card := by
+    unfold S
+    rw [Finset.image_image]
+    apply Finset.card_le_card_of_injOn (fun x => x.1 + x.2)
+    · intro x hx
+      obtain ⟨s, hs, rfl⟩ := Finset.mem_image.1 hx
+      exact hmem s hs
+    · intro x hx y hy hxy
+      obtain ⟨s, hs, rfl⟩ := Finset.mem_image.1 hx
+      obtain ⟨t, ht, rfl⟩ := Finset.mem_image.1 hy
+      change (p (f s)).1 + (p (f s)).2 = (p (f t)).1 + (p (f t)).2 at hxy
+      have heq := le_antisymm (hfirst s hs t ht hxy) (hfirst t ht s hs hxy.symm)
+      rw [heq] at hxy
+      exact Prod.ext heq (add_left_cancel hxy)
   have h12 : (S.image fun x => (x.1, x.2.1)).card ≤ (A + B).card := by
-    apply Finset.card_le_card_of_injOn (fun x => x.1 + x.2)
-    · intro x hx
-      rcases Finset.mem_image.1 hx with ⟨y, hy, rfl⟩
-      rcases Finset.mem_image.1 hy with ⟨s, hs, rfl⟩
-      exact Finset.mem_add.2 ⟨_, (hf s hs).1, _, (hf s hs).2.1, rfl⟩
-    · intro x hx y hy hxy
-      rcases Finset.mem_image.1 hx with ⟨xs, hxs, rfl⟩
-      rcases Finset.mem_image.1 hy with ⟨ys, hys, rfl⟩
-      rcases Finset.mem_image.1 hxs with ⟨s, hs, rfl⟩
-      rcases Finset.mem_image.1 hys with ⟨t, ht, rfl⟩
-      have hfs := hf s hs
-      have hft := hf t ht
-      change (f s).1 + (f s).2.1 = (f t).1 + (f t).2.1 at hxy
-      let altS := toLexTriple ((f t).1, ((f t).2.1, (f s).2.2))
-      let altT := toLexTriple ((f s).1, ((f s).2.1, (f t).2.2))
-      have haltS : altS ∈ reps A B C s := by
-        apply mem_reps_iff.2
-        simp only [altS, ofLexTriple_toLexTriple]
-        refine ⟨hft.1, hft.2.1, hfs.2.2.1, ?_⟩
-        exact (congrArg (· + (f s).2.2) hxy.symm).trans hfs.2.2.2
-      have haltT : altT ∈ reps A B C t := by
-        apply mem_reps_iff.2
-        simp only [altT, ofLexTriple_toLexTriple]
-        refine ⟨hfs.1, hfs.2.1, hft.2.2.1, ?_⟩
-        exact (congrArg (· + (f t).2.2) hxy).trans hft.2.2.2
-      have hleS := canonicalRep_le (by simpa [T] using hs) haltS
-      have hleT := canonicalRep_le (by simpa [T] using ht) haltT
-      have hcanS : toLexTriple (f s) = canonicalRep A B C s := by simp [f]
-      have hcanT : toLexTriple (f t) = canonicalRep A B C t := by simp [f]
-      rw [← hcanS] at hleS
-      rw [← hcanT] at hleT
-      have hpairs : toLex ((f s).1, (f s).2.1) ≤ toLex ((f t).1, (f t).2.1) := by
-        simp only [toLexTriple, altS, Prod.Lex.toLex_le_toLex] at hleS ⊢
-        rcases hleS with ha | ⟨ha, hbc⟩
-        · exact Or.inl ha
-        · refine Or.inr ⟨ha, ?_⟩
-          rcases hbc with hb | ⟨hb, _⟩
-          · exact hb.le
-          · exact hb.le
-      have hpairt : toLex ((f t).1, (f t).2.1) ≤ toLex ((f s).1, (f s).2.1) := by
-        simp only [toLexTriple, altT, Prod.Lex.toLex_le_toLex] at hleT ⊢
-        rcases hleT with ha | ⟨ha, hbc⟩
-        · exact Or.inl ha
-        · refine Or.inr ⟨ha, ?_⟩
-          rcases hbc with hb | ⟨hb, _⟩
-          · exact hb.le
-          · exact hb.le
-      exact congrArg ofLex (le_antisymm hpairs hpairt)
+    refine card_projection_le _ _ (fun s hs => Finset.add_mem_add (hf s hs).1 (hf s hs).2.1) ?_
+    intro s hs t ht h
+    change (f s).1 + (f s).2.1 = (f t).1 + (f t).2.1 at h
+    refine (hmin s hs (hf t ht).1 (hf t ht).2.1 (hf s hs).2.2.1 ?_).1
+    rw [← h, (hf s hs).2.2.2]
   have h23 : (S.image fun x => x.2).card ≤ (B + C).card := by
-    apply Finset.card_le_card_of_injOn (fun x => x.1 + x.2)
-    · intro x hx
-      rcases Finset.mem_image.1 hx with ⟨y, hy, rfl⟩
-      rcases Finset.mem_image.1 hy with ⟨s, hs, rfl⟩
-      exact Finset.mem_add.2 ⟨_, (hf s hs).2.1, _, (hf s hs).2.2.1, rfl⟩
-    · intro x hx y hy hxy
-      rcases Finset.mem_image.1 hx with ⟨xs, hxs, rfl⟩
-      rcases Finset.mem_image.1 hy with ⟨ys, hys, rfl⟩
-      rcases Finset.mem_image.1 hxs with ⟨s, hs, rfl⟩
-      rcases Finset.mem_image.1 hys with ⟨t, ht, rfl⟩
-      have hfs := hf s hs
-      have hft := hf t ht
-      change (f s).2.1 + (f s).2.2 = (f t).2.1 + (f t).2.2 at hxy
-      let altS := toLexTriple ((f s).1, ((f t).2.1, (f t).2.2))
-      let altT := toLexTriple ((f t).1, ((f s).2.1, (f s).2.2))
-      have haltS : altS ∈ reps A B C s := by
-        apply mem_reps_iff.2
-        simp only [altS, ofLexTriple_toLexTriple]
-        refine ⟨hfs.1, hft.2.1, hft.2.2.1, ?_⟩
-        calc
-          (f s).1 + (f t).2.1 + (f t).2.2 =
-              (f s).1 + ((f t).2.1 + (f t).2.2) := add_assoc _ _ _
-          _ = (f s).1 + ((f s).2.1 + (f s).2.2) :=
-            congrArg ((f s).1 + ·) hxy.symm
-          _ = (f s).1 + (f s).2.1 + (f s).2.2 := (add_assoc _ _ _).symm
-          _ = s := hfs.2.2.2
-      have haltT : altT ∈ reps A B C t := by
-        apply mem_reps_iff.2
-        simp only [altT, ofLexTriple_toLexTriple]
-        refine ⟨hft.1, hfs.2.1, hfs.2.2.1, ?_⟩
-        calc
-          (f t).1 + (f s).2.1 + (f s).2.2 =
-              (f t).1 + ((f s).2.1 + (f s).2.2) := add_assoc _ _ _
-          _ = (f t).1 + ((f t).2.1 + (f t).2.2) :=
-            congrArg ((f t).1 + ·) hxy
-          _ = (f t).1 + (f t).2.1 + (f t).2.2 := (add_assoc _ _ _).symm
-          _ = t := hft.2.2.2
-      have hleS := canonicalRep_le (by simpa [T] using hs) haltS
-      have hleT := canonicalRep_le (by simpa [T] using ht) haltT
-      have hcanS : toLexTriple (f s) = canonicalRep A B C s := by simp [f]
-      have hcanT : toLexTriple (f t) = canonicalRep A B C t := by simp [f]
-      rw [← hcanS] at hleS
-      rw [← hcanT] at hleT
-      have hpairs : toLex ((f s).2.1, (f s).2.2) ≤
-          toLex ((f t).2.1, (f t).2.2) := by
-        simp only [toLexTriple, altS, Prod.Lex.toLex_le_toLex] at hleS
-        rcases hleS with hbad | ⟨_, hgood⟩
-        · exact (lt_irrefl _ hbad).elim
-        · exact Prod.Lex.toLex_le_toLex.2 hgood
-      have hpairt : toLex ((f t).2.1, (f t).2.2) ≤
-          toLex ((f s).2.1, (f s).2.2) := by
-        simp only [toLexTriple, altT, Prod.Lex.toLex_le_toLex] at hleT
-        rcases hleT with hbad | ⟨_, hgood⟩
-        · exact (lt_irrefl _ hbad).elim
-        · exact Prod.Lex.toLex_le_toLex.2 hgood
-      exact congrArg ofLex (le_antisymm hpairs hpairt)
+    refine card_projection_le _ _ (fun s hs => Finset.add_mem_add (hf s hs).2.1 (hf s hs).2.2.1) ?_
+    intro s hs t ht h
+    change (f s).2.1 + (f s).2.2 = (f t).2.1 + (f t).2.2 at h
+    refine (hmin s hs (hf s hs).1 (hf t ht).2.1 (hf t ht).2.2.1 ?_).2 rfl
+    rw [add_assoc, ← h, ← add_assoc, (hf s hs).2.2.2]
   have h13 : (S.image fun x => (x.1, x.2.2)).card ≤ (C + A).card := by
-    apply Finset.card_le_card_of_injOn (fun x => x.2 + x.1)
-    · intro x hx
-      rcases Finset.mem_image.1 hx with ⟨y, hy, rfl⟩
-      rcases Finset.mem_image.1 hy with ⟨s, hs, rfl⟩
-      exact Finset.mem_add.2 ⟨_, (hf s hs).2.2.1, _, (hf s hs).1, rfl⟩
-    · intro x hx y hy hxy
-      rcases Finset.mem_image.1 hx with ⟨xs, hxs, rfl⟩
-      rcases Finset.mem_image.1 hy with ⟨ys, hys, rfl⟩
-      rcases Finset.mem_image.1 hxs with ⟨s, hs, rfl⟩
-      rcases Finset.mem_image.1 hys with ⟨t, ht, rfl⟩
-      have hfs := hf s hs
-      have hft := hf t ht
-      change (f s).2.2 + (f s).1 = (f t).2.2 + (f t).1 at hxy
-      have hac : (f s).1 + (f s).2.2 = (f t).1 + (f t).2.2 := by
-        simpa [add_comm] using hxy
-      let altS := toLexTriple ((f t).1, ((f s).2.1, (f t).2.2))
-      let altT := toLexTriple ((f s).1, ((f t).2.1, (f s).2.2))
-      have haltS : altS ∈ reps A B C s := by
-        apply mem_reps_iff.2
-        simp only [altS, ofLexTriple_toLexTriple]
-        refine ⟨hft.1, hfs.2.1, hft.2.2.1, ?_⟩
-        calc
-          (f t).1 + (f s).2.1 + (f t).2.2 =
-              ((f t).1 + (f t).2.2) + (f s).2.1 := by ac_rfl
-          _ = ((f s).1 + (f s).2.2) + (f s).2.1 :=
-            congrArg (· + (f s).2.1) hac.symm
-          _ = (f s).1 + (f s).2.1 + (f s).2.2 := by ac_rfl
-          _ = s := hfs.2.2.2
-      have haltT : altT ∈ reps A B C t := by
-        apply mem_reps_iff.2
-        simp only [altT, ofLexTriple_toLexTriple]
-        refine ⟨hfs.1, hft.2.1, hfs.2.2.1, ?_⟩
-        calc
-          (f s).1 + (f t).2.1 + (f s).2.2 =
-              ((f s).1 + (f s).2.2) + (f t).2.1 := by ac_rfl
-          _ = ((f t).1 + (f t).2.2) + (f t).2.1 :=
-            congrArg (· + (f t).2.1) hac
-          _ = (f t).1 + (f t).2.1 + (f t).2.2 := by ac_rfl
-          _ = t := hft.2.2.2
-      have hleS := canonicalRep_le (by simpa [T] using hs) haltS
-      have hleT := canonicalRep_le (by simpa [T] using ht) haltT
-      have hcanS : toLexTriple (f s) = canonicalRep A B C s := by simp [f]
-      have hcanT : toLexTriple (f t) = canonicalRep A B C t := by simp [f]
-      rw [← hcanS] at hleS
-      rw [← hcanT] at hleT
-      have ha : (f s).1 ≤ (f t).1 := by
-        simp only [toLexTriple, altS, Prod.Lex.toLex_le_toLex] at hleS
-        rcases hleS with ha | ⟨ha, _⟩
-        · exact ha.le
-        · exact ha.le
-      have hat : (f t).1 ≤ (f s).1 := by
-        simp only [toLexTriple, altT, Prod.Lex.toLex_le_toLex] at hleT
-        rcases hleT with ha | ⟨ha, _⟩
-        · exact ha.le
-        · exact ha.le
-      have haeq : (f s).1 = (f t).1 := le_antisymm ha hat
-      rw [haeq] at hac
-      rw [haeq, add_left_cancel hac]
+    rw [add_comm C A]
+    refine card_projection_le _ _ (fun s hs => Finset.add_mem_add (hf s hs).1 (hf s hs).2.2.1) ?_
+    intro s hs t ht h
+    change (f s).1 + (f s).2.2 = (f t).1 + (f t).2.2 at h
+    refine (hmin s hs (hf t ht).1 (hf s hs).2.1 (hf t ht).2.2.1 ?_).1
+    rw [add_right_comm, ← h, add_right_comm, (hf s hs).2.2.2]
   have hproj := card_sq_le_card_projections S
   calc
     T.card ^ 2 = S.card ^ 2 := by rw [hcard]

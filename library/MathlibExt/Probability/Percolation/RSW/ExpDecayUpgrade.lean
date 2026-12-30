@@ -109,10 +109,10 @@ theorem rxd_value_lt_one_of_stretched (a : ℕ → ℝ) (α : ℝ)
   linarith
 
 /-- For an antitone submultiplicative sequence in `[0, 1]`, stretched-exponential decay
-`a n ≤ exp (-n ^ α)` implies exponential decay. (Only `a 1 < 1` is used, so `hα` is not needed.) -/
+`a n ≤ exp (-n ^ α)` implies exponential decay for any real `α` (only `a 1 < 1` is used). -/
 theorem rxd_exp_decay_of_stretched (a : ℕ → ℝ)
     (hnn : ∀ n, 0 ≤ a n) (hle1 : ∀ n, a n ≤ 1) (hanti : Antitone a)
-    (α : ℝ) (_hα : 0 < α) (hstr : ∀ n, a n ≤ Real.exp (-(((n : ℝ)) ^ α)))
+    (α : ℝ) (hstr : ∀ n, a n ≤ Real.exp (-(((n : ℝ)) ^ α)))
     (hsub : ∀ m n, a (m + n) ≤ a m * a n) :
     ∃ c > 0, ∃ C > 0, ∀ n, a n ≤ C * Real.exp (-c * n) :=
   rxd_submultiplicative_forces_exp_decay a hnn hle1 hanti hsub 1 Nat.one_pos

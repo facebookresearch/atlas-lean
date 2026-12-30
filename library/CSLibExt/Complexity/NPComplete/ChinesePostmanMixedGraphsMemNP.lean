@@ -11,6 +11,7 @@ module
 public import CSLibExt.Complexity.NPComplete.ChinesePostmanMixedGraphsDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
@@ -18,6 +19,7 @@ import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PairEncodingConverter
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameHelpers
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
@@ -58,9 +60,8 @@ bound `B`.
   polynomial-time.
 * `chinesePostmanMixedGraphs_mem_NP`: CHINESE POSTMAN FOR MIXED GRAPHS belongs to NP.
 
-`natStep`, `natFinish`, `scan_nat_aux` and `scan_nat` are adapted from the private helpers of the
-same names in `CSLibExt.Complexity.NPComplete.KAnonymityMemNP`, and `frames_of_decode` is the
-forward direction of its private `bitDecode_list_iff`, whose reverse direction `decode_frames`
+`frames_of_decode` is the forward direction of `bitDecode_list_iff` in
+`CSLibExt.Complexity.NPComplete.KAnonymityMemNP`, whose reverse direction `decode_frames`
 follows; `frames_of_decode` and `frameAt_of_le` are also adapted from the private
 `blocks_of_decode` of `CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop`. `verify`,
 `decodeNat_eq_of_decode`, `verify_of_decode`, `verify_of_decode_none_left`,
@@ -645,15 +646,8 @@ private def coveredByRaw (flag : Bool) (c e : List Bool) : Bool :=
 private def lensRaw (c s l : List Bool) : Bool :=
   decide (decodeNat l = decodeNat (lenRaw (edgeOfRaw c s)))
 
--- The scan that makes a binary payload canonical: copy it, and end it with `true` if it ends
--- with `false`.
-private def natStep : Option Bool → Bool → Option Bool × List Bool := fun _ b => (some b, [b])
-
-private def natFinish : Option Bool → List Bool
-  | some false => [true]
-  | _ => []
-
 -- The SUBSET-SUM encoding of the bound `K` and the numbers `lens` and `slack`, made canonical.
+open KAnonymity (natStep natFinish) in
 private def sumRaw (K lens slack : List Bool) : List Bool :=
   delimit (normalizeNat K) ++ (frameMap natStep natFinish none lens ++ delimit (normalizeNat slack))
 
@@ -688,12 +682,7 @@ private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ} (h : bitDecode 
   Option.some.inj h
 
 private theorem isEmpty_eq (p : List Bool) : p.isEmpty = !decide (0 < decodeNat p) := by
-  cases p with
-  | nil => rfl
-  | cons b p =>
-    have : decodeNat (b :: p) ≠ 0 := fun h => by simpa using (decodeNat_eq_zero_iff _).mp h
-    simp only [List.isEmpty_cons, Nat.pos_iff_ne_zero, ne_eq, this, not_false_eq_true,
-      decide_true, Bool.not_true]
+  rw [← Cslib.Complexity.PolynomialEncoding.FrameHelpers.notEmpty_eq, Bool.not_not]
 
 -- A raw list that decodes is the frames of payloads that decode to its elements.
 private theorem frames_of_decode {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α}
@@ -960,25 +949,7 @@ private theorem lensRaw_eq {i : ChinesePostmanMixedGraphsInstance} {A E s l : Li
     lensRaw (delimit A ++ E) s l = decide (n = stepLength i st) := by
   rw [lensRaw, len_raw hA hE hs, decodeNat_eq_of_decode hl]
 
-private theorem scan_nat_aux : ∀ (q : Option Bool) (p : List Bool),
-    scan natStep natFinish q p = p ++ natFinish (p.getLast?.or q)
-  | q, [] => by simp [scan]
-  | q, b :: p => by
-    rw [scan, natStep]
-    simp only [List.cons_append, List.nil_append, scan_nat_aux (some b) p]
-    cases p with
-    | nil => rfl
-    | cons c p =>
-      cases h : (c :: p).getLast? with
-      | none => simp at h
-      | some x => simp [h]
-
-private theorem scan_nat (p : List Bool) : scan natStep natFinish none p = normalizeNat p := by
-  rw [scan_nat_aux, normalizeNat]
-  cases h : p.getLast? with
-  | none => simp [natFinish]
-  | some c => cases c <;> simp [natFinish]
-
+open KAnonymity (natStep natFinish scan_nat) in
 private theorem sumOkRaw_eq {K lens slack : List Bool} {ls : List ℕ}
     (hl : bitDecode (α := List ℕ) lens = some ls) :
     sumOkRaw K lens slack = decide (ls.sum + decodeNat slack = decodeNat K) := by
@@ -1091,6 +1062,7 @@ private theorem polyNodup {E : List Bool → List Bool} (hE : IsPolyTime E) :
     (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true, true])).comp
     (Cslib.Complexity.PolynomialEncoding.FrameCount.isPolyTime_countCheck false)
 
+open KAnonymity (natStep natFinish) in
 private theorem polySumOk {K lens slack : List Bool → List Bool} (hK : IsPolyTime K)
     (hl : IsPolyTime lens) (hs : IsPolyTime slack) :
     IsPolyTime fun s => sumOkRaw (K s) (lens s) (slack s) := by

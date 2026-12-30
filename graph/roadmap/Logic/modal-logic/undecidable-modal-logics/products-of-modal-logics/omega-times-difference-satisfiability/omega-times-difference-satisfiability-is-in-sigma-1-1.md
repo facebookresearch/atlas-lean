@@ -15,11 +15,17 @@ The source's claims beyond the statement above. Hampson and Kurucz give the uppe
 
 ## Proof depends on
 
-None.
+- [Countability of a first-order language](../../../../model-theory/categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/card-le-aleph0-iff.md)
+- [Downward Löwenheim–Skolem](../../../../model-theory/categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/exists-elementary-substructure-card-le-o.md)
+- [Computability of pairing](../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/computable-pair.md)
+- [Computability of the first projection](../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/computable-unpair-fst.md)
+- [Computability of the second projection](../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/computable-unpair-snd.md)
 
 ## Expansion
 
-The source's proof is the one sentence paraphrased in the Remarks above. A difference frame may be uncountable, while a $\Sigma^1_1$ definition quantifies over sets of natural numbers, so the argument also needs that a formula satisfied in a model based on $\langle\omega, <\rangle \times \langle W, \neq\rangle$ is satisfied in one whose set $W$ is countable, and that truth of a formula at a point of a model on $\langle\omega, <\rangle \times \langle W, \neq\rangle$ with $W \subseteq \omega$ is arithmetical in the valuation, uniformly in the formula. A good expansion gives these two steps pages from a settled source and links them under `## Proof depends on`. A lead for the first step is the closure of a set of points under witnesses for the $\Diamond_1$-subformulas, which Hampson and Kurucz use for finite linear orders in the proof of their Claim 3.10 (p. 13).
+The first step concerns a model with possibly uncountable $W$ and a point $(n,w)$ satisfying the input formula. Find a countable subset $D \subseteq W$ (possibly finite) containing $w$ such that the formula still holds at $(n,w)$ in the model restricted to $\omega \times D$. A lead for the first step is the closure of a set of points under witnesses for the $\Diamond_1$-subformulas, which Hampson and Kurucz use for finite linear orders in the proof of their Claim 3.10 (p. 13).
+
+For nonempty $W \subseteq \omega$, the second step is to show that a formula holds at a point of $\omega \times W$ exactly when there exists a binary oracle satisfying a condition arithmetical in $W$, the valuation and the oracle, uniformly in the point and the formula code.
 
 ## Sources
 

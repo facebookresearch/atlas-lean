@@ -55,7 +55,7 @@ variable {M : MDP S A ℝ} {γ : ℝ}
 omit [DecidableEq S] in
 /-- The difference of two values of a policy's Bellman operator is `γ P^π` applied to the
 difference of the arguments. -/
-private theorem policyBellman_sub_policyBellman (π : S → A) (V W : S → ℝ) :
+theorem policyBellman_sub_policyBellman (π : S → A) (V W : S → ℝ) :
     policyBellman M γ π V - policyBellman M γ π W = γ • (transitionMatrix M π *ᵥ (V - W)) := by
   funext s
   simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, policyBellman, qValue, mulVec,
@@ -64,7 +64,7 @@ private theorem policyBellman_sub_policyBellman (π : S → A) (V W : S → ℝ)
 
 omit [DecidableEq S] in
 /-- For matrices `A`, `B` with nonnegative entries, `A u - B u ≤ (A + B) |u|`. -/
-private theorem sub_mulVec_le_add_mulVec_abs {A B : Matrix S S ℝ} (hA : ∀ i j, 0 ≤ A i j)
+theorem sub_mulVec_le_add_mulVec_abs {A B : Matrix S S ℝ} (hA : ∀ i j, 0 ≤ A i j)
     (hB : ∀ i j, 0 ≤ B i j) (u : S → ℝ) : A *ᵥ u - B *ᵥ u ≤ (A + B) *ᵥ |u| := by
   rw [add_mulVec, sub_eq_add_neg, ← mulVec_neg]
   exact add_le_add (mulVec_mono A hA _ _ (le_abs_self u)) (mulVec_mono B hB _ _ (neg_le_abs u))
@@ -84,7 +84,7 @@ private theorem mulVec_abs_mem_Icc {R : Matrix S S ℝ} (hR : R ∈ rowStochasti
 
 /-- The product `Q (j + len - 1) * ⋯ * Q j` of a stretch of a sequence of matrices, the identity
 when `len = 0`. -/
-private noncomputable def stageProd (Q : ℕ → Matrix S S ℝ) (j len : ℕ) : Matrix S S ℝ :=
+noncomputable def stageProd (Q : ℕ → Matrix S S ℝ) (j len : ℕ) : Matrix S S ℝ :=
   ((List.range' j len).reverse.map Q).prod
 
 private theorem stageProd_zero (Q : ℕ → Matrix S S ℝ) (j : ℕ) : stageProd Q j 0 = 1 := by
@@ -94,7 +94,13 @@ private theorem stageProd_succ (Q : ℕ → Matrix S S ℝ) (j len : ℕ) :
     stageProd Q j (len + 1) = Q (j + len) * stageProd Q j len := by
   simp [stageProd, List.range'_concat]
 
-private theorem stageProd_const (P : Matrix S S ℝ) (j len : ℕ) :
+/-- **The product of a stretch of a constant sequence of matrices is a power.** For a finite set
+$S$, a real matrix $P$ indexed by $S \times S$ and integers $j, n \ge 0$, the product of the $n$
+terms from the index $j$ on of the constant sequence $P, P, \dots$ is $P^n$, the identity matrix
+when $n = 0$.
+
+Source: derived here. -/
+theorem stageProd_const (P : Matrix S S ℝ) (j len : ℕ) :
     stageProd (fun _ => P) j len = P ^ len := by
   induction len with
   | zero => rw [stageProd_zero, pow_zero]
@@ -107,7 +113,7 @@ private theorem stageProd_mem {Q : ℕ → Matrix S S ℝ} (hQ : ∀ j, Q j ∈ 
   | succ len ih => rw [stageProd_succ]; exact mul_mem (hQ _) ih
 
 /-- The unrolled form of the recursion `x (n + 1) = γ • (Q n *ᵥ x n) + e n` from `x 0 = x0`. -/
-private noncomputable def unrolled (Q : ℕ → Matrix S S ℝ) (γ : ℝ) (e : ℕ → S → ℝ) (x0 : S → ℝ)
+noncomputable def unrolled (Q : ℕ → Matrix S S ℝ) (γ : ℝ) (e : ℕ → S → ℝ) (x0 : S → ℝ)
     (n : ℕ) : S → ℝ :=
   ∑ k ∈ Finset.range n, γ ^ (n - 1 - k) • (stageProd Q (k + 1) (n - 1 - k) *ᵥ e k) +
     γ ^ n • (stageProd Q 0 n *ᵥ x0)
@@ -135,7 +141,15 @@ private theorem unrolled_succ (Q : ℕ → Matrix S S ℝ) (γ : ℝ) (e : ℕ �
     one_smul, stageProd_zero, one_mulVec]
   abel
 
-private theorem le_unrolled {Q : ℕ → Matrix S S ℝ} (hQ : ∀ j a b, 0 ≤ Q j a b) (hγ0 : 0 ≤ γ)
+/-- **A recursive upper bound with nonnegative matrices is at most its unrolled form.** Let $S$ be a
+finite set, $Q_0, Q_1, \dots$ real matrices indexed by $S \times S$ with nonnegative entries,
+$\gamma \ge 0$, and $x_0, x_1, \dots$ and $e_0, e_1, \dots$ vectors in $\mathbb{R}^S$ with $x_{k+1}
+\le \gamma Q_k x_k + e_k$ entry by entry for every $k$. Then for every $n \ge 0$, entry by entry,
+$$x_n \le \gamma^n Q_{n-1} \cdots Q_0\, x_0 + \sum_{i < n} \gamma^{n-1-i} Q_{n-1} \cdots Q_{i+1}\,
+e_i,$$ an empty product being the identity matrix.
+
+Source: derived here. -/
+theorem le_unrolled {Q : ℕ → Matrix S S ℝ} (hQ : ∀ j a b, 0 ≤ Q j a b) (hγ0 : 0 ≤ γ)
     (x e : ℕ → S → ℝ) (h : ∀ n, x (n + 1) ≤ γ • (Q n *ᵥ x n) + e n) (n : ℕ) :
     x n ≤ unrolled Q γ e (x 0) n := by
   induction n with
@@ -176,7 +190,7 @@ private theorem shifted_sub_shifted_le {QA QB : ℕ → Matrix S S ℝ}
 
 /-- For a row-stochastic `P` and `0 ≤ γ < 1`, `(1 - γ P)⁻¹ c` is the value of the Markov reward
 process with transition matrix `P` and reward `c`. -/
-private theorem inv_mulVec_eq_mrpValue {P : Matrix S S ℝ} (hP : P ∈ rowStochastic ℝ S)
+theorem inv_mulVec_eq_mrpValue {P : Matrix S S ℝ} (hP : P ∈ rowStochastic ℝ S)
     (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) (c : S → ℝ) :
     (1 - γ • P)⁻¹ *ᵥ c = mrpValue P hP hγ0 hγ1 c := by
   have key : ∀ d, (1 - γ • P) *ᵥ mrpValue P hP hγ0 hγ1 d = d := by

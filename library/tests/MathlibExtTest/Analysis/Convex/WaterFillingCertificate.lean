@@ -78,7 +78,7 @@ example :
     · show (0 : ℝ) ≤ 1; norm_num
     · show (0 : ℝ) ≤ 1 / 4; norm_num
   rw [← h.2]
-  exact (isMaxOn_waterFilling hlam (by norm_num) h.1).2
+  exact (isMaxOn_waterFilling hlam h.1).2
 
 /-- Its value is `log (3 · 3/2 · 1) / (2 log 2) = log (9/2) / (2 log 2)` bits. -/
 theorem sumRateBits_twoActive_oneInactive :
@@ -135,7 +135,7 @@ theorem isMaxOn_oneZeroMode :
     · show (0 : ℝ) ≤ 1; norm_num
     · show (0 : ℝ) ≤ 0; norm_num
   have h3 : IsMaxOn (sumRateBits ![(1 : ℝ), 0]) (powerFeasible 1) ![1, 0] := by
-    have hmain := (isMaxOn_waterFilling hlam (by norm_num) h1).2
+    have hmain := (isMaxOn_waterFilling hlam h1).2
     rwa [h2] at hmain
   exact ⟨h1, h2, h3⟩
 

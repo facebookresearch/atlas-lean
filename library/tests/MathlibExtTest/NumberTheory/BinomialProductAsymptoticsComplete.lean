@@ -41,7 +41,7 @@ example :
     Tendsto (fun a : ℕ => (a : ℝ) ^ (-((1 : ℝ) * (1 + 1) / 2)) *
         ∏ ν ∈ Finset.Icc 1 1, ((a * ν).choose ν : ℝ))
       atTop (𝓝 (∏ ν ∈ Finset.Icc 1 1, ((1 : ℕ).choose ν : ℝ))) := by
-  simpa using (tendsto_binomialProduct_limit_row 1 (by omega) 1 (by norm_num)).2.1
+  simpa using (tendsto_binomialProduct_limit_row 1 1 (by norm_num)).2.1
 
 -- Negative check: the strict upper bound `< 1` in `factorialProductConstant_ratio_mem_Ico` fails
 -- when `b = a` (for `a = 1, b = 1`, `F_1 / (F_1 * F_0) = 1` since `F_0 = 1`).

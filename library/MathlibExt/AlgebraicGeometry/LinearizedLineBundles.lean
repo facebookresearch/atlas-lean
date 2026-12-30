@@ -185,10 +185,6 @@ variable {G X} {Y : Over S} (Q : CategoricalQuotient G X Y)
 def descend {Z : Over S} (f : X ⟶ Z) (hf : γ[G,X] ≫ f = snd G X ≫ f) : Y ⟶ Z :=
   (Q.universal Z f hf).choose
 
-theorem quotient_descend {Z : Over S} (f : X ⟶ Z)
-    (hf : γ[G,X] ≫ f = snd G X ≫ f) : Q.quotient ≫ Q.descend f hf = f :=
-  (Q.universal Z f hf).choose_spec.1
-
 end CategoricalQuotient
 
 end MathlibExt.AlgebraicGeometry.LinearizedLineBundles

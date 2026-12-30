@@ -8,10 +8,6 @@ The code defines random elements $W$ of $[M]$, $X$ of $\mathcal X$, $Y$ of $\mat
 
 $$\mathbb P[W = m, X \in A, Y \in B, \hat W = \hat m] = \frac{1}{M} \int_A \int_B P_{\hat W \mid Y}(\{\hat m\} \mid y) \, P_{Y \mid X}(dy \mid x) \, P_{X \mid W}(dx \mid m).$$
 
-## Depends on
-
-- [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
-
 ## Sources
 
 - Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, Cambridge University Press, 2025, [doi:10.1017/9781108966351](https://doi.org/10.1017/9781108966351); read in the authors' prepublication copy of 16 August 2024, <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>, with that copy's page numbers: Section 17.1, Definition 17.1 and (17.1), pp. 342–343; Markov kernels, Definition 2.10, p. 29.

@@ -27,8 +27,9 @@ term is a loss of the values `f(xᵢ)` alone.
 ## Main results
 
 * `svmRisk`: the soft-margin SVM objective with offset.
-* `exists_eq_kernelExpansion_of_isMinimizer_svmRisk`: every minimizer `(f, b)` of `svmRisk`
-  has `f` a kernel expansion at the training inputs.
+* `exists_eq_kernelExpansion_of_isMinimizer_svmRisk`: if `f` minimizes `svmRisk` at a fixed
+  offset `b`, then `f` is a kernel expansion at the training inputs; in particular this holds
+  for every joint minimizer `(f, b)` over functions and offsets.
 
 ## References
 
@@ -57,16 +58,18 @@ noncomputable def svmRisk (x : Fin m → X) (y : Fin m → ℝ) (lam : ℝ) (f :
 variable {H}
 
 /-- **The support vector expansion** (Schölkopf, Herbrich and Smola, *A generalized
-representer theorem*, COLT 2001, Theorem 1 and Example 2). If `(f, b)` minimizes the
-soft-margin SVM objective `(1/λ) ∑ᵢ max(0, 1 - yᵢ (f(xᵢ) + b)) + ‖f‖²` over all functions `g`
-of the RKHS and all offsets `c`, then `f = ∑ᵢ αᵢ k(·, xᵢ)` for some coefficients `αᵢ`. -/
+representer theorem*, COLT 2001, Theorem 1 and Example 2). If, for a fixed offset `b`, `f`
+minimizes the soft-margin SVM objective `(1/λ) ∑ᵢ max(0, 1 - yᵢ (g(xᵢ) + b)) + ‖g‖²` over all
+functions `g` of the RKHS, then `f = ∑ᵢ αᵢ k(·, xᵢ)` for some coefficients `αᵢ`. The setting of
+Example 2, where `(f, b)` minimizes the objective jointly over all functions `g` and all offsets
+`c`, is a special case: take `c = b` in the joint inequality. -/
 theorem exists_eq_kernelExpansion_of_isMinimizer_svmRisk {x : Fin m → X} {y : Fin m → ℝ}
     {lam : ℝ} {f : H} {b : ℝ}
-    (hf : ∀ (g : H) (c : ℝ), svmRisk H x y lam f b ≤ svmRisk H x y lam g c) :
+    (hf : ∀ g : H, svmRisk H x y lam f b ≤ svmRisk H x y lam g b) :
     ∃ α : Fin m → ℝ, f = kernelExpansion H x α := by
   refine exists_eq_kernelExpansion_of_isMinimizer
     (L := fun v => lam⁻¹ * ∑ i, max 0 (1 - y i * (v i + b))) (Ω := fun t => t ^ 2)
-    ?_ fun g => hf g b
+    ?_ fun g => hf g
   intro s hs t ht hst
   exact pow_lt_pow_left₀ hst hs two_ne_zero
 

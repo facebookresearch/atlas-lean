@@ -45,7 +45,7 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 /-- With two colors, only the empty path, an edge, or two differently colored edges can
 witness rainbow connectivity. -/
-private theorem rainbow_iff {n : ℕ} {G : SimpleGraph (Fin n)} (c : G.EdgeLabeling (Fin 2)) :
+theorem rainbow_iff {n : ℕ} {G : SimpleGraph (Fin n)} (c : G.EdgeLabeling (Fin 2)) :
     IsRainbowConnected c ↔ ∀ u v, u = v ∨ G.Adj u v ∨
       ∃ z, ∃ h : G.Adj u z, ∃ k : G.Adj z v, c.get u z h ≠ c.get z v k := by
   constructor

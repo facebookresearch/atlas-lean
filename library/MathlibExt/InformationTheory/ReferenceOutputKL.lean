@@ -16,6 +16,7 @@ public import Mathlib.Probability.Kernel.Disintegration.StandardBorel
 public import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.Probability.Distributions.Gaussian.Real
+import MathlibExt.InformationTheory.ConditionalKLDivergence
 
 /-!
 # Reference-output KL identity
@@ -42,17 +43,8 @@ open _root_.InformationTheory
 /-- KL divergence is invariant under the coordinate swap `X × Y ≃ Y × X`. -/
 theorem klDiv_map_swap {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (μ ν : Measure (X × Y)) [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
-    klDiv (μ.map Prod.swap) (ν.map Prod.swap) = klDiv μ ν := by
-  apply le_antisymm
-  · exact klDiv_map_le _ _ measurable_swap
-  · have h1 : (μ.map Prod.swap).map Prod.swap = μ := by
-      rw [Measure.map_map measurable_swap measurable_swap]
-      simp
-    have h2 : (ν.map Prod.swap).map Prod.swap = ν := by
-      rw [Measure.map_map measurable_swap measurable_swap]
-      simp
-    have h := klDiv_map_le (μ.map Prod.swap) (ν.map Prod.swap) measurable_swap
-    rwa [h1, h2] at h
+    klDiv (μ.map Prod.swap) (ν.map Prod.swap) = klDiv μ ν :=
+  klDiv_map_measurableEquiv MeasurableEquiv.prodComm μ ν
 
 /-- Disintegration of the swapped joint law over the output coordinate: the law of `(Y, X)` is the
 output marginal composed with the conditional kernel of `X` given `Y`. -/

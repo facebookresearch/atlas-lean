@@ -79,17 +79,6 @@ private def crankAltSum (k M : ℕ) : ℤ :=
 
 /-! ## Basic crank bounds -/
 
-private theorem crk_lower {M : ℕ} (P : Nat.Partition M) :
-    -((Multiset.count 1 P.parts : ℕ) : ℤ) ≤ partitionCrank P := by
-  unfold partitionCrank
-  split
-  · next h => rw [h]; simp
-  · next h =>
-      have hnn : (0 : ℤ) ≤ (((P.parts.filter
-        (fun i => Multiset.count 1 P.parts < i)).card : ℕ) : ℤ) := by
-        exact_mod_cast Nat.zero_le _
-      omega
-
 private theorem crk_nonneg_of_count_eq_zero {M : ℕ} (P : Nat.Partition M)
     (h : Multiset.count 1 P.parts = 0) : 0 ≤ partitionCrank P := by
   unfold partitionCrank

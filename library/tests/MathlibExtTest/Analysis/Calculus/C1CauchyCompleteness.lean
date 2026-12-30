@@ -17,9 +17,9 @@ open Filter Set Topology
 -- A sequence that is constant is trivially Cauchy; its limit is the common function.
 example : ∃ F : ℝ → ℝ, ContDiffOn ℝ 1 F (Icc 0 1) ∧
     TendstoUniformlyOn (fun (_ : ℕ) (x : ℝ) ↦ x ^ 2) F atTop (Icc 0 1) := by
-  obtain ⟨F, hF, hu, -⟩ := Real.exists_contDiffOn_tendstoUniformlyOn_of_cauchy zero_lt_one
+  obtain ⟨F, hF, hu, -⟩ := Real.exists_contDiffOn_tendstoUniformlyOn_of_cauchy
     (f := fun _ x ↦ x ^ 2) (fun _ ↦ (contDiff_id.pow 2).contDiffOn)
-    (fun ε hε ↦ ⟨0, fun n _ k _ x _ ↦ by simp [hε]⟩)
+    (fun ε hε ↦ ⟨0, fun n _ k _ ↦ by simp [hε]⟩)
   exact ⟨F, hF, hu⟩
 
 -- Shrinking multiples `x ^ 2 / (n + 1)` of a parabola: values and slopes are uniformly Cauchy,
@@ -61,6 +61,8 @@ example : ∃ F : ℝ → ℝ, ContDiffOn ℝ 1 F (Icc 0 1) ∧
       have : |1 / ((n : ℝ) + 1) - 1 / ((k : ℝ) + 1)| < ε / 2 := by
         rw [abs_lt]; constructor <;> linarith
       nlinarith [abs_nonneg (1 / ((n : ℝ) + 1) - 1 / ((k : ℝ) + 1)), hx.2]
-  obtain ⟨F, hF, hu, -⟩ := Real.exists_contDiffOn_tendstoUniformlyOn_of_cauchy zero_lt_one
-    (f := fun n x ↦ x ^ 2 / ((n : ℝ) + 1)) (fun _ ↦ (contDiff_id.pow 2).contDiffOn.div_const _) hc
+  obtain ⟨F, hF, hu, -⟩ := Real.exists_contDiffOn_tendstoUniformlyOn_of_cauchy
+    (f := fun n x ↦ x ^ 2 / ((n : ℝ) + 1)) (fun _ ↦ (contDiff_id.pow 2).contDiffOn.div_const _)
+    (fun ε hε ↦ (hc ε hε).imp fun _ hM n hn k hk ↦
+      ⟨(hM n hn k hk 0 (left_mem_Icc.2 zero_le_one)).1, fun x hx ↦ (hM n hn k hk x hx).2⟩)
   exact ⟨F, hF, hu⟩

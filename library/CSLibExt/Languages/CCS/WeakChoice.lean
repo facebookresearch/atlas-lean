@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Ported from fairinternal/formal-math at `9db2af32bec4c1fe1731f17c030e9410961257ed`.
 Original formalization by Zeina Migeed (@migeed-z); ported with permission.
 -/
 
@@ -35,16 +34,16 @@ distinction between observational equivalence and observational congruence.
 
 @[expose] public section
 
-namespace Cslib.CCS
+namespace CSLibExt.CCS
 
-namespace Process
+namespace FiniteProcess
 
 open Cslib Cslib.LTS
 
 variable {Action : Type*} [HasTau Action]
 
 private theorem silentClosure_choice_left_to_rooted
-    {left right before after target : Process Action} {label : Action}
+    {left right before after target : FiniteProcess Action} {label : Action}
     (hprefix : (lts (Action := Action)).τSTr left before)
     (hmiddle : Step before label after)
     (hsuffix : (lts (Action := Action)).τSTr after target) :
@@ -57,7 +56,7 @@ private theorem silentClosure_choice_left_to_rooted
   · exact ⟨before, after, τSTr.cons (.choiceLeft head) tail, hmiddle, hsuffix⟩
 
 private theorem silentClosure_choice_right_to_rooted
-    {left right before after target : Process Action} {label : Action}
+    {left right before after target : FiniteProcess Action} {label : Action}
     (hprefix : (lts (Action := Action)).τSTr right before)
     (hmiddle : Step before label after)
     (hsuffix : (lts (Action := Action)).τSTr after target) :
@@ -70,7 +69,7 @@ private theorem silentClosure_choice_right_to_rooted
   · exact ⟨before, after, τSTr.cons (.choiceRight head) tail, hmiddle, hsuffix⟩
 
 /-- A rooted weak transition of the left summand lifts through choice. -/
-theorem rootedWeakStep_choiceLeft {left target right : Process Action}
+theorem rootedWeakStep_choiceLeft {left target right : FiniteProcess Action}
     {label : Action}
     (hstep : RootedWeakStep (lts := (lts (Action := Action))) left label target) :
     RootedWeakStep (lts := lts (Action := Action))
@@ -79,7 +78,7 @@ theorem rootedWeakStep_choiceLeft {left target right : Process Action}
   exact silentClosure_choice_left_to_rooted hprefix hmiddle hsuffix
 
 /-- A rooted weak transition of the right summand lifts through choice. -/
-theorem rootedWeakStep_choiceRight {right target left : Process Action}
+theorem rootedWeakStep_choiceRight {right target left : FiniteProcess Action}
     {label : Action}
     (hstep : RootedWeakStep (lts := (lts (Action := Action))) right label target) :
     RootedWeakStep (lts := lts (Action := Action))
@@ -89,11 +88,11 @@ theorem rootedWeakStep_choiceRight {right target left : Process Action}
 
 /-- Compatibility specialization of generic observational congruence to the
 finite CCS transition system. -/
-abbrev ObservationCongruent (left right : Process Action) : Prop :=
+abbrev ObservationCongruent (left right : FiniteProcess Action) : Prop :=
   RootedWeaklyBisimilar (lts := (lts (Action := Action))) left right
 
 /-- Prefix preserves weak bisimilarity as observational congruence. -/
-theorem prefix_observationCongruent (action : Action) {left right : Process Action}
+theorem prefix_observationCongruent (action : Action) {left right : FiniteProcess Action}
     (hcontinuation :
       HomWeakBisimilarity (lts (Action := Action)) left right) :
     ObservationCongruent (.prefix action left) (.prefix action right) := by
@@ -110,7 +109,7 @@ theorem prefix_observationCongruent (action : Action) {left right : Process Acti
     exact ⟨left, rootedWeakStep_of_tr (.prefix _ _), hcontinuation⟩
 
 /-- Binary choice preserves observational congruence. -/
-theorem choice_observationCongruent {left₁ left₂ right₁ right₂ : Process Action}
+theorem choice_observationCongruent {left₁ left₂ right₁ right₂ : FiniteProcess Action}
     (hleft : ObservationCongruent left₁ left₂)
     (hright : ObservationCongruent right₁ right₂) :
     ObservationCongruent (.choice left₁ right₁) (.choice left₂ right₂) := by
@@ -133,16 +132,16 @@ theorem choice_observationCongruent {left₁ left₂ right₁ right₂ : Process
       exact ⟨next', rootedWeakStep_choiceRight hnext', hrel⟩
 
 /-- Prefix preserves observational congruence componentwise. -/
-theorem prefix_observationCongruent_congr (action : Action) {left right : Process Action}
+theorem prefix_observationCongruent_congr (action : Action) {left right : FiniteProcess Action}
     (hcontinuation : ObservationCongruent left right) :
     ObservationCongruent (.prefix action left) (.prefix action right) :=
   prefix_observationCongruent action hcontinuation.to_homWeakBisimilarity
 
 /-- Ordinary weak bisimilarity validates elimination of one silent prefix. -/
-theorem tau_prefix_weaklyBisimilar (process : Process Action) :
+theorem tau_prefix_weaklyBisimilar (process : FiniteProcess Action) :
     HomWeakBisimilarity (lts (Action := Action))
       (.prefix HasTau.τ process) process := by
-  let relation : Process Action → Process Action → Prop := fun left right =>
+  let relation : FiniteProcess Action → FiniteProcess Action → Prop := fun left right =>
     left = .prefix HasTau.τ process ∧ right = process ∨ left = right
   have hbisim : IsWeakBisimulation
       (lts (Action := Action)) (lts (Action := Action)) relation := by
@@ -175,32 +174,32 @@ theorem tau_prefix_weaklyBisimilar (process : Process Action) :
   exact ⟨relation, Or.inl ⟨rfl, rfl⟩, hbisim⟩
 
 /-- Commutativity of choice, restated at the observational-congruence level. -/
-theorem choice_comm_observationCongruent (left right : Process Action) :
+theorem choice_comm_observationCongruent (left right : FiniteProcess Action) :
     ObservationCongruent (.choice left right) (.choice right left) :=
   observationCongruent_of_bisimilar (choice_comm left right)
 
 /-- Associativity of choice, restated at the observational-congruence level. -/
-theorem choice_assoc_observationCongruent (first second third : Process Action) :
+theorem choice_assoc_observationCongruent (first second third : FiniteProcess Action) :
     ObservationCongruent
       (.choice (.choice first second) third)
       (.choice first (.choice second third)) :=
   observationCongruent_of_bisimilar (choice_assoc first second third)
 
 /-- Idempotence of choice, restated at the observational-congruence level. -/
-theorem choice_idem_observationCongruent (process : Process Action) :
+theorem choice_idem_observationCongruent (process : FiniteProcess Action) :
     ObservationCongruent (.choice process process) process :=
   observationCongruent_of_bisimilar (choice_idem process)
 
 /-- Nil is a left identity for choice under observational congruence. -/
-theorem choice_nil_left_observationCongruent (process : Process Action) :
+theorem choice_nil_left_observationCongruent (process : FiniteProcess Action) :
     ObservationCongruent (.choice .nil process) process :=
   observationCongruent_of_bisimilar (choice_nil_left process)
 
 /-- Nil is a right identity for choice under observational congruence. -/
-theorem choice_nil_right_observationCongruent (process : Process Action) :
+theorem choice_nil_right_observationCongruent (process : FiniteProcess Action) :
     ObservationCongruent (.choice process .nil) process :=
   observationCongruent_of_bisimilar (choice_nil_right process)
 
-end Process
+end FiniteProcess
 
-end Cslib.CCS
+end CSLibExt.CCS

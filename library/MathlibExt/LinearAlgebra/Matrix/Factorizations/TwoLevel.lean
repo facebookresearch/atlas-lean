@@ -39,25 +39,6 @@ private theorem exists_unitary_fin_two_zero :
           0] := by
   refine ⟨1, by simp, by simp⟩
 
-/-- The Fin 2 radius is nonzero unless both entries vanish. -/
-private theorem fin_two_sqrt_ne_zero {c₁ c₂ : ℂ}
-    (h : ¬(c₁ = 0 ∧ c₂ = 0)) :
-    Real.sqrt (‖c₁‖ ^ 2 + ‖c₂‖ ^ 2) ≠ 0 := by
-  intro hr0
-  have hnonneg : 0 ≤ ‖c₁‖ ^ 2 + ‖c₂‖ ^ 2 := by positivity
-  have hr2 : (Real.sqrt (‖c₁‖ ^ 2 + ‖c₂‖ ^ 2)) ^ 2 =
-      ‖c₁‖ ^ 2 + ‖c₂‖ ^ 2 :=
-    Real.sq_sqrt hnonneg
-  rw [hr0, zero_pow (by decide : 2 ≠ 0)] at hr2
-  have hx0 : ‖c₁‖ ^ 2 + ‖c₂‖ ^ 2 = 0 := hr2.symm
-  have hc1 : ‖c₁‖ = 0 := by
-    nlinarith [sq_nonneg (‖c₁‖), sq_nonneg (‖c₂‖), hx0]
-  have hc2 : ‖c₂‖ = 0 := by
-    nlinarith [sq_nonneg (‖c₁‖), sq_nonneg (‖c₂‖), hx0]
-  have e1 : c₁ = 0 := norm_eq_zero.mp hc1
-  have e2 : c₂ = 0 := norm_eq_zero.mp hc2
-  exact h ⟨e1, e2⟩
-
 /-- A two-dimensional unitary sends any vector to a nonnegative multiple of
 the first standard basis vector with the same Euclidean length. -/
 theorem exists_unitary_fin_two_mulVec_eq (c₁ c₂ : ℂ) :
@@ -67,14 +48,15 @@ theorem exists_unitary_fin_two_mulVec_eq (c₁ c₂ : ℂ) :
   by_cases h : c₁ = 0 ∧ c₂ = 0
   · obtain ⟨rfl, rfl⟩ := h
     exact exists_unitary_fin_two_zero
-  · have hr0 : Real.sqrt (‖c₁‖ ^ 2 + ‖c₂‖ ^ 2) ≠ 0 :=
-      fin_two_sqrt_ne_zero h
+  · have hnonneg : 0 ≤ ‖c₁‖ ^ 2 + ‖c₂‖ ^ 2 := by positivity
+    have hr0 : Real.sqrt (‖c₁‖ ^ 2 + ‖c₂‖ ^ 2) ≠ 0 := by
+      apply (Real.sqrt_ne_zero hnonneg).2
+      simpa only [ne_eq, sq_add_sq_eq_zero, norm_eq_zero] using h
     set r : ℝ := Real.sqrt (‖c₁‖ ^ 2 + ‖c₂‖ ^ 2) with hr
     set s : ℂ := (r : ℂ) with hs
     have hs0 : s ≠ 0 := by
       rw [hs]
       exact_mod_cast hr0
-    have hnonneg : 0 ≤ ‖c₁‖ ^ 2 + ‖c₂‖ ^ 2 := by positivity
     have hr2 : r ^ 2 = ‖c₁‖ ^ 2 + ‖c₂‖ ^ 2 := by
       rw [hr]
       exact Real.sq_sqrt hnonneg
@@ -784,36 +766,11 @@ private theorem tlpLift_isTwoLevel {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ)
       rw [hM2]
       exact tlp_one_pred_congr hk hl
 
-private theorem tlp_coe_inv_unitary {d : ℕ} (g : unitaryGroup (Fin d) ℂ) :
-    ((g⁻¹ : unitaryGroup (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ) =
-      star (g : Matrix (Fin d) (Fin d) ℂ) := by
-  have hmem : (g : Matrix (Fin d) (Fin d) ℂ) *
-      star (g : Matrix (Fin d) (Fin d) ℂ) = 1 :=
-    Matrix.mem_unitaryGroup_iff.mp g.property
-  have hinv : ((g⁻¹ : unitaryGroup (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ) *
-      (g : Matrix (Fin d) (Fin d) ℂ) = 1 := by
-    have h : ((((g⁻¹ * g : unitaryGroup (Fin d) ℂ))) :
-        Matrix (Fin d) (Fin d) ℂ) =
-        ((g⁻¹ : unitaryGroup (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ) *
-          (g : Matrix (Fin d) (Fin d) ℂ) := rfl
-    rw [← h, inv_mul_cancel]
-    rfl
-  calc ((g⁻¹ : unitaryGroup (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ)
-      = ((g⁻¹ : unitaryGroup (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ) * 1 :=
-        (mul_one _).symm
-    _ = ((g⁻¹ : unitaryGroup (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ) *
-        ((g : Matrix (Fin d) (Fin d) ℂ) *
-          star (g : Matrix (Fin d) (Fin d) ℂ)) := by rw [hmem, mul_one]
-    _ = (((g⁻¹ : unitaryGroup (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ) *
-        (g : Matrix (Fin d) (Fin d) ℂ)) *
-        star (g : Matrix (Fin d) (Fin d) ℂ) := by rw [mul_assoc]
-    _ = star (g : Matrix (Fin d) (Fin d) ℂ) := by rw [hinv, one_mul]
-
 private theorem tlp_inv_isTwoLevel {d : ℕ} (g : unitaryGroup (Fin d) ℂ)
     (i j : Fin d) (h : (g : Matrix (Fin d) (Fin d) ℂ).IsTwoLevel i j) :
     (((g⁻¹ : unitaryGroup (Fin d) ℂ)) :
       Matrix (Fin d) (Fin d) ℂ).IsTwoLevel i j := by
-  rw [tlp_coe_inv_unitary]
+  rw [Matrix.UnitaryGroup.inv_val]
   refine ⟨h.1, fun k l hkl => ?_⟩
   rw [Matrix.star_apply]
   have h1 : (g : Matrix (Fin d) (Fin d) ℂ) l k =

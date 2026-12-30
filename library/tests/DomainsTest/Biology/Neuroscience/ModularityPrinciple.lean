@@ -31,8 +31,6 @@ theorem stationary_empty (N L : ℕ) (Ω : Type*) [MeasurableSpace Ω] (μ : Mea
     (x : Finset (Fin L) → ℝ → Ω → (Fin N → Fin 2))
     (u : Finset (Fin L) → Fin L → ℝ → Ω → Fin N → ℝ)
     (p : Finset (Fin L) → (Fin N → Fin 2) → ℝ)
-    (hMeasurable : ∀ I t, Measurable (x I t))
-    (hStationary : ∀ I t y, p I y = μ.real {ω | x I t ω = y})
     (hSampling : ∀ I E q, Chemistry.FiniteEnsembles.IsCanonical q E 1 →
       NeuralComputability μ (x I) (augmentedPotential b w x u I) E → p I = q)
     (hSymm : ∀ k l, w k l = w l k) (hDiag : ∀ k, w k k = 0)
@@ -40,7 +38,7 @@ theorem stationary_empty (N L : ℕ) (Ω : Type*) [MeasurableSpace Ω] (μ : Mea
       u I i t ω k =
         U i (Function.update (x I t ω) k 0) - U i (Function.update (x I t ω) k 1)) :
     p ∅ = Chemistry.FiniteEnsembles.boltzmannProb (principalEnergy b w) 1 := by
-  have h := modularity_principle N L Ω μ b w U x u p hMeasurable hStationary hSampling
+  have h := modularity_principle N L Ω μ b w U x u p hSampling
     hSymm hDiag hAux ∅
   have hE : modularEnergy b w U ∅ = principalEnergy b w := by
     funext y
@@ -55,8 +53,6 @@ theorem stationary_singleton (N L : ℕ) (Ω : Type*) [MeasurableSpace Ω] (μ :
     (x : Finset (Fin L) → ℝ → Ω → (Fin N → Fin 2))
     (u : Finset (Fin L) → Fin L → ℝ → Ω → Fin N → ℝ)
     (p : Finset (Fin L) → (Fin N → Fin 2) → ℝ)
-    (hMeasurable : ∀ I t, Measurable (x I t))
-    (hStationary : ∀ I t y, p I y = μ.real {ω | x I t ω = y})
     (hSampling : ∀ I E q, Chemistry.FiniteEnsembles.IsCanonical q E 1 →
       NeuralComputability μ (x I) (augmentedPotential b w x u I) E → p I = q)
     (hSymm : ∀ k l, w k l = w l k) (hDiag : ∀ k, w k k = 0)
@@ -66,7 +62,7 @@ theorem stationary_singleton (N L : ℕ) (Ω : Type*) [MeasurableSpace Ω] (μ :
     (i : Fin L) :
     p {i} = Chemistry.FiniteEnsembles.boltzmannProb
       (fun y => principalEnergy b w y + U i y) 1 := by
-  have h := modularity_principle N L Ω μ b w U x u p hMeasurable hStationary hSampling
+  have h := modularity_principle N L Ω μ b w U x u p hSampling
     hSymm hDiag hAux {i}
   have hE : modularEnergy b w U {i} = fun y => principalEnergy b w y + U i y := by
     funext y

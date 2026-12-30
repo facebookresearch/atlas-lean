@@ -8676,60 +8676,6 @@ private theorem Dfn_eq_zero_of_outside_closedBall (n : ℕ)
   rw [hEq]
   exact setIntegral_eq_zero_of_forall_eq_zero (fun s hs => hZero s hs)
 
-private theorem lintegral_Dfn_le_volume_mul (n : ℕ) (φ : EuclideanSpace ℝ (Fin n) → ℝ)
-    (R C : ℝ)
-    (hR : (⋃ i, ⋃ j, tsupport (secondPartialFn n φ i j)) ⊆
-      Metric.closedBall 0 R)
-    (hBound : ∀ (x y : EuclideanSpace ℝ (Fin n)),
-      ‖Dfn n φ x y‖ ≤ C * ‖y‖ ^ 2)
-    (y : EuclideanSpace ℝ (Fin n)) :
-    ∫⁻ x : EuclideanSpace ℝ (Fin n), ENNReal.ofReal ‖Dfn n φ x y‖ ∂volume ≤
-      ENNReal.ofReal (C * ‖y‖ ^ 2) *
-        volume (Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (R + ‖y‖)) := by
-  have hMeas : MeasurableSet (Metric.closedBall
-      (0 : EuclideanSpace ℝ (Fin n)) (R + ‖y‖)) :=
-    measurableSet_closedBall
-  have hSplit : ∫⁻ x in Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (R + ‖y‖),
-      ENNReal.ofReal ‖Dfn n φ x y‖ ∂volume +
-      ∫⁻ x in (Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (R + ‖y‖))ᶜ,
-        ENNReal.ofReal ‖Dfn n φ x y‖ ∂volume =
-      ∫⁻ x : EuclideanSpace ℝ (Fin n), ENNReal.ofReal ‖Dfn n φ x y‖ ∂volume :=
-    MeasureTheory.lintegral_add_compl _ hMeas
-  have hZero : ∫⁻ x in (Metric.closedBall
-      (0 : EuclideanSpace ℝ (Fin n)) (R + ‖y‖))ᶜ,
-      ENNReal.ofReal ‖Dfn n φ x y‖ ∂volume = 0 := by
-    apply MeasureTheory.setLIntegral_eq_zero hMeas.compl
-    intro x hx
-    simp only [Set.mem_compl_iff] at hx
-    have hD := Dfn_eq_zero_of_outside_closedBall n φ R hR x y hx
-    simp [hD]
-  have hLe : ∫⁻ x in Metric.closedBall
-      (0 : EuclideanSpace ℝ (Fin n)) (R + ‖y‖),
-      ENNReal.ofReal ‖Dfn n φ x y‖ ∂volume ≤
-      ∫⁻ _ in Metric.closedBall
-        (0 : EuclideanSpace ℝ (Fin n)) (R + ‖y‖),
-        ENNReal.ofReal (C * ‖y‖ ^ 2) ∂volume := by
-    apply MeasureTheory.setLIntegral_mono measurable_const
-    intro x _
-    exact ENNReal.ofReal_le_ofReal (hBound x y)
-  have hConst : ∫⁻ _ in Metric.closedBall
-      (0 : EuclideanSpace ℝ (Fin n)) (R + ‖y‖),
-      ENNReal.ofReal (C * ‖y‖ ^ 2) ∂volume =
-      ENNReal.ofReal (C * ‖y‖ ^ 2) *
-        volume (Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (R + ‖y‖)) :=
-    MeasureTheory.setLIntegral_const _ _
-  calc ∫⁻ x : EuclideanSpace ℝ (Fin n), ENNReal.ofReal ‖Dfn n φ x y‖ ∂volume
-      = ∫⁻ x in Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (R + ‖y‖),
-          ENNReal.ofReal ‖Dfn n φ x y‖ ∂volume +
-          ∫⁻ x in (Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (R + ‖y‖))ᶜ,
-            ENNReal.ofReal ‖Dfn n φ x y‖ ∂volume := hSplit.symm
-    _ = ∫⁻ x in Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (R + ‖y‖),
-          ENNReal.ofReal ‖Dfn n φ x y‖ ∂volume := by rw [hZero, add_zero]
-    _ ≤ ENNReal.ofReal (C * ‖y‖ ^ 2) *
-          volume (Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (R + ‖y‖)) := by
-          rw [← hConst]
-          exact hLe
-
 /-- The heat kernel is nonnegative for positive time. -/
 private theorem Dfn_uncurry_integrable (n : ℕ) {φ : EuclideanSpace ℝ (Fin n) → ℝ}
     (hDijThm : ∀ (i j : Fin n),

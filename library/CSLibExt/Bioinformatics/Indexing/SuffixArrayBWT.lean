@@ -165,19 +165,7 @@ private theorem mem_suffixArray_withSentinel (t : List α) {i : ℕ} :
 private theorem pairwise_sortedRotations (t : List α) :
     (sortedRotations t).Pairwise
       (fun i j => suffix (withSentinel t) i < suffix (withSentinel t) j) := by
-  have hle : (sortedRotations t).Pairwise
-      (fun i j => (withSentinel t).rotate i ≤ (withSentinel t).rotate j) := by
-    have h := List.pairwise_mergeSort
-      (le := fun i j => decide ((withSentinel t).rotate i ≤ (withSentinel t).rotate j))
-      (fun i j k hij hjk => by
-        simpa only [decide_eq_true_eq] using
-          le_trans (of_decide_eq_true hij) (of_decide_eq_true hjk))
-      (fun i j => by
-        simpa only [Bool.or_eq_true, decide_eq_true_eq] using
-          le_total ((withSentinel t).rotate i) ((withSentinel t).rotate j))
-      (List.range (t.length + 1))
-    unfold sortedRotations
-    simpa only [decide_eq_true_eq] using h
+  have hle := BWT.pairwise_sortedRotations t
   have hnd : (sortedRotations t).Nodup :=
     (List.mergeSort_perm _ _ : (sortedRotations t).Perm _).nodup_iff.mpr List.nodup_range
   refine (hle.and hnd).imp_of_mem fun {i j} hi hj ⟨h, hne⟩ => ?_
@@ -207,29 +195,14 @@ theorem sortedRotations_eq_suffixArray (t : List α) :
   rw [← length_withSentinel t]
   exact (suffixArray_perm _).symm
 
+-- Suffix-array entries are bounded, but cyclic indexing works for any rotation.
 omit [LinearOrder α] in
-private theorem getLastD_rotate (t : List α) (i : ℕ) (hi : i ≤ t.length) :
+private theorem getLastD_rotate (t : List α) (i : ℕ) (_hi : i ≤ t.length) :
     ((withSentinel t).rotate i).getLastD ⊥ =
       (withSentinel t).getD ((i + t.length) % (t.length + 1)) ⊥ := by
-  rw [rotate_withSentinel t i hi]
-  cases i with
-  | zero =>
-    have hm : (0 + t.length) % (t.length + 1) = t.length := by
-      rw [Nat.zero_add, Nat.mod_eq_of_lt (Nat.lt_succ_self _)]
-    rw [hm]
-    simp [withSentinel, List.getD_eq_getElem?_getD]
-  | succ k =>
-    have hk : k < t.length := by omega
-    have hm : (k + 1 + t.length) % (t.length + 1) = k := by
-      rw [show k + 1 + t.length = k + (t.length + 1) by omega, Nat.add_mod_right,
-        Nat.mod_eq_of_lt (by omega)]
-    rw [hm, List.take_succ_eq_append_getElem hk]
-    simp only [List.map_append, List.map_singleton]
-    rw [← List.cons_append, ← List.append_assoc, List.getLastD_concat]
-    rw [List.getD_eq_getElem?_getD, withSentinel,
-      List.getElem?_append_left (by simpa using hk), List.getElem?_map,
-      List.getElem?_eq_getElem hk]
-    rfl
+  rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, List.length_rotate,
+    length_withSentinel, Nat.add_sub_cancel, List.getElem?_rotate (by simp [length_withSentinel]),
+    length_withSentinel, Nat.add_comm t.length i, List.getD_eq_getElem?_getD]
 
 /-- **The transform from the suffix array**: `bwt[r] = t$[SA[r] - 1]`, the letter cyclically
 before the suffix of row `r` (the sentinel for the row of the whole text, `SA[r] = 0`). -/
@@ -242,13 +215,8 @@ theorem bwt_eq_map_suffixArray (t : List α) :
 
 omit [LinearOrder α] in
 private theorem prefix_map_sentinel (P u : List α) (v : List (WithBot α)) :
-    P.map (↑) <+: u.map (↑) ++ ⊥ :: v ↔ P <+: u := by
-  induction u generalizing P with
-  | nil => cases P <;> simp
-  | cons a u ih =>
-    cases P with
-    | nil => simp
-    | cons c P => simpa using and_congr Iff.rfl (ih P)
+    P.map (↑) <+: u.map (↑) ++ ⊥ :: v ↔ P <+: u :=
+  map_coe_prefix_append_bot_cons_iff P u v
 
 theorem getD_suffixArray_le (t : List α) {r : ℕ} (hr : r < t.length + 1) :
     (suffixArray (withSentinel t)).getD r 0 ≤ t.length := by

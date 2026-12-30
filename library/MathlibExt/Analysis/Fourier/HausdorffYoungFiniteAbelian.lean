@@ -211,18 +211,17 @@ group, let $f : G \to \mathbb{C}$ have discrete Fourier transform $\hat f$, let 
 number with $1 < p \le 2$, and let $q = p/(p - 1)$. Write $|G|$ for the number of elements
 of $G$ and let $\psi$ run over the additive characters of $G$. Then
 $\left(\sum_{\psi} |\hat f(\psi)|^q\right)^{1/q} \le
-|G|^{1/q} \left(\sum_{x \in G} |f(x)|^p\right)^{1/p}$.
-
-The statement also assumes $\sigma$-algebras on $G$ and on its character group in which
-singletons are measurable; on a finite set such a $\sigma$-algebra contains every subset, so
-this is no restriction. -/
+|G|^{1/q} \left(\sum_{x \in G} |f(x)|^p\right)^{1/p}$. -/
 theorem hausdorffYoung_dft {G : Type*} [AddCommGroup G] [Fintype G]
-    [MeasurableSpace G] [MeasurableSpace (AddChar G ℂ)]
-    [MeasurableSingletonClass G] [MeasurableSingletonClass (AddChar G ℂ)]
     {p : ℝ} (hp1 : 1 < p) (hp2 : p ≤ 2) (f : G → ℂ) :
     (∑ ψ : AddChar G ℂ, ‖dftFun f ψ‖ ^ (p / (p - 1))) ^ (1 / (p / (p - 1))) ≤
       (Fintype.card G : ℝ) ^ (1 / (p / (p - 1))) *
         (∑ x : G, ‖f x‖ ^ p) ^ (1 / p) := by
+  -- The statement mentions no measure; the interpolation runs on the discrete σ-algebras.
+  let : MeasurableSpace G := ⊤
+  let : MeasurableSpace (AddChar G ℂ) := ⊤
+  have : MeasurableSingletonClass G := ⟨fun _ => MeasurableSpace.measurableSet_top⟩
+  have : MeasurableSingletonClass (AddChar G ℂ) := ⟨fun _ => MeasurableSpace.measurableSet_top⟩
   have hp0 : 0 < p := by linarith
   have hpm1 : 0 < p - 1 := by linarith
   have hp0' : p ≠ 0 := ne_of_gt hp0

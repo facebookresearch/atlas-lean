@@ -2516,8 +2516,8 @@ private lemma finite_subgroup_affine_classification {p : ℕ} [Fact p.Prime]
     SemidirectProduct.congr' eN eK.symm
   exact ⟨(SemidirectProduct.mulEquivSubgroup hK).symm.trans eSD⟩
 
-private lemma card_quadraticFiber_le_two {F : Type*} [Field F] (c : F) :
-    Nat.card {x : F // x ^ 2 = c} ≤ 2 := by
+private lemma quadraticFiber_finite_and_card_le_two {F : Type*} [Field F] (c : F) :
+    Finite {x : F // x ^ 2 = c} ∧ Nat.card {x : F // x ^ 2 = c} ≤ 2 := by
   let q : F[X] := Polynomial.X ^ 2 - Polynomial.C c
   have hq0 : q ≠ 0 := Polynomial.X_pow_sub_C_ne_zero (by decide) c
   have hfinite : (q.rootSet F).Finite := by
@@ -2529,6 +2529,7 @@ private lemma card_quadraticFiber_le_two {F : Type*} [Field F] (c : F) :
   have hinj : Function.Injective toRoot := by
     intro x y hxy
     exact Subtype.ext (congrArg (fun z : q.rootSet F ↦ z.1) hxy)
+  refine ⟨Finite.of_injective toRoot hinj, ?_⟩
   calc
     Nat.card {x : F // x ^ 2 = c} ≤ Nat.card (q.rootSet F) :=
       Nat.card_le_card_of_injective toRoot hinj
@@ -2606,7 +2607,7 @@ private lemma det_mul_affineGL {F : Type*} [Field F]
 private lemma card_parabolic_borel_fiber_le_two {F : Type*} [Field F]
     (S : GL (Fin 2) F)
     (hS10 : (S : Matrix (Fin 2) (Fin 2) F) 1 0 ≠ 0)
-    (H : Subgroup (borel F)) [Finite H] (u : Fˣ) :
+    (H : Subgroup (borel F)) (u : Fˣ) :
     Nat.card {h : H // lambda h.1 = u ∧
       (((S * affineGL (gamma h.1) (lambda h.1) : GL (Fin 2) F) :
         Matrix (Fin 2) (Fin 2) F)).IsParabolic} ≤ 2 := by
@@ -2641,18 +2642,8 @@ private lemma card_parabolic_borel_fiber_le_two {F : Type*} [Field F]
     apply SemidirectProduct.ext
     · exact hgamma
     · exact x.2.1.trans y.2.1.symm
-  let q : F[X] := Polynomial.X ^ 2 - Polynomial.C c
-  have hq0 : q ≠ 0 := Polynomial.X_pow_sub_C_ne_zero (by decide) c
-  have hfinite : Set.Finite {x : F | x ^ 2 = c} := by
-    apply (Finset.finite_toSet (q.map (algebraMap F F)).roots.toFinset).subset
-    intro x hx
-    rw [show (q.map (algebraMap F F)).roots.toFinset = q.rootSet F by rfl,
-      Polynomial.mem_rootSet_of_ne hq0]
-    change x ^ 2 = c at hx
-    simpa [q] using sub_eq_zero.mpr hx
-  let _ : Fintype {x : F // x ^ 2 = c} := hfinite.fintype
-  exact (Nat.card_le_card_of_injective toRoot hinj).trans
-    (card_quadraticFiber_le_two c)
+  obtain ⟨hfinite, hcard⟩ := quadraticFiber_finite_and_card_le_two c
+  exact (Nat.card_le_card_of_injective toRoot hinj).trans hcard
 
 private lemma card_parabolic_borel_le_twice_range {F : Type*} [Field F]
     (S : GL (Fin 2) F)
@@ -4106,7 +4097,7 @@ private lemma dicksonWild_mulEquiv_alternating_of_perm_index_two
   exact ⟨eRange.trans eAlt⟩
 
 private lemma dicksonWild_perm_range_index_eq_two_of_card
-    {H α : Type*} [Group H] [Finite H] [Finite α]
+    {H α : Type*} [Group H] [Finite H]
     (f : H →* Equiv.Perm α) (hf : Function.Injective f) (n : ℕ)
     (hHcard : Nat.card H = n) (hPermCard : Nat.card (Equiv.Perm α) = 2 * n) :
     f.range.index = 2 := by
@@ -4157,8 +4148,8 @@ private lemma dicksonWild_psl_card_three_equiv_alternating_four
   exact dicksonWild_mulEquiv_alternating_of_perm_index_two act hact hactIndex
 
 private lemma dicksonWild_stabilizer_infinity_eq_normalizer
-    {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
-    (G : Subgroup (PGL p)) [Finite G] (P : Sylow p G)
+    {p : ℕ} [Fact p.Prime]
+    (G : Subgroup (PGL p)) (P : Sylow p G)
     (M : Subfield (K p)) (L : Subgroup Mˣ) (j : G →* PGL p)
     (coord : Subgroup.normalizer (P : Set G) → M × L)
     (hnormal : ∀ n : Subgroup.normalizer (P : Set G),
@@ -4211,7 +4202,7 @@ private lemma dicksonWild_stabilizer_infinity_eq_normalizer
 set_option maxHeartbeats 800000 in
 -- A full projective-line orbit supplies the field of definition after one translation.
 private lemma dicksonWild_exists_conjugate_range_le_embedded_pgl_of_index_eq
-    {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
+    {p : ℕ} [Fact p.Prime]
     (G : Subgroup (PGL p)) [Finite G] (P : Sylow p G) (m : ℕ)
     (M : Subfield (K p)) [Finite M] (hMcard : Nat.card M = p ^ m)
     (L : Subgroup Mˣ) (j : G →* PGL p)
@@ -4913,7 +4904,7 @@ private lemma dicksonWild_f_eq_one_or_exceptional_of_full_multiplier_relation
   omega
 
 private lemma dicksonWild_same_orbit_of_stabilizer_card_six
-    {G X : Type*} [Group G] [MulAction G X] [Finite G]
+    {G X : Type*} [Group G] [MulAction G X]
     (x₆ x₅ : dicksonWildExceptional G X)
     (h₆ : Nat.card (MulAction.stabilizer G x₆) = 6)
     (h₅ : Nat.card (MulAction.stabilizer G x₅) = 5)
@@ -5639,124 +5630,6 @@ private lemma dicksonWild_a5_case_of_exceptional
       σ hσinj 60 hGcard (by omega)
   exact dicksonWild_mulEquiv_alternating_of_perm_index_two σ hσinj hσindex
 
-private lemma dicksonWild_card_order_char_with_multiplier_eq_two
-    {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
-    (G : Subgroup (PGL p)) [Finite G] (hpG : p ∣ Nat.card G) (P : Sylow p G)
-    (m f t : ℕ) (htp : Nat.Coprime t p)
-    (hPcard : Nat.card (P : Subgroup G) = p ^ m)
-    (hNcard : Nat.card (Subgroup.normalizer (P : Set G)) = p ^ m * t)
-    (hindex : (Subgroup.normalizer (P : Set G)).index = 1 + f * p ^ m)
-    (hcount : Nat.card {g : G // g ≠ 1 ∧ g ^ p = 1} =
-      (1 + f * p ^ m) * (p ^ m - 1))
-    (hhalf : 2 * t = p ^ m - 1)
-    (M : Subfield (K p)) [Finite M] (L : Subgroup Mˣ)
-    (hLcard : Nat.card L = t) (j : G →* PGL p) (hj : Function.Injective j)
-    (coord : Subgroup.normalizer (P : Set G) → M × L)
-    (hcoord : Function.Bijective coord)
-    (hnormal : ∀ n : Subgroup.normalizer (P : Set G),
-      j n.1 = Matrix.ProjGenLinGroup.map M.subtype
-        (Matrix.ProjGenLinGroup.mk
-          (DicksonWildAffine.affineGL (coord n).1 (coord n).2.1)))
-    (hout : ∀ g : G, g ∉ Subgroup.normalizer (P : Set G) →
-      ∃ S : GL (Fin 2) (K p), Matrix.ProjGenLinGroup.mk S = j g ∧
-        (S : Matrix (Fin 2) (Fin 2) (K p)) 1 0 ≠ 0)
-    (g : G) (hg : g ∉ Subgroup.normalizer (P : Set G)) (l : L) :
-    Nat.card {n : {n : Subgroup.normalizer (P : Set G) //
-      (g * (n.1 : G)) ^ p = 1} // (coord n.1).2 = l} = 2 := by
-  classical
-  let N := Subgroup.normalizer (P : Set G)
-  let E := {n : N // (g * (n.1 : G)) ^ p = 1}
-  let toL : E → L := fun n ↦ (coord n.1).2
-  let A : N → GL (Fin 2) (K p) := fun n ↦
-    Matrix.GeneralLinearGroup.map M.subtype
-      (DicksonWildAffine.affineGL (coord n).1 (coord n).2.1)
-  have hA (n : N) : A n = DicksonWildAffine.affineGL ((coord n).1 : K p)
-      (Units.map M.subtype.toMonoidHom (coord n).2.1) :=
-    DicksonWildAffine.affineGL_map_subfield M (coord n).1 (coord n).2.1
-  have hnormal' (n : N) : j n.1 = Matrix.ProjGenLinGroup.mk (A n) := by
-    rw [hnormal n, Matrix.ProjGenLinGroup.map_mk]
-  obtain ⟨S, hS, hS10⟩ := hout g hg
-  have hEcard : Nat.card E = 2 * t :=
-    dicksonWild_card_order_char_in_normalizer_coset_eq G hpG P m f t htp
-      hPcard hNcard hindex hcount hhalf g hg
-  have hfiber (u : L) : Nat.card {n : E // toL n = u} ≤ 2 := by
-    let uK : (K p)ˣ := Units.map M.subtype.toMonoidHom u.1
-    let c : K p := 4 * Matrix.det (S : Matrix (Fin 2) (Fin 2) (K p)) * (uK : K p)
-    let toRoot : {n : E // toL n = u} → {x : K p // x ^ 2 = c} := fun n ↦ ⟨
-      Matrix.trace (((S * A n.1.1 : GL (Fin 2) (K p)) :
-        Matrix (Fin 2) (Fin 2) (K p))), by
-        have hnSecond : (coord n.1.1).2 = u := n.2
-        have hgne : g * (n.1.1.1 : G) ≠ 1 := by
-          intro hone
-          apply hg
-          have hgeq : g = (n.1.1.1 : G)⁻¹ := eq_inv_of_mul_eq_one_left hone
-          rw [hgeq]
-          exact N.inv_mem n.1.1.2
-        have horderG : orderOf (g * (n.1.1.1 : G)) = p :=
-          orderOf_eq_prime n.1.2 hgne
-        have horderJ : orderOf (j (g * (n.1.1.1 : G))) = p :=
-          (orderOf_injective j hj (g * (n.1.1.1 : G))).trans horderG
-        have hmk : Matrix.ProjGenLinGroup.mk (S * A n.1.1) =
-            j (g * (n.1.1.1 : G)) := by
-          calc
-            Matrix.ProjGenLinGroup.mk (S * A n.1.1) =
-                Matrix.ProjGenLinGroup.mk S * Matrix.ProjGenLinGroup.mk (A n.1.1) :=
-              map_mul Matrix.ProjGenLinGroup.mk S (A n.1.1)
-            _ = j g * j n.1.1.1 := by rw [hS, hnormal' n.1.1]
-            _ = j (g * (n.1.1.1 : G)) := (map_mul j g n.1.1.1).symm
-        have hpar : ((S * A n.1.1 : GL (Fin 2) (K p)) :
-            Matrix (Fin 2) (Fin 2) (K p)).IsParabolic := by
-          apply dicksonWild_lift_isParabolic_of_order_eq_char
-          rw [hmk]
-          exact horderJ
-        have hdisc := hpar.2
-        rw [Matrix.discr_fin_two] at hdisc
-        have heq := sub_eq_zero.mp hdisc
-        rw [hA n.1.1, hnSecond, DicksonWildAffine.det_mul_affineGL] at heq
-        rw [hA n.1.1, hnSecond]
-        simpa [c, uK, mul_assoc] using heq⟩
-    have htoRoot : Function.Injective toRoot := by
-      intro x y hxy
-      have hxSecond : (coord x.1.1).2 = u := x.2
-      have hySecond : (coord y.1.1).2 = u := y.2
-      have htrace := congrArg (fun z : {w : K p // w ^ 2 = c} ↦ z.1) hxy
-      change Matrix.trace (((S * A x.1.1 : GL (Fin 2) (K p)) :
-          Matrix (Fin 2) (Fin 2) (K p))) =
-        Matrix.trace (((S * A y.1.1 : GL (Fin 2) (K p)) :
-          Matrix (Fin 2) (Fin 2) (K p))) at htrace
-      rw [hA x.1.1, hA y.1.1, hxSecond, hySecond,
-        DicksonWildAffine.trace_mul_affineGL,
-        DicksonWildAffine.trace_mul_affineGL] at htrace
-      have hfirst : (coord x.1.1).1 = (coord y.1.1).1 := by
-        apply Subtype.ext
-        apply mul_left_cancel₀ hS10
-        linear_combination htrace
-      have hcoordEq : coord x.1.1 = coord y.1.1 := by
-        apply Prod.ext hfirst
-        exact hxSecond.trans hySecond.symm
-      have hn : x.1.1 = y.1.1 := hcoord.1 hcoordEq
-      apply Subtype.ext
-      apply Subtype.ext
-      exact hn
-    let q : (K p)[X] := Polynomial.X ^ 2 - Polynomial.C c
-    have hq0 : q ≠ 0 := Polynomial.X_pow_sub_C_ne_zero (by decide) c
-    have hfinite : Set.Finite {x : K p | x ^ 2 = c} := by
-      apply (Finset.finite_toSet (q.map (algebraMap (K p) (K p))).roots.toFinset).subset
-      intro x hx
-      rw [show (q.map (algebraMap (K p) (K p))).roots.toFinset = q.rootSet (K p) by rfl,
-        Polynomial.mem_rootSet_of_ne hq0]
-      change x ^ 2 = c at hx
-      simpa [q] using sub_eq_zero.mpr hx
-    let _ : Fintype {x : K p // x ^ 2 = c} := hfinite.fintype
-    exact (Nat.card_le_card_of_injective toRoot htoRoot).trans
-      (DicksonWildAffine.card_quadraticFiber_le_two c)
-  have htotal : Nat.card E = 2 * Nat.card L := by rw [hEcard, hLcard]
-  have hfiberEq : ∀ u : L, Nat.card {n : E // toL n = u} = 2 :=
-    DicksonWildAffine.card_fiber_eq_of_le_of_card_eq_mul toL 2 hfiber htotal
-  exact hfiberEq l
-
-set_option maxHeartbeats 800000 in
--- The trace-fiber argument expands several nested finite subtypes.
 private lemma dicksonWild_exists_order_char_with_multiplier_and_trace
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
     (G : Subgroup (PGL p)) [Finite G] (hpG : p ∣ Nat.card G) (P : Sylow p G)
@@ -5775,9 +5648,6 @@ private lemma dicksonWild_exists_order_char_with_multiplier_and_trace
       j n.1 = Matrix.ProjGenLinGroup.map M.subtype
         (Matrix.ProjGenLinGroup.mk
           (DicksonWildAffine.affineGL (coord n).1 (coord n).2.1)))
-    (hout : ∀ g : G, g ∉ Subgroup.normalizer (P : Set G) →
-      ∃ S : GL (Fin 2) (K p), Matrix.ProjGenLinGroup.mk S = j g ∧
-        (S : Matrix (Fin 2) (Fin 2) (K p)) 1 0 ≠ 0)
     (g : G) (hg : g ∉ Subgroup.normalizer (P : Set G))
     (S : GL (Fin 2) (K p)) (hS : Matrix.ProjGenLinGroup.mk S = j g)
     (hS10 : (S : Matrix (Fin 2) (Fin 2) (K p)) 1 0 ≠ 0)
@@ -5791,11 +5661,8 @@ private lemma dicksonWild_exists_order_char_with_multiplier_and_trace
           GL (Fin 2) (K p)) : Matrix (Fin 2) (Fin 2) (K p))) = r := by
   classical
   let N := Subgroup.normalizer (P : Set G)
-  let X := {n : {n : N // (g * (n.1 : G)) ^ p = 1} // (coord n.1).2 = l}
-  have hXcard : Nat.card X = 2 :=
-    dicksonWild_card_order_char_with_multiplier_eq_two G hpG P m f t htp
-      hPcard hNcard hindex hcount hhalf M L hLcard j hj coord hcoord hnormal hout g hg l
-  obtain ⟨x, y, hxy, -⟩ := Nat.card_eq_two_iff.mp hXcard
+  let E := {n : N // (g * (n.1 : G)) ^ p = 1}
+  let toL : E → L := fun n ↦ (coord n.1).2
   let A : N → GL (Fin 2) (K p) := fun n ↦
     Matrix.GeneralLinearGroup.map M.subtype
       (DicksonWildAffine.affineGL (coord n).1 (coord n).2.1)
@@ -5804,86 +5671,56 @@ private lemma dicksonWild_exists_order_char_with_multiplier_and_trace
     DicksonWildAffine.affineGL_map_subfield M (coord n).1 (coord n).2.1
   have hnormal' (n : N) : j n.1 = Matrix.ProjGenLinGroup.mk (A n) := by
     rw [hnormal n, Matrix.ProjGenLinGroup.map_mk]
-  have htraceSq (z : X) :
-      Matrix.trace (((S * A z.1.1 : GL (Fin 2) (K p)) :
-        Matrix (Fin 2) (Fin 2) (K p))) ^ 2 = r ^ 2 := by
-    have hgne : g * (z.1.1.1 : G) ≠ 1 := by
+  have hEcard : Nat.card E = 2 * t :=
+    dicksonWild_card_order_char_in_normalizer_coset_eq G hpG P m f t htp
+      hPcard hNcard hindex hcount hhalf g hg
+  -- On a fixed multiplier fiber the trace determines the translation coordinate,
+  -- and parabolicity makes it a square root of a common value.
+  let c (u : L) : K p := 4 * Matrix.det (S : Matrix (Fin 2) (Fin 2) (K p)) *
+    (Units.map M.subtype.toMonoidHom u.1 : K p)
+  let tr (n : E) := Matrix.trace ((S * A n.1 : GL (Fin 2) (K p)) : Matrix (Fin 2) (Fin 2) (K p))
+  have htraceSq (n : E) : tr n ^ 2 = c (toL n) := by
+    have hgne : g * (n.1.1 : G) ≠ 1 := by
       intro hone
       apply hg
-      have hgeq : g = (z.1.1.1 : G)⁻¹ := eq_inv_of_mul_eq_one_left hone
-      rw [hgeq]
-      exact N.inv_mem z.1.1.2
-    have horderG : orderOf (g * (z.1.1.1 : G)) = p :=
-      orderOf_eq_prime z.1.2 hgne
-    have horderJ : orderOf (j (g * (z.1.1.1 : G))) = p :=
-      (orderOf_injective j hj (g * (z.1.1.1 : G))).trans horderG
-    have hmk : Matrix.ProjGenLinGroup.mk (S * A z.1.1) =
-        j (g * (z.1.1.1 : G)) := by
-      calc
-        Matrix.ProjGenLinGroup.mk (S * A z.1.1) =
-            Matrix.ProjGenLinGroup.mk S * Matrix.ProjGenLinGroup.mk (A z.1.1) :=
-          map_mul Matrix.ProjGenLinGroup.mk S (A z.1.1)
-        _ = j g * j z.1.1.1 := by rw [hS, hnormal' z.1.1]
-        _ = j (g * (z.1.1.1 : G)) := (map_mul j g z.1.1.1).symm
-    have hpar : ((S * A z.1.1 : GL (Fin 2) (K p)) :
-        Matrix (Fin 2) (Fin 2) (K p)).IsParabolic := by
-      apply dicksonWild_lift_isParabolic_of_order_eq_char
-      rw [hmk]
-      exact horderJ
+      rw [eq_inv_of_mul_eq_one_left hone]
+      exact N.inv_mem n.1.2
+    have hpar : (S * A n.1).IsParabolic := by
+      apply dicksonWild_lift_isParabolic_of_order_eq_char (p := p)
+      rw [map_mul, hS, ← hnormal' n.1, ← map_mul, orderOf_injective j hj]
+      exact orderOf_eq_prime n.2 hgne
     have hdisc := hpar.2
-    rw [Matrix.discr_fin_two] at hdisc
-    have heq := sub_eq_zero.mp hdisc
-    have hdet : Matrix.det (((S * A z.1.1 : GL (Fin 2) (K p)) :
-        Matrix (Fin 2) (Fin 2) (K p))) =
-        Matrix.det (S : Matrix (Fin 2) (Fin 2) (K p)) *
-          (Units.map M.subtype.toMonoidHom l.1 : K p) := by
-      rw [hA z.1.1, z.2, DicksonWildAffine.det_mul_affineGL]
-    rw [hdet] at heq
-    calc
-      Matrix.trace (((S * A z.1.1 : GL (Fin 2) (K p)) :
-          Matrix (Fin 2) (Fin 2) (K p))) ^ 2 =
-          4 * (Matrix.det (S : Matrix (Fin 2) (Fin 2) (K p)) *
-            (Units.map M.subtype.toMonoidHom l.1 : K p)) := heq
-      _ = 4 * Matrix.det (S : Matrix (Fin 2) (Fin 2) (K p)) *
-          (Units.map M.subtype.toMonoidHom l.1 : K p) := by ring
-      _ = r ^ 2 := hr.symm
-  have htraceInjective : Function.Injective (fun z : X ↦
-      Matrix.trace (((S * A z.1.1 : GL (Fin 2) (K p)) :
-        Matrix (Fin 2) (Fin 2) (K p)))) := by
-    intro z w htrace
-    change Matrix.trace (((S * A z.1.1 : GL (Fin 2) (K p)) :
-        Matrix (Fin 2) (Fin 2) (K p))) =
-      Matrix.trace (((S * A w.1.1 : GL (Fin 2) (K p)) :
-        Matrix (Fin 2) (Fin 2) (K p))) at htrace
-    rw [hA z.1.1, hA w.1.1, z.2, w.2,
+    rw [Matrix.discr_fin_two, hA n.1, DicksonWildAffine.det_mul_affineGL] at hdisc
+    simpa only [tr, hA, c, toL, mul_assoc] using sub_eq_zero.mp hdisc
+  let toRoot (u : L) : {n : E // toL n = u} → {x : K p // x ^ 2 = c u} :=
+    fun n ↦ ⟨tr n.1, (htraceSq n.1).trans (congrArg c n.2)⟩
+  have htoRoot (u : L) : Function.Injective (toRoot u) := by
+    intro x y hxy
+    have hxSecond : (coord x.1.1).2 = u := x.2
+    have hySecond : (coord y.1.1).2 = u := y.2
+    have htrace : tr x.1 = tr y.1 := congrArg Subtype.val hxy
+    dsimp only [tr] at htrace
+    rw [hA x.1.1, hA y.1.1, hxSecond, hySecond,
       DicksonWildAffine.trace_mul_affineGL,
       DicksonWildAffine.trace_mul_affineGL] at htrace
-    have hfirst : (coord z.1.1).1 = (coord w.1.1).1 := by
-      apply Subtype.ext
-      apply mul_left_cancel₀ hS10
-      linear_combination htrace
-    have hcoordEq : coord z.1.1 = coord w.1.1 := by
-      apply Prod.ext hfirst
-      exact z.2.trans w.2.symm
-    have hn : z.1.1 = w.1.1 := hcoord.1 hcoordEq
     apply Subtype.ext
     apply Subtype.ext
-    exact hn
-  have hxCases : Matrix.trace (((S * A x.1.1 : GL (Fin 2) (K p)) :
-      Matrix (Fin 2) (Fin 2) (K p))) = r ∨
-      Matrix.trace (((S * A x.1.1 : GL (Fin 2) (K p)) :
-        Matrix (Fin 2) (Fin 2) (K p))) = -r :=
-    sq_eq_sq_iff_eq_or_eq_neg.mp (htraceSq x)
-  rcases hxCases with hx | hx
-  · exact ⟨x.1.1, x.1.2, x.2, hx⟩
-  have hyCases : Matrix.trace (((S * A y.1.1 : GL (Fin 2) (K p)) :
-      Matrix (Fin 2) (Fin 2) (K p))) = r ∨
-      Matrix.trace (((S * A y.1.1 : GL (Fin 2) (K p)) :
-        Matrix (Fin 2) (Fin 2) (K p))) = -r :=
-    sq_eq_sq_iff_eq_or_eq_neg.mp (htraceSq y)
-  rcases hyCases with hy | hy
-  · exact ⟨y.1.1, y.1.2, y.2, hy⟩
-  exact (hxy (htraceInjective (hx.trans hy.symm))).elim
+    apply hcoord.1
+    refine Prod.ext ?_ (hxSecond.trans hySecond.symm)
+    apply Subtype.ext
+    apply mul_left_cancel₀ hS10
+    linear_combination htrace
+  -- The total count forces every fiber to attain the bound, so no root is missed.
+  have hfiber (u : L) : Nat.card {n : E // toL n = u} ≤ 2 := by
+    obtain ⟨hfinite, hcard⟩ := DicksonWildAffine.quadraticFiber_finite_and_card_le_two (c u)
+    exact (Nat.card_le_card_of_injective (toRoot u) (htoRoot u)).trans hcard
+  have htotal : Nat.card E = 2 * Nat.card L := by rw [hEcard, hLcard]
+  have hfiberEq : Nat.card {n : E // toL n = l} = 2 :=
+    DicksonWildAffine.card_fiber_eq_of_le_of_card_eq_mul toL 2 hfiber htotal l
+  obtain ⟨hfinite, hcard⟩ := DicksonWildAffine.quadraticFiber_finite_and_card_le_two (c l)
+  have hbij := (htoRoot l).bijective_of_nat_card_le (hcard.trans_eq hfiberEq.symm)
+  obtain ⟨n, hn⟩ := hbij.surjective ⟨r, hr⟩
+  exact ⟨n.1.1, n.1.2, n.2, congrArg Subtype.val hn⟩
 
 private lemma dicksonWild_normalized_order_char_lift_entries_mem
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
@@ -5905,9 +5742,6 @@ private lemma dicksonWild_normalized_order_char_lift_entries_mem
       j n.1 = Matrix.ProjGenLinGroup.map M.subtype
         (Matrix.ProjGenLinGroup.mk
           (DicksonWildAffine.affineGL (coord n).1 (coord n).2.1)))
-    (hout : ∀ g : G, g ∉ Subgroup.normalizer (P : Set G) →
-      ∃ S : GL (Fin 2) (K p), Matrix.ProjGenLinGroup.mk S = j g ∧
-        (S : Matrix (Fin 2) (Fin 2) (K p)) 1 0 ≠ 0)
     (hq : 3 < p ^ m) (g : G) (hg : g ∉ Subgroup.normalizer (P : Set G))
     (S : GL (Fin 2) (K p)) (hS : Matrix.ProjGenLinGroup.mk S = j g)
     (htrace : Matrix.trace (S : Matrix (Fin 2) (Fin 2) (K p)) = 2)
@@ -5926,17 +5760,9 @@ private lemma dicksonWild_normalized_order_char_lift_entries_mem
     exact mul_ne_zero htwo htwo
   have htraceEntries : (S : Matrix (Fin 2) (Fin 2) (K p)) 0 0 + S 1 1 = 2 := by
     simpa [Matrix.trace, Fin.sum_univ_two] using htrace
-  have findTrace (l : L) (r : K p)
-      (hr : r ^ 2 = 4 * Matrix.det (S : Matrix (Fin 2) (Fin 2) (K p)) *
-        (Units.map M.subtype.toMonoidHom l.1 : K p)) :
-      ∃ n : Subgroup.normalizer (P : Set G),
-        (g * (n.1 : G)) ^ p = 1 ∧ (coord n).2 = l ∧
-        Matrix.trace (((S * Matrix.GeneralLinearGroup.map M.subtype
-          (DicksonWildAffine.affineGL (coord n).1 (coord n).2.1) :
-            GL (Fin 2) (K p)) : Matrix (Fin 2) (Fin 2) (K p))) = r :=
-    dicksonWild_exists_order_char_with_multiplier_and_trace G hpG P m f t htp
-      hPcard hNcard hindex hcount hhalf M L hLcard j hj coord hcoord hnormal hout
-      g hg S hS hS10 l r hr
+  have findTrace := dicksonWild_exists_order_char_with_multiplier_and_trace
+    G hpG P m f t htp hPcard hNcard hindex hcount hhalf M L hLcard j hj coord hcoord hnormal
+    g hg S hS hS10
   have hnegRoot : (-2 : K p) ^ 2 =
       4 * Matrix.det (S : Matrix (Fin 2) (Fin 2) (K p)) *
         (Units.map M.subtype.toMonoidHom (1 : L).1 : K p) := by
@@ -6057,8 +5883,6 @@ private lemma dicksonWild_normalized_order_char_lift_entries_mem
   · exact hgamma
   · exact hdelta
 
-set_option maxHeartbeats 800000 in
--- The containment proof instantiates the trace-fiber lemma twice in dependent subtypes.
 private lemma dicksonWild_range_le_embedded_psl_of_half
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
     (G : Subgroup (PGL p)) [Finite G] (hpG : p ∣ Nat.card G) (P : Sylow p G)
@@ -6112,18 +5936,13 @@ private lemma dicksonWild_range_le_embedded_psl_of_half
   rintro y ⟨g, rfl⟩
   by_cases hg : g ∈ N
   · exact hNmem ⟨g, hg⟩
-  · have hfiber : Nat.card {n : {n : N // (g * (n.1 : G)) ^ p = 1} //
-        (coord n.1).2 = 1} = 2 :=
-      dicksonWild_card_order_char_with_multiplier_eq_two G hpG P m f t htp
-        hPcard hNcard hindex hcount hhalf M L hLcard j hj coord hcoord hnormal hout
-          g hg 1
-    have hnonempty : Nonempty {n : {n : N // (g * (n.1 : G)) ^ p = 1} //
-        (coord n.1).2 = 1} :=
-      (Nat.card_pos_iff.mp (by rw [hfiber]; omega)).1
-    obtain ⟨w⟩ := hnonempty
-    let n : N := w.1.1
+  · -- Any element of order p in this coset suffices; its multiplier is immaterial.
+    have hcard : Nat.card {n : N // (g * (n.1 : G)) ^ p = 1} = 2 * t :=
+      dicksonWild_card_order_char_in_normalizer_coset_eq G hpG P m f t htp
+        hPcard hNcard hindex hcount hhalf g hg
+    have hpos : 0 < 2 * t := by rw [← hLcard]; exact mul_pos two_pos Nat.card_pos
+    obtain ⟨⟨n, hzpow⟩⟩ := (Nat.card_pos_iff.mp (hpos.trans_eq hcard.symm)).1
     let z : G := g * (n.1 : G)
-    have hzpow : z ^ p = 1 := w.1.2
     have hzOut : z ∉ N := by
       intro hzN
       apply hg
@@ -6145,7 +5964,7 @@ private lemma dicksonWild_range_le_embedded_psl_of_half
     have hSj : Matrix.ProjGenLinGroup.mk S = j z := hSmk.trans hS₀
     have hentries := dicksonWild_normalized_order_char_lift_entries_mem
       G hpG P m f t htp hPcard hNcard hindex hcount hhalf M hMcard L hLcard
-      hLsquare j hj coord hcoord hnormal hout hq z hzOut S hSj hStrace hSdet hS10
+      hLsquare j hj coord hcoord hnormal hq z hzOut S hSj hStrace hSdet hS10
     obtain ⟨s, hs⟩ :=
       dicksonWild_exists_embedded_psl_preimage_of_entries_mem M S hentries hSdet
     have hzMem : j z ∈ pslEmbed.range := by

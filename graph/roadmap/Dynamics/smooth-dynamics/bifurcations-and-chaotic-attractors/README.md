@@ -16,7 +16,7 @@ Local codimension-one bifurcations of equilibria and fixed points, interval-map 
 - [Sharkovsky order on the positive integers](sharkovsky-order.md)
 - [Sharkovsky forcing theorem](sharkovsky-forcing-theorem.md)
 - [Sharkovsky period-spectrum realization theorem](sharkovsky-period-spectrum-realization.md)
-- [Feigenbaum's renormalization fixed point and its hyperbolicity](feigenbaum-renormalization-and-period-doubling-universality.md)
+- [Feigenbaum's renormalization fixed point and its hyperbolicity](real-renormalization-fixed-point.md)
 
 ## Hyperbolic chaos, SRB measures, and dimension
 

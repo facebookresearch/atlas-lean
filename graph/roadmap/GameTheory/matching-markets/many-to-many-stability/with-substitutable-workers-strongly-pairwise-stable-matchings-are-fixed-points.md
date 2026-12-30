@@ -1,6 +1,6 @@
 # With substitutable workers, strongly pairwise stable matchings are fixed points
 
-In a [many-to-many matching](many-to-many-matching-pairwise-and-setwise-stability.md) market in which every worker's preference is substitutable,
+In a [finite many-to-many matching market](many-to-many-matching/definitions/market.md) in which every worker's preference is substitutable,
 
 $$S^*(P) = \mathcal E(P),$$
 
@@ -8,6 +8,7 @@ with the [stable\* matchings](strongly-pairwise-stable-many-to-many-matchings.md
 
 ## Depends on
 
+- [Substitutable preference over partner sets](many-to-many-matching/definitions/substitutable-preference.md)
 - [The fixed-point operator of many-to-many matching](the-fixed-point-operator-of-many-to-many-matching.md)
 - [Strongly pairwise stable many-to-many matchings](strongly-pairwise-stable-many-to-many-matchings.md)
 

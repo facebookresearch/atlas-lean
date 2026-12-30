@@ -25,6 +25,15 @@ stationary, so uniqueness is not asserted except on a singleton.
 
 - [Moran fixation probability](../population-genetics/moran-model/moran-fixation.md)
 - [Detailed balance for a real matrix](../../Probability/markov-chains/finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/is-detailed-balance.md)
+- [Rate matrix on a finite state space](../../Probability/markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
+- [Irreducibility of the positive-rate graph](../systems-biology/stochastic-mass-action-metabolic-control-and-flu/is-irreducible.md)
+
+## Proof depends on
+
+- [Single-mutant fixation product formula at constant relative fitness](../population-genetics/moran-model/frequency-dependent-moran-fixation-product-formu.md)
+- [Invariance of a row vector in detailed balance with the generator](../../Probability/markov-chains/finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/vec-mul-eq-zero.md)
+- [Equivalence of generator and semigroup invariance](../../Probability/markov-chains/finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/vec-mul-eq-zero-iff-forall-vec-mul-ctmc.md)
+- [Proportionality of invariant rows to the in-tree weights of an irreducible rate matrix](../systems-biology/stochastic-mass-action-metabolic-control-and-flu/eq-smul-tree-weight-of-vec-mul-eq-zero.md)
 
 ## Expansion
 

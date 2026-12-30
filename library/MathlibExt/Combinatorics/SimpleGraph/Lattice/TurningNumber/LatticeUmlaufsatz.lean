@@ -95,7 +95,7 @@ private theorem cornerWeight_of_diagonal_pair (d : Fin n → Fin 4)
       rayParity d vx (vy - 1) = p + 1 ∨ rayParity d (vx - 1) (vy - 1) = p + 1) :
     cornerWeight (cornerCount (interiorCells d hclosed) (vx, vy)) =
       if p = 1 then (-1 : ℤ) else 1 := by
-  have hnp := pinch_free d hclosed hsimple hn (vx, vy)
+  have hnp := pinch_free d hclosed hsimple (vx, vy)
   have hcc := cornerCount_interior_eq d hclosed vx vy
   simp only [pinchAt, mem_interiorCells] at hnp
   generalize rayParity d vx vy = ne at *
@@ -511,7 +511,7 @@ theorem turnSum_eq_four_or_neg_four' {m : ℕ} (d : Fin (m + 3) → Fin 4)
   have hn : 3 ≤ m + 3 := by omega
   have hwalk := cornerDiff_eq_sign_mul_turnSum d hclosed hsimple hn hnu
   have hgb := cornerDiff_eq (interiorCells d hclosed)
-  have hpinch := pinchCount_eq_zero d hclosed hsimple hn
+  have hpinch := pinchCount_eq_zero d hclosed hsimple
   have hchi :=
     StatMech.Onsager.GeneralInterior.eulerChar_interiorCells_eq_one d hclosed hsimple
   rw [hchi, hpinch] at hgb

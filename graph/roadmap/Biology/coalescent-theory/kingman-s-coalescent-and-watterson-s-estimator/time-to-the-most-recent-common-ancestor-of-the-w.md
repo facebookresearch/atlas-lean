@@ -18,17 +18,31 @@ block.
 ## Depends on
 
 - [Kingman holding times](kingman-times.md)
+- [Time to the most recent common ancestor of a finite sample](tmrca.md)
+- [Kingman's coalescent on $\mathbb N$ and its finite restrictions](../partition-valued-kingman-coalescent/kingman-coalescent-on-n-as-a-time-indexed-cadlag.md)
 
 ## Proof depends on
 
+- [Almost sure nonnegativity of an exponential random variable](../site-frequency-spectrum/poisson-mutation-on-the-kingman-genealogy/ae-nonneg-of-has-law-exp-measure.md)
+- [Square integrability of the holding times](mem-lp-t.md)
 - [Expected time to the most recent common ancestor](integral-tmrca.md)
 - [Variance of the time to the most recent common ancestor](variance-tmrca.md)
+- [Monotone convergence of integrals of nonnegative functions](../../../MeasureTheory/integration/monotone-convergence-theorem/lintegral-i-sup.md)
+- [Almost everywhere finiteness of a nonnegative function with finite integral](../../../Probability/concentration-inequalities/markov-s-inequality/ae-lt-top.md)
+- [Distribution function of an exponential random variable](../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/measure-real-le-of-has-law-exp-measure.md)
+- [Independent exponential holding times of Kingman's $n$-coalescent](../partition-valued-kingman-coalescent/holding-times-and-jump-chain-of-kingman-s-n-coal.md)
+- [Law of a sum of independent exponential variables with distinct rates](../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/has-law-sum-hypoexp-measure.md)
+- [Continuity of probability measures from above](../../../MeasureTheory/measures/measures-and-countable-additivity/continuity-of-measures/measure-continuity.md)
 - [Kingman's coalescent comes down from infinity](../partition-valued-kingman-coalescent/kingman-s-coalescent-comes-down-from-infinity.md): the infinite-genealogy identification in law, separate from the auxiliary partial-sum coupling.
 
 ## Expansion
 
-A sound expansion uses monotone convergence for the mean and the independence of the $T_k$ (or
-$L^2$ convergence of the partial sums) for the variance. For the final identification, the restriction times $M_n$ of the infinite coalescent increase to its whole-population time, while each $M_n$ has the law of $T_{\mathrm{MRCA},n}$; taking distributional limits identifies the two limits without equating their finite-sample couplings.
+1. Almost sure finiteness of the sum of the independent holding times and convergence of
+   $T_{\mathrm{MRCA},n}$ to $T_\infty$ in $L^2$, with convergence of the first two moments.
+2. Let $M_n$ be the first time that labels $1,\dots,n$ lie in one block of Kingman's coalescent on
+   $\mathbb N$, and $M$ the first time only one block remains. Then $M_n \uparrow M$ almost surely,
+   and $M_n$ has the law of $T_{\mathrm{MRCA},n}$ for each $n \ge 2$. The equality in law concerns
+   the individual times and their limits, not the joint laws of the two sequences.
 
 ## Sources
 

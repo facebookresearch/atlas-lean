@@ -18,16 +18,18 @@ public import Mathlib.RingTheory.DiscreteValuationRing.TFAE
 
 Let `R` be a local ring with residue field `k`. The morphism `Spec k ⟶ Spec R` is a closed
 immersion whose image is the closed point. For a scheme `X` over `Spec R`, the image of the
-special fibre `X ×_R Spec k ⟶ X` is the fibre over the closed point; when `R` is a discrete
-valuation ring, it is the complement of the fibre over the generic point.
+special fibre `X ×_R Spec k ⟶ X` is the fibre over the closed point; when `R` is a
+one-dimensional local domain that is not a field, it is the complement of the fibre over the
+generic point. The case of a discrete valuation ring is a special case.
 
 ## Main results
 
 * `AlgebraicGeometry.range_specMap_residue`: the image of `Spec k ⟶ Spec R` is the closed point.
 * `AlgebraicGeometry.range_pullback_fst_specMap_residue`: the image of the special fibre of
   `f : X ⟶ Spec R` in `X` is `f ⁻¹' {closedPoint R}`.
-* `AlgebraicGeometry.range_pullback_fst_specMap_residue_eq_compl`: over a discrete valuation
-  ring, that image is the complement of `f ⁻¹' {genericPoint (Spec R)}`.
+* `AlgebraicGeometry.range_pullback_fst_specMap_residue_eq_compl`: over a one-dimensional local
+  domain that is not a field (for example, a discrete valuation ring), that image is the
+  complement of `f ⁻¹' {genericPoint (Spec R)}`.
 -/
 
 @[expose] public section
@@ -63,12 +65,15 @@ theorem range_pullback_fst_specMap_residue {R : Type u} [CommRing R] [IsLocalRin
       f ⁻¹' {IsLocalRing.closedPoint R} := by
   rw [Scheme.Pullback.range_fst, range_specMap_residue]
 
-/-- **Over a discrete valuation ring, the special fibre is the complement of the generic fibre.**
-Let `R` be a discrete valuation ring with residue field `k` and `f : X ⟶ Spec R` a morphism of
-schemes. The image of the projection `X ×_R Spec k ⟶ X` is the set of points of `X` not lying
-over the generic point of `Spec R`. -/
+/-- **Over a one-dimensional local domain, the special fibre is the complement of the generic
+fibre.** Let `R` be a local domain of Krull dimension at most one that is not a field, with residue
+field `k`, and `f : X ⟶ Spec R` a morphism of schemes. The image of the projection
+`X ×_R Spec k ⟶ X` is the set of points of `X` not lying over the generic point of `Spec R`.
+The statement over a discrete valuation ring is a special case; for a DVR the hypothesis
+`hR : ¬ IsField R` is discharged automatically. -/
 theorem range_pullback_fst_specMap_residue_eq_compl {R : Type u} [CommRing R] [IsDomain R]
-    [IsDiscreteValuationRing R] {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of R)) :
+    [IsLocalRing R] [Ring.KrullDimLE 1 R] {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of R))
+    (hR : ¬ IsField R := by exact IsDiscreteValuationRing.not_isField R) :
     Set.range (pullback.fst f (Spec.map (CommRingCat.ofHom (IsLocalRing.residue R)))) =
       (f ⁻¹' {genericPoint (Spec (CommRingCat.of R))})ᶜ := by
   have : IsDomain (CommRingCat.of R) := ‹_›
@@ -77,8 +82,7 @@ theorem range_pullback_fst_specMap_residue_eq_compl {R : Type u} [CommRing R] [I
   simp only [Set.mem_preimage, Set.mem_compl_iff]
   have hne : (⊥ : PrimeSpectrum R) ≠ IsLocalRing.closedPoint R := by
     intro h
-    exact IsDiscreteValuationRing.not_isField R
-      ((IsLocalRing.isField_iff_maximalIdeal_eq).mpr (congrArg PrimeSpectrum.asIdeal h).symm)
+    exact hR ((IsLocalRing.isField_iff_maximalIdeal_eq).mpr (congrArg PrimeSpectrum.asIdeal h).symm)
   rcases IsLocalRing.Ring.KrullDimLE.eq_bot_or_eq_top (f x) with h | h
   · exact ⟨fun h' => absurd (h.symm.trans h') hne, fun h' => absurd h h'⟩
   · exact ⟨fun h' h'' => hne (h''.symm.trans h'), fun _ => h⟩

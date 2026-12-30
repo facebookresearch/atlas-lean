@@ -1328,12 +1328,6 @@ private theorem thresholdClean_counterFlip_iff {N k : ℕ}
       simp [thresholdCounterFlip, h]
     rw [hflip]
 
-private theorem thresholdTargetPos_lt_sigma {N k : ℕ}
-    {L : Fin (k + 1 + thresholdWork k) → ℕ} (hLN : ∀ i, L i < N) :
-    thresholdTargetPos k L < N := by
-  simp only [thresholdTargetPos]
-  exact hLN _
-
 private theorem thresholdWorkPos_lt_sigma {N k : ℕ}
     {L : Fin (k + 1 + thresholdWork k) → ℕ} (hLN : ∀ i, L i < N)
     (j : ℕ) (hj : j < thresholdWork k) :
@@ -1354,7 +1348,7 @@ private theorem applyCircuit_marker_singleton_sigma {N k : ℕ}
   have hqN : thresholdWorkPos k L 0 < N :=
     thresholdWorkPos_lt_sigma hLN 0 h0
   have hpN : thresholdTargetPos k L < N :=
-    thresholdTargetPos_lt_sigma hLN
+    thresholdTargetPos_lt hLN
   have hsingleton : applyCircuit N [thresholdMarkerGate k L] ψ s =
       applyGate N (thresholdMarkerGate k L) ψ s := by
     simp only [applyCircuit, List.foldl_cons, List.foldl_nil]
@@ -1395,7 +1389,7 @@ private theorem applyCircuit_flip_flatMap_sigma {N k : ℕ}
     have hcN : thresholdWorkPos k L j < N :=
       thresholdWorkPos_lt_sigma hLN j hjlt
     have htN : thresholdTargetPos k L < N :=
-      thresholdTargetPos_lt_sigma hLN
+      thresholdTargetPos_lt hLN
     have hsingleton : applyCircuit N
         [controlledGate xGate (thresholdWorkPos k L j) (thresholdTargetPos k L)] ψ s =
         applyGate N

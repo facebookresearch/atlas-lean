@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/finite-p-groups/basic-structure-of-finite-p-groups/maximal-abelian-normal-is-self-centralizing.md"}], "id": "af_ad90385785d37f330f206a36", "object": [{"location": {"declaration": "IsPGroup.centralizer_eq_of_maximal_abelian_normal"}}]}

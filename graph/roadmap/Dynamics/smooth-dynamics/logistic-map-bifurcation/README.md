@@ -34,6 +34,7 @@ Let $x_{n+1}=f_r(x_n)=rx_n(1-x_n)$ with $0\le x_0\le1$ and $0\le r\le4$. Since $
 **At $r=3.2=16/5$**, $p_r=11/16$ still exists, now with multiplier $-6/5$. Find what *does* attract: remove the fixed-point factor from $f_r^2(x)-x$. The remaining quadratic is $r^2x^2-r(r+1)x+(r+1)$. At $r=16/5$ its roots are $(21-\sqrt{21})/32$ and $(21+\sqrt{21})/32$. Neither is fixed; each maps to the other. The product of their one-step slopes is $4+2r-r^2=4/25$. Thus the **second** iterate contracts locally about each member of the pair, even though the original fixed point repels. Starting exactly at $11/16$ still gives a constant orbit.
 
 - [The first period doubling of the logistic map](first-period-doubling.md)
+- [Feigenbaum renormalization](feigenbaum-renormalization/README.md)
 
 **Diagnostic.** Iterate from $x_0=0.4$ and plot the last 20 of 80 steps at each parameter. Label the axes and the transient you discarded. A bifurcation diagram stacks such sampled values against the parameter; unlike a phase portrait it does not keep the arrows or time order. Neither a finite cloud nor a few separating trajectories proves a limit, dense periodic points or chaos. Indeed $f_{3.2}([0,1])\subset[0,0.8]$: starts in $(0.1,0.2)$ can never reach $(0.9,1)$. The map is not even transitive on **the whole interval**. This is a mathematical obstruction, not a resolution issue in the plot.
 

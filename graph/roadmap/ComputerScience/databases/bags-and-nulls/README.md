@@ -24,3 +24,5 @@
 - [Least-squares fixes of databases with numerical attributes](least-squares-fixes-of-numerical-databases.md)
 - [Attack graph of a self-join-free Boolean conjunctive query](conjunctive-query-attack-graph.md)
 - [Grounding a variable preserves attack-graph acyclicity](acyclic-attacks-after-grounding.md)
+- [Unification of tuples with marked nulls](marked-null-tuple-unification.md)
+- [Restricting certain answers with nulls to constants](restrict-certain-answers-to-constants.md)

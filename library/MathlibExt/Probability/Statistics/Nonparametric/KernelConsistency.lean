@@ -58,10 +58,9 @@ private lemma kde_mse_eq_of_memLp {K : ℝ → ℝ}
   exact hmse
 
 /-- **Bias-variance decomposition of the KDE mean squared error** at a fixed sample size `n`,
-bandwidth `h` and point `t`: for a bounded measurable kernel and a nonnegative, measurable
-density `f`, `E[(f̂_h(t) - f(t))²] = (E[f̂_h(t)] - f(t))² + Var(f̂_h(t))`. -/
+bandwidth `h` and point `t`: for a bounded measurable kernel and any real function `f`,
+`E[(f̂_h(t) - f(t))²] = (E[f̂_h(t)] - f(t))² + Var(f̂_h(t))`. -/
 theorem kde_mse_eq_bias_sq_add_variance {K f : ℝ → ℝ}
-    (_hf_meas : Measurable f) (_hf_nonneg : ∀ x, 0 ≤ f x)
     (hK_meas : Measurable K) (hK_bdd : ∃ C, ∀ u, |K u| ≤ C)
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {n : ℕ} {X : Fin n → Ω → ℝ}

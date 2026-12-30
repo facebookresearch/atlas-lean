@@ -9,7 +9,9 @@ For populations in a spatial continuum the limits are stochastic partial differe
 ## Depends on
 
 - [Diffusion approximation for a population of finitely many demes](finite-deme-diffusion.md)
-- [Which weighted frequency migration conserves](conservation-under-migration.md)
+- [Conserved frequency for irreducible migration](conserved-frequency-for-irreducible-migration.md)
+- [Census weights and migration balance](census-weights-and-migration-balance.md)
+- [Zero migration drift of a weighted frequency](zero-migration-drift.md)
 
 ## Expansion
 

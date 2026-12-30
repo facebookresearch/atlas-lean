@@ -24,10 +24,10 @@ For modules `N` and `M` over a commutative ring `R`, the `R`-module `Ext N M n` 
 the annihilator of `N` and by the annihilator of `M`, since multiplication by `r` on `Ext N M n`
 is induced by multiplication by `r` on either argument. In particular `Ext N M n` vanishes when
 these two annihilators are comaximal, for example `Ext (R ⧸ I) M n = 0` when `I M = M` for a
-finite module `M`. A map out of a finite free module with image in `I F`, for an ideal `I` killing
-`N`, is a combination of maps with coefficients in `I`, so it induces zero on `Ext N - n`; for
-`N` the residue field of a local ring this is the property of minimal free presentations used to
-compute depths.
+finite module `M`. A map out of a finite projective module with image in `I F`, for an ideal `I`
+killing `N`, is a combination of maps with coefficients in `I`, so it induces zero on `Ext N - n`;
+for a finite free module and `N` the residue field of a local ring, a special case, this is the
+property of minimal free presentations used to compute depths.
 
 ## Main results
 
@@ -37,7 +37,7 @@ compute depths.
 * `CategoryTheory.Abelian.Ext.subsingleton_of_annihilator_sup_eq_top`: `Ext N M n` vanishes when
   the annihilators of `N` and `M` are comaximal.
 * `CategoryTheory.Abelian.Ext.comp_mk₀_eq_zero_of_range_le_smul_top`: if `I` annihilates `N`, a map
-  `K ⟶ F` from a finite free module with image in `I • ⊤` induces zero on `Ext N - n`.
+  `K ⟶ F` from a finite projective module with image in `I • ⊤` induces zero on `Ext N - n`.
 -/
 
 public section
@@ -73,13 +73,15 @@ theorem Ext.subsingleton_of_annihilator_sup_eq_top
   rw [← one_smul R z, ← hab, add_smul, smul_eq_zero_of_mem_annihilator_left ha,
     smul_eq_zero_of_mem_annihilator_right hb, add_zero]
 
-/-- Let the ideal `I` annihilate `N`, and let `f : K ⟶ F` be a map out of a finite free module
-whose image lies in `I • F`. Then `f` induces the zero map `Ext N K n → Ext N F n`. -/
-theorem Ext.comp_mk₀_eq_zero_of_range_le_smul_top {K F : ModuleCat.{v} R} [Module.Free R K]
+/-- Let the ideal `I` annihilate `N`, and let `f : K ⟶ F` be a map out of a finite projective
+module whose image lies in `I • F`. Then `f` induces the zero map `Ext N K n → Ext N F n`.
+The case of a finite free module `K` is a special case. -/
+theorem Ext.comp_mk₀_eq_zero_of_range_le_smul_top {K F : ModuleCat.{v} R} [Module.Projective R K]
     [Module.Finite R K] {I : Ideal R} (hI : I ≤ Module.annihilator R N) (f : K ⟶ F)
     (hf : LinearMap.range f.hom ≤ I • ⊤) {n : ℕ} (x : Ext N K n) :
     x.comp (Ext.mk₀ f) (add_zero n) = 0 := by
-  let b := Module.Free.chooseBasis R K
+  obtain ⟨m, π, hπ⟩ := Module.Finite.exists_fin' R K
+  obtain ⟨s, hs⟩ := Module.projective_lifting_property π LinearMap.id hπ
   -- A rank-one map `k ↦ φ k • y` with `y ∈ I • F` induces zero.
   have key (φ : K →ₗ[R] R) {y : F} (hy : y ∈ I • (⊤ : Submodule R F)) :
       x.comp (Ext.mk₀ (ModuleCat.ofHom (φ.smulRight y))) (add_zero n) = 0 := by
@@ -94,12 +96,20 @@ theorem Ext.comp_mk₀_eq_zero_of_range_le_smul_top {K F : ModuleCat.{v} R} [Mod
           ModuleCat.ofHom (φ.smulRight y) + ModuleCat.ofHom (φ.smulRight z) := by
         ext; simp
       rw [this, Ext.mk₀_add, Ext.comp_add, hy, hz, add_zero]
-  -- Write `f` as a sum of rank-one maps, using a basis of `K`.
-  have hsum : f = ∑ j, ModuleCat.ofHom ((b.coord j).smulRight (f (b j))) := by
-    ext1
-    refine b.ext fun j ↦ ?_
-    simp [Finsupp.single_apply]
+  -- Write `f` as a sum of rank-one maps through the splitting `s` of `π`.
+  have hsum : f = ∑ j : Fin m,
+      ModuleCat.ofHom (((LinearMap.proj j).comp s).smulRight (f (π (Pi.single j 1)))) := by
+    ext k
+    have hk : π (s k) = k := LinearMap.congr_fun hs k
+    have e : ∀ j, (Pi.single j (s k j) : Fin m → R) = s k j • Pi.single j 1 := fun j => by
+      ext i; by_cases h : i = j
+      · subst h; simp
+      · simp [h]
+    calc f.hom k = f.hom (π (s k)) := by rw [hk]
+      _ = f.hom (π (∑ j, Pi.single j (s k j))) := by rw [Finset.univ_sum_single]
+      _ = ∑ j, s k j • f.hom (π (Pi.single j 1)) := by simp only [map_sum, e, map_smul]
+      _ = _ := by simp
   rw [hsum, Ext.mk₀_sum, Ext.comp_sum]
-  exact Finset.sum_eq_zero fun j _ ↦ key _ (hf ⟨b j, rfl⟩)
+  exact Finset.sum_eq_zero fun j _ ↦ key _ (hf ⟨_, rfl⟩)
 
 end CategoryTheory.Abelian

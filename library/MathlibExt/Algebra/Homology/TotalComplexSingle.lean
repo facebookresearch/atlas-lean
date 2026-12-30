@@ -17,10 +17,14 @@ public import MathlibExt.Algebra.Homology.TotalComplexUpNat
 /-!
 # Totals of componentwise single complexes
 
-Let C be preadditive with a zero object and finite coproducts. Placing each term of a
-nonnegative chain or cochain complex L in inner degree zero gives a bicomplex whose diagonal
-direct-sum total is naturally isomorphic to L. The comparison sends the summand in bidegree
-(n,0) to L_n through its single-complex identification, and all other summands are zero.
+Let C be preadditive with a zero object. Placing each term of a nonnegative chain or cochain
+complex L in inner degree zero gives a bicomplex whose diagonal direct-sum total is naturally
+isomorphic to L. The comparison sends the summand in bidegree (n,0) to L_n through its
+single-complex identification, and all other summands are zero. In the cochain case this summand
+is the only nonzero one in total degree n, so the total exists and the comparison needs no
+coproducts. The chain-case naturality and the two natural isomorphisms of functors also assume
+finite coproducts. The functors placing the terms in inner degree zero only need zero morphisms
+and a zero object.
 -/
 
 @[expose] public section
@@ -36,31 +40,77 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace HomologicalComplex₂
 
-variable {C : Type u} [Category.{v} C] [Preadditive C]
-  [HasZeroObject C] [HasFiniteCoproducts C]
+section ZeroMorphisms
 
-/-- Let C be preadditive with a zero object. The functor singleMapBicomplexFunctorUpNat sends a
-nonnegative cochain complex L to the bicomplex B with column at outer degree p the cochain complex
-concentrated on L_p in inner degree zero. Its maps and outer differentials are obtained from
-those of L. -/
+variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C] [HasZeroObject C]
+
+/-- Let C have zero morphisms and a zero object. The functor singleMapBicomplexFunctorUpNat
+sends a nonnegative cochain complex L to the bicomplex B with column at outer degree p the cochain
+complex concentrated on L_p in inner degree zero. Its maps and outer differentials are obtained
+from those of L. -/
 noncomputable abbrev singleMapBicomplexFunctorUpNat :
     CochainComplex C ℕ ⥤
       HomologicalComplex₂ C (ComplexShape.up ℕ) (ComplexShape.up ℕ) :=
   (HomologicalComplex.single C (ComplexShape.up ℕ) 0).mapHomologicalComplex
     (ComplexShape.up ℕ)
 
-/-- Let C be preadditive with a zero object. The functor singleMapBicomplexFunctorDownNat sends a
-nonnegative chain complex L to the bicomplex B with column at outer degree p the chain complex
-concentrated on L_p in inner degree zero. Its maps and outer differentials come from L. -/
+/-- Let C have zero morphisms and a zero object. The functor singleMapBicomplexFunctorDownNat
+sends a nonnegative chain complex L to the bicomplex B with column at outer degree p the chain
+complex concentrated on L_p in inner degree zero. Its maps and outer differentials come from L. -/
 noncomputable abbrev singleMapBicomplexFunctorDownNat :
     ChainComplex C ℕ ⥤
       HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ) :=
   (ChainComplex.single₀ C).mapHomologicalComplex (ComplexShape.down ℕ)
 
-/-- Let C be preadditive with a zero object and finite coproducts. For a nonnegative cochain complex
-L, the total complex of its componentwise degree-zero bicomplex B is canonically isomorphic to
-L. In degree n the forward map identifies B_{n,0} with L_n and the inverse includes that
-summand. -/
+end ZeroMorphisms
+
+section Preadditive
+
+variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
+
+/-- Let C be preadditive with a zero object. For a nonnegative cochain complex L, the componentwise
+degree-zero bicomplex B of L has a total complex: in total degree n every summand other than
+B_{n,0} is zero, so B_{n,0} is their coproduct. -/
+instance singleMapBicomplexUpNat_hasTotal (L : CochainComplex C ℕ) :
+    HomologicalComplex₂.HasTotal
+      (((HomologicalComplex.single C (ComplexShape.up ℕ) 0).mapHomologicalComplex
+        (ComplexShape.up ℕ)).obj L : HomologicalComplex₂ C (ComplexShape.up ℕ)
+          (ComplexShape.up ℕ)) (ComplexShape.up ℕ) := by
+  intro n
+  let B := ((HomologicalComplex.single C (ComplexShape.up ℕ) 0).mapHomologicalComplex
+    (ComplexShape.up ℕ)).obj L
+  let ι : ∀ i : ((ComplexShape.π (ComplexShape.up ℕ) (ComplexShape.up ℕ)
+      (ComplexShape.up ℕ)) ⁻¹' {n}), (B.X i.1.1).X i.1.2 ⟶ (B.X n).X 0 :=
+    fun ⟨⟨p, q⟩, hpq⟩ => if hq : q = 0 then eqToHom (by
+      subst hq
+      have hp : p = n := hpq
+      subst hp
+      rfl) else 0
+  exact HasColimit.mk ⟨Cofan.mk _ ι, Cofan.IsColimit.mk _
+    (fun s => s.inj ⟨(n, 0), rfl⟩)
+    (by
+      rintro s ⟨⟨p, q⟩, hpq⟩
+      by_cases hq : q = 0
+      · subst hq
+        have hp : p = n := hpq
+        subst hp
+        change ι ⟨(p, 0), hpq⟩ ≫ _ = _
+        dsimp only [ι]
+        rw [dite_eq_left rfl, eqToHom_refl]
+        exact Category.id_comp _
+      · exact (HomologicalComplex.isZero_single_obj_X
+          (ComplexShape.up ℕ) 0 (L.X p) q hq).eq_of_src _ _)
+    (by
+      intro s m hm
+      rw [← hm ⟨(n, 0), rfl⟩]
+      change m = ι ⟨(n, 0), rfl⟩ ≫ m
+      dsimp only [ι]
+      rw [dite_eq_left rfl, eqToHom_refl]
+      exact (Category.id_comp m).symm)⟩
+
+/-- Let C be preadditive with a zero object. For a nonnegative cochain complex L, the total
+complex of its componentwise degree-zero bicomplex B is canonically isomorphic to L. In degree n
+the forward map identifies B_{n,0} with L_n and the inverse includes that summand. -/
 noncomputable def singleMapTotalIsoUpNat (L : CochainComplex C ℕ) :
     HomologicalComplex₂.total
       (((HomologicalComplex.single C (ComplexShape.up ℕ) 0).mapHomologicalComplex
@@ -162,8 +212,8 @@ noncomputable def singleMapTotalIsoUpNat (L : CochainComplex C ℕ) :
           (ComplexShape.up ℕ) 0 (L.X j) (a + 1)
             (Nat.succ_ne_zero a)).eq_of_src _ _)
 
-/-- Let C be preadditive with a zero object and finite coproducts. Let L be a nonnegative cochain
-complex, B its componentwise degree-zero bicomplex and e : Tot(B) ≅ L the canonical comparison.
+/-- Let C be preadditive with a zero object. Let L be a nonnegative cochain complex, B its
+componentwise degree-zero bicomplex and e : Tot(B) ≅ L the canonical comparison.
 For j ∈ ℕ, one has ι_{j,0} ≫ e.hom_j = id_{L_j}. -/
 @[reassoc]
 theorem ιTotal_comp_singleMapTotalIsoUpNat_hom
@@ -197,9 +247,9 @@ alias ιTotal_comp_singleMapTotalIsoDownNat_hom_single_assoc :=
   ιTotal_comp_single₀MapTotalIso_hom_assoc
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Let C be preadditive with a zero object and finite coproducts. For a map f : L → L′ of
-nonnegative cochain complexes, let B(f) be its componentwise degree-zero bicomplex map and
-e_L,e_L′ the total comparisons. Then Tot(B(f)) ≫ e_L′.hom = e_L.hom ≫ f. -/
+/-- Let C be preadditive with a zero object. For a map f : L → L′ of nonnegative cochain
+complexes, let B(f) be its componentwise degree-zero bicomplex map and e_L,e_L′ the total
+comparisons. Then Tot(B(f)) ≫ e_L′.hom = e_L.hom ≫ f. -/
 theorem singleMapTotalIsoUpNat_hom_naturality
     {L L' : CochainComplex C ℕ} (f : L ⟶ L') :
     HomologicalComplex₂.total.map
@@ -233,6 +283,8 @@ theorem singleMapTotalIsoUpNat_hom_naturality
       exact (HomologicalComplex.isZero_single_obj_X
         (ComplexShape.up ℕ) 0 (L.X j) (a + 1)
           (Nat.succ_ne_zero a)).eq_of_src _ _
+
+variable [HasFiniteCoproducts C]
 
 /-- Let C be preadditive with a zero object and finite coproducts. The composite functor sending a
 nonnegative cochain complex to its componentwise degree-zero bicomplex and then taking the total
@@ -295,6 +347,8 @@ noncomputable def singleMapTotalNatIsoDownNat :
       𝟭 (ChainComplex C ℕ) :=
   NatIso.ofComponents single₀MapTotalIso
     singleMapTotalIsoDownNat_hom_naturality
+
+end Preadditive
 
 end HomologicalComplex₂
 

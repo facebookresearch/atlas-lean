@@ -3,11 +3,15 @@
 The fixed subring records the elements unchanged by every symmetry. Products over the group give integral equations over that subring; sums over cosets give relative traces.
 
 - [The fixed subring of a group action](fixed-subring.md)
+- [Separating sets and fixed subspaces](separating-sets-and-fixed-subspaces/README.md)
+- [Polynomial geometric separating algebras](polynomial-geometric-separating-algebras/README.md)
 - [The polynomial of the translates of a ring element](polynomial-of-translates.md)
 - [The coefficients of the polynomial of translates are invariant](fixed-coefficients.md)
 - [A ring is integral over the fixed subring of a finite group](integral-over-invariants.md)
+- [SAGBI bases for invariant Laurent polynomials](sagbi-bases-for-invariant-laurent-polynomials/README.md)
 - [The product of all translates lies in the fixed subring](invariance-of-the-group-norm.md)
 - [The relative trace has ideal image in the fixed subring](relative-trace.md)
+- [Separating fixed vectors from zero](separating-fixed-vectors-from-zero/README.md)
 - [An invariant polynomial lifts a power of a linear factor](lift-a-power-of-a-linear-factor.md)
 - [Orbit polynomial coefficients for an element of an extended ideal](orbit-coefficients-in-an-extended-ideal.md)
 - [Expansion of multisymmetric separating sets](expansion-of-multisymmetric-separating-sets/README.md)

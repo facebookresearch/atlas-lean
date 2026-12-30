@@ -407,8 +407,6 @@ private theorem t_one : modelGens.t 1 = iota [true] t0 := rfl
 private theorem u_one : modelGens.u 1 = iota [true] u0 := rfl
 private theorem x_zero : modelGens.x 0 = x0 := rfl
 private theorem t_zero : modelGens.t 0 = t0 := rfl
-private theorem u_zero : modelGens.u 0 = u0 := rfl
-
 /- **The model generators satisfy the base relations.** The six generators
 `x₀, x₁, t₀, t₁, u₀, u₁` of the model of Thompson's group `V` satisfy the thirty-four base
 relations listed in `ThompsonV.Gens.basePairs`. This verification is given here. -/

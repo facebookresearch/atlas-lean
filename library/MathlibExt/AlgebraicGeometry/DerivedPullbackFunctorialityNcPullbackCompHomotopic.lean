@@ -49,22 +49,27 @@ private def liftComp {k : Type u} [CommRing k] {Q : AlgebraReplacementFunctor k}
     reindex (f ≫ g) ⋙ GZ.closed.diagram ⟶ GX.closed.diagram :=
   Functor.whiskerLeft (reindex f) ℓg ≫ ℓf
 
-/-- A composite of lifts is a lift of the composite. -/
+/-- A composite of lifts is a lift of the composite. Only `ℓf` needs to be a lift: `ℓg` needs to
+be a lift only on the image of `reindex f`, and a lift `ℓg` of `g` is the special case. -/
 private theorem liftComp_spec {k : Type u} [CommRing k] {Q : AlgebraReplacementFunctor k}
     {D : AffineDRSystem Q} {p : ℕ} {NC : NegativeCyclicDiagram D.functor (p : ℤ)}
     {X Y Z : Prestack k} (f : X ⟶ Y) (g : Y ⟶ Z) {GX : GlobalNCModel D p NC X}
     {GY : GlobalNCModel D p NC Y} {GZ : GlobalNCModel D p NC Z}
     {ℓg : reindex g ⋙ GZ.closed.diagram ⟶ GY.closed.diagram}
     {ℓf : reindex f ⋙ GY.closed.diagram ⟶ GX.closed.diagram}
-    (hg : IsNCPullbackLift g GZ GY ℓg) (hf : IsNCPullbackLift f GY GX ℓf) :
+    (hg : Functor.whiskerLeft (reindex f) (Functor.whiskerLeft (reindex g) GZ.closed.map ≫ ℓg) =
+      Functor.whiskerLeft (reindex f) GY.closed.map)
+    (hf : IsNCPullbackLift f GY GX ℓf) :
     IsNCPullbackLift (f ≫ g) GZ GX (liftComp f g ℓg ℓf) := by
   unfold IsNCPullbackLift liftComp
   apply NatTrans.ext
   apply funext
   intro j
-  have hg' := NatTrans.congr_app hg ((reindex f).obj j)
   have hf' := NatTrans.congr_app hf j
-  simp only [NatTrans.comp_app] at hg' hf' ⊢
+  simp only [NatTrans.comp_app] at hf' ⊢
+  have hg' : (Functor.whiskerLeft (reindex g) GZ.closed.map).app ((reindex f).obj j) ≫
+      ℓg.app ((reindex f).obj j) = GY.closed.map.app ((reindex f).obj j) :=
+    NatTrans.congr_app hg j
   calc (Functor.whiskerLeft (reindex (f ≫ g)) GZ.closed.map).app j ≫
           (Functor.whiskerLeft (reindex f) ℓg).app j ≫ ℓf.app j
       = (Functor.whiskerLeft (reindex g) GZ.closed.map).app ((reindex f).obj j) ≫
@@ -107,17 +112,17 @@ private theorem pullbackOf_comp {k : Type u} [CommRing k] {Q : AlgebraReplacemen
   simp only [NatTrans.comp_app, Category.assoc]
   rfl
 
-/-- The difference of two lifts vanishes on the augmentation. -/
+/-- The difference of two maps that agree on the reindexed augmentation vanishes there. Neither
+map needs to be a lift; two lifts are the special case. -/
 private theorem liftDiff_zero {k : Type u} [CommRing k] {Q : AlgebraReplacementFunctor k}
     {D : AffineDRSystem Q} {p : ℕ} {NC : NegativeCyclicDiagram D.functor (p : ℤ)}
     {X Y : Prestack k} (f : X ⟶ Y) {GY : GlobalNCModel D p NC Y}
     {GX : GlobalNCModel D p NC X}
     {ℓ ℓ' : reindex f ⋙ GY.closed.diagram ⟶ GX.closed.diagram}
-    (hℓ : IsNCPullbackLift f GY GX ℓ) (hℓ' : IsNCPullbackLift f GY GX ℓ') :
+    (h : Functor.whiskerLeft (reindex f) GY.closed.map ≫ ℓ =
+      Functor.whiskerLeft (reindex f) GY.closed.map ≫ ℓ') :
     Functor.whiskerLeft (reindex f) GY.closed.map ≫ (ℓ - ℓ') = 0 := by
-  have e1 : Functor.whiskerLeft (reindex f) GY.closed.map ≫ ℓ = GX.closed.map := hℓ
-  have e2 : Functor.whiskerLeft (reindex f) GY.closed.map ≫ ℓ' = GX.closed.map := hℓ'
-  rw [Preadditive.comp_sub, e1, e2, sub_self]
+  rw [Preadditive.comp_sub, h, sub_self]
 
 /-- The pointwise cokernel of the reindexed augmentation. -/
 private def cokerDiagram {k : Type u} [CommRing k] {Q : AlgebraReplacementFunctor k}
@@ -450,8 +455,8 @@ private def limHom {k : Type u} [CommRing k] {Q : AlgebraReplacementFunctor k}
     {X Y : Prestack k} (f : X ⟶ Y) {GY : GlobalNCModel D p NC Y}
     {GX : GlobalNCModel D p NC X}
     (ℓ ℓ' : reindex f ⋙ GY.closed.diagram ⟶ GX.closed.diagram)
-    (h : Functor.whiskerLeft (reindex f) GY.closed.map ≫ (ℓ - ℓ') = 0) (i j : ℤ)
-    (_r : (ComplexShape.up ℤ).Rel j i) : (ncComplex GY).X i ⟶ (ncComplex GX).X j :=
+    (h : Functor.whiskerLeft (reindex f) GY.closed.map ≫ (ℓ - ℓ') = 0) (i j : ℤ) :
+    (ncComplex GY).X i ⟶ (ncComplex GX).X j :=
   limit.lift _ (legsCone f ℓ ℓ' h i j) ≫
     (preservesLimitIso (HomologicalComplex.eval (ModuleCat.{u + 1} k) (ComplexShape.up ℤ) j)
       GX.closed.diagram).inv
@@ -478,7 +483,7 @@ private theorem limHom_eq {k : Type u} [CommRing k] {Q : AlgebraReplacementFunct
     {GX : GlobalNCModel D p NC X}
     (ℓ ℓ' : reindex f ⋙ GY.closed.diagram ⟶ GX.closed.diagram)
     (h : Functor.whiskerLeft (reindex f) GY.closed.map ≫ (ℓ - ℓ') = 0) :
-    Homotopy.nullHomotopicMap' (limHom f ℓ ℓ' h) =
+    Homotopy.nullHomotopicMap' (fun i j _ => limHom f ℓ ℓ' h i j) =
       limit.lift GX.closed.diagram (diffCone f ℓ ℓ') := by
   apply HomologicalComplex.hom_ext
   intro n
@@ -490,20 +495,20 @@ private theorem limHom_eq {k : Type u} [CommRing k] {Q : AlgebraReplacementFunct
         (ComplexShape.up ℤ) m) GX.closed.diagram).hom ≫ limit.π _ s =
       (limit.π GX.closed.diagram s).f m :=
     fun m s => preservesLimitIso_hom_π _ _ _
-  have hlimΦ : ∀ (a b : ℤ) (r : (ComplexShape.up ℤ).Rel b a),
-      limHom f ℓ ℓ' h a b r ≫
+  have hlimΦ : ∀ (a b : ℤ),
+      limHom f ℓ ℓ' h a b ≫
         (preservesLimitIso (HomologicalComplex.eval (ModuleCat.{u + 1} k)
           (ComplexShape.up ℤ) b) GX.closed.diagram).hom =
       limit.lift _ (legsCone f ℓ ℓ' h a b) := by
-    intro a b r
+    intro a b
     unfold limHom
     rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  have hlimπ : ∀ (a b : ℤ) (r : (ComplexShape.up ℤ).Rel b a) (s : Families X),
-      limHom f ℓ ℓ' h a b r ≫
+  have hlimπ : ∀ (a b : ℤ) (s : Families X),
+      limHom f ℓ ℓ' h a b ≫
         (preservesLimitIso (HomologicalComplex.eval (ModuleCat.{u + 1} k)
           (ComplexShape.up ℤ) b) GX.closed.diagram).hom ≫ limit.π _ s =
       (midLegs f GY s).f a ≫ (descNullHomotopy f ℓ ℓ' h s).hom a b := by
-    intro a b r s
+    intro a b s
     rw [← Category.assoc, hlimΦ, limit.lift_π]
     rfl
   have hnull : ∀ s : Families X,
@@ -512,8 +517,8 @@ private theorem limHom_eq {k : Type u} [CommRing k] {Q : AlgebraReplacementFunct
     intro s
     have hsub := Homotopy.sub_eq_nullHomotopicMap (descNullHomotopy f ℓ ℓ' h s)
     simpa using hsub.symm
-  have key : (((ncComplex GY).d n (n + 1) ≫ limHom f ℓ ℓ' h (n + 1) n r10 +
-      limHom f ℓ ℓ' h n (n - 1) r21 ≫ (ncComplex GX).d (n - 1) n) ≫
+  have key : (((ncComplex GY).d n (n + 1) ≫ limHom f ℓ ℓ' h (n + 1) n +
+      limHom f ℓ ℓ' h n (n - 1) ≫ (ncComplex GX).d (n - 1) n) ≫
       (preservesLimitIso (HomologicalComplex.eval (ModuleCat.{u + 1} k)
         (ComplexShape.up ℤ) n) GX.closed.diagram).hom) =
       ((limit.lift GX.closed.diagram (diffCone f ℓ ℓ')).f n ≫
@@ -521,13 +526,13 @@ private theorem limHom_eq {k : Type u} [CommRing k] {Q : AlgebraReplacementFunct
         (ComplexShape.up ℤ) n) GX.closed.diagram).hom) := by
     apply limit.hom_ext
     intro t
-    have eT1 : (ncComplex GY).d n (n + 1) ≫ limHom f ℓ ℓ' h (n + 1) n r10 ≫
+    have eT1 : (ncComplex GY).d n (n + 1) ≫ limHom f ℓ ℓ' h (n + 1) n ≫
         (preservesLimitIso (HomologicalComplex.eval (ModuleCat.{u + 1} k)
           (ComplexShape.up ℤ) n) GX.closed.diagram).hom ≫ limit.π _ t =
         (midLegs f GY t).f n ≫ ((cokerDiagram f GY).obj t).d n (n + 1) ≫
         (descNullHomotopy f ℓ ℓ' h t).hom (n + 1) n := by
       simp only [hlimπ, ← Category.assoc, ← HomologicalComplex.Hom.comm]
-    have eT2 : limHom f ℓ ℓ' h n (n - 1) r21 ≫ (ncComplex GX).d (n - 1) n ≫
+    have eT2 : limHom f ℓ ℓ' h n (n - 1) ≫ (ncComplex GX).d (n - 1) n ≫
         (preservesLimitIso (HomologicalComplex.eval (ModuleCat.{u + 1} k)
           (ComplexShape.up ℤ) n) GX.closed.diagram).hom ≫ limit.π _ t =
         (midLegs f GY t).f n ≫ (descNullHomotopy f ℓ ℓ' h t).hom n (n - 1) ≫
@@ -551,18 +556,20 @@ private theorem limHom_eq {k : Type u} [CommRing k] {Q : AlgebraReplacementFunct
     (ComplexShape.up ℤ) n) GX.closed.diagram).inv) key
   simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id] using hkey
 
-/-- Any two lifts give homotopic pullbacks. -/
+/-- Two maps that agree on the reindexed augmentation give homotopic pullbacks. Neither map needs
+to be a lift; "any two lifts give homotopic pullbacks" is the special case. -/
 private theorem pullbackOf_homotopic {k : Type u} [CommRing k] {Q : AlgebraReplacementFunctor k}
     {D : AffineDRSystem Q} {p : ℕ} {NC : NegativeCyclicDiagram D.functor (p : ℤ)}
     {X Y : Prestack k} (f : X ⟶ Y) {GY : GlobalNCModel D p NC Y}
     {GX : GlobalNCModel D p NC X}
     {ℓ ℓ' : reindex f ⋙ GY.closed.diagram ⟶ GX.closed.diagram}
-    (hℓ : IsNCPullbackLift f GY GX ℓ) (hℓ' : IsNCPullbackLift f GY GX ℓ') :
+    (h : Functor.whiskerLeft (reindex f) GY.closed.map ≫ ℓ =
+      Functor.whiskerLeft (reindex f) GY.closed.map ≫ ℓ') :
     Nonempty (Homotopy (ncPullbackOf f GY GX ℓ) (ncPullbackOf f GY GX ℓ')) := by
-  have hz := liftDiff_zero f hℓ hℓ'
+  have hz := liftDiff_zero f h
   have hlim : Homotopy (limit.lift GX.closed.diagram (diffCone f ℓ ℓ')) 0 :=
     (Homotopy.ofEq (limHom_eq f ℓ ℓ' hz).symm).trans
-      (Homotopy.nullHomotopy' (limHom f ℓ ℓ' hz))
+      (Homotopy.nullHomotopy' (fun i j _ => limHom f ℓ ℓ' hz i j))
   have hdiff : Homotopy (ncPullbackOf f GY GX ℓ - ncPullbackOf f GY GX ℓ') 0 :=
     (Homotopy.ofEq (diffPullback_eq f ℓ ℓ')).trans hlim
   exact ⟨Homotopy.equivSubZero.symm hdiff⟩
@@ -581,8 +588,8 @@ public theorem ncPullback_comp_homotopic {X Y Z : Prestack k} (f : X ⟶ Y) (g :
   have hfg := ncPullbackLift_spec (f ≫ g) GZ GX
   have hg := ncPullbackLift_spec g GZ GY
   have hf := ncPullbackLift_spec f GY GX
-  have hcomp := liftComp_spec f g hg hf
-  have hhom := pullbackOf_homotopic (f ≫ g) hfg hcomp
+  have hcomp := liftComp_spec f g (congrArg (Functor.whiskerLeft (reindex f)) hg) hf
+  have hhom := pullbackOf_homotopic (f ≫ g) (Eq.trans hfg (Eq.symm hcomp))
   simp only [ncPullback_eq_ncPullbackOf] at ⊢
   rw [pullbackOf_comp] at ⊢
   exact hhom
@@ -617,7 +624,7 @@ public theorem ncPullbackOf_homotopic {X Y : Prestack k} (f : X ⟶ Y)
     (hℓ : IsNCPullbackLift f GY GX ℓ) (hℓ' : IsNCPullbackLift f GY GX ℓ') :
     Nonempty (Homotopy (ncPullbackOf f GY GX ℓ) (ncPullbackOf f GY GX ℓ')) :=
   open MathlibExt.AlgebraicGeometry.DerivedPullbackFunctorialityNcPullbackCompHomotopic in
-  pullbackOf_homotopic f hℓ hℓ'
+  pullbackOf_homotopic f (Eq.trans hℓ (Eq.symm hℓ'))
 
 end NC
 

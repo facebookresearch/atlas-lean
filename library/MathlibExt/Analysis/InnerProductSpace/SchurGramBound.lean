@@ -64,32 +64,6 @@ private theorem euclidean_norm_sq {𝕜 X : Type*} [RCLike 𝕜] [Fintype X]
     (s : EuclideanSpace 𝕜 X) : ‖s‖ ^ 2 = ∑ x, ‖s.ofLp x‖ ^ 2 :=
   EuclideanSpace.norm_sq_eq s
 
-/-- Completeness relation for the eigenvectors of a Hermitian matrix. -/
-private theorem eigen_completeness {X : Type*} [Fintype X] [DecidableEq X]
-    (M : Matrix X X ℂ) (hM : M.IsHermitian) (y1 y2 : X) :
-    (∑ k, (hM.eigenvectorBasis k).ofLp y1 *
-        star ((hM.eigenvectorBasis k).ofLp y2)) = (if y1 = y2 then 1 else 0) := by
-  have hterm : ∀ k : X, (hM.eigenvectorBasis k).ofLp y1 *
-        star ((hM.eigenvectorBasis k).ofLp y2)
-      = inner ℂ (EuclideanSpace.single y1 (1 : ℂ)) (hM.eigenvectorBasis k)
-        * inner ℂ (hM.eigenvectorBasis k) (EuclideanSpace.single y2 (1 : ℂ)) := by
-    intro k
-    rw [EuclideanSpace.inner_single_left, EuclideanSpace.inner_single_right]
-    simp only [map_one, one_mul, starRingEnd_apply]
-  have hrhs : inner ℂ (EuclideanSpace.single y1 (1 : ℂ))
-        (EuclideanSpace.single y2 (1 : ℂ))
-      = (if y1 = y2 then (1 : ℂ) else 0) := by
-    rw [EuclideanSpace.inner_single_left, PiLp.single_apply, map_one, one_mul]
-  calc (∑ k, (hM.eigenvectorBasis k).ofLp y1 *
-          star ((hM.eigenvectorBasis k).ofLp y2))
-      = ∑ k, inner ℂ (EuclideanSpace.single y1 (1 : ℂ)) (hM.eigenvectorBasis k)
-          * inner ℂ (hM.eigenvectorBasis k) (EuclideanSpace.single y2 (1 : ℂ)) :=
-        Finset.sum_congr rfl (fun k _ => hterm k)
-    _ = inner ℂ (EuclideanSpace.single y1 (1 : ℂ))
-          (EuclideanSpace.single y2 (1 : ℂ)) :=
-        (hM.eigenvectorBasis).sum_inner_mul_inner _ _
-    _ = (if y1 = y2 then (1 : ℂ) else 0) := hrhs
-
 /-- A Hermitian eigenvalue is bounded by the operator norm. -/
 private theorem eigen_le_norm {X : Type*} [Fintype X] [DecidableEq X]
     (M : Matrix X X ℂ) (hM : M.IsHermitian) (k : X) :
@@ -180,7 +154,11 @@ private theorem eigen_parseval {X E : Type*} [Fintype X] [DecidableEq X]
         star ((hM.eigenvectorBasis k).ofLp y2)) * inner ℂ (z y1) (z y2) =
       (if y1 = y2 then inner ℂ (z y1) (z y2) else 0) := by
     intro y1 y2
-    rw [eigen_completeness M hM y1 y2, ite_mul, one_mul, zero_mul]
+    have h := congrArg (fun B : Matrix X X ℂ => B y1 y2)
+      (Unitary.coe_mul_star_self hM.eigenvectorUnitary)
+    simp only [Matrix.mul_apply, Unitary.coe_star, Matrix.star_apply,
+      Matrix.IsHermitian.eigenvectorUnitary_apply, Matrix.one_apply] at h
+    rw [h, ite_mul, one_mul, zero_mul]
   have hcollapse : (∑ y1, ∑ y2,
         (if y1 = y2 then inner ℂ (z y1) (z y2) else 0)) =
       ∑ y, (‖z y‖ : ℂ) ^ 2 := by
@@ -207,61 +185,6 @@ private theorem eigen_parseval {X E : Type*} [Fintype X] [DecidableEq X]
         exact hdelta y1 y2
     _ = ∑ y, (‖z y‖ : ℂ) ^ 2 := hcollapse
 
-/-- Spectral expansion of Hermitian matrix entries. -/
-private theorem eigen_entry {X : Type*} [Fintype X] [DecidableEq X]
-    (M : Matrix X X ℂ) (hM : M.IsHermitian) (y1 y2 : X) :
-    M y1 y2 = ∑ k, ((hM.eigenvalues k : ℝ) : ℂ) *
-      ((hM.eigenvectorBasis k).ofLp y1 * star ((hM.eigenvectorBasis k).ofLp y2)) := by
-  have hlam : ∀ k : X, ((hM.eigenvalues k : ℝ) : ℂ) *
-      (hM.eigenvectorBasis k).ofLp y1 =
-      ∑ j, M y1 j * (hM.eigenvectorBasis k).ofLp j := by
-    intro k
-    have e := congrFun (hM.mulVec_eigenvectorBasis k) y1
-    rw [Pi.smul_apply, RCLike.real_smul_eq_coe_mul] at e
-    exact e.symm
-  have hexpand : (∑ k, ((hM.eigenvalues k : ℝ) : ℂ) *
-        ((hM.eigenvectorBasis k).ofLp y1 * star ((hM.eigenvectorBasis k).ofLp y2))) =
-      ∑ k, ∑ j, M y1 j * ((hM.eigenvectorBasis k).ofLp j *
-        star ((hM.eigenvectorBasis k).ofLp y2)) := by
-    apply Finset.sum_congr rfl
-    intro k _
-    rw [← mul_assoc, hlam k, Finset.sum_mul]
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [mul_assoc]
-  have hswap : (∑ k, ∑ j, M y1 j * ((hM.eigenvectorBasis k).ofLp j *
-        star ((hM.eigenvectorBasis k).ofLp y2))) =
-      ∑ j, M y1 j * (∑ k, (hM.eigenvectorBasis k).ofLp j *
-        star ((hM.eigenvectorBasis k).ofLp y2)) := by
-    conv => lhs; rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [Finset.mul_sum]
-  have hfinal : (∑ j, M y1 j * (∑ k, (hM.eigenvectorBasis k).ofLp j *
-        star ((hM.eigenvectorBasis k).ofLp y2))) = M y1 y2 := by
-    have hstep : ∀ j : X, M y1 j * (∑ k, (hM.eigenvectorBasis k).ofLp j *
-        star ((hM.eigenvectorBasis k).ofLp y2)) =
-        (if j = y2 then M y1 j else 0) := by
-      intro j
-      rw [eigen_completeness M hM j y2]
-      split_ifs with h
-      · rw [mul_one]
-      · rw [mul_zero]
-    have hsum : (∑ j, M y1 j * (∑ k, (hM.eigenvectorBasis k).ofLp j *
-          star ((hM.eigenvectorBasis k).ofLp y2))) =
-        ∑ j, (if j = y2 then M y1 j else 0) :=
-      Finset.sum_congr rfl (fun j _ => hstep j)
-    rw [hsum, Finset.sum_ite_eq']
-    simp
-  calc M y1 y2
-      = ∑ j, M y1 j * (∑ k, (hM.eigenvectorBasis k).ofLp j *
-          star ((hM.eigenvectorBasis k).ofLp y2)) := hfinal.symm
-    _ = ∑ k, ∑ j, M y1 j * ((hM.eigenvectorBasis k).ofLp j *
-          star ((hM.eigenvectorBasis k).ofLp y2)) := hswap.symm
-    _ = ∑ k, ((hM.eigenvalues k : ℝ) : ℂ) *
-          ((hM.eigenvectorBasis k).ofLp y1 *
-            star ((hM.eigenvectorBasis k).ofLp y2)) := hexpand.symm
-
 /-- Spectral expansion of the `E`-valued quadratic form. -/
 private theorem eigen_quad {X E : Type*} [Fintype X] [DecidableEq X]
     [NormedAddCommGroup E] [InnerProductSpace ℂ E]
@@ -277,7 +200,10 @@ private theorem eigen_quad {X E : Type*} [Fintype X] [DecidableEq X]
     intro y1 _
     apply Finset.sum_congr rfl
     intro y2 _
-    rw [eigen_entry M hM y1 y2]
+    have h := congrArg (fun B : Matrix X X ℂ => B y1 y2) hM.spectral_theorem
+    rw [h, Unitary.conjStarAlgAut_apply, Matrix.mul_apply]
+    simp only [Matrix.mul_diagonal, Matrix.star_apply, Matrix.IsHermitian.eigenvectorUnitary_apply,
+      Function.comp_apply, RCLike.ofReal_eq_complex_ofReal, mul_assoc, mul_left_comm]
   have hswap : (∑ y1, ∑ y2, ∑ k, (((hM.eigenvalues k : ℝ) : ℂ) *
         ((hM.eigenvectorBasis k).ofLp y1 * star ((hM.eigenvectorBasis k).ofLp y2))) *
         inner ℂ (z y1) (z y2)) =

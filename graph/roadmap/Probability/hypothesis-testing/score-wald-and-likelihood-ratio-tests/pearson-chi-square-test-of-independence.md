@@ -11,7 +11,14 @@ Let an $r \times c$ table of counts $N_{jk}$ ($r, c \ge 2$) be multinomial with 
 
 ## Proof depends on
 
+- [Measure of a set under a probability mass function on a finite type](../../distributions/discrete/finite-distributions-as-probability-measures/to-measure-apply-fintype.md)
+- [Product measure for an arbitrary family of probability spaces](../../foundations/laws-of-random-variables-and-identical-distribut/infinite-pi.md)
+- [Coordinate projections of a product of probability spaces preserve measure](../../foundations/laws-of-random-variables-and-identical-distribut/measure-preserving-eval-infinite-pi.md)
+- [Coordinates of a product of probability spaces are independent](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-infinite-pi.md)
+- [Equality in distribution on possibly different measure spaces](../../foundations/identically-distributed-random-variables/equality-in-distribution-on-possibly-different-m.md)
 - [Cell counts of n i.i.d. draws are multinomial](../exact-binomial-tests-and-the-clopper-pearson-int/conditional-binomial-tests/has-law-counts-multinomial.md)
+- [L¹ distance from the empirical frequencies of a sample to a vector](../../concentration-inequalities/hoeffding-s-inequality/empirical-l1-dist.md)
+- [Sample size for an L¹ deviation bound](../../concentration-inequalities/hoeffding-s-inequality/measure-real-le-empirical-l1-dist-le-of.md)
 - [Convergence in distribution depends only on the laws of the terms](../../statistical-estimation/likelihood-fisher-information-and-efficiency/asymptotic-normality-of-maximum-likelihood/congr-map.md)
 - [Pearson's chi-square theorem with estimated parameters](pearson-s-chi-square-goodness-of-fit-test/tendsto-in-distribution-pearson-statisti-3.md)
 - [Margin frequencies solve the modified minimum chi-square equations of the independence model](margin-frequencies-solve-the-minimum-chi-square-equations-of-independence.md)
@@ -22,8 +29,6 @@ Cramér (cited below), §30.5, pp. 442–443, states the limit law for his stati
 
 - The weighted Jacobian $J$ of $p_\theta$ at $\theta_0$ is injective, that is, of rank $r + c - 2$ (Cramér's condition (d) for this model). Leads: A. W. van der Vaart, *Asymptotic Statistics*, Cambridge University Press, 1998, Chapter 17; E. L. Lehmann and J. P. Romano, *Testing Statistical Hypotheses*, 3rd ed., Springer, 2005, §14.3; A. Agresti, *Categorical Data Analysis*, 3rd ed., Wiley, 2013.
 - The observed margin frequencies satisfy the efficient grouped-count expansion of that theorem: $\sqrt n(\hat\theta_n - \theta_0) - L(r_n) \to 0$ in probability, where $r_n$ is the vector of Pearson residuals at $\theta_0$ and $L$ is linear with $JL$ the orthogonal projection onto the range of $J$. Leads: the margin frequencies solve the modified minimum chi-square equations ([Margin frequencies solve the modified minimum chi-square equations of the independence model](margin-frequencies-solve-the-minimum-chi-square-equations-of-independence.md)), and Cramér's equation (30.3.17), §30.3, p. 431, gives this expansion for the consistent solution of those equations under his conditions (a)–(d); M. W. Birch, "A new proof of the Pearson–Fisher theorem", *Annals of Mathematical Statistics* 35 (1964), 817–824, Lemma 4, p. 821, gives the corresponding expansion for maximum likelihood estimates under his conditions (A)–(E).
-- An i.i.d. sequence of draws from the cells with probabilities $a_jb_k$ on one probability space, to which that theorem applies. Lead: Mathlib's `MeasureTheory.Measure.infinitePi`, with `ProbabilityTheory.iIndepFun_infinitePi`.
-- The probability that the table has an empty row or column tends to $0$.
 - A page for convergence in distribution. Lead: Mathlib's `MeasureTheory.TendstoInDistribution`.
 
 ## Sources

@@ -14,10 +14,6 @@ This $\psi$ is a first-order intensity, not the probability density of the time 
 
 The two lineages move independently, so their difference is Gaussian with the sum of the two covariance matrices, $2\sigma^2 t I_2$, and mean equal to the initial separation; evaluating the planar Gaussian density at the origin gives $p(0,t)$. The local coalescence rate multiplies the probability density of being at distance zero: writing $\psi(t) = \int_{\mathbb{R}^2} p(x, t) \nu(x)\, dx$ for a coalescence kernel $\nu$ concentrated near the origin, and replacing $p(x,t)$ by $p(0,t)$ on the support of $\nu$, gives $\psi(t) \approx p(0,t) \int \nu = p(0,t)/(2D_e)$. The approximation ignores that coalesced lineages stay together (it does not discount the probability that coalescence already happened), which is accurate for well-separated samples and recent times and is why the total mass of $\psi$ need not be at most one.
 
-## Proof depends on
-
-- [Convolution powers of a Gaussian are Gaussian](../../../../Probability/infinite-divisibility-regular-variation/stable-distributions-and-domains-of-attraction/conv-pow-gaussian-real.md)
-
 ## Sources
 
 - H. Ringbauer, G. Coop and N. H. Barton, Inferring recent demography from isolation by distance of long shared sequence blocks, *Genetics* 205 (2017), 1335–1351, <https://doi.org/10.1534/genetics.116.196220>, PMCID PMC5340342 (Equations 1 and 6; Appendix A, Equation A1).

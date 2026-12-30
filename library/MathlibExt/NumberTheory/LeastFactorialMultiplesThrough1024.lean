@@ -331,7 +331,6 @@ private lemma witness (i : I) (hc : i ∈ composites) : (∀ k:ℕ, n i ∣ k.fa
     · intro le; exact dvd_trans h.2.1 (Nat.factorial_dvd_factorial le)
   · intro p pp dv
     exact h.2.2.2.2.2 p ((Nat.mem_primeFactorsList_iff_dvd (by unfold n; omega) pp).2 dv)
-private def groups (f : I → Bool) := (List.finRange 1021).filter fun i => !decide (n i).Prime && f i
 end SteinFactorial
 open SteinFactorial
 

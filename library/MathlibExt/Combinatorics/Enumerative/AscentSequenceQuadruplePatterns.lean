@@ -346,4 +346,51 @@ public theorem isBigEntry_succ_or_descent (n : ℕ) (w : List ℕ)
 
 end
 
+open List
+
+@[expose] public def AvoidsWordTriples (bad : ℕ → ℕ → ℕ → Prop) (w : List ℕ) : Prop :=
+  ∀ ⦃a b c⦄, [a, b, c] <+ w → ¬ bad a b c
+
+public theorem AvoidsWordTriples.sublist {bad : ℕ → ℕ → ℕ → Prop} {u w : List ℕ}
+    (h : AvoidsWordTriples bad w) (hs : u <+ w) : AvoidsWordTriples bad u :=
+  fun _ _ _ ht => h (ht.trans hs)
+
+namespace weakAscent_wilf_class93
+
+public theorem contains_triple (w : List ℕ) (x y z : ℕ) :
+    ContainsPattern w [x, y, z] ↔ ∃ a b c, [a, b, c] <+ w ∧
+      ((a < b ↔ x < y) ∧ (b < a ↔ y < x) ∧ (a < c ↔ x < z) ∧
+        (c < a ↔ z < x) ∧ (b < c ↔ y < z) ∧ (c < b ↔ z < y)) := by
+  constructor
+  · rintro ⟨s, hs, hl, ho⟩
+    obtain ⟨a, b, c, rfl⟩ := List.length_eq_three.mp hl
+    refine ⟨a, b, c, hs, ?_⟩
+    simp only [length_cons, length_nil, Nat.forall_lt_succ_left] at ho
+    simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
+  · rintro ⟨a, b, c, hs, ho⟩
+    refine ⟨[a, b, c], hs, rfl, ?_⟩
+    simp only [length_cons, length_nil, Nat.forall_lt_succ_left]
+    simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
+
+public theorem pair_append (a b : ℕ) (u v : List ℕ) :
+    [a, b] <+ u ++ v ↔ [a, b] <+ u ∨ (a ∈ u ∧ b ∈ v) ∨ [a, b] <+ v := by
+  rw [sublist_append_iff]
+  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm]
+
+public theorem triple_append (a b c : ℕ) (u v : List ℕ) :
+    [a, b, c] <+ u ++ v ↔ [a, b, c] <+ u ∨ ([a, b] <+ u ∧ c ∈ v) ∨
+      (a ∈ u ∧ [b, c] <+ v) ∨ [a, b, c] <+ v := by
+  rw [sublist_append_iff]
+  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm,
+    or_assoc]
+
+end weakAscent_wilf_class93
+
+public theorem wordWeakAscents_le_append (p v : List ℕ) :
+    wordWeakAscents p ≤ wordWeakAscents (p ++ v) := by
+  induction p using wordWeakAscents.induct with
+  | case1 => exact Nat.zero_le _
+  | case2 => exact Nat.zero_le _
+  | case3 a b p ih => simpa only [cons_append, wordWeakAscents, Nat.add_le_add_iff_left] using ih
+
 end MetaMathlibExt

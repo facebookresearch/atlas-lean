@@ -1,35 +1,35 @@
 # Circular law for non-Hermitian i.i.d. random matrices
 
-For an $N \times N$ random matrix $X_N$ with i.i.d. complex entries of mean $0$ and variance $1$, the empirical spectral distribution of $N^{-1/2} X_N$ converges almost surely weakly to the uniform probability measure on the unit disk $\{|z| \le 1\}$.
+Let $(X_{ij})_{i,j\ge 1}$ be an array of independent, identically distributed complex random variables on a common probability space. Assume $\mathbb E X_{11}=0$ and $\mathbb E|X_{11}|^2=1$. For each integer $n\ge 1$, set $A_n=n^{-1/2}(X_{ij})_{1\le i,j\le n}$ and let $\mu_{A_n}$ be its empirical spectral distribution, counting eigenvalues with algebraic multiplicity.
 
-Let $(X_{ij})_{i, j \ge 1}$ be an infinite array of i.i.d. complex random variables with $\mathbb{E}[X_{11}] = 0$ and $\mathbb{E}[|X_{11}|^2] = 1$, and let $A_N = N^{-1/2} (X_{ij})_{1 \le i, j \le N}$. Let $\mu_{A_N} = N^{-1} \sum_{k=1}^N \delta_{\lambda_k(A_N)}$ denote the empirical spectral distribution of the complex eigenvalues of $A_N$. Then almost surely as $N \to \infty$, $\mu_{A_N}$ converges weakly to the **circular law** $\mu_{\mathrm{circ}}$, the uniform probability measure on the closed unit disk:
+With probability one, $\mu_{A_n}$ converges weakly to the circular law
 
 $$
-\mu_{\mathrm{circ}}(dz) = \frac{1}{\pi} \mathbf{1}_{\{|z| \le 1\}}\, d\operatorname{Leb}_{\mathbb{C}}(z).
+  \mu_{\mathrm{circ}}(dz)=\frac{1}{\pi}\mathbf 1_{\{|z|\le 1\}}\,d^2z,
 $$
+
+where $d^2z$ denotes planar Lebesgue measure. Thus on a single event of probability one, $\int f\,d\mu_{A_n}\to\int f\,d\mu_{\mathrm{circ}}$ for every bounded continuous $f:\mathbb C\to\mathbb R$. No moment of order greater than two is assumed, and the entry law may be supported on the real line.
 
 ## Depends on
 
-- [Empirical spectral measure of a Hermitian matrix](../empirical-spectral-measure-herm.md)
-- [Logarithmic potential of a planar probability measure](logarithmic-potential-and-girko-hermitization.md)
+- [Empirical spectral distribution of a complex matrix](complex-matrix-empirical-spectral-distribution.md)
 
 ## Proof depends on
 
-- [Empirical spectral measure of a Hermitian matrix](../empirical-spectral-measure-herm.md)
-- [Logarithmic potential of a planar probability measure](logarithmic-potential-and-girko-hermitization.md)
-- [Girko's Hermitization identity](girko-hermitization-identity.md)
-- [The logarithmic potential recovers its measure](laplacian-of-the-logarithmic-potential.md)
-- [Marchenko–Pastur theorem for sample covariance matrices](marchenko-pastur-law-for-sample-covariance.md)
+- [Log-determinant comparison for shifted i.i.d. matrices](shifted-iid-log-determinant-comparison.md)
+- [Replacement principle for empirical spectral distributions](log-determinant-replacement-principle.md)
+- [Circular law for complex Gaussian matrices](complex-ginibre-circular-law.md)
 
-## Expansion
+## Proof outline
 
-Decompose the Tao–Vu circular law proof into four self-contained stages:
-1. **Replacement principle:** show that two matrix ensembles with matching first two moments whose shifted singular-value laws have uniformly integrable logarithms share the same limiting eigenvalue distribution.
-2. **Complex Ginibre base case:** prove the circular law for i.i.d. standard complex Gaussian entries (via the exact determinantal eigenvalue density).
-3. **Least singular value lower bound:** establish polynomial lower-tail bounds on $s_{\min}(X_N - z\sqrt{N}I)$ (Rudelson–Vershynin / Tao–Vu Littlewood–Offord theory) to control the $\log x$ singularity at $x = 0$.
-4. **Medium singular values and uniform integrability:** combine Talagrand distance bounds to random subspaces with Girko's Hermitization to verify uniform integrability of $\log$ against $\nu_{A_N - zI}$ for Lebesgue-almost every $z \in \mathbb{C}$.
+On a product probability space, take an auxiliary array of independent standard complex Gaussian entries and let $G_n$ be its normalized upper-left $n\times n$ block, with the same normalization as $A_n$. Write $I_n$ for the identity matrix. At each fixed $z\in\mathbb C$, the shifted log-determinant comparison gives eventual invertibility of $A_n-zI_n$ and $G_n-zI_n$ and almost-sure convergence of their normalized log-determinant difference to zero. The determinants are jointly measurable in the sample and $z$, so Fubini's theorem gives one event of probability one on which this convergence holds for Lebesgue-almost every $z$.
+
+The strong law gives $n^{-1}\|A_n\|_{\mathrm{HS}}^2\to 1$ and $n^{-1}\|G_n\|_{\mathrm{HS}}^2\to 1$ almost surely, where $\|C\|_{\mathrm{HS}}^2$ is the sum of squared moduli of the entries of $C$. To apply the strong law, enumerate each array by successively adjoining the entries of each larger square; the first $n^2$ terms then give the upper-left $n\times n$ block. The replacement principle now makes the two empirical spectral distributions asymptotically equal on bounded continuous tests. The Gaussian circular law gives their common limit. The resulting assertion about $A_n$ alone has probability one on the original probability space.
 
 ## Sources
 
-- T. Tao and V. Vu, *Random matrices: universality of ESDs and the circular law*, Ann. Probab. 38 (2010), 2023–2065, Theorem 1.10, [Project Euclid](https://doi.org/10.1214/10-AOP534).
-- T. Tao, *Topics in Random Matrix Theory*, Graduate Studies in Mathematics 132, American Mathematical Society (2012), [AMS](https://doi.org/10.1090/gsm/132), Chapter 2, Section 2.8, Theorem 2.8.3.
+- Terence Tao and Van Vu, with an appendix by Manjunath Krishnapur, *Random matrices: Universality of ESDs and the circular law*, Ann. Probab. 38 (2010), 2023–2065 ([published article](https://doi.org/10.1214/10-AOP534); [arXiv manuscript](https://arxiv.org/pdf/0807.4898)). In the manuscript, §1.12, p. 6, gives the Gaussian reduction; Corollary 1.15, p. 8, gives the stated conclusion with the deterministic shift set to zero.
+
+## Remarks
+
+Section, result, and page numbers above refer to the arXiv preprint of the published article.

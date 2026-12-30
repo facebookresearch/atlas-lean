@@ -86,15 +86,7 @@ Since $\gamma^{3}>0$ and $\Delta G_v^{2}>0$, this value is positive. $\blacksqua
 - It does not show that a nucleus forms or that kinetic growth occurs.
 - It says nothing about how $\Delta G_v$ or $\gamma$ depend on temperature. The source's later remarks on temperature dependence and rates are intentionally not included.
 - The source writes the interfacial energy as $\gamma$ in the expression for $W$ and as $\sigma$ in its later formulas. Here both are written $\gamma$.
-- The sign convention $\Delta G_v<0$ expresses bulk preference for the new phase relative to the host. If $\Delta G_v\ge0$ with $\gamma>0$, the model has no positive critical-radius maximum: at $\Delta G_v=0$ the displayed quotient is undefined, and for $\Delta G_v>0$ it gives a negative radius outside the physical domain.
-
-## Depends on
-
-- [Spherical capillarity free energy of a nucleus](spherical-capillarity-free-energy.md)
-
-## Proof depends on
-
-- [Spherical capillarity free energy of a nucleus](spherical-capillarity-free-energy.md)
+- The sign convention $\Delta G_v<0$ expresses bulk preference for the new phase relative to the host.
 
 ## Sources
 
