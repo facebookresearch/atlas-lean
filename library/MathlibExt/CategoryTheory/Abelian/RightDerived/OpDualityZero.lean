@@ -12,6 +12,7 @@ module
 
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.OpDuality
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+import MathlibExt.Algebra.Homology.ShortComplex.HomologyOppositeCharacters
 
 /- The proof uses the opposite augmentation cokernel and homology duality. -/
 
@@ -28,48 +29,6 @@ noncomputable section
 set_option autoImplicit false
 universe v₁ u₁ v₂ u₂
 open CategoryTheory CategoryTheory.Limits
-
-namespace CategoryTheory.ShortComplex
-
-set_option backward.isDefEq.respectTransparency.types false in
-private theorem homologyOpIso_hom_homologyπ_op
-    {D : Type u₂} [Category.{v₂} D] [HasZeroMorphisms D]
-    (S : ShortComplex D) [S.HasHomology] :
-    S.homologyOpIso.hom ≫ S.homologyπ.op =
-      S.op.homologyι ≫ S.opcyclesOpIso.hom := by
-  let h := S.rightHomologyData
-  have he : S.homologyOpIso.hom = h.op.homologyIso.hom ≫ h.homologyIso.hom.op := by
-    dsimp only [h]
-    rw [RightHomologyData.homologyIso_rightHomologyData]
-    simp only [homologyOpIso, LeftHomologyData.homologyIso, Iso.trans_hom, Iso.symm_hom,
-      Category.assoc]
-    rfl
-  have hh : S.homologyπ ≫ h.homologyIso.hom ≫ h.ι = S.iCycles ≫ h.p := by
-    rw [h.homologyIso_hom_comp_ι, ← Category.assoc, homology_π_ι, Category.assoc,
-      RightHomologyData.pOpcycles_comp_opcyclesIso_hom]
-  apply (cancel_epi S.op.homologyπ).1
-  rw [he]
-  calc
-    S.op.homologyπ ≫ ((h.op.homologyIso.hom ≫ h.homologyIso.hom.op) ≫ S.homologyπ.op) =
-        (S.op.homologyπ ≫ h.op.homologyIso.hom) ≫
-          (h.homologyIso.hom.op ≫ S.homologyπ.op) := by
-      simp only [Category.assoc]
-    _ = (h.op.cyclesIso.hom ≫ h.op.π) ≫
-        (h.homologyIso.hom.op ≫ S.homologyπ.op) := by
-      rw [LeftHomologyData.homologyπ_comp_homologyIso_hom]
-    _ = h.op.cyclesIso.hom ≫ (S.homologyπ ≫ h.homologyIso.hom ≫ h.ι).op := by
-      simp only [RightHomologyData.op_π, op_comp, Category.assoc]
-    _ = h.op.cyclesIso.hom ≫ (S.iCycles ≫ h.p).op :=
-      congrArg (fun t => h.op.cyclesIso.hom ≫ t.op) hh
-    _ = (h.op.cyclesIso.hom ≫ h.op.i) ≫ S.iCycles.op := by
-      simp only [RightHomologyData.op_i, op_comp, Category.assoc]
-    _ = S.op.iCycles ≫ S.iCycles.op := by
-      rw [LeftHomologyData.cyclesIso_hom_comp_i]
-    _ = S.op.homologyπ ≫ (S.op.homologyι ≫ S.opcyclesOpIso.hom) := by
-      rw [← Category.assoc, homology_π_ι, Category.assoc,
-        op_pOpcycles_opcyclesOpIso_hom]
-
-end CategoryTheory.ShortComplex
 
 namespace HomologicalComplex
 
@@ -88,7 +47,7 @@ theorem homologyOp_zero_carrier
   let eι := ChainComplex.isoHomologyι₀ Q
   change h.inv.unop ≫ eπ.inv ≫ K.iCycles 0 = eι.inv.unop ≫ (Q.pOpcycles 0).unop
   have hc : h.hom ≫ eπ.hom.op = eι.hom ≫ (K.opcyclesOpIso 0).hom :=
-    ShortComplex.homologyOpIso_hom_homologyπ_op (K.sc 0)
+    (K.sc 0).homologyOpIso_homologyι_character.symm
   apply Quiver.Hom.op_inj
   simp only [op_comp, Quiver.Hom.op_unop, Category.assoc]
   change (K.iCycles 0).op ≫ eπ.inv.op ≫ h.inv = Q.pOpcycles 0 ≫ eι.inv
