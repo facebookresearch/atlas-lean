@@ -20,12 +20,17 @@ None.
 
 ## Proof depends on
 
-None.
+- [Rounding with ties towards the ceiling](../../../../Algebra/ordered-algebraic-structures/archimedean-and-floor/rounding-with-ties-towards-the-ceiling/statement.md): the rounding function and its upward tie rule.
+- [The interval test for the integer floor](../../../../Algebra/ordered-algebraic-structures/archimedean-and-floor/the-interval-test-for-the-integer-floor/statement.md): $\lfloor x\rfloor=z$ exactly when $z\le x<z+1$.
+- Properties of rounding: $\operatorname{round}x=\lfloor x+1/2\rfloor$, $|x-\operatorname{round}x|\le1/2$, $|x-\operatorname{round}x|\le|x-n|$ for every integer $n$, and $\operatorname{round}n=n$ for integers $n$ (Mathlib, `round_eq`, `abs_sub_round`, `round_le`, `round_intCast`).
+- The floor function is monotone, satisfies $\lfloor a\rfloor\le a<\lfloor a\rfloor+1$, and commutes with adding an integer (Mathlib, `Int.floor_mono`, `Int.floor_le`, `Int.lt_floor_add_one`, `Int.le_floor`, `Int.floor_add_intCast`).
+- A telescoping sum equals the difference of its end terms (Mathlib, `Finset.sum_range_sub`).
+- [When powers in an ordered field tend to zero](../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/tendsto-pow-at-top-nhds-zero-iff.md): $(1/b)^n\to0$.
+- [Squeeze theorem for limits in an order topology](../../../sequences-and-series/limits-of-real-sequences/squeeze.md): from the error bound to convergence of the partial sums.
 
 ## Expansion
 
-A good expansion has a page for the multiple of $b^{-(k-1)}$ nearest to $z$, with the rule for ties, and one for the comparison of two successive roundings, which bounds the
-digits for even and for odd $b$.
+- Formalize the signed-digit expansion given by nearest truncations in base $b$.
 
 ## Sources
 
