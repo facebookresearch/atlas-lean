@@ -129,23 +129,21 @@ $t$. In particular, the root of $s$ is kept when the two roots are equal. -/
   rw [link]
   split <;> rfl
 
+private theorem elements_attach (rank : Nat) (parent child : BinomialTree α) :
+    (node rank parent.root (child :: parent.children)).elements =
+      parent.elements + child.elements := by
+  cases parent
+  simp only [root, children, elements, List.map_cons, List.sum_cons, Multiset.cons_add]
+  rw [Multiset.add_comm]
+
 /-- **Linking binomial trees adds their elements.** For any two binomial trees $s$ and $t$ over a
 linearly ordered type, the multiset of elements of the tree obtained by linking $s$ and $t$ is
 the sum of the multisets of elements of $s$ and $t$. -/
 public theorem elements_link [LinearOrder α] (left right : BinomialTree α) :
     (link left right).elements = left.elements + right.elements := by
   rw [link]
-  split
-  · cases left
-    cases right
-    simp only [root, rank, children, elements, List.map_cons, List.sum_cons]
-    rw [Multiset.cons_add, Multiset.add_cons, Multiset.add_comm]
-    simpa only [Multiset.cons_add] using Multiset.cons_swap _ _ _
-  · cases left
-    cases right
-    simp only [root, rank, children, elements, List.map_cons, List.sum_cons]
-    rw [Multiset.cons_add, Multiset.add_cons]
-    simp only [Multiset.cons_add, Multiset.cons_swap]
+  split <;> rw [elements_attach]
+  exact Multiset.add_comm _ _
 
 /-- **Singleton binomial trees are valid.** For a linearly ordered type $\alpha$ and any
 $a \in \alpha$, the singleton binomial tree with rank $0$, root $a$ and no children is valid. -/
@@ -193,6 +191,20 @@ public theorem Valid.root_le [LE α] {tree : BinomialTree α} (valid : Valid tre
   cases valid with
   | node _ _ _ root_le => exact root_le value member
 
+private theorem Valid.attach [LinearOrder α] {parent child : BinomialTree α}
+    (parent_valid : Valid parent) (child_valid : Valid child) (ranks : parent.rank = child.rank)
+    (le : parent.root ≤ child.root) :
+    Valid (.node (parent.rank + 1) parent.root (child :: parent.children)) := by
+  refine ⟨List.forall_mem_cons.mpr ⟨child_valid, fun _ => parent_valid.child_valid⟩, ?_, ?_, ?_⟩
+  · simp [List.range_succ, parent_valid.children_ranks, ranks]
+  · rw [elements_attach, Multiset.card_add, parent_valid.card_elements,
+      child_valid.card_elements, ← ranks, Nat.two_pow_succ]
+  · intro value member
+    rw [elements_attach] at member
+    rcases Multiset.mem_add.mp member with member | member
+    · exact parent_valid.root_le member
+    · exact le.trans (child_valid.root_le member)
+
 /-- **Linking preserves binomial-tree validity.** If $s$ and $t$ are valid binomial trees
 of equal rank, then the tree obtained by linking $s$ with $t$ is valid. -/
 public theorem Valid.link [LinearOrder α] {left right : BinomialTree α}
@@ -200,58 +212,9 @@ public theorem Valid.link [LinearOrder α] {left right : BinomialTree α}
     (ranks : left.rank = right.rank) : Valid (link left right) := by
   rw [BinomialTree.link]
   split
-  · rename_i root_le
-    constructor
-    · intro child member
-      simp only [children, List.mem_cons] at member
-      rcases member with rfl | member
-      · exact right_valid
-      · exact left_valid.child_valid member
-    · simp only [children, rank, List.map_cons, List.range_succ, List.reverse_append,
-        List.reverse_singleton, List.singleton_append, List.cons.injEq]
-      exact ⟨ranks.symm, left_valid.children_ranks⟩
-    · have element_eq :
-          (BinomialTree.node (left.rank + 1) left.root
-            (right :: left.children)).elements = left.elements + right.elements := by
-          simpa [BinomialTree.link, root_le] using elements_link left right
-      rw [element_eq, Multiset.card_add, left_valid.card_elements,
-        right_valid.card_elements, ← ranks, Nat.two_pow_succ]
-    · intro value member
-      have union_member : value ∈ left.elements + right.elements := by
-        rw [← elements_link left right]
-        simpa [BinomialTree.link, root_le] using member
-      rcases Multiset.mem_add.mp union_member with member | member
-      · exact left_valid.root_le member
-      · exact root_le.trans (right_valid.root_le member)
-  · rename_i not_le
-    have root_le : right.root ≤ left.root := le_of_not_ge not_le
-    constructor
-    · intro child member
-      simp only [children, List.mem_cons] at member
-      rcases member with rfl | member
-      · exact left_valid
-      · exact right_valid.child_valid member
-    · simp only [children, rank, List.map_cons, List.range_succ, List.reverse_append,
-        List.reverse_singleton, List.singleton_append, List.cons.injEq]
-      constructor
-      · trivial
-      · change right.children.map BinomialTree.rank =
-          (List.range left.rank).reverse
-        rw [right_valid.children_ranks]
-        exact congrArg (fun rank => (List.range rank).reverse) ranks.symm
-    · have element_eq :
-          (BinomialTree.node (left.rank + 1) right.root
-            (left :: right.children)).elements = left.elements + right.elements := by
-          simpa [BinomialTree.link, not_le] using elements_link left right
-      rw [element_eq, Multiset.card_add, left_valid.card_elements,
-        right_valid.card_elements, ← ranks, Nat.two_pow_succ]
-    · intro value member
-      have union_member : value ∈ left.elements + right.elements := by
-        rw [← elements_link left right]
-        simpa [BinomialTree.link, not_le] using member
-      rcases Multiset.mem_add.mp union_member with member | member
-      · exact root_le.trans (left_valid.root_le member)
-      · exact right_valid.root_le member
+  · exact left_valid.attach right_valid ranks ‹_›
+  · rw [ranks]
+    exact right_valid.attach left_valid ranks.symm (le_of_not_ge ‹_›)
 
 end BinomialTree
 
@@ -273,27 +236,23 @@ empty list it is the empty multiset. -/
 @[expose] public def elements {α : Type u} (trees : List (BinomialTree α)) : Multiset α :=
   (trees.map BinomialTree.elements).sum
 
+private theorem elements_nil : elements ([] : List (BinomialTree α)) = 0 := rfl
+
+private theorem elements_cons (tree : BinomialTree α) (trees : List (BinomialTree α)) :
+    elements (tree :: trees) = tree.elements + elements trees := rfl
+
 private lemma card_elements_le_card {trees : List (BinomialTree α)} {tree : BinomialTree α}
     (member : tree ∈ trees) : tree.elements.card ≤ (elements trees).card := by
-  induction trees with
-  | nil => simp at member
-  | cons head tail ih =>
-    change tree.elements.card ≤ (head.elements + elements tail).card
-    rw [Multiset.card_add]
-    rcases List.mem_cons.mp member with rfl | member
-    · omega
-    · have card_le := ih member
-      omega
+  obtain ⟨before, after, rfl⟩ := List.append_of_mem member
+  simp only [elements, List.map_append, List.map_cons, List.sum_append, List.sum_cons,
+    Multiset.card_add]
+  omega
 
 private theorem mem_elements_iff {trees : List (BinomialTree α)} {value : α} :
     value ∈ elements trees ↔ ∃ tree ∈ trees, value ∈ tree.elements := by
   induction trees with
   | nil => simp [elements]
-  | cons tree trees ih =>
-      change value ∈ tree.elements + elements trees ↔
-        ∃ current ∈ tree :: trees, value ∈ current.elements
-      rw [Multiset.mem_add, ih]
-      simp
+  | cons tree trees ih => simp [elements_cons, ih]
 
 /-- **Rank lower bound for a forest.** For a natural number $r$, a list of binomial trees has
 ranks at least $r$ when every tree in it has rank at least $r$. -/
@@ -306,37 +265,16 @@ binomial trees over $\alpha$ is a valid binomial forest. -/
 public theorem valid_nil [LE α] : Valid ([] : List (BinomialTree α)) := by
   simp [Valid]
 
-private theorem Valid.head_valid [LE α] {tree : BinomialTree α}
-    {trees : List (BinomialTree α)} (valid : Valid (tree :: trees)) : tree.Valid := by
-  exact valid.1 tree (by simp)
-
-private theorem Valid.tail [LE α] {tree : BinomialTree α}
-    {trees : List (BinomialTree α)} (valid : Valid (tree :: trees)) : Valid trees := by
-  constructor
-  · intro current member
-    exact valid.1 current (by simp [member])
-  · simpa [List.pairwise_map] using valid.2.tail
-
-private theorem Valid.head_lt [LE α] {tree : BinomialTree α}
-    {trees : List (BinomialTree α)} (valid : Valid (tree :: trees))
-    {other : BinomialTree α} (member : other ∈ trees) : tree.rank < other.rank := by
-  rw [Valid, List.map_cons, List.pairwise_cons] at valid
-  exact valid.2.1 other.rank (List.mem_map.mpr ⟨other, member, rfl⟩)
+private theorem valid_cons_iff [LE α] {tree : BinomialTree α} {trees : List (BinomialTree α)} :
+    Valid (tree :: trees) ↔
+      tree.Valid ∧ Valid trees ∧ ∀ other ∈ trees, tree.rank < other.rank := by
+  simp only [Valid, List.forall_mem_cons, List.map_cons, List.pairwise_cons, List.forall_mem_map]
+  tauto
 
 theorem valid_cons [LE α] {tree : BinomialTree α}
     {trees : List (BinomialTree α)} (tree_valid : tree.Valid) (trees_valid : Valid trees)
-    (rank_lt : ∀ other ∈ trees, tree.rank < other.rank) : Valid (tree :: trees) := by
-  rw [Valid, List.map_cons, List.pairwise_cons]
-  constructor
-  · intro current member
-    simp only [List.mem_cons] at member
-    rcases member with rfl | member
-    · exact tree_valid
-    · exact trees_valid.1 current member
-  · refine ⟨?_, trees_valid.2⟩
-    intro rank member
-    rcases List.mem_map.mp member with ⟨other, other_mem, rfl⟩
-    exact rank_lt other other_mem
+    (rank_lt : ∀ other ∈ trees, tree.rank < other.rank) : Valid (tree :: trees) :=
+  valid_cons_iff.mpr ⟨tree_valid, trees_valid, rank_lt⟩
 
 /-- **Validity of binomial forests passes to sublists.** For a type $\alpha$ with a relation $\le$
 and lists $L$, $R$ of binomial trees over $\alpha$, if $L$ is a sublist of $R$ (obtained by
@@ -426,43 +364,32 @@ binomial forest whose trees all have rank at least $r$. -/
 private theorem valid_cons_ranksAtLeast [LE α] {rank : Nat} {tree : BinomialTree α}
     {trees : List (BinomialTree α)} (tree_valid : tree.Valid) (trees_valid : Valid trees)
     (rank_le : rank ≤ tree.rank) (trees_lower : RanksAtLeast (tree.rank + 1) trees) :
-    Valid (tree :: trees) ∧ RanksAtLeast rank (tree :: trees) := by
-  constructor
-  · exact valid_cons tree_valid trees_valid trees_lower
-  · refine List.forall_mem_cons.mpr ⟨rank_le, fun current member => ?_⟩
-    have lower_current := trees_lower current member
-    omega
+    Valid (tree :: trees) ∧ RanksAtLeast rank (tree :: trees) :=
+  ⟨valid_cons_iff.mpr ⟨tree_valid, trees_valid, trees_lower⟩, List.forall_mem_cons.mpr
+    ⟨rank_le, fun current member => rank_le.trans (Nat.le_of_succ_le (trees_lower current member))⟩⟩
 
 private theorem carry_correct [LinearOrder α] {tree : BinomialTree α}
     {trees : List (BinomialTree α)} (tree_valid : tree.Valid) (trees_valid : Valid trees)
     (lower : RanksAtLeast tree.rank trees) :
     Valid (carry tree trees) ∧ RanksAtLeast tree.rank (carry tree trees) := by
   induction trees generalizing tree with
-  | nil =>
-      constructor
-      · exact valid_cons tree_valid valid_nil (by simp)
-      · simp [carry, RanksAtLeast]
+  | nil => exact valid_cons_ranksAtLeast tree_valid valid_nil le_rfl (by simp [RanksAtLeast])
   | cons other trees ih =>
+      obtain ⟨other_valid, tail_valid, head_lt⟩ := valid_cons_iff.mp trees_valid
       rw [carry]
       split
       · rename_i rank_lt
-        exact valid_cons_ranksAtLeast tree_valid trees_valid (Nat.le_refl tree.rank)
-          (List.forall_mem_cons.mpr ⟨rank_lt,
-            fun current member => rank_lt.trans (trees_valid.head_lt member)⟩)
+        exact valid_cons_ranksAtLeast tree_valid trees_valid le_rfl
+          (List.forall_mem_cons.mpr ⟨rank_lt, fun current member =>
+            rank_lt.trans (head_lt current member)⟩)
       · rename_i not_lt
-        have rank_le : tree.rank ≤ other.rank := lower other (by simp)
         have ranks : tree.rank = other.rank :=
-          Nat.le_antisymm rank_le (Nat.le_of_not_gt not_lt)
-        have linked_valid := tree_valid.link trees_valid.head_valid ranks
-        have linked_lower : RanksAtLeast (tree.link other).rank trees := by
-          intro current member
+          Nat.le_antisymm (lower other (by simp)) (Nat.le_of_not_gt not_lt)
+        have result := ih (tree_valid.link other_valid ranks) tail_valid fun current member => by
           rw [BinomialTree.rank_link, ranks]
-          exact trees_valid.head_lt member
-        have result := ih linked_valid trees_valid.tail linked_lower
-        exact ⟨result.1, fun current member => by
-          have := result.2 current member
-          rw [BinomialTree.rank_link] at this
-          omega⟩
+          exact head_lt current member
+        rw [BinomialTree.rank_link] at result
+        exact ⟨result.1, fun current member => Nat.le_of_succ_le (result.2 current member)⟩
 
 /-- **Melding binomial forests.** Over a linear order, the meld of two lists of binomial trees
 is defined by recursion on their total length. For every list $L$, the meld of the empty list
@@ -493,70 +420,8 @@ sum of the multisets of elements of $L$ and $R$. -/
 public theorem elements_meldTrees [LinearOrder α]
     (left right : List (BinomialTree α)) :
     elements (meldTrees left right) = elements left + elements right := by
-  cases left with
-  | nil => simp [meldTrees, elements]
-  | cons leftTree leftTrees =>
-      cases right with
-      | nil => simp [meldTrees, elements]
-      | cons rightTree rightTrees =>
-          rw [meldTrees]
-          split
-          · change leftTree.elements +
-                elements (meldTrees leftTrees (rightTree :: rightTrees)) =
-              (leftTree.elements + elements leftTrees) +
-                elements (rightTree :: rightTrees)
-            rw [elements_meldTrees leftTrees (rightTree :: rightTrees)]
-            rw [Multiset.add_assoc]
-          · split
-            · change rightTree.elements +
-                  elements (meldTrees (leftTree :: leftTrees) rightTrees) =
-                elements (leftTree :: leftTrees) +
-                  (rightTree.elements + elements rightTrees)
-              rw [elements_meldTrees (leftTree :: leftTrees) rightTrees]
-              exact calc
-                rightTree.elements +
-                    (elements (leftTree :: leftTrees) + elements rightTrees) =
-                    (rightTree.elements + elements (leftTree :: leftTrees)) +
-                      elements rightTrees := (Multiset.add_assoc _ _ _).symm
-                _ =
-                    (elements (leftTree :: leftTrees) + rightTree.elements) +
-                      elements rightTrees := congrArg
-                        (fun values => values + elements rightTrees)
-                        (Multiset.add_comm _ _)
-                _ = elements (leftTree :: leftTrees) +
-                    (rightTree.elements + elements rightTrees) :=
-                      Multiset.add_assoc _ _ _
-            · rw [elements_carry, BinomialTree.elements_link,
-                elements_meldTrees leftTrees rightTrees]
-              change (leftTree.elements + rightTree.elements) +
-                  (elements leftTrees + elements rightTrees) =
-                (leftTree.elements + elements leftTrees) +
-                  (rightTree.elements + elements rightTrees)
-              exact calc
-                (leftTree.elements + rightTree.elements) +
-                    (elements leftTrees + elements rightTrees) =
-                    leftTree.elements +
-                      (rightTree.elements +
-                        (elements leftTrees + elements rightTrees)) :=
-                          Multiset.add_assoc _ _ _
-                _ = leftTree.elements +
-                    ((rightTree.elements + elements leftTrees) +
-                      elements rightTrees) := congrArg _
-                        (Multiset.add_assoc _ _ _).symm
-                _ = leftTree.elements +
-                    ((elements leftTrees + rightTree.elements) +
-                      elements rightTrees) := congrArg
-                        (fun values => leftTree.elements +
-                          (values + elements rightTrees))
-                        (Multiset.add_comm _ _)
-                _ = leftTree.elements +
-                    (elements leftTrees +
-                      (rightTree.elements + elements rightTrees)) := congrArg _
-                        (Multiset.add_assoc _ _ _)
-                _ = (leftTree.elements + elements leftTrees) +
-                    (rightTree.elements + elements rightTrees) :=
-                      (Multiset.add_assoc _ _ _).symm
-termination_by left.length + right.length
+  fun_induction meldTrees left right <;>
+    simp_all [elements_nil, elements_cons, elements_carry, BinomialTree.elements_link] <;> ac_rfl
 
 /-- **Melding preserves forest validity and rank lower bounds.** Let $r$ be a natural number
 and let $F$ and $G$ be valid binomial forests in which every tree has rank at least $r$. Then
@@ -566,49 +431,34 @@ public theorem meldTrees_correct [LinearOrder α] {rank : Nat}
     (right_valid : Valid right) (left_lower : RanksAtLeast rank left)
     (right_lower : RanksAtLeast rank right) :
     Valid (meldTrees left right) ∧ RanksAtLeast rank (meldTrees left right) := by
-  cases left with
-  | nil => simpa [meldTrees] using And.intro right_valid right_lower
-  | cons leftTree leftTrees =>
-      cases right with
-      | nil => simpa [meldTrees] using And.intro left_valid left_lower
-      | cons rightTree rightTrees =>
-          rw [meldTrees]
-          split
-          · rename_i rank_lt
-            have recursive := meldTrees_correct (rank := leftTree.rank + 1)
-              left_valid.tail right_valid
-              (fun current member => left_valid.head_lt member)
-              (List.forall_mem_cons.mpr ⟨rank_lt,
-                fun current member => rank_lt.trans (right_valid.head_lt member)⟩)
-            exact valid_cons_ranksAtLeast left_valid.head_valid recursive.1
-              (left_lower leftTree (by simp)) recursive.2
-          · split
-            · rename_i rank_lt
-              have recursive := meldTrees_correct (rank := rightTree.rank + 1)
-                left_valid right_valid.tail
-                (List.forall_mem_cons.mpr ⟨rank_lt,
-                  fun current member => rank_lt.trans (left_valid.head_lt member)⟩)
-                (fun current member => right_valid.head_lt member)
-              exact valid_cons_ranksAtLeast right_valid.head_valid recursive.1
-                (right_lower rightTree (by simp)) recursive.2
-            · rename_i right_not_lt left_not_lt
-              have ranks : leftTree.rank = rightTree.rank := by omega
-              have recursive := meldTrees_correct (rank := leftTree.rank + 1)
-                left_valid.tail right_valid.tail
-                (fun current member => left_valid.head_lt member)
-                (by
-                  intro current member
-                  rw [ranks]
-                  exact right_valid.head_lt member)
-              have linked_valid := left_valid.head_valid.link right_valid.head_valid ranks
-              have carried := carry_correct linked_valid recursive.1 (by
-                simpa [BinomialTree.rank_link] using recursive.2)
-              exact ⟨carried.1, fun current member => by
-                have lower_head := left_lower leftTree (by simp)
-                have lower_current := carried.2 current member
-                rw [BinomialTree.rank_link] at lower_current
-                omega⟩
-termination_by left.length + right.length
+  fun_induction meldTrees left right generalizing rank with
+  | case1 right => exact ⟨right_valid, right_lower⟩
+  | case2 left => exact ⟨left_valid, left_lower⟩
+  | case3 leftTree leftTrees rightTree rightTrees rank_lt ih =>
+      obtain ⟨tree_valid, tail_valid, head_lt⟩ := valid_cons_iff.mp left_valid
+      have right_lt := (valid_cons_iff.mp right_valid).2.2
+      obtain ⟨valid, lower⟩ := ih (rank := leftTree.rank + 1) tail_valid right_valid head_lt
+        (List.forall_mem_cons.mpr ⟨rank_lt, fun current member =>
+          rank_lt.trans (right_lt current member)⟩)
+      exact valid_cons_ranksAtLeast tree_valid valid (left_lower leftTree (by simp)) lower
+  | case4 leftTree leftTrees rightTree rightTrees _ rank_lt ih =>
+      obtain ⟨tree_valid, tail_valid, head_lt⟩ := valid_cons_iff.mp right_valid
+      have left_lt := (valid_cons_iff.mp left_valid).2.2
+      obtain ⟨valid, lower⟩ := ih (rank := rightTree.rank + 1) left_valid tail_valid
+        (List.forall_mem_cons.mpr ⟨rank_lt, fun current member =>
+          rank_lt.trans (left_lt current member)⟩) head_lt
+      exact valid_cons_ranksAtLeast tree_valid valid (right_lower rightTree (by simp)) lower
+  | case5 leftTree leftTrees rightTree rightTrees right_not_lt left_not_lt ih =>
+      have ranks : leftTree.rank = rightTree.rank := by omega
+      obtain ⟨left_tree, left_tail, left_lt⟩ := valid_cons_iff.mp left_valid
+      obtain ⟨right_tree, right_tail, right_lt⟩ := valid_cons_iff.mp right_valid
+      obtain ⟨valid, lower⟩ := ih (rank := leftTree.rank + 1) left_tail right_tail left_lt
+        (ranks ▸ right_lt)
+      have carried := carry_correct (left_tree.link right_tree ranks) valid
+        (by simpa only [BinomialTree.rank_link] using lower)
+      rw [BinomialTree.rank_link] at carried
+      exact ⟨carried.1, fun current member => (left_lower leftTree (by simp)).trans
+        (Nat.le_of_succ_le (carried.2 current member))⟩
 
 /-- **Removing a minimum-root tree from a forest.** For a list $T$ of binomial trees over a linear
 order, the result is nothing when $T$ is empty. Otherwise it is the first tree $m$ of $T$ whose root
@@ -811,17 +661,9 @@ heap over a linearly ordered type. If the minimum lookup of $H$ returns $m$, the
 element of $H$. -/
 public theorem findMin_mem [LinearOrder α] {heap : BinomialHeap α} {minimum : α}
     (result : heap.findMin = some minimum) : minimum ∈ heap.elements := by
-  unfold findMin at result
-  cases found : BinomialForest.removeMinTree heap.trees with
-  | none => simp [found] at result
-  | some selected =>
-      rcases selected with ⟨tree, rest⟩
-      simp only [found, Option.map_some, Option.some.injEq] at result
-      subst minimum
-      have spec := BinomialForest.removeMinTree_spec found
-      change tree.root ∈ BinomialForest.elements heap.trees
-      rw [← spec.1]
-      exact Multiset.mem_add.mpr (Or.inl (BinomialTree.root_mem_elements tree))
+  obtain ⟨⟨tree, rest⟩, found, rfl⟩ := Option.map_eq_some_iff.mp result
+  rw [elements, ← (BinomialForest.removeMinTree_spec found).1]
+  exact Multiset.mem_add.mpr (Or.inl (BinomialTree.root_mem_elements tree))
 
 /-- **The minimum lookup of a binomial heap returns a lower bound.** Let $H$ be a binomial heap over
 a linearly ordered type. If the minimum lookup of $H$ returns $m$, then $m \le v$ for every
@@ -829,14 +671,8 @@ element $v$ of $H$. -/
 public theorem findMin_le [LinearOrder α] {heap : BinomialHeap α} {minimum value : α}
     (result : heap.findMin = some minimum) (member : value ∈ heap.elements) :
     minimum ≤ value := by
-  unfold findMin at result
-  cases found : BinomialForest.removeMinTree heap.trees with
-  | none => simp [found] at result
-  | some selected =>
-      rcases selected with ⟨tree, rest⟩
-      simp only [found, Option.map_some, Option.some.injEq] at result
-      subst minimum
-      exact BinomialForest.removeMinTree_root_le heap.valid found member
+  obtain ⟨_, found, rfl⟩ := Option.map_eq_some_iff.mp result
+  exact BinomialForest.removeMinTree_root_le heap.valid found member
 
 theorem deleteMin_partition [LinearOrder α] {heap : BinomialHeap α} {minimum : α}
     {rest : BinomialHeap α} (result : heap.deleteMin = some (minimum, rest)) :
@@ -860,20 +696,9 @@ linearly ordered type, deleting the minimum of $H$ returns no result if and only
 trees of $H$ is empty. -/
 public theorem deleteMin_eq_none_iff [LinearOrder α] (heap : BinomialHeap α) :
     heap.deleteMin = none ↔ heap.trees = [] := by
+  rw [← BinomialForest.removeMinTree_eq_none_iff]
   unfold deleteMin
-  split
-  · rename_i found
-    exact ⟨fun _ => (BinomialForest.removeMinTree_eq_none_iff heap.trees).mp found,
-      fun _ => rfl⟩
-  · rename_i tree remaining found
-    constructor
-    · intro impossible
-      contradiction
-    · intro empty
-      have none : BinomialForest.removeMinTree heap.trees = none :=
-        (BinomialForest.removeMinTree_eq_none_iff heap.trees).mpr empty
-      rw [none] at found
-      contradiction
+  split <;> rename_i found <;> simp [found]
 
 /-- **Deleting the minimum of a binomial heap removes one occurrence.** For a binomial heap $H$
 over a linearly ordered type, if deleting the minimum of $H$ succeeds and returns a value $m$
