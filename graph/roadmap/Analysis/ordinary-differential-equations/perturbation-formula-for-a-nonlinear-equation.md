@@ -19,6 +19,8 @@ The left side compares $u$ with the exact solution that has the same value at $t
 - [The differential of a nonlinear ODE with respect to its initial data](dependence-on-initial-data/first-variation-of-a-nonautonomous-banach-ode.md): its formula for $\partial_2R$ shows that the integrand is the derivative of $\sigma\mapsto R(t_1,\sigma,u(\sigma))$.
 - [Fréchet derivative of a composition](../calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/composition.md): the chain rule for $\sigma\mapsto R(t_1,\sigma,u(\sigma))$.
 - [Integral of a derivative on an ordered interval](../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [Derivative of the terminal state along a curve](derivative-of-the-terminal-state-along-a-curve.md)
+- Interval integrability of a continuous function on a closed interval (Mathlib, `ContinuousOn.intervalIntegrable_of_Icc`).
 
 ## Related topics
 
@@ -26,13 +28,11 @@ The left side compares $u$ with the exact solution that has the same value at $t
 
 ## Expansion
 
-A good expansion:
-
-- checks the statement against the source on the nonlinear variation of constants formula credited below, with an exact theorem and page;
-- gives a page to the derivative of $\sigma\mapsto R(t_1,\sigma,u(\sigma))$ along a continuously differentiable curve $u$.
+Check the statement against the cited book and record an exact theorem and page. For $t_0<t_1$ integrate the derivative of the terminal state along the curve. At the upper limit use $R(t_1,t_1,u(t_1))=u(t_1)$. If $t_0=t_1$, use the initial condition directly and the zero integral over a degenerate interval.
 
 ## Sources
 
 The main result is derived here. The solution map $R$ and its derivatives are those of the [page linked above](dependence-on-initial-data/first-variation-of-a-nonautonomous-banach-ode.md), and the following source is credited for the subject only.
 
 - E. Hairer, S. P. Nørsett and G. Wanner, *Solving Ordinary Differential Equations I: Nonstiff Problems*, 2nd edition, Springer, 1993, Section I.14, on the nonlinear variation of constants formula (not read; unverified).
+- Mathlib, [interval integrability on a closed interval](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean#L516-L518).

@@ -18,6 +18,7 @@ Existence and uniqueness (Cauchy–Peano, Picard, maximal solutions), linear sys
 - [Perturbation methods for oscillators](perturbation-methods-for-oscillators/README.md)
 - [Decay rate of solutions of $y' = -y^3$](cubic-decay-asymptotic.md)
 - [Duhamel's formula (variation of constants)](duhamel-variation-of-constants.md)
+- [Derivative of the terminal state along a curve](derivative-of-the-terminal-state-along-a-curve.md)
 - [Perturbation formula for a nonlinear differential equation](perturbation-formula-for-a-nonlinear-equation.md)
 - [Nonresonant forced oscillator](exists-unique-periodic-solution-and-is-b.md)
 
