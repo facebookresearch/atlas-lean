@@ -1,37 +1,22 @@
-# Reality of Rayleigh–Bénard mode exponents
+# Reality of Rayleigh–Bénard mode exponents for nonnegative Rayleigh number
 
-Consider a nonrotating Boussinesq fluid on $\mathbb R^2\times(0,1)$ with upward coordinate $z$. The two plates have fixed temperatures, hotter at the bottom. Linearize about the motionless state with a linear temperature profile. Write $R>0$ for the Rayleigh number and $P>0$ for the Prandtl number, using the layer depth and thermal diffusion time as units.
+Consider a nonrotating Boussinesq fluid on $\mathbb R^2\times(0,1)$ with upward coordinate $z$, between two plates with fixed temperatures, the lower plate hotter. Linearize about the motionless state with a linear temperature profile, using the layer depth, the thermal diffusion time and the temperature difference between the plates as units. Write $R>0$ for the Rayleigh number and $P$ for the Prandtl number. For a normal mode whose vertical velocity and temperature disturbance are $W(z)$ and $\Theta(z)$ times $\exp\bigl(i(k_xx+k_yy)+s t\bigr)$, with real $k_x,k_y$, $k=\sqrt{k_x^2+k_y^2}$ and $s\in\mathbb C$, eliminating the pressure gives the boundary-value problem below. This derivation is not part of the formal statement, which is about the boundary-value problem. The boundary-value problem also makes sense for $R=0$, and the statement covers this case.
 
-Take a normal mode whose vertical velocity is
-
-$$
-W(z)\exp\bigl(i(k_xx+k_yy)+s t\bigr),
-\qquad k=\sqrt{k_x^2+k_y^2}>0,
-$$
-
-where $(x,y)$ are horizontal coordinates, $t$ is time, $k_x,k_y$ are real, $i^2=-1$ and $s\in\mathbb C$. Specifically, let $W\in C^6([0,1];\mathbb C)$ be nonzero and put $L=d^2/dz^2-k^2$. Require
+Let $k>0$, $P>0$, $R\ge 0$ and $s\in\mathbb C$. Let $W,\Theta:\mathbb R\to\mathbb C$ be such that $W$ is four times and $\Theta$ twice continuously differentiable on $[0,1]$, with all derivatives taken within $[0,1]$, so one-sided at $0$ and $1$, and such that $W$ and $\Theta$ are not both identically zero on $[0,1]$. Put $L=d^2/dz^2-k^2$ and suppose that on $[0,1]$
 
 $$
-(L-s)(L-s/P)LW=-Rk^2W\qquad (0<z<1).
+\frac{s}{P}\,LW=L^2W-Rk^2\,\Theta,
+\qquad
+s\,\Theta=W+L\Theta .
 $$
 
-At each endpoint impose impermeability and fixed temperature in the form
-
-$$
-W=0,\qquad (L-s/P)LW=0.
-$$
-
-Choose the remaining condition separately at each plate: $W'=0$ for a rigid plate (no slip), or $W''=0$ for a free plate (zero tangential stress). Primes denote $z$ derivatives.
+Suppose also that $W=\Theta=0$ at $z=0$ and at $z=1$, and that at each plate, independently of the other, $W'=0$ (a rigid plate, no slip) or $W''=0$ (a free plate, zero tangential stress). Primes denote $z$ derivatives.
 
 Then $s$ is real. In particular a neutral mode, meaning $\operatorname{Re}s=0$, is stationary: $s=0$.
 
-## Depends on
+## Background
 
 - [Boussinesq nondimensionalization and the Rayleigh number](../boussinesq-nondimensionalization-and-the-rayleigh-number.md)
-
-## Proof depends on
-
-- [Integration by parts on an interval](../../../../Analysis/real-functions/integration/integration-of-the-derivative-of-a-product/the-interval-integral-of-the-product-rule.md)
 
 ## Sources
 
