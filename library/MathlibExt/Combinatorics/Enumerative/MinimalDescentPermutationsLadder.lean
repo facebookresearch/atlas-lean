@@ -355,78 +355,34 @@ theorem count_take_eq_card {β : Type*} [DecidableEq β] {N : ℕ} (l : List β)
 -- The odd positions of `Fin (2 * d)`, those of the entries `b_j`.
 def oddPositions (d : ℕ) : Finset (Fin (2 * d)) := Finset.univ.filter fun p => p.val % 2 = 1
 
+/-- For a permutation `σ` of `Fin (2 * d)` and a remainder `r < 2`, the number of values below `m`
+that `σ` takes at positions `p` with `p % 2 = r` is the number of `j < d` with
+`σ (2 * j + r) < m`. -/
+private theorem card_filter_mod_two (σ : Equiv.Perm (Fin (2 * d))) (m : ℕ) {r : ℕ} (hr : r < 2) :
+    (Finset.univ.filter fun v : Fin (2 * d) => v.val < m ∧ (σ.symm v).val % 2 = r).card =
+      (Finset.univ.filter fun j : Fin d => (σ ⟨2 * j.val + r, by omega⟩ : ℕ) < m).card := by
+  refine (Finset.card_bij (fun j _ => σ ⟨2 * j.val + r, by omega⟩) (fun j hj => ?_)
+    (fun i _ j _ hij => ?_) fun v hv => ?_).symm
+  · simp_all [Nat.mod_eq_of_lt hr]
+  · simpa [Fin.ext_iff] using hij
+  · obtain ⟨p, rfl⟩ := σ.surjective v
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Equiv.symm_apply_apply] at hv
+    have hp : (⟨2 * (p.val / 2) + r, by omega⟩ : Fin (2 * d)) = p := Fin.ext (by simp only; omega)
+    exact ⟨⟨p.val / 2, by omega⟩, by simp [hp, hv.1], by simp only [hp]⟩
+
 theorem card_oddPositions : (oddPositions d).card = d := by
-  have h : (Finset.univ : Finset (Fin d)).card = (oddPositions d).card := by
-    apply Finset.card_nbij' (fun j : Fin d => (⟨2 * j.val + 1, by omega⟩ : Fin (2 * d)))
-      (fun p => ⟨p.val / 2, by omega⟩)
-    · intro j _
-      simp [oddPositions]
-    · intro p _
-      simp
-    · intro j _
-      ext
-      simp only
-      omega
-    · intro p hp
-      simp only [oddPositions, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ,
-        true_and] at hp
-      ext
-      simp only
-      omega
-  rw [← h, Finset.card_univ, Fintype.card_fin]
+  simpa [oddPositions, show ∀ j : Fin d, 2 * j.val + 1 < 2 * d by omega] using
+    card_filter_mod_two (Equiv.refl (Fin (2 * d))) (2 * d) one_lt_two
 
 theorem card_filter_odd (σ : Equiv.Perm (Fin (2 * d))) (m : ℕ) :
     (Finset.univ.filter fun v : Fin (2 * d) => v.val < m ∧ σ.symm v ∈ oddPositions d).card =
       (Finset.univ.filter fun j : Fin d => (σ ⟨2 * j.val + 1, by omega⟩ : ℕ) < m).card := by
-  symm
-  apply Finset.card_nbij' (fun j : Fin d => σ ⟨2 * j.val + 1, by omega⟩)
-    (fun v => ⟨(σ.symm v).val / 2, by have := (σ.symm v).isLt; omega⟩)
-  · intro j hj
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
-    simp [hj, oddPositions]
-  · intro v hv
-    simp only [oddPositions, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ,
-      true_and] at hv ⊢
-    have : (⟨2 * ((σ.symm v).val / 2) + 1, by have := (σ.symm v).isLt; omega⟩ : Fin (2 * d)) =
-        σ.symm v := Fin.ext (by simp only; omega)
-    rw [this, Equiv.apply_symm_apply]
-    exact hv.1
-  · intro j _
-    ext
-    simp only [Equiv.symm_apply_apply]
-    omega
-  · intro v hv
-    simp only [oddPositions, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ,
-      true_and] at hv
-    have : (⟨2 * ((σ.symm v).val / 2) + 1, by have := (σ.symm v).isLt; omega⟩ : Fin (2 * d)) =
-        σ.symm v := Fin.ext (by simp only; omega)
-    simp only [this, Equiv.apply_symm_apply]
+  simpa [oddPositions] using card_filter_mod_two σ m one_lt_two
 
 theorem card_filter_even (σ : Equiv.Perm (Fin (2 * d))) (m : ℕ) :
     (Finset.univ.filter fun v : Fin (2 * d) => v.val < m ∧ σ.symm v ∉ oddPositions d).card =
       (Finset.univ.filter fun j : Fin d => (σ ⟨2 * j.val, by omega⟩ : ℕ) < m).card := by
-  symm
-  apply Finset.card_nbij' (fun j : Fin d => σ ⟨2 * j.val, by omega⟩)
-    (fun v => ⟨(σ.symm v).val / 2, by have := (σ.symm v).isLt; omega⟩)
-  · intro j hj
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
-    simp [hj, oddPositions]
-  · intro v hv
-    simp only [oddPositions, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ,
-      true_and] at hv ⊢
-    have : (⟨2 * ((σ.symm v).val / 2), by have := (σ.symm v).isLt; omega⟩ : Fin (2 * d)) =
-        σ.symm v := Fin.ext (by simp only; omega)
-    rw [this, Equiv.apply_symm_apply]
-    exact hv.1
-  · intro j _
-    ext
-    simp
-  · intro v hv
-    simp only [oddPositions, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ,
-      true_and] at hv
-    have : (⟨2 * ((σ.symm v).val / 2), by have := (σ.symm v).isLt; omega⟩ : Fin (2 * d)) =
-        σ.symm v := Fin.ext (by simp only; omega)
-    simp only [this, Equiv.apply_symm_apply]
+  simpa [oddPositions] using card_filter_mod_two σ m two_pos
 
 -- The word of `σ`: the `v`-th step goes up when the value `v` is some `b_j`, and down when it
 -- is some `a_j`.
