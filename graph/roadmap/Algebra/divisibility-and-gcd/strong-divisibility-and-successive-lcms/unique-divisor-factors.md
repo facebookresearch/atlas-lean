@@ -8,7 +8,7 @@ The product runs over positive integer divisors, including $n$ itself. These are
 
 ## Depends on
 
-- [Strong divisibility in a gcd-domain](strong-divisibility.md)
+- [Strong divisibility in a gcd-domain](gcd-of-sequence-terms.md)
 
 ## Proof depends on
 

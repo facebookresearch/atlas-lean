@@ -10,7 +10,7 @@ The factors are indexed by the positive divisors of $n$, not by all indices from
 
 ## Depends on
 
-- [Strong divisibility in a gcd-domain](strong-divisibility.md)
+- [Strong divisibility in a gcd-domain](gcd-of-sequence-terms.md)
 - [Successive quotients of prefix least common multiples](prefix-lcm-quotients.md)
 
 ## Proof depends on
