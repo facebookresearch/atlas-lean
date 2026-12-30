@@ -16,6 +16,8 @@ Basic theory of abelian varieties over a field: rigidity and commutativity, proj
 - [Dual abelian variety](dual-abelian-variety.md)
 - [Polarization](polarization.md)
 - [The automorphism group of a polarized abelian variety is finite](automorphisms-of-a-polarized-abelian-variety.md)
+- [Positivity of Rosati squares by mixed intersection](positivity-of-rosati-squares-by-mixed-intersection.md)
+- [Descent for an integral quadratic height](descent-for-an-integral-quadratic-height.md)
 - [Line bundles on abelian varieties](line-bundles-on-abelian-varieties.md)
 - [Riemann–Roch for a line bundle on an abelian variety](riemann-roch-for-a-line-bundle.md)
 - [Degree of the homomorphism associated to a line bundle](degree-of-the-homomorphism-associated-to-a-line-bundle.md)
