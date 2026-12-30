@@ -25,15 +25,16 @@ $$
 
 ## Proof depends on
 
-- [Lagrange's theorem](../../group-basics/lagrange-theorem.md)
-- [Bijectivity of a coprime power map](coprime-power-map.md)
-- [Conjugation automorphisms](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/conjugation-homomorphism-to-the-automorphism-group.md)
-- [Powers equal to the identity](../element-order-divides-exponent.md)
-- [A left coset is in bijection with its subgroup](../../group-basics/coset-spaces-and-quotient-groups/the-inversion-bijection-for-left-and-right-coset/a-left-coset-is-in-bijection-with-its-subgroup.md)
+- [Powers in a coset as products of conjugates](powers-in-a-coset-as-products-of-conjugates.md), for the formula for $(ta)^m$
+- [The norm map of a coprime automorphism of a finite abelian group](../../automorphisms/fixed-points-of-automorphisms/coprime-automorphism-groups/norm-map-of-a-coprime-automorphism.md), for the image and the fibres of $F_t$
+- [Bijectivity of a coprime power map](coprime-power-map.md), for the element $t$
+- [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../group-basics/lagrange-theorem.md)
+- [The order of the image of an element divides its order](order-of-the-image-of-an-element-divides-its-order.md)
+- [The integer powers of a group element that equal the identity are the multiples of its order](../element-order-divides-exponent.md)
 
 ## Expansion
 
-The product-of-conjugates formula for $(ta)^m$ and the image of the norm $a\mapsto\prod_{i=0}^{m-1}\alpha^i(a)$ for an automorphism $\alpha$ of $A$ with $\alpha^m=1$ and $\gcd(m,|A|)=1$.
+The two steps of the proof have pages, listed above: the powers in a coset as products of conjugates, and the norm map of an automorphism of $A$. Look for the statement in a textbook on finite groups.
 
 ## Sources
 
