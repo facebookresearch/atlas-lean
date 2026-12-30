@@ -37,6 +37,9 @@ private structure IsMinimalRegion (G : SimpleGraph V) (a b : V) (Z : Set V) : Pr
   small : ∀ (a' b' : V) (Z' : Set V), (a' = b' ∨ G.Adj a' b') → G.IsCapped a' b' Z' →
     Z'.ncard < Z.ncard → ∃ z ∈ Z', G.IsBisimplicial z
 
+private theorem not_nearPair_self {z w : V} : ¬ G.NearPair z z w ↔ w ≠ z ∧ ¬ G.Adj z w := by
+  simp [NearPair]
+
 namespace IsMinimalRegion
 
 variable {a b : V} {Z : Set V}
@@ -107,8 +110,7 @@ private theorem exists_private [Finite V] (hG : G.EvenHoleFree) (h : G.IsMinimal
   · simp only [IsClique, Set.Pairwise] at hZ
     push Not at hZ
     obtain ⟨p, hp, q, hq, hpq, hn⟩ := hZ
-    have hqn : ¬ G.NearPair p p q := by
-      rintro (rfl | rfl | h' | h') <;> [exact hpq rfl; exact hpq rfl; exact hn h'; exact hn h']
+    have hqn : ¬ G.NearPair p p q := not_nearPair_self.2 ⟨hpq.symm, hn⟩
     obtain ⟨t, htZ, ht⟩ := h.exists_escape (.inl rfl) hp (.inl rfl) hqn
     refine htZ ?_
     clear htZ
@@ -237,6 +239,39 @@ private theorem EvenHoleFree.no_path_five (hG : G.EvenHoleFree) {z p₀ p₁ p�
     ⟨h.isIndPath (by simp), fun i hi ↦ hz _ (getD_mem (by simp) (by simpa using hi))⟩
   exact F.false_of_attached hG hU hzU hQ hU' h₁ h₂ h₀ h₄
 
+/-- Let `Z` be a component left after deleting the closed neighbourhood of `{a, b}`. Suppose `u` is
+in `Z` or that neighbourhood and can reach a vertex outside `Z` with all vertices after `u` in `S`.
+Then `u` can reach that neighbourhood with all vertices after `u` in `S` and in the union of `Z`
+and the neighbourhood. -/
+private theorem IsCapped.exists_near_of_escape {a b u : V} {Z S : Set V} (hZ : G.IsCapped a b Z)
+    (hu : u ∈ Z ∨ G.NearPair a b u) (he : ∃ t ∉ Z, G.ReachIn S u t) :
+    ∃ w, G.NearPair a b w ∧ G.ReachIn {v | (v ∈ Z ∨ G.NearPair a b v) ∧ v ∈ S} u w := by
+  obtain ⟨t, ht, hr⟩ := he
+  induction hr using Relation.ReflTransGen.head_induction_on with
+  | refl => exact ⟨t, hu.resolve_left ht, .refl⟩
+  | @head p q hpq _ ih =>
+    rcases hu with hp | hp
+    · have hq := hZ.boundary p hp q hpq.1
+      obtain ⟨w, hw, hqw⟩ := ih hq
+      exact ⟨w, hw, .head ⟨hpq.1, hq, hpq.2⟩ hqw⟩
+    · exact ⟨p, hp, .refl⟩
+
+private theorem IsCapped.endpoints_mem {a b c d : V} {Z : Set V} (hZ : G.IsCapped a b Z)
+    (hc : c ∈ Z) (hd : d ∈ Z) :
+    let U := {v | (v ∈ Z ∨ G.NearPair a b v) ∧ ¬ G.NearPair c d v}
+    a ∈ U ∧ b ∈ U := by
+  have hc' := hZ.far c hc
+  have hd' := hZ.far d hd
+  refine ⟨⟨.inr (.inl rfl), ?_⟩, ⟨.inr (.inr (.inl rfl)), ?_⟩⟩ <;>
+    grind [NearPair, Adj.symm]
+
+private theorem delete_neighbors_eq {z x : V} (hzx : G.Adj z x) (P : V → Prop) :
+    {w | w ∈ {v | P v ∧ ¬ G.NearPair z z v} ∧ ¬ G.Adj w x} =
+      {v | P v ∧ ¬ G.NearPair z x v} := by
+  ext w
+  simp only [Set.mem_ofPred_eq, NearPair, not_or, G.adj_comm w x]
+  grind
+
 /-- Let `Z` be a minimal region cut off by `a` and `b`. What is left of the union of `Z` and the
 closed neighbourhood of `{a, b}`, after deleting the closed neighbourhood of a vertex or an edge of
 `Z`, is connected. -/
@@ -244,83 +279,23 @@ private theorem IsMinimalRegion.connOn [Finite V] {a b c d : V} {Z : Set V}
     (hZ : G.IsMinimalRegion a b Z) (hcd : c = d ∨ G.Adj c d) (hc : c ∈ Z) (hd : d ∈ Z) :
     G.ConnOn {v | (v ∈ Z ∨ G.NearPair a b v) ∧ ¬ G.NearPair c d v} := by
   set U := {v | (v ∈ Z ∨ G.NearPair a b v) ∧ ¬ G.NearPair c d v} with hU
-  have hfar : ∀ v, G.NearPair a b v → ∀ w ∈ Z, w ≠ v := by
-    rintro v hv w hw rfl; exact hZ.capped.far w hw hv
-  have ha : a ∈ U := by
-    refine ⟨.inr (.inl rfl), ?_⟩
-    rintro (rfl | rfl | h | h)
-    · exact hZ.capped.far _ hc (.inl rfl)
-    · exact hZ.capped.far _ hd (.inl rfl)
-    · exact hZ.capped.far _ hc (.inr (.inr (.inl h.symm)))
-    · exact hZ.capped.far _ hd (.inr (.inr (.inl h.symm)))
-  have hb : b ∈ U := by
-    refine ⟨.inr (.inr (.inl rfl)), ?_⟩
-    rintro (rfl | rfl | h | h)
-    · exact hZ.capped.far _ hc (.inr (.inl rfl))
-    · exact hZ.capped.far _ hd (.inr (.inl rfl))
-    · exact hZ.capped.far _ hc (.inr (.inr (.inr h.symm)))
-    · exact hZ.capped.far _ hd (.inr (.inr (.inr h.symm)))
+  obtain ⟨ha, hb⟩ := hZ.capped.endpoints_mem hc hd
   have hba : G.ReachIn U b a := by
     rcases hZ.edge with rfl | h
     · exact .refl
     · exact .single ⟨h.symm, ha⟩
   have key : ∀ v ∈ U, G.ReachIn U v a := by
     intro v hv
-    have near : ∀ w ∈ U, G.NearPair a b w → G.ReachIn U w a := by
-      rintro w hw (rfl | rfl | h | h)
-      · exact .refl
-      · exact hba
-      · exact .single ⟨h.symm, ha⟩
-      · exact .head ⟨h.symm, hb⟩ hba
-    rcases hv.1 with hvZ | hvn
-    · obtain ⟨t, htZ, ht⟩ := hZ.exists_escape hcd hc (.inl rfl) hv.2
-      -- follow the walk to its first vertex outside `Z`
-      have : ∀ t, G.ReachIn {v | ¬ G.NearPair c d v} v t →
-          (t ∈ Z ∧ G.ReachIn U v t) ∨ G.ReachIn U v a := by
-        intro t ht
-        induction ht with
-        | refl => exact .inl ⟨hvZ, .refl⟩
-        | @tail p q hp hq ih =>
-          rcases ih with ⟨hpZ, hp'⟩ | h
-          · by_cases hqZ : q ∈ Z
-            · exact .inl ⟨hqZ, .tail hp' ⟨hq.1, .inl hqZ, hq.2⟩⟩
-            · have hqn := (hZ.capped.boundary p hpZ q hq.1).resolve_left hqZ
-              have hqU : q ∈ U := ⟨.inr hqn, hq.2⟩
-              exact .inr ((Relation.ReflTransGen.tail hp' ⟨hq.1, hqU⟩).trans (near q hqU hqn))
-          · exact .inr h
-      exact (this t ht).resolve_left fun h ↦ htZ h.1
-    · exact near v hv hvn
+    obtain ⟨w, hw, hr⟩ := hZ.capped.exists_near_of_escape hv.1
+      (hZ.exists_escape hcd hc (.inl rfl) hv.2)
+    refine hr.trans ?_
+    rcases hw with rfl | rfl | h | h
+    · exact .refl
+    · exact hba
+    · exact .single ⟨h.symm, ha⟩
+    · exact .head ⟨h.symm, hb⟩ hba
   intro x hx y hy
   exact (key x hx).trans (ReachIn.symm (key y hy) hy)
-
-/-- Let `Z` be a minimal region cut off by `a` and `b`, and `z x` an edge with `z ∈ Z`. From every
-vertex of `Z` or of the closed neighbourhood of `{a, b}` which is outside the closed neighbourhood
-of `{z, x}`, one can go within these two sets to the closed neighbourhood of `{a, b}`, avoiding that
-of `{z, x}`. -/
-private theorem IsMinimalRegion.exists_near [Finite V] {a b z x u : V} {Z : Set V}
-    (hZ : G.IsMinimalRegion a b Z) (hz : z ∈ Z) (hzx : G.Adj z x) (hu : u ∈ Z ∨ G.NearPair a b u)
-    (hun : ¬ G.NearPair z x u) :
-    ∃ w, G.NearPair a b w ∧
-    G.ReachIn {v | (v ∈ Z ∨ G.NearPair a b v) ∧ ¬ G.NearPair z x v} u w := by
-  rcases hu with huZ | hu
-  swap
-  · exact ⟨u, hu, .refl⟩
-  obtain ⟨t, htZ, ht⟩ := hZ.exists_escape (.inr hzx) hz (.inl rfl) hun
-  have : ∀ t, G.ReachIn {v | ¬ G.NearPair z x v} u t →
-      (t ∈ Z ∧ G.ReachIn {v | (v ∈ Z ∨ G.NearPair a b v) ∧ ¬ G.NearPair z x v} u t) ∨
-        ∃ w, G.NearPair a b w ∧
-        G.ReachIn {v | (v ∈ Z ∨ G.NearPair a b v) ∧ ¬ G.NearPair z x v} u w := by
-    intro t ht
-    induction ht with
-    | refl => exact .inl ⟨huZ, .refl⟩
-    | @tail p q _ hq ih =>
-      rcases ih with ⟨hp, hr⟩ | h
-      · have hq' := hZ.capped.boundary p hp q hq.1
-        have hr' := Relation.ReflTransGen.tail hr ⟨hq.1, hq', hq.2⟩
-        rcases hq' with h | h
-        exacts [.inl ⟨h, hr'⟩, .inr ⟨q, h, hr'⟩]
-      · exact .inr h
-  exact (this t ht).resolve_left fun h ↦ htZ h.1
 
 /-- **Three leaves, for a region cut off by an edge.** Let `Z` be a minimal region cut off by `a`
 and `b` which contains no smaller region, and `z` a vertex of `Z` such that every vertex of `Z`
@@ -344,17 +319,10 @@ private theorem IsMinimalRegion.three_leaves [Finite V] (hG : G.EvenHoleFree) {a
     exacts [absurd rfl hxy, h₁₂, h₁₃, h₁₂.symm, absurd rfl hxy, h₂₃, h₁₃.symm, h₂₃.symm,
       absurd rfl hxy]
   set W := {v | (v ∈ Z ∨ G.NearPair a b v) ∧ ¬ G.NearPair z z v} with hWdef
-  have hnear : ∀ w, w ≠ z → ¬ G.Adj z w → ¬ G.NearPair z z w := by
-    rintro w h1 h2 (h | h | h | h) <;> [exact h1 h; exact h1 h; exact h2 h; exact h2 h]
-  have hzW : ∀ w ∈ W, w ≠ z ∧ ¬ G.Adj z w := fun w hw ↦
-    ⟨fun h ↦ hw.2 (.inl h), fun h ↦ hw.2 (.inr (.inr (.inl h)))⟩
+  have hzW : ∀ w ∈ W, w ≠ z ∧ ¬ G.Adj z w := fun _ hw ↦ not_nearPair_self.1 hw.2
   have hzA : ∀ w ∈ W, G.Apart [z] [w] := fun w hw ↦
     apart_singleton.2 ⟨(hzW w hw).1.symm, (hzW w hw).2⟩
-  have hfar := hZ.capped.far z hz
-  have haW : a ∈ W := ⟨.inr (.inl rfl), hnear a (fun h ↦ hfar (.inl h.symm))
-    fun h ↦ hfar (.inr (.inr (.inl h.symm)))⟩
-  have hbW : b ∈ W := ⟨.inr (.inr (.inl rfl)), hnear b (fun h ↦ hfar (.inr (.inl h.symm)))
-    fun h ↦ hfar (.inr (.inr (.inr h.symm)))⟩
+  obtain ⟨haW, hbW⟩ := hZ.capped.endpoints_mem hz hz
   have hab : G.Adj a b := by
     rcases hZ.edge with rfl | h
     · obtain ⟨x, h, h', -⟩ := hZ.exists_private hG
@@ -366,21 +334,9 @@ private theorem IsMinimalRegion.three_leaves [Finite V] (hG : G.EvenHoleFree) {a
     exacts [.inl h, absurd (hadj _ hxX) (hzW _ haW).2, absurd (hadj _ hxX) (hzW _ hbW).2,
       .inr (.inl h), .inr (.inr h)]
   have inW : ∀ x ∈ Z, ∀ v, G.Adj x v → v ≠ z → ¬ G.Adj z v → v ∈ W := fun x hx v h h1 h2 ↦
-    ⟨hZ.capped.boundary x hx v h, hnear v h1 h2⟩
-  have hset : ∀ x ∈ X, {w | w ∈ W ∧ ¬ G.Adj w x} =
-      {v | (v ∈ Z ∨ G.NearPair a b v) ∧ ¬ G.NearPair z x v} := by
-    intro x hxX
-    ext w
-    constructor
-    · rintro ⟨hw, h⟩
-      refine ⟨hw.1, ?_⟩
-      rintro (h' | rfl | h' | h')
-      exacts [(hzW w hw).1 h', (hzW _ hw).2 (hadj _ hxX), (hzW w hw).2 h', h h'.symm]
-    · rintro ⟨hw, h⟩
-      exact ⟨⟨hw, hnear w (fun h' ↦ h (.inl h')) fun h' ↦ h (.inr (.inr (.inl h')))⟩,
-        fun h' ↦ h (.inr (.inr (.inr h'.symm)))⟩
-  refine hG.false_of_leaves (hZ.connOn (.inl rfl) hz hz) hzW haW hbW hab h₁ h₂ h₃ h₁₂ h₂₃ h₁₃.symm
-    ?_ ?_ ?_
+    ⟨hZ.capped.boundary x hx v h, not_nearPair_self.2 ⟨h1, h2⟩⟩
+  have hW : G.ConnOn W := hZ.connOn (.inl rfl) hz hz
+  refine hG.false_of_leaves hW hzW haW hbW hab h₁ h₂ h₃ h₁₂ h₂₃ h₁₃.symm ?_ ?_ ?_
   · intro x hxX
     rcases bd x hxX with h | h | h
     · obtain ⟨w, hw, h1, h2⟩ := hx x hxX
@@ -390,9 +346,8 @@ private theorem IsMinimalRegion.three_leaves [Finite V] (hG : G.EvenHoleFree) {a
   · -- the neighbours of two leaves are joined apart from the third one
     intro x hxX y hyX y' hyX' hxy hxy' hyy' u u' hu hu' hyu hyu'
     by_cases hxZ : x ∈ Z
-    · have := hZ.connOn (c := z) (d := x) (.inr (hadj x hxX)) hz hxZ
-      rw [← hset x hxX] at this
-      exact this u hu u' hu'
+    · rw [hWdef, delete_neighbors_eq (hadj x hxX)] at hu hu' ⊢
+      exact hZ.connOn (.inr (hadj x hxX)) hz hxZ u hu u' hu'
     have common : ∀ {y y' c u u' : V}, y ∈ X → y' ∈ X → x ≠ y → x ≠ y' → y ≠ y' → c ∈ W →
         G.Adj c x → u ∈ {w | w ∈ W ∧ ¬ G.Adj w x} → u' ∈ {w | w ∈ W ∧ ¬ G.Adj w x} →
         G.Adj y u → G.Adj y' u' →
@@ -405,8 +360,9 @@ private theorem IsMinimalRegion.three_leaves [Finite V] (hG : G.EvenHoleFree) {a
     have near : ∀ u ∈ {w | w ∈ W ∧ ¬ G.Adj w x}, ∃ w, G.NearPair a b w ∧
         G.ReachIn {w | w ∈ W ∧ ¬ G.Adj w x} u w := by
       intro u hu
-      rw [hset x hxX] at hu ⊢
-      exact hZ.exists_near hz (hadj x hxX) hu.1 hu.2
+      rw [hWdef, delete_neighbors_eq (hadj x hxX)] at hu ⊢
+      exact hZ.capped.exists_near_of_escape hu.1
+        (hZ.exists_escape (.inr (hadj x hxX)) hz (.inl rfl) hu.2)
     -- the case of a leaf adjacent to only one vertex of the edge
     have single : ∀ c d, c ∈ W → d ∈ W → G.Adj c d → (∀ w, G.NearPair a b w → G.NearPair c d w) →
         G.Adj c x → ¬ G.Adj d x → G.ReachIn {w | w ∈ W ∧ ¬ G.Adj w x} u u' := by
@@ -440,7 +396,7 @@ private theorem IsMinimalRegion.three_leaves [Finite V] (hG : G.EvenHoleFree) {a
           push Not at h
           obtain ⟨v, hyv, hav, hbv, hzv⟩ := h
           have hvW : v ∈ W := ⟨.inr (.inr (.inr (.inl hav))),
-            hnear v (by rintro rfl; exact (hzW a haW).2 hav.symm) hzv⟩
+            not_nearPair_self.2 ⟨by rintro rfl; exact (hzW a haW).2 hav.symm, hzv⟩⟩
           exact ⟨v, ⟨hvW, hG.not_adj_two (hadj y hyX) (hadj x hxX) (hap x hxX y hyX hxy).symm
             (hzA v hvW) hyv.symm⟩, hyv, hav, hbv⟩
         obtain ⟨v, hv, hyv, hav, hbv⟩ := key y hyX hxy
@@ -482,26 +438,14 @@ private theorem IsMinimalRegion.three_leaves [Finite V] (hG : G.EvenHoleFree) {a
     have hvn : ¬ G.NearPair z t₁ v := by
       rintro (h | h | h | h)
       exacts [(hzW v hv).1 h, hvt h, (hzW v hv).2 h, htv h]
-    obtain ⟨w, hwZ, hr⟩ := hY.exists_escape hG hz S C
-      (fun v hv h1 h2 ↦ ⟨.inl hv, hnear v h1 h2⟩) hyv hvn
-    have key : ∀ w, G.ReachIn {u | ¬ G.NearPair z t₁ u} v w →
-        (w ∈ Z ∧ G.ReachIn {u | u ∈ W ∧ ¬ G.NearPair z t₁ u} v w) ∨
-          ∃ w, G.NearPair a b w ∧ G.ReachIn {u | u ∈ W ∧ ¬ G.NearPair z t₁ u} v w := by
-      intro w hw
-      induction hw with
-      | refl =>
-        rcases hv.1 with h | h
-        exacts [.inl ⟨h, .refl⟩, .inr ⟨v, h, .refl⟩]
-      | @tail p q _ hpq ih =>
-        rcases ih with ⟨hp, hr⟩ | h
-        · have hq := hZ.capped.boundary p hp q hpq.1
-          have hqW : q ∈ W := ⟨hq, hnear q (fun h ↦ hpq.2 (.inl h))
-            fun h ↦ hpq.2 (.inr (.inr (.inl h)))⟩
-          have hr' := Relation.ReflTransGen.tail hr ⟨hpq.1, hqW, hpq.2⟩
-          rcases hq with hq | hq
-          exacts [.inl ⟨hq, hr'⟩, .inr ⟨q, hq, hr'⟩]
-        · exact .inr h
-    obtain ⟨w, hw, hr⟩ := (key w hr).resolve_left fun h ↦ hwZ h.1
+    have escape := hY.exists_escape hG hz S C
+      (fun _ hv h1 h2 ↦ ⟨.inl hv, not_nearPair_self.2 ⟨h1, h2⟩⟩) hyv hvn
+    obtain ⟨w, hw, hwalk⟩ := hZ.capped.exists_near_of_escape hv.1 escape
+    have hr : G.ReachIn {u | u ∈ W ∧ ¬ G.NearPair z t₁ u} v w := by
+      refine ReachIn.mono ?_ hwalk
+      rintro u ⟨hu, hn⟩
+      refine ⟨⟨hu, not_nearPair_self.2 ?_⟩, hn⟩
+      exact ⟨fun h ↦ hn (.inl h), fun h ↦ hn (.inr (.inr (.inl h)))⟩
     have hsub : ∀ u, G.ReachIn {u | u ∈ W ∧ ¬ G.NearPair z t₁ u} v u → u ∈ W ∧
         ¬ G.NearPair z t₁ u := fun u hu ↦
       ReachIn.mem hu ⟨hv, hvn⟩
@@ -597,8 +541,7 @@ private theorem exists_simplicial [Finite V] {H : Set V}
     set E' := {w | G.ReachIn {w | w ∈ E ∧ w ≠ u ∧ ¬ G.Adj u w} v w} with hE'
     have hvE' : v ∈ {w | w ∈ E ∧ w ≠ u ∧ ¬ G.Adj u w} := ⟨hv, huv.symm, hnuv⟩
     have hsub : ∀ w ∈ E', w ∈ E ∧ w ≠ u ∧ ¬ G.Adj u w := fun w hw ↦ ReachIn.mem hw hvE'
-    have hconn : G.ConnOn E' := fun x hx y hy ↦
-      (ReachIn.symm (reachIn_component hx) (.refl : G.ReachIn _ v v)).trans (reachIn_component hy)
+    have hconn : G.ConnOn E' := connOn_component v
     have hlt : E' ⊂ E := by
       refine ⟨fun w hw ↦ (hsub w hw).1, fun h ↦ ?_⟩
       rcases hu with hu | ⟨-, -, e, he, heu⟩
@@ -675,24 +618,15 @@ private theorem IsMinimalRegion.false_of_vertex [Finite V] (hG : G.EvenHoleFree)
   -- the connected set seen by `z`
   set U := {v | (v ∈ Z ∨ G.NearPair a b v) ∧ ¬ G.NearPair z z v} with hUdef
   have hU : G.ConnOn U := hZ.connOn (.inl rfl) hzZ hzZ
-  have hzU : ∀ w ∈ U, w ≠ z ∧ ¬ G.Adj z w := fun w hw ↦
-    ⟨fun h ↦ hw.2 (.inl h), fun h ↦ hw.2 (.inr (.inr (.inl h)))⟩
-  have hnear : ∀ w, w ≠ z → ¬ G.Adj z w → ¬ G.NearPair z z w := by
-    rintro w h1 h2 (h | h | h | h) <;> [exact h1 h; exact h1 h; exact h2 h; exact h2 h]
-  have hfar := hZ.capped.far z hzZ
-  have haz : a ≠ z ∧ ¬ G.Adj z a :=
-    ⟨fun h ↦ hfar (.inl h.symm), fun h ↦ hfar (.inr (.inr (.inl h.symm)))⟩
-  have hbz : b ≠ z ∧ ¬ G.Adj z b :=
-    ⟨fun h ↦ hfar (.inr (.inl h.symm)), fun h ↦ hfar (.inr (.inr (.inr h.symm)))⟩
-  have haU : a ∈ U := ⟨.inr (.inl rfl), hnear a haz.1 haz.2⟩
-  have hbU : b ∈ U := ⟨.inr (.inr (.inl rfl)), hnear b hbz.1 hbz.2⟩
+  have hzU : ∀ w ∈ U, w ≠ z ∧ ¬ G.Adj z w := fun _ hw ↦ not_nearPair_self.1 hw.2
+  obtain ⟨haU, hbU⟩ := hZ.capped.endpoints_mem hzZ hzZ
   have attach : ∀ x, G.Adj z x → (∃ w, G.Adj x w ∧ w ≠ z ∧ ¬ G.Adj z w) → G.Attached U x := by
-    rintro x hx ⟨w, hxw, hw1, hw2⟩
+    rintro x hx ⟨w, hxw, hw⟩
     rcases hZ.capped.boundary z hzZ x hx with hxZ | hxn
-    · exact ⟨w, ⟨hZ.capped.boundary x hxZ w hxw, hnear w hw1 hw2⟩, hxw⟩
+    · exact ⟨w, ⟨hZ.capped.boundary x hxZ w hxw, not_nearPair_self.2 hw⟩, hxw⟩
     · rcases hxn with rfl | rfl | h | h
-      · exact absurd hx haz.2
-      · exact absurd hx hbz.2
+      · exact absurd hx (hzU _ haU).2
+      · exact absurd hx (hzU _ hbU).2
       · exact ⟨a, haU, h.symm⟩
       · exact ⟨b, hbU, h.symm⟩
   -- a neighbour of `z` with a nonneighbour in the neighbourhood of `z` is attached
@@ -787,17 +721,12 @@ private theorem IsMinimalRegion.false_of_vertex [Finite V] (hG : G.EvenHoleFree)
     · by_cases h2 : w = x₂
       · subst h2; exact (hc v hv hvw).symm
       · exact hs₂ ⟨hv.1, hc v hv h1⟩ ⟨hw.1, hc w hw h2⟩ hvw
-  have single : ∀ x y : V, x ≠ y → ¬ G.Adj x y → G.Apart [x] [y] := by
-    intro x y h1 h2 c hc d hd
-    obtain rfl := List.mem_singleton.1 hc
-    obtain rfl := List.mem_singleton.1 hd
-    exact ⟨h1, h2⟩
   have triple : ∀ s ∈ H, s ≠ x₁ → ¬ G.Adj x₁ s → s ≠ x₂ → ¬ G.Adj x₂ s →
       s ∈ Y ∧ G.IsClique {v | G.Adj s v ∧ v ≠ z ∧ ¬ G.Adj z v} := by
     intro s hs h1 h2 h3 h4
-    have ap₁₂ := single x₁ x₂ hx₂.2.1.symm hx₂.2.2
-    have ap₁₃ := single x₁ s h1.symm h2
-    have ap₂₃ := single x₂ s h3.symm h4
+    have ap₁₂ := apart_singleton.2 ⟨hx₂.2.1.symm, hx₂.2.2⟩
+    have ap₁₃ := apart_singleton.2 ⟨h1.symm, h2⟩
+    have ap₂₃ := apart_singleton.2 ⟨h3.symm, h4⟩
     have ne : ∀ x, G.Adj z x → G.Attached U x → ∃ w, G.Adj x w ∧ w ≠ z ∧ ¬ G.Adj z w := by
       rintro x - ⟨w, hw, hxw⟩; exact ⟨w, hxw, hzU w hw⟩
     obtain ⟨x, hx, hxY, hxc⟩ := three x₁ x₂ s hx₁ hx₂.1 hs ap₁₂ ap₁₃ ap₂₃ (by
@@ -814,8 +743,7 @@ private theorem IsMinimalRegion.false_of_vertex [Finite V] (hG : G.EvenHoleFree)
   have hx₃E : x₃ ∈ E := ⟨hx₃.1, hx₃.2.1, hx₃.2.2, h32, hn32⟩
   set E₃ := {w | G.ReachIn E x₃ w} with hE₃
   have hsub : ∀ w ∈ E₃, w ∈ E := fun w hw ↦ ReachIn.mem hw hx₃E
-  have hconn : G.ConnOn E₃ := fun x hx y hy ↦
-    (ReachIn.symm (reachIn_component hx) (.refl : G.ReachIn _ x₃ x₃)).trans (reachIn_component hy)
+  have hconn : G.ConnOn E₃ := connOn_component x₃
   by_cases hQ : G.IsClique {v | v ∈ H ∧ v ∉ E₃ ∧ ∃ e ∈ E₃, G.Adj e v}
   · obtain ⟨x, hx, hxs⟩ := exists_simplicial hH _ E₃ rfl (fun w hw ↦ (hsub w hw).1) ⟨x₃, .refl⟩ hQ
     obtain ⟨h1, h2, h3, h4, h5⟩ := hsub x hx
@@ -913,23 +841,12 @@ private theorem IsMinimalRegion.false_of_vertex [Finite V] (hG : G.EvenHoleFree)
         · exact (hzU w hw).2 h'
         · exact h2 h'
       have flip : ∀ y, G.Attached U y → ∃ w ∈ U, G.Adj w y := fun y ⟨w, hw, h⟩ ↦ ⟨w, hw, h.symm⟩
-      have hset : {w | w ∈ U ∧ ¬ G.Adj w e₁} =
-          {v | (v ∈ Z ∨ G.NearPair a b v) ∧ ¬ G.NearPair z e₁ v} := by
-        ext w
-        constructor
-        · rintro ⟨hw, h⟩
-          refine ⟨hw.1, ?_⟩
-          rintro (h' | rfl | h' | h')
-          exacts [(hzU w hw).1 h', (hzU _ hw).2 H3, (hzU w hw).2 h', h h'.symm]
-        · rintro ⟨hw, h⟩
-          exact ⟨⟨hw, hnear w (fun h' ↦ h (.inl h')) fun h' ↦ h (.inr (.inr (.inl h')))⟩,
-            fun h' ↦ h (.inr (.inr (.inr h'.symm)))⟩
       refine hG.no_path_five hU hzU (p₂ := e₁) ?_ ?_ h5 hin (flip _ t2) (flip _ t3)
         (up x₁ H1 n1.1 n1.2 t1) (up y₂ H5 n3.1.symm (fun h ↦ n3.2 h.symm) t5)
       · refine (triple e₁ he₁.1 he₁.2.1 he₁.2.2.1 he₁.2.2.2.1 he₁.2.2.2.2).2.subset ?_
         rintro w ⟨hw, h⟩
         exact ⟨h.symm, hzU w hw⟩
-      · rw [hset]
+      · rw [hUdef, delete_neighbors_eq (show G.Adj z e₁ from H3)]
         exact hZ.connOn (c := z) (d := e₁) (.inr H3) hzZ he₁Z
     obtain ⟨q₁, ⟨hq₁, hq₁', he₁⟩, q₂, ⟨hq₂, hq₂', he₂⟩, hne, hn⟩ := hQ
     rcases side q₁ hq₁ hq₁' he₁ with h1 | h1 <;> rcases side q₂ hq₂ hq₂' he₂ with h2 | h2
@@ -959,21 +876,8 @@ theorem EvenHoleFree.exists_isBisimplicial [Finite V] [Nonempty V] (hG : G.EvenH
   by_contra hc
   obtain ⟨a, b, Z, hZ⟩ := exists_isMinimalRegion hc
   -- an inclusion-minimal region inside `Z`
-  have : ∃ Y, Y ⊆ Z ∧ G.IsInclMinRegion Y := by
-    have hZr : G.IsRegion Z := ⟨a, b, .inl ⟨hZ.edge, hZ.capped⟩⟩
-    have key : ∀ n, ∀ Y, Y.ncard = n → Y ⊆ Z → G.IsRegion Y → ∃ Y', Y' ⊆ Z ∧
-        G.IsInclMinRegion Y' := by
-      intro n
-      induction n using Nat.strong_induction_on with
-      | _ n ih =>
-        rintro Y rfl hYZ hY
-        by_cases hm : ∃ Y', Y' ⊂ Y ∧ G.IsRegion Y'
-        · obtain ⟨Y', hlt, hY'⟩ := hm
-          exact ih _ (Set.ncard_lt_ncard hlt (Set.toFinite _)) Y' rfl (hlt.1.trans hYZ) hY'
-        · push Not at hm
-          exact ⟨Y, hYZ, hY, fun Y' h' ↦ hm Y' h'⟩
-    exact key _ Z rfl subset_rfl hZr
-  obtain ⟨Y, hYZ, hY⟩ := this
-  exact hZ.false_of_isInclMinRegion hG hYZ hY
+  have hZr : G.IsRegion Z := ⟨a, b, .inl ⟨hZ.edge, hZ.capped⟩⟩
+  obtain ⟨Y, hYZ, hY⟩ := exists_minimal_le_of_wellFoundedLT G.IsRegion Z hZr
+  exact hZ.false_of_isInclMinRegion hG hYZ (Set.minimal_iff_forall_ssubset.mp hY)
 
 end SimpleGraph
