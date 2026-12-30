@@ -93,11 +93,17 @@ variable {α F : Type} [MeasurableSpace α] {μ : Measure α}
 private lemma norm2 (x : Lp F 2 μ) : ‖x‖ ^ 2 = ∫ p, ‖x p‖ ^ 2 ∂μ := by
   simp_rw [← real_inner_self_eq_norm_sq, L2.inner_def]
 
+/-- For real `L²(μ)` vectors `x` and `y` equal almost everywhere to `f` and `g` respectively,
+the inner product is the integral of `f * g`. -/
+private lemma inner_of_ae {x y : Lp ℝ 2 μ} {f g : α → ℝ} (hx : x =ᵐ[μ] f) (hy : y =ᵐ[μ] g) :
+    ⟪x, y⟫ = ∫ p, f p * g p ∂μ := by
+  simp only [L2.inner_def, Real.inner_apply]
+  exact integral_congr_ae (hx.mul hy)
+
 private lemma norm2_real {f : α → ℝ} (hf : MemLp f 2 μ) :
     ‖hf.toLp f‖ ^ 2 = ∫ p, f p ^ 2 ∂μ := by
-  rw [norm2]
-  apply integral_congr_ae
-  filter_upwards [hf.coeFn_toLp] with p hp using by simp [hp]
+  rw [← real_inner_self_eq_norm_sq, inner_of_ae hf.coeFn_toLp hf.coeFn_toLp]
+  simp only [sq]
 
 omit [InnerProductSpace ℝ F] in
 private lemma tendsto_sq {x : ℕ → F} {y : F} :
@@ -117,8 +123,7 @@ private lemma times_ae {b : α → ℝ} (hb : MemLp b ⊤ μ) (x : Lp F 2 μ) :
 private lemma times_lower {b : α → ℝ} (hb : MemLp b ⊤ μ) {m : ℝ}
     (h : ∀ᵐ p ∂μ, m ≤ b p) (x : Lp F 2 μ) : m * ‖x‖ ^ 2 ≤ ⟪times hb x, x⟫ := by
   rw [norm2, ← integral_const_mul, L2.inner_def]
-  apply integral_mono_ae (((memLp_two_iff_integrable_sq_norm
-    (Lp.aestronglyMeasurable x)).mp (Lp.memLp x)).const_mul m) (L2.integrable_inner _ _)
+  apply integral_mono_ae ((Lp.memLp x).norm.integrable_sq.const_mul m) (L2.integrable_inner _ _)
   filter_upwards [times_ae hb x, h] with p hp hle
   simp only [hp, real_inner_smul_left, real_inner_self_eq_norm_sq]
   exact mul_le_mul_of_nonneg_right hle (sq_nonneg _)
@@ -141,8 +146,7 @@ private lemma times_tendsto {b : ℕ → α → ℝ} {c : α → ℝ}
     (fun p => C ^ 2 * ‖x p‖ ^ 2)
     (fun i => (((hb i).aestronglyMeasurable.sub hc.aestronglyMeasurable).pow 2).mul
       ((Lp.aestronglyMeasurable x).norm.pow 2))
-    (((memLp_two_iff_integrable_sq_norm (Lp.aestronglyMeasurable x)).mp
-      (Lp.memLp x)).const_mul _) (by
+    ((Lp.memLp x).norm.integrable_sq.const_mul _) (by
         intro i
         filter_upwards [hC i] with p hp
         simp only [f, Real.norm_eq_abs, abs_mul, abs_pow, abs_norm]
@@ -163,12 +167,9 @@ private lemma onBounded {α F : Type} [MetricSpace α] [ProperSpace α] [Measura
     [BorelSpace α] [NormedAddCommGroup F] [SecondCountableTopology F]
     {μ : Measure α} [IsFiniteMeasureOnCompacts μ] {s : Set α} (hs : Bornology.IsBounded s)
     {f : α → F} (hf : Continuous f) : MemLp f 2 (μ.restrict s) := by
-  obtain ⟨C, hC⟩ := hs.isCompact_closure.exists_bound_of_continuousOn hf.continuousOn
-  refine MemLp.mono_measure (Measure.restrict_mono subset_closure le_rfl) ?_
-  have : IsFiniteMeasure (μ.restrict (closure s)) :=
-    ⟨by rw [Measure.restrict_apply_univ]; exact hs.isCompact_closure.measure_lt_top⟩
-  exact MemLp.of_bound hf.aestronglyMeasurable C
-    ((ae_restrict_mem isClosed_closure.measurableSet).mono hC)
+  apply (memLp_two_iff_integrable_sq_norm hf.aestronglyMeasurable).mpr
+  exact ((hf.norm.pow 2).continuousOn.integrableOn_compact hs.isCompact_closure).mono_set
+    subset_closure
 
 variable {φ ψ : Field n}
 
@@ -234,23 +235,11 @@ private lemma jet_add {φ ψ : Field n} (hP : P.Hypotheses) (h : Test P φ) (k :
     jet hP (test_add h k).1 = jet hP h.1 + jet hP k.1 ∧
     vel hP (test_add h k).1 = vel hP h.1 + vel hP k.1 ∧
     tr hP (test_add h k).1 = tr hP h.1 + tr hP k.1 := by
-  refine ⟨pair_eq ?_ ?_, ?_, ?_⟩
-  · exact MemLp.toLp_add (onBounded (qBound hP) h.1.continuous)
-      (onBounded (qBound hP) k.1.continuous)
-  · apply Lp.ext
-    refine (jet_snd hP (test_add h k).1).trans (EventuallyEq.trans ?_
-      (Lp.coeFn_add (jet hP h.1).snd (jet hP k.1).snd).symm)
-    filter_upwards [jet_snd hP h.1, jet_snd hP k.1] with p hp hq
-    rw [Pi.add_apply, hp, hq]
-    exact gradient_add (diffX h.1 p.1 p.2) (diffX k.1 p.1 p.2)
-  · apply Lp.ext
-    refine (vel_ae hP (test_add h k).1).trans (EventuallyEq.trans ?_
-      (Lp.coeFn_add (vel hP h.1) (vel hP k.1)).symm)
-    filter_upwards [vel_ae hP h.1, vel_ae hP k.1] with p hp hq
-    rw [Pi.add_apply, hp, hq]
-    exact deriv_add (diffT h.1 _ _) (diffT k.1 _ _)
-  · exact MemLp.toLp_add (onBounded hP.isBounded_Ω (diffX h.1 0).continuous)
-      (onBounded hP.isBounded_Ω (diffX k.1 0).continuous)
+  refine ⟨pair_eq rfl ?_, ?_, rfl⟩
+  · simp only [WithLp.add_snd, jet, WithLp.toLp_snd, ← MemLp.toLp_add, MemLp.toLp_eq_toLp_iff]
+    exact Eventually.of_forall fun p => gradient_add (diffX h.1 p.1 p.2) (diffX k.1 p.1 p.2)
+  · simp only [vel, ← MemLp.toLp_add, MemLp.toLp_eq_toLp_iff]
+    exact Eventually.of_forall fun p => deriv_add (diffT h.1 p.2 p.1) (diffT k.1 p.2 p.1)
 
 private lemma dx_mul {φ : Field n} (h : Smooth φ) (b : ℝ → ℝ) (p : ℝ × V n) :
     dx (fun t x => b t * φ t x) p = b p.1 • dx φ p :=
@@ -260,21 +249,12 @@ private lemma jet_smul {φ : Field n} (hP : P.Hypotheses) (h : Test P φ) (a : �
     let k : Test P (a • φ) := test_mul h (b := fun _ => a) contDiff_const
     jet hP k.1 = a • jet hP h.1 ∧ vel hP k.1 = a • vel hP h.1 ∧ tr hP k.1 = a • tr hP h.1 := by
   intro k
-  refine ⟨pair_eq ?_ ?_, ?_, ?_⟩
-  · exact MemLp.toLp_const_smul a (onBounded (qBound hP) h.1.continuous)
-  · apply Lp.ext
-    refine (jet_snd hP k.1).trans (EventuallyEq.trans ?_
-      (Lp.coeFn_smul a (jet hP h.1).snd).symm)
-    filter_upwards [jet_snd hP h.1] with p hp
-    rw [Pi.smul_apply, hp]
-    exact dx_mul h.1 (fun _ => a) p
-  · apply Lp.ext
-    refine (vel_ae hP k.1).trans (EventuallyEq.trans ?_
-      (Lp.coeFn_smul a (vel hP h.1)).symm)
-    filter_upwards [vel_ae hP h.1] with p hp
-    rw [Pi.smul_apply, hp]
-    exact deriv_const_mul a (diffT h.1 _ _)
-  · exact MemLp.toLp_const_smul a (onBounded hP.isBounded_Ω (diffX h.1 0).continuous)
+  refine ⟨pair_eq rfl ?_, ?_, rfl⟩
+  · simp only [WithLp.smul_snd, jet, WithLp.toLp_snd, ← MemLp.toLp_const_smul,
+      MemLp.toLp_eq_toLp_iff]
+    exact Eventually.of_forall (dx_mul h.1 (fun _ => a))
+  · simp only [vel, ← MemLp.toLp_const_smul, MemLp.toLp_eq_toLp_iff]
+    exact Eventually.of_forall fun p => deriv_const_mul a (diffT h.1 p.2 p.1)
 
 private lemma jet_zero (hP : P.Hypotheses) :
     jet hP (test_zero P).1 = 0 ∧ vel hP (test_zero P).1 = 0 ∧ tr hP (test_zero P).1 = 0 := by
@@ -396,7 +376,7 @@ private lemma jet_dist (hP : P.Hypotheses) {φ : Field n} (h : Smooth φ) {z : E
     change ‖((jet hP h).fst - z.fst) p‖ ^ 2 + ‖((jet hP h).snd - z.snd) p‖ ^ 2 = _
     rw [h5, h6, Pi.sub_apply, Pi.sub_apply, h1, h2, h3, h4, Real.norm_eq_abs, sq_abs]
     rfl
-  all_goals exact (memLp_two_iff_integrable_sq_norm (Lp.aestronglyMeasurable _)).mp (Lp.memLp _)
+  all_goals exact (Lp.memLp _).norm.integrable_sq
 
 private lemma energy_iff (hP : P.Hypotheses) {z : E P} {y : Field n} {g : ℝ → V n → V n}
     (hy : z.fst =ᵐ[Q P] uncurry y) (hg : z.snd =ᵐ[Q P] uncurry g) :
@@ -428,14 +408,16 @@ private lemma integrate_time {f : ℝ × V n → ℝ} (hP : P.Hypotheses)
   rw [integral_prod_symm _ hf]
   simp_rw [intervalIntegral.integral_of_le hP.T_pos.le, restrict_Ioo_eq_restrict_Ioc]
 
+/-- A smooth test function with compact topological support contained in `(-∞, P.T) × P.Ω`
+vanishes on each slice `t ≥ P.T`. -/
+private lemma test_slice_zero (h : Test P φ) {t : ℝ} (ht : P.T ≤ t) : φ t = 0 :=
+  funext fun x => image_eq_zero_of_notMem_tsupport (f := uncurry φ) (x := (t, x))
+    fun hp => ht.not_gt (h.2.2 hp).1
+
 private lemma trace_eq (hP : P.Hypotheses) {φ : Field n} (h : Test P φ) :
     ⟪(jet hP h.1).fst, vel hP h.1⟫ = -(‖tr hP h.1‖ ^ 2) / 2 := by
   let f := fun p => uncurry φ p * dt φ p
-  have he : ⟪(jet hP h.1).fst, vel hP h.1⟫ = ∫ p, f p ∂Q P := by
-    rw [L2.inner_def]
-    apply integral_congr_ae
-    filter_upwards [jet_fst hP h.1, vel_ae hP h.1] with p hp hv
-    rw [Real.inner_apply, hp, hv]
+  have he := inner_of_ae (jet_fst hP h.1) (vel_ae hP h.1)
   have hf := (onBounded (μ := volume) (qBound hP) h.1.continuous).integrable_mul
     (onBounded (qBound hP) (contT h.1))
   rw [he, integrate_time hP (show Integrable f (Q P) from hf), tr, norm2_real,
@@ -446,10 +428,7 @@ private lemma trace_eq (hP : P.Hypotheses) {φ : Field n} (h : Test P φ) :
     convert (((diffT h.1 x t).hasDerivAt.pow 2).div_const (2 : ℝ)) using 1
     simp only [f, uncurry_apply_pair, dt]
     ring
-  have he0 : φ P.T x = 0 := by
-    by_contra hn
-    exact lt_irrefl P.T (h.2.2 (subset_closure
-      (show (P.T, x) ∈ support (uncurry φ) from hn))).1
+  have he0 : φ P.T x = 0 := congrFun (test_slice_zero h le_rfl) x
   have hc : Continuous f := h.1.continuous.mul (contT h.1)
   change (∫ t in (0)..P.T, f (t, x)) = -(φ 0 x ^ 2) / 2
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := P.T) (fun t _ => hder t)
@@ -603,20 +582,14 @@ private lemma shift_test {φ : Field n} (h : Test P φ) {s : ℝ} (hs : 0 ≤ s)
 
 private lemma past_end {φ : Field n} (h : Test P φ) {t : ℝ} (ht : P.T ≤ t) (x : V n) :
     φ t x = 0 ∧ dx φ (t, x) = 0 := by
-  have he (u : V n) : φ t u = 0 := by
-    by_contra hn
-    exact ht.not_gt (h.2.2 (subset_closure
-      (show (t, u) ∈ support (uncurry φ) from hn))).1
-  refine ⟨he x, ?_⟩
-  change gradient (φ t) x = 0
-  rw [funext he]
-  exact gradient_const x 0
+  change φ t x = 0 ∧ gradient (φ t) x = 0
+  rw [test_slice_zero h ht]
+  exact ⟨rfl, gradient_const x 0⟩
 
 private lemma later_le (hP : P.Hypotheses) {s : ℝ} (hs : 0 ≤ s) {f : ℝ × V n → ℝ}
     (hc : Continuous f) (hn : ∀ p, 0 ≤ f p) (hz : ∀ t, P.T ≤ t → ∀ x, f (t, x) = 0) :
     (∫ p, f (p.1 + s, p.2) ∂Q P) ≤ ∫ p, f p ∂Q P := by
-  have : IsFiniteMeasure (Q P) :=
-    ⟨by rw [Q, Measure.restrict_apply_univ]; exact (qBound hP).measure_lt_top⟩
+  have : IsFiniteMeasure (Q P) := isFiniteMeasure_restrict.mpr (qBound hP).measure_lt_top.ne
   have hi {g : ℝ × V n → ℝ} (hg : Continuous g) : Integrable g (Q P) :=
     (onBounded (qBound hP) hg).integrable (by norm_num)
   have hc' : Continuous (fun p : ℝ × V n => f (p.1 + s, p.2)) := by fun_prop
@@ -701,32 +674,22 @@ private lemma shift_deriv (hP : P.Hypotheses) {φ : Field n} (h : Smooth φ) (y 
       ⟪y, vel hP (shift_smooth h s)⟫ s := by
   let f (a : ℝ) (p : ℝ × V n) := y p * φ (p.1 + a) p.2
   let g (a : ℝ) (p : ℝ × V n) := y p * dt φ (p.1 + a, p.2)
-  have e (a : ℝ) : ⟪y, (jet hP (shift_smooth h a)).fst⟫ = ∫ p, f a p ∂Q P := by
-    rw [L2.inner_def]
-    apply integral_congr_ae
-    filter_upwards [jet_fst hP (shift_smooth h a)] with p hp
-    rw [Real.inner_apply, hp]
-    rfl
-  have d (x : V n) (t a : ℝ) : HasDerivAt (fun b => φ (t + b) x) (dt φ (t + a, x)) a := by
-    simpa [dt, Function.comp_def] using! (diffT h x (t + a)).hasDerivAt.comp a
-      ((hasDerivAt_id' a).const_add t)
+  have e (a : ℝ) : ⟪y, (jet hP (shift_smooth h a)).fst⟫ = ∫ p, f a p ∂Q P :=
+    inner_of_ae (x := y) EventuallyEq.rfl (jet_fst hP (shift_smooth h a))
+  have d (x : V n) (t a : ℝ) : HasDerivAt (fun b => φ (t + b) x) (dt φ (t + a, x)) a :=
+    (diffT h x (t + a)).hasDerivAt.comp_const_add t a
   have e' : ⟪y, vel hP (shift_smooth h s)⟫ = ∫ p, g s p ∂Q P := by
-    rw [L2.inner_def]
-    apply integral_congr_ae
-    filter_upwards [vel_ae hP (shift_smooth h s)] with p hp
-    rw [Real.inner_apply, hp]
-    have hd : HasDerivAt (fun t => φ (t + s) p.2) (dt φ (p.1 + s, p.2)) p.1 := by
-      simpa [dt, Function.comp_def] using! (diffT h p.2 (p.1 + s)).hasDerivAt.comp p.1
-        ((hasDerivAt_id' p.1).add_const s)
-    exact congrArg (y p * ·) hd.deriv
+    have hd : vel hP (shift_smooth h s) =ᵐ[Q P] fun p => dt φ (p.1 + s, p.2) :=
+      (vel_ae hP (shift_smooth h s)).trans (.of_forall fun p =>
+        deriv_comp_add_const (fun t => φ t p.2) s p.1)
+    exact inner_of_ae (x := y) EventuallyEq.rfl hd
   have hf (a : ℝ) : Integrable (f a) (Q P) := (Lp.memLp y).integrable_mul
     (onBounded (qBound hP) (shift_smooth h a).continuous)
   have hc : Continuous (fun q : ℝ × ℝ × V n => dt φ (q.2.1 + q.1, q.2.2)) :=
     (contT h).comp (f := fun q : ℝ × ℝ × V n => (q.2.1 + q.1, q.2.2)) (by fun_prop)
   obtain ⟨C, hC⟩ := ((isCompact_Icc (a := s - 1) (b := s + 1)).prod
     (qBound hP).isCompact_closure).exists_bound_of_continuousOn hc.continuousOn
-  have : IsFiniteMeasure (Q P) :=
-    ⟨by rw [Q, Measure.restrict_apply_univ]; exact (qBound hP).measure_lt_top⟩
+  have : IsFiniteMeasure (Q P) := isFiniteMeasure_restrict.mpr (qBound hP).measure_lt_top.ne
   have hg : Continuous (fun p : ℝ × V n => dt φ (p.1 + s, p.2)) :=
     hc.comp (continuous_const.prodMk continuous_id)
   simp_rw [e, e']
@@ -937,10 +900,7 @@ private lemma weight_identity (hP : P.Hypotheses) {a : ℝ} {c : ℝ → ℝ}
       wt_deriv h.1, real_inner_smul_left, real_inner_smul_right, real_inner_smul_left]
     simp only [Function.uncurry]
     ring
-  · rw [L2.inner_def]
-    apply integral_congr_ae
-    filter_upwards [hP.memLp_y₀.coeFn_toLp, tr_ae hP k.1] with x hx ht
-    rw [Real.inner_apply, hx, ht]
+  · rw [inner_of_ae hP.memLp_y₀.coeFn_toLp (tr_ae hP k.1)]
     simp [wt]
 
 private lemma state_iff (hP : P.Hypotheses) {a : ℝ} {c : ℝ → ℝ}
@@ -1082,13 +1042,11 @@ private lemma observation (hP : P.Hypotheses) {t : ℝ} (ht : t ∈ Icc 0 P.T) :
     · simp [indicator_of_notMem hτ]
   · intro u hu
     have hs : Ioo 0 t ⊆ Ioo 0 P.T := Ioo_subset_Ioo_right ht.2
-    rw [L2.inner_def, conc, drugConcentration_eq_integral, intervalIntegral.integral_of_le ht.1,
-      ← restrict_Ioo_eq_restrict_Ioc, ← Measure.restrict_restrict_of_subset hs,
+    rw [inner_of_ae hk.coeFn_toLp hu.coeFn_toLp, conc, drugConcentration_eq_integral,
+      intervalIntegral.integral_of_le ht.1, ← restrict_Ioo_eq_restrict_Ioc,
+      ← Measure.restrict_restrict_of_subset hs,
       ← integral_indicator (μ := volume.restrict (Ioo 0 P.T)) measurableSet_Ioo]
-    apply integral_congr_ae
-    filter_upwards [hk.coeFn_toLp, hu.coeFn_toLp] with τ h1 h2
-    rw [Real.inner_apply, h1, h2]
-    by_cases hτ : τ ∈ Ioo 0 t <;> simp [hτ, f]
+    simp only [indicator_mul_left, f]
 
 private lemma penalty_limit {T R b : ℝ} (hb : 0 ≤ b) {s : ℕ → ℝ → ℝ} {r : ℝ → ℝ}
     (hc : ∀ i, ContinuousOn (s i) (Icc 0 T))
