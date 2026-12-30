@@ -16,7 +16,6 @@ public import MathlibExt.NumberTheory.PrimeCounting.AlmostPrimeCounting
 import Mathlib.Algebra.Order.Floor.Semifield
 import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.InvLog
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Stirling
@@ -63,25 +62,10 @@ private theorem lapIsEquivalent_of_le_of_le {α : Type*} {l : Filter α}
     {lo u hi v : α → ℝ}
     (hle : ∀ᶠ x in l, lo x ≤ u x ∧ u x ≤ hi x)
     (hlo : lo ~[l] v) (hhi : hi ~[l] v) : u ~[l] v := by
-  have hlo' : (lo - v) =o[l] v := hlo
-  have hhi' : (hi - v) =o[l] v := hhi
-  change (u - v) =o[l] v
-  rw [Asymptotics.isLittleO_iff] at hlo' hhi' ⊢
-  intro c hc
-  have hc2 : (0 : ℝ) < c / 2 := by linarith
-  filter_upwards [hlo' hc2, hhi' hc2, hle] with x hlo_x hhi_x hle_x
-  simp only [Pi.sub_apply] at hlo_x hhi_x ⊢
-  have h1 : lo x - v x ≤ u x - v x := by linarith [hle_x.1]
-  have h2 : u x - v x ≤ hi x - v x := by linarith [hle_x.2]
-  have h3 : ‖u x - v x‖ ≤ ‖lo x - v x‖ + ‖hi x - v x‖ := by
-    rcases le_total 0 (u x - v x) with hpos | hneg
-    · rw [Real.norm_eq_abs, abs_of_nonneg hpos, Real.norm_eq_abs]
-      exact le_trans h2
-        (le_trans (le_abs_self _) (le_add_of_nonneg_left (abs_nonneg _)))
-    · rw [Real.norm_eq_abs, abs_of_nonpos hneg, Real.norm_eq_abs]
-      exact le_trans (neg_le_neg h1)
-        (le_trans (neg_le_abs _) (le_add_of_nonneg_right (abs_nonneg _)))
-  linarith [hlo_x, hhi_x, h3]
+  refine Asymptotics.isLittleO_iff.mpr fun c hc => ?_
+  filter_upwards [hlo.isLittleO.bound hc, hhi.isLittleO.bound hc, hle] with x h₁ h₂ h
+  exact (abs_le_max_abs_abs (sub_le_sub_right h.1 _) (sub_le_sub_right h.2 _)).trans
+    (max_le h₁ h₂)
 
 /-- The constant bounding the nonprime von Mangoldt sum. -/
 private noncomputable def lapC : ℝ :=
@@ -140,27 +124,24 @@ private theorem lapLogLogTendsto : Filter.Tendsto
 
 /-- The norm of `log log` tends to infinity. -/
 private theorem lapLogLogNormTendsto : Filter.Tendsto
-    (fun N : ℕ => ‖Real.log (Real.log (N:ℝ))‖) Filter.atTop Filter.atTop := by
-  have hev : (fun N : ℕ => ‖Real.log (Real.log (N:ℝ))‖)
-      =ᶠ[Filter.atTop] (fun N : ℕ => Real.log (Real.log (N:ℝ))) := by
-    filter_upwards [Filter.eventually_ge_atTop 3] with N hN
-    have hN3 : (3:ℝ) ≤ (N:ℝ) := by exact_mod_cast hN
-    have he : Real.exp 1 ≤ (N:ℝ) := by
-      have h := Real.exp_one_lt_d9
-      linarith
-    have h1 : (1:ℝ) ≤ Real.log (N:ℝ) := by
-      have hle := Real.log_le_log (Real.exp_pos 1) he
-      rwa [Real.log_exp] at hle
-    have hnn : (0:ℝ) ≤ Real.log (Real.log (N:ℝ)) := by
-      rw [← Real.log_one]
-      exact Real.log_le_log (by norm_num) h1
-    rw [Real.norm_eq_abs, abs_of_nonneg hnn]
-  exact Filter.Tendsto.congr' hev.symm lapLogLogTendsto
+    (fun N : ℕ => ‖Real.log (Real.log (N:ℝ))‖) Filter.atTop Filter.atTop :=
+  tendsto_norm_atTop_atTop.comp lapLogLogTendsto
+
+/-- For `k ≠ 0`, the main term `(log log N) ^ k / k!` tends to infinity. -/
+private theorem lapMainTermTendsto (k : ℕ) (hk : k ≠ 0) : Filter.Tendsto
+    (fun N : ℕ => (Real.log (Real.log (N:ℝ))) ^ k / ((k.factorial : ℕ) : ℝ))
+    Filter.atTop Filter.atTop :=
+  ((Filter.tendsto_pow_atTop hk).comp lapLogLogTendsto).atTop_div_const (by positivity)
 
 /-- Applying a restricted arithmetic function. -/
 private theorem lapRestrictApply (j : ℕ) (h : ArithmeticFunction ℝ) (n : ℕ) :
     (lapRestrictAlmostPrime j h) n = if Nat.IsAlmostPrime j n then h n else 0 :=
   rfl
+
+/-- Restricting to almost primes of level one keeps the values at primes and puts zero elsewhere. -/
+private theorem lapRestrictOneApply (h : ArithmeticFunction ℝ) (n : ℕ) :
+    (lapRestrictAlmostPrime 1 h) n = if Nat.Prime n then h n else 0 := by
+  simp only [lapRestrictApply, Nat.isAlmostPrime_one_iff]
 
 /-- Dirichlet product of restricted arithmetic functions. -/
 private theorem lapRestrictMulApply (i j m : ℕ) (f g : ArithmeticFunction ℝ) :
@@ -268,16 +249,6 @@ private theorem lapIccEqIoc (N : ℕ) : Finset.Icc 1 N = Finset.Ioc 0 N := by
   simp only [Finset.mem_Icc, Finset.mem_Ioc]
   omega
 
-/-- Primes in the antidiagonal count the distinct prime factors. -/
-private theorem lapPrimeAntidiagCard (m : ℕ) (hm0 : m ≠ 0) :
-    m.primeFactors.card
-      = (m.divisorsAntidiagonal.filter (fun x => Nat.Prime x.1)).card := by
-  rw [← Nat.map_div_right_divisors, Finset.filter_map, Finset.card_map]
-  show m.primeFactors.card = (m.divisors.filter Nat.Prime).card
-  congr 1
-  ext p
-  simp [Nat.mem_primeFactors_of_ne_zero hm0, hm0, and_comm]
-
 /-- If `m` is an almost prime of level `k + 1`, then the restricted Dirichlet product
 `f|₁ * g|ₖ` at `m` is the sum of `f p * g (m / p)` over the distinct prime factors `p`
 of `m`. -/
@@ -329,12 +300,7 @@ private theorem lapOuterTerm (k N d : ℕ) :
         (∑ e ∈ Finset.Ioc 0 (N / d), (lapRestrictAlmostPrime k lapInvFun) e) =
       (if Nat.Prime d then ((1 : ℝ) / (d : ℝ)) * lapAlmostPrimeRecipSum k (N / d)
         else 0) := by
-  rw [lapRestrictApply, lapInnerSum]
-  by_cases hd1 : Nat.IsAlmostPrime 1 d
-  · have hdp : Nat.Prime d := Nat.isAlmostPrime_one_iff.mp hd1
-    simp only [ite_eq_left hd1, ite_eq_left hdp, lapInvFunApply, one_div]
-  · have hdp : ¬ Nat.Prime d := fun hp => hd1 (Nat.isAlmostPrime_one_iff.mpr hp)
-    rw [ite_eq_right hd1, ite_eq_right hdp, zero_mul]
+  rw [lapRestrictOneApply, lapInnerSum, lapInvFunApply, ite_mul, zero_mul, one_div]
 
 /-- Restricting a sum over `[1, N]` of the restricted Dirichlet product `f|ᵢ * g|ⱼ` to
 the almost primes of level `j + i` does not change it, since the product vanishes
@@ -380,15 +346,9 @@ private theorem lapRecipLower (k N : ℕ) :
     rw [Finset.mem_filter] at hm
     obtain ⟨-, hAP⟩ := hm
     have hΩ : ArithmeticFunction.cardFactors m = k + 1 := hAP.2
-    have hω : ArithmeticFunction.cardDistinctFactors m ≤ k + 1 :=
-      calc ArithmeticFunction.cardDistinctFactors m
-          = m.primeFactorsList.dedup.length :=
-            cardDistinctFactors_eq_length_dedup_primeFactorsList
-        _ ≤ m.primeFactorsList.length :=
-            List.Sublist.length_le (List.dedup_sublist _)
-        _ = ArithmeticFunction.cardFactors m :=
-            ArithmeticFunction.cardFactors_apply.symm
-        _ = k + 1 := hΩ
+    have hω : ArithmeticFunction.cardDistinctFactors m ≤ k + 1 := by
+      rw [← hΩ, cardDistinctFactors_eq_length_dedup_primeFactorsList, cardFactors_apply]
+      exact (List.dedup_sublist _).length_le
     have hcast : ((ArithmeticFunction.cardDistinctFactors m : ℕ) : ℝ)
         ≤ ((k + 1 : ℕ) : ℝ) := by exact_mod_cast hω
     rw [div_eq_mul_inv, one_div, ← hcast2]
@@ -443,6 +403,11 @@ private theorem lapSquareFunApply (n : ℕ) :
     lapSquareFun n = if IsSquare n then ((n : ℝ))⁻¹ else 0 :=
   rfl
 
+/-- The reciprocal restricted to squares is nonnegative. -/
+private theorem lapSquareFunNonneg (n : ℕ) : 0 ≤ lapSquareFun n := by
+  rw [lapSquareFunApply]
+  positivity
+
 /-- A non-squarefree almost-prime has a prime-square antidiagonal pair. -/
 private theorem lapNonsqWitness (k m : ℕ) (hm : Nat.IsAlmostPrime (k + 2) m)
     (hsq : ¬ Squarefree m) :
@@ -485,13 +450,8 @@ private theorem lapNonsqTerm (k m : ℕ) (hm : Nat.IsAlmostPrime (k + 2) m) :
     exact hm
   rw [lapRestrictMulApply, ite_eq_left hm2]
   have hnn : ∀ x ∈ m.divisorsAntidiagonal.filter (fun x => Nat.IsAlmostPrime 2 x.1),
-      0 ≤ lapSquareFun x.1 * lapInvFun x.2 := by
-    intro x _
-    rw [lapSquareFunApply, lapInvFunApply]
-    by_cases hsqx : IsSquare x.1
-    · rw [ite_eq_left hsqx]
-      exact mul_nonneg (by positivity) (by positivity)
-    · rw [ite_eq_right hsqx, zero_mul]
+      0 ≤ lapSquareFun x.1 * lapInvFun x.2 :=
+    fun x _ => mul_nonneg (lapSquareFunNonneg _) (inv_nonneg.mpr (Nat.cast_nonneg _))
   by_cases hsq : Squarefree m
   · rw [ite_eq_right (not_not_intro hsq)]
     exact Finset.sum_nonneg hnn
@@ -507,25 +467,7 @@ private theorem lapSquareFilterSum (N : ℕ) :
     (∑ d ∈ Finset.Icc 1 N, (lapRestrictAlmostPrime 2 lapSquareFun) d)
       = ∑ d ∈ (Finset.Icc 1 N).filter
         (fun d => Nat.IsAlmostPrime 2 d ∧ IsSquare d), ((d : ℝ))⁻¹ := by
-  simp only [lapRestrictApply, lapSquareFunApply]
-  have eper : ∀ d ∈ Finset.Icc 1 N,
-      (if Nat.IsAlmostPrime 2 d then
-        (if IsSquare d then ((d : ℝ))⁻¹ else 0) else 0)
-      = (if Nat.IsAlmostPrime 2 d ∧ IsSquare d then ((d : ℝ))⁻¹ else 0) := by
-    intro d _
-    by_cases hd : Nat.IsAlmostPrime 2 d <;> by_cases hsqd : IsSquare d
-    · have hconj : Nat.IsAlmostPrime 2 d ∧ IsSquare d := ⟨hd, hsqd⟩
-      simp only [ite_eq_left hd, ite_eq_left hsqd, ite_eq_left hconj]
-    · simp only [ite_eq_left hd, ite_eq_right hsqd,
-        ite_eq_right (show ¬(Nat.IsAlmostPrime 2 d ∧ IsSquare d) from
-          fun h => hsqd h.2)]
-    · simp only [ite_eq_right hd,
-        ite_eq_right (show ¬(Nat.IsAlmostPrime 2 d ∧ IsSquare d) from
-          fun h => hd h.1)]
-    · simp only [ite_eq_right hd,
-        ite_eq_right (show ¬(Nat.IsAlmostPrime 2 d ∧ IsSquare d) from
-          fun h => hd h.1)]
-  rw [Finset.sum_congr rfl eper, Finset.sum_filter]
+  simp only [lapRestrictApply, lapSquareFunApply, Finset.sum_filter, ite_and]
 
 /-- 2-almost-prime squares lie in the image of `r ↦ r * r`. -/
 private theorem lapSquareSubsetImage (N : ℕ) :
@@ -614,13 +556,8 @@ private theorem lapNonsqLe (k N : ℕ) :
     · rw [lapInnerSum]
       exact lapRecipMono k (Nat.div_le_self N d)
     · rw [lapRestrictApply]
-      by_cases hd : Nat.IsAlmostPrime 2 d
-      · rw [ite_eq_left hd, lapSquareFunApply]
-        by_cases hsqd : IsSquare d
-        · rw [ite_eq_left hsqd]
-          positivity
-        · rw [ite_eq_right hsqd]
-      · rw [ite_eq_right hd]
+      split_ifs
+      exacts [lapSquareFunNonneg d, le_rfl]
   calc (∑ m ∈ (Finset.Icc 1 N).filter (fun m => Nat.IsAlmostPrime (k + 2) m),
         (if ¬ Squarefree m then (1 : ℝ) / (m : ℝ) else 0))
       ≤ ∑ m ∈ (Finset.Icc 1 N).filter (fun m => Nat.IsAlmostPrime (k + 2) m),
@@ -798,15 +735,9 @@ private theorem lapProdEquiv (k : ℕ)
     (fun N : ℕ => lapPrimeRecipSum N * lapAlmostPrimeRecipSum (k+1) N)
       ~[Filter.atTop] (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^(k+2)
         / (((k+1).factorial:ℕ):ℝ)) := by
-  have hmul := hP.mul ih1
-  have heq : (fun N : ℕ => Real.log (Real.log (N:ℝ))
-      * ((Real.log (Real.log (N:ℝ)))^(k+1) / (((k+1).factorial:ℕ):ℝ)))
-      = (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^(k+2)
-        / (((k+1).factorial:ℕ):ℝ)) := by
-    funext N
-    conv_rhs => rw [show k + 2 = 1 + (k + 1) from by omega, pow_add, pow_one]
-    rw [mul_div_assoc]
-  exact hmul.congr_right (Filter.EventuallyEq.of_eq heq)
+  refine (hP.mul ih1).congr_right (.of_forall fun N => ?_)
+  simp only [Pi.mul_apply]
+  ring
 
 /-- The lower-order correction is negligible. -/
 private theorem lapCorrLittleO (k : ℕ)
@@ -815,48 +746,14 @@ private theorem lapCorrLittleO (k : ℕ)
     (fun N : ℕ => ((k:ℝ)+2) * lapAlmostPrimeRecipSum k N)
       =o[Filter.atTop] (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^(k+2)
         / (((k+1).factorial:ℕ):ℝ)) := by
-  have hpow : (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^k)
-      =o[Filter.atTop] (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^(k+2)) :=
-    (Asymptotics.isLittleO_pow_pow_atTop_of_lt (p := k) (q := k+2)
-      (by omega)).comp_tendsto lapLogLogTendsto
-  have h3 : (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^k / ((k.factorial:ℕ):ℝ))
-      =o[Filter.atTop] (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^(k+2)) := by
-    have h := hpow.const_mul_left ((((k.factorial : ℕ)):ℝ))⁻¹
-    have heq : (fun N : ℕ => ((((k.factorial:ℕ)):ℝ))⁻¹
-        * (Real.log (Real.log (N:ℝ)))^k)
-        = (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^k / ((k.factorial:ℕ):ℝ)) := by
-      funext N
-      rw [div_eq_mul_inv, mul_comm]
-    rwa [heq] at h
-  have hk1f : ((((k+1).factorial : ℕ)) : ℝ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero (k+1)
+  have hpow := (Asymptotics.isLittleO_pow_pow_atTop_of_lt (𝕜 := ℝ)
+    (by omega : k < k + 2)).comp_tendsto lapLogLogTendsto
   have hmid : (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^k / ((k.factorial:ℕ):ℝ))
       =o[Filter.atTop] (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^(k+2)
         / (((k+1).factorial:ℕ):ℝ)) := by
-    have h := h3.const_mul_right (inv_ne_zero hk1f)
-    have heq : (fun N : ℕ => ((((k+1).factorial:ℕ)):ℝ)⁻¹
-        * (Real.log (Real.log (N:ℝ)))^(k+2))
-        = (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^(k+2)
-          / (((k+1).factorial:ℕ):ℝ)) := by
-      funext N
-      rw [div_eq_mul_inv, mul_comm]
-    rwa [heq] at h
-  have hTk := ih.isLittleO
-  have hTk2 := hTk.const_mul_left ((k:ℝ)+2)
-  have hadd : (fun N : ℕ => ((k:ℝ)+2) * lapAlmostPrimeRecipSum k N)
-      = (fun N : ℕ => ((k:ℝ)+2)
-        * (lapAlmostPrimeRecipSum k N - (Real.log (Real.log (N:ℝ)))^k
-          / ((k.factorial:ℕ):ℝ))
-        + ((k:ℝ)+2) * ((Real.log (Real.log (N:ℝ)))^k / ((k.factorial:ℕ):ℝ))) := by
-    funext N
-    ring
-  have hright : (fun N : ℕ => ((k:ℝ)+2)
-      * ((Real.log (Real.log (N:ℝ)))^k / ((k.factorial:ℕ):ℝ)))
-      =o[Filter.atTop] (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^(k+2)
-        / (((k+1).factorial:ℕ):ℝ)) :=
-    hmid.const_mul_left ((k:ℝ)+2)
-  rw [hadd]
-  exact (hTk2.trans hmid).add hright
+    simp only [div_eq_inv_mul]
+    exact (hpow.const_mul_left _).const_mul_right (by positivity)
+  exact (ih.trans_isLittleO hmid).const_mul_left _
 
 /-- The product along `Nat.sqrt` is equivalent to the main term. -/
 private theorem lapSqrtProdEquiv (k : ℕ)
@@ -865,24 +762,20 @@ private theorem lapSqrtProdEquiv (k : ℕ)
     (fun N : ℕ => lapPrimeRecipSum (Nat.sqrt N)
       * lapAlmostPrimeRecipSum (k+1) (Nat.sqrt N))
       ~[Filter.atTop] (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^(k+2)
-        / (((k+1).factorial:ℕ):ℝ)) := by
-  have hc1 : (fun N : ℕ => lapPrimeRecipSum (Nat.sqrt N)
-      * lapAlmostPrimeRecipSum (k+1) (Nat.sqrt N))
-      ~[Filter.atTop] (fun N : ℕ => (Real.log (Real.log ((Nat.sqrt N:ℕ):ℝ)))^(k+2)
         / (((k+1).factorial:ℕ):ℝ)) :=
-    hW.comp_tendsto lapSqrtTendsto
-  have eL : (fun N : ℕ => (Real.log (Real.log ((Nat.sqrt N:ℕ):ℝ)))^(k+2)
-      / (((k+1).factorial:ℕ):ℝ))
-      ~[Filter.atTop] (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^(k+2)
-        / (((k+1).factorial:ℕ):ℝ)) := by
-    have hp := lapLogLogSqrtIsEquivalent.pow (k+2)
-    have hdiv : (fun N : ℕ => (Real.log (Real.log ((Nat.sqrt N:ℕ):ℝ)))^(k+2)
-        / (((k+1).factorial:ℕ):ℝ))
-        ~[Filter.atTop] (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^(k+2)
-          / (((k+1).factorial:ℕ):ℝ)) :=
-      hp.div IsEquivalent.refl
-    exact hdiv
-  exact hc1.trans eL
+  (hW.comp_tendsto lapSqrtTendsto).trans
+    ((lapLogLogSqrtIsEquivalent.pow (k + 2)).div IsEquivalent.refl)
+
+/-- Dividing a sequence equivalent to `(log log N) ^ (k + 2) / (k + 1)!` by `k + 2` gives one
+equivalent to `(log log N) ^ (k + 2) / (k + 2)!`. -/
+private theorem lapDivFactorialSucc (k : ℕ) {u : ℕ → ℝ}
+    (hu : u ~[atTop] fun N : ℕ => Real.log (Real.log N) ^ (k + 2) / (k + 1).factorial) :
+    (fun N => u N / ((k : ℝ) + 2)) ~[atTop]
+      fun N : ℕ => Real.log (Real.log N) ^ (k + 2) / (k + 2).factorial := by
+  refine (hu.div IsEquivalent.refl).congr_right (.of_forall fun N => ?_)
+  rw [Pi.div_apply, div_div, Nat.factorial_succ (k + 1)]
+  push_cast
+  ring
 
 /-- The `k`-almost-prime reciprocal sum asymptotic. -/
 private theorem lapRecipIsEquivalent (k : ℕ) :
@@ -914,72 +807,14 @@ private theorem lapRecipIsEquivalent (k : ℕ) :
     exact hP
   | more k ihk ihk1 =>
     have hW := lapProdEquiv k hP ihk1
-    have hcorr := lapCorrLittleO k ihk
-    have hAdd : (fun N : ℕ => lapPrimeRecipSum N * lapAlmostPrimeRecipSum (k+1) N
-        + ((k:ℝ)+2) * lapAlmostPrimeRecipSum k N)
-        ~[Filter.atTop] (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^(k+2)
-          / (((k+1).factorial:ℕ):ℝ)) :=
-      hW.add_isLittleO hcorr
-    have hfact : ((((k+2).factorial : ℕ)) : ℝ)
-        = (((k+1).factorial : ℕ) : ℝ) * ((k:ℝ)+2) := by
-      have e1 : k + 2 = (k + 1) + 1 := by omega
-      rw [e1, Nat.factorial_succ]
-      push_cast
-      ring
-    have etarg : (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^(k+2)
-        / (((k+1).factorial:ℕ):ℝ) / ((k:ℝ)+2))
-        = (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^(k+2)
-          / ((((k+2).factorial:ℕ)):ℝ)) := by
-      funext N
-      rw [div_div, hfact]
-    have hU : (fun N : ℕ => (lapPrimeRecipSum N * lapAlmostPrimeRecipSum (k+1) N
-        + ((k:ℝ)+2) * lapAlmostPrimeRecipSum k N) / ((k:ℝ)+2))
-        ~[Filter.atTop] (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^(k+2)
-          / ((((k+2).factorial:ℕ)):ℝ)) := by
-      have hdiv : (fun N : ℕ => (lapPrimeRecipSum N * lapAlmostPrimeRecipSum (k+1) N
-          + ((k:ℝ)+2) * lapAlmostPrimeRecipSum k N) / ((k:ℝ)+2))
-          ~[Filter.atTop] (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^(k+2)
-            / (((k+1).factorial:ℕ):ℝ) / ((k:ℝ)+2)) :=
-        hAdd.div IsEquivalent.refl
-      exact hdiv.congr_right (Filter.EventuallyEq.of_eq etarg)
-    have hVside := lapSqrtProdEquiv k hW
-    have hV : (fun N : ℕ => (lapPrimeRecipSum (Nat.sqrt N)
-        * lapAlmostPrimeRecipSum (k+1) (Nat.sqrt N)) / ((k:ℝ)+2))
-        ~[Filter.atTop] (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^(k+2)
-          / ((((k+2).factorial:ℕ)):ℝ)) := by
-      have hdiv : (fun N : ℕ => (lapPrimeRecipSum (Nat.sqrt N)
-          * lapAlmostPrimeRecipSum (k+1) (Nat.sqrt N)) / ((k:ℝ)+2))
-          ~[Filter.atTop] (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^(k+2)
-            / (((k+1).factorial:ℕ):ℝ) / ((k:ℝ)+2)) :=
-        hVside.div IsEquivalent.refl
-      exact hdiv.congr_right (Filter.EventuallyEq.of_eq etarg)
     have hk2pos : (0:ℝ) < (k:ℝ)+2 := by positivity
-    have hUp : ∀ N, lapAlmostPrimeRecipSum (k+2) N
-        ≤ (lapPrimeRecipSum N * lapAlmostPrimeRecipSum (k+1) N
-          + ((k:ℝ)+2) * lapAlmostPrimeRecipSum k N) / ((k:ℝ)+2) := by
-      intro N
-      have h := lapRecipUpper k N
-      rw [le_div_iff₀ hk2pos, mul_comm _ ((k:ℝ)+2)]
-      exact h
-    have hLow : ∀ N, (lapPrimeRecipSum (Nat.sqrt N)
-        * lapAlmostPrimeRecipSum (k+1) (Nat.sqrt N)) / ((k:ℝ)+2)
-        ≤ lapAlmostPrimeRecipSum (k+2) N := by
-      intro N
-      have h := lapRecipLower (k+1) N
-      have e : (k + 1) + 1 = k + 2 := by omega
-      have h2 : ((((k+1 : ℕ)):ℝ)+1) = (k:ℝ)+2 := by push_cast; ring
-      rw [e, h2] at h
-      rw [div_le_iff₀ hk2pos, mul_comm _ ((k:ℝ)+2)]
-      exact h
-    have hle : ∀ᶠ (N:ℕ) in Filter.atTop,
-        (lapPrimeRecipSum (Nat.sqrt N) * lapAlmostPrimeRecipSum (k+1) (Nat.sqrt N))
-          / ((k:ℝ)+2)
-          ≤ lapAlmostPrimeRecipSum (k+2) N
-        ∧ lapAlmostPrimeRecipSum (k+2) N
-          ≤ (lapPrimeRecipSum N * lapAlmostPrimeRecipSum (k+1) N
-            + ((k:ℝ)+2) * lapAlmostPrimeRecipSum k N) / ((k:ℝ)+2) :=
-      Filter.Eventually.of_forall fun N => ⟨hLow N, hUp N⟩
-    exact lapIsEquivalent_of_le_of_le hle hV hU
+    refine lapIsEquivalent_of_le_of_le (.of_forall fun N => ⟨?_, ?_⟩)
+      (lapDivFactorialSucc k (lapSqrtProdEquiv k hW))
+      (lapDivFactorialSucc k (hW.add_isLittleO (lapCorrLittleO k ihk)))
+    · rw [div_le_iff₀' hk2pos]
+      simpa [add_assoc, one_add_one_eq_two] using lapRecipLower (k + 1) N
+    · rw [Pi.add_apply, le_div_iff₀' hk2pos]
+      exact lapRecipUpper k N
 
 /-- The zeta restriction is one on nonzero naturals. -/
 private theorem lapZetaRestrict (e : ℕ) (he0 : e ≠ 0) :
@@ -1004,25 +839,8 @@ private theorem lapLogTerm (k m : ℕ) (hm : Nat.IsAlmostPrime (k + 1) m) :
 private theorem lapInnerTheta (M : ℕ) :
     (∑ d ∈ Finset.Ioc 0 M, (lapRestrictAlmostPrime 1 ArithmeticFunction.log) d)
       = Chebyshev.theta (((M : ℕ)) : ℝ) := by
-  have h0M : (Finset.Icc 0 M).filter (fun p => Nat.Prime p)
-      = (Finset.Icc 1 M).filter (fun p => Nat.Prime p) := by
-    ext p
-    simp only [Finset.mem_filter, Finset.mem_Icc]
-    constructor
-    · rintro ⟨⟨-, hM⟩, hp⟩
-      exact ⟨⟨hp.one_le, hM⟩, hp⟩
-    · rintro ⟨⟨-, hM⟩, hp⟩
-      exact ⟨⟨Nat.zero_le _, hM⟩, hp⟩
-  rw [Chebyshev.theta_eq_sum_Icc, Nat.floor_natCast, h0M, ← lapIccEqIoc M,
-    Finset.sum_filter]
-  apply Finset.sum_congr rfl
-  intro d _
-  rw [lapRestrictApply]
-  by_cases hd : Nat.IsAlmostPrime 1 d
-  · have hdp : Nat.Prime d := Nat.isAlmostPrime_one_iff.mp hd
-    rw [ite_eq_left hd, ite_eq_left hdp, ArithmeticFunction.log_apply]
-  · have hdp : ¬ Nat.Prime d := fun hp => hd (Nat.isAlmostPrime_one_iff.mpr hp)
-    rw [ite_eq_right hd, ite_eq_right hdp]
+  simp only [Chebyshev.theta, Nat.floor_natCast, Finset.sum_filter, lapRestrictOneApply,
+    ArithmeticFunction.log_apply]
 
 /-- The outer summand of the swapped sum in if-form. -/
 private theorem lapOuterTheta (k N e : ℕ) :
@@ -1116,94 +934,41 @@ private theorem lapUpperTerm (m N : ℕ) (hm1 : 1 ≤ m) (hmN : m ≤ N) :
   rw [hlogdiv, hlogm, ← hsplit, lapLogSumVonMangoldt]
   ring
 
+/-- The von Mangoldt function minus its restriction to primes is `Λ` off the primes and zero on
+them. -/
+private theorem lapNonprimeDiffApply (n : ℕ) :
+    (ArithmeticFunction.vonMangoldt
+      - lapRestrictAlmostPrime 1 ArithmeticFunction.vonMangoldt) n
+      = if ¬ Nat.Prime n then ArithmeticFunction.vonMangoldt n else 0 := by
+  rw [sub_eq_add_neg, add_apply, neg_apply, lapRestrictOneApply]
+  split_ifs <;> simp
+
 /-- The nonprime von Mangoldt sum as a Dirichlet convolution. -/
 private theorem lapNonprimeVonMangoldt (m : ℕ) :
     (∑ d ∈ m.divisors.filter (fun d => ¬ Nat.Prime d), ArithmeticFunction.vonMangoldt d)
       = ((ArithmeticFunction.vonMangoldt
         - lapRestrictAlmostPrime 1 ArithmeticFunction.vonMangoldt)
         * (↑ArithmeticFunction.zeta : ArithmeticFunction ℝ)) m := by
-  rw [ArithmeticFunction.coe_mul_zeta_apply, Finset.sum_filter]
-  apply Finset.sum_congr rfl
-  intro d _
-  rw [sub_eq_add_neg, add_apply, neg_apply,
-    lapRestrictApply]
-  by_cases hd : Nat.Prime d
-  · have hd1 : Nat.IsAlmostPrime 1 d := Nat.isAlmostPrime_one_iff.mpr hd
-    rw [ite_eq_right (not_not_intro hd), ite_eq_left hd1, add_neg_cancel]
-  · have hd1 : ¬ Nat.IsAlmostPrime 1 d := fun h => hd (Nat.isAlmostPrime_one_iff.mp h)
-    rw [ite_eq_left hd, ite_eq_right hd1, neg_zero, add_zero]
-
-/-- The nonprime von Mangoldt difference vanishes on primes. -/
-private theorem lapNonprimeDiffZero (n : ℕ) (hnp : Nat.Prime n) :
-    ((ArithmeticFunction.vonMangoldt
-      - lapRestrictAlmostPrime 1 ArithmeticFunction.vonMangoldt) n) = 0 := by
-  have hn1 : Nat.IsAlmostPrime 1 n := Nat.isAlmostPrime_one_iff.mpr hnp
-  rw [sub_eq_add_neg, add_apply, neg_apply,
-    lapRestrictApply, ite_eq_left hn1, add_neg_cancel]
-
-/-- The nonprime von Mangoldt difference is `Λ` off primes. -/
-private theorem lapNonprimeDiffEq (n : ℕ) (hnp : ¬ Nat.Prime n) :
-    ((ArithmeticFunction.vonMangoldt
-      - lapRestrictAlmostPrime 1 ArithmeticFunction.vonMangoldt) n)
-      = ArithmeticFunction.vonMangoldt n := by
-  have hn1 : ¬ Nat.IsAlmostPrime 1 n := fun h => hnp (Nat.isAlmostPrime_one_iff.mp h)
-  rw [sub_eq_add_neg, add_apply, neg_apply,
-    lapRestrictApply, ite_eq_right hn1, neg_zero, add_zero]
+  simp only [ArithmeticFunction.coe_mul_zeta_apply, Finset.sum_filter, lapNonprimeDiffApply]
 
 /-- The nonprime von Mangoldt double sum is `O(N)`. -/
 private theorem lapNonprimeDoubleLe (N : ℕ) :
     (∑ m ∈ Finset.Icc 1 N, ∑ d ∈ m.divisors.filter (fun d => ¬ Nat.Prime d),
       ArithmeticFunction.vonMangoldt d) ≤ lapC * (N : ℝ) := by
-  have hstep : (∑ m ∈ Finset.Icc 1 N, ∑ d ∈ m.divisors.filter (fun d => ¬ Nat.Prime d),
-        ArithmeticFunction.vonMangoldt d)
-      = ∑ n ∈ Finset.Ioc 0 N,
-        ((ArithmeticFunction.vonMangoldt
-          - lapRestrictAlmostPrime 1 ArithmeticFunction.vonMangoldt) n)
-          * (((N / n : ℕ)) : ℝ) := by
-    rw [lapIccEqIoc N,
-      Finset.sum_congr rfl (fun m _ => lapNonprimeVonMangoldt m),
-      ArithmeticFunction.sum_Ioc_mul_zeta_eq_sum]
-  have hterm : ∀ n ∈ Finset.Ioc 0 N,
-      ((ArithmeticFunction.vonMangoldt
-        - lapRestrictAlmostPrime 1 ArithmeticFunction.vonMangoldt) n)
-        * (((N / n : ℕ)) : ℝ)
-      ≤ (if ¬ Nat.Prime n then
-        (N:ℝ) * (ArithmeticFunction.vonMangoldt n / ((n:ℕ):ℝ)) else 0) := by
-    intro n hn
-    rw [Finset.mem_Ioc] at hn
-    have hn1 : 1 ≤ n := hn.1
-    have hnR : (0:ℝ) < ((n:ℕ):ℝ) := by exact_mod_cast hn1
-    have hΛ : 0 ≤ ArithmeticFunction.vonMangoldt n := ArithmeticFunction.vonMangoldt_nonneg
-    by_cases hnp : Nat.Prime n
-    · rw [lapNonprimeDiffZero n hnp, zero_mul, ite_eq_right (not_not_intro hnp)]
-    · rw [lapNonprimeDiffEq n hnp, ite_eq_left hnp]
-      have hcast : (((N / n : ℕ)) : ℝ) ≤ (N:ℝ) / ((n:ℕ):ℝ) := Nat.cast_div_le
-      calc ArithmeticFunction.vonMangoldt n * (((N / n : ℕ)) : ℝ)
-          ≤ ArithmeticFunction.vonMangoldt n * ((N:ℝ) / ((n:ℕ):ℝ)) :=
-            mul_le_mul_of_nonneg_left hcast hΛ
-        _ = (N:ℝ) * (ArithmeticFunction.vonMangoldt n / ((n:ℕ):ℝ)) := by ring
-  have hle : (∑ n ∈ Finset.Ioc 0 N,
-        ((ArithmeticFunction.vonMangoldt
-          - lapRestrictAlmostPrime 1 ArithmeticFunction.vonMangoldt) n)
-          * (((N / n : ℕ)) : ℝ))
-      ≤ ∑ n ∈ (Finset.Ioc 0 N).filter (fun n => ¬ Nat.Prime n),
-        (N:ℝ) * (ArithmeticFunction.vonMangoldt n / ((n:ℕ):ℝ)) := by
-    rw [Finset.sum_filter]
-    exact Finset.sum_le_sum hterm
-  refine le_trans (hstep ▸ hle) ?_
-  have hC : (∑ n ∈ (Finset.Ioc 0 N).filter (fun n => ¬ Nat.Prime n),
-      (ArithmeticFunction.vonMangoldt n / ((n:ℕ):ℝ))) ≤ lapC := by
-    have heq : ((Finset.Ioc 0 N).filter (fun n => ¬ Nat.Prime n))
-        = ((Finset.Icc 1 N).filter (fun n => ¬ Nat.Prime n)) := by
-      rw [← lapIccEqIoc N]
-    rw [heq]
-    exact lapC_bound N
-  calc (∑ n ∈ (Finset.Ioc 0 N).filter (fun n => ¬ Nat.Prime n),
-        (N:ℝ) * (ArithmeticFunction.vonMangoldt n / ((n:ℕ):ℝ)))
-      = (N:ℝ) * ∑ n ∈ (Finset.Ioc 0 N).filter (fun n => ¬ Nat.Prime n),
-        (ArithmeticFunction.vonMangoldt n / ((n:ℕ):ℝ)) := by rw [Finset.mul_sum]
-    _ ≤ (N:ℝ) * lapC := mul_le_mul_of_nonneg_left hC (Nat.cast_nonneg _)
-    _ = lapC * (N:ℝ) := by ring
+  rw [lapIccEqIoc N, Finset.sum_congr rfl (fun m _ => lapNonprimeVonMangoldt m),
+    ArithmeticFunction.sum_Ioc_mul_zeta_eq_sum]
+  calc
+    _ ≤ ∑ n ∈ Finset.Ioc 0 N,
+        (if ¬ Nat.Prime n then ArithmeticFunction.vonMangoldt n / (n : ℝ) else 0) * (N : ℝ) := by
+      refine Finset.sum_le_sum fun n _ => ?_
+      rw [lapNonprimeDiffApply]
+      split_ifs
+      · simp only [zero_mul, le_refl]
+      · rw [div_mul_eq_mul_div, mul_div_assoc]
+        exact mul_le_mul_of_nonneg_left Nat.cast_div_le ArithmeticFunction.vonMangoldt_nonneg
+    _ ≤ lapC * (N : ℝ) := by
+      rw [← Finset.sum_mul, ← Finset.sum_filter, ← lapIccEqIoc]
+      exact mul_le_mul_of_nonneg_right (lapC_bound N) (Nat.cast_nonneg _)
 
 /-- Counting times log against the theta sum. -/
 private theorem lapCountingMulLogSubLe (k N : ℕ) :
@@ -1216,9 +981,7 @@ private theorem lapCountingMulLogSubLe (k N : ℕ) :
   have htau : ((almostPrimeCounting (k + 1) N : ℕ):ℝ) * Real.log ((N:ℕ):ℝ)
       = ∑ m ∈ (Finset.Icc 1 N).filter (fun m => Nat.IsAlmostPrime (k + 1) m),
         Real.log ((N:ℕ):ℝ) := by
-    rw [almostPrimeCounting_eq_card_filter,
-      ← show Finset.Icc 1 N = Finset.Ioc 0 N from Finset.Icc_succ_left_eq_Ioc 0 N,
-      Finset.sum_const, nsmul_eq_mul]
+    rw [almostPrimeCounting_eq_card_filter, ← lapIccEqIoc, Finset.sum_const, nsmul_eq_mul]
   have hdiff : ((almostPrimeCounting (k + 1) N : ℕ):ℝ) * Real.log ((N:ℕ):ℝ)
       - (∑ m ∈ (Finset.Icc 1 N).filter (fun m => Nat.IsAlmostPrime (k + 1) m),
         ∑ p ∈ m.primeFactors, Real.log ((p:ℕ):ℝ))
@@ -1259,33 +1022,15 @@ private theorem lapCountingMulLogSubLe (k N : ℕ) :
 
 /-- `T_k` tends to infinity for `k ≥ 1`. -/
 private theorem lapRecipTendstoAtTop (k : ℕ) (hk : 1 ≤ k) :
-    Filter.Tendsto (fun N : ℕ => lapAlmostPrimeRecipSum k N) Filter.atTop Filter.atTop := by
-  have hk0 : k ≠ 0 := by omega
-  have hpow : Filter.Tendsto (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^k)
-      Filter.atTop Filter.atTop :=
-    (Filter.tendsto_pow_atTop hk0).comp lapLogLogTendsto
-  have hfact : (0:ℝ) < (((k.factorial : ℕ)):ℝ) := by
-    exact_mod_cast Nat.factorial_pos k
-  have htarget : Filter.Tendsto
-      (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^k / (((k.factorial:ℕ)):ℝ))
-      Filter.atTop Filter.atTop :=
-    hpow.atTop_div_const hfact
-  exact (lapRecipIsEquivalent k).symm.tendsto_atTop htarget
+    Filter.Tendsto (fun N : ℕ => lapAlmostPrimeRecipSum k N) Filter.atTop Filter.atTop :=
+  (lapRecipIsEquivalent k).symm.tendsto_atTop (lapMainTermTendsto k (by omega))
 
 /-- Floor-division error is at most one. -/
-private theorem lapFloorErrLe (N e : ℕ) (he1 : 1 ≤ e) :
+private theorem lapFloorErrLe (N e : ℕ) :
     ‖(((N / e : ℕ)):ℝ) - (N:ℝ) / ((e:ℕ):ℝ)‖ ≤ 1 := by
-  have heR : (0:ℝ) < ((e:ℕ):ℝ) := by exact_mod_cast he1
-  have hfloor1 : (((N / e : ℕ)):ℝ) ≤ (N:ℝ) / ((e:ℕ):ℝ) := Nat.cast_div_le
-  have hmod : N % e < e := Nat.mod_lt _ (by omega)
-  have hdecomp : ((e:ℕ):ℝ) * (((N / e : ℕ)):ℝ) + (((N % e : ℕ)):ℝ) = (N:ℝ) := by
-    exact_mod_cast (Nat.div_add_mod N e)
-  have hlt : (((N % e : ℕ)):ℝ) < ((e:ℕ):ℝ) := by exact_mod_cast hmod
-  have hfloor2 : (N:ℝ) / ((e:ℕ):ℝ) - (((N / e : ℕ)):ℝ) ≤ 1 := by
-    rw [sub_le_iff_le_add, div_le_iff₀ heR]
-    nlinarith [hdecomp, hlt]
-  rw [Real.norm_eq_abs, abs_le]
-  constructor <;> linarith [hfloor1, hfloor2]
+  rw [← Nat.floor_div_eq_div (K := ℝ), Real.norm_eq_abs, abs_le]
+  constructor <;> linarith [Nat.floor_le (by positivity : 0 ≤ (N:ℝ) / e),
+    Nat.lt_floor_add_one ((N:ℝ) / e)]
 
 /-- Small `θ` error: crude Chebyshev bound below the threshold. -/
 private theorem lapThetaSmallLe (Y : ℕ) (N e : ℕ) (hYe : N / e < Y) :
@@ -1297,19 +1042,9 @@ private theorem lapThetaSmallLe (Y : ℕ) (N e : ℕ) (hYe : N / e < Y) :
   have hle : Chebyshev.theta (((N / e : ℕ)):ℝ) ≤ Real.log 4 * (((N / e : ℕ)):ℝ) :=
     Chebyshev.theta_le_log4_mul_x hxnn
   have hlog4 : (0:ℝ) ≤ Real.log 4 := Real.log_nonneg (by norm_num)
-  have hsplit : Chebyshev.theta (((N / e : ℕ)):ℝ) - (((N / e : ℕ)):ℝ)
-      = Chebyshev.theta (((N / e : ℕ)):ℝ) + (-(((N / e : ℕ)):ℝ)) := by ring
-  calc ‖Chebyshev.theta (((N / e : ℕ)):ℝ) - (((N / e : ℕ)):ℝ)‖
-      = ‖Chebyshev.theta (((N / e : ℕ)):ℝ) + (-(((N / e : ℕ)):ℝ))‖ := by rw [hsplit]
-    _ ≤ ‖Chebyshev.theta (((N / e : ℕ)):ℝ)‖ + ‖-(((N / e : ℕ)):ℝ)‖ :=
-        norm_add_le _ _
-    _ = Chebyshev.theta (((N / e : ℕ)):ℝ) + (((N / e : ℕ)):ℝ) := by
-        rw [Real.norm_of_nonneg hθnn, norm_neg, Real.norm_of_nonneg hxnn]
-    _ ≤ Real.log 4 * ((Y:ℕ):ℝ) + ((Y:ℕ):ℝ) := by
-        have h1 : Real.log 4 * (((N / e : ℕ)):ℝ) ≤ Real.log 4 * ((Y:ℕ):ℝ) :=
-          mul_le_mul_of_nonneg_left hx hlog4
-        exact add_le_add (le_trans hle h1) hx
-    _ = (1 + Real.log 4) * ((Y:ℕ):ℝ) := by ring
+  have h1 := mul_le_mul_of_nonneg_left hx hlog4
+  rw [Real.norm_eq_abs, abs_le]
+  constructor <;> linarith [mul_nonneg hlog4 (hxnn.trans hx)]
 
 /-- The theta sum is equivalent to `N * T_k(N)`. -/
 private theorem lapThetaSumIsEquivalent (k : ℕ) (hk : 1 ≤ k) :
@@ -1354,26 +1089,16 @@ private theorem lapThetaSumIsEquivalent (k : ℕ) (hk : 1 ≤ k) :
       = ∑ e ∈ (Finset.Icc 1 N).filter (fun e => Nat.IsAlmostPrime k e),
         (Chebyshev.theta (((N / e : ℕ)) : ℝ) - (N:ℝ) / ((e:ℕ):ℝ)) := by
     rw [Finset.sum_sub_distrib, hNT]
+  have hK1 : (1:ℝ) ≤ ((1 + Real.log 4) * ((Y:ℕ):ℝ) + 1) :=
+    le_add_of_nonneg_left (by positivity [Real.log_nonneg (show (1:ℝ) ≤ 4 by norm_num)])
   have hper : ∀ e ∈ (Finset.Icc 1 N).filter (fun e => Nat.IsAlmostPrime k e),
       ‖Chebyshev.theta (((N / e : ℕ)) : ℝ) - (N:ℝ) / ((e:ℕ):ℝ)‖
         ≤ (c / 2) * ((N:ℝ) / ((e:ℕ):ℝ))
           + (((1 + Real.log 4) * ((Y:ℕ):ℝ) + 1)) := by
-    intro e he
-    have heI : 1 ≤ e ∧ e ≤ N := Finset.mem_Icc.mp (Finset.mem_filter.mp he).1
-    have htri : ‖Chebyshev.theta (((N / e : ℕ)):ℝ) - (N:ℝ) / ((e:ℕ):ℝ)‖
-        ≤ ‖Chebyshev.theta (((N / e : ℕ)):ℝ) - (((N / e : ℕ)):ℝ)‖
-          + ‖(((N / e : ℕ)):ℝ) - (N:ℝ) / ((e:ℕ):ℝ)‖ := by
-      have h : Chebyshev.theta (((N / e : ℕ)):ℝ) - (N:ℝ) / ((e:ℕ):ℝ)
-          = (Chebyshev.theta (((N / e : ℕ)):ℝ) - (((N / e : ℕ)):ℝ))
-            + ((((N / e : ℕ)):ℝ) - (N:ℝ) / ((e:ℕ):ℝ)) := by ring
-      rw [h]
-      exact norm_add_le _ _
-    have hδ := lapFloorErrLe N e heI.1
-    have hK1 : (1:ℝ) ≤ ((1 + Real.log 4) * ((Y:ℕ):ℝ) + 1) := by
-      have h1 : (0:ℝ) ≤ (1 + Real.log 4) * ((Y:ℕ):ℝ) :=
-        mul_nonneg (by linarith [Real.log_nonneg (show (1:ℝ) ≤ 4 by norm_num)])
-          (Nat.cast_nonneg _)
-      linarith
+    intro e _
+    have htri := norm_sub_le_norm_sub_add_norm_sub (Chebyshev.theta (((N / e : ℕ)):ℝ))
+      (((N / e : ℕ)):ℝ) ((N:ℝ) / ((e:ℕ):ℝ))
+    have hδ := lapFloorErrLe N e
     by_cases hYe : Y ≤ N / e
     · have hθ := hYclean (N / e) hYe
       have hxr : (((N / e : ℕ)):ℝ) ≤ (N:ℝ) / ((e:ℕ):ℝ) := Nat.cast_div_le
@@ -1385,10 +1110,8 @@ private theorem lapThetaSumIsEquivalent (k : ℕ) (hk : 1 ≤ k) :
       have hrnn : (0:ℝ) ≤ (c / 2) * ((N:ℝ) / ((e:ℕ):ℝ)) :=
         mul_nonneg hc2nn (div_nonneg hNnn (Nat.cast_nonneg _))
       linarith [htri, hθ, hδ, hrnn]
-  have hcard : ((Finset.Icc 1 N).filter (fun e => Nat.IsAlmostPrime k e)).card ≤ N := by
-    calc ((Finset.Icc 1 N).filter (fun e => Nat.IsAlmostPrime k e)).card
-        ≤ (Finset.Icc 1 N).card := Finset.card_filter_le _ _
-      _ = N := by rw [Nat.card_Icc, Nat.add_sub_cancel]
+  have hcard : ((Finset.Icc 1 N).filter (fun e => Nat.IsAlmostPrime k e)).card ≤ N :=
+    (Finset.card_filter_le _ _).trans_eq (by simp)
   have hmid : (∑ e ∈ (Finset.Icc 1 N).filter (fun e => Nat.IsAlmostPrime k e),
         ((c / 2) * ((N:ℝ) / ((e:ℕ):ℝ)) + (((1 + Real.log 4) * ((Y:ℕ):ℝ) + 1))))
       = (c / 2) * ((N:ℝ) * lapAlmostPrimeRecipSum k N)
@@ -1398,11 +1121,6 @@ private theorem lapThetaSumIsEquivalent (k : ℕ) (hk : 1 ≤ k) :
   have hcardR : (((((Finset.Icc 1 N).filter
       (fun e => Nat.IsAlmostPrime k e)).card : ℕ)):ℝ) ≤ (N:ℝ) := by
     exact_mod_cast hcard
-  have hK1nn : (0:ℝ) ≤ ((1 + Real.log 4) * ((Y:ℕ):ℝ) + 1) := by
-    have h1 : (0:ℝ) ≤ (1 + Real.log 4) * ((Y:ℕ):ℝ) :=
-      mul_nonneg (by linarith [Real.log_nonneg (show (1:ℝ) ≤ 4 by norm_num)])
-        (Nat.cast_nonneg _)
-    linarith
   have h2 : (((1 + Real.log 4) * ((Y:ℕ):ℝ) + 1))
       ≤ (c / 2) * lapAlmostPrimeRecipSum k N := by
     have h3 := hN
@@ -1426,7 +1144,7 @@ private theorem lapThetaSumIsEquivalent (k : ℕ) (hk : 1 ≤ k) :
       (fun e => Nat.IsAlmostPrime k e)).card : ℕ)):ℝ)
         * (((1 + Real.log 4) * ((Y:ℕ):ℝ) + 1))
       ≤ (N:ℝ) * (((1 + Real.log 4) * ((Y:ℕ):ℝ) + 1)) :=
-    mul_le_mul_of_nonneg_right hcardR hK1nn
+    mul_le_mul_of_nonneg_right hcardR (zero_le_one.trans hK1)
   linarith [e1, hcardK, hTK]
 
 /-- Counting `k`-almost primes up to and including `n` amounts to counting their predicate
@@ -1466,30 +1184,10 @@ public theorem landau_almostPrimeCounting_isEquivalent (k : ℕ) (hk : 1 ≤ k) 
       (fun x : ℕ => (x : ℝ) * (Real.log (Real.log (x : ℝ))) ^ (k - 1) /
         (((k - 1).factorial : ℝ) * Real.log (x : ℝ))) := by
   rcases eq_or_ne k 1 with rfl | hne
-  · have eA : (fun x : ℕ => ((almostPrimeCounting 1 x : ℕ):ℝ))
-        = (fun x : ℕ => ((Nat.primeCounting x : ℕ):ℝ)) := by
-      funext N
-      rw [lapCountOne N]
-    have eT : (fun x : ℕ => (x:ℝ) * (Real.log (Real.log (x:ℝ)))^((1:ℕ) - 1) /
-        ((((1:ℕ) - 1).factorial : ℝ) * Real.log (x:ℝ)))
-        = (fun x : ℕ => (x:ℝ) / Real.log (x:ℝ)) := by
-      funext x
-      rw [show (1 : ℕ) - 1 = 0 from rfl, pow_zero, Nat.factorial_zero, Nat.cast_one,
-        one_mul, mul_one]
-    rw [eA, eT]
-    exact MathlibExt.NumberTheory.PrimeNumberTheoremWanted.prime_number_theorem
+  · simpa [lapCountOne] using
+      MathlibExt.NumberTheory.PrimeNumberTheoremWanted.prime_number_theorem
   · obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
     have hj : 1 ≤ j := by omega
-    have hj0 : j ≠ 0 := by omega
-    have hfact : (0:ℝ) < (((j.factorial : ℕ)):ℝ) := by
-      exact_mod_cast Nat.factorial_pos j
-    have hpow : Filter.Tendsto (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^j)
-        Filter.atTop Filter.atTop :=
-      (Filter.tendsto_pow_atTop hj0).comp lapLogLogTendsto
-    have htarget_top : Filter.Tendsto
-        (fun N : ℕ => (Real.log (Real.log (N:ℝ)))^j / (((j.factorial:ℕ)):ℝ))
-        Filter.atTop Filter.atTop :=
-      hpow.atTop_div_const hfact
     have hA : (fun N : ℕ => ∑ e ∈ (Finset.Icc 1 N).filter (fun e => Nat.IsAlmostPrime j e),
         Chebyshev.theta (((N / e : ℕ)) : ℝ))
         ~[Filter.atTop]
@@ -1501,39 +1199,10 @@ public theorem landau_almostPrimeCounting_isEquivalent (k : ℕ) (hk : 1 ≤ k) 
       exact (lapThetaSumIsEquivalent j hj).trans hNT
     have hNo : (fun N : ℕ => (1 + lapC) * (N:ℝ)) =o[Filter.atTop]
         (fun N : ℕ => (N:ℝ) * ((Real.log (Real.log (N:ℝ)))^j / (((j.factorial:ℕ)):ℝ))) := by
-      rw [Asymptotics.isLittleO_iff]
-      intro c hc
-      have hCnn : (0:ℝ) ≤ 1 + lapC := by linarith [lapC_nonneg]
-      have hev : ∀ᶠ (N : ℕ) in Filter.atTop,
-          (1 + lapC) / c ≤ (Real.log (Real.log (N:ℝ)))^j / (((j.factorial:ℕ)):ℝ) :=
-        htarget_top.eventually (Filter.eventually_ge_atTop ((1 + lapC) / c))
-      have hev0 : ∀ᶠ (N : ℕ) in Filter.atTop, (0:ℝ) ≤ Real.log (Real.log (N:ℝ)) :=
-        lapLogLogTendsto.eventually (Filter.eventually_ge_atTop (0 : ℝ))
-      filter_upwards [hev, hev0, Filter.eventually_gt_atTop 0] with N hN hL hNpos
-      have hNpos : (0:ℝ) < (N:ℝ) := by exact_mod_cast hNpos
-      have hpow_nn : (0:ℝ) ≤ (Real.log (Real.log (N:ℝ)))^j := pow_nonneg hL _
-      have htarg_nn : (0:ℝ) ≤ (Real.log (Real.log (N:ℝ)))^j / (((j.factorial:ℕ)):ℝ) :=
-        div_nonneg hpow_nn (le_of_lt hfact)
-      have h2 : (1 + lapC)
-          ≤ c * ((Real.log (Real.log (N:ℝ)))^j / (((j.factorial:ℕ)):ℝ)) := by
-        have h3 : (1 + lapC)
-            ≤ ((Real.log (Real.log (N:ℝ)))^j / (((j.factorial:ℕ)):ℝ)) * c := by
-          rwa [div_le_iff₀ hc] at hN
-        rwa [mul_comm] at h3
-      have h1 : (1 + lapC) * (N:ℝ)
-          ≤ c * ((N:ℝ) * ((Real.log (Real.log (N:ℝ)))^j / (((j.factorial:ℕ)):ℝ))) := by
-        calc (1 + lapC) * (N:ℝ)
-            ≤ (c * ((Real.log (Real.log (N:ℝ)))^j / (((j.factorial:ℕ)):ℝ))) * (N:ℝ) :=
-              mul_le_mul_of_nonneg_right h2 (le_of_lt hNpos)
-          _ = c * ((N:ℝ) * ((Real.log (Real.log (N:ℝ)))^j / (((j.factorial:ℕ)):ℝ))) := by
-              ring
-      have e1 : ‖(1 + lapC) * (N:ℝ)‖ = (1 + lapC) * (N:ℝ) :=
-        Real.norm_of_nonneg (mul_nonneg hCnn (le_of_lt hNpos))
-      have e2 : ‖(N:ℝ) * ((Real.log (Real.log (N:ℝ)))^j / (((j.factorial:ℕ)):ℝ))‖
-          = (N:ℝ) * ((Real.log (Real.log (N:ℝ)))^j / (((j.factorial:ℕ)):ℝ)) :=
-        Real.norm_of_nonneg (mul_nonneg (le_of_lt hNpos) htarg_nn)
-      rw [e1, e2]
-      exact h1
+      have h := (Asymptotics.isBigO_refl (fun N : ℕ => (N:ℝ)) atTop).mul_isLittleO
+        (Asymptotics.isLittleO_const_left.mpr (.inr (tendsto_norm_atTop_atTop.comp
+          (lapMainTermTendsto j (by omega)))) : (fun _ : ℕ => 1 + lapC) =o[atTop] _)
+      simpa only [mul_comm] using h
     have hEo : (fun N : ℕ => (almostPrimeCounting (j+1) N : ℝ) * Real.log (N:ℝ)
         - ∑ m ∈ (Finset.Icc 1 N).filter (fun m => Nat.IsAlmostPrime (j + 1) m),
           ∑ p ∈ m.primeFactors, Real.log (p : ℝ))
@@ -1552,48 +1221,18 @@ public theorem landau_almostPrimeCounting_isEquivalent (k : ℕ) (hk : 1 ≤ k) 
         rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg h13.1, abs_of_nonneg hCN]
         linarith [h13.2]
       exact hle.trans_isLittleO hNo
-    have hAdd := hA.add_isLittleO hEo
-    have hev : (fun N : ℕ => (almostPrimeCounting (j+1) N : ℝ) * Real.log (N:ℝ))
-        =ᶠ[Filter.atTop] (fun N : ℕ => (∑ e ∈ (Finset.Icc 1 N).filter
-          (fun e => Nat.IsAlmostPrime j e),
-          Chebyshev.theta (((N / e : ℕ)) : ℝ))
-          + ((almostPrimeCounting (j+1) N : ℝ) * Real.log (N:ℝ)
-          - ∑ m ∈ (Finset.Icc 1 N).filter (fun m => Nat.IsAlmostPrime (j + 1) m),
-            ∑ p ∈ m.primeFactors, Real.log (p : ℝ))) := by
-      apply Filter.Eventually.of_forall
-      intro N
-      change ((almostPrimeCounting (j+1) N : ℕ):ℝ) * Real.log ((N:ℕ):ℝ)
-        = (∑ e ∈ (Finset.Icc 1 N).filter (fun e => Nat.IsAlmostPrime j e),
-          Chebyshev.theta (((N / e : ℕ)) : ℝ))
-          + (((almostPrimeCounting (j+1) N : ℕ):ℝ) * Real.log ((N:ℕ):ℝ)
-          - ∑ m ∈ (Finset.Icc 1 N).filter (fun m => Nat.IsAlmostPrime (j + 1) m),
-            ∑ p ∈ m.primeFactors, Real.log ((p:ℕ):ℝ))
-      rw [← lapThetaSumEq j N]
+    have hτlog : (fun N : ℕ => (almostPrimeCounting (j+1) N : ℝ) * Real.log (N:ℝ))
+        ~[Filter.atTop]
+        (fun N : ℕ => (N:ℝ) * ((Real.log (Real.log (N:ℝ)))^j / (((j.factorial:ℕ)):ℝ))) := by
+      refine (hA.add_isLittleO hEo).congr_left (.of_forall fun N => ?_)
+      rw [Pi.add_apply, ← lapThetaSumEq j N]
       ring
-    have hτlog := hev.isEquivalent.trans hAdd
-    have hdiv : (fun N : ℕ => (almostPrimeCounting (j+1) N : ℝ) * Real.log (N:ℝ)
-        / Real.log (N:ℝ))
-        ~[Filter.atTop] (fun N : ℕ => (N:ℝ) * ((Real.log (Real.log (N:ℝ)))^j
-          / (((j.factorial:ℕ)):ℝ)) / Real.log (N:ℝ)) :=
-      hτlog.div Asymptotics.IsEquivalent.refl
-    have hτeq : (fun N : ℕ => (almostPrimeCounting (j+1) N : ℝ))
-        =ᶠ[Filter.atTop] (fun N : ℕ => (almostPrimeCounting (j+1) N : ℝ) * Real.log (N:ℝ)
-          / Real.log (N:ℝ)) := by
-      filter_upwards [Filter.eventually_ge_atTop 2] with N hN
-      show ((almostPrimeCounting (j+1) N : ℕ):ℝ)
-        = ((almostPrimeCounting (j+1) N : ℕ):ℝ) * Real.log ((N:ℕ):ℝ)
-          / Real.log ((N:ℕ):ℝ)
-      have hlog : Real.log ((N:ℕ):ℝ) ≠ 0 :=
-        ne_of_gt (Real.log_pos (by exact_mod_cast (by omega : 1 < N)))
-      rw [mul_div_assoc, div_self hlog, mul_one]
-    have hwant : (fun N : ℕ => (N:ℝ) * ((Real.log (Real.log (N:ℝ)))^j
-        / (((j.factorial:ℕ)):ℝ)) / Real.log (N:ℝ))
-        = (fun N : ℕ => (N:ℝ) * (Real.log (Real.log (N:ℝ)))^((j+1) - 1) /
-          ((((j+1) - 1).factorial : ℝ) * Real.log (N:ℝ))) := by
-      funext N
-      rw [Nat.add_sub_cancel, mul_div_assoc, div_div, ← mul_div_assoc]
-    rw [← hwant]
-    exact hτeq.isEquivalent.trans hdiv
+    refine ((hτlog.div (IsEquivalent.refl (u := fun N : ℕ => Real.log (N:ℝ)))).congr_left
+      ?_).congr_right (.of_forall fun N => ?_)
+    · filter_upwards [Filter.eventually_ge_atTop 2] with N hN
+      exact mul_div_cancel_right₀ _ (Real.log_pos (by exact_mod_cast hN)).ne'
+    · rw [Pi.div_apply, Nat.add_sub_cancel]
+      ring
 
 namespace LandauError
 
