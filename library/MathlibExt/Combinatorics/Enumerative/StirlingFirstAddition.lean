@@ -13,6 +13,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 import Mathlib.Algebra.Order.Ring.Nat
 import Mathlib.Algebra.Order.Star.Basic
 import Mathlib.Algebra.Order.Sub.Basic
+import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Order.SuccPred.Nat
 import Mathlib.Tactic.Ring
 
@@ -53,84 +54,6 @@ private theorem Gtop_aux (u v k : ℕ) :
   rw [Nat.stirlingFirst_eq_zero_of_lt hlt]
   simp
 
-private theorem VQ_aux (u v j1 : ℕ) :
-    (∑ i ∈ Finset.range (v + 1), v.choose i * (v - i) * u.ascFactorial i *
-        Nat.stirlingFirst (v - i) j1)
-      + (∑ i ∈ Finset.range (v + 1), v.choose i * i * u.ascFactorial i *
-        Nat.stirlingFirst (v - i) j1)
-    = v * (∑ i ∈ Finset.range (v + 1), v.choose i * u.ascFactorial i *
-        Nat.stirlingFirst (v - i) j1) := by
-  rw [← Finset.sum_add_distrib, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i hi
-  have hi_le : i ≤ v := by
-    have := Finset.mem_range.mp hi; omega
-  have h : (v - i) + i = v := Nat.sub_add_cancel hi_le
-  have h2 : v.choose i * (v - i) + v.choose i * i = v.choose i * v := by
-    rw [← Nat.mul_add, h]
-  calc v.choose i * (v - i) * u.ascFactorial i * Nat.stirlingFirst (v - i) j1
-        + v.choose i * i * u.ascFactorial i * Nat.stirlingFirst (v - i) j1
-      = (v.choose i * (v - i) + v.choose i * i) *
-          (u.ascFactorial i * Nat.stirlingFirst (v - i) j1) := by ring
-    _ = v.choose i * v * (u.ascFactorial i * Nat.stirlingFirst (v - i) j1) := by rw [h2]
-    _ = v * (v.choose i * u.ascFactorial i * Nat.stirlingFirst (v - i) j1) := by ring
-
-private theorem Sb_aux (u v j1 : ℕ) :
-    (∑ i ∈ Finset.range (v + 1), v.choose i * u.ascFactorial (i + 1) *
-        Nat.stirlingFirst (v - i) j1)
-    = u * (∑ i ∈ Finset.range (v + 1), v.choose i * u.ascFactorial i *
-        Nat.stirlingFirst (v - i) j1)
-      + (∑ i ∈ Finset.range (v + 1), v.choose i * i * u.ascFactorial i *
-        Nat.stirlingFirst (v - i) j1) := by
-  rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro i hi
-  have hasc : u.ascFactorial (i + 1) = (u + i) * u.ascFactorial i :=
-    Nat.ascFactorial_succ
-  rw [hasc]
-  ring
-
-private theorem Sa_reindex_aux (u v j1 : ℕ) :
-    Nat.stirlingFirst (v + 1) j1
-      + (∑ i ∈ Finset.range (v + 1), v.choose (i + 1) * u.ascFactorial (i + 1) *
-        Nat.stirlingFirst (v - i) j1)
-    = (∑ i' ∈ Finset.range (v + 1), v.choose i' * u.ascFactorial i' *
-        Nat.stirlingFirst (v - i' + 1) j1) := by
-  have hdrop : (∑ i ∈ Finset.range (v + 1), v.choose (i + 1) * u.ascFactorial (i + 1) *
-        Nat.stirlingFirst (v - i) j1)
-      = (∑ i ∈ Finset.range v, v.choose (i + 1) * u.ascFactorial (i + 1) *
-        Nat.stirlingFirst (v - i) j1) := by
-    cases v with
-    | zero => simp
-    | succ v =>
-      rw [Finset.sum_range_succ]
-      simp [Nat.choose_succ_self]
-  rw [hdrop]
-  rw [Finset.sum_range_succ' (fun i' => v.choose i' * u.ascFactorial i' *
-    Nat.stirlingFirst (v - i' + 1) j1) v]
-  simp only [Nat.choose_zero_right, Nat.ascFactorial_zero, Nat.one_mul]
-  have h0 : v - 0 + 1 = v + 1 := by omega
-  rw [h0, add_comm]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro i hi
-  have hi_lt : i < v := Finset.mem_range.mp hi
-  have h1 : v - (i + 1) + 1 = v - i := by omega
-  rw [h1]
-
-private theorem expand_mid_aux (u v j' : ℕ) :
-    (∑ i ∈ Finset.range (v + 1), v.choose i * u.ascFactorial i *
-        Nat.stirlingFirst (v - i + 1) (j' + 1))
-    = (∑ i ∈ Finset.range (v + 1), v.choose i * (v - i) * u.ascFactorial i *
-        Nat.stirlingFirst (v - i) (j' + 1))
-      + (∑ i ∈ Finset.range (v + 1), v.choose i * u.ascFactorial i *
-        Nat.stirlingFirst (v - i) j') := by
-  rw [← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro i hi
-  rw [Nat.stirlingFirst_succ_succ (v - i) j']
-  ring
-
 private theorem core_aux (u v j' : ℕ) :
     (∑ i ∈ Finset.range (v + 1 + 1), (v + 1).choose i * u.ascFactorial i *
         Nat.stirlingFirst (v + 1 - i) (j' + 1))
@@ -138,84 +61,15 @@ private theorem core_aux (u v j' : ℕ) :
         Nat.stirlingFirst (v - i) (j' + 1))
       + (∑ i ∈ Finset.range (v + 1), v.choose i * u.ascFactorial i *
         Nat.stirlingFirst (v - i) j') := by
-  have peel : (∑ i ∈ Finset.range (v + 1 + 1), (v + 1).choose i * u.ascFactorial i *
-        Nat.stirlingFirst (v + 1 - i) (j' + 1))
-      = Nat.stirlingFirst (v + 1) (j' + 1)
-        + (∑ i ∈ Finset.range (v + 1), (v + 1).choose (i + 1) * u.ascFactorial (i + 1) *
-          Nat.stirlingFirst (v + 1 - (i + 1)) (j' + 1)) := by
-    rw [Finset.sum_range_succ']
-    simp only [Nat.choose_zero_right, Nat.ascFactorial_zero, Nat.one_mul, Nat.sub_zero]
-    exact add_comm _ _
-  have shift : (∑ i ∈ Finset.range (v + 1), (v + 1).choose (i + 1) * u.ascFactorial (i + 1) *
-          Nat.stirlingFirst (v + 1 - (i + 1)) (j' + 1))
-      = (∑ i ∈ Finset.range (v + 1), (v.choose i + v.choose (i + 1)) *
-          u.ascFactorial (i + 1) * Nat.stirlingFirst (v - i) (j' + 1)) := by
-    apply Finset.sum_congr rfl
-    intro i hi
-    have hpascal : (v + 1).choose (i + 1) = v.choose i + v.choose (i + 1) :=
-      Nat.choose_succ_succ v i
-    have hsub : v + 1 - (i + 1) = v - i := by
-      have hle : i ≤ v := by
-        have := Finset.mem_range.mp hi; omega
-      omega
-    rw [hpascal, hsub]
-  have split : (∑ i ∈ Finset.range (v + 1), (v.choose i + v.choose (i + 1)) *
-        u.ascFactorial (i + 1) * Nat.stirlingFirst (v - i) (j' + 1))
-      = (∑ i ∈ Finset.range (v + 1), v.choose i * u.ascFactorial (i + 1) *
-          Nat.stirlingFirst (v - i) (j' + 1))
-        + (∑ i ∈ Finset.range (v + 1), v.choose (i + 1) * u.ascFactorial (i + 1) *
-          Nat.stirlingFirst (v - i) (j' + 1)) := by
-    rw [← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro i hi
-    ring
-  have hSb := Sb_aux u v (j' + 1)
-  have hSa := Sa_reindex_aux u v (j' + 1)
-  have hExp := expand_mid_aux u v j'
-  have hVQ := VQ_aux u v (j' + 1)
-  rw [peel, shift, split]
-  have e1 : Nat.stirlingFirst (v + 1) (j' + 1)
-        + ((∑ i ∈ Finset.range (v + 1), v.choose i * u.ascFactorial (i + 1) *
-          Nat.stirlingFirst (v - i) (j' + 1))
-        + (∑ i ∈ Finset.range (v + 1), v.choose (i + 1) * u.ascFactorial (i + 1) *
-          Nat.stirlingFirst (v - i) (j' + 1)))
-      = (Nat.stirlingFirst (v + 1) (j' + 1)
-        + (∑ i ∈ Finset.range (v + 1), v.choose (i + 1) * u.ascFactorial (i + 1) *
-          Nat.stirlingFirst (v - i) (j' + 1)))
-        + (∑ i ∈ Finset.range (v + 1), v.choose i * u.ascFactorial (i + 1) *
-          Nat.stirlingFirst (v - i) (j' + 1)) := by ring
-  rw [e1, hSa, hExp, hSb]
-  have hfin : ((∑ i ∈ Finset.range (v + 1), v.choose i * (v - i) * u.ascFactorial i *
-          Nat.stirlingFirst (v - i) (j' + 1))
-        + (∑ i ∈ Finset.range (v + 1), v.choose i * u.ascFactorial i *
-          Nat.stirlingFirst (v - i) j'))
-        + (u * (∑ i ∈ Finset.range (v + 1), v.choose i * u.ascFactorial i *
-          Nat.stirlingFirst (v - i) (j' + 1))
-        + (∑ i ∈ Finset.range (v + 1), v.choose i * i * u.ascFactorial i *
-          Nat.stirlingFirst (v - i) (j' + 1)))
-      = (u + v) * (∑ i ∈ Finset.range (v + 1), v.choose i * u.ascFactorial i *
-          Nat.stirlingFirst (v - i) (j' + 1))
-        + (∑ i ∈ Finset.range (v + 1), v.choose i * u.ascFactorial i *
-          Nat.stirlingFirst (v - i) j') := by
-    have h4 : ((∑ i ∈ Finset.range (v + 1), v.choose i * (v - i) * u.ascFactorial i *
-            Nat.stirlingFirst (v - i) (j' + 1))
-          + (∑ i ∈ Finset.range (v + 1), v.choose i * u.ascFactorial i *
-            Nat.stirlingFirst (v - i) j'))
-          + (u * (∑ i ∈ Finset.range (v + 1), v.choose i * u.ascFactorial i *
-            Nat.stirlingFirst (v - i) (j' + 1))
-          + (∑ i ∈ Finset.range (v + 1), v.choose i * i * u.ascFactorial i *
-            Nat.stirlingFirst (v - i) (j' + 1)))
-        = (u * (∑ i ∈ Finset.range (v + 1), v.choose i * u.ascFactorial i *
-            Nat.stirlingFirst (v - i) (j' + 1))
-          + ((∑ i ∈ Finset.range (v + 1), v.choose i * (v - i) * u.ascFactorial i *
-            Nat.stirlingFirst (v - i) (j' + 1))
-          + (∑ i ∈ Finset.range (v + 1), v.choose i * i * u.ascFactorial i *
-            Nat.stirlingFirst (v - i) (j' + 1))))
-          + (∑ i ∈ Finset.range (v + 1), v.choose i * u.ascFactorial i *
-            Nat.stirlingFirst (v - i) j') := by ring
-    rw [h4, hVQ]
-    ring
-  exact hfin
+  have split := Finset.sum_choose_succ_mul
+    (fun i j => u.ascFactorial i * Nat.stirlingFirst j (j' + 1)) v
+  simp only [Nat.cast_id, ← mul_assoc] at split
+  rw [split, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  have hiv : i ≤ v := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
+  rw [Nat.sub_add_comm hiv, Nat.stirlingFirst_succ_succ, Nat.ascFactorial_succ,
+    show u + v = u + (i + (v - i)) by rw [Nat.add_sub_of_le hiv]]
+  ring
 
 private theorem e_rel_aux (u k j' : ℕ) :
     (if j' + 1 ≤ k + 1 then Nat.stirlingFirst u (k + 1 - (j' + 1)) else 0)
