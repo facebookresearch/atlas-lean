@@ -26,10 +26,12 @@ For $P=(P_v)\in X(\mathbb A_K)$ the following conditions are equivalent:
 - [The algebraic Brauer class of a cup product with a torsor](cup-product-and-type.md)
 - [Local invariants and global reciprocity](../hasse-principle-and-brauer-groups/brauer-hasse-noether-exact-sequence.md)
 - [Finite support of local evaluations of a torus torsor](torus-evaluation-finite-support.md)
+- [Integral local evaluations of a torsor under a group of multiplicative type](integral-local-evaluations-of-a-torsor.md), for the restricted product and the adelic lifts
+- [Hochschild–Serre algebraic Brauer isomorphism](../hasse-principle-and-brauer-groups/hochschild-serre-algebraic-brauer-isomorphism.md), for the kernel $\operatorname{Br}_0(X)$ of $r$
 
 ## Expansion
 
-Separate local triviality of the twist from the existence of integral lifts almost everywhere. For tori use finite support of the evaluations; in general keep the restricted product. Compare evaluation of the cup product with the local pairings and remove constant Brauer classes by reciprocity.
+The steps of the proof have pages, listed above: the local criterion for lifts and the integral lifts almost everywhere, Poitou–Tate exactness, the evaluation of the cup product and reciprocity for constant classes. It remains to compare the statement with Lemma 4.1 and Definition 4.2 of the first article cited below.
 
 ## Sources
 
