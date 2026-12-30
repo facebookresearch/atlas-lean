@@ -15,6 +15,8 @@ Endrullis, Grabmayer and Hendriks recall Herman's theorem (Theorem 2.4) for this
 
 ## Proof depends on
 
+- [Bounded search from arbitrary counter configurations](bounded-search-from-arbitrary-counter-configurations.md)
+- [Binary tape simulation preserving halting from every configuration](binary-tape-simulation-from-every-configuration.md)
 - [$\Sigma_1$ is the class of recursively enumerable predicates](../../degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md): the recursively enumerable predicates in the definition of $\Pi^0_2$.
 - [R.e. predicates are recognizable by single-tape machines](../../equivalence-of-models/single-tape-machines-decide-the-recursive-predic/of-re-pred.md): a recognizer with halting as acceptance.
 - [Binary codes of natural numbers in a tape alphabet are primitive recursive](../../equivalence-of-models/single-tape-machines-decide-the-recursive-predic/primrec-map-encode-nat.md): the recognizer's input word.
@@ -25,7 +27,9 @@ Endrullis, Grabmayer and Hendriks recall Herman's theorem (Theorem 2.4) for this
 
 ## Expansion
 
-The missing results are termination from arbitrary instruction positions for bounded counter computations, and preservation of halting from every configuration by a single-tape simulation of finite counter programs.
+Compare the finite-support and stopping conventions with Definition 2.3 and Theorem 2.4.
+Check the effective coding of the composite reduction, including immediate halting and
+arbitrary auxiliary states.
 
 ## Sources
 
