@@ -179,18 +179,11 @@ def serialize (order : List (Fin n)) (s : List (Op n X)) : List (Op n X) :=
 
 /-! ### Order facts about duplicate-free lists -/
 
-private theorem pair_sublist_total {α : Type*} {a b : α} :
-    ∀ {l : List α}, a ∈ l → b ∈ l → a ≠ b → [a, b] <+ l ∨ [b, a] <+ l
-  | [], ha, _, _ => absurd ha List.not_mem_nil
-  | c :: l, ha, hb, hab => by
-    rcases List.mem_cons.mp ha with rfl | ha'
-    · have hb' : b ∈ l := (List.mem_cons.mp hb).resolve_left (Ne.symm hab)
-      exact Or.inl (List.cons_sublist_cons.mpr (List.singleton_sublist.mpr hb'))
-    · rcases List.mem_cons.mp hb with rfl | hb'
-      · exact Or.inr (List.cons_sublist_cons.mpr (List.singleton_sublist.mpr ha'))
-      · rcases pair_sublist_total ha' hb' hab with h | h
-        · exact Or.inl (List.sublist_cons_of_sublist c h)
-        · exact Or.inr (List.sublist_cons_of_sublist c h)
+private theorem pair_sublist_total {α : Type*} {a b : α} {l : List α} (ha : a ∈ l) (hb : b ∈ l)
+    (hab : a ≠ b) : [a, b] <+ l ∨ [b, a] <+ l :=
+  have : Std.Symm fun x y => [x, y] <+ l ∨ [y, x] <+ l := ⟨fun _ _ => Or.symm⟩
+  List.Pairwise.forall (R := fun x y => [x, y] <+ l ∨ [y, x] <+ l)
+    (List.pairwise_iff_forall_sublist.mpr Or.inl) ha hb hab
 
 private theorem not_pair_sublist_both {α : Type*} {a b : α} {l : List α}
     (hnd : l.Nodup) (h₁ : [a, b] <+ l) (h₂ : [b, a] <+ l) : False := by

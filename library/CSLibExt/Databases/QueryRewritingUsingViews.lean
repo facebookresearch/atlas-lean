@@ -11,6 +11,7 @@ module
 public import CSLibExt.Databases.ConjunctiveQueriesConstants
 public import Mathlib.Data.Nat.Pairing
 import Mathlib.Data.List.GetD
+import Mathlib.Data.List.MinMax
 
 /-!
 # Rewritings of conjunctive queries using views
@@ -320,25 +321,9 @@ def expand (V : Fin m → ComparisonQuery ℕ) (Q' : ComparisonQuery (ℕ ⊕ Fi
 
 /-! ### Bounds on variables -/
 
-private theorem termBound_le_termsBound {t : Term} {ts : List Term} (h : t ∈ ts) :
-    termBound t ≤ termsBound ts := by
-  induction ts with
-  | nil => simp at h
-  | cons s ts ih =>
-    simp only [termsBound, List.foldr_cons] at *
-    rcases List.mem_cons.mp h with rfl | h
-    · exact le_max_left _ _
-    · exact (ih h).trans (le_max_right _ _)
-
 private theorem le_foldr_max {α : Type*} (f : α → ℕ) {a : α} {l : List α} (h : a ∈ l) :
     f a ≤ l.foldr (fun b n => max (f b) n) 0 := by
-  induction l with
-  | nil => simp at h
-  | cons b l ih =>
-    simp only [List.foldr_cons]
-    rcases List.mem_cons.mp h with rfl | h
-    · exact le_max_left _ _
-    · exact (ih h).trans (le_max_right _ _)
+  simpa [List.foldr_map] using List.le_max_of_le' 0 (List.mem_map_of_mem (f := f) h) le_rfl
 
 private theorem eval_eq_of_termBound_le {t : Term} {N : ℕ} (ht : termBound t ≤ N) {σ σ' : Assign}
     (h : ∀ v < N, σ' v = σ v) : t.eval σ' = t.eval σ := by
@@ -349,7 +334,7 @@ private theorem eval_eq_of_termBound_le {t : Term} {N : ℕ} (ht : termBound t �
 private theorem map_eval_eq_of_termsBound_le {ts : List Term} {N : ℕ} (hts : termsBound ts ≤ N)
     {σ σ' : Assign} (h : ∀ v < N, σ' v = σ v) : ts.map (Term.eval σ') = ts.map (Term.eval σ) :=
   List.map_congr_left fun _ ht =>
-    eval_eq_of_termBound_le ((termBound_le_termsBound ht).trans hts) h
+    eval_eq_of_termBound_le ((le_foldr_max termBound ht).trans hts) h
 
 /-! ### The answers of an expansion -/
 
@@ -469,7 +454,7 @@ theorem answers_expand (V : Fin m → ComparisonQuery ℕ) (Q' : ComparisonQuery
       unfold headSubst
       split_ifs with hv
       · rw [List.getD_eq_getElem _ _ (hlen ▸ hv), eval_eq_of_termBound_le
-          ((termBound_le_termsBound (List.getElem_mem _)).trans (hatom _ hmem)) hagree]
+          ((le_foldr_max termBound (List.getElem_mem _)).trans (hatom _ hmem)) hagree]
         have h1 := List.getElem_of_eq hτh (by simpa using hv)
         simp only [List.getElem_map, List.getElem_idxOf hv, Term.eval] at h1
         exact h1.symm
@@ -512,7 +497,7 @@ theorem answers_expand (V : Fin m → ComparisonQuery ℕ) (Q' : ComparisonQuery
           · simp only [Comparison.Holds, CompOp.Holds, Term.eval_subst, hσ'τ,
               List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ (hlen ▸ hi)]
             rw [eval_eq_of_termBound_le
-              ((termBound_le_termsBound (List.getElem_mem _)).trans (hatom _ hmem)) hagree]
+              ((le_foldr_max termBound (List.getElem_mem _)).trans (hatom _ hmem)) hagree]
             have h1 := List.getElem_of_eq hτh (by simpa using hi)
             simpa only [List.getElem_map] using h1
 

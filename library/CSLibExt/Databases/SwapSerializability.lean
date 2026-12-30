@@ -104,19 +104,6 @@ theorem reflTransGen_adjSwap_symm {s s' : List (Op n X)}
   | refl => exact Relation.ReflTransGen.refl
   | tail _ hstep ih => exact Relation.ReflTransGen.head (adjSwap_symm hstep) ih
 
-/-- Swap reachability lifts under cons. -/
-private theorem reflTransGen_adjSwap_cons {x : Op n X} {a b : List (Op n X)}
-    (h : Relation.ReflTransGen AdjSwap a b) :
-    Relation.ReflTransGen AdjSwap (x :: a) (x :: b) := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hstep ih =>
-    revert ih
-    obtain ⟨l, t, p, q, hswap⟩ := hstep
-    intro ih
-    refine Relation.ReflTransGen.tail ih ?_
-    exact SwapStep.swap (x :: l) t p q hswap
-
 /-- **Conflict equivalence is reflexive.** -/
 theorem ConflictEquiv.refl (s : List (Op n X)) : ConflictEquiv s s :=
   ⟨List.Perm.refl _, fun _ _ _ => Iff.rfl⟩
@@ -185,17 +172,6 @@ theorem conflictEquiv_of_reflTransGen_adjSwap {s s' : List (Op n X)}
   | refl => exact ConflictEquiv.refl _
   | tail _ hstep ih => exact ConflictEquiv.trans ih (adjSwap_conflictEquiv hstep)
 
-/-- Swap reachability is a permutation. -/
-private theorem reflTransGen_adjSwap_perm {s s' : List (Op n X)}
-    (h : Relation.ReflTransGen AdjSwap s s') : s.Perm s' :=
-  (conflictEquiv_of_reflTransGen_adjSwap h).1
-
-/-- Swap reachability preserves pair orders of order-relevant pairs. -/
-private theorem reflTransGen_adjSwap_order {s s' : List (Op n X)}
-    (h : Relation.ReflTransGen AdjSwap s s') (x y : Op n X) (hom : x.OrderMatters y) :
-    List.Sublist [x, y] s ↔ List.Sublist [x, y] s' :=
-  (conflictEquiv_of_reflTransGen_adjSwap h).2 x y hom
-
 /-- Bubbling an element to the front by swaps. -/
 private theorem bubble_front {x : Op n X} {l₁ l₂ : List (Op n X)} :
     (∀ y ∈ l₁, y.Swappable x) →
@@ -211,7 +187,7 @@ private theorem bubble_front {x : Op n X} {l₁ l₂ : List (Op n X)} :
     have h1 : Relation.ReflTransGen AdjSwap (l₁' ++ x :: l₂) (x :: l₁' ++ l₂) :=
       ih h'
     have h2 : Relation.ReflTransGen AdjSwap (y :: (l₁' ++ x :: l₂)) (y :: x :: l₁' ++ l₂) :=
-      reflTransGen_adjSwap_cons h1
+      h1.lift (y :: ·) fun _ _ ⟨l, t, a, b, h⟩ => SwapStep.swap (y :: l) t a b h
     have h3 : AdjSwap (y :: x :: l₁' ++ l₂) (x :: y :: l₁' ++ l₂) :=
       SwapStep.swap [] (l₁' ++ l₂) y x hy
     exact Relation.ReflTransGen.trans h2 (Relation.ReflTransGen.single h3)
@@ -258,7 +234,7 @@ theorem conflictEquiv_iff_reflTransGen_adjSwap {s s' : List (Op n X)} (hs : s.No
       have hbub : Relation.ReflTransGen AdjSwap (l₁ ++ x :: l₂) (x :: l₁ ++ l₂) :=
         bubble_front hsw
       have hperm_mid : (x :: t).Perm (x :: l₁ ++ l₂) :=
-        hperm.trans (reflTransGen_adjSwap_perm hbub)
+        hperm.trans (conflictEquiv_of_reflTransGen_adjSwap hbub).1
       have hperm_tail : t.Perm (l₁ ++ l₂) := List.Perm.cons_inv hperm_mid
       have hce_tail : ConflictEquiv t (l₁ ++ l₂) := by
         refine ⟨hperm_tail, fun a b hab => ?_⟩
@@ -293,10 +269,11 @@ theorem conflictEquiv_iff_reflTransGen_adjSwap {s s' : List (Op n X)} (hs : s.No
                   exact absurd heq.1 ha
             have hmid : List.Sublist [a, b] (x :: t) ↔
                 List.Sublist [a, b] (x :: l₁ ++ l₂) :=
-              (hord a b hab).trans (reflTransGen_adjSwap_order hbub a b hab)
+              (hord a b hab).trans ((conflictEquiv_of_reflTransGen_adjSwap hbub).2 a b hab)
             exact c1.trans (hmid.trans c2.symm)
       have htail : Relation.ReflTransGen AdjSwap t (l₁ ++ l₂) := ih hnd_t hce_tail
-      exact Relation.ReflTransGen.trans (reflTransGen_adjSwap_cons htail)
+      exact Relation.ReflTransGen.trans
+        (htail.lift (x :: ·) fun _ _ ⟨l, t, a, b, h⟩ => SwapStep.swap (x :: l) t a b h)
         (reflTransGen_adjSwap_symm hbub)
   · intro hrtg
     exact conflictEquiv_of_reflTransGen_adjSwap hrtg
@@ -455,13 +432,6 @@ private def counterAfter (c : Fin n → ℕ) : List (RawOp n X) → Fin n → �
   | [] => c
   | o :: h => counterAfter (Function.update c o.txn (c o.txn + 1)) h
 
-/-- Labeling preserves length. -/
-private theorem length_labelFrom (c : Fin n → ℕ) (h : List (RawOp n X)) :
-    (labelFrom c h).length = h.length := by
-  induction h generalizing c with
-  | nil => simp [labelFrom]
-  | cons o h ih => simp only [labelFrom, List.length_cons, ih]
-
 /-- Labeling splits over append. -/
 private theorem labelFrom_append (c : Fin n → ℕ) (h₁ h₂ : List (RawOp n X)) :
     labelFrom c (h₁ ++ h₂) =
@@ -543,7 +513,8 @@ private theorem exists_swap_of_adjSwap_label {h : List (RawOp n X)}
   obtain ⟨c₂, hAB, hBA⟩ :=
     labelFrom_swap_pair (counterAfter (fun _ => 0) (L.map Op.erase)) hab.1 (T.map Op.erase)
   rw [label, labelFrom_append, hAB] at hlabel
-  obtain ⟨hL, htail⟩ := List.append_inj hlabel (by rw [length_labelFrom, List.length_map])
+  obtain ⟨hL, htail⟩ := List.append_inj hlabel
+    (by simpa using congrArg List.length (map_erase_labelFrom (fun _ => 0) (L.map Op.erase)))
   simp only [List.cons.injEq] at htail
   obtain ⟨hA, hB, hT⟩ := htail
   rw [label, labelFrom_append, hBA, hL, hB, hA, hT]
@@ -721,17 +692,6 @@ private theorem map_forgetStep_relabelFrom (c : Fin n → ℕ) (s : List (Action
     | lock t x m => simp only [relabelFrom, List.map_cons, Action.forgetStep, ih]
     | unlock t x => simp only [relabelFrom, List.map_cons, Action.forgetStep, ih]
 
-/-- Relabeling preserves length. -/
-private theorem length_relabelFrom (c : Fin n → ℕ) (s : List (Action n X)) :
-    (relabelFrom c s).length = s.length := by
-  induction s generalizing c with
-  | nil => simp [relabelFrom]
-  | cons a s ih =>
-    cases a with
-    | op o => simp only [relabelFrom, List.length_cons, ih]
-    | lock t x m => simp only [relabelFrom, List.length_cons, ih]
-    | unlock t x => simp only [relabelFrom, List.length_cons, ih]
-
 /-- Relabeling preserves positions up to forgotten identifiers. -/
 private theorem getElem?_forgetStep_relabelFrom (c : Fin n → ℕ) (s : List (Action n X))
     (i : ℕ) :
@@ -739,21 +699,14 @@ private theorem getElem?_forgetStep_relabelFrom (c : Fin n → ℕ) (s : List (A
   have hmap := map_forgetStep_relabelFrom c s
   rw [← List.getElem?_map, hmap, List.getElem?_map]
 
-/-- If two optional actions agree after forgetting identifiers and the first is `some a`, then
-the second is `some b` for an action `b` that agrees with `a` after forgetting identifiers. -/
-private theorem exists_eq_some_of_map_forgetStep_eq {o₁ o₂ : Option (Action n X)}
-    (hmap : o₁.map Action.forgetStep = o₂.map Action.forgetStep) {a : Action n X}
-    (h : o₁ = some a) : ∃ b, o₂ = some b ∧ b.forgetStep = a.forgetStep := by
-  rw [h, Option.map_some] at hmap
-  exact Option.map_eq_some_iff.mp hmap.symm
-
 /-- Relabeled reads and writes come from original ones. -/
 private theorem exists_op_of_getElem?_relabelFrom {c : Fin n → ℕ} {s : List (Action n X)}
     {i : ℕ} {o : Op n X} (h : (relabelFrom c s)[i]? = some (.op o)) :
     ∃ o', s[i]? = some (.op o') ∧ o'.txn = o.txn ∧ o'.access = o.access ∧
       o'.item = o.item := by
-  obtain ⟨a, hs, ha⟩ :=
-    exists_eq_some_of_map_forgetStep_eq (getElem?_forgetStep_relabelFrom c s i) h
+  have hmap := getElem?_forgetStep_relabelFrom c s i
+  rw [h] at hmap
+  obtain ⟨a, hs, ha⟩ := Option.map_eq_some_iff.mp hmap.symm
   cases a <;> simp_all [Action.forgetStep]
 
 /-- Original reads and writes come from relabeled ones. -/
@@ -761,8 +714,9 @@ private theorem exists_op_of_getElem?_relabelFrom' {c : Fin n → ℕ} {s : List
     {i : ℕ} {o' : Op n X} (h : s[i]? = some (.op o')) :
     ∃ o, (relabelFrom c s)[i]? = some (.op o) ∧ o.txn = o'.txn ∧ o.access = o'.access ∧
       o.item = o'.item := by
-  obtain ⟨b, hs, hb⟩ :=
-    exists_eq_some_of_map_forgetStep_eq (getElem?_forgetStep_relabelFrom c s i).symm h
+  have hmap := getElem?_forgetStep_relabelFrom c s i
+  rw [h] at hmap
+  obtain ⟨b, hs, hb⟩ := Option.map_eq_some_iff.mp hmap
   cases b <;> simp_all [Action.forgetStep]
 
 /-- Relabeling keeps every action that is not a read or write in place: for such an action `a`,
@@ -776,10 +730,12 @@ private theorem getElem?_relabelFrom_iff_of_ne_op {c : Fin n → ℕ} {s : List 
   have hmap := getElem?_forgetStep_relabelFrom c s i
   constructor
   · intro h
-    obtain ⟨b, hs, hb⟩ := exists_eq_some_of_map_forgetStep_eq hmap h
+    rw [h] at hmap
+    obtain ⟨b, hs, hb⟩ := Option.map_eq_some_iff.mp hmap.symm
     rwa [← hforget b hb]
   · intro h
-    obtain ⟨b, hs, hb⟩ := exists_eq_some_of_map_forgetStep_eq hmap.symm h
+    rw [h] at hmap
+    obtain ⟨b, hs, hb⟩ := Option.map_eq_some_iff.mp hmap
     rwa [← hforget b hb]
 
 /-- Relabeled lock requests are the same requests. -/
@@ -801,18 +757,6 @@ private theorem holdsBefore_relabelFrom_iff {c : Fin n → ℕ} {s : List (Actio
   simp only [HoldsBefore, getElem?_lock_relabelFrom_iff, getElem?_unlock_relabelFrom_iff,
     ne_eq]
 
-/-- A read or write contributes itself. -/
-private theorem ops_cons_op (o : Op n X) (s : List (Action n X)) :
-    ops (.op o :: s) = o :: ops s := rfl
-
-/-- Lock requests contribute no reads or writes. -/
-private theorem ops_cons_lock (t : Fin n) (x : X) (m : LockMode) (s : List (Action n X)) :
-    ops (.lock t x m :: s) = ops s := rfl
-
-/-- Releases contribute no reads or writes. -/
-private theorem ops_cons_unlock (t : Fin n) (x : X) (s : List (Action n X)) :
-    ops (.unlock t x :: s) = ops s := rfl
-
 /-- Reads and writes of a relabeling from counters. -/
 private theorem ops_relabelFrom (c : Fin n → ℕ) (s : List (Action n X)) :
     ops (relabelFrom c s) = labelFrom c ((ops s).map Op.erase) := by
@@ -822,9 +766,10 @@ private theorem ops_relabelFrom (c : Fin n → ℕ) (s : List (Action n X)) :
     cases a with
     | op o =>
       have herase : (o.erase).txn = o.txn := rfl
-      simp only [relabelFrom, ops_cons_op, List.map_cons, labelFrom, herase, ih]
-    | lock t x m => simp only [relabelFrom, ops_cons_lock, ih]
-    | unlock t x => simp only [relabelFrom, ops_cons_unlock, ih]
+      simp only [relabelFrom, ops, List.filterMap_cons, List.map_cons, labelFrom, herase]
+      exact congrArg _ (ih _)
+    | lock t x m => exact ih c
+    | unlock t x => exact ih c
 
 /-- **Relabeling changes only identifiers.** With identifiers forgotten, the relabeling of `s`
 equals `s` position by position. -/
@@ -865,7 +810,8 @@ theorem locksCover_relabel_iff (s : List (Action n X)) :
 /-- **Legality holds for `relabel s` iff it holds for `s`.** -/
 theorem legal_relabel_iff (s : List (Action n X)) : Legal (relabel s) ↔ Legal s := by
   simp only [Legal, LegalAt]
-  have hlen : (relabel s).length = s.length := length_relabelFrom _ s
+  have hlen : (relabel s).length = s.length := by
+    simpa using congrArg List.length (map_forgetStep_relabel s)
   constructor
   · intro h p hp x t t' m m' htt' ht ht'
     have hp' : p ≤ (relabel s).length := by rw [hlen]; exact hp
