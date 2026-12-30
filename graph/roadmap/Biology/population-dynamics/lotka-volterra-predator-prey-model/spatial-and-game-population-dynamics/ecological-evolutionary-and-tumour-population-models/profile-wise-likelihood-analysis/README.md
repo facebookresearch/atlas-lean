@@ -10,5 +10,4 @@ Likelihood-based identifiability analysis, estimation and prediction for mechani
 - [Profile Conf Set](profile-conf-set.md)
 - [Pred Set](pred-set.md)
 - [Profile Pred Set](profile-pred-set.md)
-- [Profile-likelihood confidence sets and profile-wise prediction intervals](profile-likelihood-confidence-sets-and-profile-wise-prediction.md)
 - [Coverage transfer for the full-likelihood prediction set](coverage-transfer-for-likelihood-prediction-sets.md)

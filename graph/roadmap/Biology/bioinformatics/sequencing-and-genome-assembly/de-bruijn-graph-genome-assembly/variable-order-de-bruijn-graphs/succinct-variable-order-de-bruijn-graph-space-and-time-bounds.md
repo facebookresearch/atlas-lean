@@ -13,7 +13,7 @@ $\mathsf{maxlen}([i,j],a)$ takes $O(\log\sigma)$ time: find an occurrence of $a$
 
 ## Depends on
 
-- [Variable-order navigation by suffix truncation of a BOSS de Bruijn graph](variable-order-navigation-by-suffix-truncation-of-a-boss-de-bruijn-graph.md)
+- [Variable Order navigation reduction](variable-order-navigation-reduction.md)
 
 ## Sources
 
