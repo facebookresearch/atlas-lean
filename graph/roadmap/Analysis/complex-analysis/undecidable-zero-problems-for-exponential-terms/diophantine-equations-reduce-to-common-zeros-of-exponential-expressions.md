@@ -30,11 +30,20 @@ $f_1, \ldots, f_k$ from the code of the equation, as for
 
 Its proof also uses the inputs listed under Expansion.
 
+## Related results
+
+- [Diophantine equations reduce to common zeros of exponential expressions in several variables](reduction-to-exponential-expressions-in-several-variables.md): the reduction with a complex variable of its own for each unknown. It is not a proof prerequisite of the one-variable statement on this page.
+
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links the one missing step, an
-encoding of the unknowns and the equation by expressions in $\mathcal E$; the survey names only the
-two observations listed above.
+The page under Related results proves the reduction for expressions in several complex variables. The passage
+to one variable is missing: the $n$ integers would have to be read off from a single complex number
+$z$ by functions in $\mathcal E$. The two observations named by the survey do not give this, since
+they use a new complex number for each integer, and no proof of it is known on these pages.
+
+So the first step is to compare the statement with Theorem 1 of Adler's article, which the page under
+Related results cites, for the number of variables. If that theorem covers only several variables, it
+does not settle the one-variable claim of this page, which then stays open here.
 
 ## Sources
 
