@@ -15,6 +15,7 @@ So an affine map that commutes with $\theta_N$ commutes with [both $\pi$ and $\b
 
 ## Proof depends on
 
+- [Intersection with a conjugate under the two-copy word test](intersection-with-the-involutive-conjugate.md), with $\theta=\theta_N$ and the case $r=2$ of the alternating word bound.
 - [Affine maps commuting with the swap and the triangular map](affine-maps-commuting-with-the-swap-and-the-triangular-map.md)
 - [Alternating words in the tame involution and affine maps](alternating-words-in-the-tame-involution.md)
 
