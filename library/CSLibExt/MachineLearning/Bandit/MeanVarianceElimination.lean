@@ -12,7 +12,7 @@ public import CSLibExt.MachineLearning.Bandit.CanonicalModel
 import CSLibExt.MachineLearning.Bandit.DeterministicPolicy
 import CSLibExt.MachineLearning.UCB.RegretBound
 import CSLibExt.MachineLearning.Bandit.RewardStack
-import Mathlib.Probability.Independence.Integration
+import Mathlib.Probability.Moments.Variance
 
 /-!
 # Mean-variance bandits: one elimination policy with both rates
@@ -122,9 +122,7 @@ private theorem act_succ_subset (s : ℕ) : act N o (s + 1) ⊆ act N o s := by
 
 -- The active sets decrease.
 private theorem act_anti {s s' : ℕ} (h : s ≤ s') : act N o s' ⊆ act N o s := by
-  induction s', h using Nat.le_induction with
-  | base => exact subset_rfl
-  | succ s' _ ih => exact (act_succ_subset s').trans ih
+  induction s', h using Nat.le_induction <;> grind [act_succ_subset]
 
 -- After the last phase the active set no longer changes.
 private theorem act_succ_of_not_go {s : ℕ} (h : ¬ go N o s) : act N o (s + 1) = act N o s := by
@@ -146,9 +144,7 @@ private theorem mem_act_succ {s : ℕ} {i : Fin K} (hi : i ∈ act N o s)
   · rw [act_succ_of_go hg]
     have hm : i ∈ keep N o ⟨s + 1, by have := hg.1; omega⟩ (act N o s) :=
       mem_filter.2 ⟨hi, hk hg.1⟩
-    split_ifs with hne
-    · exact hm
-    · exact absurd ⟨i, hm⟩ hne
+    grind
   · rw [act_succ_of_not_go hg]; exact hi
 
 -- In a played phase, an arm that fails the test against an active arm leaves, if some active arm
@@ -191,13 +187,6 @@ private theorem go_of_lt_stopPhase {s : ℕ} (h : s < stopPhase N o) : go N o s 
 private theorem not_go_of_le {s : ℕ} (h : stopPhase N o ≤ s) : ¬ go N o s :=
   fun hg => not_go_stopPhase (go_anti h hg)
 
--- After the last phase the active set is that of the last phase.
-private theorem act_stop {s : ℕ} (h : stopPhase N o ≤ s) :
-    act N o s = act N o (stopPhase N o) := by
-  induction s, h using Nat.le_induction with
-  | base => rfl
-  | succ s hs ih => rw [act_succ_of_not_go (not_go_of_le hs), ih]
-
 -- A played phase lasts as many rounds as it has active arms.
 private theorem start_succ_of_go {s : ℕ} (h : go N o s) :
     start N o (s + 1) = start N o s + (act N o s).card := by
@@ -217,25 +206,14 @@ private theorem start_mono {s s' : ℕ} (h : s ≤ s') : start N o s ≤ start N
 -- After the last phase the first round no longer changes.
 private theorem start_stop {s : ℕ} (h : stopPhase N o ≤ s) :
     start N o s = start N o (stopPhase N o) := by
-  induction s, h using Nat.le_induction with
-  | base => rfl
-  | succ s hs ih => rw [start_succ_of_not_go (not_go_of_le hs), ih]
+  induction s, h using Nat.le_induction <;> grind [start_succ_of_not_go, not_go_of_le]
 
 -- The active set is never empty.
 private theorem act_nonempty [NeZero K] (s : ℕ) : (act N o s).Nonempty := by
   induction s with
   | zero => exact univ_nonempty
   | succ s ih =>
-    by_cases hg : go N o s
-    · rw [act_succ_of_go hg]
-      split_ifs with hne
-      · exact hne
-      · exact ih
-    · rw [act_succ_of_not_go hg]; exact ih
-
--- A played phase lasts at least one round.
-private theorem start_lt_succ_of_go {s : ℕ} (h : go N o s) : start N o s < start N o (s + 1) := by
-  rw [start_succ_of_go h]; have := h.2; omega
+    by_cases hg : go N o s <;> grind [act_succ_of_go, act_succ_of_not_go]
 
 -- In a played phase, the rounds of the phase have that phase.
 private theorem phaseOf_eq {s t : ℕ} (hg : go N o s) (h1 : start N o s ≤ t)
@@ -253,12 +231,7 @@ private theorem card_getD_eq {α : Type*} [DecidableEq α] (l : List α) (hl : l
   | cons b l ih =>
     rw [List.nodup_cons] at hl
     rw [card_filter, List.length_cons, sum_range_succ', ← card_filter]
-    simp only [List.getD_cons_succ, List.getD_cons_zero, List.mem_cons]
-    rw [ih hl.2]
-    by_cases hab : a = b
-    · subst hab
-      simp [hl.1]
-    · simp [hab, Ne.symm hab]
+    grind
 
 -- In a played phase, round `t` plays the active arm of rank `t - start`.
 private theorem sched_of_phase [NeZero K] {s t : ℕ} (hg : go N o s) (h1 : start N o s ≤ t)
@@ -282,9 +255,7 @@ private theorem sched_of_stop [NeZero K] {t : ℕ} (h : start N o (stopPhase N o
 private theorem cnt_succ [NeZero K] (i : Fin K) (t : ℕ) :
     cnt N o i (t + 1) = cnt N o i t + if sched N o t = i then 1 else 0 := by
   rw [cnt, cnt, range_add_one, filter_insert]
-  split_ifs with h
-  · rw [card_insert_of_notMem (by simp)]
-  · rfl
+  grind
 
 -- The play counts increase with the round.
 private theorem cnt_mono [NeZero K] (i : Fin K) {t t' : ℕ} (h : t ≤ t') :
@@ -306,15 +277,10 @@ private theorem cnt_start_succ [NeZero K] (i : Fin K) (s : ℕ) :
     have e : ∀ k ∈ range (start N o s + (act N o s).card - start N o s),
         (if sched N o (start N o s + k) = i then 1 else 0) =
           if ((act N o s).sort (· ≤ ·)).getD k 0 = i then 1 else 0 := by
-      intro k hk
-      rw [mem_range] at hk
-      rw [sched_of_phase hg (by omega) (by rw [start_succ_of_go hg]; omega),
-        Nat.add_sub_cancel_left]
+      grind [sched_of_phase, start_succ_of_go]
     rw [sum_congr rfl e, ← card_filter, Nat.add_sub_cancel_left]
     have hl := card_getD_eq ((act N o s).sort (· ≤ ·)) (sort_nodup _ _) 0 i
-    rw [length_sort] at hl
-    rw [hl]
-    simp only [mem_sort, hg, true_and]
+    simp_all
   · rw [start_succ_of_not_go hg]
     simp only [hg, false_and, ↓reduceIte, add_zero]
 
@@ -325,25 +291,20 @@ private theorem cnt_start [NeZero K] (i : Fin K) (s : ℕ) :
   | zero => simp [cnt, start]
   | succ s ih =>
     rw [cnt_start_succ, ih, range_add_one, filter_insert]
-    split_ifs with h
-    · rw [card_insert_of_notMem (by simp)]
-    · rfl
+    grind
 
 -- An arm active in a played phase `s + 1` has `s + 1` plays when the phase ends.
 private theorem cnt_start_succ_of_mem [NeZero K] {s : ℕ} (hg : go N o s) {i : Fin K}
     (hi : i ∈ act N o s) : cnt N o i (start N o (s + 1)) = s + 1 := by
-  rw [cnt_start, filter_true_of_mem, card_range]
-  intro s' hs'
-  rw [mem_range] at hs'
+  rw [cnt_start, filter_true_of_mem fun s' hs' => ?_, card_range]
+  have := mem_range.1 hs'
   exact ⟨go_anti (by omega) hg, act_anti (by omega) hi⟩
 
 -- An arm active after the last phase has `stopPhase` plays when it ends.
 private theorem cnt_start_stop_of_mem [NeZero K] {i : Fin K} (hi : i ∈ act N o (stopPhase N o)) :
     cnt N o i (start N o (stopPhase N o)) = stopPhase N o := by
-  rw [cnt_start, filter_true_of_mem, card_range]
-  intro s' hs'
-  rw [mem_range] at hs'
-  exact ⟨go_of_lt_stopPhase hs', act_anti hs'.le hi⟩
+  rw [cnt_start, filter_true_of_mem fun s' hs' => ?_, card_range]
+  exact ⟨go_of_lt_stopPhase (mem_range.1 hs'), act_anti (mem_range.1 hs').le hi⟩
 
 -- An arm other than the final arm has at most as many plays as phases in which it is active.
 private theorem cnt_le_of_ne_final [NeZero K] {i : Fin K} (hi : i ≠ final N o) (t : ℕ) :
@@ -355,9 +316,7 @@ private theorem cnt_le_of_ne_final [NeZero K] {i : Fin K} (hi : i ≠ final N o)
     | succ t ih =>
       by_cases ht : t + 1 ≤ start N o (stopPhase N o)
       · exact cnt_mono i ht
-      · rw [cnt_succ, sched_of_stop (by omega)]
-        simp only [Ne.symm hi, ↓reduceIte, add_zero]
-        exact ih
+      · grind [cnt_succ, sched_of_stop]
   refine (h t).trans ?_
   rw [cnt_start]
   exact card_le_card fun s hs => by
@@ -406,10 +365,7 @@ private theorem act_congr (h : Agree o o' t) :
         have hcj : s + 1 ≤ cnt N o j t :=
           (cnt_start_succ_of_mem hg hj).symm.le.trans (cnt_mono j hst)
         rw [h ⟨s + 1, by have := hg.1; omega⟩ i j hci hcj]
-      rw [act_succ_of_go hg, act_succ_of_go hg', hk]
-      split_ifs
-      · rfl
-      · exact hA
+      grind [act_succ_of_go]
     · have hg' : ¬ go N o' s := by unfold go at hg ⊢; rw [← hA]; exact hg
       rw [act_succ_of_not_go hg, act_succ_of_not_go hg', hA]
 
@@ -568,47 +524,43 @@ private theorem ae_coord_mem (hsupp : ∀ i, ν.law i (Set.Icc 0 1)ᶜ = 0) :
   rw [← map_stack_apply ν m i] at h
   exact ae_of_ae_map (measurable_coord m i).aemeasurable h
 
--- For a function `g` with values in `[0, 1]` on `[0, 1]`, the centred value has second moment at
--- most `1/4`.
-private theorem integral_sq_sub_le {L : Measure ℝ} [IsProbabilityMeasure L]
-    (hsupp : L (Set.Icc 0 1)ᶜ = 0) {g : ℝ → ℝ} (hg : Measurable g)
-    (hg01 : ∀ r ∈ Set.Icc (0 : ℝ) 1, g r ∈ Set.Icc (0 : ℝ) 1) :
-    ∫ r, (g r - ∫ y, g y ∂L) ^ 2 ∂L ≤ 1 / 4 := by
-  have hae : ∀ᵐ r ∂L, g r ∈ Set.Icc (0 : ℝ) 1 := by
-    have h : ∀ᵐ r ∂L, r ∈ Set.Icc (0 : ℝ) 1 := mem_ae_iff.2 hsupp
-    filter_upwards [h] with r hr using hg01 r hr
-  have hint : Integrable g L := (integrable_const (1 : ℝ)).mono' hg.aestronglyMeasurable
-    (hae.mono fun r hr => by rw [Real.norm_of_nonneg hr.1]; exact hr.2)
-  set c := ∫ y, g y ∂L with hc
-  have hc0 : 0 ≤ c := integral_nonneg_of_ae (hae.mono fun r hr => hr.1)
-  have hle : ∀ᵐ r ∂L, (g r - c) ^ 2 ≤ g r - 2 * c * g r + c ^ 2 := hae.mono fun r hr => by
-    nlinarith [hr.1, hr.2]
-  have hint3 : Integrable (fun r => g r - 2 * c * g r) L := hint.sub (hint.const_mul _)
-  have hint4 : Integrable (fun r => 2 * c * g r) L := hint.const_mul _
-  have hint2 : Integrable (fun r => g r - 2 * c * g r + c ^ 2) L := hint3.add (integrable_const _)
-  have hint1 : Integrable (fun r => (g r - c) ^ 2) L :=
-    (integrable_const (1 : ℝ)).mono' ((hg.sub_const c).pow_const 2).aestronglyMeasurable
-      (hae.mono fun r hr => by
-        rw [Real.norm_of_nonneg (sq_nonneg _)]
-        have : g r - c ≤ 1 := by
-          have : c ≤ 1 := by
-            calc c ≤ ∫ _y, (1 : ℝ) ∂L := integral_mono_ae hint (integrable_const 1)
-                  (hae.mono fun r hr => hr.2)
-              _ = 1 := by simp
-          linarith [hr.2, hr.1]
-        have : -1 ≤ g r - c := by
-          have : c ≤ 1 := by
-            calc c ≤ ∫ _y, (1 : ℝ) ∂L := integral_mono_ae hint (integrable_const 1)
-                  (hae.mono fun r hr => hr.2)
-              _ = 1 := by simp
-          linarith [hr.1]
-        nlinarith)
-  calc ∫ r, (g r - c) ^ 2 ∂L ≤ ∫ r, (g r - 2 * c * g r + c ^ 2) ∂L :=
-        integral_mono_ae hint1 hint2 hle
-    _ = c - 2 * c * c + c ^ 2 := by
-        rw [integral_add hint3 (integrable_const _), integral_sub hint hint4, integral_const_mul,
-          integral_const, probReal_univ, one_smul, ← hc]
-    _ ≤ 1 / 4 := by nlinarith [sq_nonneg (c - 1 / 2)]
+-- The two statistics of a reward: `stat true r = r` and `stat false r = r ^ 2`.
+private def stat : Bool → ℝ → ℝ
+  | true, r => r
+  | false, r => r ^ 2
+
+-- Both statistics are measurable.
+private theorem measurable_stat : ∀ b, Measurable (stat b)
+  | true => measurable_id
+  | false => measurable_id.pow_const 2
+
+-- Both statistics map `[0, 1]` to itself.
+private theorem stat_mem : ∀ b, ∀ r ∈ Set.Icc (0 : ℝ) 1, stat b r ∈ Set.Icc (0 : ℝ) 1
+  | true, _, hr => hr
+  | false, r, hr => ⟨sq_nonneg r, pow_le_one₀ hr.1 hr.2⟩
+
+-- From here on the law of every arm is supported in `[0, 1]`.
+variable (hsupp : ∀ i, ν.law i (Set.Icc 0 1)ᶜ = 0)
+include hsupp
+
+-- The rewards lie in `[0, 1]` almost surely.
+private theorem ae_mem (i : Fin K) : ∀ᵐ r ∂ν.law i, r ∈ Set.Icc (0 : ℝ) 1 :=
+  mem_ae_iff.2 (hsupp i)
+
+-- A measurable function with values in `[0, 1]` on `[0, 1]` is integrable.
+private theorem integrable_of_mem {g : ℝ → ℝ} (hg : Measurable g)
+    (hg01 : ∀ r ∈ Set.Icc (0 : ℝ) 1, g r ∈ Set.Icc (0 : ℝ) 1) (i : Fin K) :
+    Integrable g (ν.law i) :=
+  Integrable.of_mem_Icc 0 1 hg.aemeasurable ((ae_mem ν hsupp i).mono hg01)
+
+-- The integral of a measurable function with values in `[0, 1]` on `[0, 1]` lies in `[0, 1]`.
+private theorem integral_mem {g : ℝ → ℝ} (hg : Measurable g)
+    (hg01 : ∀ r ∈ Set.Icc (0 : ℝ) 1, g r ∈ Set.Icc (0 : ℝ) 1) (i : Fin K) :
+    ∫ r, g r ∂ν.law i ∈ Set.Icc (0 : ℝ) 1 := by
+  have h := (ae_mem ν hsupp i).mono hg01
+  refine ⟨integral_nonneg_of_ae (h.mono fun r hr => hr.1), ?_⟩
+  simpa using integral_mono_ae (integrable_of_mem ν hsupp hg hg01 i) (integrable_const (1 : ℝ))
+    (h.mono fun r hr => hr.2)
 
 end Stack
 
@@ -624,136 +576,69 @@ private theorem iIndepFun_comp_coord (i : Fin K) {g : ℝ → ℝ} (hg : Measura
   ((iIndepFun_stack ν).precomp (g := fun m : ℕ => (m, i)) fun _ _ h => (Prod.mk.inj h).1).comp
     (fun _ r => g r - c) fun _ => hg.sub_const _
 
--- The second moment of a sum of `N` independent centred entries with values in `[0, 1]` is at
--- most `N / 4`.
-private theorem integral_sum_sq_le (hsupp : ∀ i, ν.law i (Set.Icc 0 1)ᶜ = 0) (i : Fin K)
-    {g : ℝ → ℝ} (hg : Measurable g) (hg01 : ∀ r ∈ Set.Icc (0 : ℝ) 1, g r ∈ Set.Icc (0 : ℝ) 1)
-    (N : ℕ) :
-    ∫ x, (∑ m ∈ range N, (g (x m i) - ∫ r, g r ∂ν.law i)) ^ 2 ∂UCB.stackLaw ν ≤ N / 4 := by
-  set c := ∫ r, g r ∂ν.law i with hc
-  set Y : ℕ → (ℕ → Fin K → ℝ) → ℝ := fun m x => g (x m i) - c with hY
-  have hYm : ∀ m, Measurable (Y m) := fun m => (hg.comp (measurable_coord m i)).sub_const _
-  have hb : ∀ m, ∀ᵐ x ∂UCB.stackLaw ν, |Y m x| ≤ 1 := by
-    intro m
-    have hc01 : c ∈ Set.Icc (0 : ℝ) 1 := by
-      have h : ∀ᵐ r ∂ν.law i, g r ∈ Set.Icc (0 : ℝ) 1 :=
-        (show ∀ᵐ r ∂ν.law i, r ∈ Set.Icc (0 : ℝ) 1 from mem_ae_iff.2 (hsupp i)).mono
-          fun r hr => hg01 r hr
-      have hint : Integrable g (ν.law i) := (integrable_const (1 : ℝ)).mono'
-        hg.aestronglyMeasurable (h.mono fun r hr => by rw [Real.norm_of_nonneg hr.1]; exact hr.2)
-      refine ⟨integral_nonneg_of_ae (h.mono fun r hr => hr.1), ?_⟩
-      calc c ≤ ∫ _r, (1 : ℝ) ∂ν.law i := integral_mono_ae hint (integrable_const 1)
-            (h.mono fun r hr => hr.2)
-        _ = 1 := by simp
-    filter_upwards [ae_coord_mem ν hsupp] with x hx
-    have := hg01 _ (hx m i)
-    rw [abs_le]
-    constructor <;> linarith [this.1, this.2, hc01.1, hc01.2]
-  have hint : ∀ m, Integrable (Y m) (UCB.stackLaw ν) := fun m =>
-    (integrable_const (1 : ℝ)).mono' (hYm m).aestronglyMeasurable
-      ((hb m).mono fun x hx => by rw [Real.norm_eq_abs]; exact hx)
-  have hint2 : ∀ m l, Integrable (fun x => Y m x * Y l x) (UCB.stackLaw ν) := fun m l =>
-    (integrable_const (1 : ℝ)).mono' ((hYm m).mul (hYm l)).aestronglyMeasurable
-      (((hb m).and (hb l)).mono fun x hx => by
-        rw [Real.norm_eq_abs, abs_mul]
-        nlinarith [abs_nonneg (Y m x), abs_nonneg (Y l x), hx.1, hx.2])
-  have hmean : ∀ m, ∫ x, Y m x ∂UCB.stackLaw ν = 0 := fun m => by
-    have hg' : Integrable (fun x : ℕ → Fin K → ℝ => g (x m i)) (UCB.stackLaw ν) :=
-      ((hint m).add (integrable_const c)).congr (ae_of_all _ fun x => by simp [hY])
-    rw [integral_sub hg' (integrable_const c),
-      integral_comp_coord ν hg m i, integral_const, probReal_univ, one_smul, sub_self]
-  have hind := iIndepFun_comp_coord ν i hg c
-  have hcross : ∀ m l, m ≠ l → ∫ x, Y m x * Y l x ∂UCB.stackLaw ν = 0 := fun m l hml => by
-    have := ProbabilityTheory.IndepFun.integral_mul_eq_mul_integral (hind.indepFun hml)
-      (hYm m).aestronglyMeasurable (hYm l).aestronglyMeasurable
-    simp only [Pi.mul_apply] at this
-    rw [this, hmean, zero_mul]
-  have hdiag : ∀ m, ∫ x, Y m x * Y m x ∂UCB.stackLaw ν ≤ 1 / 4 := fun m => by
-    have e : (fun x => Y m x * Y m x) = fun x => (fun r => (g r - c) ^ 2) (x m i) := by
-      funext x; simp only [hY]; ring
-    rw [e, integral_comp_coord ν ((hg.sub_const c).pow_const 2) m i]
-    exact integral_sq_sub_le (hsupp i) hg hg01
-  have e : (fun x => (∑ m ∈ range N, Y m x) ^ 2) =
-      fun x => ∑ m ∈ range N, ∑ l ∈ range N, Y m x * Y l x := by
-    funext x; rw [sq, sum_mul_sum]
-  change ∫ x, (∑ m ∈ range N, Y m x) ^ 2 ∂UCB.stackLaw ν ≤ N / 4
-  rw [e, integral_finsetSum _ fun m _ => integrable_finsetSum _ fun l _ => hint2 m l]
-  calc ∑ m ∈ range N, ∫ x, ∑ l ∈ range N, Y m x * Y l x ∂UCB.stackLaw ν
-      = ∑ m ∈ range N, ∫ x, Y m x * Y m x ∂UCB.stackLaw ν := by
-        refine sum_congr rfl fun m hm => ?_
-        rw [integral_finsetSum _ fun l _ => hint2 m l, sum_eq_single m
-          (fun l _ hlm => hcross m l (Ne.symm hlm)) (fun h => absurd hm h)]
-    _ ≤ ∑ _m ∈ range N, (1 / 4 : ℝ) := sum_le_sum fun m _ => hdiag m
-    _ = N / 4 := by rw [sum_const, card_range, nsmul_eq_mul]; ring
+-- If `g` maps `[0, 1]` to itself and the entries of `x` lie in `[0, 1]`, the average of the first
+-- `N ≥ 1` values `g (x m i)` lies in `[0, 1]`.
+private theorem avg_mem {g : ℝ → ℝ} (hg01 : ∀ r ∈ Set.Icc (0 : ℝ) 1, g r ∈ Set.Icc (0 : ℝ) 1)
+    {x : ℕ → Fin K → ℝ} (hx : ∀ m i, x m i ∈ Set.Icc (0 : ℝ) 1) (i : Fin K) {N : ℕ} (hN : 1 ≤ N) :
+    (∑ m ∈ range N, g (x m i)) / N ∈ Set.Icc (0 : ℝ) 1 := by
+  have h := sum_le_sum fun m (_ : m ∈ range N) => (hg01 _ (hx m i)).2
+  rw [sum_const, card_range, nsmul_eq_mul, mul_one] at h
+  exact ⟨div_nonneg (sum_nonneg fun m _ => (hg01 _ (hx m i)).1) N.cast_nonneg,
+    (div_le_one (by exact_mod_cast hN)).2 h⟩
 
--- The mean absolute deviation of the average of the first `N ≥ 1` entries is at most
--- `1 / (2 √N)`.
-private theorem integral_abs_avg_le (hsupp : ∀ i, ν.law i (Set.Icc 0 1)ᶜ = 0) (i : Fin K)
+-- The absolute deviation of the average of the first `N` values `g (x m i)` from the integral of
+-- `g` under the law of arm `i`.
+private noncomputable def dev (g : ℝ → ℝ) (i : Fin K) (N : ℕ) (x : ℕ → Fin K → ℝ) : ℝ :=
+  |(∑ m ∈ range N, g (x m i)) / N - ∫ r, g r ∂ν.law i|
+
+-- If the laws are supported in `[0, 1]` and the measurable function `g` maps `[0, 1]` to itself,
+-- the absolute deviation of the average of the first `N ≥ 1` values `g (x m i)` is integrable, with
+-- mean at most `1 / (2 √N)`.
+private theorem integral_dev_avg_le (hsupp : ∀ i, ν.law i (Set.Icc 0 1)ᶜ = 0) (i : Fin K)
     {g : ℝ → ℝ} (hg : Measurable g) (hg01 : ∀ r ∈ Set.Icc (0 : ℝ) 1, g r ∈ Set.Icc (0 : ℝ) 1)
-    {N : ℕ} (hN : 1 ≤ N) :
-    ∫ x, |(∑ m ∈ range N, g (x m i)) / N - ∫ r, g r ∂ν.law i| ∂UCB.stackLaw ν ≤
-      1 / (2 * √N) := by
-  set c := ∫ r, g r ∂ν.law i
+    {N : ℕ} (hN : 1 ≤ N) : Integrable (dev ν g i N) (UCB.stackLaw ν) ∧
+      ∫ x, dev ν g i N x ∂UCB.stackLaw ν ≤ 1 / (2 * √N) := by
   have hNR : (0 : ℝ) < N := by exact_mod_cast hN
-  have hsq : 0 < √(N : ℝ) := Real.sqrt_pos.2 hNR
-  set a : ℝ := 1 / (2 * √N) with ha
-  have ha0 : 0 < a := by positivity
-  set Z : (ℕ → Fin K → ℝ) → ℝ := fun x => ∑ m ∈ range N, (g (x m i) - c) with hZ
-  have hZm : Measurable Z := Finset.measurable_sum _ fun m _ =>
-    (hg.comp (measurable_coord m i)).sub_const _
-  have hpt : ∀ x, |(∑ m ∈ range N, g (x m i)) / N - c| ≤ (Z x ^ 2 / (N ^ 2 * a) + a) / 2 := by
-    intro x
-    have e : (∑ m ∈ range N, g (x m i)) / N - c = Z x / N := by
-      simp only [hZ]
-      rw [sum_sub_distrib, sum_const, card_range, nsmul_eq_mul]; field_simp
-    rw [e, abs_div, abs_of_pos hNR]
-    have h1 : 0 ≤ (|Z x| / N - a) ^ 2 := sq_nonneg _
-    have h2 : (|Z x| / N) ^ 2 = Z x ^ 2 / N ^ 2 := by rw [div_pow, sq_abs]
-    have : |Z x| / N ≤ ((|Z x| / N) ^ 2 / a + a) / 2 := by
-      rw [div_add' _ _ _ ha0.ne', div_div, le_div_iff₀ (by positivity)]
-      nlinarith
-    rw [h2, div_div] at this
-    exact this
-  have hbZ : ∀ᵐ x ∂UCB.stackLaw ν, |Z x| ≤ N := by
-    have hc01 : c ∈ Set.Icc (0 : ℝ) 1 := by
-      have h : ∀ᵐ r ∂ν.law i, g r ∈ Set.Icc (0 : ℝ) 1 :=
-        (show ∀ᵐ r ∂ν.law i, r ∈ Set.Icc (0 : ℝ) 1 from mem_ae_iff.2 (hsupp i)).mono
-          fun r hr => hg01 r hr
-      have hint : Integrable g (ν.law i) := (integrable_const (1 : ℝ)).mono'
-        hg.aestronglyMeasurable (h.mono fun r hr => by rw [Real.norm_of_nonneg hr.1]; exact hr.2)
-      refine ⟨integral_nonneg_of_ae (h.mono fun r hr => hr.1), ?_⟩
-      calc c ≤ ∫ _r, (1 : ℝ) ∂ν.law i := integral_mono_ae hint (integrable_const 1)
-            (h.mono fun r hr => hr.2)
-        _ = 1 := by simp
-    filter_upwards [ae_coord_mem ν hsupp] with x hx
-    calc |Z x| ≤ ∑ m ∈ range N, |g (x m i) - c| := abs_sum_le_sum_abs _ _
-      _ ≤ ∑ _m ∈ range N, (1 : ℝ) := sum_le_sum fun m _ => by
-          have := hg01 _ (hx m i)
-          rw [abs_le]; constructor <;> linarith [this.1, this.2, hc01.1, hc01.2]
-      _ = N := by simp
-  have hZ2 : Integrable (fun x => Z x ^ 2) (UCB.stackLaw ν) :=
-    (integrable_const ((N : ℝ) ^ 2)).mono' (hZm.pow_const 2).aestronglyMeasurable
-      (hbZ.mono fun x hx => by
-        rw [Real.norm_of_nonneg (sq_nonneg _), ← sq_abs]
-        exact pow_le_pow_left₀ (abs_nonneg _) hx 2)
-  have hR : Integrable (fun x => (Z x ^ 2 / (N ^ 2 * a) + a) / 2) (UCB.stackLaw ν) :=
-    ((hZ2.div_const _).add (integrable_const _)).div_const _
-  have hL : Integrable (fun x => |(∑ m ∈ range N, g (x m i)) / N - c|) (UCB.stackLaw ν) :=
-    hR.mono' ((continuous_abs.measurable.comp (((Finset.measurable_sum _ fun m _ =>
-      hg.comp (measurable_coord m i)).div_const _).sub_const _)).aestronglyMeasurable)
-      (ae_of_all _ fun x => by
-        rw [Real.norm_of_nonneg (abs_nonneg _)]; exact hpt x)
-  have hsum := integral_sum_sq_le ν hsupp i hg hg01 N
-  calc ∫ x, |(∑ m ∈ range N, g (x m i)) / N - c| ∂UCB.stackLaw ν
-      ≤ ∫ x, (Z x ^ 2 / (N ^ 2 * a) + a) / 2 ∂UCB.stackLaw ν := integral_mono hL hR hpt
-    _ = ((∫ x, Z x ^ 2 ∂UCB.stackLaw ν) / (N ^ 2 * a) + a) / 2 := by
-        rw [integral_div, integral_add (hZ2.div_const _) (integrable_const _), integral_div,
-          integral_const, probReal_univ, one_smul]
-    _ ≤ ((N / 4) / (N ^ 2 * a) + a) / 2 := by gcongr
-    _ = a := by
-        rw [ha]
+  have hc := integral_mem ν hsupp hg hg01 i
+  have hXm : ∀ m, Measurable fun x : ℕ → Fin K → ℝ => g (x m i) := fun m =>
+    hg.comp (measurable_coord m i)
+  have hX : ∀ m, ∀ᵐ x ∂UCB.stackLaw ν, g (x m i) ∈ Set.Icc (0 : ℝ) 1 := fun m =>
+    (ae_coord_mem ν hsupp).mono fun x hx => hg01 _ (hx m i)
+  set A : (ℕ → Fin K → ℝ) → ℝ := fun x => (∑ m ∈ range N, g (x m i)) / N
+  have hAm : Measurable A := (Finset.measurable_sum _ fun m _ => hXm m).div_const _
+  have hDm : Measurable (dev ν g i N) := continuous_abs.measurable.comp (hAm.sub_const _)
+  have hD : ∀ᵐ x ∂UCB.stackLaw ν, dev ν g i N x ∈ Set.Icc (0 : ℝ) 1 :=
+    (ae_coord_mem ν hsupp).mono fun x hx => by
+      have := avg_mem hg01 hx i hN
+      exact ⟨abs_nonneg _, abs_le.2 ⟨by linarith [this.1, hc.2], by linarith [this.2, hc.1]⟩⟩
+  have hmean : ∫ x, A x ∂UCB.stackLaw ν = ∫ r, g r ∂ν.law i := by
+    rw [integral_div, integral_finsetSum _ fun m _ =>
+      Integrable.of_mem_Icc _ _ (hXm m).aemeasurable (hX m)]
+    simp [integral_comp_coord ν hg, hNR.ne']
+  -- The square of the mean deviation is at most the variance of the average.
+  have hsq : (∫ x, dev ν g i N x ∂UCB.stackLaw ν) ^ 2 ≤ Var[A; UCB.stackLaw ν] := by
+    have h := variance_nonneg (dev ν g i N) (UCB.stackLaw ν)
+    rw [variance_eq_sub (memLp_of_bounded hD hDm.aestronglyMeasurable 2)] at h
+    rw [variance_eq_integral hAm.aemeasurable, hmean]
+    simpa [dev, A] using h
+  refine ⟨.of_mem_Icc _ _ hDm.aemeasurable hD,
+    le_of_pow_le_pow_left₀ two_ne_zero (by positivity) (hsq.trans ?_)⟩
+  calc Var[A; UCB.stackLaw ν]
+      = (1 / (N : ℝ)) ^ 2 * ∑ m ∈ range N, Var[fun x => g (x m i); UCB.stackLaw ν] := by
+        rw [← IndepFun.variance_sum
+          (fun m _ => memLp_of_bounded (hX m) (hXm m).aestronglyMeasurable 2)
+          fun m _ l _ hml => by simpa using (iIndepFun_comp_coord ν i hg 0).indepFun hml,
+          ← variance_const_mul]
+        congr 1
+        funext x
+        simp [A, div_eq_inv_mul]
+    _ ≤ (1 / (N : ℝ)) ^ 2 * ∑ _m ∈ range N, ((1 - 0) / 2) ^ 2 := by
+        gcongr with m
+        exact variance_le_sq_of_bounded (hX m) (hXm m).aemeasurable
+    _ = (1 / (2 * √N)) ^ 2 := by
+        rw [div_pow 1 (2 * √(N : ℝ)), mul_pow, Real.sq_sqrt hNR.le, sum_const, card_range,
+          nsmul_eq_mul]
         field_simp
-        rw [Real.sq_sqrt hNR.le]
         ring
 
 end Average
@@ -797,26 +682,24 @@ private theorem local_cmpOf (n : ℕ) (ρ : ℝ) : Local (cmpOf (K := K) n ρ) :
   unfold cmpOf
   rw [mvHat_congr fun m hm => (h m hm).1, mvHat_congr fun m hm => (h m hm).2]
 
--- The empirical mean-variance of the table of a history is measurable.
-private theorem measurable_mvHat_tab (ρ : ℝ) (i : Fin K) (s t : ℕ) :
-    Measurable fun h : History K t => mvHat ρ (tab h) i s := by
-  have h1 : Measurable fun h : History K t => ∑ m ∈ range s, tab h m i :=
-    Finset.measurable_sum _ fun m _ => measurable_nthReward i m
-  have h2 : Measurable fun h : History K t => ∑ m ∈ range s, tab h m i ^ 2 :=
-    Finset.measurable_sum _ fun m _ => (measurable_nthReward i m).pow_const 2
+-- The empirical mean-variance of a table with measurable entries is measurable.
+private theorem measurable_mvHat {Ω : Type*} [MeasurableSpace Ω] {r : Ω → ℕ → Fin K → ℝ}
+    (hr : ∀ m i, Measurable fun ω => r ω m i) (ρ : ℝ) (i : Fin K) (s : ℕ) :
+    Measurable fun ω => mvHat ρ (r ω) i s := by
+  have h1 := Finset.measurable_sum (range s) fun m _ => hr m i
+  have h2 := Finset.measurable_sum (range s) fun m _ => (hr m i).pow_const 2
   exact ((h2.div_const _).sub ((h1.div_const _).pow_const 2)).sub
     (measurable_const.mul (h1.div_const _))
 
 -- The comparisons of the table of a history are measurable.
 private theorem measurable_cmpOf_tab (n : ℕ) (ρ : ℝ) (t : ℕ) :
     Measurable fun h : History K t => cmpOf n ρ (tab h) := by
-  refine measurable_pi_iff.2 fun s => measurable_pi_iff.2 fun i => measurable_pi_iff.2 fun j => ?_
-  refine Measurable.prodMk (measurable_to_bool ?_) (measurable_to_bool ?_)
-  · simp only [Set.preimage, Set.mem_singleton_iff, decide_eq_true_eq]
-    exact measurableSet_le (measurable_mvHat_tab ρ i s t)
-      ((measurable_mvHat_tab ρ j s t).add_const _)
-  · simp only [Set.preimage, Set.mem_singleton_iff, decide_eq_true_eq]
-    exact measurableSet_le (measurable_mvHat_tab ρ i s t) (measurable_mvHat_tab ρ j s t)
+  have h := fun (s : Fin (numPhases n + 1)) (i : Fin K) => measurable_mvHat
+    (r := fun h : History K t => tab h) (fun m i => measurable_nthReward i m) ρ i s
+  refine measurable_pi_iff.2 fun s => measurable_pi_iff.2 fun i => measurable_pi_iff.2 fun j =>
+    Measurable.prodMk (measurable_to_bool ?_) (measurable_to_bool ?_) <;>
+    simp only [Set.preimage, Set.mem_singleton_iff, decide_eq_true_eq]
+  exacts [measurableSet_le (h s i) ((h s j).add_const _), measurableSet_le (h s i) (h s j)]
 
 -- The arm chosen by the policy is a measurable function of the history.
 private theorem measurable_polArm [NeZero K] (n : ℕ) (ρ : ℝ) (t : ℕ) :
@@ -861,10 +744,7 @@ private theorem final_spec [NeZero K] (n : ℕ) (ρ : ℝ) (r : ℕ → Fin K �
   have hmem : final (numPhases n) (cmpOf n ρ r) ∈ best (numPhases n) (cmpOf n ρ r) := by
     unfold final; simp only [hne, ↓reduceDIte]; exact min'_mem _ _
   obtain ⟨h1, h2⟩ := mem_filter.1 hmem
-  refine ⟨h1, fun j hj => ?_⟩
-  have := h2 j hj
-  rw [cmpOf_snd] at this
-  simpa only [hmin] using this
+  grind [cmpOf_snd]
 
 end Policy
 
@@ -888,9 +768,7 @@ private theorem pass_of_good (hG : Good n ρ MV x) {istar : Fin K} (hbest : ∀ 
   rw [cmpOf_fst]
   have h1 := abs_lt.1 (hG istar (s + 1) (by omega) hs)
   have h2 := abs_lt.1 (hG j (s + 1) (by omega) hs)
-  have := hbest j
-  simp only
-  linarith [h1.1, h1.2, h2.1, h2.2]
+  grind
 
 -- On the good event, an arm of least mean-variance stays active.
 omit [NeZero K] in
@@ -900,6 +778,13 @@ private theorem best_mem_act (hG : Good n ρ MV x) {istar : Fin K} (hbest : ∀ 
   induction s with
   | zero => exact mem_univ _
   | succ s ih => exact mem_act_succ ih fun hs j _ => pass_of_good hG hbest hs j
+
+-- If fewer than `N` phases are played, any two arms active after the last phase are equal.
+omit [NeZero K] in
+private theorem eq_of_stopPhase_lt {N : ℕ} {o : Fin (N + 1) → Fin K → Fin K → Bool × Bool}
+    (h : stopPhase N o < N) {i j : Fin K} (hi : i ∈ act N o (stopPhase N o))
+    (hj : j ∈ act N o (stopPhase N o)) : i = j :=
+  card_le_one.1 (by by_contra hc; exact not_go_stopPhase (N := N) (o := o) ⟨h, by omega⟩) i hi j hj
 
 -- On the good event, the mean-variance of the final arm exceeds the least one by at most the
 -- deviations at `N` entries.
@@ -914,12 +799,7 @@ private theorem final_gap_le (hG : Good n ρ MV x) {istar : Fin K}
   · rw [hbs, sub_self]; exact sum_nonneg fun i _ => h0 i
   rcases (stopPhase_le (N := numPhases n) (o := cmpOf n ρ x)).lt_or_eq with hlt | heq
   · -- Fewer than `N` phases: one arm is left.
-    have hng := not_go_stopPhase (N := numPhases n) (o := cmpOf n ρ x)
-    have hcard : (act (numPhases n) (cmpOf n ρ x)
-        (stopPhase (numPhases n) (cmpOf n ρ x))).card ≤ 1 := by
-      by_contra hc
-      exact hng ⟨by omega, by omega⟩
-    exact absurd (card_le_one.1 hcard _ hb istar hstar) hbs
+    exact absurd (eq_of_stopPhase_lt hlt hb hstar) hbs
   · have hle := hbmin istar hstar
     rw [heq] at hle
     have e1 := le_abs_self (MV (final (numPhases n) (cmpOf n ρ x)) -
@@ -973,9 +853,7 @@ private theorem not_mem_act_exit (hρ : 0 ≤ ρ) (hn : 1 ≤ n) (hG : Good n ρ
     rw [Bool.eq_false_iff, ne_eq, cmpOf_fst]
     have h1 := abs_lt.1 (hG i (e - 1 + 1) (by omega) hg.1)
     have h2 := abs_lt.1 (hG istar (e - 1 + 1) (by omega) hg.1)
-    simp only [hs] at h1 h2 ⊢
-    intro hle
-    linarith [h1.1, h1.2, h2.1, h2.2]
+    grind
   have := not_mem_act_succ hg hmem hfail hmem fun l _ => pass_of_good hG hbest hg.1 l
   rwa [hs] at this
 
@@ -999,10 +877,7 @@ private theorem final_eq_best (hρ : 0 ≤ ρ) (hn : 1 ≤ n) (hG : Good n ρ MV
     (hbest : ∀ i ≠ istar, MV istar < MV i)
     (hcond : ∀ i ≠ istar, exitPhase n ρ (MV i - MV istar) ≤ numPhases n) :
     final (numPhases n) (cmpOf n ρ x) = istar := by
-  have hle : ∀ j, MV istar ≤ MV j := fun j => by
-    by_cases h : j = istar
-    · rw [h]
-    · exact (hbest j h).le
+  have hle : ∀ j, MV istar ≤ MV j := fun j => by grind
   have hstar := best_mem_act hG hle (stopPhase (numPhases n) (cmpOf n ρ x))
   have hb := (final_spec n ρ x).1
   by_contra hne
@@ -1013,12 +888,7 @@ private theorem final_eq_best (hρ : 0 ≤ ρ) (hn : 1 ≤ n) (hG : Good n ρ MV
     exact not_mem_act_exit hρ hn hG hle (hbest _ hne) (go_of_lt_stopPhase (by omega))
       (act_anti heS hb)
   · push Not at heS
-    have hng := not_go_stopPhase (N := numPhases n) (o := cmpOf n ρ x)
-    have hcardS : (act (numPhases n) (cmpOf n ρ x)
-        (stopPhase (numPhases n) (cmpOf n ρ x))).card ≤ 1 := by
-      by_contra hc
-      exact hng ⟨by have := hcond _ hne; omega, by omega⟩
-    exact hne (card_le_one.1 hcardS _ hb istar hstar)
+    exact hne (eq_of_stopPhase_lt (heS.trans_le (hcond _ hne)) hb hstar)
 
 end Good
 
@@ -1071,9 +941,7 @@ private theorem prob_dev_le (hsupp : ∀ i, ν.law i (Set.Icc 0 1)ᶜ = 0) (i : 
     intro x hx
     simp only [Set.mem_ofPred_eq, Set.mem_union] at hx ⊢
     rw [sum_neg_distrib, UCB.sum_range_sub]
-    rcases le_abs.1 hx with h | h
-    · exact Or.inl h
-    · exact Or.inr (by linarith)
+    rcases le_abs.1 hx with h | h <;> grind
   calc _ ≤ _ := measureReal_mono hsub
     _ ≤ _ := measureReal_union_le _ _
     _ ≤ 1 / (n : ℝ) ^ 2 + 1 / (n : ℝ) ^ 2 := add_le_add h1 h2
@@ -1096,42 +964,27 @@ private theorem regret_le_of_arm (T Δ μ : Fin K → ℝ) {n D : ℝ} (b : Fin 
       Δ b + (D + 4) / n * ∑ i ∈ univ.erase b, T i := by
   set S := ∑ i ∈ univ.erase b, T i with hS
   have hSb : T b + S = n := by rw [hS, add_sum_erase _ _ (mem_univ b), hsum]
-  have hS0 : 0 ≤ S := sum_nonneg fun i _ => hT i
   have hD0 : 0 ≤ D := (hΔ0 b).trans (hΔ b)
   have h1 : ∑ i, T i * Δ i ≤ n * Δ b + D * S := by
     rw [← add_sum_erase _ _ (mem_univ b), hS, mul_sum]
-    have : T b * Δ b ≤ n * Δ b := mul_le_mul_of_nonneg_right (by linarith) (hΔ0 b)
-    have : ∑ i ∈ univ.erase b, T i * Δ i ≤ ∑ i ∈ univ.erase b, D * T i :=
-      sum_le_sum fun i _ => by rw [mul_comm D]; exact mul_le_mul_of_nonneg_left (hΔ i) (hT i)
-    linarith
+    refine add_le_add (mul_le_mul_of_nonneg_right ?_ (hΔ0 b)) (sum_le_sum fun i _ => ?_)
+    · linarith [show 0 ≤ S from sum_nonneg fun i _ => hT i]
+    · rw [mul_comm D]
+      exact mul_le_mul_of_nonneg_left (hΔ i) (hT i)
   have h2 : ∑ i, ∑ j ∈ univ.erase i, T i * T j * (μ i - μ j) ^ 2 ≤ 2 * n * S := by
-    have hrow : ∀ i, ∑ j ∈ univ.erase i, T i * T j * (μ i - μ j) ^ 2 ≤ T i * (n - T i) := by
+    have hrow : ∀ i, ∑ j ∈ univ.erase i, T i * T j * (μ i - μ j) ^ 2 ≤ n * T i - T i ^ 2 := by
       intro i
-      calc ∑ j ∈ univ.erase i, T i * T j * (μ i - μ j) ^ 2 ≤ ∑ j ∈ univ.erase i, T i * T j :=
-            sum_le_sum fun j _ => by
-              have := mul_nonneg (hT i) (hT j)
-              nlinarith [hμ i j]
-        _ = T i * (n - T i) := by
-            rw [← mul_sum, sum_erase_eq_sub (mem_univ i), hsum]
-    calc ∑ i, ∑ j ∈ univ.erase i, T i * T j * (μ i - μ j) ^ 2 ≤ ∑ i, T i * (n - T i) :=
-          sum_le_sum fun i _ => hrow i
-      _ = n * n - ∑ i, T i ^ 2 := by
-          rw [show (fun i => T i * (n - T i)) = fun i => n * T i - T i ^ 2 by funext i; ring,
-            sum_sub_distrib, ← mul_sum, hsum]
-      _ ≤ n * n - T b ^ 2 := by
-          have := single_le_sum (f := fun i => T i ^ 2) (fun i _ => sq_nonneg (T i)) (mem_univ b)
-          linarith
-      _ ≤ 2 * n * S := by nlinarith
-  have e1 : (∑ i, T i * Δ i) / n ≤ Δ b + D / n * S := by
-    rw [div_le_iff₀ hn]
-    have : (Δ b + D / n * S) * n = n * Δ b + D * S := by field_simp
-    linarith
-  have e2 : 2 / n ^ 2 * ∑ i, ∑ j ∈ univ.erase i, T i * T j * (μ i - μ j) ^ 2 ≤ 4 / n * S := by
-    calc 2 / n ^ 2 * ∑ i, ∑ j ∈ univ.erase i, T i * T j * (μ i - μ j) ^ 2 ≤
-          2 / n ^ 2 * (2 * n * S) := mul_le_mul_of_nonneg_left h2 (by positivity)
-      _ = 4 / n * S := by field_simp; ring
-  have : (D + 4) / n * S = D / n * S + 4 / n * S := by ring
-  linarith
+      calc _ ≤ ∑ j ∈ univ.erase i, T i * T j := sum_le_sum fun j _ =>
+            mul_le_of_le_one_right (mul_nonneg (hT i) (hT j)) (hμ i j)
+        _ = n * T i - T i ^ 2 := by
+            rw [← mul_sum, sum_erase_eq_sub (mem_univ i), hsum]; ring
+    refine (sum_le_sum fun i _ => hrow i).trans ?_
+    rw [sum_sub_distrib, ← mul_sum, hsum]
+    have hb := single_le_sum (f := fun i => T i ^ 2) (fun i _ => sq_nonneg (T i)) (mem_univ b)
+    simp only [show T b = n - S by linarith] at hb
+    nlinarith [sq_nonneg S]
+  calc _ ≤ (n * Δ b + D * S) / n + 2 / n ^ 2 * (2 * n * S) := by gcongr
+    _ = _ := by field_simp; ring
 
 -- The pseudo-regret is at most `D + 2`.
 private theorem regret_le_crude (T Δ μ : Fin K → ℝ) {n D : ℝ} (hn : 0 < n) (hT : ∀ i, 0 ≤ T i)
@@ -1142,17 +995,13 @@ private theorem regret_le_crude (T Δ μ : Fin K → ℝ) {n D : ℝ} (hn : 0 < 
     rw [← hsum, mul_sum]
     exact sum_le_sum fun i _ => by rw [mul_comm D]; exact mul_le_mul_of_nonneg_left (hΔ i) (hT i)
   have h2 : ∑ i, ∑ j ∈ univ.erase i, T i * T j * (μ i - μ j) ^ 2 ≤ n * n := by
-    calc ∑ i, ∑ j ∈ univ.erase i, T i * T j * (μ i - μ j) ^ 2 ≤ ∑ i, ∑ j, T i * T j :=
-          sum_le_sum fun i _ => (sum_le_sum fun j _ => by
-            have := mul_nonneg (hT i) (hT j); nlinarith [hμ i j]).trans
+    calc _ ≤ ∑ i, ∑ j, T i * T j := sum_le_sum fun i _ => (sum_le_sum fun j _ =>
+            mul_le_of_le_one_right (mul_nonneg (hT i) (hT j)) (hμ i j)).trans
             (sum_le_sum_of_subset_of_nonneg (erase_subset _ _) fun j _ _ =>
               mul_nonneg (hT i) (hT j))
       _ = n * n := by rw [← sum_mul_sum, hsum]
-  have e1 : (∑ i, T i * Δ i) / n ≤ D := by rw [div_le_iff₀ hn]; linarith
-  have e2 : 2 / n ^ 2 * ∑ i, ∑ j ∈ univ.erase i, T i * T j * (μ i - μ j) ^ 2 ≤ 2 := by
-    calc _ ≤ 2 / n ^ 2 * (n * n) := mul_le_mul_of_nonneg_left h2 (by positivity)
-      _ = 2 := by field_simp
-  linarith
+  calc _ ≤ D * n / n + 2 / n ^ 2 * (n * n) := by gcongr
+    _ = _ := by field_simp
 
 -- The pseudo-regret is nonnegative.
 private theorem regret_nonneg' (T Δ μ : Fin K → ℝ) {n : ℝ} (hn : 0 < n) (hT : ∀ i, 0 ≤ T i)
@@ -1186,59 +1035,30 @@ end Regret
 
 /-! ### The bandit -/
 
--- The identity maps `[0, 1]` to itself.
-private theorem id01 : ∀ r ∈ Set.Icc (0 : ℝ) 1, (fun r : ℝ => r) r ∈ Set.Icc (0 : ℝ) 1 :=
-  fun _ hr => hr
-
--- The square maps `[0, 1]` to itself.
-private theorem sq01 : ∀ r ∈ Set.Icc (0 : ℝ) 1, (fun r : ℝ => r ^ 2) r ∈ Set.Icc (0 : ℝ) 1 :=
-  fun r hr => ⟨sq_nonneg r, by nlinarith [hr.1, hr.2]⟩
-
 section Bandit
 
 variable {K : ℕ} (ν : StochasticBandit K) (hsupp : ∀ i, ν.law i (Set.Icc 0 1)ᶜ = 0)
 include hsupp
 
--- The rewards lie in `[0, 1]` almost surely.
-private theorem ae_mem (i : Fin K) : ∀ᵐ r ∂ν.law i, r ∈ Set.Icc (0 : ℝ) 1 :=
-  mem_ae_iff.2 (hsupp i)
-
--- A measurable function with values in `[0, 1]` on `[0, 1]` is integrable.
-private theorem integrable_of_mem {g : ℝ → ℝ} (hg : Measurable g)
-    (hg01 : ∀ r ∈ Set.Icc (0 : ℝ) 1, g r ∈ Set.Icc (0 : ℝ) 1) (i : Fin K) :
-    Integrable g (ν.law i) :=
-  (integrable_const (1 : ℝ)).mono' hg.aestronglyMeasurable ((ae_mem ν hsupp i).mono fun r hr => by
-    have := hg01 r hr; rw [Real.norm_of_nonneg this.1]; exact this.2)
-
--- Its integral lies in `[0, 1]`.
-private theorem integral_mem {g : ℝ → ℝ} (hg : Measurable g)
-    (hg01 : ∀ r ∈ Set.Icc (0 : ℝ) 1, g r ∈ Set.Icc (0 : ℝ) 1) (i : Fin K) :
-    ∫ r, g r ∂ν.law i ∈ Set.Icc (0 : ℝ) 1 := by
-  have h := (ae_mem ν hsupp i).mono fun r hr => hg01 r hr
-  refine ⟨integral_nonneg_of_ae (h.mono fun r hr => hr.1), ?_⟩
-  calc ∫ r, g r ∂ν.law i ≤ ∫ _r, (1 : ℝ) ∂ν.law i :=
-        integral_mono_ae (integrable_of_mem ν hsupp hg hg01 i) (integrable_const 1)
-          (h.mono fun r hr => hr.2)
-    _ = 1 := by simp
-
-
 -- The mean-variance is `E x² - (E x)² - ρ E x`.
 private theorem mv_eq (ρ : ℝ) (i : Fin K) :
     (∫ x, (x - ν.mean i) ^ 2 ∂ν.law i) - ρ * ν.mean i =
       (∫ r, r ^ 2 ∂ν.law i) - (∫ r, r ∂ν.law i) ^ 2 - ρ * ∫ r, r ∂ν.law i := by
-  have h1 : Integrable (fun x : ℝ => x) (ν.law i) :=
-    integrable_of_mem ν hsupp (g := fun r => r) measurable_id id01 i
-  have h2 : Integrable (fun x : ℝ => x ^ 2) (ν.law i) :=
-    integrable_of_mem ν hsupp (g := fun r => r ^ 2) (measurable_id.pow_const 2) sq01 i
-  have h4 : Integrable (fun x : ℝ => 2 * ν.mean i * x) (ν.law i) := h1.const_mul _
-  have e : (fun x : ℝ => (x - ν.mean i) ^ 2) =
-      fun x => x ^ 2 - 2 * ν.mean i * x + ν.mean i ^ 2 := by funext x; ring
-  have h3 : Integrable (fun x : ℝ => x ^ 2 - 2 * ν.mean i * x) (ν.law i) :=
-    h2.sub (h1.const_mul _)
-  rw [e, integral_add h3 (integrable_const _), integral_sub h2 h4,
-    integral_const_mul, integral_const, probReal_univ, one_smul]
-  unfold StochasticBandit.mean
-  ring
+  have h : Var[fun x => x; ν.law i] = _ :=
+    variance_eq_sub (memLp_of_bounded (ae_mem ν hsupp i) aestronglyMeasurable_id 2)
+  rw [variance_eq_integral (X := fun x : ℝ => x) measurable_id.aemeasurable] at h
+  exact congrArg (· - ρ * ν.mean i) h
+
+-- For laws and entries in `[0, 1]`, `ρ ≥ 0` and `N ≥ 1`, the empirical mean-variance of `N` entries
+-- deviates from the mean-variance by at most the deviation of the average of their squares plus
+-- `2 + ρ` times that of their average.
+private theorem abs_mvHat_sub_le {ρ : ℝ} (hρ : 0 ≤ ρ) {x : ℕ → Fin K → ℝ}
+    (hx : ∀ m i, x m i ∈ Set.Icc (0 : ℝ) 1) (i : Fin K) {N : ℕ} (hN : 1 ≤ N) :
+    |mvHat ρ x i N - ((∫ y, (y - ν.mean i) ^ 2 ∂ν.law i) - ρ * ν.mean i)| ≤
+      dev ν (stat false) i N x + (2 + ρ) * dev ν (stat true) i N x := by
+  rw [mv_eq ν hsupp ρ i]
+  exact abs_mv_sub_le (avg_mem (stat_mem true) hx i hN)
+    (integral_mem ν hsupp (measurable_stat true) (stat_mem true) i) hρ
 
 end Bandit
 
@@ -1282,8 +1102,7 @@ private def devSet (g : ℝ → ℝ) (i : Fin K) (s : ℕ) : Set (ℕ → Fin K 
 -- The number of deviation events, of the averages and of the averages of the squares, at sizes
 -- `1, …, N`.
 private noncomputable def bad (x : ℕ → Fin K → ℝ) : ℝ :=
-  ∑ i, ∑ s ∈ Icc 1 (numPhases n),
-    ((devSet ν n (fun r => r) i s).indicator 1 x + (devSet ν n (fun r => r ^ 2) i s).indicator 1 x)
+  ∑ q ∈ univ ×ˢ Icc 1 (numPhases n) ×ˢ univ, (devSet ν n (stat q.2.2) q.1 q.2.1).indicator 1 x
 
 -- The deviation events are measurable.
 private theorem measurableSet_devSet {g : ℝ → ℝ} (hg : Measurable g) (i : Fin K) (s : ℕ) :
@@ -1293,73 +1112,39 @@ private theorem measurableSet_devSet {g : ℝ → ℝ} (hg : Measurable g) (i : 
 
 -- `bad` is nonnegative.
 private theorem bad_nonneg (x : ℕ → Fin K → ℝ) : 0 ≤ bad ν n x :=
-  sum_nonneg fun _ _ => sum_nonneg fun _ _ => add_nonneg
-    (Set.indicator_nonneg (fun _ _ => zero_le_one) _)
-    (Set.indicator_nonneg (fun _ _ => zero_le_one) _)
+  sum_nonneg fun _ _ => Set.indicator_nonneg (fun _ _ => zero_le_one) _
+
+-- The indicators of the deviation events of the two statistics are integrable.
+private theorem integrable_indicator_devSet (q : Fin K × ℕ × Bool) : Integrable
+    ((devSet ν n (stat q.2.2) q.1 q.2.1).indicator (1 : (ℕ → Fin K → ℝ) → ℝ)) (UCB.stackLaw ν) :=
+  (integrable_const (1 : ℝ)).indicator (measurableSet_devSet ν n (measurable_stat _) _ _)
 
 -- `bad` is integrable.
 private theorem integrable_bad : Integrable (bad ν n) (UCB.stackLaw ν) :=
-  integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun s _ =>
-    ((integrable_const (1 : ℝ)).indicator (measurableSet_devSet ν n measurable_id i s)).add
-      ((integrable_const (1 : ℝ)).indicator
-        (measurableSet_devSet ν n (measurable_id.pow_const 2) i s))
+  integrable_finsetSum _ fun q _ => integrable_indicator_devSet ν n q
 
 -- The expectation of `bad` is at most `4 K N / n²`.
 private theorem integral_bad_le (hsupp : ∀ i, ν.law i (Set.Icc 0 1)ᶜ = 0) (hn : 1 ≤ n) :
     ∫ x, bad ν n x ∂UCB.stackLaw ν ≤ K * numPhases n * (4 / (n : ℝ) ^ 2) := by
-  have hI : ∀ (g : ℝ → ℝ), Measurable g → ∀ i s,
-      Integrable ((devSet ν n g i s).indicator (1 : (ℕ → Fin K → ℝ) → ℝ)) (UCB.stackLaw ν) :=
-    fun g hg i s => (integrable_const (1 : ℝ)).indicator (measurableSet_devSet ν n hg i s)
-  have hInt : ∀ i s, Integrable (fun x => (devSet ν n (fun r => r) i s).indicator
-      (1 : (ℕ → Fin K → ℝ) → ℝ) x + (devSet ν n (fun r => r ^ 2) i s).indicator 1 x)
-      (UCB.stackLaw ν) := fun i s =>
-    (hI (fun r => r) measurable_id i s).add (hI (fun r => r ^ 2) (measurable_id.pow_const 2) i s)
   unfold bad
-  rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun s _ => hInt i s]
-  calc ∑ i, ∫ x, ∑ s ∈ Icc 1 (numPhases n), ((devSet ν n (fun r => r) i s).indicator 1 x +
-        (devSet ν n (fun r => r ^ 2) i s).indicator 1 x) ∂UCB.stackLaw ν
-      ≤ ∑ _i : Fin K, ∑ _s ∈ Icc 1 (numPhases n), (4 / (n : ℝ) ^ 2) := by
-        refine sum_le_sum fun i _ => ?_
-        rw [integral_finsetSum _ fun s _ => hInt i s]
-        refine sum_le_sum fun s hs => ?_
-        have hs1 := (mem_Icc.1 hs).1
-        rw [integral_add (hI (fun r => r) measurable_id i s)
-            (hI (fun r => r ^ 2) (measurable_id.pow_const 2) i s),
-          integral_indicator_one (measurableSet_devSet ν n (g := fun r => r) measurable_id i s),
-          integral_indicator_one (measurableSet_devSet ν n (g := fun r => r ^ 2)
-            (measurable_id.pow_const 2) i s)]
-        have h1 : (UCB.stackLaw ν).real (devSet ν n (fun r => r) i s) ≤ 2 / (n : ℝ) ^ 2 :=
-          prob_dev_le ν hsupp i (g := fun r => r) measurable_id id01 hn hs1
-        have h2 : (UCB.stackLaw ν).real (devSet ν n (fun r => r ^ 2) i s) ≤ 2 / (n : ℝ) ^ 2 :=
-          prob_dev_le ν hsupp i (g := fun r => r ^ 2) (measurable_id.pow_const 2) sq01 hn hs1
-        exact (add_le_add h1 h2).trans_eq (by ring)
-    _ = K * numPhases n * (4 / (n : ℝ) ^ 2) := by
-        simp only [sum_const, Nat.card_Icc, card_univ, Fintype.card_fin, nsmul_eq_mul,
-          add_tsub_cancel_right]
-        ring
+  rw [integral_finsetSum _ fun q _ => integrable_indicator_devSet ν n q]
+  refine (sum_le_card_nsmul _ _ (2 / (n : ℝ) ^ 2) fun q hq => ?_).trans_eq ?_
+  · rw [integral_indicator_one (measurableSet_devSet ν n (measurable_stat _) _ _)]
+    exact prob_dev_le ν hsupp q.1 (measurable_stat _) (stat_mem _) hn
+      (mem_Icc.1 (mem_product.1 (mem_product.1 hq).2).1).1
+  · simp only [card_product, card_univ, Fintype.card_fin, Nat.card_Icc, Nat.add_sub_cancel,
+      Fintype.card_bool, nsmul_eq_mul, Nat.cast_mul, Nat.cast_ofNat]
+    ring
 
 -- A deviation event at size `s ∈ [1, N]` contributes `1` to `bad`.
 private theorem one_le_bad {x : ℕ → Fin K → ℝ} {i : Fin K} {s : ℕ} (hs : s ∈ Icc 1 (numPhases n))
-    (h : x ∈ devSet ν n (fun r => r) i s ∨ x ∈ devSet ν n (fun r => r ^ 2) i s) :
-    1 ≤ bad ν n x := by
-  have hterm : 1 ≤ (devSet ν n (fun r => r) i s).indicator (1 : (ℕ → Fin K → ℝ) → ℝ) x +
-      (devSet ν n (fun r => r ^ 2) i s).indicator 1 x := by
-    have h0 := Set.indicator_nonneg (s := devSet ν n (fun r => r) i s)
-      (f := (1 : (ℕ → Fin K → ℝ) → ℝ)) (fun _ _ => zero_le_one) x
-    have h0' := Set.indicator_nonneg (s := devSet ν n (fun r => r ^ 2) i s)
-      (f := (1 : (ℕ → Fin K → ℝ) → ℝ)) (fun _ _ => zero_le_one) x
-    rcases h with h | h
-    · rw [Set.indicator_of_mem h]; simp only [Pi.one_apply]; linarith
-    · rw [Set.indicator_of_mem h (1 : (ℕ → Fin K → ℝ) → ℝ)]; simp only [Pi.one_apply]; linarith
-  refine hterm.trans ((single_le_sum (f := fun s => (devSet ν n (fun r => r) i s).indicator
-    (1 : (ℕ → Fin K → ℝ) → ℝ) x + (devSet ν n (fun r => r ^ 2) i s).indicator 1 x)
-    (fun s _ => add_nonneg (Set.indicator_nonneg (fun _ _ => zero_le_one) _)
-      (Set.indicator_nonneg (fun _ _ => zero_le_one) _)) hs).trans ?_)
-  exact single_le_sum (f := fun i => ∑ s ∈ Icc 1 (numPhases n),
-    ((devSet ν n (fun r => r) i s).indicator (1 : (ℕ → Fin K → ℝ) → ℝ) x +
-      (devSet ν n (fun r => r ^ 2) i s).indicator 1 x))
-    (fun i _ => sum_nonneg fun s _ => add_nonneg (Set.indicator_nonneg (fun _ _ => zero_le_one) _)
-      (Set.indicator_nonneg (fun _ _ => zero_le_one) _)) (mem_univ i)
+    {b : Bool} (h : x ∈ devSet ν n (stat b) i s) : 1 ≤ bad ν n x := by
+  have := single_le_sum (f := fun q : Fin K × ℕ × Bool =>
+    (devSet ν n (stat q.2.2) q.1 q.2.1).indicator (1 : (ℕ → Fin K → ℝ) → ℝ) x)
+    (fun _ _ => Set.indicator_nonneg (fun _ _ => zero_le_one) _)
+    (mem_product.2 ⟨mem_univ i, mem_product.2 ⟨hs, mem_univ b⟩⟩ :
+      (i, s, b) ∈ univ ×ˢ Icc 1 (numPhases n) ×ˢ univ)
+  rwa [Set.indicator_of_mem h] at this
 
 -- Outside the deviation events, on stacks with entries in `[0, 1]`, the good event holds.
 private theorem good_of_bad_lt (hsupp : ∀ i, ν.law i (Set.Icc 0 1)ᶜ = 0) {ρ : ℝ} (hρ : 0 ≤ ρ)
@@ -1367,39 +1152,17 @@ private theorem good_of_bad_lt (hsupp : ∀ i, ν.law i (Set.Icc 0 1)ᶜ = 0) {�
     Good n ρ (fun i => (∫ y, (y - ν.mean i) ^ 2 ∂ν.law i) - ρ * ν.mean i) x := by
   intro i s hs1 hsN
   have hsR : (0 : ℝ) < s := by exact_mod_cast hs1
-  have hsI : s ∈ Icc 1 (numPhases n) := mem_Icc.2 ⟨hs1, hsN⟩
-  have h1 : x ∉ devSet ν n (fun r => r) i s := fun h => absurd (one_le_bad ν n hsI (Or.inl h))
-    (not_le.2 hb)
-  have h2 : x ∉ devSet ν n (fun r => r ^ 2) i s := fun h => absurd (one_le_bad ν n hsI (Or.inr h))
-    (not_le.2 hb)
-  simp only [devSet, Set.mem_ofPred_eq, not_le] at h1 h2
-  set e := √(Real.log n / s)
-  set c1 := ∫ r, r ∂ν.law i
-  set c2 := ∫ r, r ^ 2 ∂ν.law i
-  set A1 := (∑ m ∈ range s, x m i) / s
-  set A2 := (∑ m ∈ range s, x m i ^ 2) / s
-  have hA1 : A1 ∈ Set.Icc (0 : ℝ) 1 := by
-    have h0 : 0 ≤ ∑ m ∈ range s, x m i := sum_nonneg fun m _ => (hx m i).1
-    have hle : ∑ m ∈ range s, x m i ≤ s := by
-      calc ∑ m ∈ range s, x m i ≤ ∑ _m ∈ range s, (1 : ℝ) := sum_le_sum fun m _ => (hx m i).2
-        _ = s := by simp
-    exact ⟨div_nonneg h0 hsR.le, (div_le_one hsR).2 hle⟩
-  have hc1 : c1 ∈ Set.Icc (0 : ℝ) 1 := integral_mem ν hsupp (g := fun r => r) measurable_id id01 i
-  have hd1 : |A1 - c1| < e := by
-    have : A1 - c1 = (∑ m ∈ range s, x m i - s * c1) / s := by simp only [A1]; field_simp
-    rw [this, abs_div, abs_of_pos hsR, div_lt_iff₀ hsR]; linarith [h1]
-  have hd2 : |A2 - c2| < e := by
-    have : A2 - c2 = (∑ m ∈ range s, x m i ^ 2 - s * c2) / s := by simp only [A2]; field_simp
-    rw [this, abs_div, abs_of_pos hsR, div_lt_iff₀ hsR]; linarith [h2]
-  have hmv : mvHat ρ x i s = A2 - A1 ^ 2 - ρ * A1 := rfl
-  simp only
-  rw [mv_eq ν hsupp ρ i, hmv, rad]
-  calc |A2 - A1 ^ 2 - ρ * A1 - (c2 - c1 ^ 2 - ρ * c1)| ≤ |A2 - c2| + (2 + ρ) * |A1 - c1| :=
-        abs_mv_sub_le hA1 hc1 hρ
-    _ < e + (2 + ρ) * e := by
-        have := mul_le_mul_of_nonneg_left hd1.le (show 0 ≤ 2 + ρ by linarith)
-        linarith
-    _ = (3 + ρ) * e := by ring
+  have hd : ∀ b, dev ν (stat b) i s x < √(Real.log n / s) := fun b => by
+    have h : x ∉ devSet ν n (stat b) i s := fun h =>
+      absurd (one_le_bad ν n (mem_Icc.2 ⟨hs1, hsN⟩) h) (not_le.2 hb)
+    simp only [devSet, Set.mem_ofPred_eq, not_le] at h
+    have e : (∑ m ∈ range s, stat b (x m i)) / s - ∫ r, stat b r ∂ν.law i =
+        (∑ m ∈ range s, stat b (x m i) - s * ∫ r, stat b r ∂ν.law i) / s := by field_simp
+    rw [dev, e, abs_div, abs_of_pos hsR, div_lt_iff₀ hsR]
+    linarith
+  refine (abs_mvHat_sub_le ν hsupp hρ hx i hs1).trans_lt ?_
+  rw [rad]
+  nlinarith [hd true, hd false]
 
 end Bad
 
@@ -1409,16 +1172,6 @@ section Deviation
 
 variable {K : ℕ} (ν : StochasticBandit K)
 
--- The empirical mean-variance of the stacks is measurable.
-private theorem measurable_mvHat (ρ : ℝ) (i : Fin K) (s : ℕ) :
-    Measurable fun x : ℕ → Fin K → ℝ => mvHat ρ x i s := by
-  have h1 : Measurable fun x : ℕ → Fin K → ℝ => ∑ m ∈ range s, x m i :=
-    Finset.measurable_sum _ fun m _ => measurable_coord m i
-  have h2 : Measurable fun x : ℕ → Fin K → ℝ => ∑ m ∈ range s, x m i ^ 2 :=
-    Finset.measurable_sum _ fun m _ => (measurable_coord m i).pow_const 2
-  exact ((h2.div_const _).sub ((h1.div_const _).pow_const 2)).sub
-    (measurable_const.mul (h1.div_const _))
-
 -- The expected sum over the arms of the deviations of `M̂_i(N)` is at most
 -- `K (3 + ρ) / (2 √N)`.
 private theorem integral_dev_le (hsupp : ∀ i, ν.law i (Set.Icc 0 1)ᶜ = 0) {ρ : ℝ} (hρ : 0 ≤ ρ)
@@ -1427,85 +1180,28 @@ private theorem integral_dev_le (hsupp : ∀ i, ν.law i (Set.Icc 0 1)ᶜ = 0) {
       ((∫ y, (y - ν.mean i) ^ 2 ∂ν.law i) - ρ * ν.mean i)|) (UCB.stackLaw ν) ∧
     ∫ x, ∑ i, |mvHat ρ x i N - ((∫ y, (y - ν.mean i) ^ 2 ∂ν.law i) - ρ * ν.mean i)|
       ∂UCB.stackLaw ν ≤ K * ((3 + ρ) / (2 * √N)) := by
-  have hNR : (0 : ℝ) < N := by exact_mod_cast hN
-  -- The two averages.
-  set D1 : Fin K → (ℕ → Fin K → ℝ) → ℝ := fun i x =>
-    |(∑ m ∈ range N, (fun r : ℝ => r) (x m i)) / N - ∫ r, (fun r : ℝ => r) r ∂ν.law i| with hD1
-  set D2 : Fin K → (ℕ → Fin K → ℝ) → ℝ := fun i x =>
-    |(∑ m ∈ range N, (fun r : ℝ => r ^ 2) (x m i)) / N - ∫ r, (fun r : ℝ => r ^ 2) r ∂ν.law i|
-    with hD2
-  have hm1 : ∀ i, Measurable (D1 i) := fun i => continuous_abs.measurable.comp
-    (((Finset.measurable_sum _ fun m _ => measurable_coord m i).div_const _).sub_const _)
-  have hm2 : ∀ i, Measurable (D2 i) := fun i => continuous_abs.measurable.comp
-    (((Finset.measurable_sum _ fun m _ => (measurable_coord m i).pow_const 2).div_const _).sub_const
-      _)
-  have hb1 : ∀ i, ∀ᵐ x ∂UCB.stackLaw ν, D1 i x ≤ 1 := fun i =>
-    (ae_coord_mem ν hsupp).mono fun x hx => by
-      have hc := integral_mem ν hsupp (g := fun r => r) measurable_id id01 i
-      have h0 : 0 ≤ ∑ m ∈ range N, x m i := sum_nonneg fun m _ => (hx m i).1
-      have hle : ∑ m ∈ range N, x m i ≤ N := by
-        calc ∑ m ∈ range N, x m i ≤ ∑ _m ∈ range N, (1 : ℝ) := sum_le_sum fun m _ => (hx m i).2
-          _ = N := by simp
-      have hA : (∑ m ∈ range N, x m i) / N ∈ Set.Icc (0 : ℝ) 1 :=
-        ⟨div_nonneg h0 hNR.le, (div_le_one hNR).2 hle⟩
-      simp only [hD1]
-      rw [abs_le]; constructor <;> linarith [hA.1, hA.2, hc.1, hc.2]
-  have hb2 : ∀ i, ∀ᵐ x ∂UCB.stackLaw ν, D2 i x ≤ 1 := fun i =>
-    (ae_coord_mem ν hsupp).mono fun x hx => by
-      have hc := integral_mem ν hsupp (g := fun r => r ^ 2) (measurable_id.pow_const 2) sq01 i
-      have h0 : 0 ≤ ∑ m ∈ range N, x m i ^ 2 := sum_nonneg fun m _ => sq_nonneg _
-      have hle : ∑ m ∈ range N, x m i ^ 2 ≤ N := by
-        calc ∑ m ∈ range N, x m i ^ 2 ≤ ∑ _m ∈ range N, (1 : ℝ) :=
-              sum_le_sum fun m _ => (sq01 _ (hx m i)).2
-          _ = N := by simp
-      have hA : (∑ m ∈ range N, x m i ^ 2) / N ∈ Set.Icc (0 : ℝ) 1 :=
-        ⟨div_nonneg h0 hNR.le, (div_le_one hNR).2 hle⟩
-      simp only [hD2]
-      rw [abs_le]; constructor <;> linarith [hA.1, hA.2, hc.1, hc.2]
-  have hi1 : ∀ i, Integrable (D1 i) (UCB.stackLaw ν) := fun i =>
-    (integrable_const (1 : ℝ)).mono' (hm1 i).aestronglyMeasurable ((hb1 i).mono fun x hx => by
-      rw [Real.norm_of_nonneg (abs_nonneg _)]; exact hx)
-  have hi2 : ∀ i, Integrable (D2 i) (UCB.stackLaw ν) := fun i =>
-    (integrable_const (1 : ℝ)).mono' (hm2 i).aestronglyMeasurable ((hb2 i).mono fun x hx => by
-      rw [Real.norm_of_nonneg (abs_nonneg _)]; exact hx)
-  have hi4 : ∀ i, Integrable (fun x => (2 + ρ) * D1 i x) (UCB.stackLaw ν) := fun i =>
-    (hi1 i).const_mul _
-  have hi3 : ∀ i, Integrable (fun x => D2 i x + (2 + ρ) * D1 i x) (UCB.stackLaw ν) := fun i =>
-    (hi2 i).add (hi4 i)
-  have hB : Integrable (fun x => ∑ i, (D2 i x + (2 + ρ) * D1 i x)) (UCB.stackLaw ν) :=
-    integrable_finsetSum _ fun i _ => hi3 i
+  have hd := fun b i => integral_dev_avg_le ν hsupp i (measurable_stat b) (stat_mem b) hN
+  have h1 := fun i => (hd true i).1.const_mul (2 + ρ)
+  have hB := integrable_finsetSum univ fun i _ => (hd false i).1.add (h1 i)
   have hpt : ∀ᵐ x ∂UCB.stackLaw ν, ∑ i, |mvHat ρ x i N -
-      ((∫ y, (y - ν.mean i) ^ 2 ∂ν.law i) - ρ * ν.mean i)| ≤ ∑ i, (D2 i x + (2 + ρ) * D1 i x) :=
-    (ae_coord_mem ν hsupp).mono fun x hx => sum_le_sum fun i _ => by
-      have hc := integral_mem ν hsupp (g := fun r => r) measurable_id id01 i
-      have h0 : 0 ≤ ∑ m ∈ range N, x m i := sum_nonneg fun m _ => (hx m i).1
-      have hle : ∑ m ∈ range N, x m i ≤ N := by
-        calc ∑ m ∈ range N, x m i ≤ ∑ _m ∈ range N, (1 : ℝ) := sum_le_sum fun m _ => (hx m i).2
-          _ = N := by simp
-      have hA : (∑ m ∈ range N, x m i) / N ∈ Set.Icc (0 : ℝ) 1 :=
-        ⟨div_nonneg h0 hNR.le, (div_le_one hNR).2 hle⟩
-      rw [mv_eq ν hsupp ρ i]
-      exact abs_mv_sub_le hA hc hρ
+      ((∫ y, (y - ν.mean i) ^ 2 ∂ν.law i) - ρ * ν.mean i)| ≤
+      ∑ i, (dev ν (stat false) i N x + (2 + ρ) * dev ν (stat true) i N x) :=
+    (ae_coord_mem ν hsupp).mono fun x hx => sum_le_sum fun i _ =>
+      abs_mvHat_sub_le ν hsupp hρ hx i hN
   have hL : Integrable (fun x => ∑ i, |mvHat ρ x i N -
       ((∫ y, (y - ν.mean i) ^ 2 ∂ν.law i) - ρ * ν.mean i)|) (UCB.stackLaw ν) :=
     hB.mono' ((Finset.measurable_sum _ fun i _ => continuous_abs.measurable.comp
-      ((measurable_mvHat ρ i N).sub_const _)).aestronglyMeasurable)
+      ((measurable_mvHat measurable_coord ρ i N).sub_const _)).aestronglyMeasurable)
       (hpt.mono fun x hx => by
-        rw [Real.norm_of_nonneg (sum_nonneg fun i _ => abs_nonneg _)]; exact hx)
+        rwa [Real.norm_of_nonneg (sum_nonneg fun i _ => abs_nonneg _)])
   refine ⟨hL, (integral_mono_ae hL hB hpt).trans ?_⟩
-  rw [integral_finsetSum _ fun i _ => hi3 i]
-  calc ∑ i, ∫ x, (D2 i x + (2 + ρ) * D1 i x) ∂UCB.stackLaw ν
-      ≤ ∑ _i : Fin K, (1 / (2 * √N) + (2 + ρ) * (1 / (2 * √N))) := by
-        refine sum_le_sum fun i _ => ?_
-        rw [integral_add (hi2 i) (hi4 i), integral_const_mul]
-        have h1 : ∫ x, D1 i x ∂UCB.stackLaw ν ≤ 1 / (2 * √N) :=
-          integral_abs_avg_le ν hsupp i (g := fun r => r) measurable_id id01 hN
-        have h2 : ∫ x, D2 i x ∂UCB.stackLaw ν ≤ 1 / (2 * √N) :=
-          integral_abs_avg_le ν hsupp i (g := fun r => r ^ 2) (measurable_id.pow_const 2) sq01 hN
-        have := mul_le_mul_of_nonneg_left h1 (show 0 ≤ 2 + ρ by linarith)
-        linarith
-    _ = K * ((3 + ρ) / (2 * √N)) := by
-        rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
+  rw [integral_finsetSum _ fun i _ => (hd false i).1.add (h1 i)]
+  refine (sum_le_card_nsmul _ _ ((3 + ρ) / (2 * √N)) fun i _ => ?_).trans_eq (by simp)
+  rw [integral_add' (hd false i).1 (h1 i), integral_const_mul]
+  calc _ ≤ 1 / (2 * √N) + (2 + ρ) * (1 / (2 * √N)) := by
+        gcongr
+        exacts [(hd false i).2, (hd true i).2]
+    _ = (3 + ρ) / (2 * √N) := by ring
 
 end Deviation
 
@@ -1536,7 +1232,7 @@ private noncomputable def playsOf (n : ℕ) (ρ : ℝ) (x : ℕ → Fin K → �
 include hsupp in
 omit [NeZero K] in
 private theorem mean_mem (i : Fin K) : ν.mean i ∈ Set.Icc (0 : ℝ) 1 :=
-  integral_mem ν hsupp (g := fun r => r) measurable_id id01 i
+  integral_mem ν hsupp (measurable_stat true) (stat_mem true) i
 
 -- The mean-variances lie in `[-ρ, 1/4]`.
 include hsupp hρ in
@@ -1545,8 +1241,8 @@ private theorem mvOf_mem (i : Fin K) : mvOf ν ρ i ∈ Set.Icc (-ρ) (1 / 4) :=
   have hc1 := mean_mem ν hsupp i
   have hv : 0 ≤ ∫ y, (y - ν.mean i) ^ 2 ∂ν.law i := integral_nonneg fun y => sq_nonneg _
   have h2 : ∫ r, r ^ 2 ∂ν.law i ≤ ∫ r, r ∂ν.law i :=
-    integral_mono_ae (integrable_of_mem ν hsupp (g := fun r => r ^ 2) (measurable_id.pow_const 2)
-      sq01 i) (integrable_of_mem ν hsupp (g := fun r => r) measurable_id id01 i)
+    integral_mono_ae (integrable_of_mem ν hsupp (measurable_stat false) (stat_mem false) i)
+      (integrable_of_mem ν hsupp (measurable_stat true) (stat_mem true) i)
       ((ae_mem ν hsupp i).mono fun r hr => by nlinarith [hr.1, hr.2])
   have e := mv_eq ν hsupp ρ i
   have hm : ν.mean i = ∫ r, r ∂ν.law i := rfl
@@ -1642,10 +1338,7 @@ private theorem regret_le_path2 {x : ℕ → Fin K → ℝ} (hx : ∀ m i, x m i
         (exitPhase n ρ (mvOf ν ρ i - mvOf ν ρ istar) : ℝ) +
       (1 / 4 + ρ + 2) * ((if 2 ≤ K then 1 else 0) * bad ν n x) := by
   have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-  have hle : ∀ j, mvOf ν ρ istar ≤ mvOf ν ρ j := fun j => by
-    by_cases h : j = istar
-    · rw [h]
-    · exact (hbest j h).le
+  have hle : ∀ j, mvOf ν ρ istar ≤ mvOf ν ρ j := fun j => by grind
   have hinf : univ.inf' univ_nonempty (mvOf ν ρ) = mvOf ν ρ istar :=
     le_antisymm (inf'_le _ (mem_univ _)) (le_inf' _ _ fun j _ => hle j)
   have hgap0 : gapOf ν ρ istar = 0 := by unfold gapOf; rw [hinf, sub_self]
@@ -1685,11 +1378,7 @@ private theorem regret_le_path2 {x : ℕ → Fin K → ℝ} (hx : ∀ m i, x m i
       unfold regExpr at hc ⊢
       linarith
     · -- One arm: nothing else is played.
-      have hK1 : univ.erase istar = ∅ := by
-        rw [Finset.eq_empty_iff_forall_notMem]
-        intro i hi
-        exact ne_of_mem_erase hi (Subsingleton.elim (h := Fin.subsingleton_iff_le_one.2
-          (by omega)) i istar)
+      have hK1 : univ.erase istar = ∅ := by grind
       rw [hK1, sum_empty, mul_zero] at h
       unfold regExpr
       linarith [mul_nonneg hDn hE0]
@@ -1814,17 +1503,13 @@ theorem meanVariance_elimination_regret_le (K : ℕ) [NeZero K] {ρ : ℝ} (hρ 
     rw [integral_canonicalLaw_eq_integral_detRun ν _ (measurable_polArm n ρ) (fun t => rfl) n hRm]
     rfl
   have hRint : Integrable (fun x => regExpr n (playsOf n ρ x) (gapOf ν ρ) ν.mean)
-      (UCB.stackLaw ν) := by
-    refine (integrable_const (1 / 4 + ρ + 2)).mono'
-      (hRm.comp (measurable_detRun (measurable_polArm n ρ) n)).aestronglyMeasurable
-      (ae_of_all _ fun x => ?_)
-    have h0 := regret_nonneg' (playsOf n ρ x) (gapOf ν ρ) ν.mean hnR (fun i => Nat.cast_nonneg _)
-      (fun i => (gapOf_mem ν hsupp hρ i).1)
-    have h1 := regret_le_crude (playsOf n ρ x) (gapOf ν ρ) ν.mean hnR (fun i => Nat.cast_nonneg _)
-      (sum_playsOf x) (fun i => (gapOf_mem ν hsupp hρ i).2) (sq_mean_sub_le ν hsupp)
-    change ‖regExpr n (playsOf n ρ x) (gapOf ν ρ) ν.mean‖ ≤ _
-    rw [Real.norm_of_nonneg (show 0 ≤ regExpr n (playsOf n ρ x) (gapOf ν ρ) ν.mean from h0)]
-    exact h1
+      (UCB.stackLaw ν) :=
+    Integrable.of_mem_Icc 0 (1 / 4 + ρ + 2)
+      (hRm.comp (measurable_detRun (measurable_polArm n ρ) n)).aemeasurable
+      (ae_of_all _ fun x => ⟨regret_nonneg' (playsOf n ρ x) (gapOf ν ρ) ν.mean hnR
+        (fun i => Nat.cast_nonneg _) (fun i => (gapOf_mem ν hsupp hρ i).1),
+        regret_le_crude (playsOf n ρ x) (gapOf ν ρ) ν.mean hnR (fun i => Nat.cast_nonneg _)
+        (sum_playsOf x) (fun i => (gapOf_mem ν hsupp hρ i).2) (sq_mean_sub_le ν hsupp)⟩)
   have hbad := integral_bad_le ν n hsupp hn
   rw [hE]
   refine ⟨?_, fun istar hbest hcond => ?_⟩
@@ -1892,9 +1577,7 @@ theorem meanVariance_elimination_regret_le (K : ℕ) [NeZero K] {ρ : ℝ} (hρ 
                 ← mul_assoc, ← mul_assoc]
               have : 0 ≤ 1 / u ^ 3 := by positivity
               nlinarith
-      · rw [zero_mul]
-        have hK1 : (1 : ℝ) ≤ K := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne K)
-        exact mul_nonneg (by linarith) (by positivity)
+      · simp_all
     calc ∫ x, regExpr n (playsOf n ρ x) (gapOf ν ρ) ν.mean ∂UCB.stackLaw ν
         ≤ ∫ x, (B + (1 / 4 + ρ + 2) * ((if 2 ≤ K then 1 else 0) * bad ν n x)) ∂UCB.stackLaw ν :=
           integral_mono_ae hRint ((integrable_const B).add hBb)
