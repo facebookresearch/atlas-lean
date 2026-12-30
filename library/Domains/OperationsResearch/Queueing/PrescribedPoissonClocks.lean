@@ -232,10 +232,9 @@ private lemma valid (f : Bool) (M : ℕ) (a d : ℝ≥0) : (channels f M a d).Is
 
 private lemma rate_eq (f : Bool) (M : ℕ) (a d : ℝ≥0) : generator f M a d =
     if f then finiteSourceRateMatrix M a d else mm1kRateMatrix M a d := by
-  ext i j; have hi : i.val ≤ M := by have := i.isLt; omega
-  have hj : j.val ≤ M := by have := j.isLt; omega
+  ext i j
   cases f <;> simp only [Bool.false_eq_true, ite_false, ite_true, finiteSourceRateMatrix,
-    mm1kRateMatrix, Matrix.of_apply, generator, upwardRate, downwardRate, Nat.cast_sub hi,
+    mm1kRateMatrix, Matrix.of_apply, generator, upwardRate, downwardRate, Nat.cast_sub i.is_le,
     Fin.ext_iff]
     <;> split_ifs <;> first | (exfalso; omega) | rfl | ring_nf
   all_goals
@@ -274,10 +273,7 @@ private lemma intertwine (f : Bool) (M : ℕ) (a d : ℝ≥0) :
   simp only [observe, ite_mul, one_mul, zero_mul, sum_ite_eq, channels, generator, upwardRate,
     downwardRate, busy, supply]
   rcases x with ⟨i, b⟩; dsimp only
-  have h : i.val ≤ M := by have := i.isLt; omega
-  have hj : j.val ≤ M := by have := j.isLt; omega
-  have hi : i ∈ (Finset.univ : Finset (Occ M)) := Finset.mem_univ _
-  simp only [hi, ite_true]
+  simp only [Finset.mem_univ, ite_true]
   have u : up i = j ↔ min (i.val + 1) M = j.val := Fin.ext_iff
   have e : down i = j ↔ i.val - 1 = j.val := Fin.ext_iff
   simp only [u, e, Fin.ext_iff]
@@ -321,9 +317,12 @@ private lemma Tape.fire {e : ℕ → ℝ} {k : ℕ} {u r : ℝ} {z : ℕ → ℝ
   · rw [arrival_succ e (k + 1), h.next, h.unused, Nat.add_zero]
   · intro j; unfold seqTail; rw [h.unused]; congr 1; omega
 
-private lemma Tape.wait {e : ℕ → ℝ} {k : ℕ} {u r g : ℝ} {z : ℕ → ℝ} (h : Tape e k u r z) (h0 : 0 ≤
-    g) (hlt : g < r) : Tape e k (u + g) (r - g) z := by
-  exact ⟨by linarith [h.last], by linarith [h.next], sub_pos.mpr hlt, h.unused⟩
+private lemma Tape.wait {e : ℕ → ℝ} {k : ℕ} {u r p q v : ℝ} {z : ℕ → ℝ} (h : Tape e k u r z)
+    (hp : 0 ≤ p) (hq : 0 < q) (hv : 0 ≤ v) (hlt : p * v < q * r) :
+    Tape e k (u + p * (v / q)) (r - p * (v / q)) z := by
+  have h0 : 0 ≤ p * (v / q) := mul_nonneg hp (div_nonneg hv hq.le)
+  have g : p * (v / q) < r := by rwa [mul_div_assoc', div_lt_iff₀ hq, mul_comm r]
+  exact ⟨by linarith [h.last], by linarith [h.next], sub_pos.mpr g, h.unused⟩
 section
 variable {ι : Type*} (K : TwoChannel ι)
 
@@ -360,16 +359,12 @@ private lemma tape_step {y : ι} {c : ClockConfig} {e₁ e₂ : ℕ → ℝ} {i 
       K.rate₂ y * c.1.1 then 1 else 0)) (v + K.rate₂ y * h) z.1.2 z.2.2) := by
   dsimp only; rw [TwoChannel.dur, ite_eq_right hy]
   rcases hK.jump_cases hy t₁.pos t₂.pos with ⟨h, ha⟩ | ⟨h, h', hb⟩ | ⟨h, h', ha, hb, eq⟩
-  · have g : K.rate₂ y * (c.1.1 / K.rate₁ y) < c.1.2 := by rwa [mul_div_assoc', div_lt_iff₀ ha,
-      mul_comm _ (K.rate₁ y)]
-    simp only [TwoChannel.nextClock, TwoChannel.hold, hy, h, h.le, not_le.mpr h, ↓reduceIte,
+  · simp only [TwoChannel.nextClock, TwoChannel.hold, hy, h, h.le, not_le.mpr h, ↓reduceIte,
       Nat.add_zero, mul_div_cancel₀ _ ha.ne']
-    exact ⟨t₁.fire p₁, t₂.wait (mul_nonneg (hK.rate₂_nonneg _) (div_nonneg t₁.pos.le ha.le)) g⟩
-  · have g : K.rate₁ y * (c.1.2 / K.rate₂ y) < c.1.1 := by rwa [mul_div_assoc', div_lt_iff₀ hb,
-      mul_comm _ (K.rate₂ y)]
-    simp only [TwoChannel.nextClock, TwoChannel.hold, hy, h, h', h'.le, not_le.mpr h', ↓reduceIte,
+    exact ⟨t₁.fire p₁, t₂.wait (hK.rate₂_nonneg _) ha t₁.pos.le h⟩
+  · simp only [TwoChannel.nextClock, TwoChannel.hold, hy, h, h', h'.le, not_le.mpr h', ↓reduceIte,
       Nat.add_zero, mul_div_cancel₀ _ hb.ne']
-    exact ⟨t₁.wait (mul_nonneg (hK.rate₁_nonneg _) (div_nonneg t₂.pos.le hb.le)) g, t₂.fire p₂⟩
+    exact ⟨t₁.wait (hK.rate₁_nonneg _) hb t₂.pos.le h', t₂.fire p₂⟩
   · simp only [TwoChannel.nextClock, TwoChannel.hold, hy, h, h', le_of_not_gt h, le_of_not_gt h',
       ↓reduceIte, eq, mul_div_cancel₀ _ ha.ne']
     exact ⟨t₁.fire p₁, t₂.fire p₂⟩
@@ -409,6 +404,10 @@ private lemma active {M : ℕ} (hM : 0 < M) (f : Bool) {a d : ℝ≥0} (ha : 0 <
     · change 0 < 1 * (a : ℝ); rwa [one_mul]
     · change 0 < ((M - i.val : ℕ) : ℝ) * a
       rw [z, Nat.sub_zero]; exact mul_pos (Nat.cast_pos.mpr hM) ar
+
+private lemma pos_of_busy {M : ℕ} {i : Occ M} {d : ℝ≥0} (h : 0 < busy i * d) : 0 < i.val := by
+  by_contra! bad
+  simp [busy, not_lt.mpr bad] at h
 
 private lemma bounded_rates (f : Bool) (M : ℕ) (a d : ℝ≥0) (x : Marked M) :
     (channels f M a d).rate₁ x ≤ (M + 1 : ℕ) * a ∧ (channels f M a d).rate₂ x ≤ d := by
@@ -538,11 +537,11 @@ private lemma represents {N : ℝ≥0 → Ω → ℕ} {r : ℝ≥0} (hr : 0 < r)
   rw [sum_gap, mul_le_mul_iff_right₀ (NNReal.coe_pos.mpr hr), NNReal.coe_le_coe]
   exact hit_iff hm hp hc k t
 
-private lemma Represents.bracket {N : ℝ≥0 → ℕ} {r : ℝ≥0} {e : ℕ → ℝ} (h : Represents N r e) {k :
-    ℕ} {t : ℝ≥0} (h1 : arrival e k ≤ r * (t : ℝ)) (h2 : (r : ℝ) * t < arrival e (k + 1)) : N t =
-    k := by
-  have h₁ := (h.level k t).mp h1
-  have h₂ := mt (h.level (k + 1) t).mpr (not_le.mpr h2)
+private lemma Represents.count_eq {N : ℝ≥0 → ℕ} {r : ℝ≥0} {e z : ℕ → ℝ} (h : Represents N r e)
+    {k : ℕ} {u s v : ℝ} {t : ℝ≥0} (T : Tape e k u s z) (ht : r * (t : ℝ) = u + v)
+    (hv : 0 ≤ v ∧ v < s) : N t = k := by
+  have h₁ := (h.level k t).mp (by linarith [T.last])
+  have h₂ := mt (h.level (k + 1) t).mpr (by linarith [T.next])
   omega
 section
 variable {M : ℕ} {f : Bool} {a d : ℝ≥0} {x : Marked M} {e₁ e₂ : ℕ → ℝ}
@@ -553,6 +552,10 @@ private lemma duration_pos (hM : 0 < M) (ha : 0 < a) (hd : 0 < d) (h₁ : ∀ k,
   rw [dur, TwoChannel.dur, ite_eq_right (active hM f ha hd _)]
   exact ((valid f M a d).hold_bounds (active hM f ha hd _) T.1.pos T.2.pos).1
 
+private lemma coe_eventTime (hM : 0 < M) (ha : 0 < a) (hd : 0 < d) (h₁ : ∀ k, 0 < e₁ k)
+    (h₂ : ∀ k, 0 < e₂ k) (n : ℕ) : ((E f a d x e₁ e₂ n).toNNReal : ℝ) = E f a d x e₁ e₂ n :=
+  Real.coe_toNNReal _ (sum_nonneg fun k _ ↦ (duration_pos hM ha hd h₁ h₂ k).le)
+
 -- At a finite deadline the two original clocks have made only finitely many rings.
 -- Every marked event consumes at least one of them, including a lost attempt.
 private lemma epochs {A D : ℝ≥0 → ℕ} (hA : Represents A a e₁) (hD : Represents D d e₂) (hM : 0 < M)
@@ -560,8 +563,8 @@ private lemma epochs {A D : ℝ≥0 → ℕ} (hA : Represents A a e₁) (hD : Re
     Epochs (fun n ↦ (E f a d x e₁ e₂ n).toNNReal) (Y f a d x e₁ e₂) (path f a d x e₁ e₂) := by
   let p := cfg x e₁ e₂; let L := K (M := M) f a d
   have hpos := duration_pos (f := f) (x := x) hM ha hd hA.gaps hD.gaps
-  have nn (n : ℕ) : 0 ≤ L.eventTime p n := sum_nonneg fun k _ ↦ (hpos k).le
-  have cn (n : ℕ) : ((L.eventTime p n).toNNReal : ℝ) = L.eventTime p n := Real.coe_toNNReal _ (nn n)
+  have cn (n : ℕ) : ((L.eventTime p n).toNNReal : ℝ) = L.eventTime p n :=
+    coe_eventTime hM ha hd hA.gaps hD.gaps n
   refine ⟨by simp [E, TwoChannel.eventTime], strictMono_nat_of_lt_succ (fun n ↦ ?_), fun t ↦
     ?_, fun n t h h' ↦ ?_⟩
   · change (L.eventTime p n).toNNReal < (L.eventTime p (n + 1)).toNNReal
@@ -571,22 +574,14 @@ private lemma epochs {A D : ℝ≥0 → ℕ} (hA : Represents A a e₁) (hD : Re
     refine ⟨n, ?_⟩; by_contra! bad
     have time : L.eventTime p n ≤ t := by rw [← cn]; exact NNReal.coe_le_coe.mpr bad
     have T := tapes L (valid ..) (active hM f ha hd) x hA.gaps hD.gaps n
-    have b₁ : L.internal₁ p n ≤ (m : ℝ) * a * L.eventTime p n := by
-      unfold TwoChannel.internal₁ TwoChannel.eventTime
-      rw [mul_sum]
-      apply sum_le_sum
-      intro k _
-      exact mul_le_mul_of_nonneg_right (bounded_rates f M a d _).1 (hpos k).le
-    have b₂ : L.internal₂ p n ≤ (d : ℝ) * L.eventTime p n := by
-      unfold TwoChannel.internal₂ TwoChannel.eventTime
-      rw [mul_sum]
-      apply sum_le_sum
-      intro k _
-      exact mul_le_mul_of_nonneg_right (bounded_rates f M a d _).2 (hpos k).le
-    have le₁ := (hA.level _ (m * t)).mp (T.1.last.trans (b₁.trans (by
-      rw [NNReal.coe_mul, ← mul_assoc, mul_comm (a : ℝ) (m : ℝ)]
-      exact mul_le_mul_of_nonneg_left time (mul_nonneg m.2 a.2))))
-    have le₂ := (hD.level _ t).mp (T.2.last.trans (b₂.trans (mul_le_mul_of_nonneg_left time d.2)))
+    have internal_le (ρ : Marked M → ℝ) (c : ℝ≥0) (h : ∀ y, ρ y ≤ c) : ∑ k ∈ range n,
+        ρ (L.config k p).1 * L.dur (L.config k p).1 (L.config k p).2.1 ≤ c * t := by
+      refine (sum_le_sum fun k _ ↦ mul_le_mul_of_nonneg_right (h _) (hpos k).le).trans ?_
+      rw [← mul_sum]; exact mul_le_mul_of_nonneg_left time c.2
+    have le₁ := (hA.level _ (m * t)).mp (T.1.last.trans ((internal_le _ (m * a) fun y ↦
+      (bounded_rates f M a d y).1).trans_eq (by push_cast; ring)))
+    have le₂ := (hD.level _ t).mp (T.2.last.trans (internal_le _ d fun y ↦
+      (bounded_rates f M a d y).2))
     have sum := ticks_cover L p n
     change n ≤ k₁ L p n + k₂ L p n at sum
     change k₁ L p n ≤ A (m * t) at le₁
@@ -613,8 +608,7 @@ private lemma time_integrals {A D : ℝ≥0 → ℕ} (hA : Represents A a e₁) 
   have h := epochs (f := f) (x := x) hA hD hM ha hd
   have hm : Measurable (path f a d x e₁ e₂) := measurable_ctmcPath_uncurry x |>.comp
     (measurable_id.prodMk measurable_const)
-  have hp := duration_pos (f := f) (x := x) hM ha hd hA.gaps hD.gaps
-  have nn (n : ℕ) : 0 ≤ E f a d x e₁ e₂ n := sum_nonneg fun k _ ↦ (hp k).le
+  have cn := coe_eventTime (f := f) (x := x) hM ha hd hA.gaps hD.gaps
   have eq (r : ℝ) (g : Occ M → ℝ) (h0 : ∀ i, 0 ≤ g i) : r * (elapsed M (fun u (_ : Unit) ↦
     z u) g t () : ℝ) =
       ∑ j ∈ range n, (g (Y f a d x e₁ e₂ j).1 * r) * dur f a d x e₁ e₂ j + (g y.1 * r) * (t - s) :=
@@ -625,8 +619,6 @@ private lemma time_integrals {A D : ℝ≥0 → ℕ} (hA : Represents A a e₁) 
     unfold elapsed
     rw [Real.coe_toNNReal _ pos]
     rw [show (∫ u in (0 : ℝ)..t, g (z u.toNNReal)) = _ from ir]
-    have cn (j : ℕ) : ((E f a d x e₁ e₂ j).toNNReal : ℝ) = E f a d x e₁ e₂ j :=
-      Real.coe_toNNReal _ (nn j)
     simp only [cn]
     simp only [E, TwoChannel.eventTime_succ, add_sub_cancel_left]
     rw [mul_add, mul_sum]
@@ -656,15 +648,14 @@ private lemma segment_counts (hA : Represents A a e₁) (hD : Represents D d e�
   let b := dur f a d x e₁ e₂ n; let δ := (t : ℝ) - E f a d x e₁ e₂ n
   have T := tapes L (valid ..) (active hM f ha hd) x hA.gaps hD.gaps n
   have H := (valid f M a d).hold_bounds (active hM f ha hd y) T.1.pos T.2.pos
-  have nn (k : ℕ) : 0 ≤ E f a d x e₁ e₂ k := sum_nonneg fun j _ ↦ (duration_pos (f := f) (x :=
-    x) hM ha hd hA.gaps hD.gaps j).le
+  have cn := coe_eventTime (f := f) (x := x) hM ha hd hA.gaps hD.gaps
   have dl : 0 ≤ δ := by
     change 0 ≤ (t : ℝ) - _
     rw [sub_nonneg]
-    simpa only [Real.coe_toNNReal _ (nn n)] using (NNReal.coe_le_coe.mpr lo)
+    simpa only [cn] using (NNReal.coe_le_coe.mpr lo)
   have du : δ < L.hold y r := by
     have hi' := NNReal.coe_lt_coe.mpr hi
-    rw [Real.coe_toNNReal _ (nn _)] at hi'
+    rw [cn] at hi'
     change (t : ℝ) < L.eventTime (cfg x e₁ e₂) (n + 1) at hi'
     rw [TwoChannel.eventTime_succ, TwoChannel.dur, ite_eq_right (active hM f ha hd y)] at hi'
     change (t : ℝ) - L.eventTime (cfg x e₁ e₂) n < L.hold y r
@@ -678,13 +669,7 @@ private lemma segment_counts (hA : Represents A a e₁) (hD : Represents D d e�
   have b₁ := between _ _ ((valid f M a d).rate₁_nonneg y) T.1.pos H.2.1
   have b₂ := between _ _ ((valid f M a d).rate₂_nonneg y) T.2.pos H.2.2
   have I := time_integrals (f := f) (x := x) hA hD hM ha hd n t lo hi.le
-  constructor
-  · apply hA.bracket <;> rw [I.1]
-    · exact T.1.last.trans (le_add_of_nonneg_right b₁.1)
-    · exact (add_lt_add_right b₁.2 _).trans_eq T.1.next
-  · apply hD.bracket <;> rw [I.2]
-    · exact T.2.last.trans (le_add_of_nonneg_right b₂.1)
-    · exact (add_lt_add_right b₂.2 _).trans_eq T.2.next
+  exact ⟨hA.count_eq T.1 I.1 b₁, hD.count_eq T.2 I.2 b₂⟩
 
 -- The loss clock uses calendar time even while full. Its actual hitting time, not a
 -- fresh arrival with the same law, is the epoch at which the acceptance test is applied.
@@ -769,18 +754,12 @@ private lemma balance_epoch (hA : Represents A a e₁) (hD : Represents D d e₂
       rw [h₁, add₁ h₁ hp]
       simp only [TwoChannel.next, hq, ite_false, h, ite_true, hit₂, not_le.mpr h, Nat.add_zero]
       change min (y.1.val + 1) M + j = _; have := y.1.isLt; split_ifs <;> omega
-    · have hn : 0 < y.1.val := by
-        by_contra! bad
-        change 0 < busy y.1 * d at hp
-        simp [busy, not_lt.mpr bad] at hp
+    · have hn : 0 < y.1.val := pos_of_busy hp
       simp only [TwoChannel.next, hq, ite_false, h, h', ite_true, hit₁, hit₂, not_le.mpr h', h'.le,
         Nat.add_zero]
       change (y.1.val - 1) + (j + 1) = _
       omega
-    · have hn : 0 < y.1.val := by
-        by_contra! bad
-        change 0 < busy y.1 * d at hp'
-        simp [busy, not_lt.mpr bad] at hp'
+    · have hn : 0 < y.1.val := pos_of_busy hp'
       have h₁ : hit₁ L y r = 1 := ite_eq_left (not_lt.mp h')
       rw [h₁, add₁ h₁ hp]
       simp only [TwoChannel.next, hq, ite_false, h, h', hit₂, not_lt.mp h, ite_true]
@@ -879,28 +858,32 @@ omit [Fintype S] [DecidableEq S] [DiscreteMeasurableSpace S] in
 private lemma shift_m (s : ℝ≥0) : Measurable (shift (S := S) s) := measurable_pi_iff.mpr fun _ ↦
     measurable_pi_apply _
 
+private def pinned (s : ℝ≥0) (k : S) (B : Set (ℝ≥0 → S)) : Set (ℝ≥0 → S) :=
+    {w | w s = k ∧ shift s w ∈ B}
+
+omit [Fintype S] [DecidableEq S] in
+private lemma pinned_m [Countable S] (s : ℝ≥0) (k : S) {B : Set (ℝ≥0 → S)} (hB : MeasurableSet B) :
+    MeasurableSet (pinned s k B) :=
+    (measurableSet_eq_fun (measurable_pi_apply s) measurable_const).inter (shift_m _ hB)
+
 private lemma restart {Q : Matrix S S ℝ} (hQ : IsRateMatrix Q) (i k : S) (s : ℝ≥0) {B : Set (ℝ≥0 →
     S)} (hB : MeasurableSet B) :
-    (law hQ i).real {w | w s = k ∧ shift s w ∈ B} = ctmcTransition Q s i k * (law hQ k).real B := by
+    (law hQ i).real (pinned s k B) = ctmcTransition Q s i k * (law hQ k).real B := by
   have hm (i : S) : Measurable fun w t ↦ ctmcPath Q i w t := measurable_pi_iff.mpr
     (measurable_ctmcPath i)
-  have he : MeasurableSet {w : ℝ≥0 → S | w s = k ∧ shift s w ∈ B} :=
-    (measurableSet_eq_fun (measurable_pi_apply s) measurable_const).inter (shift_m s hB)
-  simp only [law, measureReal_def, Measure.map_apply (hm _) he, Measure.map_apply (hm _) hB]
+  simp only [law, measureReal_def, Measure.map_apply (hm _) (pinned_m s k hB),
+    Measure.map_apply (hm _) hB]
   exact hQ.ctmcInputMeasure_real_ctmcPath_add i k s hB
 
 private def pattern {s : ℝ≥0} (I : Finset (Set.Iic s)) (b : Set.Iic s → S) (r : ℝ≥0) (k : S) (B :
     Set (ℝ≥0 → S)) : Set (ℝ≥0 → S) :=
-  {w | (∀ v ∈ I, w (v.val - r) = b v) ∧ w (s - r) = k ∧ shift (s - r) w ∈ B}
+  {w | ∀ v ∈ I, w (v.val - r) = b v} ∩ pinned (s - r) k B
 
 omit [Fintype S] [DecidableEq S] in
 private lemma pat_m [Countable S] {s : ℝ≥0} (I : Finset (Set.Iic s)) (b : Set.Iic s → S)
     (r : ℝ≥0) (k : S) {B : Set (ℝ≥0 → S)} (hB : MeasurableSet B) :
     MeasurableSet (pattern I b r k B) := by
-  unfold pattern
-  apply MeasurableSet.inter (s₁ := {w : ℝ≥0 → S | ∀ v ∈ I, w (v.val - r) = b v}) _
-    ((measurableSet_eq_fun (measurable_pi_apply (s - r)) (measurable_const (a := k))).inter
-      (shift_m (s - r) hB))
+  refine MeasurableSet.inter ?_ (pinned_m (s - r) k hB)
   simp only [Set.ofPred_forall]
   exact MeasurableSet.biInter (Finset.countable_toSet I) (fun v _ ↦
     measurableSet_eq_fun (measurable_pi_apply _) measurable_const)
@@ -918,7 +901,8 @@ private lemma pat_insert {Q : Matrix S S ℝ} (hQ : IsRateMatrix Q) {s : ℝ≥0
     funext t
     dsimp [shift]
     rw [← add_assoc, sub s v.2]
-  simp only [Finset.forall_mem_insert, Set.mem_ofPred_eq, pattern, sh, shift, sub s v.2]
+  simp only [Finset.forall_mem_insert, Set.mem_ofPred_eq, pattern, pinned, Set.mem_inter_iff, sh,
+    shift, sub s v.2]
   constructor
   · rintro ⟨⟨hv, hh⟩, hk, hb⟩
     exact ⟨hv, fun u hu ↦ by rw [sub _ (hmin u hu).le]; exact hh u hu, hk, hb⟩
@@ -934,7 +918,8 @@ private lemma atom_factor {Q : Matrix S S ℝ} (hQ : IsRateMatrix Q) {s : ℝ≥
   induction I using Finset.induction_on_min with
   | empty =>
     intro i r _
-    simp only [pattern, Finset.notMem_empty, false_implies, forall_const, true_and]
+    simp only [pattern, Finset.notMem_empty, false_implies, forall_const, Set.ofPred_true,
+      Set.univ_inter]
     rw [restart hQ i k (s - r) hB, restart hQ i k (s - r) MeasurableSet.univ, probReal_univ,
       mul_one]
   | insert v I hmin ih =>
@@ -948,14 +933,6 @@ private def past (s : ℝ≥0) (w : ℝ≥0 → S) := fun u : Set.Iic s ↦ w u.
 omit [Fintype S] [DecidableEq S] [DiscreteMeasurableSpace S] in
 private lemma past_m (s : ℝ≥0) : Measurable (past (S := S) s) := measurable_pi_iff.mpr fun _ ↦
     measurable_pi_apply _
-
-private def pinned (s : ℝ≥0) (k : S) (B : Set (ℝ≥0 → S)) : Set (ℝ≥0 → S) :=
-    {w | w s = k ∧ shift s w ∈ B}
-
-omit [Fintype S] [DecidableEq S] in
-private lemma pinned_m [Countable S] (s : ℝ≥0) (k : S) {B : Set (ℝ≥0 → S)} (hB : MeasurableSet B) :
-    MeasurableSet (pinned s k B) :=
-    (measurableSet_eq_fun (measurable_pi_apply s) measurable_const).inter (shift_m _ hB)
 
 private lemma past_factor {Q : Matrix S S ℝ} (hQ : IsRateMatrix Q) (i k : S) (s : ℝ≥0) {B :
     Set (ℝ≥0 → S)} (hB : MeasurableSet B) {C : Set (Set.Iic s → S)} (hC : MeasurableSet C) :
@@ -977,8 +954,7 @@ private lemma past_factor {Q : Matrix S S ℝ} (hQ : IsRateMatrix Q) (i k : S) (
     apply (show IsProjectiveLimit (ν B) finiteL from fun _ ↦ rfl).unique; intro I
     apply Measure.ext_of_singleton; intro b
     let b' (t : Set.Iic s) := if h : t ∈ I then b ⟨t, h⟩ else k
-    have hm : Measurable (I.restrict (π := fun _ ↦ S)) := measurable_pi_iff.mpr fun _ ↦
-      measurable_pi_apply _
+    have hm : Measurable (I.restrict (π := fun _ ↦ S)) := I.measurable_restrict
     have elem (F : Set (ℝ≥0 → S)) : (ν F).real (I.restrict ⁻¹' {b}) =
       μ.real (pattern I b' 0 k F) := by
       dsimp only [ν, measureReal_def]
@@ -1008,6 +984,13 @@ private lemma past_factor {Q : Matrix S S ℝ} (hQ : IsRateMatrix Q) (i k : S) (
     Measure.restrict_apply (past_m s hC), measureReal_def, z, μ, mul_comm] using val
 end Past
 
+private lemma real_eq_sum_fibers {α S : Type*} [MeasurableSpace α] [Fintype S] [MeasurableSpace S]
+    [MeasurableSingletonClass S] (μ : Measure α) [IsFiniteMeasure μ] {Y : α → S} (hY : Measurable Y)
+    (F : Set α) : μ.real F = ∑ i, μ.real (F ∩ Y ⁻¹' {i}) := by
+  have h := sum_measureReal_preimage_singleton (μ := μ.restrict F) Finset.univ fun i _ ↦
+    hY (measurableSet_singleton i)
+  simpa [measureReal_restrict_apply (hY (measurableSet_singleton _)), Set.inter_comm F] using h.symm
+
 private lemma projected_law {M : ℕ} (f : Bool) (a d : ℝ≥0) (i : Marked M) (t : ℝ≥0) (j : Occ M) :
     (law (valid f M a d).isRateMatrix i).real {w | (w t).1 = j} =
       ctmcTransition (generator f M a d) t i.1 j := by
@@ -1016,23 +999,13 @@ private lemma projected_law {M : ℕ} (f : Bool) (a d : ℝ≥0) (i : Marked M) 
   let hQ := (valid f M a d).isRateMatrix
   let p := law hQ i
   have entry (y : Marked M) : p.real {w | w t = y} = ctmcTransition L.rateMatrix t i y := by
-    rw [show p = (ctmcInputMeasure hQ).map (fun w t ↦ ctmcPath L.rateMatrix i w t) from rfl,
-      map_measureReal_apply (measurable_pi_iff.mpr (measurable_ctmcPath i))
-      (measurableSet_eq_fun (measurable_pi_apply t) measurable_const)]
-    exact hQ.ctmcInputMeasure_real_ctmcPath_eq i y t
+    simpa [pinned, p] using restart hQ i y t MeasurableSet.univ
   have sum : p.real {w | (w t).1 = j} = (ctmcTransition L.rateMatrix t * observe M) i j := by
-    have eq : {w : ℝ≥0 → Marked M | (w t).1 = j} = ⋃ y : Marked M, {w | w t = y ∧ y.1 = j} := by
-      ext w
-      simp
-    rw [eq, measureReal_iUnion_fintype, Matrix.mul_apply]
-    · apply sum_congr rfl
-      intro y _
-      by_cases h : y.1 = j <;> simp [h, observe, entry]
-    · intro y z ne
-      exact Set.disjoint_left.mpr fun h hy hz ↦ ne (hy.1.symm.trans hz.1)
-    · intro y
-      by_cases h : y.1 = j <;> simp [h,
-        measurableSet_eq_fun (measurable_pi_apply t) measurable_const]
+    rw [real_eq_sum_fibers p (measurable_pi_apply t), Matrix.mul_apply]
+    refine sum_congr rfl fun y _ ↦ ?_
+    have eq : {w : ℝ≥0 → Marked M | (w t).1 = j} ∩ (· t) ⁻¹' {y} = {w | w t = y ∧ y.1 = j} := by
+      ext w; simp +contextual [and_comm]
+    by_cases h : y.1 = j <;> simp [eq, h, observe, entry]
   change p.real _ = _
   rw [sum, ctmcTransition, intertwine_exp (intertwine f M a d), Matrix.mul_apply]
   simp [observe, ctmcTransition]
@@ -1047,7 +1020,7 @@ private lemma projected_markov {M : ℕ} (f : Bool) (a d : ℝ≥0) (x : Marked 
   let L := K (M := M) f a d
   let Q := generator f M a d
   let hQ := (valid f M a d).isRateMatrix
-  let lawX := law hQ x; let w (o : Ω) (u : ℝ≥0) := Z u o
+  let w (o : Ω) (u : ℝ≥0) := Z u o
   have mz (u : ℝ≥0) : Measurable (Z u) := hm.comp (measurable_const.prodMk measurable_id)
   have mw : Measurable w := measurable_pi_iff.mpr mz
   obtain ⟨C, hC, eqC⟩ := hE
@@ -1058,38 +1031,18 @@ private lemma projected_markov {M : ℕ} (f : Bool) (a d : ℝ≥0) (x : Marked 
   let B := {v : ℝ≥0 → Marked M | (v t).1 = j}
   have hB : MeasurableSet B := measurableSet_eq_fun (measurable_fst.comp
     (measurable_pi_apply t)) measurable_const
-  have read (F : Set (ℝ≥0 → Marked M)) (mF : MeasurableSet F) : lawX.real F = P.real (w ⁻¹' F) := by
-    change (law hQ x).real F = _
-    rw [← hlaw, map_measureReal_apply mw mF]
-  have eq (i : Marked M) : P.real ((E ∩ {ω | Z s ω = i}) ∩ {ω | (Z (s + t) ω).1 = j}) = P.real (E ∩
-    {ω | Z s ω = i}) * ctmcTransition Q t i.1 j := by
+  have read (i : Marked M) (F : Set (ℝ≥0 → Marked M)) (mF : MeasurableSet F) :
+      (law hQ x).real (past s ⁻¹' H ∩ pinned s i F) =
+        P.real ((E ∩ Z s ⁻¹' {i}) ∩ {ω | shift s (w ω) ∈ F}) := by
+    rw [← hlaw, map_measureReal_apply mw ((past_m s hH).inter (pinned_m _ _ mF)), ← eqC]
+    congr 1; ext o; simp [past, pinned, w, H, obs, and_assoc]
+  have eq (i : Marked M) : P.real ((E ∩ Z s ⁻¹' {i}) ∩ {ω | (Z (s + t) ω).1 = j}) =
+      P.real (E ∩ Z s ⁻¹' {i}) * ctmcTransition Q t i.1 j := by
     have h := past_factor hQ x i s hB hH
-    rw [read _ ((past_m s hH).inter (pinned_m _ _ hB)),
-      read _ ((past_m s hH).inter (pinned_m _ _ MeasurableSet.univ)), projected_law] at h
-    have first : w ⁻¹' (past s ⁻¹' H ∩ pinned s i B) =
-        ((E ∩ {o | Z s o = i}) ∩ {o | (Z (s + t) o).1 = j}) := by
-      rw [← eqC]
-      ext o
-      simp [past, pinned, w, H, B, obs, shift, and_assoc]
-    have second : w ⁻¹' (past s ⁻¹' H ∩ pinned s i Set.univ) = E ∩ {o | Z s o = i} := by
-      rw [← eqC]
-      ext o
-      simp [past, pinned, w, H, obs]
-    rwa [first, second] at h
-  have Em : MeasurableSet E := eqC ▸ (measurable_pi_iff.mpr fun u : Set.Iic s ↦ measurable_fst.comp
-    (mz u)) hC
-  have un : E ∩ {ω | (Z (s + t) ω).1 = j} =
-      ⋃ i : Marked M, ((E ∩ {ω | Z s ω = i}) ∩ {ω | (Z (s + t) ω).1 = j}) := by
-    ext o
-    simp [and_assoc]
-  rw [un, measureReal_iUnion_fintype]
-  rotate_left
-  · intro i k ne
-    exact Set.disjoint_left.mpr fun o hi hk ↦ ne (hi.1.2.symm.trans hk.1.2)
-  · intro i
-    exact (Em.inter (measurableSet_eq_fun (mz s) measurable_const)).inter
-      (measurableSet_eq_fun (measurable_fst.comp (mz _)) measurable_const)
-  simp_rw [eq]
+    rw [read i B hB, read i _ MeasurableSet.univ, projected_law] at h
+    simpa [B, shift, w] using h
+  rw [real_eq_sum_fibers P (mz s)]
+  simp_rw [Set.inter_right_comm, eq]
   let g (i : Marked M) := ctmcTransition Q t i.1 j
   change _ = ∫ o in E, g (Z s o) ∂P
   rw [← integral_map (mz s).aemeasurable Measurable.of_discrete.aestronglyMeasurable,
