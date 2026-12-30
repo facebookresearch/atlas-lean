@@ -8,7 +8,7 @@ $$
 \mathcal{E}^h[y] = \frac{1}{h} \int_{\Omega_h} W\bigl(\nabla y(x)\, \bar g(x)^{-1/2}\bigr)\, \sqrt{\det \bar g(x)}\, dx
 $$
 
-be the thickness-rescaled non-Euclidean elastic energy, with $W \ge c_0 \operatorname{dist}^2(\cdot, \mathrm{SO}(3))$ ($c_0 > 0$) and $W$ of class $C^2$ near $\mathrm{SO}(3)$. Let $Q_2^{\mathrm{red}}(G) = \min_{c \in \mathbb{R}^3} D^2 W(I)[G + c \otimes e_3 + e_3 \otimes c]$ be the tangent-plane quadratic form obtained by minimizing $D^2 W(I)$ over transverse strains, and pull it back to $\bar a$ via $Q_2^{\bar a}(M) = Q_2^{\mathrm{red}}(\bar a^{-1/2} M \bar a^{-1/2})$. Define the set of $W^{2,2}$ isometric immersions
+be the thickness-rescaled non-Euclidean elastic energy, with $W$ frame-indifferent ($W(RF) = W(F)$ for $R \in \mathrm{SO}(3)$), $W = 0$ on $\mathrm{SO}(3)$, $W \ge c_0 \operatorname{dist}^2(\cdot, \mathrm{SO}(3))$ ($c_0 > 0$) and $W$ of class $C^2$ near $\mathrm{SO}(3)$. Let $Q_2^{\mathrm{red}}(G) = \min_{c \in \mathbb{R}^3} D^2 W(I)[G + c \otimes e_3 + e_3 \otimes c]$ be the tangent-plane quadratic form obtained by minimizing $D^2 W(I)$ over transverse strains, and pull it back to $\bar a$ via $Q_2^{\bar a}(M) = Q_2^{\mathrm{red}}(\bar a^{-1/2} M \bar a^{-1/2})$. Define the set of $W^{2,2}$ isometric immersions
 
 $$
 \mathcal{A}_{\bar a} = \bigl\{ u \in W^{2,2}(\omega; \mathbb{R}^3) : (\nabla u)^{\mathsf{T}} \nabla u = \bar a \text{ a.e. in } \omega \bigr\}.
