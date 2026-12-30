@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.HomologicalComplex.Splitting
+public import MathlibExt.Algebra.Homology.OriginalCycleHomologyProjectiveSplitting
 public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
 
@@ -74,12 +75,9 @@ theorem homologyBoundarySequence_shortExact (K : ChainComplex C ℤ) (i : ℤ) :
   epi_g := by change Epi (K.homologyπ i); infer_instance
 
 /-- Projectivity of the actual homology splits the native boundary sequence. -/
-def homologyBoundarySplitting (K : ChainComplex C ℤ) (i : ℤ)
-    [Projective (K.homology i)] : (homologyBoundarySequence K i).Splitting := by
-  haveI : Projective (homologyBoundarySequence K i).X₃ := by
-    change Projective (K.homology i)
-    infer_instance
-  exact (homologyBoundarySequence_shortExact K i).splittingOfProjective
+abbrev homologyBoundarySplitting (K : ChainComplex C ℤ) (i : ℤ)
+    [Projective (K.homology i)] : (homologyBoundarySequence K i).Splitting :=
+  K.originalCycleHomologySplitting_of_projective_homology i
 
 private theorem iCycles_comp_homologyBoundaryProjection (K : ChainComplex C ℤ) (i : ℤ) :
     K.iCycles i ≫ homologyBoundaryProjection K i (i - 1) = 0 := by

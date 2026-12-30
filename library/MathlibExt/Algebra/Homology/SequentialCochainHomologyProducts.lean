@@ -96,10 +96,9 @@ theorem sequentialCochainProductPointwiseIso_hom_projection
     (Discrete.mk n)
 
 /-- A projection of the native discrete-limit functor to an original object. -/
-def sequentialDiscreteLimitProjection (n : Discrete ℕ) :
-    (lim (J := Discrete ℕ) (C := C)) ⟶ (evaluation (Discrete ℕ) C).obj n where
-  app F := limit.π F n
-  naturality _ _ f := limMap_π f n
+abbrev sequentialDiscreteLimitProjection (n : Discrete ℕ) :
+    (lim (J := Discrete ℕ) (C := C)) ⟶ (evaluation (Discrete ℕ) C).obj n :=
+  lim.π n
 
 section ExactProducts
 
