@@ -32,47 +32,11 @@ module
 public import Mathlib.RingTheory.Ideal.Operations
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Eval
+import Mathlib.RingTheory.RootsOfUnity.CyclotomicUnits
 
 @[expose] public section
 
 open Polynomial
-
-private theorem isUnit_one_sub_of_isPrimitiveRoot {A : Type*} [CommRing A] [IsDomain A]
-    {ℓ : ℕ} [Fact ℓ.Prime] (hℓA : IsUnit ((ℓ : ℕ) : A))
-    {ν : A} (hν : IsPrimitiveRoot ν ℓ) : IsUnit (1 - ν) := by
-  have hpos : 0 < ℓ := (Fact.out : ℓ.Prime).pos
-  have h1 : Polynomial.eval 1 (Polynomial.cyclotomic ℓ A) = (ℓ : A) :=
-    Polynomial.eval_one_cyclotomic_prime
-  rw [Polynomial.cyclotomic_eq_prod_X_sub_primitiveRoots hν, Polynomial.eval_prod] at h1
-  simp only [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C] at h1
-  have hmem : ν ∈ primitiveRoots ℓ A := (mem_primitiveRoots hpos).mpr hν
-  have hprod : IsUnit (∏ μ ∈ primitiveRoots ℓ A, ((1 : A) - μ)) := by rw [h1]; exact hℓA
-  exact isUnit_of_dvd_unit (Finset.dvd_prod_of_mem (fun μ => (1 : A) - μ) hmem) hprod
-
-private theorem isUnit_sub_of_isPrimitiveRoot {A : Type*} [CommRing A] [IsDomain A]
-    {ℓ : ℕ} [Fact ℓ.Prime] (hℓA : IsUnit ((ℓ : ℕ) : A))
-    {a μ : A} (ha : IsPrimitiveRoot a ℓ) (hμ : IsPrimitiveRoot μ ℓ) (h : μ ≠ a) :
-    IsUnit (μ - a) := by
-  have hpos : 0 < ℓ := (Fact.out : ℓ.Prime).pos
-  have haℓ : a ^ ℓ = 1 := ha.pow_eq_one
-  have hμℓ : μ ^ ℓ = 1 := hμ.pow_eq_one
-  have hsucc : a ^ (ℓ - 1) * a = 1 := by rw [← pow_succ, Nat.sub_add_cancel hpos, haℓ]
-  set ν : A := μ * a ^ (ℓ - 1) with hν
-  have hνℓ : ν ^ ℓ = 1 := by
-    rw [hν, mul_pow, ← pow_mul, hμℓ, one_mul, mul_comm, pow_mul, haℓ, one_pow]
-  have hν1 : ν ≠ 1 := by
-    intro h1
-    apply h
-    calc μ = μ * (a ^ (ℓ - 1) * a) := by rw [hsucc, mul_one]
-      _ = ν * a := by rw [hν, mul_assoc]
-      _ = a := by rw [h1, one_mul]
-  have hνP : IsPrimitiveRoot ν ℓ := IsPrimitiveRoot.iff_orderOf.mpr (orderOf_eq_prime hνℓ hν1)
-  have hu : IsUnit (1 - ν) := isUnit_one_sub_of_isPrimitiveRoot hℓA hνP
-  have hau : IsUnit a := ha.isUnit hpos.ne'
-  have hrew : μ - a = -(a * (1 - ν)) := by
-    rw [mul_sub, mul_one, hν, mul_comm μ, ← mul_assoc, mul_comm a, hsucc, one_mul, neg_sub]
-  rw [hrew]
-  exact (hau.mul hu).neg
 
 open Classical in
 /-- **Complementary ideals from a root of a cyclotomic polynomial.** If `ξ` in a commutative
@@ -107,7 +71,10 @@ public theorem Ideal.isCompl_span_singleton_sub_algebraMap_of_aeval_cyclotomic_e
     intro μ hμ
     obtain ⟨hμa, hμmem⟩ := Finset.mem_erase.mp hμ
     have hu : IsUnit (μ - a) :=
-      isUnit_sub_of_isPrimitiveRoot hℓA haP ((mem_primitiveRoots hpos).mp hμmem) hμa
+      (haP.nthRootsFinset_pairwise_associated_sub_one_sub_of_prime hprime
+        (((mem_primitiveRoots hpos).mp hμmem).mem_nthRootsFinset hpos)
+        (haP.mem_nthRootsFinset hpos) hμa).isUnit
+        (isUnit_of_dvd_unit (sub_one_dvd_natCast_of_pow_eq_one ha ha1) hℓA)
     obtain ⟨d, hd⟩ := hu.map (algebraMap A B)
     refine ⟨↑d⁻¹, -↑d⁻¹, ?_⟩
     have hdiff : (ξ - algebraMap A B a) - (ξ - algebraMap A B μ) = (d : B) := by
