@@ -24,6 +24,7 @@ Over an algebraically closed field of characteristic zero, write a rational func
 - [The two inner-factor conditions for Laurent polynomials](laurent-inner-normal-forms.md)
 - [Right factors after power descent](laurent-right-factor-alternatives.md)
 - [Müller’s alternatives for a Laurent polynomial with two poles](two-pole-monodromy.md)
+- [Rational functions agreeing at two points of a Laurent fibre](equalizer-for-a-laurent-inner-function.md)
 - [A conjugate controlling all integer exponents at a pole](conjugate-at-a-pole.md)
 - [A conjugate controlling nonnegative exponents at a zero](conjugate-at-a-zero.md)
 - [A gap between small and large exponents](gap-in-the-exponents.md)
