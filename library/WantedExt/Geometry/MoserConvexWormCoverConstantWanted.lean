@@ -82,18 +82,6 @@ adaptation.
 def upperBoundNorwoodPooleLaidacker1992 : Prop :=
   convexWormCoverConstant ≤ (27524 : ℝ) / 100000
 
-/-- **Proposition: the convex worm cover constant is at most 0.270911861.** A unit arc is a
-continuous curve $\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$. The convex worm cover
-constant is the infimum of the areas of the nonempty convex sets $\Omega \subseteq \mathbb{C}$
-that contain, for every unit arc $\gamma$, the image of $\gamma$ under some rotation followed by
-a translation. This proposition states that the convex worm cover constant is at most
-$0.270911861$.
-
-Source: Optimization Problems, constant 13a (frozen 2c1968cd); source-specific interval-arc
-adaptation.
--/
-def upperBoundWang2006 : Prop := convexWormCoverConstant ≤ (270911861 : ℝ) / 1000000000
-
 /-- **Wetzel's 1973 lower bound for the convex worm cover constant (claim).** This proposition
 asserts that $0.2194 \le \mu$, where $\mu$ is the convex worm cover constant: the infimum of the
 areas of the nonempty convex sets $\Omega \subseteq \mathbb{C}$ such that every continuous curve
@@ -202,16 +190,6 @@ Source: Optimization Problems, constant 13a, closed claim
 `upperBoundNorwoodPooleLaidacker1992`.
 -/
 theorem_wanted upperBoundNorwoodPooleLaidacker1992_holds : upperBoundNorwoodPooleLaidacker1992
-
-/-- **The convex worm cover constant is at most 0.270911861.** A unit arc is a continuous
-curve $\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$. The convex worm cover constant,
-the infimum of the areas of the nonempty convex sets $\Omega \subseteq \mathbb{C}$ that contain,
-for every unit arc $\gamma$, the image of $\gamma$ under some rotation followed by a translation,
-is at most $0.270911861$.
-
-Source: Optimization Problems, constant 13a, closed claim `upperBoundWang2006`.
--/
-theorem_wanted upperBoundWang2006_holds : upperBoundWang2006
 
 /-- **Wetzel's 1973 lower bound for the convex worm cover constant.** Let $\mu$ be the convex
 worm cover constant, the infimum of the areas of the nonempty convex sets
