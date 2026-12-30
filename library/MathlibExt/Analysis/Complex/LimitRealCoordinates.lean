@@ -34,8 +34,7 @@ the pair of limits of the real and imaginary parts, by continuity of `re`, `im` 
 
 ## References
 
-* [J. C. Ponce Campuzano, *Complex Analysis* (chapter 2) (not read;
-  unverified)][poncecampuzano2019complex]
+* [J. C. Ponce Campuzano, *Complex Analysis* (chapter 2)][poncecampuzano2019complex]
 -/
 
 open Filter Topology
@@ -48,15 +47,17 @@ namespace Complex
 /-- **A complex function limit in real coordinates.** Let $a, b, U, V$ be real numbers and
 $f : \mathbb{C} \to \mathbb{C}$, and write $f(x + iy) = u(x, y) + i v(x, y)$ with $u, v$
 real-valued functions on the Euclidean plane. Then
+
 $$\lim_{z \to a + ib} f(z) = U + iV \iff \lim_{(x, y) \to (a, b)} u(x, y) = U \text{ and }
 \lim_{(x, y) \to (a, b)} v(x, y) = V,$$
+
 where all three limits are taken over punctured neighbourhoods: of $a + ib$ in $\mathbb{C}$, and of
 $(a, b)$ in the full Euclidean plane, not along the coordinate axes. Only the values of $f$ near
 $a + ib$ matter, so $f$ may be any function defined on a punctured disc about $a + ib$, extended
 arbitrarily.
 
-Source: [J. C. Ponce Campuzano, *Complex Analysis* (chapter 2, Limits, Theorem 2) (not read;
-unverified)][poncecampuzano2019complex]. The proof is derived here. -/
+Source: [J. C. Ponce Campuzano, *Complex Analysis* (chapter 2, Limits,
+Theorem 2)][poncecampuzano2019complex]. The proof is derived here. -/
 theorem tendsto_nhdsNE_iff_tendsto_re_im {f : ℂ → ℂ} {a b U V : ℝ} :
     Tendsto f (𝓝[≠] ((a : ℂ) + b * I)) (𝓝 ((U : ℂ) + V * I)) ↔
       Tendsto (fun p : Rn 2 => (f ((p 0 : ℂ) + (p 1 : ℂ) * I)).re) (𝓝[≠] !₂[a, b]) (𝓝 U) ∧
