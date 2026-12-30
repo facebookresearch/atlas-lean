@@ -14,8 +14,8 @@ public import CSLibExt.Complexity.NPComplete.TimetableDesignDefs
 
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import MathlibExt.Computability.TuringMachine.Iteration
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
@@ -570,116 +570,7 @@ open Computability
 open Cslib.Complexity (isPolyTime_id)
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polySize polyLengthLe)
-
--- While the counter shrinks, the reserve releases space for framing the new output.
-private def tableState (q : Polynomial ℕ) (x clock out : Bits) : Bits :=
-  let k := (delimit clock ++ x).length
-  delimit clock ++ (delimit x ++ (delimit out ++ List.replicate (k * q.eval k) false))
-
-private theorem polyTableState (q : Polynomial ℕ) {x clock out : Bits → Bits}
-    (hx : IsPolyTime x) (hc : IsPolyTime clock) (ho : IsPolyTime out) :
-    IsPolyTime fun s => tableState q (x s) (clock s) (out s) := by
-  have hr := (polyPack hc hx).comp (polySize (Polynomial.X * q))
-  simpa [tableState, Function.comp_def, Polynomial.eval_mul] using
-    polyPack hc (polyPack hx (polyPack ho hr))
-
-private def writeRow (q : Polynomial ℕ) (f : Bits → Bits) (s : Bits) : Bits :=
-  let clock := firstFrame s
-  if clock.isEmpty then s else
-    let input := firstFrame (afterFrame s)
-    let row := f (delimit clock.tail ++ input)
-    let output := firstFrame (afterFrame (afterFrame s))
-    tableState q input clock.tail (row ++ output)
-
--- The iterator also needs a length bound on strings that do not encode a table state.
-private def capLength (write : Bits → Bits) (s : Bits) : Bits :=
-  if decide ((write s).length ≤ s.length) then write s else s
-
-private theorem polyTableStep (q : Polynomial ℕ) {f : Bits → Bits} (hf : IsPolyTime f) :
-    IsPolyTime (capLength (writeRow q f)) := by
-  have hx := polyAfterFrame.comp polyFirstFrame
-  have hc := polyFirstFrame.comp polyTail
-  have ho := (polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame
-  have hw : IsPolyTime (writeRow q f) := polyIte (polyFirstFrame.comp polyIsEmpty)
-    isPolyTime_id (polyTableState q hx hc (polyAppend ((polyPack hc hx).comp hf) ho))
-  exact polyIte ((polyPair isPolyTime_id hw).comp polyLengthLe) hw isPolyTime_id
-
-private def tabulate (f : Bits → Bits) (x clock : Bits) : Bits :=
-  (List.range clock.length).flatMap fun j => f (delimit (List.replicate j false) ++ x)
-
-private theorem tableStep_iterate {q : Polynomial ℕ} {f : Bits → Bits}
-    (hq : ∀ s, (f s).length ≤ q.eval s.length) (x out : Bits) (n steps : ℕ) (h : n ≤ steps) :
-    (capLength (writeRow q f))^[steps] (tableState q x (List.replicate n false) out) =
-      tableState q x [] (tabulate f x (List.replicate n false) ++ out) := by
-  induction n generalizing steps out with
-  | zero =>
-    simpa [tabulate] using Function.iterate_fixed
-      (f := capLength (writeRow q f)) (x := tableState q x [] out)
-      (by simp [capLength, writeRow, tableState]) steps
-  | succ n ih =>
-    obtain _ | steps := steps
-    · omega
-    let c := List.replicate n false
-    let k := (delimit c ++ x).length
-    let y := f (delimit c ++ x)
-    have hy : y.length ≤ q.eval k := hq _
-    have hk : (delimit (false :: c) ++ x).length = k + 2 := by
-      simp [k, length_delimit]; omega
-    have hp : k * q.eval k + 2 * y.length ≤ (k + 2) * q.eval (k + 2) := by
-      calc
-        _ ≤ (k + 2) * q.eval k := by rw [Nat.add_mul]; omega
-        _ ≤ _ := Nat.mul_le_mul_left _ (TM2Composition.eval_mono q (by omega))
-    have hle : (tableState q x c (y ++ out)).length ≤
-        (tableState q x (false :: c) out).length := by
-      change (delimit c ++ (delimit x ++ (delimit (y ++ out) ++
-        List.replicate (k * q.eval k) false))).length ≤ _
-      unfold tableState
-      rw [hk]
-      simp only [List.length_append, length_delimit, List.length_cons, List.length_replicate]
-      omega
-    have hn : writeRow q f (tableState q x (false :: c) out) =
-        tableState q x c (y ++ out) := by
-      simp [writeRow, tableState, y]
-    have hs : capLength (writeRow q f) (tableState q x (false :: c) out) =
-        tableState q x c (y ++ out) := by
-      simp only [capLength, hn, decide_eq_true_eq, ite_eq_left hle]
-    rw [List.replicate_succ, Function.iterate_succ_apply, hs, ih (y ++ out) steps (by omega)]
-    simp [tabulate, List.range_succ, y, c, List.append_assoc]
-
-private theorem polyTabulate {clock : Bits → Bits} {f : Bits → Bits}
-    (hc : IsPolyTime clock) (hf : IsPolyTime f) :
-    IsPolyTime fun x => tabulate f x (clock x) := by
-  obtain ⟨q, hq⟩ := MetaMathlibExt.ComplexityTheory.IsPolyTime.length_bound hf
-  have hcl : IsPolyTime fun x => List.replicate (clock x).length false := by
-    simpa [Function.comp_def] using hc.comp (polySize Polynomial.X)
-  have hi := polyTableState q isPolyTime_id hcl (polyConst [])
-  have hs := (polyTableStep q hf).iterate 0 fun s => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    simp only [capLength, decide_eq_true_eq]
-    split <;> omega
-  have hr := (hi.comp hs).comp ((polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame)
-  convert hr using 2 with x
-  simp only [Function.comp_apply]
-  rw [tableStep_iterate hq _ _ _ _ (by
-    simp [length_bitEncode_bits, tableState, length_delimit]; omega)]
-  simp [tabulate, tableState]
-
--- With an empty edge list the graph transducer converts just the unary vertex count.
-open GraphColoring.Transducer GraphColoring.Hardness in
-private theorem polyBinaryLength : IsPolyTime fun x : Bits => encodeNat x.length := by
-  let header := scan (fun (_ : Unit) _ => ((), [true])) (fun _ => [false]) ()
-  have emptyGraph (s : Bits) : header s = encodeE s.length [] := by
-    induction s with
-    | nil => rfl
-    | cons b s ih =>
-      simpa [header, scan, encodeE, List.replicate_succ] using congrArg (true :: ·) ih
-  have project : (fun s : Bits => encodeNat s.length) = firstFrame ∘ convF ∘ header := by
-    funext s
-    rw [Function.comp_apply, Function.comp_apply, emptyGraph, convF_encodeE]
-    exact (firstFrame_delimit (encodeNat s.length) _).symm
-  rw [project]
-  exact (polyScan _ _ ()).comp (isPolyTime_convF.comp polyFirstFrame)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polySize)
 
 -- Programs use canonical binary natural numbers, frames and Boolean branches.
 private structure Program (α : Type) [BitstringEncoding α] where
@@ -717,7 +608,7 @@ private def size (q : Polynomial ℕ) (p : Program Bits) :
     Program Bits := (⟨_, polySize q⟩ : Program Bits).comp p
 
 private def count (p : Program Bits) : Program Bits :=
-  (⟨_, polyBinaryLength⟩ : Program Bits).comp p
+  (⟨_, polyLength⟩ : Program Bits).comp p
 
 private def add (p q : Program Bits) : Program Bits :=
   ⟨fun s => encodeNat (decodeNat (p.run s) + decodeNat (q.run s)), polyEncodeAdd p.time q.time⟩
@@ -796,8 +687,10 @@ private def firstInput : Program Bits := Program.input.first
 private def restInput : Program Bits := Program.input.rest
 
 private def emitRange (w body : Program Bits) : Program Bits :=
-  let runBody := body.comp (firstInput.count.pack restInput)
-  ⟨fun s => tabulate runBody.run s (w.run s), polyTabulate w.time runBody.time⟩
+  ⟨fun s => (List.range (w.run s).length).flatMap fun j => body.run (delimit (encodeNat j) ++ s),
+    polyRange (f := fun s j => body.run (delimit (encodeNat j) ++ s))
+      ((polyPack (polyAfterFrame.comp polyLength) polyFirstFrame).comp body.time)
+      isPolyTime_id w.time⟩
 
 private def Shape.emit : Shape → Program Bits → Program Bits → Program Bits
   | .width, w, f => emitRange w f
@@ -814,9 +707,7 @@ private theorem emitRange_run (w f : Program Bits) (s : Bits) :
     (emitRange w f).run s =
       (List.ofFn fun i : Fin (w.run s).length =>
         f.run (delimit (encodeNat i.val) ++ s)).flatten := by
-  simp only [emitRange, tabulate, firstInput, restInput, Program.count, Program.first,
-    Program.rest, Program.input, Program.pack, Program.comp, Function.comp_apply, id_eq,
-    firstFrame_delimit, afterFrame_delimit, List.length_replicate]
+  simp only [emitRange]
   rw [List.ofFn_eq_map, ← List.map_coe_finRange_eq_range, List.flatMap_map, List.flatMap_def]
 
 private theorem Shape.emit_run (d : Shape) (w f : Program Bits) (s : Bits) :
