@@ -20,12 +20,11 @@ With $\gamma_t(0)=\infty$, this gives a [discrete valuation on $P$](discrete-val
 
 ## Proof depends on
 
-- [Krull's intersection theorem for finitely generated modules over a Noetherian local ring](../../../local-rings/adic-and-derived-completion/krull-intersection-theorem.md)
-- [The associated graded ring at a generic determinantal prime is a domain](determinantal-associated-graded-domain.md)
-
-## Expansion
-
-The order must be finite off zero, additive on products and at least the minimum of the two orders on sums.
+- [A finitely generated algebra over a Noetherian ring is Noetherian](../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra-noetherian.md): the $mn$ entries of $X$ generate $R$ over $K$.
+- [Localization preserves Noetherianity](../../../noetherian-and-artinian-rings/noetherian-modules-and-rings-basics/localizations.md): apply this to $R$ and the complement of $I_t$ to obtain Noetherianity of $P$.
+- [The associated graded ring at a generic determinantal prime is a domain](determinantal-associated-graded-domain.md): its nontriviality rules out $Q=P$. Every fraction outside $Q$ has numerator outside $I_t$ and hence is a unit, so $P$ is local with maximal ideal $Q$.
+- [Krull's intersection theorem for finitely generated modules over a Noetherian local ring](../../../local-rings/adic-and-derived-completion/krull-intersection-theorem.md): applied to $P$ as a module over itself, this gives $\bigcap_{i\ge 0}Q^i=0$. The powers decrease, so a nonzero element has a last power containing it. A sum belongs to every power containing both summands.
+- [Multiplication in the adic associated graded ring](../../../local-rings/filtrations-and-hilbert-samuel-functions/adic-associated-graded/adic-associated-graded.md): the product of the nonzero initial classes of $x$ and $y$ is the class of $xy$ in degree $\gamma_t(x)+\gamma_t(y)$ and is nonzero by the domain property.
 
 ## Sources
 
