@@ -374,16 +374,6 @@ theorem embeds_binU : Embeds unEmb binULabel (UnaryNat.prog true) prog := by
 
 /-! ### Phases -/
 
-/-- One step of the vertex-count loop on a true bit. -/
-private theorem ce_b_rdN_true (v : Bool) (St : ∀ k, List (Γ k)) (t : List (Γ .X))
-    (hX : St .X = Sym.bit true :: t) :
-    TM2.stepAux (prog .rdN) v St =
-      ⟨some .rdN, true, update (update St .X t) .N (EmitSS.U :: St .N)⟩ := by
-  have hN : (update St .X t) .N = St .N :=
-    Function.update_of_ne (show K.N ≠ K.X by decide) _ _
-  simp only [prog, TM2.stepAux, hX, List.head?_cons, List.tail_cons,
-    Option.isNone_some, EmitSS.isT_bit, Bool.cond_true, Bool.cond_false, id_eq, hN]
-
 /-- The vertex-count loop ending on a false bit. -/
 private theorem ce_b_rdN_false (v : Bool) (St : ∀ k, List (Γ k)) (t : List (Γ .X))
     (hX : St .X = Sym.bit false :: t) :
