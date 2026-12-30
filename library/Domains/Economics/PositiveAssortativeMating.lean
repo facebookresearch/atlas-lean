@@ -81,26 +81,11 @@ private theorem tail_tp2 {w w' y y' : ℝ} (hw : w ∈ P.signals) (hw' : w' ∈ 
 private theorem aestronglyMeasurable_tail {w : ℝ} (hw : P.signalLower ≤ w) :
     AEStronglyMeasurable (fun t => ∫ r in Icc w P.signalUpper, P.signalDensity r t)
       (volume.restrict P.types) := by
-  classical
-  obtain ⟨G, hGm, hGeq⟩ : ∃ G : ℝ × ℝ → ℝ, Measurable G ∧
-      ∀ z ∈ P.signals ×ˢ P.types, G z = P.signalDensity z.1 z.2 :=
-    ⟨_, P.signal_continuous.measurable_piecewise (continuousOn_const (c := (0 : ℝ)))
-      (measurableSet_Icc.prod measurableSet_Icc), fun z hz => Set.piecewise_eq_of_mem _ _ _ hz⟩
-  have hF : StronglyMeasurable (Function.uncurry fun t r =>
-      (Icc w P.signalUpper).indicator (fun r => G (r, t)) r) := by
-    have e : (Function.uncurry fun t r => (Icc w P.signalUpper).indicator (fun r => G (r, t)) r) =
-        (Prod.snd ⁻¹' Icc w P.signalUpper).indicator (fun z : ℝ × ℝ => G (z.2, z.1)) := by
-      funext z
-      simp [Function.uncurry, Set.indicator_apply]
-    rw [e]
-    exact ((hGm.comp (measurable_snd.prodMk measurable_fst)).indicator
-      (measurableSet_Icc.preimage measurable_snd)).stronglyMeasurable
-  refine (hF.integral_prod_right (ν := volume)).aestronglyMeasurable.congr ?_
-  refine (ae_restrict_iff' measurableSet_Icc).2 (ae_of_all _ fun t ht => ?_)
-  dsimp only
-  rw [integral_indicator measurableSet_Icc]
-  refine setIntegral_congr_fun measurableSet_Icc fun r hr => ?_
-  exact hGeq (r, t) ⟨⟨hw.trans hr.1, hr.2⟩, ht⟩
+  have h := (P.signal_continuous.mono (prod_mono_left (Icc_subset_Icc_left hw))).comp
+    (s := P.types ×ˢ Icc w P.signalUpper) continuous_swap.continuousOn fun _ hz => hz.symm
+  have hm := h.aestronglyMeasurable (μ := volume) (measurableSet_Icc.prod measurableSet_Icc)
+  rw [Measure.volume_eq_prod, ← Measure.prod_restrict] at hm
+  exact hm.integral_prod_right'
 
 end Tail
 
