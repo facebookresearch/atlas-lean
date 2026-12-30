@@ -24,7 +24,8 @@ The limit $V$ is Gaussian when $V_0$ is Gaussian or deterministic; in general it
 ## Proof depends on
 
 - [Functional central limit theorem for the unit Poisson process](../../point-processes/poisson-processes/functional-clt-for-the-unit-poisson-process.md)
-- [The linear noise equation](linear-noise-equation.md)
+- [The solution map for the linear noise equation](linear-noise-solution-map.md)
+- [The linear noise equation](linear-noise-sde.md)
 - [Kurtz's law of large numbers for density-dependent chains](kurtz-law-of-large-numbers-for-density-dependent.md)
 - [Gronwall inequality in integral form](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
 - [Converging together in a pseudo-emetric space](../../central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/tendsto-in-distribution-of-eventually-ed.md)
