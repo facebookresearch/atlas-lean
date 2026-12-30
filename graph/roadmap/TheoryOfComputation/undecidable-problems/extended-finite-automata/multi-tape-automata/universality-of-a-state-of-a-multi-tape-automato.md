@@ -23,15 +23,12 @@ The source's claims beyond the statement above.
 
 ## Proof depends on
 
+- [The prefix Post correspondence problem is undecidable](prefix-pcp-is-undecidable.md): for the problem the reduction starts from.
 - [Universality of a two-tape automaton built from a prefix Post correspondence instance](universality-of-a-two-tape-automaton-built-from-a-prefix-pcp.md): for the reduction from the prefix problem.
 - [Decidability by multi-stack machines is closed under complement](../../../computability/decidable-and-recognizable-predicates/not.md): for passing to instances without a solution.
 - [Mapping reductions are computed by multi-stack machines](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md): for that computable reduction.
 - [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md): for carrying undecidability along it.
 
-## Expansion
-
-A good expansion adds a page stating that the prefix Post correspondence problem is undecidable (Jolivet and Kari, Lemma 2.3, p. 3).
-
 ## Sources
 
-- T. Jolivet and J. Kari, "Undecidable properties of self-affine sets and multi-tape automata", in *Mathematical Foundations of Computer Science 2014*, Lecture Notes in Computer Science 8634, pp. 352–364, Springer, 2014, doi:10.1007/978-3-662-44522-8_30; read in arXiv:1401.0705v2, whose numbering is used: Theorem 2.5 with its proof (Section 2.3, pp. 4–5), Lemma 2.3 (prefix Post correspondence problem, Section 2.2, p. 3) and Theorem 4.1 (attractors equal to the unit cube, Section 4, p. 9).
+- T. Jolivet and J. Kari, "Undecidable properties of self-affine sets and multi-tape automata", in *Mathematical Foundations of Computer Science 2014*, Lecture Notes in Computer Science 8634, pp. 352–364, Springer, 2014, doi:10.1007/978-3-662-44522-8_30 (not read; unverified); read in arXiv:1401.0705v2, whose numbering is used: Theorem 2.5 with its proof (Section 2.3, pp. 4–5), Lemma 2.3 (prefix Post correspondence problem, Section 2.2, p. 3) and Theorem 4.1 (attractors equal to the unit cube, Section 4, p. 9).
