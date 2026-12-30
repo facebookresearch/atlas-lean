@@ -10,4 +10,8 @@
 - [Compact operators are norm limits of finite-rank operators](exists-tendsto-finite-rank-approx.md)
 - [Strong convergence after a compact factor](strong-convergence-after-a-compact-factor/README.md)
 - [Operator-norm convergence of Heisenberg averages for compact operators](operator-norm-averaging-of-compact-observables.md)
+- [For a self-adjoint operator, a vector orthogonal to every eigenvector has a scalar spectral measure without atoms](vectors-orthogonal-to-all-eigenvectors-have-atom-free-spectral-measures.md)
+- [For a self-adjoint operator on a separable Hilbert space and a compact operator $K$, the eigenspace blocks $\sum_\lambda P_\lambda KP_\lambda$ converge in operator norm to an operator of norm at most $\|K\|$](eigenspace-pinching-of-a-compact-operator.md)
+- [For a self-adjoint operator on a separable Hilbert space and a compact operator $K$, the Heisenberg conjugate $U(t)^*KU(t)$ depends continuously on $t$ in operator norm](norm-continuity-of-heisenberg-conjugates-of-a-compact-operator.md)
+- [The squared Hilbert–Schmidt norm of the time average of the Heisenberg conjugates of a rank-one operator tends to the product spectral mass of the diagonal](hilbert-schmidt-norm-of-averaged-rank-one-conjugates.md)
 - [Best finite-rank approximation of the opposite-face harmonic flux in a box](opposite-face-flux-of-a-harmonic-rectangular-box.md)
