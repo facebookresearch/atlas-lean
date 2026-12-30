@@ -14,7 +14,7 @@ Let $(A, F_A)$ be a [discrete combinatory object](discrete-combinatory-objects.m
 ## Proof depends on
 
 - [The discrete combinatory object of a partial combinatory algebra is shallow, cartesian and functionally complete](dco-of-a-pca-is-functionally-complete.md), for the corollary.
-- [A DCO is shallow and cartesian exactly when it has the constant functions and a pairing with realized projections](shallow-cartesian-dco-iff-constants-and-realized-pairing.md)
+- [A DCO is shallow and cartesian exactly when it is nonempty and has the constant functions and a pairing with realized projections](shallow-cartesian-dco-iff-constants-and-realized-pairing.md)
 
 ## Sources
 

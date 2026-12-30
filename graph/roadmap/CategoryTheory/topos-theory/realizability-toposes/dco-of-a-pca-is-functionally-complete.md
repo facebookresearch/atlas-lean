@@ -1,6 +1,6 @@
 # The discrete combinatory object of a partial combinatory algebra is shallow, cartesian and functionally complete
 
-Let $(A, \cdot)$ be a [partial combinatory algebra in Frey's sense](functionally-complete-discrete-combinatory-objects.md) and $(A, F_A)$ the [DCO](discrete-combinatory-objects.md) it induces, whose members are the partial functions $\varphi_a = (b \mapsto a \cdot b)$. Such an algebra contains elements $p, p_0, p_1$ such that, for all $a, b \in A$, the application $p \cdot a \cdot b$ is defined, $p_0 \cdot (p \cdot a \cdot b) = a$ and $p_1 \cdot (p \cdot a \cdot b) = b$; fix such elements.
+Let $(A, \cdot)$ be a [partial combinatory algebra in Frey's sense](functionally-complete-discrete-combinatory-objects.md) and $(A, F_A)$ the [DCO](discrete-combinatory-objects.md) it induces, whose members are the partial functions $\varphi_a = (b \mapsto a \cdot b)$. Such an algebra contains [elements](constant-and-pairing-combinators-of-a-pca.md) $p, p_0, p_1$ such that, for all $a, b \in A$, the application $p \cdot a \cdot b$ is defined, $p_0 \cdot (p \cdot a \cdot b) = a$ and $p_1 \cdot (p \cdot a \cdot b) = b$; fix such elements.
 
 **Lemma (Frey).** The DCO $(A, F_A)$ is shallow. It is cartesian, with a meet given by $a \wedge b = p \cdot a \cdot b$, and with this meet it is functionally complete.
 
@@ -11,11 +11,8 @@ Let $(A, \cdot)$ be a [partial combinatory algebra in Frey's sense](functionally
 
 ## Proof depends on
 
-- [A DCO is shallow and cartesian exactly when it has the constant functions and a pairing with realized projections](shallow-cartesian-dco-iff-constants-and-realized-pairing.md)
-
-## Expansion
-
-A good expansion adds a page, with this locator, for the elements $k, p, p_0, p_1$ of a PCA in Frey's sense, with $k \cdot a \cdot b = a$, $p_0 \cdot (p \cdot a \cdot b) = a$ and $p_1 \cdot (p \cdot a \cdot b) = b$ for all $a, b \in A$ (p. 6).
+- [A DCO is shallow and cartesian exactly when it is nonempty and has the constant functions and a pairing with realized projections](shallow-cartesian-dco-iff-constants-and-realized-pairing.md)
+- [A partial combinatory algebra has constant and pairing combinators](constant-and-pairing-combinators-of-a-pca.md), for the constant functions and the pairing.
 
 ## Sources
 
