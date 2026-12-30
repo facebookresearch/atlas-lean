@@ -10,13 +10,7 @@ where $c$ and $a$ are interspecific competition coefficients, $k$ the fear level
 
 **Theorem.** $E_0$ is a source. $E_1$ is a hyperbolic stable node for $k > k^*$ and a hyperbolic saddle for $0 < k < k^*$; $E_2$ is a hyperbolic stable node for $c > 1$ and a hyperbolic saddle for $0 < c < 1$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+Here an equilibrium is *hyperbolic* if no eigenvalue of the Jacobian matrix of the system there has real part $0$. It is a *source* if both eigenvalues have positive real part, a *stable node* if both are real and negative, and a *saddle* if they are real of opposite signs.
 
 ## Remarks
 
