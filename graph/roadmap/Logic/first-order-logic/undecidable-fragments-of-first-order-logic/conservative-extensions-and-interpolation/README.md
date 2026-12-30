@@ -8,6 +8,8 @@ Conservative extensions, Σ-entailment and interpolant existence in decidable fr
 - [Conservative extensions are undecidable in fragments containing the three-variable guarded fragment](conservative-extensions-in-guarded-fragment.md)
 - [Conservative extensions are undecidable in fragments containing two-variable logic](conservative-extensions-undecidable-beyond-fo2.md)
 - [Two-variable sentences of a bordered domino system](two-variable-sentences-of-a-bordered-domino-system.md)
+- [The defect sentence gives an infinite path or a path to an open corner](defect-sentence-gives-a-path.md)
+- [Marking a path makes the defect sentence true](marking-a-path-satisfies-the-defect-sentence.md)
 - [When the defect sentence holds in an extension of a structure](defect-sentence-in-an-extension.md)
 - [A solution of a bordered domino system makes the defect sentence non-conservative](domino-solution-gives-a-non-conservative-extension.md)
 - [Reading a solution of a bordered domino system off a grid model](reading-a-domino-solution-off-a-grid-model.md)

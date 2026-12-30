@@ -15,11 +15,8 @@ An $R_h/R_v$-path of $\mathfrak A$ is a finite or infinite sequence $a_0, a_1, a
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-A good expansion adds a page for each direction of the equivalence.
+- [The defect sentence gives an infinite path or a path to an open corner](defect-sentence-gives-a-path.md), for the direction from an extension to a path
+- [Marking a path makes the defect sentence true](marking-a-path-satisfies-the-defect-sentence.md), for the direction from a path to an extension
 
 ## Sources
 
