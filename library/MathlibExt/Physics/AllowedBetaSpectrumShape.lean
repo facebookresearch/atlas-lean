@@ -11,7 +11,6 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
-import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Topology.Piecewise
 import Mathlib.Tactic.Linarith
@@ -86,138 +85,85 @@ public theorem allowedBetaSpectrum_shape_endpoints {W₀ : ℝ} (hW₀ : 1 < W�
     (∀ W : ℝ, L W = 0 ↔ W = W₀)
     := by
   intro p ρ Z f K L
-  have hp : Continuous p := Real.continuous_sqrt.comp (continuous_id.pow 2 |>.sub continuous_const)
-  have hg : Continuous (fun W => p W * W * (W₀ - W) ^ 2) :=
-    (hp.mul continuous_id).mul ((continuous_const.sub continuous_id).pow 2)
+  have hp : Continuous p := by fun_prop
+  have hpW : ∀ W, 1 < W → 0 < p W * W := fun W hW =>
+    mul_pos (Real.sqrt_pos.2 (by nlinarith)) (by linarith)
+  have hρ : ∀ W ∈ Ioo 1 W₀, ρ W = p W * W * (W₀ - W) ^ 2 := fun W hW =>
+    ite_eq_left ⟨hW.1.le, hW.2.le⟩
   have hρone : ρ 1 = 0 := by simp [ρ, p]
   have hρend : ρ W₀ = 0 := by simp [ρ]
   have hc : Continuous ρ := by
-    apply Continuous.if _ hg continuous_const
-    intro W hW
+    refine Continuous.if (fun W hW => ?_) (by fun_prop) continuous_const
     change W ∈ frontier (Icc 1 W₀) at hW
     rw [frontier_Icc hW₀.le] at hW
-    rcases hW with hW | hW
-    · subst W
-      simp [p]
-    · simp only [mem_singleton_iff] at hW
-      subst W
-      simp
+    rcases hW with rfl | rfl <;> simp [p]
   have hn : ∀ W, 0 ≤ ρ W := by
     intro W
-    by_cases hW : 1 ≤ W ∧ W ≤ W₀
-    · dsimp only [ρ]
-      rw [ite_eq_left hW]
-      exact mul_nonneg
-        (mul_nonneg (Real.sqrt_nonneg _) (by linarith [hW.1])) (sq_nonneg _)
-    · simp [ρ, hW]
+    dsimp only [ρ, p]
+    split_ifs with hW
+    · have : 0 < W := by linarith [hW.1]
+      positivity
+    · rfl
   have hpos : ∀ W, 0 < ρ W ↔ W ∈ Ioo 1 W₀ := by
-    intro W
-    constructor
-    · intro h
-      by_cases hW : 1 ≤ W ∧ W ≤ W₀
-      · have h1 : W ≠ 1 := by intro e; subst W; simp [hρone] at h
-        have h0 : W ≠ W₀ := by intro e; subst W; simp [hρend] at h
-        exact ⟨lt_of_le_of_ne hW.1 (Ne.symm h1), lt_of_le_of_ne hW.2 h0⟩
+    refine fun W => ⟨fun h => ?_, fun hW => ?_⟩
+    · by_cases hW : 1 ≤ W ∧ W ≤ W₀
+      · exact ⟨hW.1.lt_of_ne fun e => h.ne' (e ▸ hρone),
+          hW.2.lt_of_ne fun e => h.ne' (e ▸ hρend)⟩
       · simp [ρ, hW] at h
-    · intro hW
-      dsimp only [ρ]
-      rw [ite_eq_left ⟨hW.1.le, hW.2.le⟩]
-      have hpW : 0 < p W := Real.sqrt_pos.2 (by nlinarith [hW.1])
-      exact mul_pos (mul_pos hpW (by linarith [hW.1]))
-        (sq_pos_of_pos (sub_pos.2 hW.2))
-  have hcompact : HasCompactSupport ρ := by
-    refine HasCompactSupport.intro (K := Icc 1 W₀) isCompact_Icc ?_
-    intro W hW
-    exact ite_eq_right hW
+    · rw [hρ W hW]
+      exact mul_pos (hpW W hW.1) (pow_pos (sub_pos.2 hW.2) 2)
+  have hcompact : HasCompactSupport ρ :=
+    HasCompactSupport.intro (K := Icc 1 W₀) isCompact_Icc fun W hW => ite_eq_right hW
   have hi : Integrable ρ := hc.integrable_of_hasCompactSupport hcompact
   have hZ : 0 < Z := by
     apply hc.integral_pos_of_hasCompactSupport_nonneg_ne_zero hcompact hn
     exact ne_of_gt ((hpos ((1 + W₀) / 2)).2 ⟨by linarith, by linarith⟩)
-  have hupperpos : 0 < p W₀ * W₀ :=
-    mul_pos (Real.sqrt_pos.2 (by nlinarith)) (by linarith)
   have hlowerpos : 0 < Real.sqrt 2 * (W₀ - 1) ^ 2 :=
     mul_pos (Real.sqrt_pos.2 (by norm_num)) (sq_pos_of_pos (sub_pos.2 hW₀))
-  have hleft : ∀ᶠ W in 𝓝[<] W₀, W ∈ Ioo 1 W₀ := by
-    filter_upwards [(eventually_gt_nhds hW₀).filter_mono nhdsWithin_le_nhds,
-      self_mem_nhdsWithin] with W h1 h0
-    exact ⟨h1, h0⟩
-  have hright : ∀ᶠ W in 𝓝[>] (1 : ℝ), W ∈ Ioo 1 W₀ := by
-    filter_upwards [self_mem_nhdsWithin,
-      (eventually_lt_nhds hW₀).filter_mono nhdsWithin_le_nhds] with W h1 h0
-    exact ⟨h1, h0⟩
   have hu : Tendsto (fun W => ρ W / (W₀ - W) ^ 2) (𝓝[<] W₀)
       (𝓝 (p W₀ * W₀)) := by
     apply ((hp.mul continuous_id).tendsto W₀).mono_left nhdsWithin_le_nhds |>.congr'
-    filter_upwards [hleft] with W hW
-    dsimp only [ρ]
-    rw [ite_eq_left ⟨hW.1.le, hW.2.le⟩,
-      mul_div_cancel_right₀ _ (pow_ne_zero 2 (ne_of_gt (sub_pos.2 hW.2)))]
+    filter_upwards [Ioo_mem_nhdsLT hW₀] with W hW
+    rw [hρ W hW, mul_div_cancel_right₀ _ (pow_ne_zero 2 (ne_of_gt (sub_pos.2 hW.2)))]
     rfl
   have hl : Tendsto (fun W => ρ W / Real.sqrt (W - 1)) (𝓝[>] (1 : ℝ))
       (𝓝 (Real.sqrt 2 * (W₀ - 1) ^ 2)) := by
-    have ht : Continuous (fun W : ℝ => Real.sqrt (W + 1) * W * (W₀ - W) ^ 2) :=
-      ((Real.continuous_sqrt.comp (continuous_id.add continuous_const)).mul
-        continuous_id).mul ((continuous_const.sub continuous_id).pow 2)
-    have ht' : Tendsto (fun W : ℝ => Real.sqrt (W + 1) * W * (W₀ - W) ^ 2)
-        (𝓝[>] (1 : ℝ)) (𝓝 (Real.sqrt 2 * (W₀ - 1) ^ 2)) := by
-      simpa only [one_add_one_eq_two, mul_one] using
-        (ht.tendsto 1).mono_left nhdsWithin_le_nhds
-    apply ht'.congr'
-    filter_upwards [hright] with W hW
+    have ht : Tendsto (fun W : ℝ => Real.sqrt (W + 1) * W * (W₀ - W) ^ 2)
+        (𝓝 1) (𝓝 (Real.sqrt 2 * (W₀ - 1) ^ 2)) :=
+      Continuous.tendsto' (by fun_prop) _ _ (by rw [one_add_one_eq_two, mul_one])
+    apply (ht.mono_left nhdsWithin_le_nhds).congr'
+    filter_upwards [Ioo_mem_nhdsGT hW₀] with W hW
     have hs : Real.sqrt (W - 1) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 (sub_pos.2 hW.1))
-    dsimp only [ρ, p]
-    rw [ite_eq_left ⟨hW.1.le, hW.2.le⟩,
-      (by ring : W ^ 2 - 1 = (W - 1) * (W + 1)), Real.sqrt_mul (sub_nonneg.2 hW.1.le)]
+    have hpf : p W = Real.sqrt ((W - 1) * (W + 1)) := congrArg Real.sqrt (by ring)
+    rw [hρ W hW, hpf, Real.sqrt_mul (sub_nonneg.2 hW.1.le)]
     field_simp
   have hd : HasDerivAt ρ 0 W₀ := by
-    rw [hasDerivAt_iff_tendsto_slope_left_right]
-    constructor
-    · have ht : Tendsto (fun W => -(p W * W * (W₀ - W))) (𝓝[<] W₀) (𝓝 0) := by
-        have ht' : Continuous (fun W => -(p W * W * (W₀ - W))) :=
-          ((hp.mul continuous_id).mul (continuous_const.sub continuous_id)).neg
-        simpa only [sub_self, mul_zero, neg_zero] using
-          (ht'.tendsto W₀).mono_left nhdsWithin_le_nhds
-      apply ht.congr'
-      filter_upwards [hleft] with W hW
-      have hne : W - W₀ ≠ 0 := sub_ne_zero.2 (ne_of_lt hW.2)
-      simp only [slope, vsub_eq_sub, smul_eq_mul, hρend, sub_zero]
+    have hO : ρ =O[𝓝 W₀] fun W => ‖W - W₀‖ ^ 2 := by
+      refine .of_bound (p W₀ * W₀ + 1) ?_
+      filter_upwards [(hp.mul continuous_id).continuousAt.eventually_le_const (lt_add_one _)]
+        with W hW
+      rw [Real.norm_of_nonneg (hn W), norm_pow, norm_norm, Real.norm_eq_abs, sq_abs, sub_sq_comm]
       dsimp only [ρ]
-      rw [ite_eq_left ⟨hW.1.le, hW.2.le⟩]
-      field_simp
-      ring
-    · apply tendsto_const_nhds.congr'
-      filter_upwards [self_mem_nhdsWithin] with W hW
-      have hout : ¬ (1 ≤ W ∧ W ≤ W₀) := by
-        intro h
-        exact (not_le_of_gt hW) h.2
-      simp [slope, ρ, hout, hρend]
+      split_ifs
+      · exact mul_le_mul_of_nonneg_right hW (sq_nonneg _)
+      · exact mul_nonneg (by linarith [hpW W₀ hW₀]) (sq_nonneg _)
+    exact (hO.hasFDerivAt (𝕜 := ℝ) one_lt_two).hasDerivAt
   have hslope : Tendsto (fun W => (ρ W - ρ 1) / (W - 1)) (𝓝[>] (1 : ℝ)) atTop := by
-    have hs : Tendsto (fun W : ℝ => Real.sqrt (W - 1)) (𝓝[>] (1 : ℝ)) (𝓝[>] 0) := by
-      rw [tendsto_nhdsWithin_iff]
-      constructor
-      · have ht : Continuous (fun W : ℝ => Real.sqrt (W - 1)) :=
-          Real.continuous_sqrt.comp (continuous_id.sub continuous_const)
-        simpa only [sub_self, Real.sqrt_zero] using
-          (ht.tendsto 1).mono_left nhdsWithin_le_nhds
-      · filter_upwards [self_mem_nhdsWithin] with W hW
-        exact Real.sqrt_pos.2 (sub_pos.2 hW)
+    have hs : Tendsto (fun W : ℝ => Real.sqrt (W - 1)) (𝓝[>] (1 : ℝ)) (𝓝[>] 0) :=
+      tendsto_nhdsWithin_iff.2
+        ⟨(Continuous.tendsto' (by fun_prop) _ _ (by simp)).mono_left nhdsWithin_le_nhds,
+          eventually_mem_nhdsWithin.mono fun W hW => Real.sqrt_pos.2 (sub_pos.2 hW)⟩
     apply (hl.pos_mul_atTop hlowerpos hs.inv_tendsto_nhdsGT_zero).congr'
     filter_upwards [self_mem_nhdsWithin] with W hW
-    have hs0 : Real.sqrt (W - 1) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 (sub_pos.2 hW))
-    have hs2 := Real.sq_sqrt (sub_nonneg.2 (le_of_lt hW))
-    rw [hρone, sub_zero]
-    dsimp only [Pi.inv_apply]
-    field_simp [hs0, sub_ne_zero.2 (ne_of_gt hW)]
-    rw [hs2]
+    rw [hρone, sub_zero, Pi.inv_apply, ← div_eq_mul_inv, div_div,
+      Real.mul_self_sqrt (sub_nonneg.2 (le_of_lt hW))]
   refine ⟨⟨hc, hn, hpos, hi, hZ⟩,
     ⟨hi.div_const Z, fun W => div_nonneg (hn W) hZ.le, ?_⟩,
-    ⟨hρend, hu, hupperpos, hd⟩, ⟨hρone, hl, hlowerpos, hslope⟩, ?_, ?_, ?_⟩
+    ⟨hρend, hu, hpW W₀ hW₀, hd⟩, ⟨hρone, hl, hlowerpos, hslope⟩, ?_, ?_, ?_⟩
   · exact (integral_div Z ρ).trans (div_self (ne_of_gt hZ))
   · intro W hW
-    have hpW : p W * W ≠ 0 := ne_of_gt
-      (mul_pos (Real.sqrt_pos.2 (by nlinarith [hW.1])) (by linarith [hW.1]))
-    dsimp only [K, L, ρ]
-    rw [ite_eq_left ⟨hW.1.le, hW.2.le⟩, mul_div_cancel_left₀ _ hpW]
+    dsimp only [K, L]
+    rw [hρ W hW, mul_div_cancel_left₀ _ (ne_of_gt (hpW W hW.1))]
     exact Real.sqrt_sq (sub_nonneg.2 hW.2.le)
   · intro W V t
     dsimp only [L]
