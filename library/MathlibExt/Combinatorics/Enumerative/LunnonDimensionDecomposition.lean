@@ -13,6 +13,7 @@ public import Mathlib.SetTheory.Cardinal.NatCard
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Data.Finset.Sort
+import Mathlib.Data.Int.Interval
 import Mathlib.Algebra.Order.Star.Int
 import Mathlib.Data.Nat.Choose.Sum
 
@@ -109,15 +110,6 @@ noncomputable def properFixedPolycubeCount (n i : ℕ) : ℕ :=
   Nat.card (properFixedPolycube n i)
 
 -- ===== Helpers =====
-private lemma faceAdjacent_symm_aux (d : ℕ) (x y : latticeCell d) :
-    faceAdjacent d x y → faceAdjacent d y x :=
-  fun ⟨k, hagree, hstep⟩ =>
-    ⟨k, fun j hj => (hagree j hj).symm, by rcases hstep with h | h <;> [right; left] <;> omega⟩
-
-private lemma faceAdjacent_irrefl_aux (d : ℕ) (x : latticeCell d) : ¬ faceAdjacent d x x := by
-  rintro ⟨k, _, hstep⟩
-  rcases hstep with h | h <;> omega
-
 private lemma faceAdjacent_step_le_aux (d : ℕ) (x y : latticeCell d) (k : Fin d)
     (h : faceAdjacent d x y) : |x k - y k| ≤ 1 := by
   obtain ⟨k', hagree, hstep⟩ := h
@@ -155,13 +147,6 @@ private lemma walk_coord_le_aux (d : ℕ) (S : Finset (latticeCell d)) (k : Fin 
         (((u : latticeCell d) k))
     omega
 
-private lemma walk_support_length_aux (d : ℕ) (S : Finset (latticeCell d))
-    {a b : ↥S} (w : (polyGraph_aux d S).Walk a b) :
-    w.support.length = w.length + 1 := by
-  induction w with
-  | nil => simp [SimpleGraph.Walk.support_nil]
-  | cons hadj tail ih => simp [SimpleGraph.Walk.support_cons, ih, SimpleGraph.Walk.length_cons]
-
 /-- If `x` and `y` are cells of `S` and `S` is a polycube, then `⟨x, hx⟩` and `⟨y, hy⟩`
 are connected in the face-adjacency graph `polyGraph_aux d S`. -/
 private lemma polyGraph_reachable_aux (d : ℕ) (S : Finset (latticeCell d))
@@ -197,7 +182,7 @@ private lemma coord_lt_card_aux (d : ℕ) (S : Finset (latticeCell d))
   refine hreach.elim_path (fun p => by
     obtain ⟨w, hw⟩ := p
     rw [SimpleGraph.Walk.isPath_def] at hw
-    have hlen_eq := walk_support_length_aux d S w
+    have hlen_eq := w.length_support
     have hnodup_le := List.Nodup.length_le_card (α := ↥S) hw
     rw [Fintype.card_coe] at hnodup_le
     have hbound := walk_coord_le_aux d S k w
@@ -218,117 +203,18 @@ private lemma properDimension_eq_support_aux (d : ℕ) (S : Finset (latticeCell 
   rw [Nat.card_eq_fintype_card]
   rw [Fintype.card_subtype]
 
-private noncomputable def encodeCell_aux (d n : ℕ) [NeZero n] (x : latticeCell d) :
-    (Fin d → Fin n) :=
-  fun k => ⟨(x k).toNat % n, Nat.mod_lt _ (NeZero.pos n)⟩
-
-private lemma encodeCell_eq_of_bounds_aux (d n : ℕ) [NeZero n] (x y : latticeCell d)
-    (hxb : ∀ k : Fin d, 0 ≤ x k ∧ x k < (n : ℤ))
-    (hyb : ∀ k : Fin d, 0 ≤ y k ∧ y k < (n : ℤ))
-    (hxy : encodeCell_aux d n x = encodeCell_aux d n y) : x = y := by
-  funext k
-  have hxyk : (encodeCell_aux d n x) k = (encodeCell_aux d n y) k := by rw [hxy]
-  simp only [encodeCell_aux] at hxyk
-  have hmod : (x k).toNat % n = (y k).toNat % n := Fin.mk.injEq .. ▸ hxyk
-  have h1 : (x k).toNat < n := by
-    have h0 := (hxb k).1
-    have h2 := (hxb k).2
-    have h3 : ((x k).toNat : ℤ) = x k := Int.toNat_of_nonneg h0
-    omega
-  have h2 : (y k).toNat < n := by
-    have h0 := (hyb k).1
-    have h3 := (hyb k).2
-    have h4 : ((y k).toNat : ℤ) = y k := Int.toNat_of_nonneg h0
-    omega
-  rw [Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2] at hmod
-  have hxnn := (hxb k).1
-  have hynn := (hyb k).1
-  have e1 : ((x k).toNat : ℤ) = x k := Int.toNat_of_nonneg hxnn
-  have e2 : ((y k).toNat : ℤ) = y k := Int.toNat_of_nonneg hynn
-  omega
-
-private noncomputable def encodeSet_aux (d n : ℕ) [NeZero n] (P : fixedPolycube d n) :
-    Finset (Fin d → Fin n) :=
-  Finset.image (encodeCell_aux d n) P.val
-
-private lemma encodeSet_injective_aux (d n : ℕ) [NeZero n] :
-    Function.Injective (encodeSet_aux d n) := by
-  intro P Q hPQ
-  have hPS := P.2.1
-  have hnS := P.2.2.1
-  have hCS := P.2.2.2
-  have hPT := Q.2.1
-  have hnT := Q.2.2.1
-  have hCT := Q.2.2.2
-  set S := P.val with hSdef
-  set T := Q.val with hTdef
-  have bS : ∀ x ∈ S, ∀ k : Fin d, 0 ≤ x k ∧ x k < (n : ℤ) := by
-    intro x hx k
-    refine ⟨(hCS k).2 x hx, ?_⟩
-    have hb := coord_lt_card_aux d S hPS hCS x hx k
-    rw [hnS] at hb
-    exact hb
-  have bT : ∀ y ∈ T, ∀ k : Fin d, 0 ≤ y k ∧ y k < (n : ℤ) := by
-    intro y hy k
-    refine ⟨(hCT k).2 y hy, ?_⟩
-    have hb := coord_lt_card_aux d T hPT hCT y hy k
-    rw [hnT] at hb
-    exact hb
-  have himg : Finset.image (encodeCell_aux d n) S =
-      Finset.image (encodeCell_aux d n) T := hPQ
-  have hST : S ⊆ T := by
-    intro x hx
-    have hmem : encodeCell_aux d n x ∈ Finset.image (encodeCell_aux d n) T := by
-      rw [← himg]
-      exact Finset.mem_image_of_mem _ hx
-    obtain ⟨y, hy, hyx⟩ := Finset.mem_image.mp hmem
-    have heq : x = y :=
-      encodeCell_eq_of_bounds_aux d n x y (bS x hx) (bT y hy) hyx.symm
-    rw [heq]
-    exact hy
-  have hTS : T ⊆ S := by
-    intro y hy
-    have hmem : encodeCell_aux d n y ∈ Finset.image (encodeCell_aux d n) S := by
-      rw [himg]
-      exact Finset.mem_image_of_mem _ hy
-    obtain ⟨x, hx, hxy⟩ := Finset.mem_image.mp hmem
-    have heq : y = x :=
-      encodeCell_eq_of_bounds_aux d n y x (bT y hy) (bS x hx) hxy.symm
-    rw [heq]
-    exact hx
-  have hSTeq : S = T := Finset.Subset.antisymm hST hTS
-  exact Subtype.ext hSTeq
-
-private instance finite_fixedNeZero_aux (d n : ℕ) [NeZero n] : Finite (fixedPolycube d n) :=
-  Finite.of_injective (encodeSet_aux d n) (encodeSet_injective_aux d n)
-
-private instance fixedEmpty_aux (d : ℕ) : IsEmpty (fixedPolycube d 0) := by
-  constructor
-  intro P
-  obtain ⟨S, ⟨hP, hn, _⟩⟩ := P
-  obtain ⟨x0, _⟩ := hP.1
-  have : S.card > 0 := Finset.card_pos.mpr ⟨x0, ‹x0 ∈ S›⟩
-  omega
-
-private instance finite_fixed_aux (d n : ℕ) : Finite (fixedPolycube d n) := by
-  by_cases hn : n = 0
-  · subst hn
-    have := fixedEmpty_aux d
-    have := Fintype.ofIsEmpty (α := fixedPolycube d 0)
-    exact Finite.of_fintype _
-  · have : NeZero n := ⟨hn⟩
-    exact finite_fixedNeZero_aux d n
-
-private instance finite_proper_aux (n i : ℕ) : Finite (properFixedPolycube n i) :=
-  Finite.of_injective Subtype.val (fun _ _ h => Subtype.ext h)
+/-- For all natural numbers `d` and `n`, there are finitely many fixed `n`-cell polycubes in
+dimension `d`: each is a subset of the box `[0, n)^d`, by canonical position and
+`coord_lt_card_aux`. -/
+private instance finite_fixed_aux (d n : ℕ) : Finite (fixedPolycube d n) :=
+  Finite.of_injective
+    (β := (Fintype.piFinset fun _ : Fin d => Finset.Ico (0 : ℤ) n).powerset)
+    (fun P => ⟨P.val, Finset.mem_powerset.mpr fun x hx => Fintype.mem_piFinset.mpr fun k =>
+      Finset.mem_Ico.mpr ⟨(P.2.2.2 k).2 x hx,
+        P.2.2.1 ▸ coord_lt_card_aux d P.val P.2.1 P.2.2.2 x hx k⟩⟩)
+    fun _ _ h => Subtype.ext (Subtype.mk.inj h)
 
 -- axis uniqueness: differing axis must be the face-adjacency axis
-private lemma faceAdjacent_axis_unique_aux (d : ℕ) (x y : latticeCell d) (k k' : Fin d)
-    (hagree : ∀ j : Fin d, j ≠ k' → x j = y j)
-    (hdiff : x k ≠ y k) : k = k' := by
-  by_contra hne
-  exact hdiff (hagree k hne)
-
 private lemma faceAdjacent_axis_unique_aux2 (d : ℕ) (x y : latticeCell d) (k k' : Fin d)
     (hagree : ∀ j : Fin d, j ≠ k' → x j = y j)
     (hdiff : x k ≠ y k) : k = k' := by
@@ -816,36 +702,6 @@ private noncomputable def properToFiber_aux (d n : ℕ) (A : Finset (Fin d))
       canon_expandSet_aux d A T hPT.1 hCT⟩,
     support_expandSet_aux d A T hsupT⟩
 
-private lemma fiberToProper_explicit_aux (d n : ℕ) (A : Finset (Fin d))
-    (S : Finset (latticeCell d))
-    (hP : isPolycubeCells d S) (hnS : S.card = n) (hC : isCanonicalCells d S)
-    (hsup : supportFinset_aux d S = A)
-    (hz : ∀ x ∈ S, ∀ k : Fin d, k ∉ A → x k = 0) :
-    fiberToProper_aux d n A ⟨⟨S, hP, hnS, hC⟩, hsup⟩ =
-      (⟨⟨compressSet_aux2 d A S,
-        conn_compressSet_aux d A S hP hz,
-        by rw [card_compressSet_aux d A S hz, hnS],
-        canon_compressSet_aux d A S hC⟩,
-      by rw [properDimension_eq_support_aux, support_compressSet_aux d A S hsup,
-        Finset.card_univ, Fintype.card_fin]⟩ :
-      properFixedPolycube n A.card) := rfl
-
-private lemma properToFiber_explicit_aux (d n : ℕ) (A : Finset (Fin d))
-    (T : Finset (latticeCell A.card))
-    (hPT : isPolycubeCells A.card T) (hnT : T.card = n)
-    (hCT : isCanonicalCells A.card T)
-    (hproper : properDimension A.card T = A.card) :
-    properToFiber_aux d n A ⟨⟨T, hPT, hnT, hCT⟩, hproper⟩ =
-      (⟨⟨expandSet_aux2 d A T,
-        conn_expandSet_aux d A T hPT,
-        by rw [card_expandSet_aux d A T, hnT],
-        canon_expandSet_aux d A T hPT.1 hCT⟩,
-      support_expandSet_aux d A T (by
-        have h1 : (supportFinset_aux A.card T).card = Fintype.card (Fin A.card) := by
-          rw [← properDimension_eq_support_aux, hproper, Fintype.card_fin]
-        exact Finset.eq_univ_of_card _ h1)⟩ :
-      fiberSet_aux d n A) := rfl
-
 private noncomputable def fiberEquivProper_aux (d n : ℕ) (A : Finset (Fin d)) :
     fiberSet_aux d n A ≃ properFixedPolycube n A.card where
   toFun := fiberToProper_aux d n A
@@ -858,14 +714,12 @@ private noncomputable def fiberEquivProper_aux (d n : ℕ) (A : Finset (Fin d)) 
         rw [hsup]
         exact hkA
       exact zero_outside_of_not_mem_support_aux d S hC k hkn x hx
-    rw [fiberToProper_explicit_aux d n A S hP hnS hC hsup hz]
     apply Subtype.ext
     apply Subtype.ext
     change expandSet_aux2 d A (compressSet_aux2 d A S) = S
     exact expand_compressSet_aux2 d A S hz
   right_inv := by
     rintro ⟨⟨T, hPT, hnT, hCT⟩, hproper⟩
-    rw [properToFiber_explicit_aux d n A T hPT hnT hCT hproper]
     apply Subtype.ext
     apply Subtype.ext
     change compressSet_aux2 d A (expandSet_aux2 d A T) = T
