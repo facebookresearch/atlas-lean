@@ -23,7 +23,7 @@ For a moving-tape machine $S$, the following conditions are equivalent:
 ## Proof depends on
 
 - [Centering the tape preserves and reflects injectivity and surjectivity](centering-preserves-injectivity-and-surjectivity.md)
-- [A moving-head machine is reversible exactly when it is bijective](moving-head-bijectivity-and-reversibility.md)
+- [Bijective moving-head machines have finite local inverses](bijective-moving-head-machines-have-finite-local-inverses.md)
 
 ## Expansion
 

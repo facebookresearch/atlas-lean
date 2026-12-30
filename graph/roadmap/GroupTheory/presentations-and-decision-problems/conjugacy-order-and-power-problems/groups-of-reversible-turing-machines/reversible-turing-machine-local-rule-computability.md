@@ -23,7 +23,7 @@ The group $\mathrm{RTM}(\mathbb Z^d,n,k)$ has a recursive presentation with deci
 
 - [Comp](../comp.md)
 - [Is Local id](../is-local-id.md)
-- [A moving-head machine is reversible exactly when it is bijective](moving-head-bijectivity-and-reversibility.md)
+- [Bijective moving-head machines have finite local inverses](bijective-moving-head-machines-have-finite-local-inverses.md)
 - [Centering the tape preserves and reflects injectivity and surjectivity](centering-preserves-injectivity-and-surjectivity.md)
 - [Injectivity and reversibility for moving-tape machines](moving-tape-injectivity-criterion.md)
 - [Injectivity and surjectivity coincide for moving-head machines](moving-head-injectivity-criterion.md)
