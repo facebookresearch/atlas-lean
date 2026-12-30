@@ -141,6 +141,236 @@ public theorem ending_succ {n i : ℕ} (S : Finset (Fin (n + 1) → ℕ)) :
   rw [mem_wordsEndingIn_iff, mem_filter]
   exact and_congr_right fun _ => ⟨fun ⟨_, h⟩ => h, fun h => ⟨Nat.succ_pos n, h⟩⟩
 
+@[expose] public noncomputable def snocWeight {n : ℕ} (i : ℕ) (w : Fin (n + 1) → ℕ) :
+    LaurentPolynomial ℤ :=
+  T (wordCapacity (Fin.snoc (α := fun _ => ℕ) w i) : ℤ)
+
+@[expose] public def IsGap {n : ℕ} (i m : ℕ) (w : Fin (n + 1) → ℕ) : Prop :=
+  ∃ k : Fin (n + 1), k.val + m = n ∧ i ≤ w k ∧ ∀ a, k < a → w a < i
+
+-- The rightmost tall position singles out a unique gap length, including the empty gap.
+public theorem gap_unique {n i m m' : ℕ} {w : Fin (n + 1) → ℕ}
+    (hm : IsGap i m w) (hm' : IsGap i m' w) : m = m' := by
+  obtain ⟨k, hk, ht, hlow⟩ := hm
+  obtain ⟨k', hk', ht', hlow'⟩ := hm'
+  rcases lt_trichotomy k k' with h | rfl | h
+  · exact ((hlow k' h).not_ge ht').elim
+  · omega
+  · exact ((hlow' k h).not_ge ht).elim
+
+public theorem area_le_mul {m i : ℕ} (u : Fin m → ℕ) (hu : ∀ b, u b ≤ i) :
+    wordArea u ≤ m * i := by
+  calc
+    wordArea u ≤ ∑ _ : Fin m, i := sum_le_sum fun b _ => hu b
+    _ = _ := by simp
+
+end catalanCapacityDist_recurrence
+
+-- Shared by the Catalan and smooth recurrences, under their original namespace.
+namespace smoothCapacityDist_recurrence
+
+open catalanCapacityDist_recurrence
+
+/-- A concatenation of two nonempty words has positive letters, starts at one and follows
+`R` at every step iff the left word satisfies all three conditions, the right word is positive
+and follows `R`, and their boundary letters are related by `R`. -/
+public theorem append_steps (R : ℕ → ℕ → Prop) {p m : ℕ}
+    (v : Fin (p + 1) → ℕ) (u : Fin (m + 1) → ℕ) :
+    ((∀ a, 1 ≤ Fin.append v u a) ∧ (∀ a, a.val = 0 → Fin.append v u a = 1) ∧
+      ∀ a b, b.val = a.val + 1 → R (Fin.append v u a) (Fin.append v u b)) ↔
+      ((∀ a, 1 ≤ v a) ∧ (∀ a, a.val = 0 → v a = 1) ∧ ∀ a b, b.val = a.val + 1 → R (v a) (v b)) ∧
+      (∀ b, 1 ≤ u b) ∧ (∀ a b, b.val = a.val + 1 → R (u a) (u b)) ∧ R (v (Fin.last p)) (u 0) := by
+  constructor
+  · rintro ⟨hpos, hzero, hstep⟩
+    have hj := hstep ((Fin.last p).castAdd (m + 1)) ((0 : Fin (m + 1)).natAdd (p + 1)) rfl
+    refine ⟨⟨fun a => ?_, fun a ha => ?_, fun a b hab => ?_⟩, fun b => ?_,
+      fun a b hab => ?_, ?_⟩
+    · simpa using hpos (a.castAdd (m + 1))
+    · simpa using hzero (a.castAdd (m + 1)) ha
+    · simpa using hstep (a.castAdd (m + 1)) (b.castAdd (m + 1)) hab
+    · simpa using hpos (b.natAdd (p + 1))
+    · simpa using hstep (a.natAdd (p + 1)) (b.natAdd (p + 1)) (by simp [hab, Nat.add_assoc])
+    · simpa using hj
+  · rintro ⟨⟨hp, hz, hs⟩, ht, hs', hj⟩
+    refine ⟨?_, ?_, ?_⟩
+    · rw [Fin.forall_fin_add (m := p + 1) (n := m + 1)]
+      simpa only [Fin.append_left, Fin.append_right] using And.intro hp ht
+    · rw [Fin.forall_fin_add (m := p + 1) (n := m + 1)]
+      simp only [Fin.val_castAdd, Fin.val_natAdd, Fin.append_left, Fin.append_right]
+      exact ⟨hz, fun _ h => by omega⟩
+    · rw [Fin.forall_fin_add (m := p + 1) (n := m + 1)]
+      constructor <;> intro a <;> rw [Fin.forall_fin_add (m := p + 1) (n := m + 1)] <;>
+        simp only [Fin.val_castAdd, Fin.val_natAdd, Fin.append_left, Fin.append_right]
+      · refine ⟨hs a, ?_⟩
+        intro b hab
+        have ea : a = Fin.last p := Fin.ext (by have := a.isLt; simp; omega)
+        have eb : b = 0 := Fin.ext (by rw [Fin.val_zero]; have := a.isLt; omega)
+        rw [ea, eb]
+        exact hj
+      · refine ⟨fun b hab => ?_, fun b hab => hs' a b (by omega)⟩
+        have := b.isLt
+        omega
+
+/-- If every word in `S` ends in `i` and appending `i` to a prefix gives a word in `S`
+exactly for prefixes in `P`, the capacity distribution of `S` is the sum of the resulting
+Laurent weights over `P`. -/
+public theorem dist_eq_sum_snoc_of_iff {n i : ℕ} {S : Finset (Fin (n + 2) → ℕ)}
+    {P : Finset (Fin (n + 1) → ℕ)} (hl : ∀ w ∈ S, w (Fin.last (n + 1)) = i)
+    (hp : ∀ v, Fin.snoc (α := fun _ => ℕ) v i ∈ S ↔ v ∈ P) :
+    toLaurent (capacityDist S) = ∑ v ∈ P, snocWeight i v := by
+  have last : ∀ w ∈ S, Fin.snoc (α := fun _ => ℕ) (Fin.init w) i = w := by
+    intro w hw
+    rw [← hl w hw, Fin.snoc_init_self]
+  simp only [capacityDist, map_sum, toLaurent_X_pow]
+  symm
+  refine sum_nbij' (Fin.snoc (α := fun _ => ℕ) · i) Fin.init (fun w hw => (hp w).mpr hw)
+    ?_ (fun w _ => Fin.init_snoc ..) last (fun _ _ => rfl)
+  intro w hw
+  apply (hp _).mp
+  rwa [last w hw]
+
+/-- The words in `S` whose rightmost letter at least `i` is followed by exactly `m` letters. -/
+@[expose] public noncomputable def gapsIn {n : ℕ} (S : Finset (Fin (n + 1) → ℕ)) (i m : ℕ) :
+    Finset (Fin (n + 1) → ℕ) := by
+  classical
+  exact S.filter (IsGap i m)
+
+/-- The suffix after the rightmost letter at least `i` is empty exactly for words in `S`
+whose last letter is at least `i`. -/
+public theorem mem_gapsIn_zero {n i : ℕ} {S : Finset (Fin (n + 1) → ℕ)} {w : Fin (n + 1) → ℕ} :
+    w ∈ gapsIn S i 0 ↔ w ∈ S ∧ i ≤ w (Fin.last n) := by
+  classical
+  rw [gapsIn, mem_filter]
+  refine and_congr_right fun _ => ⟨?_, ?_⟩
+  · rintro ⟨k, hk, hki, _⟩
+    rwa [← show k = Fin.last n from Fin.ext hk]
+  · exact fun h => ⟨Fin.last n, rfl, h, fun a ha => ((Fin.le_last a).not_gt ha).elim⟩
+
+/-- On the words of `S` ending at their maximum `j`, summing the capacity weights after
+appending any letter `i` gives the original capacity distribution in the Laurent ring. -/
+public theorem sum_snocWeight_max {n : ℕ} (S : Finset (Fin (n + 1) → ℕ)) (j i : ℕ) :
+    (∑ w ∈ wordsBoundedBy (wordsEndingIn S j) j, snocWeight i w) =
+      toLaurent (capacityDist (wordsBoundedBy (wordsEndingIn S j) j)) := by
+  simp only [capacityDist, map_sum, toLaurent_X_pow, wordsBoundedBy, ending_succ]
+  refine sum_congr rfl fun w hw => ?_
+  obtain ⟨hw, hbound⟩ := mem_filter.mp hw
+  have e := (mem_filter.mp hw).2
+  rw [snocWeight, capacity_snoc w i (Or.inl fun k => e.symm ▸ hbound k)]
+
+/-- Split the sum of the capacity weights after appending `i` to words in `S` according to
+whether the original word stays below `i`, and otherwise by the number of letters after its
+rightmost letter at least `i`. For every occurrence of a letter at least `i` in a word in `S`,
+`I` must contain the length of the suffix after that occurrence. -/
+public theorem sum_partition_by_gap {n : ℕ} (S : Finset (Fin (n + 1) → ℕ)) (i : ℕ) (I : Finset ℕ)
+    (hI : ∀ w ∈ S, ∀ k, i ≤ w k → n - k.val ∈ I) :
+    (∑ w ∈ S, snocWeight i w) =
+      (∑ w ∈ S.filter (fun w => ∀ k, w k < i), snocWeight i w) +
+        ∑ m ∈ I, ∑ w ∈ gapsIn S i m, snocWeight i w := by
+  classical
+  have partition : S = S.filter (fun w => ∀ k, w k < i) ∪ I.biUnion (gapsIn S i) := by
+    ext w
+    constructor
+    · intro hw
+      let s := (univ : Finset (Fin (n + 1))).filter fun k => i ≤ w k
+      by_cases hs : s.Nonempty
+      · let k := s.max' hs
+        have ht : i ≤ w k := (mem_filter.mp (max'_mem s hs)).2
+        refine mem_union_right _ (mem_biUnion.mpr ⟨n - k.val, hI w hw k ht, ?_⟩)
+        refine mem_filter.mpr ⟨hw, k, ?_, ht, fun a ha => ?_⟩
+        · have := k.isLt
+          omega
+        · exact lt_of_not_ge fun h => ha.not_ge (le_max' s a (mem_filter.mpr ⟨mem_univ _, h⟩))
+      · exact mem_union_left _ (mem_filter.mpr ⟨hw, fun a => lt_of_not_ge fun ha =>
+          hs ⟨a, mem_filter.mpr ⟨mem_univ _, ha⟩⟩⟩)
+    · intro hw
+      rcases mem_union.mp hw with hl | ht
+      · exact (mem_filter.mp hl).1
+      · obtain ⟨m, _, hm⟩ := mem_biUnion.mp ht
+        exact (mem_filter.mp hm).1
+  conv_lhs => rw [partition]
+  rw [sum_union, sum_biUnion]
+  · intro m _ m' _ hne
+    exact disjoint_left.mpr fun w hm hm' =>
+      hne (gap_unique (mem_filter.mp hm).2 (mem_filter.mp hm').2)
+  · apply disjoint_left.mpr
+    intro w hl ht
+    obtain ⟨m, _, hm⟩ := mem_biUnion.mp ht
+    obtain ⟨k, _, hk, _⟩ := (mem_filter.mp hm).2
+    exact ((mem_filter.mp hl).2 k).not_ge hk
+
+/-- In the concatenation of two nonempty words, the rightmost letter at least `i` is at the
+end of the left block iff that block ends at or above `i` and the right block stays below `i`. -/
+public theorem isGap_append {p m i : ℕ} (v : Fin (p + 1) → ℕ) (u : Fin (m + 1) → ℕ) :
+    IsGap (n := p + 1 + m) i (m + 1) (Fin.append (m := p + 1) (n := m + 1) v u) ↔
+      i ≤ v (Fin.last p) ∧ ∀ b, u b < i := by
+  let w : Fin (p + 1 + m + 1) → ℕ := Fin.append (m := p + 1) (n := m + 1) v u
+  let k := (Fin.last p).castAdd (m + 1)
+  have hk : k.val + (m + 1) = p + 1 + m := by
+    change p + (m + 1) = p + 1 + m
+    omega
+  have hkt : ∀ a : Fin (p + 1), ¬ k < a.castAdd (m + 1) := fun a h =>
+    (Fin.le_last a).not_gt (show Fin.last p < a from h)
+  have hkr (b : Fin (m + 1)) : k < b.natAdd (p + 1) := by
+    exact castAdd_lt_natAdd (Fin.last p) b
+  constructor
+  · rintro ⟨a, ha, hv, hu⟩
+    have e : a = k := Fin.ext (by omega)
+    subst a
+    exact ⟨by simpa only [w, k, Fin.append_left] using hv,
+      fun b => by simpa only [w, Fin.append_right] using hu _ (hkr b)⟩
+  · rintro ⟨hv, hu⟩
+    refine ⟨k, hk, by simpa only [w, k, Fin.append_left] using hv, ?_⟩
+    change ∀ a : Fin (p + 1 + (m + 1)), k < a → w a < i
+    rw [Fin.forall_fin_add (m := p + 1) (n := m + 1)]
+    exact ⟨fun a ha => (hkt a ha).elim,
+      fun b _ => by simpa only [w, Fin.append_right] using hu b⟩
+
+/-- Suppose `G` consists exactly of the concatenations of words in `S` and `U`, where words
+in `S` end at or above `i` and letters in `U` are at most `i`. After appending `i`, the suffix
+contributes its length times `i` minus its area to the capacity, giving a product of Laurent
+polynomials. -/
+public theorem sum_append_snoc {p m i : ℕ} (S : Finset (Fin (p + 1) → ℕ))
+    (U : Finset (Fin (m + 1) → ℕ)) (G : Finset (Fin (p + 1 + m + 1) → ℕ))
+    (hG : ∀ v u, Fin.append (m := p + 1) (n := m + 1) v u ∈ G ↔ v ∈ S ∧ u ∈ U)
+    (hS : ∀ v ∈ S, i ≤ v (Fin.last p)) (hU : ∀ u ∈ U, ∀ b, u b ≤ i) :
+    (∑ w ∈ G, snocWeight i w) =
+      T (((m + 1) * i : ℕ) : ℤ) * toLaurent (capacityDist S) * invert (toLaurent (areaDist U)) := by
+  let L : LaurentPolynomial ℤ := T (((m + 1) * i : ℕ) : ℤ)
+  change _ = L * toLaurent (capacityDist S) * invert (toLaurent (areaDist U))
+  simp only [capacityDist, areaDist, map_sum, toLaurent_X_pow, invert_T, mul_sum, sum_mul]
+  rw [sum_comm]
+  rw [← Finset.sum_product (f := fun x : (Fin (p + 1) → ℕ) × (Fin (m + 1) → ℕ) =>
+    L * T (wordCapacity x.1 : ℤ) * T (-(wordArea x.2 : ℤ)))]
+  symm
+  refine Finset.sum_nbij' (fun x => Fin.append (m := p + 1) (n := m + 1) x.1 x.2)
+    (fun w => (fun a => w (a.castAdd (m + 1)), fun b => w (b.natAdd (p + 1))))
+    ?_ ?_ ?_ ?_ ?_
+  · intro x hx
+    exact (hG x.1 x.2).mpr (mem_product.mp hx)
+  · intro w hw
+    apply mem_product.mpr
+    apply (hG _ _).mp
+    rwa [Fin.append_castAdd_natAdd]
+  · rintro ⟨v, u⟩ _
+    simp only [Fin.append_left, Fin.append_right]
+  · intro w _
+    exact Fin.append_castAdd_natAdd
+  · rintro ⟨v, u⟩ hx
+    have hm := mem_product.mp hx
+    have hv := hS v hm.1
+    have hu' := hU u hm.2
+    have ha := area_le_mul u hu'
+    simp only [snocWeight, capacity_append_snoc v u hv hu', Nat.cast_add, Nat.cast_sub ha, L,
+      ← T_add]
+    congr 1
+    abel
+
+end smoothCapacityDist_recurrence
+
+namespace catalanCapacityDist_recurrence
+
+open smoothCapacityDist_recurrence
+
 private theorem last_le_length {n : ℕ} {w : Fin (n + 1) → ℕ} (hw : w ∈ catalanWords (n + 1)) :
     w (Fin.last n) ≤ n + 1 := by
   simp only [catalanWords, mem_filter, Fintype.mem_piFinset, mem_Icc] at hw
@@ -160,34 +390,7 @@ public theorem append_mem {p m : ℕ} (v : Fin (p + 1) → ℕ) (u : Fin (m + 1)
       (∀ a b : Fin (m + 1), b.val = a.val + 1 → u b ≤ u a + 1) ∧
       u 0 ≤ v (Fin.last p) + 1 := by
   rw [mem_catalanWords_iff, mem_catalanWords_iff]
-  constructor
-  · rintro ⟨hpos, hzero, hstep⟩
-    refine ⟨⟨fun a => ?_, fun a ha => ?_, fun a b hab => ?_⟩, fun b => ?_,
-      fun a b hab => ?_, ?_⟩
-    · simpa using hpos (a.castAdd (m + 1))
-    · simpa using hzero (a.castAdd (m + 1)) ha
-    · simpa using hstep (a.castAdd (m + 1)) (b.castAdd (m + 1)) hab
-    · simpa using hpos (b.natAdd (p + 1))
-    · simpa using hstep (a.natAdd (p + 1)) (b.natAdd (p + 1)) (by simp [hab, Nat.add_assoc])
-    · simpa using hstep ((Fin.last p).castAdd (m + 1)) ((0 : Fin (m + 1)).natAdd (p + 1)) rfl
-  · rintro ⟨⟨hp, hz, hs⟩, ht, hs', hc⟩
-    refine ⟨?_, ?_, ?_⟩
-    · rw [Fin.forall_fin_add (m := p + 1) (n := m + 1)]
-      simpa only [Fin.append_left, Fin.append_right] using And.intro hp ht
-    · rw [Fin.forall_fin_add (m := p + 1) (n := m + 1)]
-      simp only [Fin.val_castAdd, Fin.val_natAdd, Fin.append_left, Fin.append_right]
-      exact ⟨hz, fun _ h => by omega⟩
-    · rw [Fin.forall_fin_add (m := p + 1) (n := m + 1)]
-      constructor <;> intro a <;> rw [Fin.forall_fin_add (m := p + 1) (n := m + 1)] <;>
-        simp only [Fin.val_castAdd, Fin.val_natAdd, Fin.append_left, Fin.append_right]
-      · refine ⟨hs a, ?_⟩
-        intro b hab
-        have ea : a = Fin.last p := Fin.ext (by have := a.isLt; simp; omega)
-        have eb : b = 0 := Fin.ext (by rw [Fin.val_zero]; have := a.isLt; omega)
-        rwa [ea, eb]
-      · refine ⟨fun b hab => ?_, fun b hab => hs' a b (by omega)⟩
-        have := b.isLt
-        omega
+  exact append_steps (fun a b => b ≤ a + 1) v u
 
 @[expose] public def precedingWords (n i : ℕ) : Finset (Fin (n + 1) → ℕ) :=
   (catalanWords (n + 1)).filter fun w => i ≤ w (Fin.last n) + 1
@@ -200,36 +403,19 @@ public theorem mem_snoc_ending {n i : ℕ} (hi : 1 ≤ i) (v : Fin (n + 1) → �
   rw [ending_succ, mem_filter, Fin.snoc_last, ← e, append_mem (m := 0)]
   simp [u, hi, precedingWords]
 
-@[expose] public noncomputable def snocWeight {n : ℕ} (i : ℕ) (w : Fin (n + 1) → ℕ) :
-    LaurentPolynomial ℤ :=
-  T (wordCapacity (Fin.snoc (α := fun _ => ℕ) w i) : ℤ)
-
 private theorem dist_eq_sum_snoc {n i : ℕ} (hi : 1 ≤ i) :
     toLaurent (catalanCapacityDist (n + 2) i) =
       ∑ v ∈ precedingWords n i, snocWeight i v := by
-  simp only [catalanCapacityDist, capacityDist, map_sum, toLaurent_X_pow]
-  symm
-  refine Finset.sum_nbij' (Fin.snoc (α := fun _ => ℕ) · i) Fin.init ?_ ?_ ?_ ?_ ?_
-  · exact fun w hw => (mem_snoc_ending hi w).mpr hw
-  · intro w hw
-    have hlast := (mem_wordsEndingIn_iff.mp hw).2
-    obtain ⟨_, hl⟩ := hlast
-    apply (mem_snoc_ending hi _).mp
-    have e : Fin.snoc (α := fun _ => ℕ) (Fin.init w) i = w := by
-      have h : w (Fin.last (n + 1)) = i := hl
-      rw [← h, Fin.snoc_init_self]
-    rwa [e]
-  · exact fun w _ => Fin.init_snoc ..
-  · intro w hw
-    rw [ending_succ, mem_filter] at hw
-    rw [← hw.2, Fin.snoc_init_self]
-  · exact fun _ _ => rfl
+  apply dist_eq_sum_snoc_of_iff _ (mem_snoc_ending hi)
+  intro w hw
+  rw [ending_succ, mem_filter] at hw
+  exact hw.2
 
 private def tallWords (n i : ℕ) : Finset (Fin (n + 1) → ℕ) :=
   (catalanWords (n + 1)).filter fun w => i ≤ w (Fin.last n)
 
 private theorem sum_tall (n i : ℕ) :
-    (∑ w ∈ tallWords n i, (T (wordCapacity w : ℤ) : LaurentPolynomial ℤ)) =
+    toLaurent (capacityDist (tallWords n i)) =
       ∑ j ∈ Icc i (n + 1), toLaurent (catalanCapacityDist (n + 1) j) := by
   simp only [catalanCapacityDist, ending_succ, capacityDist, map_sum, toLaurent_X_pow]
   symm
@@ -248,32 +434,21 @@ private theorem sum_tall (n i : ℕ) :
         simpa only [tallWords, mem_filter] using hw
       exact mem_Icc.mpr ⟨h.2, last_le_length h.1⟩
 
-@[expose] public def IsGap {n : ℕ} (i m : ℕ) (w : Fin (n + 1) → ℕ) : Prop :=
-  ∃ k : Fin (n + 1), k.val + m = n ∧ i ≤ w k ∧ ∀ a, k < a → w a < i
-
-private noncomputable def gapWords (n i m : ℕ) : Finset (Fin (n + 1) → ℕ) := by
-  classical
-  exact (precedingWords n i).filter (IsGap i m)
+private noncomputable abbrev gapWords (n i m : ℕ) := gapsIn (precedingWords n i) i m
 
 private noncomputable def lowWords (n i : ℕ) : Finset (Fin (n + 1) → ℕ) :=
   (precedingWords n i).filter fun w => ∀ k, w k < i
 
 private theorem gap_zero (n i : ℕ) : gapWords n i 0 = tallWords n i := by
-  classical
   ext w
-  simp only [gapWords, precedingWords, tallWords, mem_filter, IsGap, Nat.add_zero]
-  constructor
-  · rintro ⟨⟨hw, _⟩, k, hk, hki, _⟩
-    have e : k = Fin.last n := Fin.ext hk
-    exact ⟨hw, e ▸ hki⟩
-  · rintro ⟨hw, hi⟩
-    exact ⟨⟨hw, hi.trans (Nat.le_succ _)⟩, Fin.last n, rfl, hi,
-      fun a ha => ((Fin.le_last a).not_gt ha).elim⟩
+  simp only [gapWords, mem_gapsIn_zero, precedingWords, tallWords, mem_filter]
+  exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, h.2.trans (Nat.le_succ _)⟩, h.2⟩⟩
 
 private theorem sum_gap_zero (n i : ℕ) :
     (∑ w ∈ gapWords n i 0, snocWeight i w) =
       ∑ j ∈ Icc i (n + 1), toLaurent (catalanCapacityDist (n + 1) j) := by
   rw [gap_zero, ← sum_tall]
+  simp only [capacityDist, map_sum, toLaurent_X_pow]
   refine sum_congr rfl fun w hw => ?_
   rw [snocWeight, capacity_snoc w i (Or.inr (mem_filter.mp hw).2)]
 
@@ -292,12 +467,8 @@ private theorem lowWords_eq (n i : ℕ) :
 private theorem sum_low (n i : ℕ) :
     (∑ w ∈ lowWords n i, snocWeight i w) =
       toLaurent (catalanMaxEndCapacityDist (n + 1) (i - 1)) := by
-  simp only [catalanMaxEndCapacityDist, capacityDist, map_sum, toLaurent_X_pow, ← lowWords_eq]
-  refine sum_congr rfl fun w hw => ?_
-  rw [lowWords_eq, wordsBoundedBy, ending_succ] at hw
-  obtain ⟨hw, hbound⟩ := mem_filter.mp hw
-  have e := (mem_filter.mp hw).2
-  rw [snocWeight, capacity_snoc w i (Or.inl fun k => e.symm ▸ hbound k)]
+  rw [lowWords_eq]
+  exact sum_snocWeight_max (catalanWords (n + 1)) (i - 1) i
 
 public theorem height_le_index {n : ℕ} {w : Fin n → ℕ} (hw : w ∈ catalanWords n) (k : Fin n) :
     w k ≤ k.val + 1 := by
@@ -308,93 +479,23 @@ public theorem height_le_index {n : ℕ} {w : Fin n → ℕ} (hw : w ∈ catalan
     let a : Fin n := ⟨j, by have := k.isLt; omega⟩
     exact (hstep a k h).trans (Nat.succ_le_succ (ih a rfl))
 
--- The rightmost tall position singles out a unique gap length, including the empty gap.
-public theorem gap_unique {n i m m' : ℕ} {w : Fin (n + 1) → ℕ}
-    (hm : IsGap i m w) (hm' : IsGap i m' w) : m = m' := by
-  obtain ⟨k, hk, ht, hlow⟩ := hm
-  obtain ⟨k', hk', ht', hlow'⟩ := hm'
-  rcases lt_trichotomy k k' with h | rfl | h
-  · exact ((hlow k' h).not_ge ht').elim
-  · omega
-  · exact ((hlow' k h).not_ge ht).elim
-
-private theorem preceding_partition (n i : ℕ) :
-    precedingWords n i = lowWords n i ∪ (Icc 0 (n + 1 - i)).biUnion (gapWords n i) := by
-  classical
-  ext w
-  constructor
-  · intro hw
-    let s := (univ : Finset (Fin (n + 1))).filter fun k => i ≤ w k
-    by_cases hs : s.Nonempty
-    · let k := s.max' hs
-      have ht : i ≤ w k := (mem_filter.mp (max'_mem s hs)).2
-      have hkl : i ≤ k.val + 1 := ht.trans (height_le_index (mem_filter.mp hw).1 k)
-      refine mem_union_right _ (mem_biUnion.mpr ⟨n - k.val, mem_Icc.mpr ⟨Nat.zero_le _, ?_⟩, ?_⟩)
-      · have := k.isLt
-        omega
-      · refine mem_filter.mpr ⟨hw, k, ?_, ht, fun a ha => ?_⟩
-        · have := k.isLt
-          omega
-        · exact lt_of_not_ge fun h => ha.not_ge (le_max' s a (mem_filter.mpr ⟨mem_univ _, h⟩))
-    · exact mem_union_left _ (mem_filter.mpr ⟨hw, fun a => lt_of_not_ge fun ha =>
-        hs ⟨a, mem_filter.mpr ⟨mem_univ _, ha⟩⟩⟩)
-  · intro hw
-    rcases mem_union.mp hw with hl | ht
-    · exact (mem_filter.mp hl).1
-    · obtain ⟨m, _, hm⟩ := mem_biUnion.mp ht
-      exact (mem_filter.mp hm).1
-
 private theorem sum_partition (n i : ℕ) :
     (∑ w ∈ precedingWords n i, snocWeight i w) =
       (∑ w ∈ lowWords n i, snocWeight i w) +
         ∑ m ∈ Icc 0 (n + 1 - i), ∑ w ∈ gapWords n i m, snocWeight i w := by
-  classical
-  rw [preceding_partition, sum_union, sum_biUnion]
-  · intro m _ m' _ hne
-    exact disjoint_left.mpr fun w hm hm' =>
-      hne (gap_unique (mem_filter.mp hm).2 (mem_filter.mp hm').2)
-  · apply disjoint_left.mpr
-    intro w hl ht
-    obtain ⟨m, _, hm⟩ := mem_biUnion.mp ht
-    obtain ⟨k, _, hk, _⟩ := (mem_filter.mp hm).2
-    exact ((mem_filter.mp hl).2 k).not_ge hk
+  apply sum_partition_by_gap (precedingWords n i) i (Icc 0 (n + 1 - i))
+  intro w hw k ht
+  have hkl := ht.trans (height_le_index (mem_filter.mp hw).1 k)
+  exact mem_Icc.mpr ⟨Nat.zero_le _, by omega⟩
 
 -- For a prescribed positive gap, splitting and concatenating are inverse operations.
 private theorem append_mem_gap {p m i : ℕ} (v : Fin (p + 1) → ℕ) (u : Fin (m + 1) → ℕ) :
     Fin.append v u ∈ gapWords (p + 1 + m) i (m + 1) ↔
       v ∈ tallWords p i ∧ u ∈ catalanGrowthWords (m + 1) (i - 1) := by
-  let w : Fin (p + 1 + m + 1) → ℕ := Fin.append (m := p + 1) (n := m + 1) v u
-  have ht : w (Fin.last (p + 1 + m)) = u (Fin.last m) := by
-    rw [← Fin.natAdd_last]
-    exact Fin.append_right ..
-  have hgap : IsGap (n := p + 1 + m) i (m + 1) w ↔
-      i ≤ v (Fin.last p) ∧ ∀ b, u b < i := by
-    let k := (Fin.last p).castAdd (m + 1)
-    have hk : k.val + (m + 1) = p + 1 + m := by
-      change p + (m + 1) = p + 1 + m
-      omega
-    have hkt : ∀ a : Fin (p + 1), ¬ k < a.castAdd (m + 1) := fun a h =>
-      (Fin.le_last a).not_gt (show Fin.last p < a from h)
-    have hkr (b : Fin (m + 1)) : k < b.natAdd (p + 1) := by
-      exact castAdd_lt_natAdd (Fin.last p) b
-    constructor
-    · rintro ⟨a, ha, hv, hu⟩
-      have e : a = k := Fin.ext (by omega)
-      subst a
-      exact ⟨by simpa only [w, k, Fin.append_left] using hv,
-        fun b => by simpa only [w, Fin.append_right] using hu _ (hkr b)⟩
-    · rintro ⟨hv, hu⟩
-      refine ⟨k, hk, by simpa only [w, k, Fin.append_left] using hv, ?_⟩
-      change ∀ a : Fin (p + 1 + (m + 1)), k < a → w a < i
-      rw [Fin.forall_fin_add (m := p + 1) (n := m + 1)]
-      exact ⟨fun a ha => (hkt a ha).elim,
-        fun b _ => by simpa only [w, Fin.append_right] using hu b⟩
-  have hmem : w ∈ catalanWords (p + 1 + m + 1) ↔
-      v ∈ catalanWords (p + 1) ∧ (∀ b, 1 ≤ u b) ∧
-      (∀ a b : Fin (m + 1), b.val = a.val + 1 → u b ≤ u a + 1) ∧
-      u 0 ≤ v (Fin.last p) + 1 := append_mem v u
-  change w ∈ gapWords (p + 1 + m) i (m + 1) ↔ _
-  simp only [gapWords, precedingWords, tallWords, mem_filter, hgap, ht, hmem, growth_mem]
+  classical
+  rw [gapWords, gapsIn, mem_filter, isGap_append v u, precedingWords, mem_filter,
+    ← Fin.natAdd_last, tallWords, mem_filter, growth_mem]
+  erw [append_mem v u, Fin.append_right]
   constructor
   · rintro ⟨⟨⟨hv, hpos, hstep, _⟩, hlast⟩, hj, hlt⟩
     exact ⟨⟨hv, hj⟩, fun b => ⟨hpos b, by have := hlt b; omega⟩, hstep,
@@ -404,52 +505,15 @@ private theorem append_mem_gap {p m i : ℕ} (v : Fin (p + 1) → ℕ) (u : Fin 
     exact ⟨⟨⟨hv, fun b => (hpos b).1, hstep, by have := (hpos 0).2; omega⟩, by omega⟩,
       hj, fun b => by have := (hpos b).2; omega⟩
 
-public theorem area_le_mul {m i : ℕ} (u : Fin m → ℕ) (hu : ∀ b, u b ≤ i) :
-    wordArea u ≤ m * i := by
-  calc
-    wordArea u ≤ ∑ _ : Fin m, i := sum_le_sum fun b _ => hu b
-    _ = _ := by simp
-
 private theorem sum_gap_pos (p m i : ℕ) :
     (∑ w ∈ gapWords (p + 1 + m) i (m + 1), snocWeight i w) =
       ∑ j ∈ Icc i (p + 1), T (((m + 1) * i : ℕ) : ℤ) *
         toLaurent (catalanCapacityDist (p + 1) j) *
           invert (toLaurent (areaDist (catalanGrowthWords (m + 1) (i - 1)))) := by
-  let S := tallWords p i
-  let U := catalanGrowthWords (m + 1) (i - 1)
-  let L : LaurentPolynomial ℤ := T (((m + 1) * i : ℕ) : ℤ)
-  have h := sum_tall p i
-  change (∑ v ∈ S, (T (wordCapacity v : ℤ) : LaurentPolynomial ℤ)) = _ at h
-  rw [← sum_mul, ← mul_sum, ← h]
-  change _ = L * (∑ v ∈ S, (T (wordCapacity v : ℤ) : LaurentPolynomial ℤ)) *
-    invert (toLaurent (areaDist U))
-  simp only [areaDist, map_sum, toLaurent_X_pow, invert_T, mul_sum, sum_mul]
-  rw [sum_comm]
-  rw [← Finset.sum_product (f := fun x : (Fin (p + 1) → ℕ) × (Fin (m + 1) → ℕ) =>
-    L * T (wordCapacity x.1 : ℤ) * T (-(wordArea x.2 : ℤ)))]
-  symm
-  refine Finset.sum_nbij' (fun x => Fin.append (m := p + 1) (n := m + 1) x.1 x.2)
-    (fun w => (fun a => w (a.castAdd (m + 1)), fun b => w (b.natAdd (p + 1))))
-    ?_ ?_ ?_ ?_ ?_
-  · intro x hx
-    exact (append_mem_gap x.1 x.2).mpr (mem_product.mp hx)
-  · intro w hw
-    apply mem_product.mpr
-    apply (append_mem_gap _ _).mp
-    rwa [Fin.append_castAdd_natAdd]
-  · rintro ⟨v, u⟩ _
-    simp only [Fin.append_left, Fin.append_right]
-  · intro w _
-    exact Fin.append_castAdd_natAdd
-  · rintro ⟨v, u⟩ hx
-    have hm := mem_product.mp hx
-    have hv : i ≤ v (Fin.last p) := (mem_filter.mp hm.1).2
-    have hu' : ∀ b, u b ≤ i := fun b => (((growth_mem u).mp hm.2).1 b).2.trans (Nat.sub_le ..)
-    have ha := area_le_mul u hu'
-    simp only [snocWeight, capacity_append_snoc v u hv hu', Nat.cast_add, Nat.cast_sub ha, L,
-      ← T_add]
-    congr 1
-    abel
+  rw [← sum_mul, ← mul_sum, ← sum_tall]
+  apply sum_append_snoc (tallWords p i) (catalanGrowthWords (m + 1) (i - 1)) _ append_mem_gap
+  · exact fun _ hv => (mem_filter.mp hv).2
+  · exact fun u hu b => (((growth_mem u).mp hu).1 b).2.trans (Nat.sub_le ..)
 
 private theorem sum_gap (n i m : ℕ) (hi : 1 < i) (hm : m ∈ Icc 1 (n + 1 - i)) :
     (∑ w ∈ gapWords n i m, snocWeight i w) =
