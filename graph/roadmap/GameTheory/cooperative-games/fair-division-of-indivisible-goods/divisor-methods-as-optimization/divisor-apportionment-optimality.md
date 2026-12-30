@@ -1,14 +1,14 @@
 # Divisor apportionments are the optimal seat vectors
 
-Let $s$ be a [signpost sequence](signpost-rounding-and-apportionment-set.md) and let $v$ give a nonnegative weight to each of finitely many parties, with at least one positive weight. Write $J=\{j:v_j>0\}$. Let the house size $h$ be a nonnegative integer, with $h\ge |J|$ when $s(1)=0$.
+Let $s$ be a [signpost sequence](signpost-sequence.md) and let $v$ give a nonnegative weight to each of finitely many parties, with at least one positive weight. Write $J=\{j:v_j>0\}$. Let the house size $h$ be a nonnegative integer, with $h\ge |J|$ when $s(1)=0$.
 
-For a feasible seat vector $x$, the following three conditions are equivalent.
+For a [feasible](feasible-seat-vector.md) seat vector $x$, the following three conditions are equivalent.
 
-1. $x$ belongs to the divisor apportionment set $A_v(h)$.
-2. The max–min inequality $\max_{j\in J}s(x_j)/v_j\le\min_{j\in J}s(x_j+1)/v_j$ holds.
+1. $x$ belongs to the [divisor apportionment set](divisor-apportionment-set.md) $A_v(h)$.
+2. The [max–min inequality](max-min-inequality.md) $\max_{j\in J}s(x_j)/v_j\le\min_{j\in J}s(x_j+1)/v_j$ holds.
 3. $F_v(x)\le F_v(y)$ for every feasible seat vector $y$.
 
-Thus $A_v(h)$ is precisely the set of feasible minimizers of the goal function $F_v$, and it is nonempty.
+Thus $A_v(h)$ is precisely the set of feasible minimizers of the [goal function](goal-function.md) $F_v$, and it is nonempty.
 
 ## Sources
 
