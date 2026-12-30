@@ -19,7 +19,8 @@ Carmosino et al. (ITCS 2016, §§1 and 5) state that there is no deterministic o
 
 ## Proof depends on
 
-- [Nondeterministic simulation of adaptive reductions](nondeterministic-simulation-of-adaptive-reductions.md)
+- [Two-sided nondeterministic simulation of adaptive certified oracle replies](two-sided-nondeterministic-simulation-of-adaptive-certified-oracle-replies.md)
+- [Worst-case nondeterministic clocks for Las Vegas fine-grained reductions](worst-case-nondeterministic-clocks-for-las-vegas-fine-grained-reductions.md)
 
 ## Expansion
 
