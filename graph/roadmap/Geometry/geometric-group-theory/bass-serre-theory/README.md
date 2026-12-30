@@ -14,6 +14,7 @@ Serre graphs and inversion-free actions on trees, graphs of groups, path groups 
 - [Bass–Serre tree characterization of HNN extensions](hnn-tree-characterization.md)
 - [Fundamental theorem of Bass–Serre theory](fundamental-theorem-of-bass-serre-theory.md)
 - [Classification of tree automorphisms: elliptic versus hyperbolic](tree-automorphism-classification.md)
+- [Reversors of a hyperbolic automorphism of a tree](reversors-of-a-hyperbolic-tree-automorphism.md)
 - [Serre's fixed-point lemma for finitely generated groups acting on trees](serre-fixed-point-lemma-for-trees.md)
 - [Serre's Property (FA) and algebraic characterization](serre-property-fa-characterization.md)
 - [Bass–Serre subgroup theorem unifying Nielsen–Schreier and Kurosh](bass-serre-subgroup-theorem.md)

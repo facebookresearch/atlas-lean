@@ -23,13 +23,10 @@ has finite even order: the least positive integer $m$ with $R^m=\mathrm{id}$ und
 
 ## Proof depends on
 
-- [Amalgamated free product (pushout of groups)](../../../../GroupTheory/free-groups/free-products/amalgamated-free-product.md), for the group construction in Jung’s decomposition of $G$ recalled by Gómez–Meiss in §2.1. The factors are the affine and elementary subgroups, amalgamated over their intersection.
-- [The integer powers of a group element that equal the identity are the multiples of its order](../../../../GroupTheory/orders-and-spectra/element-order-divides-exponent.md), to read the order of the square of the reversor from its diagonal entries in the normalized calculation.
-- Gómez–Meiss, Lemma 10 and the proof of Theorem 11 (pp. 985–986): normalizing the reversor by a power of $g$ preserves its square, and no odd power of a reversor is the identity, since $g\ne g^{-1}$ (§§2.1–2.2); hence the order is twice the order of the normalized square.
-
-## Expansion
-
-Use the generalized Hénon normal form of Friedland–Milnor as recalled in Gómez–Meiss, Theorem 5, and the reduction to affine or elementary reversors in Lemma 10. In the proof of Theorem 11, equation (34) supplies diagonal multipliers of a common finite order for the square of the normalized reversor. In the real case the multipliers are $1$ or $-1$.
+- [Jung–van der Kulk theorem](../jung-van-der-kulk-theorem.md), over $\mathbb C$ and over $\mathbb R$, for the action of $G$ on a tree, in which $g$ fixes no vertex
+- [Classification of tree automorphisms: elliptic versus hyperbolic](../../../../Geometry/geometric-group-theory/bass-serre-theory/tree-automorphism-classification.md), for the axis of $g$
+- [Reversors of a hyperbolic automorphism of a tree](../../../../Geometry/geometric-group-theory/bass-serre-theory/reversors-of-a-hyperbolic-tree-automorphism.md), for the action of $R$ on the axis and the even order
+- [Plane automorphisms that fix a line of the tree have finite order](plane-automorphisms-that-fix-a-line-of-the-tree.md), applied to $R^2$
 
 ## Related results
 

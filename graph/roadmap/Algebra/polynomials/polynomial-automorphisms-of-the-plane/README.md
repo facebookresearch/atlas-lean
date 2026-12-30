@@ -1,5 +1,6 @@
 # Polynomial automorphisms of the plane
 
+- [Jung–van der Kulk theorem](jung-van-der-kulk-theorem.md)
 - [Orders of polynomial reversors](orders-of-polynomial-reversors/README.md)
 - [Normal forms for involutory reversal](involutory-reversal-normal-forms/README.md)
 - [Centralizers of cyclically reduced automorphisms](centralizers-of-cyclically-reduced-automorphisms/README.md)
