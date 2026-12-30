@@ -18,18 +18,18 @@ The realization $|X_w|$ is a closed $d$-manifold with the integral singular homo
 
 ## Proof depends on
 
+- [From a group word to a group with trivial first and second homology](groups-with-trivial-low-homology-from-group-words.md), for the finite presentation of $G_w$ computed from $w$
+- [Homology spheres with a prescribed fundamental group](homology-spheres-with-prescribed-fundamental-group.md), for the complex $X_w$ computed from $w$, whose realization is a homology sphere and has fundamental group $G_w$
 - [Novikov–Boone theorem (unsolvability of the word problem)](../../../GroupTheory/presentations-and-decision-problems/word-problem-for-groups/novikov-unsolvable.md)
 - [Hurewicz theorem for (n−1)-connected spaces, n ≥ 2](../../algebraic-topology/homology-cohomology/hurewicz-theorem/hurewicz-theorem.md)
+- [Homotopy equivalences of CW complexes are detected by the fundamental group and the homology of universal covers](../../algebraic-topology/homotopy-theory/higher-homotopy-groups/homotopy-equivalences-detected-on-universal-covers.md), for its simply connected case: when $G_w$ is trivial, a map $S^d\to|X_w|$ that is an isomorphism on integral homology in every degree, which the Hurewicz theorem provides, is a homotopy equivalence
 - [Topological Poincaré conjecture in dimensions at least 5](../poincar-conjecture/poincare-high-dim-topological.md)
+
+The proof also needs the result specified below.
 
 ## Expansion
 
-Track the two effective constructions separately, as in the sphere-recognition problem:
-
-1. From $w$, compute a finite presentation of $G_w$ with $H_1(G_w;\mathbb Z)=H_2(G_w;\mathbb Z)=0$ and with $G_w$ trivial exactly when $w$ represents the identity in $G$.
-2. From the resulting presentation, compute a finite triangulation of a homology $d$-sphere with fundamental group isomorphic to $G_w$.
-
-In the simply connected case, use iterated Hurewicz to obtain a map $S^d\to |X_w|$ inducing integral homology isomorphisms in all degrees. Apply the homological Whitehead theorem for simply connected CW complexes to this map before invoking the topological Poincaré theorem.
+The geometric realization of a finite simplicial complex is a finite CW complex with one cell for each simplex; in particular so is the sphere $S^d$, as the realization of the boundary of a $(d+1)$-simplex.
 
 ## Related topics
 

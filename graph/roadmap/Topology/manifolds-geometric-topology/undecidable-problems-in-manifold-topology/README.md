@@ -12,6 +12,8 @@ Homeomorphism and recognition problems for triangulated manifolds, immersibility
 - [The n-sphere is algorithmically unrecognizable for n at least five](sphere-recognition-is-undecidable.md)
 - [The connected sum of twelve copies of S²×S² is algorithmically unrecognizable](twelve-copies-of-s2xs2-unrecognizable.md)
 - [Homology spheres indexed by group words](homology-spheres-indexed-by-group-words.md)
+- [From a group word to a group with trivial first and second homology](groups-with-trivial-low-homology-from-group-words.md)
+- [Homology spheres with a prescribed fundamental group](homology-spheres-with-prescribed-fundamental-group.md)
 - [Simplicial suspension of the word complexes](simplicial-suspension-of-the-word-complexes.md)
 - [Essential loops near a suspension vertex](essential-loops-near-a-suspension-vertex.md)
 - [Deciding whether a finite simplicial complex is a manifold is undecidable](undecidability-of-manifold-detection-by-suspension.md)
