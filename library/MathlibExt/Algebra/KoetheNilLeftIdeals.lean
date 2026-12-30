@@ -22,10 +22,12 @@ import Mathlib.Algebra.Field.ULift
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.FieldTheory.RatFunc.AsPolynomial
+import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.LinearAlgebra.Matrix.Ideal
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.RingTheory.Algebraic.Cardinality
 import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
+import Mathlib.RingTheory.MvPolynomial.WeightedHomogeneous
 import Mathlib.RingTheory.Nullstellensatz
 import Mathlib.Tactic.Choose
 import Mathlib.Tactic.FinCases
@@ -68,16 +70,17 @@ variable {k : Type*} {N : ℕ}
 /-- The polynomial variables, grouped into triples. -/
 abbrev Vars (N : ℕ) := Fin N × Fin 3
 
-/-- The degree of an exponent vector in one block. -/
-def blockDegree (d : Vars N →₀ ℕ) (b : Fin N) : ℕ :=
-  ∑ j : Fin 3, d (b, j)
+/-- The multidegree of a variable: one in its own block and zero in every other block. -/
+def blockWeight (v : Vars N) : Fin N → ℕ := Pi.single v.1 1
 
-@[simp] theorem blockDegree_zero (b : Fin N) : blockDegree 0 b = 0 := by
-  simp [blockDegree]
+/-- The degrees of an exponent vector in the blocks. -/
+abbrev blockDegree : (Vars N →₀ ℕ) →+ (Fin N → ℕ) := Finsupp.weight blockWeight
 
-@[simp] theorem blockDegree_add (d e : Vars N →₀ ℕ) (b : Fin N) :
-    blockDegree (d + e) b = blockDegree d b + blockDegree e b := by
-  simp [blockDegree, Finset.sum_add_distrib]
+/-- The degree of an exponent vector `d` in block `b` is the sum of its three exponents there. -/
+theorem blockDegree_apply (d : Vars N →₀ ℕ) (b : Fin N) :
+    blockDegree d b = ∑ j : Fin 3, d (b, j) := by
+  simp [blockDegree, Finsupp.weight_eq_sum, Fintype.sum_prod_type, blockWeight,
+    Pi.single_apply, Finset.sum_comm (s := (Finset.univ : Finset (Fin N)))]
 
 /-- All block degrees of an exponent vector are equal. -/
 def Balanced (d : Vars N →₀ ℕ) : Prop :=
@@ -93,157 +96,37 @@ instance instDecidableBalanced (d : Vars N →₀ ℕ) : Decidable (Balanced d) 
 theorem Balanced.add {d e : Vars N →₀ ℕ} (hd : Balanced d) (he : Balanced e) :
     Balanced (d + e) := by
   intro b c
-  simp only [blockDegree_add, hd b c, he b c]
+  simp only [map_add, Pi.add_apply, hd b c, he b c]
 
 theorem Balanced.add_iff_right {d e : Vars N →₀ ℕ} (hd : Balanced d) :
     Balanced (d + e) ↔ Balanced e := by
   constructor
   · intro h b c
     have := h b c
-    simpa only [blockDegree_add, hd b c, Nat.add_left_cancel_iff] using this
+    simpa only [map_add, Pi.add_apply, hd b c, Nat.add_left_cancel_iff] using this
   · exact hd.add
-
-/-- Coefficientwise multihomogeneity with a specified degree in each block. -/
-def IsMultiHomogeneous [CommSemiring k] (f : MvPolynomial (Vars N) k)
-    (r : Fin N → ℕ) : Prop :=
-  ∀ d, f.coeff d ≠ 0 → ∀ b, blockDegree d b = r b
-
-/-- Every nonzero monomial has the same degree `r` in every block. -/
-def IsMultiHomogeneousOfDegree [CommSemiring k] (f : MvPolynomial (Vars N) k)
-    (r : ℕ) : Prop :=
-  IsMultiHomogeneous f (fun _ => r)
-
-/-- Polynomials all of whose monomials have balanced block degrees.
-Different monomials may have different common degrees. -/
-def HasBalancedSupport [CommSemiring k] (f : MvPolynomial (Vars N) k) : Prop :=
-  ∀ d, f.coeff d ≠ 0 → Balanced d
-
-theorem IsMultiHomogeneousOfDegree.hasBalancedSupport [CommSemiring k]
-    {f : MvPolynomial (Vars N) k} {r : ℕ} (hf : IsMultiHomogeneousOfDegree f r) :
-    HasBalancedSupport f := by
-  intro d hd b c
-  exact (hf d hd b).trans (hf d hd c).symm
-
-section MultihomogeneityAPI
-
-variable [CommSemiring k]
-
-@[simp] theorem isMultiHomogeneous_zero (r : Fin N → ℕ) :
-    IsMultiHomogeneous (0 : MvPolynomial (Vars N) k) r := by
-  intro d hd
-  simp at hd
-
-@[simp] theorem isMultiHomogeneousOfDegree_zero (r : ℕ) :
-    IsMultiHomogeneousOfDegree (0 : MvPolynomial (Vars N) k) r :=
-  isMultiHomogeneous_zero _
-
-theorem isMultiHomogeneous_monomial {d : Vars N →₀ ℕ} {r : Fin N → ℕ}
-    (hd : ∀ b, blockDegree d b = r b) (a : k) :
-    IsMultiHomogeneous (monomial d a) r := by
-  classical
-  intro e he
-  by_cases h : d = e
-  · subst e
-    exact hd
-  · simp [coeff_monomial, h] at he
-
-theorem IsMultiHomogeneous.add {p q : MvPolynomial (Vars N) k} {r : Fin N → ℕ}
-    (hp : IsMultiHomogeneous p r) (hq : IsMultiHomogeneous q r) :
-    IsMultiHomogeneous (p + q) r := by
-  intro d hd
-  by_cases h : p.coeff d = 0
-  · apply hq d
-    simpa [AddMonoidAlgebra.coeff_add, h] using hd
-  · exact hp d h
-
-theorem IsMultiHomogeneous.smul {p : MvPolynomial (Vars N) k} {r : Fin N → ℕ}
-    (hp : IsMultiHomogeneous p r) (a : k) : IsMultiHomogeneous (a • p) r := by
-  intro d hd
-  apply hp d
-  exact right_ne_zero_of_mul (by simpa only [coeff_smul, smul_eq_mul] using hd)
-
-theorem IsMultiHomogeneous.mul {p q : MvPolynomial (Vars N) k} {r s : Fin N → ℕ}
-    (hp : IsMultiHomogeneous p r) (hq : IsMultiHomogeneous q s) :
-    IsMultiHomogeneous (p * q) (r + s) := by
-  classical
-  intro d hd b
-  rw [coeff_mul] at hd
-  obtain ⟨⟨e, f⟩, hef, h⟩ := Finset.exists_ne_zero_of_sum_ne_zero hd
-  rw [← Finset.mem_antidiagonal.mp hef, blockDegree_add,
-    hp e (left_ne_zero_of_mul h) b, hq f (right_ne_zero_of_mul h) b]
-  rfl
-
-theorem IsMultiHomogeneous.pow {p : MvPolynomial (Vars N) k} {r : Fin N → ℕ}
-    (hp : IsMultiHomogeneous p r) (n : ℕ) :
-    IsMultiHomogeneous (p ^ n) (fun b => n * r b) := by
-  induction n with
-  | zero =>
-    simpa only [pow_zero, Nat.zero_mul, MvPolynomial.one_def] using
-      (isMultiHomogeneous_monomial (fun b : Fin N => blockDegree_zero b) (1 : k))
-  | succ n ih =>
-    rw [pow_succ]
-    simp only [Nat.add_mul, Nat.one_mul]
-    exact ih.mul hp
-
-theorem IsMultiHomogeneousOfDegree.add {p q : MvPolynomial (Vars N) k} {r : ℕ}
-    (hp : IsMultiHomogeneousOfDegree p r) (hq : IsMultiHomogeneousOfDegree q r) :
-    IsMultiHomogeneousOfDegree (p + q) r := IsMultiHomogeneous.add hp hq
-
-theorem IsMultiHomogeneousOfDegree.mul {p q : MvPolynomial (Vars N) k} {r s : ℕ}
-    (hp : IsMultiHomogeneousOfDegree p r) (hq : IsMultiHomogeneousOfDegree q s) :
-    IsMultiHomogeneousOfDegree (p * q) (r + s) := IsMultiHomogeneous.mul hp hq
-
-theorem IsMultiHomogeneousOfDegree.pow {p : MvPolynomial (Vars N) k} {r : ℕ}
-    (hp : IsMultiHomogeneousOfDegree p r) (n : ℕ) :
-    IsMultiHomogeneousOfDegree (p ^ n) (n * r) := IsMultiHomogeneous.pow hp n
-
-end MultihomogeneityAPI
 
 section BalancedAlgebra
 
 variable [CommSemiring k]
 
-theorem hasBalancedSupport_monomial {d : Vars N →₀ ℕ} (hd : Balanced d) (a : k) :
-    HasBalancedSupport (monomial d a) := by
-  classical
-  intro e he
-  by_cases h : d = e
-  · simpa [← h] using hd
-  · simp [coeff_monomial, h] at he
-
-theorem hasBalancedSupport_add {p q : MvPolynomial (Vars N) k}
-    (hp : HasBalancedSupport p) (hq : HasBalancedSupport q) :
-    HasBalancedSupport (p + q) := by
-  intro d hd
-  by_cases h : p.coeff d = 0
-  · apply hq d
-    simpa [AddMonoidAlgebra.coeff_add, h] using hd
-  · exact hp d h
-
-theorem hasBalancedSupport_mul {p q : MvPolynomial (Vars N) k}
-    (hp : HasBalancedSupport p) (hq : HasBalancedSupport q) :
-    HasBalancedSupport (p * q) := by
-  classical
-  intro d hd
-  rw [coeff_mul] at hd
-  obtain ⟨⟨e, f⟩, hef, h⟩ := Finset.exists_ne_zero_of_sum_ne_zero hd
-  have he : p.coeff e ≠ 0 := left_ne_zero_of_mul h
-  have hf : q.coeff f ≠ 0 := right_ne_zero_of_mul h
-  rw [← Finset.mem_antidiagonal.mp hef]
-  exact (hp e he).add (hq f hf)
-
-/-- The diagonal (balanced-degree) monomial subalgebra. -/
+open scoped Pointwise in
+/-- The diagonal subalgebra: the polynomials all of whose monomials have balanced block degrees.
+Different monomials may have different common degrees. -/
 def balancedAlgebra (k : Type*) [CommSemiring k] (N : ℕ) :
-    Subalgebra k (MvPolynomial (Vars N) k) where
-  carrier := {p | HasBalancedSupport p}
-  zero_mem' := by intro d hd; simp at hd
-  one_mem' := hasBalancedSupport_monomial balanced_zero 1
-  add_mem' := hasBalancedSupport_add
-  mul_mem' := hasBalancedSupport_mul
-  algebraMap_mem' a := hasBalancedSupport_monomial balanced_zero a
+    Subalgebra k (MvPolynomial (Vars N) k) :=
+  (restrictSupport k {d | Balanced d}).toSubalgebra
+    (one_def (σ := Vars N) (R := k) ▸ (monomial_mem_restrictSupport k).mpr (.inl balanced_zero))
+    fun _ _ hp hq =>
+      restrictSupport_mono k (Set.add_subset_iff.mpr fun _ hd _ he => Balanced.add hd he)
+        (restrictSupport_add (R := k) _ _ ▸ Submodule.mul_mem_mul hp hq)
 
-@[simp] theorem mem_balancedAlgebra {p : MvPolynomial (Vars N) k} :
-    p ∈ balancedAlgebra k N ↔ HasBalancedSupport p := Iff.rfl
+/-- Over a commutative semiring, a polynomial lies in the diagonal subalgebra exactly when every
+monomial with nonzero coefficient has balanced block degrees. -/
+theorem mem_balancedAlgebra {p : MvPolynomial (Vars N) k} :
+    p ∈ balancedAlgebra k N ↔ ∀ d, p.coeff d ≠ 0 → Balanced d := by
+  rw [balancedAlgebra, Submodule.mem_toSubalgebra, mem_restrictSupport_iff]
+  simp [Set.subset_def]
 
 /-- Exponent vector of a degree-one Segre coordinate. -/
 def segreExponent (j : Fin N → Fin 3) : Vars N →₀ ℕ :=
@@ -259,14 +142,9 @@ def segreExponent (j : Fin N → Fin 3) : Vars N →₀ ℕ :=
     simp [Prod.mk.injEq, ha]
   · simp
 
-@[simp] theorem blockDegree_segreExponent (j : Fin N → Fin 3) (b : Fin N) :
-    blockDegree (segreExponent j) b = 1 := by
-  classical
-  simp [blockDegree]
-
-theorem balanced_segreExponent (j : Fin N → Fin 3) : Balanced (segreExponent j) := by
-  intro b c
-  simp
+@[simp] theorem blockDegree_segreExponent (j : Fin N → Fin 3) :
+    blockDegree (segreExponent j) = fun _ => 1 := by
+  simp [segreExponent, blockWeight, Finsupp.weight_single, Finset.univ_sum_single]
 
 /-- A degree-one Segre coordinate, as a polynomial in the original triples. -/
 def segreMonomial (j : Fin N → Fin 3) : MvPolynomial (Vars N) k :=
@@ -277,24 +155,18 @@ theorem segreMonomial_eq_monomial (j : Fin N → Fin 3) :
   classical
   simp [segreMonomial, segreExponent, monomial_sum_one, X]
 
-theorem isMultiHomogeneousOfDegree_segreMonomial (j : Fin N → Fin 3) :
-    IsMultiHomogeneousOfDegree (segreMonomial (k := k) j) 1 := by
-  rw [segreMonomial_eq_monomial]
-  exact isMultiHomogeneous_monomial (blockDegree_segreExponent j) 1
-
 theorem segreMonomial_mem (j : Fin N → Fin 3) :
     segreMonomial (k := k) j ∈ balancedAlgebra k N := by
   rw [segreMonomial_eq_monomial]
-  exact hasBalancedSupport_monomial (balanced_segreExponent j) 1
+  exact (monomial_mem_restrictSupport k).mpr (.inl fun b c => by simp)
 
 theorem exponent_eq_zero_of_blockDegree_zero {d : Vars N →₀ ℕ}
     (hd : ∀ b, blockDegree d b = 0) : d = 0 := by
   classical
   ext ⟨b, j⟩
-  have h : d (b, j) ≤ blockDegree d b :=
-    Finset.single_le_sum (f := fun j : Fin 3 => d (b, j))
-      (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)
-  simpa [hd b] using h
+  have h := hd b
+  rw [blockDegree_apply, Finset.sum_eq_zero_iff] at h
+  exact h j (Finset.mem_univ j)
 
 theorem exists_segreExponent_le {d : Vars N →₀ ℕ} {r : ℕ}
     (hd : ∀ b, blockDegree d b = r + 1) :
@@ -304,7 +176,7 @@ theorem exists_segreExponent_le {d : Vars N →₀ ℕ} {r : ℕ}
     intro b
     by_contra! h
     have hzero : blockDegree d b = 0 := by
-      simp [blockDegree, Nat.eq_zero_of_le_zero (h _)]
+      simp [blockDegree_apply, Nat.eq_zero_of_le_zero (h _)]
     have := hd b
     omega
   choose j hj using hpos
@@ -333,7 +205,7 @@ theorem monomial_mem_adjoin_segre {d : Vars N →₀ ℕ} {r : ℕ}
     have hrem : ∀ b, blockDegree (d - segreExponent j) b = r := by
       intro b
       have h := congrArg (fun e => blockDegree e b) hde
-      simp only [blockDegree_add, blockDegree_segreExponent, hd b] at h
+      simp only [map_add, Pi.add_apply, blockDegree_segreExponent, hd b] at h
       omega
     have hm : monomial d a = segreMonomial j * monomial (d - segreExponent j) a := by
       rw [segreMonomial_eq_monomial, monomial_mul_monomial, one_mul, hde]
@@ -354,7 +226,7 @@ theorem adjoin_segre_eq_balancedAlgebra [NeZero N] :
     intro d hd
     apply monomial_mem_adjoin_segre (r := blockDegree d 0)
     intro b
-    exact hp d (mem_support_iff.mp hd) b 0
+    exact mem_balancedAlgebra.mp hp d (mem_support_iff.mp hd) b 0
 
 end BalancedAlgebra
 
@@ -368,20 +240,12 @@ section Retraction
 
 variable [CommSemiring k]
 
+open scoped Classical in
 /-- Keep just the monomials whose block degrees are all equal. -/
-def balancedPart : MvPolynomial (Vars N) k →ₗ[k] MvPolynomial (Vars N) k := by
-  classical
-  exact
-    { toFun := fun p ↦ ⟨Finsupp.filter Balanced p.coeff⟩
-      map_add' := fun p q ↦ by
-        ext d
-        change (Finsupp.filter Balanced (p.coeff + q.coeff)) d =
-          (Finsupp.filter Balanced p.coeff + Finsupp.filter Balanced q.coeff) d
-        rw [Finsupp.filter_add]
-      map_smul' := fun a p ↦ by
-        ext d
-        change (Finsupp.filter Balanced (a • p.coeff)) d = (a • Finsupp.filter Balanced p.coeff) d
-        rw [Finsupp.filter_smul] }
+def balancedPart : MvPolynomial (Vars N) k →ₗ[k] MvPolynomial (Vars N) k where
+  toFun p := ⟨p.coeff.filter Balanced⟩
+  map_add' _ _ := congrArg AddMonoidAlgebra.ofCoeff Finsupp.filter_add
+  map_smul' _ _ := congrArg AddMonoidAlgebra.ofCoeff Finsupp.filter_smul
 
 @[simp] theorem coeff_balancedPart (p : MvPolynomial (Vars N) k) (d : Vars N →₀ ℕ) :
     (balancedPart p).coeff d = if Balanced d then p.coeff d else 0 := by
@@ -390,47 +254,17 @@ def balancedPart : MvPolynomial (Vars N) k →ₗ[k] MvPolynomial (Vars N) k := 
 
 theorem balancedPart_mem (p : MvPolynomial (Vars N) k) :
     balancedPart p ∈ balancedAlgebra k N := by
-  classical
+  rw [mem_balancedAlgebra]
   intro d hd
   by_contra h
   simp [h] at hd
 
-@[simp] theorem balancedPart_of_mem {p : MvPolynomial (Vars N) k}
+theorem balancedPart_of_mem {p : MvPolynomial (Vars N) k}
     (hp : p ∈ balancedAlgebra k N) : balancedPart p = p := by
-  classical
   ext d
-  rw [coeff_balancedPart]
-  by_cases h : Balanced d
+  by_cases h : p.coeff d = 0
   · simp [h]
-  · have hc : p.coeff d = 0 := by
-      by_contra hc
-      exact h (hp d hc)
-    simp [h, hc]
-
-@[simp] theorem balancedPart_monomial (d : Vars N →₀ ℕ) (a : k) :
-    balancedPart (monomial d a) = if Balanced d then monomial d a else 0 := by
-  classical
-  by_cases hd : Balanced d
-  · simp only [ite_eq_left hd]
-    exact balancedPart_of_mem (hasBalancedSupport_monomial hd a)
-  · simp only [ite_eq_right hd]
-    ext e
-    by_cases he : d = e
-    · subst e
-      simp [hd]
-    · simp [coeff_monomial, he]
-
-theorem balancedPart_monomial_mul {d : Vars N →₀ ℕ} (hd : Balanced d)
-    (a : k) (q : MvPolynomial (Vars N) k) :
-    balancedPart (monomial d a * q) = monomial d a * balancedPart q := by
-  classical
-  induction q using MvPolynomial.induction_on' with
-  | monomial e b =>
-    rw [monomial_mul_monomial, balancedPart_monomial, balancedPart_monomial]
-    simp only [hd.add_iff_right]
-    split_ifs <;> simp [monomial_mul_monomial]
-  | add p q hp hq =>
-    simp only [mul_add, map_add, hp, hq]
+  · simp [mem_balancedAlgebra.mp hp d h]
 
 /-- The balanced-monomial projection is linear over the whole balanced subalgebra,
 not merely over the coefficient field. -/
@@ -438,18 +272,13 @@ theorem balancedPart_mul {p : MvPolynomial (Vars N) k}
     (hp : p ∈ balancedAlgebra k N) (q : MvPolynomial (Vars N) k) :
     balancedPart (p * q) = p * balancedPart q := by
   classical
-  calc
-    balancedPart (p * q) =
-        balancedPart ((∑ d ∈ p.support, monomial d (p.coeff d)) * q) := by
-      congr 2
-      exact p.as_sum
-    _ = ∑ d ∈ p.support, balancedPart (monomial d (p.coeff d) * q) := by
-      simp only [Finset.sum_mul, map_sum]
-    _ = ∑ d ∈ p.support, monomial d (p.coeff d) * balancedPart q := by
-      apply Finset.sum_congr rfl
-      intro d hd
-      exact balancedPart_monomial_mul (hp d (mem_support_iff.mp hd)) _ _
-    _ = p * balancedPart q := by rw [← Finset.sum_mul, ← p.as_sum]
+  ext d
+  rw [coeff_balancedPart, coeff_mul, coeff_mul, Finset.ite_sum_zero]
+  refine Finset.sum_congr rfl fun x hx => ?_
+  by_cases h : p.coeff x.1 = 0
+  · simp [h]
+  · simp [← Finset.mem_antidiagonal.mp hx,
+      (mem_balancedAlgebra.mp hp _ h).add_iff_right]
 
 /-- The same projection with codomain restricted to the balanced algebra. -/
 def balancedRetract : MvPolynomial (Vars N) k →ₗ[k] balancedAlgebra k N :=
@@ -490,15 +319,8 @@ theorem mem_span_range_coe_iff {ι : Type*} [Finite ι]
     intro i _
     exact Ideal.mul_mem_left _ _ (Ideal.mem_span_range_self (x := i))
   · intro hp
-    obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun _).mp hp
-    have h := congrArg (balancedAlgebra k N).val ha
-    simp only [smul_eq_mul, map_sum, map_mul] at h
-    change ∑ i, (a i : MvPolynomial (Vars N) k) * (f i : MvPolynomial (Vars N) k) =
-      (p : MvPolynomial (Vars N) k) at h
-    rw [← h]
-    apply Ideal.sum_mem
-    intro i _
-    exact Ideal.mul_mem_left _ _ (Ideal.mem_span_range_self (x := i))
+    have h := Ideal.mem_map_of_mem (balancedAlgebra k N).val hp
+    rwa [Ideal.map_span, ← Set.range_comp] at h
 
 theorem mem_radical_span_range_coe_iff {ι : Type*} [Finite ι]
     (f : ι → balancedAlgebra k N) (p : balancedAlgebra k N) :
@@ -513,23 +335,6 @@ section Height
 
 variable [Field k]
 
-/-- A Segre coordinate as an element of the balanced subalgebra. -/
-def segre (j : Fin N → Fin 3) : balancedAlgebra k N :=
-  ⟨segreMonomial j, segreMonomial_mem j⟩
-
-@[simp] theorem coe_segre (j : Fin N → Fin 3) :
-    (segre (k := k) j : MvPolynomial (Vars N) k) = segreMonomial j := rfl
-
-theorem segreMonomial_ne_zero (j : Fin N → Fin 3) :
-    segreMonomial (k := k) j ≠ 0 := by
-  classical
-  exact Finset.prod_ne_zero_iff.mpr (fun _ _ => X_ne_zero _)
-
-@[simp] theorem constantCoeff_segreMonomial [NeZero N] (j : Fin N → Fin 3) :
-    constantCoeff (segreMonomial (k := k) j) = 0 := by
-  classical
-  simp [segreMonomial, NeZero.ne N]
-
 /-- Set a specified finite set of ambient variables to zero. -/
 def killVars (s : Finset (Vars N)) :
     MvPolynomial (Vars N) k →ₐ[k] MvPolynomial (Vars N) k := by
@@ -540,21 +345,6 @@ def killVars (s : Finset (Vars N)) :
     killVars (k := k) s (X v) = if v ∈ s then 0 else X v := by
   classical
   simp [killVars]
-
-theorem killVars_comp_of_subset {s t : Finset (Vars N)} (hst : s ⊆ t) :
-    (killVars (k := k) t).comp (killVars s) = killVars t := by
-  classical
-  ext v
-  by_cases h : v ∈ s
-  · simp [h, hst h]
-  · simp [h]
-
-theorem zero_aeval_comp_killVars (s : Finset (Vars N)) :
-    (aeval (R := k) (fun _ : Vars N => (0 : k))).comp (killVars (k := k) s) =
-      aeval (R := k) (fun _ : Vars N => (0 : k)) := by
-  classical
-  ext v
-  by_cases h : v ∈ s <;> simp [h]
 
 /-- Contract a prime variable ideal to the balanced subalgebra. -/
 def killedIdeal (s : Finset (Vars N)) : Ideal (balancedAlgebra k N) :=
@@ -567,87 +357,32 @@ instance killedIdeal_isPrime (s : Finset (Vars N)) :
     (killedIdeal (k := k) s).IsPrime := RingHom.ker_isPrime _
 
 /-- The vertex of the affine Segre cone: the augmentation ideal. -/
-def vertexIdeal (k : Type*) [Field k] (N : ℕ) : Ideal (balancedAlgebra k N) :=
-  RingHom.ker (((aeval (fun _ : Vars N => (0 : k))).comp
-    (balancedAlgebra k N).val).toRingHom)
+abbrev vertexIdeal (k : Type*) [Field k] (N : ℕ) : Ideal (balancedAlgebra k N) :=
+  killedIdeal Finset.univ
 
-@[simp] theorem mem_vertexIdeal (p : balancedAlgebra k N) :
+theorem mem_vertexIdeal (p : balancedAlgebra k N) :
     p ∈ vertexIdeal k N ↔ constantCoeff (p : MvPolynomial (Vars N) k) = 0 := by
-  change aeval (fun _ : Vars N => (0 : k)) (p : MvPolynomial (Vars N) k) = 0 ↔ _
-  simp
-
-instance vertexIdeal_isPrime : (vertexIdeal k N).IsPrime := RingHom.ker_isPrime _
+  simp [killVars, -aeval_eq_bind₁, aeval_zero']
 
 theorem killedIdeal_mono {s t : Finset (Vars N)} (hst : s ⊆ t) :
     killedIdeal (k := k) s ≤ killedIdeal t := by
+  have h : (killVars (k := k) t).comp (killVars s) = killVars t := by
+    ext v
+    by_cases h : v ∈ s <;> simp [h, @hst v]
   intro p hp
   rw [mem_killedIdeal] at hp ⊢
-  have h := congrArg (fun φ : MvPolynomial (Vars N) k →ₐ[k] MvPolynomial (Vars N) k =>
-    φ (p : MvPolynomial (Vars N) k)) (killVars_comp_of_subset hst)
-  simpa [hp] using h.symm
+  rw [← h, AlgHom.comp_apply, hp, map_zero]
 
-theorem killedIdeal_le_vertexIdeal (s : Finset (Vars N)) :
-    killedIdeal (k := k) s ≤ vertexIdeal k N := by
-  intro p hp
-  rw [mem_killedIdeal] at hp
-  rw [mem_vertexIdeal]
-  have h := congrArg (fun φ : MvPolynomial (Vars N) k →ₐ[k] k =>
-    φ (p : MvPolynomial (Vars N) k)) (zero_aeval_comp_killVars s)
-  simpa [hp] using h.symm
-
-theorem killVars_segreMonomial_of_disjoint (s : Finset (Vars N)) (j : Fin N → Fin 3)
-    (hj : ∀ b, (b, j b) ∉ s) :
-    killVars (k := k) s (segreMonomial j) = segreMonomial j := by
-  classical
-  simp [segreMonomial, hj]
-
-theorem killVars_segreMonomial_of_mem (s : Finset (Vars N)) (j : Fin N → Fin 3)
-    (b : Fin N) (hb : (b, j b) ∈ s) :
-    killVars (k := k) s (segreMonomial j) = 0 := by
-  classical
-  simp only [segreMonomial, map_prod]
-  exact Finset.prod_eq_zero (Finset.mem_univ b) (by simp [hb])
-
-/-- Choose the newly killed variable in its block and the protected coordinate `2`
-in every other block. -/
-def separatingChoice (v : Vars N) (b : Fin N) : Fin 3 :=
-  if b = v.1 then v.2 else 2
-
-theorem separatingChoice_avoids {s : Finset (Vars N)}
-    (hprotect : ∀ b, (b, (2 : Fin 3)) ∉ s) {v : Vars N} (hv : v ∉ s) :
-    ∀ b, (b, separatingChoice v b) ∉ s := by
-  intro b
-  by_cases h : b = v.1
-  · subst b
-    simpa [separatingChoice] using hv
-  · simpa [separatingChoice, h] using hprotect b
-
-/-- Each additional killed coordinate strictly increases the contracted prime ideal. -/
-theorem killedIdeal_lt_insert {s : Finset (Vars N)}
-    (hprotect : ∀ b, (b, (2 : Fin 3)) ∉ s) {v : Vars N} (hv : v ∉ s) :
-    killedIdeal (k := k) s < killedIdeal (insert v s) := by
-  classical
-  refine lt_of_le_of_ne (killedIdeal_mono (Finset.subset_insert _ _)) ?_
-  intro heq
-  have hmem : segre (k := k) (separatingChoice v) ∈ killedIdeal (insert v s) := by
-    rw [mem_killedIdeal, coe_segre]
-    apply killVars_segreMonomial_of_mem _ _ v.1
-    simp [separatingChoice]
-  rw [← heq, mem_killedIdeal, coe_segre,
-    killVars_segreMonomial_of_disjoint s _ (separatingChoice_avoids hprotect hv)] at hmem
-  exact segreMonomial_ne_zero _ hmem
-
-/-- The final strict step kills the remaining positive-degree balanced monomials. -/
-theorem killedIdeal_lt_vertexIdeal [NeZero N] {s : Finset (Vars N)}
-    (hprotect : ∀ b, (b, (2 : Fin 3)) ∉ s) :
-    killedIdeal (k := k) s < vertexIdeal k N := by
-  refine lt_of_le_of_ne (killedIdeal_le_vertexIdeal s) ?_
-  intro heq
-  have hmem : segre (k := k) (fun _ : Fin N => 2) ∈ vertexIdeal k N := by
-    simp
-  rw [← heq, mem_killedIdeal, coe_segre,
-    killVars_segreMonomial_of_disjoint s _ hprotect] at hmem
-  exact segreMonomial_ne_zero _ hmem
+/-- Over a field, killing more variables strictly enlarges the contracted ideal when `s ⊆ t` and a
+choice `j` of one variable in each block avoids `s` in every block and meets `t` in a block `b`. -/
+theorem killedIdeal_lt {s t : Finset (Vars N)} (hst : s ⊆ t) (j : Fin N → Fin 3)
+    (hs : ∀ b, (b, j b) ∉ s) {b : Fin N} (ht : (b, j b) ∈ t) :
+    killedIdeal (k := k) s < killedIdeal t := by
+  refine IsConcreteLE.lt_iff_le_and_exists.mpr
+    ⟨killedIdeal_mono hst, ⟨segreMonomial j, segreMonomial_mem j⟩, ?_, ?_⟩
+  · simp only [mem_killedIdeal, segreMonomial, map_prod]
+    exact Finset.prod_eq_zero (Finset.mem_univ b) (by simp [ht])
+  · simp [segreMonomial, hs, Finset.prod_eq_zero_iff]
 
 /-- The height of a contracted variable ideal is at least the number of killed
 coordinates, as long as one coordinate in every block remains protected. -/
@@ -662,7 +397,12 @@ theorem card_le_height_killedIdeal (s : Finset (Vars N))
       intro b hb
       exact hprotect b (Finset.mem_insert_of_mem hb)
     have hlt := Ideal.height_add_one_le_of_lt_of_isPrime
-      (killedIdeal_lt_insert (k := k) hs hv)
+      (killedIdeal_lt (k := k) (Finset.subset_insert v s) (Function.update (fun _ => 2) v.1 v.2)
+        (fun b => by
+          by_cases h : b = v.1
+          · subst b
+            simpa using hv
+          · simpa [h] using hs b) (b := v.1) (by simp))
     calc
       ((insert v s).card : ℕ∞) = (s.card : ℕ∞) + 1 := by simp [hv]
       _ ≤ (killedIdeal (k := k) s).height + 1 := add_le_add (ih hs) le_rfl
@@ -680,7 +420,7 @@ theorem vertexIdeal_height_lower_bound [NeZero N] :
   have hcard : s.card = 2 * N := by
     simp [s, Finset.card_product, Nat.mul_comm]
   have hlt := Ideal.height_add_one_le_of_lt_of_isPrime
-    (killedIdeal_lt_vertexIdeal (k := k) hs)
+    (killedIdeal_lt (k := k) (Finset.subset_univ s) (fun _ => 2) hs (b := 0) (Finset.mem_univ _))
   calc
     (2 * N + 1 : ℕ∞) = (s.card : ℕ∞) + 1 := by simp [hcard]
     _ ≤ (killedIdeal (k := k) s).height + 1 :=
@@ -693,15 +433,6 @@ section CommonZeros
 
 variable [Field k]
 
-theorem IsMultiHomogeneousOfDegree.constantCoeff_eq_zero [NeZero N]
-    {f : MvPolynomial (Vars N) k} {r : ℕ}
-    (hf : IsMultiHomogeneousOfDegree f r) (hr : 0 < r) : constantCoeff f = 0 := by
-  change f.coeff 0 = 0
-  by_contra h
-  have hdeg := hf 0 h (0 : Fin N)
-  simp only [blockDegree_zero] at hdeg
-  omega
-
 /-- On an assignment with one zero block, any balanced polynomial evaluates
 to its constant coefficient. -/
 theorem eval_eq_constantCoeff_of_block_zero [NeZero N]
@@ -710,18 +441,12 @@ theorem eval_eq_constantCoeff_of_block_zero [NeZero N]
     eval x p = constantCoeff p := by
   classical
   rw [← adjoin_segre_eq_balancedAlgebra] at hp
-  refine Algebra.adjoin_induction (p := fun p _ => eval x p = constantCoeff p)
-    ?_ ?_ ?_ ?_ hp
-  · rintro _ ⟨j, rfl⟩
-    rw [constantCoeff_segreMonomial]
-    simp only [segreMonomial, map_prod, eval_X]
-    exact Finset.prod_eq_zero (Finset.mem_univ b) (hx (j b))
-  · intro a
-    simp
-  · intro p q _ _ hp hq
-    simp only [map_add, hp, hq]
-  · intro p q _ _ hp hq
-    simp only [map_mul, hp, hq]
+  have h : p ∈ AlgHom.equalizer (aeval x) (aeval fun _ => (0 : k)) :=
+    AlgHom.adjoin_le_equalizer _ _ (by
+      rintro _ ⟨j, rfl⟩
+      simpa [segreMonomial, NeZero.ne N] using
+        Finset.prod_eq_zero (Finset.mem_univ b) (hx (j b))) hp
+  simpa [AlgHom.mem_equalizer, aeval_zero', coe_aeval_eq_eval] using h
 
 variable [IsAlgClosed k] [NeZero N]
 
@@ -735,7 +460,7 @@ theorem radical_span_eq_vertex_of_no_common_zero {ι : Type*} [Finite ι]
     (Ideal.span (Set.range f)).radical = vertexIdeal k N := by
   classical
   apply le_antisymm
-  · apply (Ideal.IsPrime.radical_le_iff (vertexIdeal_isPrime (k := k) (N := N))).mpr
+  · apply (Ideal.IsPrime.radical_le_iff inferInstance).mpr
     refine Ideal.span_le.mpr ?_
     rintro _ ⟨i, rfl⟩
     exact hf i
@@ -768,8 +493,7 @@ theorem exists_common_zero_balanced {q : ℕ} (hq : q ≤ 2 * N)
     exact Set.mem_singleton _
   have hupper := Ideal.height_le_ncard_of_mem_minimalPrimes_span (Set.finite_range f) hmin
   have hcard : (Set.range f).ncard ≤ q := by
-    simpa only [Set.image_univ, Set.ncard_univ, Nat.card_fin] using
-      (Set.ncard_image_le (s := Set.univ) (f := f) Set.finite_univ)
+    simpa only [Nat.card_coe_set_eq, Nat.card_fin] using Finite.card_range_le f
   have hbound : (2 * N + 1 : ℕ∞) ≤ q :=
     (vertexIdeal_height_lower_bound (k := k) (N := N)).trans
       (hupper.trans (by exact_mod_cast hcard))
@@ -788,43 +512,22 @@ prime ideals, and Krull's height theorem. -/
 theorem exists_common_zero [Field k] [IsAlgClosed k] {q r : ℕ}
     (f : Fin q → MvPolynomial (Fin N × Fin 3) k)
     (hN : 0 < N) (hr : 0 < r) (hq : q ≤ 2 * N)
-    (hf : ∀ i, IsMultiHomogeneousOfDegree (f i) r) :
+    (hf : ∀ i, IsWeightedHomogeneous blockWeight (f i) fun _ => r) :
     ∃ x : (Fin N × Fin 3) → k,
       (∀ b : Fin N, (fun j : Fin 3 => x (b, j)) ≠ 0) ∧
       ∀ i : Fin q, eval x (f i) = 0 := by
   let instLocalAuto2 : NeZero N := ⟨Nat.ne_of_gt hN⟩
   let fs : Fin q → balancedAlgebra k N :=
-    fun i => ⟨f i, (hf i).hasBalancedSupport⟩
+    fun i => ⟨f i, mem_balancedAlgebra.mpr fun d hd b c => by simp only [blockDegree, hf i hd]⟩
   have hfs : ∀ i, fs i ∈ vertexIdeal k N := by
     intro i
     rw [mem_vertexIdeal]
-    exact (hf i).constantCoeff_eq_zero hr
+    exact (hf i).coeff_eq_zero 0 fun h => hr.ne (by simpa using congrFun h 0)
   obtain ⟨x, hx, hfx⟩ := exists_common_zero_balanced hq fs hfs
   refine ⟨x, ?_, hfx⟩
   intro b hb
   obtain ⟨j, hj⟩ := hx b
   exact hj (congrFun hb j)
-
-/-- An entry point with the multihomogeneity hypothesis fully expanded in terms
-of coefficients and blockwise sums of exponents. -/
-theorem exists_common_zero_of_coeff [Field k] [IsAlgClosed k] {q r : ℕ}
-    (f : Fin q → MvPolynomial (Fin N × Fin 3) k)
-    (hN : 0 < N) (hr : 0 < r) (hq : q ≤ 2 * N)
-    (hf : ∀ i d, (f i).coeff d ≠ 0 → ∀ b : Fin N, ∑ j : Fin 3, d (b, j) = r) :
-    ∃ x : (Fin N × Fin 3) → k,
-      (∀ b : Fin N, (fun j : Fin 3 => x (b, j)) ≠ 0) ∧
-      ∀ i : Fin q, eval x (f i) = 0 :=
-  exists_common_zero f hN hr hq hf
-
-/-- The same result with the assignment written as a family of nonzero vectors. -/
-theorem exists_common_zero_vectors [Field k] [IsAlgClosed k] {q r : ℕ}
-    (f : Fin q → MvPolynomial (Fin N × Fin 3) k)
-    (hN : 0 < N) (hr : 0 < r) (hq : q ≤ 2 * N)
-    (hf : ∀ i, IsMultiHomogeneousOfDegree (f i) r) :
-    ∃ x : Fin N → Fin 3 → k, (∀ b, x b ≠ 0) ∧
-      ∀ i, eval (fun v => x v.1 v.2) (f i) = 0 := by
-  obtain ⟨x, hx, hfx⟩ := exists_common_zero f hN hr hq hf
-  exact ⟨fun b j => x (b, j), hx, hfx⟩
 
 end KoetheMultiProjective
 
@@ -838,7 +541,7 @@ abbrev Triple (k : Type*) := Fin 3 → k
 
 /-- A homogeneous three-letter pencil, affine in one central parameter, whose
 parameter coefficient is supported in the distinguished row. -/
-structure Pencil (k : Type*) [Field k] (d : ℕ) where
+@[ext] structure Pencil (k : Type*) [Field k] (d : ℕ) where
   constant : Fin 3 → Matrix (Fin (d + 1)) (Fin (d + 1)) k
   linear : Fin 3 → Matrix (Fin (d + 1)) (Fin (d + 1)) k
   linear_off_root : ∀ i row col, row ≠ 0 → linear i row col = 0
@@ -846,12 +549,6 @@ structure Pencil (k : Type*) [Field k] (d : ℕ) where
 namespace Pencil
 
 variable {k : Type*} [Field k] {d : ℕ}
-
-@[ext] theorem ext {P Q : Pencil k d}
-    (hc : P.constant = Q.constant) (hl : P.linear = Q.linear) : P = Q := by
-  cases P
-  cases Q
-  simp_all
 
 instance instCountablePencil [Countable k] : Countable (Pencil k d) := by
   let instLocalAuto3 : Countable (Matrix (Fin (d + 1)) (Fin (d + 1)) k) := by
@@ -968,12 +665,6 @@ theorem det_submatrix_zero_of_not_injective (A : Matrix n m R)
   classical
   obtain ⟨i, j, hij, hne⟩ := Function.not_injective_iff.mp hI
   exact Matrix.det_zero_of_row_eq hne (by ext c; simp [hij])
-
-theorem injective_of_det_submatrix_ne_zero (A : Matrix n m R)
-    (I : Fin r → n) (J : Fin r → m) (h : (A.submatrix I J).det ≠ 0) :
-    Function.Injective I := by
-  by_contra hi
-  exact h (det_submatrix_zero_of_not_injective A I J hi)
 
 theorem minorsVanish_above [Fintype n] (A : Matrix n n R) (h : Fintype.card n < r) :
     MinorsVanish A r := by
@@ -1172,11 +863,7 @@ theorem det_liftWord_natDegree_le (P : Pencil k d) (w : List (Fin 3 → R))
   induction w generalizing I J with
   | nil =>
     simp only [List.map_nil, List.prod_nil, List.length_nil]
-    have hone : (1 : Matrix (Fin (d + 1)) (Fin (d + 1)) R[X]) =
-        (1 : Matrix (Fin (d + 1)) (Fin (d + 1)) R).map Polynomial.C := by
-      ext i j
-      by_cases h : i = j <;> simp [Matrix.one_apply, h]
-    rw [hone, Matrix.submatrix_map, det_map]
+    rw [← Matrix.map_one Polynomial.C (map_zero _) (map_one _), Matrix.submatrix_map, det_map]
     simp
   | cons a w ih =>
     simp only [List.map_cons, List.prod_cons, List.length_cons]
@@ -1214,147 +901,51 @@ namespace KoetheCounterexample.Mortality
 abbrev HoleRing (k : Type*) [CommSemiring k] (N : ℕ) :=
   MvPolynomial (Fin N × Fin 3) k
 
-/-- The multidegree contributed by one occurrence of block `b`. -/
-def blockUnit {N : ℕ} (b : Fin N) : Fin N → ℕ := fun c => if c = b then 1 else 0
-
 section Homogeneity
 
 variable {k : Type*} [CommRing k] {N : ℕ}
 
-/-- The coefficients in the central parameter are all multihomogeneous of
+/-- The polynomials in the central parameter whose coefficients are all multihomogeneous of
 one and the same specified multidegree. -/
-def CoeffHom (p : Polynomial (HoleRing k N)) (e : Fin N → ℕ) : Prop :=
-  ∀ j, IsMultiHomogeneous (p.coeff j) e
+def coeffHom (e : Fin N → ℕ) : AddSubgroup (Polynomial (HoleRing k N)) where
+  carrier := {p | ∀ j, MvPolynomial.IsWeightedHomogeneous blockWeight (p.coeff j) e}
+  zero_mem' _ := by simpa using MvPolynomial.isWeightedHomogeneous_zero k _ e
+  add_mem' hp hq j := by simpa using (hp j).add (hq j)
+  neg_mem' hp j := by simpa using (hp j).neg
 
-theorem multiHom_sum {ι : Type*} (s : Finset ι) (f : ι → HoleRing k N)
-    {e : Fin N → ℕ} (hf : ∀ i ∈ s, IsMultiHomogeneous (f i) e) :
-    IsMultiHomogeneous (∑ i ∈ s, f i) e := by
-  classical
-  revert hf
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert i s hi ih =>
-    intro hf
-    rw [Finset.sum_insert hi]
-    exact (hf i (Finset.mem_insert_self _ _)).add
-      (ih (fun j hj => hf j (Finset.mem_insert_of_mem hj)))
-
-theorem multiHom_C (a : k) :
-    IsMultiHomogeneous (MvPolynomial.C a : HoleRing k N) 0 := by
-  exact isMultiHomogeneous_monomial (fun _ => blockDegree_zero _) a
-
-theorem multiHom_X (b : Fin N) (j : Fin 3) :
-    IsMultiHomogeneous (MvPolynomial.X (b, j) : HoleRing k N) (blockUnit b) := by
-  apply isMultiHomogeneous_monomial
-  intro c
-  by_cases h : c = b
-  · subst c
-    simp [blockDegree, blockUnit, Finsupp.single_apply]
-  · simp [blockDegree, blockUnit, h]
-
-@[simp] theorem coeffHom_zero (e : Fin N → ℕ) :
-    CoeffHom (0 : Polynomial (HoleRing k N)) e := by
-  intro j
-  simp
-
+/-- If `a` is multihomogeneous of multidegree `e`, then so are all coefficients of the constant
+polynomial `a` in the central parameter. -/
 theorem coeffHom_C {a : HoleRing k N} {e : Fin N → ℕ}
-    (ha : IsMultiHomogeneous a e) : CoeffHom (Polynomial.C a) e := by
+    (ha : MvPolynomial.IsWeightedHomogeneous blockWeight a e) :
+    Polynomial.C a ∈ coeffHom e := by
   intro j
   by_cases h : j = 0
-  · simpa only [Polynomial.coeff_C, ite_eq_left h] using ha
-  · simp only [Polynomial.coeff_C, ite_eq_right h, isMultiHomogeneous_zero]
+  · simpa [h] using ha
+  · simpa [Polynomial.coeff_C, h] using MvPolynomial.isWeightedHomogeneous_zero k _ e
 
-@[simp] theorem coeffHom_one : CoeffHom (1 : Polynomial (HoleRing k N)) 0 := by
-  simpa only [map_one] using coeffHom_C (multiHom_C (N := N) (1 : k))
-
-theorem coeffHom_intCast (z : ℤ) :
-    CoeffHom (z : Polynomial (HoleRing k N)) 0 := by
-  simpa only [map_intCast] using coeffHom_C (multiHom_C (N := N) (z : k))
-
-theorem coeffHom_X : CoeffHom (Polynomial.X : Polynomial (HoleRing k N)) 0 := by
+/-- The central parameter itself has coefficients of multidegree zero. -/
+theorem coeffHom_X : (Polynomial.X : Polynomial (HoleRing k N)) ∈ coeffHom 0 := by
   intro j
   by_cases h : 1 = j
-  · simpa only [Polynomial.coeff_X, ite_eq_left h, map_one] using
-      multiHom_C (N := N) (1 : k)
-  · simp only [Polynomial.coeff_X, ite_eq_right h, isMultiHomogeneous_zero]
+  · simpa [Polynomial.coeff_X, h] using MvPolynomial.isWeightedHomogeneous_one k _
+  · simpa [Polynomial.coeff_X, h] using MvPolynomial.isWeightedHomogeneous_zero k _ 0
 
-theorem CoeffHom.add {p q : Polynomial (HoleRing k N)} {e : Fin N → ℕ}
-    (hp : CoeffHom p e) (hq : CoeffHom q e) : CoeffHom (p + q) e := by
-  intro j
-  simpa only [Polynomial.coeff_add] using (hp j).add (hq j)
+/-- Over a commutative ring `k`, the constant one has coefficients of multidegree zero, and
+multidegrees of coefficients add under multiplication. -/
+instance coeffHom_gradedMonoid : SetLike.GradedMonoid (coeffHom (k := k) (N := N)) where
+  one_mem := coeffHom_C (MvPolynomial.isWeightedHomogeneous_one k _)
+  mul_mem _ _ _ _ hp hq j := by
+    rw [Polynomial.coeff_mul]
+    exact .sum _ _ _ fun i _ => (hp i.1).mul (hq i.2)
 
-theorem CoeffHom.sum {ι : Type*} (s : Finset ι)
-    (f : ι → Polynomial (HoleRing k N)) {e : Fin N → ℕ}
-    (hf : ∀ i ∈ s, CoeffHom (f i) e) : CoeffHom (∑ i ∈ s, f i) e := by
-  intro j
-  rw [Polynomial.finsetSum_coeff]
-  exact multiHom_sum s _ (fun i hi => hf i hi j)
-
-theorem CoeffHom.mul {p q : Polynomial (HoleRing k N)} {e f : Fin N → ℕ}
-    (hp : CoeffHom p e) (hq : CoeffHom q f) : CoeffHom (p * q) (e + f) := by
-  intro j
-  rw [Polynomial.coeff_mul]
-  exact multiHom_sum _ _ (fun i _ => (hp i.1).mul (hq i.2))
-
-theorem CoeffHom.prod {ι : Type*} (s : Finset ι)
-    (f : ι → Polynomial (HoleRing k N)) (e : ι → Fin N → ℕ)
-    (hf : ∀ i ∈ s, CoeffHom (f i) (e i)) :
-    CoeffHom (∏ i ∈ s, f i) (∑ i ∈ s, e i) := by
-  classical
-  revert hf
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert i s hi ih =>
-    intro hf
-    rw [Finset.prod_insert hi, Finset.sum_insert hi]
-    exact (hf i (Finset.mem_insert_self _ _)).mul
-      (ih (fun j hj => hf j (Finset.mem_insert_of_mem hj)))
-
-/-- The common multidegree of every coefficient of every matrix entry. -/
-def MatrixCoeffHom {m n : Type*} (A : Matrix m n (Polynomial (HoleRing k N)))
-    (e : Fin N → ℕ) : Prop := ∀ i j, CoeffHom (A i j) e
-
-theorem matrixCoeffHom_one {n : Type*} [DecidableEq n] :
-    MatrixCoeffHom (1 : Matrix n n (Polynomial (HoleRing k N))) 0 := by
-  intro i j
-  by_cases h : i = j <;> simp [Matrix.one_apply, h, coeffHom_one, coeffHom_zero]
-
-theorem MatrixCoeffHom.mul {m n o : Type*} [Fintype n]
-    {A : Matrix m n (Polynomial (HoleRing k N))}
-    {B : Matrix n o (Polynomial (HoleRing k N))} {e f : Fin N → ℕ}
-    (hA : MatrixCoeffHom A e) (hB : MatrixCoeffHom B f) :
-    MatrixCoeffHom (A * B) (e + f) := by
-  intro i j
-  rw [Matrix.mul_apply]
-  exact CoeffHom.sum _ _ (fun x _ => (hA i x).mul (hB x j))
-
-theorem MatrixCoeffHom.det {r : ℕ}
-    {A : Matrix (Fin r) (Fin r) (Polynomial (HoleRing k N))} {e : Fin N → ℕ}
-    (hA : MatrixCoeffHom A e) : CoeffHom A.det (fun b => r * e b) := by
-  classical
-  rw [Matrix.det_apply']
-  apply CoeffHom.sum
-  intro σ _
-  have hp := CoeffHom.prod Finset.univ (fun i => A (σ i) i) (fun _ => e)
-    (fun i _ => hA (σ i) i)
-  convert (coeffHom_intCast (N := N) (k := k) (Equiv.Perm.sign σ : ℤ)).mul hp using 1
-  ext b
-  simp
-
-theorem matrixCoeffHom_prod {n α : Type*} [Fintype n] [DecidableEq n]
-    (w : List α) (L : α → Matrix n n (Polynomial (HoleRing k N)))
-    (e : α → Fin N → ℕ) (hw : ∀ a ∈ w, MatrixCoeffHom (L a) (e a)) :
-    MatrixCoeffHom (w.map L).prod (w.map e).sum := by
-  revert hw
-  induction w with
-  | nil =>
-    intro _
-    simpa using (matrixCoeffHom_one (n := n) (N := N) (k := k))
-  | cons a w ih =>
-    intro hw
-    simp only [List.map_cons, List.prod_cons, List.sum_cons]
-    exact (hw a (List.mem_cons_self ..)).mul
-      (ih (fun b hb => hw b (List.mem_cons_of_mem _ hb)))
+/-- Over a commutative ring `k`, if every entry of an `r` by `r` matrix has coefficients of
+multidegree `e`, then the determinant has coefficients of multidegree `r • e`. -/
+theorem det_mem_coeffHom {r : ℕ} {A : Matrix (Fin r) (Fin r) (Polynomial (HoleRing k N))}
+    {e : Fin N → ℕ} (hA : ∀ i j, A i j ∈ coeffHom e) : A.det ∈ coeffHom (r • e) := by
+  rw [Matrix.det_apply]
+  refine sum_mem fun σ _ => zsmul_mem ?_ _
+  simpa using SetLike.prod_mem_graded (A := coeffHom (k := k)) (fun _ : Fin r => e)
+    (fun i => A (σ i) i) (F := Finset.univ) fun i _ => hA (σ i) i
 
 end Homogeneity
 
@@ -1362,24 +953,16 @@ section Lift
 
 variable {k : Type*} [Field k] {N d : ℕ}
 
-theorem lift_coeffHom (P : Pencil k d) (a : Fin 3 → HoleRing k N)
-    (e : Fin N → ℕ) (ha : ∀ i, IsMultiHomogeneous (a i) e) :
-    MatrixCoeffHom (P.lift a) e := by
-  intro row col
-  unfold Pencil.lift
-  rw [MvPolynomial.algebraMap_eq]
-  apply CoeffHom.add
-  · apply coeffHom_C
-    apply multiHom_sum
-    intro i _
-    simpa only [zero_add] using (multiHom_C (P.constant i row col)).mul (ha i)
-  · have hlin : CoeffHom
-        (Polynomial.C (∑ i : Fin 3, MvPolynomial.C (P.linear i row col) * a i)) e := by
-      apply coeffHom_C
-      apply multiHom_sum
-      intro i _
-      simpa only [zero_add] using (multiHom_C (P.linear i row col)).mul (ha i)
-    simpa only [zero_add] using coeffHom_X.mul hlin
+/-- If the three elements `a i` are multihomogeneous of one multidegree `e` over a field, then
+every entry of the pencil evaluated at `a` has coefficients of multidegree `e`. -/
+theorem lift_coeffHom (P : Pencil k d) (a : Fin 3 → HoleRing k N) (e : Fin N → ℕ)
+    (ha : ∀ i, MvPolynomial.IsWeightedHomogeneous blockWeight (a i) e) (row col : Fin (d + 1)) :
+    P.lift a row col ∈ coeffHom e := by
+  have h (c : Fin 3 → k) :
+      Polynomial.C (∑ i, algebraMap k (HoleRing k N) (c i) * a i) ∈ coeffHom e :=
+    coeffHom_C (.sum _ _ _ fun i _ => (ha i).C_mul (c i))
+  refine add_mem (h _) ?_
+  simpa only [zero_add] using SetLike.mul_mem_graded coeffHom_X (h fun i => P.linear i row col)
 
 end Lift
 
@@ -1414,7 +997,7 @@ def letterCoeffs [Field k] : FormalLetter k N → Fin 3 → HoleRing k N
 
 def letterDegree : FormalLetter k N → Fin N → ℕ
   | .inl _ => 0
-  | .inr b => blockUnit b
+  | .inr b => Pi.single b 1
 
 def specializeLetter (x : (Fin N × Fin 3) → k) : FormalLetter k N → Triple k
   | .inl a => a
@@ -1431,7 +1014,7 @@ def formalProd [Field k] (P : Pencil k d) (w : List (FormalLetter k N)) :
     letterDegree (N := N) (.inl a) = 0 := rfl
 
 @[simp] theorem letterDegree_inr (b : Fin N) :
-    letterDegree (k := k) (.inr b) = blockUnit b := rfl
+    letterDegree (k := k) (.inr b) = Pi.single b 1 := rfl
 
 @[simp] theorem constantWord_degree (w : List (Triple k)) :
     ((w.map (Sum.inl : Triple k → FormalLetter k N)).map letterDegree).sum = 0 := by
@@ -1445,15 +1028,24 @@ def formalProd [Field k] (P : Pencil k d) (w : List (FormalLetter k N)) :
 variable [Field k]
 
 theorem letterCoeffs_hom (a : FormalLetter k N) (j : Fin 3) :
-    IsMultiHomogeneous (letterCoeffs a j) (letterDegree a) := by
+    MvPolynomial.IsWeightedHomogeneous blockWeight (letterCoeffs a j) (letterDegree a) := by
   cases a with
-  | inl a => exact multiHom_C (a j)
-  | inr b => exact multiHom_X b j
+  | inl a => exact MvPolynomial.isWeightedHomogeneous_C _ (a j)
+  | inr b => exact MvPolynomial.isWeightedHomogeneous_X k _ (b, j)
 
-theorem formalProd_hom (P : Pencil k d) (w : List (FormalLetter k N)) :
-    MatrixCoeffHom (formalProd P w) (w.map letterDegree).sum :=
-  matrixCoeffHom_prod w _ _
-    (fun a _ => lift_coeffHom P (letterCoeffs a) (letterDegree a) (letterCoeffs_hom a))
+/-- Over a field, every entry of the pencil product along a formal word has coefficients whose
+multidegree is the sum of the multidegrees of the letters. -/
+theorem formalProd_hom (P : Pencil k d) (w : List (FormalLetter k N)) (i j : Fin (d + 1)) :
+    formalProd P w i j ∈ coeffHom (w.map letterDegree).sum := by
+  induction w generalizing i with
+  | nil =>
+    by_cases h : i = j
+    · simpa [formalProd, h] using SetLike.one_mem_graded (coeffHom (k := k) (N := N))
+    · simp [formalProd, h]
+  | cons a w ih =>
+    simp only [formalProd, List.map_cons, List.prod_cons, List.sum_cons, Matrix.mul_apply]
+    exact sum_mem fun x _ => SetLike.mul_mem_graded
+      (lift_coeffHom P (letterCoeffs a) _ (letterCoeffs_hom a) i x) (ih x)
 
 theorem formalMinor_natDegree_le (P : Pencil k d) (w : List (FormalLetter k N))
     (I J : Fin r → Fin (d + 1)) (hI : Function.Injective I) :
@@ -1502,15 +1094,13 @@ theorem exists_specialization_minor_zero [IsAlgClosed k]
   classical
   let F := ((formalProd P w).submatrix I J).det
   have hFdegree : F.natDegree ≤ w.length := formalMinor_natDegree_le P w I J hI
-  have hFhom : CoeffHom F (fun _ => r) := by
+  have hFhom : F ∈ coeffHom fun _ => r := by
     have h := formalProd_hom P w
     rw [hdegree] at h
-    have hminor : MatrixCoeffHom ((formalProd P w).submatrix I J) (fun _ => 1) :=
-      fun i j => h (I i) (J j)
-    simpa only [Nat.mul_one] using hminor.det
-  obtain ⟨x, hx, hzero⟩ := exists_common_zero_of_coeff
-    (fun i : Fin (w.length + 1) => F.coeff i.val) hN hr hsize
-    (fun i e he b => hFhom i.val e he b)
+    simpa [Pi.smul_def] using
+      det_mem_coeffHom (A := (formalProd P w).submatrix I J) fun i j => h (I i) (J j)
+  obtain ⟨x, hx, hzero⟩ := exists_common_zero
+    (fun i : Fin (w.length + 1) => F.coeff i.val) hN hr hsize fun i => hFhom i.val
   refine ⟨x, hx, ?_⟩
   have hmap : Polynomial.map (MvPolynomial.eval x) F = 0 := by
     ext j
@@ -1599,17 +1189,22 @@ theorem lookup_finProd (M : PeriodicMask k) {m : ℕ}
   change (b.val + M.period * a.val) % M.period = b.val
   rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt b.isLt]
 
+/-- Repeating a mask over `m` periods multiplies by `m` the number of positions whose entry
+satisfies a given decidable predicate `p`. -/
+theorem card_filter_lookup (M : PeriodicMask k) (m : ℕ) (p : Option (Triple k) → Prop)
+    [DecidablePred p] :
+    (Finset.univ.filter fun i : Fin (m * M.period) => p (M.lookup i.val)).card =
+      m * (Finset.univ.filter fun i => p (M.value i)).card := by
+  simp only [Finset.card_filter]
+  rw [← finProdFinEquiv.sum_comp]
+  simp only [Fintype.sum_prod_type, lookup_finProd, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, smul_eq_mul]
+
 /-- Exact independent-hole count, including zero repetitions. -/
 theorem freeCount_mul_period (M : PeriodicMask k) (m : ℕ) :
     freeCount M (m * M.period) = m * M.holes := by
   classical
-  unfold freeCount FreePos
-  rw [Fintype.card_subtype, Finset.card_filter]
-  rw [← Equiv.sum_comp (finProdFinEquiv : Fin m × Fin M.period ≃ Fin (m * M.period))]
-  simp only [Fintype.sum_prod_type, lookup_finProd]
-  simp only [← Finset.card_filter]
-  change (∑ _ : Fin m, M.holes) = m * M.holes
-  simp
+  exact (Fintype.card_subtype _).trans (card_filter_lookup M m (· = none))
 
 /-- A fixed letter at assigned positions; a distinct variable block at each hole. -/
 def connectorLetter (M : PeriodicMask k) (L : ℕ) (i : Fin L) :
@@ -1641,28 +1236,19 @@ theorem formalConnector_degree (M : PeriodicMask k) (L : ℕ) :
     ((formalConnector M L).map letterDegree).sum = fun _ => 1 := by
   classical
   ext b
-  simp only [formalConnector, List.map_ofFn, List.sum_ofFn, Finset.sum_apply,
-    Function.comp_apply]
   let t : FreePos M L := (freeIndex M L).symm b
-  rw [Finset.sum_eq_single t.val]
-  · rw [connectorLetter_of_none M L t.val t.property, letterDegree_inr]
-    change blockUnit (freeIndex M L t) b = 1
-    rw [show freeIndex M L t = b from (freeIndex M L).apply_symm_apply b]
-    simp [blockUnit]
-  · intro i _ hi
+  have h (i : Fin L) : letterDegree (connectorLetter M L i) b = if i = t.val then 1 else 0 := by
     cases h : M.lookup i.val with
-    | some z => simp [connectorLetter_of_some M L i z h]
+    | some z =>
+      rw [connectorLetter_of_some M L i z h, ite_eq_right]
+      · rfl
+      · rintro rfl
+        simp [t.property] at h
     | none =>
-      rw [connectorLetter_of_none M L i h, letterDegree_inr]
-      have hne : b ≠ freeIndex M L ⟨i, h⟩ := by
-        intro heq
-        apply hi
-        have ht : (⟨i, h⟩ : FreePos M L) = t := by
-          apply (freeIndex M L).injective
-          exact heq.symm.trans ((freeIndex M L).apply_symm_apply b).symm
-        exact congrArg Subtype.val ht
-      simp [blockUnit, hne]
-  · simp
+      rw [connectorLetter_of_none M L i h, letterDegree_inr, Pi.single_apply]
+      congr 1
+      exact propext ((Equiv.symm_apply_eq _).symm.trans (Subtype.ext_iff.trans eq_comm))
+  simp [formalConnector, List.sum_ofFn, h]
 
 theorem specialized_connector_nonzero (M : PeriodicMask k) (L : ℕ)
     (x : (Fin (freeCount M L) × Fin 3) → k)
@@ -1767,7 +1353,7 @@ theorem exists_rank_reducing_connector (P : Pencil k d) (M : PeriodicMask k)
       zero_add, add_zero]
     exact formalConnector_degree M L
   have hI : Function.Injective I :=
-    injective_of_det_submatrix_ne_zero (P.wordProd w) I J hp
+    not_imp_comm.mp (det_submatrix_zero_of_not_injective (P.wordProd w) I J) hp
   obtain ⟨x, hx, hz⟩ :=
     exists_specialization_minor_zero P W I J hI hN hr hsize hdegree
   let c := (formalConnector M L).map (specializeLetter x)
@@ -1878,10 +1464,6 @@ theorem lookup_mod_of_dvd (M : PeriodicMask k) {p : ℕ}
     (hp : M.period ∣ p) (n : ℕ) : M.lookup (n % p) = M.lookup n := by
   simp only [PeriodicMask.lookup, Nat.mod_mod_of_dvd n hp]
 
-theorem lookup_add_of_mod_eq_zero (M : PeriodicMask k) {b : ℕ}
-    (hb : b % M.period = 0) (i : ℕ) : M.lookup (b + i) = M.lookup i := by
-  simp [PeriodicMask.lookup, Nat.add_mod, hb]
-
 theorem holes_add_assigned (M : PeriodicMask k) :
     M.holes + M.assigned = M.period := by
   classical
@@ -1904,36 +1486,6 @@ def emptyMask : PeriodicMask k where
 @[simp] theorem emptyMask_assigned : (emptyMask (k := k)).assigned = 0 := by
   classical
   simp [PeriodicMask.assigned, emptyMask]
-
-/-- Exact cardinal count for lifting *all* old assignments to `c` periods. -/
-theorem lifted_assigned_card (M : PeriodicMask k) (c : ℕ) :
-    (Finset.univ.filter fun i : Fin (c * M.period) => M.lookup i.val ≠ none).card =
-      c * M.assigned := by
-  classical
-  let e : {i : Fin (c * M.period) // M.lookup i.val ≠ none} ≃
-      Fin c × {i : Fin M.period // M.value i ≠ none} :=
-    { toFun := fun i =>
-        ((finProdFinEquiv.symm i.val).1,
-          ⟨(finProdFinEquiv.symm i.val).2, i.property⟩)
-      invFun := fun i =>
-        ⟨finProdFinEquiv (i.1, i.2.val), by
-          simpa [PeriodicMask.lookup, finProdFinEquiv, Nat.mod_eq_of_lt i.2.val.is_lt]
-            using i.2.property⟩
-      left_inv := by
-        intro i
-        apply Subtype.ext
-        exact finProdFinEquiv.apply_symm_apply i.val
-      right_inv := by
-        intro i
-        apply Prod.ext
-        · change (finProdFinEquiv.symm (finProdFinEquiv (i.1, i.2.val))).1 = i.1
-          exact congrArg (fun p : Fin c × Fin M.period => p.1)
-            (finProdFinEquiv.symm_apply_apply (i.1, i.2.val))
-        · apply Subtype.ext
-          change (finProdFinEquiv.symm (finProdFinEquiv (i.1, i.2.val))).2 = i.2.val
-          exact congrArg (fun p : Fin c × Fin M.period => p.2)
-            (finProdFinEquiv.symm_apply_apply (i.1, i.2.val)) }
-  simpa [Fintype.card_subtype, PeriodicMask.assigned] using Fintype.card_congr e
 
 /-- Refine a mask by installing a nonzero compatible word in its first block.
 Outside that block every previous assignment is retained. -/
@@ -2003,7 +1555,7 @@ theorem install_assigned_le (M : PeriodicMask k) (w : List (Triple k))
     · exact Or.inr h
     · exact Or.inl (by simpa [N, install, h] using hi)
   have hold : old.card = (4 * w.length + 1) * M.assigned :=
-    lifted_assigned_card M _
+    Mortality.card_filter_lookup M _ (· ≠ none)
   have hblock : block.card = w.length := by
     rw [show block.card = Fintype.card {i : Fin N.period // i.val < w.length} by
       simp [block, Fintype.card_subtype]]
@@ -2061,11 +1613,10 @@ abbrev SparseMask (k : Type*) [Field k] :=
 then preserve every old assignment while installing the resulting word. -/
 theorem exists_mortal_extension (hm : MaskMortality k) (M : SparseMask k)
     {d : ℕ} (P : Pencil k d) :
-    ∃ N : SparseMask k, Extends N.val M.val ∧ M.val.period ∣ N.val.period ∧
-      Kills N.val P := by
+    ∃ N : SparseMask k, Extends N.val M.val ∧ Kills N.val P := by
   obtain ⟨w, _, _, hw, hc, hz⟩ := hm d P M.val (enough_holes M.val M.property)
   refine ⟨⟨install M.val w hw, install_sparse M.val w hw M.property⟩,
-    install_extends M.val w hw hc, period_dvd_install M.val w hw, w, ?_, hz⟩
+    install_extends M.val w hw hc, w, ?_, hz⟩
   exact ⟨length_le_install_period M.val w hw, install_word M.val w hw⟩
 
 /-- Stage zero has no assignments.  Stage `j+1` additionally kills pencil `e j`. -/
@@ -2076,7 +1627,6 @@ def masks (hm : MaskMortality k) (e : ℕ → Σ d : ℕ, Pencil k d) : ℕ → 
 
 theorem masks_succ (hm : MaskMortality k) (e : ℕ → Σ d : ℕ, Pencil k d) (j : ℕ) :
     Extends (masks hm e (j + 1)).val (masks hm e j).val ∧
-      (masks hm e j).val.period ∣ (masks hm e (j + 1)).val.period ∧
       Kills (masks hm e (j + 1)).val (e j).2 :=
   (exists_mortal_extension hm (masks hm e j) (e j).2).choose_spec
 
@@ -2085,13 +1635,6 @@ theorem masks_extends (hm : MaskMortality k) (e : ℕ → Σ d : ℕ, Pencil k d
   induction j, hij using Nat.le_induction with
   | base => exact Extends.refl _
   | succ j _ ih => exact (masks_succ hm e j).1.trans ih
-
-theorem masks_period_dvd (hm : MaskMortality k) (e : ℕ → Σ d : ℕ, Pencil k d)
-    {i j : ℕ} (hij : i ≤ j) :
-    (masks hm e i).val.period ∣ (masks hm e j).val.period := by
-  induction j, hij using Nat.le_induction with
-  | base => exact dvd_refl _
-  | succ j _ ih => exact dvd_trans ih (masks_succ hm e j).2.1
 
 /-- Any increasing chain of nonzero partial masks has a simultaneous nonzero
 completion.  A site assigned at any stage retains that exact vector forever.
@@ -2172,7 +1715,7 @@ theorem carries_window (P : Pencil k d) (M : PeriodicMask k)
         apply congrArg List.ofFn
         funext i
         apply hv (b + i.val) (w.get i)
-        rw [lookup_add_of_mod_eq_zero M hb]
+        rw [Mortality.lookup_add_of_dvd M b _ (Nat.dvd_of_mod_eq_zero hb)]
         exact hw.2 i
       _ = w := List.ofFn_get w
   rw [Pencil.window, hword]
@@ -2215,7 +1758,7 @@ theorem exists_universalMortalSequence (k : Type*) [Field k] [Countable k]
   have hkill : MaskSequence.Kills (MaskSequence.masks hm e (j + 1)).val P :=
     (congrArg (fun a : Σ d : ℕ, Pencil k d =>
       MaskSequence.Kills (MaskSequence.masks hm e (j + 1)).val a.2) hj).mp
-        (MaskSequence.masks_succ hm e j).2.2
+        (MaskSequence.masks_succ hm e j).2
   refine ⟨2 * (MaskSequence.masks hm e (j + 1)).val.period, ?_, ?_⟩
   · exact Nat.mul_pos (by decide) (MaskSequence.masks hm e (j + 1)).val.period_pos
   · exact MaskSequence.kills_windows P _ (hcompat (j + 1)) hkill
@@ -2464,15 +2007,6 @@ theorem nilpotent_of_polynomial_resolvent {R : Type v} [Ring R]
   rw [← hc]
   exact Polynomial.coeff_eq_zero_of_natDegree_lt (Nat.lt_succ_self _)
 
-/-- Reindexing square matrices preserves products, zero, and one. -/
-def submatrixHom {ι κ A : Type*} [Fintype ι] [Fintype κ]
-    [DecidableEq ι] [DecidableEq κ] [Semiring A] (e : ι ≃ κ) :
-    Matrix κ κ A →*₀ Matrix ι ι A where
-  toFun M := M.submatrix e e
-  map_zero' := rfl
-  map_one' := Matrix.submatrix_one_equiv e
-  map_mul' M N := (Matrix.submatrix_mul_equiv M N e e e).symm
-
 variable {k : Type u} [Field k] {R : Type v} [Ring R] [Algebra k R]
 
 namespace System
@@ -2527,11 +2061,8 @@ same matrix indexed by the root and internal states. -/
 theorem matrix_nil_of_pencil_nil (S : System k) (a : Fin 3 → R)
     (h : IsNilpotent (S.pencil.lift a)) : IsNilpotent (S.matrix a) := by
   rw [S.lift_pencil a] at h
-  have hm := h.map (submatrixHom (A := Polynomial R) S.indexEquiv.symm)
-  change IsNilpotent (((S.matrix a).submatrix S.indexEquiv S.indexEquiv).submatrix
-    S.indexEquiv.symm S.indexEquiv.symm) at hm
-  simpa only [Matrix.submatrix_submatrix, Equiv.self_comp_symm,
-    Matrix.submatrix_id_id] using hm
+  exact (IsNilpotent.map_iff
+    (Matrix.reindexRingEquiv (Polynomial R) S.indexEquiv.symm).injective).mp h
 
 end System
 
@@ -2799,13 +2330,8 @@ theorem edgePolynomial_ne_zero (z : Triple k) (hz : z ≠ 0) :
   intro h
   apply hz
   funext i
-  fin_cases i
-  · have hc := congrArg (fun p : Polynomial k => p.coeff 0) h
-    simpa [edgePolynomial] using hc
-  · have hc := congrArg (fun p : Polynomial k => p.coeff 1) h
-    simpa [edgePolynomial, Polynomial.coeff_mul_C] using hc
-  · have hc := congrArg (fun p : Polynomial k => p.coeff 2) h
-    simpa [edgePolynomial, Polynomial.coeff_mul_C] using hc
+  have hc := congrArg (fun p : Polynomial k => p.coeff i) h
+  fin_cases i <;> simpa [edgePolynomial, Polynomial.coeff_mul_C] using hc
 
 /-- The polynomial edge weight embedded faithfully in the rational-function field. -/
 def edge (z : Triple k) : RatFunc k :=
@@ -2888,21 +2414,6 @@ def matrixAction (φ : R →+* Module.End K M) :
     (H : Matrix (Fin 2) (Fin 2) R) (z : Fin 2 → M) (i : Fin 2) :
     matrixAction φ H z i = ∑ j, φ (H i j) (z j) := rfl
 
-/-- A nonzero eigenvalue on a nonzero vector excludes nilpotence, without
-finite-dimensionality assumptions. -/
-theorem not_nilpotent_of_eigenvector (f : Module.End K M) (t : K) (z : M)
-    (ht : t ≠ 0) (hz : z ≠ 0) (he : f z = t • z) : ¬ IsNilpotent f := by
-  have hp : ∀ n : ℕ, (f ^ n) z = t ^ n • z := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-        simp only [pow_succ', mul_apply_eq_comp, ih, map_smul, he, smul_smul]
-        rw [mul_comm]
-  rintro ⟨n, hn⟩
-  have hz' : t ^ n • z = 0 := by rw [← hp n, hn]; rfl
-  exact (smul_ne_zero (pow_ne_zero n ht) hz) hz'
-
 /-- General companion-matrix endpoint. The scalar `t` lives in the
 representation field, not necessarily in the ground field of the nil ideal. -/
 theorem nonnil_matrix_of_fixed_vector
@@ -2957,8 +2468,10 @@ theorem nonnil_matrix_of_fixed_vector
     · exact hb
     · exact hc
   · intro hnil
-    exact not_nilpotent_of_eigenvector (matrixAction φ H) t⁻¹ zz
-      (inv_ne_zero ht) hzz heH (hnil.of_pow.map (matrixAction φ))
+    have h := Module.End.HasEigenvalue.isNilpotent_of_isNilpotent
+      (hnil.of_pow.map (matrixAction φ)) (Module.End.hasEigenvalue_of_hasEigenvector
+        (Module.End.hasEigenvector_iff.mpr ⟨Module.End.mem_eigenspace_iff.mpr heH, hzz⟩))
+    exact inv_ne_zero ht h.eq_zero
 
 end Companion
 
