@@ -31,7 +31,6 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Topology.Order.IntermediateValue
-import MathlibExt.Analysis.Control.Barbalat
 
 /-!
 # Asymptotic stability of boundary ESS and the four-member hypercycle
@@ -535,6 +534,33 @@ private theorem tendsto_zero_of_lyapunov_sq {W W' f f' : ℝ → ℝ} {m M : ℝ
     have hprod : W 0 < (N : ℝ) * δ := (div_lt_iff₀ hδ).mp hN
     linarith
   linarith [hWnn (t + h) (by linarith)]
+
+/-- If `F(t)` converges to a finite limit as `t → ∞` and, at every `t ≥ 0`, `F` has derivative
+`g(t)`, `g` has derivative `g'(t)` and `|g'(t)| ≤ M` with `M > 0`, then `g(t) → 0` as `t → ∞`. By
+the mean value theorem, `g(t)` is within `M h` of `(F(t + h) - F(t)) / h` for every `h > 0`. -/
+private theorem tendsto_zero_of_hasDerivAt_of_deriv_bound {F g g' : ℝ → ℝ} {c M : ℝ} (hM : 0 < M)
+    (hF : Tendsto F atTop (𝓝 c)) (hd : ∀ t, 0 ≤ t → HasDerivAt F (g t) t)
+    (hg : ∀ t, 0 ≤ t → HasDerivAt g (g' t) t) (hbd : ∀ t, 0 ≤ t → |g' t| ≤ M) :
+    Tendsto g atTop (𝓝 0) := by
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  obtain ⟨h, hh, hMh⟩ : ∃ h, 0 < h ∧ M * h = ε / 2 := ⟨ε / 2 / M, by positivity, by field_simp⟩
+  have hquot : Tendsto (fun t => (F (t + h) - F t) / h) atTop (𝓝 0) := by
+    simpa using ((hF.comp (tendsto_atTop_add_const_right _ h tendsto_id)).sub hF).div_const h
+  filter_upwards [eventually_ge_atTop 0, Metric.tendsto_nhds.mp hquot (ε / 2) (half_pos hε)]
+    with t ht hnear
+  obtain ⟨s, hs, hslope⟩ := exists_hasDerivAt_eq_slope F g (lt_add_of_pos_right t hh)
+    (fun u hu => (hd u (ht.trans hu.1)).continuousAt.continuousWithinAt)
+    (fun u hu => hd u (ht.trans hu.1.le))
+  rw [add_sub_cancel_left] at hslope
+  rw [Real.dist_eq, sub_zero, ← hslope] at hnear
+  have hclose := abs_sub_le_of_deriv_bound hs.1.le (fun u hu => hg u (ht.trans hu.1))
+    (fun u hu => hbd u (ht.trans hu.1))
+  have hle : M * (s - t) ≤ M * h := mul_le_mul_of_nonneg_left (by linarith [hs.2]) hM.le
+  have htri := abs_sub_abs_le_abs_sub (g t) (g s)
+  rw [abs_sub_comm] at htri
+  rw [Real.dist_eq, sub_zero]
+  linarith
 
 /-- The payoff matrix of the **four-member hypercycle** with rates `k`:
 `a_{i, i-1} = k_i` (indices mod 4) and all other entries `0`. -/
@@ -1298,12 +1324,8 @@ private theorem hc_tendsto_d_and_ab {k : Fin 4 → ℝ} (hk : ∀ i, 0 < k i)
     dsimp only [d'', M2] at hsum ⊢
     linarith
   have hd'_lim : Tendsto (hcD' k x) atTop (𝓝 0) :=
-    MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitzOnWith hd_lim
-      (fun t ht => (hc_derivs_d_a_b hk hx hxpos ht).1)
-      ((convex_Ici (0 : ℝ)).lipschitzOnWith_of_nnNorm_hasDerivWithin_le (C := ⟨M2, hM2.le⟩)
-        (fun t ht => (hd'_deriv t ht).hasDerivWithinAt)
-        (fun t ht => NNReal.coe_le_coe.mp (show ‖d'' t‖ ≤ M2 by
-          simpa only [Real.norm_eq_abs] using hd''_bd t ht)))
+    tendsto_zero_of_hasDerivAt_of_deriv_bound hM2 hd_lim
+      (fun t ht => (hc_derivs_d_a_b hk hx hxpos ht).1) hd'_deriv hd''_bd
   have hq_lim := hc_tendsto_div_cR hk hpmax (fun t ht => (hbd x hsimp hxpos t ht).1) hd'_lim
   have heq_ev : (fun t => hcA k x t * hcB k x t) =ᶠ[atTop]
       fun t => (-(hcD' k x t / (hcC k * hcR k (x t))) - hcD k x t / 4 + hcD k x t ^ 3 / 4) / 4 := by
@@ -1487,11 +1509,7 @@ private theorem hc_tendsto_a2_sub_b2 {k : Fin 4 → ℝ} (hk : ∀ i, 0 < k i)
     dsimp only [ab'', M3] at hsum ⊢
     linarith
   have hab'_lim : Tendsto ab' atTop (𝓝 0) :=
-    MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitzOnWith hab_lim hab_deriv
-      ((convex_Ici (0 : ℝ)).lipschitzOnWith_of_nnNorm_hasDerivWithin_le (C := ⟨M3, hM3.le⟩)
-        (fun t ht => (hab'_deriv t ht).hasDerivWithinAt)
-        (fun t ht => NNReal.coe_le_coe.mp (show ‖ab'' t‖ ≤ M3 by
-          simpa only [Real.norm_eq_abs] using hab''_bd t ht)))
+    tendsto_zero_of_hasDerivAt_of_deriv_bound hM3 hab_lim hab_deriv hab'_deriv hab''_bd
   have hq_lim := hc_tendsto_div_cR hk hpmax (fun t ht => (hbd x hsimp hxpos t ht).1) hab'_lim
   have herr_lim : Tendsto (fun t => (hcA k x t ^ 2 + hcB k x t ^ 2) * hcD k x t) atTop (𝓝 0) := by
     refine squeeze_zero_norm' (a := fun t => 2 * |hcD k x t|) ?_ ?_
