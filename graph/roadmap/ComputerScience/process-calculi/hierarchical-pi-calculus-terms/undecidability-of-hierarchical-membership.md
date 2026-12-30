@@ -21,7 +21,7 @@ The only input is the finite syntax tree of $P$. Both a guarded choice and the b
 ## Proof depends on
 
 - [Undecidability of termination for unrestricted π-terms](unrestricted-pi-termination.md)
-- [Terminating π-terms are hierarchical](terminating-terms-are-hierarchical.md)
+- [Terminating π-terms are hierarchical](hierarchy-from-termination.md)
 - [Hierarchical terms of the pi-calculus](hierarchical-pi-calculus-terms.md)
 - [Depth-bounded terms](depth-bounded.md)
 - [Termination on depth-bounded π-terms is decidable](depth-bounded-termination.md)
