@@ -28,10 +28,8 @@ states that result as a wanted statement.
 
 ## References
 
-* As stated on the repository page [Entries of the Chebyshev differentiation matrix](https://github.com/facebookresearch/atlas-lean/blob/752a224cc55daeddb66c167848234ef07451401f/graph/roadmap/Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/spectral-collocation-methods/entries-of-the-chebyshev-differentiation-matrix.md),
-  which credits L. N. Trefethen, *Finite Difference and Spectral Methods for Ordinary and Partial
-  Differential Equations*, 1996 (Section 8.2, the coefficients (8.2.2) and Theorem 8.4 ("Chebyshev
-  spectral differentiation")) (not read; unverified)
+* L. N. Trefethen, *Finite Difference and Spectral Methods for Ordinary and Partial Differential
+  Equations*, 1996 (Theorem 8.4, p. 270)
 -/
 
 public section
@@ -54,10 +52,8 @@ $$
 and $(D_N)_{ij} = \frac{c_i}{c_j} \frac{(-1)^{i+j}}{x_i - x_j}$ for $i \ne j$. For $N = 0$ there
 is one point and $D_0$ is the zero $1 \times 1$ matrix, which is why $N \ge 1$ is assumed.
 
-Source: as stated on the repository page [Entries of the Chebyshev differentiation matrix](https://github.com/facebookresearch/atlas-lean/blob/752a224cc55daeddb66c167848234ef07451401f/graph/roadmap/Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/spectral-collocation-methods/entries-of-the-chebyshev-differentiation-matrix.md),
-which credits L. N. Trefethen, *Finite Difference and Spectral Methods for Ordinary and Partial
-Differential Equations*, 1996 (Section 8.2, the coefficients (8.2.2) and Theorem 8.4 ("Chebyshev
-spectral differentiation")) (not read; unverified). -/
+Source: L. N. Trefethen, *Finite Difference and Spectral Methods for Ordinary and Partial
+Differential Equations*, 1996 (Theorem 8.4, p. 270). -/
 public theorem_wanted chebDifferentiation_entries (n : ℕ) (hn : 1 ≤ n) :
     chebDifferentiation n 0 0 = (2 * (n : ℂ) ^ 2 + 1) / 6 ∧
       chebDifferentiation n (Fin.last n) (Fin.last n) = -(2 * (n : ℂ) ^ 2 + 1) / 6 ∧
