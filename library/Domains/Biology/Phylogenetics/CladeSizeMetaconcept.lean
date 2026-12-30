@@ -66,8 +66,11 @@ def children {m : ℕ} (G : Digraph (Fin m)) (v : Fin m) : Finset (Fin m) :=
 open Classical in
 /-- A finite rooted tree with `n` leaves and no vertex having exactly one child. -/
 structure RootedTree (n : ℕ) where
+  /-- The number of vertices. -/
   vertexCount : ℕ
+  /-- The directed graph on the vertices. -/
   graph : Digraph (Fin vertexCount)
+  /-- The root. -/
   root : Fin vertexCount
   isRootedTree : graph.IsRootedTree root
   noUnary : ∀ v, (children graph v).card ≠ 1
@@ -106,12 +109,14 @@ open Classical in
 structure CladeSizeMetaconcept (n : ℕ) where
   cladeSize_ge_two : ∀ (T : RootedTree n) (v : Fin T.vertexCount),
     v ∈ internalVertices T → 2 ≤ (cladeSize T v : ℝ)
+  /-- The sorted clade sizes of the internal vertices of each tree shape. -/
   sequence : TreeShape n → List RealGeTwo
   sequence_sorted : ∀ q, (sequence q).Pairwise (· ≤ ·)
   sequence_multiset : ∀ T : RootedTree n,
     (sequence (treeShape T) : Multiset RealGeTwo) =
       (internalVertices T).attach.val.map
         (fun v => ⟨(cladeSize T v : ℝ), cladeSize_ge_two T v v.property⟩)
+  /-- The sum of a function over the clade sizes of the internal vertices of each tree shape. -/
   statistic : (RealGeTwo → ℝ) → TreeShape n → ℝ
   statistic_internal : ∀ (f : RealGeTwo → ℝ) (T : RootedTree n),
     statistic f (treeShape T) =
