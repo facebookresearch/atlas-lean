@@ -11,8 +11,8 @@ module
 public import QuantumInfo.States.Mixed.Fidelity
 public import QuantumInfo.States.Ensemble
 import PhyslibExt.QuantumInfo.TraceNormDuality
+import MathlibExt.Analysis.Convex.Straszewicz
 import Mathlib.Analysis.Convex.Caratheodory
-import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 
 /-!
 # Fidelity with separable states
@@ -36,30 +36,17 @@ open scoped Matrix MatrixOrder ComplexOrder Kronecker InnerProductSpace
 namespace PhyslibExt.QuantumInfo.SeparableFidelity
 
 variable {ι κ μ ν : Type} [Fintype ι] [Fintype κ] [Fintype μ] [Fintype ν]
-/-- Include the left coordinate space. -/
-private def linc (ι κ : Type) [DecidableEq ι] : Matrix (ι ⊕ κ) ι ℂ :=
-  of fun p j ↦ p.elim (fun i ↦ (1 : Matrix ι ι ℂ) i j) (fun _ ↦ 0)
-/-- Include the right coordinate space. -/
-private def rinc (ι κ : Type) [DecidableEq κ] : Matrix (ι ⊕ κ) κ ℂ :=
-  of fun p j ↦ p.elim (fun _ ↦ 0) (fun i ↦ (1 : Matrix κ κ ℂ) i j)
 private lemma adj_norm (M : Matrix ι κ ℂ) : Mᴴ.traceNorm = M.traceNorm := by
   classical
-  let L := linc ι κ; let R := rinc ι κ
-  have hl : L.Isometry := by
-    change Lᴴ * L = 1; ext i j
-    simp [L, linc, Matrix.mul_apply, Fintype.sum_sum_type,
-      Matrix.one_apply, conjTranspose_apply, eq_comm]
-  have hr : R.Isometry := by
-    change Rᴴ * R = 1; ext i j
-    simp [R, rinc, Matrix.mul_apply, Fintype.sum_sum_type,
-      Matrix.one_apply, conjTranspose_apply, eq_comm]
-  let Z := L * M * Rᴴ
-  have eq : Zᴴ = R * Mᴴ * Lᴴ := by simp [Z, conjTranspose_mul, Matrix.mul_assoc]
+  let I : Matrix (ι ⊕ κ) (ι ⊕ κ) ℂ := 1
+  let L := I.submatrix id Sum.inl; let R := I.submatrix id Sum.inr
+  have hl : L.Isometry := submatrix_one_id_right_isometry Sum.inl_injective
+  have hr : R.Isometry := submatrix_one_id_right_isometry Sum.inr_injective
   calc Mᴴ.traceNorm = (R * Mᴴ * Lᴴ).traceNorm := by
          rw [traceNorm_isometry_right hl, traceNorm_isometry_left hr]
-       _ = Z.traceNorm := by rw [← eq, traceNorm_conjTranspose]
+       _ = (L * M * Rᴴ)ᴴ.traceNorm := by simp [Matrix.mul_assoc]
        _ = _ := by
-         rw [show Z = L * M * Rᴴ from rfl, traceNorm_isometry_right hr, traceNorm_isometry_left hl]
+         rw [traceNorm_conjTranspose, traceNorm_isometry_right hr, traceNorm_isometry_left hl]
 private lemma gram_norm (L : Matrix ι κ ℂ) (R : Matrix μ κ ℂ)
     (h : Lᴴ * L = Rᴴ * R) (M : Matrix κ ν ℂ) :
     (L * M).traceNorm = (R * M).traceNorm := by
@@ -102,43 +89,6 @@ private lemma fixed_factor [DecidableEq ι] (ρ σ : MState ι) (Y : Matrix ι �
   · rw [conjTranspose_mul, Matrix.mul_assoc, hu]
     exact overlap_norm ρ σ _ _ hz ((pad_gram Y).trans hy)
 
-/-- Compact hull of a compact set in a real finite-dimensional space, using at most one more
-than its dimension many points. We take the finite union over all smaller simplex sizes. -/
-private lemma compact_hull {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [FiniteDimensional ℝ E]
-    {s : Set E} (hs : IsCompact s) : IsCompact (convexHull ℝ s) := by
-  let N := Module.finrank ℝ E + 1
-  let simplex (k : ℕ) := {p : Fin k → ℝ | (∀ j, 0 ≤ p j) ∧ ∑ j, p j = 1}
-  have cp (k : ℕ) : IsCompact (simplex k) := by
-    have eq : simplex k = Icc (0 : Fin k → ℝ) 1 ∩ {p | ∑ i, p i = 1} := by
-      ext p; constructor
-      · rintro ⟨hp, hs⟩
-        exact ⟨⟨hp, fun i ↦ (Finset.single_le_sum (fun j _ ↦ hp j)
-          (Finset.mem_univ i)).trans_eq hs⟩, hs⟩
-      · rintro ⟨⟨hp, _⟩, hs⟩; exact ⟨hp, hs⟩
-    rw [eq]
-    exact isCompact_Icc.inter_right (isClosed_eq
-      (continuous_finsetSum _ (fun i _ ↦ continuous_apply i)) continuous_const)
-  let piece (k : Fin (N + 1)) : Set E :=
-    (fun z : (Fin k.val → ℝ) × (Fin k.val → E) ↦ ∑ j, z.1 j • z.2 j) ''
-    (simplex k.val ×ˢ Set.univ.pi (fun _ ↦ s))
-  have hc (k) : IsCompact (piece k) := by
-    apply ((cp _).prod (isCompact_univ_pi (fun _ ↦ hs))).image; fun_prop
-  have eq : convexHull ℝ s = ⋃ k, piece k := by
-    ext x; constructor
-    · intro hx
-      obtain ⟨α, inst, g, p, hg, hind, hp, hw, hx⟩ := eq_pos_convex_span_of_mem_convexHull hx
-      let e := (Fintype.equivFin α).symm
-      have le : Fintype.card α ≤ N :=
-        hind.card_le_finrank_succ.trans (Nat.add_le_add_right (Submodule.finrank_le _) 1)
-      let k : Fin (N + 1) := ⟨_, Nat.lt_succ_of_le le⟩
-      refine Set.mem_iUnion.mpr ⟨k, ⟨(p ∘ e, g ∘ e), ⟨⟨fun j ↦ (hp _).le,
-        (e.sum_comp p).trans hw⟩, fun j _ ↦ hg (Set.mem_range_self _)⟩, ?_⟩⟩
-      exact (e.sum_comp (fun i ↦ p i • g i)).trans hx
-    · intro hx; obtain ⟨k, ⟨⟨p, g⟩, ⟨hp, hg⟩, rfl⟩⟩ := Set.mem_iUnion.mp hx
-      exact mem_convexHull_of_exists_fintype p g hp.1 hp.2 (fun i ↦ hg i (Set.mem_univ i)) rfl
-  rw [eq]; exact isCompact_iUnion hc
-
 variable {A B : Type} [Fintype A] [Fintype B] [DecidableEq A] [DecidableEq B]
 /-- The compact family of products of two (possibly mixed) local states. -/
 private abbrev prods (A B : Type) [Fintype A] [Fintype B] [DecidableEq A] [DecidableEq B] :=
@@ -149,32 +99,22 @@ private lemma compact_prod : IsCompact (prods A B) := by
   exact ((MState.Continuous_Matrix.comp continuous_fst).matrix_elem _ _).mul
     ((MState.Continuous_Matrix.comp continuous_snd).matrix_elem _ _)
 private lemma sep_hull (σ : MState (A × B)) : σ.IsSeparable ↔ σ.M ∈ convexHull ℝ (prods A B) := by
-  classical
   constructor
   · rintro ⟨S, p, h⟩
     exact mem_convexHull_of_exists_fintype (s := prods A B)
       (fun i : S ↦ (p i : ℝ)) (fun i ↦ (i.val.1.prod i.val.2).M) (fun i ↦ (p i).2.1)
       p.normalized (fun i ↦ ⟨i.val, rfl⟩) h.symm
-  · intro h; obtain ⟨α, inst, p, g, hp, hw, hg, hx⟩ := mem_convexHull_iff_exists_fintype.mp h
-    -- The bundled separability predicate indexes distinct pairs; combine duplicate weights.
-    choose f hf using hg
-    let S := Finset.univ.image f; let w (j : S) := ∑ i, if f i = j.val then p i else 0
-    have sw : ∑ j : S, w j = 1 := by
-      unfold w; rw [Finset.sum_comm]; convert hw using 1; apply Finset.sum_congr rfl; intro i _
-      let j : S := ⟨f i, Finset.mem_image_of_mem _ (Finset.mem_univ _)⟩
-      rw [Finset.sum_eq_single j]
-      · simp [j]
-      · intro k _ ne; simp [show f i ≠ k.val from fun e ↦ ne (Subtype.ext e.symm)]
-      · simp
-    refine ⟨S, ProbDistribution.mk' w (fun j ↦ Finset.sum_nonneg fun i _ ↦ by
-      split_ifs <;> simp [hp i]) sw, ?_⟩
-    change σ.M = ∑ j : S, w j • (j.val.1.prod j.val.2).M
-    simp only [w, Finset.sum_smul]; rw [Finset.sum_comm, ← hx]
-    apply Finset.sum_congr rfl; intro i _
-    let j : S := ⟨f i, Finset.mem_image_of_mem _ (Finset.mem_univ _)⟩
-    rw [Finset.sum_eq_single j]; · simp [j, hf i]
-    · intro k _ ne; simp [show f i ≠ k.val from fun e ↦ ne (Subtype.ext e.symm)]
-    · simp
+  · intro h; obtain ⟨α, _, g, p, hg, ind, hp, hw, hx⟩ := eq_pos_convex_span_of_mem_convexHull h
+    -- The separability predicate needs distinct pairs; affinely independent points give them.
+    choose f hf using fun i ↦ hg (mem_range_self i)
+    have inj : f.Injective := fun i j e ↦ ind.injective (by rw [← hf i, ← hf j, e])
+    let e : α ≃ Finset.univ.map ⟨f, inj⟩ :=
+      (Equiv.subtypeUnivEquiv Finset.mem_univ).symm.trans (Finset.equivMap ..)
+    refine ⟨_, ProbDistribution.mk' (p ∘ e.symm) (fun _ ↦ (hp _).le)
+      ((e.symm.sum_comp p).trans hw), ?_⟩
+    rw [← hx, ← e.sum_comp]; apply Finset.sum_congr rfl; intro i _
+    change p i • g i = p (e.symm (e i)) • ((e i).1.1.prod (e i).1.2).M
+    rw [e.symm_apply_apply, ← hf i]; rfl
 private lemma closest [Nonempty A] [Nonempty B] (ρ : MState (A × B)) :
     ∃ σ : MState (A × B), σ.IsSeparable ∧ ∀ τ : MState (A × B), τ.IsSeparable →
       (ρ.fidelity τ) ^ 2 ≤ (ρ.fidelity σ) ^ 2 := by
@@ -182,7 +122,9 @@ private lemma closest [Nonempty A] [Nonempty B] (ρ : MState (A × B)) :
     apply IsClosed.isCompact
     have eq : {σ : MState (A × B) | σ.IsSeparable} = MState.M ⁻¹' convexHull ℝ (prods A B) :=
       Set.ext fun σ ↦ sep_hull σ
-    rw [eq]; exact (compact_hull compact_prod).isClosed.preimage MState.Continuous_HermitianMat
+    rw [eq]
+    exact (MathlibExt.Analysis.Convex.Straszewicz.IsCompact.convexHull_of_compact
+      compact_prod).isClosed.preimage MState.Continuous_HermitianMat
   have c : Continuous (fun σ : MState (A × B) ↦ (ρ.fidelity σ) ^ 2) := by
     have f : Continuous (fun X : HermitianMat (A × B) ℂ ↦ X.sqrt) :=
       HermitianMat.cfc_continuous Real.continuous_sqrt
