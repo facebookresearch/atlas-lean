@@ -167,11 +167,13 @@ private lemma mk_surjective : Function.Surjective (mk : MvPolynomial ℕ K → S
 private lemma smul_mk (a : K) (p : MvPolynomial ℕ K) : a • (mk p : SqAlg K) = mk (a • p) :=
   (map_smul (Ideal.Quotient.mkₐ K (sqIdeal K)) a p).symm
 
-/-- A representative of an element of `SqAlg K`. -/
-private noncomputable def rep (f : SqAlg K) : MvPolynomial ℕ K := Classical.choose (mk_surjective f)
-
-@[simp] private lemma mk_rep (f : SqAlg K) : mk (rep f) = f :=
-  Classical.choose_spec (mk_surjective f)
+/-- The linear map of `SqAlg K` induced by a linear map `φ` of polynomials that maps `sqIdeal K`
+into itself. -/
+private noncomputable def descend (φ : MvPolynomial ℕ K →ₗ[K] MvPolynomial ℕ K)
+    (hφ : ∀ p ∈ sqIdeal K, φ p ∈ sqIdeal K) : SqAlg K →ₗ[K] SqAlg K :=
+  (Submodule.Quotient.restrictScalarsEquiv K (sqIdeal K)).toLinearMap ∘ₗ
+    ((sqIdeal K).restrictScalars K).mapQ ((sqIdeal K).restrictScalars K) φ hφ ∘ₗ
+      (Submodule.Quotient.restrictScalarsEquiv K (sqIdeal K)).symm.toLinearMap
 
 /-- The algebra map `Eᵢ` of `SqAlg K` that substitutes `0` for `xᵢ`. -/
 private noncomputable def elim (i : ℕ) : SqAlg K →ₐ[K] SqAlg K :=
@@ -181,22 +183,11 @@ private noncomputable def elim (i : ℕ) : SqAlg K →ₐ[K] SqAlg K :=
   rfl
 
 /-- The linear map `∂ᵢ` of `SqAlg K`: the quotient of formal division by `xᵢ`. -/
-private noncomputable def quo (i : ℕ) : SqAlg K →ₗ[K] SqAlg K where
-  toFun f := mk (quoPoly i (rep f))
-  map_add' f g := by
-    rw [← map_add, mk_eq_mk_iff, ← map_add, ← map_sub]
-    apply quoPoly_mem
-    rw [← mk_eq_mk_iff]; simp
-  map_smul' a f := by
-    rw [RingHom.id_apply, smul_mk, mk_eq_mk_iff, ← map_smul, ← map_sub]
-    apply quoPoly_mem
-    rw [← mk_eq_mk_iff, ← smul_mk, mk_rep, mk_rep]
+private noncomputable def quo (i : ℕ) : SqAlg K →ₗ[K] SqAlg K :=
+  descend (quoPoly i) fun _ hp => quoPoly_mem i hp
 
-@[simp] private lemma quo_mk (i : ℕ) (p : MvPolynomial ℕ K) : quo i (mk p) = mk (quoPoly i p) := by
-  change mk (quoPoly i (rep (mk p))) = mk (quoPoly i p)
-  rw [mk_eq_mk_iff, ← map_sub]
-  apply quoPoly_mem
-  rw [← mk_eq_mk_iff]; simp
+@[simp] private lemma quo_mk (i : ℕ) (p : MvPolynomial ℕ K) : quo i (mk p) = mk (quoPoly i p) :=
+  rfl
 
 /-- The decomposition `f = Eᵢ f + xᵢ ∂ᵢ f`. -/
 private theorem elim_add_x_mul_quo (i : ℕ) (f : SqAlg K) : elim i f + x i * quo i f = f := by
@@ -266,16 +257,17 @@ private lemma eq_zero_of_add_x_mul {i : ℕ} {a b : SqAlg K} (ha : elim i a = a)
     map_zero] at h2
   exact h2
 
-private lemma sqIdeal_ne_top : sqIdeal K ≠ ⊤ := by
-  intro h
-  have hle : sqIdeal K ≤ RingHom.ker (constantCoeff (σ := ℕ) (R := K)) := by
-    rw [sqIdeal, Ideal.span_le]
-    rintro _ ⟨i, rfl⟩
-    simp
-  have h1 : (1 : MvPolynomial ℕ K) ∈ RingHom.ker constantCoeff := hle (h ▸ Submodule.mem_top)
-  simp at h1
+/-- The constant term, an algebra map `SqAlg K → K`. -/
+private noncomputable def augment : SqAlg K →ₐ[K] K :=
+  Ideal.Quotient.liftₐ (sqIdeal K) (aeval fun _ => (0 : K)) (by
+    intro p hp
+    have hle : sqIdeal K ≤ RingHom.ker (aeval (R := K) fun _ : ℕ => (0 : K)) := by
+      rw [sqIdeal, Ideal.span_le]
+      rintro _ ⟨i, rfl⟩
+      simp
+    exact hle hp)
 
-private instance : Nontrivial (SqAlg K) := Ideal.Quotient.nontrivial_iff.mpr sqIdeal_ne_top
+private instance : Nontrivial (SqAlg K) := (augment (K := K)).toRingHom.domain_nontrivial
 
 private instance [CharP K 3] : CharP (SqAlg K) 3 :=
   charP_of_injective_algebraMap (algebraMap K (SqAlg K)).injective 3
@@ -341,6 +333,16 @@ private lemma lin_mem_homog (c : ℕ →₀ K) : lin c ∈ homog 1 := by
   | add c d hc hd => rw [map_add]; exact add_mem hc hd
   | single i a => rw [lin_single]; exact Submodule.smul_mem _ _ (x_mem_homog i)
 
+private lemma lin_sq_mem_homog (c : ℕ →₀ K) : lin c ^ 2 ∈ homog 2 :=
+  pow_two (lin c) ▸ mul_mem_homog (lin_mem_homog c) (lin_mem_homog c)
+
+private lemma quo_mul_mem_homog {k : ℕ} {f l : SqAlg K} (j : ℕ) (hf : f ∈ homog k)
+    (hl : l ∈ homog 1) :
+    quo j f * l ∈ homog k := by
+  rcases k with _ | k
+  · rw [quo_eq_zero_of_mem_homog_zero j hf, zero_mul]; exact zero_mem _
+  · exact mul_mem_homog (quo_mem_homog j hf) hl
+
 private lemma elim_lin (i : ℕ) (c : ℕ →₀ K) : elim i (lin c) = lin (c.erase i) := by
   induction c using Finsupp.induction_linear with
   | zero => simp
@@ -389,33 +391,24 @@ private lemma three_eq_zero : (3 : SqAlg K) = 0 := by
   exact_mod_cast CharP.cast_eq_zero (SqAlg K) 3
 
 omit [CharP K 3] in
-/-- Rescaling a linear form so that its coefficient at `i` is `1`. -/
-private lemma exists_normalize {c : ℕ →₀ K} {i : ℕ} (hi : i ∈ c.support) :
-    ∃ d : ℕ →₀ K, d.support = c.support ∧ d i = 1 ∧ ∃ a : K, a ≠ 0 ∧ lin c = a • lin d := by
+/-- A linear form `lin c` that uses a variable is a nonzero multiple of `lin d + xᵢ` for a variable
+`xᵢ` and a linear form `lin d` that uses one variable fewer and is free of `xᵢ`. -/
+private lemma exists_lin_eq_smul {c : ℕ →₀ K} (hc : 0 < c.support.card) :
+    ∃ (i : ℕ) (d : ℕ →₀ K) (a : K), a ≠ 0 ∧ lin c = a • (lin d + x i) ∧
+      c.support.card = d.support.card + 1 ∧ elim i (lin d) = lin d := by
+  obtain ⟨i, hi⟩ := Finset.card_pos.mp hc
   have hci : c i ≠ 0 := Finsupp.mem_support_iff.mp hi
-  refine ⟨(c i)⁻¹ • c, Finsupp.support_smul_eq (inv_ne_zero hci), by simp [hci], c i, hci, ?_⟩
-  rw [map_smul, smul_smul, mul_inv_cancel₀ hci, one_smul]
+  refine ⟨i, (c i)⁻¹ • c.erase i, c i, hci, ?_, ?_, ?_⟩
+  · rw [map_smul, smul_add, smul_inv_smul₀ hci, ← lin_single, ← map_add, Finsupp.erase_add_single]
+  · rw [Finsupp.support_smul_eq (inv_ne_zero hci), Finsupp.support_erase,
+      Finset.card_erase_add_one hi]
+  · rw [map_smul, map_smul, elim_lin, Finsupp.erase_idem]
 
 omit [CharP K 3] in
 private lemma span_smul_eq {a : K} (ha : a ≠ 0) (f : SqAlg K) :
     Ideal.span {a • f} = Ideal.span {f} := by
   rw [show a • f = algebraMap K (SqAlg K) a * f from Algebra.smul_def a f]
   exact Ideal.span_singleton_mul_left_unit ((isUnit_iff_ne_zero.mpr ha).map _) f
-
-omit [CharP K 3] in
-private lemma card_erase_support {d : ℕ →₀ K} {i : ℕ} (hi : i ∈ d.support) :
-    (d.erase i).support.card = d.support.card - 1 := by
-  rw [Finsupp.support_erase, Finset.card_erase_of_mem hi]
-
-omit [CharP K 3] in
-/-- The pieces of a linear form with coefficient `1` at `i`. -/
-private lemma lin_eq_of_coeff_one {d : ℕ →₀ K} {i : ℕ} (hd : d i = 1) :
-    lin d = lin (d.erase i) + x i ∧ elim i (lin d) = lin (d.erase i) ∧ quo i (lin d) = 1 ∧
-      elim i (lin (d.erase i)) = lin (d.erase i) := by
-  have h1 := elim_add_x_mul_quo i (lin d)
-  rw [elim_lin, quo_lin, hd, map_one, mul_one] at h1
-  refine ⟨h1.symm, elim_lin i d, by rw [quo_lin, hd, map_one], ?_⟩
-  rw [elim_lin, Finsupp.erase_idem]
 
 omit [CharP K 3] in
 private lemma kernel_base (c : ℕ →₀ K) (hc : 1 ≤ c.support.card) (f : SqAlg K) (hf : f ∈ homog 0)
@@ -432,67 +425,41 @@ private lemma kernel_step_one (k : ℕ)
       f ∈ Ideal.span {lin c}) (c : ℕ →₀ K) (hc : 2 * (k + 1) + 1 ≤ c.support.card)
     (f : SqAlg K) (hf : f ∈ homog (k + 1)) (h : f * lin c = 0) :
     f ∈ Ideal.span {lin c ^ 2} := by
-  obtain ⟨i, hi⟩ := Finset.card_pos.mp (by omega : 0 < c.support.card)
-  obtain ⟨d, hds, hd1, a, ha, hcd⟩ := exists_normalize hi
+  obtain ⟨i, d, a, ha, hcd, hcard, hEe⟩ := exists_lin_eq_smul (by omega : 0 < c.support.card)
   rw [hcd, smul_pow, span_smul_eq (pow_ne_zero 2 ha)]
   rw [hcd, mul_smul_comm, smul_eq_zero, or_iff_right ha] at h
-  have hid : i ∈ d.support := hds ▸ hi
-  obtain ⟨hu, hEu, hQu, hEe⟩ := lin_eq_of_coeff_one hd1
-  set u := lin d
-  set e := lin (d.erase i)
+  have hQe := elim_eq_self_iff_quo.mp hEe
   have hs := elim_add_x_mul_quo i f
-  have hQ : quo i f * e + elim i f = 0 := by
-    have := congrArg (quo i) h
-    rwa [quo_mul, hEu, hQu, mul_one, map_zero] at this
-  have hE : elim i f * e = 0 := by
-    have := congrArg (elim i) h
-    rwa [map_mul, hEu, map_zero] at this
-  have hk : quo i f * e ^ 2 = 0 := by
-    have : quo i f * e ^ 2 = -(elim i f * e) := by linear_combination e * hQ
-    rw [this, hE, neg_zero]
-  have hcard : 2 * k + 2 ≤ (d.erase i).support.card := by
-    rw [card_erase_support hid, hds]; omega
-  obtain ⟨g, hg⟩ := Ideal.mem_span_singleton'.mp (IH _ hcard _ (quo_mem_homog i hf) hk)
+  have hQ : quo i f * lin d + elim i f = 0 := by
+    simpa [quo_mul, hEe, hQe] using congrArg (quo i) h
+  have hE : elim i f * lin d = 0 := by simpa [hEe] using congrArg (elim i) h
+  obtain ⟨g, hg⟩ := Ideal.mem_span_singleton'.mp (IH d (by omega) _ (quo_mem_homog i hf)
+    (by linear_combination lin d * hQ - hE))
   refine Ideal.mem_span_singleton'.mpr ⟨-g, ?_⟩
-  have hx := x_sq (K := K) i
-  have h3 := three_eq_zero (K := K)
-  linear_combination hs - g * (u + e + x i) * hu + (x i - e) * hg - hQ - g * e * x i * h3 -
-    g * hx
+  linear_combination hs + (x i - lin d) * hg - hQ - g * lin d * x i * three_eq_zero (K := K) -
+    g * x_sq (K := K) i
 
 private lemma kernel_step_two (k : ℕ)
     (IH : ∀ c : ℕ →₀ K, 2 * k + 1 ≤ c.support.card → ∀ f ∈ homog k, f * lin c = 0 →
       f ∈ Ideal.span {lin c ^ 2}) (c : ℕ →₀ K) (hc : 2 * k + 2 ≤ c.support.card)
     (f : SqAlg K) (hf : f ∈ homog k) (h : f * lin c ^ 2 = 0) :
     f ∈ Ideal.span {lin c} := by
-  obtain ⟨i, hi⟩ := Finset.card_pos.mp (by omega : 0 < c.support.card)
-  obtain ⟨d, hds, hd1, a, ha, hcd⟩ := exists_normalize hi
+  obtain ⟨i, d, a, ha, hcd, hcard, hEe⟩ := exists_lin_eq_smul (by omega : 0 < c.support.card)
   rw [hcd, span_smul_eq ha]
   rw [hcd, smul_pow, mul_smul_comm, smul_eq_zero, or_iff_right (pow_ne_zero 2 ha)] at h
-  have hid : i ∈ d.support := hds ▸ hi
-  obtain ⟨hu, hEu, hQu, hEe⟩ := lin_eq_of_coeff_one hd1
-  set u := lin d
-  set e := lin (d.erase i)
+  have hQe := elim_eq_self_iff_quo.mp hEe
   have hs := elim_add_x_mul_quo i f
-  have hQ : quo i f * e ^ 2 + 2 * elim i f * e = 0 := by
+  have hQ : (2 * elim i f + quo i f * lin d) * lin d = 0 := by
     have := congrArg (quo i) h
-    rw [quo_mul, map_pow, hEu, map_zero, pow_two u, quo_mul, hEu, hQu] at this
+    simp only [quo_mul, pow_two, map_mul, map_add, hEe, hQe, elim_x_self, quo_x_self,
+      map_zero] at this
     linear_combination this
-  have hmem : 2 * elim i f + quo i f * e ∈ homog k := by
-    refine add_mem ?_ ?_
-    · have h2 : (2 : SqAlg K) = algebraMap K (SqAlg K) 2 := (map_ofNat _ 2).symm
-      rw [h2]
-      simpa using mul_mem_homog (algebraMap_mem_homog (2 : K)) (elim_mem_homog i hf)
-    · rcases k with _ | k
-      · rw [quo_eq_zero_of_mem_homog_zero i hf, zero_mul]; exact zero_mem _
-      · exact mul_mem_homog (quo_mem_homog i hf) (lin_mem_homog _)
-  have hker : (2 * elim i f + quo i f * e) * e = 0 := by linear_combination hQ
-  have hcard : 2 * k + 1 ≤ (d.erase i).support.card := by
-    rw [card_erase_support hid, hds]; omega
-  obtain ⟨g, hg⟩ := Ideal.mem_span_singleton'.mp (IH _ hcard _ hmem hker)
-  refine Ideal.mem_span_singleton'.mpr ⟨quo i f - g * (e - x i), ?_⟩
-  have hx := x_sq (K := K) i
-  have h3 := three_eq_zero (K := K)
-  linear_combination (quo i f - g * (e - x i)) * hu + hs - hg + g * hx - elim i f * h3
+  have hEf := elim_mem_homog i hf
+  have hmem : 2 * elim i f + quo i f * lin d ∈ homog k :=
+    two_mul (elim i f) ▸ add_mem (add_mem hEf hEf) (quo_mul_mem_homog i hf (lin_mem_homog d))
+  obtain ⟨g, hg⟩ := Ideal.mem_span_singleton'.mp (IH d (by omega) _ hmem hQ)
+  refine Ideal.mem_span_singleton'.mpr ⟨quo i f - g * (lin d - x i), ?_⟩
+  linear_combination hs - hg + g * x_sq (K := K) i - elim i f * three_eq_zero (K := K)
 
 /-- Yu's Theorem 5, both parts, in degree `k`. -/
 private theorem kernel_support (k : ℕ) :
@@ -606,16 +573,22 @@ private lemma vsupp_mono {V W : Submodule K (ℕ →₀ K)} (h : V ≤ W) : vsup
 
 private lemma vsupp_finite (V : Submodule K (ℕ →₀ K)) [FiniteDimensional K V] :
     (vsupp V).Finite := by
-  classical
-  have : Module.Free K V := Module.Free.of_divisionRing K V
-  let b := Module.finBasis K V
-  have hspan : Submodule.span K (Set.range fun i => ((b i : V) : ℕ →₀ K)) = V := by
-    rw [show (Set.range fun i => ((b i : V) : ℕ →₀ K)) = V.subtype '' Set.range b by
-      rw [← Set.range_comp]; rfl, Submodule.span_image, b.span_eq, Submodule.map_top,
-      Submodule.range_subtype]
-  refine (Set.finite_iUnion fun i => ((b i : V) : ℕ →₀ K).support.finite_toSet).subset ?_
-  refine Set.iUnion₂_subset fun v hv => ?_
-  exact support_subset_of_mem_span (hspan.symm ▸ hv)
+  obtain ⟨n, s, rfl⟩ :=
+    Submodule.fg_iff_exists_fin_generating_family.mp (Module.Finite.iff_fg.mp ‹_›)
+  refine (Set.finite_iUnion fun i => (s i).support.finite_toSet).subset ?_
+  exact Set.iUnion₂_subset fun v hv => support_subset_of_mem_span hv
+
+/-- A form `v` in `U` has coefficient `0` at a variable `y` that `U` does not use. -/
+private lemma apply_eq_zero_of_notMem_vsupp {U : Submodule K (ℕ →₀ K)} {v : ℕ →₀ K} {y : ℕ}
+    (hv : v ∈ U) (hy : y ∉ vsupp U) : v y = 0 := by
+  by_contra h; exact hy (Set.mem_biUnion hv (Finsupp.mem_support_iff.mpr h))
+
+/-- A linear map `f` whose kernel is disjoint from `S` preserves the dimension of `S`. -/
+private lemma finrank_map_of_disjoint_ker {S : Submodule K (ℕ →₀ K)}
+    {f : (ℕ →₀ K) →ₗ[K] (ℕ →₀ K)} (h : Disjoint S (LinearMap.ker f)) :
+    Module.finrank K (S.map f) = Module.finrank K S := by
+  rw [← LinearMap.range_domRestrict,
+    LinearMap.finrank_range_of_inj (LinearMap.injective_domRestrict_iff.mpr h)]
 
 private lemma finrank_sup_span_singleton (V : Submodule K (ℕ →₀ K)) [FiniteDimensional K V]
     {v : ℕ →₀ K} (hv : v ∉ V) : Module.finrank K ↥(V ⊔ K ∙ v) = Module.finrank K V + 1 := by
@@ -625,17 +598,11 @@ private lemma finrank_sup_span_singleton (V : Submodule K (ℕ →₀ K)) [Finit
   rw [hdisj.eq_bot, finrank_bot, add_zero, finrank_span_singleton hv0] at h
   exact h
 
-private lemma exists_le_finrank_eq (T : Submodule K (ℕ →₀ K)) [FiniteDimensional K T] (m : ℕ)
+private lemma exists_le_finrank_eq (T : Submodule K (ℕ →₀ K)) (m : ℕ)
     (hm : m ≤ Module.finrank K T) : ∃ V ≤ T, Module.finrank K V = m := by
-  induction m with
-  | zero => exact ⟨⊥, bot_le, finrank_bot K _⟩
-  | succ m ih =>
-    obtain ⟨V, hVT, hVm⟩ := ih (by omega)
-    have : FiniteDimensional K V := Submodule.finiteDimensional_of_le hVT
-    have hlt : V < T := lt_of_le_of_ne hVT (fun h => by rw [h] at hVm; omega)
-    obtain ⟨v, hvT, hvV⟩ := IsConcreteLE.exists_of_lt hlt
-    refine ⟨V ⊔ K ∙ v, sup_le hVT ((Submodule.span_singleton_le_iff_mem _ _).mpr hvT), ?_⟩
-    rw [finrank_sup_span_singleton V hvV, hVm]
+  obtain ⟨f, hf⟩ := exists_linearIndependent_of_le_finrank hm
+  exact ⟨(Submodule.span K (Set.range f)).map T.subtype, Submodule.map_subtype_le _ _,
+    by rw [Submodule.finrank_map_subtype_eq, finrank_span_eq_card hf, Fintype.card_fin]⟩
 
 /-- Yu's Lemma 6: a space of linear forms of dimension `n` covering a strictly increasing
 sequence `a` has, for each `k ≤ n`, a `k`-dimensional subspace covering the top `k` terms. -/
@@ -785,16 +752,6 @@ private theorem exists_le_covers [Infinite K] (U : Submodule K (ℕ →₀ K)) [
           rw [he]
           omega
 
-/-- The constant term, an algebra map `SqAlg K → K`. -/
-private noncomputable def augment : SqAlg K →ₐ[K] K :=
-  Ideal.Quotient.liftₐ (sqIdeal K) (aeval fun _ => (0 : K)) (by
-    intro p hp
-    have hle : sqIdeal K ≤ RingHom.ker (aeval (R := K) fun _ : ℕ => (0 : K)) := by
-      rw [sqIdeal, Ideal.span_le]
-      rintro _ ⟨i, rfl⟩
-      simp
-    exact hle hp)
-
 private lemma augment_lin (c : ℕ →₀ K) : augment (lin c) = 0 := by
   induction c using Finsupp.induction_linear with
   | zero => simp
@@ -826,23 +783,12 @@ private lemma homogeneousComponent_mem_sqIdeal (k : ℕ) {p : MvPolynomial ℕ K
   homogeneousComponent_mem_of_mem sqIdeal_isHomogeneous hp k
 
 /-- The homogeneous component of degree `k` in `SqAlg K`. -/
-private noncomputable def hcomp (k : ℕ) : SqAlg K →ₗ[K] SqAlg K where
-  toFun f := mk (homogeneousComponent k (rep f))
-  map_add' f g := by
-    rw [← map_add, mk_eq_mk_iff, ← map_add, ← map_sub]
-    apply homogeneousComponent_mem_sqIdeal
-    rw [← mk_eq_mk_iff]; simp
-  map_smul' a f := by
-    rw [RingHom.id_apply, smul_mk, mk_eq_mk_iff, ← map_smul, ← map_sub]
-    apply homogeneousComponent_mem_sqIdeal
-    rw [← mk_eq_mk_iff, ← smul_mk, mk_rep, mk_rep]
+private noncomputable def hcomp (k : ℕ) : SqAlg K →ₗ[K] SqAlg K :=
+  descend (homogeneousComponent k) fun _ hp => homogeneousComponent_mem_sqIdeal k hp
 
 @[simp] private lemma hcomp_mk (k : ℕ) (p : MvPolynomial ℕ K) :
-    hcomp k (mk p) = mk (homogeneousComponent k p) := by
-  change mk (homogeneousComponent k (rep (mk p))) = mk (homogeneousComponent k p)
-  rw [mk_eq_mk_iff, ← map_sub]
-  apply homogeneousComponent_mem_sqIdeal
-  rw [← mk_eq_mk_iff]; simp
+    hcomp k (mk p) = mk (homogeneousComponent k p) :=
+  rfl
 
 private lemma hcomp_mem_homog (k : ℕ) (f : SqAlg K) : hcomp k f ∈ homog k := by
   obtain ⟨p, rfl⟩ := mk_surjective f
@@ -884,10 +830,7 @@ private lemma ideal_span_lin_eq {m : ℕ} (w : Fin m → ℕ →₀ K) :
     | mem y hy => obtain ⟨i, rfl⟩ := hy; exact Ideal.subset_span ⟨i, rfl⟩
     | zero => simp
     | add y z _ _ hy hz => rw [map_add]; exact add_mem hy hz
-    | smul a y _ hy =>
-      rw [map_smul,
-        show a • lin y = algebraMap K (SqAlg K) a * lin y from Algebra.smul_def a (lin y)]
-      exact Ideal.mul_mem_left _ _ hy
+    | smul a y _ hy => rw [map_smul]; exact Submodule.smul_of_tower_mem _ a hy
   · rw [Ideal.span_le]
     rintro _ ⟨i, rfl⟩
     exact Ideal.subset_span ⟨w i, Submodule.subset_span ⟨i, rfl⟩, rfl⟩
@@ -963,116 +906,73 @@ private lemma exists_pivot_basis (U : Submodule K (ℕ →₀ K)) [FiniteDimensi
     (hU : Module.finrank K U = m + 1) (x : ℕ) (hx : x ∈ vsupp U) :
     ∃ p : Fin (m + 1) → ℕ →₀ K, LinearIndependent K p ∧ Submodule.span K (Set.range p) = U ∧
       p 0 x = 1 ∧ ∀ i, i ≠ 0 → p i x = 0 := by
-  classical
-  have : Module.Free K U := Module.Free.of_divisionRing K U
-  let b : Module.Basis (Fin (m + 1)) K U := Module.finBasisOfFinrankEq K U hU
-  have hspan : Submodule.span K (Set.range fun i => ((b i : U) : ℕ →₀ K)) = U := by
-    rw [show (Set.range fun i => ((b i : U) : ℕ →₀ K)) = U.subtype '' Set.range b by
-      rw [← Set.range_comp]; rfl, Submodule.span_image, b.span_eq, Submodule.map_top,
-      Submodule.range_subtype]
-  obtain ⟨j, hj⟩ : ∃ j, ((b j : U) : ℕ →₀ K) x ≠ 0 := by
-    by_contra hall
-    push Not at hall
-    obtain ⟨v, hvU, hvx⟩ : ∃ v ∈ U, x ∈ v.support := by
-      simpa [vsupp] using hx
-    have hle : U ≤ LinearMap.ker (Finsupp.lapply x : (ℕ →₀ K) →ₗ[K] K) := by
-      rw [← hspan, Submodule.span_le]
-      rintro _ ⟨i, rfl⟩
-      simpa using hall i
-    exact (Finsupp.mem_support_iff.mp hvx) (by simpa using hle hvU)
-  let b' : Fin (m + 1) → ℕ →₀ K := fun i => ((b (Equiv.swap 0 j i) : U) : ℕ →₀ K)
-  have hb'0 : b' 0 = (b j : ℕ →₀ K) := by simp [b']
-  set c := b' 0 x with hc
-  have hc0 : c ≠ 0 := by rw [hc, hb'0]; exact hj
-  let p : Fin (m + 1) → ℕ →₀ K := fun i =>
-    if i = 0 then c⁻¹ • b' 0 else b' i - (b' i x * c⁻¹) • b' 0
-  have hb'U : ∀ i, b' i ∈ U := fun i => (b _).2
-  have hspan' : Submodule.span K (Set.range p) = U := by
-    apply le_antisymm
-    · rw [Submodule.span_le]
-      rintro _ ⟨i, rfl⟩
-      by_cases hi : i = 0
-      · simp only [p, hi, ite_true]; exact U.smul_mem _ (hb'U 0)
-      · simp only [p, hi, ite_false]; exact U.sub_mem (hb'U i) (U.smul_mem _ (hb'U 0))
-    · rw [← hspan, Submodule.span_le]
-      rintro _ ⟨i, rfl⟩
-      have h0 : b' 0 ∈ Submodule.span K (Set.range p) := by
-        have : b' 0 = c • p 0 := by simp [p, smul_smul, mul_inv_cancel₀ hc0]
-        rw [this]; exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨0, rfl⟩)
-      have hbi : ∀ i, b' i ∈ Submodule.span K (Set.range p) := by
-        intro i
-        by_cases hi : i = 0
-        · subst hi; exact h0
-        · have : b' i = p i + (b' i x * c⁻¹) • b' 0 := by simp [p, hi]
-          rw [this]
-          exact add_mem (Submodule.subset_span ⟨i, rfl⟩) (Submodule.smul_mem _ _ h0)
-      obtain ⟨i', rfl⟩ := (Equiv.swap 0 j).surjective i
-      exact hbi i'
-  refine ⟨p, ?_, hspan', ?_, ?_⟩
-  · rw [linearIndependent_iff_card_eq_finrank_span, Set.finrank, hspan', hU, Fintype.card_fin]
-  · change (if (0 : Fin (m + 1)) = 0 then c⁻¹ • b' 0 else _) x = 1
-    simp only [↓reduceIte, Finsupp.smul_apply, smul_eq_mul]
-    rw [← hc, inv_mul_cancel₀ hc0]
-  · intro i hi
-    simp only [p, hi, ite_false, Finsupp.coe_sub, Finsupp.coe_smul, Pi.sub_apply, Pi.smul_apply,
-      smul_eq_mul]
-    rw [← hc, mul_assoc, inv_mul_cancel₀ hc0, mul_one, sub_self]
+  obtain ⟨v, hvU, hvx⟩ : ∃ v ∈ U, v x ≠ 0 := by simpa [vsupp] using hx
+  obtain ⟨u, huU, hux⟩ : ∃ u ∈ U, u x = 1 := ⟨(v x)⁻¹ • v, U.smul_mem _ hvU, by simp [hvx]⟩
+  -- the forms of `U` without `x` have dimension `m`
+  set N := U ⊓ LinearMap.ker (Finsupp.lapply x : (ℕ →₀ K) →ₗ[K] K)
+  have huN : u ∉ N := fun h => by simpa [hux] using h.2
+  have hNU : N ⊔ K ∙ u = U := by
+    refine le_antisymm (sup_le inf_le_left ((Submodule.span_singleton_le_iff_mem _ _).mpr huU))
+      fun w hw => ?_
+    exact Submodule.mem_sup.mpr ⟨w - w x • u, ⟨U.sub_mem hw (U.smul_mem _ huU), by simp [hux]⟩,
+      w x • u, Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self u), sub_add_cancel _ _⟩
+  have : FiniteDimensional K N := Submodule.finiteDimensional_of_le inf_le_left
+  have : Module.Free K N := Module.Free.of_divisionRing K N
+  have hNdim : Module.finrank K N = m := by
+    have := finrank_sup_span_singleton N huN
+    rw [hNU, hU] at this; omega
+  let b := Module.finBasisOfFinrankEq K N hNdim
+  have hspan : Submodule.span K
+      (Set.range (Fin.cons u (N.subtype ∘ b) : Fin (m + 1) → ℕ →₀ K)) = U := by
+    rw [Fin.range_cons, Submodule.span_insert, Set.range_comp, Submodule.span_image, b.span_eq,
+      Submodule.map_top, N.range_subtype, sup_comm, hNU]
+  refine ⟨_, ?_, hspan, hux, fun i => Fin.cases (absurd rfl) (fun i _ => (b i).2.2) i⟩
+  rw [linearIndependent_iff_card_eq_finrank_span, Set.finrank, hspan, hU, Fintype.card_fin]
+
+/-- Removing a variable `y` that `v` does not use leaves `v` unchanged. -/
+private lemma eraseL_of_apply_eq_zero {y : ℕ} {v : ℕ →₀ K} (hv : v y = 0) : eraseL y v = v := by
+  rw [eraseL_apply, Finsupp.erase_of_notMem_support (by simpa using hv)]
+
+/-- If no member of the family `P` except possibly the first uses the variable `y`, then removing
+`y` changes only the first member. -/
+private lemma eraseL_comp {m : ℕ} {y : ℕ} {P : Fin (m + 1) → ℕ →₀ K}
+    (hP : ∀ i, i ≠ 0 → P i y = 0) :
+    eraseL y ∘ P = Fin.cons (eraseL y (P 0)) fun i => P i.succ :=
+  funext fun i => Fin.cases rfl (fun i => eraseL_of_apply_eq_zero (hP _ i.succ_ne_zero)) i
+
+/-- Removing a variable `y` that neither `z` nor the `w i` use from the family `z + y, w₀, w₁, …`
+gives `z, w₀, w₁, …`. -/
+private lemma eraseL_comp_add_single {m : ℕ} {y : ℕ} {z : ℕ →₀ K} {w : Fin m → ℕ →₀ K}
+    (hz : z y = 0) (hw : ∀ i, w i y = 0) :
+    eraseL y ∘ (Fin.cons (z + Finsupp.single y 1) w : Fin (m + 1) → ℕ →₀ K) = Fin.cons z w := by
+  rw [eraseL_comp (Fin.cases (absurd rfl) fun i _ => hw i), Fin.cons_zero, map_add,
+    eraseL_of_apply_eq_zero hz, eraseL_apply, Finsupp.erase_single, add_zero]
+  rfl
 
 private lemma eraseL_injOn {U : Submodule K (ℕ →₀ K)} {x : ℕ} (hx : Finsupp.single x 1 ∉ U) :
     Disjoint U (LinearMap.ker (eraseL x)) := by
-  rw [Submodule.disjoint_def]
-  intro v hvU hv
+  refine ((Submodule.disjoint_span_singleton' (by simp)).mpr hx).mono_right fun v hv => ?_
   rw [LinearMap.mem_ker, eraseL_apply] at hv
-  have hv' : v = v x • Finsupp.single x 1 := by
-    ext j
-    by_cases h : j = x
-    · subst h; simp
-    · have := congrArg (fun f => f j) hv
-      simp only [Finsupp.erase_ne h, Finsupp.coe_zero, Pi.zero_apply] at this
-      simp [this, Ne.symm h]
-  by_cases h0 : v x = 0
-  · rw [hv', h0, zero_smul]
-  · exfalso
-    apply hx
-    have : Finsupp.single x 1 = (v x)⁻¹ • v := by
-      calc Finsupp.single x 1 = (v x)⁻¹ • (v x • Finsupp.single x (1 : K)) := by
-            rw [smul_smul, inv_mul_cancel₀ h0, one_smul]
-        _ = (v x)⁻¹ • v := by rw [← hv']
-    rw [this]; exact U.smul_mem _ hvU
+  exact Submodule.mem_span_singleton.mpr
+    ⟨v x, by simpa [hv] using Finsupp.erase_add_single x v⟩
 
 /-- Removing a variable `x` that is not itself in `U` lowers the covering bounds by one. -/
 private lemma covers_map_eraseL {U : Submodule K (ℕ →₀ K)} [FiniteDimensional K U] {x : ℕ}
     (hx : Finsupp.single x 1 ∉ U) {a : ℕ → ℕ} {m : ℕ} (h : Covers U a m) :
     Covers (U.map (eraseL x)) (fun i => a i - 1) m := by
   intro W hW i hi1 him hWi
-  have : FiniteDimensional K (U.map (eraseL x)) := inferInstance
   have : FiniteDimensional K W := Submodule.finiteDimensional_of_le hW
   set W' := U ⊓ W.comap (eraseL x)
-  have : FiniteDimensional K W' := Submodule.finiteDimensional_of_le inf_le_left
-  have hdisj := eraseL_injOn hx
-  have hinj : Function.Injective ((eraseL (K := K) x).domRestrict W') := by
-    refine (injective_iff_map_eq_zero _).mpr ?_
-    rintro ⟨v, hv⟩ h0
-    have : v = 0 := Submodule.disjoint_def.mp hdisj v hv.1 (by simpa using h0)
-    exact Subtype.ext this
-  have hrange : LinearMap.range ((eraseL (K := K) x).domRestrict W') = W := by
-    apply le_antisymm
-    · rintro _ ⟨⟨v, hv⟩, rfl⟩; exact hv.2
-    · intro w hw
-      obtain ⟨u, hu, rfl⟩ := Submodule.mem_map.mp (hW hw)
-      exact ⟨⟨u, hu, hw⟩, rfl⟩
+  have hW' : W'.map (eraseL x) = W := by
+    rw [← Submodule.map_inf_eq_map_inf_comap, inf_eq_right.mpr hW]
   have hdim : Module.finrank K W' = i := by
-    rw [← hWi, ← hrange, LinearMap.finrank_range_of_inj hinj]
+    rw [← finrank_map_of_disjoint_ker ((eraseL_injOn hx).mono_left inf_le_left), hW', hWi]
   have h1 := h W' inf_le_left i hi1 him hdim
   have hsub : vsupp W' ⊆ vsupp W ∪ {x} := by
-    refine Set.iUnion₂_subset fun v hv => ?_
-    intro j hj
-    by_cases hjx : j = x
-    · exact Or.inr hjx
-    · left
-      refine Set.mem_biUnion (x := eraseL x v) hv.2 ?_
-      rw [eraseL_apply, Finset.mem_coe, Finsupp.support_erase]
-      exact Finset.mem_erase.mpr ⟨hjx, hj⟩
+    refine Set.iUnion₂_subset fun v hv j hj => or_iff_not_imp_right.mpr fun hjx => ?_
+    refine Set.mem_biUnion (x := eraseL x v) hv.2 ?_
+    rw [eraseL_apply, Finset.mem_coe, Finsupp.support_erase]
+    exact Finset.mem_erase.mpr ⟨hjx, hj⟩
   have hfin := (vsupp_finite W).union (Set.finite_singleton x)
   have h2 := (Set.ncard_le_ncard hsub hfin).trans (Set.ncard_union_le _ _)
   rw [Set.ncard_singleton] at h2
@@ -1112,8 +1012,13 @@ private lemma exists_mem_vsupp {U : Submodule K (ℕ →₀ K)} (hU : U ≠ ⊥)
 
 omit [CharP K 3] in
 private lemma sqProd_cons {m : ℕ} (a : ℕ →₀ K) (w : Fin m → ℕ →₀ K) :
-    sqProd (Fin.cons a w : Fin (m + 1) → ℕ →₀ K) = lin a ^ 2 * sqProd w := by
-  simp [sqProd, Fin.prod_univ_succ]
+    sqProd (Fin.cons a w : Fin (m + 1) → ℕ →₀ K) = lin a ^ 2 * sqProd w :=
+  Fin.prod_univ_succ _
+
+omit [CharP K 3] in
+private lemma sqProd_succ {m : ℕ} (w : Fin (m + 1) → ℕ →₀ K) :
+    sqProd w = lin (w 0) ^ 2 * sqProd fun i => w i.succ :=
+  Fin.prod_univ_succ _
 
 private lemma sqProd_mul_lin_eq_zero {m : ℕ} (w : Fin m → ℕ →₀ K) (i : Fin m) :
     sqProd w * lin (w i) = 0 := by
@@ -1131,10 +1036,8 @@ private lemma basis_change_span {m : ℕ} {w w' : Fin m → ℕ →₀ K}
     (hf : f ∈ Ideal.span {sqProd w'}) : f ∈ Ideal.span {sqProd w} := by
   obtain ⟨c, hc⟩ := sqProd_eq_smul_of_mem_span w w' (fun i => h ▸ Submodule.subset_span ⟨i, rfl⟩)
   obtain ⟨g, rfl⟩ := Ideal.mem_span_singleton'.mp hf
-  rw [hc, show c • sqProd w = algebraMap K (SqAlg K) c * sqProd w from
-      Algebra.smul_def c (sqProd w),
-    ← mul_assoc]
-  exact Ideal.mul_mem_left _ _ (Ideal.mem_span_singleton_self _)
+  rw [hc, mul_smul_comm]
+  exact Submodule.smul_of_tower_mem _ c (Ideal.mul_mem_left _ g (Ideal.mem_span_singleton_self _))
 
 omit [CharP K 3] in
 private lemma mul_lin_eq_zero_of_mem_span {m : ℕ} {w : Fin m → ℕ →₀ K} {f : SqAlg K}
@@ -1163,19 +1066,8 @@ private lemma sqProd_mem_homog {m : ℕ} (w : Fin m → ℕ →₀ K) : sqProd w
   induction m with
   | zero => simpa [sqProd] using algebraMap_mem_homog (1 : K)
   | succ m ih =>
-    rw [show w = Fin.cons (w 0) (fun i => w i.succ) from (Fin.cons_self_tail w).symm, sqProd_cons]
-    have h1 : lin (w 0) ^ 2 ∈ homog 2 := by
-      rw [pow_two]; exact mul_mem_homog (lin_mem_homog _) (lin_mem_homog _)
-    have := mul_mem_homog h1 (ih fun i => w i.succ)
-    rwa [show 2 + 2 * m = 2 * (m + 1) by ring] at this
-
-omit [CharP K 3] in
-private lemma quo_mul_mem_homog {k : ℕ} {f l : SqAlg K} (j : ℕ) (hf : f ∈ homog k)
-    (hl : l ∈ homog 1) :
-    quo j f * l ∈ homog k := by
-  rcases k with _ | k
-  · rw [quo_eq_zero_of_mem_homog_zero j hf, zero_mul]; exact zero_mem _
-  · exact mul_mem_homog (quo_mem_homog j hf) hl
+    have := mul_mem_homog (lin_sq_mem_homog (w 0)) (ih fun i => w i.succ)
+    rwa [← sqProd_succ, show 2 + 2 * m = 2 * (m + 1) by ring] at this
 
 /-- Part (A) of Yu's Theorem 7, for `n` linear forms and degree `k`. -/
 private def ThmA (K : Type*) [Field K] (n k : ℕ) : Prop :=
@@ -1197,15 +1089,21 @@ private lemma pivot_facts {m : ℕ} (P : Fin (m + 1) → ℕ →₀ K) (j : ℕ)
     lin (P 0) = lin (eraseL j (P 0)) + x j ∧ elim j (lin (eraseL j (P 0))) = lin (eraseL j (P 0)) ∧
       (∀ i : Fin m, elim j (lin (P i.succ)) = lin (P i.succ)) ∧
       sqProd P = lin (P 0) ^ 2 * sqProd (fun i : Fin m => P i.succ) := by
-  refine ⟨lin_eq_eraseL_add hP0, ?_, fun i => elim_lin_of_eq_zero (hPi _ (Fin.succ_ne_zero _)), ?_⟩
-  · apply elim_lin_of_eq_zero; rw [eraseL_apply, Finsupp.erase_same]
-  · rw [show P = Fin.cons (P 0) (fun i => P i.succ) from (Fin.cons_self_tail P).symm, sqProd_cons]
-    rfl
+  refine ⟨lin_eq_eraseL_add hP0, elim_lin_of_eq_zero ?_,
+    fun i => elim_lin_of_eq_zero (hPi _ (Fin.succ_ne_zero _)), sqProd_succ P⟩
+  rw [eraseL_apply, Finsupp.erase_same]
 
 omit [CharP K 3] in
 private lemma elim_sqProd_of_free {m : ℕ} (w : Fin m → ℕ →₀ K) (j : ℕ)
     (h : ∀ i, elim j (lin (w i)) = lin (w i)) : elim j (sqProd w) = sqProd w := by
   simp [sqProd, map_prod, map_pow, h]
+
+omit [CharP K 3] in
+/-- An ideal of `SqAlg K` that contains `ℓ + xⱼ` contains `ℓ²`. -/
+private lemma sq_mem_of_add_x_mem {I : Ideal (SqAlg K)} {l : SqAlg K} {j : ℕ} (h : l + x j ∈ I) :
+    l ^ 2 ∈ I := by
+  rw [show l ^ 2 = (l - x j) * (l + x j) by linear_combination x_sq (K := K) j]
+  exact I.mul_mem_left _ h
 
 /-- Yu's Theorem 7, Claim 2: (B) in dimension `m + 1` and (A) in dimension `m` give (A) in
 dimension `m + 1`, in the same degree. -/
@@ -1247,45 +1145,31 @@ private lemma claim_two (m k : ℕ) (hB : ThmB K (m + 1) k) (hA : ThmA K m k) : 
     linear_combination 2 * h2 - g * l1 * Q * three_eq_zero (K := K)
   -- the forms without `x_j`
   have hnot : Finsupp.single j 1 ∉ U := single_notMem_of_covers (by omega) (by omega) hcov j
-  set q : Fin (m + 1) → ℕ →₀ K := Fin.cons u1 (fun i => P i.succ) with hqdef
-  have hq : q = eraseL j ∘ P := by
-    funext i
-    refine Fin.cases ?_ (fun i => ?_) i
-    · rfl
-    · simp only [hqdef, Fin.cons_succ, Function.comp_apply]
-      rw [eraseL_apply, Finsupp.erase_of_notMem_support (by simpa using hPi _ (Fin.succ_ne_zero i))]
-  have hqli : LinearIndependent K q := by
-    rw [hq]; exact hPli.map (hPspan ▸ eraseL_injOn hnot)
-  have hqspan : Submodule.span K (Set.range q) = U.map (eraseL j) := by
-    rw [hq, Set.range_comp, ← Submodule.map_span, hPspan]
+  obtain ⟨q, hq⟩ : ∃ q, q = eraseL j ∘ P := ⟨_, rfl⟩
+  have hq' : q = Fin.cons u1 fun i => P i.succ := hq.trans (eraseL_comp hPi)
+  have hqli : LinearIndependent K q := hq ▸ hPli.map (hPspan ▸ eraseL_injOn hnot)
   have hqcov : Covers (Submodule.span K (Set.range q)) (fun i => 4 * i - 3 + 2 * k) (m + 1) := by
-    rw [hqspan]
+    rw [hq, Set.range_comp, ← Submodule.map_span, hPspan]
     exact covers_weaken (fun i hi => by omega) (covers_map_eraseL hnot hcov)
+  have hsqq : sqProd q = l1 ^ 2 * Q := by rw [hq', sqProd_cons]
   have hF : g * Q ∈ homog (2 * (m + 1) - 2 + k) := by
     have := mul_mem_homog hg (sqProd_mem_homog fun i : Fin m => P i.succ)
     rwa [show k + 2 * m = 2 * (m + 1) - 2 + k by omega] at this
   have hFz : ∀ i, g * Q * lin (q i) = 0 := by
-    intro i
-    refine Fin.cases ?_ (fun i => ?_) i
-    · simp only [hqdef, Fin.cons_zero]; linear_combination hgl1Q
-    · simp only [hqdef, Fin.cons_succ]
-      rw [mul_assoc, sqProd_mul_lin_eq_zero (fun i : Fin m => P i.succ) i, mul_zero]
+    rw [hq']
+    refine Fin.cases (by rw [Fin.cons_zero]; linear_combination hgl1Q) fun i => ?_
+    rw [Fin.cons_succ, mul_assoc, sqProd_mul_lin_eq_zero (fun i : Fin m => P i.succ) i, mul_zero]
   have hmem := hB q hqli hqcov (g * Q) hF hFz
-  rw [show sqProd q = l1 ^ 2 * Q from sqProd_cons _ _] at hmem
+  rw [hsqq] at hmem
   -- a correction `G` of `g` killed by `Q`
   obtain ⟨G, hG, hGQ, hgG⟩ : ∃ G ∈ homog k, G * Q = 0 ∧ g - G ∈ Ideal.span {l1 ^ 2} := by
-    have hl1Q : l1 ^ 2 * Q ∈ homog (2 * (m + 1)) := by
-      have := mul_mem_homog (show l1 ^ 2 ∈ homog 2 by
-        rw [pow_two]; exact mul_mem_homog (lin_mem_homog _) (lin_mem_homog _))
-        (sqProd_mem_homog fun i : Fin m => P i.succ)
-      rwa [show 2 + 2 * m = 2 * (m + 1) by ring] at this
+    have hl1Q : l1 ^ 2 * Q ∈ homog (2 * (m + 1)) := hsqq ▸ sqProd_mem_homog q
     rcases Nat.lt_or_ge k 2 with hk | hk
     · refine ⟨g, hg, ?_, by simp⟩
       exact eq_zero_of_mem_span_singleton_of_lt hF hl1Q (by omega) hmem
     · obtain ⟨h, hh, hgh⟩ := exists_mul_of_mem_span_singleton hF hl1Q (by omega) hmem
       refine ⟨g - h * l1 ^ 2, sub_mem hg ?_, ?_, ?_⟩
-      · have := mul_mem_homog hh (show l1 ^ 2 ∈ homog 2 by
-          rw [pow_two]; exact mul_mem_homog (lin_mem_homog _) (lin_mem_homog _))
+      · have := mul_mem_homog hh (lin_sq_mem_homog u1)
         rwa [show 2 * (m + 1) - 2 + k - 2 * (m + 1) + 2 = k by omega] at this
       · linear_combination hgh
       · rw [sub_sub_cancel]
@@ -1304,9 +1188,7 @@ private lemma claim_two (m k : ℕ) (hB : ThmB K (m + 1) k) (hA : ThmA K m k) : 
     Ideal.span_mono (Set.image_mono hP'le)
   have hL0mem : L0 ∈ Ideal.span (lin '' (U : Set (ℕ →₀ K))) :=
     Ideal.subset_span ⟨P 0, hPspan ▸ Submodule.subset_span ⟨0, rfl⟩, rfl⟩
-  have hl1sq : l1 ^ 2 ∈ Ideal.span (lin '' (U : Set (ℕ →₀ K))) := by
-    have : l1 ^ 2 = (l1 - x j) * L0 := by rw [hL0]; linear_combination x_sq (K := K) j
-    rw [this]; exact Ideal.mul_mem_left _ _ hL0mem
+  have hl1sq : l1 ^ 2 ∈ Ideal.span (lin '' (U : Set (ℕ →₀ K))) := sq_mem_of_add_x_mem (hL0 ▸ hL0mem)
   have hgmem : g ∈ Ideal.span (lin '' (U : Set (ℕ →₀ K))) := by
     have : g = G + (g - G) := by ring
     rw [this]
@@ -1325,18 +1207,14 @@ private lemma lin_injective : Function.Injective (lin : (ℕ →₀ K) →ₗ[K]
   exact (algebraMap K (SqAlg K)).injective this
 
 omit [CharP K 3] in
-private lemma elim_eq_self_of_notMem_vars {f : SqAlg K} {y : ℕ} (hy : y ∉ (rep f).vars) :
-    elim y f = f := by
-  conv_lhs => rw [← mk_rep f]
-  rw [elim_mk]
-  conv_rhs => rw [← mk_rep f]
-  congr 1
-  have := hom_congr_vars (f₁ := (elimPoly y : MvPolynomial ℕ K →ₐ[K] MvPolynomial ℕ K).toRingHom)
-    (f₂ := RingHom.id _) (p₁ := rep f) (p₂ := rep f) (by ext a; simp)
-    (fun i hi _ => by
-      have hiy : i ≠ y := fun h => hy (h ▸ hi)
-      simp [elimPoly_X_of_ne hiy]) rfl
-  simpa using this
+/-- Every element `f` of `SqAlg K` is free of all variables outside some finite set. -/
+private lemma exists_finset_elim_eq_self (f : SqAlg K) :
+    ∃ s : Finset ℕ, ∀ y ∉ s, elim y f = f := by
+  obtain ⟨p, rfl⟩ := mk_surjective f
+  refine ⟨p.vars, fun y hy => ?_⟩
+  have := aeval_ite_mem_eq_self p (s := {y}ᶜ) (by simpa using hy)
+  rw [elim_mk, elimPoly]
+  simpa using congrArg mk this
 
 omit [CharP K 3] in
 private lemma elim_mem_span_lin (y : ℕ) {S S' : Set (ℕ →₀ K)} (h : ∀ v ∈ S, eraseL y v ∈ S')
@@ -1359,57 +1237,24 @@ private lemma covers_Y {m' : ℕ} (p : Fin (m' + 1) → ℕ →₀ K) (z : ℕ �
     Covers (Submodule.span K (Set.range (Fin.cons (z + Finsupp.single y 1)
       (fun i : Fin m' => p i.succ) : Fin (m' + 1) → ℕ →₀ K))) (fun i => min (b i) (a i + 1))
       (m' + 1) := by
-  classical
   set qY : Fin (m' + 1) → ℕ →₀ K := Fin.cons (z + Finsupp.single y 1) (fun i : Fin m' => p i.succ)
+  have hzy : z y = 0 := apply_eq_zero_of_notMem_vsupp hzU hyU
   have hpU : ∀ i, p i ∈ U := fun i => hVU (hpV ▸ Submodule.subset_span ⟨i, rfl⟩)
-  have hyz : z y = 0 := by
-    by_contra h; exact hyU (Set.mem_biUnion hzU (Finsupp.mem_support_iff.mpr h))
-  have hyp : ∀ i, p i y = 0 := fun i => by
-    by_contra h; exact hyU (Set.mem_biUnion (hpU i) (Finsupp.mem_support_iff.mpr h))
+  have hqY := eraseL_comp_add_single hzy fun i : Fin m' =>
+    apply_eq_zero_of_notMem_vsupp (hpU i.succ) hyU
   intro I hI i hi1 him hIi
   have : FiniteDimensional K (Submodule.span K (Set.range qY)) :=
     FiniteDimensional.span_of_finite K (Set.finite_range qY)
   have : FiniteDimensional K I := Submodule.finiteDimensional_of_le hI
-  -- coefficients of an element of `span qY`
-  have hcoef : ∀ v ∈ Submodule.span K (Set.range qY), ∃ c : Fin (m' + 1) → K,
-      v = c 0 • (z + Finsupp.single y 1) + ∑ j : Fin m', c j.succ • p j.succ ∧ v y = c 0 := by
-    intro v hv
-    obtain ⟨c, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun K).mp hv
-    refine ⟨c, by rw [Fin.sum_univ_succ]; rfl, ?_⟩
-    rw [Fin.sum_univ_succ]
-    simp [qY, hyz, hyp]
   by_cases hyI : y ∈ vsupp I
   · -- remove `y`
-    have hmapU : (Submodule.span K (Set.range qY)).map (eraseL y) ≤ U := by
-      rw [Submodule.map_span, Submodule.span_le]
-      rintro _ ⟨_, ⟨t, rfl⟩, rfl⟩
-      refine Fin.cases ?_ (fun j => ?_) t
-      · simp only [qY, Fin.cons_zero, map_add]
-        rw [eraseL_apply, eraseL_apply, Finsupp.erase_single,
-          Finsupp.erase_of_notMem_support (by simpa using hyz), add_zero]
-        exact hzU
-      · simp only [qY, Fin.cons_succ]
-        rw [eraseL_apply, Finsupp.erase_of_notMem_support (by simpa using hyp _)]
-        exact hpU _
-    have hdisj : Disjoint (Submodule.span K (Set.range qY)) (LinearMap.ker (eraseL y)) := by
-      rw [Submodule.disjoint_def]
-      intro v hv hker
-      obtain ⟨c, hvc, -⟩ := hcoef v hv
-      have h0 : c 0 • z + ∑ j : Fin m', c j.succ • p j.succ = 0 := by
-        have := hker
-        rw [LinearMap.mem_ker, hvc, map_add, map_sum] at this
-        simpa [map_smul, eraseL_apply, Finsupp.erase_single, hyz, hyp,
-          Finsupp.erase_of_notMem_support] using this
-      have hc := Fintype.linearIndependent_iff.mp hli c (by
-        rw [Fin.sum_univ_succ]; simpa using h0)
-      rw [hvc]; simp [hc]
-    have hinj : Function.Injective ((eraseL (K := K) y).domRestrict I) := by
-      refine (injective_iff_map_eq_zero _).mpr ?_
-      rintro ⟨v, hv⟩ h0
-      exact Subtype.ext (Submodule.disjoint_def.mp hdisj v (hI hv) (by simpa using h0))
+    have hIU : I.map (eraseL y) ≤ U := by
+      refine (Submodule.map_mono hI).trans ?_
+      rw [Submodule.map_span, ← Set.range_comp, hqY, Submodule.span_le, Fin.range_cons]
+      exact Set.insert_subset hzU (Set.range_subset_iff.mpr fun i => hpU _)
     have hdim : Module.finrank K (I.map (eraseL y)) = i := by
-      rw [← hIi, ← LinearMap.range_domRestrict, LinearMap.finrank_range_of_inj hinj]
-    have hIU : I.map (eraseL y) ≤ U := (Submodule.map_mono hI).trans hmapU
+      rw [finrank_map_of_disjoint_ker ((Submodule.range_ker_disjoint (hqY ▸ hli)).mono_left hI),
+        hIi]
     have h1 := hcovU _ hIU i hi1 (by omega) hdim
     have hy' : y ∉ vsupp (I.map (eraseL y)) := fun h => hyU (vsupp_mono hIU h)
     have hsub : vsupp (I.map (eraseL y)) ∪ {y} ⊆ vsupp I :=
@@ -1421,18 +1266,16 @@ private lemma covers_Y {m' : ℕ} (p : Fin (m' + 1) → ℕ →₀ K) (z : ℕ �
   · -- `I` lies in the span of the last forms of `p`
     have hIV : I ≤ V := by
       intro v hv
-      obtain ⟨c, hvc, hvy⟩ := hcoef v (hI hv)
-      have hc0 : c 0 = 0 := by
-        rw [← hvy]
-        by_contra h
-        exact hyI (Set.mem_biUnion hv (Finsupp.mem_support_iff.mpr h))
-      rw [hvc, hc0, zero_smul, zero_add, ← hpV]
-      exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)
+      obtain ⟨c, u, hu, rfl⟩ := Submodule.mem_span_insert.mp (Fin.range_cons _ _ ▸ hI hv)
+      have huV : u ∈ V := hpV ▸ Submodule.span_mono (Set.range_comp_subset_range Fin.succ p) hu
+      have hc : c = 0 := by
+        simpa [hzy, apply_eq_zero_of_notMem_vsupp (hVU huV) hyU] using
+          apply_eq_zero_of_notMem_vsupp hv hyI
+      simpa [hc] using huV
     exact (min_le_left _ _).trans (hcovV I hIV i hi1 him hIi)
 
-private lemma mul_sqProd_eq_zero_of_mem {m : ℕ} (w : Fin m → ℕ →₀ K) {s : SqAlg K}
-    (hs : s ∈ Ideal.span (Set.range fun i => lin (w i))) : s * sqProd w = 0 := by
-  obtain ⟨c, rfl⟩ := Ideal.mem_span_range_iff_exists_fun.mp hs
+private lemma sum_mul_sqProd_eq_zero {m : ℕ} (w : Fin m → ℕ →₀ K) (β : Fin m → SqAlg K) :
+    (∑ i, β i * lin (w i)) * sqProd w = 0 := by
   rw [Finset.sum_mul]
   refine Finset.sum_eq_zero fun i _ => ?_
   rw [mul_assoc, mul_comm (lin (w i)), sqProd_mul_lin_eq_zero, mul_zero]
@@ -1460,11 +1303,8 @@ private lemma claim_one_a1 (m' : ℕ) (p : Fin (m' + 1) → ℕ →₀ K) (j : �
   have hQg : quo j g = 0 := elim_eq_self_iff_quo.mp hgfree
   obtain ⟨S1, hS1⟩ : ∃ S1, S1 = ∑ i : Fin m', elim j (α i.succ) * lin (p i.succ) := ⟨_, rfl⟩
   obtain ⟨S2, hS2⟩ : ∃ S2, S2 = ∑ i : Fin m', quo j (α i.succ) * lin (p i.succ) := ⟨_, rfl⟩
-  have hSQ : ∀ β : Fin m' → SqAlg K, (∑ i : Fin m', β i * lin (p i.succ)) * Q = 0 := by
-    intro β
-    rw [hQdef]
-    exact mul_sqProd_eq_zero_of_mem _
-      (Ideal.sum_mem _ fun i _ => Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨i, rfl⟩))
+  have hSQ : ∀ β : Fin m' → SqAlg K, (∑ i : Fin m', β i * lin (p i.succ)) * Q = 0 :=
+    hQdef ▸ sum_mul_sqProd_eq_zero fun i => p i.succ
   have hE : g * lin z = elim j (α 0) * lin u1 + S1 := by
     have := congrArg (elim j) hgzα
     rw [map_mul, hgfree, hzfree, map_sum, Fin.sum_univ_succ] at this
@@ -1505,32 +1345,23 @@ private lemma claim_one_a [Infinite K] (m' k' : ℕ) (hAprev : ThmA K (m' + 2) k
   rw [← hu1] at h2 ⊢
   obtain ⟨Q, hQdef⟩ : ∃ Q, Q = sqProd (fun i : Fin m' => p i.succ) := ⟨_, rfl⟩
   rw [← hQdef] at h2 ⊢
-  have hSQ : ∀ β : Fin m' → SqAlg K, (∑ i : Fin m', β i * lin (p i.succ)) * Q = 0 := by
-    intro β
-    rw [hQdef]
-    exact mul_sqProd_eq_zero_of_mem _
-      (Ideal.sum_mem _ fun i _ => Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨i, rfl⟩))
+  have hSQ : ∀ β : Fin m' → SqAlg K, (∑ i : Fin m', β i * lin (p i.succ)) * Q = 0 :=
+    hQdef ▸ sum_mul_sqProd_eq_zero fun i => p i.succ
   have hz3 := lin_cube (K := K) z
   have h8 : quo j (α 0) * (lin u1 ^ 2 * (lin z ^ 2 * Q)) = 0 := by
     linear_combination lin z ^ 2 * h2 - g * Q * hz3
   -- Step 9: the forms without `x_j`
   have hnot : Finsupp.single j 1 ∉ U :=
     single_notMem_of_covers (by omega) (by omega) hcov j
-  set q' : Fin (m' + 2) → ℕ →₀ K := eraseL j ∘ q with hq'def
+  obtain ⟨q', hq'⟩ : ∃ q', q' = eraseL j ∘ q := ⟨_, rfl⟩
   have hq'eq : q' = Fin.cons u1 (Fin.cons z (fun i : Fin m' => p i.succ)) := by
-    funext t
-    refine Fin.cases (by simp [hq'def, hqdef, hu1]) (fun t => Fin.cases ?_ (fun i => ?_) t) t
-    · simp only [hq'def, hqdef, Function.comp_apply, Fin.cons_succ, Fin.cons_zero]
-      rw [eraseL_apply, Finsupp.erase_of_notMem_support (by simpa using hzj)]
-    · simp only [hq'def, hqdef, Function.comp_apply, Fin.cons_succ]
-      rw [eraseL_apply,
-        Finsupp.erase_of_notMem_support (by simpa using hpi _ (Fin.succ_ne_zero i))]
-  have hq'li : LinearIndependent K q' := hqli.map (hqspan ▸ eraseL_injOn hnot)
-  have hq'span : Submodule.span K (Set.range q') = U.map (eraseL j) := by
-    rw [hq'def, Set.range_comp, ← Submodule.map_span, hqspan]
+    rw [hq', eraseL_comp (Fin.cases (absurd rfl) fun t _ =>
+      Fin.cases hzj (fun i => hpi _ i.succ_ne_zero) t), hu1]
+    rfl
+  have hq'li : LinearIndependent K q' := hq' ▸ hqli.map (hqspan ▸ eraseL_injOn hnot)
   have hq'cov : Covers (Submodule.span K (Set.range q')) (fun i => 4 * i - 2 + 2 * k')
       (m' + 2) := by
-    rw [hq'span]
+    rw [hq', Set.range_comp, ← Submodule.map_span, hqspan]
     exact covers_weaken (fun i hi => by omega) (covers_map_eraseL hnot hcov)
   have hsq' : sqProd q' = lin u1 ^ 2 * (lin z ^ 2 * Q) := by
     rw [hq'eq, sqProd_cons, sqProd_cons, hQdef]
@@ -1543,8 +1374,7 @@ private lemma claim_one_a [Infinite K] (m' k' : ℕ) (hAprev : ThmA K (m' + 2) k
       simpa using eq_zero_of_mem_span_of_mem_homog_zero hqα hcmem
     · obtain ⟨c, hc, hcs⟩ := exists_coeffs_of_mem_span q' hqα hcmem
       refine ⟨c, fun t => ?_, hcs⟩
-      have := mul_mem_homog (hc t) (show lin u1 ^ 2 ∈ homog 2 by
-        rw [pow_two]; exact mul_mem_homog (lin_mem_homog _) (lin_mem_homog _))
+      have := mul_mem_homog (hc t) (lin_sq_mem_homog u1)
       rwa [show k'' + 2 = k'' + 1 + 1 by ring] at this
   -- Step 10
   obtain ⟨S3, hS3⟩ : ∃ S3, S3 = ∑ i : Fin m', c i.succ.succ * lin (p i.succ) := ⟨_, rfl⟩
@@ -1561,7 +1391,7 @@ omit [CharP K 3] in
 /-- In the setting of Yu's Claim 1, the cofactor `g` lies in the ideal of `U`. -/
 private lemma claim_one_b [Infinite K] (m' k' : ℕ) (hAm0 : ThmA K (m' + 1) (k' + 1))
     {U V : Submodule K (ℕ →₀ K)} [FiniteDimensional K U]
-    (hVU : V ≤ U) (p : Fin (m' + 1) → ℕ →₀ K) (hpli : LinearIndependent K p)
+    (hVU : V ≤ U) (p : Fin (m' + 1) → ℕ →₀ K)
     (hpspan : Submodule.span K (Set.range p) = V) (j : ℕ) (hp0 : p 0 j = 1)
     (hpi : ∀ i, i ≠ 0 → p i j = 0) (z : ℕ →₀ K) (hzU : z ∈ U)
     (hqli : LinearIndependent K (Fin.cons (p 0) (Fin.cons z fun i : Fin m' => p i.succ) :
@@ -1582,22 +1412,16 @@ private lemma claim_one_b [Infinite K] (m' k' : ℕ) (hAm0 : ThmA K (m' + 1) (k'
   rw [← hGdef] at hGQz
   have hpV : ∀ i, p i ∈ V := fun i => hpspan ▸ Submodule.subset_span ⟨i, rfl⟩
   have hpU : ∀ i, p i ∈ U := fun i => hVU (hpV i)
-  obtain ⟨y, hy⟩ := Infinite.exists_notMem_finset
-    ((vsupp_finite U).toFinset ∪ (rep g).vars ∪ (rep c1).vars)
+  obtain ⟨sg, hsg⟩ := exists_finset_elim_eq_self g
+  obtain ⟨sc, hsc⟩ := exists_finset_elim_eq_self c1
+  obtain ⟨y, hy⟩ := Infinite.exists_notMem_finset ((vsupp_finite U).toFinset ∪ sg ∪ sc)
   simp only [Finset.mem_union, Set.Finite.mem_toFinset, not_or] at hy
   obtain ⟨⟨hyU, hyg⟩, hyc⟩ := hy
-  have hzy : z y = 0 := by
-    by_contra h; exact hyU (Set.mem_biUnion hzU (Finsupp.mem_support_iff.mpr h))
-  have hpy : ∀ i, p i y = 0 := fun i => by
-    by_contra h; exact hyU (Set.mem_biUnion (hpU i) (Finsupp.mem_support_iff.mpr h))
-  have hu1y : u1 y = 0 := by
-    rw [hu1, eraseL_apply]
-    by_cases hyj : y = j
-    · subst hyj; exact Finsupp.erase_same
-    · rw [Finsupp.erase_ne hyj]; exact hpy 0
+  have hzy : z y = 0 := apply_eq_zero_of_notMem_vsupp hzU hyU
+  have hpy : ∀ i, p i y = 0 := fun i => apply_eq_zero_of_notMem_vsupp (hpU i) hyU
+  have hu1y : u1 y = 0 := by rw [hu1, eraseL_apply, Finsupp.erase_apply, hpy, ite_self]
   have hGfree : elim y G = G := by
-    rw [hGdef, map_add, map_mul, map_pow, elim_eq_self_of_notMem_vars hyg,
-      elim_eq_self_of_notMem_vars hyc, elim_lin_of_eq_zero hu1y]
+    rw [hGdef, map_add, map_mul, map_pow, hsg y hyg, hsc y hyc, elim_lin_of_eq_zero hu1y]
   set qY : Fin (m' + 1) → ℕ →₀ K := Fin.cons (z + Finsupp.single y 1) (fun i : Fin m' => p i.succ)
     with hqYdef
   have hsqY : sqProd qY = (lin z + x y) ^ 2 * Q := by
@@ -1610,20 +1434,8 @@ private lemma claim_one_b [Infinite K] (m' k' : ℕ) (hAm0 : ThmA K (m' + 1) (k'
     have := hqli.comp _ (Fin.succ_injective (m' + 1))
     convert this using 1
     funext i; simp
-  have hpsli : LinearIndependent K fun i : Fin m' => p i.succ :=
-    hpli.comp _ (Fin.succ_injective m')
-  have hqYli : LinearIndependent K qY := by
-    rw [Fintype.linearIndependent_iff]
-    intro γ hγ
-    have hγ0 : γ 0 = 0 := by
-      have := congrArg (fun f : ℕ →₀ K => f y) hγ
-      simpa [Fin.sum_univ_succ, hqYdef, Finset.sum_apply', hzy, hpy] using this
-    have hrest : ∑ i : Fin m', γ i.succ • p i.succ = 0 := by
-      rw [Fin.sum_univ_succ, hγ0, zero_smul, zero_add] at hγ
-      simpa [hqYdef] using hγ
-    have := Fintype.linearIndependent_iff.mp hpsli _ hrest
-    intro t
-    exact Fin.cases hγ0 this t
+  have hqYe := eraseL_comp_add_single hzy fun i : Fin m' => hpy i.succ
+  have hqYli : LinearIndependent K qY := .of_comp (eraseL y) (hqYe ▸ hli')
   have hYcov : Covers (Submodule.span K (Set.range qY)) (fun i => 4 * i - 2 + 2 * (k' + 1))
       (m' + 1) :=
     covers_weaken (fun i hi => by omega) (covers_Y p z y hpspan hVU hzU hyU hli' hcov hVcov)
@@ -1631,26 +1443,17 @@ private lemma claim_one_b [Infinite K] (m' k' : ℕ) (hAm0 : ThmA K (m' + 1) (k'
   have hGmem := hAm0 qY hqYli hYcov G hG hGY
   -- Step 13
   have hYU : ∀ v ∈ Submodule.span K (Set.range qY), eraseL y v ∈ U := by
-    have hmapU : (Submodule.span K (Set.range qY)).map (eraseL y) ≤ U := by
-      rw [Submodule.map_span, Submodule.span_le]
-      rintro _ ⟨_, ⟨t, rfl⟩, rfl⟩
-      refine Fin.cases ?_ (fun i => ?_) t
-      · simp only [hqYdef, Fin.cons_zero, map_add]
-        rw [eraseL_apply, eraseL_apply, Finsupp.erase_single,
-          Finsupp.erase_of_notMem_support (by simpa using hzy), add_zero]
-        exact hzU
-      · simp only [hqYdef, Fin.cons_succ]
-        rw [eraseL_apply, Finsupp.erase_of_notMem_support (by simpa using hpy _)]
-        exact hpU _
-    exact fun v hv => hmapU (Submodule.mem_map_of_mem hv)
+    intro v hv
+    have := Submodule.mem_map_of_mem (f := eraseL y) hv
+    rw [Submodule.map_span, ← Set.range_comp, hqYe, Fin.range_cons] at this
+    exact Submodule.span_le.mpr (Set.insert_subset hzU (Set.range_subset_iff.mpr fun i => hpU _))
+      this
   have hGU := elim_mem_span_lin y hYU hGmem
   rw [hGfree] at hGU
   have hL0mem : lin (p 0) ∈ Ideal.span (lin '' (U : Set (ℕ →₀ K))) :=
     Ideal.subset_span ⟨p 0, hpU 0, rfl⟩
-  have hl1sq : lin u1 ^ 2 ∈ Ideal.span (lin '' (U : Set (ℕ →₀ K))) := by
-    have : lin u1 ^ 2 = (lin u1 - x j) * lin (p 0) := by
-      rw [hL0]; linear_combination x_sq (K := K) j
-    rw [this]; exact Ideal.mul_mem_left _ _ hL0mem
+  have hl1sq : lin u1 ^ 2 ∈ Ideal.span (lin '' (U : Set (ℕ →₀ K))) :=
+    sq_mem_of_add_x_mem (hL0 ▸ hL0mem)
   have : g = G - c1 * lin u1 ^ 2 := by rw [hGdef]; ring
   rw [this]; exact sub_mem hGU (Ideal.mul_mem_left _ _ hl1sq)
 
@@ -1671,9 +1474,7 @@ private lemma claim_one_c [Infinite K] (m' k' : ℕ) (hAprev : ThmA K (m' + 2) k
   classical
   set q : Fin (m' + 2) → ℕ →₀ K := Fin.cons (p 0) (Fin.cons z fun i : Fin m' => p i.succ)
     with hqdef
-  have hsqp : sqProd p = lin (p 0) ^ 2 * sqProd (fun i : Fin m' => p i.succ) := by
-    rw [show p = Fin.cons (p 0) (fun i => p i.succ) from (Fin.cons_self_tail p).symm, sqProd_cons]
-    rfl
+  have hsqp : sqProd p = lin (p 0) ^ 2 * sqProd (fun i : Fin m' => p i.succ) := sqProd_succ p
   have hsqq : sqProd q = lin z ^ 2 * sqProd p := by
     rw [hqdef, sqProd_cons, sqProd_cons, hsqp]; ring
   rw [← hqspan] at hgI
@@ -1729,12 +1530,11 @@ private lemma claim_one [Infinite K] (m' k : ℕ) (hBm : ThmB K (m' + 1) (k + 2)
   have hVne : V ≠ ⊥ := fun h => by rw [h, finrank_bot] at hVdim; omega
   obtain ⟨j, hj⟩ := exists_mem_vsupp hVne
   obtain ⟨p, hpli, hpspan, hp0, hpi⟩ := exists_pivot_basis V m' hVdim j hj
-  obtain ⟨hL0, hl1, hfree, hsqp⟩ := pivot_facts p j hp0 hpi
+  obtain ⟨hL0, hl1, -, hsqp⟩ := pivot_facts p j hp0 hpi
   set u1 := eraseL j (p 0) with hu1
   set l1 := lin u1
   set L0 := lin (p 0)
   set Q := sqProd (fun i : Fin m' => p i.succ)
-  have hQfree : elim j Q = Q := elim_sqProd_of_free _ j hfree
   have hpV : ∀ i, p i ∈ V := fun i => hpspan ▸ Submodule.subset_span ⟨i, rfl⟩
   -- a last vector `z`
   have hVlt : V < U := lt_of_le_of_ne hVU (fun h => by rw [h] at hVdim; omega)
@@ -1745,32 +1545,18 @@ private lemma claim_one [Infinite K] (m' k : ℕ) (hBm : ThmB K (m' + 1) (k + 2)
     have : v = z + v j • p 0 := by rw [hzdef]; abel
     rw [this]; exact V.add_mem h (V.smul_mem _ (hpV 0)))
   have hzj : z j = 0 := by simp [hzdef, hp0]
-  have hzfree : elim j (lin z) = lin z := elim_lin_of_eq_zero hzj
   -- a basis of `U`
   set q : Fin (m' + 2) → ℕ →₀ K := Fin.cons (p 0) (Fin.cons z (fun i : Fin m' => p i.succ))
     with hqdef
   have hqspan : Submodule.span K (Set.range q) = U := by
-    apply le_antisymm
-    · rw [Submodule.span_le]
-      rintro _ ⟨t, rfl⟩
-      refine Fin.cases (hVU (hpV 0)) (fun t => Fin.cases hzU (fun t => hVU (hpV _)) t) t
-    · have hle : V ⊔ Submodule.span K {z} ≤ Submodule.span K (Set.range q) := by
-        refine sup_le ?_ ?_
-        · rw [← hpspan, Submodule.span_le]
-          rintro _ ⟨i, rfl⟩
-          refine Fin.cases (Submodule.subset_span ⟨0, rfl⟩) (fun i => ?_) i
-          exact Submodule.subset_span ⟨i.succ.succ, rfl⟩
-        · rw [Submodule.span_singleton_le_iff_mem]
-          exact Submodule.subset_span ⟨1, rfl⟩
-      have heq : V ⊔ Submodule.span K {z} = U := by
-        apply Submodule.eq_of_le_of_finrank_eq (sup_le hVU
-          ((Submodule.span_singleton_le_iff_mem _ _).mpr hzU))
-        rw [finrank_sup_span_singleton V hzV, hVdim, hUdim]
-      exact heq ▸ hle
+    rw [hqdef, Fin.range_cons, Fin.range_cons, Set.insert_comm, Submodule.span_insert,
+      show insert (p 0) (Set.range fun i : Fin m' => p i.succ) = Set.range p from
+        (Fin.range_fin_succ p).symm, hpspan, sup_comm]
+    refine Submodule.eq_of_le_of_finrank_eq
+      (sup_le hVU ((Submodule.span_singleton_le_iff_mem _ _).mpr hzU)) ?_
+    rw [finrank_sup_span_singleton V hzV, hVdim, hUdim]
   have hqli : LinearIndependent K q := by
     rw [linearIndependent_iff_card_eq_finrank_span, Set.finrank, hqspan, hUdim, Fintype.card_fin]
-  have hsqq : sqProd q = lin z ^ 2 * sqProd p := by
-    rw [hqdef, sqProd_cons, sqProd_cons, hsqp]; ring
   -- Step 3: `f` is a multiple of the square product of `p`
   have hpcov : Covers (Submodule.span K (Set.range p)) (fun i => 4 * i - 3 + 2 * (k + 2))
       (m' + 1) := by
@@ -1805,24 +1591,20 @@ private lemma claim_one [Infinite K] (m' k : ℕ) (hBm : ThmB K (m' + 1) (k + 2)
     choose d hd using fun i => exists_algebraMap_of_mem_homog_zero (hα i)
     have hlin : lin (c • z) = lin (∑ i, d i • p i) := by
       rw [map_smul, map_sum]
-      simp only [map_smul]
-      rw [show c • lin z = algebraMap K (SqAlg K) c * lin z from Algebra.smul_def c (lin z),
-        ← hc, hgzα]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [hd i, show d i • lin (p i) = algebraMap K (SqAlg K) (d i) * lin (p i) from
-        Algebra.smul_def (d i) (lin (p i))]
-    have hrel := lin_injective hlin
-    have hγ := Fintype.linearIndependent_iff.mp hqli
-      (Fin.cons (-d 0) (Fin.cons c (fun i : Fin m' => -d i.succ))) (by
-        rw [Fin.sum_univ_succ, Fin.sum_univ_succ]
-        simp only [hqdef, Fin.cons_zero, Fin.cons_succ, neg_smul, Finset.sum_neg_distrib]
-        rw [hrel, Fin.sum_univ_succ]; abel)
-    have hc0 : c = 0 := by simpa using hγ 1
+      refine (Algebra.smul_def c (lin z)).trans ?_
+      rw [← hc, hgzα]
+      exact Finset.sum_congr rfl fun i _ => by
+        rw [map_smul, hd i]; exact (Algebra.smul_def (d i) (lin (p i))).symm
+    have hc0 : c = 0 := by
+      by_contra h
+      refine hzV ((V.smul_mem_iff h).mp ?_)
+      rw [lin_injective hlin]
+      exact V.sum_mem fun i _ => V.smul_mem _ (hpV i)
     rw [hfg, hc, hc0, map_zero, zero_mul]
     exact zero_mem _
   obtain ⟨c1, hc1, hGQz⟩ := claim_one_a m' k' (hAprev k' rfl) p j hp0 hpi z hzj hqspan hqli hcov
     g hgfree α hα hgzα
-  have hgI := claim_one_b m' k' hAm0 hVU p hpli hpspan j hp0 hpi z hzU hqli hcov hVcov' g c1 hg
+  have hgI := claim_one_b m' k' hAm0 hVU p hpspan j hp0 hpi z hzU hqli hcov hVcov' g c1 hg
     hc1 hGQz
   exact basis_change_span (hqspan.trans hUdef).symm
     (claim_one_c m' k' (hAprev k' rfl) p z hzU hqspan hqli hcov f g hfU hfg hg hgI)
@@ -1932,44 +1714,23 @@ private lemma covers_of_blocks {n : ℕ} (w : Fin n → ℕ →₀ K)
   classical
   intro V hV i _ _ hVi
   change 4 * i ≤ (vsupp V).ncard
-  have hfin : (vsupp V).Finite := by
-    refine (Set.finite_iUnion fun i => (w i).support.finite_toSet).subset ?_
-    refine Set.iUnion₂_subset fun v hv => ?_
-    exact support_subset_of_mem_span (hV hv)
+  have : FiniteDimensional K (Submodule.span K (Set.range w)) :=
+    FiniteDimensional.span_of_finite K (Set.finite_range w)
+  have : FiniteDimensional K V := Submodule.finiteDimensional_of_le hV
   set S : Fin 4 → Finset (Fin n) := fun j => Finset.univ.filter fun col => enc (j, col) ∈ vsupp V
   have hS : ∀ j, i ≤ (S j).card := by
     intro j
-    -- `proj j` is injective on `V`
-    have hinj : Function.Injective ((proj (n := n) j).domRestrict V) := by
-      refine (injective_iff_map_eq_zero _).mpr ?_
-      rintro ⟨v, hvV⟩ h0
-      obtain ⟨a, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun K).mp (hV hvV)
-      have h1 : ∑ k, a k • proj (n := n) j (w k) = 0 := by
-        simpa [LinearMap.domRestrict_apply, map_sum, map_smul] using h0
-      have ha := Fintype.linearIndependent_iff.mp (hind j) a h1
-      apply Subtype.ext
-      simp [ha]
-    have hrank := LinearMap.finrank_range_of_inj hinj
-    rw [hVi] at hrank
-    -- the image lies in the functions supported on `S j`
-    let ρ : (Fin n → K) →ₗ[K] (S j → K) :=
-      LinearMap.pi fun c => LinearMap.proj (R := K) (φ := fun _ : Fin n => K) (c : Fin n)
-    have hρ : Function.Injective
-        (ρ ∘ₗ (LinearMap.range ((proj (n := n) j).domRestrict V)).subtype) := by
-      refine (injective_iff_map_eq_zero _).mpr ?_
-      rintro ⟨g, hg⟩ h0
-      obtain ⟨⟨v, hvV⟩, rfl⟩ := LinearMap.mem_range.mp hg
-      have h0' : ρ ((proj (n := n) j) v) = 0 := by simpa using h0
-      ext col
+    -- the coordinates in `S j` determine an element of `V`
+    let ρ : (ℕ →₀ K) →ₗ[K] (S j → K) := LinearMap.pi fun c => Finsupp.lapply (enc (j, c.1))
+    have hρ : Function.Injective (ρ.domRestrict V) := by
+      refine LinearMap.injective_domRestrict_iff.mpr (Submodule.disjoint_def.mpr fun v hv h0 => ?_)
+      have hdisj := Submodule.range_ker_disjoint (f := proj (n := n) j) (v := w) (hind j)
+      refine Submodule.disjoint_def.mp hdisj v (hV hv) (funext fun col => ?_)
       by_cases hc : col ∈ S j
-      · have := congrFun h0' ⟨col, hc⟩
-        simpa [ρ] using this
-      · simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hc
-        change v (enc (j, col)) = 0
-        by_contra hne
-        exact hc (Set.mem_biUnion hvV (Finsupp.mem_support_iff.mpr hne))
+      · exact congrFun h0 ⟨col, hc⟩
+      · exact apply_eq_zero_of_notMem_vsupp hv (by simpa [S] using hc)
     have := LinearMap.finrank_le_finrank_of_injective hρ
-    simpa [hrank, Module.finrank_fintype_fun_eq_card] using this
+    simpa [hVi, Module.finrank_fintype_fun_eq_card] using this
   set T : Finset (Fin 4 × Fin n) := Finset.univ.filter fun s => enc s ∈ vsupp V
   have hT : T.card = ∑ j, (S j).card := by
     simp only [T, S, Finset.card_filter]
@@ -1978,7 +1739,7 @@ private lemma covers_of_blocks {n : ℕ} (w : Fin n → ℕ →₀ K)
     intro m hm
     obtain ⟨s, hs, rfl⟩ := Finset.mem_image.mp hm
     exact (Finset.mem_filter.mp hs).2
-  have h1 := Set.ncard_le_ncard hsub hfin
+  have h1 := Set.ncard_le_ncard hsub (vsupp_finite V)
   rw [Set.ncard_coe_finset, Finset.card_image_of_injective _ enc_injective, hT] at h1
   have h2 : ∑ j : Fin 4, i ≤ ∑ j, (S j).card := Finset.sum_le_sum fun j _ => hS j
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul] at h2
