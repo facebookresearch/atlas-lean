@@ -90,150 +90,39 @@ private theorem diff_eq_or_neg {w : ℕ → Bool} {α β : Bool} (hne : α ≠ �
   · exact Or.inl rfl
   · exact absurd rfl hne
 
--- A block meeting both letters with unbalanced earlier counts contradicts
--- relative positions in `{k, -k}`: the minority count forces the partner of the
--- first minority letter into the previous block, pinning the imbalance to one,
--- and then an occurrence straddling the block has relative position past `k`.
+-- Suppose both letters occur infinitely often in `w` and every relative position from the
+-- first on is `k` or `-k`. If the letters `α ≠ β` occur `k * ta` and `k * tb` times before
+-- position `k * q`, with `tb < ta`, then no position `Pa` of the block `[k * q, k * (q + 1))`
+-- holds `α`: otherwise the block has fewer than `k` letters `β`, so some occurrence of `β`
+-- past the block has the same number as an occurrence of `α` before it, more than `k` away.
 private theorem mixed_block_unbalanced_absurd {w : ℕ → Bool} (hw : BothLettersInfinite w)
-    {k q : ℕ} (hk : 0 < k)
-    (hr : ∀ n, 1 ≤ n → relativePosition w n = (k : ℤ) ∨ relativePosition w n = -(k : ℤ))
+    {k q : ℕ} (hr : ∀ n, 1 ≤ n → relativePosition w n = (k : ℤ) ∨ relativePosition w n = -(k : ℤ))
     {α β : Bool} (hne : α ≠ β)
-    (hconst : ∀ i < q, ∀ j < k, w (k * i + j) = w (k * i))
     {ta tb : ℕ} (hsa : Nat.count (fun i => w i = α) (k * q) = k * ta)
     (hsb : Nat.count (fun i => w i = β) (k * q) = k * tb) (hlt : tb < ta)
-    {Pa Pb : ℕ} (hPaL : k * q ≤ Pa) (hPaU : Pa < k * (q + 1)) (hPa : w Pa = α)
-    (hPbL : k * q ≤ Pb) (hPbU : Pb < k * (q + 1)) (hPb : w Pb = β) : False := by
-  have hInfα : {i | w i = α}.Infinite := bothLettersInfinite_iff.mp hw α
-  have hInfβ : {i | w i = β}.Infinite := bothLettersInfinite_iff.mp hw β
+    {Pa : ℕ} (hPaL : k * q ≤ Pa) (hPaU : Pa < k * (q + 1)) (hPa : w Pa = α) : False := by
   have hkk : k * (q + 1) = k * q + k := Nat.mul_succ k q
-  have hq1 : 1 ≤ q := by
-    by_contra hq0
-    push Not at hq0
-    have hq0' : q = 0 := by omega
-    subst hq0'
-    simp only [Nat.mul_zero, Nat.count_zero] at hsa hsb
-    have hta : ta = 0 := by
-      rcases mul_eq_zero.mp hsa.symm with h | h
-      · omega
-      · exact h
-    have htb : tb = 0 := by
-      rcases mul_eq_zero.mp hsb.symm with h | h
-      · omega
-      · exact h
+  have hBlt : Nat.count (fun a => w (k * q + a) = β) k < k := by
+    refine lt_of_le_of_ne (Nat.count_le _) fun hB => hne ?_
+    have hww := Nat.count_iff_forall.mp hB (Pa - k * q) (by omega)
+    rwa [Nat.add_sub_cancel' hPaL, hPa] at hww
+  have hcount : Nat.count (fun i => w i = β) (k * (q + 1)) <
+      Nat.count (fun i => w i = α) (k * q) := by
+    have hle : k * (tb + 1) ≤ k * ta := Nat.mul_le_mul_left k hlt
+    rw [hkk, Nat.count_add, hsa, hsb]
+    rw [Nat.mul_succ] at hle
     omega
-  set sβ := Nat.count (fun i => w i = β) (k * q) with hsb_def
-  set Fβ := letterPosition w β (sβ + 1) with hFβ_def
-  set A := letterPosition w α (sβ + 1) with hA_def
-  obtain ⟨hFβL, hFβU⟩ := letterPosition_succ_count_mem_block hw β hPbL hPb
-  rw [←hsb_def, ←hFβ_def] at hFβL hFβU
-  have hM1 : 1 ≤ sβ + 1 := by omega
-  have hplt : A < k * q := by
-    rw [hA_def, letterPosition_succ]
-    apply Nat.nth_lt_of_lt_count (p := fun i => w i = α)
-    rw [hsb, hsa]
-    exact (Nat.mul_lt_mul_left hk).mpr hlt
-  have hD : (Fβ : ℤ) - (A : ℤ) = (k : ℤ) ∨ (Fβ : ℤ) - (A : ℤ) = -(k : ℤ) := by
-    rcases diff_eq_or_neg (w := w) hne (sβ + 1) with h | h <;>
-      rcases hr (sβ + 1) hM1 with h' | h'
-    · exact Or.inl (by omega)
-    · exact Or.inr (by omega)
-    · exact Or.inr (by omega)
-    · exact Or.inl (by omega)
-  have hDk : (Fβ : ℤ) - (A : ℤ) = (k : ℤ) := by
-    rcases hD with h | h
-    · exact h
-    · exfalso
-      omega
-  have hA : A = Fβ - k := by omega
-  have hqq : k * (q - 1) = k * q - k := by
-    rcases q with _ | q
-    · omega
-    · simp only [Nat.add_sub_cancel]
-      rw [Nat.mul_succ]
-      exact (Nat.add_sub_cancel _ _).symm
-  have hAmem1 : k * (q - 1) ≤ A := by
-    rw [hA, hqq]
-    omega
-  have hAw : w A = α := by
-    have hAnth : A = Nat.nth (fun i => w i = α) sβ := by rw [hA_def, letterPosition_succ]
-    rw [hAnth]
-    exact Nat.nth_mem_of_infinite hInfα sβ
-  have hkq : k ≤ k * q := by
-    have hle := Nat.mul_le_mul_left k hq1
-    simpa using hle
-  have hprev : ∀ j < k, w (k * (q - 1) + j) = α := by
-    intro j hj
-    have hc := hconst (q - 1) (by omega) j hj
-    have hd := hconst (q - 1) (by omega) (A - k * (q - 1)) (by omega)
-    have hAblock : A = k * (q - 1) + (A - k * (q - 1)) := (Nat.add_sub_cancel' hAmem1).symm
-    rw [←hAblock] at hd
-    rw [hc, ←hd]
-    exact hAw
-  have hpre : Nat.count (fun i => w i = α) (k * (q - 1)) =
-      Nat.count (fun i => w i = α) (k * q) - k := by
-    have hsplit : k * q = k * (q - 1) + k := by omega
-    rw [hsplit, Nat.count_add]
-    have hwin : Nat.count (fun a => w (k * (q - 1) + a) = α) k = k :=
-      Nat.count_iff_forall.mpr fun a ha => hprev a ha
-    rw [hwin]
-    omega
-  have hAge : Nat.count (fun i => w i = α) A = sβ := by
-    have hAnth : A = Nat.nth (fun i => w i = α) sβ := by rw [hA_def, letterPosition_succ]
-    rw [hAnth, Nat.count_nth_of_infinite hInfα]
-  have hAge2 : Nat.count (fun i => w i = α) (k * (q - 1)) ≤ Nat.count (fun i => w i = α) A := by
-    have hAdecomp : A = k * (q - 1) + (A - k * (q - 1)) := (Nat.add_sub_cancel' hAmem1).symm
-    rw [hAdecomp, Nat.count_add]
-    exact Nat.le_add_right _ _
-  have htb1 : tb + 1 ≥ ta := by
-    have hta1 : 1 ≤ ta := by omega
-    have hdist : k * ta - k = k * (ta - 1) := by
-      rcases ta with _ | ta
-      · omega
-      · simp [Nat.mul_succ]
-    rw [hsa, hdist] at hpre
-    rw [hAge, hsb] at hAge2
-    rw [hpre] at hAge2
-    have hle := Nat.le_of_mul_le_mul_left hAge2 hk
-    omega
-  have hteq : ta = tb + 1 := by omega
-  set B := Nat.count (fun a => w (k * q + a) = β) k with hB_def
-  have hBlt : B < k := by
-    have hne_all : ¬ ∀ a < k, w (k * q + a) = β := by
-      intro hall
-      have ha0 : Pa - k * q < k := by omega
-      have hww := hall (Pa - k * q) ha0
-      rw [Nat.add_sub_cancel' hPaL] at hww
-      exact hne (hPa.symm.trans hww)
-    by_contra hcon
-    push Not at hcon
-    have hle := Nat.count_le (fun a => w (k * q + a) = β) (n := k)
-    have hBk : Nat.count (fun a => w (k * q + a) = β) k = k := by omega
-    exact hne_all (Nat.count_iff_forall.mp hBk)
-  have hcntB : Nat.count (fun i => w i = β) (k * (q + 1)) = sβ + B := by
-    have hca := Nat.count_add (fun i => w i = β) (k * q) k
-    simpa [hkk, ←hsb_def, ←hB_def] using hca
-  have hN1 : 1 ≤ sβ + B + 1 := by omega
-  have hpβN : k * (q + 1) ≤ letterPosition w β (sβ + B + 1) := by
-    rw [letterPosition_succ]
-    rw [←hcntB]
-    exact Nat.le_nth_count hInfβ (k * (q + 1))
-  have hpαN : letterPosition w α (sβ + B + 1) < k * q := by
-    rw [letterPosition_succ]
-    apply Nat.nth_lt_of_lt_count (p := fun i => w i = α)
-    rw [hsb, hsa, hteq]
-    have hmul : k * (tb + 1) = k * tb + k := Nat.mul_succ k tb
-    omega
-  have hD' : (letterPosition w β (sβ + B + 1) : ℤ) - (letterPosition w α (sβ + B + 1) : ℤ) =
-      relativePosition w (sβ + B + 1) ∨
-      (letterPosition w β (sβ + B + 1) : ℤ) - (letterPosition w α (sβ + B + 1) : ℤ) =
-      -relativePosition w (sβ + B + 1) := diff_eq_or_neg (w := w) hne (sβ + B + 1)
-  rcases hD' with h | h <;> rcases hr (sβ + B + 1) hN1 with h' | h' <;> omega
+  have hβ := Nat.le_nth_count (bothLettersInfinite_iff.mp hw β) (k * (q + 1))
+  have hα := Nat.nth_lt_of_lt_count hcount
+  rw [←letterPosition_succ] at hα hβ
+  set N := Nat.count (fun i => w i = β) (k * (q + 1))
+  rcases diff_eq_or_neg (w := w) hne (N + 1) with h | h <;>
+    rcases hr (N + 1) (Nat.le_add_left 1 N) with h' | h' <;> omega
 
 -- Relative positions in `{k, -k}` force every block of `k` letters constant: with
 -- balanced earlier counts both first occurrences land in a mixed block, and with
 -- unbalanced counts the previous argument applies after swapping the letters.
 private theorem const_blocks_of_mem_range {w : ℕ → Bool} (hw : BothLettersInfinite w) {k : ℕ}
-    (hk : 0 < k)
     (hr : ∀ n, 1 ≤ n → relativePosition w n = (k : ℤ) ∨ relativePosition w n = -(k : ℤ)) :
     ∀ (q j : ℕ), j < k → w (k * q + j) = w (k * q) := by
   intro q
@@ -262,8 +151,8 @@ private theorem const_blocks_of_mem_range {w : ℕ → Bool} (hw : BothLettersIn
     obtain ⟨TA, hsa⟩ := count_mul_of_const_blocks (w := w) (k := k) true q hconst
     obtain ⟨TB, hsb⟩ := count_mul_of_const_blocks (w := w) (k := k) false q hconst
     rcases lt_trichotomy TA TB with hlt | heq | hgt
-    · exact mixed_block_unbalanced_absurd hw hk hr (α := false) (β := true) (by decide)
-        hconst (ta := TB) (tb := TA) hsb hsa hlt hPbL hPbU hPb hPaL hPaU hPa
+    · exact mixed_block_unbalanced_absurd hw hr (α := false) (β := true) (by decide)
+        hsb hsa hlt hPbL hPbU hPb
     · have hsame : Nat.count (fun i => w i = false) (k * q) =
           Nat.count (fun i => w i = true) (k * q) := by rw [hsb, hsa, heq]
       obtain ⟨hNAL, hNAU⟩ := letterPosition_succ_count_mem_block hw true hPaL hPa
@@ -273,8 +162,8 @@ private theorem const_blocks_of_mem_range {w : ℕ → Bool} (hw : BothLettersIn
       have hrN := hr (Nat.count (fun i => w i = true) (k * q) + 1) hN1
       rw [relativePosition_eq_sub] at hrN
       rcases hrN with h | h <;> omega
-    · exact mixed_block_unbalanced_absurd hw hk hr (α := true) (β := false) (by decide)
-        hconst (ta := TA) (tb := TB) hsa hsb hgt hPaL hPaU hPa hPbL hPbU hPb
+    · exact mixed_block_unbalanced_absurd hw hr (α := true) (β := false) (by decide)
+        hsa hsb hgt hPaL hPaU hPa
 
 -- Infinitude of both letters passes from a word to the word read off at multiples.
 private theorem infinite_of_precomp_div {v s : ℕ → Bool} {k : ℕ} (hk : 0 < k)
@@ -316,7 +205,7 @@ public theorem relativePosition_self_coding_iff_clone_thueMorse (k : ℕ) (hk : 
       intro n hn
       rw [h n hn]
       by_cases hw' : w (n - 1) = true <;> simp [hw']
-    have hconst := const_blocks_of_mem_range hw hk' hr
+    have hconst := const_blocks_of_mem_range hw hr
     set u : ℕ → Bool := fun i => w (k * i) with hu
     have hwu : w = fun i => u (i / k) := by
       funext i
