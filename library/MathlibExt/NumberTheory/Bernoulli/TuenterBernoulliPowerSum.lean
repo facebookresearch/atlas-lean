@@ -25,42 +25,6 @@ open scoped BigOperators
 
 section
 
-private theorem bernoulli_eval₂_expand (m : ℕ) (t : ℂ) :
-    (Polynomial.bernoulli m).eval₂ (algebraMap ℚ ℂ) t =
-      ∑ j ∈ Finset.range (m + 1), (bernoulli (m - j) : ℂ) * ((m.choose j : ℕ) : ℂ) * t ^ j := by
-  rw [Polynomial.eval₂_eq_sum, Polynomial.sum_def]
-  have hterm : ∀ j ∈ Finset.range (m + 1),
-      (algebraMap ℚ ℂ) ((Polynomial.bernoulli m).coeff j) * t ^ j
-      = (bernoulli (m - j) : ℂ) * ((m.choose j : ℕ) : ℂ) * t ^ j := by
-    intro j hj
-    have hjle : j ≤ m := by simp only [Finset.mem_range] at hj; omega
-    simp only [Polynomial.coeff_bernoulli, hjle, ↓reduceIte]
-    simp [map_mul, map_natCast]
-  have hsub : (Polynomial.bernoulli m).support ⊆ Finset.range (m + 1) := by
-    intro x hx
-    simp only [Finset.mem_range]
-    rw [Polynomial.mem_support_iff] at hx
-    by_contra hle
-    push Not at hle
-    apply hx
-    simp only [Polynomial.coeff_bernoulli]
-    split_ifs with h
-    · exact absurd h (by omega)
-    · rfl
-  have hvan : ∀ x ∈ Finset.range (m + 1), x ∉ (Polynomial.bernoulli m).support →
-      (algebraMap ℚ ℂ) ((Polynomial.bernoulli m).coeff x) * t ^ x = 0 := by
-    intro x _ hxns
-    rw [Polynomial.mem_support_iff] at hxns
-    push Not at hxns
-    have hcoeff : (Polynomial.bernoulli m).coeff x = 0 := hxns
-    simp [hcoeff]
-  calc ∑ n ∈ (Polynomial.bernoulli m).support,
-          (algebraMap ℚ ℂ) ((Polynomial.bernoulli m).coeff n) * t ^ n
-      = ∑ n ∈ Finset.range (m + 1),
-          (algebraMap ℚ ℂ) ((Polynomial.bernoulli m).coeff n) * t ^ n :=
-        Finset.sum_subset hsub hvan
-    _ = _ := Finset.sum_congr rfl hterm
-
 private theorem zpow_mul_pow_eq (a : ℂ) (ha : a ≠ 0) (n i j k : ℕ)
     (hi : i ≤ n) (hk : k = i + 1 - j) (hj : 1 ≤ j) (hji : j ≤ i + 1) :
     a ^ ((n : ℤ) - 1 - (i : ℤ)) * a ^ j = a ^ (n - k) := by
@@ -80,7 +44,9 @@ private theorem key_expand (a : ℂ) (ha : a ≠ 0) (n i : ℕ) (hi : i ≤ n) :
       ((Polynomial.bernoulli (i + 1)).eval₂ (algebraMap ℚ ℂ) a - (bernoulli (i + 1) : ℂ))
       = ∑ k ∈ Finset.range (i + 1),
         (((i + 1).choose k : ℕ) : ℂ) * (bernoulli k : ℂ) * a ^ (n - k) := by
-  rw [bernoulli_eval₂_expand (i + 1) a, Finset.sum_range_succ']
+  simp only [Polynomial.bernoulli_def, Polynomial.eval₂_finsetSum, Polynomial.eval₂_monomial,
+    map_mul, map_natCast, eq_ratCast]
+  rw [Finset.sum_range_succ']
   have hF0 : (bernoulli (i + 1 - 0) : ℂ) * ((((i + 1).choose 0 : ℕ)) : ℂ) * a ^ (0 : ℕ)
       = (bernoulli (i + 1) : ℂ) := by simp
   rw [hF0, add_sub_cancel_right, Finset.mul_sum]
@@ -104,103 +70,6 @@ private theorem key_expand (a : ℂ) (ha : a ≠ 0) (n i : ℕ) (hi : i ≤ n) :
         (a ^ ((n : ℤ) - 1 - (i : ℤ)) * a ^ (j + 1)) := by ring
   rw [hmove, hz, ← hcc]
   ring
-
-
-private theorem choose_div_key (n i : ℕ) (hi : i ≤ n) :
-    ((((n.choose i : ℕ))) : ℂ) * ((n : ℂ) + 1)
-      = ((((n + 1).choose (i + 1) : ℕ)) : ℂ) * ((i : ℂ) + 1) := by
-  have hi1 : i + 1 ≤ n + 1 := Nat.succ_le_succ hi
-  have hni : n + 1 - (i + 1) = n - i := Nat.succ_sub_succ n i
-  have e1 : ((((n.choose i : ℕ))) : ℂ) * (((Nat.factorial i : ℂ)) : ℂ) *
-      (((Nat.factorial (n - i) : ℂ)) : ℂ) = (((Nat.factorial n : ℂ)) : ℂ) :=
-    by exact_mod_cast Nat.choose_mul_factorial_mul_factorial hi
-  have e2 : ((((n + 1).choose (i + 1) : ℕ)) : ℂ) * (((Nat.factorial (i + 1) : ℂ)) : ℂ) *
-      (((Nat.factorial (n - i) : ℂ)) : ℂ) = (((Nat.factorial (n + 1) : ℂ)) : ℂ) := by
-    have h := Nat.choose_mul_factorial_mul_factorial hi1
-    rw [hni] at h
-    exact_mod_cast h
-  have fI : (((Nat.factorial (i + 1) : ℂ)) : ℂ) =
-      ((i : ℂ) + 1) * (((Nat.factorial i : ℂ)) : ℂ) := by
-    rw [Nat.factorial_succ]; push_cast; ring
-  have fN : (((Nat.factorial (n + 1) : ℂ)) : ℂ) =
-      ((n : ℂ) + 1) * (((Nat.factorial n : ℂ)) : ℂ) := by
-    rw [Nat.factorial_succ]; push_cast; ring
-  have key1 : ((((n.choose i : ℕ))) : ℂ) * ((n : ℂ) + 1) *
-      (((((Nat.factorial i : ℂ)) : ℂ) * (((Nat.factorial (n - i) : ℂ)) : ℂ)))
-      = (((Nat.factorial (n + 1) : ℂ)) : ℂ) := by
-    linear_combination ((n : ℂ) + 1) * e1 - fN
-  have key2 : ((((n + 1).choose (i + 1) : ℕ)) : ℂ) * ((i : ℂ) + 1) *
-      (((((Nat.factorial i : ℂ)) : ℂ) * (((Nat.factorial (n - i) : ℂ)) : ℂ)))
-      = (((Nat.factorial (n + 1) : ℂ)) : ℂ) := by
-    linear_combination e2 - ((((n + 1).choose (i + 1) : ℕ)) : ℂ) *
-      (((Nat.factorial (n - i) : ℂ)) : ℂ) * fI
-  have hF : (((((Nat.factorial i : ℂ)) : ℂ) * (((Nat.factorial (n - i) : ℂ)) : ℂ))) ≠ 0 := by
-    apply mul_ne_zero <;> exact_mod_cast Nat.factorial_ne_zero _
-  have key : ((((n.choose i : ℕ))) : ℂ) * ((n : ℂ) + 1)
-      = ((((n + 1).choose (i + 1) : ℕ)) : ℂ) * ((i : ℂ) + 1) :=
-    mul_right_cancel₀ hF (by rw [key1, key2])
-  exact key
-
-private theorem choose_T_symm (n k l : ℕ) (h : k + l ≤ n) :
-    ((((n + 1).choose k : ℕ)) : ℂ) * ((((n + 1 - k).choose l : ℕ)) : ℂ)
-      = ((((n + 1).choose l : ℕ)) : ℂ) * ((((n + 1 - l).choose k : ℕ)) : ℂ) := by
-  have h1 : k ≤ n + 1 := by omega
-  have h2 : l ≤ n + 1 - k := by omega
-  have h3 : l ≤ n + 1 := by omega
-  have h4 : k ≤ n + 1 - l := by omega
-  have hM : n + 1 - k - l = n + 1 - l - k := by omega
-  have e1 : ((((n + 1).choose k : ℕ)) : ℂ) * ((Nat.factorial k : ℂ)) *
-      ((Nat.factorial (n + 1 - k) : ℂ)) = ((Nat.factorial (n + 1) : ℂ)) :=
-    by exact_mod_cast Nat.choose_mul_factorial_mul_factorial h1
-  have e2 : ((((n + 1 - k).choose l : ℕ)) : ℂ) * ((Nat.factorial l : ℂ)) *
-      ((Nat.factorial (n + 1 - k - l) : ℂ)) = ((Nat.factorial (n + 1 - k) : ℂ)) :=
-    by exact_mod_cast Nat.choose_mul_factorial_mul_factorial h2
-  have e3 : ((((n + 1).choose l : ℕ)) : ℂ) * ((Nat.factorial l : ℂ)) *
-      ((Nat.factorial (n + 1 - l) : ℂ)) = ((Nat.factorial (n + 1) : ℂ)) :=
-    by exact_mod_cast Nat.choose_mul_factorial_mul_factorial h3
-  have e4 : ((((n + 1 - l).choose k : ℕ)) : ℂ) * ((Nat.factorial k : ℂ)) *
-      ((Nat.factorial (n + 1 - l - k) : ℂ)) = ((Nat.factorial (n + 1 - l) : ℂ)) :=
-    by exact_mod_cast Nat.choose_mul_factorial_mul_factorial h4
-  have key1 : ((((n + 1).choose k : ℕ)) : ℂ) * ((((n + 1 - k).choose l : ℕ)) : ℂ) *
-      ((Nat.factorial k : ℂ) * ((Nat.factorial l : ℂ) *
-        ((Nat.factorial (n + 1 - k - l) : ℂ))))
-      = ((Nat.factorial (n + 1) : ℂ)) := by
-    linear_combination e1 + ((((n + 1).choose k : ℕ)) : ℂ) * ((Nat.factorial k : ℂ)) * e2
-  have key2 : ((((n + 1).choose l : ℕ)) : ℂ) * ((((n + 1 - l).choose k : ℕ)) : ℂ) *
-      ((Nat.factorial k : ℂ) * ((Nat.factorial l : ℂ) *
-        ((Nat.factorial (n + 1 - l - k) : ℂ))))
-      = ((Nat.factorial (n + 1) : ℂ)) := by
-    linear_combination e3 + ((((n + 1).choose l : ℕ)) : ℂ) * ((Nat.factorial l : ℂ)) * e4
-  rw [← hM] at key2
-  have hK : ((Nat.factorial k : ℂ)) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero k
-  have hL : ((Nat.factorial l : ℂ)) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero l
-  have hM0 : ((Nat.factorial (n + 1 - k - l) : ℂ)) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero _
-  have hZ : ((Nat.factorial k : ℂ) * ((Nat.factorial l : ℂ) *
-      ((Nat.factorial (n + 1 - k - l) : ℂ)))) ≠ 0 :=
-    mul_ne_zero hK (mul_ne_zero hL hM0)
-  exact mul_right_cancel₀ hZ (by rw [key1, key2])
-
-private theorem T1_helper (n i k : ℕ) (hki : k ≤ i) (hin : i ≤ n) :
-    ((((n + 1).choose (i + 1) : ℕ)) : ℂ) * ((((i + 1).choose k : ℕ)) : ℂ)
-      = ((((n + 1).choose k : ℕ)) : ℂ) * ((((n + 1 - k).choose (n - i) : ℕ)) : ℂ) := by
-  have eA : (n + 1).choose (i + 1) = (n + 1).choose (n - i) := by
-    rw [← Nat.choose_symm (show i + 1 ≤ n + 1 by omega)]
-    congr 1
-    omega
-  have eB : n + 1 - (n - i) = i + 1 := by
-    have h1 : (i + 1) + (n - i) = n + 1 := by
-      have h0 : (n - i) + i = n := Nat.sub_add_cancel hin
-      omega
-    rw [← h1, Nat.add_sub_cancel]
-  have eAc : ((((n + 1).choose (i + 1) : ℕ)) : ℂ) = ((((n + 1).choose (n - i) : ℕ)) : ℂ) := by
-    exact_mod_cast eA
-  have hT := choose_T_symm n (n - i) k (by
-    have h0 : (n - i) + i = n := Nat.sub_add_cancel hin
-    omega)
-  rw [eB] at hT
-  rw [eAc]
-  exact hT
 
 private theorem sigma_at (r : ℂ) (i : ℕ)
     (sigma : ℂ → ℕ → ℂ)
@@ -229,14 +98,17 @@ private theorem per_side (r q : ℂ) (hr : r ≠ 0) (n i : ℕ) (hi : i ≤ n)
         (bernoulli (n - i) : ℂ) * (bernoulli k : ℂ) * r ^ (n - k) * q ^ i := by
   have hs := sigma_at r i sigma hsigma
   have hkey := key_expand r hr n i hi
-  have hdiv := choose_div_key n i hi
+  have hdiv : (n.choose i : ℂ) * ((n : ℂ) + 1) = ((n + 1).choose (i + 1) : ℂ) * ((i : ℂ) + 1) := by
+    rw [mul_comm]
+    exact_mod_cast Nat.add_one_mul_choose_eq n i
   have hI1 := Nat.cast_add_one_ne_zero (R := ℂ) i
   have hT : ∀ k ∈ Finset.range (i + 1),
       ((((n + 1).choose (i + 1) : ℕ)) : ℂ) * ((((i + 1).choose k : ℕ)) : ℂ)
         = ((((n + 1).choose k : ℕ)) : ℂ) * ((((n + 1 - k).choose (n - i) : ℕ)) : ℂ) := by
     intro k hk
     have hki : k ≤ i := by simp only [Finset.mem_range] at hk; omega
-    exact T1_helper n i k hki hi
+    rw [← Nat.choose_symm_of_eq_add (show n + 1 - k = (i + 1 - k) + (n - i) by omega)]
+    exact_mod_cast Nat.choose_mul (show k ≤ i + 1 by omega)
   have regroup : r ^ ((n : ℤ) - 1 - (i : ℤ)) * q ^ i *
       (((Polynomial.bernoulli (i + 1)).eval₂ (algebraMap ℚ ℂ) r - (bernoulli (i + 1) : ℂ)) /
         ((i : ℂ) + 1))
@@ -329,10 +201,13 @@ private theorem double_sum_eq (a b : ℂ) (ha : a ≠ 0) (hb : b ≠ 0) (n : ℕ
     have hk1 : p.2 ≤ n := le_trans hki hi1
     have e_ik : n - (n - p.1) = p.1 := Nat.sub_sub_self hi1
     have e_ki : n - (n - p.2) = p.2 := Nat.sub_sub_self hk1
-    have hkle : (n - p.1) + p.2 ≤ n := by
-      have h0 : (n - p.1) + p.1 = n := Nat.sub_add_cancel hi1
-      omega
-    have hT := choose_T_symm n (n - p.1) p.2 hkle
+    have hT : ((n + 1).choose (n - p.1) : ℂ) * ((n + 1 - (n - p.1)).choose p.2 : ℂ)
+        = ((n + 1).choose p.2 : ℂ) * ((n + 1 - p.2).choose (n - p.1) : ℂ) := by
+      have h1 := Nat.choose_mul (n := n + 1) (Nat.le_add_right (n - p.1) p.2)
+      have h2 := Nat.choose_mul (n := n + 1) (Nat.le_add_left p.2 (n - p.1))
+      rw [Nat.add_sub_cancel_left] at h1
+      rw [Nat.add_sub_cancel_right, ← Nat.choose_symm_add] at h2
+      exact_mod_cast h1.symm.trans h2
     rw [e_ki, e_ik]
     linear_combination (-((bernoulli (n - p.1) : ℂ) * (bernoulli p.2 : ℂ) *
       (a ^ (n - p.2)) * (b ^ p.1))) * hT
