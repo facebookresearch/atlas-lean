@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasUStrongFrobeniusOfQEqOneOrNegOne
 import Batteries.Util.ProofWanted
 import Mathlib.Tactic.NormNum.LegendreSymbol
 import Mathlib.Tactic.NormNum.Prime
@@ -224,29 +225,6 @@ public theorem_wanted isSuperPseudoprime_natAbs_lucasU_two_mul_prime_div
       (lucasU ⟨12 * ε, 55, by decide⟩ 10 / (12 * ε)).natAbs = 3739 ∧
       (lucasU ⟨ε, 2, by decide⟩ 26).natAbs = 181 ∧
       Nat.Prime 11 ∧ Nat.Prime 31 ∧ Nat.Prime 3739 ∧ Nat.Prime 181
-
-/-- **$|U_m|$ is a strong Lucas and Frobenius pseudoprime when $Q = \pm 1$.** Let $P$ and $Q$ be
-integers with $Q = 1$ or $Q = -1$ such that the Lucas pair $(P, Q)$ is nondegenerate, let $U_n$
-be the Lucas sequence $U(P, Q)$, and let $D = P^2 - 4Q$. Let $m \ge 5$ be either an odd prime or
-a Lucas pseudoprime of the second kind for $(P, Q)$, with $\gcd(m, PD) = 1$ and with $3 \nmid m$
-if $P$ is odd. Then $D > 0$, $\gcd(U_m, PD) = 1$, and $3 \nmid U_m$ if $P$ is odd. Suppose
-moreover that $|U_m|$ is not prime whenever $m$ is prime and $Q = -1$, and that $P$ is odd, or
-$P$ is even and $Q = -1$. Then $|U_m|$ is both a strong Lucas pseudoprime and a Frobenius
-pseudoprime for $(P, Q)$.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Theorem 6.3 (`integers-2025-A107-thm-6-3`). -/
-public theorem_wanted lucasU_strong_frobenius_of_q_eq_one_or_neg_one
-    (L : LucasSequenceParams) (hL : IsNondegenerateLucasPair L.p L.q) (hQ : L.q = 1 ∨ L.q = -1)
-    (m : ℕ)
-    (hm5 : 5 ≤ m) (hm : (m.Prime ∧ Odd m) ∨ IsLucasPseudoprimeSecondKind L m)
-    (hmD : Int.gcd m (L.p * (L.p ^ 2 - 4 * L.q)) = 1) (h3 : Odd L.p → ¬ 3 ∣ m) :
-    0 < L.p ^ 2 - 4 * L.q ∧ Int.gcd (lucasU L m) (L.p * (L.p ^ 2 - 4 * L.q)) = 1 ∧
-      (Odd L.p → ¬ 3 ∣ lucasU L m) ∧
-      ((m.Prime → L.q = -1 → ¬ (lucasU L m).natAbs.Prime) →
-        (Odd L.p ∨ (Even L.p ∧ L.q = -1)) →
-          IsStrongLucasPseudoprime L (lucasU L m).natAbs ∧
-            IsLucasFrobeniusPseudoprime L (lucasU L m).natAbs)
 
 /-- **Frobenius criterion for Lucas pseudoprimes that are not strong.** Let $U$ be the Lucas
 sequence with parameters $P$ and $Q$, where $Q = 1$ or $Q = -1$, and let $D = P^2 - 4Q$. Let $N$
