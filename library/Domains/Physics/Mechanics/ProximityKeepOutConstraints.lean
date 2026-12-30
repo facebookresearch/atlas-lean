@@ -74,9 +74,6 @@ private theorem norm_toLp_eq_sqrt (v : Fin 3 → ℝ) :
   congr 1
   simp [dotProduct, sq]
 
-private theorem dotProduct_self_nonneg_three (v : Fin 3 → ℝ) : 0 ≤ v ⬝ᵥ v :=
-  Finset.sum_nonneg fun i _ ↦ mul_self_nonneg (v i)
-
 /-! ### The line-of-sight docking corridor -/
 
 /-- **Line-of-sight docking corridor.** For a docking-axis vector `ê_dock`, a corridor half-angle
@@ -99,29 +96,12 @@ def losCorridor (eDock rPort : Fin 3 → ℝ) (γ : ℝ) : Set (Fin 3 → ℝ) :
 docking corridor is a convex subset of `ℝ³` (derived here). -/
 theorem convex_losCorridor (eDock rPort : Fin 3 → ℝ) (γ : ℝ) :
     Convex ℝ (losCorridor eDock rPort γ) := by
-  intro x hx y hy a b ha hb hab
-  simp only [losCorridor, mem_ofPred_eq] at hx hy ⊢
-  have hv : a • x + b • y - rPort = a • (x - rPort) + b • (y - rPort) := by
-    have h1 : rPort = a • rPort + b • rPort := by rw [← add_smul, hab, one_smul]
-    calc a • x + b • y - rPort = a • x + b • y - (a • rPort + b • rPort) := by rw [← h1]
-      _ = _ := by module
-  rw [hv, dotProduct_add, dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul]
-  have hw : a • (x - rPort) + b • (y - rPort) -
-      (a * (eDock ⬝ᵥ (x - rPort)) + b * (eDock ⬝ᵥ (y - rPort))) • eDock =
-      a • ((x - rPort) - (eDock ⬝ᵥ (x - rPort)) • eDock) +
-        b • ((y - rPort) - (eDock ⬝ᵥ (y - rPort)) • eDock) := by
-    module
-  rw [hw, WithLp.toLp_add, WithLp.toLp_smul, WithLp.toLp_smul]
-  calc ‖a • WithLp.toLp 2 ((x - rPort) - (eDock ⬝ᵥ (x - rPort)) • eDock) +
-        b • WithLp.toLp 2 ((y - rPort) - (eDock ⬝ᵥ (y - rPort)) • eDock)‖
-      ≤ a * ‖WithLp.toLp 2 ((x - rPort) - (eDock ⬝ᵥ (x - rPort)) • eDock)‖ +
-          b * ‖WithLp.toLp 2 ((y - rPort) - (eDock ⬝ᵥ (y - rPort)) • eDock)‖ := by
-        refine (norm_add_le _ _).trans ?_
-        rw [norm_smul, norm_smul, Real.norm_of_nonneg ha, Real.norm_of_nonneg hb]
-    _ ≤ a * (Real.tan γ * (eDock ⬝ᵥ (x - rPort))) +
-          b * (Real.tan γ * (eDock ⬝ᵥ (y - rPort))) := by
-        gcongr
-    _ = Real.tan γ * (a * (eDock ⬝ᵥ (x - rPort)) + b * (eDock ⬝ᵥ (y - rPort))) := by ring
+  have h := (convexOn_univ_norm.convex_epigraph.is_linear_preimage (f := fun v : Fin 3 → ℝ ↦
+    ((WithLp.toLp 2 (v - (eDock ⬝ᵥ v) • eDock) : EuclideanSpace ℝ (Fin 3)),
+      Real.tan γ * (eDock ⬝ᵥ v)))
+    ⟨fun v w ↦ by ext <;> simp [dotProduct_add] <;> ring,
+      fun c v ↦ by ext <;> simp <;> ring⟩).translate_preimage_left (-rPort)
+  simpa [losCorridor, sub_eq_add_neg] using h
 
 /-- **The docking corridor is a cone with apex at the port.** Scaling `r - r_port` by any
 `c ≥ 0` keeps a position of the corridor in the corridor (derived here). -/
@@ -164,47 +144,15 @@ theorem mem_losCorridor_iff_cos {eDock rPort : Fin 3 → ℝ} (he : eDock ⬝ᵥ
   set v := r - rPort with hv
   set s := eDock ⬝ᵥ v with hs
   have hcos : 0 < Real.cos γ := Real.cos_pos_of_mem_Ioo ⟨by linarith, hγ₁⟩
-  have htan : Real.tan γ = Real.sin γ / Real.cos γ := Real.tan_eq_sin_div_cos γ
-  have hsc : Real.sin γ ^ 2 + Real.cos γ ^ 2 = 1 := Real.sin_sq_add_cos_sq γ
-  have hsin : 0 < Real.sin γ := Real.sin_pos_of_pos_of_lt_pi hγ₀ (by linarith)
+  have htan : 0 < Real.tan γ := Real.tan_pos_of_pos_of_lt_pi_div_two hγ₀ hγ₁
   have hPP : (v - s • eDock) ⬝ᵥ (v - s • eDock) = v ⬝ᵥ v - s ^ 2 := by
     simp only [sub_dotProduct, dotProduct_sub, smul_dotProduct, dotProduct_smul, smul_eq_mul,
       he, dotProduct_comm v eDock, ← hs]
     ring
-  have hvv := dotProduct_self_nonneg_three v
-  have hPn := dotProduct_self_nonneg_three (v - s • eDock)
-  simp only [losCorridor, mem_ofPred_eq, norm_toLp_eq_sqrt, ← hv, ← hs]
-  rw [hPP] at hPn ⊢
-  constructor
-  · intro h
-    have hs0 : 0 ≤ s := by
-      by_contra hneg
-      push Not at hneg
-      have : Real.tan γ * s < 0 := mul_neg_of_pos_of_neg (by rw [htan]; positivity) hneg
-      linarith [Real.sqrt_nonneg (v ⬝ᵥ v - s ^ 2)]
-    have h2 : v ⬝ᵥ v - s ^ 2 ≤ (Real.tan γ * s) ^ 2 := by
-      have := Real.sq_sqrt hPn
-      nlinarith [Real.sqrt_nonneg (v ⬝ᵥ v - s ^ 2)]
-    rw [htan, div_mul_eq_mul_div, div_pow] at h2
-    have h3 : v ⬝ᵥ v * Real.cos γ ^ 2 ≤ s ^ 2 := by
-      rw [le_div_iff₀ (by positivity)] at h2
-      nlinarith
-    calc Real.sqrt (v ⬝ᵥ v) * Real.cos γ = Real.sqrt (v ⬝ᵥ v * Real.cos γ ^ 2) := by
-          rw [Real.sqrt_mul hvv, Real.sqrt_sq hcos.le]
-      _ ≤ Real.sqrt (s ^ 2) := Real.sqrt_le_sqrt h3
-      _ = s := Real.sqrt_sq hs0
-  · intro h
-    have hs0 : 0 ≤ s := le_trans (by positivity) h
-    have h3 : v ⬝ᵥ v * Real.cos γ ^ 2 ≤ s ^ 2 := by
-      have h' : Real.sqrt (v ⬝ᵥ v * Real.cos γ ^ 2) ≤ s := by
-        rwa [Real.sqrt_mul hvv, Real.sqrt_sq hcos.le]
-      have := Real.sq_sqrt (mul_nonneg hvv (sq_nonneg (Real.cos γ)))
-      nlinarith [Real.sqrt_nonneg (v ⬝ᵥ v * Real.cos γ ^ 2)]
-    have h4 : v ⬝ᵥ v - s ^ 2 ≤ (Real.tan γ * s) ^ 2 := by
-      rw [htan, div_mul_eq_mul_div, div_pow, le_div_iff₀ (by positivity)]
-      nlinarith
-    calc Real.sqrt (v ⬝ᵥ v - s ^ 2) ≤ Real.sqrt ((Real.tan γ * s) ^ 2) := Real.sqrt_le_sqrt h4
-      _ = Real.tan γ * s := Real.sqrt_sq (mul_nonneg (by rw [htan]; positivity) hs0)
+  simp only [losCorridor, mem_ofPred_eq, norm_toLp_eq_sqrt, ← hv, ← hs, hPP]
+  rw [← le_div_iff₀ hcos, Real.sqrt_le_iff, Real.sqrt_le_iff, mul_nonneg_iff_of_pos_left htan,
+    le_div_iff₀ hcos, zero_mul, div_pow, ← Real.inv_one_add_tan_sq hcos.ne', div_inv_eq_mul]
+  exact and_congr_right fun _ ↦ ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
 
 /-! ### The ellipsoidal keep-out zone -/
 
@@ -253,15 +201,8 @@ theorem mem_kozFeasible_mul_self_iff {H : Matrix (Fin 3) (Fin 3) ℝ} (hH : Hᵀ
       1 ≤ ‖(WithLp.toLp 2 (H *ᵥ r - H *ᵥ r₀) : EuclideanSpace ℝ (Fin 3))‖ := by
   have hq : (r - r₀) ⬝ᵥ (H * H) *ᵥ (r - r₀) = (H *ᵥ r - H *ᵥ r₀) ⬝ᵥ (H *ᵥ r - H *ᵥ r₀) := by
     rw [← mulVec_mulVec, dotProduct_mulVec, ← mulVec_transpose, hH, mulVec_sub]
-  have hn := dotProduct_self_nonneg_three (H *ᵥ r - H *ᵥ r₀)
-  simp only [kozFeasible, kozFunction, mem_ofPred_eq, hq, norm_toLp_eq_sqrt, sub_nonpos]
-  constructor
-  · intro h
-    rw [show (1 : ℝ) = Real.sqrt 1 by simp]
-    exact Real.sqrt_le_sqrt h
-  · intro h
-    have := Real.sq_sqrt hn
-    nlinarith [Real.sqrt_nonneg ((H *ᵥ r - H *ᵥ r₀) ⬝ᵥ (H *ᵥ r - H *ᵥ r₀))]
+  simp only [kozFeasible, kozFunction, mem_ofPred_eq, hq, norm_toLp_eq_sqrt, sub_nonpos,
+    Real.one_le_sqrt]
 
 private theorem quad_smul_add {Q : Matrix (Fin 3) (Fin 3) ℝ} (hQ : Qᵀ = Q)
     (u w : Fin 3 → ℝ) (a b : ℝ) :
@@ -281,10 +222,8 @@ theorem strictConcaveOn_kozFunction {Q : Matrix (Fin 3) (Fin 3) ℝ} (hQ : Q.Pos
     have := hQ.isHermitian.eq
     rwa [conjTranspose_eq_transpose_of_trivial] at this
   refine ⟨convex_univ, fun x _ y _ hxy a b ha hb hab ↦ ?_⟩
-  have hv : a • x + b • y - r₀ = a • (x - r₀) + b • (y - r₀) := by
-    have h1 : r₀ = a • r₀ + b • r₀ := by rw [← add_smul, hab, one_smul]
-    calc a • x + b • y - r₀ = a • x + b • y - (a • r₀ + b • r₀) := by rw [← h1]
-      _ = _ := by module
+  obtain rfl : b = 1 - a := by linarith
+  have hv : a • x + (1 - a) • y - r₀ = a • (x - r₀) + (1 - a) • (y - r₀) := by module
   have hd : x - r₀ - (y - r₀) ≠ 0 := by
     rw [sub_sub_sub_cancel_right]
     exact sub_ne_zero.mpr hxy
@@ -294,8 +233,6 @@ theorem strictConcaveOn_kozFunction {Q : Matrix (Fin 3) (Fin 3) ℝ} (hQ : Q.Pos
   simp only [one_smul, ← sub_eq_add_neg, one_pow, one_mul, mulVec_neg, dotProduct_neg,
     neg_dotProduct, neg_neg, mul_one] at hexp
   simp only [kozFunction, smul_eq_mul, hv, quad_smul_add hsym]
-  have hb' : b = 1 - a := by linarith
-  subst hb'
   nlinarith [mul_pos ha hb]
 
 /-- **The keep-out constraint set is closed.** For every shape matrix `Q`, the set of positions
@@ -412,8 +349,8 @@ theorem mem_attitudeKeepOut_iff_le_arccos {nb ns : Fin 3 → ℝ} (hnb : nb ⬝�
   set w := R *ᵥ nb with hw
   have hunit : w ⬝ᵥ w = 1 := by
     rw [hw, mulVec_dotProduct_mulVec (mem_specialOrthogonalGroup_iff.mp hR).1, hnb]
-  have h1 := dotProduct_self_nonneg_three (ns - w)
-  have h2 := dotProduct_self_nonneg_three (ns + w)
+  have h1 : 0 ≤ (ns - w) ⬝ᵥ (ns - w) := dotProduct_self_star_nonneg _
+  have h2 : 0 ≤ (ns + w) ⬝ᵥ (ns + w) := dotProduct_self_star_nonneg _
   simp only [sub_dotProduct, dotProduct_sub, add_dotProduct, dotProduct_add, hns, hunit,
     dotProduct_comm w ns] at h1 h2
   have hlo : -1 ≤ ns ⬝ᵥ w := by linarith
