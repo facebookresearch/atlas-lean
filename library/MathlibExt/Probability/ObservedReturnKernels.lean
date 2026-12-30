@@ -203,9 +203,9 @@ theorem stochastic (hp : P ∈ rowStochastic ℝ _) (he : Escapes P) :
 
 /-- **Stationarity of the renormalized restriction.** On finite split states with decidable
 equality, suppose a real stochastic kernel passes hidden escape and a nonnegative stationary
-probability row $π$ gives the observed set mass $m>0$. Then $π_i/m$ on observed states is a
-nonnegative stationary probability row for the positive-return kernel. No detailed balance
-or irreducibility is assumed. The proof does not use the unit total mass of $π$; it does use
+row $π$ (not necessarily normalized to total mass $1$) gives the observed set mass $m>0$. Then
+$π_i/m$ on observed states is a nonnegative stationary probability row for the positive-return
+kernel. No detailed balance or irreducibility is assumed. The proof uses
 stochasticity and the escape test, through the invertibility of $I-Q$, together with
 stationarity, nonnegativity and positive mass on the observed set.
 
@@ -213,7 +213,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §2.4.2 p. 36 describes row evolution. The preservation of the restricted stationary law through
 arbitrarily long hidden excursions is derived here. -/
 theorem stationary (hp : P ∈ rowStochastic ℝ _) (he : Escapes P) (π : A ⊕ B → ℝ)
-    (hn : ∀ x, 0 ≤ π x) (_h1 : ∑ x, π x = 1) (hs : π ᵥ* P = π)
+    (hn : ∀ x, 0 ≤ π x) (hs : π ᵥ* P = π)
     (hm : 0 < ∑ i : A, π (.inl i)) :
     let u (i : A) := π (.inl i) / ∑ k : A, π (.inl k)
     (∀ i, 0 ≤ u i) ∧ ∑ i, u i = 1 ∧ u ᵥ* observed P = u := by

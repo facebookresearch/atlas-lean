@@ -46,8 +46,7 @@ example : P (.inl false) (.inl true) = 0 ∧ observed P false true = 3 / 8 ∧
 example : let u (b : Bool) : ℝ := if b then 6 / 7 else 1 / 7
     u ᵥ* observed P = u := by
   have h := stationary P rows esc measure3
-    (by intro i; cases i <;> (try casesm* Bool) <;> norm_num [measure3])
-    (by norm_num [measure3, Fintype.sum_sum_type]) (by
+    (by intro i; cases i <;> (try casesm* Bool) <;> norm_num [measure3]) (by
       funext j; cases j <;> (try casesm* Bool) <;>
         norm_num [vecMul, dotProduct, P, measure3, Fintype.sum_sum_type])
     (by norm_num [measure3])

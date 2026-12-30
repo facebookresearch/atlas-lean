@@ -2737,7 +2737,6 @@ lemma PeriodicPlaneEmbedding.exists_commonSquareNormalBoundaryBands_outward
     (data : forall n, E.CommonSquareNormalBoundaryBandData
       mu (P.orbitBox n) (margin n) (M n) (score n))
     (hscore : Tendsto score atTop (nhds 1))
-    (_hscore_le : forall n, score n <= 1)
     (pad : Nat -> Int) (hpad : forall n, 0 <= pad n) :
     exists radius : Nat -> Nat, forall
       (width height : Nat -> Nat)
@@ -2830,7 +2829,6 @@ lemma PeriodicPlaneEmbedding.exists_pointwise_commonSquareNormalBoundaryBands_ou
     (data : forall k n, E.CommonSquareNormalBoundaryBandData
       mu (P.orbitBox n) (margin k n) (M k n) (score k n))
     (hscore : forall k, Tendsto (score k) atTop (nhds 1))
-    (hscore_le : forall k n, score k n <= 1)
     (pad : Nat -> Nat -> Int) (hpad : forall k n, 0 <= pad k n)
     (width height : Nat -> Nat -> Nat)
     (hwidth : forall k n, 0 < width k n)
@@ -2852,7 +2850,7 @@ lemma PeriodicPlaneEmbedding.exists_pointwise_commonSquareNormalBoundaryBands_ou
         atTop (nhds 1) := by
   have hexists (k : Nat) :=
     E.exists_commonSquareNormalBoundaryBands_outward mu hFKG hTI hunique
-      (score k) (margin k) (M k) (data k) (hscore k) (hscore_le k)
+      (score k) (margin k) (M k) (data k) (hscore k)
       (pad k) (hpad k)
   let radius : Nat -> Nat -> Nat := fun k => Classical.choose (hexists k)
   have hcross (k : Nat) := Classical.choose_spec (hexists k)
@@ -3578,7 +3576,7 @@ lemma endpoint_transitionCoordinates_of_mergeLimits
     (data : AlignedCrossNestedPairedSequence E Edual mu muDual
       p pDual family familyDual padding)
     (hFKG : Universality.PositivelyAssociated mu) (hTI : P.IsTranslationInvariant mu)
-    (hp : Tendsto p atTop (nhds 1)) (_hp_le : forall n, p n <= 1)
+    (hp : Tendsto p atTop (nhds 1))
     (hmergeVertical : Tendsto (fun n => mu.real
       (E.rectanglePairMergeErrorUnion
         (data.triple n).previous.raw.data.wideLeft
@@ -3750,7 +3748,6 @@ lemma dual_endpoint_transitionCoordinates_of_mergeLimits
       p pDual family familyDual padding)
     (hFKG : Universality.PositivelyAssociated muDual) (hTI : Pdual.IsTranslationInvariant muDual)
     (hp : Tendsto pDual atTop (nhds 1))
-    (_hp_le : forall n, pDual n <= 1)
     (hmergeVertical : Tendsto (fun n => muDual.real
       (Edual.rectanglePairMergeErrorUnion
         (data.triple n).previous.raw.data.wideLeft
@@ -3923,7 +3920,7 @@ lemma exists_endpoint_transitionCoordinates_of_connectorContainment
       p pDual family familyDual padding)
     (hFKG : Universality.PositivelyAssociated mu) (hTI : P.IsTranslationInvariant mu)
     (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
-    (hp : Tendsto p atTop (nhds 1)) (hp_le : forall n, p n <= 1) :
+    (hp : Tendsto p atTop (nhds 1)) :
     exists verticalRadius horizontalRadius : Nat -> Nat,
       (forall n, n <= verticalRadius n) /\
       (forall n, n <= horizontalRadius n) /\
@@ -3987,7 +3984,7 @@ lemma exists_endpoint_transitionCoordinates_of_connectorContainment
       obtain ⟨u, hu, rfl⟩ := hv
       exact hhorizontalBox n hu)
   apply data.endpoint_transitionCoordinates_of_mergeLimits
-    hFKG hTI hp hp_le
+    hFKG hTI hp
   · simpa only [bottom, top, z, i, hshiftImage] using hmergeVertical
   · simpa only [left, right, z, i, hshiftImage] using hmergeHorizontal
 
@@ -4007,8 +4004,7 @@ lemma exists_dual_endpoint_transitionCoordinates_of_connectorContainment
       p pDual family familyDual padding)
     (hFKG : Universality.PositivelyAssociated muDual) (hTI : Pdual.IsTranslationInvariant muDual)
     (hunique : muDual {eta | Pdual.HasUniqueInfiniteCluster eta} = 1)
-    (hp : Tendsto pDual atTop (nhds 1))
-    (hp_le : forall n, pDual n <= 1) :
+    (hp : Tendsto pDual atTop (nhds 1)) :
     exists verticalRadius horizontalRadius : Nat -> Nat,
       (forall n, n <= verticalRadius n) /\
       (forall n, n <= horizontalRadius n) /\
@@ -4073,7 +4069,7 @@ lemma exists_dual_endpoint_transitionCoordinates_of_connectorContainment
       obtain ⟨u, hu, rfl⟩ := hv
       exact hhorizontalBox n hu)
   apply data.dual_endpoint_transitionCoordinates_of_mergeLimits
-    hFKG hTI hp hp_le
+    hFKG hTI hp
   · simpa only [bottom, top, z, i, hshiftImage] using hmergeVertical
   · simpa only [left, right, z, i, hshiftImage] using hmergeHorizontal
 
@@ -6809,7 +6805,6 @@ lemma AlignedCrossNestedPairedSequence.false_of_primalAdjacent_and_dualMergeLimi
     (hFKGDual : Universality.PositivelyAssociated (D.dualMeasure mu))
     (hTIDual : Pdual.IsTranslationInvariant (D.dualMeasure mu))
     (hpDual : Tendsto pDual atTop (nhds 1))
-    (hpDual_le : forall n, pDual n <= 1)
     (B : Real) (hBpos : 0 < B)
     (hBp : forall {x y : V} (hxy : P.graph.Adj x y) (t) (i : Fin 2),
       |D.primalEmbedding.coordinates
@@ -6851,7 +6846,7 @@ lemma AlignedCrossNestedPairedSequence.false_of_primalAdjacent_and_dualMergeLimi
   have hprimal' := data.primalAdjacent_transitionCoordinates hprimal
   obtain ⟨hdualV, hdualH⟩ :=
     data.dual_endpoint_transitionCoordinates_of_mergeLimits
-      hFKGDual hTIDual hpDual hpDual_le hmergeVertical hmergeHorizontal
+      hFKGDual hTIDual hpDual hmergeVertical hmergeHorizontal
   have hdualV' : Tendsto (fun n => mu.real
       ((dualConfigEquiv D.edgeDual) ⁻¹'
         D.dualEmbedding.verticalCrossingEvent
@@ -6901,7 +6896,6 @@ lemma AlignedCrossNestedPairedSequence.exists_mixedEndpointRadii_false_of_primal
     (huniqueDual : (D.dualMeasure mu)
       {eta | Pdual.HasUniqueInfiniteCluster eta} = 1)
     (hpDual : Tendsto pDual atTop (nhds 1))
-    (hpDual_le : forall n, pDual n <= 1)
     (B : Real) (hBpos : 0 < B)
     (hBp : forall {x y : V} (hxy : P.graph.Adj x y) (t) (i : Fin 2),
       |D.primalEmbedding.coordinates
@@ -6942,7 +6936,7 @@ lemma AlignedCrossNestedPairedSequence.exists_mixedEndpointRadii_false_of_primal
   obtain ⟨verticalRadius, horizontalRadius, hverticalRadius,
       hhorizontalRadius, hendpoints⟩ :=
     data.exists_dual_endpoint_transitionCoordinates_of_connectorContainment
-      hFKGDual hTIDual huniqueDual hpDual hpDual_le
+      hFKGDual hTIDual huniqueDual hpDual
   refine ⟨verticalRadius, horizontalRadius, hverticalRadius,
     hhorizontalRadius, ?_⟩
   intro hverticalBox hhorizontalBox
