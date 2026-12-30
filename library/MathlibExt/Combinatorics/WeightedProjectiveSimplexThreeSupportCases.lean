@@ -571,407 +571,84 @@ private theorem fin_three_sum {t u w : Fin 3} (htu : t ≠ u) (htw : t ≠ w) (h
   rw [huniv, Finset.sum_insert (by simp [htu, htw]), Finset.sum_insert (by simp [huw]),
     Finset.sum_singleton, Nat.add_assoc]
 
-/-- Residues of multiples only depend on the residue of the factor. -/
-private theorem mul_mod_of_mod_eq {a M c v : ℕ} (h : a % M = v) : c * a % M = c * v % M := by
-  rw [← Nat.mul_mod_mod, h]
+/-- If `u = P + M * a`, multiplying `u` or `P` by `n` gives the same residue modulo `M`. -/
+private theorem mul_mod_of_add_mul {u P M a : ℕ} (h : u = P + M * a) (n : ℕ) :
+    n * u % M = n * P % M := by
+  rw [h]
+  exact Nat.ModEq.mul_left n (Nat.add_mul_mod_self_left P M a)
 
-/-- The support value `1` imposes no condition. -/
+/-- The support value `r t` divides the total `1 + ∑ i, x i * r i` and satisfies the residue
+criterion for multiplicities `x`. -/
+private def SupportCriterion (r x : Fin 3 → ℕ) (t : Fin 3) : Prop :=
+  r t ∣ 1 + ∑ i, x i * r i ∧ ResidueCriterion r x t
+
+/-- A support value `r t = 1` divides every total and imposes no residue condition. -/
 private theorem residueCriterion_of_eq_one {r x : Fin 3 → ℕ} {t : Fin 3} (ht : r t = 1) :
-    ResidueCriterion r x t := by
+    SupportCriterion r x t := by
+  refine ⟨by rw [ht]; exact one_dvd _, ?_⟩
   intro b hb1 hbt
   omega
 
-/-- A support value `M = 1 + y * P` whose other residues are `P`, with multiplicity `y`, and
-`0`. -/
-private theorem residueCriterion_one_weight {r x : Fin 3 → ℕ} {t u w : Fin 3} (htu : t ≠ u)
-    (htw : t ≠ w) (huw : u ≠ w) {P : ℕ} (hM : r t = 1 + x u * P) (hu : r u % r t = P)
-    (hw : r w % r t = 0) : ResidueCriterion r x t := by
-  intro b hb1 hbt hH
-  have hPM : P < r t := by
-    rw [← hu]
-    exact Nat.mod_lt _ (by omega)
-  rw [fin_three_sum htu htw huw, mul_mod_of_mod_eq (Nat.mod_self (r t)),
-    mul_mod_of_mod_eq hu, mul_mod_of_mod_eq hw] at hH
-  simp only [Nat.mul_zero, Nat.zero_mod, Nat.zero_add, Nat.add_zero] at hH
-  have hle := one_weight_le_mod hM hbt hH
-  refine ⟨1, le_rfl, ?_, fun k => ?_⟩
-  · by_contra h
-    have hb : b = 1 := by omega
-    subst hb
-    rw [Nat.one_mul, Nat.mod_eq_of_lt hPM] at hH
-    omega
-  · rcases fin_three_eq_or htu htw huw k with rfl | rfl | rfl
-    · simp
-    · rw [mul_mod_of_mod_eq hu, mul_mod_of_mod_eq hu, Nat.one_mul, Nat.mod_eq_of_lt hPM]
-      exact hle
-    · rw [mul_mod_of_mod_eq hw]
-      simp
-
-/-- A support value `M = (1 + y * P) * (1 + l * z)` whose other residues are `P`, with
-multiplicity `y`, and `l * (1 + y * P)`, with multiplicity `z`. -/
-private theorem residueCriterion_two_weight {r x : Fin 3 → ℕ} {t u v : Fin 3} (htu : t ≠ u)
-    (htv : t ≠ v) (huv : u ≠ v) {P l : ℕ} (hP : 1 ≤ P) (hy : 1 ≤ x u) (hz : 1 ≤ x v)
-    (hρ : P % (1 + l * x v) = 0 ∨ P % (1 + l * x v) = 1 ∨ P % (1 + l * x v) = l)
-    (hM : r t = (1 + x u * P) * (1 + l * x v)) (hu : r u % r t = P)
-    (hv : r v % r t = l * (1 + x u * P)) : ResidueCriterion r x t := by
-  intro b hb1 hbt hH
-  rw [fin_three_sum htu htv huv, mul_mod_of_mod_eq (Nat.mod_self (r t)),
-    mul_mod_of_mod_eq hu, mul_mod_of_mod_eq hv] at hH
-  simp only [Nat.mul_zero, Nat.zero_mod, Nat.zero_add] at hH
-  rw [hM] at hH hbt
-  obtain ⟨c, hc1, hcb, hcu, hcv⟩ := two_weight_dominates hP hy hz hρ hbt (by omega)
-  refine ⟨c, hc1, hcb, fun k => ?_⟩
+/-- For distinct indices `t, u, v` and positive multiplicities `x`, put `Q = 1 + x u * P`
+where `P` is positive, and `L = 1 + l * x v`. If `P` is congruent to `0`, `1` or `l` modulo
+`L`, `r t = Q * L`, `r u = P + r t * a` and `r v = l * Q + r t * b` for some `a, b`, then
+`r t` divides the total and satisfies the residue criterion. -/
+private theorem residueCriterion_two_weight {r x : Fin 3 → ℕ} {t : Fin 3} (u v : Fin 3)
+    (hx : ∀ i, 1 ≤ x i) {P l : ℕ} (hP : 0 < P)
+    (hρ : P ≡ 0 [MOD 1 + l * x v] ∨ P ≡ 1 [MOD 1 + l * x v] ∨ P ≡ l [MOD 1 + l * x v])
+    (hM : r t = (1 + x u * P) * (1 + l * x v)) (hu : ∃ a, r u = P + r t * a)
+    (hv : ∃ b, r v = l * (1 + x u * P) + r t * b)
+    (h : t ≠ u ∧ t ≠ v ∧ u ≠ v := by decide) : SupportCriterion r x t := by
+  obtain ⟨htu, htv, huv⟩ := h
+  obtain ⟨a, ha⟩ := hu
+  obtain ⟨b, hb⟩ := hv
+  constructor
+  · refine ⟨1 + x t + x u * a + x v * b, ?_⟩
+    rw [fin_three_sum htu htv huv, ha, hb, hM]
+    ring
+  have hl : l < 1 + l * x v := Nat.lt_one_add_iff.mpr (Nat.le_mul_of_pos_right l (hx v))
+  unfold Nat.ModEq at hρ
+  rw [Nat.zero_mod, Nat.mod_eq_of_lt hl] at hρ
+  -- The representative `1` reduces to `0` in the one-weight case `l = 0`.
+  have h1 := Nat.mod_le 1 (1 + l * x v)
+  intro m _ hmt hH
+  rw [fin_three_sum htu htv huv, Nat.mul_mod_left, mul_mod_of_add_mul ha,
+    mul_mod_of_add_mul hb] at hH
+  simp only [Nat.mul_zero, Nat.zero_add] at hH
+  rw [hM] at hH hmt
+  obtain ⟨c, hc1, hcm, hcu, hcv⟩ :=
+    two_weight_dominates (l := l) hP (hx u) (hx v) (by omega) hmt (by rwa [Nat.add_assoc])
+  refine ⟨c, hc1, hcm, fun k => ?_⟩
   rcases fin_three_eq_or htu htv huv k with rfl | rfl | rfl
   · simp
-  · rw [mul_mod_of_mod_eq hu, mul_mod_of_mod_eq hu, hM]
+  · rw [mul_mod_of_add_mul ha, mul_mod_of_add_mul ha, hM]
     exact hcu
-  · rw [mul_mod_of_mod_eq hv, mul_mod_of_mod_eq hv, hM]
+  · rw [mul_mod_of_add_mul hb, mul_mod_of_add_mul hb, hM]
     exact hcv
+
+/-- For distinct indices `t, u, v`, positive multiplicities `x` and positive `P`, if
+`r t = 1 + x u * P`, `r u = P + r t * a` and `r v = r t * b` for some `a, b`, the two-weight
+argument with `l = 0` gives divisibility and the residue criterion at `t`. -/
+private theorem residueCriterion_one_weight {r x : Fin 3 → ℕ} {t : Fin 3} (u v : Fin 3)
+    (hx : ∀ i, 1 ≤ x i) {P : ℕ} (hP : 0 < P) (hM : r t = 1 + x u * P)
+    (hu : ∃ a, r u = P + r t * a) (hv : ∃ b, r v = r t * b)
+    (h : t ≠ u ∧ t ≠ v ∧ u ≠ v := by decide) : SupportCriterion r x t :=
+  residueCriterion_two_weight u v hx (l := 0) hP (by simp [Nat.modEq_one]) (by simpa using hM)
+    hu (by simpa using hv) h
 
 /-! ### The seven families -/
 
-/-- The conclusion for an explicit support triple, from its divisibility and residue
-criteria. -/
-private theorem reflexive_and_idp_of_triple (x : Fin 3 → ℕ) {r₀ r₁ r₂ : ℕ} (h₀ : 0 < r₀)
-    (h₁ : 0 < r₁) (h₂ : 0 < r₂) (hd₀ : r₀ ∣ 1 + (x 0 * r₀ + x 1 * r₁ + x 2 * r₂))
-    (hd₁ : r₁ ∣ 1 + (x 0 * r₀ + x 1 * r₁ + x 2 * r₂))
-    (hd₂ : r₂ ∣ 1 + (x 0 * r₀ + x 1 * r₁ + x 2 * r₂))
-    (hc₀ : ResidueCriterion ![r₀, r₁, r₂] x 0) (hc₁ : ResidueCriterion ![r₀, r₁, r₂] x 1)
-    (hc₂ : ResidueCriterion ![r₀, r₁, r₂] x 2) :
+/-- If each entry of the support triple divides the total for multiplicities `x` and satisfies
+its residue criterion, the expanded simplex is reflexive and has IDP. -/
+private theorem reflexive_and_idp_of_triple {x : Fin 3 → ℕ} {r₀ r₁ r₂ : ℕ}
+    (h₀ : SupportCriterion ![r₀, r₁, r₂] x 0) (h₁ : SupportCriterion ![r₀, r₁, r₂] x 1)
+    (h₂ : SupportCriterion ![r₀, r₁, r₂] x 2) :
     IsReflexive (weightedSimplexList (expandSupport ![r₀, r₁, r₂] x)) ∧
       HasIDP (weightedSimplexList (expandSupport ![r₀, r₁, r₂] x)) := by
-  apply reflexive_and_idp_of_residueCriterion
-  · intro k
-    fin_cases k
-    · exact h₀
-    · exact h₁
-    · exact h₂
-  · intro k
-    rw [Fin.sum_univ_three]
-    fin_cases k
-    · exact hd₀
-    · exact hd₁
-    · exact hd₂
-  · intro t
-    fin_cases t
-    · exact hc₀
-    · exact hc₁
-    · exact hc₂
-
-/-- Case (i): the support triple `(1, 1 + x₁, (1 + x₁)(1 + x₂))`. -/
-private theorem case_i (x : Fin 3 → ℕ) (hx : ∀ i, 1 ≤ x i) :
-    IsReflexive (weightedSimplexList (expandSupport (threeSupportFamily 0 0 0 x) x)) ∧
-      HasIDP (weightedSimplexList (expandSupport (threeSupportFamily 0 0 0 x) x)) := by
-  have h₀ := hx 0
-  have h₁ := hx 1
-  have h₂ := hx 2
-  have hc₁ : ResidueCriterion ![1, 1 + x 0, (1 + x 0) * (1 + x 1)] x 1 :=
-    residueCriterion_one_weight (t := 1) (u := 0) (w := 2) (by decide) (by decide) (by decide)
-      (P := 1) (show 1 + x 0 = 1 + x 0 * 1 by ring)
-      (show 1 % (1 + x 0) = 1 from mod_eq_of_add_mul (d := 0) (by ring) (by omega))
-      (show (1 + x 0) * (1 + x 1) % (1 + x 0) = 0 from
-        mod_eq_of_add_mul (d := 1 + x 1) (by ring) (by omega))
-  have hc₂ : ResidueCriterion ![1, 1 + x 0, (1 + x 0) * (1 + x 1)] x 2 :=
-    residueCriterion_two_weight (t := 2) (u := 0) (v := 1) (by decide) (by decide) (by decide)
-      (P := 1) (l := 1) le_rfl h₀ h₁
-      (Or.inr (Or.inl (show 1 % (1 + 1 * x 1) = 1 from
-        mod_eq_of_add_mul (d := 0) (by ring) (by omega))))
-      (show (1 + x 0) * (1 + x 1) = (1 + x 0 * 1) * (1 + 1 * x 1) by ring)
-      (show 1 % ((1 + x 0) * (1 + x 1)) = 1 from
-        mod_eq_of_add_mul (d := 0) (by ring) (by nlinarith))
-      (show (1 + x 0) % ((1 + x 0) * (1 + x 1)) = 1 * (1 + x 0 * 1) from
-        mod_eq_of_add_mul (d := 0) (by ring) (by nlinarith))
-  exact reflexive_and_idp_of_triple x (by positivity) (by positivity) (by positivity)
-    ⟨(1 + x 0) * (1 + x 1) * (1 + x 2), by ring⟩ ⟨(1 + x 1) * (1 + x 2), by ring⟩
-    ⟨1 + x 2, by ring⟩ (residueCriterion_of_eq_one rfl) hc₁ hc₂
-
-/-- Case (ii): the support triple `(a, Q, Q a)` with `a = 1 + x₂` and `Q = 1 + x₁ a`. -/
-private theorem case_ii (x : Fin 3 → ℕ) (hx : ∀ i, 1 ≤ x i) :
-    IsReflexive (weightedSimplexList (expandSupport (threeSupportFamily 1 0 0 x) x)) ∧
-      HasIDP (weightedSimplexList (expandSupport (threeSupportFamily 1 0 0 x) x)) := by
-  have h₀ := hx 0
-  have h₁ := hx 1
-  have h₂ := hx 2
-  have hQ : 1 + x 1 < 1 + x 0 * (1 + x 1) := by nlinarith
-  have hc₀ : ResidueCriterion ![1 + x 1, 1 + x 0 * (1 + x 1),
-      (1 + x 0 * (1 + x 1)) * (1 + x 1)] x 0 :=
-    residueCriterion_one_weight (t := 0) (u := 1) (w := 2) (by decide) (by decide) (by decide)
-      (P := 1) (show 1 + x 1 = 1 + x 1 * 1 by ring)
-      (show (1 + x 0 * (1 + x 1)) % (1 + x 1) = 1 from
-        mod_eq_of_add_mul (d := x 0) (by ring) (by omega))
-      (show (1 + x 0 * (1 + x 1)) * (1 + x 1) % (1 + x 1) = 0 from
-        mod_eq_of_add_mul (d := 1 + x 0 * (1 + x 1)) (by ring) (by omega))
-  have hc₁ : ResidueCriterion ![1 + x 1, 1 + x 0 * (1 + x 1),
-      (1 + x 0 * (1 + x 1)) * (1 + x 1)] x 1 :=
-    residueCriterion_one_weight (t := 1) (u := 0) (w := 2) (by decide) (by decide) (by decide)
-      (P := 1 + x 1) (show 1 + x 0 * (1 + x 1) = 1 + x 0 * (1 + x 1) from rfl)
-      (show (1 + x 1) % (1 + x 0 * (1 + x 1)) = 1 + x 1 from
-        mod_eq_of_add_mul (d := 0) (by ring) hQ)
-      (show (1 + x 0 * (1 + x 1)) * (1 + x 1) % (1 + x 0 * (1 + x 1)) = 0 from
-        mod_eq_of_add_mul (d := 1 + x 1) (by ring) (by omega))
-  have hc₂ : ResidueCriterion ![1 + x 1, 1 + x 0 * (1 + x 1),
-      (1 + x 0 * (1 + x 1)) * (1 + x 1)] x 2 :=
-    residueCriterion_two_weight (t := 2) (u := 0) (v := 1) (by decide) (by decide) (by decide)
-      (P := 1 + x 1) (l := 1) (by omega) h₀ h₁
-      (Or.inl (show (1 + x 1) % (1 + 1 * x 1) = 0 from
-        mod_eq_of_add_mul (d := 1) (by ring) (by omega)))
-      (show (1 + x 0 * (1 + x 1)) * (1 + x 1) = (1 + x 0 * (1 + x 1)) * (1 + 1 * x 1) by ring)
-      (show (1 + x 1) % ((1 + x 0 * (1 + x 1)) * (1 + x 1)) = 1 + x 1 from
-        mod_eq_of_add_mul (d := 0) (by ring) (by nlinarith))
-      (show (1 + x 0 * (1 + x 1)) % ((1 + x 0 * (1 + x 1)) * (1 + x 1)) =
-          1 * (1 + x 0 * (1 + x 1)) from
-        mod_eq_of_add_mul (d := 0) (by ring) (by nlinarith))
-  exact reflexive_and_idp_of_triple x (by positivity) (by positivity) (by positivity)
-    ⟨(1 + x 0 * (1 + x 1)) * (1 + x 2), by ring⟩ ⟨(1 + x 1) * (1 + x 2), by ring⟩
-    ⟨1 + x 2, by ring⟩ hc₀ hc₁ hc₂
-
-/-- Case (iii): the support triple `(P, Q, Q (1 + x₂))` with `P = (1 + x₂)(1 + x₃)` and
-`Q = 1 + x₁ P`. -/
-private theorem case_iii (x : Fin 3 → ℕ) (hx : ∀ i, 1 ≤ x i) :
-    IsReflexive (weightedSimplexList (expandSupport (threeSupportFamily 2 0 0 x) x)) ∧
-      HasIDP (weightedSimplexList (expandSupport (threeSupportFamily 2 0 0 x) x)) := by
-  have h₀ := hx 0
-  have h₁ := hx 1
-  have h₂ := hx 2
-  have hP : 1 + x 1 < (1 + x 1) * (1 + x 2) := by nlinarith
-  have hPQ : (1 + x 1) * (1 + x 2) < 1 + x 0 * (1 + x 1) * (1 + x 2) := by nlinarith
-  have hQ : 1 + x 0 * (1 + x 1) * (1 + x 2) < (1 + x 0 * (1 + x 1) * (1 + x 2)) * (1 + x 1) := by
-    nlinarith
-  have hc₀ : ResidueCriterion ![(1 + x 1) * (1 + x 2), 1 + x 0 * (1 + x 1) * (1 + x 2),
-      (1 + x 0 * (1 + x 1) * (1 + x 2)) * (1 + x 1)] x 0 :=
-    residueCriterion_two_weight (t := 0) (u := 1) (v := 2) (by decide) (by decide) (by decide)
-      (P := 1) (l := 1) le_rfl h₁ h₂
-      (Or.inr (Or.inl (show 1 % (1 + 1 * x 2) = 1 from
-        mod_eq_of_add_mul (d := 0) (by ring) (by omega))))
-      (show (1 + x 1) * (1 + x 2) = (1 + x 1 * 1) * (1 + 1 * x 2) by ring)
-      (show (1 + x 0 * (1 + x 1) * (1 + x 2)) % ((1 + x 1) * (1 + x 2)) = 1 from
-        mod_eq_of_add_mul (d := x 0) (by ring) (by omega))
-      (show (1 + x 0 * (1 + x 1) * (1 + x 2)) * (1 + x 1) % ((1 + x 1) * (1 + x 2)) =
-          1 * (1 + x 1 * 1) from
-        mod_eq_of_add_mul (d := x 0 * (1 + x 1)) (by ring) (by omega))
-  have hc₁ : ResidueCriterion ![(1 + x 1) * (1 + x 2), 1 + x 0 * (1 + x 1) * (1 + x 2),
-      (1 + x 0 * (1 + x 1) * (1 + x 2)) * (1 + x 1)] x 1 :=
-    residueCriterion_one_weight (t := 1) (u := 0) (w := 2) (by decide) (by decide) (by decide)
-      (P := (1 + x 1) * (1 + x 2))
-      (show 1 + x 0 * (1 + x 1) * (1 + x 2) = 1 + x 0 * ((1 + x 1) * (1 + x 2)) by ring)
-      (show (1 + x 1) * (1 + x 2) % (1 + x 0 * (1 + x 1) * (1 + x 2)) =
-          (1 + x 1) * (1 + x 2) from mod_eq_of_add_mul (d := 0) (by ring) hPQ)
-      (show (1 + x 0 * (1 + x 1) * (1 + x 2)) * (1 + x 1) % (1 + x 0 * (1 + x 1) * (1 + x 2)) =
-          0 from mod_eq_of_add_mul (d := 1 + x 1) (by ring) (by omega))
-  have hc₂ : ResidueCriterion ![(1 + x 1) * (1 + x 2), 1 + x 0 * (1 + x 1) * (1 + x 2),
-      (1 + x 0 * (1 + x 1) * (1 + x 2)) * (1 + x 1)] x 2 :=
-    residueCriterion_two_weight (t := 2) (u := 0) (v := 1) (by decide) (by decide) (by decide)
-      (P := (1 + x 1) * (1 + x 2)) (l := 1) (by nlinarith) h₀ h₁
-      (Or.inl (show (1 + x 1) * (1 + x 2) % (1 + 1 * x 1) = 0 from
-        mod_eq_of_add_mul (d := 1 + x 2) (by ring) (by omega)))
-      (show (1 + x 0 * (1 + x 1) * (1 + x 2)) * (1 + x 1) =
-          (1 + x 0 * ((1 + x 1) * (1 + x 2))) * (1 + 1 * x 1) by ring)
-      (show (1 + x 1) * (1 + x 2) % ((1 + x 0 * (1 + x 1) * (1 + x 2)) * (1 + x 1)) =
-          (1 + x 1) * (1 + x 2) from mod_eq_of_add_mul (d := 0) (by ring) (by omega))
-      (show (1 + x 0 * (1 + x 1) * (1 + x 2)) % ((1 + x 0 * (1 + x 1) * (1 + x 2)) * (1 + x 1)) =
-          1 * (1 + x 0 * ((1 + x 1) * (1 + x 2))) from
-        mod_eq_of_add_mul (d := 0) (by ring) (by nlinarith))
-  exact reflexive_and_idp_of_triple x (by positivity) (by positivity) (by positivity)
-    ⟨1 + x 0 * (1 + x 1) * (1 + x 2), by ring⟩ ⟨(1 + x 1) * (1 + x 2), by ring⟩
-    ⟨1 + x 2, by ring⟩ hc₀ hc₁ hc₂
-
-/-- Case (iv): the support triple `(1, (1 + x₁)(1 + x₃), (1 + x₁)(1 + x₂(1 + x₃)))`. -/
-private theorem case_iv (x : Fin 3 → ℕ) (hx : ∀ i, 1 ≤ x i) :
-    IsReflexive (weightedSimplexList (expandSupport (threeSupportFamily 3 0 0 x) x)) ∧
-      HasIDP (weightedSimplexList (expandSupport (threeSupportFamily 3 0 0 x) x)) := by
-  have h₀ := hx 0
-  have h₁ := hx 1
-  have h₂ := hx 2
-  have ha : 1 + x 2 < 1 + x 1 * (1 + x 2) := by nlinarith
-  have hc₁ : ResidueCriterion ![1, (1 + x 0) * (1 + x 2), (1 + x 0) * (1 + x 1 * (1 + x 2))] x 1 :=
-    residueCriterion_two_weight (t := 1) (u := 0) (v := 2) (by decide) (by decide) (by decide)
-      (P := 1) (l := 1) le_rfl h₀ h₂
-      (Or.inr (Or.inl (show 1 % (1 + 1 * x 2) = 1 from
-        mod_eq_of_add_mul (d := 0) (by ring) (by omega))))
-      (show (1 + x 0) * (1 + x 2) = (1 + x 0 * 1) * (1 + 1 * x 2) by ring)
-      (show 1 % ((1 + x 0) * (1 + x 2)) = 1 from
-        mod_eq_of_add_mul (d := 0) (by ring) (by nlinarith))
-      (show (1 + x 0) * (1 + x 1 * (1 + x 2)) % ((1 + x 0) * (1 + x 2)) = 1 * (1 + x 0 * 1) from
-        mod_eq_of_add_mul (d := x 1) (by ring) (by nlinarith))
-  have hc₂ : ResidueCriterion ![1, (1 + x 0) * (1 + x 2), (1 + x 0) * (1 + x 1 * (1 + x 2))] x 2 :=
-    residueCriterion_two_weight (t := 2) (u := 0) (v := 1) (by decide) (by decide) (by decide)
-      (P := 1) (l := 1 + x 2) le_rfl h₀ h₁
-      (Or.inr (Or.inl (show 1 % (1 + (1 + x 2) * x 1) = 1 from
-        mod_eq_of_add_mul (d := 0) (by ring) (by nlinarith))))
-      (show (1 + x 0) * (1 + x 1 * (1 + x 2)) = (1 + x 0 * 1) * (1 + (1 + x 2) * x 1) by ring)
-      (show 1 % ((1 + x 0) * (1 + x 1 * (1 + x 2))) = 1 from
-        mod_eq_of_add_mul (d := 0) (by ring) (by nlinarith))
-      (show (1 + x 0) * (1 + x 2) % ((1 + x 0) * (1 + x 1 * (1 + x 2))) =
-          (1 + x 2) * (1 + x 0 * 1) from
-        mod_eq_of_add_mul (d := 0) (by ring) (by nlinarith))
-  exact reflexive_and_idp_of_triple x (by positivity) (by positivity) (by positivity)
-    ⟨(1 + x 0) * (1 + x 1 * (1 + x 2)) * (1 + x 2), by ring⟩ ⟨1 + x 1 * (1 + x 2), by ring⟩
-    ⟨1 + x 2, by ring⟩ (residueCriterion_of_eq_one rfl) hc₁ hc₂
-
-/-- Case (v): the support triple `(R, (1 + x₃) S, S R)` with `R = 1 + (1 + x₃) x₂` and
-`S = 1 + x₁ R`. -/
-private theorem case_v (x : Fin 3 → ℕ) (hx : ∀ i, 1 ≤ x i) :
-    IsReflexive (weightedSimplexList (expandSupport (threeSupportFamily 4 0 0 x) x)) ∧
-      HasIDP (weightedSimplexList (expandSupport (threeSupportFamily 4 0 0 x) x)) := by
-  have h₀ := hx 0
-  have h₁ := hx 1
-  have h₂ := hx 2
-  have hR : 1 + x 2 < 1 + (1 + x 2) * x 1 := by nlinarith
-  have hRS : 1 + (1 + x 2) * x 1 < 1 + x 0 * (1 + (1 + x 2) * x 1) := by nlinarith
-  have hS : 1 + x 0 * (1 + (1 + x 2) * x 1) <
-      (1 + x 2) * (1 + x 0 * (1 + (1 + x 2) * x 1)) := by nlinarith
-  have hc₀ : ResidueCriterion ![1 + (1 + x 2) * x 1, (1 + x 2) * (1 + x 0 * (1 + (1 + x 2) * x 1)),
-      (1 + (1 + (1 + x 2) * x 1) * x 0) * (1 + (1 + x 2) * x 1)] x 0 :=
-    residueCriterion_one_weight (t := 0) (u := 1) (w := 2) (by decide) (by decide) (by decide)
-      (P := 1 + x 2) (show 1 + (1 + x 2) * x 1 = 1 + x 1 * (1 + x 2) by ring)
-      (show (1 + x 2) * (1 + x 0 * (1 + (1 + x 2) * x 1)) % (1 + (1 + x 2) * x 1) = 1 + x 2 from
-        mod_eq_of_add_mul (d := (1 + x 2) * x 0) (by ring) hR)
-      (show (1 + (1 + (1 + x 2) * x 1) * x 0) * (1 + (1 + x 2) * x 1) % (1 + (1 + x 2) * x 1) =
-          0 from mod_eq_of_add_mul (d := 1 + (1 + (1 + x 2) * x 1) * x 0) (by ring) (by omega))
-  have hc₁ : ResidueCriterion ![1 + (1 + x 2) * x 1, (1 + x 2) * (1 + x 0 * (1 + (1 + x 2) * x 1)),
-      (1 + (1 + (1 + x 2) * x 1) * x 0) * (1 + (1 + x 2) * x 1)] x 1 :=
-    residueCriterion_two_weight (t := 1) (u := 0) (v := 2) (by decide) (by decide) (by decide)
-      (P := 1 + (1 + x 2) * x 1) (l := 1) (by omega) h₀ h₂
-      (Or.inr (Or.inl (show (1 + (1 + x 2) * x 1) % (1 + 1 * x 2) = 1 from
-        mod_eq_of_add_mul (d := x 1) (by ring) (by omega))))
-      (show (1 + x 2) * (1 + x 0 * (1 + (1 + x 2) * x 1)) =
-          (1 + x 0 * (1 + (1 + x 2) * x 1)) * (1 + 1 * x 2) by ring)
-      (show (1 + (1 + x 2) * x 1) % ((1 + x 2) * (1 + x 0 * (1 + (1 + x 2) * x 1))) =
-          1 + (1 + x 2) * x 1 from mod_eq_of_add_mul (d := 0) (by ring) (by omega))
-      (show (1 + (1 + (1 + x 2) * x 1) * x 0) * (1 + (1 + x 2) * x 1) %
-          ((1 + x 2) * (1 + x 0 * (1 + (1 + x 2) * x 1))) =
-          1 * (1 + x 0 * (1 + (1 + x 2) * x 1)) from
-        mod_eq_of_add_mul (d := x 1) (by ring) (by omega))
-  have hc₂ : ResidueCriterion ![1 + (1 + x 2) * x 1, (1 + x 2) * (1 + x 0 * (1 + (1 + x 2) * x 1)),
-      (1 + (1 + (1 + x 2) * x 1) * x 0) * (1 + (1 + x 2) * x 1)] x 2 :=
-    residueCriterion_two_weight (t := 2) (u := 0) (v := 1) (by decide) (by decide) (by decide)
-      (P := 1 + (1 + x 2) * x 1) (l := 1 + x 2) (by omega) h₀ h₁
-      (Or.inl (show (1 + (1 + x 2) * x 1) % (1 + (1 + x 2) * x 1) = 0 from Nat.mod_self _))
-      (show (1 + (1 + (1 + x 2) * x 1) * x 0) * (1 + (1 + x 2) * x 1) =
-          (1 + x 0 * (1 + (1 + x 2) * x 1)) * (1 + (1 + x 2) * x 1) by ring)
-      (show (1 + (1 + x 2) * x 1) % ((1 + (1 + (1 + x 2) * x 1) * x 0) * (1 + (1 + x 2) * x 1)) =
-          1 + (1 + x 2) * x 1 from mod_eq_of_add_mul (d := 0) (by ring) (by nlinarith))
-      (show (1 + x 2) * (1 + x 0 * (1 + (1 + x 2) * x 1)) %
-          ((1 + (1 + (1 + x 2) * x 1) * x 0) * (1 + (1 + x 2) * x 1)) =
-          (1 + x 2) * (1 + x 0 * (1 + (1 + x 2) * x 1)) from
-        mod_eq_of_add_mul (d := 0) (by ring) (by nlinarith))
-  exact reflexive_and_idp_of_triple x (by positivity) (by positivity) (by positivity)
-    ⟨(1 + x 0 * (1 + (1 + x 2) * x 1)) * (1 + x 2), by ring⟩ ⟨1 + (1 + x 2) * x 1, by ring⟩
-    ⟨1 + x 2, by ring⟩ hc₀ hc₁ hc₂
-
-/-- Case (vi): the support triple `(T, (1 + x₃) S, S R)` with `R = 1 + (1 + x₃) x₂`,
-`T = (1 + x₃) R` and `S = 1 + x₁ T`. -/
-private theorem case_vi (x : Fin 3 → ℕ) (hx : ∀ i, 1 ≤ x i) :
-    IsReflexive (weightedSimplexList (expandSupport (threeSupportFamily 5 0 0 x) x)) ∧
-      HasIDP (weightedSimplexList (expandSupport (threeSupportFamily 5 0 0 x) x)) := by
-  have h₀ := hx 0
-  have h₁ := hx 1
-  have h₂ := hx 2
-  have hR : 1 + x 2 < 1 + (1 + x 2) * x 1 := by nlinarith
-  have hRT : 1 + (1 + x 2) * x 1 < (1 + x 2) * (1 + (1 + x 2) * x 1) := by nlinarith
-  have hTS : (1 + x 2) * (1 + (1 + x 2) * x 1) <
-      1 + x 0 * ((1 + x 2) * (1 + (1 + x 2) * x 1)) := by nlinarith
-  have hS : 1 + x 0 * ((1 + x 2) * (1 + (1 + x 2) * x 1)) <
-      (1 + x 2) * (1 + x 0 * ((1 + x 2) * (1 + (1 + x 2) * x 1))) := by nlinarith
-  have hc₀ : ResidueCriterion ![(1 + x 2) * (1 + (1 + x 2) * x 1),
-      (1 + x 2) * (1 + x 0 * (1 + x 2) * (1 + (1 + x 2) * x 1)),
-      (1 + (1 + x 2) * (1 + (1 + x 2) * x 1) * x 0) * (1 + (1 + x 2) * x 1)] x 0 :=
-    residueCriterion_two_weight (t := 0) (u := 1) (v := 2) (by decide) (by decide) (by decide)
-      (P := 1 + x 2) (l := 1) (by omega) h₁ h₂
-      (Or.inl (show (1 + x 2) % (1 + 1 * x 2) = 0 from
-        mod_eq_of_add_mul (d := 1) (by ring) (by omega)))
-      (show (1 + x 2) * (1 + (1 + x 2) * x 1) = (1 + x 1 * (1 + x 2)) * (1 + 1 * x 2) by ring)
-      (show (1 + x 2) * (1 + x 0 * (1 + x 2) * (1 + (1 + x 2) * x 1)) %
-          ((1 + x 2) * (1 + (1 + x 2) * x 1)) = 1 + x 2 from
-        mod_eq_of_add_mul (d := (1 + x 2) * x 0) (by ring) (by nlinarith))
-      (show (1 + (1 + x 2) * (1 + (1 + x 2) * x 1) * x 0) * (1 + (1 + x 2) * x 1) %
-          ((1 + x 2) * (1 + (1 + x 2) * x 1)) = 1 * (1 + x 1 * (1 + x 2)) from
-        mod_eq_of_add_mul (d := x 0 * (1 + (1 + x 2) * x 1)) (by ring) (by nlinarith))
-  have hc₁ : ResidueCriterion ![(1 + x 2) * (1 + (1 + x 2) * x 1),
-      (1 + x 2) * (1 + x 0 * (1 + x 2) * (1 + (1 + x 2) * x 1)),
-      (1 + (1 + x 2) * (1 + (1 + x 2) * x 1) * x 0) * (1 + (1 + x 2) * x 1)] x 1 :=
-    residueCriterion_two_weight (t := 1) (u := 0) (v := 2) (by decide) (by decide) (by decide)
-      (P := (1 + x 2) * (1 + (1 + x 2) * x 1)) (l := 1) (by nlinarith) h₀ h₂
-      (Or.inl (show (1 + x 2) * (1 + (1 + x 2) * x 1) % (1 + 1 * x 2) = 0 from
-        mod_eq_of_add_mul (d := 1 + (1 + x 2) * x 1) (by ring) (by omega)))
-      (show (1 + x 2) * (1 + x 0 * (1 + x 2) * (1 + (1 + x 2) * x 1)) =
-          (1 + x 0 * ((1 + x 2) * (1 + (1 + x 2) * x 1))) * (1 + 1 * x 2) by ring)
-      (show (1 + x 2) * (1 + (1 + x 2) * x 1) %
-          ((1 + x 2) * (1 + x 0 * (1 + x 2) * (1 + (1 + x 2) * x 1))) =
-          (1 + x 2) * (1 + (1 + x 2) * x 1) from
-        mod_eq_of_add_mul (d := 0) (by ring) (by nlinarith))
-      (show (1 + (1 + x 2) * (1 + (1 + x 2) * x 1) * x 0) * (1 + (1 + x 2) * x 1) %
-          ((1 + x 2) * (1 + x 0 * (1 + x 2) * (1 + (1 + x 2) * x 1))) =
-          1 * (1 + x 0 * ((1 + x 2) * (1 + (1 + x 2) * x 1))) from
-        mod_eq_of_add_mul (d := x 1) (by ring) (by nlinarith))
-  have hc₂ : ResidueCriterion ![(1 + x 2) * (1 + (1 + x 2) * x 1),
-      (1 + x 2) * (1 + x 0 * (1 + x 2) * (1 + (1 + x 2) * x 1)),
-      (1 + (1 + x 2) * (1 + (1 + x 2) * x 1) * x 0) * (1 + (1 + x 2) * x 1)] x 2 :=
-    residueCriterion_two_weight (t := 2) (u := 0) (v := 1) (by decide) (by decide) (by decide)
-      (P := (1 + x 2) * (1 + (1 + x 2) * x 1)) (l := 1 + x 2) (by nlinarith) h₀ h₁
-      (Or.inl (show (1 + x 2) * (1 + (1 + x 2) * x 1) % (1 + (1 + x 2) * x 1) = 0 from
-        mod_eq_of_add_mul (d := 1 + x 2) (by ring) (by omega)))
-      (show (1 + (1 + x 2) * (1 + (1 + x 2) * x 1) * x 0) * (1 + (1 + x 2) * x 1) =
-          (1 + x 0 * ((1 + x 2) * (1 + (1 + x 2) * x 1))) * (1 + (1 + x 2) * x 1) by ring)
-      (show (1 + x 2) * (1 + (1 + x 2) * x 1) %
-          ((1 + (1 + x 2) * (1 + (1 + x 2) * x 1) * x 0) * (1 + (1 + x 2) * x 1)) =
-          (1 + x 2) * (1 + (1 + x 2) * x 1) from
-        mod_eq_of_add_mul (d := 0) (by ring) (by nlinarith))
-      (show (1 + x 2) * (1 + x 0 * (1 + x 2) * (1 + (1 + x 2) * x 1)) %
-          ((1 + (1 + x 2) * (1 + (1 + x 2) * x 1) * x 0) * (1 + (1 + x 2) * x 1)) =
-          (1 + x 2) * (1 + x 0 * ((1 + x 2) * (1 + (1 + x 2) * x 1))) from
-        mod_eq_of_add_mul (d := 0) (by ring) (by nlinarith))
-  exact reflexive_and_idp_of_triple x (by positivity) (by positivity) (by positivity)
-    ⟨1 + x 0 * ((1 + x 2) * (1 + (1 + x 2) * x 1)), by ring⟩ ⟨1 + (1 + x 2) * x 1, by ring⟩
-    ⟨1 + x 2, by ring⟩ hc₀ hc₁ hc₂
-
-/-- Case (vii): the support triple `(1 + x₃, (1 + x₃) A, A R)` with `A = 1 + (1 + x₃) x₁` and
-`R = 1 + (1 + x₃) x₂`. -/
-private theorem case_vii (x : Fin 3 → ℕ) (hx : ∀ i, 1 ≤ x i) :
-    IsReflexive (weightedSimplexList (expandSupport (threeSupportFamily 6 0 0 x) x)) ∧
-      HasIDP (weightedSimplexList (expandSupport (threeSupportFamily 6 0 0 x) x)) := by
-  have h₀ := hx 0
-  have h₁ := hx 1
-  have h₂ := hx 2
-  have hR : 1 + x 2 < 1 + (1 + x 2) * x 1 := by nlinarith
-  have hA : 1 + x 2 < 1 + x 0 * (1 + x 2) := by nlinarith
-  have hA' : 1 + x 0 * (1 + x 2) < (1 + x 2) * (1 + x 0 * (1 + x 2)) := by nlinarith
-  have hc₀ : ResidueCriterion ![1 + x 2, (1 + x 2) * (1 + x 0 * (1 + x 2)),
-      (1 + (1 + x 2) * x 0) * (1 + (1 + x 2) * x 1)] x 0 :=
-    residueCriterion_one_weight (t := 0) (u := 2) (w := 1) (by decide) (by decide) (by decide)
-      (P := 1) (show 1 + x 2 = 1 + x 2 * 1 by ring)
-      (show (1 + (1 + x 2) * x 0) * (1 + (1 + x 2) * x 1) % (1 + x 2) = 1 from
-        mod_eq_of_add_mul (d := x 0 + x 1 + (1 + x 2) * x 0 * x 1) (by ring) (by omega))
-      (show (1 + x 2) * (1 + x 0 * (1 + x 2)) % (1 + x 2) = 0 from
-        mod_eq_of_add_mul (d := 1 + x 0 * (1 + x 2)) (by ring) (by omega))
-  have hc₁ : ResidueCriterion ![1 + x 2, (1 + x 2) * (1 + x 0 * (1 + x 2)),
-      (1 + (1 + x 2) * x 0) * (1 + (1 + x 2) * x 1)] x 1 :=
-    residueCriterion_two_weight (t := 1) (u := 0) (v := 2) (by decide) (by decide) (by decide)
-      (P := 1 + x 2) (l := 1) (by omega) h₀ h₂
-      (Or.inl (show (1 + x 2) % (1 + 1 * x 2) = 0 from
-        mod_eq_of_add_mul (d := 1) (by ring) (by omega)))
-      (show (1 + x 2) * (1 + x 0 * (1 + x 2)) = (1 + x 0 * (1 + x 2)) * (1 + 1 * x 2) by ring)
-      (show (1 + x 2) % ((1 + x 2) * (1 + x 0 * (1 + x 2))) = 1 + x 2 from
-        mod_eq_of_add_mul (d := 0) (by ring) (by omega))
-      (show (1 + (1 + x 2) * x 0) * (1 + (1 + x 2) * x 1) % ((1 + x 2) * (1 + x 0 * (1 + x 2))) =
-          1 * (1 + x 0 * (1 + x 2)) from
-        mod_eq_of_add_mul (d := x 1) (by ring) (by omega))
-  have hc₂ : ResidueCriterion ![1 + x 2, (1 + x 2) * (1 + x 0 * (1 + x 2)),
-      (1 + (1 + x 2) * x 0) * (1 + (1 + x 2) * x 1)] x 2 :=
-    residueCriterion_two_weight (t := 2) (u := 0) (v := 1) (by decide) (by decide) (by decide)
-      (P := 1 + x 2) (l := 1 + x 2) (by omega) h₀ h₁
-      (Or.inr (Or.inr (show (1 + x 2) % (1 + (1 + x 2) * x 1) = 1 + x 2 from
-        mod_eq_of_add_mul (d := 0) (by ring) hR)))
-      (show (1 + (1 + x 2) * x 0) * (1 + (1 + x 2) * x 1) =
-          (1 + x 0 * (1 + x 2)) * (1 + (1 + x 2) * x 1) by ring)
-      (show (1 + x 2) % ((1 + (1 + x 2) * x 0) * (1 + (1 + x 2) * x 1)) = 1 + x 2 from
-        mod_eq_of_add_mul (d := 0) (by ring) (by nlinarith))
-      (show (1 + x 2) * (1 + x 0 * (1 + x 2)) % ((1 + (1 + x 2) * x 0) * (1 + (1 + x 2) * x 1)) =
-          (1 + x 2) * (1 + x 0 * (1 + x 2)) from
-        mod_eq_of_add_mul (d := 0) (by ring) (by nlinarith))
-  exact reflexive_and_idp_of_triple x (by positivity) (by positivity) (by positivity)
-    ⟨(1 + (1 + x 2) * x 0) * (1 + (1 + x 2) * x 1), by ring⟩ ⟨1 + (1 + x 2) * x 1, by ring⟩
-    ⟨1 + x 2, by ring⟩ hc₀ hc₁ hc₂
+  have h : ∀ i, SupportCriterion ![r₀, r₁, r₂] x i :=
+    Fin.forall_fin_succ.mpr ⟨h₀, Fin.forall_fin_two.mpr ⟨h₁, h₂⟩⟩
+  exact reflexive_and_idp_of_residueCriterion _ _
+    (fun i => Nat.pos_of_dvd_of_pos (h i).1 (by positivity)) (fun i => (h i).1) (fun i => (h i).2)
 
 /-- **Cases (i)–(vii) of the three-support family give IDP reflexive simplices.** Let
 $x = (x_1, x_2, x_3)$ be positive integers, and let $r = (r_1, r_2, r_3)$ be the support triple
@@ -987,13 +664,76 @@ public theorem first_seven_three_supported_families_are_idp (x : Fin 3 → ℕ)
     (hxpos : ∀ i, 1 ≤ x i) (c : Fin 7) :
     IsReflexive (weightedSimplexList (expandSupport (threeSupportFamily c.val 0 0 x) x)) ∧
     HasIDP (weightedSimplexList (expandSupport (threeSupportFamily c.val 0 0 x) x)) := by
+  -- At each support index give the other two indices, the residue parameters and the two
+  -- quotients. The same division identities establish both divisibility and residue dominance.
   fin_cases c
-  · exact case_i x hxpos
-  · exact case_ii x hxpos
-  · exact case_iii x hxpos
-  · exact case_iv x hxpos
-  · exact case_v x hxpos
-  · exact case_vi x hxpos
-  · exact case_vii x hxpos
+  · -- (i)
+    refine reflexive_and_idp_of_triple (residueCriterion_of_eq_one rfl)
+      (residueCriterion_one_weight 0 2 hxpos (P := 1) one_pos ?_ ⟨0, ?_⟩ ⟨1 + x 1, ?_⟩)
+      (residueCriterion_two_weight 0 1 hxpos (P := 1) (l := 1) one_pos (by simp [Nat.ModEq])
+        ?_ ⟨0, ?_⟩ ⟨0, ?_⟩)
+    all_goals simp [Matrix.cons_val_two]
+  · -- (ii)
+    let a := 1 + x 1
+    refine reflexive_and_idp_of_triple
+      (residueCriterion_one_weight 1 2 hxpos (P := 1) one_pos
+        ?_ ⟨x 0, ?_⟩ ⟨1 + x 0 * a, ?_⟩)
+      (residueCriterion_one_weight 0 2 hxpos (P := a) (by positivity) ?_ ⟨0, ?_⟩ ⟨a, ?_⟩)
+      (residueCriterion_two_weight 0 1 hxpos (P := a) (l := 1) (by positivity)
+        (by simp [a]) ?_ ⟨0, ?_⟩ ⟨0, ?_⟩)
+    all_goals simp [Matrix.cons_val_two, a]
+    all_goals ring
+  · -- (iii)
+    let P := (1 + x 1) * (1 + x 2)
+    refine reflexive_and_idp_of_triple
+      (residueCriterion_two_weight 1 2 hxpos (P := 1) (l := 1) one_pos (by simp [Nat.ModEq])
+        ?_ ⟨x 0, ?_⟩ ⟨x 0 * (1 + x 1), ?_⟩)
+      (residueCriterion_one_weight 0 2 hxpos (P := P) (by positivity) ?_ ⟨0, ?_⟩ ⟨1 + x 1, ?_⟩)
+      (residueCriterion_two_weight 0 1 hxpos (P := P) (l := 1) (by positivity)
+        (by simp [P, Nat.ModEq]) ?_ ⟨0, ?_⟩ ⟨0, ?_⟩)
+    all_goals simp [Matrix.cons_val_two, P]
+    all_goals ring
+  · -- (iv)
+    refine reflexive_and_idp_of_triple (residueCriterion_of_eq_one rfl)
+      (residueCriterion_two_weight 0 2 hxpos (P := 1) (l := 1) one_pos (by simp [Nat.ModEq])
+        ?_ ⟨0, ?_⟩ ⟨x 1, ?_⟩)
+      (residueCriterion_two_weight 0 1 hxpos (P := 1) (l := 1 + x 2) one_pos (by simp [Nat.ModEq])
+        ?_ ⟨0, ?_⟩ ⟨0, ?_⟩)
+    all_goals simp [Matrix.cons_val_two]
+    all_goals ring
+  · -- (v)
+    let R := 1 + (1 + x 2) * x 1
+    refine reflexive_and_idp_of_triple
+      (residueCriterion_one_weight 1 2 hxpos (P := 1 + x 2) (by positivity)
+        ?_ ⟨(1 + x 2) * x 0, ?_⟩ ⟨1 + R * x 0, ?_⟩)
+      (residueCriterion_two_weight 0 2 hxpos (P := R) (l := 1) (by positivity)
+        (by simp [R, Nat.ModEq]) ?_ ⟨0, ?_⟩ ⟨x 1, ?_⟩)
+      (residueCriterion_two_weight 0 1 hxpos (P := R) (l := 1 + x 2) (by positivity)
+        (by simp [R]) ?_ ⟨0, ?_⟩ ⟨0, ?_⟩)
+    all_goals simp [Matrix.cons_val_two, R]
+    all_goals ring
+  · -- (vi)
+    let R := 1 + (1 + x 2) * x 1
+    let T := (1 + x 2) * R
+    refine reflexive_and_idp_of_triple
+      (residueCriterion_two_weight 1 2 hxpos (P := 1 + x 2) (l := 1) (by positivity)
+        (by simp) ?_ ⟨(1 + x 2) * x 0, ?_⟩ ⟨x 0 * R, ?_⟩)
+      (residueCriterion_two_weight 0 2 hxpos (P := T) (l := 1) (by positivity)
+        (by simp [T, Nat.ModEq]) ?_ ⟨0, ?_⟩ ⟨x 1, ?_⟩)
+      (residueCriterion_two_weight 0 1 hxpos (P := T) (l := 1 + x 2) (by positivity)
+        (by simp [T, R, Nat.ModEq]) ?_ ⟨0, ?_⟩ ⟨0, ?_⟩)
+    all_goals simp [Matrix.cons_val_two, T, R]
+    all_goals ring
+  · -- (vii)
+    let a := 1 + x 2
+    refine reflexive_and_idp_of_triple
+      (residueCriterion_one_weight 2 1 hxpos (P := 1) one_pos
+        ?_ ⟨x 0 + x 1 + a * x 0 * x 1, ?_⟩ ⟨1 + x 0 * a, ?_⟩)
+      (residueCriterion_two_weight 0 2 hxpos (P := a) (l := 1) (by positivity)
+        (by simp [a]) ?_ ⟨0, ?_⟩ ⟨x 1, ?_⟩)
+      (residueCriterion_two_weight 0 1 hxpos (P := a) (l := a) (by positivity)
+        (by simp [Nat.ModEq]) ?_ ⟨0, ?_⟩ ⟨0, ?_⟩)
+    all_goals simp [Matrix.cons_val_two, a]
+    all_goals ring
 
 end MetaMathlibExt
