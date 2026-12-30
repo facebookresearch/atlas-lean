@@ -9,28 +9,31 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.ComplexTorusTorsors
-import Mathlib.Algebra.Category.ModuleCat.Adjunctions
 import Mathlib.Algebra.Homology.Embedding.StupidTrunc
 import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
 import Mathlib.AlgebraicGeometry.AlgClosed.Basic
 import Mathlib.AlgebraicTopology.SimplicialSet.CategoryWithFibrations
 import Mathlib.AlgebraicTopology.SingularHomology.HomotopyInvariance
+import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.Calculus.ImplicitFunction.ProdDomain
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.Convex.Contractible
 import Mathlib.CategoryTheory.Preadditive.Yoneda.Injective
 import Mathlib.CategoryTheory.Preadditive.Yoneda.Limits
 import Mathlib.RingTheory.MvPolynomial.Symmetric.Eval
 import Mathlib.RingTheory.NoetherNormalization
 import Mathlib.Topology.Algebra.MvPolynomial
+import MathlibExt.Algebra.Homology.QuasiIsoElements
+import MathlibExt.AlgebraicGeometry.ComplexPointsAffine
+import MathlibExt.AlgebraicTopology.SimplicialSet.Realization.BoundaryEmbedding
+import MathlibExt.AlgebraicTopology.SimplicialSet.Realization.Deformation
 import MathlibExt.AlgebraicTopology.SimplicialSet.Realization.HornLifting
 import MathlibExt.AlgebraicTopology.SimplicialSet.Realization.Points
 import MathlibExt.AlgebraicTopology.SingularHomology.RealizationComparison
 import MathlibExt.AlgebraicTopology.SingularHomology.SmallChains.TwoSetQuasiIso
 import MathlibExt.Analysis.Calculus.MvPolynomial
-import MathlibExt.Analysis.Convex.StdSimplexHull
 import MathlibExt.Topology.Convenient.StdSimplexRadialBoundary
 import MathlibExt.Topology.FiberBundle.SerreLifting
+import MathlibExt.Topology.Sheaves.ExactNearCompact
 
 /-!
 # Borel comparison for `Gm`-torsors over complex varieties
@@ -397,23 +400,23 @@ private theorem eventually_realRoots {T : Type*} [TopologicalSpace T] (p : T →
   have himg : R.image σ = S := Finset.eq_of_subset_of_card_le
     (Finset.image_subset_iff.mpr fun r hr ↦ Multiset.mem_toFinset.mpr (hσ r hr))
     (by rw [Finset.card_image_of_injOn hinj, hcard])
-  have hstar (z : ℂ) : ‖(starRingEnd ℂ) z‖ = ‖z‖ := RCLike.norm_conj z
+  have hconj {a b : ℂ} (ha : a ∈ R) (hb : b ∈ R) (h : (starRingEnd ℂ) (σ a) = σ b) :
+      (starRingEnd ℂ) a = b := by
+    refine hsep _ (Multiset.mem_toFinset.mpr (conj_mem_aroots _ _ (Multiset.mem_toFinset.mp ha)))
+      b hb ?_
+    have h1 : ‖(starRingEnd ℂ) (σ a) - (starRingEnd ℂ) a‖ < δ := by
+      rw [← map_sub, RCLike.norm_conj]
+      exact hσδ a ha
+    calc ‖(starRingEnd ℂ) a - b‖ =
+          ‖(σ b - b) - ((starRingEnd ℂ) (σ a) - (starRingEnd ℂ) a)‖ := by rw [h]; congr 1; ring
+      _ ≤ ‖σ b - b‖ + ‖(starRingEnd ℂ) (σ a) - (starRingEnd ℂ) a‖ := norm_sub_le _ _
+      _ < 2 * δ := by linarith [hσδ b hb]
   have hreal (r : ℝ) (hr : (r : ℂ) ∈ R) : ((σ r).re : ℂ) = σ r := by
     have hmem : (starRingEnd ℂ) (σ r) ∈ S :=
       Multiset.mem_toFinset.mpr (conj_mem_aroots _ _ (hσ r hr))
     rw [← himg] at hmem
     obtain ⟨b, hb, hbσ⟩ := Finset.mem_image.mp hmem
-    have hbr : (r : ℂ) = b := by
-      refine hsep _ hr b hb ?_
-      have h1 : ‖(starRingEnd ℂ) (σ r) - r‖ < δ := by
-        have : (starRingEnd ℂ) (σ r) - r = (starRingEnd ℂ) (σ r - r) := by simp
-        rw [this, hstar]
-        exact hσδ r hr
-      calc ‖(r : ℂ) - b‖ = ‖(σ b - b) - ((starRingEnd ℂ) (σ r) - r)‖ := by
-            rw [hbσ]; congr 1; ring
-        _ ≤ ‖σ b - b‖ + ‖(starRingEnd ℂ) (σ r) - r‖ := norm_sub_le _ _
-        _ < 2 * δ := by linarith [hσδ b hb]
-    rw [← hbr] at hbσ
+    rw [← hconj hr hb hbσ.symm, Complex.conj_ofReal] at hbσ
     exact Complex.conj_eq_iff_re.mp hbσ.symm
   have hmemR (r : (p t₀).roots.toFinset) : ((r : ℝ) : ℂ) ∈ R :=
     Multiset.mem_toFinset.mpr ((mem_roots_iff_mem_aroots _ _).mp r.2)
@@ -431,20 +434,8 @@ private theorem eventually_realRoots {T : Type*} [TopologicalSpace T] (p : T →
         Multiset.mem_toFinset.mpr ((mem_roots_iff_mem_aroots _ _).mp s.2)
       rw [← himg] at hs
       obtain ⟨z, hz, hzs⟩ := Finset.mem_image.mp hs
-      have hz' : (starRingEnd ℂ) z ∈ R :=
-        Multiset.mem_toFinset.mpr (conj_mem_aroots _ _ (Multiset.mem_toFinset.mp hz))
-      have hzz : (starRingEnd ℂ) z = z := by
-        refine hsep _ hz' z hz ?_
-        have h1 : ‖(s : ℂ) - z‖ < δ := hzs ▸ hσδ z hz
-        have h2 : ‖(s : ℂ) - (starRingEnd ℂ) z‖ < δ := by
-          have : ((s : ℝ) : ℂ) - (starRingEnd ℂ) z = (starRingEnd ℂ) ((s : ℂ) - z) := by simp
-          rw [this, hstar]
-          exact h1
-        calc ‖(starRingEnd ℂ) z - z‖ = ‖((s : ℂ) - z) - ((s : ℂ) - (starRingEnd ℂ) z)‖ := by
-              congr 1; ring
-          _ ≤ ‖(s : ℂ) - z‖ + ‖(s : ℂ) - (starRingEnd ℂ) z‖ := norm_sub_le _ _
-          _ < 2 * δ := by linarith
-      have hzre : (z.re : ℂ) = z := Complex.conj_eq_iff_re.mp hzz
+      have hzre : (z.re : ℂ) = z :=
+        Complex.conj_eq_iff_re.mp (hconj hz hz (by rw [hzs, Complex.conj_ofReal]))
       refine ⟨⟨z.re, (mem_roots_iff_mem_aroots _ _).mpr
         (by rw [hzre]; exact Multiset.mem_toFinset.mp hz)⟩, Subtype.ext ?_⟩
       change (σ (z.re : ℂ)).re = s
@@ -480,6 +471,12 @@ private theorem nth_lt {K : Finset ℝ} {i j : ℕ} (hij : i < j) (hj : j < K.ca
   rw [nth, nth, dite_eq_left hj, dite_eq_left (hij.trans hj)]
   exact (K.orderEmbOfFin rfl).strictMono hij
 
+/-- For `i ≤ j` with `j` less than the cardinality of `K`, the `i`-th smallest element of `K` is at
+most the `j`-th smallest one. -/
+private theorem nth_le {K : Finset ℝ} {i j : ℕ} (hij : i ≤ j) (hj : j < K.card) :
+    nth K i ≤ nth K j :=
+  hij.eq_or_lt.elim (fun h ↦ h ▸ le_rfl) fun h ↦ (nth_lt h hj).le
+
 private theorem exists_nth {K : Finset ℝ} {x : ℝ} (hx : x ∈ K) :
     ∃ i, i < K.card ∧ nth K i = x := by
   have h : x ∈ Set.range (K.orderEmbOfFin rfl) := by
@@ -492,10 +489,8 @@ private theorem nth_lt_add {K K' : Finset ℝ} {ρ : ℝ → ℝ} {ε : ℝ} (hi
     (hmap : ∀ r ∈ K, ρ r ∈ K') (hlt : ∀ r ∈ K, ρ r < r + ε) {i : ℕ} (hi : i < K.card) :
     nth K' i < nth K i + ε := by
   by_contra! hcon
-  have hle : ∀ j ∈ Finset.range (i + 1), nth K j ≤ nth K i := fun j hj ↦ by
-    rcases Nat.lt_succ_iff_lt_or_eq.mp (Finset.mem_range.mp hj) with h | h
-    · exact (nth_lt h hi).le
-    · rw [h]
+  have hle : ∀ j ∈ Finset.range (i + 1), nth K j ≤ nth K i := fun j hj ↦
+    nth_le (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)) hi
   have hmem : ∀ j ∈ Finset.range (i + 1), nth K j ∈ K := fun j hj ↦
     nth_mem (lt_of_le_of_lt (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)) hi)
   have hcard := Finset.card_le_card_of_injOn (s := Finset.range (i + 1))
@@ -503,10 +498,7 @@ private theorem nth_lt_add {K K' : Finset ℝ} {ρ : ℝ → ℝ} {ε : ℝ} (hi
       obtain ⟨k, hk, hkeq⟩ := exists_nth (hmap _ (hmem j hj))
       refine Finset.mem_coe.mpr (Finset.mem_image.mpr ⟨k, Finset.mem_range.mpr ?_, hkeq⟩)
       by_contra! hik
-      have h1 : nth K' i ≤ nth K' k := by
-        rcases hik.lt_or_eq with h | h
-        · exact (nth_lt h hk).le
-        · rw [h]
+      have h1 := nth_le hik hk
       have h2 := hlt _ (hmem j hj)
       have h3 := hle j hj
       linarith) (fun j hj k hk hjk ↦ by
@@ -541,11 +533,8 @@ private theorem interp_mono {m : ℕ} {ξ ξ' : ℕ → ℝ} (h : ∀ i < m, ξ 
 private theorem interp_eq {m : ℕ} {ξ ξ' : ℕ → ℝ} (h : ∀ i < m, ξ i < ξ (i + 1)) {j : ℕ}
     (hj : j < m) {z : ℝ} (h1 : ξ j ≤ z) (h2 : z ≤ ξ (j + 1)) :
     interp m ξ ξ' z = ξ' j + (ξ' (j + 1) - ξ' j) * ((z - ξ j) / (ξ (j + 1) - ξ j)) := by
-  have hmono : ∀ i k, i ≤ k → k ≤ m → ξ i ≤ ξ k := by
-    intro i k hik
-    induction hik with
-    | refl => exact fun _ ↦ le_rfl
-    | step _ ih => exact fun hk ↦ (ih (by lia)).trans (h _ (by lia)).le
+  have hmono i k (hik : i ≤ k) (hk : k ≤ m) : ξ i ≤ ξ k :=
+    (strictMonoOn_Iic_of_lt_succ h).monotoneOn (hik.trans hk) hk hik
   have hsum : ∀ k, k ≤ m → ξ' 0 + ∑ i ∈ Finset.range k,
       (ξ' (i + 1) - ξ' i) * max 0 (min 1 ((z - ξ i) / (ξ (i + 1) - ξ i))) =
       if k ≤ j then ξ' k else ξ' j + (ξ' (j + 1) - ξ' j) * ((z - ξ j) / (ξ (j + 1) - ξ j)) := by
@@ -664,6 +653,19 @@ private theorem succ_eq {g : ℝ → ℝ} (hfin : {r | g r = 0}.Finite) {e c r :
     · exact Or.inr ⟨by simpa using h.1, by linarith, by linarith⟩
   · intro s h1 h2 h3
     linarith [hmin (-s) h1 (by linarith) (by linarith)]
+
+/-- For `g` with finitely many zeros, `succ g e c` is `e` or a zero of `g` in `(c, e)`. -/
+private theorem succ_mem {g : ℝ → ℝ} (hfin : {r | g r = 0}.Finite) (e c : ℝ) :
+    succ g e c = e ∨ (g (succ g e c) = 0 ∧ c < succ g e c ∧ succ g e c < e) := by
+  have h := pred_mem (g := fun r ↦ g (-r)) (hfin.preimage neg_injective.injOn) (-e) (-c)
+  rw [neg_eq_iff_eq_neg.symm] at h
+  exact h.imp id fun h ↦ ⟨h.1, by unfold succ; linarith, by unfold succ; linarith⟩
+
+/-- For `g` with finitely many zeros, `succ g e c` is at most every zero of `g` in `(c, e)`. -/
+private theorem succ_le {g : ℝ → ℝ} (hfin : {r | g r = 0}.Finite) {e c r : ℝ} (h0 : g r = 0)
+    (h1 : c < r) (h2 : r < e) : succ g e c ≤ r :=
+  neg_le.mpr (le_pred (hfin.preimage neg_injective.injOn) (by simpa using h0) (neg_lt_neg h2)
+    (neg_lt_neg h1))
 
 section Family
 
@@ -798,12 +800,6 @@ private theorem pred_succ_eq_nth (hef : e < f) {i : ℕ} (hi : i + 1 < (nodes hf
   have hm' := nth_mem hi
   have hb := nodes_bounds hef hm
   have hb' := nodes_bounds hef hm'
-  have hle : ∀ j k, j ≤ k → k < (nodes hfin e f).card →
-      nth (nodes hfin e f) j ≤ nth (nodes hfin e f) k := by
-    intro j k hjk hk
-    rcases hjk.lt_or_eq with h | rfl
-    · exact (nth_lt h hk).le
-    · exact le_rfl
   constructor
   · refine pred_eq hfin ?_ fun s hs0 hs1 hs2 ↦ ?_
     · rcases mem_nodes.mp hm with h | h | h
@@ -815,8 +811,8 @@ private theorem pred_succ_eq_nth (hef : e < f) {i : ℕ} (hi : i + 1 < (nodes hf
       by_contra! hcon
       have h3 : i < k := by
         by_contra! h4
-        linarith [hle k i h4 (by lia)]
-      linarith [hle (i + 1) k h3 hk]
+        linarith [nth_le (K := nodes hfin e f) h4 (by lia)]
+      linarith [nth_le (Nat.succ_le_of_lt h3) hk]
   · refine succ_eq hfin ?_ fun s hs0 hs1 hs2 ↦ ?_
     · rcases mem_nodes.mp hm' with h | h | h
       · linarith
@@ -827,8 +823,8 @@ private theorem pred_succ_eq_nth (hef : e < f) {i : ℕ} (hi : i + 1 < (nodes hf
       by_contra! hcon
       have h3 : k < i + 1 := by
         by_contra! h4
-        linarith [hle (i + 1) k h4 hk]
-      linarith [hle k i (by lia) (by lia)]
+        linarith [nth_le h4 hk]
+      linarith [nth_le (K := nodes hfin e f) (Nat.le_of_lt_succ h3) (by lia)]
 
 private theorem exists_nodes_map (he' : g' e ≠ 0) (hf' : g' f ≠ 0) {ε : ℝ} (hε : 0 < ε)
     (ρ : {r | g r = 0} → {r | g' r = 0}) (hinj : Function.Injective ρ)
@@ -1354,31 +1350,21 @@ private theorem exists_strip_homotopy (M : Motion g H e f) {a₀ : ℝ} {a' : E}
   classical
   let B : E → ℝ := fun y ↦ succ (g y) f e
   let T : E → ℝ := fun y ↦ pred (g y) e f
-  have hfin' := fun y ↦ (M.fin y).preimage (f := fun r : ℝ ↦ -r) neg_injective.injOn
-  have hB1 : ∀ y r, g y r = 0 → e < r → r < f → B y ≤ r := fun y r h3 h4 h5 ↦ by
-    have := le_pred (g := fun r ↦ g y (-r)) (hfin' y) (e := -f) (c := -e) (r := -r)
-      (by simpa using h3) (by linarith) (by linarith)
-    change -pred _ _ _ ≤ r
-    linarith
+  have hB1 : ∀ y r, g y r = 0 → e < r → r < f → B y ≤ r := fun y r h3 h4 h5 ↦
+    succ_le (M.fin y) h3 h4 h5
   have hT1 : ∀ y r, g y r = 0 → e < r → r < f → r ≤ T y := fun y r h3 h4 h5 ↦
     le_pred (M.fin y) h3 h4 h5
   have hB2 : ∀ y, e < B y ∧ B y ≤ a₀ := fun y ↦ by
     have h3 := hB1 y a₀ (h0 y) h1 h2
     refine ⟨?_, h3⟩
-    rcases pred_mem (g := fun r ↦ g y (-r)) (hfin' y) (-f) (-e) with h | h
-    · have : B y = f := by
-        change -pred _ _ _ = f
-        rw [h, neg_neg]
-      linarith
-    · change e < -pred _ _ _
-      linarith [h.2.2]
+    rcases succ_mem (M.fin y) f e with h | h
+    · exact M.lt.trans_eq h.symm
+    · exact h.2.1
   have hT2 : ∀ y, a₀ ≤ T y ∧ T y < f := fun y ↦ by
     have h3 := hT1 y a₀ (h0 y) h1 h2
     refine ⟨h3, ?_⟩
     rcases pred_mem (M.fin y) e f with h | h
-    · change pred _ _ _ < f
-      rw [h]
-      exact M.lt
+    · exact h.trans_lt M.lt
     · exact h.2.2
   have hBc : Continuous B := continuous_iff_continuousAt.mpr fun y ↦
     (succ_tendsto M.cont M.fin M.persist M.lt (M.ne_left y)).comp
@@ -1388,12 +1374,9 @@ private theorem exists_strip_homotopy (M : Motion g H e f) {a₀ : ℝ} {a' : E}
       ((continuous_id.prodMk continuous_const).tendsto y)
   have hBa : B a' = a₀ := by
     refine le_antisymm (hB2 a').2 ?_
-    rcases pred_mem (g := fun r ↦ g a' (-r)) (hfin' a') (-f) (-e) with h | h
-    · have : B a' = f := by
-        change -pred _ _ _ = f
-        rw [h, neg_neg]
-      linarith
-    · exact (hz (B a') h.1 (hB2 a').1 ((hB2 a').2.trans_lt h2)).ge
+    rcases succ_mem (M.fin a') f e with h | h
+    · exact h2.le.trans h.ge
+    · exact (hz (B a') h.1 h.2.1 h.2.2).ge
   have hTa : T a' = a₀ := by
     refine le_antisymm ?_ (hT2 a').1
     rcases pred_mem (M.fin a') e f with h | h
@@ -1519,10 +1502,8 @@ private theorem continuous_spec_eval (p : (MvPolynomial (Fin n) ℝ)[X]) :
     funext q
     rw [MvPolynomial.eval_eq_eval_mv_eval', AlgEquiv.apply_symm_apply]
   rw [h]
-  refine (MvPolynomial.continuous_eval _).comp (continuous_pi fun i ↦ ?_)
-  refine Fin.cases ?_ (fun j ↦ ?_) i
-  · simpa using continuous_snd
-  · exact (continuous_apply j).comp continuous_fst
+  exact (MvPolynomial.continuous_eval _).comp
+    (continuous_snd.finCons (A := fun _ ↦ ℝ) continuous_fst)
 
 private theorem continuous_spec_left (p : (MvPolynomial (Fin n) ℝ)[X]) (r : ℝ) :
     Continuous fun y : Fin n → ℝ ↦ (spec y p).eval r := by
@@ -1578,27 +1559,14 @@ private theorem exists_sign_change (u : ℝ[X]) {r : ℝ} (h0 : u.eval r = 0)
     ∃ x₁ x₂, r - ε < x₁ ∧ x₁ < r ∧ r < x₂ ∧ x₂ < r + ε ∧
       (derivative u).eval r * u.eval x₁ < 0 ∧ 0 < (derivative u).eval r * u.eval x₂ := by
   set m := (derivative u).eval r
-  have hs : ∀ᶠ x in 𝓝[≠] r, 0 < m * slope (fun x ↦ u.eval x) r x :=
-    ((hasDerivAt_iff_tendsto_slope.mp (u.hasDerivAt r)).const_mul m).eventually
-      (lt_mem_nhds (mul_self_pos.mpr h1))
-  have hl : ∀ᶠ x in 𝓝[<] r, (0 < m * slope (fun x ↦ u.eval x) r x ∧ r - ε < x) ∧ x < r :=
-    ((hs.filter_mono (nhdsWithin_mono r fun x hx ↦ (ne_of_lt hx : x ≠ r))).and
-      ((lt_mem_nhds (by linarith)).filter_mono nhdsWithin_le_nhds)).and self_mem_nhdsWithin
-  have hr : ∀ᶠ x in 𝓝[>] r, (0 < m * slope (fun x ↦ u.eval x) r x ∧ x < r + ε) ∧ r < x :=
-    ((hs.filter_mono (nhdsWithin_mono r fun x hx ↦ (ne_of_gt hx : x ≠ r))).and
-      ((gt_mem_nhds (by linarith)).filter_mono nhdsWithin_le_nhds)).and self_mem_nhdsWithin
-  obtain ⟨x₁, ⟨a1, a2⟩, a3⟩ := hl.exists
-  obtain ⟨x₂, ⟨b1, b2⟩, b3⟩ := hr.exists
-  have hval : ∀ x, x ≠ r → m * slope (fun x ↦ u.eval x) r x * (x - r) = m * u.eval x := by
-    intro x hx
-    have h2 : x - r ≠ 0 := sub_ne_zero.mpr hx
-    rw [slope_def_field, h0, sub_zero]
-    field_simp
-  refine ⟨x₁, x₂, a2, a3, b3, b2, ?_, ?_⟩
-  · rw [← hval x₁ a3.ne]
-    exact mul_neg_of_pos_of_neg a1 (sub_neg.mpr a3)
-  · rw [← hval x₂ (ne_of_gt b3)]
-    exact mul_pos b1 (sub_pos.mpr b3)
+  have hs := eventually_nhdsWithin_sign_eq_of_deriv_pos (f := fun x ↦ m * u.eval x) (x₀ := r)
+    (by rw [((u.hasDerivAt r).const_mul m).deriv]; exact mul_self_pos.mpr h1) (by simp [h0])
+  obtain ⟨x₁, ⟨a1, a2⟩, a3⟩ := (((hs.and (lt_mem_nhds (sub_lt_self r hε))).filter_mono
+    nhdsWithin_le_nhds).and (self_mem_nhdsWithin (s := Iio r))).exists
+  obtain ⟨x₂, ⟨b1, b2⟩, b3⟩ := (((hs.and (gt_mem_nhds (lt_add_of_pos_right r hε))).filter_mono
+    nhdsWithin_le_nhds).and (self_mem_nhdsWithin (s := Ioi r))).exists
+  exact ⟨x₁, x₂, a2, a3, b3, b2, sign_eq_neg_one_iff.mp (a1.trans (sign_neg (sub_neg.mpr a3))),
+    sign_eq_one_iff.mp (b1.trans (sign_pos (sub_pos.mpr b3)))⟩
 
 /-- A simple zero persists. -/
 private theorem persist_of_simple (q : (MvPolynomial (Fin n) ℝ)[X]) {y₀ : Fin n → ℝ} {r : ℝ}
@@ -1844,11 +1812,8 @@ private theorem exists_contraction (n : ℕ) (F : Finset (MvPolynomial (Fin n) �
       obtain ⟨f, hf, rfl⟩ := Finset.mem_image.mp hp
       exact hlead f hf
     let ψ : ℝ × (Fin n → ℝ) → (Fin (n + 1) → ℝ) := fun q ↦ Φ (Fin.cons q.1 q.2)
-    have hcons : Continuous fun q : ℝ × (Fin n → ℝ) ↦ (Fin.cons q.1 q.2 : Fin (n + 1) → ℝ) := by
-      refine continuous_pi fun i ↦ Fin.cases ?_ (fun j ↦ ?_) i
-      · simpa using continuous_fst
-      · exact (continuous_apply j).comp continuous_snd
-    have hψ : Continuous ψ := Φ.continuous.comp hcons
+    have hψ : Continuous ψ := Φ.continuous.comp
+      (continuous_fst.finCons (A := fun _ ↦ ℝ) continuous_snd)
     let κ : (Fin (n + 1) → ℝ) → ℝ × (Fin n → ℝ) := fun x ↦ (Φ.symm x 0, Fin.tail (Φ.symm x))
     have hκ : Continuous κ :=
       ((continuous_apply 0).comp Φ.symm.continuous).prodMk
@@ -1953,53 +1918,6 @@ open MathlibExt.AlgebraicGeometry.ComplexAnalytification
 
 namespace ComplexTorusBorelComparison.AnalyticTopology
 
-/-- A complex point lies in a basic open exactly when the function does not vanish there. -/
-private theorem mem_basicOpen_iff {Y : Scheme.{0}} {y : Y ⟶ Spec (.of ℂ)} {W : Y.Opens}
-    (f : Γ(Y, W)) (p : ComplexPoints y) (hp : p.Mem W) :
-    p.Mem (Y.basicOpen f) ↔ ComplexPoints.eval f p hp ≠ 0 := by
-  have h := Scheme.basicOpen_appLE p.hom ⊤ W hp.ge f
-  rw [top_inf_eq] at h
-  unfold ComplexPoints.Mem ComplexPoints.eval
-  rw [← h]
-  generalize p.hom.appLE W ⊤ hp.ge f = s
-  obtain ⟨z, rfl⟩ : ∃ z, s = (Scheme.ΓSpecIso (.of ℂ)).inv z :=
-    ⟨(Scheme.ΓSpecIso (.of ℂ)).hom s, by simp⟩
-  rw [basicOpen_eq_of_affine]
-  simp only [Iso.inv_hom_id_apply]
-  constructor
-  · rintro h rfl
-    have hb : (PrimeSpectrum.basicOpen (0 : ℂ)) = ⊤ := h
-    rw [PrimeSpectrum.basicOpen_zero] at hb
-    exact bot_ne_top hb
-  · intro hz
-    refine eq_top_iff.mpr fun x _ ↦ ?_
-    exact fun hx ↦ x.2.ne_top (Ideal.eq_top_of_isUnit_mem _ hx (isUnit_iff_ne_zero.mpr hz))
-
-/-- Evaluation of a regular function on a basic open of an affine open, as a quotient. -/
-private theorem exists_eval_eq_div {Y : Scheme.{0}} {y : Y ⟶ Spec (.of ℂ)} {W : Y.Opens}
-    (hW : IsAffineOpen W) (f : Γ(Y, W)) (g : Γ(Y, Y.basicOpen f)) :
-    ∃ (a : Γ(Y, W)) (n : ℕ), ∀ (p : ComplexPoints y) (hp : p.Mem (Y.basicOpen f))
-      (hp' : p.Mem W), ComplexPoints.eval g p hp =
-        ComplexPoints.eval a p hp' / ComplexPoints.eval f p hp' ^ n := by
-  have := hW.isLocalization_basicOpen f
-  obtain ⟨n, a, h⟩ := IsLocalization.Away.surj f g
-  refine ⟨a, n, fun p hp hp' ↦ ?_⟩
-  have h' := congrArg (fun s ↦ ComplexPoints.eval s p hp) h
-  have hr (b : Γ(Y, W)) : ComplexPoints.eval (algebraMap Γ(Y, W) Γ(Y, Y.basicOpen f) b) p hp =
-      ComplexPoints.eval b p hp' :=
-    ComplexPoints.eval_map (Y.basicOpen_le f) b p hp
-  simp only [ComplexPoints.eval_mul, ComplexPoints.eval_pow, hr] at h'
-  rw [eq_div_iff (pow_ne_zero _ ((mem_basicOpen_iff f p hp').mp hp)), h']
-
-/-- A quotient with nonvanishing denominator stays in an open set. -/
-private theorem eventually_div_mem {N : Type*} [TopologicalSpace N] {a f : N → ℂ}
-    (ha : Continuous a) (hf : Continuous f) (n : ℕ) {t : N} (h0 : f t ≠ 0) {V : Set ℂ}
-    (hV : IsOpen V) (h : a t / f t ^ n ∈ V) :
-    ∀ᶠ t' in nhds t, f t' ≠ 0 ∧ a t' / f t' ^ n ∈ V :=
-  (hf.continuousAt.eventually_ne h0).and
-    ((ha.continuousAt.div₀ (hf.pow n).continuousAt (pow_ne_zero n h0)).preimage_mem_nhds
-      (hV.mem_nhds h))
-
 /-- Continuity into the complex points may be checked, locally on the source, on generators of
 the ring of functions of an affine open. -/
 private theorem continuous_of_generators {T : Type*} [TopologicalSpace T] {Y : Scheme.{0}}
@@ -2009,51 +1927,29 @@ private theorem continuous_of_generators {T : Type*} [TopologicalSpace T] {Y : S
       Subring.closure (s ∪ Set.range (ComplexPoints.constHom (y := y) W)) = ⊤ ∧
       ∀ f ∈ s, Continuous fun t' : N ↦ ComplexPoints.eval f (φ t') (hN _ t'.2)) :
     Continuous φ := by
-  rw [ComplexPoints.continuous_iff]
-  intro U g V hV
-  rw [isOpen_iff_mem_nhds]
-  rintro t ⟨hU, hgV⟩
+  refine continuous_iff_continuousAt.mpr fun t ↦ ?_
   obtain ⟨W, hW, s, N, hNo, ht, hN, hs, hc⟩ := h t
-  have hc' (f : Γ(Y, W)) : Continuous fun t' : N ↦ ComplexPoints.eval f (φ t') (hN _ t'.2) := by
-    have hf : f ∈ Subring.closure (s ∪ Set.range (ComplexPoints.constHom (y := y) W)) :=
-      hs ▸ Subring.mem_top f
-    induction hf using Subring.closure_induction with
-    | mem f hf =>
-      obtain hf | ⟨c, rfl⟩ := hf
-      · exact hc f hf
-      · simpa using continuous_const
-    | zero => simpa using continuous_const
-    | one => simpa using continuous_const
-    | add f g _ _ hf hg =>
-      simp only [ComplexPoints.eval_add]
-      exact hf.add hg
-    | neg f _ hf =>
-      have h' (t' : N) : ComplexPoints.eval (-f) (φ t') (hN _ t'.2) =
-          -ComplexPoints.eval f (φ t') (hN _ t'.2) :=
-        map_neg (ComplexPoints.evalHom (φ t') (hN _ t'.2)) f
-      simp only [h']
-      exact hf.neg
-    | mul f g _ _ hf hg =>
-      simp only [ComplexPoints.eval_mul]
-      exact hf.mul hg
-  obtain ⟨f, hfU, hxf⟩ := hW.exists_basicOpen_le ⟨(φ t).schemePoint,
-    ((φ t).schemePoint_mem_iff U).mpr hU⟩ (((φ t).schemePoint_mem_iff W).mpr (hN t ht))
-  obtain ⟨a, n, ha⟩ := exists_eval_eq_div (y := y) hW f (Y.presheaf.map (homOfLE hfU).op g)
-  have hfne := (mem_basicOpen_iff f (φ t) (hN t ht)).mp (((φ t).schemePoint_mem_iff _).mp hxf)
-  have key : ∀ᶠ t' : N in nhds ⟨t, ht⟩, ComplexPoints.eval f (φ t') (hN _ t'.2) ≠ 0 ∧
-      ComplexPoints.eval a (φ t') (hN _ t'.2) /
-        ComplexPoints.eval f (φ t') (hN _ t'.2) ^ n ∈ V := by
-    have e := ha (φ t) (((φ t).schemePoint_mem_iff _).mp hxf) (hN t ht)
-    rw [ComplexPoints.eval_map hfU] at e
-    exact eventually_div_mem (t := (⟨t, ht⟩ : N)) (hc' a) (hc' f) n hfne hV
-      (Set.mem_of_eq_of_mem e.symm hgV)
-  have key' := (hNo.isOpenEmbedding_subtypeVal.map_nhds_eq ⟨t, ht⟩) ▸ Filter.image_mem_map key
-  refine Filter.mem_of_superset key' ?_
-  rintro _ ⟨t', ⟨h1, h2⟩, rfl⟩
-  have hp := (mem_basicOpen_iff f (φ t') (hN _ t'.2)).mpr h1
-  refine ⟨hp.mono hfU, ?_⟩
-  rw [← ComplexPoints.eval_map hfU g _ hp, ha _ hp (hN _ t'.2)]
-  exact h2
+  have hc' : (⊤ : Subring Γ(Y, W)) ≤ (continuousSubring N ℂ).comap
+      (RingHom.pi fun t' : N ↦ ComplexPoints.evalHom (φ t') (hN _ t'.2)) := by
+    refine hs ▸ Subring.closure_le.mpr ?_
+    rintro f (hf | ⟨c, rfl⟩)
+    · exact hc f hf
+    · exact continuous_const.congr fun t' ↦ (ComplexPoints.eval_constHom c _ (hN _ t'.2)).symm
+  exact (hNo.isOpenEmbedding_subtypeVal.continuousAt_iff (x := ⟨t, ht⟩)).mp
+    (ComplexPoints.continuousAt_of_affine hW
+      (fun f (t' : N) ↦ ComplexPoints.eval f (φ t') (hN _ t'.2))
+      (.of_forall fun t' ↦ ⟨hN _ t'.2, fun _ ↦ rfl⟩)
+      fun f ↦ Continuous.continuousAt (hc' (Subring.mem_top f)))
+
+/-- Let `S` be a commutative algebra over a commutative ring `R` and `v` a family of elements of `S`
+such that evaluation of polynomials over `R` at `v` is surjective onto `S`. Then the image of `R`
+and the members of `v` generate `S` as a ring. -/
+private theorem closure_eq_top_of_aeval_surjective {R S ι : Type*} [CommRing R] [CommRing S]
+    [Algebra R S] {v : ι → S} (hv : Function.Surjective (MvPolynomial.aeval (R := R) v)) :
+    Subring.closure (Set.range (algebraMap R S) ∪ Set.range v) = ⊤ := by
+  rw [← Algebra.adjoin_eq_ring_closure, Algebra.adjoin_range_eq_range_aeval,
+    (AlgHom.range_eq_top _).mpr hv]
+  rfl
 
 /-- Points of a scheme open in terms of the underlying scheme point. -/
 private theorem mem_of_schemePoint {Y : Scheme.{0}} {y : Y ⟶ Spec (.of ℂ)} {p : ComplexPoints y}
@@ -2068,30 +1964,6 @@ private theorem eval_appLE {Y Y' : Scheme.{0}} {y : Y ⟶ Spec (.of ℂ)} {y' : 
       ComplexPoints.eval g (ComplexPoints.map f hf p) hp' := by
   rw [ComplexPoints.eval_map_point]
   exact ComplexPoints.eval_map e (f.app U g) p hp
-
-/-- The two legs of a pushout of commutative rings generate it as a ring. -/
-private theorem closure_range_union_of_isPushout {R A B C : CommRingCat.{0}} {f : R ⟶ A}
-    {g : R ⟶ B} {i : A ⟶ C} {j : B ⟶ C} (h : IsPushout f g i j) :
-    Subring.closure (Set.range i ∪ Set.range j) = ⊤ := by
-  let S := Subring.closure (Set.range i ∪ Set.range j)
-  let i' : A ⟶ CommRingCat.of S := CommRingCat.ofHom
-    (i.hom.codRestrict S fun a ↦ Subring.subset_closure (Or.inl ⟨a, rfl⟩))
-  let j' : B ⟶ CommRingCat.of S := CommRingCat.ofHom
-    (j.hom.codRestrict S fun a ↦ Subring.subset_closure (Or.inr ⟨a, rfl⟩))
-  let u : CommRingCat.of S ⟶ C := CommRingCat.ofHom S.subtype
-  have hw : f ≫ i' = g ≫ j' := by
-    refine CommRingCat.hom_ext (RingHom.ext fun r ↦ Subtype.ext ?_)
-    exact congrArg (fun k ↦ k r) h.w
-  have hu : h.desc i' j' hw ≫ u = 𝟙 C := by
-    apply h.hom_ext
-    · rw [h.inl_desc_assoc, Category.comp_id]
-      rfl
-    · rw [h.inr_desc_assoc, Category.comp_id]
-      rfl
-  refine eq_top_iff.mpr fun c _ ↦ ?_
-  have hc : u (h.desc i' j' hw c) = c := congrArg (fun k ↦ k c) hu
-  rw [← hc]
-  exact (h.desc i' j' hw c).2
 
 open Limits in
 /-- A map into the complex points of a fibre product is continuous when both projections are. -/
@@ -2135,7 +2007,7 @@ private theorem continuous_pullback_points {T : Type*} [TopologicalSpace T]
     ((ComplexPoints.isOpen_setOf_mem V₁).preimage hφ₁).inter
       ((ComplexPoints.isOpen_setOf_mem V₂).preimage hφ₂), ⟨mem_of_schemePoint (by exact hp₁),
       mem_of_schemePoint (by exact hp₂)⟩, hmem, eq_top_iff.mpr ?_, ?_⟩
-  · exact (closure_range_union_of_isPushout hP).ge.trans
+  · exact (CommRingCat.closure_range_union_range_eq_top_of_isPushout hP).ge.trans
       (Subring.closure_mono Set.subset_union_left)
   · rintro _ (⟨a, rfl⟩ | ⟨a, rfl⟩)
     · refine ((ComplexPoints.continuous_eval V₁ a).comp
@@ -2401,43 +2273,6 @@ private theorem complexAlgebraic_basis (N : ℕ) (S : Finset (MvPolynomial (Fin 
   exact (AlgebraicContraction.realAlgebraic_basis _ _).exists_of_isOpenEmbedding
     e.isOpenEmbedding a W hW hz
 
-/-- A complex point of an affine open is recovered from evaluation of functions. -/
-private theorem hom_eq_specMap_evalHom {Y : Scheme.{0}} {y : Y ⟶ Spec (.of ℂ)} {W : Y.Opens}
-    (hW : IsAffineOpen W) (p : ComplexPoints y) (hp : p.Mem W) :
-    p.hom = Spec.map (CommRingCat.ofHom (ComplexPoints.evalHom p hp)) ≫ hW.fromSpec := by
-  have h := IsAffineOpen.SpecMap_appLE_fromSpec p.hom hW (isAffineOpen_top (Spec (.of ℂ))) hp.ge
-  have h' : CommRingCat.ofHom (ComplexPoints.evalHom p hp) =
-      p.hom.appLE W ⊤ hp.ge ≫ (Scheme.ΓSpecIso (.of ℂ)).hom := rfl
-  rw [h', Spec.map_comp, Category.assoc, h, IsAffineOpen.fromSpec_top, Scheme.isoSpec_Spec_inv,
-    ← Spec.map_comp_assoc, Iso.inv_hom_id, Spec.map_id, Category.id_comp]
-
-/-- A ring map from the functions of an affine open to `ℂ` that is the identity on constants is
-evaluation at a complex point. -/
-private theorem exists_point_of_ringHom {Y : Scheme.{0}} {y : Y ⟶ Spec (.of ℂ)} {W : Y.Opens}
-    (hW : IsAffineOpen W) (χ : Γ(Y, W) →+* ℂ)
-    (hχ : ∀ c, χ (ComplexPoints.constHom (y := y) W c) = c) :
-    ∃ (p : ComplexPoints y) (hp : p.Mem W), ∀ g, ComplexPoints.eval g p hp = χ g := by
-  have hs : hW.fromSpec ≫ y = Spec.map (CommRingCat.ofHom (ComplexPoints.constHom (y := y) W)) := by
-    have h := IsAffineOpen.SpecMap_appLE_fromSpec y (isAffineOpen_top (Spec (.of ℂ))) hW
-      (show W ≤ y ⁻¹ᵁ ⊤ by simp)
-    rw [← h, IsAffineOpen.fromSpec_top, Scheme.isoSpec_Spec_inv, ← Spec.map_comp]
-    rfl
-  have hp0 : (Spec.map (CommRingCat.ofHom χ) ≫ hW.fromSpec) ≫ y = 𝟙 _ := by
-    rw [Category.assoc, hs, ← Spec.map_comp, ← Spec.map_id]
-    congr 1
-    exact CommRingCat.hom_ext (RingHom.ext hχ)
-  let p : ComplexPoints y := ⟨Spec.map (CommRingCat.ofHom χ) ≫ hW.fromSpec, hp0⟩
-  have hp : p.Mem W := by
-    change (Spec.map (CommRingCat.ofHom χ) ≫ hW.fromSpec) ⁻¹ᵁ W = ⊤
-    rw [Scheme.Hom.comp_preimage, hW.fromSpec_preimage_self]
-    rfl
-  refine ⟨p, hp, fun g ↦ ?_⟩
-  have h := hom_eq_specMap_evalHom hW p hp
-  have h1 : Spec.map (CommRingCat.ofHom χ) =
-      Spec.map (CommRingCat.ofHom (ComplexPoints.evalHom p hp)) :=
-    (cancel_mono hW.fromSpec).mp h
-  exact (congrArg (fun k ↦ k.hom g) (Spec.map_injective h1)).symm
-
 /-- The complex points of an affine open of a scheme of finite type are locally contractible. -/
 private theorem affine_basis {Y : Scheme.{0}} (y : Y ⟶ Spec (.of ℂ)) [LocallyOfFiniteType y]
     {W : Y.Opens} (hW : IsAffineOpen W) :
@@ -2469,19 +2304,13 @@ private theorem affine_basis {Y : Scheme.{0}} (y : Y ⟶ Spec (.of ℂ)) [Locall
   have hχ (z : {z : Fin N → ℂ // ∀ f ∈ S, MvPolynomial.eval z f = 0})
       (f : MvPolynomial (Fin N) ℂ) : χ z (π f) = MvPolynomial.eval z.1 f :=
     RingHom.liftOfRightInverse_comp_apply _ _ _ ⟨MvPolynomial.eval z.1, hker z⟩ f
-  choose φ hφm hφ using fun z ↦ exists_point_of_ringHom hW (χ z) (fun c ↦ by
+  choose φ hφm hφ using fun z ↦ ComplexPoints.exists_eval_eq hW (χ z) (fun c ↦ by
     rw [← hπC, hχ, MvPolynomial.eval_C])
   have hφc : Continuous φ := by
     refine continuous_of_generators φ fun z ↦ ⟨W, hW, Set.range fun j ↦ π (.X j), Set.univ,
       isOpen_univ, Set.mem_univ z, fun z' _ ↦ hφm z', ?_, ?_⟩
-    · refine eq_top_iff.mpr fun g _ ↦ ?_
-      obtain ⟨f, rfl⟩ := hπ g
-      induction f using MvPolynomial.induction_on with
-      | C a => exact Subring.subset_closure (Or.inr ⟨a, (hπC a).symm⟩)
-      | add f g hf hg => rw [map_add]; exact Subring.add_mem _ (hf trivial) (hg trivial)
-      | mul_X f j hf =>
-        rw [map_mul]
-        exact Subring.mul_mem _ (hf trivial) (Subring.subset_closure (Or.inl ⟨j, rfl⟩))
+    · rw [Set.union_comm]
+      exact closure_eq_top_of_aeval_surjective (MvPolynomial.aeval_unique π ▸ hπ)
     · rintro _ ⟨j, rfl⟩
       have h : Continuous fun z' : (Set.univ :
           Set {z : Fin N → ℂ // ∀ f ∈ S, MvPolynomial.eval z f = 0}) ↦ z'.1.1 j :=
@@ -2495,13 +2324,9 @@ private theorem affine_basis {Y : Scheme.{0}} (y : Y ⟶ Spec (.of ℂ)) [Locall
         rw [← heval, h, ComplexPoints.eval_zero]⟩
       invFun z := ⟨φ z, hφm z⟩
       left_inv p := by
-        apply Subtype.ext
-        apply ComplexPoints.ext
-        rw [hom_eq_specMap_evalHom hW _ (hφm _), hom_eq_specMap_evalHom hW p.1 p.2]
-        congr 3
-        refine RingHom.ext fun g ↦ ?_
+        refine Subtype.ext (ComplexPoints.eq_of_forall_eval_eq hW (hφm _) p.2 fun g ↦ ?_)
         obtain ⟨f, rfl⟩ := hπ g
-        rw [ComplexPoints.evalHom_apply, ComplexPoints.evalHom_apply, hφ, hχ, heval]
+        rw [hφ, hχ, heval]
       right_inv z := by
         apply Subtype.ext
         funext j
@@ -2709,14 +2534,6 @@ open _root_.AlgebraicGeometry
 open MathlibExt.AlgebraicGeometry.ComplexAnalytification
 open ComplexTorusBorelComparison.AnalyticTopology
 
-/-- A complex point of an affine open is determined by its evaluation homomorphism. -/
-private theorem eq_of_eval_eq {Y : Scheme.{0}} {y : Y ⟶ Spec (.of ℂ)} {U : Y.Opens}
-    (hU : IsAffineOpen U) (p p' : ComplexPoints y) (hp : p.Mem U) (hp' : p'.Mem U)
-    (h : ∀ g, ComplexPoints.eval g p hp = ComplexPoints.eval g p' hp') : p = p' := by
-  apply ComplexPoints.ext
-  have hh : p.evalHom hp = p'.evalHom hp' := RingHom.ext h
-  rw [hom_eq_specMap_evalHom hU p hp, hom_eq_specMap_evalHom hU p' hp', hh]
-
 variable {X Y : Over (Spec (.of ℂ))}
 
 /-- Pullback of regular functions preserves the constants. -/
@@ -2803,11 +2620,11 @@ private theorem exists_local_section_through (q : X ⟶ Y) [Smooth q.left] (x : 
     have hca (a) : c (algebraMap Γ(Y.left, U) Γ(X.left, V) a) = ev t a := by
       have h := hcA (MvPolynomial.C a)
       simpa [A, E] using h
-    obtain ⟨p, hp, hpc⟩ := exists_point_of_ringHom (y := X.hom) hV c fun r ↦ by
+    obtain ⟨p, hp, hpc⟩ := ComplexPoints.exists_eval_eq (y := X.hom) hV c fun r ↦ by
       rw [← appLE_constHom q e r]
       exact (hca _).trans (ComplexPoints.eval_constHom r t.1 t.2)
     refine ⟨p, hp, fun i ↦ (hpc _).trans (hcv i), fun a ↦ (hpc _).trans (hca a), ?_⟩
-    refine eq_of_eval_eq hU _ _ (hmap p hp) t.2 fun a ↦ ?_
+    refine ComplexPoints.eq_of_forall_eval_eq hU (hmap p hp) t.2 fun a ↦ ?_
     rw [← eval_appLE q.left q.w e a p hp]
     exact (hpc _).trans (hca a)
   choose p hp hval halg hpq using key
@@ -2827,19 +2644,8 @@ private theorem exists_local_section_through (q : X ⟶ Y) [Smooth q.left] (x : 
   refine continuous_of_generators s fun u ↦ ⟨V, hV,
     Set.range P.val ∪ Set.range (algebraMap Γ(Y.left, U) Γ(X.left, V)), Set.univ, isOpen_univ,
     trivial, fun u' _ ↦ hp (j u').1 (j u').2, ?_, ?_⟩
-  · rw [eq_top_iff]
-    intro a _
-    obtain ⟨r, rfl⟩ := P.aeval_val_surjective a
-    induction r using MvPolynomial.induction_on with
-    | C a =>
-      rw [MvPolynomial.aeval_C]
-      exact Subring.subset_closure (Or.inl (Or.inr ⟨a, rfl⟩))
-    | add r r' hr hr' =>
-      rw [map_add]
-      exact add_mem (hr trivial) (hr' trivial)
-    | mul_X r i hr =>
-      rw [map_mul, MvPolynomial.aeval_X]
-      exact mul_mem (hr trivial) (Subring.subset_closure (Or.inl (Or.inl ⟨i, rfl⟩)))
+  · refine eq_top_iff.mpr (le_trans ?_ (Subring.closure_mono Set.subset_union_left))
+    rw [Set.union_comm, closure_eq_top_of_aeval_surjective P.aeval_val_surjective]
   · have hj' : Continuous fun u' : (Set.univ : Set W) ↦ j u'.1 := hj.comp continuous_subtype_val
     rintro _ (⟨i, rfl⟩ | ⟨a, rfl⟩)
     · have h : Continuous fun u' : (Set.univ : Set W) ↦ z (j u'.1).1 i :=
@@ -3092,17 +2898,29 @@ private theorem radialMap_homotopyPoint {n : ℕ} (t : I) (w : Bary n)
   field_simp
   ring
 
+/-- If, for some `t` in the unit interval, every barycentric coordinate of `u` is `1 - t` times that
+of `v` plus `t` times that of `w`, then `u` is at most as far from `w` as `v` is, in the maximum
+distance of the coordinates. -/
+private theorem dist_coord_le {n : ℕ} {u v w : Bary n} (t : I)
+    (h : ∀ i, coord u i = (1 - t) * coord v i + t * coord w i) :
+    dist (coord u) (coord w) ≤ dist (coord v) (coord w) := by
+  have h' : coord u = AffineMap.lineMap (coord v) (coord w) (t : ℝ) := funext fun i ↦ by
+    simp only [h, AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, Pi.add_apply, Pi.smul_apply,
+      Pi.sub_apply, smul_eq_mul]
+    ring
+  rw [h', dist_lineMap_right, Real.norm_of_nonneg (sub_nonneg.mpr t.2.2)]
+  exact mul_le_of_le_one_left dist_nonneg (by linarith [t.2.1])
+
+/-- The barycentric coordinates of a point of a simplex are all positive, or one of them is zero. -/
+private theorem pos_or_exists_zero {n : ℕ} (w : Bary n) :
+    (∀ i, 0 < w.weights i) ∨ ∃ i, w.weights i = 0 :=
+  or_iff_not_imp_right.mpr fun h i ↦ (w.weights_nonneg i).lt_of_ne fun hi ↦ h ⟨i, hi.symm⟩
+
 private theorem dist_homotopyPoint_le {n : ℕ} (t : I) (w : Bary n)
     (hw : w ≠ StdSimplex.barycenter) :
     dist (coord (homotopyPoint n t w hw)) (coord (radialMap n ⟨w, hw⟩)) ≤
-      dist (coord w) (coord (radialMap n ⟨w, hw⟩)) := by
-  refine (dist_pi_le_iff dist_nonneg).mpr fun i ↦ (le_trans ?_ (dist_le_pi_dist _ _ i))
-  rw [coord_homotopyPoint, Real.dist_eq, Real.dist_eq]
-  have : (1 - (t : ℝ)) * coord w i + t * coord (radialMap n ⟨w, hw⟩) i -
-      coord (radialMap n ⟨w, hw⟩) i =
-        (1 - t) * (coord w i - coord (radialMap n ⟨w, hw⟩) i) := by ring
-  rw [this, abs_mul, abs_of_nonneg (sub_nonneg.mpr t.2.2)]
-  exact mul_le_of_le_one_left (abs_nonneg _) (by linarith [t.2.1])
+      dist (coord w) (coord (radialMap n ⟨w, hw⟩)) :=
+  dist_coord_le t (coord_homotopyPoint t w hw)
 
 private theorem ne_barycenter_of_zero {n : ℕ} {w : Bary n} {i : Fin (n + 1)}
     (h : w.weights i = 0) : w ≠ StdSimplex.barycenter := by
@@ -3142,14 +2960,8 @@ private theorem isOpen_ball {n : ℕ} (p : Bary n) (δ : ℝ) : IsOpen (ball p �
   isOpen_lt ((continuous_coord n).dist continuous_const) continuous_const
 
 private theorem segment_mem_ball {n : ℕ} {w p : Bary n} {δ : ℝ} (h : w ∈ ball p δ) (t : I) :
-    segment w p t ∈ ball p δ := by
-  refine lt_of_le_of_lt ((dist_pi_le_iff dist_nonneg).mpr fun i ↦
-    (le_trans ?_ (dist_le_pi_dist _ _ i))) h
-  rw [coord_segment, Real.dist_eq, Real.dist_eq]
-  have : (1 - (t : ℝ)) * coord w i + t * coord p i - coord p i =
-        (1 - t) * (coord w i - coord p i) := by ring
-  rw [this, abs_mul, abs_of_nonneg (sub_nonneg.mpr t.2.2)]
-  exact mul_le_of_le_one_left (abs_nonneg _) (by linarith [t.2.1])
+    segment w p t ∈ ball p δ :=
+  (dist_coord_le t (coord_segment w p t)).trans_lt h
 
 private theorem exists_ball_subset {n : ℕ} (p : Bary n) (O : Set (Bary n)) (hO : IsOpen O)
     (hp : p ∈ O) : ∃ δ, 0 < δ ∧ ball p δ ⊆ O := by
@@ -3310,14 +3122,11 @@ private theorem Nbhd.cases_carrier (hB : ∀ w ∈ ball p δ, ∀ i, 0 < w.weigh
   induction h with
   | base w hw => exact Or.inl ⟨w, hw, rfl, carrier_of_pos s₀ w (hB w hw)⟩
   | step y w hn hb hd h ih =>
-    by_cases hw : ∀ i, 0 < w.weights i
+    rcases pos_or_exists_zero w with hw | ⟨i, hi⟩
     · right
       rw [dim, carrier_of_pos y w hw]
       exact ⟨hn, hb, hd, h⟩
-    · push Not at hw
-      obtain ⟨i, hi⟩ := hw
-      have hi := le_antisymm hi (w.weights_nonneg i)
-      rwa [radialMap_eq_of_has_zero _ ⟨w, hb⟩ i hi] at ih
+    · rwa [radialMap_eq_of_has_zero _ ⟨w, hb⟩ i hi] at ih
 
 private theorem Nbhd.le_dim (hB : ∀ w ∈ ball p δ, ∀ i, 0 < w.weights i)
     {z : SSet.toTop.obj X} (h : Nbhd W s₀ p δ z) : m ≤ dim z := by
@@ -3331,32 +3140,27 @@ private theorem nbhd_iff (hW : IsOpen W) (hBW : ball p δ ⊆ point s₀.1 ⁻¹
     (w : Bary n) : Nbhd W s₀ p δ (point y.1 w) ↔ ∃ hb : w ≠ StdSimplex.barycenter,
       Near W y w hb ∧ Nbhd W s₀ p δ (point y.1 (radialMap n ⟨w, hb⟩)) := by
   refine ⟨fun h ↦ ?_, fun ⟨hb, hd, h⟩ ↦ .step y w hn hb hd h⟩
-  by_cases hw : ∀ i, 0 < w.weights i
+  rcases pos_or_exists_zero w with hw | ⟨i, hi⟩
   · have hc := h.cases_carrier hB
     rw [dim, carrier_of_pos y w hw] at hc
     obtain ⟨w', -, -, h⟩ | ⟨-, h⟩ := hc
     · exact absurd (congrArg Sigma.fst h) hn.ne'
     · exact h
-  · push Not at hw
-    obtain ⟨i, hi⟩ := hw
-    have hi := le_antisymm hi (w.weights_nonneg i)
-    refine ⟨ne_barycenter_of_zero hi, near_of_zero hW y w hi (h.mem hBW), ?_⟩
+  · refine ⟨ne_barycenter_of_zero hi, near_of_zero hW y w hi (h.mem hBW), ?_⟩
     rwa [radialMap_eq_of_has_zero _ ⟨w, _⟩ i hi]
 
 private theorem nbhd_iff_of_eq (hB : ∀ w ∈ ball p δ, ∀ i, 0 < w.weights i) (y : X.nonDegenerate m)
     (w : Bary m) : Nbhd W s₀ p δ (point y.1 w) ↔ y = s₀ ∧ w ∈ ball p δ := by
   refine ⟨fun h ↦ ?_, fun ⟨h, h'⟩ ↦ h ▸ .base w h'⟩
-  by_cases hw : ∀ i, 0 < w.weights i
+  rcases pos_or_exists_zero w with hw | ⟨i, hi⟩
   · have hc := h.cases_carrier hB
     rw [dim, carrier_of_pos y w hw] at hc
     obtain ⟨w', hw', -, h⟩ | ⟨h, -⟩ := hc
     · cases h
       exact ⟨rfl, hw'⟩
     · exact absurd h (lt_irrefl _)
-  · push Not at hw
-    obtain ⟨i, hi⟩ := hw
-    have := h.le_dim hB
-    exact absurd (dim_lt y.1 w (le_antisymm hi (w.weights_nonneg i))) (not_lt.mpr this)
+  · have := h.le_dim hB
+    exact absurd (dim_lt y.1 w hi) (not_lt.mpr this)
 
 /-- On a facet, the characteristic map factors through a simplex of lower dimension. -/
 private theorem exists_facet {n : ℕ} (x : X _⦋n + 1⦌) (i : Fin (n + 2)) :
@@ -3548,12 +3352,9 @@ private theorem flow_cell (hB : ∀ w ∈ ball p δ, ∀ i, 0 < w.weights i) {n 
     flow s₀ p (point y.1 w) t = if t ≤ 2 * time m n then
       point y.1 (homotopyPoint n (phase m n t) w hb)
         else flow s₀ p (point y.1 (radialMap n ⟨w, hb⟩)) t := by
-  by_cases hw : ∀ i, 0 < w.weights i
+  rcases pos_or_exists_zero w with hw | ⟨i, hi⟩
   · exact flow_of_pos hn y w hw hb t
-  · push Not at hw
-    obtain ⟨i, hi⟩ := hw
-    have hi := le_antisymm hi (w.weights_nonneg i)
-    rw [radialMap_eq_of_has_zero n ⟨w, hb⟩ i hi,
+  · rw [radialMap_eq_of_has_zero n ⟨w, hb⟩ i hi,
       homotopyPoint_eq_of_has_zero n _ ⟨w, hb⟩ i hi]
     split_ifs with ht
     · refine flow_eq_self hB h (ht.trans ?_)
@@ -3881,23 +3682,6 @@ private theorem IsPrincipal.exists_lift [ContinuousSMul G X] (hq : IsPrincipal G
   refine ⟨L.comp ((ContinuousMap.const K 1).prodMk (.id K)), fun x ↦ ?_⟩
   exact (hL (1, x)).trans (by simp)
 
-private instance {n : ℕ} : CompactSpace (SSet.toTop.obj (Δ[n] : SSet.{0})) :=
-  ⦋n⦌.toTopHomeo.symm.compactSpace
-
-private instance {n : ℕ} : T2Space (SSet.toTop.obj (Δ[n] : SSet.{0})) := by
-  have : T2Space (Convexity.StdSimplex ℝ (Fin (n + 1))) :=
-    (Convexity.StdSimplex.isEmbedding_toFun_comp_weights ℝ (Fin (n + 1))).t2Space
-  exact ⦋n⦌.toTopHomeo.symm.t2Space
-
-private instance {n : ℕ} : ContractibleSpace (SSet.toTop.obj (Δ[n] : SSet.{0})) := by
-  have : ContractibleSpace
-      (Set.range fun t : Convexity.StdSimplex ℝ (Fin (n + 1)) ↦ ⇑t.weights) :=
-    MathlibExt.Analysis.Convex.StdSimplexHull.convex_range_weights.contractibleSpace
-      (Set.range_nonempty _)
-  have := (Convexity.StdSimplex.isEmbedding_toFun_comp_weights ℝ
-    (Fin (n + 1))).toHomeomorph.contractibleSpace
-  exact ⦋n⦌.toTopHomeo.contractibleSpace
-
 /-- The realized horn inclusions have retractions. -/
 private theorem exists_retraction (n : ℕ) (i : Fin (n + 2)) :
     ∃ r : SSet.toTop.obj (Δ[n + 1] : SSet.{0}) ⟶ SSet.toTop.obj (Λ[n + 1, i] : SSet.{0}),
@@ -4205,37 +3989,26 @@ private theorem quasiIso_counit (Y : TopCat.{0}) (R : AddCommGrpCat.{0}) :
     QuasiIso (((AlgebraicTopology.singularChainComplexFunctor AddCommGrpCat.{0}).obj R).map
       (sSetTopAdj.counit.app Y)) := by
   let F := (SSet.chainComplexFunctor AddCommGrpCat.{0}).obj R
-  have h : F.map (sSetTopAdj.unit.app (TopCat.toSSet.obj Y)) ≫
-      F.map (TopCat.toSSet.map (sSetTopAdj.counit.app Y)) = 𝟙 _ := by
-    rw [← F.map_comp, sSetTopAdj.right_triangle_components]
-    exact F.map_id _
   have h₁ : QuasiIso (F.map (sSetTopAdj.unit.app (TopCat.toSSet.obj Y))) :=
     SSet.quasiIso_realizationComparison R _
-  have h₂ : QuasiIso (F.map (sSetTopAdj.unit.app (TopCat.toSSet.obj Y)) ≫
-      F.map (TopCat.toSSet.map (sSetTopAdj.counit.app Y))) := by
-    rw [h]
-    infer_instance
-  exact quasiIso_of_comp_left (F.map (sSetTopAdj.unit.app (TopCat.toSSet.obj Y)))
-    (F.map (TopCat.toSSet.map (sSetTopAdj.counit.app Y)))
+  refine (quasiIso_iff_comp_left (F.map (sSetTopAdj.unit.app (TopCat.toSSet.obj Y)))
+    (F.map (TopCat.toSSet.map (sSetTopAdj.counit.app Y)))).mp ?_
+  rw [← F.map_comp, sSetTopAdj.right_triangle_components]
+  exact inferInstanceAs (QuasiIso (F.map (𝟙 (TopCat.toSSet.obj Y))))
 
 private theorem quasiIso_toTop_map {A B : SSet.{0}} (p : A ⟶ B) (R : AddCommGrpCat.{0})
     (hp : QuasiIso (SSet.chainComplexMap p R)) :
     QuasiIso (((AlgebraicTopology.singularChainComplexFunctor AddCommGrpCat.{0}).obj R).map
       (SSet.toTop.map p)) := by
   let F := (SSet.chainComplexFunctor AddCommGrpCat.{0}).obj R
-  have h : F.map (sSetTopAdj.unit.app A) ≫ F.map (TopCat.toSSet.map (SSet.toTop.map p)) =
-      F.map p ≫ F.map (sSetTopAdj.unit.app B) := by
-    rw [← F.map_comp, ← F.map_comp]
-    exact congrArg _ (sSetTopAdj.unit.naturality p).symm
   have h₁ : QuasiIso (F.map (sSetTopAdj.unit.app A)) := SSet.quasiIso_realizationComparison R _
   have h₂ : QuasiIso (F.map (sSetTopAdj.unit.app B)) := SSet.quasiIso_realizationComparison R _
   have hp' : QuasiIso (F.map p) := hp
-  have h₃ : QuasiIso (F.map (sSetTopAdj.unit.app A) ≫
-      F.map (TopCat.toSSet.map (SSet.toTop.map p))) := by
-    rw [h]
-    infer_instance
-  exact quasiIso_of_comp_left (F.map (sSetTopAdj.unit.app A))
-    (F.map (TopCat.toSSet.map (SSet.toTop.map p)))
+  refine (quasiIso_iff_comp_left (F.map (sSetTopAdj.unit.app A))
+    (F.map (TopCat.toSSet.map (SSet.toTop.map p)))).mp ?_
+  rw [← F.map_comp, show sSetTopAdj.unit.app A ≫ TopCat.toSSet.map (SSet.toTop.map p) =
+    p ≫ sSetTopAdj.unit.app B from (sSetTopAdj.unit.naturality p).symm, F.map_comp]
+  infer_instance
 
 /-- The Borel model of a principal action has the singular homology of the base. -/
 private theorem quasiIso_borelToQuotient (hq : IsPrincipal G q) (R : AddCommGrpCat.{0}) :
@@ -4263,6 +4036,42 @@ open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
 
 /-- Presheaves of rational vector spaces. -/
 private abbrev Psh (Z : TopCat.{0}) := TopCat.Presheaf (ModuleCat.{0} ℚ) Z
+
+/-- Let `C` be a complex and `E` a functor to rational vector spaces that preserves zero morphisms.
+If `p` is the only possible degree before `n`, an element of `E (C n)` that is the image under a
+differential of `E C` of an element of some degree is the image of an element of degree `p`. -/
+private lemma exists_boundary {𝒞 : Type*} [Category* 𝒞] [HasZeroMorphisms 𝒞]
+    (E : 𝒞 ⥤ ModuleCat.{0} ℚ) [E.PreservesZeroMorphisms] (C : CochainComplex 𝒞 ℕ) {n p : ℕ}
+    (hp : ∀ m, m + 1 = n → m = p) {x : E.obj (C.X n)}
+    (h : ∃ (m : ℕ) (b : E.obj (C.X m)), E.map (C.d m n) b = x) :
+    ∃ b : E.obj (C.X p), E.map (C.d p n) b = x := by
+  obtain ⟨m, b, rfl⟩ := h
+  by_cases h : m + 1 = n
+  · obtain rfl := hp m h
+    exact ⟨b, rfl⟩
+  · exact ⟨0, by rw [C.shape m n h, E.map_zero, map_zero]; rfl⟩
+
+/-- A morphism of complexes of rational vector spaces is a quasi-isomorphism if and only if every
+cocycle whose image is a coboundary is a coboundary and every cocycle of the target is homologous
+to the image of a cocycle. -/
+private lemma quasiIso_iff_elements {K L : CochainComplex (ModuleCat.{0} ℚ) ℕ} (ψ : K ⟶ L) :
+    QuasiIso ψ ↔ ∀ n : ℕ,
+      (∀ c : K.X n, K.d n (n + 1) c = 0 → (∃ (m : ℕ) (j : L.X m), L.d m n j = ψ.f n c) →
+        ∃ (m : ℕ) (b : K.X m), K.d m n b = c) ∧
+      ∀ j : L.X n, L.d n (n + 1) j = 0 → ∃ c : K.X n, K.d n (n + 1) c = 0 ∧
+        ∃ (m : ℕ) (k : L.X m), L.d m n k = ψ.f n c - j := by
+  have hp (n m : ℕ) (h : m + 1 = n) : m = (ComplexShape.up ℕ).prev n :=
+    ((ComplexShape.up ℕ).prev_eq' h).symm
+  rw [quasiIso_iff]
+  refine forall_congr' fun n ↦ (HomologicalComplex.moduleCat_quasiIsoAt_iff ψ _ n (n + 1) rfl
+    (by simp)).trans (and_congr ⟨fun h c hc hj ↦ ?_, fun h c hc w hw ↦ ?_⟩
+      (forall₂_congr fun j _ ↦ ⟨fun ⟨c, w, hc, h⟩ ↦ ?_, fun ⟨c, hc, h⟩ ↦ ?_⟩))
+  · obtain ⟨w, hw⟩ := exists_boundary (𝟭 _) L (hp n) hj
+    exact ⟨_, h c hc w hw⟩
+  · exact exists_boundary (𝟭 _) K (hp n) (h c hc ⟨_, w, hw⟩)
+  · exact ⟨c, hc, _, -w, by rw [map_neg, ← h]; abel⟩
+  · obtain ⟨w, hw⟩ := exists_boundary (𝟭 _) L (hp n) h
+    exact ⟨c, -w, hc, (congrArg _ ((map_neg _ _).trans (congrArg _ hw))).trans (by abel)⟩
 
 /-- `C` is locally a resolution of the constant presheaf `ℚ`. -/
 private structure IsLocalResolution {Z : TopCat.{0}} (C : CochainComplex (Psh Z) ℕ)
@@ -4353,9 +4162,24 @@ private lemma toHom_ofHom' {K : SSet.{0}} {q : ℕ} (φ : (intChains K).X q ⟶ 
   ext
   simp [ofHom']
 
+/-- Rational functions on simplices are the homomorphisms from integral chains to `ℚ`. -/
+private def toHomEquiv (K : SSet.{0}) (q : ℕ) :
+    (K _⦋q⦌ → ℚ) ≃+ ((intChains K).X q ⟶ Rat') where
+  toFun := toHom
+  invFun := ofHom'
+  left_inv := ofHom'_toHom
+  right_inv := toHom_ofHom'
+  map_add' f g := by
+    refine SSet.chainComplex_hom_ext fun x ↦ ?_
+    rw [Preadditive.comp_add, ι_toHom, ι_toHom, ι_toHom]
+    ext
+    simp
+
 private lemma toHom_injective {K : SSet.{0}} {q : ℕ} :
-    Function.Injective (toHom : (K _⦋q⦌ → ℚ) → _) :=
-  Function.LeftInverse.injective ofHom'_toHom
+    Function.Injective (toHom : (K _⦋q⦌ → ℚ) → _) := (toHomEquiv K q).injective
+
+private lemma toHom_zero {K : SSet.{0}} {q : ℕ} : toHom (0 : K _⦋q⦌ → ℚ) = 0 :=
+  map_zero (toHomEquiv K q)
 
 private lemma toHom_cobdry {K : SSet.{0}} {q : ℕ} (f : K _⦋q⦌ → ℚ) :
     toHom (cobdry K q f) = (intChains K).d (q + 1) q ≫ toHom f := by
@@ -4377,12 +4201,6 @@ private lemma toHom_comp {K L : SSet.{0}} (g : K ⟶ L) {q : ℕ} (f : L _⦋q�
       (SSet.chainComplexMap g (AddCommGrpCat.of ℤ)).f q ≫ toHom f := by
   refine SSet.chainComplex_hom_ext fun x ↦ ?_
   rw [ι_toHom, SSet.ι_chainComplexMap_f_assoc, ι_toHom]
-
-private lemma toHom_zero {K : SSet.{0}} {q : ℕ} : toHom (0 : K _⦋q⦌ → ℚ) = 0 := by
-  refine SSet.chainComplex_hom_ext fun x ↦ ?_
-  rw [ι_toHom]
-  ext
-  simp
 
 private lemma cobdry_cobdry (K : SSet.{0}) (q : ℕ) (f : K _⦋q⦌ → ℚ) :
     cobdry K (q + 1) (cobdry K q f) = 0 := by
@@ -4485,12 +4303,6 @@ private lemma singularCochains_d {Z : TopCat.{0}} (q : ℕ) (U : Opens Z) (f : S
   rw [h]
   rfl
 
-private lemma singularCochains_d_of_ne {Z : TopCat.{0}} {p q : ℕ} (h : p + 1 ≠ q) (U : Opens Z)
-    (f : ((singularCochains Z).X p).obj (op U)) :
-    ((singularCochains Z).d p q).app (op U) f = 0 := by
-  rw [HomologicalComplex.shape _ _ _ h]
-  rfl
-
 private def singularUnit (Z : TopCat.{0}) :
     (Functor.const _).obj (ModuleCat.of ℚ ℚ) ⟶ (singularCochains Z).X 0 where
   app U := ModuleCat.ofHom (LinearMap.pi fun _ : Simp U.unop 0 ↦ LinearMap.id)
@@ -4582,16 +4394,11 @@ private lemma contractible_succ (X : TopCat.{0}) [ContractibleSpace X] (q : ℕ)
     ← toHom_comp] at h1
   let e₀ := ofHom' (H.hom q (q + 1) ≫ toHom f)
   let k := (TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.const X y)))
-  have h2 : f = cobdry _ q e₀ + fun x ↦ f (k.app _ x) := by
-    funext x
-    have h3 := congrArg (fun φ ↦ ofHom' φ x) h1
-    simp only [ofHom'_toHom] at h3
-    rw [h3]
-    have h4 : (intChains (TopCat.toSSet.obj X)).d (q + 1) q ≫ H.hom q (q + 1) ≫ toHom f =
-        toHom (cobdry _ q e₀) := by
-      rw [toHom_cobdry, toHom_ofHom']
-    rw [h4]
-    simp [ofHom', ι_toHom, k]
+  have h4 : (intChains (TopCat.toSSet.obj X)).d (q + 1) q ≫ H.hom q (q + 1) ≫ toHom f =
+      toHom (cobdry _ q e₀) := by
+    rw [toHom_cobdry, toHom_ofHom']
+  have h2 : f = cobdry _ q e₀ + fun x ↦ f (k.app _ x) :=
+    toHom_injective (h1.trans ((congrArg (· + _) h4).trans (map_add (toHomEquiv _ _) _ _).symm))
   let x₀ : (TopCat.toSSet.obj X) _⦋q + 1⦌ :=
     (X.toSSetObjEquiv _).symm (ContinuousMap.const _ y)
   have h3 : (fun x ↦ f (k.app _ x)) = fun _ ↦ f (k.app _ x₀) :=
@@ -4649,6 +4456,19 @@ private lemma pull_surjective {Z : TopCat.{0}} (U : Opens Z) {q : ℕ}
   refine ⟨fun x ↦ e ((Equiv.ofBijective _ (toSub_bijective U _)).symm x), funext fun x ↦ ?_⟩
   exact congrArg e ((Equiv.ofBijective _ (toSub_bijective U _)).symm_apply_apply x)
 
+/-- If `s` is a singular cocycle of an open `U` and `V` is an open subset of `U`, the restriction of
+`s` to `V`, as a cochain of the subspace `V`, is a cocycle. -/
+private lemma cobdry_toSub {Z : TopCat.{0}} {U V : Opens Z} (i : V ⟶ U) {q : ℕ}
+    (s : ((singularCochains Z).X q).obj (op U))
+    (hs : ((singularCochains Z).d q (q + 1)).app (op U) s = 0) :
+    cobdry _ q (fun x ↦ (show Simp V q → ℚ from ((singularCochains Z).X q).map i.op s)
+      ((toSub V).app _ x)) = 0 := by
+  have h : ((singularCochains Z).d q (q + 1)).app (op V) (((singularCochains Z).X q).map i.op s) =
+      0 := (ConcreteCategory.congr_hom (((singularCochains Z).d q (q + 1)).naturality i.op) s).trans
+    ((congrArg (((singularCochains Z).X (q + 1)).map i.op) hs).trans (map_zero _))
+  rw [cobdry_comp, ← singularCochains_d, h]
+  rfl
+
 private theorem singular_local {Z : TopCat.{0}} (hZ : HasContractibleBasis Z) :
     IsLocalResolution (singularCochains Z) (singularUnit Z) where
   zero := by
@@ -4669,43 +4489,18 @@ private theorem singular_local {Z : TopCat.{0}} (hZ : HasContractibleBasis Z) :
       exact hx⟩
   exact_zero U s hs x hx := by
     obtain ⟨V, hVU, hV, hxV, hc⟩ := hZ x U U.isOpen hx
-    let V' : Opens Z := ⟨V, hV⟩
-    let i : V' ⟶ U := homOfLE hVU
-    refine ⟨V', i, hxV, ?_⟩
-    have : ContractibleSpace ((Opens.toTopCat Z).obj V') := hc
-    let s' : Simp V' 0 → ℚ := (singularCochains Z).X 0 |>.map i.op s
-    have hs' : cobdry _ 0 s' = 0 := by
-      rw [← singularCochains_d]
-      have h := (ConcreteCategory.congr_hom (((singularCochains Z).d 0 1).naturality i.op) s)
-      refine h.trans ?_
-      change (((singularCochains Z).X 1).map i.op) (((singularCochains Z).d 0 1).app (op U) s) = 0
-      rw [hs, map_zero]
-    have h1 := contractible_zero _ (fun x ↦ s' ((toSub V').app _ x)) (by
-      rw [cobdry_comp, hs']
-      rfl)
-    let x₀ := (((Opens.toTopCat Z).obj V').toSSetObjEquiv (op ⦋0⦌)).symm
-      (ContinuousMap.const _ (⟨x, hxV⟩ : V'))
-    refine ⟨s' ((toSub V').app _ x₀), pull_injective V' (funext fun y ↦ h1 y x₀)⟩
+    refine ⟨⟨V, hV⟩, homOfLE hVU, hxV, ?_⟩
+    have : ContractibleSpace ((Opens.toTopCat Z).obj ⟨V, hV⟩) := hc
+    let x₀ := (((Opens.toTopCat Z).obj ⟨V, hV⟩).toSSetObjEquiv (op ⦋0⦌)).symm
+      (ContinuousMap.const _ (⟨x, hxV⟩ : V))
+    exact ⟨_, pull_injective _ (funext fun y ↦ contractible_zero _ _ (cobdry_toSub _ s hs) y x₀)⟩
   exact_succ q U s hs x hx := by
     obtain ⟨V, hVU, hV, hxV, hc⟩ := hZ x U U.isOpen hx
-    let V' : Opens Z := ⟨V, hV⟩
-    let i : V' ⟶ U := homOfLE hVU
-    refine ⟨V', i, hxV, ?_⟩
-    have : ContractibleSpace ((Opens.toTopCat Z).obj V') := hc
-    let s' : Simp V' (q + 1) → ℚ := (singularCochains Z).X (q + 1) |>.map i.op s
-    have hs' : cobdry _ (q + 1) s' = 0 := by
-      rw [← singularCochains_d]
-      have h := (ConcreteCategory.congr_hom
-        (((singularCochains Z).d (q + 1) (q + 2)).naturality i.op) s)
-      refine h.trans ?_
-      change (((singularCochains Z).X (q + 2)).map i.op)
-        (((singularCochains Z).d (q + 1) (q + 2)).app (op U) s) = 0
-      rw [hs, map_zero]
-    obtain ⟨e, he⟩ := contractible_succ _ q (fun x ↦ s' ((toSub V').app _ x)) (by
-      rw [cobdry_comp, hs']
-      rfl)
-    obtain ⟨e', rfl⟩ := pull_surjective V' e
-    refine ⟨e', (singularCochains_d q V' e').trans (pull_injective V' ?_)⟩
+    refine ⟨⟨V, hV⟩, homOfLE hVU, hxV, ?_⟩
+    have : ContractibleSpace ((Opens.toTopCat Z).obj ⟨V, hV⟩) := hc
+    obtain ⟨e, he⟩ := contractible_succ _ q _ (cobdry_toSub (V := ⟨V, hV⟩) (homOfLE hVU) s hs)
+    obtain ⟨e', rfl⟩ := pull_surjective _ e
+    refine ⟨e', (singularCochains_d q _ e').trans (pull_injective _ ?_)⟩
     rw [← he, cobdry_comp]
 
 /-! ### Gluing solutions over opens -/
@@ -4771,6 +4566,14 @@ private lemma rs_rs {Z : TopCat.{0}} (F : Psh Z) {V W T : Opens Z} (h : V ≤ W)
 private lemma rs_app {Z : TopCat.{0}} {F G : Psh Z} (a : F ⟶ G) {V W : Opens Z} (h : V ≤ W)
     (s : F.obj (op W)) : rs G h (a.app (op W) s) = a.app (op V) (rs F h s) :=
   (ConcreteCategory.congr_hom (a.naturality (homOfLE h).op) s).symm
+
+private lemma rs_add {Z : TopCat.{0}} {F : Psh Z} {V W : Opens Z} (h : V ≤ W)
+    (s t : F.obj (op W)) :
+    rs F h (s + t) = rs F h s + rs F h t := map_add _ _ _
+
+private lemma rs_sub {Z : TopCat.{0}} {F : Psh Z} {V W : Opens Z} (h : V ≤ W)
+    (s t : F.obj (op W)) :
+    rs F h (s - t) = rs F h s - rs F h t := map_sub _ _ _
 
 private lemma d_d {Z : TopCat.{0}} (J : CochainComplex (Psh Z) ℕ) (p q r : ℕ) (U : Opens Z)
     (s : (J.X p).obj (op U)) : (J.d q r).app (op U) ((J.d p q).app (op U) s) = 0 := by
@@ -4930,16 +4733,11 @@ private lemma cochain_glue₂ {Z : TopCat.{0}} (V W : Opens Z) {q : ℕ}
     change ((singularCochains Z).d (q + 1) (q + 2)).app _
       (a - ((singularCochains Z).d q (q + 1)).app _ b₀) = 0
     rw [map_sub, ha, d_d, sub_zero]
-  have hfV : rs ((singularCochains Z).X (q + 1)) (le_sup_left : V ≤ V ⊔ W) f = 0 := by
+  have hfT {T : Opens Z} (i : T ≤ V ⊔ W) {b : ((singularCochains Z).X q).obj (op T)}
+      (hb : rs _ i b₀ = b) (h : ((singularCochains Z).d q (q + 1)).app _ b = rs _ i a) :
+      rs ((singularCochains Z).X (q + 1)) i f = 0 := by
     change rs _ _ (a - ((singularCochains Z).d q (q + 1)).app _ b₀) = 0
-    rw [rs, map_sub, sub_eq_zero]
-    change rs _ _ _ = rs _ _ _
-    rw [rs_app, hb₁, h₁]
-  have hfW : rs ((singularCochains Z).X (q + 1)) (le_sup_right : W ≤ V ⊔ W) f = 0 := by
-    change rs _ _ (a - ((singularCochains Z).d q (q + 1)).app _ b₀) = 0
-    rw [rs, map_sub, sub_eq_zero]
-    change rs _ _ _ = rs _ _ _
-    rw [rs_app, hb₂, h₂]
+    rw [rs_sub, rs_app, hb, h, sub_self]
   let X : TopCat.{0} := (Opens.toTopCat Z).obj (V ⊔ W)
   let A : Set X := {y | y.1 ∈ V}
   let B : Set X := {y | y.1 ∈ W}
@@ -4955,36 +4753,23 @@ private lemma cochain_glue₂ {Z : TopCat.{0}} (V W : Opens Z) {q : ℕ}
       rw [cobdry_comp, hf]
       rfl) (fun x hx ↦ by
       rcases (mem_both x).mp hx with hx | hx
-      · exact congrFun hfV (⟨_, (mem_trace _ V x).mp hx⟩ : Simp V (q + 1))
-      · exact congrFun hfW (⟨_, (mem_trace _ W x).mp hx⟩ : Simp W (q + 1)))
+      · exact congrFun (hfT le_sup_left hb₁ h₁) (⟨_, (mem_trace _ V x).mp hx⟩ : Simp V (q + 1))
+      · exact congrFun (hfT le_sup_right hb₂ h₂) (⟨_, (mem_trace _ W x).mp hx⟩ : Simp W (q + 1)))
   obtain ⟨e', rfl⟩ := pull_surjective (V ⊔ W) e
   have he' : cobdry _ q e' = f := pull_injective _ (by rw [← he, cobdry_comp])
   let e'' : ((singularCochains Z).X q).obj (op (V ⊔ W)) := e'
+  have h0 {T : Opens Z} (i : T ≤ V ⊔ W) (hT : T = V ∨ T = W) : rs _ i e'' = 0 := by
+    funext x
+    obtain ⟨z, hz⟩ := (toSub_bijective (V ⊔ W) _).2 (((opensSing Z).map (homOfLE i)).app _ x)
+    change e' (((opensSing Z).map (homOfLE i)).app _ x) = 0
+    rw [← hz]
+    have hx := (mem_trace _ T z).mpr (by rw [hz]; exact x.2)
+    refine heL z ((mem_both z).mpr ?_)
+    rcases hT with rfl | rfl
+    exacts [.inl hx, .inr hx]
   refine ⟨b₀ + e'', ?_, ?_, ?_⟩
-  · rw [rs, map_add]
-    refine (congrArg (· + rs _ _ e'') hb₁).trans ?_
-    have h0 : rs _ (le_sup_left : V ≤ V ⊔ W) e'' = 0 := by
-      funext x
-      obtain ⟨z, hz⟩ := (toSub_bijective (V ⊔ W) _).2
-        (((opensSing Z).map (homOfLE le_sup_left)).app _ x)
-      change e' (((opensSing Z).map (homOfLE le_sup_left)).app _ x) = 0
-      rw [← hz]
-      refine heL z ((mem_both z).mpr (Or.inl ((mem_trace _ V z).mpr ?_)))
-      rw [hz]
-      exact x.2
-    rw [h0, add_zero]
-  · rw [rs, map_add]
-    refine (congrArg (· + rs _ _ e'') hb₂).trans ?_
-    have h0 : rs _ (le_sup_right : W ≤ V ⊔ W) e'' = 0 := by
-      funext x
-      obtain ⟨z, hz⟩ := (toSub_bijective (V ⊔ W) _).2
-        (((opensSing Z).map (homOfLE le_sup_right)).app _ x)
-      change e' (((opensSing Z).map (homOfLE le_sup_right)).app _ x) = 0
-      rw [← hz]
-      refine heL z ((mem_both z).mpr (Or.inr ((mem_trace _ W z).mpr ?_)))
-      rw [hz]
-      exact x.2
-    rw [h0, add_zero]
+  · rw [rs_add, hb₁, h0 _ (.inl rfl), add_zero]
+  · rw [rs_add, hb₂, h0 _ (.inr rfl), add_zero]
   · rw [map_add]
     refine (congrArg _ ((singularCochains_d q _ e').trans he')).trans ?_
     exact add_sub_cancel _ _
@@ -4994,12 +4779,6 @@ private lemma cochain_glue₂ {Z : TopCat.{0}} (V W : Opens Z) {q : ℕ}
 section Global
 
 variable {Z : TopCat.{0}} {J : CochainComplex (Psh Z) ℕ} (φ : singularCochains Z ⟶ J)
-
-private lemma rs_add {F : Psh Z} {V W : Opens Z} (h : V ≤ W) (s t : F.obj (op W)) :
-    rs F h (s + t) = rs F h s + rs F h t := map_add _ _ _
-
-private lemma rs_sub {F : Psh Z} {V W : Opens Z} (h : V ≤ W) (s t : F.obj (op W)) :
-    rs F h (s - t) = rs F h s - rs F h t := map_sub _ _ _
 
 private lemma rs_zero {F : Psh Z} {V W : Opens Z} (h : V ≤ W) :
     rs F h (0 : F.obj (op W)) = 0 := map_zero _
@@ -5112,25 +4891,15 @@ private lemma exists_solution_of_extends (hφ : IsLocalQuasiIso φ) (hJ : ∀ q,
     (fun x hx ↦ by
       obtain ⟨V, k, hxV, m', b₀, hb₀⟩ := hφ.inj (m + 1) U c hc ⟨m, j, hj⟩ x hx
       obtain ⟨b₁, hb₁⟩ : ∃ b₁ : ((singularCochains Z).X m).obj (op V),
-          ((singularCochains Z).d m (m + 1)).app _ b₁ = rs _ (leOfHom k) c := by
-        by_cases h : m' = m
-        · subst h
-          exact ⟨b₀, hb₀⟩
-        · refine ⟨0, (map_zero _).trans ?_⟩
-          rw [← d_shape (K := singularCochains Z) (p := m') (q := m + 1) (by omega) V b₀]
-          exact hb₀
+          ((singularCochains Z).d m (m + 1)).app _ b₁ = rs _ (leOfHom k) c :=
+        exists_boundary ((evaluation _ _).obj (op V)) (singularCochains Z) (by lia) ⟨m', b₀, hb₀⟩
       obtain ⟨W, l, hxW, c', hc', m'', k', hk'⟩ := hφ.surj m V
         ((φ.f m).app _ b₁ - rs _ (leOfHom k) j) (by
           rw [map_sub, f_d, hb₁, ← rs_app, ← rs_app, hj, sub_self]) x hxV
       change _ = _ - rs _ (leOfHom l) _ at hk'
       obtain ⟨i, hi⟩ : ∃ i : (J.X (m - 1)).obj (op W), (J.d (m - 1) m).app _ i =
-          (φ.f m).app _ c' - rs _ (leOfHom l) ((φ.f m).app _ b₁ - rs _ (leOfHom k) j) := by
-        by_cases h : m'' + 1 = m
-        · subst h
-          exact ⟨k', hk'⟩
-        · refine ⟨0, (map_zero _).trans ?_⟩
-          rw [← d_shape (K := J) h W k']
-          exact hk'
+          (φ.f m).app _ c' - rs _ (leOfHom l) ((φ.f m).app _ b₁ - rs _ (leOfHom k) j) :=
+        exists_boundary ((evaluation _ _).obj (op W)) J (by lia) ⟨m'', k', hk'⟩
       refine ⟨W, hxW, ⟨⟨rs _ (leOfHom l) b₁ - c', -i, (leOfHom l).trans (leOfHom k), ?_, ?_⟩⟩⟩
       · rw [map_sub, ← rs_app, hb₁, hc', rs_rs, sub_zero]
       · rw [map_neg, hi, map_sub, rs_sub, rs_app, rs_rs]
@@ -5177,65 +4946,6 @@ private lemma exists_solution (hφ : IsLocalQuasiIso φ) (hJ : ∀ q, (J.X q).Is
 
 end Global
 
-/-! ### Quasi-isomorphisms, elementwise -/
-
-private lemma exists_cycle (K : CochainComplex (ModuleCat.{0} ℚ) ℕ) (n : ℕ) (c : K.X n)
-    (hc : K.d n (n + 1) c = 0) : ∃ z : K.cycles n, K.iCycles n z = c := by
-  have h : (ShortComplex.mk (K.iCycles n) (K.d n (n + 1)) (K.iCycles_d _ _)).Exact :=
-    ShortComplex.exact_of_f_is_kernel _ (K.cyclesIsKernel n (n + 1) (by simp))
-  exact (ShortComplex.moduleCat_exact_iff _).mp h c hc
-
-private lemma homologyπ_eq_zero (K : CochainComplex (ModuleCat.{0} ℚ) ℕ) (n : ℕ)
-    (z : K.cycles n) : K.homologyπ n z = 0 ↔ ∃ (m : ℕ) (b : K.X m), K.d m n b = K.iCycles n z := by
-  have hi : Function.Injective (K.iCycles n) := (ModuleCat.mono_iff_injective _).mp inferInstance
-  constructor
-  · intro hz
-    have h : (ShortComplex.mk (K.toCycles ((ComplexShape.up ℕ).prev n) n) (K.homologyπ n)
-        (K.toCycles_comp_homologyπ _ _)).Exact :=
-      ShortComplex.exact_of_g_is_cokernel _ (K.homologyIsCokernel _ n rfl)
-    obtain ⟨b, hb⟩ := (ShortComplex.moduleCat_exact_iff _).mp h z hz
-    refine ⟨_, b, ?_⟩
-    rw [← hb]
-    exact (ConcreteCategory.congr_hom (K.toCycles_i _ n) b).symm
-  · rintro ⟨m, b, hb⟩
-    have h : K.toCycles m n b = z := hi (by
-      rw [← hb]
-      exact ConcreteCategory.congr_hom (K.toCycles_i m n) b)
-    rw [← h]
-    exact ConcreteCategory.congr_hom (K.toCycles_comp_homologyπ m n) b
-
-private lemma quasiIso_of_elements {K L : CochainComplex (ModuleCat.{0} ℚ) ℕ} (ψ : K ⟶ L)
-    (inj : ∀ (n : ℕ) (c : K.X n), K.d n (n + 1) c = 0 →
-      ∀ (m : ℕ) (j : L.X m), L.d m n j = ψ.f n c → ∃ (m : ℕ) (b : K.X m), K.d m n b = c)
-    (surj : ∀ (n : ℕ) (j : L.X n), L.d n (n + 1) j = 0 → ∃ c : K.X n, K.d n (n + 1) c = 0 ∧
-      ∃ (m : ℕ) (k : L.X m), L.d m n k = ψ.f n c - j) : QuasiIso ψ := by
-  refine ⟨fun n ↦ ?_⟩
-  rw [quasiIsoAt_iff_isIso_homologyMap, ConcreteCategory.isIso_iff_bijective]
-  have hπ (M : CochainComplex (ModuleCat.{0} ℚ) ℕ) : Function.Surjective (M.homologyπ n) :=
-    (ModuleCat.epi_iff_surjective _).mp inferInstance
-  have hcomm (z : K.cycles n) : HomologicalComplex.homologyMap ψ n (K.homologyπ n z) =
-      L.homologyπ n (HomologicalComplex.cyclesMap ψ n z) :=
-    ConcreteCategory.congr_hom (HomologicalComplex.homologyπ_naturality ψ n) z
-  have hcyc (z : K.cycles n) : L.iCycles n (HomologicalComplex.cyclesMap ψ n z) =
-      ψ.f n (K.iCycles n z) :=
-    ConcreteCategory.congr_hom (HomologicalComplex.cyclesMap_i ψ n) z
-  constructor
-  · rw [injective_iff_map_eq_zero]
-    intro x hx
-    obtain ⟨z, rfl⟩ := hπ K x
-    rw [hcomm, homologyπ_eq_zero] at hx
-    obtain ⟨m, j, hj⟩ := hx
-    rw [homologyπ_eq_zero]
-    exact inj n _ (ConcreteCategory.congr_hom (K.iCycles_d n (n + 1)) z) m j (hj.trans (hcyc z))
-  · intro y
-    obtain ⟨w, rfl⟩ := hπ L y
-    obtain ⟨c, hc, m, k, hk⟩ := surj n (L.iCycles n w)
-      (ConcreteCategory.congr_hom (L.iCycles_d n (n + 1)) w)
-    obtain ⟨z, rfl⟩ := exists_cycle K n c hc
-    refine ⟨K.homologyπ n z, ?_⟩
-    rw [hcomm, ← sub_eq_zero, ← map_sub, homologyπ_eq_zero]
-    exact ⟨m, k, by rw [hk, map_sub, hcyc]⟩
-
 /-- **Singular cochains are a global model.** The comparison of the singular cochains with a
 complex of flasque sheaves is a quasi-isomorphism on global sections as soon as it is one
 locally. -/
@@ -5246,22 +4956,15 @@ private theorem singular_global (Z : TopCat.{0}) : IsGlobal (singularCochains Z)
   have hf (q : ℕ) (V W : Opens Z) (h : V ≤ W) : Function.Surjective
       (rs ((((TopCat.Sheaf.forget (ModuleCat.{0} ℚ) Z).mapHomologicalComplex
         (ComplexShape.up ℕ)).obj J).X q) h) := hJ q W V (homOfLE h)
-  refine quasiIso_of_elements _ (fun n c hc m j hj ↦ ?_) (fun n j hj ↦ ?_)
+  refine (quasiIso_iff_elements _).mpr fun n ↦ ⟨fun c hc ⟨m, j, hj⟩ ↦ ?_, fun j hj ↦ ?_⟩
   · cases n with
     | zero =>
       refine ⟨0, 0, (map_zero _).trans (degree_zero φ hφ ⊤ c hc ?_).symm⟩
       exact hj.symm.trans (d_shape (by simp) _ j)
     | succ n =>
-      obtain ⟨j', hj'⟩ : ∃ j' : ((((TopCat.Sheaf.forget (ModuleCat.{0} ℚ) Z).mapHomologicalComplex
-          (ComplexShape.up ℕ)).obj J).X n).obj (op ⊤),
-          ((((TopCat.Sheaf.forget (ModuleCat.{0} ℚ) Z).mapHomologicalComplex
-            (ComplexShape.up ℕ)).obj J).d n (n + 1)).app _ j' = (φ.f (n + 1)).app _ c := by
-        by_cases h : m = n
-        · subst h
-          exact ⟨j, hj⟩
-        · refine ⟨0, (map_zero _).trans ?_⟩
-          rw [← d_shape (p := m) (q := n + 1) (by omega) ⊤ j]
-          exact hj
+      obtain ⟨j', hj'⟩ := exists_boundary ((evaluation _ _).obj (op ⊤))
+        (((TopCat.Sheaf.forget (ModuleCat.{0} ℚ) Z).mapHomologicalComplex _).obj J)
+        (p := n) (by lia) ⟨m, j, hj⟩
       obtain ⟨b, i, hb, -⟩ := exists_solution φ hφ hs hf n ⊤ c j' hc hj'
       exact ⟨n, b, hb⟩
   · obtain ⟨b, i, hb, hi⟩ := exists_solution φ hφ hs hf n ⊤ 0 j (map_zero _)
@@ -5283,19 +4986,6 @@ private lemma cochOf_d (K : SSet.{0}) (q : ℕ) (f : K _⦋q⦌ → ℚ) :
   change (coch.d q (q + 1)).app (op K) f = _
   rw [h]
   rfl
-
-/-- Rational functions on simplices are the homomorphisms from integral chains to `ℚ`. -/
-private def toHomEquiv (K : SSet.{0}) (q : ℕ) :
-    (K _⦋q⦌ → ℚ) ≃+ ((intChains K).X q ⟶ Rat') where
-  toFun := toHom
-  invFun := ofHom'
-  left_inv := ofHom'_toHom
-  right_inv := toHom_ofHom'
-  map_add' f g := by
-    refine SSet.chainComplex_hom_ext fun x ↦ ?_
-    rw [Preadditive.comp_add, ι_toHom, ι_toHom, ι_toHom]
-    ext
-    simp
 
 private abbrev homToRat : AddCommGrpCat.{0}ᵒᵖ ⥤ AddCommGrpCat.{0} := preadditiveYoneda.obj Rat'
 
@@ -5383,6 +5073,7 @@ quasi-isomorphism on the global sections of the models. -/
 namespace ComplexTorusBorelComparison.SheafCohomology
 open CategoryTheory CategoryTheory.Limits Opposite
 open CochainComplex CochainComplex.HomComplex DerivedCategory
+open ComplexTorusBorelComparison.CochainModel
 
 universe w w' v v' u u'
 
@@ -5411,11 +5102,6 @@ private lemma cls_comp {U : 𝒜} {K L : CochainComplex 𝒜 ℤ} (φ : K ⟶ L)
     (hf : f ≫ K.d n (n + 1) = 0) (hf' : (f ≫ φ.f n) ≫ L.d n (n + 1) = 0) :
     cls n f hf ≫ φ⟦n⟧' = cls n (f ≫ φ.f n) hf' := by
   rw [cls, cls, Cocycle.fromSingleMk_postcomp _ _ _ _ hf, Cocycle.equivHomShift_symm_postcomp]
-
-private lemma precomp_cls {U V : 𝒜} {K : CochainComplex 𝒜 ℤ} (g : V ⟶ U) (n : ℤ) (f : U ⟶ K.X n)
-    (hf : f ≫ K.d n (n + 1) = 0) (hf' : (g ≫ f) ≫ K.d n (n + 1) = 0) :
-    (CochainComplex.singleFunctor 𝒜 0).map g ≫ cls n f hf = cls n (g ≫ f) hf' := by
-  rw [cls, cls, Cocycle.fromSingleMk_precomp _ _ _ _ _ hf, Cocycle.equivHomShift_symm_precomp]
 
 private lemma cls_surjective {U : 𝒜} {K : CochainComplex 𝒜 ℤ} (n : ℤ)
     (x : ShiftedHom ((CochainComplex.singleFunctor 𝒜 0).obj U) K n) :
@@ -5693,16 +5379,9 @@ private lemma exists_injective_nat [EnoughInjectives 𝒜] (S : CochainComplex �
     ∃ (J : CochainComplex 𝒜 ℕ) (_ : ∀ n, Injective (J.X n)) (ι : S ⟶ J), QuasiIso ι := by
   obtain ⟨L, i, hi, hL, _⟩ :=
     CochainComplex.Plus.modelCategoryQuillen.exists_quasiIso_injective (S.extend e) 0
-  have h (n : ℤ) : IsIso ((L.ιStupidTrunc e).f n) := by
-    by_cases hn : ∃ m : ℕ, e.f m = n
-    · obtain ⟨m, hm⟩ := hn
-      exact L.isIso_ιStupidTrunc_f e hm
-    · have hn' : n < 0 := by
-        by_contra h0
-        exact hn ⟨n.toNat, by simpa using h0⟩
-      exact ⟨0, (L.isZero_stupidTrunc_X e n (by simpa using hn)).eq_of_src _ _,
-        (L.isZero_of_isStrictlyGE 0 n hn').eq_of_src _ _⟩
-  have : IsIso (L.ιStupidTrunc e) := Hom.isIso_of_components _
+  have : L.IsStrictlySupported e := ⟨fun i hi ↦ L.isZero_of_isStrictlyGE 0 i (by
+    by_contra h
+    exact hi i.toNat (by simpa using h))⟩
   obtain ⟨t, _⟩ : ∃ t : L ⟶ (L.restriction e).extend e, IsIso t :=
     ⟨inv (L.ιStupidTrunc e), inferInstance⟩
   refine ⟨L.restriction e, fun n ↦ hL _,
@@ -5929,6 +5608,14 @@ private lemma pi_eq_zero_iff (n : ℕ) (z : E.obj (C.cycles n)) :
     rw [← h, map_comp_apply, C.toCycles_comp_homologyπ, E.map_zero]
     rfl
 
+omit [E.Additive] [PreservesFiniteLimits E] [PreservesFiniteColimits E] in
+/-- If the functor `E` preserves zero morphisms, the differential of `E C` vanishes on the image of
+the cocycles of `C`. -/
+private lemma d_iCycles [E.PreservesZeroMorphisms] (n : ℕ) (z : E.obj (C.cycles n)) :
+    E.map (C.d n (n + 1)) (E.map (C.iCycles n) z) = 0 := by
+  rw [map_comp_apply, C.iCycles_d, E.map_zero]
+  rfl
+
 variable {C} {D : CochainComplex 𝒞 ℕ} (φ : C ⟶ D)
 
 omit [E.Additive] [PreservesFiniteLimits E] [PreservesFiniteColimits E] in
@@ -5943,35 +5630,17 @@ private lemma map_iCycles (n : ℕ) (z : E.obj (C.cycles n)) :
       E.map (φ.f n) (E.map (C.iCycles n) z) := by
   rw [map_comp_apply, map_comp_apply, HomologicalComplex.cyclesMap_i]
 
-end Elements
+/-- Let `E` be an additive functor from an abelian category to rational vector spaces that preserves
+finite limits and finite colimits, and `φ : C ⟶ D` a morphism of complexes. The map induced by `φ`
+on homology carries the class of the cocycle `w` to the class of the cocycle `z` if and only if the
+image of `w` under `φ` minus `z` is the image under a differential of an element of some degree. -/
+private lemma homologyMap_pi_eq_iff (n : ℕ) (w : E.obj (C.cycles n)) (z : E.obj (D.cycles n)) :
+    E.map (HomologicalComplex.homologyMap φ n) (E.map (C.homologyπ n) w) =
+        E.map (D.homologyπ n) z ↔ ∃ (m : ℕ) (k : E.obj (D.X m)), E.map (D.d m n) k =
+      E.map (φ.f n) (E.map (C.iCycles n) w) - E.map (D.iCycles n) z := by
+  rw [map_pi, ← sub_eq_zero, ← map_sub, pi_eq_zero_iff, map_sub, map_iCycles]
 
-/-- A quasi-isomorphism of complexes of vector spaces, on elements. -/
-private lemma quasiIso_elements {A B : CochainComplex (ModuleCat.{0} ℚ) ℕ} (φ : A ⟶ B) [QuasiIso φ]
-    (n : ℕ) :
-    (∀ c : A.X n, A.d n (n + 1) c = 0 → (∃ (m : ℕ) (j : B.X m), B.d m n j = φ.f n c) →
-      ∃ (m : ℕ) (b : A.X m), A.d m n b = c) ∧
-    ∀ j : B.X n, B.d n (n + 1) j = 0 → ∃ c : A.X n, A.d n (n + 1) c = 0 ∧
-      ∃ (m : ℕ) (k : B.X m), B.d m n k = φ.f n c - j := by
-  have hiso : IsIso (HomologicalComplex.homologyMap φ n) := inferInstance
-  have hb := (ConcreteCategory.isIso_iff_bijective (HomologicalComplex.homologyMap φ n)).1 hiso
-  constructor
-  · rintro c hc ⟨m, j, hj⟩
-    obtain ⟨z, rfl⟩ := cyc_lift (𝟭 _) A n c hc
-    refine (pi_eq_zero_iff (𝟭 _) A n z).1 (hb.1 ?_)
-    refine (map_pi (𝟭 _) φ n z).trans (((pi_eq_zero_iff (𝟭 _) B n _).2 ⟨m, j, ?_⟩).trans
-      (map_zero _).symm)
-    exact hj.trans (map_iCycles (𝟭 _) φ n z).symm
-  · intro j hj
-    obtain ⟨z, rfl⟩ := cyc_lift (𝟭 _) B n j hj
-    obtain ⟨x, hx⟩ := hb.2 ((𝟭 (ModuleCat.{0} ℚ)).map (B.homologyπ n) z)
-    obtain ⟨w, rfl⟩ := pi_surjective (𝟭 _) A n x
-    refine ⟨(𝟭 (ModuleCat.{0} ℚ)).map (A.iCycles n) w, ?_, ?_⟩
-    · refine (map_comp_apply (𝟭 _) (A.iCycles n) (A.d n (n + 1)) w).trans ?_
-      rw [A.iCycles_d]
-      rfl
-    · have h := (map_pi (𝟭 _) φ n w).symm.trans hx
-      rw [← sub_eq_zero, ← map_sub, pi_eq_zero_iff, map_sub, map_iCycles] at h
-      exact h
+end Elements
 
 /-- Presheaves of rational vector spaces, as a functor category. -/
 private abbrev Pr (Z : TopCat.{0}) := (Opens Z)ᵒᵖ ⥤ ModuleCat.{0} ℚ
@@ -5987,18 +5656,6 @@ variable {Z : TopCat.{0}} {C D : CochainComplex ((Opens Z)ᵒᵖ ⥤ ModuleCat.{
 /-- Evaluation of presheaves on an open set. -/
 private abbrev ev (U : Opens Z) : Pr Z ⥤ ModuleCat.{0} ℚ :=
   (evaluation (Opens Z)ᵒᵖ (ModuleCat.{0} ℚ)).obj (op U)
-
-/-- `φ` is locally a quasi-isomorphism, elementwise. -/
-private structure LocQuasiIso (φ : C ⟶ D) : Prop where
-  inj : ∀ (n : ℕ) (U : Opens Z) (c : (C.X n).obj (op U)), (C.d n (n + 1)).app (op U) c = 0 →
-    (∃ (m : ℕ) (j : (D.X m).obj (op U)), (D.d m n).app (op U) j = (φ.f n).app (op U) c) →
-    ∀ x ∈ U, ∃ (V : Opens Z) (i : V ⟶ U), x ∈ V ∧
-      ∃ (m : ℕ) (b : (C.X m).obj (op V)), (C.d m n).app (op V) b = (C.X n).map i.op c
-  surj : ∀ (n : ℕ) (U : Opens Z) (j : (D.X n).obj (op U)), (D.d n (n + 1)).app (op U) j = 0 →
-    ∀ x ∈ U, ∃ (V : Opens Z) (i : V ⟶ U), x ∈ V ∧
-      ∃ c : (C.X n).obj (op V), (C.d n (n + 1)).app (op V) c = 0 ∧
-        ∃ (m : ℕ) (k : (D.X m).obj (op V)),
-          (D.d m n).app (op V) k = (φ.f n).app (op V) c - (D.X n).map i.op j
 
 private lemma res_app {P Q : Pr Z} (f : P ⟶ Q) {U V : Opens Z}
     (i : V ⟶ U) (x : P.obj (op U)) :
@@ -6027,7 +5684,7 @@ private lemma isIso_sheafify_homology_iff (n : ℕ) :
     ← isIso_comp_right_iff _ (ShortComplex.mapHomologyIso _ (shf Z)).hom, h, isIso_comp_left_iff]
 
 private lemma local_of_quasiIso [hφ : QuasiIso (((shf Z).mapHomologicalComplex (.up ℕ)).map φ)] :
-    LocQuasiIso φ where
+    IsLocalQuasiIso φ where
   inj n U c hc := by
     rintro ⟨m, j, hj⟩ x hx
     obtain ⟨h1, -⟩ := (isIso_sheafify_homology_iff φ n).1 (hφ.quasiIsoAt n)
@@ -6051,18 +5708,10 @@ private lemma local_of_quasiIso [hφ : QuasiIso (((shf Z).mapHomologicalComplex 
     obtain ⟨V, i, ⟨t, ht⟩, hxV⟩ := Presheaf.imageSieve_mem (Opens.grothendieckTopology Z)
       (HomologicalComplex.homologyMap φ n) (U := op U) ((D.homologyπ n).app (op U) z) x hx
     obtain ⟨w, rfl⟩ := pi_surjective (ev V) C n t
-    refine ⟨V, i, hxV, (C.iCycles n).app (op V) w, ?_, ?_⟩
-    · refine (map_comp_apply (ev V) (C.iCycles n) (C.d n (n + 1)) w).trans ?_
-      rw [C.iCycles_d]
-      rfl
-    · have h : (ev V).map (D.homologyπ n) ((ev V).map (HomologicalComplex.cyclesMap φ n) w) =
-          (ev V).map (D.homologyπ n) ((D.cycles n).map i.op z) :=
-        ((map_pi (ev V) φ n w).symm.trans ht).trans (res_app _ i z).symm
-      rw [← sub_eq_zero, ← map_sub, pi_eq_zero_iff, map_sub, map_iCycles] at h
-      obtain ⟨m, k, hk⟩ := h
-      exact ⟨m, k, hk.trans (congrArg _ (res_app _ i z))⟩
+    obtain ⟨m, k, hk⟩ := (homologyMap_pi_eq_iff (ev V) φ n w _).1 (ht.trans (res_app _ i z).symm)
+    exact ⟨V, i, hxV, _, d_iCycles (ev V) C n w, m, k, hk.trans (congrArg _ (res_app _ i z))⟩
 
-private lemma quasiIso_of_local (h : LocQuasiIso φ) :
+private lemma quasiIso_of_local (h : IsLocalQuasiIso φ) :
     QuasiIso (((shf Z).mapHomologicalComplex (.up ℕ)).map φ) where
   quasiIsoAt n := by
     refine (isIso_sheafify_homology_iff φ n).2 ⟨⟨fun {X} a b hab ↦ ?_⟩, ⟨fun {U} s ↦ ?_⟩⟩
@@ -6075,9 +5724,7 @@ private lemma quasiIso_of_local (h : LocQuasiIso φ) :
         refine (map_sub _ _ _).trans (sub_eq_zero.2 hab)
       obtain ⟨m, j, hj⟩ := (pi_eq_zero_iff (ev U) D n _).1 h0
       obtain ⟨V, i, hxV, m', b', hb'⟩ := h.inj n U ((C.iCycles n).app (op U) w)
-        ((map_comp_apply (ev U) (C.iCycles n) (C.d n (n + 1)) w).trans
-          (by rw [C.iCycles_d]; rfl))
-        ⟨m, j, hj.trans (map_iCycles (ev U) φ n w)⟩ x hx
+        (d_iCycles (ev U) C n w) ⟨m, j, hj.trans (map_iCycles (ev U) φ n w)⟩ x hx
       refine ⟨V, i, ?_, hxV⟩
       have h1 := (pi_eq_zero_iff (ev V) C n ((C.cycles n).map i.op w)).2
         ⟨m', b', hb'.trans (res_app _ i w).symm⟩
@@ -6088,36 +5735,17 @@ private lemma quasiIso_of_local (h : LocQuasiIso φ) :
     · intro x hx
       obtain ⟨z, rfl⟩ := pi_surjective (ev U) D n s
       obtain ⟨V, i, hxV, c, hc, m, k, hk⟩ := h.surj n U ((D.iCycles n).app (op U) z)
-        ((map_comp_apply (ev U) (D.iCycles n) (D.d n (n + 1)) z).trans
-          (by rw [D.iCycles_d]; rfl)) x hx
+        (d_iCycles (ev U) D n z) x hx
       obtain ⟨w, rfl⟩ := cyc_lift (ev V) C n c hc
-      refine ⟨V, i, ⟨(C.homologyπ n).app (op V) w, ?_⟩, hxV⟩
-      refine (map_pi (ev V) φ n w).trans (Eq.trans ?_ (res_app (D.homologyπ n) i z))
-      refine sub_eq_zero.1 ((map_sub _ _ _).symm.trans ((pi_eq_zero_iff (ev V) D n _).2 ⟨m, k, ?_⟩))
-      rw [map_sub, map_iCycles]
-      exact hk.trans (congrArg _ (res_app _ i z).symm)
+      exact ⟨V, i, ⟨(C.homologyπ n).app (op V) w, ((homologyMap_pi_eq_iff (ev V) φ n w _).2
+        ⟨m, k, hk.trans (congrArg _ (res_app _ i z).symm)⟩).trans
+          (res_app (D.homologyπ n) i z)⟩, hxV⟩
 
 /-- Restriction maps of injective sheaves are surjective. -/
 private lemma surjective_of_injective (I : Sh Z) [Injective I]
     (U V : Opens Z) (i : V ⟶ U) : Function.Surjective (I.obj.map i.op) := by
-  intro x
-  let adj := (ModuleCat.adj ℚ).whiskerRight (Opens Z)ᵒᵖ
-  let L := (Functor.whiskeringRight (Opens Z)ᵒᵖ _ _).obj (ModuleCat.free.{0} ℚ)
-  have : Injective I.obj := Injective.injective_of_adjoint
-    (sheafificationAdjunction (Opens.grothendieckTopology Z) (ModuleCat.{0} ℚ)) I
-  have hm : Mono (L.map (yoneda.map i)) := by
-    have (W : (Opens Z)ᵒᵖ) : Mono ((L.map (yoneda.map i)).app W) := by
-      rw [ModuleCat.mono_iff_injective]
-      exact Finsupp.mapDomain_injective (fun a b _ ↦ Subsingleton.elim (α := W.unop ⟶ V) a b)
-    exact NatTrans.mono_of_mono_app _
-  let h := (adj.homEquiv _ _).symm (yonedaEquiv.symm x)
-  let h' := Injective.factorThru h (L.map (yoneda.map i))
-  refine ⟨yonedaEquiv (adj.homEquiv _ _ h'), ?_⟩
-  have h2 : yoneda.map i ≫ adj.homEquiv _ _ h' = yonedaEquiv.symm x := by
-    rw [← adj.homEquiv_naturality_left, Injective.comp_factorThru, Equiv.apply_symm_apply]
-  have h3 := yonedaEquiv_naturality (adj.homEquiv _ _ h') i
-  rw [h2, Equiv.apply_symm_apply] at h3
-  exact h3
+  have := MathlibExt.Topology.Sheaves.isFlasque_of_injective I
+  exact (ModuleCat.epi_iff_surjective _).mp (this.epi i.op)
 
 end Presheaves
 
@@ -6209,29 +5837,15 @@ section Main
 
 variable {Z Y : TopCat.{0}}
 
-/-- `C` is locally a resolution of the constant presheaf `ℚ`. -/
-private structure LocResolution {Z : TopCat.{0}}
-    (C : CochainComplex ((Opens Z)ᵒᵖ ⥤ ModuleCat.{0} ℚ) ℕ)
-    (ε : (Functor.const (Opens Z)ᵒᵖ).obj (ModuleCat.of ℚ ℚ) ⟶ C.X 0) : Prop where
-  zero : ε ≫ C.d 0 1 = 0
-  inj : ∀ (U : Opens Z), (U : Set Z).Nonempty → Function.Injective (ε.app (op U))
-  exact_zero : ∀ (U : Opens Z) (s : (C.X 0).obj (op U)), (C.d 0 1).app (op U) s = 0 →
-    ∀ x ∈ U, ∃ (V : Opens Z) (i : V ⟶ U), x ∈ V ∧
-      ∃ c : ℚ, (C.X 0).map i.op s = ε.app (op V) c
-  exact_succ : ∀ (q : ℕ) (U : Opens Z) (s : (C.X (q + 1)).obj (op U)),
-    (C.d (q + 1) (q + 2)).app (op U) s = 0 →
-    ∀ x ∈ U, ∃ (V : Opens Z) (i : V ⟶ U), x ∈ V ∧
-      ∃ t : (C.X q).obj (op V), (C.d q (q + 1)).app (op V) t = (C.X (q + 1)).map i.op s
-
-private lemma subsingleton_single {K : Pr Z} (n : ℕ) (hn : n ≠ 0) (U : Opens Z) :
+private lemma subsingleton_single {K : Psh Z} (n : ℕ) (hn : n ≠ 0) (U : Opens Z) :
     Subsingleton ((((HomologicalComplex.single _ (.up ℕ) 0).obj K).X n).obj (op U)) :=
   ModuleCat.subsingleton_of_isZero
     ((ev U).map_isZero (HomologicalComplex.isZero_single_obj_X (.up ℕ) 0 K n hn))
 
 private lemma aug_local {C : CochainComplex ((Opens Z)ᵒᵖ ⥤ ModuleCat.{0} ℚ) ℕ}
     {ε : (Functor.const (Opens Z)ᵒᵖ).obj (ModuleCat.of ℚ ℚ) ⟶ C.X 0}
-    (h : LocResolution C ε) : LocQuasiIso (augNat ε h.zero) := by
-  let K : Pr Z := (Functor.const (Opens Z)ᵒᵖ).obj (ModuleCat.of ℚ ℚ)
+    (h : IsLocalResolution C ε) : IsLocalQuasiIso (augNat ε h.zero) := by
+  let K : Psh Z := (Functor.const (Opens Z)ᵒᵖ).obj (ModuleCat.of ℚ ℚ)
   let s := HomologicalComplex.singleObjXSelf (.up ℕ) 0 K
   have hf : (augNat ε h.zero).f 0 = s.hom ≫ ε := by simp [augNat, s, K]
   constructor
@@ -6264,7 +5878,7 @@ private lemma aug_local {C : CochainComplex ((Opens Z)ᵒᵖ ⥤ ModuleCat.{0} �
 
 private lemma quasiIso_unit {C : CochainComplex ((Opens Z)ᵒᵖ ⥤ ModuleCat.{0} ℚ) ℕ}
     {ε : (Functor.const (Opens Z)ᵒᵖ).obj (ModuleCat.of ℚ ℚ) ⟶ C.X 0}
-    (h : LocResolution C ε)
+    (h : IsLocalResolution C ε)
     (h' : (shf Z).map ε ≫ (((shf Z).mapHomologicalComplex (.up ℕ)).obj C).d 0 1 = 0) :
     QuasiIso (augNat (S := ((shf Z).mapHomologicalComplex (.up ℕ)).obj C) ((shf Z).map ε) h') := by
   have := quasiIso_of_local _ (aug_local h)
@@ -6309,7 +5923,7 @@ private def toForget (ι : ((shf Z).mapHomologicalComplex (.up ℕ)).obj C ⟶ I
     exact (reassoc_of% h') _ |>.symm
 
 private lemma toForget_local (ι : ((shf Z).mapHomologicalComplex (.up ℕ)).obj C ⟶ I)
-    [QuasiIso ι] : LocQuasiIso (toForget ι) := by
+    [QuasiIso ι] : IsLocalQuasiIso (toForget ι) := by
   let κ : ((shf Z).mapHomologicalComplex (.up ℕ)).obj
       (((sheafToPresheaf _ _).mapHomologicalComplex (.up ℕ)).obj I) ⟶ I :=
     { f := fun m ↦ (sAdj Z).counit.app (I.X m)
@@ -6336,14 +5950,9 @@ private lemma toForget_local (ι : ((shf Z).mapHomologicalComplex (.up ℕ)).obj
 private lemma exact_add (A : CochainComplex (ModuleCat.{0} ℚ) ℕ) {n : ℕ} {x y : A.X n}
     (hx : ∃ (m : ℕ) (b : A.X m), A.d m n b = x) (hy : ∃ (m : ℕ) (b : A.X m), A.d m n b = y) :
     ∃ (m : ℕ) (b : A.X m), A.d m n b = x + y := by
-  obtain ⟨m, b, rfl⟩ := hx
-  obtain ⟨m', b', rfl⟩ := hy
-  by_cases h : m + 1 = n
-  · by_cases h' : m' + 1 = n
-    · obtain rfl : m = m' := by lia
-      exact ⟨m, b + b', map_add _ _ _⟩
-    · exact ⟨m, b, by rw [A.shape m' n (by simpa using h')]; exact (add_zero _).symm⟩
-  · exact ⟨m', b', by rw [A.shape m n (by simpa using h)]; exact (zero_add _).symm⟩
+  obtain ⟨b, rfl⟩ := exists_boundary (𝟭 _) A (p := n - 1) (by lia) hx
+  obtain ⟨b', rfl⟩ := exists_boundary (𝟭 _) A (p := n - 1) (by lia) hy
+  exact ⟨_, b + b', map_add _ _ _⟩
 
 variable (g : Z ⟶ Y) [(TopCat.Sheaf.pullback (ModuleCat.{0} ℚ) g).Additive]
   {CY : CochainComplex ((Opens Y)ᵒᵖ ⥤ ModuleCat.{0} ℚ) ℕ}
@@ -6388,15 +5997,8 @@ private theorem pull_bijective_of_model
     (hγd : ∀ i j, γ i ≫ (TopCat.Presheaf.pushforward (ModuleCat.{0} ℚ) g).map (C.d i j) =
       CY.d i j ≫ γ j)
     (hγ : (γ 0).app (op ⊤) (εY.app (op ⊤) (1 : ℚ)) = εZ.app (op ⊤) (1 : ℚ))
-    (locZ : LocResolution C εZ) (locY : LocResolution CY εY)
-    (globZ : ∀ (I : CochainComplex (Sh Z) ℕ), (∀ (q : ℕ) (U V : Opens Z) (i : V ⟶ U),
-      Function.Surjective ((I.X q).obj.map i.op)) →
-      ∀ φ : C ⟶ ((sheafToPresheaf _ _).mapHomologicalComplex _).obj I, LocQuasiIso φ →
-        QuasiIso (((ev ⊤).mapHomologicalComplex (.up ℕ)).map φ))
-    (globY : ∀ (I : CochainComplex (Sh Y) ℕ), (∀ (q : ℕ) (U V : Opens Y) (i : V ⟶ U),
-      Function.Surjective ((I.X q).obj.map i.op)) →
-      ∀ φ : CY ⟶ ((sheafToPresheaf _ _).mapHomologicalComplex _).obj I, LocQuasiIso φ →
-        QuasiIso (((ev ⊤).mapHomologicalComplex (.up ℕ)).map φ))
+    (locZ : IsLocalResolution C εZ) (locY : IsLocalResolution CY εY)
+    (globZ : IsGlobal C) (globY : IsGlobal CY)
     (hinj : ∀ (m : ℕ) (c : (CY.X m).obj (op ⊤)), (CY.d m (m + 1)).app (op ⊤) c = 0 →
       (∃ (k : ℕ) (b : (C.X k).obj (op ⊤)), (C.d k m).app (op ⊤) b = (γ m).app (op ⊤) c) →
       ∃ (k : ℕ) (b : (CY.X k).obj (op ⊤)), (CY.d k m).app (op ⊤) b = c)
@@ -6409,8 +6011,8 @@ private theorem pull_bijective_of_model
   obtain ⟨I, hI, ιZ, _⟩ := exists_injective_nat (((shf Z).mapHomologicalComplex (.up ℕ)).obj C)
   have gY := globY J (fun q U V i ↦ surjective_of_injective (J.X q) U V i) _ (toForget_local ιY)
   have gZ := globZ I (fun q U V i ↦ surjective_of_injective (I.X q) U V i) _ (toForget_local ιZ)
-  have qY := quasiIso_elements (((ev ⊤).mapHomologicalComplex (.up ℕ)).map (toForget ιY))
-  have qZ := quasiIso_elements (((ev ⊤).mapHomologicalComplex (.up ℕ)).map (toForget ιZ))
+  have qY := (quasiIso_iff_elements _).mp gY
+  have qZ := (quasiIso_iff_elements _).mp gZ
   let ψ (m : ℕ) : CY.X m ⟶ ((TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) g).obj (I.X m)).obj :=
     γ m ≫ (TopCat.Presheaf.pushforward (ModuleCat.{0} ℚ) g).map ((toForget ιZ).f m)
   have hψ (i j : ℕ) : ψ i ≫ ((TopCat.Sheaf.pushforward (ModuleCat.{0} ℚ) g).map (I.d i j)).hom =
@@ -6496,8 +6098,6 @@ end Main
 
 section Final
 
-open CochainModel
-
 attribute [local instance] HasDerivedCategory.standard
 
 /-- **Comparison of constant-sheaf cohomology through a cochain model.** Suppose that `CZ` and `CY`
@@ -6518,14 +6118,9 @@ private theorem bijective_of_cochain_model {Z Y : TopCat.{0}} (g : Z ⟶ Y)
       (op (⊤ : Opens Y))).mapHomologicalComplex (ComplexShape.up ℕ)).map γ)) (n : ℤ) :
     Function.Bijective
       (MathlibExt.AlgebraicGeometry.BettiFunctoriality.cohomologyPullback g n) := by
-  have hq := quasiIso_elements ((((evaluation (Opens Y)ᵒᵖ (ModuleCat.{0} ℚ)).obj
-    (op (⊤ : Opens Y))).mapHomologicalComplex (ComplexShape.up ℕ)).map γ)
+  have hq := (quasiIso_iff_elements _).mp hiso
   have key := pull_bijective_of_model g εZ εY (fun m ↦ γ.f m) (fun i j ↦ γ.comm i j) (hγ ⊤ 1)
-    ⟨locZ.zero, locZ.inj, locZ.exact_zero, locZ.exact_succ⟩
-    ⟨locY.zero, locY.inj, locY.exact_zero, locY.exact_succ⟩
-    (fun I hI φ hφ ↦ globZ I hI φ ⟨hφ.inj, hφ.surj⟩)
-    (fun I hI φ hφ ↦ globY I hI φ ⟨hφ.inj, hφ.surj⟩)
-    (fun m c hc hb ↦ (hq m).1 c hc hb)
+    locZ locY globZ globY (fun m c hc hb ↦ (hq m).1 c hc hb)
     (fun m c' hc' ↦ by
       obtain ⟨c, hc, k, b, hb⟩ := (hq m).2 c' hc'
       exact ⟨c, hc, k, b, eq_sub_iff_add_eq.1 hb⟩) n
