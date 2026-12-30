@@ -18,6 +18,7 @@ The pages here define the regular Sturm–Liouville operator with separated boun
 - [A quintic cutoff at both endpoints](a-quintic-cutoff-at-both-endpoints.md)
 - [Weighted error of cutting off an approximant](weighted-error-of-cutting-off-an-approximant.md)
 - [The domain of a regular Sturm–Liouville operator is dense](density-of-the-operator-domain.md)
+- [Bessel bound for a Green kernel section](bessel-bound-for-a-green-kernel-section.md)
 - [Eigenfunction series of functions in the Sturm–Liouville domain converge uniformly](uniform-convergence-on-the-operator-domain.md)
 - [Spectral theorem for regular Sturm–Liouville problems](eigenfunction-basis.md)
 - [Thermal contacts from one total cooling curve](thermal-contacts-from-one-total-cooling-curve.md)
