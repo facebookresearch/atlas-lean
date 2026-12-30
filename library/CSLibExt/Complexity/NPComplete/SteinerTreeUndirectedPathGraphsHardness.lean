@@ -13,7 +13,7 @@ public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.SteinerTreeUndirectedPathGraphsDefs
 import CSLibExt.Complexity.NPComplete.ExactCoverBy3SetsSatDecPolyManyOneRedExactCoverBy3Sets
 import CSLibExt.Computability.Complexity.Basic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import MathlibExt.Computability.TuringMachine.Composition
 
@@ -256,14 +256,10 @@ private def route (q m : ℕ) (e : ℕ → ℕ → ℕ) (u : ℕ) : List ℕ :=
     let i := u - (3 * q + 7 * m + 2)
     [e i 2 + 1, 0, 3 * q + 3 * m + i + 1, 3 * q + 2 * m + i + 1]
 
-/-- The nodes that the paths of `u` and `v` share. -/
-private def meet (q m : ℕ) (e : ℕ → ℕ → ℕ) (u v : ℕ) : List ℕ :=
-  (route q m e u).flatMap fun z => (route q m e v).flatMap fun w => if z = w then [z] else []
-
 /-- The edges among the vertices `vs`: two vertices are adjacent when their paths share a node. -/
 private def edgeList (q m : ℕ) (e : ℕ → ℕ → ℕ) (vs : List ℕ) : List (ℕ × ℕ × ℕ) :=
-  (vs.product vs).filterMap fun p =>
-    if p.1 < p.2 ∧ 0 < (meet q m e p.1 p.2).length then some (p.1, p.2, 1) else none
+  ((vs.product vs).filter fun p => p.1 < p.2 ∧ (route q m e p.1).any (· ∈ route q m e p.2)).map
+    fun p => (p.1, p.2, 1)
 
 /-- The Steiner tree instance of the `m` sets `{e i 0, e i 1, e i 2}` in a universe of `3 q`
 elements. -/
@@ -358,26 +354,9 @@ private theorem mem_edgeList {vs : List ℕ} {x : ℕ × ℕ × ℕ} :
     x ∈ edgeList q m e vs ↔ x.1 ∈ vs ∧ x.2.1 ∈ vs ∧ x.1 < x.2.1 ∧ x.2.2 = 1 ∧
       ∃ z ∈ route q m e x.1, z ∈ route q m e x.2.1 := by
   obtain ⟨u, v, w⟩ := x
-  have shared : 0 < (meet q m e u v).length ↔ ∃ z ∈ route q m e u, z ∈ route q m e v := by
-    simp only [meet, List.length_pos_iff_exists_mem, List.mem_flatMap]
-    constructor
-    · rintro ⟨y, z, hz, w, hw, hy⟩
-      by_cases h : z = w
-      · exact ⟨z, hz, h ▸ hw⟩
-      · simp [h] at hy
-    · rintro ⟨z, hz, hz'⟩
-      exact ⟨z, z, hz, z, hz', by simp⟩
-  simp only [edgeList, List.mem_filterMap, Prod.exists]
-  constructor
-  · rintro ⟨a, b, hab, h⟩
-    split at h
-    · rename_i hlt
-      obtain ⟨rfl, rfl, rfl⟩ : a = u ∧ b = v ∧ 1 = w := by simpa using h
-      obtain ⟨ha, hb⟩ := List.mem_product.mp hab
-      exact ⟨ha, hb, hlt.1, rfl, shared.mp hlt.2⟩
-    · simp at h
-  · rintro ⟨ha, hb, hlt, rfl, h⟩
-    exact ⟨u, v, List.mem_product.mpr ⟨ha, hb⟩, ite_eq_left ⟨hlt, shared.mpr h⟩⟩
+  simp only [edgeList, List.mem_map, List.mem_filter, List.pair_mem_product, List.any_eq_true,
+    decide_eq_true_eq, Prod.exists, Prod.mk.injEq]
+  grind
 
 private theorem joined_iff {u v : ℕ} : Joined (gadget q m e).2.1 u v ↔
     u ≠ v ∧ u < 3 * q + 8 * m + 2 ∧ v < 3 * q + 8 * m + 2 ∧
@@ -397,11 +376,9 @@ private theorem unit_edgeList : ∀ x ∈ (gadget q m e).2.1, x.2.2 = 1 :=
   fun _ h => (mem_edgeList.mp h).2.2.2.1
 
 private theorem nodup_edgeList : (gadget q m e).2.1.Nodup := by
-  refine (List.nodup_range.product List.nodup_range).filterMap ?_
-  rintro ⟨a, b⟩ ⟨c, d⟩ x hx hx'
-  split at hx <;> split at hx' <;> simp only [Option.mem_def, Option.some.injEq,
-    reduceCtorEq] at hx hx'
-  simpa using hx.trans hx'.symm
+  refine ((List.nodup_range.product List.nodup_range).filter _).map fun p p' h => ?_
+  simp only [Prod.mk.injEq, and_true] at h
+  exact Prod.ext h.1 h.2
 
 /-- The vertices whose paths contain a given tooth of the `i`th set, or its hub. -/
 private theorem owner (he : ∀ i < m, ∀ j < 3, e i j < 3 * q) {b z i : ℕ}
@@ -773,18 +750,7 @@ end
 /-! ### Exact covers -/
 
 /-- The `j`th member of the `i`th set. -/
-private def entry (C : List (List ℕ)) (i j : ℕ) : ℕ :=
-  (((((C.drop i).take 1).headD []).drop j).take 1).headD 0
-
-private theorem entry_eq (C : List (List ℕ)) (i j : ℕ) : entry C i j = (C.getD i []).getD j 0 := by
-  have h {α : Type} (l : List α) (d : α) (k : ℕ) : ((l.drop k).take 1).headD d = l.getD k d := by
-    rcases h : l.drop k with _ | ⟨a, t⟩
-    · have := List.drop_eq_nil_iff.mp h
-      simp [this]
-    · have := congrArg List.head? h
-      simp only [List.head?_drop, List.head?_cons] at this
-      simp [List.getD_eq_getElem?_getD, this]
-  rw [entry, h, h]
+private def entry (C : List (List ℕ)) (i j : ℕ) : ℕ := (C.getD i []).getD j 0
 
 private theorem mem_set_iff {q : ℕ} {C : List (List ℕ)}
     (hw : ExactCoverBy3Sets.WellFormed (q, C)) {i x : ℕ} (hi : i < C.length) :
@@ -792,7 +758,7 @@ private theorem mem_set_iff {q : ℕ} {C : List (List ℕ)}
   have hl : (C.getD i []).length = 3 := by
     rw [List.getD_eq_getElem _ _ hi]
     exact (hw _ (List.getElem_mem hi)).1
-  simp only [entry_eq]
+  simp only [entry]
   rw [List.mem_iff_getElem]
   constructor
   · rintro ⟨j, hj, h⟩
@@ -876,195 +842,61 @@ private theorem exactCover_iff {q : ℕ} {C : List (List ℕ)}
 /-- Instances of EXACT COVER BY 3-SETS. -/
 private abbrev Source := ℕ × List (List ℕ)
 
-/-- A list that is empty exactly when the instance is well formed and has at least `q` sets
-(`flaws_eq_nil`). -/
-private def flaws (p : Source) : List ℕ :=
-  (if p.1 < p.2.length + 1 then [] else [0]) ++ p.2.flatMap fun s =>
-    (if s.length = 3 then [] else [0]) ++ s.flatMap fun x =>
-      (if x < 3 * p.1 then [] else [0]) ++
-        if (s.flatMap fun y => if x = y then [y] else []).length = 1 then [] else [0]
-
-private theorem flaws_eq_nil {p : Source} :
-    flaws p = [] ↔ p.1 ≤ p.2.length ∧ ExactCoverBy3Sets.WellFormed p := by
-  have test (c : Prop) [Decidable c] : (if c then ([] : List ℕ) else [0]) = [] ↔ c := by
-    split <;> simp_all
-  have count (s : List ℕ) (x : ℕ) :
-      (s.flatMap fun y => if x = y then [y] else []).length = s.count x := by
-    induction s with
-    | nil => rfl
-    | cons a s ih =>
-      rw [List.flatMap_cons, List.length_append, ih, List.count_cons]
-      by_cases h : x = a
-      · simp [h, Nat.add_comm]
-      · simp [h, Ne.symm h]
-  simp only [flaws, List.append_eq_nil_iff, List.flatMap_eq_nil_iff, test, count, Nat.lt_succ_iff,
-    ExactCoverBy3Sets.WellFormed, List.nodup_iff_count_of_mem]
-  exact and_congr_right fun _ => forall₂_congr fun s _ => and_congr_right fun _ => by
-    rw [← forall₂_and]
-    exact forall₂_congr fun x _ => and_comm
-
 /-- A malformed instance. -/
 private def reject : SteinerTreeInstance := (0, [], [], 0)
 
+open Classical in
 /-- The reduction on instances. In the first case the minimum is `q`; it bounds the size of the
 output for every input. -/
-private def target (p : Source) : SteinerTreeInstance :=
-  if (flaws p).length = 0 then gadget (min p.1 p.2.length) p.2.length (entry p.2) else reject
+private noncomputable def target (p : Source) : SteinerTreeInstance :=
+  if p.1 ≤ p.2.length ∧ ExactCoverBy3Sets.WellFormed p then
+    gadget (min p.1 p.2.length) p.2.length (entry p.2)
+  else reject
 
 open Cslib.Complexity.PolynomialEncoding BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open PolyRaw (fst snd snd_fst snd_snd const ite pair comp)
 
-variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+variable {α : Type} [BitstringEncoding α]
 
-/-- The first element of a list, with a default value whose encoding is empty. -/
-private theorem poly_headD {d : β} (hd : bitEncode d = []) :
-    PolyRaw fun l : List β => l.headD d :=
-  ⟨firstFrame, polyFirstFrame, by
-    rintro (_ | ⟨a, l⟩)
-    · exact hd.symm
-    · exact firstFrame_delimit _ _⟩
+@[local fun_prop]
+private theorem poly_route {q m u : α → ℕ} {C : α → List (List ℕ)} (hq : PolyRaw q)
+    (hm : PolyRaw m) (hC : PolyRaw C) (hu : PolyRaw u) :
+    PolyRaw fun a => route (q a) (m a) (entry (C a)) (u a) := by
+  unfold route entry
+  fun_prop
 
-private theorem poly_entry : PolyRaw fun p : List (List ℕ) × ℕ × ℕ => entry p.1 p.2.1 p.2.2 := by
-  have row : PolyRaw fun p : List (List ℕ) × ℕ × ℕ => ((p.1.drop p.2.1).take 1).headD [] :=
-    ((fst.pair snd_fst).comp PolyRaw.dropTakeOne).comp (poly_headD rfl)
-  exact ((row.pair snd_snd).comp PolyRaw.dropTakeOne).comp (poly_headD rfl)
+@[local fun_prop]
+private theorem poly_edgeList {q m : α → ℕ} {C : α → List (List ℕ)} {vs : α → List ℕ}
+    (hq : PolyRaw q) (hm : PolyRaw m) (hC : PolyRaw C) (hvs : PolyRaw vs) :
+    PolyRaw fun a => edgeList (q a) (m a) (entry (C a)) (vs a) := by
+  unfold edgeList List.product
+  fun_prop
 
-private theorem poly_lt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a < g a) := (hf.pair hg).comp PolyRaw.natLt
-
-private theorem poly_eq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a = g a) := (hf.pair hg).comp PolyRaw.natEq
-
-private theorem poly_flaws : PolyRaw flaws := by
-  have flag {γ : Type} [BitstringEncoding γ] {t : γ → Bool} (ht : PolyRaw t) :
-      PolyRaw fun a => if t a then ([] : List ℕ) else [0] := ht.ite PolyRaw.nil (const _)
-  let R := (Source × List ℕ) × ℕ
-  have hx : PolyRaw fun p : R => p.2 := snd
-  have hs : PolyRaw fun p : R => p.1.2 := fst.comp snd
-  have hq : PolyRaw fun p : R => p.1.1.1 := (fst.comp fst).comp fst
-  have same : PolyRaw fun p : R => p.1.2.flatMap fun y => if p.2 = y then [y] else [] := by
-    refine PolyRaw.listFlatMap (f := fun (p : R) y => if p.2 = y then [y] else []) hs ?_
-    simpa only [decide_eq_true_eq] using (poly_eq (fst.comp hx) snd).ite snd.singleton PolyRaw.nil
-  have members := PolyRaw.listFlatMap (h := fun p : Source × List ℕ => p.2)
-    (f := fun p x => (if x < 3 * p.1.1 then [] else [0]) ++
-      if (p.2.flatMap fun y => if x = y then [y] else []).length = 1 then [] else [0]) snd (by
-    simpa only [decide_eq_true_eq] using
-      (flag (poly_lt hx ((const 3).natMul hq))).append
-        (flag (poly_eq (same.comp PolyRaw.length) (const 1))))
-  have sets := PolyRaw.listFlatMap (h := fun p : Source => p.2)
-    (f := fun p s => (if s.length = 3 then [] else [0]) ++ s.flatMap fun x =>
-      (if x < 3 * p.1 then [] else [0]) ++
-        if (s.flatMap fun y => if x = y then [y] else []).length = 1 then [] else [0]) snd (by
-    simpa only [decide_eq_true_eq] using
-      (flag (poly_eq (snd.comp PolyRaw.length) (const 3))).append members)
-  unfold flaws
-  simpa only [decide_eq_true_eq] using
-    (flag (poly_lt fst ((snd.comp PolyRaw.length).comp PolyRaw.succ))).append sets
-
-private theorem poly_route : PolyRaw fun p : Source × ℕ =>
-    route p.1.1 p.1.2.length (entry p.1.2) p.2 := by
-  have hq : PolyRaw fun p : Source × ℕ => 3 * p.1.1 := (const 3).natMul (fst.comp fst)
-  have hm : PolyRaw fun p : Source × ℕ => p.1.2.length := (fst.comp snd).comp PolyRaw.length
-  have bound (k : ℕ) : PolyRaw fun p : Source × ℕ => 3 * p.1.1 + k * p.1.2.length + 2 :=
-    (hq.natAdd ((const k).natMul hm)).natAdd (const 2)
-  have idx (k : ℕ) := snd.natSub (bound k)
-  have low (k : ℕ) : PolyRaw fun p : Source × ℕ =>
-      3 * p.1.1 + (p.2 - (3 * p.1.1 + k * p.1.2.length + 2)) + 1 := (hq.natAdd (idx k)).comp .succ
-  have mid (k : ℕ) : PolyRaw fun p : Source × ℕ =>
-      3 * p.1.1 + p.1.2.length + (p.2 - (3 * p.1.1 + k * p.1.2.length + 2)) + 1 :=
-    ((hq.natAdd hm).natAdd (idx k)).comp .succ
-  have high (j k : ℕ) : PolyRaw fun p : Source × ℕ =>
-      3 * p.1.1 + j * p.1.2.length + (p.2 - (3 * p.1.1 + k * p.1.2.length + 2)) + 1 :=
-    ((hq.natAdd ((const j).natMul hm)).natAdd (idx k)).comp .succ
-  have leaf (j k : ℕ) : PolyRaw fun p : Source × ℕ =>
-      entry p.1.2 (p.2 - (3 * p.1.1 + k * p.1.2.length + 2)) j + 1 :=
-    (((fst.comp snd).pair ((idx k).pair (const j))).comp poly_entry).comp .succ
-  have test (k : ℕ) := poly_lt snd (bound k)
-  have pred : PolyRaw fun p : Source × ℕ => p.2 - 1 := snd.natSub (const 1)
-  unfold route
-  simpa only [decide_eq_true_eq] using (test 3).ite pred.singleton <|
-    (test 4).ite ((low 3).cons ((const 0).cons (high 3 3).singleton)) <|
-    (test 5).ite ((mid 4).cons ((high 3 4).cons (high 2 4).singleton)) <|
-    (test 6).ite ((leaf 0 5).cons ((const 0).cons (low 5).singleton)) <|
-    (test 7).ite ((leaf 1 6).cons ((const 0).cons ((high 3 6).cons (mid 6).singleton)))
-      ((leaf 2 7).cons ((const 0).cons ((high 3 7).cons (high 2 7).singleton)))
-
--- Without this, unification unfolds these definitions in the compositions below and times out.
-attribute [local irreducible] entry route meet
-
-private theorem poly_meet : PolyRaw fun x : Source × ℕ × ℕ =>
-    meet x.1.1 x.1.2.length (entry x.1.2) x.2.1 x.2.2 := by
-  have left : PolyRaw fun x : Source × ℕ × ℕ => route x.1.1 x.1.2.length (entry x.1.2) x.2.1 :=
-    (fst.pair snd_fst).comp poly_route
-  have right : PolyRaw fun y : (Source × ℕ × ℕ) × ℕ =>
-      route y.1.1.1 y.1.1.2.length (entry y.1.1.2) y.1.2.2 :=
-    fst.comp ((fst.pair snd_snd).comp poly_route)
-  have same : PolyRaw fun y : ((Source × ℕ × ℕ) × ℕ) × ℕ =>
-      if y.1.2 = y.2 then [y.1.2] else [] := by
-    simpa only [decide_eq_true_eq] using
-      (poly_eq (fst.comp snd) snd).ite (fst.comp snd).singleton PolyRaw.nil
-  unfold meet
-  exact PolyRaw.listFlatMap (f := fun x z =>
-    (route x.1.1 x.1.2.length (entry x.1.2) x.2.2).flatMap fun w => if z = w then [z] else []) left
-      (PolyRaw.listFlatMap (f := fun y w => if y.2 = w then [y.2] else []) right same)
-
-private theorem poly_edgeList : PolyRaw fun x : Source × List ℕ =>
-    edgeList x.1.1 x.1.2.length (entry x.1.2) x.2 := by
-  have pairs : PolyRaw fun x : Source × List ℕ => x.2.product x.2 :=
-    PolyRaw.listFlatMap (f := fun x a => x.2.map (Prod.mk a)) snd
-      (PolyRaw.listMap (f := fun y b => (y.2, b)) (fst.comp snd) ((fst.comp snd).pair snd))
-  have shared : PolyRaw fun y : (Source × List ℕ) × ℕ × ℕ =>
-      meet y.1.1.1 y.1.1.2.length (entry y.1.1.2) y.2.1 y.2.2 :=
-    ((fst.comp fst).pair snd).comp poly_meet
-  have size : PolyRaw fun y : (Source × List ℕ) × ℕ × ℕ =>
-      (meet y.1.1.1 y.1.1.2.length (entry y.1.1.2) y.2.1 y.2.2).length :=
-    shared.comp PolyRaw.length
-  have order : PolyRaw fun y : (Source × List ℕ) × ℕ × ℕ => decide (y.2.1 < y.2.2) :=
-    poly_lt snd_fst snd_snd
-  have edge : PolyRaw fun y : (Source × List ℕ) × ℕ × ℕ => if decide (y.2.1 < y.2.2) &&
-      decide (0 < (meet y.1.1.1 y.1.1.2.length (entry y.1.1.2) y.2.1 y.2.2).length) then
-        [(y.2.1, y.2.2, 1)] else [] :=
-    (PolyRaw.boolOp (· && ·) order (poly_lt (const 0) size)).ite
-      (snd_fst.pair (snd_snd.pair (const 1))).singleton PolyRaw.nil
-  refine (PolyRaw.listFlatMap (f := fun x y => if decide (y.1 < y.2) &&
-    decide (0 < (meet x.1.1 x.1.2.length (entry x.1.2) y.1 y.2).length) then
-      [(y.1, y.2, 1)] else []) pairs edge).congr fun x => ?_
-  rw [edgeList, List.filterMap_eq_flatMap_toList]
-  refine List.flatMap_congr fun y _ => ?_
-  simp only [Bool.and_eq_true, decide_eq_true_eq]
-  split <;> rfl
-
-private theorem poly_gadget : PolyRaw fun p : Source =>
-    gadget (min p.1 p.2.length) p.2.length (entry p.2) := by
-  have hm : PolyRaw fun p : Source => p.2.length := snd.comp PolyRaw.length
-  have hq : PolyRaw fun p : Source => min p.1 p.2.length := by
-    refine ((poly_lt fst hm).ite fst hm).congr fun p => ?_
-    simp only [decide_eq_true_eq]
-    split <;> omega
-  have total (j k : ℕ) : PolyRaw fun p : Source => 3 * min p.1 p.2.length + j * p.2.length + k :=
-    (((const 3).natMul hq).natAdd ((const j).natMul hm)).natAdd (const k)
-  have verts (j k : ℕ) : PolyRaw fun p : Source =>
-      List.range (3 * min p.1 p.2.length + j * p.2.length + k) :=
-    PolyRaw.range (total j k) (Polynomial.C (3 + j) * Polynomial.X + Polynomial.C k) fun p => by
-      have small : p.2.length ≤ (bitEncode p).length := by
-        have := PolyRaw.length_le_encode_list p.2
-        rw [PolyRaw.encode_prod, List.length_append]
-        omega
-      have := Nat.mul_le_mul_left (3 + j) small
-      simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
-        Nat.add_mul] at this ⊢
-      omega
-  have edges : PolyRaw fun p : Source => edgeList (min p.1 p.2.length) p.2.length (entry p.2)
-      (List.range (3 * min p.1 p.2.length + 8 * p.2.length + 2)) :=
-    ((hq.pair snd).pair (verts 8 2)).comp poly_edgeList
-  exact (total 8 2).pair (edges.pair ((verts 3 2).pair
-    ((((const 4).natMul hq).natAdd ((const 5).natMul hm)).natAdd (const 1))))
-
+-- `fun_prop` has a rule for subtraction and none for `min`, so the minimum is written as a
+-- difference.
 private theorem poly_target : PolyRaw target := by
-  unfold target
-  simpa only [decide_eq_true_eq] using
-    (poly_eq (poly_flaws.comp PolyRaw.length) (const 0)).ite poly_gadget (const reject)
+  classical
+  have test : PolyRaw fun p : Source =>
+      decide (p.1 ≤ p.2.length ∧ ExactCoverBy3Sets.WellFormed p) := by
+    refine PolyRaw.congr (f := fun p : Source => decide (p.1 < p.2.length + 1 ∧ p.2.all fun s =>
+      s.length = 3 ∧ s.dedup = s ∧ s.all (· < 3 * p.1))) (by fun_prop) fun p =>
+        decide_eq_decide.mpr ?_
+    simp [ExactCoverBy3Sets.WellFormed, List.dedup_eq_self]
+  have verts (k : ℕ) (hk : k ≤ 8) :
+      PolyRaw fun p : Source => List.range (3 * min p.1 p.2.length + k * p.2.length + 2) := by
+    refine PolyRaw.range ?_ (Polynomial.C 11 * Polynomial.X + Polynomial.C 2) fun p => ?_
+    · simp only [← Nat.sub_sub_eq_min]
+      fun_prop
+    · have := PolyRaw.length_le_encode_list p.2
+      have := Nat.mul_le_mul_right p.2.length hk
+      rw [PolyRaw.encode_prod, List.length_append]
+      simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X]
+      omega
+  have h₁ := verts 8 le_rfl
+  have h₂ := verts 3 (by omega)
+  unfold target gadget reject
+  simp only [← Nat.sub_sub_eq_min] at h₁ h₂ ⊢
+  fun_prop
 
 /-! ### The reduction -/
 
@@ -1113,13 +945,12 @@ private theorem le_of_exactCover {q : ℕ} {C : List (List ℕ)}
 private theorem target_correct (p : Source) :
     (ExactCoverBy3Sets.WellFormed p ∧ ExactCoverBy3SetsFeasible p) ↔
       WellFormed (target p) ∧ SteinerTreeFeasible (target p) := by
-  by_cases h : (flaws p).length = 0
-  · obtain ⟨hq, hw⟩ := flaws_eq_nil.mp (List.length_eq_zero_iff.mp h)
-    rw [target, ite_eq_left h, min_eq_left hq, and_iff_right hw, feasible_iff hw,
-      and_iff_right (wellFormed_gadget (entry_lt hw))]
-  · rw [target, ite_eq_right h]
-    refine iff_of_false (fun ⟨hw, hf⟩ => h ?_) fun ⟨hw, _⟩ => (Nat.lt_irrefl 0) hw.2.2.2.1
-    rw [flaws_eq_nil.mpr ⟨le_of_exactCover hw hf, hw⟩, List.length_nil]
+  rw [target]
+  split_ifs with h
+  · rw [min_eq_left h.1, and_iff_right h.2, feasible_iff h.2,
+      and_iff_right (wellFormed_gadget (entry_lt h.2))]
+  · exact iff_of_false (fun hp => h ⟨le_of_exactCover hp.1 hp.2, hp.1⟩)
+      fun hp => Nat.lt_irrefl 0 hp.1.2.2.2.1
 
 private theorem exactCover_polyManyOneRed : Cslib.Complexity.PolyManyOneRed
     ExactCoverBy3Sets.exactCoverBy3SetsDec steinerTreeUndirectedPathGraphsDec := by
