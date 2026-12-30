@@ -50,24 +50,18 @@ def IsKConvex (K : ℝ) (f : ℝ → ℝ) : Prop :=
   ∀ ⦃x y t : ℝ⦄, x ≤ y → 0 ≤ t → t ≤ 1 →
     f ((1 - t) * x + t * y) ≤ (1 - t) * f x + t * (f y + K)
 
+private lemma IsKConvex.exists_chord_bound {K : ℝ} {f : ℝ → ℝ} (hf : IsKConvex K f)
+    {x z y : ℝ} (hx : x ≤ z) (hy : z ≤ y) :
+    ∃ t ∈ Icc (0 : ℝ) 1, (1 - t) * x + t * y = z ∧ f z ≤ (1 - t) * f x + t * (f y + K) := by
+  have hz : z ∈ Icc x y := ⟨hx, hy⟩
+  rw [← segment_eq_Icc (hx.trans hy), segment_eq_image] at hz
+  obtain ⟨t, ht, rfl⟩ := hz
+  exact ⟨t, ht, rfl, hf (hx.trans hy) ht.1 ht.2⟩
+
 private lemma IsKConvex.segment_le {K : ℝ} {f : ℝ → ℝ} (hf : IsKConvex K f)
     {x z y : ℝ} (hx : x ≤ z) (hy : z ≤ y) : f z ≤ max (f x) (f y + K) := by
-  obtain he | hxy := (hx.trans hy).eq_or_lt
-  · have hz : z = x := le_antisymm (hy.trans_eq he.symm) hx
-    exact hz ▸ le_max_left _ _
-  · let t := (z - x) / (y - x)
-    have ht : 0 ≤ t := div_nonneg (sub_nonneg.mpr hx) (sub_pos.mpr hxy).le
-    have hu : t ≤ 1 := (div_le_one (sub_pos.mpr hxy)).2 (by linarith)
-    have htz : t * (y - x) = z - x := by dsimp [t]; field_simp
-    have heq : (1 - t) * x + t * y = z := by linear_combination htz
-    have hh := hf hxy.le ht hu
-    rw [heq] at hh
-    calc
-      f z ≤ (1 - t) * f x + t * (f y + K) := hh
-      _ ≤ (1 - t) * max (f x) (f y + K) + t * max (f x) (f y + K) :=
-        add_le_add (mul_le_mul_of_nonneg_left (le_max_left _ _) (by linarith))
-          (mul_le_mul_of_nonneg_left (le_max_right _ _) ht)
-      _ = _ := by ring
+  obtain ⟨t, ht, _, h⟩ := hf.exists_chord_bound hx hy
+  exact h.trans (Convex.combo_le_max _ _ (sub_nonneg.mpr ht.2) ht.1 (sub_add_cancel _ _))
 
 private lemma exists_reorderPoint {K S : ℝ} {f : ℝ → ℝ} (hK : 0 ≤ K) (hc : Continuous f)
     (hg : Tendsto f atBot atTop) :
@@ -98,6 +92,11 @@ private lemma orderUpTo_ge {s S : ℝ} (hs : s ≤ S) (x : ℝ) : x ≤ orderUpT
   · exact h.le.trans hs
   · exact le_rfl
 
+private lemma orderCost_lower_bound {S : ℝ} {f : ℝ → ℝ} (hS : ∀ y, f S ≤ f y) (K x : ℝ) :
+    K + f S ∈ lowerBounds ((fun y ↦ K + f y) '' Ioi x) := by
+  rintro _ ⟨y, _, rfl⟩
+  exact add_le_add_right (hS y) K
+
 private lemma optimal_adjusted {K s S : ℝ} {f : ℝ → ℝ} (hK : 0 ≤ K)
     (hf : IsKConvex K f) (hS : ∀ y, f S ≤ f y) (hs : s ≤ S) (hfs : f s = K + f S)
     (hlt : ∀ x < s, K + f S < f x) (x : ℝ) :
@@ -105,10 +104,8 @@ private lemma optimal_adjusted {K s S : ℝ} {f : ℝ → ℝ} (hK : 0 ≤ K)
       adjustedValue K f x = if x < s then K + f S else f x := by
   let A : Set ℝ := (fun y ↦ K + f y) '' Ioi x
   have hA : A.Nonempty := (nonempty_Ioi (a := x)).image _
-  have hbound : ∀ r ∈ A, K + f S ≤ r := by
-    rintro r ⟨y, _, rfl⟩
-    linarith [hS y]
-  have bA : BddBelow A := ⟨K + f S, hbound⟩
+  have hbound := orderCost_lower_bound hS K x
+  have bA : BddBelow A := ⟨_, hbound⟩
   have hlow : K + f S ≤ sInf A := le_csInf hA hbound
   by_cases hx : x < s
   · have hxs : x < S := hx.trans_le hs
@@ -155,25 +152,14 @@ private lemma fillBelow_kConvex {K s S : ℝ} {f : ℝ → ℝ} (hK : 0 ≤ K) (
     · have hSy : S < y := (lt_of_not_ge hzS).trans_le hty
       have hy : ¬ y < s := not_lt_of_ge (hsz.trans hty)
       rw [ite_eq_right hy]
-      let u := (z - S) / (y - S)
-      have hu : 0 ≤ u := div_nonneg (sub_nonneg.mpr (le_of_not_ge hzS)) (sub_pos.mpr hSy).le
+      obtain ⟨u, _, heq, hbound⟩ := hf.exists_chord_bound (le_of_not_ge hzS) hty
       have hut : u ≤ t := by
-        apply (div_le_iff₀ (sub_pos.mpr hSy)).2
-        have hxS : x ≤ S := hx.le.trans hs
-        dsimp [z]
-        nlinarith [mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr htu) (sub_nonpos.mpr hxS)]
-      have huz : u * (y - S) = z - S := by dsimp [u]; field_simp
-      have heq : (1 - u) * S + u * y = z := by linear_combination huz
-      have hh := hf hSy.le hu (hut.trans htu)
-      rw [heq] at hh
-      calc
-        f z ≤ (1 - u) * f S + u * (f y + K) := hh
-        _ ≤ (1 - t) * f S + t * (f y + K) := by
-          have hgap : 0 ≤ f y + K - f S := by linarith [hS y]
-          nlinarith [mul_nonneg (sub_nonneg.mpr hut) hgap]
-        _ ≤ (1 - t) * (K + f S) + t * (f y + K) := by
-          gcongr
-          linarith
+        apply le_of_mul_le_mul_right _ (sub_pos.mpr hSy)
+        dsimp [z] at heq
+        nlinarith only [heq, mul_le_mul_of_nonneg_left (hx.le.trans hs) (sub_nonneg.mpr htu)]
+      have hgap : f S ≤ f y + K := le_add_of_le_of_nonneg (hS y) hK
+      nlinarith only [hbound, mul_nonneg (sub_nonneg.mpr hut) (sub_nonneg.mpr hgap),
+        mul_nonneg (sub_nonneg.mpr htu) hK]
   · have hsx : s ≤ x := le_of_not_gt hx
     rw [ite_eq_right hx, ite_eq_right (not_lt_of_ge (hsx.trans hxt)),
       ite_eq_right (not_lt_of_ge (hsx.trans hxy))]
@@ -220,11 +206,7 @@ private lemma optimalSS_of_minimum {K S : ℝ} {f : ℝ → ℝ} (hK : 0 ≤ K) 
   · intro x y _
     by_cases hxy : x < y
     · rw [adjustedActionCost, ite_eq_left hxy]
-      have hb : BddBelow ((fun w ↦ K + f w) '' Ioi x) := by
-        refine ⟨K + f S, ?_⟩
-        rintro _ ⟨w, _, rfl⟩
-        linarith [hS w]
-      exact (min_le_right _ _).trans (csInf_le hb ⟨y, hxy, rfl⟩)
+      exact (min_le_right _ _).trans (csInf_le ⟨_, orderCost_lower_bound hS K x⟩ ⟨y, hxy, rfl⟩)
     · rw [adjustedActionCost, ite_eq_right hxy]
       exact min_le_left _ _
   · intro h
@@ -360,43 +342,30 @@ private lemma postOrderCost_coercive {μ : Measure ℝ} [IsProbabilityMeasure μ
     (hM : ∀ᵐ w ∂μ, |w| ≤ M) (hJ : ∀ x, 0 ≤ J x) :
     Tendsto (postOrderCost μ b h c J) (cocompact ℝ) atTop := by
   have hb0 : 0 ≤ b := hc.trans hb.le
-  have hμ : μ.real univ = 1 := by simp [measureReal_def]
-  have hnonneg (x : ℝ) : 0 ≤ expectedCost μ J x := integral_nonneg fun w ↦ hJ (x - w)
   have iL := integrable_shift (continuous_periodCost b h) hM
-  have hleft (y : ℝ) : (c - b) * y - b * M ≤ postOrderCost μ b h c J y := by
-    have hle (w : ℝ) (hw : |w| ≤ M) : b * (-y - M) ≤ periodCost b h (y - w) := by
-      have hterm := mul_le_mul_of_nonneg_left (le_max_right 0 (-(y - w))) hb0
-      have hn := mul_nonneg hh (le_max_left 0 (y - w))
-      have hw' := mul_le_mul_of_nonneg_left (abs_le.mp hw).1 hb0
-      unfold periodCost
-      linarith
-    have hL := integral_mono_ae (integrable_const (b * (-y - M))) (iL y) (hM.mono hle)
-    simp only [integral_const, hμ, one_smul] at hL
-    simp only [postOrderCost, expectedCost] at *
-    linarith [hnonneg y]
-  have hright (y : ℝ) : (c + h) * y - h * M ≤ postOrderCost μ b h c J y := by
-    have hle (w : ℝ) (hw : |w| ≤ M) : h * (y - M) ≤ periodCost b h (y - w) := by
-      have hterm := mul_le_mul_of_nonneg_left (le_max_right 0 (y - w)) hh
-      have hn := mul_nonneg hb0 (le_max_left 0 (-(y - w)))
-      have hw' := mul_le_mul_of_nonneg_left (abs_le.mp hw).2 hh
-      unfold periodCost
-      linarith
-    have hL := integral_mono_ae (integrable_const (h * (y - M))) (iL y) (hM.mono hle)
-    simp only [integral_const, hμ, one_smul] at hL
-    simp only [postOrderCost, expectedCost] at *
-    linarith [hnonneg y]
+  have grow_of_linear_bound {l : Filter ℝ} (a : ℝ) (ha : ∀ x, a * x ≤ periodCost b h x)
+      (hl : Tendsto (fun y ↦ (c + a) * y) l atTop) :
+      Tendsto (postOrderCost μ b h c J) l atTop := by
+    refine tendsto_atTop_mono ?_ (tendsto_atTop_add_const_right l (-(|a| * M)) hl)
+    intro y
+    have hle (w : ℝ) (hw : |w| ≤ M) : a * y - |a| * M ≤ periodCost b h (y - w) := by
+      have haw : a * w ≤ |a| * M := (le_abs_self _).trans (by rw [abs_mul]; gcongr)
+      apply le_trans _ (ha (y - w))
+      rw [mul_sub]
+      exact sub_le_sub_left haw _
+    have hL := integral_mono_ae (integrable_const _) (iL y) (hM.mono hle)
+    simp only [integral_const, probReal_univ, one_smul] at hL
+    rw [add_mul, add_assoc, ← sub_eq_add_neg, postOrderCost]
+    exact le_add_of_le_of_nonneg (add_le_add le_rfl hL) (integral_nonneg fun w ↦ hJ (y - w))
   rw [cocompact_eq_atBot_atTop, tendsto_sup]
-  constructor <;> rw [tendsto_atTop]
-  · intro m
-    refine eventually_atBot.2 ⟨-(m + b * M) / (b - c), fun x hx ↦ ?_⟩
-    apply (show m ≤ (c - b) * x - b * M from ?_).trans (hleft x)
-    have h := (le_div_iff₀ (sub_pos.mpr hb)).1 hx
-    linarith
-  · intro m
-    refine eventually_atTop.2 ⟨(m + h * M) / (c + h), fun x hx ↦ ?_⟩
-    apply (show m ≤ (c + h) * x - h * M from ?_).trans (hright x)
-    have h := (div_le_iff₀ hch).1 hx
-    linarith
+  constructor
+  · refine grow_of_linear_bound (-b) (fun x ↦ ?_) (tendsto_id.const_mul_atBot_of_neg (by linarith))
+    rw [neg_mul, ← mul_neg]
+    exact le_add_of_le_of_nonneg (mul_le_mul_of_nonneg_left (le_max_right _ _) hb0)
+      (mul_nonneg hh (le_max_left _ _))
+  · refine grow_of_linear_bound h (fun x ↦ ?_) (tendsto_id.const_mul_atTop hch)
+    exact le_add_of_nonneg_of_le (mul_nonneg hb0 (le_max_left _ _))
+      (mul_le_mul_of_nonneg_left (le_max_right _ _) hh)
 
 private lemma regular_postOrderCost {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {b h K c M : ℝ} {J : ℝ → ℝ} (hc : 0 ≤ c) (hb : c < b) (hh : 0 ≤ h) (hch : 0 < c + h)
@@ -432,9 +401,7 @@ private lemma regular_value {μ : Measure ℝ} [IsProbabilityMeasure μ]
     change Continuous (fun x ↦ adjustedValue K G x - c * x) ∧
       IsKConvex K (fun x ↦ adjustedValue K G x - c * x) ∧ ∀ x, 0 ≤ adjustedValue K G x - c * x
     refine ⟨hVc.sub (continuous_const.mul continuous_id), ?_, fun x ↦ ?_⟩
-    · intro x y t hxy ht htu
-      dsimp only
-      nlinarith only [hVk hxy ht htu]
+    · simpa only [neg_mul, neg_add_eq_sub] using hVk.add_linear (a := -c)
     · let y := orderUpTo s S x
       have hxy : x ≤ y := hOpt.feasible x
       have he := hOpt.attains x
