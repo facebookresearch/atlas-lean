@@ -250,6 +250,15 @@ theorem integral_mul_of_indep_comp {f g : Ω → ℝ} (h : IndepFun f g μ)
   have h' := (h.comp hφ hψ).integral_fun_mul_eq_mul_integral hf hg
   simpa only [Function.comp_apply] using h'
 
+omit [IsProbabilityMeasure μ] in
+private lemma integrable_pow_of_memLp_top [hμ : IsFiniteMeasure μ] {f : Ω → ℝ}
+    (hf : MemLp f ∞ μ) (p : ℕ) : Integrable (fun ω => f ω ^ p) μ := by
+  induction p with
+  | zero => simp
+  | succ p ih =>
+    simp only [pow_succ]
+    exact ih.mul_of_top_left hf
+
 /-- Fourth-moment induction for sums of independent centered bounded random
 variables: `E[S⁴] ≤ 3 E[S²]² + B² E[S²]`, together with the variance-of-sum
 identity and `E[S] = 0`. -/
@@ -269,20 +278,9 @@ theorem integral_pow_four_le {Z : ℕ → Ω → ℝ} (hZmeas : ∀ n, Measurabl
     obtain ⟨h4, h2, h0⟩ := ih
     -- Notation for the partial sum up to `n` and the next increment.
     set S : Ω → ℝ := fun ω => ∑ k ∈ Finset.Ico m n, Z k ω with hSdef
-    have hSmeas : Measurable S := by
-      apply Finset.measurable_sum
-      intro k _
-      exact hZmeas k
-    have hSbound : ∀ ω, |S ω| ≤ (n - m : ℝ) * B := by
-      intro ω
-      calc |S ω| ≤ ∑ k ∈ Finset.Ico m n, |Z k ω| := by
-            apply Finset.abs_sum_le_sum_abs
-        _ ≤ (Finset.Ico m n).card • B := by
-            apply Finset.sum_le_card_nsmul
-            intro k _
-            exact hZbdd k ω
-        _ = (n - m : ℝ) * B := by
-            rw [Nat.card_Ico, nsmul_eq_mul, Nat.cast_sub hmn]
+    have hZmem (k : ℕ) : MemLp (Z k) ∞ μ :=
+      MemLp.of_bound (hZmeas k).aestronglyMeasurable B (ae_of_all _ (hZbdd k))
+    have hSmem : MemLp S ∞ μ := memLp_finsetSum _ (fun k _ => hZmem k)
     have hInd : IndepFun S (Z n) μ := by
       have h := hZindep.indepFun_finsetSum_of_notMem (s := Finset.Ico m n) (i := n) hZmeas
         (by simp [Finset.mem_Ico])
@@ -290,99 +288,38 @@ theorem integral_pow_four_le {Z : ℕ → Ω → ℝ} (hZmeas : ∀ n, Measurabl
         funext ω; exact Finset.sum_apply _ _ _
       rw [hfun, ← hSdef] at h
       exact h
-    -- Integral identities for the step.
-    have hSZ : ∫ ω, S ω * Z n ω ∂μ = 0 := by
-      have h := integral_mul_of_indep_comp hInd measurable_id measurable_id
-        hSmeas.aestronglyMeasurable (hZmeas n).aestronglyMeasurable
-      simp only [id_eq] at h
-      rw [h, h0, hZmean n]
-      simp
-    have hS3Z : ∫ ω, (S ω) ^ 3 * Z n ω ∂μ = 0 := by
-      have h := integral_mul_of_indep_comp hInd (by fun_prop : Measurable (fun x : ℝ => x ^ 3)) measurable_id
-        ((by fun_prop : Measurable (fun x : ℝ => x ^ 3)).comp hSmeas).aestronglyMeasurable
-        (hZmeas n).aestronglyMeasurable
-      simp only [id_eq] at h
-      rw [h, hZmean n]
-      simp
-    have hS2Z2 : ∫ ω, (S ω) ^ 2 * (Z n ω) ^ 2 ∂μ =
-        (∫ ω, (S ω) ^ 2 ∂μ) * (∫ ω, (Z n ω) ^ 2 ∂μ) := by
-      exact integral_mul_of_indep_comp hInd (by fun_prop : Measurable (fun x : ℝ => x ^ 2)) (by fun_prop : Measurable (fun x : ℝ => x ^ 2))
-        ((by fun_prop : Measurable (fun x : ℝ => x ^ 2)).comp hSmeas).aestronglyMeasurable
-        ((by fun_prop : Measurable (fun x : ℝ => x ^ 2)).comp (hZmeas n)).aestronglyMeasurable
-    have hSZ3 : ∫ ω, S ω * (Z n ω) ^ 3 ∂μ = 0 := by
-      have h := integral_mul_of_indep_comp hInd measurable_id (by fun_prop : Measurable (fun x : ℝ => x ^ 3))
-        hSmeas.aestronglyMeasurable
-        ((by fun_prop : Measurable (fun x : ℝ => x ^ 3)).comp (hZmeas n)).aestronglyMeasurable
-      simp only [id_eq] at h
-      rw [h, h0]
-      simp
+    -- Independence gives both integrability and factorization of every mixed moment.
+    have hMixed (a b : ℕ) : Integrable (fun ω => S ω ^ a * Z n ω ^ b) μ ∧
+        (∫ ω, S ω ^ a * Z n ω ^ b ∂μ) =
+          (∫ ω, S ω ^ a ∂μ) * (∫ ω, Z n ω ^ b ∂μ) := by
+      have hi : IndepFun (fun ω => S ω ^ a) (fun ω => Z n ω ^ b) μ :=
+        hInd.comp (measurable_id'.pow_const a) (measurable_id'.pow_const b)
+      have hSa := integrable_pow_of_memLp_top hSmem a
+      have hZb := integrable_pow_of_memLp_top (hZmem n) b
+      exact ⟨hi.integrable_mul hSa hZb,
+        hi.integral_fun_mul_eq_mul_integral hSa.aestronglyMeasurable hZb.aestronglyMeasurable⟩
+    obtain ⟨hIntSZ, hSZ⟩ := hMixed 1 1
+    obtain ⟨hIntS3Z, hS3Z⟩ := hMixed 3 1
+    obtain ⟨hIntS2Z2, hS2Z2⟩ := hMixed 2 2
+    obtain ⟨hIntSZ3, hSZ3⟩ := hMixed 1 3
+    change ∫ ω, S ω ∂μ = 0 at h0
+    simp only [pow_one] at hIntSZ hIntS3Z hIntSZ3
+    simp only [pow_one, h0, hZmean n, zero_mul, mul_zero] at hSZ hS3Z hSZ3
+    have hIntS := hSmem.integrable le_top
+    have hIntZ := (hZmem n).integrable le_top
+    have hIntS2 := integrable_pow_of_memLp_top hSmem 2
+    have hIntZ2 := integrable_pow_of_memLp_top (hZmem n) 2
+    have hIntS4 := integrable_pow_of_memLp_top hSmem 4
+    have hIntZ4 := integrable_pow_of_memLp_top (hZmem n) 4
     have hZ4le : ∫ ω, (Z n ω) ^ 4 ∂μ ≤ B ^ 2 * (∫ ω, (Z n ω) ^ 2 ∂μ) := by
-      have hpoint : ∀ ω, (Z n ω) ^ 4 ≤ B ^ 2 * (Z n ω) ^ 2 := by
-        intro ω
-        have h1 : (Z n ω) ^ 2 ≤ B ^ 2 := by
-          rw [← sq_abs (Z n ω)]
-          exact pow_le_pow_left₀ (abs_nonneg _) (hZbdd n ω) 2
-        calc (Z n ω) ^ 4 = (Z n ω) ^ 2 * (Z n ω) ^ 2 := by ring
-          _ ≤ B ^ 2 * (Z n ω) ^ 2 := by
-              apply mul_le_mul_of_nonneg_right h1 (sq_nonneg _)
-      have hI1 : Integrable (fun ω => (Z n ω) ^ 4) μ :=
-        integrable_of_measurable_abs_le ((hZmeas n).pow_const 4) (fun ω => by
-          have : |(Z n ω) ^ 4| ≤ B ^ 4 := by
-            rw [abs_pow]
-            exact pow_le_pow_left₀ (abs_nonneg _) (hZbdd n ω) 4
-          exact this)
-      have hI2 : Integrable (fun ω => B ^ 2 * (Z n ω) ^ 2) μ :=
-        (integrable_of_measurable_abs_le ((hZmeas n).pow_const 2) (fun ω => by
-          have : |(Z n ω) ^ 2| ≤ B ^ 2 := by
-            rw [abs_pow]
-            exact pow_le_pow_left₀ (abs_nonneg _) (hZbdd n ω) 2
-          exact this)).const_mul _
-      calc ∫ ω, (Z n ω) ^ 4 ∂μ ≤ ∫ ω, B ^ 2 * (Z n ω) ^ 2 ∂μ :=
-            integral_mono_ae hI1 hI2 (Filter.Eventually.of_forall hpoint)
-        _ = B ^ 2 * (∫ ω, (Z n ω) ^ 2 ∂μ) := integral_const_mul _ _
-    -- The three conclusions for `n + 1`.
-    have hNB : 0 ≤ (n - m : ℝ) * B :=
-      mul_nonneg (by exact_mod_cast Nat.zero_le _) hB
-    have hIntS : Integrable S μ :=
-      integrable_of_measurable_abs_le hSmeas (fun ω => hSbound ω)
-    have hIntZ : Integrable (Z n) μ :=
-      integrable_of_measurable_abs_le (hZmeas n) (fun ω => hZbdd n ω)
-    have hIntS2 : Integrable (fun ω => (S ω) ^ 2) μ :=
-      integrable_of_measurable_abs_le (hSmeas.pow_const 2) (fun ω => by
-        rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) (hSbound ω) 2)
-    have hIntZ2 : Integrable (fun ω => (Z n ω) ^ 2) μ :=
-      integrable_of_measurable_abs_le ((hZmeas n).pow_const 2) (fun ω => by
-        rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) (hZbdd n ω) 2)
-    have hIntSZ : Integrable (fun ω => S ω * Z n ω) μ :=
-      integrable_of_measurable_abs_le (hSmeas.mul (hZmeas n)) (fun ω => by
-        rw [abs_mul]
-        calc |S ω| * |Z n ω| ≤ ((n - m : ℝ) * B) * B :=
-              mul_le_mul (hSbound ω) (hZbdd n ω) (abs_nonneg _) hNB)
-    have hIntS4 : Integrable (fun ω => (S ω) ^ 4) μ :=
-      integrable_of_measurable_abs_le (hSmeas.pow_const 4) (fun ω => by
-        rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) (hSbound ω) 4)
-    have hIntS3Z : Integrable (fun ω => (S ω) ^ 3 * Z n ω) μ :=
-      integrable_of_measurable_abs_le ((hSmeas.pow_const 3).mul (hZmeas n)) (fun ω => by
-        calc |(S ω) ^ 3 * Z n ω| = |S ω| ^ 3 * |Z n ω| := by rw [abs_mul, abs_pow]
-          _ ≤ ((n - m : ℝ) * B) ^ 3 * B :=
-              mul_le_mul (pow_le_pow_left₀ (abs_nonneg _) (hSbound ω) 3) (hZbdd n ω)
-                (abs_nonneg _) (pow_nonneg hNB 3))
-    have hIntS2Z2 : Integrable (fun ω => (S ω) ^ 2 * (Z n ω) ^ 2) μ :=
-      integrable_of_measurable_abs_le ((hSmeas.pow_const 2).mul ((hZmeas n).pow_const 2)) (fun ω => by
-        calc |(S ω) ^ 2 * (Z n ω) ^ 2| = |S ω| ^ 2 * |Z n ω| ^ 2 := by rw [abs_mul, abs_pow, abs_pow]
-          _ ≤ ((n - m : ℝ) * B) ^ 2 * B ^ 2 :=
-              mul_le_mul (pow_le_pow_left₀ (abs_nonneg _) (hSbound ω) 2)
-                (pow_le_pow_left₀ (abs_nonneg _) (hZbdd n ω) 2) (by positivity)
-                (pow_nonneg hNB 2))
-    have hIntSZ3 : Integrable (fun ω => S ω * (Z n ω) ^ 3) μ :=
-      integrable_of_measurable_abs_le (hSmeas.mul ((hZmeas n).pow_const 3)) (fun ω => by
-        calc |S ω * (Z n ω) ^ 3| = |S ω| * |Z n ω| ^ 3 := by rw [abs_mul, abs_pow]
-          _ ≤ ((n - m : ℝ) * B) * B ^ 3 :=
-              mul_le_mul (hSbound ω) (pow_le_pow_left₀ (abs_nonneg _) (hZbdd n ω) 3)
-                (by positivity) hNB)
-    have hIntZ4 : Integrable (fun ω => (Z n ω) ^ 4) μ :=
-      integrable_of_measurable_abs_le ((hZmeas n).pow_const 4) (fun ω => by
-        rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) (hZbdd n ω) 4)
+      rw [← integral_const_mul]
+      apply integral_mono hIntZ4 (hIntZ2.const_mul _)
+      intro ω
+      have hsq : Z n ω ^ 2 ≤ B ^ 2 := by
+        rw [sq_le_sq, abs_of_nonneg hB]
+        exact hZbdd n ω
+      calc Z n ω ^ 4 = Z n ω ^ 2 * Z n ω ^ 2 := by ring
+        _ ≤ B ^ 2 * Z n ω ^ 2 := mul_le_mul_of_nonneg_right hsq (sq_nonneg _)
     -- Integral of the expanded fourth power.
     have hsum : ∫ ω, (S ω + Z n ω) ^ 4 ∂μ =
         (∫ ω, (S ω) ^ 4 ∂μ) + 4 * (∫ ω, (S ω) ^ 3 * Z n ω ∂μ) +
@@ -416,30 +353,17 @@ theorem integral_pow_four_le {Z : ℕ → Ω → ℝ} (hZmeas : ∀ n, Measurabl
     have h0step : ∫ ω, (S ω + Z n ω) ∂μ = 0 := by
       rw [integral_add hIntS hIntZ, h0, hZmean n, add_zero]
     -- Assemble.
-    have hI4 : (∫ ω, (∑ k ∈ Finset.Ico m (n + 1), Z k ω) ^ 4 ∂μ) =
-        ∫ ω, (S ω + Z n ω) ^ 4 ∂μ :=
-      integral_congr_ae (Filter.Eventually.of_forall fun ω => by
-        show (∑ k ∈ Finset.Ico m (n + 1), Z k ω) ^ 4 = (S ω + Z n ω) ^ 4
-        rw [Finset.sum_Ico_succ_top hmn])
-    have hI2 : (∫ ω, (∑ k ∈ Finset.Ico m (n + 1), Z k ω) ^ 2 ∂μ) =
-        ∫ ω, (S ω + Z n ω) ^ 2 ∂μ :=
-      integral_congr_ae (Filter.Eventually.of_forall fun ω => by
-        show (∑ k ∈ Finset.Ico m (n + 1), Z k ω) ^ 2 = (S ω + Z n ω) ^ 2
-        rw [Finset.sum_Ico_succ_top hmn])
-    have hI1 : (∫ ω, (∑ k ∈ Finset.Ico m (n + 1), Z k ω) ∂μ) =
-        ∫ ω, (S ω + Z n ω) ∂μ :=
-      integral_congr_ae (Filter.Eventually.of_forall fun ω => by
-        show ∑ k ∈ Finset.Ico m (n + 1), Z k ω = S ω + Z n ω
-        rw [Finset.sum_Ico_succ_top hmn])
-    refine ⟨?_, ?_, ?_⟩
-    · rw [hI4, hI2, hsum, hS3Z, hSZ3, hS2Z2, h2step]
+    have hsucc (ω : Ω) : ∑ k ∈ Finset.Ico m (n + 1), Z k ω = S ω + Z n ω :=
+      Finset.sum_Ico_succ_top hmn _
+    simp only [hsucc]
+    refine ⟨?_, ?_, h0step⟩
+    · rw [hsum, hS3Z, hSZ3, hS2Z2, h2step]
       have hv : 0 ≤ ∫ ω, (S ω) ^ 2 ∂μ :=
         integral_nonneg fun ω => sq_nonneg _
       have hw : 0 ≤ ∫ ω, (Z n ω) ^ 2 ∂μ :=
         integral_nonneg fun ω => sq_nonneg _
       nlinarith [h4, hZ4le, sq_nonneg (∫ ω, (Z n ω) ^ 2 ∂μ), hv, hw, hB]
-    · rw [hI2, h2step, h2, Finset.sum_Ico_succ_top hmn]
-    · rw [hI1, h0step]
+    · rw [h2step, h2, Finset.sum_Ico_succ_top hmn]
 
 
 
@@ -481,16 +405,11 @@ private theorem exists_Ico_sum_mem_Icc {w : ℕ → ℝ} {D : ℝ} (hw : ∀ n, 
       ∑ k ∈ Finset.range (m + (j - 1)), w k + w (m + (j - 1)) := by
     have hmj : m + j = (m + (j - 1)) + 1 := by omega
     rw [hmj, Finset.sum_range_succ]
-  refine ⟨m + j, by omega, ?_, ?_⟩
-  · have hIco : ∑ k ∈ Finset.Ico m (m + j), w k =
-        ∑ k ∈ Finset.range (m + j), w k - ∑ k ∈ Finset.range m, w k :=
-      Finset.sum_Ico_eq_sub w (by omega : m ≤ m + j)
-    rw [hIco]
-    linarith [hspec]
-  · have hIco : ∑ k ∈ Finset.Ico m (m + j), w k =
-        ∑ k ∈ Finset.range (m + j), w k - ∑ k ∈ Finset.range m, w k :=
-      Finset.sum_Ico_eq_sub w (by omega : m ≤ m + j)
-    rw [hIco, hsucc]
+  refine ⟨m + j, Nat.le_add_right _ _, ?_⟩
+  rw [Finset.sum_Ico_eq_sub w (Nat.le_add_right m j)]
+  constructor
+  · linarith [hspec]
+  · rw [hsucc]
     have hwle := hwD (m + (j - 1))
     linarith
 
@@ -516,218 +435,40 @@ theorem summable_variance_of_bounded_ae_tendsto {Y : ℕ → Ω → ℝ}
     calc |Y n p.1 - Y n p.2| ≤ |Y n p.1| + |Y n p.2| := abs_sub _ _
       _ ≤ A + A := add_le_add (hYbdd n p.1) (hYbdd n p.2)
       _ = 2 * A := by ring
-  have hYint : ∀ n, Integrable (Y n) μ := fun n =>
-    integrable_of_measurable_abs_le (hYmeas n) (hYbdd n)
+  have hYmem (n : ℕ) : MemLp (Y n) 2 μ :=
+    MemLp.of_bound (hYmeas n).aestronglyMeasurable A (ae_of_all _ (hYbdd n))
   have hZmean : ∀ n, ∫ p, symmRV Y n p ∂(μ.prod μ) = 0 := by
     intro n
-    have hIntF : Integrable (fun p : Ω × Ω => Y n p.1) (μ.prod μ) := (hYint n).comp_fst μ
-    have hIntS : Integrable (fun p : Ω × Ω => Y n p.2) (μ.prod μ) := (hYint n).comp_snd μ
-    have hF : ∫ p : Ω × Ω, Y n p.1 ∂(μ.prod μ) = ∫ ω, Y n ω ∂μ := by
-      rw [MeasureTheory.integral_prod _ hIntF]
-      show ∫ x, ∫ y, Y n x ∂μ ∂μ = ∫ ω, Y n ω ∂μ
-      have h2 : (fun x => ∫ y, Y n x ∂μ) = (fun x => Y n x) := by
-        funext x
-        rw [integral_const]; simp [Measure.real]
-      rw [h2]
-    have hS : ∫ p : Ω × Ω, Y n p.2 ∂(μ.prod μ) = ∫ ω, Y n ω ∂μ := by
-      rw [MeasureTheory.integral_prod _ hIntS]
-      show ∫ x, ∫ y, Y n y ∂μ ∂μ = ∫ ω, Y n ω ∂μ
-      have h2 : (fun x => ∫ y, Y n y ∂μ) = (fun _ : Ω => ∫ ω, Y n ω ∂μ) := by
-        funext x; rfl
-      rw [h2, integral_const]; simp [Measure.real]
-    show ∫ p, (Y n p.1 - Y n p.2) ∂(μ.prod μ) = 0
-    rw [integral_sub hIntF hIntS, hF, hS, sub_self]
-  -- The symmetrized partial sums converge in measure on the product space,
-  -- at the `1/4` threshold, proved by squeezing with the `Y`-sums in each
-  -- coordinate and the triangle inequality on `edist`.
+    have hi := (hYmem n).integrable (by norm_num)
+    change ∫ p, (Y n p.1 - Y n p.2) ∂(μ.prod μ) = 0
+    rw [integral_sub (hi.comp_fst μ) (hi.comp_snd μ), integral_fun_fst, integral_fun_snd,
+      sub_self]
+  -- Lift almost sure convergence along both projections, then take the difference.
   obtain ⟨S, hS⟩ := hYtend
-  have hYinM : TendstoInMeasure μ (fun n ω => (Finset.range n).sum (fun i => Y i ω)) atTop S := by
+  let T : ℕ → Ω × Ω → ℝ := fun n p => ∑ i ∈ Finset.range n, symmRV Y i p
+  let L : Ω × Ω → ℝ := fun p => S p.1 - S p.2
+  have hZinM : TendstoInMeasure (μ.prod μ) T atTop L := by
     apply tendstoInMeasure_of_tendsto_ae
-    · intro n
-      exact (Finset.measurable_sum _ (fun i _ => hYmeas i)).aestronglyMeasurable
-    · exact hS
-  have hZinM14 : Tendsto (fun n =>
-      (μ.prod μ) {p | ENNReal.ofReal (1 / 4 : ℝ) ≤
-        edist ((Finset.range n).sum (fun i => symmRV Y i p)) (S p.1 - S p.2)})
-      atTop (𝓝 0) := by
-    have hY18 : Tendsto (fun n => μ {ω | ENNReal.ofReal (1 / 8 : ℝ) ≤
-        edist ((Finset.range n).sum (fun i => Y i ω)) (S ω)}) atTop (𝓝 0) :=
-      hYinM (ENNReal.ofReal (1 / 8 : ℝ)) (ENNReal.ofReal_pos.mpr (by norm_num))
-    have hY18add : Tendsto (fun n => μ {ω | ENNReal.ofReal (1 / 8 : ℝ) ≤
-        edist ((Finset.range n).sum (fun i => Y i ω)) (S ω)} +
-        μ {ω | ENNReal.ofReal (1 / 8 : ℝ) ≤
-        edist ((Finset.range n).sum (fun i => Y i ω)) (S ω)}) atTop (𝓝 0) := by
-      simpa only [add_zero] using hY18.add hY18
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
-      hY18add (Filter.Eventually.of_forall fun _ => zero_le)
-      (Filter.Eventually.of_forall fun n => ?_)
-    show (μ.prod μ) {p | ENNReal.ofReal (1 / 4 : ℝ) ≤
-        edist ((Finset.range n).sum (fun i => symmRV Y i p)) (S p.1 - S p.2)} ≤
-      μ {ω | ENNReal.ofReal (1 / 8 : ℝ) ≤
-        edist ((Finset.range n).sum (fun i => Y i ω)) (S ω)} +
-      μ {ω | ENNReal.ofReal (1 / 8 : ℝ) ≤
-        edist ((Finset.range n).sum (fun i => Y i ω)) (S ω)}
-    calc (μ.prod μ) {p | ENNReal.ofReal (1 / 4 : ℝ) ≤
-            edist ((Finset.range n).sum (fun i => symmRV Y i p)) (S p.1 - S p.2)}
-        ≤ (μ.prod μ) ({ω | ENNReal.ofReal (1 / 8 : ℝ) ≤
-            edist ((Finset.range n).sum (fun i => Y i ω)) (S ω)} ×ˢ Set.univ ∪
-            Set.univ ×ˢ {ω | ENNReal.ofReal (1 / 8 : ℝ) ≤
-            edist ((Finset.range n).sum (fun i => Y i ω)) (S ω)}) := by
-          apply measure_mono
-          intro p hp
-          simp only [Set.mem_ofPred_eq] at hp
-          by_contra hnot
-          simp only [Set.mem_union, Set.mem_prod, Set.mem_univ, true_and, and_true, not_or]
-            at hnot
-          obtain ⟨h1, h2⟩ := hnot
-          simp only [Set.mem_ofPred_eq] at h1 h2
-          have h1' : edist ((Finset.range n).sum (fun i => Y i p.1)) (S p.1) <
-              ENNReal.ofReal (1 / 8 : ℝ) := not_le.mp h1
-          have h2' : edist ((Finset.range n).sum (fun i => Y i p.2)) (S p.2) <
-              ENNReal.ofReal (1 / 8 : ℝ) := not_le.mp h2
-          have h1r : dist ((Finset.range n).sum (fun i => Y i p.1)) (S p.1) < 1 / 8 := by
-            have h := h1'
-            rw [edist_dist] at h
-            exact (ENNReal.ofReal_lt_ofReal_iff (by norm_num : (0:ℝ) < (1:ℝ)/8)).mp h
-          have h2r : dist ((Finset.range n).sum (fun i => Y i p.2)) (S p.2) < 1 / 8 := by
-            have h := h2'
-            rw [edist_dist] at h
-            exact (ENNReal.ofReal_lt_ofReal_iff (by norm_num : (0:ℝ) < (1:ℝ)/8)).mp h
-          have hdist : dist ((Finset.range n).sum (fun i => symmRV Y i p)) (S p.1 - S p.2) ≤
-              dist ((Finset.range n).sum (fun i => Y i p.1)) (S p.1) +
-              dist ((Finset.range n).sum (fun i => Y i p.2)) (S p.2) := by
-            have hsum : (Finset.range n).sum (fun i => symmRV Y i p) =
-                (Finset.range n).sum (fun i => Y i p.1) -
-                (Finset.range n).sum (fun i => Y i p.2) := by
-              have hcongr : (fun i => symmRV Y i p) = (fun i => Y i p.1 - Y i p.2) := by
-                funext i; rfl
-              rw [hcongr, Finset.sum_sub_distrib]
-            rw [hsum, Real.dist_eq, Real.dist_eq, Real.dist_eq]
-            have hring : ((Finset.range n).sum (fun i => Y i p.1) -
-                (Finset.range n).sum (fun i => Y i p.2)) - (S p.1 - S p.2) =
-                ((Finset.range n).sum (fun i => Y i p.1) - S p.1) -
-                ((Finset.range n).sum (fun i => Y i p.2) - S p.2) := by ring
-            rw [hring]
-            exact abs_sub _ _
-          have hlt : dist ((Finset.range n).sum (fun i => symmRV Y i p)) (S p.1 - S p.2) <
-              1 / 4 := by
-            refine lt_of_le_of_lt hdist ?_
-            rw [show (1/4 : ℝ) = 1/8 + 1/8 by norm_num]
-            exact add_lt_add h1r h2r
-          have hp' : (1/4 : ℝ) ≤
-              dist ((Finset.range n).sum (fun i => symmRV Y i p)) (S p.1 - S p.2) := by
-            have h := hp
-            rw [edist_dist] at h
-            exact (ENNReal.ofReal_le_ofReal_iff dist_nonneg).mp h
-          exact lt_irrefl _ (lt_of_le_of_lt hp' hlt)
-      _ ≤ (μ.prod μ) ({ω | ENNReal.ofReal (1 / 8 : ℝ) ≤
-            edist ((Finset.range n).sum (fun i => Y i ω)) (S ω)} ×ˢ Set.univ) +
-          (μ.prod μ) (Set.univ ×ˢ {ω | ENNReal.ofReal (1 / 8 : ℝ) ≤
-            edist ((Finset.range n).sum (fun i => Y i ω)) (S ω)}) :=
-        measure_union_le _ _
-      _ = μ {ω | ENNReal.ofReal (1 / 8 : ℝ) ≤
-            edist ((Finset.range n).sum (fun i => Y i ω)) (S ω)} +
-          μ {ω | ENNReal.ofReal (1 / 8 : ℝ) ≤
-            edist ((Finset.range n).sum (fun i => Y i ω)) (S ω)} := by
-        rw [Measure.prod_prod, Measure.prod_prod, measure_univ, mul_one, one_mul]
+    · exact fun n => (Finset.measurable_sum _ (fun i _ => hZmeas i)).aestronglyMeasurable
+    filter_upwards [measurePreserving_fst.quasiMeasurePreserving.ae hS,
+      measurePreserving_snd.quasiMeasurePreserving.ae hS] with p hp hq
+    refine (hp.sub hq).congr fun n => ?_
+    exact (Finset.sum_sub_distrib (s := Finset.range n) (f := fun i => Y i p.1)
+      (g := fun i => Y i p.2)).symm
+  have hZinM14 := tendstoInMeasure_iff_dist.mp hZinM (1 / 4) (by norm_num)
   -- Variance of the symmetrized variables: `Var(Z n) = 2 Var(Y n)`.
   have hVarZ : ∀ n, variance (symmRV Y n) (μ.prod μ) = 2 * variance (Y n) μ := by
     intro n
-    have hMemZ : MemLp (symmRV Y n) 2 (μ.prod μ) :=
-      MemLp.of_bound (hZmeas n).aestronglyMeasurable (2 * A)
-        (Filter.Eventually.of_forall fun p => by
-          rw [Real.norm_eq_abs]; exact hZbdd n p)
-    have hMemY : MemLp (Y n) 2 μ :=
-      MemLp.of_bound (hYmeas n).aestronglyMeasurable A
-        (Filter.Eventually.of_forall fun ω => by
-          rw [Real.norm_eq_abs]; exact hYbdd n ω)
-    rw [variance_eq_sub hMemZ, variance_eq_sub hMemY, hZmean n]
-    have hE2 : ∫ p, (symmRV Y n p) ^ 2 ∂(μ.prod μ) =
-        2 * (∫ ω, (Y n ω) ^ 2 ∂μ) - 2 * (∫ ω, Y n ω ∂μ) * (∫ ω, Y n ω ∂μ) := by
-      have hIntA : Integrable (fun p : Ω × Ω => (Y n p.1) ^ 2) (μ.prod μ) := by
-        apply integrable_of_measurable_abs_le ((hYmeas n).comp measurable_fst |>.pow_const 2)
-        intro p
-        rw [abs_pow]
-        exact pow_le_pow_left₀ (abs_nonneg _) (hYbdd n p.1) 2
-      have hIntC : Integrable (fun p : Ω × Ω => (Y n p.2) ^ 2) (μ.prod μ) := by
-        apply integrable_of_measurable_abs_le ((hYmeas n).comp measurable_snd |>.pow_const 2)
-        intro p
-        rw [abs_pow]
-        exact pow_le_pow_left₀ (abs_nonneg _) (hYbdd n p.2) 2
-      have hIntB : Integrable (fun p : Ω × Ω => (Y n p.1) * (Y n p.2)) (μ.prod μ) := by
-        apply integrable_of_measurable_abs_le
-          (((hYmeas n).comp measurable_fst).mul ((hYmeas n).comp measurable_snd))
-        intro p
-        simp only [Pi.mul_apply, Function.comp_apply]
-        rw [abs_mul]
-        have h1 := hYbdd n p.1
-        have h2 := hYbdd n p.2
-        calc |Y n p.1| * |Y n p.2| ≤ A * A := mul_le_mul h1 h2 (abs_nonneg _) hA.le
-          _ = A ^ 2 := by ring
-      have hInt2B : Integrable (fun p : Ω × Ω => 2 * (Y n p.1 * Y n p.2)) (μ.prod μ) :=
-        hIntB.const_mul 2
-      have hProd : ∫ p : Ω × Ω, Y n p.1 * Y n p.2 ∂(μ.prod μ) =
-          (∫ ω, Y n ω ∂μ) * (∫ ω, Y n ω ∂μ) := by
-        rw [MeasureTheory.integral_prod _ hIntB]
-        show ∫ x, ∫ y, Y n x * Y n y ∂μ ∂μ = (∫ ω, Y n ω ∂μ) * (∫ ω, Y n ω ∂μ)
-        have h2 : (fun x => ∫ y, Y n x * Y n y ∂μ) = (fun x => Y n x * ∫ y, Y n y ∂μ) := by
-          funext x; exact integral_const_mul (Y n x) (fun y => Y n y)
-        rw [h2, integral_mul_const]
-      have hIA : ∫ p : Ω × Ω, (Y n p.1) ^ 2 ∂(μ.prod μ) = ∫ ω, (Y n ω) ^ 2 ∂μ := by
-        rw [MeasureTheory.integral_prod _ hIntA]
-        show ∫ x, ∫ y, (Y n x) ^ 2 ∂μ ∂μ = ∫ ω, (Y n ω) ^ 2 ∂μ
-        have h2 : (fun x => ∫ y, (Y n x) ^ 2 ∂μ) = (fun x => (Y n x) ^ 2) := by
-          funext x
-          rw [integral_const]; simp [Measure.real]
-        rw [h2]
-      have hIC : ∫ p : Ω × Ω, (Y n p.2) ^ 2 ∂(μ.prod μ) = ∫ ω, (Y n ω) ^ 2 ∂μ := by
-        rw [MeasureTheory.integral_prod _ hIntC]
-        show ∫ x, ∫ y, (Y n y) ^ 2 ∂μ ∂μ = ∫ ω, (Y n ω) ^ 2 ∂μ
-        have h2 : (fun x => ∫ y, (Y n y) ^ 2 ∂μ) = (fun _ : Ω => ∫ ω, (Y n ω) ^ 2 ∂μ) := by
-          funext x; rfl
-        rw [h2, integral_const]; simp [Measure.real]
-      have hexp : (fun p : Ω × Ω => (symmRV Y n p) ^ 2) =
-          (fun p => (Y n p.1) ^ 2 - 2 * (Y n p.1 * Y n p.2) + (Y n p.2) ^ 2) := by
-        funext p
-        show (Y n p.1 - Y n p.2) ^ 2 = _
-        rw [sub_sq]; ring
-      have hAdd : ∫ p, ((Y n p.1) ^ 2 - 2 * (Y n p.1 * Y n p.2) + (Y n p.2) ^ 2) ∂(μ.prod μ) =
-          (∫ p, ((Y n p.1) ^ 2 - 2 * (Y n p.1 * Y n p.2)) ∂(μ.prod μ)) +
-          ∫ p, (Y n p.2) ^ 2 ∂(μ.prod μ) :=
-        integral_add (hIntA.sub hInt2B) hIntC
-      have hSub : ∫ p, ((Y n p.1) ^ 2 - 2 * (Y n p.1 * Y n p.2)) ∂(μ.prod μ) =
-          (∫ p, (Y n p.1) ^ 2 ∂(μ.prod μ)) - ∫ p, (2 * (Y n p.1 * Y n p.2)) ∂(μ.prod μ) :=
-        integral_sub hIntA hInt2B
-      rw [hexp, hAdd, hSub, integral_const_mul (2 : ℝ), hProd, hIA, hIC]
-      ring
-    rw [zero_pow (show (2:ℕ) ≠ 0 by norm_num), sub_zero]
-    show ∫ p, (symmRV Y n p) ^ 2 ∂(μ.prod μ) =
-      2 * (∫ ω, (Y n ω) ^ 2 ∂μ - (∫ ω, Y n ω ∂μ) ^ 2)
-    rw [hE2]
-    ring
+    change variance (fun p => Y n p.1 - Y n p.2) (μ.prod μ) = _
+    simpa only [Pi.neg_apply, sub_eq_add_neg, variance_neg, two_mul] using
+      variance_add_prod (hYmem n) (hYmem n).neg
   -- Individual variances are bounded by `A ^ 2`.
   have hVarY : ∀ n, variance (Y n) μ ≤ A ^ 2 := by
     intro n
-    have hMemY : MemLp (Y n) 2 μ :=
-      MemLp.of_bound (hYmeas n).aestronglyMeasurable A
-        (Filter.Eventually.of_forall fun ω => by
-          rw [Real.norm_eq_abs]; exact hYbdd n ω)
-    rw [variance_eq_sub hMemY]
-    have h1 : ∫ ω, (Y n ω) ^ 2 ∂μ ≤ A ^ 2 := by
-      have hInt2 : Integrable (fun ω => (Y n ω) ^ 2) μ :=
-        integrable_of_measurable_abs_le ((hYmeas n).pow_const 2) (fun ω => by
-          rw [abs_pow]
-          exact pow_le_pow_left₀ (abs_nonneg _) (hYbdd n ω) 2)
-      calc ∫ ω, (Y n ω) ^ 2 ∂μ ≤ ∫ _ω, A ^ 2 ∂μ := by
-            apply integral_mono_ae hInt2 (integrable_const _)
-            filter_upwards with ω
-            exact sq_le_sq' (by linarith [neg_abs_le (Y n ω), hYbdd n ω]) (by
-              linarith [le_abs_self (Y n ω), hYbdd n ω])
-        _ = A ^ 2 := by
-          rw [integral_const]; simp [Measure.real]
-    have h2 : 0 ≤ (∫ ω, Y n ω ∂μ) ^ 2 := sq_nonneg _
-    show ∫ ω, (Y n ω) ^ 2 ∂μ - (∫ ω, Y n ω ∂μ) ^ 2 ≤ A ^ 2
-    linarith
+    have hRange : ∀ᵐ ω ∂μ, Y n ω ∈ Set.Icc (-A) A :=
+      ae_of_all _ fun ω => abs_le.mp (hYbdd n ω)
+    simpa only [show (A - -A) / 2 = A by ring] using
+      variance_le_sq_of_bounded hRange (hYmeas n).aemeasurable
   -- Suppose the variances are not summable, and derive a contradiction.
   by_contra hnsum
   have hunbdd : ∀ C : ℝ, ∃ n, C < ∑ k ∈ Finset.range n, variance (symmRV Y k) (μ.prod μ) := by
@@ -770,6 +511,8 @@ theorem summable_variance_of_bounded_ae_tendsto {Y : ℕ → Ω → ℝ}
   set Sblk : Ω × Ω → ℝ := fun p => ∑ k ∈ Finset.Ico N n, symmRV Y k p with hSblkdef
   have hSmeas : Measurable Sblk :=
     Finset.measurable_sum _ (fun k _ => hZmeas k)
+  have hZmem (k : ℕ) : MemLp (symmRV Y k) ∞ (μ.prod μ) :=
+    MemLp.of_bound (hZmeas k).aestronglyMeasurable (2 * A) (ae_of_all _ (hZbdd k))
   have hMom := integral_pow_four_le (Z := symmRV Y) (μ := μ.prod μ) (B := 2 * A)
     hZmeas hZindep (by linarith : (0:ℝ) ≤ 2 * A) hZbdd hZmean hNn
   -- `∫ Sblk ^ 2 = ∑_{Ico} Var(Z)`, hence in `[1, 1 + D]`.
@@ -779,46 +522,17 @@ theorem summable_variance_of_bounded_ae_tendsto {Y : ℕ → Ω → ℝ}
     rw [hMom.2.1]
     apply Finset.sum_congr rfl
     intro k _
-    have hMemZ : MemLp (symmRV Y k) 2 (μ.prod μ) :=
-      MemLp.of_bound (hZmeas k).aestronglyMeasurable (2 * A)
-        (Filter.Eventually.of_forall fun p => by
-          rw [Real.norm_eq_abs]; exact hZbdd k p)
+    have hMemZ : MemLp (symmRV Y k) 2 (μ.prod μ) := (hZmem k).mono_exponent le_top
     rw [variance_eq_sub hMemZ, hZmean k]
     simp
   have hv1 : (1:ℝ) ≤ ∫ p, (Sblk p) ^ 2 ∂(μ.prod μ) := by rw [hVarBlock]; exact h1
   have hv2 : ∫ p, (Sblk p) ^ 2 ∂(μ.prod μ) ≤ 1 + D := by rw [hVarBlock]; exact h2
   -- The fourth moment bound.
-  have hSInt2 : Integrable (fun p => (Sblk p) ^ 2) (μ.prod μ) := by
-    apply integrable_of_measurable_abs_le (C := ((n - N : ℝ) * (2 * A)) ^ 2) (hSmeas.pow_const 2)
-    intro p
-    rw [abs_pow]
-    have hSB : |Sblk p| ≤ (n - N : ℝ) * (2 * A) := by
-      have hbd : ∀ k ∈ Finset.Ico N n, |symmRV Y k p| ≤ 2 * A := fun k _ => hZbdd k p
-      calc |Sblk p| = |∑ k ∈ Finset.Ico N n, symmRV Y k p| := by rfl
-        _ ≤ ∑ k ∈ Finset.Ico N n, |symmRV Y k p| := Finset.abs_sum_le_sum_abs _ _
-        _ ≤ ∑ _k ∈ Finset.Ico N n, (2 * A) := Finset.sum_le_sum hbd
-        _ = (n - N : ℝ) * (2 * A) := by
-          rw [Finset.sum_const, Nat.card_Ico, nsmul_eq_mul, Nat.cast_sub hNn]
-    exact pow_le_pow_left₀ (abs_nonneg _) hSB 2
-  have hSInt4 : Integrable (fun p => (Sblk p) ^ 4) (μ.prod μ) := by
-    apply integrable_of_measurable_abs_le (C := ((n - N : ℝ) * (2 * A)) ^ 4) (hSmeas.pow_const 4)
-    intro p
-    rw [abs_pow]
-    have hSB : |Sblk p| ≤ (n - N : ℝ) * (2 * A) := by
-      have hbd : ∀ k ∈ Finset.Ico N n, |symmRV Y k p| ≤ 2 * A := fun k _ => hZbdd k p
-      calc |Sblk p| = |∑ k ∈ Finset.Ico N n, symmRV Y k p| := by rfl
-        _ ≤ ∑ k ∈ Finset.Ico N n, |symmRV Y k p| := Finset.abs_sum_le_sum_abs _ _
-        _ ≤ ∑ _k ∈ Finset.Ico N n, (2 * A) := Finset.sum_le_sum hbd
-        _ = (n - N : ℝ) * (2 * A) := by
-          rw [Finset.sum_const, Nat.card_Ico, nsmul_eq_mul, Nat.cast_sub hNn]
-    exact pow_le_pow_left₀ (abs_nonneg _) hSB 4
+  have hSInt4 : Integrable (fun p => (Sblk p) ^ 4) (μ.prod μ) :=
+    integrable_pow_of_memLp_top (memLp_finsetSum _ (fun k _ => hZmem k)) 4
   have hE4 : ∫ p, (Sblk p) ^ 4 ∂(μ.prod μ) ≤
       3 * (∫ p, (Sblk p) ^ 2 ∂(μ.prod μ)) ^ 2 +
-      (2 * A) ^ 2 * (∫ p, (Sblk p) ^ 2 ∂(μ.prod μ)) := by
-    show ∫ p, (∑ k ∈ Finset.Ico N n, symmRV Y k p) ^ 4 ∂(μ.prod μ) ≤
-      3 * (∫ p, (∑ k ∈ Finset.Ico N n, symmRV Y k p) ^ 2 ∂(μ.prod μ)) ^ 2 +
-      (2 * A) ^ 2 * (∫ p, (∑ k ∈ Finset.Ico N n, symmRV Y k p) ^ 2 ∂(μ.prod μ))
-    exact hMom.1
+      (2 * A) ^ 2 * (∫ p, (Sblk p) ^ 2 ∂(μ.prod μ)) := hMom.1
   -- Paley–Zygmund: `(v - 1/4) ^ 2 ≤ E[Sblk ^ 4] * P(|Sblk| > 1/2)`.
   have hPZ := paley_zygmund_measure_abs_gt_half (μ := μ.prod μ) (S := Sblk) hSmeas hSInt4
     (v := ∫ p, (Sblk p) ^ 2 ∂(μ.prod μ)) (by linarith) le_rfl
@@ -852,76 +566,24 @@ theorem summable_variance_of_bounded_ae_tendsto {Y : ℕ → Ω → ℝ}
       exact hstep
     rw [← ENNReal.ofReal_toReal (measure_ne_top _ _)]
     exact ENNReal.ofReal_le_ofReal hstep2
-  -- But `{1/2 < |Sblk|}` is contained in the two convergence-in-measure sets.
-  have hsub : {p | (1:ℝ)/2 < |Sblk p|} ⊆
-      {p | ENNReal.ofReal (1 / 4 : ℝ) ≤
-        edist ((Finset.range n).sum (fun i => symmRV Y i p)) (S p.1 - S p.2)} ∪
-      {p | ENNReal.ofReal (1 / 4 : ℝ) ≤
-        edist ((Finset.range N).sum (fun i => symmRV Y i p)) (S p.1 - S p.2)} := by
+  -- A large block forces one of the two partial sums to be far from the limit.
+  let bad (k : ℕ) := {p | (1 : ℝ) / 4 ≤ dist (T k p) (L p)}
+  have hsub : {p | (1 : ℝ) / 2 < |Sblk p|} ⊆ bad n ∪ bad N := by
     intro p hp
-    simp only [Set.mem_ofPred_eq] at hp
-    by_contra hnot
-    simp only [Set.mem_union, Set.mem_ofPred_eq, not_or] at hnot
-    obtain ⟨hn, hm⟩ := hnot
-    have hn' : edist ((Finset.range n).sum (fun i => symmRV Y i p)) (S p.1 - S p.2) <
-        ENNReal.ofReal (1 / 4 : ℝ) := not_le.mp hn
-    have hm' : edist ((Finset.range N).sum (fun i => symmRV Y i p)) (S p.1 - S p.2) <
-        ENNReal.ofReal (1 / 4 : ℝ) := not_le.mp hm
-    have hn'' : |(Finset.range n).sum (fun i => symmRV Y i p) - (S p.1 - S p.2)| < 1 / 4 := by
-      have h := hn'
-      rw [edist_dist] at h
-      have h2 := (ENNReal.ofReal_lt_ofReal_iff (by norm_num : (0:ℝ) < (1:ℝ)/4)).mp h
-      rwa [Real.dist_eq] at h2
-    have hm'' : |(Finset.range N).sum (fun i => symmRV Y i p) - (S p.1 - S p.2)| < 1 / 4 := by
-      have h := hm'
-      rw [edist_dist] at h
-      have h2 := (ENNReal.ofReal_lt_ofReal_iff (by norm_num : (0:ℝ) < (1:ℝ)/4)).mp h
-      rwa [Real.dist_eq] at h2
-    have hSdiff : Sblk p = (Finset.range n).sum (fun i => symmRV Y i p) -
-        (Finset.range N).sum (fun i => symmRV Y i p) := by
-      show (∑ k ∈ Finset.Ico N n, symmRV Y k p) =
-        (Finset.range n).sum (fun i => symmRV Y i p) - (Finset.range N).sum (fun i => symmRV Y i p)
-      rw [Finset.sum_Ico_eq_sub _ hNn]
-    rw [hSdiff] at hp
-    have htri : |(Finset.range n).sum (fun i => symmRV Y i p) -
-        (Finset.range N).sum (fun i => symmRV Y i p)| ≤
-        |(Finset.range n).sum (fun i => symmRV Y i p) - (S p.1 - S p.2)| +
-        |(Finset.range N).sum (fun i => symmRV Y i p) - (S p.1 - S p.2)| := by
-      have hring : (Finset.range n).sum (fun i => symmRV Y i p) -
-          (Finset.range N).sum (fun i => symmRV Y i p) =
-          ((Finset.range n).sum (fun i => symmRV Y i p) - (S p.1 - S p.2)) -
-          ((Finset.range N).sum (fun i => symmRV Y i p) - (S p.1 - S p.2)) := by ring
-      rw [hring]
-      exact abs_sub _ _
-    linarith [htri, hp]
-  have hUlt : (μ.prod μ) {p | (1:ℝ)/2 < |Sblk p|} < ENNReal.ofReal c := by
-    have hle : (μ.prod μ) {p | (1:ℝ)/2 < |Sblk p|} ≤
-        (μ.prod μ) {p | ENNReal.ofReal (1 / 4 : ℝ) ≤
-          edist ((Finset.range n).sum (fun i => symmRV Y i p)) (S p.1 - S p.2)} +
-        (μ.prod μ) {p | ENNReal.ofReal (1 / 4 : ℝ) ≤
-          edist ((Finset.range N).sum (fun i => symmRV Y i p)) (S p.1 - S p.2)} :=
+    have hdiff : Sblk p = T n p - T N p := Finset.sum_Ico_eq_sub _ hNn
+    change (1 : ℝ) / 2 < |Sblk p| at hp
+    rw [hdiff, ← Real.dist_eq] at hp
+    change (1 : ℝ) / 4 ≤ dist (T n p) (L p) ∨ (1 : ℝ) / 4 ≤ dist (T N p) (L p)
+    by_contra! h
+    linarith [dist_triangle_right (T n p) (T N p) (L p), h.1, h.2]
+  apply (not_lt_of_ge hPc)
+  calc
+    _ ≤ (μ.prod μ) (bad n) + (μ.prod μ) (bad N) :=
       (measure_mono hsub).trans (measure_union_le _ _)
-    have hNn' : (μ.prod μ) {p | ENNReal.ofReal (1 / 4 : ℝ) ≤
-          edist ((Finset.range n).sum (fun i => symmRV Y i p)) (S p.1 - S p.2)} ≤
-        ENNReal.ofReal (c / 4) := hN n hNn
-    have hNN : (μ.prod μ) {p | ENNReal.ofReal (1 / 4 : ℝ) ≤
-          edist ((Finset.range N).sum (fun i => symmRV Y i p)) (S p.1 - S p.2)} ≤
-        ENNReal.ofReal (c / 4) := hN N le_rfl
-    have hsumc : ENNReal.ofReal (c / 4) + ENNReal.ofReal (c / 4) = ENNReal.ofReal (c / 2) := by
-      rw [← ENNReal.ofReal_add (by linarith : (0:ℝ) ≤ c / 4) (by linarith : (0:ℝ) ≤ c / 4)]
-      congr 1; ring
-    have hlt : ENNReal.ofReal (c / 2) < ENNReal.ofReal c := by
-      rw [ENNReal.ofReal_lt_ofReal_iff (by linarith : (0:ℝ) < c)]
+    _ ≤ ENNReal.ofReal (c / 4) + ENNReal.ofReal (c / 4) := add_le_add (hN n hNn) (hN N le_rfl)
+    _ < ENNReal.ofReal c := by
+      rw [← ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_lt_ofReal_iff hcpos]
       linarith
-    have hle2 : (μ.prod μ) {p | ENNReal.ofReal (1 / 4 : ℝ) ≤
-          edist ((Finset.range n).sum (fun i => symmRV Y i p)) (S p.1 - S p.2)} +
-        (μ.prod μ) {p | ENNReal.ofReal (1 / 4 : ℝ) ≤
-          edist ((Finset.range N).sum (fun i => symmRV Y i p)) (S p.1 - S p.2)} ≤
-        ENNReal.ofReal (c / 2) := by
-      rw [← hsumc]
-      exact add_le_add hNn' hNN
-    exact lt_of_le_of_lt (le_trans hle hle2) hlt
-  exact (not_lt_of_ge hPc hUlt).elim
 
 /-- **Mean step of three-series necessity.** For a uniformly bounded
 independent sequence with summable variances whose partial sums converge
@@ -937,10 +599,9 @@ theorem tendsto_sum_integral_of_bounded_ae_tendsto {Y : ℕ → Ω → ℝ}
       (Finset.range n).sum (fun i => Y i ω)) atTop (nhds (S ω))) :
     ∃ L : ℝ, Tendsto (fun n => ∑ k ∈ Finset.range n, ∫ ω, Y k ω ∂μ) atTop (nhds L) := by
   classical
-  have hYint : ∀ n, Integrable (Y n) μ := fun n =>
-    Integrable.of_bound (hYmeas n).aestronglyMeasurable A
-      (Filter.Eventually.of_forall fun ω => by
-        rw [Real.norm_eq_abs]; exact hYbdd n ω)
+  have hYmem (n : ℕ) : MemLp (Y n) 2 μ :=
+    MemLp.of_bound (hYmeas n).aestronglyMeasurable A (ae_of_all _ (hYbdd n))
+  have hYint : ∀ n, Integrable (Y n) μ := fun n => (hYmem n).integrable (by norm_num)
   -- Means, centered variables, and centered partial sums.
   set m : ℕ → ℝ := fun n => ∫ ω, Y n ω ∂μ with hmdef
   set C : ℕ → Ω → ℝ := fun n ω => Y n ω - m n with hCdef
@@ -963,43 +624,9 @@ theorem tendsto_sum_integral_of_bounded_ae_tendsto {Y : ℕ → Ω → ℝ}
       simp [integral_const, Measure.real]
     rw [h1]
     exact sub_self _
-  have hm_abs : ∀ n, |m n| ≤ A := by
-    intro n
-    have h1 : |m n| ≤ ∫ ω, |Y n ω| ∂μ := by
-      calc |m n| = ‖∫ ω, Y n ω ∂μ‖ := by rw [Real.norm_eq_abs]
-        _ ≤ ∫ ω, ‖Y n ω‖ ∂μ := norm_integral_le_integral_norm _
-        _ = ∫ ω, |Y n ω| ∂μ := by simp only [Real.norm_eq_abs]
-    have h2 : ∫ ω, |Y n ω| ∂μ ≤ A := by
-      calc ∫ ω, |Y n ω| ∂μ ≤ ∫ _ω, A ∂μ := by
-            apply integral_mono_ae (hYint n).norm (integrable_const A)
-            filter_upwards with ω
-            exact hYbdd n ω
-        _ = A := by rw [integral_const]; simp [Measure.real]
-    exact h1.trans h2
-  have hCbd : ∀ n ω, |C n ω| ≤ 2 * A := by
-    intro n ω
-    show |Y n ω - m n| ≤ 2 * A
-    calc |Y n ω - m n| ≤ |Y n ω| + |m n| := abs_sub _ _
-      _ ≤ A + A := add_le_add (hYbdd n ω) (hm_abs n)
-      _ = 2 * A := by ring
-  have hCmemLp : ∀ k, MemLp (C k) 2 μ := fun k =>
-    MemLp.of_bound (hCmeas k).aestronglyMeasurable (2 * A)
-      (Filter.Eventually.of_forall fun ω => by
-        rw [Real.norm_eq_abs]; exact hCbd k ω)
-  have hfbound : ∀ n ω, |f n ω| ≤ ((Finset.range (n + 1)).card : ℝ) * (2 * A) := by
-    intro n ω
-    show |∑ k ∈ Finset.range (n + 1), C k ω| ≤ ((Finset.range (n + 1)).card : ℝ) * (2 * A)
-    calc |∑ k ∈ Finset.range (n + 1), C k ω| ≤ ∑ k ∈ Finset.range (n + 1), |C k ω| :=
-          Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ _k ∈ Finset.range (n + 1), (2 * A) :=
-        Finset.sum_le_sum (fun k _ => hCbd k ω)
-      _ = ((Finset.range (n + 1)).card : ℝ) * (2 * A) := by
-        rw [Finset.sum_const, nsmul_eq_mul]
+  have hCmemLp : ∀ k, MemLp (C k) 2 μ := fun k => (hYmem k).sub (memLp_const (m k))
   have hfMemLp : ∀ n, MemLp (f n) 2 μ := fun n =>
-    MemLp.of_bound (integrable_finsetSum _ (fun k _ => hCint k)).aestronglyMeasurable
-      (((Finset.range (n + 1)).card : ℝ) * (2 * A))
-      (Filter.Eventually.of_forall fun ω => by
-        rw [Real.norm_eq_abs]; exact hfbound n ω)
+    memLp_finsetSum _ (fun k _ => hCmemLp k)
   -- The centered sums are `L¹`-bounded by the square root of the total variance.
   have hEfn : ∀ n, ∫ ω, f n ω ∂μ = 0 := by
     intro n
@@ -1014,12 +641,8 @@ theorem tendsto_sum_integral_of_bounded_ae_tendsto {Y : ℕ → Ω → ℝ}
       ∑ k ∈ Finset.range (n + 1), variance (C k) μ := by
     intro n
     rw [hPi n]
-    have hpair : Set.Pairwise ↑(Finset.range (n + 1)) (fun i j => C i ⟂ᵢ[μ] C j) := by
-      intro i hi j hj hij
-      have hYij := hYindep.indepFun (show i ≠ j from hij)
-      exact hYij.comp
-        (measurable_id'.sub measurable_const) (measurable_id'.sub measurable_const)
-    exact IndepFun.variance_sum (fun k _ => hCmemLp k) hpair
+    exact IndepFun.variance_sum (fun k _ => hCmemLp k)
+      (fun _ _ _ _ hij => hCindep.indepFun hij)
   have hVarfn : ∀ n, ∫ ω, (f n ω) ^ 2 ∂μ =
       ∑ k ∈ Finset.range (n + 1), variance (Y k) μ := by
     intro n
@@ -1129,113 +752,42 @@ theorem summable_mean_necessity_false :
           atTop (nhds (S ω))) ∧
       ¬ Summable (fun n => ∫ ω, truncatedRV X A n ω ∂(Measure.dirac ())) := by
   classical
-  refine ⟨fun n _ => (-1 : ℝ) ^ n / (n + 1 : ℝ), 1, one_pos, fun _ => measurable_const,
-    ?_, ?_, ?_, ?_⟩
-  · -- Constants are independent: the preimage of a set under a constant
-    -- function is `univ` or `∅`, and both sides of the independence
-    -- criterion are `1` or `0` accordingly.
-    rw [iIndepFun_iff_measure_inter_preimage_eq_mul]
-    intro S sets hsets
-    have hpre : ∀ i : ℕ, (fun _ : Unit => (-1 : ℝ) ^ i / (i + 1 : ℝ)) ⁻¹' sets i =
-        if (-1 : ℝ) ^ i / (i + 1 : ℝ) ∈ sets i then Set.univ else ∅ := by
-      intro i
-      by_cases h : (-1 : ℝ) ^ i / (i + 1 : ℝ) ∈ sets i
-      · rw [ite_eq_left h]
-        ext x
-        simp [h]
-      · rw [ite_eq_right h]
-        ext x
-        simp [h]
-    by_cases hall : ∀ i ∈ S, (-1 : ℝ) ^ i / (i + 1 : ℝ) ∈ sets i
-    · have hL : (⋂ i ∈ S, (fun _ : Unit => (-1 : ℝ) ^ i / (i + 1 : ℝ)) ⁻¹' sets i) =
-          Set.univ := by
-        apply Set.eq_univ_of_forall
-        intro x
-        rw [Set.mem_iInter₂]
-        intro i hi
-        rw [hpre i, ite_eq_left (hall i hi)]
-        exact Set.mem_univ x
-      rw [hL, Measure.dirac_apply_of_mem (Set.mem_univ ())]
-      rw [Finset.prod_congr rfl (fun i hi => by
-        rw [hpre i, ite_eq_left (hall i hi), Measure.dirac_apply_of_mem (Set.mem_univ ())]),
-        Finset.prod_const_one]
-    · push Not at hall
-      obtain ⟨j, hj, hjn⟩ := hall
-      have hL : (⋂ i ∈ S, (fun _ : Unit => (-1 : ℝ) ^ i / (i + 1 : ℝ)) ⁻¹' sets i) = ∅ := by
-        apply Set.eq_empty_of_subset_empty
-        calc (⋂ i ∈ S, (fun _ : Unit => (-1 : ℝ) ^ i / (i + 1 : ℝ)) ⁻¹' sets i)
-            ⊆ (fun _ : Unit => (-1 : ℝ) ^ j / (j + 1 : ℝ)) ⁻¹' sets j :=
-              Set.iInter₂_subset j hj
-          _ = ∅ := by rw [hpre j, ite_eq_right hjn]
-      rw [hL, measure_empty]
-      symm
-      apply Finset.prod_eq_zero hj
-      rw [hpre j, ite_eq_right hjn, measure_empty]
-  · -- The original partial sums converge (alternating harmonic series),
-    -- which is the hypothesis of `three_series_necessity_mean_variance`.
-    obtain ⟨l, hl⟩ := Antitone.tendsto_alternating_series_of_tendsto_zero
-      (f := fun k : ℕ => 1 / (k + 1 : ℝ)) (by
-        intro a b hab
-        refine one_div_le_one_div_of_le (by positivity) ?_
-        have h : (a : ℝ) ≤ (b : ℝ) := by exact_mod_cast hab
-        linarith)
-      tendsto_one_div_add_atTop_nhds_zero_nat
-    refine ⟨fun _ => l, ?_⟩
-    rw [ae_dirac_eq, Filter.eventually_pure]
+  let X : ℕ → Unit → ℝ := fun n _ => (-1 : ℝ) ^ n / (n + 1 : ℝ)
+  have hAbs (n : ℕ) (ω : Unit) : |X n ω| = 1 / (n + 1 : ℝ) := by
+    dsimp only [X]
+    rw [abs_div, abs_pow, abs_neg, abs_one, one_pow,
+      abs_of_pos (by positivity : (0 : ℝ) < (n : ℝ) + 1)]
+  have hTrunc : truncatedRV X 1 = X := by
+    funext n ω
+    apply truncatedRV_eq_of_abs_le (n := n) (ω := ω)
+    rw [hAbs n ω]
+    exact div_le_one_of_le₀ (le_add_of_nonneg_left (Nat.cast_nonneg n)) (by positivity)
+  -- One limit works for both series, since truncation fixes every term.
+  obtain ⟨l, hl⟩ := Antitone.tendsto_alternating_series_of_tendsto_zero
+    (f := fun k : ℕ => 1 / (k + 1 : ℝ)) (by
+      intro a b hab
+      exact one_div_le_one_div_of_le (by positivity) (by exact_mod_cast Nat.add_le_add_right hab 1))
+    tendsto_one_div_add_atTop_nhds_zero_nat
+  have hConv : ∃ S : Unit → ℝ, ∀ᵐ ω ∂(Measure.dirac ()),
+      Tendsto (fun n => ∑ i ∈ Finset.range n, X i ω) atTop (𝓝 (S ω)) := by
+    refine ⟨fun _ => l, ae_of_all _ fun ω => ?_⟩
     exact hl.congr (fun n => Finset.sum_congr rfl (fun i _ => mul_one_div _ _))
-  · -- The alternating harmonic series converges; truncations at `A = 1`
-    -- agree with the sequence since `|(-1)^k / (k + 1)| = 1 / (k + 1) ≤ 1`.
-    obtain ⟨l, hl⟩ := Antitone.tendsto_alternating_series_of_tendsto_zero
-      (f := fun k : ℕ => 1 / (k + 1 : ℝ)) (by
-        intro a b hab
-        refine one_div_le_one_div_of_le (by positivity) ?_
-        have h : (a : ℝ) ≤ (b : ℝ) := by exact_mod_cast hab
-        linarith)
-      tendsto_one_div_add_atTop_nhds_zero_nat
-    refine ⟨fun _ => l, ?_⟩
-    rw [ae_dirac_eq, Filter.eventually_pure]
-    have hEq : ∀ n, (Finset.range n).sum (fun i =>
-        truncatedRV (fun n _ => (-1 : ℝ) ^ n / (n + 1 : ℝ)) 1 i ()) =
-        (Finset.range n).sum (fun i => (-1 : ℝ) ^ i * (1 / (i + 1 : ℝ))) := by
-      intro n
-      apply Finset.sum_congr rfl
-      intro i _
-      have htr : truncatedRV (fun n _ => (-1 : ℝ) ^ n / (n + 1 : ℝ)) 1 i () =
-          (-1 : ℝ) ^ i / (i + 1 : ℝ) := by
-        rw [truncatedRV_apply]
-        show (if |(-1 : ℝ) ^ i / (i + 1 : ℝ)| ≤ 1 then (-1 : ℝ) ^ i / (i + 1 : ℝ)
-          else 0) = (-1 : ℝ) ^ i / (i + 1 : ℝ)
-        rw [ite_eq_left (by
-          rw [abs_div, abs_pow, abs_neg, abs_one, one_pow,
-            abs_of_pos (by positivity : (0 : ℝ) < (i : ℝ) + 1)]
-          exact div_le_one_of_le₀ (by
-            have h : (0 : ℝ) ≤ i := Nat.cast_nonneg i; linarith) (by positivity))]
-      rw [htr, mul_one_div]
-    exact hl.congr (fun n => (hEq n).symm)
-  · -- The means are the alternating harmonic terms, which are not summable.
-    have hInt : ∀ n, ∫ ω, truncatedRV (fun n _ => (-1 : ℝ) ^ n / (n + 1 : ℝ)) 1 n ω
-        ∂(Measure.dirac ()) = (-1 : ℝ) ^ n / (n + 1 : ℝ) := by
-      intro n
-      rw [MeasureTheory.integral_dirac]
-      rw [truncatedRV_apply]
-      show (if |(-1 : ℝ) ^ n / (n + 1 : ℝ)| ≤ 1 then (-1 : ℝ) ^ n / (n + 1 : ℝ)
-        else 0) = (-1 : ℝ) ^ n / (n + 1 : ℝ)
-      rw [ite_eq_left (by
-        rw [abs_div, abs_pow, abs_neg, abs_one, one_pow,
-          abs_of_pos (by positivity : (0 : ℝ) < (n : ℝ) + 1)]
-        exact div_le_one_of_le₀ (by
-          have h : (0 : ℝ) ≤ n := Nat.cast_nonneg n; linarith) (by positivity))]
-    simp only [hInt]
-    intro h
-    have h2 : Summable (fun k : ℕ => 1 / (k + 1 : ℝ)) := by
-      refine h.abs.congr (fun k => ?_)
-      rw [abs_div, abs_pow, abs_neg, abs_one, one_pow,
-        abs_of_pos (by positivity : (0 : ℝ) < (k : ℝ) + 1)]
-    have h3 : Summable (fun k : ℕ => 1 / (k : ℝ)) := by
-      have hh := (summable_nat_add_iff (f := fun k : ℕ => 1 / (k : ℝ)) (k := 1)).mp
-      simp only [Nat.cast_add, Nat.cast_one] at hh
-      exact hh h2
-    exact Real.not_summable_one_div_natCast h3
+  refine ⟨X, 1, one_pos, fun _ => measurable_const, ?_, hConv, ?_⟩
+  · -- Under a point mass, an intersection has measure one iff every factor does.
+    rw [iIndepFun_iff_measure_inter_preimage_eq_mul]
+    intro s sets _
+    simp only [Measure.dirac_apply, Set.indicator_apply, Pi.one_apply, Set.mem_iInter,
+      Set.mem_preimage, Finset.prod_boole]
+  rw [hTrunc]
+  refine ⟨hConv, ?_⟩
+  simp only [integral_dirac]
+  intro h
+  have h2 : Summable (fun k : ℕ => 1 / (k + 1 : ℝ)) := h.abs.congr (fun k => hAbs k ())
+  have h3 : Summable (fun k : ℕ => 1 / (k : ℝ)) := by
+    have hh := (summable_nat_add_iff (f := fun k : ℕ => 1 / (k : ℝ)) (k := 1)).mp
+    simp only [Nat.cast_add, Nat.cast_one] at hh
+    exact hh h2
+  exact Real.not_summable_one_div_natCast h3
 
 end MathlibExt.Probability.ThreeSeriesNecessity
 
