@@ -16,8 +16,11 @@ import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PairEncodingConverter
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameChains
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 
@@ -55,16 +58,17 @@ entry. The sum of the depths of the leaves and the slack is checked by the SUBSE
 `K` and the mask that selects the leaves and the slack; each step of a list of indices and each
 child's depth `a + 1 = b` go through the same verifier.
 
-The helpers in the section of helpers adapted from other modules, and some of the checks on lists,
-restate private declarations of
+The checks on the two lists of indices are `isRange` on decoded lists and `isRangeRaw` on raw bit
+strings, from `Cslib.Complexity.PolynomialEncoding.ListChecks`, which also has the lemmas used for
+the masked sum and for the test `a + 1 = b`. The bounds on the lengths of encodings come from
+`Cslib.Complexity.PolyTimeKit` and `Cslib.Complexity.PolynomialEncoding`.
+
+The helpers in the section of helpers adapted from other modules restate or adapt declarations of
 `CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP`,
 `CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop`,
 `CSLibExt.Complexity.NPComplete.EnvyFreeAllocation.Membership` (whose `normList` follows
-`CSLibExt.Computability.Complexity.Karp.CardinalitySubsetSum`),
-`CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`,
-`CSLibExt.Complexity.Parameterized.PermutationConsensusBlockMedian.Internal.Certificate`,
-`MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenConstruction` and
-`CSLibExt.Complexity.NPComplete.FlowShopScheduling.Membership`; each one names its source.
+`CSLibExt.Computability.Complexity.Karp.CardinalitySubsetSum`) and
+`CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`; each one names its source.
 
 Source: derived here.
 -/
@@ -75,10 +79,11 @@ namespace MetaMathlibExt.Complexity.NPComplete.DecisionTree
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.Karp.SSVerify (pick ssCheck)
-open Cslib.Complexity.FramedCNF (normalizeNat)
+open Cslib.Complexity.Karp.SSVerify (pick)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open Cslib.Complexity.PolynomialEncoding.StreamScan (blocks blocks_frame unframeBits)
+open Cslib.Complexity.PolynomialEncoding.ListChecks
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod size_le_self)
 
 /-! ### Helpers adapted from other modules
 
@@ -98,14 +103,6 @@ private theorem frames_of_decode {α : Type} [BitstringEncoding α] {w : List Bo
   exact ⟨bs, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb,
     List.mapM_eq_some_iff_forall₂.mp hm⟩
 
--- The converse of `frames_of_decode`.
-private theorem decode_frames {α : Type} [BitstringEncoding α] {bs : List (List Bool)} {C : List α}
-    (h : List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs C) :
-    bitDecode (α := List α) (bs.map delimit).flatten = some C := by
-  change (undelimitBlocks (bs.map delimit).flatten).bind (List.mapM bitDecode) = some C
-  rw [undelimitBlocks_flatten_delimit, Option.bind_some]
-  exact List.mapM_eq_some_iff_forall₂.mpr h
-
 -- The private `decodeNat_eq_of_decode` of
 -- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 private theorem nat_decode {p : List Bool} {a : ℕ} (h : bitDecode (α := ℕ) p = some a) :
@@ -117,22 +114,6 @@ private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.len
   rw [← BinaryNatEncoding.length_encodeNat,
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
   exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-
--- Copy of the private `length_encode_list_le` of
--- `CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP`; the private
--- `list_encode_le` of
--- `CSLibExt.Complexity.Parameterized.PermutationConsensusBlockMedian.Internal.Certificate` has
--- the same statement.
-private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (m : ℕ) :
-    ∀ C : List α, (∀ e ∈ C, (bitEncode e).length ≤ m) →
-      (bitEncode C).length ≤ C.length * (2 * m + 1)
-  | [], _ => by simp only [List.length_nil, Nat.zero_mul]; rfl
-  | e :: C, h => by
-    have he := h e List.mem_cons_self
-    have hC := length_encode_list_le m C fun f hf => h f (List.mem_cons_of_mem _ hf)
-    change (delimit (bitEncode e) ++ bitEncode C).length ≤ _
-    simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
-    omega
 
 -- Normalize every framed binary payload of a raw list. Copy of the private `normList` of
 -- `CSLibExt.Complexity.NPComplete.EnvyFreeAllocation.Membership`, which follows the private
@@ -158,269 +139,6 @@ private theorem normList_frames (ps : List (List Bool)) :
     congr 1
     unfold Cslib.Complexity.FramedCNF.normalizeNat
     split <;> simp_all [Cslib.Complexity.DenseSAT.Converter.delimit_eq]
-
-/-! ### Checks on lists
-
-General checks on lists: consecutive entries, the list `0, 1, …, m - 1`, and masked sums.
--/
-
-/-- On two lists of equal length, a test holds on every pair of their zip exactly when it holds on
-the entries at every position, read with `List.getD` and any defaults. -/
-private theorem all_zip_eq_true_iff {α β : Type*} {f : α × β → Bool} {L : List α} {M : List β}
-    (a : α) (b : β) (hl : L.length = M.length) :
-    (L.zip M).all f = true ↔ ∀ k < L.length, f (L.getD k a, M.getD k b) = true := by
-  rw [List.all_eq_true]
-  constructor
-  · intro h k hk
-    have hm := h _ (List.getElem_mem (by simp; omega : k < (L.zip M).length))
-    rw [List.getD_eq_getElem _ _ hk, List.getD_eq_getElem _ _ (by omega)]
-    simpa using hm
-  · intro h q hq
-    obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hq
-    simp only [List.length_zip] at hk
-    have := h k (by omega)
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at this
-    simpa using this
-
--- Same statement as the private `getD_map_of_lt` of
--- `MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenConstruction`.
-/-- Below the length of a list, reading an entry of the mapped list is mapping the entry, whatever
-the defaults. -/
-private theorem getD_map_of_lt {α β : Type*} {L : List α} {g : α → β} {k : ℕ} (hk : k < L.length)
-    (a : α) (b : β) : (L.map g).getD k b = g (L.getD k a) := by
-  rw [List.getD_eq_getElem _ _ (by simpa using hk), List.getD_eq_getElem _ _ hk]
-  simp
-
-/-- **Consecutive entries of a list.** `chainTo Q L z` says that `L` is not empty and that `Q`
-holds on every two consecutive entries of `L` followed by `z`: on `(L₀, L₁)`, …,
-`(L_{k-2}, L_{k-1})` and `(L_{k-1}, z)` for `L = [L₀, …, L_{k-1}]`. It is written as the test of
-the zip of `L` with `L` shifted by one entry, as `chainToRaw` reads it on frames. -/
-private def chainTo {α : Type*} (Q : α → α → Bool) (L : List α) (z : α) : Bool :=
-  decide (L.length = (L.tail ++ [z]).length) && (L.zip (L.tail ++ [z])).all fun q => Q q.1 q.2
-
-/-- `chainTo Q L z` holds exactly when `L` is not empty and `Q` holds on the entries of `L`
-followed by `z` at every two consecutive positions. -/
-private theorem chainTo_eq_true_iff {α : Type*} {Q : α → α → Bool} {L : List α} {z : α} (d : α) :
-    chainTo Q L z = true ↔
-      L ≠ [] ∧ ∀ k < L.length, Q (L.getD k d) ((L ++ [z]).getD (k + 1) d) = true := by
-  cases L with
-  | nil => simp [chainTo]
-  | cons a L =>
-    have hl : (a :: L).length = ((a :: L).tail ++ [z]).length := by simp
-    rw [chainTo, decide_eq_true hl, Bool.true_and, all_zip_eq_true_iff d d hl]
-    simp only [ne_eq, reduceCtorEq, not_false_eq_true, true_and]
-    refine forall_congr' fun k => imp_congr_right fun hk => ?_
-    rw [List.tail_cons, List.cons_append, List.getD_cons_succ]
-
-/-- **The list `0, 1, …, m - 1`.** `isRange L m` says that `L` starts at `0`, goes up by one at
-each step and is followed by `m`. -/
-private def isRange (L : List ℕ) (m : ℕ) : Bool :=
-  decide (L.headD 0 = 0) && chainTo (fun a b => decide (a + 1 = b)) L m
-
-/-- `isRange L m` holds exactly when `m` is positive and `L` is `0, 1, …, m - 1`. -/
-private theorem isRange_eq_true_iff {L : List ℕ} {m : ℕ} :
-    isRange L m = true ↔ 0 < m ∧ L = List.range m := by
-  constructor
-  · intro h
-    simp only [isRange, Bool.and_eq_true, decide_eq_true_eq] at h
-    obtain ⟨h₀, h⟩ := h
-    obtain ⟨hne, hstep⟩ := (chainTo_eq_true_iff 0).mp h
-    have hpos := List.length_pos_of_ne_nil hne
-    have hval : ∀ k < L.length, L.getD k 0 = k := by
-      intro k hk
-      induction k with
-      | zero =>
-        cases L with
-        | nil => exact absurd rfl hne
-        | cons a L => simpa using h₀
-      | succ k ih =>
-        have hs := hstep k (by omega)
-        rw [List.getD_append _ _ _ _ (by omega)] at hs
-        simp only [decide_eq_true_eq] at hs
-        rw [← hs, ih (by omega)]
-    have hlast := hstep (L.length - 1) (by omega)
-    rw [List.getD_append_right _ _ _ _ (by omega), hval _ (by omega)] at hlast
-    simp only [Nat.sub_add_cancel hpos, Nat.sub_self, List.getD_cons_zero,
-      decide_eq_true_eq] at hlast
-    refine ⟨by omega, List.ext_getElem (by simp; omega) fun k hk _ => ?_⟩
-    have := hval k hk
-    rw [List.getD_eq_getElem _ _ hk] at this
-    simp [this]
-  · rintro ⟨hm, rfl⟩
-    simp only [isRange, Bool.and_eq_true, decide_eq_true_eq]
-    refine ⟨by cases m <;> simp [List.range_succ_eq_map], (chainTo_eq_true_iff 0).mpr
-      ⟨by simp; omega, fun k hk => ?_⟩⟩
-    simp only [List.length_range] at hk
-    rw [List.getD_eq_getElem _ _ (by simpa using hk)]
-    by_cases hk' : k + 1 < m
-    · rw [List.getD_append _ _ _ _ (by simpa using hk'),
-        List.getD_eq_getElem _ _ (by simpa using hk')]
-      simp
-    · rw [List.getD_append_right _ _ _ _ (by simp; omega)]
-      simp only [List.length_range, show k + 1 - m = 0 by omega, List.getD_cons_zero,
-        List.getElem_range, decide_eq_true_eq]
-      omega
-
-/-- The numbers of `L` that the mask `m` selects add up to the sum, over the positions of `L`, of
-the entries whose mask bit is `true`; positions beyond the end of `m` count as `false`. -/
-private theorem sum_pick_eq_sum_range : ∀ (L : List ℕ) (m : List Bool),
-    (pick L m).sum = ∑ i ∈ Finset.range L.length, if m.getD i false then L.getD i 0 else 0
-  | [], _ => by simp [pick]
-  | a :: L, m => by
-    rw [Cslib.Complexity.Karp.SSVerify.sum_pick_cons, sum_pick_eq_sum_range L m.tail,
-      List.length_cons, Finset.sum_range_succ']
-    cases m <;> simp [add_comm]
-
--- Same statement as the private `encodeSS_eq` of
--- `CSLibExt.Complexity.NPComplete.EnvyFreeAllocation.Membership`, proved from the public
--- `Cslib.Complexity.DenseSAT.Converter.bitEncode_eq_flatMap`.
-/-- The SUBSET-SUM encoding of the numbers `as` and the target `t` is the self-delimiting form of
-the binary code of `t` followed by the encoding of `as`. -/
-private theorem encodeSS_eq_delimit_append (as : List ℕ) (t : ℕ) :
-    Cslib.Complexity.Karp.encodeSS as t = delimit (encodeNat t) ++ bitEncode as := by
-  rw [Cslib.Complexity.DenseSAT.Converter.bitEncode_eq_flatMap]
-  rfl
-
-/-- **The SUBSET-SUM verifier on a raw target and encoded numbers.** On the self-delimiting form
-of the normalized raw target `t` followed by the encoding of the numbers `L`, the SUBSET-SUM
-verifier accepts the mask `w` exactly when the numbers of `L` that `w` selects add up to the value
-of `t`. -/
-private theorem ssCheck_delimit_normalizeNat_append (t : List Bool) (L : List ℕ) (w : List Bool) :
-    ssCheck (delimit (normalizeNat t) ++ bitEncode L) w =
-      decide ((pick L w).sum = decodeNat t) := by
-  have hd : Cslib.Complexity.Karp.SSVerify.decodeSS (delimit (normalizeNat t) ++ bitEncode L) =
-      some (L, decodeNat t) := by
-    rw [Cslib.Complexity.Karp.SSVerify.decodeSS_eq_some, encodeSS_eq_delimit_append,
-      Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  unfold ssCheck
-  rw [hd]
-  exact beq_eq_decide _ _
-
--- Adapted from the private `polyNatAdd` of
--- `CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP`.
-/-- **`a + b = c` on raw numbers is polynomial-time.** It is decided by the SUBSET-SUM verifier on
-the numbers `a` and `b`, the target `c` and the mask that selects both numbers. -/
-private theorem polyNatAddEq {a b c : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b)
-    (hc : IsPolyTime c) :
-    IsPolyTime fun s => decide (decodeNat (a s) + decodeNat (b s) = decodeNat (c s)) := by
-  have hn := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
-  have hin : IsPolyTime fun s => delimit (normalizeNat (c s)) ++
-      (delimit (normalizeNat (a s)) ++ delimit (normalizeNat (b s))) :=
-    polyPack (hc.comp hn) (polyPack (ha.comp hn)
-      ((hb.comp hn).comp Cslib.Complexity.PolynomialEncoding.StreamScan.polyDelimit))
-  have h := (Cslib.Complexity.PolynomialEncoding.StreamScan.polyPair hin
-    (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true, true])).comp
-      Cslib.Complexity.Karp.isPolyTime_ssCheck
-  convert h using 1
-  funext s
-  have he : delimit (normalizeNat (a s)) ++ delimit (normalizeNat (b s)) =
-      bitEncode [decodeNat (a s), decodeNat (b s)] := by
-    rw [Cslib.Complexity.DenseSAT.Converter.bitEncode_eq_flatMap]
-    simp [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-      BinaryNatEncoding.bitEncode_nat]
-  simp only [Function.comp_apply, he, ssCheck_delimit_normalizeNat_append]
-  simp [pick]
-
-/-- **`a + 1 = b` on raw numbers is polynomial-time**, by `polyNatAddEq`. -/
-private theorem polyNatSuccEq {a b : List Bool → List Bool} (ha : IsPolyTime a)
-    (hb : IsPolyTime b) :
-    IsPolyTime fun s => decide (decodeNat (a s) + 1 = decodeNat (b s)) := by
-  have h := polyNatAddEq ha (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true]) hb
-  have h₁ : decodeNat [true] = 1 := rfl
-  simpa [h₁] using h
-
--- Same statement as the private `dec_eq_nil` of
--- `CSLibExt.Complexity.NPComplete.FlowShopScheduling.Membership`, with another proof.
-/-- A raw list that decodes to the empty list is empty. -/
-private theorem eq_nil_of_bitDecode_eq_nil {α : Type} [BitstringEncoding α] {xs : List Bool}
-    (h : bitDecode (α := List α) xs = some []) : xs = [] := by
-  obtain ⟨bs, rfl, hf⟩ := frames_of_decode h
-  cases hf
-  rfl
-
-/-- The first frame of a raw list that decodes to `a :: L` decodes to `a`. -/
-private theorem bitDecode_firstFrame_of_bitDecode_eq_cons {α : Type} [BitstringEncoding α]
-    {xs : List Bool} {a : α} {L : List α} (h : bitDecode (α := List α) xs = some (a :: L)) :
-    bitDecode (firstFrame xs) = some a := by
-  obtain ⟨bs, rfl, hf⟩ := frames_of_decode h
-  cases hf with
-  | cons hb _ => rwa [List.map_cons, List.flatten_cons, firstFrame_delimit]
-
-/-- The first frame of a raw list of numbers has the value of the first number of the decoded
-list, and `0` when that list is empty. -/
-private theorem decodeNat_firstFrame {xs : List Bool} {L : List ℕ} (h : bitDecode xs = some L) :
-    decodeNat (firstFrame xs) = L.headD 0 := by
-  cases L with
-  | nil => rw [eq_nil_of_bitDecode_eq_nil h]; rfl
-  | cons a L => exact Option.some.inj (bitDecode_firstFrame_of_bitDecode_eq_cons h)
-
-/-- **Consecutive frames of a raw list.** `chainToRaw P c xs z` runs the test `P`, with the
-context `c`, on every two consecutive frames of `xs` followed by the frame `z`: it runs the loop
-over pairs of frames `all2` on `xs` and on `xs` shifted by one frame, followed by `z`. -/
-private def chainToRaw (P : List Bool → List Bool → List Bool → Bool) (c xs z : List Bool) : Bool :=
-  all2 P c xs (afterFrame xs ++ delimit z)
-
-/-- On a raw list that decodes to `L` and a raw entry that decodes to `zv`, `chainToRaw` with a
-test that reads `Q` on decoded entries is `chainTo Q L zv`. -/
-private theorem chainToRaw_eq {α : Type} [BitstringEncoding α]
-    {P : List Bool → List Bool → List Bool → Bool} {Q : α → α → Bool} {c xs z : List Bool}
-    {L : List α} {zv : α} (hxs : bitDecode (α := List α) xs = some L)
-    (hz : bitDecode (α := α) z = some zv)
-    (hPQ : ∀ b b' a a', bitDecode (α := α) b = some a → bitDecode (α := α) b' = some a' →
-      P c b b' = Q a a') :
-    chainToRaw P c xs z = chainTo Q L zv := by
-  obtain ⟨bs, rfl, hf⟩ := frames_of_decode hxs
-  have hshift : afterFrame (bs.map delimit).flatten ++ delimit z =
-      ((bs.tail ++ [z]).map delimit).flatten := by
-    cases bs <;> simp
-  have hft : List.Forall₂ (fun b a => bitDecode (α := α) b = some a) (bs.tail ++ [z])
-      (L.tail ++ [zv]) := by
-    refine List.rel_append ?_ (List.Forall₂.cons hz List.Forall₂.nil)
-    cases hf with
-    | nil => exact List.Forall₂.nil
-    | cons _ h => exact h
-  rw [chainToRaw, hshift, all2_decode (decode_frames hf) (decode_frames hft) fun x y a b hx hy =>
-    hPQ x y a b hx hy]
-  rfl
-
-/-- `chainToRaw` is polynomial-time when its test is, read on `delimit c ++ delimit x ++ y`. -/
-private theorem polyChainToRaw {P : List Bool → List Bool → List Bool → Bool}
-    (hP : IsPolyTime fun s =>
-      P (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)))
-    {C X Z : List Bool → List Bool} (hC : IsPolyTime C) (hX : IsPolyTime X) (hZ : IsPolyTime Z) :
-    IsPolyTime fun s => chainToRaw P (C s) (X s) (Z s) :=
-  polyAll2 hP hC hX (Cslib.Complexity.PolynomialEncoding.StreamScan.polyAppend
-    (hX.comp polyAfterFrame) (hZ.comp Cslib.Complexity.PolynomialEncoding.StreamScan.polyDelimit))
-
-/-- **The list `0, 1, …, m - 1` on raw bit strings.** `isRangeRaw L m` says that the first frame of
-`L` has value `0` and that every two consecutive frames of `L` followed by `m` have values `a` and
-`a + 1`. -/
-private def isRangeRaw (L m : List Bool) : Bool :=
-  decide (decodeNat (firstFrame L) = 0) &&
-    chainToRaw (fun _ a b => decide (decodeNat a + 1 = decodeNat b)) [] L m
-
-/-- On a raw list of numbers that decodes to `Ll` and a raw number that decodes to `mv`,
-`isRangeRaw` is `isRange Ll mv`. -/
-private theorem isRangeRaw_eq {L m : List Bool} {Ll : List ℕ} {mv : ℕ} (hL : bitDecode L = some Ll)
-    (hm : bitDecode (α := ℕ) m = some mv) : isRangeRaw L m = isRange Ll mv := by
-  rw [isRangeRaw, isRange, decodeNat_firstFrame hL,
-    chainToRaw_eq (Q := fun a b => decide (a + 1 = b)) hL hm fun b b' a a' hb hb' => by
-      rw [Option.some.inj hb, Option.some.inj hb']]
-
-/-- `isRangeRaw` is polynomial-time. -/
-private theorem polyIsRangeRaw {L m : List Bool → List Bool} (hL : IsPolyTime L)
-    (hm : IsPolyTime m) :
-    IsPolyTime fun s => isRangeRaw (L s) (m s) :=
-  combine Bool.and
-    (polyNatEq (hL.comp polyFirstFrame)
-      (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []))
-    (polyChainToRaw (polyNatSuccEq (polyAfterFrame.comp polyFirstFrame)
-      (polyAfterFrame.comp polyAfterFrame))
-      (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []) hL hm)
-
-/-! ### Other helpers -/
-
-private theorem size_le_self (a : ℕ) : a.size ≤ a := Nat.size_le.mpr Nat.lt_two_pow_self
 
 /-! ### The check on decoded instances -/
 
@@ -999,19 +717,11 @@ private def checkRaw (x w : List Bool) : Bool :=
 private theorem frameAt_eq_nil {α : Type} [BitstringEncoding α] {r : List Bool} {L : List α}
     (h : bitDecode (α := List α) r = some L) {j : List Bool} (hj : L.length ≤ decodeNat j) :
     frameAt j r = [] := by
-  have hlt := frameLt_decode h j
-  unfold frameLt at hlt
-  unfold frameAt
-  cases hb : undelimitBlocks r with
-  | none => rfl
-  | some bs =>
-    simp only [hb] at hlt
-    have hj' : bs.length ≤ decodeNat j := by
-      by_contra hc
-      have := hlt.symm.trans (decide_eq_true (by omega : decodeNat j < bs.length))
-      simp only [decide_eq_true_eq] at this
-      omega
-    exact List.getD_eq_default _ _ hj'
+  change (undelimitBlocks r).bind (List.mapM bitDecode) = some L at h
+  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
+  rw [frameAt, hb]
+  exact List.getD_eq_default _ _
+    ((Cslib.Complexity.PolynomialEncoding.length_eq_of_mapM_eq_some _ hm).symm.trans_le hj)
 
 private theorem frameAt_nat {r : List Bool} {L : List ℕ} (h : bitDecode r = some L)
     (j : List Bool) : decodeNat (frameAt j r) = L.getD (decodeNat j) 0 := by
@@ -1126,14 +836,10 @@ private theorem normList_append {r t : List Bool} {L : List ℕ} (h : bitDecode 
 -- A raw list of Booleans that decodes is canonical.
 private theorem eq_encode_of_decode {r : List Bool} {L : List Bool} (h : bitDecode r = some L) :
     r = bitEncode L := by
-  obtain ⟨bs, rfl, hf⟩ := frames_of_decode h
+  rw [Cslib.Complexity.PolynomialEncoding.FrameChains.eq_flatten_of_bitDecode_bools h]
   change _ = ((L.map bitEncode).map delimit).flatten
-  clear h
-  induction hf with
-  | nil => rfl
-  | cons hb _ ih =>
-    rw [List.map_cons, List.flatten_cons, ih, bool_eq_of_decode hb]
-    rfl
+  rw [List.map_map]
+  rfl
 
 /-- On a decoded instance and certificate, the raw check is the check. -/
 private theorem checkRaw_eq {x w : List Bool} {i : DecisionTreeInstance} {C : Certificate}
@@ -1370,16 +1076,16 @@ private theorem length_certOf_le {n K L : ℕ} {T : List (List Bool)} {tr : Tree
     fun k hk => (size_le_self k).trans (List.mem_range.mp hk).le
   have e₂ := Cslib.Complexity.PolynomialEncoding.list_nat_encode_length_le (List.range n) n
     fun k hk => (size_le_self k).trans (List.mem_range.mp hk).le
-  have e₃ := length_encode_list_le 1 ((flat tr 0).map fun p => isLeaf p.1) fun b _ => le_of_eq rfl
+  have e₃ := length_bitEncode_list_le (l := (flat tr 0).map fun p => isLeaf p.1) (m := 1)
+    fun b _ => le_of_eq rfl
   have e₄ := Cslib.Complexity.PolynomialEncoding.list_nat_encode_length_le
     ((flat tr 0).map fun p => label p.1) L fun a ha => by
       obtain ⟨p, hp, rfl⟩ := List.mem_map.mp ha
       exact (size_le_self _).trans (hlab p hp)
-  have e₅ := length_encode_list_le (3 * N + 1)
-    ((List.range N).map fun k => kidsOf k ((flat tr 0).getD k (.leaf 0, 0)).1) fun q hq => by
+  have e₅ := length_bitEncode_list_le (m := 3 * N + 1)
+    (l := (List.range N).map fun k => kidsOf k ((flat tr 0).getD k (.leaf 0, 0)).1) fun q hq => by
       obtain ⟨h₁, h₂⟩ := hkid q hq
-      change (delimit (bitEncode q.1) ++ bitEncode q.2).length ≤ _
-      simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+      simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
       have := (size_le_self q.1).trans h₁
       have := (size_le_self q.2).trans h₂
       omega
@@ -1387,26 +1093,18 @@ private theorem length_certOf_le {n K L : ℕ} {T : List (List Bool)} {tr : Tree
     ((flat tr 0).map fun p => p.2) N fun a ha => by
       obtain ⟨p, hp, rfl⟩ := List.mem_map.mp ha
       exact (size_le_self _).trans (hdep p hp)
-  have e₇ := length_encode_list_le (3 * n) ((flat tr 0).map fun p => maskOf n (leafSet p.1))
-    fun m hm => by
+  have e₇ := length_bitEncode_list_le (l := (flat tr 0).map fun p => maskOf n (leafSet p.1))
+    (m := 3 * n) fun m hm => by
       obtain ⟨p, -, rfl⟩ := List.mem_map.mp hm
-      have := length_encode_list_le 1 (maskOf n (leafSet p.1)) fun b _ => le_of_eq rfl
+      have := length_bitEncode_list_le (l := maskOf n (leafSet p.1)) (m := 1)
+        fun b _ => le_of_eq rfl
       simp only [maskOf, List.length_map, List.length_range] at this ⊢
       omega
   have e₈ : (bitEncode (K - externalPathLength 0 tr)).length ≤ L := by
     rw [BinaryNatEncoding.length_bitEncode]
     exact (Nat.size_le_size (Nat.sub_le _ _)).trans hK
   simp only [List.length_map, List.length_range] at e₁ e₂ e₃ e₄ e₅ e₆ e₇
-  change (delimit (bitEncode N) ++ (delimit (bitEncode (List.range N)) ++
-    (delimit (bitEncode (List.range n)) ++
-    (delimit (bitEncode ((flat tr 0).map fun p => isLeaf p.1)) ++
-    (delimit (bitEncode ((flat tr 0).map fun p => label p.1)) ++
-    (delimit (bitEncode ((List.range N).map fun k =>
-      kidsOf k ((flat tr 0).getD k (.leaf 0, 0)).1)) ++
-    (delimit (bitEncode ((flat tr 0).map fun p => p.2)) ++
-    (delimit (bitEncode ((flat tr 0).map fun p => maskOf n (leafSet p.1))) ++
-    bitEncode (K - externalPathLength 0 tr))))))))).length ≤ _
-  simp only [List.length_append, length_delimit]
+  simp only [certOf, length_bitEncode_prod]
   nlinarith
 
 -- On a well-formed yes-instance, the number of objects is at most `|x| + 1`: with no test, only a
