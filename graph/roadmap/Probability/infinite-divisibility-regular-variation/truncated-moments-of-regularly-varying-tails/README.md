@@ -11,3 +11,4 @@
 - [Strict absolute tail is asymptotic to the combined tail](tail-gt-ratio-tendsto.md)
 - [Layer-cake formula for the truncated second moment](layer-cake.md)
 - [Truncated second moment asymptotic for regularly varying tails](truncated-moment-tendsto.md)
+- [Tail integrals of a nonincreasing regularly varying function of index $-\alpha$ with $\alpha>m+1$](karamata-tail-integrals-of-a-nonincreasing-regularly-varying-function.md)

@@ -4,6 +4,7 @@ Projection-valued measures and their scalar measures, bounded spectral integrals
 
 - [Projection-valued measures](projection-valued-measures.md)
 - [Spectral integration](spectral-integration-against-a-pvm.md)
+- [The cyclic subspace of a vector for a projection-valued measure is unitarily equivalent to $L^2$ of its spectral measure](cyclic-subspace-of-a-vector-and-its-l2-model.md)
 - [Separable bounded-normal spectral multiplication](bounded-normal-spectral-multiplication.md)
 - [Separable unbounded spectral multiplication](separable-unbounded-spectral-multiplication.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](unbounded-self-adjoint-and-trace-class-operators.md)

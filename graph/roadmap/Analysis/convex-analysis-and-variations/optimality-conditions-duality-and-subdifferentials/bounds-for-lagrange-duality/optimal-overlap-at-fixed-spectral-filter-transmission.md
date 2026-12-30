@@ -25,21 +25,23 @@ Here $M$ may be less than one because a part of the target lies outside the cycl
 
 ## Proof depends on
 
-- [Lower bounds on the dual function](le-dual-function-iff.md)
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [The cyclic subspace of a vector for a projection-valued measure is unitarily equivalent to $L^2$ of its spectral measure](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/cyclic-subspace-of-a-vector-and-its-l2-model.md): $f(A)x$ corresponds to $f$, and $\langle y,f(A)x\rangle=\int\overline g\,f\,d\mu$.
+- [Equality in $|\int h\,d\mu|\le\int|h|\,d\mu$ forces a common phase almost everywhere](../../../banach-spaces/sequence-spaces/lp-norm-examples/equality-in-the-triangle-inequality-for-a-complex-integral.md): with $h=\overline gf$, for the phase of a maximizing filter.
+- [Maximizing $\mathbb E[Kv]$ over amplitudes $0\le v\le1$ with $\mathbb E v^2=p$](optimal-amplitudes-at-a-fixed-second-moment.md): with $v=|f|$, for $J(p)$ and the maximizers, attained on every range of $p$.
+- [The law of a nonnegative square-integrable variable is determined by its truncated second moments $\mathbb E\min(a^2,K^2)$](../../../../Probability/distributions/distribution-functions/characterization-of-distribution-functions/law-of-a-nonnegative-variable-from-truncated-second-moments.md): for recovery of the law of $K$ from the truncated second moments.
+- [Equality in the Cauchy–Schwarz inequality in $L^2(\mu)$ holds exactly for linearly dependent functions](../../../banach-spaces/sequence-spaces/lp-norm-examples/equality-in-the-cauchy-schwarz-inequality-in-l2.md): for the bound $F(p)\le M$ and, when $M>0$, its attainment exactly on $0<p\le M/\|K\|_\infty^2$.
+- [Tail integrals of a nonincreasing regularly varying function of index $-\alpha$ with $\alpha>m+1$](../../../../Probability/infinite-divisibility-regular-variation/truncated-moments-of-regularly-varying-tails/karamata-tail-integrals-of-a-nonincreasing-regularly-varying-function.md): with $m=0,1$, for the two integrated tails.
+- [The integral from upper level sets](../../../../MeasureTheory/integration/layer-cake-formula/integral-from-upper-level-sets.md): applied to $(K-a)_+$ and $(K^2-a^2)_+$, for the upper excess moments.
+- [Ratio limit of a regularly varying function](../../../../Probability/infinite-divisibility-regular-variation/regular-variation/ratio-tendsto.md): for the regular-variation comparison of $S(a)$ with $S(\sqrt{M/p})$.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for the small-transmission limit.
 
 ## Expansion
 
-A good expansion links:
-
-- the cyclic subspace of a vector for a self-adjoint operator and its unitary model $L^2(\mu)$, in which $f(A)x$ corresponds to $f$ (Teschl, (3.35) and (3.37)–(3.38), as credited below);
-- the equality case of the triangle inequality $|\int h\,d\mu|\le\int|h|\,d\mu$ (a common phase almost everywhere);
-- the amplitude problem: maximizing $\mathbb E[Kv]$ over Borel $0\le v\le1$ with $\mathbb E v^2=p$, solved by $v=\min(1,K/a)$ with a unique multiplier $a$;
-- recovery of the law of a nonnegative square-integrable variable $K$ from $a\mapsto\mathbb E\min(a^2,K^2)$ through its right derivative;
-- the equality case of the Cauchy–Schwarz inequality in $L^2(\mu)$;
-- regularly varying functions, and the tail-integral equivalents $\int_a^\infty u^{m}S(u)\,du\sim a^{m+1}S(a)/(\alpha-m-1)$ for $m=0,1$ and a regularly varying tail $S$ of index $-\alpha<-2$.
+- Check the spectral calculus and the cyclic subspace with its multiplication representation against [Gerald Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*][teschl2014mathematical], 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.1, Theorem 3.2, (3.29)–(3.30), printed p. 104, and (3.35), (3.37)–(3.38), printed pp. 105–106.
 
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=116), AMS Graduate Studies in Mathematics 157 (2014), §3.1, Theorem 3.2, (3.29)–(3.30), printed p. 104, for the spectral calculus and its norm identity; (3.35) and (3.37)–(3.38), printed pp. 105–106, for the cyclic subspace and its multiplication representation.
 - The main result is derived here.
+
+[teschl2014mathematical]: https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf
