@@ -18,6 +18,7 @@ import Mathlib.Algebra.Polynomial.BigOperators
 import Mathlib.Algebra.Ring.IsFormallyReal
 import Mathlib.Analysis.Normed.Field.Lemmas
 import Mathlib.Algebra.Order.Star.Rat
+import Mathlib.Data.Nat.Factorial.BigOperators
 import Mathlib.GroupTheory.Finiteness
 import Mathlib.Tactic.LinearCombination
 
@@ -26,59 +27,6 @@ open scoped BigOperators
 namespace MetaMathlibExt
 
 @[expose] public section
-
-private theorem chu_aux_prod (k : ℕ) : ∀ m : ℕ,
-    (∏ i ∈ Finset.Icc 2 (m + 1), (k + i)) = Nat.ascFactorial (k + 2) m := by
-  intro m
-  induction m with
-  | zero => rfl
-  | succ m ih =>
-    rw [Finset.prod_Icc_succ_top (by omega : 2 ≤ m + 1 + 1), ih, Nat.ascFactorial_succ]
-    ring
-
-private theorem chu_aux_point (n k : ℕ) (hn : 1 ≤ n) :
-    ((n + k).choose k : ℚ) / ((k : ℚ) + 1)
-      = (∏ i ∈ Finset.Icc 2 n, ((k : ℚ) + (i : ℚ))) / (n.factorial : ℚ) := by
-  have hle : k ≤ n + k := Nat.le_add_left k n
-  have hA := Nat.choose_mul_factorial_mul_factorial hle
-  rw [Nat.add_sub_cancel] at hA
-  have hB := Nat.factorial_mul_ascFactorial (k + 1) (n - 1)
-  rw [show k + 1 + 1 = k + 2 from rfl] at hB
-  rw [show k + 1 + (n - 1) = n + k from by omega] at hB
-  have hn' : n = (n - 1) + 1 := by omega
-  have hkey : (∏ i ∈ Finset.Icc 2 n, (k + i)) = Nat.ascFactorial (k + 2) (n - 1) := by
-    conv_lhs => rw [hn']
-    exact chu_aux_prod k (n - 1)
-  have hA' : ((n + k).choose k : ℚ) * (k.factorial : ℚ) * (n.factorial : ℚ)
-      = ((n + k).factorial : ℚ) := by exact_mod_cast hA
-  have hB' : ((k + 1).factorial : ℚ) * ((∏ i ∈ Finset.Icc 2 n, (k + i) : ℕ) : ℚ)
-      = ((n + k).factorial : ℚ) := by
-    have hBn : ((k + 1).factorial * Nat.ascFactorial (k + 2) (n - 1) : ℕ)
-        = ((n + k).factorial : ℕ) := hB
-    rw [← hkey] at hBn
-    exact_mod_cast hBn
-  have hC' : ((k + 1).factorial : ℚ) = ((k : ℚ) + 1) * (k.factorial : ℚ) := by
-    have hC := Nat.factorial_succ k
-    exact_mod_cast hC
-  have hkF : (k.factorial : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
-  have hcancel : ((n + k).choose k : ℚ) * (n.factorial : ℚ)
-      = ((∏ i ∈ Finset.Icc 2 n, (k + i) : ℕ) : ℚ) * ((k : ℚ) + 1) := by
-    have hAB : ((n + k).choose k : ℚ) * (k.factorial : ℚ) * (n.factorial : ℚ)
-        = ((∏ i ∈ Finset.Icc 2 n, (k + i) : ℕ) : ℚ) * ((k : ℚ) + 1) * (k.factorial : ℚ) := by
-      rw [hA', ← hB', hC']
-      ring
-    have hAB' : (((n + k).choose k : ℚ) * (n.factorial : ℚ)) * (k.factorial : ℚ)
-        = ((((∏ i ∈ Finset.Icc 2 n, (k + i) : ℕ) : ℚ)) * ((k : ℚ) + 1)) * (k.factorial : ℚ) := by
-      linear_combination hAB
-    exact mul_right_cancel₀ hkF hAB'
-  have hEval : (∏ i ∈ Finset.Icc 2 n, ((k : ℚ) + (i : ℚ)))
-      = ((∏ i ∈ Finset.Icc 2 n, (k + i) : ℕ) : ℚ) := by
-    rw [Nat.cast_prod]
-    exact Finset.prod_congr rfl (fun i _ => (Nat.cast_add k i).symm)
-  have hk1 : ((k : ℚ) + 1) ≠ 0 := by positivity
-  have hnF : (n.factorial : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
-  rw [hEval, div_eq_div_iff hk1 hnF]
-  exact hcancel
 
 private theorem chu_aux_vanish (n : ℕ) (P : Polynomial ℚ) (hP : P.natDegree < n) :
     ∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (n.choose k : ℚ) * P.eval (k : ℚ) = 0 := by
@@ -152,11 +100,16 @@ theorem chu_vandermonde_terminating_specialization
       (n.choose k : ℚ) * ((n + k).choose k : ℚ) * (-1 : ℚ) ^ k / (k + 1)
         = ((-1 : ℚ) ^ k * (n.choose k : ℚ) * P.eval (k : ℚ)) / (n.factorial : ℚ) := by
     intro k _
-    rw [hEval k]
-    have hC2 := chu_aux_point n k hn
-    rw [div_eq_div_iff (hd k) hN] at hC2
-    rw [div_eq_div_iff (hd k) hN]
-    linear_combination ((n.choose k : ℚ) * (-1 : ℚ) ^ k) * hC2
+    rw [hEval k, div_eq_div_iff (hd k) hN]
+    have hprod : n.factorial * (n + k).choose k = (k + 1) * ∏ i ∈ Finset.Icc 2 n, (k + i) := by
+      rw [← Nat.choose_symm_add, Nat.add_comm n k, ← Nat.ascFactorial_eq_factorial_mul_choose,
+        Nat.ascFactorial_eq_prod_range, Finset.prod_range_eq_mul_Ico _ hn, Nat.add_zero]
+      simp_rw [Nat.add_assoc]
+      rw [Finset.prod_Ico_add (fun i => k + i), Finset.Ico_add_one_right_eq_Icc,
+        one_add_one_eq_two]
+    have hcast := congrArg (Nat.cast : ℕ → ℚ) hprod
+    push_cast at hcast
+    linear_combination ((n.choose k : ℚ) * (-1 : ℚ) ^ k) * hcast
   rw [Finset.sum_congr rfl hpoint, ← Finset.sum_div, hvan, zero_div]
 
 end
