@@ -18,4 +18,4 @@ None.
 
 ## Sources
 
-- N. Lebedeva and A. Petrunin, *On the total curvature of minimizing geodesics on convex surfaces*, Algebra i Analiz 22 (2010), no. 5, 140–153; St. Petersburg Math. J. 22 (2011), no. 5, 803–812; read in arXiv:1511.07911v3, <https://arxiv.org/abs/1511.07911v3>: Section 2, Proposition 2.1 and its proof, p. 3, with the definition of total curvature through inscribed polygonal lines, p. 2.
+- N. Lebedeva and A. Petrunin, *On the total curvature of minimizing geodesics on convex surfaces*, St. Petersburg Math. J. 29 (2018), no. 1, 139–153, doi:[10.1090/spmj/1485](https://doi.org/10.1090/spmj/1485) (not read; unverified); read in arXiv:1511.07911v3, whose numbering and pages are used, <https://arxiv.org/abs/1511.07911v3>: Section 2, Proposition 2.1 and its proof, p. 3, with the definition of total curvature through inscribed polygonal lines, p. 2.

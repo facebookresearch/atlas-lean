@@ -27,13 +27,22 @@ The source's claims beyond the statement above.
 
 ## Proof depends on
 
-- [Turn is lower semicontinuous under pointwise convergence](lower-semicontinuity-of-turn.md)
+- [Turn is lower semicontinuous under pointwise convergence](lower-semicontinuity-of-turn.md): with the next page, to pass to closed smooth strongly convex surfaces
+- [Shortest paths on converging convex surfaces](shortest-paths-on-converging-convex-surfaces.md): the approximating shortest paths on the approximating surfaces
+- [A shortest path has an arc of large turn in an almost constant direction](arc-of-large-turn-in-an-almost-constant-direction.md): with $\varepsilon = 1/10$, for an arc that carries a fixed fraction of the turn
+- [A drifting shortest path that winds twice stays on the dark side](twice-winding-drifting-shortest-path-stays-on-the-dark-side.md): applied for both directions of the $x$-axis, to split the drifting arc into a left, a middle and a right arc
 
 ## Expansion
 
-A good expansion adds pages for the results the source's proof uses, with their locators: the approximation of shortest paths on converging convex surfaces (Proposition 2.2, p. 3); Liberman's lemma on the developments of a geodesic (Lemma 3.1, p. 5); the bound for the turn of a development (Corollary 4.1, p. 6) and the Tongue Lemma (Lemma 4.2, p. 6); the subdivision of shortest paths into almost straight arcs (Lemma 5.1, p. 7); the subarc in an almost constant direction (Proposition 6.1 with Lemmas 6.2 and 6.3, pp. 8–10); the results on drifting geodesics (§§7–9, pp. 10–14); and the geometric growth of their twists (Proposition 10.3, pp. 15–16).
+Pages needed for the remaining steps of the source's proof (§11, pp. 16–17):
+
+- the approximation of every convex surface by closed smooth strongly convex surfaces, for the reduction to that case;
+- the passage from the arc of the proposition on almost constant directions to an [$i$-drifting](drifting-curves-and-winding-around-a-line.md) arc $\gamma'$ in suitable coordinates, and the choice of the $(y, z)$-axes for which the turn of $\gamma'$ is at most ten times its [turn in the direction](developments-of-a-space-curve.md) $j$ and $\gamma'$ crosses the [horizon](dark-and-bright-sides-of-a-convex-surface.md) of $j$ transversally (§11, p. 16);
+- the bound for the turn of a development by the meeting angles with a horizon (Corollary 4.1, p. 6) and the Tongue Lemma (Lemma 4.2, p. 6), which rest on [Liberman's lemma](liberman-lemma-on-developments-of-geodesics.md);
+- the s-pairs of meeting moments and their depth (Proposition 9.1 and Corollaries 9.2 and 9.3, pp. 12–14), with the bound for the middle arc (§11, p. 17);
+- the geometric growth of the meeting angles on the dark side (Claims 7.2, 7.3, 10.1 and 10.2, Proposition 8.4 and Proposition 10.3, pp. 10–16), for the left and right arcs.
 
 ## Sources
 
-- N. Lebedeva and A. Petrunin, *On the total curvature of minimizing geodesics on convex surfaces*, Algebra i Analiz 22 (2010), no. 5, 140–153; St. Petersburg Math. J. 22 (2011), no. 5, 803–812; read in arXiv:1511.07911v3, <https://arxiv.org/abs/1511.07911v3>: §1, Main Theorem 1.1 and the remarks after it, p. 1; §2, the definitions of total curvature and of convex surfaces, pp. 2–3; the steps of the proof listed above; §12, p. 17.
+- N. Lebedeva and A. Petrunin, *On the total curvature of minimizing geodesics on convex surfaces*, St. Petersburg Math. J. 29 (2018), no. 1, 139–153, doi:[10.1090/spmj/1485](https://doi.org/10.1090/spmj/1485) (not read; unverified); read in arXiv:1511.07911v3, whose numbering and pages are used, <https://arxiv.org/abs/1511.07911v3>: §1, Main Theorem 1.1 and the remarks after it, p. 1; §2, the definitions of total curvature and of convex surfaces, pp. 2–3; §11, the assembly of the proof, pp. 16–17, with the steps it uses; §12, p. 17.
 - A. Petrunin and S. Zamora Barrera, *What is differential geometry: curves and surfaces*, arXiv:2012.11814v7 (31 December 2025), <https://arxiv.org/abs/2012.11814v7>: §15G, Exercise 15.23, p. 131, its semisolution, p. 201, and the remark after Exercise 15.28, p. 133.
