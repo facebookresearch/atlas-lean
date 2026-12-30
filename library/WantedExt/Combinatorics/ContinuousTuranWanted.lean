@@ -45,6 +45,7 @@ public import MathlibExt.Combinatorics.ContinuousTuranOpxGridIsBigO
 public import MathlibExt.Combinatorics.ContinuousTuranExistsOpxIsBigORpow
 public import MathlibExt.Combinatorics.ContinuousTuranOpxRationalPointsIsTheta
 public import MathlibExt.Combinatorics.ContinuousTuranOpxStackedSegmentsIsBigO
+public import MathlibExt.Combinatorics.ContinuousTuranOpxHorizontalSegmentsIsBigO
 
 namespace MetaMathlibExt
 
@@ -62,20 +63,6 @@ Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article 
 public theorem_wanted opx_equal_sign_isTheta {s c : ℝ} (hs : 0 < s) (hc : 0 < c) :
     (fun n : ℝ => opx n (Set.Icc 0 s ×ˢ {c, 2 * c})) =Θ[Filter.atTop]
       (fun n : ℝ => s ^ (1 / 2 : ℝ) * n ^ (3 / 2 : ℝ))
-
-/-- **Linear bound for separated horizontal segments.** Let $k$ be a natural number and let
-$a_i \le b_i$ and $y_i$ be real numbers for $i = 1, \dots, k$, such that the intervals
-$[a_i, b_i]$ are pairwise disjoint and the heights $y_i$ are pairwise distinct, and let
-$P = \bigcup_{i=1}^k [a_i, b_i] \times \{y_i\}$. Then the continuous Turán number satisfies
-$\operatorname{opx}(n, P) = O(n)$ as the real number $n$ tends to infinity.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 4.10
-(`integers-2024-A1-thm-4-10`). -/
-public theorem_wanted opx_horizontal_segments_isBigO {k : ℕ} (a b y : Fin k → ℝ)
-    (hab : ∀ i, a i ≤ b i)
-    (hx : ∀ i j, i ≠ j → Disjoint (Set.Icc (a i) (b i)) (Set.Icc (a j) (b j)))
-    (hy : Function.Injective y) :
-    (fun n : ℝ => opx n (⋃ i, Set.Icc (a i) (b i) ×ˢ {y i})) =O[Filter.atTop] (fun n : ℝ => n)
 
 /-- **Inverse Ackermann function.** For a natural number $n$, the inverse Ackermann function
 $\alpha(n)$ is the least natural number $k$ with $n \le A(k, k)$, where $A$ is the two-argument
