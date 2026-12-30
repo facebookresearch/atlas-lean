@@ -30,10 +30,13 @@ $$
 - [The complex exponential is holomorphic and equal to its own derivative](../exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 - [Strict comparison of interval integrals](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/interval-integrals/strict-comparison-of-interval-integrals.md)
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [Square-root bounds for the inverse hyperbolic cosine at one](square-root-bounds-for-arcosh-at-one.md)
+- Continuous functions on a compact interval are interval-integrable. For $t>0$ the derivative of $\frac{2}{3}t^{3/2}$ is $\sqrt{t}$, and this primitive is continuous at zero.
+- A positive right limit gives eventual positivity. Products of functions with finite right limits have the product of the limits as right limit.
 
 ## Expansion
 
-- The square-root asymptotic of the real inverse hyperbolic cosine at one.
+Set $x=f(t)-1$. Use the positive limit of $x/t$ to justify division by $\sqrt{x}$ for small positive $t$. Compare the integrand with constant multiples of $\sqrt t$ on the whole shrinking interval before dividing the integrals by $h^{3/2}$.
 
 ## Sources
 
