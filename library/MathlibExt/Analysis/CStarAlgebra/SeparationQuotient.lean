@@ -25,7 +25,8 @@ public import MathlibExt.Analysis.CStarAlgebra.NonUnitalSeparationQuotient
 The ring, scalar operations and norm on the quotient are the existing
 Mathlib operations. The isometric source involution descends along the
 canonical separation map. An actual source C-star norm inequality then
-supplies the C-star identity on the separated ring.
+supplies the C-star identity on the separated ring; that inequality already
+forces the involution to be isometric.
 
 These factories are explicit locally activated dictionaries. The source
 ring need not be separated, complete or nontrivial; in particular, the
@@ -42,6 +43,21 @@ noncomputable section
 namespace SeparationQuotient
 
 universe uA
+
+/-- A C*-norm inequality forces an isometric involution. For a nonunital seminormed ring `A` with a
+ring involution such that `‖a‖² ≤ ‖a* a‖` for every `a ∈ A`, the involution preserves the
+seminorm: `‖a‖² ≤ ‖a*‖ ‖a‖` gives `‖a‖ ≤ ‖a*‖` (cancel for positive `‖a‖`; the zero case follows
+from nonnegativity), and applying this to `a*` gives the reverse. -/
+theorem normedStarGroup_of_cstar
+    (A : Type uA) [NonUnitalSeminormedRing A] [StarRing A]
+    (hCStar : ∀ a : A, ‖a‖ * ‖a‖ ≤ ‖star a * a‖) : NormedStarGroup A := by
+  have key : ∀ x : A, ‖x‖ ≤ ‖star x‖ := by
+    intro x
+    rcases (norm_nonneg x).eq_or_lt with h | h
+    · rw [← h]
+      exact norm_nonneg _
+    · exact le_of_mul_le_mul_right ((hCStar x).trans (norm_mul_le (star x) x)) h
+  exact ⟨fun a => by simpa only [star_star] using key (star a)⟩
 
 /-- **Involution on a unital separation quotient.** The involution of a unital seminormed ring `A`, when
 isometric, descends to a ring involution on its separation quotient. -/
@@ -73,22 +89,27 @@ theorem cstarStarModule
   let _ : StarRing (SeparationQuotient A) := cstarStarRing A
   exact nonUnitalCstarStarModule A
 
-/-- **C*-identity on a unital separation quotient.** For a unital seminormed ring `A` with isometric
-ring involution and `‖a‖² ≤ ‖a* a‖` for all `a`, the separation quotient satisfies the C*-identity
-in its norm. -/
+/-- **C*-identity on a seminormed separation quotient.** For a seminormed ring `A`, unital or not,
+with ring involution and `‖a‖² ≤ ‖a* a‖` for all `a`, the separation quotient satisfies the
+C*-identity in its norm. The involution is not assumed isometric: the inequality forces this
+(`normedStarGroup_of_cstar`), and the quotient involution is the one induced through that isometry.
+The form with an isometric involution assumed is a special case. -/
 theorem cstarRing
-    (A : Type uA) [SeminormedRing A] [StarRing A] [NormedStarGroup A]
+    (A : Type uA) [NonUnitalSeminormedRing A] [StarRing A]
     (hCStar : ∀ a : A, ‖a‖ * ‖a‖ ≤ ‖star a * a‖) :
-    let _ : StarRing (SeparationQuotient A) := cstarStarRing A
+    let _ : NormedStarGroup A := normedStarGroup_of_cstar A hCStar
+    let _ : StarRing (SeparationQuotient A) := nonUnitalCstarStarRing A
     CStarRing (SeparationQuotient A) := by
-  let _ : StarRing (SeparationQuotient A) := cstarStarRing A
+  let _ : NormedStarGroup A := normedStarGroup_of_cstar A hCStar
+  let _ : StarRing (SeparationQuotient A) := nonUnitalCstarStarRing A
   exact nonUnitalCstarRing A hCStar
 
-/-- **Star homomorphism onto a separation quotient.** For a unital seminormed complex algebra `A` with
-isometric ring involution, the separation projection is a unital complex star homomorphism to the
+/-- **Star homomorphism onto a separation quotient.** For a unital seminormed ring `A` with
+isometric ring involution that is a complex algebra (no compatibility between the scalar action and
+the seminorm is assumed), the separation projection is a unital complex star homomorphism to the
 induced star-algebra quotient. -/
 def mkCStarAlgHom
-    (A : Type uA) [SeminormedRing A] [NormedAlgebra ℂ A]
+    (A : Type uA) [SeminormedRing A] [Algebra ℂ A]
     [StarRing A] [NormedStarGroup A] :
     let _ : StarRing (SeparationQuotient A) := cstarStarRing A
     A →⋆ₐ[ℂ] SeparationQuotient A := by
@@ -102,12 +123,13 @@ def mkCStarAlgHom
       commutes' := mk_algebraMap
       map_star' := fun a => (mk_cstarStar A a).symm }
 
-/-- **Value of the separation star homomorphism.** For a unital seminormed complex algebra `A` with
-isometric ring involution, the canonical star homomorphism sends `a` to its separation-quotient
+/-- **Value of the separation star homomorphism.** For a unital seminormed ring `A` with isometric
+ring involution that is a complex algebra (no compatibility between the scalar action and the
+seminorm is assumed), the canonical star homomorphism sends `a` to its separation-quotient
 class. -/
 @[simp]
 theorem mkCStarAlgHom_apply
-    (A : Type uA) [SeminormedRing A] [NormedAlgebra ℂ A]
+    (A : Type uA) [SeminormedRing A] [Algebra ℂ A]
     [StarRing A] [NormedStarGroup A] (a : A) :
     let _ : StarRing (SeparationQuotient A) := cstarStarRing A
     mkCStarAlgHom A a = mk a :=
