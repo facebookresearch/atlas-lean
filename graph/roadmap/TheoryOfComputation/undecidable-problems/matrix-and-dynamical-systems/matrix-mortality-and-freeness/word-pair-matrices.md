@@ -14,16 +14,12 @@ Here juxtaposition of words denotes concatenation and $\mathbb N$ includes zero.
 ## Depends on
 
 - [Dominoes as ordered pairs of words](../../post-correspondence-problem/domino.md)
+- [Free monoid of finite words](../../../../GroupTheory/semigroups-and-monoids/free-monoids-and-words/free-monoid-of-finite-words.md)
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-For a coding of the letters by distinct nonzero digits in an integer base $b\ge 2$, the missing results
-are injectivity of the value $c$ (first letter least significant) and the identity
-$c(ux)=c(u)+b^{|u|}c(x)$ for all words $u,x$, where $|u|$ is the length of $u$.
+- [Value of a concatenation of digit lists](../../../../NumberTheory/digits-numeration/digit-properties/base-expansions-of-natural-numbers/value-of-concatenated-digit-lists.md): for multiplicativity.
+- [Recovering a digit list from its value](../../../../NumberTheory/digits-numeration/digit-properties/base-expansions-of-natural-numbers/recovering-a-digit-list-from-its-value.md): for injectivity, with the letters coded by distinct nonzero digits.
 
 ## Sources
 
