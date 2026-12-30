@@ -182,6 +182,17 @@ private lemma mul_triadMat_eq_of_mulVec_eq (M : Matrix (Fin 3) (Fin 3) ℝ) (x�
   ext i j
   fin_cases j <;> simp [e, c, h₀, h₁, h₂, -EuclideanSpace.ofLp_cross]
 
+/-- The TRIAD matrix sends the orthonormal triad of `x`, `z` to the triad of `y`, `w`. -/
+private lemma triadMatrix_mul_triadMat (x z y w : V3) (hx : ‖x‖ = 1) (hz : ‖z‖ = 1)
+    (hxz : ⟪x, z⟫ = 0) : triadMatrix x z y w * triadMat x z = triadMat y w := by
+  apply mul_triadMat_eq_of_mulVec_eq <;>
+    simp only [triadMatrix_mulVec, ← EuclideanSpace.inner_eq_ofLp_dotProduct,
+      inner_self_of_norm_one x hx, inner_self_of_norm_one z hz, hxz, inner_eq_zero_symm.mp hxz,
+      EuclideanSpace.inner_self_cross, EuclideanSpace.inner_cross_self,
+      inner_eq_zero_symm.mp (EuclideanSpace.inner_self_cross x z),
+      inner_eq_zero_symm.mp (EuclideanSpace.inner_cross_self x z),
+      inner_cross_self_of_orth x z hx hz hxz, zero_smul, one_smul, zero_add, add_zero]
+
 /-- Let `r₁`, `r₂` be unit reference-frame vectors and `b₁`, `b₂` unit body-frame vectors in
 `ℝ³`, with both cross products nonzero. Normalize these cross products to obtain `r₃` and `b₃`,
 and set `A_T = b₁ r₁ᵀ + b₃ r₃ᵀ + (b₁ × b₃) (r₁ × r₃)ᵀ`. Then:
@@ -231,70 +242,22 @@ public theorem triad_attitude (r₁ r₂ b₁ b₂ : EuclideanSpace ℝ (Fin 3))
   have hb₁₃ : ⟪b₁, b₃⟫ = 0 := by
     rw [hb₃def]
     exact inner_smul_inv_norm_right _ _ (EuclideanSpace.inner_self_cross _ _)
-  have hrr11 : ⟪r₁, r₁⟫ = 1 := inner_self_of_norm_one r₁ hr₁
-  have hrr33 : ⟪r₃, r₃⟫ = 1 := inner_self_of_norm_one r₃ hr₃
-  have hrrww : ⟪EuclideanSpace.cross r₁ r₃, EuclideanSpace.cross r₁ r₃⟫ = 1 :=
-    inner_cross_self_of_orth r₁ r₃ hr₁ hr₃ hr₁₃
-  have hrr31 : ⟪r₃, r₁⟫ = 0 := by rw [real_inner_comm]; exact hr₁₃
-  have hrr1w : ⟪r₁, EuclideanSpace.cross r₁ r₃⟫ = 0 :=
-    EuclideanSpace.inner_self_cross r₁ r₃
-  have hrrw1 : ⟪EuclideanSpace.cross r₁ r₃, r₁⟫ = 0 := by
-    rw [real_inner_comm]; exact hrr1w
-  have hrr3w : ⟪r₃, EuclideanSpace.cross r₁ r₃⟫ = 0 :=
-    EuclideanSpace.inner_cross_self r₁ r₃
-  have hrrw3 : ⟪EuclideanSpace.cross r₁ r₃, r₃⟫ = 0 := by
-    rw [real_inner_comm]; exact hrr3w
-  have hbb11 : ⟪b₁, b₁⟫ = 1 := inner_self_of_norm_one b₁ hb₁
-  have hbb33 : ⟪b₃, b₃⟫ = 1 := inner_self_of_norm_one b₃ hb₃
-  have hbbww : ⟪EuclideanSpace.cross b₁ b₃, EuclideanSpace.cross b₁ b₃⟫ = 1 :=
-    inner_cross_self_of_orth b₁ b₃ hb₁ hb₃ hb₁₃
-  have hbb31 : ⟪b₃, b₁⟫ = 0 := by rw [real_inner_comm]; exact hb₁₃
-  have hbb1w : ⟪b₁, EuclideanSpace.cross b₁ b₃⟫ = 0 :=
-    EuclideanSpace.inner_self_cross b₁ b₃
-  have hbbw1 : ⟪EuclideanSpace.cross b₁ b₃, b₁⟫ = 0 := by
-    rw [real_inner_comm]; exact hbb1w
-  have hbb3w : ⟪b₃, EuclideanSpace.cross b₁ b₃⟫ = 0 :=
-    EuclideanSpace.inner_cross_self b₁ b₃
-  have hbbw3 : ⟪EuclideanSpace.cross b₁ b₃, b₃⟫ = 0 := by
-    rw [real_inner_comm]; exact hbb3w
-  have hA_r₁ : A_T *ᵥ WithLp.ofLp r₁ = WithLp.ofLp b₁ := by
-    simp only [hAT, triadMatrix_mulVec, ← EuclideanSpace.inner_eq_ofLp_dotProduct, hrr11,
-      hrr31, hrrw1, one_smul, zero_smul, add_zero]
-  have hA_r₃ : A_T *ᵥ WithLp.ofLp r₃ = WithLp.ofLp b₃ := by
-    simp only [hAT, triadMatrix_mulVec, ← EuclideanSpace.inner_eq_ofLp_dotProduct, hr₁₃, hrr33,
-      hrrw3, zero_smul, one_smul, zero_add, add_zero]
+  have hAQ : A_T * triadMat r₁ r₃ = triadMat b₁ b₃ :=
+    triadMatrix_mul_triadMat r₁ r₃ b₁ b₃ hr₁ hr₃ hr₁₃
+  have hAtQ : A_Tᵀ * triadMat b₁ b₃ = triadMat r₁ r₃ := by
+    rw [hAT, triadMatrix_transpose]
+    exact triadMatrix_mul_triadMat b₁ b₃ r₁ r₃ hb₁ hb₃ hb₁₃
+  have hcol (j : Fin 3) : A_T *ᵥ (triadMat r₁ r₃).col j = (triadMat b₁ b₃).col j := by
+    rw [← Matrix.col_mul_eq_mulVec_col, hAQ]
+  have hA_r₁ : A_T *ᵥ WithLp.ofLp r₁ = WithLp.ofLp b₁ := hcol 0
+  have hA_r₃ : A_T *ᵥ WithLp.ofLp r₃ = WithLp.ofLp b₃ := hcol 1
   have hA_wr : A_T *ᵥ WithLp.ofLp (EuclideanSpace.cross r₁ r₃) =
-      WithLp.ofLp (EuclideanSpace.cross b₁ b₃) := by
-    simp only [hAT, triadMatrix_mulVec, ← EuclideanSpace.inner_eq_ofLp_dotProduct, hrr1w,
-      hrr3w, hrrww, zero_smul, one_smul, zero_add]
-  have hATt : A_Tᵀ = triadMatrix b₁ b₃ r₁ r₃ := by rw [hAT, triadMatrix_transpose]
-  have hAt_b₁ : A_Tᵀ *ᵥ WithLp.ofLp b₁ = WithLp.ofLp r₁ := by
-    simp only [hATt, triadMatrix_mulVec, ← EuclideanSpace.inner_eq_ofLp_dotProduct, hbb11,
-      hbb31, hbbw1, one_smul, zero_smul, add_zero]
-  have hAt_b₃ : A_Tᵀ *ᵥ WithLp.ofLp b₃ = WithLp.ofLp r₃ := by
-    simp only [hATt, triadMatrix_mulVec, ← EuclideanSpace.inner_eq_ofLp_dotProduct, hb₁₃,
-      hbb33, hbbw3, zero_smul, one_smul, zero_add, add_zero]
-  have hAt_wb : A_Tᵀ *ᵥ WithLp.ofLp (EuclideanSpace.cross b₁ b₃) =
-      WithLp.ofLp (EuclideanSpace.cross r₁ r₃) := by
-    simp only [hATt, triadMatrix_mulVec, ← EuclideanSpace.inner_eq_ofLp_dotProduct, hbb1w,
-      hbb3w, hbbww, zero_smul, one_smul, zero_add]
-  have hM_r₁ : (A_Tᵀ * A_T) *ᵥ WithLp.ofLp r₁ = WithLp.ofLp r₁ := by
-    rw [← Matrix.mulVec_mulVec, hA_r₁, hAt_b₁]
-  have hM_r₃ : (A_Tᵀ * A_T) *ᵥ WithLp.ofLp r₃ = WithLp.ofLp r₃ := by
-    rw [← Matrix.mulVec_mulVec, hA_r₃, hAt_b₃]
-  have hM_wr : (A_Tᵀ * A_T) *ᵥ WithLp.ofLp (EuclideanSpace.cross r₁ r₃) =
-      WithLp.ofLp (EuclideanSpace.cross r₁ r₃) := by
-    rw [← Matrix.mulVec_mulVec, hA_wr, hAt_wb]
-  have hMQt : (A_Tᵀ * A_T) * triadMat r₁ r₃ = triadMat r₁ r₃ :=
-    mul_triadMat_eq_of_mulVec_eq _ _ _ _ _ hM_r₁ hM_r₃ hM_wr
+      WithLp.ofLp (EuclideanSpace.cross b₁ b₃) := hcol 2
   have hM : A_Tᵀ * A_T = 1 := by
     apply eq_of_mul_triadMat_eq r₁ r₃ hr₁ hr₃ hr₁₃
-    rw [one_mul]
-    exact hMQt
+    rw [Matrix.mul_assoc, hAQ, hAtQ, one_mul]
   have hO : A_T ∈ Matrix.orthogonalGroup (Fin 3) ℝ :=
     (Matrix.mem_orthogonalGroup_iff' _ _).mpr hM
-  have hAQ : A_T * triadMat r₁ r₃ = triadMat b₁ b₃ :=
-    mul_triadMat_eq_of_mulVec_eq _ _ _ _ _ hA_r₁ hA_r₃ hA_wr
   have hdet : A_T.det = 1 := by
     have h := congrArg Matrix.det hAQ
     rw [Matrix.det_mul, triadMat_det r₁ r₃ hr₁ hr₃ hr₁₃,
@@ -338,27 +301,16 @@ public theorem triad_attitude (r₁ r₂ b₁ b₂ : EuclideanSpace ℝ (Fin 3))
     have hdetA : A.det = 1 := (Matrix.mem_specialOrthogonalGroup_iff.mp hSOA).2
     have hn : ‖EuclideanSpace.cross r₁ r₂‖ = ‖EuclideanSpace.cross b₁ b₂‖ :=
       norm_cross_eq_of_inner_eq r₁ r₂ b₁ b₂ hr₁ hr₂ hb₁ hb₂ h
-    have hcross : A *ᵥ WithLp.ofLp (EuclideanSpace.cross r₁ r₂) =
-        WithLp.ofLp (EuclideanSpace.cross b₁ b₂) := by
-      have h := Matrix.mulVec_cross_mulVec_of_mem_orthogonalGroup hOA (WithLp.ofLp r₁)
-        (WithLp.ofLp r₂)
-      rw [hAr₁, hAr₂, hdetA, one_smul] at h
-      rw [EuclideanSpace.ofLp_cross, EuclideanSpace.ofLp_cross]
-      exact h.symm
+    have hcross (x y : V3) (hxy : A *ᵥ WithLp.ofLp x = WithLp.ofLp y) :
+        A *ᵥ WithLp.ofLp (EuclideanSpace.cross r₁ x) = WithLp.ofLp (EuclideanSpace.cross b₁ y) := by
+      rw [EuclideanSpace.ofLp_cross, EuclideanSpace.ofLp_cross, ← hAr₁, ← hxy,
+        Matrix.mulVec_cross_mulVec_of_mem_orthogonalGroup hOA, hdetA, one_smul]
     have hAr₃ : A *ᵥ WithLp.ofLp r₃ = WithLp.ofLp b₃ := by
       rw [hr₃def, hb₃def, WithLp.ofLp_smul, WithLp.ofLp_smul, ← Matrix.mulVecLin_apply,
-        map_smul, Matrix.mulVecLin_apply, hcross, hn]
-    have hAw : A *ᵥ WithLp.ofLp (EuclideanSpace.cross r₁ r₃) =
-        WithLp.ofLp (EuclideanSpace.cross b₁ b₃) := by
-      have h := Matrix.mulVec_cross_mulVec_of_mem_orthogonalGroup hOA (WithLp.ofLp r₁)
-        (WithLp.ofLp r₃)
-      rw [hAr₁, hAr₃, hdetA, one_smul] at h
-      rw [EuclideanSpace.ofLp_cross, EuclideanSpace.ofLp_cross]
-      exact h.symm
-    have hAQR : A * triadMat r₁ r₃ = triadMat b₁ b₃ :=
-      mul_triadMat_eq_of_mulVec_eq _ _ _ _ _ hAr₁ hAr₃ hAw
-    have hfin : A * triadMat r₁ r₃ = A_T * triadMat r₁ r₃ := by rw [hAQR, hAQ]
-    exact eq_of_mul_triadMat_eq r₁ r₃ hr₁ hr₃ hr₁₃ A A_T hfin
+        map_smul, Matrix.mulVecLin_apply, hcross r₂ b₂ hAr₂, hn]
+    apply eq_of_mul_triadMat_eq r₁ r₃ hr₁ hr₃ hr₁₃
+    rw [hAQ]
+    exact mul_triadMat_eq_of_mulVec_eq _ _ _ _ _ hAr₁ hAr₃ (hcross r₃ b₃ hAr₃)
   exact ⟨⟨hSO, hA_r₁, hA_r₃⟩, hIff, huniq⟩
 
 end MathlibExt.Physics
