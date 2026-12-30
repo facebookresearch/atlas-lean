@@ -20,11 +20,13 @@ import Mathlib.NumberTheory.EulerProduct.Basic
 import Mathlib.NumberTheory.ZetaValues
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Algebra.BigOperators.Group.Finset.Preimage
+import Mathlib.Data.Finset.NatDivisors
 import Mathlib.NumberTheory.LSeries.Nonvanishing
 import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.NumberTheory.MulChar.Lemmas
 import MathlibExt.NumberTheory.DirichletCharacter.PrimitiveEquiv
 import MathlibExt.NumberTheory.DirichletPolynomial.DivisorMoments
+import MathlibExt.NumberTheory.DivisorCountRpow
 import MathlibExt.NumberTheory.ModularInverseProductMean
 
 /-!
@@ -91,87 +93,9 @@ private noncomputable def primMain (q f ℓ : ℕ) : ℝ :=
   primCount f * (f : ℝ) ^ 4 * (3 * ℓ + 5) / (72 * 2 ^ (ℓ + 1)) *
     ∏ p ∈ q.primeFactors, localRatio p f
 
-/-- Divisor bound: `d(n) ≤ C n^ε`. -/
-private lemma card_divisors_le_rpow {ε : ℝ} (hε : 0 < ε) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, 1 ≤ n → (n.divisors.card : ℝ) ≤ C * (n : ℝ) ^ ε := by
-  obtain ⟨K, hK⟩ : ∃ K : ℕ, 1 / ε ≤ K := exists_nat_ge (1 / ε)
-  have hKε : 1 ≤ (K : ℝ) * ε := by
-    rw [div_le_iff₀ hε] at hK
-    linarith
-  have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  set B : ℝ := max 1 (1 / (ε * Real.log 2)) with hB
-  have hB1 : 1 ≤ B := le_max_left _ _
-  have hB2 : 1 / (ε * Real.log 2) ≤ B := le_max_right _ _
-  refine ⟨B ^ (2 ^ K), by positivity, fun n hn => ?_⟩
-  have hn0 : n ≠ 0 := by omega
-  have hloc : ∀ p ∈ n.primeFactors, ((n.factorization p : ℝ) + 1) ≤
-      (if p < 2 ^ K then B else 1) * (p : ℝ) ^ ((n.factorization p : ℝ) * ε) := by
-    intro p hp
-    have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
-    set a := n.factorization p
-    have ha0 : (0 : ℝ) ≤ a := Nat.cast_nonneg a
-    split_ifs with hsmall
-    · have h1 : 1 + (a : ℝ) * ε * Real.log 2 ≤ (2 : ℝ) ^ ((a : ℝ) * ε) := by
-        rw [Real.rpow_def_of_pos (by norm_num)]
-        have := Real.add_one_le_exp (Real.log 2 * ((a : ℝ) * ε))
-        nlinarith [this]
-      have h2 : (2 : ℝ) ^ ((a : ℝ) * ε) ≤ (p : ℝ) ^ ((a : ℝ) * ε) :=
-        Real.rpow_le_rpow (by norm_num) hp2 (by positivity)
-      have h3 : (a : ℝ) + 1 ≤ B * (1 + (a : ℝ) * ε * Real.log 2) := by
-        have hεl : 0 < ε * Real.log 2 := mul_pos hε hlog
-        have key : (a : ℝ) ≤ B * ((a : ℝ) * ε * Real.log 2) := by
-          have : (a : ℝ) = (1 / (ε * Real.log 2)) * ((a : ℝ) * ε * Real.log 2) := by
-            field_simp
-          calc (a : ℝ) = (1 / (ε * Real.log 2)) * ((a : ℝ) * ε * Real.log 2) := this
-            _ ≤ B * ((a : ℝ) * ε * Real.log 2) := by
-              apply mul_le_mul_of_nonneg_right hB2
-              positivity
-        nlinarith
-      calc (a : ℝ) + 1 ≤ B * (1 + (a : ℝ) * ε * Real.log 2) := h3
-        _ ≤ B * (p : ℝ) ^ ((a : ℝ) * ε) := by
-          apply mul_le_mul_of_nonneg_left (h1.trans h2) (by positivity)
-    · push Not at hsmall
-      have hpK : (2 : ℝ) ^ K ≤ p := by exact_mod_cast hsmall
-      have h1 : (a : ℝ) + 1 ≤ (2 : ℝ) ^ a := by
-        have := one_add_mul_le_pow (show (-2 : ℝ) ≤ 1 by norm_num) a
-        norm_num at this
-        linarith
-      have h2 : (2 : ℝ) ^ a ≤ (p : ℝ) ^ ((a : ℝ) * ε) := by
-        calc (2 : ℝ) ^ a = (2 : ℝ) ^ ((a : ℝ)) := (Real.rpow_natCast _ _).symm
-          _ ≤ (2 : ℝ) ^ ((K : ℝ) * ((a : ℝ) * ε)) := by
-              apply Real.rpow_le_rpow_of_exponent_le (by norm_num)
-              nlinarith
-          _ = ((2 : ℝ) ^ K) ^ ((a : ℝ) * ε) := by
-              rw [Real.rpow_mul (by norm_num)]
-              norm_cast
-          _ ≤ (p : ℝ) ^ ((a : ℝ) * ε) := Real.rpow_le_rpow (by positivity) hpK (by positivity)
-      simpa using h1.trans h2
-  have hprod : (n.divisors.card : ℝ) ≤ ∏ p ∈ n.primeFactors,
-      (if p < 2 ^ K then B else 1) * (p : ℝ) ^ ((n.factorization p : ℝ) * ε) := by
-    rw [Nat.card_divisors hn0]
-    push_cast
-    gcongr with p hp
-    exact hloc p hp
-  rw [Finset.prod_mul_distrib] at hprod
-  have hsmallprod : ∏ p ∈ n.primeFactors, (if p < 2 ^ K then B else 1) ≤ B ^ (2 ^ K) := by
-    rw [← Finset.prod_filter, Finset.prod_const]
-    apply pow_le_pow_right₀ hB1
-    calc (n.primeFactors.filter (· < 2 ^ K)).card ≤ (Finset.range (2 ^ K)).card :=
-          card_le_card (fun p hp => by
-            simp only [mem_filter] at hp
-            exact mem_range.mpr hp.2)
-      _ = 2 ^ K := card_range _
-  have hnε : ∏ p ∈ n.primeFactors, (p : ℝ) ^ ((n.factorization p : ℝ) * ε) = (n : ℝ) ^ ε := by
-    conv_rhs => rw [Nat.prod_primeFactors_pow_factorization hn0]
-    push_cast
-    rw [← Real.finsetProd_rpow _ _ (fun p _ => by positivity)]
-    refine prod_congr rfl fun p _ => ?_
-    rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
-  rw [hnε] at hprod
-  calc (n.divisors.card : ℝ) ≤ (∏ p ∈ n.primeFactors, (if p < 2 ^ K then B else 1)) *
-        (n : ℝ) ^ ε := hprod
-    _ ≤ B ^ (2 ^ K) * (n : ℝ) ^ ε := by
-        apply mul_le_mul_of_nonneg_right hsmallprod (by positivity)
+/-- The real Möbius values are at most one in absolute value. -/
+private lemma abs_moebius_cast_le_one (n : ℕ) : |(ArithmeticFunction.moebius n : ℝ)| ≤ 1 := by
+  exact_mod_cast ArithmeticFunction.abs_moebius_le_one
 
 private lemma sum_Icc_zmod {f : ℕ} [NeZero f] (F : ZMod f → ℂ) :
     ∑ c ∈ Icc 1 f, F (c : ZMod f) = ∑ x : ZMod f, F x := by
@@ -273,6 +197,13 @@ private lemma sum_moebius_mul_char {q f : ℕ} (hq : q ≠ 0) (ψ : DirichletCha
   rw [h]
   exact sum_congr rfl fun d hd => by rw [h2 d hd]
 
+private lemma sum_moebius_divisors_eq (m : ℕ) :
+    ∑ e ∈ m.divisors, (ArithmeticFunction.moebius e : ℂ) = if m = 1 then 1 else 0 := by
+  have := congrArg (fun F : ArithmeticFunction ℂ => F m)
+    (ArithmeticFunction.coe_moebius_mul_coe_zeta (R := ℂ))
+  simpa only [ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.one_apply,
+    ArithmeticFunction.intCoe_apply] using this
+
 private lemma coprime_indicator_eq_sum_moebius {q : ℕ} (hq : q ≠ 0) (a : ℕ) :
     (if a.Coprime q then (1 : ℂ) else 0) =
       ∑ d ∈ q.divisors with d ∣ a, (ArithmeticFunction.moebius d : ℂ) := by
@@ -285,12 +216,7 @@ private lemma coprime_indicator_eq_sum_moebius {q : ℕ} (hq : q ≠ 0) (a : ℕ
       exact ⟨⟨hda, hdq⟩, hg⟩
     · rintro ⟨⟨hda, hdq⟩, -⟩
       exact ⟨⟨hdq, hq⟩, hda⟩
-  rw [hsets]
-  have := congrArg (fun F : ArithmeticFunction ℂ => F (Nat.gcd a q))
-    (ArithmeticFunction.coe_moebius_mul_coe_zeta (R := ℂ))
-  simp only [ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.one_apply,
-    ArithmeticFunction.intCoe_apply] at this
-  rw [this]
+  rw [hsets, sum_moebius_divisors_eq]
 
 private lemma sum_filter_dvd_Icc {q d : ℕ} (hd : d ∣ q) (hd0 : 0 < d) (F : ℕ → ℂ) :
     ∑ a ∈ (Icc 1 q).filter (d ∣ ·), F a = ∑ b ∈ Icc 1 (q / d), F (d * b) := by
@@ -829,13 +755,6 @@ private lemma sum_conductor_dvd {f d : ℕ} [NeZero f] (hd : d ∣ f) {a b : ℤ
     rw [DirichletCharacter.changeLevel_eq_cast_of_dvd' χ hd ha,
       DirichletCharacter.changeLevel_eq_cast_of_dvd' χ hd hb]
 
-private lemma sum_moebius_divisors_eq (m : ℕ) :
-    ∑ e ∈ m.divisors, (ArithmeticFunction.moebius e : ℂ) = if m = 1 then 1 else 0 := by
-  have := congrArg (fun F : ArithmeticFunction ℂ => F m)
-    (ArithmeticFunction.coe_moebius_mul_coe_zeta (R := ℂ))
-  simpa only [ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.one_apply,
-    ArithmeticFunction.intCoe_apply] using this
-
 private lemma sum_moebius_conductor {f c : ℕ} (hf : f ≠ 0) (hc : c ∣ f) :
     ∑ d ∈ f.divisors, (if c ∣ d then (ArithmeticFunction.moebius (f / d) : ℂ) else 0) =
       if c = f then 1 else 0 := by
@@ -984,21 +903,25 @@ private lemma sum_comm4 {α β M : Type*} [AddCommMonoid M] (s : Finset α) (t :
   refine sum_congr rfl fun k _ => ?_
   rw [sum_comm]
 
+/-- Swapping the two pairs of a fourfold sum. -/
+private lemma sum_swap_pairs {β M : Type*} [AddCommMonoid M] (t : Finset β)
+    (F : β → β → β → β → M) :
+    ∑ a ∈ t, ∑ b ∈ t, ∑ c ∈ t, ∑ d ∈ t, F a b c d =
+      ∑ c ∈ t, ∑ d ∈ t, ∑ a ∈ t, ∑ b ∈ t, F a b c d := by
+  calc ∑ a ∈ t, ∑ b ∈ t, ∑ c ∈ t, ∑ d ∈ t, F a b c d
+      = ∑ a ∈ t, ∑ c ∈ t, ∑ b ∈ t, ∑ d ∈ t, F a b c d := sum_congr rfl fun _ _ => sum_comm
+    _ = ∑ c ∈ t, ∑ a ∈ t, ∑ b ∈ t, ∑ d ∈ t, F a b c d := sum_comm
+    _ = ∑ c ∈ t, ∑ a ∈ t, ∑ d ∈ t, ∑ b ∈ t, F a b c d :=
+        sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => sum_comm
+    _ = ∑ c ∈ t, ∑ d ∈ t, ∑ a ∈ t, ∑ b ∈ t, F a b c d := sum_congr rfl fun _ _ => sum_comm
+
 /-- Reversing the order of four nested sums. -/
 private lemma sum_rev4 {β M : Type*} [AddCommMonoid M] (t : Finset β)
     (F : β → β → β → β → M) :
     ∑ i ∈ t, ∑ j ∈ t, ∑ k ∈ t, ∑ l ∈ t, F i j k l =
       ∑ l ∈ t, ∑ k ∈ t, ∑ j ∈ t, ∑ i ∈ t, F i j k l := by
-  calc ∑ i ∈ t, ∑ j ∈ t, ∑ k ∈ t, ∑ l ∈ t, F i j k l
-      = ∑ j ∈ t, ∑ i ∈ t, ∑ k ∈ t, ∑ l ∈ t, F i j k l := sum_comm
-    _ = ∑ j ∈ t, ∑ k ∈ t, ∑ i ∈ t, ∑ l ∈ t, F i j k l :=
-        sum_congr rfl fun j _ => sum_comm
-    _ = ∑ j ∈ t, ∑ k ∈ t, ∑ l ∈ t, ∑ i ∈ t, F i j k l :=
-        sum_congr rfl fun j _ => sum_congr rfl fun k _ => sum_comm
-    _ = ∑ k ∈ t, ∑ j ∈ t, ∑ l ∈ t, ∑ i ∈ t, F i j k l := sum_comm
-    _ = ∑ k ∈ t, ∑ l ∈ t, ∑ j ∈ t, ∑ i ∈ t, F i j k l :=
-        sum_congr rfl fun k _ => sum_comm
-    _ = ∑ l ∈ t, ∑ k ∈ t, ∑ j ∈ t, ∑ i ∈ t, F i j k l := sum_comm
+  rw [sum_swap_pairs, sum_comm]
+  exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => sum_comm
 
 /-- Orthogonality over the primitive odd characters turns `primSum` into congruence sums. -/
 private lemma primSum_eq_congSum (ℓ : ℕ) {q f : ℕ} (hq : 3 ≤ q) (hodd : Odd q) (hfq : f ∣ q) :
@@ -1150,6 +1073,20 @@ private lemma sum_inv_sparse {S : Finset ℕ} {d X : ℕ} (hd : 1 ≤ d) (hS : S
           field_simp
   linarith
 
+/-- For `B ≥ 1` and `c ≥ 1`, at most `d(c)` pairs `(k₁, k₂)` in `[1, K]²` satisfy
+`B k₁ k₂ = c`. -/
+private lemma card_fiber_le (K : ℕ) {B c : ℕ} (hB : 1 ≤ B) (hc : 1 ≤ c) :
+    ((Icc 1 K ×ˢ Icc 1 K).filter (fun x : ℕ × ℕ => B * (x.1 * x.2) = c)).card ≤
+      c.divisors.card := by
+  apply card_le_card_of_injOn (fun x => x.1)
+  · intro x hx
+    have hx' := mem_filter.mp (mem_coe.mp hx)
+    exact Nat.mem_divisors.mpr ⟨⟨B * x.2, by rw [← hx'.2]; ring⟩, by omega⟩
+  · intro x hx y hy hxy
+    simp only [coe_filter, mem_product, mem_Icc, Set.mem_ofPred_eq] at hx hy hxy
+    refine Prod.ext hxy (Nat.eq_of_mul_eq_mul_left hx.1.1.1 (Nat.eq_of_mul_eq_mul_left hB ?_))
+    rw [hx.2, ← hy.2, hxy]
+
 /-- Grouping pairs `(k₁, k₂)` by their product. -/
 private lemma sum_pairs_le {h : ℕ} (G : ℕ → ℝ) (hG : ∀ u, 0 ≤ G u) :
     ∑ k1 ∈ Icc 1 h, ∑ k2 ∈ Icc 1 h, G (k1 * k2) / ((k1 : ℝ) * k2) ≤
@@ -1173,23 +1110,7 @@ private lemma sum_pairs_le {h : ℕ} (G : ℕ → ℝ) (hG : ∀ u, 0 ≤ G u) :
   rw [hfib]
   have hcard : ((Icc 1 h ×ˢ Icc 1 h).filter (fun x : ℕ × ℕ => x.1 * x.2 = u)).card ≤
       u.divisors.card := by
-    have hu0 : u ≠ 0 := by simp only [mem_Icc] at hu; omega
-    apply card_le_card_of_injOn (fun x => x.1)
-    · intro x hx
-      have hx' := (mem_filter.mp (mem_coe.mp hx))
-      change x.1 ∈ u.divisors
-      rw [Nat.mem_divisors]
-      exact ⟨⟨x.2, hx'.2.symm⟩, hu0⟩
-    · intro x hx y hy hxy
-      simp only [coe_filter, mem_product, mem_Icc] at hx hy
-      simp only at hxy
-      have h1 : x.1 ≠ 0 := by
-        have := hx.1.1.1
-        omega
-      ext
-      · exact hxy
-      · have : x.1 * x.2 = x.1 * y.2 := by rw [hx.2, ← hy.2, hxy]
-        exact Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero h1) this
+    simpa only [one_mul] using card_fiber_le h le_rfl (mem_Icc.mp hu).1
   have hGu : 0 ≤ G u / u := div_nonneg (hG u) (Nat.cast_nonneg u)
   calc (((Icc 1 h ×ˢ Icc 1 h).filter (fun x : ℕ × ℕ => x.1 * x.2 = u)).card : ℝ) * (G u / u)
       ≤ (u.divisors.card : ℝ) * (G u / u) := by
@@ -1411,25 +1332,26 @@ private lemma cot_pos_lt_inv {x : ℝ} (h0 : 0 < x) (h1 : x < Real.pi / 2) :
   rw [hcot]
   exact ⟨by positivity, one_div_lt_one_div_of_lt h0 hlt⟩
 
+/-- The angle `π k / f` lies in `(0, π/2)` for `1 ≤ k ≤ (f - 1) / 2`. -/
+private lemma angle_mem {f k : ℕ} (hk : 1 ≤ k) (hkf : k ≤ (f - 1) / 2) :
+    0 < Real.pi * k / f ∧ Real.pi * k / f < Real.pi / 2 := by
+  have hfR : (0 : ℝ) < f := by exact_mod_cast (show 0 < f by omega)
+  have h2k : (2 * k : ℝ) < f := by exact_mod_cast (show 2 * k < f by omega)
+  refine ⟨by positivity, ?_⟩
+  rw [div_lt_div_iff₀ hfR two_pos]
+  nlinarith [Real.pi_pos]
+
 /-- `|cot(π k / f)| ≤ f / k` for `1 ≤ k ≤ (f - 1) / 2`. -/
 private lemma abs_cot_le {f k : ℕ} (hk : 1 ≤ k) (hkf : k ≤ (f - 1) / 2) :
     |Real.cot (Real.pi * k / f)| ≤ f / k := by
-  have hf : 3 ≤ f := by omega
-  have hfR : (0 : ℝ) < f := by positivity
   have hkR : (0 : ℝ) < k := by exact_mod_cast hk
-  have h2k : (2 * k : ℝ) < f := by
-    have : 2 * k < f := by omega
-    exact_mod_cast this
-  have hx0 : 0 < Real.pi * k / f := by positivity
-  have hx1 : Real.pi * k / f < Real.pi / 2 := by
-    rw [div_lt_div_iff₀ hfR two_pos]
-    nlinarith [Real.pi_pos]
+  obtain ⟨hx0, hx1⟩ := angle_mem hk hkf
   obtain ⟨hpos, hlt⟩ := cot_pos_lt_inv hx0 hx1
   rw [abs_of_pos hpos]
   calc Real.cot (Real.pi * k / f) ≤ 1 / (Real.pi * k / f) := hlt.le
     _ = f / (Real.pi * k) := by rw [one_div_div]
     _ ≤ f / k := by
-        apply div_le_div_of_nonneg_left hfR.le hkR
+        apply div_le_div_of_nonneg_left (Nat.cast_nonneg f) hkR
         nlinarith [Real.pi_gt_three]
 
 /-- Reordering four sums over a product set. -/
@@ -1524,11 +1446,9 @@ private lemma congSum_neg_one (q f d ℓ : ℕ) (hf : 3 ≤ f) :
 private lemma abs_wt_le {q f : ℕ} {i : ℕ × ℕ} (hi : i ∈ idx q f) : |wt f i| ≤ f / i.2 := by
   simp only [idx, mem_product, mem_Icc] at hi
   rw [wt, abs_mul]
-  have hμ : |(ArithmeticFunction.moebius i.1 : ℝ)| ≤ 1 := by
-    exact_mod_cast ArithmeticFunction.abs_moebius_le_one
   have hc := abs_cot_le (f := f) hi.2.1 hi.2.2
   calc |(ArithmeticFunction.moebius i.1 : ℝ)| * |Real.cot (Real.pi * i.2 / f)|
-      ≤ 1 * (f / i.2) := mul_le_mul hμ hc (abs_nonneg _) zero_le_one
+      ≤ 1 * (f / i.2) := mul_le_mul (abs_moebius_cast_le_one _) hc (abs_nonneg _) zero_le_one
     _ = f / i.2 := one_mul _
 
 /-- Absolute value of a fourfold sum. -/
@@ -1652,11 +1572,11 @@ private lemma sum4_le_card_pow {s : Finset ℕ} {F : ℕ → ℕ → ℕ → ℕ
 
 /-- The divisor estimate at `q` and uniformly up to `K q²`, with the same constant. -/
 private lemma divisor_bounds {η : ℝ} (hη : 0 < η) :
-    ∃ C : ℝ, 0 ≤ C ∧ (∀ q : ℕ, 1 ≤ q → (q.divisors.card : ℝ) ≤ C * (q : ℝ) ^ η) ∧
+    ∃ C : ℝ, 0 ≤ C ∧ (∀ q : ℕ, (q.divisors.card : ℝ) ≤ C * (q : ℝ) ^ η) ∧
       ∀ {K : ℝ} {q n : ℕ}, 0 ≤ K → 1 ≤ n → (n : ℝ) ≤ K * (q : ℝ) ^ 2 →
         (n.divisors.card : ℝ) ≤ C * K ^ η * ((q : ℝ) ^ η) ^ 2 := by
-  obtain ⟨C, hC, hdiv⟩ := card_divisors_le_rpow hη
-  refine ⟨C, hC, hdiv, fun {K q n} hK hn hle => (hdiv n hn).trans ?_⟩
+  obtain ⟨C, hC, hdiv⟩ := exists_card_divisors_le_mul_rpow hη
+  refine ⟨C, hC.le, hdiv, fun {K q n} hK hn hle => (hdiv n).trans ?_⟩
   rw [mul_assoc, Real.rpow_pow_comm (by positivity), ← Real.mul_rpow hK (by positivity)]
   gcongr
 
@@ -1763,7 +1683,7 @@ private lemma congSum_offDiag_bound (ℓ : ℕ) {ε : ℝ} (hε : 0 < ε) :
   have hsum : |offSum q f d ℓ σ| ≤ (q.divisors.card : ℝ) ^ 4 * M :=
     hbound.trans (sum4_le_card_pow hterm)
   -- the final arithmetic
-  have hcard : (q.divisors.card : ℝ) ≤ C₁ * (q : ℝ) ^ η := hdiv q (by omega)
+  have hcard : (q.divisors.card : ℝ) ≤ C₁ * (q : ℝ) ^ η := hdiv q
   have hqη : (1 : ℝ) ≤ (q : ℝ) ^ η := Real.one_le_rpow hqR hη0.le
   have hf4 : (f : ℝ) ^ 4 * Q = (f : ℝ) ^ 2 * (q : ℝ) ^ 2 := by
     rw [hQ]
@@ -1894,29 +1814,10 @@ private lemma sum_fiber_inv_le (K : ℕ) {B c : ℕ} (hB : 1 ≤ B) (hc : 1 ≤ 
       exact div_self hx
     · rfl
   rw [sum_congr rfl hval, ← sum_filter, sum_const, nsmul_eq_mul]
-  have hcard : ((Icc 1 K ×ˢ Icc 1 K).filter (fun x : ℕ × ℕ => B * (x.1 * x.2) = c)).card ≤
-      c.divisors.card := by
-    apply card_le_card_of_injOn (fun x => x.1)
-    · intro x hx
-      have hx' := mem_filter.mp (mem_coe.mp hx)
-      change x.1 ∈ c.divisors
-      rw [Nat.mem_divisors]
-      exact ⟨⟨B * x.2, by rw [← hx'.2]; ring⟩, by omega⟩
-    · intro x hx y hy hxy
-      have hx' := mem_filter.mp (mem_coe.mp hx)
-      have hy' := mem_filter.mp (mem_coe.mp hy)
-      simp only at hxy
-      have hx1 : 0 < x.1 := by
-        have := (mem_Icc.mp (mem_product.mp hx'.1).1).1
-        omega
-      ext
-      · exact hxy
-      · have h1 : B * (x.1 * x.2) = B * (x.1 * y.2) := by rw [hx'.2, ← hy'.2, hxy]
-        have h2 : x.1 * x.2 = x.1 * y.2 := Nat.eq_of_mul_eq_mul_left (by omega) h1
-        exact Nat.eq_of_mul_eq_mul_left hx1 h2
   calc (((Icc 1 K ×ˢ Icc 1 K).filter (fun x : ℕ × ℕ => B * (x.1 * x.2) = c)).card : ℝ) *
         ((B : ℝ) / c) ≤ (c.divisors.card : ℝ) * ((B : ℝ) / c) := by
         gcongr
+        exact card_fiber_le K hB hc
     _ = (c.divisors.card : ℝ) * B / c := by ring
 
 private lemma sum_inv_sq_le (K : ℕ) : ∑ k ∈ Icc 1 K, (1 : ℝ) / (k : ℝ) ^ 2 ≤ 2 := by
@@ -1972,17 +1873,6 @@ private lemma diag_term_bound {A B h : ℕ} (hA : 1 ≤ A) (hB : 1 ≤ B) {T : �
         gcongr
         exact sum_inv_sq_le h
     _ = 2 * h * T * B / A := by ring
-
-/-- Swapping the two pairs of a fourfold sum. -/
-private lemma sum_swap_pairs {M : Type*} [AddCommMonoid M] (t : Finset ℕ) (F : ℕ → ℕ → ℕ → ℕ → M) :
-    ∑ a ∈ t, ∑ b ∈ t, ∑ c ∈ t, ∑ d ∈ t, F a b c d =
-      ∑ c ∈ t, ∑ d ∈ t, ∑ a ∈ t, ∑ b ∈ t, F a b c d := by
-  calc ∑ a ∈ t, ∑ b ∈ t, ∑ c ∈ t, ∑ d ∈ t, F a b c d
-      = ∑ a ∈ t, ∑ c ∈ t, ∑ b ∈ t, ∑ d ∈ t, F a b c d := sum_congr rfl fun _ _ => sum_comm
-    _ = ∑ c ∈ t, ∑ a ∈ t, ∑ b ∈ t, ∑ d ∈ t, F a b c d := sum_comm
-    _ = ∑ c ∈ t, ∑ a ∈ t, ∑ d ∈ t, ∑ b ∈ t, F a b c d :=
-        sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => sum_comm
-    _ = ∑ c ∈ t, ∑ d ∈ t, ∑ a ∈ t, ∑ b ∈ t, F a b c d := sum_congr rfl fun _ _ => sum_comm
 
 /-- The four terms of the diagonal cotangent error. -/
 private lemma diag_err_k_bound {A B h : ℕ} (hA : 1 ≤ A) (hB : 1 ≤ B) {T : ℝ} (hT0 : 0 ≤ T)
@@ -2060,27 +1950,18 @@ private lemma abs_prod4_sub_le {a1 a2 a3 a4 b1 b2 b3 b4 M1 M2 M3 M4 : ℝ}
 private lemma abs_wt_sub_le {q f : ℕ} {i : ℕ × ℕ} (hi : i ∈ idx q f) :
     |wt f i - (f : ℝ) / Real.pi * wt' i| ≤ 7 * i.2 / f := by
   simp only [idx, mem_product, mem_Icc] at hi
-  have hf : 3 ≤ f := by omega
-  have hfR : (0 : ℝ) < f := by positivity
+  have hfR : (0 : ℝ) < f := by exact_mod_cast (show 0 < f by omega)
   have hkR : (0 : ℝ) < i.2 := by exact_mod_cast hi.2.1
-  have h2k : (2 * i.2 : ℝ) < f := by
-    have : 2 * i.2 < f := by omega
-    exact_mod_cast this
-  have hx0 : 0 < Real.pi * i.2 / f := by positivity
-  have hx1 : Real.pi * i.2 / f < Real.pi / 2 := by
-    rw [div_lt_div_iff₀ hfR two_pos]
-    nlinarith [Real.pi_pos]
+  obtain ⟨hx0, hx1⟩ := angle_mem hi.2.1 hi.2.2
   have hc := abs_cot_sub_inv_le hx0 hx1
   have e : wt f i - (f : ℝ) / Real.pi * wt' i = (ArithmeticFunction.moebius i.1 : ℝ) *
       (Real.cot (Real.pi * i.2 / f) - 1 / (Real.pi * i.2 / f)) := by
     simp only [wt, wt']
     field_simp
   rw [e, abs_mul]
-  have hμ : |(ArithmeticFunction.moebius i.1 : ℝ)| ≤ 1 := by
-    exact_mod_cast ArithmeticFunction.abs_moebius_le_one
   calc |(ArithmeticFunction.moebius i.1 : ℝ)| * |Real.cot (Real.pi * i.2 / f) -
         1 / (Real.pi * i.2 / f)| ≤ 1 * (2 * (Real.pi * i.2 / f)) :=
-        mul_le_mul hμ hc (abs_nonneg _) zero_le_one
+        mul_le_mul (abs_moebius_cast_le_one _) hc (abs_nonneg _) zero_le_one
     _ ≤ 7 * i.2 / f := by
         rw [one_mul, ← mul_div_assoc, div_le_div_iff_of_pos_right hfR]
         nlinarith [Real.pi_lt_d2]
@@ -2090,14 +1971,13 @@ private lemma abs_wt'_le {q f : ℕ} {i : ℕ × ℕ} (hi : i ∈ idx q f) :
     |(f : ℝ) / Real.pi * wt' i| ≤ f / i.2 := by
   simp only [idx, mem_product, mem_Icc] at hi
   have hkR : (0 : ℝ) < i.2 := by exact_mod_cast hi.2.1
-  have hμ : |(ArithmeticFunction.moebius i.1 : ℝ)| ≤ 1 := by
-    exact_mod_cast ArithmeticFunction.abs_moebius_le_one
   simp only [wt']
   rw [abs_mul, abs_div, abs_div, abs_of_pos Real.pi_pos, Nat.abs_cast, Nat.abs_cast]
   have hpi : 1 ≤ Real.pi := by linarith [Real.pi_gt_three]
   calc (f : ℝ) / Real.pi * (|(ArithmeticFunction.moebius i.1 : ℝ)| / i.2)
       ≤ (f : ℝ) / 1 * (1 / i.2) := by
         gcongr
+        exact abs_moebius_cast_le_one _
     _ = f / i.2 := by ring
 
 private lemma gA_isMultiplicative (f : ℕ) : (gA f).IsMultiplicative := by
@@ -2396,7 +2276,7 @@ private lemma abs_mul_apply_le (F G : ArithmeticFunction ℝ) {α CF CG : ℝ}
 
 private lemma abs_coefA_le {q : ℕ} (hq0 : q ≠ 0) (f : ℕ) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ n, 1 ≤ n → |coefA q f n| ≤ K * (n : ℝ) ^ ((1 : ℝ) / 4) := by
-  obtain ⟨Cτ, hCτ, hτ⟩ := card_divisors_le_rpow (show (0 : ℝ) < 1 / 12 by norm_num)
+  obtain ⟨Cτ, hCτ, hτ⟩ := exists_card_divisors_le_mul_rpow (show (0 : ℝ) < 1 / 12 by norm_num)
   have hg : ∀ m, 1 ≤ m → |gA f m| ≤ 1 * (m : ℝ) ^ (0 : ℝ) := by
     intro m _
     simp only [gA, ArithmeticFunction.coe_mk, Real.rpow_zero, mul_one]
@@ -2407,12 +2287,10 @@ private lemma abs_coefA_le {q : ℕ} (hq0 : q ≠ 0) (f : ℕ) :
     simp only [hA, ArithmeticFunction.coe_mk]
     split_ifs with hc
     · rw [abs_mul, Nat.abs_cast]
-      have hμ : |(ArithmeticFunction.moebius m : ℝ)| ≤ 1 := by
-        exact_mod_cast ArithmeticFunction.abs_moebius_le_one
       have hmq : (m : ℝ) ≤ q := by
         exact_mod_cast Nat.le_of_dvd (Nat.pos_of_ne_zero hq0) hc.2.1
       calc |(ArithmeticFunction.moebius m : ℝ)| * (m : ℝ) ≤ 1 * q :=
-            mul_le_mul hμ hmq (Nat.cast_nonneg _) zero_le_one
+            mul_le_mul (abs_moebius_cast_le_one m) hmq (Nat.cast_nonneg _) zero_le_one
         _ ≤ q * (m : ℝ) ^ α := by nlinarith [Nat.cast_nonneg (α := ℝ) q]
     · rw [abs_zero]
       positivity
@@ -2423,31 +2301,21 @@ private lemma abs_coefA_le {q : ℕ} (hq0 : q ≠ 0) (f : ℕ) :
     calc |(gA f * gA f) m| ≤ 1 * 1 * (m.divisors.card : ℝ) * (m : ℝ) ^ (0 : ℝ) := this
       _ ≤ Cτ * (m : ℝ) ^ ((1 : ℝ) / 12) := by
           rw [Real.rpow_zero, mul_one, one_mul, one_mul]
-          exact hτ m hm
-  have h2 : ∀ m, 1 ≤ m → |(gA f * gA f * hA q f) m| ≤
-      Cτ * q * Cτ * (m : ℝ) ^ ((2 : ℝ) / 12) := by
-    intro m hm
-    have := abs_mul_apply_le (gA f * gA f) (hA q f) h1
-      (hh (1 / 12) (by norm_num)) m
-    calc _ ≤ Cτ * q * (m.divisors.card : ℝ) * (m : ℝ) ^ ((1 : ℝ) / 12) := this
-      _ ≤ Cτ * q * (Cτ * (m : ℝ) ^ ((1 : ℝ) / 12)) * (m : ℝ) ^ ((1 : ℝ) / 12) := by
+          exact hτ m
+  have hstep : ∀ (F : ArithmeticFunction ℝ) {α K : ℝ}, 0 ≤ α → 0 ≤ K →
+      (∀ m, 1 ≤ m → |F m| ≤ K * (m : ℝ) ^ α) →
+      ∀ m, 1 ≤ m → |(F * hA q f) m| ≤ K * q * Cτ * (m : ℝ) ^ (1 / 12 + α) := by
+    intro F α K hα hK hF m hm
+    calc _ ≤ K * q * (m.divisors.card : ℝ) * (m : ℝ) ^ α := abs_mul_apply_le F _ hF (hh α hα) m
+      _ ≤ K * q * (Cτ * (m : ℝ) ^ ((1 : ℝ) / 12)) * (m : ℝ) ^ α := by
           gcongr
-          exact hτ m hm
-      _ = Cτ * q * Cτ * (m : ℝ) ^ ((2 : ℝ) / 12) := by
-          rw [show (2 : ℝ) / 12 = 1 / 12 + 1 / 12 by norm_num,
-            Real.rpow_add (by exact_mod_cast hm)]
+          exact hτ m
+      _ = K * q * Cτ * (m : ℝ) ^ (1 / 12 + α) := by
+          rw [Real.rpow_add (by exact_mod_cast hm)]
           ring
   refine ⟨Cτ * q * Cτ * q * Cτ, by positivity, fun n hn => ?_⟩
-  have := abs_mul_apply_le (gA f * gA f * hA q f) (hA q f) h2
-    (hh (2 / 12) (by norm_num)) n
-  calc |coefA q f n| ≤ Cτ * q * Cτ * q * (n.divisors.card : ℝ) * (n : ℝ) ^ ((2 : ℝ) / 12) := this
-    _ ≤ Cτ * q * Cτ * q * (Cτ * (n : ℝ) ^ ((1 : ℝ) / 12)) * (n : ℝ) ^ ((2 : ℝ) / 12) := by
-        gcongr
-        exact hτ n hn
-    _ = Cτ * q * Cτ * q * Cτ * (n : ℝ) ^ ((1 : ℝ) / 4) := by
-        rw [show (1 : ℝ) / 4 = 1 / 12 + 2 / 12 by norm_num,
-          Real.rpow_add (by exact_mod_cast hn)]
-        ring
+  have := hstep _ (by norm_num) (by positivity) (hstep _ (by norm_num) hCτ.le h1) n hn
+  rwa [show (1 : ℝ) / 12 + (1 / 12 + 1 / 12) = 1 / 4 by norm_num] at this
 
 private lemma summable_dnorm {q f ℓ : ℕ} (hq0 : q ≠ 0) : Summable (fun n => ‖dnorm q f ℓ n‖) := by
   obtain ⟨K, hK, hA⟩ := abs_coefA_le hq0 f
@@ -2770,7 +2638,7 @@ private lemma diagSum_sub_diagSum'_bound (ℓ : ℕ) {ε : ℝ} (hε : 0 < ε) :
       simpa only [one_mul] using weighted_ratios_le hA hB zero_le_one le_rfl le_rfl hAB
     · simp only [sum_const_zero]
       exact hM0
-  have hcard : (q.divisors.card : ℝ) ≤ C₁ * (q : ℝ) ^ η := hdiv q (by omega)
+  have hcard : (q.divisors.card : ℝ) ≤ C₁ * (q : ℝ) ^ η := hdiv q
   refine hsum1.trans (hsum2.trans ?_)
   calc (q.divisors.card : ℝ) ^ 4 * M
       ≤ (C₁ * (q : ℝ) ^ η) ^ 4 * (7 * (f : ℝ) ^ 2 * (4 * f * T * (K * Q))) := by
@@ -2821,124 +2689,44 @@ private lemma sum_Icc_extend (Φ : ℕ → ℕ → ℝ) {y x : ℕ} (hyx : y ≤
     · rw [← h]; exact Nat.le_mul_of_pos_right _ (by omega)
     · rw [← h]; exact Nat.le_mul_of_pos_left _ (by omega)
 
+/-- For `d ≥ 1`, a convolution inside the sum over `y ∈ [1, x]` with `y d = x` expands into the
+double sum over `a, b ∈ [1, x]` with `a b d = x`. -/
+private lemma sum_mul_apply_Icc (F G : ArithmeticFunction ℝ) {x d : ℕ} (hd : 1 ≤ d) (r : ℝ) :
+    ∑ y ∈ Icc 1 x, (if y * d = x then (F * G) y * r else 0) =
+      ∑ a ∈ Icc 1 x, ∑ b ∈ Icc 1 x, if a * b * d = x then F a * G b * r else 0 := by
+  calc _ = ∑ y ∈ Icc 1 x, ∑ a ∈ Icc 1 x, ∑ b ∈ Icc 1 x,
+        if a * b = y then (if a * b * d = x then F a * G b * r else 0) else 0 := by
+        refine sum_congr rfl fun y hy => ?_
+        obtain ⟨hy1, hyx⟩ := mem_Icc.mp hy
+        rw [mul_apply_Icc F G hy1, sum_Icc_extend (fun a b => F a * G b) hyx]
+        by_cases h : y * d = x
+        · simp only [ite_eq_left h, sum_mul, ite_mul, zero_mul]
+          exact sum_congr rfl fun a _ => sum_congr rfl fun b _ => ite_congr rfl
+            (fun hab => by rw [hab, ite_eq_left h]) fun _ => rfl
+        · rw [ite_eq_right h]
+          refine (sum_eq_zero fun a _ => sum_eq_zero fun b _ => ?_).symm
+          split_ifs with hab hx <;> first | rfl | exact absurd (hab ▸ hx) h
+    _ = _ := by
+        rw [sum_comm]
+        refine sum_congr rfl fun a ha => ?_
+        rw [sum_comm]
+        refine sum_congr rfl fun b hb => ?_
+        rw [sum_ite_eq, ite_eq_left_iff]
+        refine fun hab => (ite_eq_right fun h => hab (mem_Icc.mpr ⟨Nat.mul_le_mul
+          (mem_Icc.mp ha).1 (mem_Icc.mp hb).1, ?_⟩)).symm
+        exact h ▸ Nat.le_mul_of_pos_right _ hd
+
 /-- The fourfold convolution as a constrained fourfold sum. -/
 private lemma mul4_apply_Icc (F G H K : ArithmeticFunction ℝ) {x : ℕ} (hx : 1 ≤ x) :
     (F * G * H * K) x = ∑ a ∈ Icc 1 x, ∑ b ∈ Icc 1 x, ∑ c ∈ Icc 1 x, ∑ d ∈ Icc 1 x,
       if a * b * c * d = x then F a * G b * H c * K d else 0 := by
-  set I := Icc 1 x with hI
-  -- the innermost convolution, extended to `Icc 1 x`
-  have h2 : ∀ z ∈ I, (F * G) z = ∑ a ∈ I, ∑ b ∈ I, if a * b = z then F a * G b else 0 := by
-    intro z hz
-    have hz' := mem_Icc.mp hz
-    rw [mul_apply_Icc F G hz'.1, sum_Icc_extend (fun a b => F a * G b) hz'.2]
-  have h3 : ∀ y ∈ I, (F * G * H) y = ∑ z ∈ I, ∑ c ∈ I, if z * c = y then
-      (∑ a ∈ I, ∑ b ∈ I, if a * b = z then F a * G b else 0) * H c else 0 := by
-    intro y hy
-    have hy' := mem_Icc.mp hy
-    rw [mul_apply_Icc (F * G) H hy'.1, sum_Icc_extend (fun z c => (F * G) z * H c) hy'.2]
-    refine sum_congr rfl fun z hz => sum_congr rfl fun c _ => ?_
-    split_ifs
-    · rw [h2 z hz]
-    · rfl
-  rw [mul_apply_Icc (F * G * H) K hx]
-  have step : ∀ y ∈ I, ∀ d ∈ I, (if y * d = x then (F * G * H) y * K d else 0) =
-      ∑ z ∈ I, ∑ c ∈ I, ∑ a ∈ I, ∑ b ∈ I,
-        if y * d = x ∧ z * c = y ∧ a * b = z then F a * G b * H c * K d else 0 := by
-    intro y hy d hd
-    split_ifs with hyd
-    · rw [h3 y hy, sum_mul]
-      refine sum_congr rfl fun z _ => ?_
-      rw [sum_mul]
-      refine sum_congr rfl fun c _ => ?_
-      split_ifs with hzc
-      · simp only [sum_mul]
-        refine sum_congr rfl fun a _ => sum_congr rfl fun b _ => ?_
-        by_cases hab : a * b = z
-        · rw [ite_eq_left hab, ite_eq_left ⟨hyd, hzc, hab⟩]
-        · rw [ite_eq_right hab, ite_eq_right (fun h => hab h.2.2)]
-          ring
-      · rw [zero_mul]
-        symm
-        refine sum_eq_zero fun a _ => sum_eq_zero fun b _ => ?_
-        rw [ite_eq_right (fun h => hzc h.2.1)]
-    · symm
-      refine sum_eq_zero fun z _ => sum_eq_zero fun c _ => sum_eq_zero fun a _ =>
-        sum_eq_zero fun b _ => ?_
-      rw [ite_eq_right (fun h => hyd h.1)]
-  rw [sum_congr rfl fun y hy => sum_congr rfl fun d hd => step y hy d hd]
-  -- collapse `y = z c` and `z = a b`
-  have cy : ∀ d ∈ I, ∀ z ∈ I, ∀ c ∈ I, ∀ a ∈ I, ∀ b ∈ I,
-      ∑ y ∈ I, (if y * d = x ∧ z * c = y ∧ a * b = z then F a * G b * H c * K d else 0) =
-        if z * c * d = x ∧ a * b = z then F a * G b * H c * K d else 0 := by
-    intro d hd z hz c hc a ha b hb
-    rw [sum_eq_single (z * c)]
-    · simp only [true_and]
-    · intro y _ hy
-      rw [ite_eq_right (fun h => hy h.2.1.symm)]
-    · intro hzc
-      rw [ite_eq_right]
-      rintro ⟨h1, h2⟩
-      apply hzc
-      have hd1 := (mem_Icc.mp hd).1
-      rw [mem_Icc]
-      constructor
-      · have : z * c ≠ 0 := fun h0 => by rw [h0, zero_mul] at h1; omega
-        omega
-      · rw [← h1]; exact Nat.le_mul_of_pos_right _ (by omega)
-  have cz : ∀ d ∈ I, ∀ c ∈ I, ∀ a ∈ I, ∀ b ∈ I,
-      ∑ z ∈ I, (if z * c * d = x ∧ a * b = z then F a * G b * H c * K d else 0) =
-        if a * b * c * d = x then F a * G b * H c * K d else 0 := by
-    intro d hd c hc a ha b hb
-    rw [sum_eq_single (a * b)]
-    · simp only [and_true]
-    · intro z _ hz
-      rw [ite_eq_right (fun h => hz h.2.symm)]
-    · intro hab
-      rw [ite_eq_right]
-      intro h
-      apply hab
-      have hd1 := (mem_Icc.mp hd).1
-      have hc1 := (mem_Icc.mp hc).1
-      rw [mem_Icc]
-      constructor
-      · have : a * b ≠ 0 := fun h0 => by rw [h0, zero_mul, zero_mul] at h; omega
-        omega
-      · rw [← h.1]; exact Nat.le_mul_of_pos_right _ (by omega) |>.trans
-          (Nat.le_mul_of_pos_right _ (by omega))
-  calc ∑ y ∈ I, ∑ d ∈ I, ∑ z ∈ I, ∑ c ∈ I, ∑ a ∈ I, ∑ b ∈ I,
-        (if y * d = x ∧ z * c = y ∧ a * b = z then F a * G b * H c * K d else 0)
-      = ∑ d ∈ I, ∑ z ∈ I, ∑ c ∈ I, ∑ a ∈ I, ∑ b ∈ I, ∑ y ∈ I,
-        (if y * d = x ∧ z * c = y ∧ a * b = z then F a * G b * H c * K d else 0) := by
-        rw [sum_comm]
-        refine sum_congr rfl fun d _ => ?_
-        rw [sum_comm]
-        refine sum_congr rfl fun z _ => ?_
-        rw [sum_comm]
-        refine sum_congr rfl fun c _ => ?_
-        rw [sum_comm]
-        refine sum_congr rfl fun a _ => ?_
-        rw [sum_comm]
-    _ = ∑ d ∈ I, ∑ z ∈ I, ∑ c ∈ I, ∑ a ∈ I, ∑ b ∈ I,
-        (if z * c * d = x ∧ a * b = z then F a * G b * H c * K d else 0) :=
-        sum_congr rfl fun d hd => sum_congr rfl fun z hz => sum_congr rfl fun c hc =>
-          sum_congr rfl fun a ha => sum_congr rfl fun b hb => cy d hd z hz c hc a ha b hb
-    _ = ∑ d ∈ I, ∑ c ∈ I, ∑ a ∈ I, ∑ b ∈ I, ∑ z ∈ I,
-        (if z * c * d = x ∧ a * b = z then F a * G b * H c * K d else 0) := by
-        refine sum_congr rfl fun d _ => ?_
-        rw [sum_comm]
-        refine sum_congr rfl fun c _ => ?_
-        rw [sum_comm]
-        refine sum_congr rfl fun a _ => ?_
-        rw [sum_comm]
-    _ = ∑ d ∈ I, ∑ c ∈ I, ∑ a ∈ I, ∑ b ∈ I,
-        (if a * b * c * d = x then F a * G b * H c * K d else 0) :=
-        sum_congr rfl fun d hd => sum_congr rfl fun c hc => sum_congr rfl fun a ha =>
-          sum_congr rfl fun b hb => cz d hd c hc a ha b hb
-    _ = ∑ a ∈ I, ∑ b ∈ I, ∑ c ∈ I, ∑ d ∈ I,
-        (if a * b * c * d = x then F a * G b * H c * K d else 0) := by
-        rw [sum_comm]
-        exact (sum_swap_pairs I (fun a b c d =>
-          if a * b * c * d = x then F a * G b * H c * K d else 0)).symm
+  rw [mul_apply_Icc _ _ hx, sum_comm, sum_swap_pairs]
+  refine (sum_congr rfl fun d hd => ?_).trans sum_comm
+  have hd1 := (mem_Icc.mp hd).1
+  rw [sum_mul_apply_Icc _ _ hd1, sum_comm]
+  refine sum_congr rfl fun c hc => ?_
+  simp only [mul_assoc _ c d, mul_assoc _ (H c) (K d)]
+  exact sum_mul_apply_Icc F G (Nat.mul_le_mul (mem_Icc.mp hc).1 hd1) (H c * K d)
 
 open Classical in
 /-- The explicit coefficients with `k ≤ X`. -/
@@ -3035,6 +2823,8 @@ private lemma coefA_eq_coefF {q f X x : ℕ} (hq : q ≠ 0) (hx : 1 ≤ x) (hxX 
     have h4 : d ≤ c * a * (d * b) := by
       nlinarith [Nat.one_le_iff_ne_zero.mpr (show c * a * b ≠ 0 by positivity)]
     omega
+  have hA0 : ∀ c, c ∉ D → hA q f c = 0 := fun c hc =>
+    ite_eq_right fun h => hc (Nat.mem_divisors.mpr ⟨h.2.1, hq⟩)
   have hD1 : ∀ c ∈ D, 1 ≤ c := fun c hc => Nat.pos_of_mem_divisors hc
   have hIX1 : ∀ a ∈ IX, 1 ≤ a := fun a ha => (mem_Icc.mp ha).1
   have hI1 : ∀ a ∈ I, 1 ≤ a := fun a ha => (mem_Icc.mp ha).1
@@ -3051,21 +2841,13 @@ private lemma coefA_eq_coefF {q f X x : ℕ} (hq : q ≠ 0) (hx : 1 ≤ x) (hxX 
         · intro d hd hdD
           exact key a ha b hb c hc d hd (Nat.dvd_of_mem_divisors hcD) (Nat.dvd_of_mem_divisors hdD)
         · intro d hd hdD
-          have hnd : ¬ d ∣ q := fun h => hdD (Nat.mem_divisors.mpr ⟨h, hq⟩)
-          have h0 : hA q f d = 0 := by
-            simp only [hA, ArithmeticFunction.coe_mk]
-            rw [ite_eq_right (fun h => hnd h.2.1)]
-          rw [h0, mul_zero, ite_self]
+          rw [hA0 d hdD, mul_zero, ite_self]
         · intro d hdD hdI
           rw [ite_eq_right (fun h => big a b c d (hI1 a ha) (hI1 b hb) (hI1 c hc) (hD1 d hdD)
             (Or.inr (Or.inr (Or.inr (notI d (hD1 d hdD) hdI)))) h.2), mul_zero]
       · intro c hc hcD
-        have hnc : ¬ c ∣ q := fun h => hcD (Nat.mem_divisors.mpr ⟨h, hq⟩)
-        have h0 : hA q f c = 0 := by
-          simp only [hA, ArithmeticFunction.coe_mk]
-          rw [ite_eq_right (fun h => hnc h.2.1)]
         refine sum_eq_zero fun d _ => ?_
-        rw [h0, mul_zero, zero_mul, ite_self]
+        rw [hA0 c hcD, mul_zero, zero_mul, ite_self]
       · intro c hcD hcI
         refine sum_eq_zero fun d hd => ?_
         rw [ite_eq_right (fun h => big a b c d (hI1 a ha) (hI1 b hb) (hD1 c hcD) (hD1 d hd)
@@ -3276,9 +3058,7 @@ private lemma abs_diagSum'_sub_diagPartial_le {q f ℓ X : ℕ} (hq : q ≠ 0)
     simp only [hJ, mem_product, mem_Icc] at hi
     have hk : (0 : ℝ) < i.2 := by exact_mod_cast hi.2.1
     rw [wt', abs_div, Nat.abs_cast]
-    have hμ : |(ArithmeticFunction.moebius i.1 : ℝ)| ≤ 1 := by
-      exact_mod_cast ArithmeticFunction.abs_moebius_le_one
-    exact div_le_div_of_nonneg_right hμ hk.le
+    exact div_le_div_of_nonneg_right (abs_moebius_cast_le_one _) hk.le
   have hidx : ∀ i ∈ J, i ∉ idx q f → h < i.2 := by
     intro i hi hni
     simp only [hJ, mem_product, mem_Icc] at hi
@@ -3724,7 +3504,7 @@ private lemma diagSum'_sub_tsum_bound (ℓ : ℕ) {ε : ℝ} (hε : 0 < ε) :
       fun X hX => hbound X (by omega)⟩)
   refine hlim.trans ?_
   -- the final arithmetic
-  have hcard : (q.divisors.card : ℝ) ≤ C₁ * (q : ℝ) ^ η := hdiv q (by omega)
+  have hcard : (q.divisors.card : ℝ) ≤ C₁ * (q : ℝ) ^ η := hdiv q
   have hqη : (1 : ℝ) ≤ (q : ℝ) ^ η := Real.one_le_rpow hqR hη0.le
   have hh1 : (f : ℝ) / 2 ≤ (h : ℝ) + 1 := by
     obtain ⟨m, hm⟩ := hfodd
@@ -3919,9 +3699,7 @@ private lemma abs_primCount_le (f : ℕ) : |primCount f| ≤ f := by
     _ ≤ ∑ d ∈ f.divisors, (d.totient : ℝ) := by
         refine sum_le_sum fun d _ => ?_
         rw [abs_mul, Nat.abs_cast]
-        have h : |(ArithmeticFunction.moebius (f / d) : ℝ)| ≤ 1 := by
-          have := ArithmeticFunction.abs_moebius_le_one (n := f / d)
-          exact_mod_cast this
+        have h := abs_moebius_cast_le_one (f / d)
         nlinarith [Nat.cast_nonneg (α := ℝ) d.totient, abs_nonneg
           ((ArithmeticFunction.moebius (f / d) : ℝ))]
     _ = f := by exact_mod_cast Nat.sum_totient f
@@ -3932,7 +3710,7 @@ private lemma primSum_approx (ℓ : ℕ) {ε : ℝ} (hε : 0 < ε) :
       ‖primSum q f ℓ - (primMain q f ℓ : ℂ)‖ ≤ C * (q : ℝ) ^ (2 + ε) * (f : ℝ) ^ 2 := by
   obtain ⟨C₃, hC₃, hoff⟩ := congSum_offDiag_bound ℓ (half_pos hε)
   obtain ⟨C₄, hC₄, hdiag⟩ := diagSum_approx ℓ (half_pos hε)
-  obtain ⟨C₂, hC₂, hdiv⟩ := card_divisors_le_rpow (half_pos hε)
+  obtain ⟨C₂, hC₂, hdiv⟩ := exists_card_divisors_le_mul_rpow (half_pos hε)
   refine ⟨C₄ / 2 + C₃ * C₂, by positivity, fun q f hq hodd hfq => ?_⟩
   have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast (show 1 ≤ q by omega)
   have hf0 : 0 < f := Nat.pos_of_dvd_of_pos hfq (by omega)
@@ -3987,8 +3765,7 @@ private lemma primSum_approx (ℓ : ℕ) {ε : ℝ} (hε : 0 < ε) :
       have had : |a d| ≤ d := by
         simp only [a]
         rw [abs_mul, Nat.abs_cast]
-        have h : |(ArithmeticFunction.moebius (f / d) : ℝ)| ≤ 1 := by
-          exact_mod_cast ArithmeticFunction.abs_moebius_le_one
+        have h := abs_moebius_cast_le_one (f / d)
         have ht : (d.totient : ℝ) ≤ d := by exact_mod_cast Nat.totient_le d
         nlinarith [Nat.cast_nonneg (α := ℝ) d.totient, abs_nonneg
           ((ArithmeticFunction.moebius (f / d) : ℝ))]
@@ -4009,7 +3786,7 @@ private lemma primSum_approx (ℓ : ℕ) {ε : ℝ} (hε : 0 < ε) :
           ring
       _ ≤ (C₂ * (q : ℝ) ^ (ε / 2)) * (C₃ * (q : ℝ) ^ (2 + ε / 2) * (f : ℝ) ^ 2) := by
           gcongr
-          calc (f.divisors.card : ℝ) ≤ C₂ * (f : ℝ) ^ (ε / 2) := hdiv f hf0
+          calc (f.divisors.card : ℝ) ≤ C₂ * (f : ℝ) ^ (ε / 2) := hdiv f
             _ ≤ C₂ * (q : ℝ) ^ (ε / 2) := by gcongr
       _ = C₃ * C₂ * ((q : ℝ) ^ (ε / 2) * (q : ℝ) ^ (2 + ε / 2)) * (f : ℝ) ^ 2 := by ring
       _ = C₃ * C₂ * (q : ℝ) ^ (2 + ε) * (f : ℝ) ^ 2 := by
@@ -4046,30 +3823,25 @@ private lemma primCount_mul {m n : ℕ} (h : m.Coprime n) :
 private lemma primCount_prime_pow {p : ℕ} (hp : p.Prime) (b : ℕ) :
     primCount (p ^ b) = if b = 0 then 1 else if b = 1 then (p : ℝ) - 2
       else (p : ℝ) ^ (b - 2) * ((p : ℝ) - 1) ^ 2 := by
-  rw [primCount_eq, ArithmeticFunction.mul_apply,
-    Nat.sum_divisorsAntidiagonal (fun a b =>
-      totientA a * (ArithmeticFunction.moebius : ArithmeticFunction ℝ) b),
-    Nat.divisors_prime_pow hp, sum_map]
-  simp only [Function.Embedding.coeFn_mk, totientA, ArithmeticFunction.coe_mk,
-    ArithmeticFunction.intCoe_apply]
+  rw [primCount_eq, mul_apply_prime_pow _ _ hp]
+  simp only [totientA, ArithmeticFunction.coe_mk, ArithmeticFunction.intCoe_apply]
   have hμ (j : ℕ) : (ArithmeticFunction.moebius (p ^ j) : ℝ) =
       if j = 0 then 1 else if j = 1 then -1 else 0 := by
     rcases j with _ | j
     · simp
     · rw [ArithmeticFunction.moebius_apply_prime_pow hp (by omega)]
       split_ifs <;> simp_all
-  have hdiv (i : ℕ) (hi : i ≤ b) : p ^ b / p ^ i = p ^ (b - i) := Nat.pow_div hi hp.pos
   rcases b with _ | _ | c
   · simp
-  · rw [sum_range_succ, sum_range_one, hdiv 0 (by omega), hdiv 1 le_rfl, hμ, hμ]
+  · rw [sum_range_succ, sum_range_one, hμ, hμ]
     simp [Nat.totient_prime hp, Nat.cast_sub hp.one_lt.le]
     ring
   · rw [sum_range_succ, sum_range_succ]
     have hzero : ∑ i ∈ range (c + 1), ((p ^ i).totient : ℝ) *
-        (ArithmeticFunction.moebius (p ^ (c + 2) / p ^ i) : ℝ) = 0 := by
+        (ArithmeticFunction.moebius (p ^ (c + 2 - i)) : ℝ) = 0 := by
       refine sum_eq_zero fun i hi => ?_
       have hi' : i ≤ c := Nat.lt_succ_iff.mp (mem_range.mp hi)
-      rw [hdiv i (by omega), hμ]
+      rw [hμ]
       have h1 : c + 2 - i ≠ 0 := by omega
       have h2 : c + 2 - i ≠ 1 := by omega
       simp [h1, h2]
@@ -4081,7 +3853,7 @@ private lemma primCount_prime_pow {p : ℕ} (hp : p.Prime) (b : ℕ) :
       rw [Nat.totient_prime_pow hp (by omega)]
       push_cast [Nat.cast_sub hp.one_lt.le]
       simp
-    rw [hzero, hdiv (c + 1) (by omega), hdiv (c + 2) le_rfl, hμ, hμ, t1, t2]
+    rw [hzero, hμ, hμ, t1, t2]
     have e1 : c + 2 - (c + 1) = 1 := by omega
     rw [e1, Nat.sub_self]
     simp only [one_ne_zero, ite_false, ite_true, show c + 1 + 1 ≠ 0 by omega,
@@ -4090,28 +3862,7 @@ private lemma primCount_prime_pow {p : ℕ} (hp : p.Prime) (b : ℕ) :
 
 private lemma sum_divisors_mul_of_coprime {a b : ℕ} (h : a.Coprime b) (F : ℕ → ℝ) :
     ∑ f ∈ (a * b).divisors, F f = ∑ d ∈ a.divisors, ∑ e ∈ b.divisors, F (d * e) := by
-  rw [← sum_product']
-  symm
-  refine Finset.sum_nbij' (fun x => x.1 * x.2) (fun f => (f.gcd a, f.gcd b)) (fun x hx => ?_)
-    (fun f hf => ?_) (fun x hx => ?_) (fun f hf => ?_) (fun _ _ => rfl)
-  · simp only [mem_product, Nat.mem_divisors] at hx ⊢
-    exact ⟨mul_dvd_mul hx.1.1 hx.2.1, mul_ne_zero hx.1.2 hx.2.2⟩
-  · simp only [mem_product, Nat.mem_divisors] at hf ⊢
-    have hab := hf.2
-    exact ⟨⟨Nat.gcd_dvd_right _ _, left_ne_zero_of_mul hab⟩,
-      ⟨Nat.gcd_dvd_right _ _, right_ne_zero_of_mul hab⟩⟩
-  · simp only [mem_product, Nat.mem_divisors] at hx
-    obtain ⟨⟨hd, ha⟩, ⟨he, hb⟩⟩ := hx
-    have hea : x.2.Coprime a := (h.symm.coprime_dvd_left he)
-    have hdb : x.1.Coprime b := (h.coprime_dvd_left hd)
-    ext
-    · simp only
-      rw [Nat.Coprime.gcd_mul_right_cancel x.1 hea, Nat.gcd_eq_left hd]
-    · simp only
-      rw [Nat.Coprime.gcd_mul_left_cancel x.2 hdb, Nat.gcd_eq_left he]
-  · simp only [Nat.mem_divisors] at hf
-    simp only
-    rw [← Nat.Coprime.gcd_mul f h, Nat.gcd_eq_left hf.1]
+  rw [Nat.divisors_mul, Finset.mul_def, sum_image h.mul_injOn_divisors, sum_product]
 
 private lemma localRatio_one {p : ℕ} (hp : p.Prime) : localRatio p 1 =
     2 * ((p : ℝ) - 1) ^ 3 * (3 * p + 1) / ((p : ℝ) ^ 2 * ((p : ℝ) ^ 2 + 1)) := by
@@ -4259,7 +4010,7 @@ public theorem odd_character_twisted_weighted_sum_fourth_moment (ℓ : ℕ) {ε 
         (xuZhangConstant q * (3 * ℓ + 5) * (q : ℝ) ^ 3 * (q.totient : ℝ) ^ 4 /
           (72 * 2 ^ (ℓ + 1)) : ℝ)‖ ≤ C * (q : ℝ) ^ (6 + ε) := by
   obtain ⟨C₁, hC₁, hprim⟩ := primSum_approx ℓ (half_pos hε)
-  obtain ⟨C₂, hC₂, hdiv⟩ := card_divisors_le_rpow (half_pos hε)
+  obtain ⟨C₂, hC₂, hdiv⟩ := exists_card_divisors_le_mul_rpow (half_pos hε)
   refine ⟨C₁ * C₂, fun q hq hodd => ?_⟩
   have hq0 : (0 : ℝ) < q := by exact_mod_cast (show 0 < q by omega)
   rw [twisted_moment_eq_sum_primSum ℓ hq hodd, ← sum_primMain ℓ hq]
@@ -4290,7 +4041,7 @@ public theorem odd_character_twisted_weighted_sum_fourth_moment (ℓ : ℕ) {ε 
     _ = (q.divisors.card : ℝ) * (C₁ * (q : ℝ) ^ (6 + ε / 2)) := by
       rw [sum_const, nsmul_eq_mul]
     _ ≤ (C₂ * (q : ℝ) ^ (ε / 2)) * (C₁ * (q : ℝ) ^ (6 + ε / 2)) :=
-      mul_le_mul_of_nonneg_right (hdiv q (by omega)) (by positivity)
+      mul_le_mul_of_nonneg_right (hdiv q) (by positivity)
     _ = C₁ * C₂ * (q : ℝ) ^ (6 + ε) := by
       rw [show C₂ * (q : ℝ) ^ (ε / 2) * (C₁ * (q : ℝ) ^ (6 + ε / 2)) =
           C₁ * C₂ * ((q : ℝ) ^ (ε / 2) * (q : ℝ) ^ (6 + ε / 2)) by ring,
