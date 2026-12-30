@@ -5,23 +5,23 @@ Let $K$ be a convex body in $\mathbb R^3$ with smooth boundary and $B(0,\varepsi
 ## Depends on
 
 - [Convex bodies in $\mathbb{R}^n$](../convex-bodies/hyperplane-sections/hyperplane-slicing-problem/is-convex-body.md)
+- [Smooth regular surface chart](../../differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/smooth-embedded-surface-patches/is-surface-chart.md), for the smooth boundary
 - [Induced length distance](../../metric-geometry/geodesics-in-metric-spaces/induced-length-metric-and-length-spaces/induced-length-edist.md)
 - [Geodesic segment](../../metric-geometry/geodesics-in-metric-spaces/is-geodesic-segment.md)
 
 ## Proof depends on
 
-- [Orienting a smooth surface in three-space](../../differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/orientation-of-an-embedded-surface.md)
-- [Comparing the bending of sheets in one-sided contact](../../differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/support-comparison.md)
-- [Following a great circle past its shortest arc](../../differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/round-sphere-paths/great-circle-motion.md)
+- [Hahn–Banach separation of an open convex set from a disjoint convex set](../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-separation.md), for a supporting plane at a boundary point
+- [Riesz representation theorem for Hilbert spaces](../../../Analysis/hilbert-spaces/riesz-representation-hilbert.md), for the normal of that plane
+- [Nearest-point criterion on a convex set](../../../Analysis/hilbert-spaces/hilbert-projection-theorem/nearest-point-criterion-on-a-convex-set.md)
 - [Nearest points coincide with the convex projection](../../../Analysis/hilbert-spaces/hilbert-projection-theorem/convex-projection-eq-of-is-nearest-point.md)
 - [Variational inequality for the convex projection](../../../Analysis/hilbert-spaces/hilbert-projection-theorem/convex-projection-variational.md)
 - [The convex projection is $1$-Lipschitz](../../../Analysis/hilbert-spaces/hilbert-projection-theorem/lipschitz-with-convex-projection.md)
+- [Great Circle Curve mem sphere](../../differential-geometry/differentiable-manifolds/riemannian-geometry/geodesics-of-the-round-sphere/great-circle-curve-mem-sphere.md), for an arc on the unit sphere
+- [Cont Diff great Circle Curve](../../differential-geometry/differentiable-manifolds/riemannian-geometry/geodesics-of-the-round-sphere/cont-diff-great-circle-curve.md), for its smoothness
+- [Great Circle Curve speed](../../differential-geometry/differentiable-manifolds/riemannian-geometry/geodesics-of-the-round-sphere/great-circle-curve-speed.md), for its speed
+- [Length of a $C^1$ curve](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md), for its length
 - [The length distance is at most the length of any path](../../metric-geometry/geodesics-in-metric-spaces/induced-length-metric-and-length-spaces/induced-length-edist-le-e-variation-on.md)
-
-## Expansion
-
-- At each $x\in\partial K$, obtain a supporting plane for the closed convex set $K$ (Lemma A.18, p. 179). Show that smoothness makes this the tangent plane, so the outward unit normal $N(x)$ satisfies $\langle z-x,N(x)\rangle\le 0$ for every $z\in K$.
-- Lift each endpoint $x$ along its outward normal ray to the unit sphere. Use the support inequality to show that the lift projects back to $x$ under nearest-point projection onto $K$. Verify that the entire connecting arc projects into the boundary. Compare lengths using a shorter great-circle arc, allowing either semicircle for antipodal lifts.
 
 ## Sources
 
