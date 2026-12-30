@@ -127,16 +127,16 @@ private theorem cos_nat_mul_eq_cosZ (n : ℕ) (a : ZMod N) :
   push_cast
   ring_nf
 
+private theorem angle_neg_val {a : ZMod N} (ha : a ≠ 0) :
+    2 * π * (-a).val / N = 2 * π - 2 * π * a.val / N := by
+  rw [ZMod.neg_val, ite_eq_right ha, Nat.cast_sub a.val_lt.le]
+  have hN : (N : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne N
+  field_simp
+
 private theorem cosZ_neg (a : ZMod N) : cosZ (-a) = cosZ a := by
-  unfold cosZ
-  rw [ZMod.neg_val]
-  split_ifs with h
-  · subst h; simp
-  · have hle : a.val ≤ N := (ZMod.val_lt a).le
-    have hN : (N : ℝ) ≠ 0 := by exact_mod_cast (NeZero.ne N)
-    rw [Nat.cast_sub hle, show 2 * π * ((N : ℝ) - (a.val : ℝ)) / N = 2 * π - 2 * π * (a.val : ℝ) /
-      N by
-      field_simp, Real.cos_two_pi_sub]
+  by_cases ha : a = 0
+  · simp [ha]
+  · rw [cosZ, angle_neg_val ha, Real.cos_two_pi_sub, cosZ]
 
 end Ws47.BSpan
 
@@ -412,15 +412,9 @@ variable {N : ℕ} [NeZero N]
 private noncomputable def sinZ (a : ZMod N) : ℝ := Real.sin (2 * π * a.val / N)
 
 private theorem sinZ_neg (a : ZMod N) : sinZ (-a) = -sinZ a := by
-  unfold sinZ
-  rw [ZMod.neg_val]
-  split_ifs with h
-  · subst h; simp
-  · have hle : a.val ≤ N := (ZMod.val_lt a).le
-    have hN : (N : ℝ) ≠ 0 := by exact_mod_cast (NeZero.ne N)
-    rw [Nat.cast_sub hle, show 2 * π * ((N : ℝ) - (a.val : ℝ)) / N = 2 * π - 2 * π * (a.val : ℝ) /
-      N by
-      field_simp, Real.sin_two_pi_sub]
+  by_cases ha : a = 0
+  · simp [ha, sinZ]
+  · rw [sinZ, angle_neg_val ha, Real.sin_two_pi_sub, sinZ]
 
 private theorem stdAddChar_eq_cosZ_add_sinZ (a : ZMod N) :
     (ZMod.stdAddChar a : ℂ) = (cosZ a : ℂ) + (sinZ a : ℂ) * Complex.I := by
@@ -604,9 +598,8 @@ private theorem sum_zmod_eq_sum_range {β : Type*} [AddCommMonoid β] (N : ℕ) 
 private theorem periodic_shift {β : Type*} (M : ℕ) (h : ℕ → β) (hper : ∀ n, h (n + M) = h n)
     (k n : ℕ) :
     h (k * M + n) = h n := by
-  induction k with
-  | zero => simp
-  | succ k ihk => rw [Nat.succ_mul, show k * M + M + n = (k * M + n) + M by ring, hper, ihk]
+  rw [add_comm]
+  exact Function.Periodic.nat_mul (show Function.Periodic h M from hper) k n
 
 private theorem sum_range_mul_of_periodic {β : Type*} [AddCommMonoid β] (M g : ℕ) (h : ℕ → β)
     (hper : ∀ n, h (n + M) = h n) : ∑ n ∈ range (g * M), h n = g • ∑ n ∈ range M, h n := by
@@ -634,41 +627,27 @@ private theorem emod_progression (p₀ g k : ℤ) (M : ℕ) (hp₀ : 0 ≤ p₀)
       _ < g + g * (M - 1) := by linarith
       _ = g * M := by ring
 
+private theorem val_add_natCast_mul {M : ℕ} [NeZero M] (c u : ℤ) (n : ℕ) :
+    (((c : ZMod M) + n * (u : ZMod M)).val : ℤ) = (c + n * u) % M := by
+  simpa only [Int.cast_add, Int.cast_mul, Int.cast_natCast] using
+    (ZMod.val_intCast (n := M) (c + n * u))
+
 private theorem sum_range_affine_unit (M : ℕ) (hM : 0 < M) (c u : ℤ) (hu : IsCoprime u M)
     (φ : ℤ → ℤ) :
     ∑ n ∈ range M, φ ((c + n * u) % M) = ∑ n ∈ range M, φ n := by
-  haveI : NeZero M := ⟨Nat.pos_iff_ne_zero.mp hM⟩
-
-  have hL : ∀ n : ℕ, φ ((c + n * u) % M) = (fun σ : ZMod M => φ (σ.val : ℤ)) ((c : ZMod M) + (n :
-    ZMod M) * (u : ZMod M)) := by
-    intro n
-    simp only
-    congr 1
-    rw [show ((c : ZMod M) + (n : ZMod M) * (u : ZMod M)) = ((c + n * u : ℤ) : ZMod M) by
-      push_cast; ring,
-      ZMod.val_intCast]
-  have hR : ∀ n ∈ range M, φ n = (fun σ : ZMod M => φ (σ.val : ℤ)) (n : ZMod M) := by
-    intro n hn
-    simp only
-    rw [ZMod.val_natCast_of_lt (mem_range.mp hn)]
-
-  have hunit : IsUnit (u : ZMod M) := by
-    obtain ⟨a, b, hab⟩ := hu
-    refine isUnit_iff_exists_inv.mpr ⟨(a : ZMod M), ?_⟩
-    have := congrArg (fun z : ℤ => (z : ZMod M)) hab
-    push_cast at this
-    rw [ZMod.natCast_self, mul_zero, add_zero, mul_comm] at this
-    exact this
+  have : NeZero M := ⟨hM.ne'⟩
+  have hunit := (ZMod.isUnit_intCast_iff_isCoprime u M).mpr hu.symm
   let e : ZMod M ≃ ZMod M := (hunit.unit.mulRight).trans (Equiv.addLeft (c : ZMod M))
-  set ψ : ZMod M → ℤ := fun σ => φ (σ.val : ℤ) with hψ
+  let ψ : ZMod M → ℤ := fun σ => φ (σ.val : ℤ)
   calc ∑ n ∈ range M, φ ((c + n * u) % M)
-      = ∑ n ∈ range M, ψ ((c : ZMod M) + (n : ZMod M) * (u : ZMod M)) := sum_congr rfl fun n _ =>
-        hL n
+      = ∑ n ∈ range M, ψ ((c : ZMod M) + (n : ZMod M) * (u : ZMod M)) :=
+        sum_congr rfl fun n _ => congrArg φ (val_add_natCast_mul c u n).symm
     _ = ∑ σ : ZMod M, ψ ((c : ZMod M) + σ * (u : ZMod M)) :=
         (sum_zmod_eq_sum_range M (fun σ => ψ ((c : ZMod M) + σ * (u : ZMod M)))).symm
     _ = ∑ σ : ZMod M, ψ σ := Fintype.sum_equiv e _ _ fun σ => by simp [e]
     _ = ∑ n ∈ range M, ψ (n : ZMod M) := sum_zmod_eq_sum_range M ψ
-    _ = ∑ n ∈ range M, φ n := sum_congr rfl fun n hn => (hR n hn).symm
+    _ = ∑ n ∈ range M, φ n := sum_congr rfl fun n hn => by
+      simp only [ψ, ZMod.val_natCast_of_lt (mem_range.mp hn)]
 
 private theorem sum_zmod_comp_val_affine (N g M : ℕ) [NeZero N] (hN : N = g * M) (hg : 0 < g)
     (hM : 0 < M) (p r : ℤ) (hgr : (g : ℤ) ∣ r) (hcop : IsCoprime (r / g) (M : ℤ)) (F : ℤ → ℤ) :
@@ -699,9 +678,7 @@ private theorem sum_zmod_comp_val_affine (N g M : ℕ) [NeZero N] (hN : N = g * 
   have hval : ∀ n : ℕ, h n = F (p % g + g * ((p / g + n * r') % M)) := by
     intro n
     simp only [hh]
-    rw [show ((p : ZMod N) + (n : ZMod N) * (r : ZMod N)) = ((p + n * r : ℤ) : ZMod N) by
-      push_cast; ring,
-      ZMod.val_intCast, hN]
+    rw [val_add_natCast_mul, hN]
     push_cast
     have : p + n * r = p % g + g * (p / g + n * r') := by rw [hr']; linear_combination hp
     rw [this, emod_progression _ _ _ M (Int.emod_nonneg p (by exact_mod_cast hg.ne'))
@@ -972,19 +949,10 @@ private theorem sum_sum_W_linear (x y a b : ZMod N) (hab : a * x + b * y = 1) :
   set F : ZMod N → ℤ := fun u => ∑ r : ZMod N, ∑ s : ZMod N, W N (r * x + s * y + u).val with hF
   have hshift : ∀ u, F u = F 0 := by
     intro u
-    simp only [hF]
-
-    have e1 : ∑ r : ZMod N, ∑ s : ZMod N, W N ((r + u * a) * x + (s + u * b) * y + 0).val =
-        ∑ r : ZMod N, ∑ s : ZMod N, W N (r * x + s * y + 0).val := by
-      rw [Fintype.sum_equiv (Equiv.addRight (u * a))
-        (fun r => ∑ s : ZMod N, W N ((r + u * a) * x + (s + u * b) * y + 0).val)
-        (fun r => ∑ s : ZMod N, W N (r * x + (s + u * b) * y + 0).val) (fun r => rfl)]
-      refine Finset.sum_congr rfl fun r _ => ?_
-      exact Fintype.sum_equiv (Equiv.addRight (u * b))
-        (fun s => W N (r * x + (s + u * b) * y + 0).val) (fun s => W N (r * x + s * y + 0).val)
-          (fun s => rfl)
-    rw [← e1]
-    refine Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun s _ => ?_
+    simp only [hF, add_zero]
+    refine Fintype.sum_equiv (Equiv.addRight (u * a)) _ _ fun r => ?_
+    refine Fintype.sum_equiv (Equiv.addRight (u * b)) _ _ fun s => ?_
+    simp only [Equiv.coe_addRight]
     congr 2
     linear_combination (-u) * hab
   have havg : ∑ u : ZMod N, F u = (N : ℤ) * F 0 := by
@@ -1012,31 +980,17 @@ private theorem sum_sum_W_linear (x y a b : ZMod N) (hab : a * x + b * y = 1) :
   have hF0 := mul_left_cancel₀ hN this
   simpa [hF] using hF0
 
+private theorem abs_sum_W_add_mul_le (x y : ZMod N) :
+    |∑ s : ZMod N, W N (x + s * y).val| ≤ (N : ℤ) ^ 3 := by
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  calc
+    _ ≤ ∑ _s : ZMod N, (N : ℤ) ^ 2 := Finset.sum_le_sum fun s _ =>
+      abs_le.mpr ⟨neg_sq_le_W _ _, W_le_sq (ZMod.val_lt (x + s * y)).le⟩
+    _ = (N : ℤ) ^ 3 := by rw [sum_const, card_univ, ZMod.card, nsmul_eq_mul]; ring
+
 private theorem sum_W_add_mul_le (x y : ZMod N) :
-    ∑ s : ZMod N, W N (x + s * y).val ≤ (N : ℤ) ^ 3 := by
-  have h := siegelSum_solution N (x.val : ℤ) (y.val : ℤ)
-  have hx : ((x.val : ℤ) : ZMod N) = x := by rw [Int.cast_natCast, ZMod.natCast_zmod_val]
-  have hy : ((y.val : ℤ) : ZMod N) = y := by rw [Int.cast_natCast, ZMod.natCast_zmod_val]
-  rw [hx, hy] at h
-  have hW : ∑ s : ZMod N, W N (x + s * y).val = ∑ s : ZMod N,
-      (6 * ((((x + s * y).val : ℕ)) : ℤ) ^ 2 - 6 * (N : ℤ) * ((((x + s * y).val : ℕ)) : ℤ) + (N :
-        ℤ) ^ 2) := by
-    rfl
-  rw [hW, h]
-  set g : ℕ := Int.gcd (y.val : ℤ) N with hg
-  set u : ℤ := (x.val : ℤ) % (g : ℤ) with hu
-  have hNpos : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
-  have hgpos : 0 < g := by
-    rw [hg, Int.gcd_natCast_natCast]; exact Nat.gcd_pos_of_pos_right _ hNpos
-  have hgle : g ≤ N := by
-    rw [hg, Int.gcd_natCast_natCast]; exact Nat.gcd_le_right _ hNpos
-  have hu0 : 0 ≤ u := Int.emod_nonneg _ (by exact_mod_cast hgpos.ne')
-  have hug : u < g := Int.emod_lt_of_pos _ (by exact_mod_cast hgpos)
-  have hgN : (g : ℤ) ≤ N := by exact_mod_cast hgle
-  have hN0 : (0 : ℤ) ≤ N := by exact_mod_cast Nat.zero_le N
-  nlinarith [mul_nonneg hu0 (sub_nonneg.mpr hug.le), mul_nonneg hN0 (mul_nonneg hu0 (sub_nonneg.mpr
-    hug.le)),
-    mul_le_mul_of_nonneg_left (mul_le_mul hgN hgN (by exact_mod_cast Nat.zero_le g) hN0) hN0]
+    ∑ s : ZMod N, W N (x + s * y).val ≤ (N : ℤ) ^ 3 :=
+  (le_abs_self _).trans (abs_sum_W_add_mul_le x y)
 
 end sums
 
@@ -1055,44 +1009,23 @@ private theorem wt_pos (r : ZMod N) : 0 < wt N r := by
   have hg : 0 < Nat.gcd r.val N := Nat.gcd_pos_of_pos_right _ hNpos
   refine Nat.mul_pos (Nat.div_pos (Nat.gcd_le_right _ hNpos) hg) (Nat.totient_pos.mpr hg)
 
+private theorem sum_row_mul (a : ZMod N) (C : ZMod N → ℤ) (w : ZMod N → ZMod N → ℤ) :
+    ∑ r : ZMod N, ∑ s : ZMod N, (if r = a then C s else 0) * w r s =
+      ∑ s : ZMod N, C s * w a s := by
+  rw [Finset.sum_comm]
+  simp [ite_mul]
+
 private theorem sum_mZ_mul (K : ℤ) (C : ZMod N → ℤ) (w : ZMod N → ZMod N → ℤ) :
     ∑ r : ZMod N, ∑ s : ZMod N,
       (K - K * (if r = 0 ∧ s = 0 then 1 else 0) - (if r = 1 then 1 else 0) + (if r = 0 then C s
         else 0)) * w r s =
       K * (∑ r : ZMod N, ∑ s : ZMod N, w r s) - K * w 0 0 - (∑ s : ZMod N, w 1 s) + ∑ s : ZMod N, C
         s * w 0 s := by
-  have e1 : ∑ r : ZMod N, ∑ s : ZMod N, K * w r s = K * ∑ r : ZMod N, ∑ s : ZMod N, w r s := by
-    rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun r _ => ?_; rw [Finset.mul_sum]
-  have e2 : ∑ r : ZMod N, ∑ s : ZMod N, (K * (if r = 0 ∧ s = 0 then 1 else 0)) * w r s = K * w 0 0
-    := by
-    rw [Finset.sum_eq_single (0 : ZMod N)]
-    · rw [Finset.sum_eq_single (0 : ZMod N)]
-      · simp
-      · intro s _ hs; simp [hs]
-      · intro h; exact absurd (Finset.mem_univ _) h
-    · intro r _ hr; apply Finset.sum_eq_zero; intro s _; simp [hr]
-    · intro h; exact absurd (Finset.mem_univ _) h
-  have e3 : ∑ r : ZMod N, ∑ s : ZMod N, (if r = 1 then (1 : ℤ) else 0) * w r s = ∑ s : ZMod N, w 1
-    s := by
-    rw [Finset.sum_eq_single (1 : ZMod N)]
-    · simp
-    · intro r _ hr; apply Finset.sum_eq_zero; intro s _; simp [hr]
-    · intro h; exact absurd (Finset.mem_univ _) h
-  have e4 : ∑ r : ZMod N, ∑ s : ZMod N, (if r = 0 then C s else 0) * w r s = ∑ s : ZMod N, C s * w
-    0 s := by
-    rw [Finset.sum_eq_single (0 : ZMod N)]
-    · simp
-    · intro r _ hr; apply Finset.sum_eq_zero; intro s _; simp [hr]
-    · intro h; exact absurd (Finset.mem_univ _) h
-  have : ∀ r s : ZMod N,
-      (K - K * (if r = 0 ∧ s = 0 then 1 else 0) - (if r = 1 then 1 else 0) + (if r = 0 then C s
-        else 0)) * w r s =
-        K * w r s - (K * (if r = 0 ∧ s = 0 then 1 else 0)) * w r s - (if r = 1 then (1 : ℤ) else 0)
-          * w r s +
-          (if r = 0 then C s else 0) * w r s := by
-    intro r s; ring
-  simp only [this, Finset.sum_add_distrib, Finset.sum_sub_distrib]
-  rw [e1, e2, e3, e4]
+  simp only [add_mul, sub_mul, Finset.sum_add_distrib, Finset.sum_sub_distrib, ite_and,
+    mul_ite, mul_zero, mul_one]
+  rw [sum_row_mul 0 (fun s => if s = 0 then K else 0), sum_row_mul 1 (fun _ => 1),
+    sum_row_mul 0 C]
+  simp [ite_mul, Finset.mul_sum]
 
 end construction
 
@@ -1274,40 +1207,27 @@ theorem exists_peaked_exponent (N : ℕ) [NeZero N] (hN : 2 ≤ N) :
     simp only [zero_mul, zero_add, add_zero, ZMod.val_zero, W_zero, one_mul, hE]
     ring
 
-  refine ⟨m, fun x y => ∑ r : ZMod N, ∑ s : ZMod N, (m r s : ℤ) *
-      (6 * (((r * x + s * y).val : ℕ) : ℤ) ^ 2 - 6 * (N : ℤ) * (((r * x + s * y).val : ℕ) : ℤ) + (N
-        : ℤ) ^ 2),
+  have hOrd10 := hOrd 1 0 ⟨1, 0, by ring⟩
+  have hbase := abs_le.mp (abs_sum_W_add_mul_le (1 : ZMod N) 0)
+  have hD1 : (1 : ℤ) ≤ D := by exact_mod_cast hDpos
+  refine ⟨m, fun x y => ∑ r : ZMod N, ∑ s : ZMod N, (m r s : ℤ) * W N (r * x + s * y).val,
     fun _ _ => rfl, ?_, ?_, ?_, ?_⟩
   · simp [hm, hmZ00]
   · intro r s; simp only [hm, hmZ_inv]
-  ·
-    show 0 < ∑ r : ZMod N, ∑ s : ZMod N, (m r s : ℤ) * W N (r * 1 + s * 0).val
-    rw [hOrd 1 0 ⟨1, 0, by ring⟩, hE0]
-    simp only [mul_zero, add_zero, Finset.sum_const, Finset.card_univ, ZMod.card, smul_eq_mul,
-      nsmul_eq_mul]
-    rw [ZMod.val_one]
-    have h1 : W N 1 ≤ (N : ℤ) ^ 2 := W_le_sq (by omega)
-    have hD1 : (1 : ℤ) ≤ D := by exact_mod_cast hDpos
-    have e1 : (N : ℤ) * W N 1 ≤ (N : ℤ) ^ 3 := by
-      have := mul_le_mul_of_nonneg_left h1 hNZ.le; nlinarith
-    have e2 : ((N : ℤ) ^ 3 + 1) ≤ (D : ℤ) * ((N : ℤ) ^ 3 + 1) := le_mul_of_one_le_left (by
-      positivity) hD1
-    nlinarith
+  · simp only [hOrd10, hE0]
+    have e : (N : ℤ) ^ 3 + 1 ≤ D * ((N : ℤ) ^ 3 + 1) :=
+      le_mul_of_one_le_left (by positivity) hD1
+    linarith only [hbase.2, e]
   · intro x y hprim hinf h0
-    show ∑ r : ZMod N, ∑ s : ZMod N, (m r s : ℤ) * W N (r * 1 + s * 0).val <
-      ∑ r : ZMod N, ∑ s : ZMod N, (m r s : ℤ) * W N (r * x + s * y).val
-    rw [hOrd 1 0 ⟨1, 0, by ring⟩, hOrd x y hprim]
-    simp only [mul_zero, add_zero, Finset.sum_const, Finset.card_univ, ZMod.card, smul_eq_mul,
-      nsmul_eq_mul, ZMod.val_one]
+    simp only [hOrd10, hOrd x y hprim]
     by_cases hy : y = 0
-    ·
-      subst hy
+    · subst hy
       have hx1 : x ≠ 1 := fun h => hinf ⟨rfl, Or.inl h⟩
       have hxm1 : x ≠ -1 := fun h => hinf ⟨rfl, Or.inr h⟩
       have hx0 : x ≠ 0 := by
         rintro rfl; obtain ⟨a, b, hab⟩ := hprim; simp at hab
-      simp only [mul_zero, add_zero, Finset.sum_const, Finset.card_univ, ZMod.card, smul_eq_mul,
-        nsmul_eq_mul]
+      simp only [mul_zero, add_zero, Finset.sum_const, Finset.card_univ, ZMod.card,
+        nsmul_eq_mul, ZMod.val_one]
       set v : ℕ := x.val with hv
       have hvN : v < N := x.val_lt
       have hv0 : v ≠ 0 := fun h => hx0 ((ZMod.val_eq_zero x).mp h)
@@ -1328,13 +1248,8 @@ theorem exists_peaked_exponent (N : ℕ) [NeZero N] (hN : 2 ≤ N) :
       have := mul_pos hNZ hpos
       nlinarith
     · rw [hE0, hEy y hy h0]
-      have hB := sum_W_add_mul_le x y
-      have h1 : -(N : ℤ) ^ 2 ≤ W N 1 := neg_sq_le_W N 1
-      have hD1 : (1 : ℤ) ≤ D := by exact_mod_cast hDpos
-      have e1 : -(N : ℤ) ^ 3 ≤ (N : ℤ) * W N 1 := by
-        have := mul_le_mul_of_nonneg_left h1 hNZ.le; nlinarith
-      have e2 : (2 * (N : ℤ) ^ 3 + 1) ≤ (D : ℤ) * (2 * (N : ℤ) ^ 3 + 1) :=
+      have e : 2 * (N : ℤ) ^ 3 + 1 ≤ D * (2 * (N : ℤ) ^ 3 + 1) :=
         le_mul_of_one_le_left (by positivity) hD1
-      nlinarith
+      linarith only [hbase.1, sum_W_add_mul_le x y, e]
 
 end ModularCurve.SiegelUnit
