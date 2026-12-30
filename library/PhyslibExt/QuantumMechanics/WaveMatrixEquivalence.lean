@@ -18,6 +18,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.Complex.Trigonometric
+import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
 import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 import Mathlib.Analysis.Fourier.FourierTransform
@@ -155,71 +156,6 @@ open scoped Real ComplexConjugate ENNReal InnerProductSpace lp FourierTransform
 
 -/
 
-/-- An `L¹ ∩ L²` function on `ℝ` whose Fourier integral vanishes identically is zero almost
-everywhere. The proof pairs `f` against the Fourier transform of every Schwartz test function
-using Fubini (`VectorFourier.integral_fourierIntegral_smul_eq_flip`), surjectivity of the
-Schwartz Fourier transform, and density of Schwartz functions in `L²(ℝ)`. -/
-private lemma ae_zero_of_fourier_eq_zero {f : ℝ → ℂ} (hf1 : Integrable f volume)
-    (hf2 : MemLp f 2 volume) (hF : 𝓕 f = 0) : f =ᵐ[volume] 0 := by
-  have horth : ∀ η : 𝓢(ℝ, ℂ), ⟪η.toLp 2 volume, hf2.toLp f⟫_ℂ = 0 := by
-    intro η
-    let ψ : 𝓢(ℝ, ℂ) := SchwartzMap.postcompCLM Complex.conjCLE.toContinuousLinearMap η
-    let φ : 𝓢(ℝ, ℂ) := 𝓕⁻ ψ
-    have hφ_eq : ∀ x : ℝ, 𝓕 (φ : ℝ → ℂ) x = starRingEnd ℂ (η x) := fun x => by
-      have h1 : 𝓕 φ = ψ := FourierInvPair.fourier_fourierInv_eq ψ
-      have h2 := congrFun (congrArg DFunLike.coe h1) x
-      simpa [ψ, SchwartzMap.postcompCLM_apply, SchwartzMap.fourier_coe] using h2
-    have hflip :
-        ∫ ξ : ℝ, (𝓕 f ξ) • (φ ξ) ∂volume = ∫ x : ℝ, (f x) • (𝓕 (φ : ℝ → ℂ) x) ∂volume := by
-      have h := VectorFourier.integral_fourierIntegral_smul_eq_flip
-        (e := Real.fourierChar) (μ := volume) (ν := volume) (L := innerₗ ℝ)
-        (f := f) (g := (φ : ℝ → ℂ))
-        Real.continuous_fourierChar continuous_inner hf1 φ.integrable
-      have hsymm : (innerₗ ℝ).flip = innerₗ ℝ :=
-        LinearMap.ext₂ fun x y => real_inner_comm x y
-      rw [hsymm] at h
-      exact h
-    have hzero : ∫ x : ℝ, (f x) • (𝓕 (φ : ℝ → ℂ) x) ∂volume = 0 := by
-      rw [← hflip]
-      simp [hF]
-    have hinner : ⟪η.toLp 2 volume, hf2.toLp f⟫_ℂ = ∫ x : ℝ, starRingEnd ℂ (η x) * f x ∂volume := by
-      rw [L2.inner_def]
-      refine integral_congr_ae ?_
-      filter_upwards [SchwartzMap.coeFn_toLp η 2 volume, hf2.coeFn_toLp] with x hη hf
-      rw [hη, hf, RCLike.inner_apply']
-    rw [hinner, ← hzero]
-    refine integral_congr_ae (Eventually.of_forall fun x => ?_)
-    dsimp only
-    rw [smul_eq_mul, mul_comm]
-    congr 1
-    exact (hφ_eq x).symm
-  have hL2_zero : hf2.toLp f = 0 := by
-    let S : Submodule ℂ (Lp ℂ 2 (volume : Measure ℝ)) :=
-      Submodule.span ℂ (Set.range (SchwartzMap.toLpCLM ℝ ℂ 2 volume))
-    have hmem : hf2.toLp f ∈ Sᗮ := by
-      rw [Submodule.mem_orthogonal]
-      intro u hu
-      refine Submodule.span_induction ?_ ?_ ?_ ?_ hu
-      · rintro _ ⟨η, rfl⟩
-        exact horth η
-      · simp
-      · intro x y _ _ hx hy
-        rw [inner_add_left, hx, hy, add_zero]
-      · intro c x _ hx
-        rw [inner_smul_left, hx, mul_zero]
-    have htop : S.topologicalClosure = ⊤ := by
-      have hdense : Dense (Set.range (SchwartzMap.toLpCLM ℝ ℂ 2 (volume : Measure ℝ))) :=
-        SchwartzMap.denseRange_toLpCLM (μ := (volume : Measure ℝ)) (by simp : (2 : ℝ≥0∞) ≠ ⊤)
-      rw [eq_top_iff]
-      intro w _
-      exact closure_mono Submodule.subset_span (hdense w)
-    have hbot : Sᗮ = ⊥ := Submodule.topologicalClosure_eq_top_iff.mp htop
-    rw [hbot] at hmem
-    exact hmem
-  have h1 := hf2.coeFn_toLp
-  rw [hL2_zero] at h1
-  exact h1.symm.trans (Lp.coeFn_zero ℂ 2 volume)
-
 /-- **Unconditional completeness of the 1D harmonic oscillator eigenfunctions.** For any
 one-dimensional quantum harmonic oscillator `Q` with positive mass and frequency, the closed
 complex linear span of its Hermite eigenfunctions is all of `OneDimension.HilbertSpace`
@@ -254,15 +190,24 @@ theorem oneDim_eigenfunction_completeness (Q : OneDimension.HarmonicOscillator) 
     exact memLp_one_iff_integrable.mp
       (OneDimension.HilbertSpace.mul_gaussian_mem_Lp_one f hf (1 / (2 * Q.ξ ^ 2)) 0
         (by have := Q.ξ_pos; positivity))
-  have hMem2 : MemLp (fun x : ℝ => f x * (Real.exp (-x ^ 2 / (2 * Q.ξ ^ 2)) : ℂ)) 2 volume := by
-    rw [hgauss_eq]
-    exact OneDimension.HilbertSpace.mul_gaussian_mem_Lp_two f hf
-      (1 / (2 * Q.ξ ^ 2)) 0 (by have := Q.ξ_pos; positivity)
-  have hae : (fun x : ℝ => f x * (Real.exp (-x ^ 2 / (2 * Q.ξ ^ 2)) : ℂ)) =ᵐ[volume] 0 :=
-    ae_zero_of_fourier_eq_zero hInt1 hMem2 hF
+  let F := fun x : ℝ => f x * (Real.exp (-x ^ 2 / (2 * Q.ξ ^ 2)) : ℂ)
+  have hae : F =ᵐ[volume] 0 := by
+    refine ae_eq_zero_of_integral_contDiff_smul_eq_zero hInt1.locallyIntegrable ?_
+    intro g hg hgc
+    let η : 𝓢(ℝ, ℂ) := (hgc.comp_left Complex.ofReal_zero).toSchwartzMap
+      (Complex.ofRealCLM.contDiff.comp hg)
+    let φ : 𝓢(ℝ, ℂ) := 𝓕⁻ η
+    have hflip : (∫ ξ, 𝓕 F ξ • φ ξ) = ∫ x, F x • 𝓕 φ x := by
+      simpa only [flip_innerₗ] using! VectorFourier.integral_fourierIntegral_smul_eq_flip
+        (μ := volume) (ν := volume) (L := innerₗ ℝ)
+        Real.continuous_fourierChar continuous_inner hInt1 φ.integrable
+    rw [hF, FourierTransform.fourier_fourierInv_eq] at hflip
+    have hη (x : ℝ) : η x = (g x : ℂ) := rfl
+    simpa [hη, Complex.real_smul, mul_comm] using hflip.symm
   have hf0 : f =ᵐ[volume] 0 := by
     filter_upwards [hae] with x hx
-    simp only [Pi.zero_apply, mul_eq_zero, Complex.ofReal_eq_zero, Real.exp_ne_zero, or_false] at hx
+    simp only [F, Pi.zero_apply, mul_eq_zero, Complex.ofReal_eq_zero, Real.exp_ne_zero,
+      or_false] at hx
     exact hx
   exact OneDimension.HilbertSpace.ext_iff.mpr
     ((OneDimension.HilbertSpace.coe_mk_ae hf).trans (hf0.trans (Lp.coeFn_zero ℂ 2 volume).symm))
@@ -828,13 +773,6 @@ lemma unitaryConj_symm_unitaryConj {H H' : Type*}
     simp only [LinearPMap.unitaryConj_apply, LinearIsometryEquiv.symm_symm,
       LinearIsometryEquiv.symm_apply_apply]
 
-private lemma unitaryConj_unitaryConj_symm {H H' : Type*}
-    [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    [NormedAddCommGroup H'] [InnerProductSpace ℂ H']
-    (u : H ≃ₗᵢ[ℂ] H') (B : H' →ₗ.[ℂ] H') :
-    LinearPMap.unitaryConj u (LinearPMap.unitaryConj u.symm B) = B := by
-  simpa using unitaryConj_symm_unitaryConj u.symm B
-
 /-- Unitary conjugation is monotone in the extension order on partially-defined operators. -/
 lemma unitaryConj_mono {H H' : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H]
@@ -863,7 +801,7 @@ lemma unitaryConj_adjoint {H H' : Type*}
     have h2 : LinearPMap.unitaryConj u.symm (LinearPMap.unitaryConj u A).adjoint ≤ A.adjoint :=
       h1.le_adjoint hdense
     have h3 := unitaryConj_mono u h2
-    rwa [unitaryConj_unitaryConj_symm] at h3
+    exact (unitaryConj_symm_unitaryConj u.symm _).symm.trans_le h3
   · exact (((LinearPMap.adjoint_isFormalAdjoint hdense).unitaryConj (u := u)).symm).le_adjoint
       hdense'
 
@@ -1585,14 +1523,6 @@ lemma waveTimeEvolution_mem_hamiltonian_closure_domain (Q : HarmonicOscillator 1
   rw [hdom, waveToMatrixEquiv_waveTimeEvolution]
   exact matrixTimeEvolution_mem_matrixDiagonalDomain Q t ((hdom ψ).mp hψ)
 
-private lemma norm_exp_I_mul_sub_one_le_qm (θ : ℝ) :
-    ‖Complex.exp (I * (θ : ℂ)) - 1‖ ≤ |θ| := by
-  rw [Complex.norm_exp_I_mul_ofReal_sub_one, Real.norm_eq_abs, abs_mul,
-    abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
-  have h : |Real.sin (θ / 2)| ≤ |θ / 2| := Real.abs_sin_le_abs
-  rw [abs_div, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)] at h
-  linarith
-
 private lemma norm_phase_diff_quot_le_qm (α h : ℝ) (hh : h ≠ 0) :
     ‖(Complex.exp (I * ((α * h : ℝ) : ℂ)) - 1) / (h : ℂ) - I * (α : ℂ)‖ ≤ 2 * |α| := by
   have h1 : ‖(Complex.exp (I * ((α * h : ℝ) : ℂ)) - 1) / (h : ℂ)‖ ≤ |α| := by
@@ -1600,7 +1530,7 @@ private lemma norm_phase_diff_quot_le_qm (α h : ℝ) (hh : h ≠ 0) :
     have hpos : 0 < |h| := abs_pos.mpr hh
     rw [div_le_iff₀ hpos]
     calc ‖Complex.exp (I * ((α * h : ℝ) : ℂ)) - 1‖ ≤ |α * h| :=
-          norm_exp_I_mul_sub_one_le_qm (α * h)
+          Real.norm_exp_I_mul_ofReal_sub_one_le
       _ = |α| * |h| := abs_mul α h
   have h2 : ‖I * (α : ℂ)‖ = |α| := by
     rw [norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs]
