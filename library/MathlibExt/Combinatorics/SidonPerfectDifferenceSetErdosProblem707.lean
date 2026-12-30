@@ -11,7 +11,6 @@ module
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.Data.ZMod.Defs
 public import MathlibExt.Combinatorics.Additive.Sidon
-import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.Tactic.LinearCombination
@@ -224,75 +223,6 @@ private lemma no_extension_odd {v : ℕ} {D : Finset (ZMod v)} (hD : UniqueDiffe
   have height := forced four one eight h41 (by change 8 - 2 = 2 * (4 - 1 : ZMod v); ring)
   apply distinct 4 8 (by omega) hlt (by decide)
   simpa [four, eight] using congrArg Subtype.val (hfour.symm.trans height)
-
-/--
-**Negation of Erdős Problem 707, as a statement.** It is not the case that every finite Sidon set
-$A \subseteq \mathbb{N}$ is contained in a perfect difference set modulo $p^2 + p + 1$ for some
-prime $p$: there is a finite Sidon set $A \subseteq \mathbb{N}$ such that for every prime $p$, no
-set $B \subseteq \mathbb{N}$ with $A \subseteq B$ is a perfect difference set modulo $p^2 + p + 1$.
-Here $A$ is Sidon when $w + x = y + z$ with $w, x, y, z \in A$ forces $\{w, x\} = \{y, z\}$, and $B$
-is a perfect difference set modulo $v$ when every nonzero residue $r$ modulo $v$ satisfies
-$r \equiv a - b \pmod{v}$ for exactly one ordered pair $(a, b)$ of elements of $B$.
-
-erdosproblems.com/707 states: "Alexeev and Mixon [AlMi25] have disproved this conjecture, proving
-that $\{1,2,4,8\}$ cannot be extended to a perfect difference set modulo $p^2+p+1$ for any prime
-$p$, and also that $\{1,2,4,8,13\}$ cannot be extended to any perfect difference set." Their paper
-is B. Alexeev and D. G. Mixon, Proc. Natl. Acad. Sci. U.S.A. 123(21) (2026).
-
-As of 7 December 2026, the Lean statement `sidonExtendsToPrimePerfectDifferenceSet_refuted` is
-proved in this library (Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom
-check: only `propext`, `Classical.choice`, `Quot.sound`, as verified at commit
-398e3c3677d0b7ad804cbe247d1529e838b1a9ee). Its refereed source is B. Alexeev and D. G. Mixon, Proc.
-Natl. Acad. Sci. U.S.A. 123(21) (2026), https://doi.org/10.1073/pnas.2531760123, in the form of its
-Theorem 8 (numbering of arXiv:2510.19804v2): "The finite Sidon set $\{1,2,4,8\}$, which is the first
-*four* terms of the Mian–Chowla sequence, does not extend to a finite perfect difference set modulo
-$v=p^{2}+p+1$ for any prime $p$."
-
-Source: B. Alexeev and D. G. Mixon, Forbidden Sidon subsets of perfect difference sets, featuring a
-human-assisted proof, Proc. Natl. Acad. Sci. U.S.A. 123(21) (2026),
-https://doi.org/10.1073/pnas.2531760123 (abstract); T. F. Bloom, Erdős Problems, Problem #707,
-https://www.erdosproblems.com/707 (status record: teorth/erdosproblems at commit
-7d339eaf336c38d06859b3eb533efacc4b9e7cc3, data/problems.yaml, lines 13287–13291, informal status
-"disproved", last update 2025-10-21); M. Hall, Jr., Cyclic projective planes, Duke Math. J. 14
-(1947), 1079–1090.
--/
-public theorem sidonExtendsToPrimePerfectDifferenceSet_refuted :
-    ¬ sidonExtendsToPrimePerfectDifferenceSet := by
-  classical
-  let A : Set ℕ := {1, 2, 4, 8}
-  have hfin : A.Finite := by simp [A]
-  have hsidon : A.IsSidon := by
-    intro a ha b hb c hc d hd
-    simp only [A, Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb hc hd
-    omega
-  intro hext
-  obtain ⟨p, hp, B, hAB, hB⟩ := hext A hfin hsidon
-  have h1 : 1 ∈ B := hAB (by simp [A])
-  have h2 : 2 ∈ B := hAB (by simp [A])
-  have h8 : 8 ∈ B := hAB (by simp [A])
-  rcases hp.eq_two_or_odd' with rfl | hodd
-  · have collision : (2, 1) = (2, 8) :=
-      (hB 1 (by decide)).unique ⟨h2, h1, by decide⟩ ⟨h2, h8, by decide⟩
-    contradiction
-  · let v := p ^ 2 + p + 1
-    let D := Finset.univ.filter (fun z : ZMod v => ∃ b ∈ B, (b : ZMod v) = z)
-    have hmem (z : ZMod v) : z ∈ D ↔ ∃ b ∈ B, (b : ZMod v) = z := by simp [D]
-    have hD := uniqueDifferences_of_image hB hmem
-    have hcard := card_of_uniqueDifferences hD hp.pos
-    have mem {n : ℕ} (hn : n ∈ A) : (n : ZMod v) ∈ D := (hmem _).2 ⟨n, hAB hn, rfl⟩
-    have hp3 : 3 ≤ p := by
-      have := hp.two_le
-      have := Nat.odd_iff.mp hodd
-      omega
-    apply no_extension_odd hD
-    · rw [hcard]
-      exact even_iff_two_dvd.mp hodd.add_one
-    · exact (hodd.pow.add_odd hodd).add_one
-    · nlinarith [Nat.mul_self_le_mul_self hp3]
-    · simpa using mem (n := 1) (by simp [A])
-    · simpa using mem (n := 2) (by simp [A])
-    · simpa using mem (n := 4) (by simp [A])
-    · simpa using mem (n := 8) (by simp [A])
 
 /-! ### Extensions of odd size
 
@@ -509,5 +439,44 @@ public theorem sidonExtendsToPerfectDifferenceSet_refuted :
       · simpa using mem (n := 2) (by simp [A])
       · simpa using mem (n := 4) (by simp [A])
       · simpa using mem (n := 8) (by simp [A])
+
+/--
+**Negation of Erdős Problem 707, as a statement.** It is not the case that every finite Sidon set
+$A \subseteq \mathbb{N}$ is contained in a perfect difference set modulo $p^2 + p + 1$ for some
+prime $p$: there is a finite Sidon set $A \subseteq \mathbb{N}$ such that for every prime $p$, no
+set $B \subseteq \mathbb{N}$ with $A \subseteq B$ is a perfect difference set modulo $p^2 + p + 1$.
+Here $A$ is Sidon when $w + x = y + z$ with $w, x, y, z \in A$ forces $\{w, x\} = \{y, z\}$, and $B$
+is a perfect difference set modulo $v$ when every nonzero residue $r$ modulo $v$ satisfies
+$r \equiv a - b \pmod{v}$ for exactly one ordered pair $(a, b)$ of elements of $B$.
+
+erdosproblems.com/707 states: "Alexeev and Mixon [AlMi25] have disproved this conjecture, proving
+that $\{1,2,4,8\}$ cannot be extended to a perfect difference set modulo $p^2+p+1$ for any prime
+$p$, and also that $\{1,2,4,8,13\}$ cannot be extended to any perfect difference set." Their paper
+is B. Alexeev and D. G. Mixon, Proc. Natl. Acad. Sci. U.S.A. 123(21) (2026).
+
+As of 7 December 2026, the Lean statement `sidonExtendsToPrimePerfectDifferenceSet_refuted` is
+proved in this library (Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom
+check: only `propext`, `Classical.choice`, `Quot.sound`, as verified at commit
+398e3c3677d0b7ad804cbe247d1529e838b1a9ee). Its refereed source is B. Alexeev and D. G. Mixon, Proc.
+Natl. Acad. Sci. U.S.A. 123(21) (2026), https://doi.org/10.1073/pnas.2531760123, in the form of its
+Theorem 8 (numbering of arXiv:2510.19804v2): "The finite Sidon set $\{1,2,4,8\}$, which is the first
+*four* terms of the Mian–Chowla sequence, does not extend to a finite perfect difference set modulo
+$v=p^{2}+p+1$ for any prime $p$."
+
+Source: B. Alexeev and D. G. Mixon, Forbidden Sidon subsets of perfect difference sets, featuring a
+human-assisted proof, Proc. Natl. Acad. Sci. U.S.A. 123(21) (2026),
+https://doi.org/10.1073/pnas.2531760123 (abstract); T. F. Bloom, Erdős Problems, Problem #707,
+https://www.erdosproblems.com/707 (status record: teorth/erdosproblems at commit
+7d339eaf336c38d06859b3eb533efacc4b9e7cc3, data/problems.yaml, lines 13287–13291, informal status
+"disproved", last update 2025-10-21); M. Hall, Jr., Cyclic projective planes, Duke Math. J. 14
+(1947), 1079–1090.
+-/
+public theorem sidonExtendsToPrimePerfectDifferenceSet_refuted :
+    ¬ sidonExtendsToPrimePerfectDifferenceSet := by
+  -- Here we use the five-element counterexample, which works for every positive order.
+  intro hext
+  refine sidonExtendsToPerfectDifferenceSet_refuted fun A hfin hsidon => ?_
+  obtain ⟨p, hp, hB⟩ := hext A hfin hsidon
+  exact ⟨p, hp.pos, hB⟩
 
 end MathlibExt.Combinatorics.SidonPerfectDifferenceSetErdosProblem707Wanted
