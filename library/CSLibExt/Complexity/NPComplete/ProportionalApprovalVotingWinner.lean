@@ -10,14 +10,11 @@ module
 
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.ProportionalApprovalVotingWinnerDefs
-import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.CliqueComplete
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
 # Proportional approval voting winner determination
@@ -42,375 +39,95 @@ namespace MetaMathlibExt.Complexity.NPComplete.ProportionalApprovalVotingWinner
 
 open MetaMathlibExt BitstringEncoding ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding
-open Cslib.Complexity.PolynomialEncoding.BinaryNatArith (natLe_raw natMul_raw natAdd_raw natSub_raw)
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
 open Cslib.Complexity.Karp
-open Cslib.CookLevin
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyEncode)
 
-private theorem rawFilter {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {l : α → List β} {p : α × β → Bool} (hl : PolyRaw l) (hp : PolyRaw p) :
-    PolyRaw (fun a => (l a).filter fun b => p (a, b)) := by
-  refine (PolyRaw.listFlatMap (f := fun a b => if p (a, b) then [b] else [])
-    hl (PolyRaw.ite hp (PolyRaw.singleton PolyRaw.snd) PolyRaw.nil)).congr fun a => ?_
-  generalize l a = bs
-  induction bs with
-  | nil => rfl
-  | cons b bs ih =>
-    cases h : p (a, b) <;> simp [h, ih]
+attribute [local fun_prop] PolyRaw.le PolyRaw.listProd PolyRaw.listSum PolyRaw.reverse PolyRaw.zip
 
-private theorem rawAny {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {l : α → List β} {p : α × β → Bool} (hl : PolyRaw l) (hp : PolyRaw p) :
-    PolyRaw (fun a => (l a).any fun b => p (a, b)) := by
-  refine (((PolyRaw.const 0).pair ((rawFilter hl hp).comp PolyRaw.length)).comp
-    PolyRaw.natLt).congr fun a => ?_
-  rw [Bool.eq_iff_iff, decide_eq_true_eq, List.any_eq_true]
-  cases h : (l a).filter (fun b => p (a, b)) with
-  | nil =>
-    simp only [List.length_nil, lt_self_iff_false, false_iff]
-    rintro ⟨b, hb, hpb⟩
-    have hm : b ∈ (l a).filter (fun b => p (a, b)) := List.mem_filter.mpr ⟨hb, hpb⟩
-    simp [h] at hm
-  | cons b bs =>
-    refine iff_of_true (by simp) ?_
-    have hm : b ∈ (l a).filter (fun b => p (a, b)) := by simp [h]
-    exact ⟨b, (List.mem_filter.mp hm).1, (List.mem_filter.mp hm).2⟩
-
-private theorem rawAll {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {l : α → List β} {p : α × β → Bool} (hl : PolyRaw l) (hp : PolyRaw p) :
-    PolyRaw (fun a => (l a).all fun b => p (a, b)) := by
-  have hn : PolyRaw (fun q : α × β => !p q) :=
-    PolyRaw.boolOp (fun b _ => !b) hp (PolyRaw.const false)
-  refine (PolyRaw.boolOp (fun b _ => !b) (rawAny hl hn) (PolyRaw.const false)).congr
-    fun a => ?_
-  generalize l a = bs
-  induction bs with
-  | nil => rfl
-  | cons b bs ih => simp [← ih]
-
-private theorem rawContains : PolyRaw (fun p : List ℕ × ℕ => decide (p.2 ∈ p.1)) :=
-  (rawAny PolyRaw.fst ((PolyRaw.snd.pair (PolyRaw.fst.comp PolyRaw.snd)).comp
-    PolyRaw.natEq)).congr fun p => by
-      rw [Bool.eq_iff_iff, List.any_eq_true, decide_eq_true_eq]
-      simp only [decide_eq_true_eq, exists_eq_right]
-
-private theorem rawNodup : PolyRaw (fun l : List ℕ =>
-    l.all fun c => decide ((l.filter (fun d => decide (d = c))).length = 1)) := by
-  have h : PolyRaw (fun q : (List ℕ × ℕ) × ℕ => decide (q.2 = q.1.2)) :=
-    (PolyRaw.snd.pair (PolyRaw.fst.comp PolyRaw.snd)).comp PolyRaw.natEq
-  have count := (rawFilter PolyRaw.fst h).comp PolyRaw.length
-  exact rawAll PolyRaw.id ((count.pair (PolyRaw.const 1)).comp PolyRaw.natEq)
-
-private def distinct (l : List ℕ) : Bool :=
-  l.all fun c => decide ((l.filter (fun d => decide (d = c))).length = 1)
-
-private theorem distinct_spec (l : List ℕ) : distinct l = true ↔ l.Nodup := by
-  simp [distinct, List.nodup_iff_count_eq_one, List.count_eq_length_filter, beq_eq_decide]
+private abbrev Instance := ProportionalApprovalVotingWinnerInstance
 
 private def validBallot (m : ℕ) (A : List ℕ) : Bool :=
-  distinct A && A.all fun c => decide (c < m)
+  decide (A.dedup = A) && A.all fun c => decide (c < m)
 
-private theorem rawValidBallot : PolyRaw (fun p : ℕ × List ℕ => validBallot p.1 p.2) :=
-  PolyRaw.boolOp Bool.and (PolyRaw.snd.comp rawNodup) <|
-    rawAll PolyRaw.snd ((PolyRaw.snd.pair (PolyRaw.fst.comp PolyRaw.fst)).comp PolyRaw.natLt)
+-- The denominators `1, ..., t` of the credit of each ballot in `A`, where `t` counts its entries
+-- in `s`.
+private def denominators (A : List (List ℕ)) (s : List ℕ) : List ℕ :=
+  A.flatMap fun B => (List.range (B.filter fun c => decide (c ∈ s)).length).map fun j => j + 1
 
-private def denominators (s : List ℕ) (A : List ℕ) : List ℕ :=
-  (List.range (A.filter fun c => decide (c ∈ s)).length).map (· + 1)
+-- For a list `ds` of positive numbers, the numerator of the sum of their reciprocals over the
+-- common denominator `ds.prod`.
+private def numerator (ds : List ℕ) : ℕ := (ds.map fun d => ds.prod / d).sum
 
-private theorem rawDenominators : PolyRaw (fun p : List ℕ × List ℕ =>
-    denominators p.1 p.2) := by
-  have h := rawFilter (β := ℕ) (α := List ℕ × List ℕ) PolyRaw.snd
-    (((PolyRaw.fst.comp PolyRaw.fst).pair PolyRaw.snd).comp rawContains)
-  exact PolyRaw.listMap (h.comp PolyRaw.rangeLength) (PolyRaw.snd.comp PolyRaw.succ)
-
--- Keep the numerator and denominator unreduced. Their maximum bit length grows
--- additively in the total length of the reciprocals' denominators.
-private def addReciprocal (r : ℕ × ℕ) (d : ℕ) : ℕ × ℕ :=
-  (r.1 * d + r.2, r.2 * d)
-
-private theorem rawAddReciprocal :
-    PolyRaw (fun p : (ℕ × ℕ) × ℕ => addReciprocal p.1 p.2) := by
-  have hn : PolyRaw (fun p : (ℕ × ℕ) × ℕ => p.1.1) := PolyRaw.fst.comp PolyRaw.fst
-  have hd : PolyRaw (fun p : (ℕ × ℕ) × ℕ => p.1.2) := PolyRaw.fst.comp PolyRaw.snd
-  exact (((hn.pair PolyRaw.snd).comp natMul_raw).pair hd |>.comp natAdd_raw).pair
-    ((hd.pair PolyRaw.snd).comp natMul_raw)
-
-private theorem reciprocal_size (r : ℕ × ℕ) (d : ℕ) :
-    max (addReciprocal r d).1.size (addReciprocal r d).2.size ≤
-      max r.1.size r.2.size + d.size + 1 := by
-  let B := 2 ^ max r.1.size r.2.size
-  let D := 2 ^ d.size
-  have hB (a : ℕ) (ha : a.size ≤ max r.1.size r.2.size) : a < B :=
-    Nat.size_le.mp ha
-  have h₁ := hB r.1 (le_max_left _ _)
-  have h₂ := hB r.2 (le_max_right _ _)
-  have h₃ : d < D := Nat.lt_size_self d
-  have hD : 1 ≤ D := Nat.one_le_two_pow
-  have hp := Nat.mul_lt_mul'' h₁ h₃
-  have hq := Nat.mul_lt_mul'' h₂ h₃
-  have hr : r.2 < B * D := h₂.trans_le (by simpa using Nat.mul_le_mul_left B hD)
-  apply max_le
-  · rw [Nat.size_le, pow_succ, pow_add]
-    change r.1 * d + r.2 < B * D * 2
-    omega
-  · rw [Nat.size_le, pow_succ, pow_add]
-    change r.2 * d < B * D * 2
-    omega
-
-private theorem reciprocal_fold_size (l : List ℕ) (r : ℕ × ℕ) :
-    max (l.foldl addReciprocal r).1.size (l.foldl addReciprocal r).2.size ≤
-      max r.1.size r.2.size + (bitEncode l).length := by
-  induction l generalizing r with
-  | nil => simp [PolyRaw.encode_nil]
-  | cons d l ih =>
-    have hs := reciprocal_size r d
-    have ht := ih (addReciprocal r d)
-    simp only [List.foldl_cons, PolyRaw.encode_cons, List.length_append, length_delimit,
-      BinaryNatEncoding.length_bitEncode]
-    omega
-
-private theorem rawReciprocalSum :
-    PolyRaw (fun l : List ℕ => l.foldl addReciprocal (0, 1)) := by
-  refine ((PolyRaw.const ((0, 1) : ℕ × ℕ)).pair PolyRaw.id).comp
-    (g := fun p : (ℕ × ℕ) × List ℕ => p.2.foldl addReciprocal p.1) ?_
-  apply PolyRaw.foldl rawAddReciprocal (Polynomial.C 3 * Polynomial.X + 1)
-  intro r l
-  have h := reciprocal_fold_size l r
-  have h₁ := le_max_left (l.foldl addReciprocal r).1.size (l.foldl addReciprocal r).2.size
-  have h₂ := le_max_right (l.foldl addReciprocal r).1.size (l.foldl addReciprocal r).2.size
-  change (bitEncode (l.foldl addReciprocal r)).length ≤ _
-  rw [PolyRaw.encode_pair r l, List.length_append, length_delimit]
-  simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
-    Polynomial.eval_one, BinaryNatEncoding.bitEncode_pair_nat_length]
-  omega
-
-private theorem reciprocal_fold_spec (l : List ℕ) (r : ℕ × ℕ) (hr : 0 < r.2)
-    (hl : ∀ d ∈ l, 0 < d) :
-    0 < (l.foldl addReciprocal r).2 ∧
-      ((l.foldl addReciprocal r).1 : ℚ) / (l.foldl addReciprocal r).2 =
-        (r.1 : ℚ) / r.2 + (l.map fun d : ℕ => (d : ℚ)⁻¹).sum := by
-  induction l generalizing r with
-  | nil => simp [hr]
-  | cons d l ih =>
-    have hd := hl d (by simp)
-    rw [List.foldl_cons, List.map_cons, List.sum_cons]
-    obtain ⟨hp, he⟩ := ih (addReciprocal r d) (Nat.mul_pos hr hd)
-      fun a ha => hl a (by simp [ha])
-    refine ⟨hp, he.trans ?_⟩
-    simp only [addReciprocal, Nat.cast_add, Nat.cast_mul]
-    have hd' : (d : ℚ) ≠ 0 := by exact_mod_cast hd.ne'
-    have hr' : (r.2 : ℚ) ≠ 0 := by exact_mod_cast hr.ne'
-    field_simp
-    ring
-
-private theorem harmonic_range (n : ℕ) :
-    ((List.range n).map fun j => ((j + 1 : ℕ) : ℚ)⁻¹).sum = harmonic n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, ih, harmonic_succ]
-    simp
+private theorem numerator_spec {ds : List ℕ} (h : ∀ d ∈ ds, 0 < d) :
+    (numerator ds : ℚ) / ds.prod = (ds.map fun d : ℕ => (d : ℚ)⁻¹).sum := by
+  have hp : (ds.prod : ℚ) ≠ 0 := by exact_mod_cast (List.prod_pos h).ne'
+  rw [div_eq_iff hp, ← List.sum_map_mul_right, numerator, Nat.cast_list_sum, List.map_map]
+  refine congrArg List.sum (List.map_congr_left fun d hd => ?_)
+  rw [Function.comp_apply, eq_inv_mul_iff_mul_eq₀ (by exact_mod_cast (h d hd).ne'),
+    ← Nat.cast_mul, Nat.mul_div_cancel' (List.dvd_prod hd)]
 
 private def scoreFor (A : List (List ℕ)) (s : List ℕ) : ℚ :=
   (A.map fun B => harmonic (B.filter fun c => decide (c ∈ s)).length).sum
 
-private def scoreFraction (A : List (List ℕ)) (s : List ℕ) : ℕ × ℕ :=
-  (A.flatMap (denominators s)).foldl addReciprocal (0, 1)
-
-private theorem scoreFraction_spec (A : List (List ℕ)) (s : List ℕ) :
-    0 < (scoreFraction A s).2 ∧
-      ((scoreFraction A s).1 : ℚ) / (scoreFraction A s).2 = scoreFor A s := by
-  have h := reciprocal_fold_spec (A.flatMap (denominators s)) (0, 1) (by decide) (by
-    simp only [List.mem_flatMap, denominators, List.mem_map, List.mem_range]
-    rintro d ⟨B, -, j, -, rfl⟩
-    omega)
-  refine ⟨h.1, h.2.trans ?_⟩
-  simp only [Nat.cast_zero, zero_div, zero_add]
-  clear h
+private theorem scoreFor_eq (A : List (List ℕ)) (s : List ℕ) :
+    ((denominators A s).map fun d : ℕ => (d : ℚ)⁻¹).sum = scoreFor A s := by
   induction A with
   | nil => rfl
   | cons B A ih =>
-    simp only [List.flatMap_cons, List.map_append, List.sum_append, ih]
-    unfold scoreFor
-    simp only [List.map_cons, List.sum_cons, denominators, List.map_map, Function.comp_def,
-      harmonic_range]
+    rw [scoreFor, List.map_cons, List.sum_cons, ← scoreFor, ← ih, denominators, List.flatMap_cons,
+      List.map_append, List.sum_append, List.map_map]
+    rfl
 
-private abbrev Instance := ProportionalApprovalVotingWinnerInstance
-private abbrev Input := Instance × List ℕ
-
-private def check (p : Input) : Bool :=
-  let m := p.1.1
-  let A := p.1.2.1
-  let k := p.1.2.2.1
-  let num := p.1.2.2.2.1
-  let den := p.1.2.2.2.2
-  let r := scoreFraction A p.2
-  (A.all (validBallot m)) && decide (0 < k) && decide (k ≤ m) && decide (0 < den) &&
-    validBallot m p.2 && decide (p.2.length ≤ k) && decide (num * r.2 ≤ r.1 * den)
-
-private abbrev BallotsAndCommittee := List (List ℕ) × List ℕ
-
-private def allDenominators (p : BallotsAndCommittee) : List ℕ :=
-  p.1.flatMap (denominators p.2)
-
-private theorem rawAllDenominators : PolyRaw allDenominators := by
-  let ballot := fun q : BallotsAndCommittee × List ℕ => (q.1.2, q.2)
-  have fields : PolyRaw ballot := (PolyRaw.fst.comp PolyRaw.snd).pair PolyRaw.snd
-  have one := PolyRaw.comp (f := ballot) fields rawDenominators
-  exact PolyRaw.listFlatMap (h := Prod.fst) (f := fun p : BallotsAndCommittee =>
-    denominators p.2) PolyRaw.fst one
-
-private theorem rawScoreFraction : PolyRaw (fun p : BallotsAndCommittee =>
-    scoreFraction p.1 p.2) := by
-  unfold scoreFraction
-  exact PolyRaw.comp (f := allDenominators) (g := fun ds => ds.foldl addReciprocal (0, 1))
-    rawAllDenominators rawReciprocalSum
+private def check (p : Instance × List ℕ) : Bool :=
+  p.1.2.1.all (validBallot p.1.1) && decide (0 < p.1.2.2.1) && decide (p.1.2.2.1 ≤ p.1.1) &&
+    decide (0 < p.1.2.2.2.2) && validBallot p.1.1 p.2 && decide (p.2.length ≤ p.1.2.2.1) &&
+    decide (p.1.2.2.2.1 * (denominators p.1.2.1 p.2).prod ≤
+      numerator (denominators p.1.2.1 p.2) * p.1.2.2.2.2)
 
 private theorem rawCheck : PolyRaw check := by
-  have hm : PolyRaw (fun p : Input => p.1.1) := PolyRaw.fst.comp PolyRaw.fst
-  have hA : PolyRaw (fun p : Input => p.1.2.1) :=
-    (PolyRaw.fst.comp PolyRaw.snd).comp PolyRaw.fst
-  have hk : PolyRaw (fun p : Input => p.1.2.2.1) :=
-    ((PolyRaw.fst.comp PolyRaw.snd).comp PolyRaw.snd).comp PolyRaw.fst
-  have hn : PolyRaw (fun p : Input => p.1.2.2.2.1) :=
-    (((PolyRaw.fst.comp PolyRaw.snd).comp PolyRaw.snd).comp PolyRaw.snd).comp PolyRaw.fst
-  have hd : PolyRaw (fun p : Input => p.1.2.2.2.2) :=
-    (((PolyRaw.fst.comp PolyRaw.snd).comp PolyRaw.snd).comp PolyRaw.snd).comp PolyRaw.snd
-  have hScore : PolyRaw (fun p : Input => scoreFraction p.1.2.1 p.2) :=
-    (hA.pair PolyRaw.snd).comp rawScoreFraction
-  have ballots : PolyRaw (fun p : Input => p.1.2.1.all (validBallot p.1.1)) :=
-    rawAll hA (((PolyRaw.fst.comp hm).pair PolyRaw.snd).comp rawValidBallot)
-  have sizePos : PolyRaw (fun p : Input => decide (0 < p.1.2.2.1)) :=
-    ((PolyRaw.const 0).pair hk).comp PolyRaw.natLt
-  have sizeLe : PolyRaw (fun p : Input => decide (p.1.2.2.1 ≤ p.1.1)) :=
-    (hk.pair hm).comp natLe_raw
-  have denPos : PolyRaw (fun p : Input => decide (0 < p.1.2.2.2.2)) :=
-    ((PolyRaw.const 0).pair hd).comp PolyRaw.natLt
-  have committee : PolyRaw (fun p : Input => validBallot p.1.1 p.2) :=
-    (hm.pair PolyRaw.snd).comp rawValidBallot
-  have enough : PolyRaw (fun p : Input => decide (p.2.length ≤ p.1.2.2.1)) :=
-    ((PolyRaw.snd.comp PolyRaw.length).pair hk).comp natLe_raw
-  have threshold : PolyRaw (fun p : Input => decide
-      (p.1.2.2.2.1 * (scoreFraction p.1.2.1 p.2).2 ≤
-        (scoreFraction p.1.2.1 p.2).1 * p.1.2.2.2.2)) :=
-    (((hn.pair (hScore.comp PolyRaw.snd)).comp natMul_raw).pair
-      (((hScore.comp PolyRaw.fst).pair hd).comp natMul_raw)).comp natLe_raw
-  have conj {f g : Input → Bool} (hf : PolyRaw f) (hg : PolyRaw g) :
-      PolyRaw (fun p => f p && g p) := PolyRaw.boolOp Bool.and hf hg
-  exact conj (conj (conj (conj (conj (conj ballots sizePos) sizeLe) denPos) committee) enough)
-    threshold
-
-private def verify (p : List Bool × List Bool) : Bool :=
-  (bitDecode (α := Input) (delimit p.1 ++ p.2)).elim false check
-
-private theorem instanceCanonical : PolyCanonical Instance :=
-  polyCanonical_prod polyCanonical_nat
-    (polyCanonical_prod (polyCanonical_list (polyCanonical_list polyCanonical_nat))
-      (polyCanonical_prod polyCanonical_nat (polyCanonical_prod polyCanonical_nat
-        polyCanonical_nat)))
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hc := polyCanonical_prod instanceCanonical (polyCanonical_list polyCanonical_nat)
-  have hd := polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod (polyDecodable_list (polyDecodable_list polyDecodable_nat))
-      (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat
-        polyDecodable_nat)))
-  have hv := PolyRaw.decodeElim hc (polyDecodable_prod hd (polyDecodable_list polyDecodable_nat))
-    rawCheck false
-  have hu : IsPolyTime unframeBits := polyBlocks [] (fun b => [b]) (fun _ => [])
-  have hp : IsPolyTime (fun p : List Bool × List Bool => delimit p.1 ++ p.2) := by
-    have h := polyPack (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)
-    apply MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h
-    intro p
-    rcases p with ⟨x, w⟩
-    simp [PolyRaw.encode_pair, unframeBits_encode]
-  exact hp.comp hv
-
-private theorem verify_decode (x w : List Bool) :
-    verify (x, w) =
-      (match bitDecode (α := Instance) x, bitDecode (α := List ℕ) w with
-       | some i, some s => check (i, s)
-       | _, _ => false) := by
-  simp only [verify, ManipulationInstance.bitDecode_prod_eq (α := Instance) (β := List ℕ),
-    undelimit_delimit, Option.bind_some]
-  cases bitDecode (α := Instance) x <;> cases bitDecode (α := List ℕ) w <;> rfl
+  unfold check validBallot numerator denominators; fun_prop
 
 private theorem check_spec (i : Instance) (s : List ℕ) :
     check (i, s) = true ↔ WellFormed i ∧ s.Nodup ∧ (∀ c ∈ s, c < i.1) ∧
       s.length ≤ i.2.2.1 ∧ (i.2.2.2.1 : ℚ) / i.2.2.2.2 ≤ scoreFor i.2.1 s := by
-  obtain ⟨m, A, k, num, den⟩ := i
-  obtain ⟨hb, he⟩ := scoreFraction_spec A s
-  simp only [check, WellFormed, Bool.and_eq_true, List.all_eq_true, validBallot, distinct_spec,
-    decide_eq_true_eq]
-  constructor
-  · rintro ⟨⟨⟨⟨⟨⟨hA, hk⟩, hkm⟩, hd⟩, hs, hsm⟩, hsk⟩, h⟩
-    refine ⟨⟨hA, hk, hkm, hd⟩, hs, hsm, hsk, ?_⟩
-    rw [← he, div_le_div_iff₀ (by exact_mod_cast hd) (by exact_mod_cast hb)]
-    exact_mod_cast h
-  · rintro ⟨⟨hA, hk, hkm, hd⟩, hs, hsm, hsk, h⟩
-    refine ⟨⟨⟨⟨⟨⟨hA, hk⟩, hkm⟩, hd⟩, hs, hsm⟩, hsk⟩, ?_⟩
-    rw [← he, div_le_div_iff₀ (by exact_mod_cast hd) (by exact_mod_cast hb)] at h
-    exact_mod_cast h
+  have hp : ∀ d ∈ denominators i.2.1 s, 0 < d := by
+    simp only [denominators, List.mem_flatMap, List.mem_map]
+    rintro _ ⟨_, _, _, _, rfl⟩
+    exact Nat.succ_pos _
+  simp only [check, WellFormed, Bool.and_eq_true, List.all_eq_true, validBallot,
+    List.dedup_eq_self, decide_eq_true_eq, and_assoc]
+  refine and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ =>
+    and_congr_right fun hd => and_congr_right fun _ => and_congr_right fun _ =>
+    and_congr_right fun _ => ?_
+  rw [← scoreFor_eq, ← numerator_spec hp, div_le_div_iff₀ (by exact_mod_cast hd)
+    (by exact_mod_cast List.prod_pos hp)]
+  exact_mod_cast Iff.rfl
 
 private def selected (m : ℕ) (s : List ℕ) : Finset (Fin m) :=
   Finset.univ.filter fun c => c.val ∈ s
 
 private theorem selected_card {m : ℕ} {s : List ℕ} (hs : s.Nodup) (hm : ∀ c ∈ s, c < m) :
     (selected m s).card = s.length := by
-  have h : (selected m s).image Fin.val = s.toFinset := by
-    ext c
-    simp only [Finset.mem_image, selected, Finset.mem_filter, Finset.mem_univ, true_and,
-      List.mem_toFinset]
-    exact ⟨fun ⟨v, hv, he⟩ => he ▸ hv, fun hc => ⟨⟨c, hm c hc⟩, hc, rfl⟩⟩
-  rw [← Finset.card_image_of_injective _ Fin.val_injective, h, List.toFinset_card_of_nodup hs]
+  rw [← Finset.card_image_of_injective _ Fin.val_injective, ← List.toFinset_card_of_nodup hs]
+  congr 1
+  ext c
+  simpa [selected, Fin.exists_iff] using hm c
 
 private theorem score_selected (i : Instance) (h : WellFormed i) (s : List ℕ) :
     pavScore i (selected i.1 s) = scoreFor i.2.1 s := by
-  unfold pavScore scoreFor
+  refine congrArg List.sum (List.map_congr_left fun A hA => congrArg harmonic ?_)
+  rw [← selected_card ((h.1 A hA).1.filter _) fun c hc =>
+    (h.1 A hA).2 c (List.mem_of_mem_filter hc)]
   congr 1
-  apply List.map_congr_left
-  intro A hA
-  congr 1
-  obtain ⟨hd, hm⟩ := h.1 A hA
-  have he : ((selected i.1 s).filter fun c => c.val ∈ A).image Fin.val =
-      (A.filter fun c => decide (c ∈ s)).toFinset := by
-    ext c
-    simp only [Finset.mem_image, selected, Finset.mem_filter, Finset.mem_univ, true_and,
-      List.mem_toFinset, List.mem_filter, decide_eq_true_eq]
-    exact ⟨fun ⟨v, ⟨hv, ha⟩, e⟩ => e ▸ ⟨ha, hv⟩,
-      fun ⟨ha, hs⟩ => ⟨⟨c, hm c ha⟩, ⟨hs, ha⟩, rfl⟩⟩
-  rw [← Finset.card_image_of_injective _ Fin.val_injective, he,
-    List.toFinset_card_of_nodup (hd.filter _)]
+  ext c
+  simp [selected, and_comm]
 
 private theorem score_mono (i : Instance) {V W : Finset (Fin i.1)} (h : V ⊆ W) :
     pavScore i V ≤ pavScore i W := by
   have hm : Monotone harmonic := monotone_nat_of_le_succ fun n => by
     rw [harmonic_succ]
     exact le_add_of_nonneg_right (by positivity)
-  unfold pavScore
-  generalize i.2.1 = A
-  induction A with
-  | nil => simp
-  | cons B A ih =>
-    simp only [List.map_cons, List.sum_cons]
-    exact add_le_add (hm (Finset.card_le_card (Finset.filter_subset_filter _ h))) ih
-
-private theorem certificate_length {s t : List ℕ} (h : s.Sublist t) :
-    (bitEncode s).length ≤ (bitEncode t).length := by
-  induction h with
-  | slnil => rfl
-  | cons a _ ih => simp only [PolyRaw.encode_cons, List.length_append]; omega
-  | cons_cons a _ ih => simp only [PolyRaw.encode_cons, List.length_append]; omega
-
-private theorem flatten_length (A : List (List ℕ)) :
-    (bitEncode A.flatten).length ≤ (bitEncode A).length := by
-  induction A with
-  | nil => rfl
-  | cons B A ih =>
-    simp only [List.flatten_cons, PolyRaw.encode_append, PolyRaw.encode_cons, List.length_append,
-      length_delimit]
-    omega
+  exact List.sum_le_sum fun A _ => hm (Finset.card_le_card (Finset.filter_subset_filter _ h))
 
 private theorem decision_encode_iff (i : Instance) :
     proportionalApprovalVotingWinnerDec (bitEncode i) = true ↔
@@ -418,393 +135,160 @@ private theorem decision_encode_iff (i : Instance) :
   simp [proportionalApprovalVotingWinnerDec, bitDecode_bitEncode]
 
 private theorem membership : proportionalApprovalVotingWinnerDec ∈ NP := by
-  obtain ⟨canon, hcanon, hspec⟩ := instanceCanonical
-  obtain ⟨bound, hbound⟩ := IsPolyTime.length_bound hcanon
-  refine ⟨bound, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := Instance) x with
-  | none =>
-    simp [proportionalApprovalVotingWinnerDec, hx, verify_decode]
-  | some i =>
-    simp only [proportionalApprovalVotingWinnerDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hi, W, hk, hW⟩
-      let s := i.2.1.flatten.dedup.filter fun c => decide (c ∈ W.image Fin.val)
-      have hs {c : ℕ} : c ∈ s ↔ c ∈ i.2.1.flatten ∧ c ∈ W.image Fin.val := by
-        simp [s]
-      have hnodup : s.Nodup := (List.nodup_dedup _).filter _
-      have hm : ∀ c ∈ s, c < i.1 := by
-        intro c hc
-        obtain ⟨v, _, rfl⟩ := Finset.mem_image.mp (hs.mp hc).2
-        exact v.isLt
-      have hsub : selected i.1 s ⊆ W := by
-        intro c hc
-        have hc' : c.val ∈ s := (Finset.mem_filter.mp hc).2
-        obtain ⟨v, hv, e⟩ := Finset.mem_image.mp (hs.mp hc').2
-        rwa [Fin.ext e] at hv
-      have hscore : scoreFor i.2.1 s = pavScore i W := by
-        rw [← score_selected i hi]
-        unfold pavScore
-        congr 1
-        apply List.map_congr_left
-        intro A hA
-        congr 2
-        ext c
-        simp only [selected, Finset.mem_filter, Finset.mem_univ, true_and]
-        exact ⟨fun ⟨hc, ha⟩ => ⟨hsub (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hc⟩), ha⟩,
-          fun ⟨hc, ha⟩ => ⟨hs.mpr ⟨List.mem_flatten.mpr ⟨A, hA, ha⟩,
-            Finset.mem_image_of_mem _ hc⟩, ha⟩⟩
-      refine ⟨bitEncode s, ?_, ?_⟩
-      · calc
-          (bitEncode s).length ≤ (bitEncode i.2.1.flatten).length :=
-            certificate_length (List.filter_sublist.trans (List.dedup_sublist _))
-          _ ≤ (bitEncode i.2.1).length := flatten_length _
-          _ ≤ (bitEncode i).length := by
-            obtain ⟨m, A, k, n, d⟩ := i
-            simp only [PolyRaw.encode_pair, List.length_append, length_delimit]
-            omega
-          _ ≤ bound.eval x.length := by rw [← hspec x i hx]; exact hbound x
-      · rw [verify_decode, hx, bitDecode_bitEncode, check_spec, hscore]
-        refine ⟨hi, hnodup, hm, ?_, hW⟩
-        rw [← selected_card hnodup hm, ← hk]
-        exact Finset.card_le_card hsub
-    · rintro ⟨w, _, hw⟩
-      cases hs : bitDecode (α := List ℕ) w with
-      | none => simp [verify_decode, hx, hs] at hw
-      | some s =>
-        rw [verify_decode, hx, hs, check_spec] at hw
-        obtain ⟨hi, hn, hm, hk, hscore⟩ := hw
-        obtain ⟨W, hsub, _, hW⟩ := Finset.exists_subsuperset_card_eq
-          (Finset.subset_univ (selected i.1 s)) ((selected_card hn hm).le.trans hk)
-          (by simpa using hi.2.2.1)
-        exact ⟨hi, W, hW, hscore.trans ((score_selected i hi s).ge.trans (score_mono i hsub))⟩
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  obtain ⟨q, hq⟩ := PolyRaw.length_bound (f := fun i : Instance => i.2.1.flatten) (by fun_prop)
+  refine mem_NP_of_polyRaw (α := Instance)
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list (polyCanonical_list cn))
+      (polyCanonical_prod cn (polyCanonical_prod cn cn))))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list (polyDecodable_list dn))
+      (polyDecodable_prod dn (polyDecodable_prod dn dn))))
+    (polyCanonical_list cn) (polyDecodable_list dn)
+    (P := fun i => WellFormed i ∧ ProportionalApprovalVotingWinnerFeasible i) (fun x => ?_)
+    rawCheck (fun i s h => ?_) q fun i ⟨hi, W, hk, hW⟩ => ?_
+  · cases h : bitDecode (α := Instance) x <;> simp [proportionalApprovalVotingWinnerDec, h]
+  · obtain ⟨hi, hn, hm, hk, hscore⟩ := (check_spec i s).mp h
+    obtain ⟨W, hsub, _, hW⟩ := Finset.exists_subsuperset_card_eq
+      (Finset.subset_univ (selected i.1 s)) ((selected_card hn hm).le.trans hk)
+      (by simpa using hi.2.2.1)
+    exact ⟨hi, W, hW, hscore.trans ((score_selected i hi s).ge.trans (score_mono i hsub))⟩
+  · let s := i.2.1.flatten.dedup.filter fun c => decide (c ∈ W.image Fin.val)
+    have hn : s.Nodup := (List.nodup_dedup _).filter _
+    have hm : ∀ c ∈ s, c < i.1 := fun c hc => by
+      obtain ⟨v, _, rfl⟩ := Finset.mem_image.mp (of_decide_eq_true (List.mem_filter.mp hc).2)
+      exact v.isLt
+    have hsub : selected i.1 s ⊆ W := fun c => by simp [selected, s, Fin.val_inj]
+    refine ⟨s, (check_spec i s).mpr ⟨hi, hn, hm, ?_, hW.trans_eq ?_⟩,
+      (Cslib.Complexity.PolyTimeKit.length_bitEncode_sublist
+        (List.filter_sublist.trans (List.dedup_sublist _))).trans (hq i)⟩
+    · exact (selected_card hn hm).ge.trans ((Finset.card_le_card hsub).trans_eq hk)
+    · rw [← score_selected i hi]
+      refine congrArg List.sum (List.map_congr_left fun A hA => ?_)
+      congr 2
+      ext c
+      have hc (ha : c.val ∈ A) : ∃ B ∈ i.2.1, c.val ∈ B := ⟨A, hA, ha⟩
+      simp +contextual [selected, s, Fin.val_inj, hc, and_comm (b := c.val ∈ A)]
 
 private abbrev Edge := (ℕ × ℕ) × Bool
 private abbrev GraphInput := List Bool × List Bool × List Bool
 
-private def pairEdge (E : List Edge) (i j : ℕ) : Bool :=
-  E.any fun e => decide (e.1.1 = i) && decide (e.1.2 = j) && e.2
-
-private theorem pairEdge_spec {E : List Edge} {i j : ℕ} :
-    pairEdge E i j = true ↔ ((i, j), true) ∈ E := by
-  simp only [pairEdge, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
-  constructor
-  · rintro ⟨⟨⟨a, b⟩, c⟩, h, ⟨rfl, rfl⟩, rfl⟩
-    exact h
-  · intro h
-    exact ⟨_, h, ⟨rfl, rfl⟩, rfl⟩
-
-private theorem rawPairEdge : PolyRaw (fun p : (List Edge × ℕ) × ℕ =>
-    pairEdge p.1.1 p.1.2 p.2) := by
-  have hE : PolyRaw (fun p : ((List Edge × ℕ) × ℕ) × Edge => p.2.1) :=
-    PolyRaw.snd.comp PolyRaw.fst
-  have hi : PolyRaw (fun p : ((List Edge × ℕ) × ℕ) × Edge => p.1.1.2) :=
-    (PolyRaw.fst.comp PolyRaw.fst).comp PolyRaw.snd
-  have hj : PolyRaw (fun p : ((List Edge × ℕ) × ℕ) × Edge => p.1.2) :=
-    PolyRaw.fst.comp PolyRaw.snd
-  apply rawAny (p := fun q : ((List Edge × ℕ) × ℕ) × Edge => decide (q.2.1.1 = q.1.1.2) &&
-    decide (q.2.1.2 = q.1.2) && q.2.2) (PolyRaw.fst.comp PolyRaw.fst)
-  exact (((hE.comp PolyRaw.fst).pair hi |>.comp PolyRaw.natEq).boolOp Bool.and
-    (((hE.comp PolyRaw.snd).pair hj).comp PolyRaw.natEq)).boolOp Bool.and
-    (PolyRaw.snd.comp PolyRaw.snd)
-
 -- Each ordered pair contributes one approval per endpoint. A double approval
 -- ballot merges the two singleton ballots exactly when the pair is an edge.
 private def blockBallots (E : List Edge) (i j : ℕ) : List (List ℕ) :=
-  if pairEdge E i j then [[i, j]] else [[i], [j]]
-
-private theorem rawBlockBallots : PolyRaw (fun p : (List Edge × ℕ) × ℕ =>
-    blockBallots p.1.1 p.1.2 p.2) := by
-  have hi : PolyRaw (fun p : (List Edge × ℕ) × ℕ => p.1.2) := PolyRaw.fst.comp PolyRaw.snd
-  have hj : PolyRaw (fun p : (List Edge × ℕ) × ℕ => p.2) := PolyRaw.snd
-  exact PolyRaw.ite rawPairEdge (PolyRaw.singleton (hi.cons (PolyRaw.singleton hj)))
-    ((PolyRaw.singleton hi).cons (PolyRaw.singleton (PolyRaw.singleton hj)))
+  if ((i, j), true) ∈ E then [[i, j]] else [[i], [j]]
 
 private def graphElection (n k : ℕ) (E : List Edge) : Instance :=
   (n, (List.range n).flatMap fun i => (List.range n).flatMap (blockBallots E i),
     k, 2 * n * k, 1)
-
-private theorem rawElection : PolyRaw (fun p : GraphInput × List Edge =>
-    graphElection p.1.2.1.length p.1.1.length p.2) := by
-  have hn : PolyRaw (fun p : GraphInput × List Edge => p.1.2.1.length) :=
-    ((PolyRaw.fst.comp PolyRaw.snd).comp PolyRaw.fst).comp PolyRaw.length
-  have hk : PolyRaw (fun p : GraphInput × List Edge => p.1.1.length) :=
-    (PolyRaw.fst.comp PolyRaw.fst).comp PolyRaw.length
-  have hr : PolyRaw (fun p : GraphInput × List Edge => List.range p.1.2.1.length) :=
-    ((PolyRaw.fst.comp PolyRaw.snd).comp PolyRaw.fst).comp PolyRaw.rangeLength
-  have hb : PolyRaw (fun p : (GraphInput × List Edge) × ℕ =>
-      (List.range p.1.1.2.1.length).flatMap (blockBallots p.1.2 p.2)) := by
-    apply PolyRaw.listFlatMap (PolyRaw.fst.comp hr)
-    exact (((((PolyRaw.fst.comp PolyRaw.fst).comp PolyRaw.snd).pair
-      (PolyRaw.fst.comp PolyRaw.snd)).pair PolyRaw.snd).comp rawBlockBallots)
-  exact hn.pair ((PolyRaw.listFlatMap hr hb).pair
-    (hk.pair ((((PolyRaw.const 2).pair hn |>.comp natMul_raw).pair hk |>.comp natMul_raw).pair
-      (PolyRaw.const 1))))
-
-private theorem reverse_range (n : ℕ) :
-    (List.range n).reverse = (List.range n).map (fun i => n - 1 - i) := by
-  apply List.ext_getElem
-  · simp
-  · intro i hi hj
-    simp only [List.getElem_reverse, List.getElem_map, List.getElem_range, List.length_range]
-
-private theorem rawPairs : PolyRaw (fun p : GraphInput => pairs p.2.1.length) := by
-  have hr : PolyRaw (fun p : GraphInput => List.range p.2.1.length) :=
-    (PolyRaw.snd.comp PolyRaw.fst).comp PolyRaw.rangeLength
-  have hn : PolyRaw (fun p : GraphInput => p.2.1.length) :=
-    (PolyRaw.snd.comp PolyRaw.fst).comp PolyRaw.length
-  have hv : PolyRaw (fun p : GraphInput × ℕ =>
-      p.1.2.1.length - 1 - p.2) :=
-    ((((PolyRaw.fst.comp hn).pair (PolyRaw.const 1)).comp natSub_raw).pair
-      PolyRaw.snd).comp natSub_raw
-  have hrev : PolyRaw (fun p : GraphInput => (List.range p.2.1.length).reverse) :=
-    (PolyRaw.listMap hr hv).congr fun p => (reverse_range p.2.1.length).symm
-  unfold pairs
-  apply PolyRaw.listFlatMap hr
-  have hc : PolyRaw (fun p : (GraphInput × ℕ) × ℕ => decide (p.1.2 < p.2)) :=
-    ((PolyRaw.fst.comp PolyRaw.snd).pair PolyRaw.snd).comp PolyRaw.natLt
-  exact PolyRaw.listMap (rawFilter (PolyRaw.fst.comp hrev) hc)
-    ((PolyRaw.fst.comp PolyRaw.snd).pair PolyRaw.snd)
 
 private def noElection : Instance := (1, [], 1, 1, 1)
 
 private def yesElection : Instance := (1, [[0]], 1, 1, 1)
 
 private def fromGraph (p : GraphInput) : Instance :=
-  let n := p.2.1.length
-  let k := p.1.length
-  let ps := pairs n
-  if decide (p.2.2.length = ps.length) then
-    if decide (k = 0) then yesElection else graphElection n k (ps.zip p.2.2)
+  if p.2.2.length = (pairs p.2.1.length).length then
+    if p.1.length = 0 then yesElection
+    else graphElection p.2.1.length p.1.length ((pairs p.2.1.length).zip p.2.2)
   else noElection
 
+@[local fun_prop]
 private theorem rawFromGraph : PolyRaw fromGraph := by
-  have hbits : PolyRaw (fun p : GraphInput => p.2.2) := PolyRaw.snd.comp PolyRaw.snd
-  have hk : PolyRaw (fun p : GraphInput => p.1.length) := PolyRaw.fst.comp PolyRaw.length
-  exact PolyRaw.ite (((hbits.comp PolyRaw.length).pair (rawPairs.comp PolyRaw.length)).comp
-    PolyRaw.natEq)
-    (PolyRaw.ite ((hk.pair (PolyRaw.const 0)).comp PolyRaw.natEq) (PolyRaw.const yesElection)
-      ((PolyRaw.id.pair ((rawPairs.pair hbits).comp PolyRaw.zip)).comp rawElection))
-    (PolyRaw.const noElection)
+  unfold fromGraph graphElection blockBallots pairs; fun_prop
 
-private def unaryScan (head : Bool) (before b : Bool) : Bool × List Bool :=
-  (before && b, if head then (if before && b then [true] else [])
-    else (if before then [] else [b]))
+-- The run of ones at the start of `x`, and what follows the zero that ends it (nothing when `x`
+-- has no zero).
+private def header (x : List Bool) : List Bool × List Bool :=
+  (x.take (x.idxOf false), x.drop (x.idxOf false + 1))
 
-private def unaryHead : List Bool → List Bool :=
-  scan (unaryScan true) (fun _ => []) true
+@[local fun_prop]
+private theorem rawHeader : PolyRaw header := by unfold header; fun_prop
 
-private def unaryTail : List Bool → List Bool :=
-  scan (unaryScan false) (fun _ => []) true
+private theorem header_append (k : ℕ) (r : List Bool) :
+    header (List.replicate k true ++ false :: r) = (List.replicate k true, r) := by
+  have h : (List.replicate k true ++ false :: r).idxOf false = k := by
+    simp [List.idxOf_append]
+  rw [header, h]
+  simp [List.drop_append]
 
-private def hasSeparator (x : List Bool) : Bool :=
-  (scan (fun before b => (before && b, [])) (fun before => [!before]) true x).headD false
-
-private theorem unary_scan_after (head : Bool) (finish : Bool → List Bool) (x : List Bool) :
-    scan (unaryScan head) finish false x = (if head then [] else x) ++ finish false := by
-  induction x with
-  | nil => cases head <;> rfl
-  | cons b x ih => cases head <;> simp [scan, unaryScan, ih]
-
-private theorem unary_scan_prefix (head : Bool) (finish : Bool → List Bool) (k : ℕ)
-    (x : List Bool) :
-    scan (unaryScan head) finish true (List.replicate k true ++ x) =
-      (if head then List.replicate k true else []) ++ scan (unaryScan head) finish true x := by
-  induction k with
-  | zero => simp
-  | succ k ih => cases head <;> simp [List.replicate_succ, scan, unaryScan, ih]
-
-private theorem separator_spec (x : List Bool) (b : Bool) :
-    scan (fun before c => (before && c, [])) (fun before => [!before]) b x =
-      [!(b && x.all id)] := by
-  induction x generalizing b with
-  | nil => cases b <;> rfl
-  | cons c x ih => simp [scan, ih, Bool.and_assoc]
-
-private theorem unary_split (k : ℕ) (x : List Bool) :
-    unaryHead (List.replicate k true ++ false :: x) = List.replicate k true ∧
-    unaryTail (List.replicate k true ++ false :: x) = x ∧
-    hasSeparator (List.replicate k true ++ false :: x) = true := by
-  simp [unaryHead, unaryTail, hasSeparator, unary_scan_prefix, scan, unaryScan, unary_scan_after,
-    separator_spec]
-
-private theorem noSeparator_replicate (k : ℕ) :
-    hasSeparator (List.replicate k true) = false := by
-  simp [hasSeparator, separator_spec]
-
-private theorem separator_exists {x : List Bool} (h : hasSeparator x = true) :
+private theorem exists_header {x : List Bool} (h : false ∈ x) :
     ∃ k r, x = List.replicate k true ++ false :: r := by
-  have split (l : List Bool) : (∃ k, l = List.replicate k true) ∨
-      ∃ k r, l = List.replicate k true ++ false :: r := by
-    induction l with
-    | nil => exact Or.inl ⟨0, rfl⟩
-    | cons b l ih =>
-      cases b
-      · exact Or.inr ⟨0, l, rfl⟩
-      · rcases ih with ⟨k, rfl⟩ | ⟨k, r, rfl⟩
-        · exact Or.inl ⟨k + 1, rfl⟩
-        · exact Or.inr ⟨k + 1, r, rfl⟩
-  rcases split x with ⟨k, rfl⟩ | h
-  · simp [noSeparator_replicate] at h
-  · exact h
+  obtain ⟨l, r, rfl, hl⟩ := List.eq_append_cons_of_mem h
+  refine ⟨l.length, r, congrArg (· ++ _) (List.eq_replicate_of_mem fun b hb => ?_)⟩
+  cases b
+  · exact absurd hb hl
+  · rfl
 
-private def reduction (x : List Bool) : List Bool :=
-  let t := unaryTail x
-  if hasSeparator x && hasSeparator t then
-    bitEncode (fromGraph (unaryHead x, unaryHead t, unaryTail t))
-  else bitEncode noElection
+private def reduction (x : List Bool) : Instance :=
+  if false ∈ x ∧ false ∈ (header x).2 then
+    fromGraph ((header x).1, header (header x).2)
+  else noElection
 
-private theorem polyReduction : IsPolyTime reduction := by
-  have hh : IsPolyTime unaryHead := polyScan _ _ _
-  have ht : IsPolyTime unaryTail := polyScan _ _ _
-  have hs : IsPolyTime hasSeparator := polyHead (polyScan _ _ _)
-  have gp := (PolyRaw.of_bits hh).pair ((PolyRaw.of_bits (ht.comp hh)).pair
-    (PolyRaw.of_bits (ht.comp ht)))
-  have hg := (gp.isPolyTime.comp rawFromGraph.isPolyTime).comp polyEncode
-  exact polyIte (IsPolyTime.combine Bool.and hs (ht.comp hs)) hg
-    (polyConst (bitEncode noElection))
+private theorem polyReduction : IsPolyTime fun x => bitEncode (reduction x) := by
+  have h : PolyRaw reduction := by unfold reduction; fun_prop
+  have he : PolyRaw fun x : List Bool => x.flatMap fun b => [true, b, false] := by fun_prop
+  obtain ⟨F, hF, hFe⟩ := h
+  convert he.isPolyTime.comp hF using 2 with x
+  rw [Function.comp_apply, ← hFe, PolyRaw.encode_list, List.map_map]
+  rfl
 
 private theorem graph_wellFormed {n k : ℕ} {bits : List Bool} (hk : 0 < k) (hkn : k ≤ n) :
     WellFormed (graphElection n k ((pairs n).zip bits)) := by
-  refine ⟨?_, hk, hkn, Nat.zero_lt_one⟩
-  intro A hA
-  simp only [graphElection, List.mem_flatMap, List.mem_range] at hA
+  refine ⟨fun A hA => ?_, hk, hkn, Nat.zero_lt_one⟩
+  simp only [graphElection, List.mem_flatMap, List.mem_range, blockBallots] at hA ⊢
   obtain ⟨i, hi, j, hj, hA⟩ := hA
-  unfold blockBallots at hA
   split at hA
   next h =>
-    have hlt := (mem_pairs.mp (List.of_mem_zip (pairEdge_spec.mp h)).1).1
-    simp only [List.mem_singleton] at hA
-    subst A
-    simp [graphElection, hlt.ne, hi, hj]
+    obtain rfl := List.mem_singleton.mp hA
+    simp [(mem_pairs.mp (List.of_mem_zip h).1).1.ne, hi, hj]
   next h =>
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hA
-    rcases hA with rfl | rfl <;> simp_all [graphElection]
-
-private def approval (s : List ℕ) (i : ℕ) : ℚ := if i ∈ s then 1 else 0
+    rcases List.mem_pair.mp hA with rfl | rfl <;> simp [hi, hj]
 
 private def penalty (E : List Edge) (s : List ℕ) (i j : ℕ) : ℚ :=
-  if pairEdge E i j = true ∧ i ∈ s ∧ j ∈ s then 1 / 2 else 0
+  if ((i, j), true) ∈ E ∧ i ∈ s ∧ j ∈ s then 1 / 2 else 0
 
 private theorem block_score (E : List Edge) (s : List ℕ) (i j : ℕ) :
-    scoreFor (blockBallots E i j) s = approval s i + approval s j - penalty E s i j := by
-  cases he : pairEdge E i j <;> by_cases hi : i ∈ s <;> by_cases hj : j ∈ s <;>
-    norm_num [blockBallots, scoreFor, approval, penalty, he, hi, hj, harmonic_succ]
+    scoreFor (blockBallots E i j) s =
+      (if i ∈ s then 1 else 0) + (if j ∈ s then 1 else 0) - penalty E s i j := by
+  by_cases he : ((i, j), true) ∈ E <;> by_cases hi : i ∈ s <;> by_cases hj : j ∈ s <;>
+    norm_num [blockBallots, scoreFor, penalty, he, hi, hj, harmonic_succ]
 
-private theorem scoreFor_flatMap {α : Type} (l : List α) (f : α → List (List ℕ)) (s : List ℕ) :
-    scoreFor (l.flatMap f) s = (l.map fun a => scoreFor (f a) s).sum := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.flatMap_cons, List.map_cons, List.sum_cons]
-    unfold scoreFor at *
-    rw [List.map_append, List.sum_append, ih]
-
-private theorem sum_range_fin (n : ℕ) (f : ℕ → ℚ) :
-    ((List.range n).map f).sum = ∑ i : Fin n, f i.val := by
-  rw [← List.map_coe_finRange_eq_range, List.map_map, ← List.ofFn_eq_map, List.sum_ofFn]
+private theorem scoreFor_range (n : ℕ) (f : ℕ → List (List ℕ)) (s : List ℕ) :
+    scoreFor ((List.range n).flatMap f) s = ∑ i : Fin n, scoreFor (f i) s := by
+  rw [← Finset.sum_range fun i => scoreFor (f i) s, scoreFor, List.map_flatMap, List.flatMap,
+    List.sum_flatten, List.map_map]
   rfl
-
-private theorem mem_voters {n : ℕ} (W : Finset (Fin n)) (a : Fin n) :
-    a.val ∈ (W.image Fin.val).toList ↔ a ∈ W := by
-  simp [Finset.mem_image, Fin.val_inj]
-
-private theorem graph_score {n k : ℕ} {E : List Edge}
-    (h : WellFormed (graphElection n k E)) (W : Finset (Fin n)) :
-    pavScore (graphElection n k E) W = (2 : ℚ) * n * W.card -
-      ∑ i : Fin n, ∑ j : Fin n, penalty E (W.image Fin.val).toList i.val j.val := by
-  let s := (W.image Fin.val).toList
-  have hs : selected n s = W := by
-    ext a
-    simp only [selected, Finset.mem_filter, Finset.mem_univ, true_and, s, mem_voters]
-  have happ : ∀ i : Fin n, approval s i.val = if i ∈ W then 1 else 0 := by
-    intro i
-    simp only [approval, s, mem_voters]
-  have hsum : ∑ i : Fin n, approval s i.val = (W.card : ℚ) := by
-    simp_rw [happ]
-    rw [Finset.sum_ite_mem]
-    simp
-  change pavScore (graphElection n k E) W =
-    (2 : ℚ) * n * W.card - ∑ i : Fin n, ∑ j : Fin n, penalty E s i.val j.val
-  have hscore := score_selected (graphElection n k E) h s
-  change pavScore (graphElection n k E) (selected n s) = _ at hscore
-  rw [hs] at hscore
-  rw [hscore]
-  change scoreFor ((List.range n).flatMap fun i => (List.range n).flatMap
-    (blockBallots E i)) s = _
-  rw [scoreFor_flatMap, sum_range_fin]
-  simp_rw [scoreFor_flatMap, sum_range_fin, block_score, Finset.sum_sub_distrib,
-    Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-    hsum]
-  rw [← Finset.mul_sum, hsum]
-  ring
-
-private theorem penalty_nonneg (E : List Edge) (s : List ℕ) (i j : ℕ) :
-    0 ≤ penalty E s i j := by
-  unfold penalty
-  split <;> norm_num
 
 private theorem graph_threshold {n k : ℕ} {bits : List Bool}
     (h : WellFormed (graphElection n k ((pairs n).zip bits)))
     (hlen : bits.length = (pairs n).length) (W : Finset (Fin n)) (hcard : W.card = k) :
     (((2 * n * k : ℕ) : ℚ) / 1 ≤ pavScore (graphElection n k ((pairs n).zip bits)) W) ↔
       KGVerify.SetOk .indep n bits W := by
-  let E := (pairs n).zip bits
+  set E := (pairs n).zip bits
   let s := (W.image Fin.val).toList
-  have hn : 0 ≤ ∑ i : Fin n, ∑ j : Fin n, penalty E s i.val j.val :=
-    Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => penalty_nonneg E s i j
-  rw [graph_score h, hcard]
-  simp only [Nat.cast_mul, Nat.cast_ofNat, div_one]
-  have he : (2 : ℚ) * n * k ≤ 2 * n * k -
-      ∑ i : Fin n, ∑ j : Fin n, penalty E s i.val j.val ↔
-      ∑ i : Fin n, ∑ j : Fin n, penalty E s i.val j.val = 0 := by
-    constructor <;> intro hh <;> linarith
-  have hz : (∑ i : Fin n, ∑ j : Fin n, penalty E s i.val j.val) = 0 ↔
-      ∀ i j : Fin n, penalty E s i.val j.val = 0 := by
-    constructor
-    · intro hz i j
-      have hi := (Finset.sum_eq_zero_iff_of_nonneg (fun (a : Fin n) _ =>
-        Finset.sum_nonneg fun (b : Fin n) _ => penalty_nonneg E s a.val b.val)).mp hz i
-          (Finset.mem_univ i)
-      exact (Finset.sum_eq_zero_iff_of_nonneg (fun (b : Fin n) _ =>
-        penalty_nonneg E s i.val b.val)).mp hi j (Finset.mem_univ j)
-    · intro hzero
-      simp [hzero]
-  rw [he, hz]
-  have he' : (∀ i j : Fin n, penalty E s i.val j.val = 0) ↔
-      E.all (fun e => !(e.2 && decide (e.1.1 ∈ s) && decide (e.1.2 ∈ s))) = true := by
-    rw [List.all_eq_true]
-    constructor
-    · intro hp e hem
-      obtain ⟨⟨i, j⟩, b⟩ := e
-      have ⟨hij, hj⟩ := mem_pairs.mp (List.of_mem_zip hem).1
-      cases b
-      · rfl
-      · have hb : pairEdge E i j = true := pairEdge_spec.mpr hem
-        by_cases hi' : i ∈ s
-        · by_cases hj' : j ∈ s
-          · have hx : penalty E s i j = 0 := hp ⟨i, hij.trans hj⟩ ⟨j, hj⟩
-            norm_num [penalty, hb, hi', hj'] at hx
-          · simp [hi', hj']
-        · simp [hi']
-    · intro hp i j
-      by_cases hh : pairEdge E i.val j.val = true ∧ i.val ∈ s ∧ j.val ∈ s
-      · have hx := hp _ (pairEdge_spec.mp hh.1)
-        simp [hh.2.1, hh.2.2] at hx
-      · simp [penalty, hh]
-  rw [he', KGVerify.all_zip_pairs hlen (fun ij e =>
-    !(e && decide (ij.1 ∈ s) && decide (ij.2 ∈ s)))]
-  have ok (edge first second : Bool) :
-      (!(edge && first && second)) = KGVerify.Mode.ok .indep edge first second := by
-    cases edge <;> cases first <;> cases second <;> rfl
-  unfold KGVerify.SetOk
-  constructor
-  · intro hp i j hij
-    simpa only [s, mem_voters, ok] using hp i.val j.val hij j.isLt
-  · intro hp i j hij hj
-    let a : Fin n := ⟨i, hij.trans hj⟩
-    let b : Fin n := ⟨j, hj⟩
-    change (!(adjBits n bits a b && decide (a.val ∈ s) && decide (b.val ∈ s))) = true
-    simpa only [s, mem_voters, ok] using hp a b hij
+  have hs (a : Fin n) : a.val ∈ s ↔ a ∈ W := by simp [s, Fin.val_inj]
+  have hW : selected n s = W := by ext a; simp [selected, hs]
+  have hscore : pavScore (graphElection n k E) W =
+      2 * n * k - ∑ p : Fin n × Fin n, penalty E s p.1 p.2 := by
+    rw [← hcard]
+    conv_lhs => rw [← hW]
+    refine (score_selected _ h s).trans ?_
+    simp only [graphElection, scoreFor_range, block_score, hs, Finset.sum_sub_distrib,
+      Finset.sum_add_distrib, Fintype.sum_prod_type, Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, nsmul_eq_mul, ← Finset.mul_sum, Finset.sum_ite_mem, Finset.univ_inter]
+    ring
+  have hmem (i j : Fin n) : ((i.val, j.val), true) ∈ E ↔ i < j ∧ adjBits n bits i j = true := by
+    have h := KGVerify.all_zip_pairs hlen fun p b => !(b && decide (p = (i.val, j.val)))
+    simp only [List.all_eq_true, Bool.not_eq_true', Bool.and_eq_false_iff,
+      decide_eq_false_iff_not, Prod.forall, Prod.mk.injEq] at h
+    grind
+  rw [hscore, div_one]
+  push_cast
+  rw [le_sub_self_iff, (Finset.sum_nonneg fun p _ => by unfold penalty; positivity).ge_iff_eq',
+    Finset.sum_eq_zero_iff_of_nonneg fun p _ => by unfold penalty; positivity]
+  simp only [Finset.mem_univ, true_imp_iff, Prod.forall, penalty, hmem, hs, KGVerify.SetOk,
+    KGVerify.Mode.ok]
+  refine forall₂_congr fun i j => ?_
+  grind
 
 private theorem noElection_rejects :
     proportionalApprovalVotingWinnerDec (bitEncode noElection) = false := by
@@ -818,45 +302,35 @@ private theorem yesElection_accepts :
   norm_num [yesElection, pavScore, harmonic_succ, Finset.filter_singleton]
 
 private theorem reduction_correct (x : List Bool) :
-    indSetDec x = proportionalApprovalVotingWinnerDec (reduction x) := by
-  by_cases h : (hasSeparator x && hasSeparator (unaryTail x)) = true
-  · rw [Bool.and_eq_true] at h
-    obtain ⟨h₁, h₂⟩ := h
-    obtain ⟨k, r, rfl⟩ := separator_exists h₁
-    rw [(unary_split k r).2.1] at h₂
-    obtain ⟨n, bits, rfl⟩ := separator_exists h₂
-    change indSetDec (encodeKG k n bits) =
-      proportionalApprovalVotingWinnerDec (reduction (encodeKG k n bits))
-    rw [Bool.eq_iff_iff, indSetDec, kgDec_encodeKG_eq_true]
-    simp only [reduction, encodeKG, (unary_split _ _).1, (unary_split _ _).2.1,
-      (unary_split _ _).2.2, Bool.and_self, ↓reduceIte, fromGraph, List.length_replicate,
-      decide_eq_true_eq]
+    indSetDec x = proportionalApprovalVotingWinnerDec (bitEncode (reduction x)) := by
+  by_cases h : false ∈ x ∧ false ∈ (header x).2
+  · obtain ⟨k, r, rfl⟩ := exists_header h.1
+    rw [header_append] at h
+    obtain ⟨n, bits, rfl⟩ := exists_header h.2
+    change indSetDec (encodeKG k n bits) = _
+    rw [Bool.eq_iff_iff, indSetDec, kgDec_encodeKG_eq_true, KGVerify.indep_iff]
+    simp only [reduction, header_append, List.mem_append, List.mem_cons, true_or, or_true,
+      and_self, ↓reduceIte, fromGraph, List.length_replicate]
     by_cases hlen : bits.length = (pairs n).length
-    · simp only [hlen, ite_true, true_and]
-      by_cases hk : k = 0
+    · by_cases hk : k = 0
       · subst k
-        simp only [ite_true, yesElection_accepts, iff_true]
-        exact ⟨∅, by simp [SimpleGraph.isNIndepSet_iff]⟩
-      · simp only [hk, ite_false, decision_encode_iff]
-        rw [KGVerify.indep_iff]
+        simp only [hlen, ↓reduceIte, yesElection_accepts, iff_true]
+        exact ⟨trivial, ∅, by simp [KGVerify.SetOk, KGVerify.Mode.ok]⟩
+      · simp only [hlen, hk, ↓reduceIte, true_and, decision_encode_iff]
         constructor
         · rintro ⟨W, hW, hi⟩
-          have hkn := hW ▸ Finset.card_le_univ W
-          have hf := graph_wellFormed (bits := bits) (Nat.pos_of_ne_zero hk) (by simpa using hkn)
+          have hf := graph_wellFormed (bits := bits) (Nat.pos_of_ne_zero hk)
+            (by simpa [hW] using Finset.card_le_univ W)
           exact ⟨hf, W, hW, (graph_threshold hf hlen W hW).mpr hi⟩
         · rintro ⟨hf, W, hW, hi⟩
           exact ⟨W, hW, (graph_threshold hf hlen W hW).mp hi⟩
     · simp [hlen, noElection_rejects]
   · have hd : decodeKG x = none := by
-      cases hd : decodeKG x with
-      | none => rfl
-      | some p =>
-        obtain ⟨k, n, bits⟩ := p
-        rw [decodeKG_eq_some_iff] at hd
-        subst x
-        simp [encodeKG, (unary_split _ _).2.1, (unary_split _ _).2.2] at h
-    rw [indSetDec, kgDec_of_decodeKG_eq_none hd]
-    simpa [reduction, h] using noElection_rejects.symm
+      by_contra hd
+      obtain ⟨⟨k, n, bits⟩, hd⟩ := Option.ne_none_iff_exists'.mp hd
+      rw [decodeKG_eq_some_iff] at hd
+      simp [hd, encodeKG, header_append] at h
+    rw [indSetDec, kgDec_of_decodeKG_eq_none hd, reduction, ite_eq_right h, noElection_rejects]
 
 /-- **PROPORTIONAL APPROVAL VOTING WINNER DETERMINATION is NP-complete.** Source: Aziz, Gaspers,
 Gudmundsson, Mackenzie, Mattei and Walsh (2015), Theorem 2 and Corollary 1. -/
@@ -866,6 +340,6 @@ public theorem proportionalApprovalVotingWinner_npComplete :
         L ∈ MetaMathlibExt.ComplexityTheory.NP →
           Cslib.CookLevin.PolyManyOneRed L proportionalApprovalVotingWinnerDec := by
   refine ⟨membership, fun L hL => ?_⟩
-  exact (indSetDec_npHard L hL).trans ⟨reduction, polyReduction, reduction_correct⟩
+  exact (indSetDec_npHard L hL).trans ⟨_, polyReduction, reduction_correct⟩
 
 end MetaMathlibExt.Complexity.NPComplete.ProportionalApprovalVotingWinner
