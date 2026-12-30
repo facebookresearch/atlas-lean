@@ -1278,39 +1278,46 @@ private theorem measurable_nlint {X : Type*} [MeasurableSpace X] {g : X → Meas
     Measurable.lintegral_kernel_prod_right' (κ := κ) (f := Function.uncurry f) hf
   exact h1.mul h2
 
+/-- For a measurable extended nonnegative `g`, `exp (-(g x).toReal)` is measurable
+as an extended nonnegative function. -/
+private theorem measurable_exp_neg_toReal {g : E → ℝ≥0∞} (hg : Measurable g) :
+    Measurable fun x => ENNReal.ofReal (Real.exp (-(g x).toReal)) :=
+  (Real.measurable_exp.comp hg.ennreal_toReal.neg).ennreal_ofReal
+
+/-- On a finite measure space, `exp (-g)` is integrable for measurable nonnegative `g`. -/
+private theorem integrable_exp_neg_of_nonneg {ν : Measure E} [hν : IsFiniteMeasure ν]
+    {g : E → ℝ} (hg : Measurable g) (hg₀ : ∀ x, 0 ≤ g x) :
+    Integrable (fun x => Real.exp (-g x)) ν := by
+  refine Integrable.of_bound (Real.measurable_exp.comp hg.neg).aestronglyMeasurable 1
+    (ae_of_all _ fun x => ?_)
+  rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+  exact Real.exp_le_one_iff.2 (neg_nonpos.2 (hg₀ x))
+
+/-- For finite intensity `ν` and measurable nonnegative `f`, the Poisson Laplace functional
+as a nonnegative integral is `exp (-∫ (1 - exp (-f)) dν)`. -/
+private theorem poisson_laplace_eq (ν : Measure E) [hν : IsFiniteMeasure ν] {f : E → ℝ≥0}
+    (hf : Measurable f) :
+    ∫⁻ m, ENNReal.ofReal (Real.exp (-(∫⁻ x, (f x : ℝ≥0∞) ∂m).toReal)) ∂poissonPointProcess ν =
+      ENNReal.ofReal (Real.exp (-∫ x, (1 - Real.exp (-(f x : ℝ))) ∂ν)) := by
+  rw [← ofReal_integral_eq_lintegral_ofReal (integrable_exp_neg_of_nonneg
+    (Measure.measurable_lintegral hf.coe_nnreal_ennreal).ennreal_toReal
+    (fun _ => ENNReal.toReal_nonneg)) (ae_of_all _ fun _ => (Real.exp_pos _).le),
+    integral_exp_neg ν hf]
+
 /-- **Laplace functional, lower bound.** `E exp(-∫ f dm) ≥ exp(-∫ f dν)`. -/
 private theorem poisson_laplace_ge (ν : Measure E) [IsFiniteMeasure ν] {f : E → ℝ≥0}
     (hf : Measurable f) (hfi : ∫⁻ x, (f x : ℝ≥0∞) ∂ν ≠ ∞) :
     ENNReal.ofReal (Real.exp (-(∫⁻ x, (f x : ℝ≥0∞) ∂ν).toReal)) ≤
       ∫⁻ m, ENNReal.ofReal (Real.exp (-(∫⁻ x, (f x : ℝ≥0∞) ∂m).toReal))
         ∂poissonPointProcess ν := by
-  have hfE : Measurable fun x => (f x : ℝ≥0∞) := hf.coe_nnreal_ennreal
-  have hgm : Measurable fun m : Measure E => Real.exp (-(∫⁻ x, (f x : ℝ≥0∞) ∂m).toReal) :=
-    Real.measurable_exp.comp ((Measure.measurable_lintegral hfE).ennreal_toReal.neg)
-  have hint : Integrable (fun m : Measure E => Real.exp (-(∫⁻ x, (f x : ℝ≥0∞) ∂m).toReal))
-      (poissonPointProcess ν) := by
-    refine Integrable.of_bound hgm.aestronglyMeasurable 1 (Eventually.of_forall fun m => ?_)
-    rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-    exact Real.exp_le_one_iff.2 (neg_nonpos.2 ENNReal.toReal_nonneg)
-  have hfint : Integrable (fun x => (f x : ℝ)) ν := by
-    refine ⟨hf.coe_nnreal_real.aestronglyMeasurable, ?_⟩
-    simpa [HasFiniteIntegral, eNorm] using hfi.lt_top
-  rw [← ofReal_integral_eq_lintegral_ofReal hint
-    (Eventually.of_forall fun _ => (Real.exp_pos _).le), integral_exp_neg ν hf]
-  apply ENNReal.ofReal_le_ofReal
-  apply Real.exp_le_exp.2
-  apply neg_le_neg
-  have hle : ∫ x, (1 - Real.exp (-(f x : ℝ))) ∂ν ≤ ∫ x, (f x : ℝ) ∂ν := by
-    refine integral_mono_of_nonneg (Eventually.of_forall fun x => ?_) hfint
-      (Eventually.of_forall fun x => ?_)
-    · simp only [Pi.zero_apply, sub_nonneg, Real.exp_le_one_iff, neg_nonpos]
-      exact (f x).2
-    · have := Real.add_one_le_exp (-(f x : ℝ))
-      simp only
-      linarith
-  refine hle.trans_eq ?_
-  rw [lintegral_coe_eq_integral f hfint, ENNReal.toReal_ofReal]
-  exact integral_nonneg fun x => (f x).2
+  have hfint : Integrable (fun x => (f x : ℝ)) ν :=
+    integrable_toReal_of_lintegral_ne_top hf.coe_nnreal_ennreal.aemeasurable hfi
+  rw [poisson_laplace_eq ν hf, lintegral_coe_eq_integral f hfint,
+    ENNReal.toReal_ofReal (by exact integral_nonneg fun x => (f x).2)]
+  refine ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (neg_le_neg ?_))
+  refine integral_mono_of_nonneg (ae_of_all _ fun x => ?_) hfint (ae_of_all _ fun x => ?_)
+  · exact sub_nonneg.2 (Real.exp_le_one_iff.2 (neg_nonpos.2 (f x).2))
+  · linarith [Real.add_one_le_exp (-(f x : ℝ))]
 
 /-- **Laplace functional, upper bound.** If `f ≤ δ ≤ 1`, then
 `E exp(-∫ f dm) ≤ exp(-(1 - δ) ∫ f dν)`. -/
@@ -1320,34 +1327,14 @@ private theorem poisson_laplace_le (ν : Measure E) [IsFiniteMeasure ν] {f : E 
     ∫⁻ m, ENNReal.ofReal (Real.exp (-(∫⁻ x, (f x : ℝ≥0∞) ∂m).toReal))
         ∂poissonPointProcess ν ≤
       ENNReal.ofReal (Real.exp (-((1 - δ) * (∫⁻ x, (f x : ℝ≥0∞) ∂ν).toReal))) := by
-  have hfE : Measurable fun x => (f x : ℝ≥0∞) := hf.coe_nnreal_ennreal
-  have hgm : Measurable fun m : Measure E => Real.exp (-(∫⁻ x, (f x : ℝ≥0∞) ∂m).toReal) :=
-    Real.measurable_exp.comp ((Measure.measurable_lintegral hfE).ennreal_toReal.neg)
-  have hint : Integrable (fun m : Measure E => Real.exp (-(∫⁻ x, (f x : ℝ≥0∞) ∂m).toReal))
-      (poissonPointProcess ν) := by
-    refine Integrable.of_bound hgm.aestronglyMeasurable 1 (Eventually.of_forall fun m => ?_)
-    rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-    exact Real.exp_le_one_iff.2 (neg_nonpos.2 ENNReal.toReal_nonneg)
-  have hfint : Integrable (fun x => (f x : ℝ)) ν := by
-    refine ⟨hf.coe_nnreal_real.aestronglyMeasurable, ?_⟩
-    simpa [HasFiniteIntegral, eNorm] using hfi.lt_top
-  rw [← ofReal_integral_eq_lintegral_ofReal hint
-    (Eventually.of_forall fun _ => (Real.exp_pos _).le), integral_exp_neg ν hf]
-  apply ENNReal.ofReal_le_ofReal
-  apply Real.exp_le_exp.2
-  apply neg_le_neg
-  have hI : 0 ≤ ∫ x, (f x : ℝ) ∂ν := integral_nonneg fun x => (f x).2
-  rw [lintegral_coe_eq_integral f hfint, ENNReal.toReal_ofReal hI, ← integral_const_mul]
-  have hint2 : Integrable (fun x => 1 - Real.exp (-(f x : ℝ))) ν := by
-    refine Integrable.of_bound ((measurable_const.sub
-      (Real.measurable_exp.comp hf.coe_nnreal_real.neg))).aestronglyMeasurable 1
-      (Eventually.of_forall fun x => ?_)
-    have h1 : 0 ≤ 1 - Real.exp (-(f x : ℝ)) := by
-      simp only [sub_nonneg, Real.exp_le_one_iff, neg_nonpos]
-      exact (f x).2
-    rw [Real.norm_eq_abs, abs_of_nonneg h1]
-    linarith [Real.exp_pos (-(f x : ℝ))]
-  refine integral_mono (hfint.const_mul _) hint2 fun x => ?_
+  have hfint : Integrable (fun x => (f x : ℝ)) ν :=
+    integrable_toReal_of_lintegral_ne_top hf.coe_nnreal_ennreal.aemeasurable hfi
+  rw [poisson_laplace_eq ν hf, lintegral_coe_eq_integral f hfint,
+    ENNReal.toReal_ofReal (by exact integral_nonneg fun x => (f x).2)]
+  refine ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (neg_le_neg ?_))
+  rw [← integral_const_mul]
+  refine integral_mono (hfint.const_mul _) ((integrable_const 1).sub
+    (integrable_exp_neg_of_nonneg hf.coe_nnreal_real fun x => (f x).2)) fun x => ?_
   have h0 : (0 : ℝ) ≤ f x := (f x).2
   have hx1 : |(-(f x : ℝ))| ≤ 1 := by
     rw [abs_neg, abs_of_nonneg h0]
@@ -1356,6 +1343,15 @@ private theorem poisson_laplace_le (ν : Measure E) [IsFiniteMeasure ν] {f : E 
   rw [abs_le] at hb
   have : (f x : ℝ) * f x ≤ δ * f x := mul_le_mul_of_nonneg_right (hfδ x) h0
   nlinarith [hb.2]
+
+/-- For jointly measurable `h : E → E → ℝ≥0∞` on a measurable space, integrating its second
+argument by `nlint` and subtracting the diagonal value is measurable in the point and measure. -/
+private theorem measurable_nlint_sub_diag {h : E → E → ℝ≥0∞}
+    (hh : Measurable (Function.uncurry h)) :
+    Measurable fun x : E × Measure E => nlint x.2 (h x.1) - h x.1 x.1 :=
+  (measurable_nlint measurable_snd (f := fun x => h x.1)
+    (hh.comp (measurable_fst.fst.prodMk measurable_snd))).sub
+      (hh.comp (measurable_fst.prodMk measurable_fst))
 
 /-- **Second factorial moment** via the Mecke equation. For bounded measurable `h`, the expected
 sum of `h(p, q)` over ordered pairs of distinct points is `∫∫ h dν dν`. -/
@@ -1366,13 +1362,7 @@ private theorem poisson_pair_lintegral (ν : Measure E) [IsFiniteMeasure ν]
       ∫⁻ p, ∫⁻ q, h p q ∂ν ∂ν := by
   have hhp (p : E) : Measurable (h p) := hh.comp (measurable_const.prodMk measurable_id)
   let g : E → Measure E → ℝ≥0∞ := fun p m => nlint m (h p) - h p p
-  have hg : Measurable (Function.uncurry g) := by
-    have h1 : Measurable fun x : E × Measure E => nlint x.2 (h x.1) :=
-      measurable_nlint measurable_snd (f := fun x => h x.1)
-        (hh.comp (measurable_fst.fst.prodMk measurable_snd))
-    have h2 : Measurable fun x : E × Measure E => h x.1 x.1 :=
-      hh.comp (measurable_fst.prodMk measurable_fst)
-    exact h1.sub h2
+  have hg : Measurable (Function.uncurry g) := measurable_nlint_sub_diag hh
   calc
     ∫⁻ m, nlint m (fun p => g p m) ∂poissonPointProcess ν =
         ∫⁻ m, ∫⁻ p, g p m ∂m ∂poissonPointProcess ν := by
@@ -2338,8 +2328,7 @@ private theorem mean_step {L a c T A : ℝ} (hL : 0 < L) (ha : 0 ≤ a) (hc : 0 
     ∫⁻ m, Phi L a T A n (j + 1) (Function.update e j m)
         ∂poissonPointProcess (horizonIntensity d L c T) ≤
       Phi L a T (c * Kc d a A n) (d + n + 1) j e := by
-  have hF : Measurable fun q : SpaceTime d => occInd L a e j q * gUp d a T A n q.2 :=
-    (measurable_occInd L a e j).fun_mul ((measurable_gUp d a T A n).comp measurable_snd)
+  have hF := measurable_occInd_gUp L a T A n e j
   calc
     ∫⁻ m, Phi L a T A n (j + 1) (Function.update e j m)
         ∂poissonPointProcess (horizonIntensity d L c T) ≤
@@ -2355,6 +2344,21 @@ private theorem mean_step {L a c T A : ℝ} (hL : 0 < L) (ha : 0 ≤ a) (hc : 0 
       lintegral_occInd_mul e (measurable_gUp d a T A n) fun s hs => gUp_eq_wt hs
     _ = _ := (Phi_const_mul hc _ _ _ _).symm
 
+/-- For `c ≥ 0` and a measurable, everywhere finite nonnegative weight `g` agreeing with
+`wt A n T` on `[0, T]`, the weighted occupation indicator has a measurable `ℝ≥0` representative
+whose horizon intensity integral is `Phi` with coefficient `c * A`. -/
+private theorem exists_occInd_weight {c T A : ℝ} {n : ℕ} (L a : ℝ) (hc : 0 ≤ c) (e : Config d)
+    (j : ℕ) {g : ℝ → ℝ≥0∞} (hg : Measurable g) (hfin : ∀ s, g s ≠ ∞)
+    (hgw : ∀ s ∈ Icc 0 T, g s = wt A n T s) :
+    ∃ f : SpaceTime d → ℝ≥0, Measurable f ∧ (∀ q, (f q : ℝ≥0∞) = occInd L a e j q * g q.2) ∧
+      ∫⁻ q, (f q : ℝ≥0∞) ∂(horizonIntensity d L c T) = Phi L a T (c * A) n j e := by
+  have hF := (measurable_occInd L a e j).fun_mul (hg.comp measurable_snd)
+  have heq (q : SpaceTime d) : ((occInd L a e j q * g q.2).toNNReal : ℝ≥0∞) =
+      occInd L a e j q * g q.2 := ENNReal.coe_toNNReal (ENNReal.mul_ne_top
+    (ne_top_of_le_ne_top ENNReal.one_ne_top (occInd_le_one L a e j q)) (hfin _))
+  refine ⟨_, hF.ennreal_toNNReal, heq, (lintegral_congr heq).trans ?_⟩
+  rw [lintegral_occInd_mul e hg hgw, Phi_const_mul hc]
+
 /-- **Upper step**: the Laplace functional of one level and the union bound. -/
 private theorem up_step {L a c T A : ℝ} (hL : 0 < L) (ha : 0 ≤ a) (hc : 0 ≤ c) (hT : 0 ≤ T)
     (hA : 0 ≤ A) (n j : ℕ) (e : Config d) :
@@ -2362,32 +2366,16 @@ private theorem up_step {L a c T A : ℝ} (hL : 0 < L) (ha : 0 ≤ a) (hc : 0 �
       ∫⁻ m, ENNReal.ofReal (Real.exp (-(Phi L a T A n (j + 1) (Function.update e j m)).toReal))
         ∂poissonPointProcess (horizonIntensity d L c T) := by
   have hKc := Kc_nonneg d ha hA n
-  let f : SpaceTime d → ℝ≥0 := fun q => (occInd L a e j q * gUp d a T A n q.2).toNNReal
-  have hfE (q : SpaceTime d) : (f q : ℝ≥0∞) = occInd L a e j q * gUp d a T A n q.2 :=
-    ENNReal.coe_toNNReal (ENNReal.mul_ne_top
-      (ne_top_of_le_ne_top ENNReal.one_ne_top (occInd_le_one L a e j q)) ENNReal.ofReal_ne_top)
-  have hF : Measurable fun q : SpaceTime d => occInd L a e j q * gUp d a T A n q.2 :=
-    (measurable_occInd L a e j).fun_mul ((measurable_gUp d a T A n).comp measurable_snd)
-  have hf : Measurable f := hF.ennreal_toNNReal
-  have hfν : ∫⁻ q, (f q : ℝ≥0∞) ∂(horizonIntensity d L c T) =
-      Phi L a T (c * Kc d a A n) (d + n + 1) j e := by
-    simp_rw [hfE]
-    rw [lintegral_occInd_mul e (measurable_gUp d a T A n) fun s hs => gUp_eq_wt hs,
-      Phi_const_mul hc]
+  obtain ⟨f, hf, hfE, hfν⟩ := exists_occInd_weight L a hc e j (measurable_gUp d a T A n)
+    (fun _ => ENNReal.ofReal_ne_top) (fun _ hs => gUp_eq_wt hs)
   have hfin : ∫⁻ q, (f q : ℝ≥0∞) ∂(horizonIntensity d L c T) ≠ ∞ := by
     rw [hfν]
     exact Phi_ne_top hL.le hT (mul_nonneg hc hKc) _ _ _
   rw [← hfν]
   refine (poisson_laplace_ge _ hf hfin).trans (lintegral_mono_ae ?_)
-  have hm1 : Measurable fun m : Measure (SpaceTime d) =>
-      ENNReal.ofReal (Real.exp (-(∫⁻ q, (f q : ℝ≥0∞) ∂m).toReal)) :=
-    ENNReal.measurable_ofReal.comp (Real.measurable_exp.comp
-      (Measure.measurable_lintegral hf.coe_nnreal_ennreal).ennreal_toReal.neg)
-  have hm2 : Measurable fun m : Measure (SpaceTime d) =>
-      ENNReal.ofReal (Real.exp (-(Phi L a T A n (j + 1) (Function.update e j m)).toReal)) :=
-    ENNReal.measurable_ofReal.comp (Real.measurable_exp.comp
-      (((measurable_Phi L a T A n (j + 1)).comp
-        (measurable_config_update e j)).ennreal_toReal.neg))
+  have hm1 := measurable_exp_neg_toReal (Measure.measurable_lintegral hf.coe_nnreal_ennreal)
+  have hm2 := measurable_exp_neg_toReal
+    ((measurable_Phi L a T A n (j + 1)).comp (measurable_config_update e j))
   refine ae_poisson_of_counting _ (measurableSet_le hm1 hm2) fun k =>
     Eventually.of_forall fun x => ?_
   apply ENNReal.ofReal_le_ofReal
@@ -2477,16 +2465,9 @@ private noncomputable def overlap (L a T A : ℝ) (n : ℕ) (e : Config d) (j : 
 
 private theorem measurable_overlap (L a T A : ℝ) (n : ℕ) (e : Config d) (j : ℕ) :
     Measurable (overlap L a T A n e j) := by
-  have hH := measurable_Hpair L a T A n e j
-  have h1 : Measurable fun x : Measure (SpaceTime d) × SpaceTime d =>
-      nlint x.1 (Hpair L a T A n e j x.2) :=
-    measurable_nlint measurable_fst (f := fun x q => Hpair L a T A n e j x.2 q)
-      (hH.comp (measurable_fst.snd.prodMk measurable_snd))
-  have h2 : Measurable fun x : Measure (SpaceTime d) × SpaceTime d =>
-      Hpair L a T A n e j x.2 x.2 :=
-    hH.comp (measurable_snd.prodMk measurable_snd)
   exact measurable_nlint measurable_id (f := fun m p =>
-    nlint m (Hpair L a T A n e j p) - Hpair L a T A n e j p p) (h1.sub h2)
+    nlint m (Hpair L a T A n e j p) - Hpair L a T A n e j p p)
+    ((measurable_nlint_sub_diag (measurable_Hpair L a T A n e j)).comp measurable_swap)
 
 private theorem overlap_countingMeasure {L a T A : ℝ} (hL : 0 ≤ L) (hT : 0 ≤ T) (hA : 0 ≤ A)
     (n : ℕ) (e : Config d) (j : ℕ) {k : ℕ} (x : Fin k → SpaceTime d) :
@@ -2497,8 +2478,7 @@ private theorem overlap_countingMeasure {L a T A : ℝ} (hL : 0 ≤ L) (hT : 0 �
     hH.comp (measurable_const.prodMk measurable_id)
   have hg : Measurable fun p => nlint (countingMeasure x) (Hpair L a T A n e j p) -
       Hpair L a T A n e j p p :=
-    (measurable_nlint measurable_const (f := fun p q => Hpair L a T A n e j p q) hH).sub
-      (hH.comp (measurable_id.prodMk measurable_id))
+    (measurable_nlint_sub_diag hH).comp (measurable_id.prodMk measurable_const)
   unfold overlap
   rw [nlint_countingMeasure x hg]
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -2518,17 +2498,8 @@ private theorem low_step {L a c T A δ : ℝ} (hL : 0 < L) (ha : 0 ≤ a) (hc : 
   have hKc := Kc_nonneg d ha hA n
   have hδ0 : 0 ≤ δ := (mul_nonneg hKc (pow_nonneg hT _)).trans hsmall
   let ν := horizonIntensity d L c T
-  let f : SpaceTime d → ℝ≥0 := fun q => (occInd L a e j q * gLow d a T A n q.2).toNNReal
-  have hfE (q : SpaceTime d) : (f q : ℝ≥0∞) = occInd L a e j q * gLow d a T A n q.2 :=
-    ENNReal.coe_toNNReal (ENNReal.mul_ne_top
-      (ne_top_of_le_ne_top ENNReal.one_ne_top (occInd_le_one L a e j q)) ENNReal.ofReal_ne_top)
-  have hF : Measurable fun q : SpaceTime d => occInd L a e j q * gLow d a T A n q.2 :=
-    (measurable_occInd L a e j).fun_mul ((measurable_gLow d a T A n).comp measurable_snd)
-  have hf : Measurable f := hF.ennreal_toNNReal
-  have hfν : ∫⁻ q, (f q : ℝ≥0∞) ∂ν = Phi L a T (c * Kc d a A n) (d + n + 1) j e := by
-    simp_rw [hfE]
-    rw [lintegral_occInd_mul e (measurable_gLow d a T A n) fun s hs => gLow_eq_wt hs,
-      Phi_const_mul hc]
+  obtain ⟨f, hf, hfE, hfν⟩ := exists_occInd_weight L a hc e j (measurable_gLow d a T A n)
+    (fun _ => ENNReal.ofReal_ne_top) (fun _ hs => gLow_eq_wt hs)
   have hfin : ∫⁻ q, (f q : ℝ≥0∞) ∂ν ≠ ∞ := by
     rw [hfν]
     exact Phi_ne_top hL.le hT (mul_nonneg hc hKc) _ _ _
@@ -2541,15 +2512,9 @@ private theorem low_step {L a c T A δ : ℝ} (hL : 0 < L) (ha : 0 ≤ a) (hc : 
         _ = ENNReal.ofReal δ := one_mul _
     have h2 := ENNReal.toReal_mono ENNReal.ofReal_ne_top h1
     rwa [ENNReal.toReal_ofReal hδ0, ENNReal.coe_toReal] at h2
-  have hm1 : Measurable fun m : Measure (SpaceTime d) =>
-      ENNReal.ofReal (Real.exp (-(∫⁻ q, (f q : ℝ≥0∞) ∂m).toReal)) :=
-    ENNReal.measurable_ofReal.comp (Real.measurable_exp.comp
-      (Measure.measurable_lintegral hf.coe_nnreal_ennreal).ennreal_toReal.neg)
-  have hm2 : Measurable fun m : Measure (SpaceTime d) =>
-      ENNReal.ofReal (Real.exp (-(Phi L a T A n (j + 1) (Function.update e j m)).toReal)) :=
-    ENNReal.measurable_ofReal.comp (Real.measurable_exp.comp
-      (((measurable_Phi L a T A n (j + 1)).comp
-        (measurable_config_update e j)).ennreal_toReal.neg))
+  have hm1 := measurable_exp_neg_toReal (Measure.measurable_lintegral hf.coe_nnreal_ennreal)
+  have hm2 := measurable_exp_neg_toReal
+    ((measurable_Phi L a T A n (j + 1)).comp (measurable_config_update e j))
   have hpt : ∀ᵐ m ∂poissonPointProcess ν,
       ENNReal.ofReal (Real.exp (-(Phi L a T A n (j + 1) (Function.update e j m)).toReal)) ≤
         ENNReal.ofReal (Real.exp (-(∫⁻ q, (f q : ℝ≥0∞) ∂m).toReal)) +
@@ -2733,8 +2698,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 
 private theorem measurable_expPhi (L a T A : ℝ) (n j : ℕ) :
     Measurable fun m : Config d => ENNReal.ofReal (Real.exp (-(Phi L a T A n j m).toReal)) :=
-  ENNReal.measurable_ofReal.comp (Real.measurable_exp.comp
-    (measurable_Phi L a T A n j).ennreal_toReal.neg)
+  measurable_exp_neg_toReal (measurable_Phi L a T A n j)
 
 private theorem Phi_dep (L a T A : ℝ) (n j : ℕ) (m m' : Config d) (h : ∀ i ≤ j, m i = m' i) :
     Phi L a T A (n) (j + 1) m = Phi L a T A n (j + 1) m' :=
