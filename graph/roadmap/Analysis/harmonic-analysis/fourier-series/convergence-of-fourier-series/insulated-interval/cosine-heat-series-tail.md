@@ -34,11 +34,15 @@ $$
 - [Norm of an integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)
 - [Monotonicity of the integral of integrable functions](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
 - [Sum of a real geometric series](../../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md)
-- [The Weierstrass bound for an indexed family](../../../../sequences-and-series/convergence/uniform-convergence/uniform-convergence-from-a-summable-majorant/the-weierstrass-bound-for-an-indexed-family.md)
+- The product of an integrable function and a bounded almost everywhere strongly measurable function is integrable (Mathlib, `MeasureTheory.Integrable.bdd_mul`); the cosine is continuous (Mathlib, `Real.continuous_cos`).
+- [Almost everywhere strong measurability on a measurable set of continuity](../../../../../MeasureTheory/measurable-spaces/strongly-measurable-functions/ae-strong-measurability-on-a-set-of-continuity.md): for $s\mapsto\cos(q_ns)$ on $[0,L]$.
+- The real exponential is positive, monotone, below $1$ exactly at negative arguments, turns sums into products and integer multiples into powers (Mathlib, `Real.exp_pos`, `Real.exp_le_exp`, `Real.exp_lt_one_iff`, `Real.exp_add`, `Real.exp_nat_mul`).
+- A nonnegative series bounded termwise by a summable series is summable (Mathlib, `Summable.of_nonneg_of_le`), and a series whose terms are bounded in norm by a summable series has its sum bounded in norm by the sum of the bounds (Mathlib, `tsum_of_norm_bounded`).
+- For integers $n\ge N\ge1$, $n^2\ge N^2+(2N+1)(n-N)$ (plain text).
 
 ## Expansion
 
-Separate the coefficient estimate for integrable profiles from the truncation estimate for heat series with bounded coefficients.
+- Formalize the uniform tail bound for the cosine heat series.
 
 ## Sources
 
