@@ -9,10 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.Curve.LPolynomial
-import Mathlib.Data.Finsupp.Interval
-import Mathlib.Data.Int.Interval
-import Mathlib.FieldTheory.Finite.Basic
-import MathlibExt.AlgebraicGeometry.Curve.PlacesOverDVR
+import MathlibExt.AlgebraicGeometry.Curve.EffectiveDivisorsFiniteField
 import MathlibExt.AlgebraicGeometry.Curve.RiemannRoch
 
 /-!
@@ -37,79 +34,9 @@ public section
 
 namespace AlgebraicCurve
 
-open IsLocalRing
-
 variable {K F : Type*} [Field K] [Field F] [Algebra K F] [IsCurveOver K F]
 
 /-! ### Places and effective divisors of bounded degree -/
-
--- The residue field at `v` has `q ^ d` elements with `d ∣ n!`, so `y ↦ y ^ q ^ n!` is the identity
--- on it.
-private theorem ord_pow_sub_pos [Finite K] {v : Place K F} {n : ℕ} (hv : v.deg ≤ n) {x : F}
-    (hx : x ∈ v.toValuationSubring) (h0 : x ^ Nat.card K ^ n.factorial - x ≠ 0) :
-    0 < v.ord (x ^ Nat.card K ^ n.factorial - x) := by
-  refine (v.mem_maximalIdeal_iff_ord_pos h0 (sub_mem (pow_mem hx _) hx)).mp ?_
-  change (⟨x, hx⟩ : v.toValuationSubring) ^ Nat.card K ^ n.factorial - ⟨x, hx⟩ ∈ maximalIdeal _
-  have := IsCurveOver.finiteResidue v
-  have : Finite (ResidueField v.toValuationSubring) := Module.finite_of_finite K
-  let := Fintype.ofFinite (ResidueField v.toValuationSubring)
-  obtain ⟨m, hm⟩ := Nat.dvd_factorial (IsCurveOver.one_le_deg v) hv
-  rw [← residue_eq_zero_iff, map_sub, map_pow, sub_eq_zero, hm, pow_mul, Place.deg,
-    ← Module.natCard_eq_pow_finrank, Nat.card_eq_fintype_card, FiniteField.pow_card_pow]
-
-private theorem finite_places [Finite K] (n : ℕ) : {v : Place K F | v.deg ≤ n}.Finite := by
-  obtain ⟨x, hx⟩ := Algebra.Transcendental.transcendental (R := K) (A := F)
-  have h0 : x ^ Nat.card K ^ n.factorial - x ≠ 0 := fun h =>
-    Polynomial.X_pow_sub_X_ne_zero (R := K)
-      (Nat.one_lt_pow (Nat.factorial_ne_zero n) Finite.one_lt_card)
-      (transcendental_iff.mp hx _ (by simpa using h))
-  obtain ⟨D, hD, -⟩ := HasPrincipalDivisors.exists_divisor (K := K) x hx.ne_zero
-  obtain ⟨E, hE, -⟩ := HasPrincipalDivisors.exists_divisor (K := K) _ h0
-  -- A place of degree at most `n` is a pole of `x` or a zero of `x ^ q ^ n! - x`.
-  refine (D.support.finite_toSet.union E.support.finite_toSet).subset fun v hv => ?_
-  rw [Set.mem_union, Finset.mem_coe, Finset.mem_coe, Finsupp.mem_support_iff,
-    Finsupp.mem_support_iff, hD, hE]
-  by_cases hxv : 0 ≤ v.ord x
-  · exact .inr (ord_pow_sub_pos hv (v.mem_of_ord_nonneg hx.ne_zero hxv) h0).ne'
-  · exact .inl fun h => hxv h.ge
-
-omit [IsCurveOver K F] in
-private theorem mul_deg_le_degree {D : Divisor K F} (hD : 0 ≤ D) (v : Place K F) :
-    D v * v.deg ≤ Divisor.degree D := by
-  classical
-  have h : 0 ≤ Divisor.degree (D - Finsupp.single v (D v)) :=
-    Divisor.degree_nonneg_of_nonneg fun w => by
-      rw [Finsupp.sub_apply, Finsupp.single_apply]
-      split_ifs with hvw
-      · rw [hvw, sub_self]
-      · rw [sub_zero]
-        exact hD w
-  rwa [map_sub, Divisor.degree_single, sub_nonneg] at h
-
-private theorem finite_effective_le [Finite K] (n : ℤ) :
-    {D : Divisor K F | 0 ≤ D ∧ Divisor.degree D ≤ n}.Finite := by
-  classical
-  have hS := finite_places (K := K) (F := F) n.toNat
-  refine (Set.finite_Icc 0 (Finsupp.indicator hS.toFinset fun _ _ => n)).subset
-    fun D ⟨h0, hn⟩ => ⟨h0, fun v => ?_⟩
-  have h1 : (1 : ℤ) ≤ v.deg := mod_cast IsCurveOver.one_le_deg v
-  have h2 : 0 ≤ D v := h0 v
-  have h3 := (mul_deg_le_degree h0 v).trans hn
-  by_cases hv : v ∈ hS.toFinset
-  · rw [Finsupp.indicator_of_mem hv]
-    nlinarith
-  · rw [Finsupp.indicator_of_notMem hv]
-    rw [hS.mem_toFinset, Set.mem_ofPred_eq] at hv
-    by_contra! h
-    have : (v.deg : ℤ) ≤ n := by nlinarith
-    omega
-
-private theorem finite_effective [Finite K] (n : ℤ) :
-    Finite {D : Divisor K F // 0 ≤ D ∧ Divisor.degree D = n} :=
-  ((finite_effective_le n).subset
-    (t := {D : Divisor K F | 0 ≤ D ∧ Divisor.degree D = n}) fun _ hD => ⟨hD.1, hD.2.le⟩).to_subtype
-
-/-! ### Divisor classes of degree zero -/
 
 private theorem degree_eq_of_isPrincipal_sub {D E : Divisor K F}
     (h : Divisor.IsPrincipal (D - E)) : Divisor.degree D = Divisor.degree E := by
@@ -118,10 +45,13 @@ private theorem degree_eq_of_isPrincipal_sub {D E : Divisor K F}
   rw [← sub_eq_zero, ← map_sub, ← hP0]
   exact congrArg _ (Finsupp.ext fun v => (hD v).trans (hP v).symm)
 
-private theorem finite_linSys [Finite K] (C : Divisor K F) : Finite (LinSys C) :=
-  ((finite_effective_le (Divisor.degree C)).subset
+private theorem finite_linSys [Finite K] [Algebra.EssFiniteType K F] (C : Divisor K F) :
+    Finite (LinSys C) :=
+  ((Divisor.finite_setOf_effective_degree_le K F (Divisor.degree C)).subset
     (t := {D : Divisor K F | 0 ≤ D ∧ Divisor.IsPrincipal (D - C)})
     fun _ hD => ⟨hD.1, (degree_eq_of_isPrincipal_sub hD.2).le⟩).to_subtype
+
+/-! ### Divisor classes of degree zero -/
 
 -- A divisor of degree zero in the class `c`.
 private noncomputable def rep (c : Pic0 K F) : Divisor K F :=
@@ -162,30 +92,6 @@ private theorem nonempty_effective_equiv (B : Divisor K F) :
 
 variable [Finite K] [Algebra.EssFiniteType K F]
 
-private theorem pic0_finite (hC : ConstantsAreBase K F) : Finite (Pic0 K F) := by
-  obtain ⟨W, hRR⟩ := riemannRoch hC
-  obtain ⟨⟨v⟩, -⟩ := stichtenothGenusExists_of_isCurveOver hC
-  let B : Divisor K F := Finsupp.single v (genusFF K F : ℤ)
-  have hB : (genusFF K F : ℤ) ≤ Divisor.degree B := by
-    rw [Divisor.degree_single]
-    exact le_mul_of_one_le_right (Int.natCast_nonneg _) (mod_cast IsCurveOver.one_le_deg v)
-  obtain ⟨e⟩ := nonempty_effective_equiv B
-  have := finite_effective (K := K) (F := F) (Divisor.degree B)
-  refine Finite.of_surjective (fun D => (e D).1) fun c => ?_
-  -- By Riemann–Roch, `ℓ(B + rep c)` is positive, so the class contains an effective divisor.
-  have hell : 0 < ell (B + rep c) := by
-    have h := hRR (B + rep c)
-    rw [map_add, degree_rep, add_zero] at h
-    omega
-  have hne : Nonempty (LinSys (B + rep c)) := by
-    by_contra h
-    have := not_nonempty_iff.mp h
-    have hcard := card_linSys hC (B + rep c)
-    rw [Nat.card_of_isEmpty (α := LinSys _), mul_zero, zero_add] at hcard
-    exact (Nat.one_lt_pow hell.ne' Finite.one_lt_card).ne hcard
-  obtain ⟨D⟩ := hne
-  exact ⟨e.symm ⟨c, D⟩, by simp⟩
-
 /-! ### Counting effective divisors -/
 
 /-- **Number of effective divisors of large degree.** Let $F$ be the function field of a curve over
@@ -207,7 +113,7 @@ theorem card_sub_one_mul_card_effective (hC : ConstantsAreBase K F) {n : ℕ}
   obtain ⟨e⟩ := nonempty_effective_equiv B
   rw [hB] at e
   have (c : Pic0 K F) : Finite (LinSys (B + rep c)) := finite_linSys _
-  have := pic0_finite hC
+  have := finite_pic0 K F
   let := Fintype.ofFinite (Pic0 K F)
   have hcard (c : Pic0 K F) : (Nat.card K - 1) * Nat.card (LinSys (B + rep c)) =
       Nat.card K ^ (n + 1 - genusFF K F) - 1 := by
@@ -318,7 +224,7 @@ theorem exists_LPolynomial_of_finite (hC : ConstantsAreBase K F)
             (Nat.card {D : Divisor K F // 0 ≤ D ∧ Divisor.degree D = (n : ℤ)} : ℤ)) =
         (L : PowerSeries ℤ) := by
   obtain ⟨L, hdeg, h0, hsymm, hL⟩ := exists_LPolynomial_of_finite_of_riemannRoch K F hC
-    (riemannRoch hC) (pic0_finite hC) hD₁
+    (riemannRoch hC) (finite_pic0 K F) hD₁
   exact ⟨L, hdeg, h0, eval_one_eq_card_pic0 hC hL, hsymm, hL⟩
 
 end AlgebraicCurve
