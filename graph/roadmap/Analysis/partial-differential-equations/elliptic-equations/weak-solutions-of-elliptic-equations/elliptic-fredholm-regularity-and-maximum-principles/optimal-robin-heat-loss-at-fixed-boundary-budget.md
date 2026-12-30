@@ -34,31 +34,31 @@ Both boundary limits are uniform. The small-budget slope and curvature determine
 
 ## Proof depends on
 
-- [Rellich–Kondrachov compactness theorem on bounded C¹ domains](../../../../function-spaces/sobolev-spaces-and-variational-foundations/rellich-kondrachov-compactness-on-domains.md)
-- [Poincaré inequality on W^{1,p}_0(U)](../../../../function-spaces/sobolev-spaces-and-variational-foundations/poincare-inequality-for-w1p0.md)
-- [Riesz representation theorem for Hilbert spaces](../../../../hilbert-spaces/riesz-representation-hilbert.md)
-- [Boundary H² regularity for divergence-form elliptic Dirichlet problems](boundary-h2-regularity-for-elliptic-dirichlet.md)
-- [Higher interior and boundary Sobolev regularity for elliptic equations](higher-elliptic-sobolev-regularity.md)
-- [Strong maximum principle for uniformly elliptic operators](strong-maximum-principle-for-elliptic-operators.md)
-- [Hopf's boundary-point lemma](hopf-boundary-point-lemma.md)
-- [Green's first identity](../../../../potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md)
-- [Global approximation by functions smooth up to the boundary on C¹ domains](../../../../function-spaces/sobolev-spaces-and-variational-foundations/global-smooth-approximation-up-to-boundary.md)
-- [Stein's universal Sobolev extension theorem on Lipschitz domains](../../../../function-spaces/sobolev-spaces-and-variational-foundations/stein-universal-sobolev-extension.md)
-- [Plancherel inner-product identity on $L^2$](../../../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md)
-- [Fourier inversion formula](../../../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
-- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../../harmonic-analysis/integral-transforms/laplace-transform/uniqueness-of-laplace-transforms-for-finite-nonn.md)
-- [Identity theorem for holomorphic maps between one-dimensional complex manifolds](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/eq-of-frequently-eq.md)
+- [Dirichlet eigenbasis of the Laplacian with resolvent and heat expansions](dirichlet-eigenbasis-with-resolvent-and-heat-expansions.md): the Dirichlet eigenbasis and the eigen-expansions of the resolvent and the heat semigroup.
+- [Simple first Dirichlet eigenvalue with a positive eigenfunction](simple-positive-first-dirichlet-eigenfunction.md): the first Dirichlet eigenvalue is simple, with an eigenfunction positive in $\Omega$.
+- [The negative part of a zero-trace Sobolev function](../../../../function-spaces/sobolev-spaces-and-variational-foundations/composition-and-truncation/the-negative-part-of-a-zero-trace-sobolev-function.md): the negative part of an $H^1_0$ function lies in $H^1_0$, with gradient $-\mathbf 1_{\{u<0\}}\nabla u$.
+- [Parseval’s identity for a Hilbert basis](../../../../hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/parseval-for-a-hilbert-basis.md): Parseval's identity for a Hilbert basis.
+- [Higher interior and boundary Sobolev regularity for elliptic equations](higher-elliptic-sobolev-regularity.md): weak solutions with smooth data on a smooth domain are smooth up to the boundary, with Sobolev estimates.
+- [Sobolev embedding into continuous functions on bounded Lipschitz domains](../../../../numerical-analysis/discretization-of-differential-equations/finite-element-methods/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/sobolev-embedding-into-continuous-functions-on-lipschitz-domains.md): $W^{s,2}$ embeds continuously into continuous functions on the closure of a bounded Lipschitz domain for $s>d/2$.
+- [Strong maximum principle for uniformly elliptic operators](strong-maximum-principle-for-elliptic-operators.md): the strong maximum principle.
+- [Uniform interior tangent balls for bounded $C^{1,1}$ domains](../../regularity-of-domain-boundaries/uniform-interior-tangent-balls-for-bounded-c11-domains.md): a bounded domain with $C^{1,1}$ boundary has interior tangent balls of a fixed radius at every boundary point.
+- [Hopf's boundary-point lemma](hopf-boundary-point-lemma.md): Hopf's boundary-point lemma.
+- [Derivative of a product of functions with values in a normed algebra](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md): the product rule, for the gradients of $w=ug$ and $u|g|^2$ in the ground-state calculation.
+- [Green's first identity](../../../../potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md): Green's first identity.
+- [Global approximation by functions smooth up to the boundary on C¹ domains](../../../../function-spaces/sobolev-spaces-and-variational-foundations/global-smooth-approximation-up-to-boundary.md): density of functions smooth up to the boundary in $H^1(\Omega)$.
+- [Point-separating subalgebras are dense](../../../../../Topology/function-spaces/stone-weierstrass-theorem/point-separating-subalgebras-are-dense.md): a point-separating subalgebra of continuous functions on a compact space is dense.
+- Bounded continuous functions are dense in $L^1$ of a finite Borel measure on a compact metric space (Mathlib, `MeasureTheory.Lp.boundedContinuousFunction_dense`).
+- [Intermediate value theorem](../../../../real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md): the intermediate value theorem.
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): dominated convergence, for series and parameter integrals.
+- [Integrating a countable sum of nonnegative functions](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/nonnegative-series.md): a countable sum of nonnegative functions is integrated term by term.
+- [Locally uniform limits of holomorphic functions are holomorphic](../../../../complex-analysis/cauchy-theory/locally-uniform-limit-of-holomorphic.md): a locally uniform limit of holomorphic functions is holomorphic.
+- [Identity theorem for holomorphic maps between one-dimensional complex manifolds](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/eq-of-frequently-eq.md): the identity theorem for holomorphic maps.
+- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../../harmonic-analysis/integral-transforms/laplace-transform/uniqueness-of-laplace-transforms-for-finite-nonn.md): a finite measure on $[0,\infty)$ is determined by its Laplace transform at the nonnegative integers.
+- [Continuous functions equal almost everywhere agree everywhere](../../../../../MeasureTheory/measures/regular-measures/supports-and-positivity-of-measures/equality-of-continuous-functions-almost-everywhere.md): continuous functions equal almost everywhere for a measure positive on open sets agree everywhere.
 
 ## Expansion
 
-A good expansion links:
-
-- the first Robin eigenvalue of a nonnegative bounded boundary density (a definition page for the Robin quadratic form and its infimum; Ivrii, §13.1.1, printed p. 359);
-- the torsion function $A^{-1}1$ and the torsional rigidity $\int_\Omega A^{-1}1$ (a definition page);
-- the Dirichlet heat content $H(s)=\langle 1,e^{-sA}1\rangle$ (a definition page);
-- the orthonormal basis of real Dirichlet eigenfunctions of the Laplacian on a bounded smooth domain, with eigenvalues increasing to infinity, and the resulting eigen-expansions of the resolvent and the heat semigroup;
-- simplicity of the first Dirichlet eigenvalue on a connected domain, with an eigenfunction positive inside;
-- for a real function in $H^1_0$, its negative part lies in $H^1_0$, with gradient $-\mathbf 1_{\{u<0\}}\nabla u$.
+- Check the Laplace eigenproblem and the Robin boundary quadratic form with its normal convention against Victor Ivrii, *Partial Differential Equations*, §13.1.1, (13.1.1)–(13.1.5), p. 359.
 
 ## Sources
 

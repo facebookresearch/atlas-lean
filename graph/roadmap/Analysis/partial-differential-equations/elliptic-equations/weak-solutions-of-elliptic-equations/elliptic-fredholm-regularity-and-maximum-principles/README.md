@@ -11,6 +11,8 @@ Linear and nonlinear second-order uniformly elliptic PDEs: Gårding's energy ine
 - [Neumann tent data on a modified Helmholtz strip](neumann-tent-data-on-a-modified-helmholtz-strip.md)
 - [Hopf's boundary-point lemma](hopf-boundary-point-lemma.md)
 - [Optimal Robin heat loss at fixed boundary budget](optimal-robin-heat-loss-at-fixed-boundary-budget.md)
+- [Dirichlet eigenbasis of the Laplacian with resolvent and heat expansions](dirichlet-eigenbasis-with-resolvent-and-heat-expansions.md)
+- [Simple first Dirichlet eigenvalue with a positive eigenfunction](simple-positive-first-dirichlet-eigenfunction.md)
 - [Strong maximum principle for uniformly elliptic operators](strong-maximum-principle-for-elliptic-operators.md)
 - [Weak maximum principle for weak solutions of divergence-form elliptic equations](weak-maximum-principle-for-weak-elliptic-solutions.md)
 - [A normalized interior bound for smooth nondivergence solutions](normalized-interior-bound-for-smooth-nondivergence-solutions.md)
