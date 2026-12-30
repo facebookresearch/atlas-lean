@@ -366,6 +366,17 @@ private lemma exists_coprimePair [Finite G] {p : ℕ} [Fact p.Prime] [Group.IsPe
         (pow_mem hw b) ?_ hwb (hpN.coprime_dvd_right (Nat.div_dvd_of_dvd hbN))
       rw [orderOf_pow_of_dvd hb.ne_zero (hN ▸ hbN), hN]
 
+/-- In a finite perfect group, for each prime `p` dividing its order there are a distinct
+prime `q` and a `q`-element inducing an automorphism of order `q` on some `p`-subgroup. -/
+lemma exists_prime_action_of_perfect [Finite G] {p : ℕ} [Fact p.Prime]
+    (hG : commutator G = ⊤) (hp : p ∣ Nat.card G) :
+    ∃ q : ℕ, q.Prime ∧ q ≠ p ∧ ∃ (A : Subgroup G) (x : G), IsPGroup p A ∧
+      (∃ k : ℕ, x ^ q ^ k = 1) ∧ (∀ z ∈ A, x * z * x⁻¹ ∈ A) ∧
+      (∀ z ∈ A, Commute (x ^ q) z) ∧ ∃ z ∈ A, ¬ Commute x z := by
+  have : Group.IsPerfect G := ⟨hG⟩
+  obtain ⟨q, hq, hqp, A, x, h⟩ := exists_coprimePair hp
+  exact ⟨q, hq, hqp, A, x, h.isPGroup, h.pow_eq_one, h.conj_mem, h.pow_comm, h.not_comm⟩
+
 /-- A nontrivial finite `p`-group has a proper subgroup containing all its commutators and `p`-th
 powers. -/
 private lemma exists_lt_commutator_pow_mem [Finite G] {p : ℕ} [Fact p.Prime] {U : Subgroup G}
@@ -514,12 +525,20 @@ private lemma mul_pow_mul_inv_mem {A : Subgroup G} {x c : G} (hx : ∀ y ∈ A, 
       c * (x * ((c * x) ^ n * (x ^ n)⁻¹) * x⁻¹) by rw [pow_succ' (c * x), pow_succ' x]; group]
     exact mul_mem hc (hx _ ih)
 
-/-- Coprime pairs lift to minimal coprime pairs along surjective homomorphisms. The `b`-element of
-the lift maps to `x` up to a factor in `A`. -/
-private lemma IsCoprimePair.exists_lift [Finite G] {Q : Type*} [Group Q] {π : G →* Q}
+/-- Let `π` be a surjection from a finite group. Suppose an element `x` of `b`-power order
+normalizes an `a`-subgroup `A`, acts nontrivially on it and has `x ^ b` centralizing it, for
+distinct primes `a` and `b`. There is an `a`-subgroup `R` mapping onto `A`, normalized by a
+`b`-element `y` mapping into `A * x`, and a point of `R` fixed by `y ^ b` whose image is moved
+by `π y`. -/
+lemma exists_lift_moving_image [Finite G] {Q : Type*} [Group Q] {π : G →* Q}
     (hπ : Function.Surjective π) {a b : ℕ} [Fact a.Prime] [Fact b.Prime] (hab : a ≠ b)
-    {A : Subgroup Q} {x : Q} (h : IsCoprimePair a b A x) :
-    ∃ (B : Subgroup G) (y : G), IsMinimalCoprimePair a b B y ∧ π y * x⁻¹ ∈ A := by
+    {A : Subgroup Q} {x : Q} (hA : IsPGroup a A) (hx : ∃ k : ℕ, x ^ b ^ k = 1)
+    (hnorm : ∀ z ∈ A, x * z * x⁻¹ ∈ A) (hc : ∀ z ∈ A, Commute (x ^ b) z)
+    (hm : ∃ z ∈ A, ¬ Commute x z) :
+    ∃ (R : Subgroup G) (y : G), IsPGroup a R ∧ R.map π = A ∧ (∃ k : ℕ, y ^ b ^ k = 1) ∧
+      (∀ z ∈ R, y * z * y⁻¹ ∈ R) ∧ π y * x⁻¹ ∈ A ∧
+      ∃ w ∈ R, Commute (y ^ b) w ∧ ¬ Commute (π y) (π w) := by
+  have h : IsCoprimePair a b A x := ⟨hA, hx, hnorm, hc, hm⟩
   have : Finite Q := Finite.of_surjective π hπ
   have hba : b.Coprime a := (Nat.coprime_primes Fact.out Fact.out).mpr hab.symm
   obtain ⟨K, hK⟩ := h.pow_eq_one
@@ -565,19 +584,22 @@ private lemma IsCoprimePair.exists_lift [Finite G] {Q : Type*} [Group Q] {π : G
     have h2 : Commute (π y * (π x₀)⁻¹)⁻¹ z :=
       commute_of_mul_pow_eq_one (k := K) hba h.isPGroup (inv_mem hyx) hall (by simpa using hK) hz
     simpa using h2.mul_left (hall z hz)
+  have hRA : R.map π = A := by
+    refine le_antisymm (map_le_iff_le_comap.mpr (map_subtype_le _)) ?_
+    intro t ht
+    let f : A.comap π →* A := (π.comp (A.comap π).subtype).codRestrict A fun u => u.2
+    have hf : Function.Surjective f := fun u => by
+      obtain ⟨v, hv⟩ := hπ u
+      exact ⟨⟨v, by simp [hv]⟩, Subtype.ext hv⟩
+    obtain ⟨j, hj⟩ := h.isPGroup.index ((P : Subgroup (A.comap π)).map f)
+    have h1 : ((P : Subgroup (A.comap π)).map f).index = 1 :=
+      Nat.eq_one_of_dvd_coprimes (((Fact.out : a.Prime).coprime_iff_not_dvd.mpr
+        P.not_dvd_index).pow_left j) hj.dvd (index_map_dvd _ hf)
+    obtain ⟨v, hv, hvz⟩ := (index_eq_one.mp h1).ge (mem_top (⟨t, ht⟩ : A))
+    exact ⟨v, ⟨v, hv, rfl⟩, congrArg Subtype.val hvz⟩
   -- the action of `y ^ b` on the fibre of `R → A` above `z₀` has a fixed point
   obtain ⟨w, hw, hwz, hyw⟩ : ∃ w ∈ R, π w = z₀ ∧ Commute (y ^ b) w := by
-    obtain ⟨w₀, hw₀, rfl⟩ : ∃ w₀ ∈ R, π w₀ = z₀ := by
-      let f : A.comap π →* A := (π.comp (A.comap π).subtype).codRestrict A fun u => u.2
-      have hf : Function.Surjective f := fun u => by
-        obtain ⟨v, hv⟩ := hπ u
-        exact ⟨⟨v, by simp [hv]⟩, Subtype.ext hv⟩
-      obtain ⟨j, hj⟩ := h.isPGroup.index ((P : Subgroup (A.comap π)).map f)
-      have h1 : ((P : Subgroup (A.comap π)).map f).index = 1 :=
-        Nat.eq_one_of_dvd_coprimes (((Fact.out : a.Prime).coprime_iff_not_dvd.mpr
-          P.not_dvd_index).pow_left j) hj.dvd (index_map_dvd _ hf)
-      obtain ⟨v, hv, hvz⟩ := (index_eq_one.mp h1).ge (mem_top (⟨z₀, hz₀⟩ : A))
-      exact ⟨v, ⟨v, hv, rfl⟩, congrArg Subtype.val hvz⟩
+    obtain ⟨w₀, hw₀, rfl⟩ := hRA.ge hz₀
     have hF : ¬ b ∣ Nat.card {w | w ∈ R ∧ π w = π w₀} := by
       have e : {w | w ∈ R ∧ π w = π w₀} ≃ (R ⊓ π.ker : Subgroup G) :=
         { toFun := fun w => ⟨w₀⁻¹ * w, R.mul_mem (R.inv_mem hw₀) w.2.1, by simp [w.2.2]⟩
@@ -592,13 +614,23 @@ private lemma IsCoprimePair.exists_lift [Finite G] {Q : Type*} [Group Q] {π : G
       ⟨(mem_normalizer_iff.mp (pow_mem (mem_normalizer_fintype hyR) b) w).mp hw.1, by
         rw [map_mul, map_mul, map_inv, map_pow, hw.2, (hyb _ hz₀).eq, mul_inv_cancel_right]⟩
     exact ⟨w, hw.1, hw.2, hwy⟩
+  exact ⟨R, y, hR, hRA, ⟨k, hk⟩, hyR, hyx, w, hw, hyw, hwz.symm ▸ hyz₀⟩
+
+/-- Coprime pairs lift to minimal coprime pairs along surjective homomorphisms. The `b`-element of
+the lift maps to `x` up to a factor in `A`. -/
+private lemma IsCoprimePair.exists_lift [Finite G] {Q : Type*} [Group Q] {π : G →* Q}
+    (hπ : Function.Surjective π) {a b : ℕ} [Fact a.Prime] [Fact b.Prime] (hab : a ≠ b)
+    {A : Subgroup Q} {x : Q} (h : IsCoprimePair a b A x) :
+    ∃ (B : Subgroup G) (y : G), IsMinimalCoprimePair a b B y ∧ π y * x⁻¹ ∈ A := by
+  obtain ⟨R, y, hR, -, ⟨k, hk⟩, hyR, hyx, w, hw, hyw, hmove⟩ :=
+    exists_lift_moving_image hπ hab h.isPGroup h.pow_eq_one h.conj_mem h.pow_comm h.not_comm
   have hD : R ⊓ centralizer {y ^ b} ≤ R ∧
       (∀ z ∈ R ⊓ centralizer {y ^ b}, y * z * y⁻¹ ∈ R ⊓ centralizer {y ^ b}) ∧
       (∀ z ∈ R ⊓ centralizer {y ^ b}, Commute (y ^ b) z) ∧
       ∃ z ∈ R ⊓ centralizer {y ^ b}, ¬ Commute y z := by
     refine ⟨inf_le_left, fun z hz => ⟨hyR z hz.1, mem_centralizer_singleton_iff.mpr ?_⟩,
       fun z hz => (mem_centralizer_singleton_iff.mp hz.2).symm, w,
-      ⟨hw, mem_centralizer_singleton_iff.mpr hyw.symm⟩, fun hc => hyz₀ (hwz ▸ hc.map π)⟩
+      ⟨hw, mem_centralizer_singleton_iff.mpr hyw.symm⟩, fun hc => hmove (hc.map π)⟩
     have h1 : Commute z (y ^ b) := mem_centralizer_singleton_iff.mp hz.2
     have h2 : Commute y (y ^ b) := Commute.self_pow y b
     exact ((h2.mul_left h1).mul_left h2.inv_left).eq
@@ -1312,6 +1344,17 @@ private lemma IsMinimalCoprimePair.isSchmidtSubgroup {G : Type} [Group G] [Finit
     [Fact a.Prime] [Fact b.Prime] (hab : a ≠ b) {A : Subgroup G} {x : G}
     (h : IsMinimalCoprimePair a b A x) : IsSchmidtSubgroup (A ⊔ zpowers x) :=
   ⟨h.not_isNilpotent hab, fun _ hK => h.isNilpotent_of_lt hab hK⟩
+
+/-- In a finite group let a `b`-element `x` normalize an `a`-subgroup `A` for distinct primes
+`a`, `b`. If `x ^ b` centralizes `A`, and `x` centralizes every proper `x`-invariant subgroup
+of `A` but not `A` itself, then `A` and `x` generate a Schmidt subgroup. -/
+lemma isSchmidtSubgroup_of_minimal_action {G : Type} [Group G] [Finite G] {a b : ℕ}
+    [Fact a.Prime] [Fact b.Prime] (hab : a ≠ b) {A : Subgroup G} {x : G} (hA : IsPGroup a A)
+    (hx : ∃ k : ℕ, x ^ b ^ k = 1) (hn : ∀ z ∈ A, x * z * x⁻¹ ∈ A)
+    (hc : ∀ z ∈ A, Commute (x ^ b) z) (hm : ∃ z ∈ A, ¬ Commute x z)
+    (hmin : ∀ C < A, (∀ z ∈ C, x * z * x⁻¹ ∈ C) → ∀ z ∈ C, Commute x z) :
+    IsSchmidtSubgroup (A ⊔ zpowers x) :=
+  IsMinimalCoprimePair.isSchmidtSubgroup hab ⟨⟨hA, hx, hn, hc, hm⟩, hmin⟩
 
 /--
 **Finite groups with $\mathbb{P}$-subnormal Schmidt subgroups are soluble.** Every finite group in
