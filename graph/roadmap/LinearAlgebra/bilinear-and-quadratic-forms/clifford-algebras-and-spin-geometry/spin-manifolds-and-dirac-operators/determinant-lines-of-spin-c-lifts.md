@@ -21,17 +21,11 @@ determinant character is $[s,z]\mapsto z^2$.
 
 ## Proof depends on
 
-- [Spin-c lifts with a specified line](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/spin-c-lifts-with-a-specified-line.md)
-- [Spin obstruction for an oriented vector bundle](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/spin-obstruction-for-oriented-vector-bundles.md): apply to $TM\oplus L_{\mathbb R}$.
-- [Whitney sum formula for Stiefel–Whitney classes](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/whitney-sum-for-stiefel-whitney-classes.md): both first Stiefel–Whitney classes vanish.
-- [Reduction of Chern classes modulo two](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/chern-classes-reduce-to-stiefel-whitney-classes.md)
-- [Classification of Hermitian lines by the first Chern class](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/chern-class-of-hermitian-lines.md)
-
-## Expansion
-
-Separate the lifting problem with a specified circle bundle from the comparison
-of its spin obstruction with the sum of the two degree-two classes. Keep the
-isomorphism class of the determinant fixed, not a chosen trivialization.
+- [Spin-c lifts with a specified line](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/spin-c-lifts-with-a-specified-line.md): existence with determinant isomorphic to $L$ is equivalent to a spin structure on $TM\oplus L_{\mathbb R}$, with $L_{\mathbb R}$ the real plane underlying $L$. No determinant isomorphism or trivialization is part of the lift.
+- [Spin obstruction for an oriented vector bundle](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/spin-obstruction-for-oriented-vector-bundles.md): the oriented sum has rank $n+2\ge3$, so the obstruction is $w_2(TM\oplus L_{\mathbb R})$, even when $n=1$.
+- [Whitney sum formula for Stiefel–Whitney classes](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/whitney-sum-for-stiefel-whitney-classes.md): the degree-two class of the sum is $w_2(TM)+w_1(TM)\smile w_1(L_{\mathbb R})+w_2(L_{\mathbb R})$.
+- [Reduction of Chern classes modulo two](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/chern-classes-reduce-to-stiefel-whitney-classes.md): $w_1(L_{\mathbb R})=0$ kills the mixed term and $w_2(L_{\mathbb R})=c_1(L)\bmod 2$.
+- [Classification of Hermitian lines by the first Chern class](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/chern-class-of-hermitian-lines.md): every integral lift of $w_2(TM)$ occurs as the first Chern class of a Hermitian line.
 
 ## Sources
 
