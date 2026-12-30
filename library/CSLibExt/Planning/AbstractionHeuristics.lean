@@ -310,33 +310,6 @@ $\{-1, 0, 1\}$.
 Source: introduced here as notation. -/
 def kingMoves : Set (ℤ × ℤ) := {d | d ≠ (0, 0) ∧ |d.1| ≤ 1 ∧ |d.2| ≤ 1}
 
--- The four rook moves.
-private theorem mem_rookMoves (d : ℤ × ℤ) :
-    d ∈ rookMoves ↔ d = (1, 0) ∨ d = (-1, 0) ∨ d = (0, 1) ∨ d = (0, -1) := by
-  obtain ⟨a, b⟩ := d
-  simp only [rookMoves, Set.mem_ofPred_eq, Prod.mk.injEq]
-  rcases abs_cases a with ⟨h1, _⟩ | ⟨h1, _⟩ <;> rcases abs_cases b with ⟨h2, _⟩ | ⟨h2, _⟩ <;>
-    rw [h1, h2] <;> omega
-
--- A plan on the line to `0` costs at least `w` times the distance.
-private theorem lineProblem_cost_ge (w : ℝ≥0) {x : ℤ} (p : (lineProblem w).Plan x)
-    (hp : p.endState = 0) : w * x.natAbs ≤ p.cost := by
-  induction p with
-  | nil x =>
-    change x = 0 at hp
-    simp [hp]
-  | cons b tail ih =>
-    rename_i x
-    have h := ih hp
-    have hstep : x.natAbs ≤ ((lineProblem w).step x b).natAbs + 1 := by
-      change x.natAbs ≤ (if b then x + 1 else x - 1).natAbs + 1
-      split_ifs <;> omega
-    change w * x.natAbs ≤ w + tail.cost
-    calc w * (x.natAbs : ℝ≥0) ≤ w * (((lineProblem w).step x b).natAbs + 1 : ℕ) :=
-          mul_le_mul_of_nonneg_left (by exact_mod_cast hstep) bot_le
-      _ = w + w * ((lineProblem w).step x b).natAbs := by push_cast; ring
-      _ ≤ w + tail.cost := add_le_add le_rfl h
-
 -- A plan on the line to `0` of cost `w` times the distance.
 private theorem exists_line_plan (w : ℝ≥0) (n : ℕ) :
     ∀ x : ℤ, x.natAbs = n → ∃ p : (lineProblem w).Plan x, p.endState = 0 ∧ p.cost = w * n := by
@@ -360,55 +333,38 @@ private theorem exists_line_plan (w : ℝ≥0) (n : ℕ) :
 -- The distance on the line.
 private theorem lineProblem_optimalCost (w : ℝ≥0) (x : ℤ) :
     (lineProblem w).optimalCost x = ((w * x.natAbs : ℝ≥0) : ℝ≥0∞) := by
-  refine le_antisymm ?_ (le_iInf fun p => ENNReal.coe_le_coe.2 (lineProblem_cost_ge w p.1 p.2))
-  obtain ⟨p, hp, hc⟩ := exists_line_plan w x.natAbs x rfl
-  calc _ ≤ (p.cost : ℝ≥0∞) := Problem.optimalCost_le ⟨p, hp⟩
-    _ = _ := by rw [hc]
+  refine le_antisymm ?_ ?_
+  · obtain ⟨p, hp, hc⟩ := exists_line_plan w x.natAbs x rfl
+    calc _ ≤ (p.cost : ℝ≥0∞) := Problem.optimalCost_le ⟨p, hp⟩
+      _ = _ := by rw [hc]
+  · refine le_optimalCost_of_consistent (fun y : ℤ => ↑(w * y.natAbs)) ?_ ?_ x
+    · intro y hy
+      change y = 0 at hy
+      simp [hy]
+    · intro y b
+      have hstep : y.natAbs ≤ ((lineProblem w).step y b).natAbs + 1 := by
+        change y.natAbs ≤ (if b then y + 1 else y - 1).natAbs + 1
+        split <;> omega
+      rw [← ENNReal.coe_add, ENNReal.coe_le_coe, add_comm, ← mul_add_one]
+      exact mul_le_mul_of_nonneg_left (by exact_mod_cast hstep) bot_le
 
--- Projecting the grid on its first coordinate is an abstraction into the line.
-private theorem isAbstraction_fst {M : Set (ℤ × ℤ)} (hM : ∀ d ∈ M, |d.1| ≤ 1) {w : ℝ≥0}
-    {κ : ∀ s, (gridProblem M).Action s → ℝ≥0}
-    (hκ : ∀ s (d : (gridProblem M).Action s), (d : ℤ × ℤ).1 ≠ 0 → w ≤ κ s d) :
-    IsAbstraction (gridProblem M) (lineProblem w) Prod.fst κ := by
-  refine ⟨fun s hs => by change s = (0, 0) at hs; subst hs; rfl, fun s d => ?_⟩
-  have hd := hM d.1 d.2
-  rcases (abs_le.1 hd) with ⟨h1, h2⟩
-  by_cases h0 : (d : ℤ × ℤ).1 = 0
-  · refine ⟨.nil s.1, ?_, by simp [Problem.Plan.cost]⟩
-    change s.1 = (s + d.1).1
-    simp [h0]
-  · refine ⟨.cons (decide (0 < (d : ℤ × ℤ).1)) (.nil _), ?_, ?_⟩
-    · change (if decide (0 < (d : ℤ × ℤ).1) then s.1 + 1 else s.1 - 1) = (s + d.1).1
-      simp only [Prod.fst_add]
-      by_cases hpos : 0 < (d : ℤ × ℤ).1
-      · simp only [hpos, decide_true, ↓reduceIte]
-        omega
-      · simp only [hpos, decide_false, Bool.false_eq_true, ↓reduceIte]
-        omega
-    · change w + 0 ≤ κ s d
-      rw [add_zero]
-      exact hκ s d h0
-
--- Projecting the grid on its second coordinate is an abstraction into the line.
-private theorem isAbstraction_snd {M : Set (ℤ × ℤ)} (hM : ∀ d ∈ M, |d.2| ≤ 1) {w : ℝ≥0}
-    {κ : ∀ s, (gridProblem M).Action s → ℝ≥0}
-    (hκ : ∀ s (d : (gridProblem M).Action s), (d : ℤ × ℤ).2 ≠ 0 → w ≤ κ s d) :
-    IsAbstraction (gridProblem M) (lineProblem w) Prod.snd κ := by
-  refine ⟨fun s hs => by change s = (0, 0) at hs; subst hs; rfl, fun s d => ?_⟩
-  have hd := hM d.1 d.2
-  rcases (abs_le.1 hd) with ⟨h1, h2⟩
-  by_cases h0 : (d : ℤ × ℤ).2 = 0
-  · refine ⟨.nil s.2, ?_, by simp [Problem.Plan.cost]⟩
-    change s.2 = (s + d.1).2
-    simp [h0]
-  · refine ⟨.cons (decide (0 < (d : ℤ × ℤ).2)) (.nil _), ?_, ?_⟩
-    · change (if decide (0 < (d : ℤ × ℤ).2) then s.2 + 1 else s.2 - 1) = (s + d.1).2
-      simp only [Prod.snd_add]
-      by_cases hpos : 0 < (d : ℤ × ℤ).2
-      · simp only [hpos, decide_true, ↓reduceIte]
-        omega
-      · simp only [hpos, decide_false, Bool.false_eq_true, ↓reduceIte]
-        omega
+/-- An additive map `π` from the grid with moves `M` to the line with step cost `w ≥ 0` is an
+abstraction with nonnegative charges `κ` if `|π d| ≤ 1` for every move `d ∈ M` and `κ s d ≥ w`
+at every state `s` for each move with `π d ≠ 0`. -/
+private theorem isAbstraction_of_projection {M : Set (ℤ × ℤ)} (π : ℤ × ℤ →+ ℤ)
+    (hM : ∀ d ∈ M, |π d| ≤ 1) {w : ℝ≥0} {κ : ∀ s, (gridProblem M).Action s → ℝ≥0}
+    (hκ : ∀ s (d : (gridProblem M).Action s), π d.1 ≠ 0 → w ≤ κ s d) :
+    IsAbstraction (gridProblem M) (lineProblem w) π κ := by
+  refine ⟨fun s hs => (congrArg π hs).trans (map_zero π), fun s d => ?_⟩
+  by_cases h0 : π d.1 = 0
+  · refine ⟨.nil (π s), ?_, by simp [Problem.Plan.cost]⟩
+    change π s = π (s + d.1)
+    rw [map_add, h0, add_zero]
+  · obtain ⟨hlo, hhi⟩ := abs_le.mp (hM d.1 d.2)
+    refine ⟨.cons (decide (0 < π d.1)) (.nil _), ?_, ?_⟩
+    · change (if decide (0 < π d.1) then π s + 1 else π s - 1) = π (s + d.1)
+      simp only [map_add, decide_eq_true_eq]
+      split <;> omega
     · change w + 0 ≤ κ s d
       rw [add_zero]
       exact hκ s d h0
@@ -473,59 +429,43 @@ theorem grid_rook_and_king :
         (lineProblem (1 / 2)).optimalCost 3 + (lineProblem (1 / 2)).optimalCost 1 = 2 ∧
         max ((lineProblem 1).optimalCost 3) ((lineProblem 1).optimalCost 1) = 3 ∧
         (gridProblem kingMoves).optimalCost (3, 1) = 3) := by
-  have hrook1 : ∀ d ∈ rookMoves, |d.1| ≤ 1 := by
-    intro d hd
-    rw [mem_rookMoves] at hd
-    rcases hd with rfl | rfl | rfl | rfl <;> norm_num
-  have hrook2 : ∀ d ∈ rookMoves, |d.2| ≤ 1 := by
-    intro d hd
-    rw [mem_rookMoves] at hd
-    rcases hd with rfl | rfl | rfl | rfl <;> norm_num
-  have hking1 : ∀ d ∈ kingMoves, |d.1| ≤ 1 := fun d hd => hd.2.1
-  have hking2 : ∀ d ∈ kingMoves, |d.2| ≤ 1 := fun d hd => hd.2.2
+  have hrook (d : ℤ × ℤ) (hd : d ∈ rookMoves) :
+      |d.1| ≤ 1 ∧ |d.2| ≤ 1 ∧ (d.1 ≠ 0 → d.2 = 0) := by
+    change |d.1| + |d.2| = 1 at hd
+    simp only [Int.abs_eq_natAbs] at hd ⊢
+    omega
   have hR1 : IsAbstraction (gridProblem rookMoves) (lineProblem 1) Prod.fst
       (fun _ d => if (d : ℤ × ℤ).2 = 0 then 1 else 0) := by
-    refine isAbstraction_fst hrook1 fun s d hd => ?_
-    have hmem := d.2
-    rw [mem_rookMoves] at hmem
-    rcases hmem with h | h | h | h <;> simp [h] at hd ⊢
+    refine isAbstraction_of_projection (AddMonoidHom.fst ℤ ℤ) (fun d hd => (hrook d hd).1)
+      fun s d hd => ?_
+    simp [(hrook d.1 d.2).2.2 hd]
   have hR2 : IsAbstraction (gridProblem rookMoves) (lineProblem 1) Prod.snd
       (fun _ d => if (d : ℤ × ℤ).2 = 0 then 0 else 1) := by
-    refine isAbstraction_snd hrook2 fun s d hd => ?_
+    refine isAbstraction_of_projection (AddMonoidHom.snd ℤ ℤ) (fun d hd => (hrook d hd).2.1)
+      fun s d hd => ?_
+    change d.1.2 ≠ 0 at hd
     simp [hd]
-  have hK1 : IsAbstraction (gridProblem kingMoves) (lineProblem 1) Prod.fst (fun _ _ => 1) :=
-    isAbstraction_fst hking1 fun _ _ _ => le_rfl
-  have hK2 : IsAbstraction (gridProblem kingMoves) (lineProblem 1) Prod.snd (fun _ _ => 1) :=
-    isAbstraction_snd hking2 fun _ _ _ => le_rfl
-  have hH1 : IsAbstraction (gridProblem kingMoves) (lineProblem (1 / 2)) Prod.fst
-      (fun _ _ => 1 / 2) := isAbstraction_fst hking1 fun _ _ _ => le_rfl
-  have hH2 : IsAbstraction (gridProblem kingMoves) (lineProblem (1 / 2)) Prod.snd
-      (fun _ _ => 1 / 2) := isAbstraction_snd hking2 fun _ _ _ => le_rfl
+  have hK1 (w : ℝ≥0) : IsAbstraction (gridProblem kingMoves) (lineProblem w) Prod.fst
+      (fun _ _ => w) :=
+    isAbstraction_of_projection (M := kingMoves) (AddMonoidHom.fst ℤ ℤ)
+      (fun _ hd => hd.2.1) fun _ _ _ => le_rfl
+  have hK2 (w : ℝ≥0) : IsAbstraction (gridProblem kingMoves) (lineProblem w) Prod.snd
+      (fun _ _ => w) :=
+    isAbstraction_of_projection (M := kingMoves) (AddMonoidHom.snd ℤ ℤ)
+      (fun _ hd => hd.2.2) fun _ _ _ => le_rfl
   have hline := lineProblem_optimalCost
-  -- The diagonal and horizontal king moves used below.
-  have hdiag : ((-1, -1) : ℤ × ℤ) ∈ kingMoves := by simp [kingMoves]
-  have hleft : ((-1, 0) : ℤ × ℤ) ∈ kingMoves := by simp [kingMoves]
-  have hK33 : (gridProblem kingMoves).optimalCost (3, 3) = 3 := by
+  let diag : kingMoves := ⟨(-1, -1), by simp [kingMoves]⟩
+  let left : kingMoves := ⟨(-1, 0), by simp [kingMoves]⟩
+  have hKing (y : ℤ) (d : kingMoves) (h : (3, y) + diag.1 + d.1 + d.1 = (0, 0)) :
+      (gridProblem kingMoves).optimalCost (3, y) = 3 := by
     refine le_antisymm ?_ ?_
-    · let p : (gridProblem kingMoves).Plan (3, 3) :=
-        .cons ⟨(-1, -1), hdiag⟩ (.cons ⟨(-1, -1), hdiag⟩ (.cons ⟨(-1, -1), hdiag⟩ (.nil _)))
-      have hp : p.endState = (0, 0) := by simp [p, Problem.Plan.endState]
-      calc _ ≤ (p.cost : ℝ≥0∞) := Problem.optimalCost_le ⟨p, hp⟩
+    · let p : (gridProblem kingMoves).Plan (3, y) := .cons diag (.cons d (.cons d (.nil _)))
+      calc _ ≤ (p.cost : ℝ≥0∞) := Problem.optimalCost_le ⟨p, h⟩
         _ = 3 := by simp [p, Problem.Plan.cost]; norm_num
-    · have h := (abstraction_admissible_consistent hK1 fun _ _ => le_rfl).2.2 (3, 3)
-      rw [hline] at h
-      simpa using h
-  have hK31 : (gridProblem kingMoves).optimalCost (3, 1) = 3 := by
-    refine le_antisymm ?_ ?_
-    · let p : (gridProblem kingMoves).Plan (3, 1) :=
-        .cons ⟨(-1, -1), hdiag⟩ (.cons ⟨(-1, 0), hleft⟩ (.cons ⟨(-1, 0), hleft⟩ (.nil _)))
-      have hp : p.endState = (0, 0) := by simp [p, Problem.Plan.endState]
-      calc _ ≤ (p.cost : ℝ≥0∞) := Problem.optimalCost_le ⟨p, hp⟩
-        _ = 3 := by simp [p, Problem.Plan.cost]; norm_num
-    · have h := (abstraction_admissible_consistent hK1 fun _ _ => le_rfl).2.2 (3, 1)
-      rw [hline] at h
-      simpa using h
-  refine ⟨hline, ⟨hR1, hR2, fun x y => ?_⟩, ⟨hK1, hK2, hK33, ?_⟩, ⟨hH1, hH2, ?_, ?_, hK31⟩⟩
+    · simpa [hline] using
+        (abstraction_admissible_consistent (hK1 1) fun _ _ => le_rfl).2.2 (3, y)
+  refine ⟨hline, ⟨hR1, hR2, fun x y => ?_⟩, ⟨hK1 1, hK2 1, hKing 3 diag rfl, ?_⟩,
+    ⟨hK1 (1 / 2), hK2 (1 / 2), ?_, ?_, hKing 1 left rfl⟩⟩
   · refine le_antisymm ?_ ?_
     · exact (add_abstraction_admissible_consistent hR1 hR2 fun s d => by
         split_ifs <;> simp).2 (x, y)
