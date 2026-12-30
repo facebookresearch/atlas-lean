@@ -15,12 +15,21 @@ The periodic spectrum consists of $E_0$ and the pairs $(E_{4j-1},E_{4j})$ for $j
 
 ## Proof depends on
 
+- [A low-energy bound for the half-trace](a-low-energy-bound-for-the-half-trace.md), to start above the periodic level.
+- [Alternating signs of the half-trace at Dirichlet levels](half-trace-at-the-dirichlet-levels.md), to reach both levels arbitrarily far to the right.
+- [Entire dependence of the principal matrix on the spectral parameter](../../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/sturm-liouville-dirichlet-problem/regular-sturm-liouville-spectral-theory/entire-principal-matrix.md), for continuity and Taylor expansion of the half-trace.
+- [Sign of the slope on a real band](../../../../ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/stationary-floquet-band-edges/sign-of-the-slope-on-a-real-band.md), to exclude a stationary point strictly between the levels.
+- [Stationary edge test for the monodromy](../../../../ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/stationary-floquet-band-edges/stationary-edge-test-for-the-monodromy.md), to identify the double eigenvalues.
+- [Curvature at a stationary Floquet edge](../../../../ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/stationary-floquet-band-edges/curvature-at-a-stationary-floquet-edge.md), to distinguish a contact inside the band set from an isolated band point.
+- Rolle's theorem for a differentiable real function on an interval.
 - [The one-period spectra are discrete and selected by the two half-trace levels](periodic-and-antiperiodic-spectra-by-the-half-trace.md): the two horizontal levels +1 and −1 label the boundary problems; eigenvalues of multiplicity two are recorded twice.
 - [Intermediate value theorem](../../../../real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md): the half-trace starts above +1 below the spectrum. Between the two levels it cannot reverse direction, and at a stationary edge it turns back into the band. Crossing versus touching accounts for strict separation of bands’ endpoints versus a repeated gap endpoint.
 
 ## Expansion
 
-Attach the low-energy bound and the derivative and curvature tests of Lemma 5.29, Corollary 5.31 and Lemma 5.32 that determine how the half-trace traverses its edge levels.
+Check the edge enumeration against Theorem 5.33 and the local tests against Lemma 5.29,
+Corollary 5.31 and Lemma 5.32. In particular, count a stationary edge twice even though
+it is not a boundary point of the union of the closed bands.
 
 ## Related topics
 
