@@ -370,6 +370,30 @@ private theorem inDeg_eq {K : Finset (List α)} {v : List α} (hv : v ∈ K) :
   intro w hw
   simp only [deBruijnAdj, kmerEdge, hv, hw, true_and]
 
+/-- **Forced steps are internal nodes of in- and out-degree one.** For a finite set `K` of words
+and words `u`, `v`, the step `u → v` is forced in the node-centric de Bruijn graph of `K`
+(`CompactedDeBruijn.Forced`) exactly when `u` and `v` lie in `K`, `u.tail = v.dropLast`, and, in
+the edge-centric de Bruijn graph of `K` (one edge from `w.dropLast` to `w.tail` for each `w ∈ K`),
+the node `u.tail` is the start of exactly one edge and the end of exactly one edge.
+
+Source: A. Cracco, A. I. Tomescu, "Extremely fast construction and querying of compacted and
+colored de Bruijn graphs with GGCAT", Genome Research 33(7) (2023) 1198-1207, Methods,
+Preliminaries (a unitig is a path whose internal nodes have in- and out-degree one). -/
+theorem forced_iff {K : Finset (List α)} {u v : List α} :
+    Forced K u v ↔ u ∈ K ∧ v ∈ K ∧ u.tail = v.dropLast ∧
+      (K.filter fun w => w.dropLast = u.tail).card = 1 ∧
+      (K.filter fun w => w.tail = u.tail).card = 1 := by
+  constructor
+  · rintro ⟨⟨hu, hv, he⟩, ho, hi⟩
+    have he' : u.tail = v.dropLast := he
+    refine ⟨hu, hv, he', ?_, ?_⟩
+    · rwa [outDeg_eq hu] at ho
+    · rwa [inDeg_eq hv, ← he'] at hi
+  · rintro ⟨hu, hv, he, ho, hi⟩
+    refine ⟨⟨hu, hv, he⟩, ?_, ?_⟩
+    · rwa [outDeg_eq hu]
+    · rwa [inDeg_eq hv, ← he]
+
 private theorem app_eq_ite {K : Finset (List α)} {V : Multiset (List α)} {w : List α}
     (h : 1 ≤ occ w V ↔ w ∈ K) : app w V = if w ∈ K then 1 else 0 := by
   unfold app
@@ -377,45 +401,22 @@ private theorem app_eq_ite {K : Finset (List α)} {V : Multiset (List α)} {w : 
   · have := h.2 hw; omega
   · have := mt h.1 hw; omega
 
-private theorem sum_app_append [Fintype α] {K : Finset (List α)} {V : Multiset (List α)}
-    {q : List α} (hK : ∀ w ∈ K, w ≠ []) (h : ∀ b : α, 1 ≤ occ (q ++ [b]) V ↔ q ++ [b] ∈ K) :
-    ∑ b : α, app (q ++ [b]) V = (K.filter fun w => w.dropLast = q).card := by
-  simp only [fun b => app_eq_ite (h b)]
-  rw [Finset.sum_boole, Nat.cast_id]
-  apply Finset.card_bij (fun b _ => q ++ [b])
-  · intro b hb
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hb ⊢
-    exact ⟨hb, List.dropLast_concat⟩
-  · intro b₁ _ b₂ _ h
-    simpa using h
-  · intro w hw
-    simp only [Finset.mem_filter] at hw
-    obtain ⟨hwK, hwq⟩ := hw
-    refine ⟨w.getLast (hK w hwK), ?_, ?_⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      rw [← hwq, List.dropLast_append_getLast (hK w hwK)]
-      exact hwK
-    · rw [← hwq, List.dropLast_append_getLast (hK w hwK)]
-
-private theorem sum_app_cons [Fintype α] {K : Finset (List α)} {V : Multiset (List α)}
-    {q : List α} (hK : ∀ w ∈ K, w ≠ []) (h : ∀ b : α, 1 ≤ occ (b :: q) V ↔ b :: q ∈ K) :
-    ∑ b : α, app (b :: q) V = (K.filter fun w => w.tail = q).card := by
-  simp only [fun b => app_eq_ite (h b)]
-  rw [Finset.sum_boole, Nat.cast_id]
-  apply Finset.card_bij (fun b _ => b :: q)
-  · intro b hb
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hb ⊢
-    exact ⟨hb, rfl⟩
-  · intro b₁ _ b₂ _ h
-    simpa using h
-  · intro w hw
-    simp only [Finset.mem_filter] at hw
-    obtain ⟨hwK, hwq⟩ := hw
-    refine ⟨w.head (hK w hwK), ?_, ?_⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      rw [← hwq, List.cons_head_tail]
-      exact hwK
-    · rw [← hwq, List.cons_head_tail]
+-- Summing `app` over the strings `f b` counts the members of `K` of that form.
+private theorem sum_app [Fintype α] {K : Finset (List α)} {V : Multiset (List α)}
+    {f : α → List α} (hf : f.Injective) {p : List α → Prop} [DecidablePred p]
+    (hp : ∀ w ∈ K, p w ↔ ∃ b, f b = w) (h : ∀ b, 1 ≤ occ (f b) V ↔ f b ∈ K) :
+    ∑ b, app (f b) V = (K.filter p).card := by
+  have hK : K.filter p = (Finset.univ.filter fun b => f b ∈ K).image f := by
+    ext w
+    simp only [Finset.mem_filter, Finset.mem_image, Finset.mem_univ, true_and]
+    constructor
+    · rintro ⟨hw, h⟩
+      obtain ⟨b, rfl⟩ := (hp w hw).1 h
+      exact ⟨b, hw, rfl⟩
+    · rintro ⟨b, hb, rfl⟩
+      exact ⟨hb, (hp _ hb).2 ⟨b, rfl⟩⟩
+  rw [hK, Finset.card_image_of_injective _ hf, Finset.card_filter]
+  exact Finset.sum_congr rfl fun b _ => app_eq_ite (h b)
 
 end Degrees
 
@@ -433,34 +434,71 @@ private theorem window_tail (x : List α) (n i : ℕ) :
   rw [List.tail_take_eq_take_tail, List.tail_drop]
   rfl
 
+-- Each `q ∈ ends n U` is the window of length `n` at the start or at the end of a string of `U`.
+private theorem exists_window_of_mem_ends {U : Finset (List α)} {n : ℕ}
+    (hU : ∀ x ∈ U, n + 1 ≤ x.length) {q : List α} (hq : q ∈ ends n U) :
+    ∃ x ∈ U, ∃ i, (i = 0 ∨ i + n = x.length) ∧ i + n ≤ x.length ∧ (x.drop i).take n = q := by
+  simp only [ends, Finset.mem_union, Finset.mem_image] at hq
+  rcases hq with ⟨x, hx, rfl⟩ | ⟨x, hx, rfl⟩ <;> have := hU x hx
+  · exact ⟨x, hx, 0, Or.inl rfl, by omega, rfl⟩
+  · exact ⟨x, hx, x.length - n, Or.inr (by omega), by omega,
+      List.take_of_length_le (by simp only [List.length_drop]; omega)⟩
+
 end Windows
 
 section Main
 
 variable [Fintype α] {n a : ℕ} {R : Multiset (List α)} {U : Finset (List α)}
 
-private theorem cond1_iff (ha : 1 ≤ a) (hU : IsMaximalUnitigSet (n + 1) a R U) {w : List α}
+omit [Fintype α] in
+private theorem cond1_iff (ha : 1 ≤ a)
+    (hU : ∀ q : List α, q.length = n + 1 → (a ≤ occ q R ↔ 1 ≤ occ q U.val)) {w : List α}
     (hw : w.length = n + 1) : 1 ≤ occ w U.val ↔ w ∈ reliableKmers (n + 1) R a := by
-  rw [mem_reliableKmers ha, ← hU.2.1 w hw]
+  rw [mem_reliableKmers ha, ← hU w hw]
   exact ⟨fun h => ⟨hw, h⟩, fun h => h.2⟩
 
-private theorem length_of_mem_ends (hU : IsMaximalUnitigSet (n + 1) a R U) {q : List α}
-    (hq : q ∈ ends n U) : q.length = n := by
-  simp only [ends, Finset.mem_union, Finset.mem_image] at hq
-  rcases hq with ⟨x, hx, rfl⟩ | ⟨x, hx, rfl⟩
-  · have := hU.1 x hx; simp only [List.length_take]; omega
-  · have := hU.1 x hx; simp only [List.rtake, List.length_drop]; omega
-
-private theorem ends_degrees (ha : 1 ≤ a) (hU : IsMaximalUnitigSet (n + 1) a R U) {q : List α}
+-- At `q ∈ ends n U`, condition 3 says that no forced step passes through the node `q`.
+private theorem sums_ne_one_iff (ha : 1 ≤ a) (h0 : ∀ x ∈ U, n + 1 ≤ x.length)
+    (h1 : ∀ q : List α, q.length = n + 1 → (a ≤ occ q R ↔ 1 ≤ occ q U.val)) {q : List α}
     (hq : q ∈ ends n U) :
-    ((reliableKmers (n + 1) R a).filter fun w => w.dropLast = q).card ≠ 1 ∨
-      ((reliableKmers (n + 1) R a).filter fun w => w.tail = q).card ≠ 1 := by
-  have hql := length_of_mem_ends hU hq
+    ((∑ b : α, app (q ++ [b]) U.val) ≠ 1 ∨ (∑ b : α, app (b :: q) U.val) ≠ 1) ↔
+      ∀ u v, u.tail = q → ¬Forced (reliableKmers (n + 1) R a) u v := by
+  have hql : q.length = n := by
+    obtain ⟨x, -, i, -, hi, rfl⟩ := exists_window_of_mem_ends h0 hq
+    simp only [List.length_take, List.length_drop]; omega
   have hK : ∀ w ∈ reliableKmers (n + 1) R a, w ≠ [] := fun w hw h => by
     have := ((mem_reliableKmers ha).1 hw).1; simp [h] at this
-  have h3 := hU.2.2.2 q (by simpa using hq)
-  rwa [sum_app_append hK fun b => cond1_iff ha hU (by simp [hql]),
-    sum_app_cons hK fun b => cond1_iff ha hU (by simp [hql])] at h3
+  rw [sum_app (fun _ _ h => by simpa using h) (p := fun w => w.dropLast = q)
+      (fun w hw => ⟨fun h => ⟨w.getLast (hK w hw), by rw [← h, List.dropLast_append_getLast]⟩,
+        by rintro ⟨b, rfl⟩; simp⟩) fun b => cond1_iff ha h1 (by simp [hql]),
+    sum_app (fun _ _ h => by simpa using h) (p := fun w => w.tail = q)
+      (fun w hw => ⟨fun h => ⟨w.head (hK w hw), by rw [← h, List.cons_head_tail]⟩,
+        by rintro ⟨b, rfl⟩; simp⟩) fun b => cond1_iff ha h1 (by simp [hql])]
+  constructor
+  · rintro h u v rfl hf
+    obtain ⟨-, -, -, ho, hi⟩ := forced_iff.1 hf
+    exact h.elim (· ho) (· hi)
+  · intro h
+    by_contra! hc
+    obtain ⟨v, hv⟩ := Finset.card_pos.1 (hc.1.symm ▸ one_pos)
+    obtain ⟨u, hu⟩ := Finset.card_pos.1 (hc.2.symm ▸ one_pos)
+    obtain ⟨hvK, hvq⟩ := Finset.mem_filter.1 hv
+    obtain ⟨huK, rfl⟩ := Finset.mem_filter.1 hu
+    exact h u v rfl (forced_iff.2 ⟨huK, hvK, hvq.symm, hc⟩)
+
+private theorem not_forced_of_mem_ends (ha : 1 ≤ a) (hU : IsMaximalUnitigSet (n + 1) a R U)
+    {u v : List α} (hu : u.tail ∈ ends n U) : ¬Forced (reliableKmers (n + 1) R a) u v :=
+  (sums_ne_one_iff ha hU.1 hU.2.1 hu).1 (hU.2.2.2 _ (by simpa using hu)) u v rfl
+
+-- No forced step enters the first `k`-mer of a string of `U`.
+private theorem not_forced_head (ha : 1 ≤ a) (hU : IsMaximalUnitigSet (n + 1) a R U) {x : List α}
+    (hx : x ∈ U) (h : 0 < (kmers (n + 1) x).length) {u : List α} :
+    ¬Forced (reliableKmers (n + 1) R a) u (kmers (n + 1) x)[0] := fun hf => by
+  refine not_forced_of_mem_ends ha hU ?_ hf
+  rw [show u.tail = _ from hf.1.2.2]
+  simp only [kmerEdge, getElem_kmers]
+  rw [window_dropLast x n 0 (by have := hU.1 x hx; omega)]
+  exact Finset.mem_union_left _ (Finset.mem_image_of_mem _ hx)
 
 private theorem internal_unique (hU : IsMaximalUnitigSet (n + 1) a R U) {x : List α} (hx : x ∈ U)
     {i : ℕ} (hi0 : 0 < i) (hin : i + n < x.length) {y : List α} (hy : y ∈ U) {j : ℕ}
@@ -477,62 +515,52 @@ private theorem internal_unique (hU : IsMaximalUnitigSet (n + 1) a R U) {x : Lis
     (by by_contra h; push Not at h; exact hne ⟨h.1, h.2⟩)
   omega
 
+omit [Fintype α] in
+-- By condition 1, the reliable `k`-mers are the `k`-mers of the strings of `U`.
+private theorem mem_reliableKmers_iff_exists (ha : 1 ≤ a)
+    (hU : ∀ q : List α, q.length = n + 1 → (a ≤ occ q R ↔ 1 ≤ occ q U.val)) {w : List α} :
+    w ∈ reliableKmers (n + 1) R a ↔ ∃ x ∈ U, w ∈ kmers (n + 1) x := by
+  constructor
+  · intro hw
+    have hwl := ((mem_reliableKmers ha).1 hw).1
+    simpa only [hwl] using one_le_occ_iff.1 ((cond1_iff ha hU hwl).2 hw)
+  · rintro ⟨x, hx, hw⟩
+    have hwl := length_of_mem_kmers hw
+    exact (cond1_iff ha hU hwl).1 (one_le_occ_iff.2 ⟨x, hx, by rwa [hwl]⟩)
+
 private theorem isUnitig_kmers (ha : 1 ≤ a) (hU : IsMaximalUnitigSet (n + 1) a R U) {x : List α}
     (hx : x ∈ U) : IsUnitig (reliableKmers (n + 1) R a) (kmers (n + 1) x) := by
   set K := reliableKmers (n + 1) R a with hKdef
   have hxl : n + 1 ≤ x.length := hU.1 x hx
   have hlen : (kmers (n + 1) x).length = x.length - n := by rw [length_kmers]; omega
-  have hmem : ∀ w ∈ kmers (n + 1) x, w ∈ K := by
-    intro w hw
-    have hwl := length_of_mem_kmers hw
-    exact (cond1_iff ha hU hwl).1 (one_le_occ_iff.2 ⟨x, hx, by rw [hwl]; exact hw⟩)
-  have hwin : ∀ i, i + (n + 1) ≤ x.length → (x.drop i).take (n + 1) ∈ K := fun i hi =>
-    hmem _ (mem_kmers.2 ⟨i, hi, rfl⟩)
+  have hmem : ∀ w ∈ kmers (n + 1) x, w ∈ K := fun w hw =>
+    (mem_reliableKmers_iff_exists ha hU.2.1).2 ⟨x, hx, hw⟩
   have hoccK : ∀ w ∈ K, ∃ y ∈ U, ∃ j, j + (n + 1) ≤ y.length ∧ (y.drop j).take (n + 1) = w := by
-    intro w hw
-    have hwl := ((mem_reliableKmers ha).1 hw).1
-    obtain ⟨y, hy, hwy⟩ := one_le_occ_iff.1 ((cond1_iff ha hU hwl).2 hw)
-    rw [hwl] at hwy
-    obtain ⟨j, hj, hyj⟩ := mem_kmers.1 hwy
-    exact ⟨y, hy, j, hj, hyj⟩
+    simpa only [mem_kmers] using fun w hw => (mem_reliableKmers_iff_exists ha hU.2.1).1 hw
   have hforced : ∀ i, i + 1 < (kmers (n + 1) x).length →
       Forced K ((x.drop i).take (n + 1)) ((x.drop (i + 1)).take (n + 1)) := by
     intro i hi
     rw [hlen] at hi
-    have hu := hwin i (by omega)
-    have hv := hwin (i + 1) (by omega)
-    have hut : ((x.drop i).take (n + 1)).tail = (x.drop (i + 1)).take n := window_tail x n i
-    have hvd : ((x.drop (i + 1)).take (n + 1)).dropLast = (x.drop (i + 1)).take n :=
-      window_dropLast x n (i + 1) (by omega)
-    refine ⟨⟨hu, hv, by simp only [kmerEdge, hut, hvd]⟩, ?_, ?_⟩
-    · rw [outDeg_eq hu, Finset.card_eq_one]
-      refine ⟨(x.drop (i + 1)).take (n + 1), ?_⟩
-      ext w
-      simp only [Finset.mem_filter, Finset.mem_singleton]
-      constructor
-      · rintro ⟨hw, hwd⟩
-        obtain ⟨y, hy, j, hj, rfl⟩ := hoccK w hw
-        rw [window_dropLast y n j hj, hut] at hwd
-        obtain ⟨rfl, rfl⟩ := internal_unique hU hx (i := i + 1) (by omega) (by omega) hy
-          (by omega) hwd
-        rfl
-      · rintro rfl
-        exact ⟨hv, by rw [hvd, hut]⟩
-    · rw [inDeg_eq hv, Finset.card_eq_one]
-      refine ⟨(x.drop i).take (n + 1), ?_⟩
-      ext w
-      simp only [Finset.mem_filter, Finset.mem_singleton]
-      constructor
-      · rintro ⟨hw, hwt⟩
-        obtain ⟨y, hy, j, hj, rfl⟩ := hoccK w hw
-        rw [window_tail y n j, hvd] at hwt
-        obtain ⟨rfl, hji⟩ := internal_unique hU hx (i := i + 1) (by omega) (by omega) hy
-          (by omega) hwt
-        rw [show j = i by omega]
-      · rintro rfl
-        exact ⟨hu, by rw [hvd, hut]⟩
-  have hd0 : (x.take (n + 1)).dropLast = x.take n := by
-    simpa using window_dropLast x n 0 (by omega)
+    have hu := hmem _ (mem_kmers.2 ⟨i, by omega, rfl⟩)
+    have hv := hmem _ (mem_kmers.2 ⟨i + 1, by omega, rfl⟩)
+    have hut := window_tail x n i
+    have hvd := window_dropLast x n (i + 1) (by omega)
+    refine forced_iff.2 ⟨hu, hv, hut.trans hvd.symm, ?_, ?_⟩ <;>
+      rw [hut, Finset.card_eq_one]
+    · refine ⟨_, Finset.eq_singleton_iff_unique_mem.2
+        ⟨Finset.mem_filter.2 ⟨hv, hvd⟩, fun w hw => ?_⟩⟩
+      obtain ⟨hw, hwd⟩ := Finset.mem_filter.1 hw
+      obtain ⟨y, hy, j, hj, rfl⟩ := hoccK w hw
+      rw [window_dropLast y n j hj] at hwd
+      obtain ⟨rfl, rfl⟩ := internal_unique hU hx i.succ_pos (by omega) hy (by omega) hwd
+      rfl
+    · refine ⟨_, Finset.eq_singleton_iff_unique_mem.2
+        ⟨Finset.mem_filter.2 ⟨hu, hut⟩, fun w hw => ?_⟩⟩
+      obtain ⟨hw, hwt⟩ := Finset.mem_filter.1 hw
+      obtain ⟨y, hy, j, hj, rfl⟩ := hoccK w hw
+      rw [window_tail y n j] at hwt
+      obtain ⟨rfl, hji⟩ := internal_unique hU hx i.succ_pos (by omega) hy (by omega) hwt
+      rw [Nat.succ.inj hji]
   refine ⟨⟨?_, hmem, ?_, ?_⟩, fun u hu => ⟨fun h => ?_, fun h => ?_⟩⟩
   · rw [← List.length_pos_iff]
     omega
@@ -548,35 +576,14 @@ private theorem isUnitig_kmers (ha : 1 ≤ a) (hU : IsMaximalUnitigSet (n + 1) a
     intro i hi
     rw [getElem_kmers, getElem_kmers]
     exact hforced i hi
-  · have hf := h.forced 0 (by simp only [List.length_cons]; omega)
-    simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hf
-    rw [getElem_kmers] at hf
-    simp only [List.drop_zero] at hf
-    have hadj : u.tail = (x.take (n + 1)).dropLast := hf.1.2.2
-    have h1 := hf.2.1
-    have h2 := hf.2.2
-    rw [outDeg_eq hu, hadj, hd0] at h1
-    rw [inDeg_eq hf.1.2.1, hd0] at h2
-    have hq : x.take n ∈ ends n U := by
-      simp only [ends, Finset.mem_union, Finset.mem_image]
-      exact Or.inl ⟨x, hx, rfl⟩
-    rcases ends_degrees ha hU hq with h | h <;> contradiction
+  · exact not_forced_head ha hU hx (by omega) (h.forced 0 (by simp only [List.length_cons]; omega))
   · have hlast := (List.isChain_append.1 h.2.2.2).2.2
       ((kmers (n + 1) x)[(kmers (n + 1) x).length - 1]'(by omega))
       (by simp [List.getLast?_eq_getElem?]) u (by simp)
-    rw [getElem_kmers] at hlast
-    have hlt : ((x.drop ((kmers (n + 1) x).length - 1)).take (n + 1)).tail = x.rtake n := by
-      rw [window_tail, hlen, List.rtake, show x.length - n - 1 + 1 = x.length - n by omega]
-      exact List.take_of_length_le (by simp only [List.length_drop]; omega)
-    have hadj : x.rtake n = u.dropLast := by rw [← hlt]; exact hlast.1.2.2
-    have h1 := hlast.2.1
-    have h2 := hlast.2.2
-    rw [outDeg_eq hlast.1.1, hlt] at h1
-    rw [inDeg_eq hu, ← hadj] at h2
-    have hq : x.rtake n ∈ ends n U := by
-      simp only [ends, Finset.mem_union, Finset.mem_image]
-      exact Or.inr ⟨x, hx, rfl⟩
-    rcases ends_degrees ha hU hq with h | h <;> contradiction
+    refine not_forced_of_mem_ends ha hU ?_ hlast
+    rw [getElem_kmers, window_tail, hlen, show x.length - n - 1 + 1 = x.length - n by omega,
+      List.take_of_length_le (by simp only [List.length_drop]; omega)]
+    exact Finset.mem_union_right _ (Finset.mem_image_of_mem _ hx)
 
 omit [Fintype α] in
 private theorem eq_of_getElem_eq {K : Finset (List α)} {p p' : List (List α)} (hp : IsUnitig K p)
@@ -602,34 +609,14 @@ private theorem forward (ha : 1 ≤ a) (hU : IsMaximalUnitigSet (n + 1) a R U) :
   have hunit : ∀ x ∈ U, IsUnitig K (kmers (n + 1) x) := fun x hx => isUnitig_kmers ha hU hx
   have hspell : ∀ x ∈ U, spell (kmers (n + 1) x) = x := fun x hx => by
     simpa using spell_kmers (n + 2) (by omega) x (by have := hU.1 x hx; omega)
-  have hocc : ∀ v ∈ K, ∃ x ∈ U, v ∈ kmers (n + 1) x := by
-    intro v hv
-    have hvl := ((mem_reliableKmers ha).1 hv).1
-    obtain ⟨x, hx, h⟩ := one_le_occ_iff.1 ((cond1_iff ha hU hvl).2 hv)
-    exact ⟨x, hx, by rw [← hvl]; exact h⟩
-  have hncx : ∀ x ∈ U, ¬IsCircular K (kmers (n + 1) x) := by
-    intro x hx hc
-    have hxl : n + 1 ≤ x.length := hU.1 x hx
-    have hlen : (kmers (n + 1) x).length = x.length - n := by rw [length_kmers]; omega
-    have hf := (isCircular_iff (by omega)).1 hc
-    have hadj : (kmers (n + 1) x)[(kmers (n + 1) x).length - 1].tail =
-        (kmers (n + 1) x)[0].dropLast := hf.1.2.2
-    have h1 := hf.2.1
-    have h2 := hf.2.2
-    have hd0 : (kmers (n + 1) x)[0].dropLast = x.take n := by
-      rw [getElem_kmers]; simpa using window_dropLast x n 0 (by omega)
-    rw [outDeg_eq hf.1.1, hadj, hd0] at h1
-    rw [inDeg_eq hf.1.2.1, hd0] at h2
-    have hq : x.take n ∈ ends n U := by
-      simp only [ends, Finset.mem_union, Finset.mem_image]
-      exact Or.inl ⟨x, hx, rfl⟩
-    rcases ends_degrees ha hU hq with h | h <;> contradiction
   have hnc : ∀ p, IsUnitig K p → ¬IsCircular K p := by
     intro p hp hc
     have hp0 : 0 < p.length := List.length_pos_iff.2 hp.1.1
-    obtain ⟨x, hx, hpx⟩ := hocc p[0] (hp.1.mem (List.getElem_mem _))
+    obtain ⟨x, hx, hpx⟩ :=
+      (mem_reliableKmers_iff_exists ha hU.2.1).1 (hp.1.mem (List.getElem_mem hp0))
     obtain ⟨m, hm⟩ := hp.eq_rotate hc (hunit x hx) (List.getElem_mem hp0) hpx
-    exact hncx x hx (hm ▸ (hp.1.rotate hc m).2)
+    have hx0 := List.length_pos_iff.2 (hunit x hx).1.1
+    exact not_forced_head ha hU hx hx0 ((isCircular_iff hx0).1 (hm ▸ (hp.1.rotate hc m).2))
   refine ⟨hnc, ?_⟩
   ext x
   simp only [Finset.mem_image, mem_unitigs]
@@ -638,12 +625,32 @@ private theorem forward (ha : 1 ≤ a) (hU : IsMaximalUnitigSet (n + 1) a R U) :
     exact ⟨_, hunit x hx, hspell x hx⟩
   · rintro ⟨p, hp, rfl⟩
     have hp0 : 0 < p.length := List.length_pos_iff.2 hp.1.1
-    obtain ⟨y, hy, hpy⟩ := hocc p[0] (hp.1.mem (List.getElem_mem _))
+    obtain ⟨y, hy, hpy⟩ :=
+      (mem_reliableKmers_iff_exists ha hU.2.1).1 (hp.1.mem (List.getElem_mem hp0))
     obtain ⟨j, hj, hyj⟩ := List.getElem_of_mem hpy
     obtain ⟨rfl, -⟩ := eq_of_getElem_eq hp (hunit y hy) (hnc p hp) (hnc _ (hunit y hy)) hp0 hj
       hyj.symm
     rw [hspell y hy]
     exact hy
+
+omit [Fintype α] in
+-- A unitig whose first element is the target of a forced step is circular.
+private theorem isCircular_of_forced_head {K : Finset (List α)} {p : List (List α)}
+    (hp : IsUnitig K p) (hp0 : 0 < p.length) {u : List α} (hf : Forced K u p[0]) :
+    IsCircular K p := by
+  rw [isCircular_iff hp0]
+  by_cases hup : u ∈ p
+  · obtain ⟨m, hm, rfl⟩ := List.getElem_of_mem hup
+    rcases Nat.lt_or_ge (m + 1) p.length with hm1 | hm1
+    · have := (hp.1.2.2.1.getElem_inj_iff).1 (eq_of_forced_of_adj (hp.1.forced m hm1) hf.1)
+      omega
+    · obtain rfl : m = p.length - 1 := by omega
+      exact hf
+  · refine absurd ⟨List.cons_ne_nil _ _, List.forall_mem_cons.2 ⟨hf.1.1, hp.1.2.1⟩,
+      List.nodup_cons.2 ⟨hup, hp.1.2.2.1⟩, List.isChain_cons.2 ⟨fun y hy => ?_, hp.1.2.2.2⟩⟩
+      (hp.2 u hf.1.1).1
+    rw [List.head?_eq_getElem?, List.getElem?_eq_getElem hp0, Option.mem_some] at hy
+    exact hy ▸ hf
 
 private theorem backward (ha : 1 ≤ a)
     (hnc : ∀ p, IsUnitig (reliableKmers (n + 1) R a) p →
@@ -651,7 +658,6 @@ private theorem backward (ha : 1 ≤ a)
     IsMaximalUnitigSet (n + 1) a R ((unitigs (reliableKmers (n + 1) R a)).image spell) := by
   set K := reliableKmers (n + 1) R a with hKdef
   have hKl : ∀ w ∈ K, w.length = n + 1 := fun w hw => ((mem_reliableKmers ha).1 hw).1
-  have hK : ∀ w ∈ K, w ≠ [] := fun w hw h => by have := hKl w hw; simp [h] at this
   have hmemU : ∀ {x}, x ∈ (unitigs K).image spell ↔ ∃ p, IsUnitig K p ∧ spell p = x := by
     intro x
     simp [mem_unitigs]
@@ -683,185 +689,61 @@ private theorem backward (ha : 1 ≤ a)
       obtain ⟨p, hp, rfl⟩ := hmemU.1 hx
       rw [(kmers_spell_unitig hKl hp).1] at hqx
       exact ((mem_reliableKmers ha).1 (hp.1.mem hqx)).2
-  have h1' : ∀ w : List α, w.length = n + 1 →
-      (1 ≤ occ w ((unitigs K).image spell).val ↔ w ∈ K) := by
-    intro w hw
-    rw [← h1 w hw, mem_reliableKmers ha]
-    exact ⟨fun h => ⟨hw, h⟩, fun h => h.2⟩
-  refine ⟨h0, h1, ?_, ?_⟩
-  · intro q hq _ x hx i hi hxi
-    replace hq : q.length = n := by omega
-    rw [hq] at hxi
-    by_contra hcon
-    push Not at hcon
-    obtain ⟨hi0, hin⟩ := hcon
-    rw [hq] at hin
+  -- A window of length `n` strictly inside a spelled string occurs only there.
+  have hint : ∀ x ∈ (unitigs K).image spell, ∀ i, 0 < i → i + n < x.length →
+      ∀ y ∈ (unitigs K).image spell, ∀ j, j + n ≤ y.length →
+        (y.drop j).take n = (x.drop i).take n → y = x ∧ j = i := by
+    intro x hx i hi0 hin y hy j hj hyj
     obtain ⟨p, hp, rfl⟩ := hmemU.1 hx
-    have hsl := hlen hp
-    have hin' : i + n ≤ (spell p).length := by
+    obtain ⟨p', hp', rfl⟩ := hmemU.1 hy
+    obtain ⟨i, rfl⟩ := Nat.exists_eq_add_one.2 hi0
+    rw [hlen hp] at hin
+    rw [hlen hp'] at hj
+    have hf := hp.1.forced i (by omega)
+    have ht : p[i].tail = ((spell p).drop (i + 1)).take n := by rw [hget hp, window_tail]
+    rcases Nat.lt_or_ge j p'.length with hjp | hjp
+    · have hd' : p[i].tail = p'[j].dropLast := by
+        rw [ht, ← hyj, hget hp' j hjp, window_dropLast _ n j (by rw [hlen hp']; omega)]
+      have e := eq_of_forced_of_adj hf ⟨hf.1.1, hp'.1.mem (List.getElem_mem hjp), hd'⟩
+      obtain ⟨rfl, rfl⟩ := eq_of_getElem_eq hp' hp (hnc p' hp') (hnc p hp) _ _ e
+      exact ⟨rfl, rfl⟩
+    · have hp'0 := List.length_pos_iff.2 hp'.1.1
+      obtain ⟨j, rfl⟩ := Nat.exists_eq_add_one.2 (hp'0.trans_le hjp)
+      have ht' : p'[j].tail = p[i].tail := by rw [ht, ← hyj, hget hp', window_tail]
+      have e := eq_of_forced_of_adj' hf
+        ⟨hp'.1.mem (List.getElem_mem _), hf.1.2.1, ht'.trans hf.1.2.2⟩
+      obtain ⟨rfl, rfl⟩ := eq_of_getElem_eq hp' hp (hnc p' hp') (hnc p hp) _ _ e
+      exact ⟨rfl, rfl⟩
+  refine ⟨h0, h1, ?_, ?_⟩
+  · intro q hq h2 x hx i hi hxi
+    obtain rfl : q.length = n := by omega
+    by_contra! hcon
+    have hin : i + q.length < x.length := by
       have := congrArg List.length hxi
       simp only [List.length_take, List.length_drop] at this
       omega
-    have hpi : i < p.length := by omega
-    have hp1 : i - 1 < p.length := by omega
-    have ht : p[i - 1].tail = q := by
-      rw [hget hp (i - 1) hp1, window_tail, show i - 1 + 1 = i by omega, hxi]
-    have hd : p[i].dropLast = q := by
-      rw [hget hp i hpi, window_dropLast _ n i (by omega), hxi]
-    have hf : Forced K p[i - 1] p[i] := by
-      have := hp.1.forced (i - 1) (by omega)
-      simp only [show i - 1 + 1 = i by omega] at this
-      exact this
-    have hall : ∀ y ∈ (unitigs K).image spell, ∀ j, j + q.length ≤ y.length →
-        (y.drop j).take q.length = q → y = spell p ∧ j = i := by
-      intro y hy j hj hyj
-      rw [hq] at hj hyj
-      obtain ⟨p', hp', rfl⟩ := hmemU.1 hy
-      have hsl' := hlen hp'
-      rcases Nat.lt_or_ge j p'.length with hjp | hjp
-      · have hd' : p'[j].dropLast = q := by
-          rw [hget hp' j hjp, window_dropLast _ n j (by omega), hyj]
-        have hadj : deBruijnAdj K p[i - 1] p'[j] :=
-          ⟨hp.1.mem (List.getElem_mem _), hp'.1.mem (List.getElem_mem _), by
-            simp only [kmerEdge]; rw [ht, hd']⟩
-        have := eq_of_forced_of_adj hf hadj
-        obtain ⟨rfl, rfl⟩ := eq_of_getElem_eq hp hp' (hnc p hp) (hnc p' hp') hpi hjp this.symm
-        exact ⟨rfl, rfl⟩
-      · have hp'0 := List.length_pos_iff.2 hp'.1.1
-        have hj1 : j - 1 < p'.length := by omega
-        have ht' : p'[j - 1].tail = q := by
-          rw [hget hp' (j - 1) hj1, window_tail, show j - 1 + 1 = j by omega, hyj]
-        have hadj : deBruijnAdj K p'[j - 1] p[i] :=
-          ⟨hp'.1.mem (List.getElem_mem _), hp.1.mem (List.getElem_mem _), by
-            simp only [kmerEdge]; rw [ht', hd]⟩
-        have := eq_of_forced_of_adj' hf hadj
-        obtain ⟨rfl, h⟩ := eq_of_getElem_eq hp hp' (hnc p hp) (hnc p' hp') hp1 hj1 this.symm
-        exact ⟨rfl, by omega⟩
-    have hle := occ_le_one (q := q) (U := (unitigs K).image spell)
-      fun y hy z hz j l hj hyj hl hzl => by
-      obtain ⟨rfl, rfl⟩ := hall y hy j hj hyj
-      obtain ⟨rfl, rfl⟩ := hall z hz l hl hzl
-      exact ⟨rfl, rfl⟩
-    omega
+    have h := hint x hx i (by omega) hin
+    rw [hxi] at h
+    refine absurd (occ_le_one fun y hy z hz j l hj hyj hl hzl => ?_) (not_le.2 h2)
+    obtain ⟨rfl, rfl⟩ := h y hy j hj hyj
+    obtain ⟨rfl, rfl⟩ := h z hz l hl hzl
+    exact ⟨rfl, rfl⟩
   · intro q hq
     replace hq : q ∈ ends n ((unitigs K).image spell) := by simpa using hq
-    have hql : q.length = n := by
-      simp only [ends, Finset.mem_union, Finset.mem_image] at hq
-      rcases hq with ⟨x, hx, rfl⟩ | ⟨x, hx, rfl⟩
-      · have := h0 x (Finset.mem_image.2 hx); simp only [List.length_take]; omega
-      · have := h0 x (Finset.mem_image.2 hx); simp only [List.rtake, List.length_drop]; omega
-    rw [sum_app_append hK fun b => h1' _ (by simp [hql]),
-      sum_app_cons hK fun b => h1' _ (by simp [hql])]
-    by_contra hcon
-    push Not at hcon
-    obtain ⟨hout, hin⟩ := hcon
-    simp only [ends, Finset.mem_union, Finset.mem_image] at hq
-    rcases hq with ⟨x, hx, rfl⟩ | ⟨x, hx, rfl⟩
-    · obtain ⟨p, hp, rfl⟩ := hmemU.1 (Finset.mem_image.2 hx)
+    refine (sums_ne_one_iff ha h0 h1 hq).2 fun u v huq hf => ?_
+    obtain ⟨p, hp, hvp⟩ := exists_unitig_mem hf.1.2.1
+    obtain ⟨m, hm, rfl⟩ := List.getElem_of_mem hvp
+    rcases Nat.eq_zero_or_pos m with rfl | hm0
+    · exact hnc p hp (isCircular_of_forced_head hp hm hf)
+    · obtain ⟨x, hx, i, hi, hin, hxi⟩ := exists_window_of_mem_ends h0 hq
       have hsl := hlen hp
-      have hp0 := List.length_pos_iff.2 hp.1.1
-      have hd0 : p[0].dropLast = (spell p).take n := by
-        rw [hget hp 0 hp0]; simpa using window_dropLast (spell p) n 0 (by omega)
-      have hp0K : p[0] ∈ K := hp.1.mem (List.getElem_mem _)
-      obtain ⟨u, hu⟩ := Finset.card_eq_one.1 hin
-      have hu' : u ∈ K.filter fun w => w.tail = (spell p).take n := hu ▸ Finset.mem_singleton_self u
-      rw [Finset.mem_filter] at hu'
-      obtain ⟨huK, hut⟩ := hu'
-      have hfu : Forced K u p[0] :=
-        ⟨⟨huK, hp0K, by simp only [kmerEdge]; rw [hut, hd0]⟩,
-          by rw [outDeg_eq huK, hut]; exact hout, by rw [inDeg_eq hp0K, hd0]; exact hin⟩
-      by_cases hup : u ∈ p
-      · obtain ⟨m, hm, hum⟩ := List.getElem_of_mem hup
-        rcases Nat.lt_or_ge (m + 1) p.length with hm1 | hm1
-        · have hfm := hp.1.forced m hm1
-          rw [hum] at hfm
-          have := eq_of_forced_of_adj hfm hfu.1
-          have := (hp.1.2.2.1.getElem_inj_iff).1 this
-          omega
-        · apply hnc p hp
-          rw [isCircular_iff hp0]
-          have e : p[p.length - 1] = u := by
-            rw [← hum]; congr 1; omega
-          rw [e]
-          exact hfu
-      · apply (hp.2 u huK).1
-        obtain ⟨v, vs, rfl⟩ := List.exists_cons_of_ne_nil hp.1.1
-        refine ⟨List.cons_ne_nil _ _, ?_, List.nodup_cons.2 ⟨hup, hp.1.2.2.1⟩,
-          List.isChain_cons_cons.2 ⟨hfu, hp.1.2.2.2⟩⟩
-        intro w hw
-        rcases List.mem_cons.1 hw with rfl | hw
-        · exact huK
-        · exact hp.1.mem hw
-    · obtain ⟨p, hp, rfl⟩ := hmemU.1 (Finset.mem_image.2 hx)
-      have hsl := hlen hp
-      have hp0 := List.length_pos_iff.2 hp.1.1
-      have hl1 : p.length - 1 < p.length := by omega
-      have htl : p[p.length - 1].tail = (spell p).rtake n := by
-        rw [hget hp _ hl1, window_tail, show p.length - 1 + 1 = p.length by omega, List.rtake,
-          show (spell p).length - n = p.length by omega]
-        exact List.take_of_length_le (by simp only [List.length_drop]; omega)
-      have hlK : p[p.length - 1] ∈ K := hp.1.mem (List.getElem_mem _)
-      obtain ⟨v, hv⟩ := Finset.card_eq_one.1 hout
-      have hv' : v ∈ K.filter fun w => w.dropLast = (spell p).rtake n :=
-        hv ▸ Finset.mem_singleton_self v
-      rw [Finset.mem_filter] at hv'
-      obtain ⟨hvK, hvd⟩ := hv'
-      have hfv : Forced K p[p.length - 1] v :=
-        ⟨⟨hlK, hvK, by simp only [kmerEdge]; rw [htl, hvd]⟩,
-          by rw [outDeg_eq hlK, htl]; exact hout, by rw [inDeg_eq hvK, hvd]; exact hin⟩
-      by_cases hvp : v ∈ p
-      · obtain ⟨m, hm, hvm⟩ := List.getElem_of_mem hvp
-        rcases Nat.eq_zero_or_pos m with rfl | hm0
-        · apply hnc p hp
-          rw [isCircular_iff hp0, hvm]
-          exact hfv
-        · have hfm := hp.1.forced (m - 1) (by omega)
-          simp only [show m - 1 + 1 = m by omega] at hfm
-          rw [hvm] at hfm
-          have := eq_of_forced_of_adj' hfm hfv.1
-          have := (hp.1.2.2.1.getElem_inj_iff).1 this
-          omega
-      · apply (hp.2 v hvK).2
-        refine ⟨by simp, ?_, ?_, ?_⟩
-        · intro w hw
-          rcases List.mem_append.1 hw with hw | hw
-          · exact hp.1.mem hw
-          · rw [List.mem_singleton.1 hw]; exact hvK
-        · exact List.nodup_append.2 ⟨hp.1.2.2.1, List.nodup_singleton v, by
-            intro b hb; simp only [List.mem_singleton, ne_eq, forall_eq]; rintro rfl; exact hvp hb⟩
-        · refine List.isChain_append.2 ⟨hp.1.2.2.2, List.isChain_singleton v, ?_⟩
-          intro x hx y hy
-          rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem hl1, Option.mem_def,
-            Option.some_inj] at hx
-          rw [List.head?_cons, Option.mem_def, Option.some_inj] at hy
-          rw [← hx, ← hy]
-          exact hfv
+      obtain ⟨rfl, rfl⟩ := hint (spell p) (hmemU.2 ⟨p, hp, rfl⟩) m hm0 (by omega) x hx i hin (by
+        rw [hxi, ← huq, show u.tail = _ from hf.1.2.2]
+        simp only [kmerEdge]
+        rw [hget hp m hm, window_dropLast _ n m (by omega)])
+      omega
 
 end Main
-
-/-- **Forced steps are internal nodes of in- and out-degree one.** For a finite set `K` of words
-and words `u`, `v`, the step `u → v` is forced in the node-centric de Bruijn graph of `K`
-(`CompactedDeBruijn.Forced`) exactly when `u` and `v` lie in `K`, `u.tail = v.dropLast`, and, in
-the edge-centric de Bruijn graph of `K` (one edge from `w.dropLast` to `w.tail` for each `w ∈ K`),
-the node `u.tail` is the start of exactly one edge and the end of exactly one edge.
-
-Source: A. Cracco, A. I. Tomescu, "Extremely fast construction and querying of compacted and
-colored de Bruijn graphs with GGCAT", Genome Research 33(7) (2023) 1198-1207, Methods,
-Preliminaries (a unitig is a path whose internal nodes have in- and out-degree one). -/
-theorem forced_iff {K : Finset (List α)} {u v : List α} :
-    Forced K u v ↔ u ∈ K ∧ v ∈ K ∧ u.tail = v.dropLast ∧
-      (K.filter fun w => w.dropLast = u.tail).card = 1 ∧
-      (K.filter fun w => w.tail = u.tail).card = 1 := by
-  constructor
-  · rintro ⟨⟨hu, hv, he⟩, ho, hi⟩
-    have he' : u.tail = v.dropLast := he
-    refine ⟨hu, hv, he', ?_, ?_⟩
-    · rwa [outDeg_eq hu] at ho
-    · rwa [inDeg_eq hv, ← he'] at hi
-  · rintro ⟨hu, hv, he, ho, hi⟩
-    refine ⟨⟨hu, hv, he⟩, ?_, ?_⟩
-    · rwa [outDeg_eq hu]
-    · rwa [inDeg_eq hv, ← he]
 
 section MainResults
 
