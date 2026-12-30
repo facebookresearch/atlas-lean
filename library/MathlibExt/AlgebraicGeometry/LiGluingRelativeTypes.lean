@@ -222,8 +222,6 @@ def IsStable (F : Family P R S G T) : Prop :=
   ∀ (Ω : Type) [Field Ω] [IsAlgClosed Ω] (x : Spec (.of Ω) ⟶ T.left),
     Finite (GeometricAutomorphism P R S G T F Ω x)
 
-variable [LocallyOfFiniteType P.target.hom] [IsNoetherian P.target.left]
-
 /-- Each vertex map has its numerical class on every geometric fibre (Li, Def. 4.6): a locally
 constant condition, so the stable families with these classes form a union of connected
 components of the moduli of stable relative maps. -/
