@@ -11,12 +11,12 @@ module
 public import Mathlib.Algebra.Category.Grp.AB
 public import Mathlib.AlgebraicTopology.SingularHomology.Basic
 public import Mathlib.Data.ZMod.Basic
+import MathlibExt.Algebra.Category.Grp.IntModPresentation
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
 import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 import Mathlib.Algebra.Module.ZMod
 import Mathlib.Algebra.Homology.HomologySequenceLemmas
-import Mathlib.Algebra.Homology.ShortComplex.Ab
 import Mathlib.Data.ZMod.QuotientGroup
 import Mathlib.FieldTheory.Finiteness
 import Mathlib.GroupTheory.Coset.Card
@@ -54,23 +54,7 @@ local macro "H " n:term:max ppSpace X:term:max : term =>
 
 private abbrev red (m : ℕ) : Z ⟶ Zmod m := AddCommGrpCat.ofHom (Int.castAddHom _)
 
-private def coefficientSequence (m : ℕ) : ShortComplex AddCommGrpCat.{0} :=
-  ShortComplex.mk (m • 𝟙 Z) (red m) (by
-    apply ConcreteCategory.hom_ext
-    change ∀ a : ℤ, ((m • a : ℤ) : ZMod m) = 0
-    simp)
-
-private lemma coefficientSequence_exact (m : ℕ) [NeZero m] :
-    (coefficientSequence m).ShortExact where
-  exact := by
-    apply ShortComplex.ab_exact_iff_range_eq_ker.mpr
-    change (nsmulAddMonoidHom (α := ℤ) m).range = (Int.castAddHom (ZMod m)).ker
-    rw [Int.range_nsmulAddMonoidHom, ZMod.ker_intCastAddHom]
-  mono_f := (AddCommGrpCat.mono_iff_injective _).mpr (by
-    change Function.Injective (fun a : ℤ ↦ m • a)
-    intro a b h
-    simpa only [nsmul_eq_mul, mul_right_inj' (Int.natCast_ne_zero.mpr (NeZero.ne m))] using h)
-  epi_g := (AddCommGrpCat.epi_iff_surjective _).mpr ZMod.intCast_surjective
+private abbrev coefficientSequence := AddCommGrpCat.intModPresentation
 
 private abbrev chains (X : TopCat.{0}) := (singularChainComplexFunctor AddCommGrpCat.{0}).flip.obj X
 
@@ -83,7 +67,7 @@ private lemma chainSequence_exact (m : ℕ) [NeZero m] (X : TopCat.{0}) :
   let I := (TopCat.toSSet.obj X) _⦋n⦌
   -- One copy of the short exact coefficient sequence for each singular simplex.
   let F := (Functor.const (Discrete I) : AddCommGrpCat.{0} ⥤ _) ⋙ colim
-  exact (coefficientSequence_exact m).map_of_exact F
+  exact (AddCommGrpCat.intModPresentation_shortExact m (NeZero.pos m)).map_of_exact F
 
 /-- **The integral coefficient Bockstein in singular homology.** For $m>0$, the short exact
 sequence of coefficients $0\to\mathbb Z\xrightarrow{m}\mathbb Z\to\mathbb Z/m\to0$ induces
