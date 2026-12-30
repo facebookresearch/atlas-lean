@@ -129,77 +129,6 @@ theorem horizontalFilteredTotalι_succRetraction
       simpa only [totalToHorizontalFilteredTotal, horizontalFilteredTotalι] using
         ιTotal_totalToPartialTotal K p n idx.val.val.1 idx.val.val.2 idx.val.property
 
-private theorem partialTotalComponent_eq_nativeRowIso
-    (m : ℕ) (a : Fin (m + 1)) (j n : ℕ) (h : a.1 + j = n) :
-    K.partialTotalComponent m a j n h =
-      (K.partialTotalRowIsoAt m a).inv.f j ≫
-        (K.firstStupidTrunc m).ιTotal (ComplexShape.down ℕ) a.1 j n h := by
-  have hπ : (ComplexShape.down ℕ).π (ComplexShape.down ℕ)
-      (ComplexShape.down ℕ) (a.1, j) = n := h
-  let inclusion := (K.firstStupidTrunc m).ιTotal (ComplexShape.down ℕ) a.1 j n hπ
-  change (K.partialTotalRowIsoAt m a).inv.f j ≫
-      𝟙 (((K.firstStupidTrunc m).X a.1).X j) ≫ inclusion ≫
-      𝟙 (((K.firstStupidTrunc m).total (ComplexShape.down ℕ)).X n) =
-    (K.partialTotalRowIsoAt m a).inv.f j ≫ inclusion
-  simp only [Category.id_comp, Category.comp_id]
-
-private theorem horizontalFilteredTotalι_nativeSuccRetraction
-    (p n : ℕ) (idx : DownNatHorizontalFilteredFiber n (p + 1)) :
-    horizontalFilteredTotalι K (p + 1) n idx ≫ K.partialTotalSuccRetractionF p n =
-      if ha : idx.val.val.1 ≤ p then horizontalFilteredTotalι K p n ⟨idx.1, ha⟩ else 0 := by
-  let i := idx.val.val.1
-  let j := idx.val.val.2
-  have hdegree : i + j = n := idx.val.property
-  have hπ : (ComplexShape.down ℕ).π (ComplexShape.down ℕ)
-      (ComplexShape.down ℕ) (i, j) = n := hdegree
-  let a : Fin (p + 1 + 1) := ⟨i, Nat.lt_succ_of_le idx.property⟩
-  let upper := K.partialTotalRowIsoAt (p + 1) a
-  let upperCell := (K.firstStupidTrunc (p + 1)).ιTotal (ComplexShape.down ℕ) i j n hπ
-  let r := K.partialTotalSuccRetractionF p n
-  let kept (h : i ≤ p) : (K.X i).X j ⟶ horizontalFilteredTotalObj K p n :=
-    horizontalFilteredTotalι K p n ⟨idx.1, h⟩
-  let dropped (_ : ¬ i ≤ p) : (K.X i).X j ⟶ horizontalFilteredTotalObj K p n := 0
-  change horizontalFilteredTotalι K (p + 1) n idx ≫ r = dite (i ≤ p) kept dropped
-  have hupper : horizontalFilteredTotalι K (p + 1) n idx = upper.inv.f j ≫ upperCell :=
-    partialTotalComponent_eq_nativeRowIso K (p + 1) a j n hdegree
-  have hstart : horizontalFilteredTotalι K (p + 1) n idx ≫ r =
-      upper.inv.f j ≫ (upperCell ≫ r) :=
-    Eq.trans (congrArg (fun f => f ≫ r) hupper) (Category.assoc _ _ _)
-  by_cases ha : i ≤ p
-  · let b : Fin (p + 1) := ⟨i, Nat.lt_succ_of_le ha⟩
-    let lower := K.partialTotalRowIsoAt p b
-    let lowerCell := (K.firstStupidTrunc p).ιTotal (ComplexShape.down ℕ) i j n hπ
-    let oldRow := K.partialTotalSuccOldRowIso p b
-    have hlower : kept ha = lower.inv.f j ≫ lowerCell :=
-      partialTotalComponent_eq_nativeRowIso K p b j n hdegree
-    have hret : upperCell ≫ r = oldRow.inv.f j ≫ lowerCell :=
-      K.ιTotal_partialTotalSuccRetractionF p b j n hdegree
-    have hold : oldRow = lower ≪≫ upper.symm := rfl
-    have hrow : upper.inv ≫ oldRow.inv = lower.inv := by
-      refine Eq.trans (congrArg (fun f => upper.inv ≫ f) (congrArg Iso.inv hold)) ?_
-      simp only [Iso.trans_inv, Iso.symm_inv, Iso.inv_hom_id_assoc]
-    have hcancel : upper.inv.f j ≫ oldRow.inv.f j = lower.inv.f j := by
-      simpa only [HomologicalComplex.comp_f] using HomologicalComplex.congr_hom hrow j
-    have hcell : upper.inv.f j ≫ (upperCell ≫ r) = lower.inv.f j ≫ lowerCell :=
-      Eq.trans (congrArg (fun f => upper.inv.f j ≫ f) hret)
-        (Eq.trans (Category.assoc _ _ _).symm (congrArg (fun f => f ≫ lowerCell) hcancel))
-    have hbranch : upper.inv.f j ≫ (upperCell ≫ r) = kept ha :=
-      Eq.trans hcell hlower.symm
-    exact Eq.trans hstart (Eq.trans hbranch (dite_eq_left (t := kept) (e := dropped) ha).symm)
-  · have hret : upperCell ≫ r = 0 :=
-      K.ιTotal_partialTotalSuccRetractionF_eq_zero p i j n hdegree ha
-    have hbranch : upper.inv.f j ≫ (upperCell ≫ r) = dropped ha :=
-      Eq.trans (congrArg (fun f => upper.inv.f j ≫ f) hret)
-        (comp_zero (f := upper.inv.f j) (Z := horizontalFilteredTotalObj K p n))
-    exact Eq.trans hstart (Eq.trans hbranch (dite_eq_right (t := kept) (e := dropped) ha).symm)
-
-private theorem horizontalFilteredSuccRetraction_eq_native (p n : ℕ) :
-    horizontalFilteredSuccRetraction K p n = K.partialTotalSuccRetractionF p n := by
-  apply horizontalFilteredTotal_hom_ext K (p + 1) n
-  intro idx
-  exact Eq.trans (horizontalFilteredTotalι_succRetraction K p n idx)
-    (horizontalFilteredTotalι_nativeSuccRetraction K p n idx).symm
-
 /-- The complementary projector identity of a filtration successor.
 
 On stage `p+1` in degree `p+1+q`, lower retraction followed by inclusion plus top projection
@@ -211,24 +140,32 @@ theorem horizontalFilteredSucc_complementary_id (p q : ℕ) :
           horizontalFilteredTopSection K p q =
       𝟙 _ := by
   let n := p + 1 + q
+  let r : ((K.firstStupidTrunc (p + 1)).total (ComplexShape.down ℕ)).X n ⟶
+      ((K.firstStupidTrunc p).total (ComplexShape.down ℕ)).X n :=
+    horizontalFilteredSuccRetraction K p n
   let inclusion := K.partialTotalSuccInclusionF p n
   let projection := K.partialTotalRowQuotientF (p + 1) n
   let sectionMap := K.partialTotalRowQuotientSectionF (p + 1) n
   let e := K.totalRowXIso (p + 1) q n rfl
-  have hlower :
-      horizontalFilteredSuccRetraction K p n ≫ horizontalFilteredTotalMap K (Nat.le_succ p) n =
-        K.partialTotalSuccRetractionF p n ≫ inclusion :=
-    congrArg (fun f => f ≫ inclusion) (horizontalFilteredSuccRetraction_eq_native K p n)
   have hsection : horizontalFilteredTopSection K p q = e.inv ≫ sectionMap :=
     horizontalFilteredTopι_eq_native_section K (p + 1) q
+  have hinclusion : inclusion ≫ r = 𝟙 _ := horizontalFilteredTotalMap_succ_retraction K p n
+  have hzero : sectionMap ≫ r = 0 := by
+    rw [← cancel_epi e.inv, ← Category.assoc, ← hsection, comp_zero]
+    exact (horizontalFilteredTotalι_succRetraction K p n _).trans
+      (dite_eq_right (Nat.not_succ_le_self p))
+  have hid : K.partialTotalSuccRetractionF p n ≫ inclusion + projection ≫ sectionMap = 𝟙 _ :=
+    partialTotalSuccRetractionF_comp_map_f_add_quotientF_comp_sectionF K p n
+  have hretraction : K.partialTotalSuccRetractionF p n = r := by
+    simpa only [Preadditive.add_comp, Category.assoc, hinclusion, hzero, comp_zero, add_zero,
+      Category.comp_id, Category.id_comp] using congrArg (fun f => f ≫ r) hid
   have hcancel : (projection ≫ e.hom) ≫ (e.inv ≫ sectionMap) = projection ≫ sectionMap := by
     simp only [Category.assoc, Iso.hom_inv_id_assoc]
   have htop :
       horizontalFilteredTopProjection K (p + 1) q ≫ horizontalFilteredTopSection K p q =
         projection ≫ sectionMap :=
     Eq.trans (congrArg (fun f => (projection ≫ e.hom) ≫ f) hsection) hcancel
-  exact Eq.trans (congrArg₂ (fun f g => f + g) hlower htop)
-    (partialTotalSuccRetractionF_comp_map_f_add_quotientF_comp_sectionF K p n)
+  exact Eq.trans (congrArg₂ (fun f g => f ≫ inclusion + g) hretraction.symm htop) hid
 
 /-- The splitting data of a finite successor-stage short complex.
 
