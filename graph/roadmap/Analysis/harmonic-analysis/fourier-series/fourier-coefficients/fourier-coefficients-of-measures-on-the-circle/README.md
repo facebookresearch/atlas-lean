@@ -1,6 +1,8 @@
 # Fourier coefficients of measures on the circle
 
 - [Fourier coefficients of a measure on the circle](fourier-coeff-measure.md)
+- [Heat evolution of a Borel probability measure on the circle](heat-evolution-of-a-probability-measure-on-the-circle.md)
+- [Atoms at roots of unity give a late degenerate critical point of circle heat flow](atoms-at-roots-of-unity-give-a-late-degenerate-critical-point.md)
 - [The largest empty arc for a positive circle measure with vanishing Fourier moments](largest-empty-arc-from-vanishing-fourier-moments.md)
 - [Wiener's atom-detection formula](wiener-atom-detection.md)
 - [Shifted Abel correlations recover the atoms of a circle measure](shifted-abel-correlations-locate-circle-atoms.md)

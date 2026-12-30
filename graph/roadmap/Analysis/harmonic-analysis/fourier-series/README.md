@@ -12,6 +12,7 @@ Fourier series on the circle and torus: Fejér and Dirichlet kernels, pointwise 
 - [Fejér and Poisson kernels](summability-kernels/README.md)
 - [Finite Fourier polynomials on the two-dimensional torus](finite-fourier-polynomials-on-the-two-dimensiona/README.md)
 - [Trigonometric polynomials with real roots](trigonometric-polynomials-with-real-roots/README.md)
+- [Critical points of a dominant harmonic](critical-points-of-a-dominant-harmonic/README.md)
 - [Absolutely convergent Fourier series](absolutely-convergent-fourier-series/README.md)
 - [Fourier coefficients of the Mathieu–Fibonacci periodic function](mathieu-fibonacci-fourier-coefficient.md)
 - [Poisson summation formula for functions with power decay](poisson-summation-formula.md)

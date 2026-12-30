@@ -22,19 +22,15 @@ then the profile has settled by $t$ and stays settled. Replacing all unknown $|a
 
 ## Proof depends on
 
-- [Fourier transform of a Gaussian on a real inner product space](../../../time-frequency-representations/gaussian-fourier-transform.md)
-- [Fejér's theorem: uniform convergence of Cesàro–Fourier means](../../summability-kernels/fej-r-kernel-and-fej-r-s-theorem/fejer-uniform-convergence.md)
+- [Linear lower bound for the exponential](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/add-one-le-exp.md): for $0\le x\le1$, $e^{-x}\le1/(1+x)\le1-x/2$, the estimate behind the upper bound $t_0+\delta$.
+- [Heat evolution of a Borel probability measure on the circle](../fourier-coefficients-of-measures-on-the-circle/heat-evolution-of-a-probability-measure-on-the-circle.md): the heat evolution of $\mu$ as a smooth series, differentiated termwise; it is real with $a_{-j}=\overline{a_j}$.
+- [A dominant harmonic with a small weighted tail has exactly m nondegenerate maxima and m nondegenerate minima](../../critical-points-of-a-dominant-harmonic/a-dominant-harmonic-with-a-small-weighted-tail-has-exactly-m-maxima-and-m-minima.md): applied to the normalized profile: the certificate, the uniform test and the upper bound $t_0+\delta$.
+- [The two-harmonic threshold for a degenerate critical point](../../critical-points-of-a-dominant-harmonic/two-harmonic-threshold-for-a-degenerate-critical-point.md): the two-harmonic threshold.
+- [Atoms at roots of unity give a late degenerate critical point of circle heat flow](../fourier-coefficients-of-measures-on-the-circle/atoms-at-roots-of-unity-give-a-late-degenerate-critical-point.md): the lower bound $t_0-\delta$.
 
 ## Expansion
 
-A good expansion links:
-
-- [Heat kernel on the circle](heat-kernel-on-the-circle.md): the periodized Gaussian, with Fourier coefficients $e^{-j^2t}$ relative to $dx/(2\pi)$, equal to its absolutely convergent Fourier series.
-- Heat evolution of a probability measure on the circle: the series $\sum_j a_je^{-j^2t}e^{ijx}$, smooth in $x$ for $t>0$ and differentiable term by term.
-- Level-crossing count: a $C^1$ function that crosses a level only downward crosses it at most once on an interval.
-- The certificate lemma: $\cos(my)$ plus a cosine tail with $\sum_{j>m}j^2c_j<m^2$ has exactly $m$ nondegenerate maxima and $m$ nondegenerate minima.
-- The two-harmonic threshold $m^2/(m+1)^2$ for a degenerate critical point of $\cos(mx)+b\cos((m+1)x-\phi)$.
-- A worst-case measure for the lower bound: equal atoms at the $m$-th roots and at the shifted $(m+1)$-th roots of unity, with weights $\delta$ and $1-\delta$.
+- Check the Fourier series and coefficient conventions against Victor Ivrii, *Partial Differential Equations*, §4.5.5, (4.5.18)–(4.5.22), printed p. 162, and the periodic endpoint conditions against §6.1.3(c), printed p. 212.
 
 ## Sources
 

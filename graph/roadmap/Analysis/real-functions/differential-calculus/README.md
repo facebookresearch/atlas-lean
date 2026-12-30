@@ -22,3 +22,4 @@ Borel's lemma prescribes the derivatives at a single point. In contrast, [the ge
 - [Finite Max](has-deriv-at-zero-of-eq-max.md)
 - [Sharp coefficients for local tangent quadratic bounds](is-lub-is-glb-tangent-quadratic-coeffici.md)
 - [Riccati Blowup Bound](lt-neg-one-div-of-deriv-le-neg-sq.md)
+- [A continuous function whose zeros are all downward crossings has at most one zero on an interval](a-function-crossing-zero-only-downward-has-at-most-one-zero.md)
