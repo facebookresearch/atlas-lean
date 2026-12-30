@@ -18,10 +18,13 @@ give a well-defined bijection onto the points of $\mathbb P(V\times D)$. A subse
 ## Proof depends on
 
 - [Adding a scalar coordinate to the translation module](../../../../LinearAlgebra/affine-spaces/homogenization-of-affine-spaces/adding-a-scalar-coordinate-to-the-translation-mo.md)
+- [Two-dimensional vector spaces are affine planes](../two-dimensional-vector-spaces-are-affine-planes.md), for the parallel classes of lines
+- [Affine points and points at infinity](../affine-points-and-points-at-infinity.md), for the bijection on points
+- [Projective closures of affine lines](../projective-closures-of-affine-lines.md), for the lines other than the line at infinity
 
 ## Expansion
 
-Verify the coordinate maps for ordinary points and points at infinity, and the line correspondence in both directions, against a refereed source covering noncommutative division rings.
+The steps have their own pages, valid for noncommutative division rings: [parallel classes in a two-dimensional vector space](../two-dimensional-vector-spaces-are-affine-planes.md), [ordinary points and points at infinity](../affine-points-and-points-at-infinity.md), and [the line correspondence in both directions](../projective-closures-of-affine-lines.md). It remains to compare the statement with a refereed source covering noncommutative division rings.
 
 ## Sources
 
