@@ -85,17 +85,6 @@ private theorem smul_iterate {c : ℝ} (hc : c ≠ 0) (A : Set ℝ) (m : ℕ) :
   | succ m ih =>
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ← derivedSet_smul hc, ih]
 
-private theorem smul_mem {c : ℝ} (hc : c ≠ 0) {A : Set ℝ} {x : ℝ} :
-    x ∈ c • A ↔ x / c ∈ A := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [smul_eq_mul, mul_div_cancel_left₀ _ hc] using hy
-  · intro hx
-    refine ⟨x / c, hx, ?_⟩
-    simp only [smul_eq_mul]
-    rw [mul_comm]
-    exact div_mul_cancel₀ _ hc
-
 private theorem isClosed_of_isSelfSimilar {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
     (hK : IsSelfSimilarCompactSet K μ ρ) : IsClosed K :=
   (isSelfSimilarCompactSet_iff.mp hK).2.2.1.isClosed
@@ -110,6 +99,35 @@ private theorem subset_iterate {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
     (hK : IsSelfSimilarCompactSet K μ ρ) (m : ℕ) :
     derivedSet^[m] K ⊆ K := by
   simpa using antitone_iterate hK (Nat.zero_le m)
+
+/-- If `K` is a self-similar compact set of module `μ` and ratio `ρ`, then `ρ * y` lies in the
+`i`-th derived set of `K` exactly when `y` lies in the `(i + μ)`-th. -/
+private theorem mul_mem_iterate_iff {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
+    (hK : IsSelfSimilarCompactSet K μ ρ) (i : ℕ) (y : ℝ) :
+    ρ * y ∈ derivedSet^[i] K ↔ y ∈ derivedSet^[i + μ] K := by
+  have hρ : ρ ≠ 0 := (zero_lt_one.trans (isSelfSimilarCompactSet_iff.mp hK).1).ne'
+  rw [Function.iterate_add_apply, ← Set.smul_mem_smul_set_iff₀ hρ (derivedSet^[i] _) y,
+    smul_iterate hρ, hK.smul_derivedSet_iterate, smul_eq_mul]
+
+/-- If `K` is a self-similar compact set of module `μ` and ratio `ρ`, and `A` is a subset of `K`
+such that `ρ * x ∈ A` for every `x ∈ A`, then `A` contains no point other than `0`. Indeed `K` is
+bounded and has no negative point, while the points `ρ ^ j * x` are unbounded for `x > 0`. -/
+private theorem subset_singleton_of_mul_mem {K A : Set ℝ} {μ : ℕ} {ρ : ℝ}
+    (hK : IsSelfSimilarCompactSet K μ ρ) (hA : A ⊆ K) (hmul : ∀ x ∈ A, ρ * x ∈ A) :
+    A ⊆ {0} := by
+  intro x hx
+  by_contra hne
+  obtain ⟨hρ, -, hcompact, hnonneg, -⟩ := isSelfSimilarCompactSet_iff.mp hK
+  have hpow (j : ℕ) : ρ ^ j * x ∈ A := by
+    induction j with
+    | zero => simpa using hx
+    | succ j ih =>
+      rw [pow_succ', mul_assoc]
+      exact hmul _ ih
+  obtain ⟨M, hM⟩ := hcompact.bddAbove
+  obtain ⟨j, hj⟩ := (((tendsto_pow_atTop_atTop_of_one_lt hρ).atTop_mul_const
+    (lt_of_le_of_ne (hnonneg (hA hx)) (Ne.symm hne))).eventually_gt_atTop M).exists
+  exact hj.not_ge (hM (hA (hpow j)))
 
 private theorem scalar_pos {K : Set ℝ} {μ ρ : ℕ}
     (hK : IsQuasiArithmeticalCompactSet K μ ρ) : (1 : ℝ) < ρ := by
@@ -137,56 +155,31 @@ private theorem mem_of_mem_diff {K : Set ℝ} {ρ : ℕ} {κ : ℕ → ℕ}
 private theorem module_pos {K : Set ℝ} {μ ρ : ℕ}
     (hK : IsQuasiArithmeticalCompactSet K μ ρ) : 0 < μ := by
   by_contra h
-  have hμ : μ = 0 := Nat.eq_zero_of_not_pos h
-  subst hμ
+  obtain rfl : μ = 0 := Nat.eq_zero_of_not_pos h
   have hS := hK.isSelfSimilarCompactSet
   obtain ⟨κ, hκ⟩ := hK.2.2
-  have hρ0 := scalar_ne_zero hK
-  have hx0 : (1 : ℝ) / (ρ : ℝ) ^ κ 1 ∈ K := by
-    simpa using (mem_of_mem_diff hκ (not_dvd_one hK) le_rfl).1
-  have hx0pos : (0 : ℝ) < 1 / (ρ : ℝ) ^ κ 1 := by positivity
-  have heq : (ρ : ℝ) • K = K := by
-    simpa using hS.smul_derivedSet_iterate
-  have hmem : ∀ j : ℕ, (1 / (ρ : ℝ) ^ κ 1) * (ρ : ℝ) ^ j ∈ K := by
-    intro j
-    induction j with
-    | zero => simpa using hx0
-    | succ j ih =>
-      have hmul : (1 / (ρ : ℝ) ^ κ 1) * (ρ : ℝ) ^ (j + 1)
-          = (ρ : ℝ) * ((1 / (ρ : ℝ) ^ κ 1) * (ρ : ℝ) ^ j) := by ring
-      rw [hmul, ← heq, smul_mem hρ0]
-      simpa [mul_div_cancel_left₀ _ hρ0] using ih
-  obtain ⟨M, hM⟩ := bddAbove_def.mp (isSelfSimilarCompactSet_iff.mp hS).2.2.1.bddAbove
-  have hlim : Filter.Tendsto (fun j => (1 / (ρ : ℝ) ^ κ 1) * (ρ : ℝ) ^ j)
-      Filter.atTop Filter.atTop :=
-    Filter.Tendsto.const_mul_atTop hx0pos
-      (tendsto_pow_atTop_atTop_of_one_lt (scalar_pos hK))
-  obtain ⟨j, hj⟩ := (hlim.eventually_ge_atTop (M + 1)).exists
-  have hle := hM _ (hmem j)
-  linarith
+  have hx := mem_of_mem_diff hκ (not_dvd_one hK) le_rfl
+  exact hx.2 (subset_singleton_of_mul_mem hS subset_rfl
+    (fun x => (mul_mem_iterate_iff hS 0 x).mpr) hx.1)
+
+/-- If `K` is a quasi-arithmetical compact set of module `μ` and ratio `ρ`, and `x` lies in the
+`j`-th derived set of `K`, then `x / ρ ^ i` lies in the `(j + i)`-th derived set of `K`. -/
+private theorem div_pow_mem_iterate {K : Set ℝ} {μ ρ : ℕ}
+    (hK : IsQuasiArithmeticalCompactSet K μ ρ) {j : ℕ} {x : ℝ} (hx : x ∈ derivedSet^[j] K)
+    (i : ℕ) : x / (ρ : ℝ) ^ i ∈ derivedSet^[j + i] K := by
+  have hS := hK.isSelfSimilarCompactSet
+  have hμ := module_pos hK
+  induction i with
+  | zero => simpa using hx
+  | succ i ih =>
+    refine antitone_iterate hS (by omega : j + (i + 1) ≤ j + i + μ) ?_
+    rw [← mul_mem_iterate_iff hS, pow_succ, ← div_div, mul_div_cancel₀ _ (scalar_ne_zero hK)]
+    exact ih
 
 private theorem layer_mem_smul_iff {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
     (hK : IsSelfSimilarCompactSet K μ ρ) (v : ℕ) (y : ℝ) :
     ρ * y ∈ selfSimilarLayer K v ↔ y ∈ selfSimilarLayer K (v + μ) := by
-  have hρ : ρ ≠ 0 := (zero_lt_one.trans (isSelfSimilarCompactSet_iff.mp hK).1).ne'
-  let e := Homeomorph.mulLeft₀ ρ hρ
-  have comm : Function.Commute (Set.preimage e) derivedSet := by
-    intro A
-    ext z
-    simp only [Set.mem_preimage, mem_derivedSet, ← Filter.comap_principal,
-      e.isOpenEmbedding.accPt_comap_iff]
-  have he : e '' derivedSet^[μ] K = K := hK.smul_derivedSet_iterate
-  have pre : e ⁻¹' K = derivedSet^[μ] K := by
-    conv_lhs => rw [← he, e.preimage_image]
-  have shift (i : ℕ) : e ⁻¹' derivedSet^[i] K = derivedSet^[i + μ] K := by
-    rw [Function.iterate_add_apply, ← pre]
-    exact comm.iterate_right i K
-  have hlayer : e ⁻¹' selfSimilarLayer K v = selfSimilarLayer K (v + μ) := by
-    simp only [selfSimilarLayer, Set.preimage_sdiff, shift, Nat.add_right_comm v 1 μ]
-  have hmem : y ∈ e ⁻¹' selfSimilarLayer K v ↔ y ∈ selfSimilarLayer K (v + μ) := by
-    rw [hlayer]
-  rw [Set.mem_preimage] at hmem
-  exact hmem
+  simp only [selfSimilarLayer, Set.mem_sdiff, mul_mem_iterate_iff hK, Nat.add_right_comm v 1 μ]
 
 private theorem mem_layer_div_pow {K : Set ℝ} {μ : ℕ} {ρ x : ℝ}
     (hK : IsSelfSimilarCompactSet K μ ρ) {v : ℕ} (hx : x ∈ selfSimilarLayer K v) (j : ℕ) :
@@ -206,241 +199,34 @@ private theorem mem_layer_div_pow {K : Set ℝ} {μ : ℕ} {ρ x : ℝ}
     rw [hidx]
     exact h1
 
-/-- The natural-number form of the layer-index invariant, from the existing integer form. -/
-private theorem layer_index_nat {K : Set ℝ} {μ ρ : ℕ} (hK : IsQuasiArithmeticalCompactSet K μ ρ)
-    {n p q v w : ℕ} (hv : (n : ℝ) / (ρ : ℝ) ^ p ∈ selfSimilarLayer K v)
-    (hw : (n : ℝ) / (ρ : ℝ) ^ q ∈ selfSimilarLayer K w) : v + q * μ = w + p * μ := by
-  have h := isQuasiArithmeticalCompactSet_layer_index hK hv hw
-  have hz : (v : ℤ) + q * μ = w + p * μ := by linarith
-  exact_mod_cast hz
-
 private theorem iInter_subset_singleton {K : Set ℝ} {μ ρ : ℕ}
     (hK : IsQuasiArithmeticalCompactSet K μ ρ) :
     ⋂ m, derivedSet^[m] K ⊆ {0} := by
-  intro x hx
-  rw [Set.mem_iInter] at hx
-  rw [Set.mem_singleton_iff]
   have hS := hK.isSelfSimilarCompactSet
-  have hρ0 : (ρ : ℝ) ≠ 0 := scalar_ne_zero hK
-  have hmem : ∀ j m : ℕ, (ρ : ℝ) ^ j * x ∈ derivedSet^[m] K := by
-    intro j
-    induction j with
-    | zero =>
-      intro m
-      simpa using hx m
-    | succ j ih =>
-      intro m
-      have hmul : (ρ : ℝ) ^ (j + 1) * x = (ρ : ℝ) * ((ρ : ℝ) ^ j * x) := by ring
-      rw [hmul]
-      have h1 : (ρ : ℝ) ^ j * x ∈ derivedSet^[m] (derivedSet^[μ] K) := by
-        have h := ih (m + μ)
-        rwa [Function.iterate_add_apply] at h
-      have h2 : (ρ : ℝ) * ((ρ : ℝ) ^ j * x)
-          ∈ (ρ : ℝ) • derivedSet^[m] (derivedSet^[μ] K) := by
-        rw [smul_mem hρ0]
-        simpa [mul_div_cancel_left₀ _ hρ0] using h1
-      rw [smul_iterate hρ0 _ m, hS.smul_derivedSet_iterate] at h2
-      exact h2
-  have hxK : x ∈ K := hx 0
-  have hxnn : 0 ≤ x := (isSelfSimilarCompactSet_iff.mp hS).2.2.2.1 hxK
-  by_contra hne
-  have hxpos : 0 < x := lt_of_le_of_ne hxnn (Ne.symm hne)
-  obtain ⟨M, hM⟩ := bddAbove_def.mp (isSelfSimilarCompactSet_iff.mp hS).2.2.1.bddAbove
-  have hlim : Filter.Tendsto (fun j => (ρ : ℝ) ^ j * x) Filter.atTop Filter.atTop := by
-    have h := Filter.Tendsto.const_mul_atTop hxpos
-      (tendsto_pow_atTop_atTop_of_one_lt (scalar_pos hK))
-    simpa [mul_comm] using h
-  obtain ⟨j, hj⟩ := (hlim.eventually_ge_atTop (M + 1)).exists
-  have hKj : (ρ : ℝ) ^ j * x ∈ K := hmem j 0
-  have hle := hM _ hKj
-  linarith
+  refine subset_singleton_of_mul_mem hS (Set.iInter_subset _ 0) fun x hx => ?_
+  rw [Set.mem_iInter] at hx ⊢
+  exact fun m => (mul_mem_iterate_iff hS m x).mpr (hx (m + μ))
 
 private theorem exists_layer {K : Set ℝ} {μ ρ : ℕ}
     (hK : IsQuasiArithmeticalCompactSet K μ ρ) {x : ℝ} (hx : x ∈ K) (hx0 : x ≠ 0) :
     ∃ u, x ∈ selfSimilarLayer K u := by
-  have hne_mem : {m : ℕ | x ∉ derivedSet^[m] K}.Nonempty := by
-    by_contra hcon
-    rw [Set.not_nonempty_iff_eq_empty] at hcon
-    have hxI : x ∈ ⋂ m, derivedSet^[m] K := by
-      rw [Set.mem_iInter]
-      intro m
-      by_contra hm
-      have hmem : m ∈ {m : ℕ | x ∉ derivedSet^[m] K} := hm
-      rw [hcon] at hmem
-      exact Set.notMem_empty m hmem
-    have h0 := iInter_subset_singleton hK hxI
-    rw [Set.mem_singleton_iff] at h0
-    exact absurd h0 hx0
-  set m₀ := sInf {m : ℕ | x ∉ derivedSet^[m] K} with hm₀
-  have hm₀mem : m₀ ∈ {m : ℕ | x ∉ derivedSet^[m] K} := Nat.sInf_mem hne_mem
-  have hm₀pos : 0 < m₀ := by
-    by_contra hc
-    have hzero : m₀ = 0 := by omega
-    rw [hzero] at hm₀mem
-    exact hm₀mem (by simpa using hx)
-  obtain ⟨u, hu⟩ := Nat.exists_eq_succ_of_ne_zero (ne_of_gt hm₀pos)
-  refine ⟨u, ?_, ?_⟩
-  · by_contra hcon
-    have hmem : u ∈ {m : ℕ | x ∉ derivedSet^[m] K} := hcon
-    have hle := Nat.sInf_le hmem
-    omega
-  · simpa [hu] using hm₀mem
+  by_contra! h
+  refine hx0 (iInter_subset_singleton hK (Set.mem_iInter.mpr fun m => ?_))
+  induction m with
+  | zero => exact hx
+  | succ m ih => exact not_not.mp fun hm => h m ⟨ih, hm⟩
 
 private theorem zero_mem_iterate {K : Set ℝ} {μ ρ : ℕ}
     (hK : IsQuasiArithmeticalCompactSet K μ ρ) (m : ℕ) :
     0 ∈ derivedSet^[m] K := by
   have hS := hK.isSelfSimilarCompactSet
   obtain ⟨κ, hκ⟩ := hK.2.2
-  have hρ0 : (ρ : ℝ) ≠ 0 := scalar_ne_zero hK
-  have hρ1 : (1 : ℝ) < ρ := scalar_pos hK
-  have hμpos : 0 < μ := module_pos hK
-  have hmemK : ∀ k : ℕ, κ 1 ≤ k → ((1 : ℕ) : ℝ) / (ρ : ℝ) ^ k ∈ K := by
-    intro k hk
-    exact (mem_of_mem_diff hκ (not_dvd_one hK) hk).1
-  have hneK : ∀ k : ℕ, ((1 : ℕ) : ℝ) / (ρ : ℝ) ^ k ≠ 0 := by
-    intro k
-    apply div_ne_zero (by norm_num)
-    exact pow_ne_zero k hρ0
-  have hlim : ∀ K₀ : ℕ, Filter.Tendsto (fun k => ((1 : ℕ) : ℝ) / (ρ : ℝ) ^ (K₀ + k))
-      Filter.atTop (nhds 0) := by
-    intro K₀
-    have hr0 : (0 : ℝ) ≤ 1 / (ρ : ℝ) := by positivity
-    have hr1 : (1 : ℝ) / (ρ : ℝ) < 1 := by
-      rw [div_lt_one (zero_lt_one.trans hρ1)]
-      exact hρ1
-    have hpow := tendsto_pow_atTop_nhds_zero_of_lt_one hr0 hr1
-    have heq : (fun k => ((1 : ℕ) : ℝ) / (ρ : ℝ) ^ (K₀ + k))
-        = (fun k => (1 / (ρ : ℝ)) ^ K₀ * (1 / (ρ : ℝ)) ^ k) := by
-      funext k
-      rw [← pow_add, div_pow, one_pow, Nat.cast_one]
-    rw [heq]
-    have hmul := Filter.Tendsto.const_mul ((1 / (ρ : ℝ)) ^ K₀) hpow
-    simpa using hmul
-  cases m with
-  | zero =>
-    have h0 : (0 : ℝ) ∈ K :=
-      (isSelfSimilarCompactSet_iff.mp hS).2.2.1.isClosed.mem_of_tendsto (hlim (κ 1))
-        (Filter.Eventually.of_forall fun k => hmemK _ (by omega : κ 1 ≤ κ 1 + k))
-    simpa using h0
-  | succ m =>
-    rw [Function.iterate_succ_apply', mem_derivedSet, accPt_principal_iff_clusterPt,
-      ← mem_closure_iff_clusterPt]
-    apply mem_closure_of_tendsto (hlim (κ 1 + m))
-    apply Filter.Eventually.of_forall
-    intro k
-    obtain ⟨u₀, hu₀⟩ := exists_layer hK (hmemK _ le_rfl) (hneK _)
-    have hkκ : κ 1 ≤ κ 1 + m + k := by omega
-    obtain ⟨u₁, hu₁⟩ := exists_layer hK (hmemK _ hkκ) (hneK _)
-    have hcore := layer_index_nat hK hu₀ hu₁
-    rw [add_mul, add_mul] at hcore
-    have hle : m ≤ m * μ := Nat.le_mul_of_pos_right _ hμpos
-    have hum : m ≤ u₁ := by omega
-    refine ⟨?_, ?_⟩
-    · exact (antitone_iterate hS hum) hu₁.1
-    · rw [Set.mem_singleton_iff]
-      exact hneK _
-
-private theorem reduce_fraction {ρ : ℕ} (hρ : 2 ≤ ρ) {m : ℕ} (hm : 0 < m) :
-    ∃ n' v : ℕ, ¬ ρ ∣ n' ∧ 0 < n' ∧
-      ∀ ℓ : ℕ, v ≤ ℓ → (m : ℝ) / (ρ : ℝ) ^ ℓ = (n' : ℝ) / (ρ : ℝ) ^ (ℓ - v) := by
-  have hρ0 : (ρ : ℝ) ≠ 0 := by exact_mod_cast (by omega : ρ ≠ 0)
-  obtain ⟨v, n', hn'dvd, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd hm.ne' ρ (by omega)
-  refine ⟨n', v, hn'dvd, Nat.pos_of_mul_pos_left hm, ?_⟩
-  intro ℓ hℓ
-  have hρℓ : (ρ : ℝ) ^ ℓ = (ρ : ℝ) ^ v * (ρ : ℝ) ^ (ℓ - v) := by
-    rw [← pow_add, Nat.add_sub_cancel' hℓ]
-  rw [Nat.cast_mul, Nat.cast_pow, hρℓ, mul_div_mul_left _ _ (pow_ne_zero _ hρ0)]
-
-private theorem gaugeIndex_eq {K : Set ℝ} {μ ρ : ℕ}
-    (hK : IsQuasiArithmeticalCompactSet K μ ρ) (j : ℕ) {m : ℕ} (hm : 0 < m) :
-    stabilityGaugeIndex (derivedSet^[j] K) μ ρ m
-      = stabilityGaugeIndex K μ ρ m + j := by
-  have hS := hK.isSelfSimilarCompactSet
-  obtain ⟨κ, hκ⟩ := hK.2.2
-  obtain ⟨n', v, hn'dvd, hn'pos, hred⟩ := reduce_fraction hK.1 hm
-  have hmemK : ∀ ℓ : ℕ, v + κ n' ≤ ℓ → (m : ℝ) / (ρ : ℝ) ^ ℓ ∈ K := by
-    intro ℓ hℓ
-    have h1 : (m : ℝ) / (ρ : ℝ) ^ ℓ = (n' : ℝ) / (ρ : ℝ) ^ (ℓ - v) :=
-      hred ℓ (by omega)
-    have h2 : ((n' : ℕ) : ℝ) / (ρ : ℝ) ^ (ℓ - v) ∈ K :=
-      (mem_of_mem_diff hκ hn'dvd (by omega : κ n' ≤ ℓ - v)).1
-    rw [h1]
-    exact h2
-  have hneK : ∀ ℓ : ℕ, (m : ℝ) / (ρ : ℝ) ^ ℓ ≠ 0 := by
-    intro ℓ
-    apply div_ne_zero _ (pow_ne_zero ℓ (scalar_ne_zero hK))
-    exact_mod_cast (ne_of_gt hm)
-  have hneKwit : {ℓ : ℕ | ∃ u, (m : ℝ) / (ρ : ℝ) ^ ℓ ∈ selfSimilarLayer K u}.Nonempty := by
-    refine ⟨v + κ n', ?_⟩
-    exact exists_layer hK (hmemK _ le_rfl) (hneK _)
-  have hneK'wit : {ℓ : ℕ |
-      ∃ u, (m : ℝ) / (ρ : ℝ) ^ ℓ ∈ selfSimilarLayer (derivedSet^[j] K) u}.Nonempty := by
-    have hmem0 : (m : ℝ) / (ρ : ℝ) ^ (v + κ n') ∈ K := hmemK _ le_rfl
-    obtain ⟨U₀, hU₀⟩ := exists_layer hK hmem0 (hneK _)
-    have hmem1 : (m : ℝ) / (ρ : ℝ) ^ (v + κ n' + j) ∈ K := hmemK _ (by omega)
-    obtain ⟨Ustar, hUstar⟩ := exists_layer hK hmem1 (hneK _)
-    have he0 : (v + κ n') - v = κ n' := by omega
-    have hr0 : (m : ℝ) / (ρ : ℝ) ^ (v + κ n') = (n' : ℝ) / (ρ : ℝ) ^ κ n' := by
-      have h := hred (v + κ n') (by omega : v ≤ v + κ n')
-      rw [he0] at h
-      exact h
-    have he1 : (v + κ n' + j) - v = κ n' + j := by omega
-    have hr1 : (m : ℝ) / (ρ : ℝ) ^ (v + κ n' + j)
-        = (n' : ℝ) / (ρ : ℝ) ^ (κ n' + j) := by
-      have h := hred (v + κ n' + j) (by omega : v ≤ v + κ n' + j)
-      rw [he1] at h
-      exact h
-    rw [hr0] at hU₀
-    rw [hr1] at hUstar
-    have hcore := layer_index_nat hK hU₀ hUstar
-    rw [add_mul] at hcore
-    have hle : j ≤ j * μ := Nat.le_mul_of_pos_right _ (module_pos hK)
-    have hum : j ≤ Ustar := by omega
-    refine ⟨v + κ n' + j, Ustar - j, ?_⟩
-    rw [← hr1] at hUstar
-    have hUeq : Ustar = (Ustar - j) + j := (Nat.sub_add_cancel hum).symm
-    rw [hUeq, ← selfSimilarLayer_iterate_derivedSet j (Ustar - j)] at hUstar
-    exact hUstar
-  set ℓ := sInf {ℓ : ℕ | ∃ u, (m : ℝ) / (ρ : ℝ) ^ ℓ ∈ selfSimilarLayer K u} with hℓ
-  have hℓmem : ∃ u, (m : ℝ) / (ρ : ℝ) ^ ℓ ∈ selfSimilarLayer K u :=
-    Nat.sInf_mem hneKwit
-  obtain ⟨u, hu⟩ := hℓmem
-  set uS := sInf {u : ℕ | (m : ℝ) / (ρ : ℝ) ^ ℓ ∈ selfSimilarLayer K u} with huS
-  have huSmem : uS ∈ {u : ℕ | (m : ℝ) / (ρ : ℝ) ^ ℓ ∈ selfSimilarLayer K u} :=
-    Nat.sInf_mem ⟨u, hu⟩
-  set ℓ' := sInf {ℓ : ℕ |
-    ∃ u, (m : ℝ) / (ρ : ℝ) ^ ℓ ∈ selfSimilarLayer (derivedSet^[j] K) u} with hℓ'
-  have hℓ'mem : ∃ u, (m : ℝ) / (ρ : ℝ) ^ ℓ'
-      ∈ selfSimilarLayer (derivedSet^[j] K) u :=
-    Nat.sInf_mem hneK'wit
-  obtain ⟨u', hu'⟩ := hℓ'mem
-  set uS' := sInf {u : ℕ |
-    (m : ℝ) / (ρ : ℝ) ^ ℓ' ∈ selfSimilarLayer (derivedSet^[j] K) u} with huS'
-  have huS'mem : uS' ∈ {u : ℕ |
-      (m : ℝ) / (ρ : ℝ) ^ ℓ' ∈ selfSimilarLayer (derivedSet^[j] K) u} :=
-    Nat.sInf_mem ⟨u', hu'⟩
-  have hvK : (m : ℝ) / (ρ : ℝ) ^ ℓ ∈ selfSimilarLayer K uS := huSmem
-  have hvK' : (m : ℝ) / (ρ : ℝ) ^ ℓ' ∈ selfSimilarLayer (derivedSet^[j] K) uS' :=
-    huS'mem
-  have hUmem : (m : ℝ) / (ρ : ℝ) ^ ℓ' ∈ selfSimilarLayer K (uS' + j) := by
-    rw [selfSimilarLayer_iterate_derivedSet j uS'] at hvK'
-    exact hvK'
-  have hcore := layer_index_nat hK hvK hUmem
-  have hgK : stabilityGaugeIndex K μ ρ m = ((ℓ * μ : ℕ) : ℤ) - (uS : ℤ) := rfl
-  have hgK' : stabilityGaugeIndex (derivedSet^[j] K) μ ρ m
-      = ((ℓ' * μ : ℕ) : ℤ) - (uS' : ℤ) := rfl
-  rw [hgK, hgK']
-  set A := ℓ' * μ with hA
-  set B := ℓ * μ with hB
-  omega
-
-private theorem gauge_eq {K : Set ℝ} {μ ρ : ℕ}
-    (hK : IsQuasiArithmeticalCompactSet K μ ρ) (j : ℕ) {m : ℕ} (hm : 0 < m) :
-    stabilityGauge (derivedSet^[j] K) μ ρ m = stabilityGauge K μ ρ m := by
-  have h1 := gaugeIndex_eq hK j hm
-  have h2 := gaugeIndex_eq hK j (by norm_num : 0 < 1)
-  unfold stabilityGauge
-  omega
+  have hx := (mem_of_mem_diff hκ (not_dvd_one hK) le_rfl).1
+  have hlim := (tendsto_const_nhds (x := ((1 : ℕ) : ℝ) / (ρ : ℝ) ^ κ 1)).div_atTop
+    (tendsto_pow_atTop_atTop_of_one_lt (scalar_pos hK))
+  refine (hS.isCompact_iterate_derivedSet m).isClosed.mem_of_tendsto hlim ?_
+  filter_upwards [eventually_ge_atTop m] with i hi
+  exact antitone_iterate hS (by omega : m ≤ 0 + i) (div_pow_mem_iterate hK hx i)
 
 private theorem selfSimilar_transfer {K : Set ℝ} {μ ρ : ℕ}
     (hK : IsQuasiArithmeticalCompactSet K μ ρ) (j : ℕ) :
@@ -463,74 +249,61 @@ private theorem quasi_transfer {K : Set ℝ} {μ ρ : ℕ}
     IsQuasiArithmeticalCompactSet (derivedSet^[j] K) μ ρ := by
   have hS := hK.isSelfSimilarCompactSet
   obtain ⟨κ, hκ⟩ := hK.2.2
-  refine ⟨hK.1, selfSimilar_transfer hK j, ?_⟩
-  set κ' : ℕ → ℕ := fun n => sInf {k : ℕ | κ n ≤ k ∧
-    ∃ u, j ≤ u ∧ (n : ℝ) / (ρ : ℝ) ^ k ∈ selfSimilarLayer K u} with hκ'
-  refine ⟨κ', ?_⟩
+  let S (n : ℕ) : Set ℕ := {k | κ n ≤ k ∧ (n : ℝ) / (ρ : ℝ) ^ k ∈ derivedSet^[j] K}
+  refine ⟨hK.1, selfSimilar_transfer hK j, fun n => sInf (S n), ?_⟩
   ext x
   constructor
-  · intro hx
-    obtain ⟨hxD, hx0⟩ := hx
-    have hxK : x ∈ K := subset_iterate hS j hxD
-    have hxK0 : x ∈ K \ {0} := ⟨hxK, hx0⟩
-    rw [hκ] at hxK0
-    have hxrep : ∃ n k : ℕ, ¬ ρ ∣ n ∧ κ n ≤ k ∧ x = (n : ℝ) / (ρ : ℝ) ^ k := hxK0
-    obtain ⟨n, k, hndiv, hκn, rfl⟩ := hxrep
-    have hxne : (n : ℝ) / (ρ : ℝ) ^ k ≠ 0 := by simpa using hx0
-    obtain ⟨u, hu⟩ := exists_layer hK hxK hxne
-    have huge : j ≤ u := by
-      by_contra hcon
-      have hsub : derivedSet^[j] K ⊆ derivedSet^[u + 1] K :=
-        antitone_iterate hS (by omega : u + 1 ≤ j)
-      exact hu.2 (hsub hxD)
-    have hkmem : k ∈ {k : ℕ | κ n ≤ k ∧
-        ∃ u, j ≤ u ∧ (n : ℝ) / (ρ : ℝ) ^ k ∈ selfSimilarLayer K u} :=
-      ⟨hκn, u, huge, hu⟩
-    have hle : κ' n ≤ k := Nat.sInf_le hkmem
-    exact ⟨n, k, hndiv, hle, rfl⟩
-  · intro hx
-    have hxrep : ∃ n k : ℕ, ¬ ρ ∣ n ∧ κ' n ≤ k ∧ x = (n : ℝ) / (ρ : ℝ) ^ k := hx
-    obtain ⟨n, k, hndiv, hκ'n, rfl⟩ := hxrep
-    have hn0 : n ≠ 0 := by
-      intro hzero
-      subst hzero
-      exact hndiv (dvd_zero ρ)
-    have hneSet : {k : ℕ | κ n ≤ k ∧
-        ∃ u, j ≤ u ∧ (n : ℝ) / (ρ : ℝ) ^ k ∈ selfSimilarLayer K u}.Nonempty := by
-      have hmem0 : (n : ℝ) / (ρ : ℝ) ^ κ n ∈ K :=
-        (mem_of_mem_diff hκ hndiv le_rfl).1
-      have hne0 : (n : ℝ) / (ρ : ℝ) ^ κ n ≠ 0 := by
-        apply div_ne_zero _ (pow_ne_zero _ (scalar_ne_zero hK))
-        exact_mod_cast hn0
-      obtain ⟨U₀, hU₀⟩ := exists_layer hK hmem0 hne0
-      have hmem1 : (n : ℝ) / (ρ : ℝ) ^ (κ n + j) ∈ K :=
-        (mem_of_mem_diff hκ hndiv (by omega : κ n ≤ κ n + j)).1
-      have hne1 : (n : ℝ) / (ρ : ℝ) ^ (κ n + j) ≠ 0 := by
-        apply div_ne_zero _ (pow_ne_zero _ (scalar_ne_zero hK))
-        exact_mod_cast hn0
-      obtain ⟨U, hU⟩ := exists_layer hK hmem1 hne1
-      have hcore := layer_index_nat hK hU₀ hU
-      rw [add_mul] at hcore
-      have hle : j ≤ j * μ := Nat.le_mul_of_pos_right _ (module_pos hK)
-      have hum : j ≤ U := by omega
-      exact ⟨κ n + j, by omega, U, hum, hU⟩
-    have hSmem : κ' n ∈ {k : ℕ | κ n ≤ k ∧
-        ∃ u, j ≤ u ∧ (n : ℝ) / (ρ : ℝ) ^ k ∈ selfSimilarLayer K u} :=
-      Nat.sInf_mem hneSet
-    obtain ⟨hκnS, uS, huSge, huSmem⟩ := hSmem
-    have hmemKk : (n : ℝ) / (ρ : ℝ) ^ k ∈ K :=
-      (mem_of_mem_diff hκ hndiv (by omega : κ n ≤ k)).1
-    have hneKk : (n : ℝ) / (ρ : ℝ) ^ k ≠ 0 := by
-      apply div_ne_zero _ (pow_ne_zero _ (scalar_ne_zero hK))
-      exact_mod_cast hn0
-    obtain ⟨U₁, hU₁⟩ := exists_layer hK hmemKk hneKk
-    have hcore2 := layer_index_nat hK huSmem hU₁
-    have hle2 : κ' n * μ ≤ k * μ := by gcongr
-    have hum2 : j ≤ U₁ := by omega
-    refine ⟨?_, ?_⟩
-    · exact (antitone_iterate hS hum2) hU₁.1
-    · rw [Set.mem_singleton_iff]
-      exact hneKk
+  · rintro ⟨hxD, hx0⟩
+    obtain ⟨n, k, hn, hk, rfl⟩ := hκ.subset ⟨subset_iterate hS j hxD, hx0⟩
+    exact ⟨n, k, hn, Nat.sInf_le ⟨hk, hxD⟩, rfl⟩
+  · rintro ⟨n, k, hn, hk, rfl⟩
+    have hne : (S n).Nonempty := by
+      have h := div_pow_mem_iterate hK (j := 0) (mem_of_mem_diff hκ hn le_rfl).1 j
+      rw [div_div, ← pow_add, Nat.zero_add] at h
+      exact ⟨κ n + j, Nat.le_add_right _ _, h⟩
+    obtain ⟨hκn, hmem⟩ := Nat.sInf_mem hne
+    have h := div_pow_mem_iterate hK hmem (k - sInf (S n))
+    rw [div_div, ← pow_add, Nat.add_sub_cancel' hk] at h
+    exact ⟨antitone_iterate hS (Nat.le_add_right _ _) h,
+      (mem_of_mem_diff hκ hn (hκn.trans hk)).2⟩
+
+/-- If `K` is a quasi-arithmetical compact set of module `μ` and ratio `ρ`, and `m` is positive,
+then the un-normalized stability gauge of `m` is `ℓ * μ - u` for some `ℓ` and `u` such that
+`m / ρ ^ ℓ` lies in the layer of `K` of index `u`. -/
+private theorem exists_gaugeIndex_eq {K : Set ℝ} {μ ρ : ℕ}
+    (hK : IsQuasiArithmeticalCompactSet K μ ρ) {m : ℕ} (hm : 0 < m) :
+    ∃ ℓ u : ℕ, (m : ℝ) / (ρ : ℝ) ^ ℓ ∈ selfSimilarLayer K u ∧
+      stabilityGaugeIndex K μ ρ m = ((ℓ * μ : ℕ) : ℤ) - u := by
+  obtain ⟨κ, hκ⟩ := hK.2.2
+  have hρ : 2 ≤ ρ := hK.1
+  obtain ⟨v, n, hn, hmn⟩ := Nat.exists_eq_pow_mul_and_not_dvd hm.ne' ρ (by omega)
+  have hx := mem_of_mem_diff hκ hn le_rfl
+  obtain ⟨u, hu⟩ := exists_layer hK hx.1 hx.2
+  have hcast : (ρ : ℝ) ^ v * n = m := by exact_mod_cast hmn.symm
+  rw [← mul_div_mul_left _ _ (pow_ne_zero v (scalar_ne_zero hK)), ← pow_add, hcast] at hu
+  have hne : {ℓ : ℕ | ∃ u, (m : ℝ) / (ρ : ℝ) ^ ℓ ∈ selfSimilarLayer K u}.Nonempty :=
+    ⟨v + κ n, u, hu⟩
+  exact ⟨_, _, Nat.sInf_mem (s := {u | _ ∈ selfSimilarLayer K u}) (Nat.sInf_mem hne), rfl⟩
+
+private theorem gaugeIndex_eq {K : Set ℝ} {μ ρ : ℕ}
+    (hK : IsQuasiArithmeticalCompactSet K μ ρ) (j : ℕ) {m : ℕ} (hm : 0 < m) :
+    stabilityGaugeIndex (derivedSet^[j] K) μ ρ m
+      = stabilityGaugeIndex K μ ρ m + j := by
+  obtain ⟨p, a, ha, hp⟩ := exists_gaugeIndex_eq hK hm
+  obtain ⟨q, b, hb, hq⟩ := exists_gaugeIndex_eq (quasi_transfer hK j) hm
+  rw [selfSimilarLayer_iterate_derivedSet] at hb
+  have h := isQuasiArithmeticalCompactSet_layer_index hK ha hb
+  rw [hp, hq]
+  push_cast at h ⊢
+  linarith
+
+private theorem gauge_eq {K : Set ℝ} {μ ρ : ℕ}
+    (hK : IsQuasiArithmeticalCompactSet K μ ρ) (j : ℕ) {m : ℕ} (hm : 0 < m) :
+    stabilityGauge (derivedSet^[j] K) μ ρ m = stabilityGauge K μ ρ m := by
+  have h1 := gaugeIndex_eq hK j hm
+  have h2 := gaugeIndex_eq hK j (by norm_num : 0 < 1)
+  unfold stabilityGauge
+  omega
 
 private theorem mem_layer_mul_pow {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
     (hK : IsSelfSimilarCompactSet K μ ρ) {v j : ℕ} {y : ℝ}
