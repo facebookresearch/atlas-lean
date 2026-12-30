@@ -20,63 +20,13 @@ import Mathlib.Algebra.Polynomial.Eval.Irreducible
 import Mathlib.RingTheory.Polynomial.GaussLemma
 import Mathlib.GroupTheory.Perm.Cycle.Concrete
 import Mathlib.Tactic
+import MathlibExt.NumberTheory.GaloisResidueOrder
 
 /-! # A reducible septic with a transposition and a five-cycle -/
 
 namespace MetaMathlibExt
 open Polynomial Ideal NumberField Module Equiv
 open scoped NumberField
-private lemma residueOrder {F : ℤ[X]} (hm : F.Monic) (sep : (F.map (Int.castRingHom ℚ)).Separable)
-    (p : ℕ) [Fact p.Prime] :
-    ∃ σ : (F.map (Int.castRingHom ℚ)).Gal, ∀ g : (ZMod p)[X], Irreducible g →
-      g ∣ F.map (Int.castRingHom (ZMod p)) → g.natDegree ∣ orderOf σ := by
-  classical
-  let f := F.map (Int.castRingHom ℚ); let L := f.SplittingField; let G := L ≃ₐ[ℚ] L
-  let : NumberField L := { to_charZero := inferInstance, to_finiteDimensional := inferInstance }
-  let : IsGalois ℚ L := IsGalois.of_separable_splitting_field sep
-  let P : Ideal ℤ := Ideal.span {(p:ℤ)}; let := Int.ideal_span_isMaximal_of_prime p
-  obtain ⟨Q,mQ,lies⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 L) P
-  let := mQ; let := lies; let := mQ.isPrime; let := Ideal.Quotient.field Q
-  let := Ideal.Quotient.field P
-  let T := (𝓞 L) ⧸ Q; let B := ℤ ⧸ P
-  have equiv := Int.quotientSpanNatEquivZMod p
-  let := Fintype.ofEquiv (ZMod p) equiv.symm.toEquiv
-  have cardB : Fintype.card B=p := by rw [Fintype.card_congr equiv.toEquiv,ZMod.card]
-  have qnz : Q ≠ ⊥ := by
-    have hp := Ideal.map_le_of_le_comap (Q.over_def P).le
-    intro h; rw [h] at hp; simp [P,Ideal.map_span,NeZero.ne p] at hp
-  let := Fintype.ofFinite T
-  let := IsGaloisGroup.of_isFractionRing G ℤ (𝓞 L) ℚ L
-  let τ := FiniteField.frobeniusAlgEquivOfAlgebraic B T
-  obtain ⟨a,ha⟩ := Ideal.Quotient.stabilizerHom_surjective G P Q τ
-  refine ⟨a.val,?_⟩
-  let z : ZMod p →+* T := (algebraMap B T).comp equiv.symm.toRingHom
-  let : Algebra (ZMod p) T := z.toAlgebra
-  have spL : ((F.map (algebraMap ℤ (𝓞 L))).map (algebraMap (𝓞 L) L)).Splits := by
-    convert SplittingField.splits f using 1
-    simp only [f,Polynomial.map_map,←IsScalarTower.algebraMap_eq]; congr 1
-  have spO := spL.of_splits_algebraMap (by
-    intro x hx; refine ⟨⟨x,F,hm,?_⟩,rfl⟩
-    have H := aeval_eq_zero_of_mem_rootSet hx
-    simp only [aeval_def,eval₂_map] at H ⊢
-    convert H using 2; exact Subsingleton.elim _ _)
-  have red : ((F.map (Int.castRingHom (ZMod p))).map z).Splits := by
-    convert spO.map (Ideal.Quotient.mk Q) using 1; simp only [Polynomial.map_map]; congr 1
-    exact Subsingleton.elim _ _
-  intro g irr dvd
-  have sp := red.of_dvd (map_ne_zero (hm.map _).ne_zero) (map_dvd z dvd)
-  have d := irr.natDegree_dvd_finrank (L := T) sp
-  have Bdim : finrank (ZMod p) T = finrank B T := by
-    apply Nat.pow_right_injective (Fact.out : p.Prime).one_lt
-    calc
-      p^finrank (ZMod p) T = Fintype.card T := by
-        simpa using (Module.card_eq_pow_finrank (K := ZMod p) (V := T)).symm
-      _ = p^finrank B T := by
-        simpa only [cardB] using (Module.card_eq_pow_finrank (K := B) (V := T))
-  have r := orderOf_map_dvd (Ideal.Quotient.stabilizerHom Q P G) a
-  rw [ha,FiniteField.orderOf_frobeniusAlgEquivOfAlgebraic] at r
-  exact (Bdim ▸ d).trans (r.trans (dvd_of_eq (Subgroup.orderOf_coe a).symm))
-
 
 private abbrev q {R : Type*} [Ring R] (x : R) := x^2-x+2
 private abbrev g {R : Type*} [Ring R] (x : R) := x^5+x^4-x^3-3*x^2-x+5
@@ -228,7 +178,8 @@ public theorem a_reducible_septic_with_a_transposition_and_a_five_cycle :
     let F : ℤ[X] := X^7-7*X+10; have fq : F.map (Int.castRingHom ℚ)=P := by simp [P,F]
     let _ : Fact (Nat.Prime 3) := ⟨by decide⟩
     have red : F.map (Int.castRingHom (ZMod 3))=q X*g X := by simp [F,q,g]; ring
-    obtain ⟨σ,D⟩ := residueOrder (show F.Monic by dsimp [F]; monicity!) (fq ▸ sep) 3
+    obtain ⟨-,σ,-,-,-,D⟩ := exists_isArithFrobAt_natDegree_dvd_orderOf
+      (show F.Monic by dsimp [F]; monicity!) (fq ▸ sep) 3
     have a := D _ small.1 (red ▸ dvd_mul_right ..); have b := D _ small.2 (red ▸ dvd_mul_left ..)
     rw [show (q (X:(ZMod 3)[X])).natDegree=2 by dsimp [q]; compute_degree!] at a
     rw [show (g (X:(ZMod 3)[X])).natDegree=5 by dsimp [g]; compute_degree!] at b

@@ -24,6 +24,7 @@ import Mathlib.Algebra.Polynomial.Eval.Irreducible
 import Mathlib.RingTheory.Polynomial.GaussLemma
 import Mathlib.FieldTheory.LinearDisjoint
 import Mathlib.Tactic
+import MathlibExt.NumberTheory.GaloisResidueOrder
 
 /-! # The disjoint splitting fields of two quartics with linear coefficient twenty-four -/
 
@@ -159,74 +160,6 @@ private lemma firstIrr : Irreducible (firstQ (X : ℚ[X])) := by
   apply (by decide : ∀ x : ZMod 17, firstQ x ≠ 0) z
   simpa [P, firstQ, IsRoot, map_ofNat] using root
 
-private lemma residueOrder {F : ℤ[X]} (hm : F.Monic)
-    (sep : (F.map (Int.castRingHom ℚ)).Separable) (p : ℕ) [Fact p.Prime] :
-    let L := (F.map (Int.castRingHom ℚ)).SplittingField
-    letI _residualNumberField : NumberField L :=
-      { to_charZero := inferInstance, to_finiteDimensional := inferInstance }
-    ∃ (Q : Ideal (𝓞 L)) (σ : (F.map (Int.castRingHom ℚ)).Gal),
-      Q.IsMaximal ∧
-        Q.LiesOver (Ideal.span {(p : ℤ)}) ∧
-          IsArithFrobAt ℤ σ Q ∧
-            ∀ g : (ZMod p)[X],
-              Irreducible g →
-                g ∣ F.map (Int.castRingHom (ZMod p)) → g.natDegree ∣ orderOf σ := by
-  classical
-  let f := F.map (Int.castRingHom ℚ); let L := f.SplittingField; let G := L ≃ₐ[ℚ] L
-  let : NumberField L :=
-    { to_charZero := inferInstance, to_finiteDimensional := inferInstance }
-  let : IsGalois ℚ L := IsGalois.of_separable_splitting_field sep
-  let P : Ideal ℤ := Ideal.span {(p : ℤ)}; let := Int.ideal_span_isMaximal_of_prime p
-  obtain ⟨Q, mQ, lies⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 L) P
-  let := mQ; let := lies; let := mQ.isPrime; let := Ideal.Quotient.field Q
-  let := Ideal.Quotient.field P
-  let T := (𝓞 L) ⧸ Q; let B := ℤ ⧸ P
-  have equiv := Int.quotientSpanNatEquivZMod p
-  let := Fintype.ofEquiv (ZMod p) equiv.symm.toEquiv
-  have cardB : Fintype.card B = p := by rw [Fintype.card_congr equiv.toEquiv, ZMod.card]
-  have qnz : Q ≠ ⊥ := by
-    have hp := Ideal.map_le_of_le_comap (Q.over_def P).le
-    intro h; rw [h] at hp; simp [P, Ideal.map_span, NeZero.ne p] at hp
-  let := Fintype.ofFinite T
-  let := IsGaloisGroup.of_isFractionRing G ℤ (𝓞 L) ℚ L
-  let τ := FiniteField.frobeniusAlgEquivOfAlgebraic B T
-  obtain ⟨a, ha⟩ := Ideal.Quotient.stabilizerHom_surjective G P Q τ
-  have fr : IsArithFrobAt ℤ a.val Q := by
-    intro x; apply Ideal.Quotient.eq.mp
-    change Ideal.Quotient.mk Q (a • x) = Ideal.Quotient.mk Q (x ^ Nat.card (ℤ ⧸ Q.under ℤ))
-    rw [← Ideal.Quotient.stabilizerHom_apply Q P G a x, ha,
-      FiniteField.frobeniusAlgEquivOfAlgebraic_apply, map_pow, ← Q.over_def P,
-      Nat.card_eq_fintype_card]
-  refine ⟨Q, a.val, mQ, lies, fr, ?_⟩
-  let z : ZMod p →+* T := (algebraMap B T).comp equiv.symm.toRingHom
-  let : Algebra (ZMod p) T := z.toAlgebra
-  have spL : ((F.map (algebraMap ℤ (𝓞 L))).map (algebraMap (𝓞 L) L)).Splits := by
-    convert SplittingField.splits f using 1
-    simp only [f, Polynomial.map_map, ← IsScalarTower.algebraMap_eq]; congr 1
-  have spO :=
-    spL.of_splits_algebraMap
-      (by
-        intro x hx; refine ⟨⟨x, F, hm, ?_⟩, rfl⟩
-        have H := aeval_eq_zero_of_mem_rootSet hx
-        simp only [aeval_def, eval₂_map] at H ⊢
-        convert H using 2; exact Subsingleton.elim _ _)
-  have red : ((F.map (Int.castRingHom (ZMod p))).map z).Splits := by
-    convert spO.map (Ideal.Quotient.mk Q) using 1; simp only [Polynomial.map_map]; congr 1
-    exact Subsingleton.elim _ _
-  intro g irr dvd
-  have sp := red.of_dvd (map_ne_zero (hm.map _).ne_zero) (map_dvd z dvd)
-  have d := irr.natDegree_dvd_finrank (L := T) sp
-  have Bdim : finrank (ZMod p) T = finrank B T := by
-    apply Nat.pow_right_injective (Fact.out : p.Prime).one_lt
-    calc
-      p ^ finrank (ZMod p) T = Fintype.card T := by
-        simpa using (Module.card_eq_pow_finrank (K := ZMod p) (V := T)).symm
-      _ = p ^ finrank B T := by
-        simpa only [cardB] using (Module.card_eq_pow_finrank (K := B) (V := T))
-  have r := orderOf_map_dvd (Ideal.Quotient.stabilizerHom Q P G) a
-  rw [ha, FiniteField.orderOf_frobeniusAlgEquivOfAlgebraic] at r
-  exact (Bdim ▸ d).trans (r.trans (dvd_of_eq (Subgroup.orderOf_coe a).symm))
-
 private lemma sizeFirst :
     finrank ℚ (firstQ (X : ℚ[X])).SplittingField = 12 ∧
       Nonempty ((firstQ (X : ℚ[X])).Gal ≃* alternatingGroup (Fin 4)) := by
@@ -250,7 +183,8 @@ private lemma sizeFirst :
     let k := Int.castRingHom (ZMod 11); let p11 : Fact (Nat.Prime 11) := ⟨by decide⟩
     have eq : M.map j = f := by simp [M, j, f, firstQ]
     obtain ⟨_, σ, _, _, _, S⟩ :=
-      residueOrder (F := M) (by dsimp [M, firstQ]; monicity!) (eq ▸ firstIrr.separable) 11
+      exists_isArithFrobAt_natDegree_dvd_orderOf (F := M) (by dsimp [M, firstQ]; monicity!)
+        (eq ▸ firstIrr.separable) 11
     let A : (ZMod 11)[X] := X ^ 3 + 5 * X ^ 2 + 3 * X - 5
     have dv : A ∣ M.map k := by
       simp only [M, firstQ, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow,
@@ -663,7 +597,8 @@ public theorem order_six_frobenius_above_eleven_for_the_two_quartics :
           dsimp [R, secondQ]; compute_degree)
     have bad := congrArg (Polynomial.eval (0 : ℚ)) E; norm_num [P, R, firstQ, secondQ] at bad
   obtain ⟨Q, σ, m, l, frob, ord⟩ :=
-    residueOrder (F := F) (by dsimp [F, firstQ, secondQ]; monicity!) sep 11
+    exists_isArithFrobAt_natDegree_dvd_orderOf (F := F)
+      (by dsimp [F, firstQ, secondQ]; monicity!) sep 11
   have red :
     F.map (Int.castRingHom (ZMod 11)) =
       ((Polynomial.X - 5) *
