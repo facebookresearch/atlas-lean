@@ -17,13 +17,16 @@ $\|x - y\|_1$, uniformly in $L$, for every $\beta < \tfrac12 \log \tfrac32$.
 
 ## Expansion
 
-A good expansion adds pages for the two steps of the proof: the expansion of the Gibbs weight over edge
-sets, with the vanishing of the terms in which $x$ and $y$ are not connected, and the comparison of the
-resulting random edge set with independent bond percolation of parameter $p$.
+The two steps of the proof have pages of their own, listed under Proof depends on. It remains to compare the statement with the lecture notes of Peled and Spinka cited on the page of the model.
 
 ## Depends on
 
 - [Spin O(n) model on a finite graph and on the planar torus](spin-on-model-on-a-finite-graph.md)
+
+## Proof depends on
+
+- [Edge expansion of the spin O(n) model](edge-expansion-of-the-spin-on-model.md), for the bound by a connection probability and the comparison with independent bond percolation
+- [Connection probabilities of bond percolation in graphs of bounded degree](../../Probability/percolation/phase-transition/connection-probabilities-in-bounded-degree-graphs.md), for the bound on that connection probability
 
 ## Sources
 

@@ -37,6 +37,7 @@ At fixed energy, first specify the law on the shell and compute its size. In a h
   independent Gaussian couplings, the Sherrington–Kirkpatrick model.
 
 - [Spin O(n) model on a finite graph and on the planar torus](spin-on-model-on-a-finite-graph.md)
+- [Edge expansion of the spin O(n) model](edge-expansion-of-the-spin-on-model.md)
 - [Exponential decay of correlations of the spin O(n) model at high temperature](high-temperature-decay-of-the-spin-on-model.md)
 - [Polyakov's conjecture for the planar spin O(n) model](polyakov-decay-conjecture-for-the-planar-spin-on-model.md)
 - [Energy Shell](energy-shell.md)
