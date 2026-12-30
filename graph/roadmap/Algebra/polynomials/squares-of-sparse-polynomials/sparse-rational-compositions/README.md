@@ -30,6 +30,8 @@ Over an algebraically closed field of characteristic zero, write a rational func
 - [Brownawell–Masser bound for a minimal vanishing sum](function-field-unit-bound.md)
 - [Hajós’s multiplicity bound at a nonzero point](multiplicity-at-a-nonzero-point.md)
 - [Degree estimate with a pole at zero](laurent-pole-bound.md)
+- [Shortening a presentation by a vanishing exponent block](shortening-a-presentation-by-a-vanishing-exponent-block.md)
+- [Degree bound from a subsum crossing an exponent gap](degree-bound-from-a-subsum-crossing-an-exponent-gap.md)
 - [Degree estimate with a zero at zero](laurent-zero-bound.md)
 - [Degree bounds for a Laurent inner function without coprimality](general-laurent-degree-bounds.md)
 
