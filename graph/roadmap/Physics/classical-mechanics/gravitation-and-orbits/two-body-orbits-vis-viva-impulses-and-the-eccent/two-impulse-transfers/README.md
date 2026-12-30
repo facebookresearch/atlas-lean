@@ -4,7 +4,8 @@ For a given departure velocity, energy and angular momentum fix the transverse v
 
 - [Two-impulse cost between coplanar circles](two-impulse-cost-between-coplanar-circles.md)
 - [Energy and angular momentum of a planar Kepler arc](energy-and-angular-momentum-of-a-planar-kepler-arc.md)
-- [Speeds and energy at the apses of a Kepler ellipse](speeds-and-energy-at-the-apses-of-a-kepler-ellipse.md)
+- [Apsidal radii and conic parameters for bound Kepler motion](apsidal-radii-and-conic-parameters-for-bound-kepler-motion.md)
+- [Speeds and elapsed time between successive Kepler apses](speeds-and-elapsed-time-between-successive-kepler-apses.md)
 - [Minimum of the normalized two-impulse cost](minimum-of-the-normalized-two-impulse-cost.md)
 - [Endpoint velocities and cost of a planar transfer](coast-endpoints-and-normalized-impulse-cost.md)
 - [Geometry of a Hohmann transfer](hohmann-transfer-geometry.md)

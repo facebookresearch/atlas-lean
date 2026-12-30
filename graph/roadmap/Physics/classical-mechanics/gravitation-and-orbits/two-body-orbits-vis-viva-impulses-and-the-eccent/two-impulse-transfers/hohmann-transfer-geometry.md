@@ -8,7 +8,7 @@ A **Hohmann transfer** is a coplanar two-impulse transfer whose coast follows a 
 
 - [Two-impulse cost between coplanar circles](two-impulse-cost-between-coplanar-circles.md)
 - [Velocity after a tangential impulse](../tangential-impulse.md)
-- [Speeds and energy at the apses of a Kepler ellipse](speeds-and-energy-at-the-apses-of-a-kepler-ellipse.md)
+- [Speeds and elapsed time between successive Kepler apses](speeds-and-elapsed-time-between-successive-kepler-apses.md)
 
 ## Proof depends on
 

@@ -33,7 +33,8 @@ The cost is $d_1+d_2$. The endpoint velocities above belong to the separate unfo
 
 ## Proof depends on
 
-- [Speeds and energy at the apses of a Kepler ellipse](speeds-and-energy-at-the-apses-of-a-kepler-ellipse.md)
+- [Apsidal radii and conic parameters for bound Kepler motion](apsidal-radii-and-conic-parameters-for-bound-kepler-motion.md): existence for the prescribed radii.
+- [Speeds and elapsed time between successive Kepler apses](speeds-and-elapsed-time-between-successive-kepler-apses.md): the coast velocities and flight time.
 - [Speed on a circular orbit](../norm-vel-sq.md)
 - [Vis-viva after a tangential impulse](../vis-viva-tangential-impulse.md) applies to the first jump because the transfer ellipse has negative energy.
 
