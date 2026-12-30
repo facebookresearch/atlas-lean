@@ -24,42 +24,51 @@ is the inverse of the isomorphism from the class group onto $\mathrm{Gal}(H/K)$ 
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
+The following results remain to be stated and linked:
 
-- the class group acts freely and transitively on the values $j(\mathfrak{b})$, with $[\mathfrak{c}]$
-  sending $j(\mathfrak{b})$ to $j(\mathfrak{c}^{-1}\mathfrak{b})$ through the isogeny
-  $\mathbb{C}/\mathfrak{b} \to \mathbb{C}/\mathfrak{c}^{-1}\mathfrak{b}$ (Sutherland, Lecture 20, §20.3);
-- the action of $\mathrm{Gal}(\overline{\mathbb{Q}}/\mathbb{Q})$ on elliptic curves over number fields
-  preserves complex multiplication by $\mathcal{O}$ (Lecture 20, proof of Theorem 20.12);
-- the compatibility $(\mathfrak{b}E)^\sigma \simeq \mathfrak{b}^\sigma E^\sigma$ for
-  $\sigma \in \mathrm{Gal}(L/K)$ (Lecture 20, equation (2), whose proof the notes omit and cite from
-  Silverman, *Advanced topics in the arithmetic of elliptic curves*, Prop. II.2.5), which makes $\Psi$ a
-  well-defined injective homomorphism (Lecture 20, Theorem 20.14 and the discussion before it);
-- the Frobenius element $\sigma_{\mathfrak{p}}$ of a prime $\mathfrak{p}$ of $K$ unramified in the
-  abelian extension $L/K$ (Lecture 21, §21.1), the
-  [chosen Frobenius element at a coprime prime](../artin-map/frobenius-at-coprime-prime.md);
-- for each class $\alpha \in C(\mathcal{O})$, a prime $\mathfrak{p}$ of $K$ such that (i)
-  $\mathfrak{p} \cap \mathcal{O}$ is a proper $\mathcal{O}$-ideal of prime norm $p$ in the class $\alpha$,
-  (ii) $p$ is unramified in $K$ and $\mathfrak{p}$ is unramified in $L$, (iii) each $j(\mathfrak{b})$ is the
-  $j$-invariant of a curve over $L$ with good reduction at every prime $\mathfrak{q}$ of $L$ above
-  $\mathfrak{p}$, and (iv) the values $j(\mathfrak{b})$ are distinct modulo every such $\mathfrak{q}$: every
-  class contains infinitely many ideals of prime norm (Lecture 20, Theorem 20.11), and (ii)–(iv) exclude
-  only finitely many primes (Lecture 21, proof of Theorem 21.1);
-- for such a prime, the reduction modulo a prime $\mathfrak{q}$ of $L$ above $\mathfrak{p}$, which shows
-  that $\Psi(\sigma_{\mathfrak{p}}) = [\mathfrak{p} \cap \mathcal{O}] = \alpha$, so $\Psi$ is surjective
-  (Lecture 21, proof of Theorem 21.1).
-
-Each page states its result precisely, with its locator in those notes.
+- invariance of complex multiplication by $\mathcal{O}$ under
+  $\mathrm{Gal}(\overline{\mathbb{Q}}/\mathbb{Q})$ for elliptic curves over number fields
+  (Sutherland, Lecture 20, proof of Theorem 20.12);
+- for an elliptic curve $E/L$ with $E(\mathbb{C}) \simeq \mathbb{C}/\mathfrak{b}$ and an integral
+  representative $\mathfrak{c}$ of the [acting class](class-group-action-on-cm-j-invariants.md),
+  the isogeny to $\mathfrak{c}E$ with complex torus $\mathbb{C}/\mathfrak{c}^{-1}\mathfrak{b}$
+  (Lecture 20, §20.3) and the geometric isomorphism
+  $(\mathfrak{c}E)^\sigma \simeq \mathfrak{c}^\sigma E^\sigma$ for $\sigma \in \mathrm{Gal}(L/K)$
+  (Lecture 20, equation (2), whose proof the notes omit and cite from Silverman,
+  *Advanced topics in the arithmetic of elliptic curves*, Prop. II.2.5);
+- the injective homomorphism $\Psi$ compatible with both actions (Lecture 20, Theorem 20.14);
+- good reduction of fixed models over $L$ for the distinct values $j(\mathfrak{b})$ and pairwise
+  distinct residues of these values at all but finitely many primes of $L$ (Lecture 21, proof of
+  Theorem 21.1);
+- the identity $\Psi(\sigma_{\mathfrak{p}}) = [\mathfrak{p} \cap \mathcal{O}]$ for arithmetic
+  Frobenius at a prime $\mathfrak{p}$ of $K$ of prime norm $p$, away from the conductor of
+  $\mathcal{O}$, with $p$ unramified in $K$, $\mathfrak{p}$ unramified in $L$ and the preceding
+  reduction conditions at every prime above $\mathfrak{p}$ (Lecture 21, proof of Theorem 21.1).
 
 ## Depends on
 
 - [Ring class field of an imaginary quadratic order](ring-class-field.md)
 - [Lattices that are proper ideals](../../../../Analysis/special-functions/elliptic-functions/complex-multiplication-of-period-lattices/is-proper-ideal.md)
+- [The $j$-invariant of a period lattice](../../../../Analysis/special-functions/elliptic-functions/j-invariant.md)
+- [Membership of the $j$-invariant in the ring class field](j-invariant-mem-ring-class-field.md)
+- [Hilbert class field of a number field](../hilbert-class-field/is-hilbert-class-field.md)
+- [Artin map](../artin-map/artin-map.md)
 
 ## Proof depends on
 
-- [Integer coefficients of the class equation of an imaginary quadratic order](class-equation-integer-coefficients.md), for $L$ being the splitting field over $K$ of a polynomial in $\mathbb{Z}[X]$, hence finite and Galois over $K$, and for the distinct values $j(\mathfrak{b})$, one for each class, on which the class group acts freely
-- [Chosen Frobenius element at a coprime prime](../artin-map/frobenius-at-coprime-prime.md), for the Frobenius element $\sigma_{\mathfrak{p}}$ of a prime of $K$ unramified in $L$
+- [Integer coefficients of the class equation of an imaginary quadratic order](class-equation-integer-coefficients.md), for the integral polynomial with the distinct CM values as roots
+- [The class group action on CM $j$-invariants](class-group-action-on-cm-j-invariants.md)
+- [Realising a given $j$-invariant over the base field](../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/a-weierstrass-model-with-prescribed-j-invariant/realising-a-given-j-invariant-over-the-base-fiel.md), for models over $L$
+- [Finiteness of the ramified primes in a number field extension](../../discriminants-ramification/ramification-in-extensions-of-number-fields/finite-ramified-primes.md)
+- [Generation of the class group by primes of prime norm](../../discriminants-ramification/orders-in-number-fields/closure-class-group-mk-eq-top.md), with norms avoiding any prescribed finite set of rational primes
+- [Contraction of an extended ideal coprime to the conductor](../../discriminants-ramification/orders-in-number-fields/comap-map-eq-of-sup-eq-top.md)
+- [The residue ring of an ideal coprime to the conductor](../../discriminants-ramification/orders-in-number-fields/quotient-map-map-bijective.md)
+- [The index of a lattice multiplied by a proper ideal of prime norm](../../quadratic-fields/ideals-and-orders-in-quadratic-fields/lattice-mul-le-and-rel-index-eq-of-rel-i.md)
+- [Chosen Frobenius element at a coprime prime](../artin-map/frobenius-at-coprime-prime.md), for a modulus supported at the ramified finite primes
+- [The arithmetic Frobenius congruence at a prime above the given prime](../artin-map/frobenius-at-coprime-prime-spec.md)
+- [Independence of the prime above in an abelian extension](../../../../RingTheory/ramification/frobenius-elements/arith-frob-at-eq-of-under-eq.md)
+- [Generation of the Hilbert class field by $j$](../hilbert-class-field/hilbert-class-field-generated-by-j.md), for the maximal order
+- [Artin action on CM $j$-invariants](../hilbert-class-field/artin-action-on-cm-j-invariants.md), for the maximal order
 
 ## Sources
 
