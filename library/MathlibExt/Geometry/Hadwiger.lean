@@ -42,21 +42,22 @@ public import Mathlib.Analysis.Convex.Body
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.Algebra.Module.Submodule.Union
 import Mathlib.Analysis.Convex.Caratheodory
+import Mathlib.Analysis.Normed.Affine.AddTorsor
 import Mathlib.Analysis.Normed.Affine.AddTorsorBases
 import Mathlib.Basic.Real.Sign
 import Mathlib.Analysis.Normed.Module.Ball.Pointwise
 import Mathlib.Analysis.Normed.Module.Convex
 import Mathlib.Analysis.Normed.Module.Normalize
-import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
+import Mathlib.Geometry.Euclidean.Projection
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 import Mathlib.LinearAlgebra.Vandermonde
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Measure.Real
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.MetricSpace.Closeds
+import Mathlib.Topology.Sets.VietorisTopology
 
 namespace MathlibExt.Geometry.HadwigerWanted
 namespace ConvexGeometry
@@ -140,41 +141,38 @@ variable {n : ℕ}
 private def parallel (r : ℝ) (A : ConvexBody (E n)) : ℝ :=
   volume.real ((A : Set (E n)) + closedBall 0 r)
 
-private lemma vol_translate {s : Set (E n)} (hs : IsCompact s) (x : E n) :
-    volume.real (s + {x}) = volume.real s := by
-  rw [add_singleton, image_add_right]
-  exact (measurePreserving_add_right _ _).measureReal_preimage hs.measurableSet.nullMeasurableSet
+private lemma vol_translate (s : Set (E n)) (x : E n) : volume.real (s + {x}) = volume.real s := by
+  simp [measureReal_def, add_singleton, image_add_right, measure_preimage_add_right]
+
+/-- If `t` is compact and the Hausdorff distance `d` of `s` and `t` is finite, then `s` is
+contained in the sum of `t` and the closed ball of radius `d` about zero. -/
+private lemma subset_add_closedBall {s t : Set (E n)} (ht : IsCompact t)
+    (h : hausdorffEDist s t ≠ ⊤) : s ⊆ t + closedBall 0 (hausdorffDist s t) := by
+  rw [ht.add_closedBall_zero hausdorffDist_nonneg]
+  exact fun x hx => mem_cthickening_iff.mpr
+    ((infEDist_le_hausdorffEDist_of_mem hx).trans_eq (ENNReal.ofReal_toReal h).symm)
 
 /-- With a point of `B` as center, the enlarged parallel body fits inside a homothet. -/
 private lemma parallel_le {r : ℝ} (hr : 0 < r) (A B : ConvexBody (E n)) :
-    parallel r A ≤ (1 + 2 * dist A B / r) ^ n * parallel r B := by
-  by_cases he : A = B
-  · simp [he]
-  let d := 2 * dist A B
-  have hd : dist A B < d := by simpa [d, two_mul] using dist_pos.mpr he
-  have hd' := dist_nonneg.trans hd.le
-  let t := d / r
-  have ht : 0 ≤ t := div_nonneg hd' hr.le
+    parallel r A ≤ (1 + dist A B / r) ^ n * parallel r B := by
+  let t := dist A B / r
+  have ht : 0 ≤ t := div_nonneg dist_nonneg hr.le
   obtain ⟨b, hb⟩ := B.nonempty
   let s := (B : Set (E n)) + closedBall 0 r
   have hs := B.isCompact.add (isCompact_closedBall 0 r)
-  have hsub : (A : Set (E n)) ⊆ (B : Set (E n)) + closedBall 0 d := by
-    intro x hx
-    obtain ⟨y, hy, hxy⟩ := exists_dist_lt_of_hausdorffDist_lt hx
-      (show hausdorffDist (A : Set (E n)) B < d from hd) ConvexBody.hausdorffEDist_ne_top
-    exact ⟨y, hy, x - y, by simpa [mem_closedBall, dist_eq_norm] using hxy.le, by simp⟩
   have h : ((A : Set (E n)) + closedBall 0 r) + {t • b} ⊆ (1 + t) • s := by
     rw [(B.convex.add (convex_closedBall 0 r)).add_smul zero_le_one ht, one_smul]
-    refine (Set.add_subset_add_right (Set.add_subset_add_right hsub)).trans ?_
+    refine (Set.add_subset_add_right (Set.add_subset_add_right
+      (subset_add_closedBall B.isCompact ConvexBody.hausdorffEDist_ne_top))).trans ?_
     rw [add_right_comm (B : Set (E n)), add_assoc]
     apply Set.add_subset_add_left
-    rw [show closedBall (0 : E n) d = t • closedBall (0 : E n) r by
+    rw [show closedBall (0 : E n) (hausdorffDist (A : Set (E n)) B) = t • closedBall (0 : E n) r by
       rw [_root_.smul_closedBall t _ hr.le, smul_zero, Real.norm_eq_abs, abs_of_nonneg ht,
-        div_mul_cancel₀ _ hr.ne']]
+        div_mul_cancel₀ _ hr.ne', ConvexBody.hausdorffDist_coe]]
     rintro _ ⟨_, ⟨z, hz, rfl⟩, _, rfl, rfl⟩
     exact ⟨b + z, ⟨b, hb, z, hz, rfl⟩, by simp only [smul_add, add_comm]⟩
   unfold parallel
-  rw [← vol_translate (A.isCompact.add (isCompact_closedBall 0 r)) (t • b)]
+  rw [← vol_translate _ (t • b)]
   apply (measureReal_mono (μ := volume) h (hs.smul (1 + t)).measure_lt_top.ne).trans_eq
   rw [measureReal_def, Measure.addHaar_smul_of_nonneg _ (by positivity), ENNReal.toReal_mul,
     ENNReal.toReal_ofReal (by positivity), finrank_euclideanSpace, Fintype.card_fin]
@@ -183,7 +181,7 @@ private lemma parallel_le {r : ℝ} (hr : 0 < r) (A B : ConvexBody (E n)) :
 private lemma parallel_continuous {r : ℝ} (hr : 0 < r) :
     Continuous (parallel (n := n) r) := by
   refine continuous_iff_continuousAt.mpr fun A => ?_
-  let c (B : ConvexBody (E n)) := (1 + 2 * dist A B / r) ^ n
+  let c (B : ConvexBody (E n)) := (1 + dist A B / r) ^ n
   have hc : Tendsto c (𝓝 A) (𝓝 1) := by
     have h : Continuous c := by unfold c; fun_prop
     simpa [c] using h.tendsto A
@@ -229,7 +227,7 @@ private lemma parallel_valuation {r : ℝ} (hr : 0 < r) : IsValuation (parallel 
       he, Set.preimage_image_eq _ e.injective]
   · intro A B t h
     unfold parallel
-    rw [h, ← add_singleton, add_right_comm, vol_translate (hc A)]
+    rw [h, ← add_singleton, add_right_comm, vol_translate]
 
 private lemma unitVol_pos (n : ℕ) : 0 < volume.real (ball (0 : E n) 1) :=
   ENNReal.toReal_pos (measure_ball_pos volume _ zero_lt_one).ne' measure_ball_ne_top
@@ -494,10 +492,19 @@ private lemma pivot_coord {b : Frame n} {i y} (hy : b.coord i y ≠ 0) (x) (j) :
   by_cases hj : j = i <;> simp [hj, q, mul_comm]
 
 private lemma some_pos (b : Frame n) (y) : ∃ i, 0 < b.coord i y := by
-  by_contra! h
-  have := Finset.sum_nonpos (s := Finset.univ) fun i _ => h i
-  rw [b.sum_coord_apply_eq_one] at this
-  exact one_pos.not_ge this
+  simpa using Finset.exists_lt_of_sum_lt (s := Finset.univ) (f := fun _ => 0)
+    (g := fun i => b.coord i y) (by simp)
+
+/-- For the inequalities `t * r j ≤ a j` on a finite index type, assume some coefficient `r j` is
+positive and some `u` satisfies them all. Then for some index `i` with `r i` positive, the ratio
+`a i / r i` satisfies them all. -/
+private lemma min_ratio {ι : Type} [Finite ι] (r a : ι → ℝ) (pos : ∃ i, 0 < r i) {u : ℝ}
+    (hu : ∀ j, u * r j ≤ a j) : ∃ i, 0 < r i ∧ ∀ j, a i / r i * r j ≤ a j := by
+  obtain ⟨i, hi, hm⟩ := (toFinite {j | 0 < r j}).exists_minimalFor (fun k => a k / r k) _ pos
+  refine ⟨i, hi, fun j => ?_⟩
+  rcases le_or_gt (r j) 0 with hj|hj
+  · exact (mul_le_mul_of_nonpos_right ((le_div_iff₀ hi).mpr (hu i)) hj).trans (hu j)
+  · exact (le_div_iff₀ hj).mp (le_of_not_gt fun h => h.not_ge (hm hj h.le))
 
 /-- For the inequalities `t * r j ≤ a j`, the upper endpoint is attained at a positive
 coefficient. The strict inequalities at every other index give uniqueness. -/
@@ -506,17 +513,8 @@ private lemma upper_endpoint {ι : Type} [Finite ι] (r a : ι → ℝ) (p : ι 
     (hit : ∀ i, 0 < r i → ∀ t : ℝ, (∀ j, t * r j ≤ a j) → t * r i = a i → p i)
     (strict : ∀ i, 0 < r i → p i → ∃ t : ℝ, t * r i = a i ∧ ∀ j, j ≠ i → t * r j < a j) :
     ∃ i, 0 < r i ∧ p i ∧ ∀ j, 0 < r j → p j → j = i := by
-  let := Fintype.ofFinite ι
-  let s := Finset.univ.filter (fun j => 0 < r j)
-  have mem (i) : i ∈ s ↔ 0 < r i := by simp [s]
-  obtain ⟨i, hi, hm⟩ := s.exists_min_image (fun k => a k / r k)
-    (pos.imp fun k hk => (mem k).mpr hk)
-  have h := (mem i).mp hi
+  obtain ⟨i, h, feas⟩ := min_ratio r a pos hu
   have e := div_mul_cancel₀ (a i) h.ne'
-  have feas (j) : a i / r i * r j ≤ a j := by
-    rcases le_or_gt (r j) 0 with hj|hj
-    · exact (mul_le_mul_of_nonpos_right ((le_div_iff₀ h).mpr (hu i)) hj).trans (hu j)
-    · exact (le_div_iff₀ hj).mp (hm j ((mem j).mpr hj))
   refine ⟨i, h, hit i h _ feas e, fun j hj hp => ?_⟩
   obtain ⟨t, he, ht⟩ := strict j hj hp
   by_contra hji
@@ -666,16 +664,10 @@ private lemma generic_height {ι : Type} [Finite ι] (b : ι → Frame n) {s : S
 /-- Pivot from a simplex containing `x` towards `y`, keeping `x` in the simplex. -/
 private lemma pivot_towards (b : Frame n) {x} (hx : x ∈ simplex b) (y) :
     ∃ i, b.coord i y ≠ 0 ∧ x ∈ simplex (pivot b i y) := by
-  let s := Finset.univ.filter (fun j => 0 < b.coord j y)
-  have mem (j) : j ∈ s ↔ 0 < b.coord j y := by simp [s]
-  obtain ⟨i, hi, hm⟩ := s.exists_min_image (fun j => b.coord j x / b.coord j y)
-    ((some_pos b y).imp fun j hj => (mem j).mpr hj)
-  have h := (mem i).mp hi
-  have ht := div_nonneg (mem_simplex.mp hx i) h.le
-  refine ⟨i, h.ne', pivot_hit h.ne' x ht (fun j => ?_) (div_mul_cancel₀ _ h.ne')⟩
-  rcases le_or_gt (b.coord j y) 0 with hj|hj
-  · exact (mul_nonpos_of_nonneg_of_nonpos ht hj).trans (mem_simplex.mp hx j)
-  exact (le_div_iff₀ hj).mp (hm j ((mem j).mpr hj))
+  obtain ⟨i, h, hm⟩ := min_ratio (fun j => b.coord j y) (fun j => b.coord j x) (some_pos b y)
+    (u := 0) (by simpa using mem_simplex.mp hx)
+  exact ⟨i, h.ne', pivot_hit h.ne' x (div_nonneg (mem_simplex.mp hx i) h.le) hm
+    (div_mul_cancel₀ _ h.ne')⟩
 
 private lemma plane_compare (h : E n → ℝ) (b : Frame n) (l : Form n) (x)
     (hx : ∀ i, 0 < b.coord i x) (hle : ∀ y ∈ range b, l y ≤ h y) :
@@ -785,28 +777,6 @@ private lemma Simple.finite_hull (hf : Simple f) (zero : ∀ q : Frame n, value 
 
 /-! ### Approximation, continuity, and a bound for long simplices -/
 
-private lemma Simple.of_simplices (hf : Simple f) (zero : ∀ b : Frame n, value f (simplex b) = 0)
-    (A : ConvexBody (E n)) : f A = 0 := by
-  apply (isClosed_eq hf.val.1 (continuous_const (y := (0 : ℝ)))).closure_subset_iff.mpr
-    Subset.rfl
-  apply Metric.mem_closure_iff.mpr
-  intro ε hε
-  obtain ⟨s, hs, ht, he⟩ := A.isCompact.finite_cover_balls (half_pos hε)
-  have near (x) (hx : x ∈ A) : ∃ y ∈ s, dist x y < ε / 2 := by
-    simpa [mem_ball] using he hx
-  obtain ⟨x, hx⟩ := A.nonempty
-  obtain ⟨y, hy, _⟩ := near x hx
-  let B : ConvexBody (E n) := ⟨convexHull ℝ s, convex_convexHull .., ht.isCompact_convexHull _,
-    (show s.Nonempty from ⟨y, hy⟩).convexHull⟩
-  refine ⟨B, (value_body B).symm.trans (hf.finite_hull zero ht),
-    lt_of_le_of_lt ?_ (half_lt_self hε)⟩
-  rw [← ConvexBody.hausdorffDist_coe]
-  apply hausdorffDist_le_of_mem_dist (half_pos hε).le
-  · intro z hz
-    obtain ⟨w, hw, hd⟩ := near z hz
-    exact ⟨w, subset_convexHull ℝ s hw, hd.le⟩
-  · exact fun z hz => ⟨z, convexHull_min hs A.convex hz, by simpa using (half_pos hε).le⟩
-
 open TopologicalSpace
 
 private def compactHull (s : NonemptyCompacts (E n)) : ConvexBody (E n) :=
@@ -814,26 +784,57 @@ private def compactHull (s : NonemptyCompacts (E n)) : ConvexBody (E n) :=
     (isBounded_convexHull.mpr s.isCompact.isBounded).isCompact_closure,
     s.nonempty.convexHull.closure⟩
 
+/-- If the convex hull of a nonempty compact set `K` is closed, then the value of a function `f` of
+convex bodies at `compactHull K` is `value f` of that convex hull. -/
+private lemma value_hull {K : NonemptyCompacts (E n)}
+    (h : IsClosed (convexHull ℝ (K : Set (E n)))) :
+    f (compactHull K) = value f (convexHull ℝ (K : Set (E n))) :=
+  (value_body _).symm.trans (congrArg (value f) h.closure_eq)
+
 private lemma continuous_compactHull : Continuous (compactHull (n := n)) := by
-  apply Metric.continuous_iff.mpr
-  intro s ε hε
-  refine ⟨ε / 2, half_pos hε, fun t ht => lt_of_le_of_lt ?_ (half_lt_self hε)⟩
-  have near (a b : NonemptyCompacts (E n)) (hd : dist a b < ε / 2) :
-      ∀ x ∈ convexHull ℝ (a : Set (E n)), ∃ y ∈ convexHull ℝ (b : Set (E n)), dist x y ≤ ε / 2 := by
-    have hsub : (a : Set (E n)) ⊆ convexHull ℝ (b : Set (E n)) + closedBall 0 (ε / 2) := by
-      intro x hx
-      obtain ⟨y, hy, hd'⟩ := exists_dist_lt_of_hausdorffDist_lt hx
-        (show hausdorffDist (a : Set (E n)) b < ε / 2 from hd) (edist_ne_top a b)
-      exact ⟨y, subset_convexHull _ _ hy, x - y,
-        by simpa [mem_closedBall, dist_eq_norm] using hd'.le, by simp⟩
-    intro x hx
-    obtain ⟨y, hy, z, hz, rfl⟩ := convexHull_min hsub
+  refine (LipschitzWith.of_dist_le_mul (K := 1) fun s t => ?_).continuous
+  have near (a b : NonemptyCompacts (E n)) (x) (hx : x ∈ convexHull ℝ (a : Set (E n))) :
+      ∃ y ∈ convexHull ℝ (b : Set (E n)), dist x y ≤ dist a b := by
+    obtain ⟨y, hy, z, hz, rfl⟩ := convexHull_min ((subset_add_closedBall b.isCompact
+      (edist_ne_top a b)).trans (Set.add_subset_add_right (subset_convexHull ..)))
       ((convex_convexHull ..).add (convex_closedBall _ _)) hx
-    exact ⟨y, hy, by simpa [mem_closedBall] using hz⟩
-  rw [← ConvexBody.hausdorffDist_coe, compactHull, compactHull, ConvexBody.coe_mk,
-    ConvexBody.coe_mk, hausdorffDist_closure]
-  exact hausdorffDist_le_of_mem_dist (half_pos hε).le (near t s ht)
-    (near s t (by rwa [dist_comm]))
+    exact ⟨y, hy, by simpa [mem_closedBall, TopologicalSpace.NonemptyCompacts.dist_eq] using hz⟩
+  rw [NNReal.coe_one, one_mul, ← ConvexBody.hausdorffDist_coe, compactHull, compactHull,
+    ConvexBody.coe_mk, ConvexBody.coe_mk, hausdorffDist_closure]
+  exact hausdorffDist_le_of_mem_dist dist_nonneg (near s t) (by rw [dist_comm]; exact near t s)
+
+private lemma Simple.of_simplices (hf : Simple f) (zero : ∀ b : Frame n, value f (simplex b) = 0)
+    (A : ConvexBody (E n)) : f A = 0 := by
+  have h := (hf.val.1.comp continuous_compactHull).ext_on
+    NonemptyCompacts.dense_setOfPred_finite (continuous_const (y := (0 : ℝ))) fun K hK =>
+      (value_hull (hK.isClosed_convexHull ℝ)).trans (hf.finite_hull zero hK)
+  have hA := value_hull (f := f) (K := ⟨⟨A, A.isCompact⟩, A.nonempty⟩)
+    (A.convex.convexHull_eq.symm ▸ A.isClosed)
+  change _ = value f (convexHull ℝ (A : Set (E n))) at hA
+  rw [A.convex.convexHull_eq, value_body] at hA
+  exact hA.symm.trans (congrFun h _)
+
+/-- An affine isometry `φ` of `E n` onto itself is its linear part followed by translation by
+`φ 0`. -/
+private lemma rigid_apply (φ : E n ≃ᵃⁱ[ℝ] E n) (x) : φ x = φ.linearIsometryEquiv x + φ 0 := by
+  simpa using φ.map_vadd 0 x
+
+/-- For a continuous invariant valuation `f`, extended by zero to the empty set, a compact convex
+set `s` and its image under an affine isometry `φ` of `E n` onto itself have the same value. -/
+private lemma value_rigid (hf : IsValuation f) (φ : E n ≃ᵃⁱ[ℝ] E n) {s : Set (E n)} (hs : Piece s) :
+    value f (φ '' s) = value f s := by
+  rcases s.eq_empty_or_nonempty with rfl|hn
+  · rw [image_empty]
+  let e := φ.linearIsometryEquiv
+  let A : ConvexBody (E n) := ⟨s, hs.cv, hs.cp, hn⟩
+  let B : ConvexBody (E n) := ⟨e '' s, hs.cv.linear_image e.toLinearEquiv.toLinearMap,
+    hs.cp.image e.continuous, hn.image _⟩
+  let D : ConvexBody (E n) := ⟨φ '' s, hs.cv.affine_image φ.toAffineEquiv.toAffineMap,
+    hs.cp.image φ.continuous, hn.image _⟩
+  have hD : (D : Set (E n)) = (· + φ 0) '' (B : Set (E n)) :=
+    (image_congr' (rigid_apply φ)).trans (image_image (· + φ 0) e s).symm
+  change value f D = value f A
+  rw [value_body, value_body, ← hf.2.2.2 B D _ hD, hf.2.2.1 A B e rfl]
 
 private lemma Simple.bounded (hf : Simple f) (R : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ s, Piece s → ∀ w, s ⊆ closedBall w R → ‖value f s‖ ≤ C := by
@@ -843,22 +844,14 @@ private lemma Simple.bounded (hf : Simple f) (R : ℝ) :
   refine ⟨max 0 C, le_max_left .., fun s hs w hw => ?_⟩
   rcases s.eq_empty_or_nonempty with rfl|hn
   · rw [hf.zero interior_empty, norm_zero]; exact le_max_left ..
-  let A : ConvexBody (E n) := ⟨s, hs.cv, hs.cp, hn⟩
-  let B : ConvexBody (E n) := A + ⟨{-w}, convex_singleton _, isCompact_singleton,
-    singleton_nonempty _⟩
-  have e : (B : Set (E n)) = (· + -w) '' (A : Set (E n)) := add_singleton
-  let K : NonemptyCompacts (E n) := ⟨⟨B, B.isCompact⟩, B.nonempty⟩
+  let φ := AffineIsometryEquiv.vaddConst ℝ (-w)
+  let K : NonemptyCompacts (E n) := ⟨⟨φ '' s, hs.cp.image φ.continuous⟩, hn.image _⟩
   have hK : (K : Set (E n)) ⊆ closedBall 0 R := by
-    change (B : Set (E n)) ⊆ _
-    rw [e]
     rintro _ ⟨x, hx, rfl⟩
-    simpa [mem_closedBall, dist_eq_norm, sub_eq_add_neg] using hw hx
-  have he : compactHull K = B := by
-    apply ConvexBody.ext
-    change closure (convexHull ℝ (B : Set (E n))) = _
-    rw [B.convex.convexHull_eq, B.isClosed.closure_eq]
-  change ‖value f A‖ ≤ _
-  rw [value_body, hf.val.2.2.2 _ _ _ e, ← he]
+    simpa [φ, mem_closedBall, dist_eq_norm, sub_eq_add_neg] using hw hx
+  have e : convexHull ℝ (K : Set (E n)) = φ '' s :=
+    (hs.cv.affine_image φ.toAffineEquiv.toAffineMap).convexHull_eq
+  rw [← value_rigid hf.val φ hs, ← e, ← value_hull (e.symm ▸ K.isCompact.isClosed)]
   exact (hc K hK).trans (le_max_right ..)
 
 /-- Cut a tube perpendicular to its affine parameter into slabs of parameter length one. -/
@@ -924,11 +917,8 @@ private lemma Simple.continuous_apex (hf : Simple f) (b : Frame n) (i) :
     exact hausdorffDist_le_of_mem_dist dist_nonneg (near x y) (by rw [dist_comm]; exact near y x)
   let g (x) := value f (convexHull ℝ (range (V x)))
   have cg : Continuous g := by
-    have eq : g = f ∘ compactHull ∘ K := by
-      funext x
-      have h : (compactHull (K x) : Set (E n)) = convexHull ℝ (range (V x)) :=
-        ((finite_range (V x)).isCompact_convexHull ℝ).isClosed.closure_eq
-      exact (congrArg (value f) h.symm).trans (value_body _)
+    have eq : g = f ∘ compactHull ∘ K := funext fun x =>
+      (value_hull (K := K x) ((finite_range (V x)).isClosed_convexHull ℝ)).symm
     rw [eq]; exact hf.val.1.comp (continuous_compactHull.comp ck.continuous)
   have ca := (b.coord i).continuous_of_finiteDimensional
   apply continuous_iff_continuousAt.mpr
@@ -1001,66 +991,45 @@ private lemma Simple.growth (hf : Simple f) (b : Frame n) (i) :
 
 /-! ### Reflection and the mean value identity -/
 
-private lemma rigid_integral (e : E n ≃ₗᵢ[ℝ] E n) (t x : E n) (r : ℝ) (g : E n → ℝ) :
-    (∫ z in closedBall x r, g (e z + t)) = ∫ z in closedBall (e x + t) r, g z := by
-  have hm := (measurePreserving_add_right volume t).comp e.measurePreserving
-  have he : MeasurableEmbedding (⇑e) := e.toHomeomorph.measurableEmbedding
-  rw [← hm.setIntegral_preimage_emb ((measurableEmbedding_addRight t).comp he) g]
-  have h : ((· + t) ∘ e) ⁻¹' closedBall (e x + t) r = closedBall x r := by
-    ext; simp [mem_closedBall]
-  rw [h]; rfl
-
-private lemma rigid_hull (hf : IsValuation f) (e : E n ≃ₗᵢ[ℝ] E n) (t : E n)
-    (u : Fin (n + 1) → E n) :
-    value f (convexHull ℝ (range (fun j => e (u j) + t))) = value f (convexHull ℝ (range u)) := by
-  let A : ConvexBody (E n) := ⟨convexHull ℝ (range u), convex_convexHull ..,
-    (finite_range _).isCompact_convexHull _, (range_nonempty _).convexHull⟩
-  let B : ConvexBody (E n) := ⟨e '' (A : Set (E n)),
-    A.convex.linear_image e.toLinearEquiv.toLinearMap, A.isCompact.image e.continuous,
-    A.nonempty.image _⟩
-  let D : ConvexBody (E n) :=
-    B + ⟨{t}, convex_singleton _, isCompact_singleton, singleton_nonempty _⟩
-  have hD : (D : Set (E n)) = (· + t) '' (B : Set (E n)) := add_singleton
-  let L := e.toLinearEquiv.toLinearMap.toAffineMap + AffineMap.const ℝ (E n) t
-  have h : (D : Set (E n)) = convexHull ℝ (range (fun j => e (u j) + t)) := by
-    rw [hD, show (B : Set (E n)) = e '' (A : Set (E n)) from rfl, Set.image_image]
-    change L '' convexHull ℝ (range u) = _
-    rw [L.image_convexHull, ← Set.range_comp]; rfl
-  rw [← h, value_body, ← hf.2.2.2 B D t hD, hf.2.2.1 A B e rfl]
-  exact (value_body A).symm
+/-- For a real function `g` on `E n` and an affine isometry `φ` of `E n` onto itself, the integral
+of `g ∘ φ` over the closed ball of radius `r` about `x` is that of `g` over the one about `φ x`. -/
+private lemma rigid_integral (φ : E n ≃ᵃⁱ[ℝ] E n) (x : E n) (r : ℝ) (g : E n → ℝ) :
+    (∫ z in closedBall x r, g (φ z)) = ∫ z in closedBall (φ x) r, g z := by
+  have hm := (measurePreserving_add_right volume (φ 0)).comp φ.linearIsometryEquiv.measurePreserving
+  rw [show (· + φ 0) ∘ φ.linearIsometryEquiv = φ from (funext (rigid_apply φ)).symm] at hm
+  rw [← hm.setIntegral_preimage_emb φ.toHomeomorph.measurableEmbedding g]
+  congr 2
+  ext; simp [mem_closedBall]
 
 /-- Reflection in the opposite hyperplane changes the sign but not the unsigned value. -/
 private lemma apex_integral_zero (hf : IsValuation f) (b : Frame n) (i) {x} (h : b.coord i x = 0)
     (r : ℝ) : (∫ y in closedBall x r, apex f b i y) = 0 := by
-  let a := b.coord i
-  let K := a.linear.ker
-  let e := K.reflection
-  let t := x - e x
-  have ht : e x + t = x := by unfold t; abel
-  have lin (y) : a.linear (y - x) = a y := by
-    simpa [a, h] using (b.coord i).linear_apply_vsub y x
-  have eq (y) : e y + t - x = e (y - x) := by rw [map_sub]; unfold t; abel
-  have fix (y) (hy : a y = 0) : e y + t = y := by
-    suffices e y + t - x = y - x by exact sub_left_inj.mp this
-    rw [eq]
-    exact (Submodule.reflection_eq_self_iff _).mpr (show a.linear (y - x) = 0 by rw [lin, hy])
-  have flip (y) : a (e y + t) = -a y := by
-    rw [← lin (e y + t), eq, ← lin y]
-    change a.linear (K.reflection (y - x)) = _
-    rw [Submodule.reflection_apply, map_sub, map_nsmul, Submodule.starProjection_apply,
-      show a.linear (K.orthogonalProjectionOnto (y - x)) = 0 from
-        (K.orthogonalProjectionOnto (y - x)).property, smul_zero, zero_sub]
-  have odd (y) : apex f b i (e y + t) = -apex f b i y := by
-    have hu : Function.update b i (e y + t) = fun j => e (Function.update b i y j) + t := by
+  let S := AffineSubspace.mk' x (b.coord i).linear.ker
+  have : Nonempty S := ⟨x, AffineSubspace.self_mem_mk' ..⟩
+  have mem (y) : y ∈ S ↔ b.coord i y = 0 := by
+    rw [AffineSubspace.mem_mk', LinearMap.mem_ker, AffineMap.linear_apply_vsub, h,
+      vsub_eq_sub, sub_zero]
+  let φ := EuclideanGeometry.reflection S
+  have fix (y) (hy : b.coord i y = 0) : φ y = y :=
+    (EuclideanGeometry.reflection_eq_self_iff y).mpr ((mem y).mpr hy)
+  have flip (y) : b.coord i (φ y) = -b.coord i y := by
+    rw [EuclideanGeometry.reflection_apply', AffineMap.map_vadd, AffineMap.linear_apply_vsub,
+      (mem _).mp (EuclideanGeometry.orthogonalProjection S y).property]
+    simp
+  have odd (y) : apex f b i (φ y) = -apex f b i y := by
+    have hu : convexHull ℝ (range (Function.update b i (φ y))) =
+        φ '' convexHull ℝ (range (Function.update b i y)) := by
+      refine Eq.trans ?_ (φ.toAffineEquiv.toAffineMap.image_convexHull _).symm
+      rw [← range_comp]
+      congr 2
       ext1 j
       by_cases hj : j = i
       · simp [hj]
       · simpa [hj] using (fix (b j) (b.coord_apply_ne (Ne.symm hj))).symm
     unfold apex
-    rw [show b.coord i (e y + t) = -b.coord i y from flip y, hu, rigid_hull hf,
-      Real.sign_neg, neg_mul]
-  have hi := rigid_integral e t x r (apex f b i)
-  simp_rw [ht, odd, integral_neg] at hi
+    rw [flip, hu, value_rigid hf φ (hull_piece (finite_range _)), Real.sign_neg, neg_mul]
+  have hi := rigid_integral φ x r (apex f b i)
+  simp_rw [fix x h, odd, integral_neg] at hi
   linarith
 
 private def Mean (g : E n → ℝ) : Prop :=
@@ -1160,7 +1129,7 @@ private lemma Mean.diff (hg : Mean g) (cg : Continuous g) (w : E n) :
   intro x r hr
   have hw : Continuous (fun z => g (z + w)) := cg.comp (continuous_id.add continuous_const)
   have hi : (∫ z in closedBall x r, g (z + w)) = ∫ z in closedBall (x + w) r, g z :=
-    rigid_integral (LinearIsometryEquiv.refl ℝ (E n)) w x r g
+    rigid_integral (AffineIsometryEquiv.vaddConst ℝ w) x r g
   rw [integral_sub (hw.continuousOn.integrableOn_compact (isCompact_closedBall _ _))
       (cg.continuousOn.integrableOn_compact (isCompact_closedBall _ _)), hi, hg _ _ hr, hg _ _ hr,
     Measure.addHaar_real_closedBall_center volume (x + w),
@@ -1199,15 +1168,11 @@ private lemma Mean.affine (hg : Mean g) (cg : Continuous g) {C : ℝ} (hc : 0 �
       ring
     have e := (hg.diff cg w).constant (by fun_prop) (by positivity) hb x 0
     simpa using e
-  let F : E n →+ ℝ :=
-    { toFun := fun x => g x - g 0
-      map_zero' := sub_self _
-      map_add' := by intro x y; linarith [add x y] }
-  let L := F.toRealLinearMap (cg.sub continuous_const)
-  refine ⟨⟨g, L.toLinearMap, ?_⟩, rfl⟩
-  intro x y
-  change g (y + x) = (g y - g 0) + g x
-  rw [add_comm y x]; linarith [add x y]
+  refine ⟨AffineMap.ofMapMidpoint g (fun x y => ?_) cg, rfl⟩
+  have h := add (midpoint ℝ x y) (midpoint ℝ x y - x)
+  rw [← add x, add_sub_cancel, ← add_sub_assoc, midpoint_add_self, add_sub_cancel_left] at h
+  rw [midpoint_eq_smul_add ℝ (g x), smul_eq_mul, invOf_eq_inv]
+  linarith
 
 private lemma Simple.replace (hf : Simple f) (b : Frame n) (h : value f (simplex b) = 0)
     (i y) : value f (simplex (pivot b i y)) = 0 := by
@@ -1322,28 +1287,20 @@ private lemma simple_of_restrict {F : ConvexBody (E (n + 1)) → ℝ} (hf : IsVa
   let U := hyperplane hv'
   let J := K.subtypeₗᵢ.comp U.symm.toLinearIsometry
   let P := U.toLinearIsometry.toContinuousLinearMap.comp K.orthogonalProjectionOnto
-  let B : ConvexBody (E (n + 1)) := A + ⟨{-x}, convex_singleton _, isCompact_singleton,
-    singleton_nonempty _⟩
-  have hB : (B : Set (E (n + 1))) = (· + -x) '' (A : Set (E (n + 1))) := add_singleton
-  let C : ConvexBody (E n) := ⟨P '' (B : Set (E (n + 1))), B.convex.linear_image P.toLinearMap,
-    B.isCompact.image P.continuous, B.nonempty.image _⟩
-  have fix (z : E (n + 1)) (hz : z ∈ B) : J (P z) = z := by
-    have hm : z ∈ K := by
-      rw [← SetLike.mem_coe, hB] at hz
-      obtain ⟨y, hy, rfl⟩ := hz
-      exact Submodule.mem_orthogonal_singleton_iff_inner_right.mpr
-        (Submodule.inner_left_of_mem_orthogonal (K := S.direction)
-          (AffineSubspace.vsub_mem_direction (subset_affineSpan ℝ _ hy)
-            (subset_affineSpan ℝ _ hx)) hv)
-    let w : K := ⟨z, hm⟩
+  let C : ConvexBody (E n) := ⟨P '' ((-x + ·) '' (A : Set (E (n + 1)))),
+    (A.convex.translate (-x)).linear_image P.toLinearMap,
+    (A.isCompact.image (by fun_prop)).image P.continuous, (A.nonempty.image _).image _⟩
+  have fix (y) (hy : y ∈ A) : J (P (-x + y)) = y + -x := by
+    let w : K := ⟨y + -x, Submodule.mem_orthogonal_singleton_iff_inner_right.mpr
+      (Submodule.inner_left_of_mem_orthogonal (K := S.direction)
+        (AffineSubspace.vsub_mem_direction (subset_affineSpan ℝ _ hy)
+          (subset_affineSpan ℝ _ hx)) hv)⟩
+    rw [add_comm (-x)]
     change (U.symm (U (K.orthogonalProjectionOnto w)) : E (n + 1)) = _
     rw [U.symm_apply_apply, Submodule.orthogonalProjectionOnto_mem_subspace_eq_self]
-  have eq : embedBody J C = B := by
-    apply ConvexBody.ext
-    change J '' (P '' (B : Set (E (n + 1)))) = _
-    rw [image_image, Set.image_congr (show EqOn (fun z => J (P z)) id B from fun z hz => fix z hz),
-      image_id]
-  rw [hf.2.2.2 _ _ _ hB, ← eq, embed_eq hf J e, h]
+  rw [hf.2.2.2 A (embedBody J C) (-x) ?_, embed_eq hf J e, h]
+  change J '' (P '' ((-x + ·) '' (A : Set (E (n + 1))))) = _
+  rw [image_image, image_image, image_congr fix]
 
 private lemma separating_samples (n : ℕ) :
     ∃ K : Fin (n + 1) → ConvexBody (E n),
