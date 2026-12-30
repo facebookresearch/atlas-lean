@@ -166,25 +166,14 @@ lemma beamMode_iteratedDeriv_four (k : ℕ+) (L ω x t : ℝ) :
   rw [h22, h2fun, iteratedDeriv_const_mul_field, beamMode_iteratedDeriv_two]
   ring
 
-/-- The second derivative of `s ↦ cos (ω s)` is `-ω ^ 2 cos (ω t)`. -/
-private lemma iteratedDeriv_two_cos_mul (ω t : ℝ) :
-    iteratedDeriv 2 (fun s : ℝ => Real.cos (ω * s)) t = -ω ^ 2 * Real.cos (ω * t) := by
-  have hl : ∀ s : ℝ, HasDerivAt (fun s : ℝ => ω * s) ω s := fun s => by
-    simpa using (hasDerivAt_id s).const_mul ω
-  have h1 : deriv (fun s : ℝ => Real.cos (ω * s)) = fun s => -Real.sin (ω * s) * ω := by
-    funext s
-    exact ((Real.hasDerivAt_cos (ω * s)).comp s (hl s)).deriv
-  have h2 : HasDerivAt (fun s : ℝ => -Real.sin (ω * s) * ω) (-(Real.cos (ω * t) * ω) * ω) t :=
-    (((Real.hasDerivAt_sin (ω * t)).comp t (hl t)).neg).mul_const ω
-  rw [iteratedDeriv_succ, iteratedDeriv_one, h1, h2.deriv]
-  ring
-
 /-- Second temporal derivative: `w_tt = -ω^2 * w`. -/
 lemma beamMode_iteratedDeriv_two_time (k : ℕ+) (L ω x t : ℝ) :
     iteratedDeriv 2 (fun s : ℝ => beamMode k L ω x s) t =
       -ω ^ 2 * beamMode k L ω x t := by
   unfold beamMode
-  rw [iteratedDeriv_const_mul_field, iteratedDeriv_two_cos_mul]
+  rw [iteratedDeriv_const_mul_field, iteratedDeriv_comp_const_mul Real.contDiff_cos,
+    Real.iteratedDeriv_even_cos 1]
+  simp
   ring
 
 /-- Simply supported curvature conditions: `w_xx = 0` at both ends. -/
@@ -319,21 +308,9 @@ private def rotC (c : Fin 4 → ℝ) : Fin 4 → ℝ := ![c 1, -c 0, c 3, c 2]
 /-- The derivative of a family member is `β` times the member with coefficients `rotC c`. -/
 private lemma hasDerivAt_modeFamily (β : ℝ) (c : Fin 4 → ℝ) (x : ℝ) :
     HasDerivAt (modeFamily β c) (β * modeFamily β (rotC c) x) x := by
-  have hl : HasDerivAt (fun y : ℝ => β * y) β x := by
-    simpa using (hasDerivAt_id x).const_mul β
-  have h0 := (Real.hasDerivAt_cos (β * x)).comp x hl
-  have h1 := (Real.hasDerivAt_sin (β * x)).comp x hl
-  have h2 := (Real.hasDerivAt_cosh (β * x)).comp x hl
-  have h3 := (Real.hasDerivAt_sinh (β * x)).comp x hl
-  have h := (((h0.const_mul (c 0)).add (h1.const_mul (c 1))).add
-    (h2.const_mul (c 2))).add (h3.const_mul (c 3))
-  have hf : modeFamily β c = fun y => c 0 * (Real.cos ∘ fun y => β * y) y +
-      c 1 * (Real.sin ∘ fun y => β * y) y + c 2 * (Real.cosh ∘ fun y => β * y) y +
-      c 3 * (Real.sinh ∘ fun y => β * y) y := by
-    funext y
-    simp [modeFamily]
-  rw [hf]
-  convert h using 1
+  have hl : HasDerivAt (fun y : ℝ => β * y) β x := hasDerivAt_const_mul β
+  refine ((((hl.cos.const_mul (c 0)).add (hl.sin.const_mul (c 1))).add
+    (hl.cosh.const_mul (c 2))).add (hl.sinh.const_mul (c 3))).congr_deriv ?_
   simp [modeFamily, rotC]
   ring
 
@@ -607,7 +584,9 @@ lemma cantileverMode_beamEquation {EI ρA : ℝ} (hEI : 0 < EI) (hρ : 0 < ρA) 
       (fun s : ℝ => cantileverMode L z x * Real.cos (cantileverFreq EI ρA L z * s)) t =
       cantileverMode L z x * (-(cantileverFreq EI ρA L z) ^ 2 *
         Real.cos (cantileverFreq EI ρA L z * t)) := by
-    rw [iteratedDeriv_const_mul_field, iteratedDeriv_two_cos_mul]
+    rw [iteratedDeriv_const_mul_field, iteratedDeriv_comp_const_mul Real.contDiff_cos,
+      Real.iteratedDeriv_even_cos 1]
+    simp
   have hx : iteratedDeriv 4
       (fun y : ℝ => cantileverMode L z y * Real.cos (cantileverFreq EI ρA L z * t)) x =
       Real.cos (cantileverFreq EI ρA L z * t) * ((z / L) ^ 4 * cantileverMode L z x) := by
