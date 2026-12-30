@@ -23,6 +23,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import Mathlib.Analysis.LocallyConvex.HahnBanach
+import Mathlib.Analysis.Normed.Module.Complemented
 import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 import Mathlib.Topology.ContinuousOn
 
@@ -151,46 +152,6 @@ private theorem range_chartDeriv {E₁ E₂ F₁ : Type*} [NormedAddCommGroup E�
     change (e.symm (0, P (v, w))).1 = v
     rw [h4]
 
-/-- From a surjective derivative and a projection onto its kernel, build the chart
-equivalence. -/
-private theorem chartEquiv {E₁ E₂ F₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁]
-    [NormedAddCommGroup E₂] [NormedSpace ℝ E₂] [NormedAddCommGroup F₁] [NormedSpace ℝ F₁]
-    [FiniteDimensional ℝ E₁] [FiniteDimensional ℝ E₂] [FiniteDimensional ℝ F₁]
-    (D : E₁ × E₂ →L[ℝ] F₁) (hD : Function.Surjective D) (K : Submodule ℝ (E₁ × E₂))
-    (hK : K = LinearMap.ker (D : E₁ × E₂ →ₗ[ℝ] F₁)) (P : E₁ × E₂ →L[ℝ] ↥K)
-    (hP : ∀ x : ↥K, P ↑x = x) :
-    ∃ e : (E₁ × E₂) ≃L[ℝ] (F₁ × ↥K), ∀ z, e z = (D z, P z) := by
-  have hTinj : Function.Injective (D.prod P : E₁ × E₂ →L[ℝ] F₁ × ↥K) := by
-    intro v w hvw
-    have hker : ∀ v, (D.prod P) v = 0 → v = 0 := by
-      intro v hv
-      have h1 : D v = 0 := congrArg Prod.fst hv
-      have h2 : P v = 0 := congrArg Prod.snd hv
-      have hvmem : v ∈ K := by
-        rw [hK]
-        exact LinearMap.mem_ker.mpr h1
-      have hPid : P v = ⟨v, hvmem⟩ := hP ⟨v, hvmem⟩
-      rw [h2] at hPid
-      have hval : ((0 : ↥K) : E₁ × E₂) = v := congrArg Subtype.val hPid
-      simpa using hval.symm
-    have hsub : v - w = 0 := hker (v - w) (by rw [map_sub, hvw, sub_self])
-    exact sub_eq_zero.mp hsub
-  have hdim : Module.finrank ℝ (E₁ × E₂) = Module.finrank ℝ (F₁ × ↥K) := by
-    have h1 := LinearMap.finrank_range_add_finrank_ker (D : E₁ × E₂ →ₗ[ℝ] F₁)
-    have hrange : LinearMap.range (D : E₁ × E₂ →ₗ[ℝ] F₁) = ⊤ :=
-      LinearMap.range_eq_top.mpr hD
-    have hfin : Module.finrank ℝ ↥(LinearMap.range (D : E₁ × E₂ →ₗ[ℝ] F₁)) =
-        Module.finrank ℝ F₁ := by
-      rw [hrange]
-      exact LinearEquiv.finrank_eq Submodule.topEquiv
-    rw [← hK] at h1
-    simp only [Module.finrank_prod] at h1 ⊢
-    omega
-  have hTinj' : Function.Injective (D.prod P : E₁ × E₂ →ₗ[ℝ] F₁ × ↥K) := hTinj
-  refine ⟨(LinearMap.linearEquivOfInjective _ hTinj' hdim).toContinuousLinearEquiv, ?_⟩
-  intro z
-  rfl
-
 /-- Around a point of the fibre, the parameter projection of the singular set is null. -/
 private theorem local_null_at {p m n : ℕ}
     (F : EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
@@ -204,16 +165,10 @@ private theorem local_null_at {p m n : ℕ}
       exact hz0
     have h := hreg z0.1 z0.2 hF0
     rwa [Prod.mk.eta] at h
-  set K : Submodule ℝ (EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin m)) :=
-    LinearMap.ker (↑(fderiv ℝ F z0) : EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin m)
-      →ₗ[ℝ] EuclideanSpace ℝ (Fin n)) with hKdef
+  let K := (fderiv ℝ F z0).ker
   obtain ⟨P, hP⟩ := Submodule.ClosedComplemented.of_finiteDimensional K
-  obtain ⟨e, he⟩ := chartEquiv (fderiv ℝ F z0) hL0 K hKdef P hP
-  have heq : (e : EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin m) →L[ℝ]
-      EuclideanSpace ℝ (Fin n) × ↥K) = (fderiv ℝ F z0).prod P := by
-    rw [ContinuousLinearMap.ext_iff]
-    intro v
-    exact he v
+  let e := (fderiv ℝ F z0).equivProdOfSurjectiveOfIsCompl P (LinearMap.range_eq_top.mpr hL0)
+    (LinearMap.range_eq_of_proj hP) (LinearMap.isCompl_of_proj hP)
   have hΦsmooth : ContDiff ℝ (⊤ : ℕ∞) (fun z : EuclideanSpace ℝ (Fin p) ×
       EuclideanSpace ℝ (Fin m) => (F z, P z)) :=
     hF.prodMk P.contDiff
@@ -226,10 +181,8 @@ private theorem local_null_at {p m n : ℕ}
   have hstrict : HasStrictFDerivAt (fun z : EuclideanSpace ℝ (Fin p) ×
       EuclideanSpace ℝ (Fin m) => (F z, P z))
       (e : EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin m) →L[ℝ]
-        EuclideanSpace ℝ (Fin n) × ↥K) z0 := by
-    apply ContDiffAt.hasStrictFDerivAt' hΦsmooth.contDiffAt _ (by simp)
-    rw [heq]
-    exact hΦ'd z0
+        EuclideanSpace ℝ (Fin n) × ↥K) z0 :=
+    hΦsmooth.contDiffAt.hasStrictFDerivAt (hΦ'd z0) (by simp)
   set Φh : OpenPartialHomeomorph (EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin m))
       (EuclideanSpace ℝ (Fin n) × ↥K) := hstrict.toOpenPartialHomeomorph _ with hΦhdef
   have hΦh_coe : (Φh : EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin m) →
@@ -245,7 +198,7 @@ private theorem local_null_at {p m n : ℕ}
         EuclideanSpace ℝ (Fin m) => (F z, P z))) :=
       hΦsmooth.continuous_fderiv (by simp)
     exact ContinuousLinearEquiv.isOpen.preimage hcont
-  have hz0O : z0 ∈ O := ⟨e, by rw [hfderivΦ]; exact heq⟩
+  have hz0O : z0 ∈ O := ⟨e, (hfderivΦ z0).symm⟩
   set V : Set (EuclideanSpace ℝ (Fin p) × EuclideanSpace ℝ (Fin m)) :=
     Φh.source ∩ O with hVdef
   have hV : IsOpen V := Φh.open_source.inter hO
