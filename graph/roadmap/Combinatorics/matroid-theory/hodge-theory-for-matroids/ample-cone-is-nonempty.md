@@ -20,7 +20,7 @@ is strictly convex.
 ## Proof depends on
 
 - [Bergman fan of a matroid](bergman-fan.md), for the embedding as a subfan of a normal fan
-- [Restriction of ample classes to a subfan](restriction-of-ample-classes-to-a-subfan.md), for the map on ample classes
+- [Ampleness is preserved on a subfan](ampleness-under-restriction.md), for the map on ample classes
 - [Strictly submodular function](is-strictly-submodular.md), for the alternative construction
 
 ## Sources
