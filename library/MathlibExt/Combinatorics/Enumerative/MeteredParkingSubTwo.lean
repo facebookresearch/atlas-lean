@@ -745,19 +745,8 @@ private theorem exists_unique_shuffle_of_head {r n : ℕ} (hrn : r + 1 ≤ n)
   refine ⟨k, ⟨hk', (firstEntrySet_eq_iff_isParkingShuffle hrn hk' w).mp heq⟩, ?_⟩
   rintro l ⟨hl, hsh_l⟩
   have heq_l := (firstEntrySet_eq_iff_isParkingShuffle hrn hl w).mpr hsh_l
-  have hset := heq.symm.trans heq_l
-  by_contra hne
-  rcases lt_or_gt_of_ne (Ne.symm hne) with hlt | hgt
-  · have hmem : (⟨k, lt_of_lt_of_le hlt (Finset.mem_Icc.mp hl).2⟩ : Fin n) ∈
-        Finset.univ.filter (fun b : Fin n => b.val < l) :=
-      Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt⟩
-    rw [← hset] at hmem
-    exact (lt_irrefl k) (Finset.mem_filter.mp hmem).2
-  · have hmem : (⟨l, lt_of_lt_of_le hgt (Finset.mem_Icc.mp hk').2⟩ : Fin n) ∈
-        Finset.univ.filter (fun b : Fin n => b.val < k) :=
-      Finset.mem_filter.mpr ⟨Finset.mem_univ _, hgt⟩
-    rw [hset] at hmem
-    exact (lt_irrefl l) (Finset.mem_filter.mp hmem).2
+  simpa only [Fin.card_filter_val_lt, min_eq_right (mem_Icc.mp hl).2,
+    min_eq_right (mem_Icc.mp hk).2] using congrArg Finset.card (heq_l.symm.trans heq)
 
 private theorem shufflePartsEquiv_filter {m' n k : ℕ} (hk : 0 < k) (hkn : k ≤ n)
     (s : {s : Finset (Fin m') // s.card = n - k})
@@ -845,104 +834,27 @@ private theorem card_pair_cond {n k j : ℕ} (hjk : j ≤ k) (hkn : k ≤ n) :
       ((p.1 : ℕ) + 1 ≤ j ∧ (p.2 : ℕ) + 1 ≤ k) ∨
         (j < (p.1 : ℕ) + 1 ∧ (p.1 : ℕ) + 1 ≤ k ∧ (p.2 : ℕ) ≤ (p.1 : ℕ))).card =
       (k + 1).choose 2 + (j * k - (j + 1).choose 2) := by
-  have card_lt (t : ℕ) (htn : t ≤ n) :
-      (Finset.univ.filter fun b : Fin n => (b : ℕ) < t).card = t := by
-    conv_rhs => rw [← Finset.card_range t]
-    refine Finset.card_bij (fun b _ => (b : ℕ)) ?_ ?_ ?_
-    · intro b hb
-      exact Finset.mem_range.mpr (Finset.mem_filter.mp hb).2
-    · intro b₁ _ b₂ _ h
-      exact Fin.ext h
-    · intro x hx
-      have hxt : x < t := Finset.mem_range.mp hx
-      exact ⟨⟨x, lt_of_lt_of_le hxt htn⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hxt⟩, rfl⟩
+  -- Count the triangle of width k, filling out its first j rows to length k.
+  let row (a : ℕ) := (if a < k then a + 1 else 0) + (if a < j then k - (a + 1) else 0)
   rw [Finset.card_filter, Fintype.sum_prod_type]
-  have hrow (a : Fin n) :
-      (∑ b : Fin n, if ((a : ℕ) + 1 ≤ j ∧ (b : ℕ) + 1 ≤ k) ∨
-          (j < (a : ℕ) + 1 ∧ (a : ℕ) + 1 ≤ k ∧ (b : ℕ) ≤ (a : ℕ)) then 1 else 0) =
-        if (a : ℕ) + 1 ≤ j then k else if (a : ℕ) + 1 ≤ k then (a : ℕ) + 1 else 0 := by
-    by_cases haj : (a : ℕ) + 1 ≤ j
-    · rw [ite_eq_left haj]
-      have hsimp : ∀ b : Fin n, (((a : ℕ) + 1 ≤ j ∧ (b : ℕ) + 1 ≤ k) ∨
-          (j < (a : ℕ) + 1 ∧ (a : ℕ) + 1 ≤ k ∧ (b : ℕ) ≤ (a : ℕ))) ↔ (b : ℕ) < k := by
-        intro b; omega
-      simp_rw [hsimp, ← Finset.card_filter]
-      exact card_lt k hkn
-    · rw [ite_eq_right haj]
-      by_cases hak : (a : ℕ) + 1 ≤ k
-      · rw [ite_eq_left hak]
-        have hsimp : ∀ b : Fin n, (((a : ℕ) + 1 ≤ j ∧ (b : ℕ) + 1 ≤ k) ∨
-            (j < (a : ℕ) + 1 ∧ (a : ℕ) + 1 ≤ k ∧ (b : ℕ) ≤ (a : ℕ))) ↔
-              (b : ℕ) < (a : ℕ) + 1 := by
-          intro b; omega
-        simp_rw [hsimp, ← Finset.card_filter]
-        exact card_lt ((a : ℕ) + 1) (hak.trans hkn)
-      · rw [ite_eq_right hak]
-        exact Finset.sum_eq_zero fun b _ => ite_eq_right (by omega)
-  simp_rw [hrow]
-  let S := Finset.univ.filter fun a : Fin n => (a : ℕ) < k
-  have hsum_filt :
-      (∑ a : Fin n, if (a : ℕ) + 1 ≤ j then k else if (a : ℕ) + 1 ≤ k then (a : ℕ) + 1 else 0) =
-        ∑ a ∈ S, if (a : ℕ) + 1 ≤ j then k else (a : ℕ) + 1 := by
-    rw [← Finset.sum_filter_add_sum_filter_not (s := Finset.univ)
-      (fun a : Fin n => (a : ℕ) < k)]
-    have hzero : (∑ a ∈ Finset.univ.filter (fun a : Fin n => ¬(a : ℕ) < k),
-        if (a : ℕ) + 1 ≤ j then k else if (a : ℕ) + 1 ≤ k then (a : ℕ) + 1 else 0) = 0 := by
-      refine Finset.sum_eq_zero fun a ha => ?_
-      have hna : ¬(a : ℕ) < k := (Finset.mem_filter.mp ha).2
-      rw [ite_eq_right (by omega), ite_eq_right (by omega)]
-    rw [hzero, add_zero]
-    refine Finset.sum_congr rfl fun a ha => ?_
-    have hak : (a : ℕ) < k := (Finset.mem_filter.mp ha).2
-    by_cases haj : (a : ℕ) + 1 ≤ j
-    · rw [ite_eq_left haj, ite_eq_left haj]
-    · rw [ite_eq_right haj, ite_eq_right haj, ite_eq_left (by omega)]
-  have hsum_range :
-      (∑ a ∈ S, if (a : ℕ) + 1 ≤ j then k else (a : ℕ) + 1) =
-        ∑ a ∈ Finset.range k, if a + 1 ≤ j then k else a + 1 := by
-    refine Finset.sum_bij (fun a _ => (a : ℕ)) ?_ ?_ ?_ ?_
-    · intro a ha
-      exact Finset.mem_range.mpr (Finset.mem_filter.mp ha).2
-    · intro a₁ _ a₂ _ h
-      exact Fin.ext h
-    · intro x hx
-      have hxk : x < k := Finset.mem_range.mp hx
-      exact ⟨⟨x, lt_of_lt_of_le hxk hkn⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hxk⟩, rfl⟩
-    · intro _ _
-      rfl
-  rw [hsum_filt, hsum_range]
-  have hsplit : Finset.range k = Finset.range j ∪ Finset.Ico j k := by
-    ext x
-    simp only [Finset.mem_union, Finset.mem_range, Finset.mem_Ico]
-    omega
-  have hdisj : Disjoint (Finset.range j) (Finset.Ico j k) :=
-    Finset.disjoint_left.mpr fun x hx hy => by
-      simp only [Finset.mem_range, Finset.mem_Ico] at hx hy
-      omega
-  rw [hsplit, Finset.sum_union hdisj]
-  have hs1 : (∑ a ∈ Finset.range j, if a + 1 ≤ j then k else a + 1) = j * k := by
-    calc
-      _ = ∑ _ ∈ Finset.range j, k :=
-        Finset.sum_congr rfl fun a ha => by
-          rw [Finset.mem_range] at ha; rw [ite_eq_left (by omega)]
-      _ = j * k := by rw [Finset.sum_const, Finset.card_range, smul_eq_mul]
-  have hs2 : (∑ a ∈ Finset.Ico j k, if a + 1 ≤ j then k else a + 1) =
-      (k + 1).choose 2 - (j + 1).choose 2 := by
-    have hcongr : (∑ a ∈ Finset.Ico j k, if a + 1 ≤ j then k else a + 1) =
-        ∑ a ∈ Finset.Ico j k, (a + 1) :=
-      Finset.sum_congr rfl fun a ha => by
-        rw [Finset.mem_Ico] at ha
-        rw [ite_eq_right (by omega)]
-    rw [hcongr]
-    have hsum_all := Finset.sum_union hdisj (f := fun a => a + 1)
-    rw [← hsplit, sum_range_succ_eq_choose_two, sum_range_succ_eq_choose_two] at hsum_all
-    omega
-  rw [hs1, hs2]
-  have hle := choose_two_le_mul hjk
-  have hsub_le : (j + 1).choose 2 ≤ (k + 1).choose 2 := by
-    rw [← sum_range_succ_eq_choose_two, ← sum_range_succ_eq_choose_two]
-    exact Finset.sum_le_sum_of_subset (Finset.range_mono hjk)
-  omega
+  calc
+    _ = ∑ a : Fin n, row a := by
+      refine Finset.sum_congr rfl fun a _ => ?_
+      have hrow : row a ≤ n := by unfold row; split_ifs <;> omega
+      rw [← Finset.card_filter, ← min_eq_right hrow, ← Fin.card_filter_val_lt]
+      congr 1
+      ext b
+      simp only [mem_filter_univ, row]
+      split_ifs <;> omega
+    _ = (∑ a ∈ range k, (a + 1)) + ∑ a ∈ range j, (k - (a + 1)) := by
+      rw [Fin.sum_univ_eq_sum_range row, range_eq_Ico n]
+      unfold row
+      rw [sum_add_distrib, ← sum_filter, ← sum_filter, Ico_filter_lt_of_le_right hkn,
+        Ico_filter_lt_of_le_right (hjk.trans hkn), Nat.Ico_zero_eq_range, Nat.Ico_zero_eq_range]
+    _ = _ := by
+      rw [sum_tsub_distrib, sum_const, card_range, smul_eq_mul,
+        sum_range_succ_eq_choose_two, sum_range_succ_eq_choose_two]
+      exact fun a ha => Nat.le_trans (mem_range.mp ha) hjk
 
 private theorem count_split_shuffles {r n : ℕ} (hmn : r + 3 ≤ n + 1) :
     meteredParkingCount (r + 1) (r + 3) n =
@@ -987,47 +899,24 @@ private theorem count_split_shuffles {r n : ℕ} (hmn : r + 3 ≤ n + 1) :
     refine Finset.sum_congr rfl fun w _ => ?_
     dsimp only [pairCount]
     rw [Finset.card_filter]
-  have hcover : ∀ w : Fin (r + 1) → Fin n, pairCount w ≠ 0 →
-      ∃! k, k ∈ Finset.Icc 1 n ∧ w ∈ Sh k := by
-    intro w hw0
-    obtain ⟨p, hp⟩ := Finset.card_pos.mp (Nat.pos_of_ne_zero hw0)
-    have hm_ok := (Finset.mem_filter.mp hp).2
-    have hg_ok : IsMeteredParkingFunction (r + 1) (Fin.cons p.1 w) := by
-      rw [isMeteredParkingFunction_iff_none_notMem_meteredOutcome] at hm_ok ⊢
-      rw [ofFn_snoc_nat (Fin.cons p.1 w) p.2, meteredOutcome_append_singleton] at hm_ok
-      exact fun h => hm_ok (List.mem_append_left _ h)
-    have hpf : IsPartialParkingFunction (r + 2) n (Fin.cons p.1 w) :=
-      (isMeteredParkingFunction_iff_of_le (t := r + 1) (m := r + 2) (n := n)
-        (by omega) (by omega) _).mp hg_ok
-    simpa only [Sh, Finset.mem_filter, Finset.mem_univ, true_and] using
-      exists_unique_shuffle_of_head (by omega) w p.1 hpf
-  have hdisj : (↑(Finset.Icc 1 n) : Set ℕ).PairwiseDisjoint Sh := by
-    intro k hk l hl hne
-    change Disjoint (Sh k) (Sh l)
-    rw [Finset.disjoint_left]
-    intro w hwk hwl
-    have heq1 := (firstEntrySet_eq_iff_isParkingShuffle (by omega) hk w).mpr
-      (Finset.mem_filter.mp hwk).2
-    have heq2 := (firstEntrySet_eq_iff_isParkingShuffle (by omega) hl w).mpr
-      (Finset.mem_filter.mp hwl).2
-    have heq := heq1.symm.trans heq2
-    rcases lt_or_gt_of_ne hne with hlt | hgt
-    · have hmem : (⟨k, lt_of_lt_of_le hlt (Finset.mem_Icc.mp hl).2⟩ : Fin n) ∈
-          Finset.univ.filter (fun b : Fin n => b.val < l) :=
-        Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt⟩
-      rw [← heq] at hmem
-      exact (lt_irrefl k) (Finset.mem_filter.mp hmem).2
-    · have hmem : (⟨l, lt_of_lt_of_le hgt (Finset.mem_Icc.mp hk).2⟩ : Fin n) ∈
-          Finset.univ.filter (fun b : Fin n => b.val < k) :=
-        Finset.mem_filter.mpr ⟨Finset.mem_univ _, hgt⟩
-      rw [heq] at hmem
-      exact (lt_irrefl l) (Finset.mem_filter.mp hmem).2
-  rw [hsplit, ← Finset.sum_biUnion hdisj]
-  refine (Finset.sum_subset (Finset.subset_univ _) ?_).symm
-  intro w _ hwn
-  by_contra hw0
-  obtain ⟨k, ⟨hk, hwk⟩, _⟩ := hcover w hw0
-  exact hwn (Finset.mem_biUnion.mpr ⟨k, hk, hwk⟩)
+  rw [hsplit]
+  simp only [Sh, Finset.sum_filter]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun w _ => ?_
+  by_cases hw0 : pairCount w = 0
+  · simp [hw0]
+  obtain ⟨p, hp⟩ := Finset.card_pos.mp (Nat.pos_of_ne_zero hw0)
+  have hm_ok := (Finset.mem_filter.mp hp).2
+  have hg_ok : IsMeteredParkingFunction (r + 1) (Fin.cons p.1 w) := by
+    rw [isMeteredParkingFunction_iff_none_notMem_meteredOutcome] at hm_ok ⊢
+    rw [ofFn_snoc_nat (Fin.cons p.1 w) p.2, meteredOutcome_append_singleton] at hm_ok
+    exact fun h => hm_ok (List.mem_append_left _ h)
+  have hpf : IsPartialParkingFunction (r + 2) n (Fin.cons p.1 w) :=
+    (isMeteredParkingFunction_iff_of_le (t := r + 1) (m := r + 2) (n := n)
+      (by omega) (by omega) _).mp hg_ok
+  obtain ⟨k, ⟨hk, hwk⟩, huniq⟩ := exists_unique_shuffle_of_head (by omega) w p.1 hpf
+  rw [Finset.sum_eq_single_of_mem k hk, ite_eq_left hwk]
+  exact fun l hl hne => ite_eq_right fun h => hne (huniq l ⟨hl, h⟩)
 
 private theorem pairCount_eq_of_sub_two_iff {r n k j : ℕ} (hmn : r + 3 ≤ n + 1)
     (hk : k ∈ Finset.Icc 1 n) {w : Fin (r + 1) → Fin n} (hw : IsParkingShuffle (r + 1) n k w)
