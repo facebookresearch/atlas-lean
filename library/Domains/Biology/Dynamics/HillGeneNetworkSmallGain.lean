@@ -25,6 +25,7 @@ import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.LinearAlgebra.Eigenspace.Matrix
+import MathlibExt.Analysis.Calculus.QuadraticDerivative
 import MathlibExt.Analysis.Normed.Algebra.MatrixExponentialIntertwining
 import MathlibExt.Analysis.ODE.InvariantRegions
 import MathlibExt.Analysis.ODE.LinearizedStability
@@ -397,6 +398,16 @@ private lemma dissipation {ι υ : Type*} [Fintype ι] [Fintype υ] {A P : Matri
     hlinear, hpb, hcc]
   linarith
 
+/-- For a symmetric real matrix on a finite index set and a path with derivative `d` at `t`,
+the derivative of the quadratic energy at `t` is twice the dot product of `P *ᵥ x t` with `d`. -/
+private lemma hasDerivAt_quadratic_energy {ι : Type*} [Fintype ι] {P : Matrix ι ι ℝ}
+    (hs : Pᵀ = P) {x : ℝ → ι → ℝ} {d : ι → ℝ} {t : ℝ} (hx : HasDerivAt x d t) :
+    HasDerivAt (fun s => x s ⬝ᵥ (P *ᵥ x s)) (2 * ((P *ᵥ x t) ⬝ᵥ d)) t := by
+  have h := QuadraticDerivative.hasDerivAt_quadForm_half P hs x d t (hasDerivAt_pi.mp hx)
+  rw [Finset.sum_comm, ← Matrix.dot_mulVec_eq_sum_sum, dotProduct_comm] at h
+  simpa only [MathlibExt.LinearAlgebra.Matrix.QuadraticFormCongruence.quadForm,
+    mul_div_cancel₀ _ (two_ne_zero : (2 : ℝ) ≠ 0)] using h.const_mul 2
+
 private lemma exponential_of_dissipation {ι υ : Type*} [Fintype ι] [Fintype υ]
     (A P : Matrix ι ι ℝ) (B : Matrix ι υ ℝ) (C : Matrix υ ι ℝ) (γ : ℝ)
     (hPs : Pᵀ = P) (hP : P.PosDef)
@@ -411,21 +422,8 @@ private lemma exponential_of_dissipation {ι υ : Type*} [Fintype ι] [Fintype �
   refine ⟨Real.sqrt (u / l), δ / u / 2, Real.sqrt_pos.2 (div_pos hu hl), by positivity,
     fun e w he hw t ht => ?_⟩
   let v (t : ℝ) := e t ⬝ᵥ (P *ᵥ e t)
-  let d (t : ℝ) := A *ᵥ e t + B *ᵥ w t
-  have hderiv (t : ℝ) (ht : 0 ≤ t) :
-      HasDerivAt v (2 * ((P *ᵥ e t) ⬝ᵥ d t)) t := by
-    have hd : HasDerivAt (fun s => P *ᵥ e s) (P *ᵥ d t) t := by
-      exact P.mulVecLin.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt t (he t ht)
-    have h := HasDerivAt.fun_sum (u := Finset.univ)
-      (A := fun i s => e s i * (P *ᵥ e s) i)
-      (A' := fun i => d t i * (P *ᵥ e t) i + e t i * (P *ᵥ d t) i)
-      (fun i _ => (hasDerivAt_pi.mp (he t ht) i).mul (hasDerivAt_pi.mp hd i))
-    have h' : HasDerivAt v (d t ⬝ᵥ (P *ᵥ e t) + e t ⬝ᵥ (P *ᵥ d t)) t := by
-      simpa only [v, dotProduct, Finset.sum_add_distrib] using h
-    apply h'.congr_deriv
-    rw [dotProduct_mulVec (e t) P, ← mulVec_transpose, hPs, dotProduct_comm (d t), two_mul]
   have hdecay := le_exp_mul_of_hasDerivWithinAt_Ici
-    (fun s hs => (hderiv s hs).hasDerivWithinAt) (a := δ / u) (by
+    (fun s hs => (hasDerivAt_quadratic_energy hPs (he s hs)).hasDerivWithinAt) (a := δ / u) (by
       intro s hs
       have hdiss := dissipation (A := A) B C γ hPs (e s) (w s)
       have hneg := (hRbd (e s)).1
@@ -680,19 +678,13 @@ private lemma map_real_gram {ι κ : Type*} [Fintype κ] (M : Matrix ι κ ℝ) 
 
 private lemma trace_gram_nonneg {ι κ : Type*} [Fintype ι] [Fintype κ] (M : Matrix ι κ ℝ) :
     0 ≤ trace (M * Mᵀ) := by
-  apply Finset.sum_nonneg
-  intro i _
-  exact Finset.sum_nonneg fun j _ => mul_self_nonneg (M i j)
+  simpa only [conjTranspose_eq_transpose_of_trivial] using
+    (posSemidef_self_mul_conjTranspose M).trace_nonneg
 
 private lemma trace_gram_zero {ι κ : Type*} [Fintype ι] [Fintype κ] {M : Matrix ι κ ℝ}
     (h : trace (M * Mᵀ) = 0) : M = 0 := by
-  have hsum : (∑ i, ∑ j, M i j * M i j) = 0 := h
-  have hi := (Finset.sum_eq_zero_iff_of_nonneg
-    (fun i _ => Finset.sum_nonneg (fun j _ => mul_self_nonneg (M i j)))).mp hsum
-  ext i j
-  have hj := (Finset.sum_eq_zero_iff_of_nonneg
-    (fun j _ => mul_self_nonneg (M i j))).mp (hi i (Finset.mem_univ _)) j (Finset.mem_univ _)
-  simpa using hj
+  apply trace_mul_conjTranspose_self_eq_zero_iff.mp
+  rwa [conjTranspose_eq_transpose_of_trivial]
 
 private lemma trace_gram_unitary {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
     (M : Matrix ι κ ℝ) (V : unitaryGroup κ ℂ) :
@@ -808,6 +800,17 @@ private lemma harmonic_gram_bound {ι υ κ : Type*} [Fintype ι] [Fintype υ] [
 private noncomputable def symmetrize {κ : Type*} (M : Matrix κ κ ℝ) : Matrix κ κ ℝ :=
   (1 / 2 : ℝ) • (M + Mᵀ)
 
+/-- Symmetrization preserves sums of real square matrices. -/
+private lemma symmetrize_add {κ : Type*} (M N : Matrix κ κ ℝ) :
+    symmetrize (M + N) = symmetrize M + symmetrize N := by
+  simp only [symmetrize, transpose_add, smul_add]
+  abel
+
+/-- Symmetrization commutes with real scalar multiplication of real square matrices. -/
+private lemma symmetrize_smul {κ : Type*} (a : ℝ) (M : Matrix κ κ ℝ) :
+    symmetrize (a • M) = a • symmetrize M := by
+  simp [symmetrize, transpose_smul, smul_add, smul_smul, mul_comm]
+
 private lemma symmetrize_eq {κ : Type*} {M : Matrix κ κ ℝ} (h : Mᵀ = M) :
     symmetrize M = M := by
   rw [symmetrize, h, ← two_smul ℝ, smul_smul]
@@ -851,25 +854,15 @@ private lemma positive_cone_open {κ : Type*} [Finite κ] :
     rw [star_trivial, he, mulVec_smul, smul_dotProduct, dotProduct_smul]
     exact mul_pos hn (mul_pos hn hp)
 
-private lemma positive_cone_convex {κ : Type*} [Finite κ] :
+private lemma positive_cone_convex {κ : Type*} :
     Convex ℝ {M : Matrix κ κ ℝ | (symmetrize M).PosDef} := by
-  let := Fintype.ofFinite κ
   intro M hM N hN a b ha hb hab
-  refine PosDef.of_dotProduct_mulVec_pos
-    (by simpa only [IsHermitian, conjTranspose_eq_transpose_of_trivial] using
-      symmetrize_transpose (a • M + b • N)) ?_
-  intro v hv
-  have h₁ := (posDef_iff_dotProduct_mulVec.mp hM).2 hv
-  have h₂ := (posDef_iff_dotProduct_mulVec.mp hN).2 hv
-  have he : symmetrize (a • M + b • N) = a • symmetrize M + b • symmetrize N := by
-    simp only [symmetrize, transpose_add, transpose_smul, smul_add, smul_smul]
-    rw [mul_comm (1 / 2 : ℝ) a, mul_comm (1 / 2 : ℝ) b]
-    abel
-  rw [he, add_mulVec, dotProduct_add, smul_mulVec, smul_mulVec, dotProduct_smul, dotProduct_smul]
+  change (symmetrize (a • M + b • N)).PosDef
+  rw [symmetrize_add, symmetrize_smul, symmetrize_smul]
   rcases ha.eq_or_lt with rfl | ha'
-  · simp only [zero_smul, zero_add] at hab ⊢
-    simpa only [hab, one_smul] using h₂
-  · exact add_pos_of_pos_of_nonneg (mul_pos ha' h₁) (mul_nonneg hb h₂.le)
+  · rw [zero_add] at hab
+    simpa only [zero_smul, zero_add, hab, one_smul] using (show (symmetrize N).PosDef from hN)
+  · exact (PosDef.smul hM ha').add_posSemidef ((PosDef.posSemidef hN).smul hb)
 
 private lemma trace_dual_matrix {κ : Type*} [Fintype κ] [DecidableEq κ]
     (g : Matrix κ κ ℝ →ₗ[ℝ] ℝ) (M : Matrix κ κ ℝ) :
@@ -911,29 +904,29 @@ private lemma separation_for_certificate {κ W : Type*} [Fintype κ]
     geometric_hahn_banach_open positive_cone_convex positive_cone_open hF hd
   -- Scaling inside the cone and along the affine space makes zero a separating level.
   have hscaled (c : ℝ) (hc : 0 < c) {M : Matrix κ κ ℝ} (hM : M ∈ S) : c • M ∈ S := by
-    have he : symmetrize (c • M) = c • symmetrize M := by
-      simp [symmetrize, smul_add, smul_smul, mul_comm]
     change (symmetrize (c • M)).PosDef
-    rw [he]
-    exact PosDef.of_dotProduct_mulVec_pos
-      (by simp [IsHermitian, conjTranspose_eq_transpose_of_trivial, transpose_smul,
-        symmetrize_transpose])
-      (fun v hv => by
-        rw [smul_mulVec, dotProduct_smul]
-        exact mul_pos hc ((posDef_iff_dotProduct_mulVec.mp hM).2 hv))
+    rw [symmetrize_smul]
+    exact PosDef.smul hM hc
   have hI : (1 : Matrix κ κ ℝ) ∈ S := by
     change (symmetrize (1 : Matrix κ κ ℝ)).PosDef
     rw [symmetrize_eq transpose_one]
     exact PosDef.one
+  -- Extend each upper bound to the closed cone by perturbing M by tI.
+  have bound_on_psd {b : ℝ} (hb : ∀ M ∈ S, f M ≤ b) {M : Matrix κ κ ℝ}
+      (hM : M.PosSemidef) : f M ≤ b := by
+    have hc : Continuous (fun t : ℝ => f (M + t • (1 : Matrix κ κ ℝ))) :=
+      f.continuous.comp (continuous_const.add (continuous_id.smul continuous_const))
+    have hlim : Tendsto (fun t : ℝ => f (M + t • (1 : Matrix κ κ ℝ)))
+        (𝓝[>] 0) (𝓝 (f M)) := by
+      simpa using (hc.continuousAt.continuousWithinAt (x := (0 : ℝ)) (s := Ioi 0)).tendsto
+    apply le_of_tendsto hlim
+    filter_upwards [eventually_mem_nhdsWithin] with t ht
+    have hp := PosDef.posSemidef_add hM (PosDef.one.smul (show 0 < t from ht))
+    apply hb
+    change (symmetrize (M + t • (1 : Matrix κ κ ℝ))).PosDef
+    rwa [symmetrize_eq (by simpa using hp.isHermitian.eq)]
   have ha : 0 ≤ a := by
-    have hc : Continuous (fun t : ℝ => f (t • (1 : Matrix κ κ ℝ))) :=
-      f.continuous.comp (continuous_id.smul continuous_const)
-    have ht : Tendsto (fun t : ℝ => f (t • (1 : Matrix κ κ ℝ))) (𝓝[>] 0) (𝓝 0) := by
-      have h : Tendsto _ (𝓝[>] (0 : ℝ)) (𝓝 _) :=
-        hc.continuousAt.continuousWithinAt (x := (0 : ℝ)) (s := Ioi 0)
-      simpa using h
-    exact le_of_tendsto ht (eventually_mem_nhdsWithin.mono fun t ht =>
-      (hf _ (hscaled t ht hI)).le)
+    simpa using bound_on_psd (fun M hM => (hf M hM).le) PosSemidef.zero
   have hfcone {M : Matrix κ κ ℝ} (hM : M ∈ S) : f M ≤ 0 := by
     by_contra! hpos
     have h := hf _ (hscaled ((a + 1) / f M) (div_pos (by linarith) hpos) hM)
@@ -947,14 +940,8 @@ private lemma separation_for_certificate {κ W : Type*} [Fintype κ]
     linarith
   let symm : Matrix κ κ ℝ →ₗ[ℝ] Matrix κ κ ℝ :=
     { toFun := symmetrize
-      map_add' := by
-        intro x y
-        simp only [symmetrize, transpose_add, smul_add]
-        abel
-      map_smul' := by
-        intro c x
-        change symmetrize (c • x) = c • symmetrize x
-        simp [symmetrize, transpose_smul, smul_add, smul_smul, mul_comm] }
+      map_add' := symmetrize_add
+      map_smul' := symmetrize_smul }
   let g : Matrix κ κ ℝ →ₗ[ℝ] ℝ := (-f).toLinearMap.comp symm
   let X : Matrix κ κ ℝ := of fun i j => g (Matrix.single j i 1)
   have htr (M : Matrix κ κ ℝ) : g M = trace (X * M) := trace_dual_matrix g M
@@ -968,34 +955,8 @@ private lemma separation_for_certificate {κ W : Type*} [Fintype κ]
     · simpa only [IsHermitian, conjTranspose_eq_transpose_of_trivial] using hXt
     let M := vecMulVec v v
     have hMt : Mᵀ = M := by ext i j; exact mul_comm _ _
-    have hvv : ∀ (z : κ → ℝ), z ⬝ᵥ (M *ᵥ z) = (z ⬝ᵥ v) ^ 2 := by
-      intro z
-      rw [vecMulVec_mulVec, dotProduct_smul]
-      change (z ⬝ᵥ v) * (v ⬝ᵥ z) = (z ⬝ᵥ v) ^ 2
-      rw [dotProduct_comm v z, sq]
-    -- Test the separating functional on positive definite perturbations of vvᵀ.
-    have hlim : Tendsto (fun t : ℝ => f (M + t • (1 : Matrix κ κ ℝ)))
-        (𝓝[>] 0) (𝓝 (f M)) := by
-      have hc : Continuous (fun t : ℝ => f (M + t • (1 : Matrix κ κ ℝ))) :=
-        f.continuous.comp (continuous_const.add (continuous_id.smul continuous_const))
-      have h : Tendsto _ (𝓝[>] (0 : ℝ)) (𝓝 _) :=
-        hc.continuousAt.continuousWithinAt (x := (0 : ℝ)) (s := Ioi 0)
-      simpa using h
-    have hfM : f M ≤ 0 := le_of_tendsto hlim (eventually_mem_nhdsWithin.mono fun t ht => by
-      apply hfcone
-      change (symmetrize (M + t • (1 : Matrix κ κ ℝ))).PosDef
-      have hsym : (M + t • (1 : Matrix κ κ ℝ))ᵀ = M + t • 1 := by
-        rw [transpose_add, transpose_smul, transpose_one, hMt]
-      rw [symmetrize_eq hsym]
-      refine PosDef.of_dotProduct_mulVec_pos
-        (by simpa only [IsHermitian, conjTranspose_eq_transpose_of_trivial] using hsym) ?_
-      intro z hz
-      rw [star_trivial, add_mulVec, dotProduct_add, hvv, smul_mulVec, one_mulVec,
-        dotProduct_smul]
-      have hzz : 0 < z ⬝ᵥ z := lt_of_le_of_ne
-        (Finset.sum_nonneg (fun i _ => mul_self_nonneg (z i)))
-        (Ne.symm (dotProduct_self_eq_zero.not.mpr hz))
-      exact add_pos_of_nonneg_of_pos (sq_nonneg _) (mul_pos ht hzz))
+    have hfM : f M ≤ 0 := bound_on_psd (fun _ => hfcone) (by
+      simpa only [star_trivial] using posSemidef_vecMulVec_self_star v)
     have hq : trace (X * M) = v ⬝ᵥ (X *ᵥ v) := by
       rw [mul_vecMulVec, trace_vecMulVec, dotProduct_comm]
     rw [star_trivial, ← hq, ← htr, hg, symmetrize_eq hMt]
@@ -1049,19 +1010,15 @@ private noncomputable def certificateLinear {ι υ : Type*} [Fintype ι]
   toFun P := fromBlocks (-(Aᵀ * symmetrize P + symmetrize P * A))
     (-(symmetrize P * B)) (-(Bᵀ * symmetrize P)) 0
   map_add' P Q := by
-    have hs : symmetrize (P + Q) = symmetrize P + symmetrize Q := by
-      simp only [symmetrize, transpose_add, smul_add]
-      abel
     change fromBlocks (-(Aᵀ * symmetrize (P + Q) + symmetrize (P + Q) * A))
       (-(symmetrize (P + Q) * B)) (-(Bᵀ * symmetrize (P + Q))) (0 : Matrix υ υ ℝ) = _
-    rw [fromBlocks_add, hs, Matrix.mul_add, Matrix.add_mul, Matrix.add_mul, Matrix.mul_add]
+    rw [fromBlocks_add, symmetrize_add, Matrix.mul_add, Matrix.add_mul, Matrix.add_mul,
+      Matrix.mul_add]
     congr 1 <;> abel
   map_smul' a P := by
-    have hs : symmetrize (a • P) = a • symmetrize P := by
-      simp [symmetrize, transpose_smul, smul_add, smul_smul, mul_comm]
     change fromBlocks (-(Aᵀ * symmetrize (a • P) + symmetrize (a • P) * A))
       (-(symmetrize (a • P) * B)) (-(Bᵀ * symmetrize (a • P))) (0 : Matrix υ υ ℝ) = _
-    rw [RingHom.id_apply, fromBlocks_smul, hs]
+    rw [RingHom.id_apply, fromBlocks_smul, symmetrize_smul]
     simp only [Matrix.mul_smul, Matrix.smul_mul, ← smul_add, smul_neg, smul_zero]
 
 private lemma trace_certificateLinear {ι υ κ : Type*} [Fintype ι] [Fintype υ] [Fintype κ]
@@ -1076,13 +1033,7 @@ private lemma trace_certificateLinear {ι υ κ : Type*} [Fintype ι] [Fintype �
   rw [fromBlocks_multiply, trace_blocks]
   simp only [Matrix.mul_zero, add_zero, Matrix.mul_neg, trace_add, trace_neg, Matrix.mul_add,
     Matrix.add_mul, transpose_add, transpose_mul]
-  have ha : trace (E * Eᵀ * (Q * A)) = trace (A * E * Eᵀ * Q) := by
-    rw [← Matrix.mul_assoc, trace_mul_comm _ A]
-    simp only [Matrix.mul_assoc]
-  have hb : trace (U * Eᵀ * (Q * B)) = trace (B * U * Eᵀ * Q) := by
-    rw [← Matrix.mul_assoc, trace_mul_comm _ B]
-    simp only [Matrix.mul_assoc]
-  rw [ha, hb]
+  rw [trace_mul_cycle' (E * Eᵀ) Q A, trace_mul_cycle' (U * Eᵀ) Q B]
   simp only [Q, Matrix.mul_assoc]
   ring
 
@@ -1158,10 +1109,8 @@ private lemma frequency_affine_certificate {ι υ : Type*} [Fintype ι] [Fintype
       rw [fromBlocks_multiply, trace_blocks]
       simp only [Matrix.mul_zero, add_zero, zero_add, Matrix.mul_one, Matrix.mul_neg,
         mul_smul_comm, trace_neg, trace_smul, smul_eq_mul, transpose_mul]
-      have he : trace (E * Eᵀ * (Cᵀ * C)) = trace (C * E * (Eᵀ * Cᵀ)) := by
-        rw [← Matrix.mul_assoc, trace_mul_comm _ C]
-        simp only [Matrix.mul_assoc]
-      rw [he]
+      rw [trace_mul_cycle' (E * Eᵀ) Cᵀ C]
+      simp only [Matrix.mul_assoc]
       ring
     have hq' : (γ * q) ^ 2 < 1 := by
       have hlt : γ * q < 1 := by simpa [mul_comm γ q] using (lt_div_iff₀ hγ).mp hq₁
@@ -1185,22 +1134,14 @@ private lemma frequency_affine_certificate {ι υ : Type*} [Fintype ι] [Fintype
          linarith [hA μ hμ, hA ν hν]) (D := 1) transpose_one
     have hE₀ : E = 0 := by
       apply trace_gram_zero
-      have hh := congrArg (fun M => trace (M * P)) hK
-      change trace (K * P) = trace (0 * P) at hh
-      simp only [K, Y, hU₀, Matrix.mul_zero, add_zero, zero_mul, trace_zero,
-        Matrix.add_mul, transpose_mul, trace_add] at hh
-      have he : trace (E * Eᵀ * (Aᵀ * P + P * A)) = trace (K * P) := by
-        have hc : trace (E * Eᵀ * (P * A)) = trace (A * E * Eᵀ * P) := by
-          rw [← Matrix.mul_assoc, trace_mul_comm _ A]
-          simp only [Matrix.mul_assoc]
-        rw [Matrix.mul_add, trace_add, hc]
-        simp only [K, Y, hU₀, Matrix.mul_zero, add_zero, Matrix.add_mul,
-          transpose_mul, trace_add, Matrix.mul_assoc]
-        ac_rfl
-      rw [hP, Matrix.mul_one] at he
-      rw [he]
-      simpa only [K, Y, hU₀, Matrix.mul_zero, add_zero, Matrix.add_mul, transpose_mul,
-        trace_add] using hh
+      calc
+        _ = trace (E * Eᵀ * (Aᵀ * P + P * A)) := by rw [hP, Matrix.mul_one]
+        _ = trace (K * P) := by
+          rw [Matrix.mul_add, trace_add, trace_mul_cycle' (E * Eᵀ) P A]
+          simp only [K, Y, hU₀, Matrix.mul_zero, add_zero, Matrix.add_mul,
+            transpose_mul, trace_add, Matrix.mul_assoc]
+          exact add_comm _ _
+        _ = 0 := by rw [hK, zero_mul, trace_zero]
     apply hX₀
     rw [hXb, hE₀, hU₀]
     simp
@@ -1244,18 +1185,8 @@ private lemma certificate_posDef_of_hurwitz {ι υ : Type*} [Fintype ι] [Fintyp
     have hh := congrArg (fun y => (NormedSpace.exp (t • A))⁻¹ *ᵥ y) h
     have hi := (isUnit_iff_isUnit_det _).mp (Matrix.isUnit_exp (t • A))
     exact hv (by simpa [x, mulVec_mulVec, nonsing_inv_mul _ hi] using hh)
-  have hder (t : ℝ) : HasDerivAt V (2 * ((P *ᵥ x t) ⬝ᵥ (A *ᵥ x t))) t := by
-    have hp := P.mulVecLin.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt t (hdx t)
-    have h := HasDerivAt.fun_sum (u := Finset.univ)
-      (A := fun i s => x s i * (P *ᵥ x s) i)
-      (A' := fun i => (A *ᵥ x t) i * (P *ᵥ x t) i + x t i * (P *ᵥ (A *ᵥ x t)) i)
-      (fun i _ => (hasDerivAt_pi.mp (hdx t) i).mul (hasDerivAt_pi.mp hp i))
-    rw [Finset.sum_add_distrib] at h
-    apply h.congr_deriv
-    change (A *ᵥ x t) ⬝ᵥ (P *ᵥ x t) + x t ⬝ᵥ (P *ᵥ (A *ᵥ x t)) = _
-    rw [dotProduct_mulVec (x t) P, ← mulVec_transpose, hs, dotProduct_comm (A *ᵥ x t), two_mul]
   have hneg (t : ℝ) : deriv V t < 0 := by
-    rw [(hder t).deriv]
+    rw [(hasDerivAt_quadratic_energy hs (hdx t)).deriv]
     have h := hP.dotProduct_mulVec_pos (hne t)
     rw [star_trivial, neg_mulVec, dotProduct_neg] at h
     have hd := dissipation (A := A) B C γ hs (x t) 0
