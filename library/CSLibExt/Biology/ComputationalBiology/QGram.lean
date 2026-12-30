@@ -106,26 +106,18 @@ inductive Related (q : ℕ) : List α → List α → Prop where
 private theorem kmers_split {α : Type*} (p : ℕ) (s : List α) (a : ℕ)
     (ha : a + p ≤ s.length) :
     kmers (p + 1) s = kmers (p + 1) (s.take (a + p)) ++ kmers (p + 1) (s.drop a) := by
-  have hlen : (kmers (p + 1) (s.take (a + p))).length = a := by
-    simp only [kmers, List.length_map, List.length_range, List.length_take,
-      Nat.min_eq_left ha]
+  have hn : s.length + 1 - (p + 1) = a + ((s.drop a).length + 1 - (p + 1)) := by
+    simp only [List.length_drop]
     omega
-  apply List.ext_getElem
-  · simp only [kmers, List.length_map, List.length_range, List.length_append,
-      List.length_take, List.length_drop, Nat.min_eq_left ha]
+  have hl : (s.take (a + p)).length + 1 - (p + 1) = a := by
+    simp only [List.length_take]
     omega
-  · intro i hi hj
-    by_cases h : i < a
-    · rw [List.getElem_append_left (by simpa only [hlen] using h)]
-      simp only [kmers, List.getElem_map, List.getElem_range, List.drop_take,
-        List.take_take]
-      congr 1
-      omega
-    · rw [List.getElem_append_right (by simp only [hlen]; omega)]
-      simp only [hlen]
-      simp only [kmers, List.getElem_map, List.getElem_range, List.drop_drop]
-      congr 2
-      omega
+  simp only [kmers, hn, hl, List.range_add, List.map_append, List.map_map]
+  congr 1
+  · refine List.map_congr_left fun i hi => ?_
+    have := List.mem_range.mp hi
+    rw [List.drop_take, List.take_take, Nat.min_eq_left (by omega)]
+  · simp only [Function.comp_def, List.drop_drop]
 
 private theorem composition_length {α : Type*} (q : ℕ) (s t : List α)
     (hs : q ≤ s.length) (ht : q ≤ t.length)
@@ -160,84 +152,45 @@ private theorem grams_append {α : Type*} (p : ℕ) (v A B : List α) (hv : v.le
   rw [ht, ← List.append_assoc, hd] at h
   simpa only [List.append_assoc, state] using h
 
-private theorem backward_closed {V : Type*} (P : V → Prop) (u : V) (W : List V)
-    (h : ∀ e ∈ (u :: W).zip W, P e.2 → P e.1)
-    (hx : ∃ x ∈ u :: W, P x) : P u := by
-  induction W generalizing u with
-  | nil => simpa using hx
-  | cons v W ih =>
-    obtain ⟨x, hx, hp⟩ := hx
-    rcases List.mem_cons.mp hx with rfl | hx
-    · exact hp
-    · have ht : ∀ e ∈ (v :: W).zip W, P e.2 → P e.1 := by
-        intro e he
-        exact h e (by simpa only [List.zip_cons_cons] using
-          List.mem_cons_of_mem (u, v) he)
-      exact h (u, v) (by simp) (ih v ht ⟨x, hx, hp⟩)
+/-- For `i + 1 < W.length`, the pair `(W[i], W[i + 1])` is a step of the walk `W`. -/
+private theorem step_mem {V : Type*} {W : List V} {i : ℕ} (hi : i + 1 < W.length) :
+    (W[i], W[i + 1]) ∈ W.zip W.tail :=
+  List.mem_iff_getElem.mpr ⟨i, by simp; omega, by simp⟩
 
+/-- Every step `e ∈ W.zip W.tail` of the walk `W` is `(W[i], W[i + 1])` for some `i` with
+`i + 1 < W.length`. -/
+private theorem exists_step {V : Type*} {W : List V} {e : V × V} (he : e ∈ W.zip W.tail) :
+    ∃ i, ∃ hi : i + 1 < W.length, (W[i], W[i + 1]) = e := by
+  obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp he
+  simp only [List.length_zip, List.length_tail] at hi
+  exact ⟨i, by omega, by simp⟩
+
+/-- Let the walks `S` and `T` have the same steps up to order, let `T` have at least two vertices,
+and let the first step of `T` be the step of `S` at `c`, where `c + 1 < S.length`, and differ from
+the first step of `S`. Then a vertex of `S` at some `b ≤ c` recurs at some `d > c`. Go back along
+`T` from an occurrence of the first step of `S` to `T[1] = S[c + 1]`: each vertex met is an `S[b]`
+with `b ≤ c` until a recurrence appears. -/
 private theorem crossing {V : Type*} (S T : List V) (c : ℕ)
-    (hc : c + 1 < S.length) (hc0 : 0 < c) (hT : 1 < T.length)
+    (hc : c + 1 < S.length) (hT : 1 < T.length)
     (hp : (S.zip S.tail).Perm (T.zip T.tail))
     (hfirst : (T[0], T[1]) = (S[c], S[c + 1]))
     (hdiff : (S[0], S[1]) ≠ (T[0], T[1])) :
     ∃ b d, ∃ hb : b ≤ c, ∃ hd : c < d, ∃ hdl : d < S.length,
       S[b]'(by omega) = S[d]'hdl := by
-  classical
-  by_contra hcross
-  have hn : ∀ b (hb : b ≤ c) d (hd : c < d) (hdl : d < S.length), S[b] ≠ S[d] := by
-    intro b hb d hd hdl he
-    exact hcross ⟨b, d, hb, hd, hdl, he⟩
-  let P : V → Prop := fun v => v ∈ S.take (c + 1)
-  have hclose : ∀ e ∈ S.zip S.tail, P e.2 → P e.1 := by
-    intro e he hdest
-    obtain ⟨i, hi, hei⟩ := List.mem_iff_getElem.mp he
-    have hil : i + 1 < S.length := by
-      simp only [List.length_zip, List.length_tail] at hi
-      omega
-    have heq : e = (S[i], S[i + 1]) := by
-      simpa only [List.getElem_zip, List.getElem_tail] using hei.symm
-    rw [heq] at hdest ⊢
-    obtain ⟨b, hb, hbe⟩ := List.mem_iff_getElem.mp hdest
-    have hbc : b ≤ c := by simp only [List.length_take] at hb; omega
-    have hbe' : S[b] = S[i + 1] := by simpa only [List.getElem_take] using hbe
-    have hic : i < c := by
-      by_contra hic
-      exact hn b hbc (i + 1) (by omega) hil hbe'
-    exact List.mem_iff_getElem.mpr ⟨i, by simp; omega, by simp⟩
-  have hcloseT : ∀ e ∈ T.zip T.tail, P e.2 → P e.1 :=
-    fun e he => hclose e (hp.mem_iff.mpr he)
-  cases T with
-  | nil => simp at hT
-  | cons u T =>
-    cases T with
-    | nil => simp at hT
-    | cons v T =>
-      have hv : v = S[c + 1] := congrArg Prod.snd hfirst
-      have hf : (S[0], S[1]) ∈ (v :: T).zip T := by
-        have hm : (S[0], S[1]) ∈ S.zip S.tail := by
-          apply List.mem_iff_getElem.mpr
-          refine ⟨0, by simp; omega, ?_⟩
-          simp
-        have hm' := hp.mem_iff.mp hm
-        simp only [List.tail_cons, List.zip_cons_cons, List.mem_cons] at hm'
-        exact hm'.resolve_left hdiff
-      obtain ⟨i, hi, he⟩ := List.mem_iff_getElem.mp hf
-      have hmem : S[0] ∈ v :: T := by
-        have he' := congrArg Prod.fst he
-        simp only [List.getElem_zip] at he'
-        rw [← he']
-        exact List.getElem_mem _
-      have ht : ∀ e ∈ (v :: T).zip T, P e.2 → P e.1 := by
-        intro e he
-        exact hcloseT e (by simpa only [List.tail_cons, List.zip_cons_cons] using
-          List.mem_cons_of_mem (u, v) he)
-      have hzero : P S[0] := by
-        exact List.mem_iff_getElem.mpr ⟨0, by simp; omega, by simp⟩
-      have hPv : P v := backward_closed P v T ht ⟨S[0], hmem, hzero⟩
-      rw [hv] at hPv
-      obtain ⟨b, hb, hbe⟩ := List.mem_iff_getElem.mp hPv
-      have hbc : b ≤ c := by simp only [List.length_take] at hb; omega
-      exact hn b hbc (c + 1) (by omega) hc (by simpa only [List.getElem_take] using hbe)
+  have back (i : ℕ) (hi : i + 1 < T.length) (b : ℕ) (hb : b ≤ c) (hbi : S[b] = T[i + 1]) :
+      ∃ b d, ∃ hb : b ≤ c, ∃ hd : c < d, ∃ hdl : d < S.length,
+        S[b]'(by omega) = S[d]'hdl := by
+    induction i generalizing b with
+    | zero => exact ⟨b, c + 1, hb, by omega, hc, hbi.trans (congrArg Prod.snd hfirst)⟩
+    | succ i ih =>
+      obtain ⟨j, hj, he⟩ := exists_step (hp.mem_iff.mpr (step_mem hi))
+      by_cases hjc : j ≤ c
+      · exact ih (by omega) j hjc (congrArg Prod.fst he)
+      · exact ⟨b, j + 1, hb, by omega, hj, hbi.trans (congrArg Prod.snd he).symm⟩
+  obtain ⟨i, hi, he⟩ := exists_step (hp.mem_iff.mp (step_mem (i := 0) (by omega)))
+  cases i with
+  | zero => exact absurd he.symm hdiff
+  | succ i => exact back i (by omega) 0 (by omega) (congrArg Prod.fst he).symm
 
 private theorem grams_exchange {α : Type*} (p : ℕ) (u B C D E : List α)
     (hu : u.length = p) (hC : state (state u B) C = u)
@@ -388,8 +341,9 @@ private theorem rotate_length {α : Type*} (q : ℕ) (s : List α) (k : ℕ)
   simp only [rotate, vertexAt, List.length_append, List.length_take, List.length_drop]
   omega
 
-private theorem related_length {α : Type*} (q : ℕ) (s t : List α)
-    (h : Related q s t) : s.length = t.length := by
+/-- Strings related by transpositions and rotations have the same length. -/
+public theorem Related.length_eq {q : ℕ} {s t : List α} (h : Related q s t) :
+    s.length = t.length := by
   induction h with
   | refl => rfl
   | symm _ _ _ ih => exact ih.symm
@@ -397,26 +351,17 @@ private theorem related_length {α : Type*} (q : ℕ) (s t : List α)
   | transp s a b c d hab hbc hcd hd _ _ => exact (transpose_length q s a b c d hab hbc hcd hd).symm
   | rot s k hk _ => exact (rotate_length q s k hk).symm
 
-private theorem related_perm {α : Type*} (q : ℕ) (hq : 2 ≤ q) (s t : List α)
-    (h : Related q s t) : (kmers q s).Perm (kmers q t) := by
-  induction h with
-  | refl => exact List.Perm.refl _
-  | symm _ _ _ ih => exact ih.symm
-  | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.trans ih₂
-  | transp s a b c d hab hbc hcd hd hac hbd =>
-    exact transpose_perm q hq s a b c d hab hbc hcd hd hac hbd
-  | rot s k hk hclosed => exact rotate_perm q hq s k hk hclosed
-
-/-- Strings related by transpositions and rotations have the same length. -/
-public theorem Related.length_eq {q : ℕ} {s t : List α} (h : Related q s t) :
-    s.length = t.length :=
-  related_length q s t h
-
 /-- For a gram length `q ≥ 2`, strings related by transpositions and rotations have the same
 q-gram multiset. -/
 public theorem Related.qGramMultiset_eq {q : ℕ} (hq : 2 ≤ q) {s t : List α}
-    (h : Related q s t) : qGramMultiset q s = qGramMultiset q t :=
-  Multiset.coe_eq_coe.mpr (related_perm q hq s t h)
+    (h : Related q s t) : qGramMultiset q s = qGramMultiset q t := by
+  induction h with
+  | refl => rfl
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+  | transp s a b c d hab hbc hcd hd hac hbd =>
+    exact Multiset.coe_eq_coe.mpr (transpose_perm q hq s a b c d hab hbc hcd hd hac hbd)
+  | rot s k hk hclosed => exact Multiset.coe_eq_coe.mpr (rotate_perm q hq s k hk hclosed)
 
 private theorem walk_map_fst {V : Type*} (W : List V) :
     (W.zip W.tail).map Prod.fst = W.dropLast := by
@@ -547,9 +492,8 @@ private theorem improve_prefix {α : Type*} (q : ℕ) (hq : 2 ≤ q) (s t : List
     ∃ u, Related q s u ∧ u.take (q - 1 + a + 1) = t.take (q - 1 + a + 1) := by
   let W := kmers (q - 1) (s.drop a)
   let Z := kmers (q - 1) (t.drop a)
-  have hW : 1 < W.length := by
+  have hW : W.length = s.length - a + 1 - (q - 1) := by
     simp only [W, kmers, List.length_map, List.length_range, List.length_drop]
-    omega
   have hZ : 1 < Z.length := by
     simp only [Z, kmers, List.length_map, List.length_range, List.length_drop]
     omega
@@ -560,58 +504,26 @@ private theorem improve_prefix {α : Type*} (q : ℕ) (hq : 2 ≤ q) (s t : List
     walk_vertex q s a i hi
   have hgetZ (i : ℕ) (hi : i < Z.length) : Z[i] = vertexAt q t (a + i) :=
     walk_vertex q t a i hi
-  have hstart : W[0] = Z[0] := by
-    rw [hgetW 0 (by omega), hgetZ 0 (by omega)]
-    simpa only [Nat.add_zero] using prefix_vertex q s t a hpre
-  have hmem : (Z[0], Z[1]) ∈ W.zip W.tail := by
-    apply hpe.mem_iff.mpr
-    apply List.mem_iff_getElem.mpr
-    refine ⟨0, by simp only [List.length_zip, List.length_tail]; omega, ?_⟩
-    simp only [List.getElem_zip, List.getElem_tail, Nat.zero_add]
-  obtain ⟨c, hc, he⟩ := List.mem_iff_getElem.mp hmem
-  have hcW : c + 1 < W.length := by
-    simp only [List.length_zip, List.length_tail] at hc
-    omega
-  have he' : (Z[0], Z[1]) = (W[c], W[c + 1]) := by
-    simpa only [List.getElem_zip, List.getElem_tail] using he.symm
-  have hcS : a + c + q ≤ s.length := by
-    simp only [W, kmers, List.length_map, List.length_range, List.length_drop] at hcW
-    omega
-  have hnext : (s.drop (q - 1))[a + c]'(by simp; omega) = t[q - 1 + a]'(by omega) := by
-    apply next_letter q hq s t a c hcS ht
-    have h := congrArg Prod.snd he'.symm
-    rw [hgetW (c + 1) (by omega), hgetZ 1 (by omega)] at h
-    simpa only [Nat.add_assoc] using h
+  have hnext (c : ℕ) (hc : c + 1 < W.length) (h : W[c + 1] = Z[1]) :
+      (s.drop (q - 1))[a + c]'(by simp; omega) = t[q - 1 + a]'(by omega) := by
+    rw [hgetW, hgetZ] at h
+    exact next_letter q hq s t a c (by omega) ht h
+  obtain ⟨c, hc, he⟩ := exists_step (hpe.mem_iff.mpr (step_mem hZ))
   by_cases he0 : (W[0], W[1]) = (Z[0], Z[1])
-  · refine ⟨s, Related.refl s, ?_⟩
-    apply extend_take s t (q - 1 + a) (by omega) (by omega) hpre
-    have h : vertexAt q s (a + 1) = vertexAt q t (a + 1) := by
-      have h := congrArg Prod.snd he0
-      rw [hgetW 1 (by omega), hgetZ 1 (by omega)] at h
-      exact h
-    simpa only [List.getElem_drop, Nat.add_zero, Nat.add_comm a (q - 1)] using
-      next_letter q hq s t a 0 (by omega) ht h
-  · have hc0 : 0 < c := by
-      by_contra hn
-      have hz : c = 0 := by omega
-      subst c
-      exact he0 he'.symm
-    obtain ⟨b, d, hb, hd, hdW, hbd⟩ := crossing W Z c hcW hc0 hZ hpe he' he0
-    have hds : a + d + (q - 1) ≤ s.length := by
-      simp only [W, kmers, List.length_map, List.length_range, List.length_drop] at hdW
-      omega
+  · refine ⟨s, Related.refl s, extend_take s t (q - 1 + a) (by omega) (by omega) hpre ?_⟩
+    simpa only [List.getElem_drop, Nat.add_zero] using hnext 0 (by omega) (congrArg Prod.snd he0)
+  · obtain ⟨b, d, hb, hd, hdW, hbd⟩ := crossing W Z c hc hZ hpe he.symm he0
     have hac : vertexAt q s a = vertexAt q s (a + c) := by
-      have h := hstart.trans (congrArg Prod.fst he')
-      rw [hgetW 0 (by omega), hgetW c (by omega)] at h
-      simpa only [Nat.add_zero] using h
-    have hbd' : vertexAt q s (a + b) = vertexAt q s (a + d) := by
-      rw [hgetW b (by omega), hgetW d hdW] at hbd
-      exact hbd
+      have h : W[c] = Z[0] := congrArg Prod.fst he
+      rw [hgetW, hgetZ] at h
+      exact (prefix_vertex q s t a hpre).trans h.symm
+    rw [hgetW, hgetW] at hbd
     refine ⟨transpose q s a (a + b) (a + c) (a + d),
       Related.transp s a (a + b) (a + c) (a + d) (by omega) (by omega)
-        (by omega) hds hac hbd', ?_⟩
+        (by omega) (by omega) hac hbd, ?_⟩
     rw [transpose_prefix q s a (a + b) (a + c) (a + d) (by omega) (by omega)
-      (by omega) hds, hpre, hnext, List.take_succ_eq_append_getElem (by omega)]
+      (by omega) (by omega), hpre, hnext c hc (congrArg Prod.snd he),
+      List.take_succ_eq_append_getElem (by omega)]
 
 private theorem related_same_start {α : Type*} (q : ℕ) (hq : 2 ≤ q) (s t : List α)
     (hs : q ≤ s.length) (ht : q ≤ t.length)
@@ -624,13 +536,13 @@ private theorem related_same_start {α : Type*} (q : ℕ) (hq : 2 ≤ q) (s t : 
     | zero => exact ⟨s, Related.refl s, by simpa only [Nat.add_zero] using hstart⟩
     | succ a ih =>
       obtain ⟨u, hu, hpre⟩ := ih (by omega)
-      have hulen := related_length q s u hu
+      have hulen := hu.length_eq
       have hup : (kmers q u).Perm (kmers q t) :=
-        (related_perm q hq s u hu).symm.trans hp
+        (Multiset.coe_eq_coe.mp (hu.qGramMultiset_eq hq)).symm.trans hp
       obtain ⟨v, hv, hpre'⟩ := improve_prefix q hq u t a (by omega) (by omega) hup hpre
       exact ⟨v, Related.trans s u v hu hv, hpre'⟩
   obtain ⟨u, hu, hpre⟩ := hmatch (t.length - (q - 1)) (by omega)
-  have hulen := related_length q s u hu
+  have hulen := hu.length_eq
   have hn : q - 1 + (t.length - (q - 1)) = t.length := by omega
   rw [hn, List.take_of_length_le (by omega), List.take_length] at hpre
   simpa only [hpre] using hu
@@ -640,60 +552,34 @@ private theorem composition_related {α : Type*} (q : ℕ) (hq : 2 ≤ q) (s t :
     Related q s t := by
   let W := kmers (q - 1) s
   let Z := kmers (q - 1) t
-  have hW : 1 < W.length := by
+  have hW : W.length = s.length + 1 - (q - 1) := by
     simp only [W, kmers, List.length_map, List.length_range]
-    omega
   have hZ : 1 < Z.length := by
     simp only [Z, kmers, List.length_map, List.length_range]
     omega
-  have hWne : W ≠ [] := by intro h; rw [h] at hW; simp at hW
-  have hZne : Z ≠ [] := by intro h; rw [h] at hZ; simp at hZ
   have hgetW (i : ℕ) (hi : i < W.length) : W[i] = vertexAt q s i := by
     simpa only [List.drop_zero, Nat.zero_add] using walk_vertex q s 0 i hi
-  have hgetZ (i : ℕ) (hi : i < Z.length) : Z[i] = vertexAt q t i := by
-    simpa only [List.drop_zero, Nat.zero_add] using walk_vertex q t 0 i hi
-  have hheadW : W.head hWne = s.take (q - 1) := by
-    rw [List.head_eq_getElem, hgetW 0 (by omega)]
-    rfl
-  have hheadZ : Z.head hZne = t.take (q - 1) := by
-    rw [List.head_eq_getElem, hgetZ 0 (by omega)]
-    rfl
-  have hlastW : W.getLast hWne = vertexAt q s (s.length - (q - 1)) := by
-    rw [List.getLast_eq_getElem, hgetW (W.length - 1) (by omega)]
-    congr 1
-    simp only [W, kmers, List.length_map, List.length_range]
-    omega
+  have hgetZ : Z[0] = t.take (q - 1) := walk_vertex q t 0 0 (Nat.zero_lt_of_lt hZ)
   have hpe : (W.zip W.tail).Perm (Z.zip Z.tail) := by
     rw [zip_tail_kmers q (by omega) s, zip_tail_kmers q (by omega) t]
     exact hp.map kmerEdge
-  rcases start_or_closed W Z hWne hZne hpe with hstart | ⟨hclosed, _⟩
-  · apply related_same_start q hq s t hs ht hp
-    simpa only [hheadW, hheadZ] using hstart
-  · have hclosed' : vertexAt q s 0 = vertexAt q s (s.length - (q - 1)) := by
-      simpa only [hheadW, hlastW, vertexAt, List.drop_zero] using hclosed
-    have hmem : (Z[0], Z[1]) ∈ W.zip W.tail := by
-      apply hpe.mem_iff.mpr
-      apply List.mem_iff_getElem.mpr
-      refine ⟨0, by simp only [List.length_zip, List.length_tail]; omega, ?_⟩
-      simp only [List.getElem_zip, List.getElem_tail, Nat.zero_add]
-    obtain ⟨k, hk, he⟩ := List.mem_iff_getElem.mp hmem
-    have hkW : k < W.length := by simp only [List.length_zip, List.length_tail] at hk; omega
-    have hks : k + (q - 1) ≤ s.length := by
-      simp only [W, kmers, List.length_map, List.length_range] at hkW
-      omega
-    have hv : vertexAt q s k = t.take (q - 1) := by
-      have h := congrArg Prod.fst he
-      simp only [List.getElem_zip] at h
-      rw [hgetW k hkW, hgetZ 0 (by omega)] at h
-      exact h
+  rcases start_or_closed W Z (List.ne_nil_of_length_pos (by omega))
+    (List.ne_nil_of_length_pos (by omega)) hpe with hstart | ⟨hclosed, _⟩
+  · rw [List.head_eq_getElem, List.head_eq_getElem, hgetW, hgetZ] at hstart
+    exact related_same_start q hq s t hs ht hp hstart
+  · have hlast : W.length - 1 = s.length - (q - 1) := by omega
+    rw [List.head_eq_getElem, List.getLast_eq_getElem, hgetW, hgetW, hlast] at hclosed
+    obtain ⟨k, hk, he⟩ := exists_step (hpe.mem_iff.mpr (step_mem hZ))
+    have hks : k + (q - 1) ≤ s.length := by omega
+    have hv : W[k] = Z[0] := congrArg Prod.fst he
+    rw [hgetW, hgetZ] at hv
     have hrlen := rotate_length q s k hks
     have hrstart : (rotate q s k).take (q - 1) = t.take (q - 1) := by
-      rw [rotate, hv, List.take_append_of_le_length (by simp; omega)]
-      rw [List.take_append_of_le_length (by simp; omega)]
-      simp only [List.take_take, Nat.min_self]
-    exact Related.trans s (rotate q s k) t (Related.rot s k hks hclosed')
+      rw [rotate, hv, List.append_assoc, List.take_append_of_le_length (by simp; omega),
+        List.take_take, Nat.min_self]
+    exact Related.trans s (rotate q s k) t (Related.rot s k hks hclosed)
       (related_same_start q hq (rotate q s k) t (by omega) ht
-        ((rotate_perm q hq s k hks hclosed').symm.trans hp) hrstart)
+        ((rotate_perm q hq s k hks hclosed).symm.trans hp) hrstart)
 
 
 /-- **Ukkonen's conjecture, proved by Pevzner**: for a gram length `q ≥ 2` and two strings `s`,
