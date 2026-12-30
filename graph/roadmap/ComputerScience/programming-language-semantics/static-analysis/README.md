@@ -10,6 +10,7 @@
 - [Reduces](reduces.md)
 - [Running time of the simple work-list algorithm](running-time-of-the-simple-work-list-algorithm.md)
 - [Live-variables analysis](live-variables-analysis.md)
+- [Live variables in blocks that define before use](live-variables-in-blocks-that-define-before-use.md)
 - [Classical dataflow analyses](classical-dataflow-analyses/README.md)
 - [Interprocedural dataflow analysis](interprocedural-dataflow-analysis/README.md)
 - [Inclusion- and unification-based pointer analysis](inclusion-and-unification-based-pointer-analysis/README.md)

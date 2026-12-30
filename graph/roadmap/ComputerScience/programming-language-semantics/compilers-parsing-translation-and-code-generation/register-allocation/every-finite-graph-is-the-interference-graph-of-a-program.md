@@ -15,11 +15,11 @@ Then the [interference graph](interference-graphs.md) of $P_G$, computed from th
 
 ## Proof depends on
 
-None.
+- [Live variables in blocks that define before use](../../static-analysis/live-variables-in-blocks-that-define-before-use.md), for the live sets of $P_G$, block by block, with the temporaries $t_v$ as the tracked variables
 
 ## Expansion
 
-First compare the construction with the reduction of Chaitin et al. from graph coloring, which F. M. Q. Pereira and J. Palsberg, *Register allocation after classical SSA elimination is NP-complete*, Foundations of Software Science and Computation Structures (FoSSaCS 2006), Section 1.1 (not read; unverified), describe as showing that every graph is the interference graph of some program. A good expansion gives a page to the live sets of the program, computed block by block, and derives the interference graph from them.
+First compare the construction with the reduction of Chaitin et al. from graph coloring, which F. M. Q. Pereira and J. Palsberg, *Register allocation after classical SSA elimination is NP-complete*, Foundations of Software Science and Computation Structures (FoSSaCS 2006), Section 1.1 (not read; unverified), describe as showing that every graph is the interference graph of some program. The live sets of the program are computed block by block by the page on [blocks that define before use](../../static-analysis/live-variables-in-blocks-that-define-before-use.md), which also gives the interference graph as the union over the blocks.
 
 ## Related topics
 
