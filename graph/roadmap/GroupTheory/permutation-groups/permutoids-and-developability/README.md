@@ -17,4 +17,7 @@ Sets of partial permutations of a finite set that are closed enough to look like
 - [Cameron permutoids and their quotients can be computed when the word problem is uniformly solvable](computing-cameron-permutoids-and-their-quotients.md)
 - [The word problem is uniformly solvable for finite presentations of automatic groups](uniform-word-problem-for-automatic-groups.md)
 - [Developability of finite permutoids is undecidable](developability-of-finite-permutoids-is-undecidable.md)
+- [The least rigid pseudogroup containing a set of partial bijections](least-rigid-pseudogroup.md)
+- [A permutoid inside a pseudogroup with a finite development is developable](permutoids-in-pseudogroups-with-a-finite-development.md)
+- [Non-trivial finite quotients through rigid pseudogroups](finite-quotients-through-rigid-pseudogroups.md)
 - [Developability of finite rigid pseudogroups is undecidable](developability-of-finite-rigid-pseudogroups-is-undecidable.md)

@@ -16,12 +16,15 @@ Here $X = \{1, \dots, n\}$, and $H$ is given as the finite list of its elements,
 
 ## Proof depends on
 
-- [A finitely presented group has a non-trivial finite quotient exactly when a non-trivial quotient of its Cameron permutoid is developable](non-trivial-finite-quotients-through-cameron-permutoids.md), for conditions (1) and (2) of Proposition 5.4
+- [Cameron permutoids and their quotients can be computed when the word problem is uniformly solvable](computing-cameron-permutoids-and-their-quotients.md)
+- [The word problem is uniformly solvable for finite presentations of automatic groups](uniform-word-problem-for-automatic-groups.md), for presentations of biautomatic groups, which are automatic
+- [The least rigid pseudogroup containing a set of partial bijections](least-rigid-pseudogroup.md), for the algorithm that lists the least rigid pseudogroup
+- [Non-trivial finite quotients through rigid pseudogroups](finite-quotients-through-rigid-pseudogroups.md), for the reduction from finite quotients
 - [Having a proper finite-index subgroup is undecidable for finitely presented groups](../../profinite-and-topological-groups/triviality-problem-for-profinite-completions/proper-finite-index-subgroup-undecidable.md), for its case of biautomatic groups
 
 ## Expansion
 
-A good expansion adds a page for the remaining equivalences of Proposition 5.4 (p. 8), stated for non-trivial quotient permutoids: conditions (3) and (4), on rigid finite developments and on rigid developable associated pseudogroups; a page stating that the word problem is uniformly solvable for finite presentations of biautomatic groups (Section 4, p. 5, citing Epstein et al., pp. 32 and 112); and a page for the algorithm that, given a finite presentation $P$ from a class of finite presentations with a uniformly [solvable word problem](../../presentations-and-decision-problems/word-problem-for-groups/word-problem-solvable.md) and an integer $\rho \ge 1$, computes the [Cameron permutoid](cameron-permutoid.md) $B_\rho(P)$ and lists its non-trivial quotient permutoids up to isomorphism, passes to their associated pseudogroups and keeps the rigid ones (Remark 3.3, p. 4; proof of Proposition 4.3, p. 6; Section 5, pp. 6 and 8).
+The reduction has pages, listed above, including the uniform word problem for finite presentations of automatic groups, a planned input for the biautomatic case. A good expansion compares the reduction through the least rigid pseudogroup with conditions (3) and (4) of Proposition 5.4 (p. 8), on rigid finite developments and on rigid developable associated pseudogroups.
 
 ## Sources
 
