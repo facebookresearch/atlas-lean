@@ -16,25 +16,6 @@ import Mathlib.Tactic
 @[expose] public section
 namespace MathlibExt.Probability
 
-private theorem odd_lag_chain_count (n d : ℕ) (pd : 0 < d) :
-    (if n/d%2=0 then n%d else d-n%d)=min (n%(2*d)) (2*d-n%(2*d)) := by
-  let l := n/d; let r := n%d
-  have total : d*l+r=n := Nat.div_add_mod _ _
-  have split := Nat.div_add_mod l 2
-  have size : r<d := Nat.mod_lt _ pd
-  have odd : l%2<2 := Nat.mod_lt _ (by decide)
-  have eq : n=2*d*(l/2)+(r+d*(l%2)) := by
-    calc n=d*l+r := total.symm
-         _=d*(2*(l/2)+l%2)+r := by rw [split]
-         _=_ := by ring
-  have form : n%(2*d)=r+d*(l%2) := by
-    have rem : r+d*(l%2)<2*d := by
-      rcases (show l%2=0 ∨ l%2=1 by omega) with z|z <;> rw [z] <;> simp <;> omega
-    conv_lhs => rw [eq,Nat.add_mod]
-    simp [Nat.mod_eq_of_lt rem]
-  rw [form]; change (if l%2=0 then r else d-r)=_
-  rcases (show l%2=0 ∨ l%2=1 by omega) with z|z <;> rw [z] <;> simp <;> omega
-
 section Streak
 open Finset
 
@@ -128,20 +109,13 @@ private theorem sum_prod_chain {p : ℝ} {d : ℕ} (pd : 0 < d) (N : ℕ) :
 
 private theorem chain_mem {d n r t : ℕ} (pd : 0 < d) (hr : r < d) :
     t < n / d + (if r < n % d then 1 else 0) + 1 ↔ r + d * t < n + d := by
-  have e := Nat.div_add_mod n d
-  have hs := Nat.mod_lt n pd
-  generalize n / d = q at *
-  generalize n % d = s at *
-  constructor
-  · intro ht
-    have h1 : t ≤ q + (if r < s then 1 else 0) := by omega
-    have h2 := Nat.mul_le_mul_left d h1
-    split_ifs at h2 with h <;> (simp only [mul_add, mul_one, add_zero] at h2; omega)
-  · intro h
-    by_contra hc
-    have h1 : q + (if r < s then 1 else 0) + 1 ≤ t := by omega
-    have h2 := Nat.mul_le_mul_left d h1
-    split_ifs at h2 with h' <;> (simp only [mul_add, mul_one, add_zero] at h2; omega)
+  -- The last index is ⌊(n + d - 1 - r) / d⌋; the shift contributes at most one carry.
+  have hs : d - (r + 1) < d := by omega
+  have h : (n + (d - (r + 1))) / d = n / d + (if r < n % d then 1 else 0) := by
+    rw [Nat.add_div pd, Nat.div_eq_of_lt hs, Nat.mod_eq_of_lt hs, add_zero]
+    split_ifs <;> omega
+  rw [← h, Nat.lt_succ_iff, Nat.le_div_iff_mul_le pd, Nat.mul_comm t]
+  omega
 
 private theorem chain_prod {d n r : ℕ} (pd : 0 < d) (hr : r < d) (G : ℕ → ℝ) :
     ∏ i ∈ (range (n + d)).filter (fun i => i % d = r), G (i / d) =
@@ -187,37 +161,21 @@ private theorem chain_sq (p : ℝ) (j : ℕ) :
 
 private theorem sum_chain_len {d n : ℕ} (pd : 0 < d) :
     ∑ r ∈ range d, (n / d + if r < n % d then 1 else 0) = n := by
-  have e := Nat.div_add_mod n d
-  have hs := Nat.mod_lt n pd
-  generalize n / d = q at *
-  generalize n % d = s at *
-  obtain ⟨u, rfl⟩ : ∃ u, d = s + u := ⟨d - s, by omega⟩
-  rw [Finset.sum_range_add]
-  have h1 : ∑ x ∈ range s, (q + if x < s then 1 else 0) = ∑ x ∈ range s, (q + 1) :=
-    Finset.sum_congr rfl (fun x hx => by simp [Finset.mem_range.1 hx])
-  have h2 : ∑ x ∈ range u, (q + if s + x < s then 1 else 0) = ∑ x ∈ range u, q :=
-    Finset.sum_congr rfl (fun x _ => by simp)
-  rw [h1, h2]
-  simp only [Finset.sum_const, Finset.card_range, smul_eq_mul]
-  rw [← e]; ring
+  rw [sum_add_distrib, sum_const, card_range, smul_eq_mul, sum_boole]
+  simp only [Nat.cast_id, ← mem_range, filter_mem_eq_inter,
+    inter_eq_right.mpr (range_mono (Nat.mod_lt n pd).le), card_range, Nat.div_add_mod]
 
 private theorem sum_chain_odd {d n : ℕ} (pd : 0 < d) :
     ∑ r ∈ range d, (n / d + if r < n % d then 1 else 0) % 2 =
-      if n / d % 2 = 0 then n % d else d - n % d := by
-  have hs := Nat.mod_lt n pd
-  generalize n / d = q at *
-  generalize n % d = s at *
-  obtain ⟨u, rfl⟩ : ∃ u, d = s + u := ⟨d - s, by omega⟩
-  rw [Finset.sum_range_add]
-  have h1 : ∑ x ∈ range s, (q + if x < s then 1 else 0) % 2 = ∑ x ∈ range s, (q + 1) % 2 :=
-    Finset.sum_congr rfl (fun x hx => by simp [Finset.mem_range.1 hx])
-  have h2 : ∑ x ∈ range u, (q + if s + x < s then 1 else 0) % 2 = ∑ x ∈ range u, q % 2 :=
-    Finset.sum_congr rfl (fun x _ => by simp)
-  rw [h1, h2]
-  simp only [Finset.sum_const, Finset.card_range, smul_eq_mul]
-  rcases Nat.mod_two_eq_zero_or_one q with h | h
-  · simp [h, show (q + 1) % 2 = 1 by omega]
-  · simp [h, show (q + 1) % 2 = 0 by omega]
+      min (n % (2 * d)) (2 * d - n % (2 * d)) := by
+  -- The odd chains are the first `n % d` residues or their complement, by quotient parity.
+  have hr := Nat.mod_lt n pd
+  have sub := range_mono hr.le
+  rw [sum_apply_ite _ _ (fun a => (n / d + a) % 2), Nat.mul_comm 2 d, Nat.mod_mul]
+  simp only [← mem_range, filter_mem_eq_inter, inter_eq_right.mpr sub, filter_notMem_eq_sdiff,
+    sum_const, card_sdiff_of_subset sub, card_range, smul_eq_mul, add_zero]
+  rcases Nat.mod_two_eq_zero_or_one (n / d) with h | h <;>
+    simp [Nat.add_mod (n / d) 1 2, h] <;> omega
 
 /-- **The square of the streak probability is the streak statistic.** For every bias $p$, delay
 $d>0$ and horizon $n$, with $v=p(1-p)$ and $w_d(n)$ the distance from $n$ to the nearest multiple
@@ -244,7 +202,7 @@ theorem streakProb_sq (p : ℝ) {d : ℕ} (pd : 0 < d) (n : ℕ) :
     Finset.prod_pow_eq_pow_sum, Finset.prod_pow_eq_pow_sum,
     Fin.sum_univ_eq_sum_range (fun r => n / d + if r < n % d then 1 else 0),
     Fin.sum_univ_eq_sum_range (fun r => (n / d + if r < n % d then 1 else 0) % 2),
-    sum_chain_len pd, sum_chain_odd pd, odd_lag_chain_count n d pd]
+    sum_chain_len pd, sum_chain_odd pd]
 
 /-- **Streak probabilities are nonnegative.** For $0\le p\le1$, `streakProb p d n` is at least
 zero.
