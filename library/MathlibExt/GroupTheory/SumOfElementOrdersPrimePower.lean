@@ -26,7 +26,7 @@ $(p+1)\psi(G)=p^{2a+1}+1$. The lower bound on $a$ restricts the statement to non
 groups and is not needed for the identity.
 
 Source: [M. Tărnăuceanu, *Detecting structural properties of finite groups by the sum of element
-orders* (Lemma 1.2(1))][tarnauceanu2019detecting] (not read; unverified). -/
+orders* (Lemma 1.2(1))][tarnauceanu2019detecting]. -/
 public theorem sum_of_element_orders_prime_pow (G : Type*) [Group G] [Fintype G] [IsCyclic G]
     {p a : ℕ} (hp : p.Prime) (hG : Fintype.card G = p ^ a) :
     (p + 1) * sumOfElementOrders G = p ^ (2 * a + 1) + 1 := by
