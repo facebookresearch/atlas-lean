@@ -65,27 +65,19 @@ private theorem atStep_succ (bs : List (Block n)) (A : Family n) (h : RankedHist
     (r : ℕ) : atStep bs A h (r + 1) = atStep (mergeQ (historyEquiv m h).1 bs)
       (A ∪ bs.toFinset) (historyEquiv m h).2 r := by
   refine Prod.ext (congrArg List.toFinset (mergeAlong_succ bs h r)) ?_
-  ext B
-  simp only [atStep, mem_union, cladesAlong, mem_biUnion, mem_range, List.mem_toFinset]
-  constructor
-  · rintro (ha | ⟨i, hi, hb⟩)
-    · exact .inl (.inl ha)
-    cases i with
-    | zero => exact .inl (.inr (by rwa [mergeAlong_zero] at hb))
-    | succ i => exact .inr ⟨i, by omega, by rwa [mergeAlong_succ] at hb⟩
-  · rintro ((ha | hb) | ⟨i, hi, hb⟩)
-    · exact .inl ha
-    · exact .inr ⟨0, by omega, by rwa [mergeAlong_zero]⟩
-    · exact .inr ⟨i + 1, by omega, by rwa [mergeAlong_succ]⟩
+  simp only [atStep, cladesAlong, range_add_one' (r + 1), biUnion_insert, mergeAlong_zero,
+    map_eq_image, image_biUnion, union_assoc, ← mergeAlong_succ]
+  rfl
+
+-- If `u` permutes to `a :: b :: R` and `v` to `c :: R`, then `v` is one entry shorter.
+private theorem replace_length {α : Type*} {u v R : List α} {a b c : α}
+    (h : u.Perm (a :: b :: R)) (h' : v.Perm (c :: R)) : v.length = u.length - 1 := by
+  simp [h.length_eq, h'.length_eq]
 
 private theorem merge_ok {bs : List (Block n)} (hg : GoodBlocks bs) (hl : bs.length = m)
     (q : LineagePair m) : GoodBlocks (mergeQ q bs) ∧ (mergeQ q bs).length = m - 1 := by
   obtain ⟨x, y, -, -, R, h, h'⟩ := mergeQ_perm q hl
-  refine ⟨inv_merge h h' hg, ?_⟩
-  have := h.length_eq
-  have := h'.length_eq
-  simp only [List.length_cons] at *
-  omega
+  exact ⟨inv_merge h h' hg, (replace_length h h').trans (congrArg (· - 1) hl)⟩
 
 -- Reindex the unordered pairs of blocks by the positions used by a ranked history.
 private theorem jump_sum {bs : List (Block n)} (hg : GoodBlocks bs) (hl : bs.length = m)
@@ -96,8 +88,9 @@ private theorem jump_sum {bs : List (Block n)} (hg : GoodBlocks bs) (hl : bs.len
     Fin.ext ((nodup_of_inv hg).getElem_inj_iff.mp h)⟩
   have he : bs.toFinset = univ.map e := by
     ext B
-    simp only [List.mem_toFinset, List.mem_iff_getElem, mem_map, mem_univ, true_and]
-    exact ⟨fun ⟨i, hi, h⟩ => ⟨⟨i, by omega⟩, h⟩, fun ⟨i, h⟩ => ⟨i, by omega, h⟩⟩
+    simp only [List.mem_toFinset, List.mem_iff_getElem, hl, mem_map, mem_univ, true_and,
+      Fin.exists_iff]
+    rfl
   have hp : (univ : Finset (Fin m)).powersetCard 2 =
       (univ : Finset (LineagePair m)).map (Function.Embedding.subtype _) := by
     ext p
@@ -107,18 +100,16 @@ private theorem jump_sum {bs : List (Block n)} (hg : GoodBlocks bs) (hl : bs.len
   obtain ⟨x, y, -, hq, R, h, h'⟩ := mergeQ_perm q hl
   change jump (start bs A) (q.val.map e) = _
   have eq : q.val.map e = {bs[x.val], bs[y.val]} := by rw [hq, map_insert, map_singleton]; rfl
-  have perm {u v : List (Block n)} (p : u.Perm v) : u.toFinset = v.toFinset := by
-    ext b; simp only [List.mem_toFinset, p.mem_iff]
   have hd := h.nodup_iff.mp (nodup_of_inv hg)
   simp only [List.nodup_cons, List.mem_cons, not_or] at hd
   rw [eq]
   have diff : bs.toFinset \ {bs[x.val], bs[y.val]} = R.toFinset := by
-    rw [perm h]
+    rw [List.toFinset_eq_of_perm _ _ h]
     ext B
     simp only [mem_sdiff, List.mem_toFinset, List.mem_cons, mem_insert, mem_singleton]
     grind
-  simp only [jump, start, diff, perm h', List.toFinset_cons, biUnion_insert,
-    singleton_biUnion, id_eq]
+  simp only [jump, start, diff, List.toFinset_eq_of_perm _ _ h', List.toFinset_cons,
+    biUnion_insert, singleton_biUnion, id_eq]
 
 -- The same discrete jump chain also describes the root, where there is no time cutoff.
 private def sample : ℕ → Pay n → Pay n
@@ -273,23 +264,22 @@ private def rate (P : List (Block n)) (s : Config n) : ℕ :=
   (P.map fun z => (s.1.filter (· ⊆ z)).card.choose 2).sum
 
 open scoped Classical in
+private def moves (P : List (Block n)) (s : Config n) :=
+  (s.1.powersetCard 2).filter fun p => allowed P (jump s p)
+
 private def gen (P : List (Block n)) (k : Pay n) (s : Config n) : ℝ :=
-  (∑ p ∈ s.1.powersetCard 2, if allowed P (jump s p) then k (jump s p) else 0) -
-    (rate P s : ℝ) * k s
+  (∑ p ∈ moves P s, k (jump s p)) - (rate P s : ℝ) * k s
 
 private def op (P : List (Block n)) : Pay n →L[ℝ] Pay n :=
   LinearMap.toContinuousLinearMap {
     toFun := gen P
     map_add' := by
       intro k l; funext s
-      simp only [gen, Pi.add_apply, mul_add]
-      rw [← add_sub_add_comm, ← sum_add_distrib]
-      congr 1
-      exact sum_congr rfl fun p _ => by split <;> simp
+      simp only [gen, Pi.add_apply, sum_add_distrib]
+      ring
     map_smul' := by
       intro c k; funext s
-      simp only [gen, Pi.smul_apply, RingHom.id_apply, smul_eq_mul, mul_sub, mul_sum,
-        mul_ite, mul_zero]
+      simp only [gen, Pi.smul_apply, RingHom.id_apply, smul_eq_mul, ← mul_sum]
       ring }
 
 private def evolve (P : List (Block n)) (t : ℝ) (k : Pay n) : Pay n :=
@@ -429,15 +419,15 @@ private theorem ranked_deriv (U : Family n) (P : List (Block n)) (es : Epochs n)
     (if topology (E h) = U then (1 : ℝ) else 0)).congr_deriv ?_
   simp only [sub_mul, sum_sub_distrib, ite_mul, zero_mul, mul_assoc, e.rate_eq, mul_sum]
 
-open scoped Classical in
 private theorem gains_eq (U : Family n) (P : List (Block n)) (es : Epochs n)
     {E : RankedHistory m → RankedHistory n} (e : Extends q bs A E)
     (ih : ∀ {l : ℕ}, l < m → ∀ {a : ℕ} {cs : List (Block n)} {C : Family n}
       {F : RankedHistory l → RankedHistory n}, Extends a cs C F →
         ranked U es a F = value U es (start cs C)) :
-    gains U P es q E = ∑ p ∈ bs.toFinset.powersetCard 2,
-      if allowed P (jump (start bs A) p) then value U es (jump (start bs A) p) else 0 := by
-  rw [jump_sum e.good e.len A (fun s => if allowed P s then value U es s else 0)]
+    gains U P es q E = ∑ p ∈ moves P (start bs A), value U es (jump (start bs A) p) := by
+  classical
+  rw [moves, sum_filter]
+  refine Eq.trans ?_ (jump_sum e.good e.len A fun s => if allowed P s then value U es s else 0).symm
   have sz := e.size
   have pos := e.pos
   unfold gains
@@ -487,7 +477,7 @@ private theorem ranked_eq (U : Family n) (es : Epochs n) {E : RankedHistory m �
         refine ((((hasDerivAt_id' u).const_mul a).exp).mul ((ranked_deriv U P es e u).sub
           (evolve_deriv P (value U es) (start bs A) u))).congr_deriv ?_
         rw [inc]
-        simp only [gen, value, a, start, Pi.sub_apply]
+        simp only [gen, value, a, Pi.sub_apply]
         ring
       have z : f 0 = 0 := by
         have hq : q < n := by have := e.size; have := e.pos; omega
@@ -537,11 +527,7 @@ private theorem linear (h : Combo R L) (s : Finset ι) (w : ι → ℝ) (f : ι 
 
 private theorem add (h : Combo R L) (f g : α → ℝ) :
     L (fun a => f a + g a) = L f + L g := by
-  induction h with
-  | pure => rfl
-  | sum s w u _ ih =>
-    rw [← sum_add_distrib]
-    exact sum_congr rfl fun i hi => by rw [ih i hi, mul_add]
+  simpa using h.linear univ (fun _ : Bool => 1) fun b => cond b f g
 
 private theorem swap (h : Combo R L) (h' : Combo S M) (f : α → β → ℝ) :
     L (fun a => M (f a)) = M (fun b => L fun a => f a b) := by
@@ -684,6 +670,12 @@ private theorem stem_taxa (u : ℝ) (x : Tip n) : (stem u x).taxa = pop x := by
 private theorem stem_proper {x : Tip n} (hx : Proper x.1) (u : ℝ) : Proper (stem u x) := by
   rcases x with ⟨_ | _, _⟩ <;> exact hx
 
+-- For a tip whose tree is `Proper`, the exit law of its stem is a finite combination of
+-- outcomes that are `Valid` for the taxa of the tip.
+private theorem stem_combo {x : Tip n} (hx : Proper x.1) (u : ℝ) :
+    Combo (Valid (pop x)) (exit (stem u x)) :=
+  stem_taxa u x ▸ exit_combo (stem_proper hx u)
+
 private theorem single_deriv {x : Tip n} (hx : Proper x.1) (k : Pay n) (t : ℝ) :
     HasDerivAt (fun u => single x u k) (single x t (freeGen k)) t := by
   rcases x with ⟨T, b⟩
@@ -711,9 +703,7 @@ private structure Supported (P : List (Block n)) (s : Config n) : Prop where
 
 private theorem single_combo {x : Tip n} (hx : Proper x.1) (t : ℝ) :
     Combo (Supported [pop x]) (single x t) := by
-  have h := exit_combo (stem_proper hx t)
-  rw [stem_taxa] at h
-  refine h.bind (f := fun y k => k (state y)) fun y hy => .pure _ ⟨?_, ?_, hy.seen⟩
+  refine (stem_combo hx t).bind (f := fun y k => k (state y)) fun y hy => .pure _ ⟨?_, ?_, hy.seen⟩
   · exact fun b hb => ⟨_, List.mem_cons_self, hy.sub b (List.mem_toFinset.mp hb)⟩
   · exact fun b hb => hy.good.2 b (List.mem_toFinset.mp hb)
 
@@ -755,10 +745,6 @@ private theorem split_inside (hs : Supported [z] s) (ht : Supported P t)
     intro hb
     obtain ⟨i, hi⟩ := hs.ne b hb
     exact disjoint_left.mp (hd w hw) (hz b hb hi) (he hi)
-
-open scoped Classical in
-private def moves (P : List (Block n)) (s : Config n) :=
-  (s.1.powersetCard 2).filter fun p => allowed P (jump s p)
 
 private theorem mem_moves (h : Supported P s) (p : Family n) :
     p ∈ moves P s ↔ p.card = 2 ∧ ∃ w ∈ P, p ⊆ inside s w := by
@@ -809,10 +795,7 @@ private theorem gen_split (hs : Supported [z] s) (ht : Supported P t)
     rw [List.map_cons, List.sum_cons, hz]
     congr 2
     exact List.map_congr_left fun w h => by rw [hw w h]; rfl
-  have g (Q : List (Block n)) (u : Config n) (f : Pay n) :
-      gen Q f u = (∑ p ∈ moves Q u, f (jump u p)) - (rate Q u : ℝ) * f u := by
-    simp only [gen, moves, sum_filter]
-  rw [g, g, eq, sum_union dis, r, Nat.cast_add, freeGen, sum_sub_distrib, sum_const,
+  rw [gen, gen, eq, sum_union dis, r, Nat.cast_add, freeGen, sum_sub_distrib, sum_const,
     nsmul_eq_mul, card_powersetCard]
   have l := sum_congr (s₁ := s.1.powersetCard 2) rfl (fun p hp =>
     congrArg k (jump_sup (mem_powersetCard.mp hp).1 hst ht.seen))
@@ -867,8 +850,8 @@ private theorem forest_deriv {xs : List (Tip n)} (h : Sound xs) (k : Pay n) (u :
   | nil =>
     simp only [forest, List.map_nil]
     have empty : ((⊥ : Config n).1.powersetCard 2) = ∅ := powersetCard_eq_empty.mpr (by simp)
-    simp only [gen, rate, empty, sum_empty, List.map_nil, List.sum_nil, Nat.cast_zero,
-      zero_mul, sub_zero]
+    simp only [gen, moves, rate, empty, filter_empty, sum_empty, List.map_nil, List.sum_nil,
+      Nat.cast_zero, zero_mul, sub_zero]
     exact hasDerivAt_const _ _
   | cons x xs ih =>
     obtain ⟨hx, hd, hr⟩ := sound_cons.mp h
@@ -898,11 +881,7 @@ private theorem transfer {xs : List (Tip n)} (h : Sound xs) (k : Pay n) (a b : �
     refine (Combo.product (forest_combo h) (L := fun l => forest xs u (gen P l))
       (fun l => forest_deriv h l u) dd).congr_deriv ?_
     rw [← (forest_combo h u).add]
-    have hz : forest xs u (fun _ => 0) = 0 := by
-      have hh := (forest_combo h u).add (fun _ => 0) (fun _ => 0)
-      simp only [add_zero] at hh
-      exact (add_eq_left.mp hh.symm)
-    simpa using hz
+    simpa using (forest_combo h u).linear (∅ : Finset ℕ) 0 fun _ _ => 0
   have c := is_const_of_deriv_eq_zero (fun u => (d u).differentiableAt) (fun u => (d u).deriv) a b
   simpa only [f, P, sub_self, evolve_zero] using c
 
@@ -933,10 +912,7 @@ private theorem at_birth {x y : Tip n} (hx : Proper x.1) (hy : Proper y.1)
     (hd : Disjoint (pop x) (pop y)) (a : ℝ) (k : Pay n) :
     single (birth a x y) a k = single x a fun s => single y a fun t => k (s ⊔ t) := by
   simp only [single, birth, stem, withStem, sub_self, exit_node]
-  have l := exit_combo (stem_proper hx a)
-  have r := exit_combo (stem_proper hy a)
-  rw [stem_taxa] at l r
-  refine l.congr fun b hb => r.congr fun c hc => ?_
+  refine (stem_combo hx a).congr fun b hb => (stem_combo hy a).congr fun c hc => ?_
   have hj := hb.join hc hd
   change branchStep 0 (joinOut b c).1 (joinOut b c).2.1 (joinOut b c).2.2
     (fun _ bs A => k (bs.toFinset, A)) = _
@@ -992,12 +968,8 @@ private theorem tips_step (S : DatedTree n) (hn : 0 < n) (r : ℕ) (hr : r < n -
     conv_lhs =>
       unfold tips
       rw [List.take_succ_eq_append_getElem (by simpa using hr), List.foldl_append,
-        List.foldl_cons, List.foldl_nil, List.getElem_finRange]
-    let p := (S.history i).1.map Fin.valEmbedding
-    let j := p.min.getD 0
-    let k := p.max.getD 0
-    change (xs.set j (birth (S.age i) (xs.getD j (dummy hn)) (xs.getD k (dummy hn)))).eraseIdx k = _
-    dsimp only [j, k, p]
+        List.foldl_cons, List.foldl_nil, List.getElem_finRange, ← tips]
+    dsimp only [Fin.cast_mk]
     rw [ha, hb, List.getD_eq_getElem _ _ ha', List.getD_eq_getElem _ _ hb']
   rw [step]
   refine ⟨?_, _, _, replacePair_perm (bs := xs) (show a.val < b.val from hab) hb' _⟩
@@ -1024,13 +996,9 @@ private theorem tips_ok (S : DatedTree n) (hn : 0 < n) (r : ℕ) (hr : r ≤ n -
   | succ r ih =>
     obtain ⟨h, hl, he⟩ := ih (by omega)
     obtain ⟨hp, x, y, R, e, e'⟩ := tips_step S hn r (by omega) hl
-    refine ⟨(forest_birth h e e').1, ?_, ?_⟩
-    · have := e.length_eq
-      have := e'.length_eq
-      simp only [List.length_cons] at *
-      omega
-    · rw [hp, he, blocksAfter_step S.history r (by omega)]
-      rfl
+    refine ⟨(forest_birth h e e').1, by rw [replace_length e e', hl, Nat.sub_sub], ?_⟩
+    rw [hp, he, blocksAfter_step S.history r (by omega)]
+    rfl
 
 private theorem cut_step (S : DatedTree n) (hn : 0 < n) {r : ℕ} (hr : r < n - 1) (k : Pay n) :
     forest (tips S hn r) (S.age ⟨r, hr⟩) k = forest (tips S hn (r + 1)) (S.age ⟨r, hr⟩) k := by
@@ -1043,15 +1011,12 @@ private theorem root_pair {x y : Tip n} (h : Sound [x, y]) (u : ℝ) (U : Family
       geneTreeProb (.node (stem u x) (stem u y) 0) (· = U) := by
   obtain ⟨hx, hd, h'⟩ := sound_cons.mp h
   have hy := (sound_cons.mp h').1
-  have l := exit_combo (stem_proper hx u)
-  have r := exit_combo (stem_proper hy u)
-  rw [stem_taxa] at l r
   simp only [forest, sup_bot_eq, single, geneTreeProb]
-  apply l.congr (g := fun a => exit (stem u y) fun b =>
+  apply (stem_combo hx u).congr (g := fun a => exit (stem u y) fun b =>
     ∫ h, (if a.2.2 ∪ b.2.2 ∪ cladesAlong (a.2.1 ++ b.2.1) h (a.1 + b.1 - 1) = U then 1 else 0)
       ∂randomJoining (a.1 + b.1))
   intro a ha
-  refine r.congr fun b hb => ?_
+  refine (stem_combo hy u).congr fun b hb => ?_
   have hj := ha.join hb (hd (pop y) (by simp))
   have size : (state (joinOut a b)).1.card = (joinOut a b).1 :=
     (List.toFinset_card_of_nodup (nodup_of_inv hj.good)).trans hj.len
