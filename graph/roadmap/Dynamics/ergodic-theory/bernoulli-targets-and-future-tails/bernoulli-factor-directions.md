@@ -6,13 +6,6 @@ The one-sided shift is ergodic, has Kolmogorov–Sinai entropy $H(p)=-\sum_{p_a>
 
 In the other direction, restriction to nonnegative coordinates is a factor map from $(A^{\mathbb Z},p^{\mathbb Z})$ to $(A^{\mathbb N},p^{\mathbb N})$.
 
-## Expansion
-
-- Invertibility of the bilateral shift for any product law $q^{\mathbb Z}$.
-- An event of intermediate probability for the bilateral shift with law $p^{\mathbb Z}$.
-- Preservation of product law by restriction to nonnegative coordinates.
-- Intertwining of the two shifts by restriction.
-
 ## Depends on
 
 - [The one-sided shift](../mixing/shift.md) and [the two-sided shift](../mixing/two-sided-shift.md)
@@ -27,6 +20,19 @@ In the other direction, restriction to nonnegative coordinates is a factor map f
 - [Ergodicity of the shift](../mixing/ergodic-shift.md) and [its entropy](../kolmogorov-sinai-entropy/ks-entropy-bernoulli-shift.md)
 - [The time-zero entropy rate](../kolmogorov-sinai-entropy/entropy-rel-time-zero.md) and [the one-sided generator theorem](../kolmogorov-sinai-entropy/ks-entropy-eq-entropy-rel-of-is-strong-g.md)
 - [Independence of product coordinates](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-infinite-pi.md) and [Dynkin's π–λ theorem](../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md)
+- [The shift reads the next symbol](../mixing/shift-apply.md): $(\sigma x)_j=x_{j+1}$ on one-sided sequences.
+- [The shift preserves the product measure](../mixing/measure-preserving-shift.md): the one-sided shift preserves $p^{\mathbb N}$.
+- [Marginal of an infinite product probability measure at a coordinate](../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/draw-seq-law-map-eval.md): the coordinate $x_0$ has law $p$ under $p^{\mathbb Z}$.
+- [The two-sided left shift](../mixing/two-sided-shift.md): $(\tau x)_n=x_{n+1}$ on bilateral sequences.
+- The two-sided shift is a measurable bijection with measurable inverse $x\mapsto(n\mapsto x_{n-1})$ (main, `MathlibExt.Dynamics.Ergodic.BernoulliShift.twoSidedShiftEquiv`) and preserves every product probability law $q^{\mathbb Z}$ on a measurable space (main, `MathlibExt.Dynamics.Ergodic.BernoulliShift.measurePreserving_twoSidedShift`); the inverse of a measure-preserving measurable equivalence preserves measure (Mathlib, `MeasureTheory.MeasurePreserving.symm`).
+- Pushing a product probability law forward along reindexing by an injective map gives the product law of the reindexed factors (Mathlib, `MeasureTheory.Measure.map_infinitePi_infinitePi_of_inj`), applied to the injective inclusion of $\mathbb N$ in $\mathbb Z$ (Mathlib, `Int.ofNat_injective`).
+- A map into a product space is measurable when each coordinate is (Mathlib, `measurable_pi_iff`); each coordinate is measurable (Mathlib, `measurable_pi_apply`), and the measure of a preimage is that of the pushforward (Mathlib, `MeasureTheory.Measure.map_apply`).
+- The logarithm of a number in $(0,1)$ is negative (Mathlib, `Real.log_neg`), and a sum over a nonempty finite set of positive terms is positive (Mathlib, `Finset.sum_pos`).
+- The identity map preserves measure (Mathlib, `MeasureTheory.MeasurePreserving.id`).
+
+## Expansion
+
+- Formalize the two factor directions between one-sided and bilateral Bernoulli shifts.
 
 ## Sources
 
