@@ -217,10 +217,10 @@ example : (gaussianReal 0 1).real {x | (2 : ℝ) ≤ ∑ _i : Unit, x} ≤
   simpa using h
 
 /-- A fair sign: the law with mass `1/2` at `-1` and at `1`. -/
-noncomputable def sign : Measure ℝ := (2⁻¹ : ENNReal) • Measure.dirac (-1) +
+private noncomputable def sign : Measure ℝ := (2⁻¹ : ENNReal) • Measure.dirac (-1) +
   (2⁻¹ : ENNReal) • Measure.dirac 1
 
-instance : IsProbabilityMeasure sign :=
+private instance : IsProbabilityMeasure sign :=
   ⟨by simp [sign, ENNReal.inv_two_add_inv_two]⟩
 
 -- An integral against a fair sign.

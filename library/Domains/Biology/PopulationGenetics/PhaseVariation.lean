@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.LinearAlgebra.Matrix.MetzlerPerronSimplex
+public import MathlibExt.Probability.MarkovChain.TwoStateTransition
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.LinearAlgebra.Matrix.Notation
 
@@ -68,8 +69,8 @@ variable {ℓ : ℕ}
 
 -- The switching matrix of one gene, with rows `(1 - p, p)` and `(q, 1 - q)`: row and column `0`
 -- are the first state, row and column `1` the second.
-def geneMatrix (p q : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
-  !![1 - p, p; q, 1 - q]
+abbrev geneMatrix (p q : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  MathlibExt.Probability.twoStateTransition p q
 
 /-- **Mutation matrix of phase-variable genes.** For real numbers $p_i, q_i$, $i = 1, \dots,
 \ell$, let
@@ -149,10 +150,11 @@ def productLaw (x : Fin ℓ → ℝ) : (Fin ℓ → Fin 2) → ℝ :=
 
 private theorem geneMatrix_pos {p q : ℝ} (hp : 0 < p ∧ p < 1) (hq : 0 < q ∧ q < 1)
     (a b : Fin 2) : 0 < geneMatrix p q a b := by
-  fin_cases a <;> fin_cases b <;> simp [geneMatrix] <;> linarith [hp.1, hp.2, hq.1, hq.2]
+  fin_cases a <;> fin_cases b <;> simp [MathlibExt.Probability.twoStateTransition] <;>
+    linarith [hp.1, hp.2, hq.1, hq.2]
 
 private theorem sum_geneMatrix (p q : ℝ) (a : Fin 2) : ∑ b, geneMatrix p q a b = 1 := by
-  fin_cases a <;> simp [geneMatrix, Fin.sum_univ_two]
+  fin_cases a <;> simp [MathlibExt.Probability.twoStateTransition, Fin.sum_univ_two]
 
 private theorem mutationMatrix_pos {p q : Fin ℓ → ℝ} (hp : ∀ i, 0 < p i ∧ p i < 1)
     (hq : ∀ i, 0 < q i ∧ q i < 1) (x y : Fin ℓ → Fin 2) : 0 < mutationMatrix p q x y :=
@@ -331,9 +333,9 @@ private theorem selectionStep_productLaw {p q : Fin ℓ → ℝ} {g : Fin ℓ �
     intro i b
     have h := hfix i
     fin_cases b
-    · simp [Fin.sum_univ_two, geneMatrix, hlam]
+    · simp [Fin.sum_univ_two, MathlibExt.Probability.twoStateTransition, hlam]
       linear_combination -h
-    · simp [Fin.sum_univ_two, geneMatrix, hlam]
+    · simp [Fin.sum_univ_two, MathlibExt.Probability.twoStateTransition, hlam]
       linear_combination h
   -- the image of the product law before normalization
   have hnum : ∀ y, (productLaw x ᵥ* mutationMatrix p q) y * ∏ i, g i (y i) =

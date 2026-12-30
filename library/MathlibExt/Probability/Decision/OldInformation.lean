@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Decision.ValueOfInformation
+public import MathlibExt.Probability.MarkovChain.TwoStateTransition
 public import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -69,10 +70,10 @@ open MathlibExt.Probability.Decision.ValueOfInformation Finset
 /-- **Transition matrix of a chain on two states.** For reals $\alpha$ and $\beta$, the matrix $M$
 with rows $(1 - \alpha, \alpha)$ and $(\beta, 1 - \beta)$, indexed by the states $0$ and $1$; for
 $\alpha, \beta \in [0, 1]$ its entry $M_{e\omega}$ is the probability of a move from $e$ to
-$\omega$.
+$\omega$. It is `MathlibExt.Probability.twoStateTransition`.
 
-Source: introduced here. -/
-def transitionMatrix (α β : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![1 - α, α; β, 1 - β]
+Source: introduced here as notation. -/
+abbrev transitionMatrix (α β : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := twoStateTransition α β
 
 /-- **Value of knowing the state $d$ steps ago.** For reals $\alpha, \beta, u, w$ and an integer
 $d \ge 0$, let $M$ be the transition matrix with rows $(1 - \alpha, \alpha)$ and
@@ -97,7 +98,9 @@ noncomputable def oldInfoValue (α β u w : ℝ) (d : ℕ) : ℝ :=
 state $d$ steps ago is $\pi + \kappa^d(1 - \pi)$ after a $1$ and $\pi - \kappa^d\pi$ after a $0$,
 and $(1 - \pi, \pi)$ is a stationary law.** Let $\alpha, \beta$ be reals with $\alpha + \beta \ne 0$
 and $M$ the matrix with rows $(1 - \alpha, \alpha)$ and $(\beta, 1 - \beta)$. We write
-$\pi = \alpha/(\alpha + \beta)$, $\kappa = 1 - \alpha - \beta$. Then for every integer $d \ge 0$:
+$\pi = \alpha/(\alpha + \beta)$, $\kappa = 1 - \alpha - \beta$. The matrix power gives the
+transition probabilities and the invariant vector is a law when $\alpha, \beta \in [0, 1]$. Then for
+every integer $d \ge 0$:
 
 1. $(M^d)_{11} = \pi + \kappa^d (1 - \pi)$ and $(M^d)_{01} = \pi - \kappa^d \pi$;
 2. every row of $M^d$ sums to $1$;
@@ -113,10 +116,10 @@ theorem transitionMatrix_pow {α β : ℝ} (h : α + β ≠ 0) (d : ℕ) :
     Matrix.vecMul ![1 - π, π] (transitionMatrix α β) = ![1 - π, π] := by
   intro π κ
   have hπ : α + κ * π = π := by simp only [π, κ]; field_simp; ring
-  have t00 : transitionMatrix α β 0 0 = 1 - α := by simp [transitionMatrix]
-  have t01 : transitionMatrix α β 0 1 = α := by simp [transitionMatrix]
-  have t10 : transitionMatrix α β 1 0 = β := by simp [transitionMatrix]
-  have t11 : transitionMatrix α β 1 1 = 1 - β := by simp [transitionMatrix]
+  have t00 : transitionMatrix α β 0 0 = 1 - α := by simp [twoStateTransition]
+  have t01 : transitionMatrix α β 0 1 = α := by simp [twoStateTransition]
+  have t10 : transitionMatrix α β 1 0 = β := by simp [twoStateTransition]
+  have t11 : transitionMatrix α β 1 1 = 1 - β := by simp [twoStateTransition]
   have key : ∀ d : ℕ, (transitionMatrix α β ^ d) 1 1 = π + κ ^ d * (1 - π) ∧
       (transitionMatrix α β ^ d) 0 1 = π - κ ^ d * π ∧
       (∀ e, (transitionMatrix α β ^ d) e 0 + (transitionMatrix α β ^ d) e 1 = 1) := by
@@ -307,10 +310,10 @@ theorem oldInfoValue_eq {α β u w : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) (hα
     -- the state `d + 1` steps ago is the state `d` steps ago passed through one more step
     set p₀ := (transitionMatrix α β ^ d) 0 1 with hp₀
     set p₁ := (transitionMatrix α β ^ d) 1 1 with hp₁
-    have t00 : transitionMatrix α β 0 0 = 1 - α := by simp [transitionMatrix]
-    have t01 : transitionMatrix α β 0 1 = α := by simp [transitionMatrix]
-    have t10 : transitionMatrix α β 1 0 = β := by simp [transitionMatrix]
-    have t11 : transitionMatrix α β 1 1 = 1 - β := by simp [transitionMatrix]
+    have t00 : transitionMatrix α β 0 0 = 1 - α := by simp [twoStateTransition]
+    have t01 : transitionMatrix α β 0 1 = α := by simp [twoStateTransition]
+    have t10 : transitionMatrix α β 1 0 = β := by simp [twoStateTransition]
+    have t11 : transitionMatrix α β 1 1 = 1 - β := by simp [twoStateTransition]
     have s₀ : (transitionMatrix α β ^ (d + 1)) 0 1 = α * p₁ + (1 - α) * p₀ := by
       rw [pow_succ', Matrix.mul_apply, Fin.sum_univ_two, t00, t01]
       ring

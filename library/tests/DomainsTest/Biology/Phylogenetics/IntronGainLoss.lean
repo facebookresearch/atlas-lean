@@ -35,7 +35,7 @@ open Set
 
 example : gainLossMatrix (1 / 4) (1 / 3) = !![3 / 4, 1 / 4; 1 / 3, 2 / 3] := by
   ext i j
-  fin_cases i <;> fin_cases j <;> norm_num [gainLossMatrix]
+  fin_cases i <;> fin_cases j <;> norm_num [MathlibExt.Probability.twoStateTransition]
 
 example (i : Fin 2) : ∑ j, gainLossMatrix (1 / 4) (1 / 3) i j = 1 := sum_gainLossMatrix _ _ i
 

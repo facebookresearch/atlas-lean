@@ -41,7 +41,8 @@ variable (A : Type v) [Semiring A] (M : Type w) [AddCommMonoid M] [Module A M]
 /-- The opposite scalar action of commuting module operators.
 
 For a semiring A, an additive commutative A-module M and commuting A-scalar operators, define
-a right A-action by aᵒᵖ • m = a • m. -/
+a right A-action by aᵒᵖ • m = a • m. This is `Module.oppositeOfCommutingAction A M`, under a second
+name. -/
 @[instance_reducible]
 def opModule : Module Aᵐᵒᵖ M :=
   Module.oppositeOfCommutingAction A M
