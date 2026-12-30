@@ -515,18 +515,14 @@ private theorem closed_le_aux (n : ℕ) : ∀ s t e : ℕ, s + t + e = n → e �
                   rwa [show s + (t - 1) + e = s + t + e - 1 by omega] at this
                 · simp
           _ ≤ _ := Nat.mul_le_mul_right _ (upper_step s t (by omega))
-      · have h2 : closed (s - 1) t e = 0 ∨ s = 0 := by
-          rcases Nat.eq_zero_or_pos s with h3 | h3
-          · exact Or.inr h3
-          · exact Or.inl (closed_of_lt (by omega))
-        have h4 : closed s (t - 1) e = 0 ∨ t = 0 := by
-          rcases Nat.eq_zero_or_pos t with h3 | h3
-          · exact Or.inr h3
-          · exact Or.inl (closed_of_lt (by omega))
-        have h5 : (if 0 < s then (2 * s + t + e - 1) * closed (s - 1) t e else 0) = 0 := by
-          rcases h2 with h2 | h2 <;> simp [h2]
+      · have h5 : (if 0 < s then (2 * s + t + e - 1) * closed (s - 1) t e else 0) = 0 := by
+          split_ifs with h2
+          · rw [closed_of_lt (by omega), mul_zero]
+          · rfl
         have h6 : (if 0 < t then closed s (t - 1) e else 0) = 0 := by
-          rcases h4 with h4 | h4 <;> simp [h4]
+          split_ifs with h2
+          · exact closed_of_lt (by omega)
+          · rfl
         rw [h5, h6]
         exact Nat.zero_le _
     rcases e with _ | e
@@ -928,6 +924,17 @@ private def Stage.resume (τ : Stage V) (z : V) (S : Finset V) (q : List (Finset
   o := τ.o
   q := q
 
+/-- The vertex `cur` gets the main child `y` and the exploration goes on to `x`, with parent set
+`S`. Both `Stage.move` and `Stage.resume` have this form. -/
+private def Stage.step (τ : Stage V) (x : V) (S : Finset V) (y : V) (o : Finset V)
+    (q : List (Finset V)) : Stage V where
+  P := Function.update τ.P x S
+  m := Function.update τ.m τ.cur y
+  W := insert τ.cur τ.W
+  cur := x
+  o := o
+  q := q
+
 /-! #### Networks explored through a stage -/
 
 section Agrees
@@ -938,16 +945,20 @@ private theorem IsNet.notMem_self (h : IsNet r P m) (v : V) : v ∉ P v := by
   obtain ⟨rk, hrk⟩ := h.acyclic
   exact fun hv => lt_irrefl _ (hrk v v hv)
 
+/-- In a network, the main child of `v` is a child of `v` if it is not `v` itself, or if `v` has a
+child. -/
+private theorem IsNet.main_mem_children (h : IsNet r P m) {v : V}
+    (hv : m v ≠ v ∨ children P v ≠ ∅) : m v ∈ children P v := by
+  by_cases h1 : v = r ∨ (P v).card = 2
+  · simp [h.single v h1]
+  · push Not at h1
+    rcases h.tree v h1.1 ((h.card v h1.1).resolve_right h1.2) with h2 | ⟨w, -, h2⟩
+    · exact (hv.elim (· h2.1) (· h2.2)).elim
+    · simp [h2]
+
 /-- The main child of a vertex that is not a leaf has this vertex as its only parent. -/
 private theorem IsNet.eq_singleton (h : IsNet r P m) {v : V} (hv : m v ≠ v) : P (m v) = {v} := by
-  have hmem : v ∈ P (m v) := by
-    rw [← mem_children]
-    by_cases h1 : v = r ∨ (P v).card = 2
-    · simp [h.single v h1]
-    · push Not at h1
-      rcases h.tree v h1.1 ((h.card v h1.1).resolve_right h1.2) with h2 | ⟨w, -, h2⟩
-      · exact absurd h2.1 hv
-      · simp [h2]
+  have hmem := mem_children.1 (h.main_mem_children (Or.inl hv))
   obtain ⟨a, ha⟩ := Finset.card_eq_one.1 (h.main v hv)
   rw [ha, Finset.mem_singleton] at hmem
   rw [ha, hmem]
@@ -970,12 +981,30 @@ private theorem Stage.pending_subset {τ : Stage V} (hτ : τ.Valid r) {S : Fins
   fun _ hv => (hτ.pending _ (Or.inr ⟨S, hS, hv⟩)).1
 
 omit [Fintype V] in
-private theorem Stage.found_move {τ : Stage V} (x : V) (o : Finset V) (q : List (Finset V)) :
-    (τ.move x o q).found = insert x τ.found := rfl
+private theorem forall_mem_insert_eq_update_iff {β : Type*} {f g : V → β} {x : V} {F : Finset V}
+    (hx : x ∉ F) {b : β} : (∀ v ∈ insert x F, f v = Function.update g x b v) ↔
+      f x = b ∧ ∀ v ∈ F, f v = g v := by
+  rw [Finset.forall_mem_insert, Function.update_self]
+  refine and_congr_right' (forall₂_congr fun v hv => ?_)
+  rw [Function.update_of_ne (by rintro rfl; exact hx hv)]
 
-omit [Fintype V] in
-private theorem Stage.found_resume {τ : Stage V} (z : V) (S : Finset V) (q : List (Finset V)) :
-    (τ.resume z S q).found = insert z τ.found := rfl
+/-- A network explored through the stage after a step from a valid stage to a vertex `x` not found
+before is given by the same data on the vertices found before, and conversely. -/
+private theorem Stage.agrees_step_iff {τ : Stage V} (hτ : τ.Valid r) {x : V} (hx : x ∉ τ.found)
+    {S : Finset V} {y : V} {o : Finset V} {q : List (Finset V)} :
+    (τ.step x S y o q).Agrees P m ↔ (∀ v ∈ τ.found, P v = τ.P v) ∧ (∀ v ∈ τ.W, m v = τ.m v) ∧
+      P x = S ∧ m τ.cur = y ∧
+      (∀ S, S ∈ q ↔ ∃ z ∉ insert x τ.found, P z = S ∧ S ⊆ insert τ.cur τ.W) ∧
+      ∀ p, p ∈ o ↔ p ∈ insert τ.cur τ.W ∧
+        ∃ z ∉ insert x τ.found, ∃ p' ∉ insert τ.cur τ.W, P z = {p, p'} := by
+  constructor
+  · intro h
+    obtain ⟨h1, h2⟩ := (forall_mem_insert_eq_update_iff hx).1 h.P_eq
+    obtain ⟨h3, h4⟩ := (forall_mem_insert_eq_update_iff hτ.cur_notMem).1 h.m_eq
+    exact ⟨h2, h4, h1, h3, h.mem_q, h.mem_o⟩
+  · rintro ⟨h1, h2, h3, h4, h5, h6⟩
+    exact ⟨(forall_mem_insert_eq_update_iff hx).2 ⟨h3, h1⟩,
+      (forall_mem_insert_eq_update_iff hτ.cur_notMem).2 ⟨h4, h2⟩, h5, h6⟩
 
 /-- A network explored through the stage after a move is given by the same data on the vertices
 found before, and conversely. -/
@@ -985,30 +1014,8 @@ private theorem Stage.agrees_move_iff {τ : Stage V} (hτ : τ.Valid r) {x : V} 
       P x = {τ.cur} ∧ m τ.cur = x ∧
       (∀ S, S ∈ q ↔ ∃ z ∉ insert x τ.found, P z = S ∧ S ⊆ insert τ.cur τ.W) ∧
       ∀ p, p ∈ o ↔ p ∈ insert τ.cur τ.W ∧
-        ∃ z ∉ insert x τ.found, ∃ p' ∉ insert τ.cur τ.W, P z = {p, p'} := by
-  constructor
-  · intro h
-    refine ⟨fun v hv => ?_, fun v hv => ?_, ?_, ?_, h.mem_q, h.mem_o⟩
-    · have := h.P_eq v (Finset.mem_insert_of_mem hv)
-      simp only [Stage.move] at this
-      rwa [Function.update_of_ne (by rintro rfl; exact hx hv)] at this
-    · have := h.m_eq v (Finset.mem_insert_of_mem hv)
-      simp only [Stage.move] at this
-      rwa [Function.update_of_ne (by rintro rfl; exact hτ.cur_notMem hv)] at this
-    · simpa [Stage.move] using h.P_eq x (Finset.mem_insert_self _ _)
-    · simpa [Stage.move] using h.m_eq τ.cur (Finset.mem_insert_self _ _)
-  · rintro ⟨h1, h2, h3, h4, h5, h6⟩
-    refine ⟨fun v hv => ?_, fun v hv => ?_, h5, h6⟩
-    · rcases Finset.mem_insert.1 hv with rfl | hv
-      · simpa [Stage.move] using h3
-      · simp only [Stage.move]
-        rw [Function.update_of_ne (by rintro rfl; exact hx hv)]
-        exact h1 v hv
-    · rcases Finset.mem_insert.1 hv with rfl | hv
-      · simpa [Stage.move] using h4
-      · simp only [Stage.move]
-        rw [Function.update_of_ne (by rintro rfl; exact hτ.cur_notMem hv)]
-        exact h2 v hv
+        ∃ z ∉ insert x τ.found, ∃ p' ∉ insert τ.cur τ.W, P z = {p, p'} :=
+  Stage.agrees_step_iff hτ hx
 
 private theorem Stage.agrees_resume_iff {τ : Stage V} (hτ : τ.Valid r) {z : V} (hz : z ∉ τ.found)
     {S : Finset V} {q : List (Finset V)} :
@@ -1016,30 +1023,8 @@ private theorem Stage.agrees_resume_iff {τ : Stage V} (hτ : τ.Valid r) {z : V
       P z = S ∧ m τ.cur = τ.cur ∧
       (∀ S, S ∈ q ↔ ∃ w ∉ insert z τ.found, P w = S ∧ S ⊆ insert τ.cur τ.W) ∧
       ∀ p, p ∈ τ.o ↔ p ∈ insert τ.cur τ.W ∧
-        ∃ w ∉ insert z τ.found, ∃ p' ∉ insert τ.cur τ.W, P w = {p, p'} := by
-  constructor
-  · intro h
-    refine ⟨fun v hv => ?_, fun v hv => ?_, ?_, ?_, h.mem_q, h.mem_o⟩
-    · have := h.P_eq v (Finset.mem_insert_of_mem hv)
-      simp only [Stage.resume] at this
-      rwa [Function.update_of_ne (by rintro rfl; exact hz hv)] at this
-    · have := h.m_eq v (Finset.mem_insert_of_mem hv)
-      simp only [Stage.resume] at this
-      rwa [Function.update_of_ne (by rintro rfl; exact hτ.cur_notMem hv)] at this
-    · simpa [Stage.resume] using h.P_eq z (Finset.mem_insert_self _ _)
-    · simpa [Stage.resume] using h.m_eq τ.cur (Finset.mem_insert_self _ _)
-  · rintro ⟨h1, h2, h3, h4, h5, h6⟩
-    refine ⟨fun v hv => ?_, fun v hv => ?_, h5, h6⟩
-    · rcases Finset.mem_insert.1 hv with rfl | hv
-      · simpa [Stage.resume] using h3
-      · simp only [Stage.resume]
-        rw [Function.update_of_ne (by rintro rfl; exact hz hv)]
-        exact h1 v hv
-    · rcases Finset.mem_insert.1 hv with rfl | hv
-      · simpa [Stage.resume] using h4
-      · simp only [Stage.resume]
-        rw [Function.update_of_ne (by rintro rfl; exact hτ.cur_notMem hv)]
-        exact h2 v hv
+        ∃ w ∉ insert z τ.found, ∃ p' ∉ insert τ.cur τ.W, P w = {p, p'} :=
+  Stage.agrees_step_iff hτ hz
 
 private theorem IsNet.exists_other (hN : IsNet r P m) {v : V} (h1 : v ≠ r)
     (h2 : (P v).card = 1) (h3 : m v ≠ v) : ∃ w, w ≠ m v ∧ children P v = {m v, w} := by
@@ -1047,76 +1032,175 @@ private theorem IsNet.exists_other (hN : IsNet r P m) {v : V} (h1 : v ≠ r)
   · exact absurd h.1 h3
   · exact h
 
+/-- In a network that agrees with a valid stage on the parent sets and main children found, a vertex
+whose second child is not found yet has only one child still to find. -/
+private theorem Stage.eq_of_pending {τ : Stage V} (hτ : τ.Valid r) (hN : IsNet r P m)
+    (hP' : ∀ v ∈ τ.found, P v = τ.P v) (hm' : ∀ v ∈ τ.W, m v = τ.m v) {u z z' : V}
+    (hu : τ.Pending u) (hz : z ∉ τ.found) (hz' : z' ∉ τ.found) (huz : u ∈ P z)
+    (huz' : u ∈ P z') : z = z' := by
+  obtain ⟨huW, hur, hc, hch⟩ := hτ.pending u hu
+  have huf : u ∈ τ.found := Finset.mem_insert_of_mem huW
+  have hum : u ∈ τ.P (τ.m u) := mem_children.1 (by simp [hch])
+  have hmf : τ.m u ∈ τ.found := by
+    by_contra hmf
+    simp [hτ.empty _ hmf] at hum
+  have hm : m u ≠ u := by
+    rw [hm' u huW]
+    intro hmu
+    rw [hmu, ← hP' u huf] at hum
+    exact hN.notMem_self u hum
+  obtain ⟨w, -, hw⟩ := hN.exists_other hur (by rw [hP' u huf]; exact hc) hm
+  have key : ∀ y, y ∉ τ.found → u ∈ P y → y = w := by
+    intro y hy huy
+    have := mem_children.2 huy
+    rw [hw, Finset.mem_insert, Finset.mem_singleton] at this
+    refine this.resolve_left ?_
+    rintro rfl
+    exact hy (hm' u huW ▸ hmf)
+  rw [key z hz huz, key z' hz' huz']
+
+/-- A vertex whose second child is not found yet has only one child still to find. -/
+private theorem Stage.Agrees.unique {τ : Stage V} (hτ : τ.Valid r) (hN : IsNet r P m)
+    (h : τ.Agrees P m) {u z z' : V} (hu : τ.Pending u) (hz : z ∉ τ.found) (hz' : z' ∉ τ.found)
+    (huz : u ∈ P z) (huz' : u ∈ P z') : z = z' :=
+  Stage.eq_of_pending hτ hN h.P_eq h.m_eq hu hz hz' huz huz'
+
 omit [Fintype V] in
 private theorem subset_of_insert {c : V} {S W : Finset V} (h : S ⊆ insert c W) (hc : c ∉ S) :
     S ⊆ W := (Finset.subset_insert_iff_of_notMem hc).1 h
+
+/-- The set `S` is contained in `W` and is the parent set of a vertex outside `F`. -/
+private def Waiting (P : V → Finset V) (F W S : Finset V) : Prop := ∃ z ∉ F, P z = S ∧ S ⊆ W
+
+/-- The vertex `p` is the only parent in `W` of a vertex outside `F` with two parents. -/
+private def HalfFound (P : V → Finset V) (F W : Finset V) (p : V) : Prop :=
+  p ∈ W ∧ ∃ z ∉ F, ∃ p' ∉ W, P z = {p, p'}
+
+omit [Fintype V] in
+/-- Let `c ∉ W` be the only parent of `x`. After `x` is found and `c` is explored, the waiting
+parent sets are those from before and those that contain `c`. -/
+private theorem waiting_insert_iff {x c : V} {F W S : Finset V} (hx : P x = {c}) (hc : c ∉ W) :
+    Waiting P (insert x F) (insert c W) S ↔
+      Waiting P F W S ∨ ∃ z ∉ insert x F, c ∈ P z ∧ P z = S ∧ S ⊆ insert c W := by
+  constructor
+  · rintro ⟨z, hz, rfl, hS⟩
+    by_cases hcz : c ∈ P z
+    · exact Or.inr ⟨z, hz, hcz, rfl, hS⟩
+    · exact Or.inl ⟨z, fun h => hz (Finset.mem_insert_of_mem h), rfl, subset_of_insert hS hcz⟩
+  · rintro (⟨z, hz, rfl, hS⟩ | ⟨z, hz, -, h⟩)
+    · refine ⟨z, fun h => ?_, rfl, hS.trans (Finset.subset_insert _ _)⟩
+      rcases Finset.mem_insert.1 h with rfl | h
+      · exact hc (hS (hx ▸ Finset.mem_singleton_self _))
+      · exact hz h
+    · exact ⟨z, hz, h⟩
+
+omit [Fintype V] in
+/-- Let `c ∉ W`, and let the parents of `x` be `c` alone or all lie in `W`. Then `p` has a
+half-found child for `F` and `W` if and only if either `p ≠ c` and `p` has one after `x` is found
+and `c` is explored, or `p ∈ W` and a vertex outside `insert x F` has the parents `p` and `c`. -/
+private theorem halfFound_iff {x c p : V} {F W : Finset V} (hx : P x = {c} ∨ P x ⊆ W)
+    (hc : c ∉ W) : HalfFound P F W p ↔ (p ≠ c ∧ HalfFound P (insert x F) (insert c W) p) ∨
+      (p ∈ W ∧ ∃ z ∉ insert x F, P z = {p, c}) := by
+  constructor
+  · rintro ⟨hp, z, hz, p', hp', hPz⟩
+    have hpc : p ≠ c := by rintro rfl; exact hc hp
+    have hzx : z ∉ insert x F := by
+      rw [Finset.mem_insert, not_or]
+      refine ⟨?_, hz⟩
+      rintro rfl
+      rcases hx with h | h
+      · exact hpc (Finset.mem_singleton.1 (h ▸ hPz ▸ Finset.mem_insert_self _ _))
+      · exact hp' (h (by simp [hPz]))
+    by_cases h : p' = c
+    · exact Or.inr ⟨hp, z, hzx, h ▸ hPz⟩
+    · exact Or.inl ⟨hpc, Finset.mem_insert_of_mem hp, z, hzx, p', by simp [h, hp'], hPz⟩
+  · rintro (⟨hpc, hp, z, hz, p', hp', hPz⟩ | ⟨hp, z, hz, hPz⟩)
+    · exact ⟨(Finset.mem_insert.1 hp).resolve_left hpc, z,
+        fun h => hz (Finset.mem_insert_of_mem h), p',
+        fun h => hp' (Finset.mem_insert_of_mem h), hPz⟩
+    · exact ⟨hp, z, fun h => hz (Finset.mem_insert_of_mem h), c, hc, hPz⟩
+
+omit [Fintype V] in
+/-- Let `c ∉ W`, let the parents of `x` be `c` alone or all lie in `W`, and let `c` be the only
+parent of each of its children outside `insert x F`. Then the vertices with a half-found child are
+the same after `x` is found and `c` is explored. -/
+private theorem halfFound_insert_iff {x c p : V} {F W : Finset V} (hx : P x = {c} ∨ P x ⊆ W)
+    (hc : c ∉ W) (h : ∀ z ∉ insert x F, c ∈ P z → P z = {c}) :
+    HalfFound P (insert x F) (insert c W) p ↔ HalfFound P F W p := by
+  rw [halfFound_iff hx hc]
+  constructor
+  · refine fun hp => Or.inl ⟨?_, hp⟩
+    rintro rfl
+    obtain ⟨-, z, hz, p', hp', hPz⟩ := hp
+    have : p' ∈ P z := by simp [hPz]
+    rw [h z hz (by simp [hPz]), Finset.mem_singleton] at this
+    exact hp' (by simp [this])
+  · rintro (hp | ⟨hp, z, hz, hPz⟩)
+    · exact hp.2
+    · have : p ∈ P z := by simp [hPz]
+      rw [h z hz (by simp [hPz]), Finset.mem_singleton] at this
+      exact absurd (this ▸ hp) hc
+
+/-- The network given by `P` and `m` agrees with the stage on the parent sets and main children
+found, and `x`, not found yet, is the main child of `cur` and has `cur` as its only parent. -/
+private structure Stage.Extends (τ : Stage V) (P : V → Finset V) (m : V → V) (x : V) : Prop where
+  notMem : x ∉ τ.found
+  P_eq : ∀ v ∈ τ.found, P v = τ.P v
+  m_eq : ∀ v ∈ τ.W, m v = τ.m v
+  parents : P x = {τ.cur}
+  main : m τ.cur = x
+
+private theorem Stage.Agrees.extends {τ : Stage V} (hτ : τ.Valid r) (hN : IsNet r P m)
+    (h : τ.Agrees P m) (hm : m τ.cur ≠ τ.cur) : τ.Extends P m (m τ.cur) :=
+  ⟨h.main_notMem hτ hN hm, h.P_eq, h.m_eq, hN.eq_singleton hm, rfl⟩
+
+private theorem Stage.Agrees.extends_of_move {τ : Stage V} (hτ : τ.Valid r) {x : V}
+    (hx : x ∉ τ.found) {o : Finset V} {q : List (Finset V)} (h : (τ.move x o q).Agrees P m) :
+    τ.Extends P m x := by
+  obtain ⟨h1, h2, h3, h4, -⟩ := (Stage.agrees_move_iff hτ hx).1 h
+  exact ⟨hx, h1, h2, h3, h4⟩
+
+/-- Let a network extend a valid stage by the main child `x` of `cur`. It is explored through the
+stage if and only if it is explored through the stage after a move to `x`, provided that, for every
+set `S`, membership in the queue tells whether `S` waits before the move if and only if it does so
+after the move, and that the same holds, for every vertex, for membership in `o` and having a
+half-found child. -/
+private theorem Stage.Extends.agrees_move_iff {τ : Stage V} {x : V} (h : τ.Extends P m x)
+    (hτ : τ.Valid r) {o : Finset V} {q : List (Finset V)}
+    (hq : ∀ S, (S ∈ q ↔ Waiting P (insert x τ.found) (insert τ.cur τ.W) S) ↔
+      (S ∈ τ.q ↔ Waiting P τ.found τ.W S))
+    (ho : ∀ p, (p ∈ o ↔ HalfFound P (insert x τ.found) (insert τ.cur τ.W) p) ↔
+      (p ∈ τ.o ↔ HalfFound P τ.found τ.W p)) :
+    (τ.move x o q).Agrees P m ↔ τ.Agrees P m := by
+  rw [Stage.agrees_move_iff hτ h.notMem]
+  constructor
+  · rintro ⟨h1, h2, -, -, h5, h6⟩
+    exact ⟨h1, h2, fun S => (hq S).1 (h5 S), fun p => (ho p).1 (h6 p)⟩
+  · exact fun h' => ⟨h.P_eq, h.m_eq, h.parents, h.main, fun S => (hq S).2 (h'.mem_q S),
+      fun p => (ho p).2 (h'.mem_o p)⟩
 
 /-- From the root or a reticulation, the exploration moves to the only child. -/
 private theorem Stage.agrees_unary {τ : Stage V} (hτ : τ.Valid r) (hN : IsNet r P m)
     (hu : τ.Unary r) : τ.Agrees P m ↔ ∃ x ∉ τ.found, (τ.move x τ.o τ.q).Agrees P m := by
   have hself : τ.cur ∈ τ.found := Finset.mem_insert_self _ _
-  have key : ∀ x, (∀ v ∈ τ.found, P v = τ.P v) → m τ.cur = x → ∀ z, z ≠ x → τ.cur ∉ P z := by
-    intro x h1 hx z hz hmem
-    have hu' : τ.cur = r ∨ (P τ.cur).card = 2 := by rwa [h1 _ hself]
-    have := mem_children.2 hmem
-    rw [hN.single _ hu', hx, Finset.mem_singleton] at this
-    exact hz this
+  have key : ∀ x, τ.Extends P m x → ((τ.move x τ.o τ.q).Agrees P m ↔ τ.Agrees P m) := by
+    intro x h
+    have hz : ∀ z ∉ insert x τ.found, τ.cur ∉ P z := by
+      intro z hz hmem
+      have := mem_children.2 hmem
+      rw [hN.single _ (by rw [h.P_eq _ hself]; exact hu), h.main, Finset.mem_singleton] at this
+      exact hz (this ▸ Finset.mem_insert_self _ _)
+    refine h.agrees_move_iff hτ (fun S => ?_) fun p => ?_
+    · rw [waiting_insert_iff h.parents hτ.cur_notMem,
+        or_iff_left fun ⟨z, hz', hcz, _⟩ => hz z hz' hcz]
+    · rw [halfFound_insert_iff (Or.inl h.parents) hτ.cur_notMem
+        fun z hz' hcz => absurd hcz (hz z hz')]
   constructor
   · intro h
-    have hm : m τ.cur ≠ τ.cur := hN.ne_of_unary (by rw [h.P_eq _ hself]; exact hu)
-    have hx := h.main_notMem hτ hN hm
-    have hP := hN.eq_singleton hm
-    refine ⟨m τ.cur, hx, (Stage.agrees_move_iff hτ hx).2
-      ⟨h.P_eq, h.m_eq, hP, rfl, fun S => ⟨fun hS => ?_, ?_⟩, fun p => ⟨fun hp => ?_, ?_⟩⟩⟩
-    · obtain ⟨z, hz, rfl, hSW⟩ := (h.mem_q S).1 hS
-      refine ⟨z, fun hz' => ?_, rfl, hSW.trans (Finset.subset_insert _ _)⟩
-      rcases Finset.mem_insert.1 hz' with rfl | hz'
-      · exact hτ.cur_notMem (hSW (hP ▸ Finset.mem_singleton_self _))
-      · exact hz hz'
-    · rintro ⟨z, hz, rfl, hSW⟩
-      rw [Finset.mem_insert, not_or] at hz
-      exact (h.mem_q _).2 ⟨z, hz.2, rfl, subset_of_insert hSW (key _ h.P_eq rfl z hz.1)⟩
-    · obtain ⟨hpW, z, hz, p', hp', hPz⟩ := (h.mem_o p).1 hp
-      have hzx : z ≠ m τ.cur := by
-        rintro rfl
-        have : p ∈ P (m τ.cur) := by simp [hPz]
-        rw [hP, Finset.mem_singleton] at this
-        exact hτ.cur_notMem (this ▸ hpW)
-      refine ⟨Finset.mem_insert_of_mem hpW, z, by simp [hzx, hz], p', ?_, hPz⟩
-      rw [Finset.mem_insert, not_or]
-      refine ⟨?_, hp'⟩
-      rintro rfl
-      exact key _ h.P_eq rfl z hzx (by simp [hPz])
-    · rintro ⟨hpW, z, hz, p', hp', hPz⟩
-      rw [Finset.mem_insert, not_or] at hz hp'
-      refine (h.mem_o p).2 ⟨(Finset.mem_insert.1 hpW).resolve_left ?_, z, hz.2, p', hp'.2, hPz⟩
-      rintro rfl
-      exact key _ h.P_eq rfl z hz.1 (by simp [hPz])
+    have hE := h.extends hτ hN (hN.ne_of_unary (by rw [h.P_eq _ hself]; exact hu))
+    exact ⟨_, hE.notMem, (key _ hE).2 h⟩
   · rintro ⟨x, hx, h⟩
-    obtain ⟨h1, h2, h3, h4, h5, h6⟩ := (Stage.agrees_move_iff hτ hx).1 h
-    refine ⟨h1, h2, fun S => ⟨fun hS => ?_, ?_⟩, fun p => ⟨fun hp => ?_, ?_⟩⟩
-    · obtain ⟨z, hz, rfl, hSW⟩ := (h5 S).1 hS
-      exact ⟨z, fun hz' => hz (Finset.mem_insert_of_mem hz'), rfl, Stage.pending_subset hτ hS⟩
-    · rintro ⟨z, hz, rfl, hSW⟩
-      refine (h5 _).2 ⟨z, ?_, rfl, hSW.trans (Finset.subset_insert _ _)⟩
-      rw [Finset.mem_insert, not_or]
-      refine ⟨?_, hz⟩
-      rintro rfl
-      exact hτ.cur_notMem (hSW (h3 ▸ Finset.mem_singleton_self _))
-    · obtain ⟨hpW, z, hz, p', hp', hPz⟩ := (h6 p).1 hp
-      exact ⟨(hτ.pending p (Or.inl hp)).1, z, fun hz' => hz (Finset.mem_insert_of_mem hz'), p',
-        fun hp'' => hp' (Finset.mem_insert_of_mem hp''), hPz⟩
-    · rintro ⟨hpW, z, hz, p', hp', hPz⟩
-      have hzx : z ≠ x := by
-        rintro rfl
-        have : p ∈ P z := by simp [hPz]
-        rw [h3, Finset.mem_singleton] at this
-        exact hτ.cur_notMem (this ▸ hpW)
-      refine (h6 p).2 ⟨Finset.mem_insert_of_mem hpW, z, by simp [hzx, hz], p', ?_, hPz⟩
-      rw [Finset.mem_insert, not_or]
-      refine ⟨?_, hp'⟩
-      rintro rfl
-      exact key x h1 h4 z hzx (by simp [hPz])
+    exact (key x (h.extends_of_move hτ hx)).1 h
 
 private theorem Stage.Valid.binary {τ : Stage V} (hτ : τ.Valid r) (hu : ¬ τ.Unary r) :
     τ.cur ≠ r ∧ (τ.P τ.cur).card = 1 := by
@@ -1140,144 +1224,168 @@ private theorem Stage.exists_other {τ : Stage V} (hτ : τ.Valid r) (hN : IsNet
     rw [hch, Finset.mem_insert, Finset.mem_singleton] at this
     exact this.resolve_left hz
 
+private theorem Stage.Extends.exists_other {τ : Stage V} {x : V} (h : τ.Extends P m x)
+    (hτ : τ.Valid r) (hN : IsNet r P m) (hu : ¬ τ.Unary r) :
+    ∃ w, w ∉ insert x τ.found ∧ τ.cur ∈ P w ∧ ∀ z, z ≠ x → τ.cur ∈ P z → z = w := by
+  obtain ⟨hx, h1, -, -, rfl⟩ := h
+  exact Stage.exists_other hτ hN hu h1 fun h => hx (by rw [h]; exact Finset.mem_insert_self _ _)
+
+/-- Let a network extend a valid stage by the main child `x` of `cur`, and let `w`, not found yet,
+be the only other child of `cur`, with all parents explored once `cur` is. For every set `S`,
+membership in the queue with `P w` added tells whether `S` waits after the move to `x` if and only
+if membership in the queue tells whether `S` waits before. -/
+private theorem Stage.Extends.mem_append_iff {τ : Stage V} {x w : V} (h : τ.Extends P m x)
+    (hτ : τ.Valid r) (hw : w ∉ insert x τ.found) (hcw : τ.cur ∈ P w)
+    (key : ∀ z, z ≠ x → τ.cur ∈ P z → z = w) (hPw : P w ⊆ insert τ.cur τ.W) (S : Finset V) :
+    (S ∈ τ.q ++ [P w] ↔ Waiting P (insert x τ.found) (insert τ.cur τ.W) S) ↔
+      (S ∈ τ.q ↔ Waiting P τ.found τ.W S) := by
+  have h1 : (∃ z ∉ insert x τ.found, τ.cur ∈ P z ∧ P z = S ∧ S ⊆ insert τ.cur τ.W) ↔ S = P w := by
+    constructor
+    · rintro ⟨z, hz, hcz, rfl, -⟩
+      rw [key z (fun h => hz (h ▸ Finset.mem_insert_self _ _)) hcz]
+    · rintro rfl
+      exact ⟨w, hw, hcw, rfl, hPw⟩
+  have h2 : S = P w → S ∉ τ.q ∧ ¬ Waiting P τ.found τ.W S := by
+    rintro rfl
+    exact ⟨fun h => hτ.cur_notMem (Stage.pending_subset hτ h hcw),
+      fun ⟨_, _, _, h⟩ => hτ.cur_notMem (h hcw)⟩
+  rw [waiting_insert_iff h.parents hτ.cur_notMem, h1, List.mem_append, List.mem_singleton]
+  by_cases h3 : S = P w
+  · exact iff_of_true (iff_of_true (Or.inr h3) (Or.inr h3)) (iff_of_false (h2 h3).1 (h2 h3).2)
+  · rw [or_iff_left h3, or_iff_left h3]
+
+/-- Let a network extend a valid stage by the main child `x` of `cur`, and let `w`, not found yet,
+be the only other child of `cur`. If `cur` is the only parent of `w`, the network is explored
+through the stage if and only if it is explored through the stage after the move that queues
+`{cur}`. -/
+private theorem Stage.Extends.agrees_branch_iff {τ : Stage V} {x w : V} (h : τ.Extends P m x)
+    (hτ : τ.Valid r) (hw : w ∉ insert x τ.found) (key : ∀ z, z ≠ x → τ.cur ∈ P z → z = w)
+    (hPw : P w = {τ.cur}) :
+    (τ.move x τ.o (τ.q ++ [{τ.cur}])).Agrees P m ↔ τ.Agrees P m := by
+  refine h.agrees_move_iff hτ (hPw ▸ h.mem_append_iff hτ hw (by simp [hPw]) key (by simp [hPw]))
+    fun p => ?_
+  rw [halfFound_insert_iff (Or.inl h.parents) hτ.cur_notMem fun z hz hcz => ?_]
+  rw [key z (fun h => hz (h ▸ Finset.mem_insert_self _ _)) hcz, hPw]
+
+/-- Let a network extend a valid stage by the main child `x` of `cur`, and let `w`, not found yet,
+be the only other child of `cur`. If the parents of `w` are `cur` and a vertex `p₀` of `τ.o`, the
+network is explored through the stage if and only if it is explored through the stage after the move
+that takes `p₀` out of `τ.o` and queues `{p₀, cur}`. -/
+private theorem Stage.Extends.agrees_close_iff {τ : Stage V} {x w p₀ : V} (h : τ.Extends P m x)
+    (hτ : τ.Valid r) (hN : IsNet r P m) (hw : w ∉ insert x τ.found)
+    (key : ∀ z, z ≠ x → τ.cur ∈ P z → z = w) (hp₀ : p₀ ∈ τ.o) (hPw : P w = {p₀, τ.cur}) :
+    (τ.move x (τ.o.erase p₀) (τ.q ++ [{p₀, τ.cur}])).Agrees P m ↔ τ.Agrees P m := by
+  have hp₀W := (hτ.pending p₀ (Or.inl hp₀)).1
+  have hwf : w ∉ τ.found := fun h => hw (Finset.mem_insert_of_mem h)
+  have hpc : p₀ ≠ τ.cur := by rintro rfl; exact hτ.cur_notMem hp₀W
+  refine h.agrees_move_iff hτ (hPw ▸ h.mem_append_iff hτ hw (by simp [hPw]) key
+    (by simp [hPw, Finset.insert_subset_iff, hp₀W])) fun p => ?_
+  -- neither `p₀` nor `cur` has a half-found child after the move
+  have h1 : HalfFound P (insert x τ.found) (insert τ.cur τ.W) p → p ≠ p₀ ∧ p ≠ τ.cur := by
+    rintro ⟨-, z, hz, p', hp', hPz⟩
+    rw [Finset.mem_insert, not_or] at hz hp'
+    have h2 : z ≠ w := by
+      rintro rfl
+      have : p' ∈ P z := by simp [hPz]
+      rw [hPw, Finset.mem_insert, Finset.mem_singleton] at this
+      exact this.elim (fun h => hp'.2 (h ▸ hp₀W)) hp'.1
+    constructor <;> rintro rfl
+    · exact h2 (Stage.eq_of_pending hτ hN h.P_eq h.m_eq (Or.inl hp₀) hz.2 hwf (by simp [hPz])
+        (by simp [hPw]))
+    · exact h2 (key z hz.1 (by simp [hPz]))
+  have h2 : (p ∈ τ.W ∧ ∃ z ∉ insert x τ.found, P z = {p, τ.cur}) ↔ p = p₀ := by
+    constructor
+    · rintro ⟨hpW, z, hz, hPz⟩
+      have : p ∈ P w := by
+        rw [← key z (fun h => hz (h ▸ Finset.mem_insert_self _ _)) (by simp [hPz])]
+        simp [hPz]
+      rw [hPw, Finset.mem_insert, Finset.mem_singleton] at this
+      exact this.resolve_right fun h => hτ.cur_notMem (h ▸ hpW)
+    · rintro rfl
+      exact ⟨hp₀W, w, hw, hPw⟩
+  rw [halfFound_iff (Or.inl h.parents) hτ.cur_notMem, h2, Finset.mem_erase]
+  by_cases hp : p = p₀
+  · subst hp
+    simpa [hp₀] using fun h => (h1 h).1 rfl
+  · rw [and_iff_right hp, or_iff_left hp, and_iff_right_of_imp fun h => (h1 h).2]
+
+/-- Let a network extend a valid stage by the main child `x` of `cur`, and let `w`, not found yet,
+be the only other child of `cur`. If the parents of `w` are `cur` and a vertex `p₁` that is not
+explored and is not `cur`, the network is explored through the stage if and only if it is explored
+through the stage after the move that adds `cur` to `τ.o`. -/
+private theorem Stage.Extends.agrees_open_iff {τ : Stage V} {x w p₁ : V} (h : τ.Extends P m x)
+    (hτ : τ.Valid r) (hw : w ∉ insert x τ.found) (key : ∀ z, z ≠ x → τ.cur ∈ P z → z = w)
+    (hp₁ : p₁ ∉ insert τ.cur τ.W) (hPw : P w = {τ.cur, p₁}) :
+    (τ.move x (insert τ.cur τ.o) τ.q).Agrees P m ↔ τ.Agrees P m := by
+  have key' : ∀ z ∉ insert x τ.found, τ.cur ∈ P z → p₁ ∈ P z := fun z hz hcz => by
+    simp [key z (fun h => hz (h ▸ Finset.mem_insert_self _ _)) hcz, hPw]
+  refine h.agrees_move_iff hτ (fun S => ?_) fun p => ?_
+  · rw [waiting_insert_iff h.parents hτ.cur_notMem, or_iff_left]
+    rintro ⟨z, hz, hcz, rfl, hS⟩
+    exact hp₁ (hS (key' z hz hcz))
+  · rw [halfFound_iff (Or.inl h.parents) hτ.cur_notMem, or_iff_left, Finset.mem_insert]
+    · by_cases hp : p = τ.cur
+      · subst hp
+        have h1 : τ.cur ∉ τ.o := fun h => hτ.cur_notMem (hτ.pending _ (Or.inl h)).1
+        have h2 : HalfFound P (insert x τ.found) (insert τ.cur τ.W) τ.cur :=
+          ⟨Finset.mem_insert_self _ _, w, hw, p₁, hp₁, hPw⟩
+        simp [h1, h2]
+      · simp [hp]
+    · rintro ⟨hpW, z, hz, hPz⟩
+      have := key' z hz (by simp [hPz])
+      rw [hPz, Finset.mem_insert, Finset.mem_singleton] at this
+      rcases this with h | h <;> simp [h, hpW] at hp₁
+
 /-- A move that finds the second child of `cur` as a vertex with one parent. -/
 private theorem Stage.agrees_of_branch {τ : Stage V} (hτ : τ.Valid r) (hN : IsNet r P m)
     (hu : ¬ τ.Unary r) {x : V} (hx : x ∉ τ.found)
     (h : (τ.move x τ.o (τ.q ++ [{τ.cur}])).Agrees P m) : τ.Agrees P m := by
-  have hself : τ.cur ∈ τ.found := Finset.mem_insert_self _ _
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := (Stage.agrees_move_iff hτ hx).1 h
-  have hm : m τ.cur ≠ τ.cur := by rw [h4]; rintro rfl; exact hx hself
-  obtain ⟨w, hw, hcw, key⟩ := Stage.exists_other hτ hN hu h1 hm
-  rw [h4] at hw key
-  have hPw : P w = {τ.cur} := by
-    obtain ⟨z, hz, hPz, -⟩ := (h5 {τ.cur}).1 (by simp)
-    have : z = w := key z (fun h => hz (h ▸ Finset.mem_insert_self _ _)) (by simp [hPz])
-    rw [← this, hPz]
-  refine ⟨h1, h2, fun S => ⟨fun hS => ?_, ?_⟩, fun p => ⟨fun hp => ?_, ?_⟩⟩
-  · obtain ⟨z, hz, rfl, hSW⟩ := (h5 S).1 (by simp [hS])
-    exact ⟨z, fun hz' => hz (Finset.mem_insert_of_mem hz'), rfl, Stage.pending_subset hτ hS⟩
-  · rintro ⟨z, hz, rfl, hSW⟩
-    have hzx : z ≠ x := by
-      rintro rfl
-      exact hτ.cur_notMem (hSW (h3 ▸ Finset.mem_singleton_self _))
-    have := (h5 (P z)).2 ⟨z, by simp [hzx, hz], rfl, hSW.trans (Finset.subset_insert _ _)⟩
-    rw [List.mem_append, List.mem_singleton] at this
-    refine this.resolve_right fun hPz => ?_
-    exact hτ.cur_notMem (hSW (hPz ▸ Finset.mem_singleton_self _))
-  · obtain ⟨hpW, z, hz, p', hp', hPz⟩ := (h6 p).1 hp
-    exact ⟨(hτ.pending p (Or.inl hp)).1, z, fun hz' => hz (Finset.mem_insert_of_mem hz'), p',
-      fun hp'' => hp' (Finset.mem_insert_of_mem hp''), hPz⟩
-  · rintro ⟨hpW, z, hz, p', hp', hPz⟩
-    have hpc : p ≠ τ.cur := by rintro rfl; exact hτ.cur_notMem hpW
-    have hzx : z ≠ x := by
-      rintro rfl
-      have : p ∈ P z := by simp [hPz]
-      rw [h3, Finset.mem_singleton] at this
-      exact hpc this
-    refine (h6 p).2 ⟨Finset.mem_insert_of_mem hpW, z, by simp [hzx, hz], p', ?_, hPz⟩
-    rw [Finset.mem_insert, not_or]
-    refine ⟨?_, hp'⟩
-    rintro rfl
-    have hzw := key z hzx (by simp [hPz])
-    have : p ∈ P z := by simp [hPz]
-    rw [hzw, hPw, Finset.mem_singleton] at this
-    exact hpc this
+  have hE := h.extends_of_move hτ hx
+  obtain ⟨w, hw, -, key⟩ := hE.exists_other hτ hN hu
+  obtain ⟨z, hz, hPz, -⟩ := (h.mem_q {τ.cur}).1 (by simp [Stage.move])
+  obtain rfl := key z (fun h => hz (h ▸ Finset.mem_insert_self _ _)) (by simp [hPz])
+  exact (hE.agrees_branch_iff hτ hw key hPz).1 h
 
 /-- A move that finds the second parent of a reticulation. -/
 private theorem Stage.agrees_of_close {τ : Stage V} (hτ : τ.Valid r) (hN : IsNet r P m)
     (hu : ¬ τ.Unary r) {x p₀ : V} (hx : x ∉ τ.found) (hp₀ : p₀ ∈ τ.o)
     (h : (τ.move x (τ.o.erase p₀) (τ.q ++ [{p₀, τ.cur}])).Agrees P m) : τ.Agrees P m := by
-  have hself : τ.cur ∈ τ.found := Finset.mem_insert_self _ _
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := (Stage.agrees_move_iff hτ hx).1 h
-  have hm : m τ.cur ≠ τ.cur := by rw [h4]; rintro rfl; exact hx hself
-  obtain ⟨w, hw, hcw, key⟩ := Stage.exists_other hτ hN hu h1 hm
-  rw [h4] at hw key
-  have hPw : P w = {p₀, τ.cur} := by
-    obtain ⟨z, hz, hPz, -⟩ := (h5 {p₀, τ.cur}).1 (by simp)
-    have : z = w := key z (fun h => hz (h ▸ Finset.mem_insert_self _ _)) (by simp [hPz])
-    rw [← this, hPz]
-  have hp₀W := (hτ.pending p₀ (Or.inl hp₀)).1
-  refine ⟨h1, h2, fun S => ⟨fun hS => ?_, ?_⟩, fun p => ⟨fun hp => ?_, ?_⟩⟩
-  · obtain ⟨z, hz, rfl, hSW⟩ := (h5 S).1 (by simp [hS])
-    exact ⟨z, fun hz' => hz (Finset.mem_insert_of_mem hz'), rfl, Stage.pending_subset hτ hS⟩
-  · rintro ⟨z, hz, rfl, hSW⟩
-    have hzx : z ≠ x := by
-      rintro rfl
-      exact hτ.cur_notMem (hSW (h3 ▸ Finset.mem_singleton_self _))
-    have := (h5 (P z)).2 ⟨z, by simp [hzx, hz], rfl, hSW.trans (Finset.subset_insert _ _)⟩
-    rw [List.mem_append, List.mem_singleton] at this
-    refine this.resolve_right fun hPz => ?_
-    exact hτ.cur_notMem (hSW (by simp [hPz]))
-  · refine ⟨(hτ.pending p (Or.inl hp)).1, ?_⟩
-    by_cases hpp : p = p₀
-    · subst hpp
-      exact ⟨w, fun hw' => hw (Finset.mem_insert_of_mem hw'), τ.cur, hτ.cur_notMem, hPw⟩
-    · obtain ⟨hpW, z, hz, p', hp', hPz⟩ := (h6 p).1 (Finset.mem_erase.2 ⟨hpp, hp⟩)
-      exact ⟨z, fun hz' => hz (Finset.mem_insert_of_mem hz'), p',
-        fun hp'' => hp' (Finset.mem_insert_of_mem hp''), hPz⟩
-  · rintro ⟨hpW, z, hz, p', hp', hPz⟩
-    have hpc : p ≠ τ.cur := by rintro rfl; exact hτ.cur_notMem hpW
-    have hpz : p ∈ P z := by simp [hPz]
-    have hzx : z ≠ x := by
-      rintro rfl
-      rw [h3, Finset.mem_singleton] at hpz
-      exact hpc hpz
-    by_cases hpc' : p' = τ.cur
-    · subst hpc'
-      have hzw := key z hzx (by simp [hPz])
-      rw [hzw, hPw, Finset.mem_insert, Finset.mem_singleton] at hpz
-      rwa [hpz.resolve_right hpc]
-    · exact Finset.mem_of_mem_erase ((h6 p).2 ⟨Finset.mem_insert_of_mem hpW, z, by simp [hzx, hz],
-        p', by simp [hpc', hp'], hPz⟩)
+  have hE := h.extends_of_move hτ hx
+  obtain ⟨w, hw, -, key⟩ := hE.exists_other hτ hN hu
+  obtain ⟨z, hz, hPz, -⟩ := (h.mem_q {p₀, τ.cur}).1 (by simp [Stage.move])
+  obtain rfl := key z (fun h => hz (h ▸ Finset.mem_insert_self _ _)) (by simp [hPz])
+  exact (hE.agrees_close_iff hτ hN hw key hp₀ hPz).1 h
 
 /-- A move that finds the first parent of a reticulation. -/
 private theorem Stage.agrees_of_open {τ : Stage V} (hτ : τ.Valid r) (hN : IsNet r P m)
     (hu : ¬ τ.Unary r) {x : V} (hx : x ∉ τ.found)
     (h : (τ.move x (insert τ.cur τ.o) τ.q).Agrees P m) : τ.Agrees P m := by
-  have hself : τ.cur ∈ τ.found := Finset.mem_insert_self _ _
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := (Stage.agrees_move_iff hτ hx).1 h
-  have hm : m τ.cur ≠ τ.cur := by rw [h4]; rintro rfl; exact hx hself
-  obtain ⟨w, hw, hcw, key⟩ := Stage.exists_other hτ hN hu h1 hm
-  rw [h4] at hw key
-  obtain ⟨p₁, hp₁, hPw⟩ : ∃ p₁ ∉ insert τ.cur τ.W, P w = {τ.cur, p₁} := by
-    obtain ⟨-, z, hz, p₁, hp₁, hPz⟩ := (h6 τ.cur).1 (Finset.mem_insert_self _ _)
-    have : z = w := key z (fun h => hz (h ▸ Finset.mem_insert_self _ _)) (by simp [hPz])
-    exact ⟨p₁, hp₁, this ▸ hPz⟩
-  refine ⟨h1, h2, fun S => ⟨fun hS => ?_, ?_⟩, fun p => ⟨fun hp => ?_, ?_⟩⟩
-  · obtain ⟨z, hz, rfl, hSW⟩ := (h5 S).1 hS
-    exact ⟨z, fun hz' => hz (Finset.mem_insert_of_mem hz'), rfl, Stage.pending_subset hτ hS⟩
-  · rintro ⟨z, hz, rfl, hSW⟩
-    have hzx : z ≠ x := by
-      rintro rfl
-      exact hτ.cur_notMem (hSW (h3 ▸ Finset.mem_singleton_self _))
-    exact (h5 (P z)).2 ⟨z, by simp [hzx, hz], rfl, hSW.trans (Finset.subset_insert _ _)⟩
-  · obtain ⟨hpW, z, hz, p', hp', hPz⟩ := (h6 p).1 (Finset.mem_insert_of_mem hp)
-    exact ⟨(hτ.pending p (Or.inl hp)).1, z, fun hz' => hz (Finset.mem_insert_of_mem hz'), p',
-      fun hp'' => hp' (Finset.mem_insert_of_mem hp''), hPz⟩
-  · rintro ⟨hpW, z, hz, p', hp', hPz⟩
-    have hpc : p ≠ τ.cur := by rintro rfl; exact hτ.cur_notMem hpW
-    have hpz : p ∈ P z := by simp [hPz]
-    have hzx : z ≠ x := by
-      rintro rfl
-      rw [h3, Finset.mem_singleton] at hpz
-      exact hpc hpz
-    have hpc' : p' ≠ τ.cur := by
-      rintro rfl
-      have hzw := key z hzx (by simp [hPz])
-      rw [hzw, hPw, Finset.mem_insert, Finset.mem_singleton] at hpz
-      exact hp₁ (Finset.mem_insert_of_mem (hpz.resolve_left hpc ▸ hpW))
-    exact (Finset.mem_insert.1 ((h6 p).2 ⟨Finset.mem_insert_of_mem hpW, z, by simp [hzx, hz],
-      p', by simp [hpc', hp'], hPz⟩)).resolve_left hpc
+  have hE := h.extends_of_move hτ hx
+  obtain ⟨w, hw, -, key⟩ := hE.exists_other hτ hN hu
+  obtain ⟨-, z, hz, p₁, hp₁, hPz⟩ := (h.mem_o τ.cur).1 (by simp [Stage.move])
+  obtain rfl := key z (fun h => hz (h ▸ Finset.mem_insert_self _ _)) (by simp [hPz])
+  exact (hE.agrees_open_iff hτ hw key hp₁ hPz).1 h
 
 /-- A vertex that is its own main child is a leaf. -/
 private theorem IsNet.children_eq_empty (hN : IsNet r P m) {v : V} (hm : m v = v) :
     children P v = ∅ := by
-  have h1 : ¬ (v = r ∨ (P v).card = 2) := fun h => hN.ne_of_unary h hm
-  push Not at h1
-  rcases hN.tree v h1.1 ((hN.card v h1.1).resolve_right h1.2) with h | ⟨w, -, h⟩
-  · exact h.2
-  · have : v ∈ children P v := by simp [h, hm]
-    exact absurd (mem_children.1 this) (hN.notMem_self v)
+  by_contra h
+  exact hN.notMem_self v (mem_children.1 (hm ▸ hN.main_mem_children (Or.inr h) :))
+
+omit [Fintype V] in
+/-- Let `c` have no child, and let `x ∉ F` have all its parents in `W`. The waiting parent sets are
+that of `x` and those that wait after `x` is found and `c` is explored. -/
+private theorem waiting_iff_of_leaf {x c : V} {F W S : Finset V} (hx : x ∉ F) (hPx : P x ⊆ W)
+    (hc : ∀ z, c ∉ P z) :
+    Waiting P F W S ↔ S = P x ∨ Waiting P (insert x F) (insert c W) S := by
+  constructor
+  · rintro ⟨z, hz, rfl, hS⟩
+    by_cases hzx : z = x
+    · exact Or.inl (hzx ▸ rfl)
+    · exact Or.inr ⟨z, by simp [hzx, hz], rfl, hS.trans (Finset.subset_insert _ _)⟩
+  · rintro (rfl | ⟨z, hz, rfl, hS⟩)
+    · exact ⟨x, hx, rfl, hPx⟩
+    · exact ⟨z, fun h => hz (Finset.mem_insert_of_mem h), rfl, subset_of_insert hS (hc z)⟩
 
 private theorem Stage.agrees_of_resume {τ : Stage V} (hτ : τ.Valid r) (hN : IsNet r P m)
     {z₀ : V} (hz₀ : z₀ ∉ τ.found) {S₀ : Finset V} {q : List (Finset V)}
@@ -1287,56 +1395,11 @@ private theorem Stage.agrees_of_resume {τ : Stage V} (hτ : τ.Valid r) (hN : I
     have := mem_children.2 hz
     simp [hN.children_eq_empty h4] at this
   have hS₀ : S₀ ⊆ τ.W := Stage.pending_subset hτ (by simp [hq])
-  refine ⟨h1, h2, fun S => ⟨fun hS => ?_, ?_⟩, fun p => ⟨fun hp => ?_, ?_⟩⟩
-  · rw [hq, List.mem_cons] at hS
-    rcases hS with rfl | hS
-    · exact ⟨z₀, hz₀, h3, hS₀⟩
-    · obtain ⟨z, hz, rfl, hSW⟩ := (h5 S).1 hS
-      exact ⟨z, fun hz' => hz (Finset.mem_insert_of_mem hz'), rfl, subset_of_insert hSW (key z)⟩
-  · rintro ⟨z, hz, rfl, hSW⟩
-    rw [hq, List.mem_cons]
-    by_cases hzz : z = z₀
-    · subst hzz
-      exact Or.inl h3
-    · exact Or.inr ((h5 (P z)).2 ⟨z, by simp [hzz, hz], rfl,
-        hSW.trans (Finset.subset_insert _ _)⟩)
-  · obtain ⟨hpW, z, hz, p', hp', hPz⟩ := (h6 p).1 hp
-    exact ⟨(hτ.pending p (Or.inl hp)).1, z, fun hz' => hz (Finset.mem_insert_of_mem hz'), p',
-      fun hp'' => hp' (Finset.mem_insert_of_mem hp''), hPz⟩
-  · rintro ⟨hpW, z, hz, p', hp', hPz⟩
-    have hzz : z ≠ z₀ := by
-      rintro rfl
-      exact hp' (hS₀ (h3 ▸ by simp [hPz]))
-    have hpc' : p' ≠ τ.cur := by
-      rintro rfl
-      exact key z (by simp [hPz])
-    exact (h6 p).2 ⟨Finset.mem_insert_of_mem hpW, z, by simp [hzz, hz], p', by simp [hpc', hp'],
-      hPz⟩
-
-/-- A vertex whose second child is not found yet has only one child still to find. -/
-private theorem Stage.Agrees.unique {τ : Stage V} (hτ : τ.Valid r) (hN : IsNet r P m)
-    (h : τ.Agrees P m) {u z z' : V} (hu : τ.Pending u) (hz : z ∉ τ.found) (hz' : z' ∉ τ.found)
-    (huz : u ∈ P z) (huz' : u ∈ P z') : z = z' := by
-  obtain ⟨huW, hur, hc, hch⟩ := hτ.pending u hu
-  have huf : u ∈ τ.found := Finset.mem_insert_of_mem huW
-  have hum : u ∈ τ.P (τ.m u) := mem_children.1 (by simp [hch])
-  have hmf : τ.m u ∈ τ.found := by
-    by_contra hmf
-    simp [hτ.empty _ hmf] at hum
-  have hm : m u ≠ u := by
-    rw [h.m_eq u huW]
-    intro hmu
-    rw [hmu, ← h.P_eq u huf] at hum
-    exact hN.notMem_self u hum
-  obtain ⟨w, -, hw⟩ := hN.exists_other hur (by rw [h.P_eq u huf]; exact hc) hm
-  have key : ∀ y, y ∉ τ.found → u ∈ P y → y = w := by
-    intro y hy huy
-    have := mem_children.2 huy
-    rw [hw, Finset.mem_insert, Finset.mem_singleton] at this
-    refine this.resolve_left ?_
-    rintro rfl
-    exact hy (h.m_eq u huW ▸ hmf)
-  rw [key z hz huz, key z' hz' huz']
+  subst h3
+  refine ⟨h1, h2, fun S => ?_, fun p => (h6 p).trans
+    (halfFound_insert_iff (Or.inr hS₀) hτ.cur_notMem fun z _ h => absurd h (key z))⟩
+  rw [hq, List.mem_cons, h5 S]
+  exact (waiting_iff_of_leaf hz₀ hS₀ key).symm
 
 /-- A leaf is followed by the first vertex in the queue. -/
 private theorem Stage.Agrees.exists_resume {τ : Stage V} (hτ : τ.Valid r) (hN : IsNet r P m)
@@ -1371,35 +1434,21 @@ private theorem Stage.Agrees.exists_resume {τ : Stage V} (hτ : τ.Valid r) (hN
   have huniq : ∀ z', z' ∉ τ.found → P z' = S → z' = z := fun z' hz' hPz' =>
     h.unique hτ hN hpend hz' hz (hPz' ▸ hu) (hPz ▸ hu)
   refine ⟨z, hz, S, q, hq, (Stage.agrees_resume_iff hτ hz).2
-    ⟨h.P_eq, h.m_eq, hPz, hm, fun S' => ⟨fun hS' => ?_, ?_⟩, fun p => ⟨fun hp => ?_, ?_⟩⟩⟩
-  · obtain ⟨z', hz', rfl, hSW'⟩ := (h.mem_q S').1 (by simp [hq, hS'])
-    refine ⟨z', ?_, rfl, hSW'.trans (Finset.subset_insert _ _)⟩
-    rw [Finset.mem_insert, not_or]
-    refine ⟨?_, hz'⟩
-    rintro rfl
+    ⟨h.P_eq, h.m_eq, hPz, hm, fun S' => ?_, fun p => (h.mem_o p).trans (halfFound_insert_iff
+      (Or.inr (hPz ▸ hSW)) hτ.cur_notMem fun z _ h => absurd h (hleaf z)).symm⟩⟩
+  have h1 := (h.mem_q S').trans (waiting_iff_of_leaf hz (hPz ▸ hSW) hleaf)
+  rw [hq, List.mem_cons, hPz] at h1
+  have h2 : S' ∈ q → S' ≠ S := by
+    rintro hS' rfl
     have hd := hτ.disj_q
     rw [hq, List.pairwise_cons] at hd
-    exact Finset.disjoint_left.1 (hd.1 _ hS') hu (hPz ▸ hu)
-  · rintro ⟨z', hz', rfl, hSW'⟩
-    rw [Finset.mem_insert, not_or] at hz'
-    have := (h.mem_q (P z')).2 ⟨z', hz'.2, rfl, subset_of_insert hSW' (hleaf z')⟩
-    rw [hq, List.mem_cons] at this
-    exact this.resolve_left fun h' => hz'.1 (huniq z' hz'.2 h')
-  · obtain ⟨hpW, z', hz', p', hp', hPz'⟩ := (h.mem_o p).1 hp
-    refine ⟨Finset.mem_insert_of_mem hpW, z', ?_, p', ?_, hPz'⟩
-    · rw [Finset.mem_insert, not_or]
-      refine ⟨?_, hz'⟩
-      rintro rfl
-      exact hp' (hSW (hPz ▸ by simp [hPz']))
-    · rw [Finset.mem_insert, not_or]
-      refine ⟨?_, hp'⟩
-      rintro rfl
-      exact hleaf z' (by simp [hPz'])
-  · rintro ⟨hpW, z', hz', p', hp', hPz'⟩
-    rw [Finset.mem_insert, not_or] at hz' hp'
-    refine (h.mem_o p).2 ⟨(Finset.mem_insert.1 hpW).resolve_left ?_, z', hz'.2, p', hp'.2, hPz'⟩
-    rintro rfl
-    exact hleaf z' (by simp [hPz'])
+    exact Finset.disjoint_left.1 (hd.1 _ hS') hu hu
+  have h3 : Waiting P (insert z τ.found) (insert τ.cur τ.W) S' → S' ≠ S := by
+    rintro ⟨z', hz', hPz', -⟩ rfl
+    exact hz' (huniq z' (fun h => hz' (Finset.mem_insert_of_mem h)) hPz' ▸
+      Finset.mem_insert_self _ _)
+  exact ⟨fun h => (h1.1 (Or.inr h)).resolve_left (h2 h),
+    fun h => (h1.2 (Or.inr h)).resolve_left (h3 h)⟩
 
 private theorem Stage.Agrees.exists_step {τ : Stage V} (hτ : τ.Valid r) (hN : IsNet r P m)
     (hu : ¬ τ.Unary r) (hfound : τ.found ≠ Finset.univ) (h : τ.Agrees P m) :
@@ -1409,58 +1458,15 @@ private theorem Stage.Agrees.exists_step {τ : Stage V} (hτ : τ.Valid r) (hN :
       ∃ z ∉ τ.found, ∃ S q, τ.q = S :: q ∧ (τ.resume z S q).Agrees P m := by
   by_cases hm : m τ.cur = τ.cur
   · exact Or.inr (Or.inr (Or.inr (h.exists_resume hτ hN hfound hm)))
-  have hx := h.main_notMem hτ hN hm
-  have hPx := hN.eq_singleton hm
-  obtain ⟨w, hw, hcw, key⟩ := Stage.exists_other hτ hN hu h.P_eq hm
+  have hE := h.extends hτ hN hm
+  obtain ⟨w, hw, hcw, key⟩ := hE.exists_other hτ hN hu
   have hwf : w ∉ τ.found := fun h' => hw (Finset.mem_insert_of_mem h')
-  have hwr : w ≠ r := by rintro rfl; exact hwf hτ.root_mem
-  -- a vertex with an explored parent is not the main child of `cur`
-  have hne : ∀ z p, p ∈ τ.W → p ∈ P z → z ≠ m τ.cur := by
-    rintro z p hp hpz rfl
-    rw [hPx, Finset.mem_singleton] at hpz
-    exact hτ.cur_notMem (hpz ▸ hp)
-  have hneS : ∀ S ∈ τ.q, ∀ z, P z = S → z ≠ m τ.cur := by
-    rintro S hS z rfl rfl
-    refine hτ.cur_notMem (Stage.pending_subset hτ hS ?_)
-    simp [hPx]
-  rcases hN.card w hwr with hc | hc
+  rcases hN.card w (by rintro rfl; exact hwf hτ.root_mem) with hc | hc
   · -- the other child has one parent
-    left
-    have hPw : P w = {τ.cur} := by
-      obtain ⟨a, ha⟩ := Finset.card_eq_one.1 hc
-      rw [ha, Finset.mem_singleton] at hcw
-      rw [ha, hcw]
-    refine ⟨m τ.cur, hx, (Stage.agrees_move_iff hτ hx).2
-      ⟨h.P_eq, h.m_eq, hPx, rfl, fun S => ⟨fun hS => ?_, ?_⟩, fun p => ⟨fun hp => ?_, ?_⟩⟩⟩
-    · rw [List.mem_append, List.mem_singleton] at hS
-      rcases hS with hS | rfl
-      · obtain ⟨z, hz, hPz, hSW⟩ := (h.mem_q S).1 hS
-        exact ⟨z, by simp [hneS S hS z hPz, hz], hPz, hSW.trans (Finset.subset_insert _ _)⟩
-      · exact ⟨w, hw, hPw, by simp⟩
-    · rintro ⟨z, hz, rfl, hSW⟩
-      rw [Finset.mem_insert, not_or] at hz
-      rw [List.mem_append, List.mem_singleton]
-      by_cases hcz : τ.cur ∈ P z
-      · exact Or.inr (by rw [key z hz.1 hcz, hPw])
-      · exact Or.inl ((h.mem_q _).2 ⟨z, hz.2, rfl, subset_of_insert hSW hcz⟩)
-    · obtain ⟨hpW, z, hz, p', hp', hPz⟩ := (h.mem_o p).1 hp
-      have hzx := hne z p hpW (by simp [hPz])
-      refine ⟨Finset.mem_insert_of_mem hpW, z, by simp [hzx, hz], p', ?_, hPz⟩
-      rw [Finset.mem_insert, not_or]
-      refine ⟨?_, hp'⟩
-      rintro rfl
-      have hpz : p ∈ P z := by simp [hPz]
-      rw [key z hzx (by simp [hPz]), hPw, Finset.mem_singleton] at hpz
-      exact hτ.cur_notMem (hpz ▸ hpW)
-    · rintro ⟨hpW, z, hz, p', hp', hPz⟩
-      rw [Finset.mem_insert, not_or] at hz hp'
-      refine (h.mem_o p).2 ⟨(Finset.mem_insert.1 hpW).resolve_left ?_, z, hz.2, p', hp'.2, hPz⟩
-      rintro rfl
-      have hpz : p' ∈ P z := by simp [hPz]
-      rw [key z hz.1 (by simp [hPz]), hPw, Finset.mem_singleton] at hpz
-      exact hp'.1 hpz
+    obtain ⟨a, hPw⟩ := Finset.card_eq_one.1 hc
+    obtain rfl := Finset.mem_singleton.1 (hPw ▸ hcw)
+    exact Or.inl ⟨_, hE.notMem, (hE.agrees_branch_iff hτ hw key hPw).2 h⟩
   · -- the other child is a reticulation, with other parent `p₀`
-    right
     obtain ⟨p₀, hp₀, hPw⟩ : ∃ p₀, p₀ ≠ τ.cur ∧ P w = {p₀, τ.cur} := by
       obtain ⟨a, b, hab, hPw⟩ := Finset.card_eq_two.1 hc
       rw [hPw, Finset.mem_insert, Finset.mem_singleton] at hcw
@@ -1469,87 +1475,12 @@ private theorem Stage.Agrees.exists_step {τ : Stage V} (hτ : τ.Valid r) (hN :
       · exact ⟨a, hab, hPw⟩
     by_cases hp₀W : p₀ ∈ τ.W
     · -- the other parent is explored
-      left
       have hp₀o : p₀ ∈ τ.o := (h.mem_o p₀).2 ⟨hp₀W, w, hwf, τ.cur, hτ.cur_notMem, hPw⟩
-      refine ⟨m τ.cur, hx, p₀, hp₀o, (Stage.agrees_move_iff hτ hx).2
-        ⟨h.P_eq, h.m_eq, hPx, rfl, fun S => ⟨fun hS => ?_, ?_⟩, fun p => ⟨fun hp => ?_, ?_⟩⟩⟩
-      · rw [List.mem_append, List.mem_singleton] at hS
-        rcases hS with hS | rfl
-        · obtain ⟨z, hz, hPz, hSW⟩ := (h.mem_q S).1 hS
-          exact ⟨z, by simp [hneS S hS z hPz, hz], hPz, hSW.trans (Finset.subset_insert _ _)⟩
-        · refine ⟨w, hw, hPw, ?_⟩
-          intro v hv
-          rw [Finset.mem_insert, Finset.mem_singleton] at hv
-          rcases hv with rfl | rfl
-          · exact Finset.mem_insert_of_mem hp₀W
-          · exact Finset.mem_insert_self _ _
-      · rintro ⟨z, hz, rfl, hSW⟩
-        rw [Finset.mem_insert, not_or] at hz
-        rw [List.mem_append, List.mem_singleton]
-        by_cases hcz : τ.cur ∈ P z
-        · exact Or.inr (by rw [key z hz.1 hcz, hPw])
-        · exact Or.inl ((h.mem_q _).2 ⟨z, hz.2, rfl, subset_of_insert hSW hcz⟩)
-      · rw [Finset.mem_erase] at hp
-        obtain ⟨hpW, z, hz, p', hp', hPz⟩ := (h.mem_o p).1 hp.2
-        have hpz : p ∈ P z := by simp [hPz]
-        have hzx := hne z p hpW hpz
-        refine ⟨Finset.mem_insert_of_mem hpW, z, by simp [hzx, hz], p', ?_, hPz⟩
-        rw [Finset.mem_insert, not_or]
-        refine ⟨?_, hp'⟩
-        rintro rfl
-        rw [key z hzx (by simp [hPz]), hPw, Finset.mem_insert, Finset.mem_singleton] at hpz
-        rcases hpz with rfl | rfl
-        · exact hp.1 rfl
-        · exact hτ.cur_notMem hpW
-      · rintro ⟨hpW, z, hz, p', hp', hPz⟩
-        rw [Finset.mem_insert, not_or] at hz hp'
-        have hpc : p ≠ τ.cur := by
-          rintro rfl
-          have hpz : p' ∈ P z := by simp [hPz]
-          rw [key z hz.1 (by simp [hPz]), hPw, Finset.mem_insert, Finset.mem_singleton] at hpz
-          rcases hpz with rfl | rfl
-          · exact hp'.2 hp₀W
-          · exact hp'.1 rfl
-        have hpW := (Finset.mem_insert.1 hpW).resolve_left hpc
-        refine Finset.mem_erase.2 ⟨?_, (h.mem_o p).2 ⟨hpW, z, hz.2, p', hp'.2, hPz⟩⟩
-        rintro rfl
-        have hzw : z = w := h.unique hτ hN (Or.inl hp₀o) hz.2 hwf (by simp [hPz]) (by simp [hPw])
-        have : τ.cur ∈ P z := by simp [hzw, hPw]
-        rw [hPz, Finset.mem_insert, Finset.mem_singleton] at this
-        rcases this with h' | h'
-        · exact hpc h'.symm
-        · exact hp'.1 h'.symm
+      exact Or.inr (Or.inl ⟨_, hE.notMem, p₀, hp₀o,
+        (hE.agrees_close_iff hτ hN hw key hp₀o hPw).2 h⟩)
     · -- the other parent is not explored
-      right
-      left
-      refine ⟨m τ.cur, hx, (Stage.agrees_move_iff hτ hx).2
-        ⟨h.P_eq, h.m_eq, hPx, rfl, fun S => ⟨fun hS => ?_, ?_⟩, fun p => ⟨fun hp => ?_, ?_⟩⟩⟩
-      · obtain ⟨z, hz, hPz, hSW⟩ := (h.mem_q S).1 hS
-        exact ⟨z, by simp [hneS S hS z hPz, hz], hPz, hSW.trans (Finset.subset_insert _ _)⟩
-      · rintro ⟨z, hz, rfl, hSW⟩
-        rw [Finset.mem_insert, not_or] at hz
-        refine (h.mem_q _).2 ⟨z, hz.2, rfl, subset_of_insert hSW fun hcz => ?_⟩
-        have : p₀ ∈ insert τ.cur τ.W := hSW (by simp [key z hz.1 hcz, hPw])
-        exact hp₀W ((Finset.mem_insert.1 this).resolve_left hp₀)
-      · rcases Finset.mem_insert.1 hp with rfl | hp
-        · exact ⟨Finset.mem_insert_self _ _, w, hw, p₀, by simp [hp₀, hp₀W],
-            by rw [hPw, Finset.pair_comm]⟩
-        · obtain ⟨hpW, z, hz, p', hp', hPz⟩ := (h.mem_o p).1 hp
-          have hpz : p ∈ P z := by simp [hPz]
-          have hzx := hne z p hpW hpz
-          refine ⟨Finset.mem_insert_of_mem hpW, z, by simp [hzx, hz], p', ?_, hPz⟩
-          rw [Finset.mem_insert, not_or]
-          refine ⟨?_, hp'⟩
-          rintro rfl
-          rw [key z hzx (by simp [hPz]), hPw, Finset.mem_insert, Finset.mem_singleton] at hpz
-          rcases hpz with rfl | rfl
-          · exact hp₀W hpW
-          · exact hτ.cur_notMem hpW
-      · rintro ⟨hpW, z, hz, p', hp', hPz⟩
-        rw [Finset.mem_insert, not_or] at hz hp'
-        rcases Finset.mem_insert.1 hpW with rfl | hpW
-        · exact Finset.mem_insert_self _ _
-        · exact Finset.mem_insert_of_mem ((h.mem_o p).2 ⟨hpW, z, hz.2, p', hp'.2, hPz⟩)
+      exact Or.inr (Or.inr (Or.inl ⟨_, hE.notMem, (hE.agrees_open_iff hτ hw key
+        (by simp [hp₀, hp₀W]) (hPw.trans (Finset.pair_comm _ _))).2 h⟩))
 
 end Agrees
 
@@ -1564,93 +1495,103 @@ private theorem Stage.Valid.children_cur {τ : Stage V} (hτ : τ.Valid r) :
   rw [Finset.eq_empty_iff_forall_notMem]
   exact fun v hv => hτ.cur_notMem (hτ.subset v (mem_children.1 hv))
 
+private theorem Stage.Valid.step_eq {τ : Stage V} (hτ : τ.Valid r) {x : V} (hx : x ∉ τ.found)
+    (S : Finset V) (y : V) (o : Finset V) (q : List (Finset V)) {v : V} (hv : v ∈ τ.W) :
+    (τ.step x S y o q).P v = τ.P v ∧ (τ.step x S y o q).m v = τ.m v :=
+  ⟨Function.update_of_ne (by rintro rfl; exact hx (Finset.mem_insert_of_mem hv)) _ _,
+    Function.update_of_ne (by rintro rfl; exact hτ.cur_notMem hv) _ _⟩
+
+/-- After a step from a valid stage to a vertex `x` not found before, the parent sets are acyclic,
+the root has no parent, a vertex not found has no parent, all parents are explored, every other
+vertex found has one or two parents, and the main child of an explored vertex has one parent unless
+it is the vertex itself. Here `x` gets one or two parents, all in `insert cur W`, and the main child
+`y` of `cur` is `cur` itself, or it is `x` and `x` gets one parent. -/
+private theorem Stage.Valid.step {τ : Stage V} (hτ : τ.Valid r) {x : V} (hx : x ∉ τ.found)
+    {S : Finset V} {y : V} (o : Finset V) (q : List (Finset V)) (hSW : S ⊆ insert τ.cur τ.W)
+    (hS : S.card = 1 ∨ S.card = 2) (hy : y = τ.cur ∨ y = x ∧ S.card = 1) :
+    (∃ rk : V → ℕ, ∀ v, ∀ u ∈ (τ.step x S y o q).P v, rk u < rk v) ∧
+      (τ.step x S y o q).P r = ∅ ∧
+      (∀ v ∉ (τ.step x S y o q).found, (τ.step x S y o q).P v = ∅) ∧
+      (∀ v, (τ.step x S y o q).P v ⊆ (τ.step x S y o q).W) ∧
+      (∀ v ∈ (τ.step x S y o q).found, v ≠ r →
+        ((τ.step x S y o q).P v).card = 1 ∨ ((τ.step x S y o q).P v).card = 2) ∧
+      ∀ v ∈ (τ.step x S y o q).W, (τ.step x S y o q).m v ≠ v →
+        ((τ.step x S y o q).P ((τ.step x S y o q).m v)).card = 1 := by
+  have hPx : τ.P x = ∅ := hτ.empty x hx
+  have hPne : ∀ v, v ≠ x → (τ.step x S y o q).P v = τ.P v := fun v hv =>
+    Function.update_of_ne hv _ _
+  have hPeq : (τ.step x S y o q).P x = S := Function.update_self _ _ _
+  refine ⟨acyclic_update hτ.acyclic (fun v hv => hx (Finset.mem_insert_of_mem (hτ.subset v hv)))
+    fun h => hx (hSW h), ?_, fun v hv => ?_, fun v => ?_, fun v hv hvr => ?_, fun v hv hvm => ?_⟩
+  · rw [hPne r (by rintro rfl; exact hx hτ.root_mem), hτ.root]
+  · obtain ⟨hvx, hv⟩ := not_or.1 (Finset.mem_insert.not.1 hv)
+    rw [hPne v hvx, hτ.empty v hv]
+  · by_cases hvx : v = x
+    · rw [hvx, hPeq]
+      exact hSW
+    · rw [hPne v hvx]
+      exact (hτ.subset v).trans (Finset.subset_insert _ _)
+  · by_cases hvx : v = x
+    · rwa [hvx, hPeq]
+    · rw [hPne v hvx]
+      exact hτ.card v ((Finset.mem_insert.1 hv).resolve_left hvx) hvr
+  · rcases Finset.mem_insert.1 hv with rfl | hv
+    · have hmeq : (τ.step x S y o q).m τ.cur = y := Function.update_self _ _ _
+      rw [hmeq] at hvm ⊢
+      obtain ⟨rfl, h⟩ := hy.resolve_left hvm
+      rwa [hPeq]
+    · rw [(hτ.step_eq hx S y o q hv).2] at hvm ⊢
+      have := hτ.main v hv hvm
+      rwa [hPne _ (by intro h; rw [h, hPx] at this; simp at this)]
+
 private theorem Stage.Valid.move {τ : Stage V} (hτ : τ.Valid r) {x : V} (hx : x ∉ τ.found)
     {o : Finset V} {q : List (Finset V)}
     (hp : ∀ v, (τ.move x o q).Pending v ↔ τ.Pending v ∨ (v = τ.cur ∧ ¬ τ.Unary r))
     (hc : ∀ S ∈ q, S.card = 1 ∨ S.card = 2) (ho : ∀ S ∈ q, Disjoint S o)
     (hq : q.Pairwise Disjoint) : (τ.move x o q).Valid r := by
   have hself : τ.cur ∈ τ.found := Finset.mem_insert_self _ _
-  have hPx : τ.P x = ∅ := hτ.empty x hx
-  have hxr : r ≠ x := by rintro rfl; exact hx hτ.root_mem
   have hxc : τ.cur ≠ x := by rintro rfl; exact hx hself
-  have hWx : ∀ v ∈ τ.W, v ≠ x := by
-    rintro v hv rfl
-    exact hx (Finset.mem_insert_of_mem hv)
-  have hWc : ∀ v ∈ τ.W, v ≠ τ.cur := by
-    rintro v hv rfl
-    exact hτ.cur_notMem hv
+  have hWc : ∀ v ∈ τ.W, v ≠ τ.cur := fun v hv h => hτ.cur_notMem (h ▸ hv)
   have hch : ∀ v, children (τ.move x o q).P v =
       if v = τ.cur then {x} else children τ.P v := by
     intro v
-    rw [Stage.move, children_update hPx]
+    rw [Stage.move, children_update (hτ.empty x hx)]
     simp only [Finset.mem_singleton]
     split_ifs with h
     · rw [h, hτ.children_cur]
       rfl
     · rfl
-  have hPne : ∀ v, v ≠ x → (τ.move x o q).P v = τ.P v := fun v hv =>
-    Function.update_of_ne hv _ _
-  have hPeq : (τ.move x o q).P x = {τ.cur} := Function.update_self _ _ _
-  have hmne : ∀ v, v ≠ τ.cur → (τ.move x o q).m v = τ.m v := fun v hv =>
-    Function.update_of_ne hv _ _
   have hmeq : (τ.move x o q).m τ.cur = x := Function.update_self _ _ _
-  refine
-    { cur_notMem := hx
-      root_mem := Finset.mem_insert_of_mem hτ.root_mem
-      acyclic := acyclic_update hτ.acyclic
-        (fun v hv => hx (Finset.mem_insert_of_mem (hτ.subset v hv))) (by simpa using hxc.symm)
-      root := by rw [hPne r hxr, hτ.root]
-      empty := fun v hv => ?_
-      subset := fun v => ?_
-      card := fun v hv hvr => ?_
-      single := fun v hv hv' => ?_
-      tree := fun v hv hvr hv1 hvp => ?_
-      main := fun v hv hvm => ?_
-      pending := fun v hv => ?_
-      card_q := hc
-      disj_o := ho
-      disj_q := hq }
-  · rw [Stage.found_move, Finset.mem_insert, not_or] at hv
-    rw [hPne v hv.1, hτ.empty v hv.2]
-  · by_cases hvx : v = x
-    · rw [hvx, hPeq]
-      exact Finset.singleton_subset_iff.2 (Finset.mem_insert_self _ _)
-    · rw [hPne v hvx]
-      exact (hτ.subset v).trans (Finset.subset_insert _ _)
-  · by_cases hvx : v = x
-    · rw [hvx, hPeq]
-      simp
-    · rw [Stage.found_move] at hv
-      rw [hPne v hvx]
-      exact hτ.card v ((Finset.mem_insert.1 hv).resolve_left hvx) hvr
+  have hPc : (τ.move x o q).P τ.cur = τ.P τ.cur := Function.update_of_ne hxc _ _
+  have hW : ∀ v ∈ τ.W, (τ.move x o q).P v = τ.P v ∧ (τ.move x o q).m v = τ.m v := fun v hv =>
+    hτ.step_eq hx {τ.cur} x o q hv
+  obtain ⟨hac, hroot, hempty, hsub, hcard, hmain⟩ := hτ.step hx (S := {τ.cur}) (y := x) o q
+    (by simp) (by simp) (by simp)
+  refine ⟨hx, Finset.mem_insert_of_mem hτ.root_mem, hac, hroot, hempty, hsub, hcard,
+    fun v hv hv' => ?_, fun v hv hvr hv1 hvp => ?_, hmain, fun v hv => ?_, hc, ho, hq⟩
   · rcases Finset.mem_insert.1 hv with rfl | hv
     · rw [hch, ite_eq_left rfl, hmeq]
-    · rw [hPne v (hWx v hv)] at hv'
-      rw [hch, ite_eq_right (hWc v hv), hmne v (hWc v hv)]
+    · rw [(hW v hv).1] at hv'
+      rw [hch, ite_eq_right (hWc v hv), (hW v hv).2]
       exact hτ.single v hv hv'
   · rw [hp, not_or] at hvp
     rcases Finset.mem_insert.1 hv with rfl | hv
-    · rw [hPne _ hxc] at hv1
+    · rw [hPc] at hv1
       refine absurd ⟨rfl, fun hu => ?_⟩ hvp.2
       rcases hu with hu | hu
       · exact hvr hu
       · omega
-    · rw [hPne v (hWx v hv)] at hv1
-      rw [hch, ite_eq_right (hWc v hv), hmne v (hWc v hv)]
+    · rw [(hW v hv).1] at hv1
+      rw [hch, ite_eq_right (hWc v hv), (hW v hv).2]
       exact hτ.tree v hv hvr hv1 hvp.1
-  · rcases Finset.mem_insert.1 hv with rfl | hv
-    · rw [hmeq, hPeq, Finset.card_singleton]
-    · rw [hmne v (hWc v hv)] at hvm ⊢
-      have := hτ.main v hv hvm
-      rwa [hPne _ (by intro h; rw [h, hPx] at this; simp at this)]
   · rcases (hp v).1 hv with hv | ⟨rfl, hu⟩
     · obtain ⟨h1, h2, h3, h4⟩ := hτ.pending v hv
       refine ⟨Finset.mem_insert_of_mem h1, h2, ?_, ?_⟩
-      · rwa [hPne v (hWx v h1)]
-      · rwa [hch, ite_eq_right (hWc v h1), hmne v (hWc v h1)]
+      · rwa [(hW v h1).1]
+      · rwa [hch, ite_eq_right (hWc v h1), (hW v h1).2]
     · obtain ⟨h1, h2⟩ := hτ.binary hu
       refine ⟨Finset.mem_insert_self _ _, h1, ?_, ?_⟩
-      · rwa [hPne _ hxc]
+      · rwa [hPc]
       · rw [hch, ite_eq_left rfl, hmeq]
 
 private theorem Stage.Valid.resume {τ : Stage V} (hτ : τ.Valid r) (hu : ¬ τ.Unary r) {z : V}
@@ -1658,16 +1599,10 @@ private theorem Stage.Valid.resume {τ : Stage V} (hτ : τ.Valid r) (hu : ¬ τ
     (τ.resume z S q).Valid r := by
   have hself : τ.cur ∈ τ.found := Finset.mem_insert_self _ _
   have hPz : τ.P z = ∅ := hτ.empty z hz
-  have hzr : r ≠ z := by rintro rfl; exact hz hτ.root_mem
   have hzc : τ.cur ≠ z := by rintro rfl; exact hz hself
   have hSq : S ∈ τ.q := by simp [hq]
   have hSW : S ⊆ τ.W := Stage.pending_subset hτ hSq
-  have hWz : ∀ v ∈ τ.W, v ≠ z := by
-    rintro v hv rfl
-    exact hz (Finset.mem_insert_of_mem hv)
-  have hWc : ∀ v ∈ τ.W, v ≠ τ.cur := by
-    rintro v hv rfl
-    exact hτ.cur_notMem hv
+  have hWc : ∀ v ∈ τ.W, v ≠ τ.cur := fun v hv h => hτ.cur_notMem (h ▸ hv)
   have hcS : τ.cur ∉ S := fun h => hτ.cur_notMem (hSW h)
   have hdq := hτ.disj_q
   have hdo := hτ.disj_o
@@ -1676,12 +1611,10 @@ private theorem Stage.Valid.resume {τ : Stage V} (hτ : τ.Valid r) (hu : ¬ τ
   simp only [hq, List.mem_cons, forall_eq_or_imp] at hdo hcq
   have hch : ∀ v, children (τ.resume z S q).P v =
       if v ∈ S then insert z (children τ.P v) else children τ.P v := children_update hPz S
-  have hPne : ∀ v, v ≠ z → (τ.resume z S q).P v = τ.P v := fun v hv =>
-    Function.update_of_ne hv _ _
-  have hPeq : (τ.resume z S q).P z = S := Function.update_self _ _ _
-  have hmne : ∀ v, v ≠ τ.cur → (τ.resume z S q).m v = τ.m v := fun v hv =>
-    Function.update_of_ne hv _ _
   have hmeq : (τ.resume z S q).m τ.cur = τ.cur := Function.update_self _ _ _
+  have hPc : (τ.resume z S q).P τ.cur = τ.P τ.cur := Function.update_of_ne hzc _ _
+  have hW : ∀ v ∈ τ.W, (τ.resume z S q).P v = τ.P v ∧ (τ.resume z S q).m v = τ.m v :=
+    fun v hv => hτ.step_eq hz S τ.cur τ.o q hv
   have hp : ∀ v, (τ.resume z S q).Pending v ↔ τ.Pending v ∧ v ∉ S := by
     intro v
     simp only [Stage.Pending, hq, Stage.resume, List.mem_cons, exists_eq_or_imp]
@@ -1694,53 +1627,27 @@ private theorem Stage.Valid.resume {τ : Stage V} (hτ : τ.Valid r) (hu : ¬ τ
       · exact absurd h h'
       · exact Or.inr h
   have hpS : ∀ v ∈ S, τ.Pending v := fun v hv => Or.inr ⟨S, hSq, hv⟩
-  refine
-    { cur_notMem := hz
-      root_mem := Finset.mem_insert_of_mem hτ.root_mem
-      acyclic := acyclic_update hτ.acyclic
-        (fun v hv => hz (Finset.mem_insert_of_mem (hτ.subset v hv)))
-        (fun h => hWz z (hSW h) rfl)
-      root := by rw [hPne r hzr, hτ.root]
-      empty := fun v hv => ?_
-      subset := fun v => ?_
-      card := fun v hv hvr => ?_
-      single := fun v hv hv' => ?_
-      tree := fun v hv hvr hv1 hvp => ?_
-      main := fun v hv hvm => ?_
-      pending := fun v hv => ?_
-      card_q := hcq.2
-      disj_o := hdo.2
-      disj_q := hdq.2 }
-  · rw [Stage.found_resume, Finset.mem_insert, not_or] at hv
-    rw [hPne v hv.1, hτ.empty v hv.2]
-  · by_cases hvz : v = z
-    · rw [hvz, hPeq]
-      exact hSW.trans (Finset.subset_insert _ _)
-    · rw [hPne v hvz]
-      exact (hτ.subset v).trans (Finset.subset_insert _ _)
-  · by_cases hvz : v = z
-    · rw [hvz, hPeq]
-      exact hcq.1
-    · rw [Stage.found_resume] at hv
-      rw [hPne v hvz]
-      exact hτ.card v ((Finset.mem_insert.1 hv).resolve_left hvz) hvr
+  obtain ⟨hac, hroot, hempty, hsub, hcard, hmain⟩ := hτ.step hz τ.o q
+    (hSW.trans (Finset.subset_insert _ _)) hcq.1 (Or.inl rfl)
+  refine ⟨hz, Finset.mem_insert_of_mem hτ.root_mem, hac, hroot, hempty, hsub, hcard,
+    fun v hv hv' => ?_, fun v hv hvr hv1 hvp => ?_, hmain, fun v hv => ?_, hcq.2, hdo.2, hdq.2⟩
   · rcases Finset.mem_insert.1 hv with rfl | hv
-    · rw [hPne _ hzc] at hv'
+    · rw [hPc] at hv'
       exact absurd hv' hu
-    · rw [hPne v (hWz v hv)] at hv'
+    · rw [(hW v hv).1] at hv'
       have hvS : v ∉ S := fun h => by
         obtain ⟨-, h1, h2, -⟩ := hτ.pending v (hpS v h)
         rcases hv' with h3 | h3
         · exact h1 h3
         · omega
-      rw [hch, ite_eq_right hvS, hmne v (hWc v hv)]
+      rw [hch, ite_eq_right hvS, (hW v hv).2]
       exact hτ.single v hv hv'
   · rcases Finset.mem_insert.1 hv with rfl | hv
     · left
       rw [hch, ite_eq_right hcS, hmeq, hτ.children_cur]
       exact ⟨rfl, rfl⟩
-    · rw [hPne v (hWz v hv)] at hv1
-      rw [hch, hmne v (hWc v hv)]
+    · rw [(hW v hv).1] at hv1
+      rw [hch, (hW v hv).2]
       by_cases hvS : v ∈ S
       · right
         obtain ⟨-, -, -, h4⟩ := hτ.pending v (hpS v hvS)
@@ -1750,16 +1657,11 @@ private theorem Stage.Valid.resume {τ : Stage V} (hτ : τ.Valid r) (hu : ¬ τ
         simp [hPz] at this
       · rw [ite_eq_right hvS]
         exact hτ.tree v hv hvr hv1 fun h => hvp ((hp v).2 ⟨h, hvS⟩)
-  · rcases Finset.mem_insert.1 hv with rfl | hv
-    · exact absurd hmeq hvm
-    · rw [hmne v (hWc v hv)] at hvm ⊢
-      have := hτ.main v hv hvm
-      rwa [hPne _ (by intro h; rw [h, hPz] at this; simp at this)]
   · obtain ⟨hv, hvS⟩ := (hp v).1 hv
     obtain ⟨h1, h2, h3, h4⟩ := hτ.pending v hv
     refine ⟨Finset.mem_insert_of_mem h1, h2, ?_, ?_⟩
-    · rwa [hPne v (hWz v h1)]
-    · rwa [hch, ite_eq_right hvS, hmne v (hWc v h1)]
+    · rwa [(hW v h1).1]
+    · rwa [hch, ite_eq_right hvS, (hW v h1).2]
 
 end Valid
 
@@ -1845,31 +1747,36 @@ private theorem Stage.Valid.cur_notMem_o {τ : Stage V} {r : V} (hτ : τ.Valid 
 private theorem Stage.Valid.cur_notMem_q {τ : Stage V} {r : V} (hτ : τ.Valid r) {S : Finset V}
     (hS : S ∈ τ.q) : τ.cur ∉ S := fun h => hτ.cur_notMem (Stage.pending_subset hτ hS h)
 
+/-- A move from a valid stage to a vertex `x` not found before that adds a set `S` to the queue
+gives a valid stage, if `S` has one or two elements and is disjoint from `o` and from the sets
+waiting before, if `o ⊆ τ.o`, and if the pending vertices are those from before and, unless `cur` is
+the root or a reticulation, `cur`. -/
+private theorem Stage.Valid.move_append {τ : Stage V} {r : V} (hτ : τ.Valid r) {x : V}
+    (hx : x ∉ τ.found) {o S : Finset V}
+    (hp : ∀ v, (τ.move x o (τ.q ++ [S])).Pending v ↔ τ.Pending v ∨ (v = τ.cur ∧ ¬ τ.Unary r))
+    (hS : S.card = 1 ∨ S.card = 2) (ho : o ⊆ τ.o) (hSo : Disjoint S o)
+    (hSq : ∀ T ∈ τ.q, Disjoint T S) : (τ.move x o (τ.q ++ [S])).Valid r := by
+  refine hτ.move hx hp ?_ ?_ (List.pairwise_append.2
+    ⟨hτ.disj_q, List.pairwise_singleton _ _, by simpa using hSq⟩) <;>
+    simp only [List.mem_append, List.mem_singleton, or_imp, forall_and, forall_eq]
+  · exact ⟨hτ.card_q, hS⟩
+  · exact ⟨fun T hT => (hτ.disj_o T hT).mono_right ho, hSo⟩
+
 private theorem Stage.Valid.move_branch {τ : Stage V} {r : V} (hτ : τ.Valid r)
     (hu : ¬ τ.Unary r) {x : V} (hx : x ∉ τ.found) :
     (τ.move x τ.o (τ.q ++ [{τ.cur}])).Valid r := by
-  refine hτ.move hx (fun v => ?_) (fun S hS => ?_) (fun S hS => ?_) ?_
-  · simp only [Stage.Pending, Stage.move, List.mem_append, List.mem_singleton, or_and_right,
-      exists_or, exists_eq_left, Finset.mem_singleton, hu, not_false_eq_true, and_true, or_assoc]
-  · rw [List.mem_append, List.mem_singleton] at hS
-    rcases hS with hS | rfl
-    · exact hτ.card_q S hS
-    · simp
-  · rw [List.mem_append, List.mem_singleton] at hS
-    rcases hS with hS | rfl
-    · exact hτ.disj_o S hS
-    · exact Finset.disjoint_singleton_left.2 hτ.cur_notMem_o
-  · rw [List.pairwise_append]
-    refine ⟨hτ.disj_q, List.pairwise_singleton _ _, fun S hS T hT => ?_⟩
-    rw [List.mem_singleton] at hT
-    rw [hT]
-    exact Finset.disjoint_singleton_right.2 (hτ.cur_notMem_q hS)
+  refine hτ.move_append hx (fun v => ?_) (by simp) subset_rfl
+    (Finset.disjoint_singleton_left.2 hτ.cur_notMem_o)
+    fun T hT => Finset.disjoint_singleton_right.2 (hτ.cur_notMem_q hT)
+  simp only [Stage.Pending, Stage.move, List.mem_append, List.mem_singleton, or_and_right,
+    exists_or, exists_eq_left, Finset.mem_singleton, hu, not_false_eq_true, and_true, or_assoc]
 
 private theorem Stage.Valid.move_close {τ : Stage V} {r : V} (hτ : τ.Valid r)
     (hu : ¬ τ.Unary r) {x p : V} (hx : x ∉ τ.found) (hp : p ∈ τ.o) :
     (τ.move x (τ.o.erase p) (τ.q ++ [{p, τ.cur}])).Valid r := by
   have hpc : p ≠ τ.cur := by rintro rfl; exact hτ.cur_notMem_o hp
-  refine hτ.move hx (fun v => ?_) (fun S hS => ?_) (fun S hS => ?_) ?_
+  refine hτ.move_append hx (fun v => ?_) (Or.inr (Finset.card_pair hpc)) (Finset.erase_subset _ _)
+    ?_ fun T hT => ?_
   · simp only [Stage.Pending, Stage.move, List.mem_append, List.mem_singleton, or_and_right,
       exists_or, exists_eq_left, Finset.mem_singleton, Finset.mem_insert, Finset.mem_erase, hu,
       not_false_eq_true, and_true]
@@ -1877,20 +1784,10 @@ private theorem Stage.Valid.move_close {τ : Stage V} {r : V} (hτ : τ.Valid r)
     · subst hv
       simp [hp]
     · simp [hv, or_assoc]
-  · rw [List.mem_append, List.mem_singleton] at hS
-    rcases hS with hS | rfl
-    · exact hτ.card_q S hS
-    · exact Or.inr (Finset.card_pair hpc)
-  · rw [List.mem_append, List.mem_singleton] at hS
-    rcases hS with hS | rfl
-    · exact (hτ.disj_o S hS).mono_right (Finset.erase_subset _ _)
-    · rw [Finset.disjoint_insert_left, Finset.disjoint_singleton_left]
-      exact ⟨Finset.notMem_erase _ _, fun h => hτ.cur_notMem_o (Finset.mem_of_mem_erase h)⟩
-  · rw [List.pairwise_append]
-    refine ⟨hτ.disj_q, List.pairwise_singleton _ _, fun S hS T hT => ?_⟩
-    rw [List.mem_singleton] at hT
-    rw [hT, Finset.disjoint_insert_right, Finset.disjoint_singleton_right]
-    exact ⟨fun h => Finset.disjoint_left.1 (hτ.disj_o S hS) h hp, hτ.cur_notMem_q hS⟩
+  · rw [Finset.disjoint_insert_left, Finset.disjoint_singleton_left]
+    exact ⟨Finset.notMem_erase _ _, fun h => hτ.cur_notMem_o (Finset.mem_of_mem_erase h)⟩
+  · rw [Finset.disjoint_insert_right, Finset.disjoint_singleton_right]
+    exact ⟨fun h => Finset.disjoint_left.1 (hτ.disj_o T hT) h hp, hτ.cur_notMem_q hT⟩
 
 private theorem Stage.Valid.move_open {τ : Stage V} {r : V} (hτ : τ.Valid r)
     (hu : ¬ τ.Unary r) {x : V} (hx : x ∉ τ.found) :
@@ -1971,6 +1868,27 @@ private theorem Stage.eq_of_mem_nets_move {τ : Stage V} {r : V} {k : ℕ} (hτ 
     (hp : p ∈ (τ.move x o q).nets r k) : p.2 τ.cur = x :=
   ((Stage.agrees_move_iff hτ hx).1 (Stage.mem_nets.1 hp).2.2).2.2.2.1
 
+/-- The vertex that a move from a valid stage finds, not found before, is determined by the network
+explored through it. -/
+private theorem Stage.eq_of_mem_nets_moves {τ : Stage V} {r : V} {k : ℕ} (hτ : τ.Valid r)
+    {x y : V} (hx : x ∉ τ.found) (hy : y ∉ τ.found) {o o' : Finset V} {q q' : List (Finset V)}
+    {p : (V → Finset V) × (V → V)} (hp : p ∈ (τ.move x o q).nets r k)
+    (hp' : p ∈ (τ.move y o' q').nets r k) : x = y :=
+  (Stage.eq_of_mem_nets_move hτ hx hp).symm.trans (Stage.eq_of_mem_nets_move hτ hy hp')
+
+open Classical in
+/-- If the moves from a valid stage to the `u + 1` vertices still to find, with the same `o` and
+`q`, each lead to `c` networks, then they lead to `(u + 1) * c` networks together. -/
+private theorem Stage.card_biUnion_move {τ : Stage V} {r : V} {k u c : ℕ} (hτ : τ.Valid r)
+    (hc : (τ.foundᶜ).card = u + 1) {o : Finset V} {q : List (Finset V)}
+    (h : ∀ x ∉ τ.found, ((τ.move x o q).nets r k).card = c) :
+    (τ.foundᶜ.biUnion fun x => (τ.move x o q).nets r k).card = (u + 1) * c := by
+  rw [Finset.card_biUnion, Finset.sum_const_nat fun x hx => h x (Finset.mem_compl.1 hx), hc]
+  intro x hx y hy hxy
+  rw [Function.onFun, Finset.disjoint_left]
+  exact fun p hp hp' => hxy (Stage.eq_of_mem_nets_moves hτ (Finset.mem_compl.1 hx)
+    (Finset.mem_compl.1 hy) hp hp')
+
 private theorem Stage.card_nets_unary {τ : Stage V} {r : V} {k u c : ℕ} (hτ : τ.Valid r)
     (hu : τ.Unary r) (hc : (τ.foundᶜ).card = u + 1)
     (h : ∀ x ∉ τ.found, ((τ.move x τ.o τ.q).nets r k).card = c) :
@@ -1985,12 +1903,7 @@ private theorem Stage.card_nets_unary {τ : Stage V} {r : V} {k u c : ℕ} (hτ 
       exact ⟨x, hx, hN, hk, hp⟩
     · rintro ⟨x, hx, hN, hk, hp⟩
       exact ⟨hN, hk, (Stage.agrees_unary hτ hN hu).2 ⟨x, hx, hp⟩⟩
-  rw [h1, Finset.card_biUnion, Finset.sum_const_nat fun x hx => h x (Finset.mem_compl.1 hx), hc]
-  intro x hx y hy hxy
-  rw [Function.onFun, Finset.disjoint_left]
-  intro p hp hp'
-  exact hxy ((Stage.eq_of_mem_nets_move hτ (Finset.mem_compl.1 hx) hp).symm.trans
-    (Stage.eq_of_mem_nets_move hτ (Finset.mem_compl.1 hy) hp'))
+  rw [h1, Stage.card_biUnion_move hτ hc h]
 
 /-- The parent set of the second child of `cur` is determined by the network. -/
 private theorem Stage.second_unique {τ : Stage V} {r : V} {k : ℕ} (hτ : τ.Valid r)
@@ -2044,22 +1957,15 @@ private theorem Stage.card_nets_binary {τ : Stage V} {r : V} {k u c₁ c₂ c�
     simp [h] at hc
   have hWo : ∀ p ∈ τ.o, p ∈ insert τ.cur τ.W := fun p hp =>
     Finset.mem_insert_of_mem (hτ.pending p (Or.inl hp)).1
-  have hAc : A.card = (u + 1) * c₁ := by
-    rw [hA, Finset.card_biUnion,
-      Finset.sum_const_nat fun x hx => h₁ x (Finset.mem_compl.1 hx), hc]
-    intro x hx y hy hxy
-    rw [Function.onFun, Finset.disjoint_left]
-    intro p hp hp'
-    exact hxy ((Stage.eq_of_mem_nets_move hτ (Finset.mem_compl.1 hx) hp).symm.trans
-      (Stage.eq_of_mem_nets_move hτ (Finset.mem_compl.1 hy) hp'))
-  have hCc : C.card = (u + 1) * c₃ := by
-    rw [hC, Finset.card_biUnion,
-      Finset.sum_const_nat fun x hx => h₃ x (Finset.mem_compl.1 hx), hc]
-    intro x hx y hy hxy
-    rw [Function.onFun, Finset.disjoint_left]
-    intro p hp hp'
-    exact hxy ((Stage.eq_of_mem_nets_move hτ (Finset.mem_compl.1 hx) hp).symm.trans
-      (Stage.eq_of_mem_nets_move hτ (Finset.mem_compl.1 hy) hp'))
+  have hAc : A.card = (u + 1) * c₁ := Stage.card_biUnion_move hτ hc h₁
+  have hCc : C.card = (u + 1) * c₃ := Stage.card_biUnion_move hτ hc h₃
+  have hU : ∀ p, p ∈ A ∪ (B ∪ C) ↔
+      (∃ x ∉ τ.found, p ∈ (τ.move x (insert τ.cur τ.o) τ.q).nets r k) ∨
+      (∃ x ∉ τ.found, ∃ p₁ ∈ τ.o,
+        p ∈ (τ.move x (τ.o.erase p₁) (τ.q ++ [{p₁, τ.cur}])).nets r k) ∨
+      ∃ x ∉ τ.found, p ∈ (τ.move x τ.o (τ.q ++ [{τ.cur}])).nets r k := by
+    simp only [hA, hB, hC, Finset.mem_union, Finset.mem_biUnion, Finset.mem_compl,
+      Finset.mem_product, Prod.exists, and_assoc, exists_and_left, implies_true]
   have hBc : B.card = (u + 1) * (τ.o.card * c₂) := by
     rw [hB, Finset.card_biUnion, Finset.sum_const_nat, Finset.card_product, hc, mul_assoc]
     · intro y hy
@@ -2071,9 +1977,7 @@ private theorem Stage.card_nets_binary {τ : Stage V} {r : V} {k u c₁ c₂ c�
       have hy1 : y ∉ τ.found := Finset.mem_compl.1 hy.1
       rw [Function.onFun, Finset.disjoint_left]
       intro p hp hp'
-      have h1 := Stage.eq_of_mem_nets_move hτ hx1 hp
-      have h2 := Stage.eq_of_mem_nets_move hτ hy1 hp'
-      obtain rfl : x = y := h1.symm.trans h2
+      obtain rfl := Stage.eq_of_mem_nets_moves hτ hx1 hy1 hp hp'
       obtain ⟨w, hw, hPw⟩ := Stage.second_of_mem_q hτ hx1 hp (S := {p₁, τ.cur}) (by simp)
       obtain ⟨w', hw', hPw'⟩ := Stage.second_of_mem_q hτ hx1 hp' (S := {p₂, τ.cur}) (by simp)
       have h3 := Stage.second_unique hτ hu hx1 hp hw hw' (by simp [hPw]) (by simp [hPw'])
@@ -2086,15 +1990,9 @@ private theorem Stage.card_nets_binary {τ : Stage V} {r : V} {k u c₁ c₂ c�
   -- the moves and the resumptions give different main children
   have hmove : ∀ p ∈ A ∪ (B ∪ C), p.2 τ.cur ≠ τ.cur := by
     intro p hp
-    have : ∃ x ∉ τ.found, p.2 τ.cur = x := by
-      rw [Finset.mem_union, Finset.mem_union, hA, hB, hC, Finset.mem_biUnion, Finset.mem_biUnion,
-        Finset.mem_biUnion] at hp
-      rcases hp with ⟨x, hx, hp⟩ | ⟨y, hy, hp⟩ | ⟨x, hx, hp⟩
-      · exact ⟨x, Finset.mem_compl.1 hx, Stage.eq_of_mem_nets_move hτ (Finset.mem_compl.1 hx) hp⟩
-      · have hy := Finset.mem_compl.1 (Finset.mem_product.1 hy).1
-        exact ⟨y.1, hy, Stage.eq_of_mem_nets_move hτ hy hp⟩
-      · exact ⟨x, Finset.mem_compl.1 hx, Stage.eq_of_mem_nets_move hτ (Finset.mem_compl.1 hx) hp⟩
-    obtain ⟨x, hx, h⟩ := this
+    obtain ⟨x, hx, h⟩ : ∃ x ∉ τ.found, p.2 τ.cur = x := by
+      rcases (hU p).1 hp with ⟨x, hx, hp⟩ | ⟨x, hx, _, _, hp⟩ | ⟨x, hx, hp⟩ <;>
+        exact ⟨x, hx, Stage.eq_of_mem_nets_move hτ hx hp⟩
     rw [h]
     rintro rfl
     exact hx hself
@@ -2107,8 +2005,7 @@ private theorem Stage.card_nets_binary {τ : Stage V} {r : V} {k u c₁ c₂ c�
     obtain ⟨y, hy, hp'⟩ := hp'
     rw [Finset.mem_product] at hx
     have hx1 : x ∉ τ.found := Finset.mem_compl.1 hx.1
-    obtain rfl : x = y := (Stage.eq_of_mem_nets_move hτ hx1 hp).symm.trans
-      (Stage.eq_of_mem_nets_move hτ (Finset.mem_compl.1 hy) hp')
+    obtain rfl := Stage.eq_of_mem_nets_moves hτ hx1 (Finset.mem_compl.1 hy) hp hp'
     obtain ⟨w, hw, hPw⟩ := Stage.second_of_mem_q hτ hx1 hp (S := {p₁, τ.cur}) (by simp)
     obtain ⟨w', hw', hPw'⟩ := Stage.second_of_mem_q hτ hx1 hp' (S := {τ.cur}) (by simp)
     have h3 := Stage.second_unique hτ hu hx1 hp hw hw' (by simp [hPw]) (by simp [hPw'])
@@ -2128,15 +2025,13 @@ private theorem Stage.card_nets_binary {τ : Stage V} {r : V} {k u c₁ c₂ c�
       rcases hp' with ⟨⟨y, p₁⟩, hy, hp'⟩ | ⟨y, hy, hp'⟩
       · rw [Finset.mem_product] at hy
         have hy1 : y ∉ τ.found := Finset.mem_compl.1 hy.1
-        obtain rfl : x = y := (Stage.eq_of_mem_nets_move hτ hx1 hp).symm.trans
-          (Stage.eq_of_mem_nets_move hτ hy1 hp')
+        obtain rfl := Stage.eq_of_mem_nets_moves hτ hx1 hy1 hp hp'
         obtain ⟨w', hw', hPw'⟩ := Stage.second_of_mem_q hτ hx1 hp' (S := {p₁, τ.cur}) (by simp)
         refine ⟨w', hw', by simp [hPw'], ?_⟩
         rw [hPw', Finset.insert_subset_iff, Finset.singleton_subset_iff]
         exact ⟨hWo p₁ hy.2, Finset.mem_insert_self _ _⟩
       · have hy1 : y ∉ τ.found := Finset.mem_compl.1 hy
-        obtain rfl : x = y := (Stage.eq_of_mem_nets_move hτ hx1 hp).symm.trans
-          (Stage.eq_of_mem_nets_move hτ hy1 hp')
+        obtain rfl := Stage.eq_of_mem_nets_moves hτ hx1 hy1 hp hp'
         obtain ⟨w', hw', hPw'⟩ := Stage.second_of_mem_q hτ hx1 hp' (S := {τ.cur}) (by simp)
         exact ⟨w', hw', by simp [hPw'], by simp [hPw']⟩
     obtain ⟨w', hw', hcw', hsub⟩ := hsecond
@@ -2149,27 +2044,20 @@ private theorem Stage.card_nets_binary {τ : Stage V} {r : V} {k u c₁ c₂ c�
       ∃ z ∉ τ.found, ∃ S q, τ.q = S :: q ∧ p ∈ (τ.resume z S q).nets r k := by
     intro p hp
     obtain ⟨hN, hk, h⟩ := Stage.mem_nets.1 hp
-    rw [Finset.mem_union, Finset.mem_union, hA, hB, hC, Finset.mem_biUnion, Finset.mem_biUnion,
-      Finset.mem_biUnion]
+    rw [hU]
     rcases h.exists_step hτ hN hu hfound with ⟨x, hx, h⟩ | ⟨x, hx, p₁, hp₁, h⟩ | ⟨x, hx, h⟩ |
       ⟨z, hz, S, q, hq, h⟩
-    · exact Or.inl (Or.inr (Or.inr ⟨x, Finset.mem_compl.2 hx, Stage.mem_nets.2 ⟨hN, hk, h⟩⟩))
-    · exact Or.inl (Or.inr (Or.inl ⟨(x, p₁), Finset.mem_product.2 ⟨Finset.mem_compl.2 hx, hp₁⟩,
-        Stage.mem_nets.2 ⟨hN, hk, h⟩⟩))
-    · exact Or.inl (Or.inl ⟨x, Finset.mem_compl.2 hx, Stage.mem_nets.2 ⟨hN, hk, h⟩⟩)
+    · exact Or.inl (Or.inr (Or.inr ⟨x, hx, Stage.mem_nets.2 ⟨hN, hk, h⟩⟩))
+    · exact Or.inl (Or.inr (Or.inl ⟨x, hx, p₁, hp₁, Stage.mem_nets.2 ⟨hN, hk, h⟩⟩))
+    · exact Or.inl (Or.inl ⟨x, hx, Stage.mem_nets.2 ⟨hN, hk, h⟩⟩)
     · exact Or.inr ⟨z, hz, S, q, hq, Stage.mem_nets.2 ⟨hN, hk, h⟩⟩
   have hmem' : ∀ p ∈ A ∪ (B ∪ C), p ∈ τ.nets r k := by
     intro p hp
-    rw [Finset.mem_union, Finset.mem_union, hA, hB, hC, Finset.mem_biUnion, Finset.mem_biUnion,
-      Finset.mem_biUnion] at hp
-    rcases hp with ⟨x, hx, hp⟩ | ⟨y, hy, hp⟩ | ⟨x, hx, hp⟩
-    · obtain ⟨hN, hk, h⟩ := Stage.mem_nets.1 hp
-      exact Stage.mem_nets.2 ⟨hN, hk, Stage.agrees_of_open hτ hN hu (Finset.mem_compl.1 hx) h⟩
-    · obtain ⟨hN, hk, h⟩ := Stage.mem_nets.1 hp
-      rw [Finset.mem_product, Finset.mem_compl] at hy
-      exact Stage.mem_nets.2 ⟨hN, hk, Stage.agrees_of_close hτ hN hu hy.1 hy.2 h⟩
-    · obtain ⟨hN, hk, h⟩ := Stage.mem_nets.1 hp
-      exact Stage.mem_nets.2 ⟨hN, hk, Stage.agrees_of_branch hτ hN hu (Finset.mem_compl.1 hx) h⟩
+    rcases (hU p).1 hp with ⟨x, hx, hp⟩ | ⟨x, hx, p₁, hp₁, hp⟩ | ⟨x, hx, hp⟩ <;>
+      obtain ⟨hN, hk, h⟩ := Stage.mem_nets.1 hp <;> refine Stage.mem_nets.2 ⟨hN, hk, ?_⟩
+    · exact Stage.agrees_of_open hτ hN hu hx h
+    · exact Stage.agrees_of_close hτ hN hu hx hp₁ h
+    · exact Stage.agrees_of_branch hτ hN hu hx h
   rcases hq : τ.q with _ | ⟨S, q⟩
   · have : τ.nets r k = A ∪ (B ∪ C) := by
       ext p
@@ -2356,30 +2244,10 @@ private theorem isNet_iff (h : IsNet r P m) (m' : V → V) :
     split_ifs with hc
     · rw [Finset.mem_singleton]
       by_contra hv
-      have : m' v ∈ children P v := by
-        by_cases h1 : v = r ∨ (P v).card = 2
-        · simp [h'.single v h1]
-        · push Not at h1
-          rcases h'.tree v h1.1 ((h'.card v h1.1).resolve_right h1.2) with h2 | ⟨w, -, h2⟩
-          · exact absurd h2.1 hv
-          · simp [h2]
-      simp [hc] at this
-    · have hmem : m' v ∈ children P v ∧ m' v ≠ v := by
-        by_cases h1 : v = r ∨ (P v).card = 2
-        · have h3 : m' v ∈ children P v := by simp [h'.single v h1]
-          refine ⟨h3, fun h4 => ?_⟩
-          rw [h4, mem_children] at h3
-          obtain ⟨rk, hrk⟩ := h.acyclic
-          exact lt_irrefl _ (hrk v v h3)
-        · push Not at h1
-          rcases h'.tree v h1.1 ((h'.card v h1.1).resolve_right h1.2) with h2 | ⟨w, -, h2⟩
-          · exact absurd h2.2 hc
-          · have h3 : m' v ∈ children P v := by simp [h2]
-            refine ⟨h3, fun h4 => ?_⟩
-            rw [h4, mem_children] at h3
-            obtain ⟨rk, hrk⟩ := h.acyclic
-            exact lt_irrefl _ (hrk v v h3)
-      exact Finset.mem_filter.2 ⟨hmem.1, h'.main v hmem.2⟩
+      simpa [hc] using h'.main_mem_children (Or.inl hv)
+    · have h1 := h'.main_mem_children (Or.inr hc)
+      exact Finset.mem_filter.2 ⟨h1, h'.main v fun h2 =>
+        h.notMem_self v (mem_children.1 (h2 ▸ h1 :))⟩
   · intro h'
     have hempty : ∀ v, children P v = ∅ → m' v = v := by
       intro v hv
@@ -2687,9 +2555,6 @@ private theorem isTreeChild_iff {N : ℕ} {G : Digraph (Option (Fin N))} :
       · omega
     · exact (hm' v fun h => hv (hm v h)).2
   · rintro ⟨m, h⟩
-    have hself : ∀ v, v ∉ parents G v := by
-      obtain ⟨rk, hrk⟩ := h.acyclic
-      exact fun v hv => lt_irrefl _ (hrk v v hv)
     simp only [IsTreeChild, inDegree_eq, outDegree_eq]
     refine ⟨fun v hv => ?_, by simp [h.root], by simp [h.single none (Or.inl rfl)], fun v => ?_,
       fun v hv => ?_, fun v hv => ?_⟩
@@ -3524,6 +3389,10 @@ private theorem le_countWith {k l L : ℕ} (hL : 1 ≤ L) (hLk : L ≤ k)
   congr 2
   ring
 
+private theorem tendsto_odd : Tendsto (fun m : ℕ => ((2 * m + 1 : ℕ) : ℝ)) atTop atTop :=
+  tendsto_natCast_atTop_atTop.comp
+    (tendsto_atTop_mono (fun m => show m ≤ 2 * m + 1 by omega) tendsto_id)
+
 private theorem isLittleO_rpow_of_lt {p q : ℝ} (h : p < q) :
     (fun x : ℝ => x ^ p) =o[atTop] fun x => x ^ q := by
   refine (isLittleO_iff_tendsto' ?_).2 ?_
@@ -3576,11 +3445,8 @@ private theorem eventually_error_le : ∀ᶠ x : ℝ in atTop,
 private theorem eventually_le_nodeLabelledCount : ∀ᶠ m : ℕ in atTop,
     growthScale (2 * m + 1) * Real.exp (√((2 * m + 1 : ℕ) : ℝ) / 24) ≤
       nodeLabelledCount (2 * m + 1) := by
-  have hN : Tendsto (fun m : ℕ => ((2 * m + 1 : ℕ) : ℝ)) atTop atTop :=
-    tendsto_natCast_atTop_atTop.comp
-      (tendsto_atTop_mono (fun m => show m ≤ 2 * m + 1 by omega) tendsto_id)
-  filter_upwards [hN.eventually eventually_error_le, hN.eventually (eventually_ge_atTop 10000)]
-    with m herr hlarge
+  filter_upwards [tendsto_odd.eventually eventually_error_le,
+    tendsto_odd.eventually (eventually_ge_atTop 10000)] with m herr hlarge
   obtain ⟨N, hNm⟩ : ∃ N, N = 2 * m + 1 := ⟨_, rfl⟩
   rw [← hNm] at herr hlarge ⊢
   have hN0 : (0 : ℝ) < N := by linarith
@@ -3673,10 +3539,6 @@ section Growth
 open WantedExt.Biology.TreeChildNetworkGrowthWanted
 open Filter Asymptotics
 open scoped Nat Topology
-
-private theorem tendsto_odd : Tendsto (fun m : ℕ => ((2 * m + 1 : ℕ) : ℝ)) atTop atTop :=
-  tendsto_natCast_atTop_atTop.comp
-    (tendsto_atTop_mono (fun m => show m ≤ 2 * m + 1 by omega) tendsto_id)
 
 private theorem growthScale_pos (m : ℕ) : 0 < growthScale (2 * m + 1) := by
   rw [growthScale]
