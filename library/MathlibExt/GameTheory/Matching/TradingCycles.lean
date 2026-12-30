@@ -260,30 +260,10 @@ variable (cr : ControlRights I H)
 -- A nonempty finite set of houses has a house that `p` ranks above all its other houses.
 private theorem exists_best (p : StrictTotalOrder H) (s : Finset H) (hs : s.Nonempty) :
     ∃ x ∈ s, ∀ y ∈ s, y ≠ x → p.lt x y := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => exact absurd hs Finset.not_nonempty_empty
-  | insert a s ha ih =>
-    rcases s.eq_empty_or_nonempty with rfl | hne
-    · refine ⟨a, Finset.mem_insert_self _ _, fun y hy hya => ?_⟩
-      simp only [Finset.mem_insert, Finset.notMem_empty, or_false] at hy
-      exact absurd hy hya
-    · obtain ⟨x, hx, hbest⟩ := ih hne
-      by_cases hax : p.lt a x
-      · refine ⟨a, Finset.mem_insert_self _ _, fun y hy hya => ?_⟩
-        rcases Finset.mem_insert.1 hy with hy | hy
-        · exact absurd hy hya
-        · by_cases hyx : y = x
-          · rw [hyx]
-            exact hax
-          · exact p.trans hax (hbest y hy hyx)
-      · refine ⟨x, Finset.mem_insert_of_mem hx, fun y hy hyx => ?_⟩
-        rcases Finset.mem_insert.1 hy with hy | hy
-        · rw [hy] at hyx ⊢
-          rcases p.total hyx with h | h
-          · exact absurd h hax
-          · exact h
-        · exact hbest y hy hyx
+  obtain ⟨x, -, h⟩ :=
+    (Finite.wellFounded_of_trans_of_irrefl (InvImage p.lt (Subtype.val : s → H))).has_min
+      Set.univ (@Set.univ_nonempty _ hs.to_subtype)
+  exact ⟨x, x.property, fun y hy e => (p.total e).resolve_left (h ⟨y, hy⟩ trivial)⟩
 
 -- `favorite` returns a house of the set that it ranks above the set's other houses.
 theorem favorite_spec {p : StrictTotalOrder H} {S : Set H} {x : H} (hx : favorite p S = some x) :
