@@ -11,22 +11,19 @@ module
 public import MathlibExt.Topology.ClosedSubgroupNonDyadic.LargeFamily
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.Topology.Algebra.Group.Defs
-import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 import Mathlib.Topology.Algebra.Order.ArchimedeanDiscrete
-import MathlibExt.Analysis.Matrix.NormalSpectralTheorem
-import MathlibExt.LinearAlgebra.Eigenspace.SimultaneousDiagonalization
-import MathlibExt.Topology.Algebra.PeterWeyl
+import MathlibExt.Topology.CoarserCompleteness.Characters
 
 /-!
 # Circle interpolation for compact abelian groups
 
-Peter–Weyl gives separating matrix representations. Simultaneous diagonalization gives
-separating characters, and the classification of closed subgroups of the line controls the
-proper closed subgroups of the circle.
+Continuous homomorphisms to the circle separate the points of a compact Hausdorff abelian
+topological group, and the classification of closed subgroups of the line controls the proper
+closed subgroups of the circle.
 -/
 
-open Cardinal Set TopologicalSpace Matrix
+open Cardinal Set TopologicalSpace
 open scoped Real
 
 namespace ClosedSubgroupNonDyadic
@@ -78,92 +75,19 @@ private lemma circle_subgroup (D : Subgroup Circle) (hc : IsClosed (D : Set Circ
       simpa only [zsmul_eq_mul] using hn
     exact ⟨n, heq ▸ he⟩
 
-private lemma diagonalizable {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ)
-    (hu : M ∈ unitaryGroup (Fin n) ℂ) :
-    ∃ b : Module.Basis (Fin (Module.finrank ℂ (Fin n → ℂ))) ℂ (Fin n → ℂ),
-      (LinearMap.toMatrix b b (toLin' M)).IsDiag := by
-  rw [Module.finrank_pi, Fintype.card_fin]
-  obtain ⟨P, hp, d, hd⟩ := exists_unitary_diagonal_of_isStarNormal (isStarNormal_of_mem_unitary hu)
-  let e : (Fin n → ℂ) ≃ₗ[ℂ] (Fin n → ℂ) := LinearEquiv.ofLinearMap (toLin' P) (toLin' (star P))
-    (by rw [← toLin'_mul, mem_unitaryGroup_iff.mp hp, toLin'_one])
-    (by rw [← toLin'_mul, mem_unitaryGroup_iff'.mp hp, toLin'_one])
-  let b := Pi.basisFun ℂ (Fin n)
-  refine ⟨b.map e, ?_⟩
-  have he : LinearMap.toMatrix (b.map e) (b.map e) (toLin' M) = diagonal d := by
-    calc
-      _ = LinearMap.toMatrix b b (toLin' (star P) ∘ₗ toLin' M ∘ₗ toLin' P) := by
-        ext i j
-        rw [LinearMap.toMatrix_apply, LinearMap.toMatrix_apply, Module.Basis.map_repr,
-          Module.Basis.map_apply]
-        rfl
-      _ = diagonal d := by
-        rw [← toLin'_mul, ← toLin'_mul, ← Matrix.mul_assoc, hd]
-        rw [show b = Pi.basisFun ℂ (Fin n) from rfl, LinearMap.toMatrix_eq_toMatrix',
-          LinearMap.toMatrix'_toLin']
-  rw [he]
-  exact isDiag_diagonal _
-
-variable {G : Type} [Group G] [TopologicalSpace G] [CompactSpace G]
-
-private lemma norm_character (f : G → ℂ) (hf : Continuous f) (ho : f 1 = 1)
-    (hm : ∀ x y, f (x * y) = f x * f y) (x : G) : ‖f x‖ = 1 := by
-  obtain ⟨y, -, hy⟩ := isCompact_univ.exists_isMaxOn ⟨1, mem_univ _⟩ hf.norm.continuousOn
-  have hpos : 0 < ‖f y‖ := lt_of_lt_of_le (by simp [ho] : 0 < ‖f 1‖) (hy (mem_univ _))
-  have hle (g : G) : ‖f g‖ ≤ 1 := by
-    apply (mul_le_iff_le_one_left hpos).mp
-    rw [← norm_mul, ← hm]
-    exact hy (mem_univ _)
-  apply le_antisymm (hle x)
-  calc
-    1 = ‖f x‖ * ‖f x⁻¹‖ := by rw [← norm_mul, ← hm, mul_inv_cancel, ho, norm_one]
-    _ ≤ ‖f x‖ := mul_le_of_le_one_right (norm_nonneg _) (hle _)
-
-variable [IsTopologicalGroup G] [T2Space G]
+variable {G : Type} [Group G] [TopologicalSpace G] [CompactSpace G] [IsTopologicalGroup G]
+  [T2Space G]
 
 private lemma character_separates (hcomm : ∀ a b : G, a * b = b * a) (x : G) (hx : x ≠ 1) :
     ∃ f : G →ₜ* Circle, f x ≠ 1 := by
-  obtain ⟨n, -, ρ, hc, ho, hm, hu, hne⟩ :=
-    MathlibExt.Topology.Algebra.PeterWeylWanted.peter_weyl_point_separation hx
-  let T (g : G) := toLin' (ρ g)
-  have ht (g h : G) : Commute (T g) (T h) := by
-    change toLin' (ρ g) ∘ₗ toLin' (ρ h) = toLin' (ρ h) ∘ₗ toLin' (ρ g)
-    rw [← toLin'_mul, ← toLin'_mul, ← hm, ← hm, hcomm]
-  obtain ⟨b, hb⟩ := (Module.End.exists_basis_forall_isDiag_toMatrix_iff_forall_commute T
-    (fun g => diagonalizable _ (hu g))).mpr ht
-  let A (g : G) := LinearMap.toMatrix b b (T g)
-  have he (g : G) : diagonal (A g).diag = A g := (hb g).diagonal_diag
-  have hdiag : (A x).diag ≠ (A 1).diag := by
-    intro h
-    apply hne
-    apply toLin'.injective
-    apply (LinearMap.toMatrix b b).injective
-    exact (he x).symm.trans ((congrArg diagonal h).trans (he 1))
-  obtain ⟨i, hi⟩ := Function.ne_iff.mp hdiag
-  let f (g : G) := (A g).diag i
-  have hf : Continuous f := by
-    simp only [f, A, T, diag_apply, LinearMap.toMatrix_apply, toLin'_apply]
-    exact (b.coord i).continuous_of_finiteDimensional.comp
-      (hc.matrix_mulVec (continuous_const (y := b i)))
-  have hf1 : f 1 = 1 := by
-    have hT1 : T 1 = 1 := by unfold T; rw [ho, toLin'_one]; rfl
-    simp [f, A, hT1, LinearMap.toMatrix_one]
-  have hmul (g h : G) : f (g * h) = f g * f h := by
-    have hmul' : A (g * h) = A g * A h := by
-      simp only [A, T, hm, toLin'_mul]
-      exact LinearMap.toMatrix_comp b b b _ _
-    have he' : A (g * h) = diagonal (fun j => (A g).diag j * (A h).diag j) := by
-      rw [hmul', ← diagonal_mul_diagonal, he, he]
-    simp only [f, he', diag_diagonal]
-  have hfmem (g : G) : f g ∈ Submonoid.unitSphere ℂ := by
-    change f g ∈ Metric.sphere (0 : ℂ) 1
-    rw [Metric.mem_sphere, dist_zero_right]
-    exact norm_character f hf hf1 hmul g
-  let χ : G →ₜ* Circle :=
-    { toFun := fun g => ⟨f g, hfmem g⟩
-      map_one' := Circle.ext hf1
-      map_mul' := fun g h => Circle.ext (hmul g h)
-      continuous_toFun := hf.subtype_mk hfmem }
-  exact ⟨χ, fun h => hi ((congrArg Subtype.val h : f x = 1).trans hf1.symm)⟩
+  let : CommGroup G := { ‹Group G› with mul_comm := hcomm }
+  have : CompactSpace (Additive G) := ‹CompactSpace G›
+  have : T2Space (Additive G) := ‹T2Space G›
+  obtain ⟨χ, hχ⟩ := CoarserCompleteness.compact_character (show Additive.ofMul x ≠ 0 from hx)
+  refine ⟨⟨MonoidHom.mk' (fun g => (χ (.ofMul g)).toCircle) fun a b => ?_,
+    AddCircle.continuous_toCircle.comp χ.continuous_toFun⟩, fun h => hχ ?_⟩
+  · rw [ofMul_mul, map_add, AddCircle.toCircle_add]
+  · exact AddCircle.injective_toCircle one_ne_zero (h.trans AddCircle.toCircle_zero.symm)
 
 /-- **Circle interpolation.** If a compact Hausdorff abelian group has weight greater than
 an infinite cardinal `c`, it has continuous characters indexed by any well-ordered set of
