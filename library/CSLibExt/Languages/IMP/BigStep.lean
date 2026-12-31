@@ -132,41 +132,7 @@ theorem deterministic {command : Cmd} {initial firstFinal secondFinal : State}
     (first : BigStep command initial firstFinal)
     (second : BigStep command initial secondFinal) :
     firstFinal = secondFinal := by
-  induction first generalizing secondFinal with
-  | skip =>
-      rw [skip_iff] at second
-      exact second.symm
-  | assign =>
-      rw [assign_iff] at second
-      exact second.symm
-  | seq firstStep secondStep ihFirst ihSecond =>
-      rw [seq_iff] at second
-      obtain ⟨otherMiddle, otherFirst, otherSecond⟩ := second
-      have hmiddle := ihFirst otherFirst
-      subst otherMiddle
-      exact ihSecond otherSecond
-  | iteTrue guardTrue branchStep ih =>
-      rw [ite_iff] at second
-      rcases second with ⟨_, other⟩ | ⟨guardFalse, _⟩
-      · exact ih other
-      · simp [guardTrue] at guardFalse
-  | iteFalse guardFalse branchStep ih =>
-      rw [ite_iff] at second
-      rcases second with ⟨guardTrue, _⟩ | ⟨_, other⟩
-      · simp [guardFalse] at guardTrue
-      · exact ih other
-  | whileFalse guardFalse =>
-      rw [while_iff] at second
-      rcases second with ⟨_, hfinal⟩ | ⟨guardTrue, _⟩
-      · exact hfinal.symm
-      · simp [guardFalse] at guardTrue
-  | whileTrue guardTrue bodyStep loopStep ihBody ihLoop =>
-      rw [while_iff] at second
-      rcases second with ⟨guardFalse, _⟩ | ⟨_, otherMiddle, otherBody, otherLoop⟩
-      · simp [guardTrue] at guardFalse
-      · have hmiddle := ihBody otherBody
-        subst otherMiddle
-        exact ihLoop otherLoop
+  induction first generalizing secondFinal <;> cases second <;> grind
 
 end BigStep
 
