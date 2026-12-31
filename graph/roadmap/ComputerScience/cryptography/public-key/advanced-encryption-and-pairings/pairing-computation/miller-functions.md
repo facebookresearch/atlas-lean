@@ -44,4 +44,4 @@ The Abel–Jacobi criterion over $\bar{k}$ remains a prerequisite: a degree-zero
 - V. S. Miller, "Short programs for functions on curves", unpublished manuscript, IBM Thomas J. Watson Research Center, 1986, <https://crypto.stanford.edu/miller/miller.pdf>.
 - V. S. Miller, "The Weil pairing, and its efficient calculation", *Journal of Cryptology* 17(4):235–261, 2004, doi:10.1007/s00145-004-0315-8, Section 4.1: Definitions 4–6, Proposition 2 and Lemmas 1–2 (normalized line functions and the functions $f_{n,P}$ for all integers $n$, normalized with respect to the uniformizer fixed there).
 - S. D. Galbraith, Mathematics of Public Key Cryptography, Cambridge University Press (2012), doi:10.1017/CBO9781139012843; author’s version 2.0 (October 31, 2018), Section 9.1 (group law), p. 165.
-
+- S. D. Galbraith, Mathematics of Public Key Cryptography, Cambridge University Press (2012), doi:10.1017/CBO9781139012843; author’s version 2.0 (October 31, 2018), Example 7.3.4, equation (7.6) and its factorization, p. 130, for the uniformizer $x/y$ and the leading terms of $x$ and $y$ at $O$.

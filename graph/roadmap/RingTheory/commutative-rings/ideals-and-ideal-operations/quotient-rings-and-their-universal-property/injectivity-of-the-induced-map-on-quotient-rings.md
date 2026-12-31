@@ -13,3 +13,5 @@ If $f^{-1}(I)\subseteq J$, then $\bar f$ is injective. Neither ideal is required
 ## Sources
 
 - [Mathlib, `Ideal.quotientMap_injective'`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Quotient/Operations.lean#L668-L674).
+- J. S. Milne, *A Primer of Commutative Algebra*, version 4.03, 2020, https://www.jmilne.org/math/xnotes/CA.pdf, Section 2, item 2.12, last paragraph, p. 7, for commutative rings and $J=f^{-1}(I)$.
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, version of September 1, 2013, https://web.mit.edu/18.705/www/13Ed.pdf, (1.6) (Residue rings), pp. 3–4, for the induced map on residue classes.

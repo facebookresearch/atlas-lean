@@ -13,3 +13,4 @@ where the sum is over closed points and $(R)$ denotes the formal generator assoc
 ## Sources
 
 - A. V. Sutherland, *18.783 Elliptic Curves*, Lecture 23, “Divisors and the Weil pairing,” MIT, Fall 2023, <https://math.mit.edu/classes/18.783/2023/LectureNotes23.pdf>, p. 2 (Definition 23.3, the discrete valuation ring discussion, and Remark 23.5), p. 4 (Corollary 23.10), and pp. 5–6 (Definition 23.13 and Remark 23.14).
+- S. D. Galbraith, Mathematics of Public Key Cryptography, Cambridge University Press (2012), doi:10.1017/CBO9781139012843; author’s version 2.0 (October 31, 2018), Definition 7.7.2, p. 136, for the divisor of a function, and Theorem 7.7.1, plane-curve case, for the finiteness of its zeros and poles.
