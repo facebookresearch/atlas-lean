@@ -20,12 +20,13 @@ This is not a statement on all trees, and it does not follow for the Yule–Hard
 
 ## Proof depends on
 
+- [The number of sites for trees of small depth](number-of-sites-for-trees-of-small-depth.md), with $c=1$, and item 2 for the last remark
 - [A number of sites that suffices to reconstruct a tree from its short quartets](reconstruction-from-short-quartets-in-the-two-state-model.md)
 - [The depth of uniform random trees and of Yule–Harding trees](depth-of-uniform-and-yule-harding-trees.md)
 
 ## Expansion
 
-A good expansion inserts the bound for the depth of a uniform random tree into the number of sites that is enough for one tree.
+The number of sites for one tree whose depth is at most $\log_2\log_2n+1$ has a page, listed above, and the bound for the depth of a uniform random tree says how many trees satisfy this. It remains to compare the statement with Theorems 9 and 10 of the source.
 
 ## Related topics
 

@@ -8,6 +8,7 @@ Consistency and sequence-length guarantees for reconstructing trees from sequenc
 - [The short quartets determine a binary tree](short-quartets-determine-a-binary-tree.md)
 - [A number of sites that suffices to reconstruct a tree from its short quartets](reconstruction-from-short-quartets-in-the-two-state-model.md)
 - [The depth of uniform random trees and of Yule–Harding trees](depth-of-uniform-and-yule-harding-trees.md)
+- [The number of sites for trees of small depth](number-of-sites-for-trees-of-small-depth.md)
 - [Almost all binary trees are reconstructed from polylogarithmically many sites](almost-all-binary-trees-from-polylogarithmically-many-sites.md)
 - [Steel's conjecture: logarithmic sequence length below the Kesten–Stigum threshold](steels-conjecture-o-log-n-sequence-length-suffices-below-the-kesten-st.md)
 - [The CFN probability law on a tree](cfn-tree-law.md)
