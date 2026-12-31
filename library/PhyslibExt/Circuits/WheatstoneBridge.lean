@@ -135,21 +135,11 @@ public theorem wheatstoneBridge_outputVoltage
   have hi23 : i 2 = i 3 := by
     simpa [physicalIncidence, incidenceMatrix, Matrix.mulVec_apply_eq_sum, Fin.sum_univ_five,
       neg_add_eq_zero] using congrFun hbal0 3
-  have r0 : vb 0 = A * i 0 := by
-    have h := hR 0 0 (by decide)
-    simpa using h
-  have r1 : vb 1 = B * i 1 := by
-    have h := hR 0 1 (by decide)
-    simpa using h
-  have r2 : vb 2 = C * i 2 := by
-    have h := hR 0 2 (by decide)
-    simpa using h
-  have r3 : vb 3 = D * i 3 := by
-    have h := hR 0 3 (by decide)
-    simpa using h
-  have s4 : vb 4 = E := by
-    have h := hS 0 4 (by decide)
-    simpa using h
+  have r0 : vb 0 = A * i 0 := by simpa using hR 0 0 (by decide)
+  have r1 : vb 1 = B * i 1 := by simpa using hR 0 1 (by decide)
+  have r2 : vb 2 = C * i 2 := by simpa using hR 0 2 (by decide)
+  have r3 : vb 3 = D * i 3 := by simpa using hR 0 3 (by decide)
+  have s4 : vb 4 = E := by simpa using hS 0 4 (by decide)
   rw [hi01] at r0
   rw [hi23] at r2
   have hAB : A + B ≠ 0 := ne_of_gt (add_pos hA hB)
@@ -157,14 +147,8 @@ public theorem wheatstoneBridge_outputVoltage
   have hv1 : v 1 = E := by linarith
   have hsumL : E = (A + B) * i 1 := by linarith
   have hsumR : E = (C + D) * i 3 := by linarith
-  have hi1 : i 1 = E / (A + B) := by
-    rw [eq_div_iff hAB]
-    linarith
-  have hi0 : i 0 = E / (A + B) := hi01.trans hi1
-  have hi3 : i 3 = E / (C + D) := by
-    rw [eq_div_iff hCD]
-    linarith
-  have hi2 : i 2 = E / (C + D) := hi23.trans hi3
+  have hi1 : i 1 = E / (A + B) := by rw [eq_div_iff hAB, mul_comm, ← hsumL]
+  have hi3 : i 3 = E / (C + D) := by rw [eq_div_iff hCD, mul_comm, ← hsumR]
   have hv2 : v 2 = B * i 1 := by linarith
   have hv3 : v 3 = D * i 3 := by linarith
   have hv2' : v 2 = E * B / (A + B) := by rw [hv2, hi1]; ring
@@ -172,23 +156,10 @@ public theorem wheatstoneBridge_outputVoltage
   have hVout : v 2 - v 3 = E * (B / (A + B) - D / (C + D)) := by
     rw [hv2', hv3']
     field_simp
-  have hVoutSymm : v 3 - v 2 = -(v 2 - v 3) := by ring
-  have heq : A = B ∧ A = C ∧ A = D →
-      v 2 = E / 2 ∧ v 3 = E / 2 ∧ v 2 - v 3 = 0 := by
-    rintro ⟨hBeq, hCeq, hDeq⟩
-    have hA' : A ≠ 0 := ne_of_gt hA
-    have hAA : A + A ≠ 0 := ne_of_gt (add_pos hA hA)
-    rw [← hBeq] at hv2'
-    have hv2eq : v 2 = E / 2 := by
-      rw [hv2']
-      field_simp
-      ring
-    rw [← hCeq, ← hDeq] at hv3'
-    have hv3eq : v 3 = E / 2 := by
-      rw [hv3']
-      field_simp
-      ring
-    exact ⟨hv2eq, hv3eq, by linarith⟩
-  exact ⟨hv1, ⟨hi0, hi1⟩, ⟨hi2, hi3⟩, ⟨hv2, hv3⟩, ⟨hv2', hv3'⟩, hVout, hVoutSymm, heq⟩
+  refine ⟨hv1, ⟨hi01.trans hi1, hi1⟩, ⟨hi23.trans hi3, hi3⟩, ⟨hv2, hv3⟩, ⟨hv2', hv3'⟩, hVout,
+    (neg_sub _ _).symm, ?_⟩
+  rintro ⟨rfl, rfl, rfl⟩
+  have hhalf : E * A / (A + A) = E / 2 := by field_simp; ring
+  simp [hv2', hv3', hhalf]
 
 end WantedExt.Physics
