@@ -11,7 +11,6 @@ module
 public import Mathlib.Algebra.Polynomial.Taylor
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Tactic.Continuity
-import Mathlib.Algebra.MvPolynomial.Funext
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.NumberTheory.Chebyshev
@@ -106,6 +105,10 @@ private theorem descent {R Γ : Type*} [CommRing R] [IsDomain R] [IsNoetherianRi
 private abbrev Point (m : ℕ) := (Option (Fin m) → ℂ) × Additive ℂˣ
 variable {m : ℕ}
 
+-- Multiplicative coordinates agree when their complex values do.
+private lemma toMul_ext {a b : Additive ℂˣ} (h : (a.toMul : ℂ) = b.toMul) : a = b :=
+  Additive.toMul.injective (Units.ext h)
+
 private def tr (g : Point m) : DualPoly m →ₐ[ℂ] DualPoly m :=
   aeval (fun i => match i with
     | none => C (g.2.toMul : ℂ) * X none
@@ -173,12 +176,8 @@ private lemma orbit_add (p : Ideal (DualPoly m)) (g h : Point m) :
 
 private lemma x_avoid (p : Ideal (DualPoly m)) (hp : X none ∉ p) (g : Point m) :
     X none ∉ p.comap (τ g) := by
-  intro hh
-  change tr g (X none) ∈ p at hh
-  rw [tr_x] at hh
-  have h := p.mul_mem_left (C (↑g.2.toMul : ℂ)⁻¹) hh
-  rw [← mul_assoc, ← map_mul, inv_mul_cancel₀ g.2.toMul.ne_zero, map_one, one_mul] at h
-  exact hp h
+  change tr g (X none) ∉ p
+  rwa [tr_x, p.unit_mul_mem_iff_mem (g.2.toMul.isUnit.map C)]
 
 -- The key reduction from fourfold sums to a finite orbit of components.
 private theorem finite_orbit (hm : m ≤ 2) (Γ : Set (Point m)) (J : ℕ) {Q : DualPoly m} (hne : Q ≠ 0)
@@ -371,6 +370,18 @@ private def stab (p : Ideal (DualPoly m)) : AddSubgroup (Point m) where
 private lemma mem_stab {p : Ideal (DualPoly m)} {g : Point m} : g ∈ stab p ↔ orbit p g = p :=
   Iff.rfl
 
+-- Translating a point of the locus by a stabilizing element keeps every polynomial of `p` zero.
+private lemma eval_stab_add {p : Ideal (DualPoly m)} {g v : Point m} {Q : DualPoly m}
+    (hg : g ∈ stab p) (hv : v ∈ locus p) (hQ : Q ∈ p) : eval (coord (g + v)) Q = 0 :=
+  eval_tr g v Q ▸ hv _ (mem_orbit.mp ((mem_stab.mp hg).symm ▸ hQ))
+
+-- An element stabilizes `p` once `p` lies in its translates by that element and by its negative.
+private lemma mem_stab_of_le {p : Ideal (DualPoly m)} {g : Point m} (h : p ≤ orbit p g)
+    (h' : p ≤ orbit p (-g)) : g ∈ stab p := by
+  refine mem_stab.mpr (le_antisymm (fun q hq => ?_) h)
+  have hh : q ∈ orbit (orbit p (-g)) g := h' hq
+  rwa [← orbit_add, add_neg_cancel, orbit_zero] at hh
+
 private lemma orbit_eq {p : Ideal (DualPoly m)} {g h : Point m} :
     orbit p g = orbit p h ↔ g - h ∈ stab p := by
   rw [mem_stab]
@@ -390,19 +401,12 @@ private lemma line_le {p : Ideal (DualPoly m)} (hp : p.IsPrime) (hx : X none ∉
   rw [eval_tr, add_comm, ← eval_tr]
   apply line_zeros
   intro n
-  rw [eval_tr, add_comm, ← eval_tr]
-  have he : orbit p (n • g) = p := (stab p).nsmul_mem hg n
-  exact hv _ (mem_orbit.mp (he.symm ▸ hq : q ∈ orbit p (n • g)))
+  rw [eval_tr, add_comm]
+  exact eval_stab_add ((stab p).nsmul_mem hg n) hv hq
 
 private lemma line_mem {p : Ideal (DualPoly m)} (hp : p.IsPrime) (hx : X none ∉ p)
-    {g : Point m} (hg : g ∈ stab p) (t : ℂ) : (t • g.1, 0) ∈ stab p := by
-  rw [mem_stab]
-  refine le_antisymm ?_ (line_le hp hx hg t)
-  let u : Point m := (t • g.1, 0)
-  have h : p ≤ orbit p (-u) := by simpa [u, neg_smul] using line_le hp hx hg (-t)
-  intro q hq
-  have hh : q ∈ orbit (orbit p (-u)) u := mem_orbit.mpr (h (mem_orbit.mp hq))
-  rwa [← orbit_add, add_neg_cancel, orbit_zero] at hh
+    {g : Point m} (hg : g ∈ stab p) (t : ℂ) : (t • g.1, 0) ∈ stab p :=
+  mem_stab_of_le (line_le hp hx hg t) (by simpa [neg_smul] using line_le hp hx hg (-t))
 
 private def addPart {p : Ideal (DualPoly m)} (hp : p.IsPrime) (hx : X none ∉ p) :
     Submodule ℂ (Option (Fin m) → ℂ) where
@@ -429,17 +433,11 @@ private def axis (m : ℕ) (z : ℂ) : Option (Option (Fin m)) → ℂ
 
 private lemma axis_poly (Q : DualPoly m) :
     ∃ p : Polynomial ℂ, ∀ z : ℂ, eval (axis m z) Q = p.eval z := by
-  induction Q using MvPolynomial.induction_on with
-  | C a => exact ⟨Polynomial.C a, by simp⟩
-  | add _ _ h k =>
-    obtain ⟨p,h⟩ := h
-    obtain ⟨q,k⟩ := k
-    exact ⟨p+q, by simp [h,k]⟩
-  | mul_X _ i h =>
-    obtain ⟨p,h⟩ := h
-    cases i
-    · exact ⟨p * Polynomial.X, by simp [axis,h]⟩
-    · exact ⟨0, by simp [axis]⟩
+  let f : DualPoly m →ₐ[ℂ] Polynomial ℂ := aeval fun i => i.elim Polynomial.X fun _ => 0
+  refine ⟨f Q, fun z => ?_⟩
+  have e : (Polynomial.aeval z).comp f = aeval (axis m z) := by
+    ext i; cases i <;> simp [f,axis]
+  simpa [aeval_eq_eval] using (DFunLike.congr_fun e Q).symm
 
 private lemma multPart_dichotomy {p : Ideal (DualPoly m)} (hp : p.IsPrime) (hx : X none ∉ p) :
     (multPart p).Finite ∨ multPart p = Set.univ := by
@@ -452,35 +450,22 @@ private lemma multPart_dichotomy {p : Ideal (DualPoly m)} (hp : p.IsPrime) (hx :
     rw [eval_tr, add_comm, ← eval_tr]
     obtain ⟨r,hr⟩ := axis_poly (tr v Q)
     let f : Additive ℂˣ → ℂ := fun a => a.toMul
-    have hi : Function.Injective f := fun a b h => Additive.toMul.injective (Units.ext h)
+    have hi : Function.Injective f := fun _ _ => toMul_ext
     have hzero : r = 0 := by
       apply Polynomial.eq_of_infinite_eval_eq
       refine (Set.Infinite.image (hi.injOn) hf).mono ?_
       rintro _ ⟨a,ha,rfl⟩
       simp only [Set.mem_ofPred_eq, Polynomial.eval_zero, ← hr]
       change eval (coord (0,a)) (tr v Q) = 0
-      rw [eval_tr, add_comm, ← eval_tr]
-      exact hv _ (mem_orbit.mp ((mem_stab.mp ha).symm ▸ hQ : Q ∈ orbit p (0,a)))
+      rw [eval_tr, add_comm]
+      exact eval_stab_add ha hv hQ
     change eval (axis m (f z)) (tr v Q) = 0
     rw [hr, hzero, Polynomial.eval_zero]
-  right
-  refine Set.eq_univ_of_forall fun z => mem_stab.mpr (le_antisymm ?_ (hle z))
-  intro q hq
-  have hh : q ∈ orbit (orbit p (0,-z)) (0,z) := mem_orbit.mpr (hle (-z) (mem_orbit.mp hq))
-  rw [← orbit_add, show ((0,z) : Point m) + (0,-z) = 0 by ext <;> simp, orbit_zero] at hh
-  exact hh
+  exact Or.inr (Set.eq_univ_of_forall fun z =>
+    mem_stab_of_le (hle z) (by simpa using hle (-z)))
 
-private lemma torus_ext (Q : DualPoly m) (h : ∀ g : Point m, eval (coord g) Q = 0) : Q = 0 := by
-  have he : X none * Q = 0 := by
-    apply MvPolynomial.funext
-    intro x
-    rw [map_mul, eval_X, map_zero]
-    by_cases hz : x none = 0
-    · simp [hz]
-    let g : Point m := (fun i => x (some i), Additive.ofMul (Units.mk0 (x none) hz))
-    have hg : coord g = x := by funext i; cases i <;> rfl
-    rw [← hg, h, mul_zero]
-  exact (mul_eq_zero.mp he).resolve_left (X_ne_zero _)
+private lemma torus_ext (Q : DualPoly m) (h : ∀ g : Point m, eval (coord g) Q = 0) : Q = 0 :=
+  (vanishes Ideal.isPrime_bot (X_ne_zero none)).mpr fun g _ => h g
 
 private lemma proper_stab {p : Ideal (DualPoly m)} (hp : p.IsPrime) (hx : X none ∉ p)
     {Q : DualPoly m} (hne : Q ≠ 0) (hq : Q ∈ p) : stab p ≠ ⊤ := by
@@ -490,8 +475,7 @@ private lemma proper_stab {p : Ideal (DualPoly m)} (hp : p.IsPrime) (hx : X none
   apply torus_ext
   intro g
   have hm : g - v ∈ stab p := by rw [ht]; trivial
-  have hh := hv _ (mem_orbit.mp ((mem_stab.mp hm).symm ▸ hq : Q ∈ orbit p (g - v)))
-  rwa [eval_tr, sub_add_cancel] at hh
+  simpa using eval_stab_add hm hv hq
 
 -- Every transversal to the additive stabilizer intersects each orbit fiber
 -- in finitely many points if the multiplicative stabilizer is finite. Otherwise
@@ -580,25 +564,13 @@ private lemma curve_eval (w : Vec m) (b t : ℂ) (ht : 1 + t * b ≠ 0) (Q : Dua
   | add _ _ h k => simp [h,k]
   | mul_X _ i h =>
     rw [map_mul,Polynomial.eval_mul,h,map_mul,eval_X]
-    cases i
-    · simp only [curve, Polynomial.X_mul_C, aeval_X, Polynomial.eval_add, Polynomial.eval_one,
-        Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X, coord, toMul_ofMul,
-        Units.val_mk0, mul_eq_mul_left_iff, add_right_inj]
-      left; exact mul_comm _ _
-    · simp only [curve, Polynomial.X_mul_C, aeval_X, Polynomial.eval_mul, Polynomial.eval_C,
-        Polynomial.eval_X, coord, Pi.smul_apply, smul_eq_mul, mul_eq_mul_left_iff]
-      left; exact mul_comm _ _
+    cases i <;> simp [curve,coord,mul_comm t]
 
 private lemma curve_zero (w : Vec m) (b : ℂ) (Q : DualPoly m) :
     (curve w b Q).eval 0 = eval (coord 0) Q := by
   rw [curve_eval w b 0 (by simp)]
-  have he : ((0 : ℂ) • w, Additive.ofMul (Units.mk0 (1+0*b) (by simp))) = (0 : Point m) := by
-    apply Prod.ext
-    · simp
-    · apply Additive.toMul.injective
-      apply Units.ext
-      simp
-  rw [he]
+  congr 2
+  funext i; cases i <;> simp [coord]
 
 private lemma curve_deriv (w : Vec m) (b : ℂ) (Q : DualPoly m) :
     (Polynomial.derivative (curve w b Q)).eval 0 = eval (coord 0) (motion w b Q) := by
@@ -629,13 +601,11 @@ private lemma tangent {p : Ideal (DualPoly m)} (hp : p.IsPrime) (hx : X none ∉
         rw [split_stab hp hx]
         refine ⟨(addPart hp hx).smul_mem t hw, ?_⟩
         rcases hb with rfl|hfull
-        · have hg0 : g.2 = 0 := by
-            apply Additive.toMul.injective; apply Units.ext; simp [g]
+        · have hg0 : g.2 = 0 := toMul_ext (by simp [g])
           rw [hg0]; exact (stab p).zero_mem
         · exact show g.2 ∈ multPart p from hfull.symm ▸ Set.mem_univ _
-      rw [curve_eval w b t ht,eval_tr,add_comm v g,← eval_tr]
-      exact mul_eq_zero_of_right _
-        (hv _ (mem_orbit.mp ((mem_stab.mp hg).symm ▸ hQ : Q ∈ orbit p g)))
+      rw [curve_eval w b t ht,eval_tr,add_comm v g]
+      exact mul_eq_zero_of_right _ (eval_stab_add hg hv hQ)
     refine (mul_eq_zero.mp h).resolve_left ?_
     intro he
     simpa using congrArg (Polynomial.eval 0) he
@@ -702,12 +672,7 @@ private lemma good.const (a : ℂ) : good φ t s (C a) := by
 
 private lemma good.add (hP : good φ t s P) (hQ : good φ t s Q) : good φ t s (P+Q) := by
   intro a
-  have he : ((motion (unitY m) 1)^[a]) (P+Q) =
-      ((motion (unitY m) 1)^[a]) P + ((motion (unitY m) 1)^[a]) Q := by
-    induction a with
-    | zero => rfl
-    | succ a ih => simp only [Function.iterate_succ_apply',ih,map_add]
-  rw [he,map_add]; exact Submodule.add_mem _ (hP a) (hQ a)
+  rw [iterate_map_add,map_add]; exact Submodule.add_mem _ (hP a) (hQ a)
 
 private lemma good.next (h : good φ t s Q) : good φ t s (motion (unitY m) 1 Q) :=
   fun a => by rw [← Function.iterate_succ_apply]; exact h _
@@ -719,14 +684,8 @@ private lemma good.mul (hP : good φ t s P) (hQ : good φ t' s' Q) : good φ (t+
     rw [Function.iterate_zero_apply,map_mul]
     exact block_mul _ (hP 0) (hQ 0)
   | succ a ih =>
-    let D := motion (unitY m) 1
-    have hadd (b : ℕ) (x y : DualPoly m) : D^[b] (x+y) = D^[b] x + D^[b] y := by
-      induction b with
-      | zero => rfl
-      | succ _ ih => simp only [Function.iterate_succ_apply',ih,map_add]
-    change φ (D^[a+1] (P*Q)) ∈ _
     rw [Function.iterate_succ_apply, Derivation.leibniz,smul_eq_mul,smul_eq_mul,mul_comm Q,
-      hadd, map_add]
+      iterate_map_add, map_add]
     exact Submodule.add_mem _ (ih hP hQ.next) (ih hP.next hQ)
 
 private lemma good.pow (h : good φ t s Q) (n : ℕ) : good φ (n*t) (n*s) (Q^n) := by
@@ -754,24 +713,17 @@ private lemma box_pull {T S : ℕ} (h : box T S Q)
     · exact hu i
     · rw [Function.iterate_succ_apply,motion_u]
       exact good.const (φ := φ) (t := 1) (s := 0) _ a
-  have hsum (I : Finset (Option (Option (Fin m)) →₀ ℕ)) (hh : I ⊆ Q.support) :
-      good φ T S (∑ d ∈ I, monomial d (Q.coeff d)) := by
-    classical
-    induction I using Finset.induction_on with
-    | empty => simpa using (good.const (φ := φ) (t := T) (s := S) 0)
-    | @insert d I hd ih =>
-      rw [sum_insert hd]
-      refine good.add ?_ (ih ((subset_insert _ _).trans hh))
-      obtain ⟨hs,ht⟩ := h d (hh (mem_insert_self _ _))
-      rw [monomial_eq, Finsupp.prod_fintype _ _ (by simp),Fintype.prod_option]
-      have hU' := good.product (φ := φ) univ (fun i => X (some i) ^ d (some i))
-        (fun i => d (some i)) (fun i => by simpa using (hU i).pow (d (some i)))
-      rw [Fintype.sum_option] at hU'
-      have hg := (good.const (φ := φ) (t := 0) (s := 0) (Q.coeff d)).mul ((hX.pow (d none)).mul hU')
-      simp only [mul_zero,mul_one,zero_add,add_zero] at hg
-      exact fun a => block_mono _ ht.le hs.le (hg a)
   rw [jet_motion, Q.as_sum]
-  exact hsum _ (Subset.refl _)
+  refine Finset.sum_induction _ (good φ T S) (fun _ _ => good.add) (by simpa using good.const 0)
+    fun d hd => ?_
+  obtain ⟨hs,ht⟩ := h d hd
+  rw [monomial_eq, Finsupp.prod_fintype _ _ (by simp),Fintype.prod_option]
+  have hU' := good.product (φ := φ) univ (fun i => X (some i) ^ d (some i))
+    (fun i => d (some i)) (fun i => by simpa using (hU i).pow (d (some i)))
+  rw [Fintype.sum_option] at hU'
+  have hg := (good.const (φ := φ) (t := 0) (s := 0) (Q.coeff d)).mul ((hX.pow (d none)).mul hU')
+  simp only [mul_zero,mul_one,zero_add,add_zero] at hg
+  exact fun a => block_mono _ ht.le hs.le (hg a)
 
 end
 end MatveevTwoLogsComplex.Internal
@@ -818,10 +770,8 @@ private lemma embed_project (π : Vec m →ₗ[ℂ] AddVars k) (hπ : Function.L
 
 private lemma lin_expr (x : AddVars k) (j : Option (Fin m)) :
     ∑ i, x i * σ (Pi.single i 1) j = σ x j := by
-  have h : ∑ i, x i • (Pi.single i 1 : AddVars k) = x := by
-    funext l; simp [Finset.sum_apply,Pi.single_apply]
-  conv => rhs; rw [← h,map_sum,Finset.sum_apply]
-  simp
+  conv => rhs; rw [pi_eq_sum_univ' x]
+  simp [Pi.single]
 
 private def pull (e : ℕ) : DualPoly m →ₐ[ℂ] A (Vars k e) := aeval (fun i => match i with
   | none => torus k e
@@ -924,10 +874,8 @@ private lemma Slice.back_orbit (d : Slice p π σ e) (g : Point m) :
   refine ⟨d.back g.1, ?_⟩
   rcases Nat.eq_zero_or_pos e with he|he
   · exact show _ ∈ multPart p from (d.zero he).symm ▸ Set.mem_univ _
-  · have hh : (embed σ (project π e g) (project_open π e g)).2 = g.2 := by
-      apply Additive.toMul.injective
-      apply Units.ext
-      exact (valX_project π e g).trans (ite_eq_left he)
+  · have hh : (embed σ (project π e g) (project_open π e g)).2 = g.2 :=
+      toMul_ext ((valX_project π e g).trans (ite_eq_left he))
     rw [Prod.snd_sub,hh,sub_self]
     exact (stab p).zero_mem
 
@@ -961,11 +909,7 @@ private lemma Slice.finite_equations (d : Slice p π σ e)
     rw [pull_eval σ z hz,eval_tr,add_assoc,add_comm v,← add_assoc] at he
     rw [eval_tr,eval_tr,← add_assoc]
     exact he
-  · intro he
-    apply Additive.toMul.injective
-    apply Units.ext
-    change valX z = 1
-    simp [valX, torus, he]
+  · exact fun he => toMul_ext (show valX z = 1 by simp [valX, torus, he])
 
 private lemma Slice.equation_jets (d : Slice p π σ e) (hl : layer Γ J Q (i + 1) ≤ p)
     {g : Point m} (hg : g ∈ Γ) {r : A (Vars k e)} (hr : r ∈ equations σ e Γ i J Q p)
@@ -1092,16 +1036,14 @@ private lemma ranks (d : Slice p π σ e) :
 private lemma card_factor {ι β γ : Type} [DecidableEq β] [DecidableEq γ] (G : Finset ι) (f : ι → β)
     (g : ι → γ)
     (h : ∀ i ∈ G, ∀ j ∈ G, g i = g j → f i = f j) : (G.image f).card ≤ (G.image g).card := by
-  rcases G.eq_empty_or_nonempty with hE|⟨x,hx⟩
+  rcases G.eq_empty_or_nonempty with hE|⟨x,_⟩
   · simp [hE]
-  let t (c : γ) := if h : ∃ i ∈ G, g i = c then f h.choose else f x
-  have ht (i) (hi : i ∈ G) : t (g i) = f i := by
-    have h' : ∃ j ∈ G, g j = g i := ⟨i,hi,rfl⟩
-    rw [show t (g i) = _ from dite_eq_left h']
-    exact h _ h'.choose_spec.1 i hi h'.choose_spec.2
-  apply le_trans _ (Finset.card_image_le (f := t) (s := G.image g))
-  rw [Finset.image_image]
-  exact le_of_eq (congrArg Finset.card (Finset.image_congr (fun i hi => (ht i hi).symm)))
+  have : Nonempty ι := ⟨x⟩
+  refine card_le_card_of_surjOn (f ∘ Function.invFunOn g G) fun _ hb => ?_
+  obtain ⟨i,hi,rfl⟩ := mem_image.mp hb
+  have h' : ∃ j ∈ (G : Set ι), g j = g i := ⟨i,hi,rfl⟩
+  exact ⟨g i,mem_image_of_mem g hi,
+    h _ (Function.invFunOn_mem h') i hi (Function.invFunOn_eq h')⟩
 
 private def pointOf (u : AddVars m) (x : ℂ) : Point m :=
   (put u, if h : x ≠ 0 then Additive.ofMul (Units.mk0 x h) else 0)
@@ -1315,10 +1257,8 @@ public theorem independent {ι β : Type} {S T J : ℕ} (hm : m ≤ 2) (hs : 0 <
     simp [Q,coeff_monomial]
   have hbox : box T S Q := by
     intro d hd
-    by_cases he : ∃ l, b l = d
-    · obtain ⟨l,rfl⟩ := he; exact hb l
-    · push Not at he
-      exact False.elim (mem_support_iff.mp hd (by rw [hc]; simp [he]))
+    obtain ⟨l,_,hl⟩ := exists_ne_zero_of_sum_ne_zero (hc d ▸ mem_support_iff.mp hd)
+    exact (ite_ne_right_iff.mp hl).1 ▸ hb l
   have hzero : Q = 0 := by
     apply dual_zero hm hs ht hj G U x hx ha hmul Q hbox
     intro v hv j hj'
