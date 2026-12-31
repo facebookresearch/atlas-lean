@@ -15,13 +15,16 @@ with $r$ factors $\theta_N$, is not affine. In particular (the case $r = 1$) $\t
 - [A proper subgroup between the affine and tame groups in three variables](proper-intermediate-subgroup.md), for the group $A$, the maps $\pi$, $\beta$, $\theta_N$ and composition of polynomial maps.
 - [Affine maps commuting with the swap and the triangular map](affine-maps-commuting-with-the-swap-and-the-triangular-map.md)
 
+## Proof depends on
+
+- [The maximum coordinate degree is invariant under affine changes at both ends](../../polynomial-maps-between-affine-spaces/degree-under-affine-changes-at-both-ends.md), applied to the second coordinate after the two affine changes.
+
 ## Expansion
 
 A good expansion first compares the statement with Corollary 4 of the paper of Edo and Lewis, which controls the second coordinate of such a word, up to affine changes at both ends, by a condition on the monomials that occur in it, and checks where the argument needs $2$ to be invertible (the proof of Proposition 14, pp. 13–15). It then gives pages for:
 
 - the class $\mathcal P^*$ of polynomials with restricted support (§3.1, p. 5), and the fact that it contains no polynomial of degree at most one;
-- the substitutions that preserve this class (Theorem 3, pp. 7–8);
-- the passage from the second coordinate to the statement that the word is not affine.
+- the substitutions that preserve this class (Theorem 3, pp. 7–8).
 
 ## Sources
 

@@ -25,6 +25,7 @@
 - [Associativity of composition of regular functions](comp-assoc.md)
 - [Lifting a finite field grid for low-degree power sums](lifting-a-finite-field-grid-for-power-sums.md)
 - [Missing values from congruent lifted power sums](missing-values-from-congruent-lifted-power-sums.md)
+- [The maximum coordinate degree is invariant under affine changes at both ends](degree-under-affine-changes-at-both-ends.md)
 - [Value sets of nonbijective polynomial maps over finite fields](value-sets-of-nonbijective-polynomial-maps-over-finite-fields.md)
 - [Evaluation of a regular function at a point](aeval.md)
 - [Root counts from twisted companion matrices](root-counts-from-twisted-companion-matrices/README.md)
