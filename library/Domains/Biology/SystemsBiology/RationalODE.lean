@@ -102,10 +102,15 @@ Source: [Meshkat, Ovchinnikov and Scanlon, *Algorithm to find new identifiable
 reparametrizations of parametric rational ODE models*
 (§§II–III, §IV (4))][meshkat2025reparametrizations]. -/
 structure Point (K : Type*) [Field K] [CharZero K] (p n d m : ℕ) where
+  /-- The parameters. -/
   a : Fin p → K
+  /-- The states. -/
   x : Fin n → K
+  /-- The input jets: `u (i, k)` for input channel `i` and derivative order `k`. -/
   u : Fin d × ℕ → K
+  /-- The outputs. -/
   y : Fin m → K
+  /-- The time differentiation. -/
   D : Derivation ℚ K K
   independent : AlgebraicIndependent ℚ (Sum.elim a (Sum.elim x u))
   constant : ∀ i, D (a i) = 0

@@ -50,8 +50,11 @@ Source: [E. M. Martín-González, C. Galván-Galván and E. Calvo-Martínez, *Ho
 occurs in bisexual populations with size-depending mating dynamics?*
 (§1.1, pp. 3–5)][martinGonzalezEtAl2025Extinction]. -/
 structure Model where
+  /-- The law of the number of daughters per mating unit. -/
   daughters : ProbabilityMeasure ℕ
+  /-- The law of the number of sons per mating unit. -/
   sons : ProbabilityMeasure ℕ
+  /-- The mating function $L_k$ at each current size $k$, on pairs of nonnegative reals. -/
   L : ℕ → ℝ≥0 × ℝ≥0 → ℝ≥0
   mono : ∀ k, Monotone (L k)
   natural : ∀ k (x y : ℕ), ∃ z : ℕ, L k (x, y) = z

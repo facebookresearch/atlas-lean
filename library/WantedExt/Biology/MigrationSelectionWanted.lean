@@ -50,13 +50,22 @@ abbrev SearchState (K B C : ℕ) := Set (TaxonPair K) × Coordinates K B C
 /-- Data returned by the variable selection construction. `trials` is the untruncated
 family at varying site counts. The other fields are for a single `K`-site model. -/
 structure SearchData (K B C : ℕ) where
+  /-- The untruncated switch-set laws `trials k q`, at `k` sites and switch probability `q`. -/
   trials : ∀ k : ℕ, unitInterval → Measure (Set (TaxonPair k))
+  /-- The Poisson parameter of the graph prior. -/
   intensity : ℝ≥0
+  /-- The graph prior, on sets of selected pairs. -/
   graph : Measure (Set (TaxonPair K))
+  /-- The magnitude prior `magnitudes δ` given the set `δ` of selected pairs. -/
   magnitudes : Set (TaxonPair K) → Measure (TaxonPair K → ℝ)
+  /-- The frequency prior. -/
   frequencies : Measure (Fin K → ℝ)
+  /-- The joint target weight of a search state. -/
   weight : SearchState K B C → ℝ
+  /-- The proposal kernel that flips one pair sampled from the supplied law. -/
   flip : PMF (TaxonPair K) → Kernel (SearchState K B C) (SearchState K B C)
+  /-- The proposal kernel that adds a random increment, drawn from the supplied law, to the
+  continuous coordinates, leaving fixed frequencies unchanged. -/
   walk : ProbabilityMeasure (Coordinates K B C) → Kernel (SearchState K B C) (SearchState K B C)
 
 /-- **Stochastic search variable selection over migration graphs.** For `K = n + 2` sites,
