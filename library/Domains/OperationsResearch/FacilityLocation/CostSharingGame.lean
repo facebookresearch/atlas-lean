@@ -58,7 +58,7 @@ costs $f_i$, agents $j$, and connection costs $d(i, j)$, all real numbers.
 
 The definition does not need the costs to be nonnegative. The Lean form is introduced here.
 
-Source: as defined on the repository page `cooperative-facility-location-game.md` under
+Source: adapted from the repository page `cooperative-facility-location-game.md` under
 `graph/roadmap/GameTheory/cooperative-games/approximate-cores`, which credits Kamal Jain and
 Mohammad Mahdian, "Cost Sharing", Algorithmic Game Theory, Cambridge University Press, 2007
 (not read; unverified). -/
@@ -81,7 +81,7 @@ with $\rho(i, j) = d(i, j)$ for every facility $i$ and every agent $j$.
 A facility and an agent at the same place are distinct points at distance $0$, so the extension is
 a pseudometric rather than a metric. The Lean form is introduced here.
 
-Source: as defined on the repository page `cooperative-facility-location-game.md` under
+Source: adapted from the repository page `cooperative-facility-location-game.md` under
 `graph/roadmap/GameTheory/cooperative-games/approximate-cores`, which credits Kamal Jain and
 Mohammad Mahdian, "Cost Sharing", Algorithmic Game Theory, Cambridge University Press, 2007
 (not read; unverified). -/
@@ -113,7 +113,7 @@ agent, so for a nonempty coalition only nonempty sets $F$ count.
 The definition does not need the costs to be nonnegative. The game is a cooperative game whose
 worths are read as costs. The Lean form is introduced here.
 
-Source: as defined on the repository page `cooperative-facility-location-game.md` under
+Source: adapted from the repository page `cooperative-facility-location-game.md` under
 `graph/roadmap/GameTheory/cooperative-games/approximate-cores`, which credits Kamal Jain and
 Mohammad Mahdian, "Cost Sharing", Algorithmic Game Theory, Cambridge University Press, 2007
 (not read; unverified). -/

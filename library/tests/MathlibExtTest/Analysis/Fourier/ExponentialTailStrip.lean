@@ -72,8 +72,9 @@ example : Tendsto
     (Real.exp_pos 1) indicator_hypotheses.2.1 indicator_hypotheses.2.2).2.2 (1 / 4)
     (by norm_num) (by norm_num)
 
--- The general form uses the two tail bounds alone, with no rate order or sign of the constant:
--- the transform of the indicator of `[0, 1]` is again holomorphic on the strip `0 < Im z < 1`.
+-- The general form uses measurability and the two tail bounds, with no rate order or sign of
+-- the constant: the transform of the indicator of `[0, 1]` is again holomorphic on the strip
+-- `0 < Im z < 1`.
 example : DifferentiableOn ℂ
     (fun z : ℂ => (2 * Real.pi : ℂ)⁻¹ *
       Fourier.fourierLaplace ((Set.Icc (0 : ℝ) 1).indicator 1) (z / (2 * Real.pi)))
