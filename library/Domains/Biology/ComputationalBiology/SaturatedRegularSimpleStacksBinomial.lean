@@ -109,6 +109,10 @@ private theorem IntervalStack.eq_empty {a b : ℕ} {P : Diagram} (h : IntervalSt
   obtain ⟨h₁, h₂, h₃⟩ := h.bounds p hp
   omega
 
+private theorem IntervalStack.notMem_before {a b z r : ℕ} {P : Diagram}
+    (h : IntervalStack a b P) (hz : z < a) : (z, r) ∉ P :=
+  fun hp => hz.not_ge (h.bounds _ hp).1
+
 private theorem intervalStack_insert {a b : ℕ} {P : Diagram} {p : Arc} (hp : p ∉ P) :
     IntervalStack a b (insert p P) ↔ IntervalStack a b P ∧ InInterval a b p ∧
       ∀ q ∈ P, Apart p q := by
@@ -118,50 +122,50 @@ private theorem intervalStack_insert {a b : ℕ} {P : Diagram} {p : Arc} (hp : p
     exact fun q hq => h.apart p (mem_insert_self _ _) q (mem_insert_of_mem hq)
       (fun he => hp (he.symm ▸ hq))
   · rintro ⟨hP, hp', ha⟩
-    refine ⟨?_, ?_⟩
-    · intro q hq
-      rcases mem_insert.1 hq with rfl | hq
-      · exact hp'
-      · exact hP.bounds q hq
-    · intro q hq r hr hqr
-      obtain hq' := mem_insert.1 hq
-      obtain hr' := mem_insert.1 hr
-      rcases hq' with rfl | hq' <;> rcases hr' with rfl | hr'
-      · exact (hqr rfl).elim
-      · exact ha _ hr'
-      · exact (ha _ hq').symm
-      · exact hP.apart q hq' r hr' hqr
+    refine ⟨(forall_mem_insert _ _ _).2 ⟨hp', hP.bounds⟩, ?_⟩
+    have hpair : Set.Pairwise (P : Set Arc) Apart := hP.apart
+    have hi := hpair.insert (a := p) fun q hq _ => ⟨ha q hq, (ha q hq).symm⟩
+    rw [← Finset.coe_insert] at hi
+    exact @hi
 
 private theorem intervalStack_union {a c d b : ℕ} {P Q : Diagram}
     (hP : IntervalStack a c P) (hQ : IntervalStack d b Q) (hac : a ≤ d) (hcb : c ≤ b)
     (hcd : c ≤ d) : IntervalStack a b (P ∪ Q) := by
   have hP' := hP.mono (Subset.refl _) le_rfl hcb
   have hQ' := hQ.mono (Subset.refl _) hac le_rfl
-  refine ⟨fun p hp => ?_, ?_⟩
-  · rcases mem_union.1 hp with hp | hp
-    · exact hP'.bounds p hp
-    · exact hQ'.bounds p hp
-  · intro p hp q hq hne
-    rcases mem_union.1 hp with hp | hp <;> rcases mem_union.1 hq with hq | hq
-    · exact hP.apart p hp q hq hne
-    · exact Or.inl ((hP.bounds p hp).2.2.trans_le (hcd.trans (hQ.bounds q hq).1))
-    · exact Or.inr (Or.inl ((hP.bounds q hq).2.2.trans_le (hcd.trans (hQ.bounds p hp).1)))
-    · exact hQ.apart p hp q hq hne
+  refine ⟨forall_mem_union.2 ⟨hP'.bounds, hQ'.bounds⟩, ?_⟩
+  have hu : Set.Pairwise (↑(P ∪ Q) : Set Arc) Apart := by
+    rw [coe_union, Set.pairwise_union]
+    refine ⟨hP.apart, hQ.apart, fun p hp q hq _ => ?_⟩
+    have h : Apart p q := Or.inl ((hP.bounds p hp).2.2.trans_le (hcd.trans (hQ.bounds q hq).1))
+    exact ⟨h, h.symm⟩
+  exact @hu
 
 private theorem intervalStack_parent {a r b : ℕ} {P Q : Diagram} (har : a + 1 < r) (hrb : r < b)
     (hP : IntervalStack (a + 1) r P) (hQ : IntervalStack (r + 1) b Q) :
     IntervalStack a b (insert (a, r) (P ∪ Q)) := by
   have hu := intervalStack_union hP hQ (by omega) hrb.le (by omega)
-  have hn : (a, r) ∉ P ∪ Q := by
-    intro hm
-    obtain ⟨hl, -, -⟩ := hu.bounds _ hm
-    exact (Nat.not_succ_le_self a) hl
+  have hn : (a, r) ∉ P ∪ Q := hu.notMem_before (Nat.lt_succ_self a)
   refine (intervalStack_insert hn).2 ⟨hu.mono (Subset.refl _) (by omega) le_rfl,
     ⟨le_rfl, har, hrb⟩, ?_⟩
   intro q hq
   rcases mem_union.1 hq with hq | hq
   · exact Or.inr (Or.inr (Or.inl ⟨(hP.bounds q hq).1, (hP.bounds q hq).2.2⟩))
   · exact Or.inl ((hQ.bounds q hq).1)
+
+/-- If `a ≤ r < c` and the two stacks lie in `[a + 1,r)` and `[c,b)`, filtering the union
+with `(a,r)` inserted recovers the inside and outside stacks respectively. -/
+private theorem parent_filters {a r c b : ℕ} {I O : Diagram}
+    (hI : IntervalStack (a + 1) r I) (hO : IntervalStack c b O) (har : a ≤ r) (hrc : r < c) :
+    (insert (a, r) (I ∪ O)).filter (fun p => p.2 < r) = I ∧
+      (insert (a, r) (I ∪ O)).filter (fun p => r < p.1) = O := by
+  constructor
+  · rw [filter_insert, ite_eq_right (lt_irrefl r), filter_union,
+      filter_true_of_mem (fun p hp => (hI.bounds p hp).2.2),
+      filter_false_of_mem (fun p hp => by obtain ⟨hl, hm, -⟩ := hO.bounds p hp; omega), union_empty]
+  · rw [filter_insert, ite_eq_right har.not_gt, filter_union,
+      filter_false_of_mem (fun p hp => by obtain ⟨-, hm, hu⟩ := hI.bounds p hp; omega),
+      filter_true_of_mem (fun p hp => hrc.trans_le (hO.bounds p hp).1), empty_union]
 
 /-- Motzkin expressions, with an ordered tail after either a single vertex or a paired interval. -/
 private inductive Forest
@@ -225,10 +229,7 @@ private theorem diagram_card {f : Forest} (h : f.Proper) (a : ℕ) : (f.diagram 
       simp only [InInterval] at hp' hq'
       omega
     have hn : (a, a + 1 + f.length) ∉ f.diagram (a + 1) ∪ g.diagram (a + 2 + f.length) := by
-      intro hm
-      rcases mem_union.1 hm with hm | hm
-      · have := (h₁.bounds _ hm).1; simp at this
-      · have := (h₂.bounds _ hm).1; omega
+      simp [h₁.notMem_before (Nat.lt_succ_self a), h₂.notMem_before (show a < _ by omega)]
     simp only [diagram, arcs, card_insert_of_notMem hn, card_union_of_disjoint hd, ihf hf, ihg hg]
 
 end Forest
@@ -380,7 +381,7 @@ private theorem max_dot {f : Forest} (h : f.Proper) (a : ℕ) :
     refine ⟨fun q hq he => hm q hq (he.mono (Subset.refl _) (by omega) le_rfl), ?_⟩
     intro z hz
     by_contra hh
-    have hne : (a, z) ∉ P := fun he => (Nat.not_succ_le_self a) (hf.bounds _ he).1
+    have hne : (a, z) ∉ P := hf.notMem_before (Nat.lt_succ_self a)
     apply hm (a, z) hne
     apply (intervalStack_insert hne).2
     refine ⟨hf', ⟨le_rfl, by omega, hz.2.1⟩, fun q hq => ?_⟩
@@ -418,35 +419,18 @@ private theorem max_arc {i f : Forest} (h : (Forest.arc i f).Proper) (a : ℕ) :
   have hO : IntervalStack (r + 1) b O := hr ▸ f.diagram_valid h.2.2 (a + 2 + i.length)
   have har : a + 1 < r := by have := h.1; dsimp [r]; omega
   have hrb : r < b := by dsimp [r, b]; omega
-  have subInsI (q : Arc) (hq : InInterval (a + 1) r q) (hn : q ∉ I) :
-      q ∉ insert (a, r) (I ∪ O) := by
-    intro hm
-    rw [mem_insert, mem_union] at hm
-    rcases hm with rfl | hi | ho
-    · simp only [InInterval] at hq; omega
-    · exact hn hi
-    · have hb := (hO.bounds _ ho).1
-      simp [InInterval] at hq; omega
-  have subInsO (q : Arc) (hq : InInterval (r + 1) b q) (hn : q ∉ O) :
-      q ∉ insert (a, r) (I ∪ O) := by
-    intro hm
-    rw [mem_insert, mem_union] at hm
-    rcases hm with rfl | hi | ho
-    · simp only [InInterval] at hq; omega
-    · have hb := (hI.bounds _ hi).2.2
-      simp [InInterval] at hq; omega
-    · exact hn ho
   constructor
   · intro hm
+    obtain ⟨hi, ho⟩ := parent_filters hI hO (by omega) (Nat.lt_succ_self r)
     constructor
     · intro q hq he
-      apply hm q (subInsI q (he.bounds q (mem_insert_self _ _)) hq)
-      have := intervalStack_parent har hrb he hO
-      simpa only [insert_union, insert_comm] using this
+      rw [← hi, mem_filter] at hq
+      apply hm q (fun hq' => hq ⟨hq', (he.bounds q (mem_insert_self _ _)).2.2⟩)
+      simpa only [insert_union, insert_comm] using intervalStack_parent har hrb he hO
     · intro q hq he
-      apply hm q (subInsO q (he.bounds q (mem_insert_self _ _)) hq)
-      have := intervalStack_parent har hrb hI he
-      simpa only [union_insert, insert_comm] using this
+      rw [← ho, mem_filter] at hq
+      apply hm q (fun hq' => hq ⟨hq', (he.bounds q (mem_insert_self _ _)).1⟩)
+      simpa only [union_insert, insert_comm] using intervalStack_parent har hrb hI he
   · rintro ⟨hmI, hmO⟩ p hp hstack
     obtain ⟨-, ⟨hpl, hpm, hpu⟩, hsep⟩ := (intervalStack_insert hp).1 hstack
     have ha := hsep (a, r) (mem_insert_self _ _)
@@ -549,54 +533,23 @@ namespace Forest
 
 private theorem first_of_arc {a : ℕ} {i f : Forest} (h : (Forest.arc i f).Proper) {r : ℕ} :
     (a, r) ∈ (Forest.arc i f).diagram a ↔ r = a + 1 + i.length := by
-  simp only [diagram, mem_insert, Prod.mk.injEq, true_and, mem_union]
-  constructor
-  · rintro (hr | hi | hf)
-    · exact hr
-    · have := (i.diagram_valid h.2.1 (a + 1)).bounds (a, r) hi
-      simp only [InInterval] at this
-      omega
-    · have := (f.diagram_valid h.2.2 (a + 2 + i.length)).bounds (a, r) hf
-      simp only [InInterval] at this
-      omega
-  · exact Or.inl
+  simp [diagram, (i.diagram_valid h.2.1 (a + 1)).notMem_before (Nat.lt_succ_self a),
+    (f.diagram_valid h.2.2 (a + 2 + i.length)).notMem_before (show a < _ by omega)]
 
 private theorem first_of_dot {a : ℕ} {f : Forest} (h : f.Proper) (r : ℕ) :
-    (a, r) ∉ (Forest.dot f).diagram a := by
-  intro hm
-  have := (f.diagram_valid h (a + 1)).bounds (a, r) hm
-  simp only [InInterval] at this
-  omega
+    (a, r) ∉ (Forest.dot f).diagram a :=
+  (f.diagram_valid h (a + 1)).notMem_before (Nat.lt_succ_self a)
 
 private theorem filter_inside {a : ℕ} {i f : Forest} (h : (Forest.arc i f).Proper) :
-    ((Forest.arc i f).diagram a).filter (fun p => p.2 < a + 1 + i.length) = i.diagram (a + 1) := by
-  ext p
-  simp only [mem_filter, diagram, mem_insert, mem_union]
-  constructor
-  · rintro ⟨rfl | hi | hf, hb⟩
-    · simp at hb
-    · exact hi
-    · have hh := (f.diagram_valid h.2.2 (a + 2 + i.length)).bounds p hf
-      simp only [InInterval] at hh
-      omega
-  · intro hi
-    exact ⟨Or.inr (Or.inl hi), ((i.diagram_valid h.2.1 (a + 1)).bounds p hi).2.2⟩
+    ((Forest.arc i f).diagram a).filter (fun p => p.2 < a + 1 + i.length) = i.diagram (a + 1) :=
+  (parent_filters (i.diagram_valid h.2.1 (a + 1)) (f.diagram_valid h.2.2 (a + 2 + i.length))
+    (by omega) (by omega)).1
 
 private theorem filter_outside {a : ℕ} {i f : Forest} (h : (Forest.arc i f).Proper) :
     ((Forest.arc i f).diagram a).filter (fun p => a + 1 + i.length < p.1) =
-      f.diagram (a + 2 + i.length) := by
-  ext p
-  simp only [mem_filter, diagram, mem_insert, mem_union]
-  constructor
-  · rintro ⟨rfl | hi | hf, hb⟩
-    · simp at hb; omega
-    · have hh := (i.diagram_valid h.2.1 (a + 1)).bounds p hi
-      simp only [InInterval] at hh
-      omega
-    · exact hf
-  · intro hf
-    have hh := ((f.diagram_valid h.2.2 (a + 2 + i.length)).bounds p hf).1
-    exact ⟨Or.inr (Or.inr hf), by omega⟩
+      f.diagram (a + 2 + i.length) :=
+  (parent_filters (i.diagram_valid h.2.1 (a + 1)) (f.diagram_valid h.2.2 (a + 2 + i.length))
+    (by omega) (by omega)).2
 
 private theorem diagram_inj {f g : Forest} (hf : f.Proper) (hg : g.Proper) (a : ℕ)
     (hl : f.length = g.length) (h : f.diagram a = g.diagram a) : f = g := by
@@ -1043,29 +996,32 @@ private theorem prefix_iff_suffix {w : Word} (hw : degreeSum w + 1 = w.length) :
     simp only [List.length_drop] at ht'
     omega
 
+private theorem parse_cons_some {c : VertexCode} {w : Word} {s : List Forest}
+    (hp : parse (c :: w) [] = some s) :
+    ∃ r, parse w [] = some r ∧ c.degree ≤ r.length ∧
+      s = Forest.assemble c (r.take c.degree) :: r.drop c.degree := by
+  rw [parse, Option.bind_eq_some_iff] at hp
+  obtain ⟨r, hr, hcons⟩ := hp
+  unfold consume at hcons
+  split at hcons
+  · exact ⟨r, hr, by assumption, (Option.some.inj hcons).symm⟩
+  · contradiction
+
 private theorem parse_lengths {w : Word} {s : List Forest} (hp : parse w [] = some s) :
     SuffixOK w ∧ s.length + degreeSum w = w.length := by
   induction w generalizing s with
   | nil => simp [parse] at hp; subst s; simp [degreeSum, SuffixOK]
   | cons c w ih =>
-    cases hw : parse w [] with
-    | none => simp [parse, hw] at hp
-    | some r =>
-      have ⟨hok, hlen⟩ := ih hw
-      have hcons : consume c r = some s := by simpa [parse, hw] using hp
-      by_cases hc : c.degree ≤ r.length
-      · simp only [consume, hc, ↓reduceIte, Option.some.injEq] at hcons
-        subst s
-        refine ⟨?_, ?_⟩
-        · rintro (_ | t) ht
-          · simp only [List.drop_zero, List.length_cons, degreeSum, List.map_cons,
-              List.sum_cons] at *
-            omega
-          · exact hok t (by simp only [List.length_cons] at ht; omega)
-        · simp only [List.length_cons, List.length_drop, degreeSum, List.map_cons, List.sum_cons]
-          unfold degreeSum at hlen
-          omega
-      · simp [consume, hc] at hcons
+    obtain ⟨r, hw, hc, rfl⟩ := parse_cons_some hp
+    obtain ⟨hok, hlen⟩ := ih hw
+    unfold degreeSum at hlen
+    constructor
+    · rintro (_ | t) ht
+      · simp only [List.drop_zero, List.length_cons, degreeSum, List.map_cons, List.sum_cons]
+        omega
+      · exact hok t (by simp only [List.length_cons] at ht; omega)
+    · simp only [List.length_cons, List.length_drop, degreeSum, List.map_cons, List.sum_cons]
+      omega
 
 private theorem parse_exists {w : Word} (hw : SuffixOK w) : ∃ s, parse w [] = some s := by
   induction w with
@@ -1085,28 +1041,21 @@ private theorem parse_recovers {w : Word} {s : List Forest} (hp : parse w [] = s
   induction w generalizing s with
   | nil => simp [parse] at hp; subst s; simp
   | cons c w ih =>
-    cases hr : parse w [] with
-    | none => simp [parse, hr] at hp
-    | some r =>
-      have ⟨hgood, hword⟩ := ih hr (fun d hd => hv d (List.mem_cons_of_mem _ hd))
-      have hcons : consume c r = some s := by simpa [parse, hr] using hp
-      by_cases hc : c.degree ≤ r.length
-      · simp only [consume, hc, ↓reduceIte, Option.some.injEq] at hcons
-        subst s
-        have hCode := hv c List.mem_cons_self
-        have hl : (r.take c.degree).length = c.degree := by simp [Nat.min_eq_left hc]
-        have hchild := Forest.assemble_children c (r.take c.degree)
-        have hheader := Forest.assemble_header hCode (r.take c.degree) hl
-        constructor
-        · intro f hf
-          rcases List.mem_cons.1 hf with rfl | hf
-          · exact Forest.assemble_good hCode hl (fun g hg => hgood g (List.mem_of_mem_take hg))
-          · exact hgood f (List.mem_of_mem_drop hf)
-        · simp only [List.flatMap_cons, Forest.word, Forest.childCodes_flatMap, hchild, hheader,
-            List.cons_append]
-          congr 1
-          rw [← List.flatMap_append, List.take_append_drop, hword]
-      · simp [consume, hc] at hcons
+    obtain ⟨r, hr, hc, rfl⟩ := parse_cons_some hp
+    obtain ⟨hgood, hword⟩ := ih hr (fun d hd => hv d (List.mem_cons_of_mem _ hd))
+    have hCode := hv c List.mem_cons_self
+    have hl : (r.take c.degree).length = c.degree := by simp [Nat.min_eq_left hc]
+    have hchild := Forest.assemble_children c (r.take c.degree)
+    have hheader := Forest.assemble_header hCode (r.take c.degree) hl
+    constructor
+    · intro f hf
+      rcases List.mem_cons.1 hf with rfl | hf
+      · exact Forest.assemble_good hCode hl (fun g hg => hgood g (List.mem_of_mem_take hg))
+      · exact hgood f (List.mem_of_mem_drop hf)
+    · simp only [List.flatMap_cons, Forest.word, Forest.childCodes_flatMap, hchild, hheader,
+        List.cons_append]
+      congr 1
+      rw [← List.flatMap_append, List.take_append_drop, hword]
 
 private def WordSpec (k u : ℕ) (w : Word) : Prop :=
   w.length = k + 1 ∧ degreeSum w = k ∧ dotSum w = u ∧ ∀ c ∈ w, c.Valid
