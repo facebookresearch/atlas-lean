@@ -42,23 +42,6 @@ section Helpers
 open scoped Finset
 open PowerSeries
 
-private theorem card_mul_cycleQuotientCount {r n : ℕ} (hr : 2 ≤ r)
-    (σ : Equiv.Perm (Fin n)) (hσ : IsRCyclePerm r n σ) :
-    cycleQuotientCount σ * r = n := by
-  obtain ⟨hfixed, hlength⟩ := (isRCyclePerm_iff σ).mp hσ
-  have hmoved (i : Fin n) : σ i ≠ i := fun hi => by
-    have := hfixed i hi
-    omega
-  have hs : σ.support = Finset.univ :=
-    Finset.eq_univ_of_forall fun i => Equiv.Perm.mem_support.mpr (hmoved i)
-  have : IsEmpty (Function.fixedPoints σ) := ⟨fun i => hmoved i.val i.property⟩
-  have ht : σ.cycleType = Multiset.replicate σ.cycleType.card r :=
-    Multiset.eq_replicate.mpr ⟨rfl, hlength⟩
-  have hsum := σ.sum_cycleType
-  rw [hs, Finset.card_univ, Fintype.card_fin] at hsum
-  rw [cycleQuotientCount_eq, Fintype.card_of_isEmpty, add_zero]
-  conv_rhs => rw [← hsum, ht, Multiset.sum_replicate, nsmul_eq_mul, Nat.cast_id]
-
 private abbrev BlockChoice {N : ℕ} (m : Fin N) (k : ℕ) :=
   ↥((Finset.Ioi m).powersetCard k)
 
@@ -84,44 +67,24 @@ private theorem markedBlock_compl_card {N k : ℕ} {m : Fin N} (t : BlockChoice 
     (markedBlock t)ᶜ.card = N - (k + 1) := by
   rw [Finset.card_compl, Fintype.card_fin, markedBlock_card]
 
--- The increasing relabeling of the complement fixes the labels before the marked point.
-private theorem compl_rank {N k : ℕ} {m : Fin N} (t : BlockChoice m k)
-    (i : Fin (N - (k + 1)))
-    (hi : (markedBlock t)ᶜ.orderEmbOfFin (markedBlock_compl_card t) i < m) :
-    ((markedBlock t)ᶜ.orderEmbOfFin (markedBlock_compl_card t) i).val = i.val := by
-  let e := (markedBlock t)ᶜ.orderEmbOfFin (markedBlock_compl_card t)
-  have he : (Finset.Iio i).map e.toEmbedding = Finset.Iio (e i) := by
-    ext j
-    simp only [Finset.mem_map, Finset.mem_Iio, RelEmbedding.coe_toEmbedding]
-    constructor
-    · rintro ⟨l, hl, rfl⟩
-      exact e.strictMono hl
-    · intro hj
-      have hj' : j ∉ markedBlock t := fun h => (not_lt_of_ge (markedBlock_le t h))
-        (hj.trans hi)
-      obtain ⟨l, rfl⟩ : j ∈ Set.range e := by simpa [e] using hj'
-      exact ⟨l, e.lt_iff_lt.mp hj, rfl⟩
-  simpa only [Finset.card_map, Fin.card_Iio] using (congrArg Finset.card he).symm
-
+-- The complement contains every label before the marked point.
 private theorem compl_lt_mark_iff {N k : ℕ} {m : Fin N} (t : BlockChoice m k)
     (i : Fin (N - (k + 1))) :
     ((markedBlock t)ᶜ.orderEmbOfFin (markedBlock_compl_card t) i).val < m.val ↔
       i.val < m.val := by
   let e := (markedBlock t)ᶜ.orderEmbOfFin (markedBlock_compl_card t)
-  change (e i : ℕ) < m.val ↔ i.val < m.val
-  constructor
-  · intro h
-    rwa [compl_rank t i h] at h
-  · intro h
-    let j : Fin N := ⟨i.val, h.trans m.isLt⟩
-    have hj : j < m := h
-    have hj' : j ∉ markedBlock t := fun hm => (not_lt_of_ge (markedBlock_le t hm)) hj
-    obtain ⟨l, hl⟩ : j ∈ Set.range e := by simpa [e] using hj'
-    have hlm : e l < m := hl.symm ▸ hj
-    have hli : l = i := Fin.ext ((compl_rank t l hlm).symm.trans
-      (congrArg Fin.val hl))
-    subst l
-    exact hlm
+  have h : (Finset.univ.map e.toEmbedding).filter (· < m) = Finset.Iio m := by
+    rw [Finset.map_orderEmbOfFin_univ]
+    ext j
+    simp only [Finset.mem_filter, Finset.mem_compl, Finset.mem_Iio]
+    exact and_iff_right_of_imp fun hj hm => hj.not_ge (markedBlock_le t hm)
+  rw [Finset.filter_map] at h
+  have hc := congrArg Finset.card h
+  rw [Finset.card_map, Fin.card_Iio] at hc
+  change e i < m ↔ i.val < m.val
+  rw [← hc]
+  exact (Fin.lt_card_filter_univ_iff_apply_of_imp (fun j => e j < m)
+    (fun _ _ hji hi => (e.monotone hji).trans_lt hi)).symm
 
 private abbrev CircularPerm (n : ℕ) :=
   {p : Equiv.Perm (Fin n) // 0 < n ∧ ∀ i j, p.SameCycle i j}
@@ -157,17 +120,12 @@ private theorem joinMarked_condition {N k : ℕ} {m : Fin N} (t : BlockChoice m 
   have hleft (i : Fin (k + 1)) :
       orbitFinset (joinMarked t p q) (e i) = markedBlock t :=
     (spliceBlocks_orbit_eq_iff _ _ _ p q ((markedBlock t).orderEmbOfFin_mem _ i)).mpr hp
-  have hright (i : Fin (N - (k + 1))) :
-      (orbitFinset q i).map f.toEmbedding = orbitFinset (joinMarked t p q) (f i) :=
-    spliceBlocks_orbit_right _ _ _ p q i
   have hsize (i : Fin (N - (k + 1))) :
       (orbitFinset (joinMarked t p q) (f i)).card = (orbitFinset q i).card := by
-    rw [← hright, Finset.card_map]
+    rw [joinMarked, ← spliceBlocks_orbit_right, Finset.card_map]
   have hsame (i j : Fin (N - (k + 1))) :
-      (joinMarked t p q).SameCycle (f i) (f j) ↔ q.SameCycle i j := by
-    rw [← mem_orbitFinset, ← hright, ← mem_orbitFinset, Finset.mem_map]
-    change (∃ a, a ∈ orbitFinset q i ∧ f a = f j) ↔ j ∈ orbitFinset q i
-    simp only [f.injective.eq_iff, exists_eq_right]
+      (joinMarked t p q).SameCycle (f i) (f j) ↔ q.SameCycle i j :=
+    splice_sameCycle_right _ _ _ p q i j
   have horbit := (joinMarked_orbit t p q).mpr hp
   constructor
   · rintro ⟨hsize', hsep⟩
@@ -274,7 +232,7 @@ private noncomputable def separatedWeight {R : Type*} [CommRing R]
     x ^ excedanceCount n σ * q ^ cycleQuotientCount σ
 
 private theorem separatedWeight_succ {R : Type*} [CommRing R] (x q : R)
-    (n s k : ℕ) (hk : 2 ≤ k + 1) :
+    (n s k : ℕ) :
     separatedWeight x q (k + 1) (s + 1) (n + s + 1) =
       (n.choose k : R) * (q * circularWeight x (k + 1)) *
         separatedWeight x q (k + 1) s ((n + s + 1) - (k + 1)) := by
@@ -288,19 +246,10 @@ private theorem separatedWeight_succ {R : Type*} [CommRing R] (x q : R)
           (x ^ excedanceCount _ a.2.2.val * q ^ cycleQuotientCount a.2.2.val)) := by
     obtain ⟨t, p, π⟩ := a
     change x ^ excedanceCount _ (joinMarked t p.val π.val) *
-      q ^ cycleQuotientCount (e (t, p, π)).val = _
-    rw [joinMarked, spliceBlocks_excedances, pow_add]
-    have h₁ := card_mul_cycleQuotientCount hk _ (e (t, p, π)).property.1
-    have h₂ := card_mul_cycleQuotientCount hk _ π.property.1
-    have hb : k + 1 ≤ n + s + 1 := by
-      simpa [markedBlock_card] using Finset.card_le_univ (markedBlock t)
-    have hcount : cycleQuotientCount (e (t, p, π)).val =
-        cycleQuotientCount π.val + 1 := by
-      apply Nat.eq_of_mul_eq_mul_right (Nat.succ_pos k)
-      rw [h₁, Nat.add_mul, h₂, one_mul]
-      omega
-    rw [hcount, pow_succ]
-    ring
+      q ^ cycleQuotientCount (joinMarked t p.val π.val) = _
+    rw [joinMarked, spliceBlocks_excedances, cycleQuotientCount_splice,
+      cycleQuotientCount_circular p.val p.property.1 p.property.2, pow_add, pow_add, pow_one]
+    ac_rfl
   have hc : (∑ p : CircularPerm (k + 1), x ^ excedanceCount (k + 1) p.val) =
       circularWeight x (k + 1) := by
     rw [circularWeight]
@@ -381,7 +330,7 @@ private theorem pointedEGF_succ {R : Type*} [CommRing R] [Algebra ℚ R]
     x * ∑ σ : Equiv.Perm (Fin k), x ^ excedanceCount k σ at hc
   ext n
   rw [coeff_pointedEGF, show n + (s + 1) = n + s + 1 by omega,
-    separatedWeight_succ x q n s k hk, hc]
+    separatedWeight_succ x q n s k, hc]
   simp only [cycleKernel, mul_assoc, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul']
   by_cases h : k ≤ n
   · rw [ite_eq_left h, coeff_pointedEGF, show n + s + 1 - (k + 1) = n - k + s by omega]
