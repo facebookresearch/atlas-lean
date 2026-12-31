@@ -386,6 +386,27 @@ variable [MeasurableSpace α]
 private lemma measurable_tl : Measurable (tl (α := α)) :=
   Measurable.of_eval fun k => measurable_pi_apply (k + 1)
 
+private lemma measurable_consSeq : Measurable fun q : α × (ℕ → α) => consSeq q.1 q.2 := by
+  refine Measurable.of_eval fun i => ?_
+  cases i with
+  | zero => exact measurable_fst
+  | succ i => exact (measurable_pi_apply i).comp measurable_snd
+
+/-- Reading an i.i.d. family of law `m` along an injective map of indices gives an i.i.d. family of
+law `m`. -/
+private lemma measurePreserving_reindex {ι κ : Type*} {m : Measure α} [IsProbabilityMeasure m]
+    {f : κ → ι} (hf : Function.Injective f) : MeasurePreserving (fun (x : ι → α) k => x (f k))
+      (Measure.infinitePi fun _ => m) (Measure.infinitePi fun _ => m) :=
+  ⟨by fun_prop, Measure.map_infinitePi_infinitePi_of_inj (P := fun _ => m) hf⟩
+
+/-- Applying a measurable map `f` to each term of an i.i.d. family of law `m` gives an i.i.d. family
+whose law is the image of `m` under `f`. -/
+private lemma measurePreserving_infinitePi_map {ι β : Type*} [MeasurableSpace β] {m : Measure α}
+    [IsProbabilityMeasure m] {f : α → β} (hf : Measurable f) :
+    MeasurePreserving (fun (x : ι → α) i => f (x i)) (Measure.infinitePi fun _ => m)
+      (Measure.infinitePi fun _ => m.map f) :=
+  ⟨by fun_prop, Measure.infinitePi_map_pi _ fun _ => hf⟩
+
 /-- The first term and the tail of an independent sequence are independent. -/
 private lemma infinitePi_map_head_tl (μ : ℕ → Measure α) [∀ i, IsProbabilityMeasure (μ i)] :
     (Measure.infinitePi μ).map (fun x => (x 0, tl x)) =
@@ -427,16 +448,9 @@ private lemma iIndepFun_consSeq {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
     [IsProbabilityMeasure P] {Z : Ω → α} {A : ℕ → Ω → α} (hZ : Measurable Z)
     (hA : ∀ i, Measurable (A i)) (h : IndepFun Z (fun ω i => A i ω) P) (hAi : iIndepFun A P) :
     iIndepFun (fun i ω => consSeq (Z ω) (fun j => A j ω) i) P := by
-  have hY (i : ℕ) : Measurable fun ω => consSeq (Z ω) (fun j => A j ω) i := by
-    cases i with
-    | zero => exact hZ
-    | succ i => exact hA i
-  have hcons : Measurable fun q : α × (ℕ → α) => consSeq q.1 q.2 := by
-    refine Measurable.of_eval fun i => ?_
-    cases i with
-    | zero => exact measurable_fst
-    | succ i => exact (measurable_pi_apply i).comp measurable_snd
   have hAm : Measurable fun ω i => A i ω := Measurable.of_eval hA
+  have hY (i : ℕ) : Measurable fun ω => consSeq (Z ω) (fun j => A j ω) i :=
+    (measurable_pi_apply i).comp (measurable_consSeq.comp (hZ.prodMk hAm))
   have (i : ℕ) : IsProbabilityMeasure (P.map fun ω => consSeq (Z ω) (fun j => A j ω) i) :=
     (Measure.isProbabilityMeasure_map_iff (hY i).aemeasurable).2 inferInstance
   rw [iIndepFun_iff_map_fun_eq_infinitePi_map hY]
@@ -444,12 +458,12 @@ private lemma iIndepFun_consSeq {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
   have h1 : P.map (fun ω i => consSeq (Z ω) (fun j => A j ω) i) =
       ((P.map Z).prod (P.map fun ω i => A i ω)).map fun q => consSeq q.1 q.2 := by
     rw [← (indepFun_iff_map_prod_eq_prod_map_map hZ.aemeasurable hAm.aemeasurable).1 h,
-      Measure.map_map hcons (hZ.prodMk hAm)]
+      Measure.map_map measurable_consSeq (hZ.prodMk hAm)]
     rfl
   have h2 : Measure.infinitePi μ =
       ((μ 0).prod (Measure.infinitePi fun k => μ (k + 1))).map fun q => consSeq q.1 q.2 := by
     rw [← infinitePi_map_head_tl μ,
-      Measure.map_map hcons ((measurable_pi_apply 0).prodMk measurable_tl)]
+      Measure.map_map measurable_consSeq ((measurable_pi_apply 0).prodMk measurable_tl)]
     conv_lhs => rw [← Measure.map_id (μ := Measure.infinitePi μ)]
     congr 1
     funext x i
@@ -621,52 +635,33 @@ private lemma gapOf_of_not_both {x : ℕ → Bool × Bool} (h : {k | x k = (true
   · simp only [tl, gapOf, Nat.succ_ne_zero, ite_false, hb]
     rw [Finset.sum_Ico_add' (fun k => oneSided (x k)) _ _ 1]
 
-private lemma bothAt_eq_iff (x : ℕ → Bool × Bool) (i m : ℕ) : bothAt x i = m ↔
-    (x m = (true, true) ∧ Nat.count (fun k => x k = (true, true)) m = i) ∨
-      (m = 0 ∧ ∀ m', ¬(x m' = (true, true) ∧ Nat.count (fun k => x k = (true, true)) m' = i)) := by
-  have h1 {m : ℕ} (h : x m = (true, true) ∧ Nat.count (fun k => x k = (true, true)) m = i) :
-      bothAt x i = m := by
-    rw [← h.2]
-    exact Nat.nth_count (p := fun k => x k = (true, true)) h.1
-  by_cases hex : ∃ m', x m' = (true, true) ∧ Nat.count (fun k => x k = (true, true)) m' = i
-  · obtain ⟨m', hm'⟩ := hex
-    refine ⟨fun h => .inl ?_, ?_⟩
-    · rwa [← h, h1 hm']
-    · rintro (h | ⟨-, h⟩)
-      · exact h1 h
-      · exact absurd hm' (h m')
-  · have h0 : bothAt x i = 0 := by
-      by_contra h
-      have hc (hf : (Set.ofPred fun k => x k = (true, true)).Finite) : i < hf.toFinset.card :=
-        Nat.lt_card_toFinset_of_nth_ne_zero h hf
-      exact hex ⟨_, Nat.nth_mem i hc, Nat.count_nth hc⟩
-    rw [h0]
-    exact ⟨fun h => .inr ⟨h.symm, not_exists.1 hex⟩, fun h => h.elim
-      (fun h => absurd ⟨m, h⟩ hex) fun h => h.1.symm⟩
+/-- If `{x | P x m}` is measurable for every `m`, then the least `m` with `P x m`, or `0` if
+there is none, is a measurable function of `x`. -/
+private lemma measurable_sInf_nat {β : Type*} [MeasurableSpace β] {P : β → ℕ → Prop}
+    (h : ∀ m, MeasurableSet {x | P x m}) : Measurable fun x => sInf {m | P x m} := by
+  classical
+  have hQ (x : β) : ∃ m, P x m ∨ ∀ k, ¬P x k := by
+    by_cases hx : ∃ m, P x m
+    · exact hx.imp fun _ => .inl
+    · exact ⟨0, .inr (not_exists.1 hx)⟩
+  convert measurable_find hQ fun m => ?_ using 2 with x
+  · by_cases hx : ∃ m, P x m
+    · rw [Nat.sInf_def (s := {m | P x m}) hx]
+      exact Nat.find_congr' (by simp [not_forall.2 (hx.imp fun _ => not_not.2)])
+    · rw [(Nat.find_eq_zero _).2 (.inr (not_exists.1 hx))]
+      simp [not_exists.1 hx]
+  · simp only [Set.ofPred_or, Set.ofPred_forall]
+    exact (h m).union (.iInter fun k => (h k).compl)
 
 private lemma measurable_bothAt (i : ℕ) : Measurable fun x : ℕ → Bool × Bool => bothAt x i := by
-  have h1 (k : ℕ) : MeasurableSet {x : ℕ → Bool × Bool | x k = (true, true)} :=
-    measurable_pi_apply k (measurableSet_singleton _)
-  have h2 (m : ℕ) : Measurable fun x : ℕ → Bool × Bool =>
-      Nat.count (fun k => x k = (true, true)) m := by
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      simp only [Nat.count_succ]
-      exact ih.add (Measurable.ite (h1 m) measurable_const measurable_const)
-  have hS (m : ℕ) : MeasurableSet {x : ℕ → Bool × Bool |
-      x m = (true, true) ∧ Nat.count (fun k => x k = (true, true)) m = i} :=
-    (h1 m).inter (h2 m (measurableSet_singleton i))
-  refine measurable_to_countable' fun m => ?_
-  have he : (fun x : ℕ → Bool × Bool => bothAt x i) ⁻¹' {m} =
-      {x | x m = (true, true) ∧ Nat.count (fun k => x k = (true, true)) m = i} ∪
-        ({x | m = 0} ∩ ⋂ m',
-          {x | x m' = (true, true) ∧ Nat.count (fun k => x k = (true, true)) m' = i}ᶜ) := by
-    ext x
-    simp only [Set.mem_preimage, Set.mem_singleton_iff, bothAt_eq_iff, Set.mem_union,
-      Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter, Set.mem_compl_iff]
-  rw [he]
-  exact (hS m).union ((MeasurableSet.const _).inter (MeasurableSet.iInter fun m' => (hS m').compl))
+  induction i using Nat.strong_induction_on with
+  | _ i ih =>
+    simp only [bothAt] at ih ⊢
+    simp only [Nat.nth_eq_sInf _ i]
+    refine measurable_sInf_nat fun m => ?_
+    simp only [Set.ofPred_and, Set.ofPred_forall]
+    exact (measurable_pi_apply m (measurableSet_singleton _)).inter
+      (.iInter fun k => .iInter fun hk => measurableSet_lt (ih k hk) measurable_const)
 
 private lemma measurable_gapOf : Measurable gapOf := by
   refine Measurable.of_eval fun i => ?_
@@ -815,11 +810,8 @@ private lemma map_gapOf {p : unitInterval} (hp : 0 < (p : ℝ))
     | succ n ih =>
       intro t
       have hD : MeasurableSet {y : ℕ → ℕ × ℕ | ∀ i < n, y i ∈ t (i + 1)} := by
-        have : {y : ℕ → ℕ × ℕ | ∀ i < n, y i ∈ t (i + 1)} =
-            ⋂ i ∈ Finset.range n, (fun y => y i) ⁻¹' t (i + 1) := by
-          ext y; simp
-        rw [this]
-        exact Finset.measurableSet_biInter _ fun i _ => measurable_pi_apply i .of_discrete
+        simp only [Set.ofPred_forall]
+        exact .iInter fun i => .iInter fun _ => measurable_pi_apply i .of_discrete
       have h1 : {x | ∀ i < n + 1, gapOf x i ∈ t i} =
           {x | gapOf x 0 ∈ t 0 ∧ tl (gapOf x) ∈ {y : ℕ → ℕ × ℕ | ∀ i < n, y i ∈ t (i + 1)}} := by
         ext x
@@ -928,15 +920,23 @@ private lemma sharedPosition_succ {ω : Noise} {T : ℝ} (hinj : Function.Inject
   simp only [sharedPosition, array_mem_range hinj hℓ hinf']
   rw [nth_shared _ hinf]
 
+/-- If `a ≤ N` and `B` and `B'` have no common term in `[a, N)`, then the terms of `B` before `N`
+are those before `a` and the terms of `B` in `[a, N)` that are not terms of `B'`. -/
+private lemma count_eq_add_sum {B B' : ℕ → Prop} [DecidablePred B] [DecidablePred B'] {a N : ℕ}
+    (haN : a ≤ N) (h : ∀ k, a ≤ k → k < N → ¬(B k ∧ B' k)) :
+    Nat.count B N = Nat.count B a + ∑ k ∈ Finset.Ico a N, if B k ∧ ¬B' k then 1 else 0 := by
+  simp only [Nat.count_eq_card_filter_range, Finset.card_filter]
+  rw [← Finset.sum_range_add_sum_Ico _ haN]
+  refine congrArg _ (Finset.sum_congr rfl fun k hk => ?_)
+  have := h k (Finset.mem_Ico.1 hk).1 (Finset.mem_Ico.1 hk).2
+  by_cases h1 : B k <;> simp_all
+
 /-- The number of terms of `B` before the first common term of `B` and `B'`. -/
 private lemma count_nth_zero (B B' : ℕ → Prop) [DecidablePred B] [DecidablePred B'] :
     Nat.count B (Nat.nth (fun k => B k ∧ B' k) 0) =
       ∑ k ∈ Finset.Ico 0 (Nat.nth (fun k => B k ∧ B' k) 0), if B k ∧ ¬B' k then 1 else 0 := by
-  rw [Nat.count_eq_card_filter_range, Finset.card_filter, ← Finset.range_eq_Ico]
-  refine Finset.sum_congr rfl fun k hk => ?_
-  have hk' := Nat.count_iff_forall_not.1 (Nat.count_nth_zero fun k => B k ∧ B' k) k
-    (Finset.mem_range.1 hk)
-  by_cases h1 : B k <;> simp_all
+  simpa using count_eq_add_sum (B := B) (B' := B') (Nat.zero_le _) fun k _ =>
+    Nat.count_iff_forall_not.1 (Nat.count_nth_zero fun k => B k ∧ B' k) k
 
 /-- The number of terms of `B` before the next common term of `B` and `B'`. -/
 private lemma count_nth_succ {B B' : ℕ → Prop} [DecidablePred B] [DecidablePred B']
@@ -945,22 +945,9 @@ private lemma count_nth_succ {B B' : ℕ → Prop} [DecidablePred B] [DecidableP
       Nat.count B (Nat.nth (fun k => B k ∧ B' k) i) + 1 +
       ∑ k ∈ Finset.Ico (Nat.nth (fun k => B k ∧ B' k) i + 1)
         (Nat.nth (fun k => B k ∧ B' k) (i + 1)), if B k ∧ ¬B' k then 1 else 0 := by
-  set K := Nat.nth (fun k => B k ∧ B' k) i with hK
-  set K' := Nat.nth (fun k => B k ∧ B' k) (i + 1) with hK'
-  have hlt : K < K' := Nat.nth_strictMono h (Nat.lt_succ_self i)
-  have hKm : B K ∧ B' K := Nat.nth_mem_of_infinite h i
-  have h1 : Nat.count B K' = Nat.count B (K + 1) +
-      ∑ k ∈ Finset.Ico (K + 1) K', if B k then 1 else 0 := by
-    simp only [Nat.count_eq_card_filter_range, Finset.card_filter]
-    exact (Finset.sum_range_add_sum_Ico _ (Nat.succ_le_of_lt hlt)).symm
-  rw [h1, Nat.count_succ, ite_eq_left hKm.1]
-  congr 1
-  refine Finset.sum_congr rfl fun k hk => ?_
-  rw [Finset.mem_Ico] at hk
-  have hk' : ¬(B k ∧ B' k) := fun h' => by
-    have := Nat.le_nth_of_lt_nth_succ (p := fun k => B k ∧ B' k) hk.2 h'
-    omega
-  by_cases h1 : B k <;> simp_all
+  rw [count_eq_add_sum (B' := B') (Nat.nth_strictMono h (Nat.lt_succ_self i)) fun k h1 h2 h3 =>
+    (Nat.lt_of_succ_le h1).not_ge (Nat.le_nth_of_lt_nth_succ (p := fun k => B k ∧ B' k) h2 h3),
+    Nat.count_succ, ite_eq_left (Nat.nth_mem_of_infinite h i).1]
 
 /-- The shared positions in both arrays, in terms of the ancestral gaps. -/
 private lemma sharedPositions_eq {ω : Noise} {T : ℝ} (hinj : Function.Injective ω.1)
@@ -985,23 +972,16 @@ private lemma sharedPositions_eq {ω : Noise} {T : ℝ} (hinj : Function.Injecti
   have h3 := count_nth_zero (survivesAncestor ω 1 T) (survivesAncestor ω 0 T)
   have h4 := count_nth_succ hinf'
   simp only [hcomm] at h2 h3 h4
+  have e (a b c : ℕ) : a + (b + 1 + c) + 1 = a + b + 1 + c + 1 := by ring
   refine ⟨⟨?_, ?_⟩, fun i => ⟨?_, ?_⟩⟩
   · rw [h1 0, count_nth_zero]
     rfl
   · rw [h2 0, h3]
     rfl
-  · have h5 : (ancestralGap ω T (i + 1)).1 = ∑ k ∈ Finset.Ico (sharedAncestor ω T i + 1)
-        (sharedAncestor ω T (i + 1)), if survivesAncestor ω 0 T k ∧ ¬survivesAncestor ω 1 T k
-          then 1 else 0 := rfl
-    rw [h1 (i + 1), h1 i, count_nth_succ hinf, h5]
-    simp only [sharedAncestor]
-    ring
-  · have h5 : (ancestralGap ω T (i + 1)).2 = ∑ k ∈ Finset.Ico (sharedAncestor ω T i + 1)
-        (sharedAncestor ω T (i + 1)), if survivesAncestor ω 1 T k ∧ ¬survivesAncestor ω 0 T k
-          then 1 else 0 := rfl
-    rw [h2 (i + 1), h2 i, h4, h5]
-    simp only [sharedAncestor]
-    ring
+  · rw [h1 (i + 1), h1 i, count_nth_succ hinf]
+    exact e _ _ _
+  · rw [h2 (i + 1), h2 i, h4]
+    exact e _ _ _
 
 end Positions
 
@@ -1161,16 +1141,9 @@ private lemma hasLaw_inserted (hθ : 0 < θ) (hρ : 0 < ρ) (ℓ : Fin 2) :
   have := isProbabilityMeasure_expMeasure hρ
   have := isProbabilityMeasure_expSeq hθ
   have := isProbabilityMeasure_expSeq hρ
-  have h1 : MeasurePreserving (fun (w : Fin 2 × ℕ → ℝ) (k : ℕ) => w (ℓ, k))
-      (Measure.infinitePi fun _ : Fin 2 × ℕ => expMeasure θ) (expSeq θ) :=
-    ⟨by fun_prop, Measure.map_infinitePi_infinitePi_of_inj (P := fun _ : Fin 2 × ℕ => expMeasure θ)
-      (f := fun k : ℕ => (ℓ, k)) fun a b h => congrArg Prod.snd h⟩
-  have h2 : MeasurePreserving (fun (w : Fin 2 × Fin 2 × ℕ → ℝ) (k : ℕ) => w (ℓ, 1, k))
-      (Measure.infinitePi fun _ : Fin 2 × Fin 2 × ℕ => expMeasure ρ) (expSeq ρ) :=
-    ⟨by fun_prop, Measure.map_infinitePi_infinitePi_of_inj
-      (P := fun _ : Fin 2 × Fin 2 × ℕ => expMeasure ρ) (f := fun k : ℕ => (ℓ, 1, k))
-      fun a b h => congrArg (fun q => q.2.2) h⟩
-  exact ((h1.prod h2).comp measurePreserving_snd).hasLaw
+  exact (((measurePreserving_reindex (m := expMeasure θ) (Prod.mk_right_injective ℓ)).prod
+    (measurePreserving_reindex (m := expMeasure ρ) (f := fun k : ℕ => (ℓ, (1 : Fin 2), k))
+      fun a b h => congrArg (fun q => q.2.2) h)).comp measurePreserving_snd).hasLaw
 
 /-- The law of the survival of one ancestral spacer on the two branches. -/
 private noncomputable def pairLaw (ρ T : ℝ) : Measure (Bool × Bool) :=
@@ -1184,23 +1157,16 @@ private lemma isProbabilityMeasure_pairLaw (hρ : 0 < ρ) (T : ℝ) :
 private lemma hasLaw_survival (hθ : 0 < θ) (hρ : 0 < ρ) (T : ℝ) :
     HasLaw (survival T) (Measure.infinitePi fun _ : ℕ => pairLaw ρ T) (noiseLaw θ ρ) := by
   have := isProbabilityMeasure_expMeasure hρ
-  have h1 : MeasurePreserving
-      (fun (w : Fin 2 × Fin 2 × ℕ → ℝ) (q : ℕ × Fin 2) => w (q.2, 0, q.1))
-      (Measure.infinitePi fun _ : Fin 2 × Fin 2 × ℕ => expMeasure ρ)
-      (Measure.infinitePi fun _ : ℕ × Fin 2 => expMeasure ρ) :=
-    ⟨by fun_prop, Measure.map_infinitePi_infinitePi_of_inj
-      (P := fun _ : Fin 2 × Fin 2 × ℕ => expMeasure ρ) (f := fun q : ℕ × Fin 2 => (q.2, 0, q.1))
-      fun a b h => Prod.ext (congrArg (fun q => q.2.2) h) (congrArg Prod.fst h)⟩
+  have h1 := measurePreserving_reindex (m := expMeasure ρ) (f := fun q : ℕ × Fin 2 => (q.2, 0, q.1))
+    fun a b h => Prod.ext (congrArg (fun q : Fin 2 × Fin 2 × ℕ => q.2.2) h) (congrArg Prod.fst h)
   have h2 : MeasurePreserving (MeasurableEquiv.curry ℕ (Fin 2) ℝ)
       (Measure.infinitePi fun _ : ℕ × Fin 2 => expMeasure ρ)
       (Measure.infinitePi fun _ : ℕ => Measure.infinitePi fun _ : Fin 2 => expMeasure ρ) :=
     ⟨MeasurableEquiv.measurable _, Measure.infinitePi_map_curry
       fun (_ : ℕ) (_ : Fin 2) => expMeasure ρ⟩
-  have h3 : MeasurePreserving (fun (y : ℕ → Fin 2 → ℝ) (k : ℕ) => alivePair T (y k))
-      (Measure.infinitePi fun _ : ℕ => Measure.infinitePi fun _ : Fin 2 => expMeasure ρ)
+  have h3 : MeasurePreserving (fun (y : ℕ → Fin 2 → ℝ) (k : ℕ) => alivePair T (y k)) _
       (Measure.infinitePi fun _ : ℕ => pairLaw ρ T) :=
-    ⟨Measurable.of_eval fun k => (measurable_alivePair T).comp (measurable_pi_apply k),
-      Measure.infinitePi_map_pi _ fun _ => measurable_alivePair T⟩
+    measurePreserving_infinitePi_map (measurable_alivePair T)
   exact (h3.comp (h2.comp (h1.comp (measurePreserving_lifetimes hθ hρ)))).hasLaw
 
 private lemma pairLaw_real_singleton (hρ : 0 < ρ) {T : ℝ} (hT : 0 ≤ T) (a b : Bool) :
@@ -1340,37 +1306,17 @@ private lemma iIndepFun_increments {Ω : Type*} [MeasurableSpace Ω] {P : Measur
     [IsProbabilityMeasure P] {Z : Ω → ℕ × ℕ} {A : ℕ → Ω → ℕ × ℕ} (hZ : Measurable Z)
     (hA : ∀ i, Measurable (A i)) (h : IndepFun Z (fun ω i => A i ω) P) (hAi : iIndepFun A P) :
     iIndepFun (fun i ω => (if i = 0 then Z ω else 0) + A i ω + (1, 1)) P := by
-  set Y : ℕ → Ω → ℕ × ℕ := fun i ω => consSeq (Z ω) (fun j => A j ω) i
-  have hYm (i : ℕ) : Measurable (Y i) := by
-    cases i with
-    | zero => exact hZ
-    | succ i => exact hA i
-  let S : ℕ → Set ℕ := fun i => if i = 0 then {0, 1} else {i + 1}
-  have hS : Pairwise (Function.onFun Disjoint S) := by
-    intro i j hij
-    rw [Function.onFun, Set.disjoint_left]
-    intro k hk hk'
-    by_cases hi : i = 0 <;> by_cases hj : j = 0 <;>
-      simp only [S, hi, hj, ite_true, ite_false, Set.mem_insert_iff, Set.mem_singleton_iff]
-        at hk hk' <;> omega
-  rw [iIndepFun_iff_iIndep]
-  refine iIndep_of_iIndep_of_le (CDIS.iIndep_biSup_of_pairwise_disjoint
-    (fun j => (hYm j).comap_le) (iIndepFun_consSeq hZ hA h hAi).iIndep hS)
-    fun i => Measurable.comap_le ?_
-  have hm {j : ℕ} (hj : j ∈ S i) :
-      Measurable[⨆ j ∈ S i, MeasurableSpace.comap (Y j) inferInstance] (Y j) :=
-    measurable_iff_comap_le.2 (le_iSup₂ (f := fun j (_ : j ∈ S i) =>
-      MeasurableSpace.comap (Y j) inferInstance) j hj)
-  have hAS : Measurable[⨆ j ∈ S i, MeasurableSpace.comap (Y j) inferInstance] (A i) :=
-    hm (j := i + 1) (by by_cases hi : i = 0 <;> simp [S, hi])
-  by_cases hi : i = 0
-  · have hZS : Measurable[⨆ j ∈ S i, MeasurableSpace.comap (Y j) inferInstance] Z :=
-      hm (j := 0) (by simp [S, hi])
-    simp only [hi, ite_true] at hZS hAS ⊢
-    exact (measurable_of_countable fun q : (ℕ × ℕ) × (ℕ × ℕ) => q.1 + q.2 + (1, 1)).comp
-      (hZS.prodMk hAS)
-  · simp only [hi, ite_false]
-    exact (measurable_of_countable fun q : ℕ × ℕ => 0 + q + (1, 1)).comp hAS
+  have hY (i : ℕ) : Measurable fun ω => consSeq (Z ω) (fun j => A j ω) i :=
+    (measurable_pi_apply i).comp (measurable_consSeq.comp (hZ.prodMk (Measurable.of_eval hA)))
+  have h1 : IndepFun (fun ω => Z ω + A 0 ω) (fun ω i => A (i + 1) ω) P :=
+    ((iIndepFun_consSeq hZ hA h hAi).indepFun_set {0, 1} {0, 1}ᶜ disjoint_compl_right hY).comp
+      (φ := fun v => v ⟨0, by simp⟩ + v ⟨1, by simp⟩) (ψ := fun v (i : ℕ) => v ⟨i + 2, by simp⟩)
+      (by fun_prop) (Measurable.of_eval fun i => measurable_pi_apply _)
+  convert (iIndepFun_consSeq (hZ.add (hA 0)) (fun i => hA (i + 1)) h1
+    (hAi.precomp (add_left_injective 1))).comp (fun _ q => q + (1, 1))
+      fun _ => measurable_of_countable _ using 1
+  funext i ω
+  cases i <;> simp [consSeq]
 
 /-- **Distribution of shared-spacer positions in two CRISPR arrays.**
 Start from the i.i.d. uniform equilibrium array, evolve independently down two branches
@@ -1539,15 +1485,22 @@ theorem shared_spacer_gap_laws (θ ρ T : ℝ) (hθ : 0 < θ) (hρ : 0 < ρ)
     filter_upwards [hpos] with ω h i
     have := h.2 i
     omega
-  have hgeo (a : ℕ) : (geometricMeasure p).real {a} = (p : ℝ) * (1 - (p : ℝ)) ^ a := by
-    rw [geometricMeasure_real_singleton (fun h => hp0.ne' (by rw [h]; rfl)), mul_comm]
-  have hsucc : HasLaw (fun a : ℕ => a + 1) (Measure.map (fun a : ℕ => a + 1) (geometricMeasure p))
-      (geometricMeasure p) := hasLaw_map (measurable_of_countable _).aemeasurable
+  have hgeo {X : Noise → ℕ} (hX : HasLaw X (geometricMeasure p) P) (a : ℕ) :
+      P.real {ω | X ω = a} = (p : ℝ) * (1 - (p : ℝ)) ^ a := by
+    rw [mul_comm, ← geometricMeasure_real_singleton fun h => hp0.ne' (by rw [h]; rfl)]
+    exact hX.measureReal_eq (p := (· = a)) (measurableSet_singleton a)
+  have hgap {X Y : Noise → ℕ} (hX : HasLaw X (geometricMeasure p) P)
+      (h : Y =ᵐ[P] fun ω => X ω + 1) :
+      HasLaw Y (Measure.map (fun a : ℕ => a + 1) (geometricMeasure p)) P ∧
+        ∀ a : ℕ, P.real {ω | Y ω = a + 1} = (p : ℝ) * (1 - (p : ℝ)) ^ a :=
+    ⟨((hasLaw_map (measurable_of_countable _).aemeasurable).comp hX).congr h, fun a =>
+      (measureReal_congr (h.mono fun ω h => by simp [h])).trans (hgeo hX a)⟩
   refine ⟨hP, hQ, ?_, fun ℓ k => ?_, fun ℓ => ?_, hAind, hA1, fun i a b => ?_,
     (iIndepFun_congr fun ℓ => hC.mono fun ω h => h ℓ).2 hC'ind,
     fun ℓ => (hC'law ℓ).congr (hC.mono fun ω h => h ℓ),
     hC'A.congr (hC.mono fun ω h => funext fun ℓ => (h ℓ).symm) (Filter.EventuallyEq.refl _ _),
-    ?_, ?_, fun i hi => ?_, fun i => ⟨hfst i, hsnd i, fun a => ⟨?_, ?_⟩⟩, fun i hi => ?_, ?_⟩
+    ?_, ?_, fun i hi => ?_,
+    fun i => ⟨hfst i, hsnd i, fun a => ⟨hgeo (hfst i) a, hgeo (hsnd i) a⟩⟩, fun i hi => ?_, ?_⟩
   · filter_upwards [hae1, hae2, hae3, hae4, hae5, hpos] with ω h1 h2 h3 h4 h5 h6
     refine ⟨h1, h2, h3, h4, h5, strictMono_nat_of_lt_succ fun i => ?_,
       strictMono_nat_of_lt_succ fun i => ?_, rfl, rfl⟩
@@ -1589,43 +1542,15 @@ theorem shared_spacer_gap_laws (θ ρ T : ℝ) (hθ : 0 < θ) (hρ : 0 < ρ)
     refine (IdentDistrib.of_ae_eq (hAm _).aemeasurable ?_).symm
     filter_upwards [hstep] with ω h
     simp [show j + 2 - 1 = j + 1 by omega, h j]
-  · rw [← hgeo a]
-    exact (hfst i).measureReal_eq (p := (· = a)) (measurableSet_singleton a)
-  · rw [← hgeo a]
-    exact (hsnd i).measureReal_eq (p := (· = a)) (measurableSet_singleton a)
   · obtain ⟨j, rfl⟩ : ∃ j, i = j + 2 := ⟨i - 2, by omega⟩
-    have h1 : (fun ω => V ω (j + 2) - V ω (j + 2 - 1)) =ᵐ[P] fun ω => (A (j + 1) ω).1 + 1 :=
-      hstep.mono fun ω h => (h j).1
-    have h2 : (fun ω => W ω (j + 2) - W ω (j + 2 - 1)) =ᵐ[P] fun ω => (A (j + 1) ω).2 + 1 :=
-      hstep.mono fun ω h => (h j).2
-    refine ⟨(hsucc.comp (hfst (j + 1))).congr h1, (hsucc.comp (hsnd (j + 1))).congr h2,
-      fun a => ⟨?_, ?_⟩⟩
-    · rw [← hgeo a]
-      refine (measureReal_congr ?_).trans
-        ((hfst (j + 1)).measureReal_eq (p := (· = a)) (measurableSet_singleton a))
-      filter_upwards [h1] with ω h
-      rw [h, Nat.add_right_cancel_iff]
-    · rw [← hgeo a]
-      refine (measureReal_congr ?_).trans
-        ((hsnd (j + 1)).measureReal_eq (p := (· = a)) (measurableSet_singleton a))
-      filter_upwards [h2] with ω h
-      rw [h, Nat.add_right_cancel_iff]
-  · have h1 : MeasurePreserving (tl (α := ℕ × ℕ))
-        (Measure.infinitePi fun _ : ℕ => ancestralGapLaw p)
-        (Measure.infinitePi fun _ : ℕ => ancestralGapLaw p) :=
-      ⟨measurable_tl, Measure.map_infinitePi_infinitePi_of_inj (P := fun _ : ℕ => ancestralGapLaw p)
-        (f := fun k => k + 1) (add_left_injective 1)⟩
-    have h2 : MeasurePreserving (fun (x : ℕ → ℕ × ℕ) i => ((x i).1 + 1, (x i).2 + 1))
-        (Measure.infinitePi fun _ : ℕ => ancestralGapLaw p)
-        (Measure.infinitePi fun _ : ℕ => Measure.map (fun x : ℕ × ℕ => (x.1 + 1, x.2 + 1))
-          (ancestralGapLaw p)) :=
-      ⟨Measurable.of_eval fun i => (measurable_of_countable fun x : ℕ × ℕ =>
-          (x.1 + 1, x.2 + 1)).comp (measurable_pi_apply i),
-        Measure.infinitePi_map_pi (fun _ : ℕ => ancestralGapLaw p)
-          (f := fun _ x => (x.1 + 1, x.2 + 1)) fun _ => measurable_of_countable _⟩
-    refine ((h2.comp h1).hasLaw.comp hAlaw).congr ?_
+    have h1 := hgap (hfst (j + 1)) (hstep.mono fun ω h => (h j).1)
+    have h2 := hgap (hsnd (j + 1)) (hstep.mono fun ω h => (h j).2)
+    exact ⟨h1.1, h2.1, fun a => ⟨h1.2 a, h2.2 a⟩⟩
+  · refine (((measurePreserving_infinitePi_map (measurable_of_countable fun x : ℕ × ℕ =>
+      (x.1 + 1, x.2 + 1))).comp (measurePreserving_reindex (add_left_injective 1))).hasLaw.comp
+        hAlaw).congr ?_
     filter_upwards [hstep] with ω h
     funext i
-    simp [h i, tl]
+    simp [h i]
 
 end WantedExt.Biology.SharedSpacerGapsWanted
