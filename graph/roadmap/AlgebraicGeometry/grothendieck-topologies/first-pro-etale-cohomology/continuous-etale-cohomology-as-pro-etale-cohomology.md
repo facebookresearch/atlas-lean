@@ -29,7 +29,7 @@ cohomology, which they take from Jannsen.
 
 ## Proof depends on
 
-- [Continuous cohomology of an inverse system through derived limits](continuous-cohomology-through-derived-limits.md), for the comparison of
+- [One resolution for Jannsen continuous cohomology and term evaluation](one-resolution-for-jannsen-continuous-cohomology-and-term-evaluation.md), for the comparison of
   $H^i_{\mathrm{cont}}$ with the cohomology of $R\varprojlim_n R\Gamma(X_{\mathrm{et}}, F_n)$, and for
   the same commutation on $X_{\text{proét}}$
 - [Étale cohomology is computed on the pro-étale site](etale-cohomology-on-the-pro-etale-site.md), for
