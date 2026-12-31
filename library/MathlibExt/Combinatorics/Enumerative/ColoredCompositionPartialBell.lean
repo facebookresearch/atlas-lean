@@ -14,10 +14,8 @@ public import MathlibExt.Combinatorics.Enumerative.CompositionSums
 public import MathlibExt.Combinatorics.Enumerative.PartialBellPolynomial
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
 import Mathlib.Algebra.Field.Rat
-import Mathlib.Data.Nat.Cast.Field
-import Mathlib.Data.Nat.Choose.Multinomial
 import Mathlib.RingTheory.PowerSeries.Basic
-import Mathlib.Tactic.FieldSimp
+import MathlibExt.Combinatorics.Enumerative.BellPolynomialConvolutionRecurrence
 
 /-!
 # The Hoggatt–Lind formula for colored compositions
@@ -95,74 +93,6 @@ private theorem coeff_series_pow (γ : ℕ → ℕ) (n k : ℕ) :
       simp only [ih]
       simp [series]
 
-/-- The multinomial expansion of the coefficient of $X^n$ in $C^k$. -/
-private theorem coeff_series_pow_eq_sum (γ : ℕ → ℕ) (n k : ℕ) :
-    coeff n (series γ ^ k) =
-      ∑ m ∈ (Fintype.piFinset fun _ : Fin (n + 1) => range (n + 1)).filter
-          (fun m => (∑ i, (i.val + 1) * m i = n) ∧ ∑ i, m i = k),
-        (Nat.multinomial univ m : ℚ) * ∏ i, (γ (i.val + 1) : ℚ) ^ m i := by
-  -- Only the terms of degree at most `n` of `C` matter.
-  have hA : coeff n (series γ ^ k) =
-      coeff n ((∑ i : Fin (n + 1), monomial (i.val + 1) (γ (i.val + 1) : ℚ)) ^ k) := by
-    rw [coeff_pow, coeff_pow]
-    refine sum_congr rfl fun l hl => prod_congr rfl fun i hi => ?_
-    have hle : l i ≤ n := by
-      rw [mem_finsuppAntidiag] at hl
-      rw [← hl.1]
-      exact single_le_sum (fun _ _ => Nat.zero_le _) hi
-    rw [series, coeff_mk, map_sum]
-    simp_rw [coeff_monomial]
-    rw [Fin.sum_univ_eq_sum_range (fun j => if l i = j + 1 then (γ (j + 1) : ℚ) else 0) (n + 1)]
-    rcases Nat.eq_zero_or_pos (l i) with h0 | hpos
-    · rw [h0]
-      simp
-    · rw [sum_eq_single (l i - 1)]
-      · rw [Nat.sub_add_cancel hpos]
-        simp [hpos.ne']
-      · intro j _ hj
-        rw [ite_eq_right (by omega)]
-      · intro hmem
-        exact absurd (mem_range.mpr (by omega)) hmem
-  -- The multinomial theorem.
-  have hB : coeff n ((∑ i : Fin (n + 1), monomial (i.val + 1) (γ (i.val + 1) : ℚ)) ^ k) =
-      ∑ m ∈ (univ : Finset (Fin (n + 1))).piAntidiag k, (Nat.multinomial univ m : ℚ) *
-        (if n = ∑ i, m i * (i.val + 1) then ∏ i, (γ (i.val + 1) : ℚ) ^ m i else 0) := by
-    rw [sum_pow_eq_sum_piAntidiag, map_sum]
-    refine sum_congr rfl fun m _ => ?_
-    have hp : ∏ i : Fin (n + 1), (monomial (i.val + 1) (γ (i.val + 1) : ℚ)) ^ m i =
-        monomial (∑ i, m i * (i.val + 1)) (∏ i : Fin (n + 1), (γ (i.val + 1) : ℚ) ^ m i) := by
-      simp_rw [monomial_pow]
-      rw [prod_monomial]
-    rw [hp, ← nsmul_eq_mul, map_nsmul, coeff_monomial, nsmul_eq_mul]
-  rw [hA, hB]
-  simp_rw [mul_ite, mul_zero]
-  rw [← sum_filter, ← partialBellPolynomial_indexSet_eq_filter_piAntidiag]
-
-/-- The normalized partial Bell polynomial `k! / n! * B_{n,k}(1! γ₁, 2! γ₂, ...)` as a sum of
-multinomial coefficients. -/
-private theorem partialBell_eq_sum (γ : ℕ → ℕ) (n k : ℕ) :
-    (k.factorial : ℚ) / n.factorial *
-        partialBellPolynomial n k (fun j => (j.factorial : ℚ) * γ j) =
-      ∑ m ∈ (Fintype.piFinset fun _ : Fin (n + 1) => range (n + 1)).filter
-          (fun m => (∑ i, (i.val + 1) * m i = n) ∧ ∑ i, m i = k),
-        (Nat.multinomial univ m : ℚ) * ∏ i, (γ (i.val + 1) : ℚ) ^ m i := by
-  rw [partialBellPolynomial, mul_sum]
-  refine sum_congr rfl fun m hm => ?_
-  obtain ⟨hn, hk⟩ := (mem_filter.mp hm).2
-  have hdvd := prod_factorial_mul_factorial_pow_dvd_factorial m hn
-  have hD : ((∏ i, (m i).factorial * (i.val + 1).factorial ^ m i : ℕ) : ℚ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.pos_of_dvd_of_pos hdvd n.factorial_pos).ne'
-  have hspec : (∏ i, ((m i).factorial : ℚ)) * Nat.multinomial univ m = k.factorial := by
-    rw [← hk]
-    exact_mod_cast Nat.multinomial_spec univ m
-  have hn' : (n.factorial : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
-  rw [Nat.cast_div hdvd hD, ← hspec]
-  push_cast at hD ⊢
-  rw [prod_mul_distrib] at hD ⊢
-  simp only [mul_pow, prod_mul_distrib]
-  obtain ⟨hA, hF⟩ := mul_ne_zero_iff.mp hD
-  field_simp
-
 end coloredCompositionCount_eq_partialBell
 
 open coloredCompositionCount_eq_partialBell in
@@ -183,6 +113,7 @@ public theorem coloredCompositionCount_eq_partialBell (γ : ℕ → ℕ) {n : �
     (coloredCompositionCount γ n k : ℚ) =
       (k.factorial : ℚ) / n.factorial *
         partialBellPolynomial n k (fun j => (j.factorial : ℚ) * γ j) := by
-  rw [← coeff_series_pow, coeff_series_pow_eq_sum, partialBell_eq_sum]
+  rw [← coeff_series_pow, series, coeff_pow_mk_eq_factorial_mul_sum_prod_pow_div_factorial]
+  exact factorial_mul_sum_prod_pow_div_factorial_eq_partialBellPolynomial (fun j => (γ j : ℚ)) n k
 
 end MetaMathlibExt
