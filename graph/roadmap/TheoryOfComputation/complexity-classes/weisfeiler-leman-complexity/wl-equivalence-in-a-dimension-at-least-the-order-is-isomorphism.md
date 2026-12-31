@@ -13,11 +13,14 @@ Consequently, if $n\ge2$, then for every $k\ge2$ the graphs $G$ and $H$ are equi
 
 ## Proof depends on
 
-None.
+- Composing a tuple with a map commutes with replacing an entry, $f\circ v[i\mapsto z]=(f\circ v)[i\mapsto f(z)]$ (plain text; Mathlib, `Function.comp_update`); and reindexing the full finite universe by a bijection preserves the multiset of values: for a bijection $e$ and any $c$, the multiset of $c(e(z))$ over all $z$ equals the multiset of $c(z')$ over all $z'$ (plain text; Mathlib, `Multiset.map_univ_val_equiv`, `Multiset.map_map`), applied to the vertices and to the induced bijection $v\mapsto f\circ v$ of $k$-tuples.
+- A value occurs in the image multiset of a function exactly when it is the value at some point (plain text; Mathlib, `Multiset.mem_map`), for a tuple of $H$ with a given round-0 color.
+- An injective map between finite sets of the same size is a bijection (plain text; Mathlib, `Finite.injective_iff_surjective`), and for $k\ge n\ge1$ there is a surjective map from $\{0,\dots,k-1\}$ onto the $n$ vertices (plain text).
+- Induction on the round $s$ (plain text).
 
 ## Expansion
 
-A good expansion separates the invariance of the tuple colors under an isomorphism, at every round, from the reconstruction of an isomorphism from one tuple that lists all vertices.
+- Formalize the statement.
 
 ## Sources
 
