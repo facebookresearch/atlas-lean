@@ -23,7 +23,7 @@ The following three categories are equivalent:
 
 ## Proof depends on
 
-- [Both adjoints of restriction along an algebra unit](scalar-adjoints.md)
+- [The derived adjoint triple at an algebra unit](the-derived-adjoint-triple-at-an-algebra-unit.md)
 - [Extension to the localized algebra on finite cell modules](finite-cell.md)
 - [Derived mapping objects and stable invariants](../derived-mappings.md)
 

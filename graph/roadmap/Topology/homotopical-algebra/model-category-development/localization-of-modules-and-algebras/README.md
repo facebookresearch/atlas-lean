@@ -44,7 +44,8 @@ a separate question.
 
 - [Smashing localization of modules](smashing.md)
 - [Extension to the localized algebra on finite cell modules](finite-cell.md)
-- [Both adjoints of restriction along an algebra unit](scalar-adjoints.md)
+- [Coinduction from the regular algebra bimodule](coinduction-from-the-regular-algebra-bimodule.md)
+- [The derived adjoint triple at an algebra unit](the-derived-adjoint-triple-at-an-algebra-unit.md)
 - [Three descriptions of the category of local modules](local-categories.md)
 - [Detecting smashing by restriction of scalars](smashing-criterion.md)
 - [Wolbert’s comparison for smashing localization](smashing-equivalence.md)
