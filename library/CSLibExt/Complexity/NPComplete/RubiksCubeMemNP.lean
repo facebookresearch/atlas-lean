@@ -11,9 +11,9 @@ module
 public import CSLibExt.Complexity.NPComplete.RubiksCubeDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.NPComplete.RubiksCubeDiameter
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -27,8 +27,7 @@ moves to the solved cube, where the colour of a sticker is the number of its fac
 * `check_iff`, `check_sound`, `exists_certificate`: a passing certificate gives a well-formed
   solvable instance, and such an instance has a passing certificate with two lists of at most
   `c (n + 1)²` moves, for the constant `c` of `exists_short_moves_solvedConfig`.
-* `polyCheck`, `verify`, `polyVerify`: the check and the verifier on bit strings take polynomial
-  time.
+* `polyCheck`: the check, on decoded instances and certificates, takes polynomial time.
 * `rubiksCube_mem_NP`: RUBIK'S CUBE (n × n × n, Slice Turn Metric) belongs to NP.
 -/
 
@@ -36,12 +35,10 @@ moves to the solved cube, where the colour of a sticker is the number of its fac
 
 namespace MetaMathlibExt.Complexity.NPComplete.RubiksCube
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop (PolyDecodable polyDecodable_nat
-  polyDecodable_prod polyDecodable_list decode_pair_fields decode_pair_isSome firstFrame_delimit
-  afterFrame_delimit sum_le_of_decode)
-open Cslib.Complexity.PolynomialEncoding.StreamScan (polyDelimit)
+  polyDecodable_prod polyDecodable_list)
 
 variable {n : ℕ}
 
@@ -146,7 +143,7 @@ private theorem walk_posOf (l : List (Fin 3 × Fin n × Fin 3))
 /-- A certificate: two move lists, each in reverse order. -/
 private abbrev Certificate := List Turn × List Turn
 
-/-- The faces `+x, -x, +y, -y, +z, -z`, in the order of an instance. -/
+/-- The axis and the sign of each of the six faces. -/
 private def faces : List (ℕ × Bool) :=
   [(0, true), (0, false), (1, true), (1, false), (2, true), (2, false)]
 
@@ -160,24 +157,28 @@ private def shapeB (n : ℕ) (F : List (List (List ℕ))) : Bool :=
     decide (face.length = n) && face.all fun row =>
       decide (row.length = n) && row.all fun c => decide (c < 6)
 
-/-- On every sticker, `w` brings the colour that `F` lists, and `v` brings the colour that it
-brings to the first sticker of the face. -/
-private def cellsB (n : ℕ) (F : List (List (List ℕ))) (w v : List Turn) : Bool :=
-  (F.zip faces).all fun fd => fd.1.zipIdx.all fun ru => ru.1.zipIdx.all fun cv =>
-    decide (cv.1 = walk n w (fd.2.1, fd.2.2, ru.2, cv.2)) &&
-      decide (walk n v (fd.2.1, fd.2.2, ru.2, cv.2) = walk n v (fd.2.1, fd.2.2, 0, 0))
+/-- On the sticker with coordinates `i` and `j` of the face `d`, `w` brings the colour that `F`
+lists (a missing entry counts as `0`), and `v` brings the colour that it brings to the first sticker
+of the face. -/
+private def cellB (n : ℕ) (F : List (List (List ℕ))) (w v : List Turn) (d : ℕ × Bool)
+    (i j : ℕ) : Bool :=
+  decide (((F.getD (2 * d.1 + if d.2 then 0 else 1) []).getD i []).getD j 0 =
+      walk n w (d.1, d.2, i, j)) &&
+    decide (walk n v (d.1, d.2, i, j) = walk n v (d.1, d.2, 0, 0))
 
-/-- `v` brings different colours to the first stickers of different faces. -/
-private def distinctB (n : ℕ) (v : List Turn) : Bool :=
-  faces.all fun d => faces.all fun e =>
-    decide (color (d.1, d.2, 0, 0) = color (e.1, e.2, 0, 0)) ||
-      !decide (walk n v (d.1, d.2, 0, 0) = walk n v (e.1, e.2, 0, 0))
+/-- `v` brings different colours to the first stickers of the faces `d` and `e`, if `d ≠ e`. -/
+private def distinctB (n : ℕ) (v : List Turn) (d e : ℕ × Bool) : Bool :=
+  decide (d = e) || !decide (walk n v (d.1, d.2, 0, 0) = walk n v (e.1, e.2, 0, 0))
 
-/-- The check of a certificate `(w, v)` against an instance `(n, F, k)`. -/
+/-- The check of a certificate `(w, v)` against an instance `(n, F, k)`. The coordinates of the
+stickers run over the numbers below the length of the first face. -/
 private def check (p : RubiksCubeInstance × Certificate) : Bool :=
-  decide (0 < p.1.1) && (shapeB p.1.1 p.1.2.1 && (p.2.1.all (validB p.1.1) &&
-    (p.2.2.all (validB p.1.1) && (decide (p.2.2.length < p.1.2.2 + 1) &&
-      (cellsB p.1.1 p.1.2.1 p.2.1 (p.2.2 ++ p.2.1) && distinctB p.1.1 (p.2.2 ++ p.2.1))))))
+  decide (0 < p.1.1) && shapeB p.1.1 p.1.2.1 && p.2.1.all (validB p.1.1) &&
+    p.2.2.all (validB p.1.1) && decide (p.2.2.length < p.1.2.2 + 1) &&
+    (faces.all fun d => (List.range (p.1.2.1.headD []).length).all fun i =>
+      (List.range (p.1.2.1.headD []).length).all fun j =>
+        cellB p.1.1 p.1.2.1 p.2.1 (p.2.2 ++ p.2.1) d i j) &&
+    faces.all fun d => faces.all fun e => distinctB p.1.1 (p.2.2 ++ p.2.1) d e
 
 /-! ### Correctness of the check -/
 
@@ -200,61 +201,17 @@ private theorem shapeB_iff {F : List (List (List ℕ))} : shapeB n F = true ↔ 
     ∀ face ∈ F, face.length = n ∧ ∀ row ∈ face, row.length = n ∧ ∀ c ∈ row, c < 6 := by
   simp only [shapeB, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
 
-private theorem mem_faces {d : ℕ × Bool} : d ∈ faces ↔ ∃ (a : Fin 3) (s : Bool), d = (↑a, s) := by
-  constructor
-  · intro h
-    simp only [faces, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl
-    exacts [⟨0, _, rfl⟩, ⟨0, _, rfl⟩, ⟨1, _, rfl⟩, ⟨1, _, rfl⟩, ⟨2, _, rfl⟩, ⟨2, _, rfl⟩]
-  · rintro ⟨a, s, rfl⟩
-    fin_cases a <;> cases s <;> simp [faces]
+private theorem all_faces {p : ℕ × Bool → Bool} :
+    faces.all p = true ↔ ∀ (a : Fin 3) (s : Bool), p (a, s) = true := by
+  simp [faces, Fin.forall_fin_succ]
+  tauto
 
-/-- A check of every entry of an `n × n` array. -/
-private theorem all_cells {face : List (List ℕ)} (h₁ : face.length = n)
-    (h₂ : ∀ row ∈ face, row.length = n) (P : ℕ → ℕ → ℕ → Bool) :
-    (face.zipIdx.all fun ru => ru.1.zipIdx.all fun cv => P cv.1 ru.2 cv.2) = true ↔
-      ∀ u v : Fin n, P ((face.getD u []).getD v 0) u v = true := by
-  simp only [List.all_eq_true, Prod.forall, List.mem_zipIdx_iff_getElem?]
-  constructor
-  · intro h u v
-    have hu : (u : ℕ) < face.length := h₁ ▸ u.isLt
-    have hv : (v : ℕ) < face[(u : ℕ)].length := (h₂ _ (List.getElem_mem hu)).symm ▸ v.isLt
-    rw [List.getD_eq_getElem _ _ hu, List.getD_eq_getElem _ _ hv]
-    exact h _ _ (List.getElem?_eq_getElem hu) _ _ (List.getElem?_eq_getElem hv)
-  · intro h row u hu c v hv
-    obtain ⟨hu', rfl⟩ := List.getElem?_eq_some_iff.1 hu
-    obtain ⟨hv', rfl⟩ := List.getElem?_eq_some_iff.1 hv
-    have := h ⟨u, h₁ ▸ hu'⟩ ⟨v, h₂ _ (List.getElem_mem hu') ▸ hv'⟩
-    rwa [List.getD_eq_getElem _ _ hu', List.getD_eq_getElem _ _ hv'] at this
+private theorem all_range {p : ℕ → Bool} :
+    (List.range n).all p = true ↔ ∀ i : Fin n, p i = true := by
+  simp [Fin.forall_iff]
 
-private theorem cellsB_iff {F : List (List (List ℕ))} (hF : shapeB n F = true) (k : ℕ)
-    (w v : List Turn) : cellsB n F w v = true ↔
-      ∀ (a : Fin 3) (s : Bool) (i j : Fin n),
-        config (n, F, k) a s i j = walk n w (a, s, i, j) ∧
-          walk n v (a, s, i, j) = walk n v (a, s, 0, 0) := by
-  obtain ⟨h₆, hF⟩ := shapeB_iff.1 hF
-  obtain ⟨f₀, f₁, f₂, f₃, f₄, f₅, rfl⟩ : ∃ f₀ f₁ f₂ f₃ f₄ f₅, F = [f₀, f₁, f₂, f₃, f₄, f₅] := by
-    match F, h₆ with
-    | [f₀, f₁, f₂, f₃, f₄, f₅], _ => exact ⟨_, _, _, _, _, _, rfl⟩
-  have hc : ∀ f ∈ [f₀, f₁, f₂, f₃, f₄, f₅], ∀ d : ℕ × Bool, ((f.zipIdx.all fun ru =>
-      ru.1.zipIdx.all fun cv => decide (cv.1 = walk n w (d.1, d.2, ru.2, cv.2)) &&
-        decide (walk n v (d.1, d.2, ru.2, cv.2) = walk n v (d.1, d.2, 0, 0))) = true ↔
-      ∀ i j : Fin n, (f.getD i []).getD j 0 = walk n w (d.1, d.2, i, j) ∧
-        walk n v (d.1, d.2, i, j) = walk n v (d.1, d.2, 0, 0)) := fun f hf d => by
-    rw [all_cells (hF f hf).1 (fun row hrow => ((hF f hf).2 row hrow).1) fun c i j =>
-      decide (c = walk n w (d.1, d.2, i, j)) &&
-        decide (walk n v (d.1, d.2, i, j) = walk n v (d.1, d.2, 0, 0))]
-    simp only [Bool.and_eq_true, decide_eq_true_eq]
-  simp only [cellsB, faces, List.zip_cons_cons, List.zip_nil_right, List.all_cons, List.all_nil,
-    Bool.and_true, Bool.and_eq_true]
-  rw [hc f₀ (by simp) (0, true), hc f₁ (by simp) (0, false), hc f₂ (by simp) (1, true),
-    hc f₃ (by simp) (1, false), hc f₄ (by simp) (2, true), hc f₅ (by simp) (2, false)]
-  constructor
-  · rintro ⟨h₀, h₁, h₂, h₃, h₄, h₅⟩ a s
-    fin_cases a <;> cases s
-    exacts [h₁, h₀, h₃, h₂, h₅, h₄]
-  · intro h
-    exact ⟨h 0 true, h 0 false, h 1 true, h 1 false, h 2 true, h 2 false⟩
+private theorem headD_mem {F : List (List (List ℕ))} (h : F.length = 6) : F.headD [] ∈ F := by
+  cases F <;> simp at h ⊢
 
 private theorem color_injective {a b : Fin 3} {s t : Bool}
     (h : color ((a : ℕ), s, 0, 0) = color ((b : ℕ), t, 0, 0)) : (a, s) = (b, t) := by
@@ -267,50 +224,38 @@ private theorem check_iff {F : List (List (List ℕ))} {k : ℕ}
       (1 ≤ n ∧ F.length = 6 ∧ (∀ face ∈ F, face.length = n ∧ ∀ row ∈ face, row.length = n ∧
         ∀ c ∈ row, c < 6) ∧ applyMoves l₁.reverse (solvedConfig n) = config (n, F, k)) ∧
       l₂.length ≤ k ∧ Solved (applyMoves l₂.reverse (config (n, F, k))) := by
-  have hw : ∀ (l : List (Fin 3 × Fin n × Fin 3)) (a : Fin 3) (s : Bool) (u v : Fin n),
-      walk n (l.map turnOf) (a, s, u, v) = applyMoves l.reverse (solvedConfig n) a s u v :=
-    fun l a s u v => walk_posOf l (a, s, u, v)
   have hcat : applyMoves (l₂ ++ l₁).reverse (solvedConfig n) =
       applyMoves l₂.reverse (applyMoves l₁.reverse (solvedConfig n)) := by
     simp only [applyMoves, List.reverse_append, List.foldl_append]
-  simp only [check, Bool.and_eq_true, valid_map_turnOf, true_and, decide_eq_true_eq,
-    List.length_map, ← List.map_append]
+  simp only [check, Bool.and_eq_true, valid_map_turnOf, and_true, decide_eq_true_eq,
+    List.length_map, ← List.map_append, shapeB_iff, Nat.lt_succ_iff, and_assoc]
+  refine and_congr_right fun hn => and_congr_right fun h₆ => and_congr_right fun hF => ?_
+  have : NeZero n := ⟨by omega⟩
+  have hw (l : List (Fin 3 × Fin n × Fin 3)) (a : Fin 3) (s : Bool) (u v : Fin n) :
+      walk n (l.map turnOf) (a, s, u, v) = applyMoves l.reverse (solvedConfig n) a s u v :=
+    walk_posOf l (a, s, u, v)
+  have hz (l : List (Fin 3 × Fin n × Fin 3)) (a : Fin 3) (s : Bool) :
+      walk n (l.map turnOf) (a, s, 0, 0) = applyMoves l.reverse (solvedConfig n) a s 0 0 := by
+    simpa using hw l a s 0 0
+  simp only [(hF _ (headD_mem h₆)).1, all_faces, all_range, cellB, distinctB, hw, hz, hcat,
+    Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', decide_eq_true_eq,
+    decide_eq_false_iff_not]
   constructor
-  · rintro ⟨hn, hF, hk, hc, hd⟩
-    rw [cellsB_iff hF k] at hc
+  · rintro ⟨hk, hc, hd⟩
     have h₁ : applyMoves l₁.reverse (solvedConfig n) = config (n, F, k) := by
       funext a s u v
-      rw [← hw, (hc a s u v).1]
-    refine ⟨⟨hn, (shapeB_iff.1 hF).1, (shapeB_iff.1 hF).2, h₁⟩, Nat.le_of_lt_succ hk,
-      fun a s => walk n ((l₂ ++ l₁).map turnOf) (a, s, 0, 0), ?_, fun a s u v => ?_⟩
-    · rintro ⟨a, s⟩ ⟨b, t⟩ h
-      simp only [distinctB, List.all_eq_true, Bool.or_eq_true, decide_eq_true_eq,
-        Bool.not_eq_true', decide_eq_false_iff_not] at hd
-      exact color_injective ((hd _ (mem_faces.2 ⟨a, s, rfl⟩) _
-        (mem_faces.2 ⟨b, t, rfl⟩)).resolve_right fun h' => h' h)
-    · rw [← h₁, ← hcat, ← hw, (hc a s u v).2]
-  · rintro ⟨⟨hn, h₆, hF, h₁⟩, hk, col, hinj, hs⟩
-    have hF := shapeB_iff.2 ⟨h₆, hF⟩
-    rw [← h₁, ← hcat] at hs
-    have hz : ∀ (a : Fin 3) (s : Bool),
-        walk n ((l₂ ++ l₁).map turnOf) (a, s, 0, 0) = col a s :=
-      fun a s => (hw _ a s ⟨0, hn⟩ ⟨0, hn⟩).trans (hs _ _ _ _)
-    refine ⟨hn, hF, Nat.lt_succ_of_le hk,
-      (cellsB_iff hF k _ _).2 fun a s u v => ⟨?_, ?_⟩, ?_⟩
-    · rw [hw, h₁]
-    · rw [hz, hw, hs]
-    · simp only [distinctB, List.all_eq_true, Bool.or_eq_true, decide_eq_true_eq,
-        Bool.not_eq_true', decide_eq_false_iff_not]
-      intro d hd e he
-      obtain ⟨a, s, rfl⟩ := mem_faces.1 hd
-      obtain ⟨b, t, rfl⟩ := mem_faces.1 he
-      by_cases h : ((a, s) : Fin 3 × Bool) = (b, t)
-      · obtain ⟨rfl, rfl⟩ := Prod.ext_iff.1 h
-        exact Or.inl rfl
-      · refine Or.inr ?_
-        dsimp only
-        rw [hz, hz]
-        exact fun h' => h (hinj h')
+      exact (hc a s u v).1.symm
+    rw [h₁] at hc hd
+    exact ⟨h₁, hk, _, fun x y h => by simpa [Prod.ext_iff, Fin.ext_iff] using
+      (hd x.1 x.2 y.1 y.2).resolve_right (not_not.2 h), fun a s u v => (hc a s u v).2⟩
+  · rintro ⟨h₁, hk, col, hinj, hs⟩
+    rw [h₁]
+    simp only [hs, and_true]
+    refine ⟨hk, fun a s u v => rfl, fun a s b t => ?_⟩
+    by_cases h : ((a, s) : Fin 3 × Bool) = (b, t)
+    · obtain ⟨rfl, rfl⟩ := Prod.ext_iff.1 h
+      exact .inl rfl
+    · exact .inr fun h' => h (hinj h')
 
 /-- **Soundness.** A passing certificate gives a well-formed instance that can be solved within
 its move budget. -/
@@ -320,8 +265,8 @@ private theorem check_sound {i : RubiksCubeInstance} {c : Certificate}
   obtain ⟨w, v⟩ := c
   have h' := h
   simp only [check, Bool.and_eq_true] at h'
-  obtain ⟨l₁, rfl⟩ := exists_moves_of_valid h'.2.2.1
-  obtain ⟨l₂, rfl⟩ := exists_moves_of_valid h'.2.2.2.1
+  obtain ⟨l₁, rfl⟩ := exists_moves_of_valid h'.1.1.1.1.2
+  obtain ⟨l₂, rfl⟩ := exists_moves_of_valid h'.1.1.1.2
   obtain ⟨⟨hn, h₆, hF, h₁⟩, hk, hs⟩ := (check_iff l₁ l₂).1 h
   exact ⟨⟨hn, h₆, hF, l₁.reverse, h₁⟩, l₂.reverse, by simpa using hk, hs⟩
 
@@ -347,382 +292,147 @@ private theorem exists_certificate : ∃ c : ℕ, ∀ i : RubiksCubeInstance, We
     (check_iff m₁.reverse m₂.reverse).2 ⟨⟨hn, h₆, hF, by rw [List.reverse_reverse, h₁]⟩,
       by simpa using hk₂, by rwa [List.reverse_reverse]⟩⟩
 
+/-- The certificate of two lists of at most `L` moves of the `n × n × n` cube has an encoding of
+length at most `3 L (4 n + 17) + 1`. -/
 private theorem length_certificate_le {L : ℕ} (l₁ l₂ : List (Fin 3 × Fin n × Fin 3))
     (h₁ : l₁.length ≤ L) (h₂ : l₂.length ≤ L) :
     (bitEncode ((l₁.map turnOf, l₂.map turnOf) : Certificate)).length ≤
       3 * (L * (4 * n + 17)) + 1 := by
-  have hm : ∀ m : Fin 3 × Fin n × Fin 3,
-      (delimit (bitEncode (turnOf m))).length ≤ 4 * n + 17 := by
-    rintro ⟨b, j, t⟩
+  have hl (l : List (Fin 3 × Fin n × Fin 3)) (h : l.length ≤ L) :
+      (bitEncode (l.map turnOf)).length ≤ L * (4 * n + 17) := by
+    refine (PolyRaw.length_encode_list_le _ (2 * n + 8) fun x hx => ?_).trans
+      (Nat.mul_le_mul (by simpa using h) (by omega))
+    obtain ⟨⟨b, j, t⟩, -, rfl⟩ := List.mem_map.1 hx
     have hb : (b : ℕ).size ≤ 2 := Nat.size_le.2 (by omega)
     have hj : (j : ℕ).size ≤ n := Nat.size_le.2 (j.isLt.trans Nat.lt_two_pow_self)
     have ht : (t : ℕ).size ≤ 2 := Nat.size_le.2 (by omega)
-    simp only [turnOf, PolyRaw.encode_pair, List.length_append, length_delimit,
-      BinaryNatEncoding.length_bitEncode]
+    simp only [turnOf, PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
     omega
-  have hl : ∀ l : List (Fin 3 × Fin n × Fin 3),
-      (bitEncode (l.map turnOf)).length ≤ l.length * (4 * n + 17) := by
-    intro l
-    induction l with
-    | nil => simp [PolyRaw.encode_nil]
-    | cons m l ih =>
-      rw [List.map_cons, PolyRaw.encode_cons, List.length_append, List.length_cons, Nat.succ_mul]
-      have := hm m
-      omega
-  rw [PolyRaw.encode_pair, List.length_append, length_delimit]
-  have e₁ := (hl l₁).trans (Nat.mul_le_mul_right _ h₁)
-  have e₂ := (hl l₂).trans (Nat.mul_le_mul_right _ h₂)
+  have e₁ := hl l₁ h₁
+  have e₂ := hl l₂ h₂
+  rw [PolyRaw.length_encode_prod]
+  dsimp only
   omega
 
 /-! ### The check takes polynomial time -/
 
-open PolyRaw (pair fst snd snd_fst snd_snd natAdd natMul natSub const comp)
-
 section
 
-variable {α β δ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding δ]
+variable {α : Type} [BitstringEncoding α] {N B : α → ℕ}
 
-private theorem polyAll {h : α → List δ} {p : α → δ → Bool} (hh : PolyRaw h)
-    (hp : PolyRaw fun q : α × δ => p q.1 q.2) : PolyRaw fun a => (h a).all (p a) := by
-  have hf := PolyRaw.listFlatMap (f := fun a d => if p a d then [] else [true]) hh
-    (PolyRaw.ite hp (PolyRaw.nil (β := Bool)) (const [true]))
-  refine (comp (pair (comp hf PolyRaw.length) (const 0)) PolyRaw.natEq).congr fun a => ?_
-  rw [Bool.eq_iff_iff]
-  simp only [decide_eq_true_eq, List.length_eq_zero_iff, List.flatMap_eq_nil_iff, List.all_eq_true]
-  refine forall₂_congr fun d _ => ?_
-  split_ifs with h <;> simp [h]
+@[local fun_prop]
+private theorem polyNext (hB : PolyRaw B) : PolyRaw fun a => next (B a) := by
+  unfold next
+  fun_prop
 
-private theorem polyAnd {p q : α → Bool} (hp : PolyRaw p) (hq : PolyRaw q) :
-    PolyRaw fun a => p a && q a := PolyRaw.boolOp Bool.and hp hq
-
-private theorem polyEq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a = g a) := comp (pair hf hg) PolyRaw.natEq
-
-private theorem polyLt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a < g a) := comp (pair hf hg) PolyRaw.natLt
-
-private theorem polyIteEq {f g : α → ℕ} {h k : α → β} (hf : PolyRaw f) (hg : PolyRaw g)
-    (hh : PolyRaw h) (hk : PolyRaw k) : PolyRaw fun a => if f a = g a then h a else k a :=
-  (PolyRaw.ite (polyEq hf hg) hh hk).congr fun a => by simp
-
-private theorem polyNext {f : α → ℕ} (hf : PolyRaw f) : PolyRaw fun a => next (f a) :=
-  polyIteEq hf (const 0) (const 1) (polyIteEq hf (const 1) (const 2) (const 0))
-
-private theorem polyQuarter {N B : α → ℕ} {X : α → Pos} (hN : PolyRaw N) (hB : PolyRaw B)
+@[local fun_prop]
+private theorem polyQuarter {X : α → Pos} (hN : PolyRaw N) (hB : PolyRaw B)
     (hX : PolyRaw X) : PolyRaw fun a => quarter (N a) (B a) (X a) := by
-  have h₁ := comp hX fst
-  have h₂ := comp hX snd_fst
-  have h₃ := comp (comp hX snd_snd) fst
-  have h₄ := comp (comp hX snd_snd) snd
-  have hr := natSub hN (const 1)
-  exact polyIteEq h₁ hB (pair h₁ (pair h₂ (pair (natSub hr h₄) h₃)))
-    (polyIteEq h₁ (polyNext hB) (pair (polyNext h₁) (pair h₂ (pair h₄ (natSub hr h₃))))
-      (pair (polyNext hB) (pair ((PolyRaw.ite h₂ (const false) (const true)).congr fun a => by
-        cases (X a).2.1 <;> rfl) (pair h₄ h₃))))
+  unfold quarter
+  fun_prop
 
-private theorem polyCoord {N B : α → ℕ} {X : α → Pos} (hN : PolyRaw N) (hB : PolyRaw B)
-    (hX : PolyRaw X) : PolyRaw fun a => coord (N a) (B a) (X a) := by
-  have h₁ := comp hX fst
-  have h₂ := comp hX snd_fst
-  have h₃ := comp (comp hX snd_snd) fst
-  have h₄ := comp (comp hX snd_snd) snd
-  exact polyIteEq h₁ hB (PolyRaw.ite h₂ (natSub hN (const 1)) (const 0))
-    (polyIteEq h₁ (polyNext hB) h₄ h₃)
+@[local fun_prop]
+private theorem polyStep {X : α → Pos} {M : α → Turn} (hN : PolyRaw N) (hX : PolyRaw X)
+    (hM : PolyRaw M) : PolyRaw fun a => step (N a) (X a) (M a) := by
+  unfold step coord
+  fun_prop
 
-private theorem polyStep {N : α → ℕ} {X : α → Pos} {M : α → Turn} (hN : PolyRaw N)
-    (hX : PolyRaw X) (hM : PolyRaw M) : PolyRaw fun a => step (N a) (X a) (M a) := by
-  have hb := comp hM fst
-  have hj := comp hM snd_fst
-  have ht := comp hM snd_snd
-  have h₁ := polyQuarter hN hb hX
-  have h₂ := polyQuarter hN hb h₁
-  exact polyIteEq (polyCoord hN hb hX) hj
-    (polyIteEq ht (const 0) h₁ (polyIteEq ht (const 1) h₂ (polyQuarter hN hb h₂))) hX
+/-- If `2 ≤ M` and `n ≤ M`, then a position whose axis and two coordinates are at most `M` keeps
+them at most `M` when it is followed back through moves of the `n × n × n` cube. -/
+private theorem foldl_step_le {n M : ℕ} (h₂ : 2 ≤ M) (hn : n ≤ M) (w : List Turn) (x : Pos)
+    (hx : x.1 ≤ M ∧ x.2.2.1 ≤ M ∧ x.2.2.2 ≤ M) :
+    (w.foldl (step n) x).1 ≤ M ∧ (w.foldl (step n) x).2.2.1 ≤ M ∧
+      (w.foldl (step n) x).2.2.2 ≤ M := by
+  have hq (b : ℕ) (y : Pos) (hy : y.1 ≤ M ∧ y.2.2.1 ≤ M ∧ y.2.2.2 ≤ M) :
+      (quarter n b y).1 ≤ M ∧ (quarter n b y).2.2.1 ≤ M ∧ (quarter n b y).2.2.2 ≤ M := by
+    have hs (a : ℕ) : next a ≤ M := by unfold next; split_ifs <;> omega
+    have h₁ := hs b
+    have h₂ := hs y.1
+    unfold quarter
+    split_ifs <;> dsimp only <;> omega
+  induction w generalizing x with
+  | nil => exact hx
+  | cons m w ih =>
+    refine ih _ ?_
+    unfold step
+    split_ifs
+    exacts [hq _ _ hx, hq _ _ (hq _ _ hx), hq _ _ (hq _ _ (hq _ _ hx)), hx]
+
+@[local fun_prop]
+private theorem polyWalk {W : α → List Turn} {X : α → Pos} (hN : PolyRaw N)
+    (hW : PolyRaw W) (hX : PolyRaw X) : PolyRaw fun a => walk (N a) (W a) (X a) := by
+  have h : PolyRaw fun p : ℕ × Pos × List Turn => p.2.2.foldl (step p.1) p.2.1 := by
+    refine PolyRaw.foldl_ctx (c := fun p : ℕ × Pos × List Turn => p.2.1) (l := fun p => p.2.2)
+      (f := fun q => step q.1.1 q.2.1 q.2.2) (by fun_prop) (by fun_prop) (by fun_prop)
+      (Polynomial.C 5 * Polynomial.X + Polynomial.C 35) ?_
+    rintro ⟨n, ⟨a, s, u, v⟩, w⟩ j
+    change (bitEncode ((w.take j).foldl (step n) (a, s, u, v))).length ≤ _
+    obtain ⟨h₁, h₂, h₃⟩ := foldl_step_le (n := n) (M := n + a + u + v + 2) (by omega) (by omega)
+      (w.take j) (a, s, u, v) (by dsimp only; omega)
+    have e₁ := Nat.size_le_size h₁
+    have e₂ := Nat.size_le_size h₂
+    have e₃ := Nat.size_le_size h₃
+    have hM₁ := PolyRaw.length_encode_add_le (n + a + u + v) 2
+    have hM₂ := PolyRaw.length_encode_add_le (n + a + u) v
+    have hM₃ := PolyRaw.length_encode_add_le (n + a) u
+    have hM₄ := PolyRaw.length_encode_add_le n a
+    have hs : Nat.size 2 ≤ 2 := Nat.size_le.2 (by norm_num)
+    simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode, PolyRaw.encode_bool,
+      List.length_singleton, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
+      Polynomial.eval_X] at *
+    omega
+  have h' := PolyRaw.comp (hN.pair (hX.pair hW)) h
+  unfold walk color
+  fun_prop
+
+private theorem polyCheck : PolyRaw check := by
+  unfold check shapeB validB cellB distinctB
+  fun_prop
 
 end
 
-/-- The coordinates of a position stay bounded by those of the start and `n`. -/
-private theorem foldl_step_le (n : ℕ) (x : Pos) (w : List Turn) :
-    (w.foldl (step n) x).1 ≤ x.1 + 2 ∧ (w.foldl (step n) x).2.2.1 ≤ n + x.2.2.1 + x.2.2.2 ∧
-      (w.foldl (step n) x).2.2.2 ≤ n + x.2.2.1 + x.2.2.2 := by
-  suffices h : ∀ (K L : ℕ) (y : Pos), 2 ≤ K → n ≤ L → y.1 ≤ K ∧ y.2.2.1 ≤ L ∧ y.2.2.2 ≤ L →
-      (w.foldl (step n) y).1 ≤ K ∧ (w.foldl (step n) y).2.2.1 ≤ L ∧
-        (w.foldl (step n) y).2.2.2 ≤ L from
-    h _ _ x (by omega) (by omega) ⟨by omega, by omega, by omega⟩
-  intro K L y hK hL
-  have hq : ∀ (b : ℕ) (y : Pos), y.1 ≤ K ∧ y.2.2.1 ≤ L ∧ y.2.2.2 ≤ L →
-      (quarter n b y).1 ≤ K ∧ (quarter n b y).2.2.1 ≤ L ∧ (quarter n b y).2.2.2 ≤ L := by
-    intro b y hy
-    have hn : ∀ a, next a ≤ 2 := fun a => by unfold next; split_ifs <;> omega
-    have h₁ := hn b
-    have h₂ := hn y.1
-    unfold quarter
-    split_ifs <;> dsimp only <;> omega
-  induction w generalizing y with
-  | nil => exact id
-  | cons m w ih =>
-    refine fun hy => ih _ ?_
-    unfold step
-    split_ifs
-    exacts [hq _ _ hy, hq _ _ (hq _ _ hy), hq _ _ (hq _ _ (hq _ _ hy)), hy]
+/-! ### Membership -/
 
-private theorem size_le_of_le {a b c d : ℕ} (h : a ≤ b + c + d) :
-    a.size ≤ b.size + c.size + d.size + 2 := by
-  refine Nat.size_le.2 (h.trans_lt ?_)
-  have hb := Nat.lt_size_self b
-  have hc := Nat.lt_size_self c
-  have hd := Nat.lt_size_self d
-  have h₁ : 2 ^ b.size ≤ 2 ^ (b.size + c.size + d.size) :=
-    Nat.pow_le_pow_right two_pos (by omega)
-  have h₂ : 2 ^ c.size ≤ 2 ^ (b.size + c.size + d.size) :=
-    Nat.pow_le_pow_right two_pos (by omega)
-  have h₃ : 2 ^ d.size ≤ 2 ^ (b.size + c.size + d.size) :=
-    Nat.pow_le_pow_right two_pos (by omega)
-  rw [pow_add _ _ 2]
-  omega
-
-private theorem length_bitEncode_state (n : ℕ) (x : Pos) :
-    (bitEncode (n, x)).length =
-      2 * n.size + 2 * x.1.size + 2 * x.2.2.1.size + x.2.2.2.size + 6 := by
-  obtain ⟨a, s, u, v⟩ := x
-  simp only [PolyRaw.encode_pair, PolyRaw.encode_bool, List.length_append, length_delimit,
-    BinaryNatEncoding.length_bitEncode, List.length_singleton]
-  omega
-
-private theorem polyWalk {α : Type} [BitstringEncoding α] {N : α → ℕ} {W : α → List Turn}
-    {X : α → Pos} (hN : PolyRaw N) (hW : PolyRaw W) (hX : PolyRaw X) :
-    PolyRaw fun a => walk (N a) (W a) (X a) := by
-  have hf : PolyRaw fun p : (ℕ × Pos) × Turn => ((p.1.1, step p.1.1 p.1.2 p.2) : ℕ × Pos) :=
-    pair (comp fst fst) (polyStep (comp fst fst) (comp fst snd) snd)
-  have hfold : ∀ (w : List Turn) (n : ℕ) (x : Pos),
-      w.foldl (fun (c : ℕ × Pos) m => (c.1, step c.1 c.2 m)) (n, x) =
-        (n, w.foldl (step n) x) := by
-    intro w
-    induction w with
-    | nil => exact fun _ _ => rfl
-    | cons m w ih => exact fun n x => ih n _
-  have h := PolyRaw.foldl hf (Polynomial.C 10 * Polynomial.X + Polynomial.C 30) (by
-    rintro ⟨n, x⟩ w
-    obtain ⟨h₁, h₂, h₃⟩ := foldl_step_le n x w
-    have e₁ := size_le_of_le (d := 0) h₁
-    have e₂ := size_le_of_le h₂
-    have e₃ := size_le_of_le h₃
-    have hs2 : Nat.size 2 ≤ 2 := Nat.size_le.2 (by norm_num)
-    have hs0 : Nat.size 0 = 0 := Nat.size_zero
-    rw [hfold, PolyRaw.encode_pair ((n, x) : ℕ × Pos) w, List.length_append, length_delimit,
-      length_bitEncode_state, length_bitEncode_state]
-    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X]
-    omega)
-  have h' : PolyRaw fun a => (W a).foldl (step (N a)) (X a) :=
-    (comp (comp (pair (pair hN hX) hW) h) snd).congr fun a => by
-      dsimp only
-      rw [hfold]
-  have h₁ := comp h' fst
-  have h₂ := comp h' snd_fst
-  exact natAdd (natMul (const 2) h₁) (PolyRaw.ite h₂ (const 0) (const 1))
-
-private theorem polyValid : PolyRaw fun p : ℕ × Turn => validB p.1 p.2 := by
-  have h₁ : PolyRaw fun p : ℕ × Turn => p.2.1 := snd_fst
-  have h₂ : PolyRaw fun p : ℕ × Turn => p.2.2.1 := comp snd_snd fst
-  have h₃ : PolyRaw fun p : ℕ × Turn => p.2.2.2 := comp snd_snd snd
-  exact polyAnd (polyLt h₁ (const 3)) (polyAnd (polyLt h₂ fst) (polyLt h₃ (const 3)))
-
-private theorem polyShape :
-    PolyRaw fun p : ℕ × List (List (List ℕ)) => shapeB p.1 p.2 := by
-  refine polyAnd (polyEq (comp snd PolyRaw.length) (const 6)) (polyAll
-    (p := fun (p : ℕ × List (List (List ℕ))) (face : List (List ℕ)) =>
-      decide (face.length = p.1) && face.all fun row =>
-        decide (row.length = p.1) && row.all fun c => decide (c < 6)) snd ?_)
-  refine polyAnd (polyEq (comp snd PolyRaw.length) (comp fst fst)) (polyAll
-    (p := fun (p : (ℕ × List (List (List ℕ))) × List (List ℕ)) (row : List ℕ) =>
-      decide (row.length = p.1.1) && row.all fun c => decide (c < 6)) snd ?_)
-  exact polyAnd (polyEq (comp snd PolyRaw.length) (comp (comp fst fst) fst)) (polyAll
-    (p := fun (_ : ((ℕ × List (List (List ℕ))) × List (List ℕ)) × List ℕ) (c : ℕ) =>
-      decide (c < 6)) snd (polyLt snd (const 6)))
-
-private theorem polyCells : PolyRaw fun p : ℕ × List (List (List ℕ)) × List Turn × List Turn =>
-    cellsB p.1 p.2.1 p.2.2.1 p.2.2.2 := by
-  refine polyAll (p := fun (p : ℕ × List (List (List ℕ)) × List Turn × List Turn)
-    (fd : List (List ℕ) × ℕ × Bool) => fd.1.zipIdx.all fun ru => ru.1.zipIdx.all fun cv =>
-      decide (cv.1 = walk p.1 p.2.2.1 (fd.2.1, fd.2.2, ru.2, cv.2)) &&
-        decide (walk p.1 p.2.2.2 (fd.2.1, fd.2.2, ru.2, cv.2) =
-          walk p.1 p.2.2.2 (fd.2.1, fd.2.2, 0, 0)))
-    (comp (pair snd_fst (const faces)) PolyRaw.zip) ?_
-  refine polyAll (p := fun (p : (ℕ × List (List (List ℕ)) × List Turn × List Turn) ×
-    (List (List ℕ) × ℕ × Bool)) (ru : List ℕ × ℕ) => ru.1.zipIdx.all fun cv =>
-      decide (cv.1 = walk p.1.1 p.1.2.2.1 (p.2.2.1, p.2.2.2, ru.2, cv.2)) &&
-        decide (walk p.1.1 p.1.2.2.2 (p.2.2.1, p.2.2.2, ru.2, cv.2) =
-          walk p.1.1 p.1.2.2.2 (p.2.2.1, p.2.2.2, 0, 0)))
-    (comp snd_fst PolyRaw.zipIdx) ?_
-  refine polyAll (p := fun (p : ((ℕ × List (List (List ℕ)) × List Turn × List Turn) ×
-    (List (List ℕ) × ℕ × Bool)) × (List ℕ × ℕ)) (cv : ℕ × ℕ) =>
-      decide (cv.1 = walk p.1.1.1 p.1.1.2.2.1 (p.1.2.2.1, p.1.2.2.2, p.2.2, cv.2)) &&
-        decide (walk p.1.1.1 p.1.1.2.2.2 (p.1.2.2.1, p.1.2.2.2, p.2.2, cv.2) =
-          walk p.1.1.1 p.1.1.2.2.2 (p.1.2.2.1, p.1.2.2.2, 0, 0)))
-    (comp snd_fst PolyRaw.zipIdx) ?_
-  have hp : PolyRaw fun a : (((ℕ × List (List (List ℕ)) × List Turn × List Turn) ×
-      (List (List ℕ) × ℕ × Bool)) × (List ℕ × ℕ)) × (ℕ × ℕ) => a.1.1.1 :=
-    comp (comp fst fst) fst
-  have hd : PolyRaw fun a : (((ℕ × List (List (List ℕ)) × List Turn × List Turn) ×
-      (List (List ℕ) × ℕ × Bool)) × (List ℕ × ℕ)) × (ℕ × ℕ) => a.1.1.2.2 :=
-    comp (comp (comp fst fst) snd) snd
-  have hu : PolyRaw fun a : (((ℕ × List (List (List ℕ)) × List Turn × List Turn) ×
-      (List (List ℕ) × ℕ × Bool)) × (List ℕ × ℕ)) × (ℕ × ℕ) => a.1.2.2 :=
-    comp (comp fst snd) snd
-  have hN := comp hp fst
-  have hw := comp (comp hp snd_snd) fst
-  have hv := comp (comp hp snd_snd) snd
-  have hx := pair (comp hd fst) (pair (comp hd snd) (pair hu snd_snd))
-  have h₀ := pair (comp hd fst) (pair (comp hd snd) (pair (const 0) (const 0)))
-  exact polyAnd (polyEq snd_fst (polyWalk hN hw hx))
-    (polyEq (polyWalk hN hv hx) (polyWalk hN hv h₀))
-
-private theorem polyDistinct : PolyRaw fun p : ℕ × List Turn => distinctB p.1 p.2 := by
-  refine polyAll (p := fun (p : ℕ × List Turn) (d : ℕ × Bool) => faces.all fun e =>
-    decide (color (d.1, d.2, 0, 0) = color (e.1, e.2, 0, 0)) ||
-      !decide (walk p.1 p.2 (d.1, d.2, 0, 0) = walk p.1 p.2 (e.1, e.2, 0, 0))) (const faces) ?_
-  refine polyAll (p := fun (p : (ℕ × List Turn) × (ℕ × Bool)) (e : ℕ × Bool) =>
-    decide (color (p.2.1, p.2.2, 0, 0) = color (e.1, e.2, 0, 0)) ||
-      !decide (walk p.1.1 p.1.2 (p.2.1, p.2.2, 0, 0) = walk p.1.1 p.1.2 (e.1, e.2, 0, 0)))
-    (const faces) ?_
-  have hN : PolyRaw fun a : ((ℕ × List Turn) × (ℕ × Bool)) × (ℕ × Bool) => a.1.1.1 :=
-    comp (comp fst fst) fst
-  have hw : PolyRaw fun a : ((ℕ × List Turn) × (ℕ × Bool)) × (ℕ × Bool) => a.1.1.2 :=
-    comp (comp fst fst) snd
-  have hd₁ : PolyRaw fun a : ((ℕ × List Turn) × (ℕ × Bool)) × (ℕ × Bool) => a.1.2.1 :=
-    comp (comp fst snd) fst
-  have hd₂ : PolyRaw fun a : ((ℕ × List Turn) × (ℕ × Bool)) × (ℕ × Bool) => a.1.2.2 :=
-    comp (comp fst snd) snd
-  have he₁ : PolyRaw fun a : ((ℕ × List Turn) × (ℕ × Bool)) × (ℕ × Bool) => a.2.1 := snd_fst
-  have he₂ : PolyRaw fun a : ((ℕ × List Turn) × (ℕ × Bool)) × (ℕ × Bool) => a.2.2 := snd_snd
-  have h₀ : PolyRaw fun _ : ((ℕ × List Turn) × (ℕ × Bool)) × (ℕ × Bool) => ((0, 0) : ℕ × ℕ) :=
-    const _
-  exact PolyRaw.boolOp (fun a b => a || !b)
-    (polyEq (natAdd (natMul (const 2) hd₁) (PolyRaw.ite hd₂ (const 0) (const 1)))
-      (natAdd (natMul (const 2) he₁) (PolyRaw.ite he₂ (const 0) (const 1))))
-    (polyEq (polyWalk hN hw (pair hd₁ (pair hd₂ h₀))) (polyWalk hN hw (pair he₁ (pair he₂ h₀))))
-
-private theorem polyCheck : PolyRaw check := by
-  have hn : PolyRaw fun p : RubiksCubeInstance × Certificate => p.1.1 := comp fst fst
-  have hF : PolyRaw fun p : RubiksCubeInstance × Certificate => p.1.2.1 :=
-    comp (comp fst snd) fst
-  have hk : PolyRaw fun p : RubiksCubeInstance × Certificate => p.1.2.2 :=
-    comp (comp fst snd) snd
-  have hw : PolyRaw fun p : RubiksCubeInstance × Certificate => p.2.1 := snd_fst
-  have hv : PolyRaw fun p : RubiksCubeInstance × Certificate => p.2.2 := snd_snd
-  have hvw := PolyRaw.append hv hw
-  have hval : PolyRaw fun q : (RubiksCubeInstance × Certificate) × Turn => validB q.1.1.1 q.2 :=
-    comp (pair (comp fst hn) snd) polyValid
-  have hs := comp (pair hn hF) polyShape
-  have hc := comp (pair hn (pair hF (pair hw hvw))) polyCells
-  have hd := comp (pair hn hvw) polyDistinct
-  have h₁ : PolyRaw fun p : RubiksCubeInstance × Certificate => p.2.1.all (validB p.1.1) :=
-    polyAll (p := fun p : RubiksCubeInstance × Certificate => validB p.1.1) hw hval
-  have h₂ : PolyRaw fun p : RubiksCubeInstance × Certificate => p.2.2.all (validB p.1.1) :=
-    polyAll (p := fun p : RubiksCubeInstance × Certificate => validB p.1.1) hv hval
-  have h₃ : PolyRaw fun p : RubiksCubeInstance × Certificate =>
-      decide (p.2.2.length < p.1.2.2 + 1) :=
-    polyLt (comp hv PolyRaw.length) (natAdd hk (const 1))
-  exact polyAnd (polyLt (const 0) hn) (polyAnd hs (polyAnd h₁ (polyAnd h₂ (polyAnd h₃
-    (polyAnd hc hd)))))
-
-/-! ### The verifier on bit strings -/
-
-/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := RubiksCubeInstance × Certificate) (delimit q.1 ++ q.2)).elim false check
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hn := polyDecodable_nat
-  have cn := polyCanonical_nat
-  have hm : PolyDecodable Turn := polyDecodable_prod hn (polyDecodable_prod hn hn)
-  have cm : PolyCanonical Turn := polyCanonical_prod cn (polyCanonical_prod cn cn)
-  have hd : PolyDecodable (RubiksCubeInstance × Certificate) :=
-    polyDecodable_prod (polyDecodable_prod hn (polyDecodable_prod
-      (polyDecodable_list (polyDecodable_list (polyDecodable_list hn))) hn))
-      (polyDecodable_prod (polyDecodable_list hm) (polyDecodable_list hm))
-  have cd : PolyCanonical (RubiksCubeInstance × Certificate) :=
-    polyCanonical_prod (polyCanonical_prod cn (polyCanonical_prod
-      (polyCanonical_list (polyCanonical_list (polyCanonical_list cn))) cn))
-      (polyCanonical_prod (polyCanonical_list cm) (polyCanonical_list cm))
-  have hq : PolyRaw fun q : List Bool × List Bool => delimit q.1 ++ q.2 :=
-    PolyRaw.append (comp fst (PolyRaw.of_bits polyDelimit)) snd
-  exact (comp hq (PolyRaw.of_bits (PolyRaw.decodeElim cd hd polyCheck false))).isPolyTime
-
-private theorem decode_delimit_append {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {x w : List Bool} {a : α} {b : β} (ha : bitDecode x = some a) (hb : bitDecode w = some b) :
-    bitDecode (delimit x ++ w) = some (a, b) := by
-  have h : (bitDecode (α := α × β) (delimit x ++ w)).isSome = true := by
-    rw [decode_pair_isSome]
-    simp [ha, hb]
-  obtain ⟨⟨a', b'⟩, hab⟩ := Option.isSome_iff_exists.1 h
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields hab
-  rw [firstFrame_delimit, ha, Option.some.injEq] at h₁
-  rw [afterFrame_delimit, hb, Option.some.injEq] at h₂
-  rw [hab, h₁, h₂]
-
-private theorem verify_eq_true {x w : List Bool} : verify (x, w) = true ↔
-    ∃ (i : RubiksCubeInstance) (c : Certificate), bitDecode x = some i ∧ bitDecode w = some c ∧
-      check (i, c) = true := by
-  unfold verify
-  constructor
-  · intro h
-    cases hd : bitDecode (α := RubiksCubeInstance × Certificate) (delimit x ++ w) with
-    | none => simp [hd] at h
-    | some p =>
-      obtain ⟨i, c⟩ := p
-      obtain ⟨hi, hc⟩ := decode_pair_fields hd
-      rw [firstFrame_delimit] at hi
-      rw [afterFrame_delimit] at hc
-      exact ⟨i, c, hi, hc, by simpa [hd] using h⟩
-  · rintro ⟨i, c, hi, hc, h⟩
-    simpa [decode_delimit_append hi hc] using h
-
-private theorem side_le_length {x : List Bool} {i : RubiksCubeInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i) : i.1 ≤ x.length := by
+/-- The side of a well-formed instance is at most the length of the encoding of the instance. -/
+private theorem side_le_length {i : RubiksCubeInstance} (hw : WellFormed i) :
+    i.1 ≤ (bitEncode i).length := by
   obtain ⟨n, F, k⟩ := i
   obtain ⟨-, h₆, hF, -⟩ := hw
-  obtain ⟨p, r, rfl, -, hr⟩ := decoded_pair_parts hx
-  obtain ⟨q, t, rfl, hq, -⟩ := decoded_pair_parts hr
-  have hs := sum_le_of_decode List.length (fun a y h => decoded_list_length_le h) hq
-  match F, h₆ with
-  | f :: F, _ =>
-    have h₁ := (hF f List.mem_cons_self).1
-    dsimp only at h₁ ⊢
-    simp only [List.map_cons, List.sum_cons] at hs
-    simp only [List.length_append, length_delimit]
-    omega
+  have hm := headD_mem h₆
+  have h₁ := PolyRaw.length_le_encode_list (F.headD [])
+  have h₂ := PolyRaw.length_encode_mem_le hm
+  rw [(hF _ hm).1] at h₁
+  simp only [PolyRaw.length_encode_prod] at *
+  omega
 
 /-- **RUBIK'S CUBE (n × n × n, Slice Turn Metric) belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem rubiksCube_mem_NP :
     rubiksCubeDec ∈ Cslib.Complexity.NP := by
-  classical
   obtain ⟨c, hc⟩ := exists_certificate
-  refine ⟨Polynomial.C (51 * c + 1) * (Polynomial.X + 1) ^ 3, verify, polyVerify, fun x => ?_⟩
-  rw [rubiksCubeDec]
-  cases hx : bitDecode (α := RubiksCubeInstance) x with
-  | none =>
-    simp only [Bool.false_eq_true, false_iff, not_exists, not_and, verify_eq_true, hx,
-      reduceCtorEq, false_and, exists_false, not_false_eq_true, implies_true]
-  | some i =>
-    simp only [decide_eq_true_eq, verify_eq_true, hx, Option.some.injEq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨l₁, l₂, h₁, h₂, h⟩ := hc i hw hf
-      refine ⟨bitEncode ((l₁.map turnOf, l₂.map turnOf) : Certificate), ?_, i, _, rfl,
-        bitDecode_bitEncode _, h⟩
-      have hn := side_le_length hx hw
-      simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
-        Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-      calc _ ≤ 3 * (c * (i.1 + 1) ^ 2 * (4 * i.1 + 17)) + 1 := length_certificate_le l₁ l₂ h₁ h₂
-        _ ≤ 3 * (c * (x.length + 1) ^ 2 * (17 * (x.length + 1))) + 1 * (x.length + 1) ^ 3 := by
-          gcongr
-          · omega
-          · rw [one_mul]
-            exact Nat.one_le_pow _ _ (Nat.succ_pos _)
-        _ = (51 * c + 1) * (x.length + 1) ^ 3 := by ring
-    · rintro ⟨w, -, _, c, rfl, -, h⟩
-      exact check_sound h
+  have hn := polyDecodable_nat
+  have cn := polyCanonical_nat
+  have hm : PolyDecodable (List Turn) :=
+    polyDecodable_list (polyDecodable_prod hn (polyDecodable_prod hn hn))
+  have cm : PolyCanonical (List Turn) :=
+    polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cn cn))
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod cn (polyCanonical_prod
+      (polyCanonical_list (polyCanonical_list (polyCanonical_list cn))) cn))
+    (polyDecodable_prod hn (polyDecodable_prod
+      (polyDecodable_list (polyDecodable_list (polyDecodable_list hn))) hn))
+    (polyCanonical_prod cm cm) (polyDecodable_prod hm hm)
+    (P := fun i => WellFormed i ∧ RubiksCubeFeasible i) (fun x => ?_) polyCheck
+    (fun _ _ => check_sound)
+    (3 * (Polynomial.C c * (Polynomial.X + 1) ^ 2 * (4 * Polynomial.X + 17)) + 1) ?_
+  · unfold rubiksCubeDec
+    split <;> simp_all
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨l₁, l₂, h₁, h₂, h⟩ := hc i hw hf
+    refine ⟨_, h, (length_certificate_le l₁ l₂ h₁ h₂).trans ?_⟩
+    have := side_le_length hw
+    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_C,
+      Polynomial.eval_X, Polynomial.eval_one, Polynomial.eval_ofNat]
+    gcongr
 
 end MetaMathlibExt.Complexity.NPComplete.RubiksCube
