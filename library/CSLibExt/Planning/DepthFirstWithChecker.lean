@@ -317,25 +317,30 @@ private theorem fail_succ (H : ℕ) (t : LabelledTree m (H + 1)) :
     simp only [hs, Bool.false_eq_true, ↓reduceIte]
     exact (prod_eq_one fun j _ => by simp only [hj j, ↓reduceIte]).symm
 
--- The recursion of the success probability.
-private theorem successProb_succ (p : ℝ) (H : ℕ) :
-    successProb m p (H + 1) = 1 - (1 - p * successProb m p H) ^ m := by
-  have hsum := (sum_treeLaw_and_nonneg (m := m) p (H + 1)).1
+-- The mean of a failure indicator of one candidate.
+private theorem sum_weight_fail (p : ℝ) (H : ℕ) :
+    ∑ x : Bool × LabelledTree m H,
+      weight p H x * (if x.1 = true ∧ (search H x.2).isSome = true then 0 else 1) =
+        1 - p * successProb m p H := by
   have hone : ∀ x : Bool × LabelledTree m H,
       (if x.1 = true ∧ (search H x.2).isSome = true then (0 : ℝ) else 1) =
         1 - (if x.1 then (if (search H x.2).isSome then 1 else 0) else 0) := by
     intro x
     by_cases h1 : x.1 <;> by_cases h2 : (search H x.2).isSome <;> simp [h1, h2]
+  simp only [hone, mul_sub, mul_one, sum_sub_distrib, sum_weight_one]
+  rw [sum_weight p H (fun t => if (search H t).isSome = true then (1 : ℝ) else 0),
+    ← successProb_eq_sum]
+
+-- The recursion of the success probability.
+private theorem successProb_succ (p : ℝ) (H : ℕ) :
+    successProb m p (H + 1) = 1 - (1 - p * successProb m p H) ^ m := by
+  have hsum := (sum_treeLaw_and_nonneg (m := m) p (H + 1)).1
   have hfail : ∑ t : LabelledTree m (H + 1), treeLaw p (H + 1) t *
       (if (search (H + 1) t).isSome then 0 else 1) = (1 - p * successProb m p H) ^ m := by
     simp only [fail_succ]
     refine (sum_treeLaw_succ_mul_prod p H
       (fun _ x => if x.1 = true ∧ (search H x.2).isSome = true then 0 else 1)).trans ?_
-    rw [prod_const, card_univ, Fintype.card_fin]
-    congr 1
-    simp only [hone, mul_sub, mul_one, sum_sub_distrib, sum_weight_one]
-    rw [sum_weight p H (fun t => if (search H t).isSome = true then (1 : ℝ) else 0),
-      ← successProb_eq_sum]
+    simp only [sum_weight_fail, prod_const, card_univ, Fintype.card_fin]
   have hsplit : ∀ t : LabelledTree m (H + 1),
       treeLaw p (H + 1) t * (if (search (H + 1) t).isSome then 1 else 0) =
         treeLaw p (H + 1) t - treeLaw p (H + 1) t *
@@ -487,63 +492,41 @@ private theorem sum_weight_one_add (p : ℝ) (H : ℕ) (g : LabelledTree m H →
       1 + p * ∑ t, treeLaw p H t * g t := by
   simp only [mul_add, mul_one, sum_add_distrib, sum_weight_one, sum_weight]
 
--- The mean of a failure indicator of one candidate.
-private theorem sum_weight_fail (p : ℝ) (H : ℕ) :
-    ∑ x : Bool × LabelledTree m H,
-      weight p H x * (if x.1 = true ∧ (search H x.2).isSome = true then 0 else 1) =
-        1 - p * successProb m p H := by
-  have hone : ∀ x : Bool × LabelledTree m H,
-      (if x.1 = true ∧ (search H x.2).isSome = true then (0 : ℝ) else 1) =
-        1 - (if x.1 then (if (search H x.2).isSome then 1 else 0) else 0) := by
-    intro x
-    by_cases h1 : x.1 <;> by_cases h2 : (search H x.2).isSome <;> simp [h1, h2]
-  simp only [hone, mul_sub, mul_one, sum_sub_distrib, sum_weight_one]
-  rw [sum_weight p H (fun t => if (search H t).isSome = true then (1 : ℝ) else 0),
-    ← successProb_eq_sum]
+/-- **The weighted sum of a cost gated by the earlier candidates.** Let $m$ and $H$ be natural
+numbers, $p$ a real number, $S$ (the stopping predicate) a decidable predicate on pairs of a label
+and a labelled tree of depth $H$, and $g$ (the continuation cost) a real function of labelled trees
+of depth $H$. On a labelled tree of depth $H + 1$, each candidate $k$ of the first step such that
+$S$ fails at every earlier candidate costs $1$ plus, when $k$ is right, $g$ of the tree below $k$.
+With the weights `treeLaw` and `weight` for $p$, the weighted sum of the total cost is
+$(1 + p G) \sum_{k<m} r^k$, where $G$ is the weighted sum of $g$ and $r$ is the total weight of the
+pairs at which $S$ fails. -/
+private theorem expectation_sum_ite_forall (p : ℝ) (H : ℕ) (S : Bool × LabelledTree m H → Prop)
+    [DecidablePred S] (g : LabelledTree m H → ℝ) :
+    expectation (treeLaw p (H + 1)) (fun t : Fin m → Bool × LabelledTree m H => ∑ k,
+        if ∀ j < k, ¬S (t j) then 1 + (if (t k).1 then g (t k).2 else 0) else 0) =
+      (1 + p * expectation (treeLaw p H) g) *
+        ∑ k ∈ range m, (∑ x, weight p H x * (if S x then 0 else 1)) ^ k := by
+  simp only [expectation, mul_sum (s := (univ : Finset (Fin m)))]
+  rw [sum_comm, ← Fin.sum_univ_eq_sum_range, mul_sum]
+  refine sum_congr rfl fun k _ => ?_
+  refine (sum_congr rfl fun t _ => congrArg (treeLaw p (H + 1) t * ·)
+    (ite_forall_eq_prod S (fun x => 1 + if x.1 then g x.2 else 0) k t)).trans ?_
+  refine (sum_treeLaw_succ_mul_prod p H (fun j x => if j < k then (if S x then 0 else 1)
+    else if j = k then 1 + (if x.1 then g x.2 else 0) else 1)).trans ?_
+  rw [mul_comm, ← prod_ite_lt k]
+  refine prod_congr rfl fun j _ => ?_
+  split_ifs
+  · rfl
+  · exact sum_weight_one_add p H g
+  · simp only [mul_one, sum_weight_one]
 
 -- The recursion of the mean number of checks.
 private theorem meanChecks_succ (p : ℝ) (H : ℕ) :
     meanChecks m p (H + 1) =
       (1 + p * meanChecks m p H) * ∑ k ∈ range m, (1 - p * successProb m p H) ^ k := by
-  have h1 : meanChecks m p (H + 1) = ∑ k : Fin m, ∑ t : LabelledTree m (H + 1),
-      treeLaw p (H + 1) t *
-        (if ∀ j < k, ¬((t j).1 = true ∧ (search H (t j).2).isSome = true) then
-          1 + (if (t k).1 then (checks H (t k).2 : ℝ) else 0) else 0) := by
-    unfold meanChecks expectation
-    simp only [checks_succ_cast, mul_sum]
-    rw [sum_comm]
-  have hterm : ∀ k : Fin m, ∑ t : LabelledTree m (H + 1), treeLaw p (H + 1) t *
-      (if ∀ j < k, ¬((t j).1 = true ∧ (search H (t j).2).isSome = true) then
-        1 + (if (t k).1 then (checks H (t k).2 : ℝ) else 0) else 0) =
-      (1 - p * successProb m p H) ^ (k : ℕ) * (1 + p * meanChecks m p H) := by
-    intro k
-    have hprod : ∀ t : LabelledTree m (H + 1), treeLaw p (H + 1) t *
-        (if ∀ j < k, ¬((t j).1 = true ∧ (search H (t j).2).isSome = true) then
-          1 + (if (t k).1 then (checks H (t k).2 : ℝ) else 0) else 0) =
-        treeLaw p (H + 1) t * ∏ j, (fun j (x : Bool × LabelledTree m H) =>
-          if j < k then (if x.1 = true ∧ (search H x.2).isSome = true then 0 else 1)
-          else if j = k then 1 + (if x.1 then (checks H x.2 : ℝ) else 0) else 1) j (t j) :=
-      fun t => by
-        congr 1
-        exact ite_forall_eq_prod (fun x : Bool × LabelledTree m H =>
-          x.1 = true ∧ (search H x.2).isSome = true)
-          (fun x => 1 + (if x.1 then (checks H x.2 : ℝ) else 0)) k t
-    rw [sum_congr rfl fun t _ => hprod t]
-    refine (sum_treeLaw_succ_mul_prod p H (fun j x =>
-      if j < k then (if x.1 = true ∧ (search H x.2).isSome = true then 0 else 1)
-      else if j = k then 1 + (if x.1 then (checks H x.2 : ℝ) else 0) else 1)).trans ?_
-    rw [← prod_ite_lt k]
-    refine prod_congr rfl fun j _ => ?_
-    by_cases hji : j < k
-    · simp only [hji, ↓reduceIte]
-      exact sum_weight_fail p H
-    · by_cases hj : j = k
-      · simp only [hj, ↓reduceIte, lt_self_iff_false]
-        exact sum_weight_one_add p H (fun t => (checks H t : ℝ))
-      · simp only [hji, hj, ↓reduceIte, mul_one]
-        exact sum_weight_one p H
-  rw [h1, sum_congr rfl fun k _ => hterm k, ← sum_mul, mul_comm,
-    Fin.sum_univ_eq_sum_range (fun k => (1 - p * successProb m p H) ^ k) m]
+  simp only [meanChecks, checks_succ_cast, ← sum_weight_fail]
+  exact expectation_sum_ite_forall p H
+    (fun x => x.1 = true ∧ (search H x.2).isSome = true) (fun t => (checks H t : ℝ))
 
 -- No checks at depth zero.
 private theorem meanChecks_zero (p : ℝ) : meanChecks m p 0 = 0 := by
@@ -621,34 +604,14 @@ private theorem expectation_expandAll (p : ℝ) (H : ℕ) :
   induction H with
   | zero => simp [expectation, expandAll]
   | succ H ih =>
-    have hcast : ∀ t : LabelledTree m (H + 1), (expandAll (H + 1) t : ℝ) =
-        ∑ k : Fin m, ∏ j, (if j = k then 1 + (if (t j).1 then (expandAll H (t j).2 : ℝ) else 0)
-          else 1) := by
-      intro t
-      simp only [expandAll, Nat.cast_sum]
-      refine sum_congr rfl fun k _ => ?_
-      rw [Fintype.prod_ite_eq']
-      split_ifs <;> simp
-    simp only [expectation, hcast, mul_sum]
-    rw [sum_comm]
-    have hterm : ∀ k : Fin m, ∑ t : LabelledTree m (H + 1), treeLaw p (H + 1) t *
-        ∏ j, (if j = k then 1 + (if (t j).1 then (expandAll H (t j).2 : ℝ) else 0) else 1) =
-        1 + p * (m * ∑ h ∈ range H, ((m : ℝ) * p) ^ h) := by
-      intro k
-      refine (sum_treeLaw_succ_mul_prod p H (fun j x =>
-        if j = k then 1 + (if x.1 then (expandAll H x.2 : ℝ) else 0) else 1)).trans ?_
-      rw [Fintype.prod_eq_single k fun j hj => ?_]
-      · simp only [↓reduceIte]
-        rw [← ih]
-        exact sum_weight_one_add p H (fun t => (expandAll H t : ℝ))
-      · simp only [hj, ↓reduceIte, mul_one]
-        exact sum_weight_one p H
-    rw [sum_congr rfl fun k _ => hterm k, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul,
-      sum_range_succ']
-    simp only [pow_succ', pow_zero, mul_add, mul_one, mul_sum]
-    rw [add_comm]
-    congr 1
-    exact sum_congr rfl fun h _ => by ring
+    have h := expectation_sum_ite_forall p H (fun _ : Bool × LabelledTree m H => False)
+      (fun t => (expandAll H t : ℝ))
+    simp only [not_false_eq_true, implies_true, ↓reduceIte, mul_one, sum_weight_one, one_pow,
+      sum_const, card_range, nsmul_eq_mul, ih] at h
+    simp only [expandAll, Nat.cast_sum, Nat.cast_add, Nat.cast_one, Nat.cast_ite, Nat.cast_zero]
+    refine h.trans ?_
+    simp only [sum_range_succ', pow_succ, ← sum_mul]
+    ring
 
 /-- **When every label is right with probability $0 < p \le 1$, independently of the others,
 depth-first search checks at most $H/p$ candidates on average, whatever $m$ is.** For natural
