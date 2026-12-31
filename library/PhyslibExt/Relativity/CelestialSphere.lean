@@ -5,28 +5,79 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 module
 
-public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.Calculus.FDeriv.Basic
-public import Mathlib.Analysis.Matrix.PosDef
+public import PhyslibExt.Relativity.CelestialSphere.Conformal
+public import PhyslibExt.Relativity.CelestialSphere.Cover
+public import PhyslibExt.Relativity.CelestialSphere.Isometries
+public import PhyslibExt.Relativity.CelestialSphere.Spinors
 public import Mathlib.LinearAlgebra.Projectivization.Action
-public import Mathlib.LinearAlgebra.UnitaryGroup
-public import Mathlib.Topology.Algebra.Projectivization
-public import Physlib.Relativity.LorentzGroup.Restricted.Basic
 
 /-!
 # The celestial sphere and the restricted Lorentz group
 
-We use the section of the future light cone at time one. The sign of the imaginary part
-in the upper right entry of the Hermitian matrix fixes the spinor convention.
+Restricted Lorentz transformations act by orientation-preserving Möbius maps on future rays.
+
+## i. Overview
+
+Represent future null rays by their time-one section. The spinor chart identifies these
+directions with complex lines, including the line at infinity. The matrix identity for the
+spin cover transports a spinor factor without any division by an affine coordinate. The
+resulting action agrees with time normalization of the Lorentz image on every ray.
+
+The conformality assertion concerns the ambient derivative restricted to each tangent plane.
+The witnessing proper rotation also takes the source normal to the target normal. For positive
+definite spin matrices, preservation of every dot product forces the identity.
+
+## ii. Key results
+
+- `LorentzGroup.celestialSphere_mobius` combines the spinor correspondence, the group
+  isomorphism, equivariance, oriented conformality and the two isometry tests.
+
+## iii. Table of contents
+
+- A. Conjugation transports the spinor line
+- B. The action on the whole celestial sphere
+
+## iv. References
+
+- [R. Penrose and W. Rindler, *Spinors and Space-Time*, vol. 1
+  (Chapter 1, pp. 8–10, (1.2.2)–(1.2.3) and (1.2.6))][penroseRindler1984spinors1].
+  These pages of the published excerpt give the time sections and north-pole chart.
+  The note on p. 10 cautions that this chart reverses the outward orientation.
+  We compare the orientations of the two tangent planes directly.
+- [B. Oblak, *From the Lorentz group to the celestial sphere*
+  (v3, §2.3.2 (2.22)–(2.27), §3 (3.23)–(3.25),
+  §4.2.3 (4.8), §4.3.1 (4.9))][oblak1508celestialv3].
+  The leading angular term in (4.8) uses incoming rays and a south-pole chart.
+  We derive the formulas below for future rays and upper entry `x + iy`.
+- [R. Penrose, *The apparent shape of a relativistically moving sphere*
+  (p. 138, spinor argument)][penrose1959apparent] relates past null directions to
+  spinor lines with coordinate `-b/a`. The original declaration below retains its
+  source annotations. The passages checked for this proof are listed here.
 -/
 
 open Matrix
 open scoped MatrixGroups LinearAlgebra.Projectivization ComplexOrder
 
 namespace LorentzGroup
+
+open CelestialSphere
+
+/-! ## A. Conjugation transports the spinor line -/
+
+private lemma mapped_ray (A : SL(2, ℂ)) (L : restricted 3)
+    (hx : ∀ k : Event, X (L.1.1 *ᵥ k) = A.1 * X k * A.1ᴴ) (p : Sky) :
+    ∃ r : ℝ, 0 < r ∧ L.1.1 *ᵥ ray p.val = r • ray (chart.symm (A • chart p)).val := by
+  obtain ⟨ξ, hξ, he, _⟩ := factor_ray p 1 one_pos
+  rw [chart_of_factor p 1 one_pos hξ he, Projectivization.smul_mk]
+  rw [one_smul] at he
+  obtain ⟨r, hr, hy⟩ := factor_of_chart (A • ξ) ((smul_ne_zero_iff_ne A).mpr hξ)
+  refine ⟨r, hr, X_injective ?_⟩
+  rw [hx, he, mul_vecMulVec, vecMulVec_mul, ← star_mulVec]
+  exact hy.symm
+
+/-! ## B. The action on the whole celestial sphere -/
 
 local notation "S²" => {p : Fin 3 → ℝ // p ⬝ᵥ p = 1}
 local notation "Event" => (Fin 1 ⊕ Fin 3 → ℝ)
@@ -56,7 +107,7 @@ Source: [R. Penrose, *The apparent shape of a relativistically moving sphere*
 Source: [B. Oblak, *From the Lorentz group to the celestial sphere* (v3, §2.3.2 (2.22),
 §3 (3.23)–(3.24), §4.2.3 (4.8) and the following remark; different sign and projection
 conventions)][oblak1508celestialv3] (not read; unverified). -/
-theorem_wanted celestialSphere_mobius :
+public theorem celestialSphere_mobius :
     let ray (p : Fin 3 → ℝ) : Event := Sum.elim (fun _ => 1) p
     let X (k : Event) : Matrix (Fin 2) (Fin 2) ℂ :=
       let t := k (.inl 0)
@@ -92,6 +143,27 @@ theorem_wanted celestialSphere_mobius :
       (∀ A : SL(2, ℂ), A.1 ∈ unitaryGroup (Fin 2) ℂ →
         ∃ R : specialOrthogonalGroup (Fin 3) ℝ, ∀ p : S², (act (Λ A) p).val = R.1 *ᵥ p.val) ∧
       (∀ A : SL(2, ℂ), A.1.PosDef → A ≠ 1 → ∃ p q : S²,
-        (act (Λ A) p).val ⬝ᵥ (act (Λ A) q).val ≠ p.val ⬝ᵥ q.val)
+        (act (Λ A) p).val ⬝ᵥ (act (Λ A) q).val ≠ p.val ⬝ᵥ q.val) := by
+  intro ray' X' direction'
+  obtain ⟨Λ, φ, hsurj, hker, hX, hφ⟩ := exists_cover
+  refine ⟨det_X, chart, Λ, φ, ?_⟩
+  intro act
+  have horbit (L : restricted 3) (p : Sky) :
+      ∃ r : ℝ, 0 < r ∧ L.1.1 *ᵥ ray p.val = r • ray (act L p).val := by
+    obtain ⟨A, rfl⟩ := hsurj L
+    unfold act
+    rw [hφ, Matrix.ProjectiveSpecialLinearGroup.smul_proj_mk]
+    exact mapped_ray A (Λ A) (hX A) p
+  refine ⟨?_, hsurj, hker, hX, hφ, ?_, ?_, ?_⟩
+  · intro p t ht
+    obtain ⟨ξ, hξ, hx, hu, hp, hc⟩ := factor_ray p t ht
+    exact ⟨ξ, hξ, hx, chart_of_factor p t ht hξ hx, hu, hp, hc⟩
+  · intro L p
+    obtain ⟨r, hr, he⟩ := horbit L p
+    exact ⟨⟨r, hr, he⟩, conformal L p (act L p) r hr he⟩
+  · intro A
+    exact unitary_action A (Λ A) (act (Λ A)) (hX A) (horbit (Λ A))
+  · intro A
+    exact posDef_changes_dot A (Λ A) (act (Λ A)) (hX A) (horbit (Λ A))
 
 end LorentzGroup
