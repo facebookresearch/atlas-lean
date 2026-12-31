@@ -12,8 +12,8 @@ public import Mathlib.Data.Finset.Powerset
 public import MathlibExt.Combinatorics.Shamir.Avoidance
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Nat.Choose.Sum
@@ -203,60 +203,10 @@ end
 /-! ## Quadratic and large-deviation bounds for hypergeometric tails -/
 
 section
-open Real Set Finset
+open Real Finset
 
-private lemma chernoff_rate_lower {x : ℝ} (hx : -1 < x) :
-    3 * x ^ 2 / (2 * (3 + x)) ≤ (1 + x) * log (1 + x) - x := by
-  let f := fun y : ℝ => (1 + y) * log (1 + y) - y - 3 * y ^ 2 / (2 * (3 + y))
-  let g := fun y : ℝ => log (1 + y) - 3 / 2 + 27 / (2 * (3 + y) ^ 2)
-  let h := fun y : ℝ => (1 + y)⁻¹ - 27 / (3 + y) ^ 3
-  have hfg (y : ℝ) (hy : -1 < y) : HasDerivAt f (g y) y := by
-    have h₁ : (1 + y) ≠ 0 := by linarith
-    have h₃ : (3 + y) ≠ 0 := by linarith
-    have d := (hasDerivAt_id y).const_add 1
-    have dq := (((hasDerivAt_id y).pow 2).const_mul 3).div
-      (((hasDerivAt_id y).const_add 3).const_mul 2) (by dsimp; positivity)
-    convert (((d.mul (d.log h₁)).sub (hasDerivAt_id y)).sub dq) using 1 <;> try rfl
-    dsimp [g]
-    field_simp
-    ring
-  have hgh (y : ℝ) (hy : -1 < y) : HasDerivAt g (h y) y := by
-    have h₁ : (1 + y) ≠ 0 := by linarith
-    have h₃ : (3 + y) ≠ 0 := by linarith
-    have d := ((hasDerivAt_id y).const_add 1).log h₁
-    have dq := (hasDerivAt_const y (27 : ℝ)).div
-      ((((hasDerivAt_id y).const_add 3).pow 2).const_mul 2) (by dsimp; positivity)
-    convert (d.sub_const (3 / 2) |>.add dq) using 1 <;> try rfl
-    dsimp [h]
-    field_simp
-    ring
-  have hh (y : ℝ) (hy : -1 < y) : 0 ≤ h y := by
-    have hy₁ : 0 < 1 + y := by linarith
-    have hy₃ : 0 < 3 + y := by linarith
-    dsimp [h]
-    field_simp
-    nlinarith [mul_nonneg (sq_nonneg y) (show 0 ≤ 9 + y by linarith)]
-  have hconv : ConvexOn ℝ (Ioi (-1)) f := convexOn_of_hasDerivWithinAt2_nonneg (convex_Ioi _)
-    (fun y hy => (hfg y hy).continuousAt.continuousWithinAt)
-    (fun y hy => (hfg y (interior_subset hy)).hasDerivWithinAt)
-    (fun y hy => (hgh y (interior_subset hy)).hasDerivWithinAt)
-    (fun y hy => hh y (interior_subset hy))
-  have hg₀ : g 0 = 0 := by norm_num [g]
-  have h₀ : HasDerivAt f 0 0 := by simpa only [hg₀] using hfg 0 (by norm_num)
-  have hf₀ : f 0 = 0 := by simp [f]
-  have hmin : 0 ≤ f x := by
-    rcases lt_trichotomy x 0 with hx' | rfl | hx'
-    · have hd := hconv.slope_le_of_hasDerivAt hx (by norm_num : -1 < (0 : ℝ)) hx' h₀
-      rw [slope_def_field, hf₀] at hd
-      have he := (div_le_iff₀ (sub_pos.mpr hx')).mp hd
-      linarith
-    · exact hf₀.ge
-    · have hd := hconv.le_slope_of_hasDerivAt (by norm_num : -1 < (0 : ℝ)) hx hx' h₀
-      rw [slope_def_field, hf₀, sub_zero, sub_zero] at hd
-      simpa using (le_div_iff₀ hx').mp hd
-  exact sub_nonneg.mp hmin
-
--- The lower-tail exponent can drop the cubic correction.
+-- For `A ⊆ U`, `0 < |U|`, `k ≤ |U|`, `μ = k |A| / |U|` and `0 ≤ d < 1`, the lower-tail exponent is
+-- at least `μ d ^ 2 / 2`, by `sinh x ≤ x` at `x = log (1 - d) ≤ 0`.
 private lemma marked_lower_gaussian {α : Type*} [DecidableEq α] {A U : Finset α} (hA : A ⊆ U)
     (hu : 0 < U.card) {k : ℕ} (hk : k ≤ U.card) {μ d : ℝ} (hμ : μ = k * (A.card / (U.card : ℝ)))
     (hd : 0 ≤ d) (hd' : d < 1) :
@@ -265,12 +215,10 @@ private lemma marked_lower_gaussian {α : Type*} [DecidableEq α] {A U : Finset 
   apply (marked_lower_tail hA hu hk hμ hd hd').trans
   apply exp_le_exp.mpr
   apply mul_le_mul_of_nonpos_left _ (neg_nonpos.mpr (by rw [hμ]; positivity))
-  have h := chernoff_rate_lower (by linarith : -1 < -d)
-  simp only [← sub_eq_add_neg, sub_neg_eq_add, neg_sq] at h
-  apply le_trans _ h
-  have h₃ : 0 < 3 - d := by linarith
-  field_simp
-  nlinarith [mul_nonneg hd (sq_nonneg d)]
+  have hpos : 0 < 1 - d := by linarith
+  have h := sinh_le_self_iff.mpr (log_nonpos hpos.le (by linarith))
+  rw [sinh_log hpos] at h
+  linear_combination (1 - d) * h + mul_inv_cancel₀ hpos.ne' / 2
 
 end
 
