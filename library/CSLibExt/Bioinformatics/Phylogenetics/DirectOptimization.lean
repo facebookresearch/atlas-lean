@@ -625,36 +625,6 @@ private theorem setDist_comm (hsymm : ∀ x y, d x y = d y x) (X Y : Finset (Opt
 private theorem setDist_singleton (a b : Option α) : setDist d {a} {b} = d a b := by
   simp [setDist]
 
-private theorem setDist_eq_zero_of_mem (hself : ∀ x, d x x = 0) {X : Finset (Option α)}
-    (h : none ∈ X) : setDist d X {none} = 0 :=
-  Nat.eq_zero_of_le_zero ((setDist_le h (Finset.mem_singleton_self _)).trans (hself none).le)
-
-private theorem seqDist_nil_cons (b : α) (ys : List α) :
-    seqDist d [] (b :: ys) = seqDist d [] ys + d (some b) none := by
-  simp only [seqDist, nwCost_nil_left, List.map_cons, List.sum_cons]
-  ring
-
-private theorem seqDist_cons_nil (a : α) (xs : List α) :
-    seqDist d (a :: xs) [] = seqDist d xs [] + d (some a) none := by
-  simp only [seqDist, nwCost_nil_right, List.map_cons, List.sum_cons]
-  ring
-
-private theorem seqDist_cons_cons (a b : α) (xs ys : List α) :
-    seqDist d (a :: xs) (b :: ys) =
-      min (min (seqDist d xs ys + d (some a) (some b)) (seqDist d xs (b :: ys) + d (some a) none))
-        (seqDist d (a :: xs) ys + d (some b) none) :=
-  nwCost_cons_cons _ _ a b xs ys
-
-private theorem ragDist_nil_cons (Y : Finset (Option α)) (B : List (Finset (Option α))) :
-    ragDist d [] (Y :: B) = ragDist d [] B + setDist d Y {none} := by
-  simp only [ragDist, nwCost_nil_left, List.map_cons, List.sum_cons, ragIndelCost]
-  ring
-
-private theorem ragDist_cons_nil (X : Finset (Option α)) (A : List (Finset (Option α))) :
-    ragDist d (X :: A) [] = ragDist d A [] + setDist d X {none} := by
-  simp only [ragDist, nwCost_nil_right, List.map_cons, List.sum_cons, ragIndelCost]
-  ring
-
 /-- **The edit distance is symmetric.** Let $d$ be a pseudometric with natural-number values on
 letters and indels: $d(x, x) = 0$, $d(x, y) = d(y, x)$ and $d(x, z) \le d(x, y) + d(y, z)$. Then its
 edit distance of sequences satisfies $e(x, y) = e(y, x)$ for all sequences $x, y$.
@@ -692,6 +662,20 @@ private theorem seqDist_step (d : PseudoMetric (Option α) ℕ) (a b : Option α
   · rw [List.reduceOption_cons_of_some, List.reduceOption_cons_of_some]
     exact nwCost_cons_cons_le _ _ x y _ _
 
+/-- Let `d` be a function with natural-number values on pairs of letters and indels such that
+`d none none = 0`. If `cs` chooses one element from each set of the RAG `A`, then the indel costs of
+the sets of `A` add up to at most the indel costs of the letters in `cs`. -/
+private theorem sum_ragIndelCost_le (h0 : d none none = 0) {cs : List (Option α)}
+    {A : List (Finset (Option α))} (h : List.Forall₂ (fun o X => o ∈ X) cs A) :
+    (A.map (ragIndelCost d)).sum ≤ (cs.reduceOption.map fun a => (d (some a) none : ℤ)).sum := by
+  induction h with
+  | nil => simp
+  | @cons o X cs A ho _ ih =>
+    have := setDist_le (d := d) ho (Finset.mem_singleton_self none)
+    rcases o with _ | a <;>
+      simp only [List.reduceOption_cons_of_none, List.reduceOption_cons_of_some, List.map_cons,
+        List.sum_cons, ragIndelCost] at ih ⊢ <;> omega
+
 private theorem ragDist_le_seqDist_aux (d : PseudoMetric (Option α) ℕ) :
     ∀ {cA : List (Option α)} {A : List (Finset (Option α))},
       List.Forall₂ (fun o X => o ∈ X) cA A →
@@ -702,61 +686,25 @@ private theorem ragDist_le_seqDist_aux (d : PseudoMetric (Option α) ℕ) :
   induction hA with
   | nil =>
     intro cB B hB
-    induction hB with
-    | nil => simp [ragDist, seqDist, nwCost_nil_left]
-    | @cons o Y cB B ho hB ih =>
-      rw [ragDist_nil_cons]
-      rcases o with _ | v
-      · rw [List.reduceOption_cons_of_none, setDist_eq_zero_of_mem d.refl ho]
-        simpa using ih
-      · rw [List.reduceOption_cons_of_some, List.reduceOption_nil, seqDist_nil_cons]
-        have := setDist_le (d := d) ho (Finset.mem_singleton_self none)
-        rw [List.reduceOption_nil] at ih
-        omega
+    simpa only [ragDist, seqDist, List.reduceOption_nil, nwCost_nil_left] using
+      sum_ragIndelCost_le (d.refl none) hB
   | @cons o X cA A ho hA ihA =>
     intro cB B hB
     induction hB with
     | nil =>
-      rw [ragDist_cons_nil]
-      rcases o with _ | u
-      · rw [List.reduceOption_cons_of_none, setDist_eq_zero_of_mem d.refl ho]
-        simpa using ihA List.Forall₂.nil
-      · rw [List.reduceOption_cons_of_some, List.reduceOption_nil, seqDist_cons_nil]
-        have := setDist_le (d := d) ho (Finset.mem_singleton_self none)
-        have := ihA List.Forall₂.nil
-        rw [List.reduceOption_nil] at this
-        omega
+      simpa only [ragDist, seqDist, List.reduceOption_nil, nwCost_nil_right] using
+        sum_ragIndelCost_le (d.refl none) (.cons ho hA)
     | @cons o' Y cB B ho' hB ihB =>
-      rcases o with _ | u
-      · rw [List.reduceOption_cons_of_none]
-        have h1 := nwCost_cons_left_le (ragSubCost d) (ragIndelCost d) X A (Y :: B)
-        have h2 := ihA (List.Forall₂.cons ho' hB)
-        have h3 := setDist_eq_zero_of_mem d.refl ho
-        simp only [ragDist, ragIndelCost] at h1 h2 ⊢
-        rw [h3] at h1
-        push_cast at h1
+      have h0 := d.refl none
+      have e1 := ihA hB
+      have e2 := ihA (.cons ho' hB)
+      have s1 := setDist_le (d := d) ho ho'
+      have s2 := setDist_le (d := d) ho (Finset.mem_singleton_self none)
+      have s3 := setDist_le (d := d) ho' (Finset.mem_singleton_self none)
+      rcases o with _ | u <;> rcases o' with _ | v <;>
+        simp only [ragDist, seqDist, ragSubCost, ragIndelCost, nwCost_cons_cons,
+          List.reduceOption_cons_of_none, List.reduceOption_cons_of_some] at e1 e2 ihB ⊢ <;>
         omega
-      · rcases o' with _ | v
-        · rw [List.reduceOption_cons_of_none]
-          have h1 := nwCost_cons_right_le (ragSubCost d) (ragIndelCost d) Y (X :: A) B
-          have h3 := setDist_eq_zero_of_mem d.refl ho'
-          simp only [ragDist, ragIndelCost] at h1 ihB ⊢
-          rw [h3] at h1
-          push_cast at h1
-          omega
-        · rw [List.reduceOption_cons_of_some, List.reduceOption_cons_of_some, seqDist_cons_cons]
-          have h1 := nwCost_cons_cons_le (ragSubCost d) (ragIndelCost d) X Y A B
-          have h2 := nwCost_cons_left_le (ragSubCost d) (ragIndelCost d) X A (Y :: B)
-          have h3 := nwCost_cons_right_le (ragSubCost d) (ragIndelCost d) Y (X :: A) B
-          have e1 := ihA hB
-          have e2 := ihA (List.Forall₂.cons ho' hB)
-          rw [List.reduceOption_cons_of_some] at e2
-          have s1 := setDist_le (d := d) ho ho'
-          have s2 := setDist_le (d := d) ho (Finset.mem_singleton_self none)
-          have s3 := setDist_le (d := d) ho' (Finset.mem_singleton_self none)
-          simp only [ragDist, ragSubCost, ragIndelCost] at h1 h2 h3 e1 e2 ihB ⊢
-          rw [List.reduceOption_cons_of_some] at ihB
-          refine le_min (le_min ?_ ?_) ?_ <;> omega
 
 /-- **Sequences in RAGs are no closer than the RAGs.** Let $d$ be a pseudometric with natural-number
 values on letters and indels: $d(x, x) = 0$, $d(x, y) = d(y, x)$ and
@@ -1062,19 +1010,14 @@ section Feasibility
 
 variable {d}
 
-private theorem reduceOption_of_forall₂_singleton :
-    ∀ (s : List α) (cs : List (Option α)),
-      List.Forall₂ (fun o X => o ∈ X) cs (s.map fun a => ({some a} : Finset (Option α))) →
-      cs.reduceOption = s
-  | [], cs, h => by
-    simp only [List.map_nil, List.forall₂_nil_right_iff] at h
-    subst h
-    rfl
-  | a :: s, cs, h => by
-    simp only [List.map_cons, List.forall₂_cons_right_iff] at h
-    obtain ⟨o, cs', ho, hcs', rfl⟩ := h
-    obtain rfl : o = some a := Finset.mem_singleton.mp ho
-    rw [List.reduceOption_cons_of_some, reduceOption_of_forall₂_singleton s cs' hcs']
+private theorem reduceOption_of_forall₂_singleton (s : List α) (cs : List (Option α))
+    (h : List.Forall₂ (fun o X => o ∈ X) cs (s.map fun a => ({some a} : Finset (Option α)))) :
+    cs.reduceOption = s := by
+  have h' : List.Forall₂ (· = ·) cs (s.map some) := by
+    simpa only [List.forall₂_map_right_iff, Finset.mem_singleton] using h
+  rw [List.forall₂_eq_eq_eq] at h'
+  rw [h', List.reduceOption, List.filterMap_map]
+  exact List.filterMap_some
 
 /-- The labelling with `xs` at the root and the labellings `χl`, `χr` on the two subtrees. -/
 private def joinLabelling (xs : List α) (χl χr : List Bool → List α) : List Bool → List α
