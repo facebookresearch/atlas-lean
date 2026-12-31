@@ -14,8 +14,6 @@ $$
 \mathbb{P}\Big(R_{1,2} \ge \min\big(R_{1,3},\, R_{2,3}\big)\Big) = 1.
 $$
 
-Moreover, together with Dovbysh–Sudakov representation, ultrametricity forces the Gibbs overlap distribution to coincide with a Ruelle probability cascade (hierarchical tree of pure states), which in turn yields the matching Aizenman–Sims–Starr cavity lower bound completing the proof of the Parisi formula for general mixed $p$-spin models.
-
 ## Depends on
 
 - [Ghirlanda–Guerra overlap identities](ghirlanda-guerra-identities.md): Ghirlanda–Guerra overlap identities
@@ -30,14 +28,14 @@ Moreover, together with Dovbysh–Sudakov representation, ultrametricity forces 
 - [Invariance under overlap reweighting](overlap-reweighting-invariance.md): the invariance principle used in the proof of random-measure ultrametricity
 - [Ultrametricity for random measures satisfying the Ghirlanda–Guerra identities](random-measure-ultrametricity.md)
 - [Dovbysh–Sudakov representation of weakly exchangeable overlap arrays](../spherical-parisi-and-cavity-bridge/dovbysh-sudakov-overlap-representation.md)
+- [The support of a measure on a hereditarily Lindelöf space is conull](../../../MeasureTheory/measures/regular-measures/support-membership-by-positive-mass-in-every-nei/support-of-a-measure-is-conull.md): upper bound for the norms of the replicas
+- [Cauchy–Schwarz inequality in an inner product space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): lower bound for these norms
 
 ## Background
 
 - [The Parisi formula for the SK model](../sherrington-kirkpatrick-model/tendsto-free-energy-parisi.md): Parisi formula for the Sherrington–Kirkpatrick model
-
-## Expansion
-
-- For each $n\ge 2$, show that almost surely the conditional law of $R_{1,n+1}$ given $R^n$ matches the [Ghirlanda–Guerra mixture](ghirlanda-guerra-identities.md) in every moment, including order zero. Extend the identity from powers to all bounded [measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) tests $\psi:[-1,1]\to\mathbb R$.
+- [Ruelle probability cascades](../spherical-parisi-and-cavity-bridge/ruelle-probability-cascades.md): random ultrametric overlap arrays
+- [Aizenman–Sims–Starr extended variational cavity principle](../spherical-parisi-and-cavity-bridge/aizenman-sims-starr-extended-variational-principle.md): a lower bound for the free energy by overlap structures
 
 ## Sources
 
