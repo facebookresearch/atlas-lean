@@ -16,8 +16,22 @@ values of `s_k` which are all `0`. Then (essentially) `z_j = e(j/n)`, where `e(x
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Complex.Norm
+public import MathlibExt.Analysis.VanishingPowerSumRuns.Interpolation
+import Mathlib.Order.Interval.Finset.Basic
+import Mathlib.Order.Interval.Finset.Nat
+
+/-!
+# Power sums with infinitely many runs of zeros
+
+The proof first establishes the two-run version for tuples with no
+distinctness hypothesis. The separation of the two starts is a common
+exponent for the entries. Applying the factorization to the later run
+ensures a positive start even when the tuple has a single entry.
+
+The even-degree phase is the constant term of the monic polynomial with
+these roots. A phase of one would make the distinguished root multiple.
+-/
 
 @[expose] public section
 
@@ -56,6 +70,34 @@ def vanishingPowerSumRunsConfiguration : Prop :=
   ∀ (n : ℕ) (z : Fin (n + 1) → ℂ), z 0 = 1 →
     {k : ℕ | ∀ j < n, ∑ i, z i ^ (k + j) = 0}.Infinite → IsTuranConfiguration z
 
+open Polynomial MathlibExt.Analysis.TuranRuns
+
+/-- Two distinct starts already force the configuration, including for the
+one-entry tuple whose runs are empty. -/
+theorem configuration_of_two_runs {n k l : ℕ} {z : Fin (n + 1) → ℂ}
+    (h0 : z 0 = 1) (hk : Run z k) (hl : Run z l) (hkl : k < l) :
+    IsTuranConfiguration z := by
+  have hu := norm_of_two_runs h0 hk hl hkl
+  have hs := nodes_shape h0 hl ((Nat.zero_le k).trans_lt hkl) hu
+  constructor
+  · intro ho
+    ext x
+    rw [← nodes_zero_iff, hs.1 ho]
+    simp [sub_eq_zero]
+  · intro he
+    have hshape := hs.2 he
+    refine ⟨(nodes z).eval 0, nodes_norm hu, ?_, ?_⟩
+    · intro h
+      have hn : (D (nodes z)).eval (z 0) ≠ 0 := by
+        rw [nodes_D, h0, one_mul]
+        exact cofactor_ne h0 hl 0
+      apply hn
+      rw [h0, hshape, D_mul, h]
+      simp
+    · ext x
+      rw [← nodes_zero_iff, congrArg (Polynomial.eval x) hshape]
+      simp [sub_eq_zero, mul_eq_zero]
+
 /--
 Resolved true: Tijdeman's published theorem treats distinct `z_1, …, z_N` with `z_1 = 1` (here
 `N = n + 1`): already two runs of `N - 1` vanishing power sums force the configuration (the `N`-th
@@ -74,6 +116,10 @@ circumscribed circle centred at the origin; first proved by Tijdeman, with an in
 Hu, Tang and Zhang in the comments (whose Proposition 1 removes Tijdeman's assumption that the z_i
 are distinct), https://www.erdosproblems.com/974.
 -/
-public theorem_wanted vanishingPowerSumRunsConfiguration_holds : vanishingPowerSumRunsConfiguration
+theorem vanishingPowerSumRunsConfiguration_holds : vanishingPowerSumRunsConfiguration := by
+  intro n z h0 hs
+  obtain ⟨k, hk, _⟩ := hs.exists_gt 0
+  obtain ⟨l, hl, hkl⟩ := hs.exists_gt k
+  exact configuration_of_two_runs h0 hk hl hkl
 
 end MathlibExt.Analysis.VanishingPowerSumRunsErdosProblem974Wanted
