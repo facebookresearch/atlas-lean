@@ -102,50 +102,13 @@ theorem parseFuel_tokens : ∀ (φ : Formula ℕ) (rest : List ℕ) (fuel : ℕ)
     (tokens φ).length ≤ fuel → parseFuel (fuel + 1) (tokens φ ++ rest) = some (φ, rest) := by
   intro φ
   induction φ with
-  | atom a => intro rest fuel _; simp [parseFuel, tokens, Nat.unpair_pair]
-  | top => intro rest fuel _; simp [parseFuel, tokens, Nat.unpair_pair]
-  | not φ ih =>
-    intro rest fuel hfuel
-    cases fuel with
-    | zero => simp only [tokens, List.length_cons] at hfuel; omega
-    | succ fuel' =>
-      have hφ : (tokens φ).length ≤ fuel' := by
-        simp only [tokens, List.length_cons] at hfuel; omega
-      unfold parseFuel
-      simp only [tokens, Nat.unpair_pair, List.cons_append, ih, hφ]
-  | and φ ψ ihφ ihψ =>
-    intro rest fuel hfuel
-    cases fuel with
-    | zero => simp only [tokens, List.length_cons, List.length_append] at hfuel; omega
-    | succ fuel' =>
-      have hφ : (tokens φ).length ≤ fuel' := by
-        simp only [tokens, List.length_cons, List.length_append] at hfuel; omega
-      have hψ : (tokens ψ).length ≤ fuel' := by
-        simp only [tokens, List.length_cons, List.length_append] at hfuel; omega
-      unfold parseFuel
-      simp only [tokens, Nat.unpair_pair, List.cons_append, List.append_assoc, ihφ, ihψ, hφ,
-        hψ]
-  | next φ ih =>
-    intro rest fuel hfuel
-    cases fuel with
-    | zero => simp only [tokens, List.length_cons] at hfuel; omega
-    | succ fuel' =>
-      have hφ : (tokens φ).length ≤ fuel' := by
-        simp only [tokens, List.length_cons] at hfuel; omega
-      unfold parseFuel
-      simp only [tokens, Nat.unpair_pair, List.cons_append, ih, hφ]
-  | «until» φ ψ ihφ ihψ =>
-    intro rest fuel hfuel
-    cases fuel with
-    | zero => simp only [tokens, List.length_cons, List.length_append] at hfuel; omega
-    | succ fuel' =>
-      have hφ : (tokens φ).length ≤ fuel' := by
-        simp only [tokens, List.length_cons, List.length_append] at hfuel; omega
-      have hψ : (tokens ψ).length ≤ fuel' := by
-        simp only [tokens, List.length_cons, List.length_append] at hfuel; omega
-      unfold parseFuel
-      simp only [tokens, Nat.unpair_pair, List.cons_append, List.append_assoc, ihφ, ihψ, hφ,
-        hψ]
+  | atom | top => simp [parseFuel, tokens]
+  | not | and | next | «until» =>
+    rintro rest (_ | fuel) hfuel <;>
+      simp only [tokens, List.length_cons, List.length_append] at hfuel
+    · omega
+    · unfold parseFuel
+      simp (disch := omega) only [tokens, List.cons_append, List.append_assoc, Nat.unpair_pair, *]
 
 /-- **Decoding inverts the token encoding.** Decoding the tokens of an LTL formula returns that
 formula. -/
@@ -158,47 +121,9 @@ theorem decodeList_tokens (φ : Formula ℕ) : decodeList (tokens φ) = some φ 
 list `rest`, then the list it read is the tokens of `φ` followed by `rest`. -/
 theorem tokens_append_of_parseFuel_eq_some : ∀ {fuel : ℕ} {xs : List ℕ} {φ : Formula ℕ}
     {rest : List ℕ}, parseFuel fuel xs = some (φ, rest) → tokens φ ++ rest = xs := by
-  intro fuel
-  induction fuel with
-  | zero => intro xs φ rest h; simp [parseFuel] at h
-  | succ fuel ih =>
-    intro xs φ rest h
-    rcases xs with _ | ⟨c, cs⟩
-    · simp [parseFuel] at h
-    have hc := Nat.pair_unpair c
-    simp only [parseFuel] at h
-    generalize Nat.unpair c = p at h hc
-    obtain ⟨k, a⟩ := p
-    subst hc
-    rcases k with _ | _ | _ | _ | _ | _ | k
-    -- an atom `Nat.pair 0 a`
-    · simp only [Option.some.injEq, Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      rfl
-    -- every other token except `Nat.pair k 0`, `1 ≤ k ≤ 5`, is rejected
-    all_goals rcases a with _ | a
-    all_goals simp only [reduceCtorEq] at h
-    -- truth
-    · simp only [Option.some.injEq, Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      rfl
-    -- the other connectives, whose arguments are read by the induction hypothesis
-    all_goals rcases hq : parseFuel fuel cs with _ | ⟨ψ, rest'⟩
-    all_goals simp only [hq, reduceCtorEq] at h
-    · simp only [Option.some.injEq, Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      simp [tokens, ih hq]
-    · rcases hq' : parseFuel fuel rest' with _ | ⟨χ, rest''⟩
-      all_goals simp only [hq', reduceCtorEq, Option.some.injEq, Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      simp [tokens, ih hq, ih hq']
-    · simp only [Option.some.injEq, Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      simp [tokens, ih hq]
-    · rcases hq' : parseFuel fuel rest' with _ | ⟨χ, rest''⟩
-      all_goals simp only [hq', reduceCtorEq, Option.some.injEq, Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      simp [tokens, ih hq, ih hq']
+  intro fuel xs φ rest h
+  -- one case per branch of the parser; `Nat.pair_unpair` restores the token read there
+  fun_induction parseFuel fuel xs generalizing φ rest <;> grind [tokens, Nat.pair_unpair]
 
 /-- **Decoding reads only token encodings.** If `decodeList l = some φ`, then `l` is the token
 list of `φ`. -/
