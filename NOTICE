@@ -59,6 +59,20 @@ Additional source notices
   graph pages of its declarations restate that statement. The pages under
   `graph/roadmap/Analysis/operator-algebras/` that cite the dataset take
   only cross-references from it.
+- *MSC2020-Mathematics Subject Classification System*, by the Associate Editors
+  of Mathematical Reviews and zbMATH, copyright 2020 Mathematical Reviews and
+  zbMATH (https://msc2020.org/MSC_2020.pdf). The document says: "Published under
+  a Creative Commons CC-BY-NC-SA license." It names no version of the license;
+  the current one is 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  Taken from it are the five-character subject codes, the codes of the classes
+  they belong to (such as 47A), the division of mathematics into those subjects,
+  their order and, where the plain name of a subject is one to three words long,
+  that name. They stand on the pages under `graph/roadmap/` that have a line
+  "Mathematics Subject Classification (MSC2020):" and in the `msc` fields of
+  `graph/taxonomy.json`. Changed: longer titles are reworded or shortened, some
+  subjects with several codes share one page, and codes for reference works,
+  teaching, history and for what fits no other code are left out. The
+  descriptions and the lists of results on these pages were written for ATLAS.
 - `openai/ten-proofs` (openai/ten-proofs, commit
   94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6), the Lean companion to OpenAI's
   *Ten Advances in Mathematics and Theoretical Computer Science*, by OpenAI,
