@@ -39,6 +39,24 @@ namespace MetaMathlibExt
 
 open Polynomial Finset
 
+-- For `C ≥ 0`, `s > 0` and `(1 + 1 / s) ^ d ≤ b`, the bound `C s ^ d ≤ b ^ s` gives
+-- `C n ^ d ≤ b ^ n` for every `n ≥ s`.
+private lemma mul_pow_le_pow_of_base {C b : ℝ} (hC : 0 ≤ C) {s n : ℕ} (d : ℕ) (hs : 0 < s)
+    (hb : (1 + 1 / (s : ℝ)) ^ d ≤ b) (h : C * (s : ℝ) ^ d ≤ b ^ s) (hn : s ≤ n) :
+    C * (n : ℝ) ^ d ≤ b ^ n := by
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hn
+  have hp : 0 ≤ 1 / (s : ℝ) := by positivity
+  calc
+    _ = C * s ^ d * (1 + j * (1 / (s : ℝ))) ^ d := by
+      rw [mul_assoc, ← mul_pow]; push_cast; field_simp
+    _ ≤ C * s ^ d * ((1 + 1 / (s : ℝ)) ^ j) ^ d := by
+      gcongr; exact one_add_mul_le_pow (by linarith) j
+    _ ≤ b ^ s * b ^ j := by
+      rw [pow_right_comm]
+      exact mul_le_mul h (pow_le_pow_left₀ (by positivity) hb j) (by positivity)
+        (h.trans' (by positivity))
+    _ = _ := (pow_add _ _ _).symm
+
 private lemma correction_bound {k : ℕ} (hk : 0 < k) :
     ((k : ℝ) + 1) ^ (k + 1) < 3 * ((k : ℝ) + 1) * (k : ℝ) ^ k := by
   have hp : 0 < (k : ℝ) := by positivity
@@ -52,12 +70,10 @@ private lemma positive_numerator {k : ℕ} (hk : 2 ≤ k) :
     0 < (2 : ℤ) ^ (k + 1) * (k : ℤ) ^ k - ((k : ℤ) + 1) ^ (k + 1) := by
   rcases hk.eq_or_lt with h | h
   · subst k; norm_num
-  have hpow : 3 * (k + 1) ≤ 2 ^ (k + 1) := by
-    induction k, h using Nat.le_induction with
-    | base => decide
-    | succ k h ih => rw [pow_succ]; omega
+  have h' : (3 : ℝ) * (k + 1 : ℝ) ≤ 2 ^ (k + 1) := by
+    simpa using mul_pow_le_pow_of_base (C := 3) (b := 2) (s := 4) (n := k + 1) (by norm_num) 1
+      (by decide) (by norm_num) (by norm_num) (by omega)
   apply sub_pos.mpr
-  have h' : (3 : ℝ) * (k + 1 : ℝ) ≤ 2 ^ (k + 1) := by exact_mod_cast hpow
   exact_mod_cast (correction_bound (show 0 < k by omega)).trans_le
     (mul_le_mul_of_nonneg_right h' (by positivity))
 
@@ -496,15 +512,6 @@ private lemma log_loss {X Y k : ℝ} (hk : 0 < k) (hp : 0 < Y) (hx : X ≤ Y)
   rw [log_div hp.ne' h.ne'] at ha
   linarith
 
-private lemma cube_le_two_pow {k : ℕ} (hk : 128 ≤ k) : (k + 1) ^ 3 ≤ 2 ^ k := by
-  induction k, hk using Nat.le_induction with
-  | base => decide
-  | succ k hk ih =>
-    rw [pow_succ 2 k]
-    have h' := Nat.pow_le_pow_left (show 4 * (k + 1 + 1) ≤ 5 * (k + 1) by omega) 3
-    rw [mul_pow, mul_pow] at h'
-    omega
-
 private lemma logarithmic_equation {k n t : ℕ} {M A : ℤ} (hk : 128 ≤ k) (hn : 2 ≤ n)
     (hu : n ≤ (k + 1) ^ 2) (hi : (n : ℤ) = (t + 1 : ℤ) * (k + 1 : ℤ) + M - 3 * t + 2)
     (he : A * ((k : ℤ) - 1) ^ 2 = 2 ^ (k + 1) * (k : ℤ) ^ k - ((k : ℤ) + 1) ^ (k + 1))
@@ -515,7 +522,10 @@ private lemma logarithmic_equation {k n t : ℕ} {M A : ℤ} (hk : 128 ≤ k) (h
   have hp : 0 < (k : ℝ) := by linarith
   have hp' : 0 < (k : ℝ) - 1 := by linarith
   let N := (2 : ℝ) ^ (k + 1) * (k : ℝ) ^ k
-  have hpow : ((k : ℝ) + 1) ^ 3 ≤ 2 ^ k := by exact_mod_cast cube_le_two_pow hk
+  have hpow : ((k : ℝ) + 1) ^ 3 ≤ 2 ^ k := by
+    have h := mul_pow_le_pow_of_base (C := 2) (b := 2) (s := 128) (n := k + 1) (by norm_num) 3
+      (by decide) (by norm_num) (by norm_num) (by omega)
+    rw [pow_succ 2 k] at h; push_cast at h; linarith only [h]
   have hm : ((n - 2 : ℕ) : ℝ) ≤ ((k : ℝ) + 1) ^ 2 := by
     exact_mod_cast (Nat.sub_le n 2).trans hu
   have ha : (A : ℝ) ≤ 2 ^ (n - 2) := by exact_mod_cast hf.1
@@ -559,23 +569,18 @@ private lemma log_trap {k H x : ℝ} (hk : 128 ≤ k) (hH : 0 < H) (hH' : H ≤ 
     (k - H) * (k - 2) + 1 ≤ x * k ∧ x * H ≤ (k - H) * (k - 2) + 8 := by
   have hp : 0 < k := by linarith
   have h1 : 0 < k - 1 := by linarith
-  have lower (a b : ℝ) (ha : 0 < a) (hb : 0 < b) : (a - b) / a ≤ log (a / b) := by
-    have hl := one_sub_inv_le_log_of_pos (div_pos ha hb)
-    rw [sub_div, div_self ha.ne']
-    rwa [inv_div] at hl
-  have upper (a b : ℝ) (ha : 0 < a) (hb : 0 < b) : log (a / b) ≤ (a - b) / b := by
-    rw [sub_div, div_self hb.ne']
-    exact log_le_sub_one_of_pos (div_pos ha hb)
+  have hlog (b : ℝ) (hb : 0 < b) : (k - b) / k ≤ log (k / b) ∧ log (k / b) ≤ (k - b) / b := by
+    rw [sub_div, div_self hp.ne', sub_div, div_self hb.ne', ← inv_div k b]
+    exact ⟨one_sub_inv_le_log_of_pos (div_pos hp hb), log_le_sub_one_of_pos (div_pos hp hb)⟩
+  obtain ⟨hl, hu⟩ := hlog H hH
+  obtain ⟨hl', hu'⟩ := hlog (k - 1) h1
+  rw [sub_sub_cancel] at hl' hu'
   obtain ⟨hlo, hhi⟩ := abs_le.mp h
   constructor
-  · have ha := mul_le_mul_of_nonneg_left (lower k H hp hH) (show 0 ≤ k - 2 by linarith)
-    have hb := lower k (k - 1) hp h1
-    rw [show k - (k - 1) = 1 by ring] at hb
+  · have ha := mul_le_mul_of_nonneg_left hl (show 0 ≤ k - 2 by linarith)
     rw [← div_le_iff₀ hp, add_div, mul_comm (k - H), mul_div_assoc]
     linarith
-  · have ha := mul_le_mul_of_nonneg_left (upper k H hp hH) (show 0 ≤ k - 2 by linarith)
-    have hb := upper k (k - 1) hp h1
-    rw [show k - (k - 1) = 1 by ring] at hb
+  · have ha := mul_le_mul_of_nonneg_left hu (show 0 ≤ k - 2 by linarith)
     have hc : 2 * (1 / (k - 1)) + 1 / k ≤ 4 / k := by field_simp; linarith
     have hd : 4 / k ≤ 8 / H := by rw [div_le_div_iff₀ hp hH]; linarith
     rw [← le_div_iff₀ hH, add_div, mul_comm (k - H), mul_div_assoc]
@@ -637,14 +642,13 @@ private lemma checked_interval {t : ℕ} (hl : 6 ≤ t) (hu : t < 35) : testT t 
   · exact List.all_eq_true.mp first_checks t (List.mem_range'.mpr ⟨t - 6, by omega, by omega⟩)
   · exact List.all_eq_true.mp next_checks t (List.mem_range'.mpr ⟨t - 16, by omega, by omega⟩)
 
-private lemma uniform_error {t : ℕ} (ht : 6 ≤ t) : (12 : ℝ) * (t : ℝ) ^ 2 / 2 ^ t ≤ 7 := by
-  rw [div_le_iff₀ (by positivity)]
-  induction t, ht using Nat.le_induction with
-  | base => norm_num
-  | succ t ht ih =>
-    have h : (6 : ℝ) ≤ t := by exact_mod_cast ht
-    rw [Nat.cast_succ, pow_succ 2 t]
-    nlinarith [sq_nonneg ((t : ℝ) - 6)]
+-- For `6 ≤ s ≤ t` and `ε > 0`, the bound `12 s² / 2 ^ s ≤ ε` passes from `s` to `t`.
+private lemma uniform_error {s t : ℕ} {ε : ℝ} (hs : 6 ≤ s) (ht : s ≤ t) (hε : 0 < ε)
+    (h : 12 / ε * (s : ℝ) ^ 2 ≤ 2 ^ s) : (12 : ℝ) * (t : ℝ) ^ 2 / 2 ^ t ≤ ε := by
+  have hs' : 1 / (s : ℝ) ≤ 1 / 6 := by gcongr; exact_mod_cast hs
+  have h' := mul_pow_le_pow_of_base (by positivity) 2 (by omega)
+    (show (1 + 1 / (s : ℝ)) ^ 2 ≤ 2 by nlinarith [show 0 ≤ 1 / (s : ℝ) by positivity]) h ht
+  rwa [div_le_iff₀ (by positivity), ← div_le_iff₀' hε, ← div_mul_eq_mul_div]
 
 private lemma finite_trap {t k n : ℕ} {M : ℤ} (ht : 6 ≤ t) (ht' : t < 35)
     (hk : 128 ≤ k) (hm : |M| ≤ 3 * (t : ℤ)) (hne : M ≠ 0 ∨ k ≠ 2 ^ t)
@@ -655,33 +659,30 @@ private lemma finite_trap {t k n : ℕ} {M : ℤ} (ht : 6 ≤ t) (ht' : t < 35)
     (hu : (M : ℝ) * log 2 * 2 ^ t ≤ (k - (2 : ℝ) ^ t) * (k - 2) + 8)
     (hcheck : testT t = true) : False := by
   let d : ℤ := (k : ℤ) - ↑(2 ^ t : ℕ)
-  let X : ℝ := (M : ℝ) * 693147180
   have hm' : |(M : ℝ)| ≤ 3 * (t : ℝ) := by exact_mod_cast hm
   have ha : |(M : ℝ) * (1000000000 * log 2 - 693147180)| ≤ 3 * (t : ℝ) * 1 := by
     rw [abs_mul]
     exact mul_le_mul hm' (abs_le.mpr (by constructor <;> linarith [log_two_gt_d9, log_two_lt_d9]))
       (abs_nonneg _) (by positivity)
-  have hb : (M : ℝ) * log 2 * 1000000000 ≤ X + 3 * t := by
-    unfold X; linarith only [(abs_le.mp ha).2]
-  have hc : X - 3 * t ≤ (M : ℝ) * log 2 * 1000000000 := by
-    unfold X; linarith only [(abs_le.mp ha).1]
+  have hb : (M : ℝ) * log 2 * 1000000000 ≤ M * 693147180 + 3 * t := by
+    linarith only [(abs_le.mp ha).2]
+  have hc : (M : ℝ) * 693147180 - 3 * t ≤ (M : ℝ) * log 2 * 1000000000 := by
+    linarith only [(abs_le.mp ha).1]
   have hlo : (d * (k - 2 : ℤ) + 1) * 1000000000 ≤ (M * 693147180 + 3 * t) * k := by
-    have h := mul_le_mul_of_nonneg_right hb (Nat.cast_nonneg (α := ℝ) k)
-    unfold X at h
     unfold d
     exact_mod_cast (show ((k - (2 : ℝ) ^ t) * (k - 2) + 1) * 1000000000 ≤
-      (M * 693147180 + 3 * (t : ℝ)) * k by linarith only [h, hl])
+      (M * 693147180 + 3 * (t : ℝ)) * k by
+        linarith only [mul_le_mul_of_nonneg_right hb (Nat.cast_nonneg (α := ℝ) k), hl])
   have hhi : (M * 693147180 - 3 * t) * ↑(2 ^ t : ℕ) ≤ (d * (k - 2 : ℤ) + 8) * 1000000000 := by
-    have h := mul_le_mul_of_nonneg_right hc (show 0 ≤ (2 : ℝ) ^ t by positivity)
-    unfold X at h
     unfold d
     exact_mod_cast (show (M * 693147180 - 3 * (t : ℝ)) * 2 ^ t ≤
-      ((k - (2 : ℝ) ^ t) * (k - 2) + 8) * 1000000000 by linarith only [h, hu])
+      ((k - (2 : ℝ) ^ t) * (k - 2) + 8) * 1000000000 by
+        linarith only [mul_le_mul_of_nonneg_right hc (show 0 ≤ (2 : ℝ) ^ t by positivity), hu])
   have hbound : |M * 693147180 - d * 1000000000| ≤ (8000000000 : ℤ) := by
-    have h := abs_le.mp (hclose.trans (uniform_error ht))
+    have h := abs_le.mp (hclose.trans
+      (uniform_error (ε := 7) le_rfl ht (by norm_num) (by norm_num)))
     have htr : (t : ℝ) < 35 := by exact_mod_cast ht'
     unfold d
-    unfold X at hb hc
     exact_mod_cast (show |(M : ℝ) * 693147180 - (k - (2 : ℝ) ^ t) * 1000000000| ≤ 8000000000 by
       rw [abs_le]; constructor <;> linarith only [h.1, h.2, htr, hb, hc])
   rw [abs_le] at hm hbound
@@ -701,15 +702,8 @@ private lemma finite_trap {t k n : ℕ} {M : ℤ} (ht : 6 ≤ t) (ht' : t < 35)
 private lemma medium_gap {t : ℕ} {M d : ℤ} (ht : 35 ≤ t) (ht' : t < 2048)
     (hm : |M| ≤ 3 * (t : ℤ)) (hne : M ≠ 0 ∨ d ≠ 0) :
     12 * (t : ℝ) ^ 2 / 2 ^ t < |(M : ℝ) * log 2 - d| := by
-  have hsmall : 12 * (t : ℝ) ^ 2 / 2 ^ t ≤ 1 / 10 ^ 6 := by
-    rw [div_le_iff₀ (by positivity)]
-    clear ht' hm
-    induction t, ht using Nat.le_induction with
-    | base => norm_num
-    | succ t ht ih =>
-      have h : (35 : ℝ) ≤ t := by exact_mod_cast ht
-      rw [Nat.cast_succ, pow_succ 2 t]
-      nlinarith [sq_nonneg ((t : ℝ) - 35)]
+  have hsmall : 12 * (t : ℝ) ^ 2 / 2 ^ t ≤ 1 / 10 ^ 6 :=
+    uniform_error (by decide) ht (by norm_num) (by norm_num)
   have hm' : |M| ≤ 6144 := by omega
   have hd : 287209 * M - 414355 * d ≠ 0 := by
     intro heq
@@ -747,22 +741,15 @@ private lemma integrand_int (m a b : ℕ) : IntervalIntegrable (integrand m a b)
 
 private lemma moment_step (m a b : ℕ) :
     moment (m + 1) a b = 3 * moment m a b - moment m (a + 1) b - moment m a (b + 1) := by
-  unfold moment
-  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_sub
-    ((integrand_int m a b).const_mul _) (integrand_int m (a + 1) b),
-    ← intervalIntegral.integral_sub (((integrand_int m a b).const_mul _).sub
-      (integrand_int m (a + 1) b)) (integrand_int m a (b + 1))]
-  apply intervalIntegral.integral_congr
-  intro x hx
-  rw [Set.uIcc_of_le (by norm_num : (1 : ℝ) ≤ 2)] at hx
-  have hx' : x ≠ 0 := by linarith [hx.1]
-  simp only [integrand, Nat.cast_succ, pow_succ,
-    show (a : ℤ) + 1 - b - 1 = (a - b - 1 : ℤ) + 1 by omega,
-    show (a : ℤ) - (b + 1) - 1 = (a - b - 1 : ℤ) - 1 by omega,
-    zpow_add₀ hx', zpow_one]
-  rw [zpow_sub₀ hx' ((a : ℤ) - b - 1) 1, zpow_one]
-  have he : kernelFn x = 3 - x - 2 / x := by unfold kernelFn; field_simp; ring
-  rw [he]; ring
+  have hi := integrand_int m
+  simp only [moment, ← intervalIntegral.integral_const_mul]
+  rw [← intervalIntegral.integral_sub ((hi a b).const_mul _) (hi _ b),
+    ← intervalIntegral.integral_sub (((hi a b).const_mul _).sub (hi _ b)) (hi a _)]
+  refine intervalIntegral.integral_congr fun x hx => ?_
+  have hx' : x ≠ 0 := by rintro rfl; norm_num [Set.uIcc_of_le] at hx
+  simp only [integrand, zpow_sub₀ hx', Nat.cast_succ, zpow_add₀ hx', zpow_one, pow_succ]
+  generalize kernelFn x ^ m = K
+  unfold kernelFn; field_simp; ring
 
 private lemma moment_zero {a b n : ℕ} (h : a + b ≤ n) :
     ∃ A B : ℤ, (n.lcmUpto : ℝ) * moment 0 a b = A * log 2 + B ∧
@@ -815,89 +802,67 @@ private lemma moment_bounds (m : ℕ) :
     (1 / 12 : ℝ) ^ m / 6 ≤ moment m 0 0 ∧ moment m 0 0 ≤ (7 / 40 : ℝ) ^ m := by
   have he (x : ℝ) : integrand m 0 0 x = kernelFn x ^ m / x := by
     simp [integrand, div_eq_mul_inv]
-  have hk (x : ℝ) (hl : 1 ≤ x) (hu : x ≤ 2) : 0 ≤ kernelFn x :=
-    div_nonneg (mul_nonneg (by linarith) (by linarith)) (by linarith)
-  have hint := integrand_int m 0 0
-  unfold moment
   constructor
-  · have hs : IntervalIntegrable (integrand m 0 0) volume (4 / 3) (5 / 3) := by
-      apply hint.mono_set
-      rw [Set.uIcc_of_le (by norm_num : (4 / 3 : ℝ) ≤ 5 / 3), Set.uIcc_of_le (by norm_num :
-        (1 : ℝ) ≤ 2)]
-      exact Set.Icc_subset_Icc (by norm_num) (by norm_num)
-    have hpos : 0 ≤ᵐ[volume.restrict (Set.Ioc (1 : ℝ) 2)] integrand m 0 0 := by
-      refine ae_restrict_of_forall_mem measurableSet_Ioc fun x hx => ?_
-      change 0 ≤ integrand m 0 0 x
-      rw [he]
-      exact div_nonneg (pow_nonneg (hk x hx.1.le hx.2) _) (by linarith [hx.1])
-    apply le_trans _ (intervalIntegral.integral_mono_interval (by norm_num : (1 : ℝ) ≤ 4 / 3)
-      (by norm_num : (4 / 3 : ℝ) ≤ 5 / 3) (by norm_num : (5 / 3 : ℝ) ≤ 2) hpos hint)
+  · -- Bernoulli's inequality gives a quadratic lower bound with a known integral.
+    have hi : ∫ x in (1 : ℝ)..2, (1 / 12 : ℝ) ^ m / 2 * (1 + m * (18 * x - 6 * x ^ 2 - 13)) =
+        (1 / 12 : ℝ) ^ m / 2 := by
+      rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_add,
+        intervalIntegral.integral_const_mul, intervalIntegral.integral_sub,
+        intervalIntegral.integral_sub]
+      · norm_num [integral_pow, intervalIntegral.integral_const_mul _ fun x : ℝ => x]
+      all_goals exact Continuous.intervalIntegrable (by fun_prop) _ _
+    refine le_trans (by gcongr; norm_num) (hi.symm.trans_le
+      (intervalIntegral.integral_mono_on (by norm_num)
+        (Continuous.intervalIntegrable (by fun_prop) _ _) (integrand_int m 0 0) fun x hx => ?_))
+    have hx' : 0 < x := by linarith [hx.1]
+    have hy : 0 ≤ (x - 1) * (2 - x) := mul_nonneg (by linarith [hx.1]) (by linarith [hx.2])
     calc
-      _ = ∫ _ in (4 / 3 : ℝ)..5 / 3, (1 / 12 : ℝ) ^ m / 2 := by
-        rw [intervalIntegral.integral_const, smul_eq_mul]; ring
-      _ ≤ _ := by
-        apply intervalIntegral.integral_mono_on (by norm_num) intervalIntegrable_const hs
-        intro x hx
-        have hx' : 0 < x := by linarith [hx.1]
-        have hm : 1 / 12 ≤ kernelFn x := by
-          rw [kernelFn, le_div_iff₀ hx']
-          nlinarith [mul_nonneg (sub_nonneg.mpr hx.1) (sub_nonneg.mpr hx.2)]
-        rw [he]
-        exact (div_le_div_of_nonneg_right (pow_le_pow_left₀ (by norm_num) hm m)
-          (by norm_num : (0 : ℝ) ≤ 2)).trans (div_le_div_of_nonneg_left
-            (pow_nonneg (by linarith : 0 ≤ kernelFn x) m) hx' (by linarith [hx.2]))
-  · calc
-      _ ≤ ∫ _ in (1 : ℝ)..2, (7 / 40 : ℝ) ^ m := by
-        apply intervalIntegral.integral_mono_on (by norm_num) hint intervalIntegrable_const
-        intro x hx
-        have hx' : 0 < x := by linarith [hx.1]
-        have hu : kernelFn x ≤ 7 / 40 := by
-          rw [kernelFn, div_le_iff₀ hx']
-          nlinarith [sq_nonneg (80 * x - 113)]
-        rw [he]
-        exact (div_le_self (pow_nonneg (hk x hx.1 hx.2) _) hx.1).trans
-          (pow_le_pow_left₀ (hk x hx.1 hx.2) hu _)
-      _ = _ := by rw [intervalIntegral.integral_const, smul_eq_mul]; ring
-
-private lemma large_numerics (m : ℕ) (hm : 128 ≤ m) :
-    72 * (32 * (m : ℝ)) ^ 2 * 72 ^ m < (65536 : ℝ) ^ m ∧
-    100 * (m : ℝ) * (7 / 10) ^ m < 1 := by
-  induction m, hm using Nat.le_induction with
-  | base => norm_num
-  | succ m hm ih =>
-    have hm' : (128 : ℝ) ≤ m := by exact_mod_cast hm
-    rw [Nat.cast_succ, pow_succ 72 m, pow_succ 65536 m, pow_succ (7 / 10 : ℝ) m]
-    constructor
-    · have h : (32 * ((m : ℝ) + 1)) ^ 2 ≤ 4 * (32 * (m : ℝ)) ^ 2 := by
-        nlinarith [sq_nonneg ((m : ℝ) - 128)]
-      linarith only [ih.1, mul_le_mul_of_nonneg_right h (show 0 ≤ (72 : ℝ) ^ m by positivity),
-        show 0 < (65536 : ℝ) ^ m by positivity]
-    · linarith only [ih.2, mul_le_mul_of_nonneg_right hm'
-        (show 0 ≤ (7 / 10 : ℝ) ^ m by positivity), show 0 < (7 / 10 : ℝ) ^ m by positivity]
+      _ ≤ (1 / 12 : ℝ) ^ m / 2 * (1 + (18 * x - 6 * x ^ 2 - 13)) ^ m := by
+        gcongr; exact one_add_mul_le_pow (by linarith) m
+      _ = ((x - 1) * (2 - x) / 2) ^ m / 2 := by
+        rw [div_mul_eq_mul_div, ← mul_pow]; ring
+      _ ≤ _ := by rw [he, kernelFn]; gcongr <;> exact hx.2
+  · have h := intervalIntegral.norm_integral_le_of_norm_le_const (a := 1) (b := 2)
+      (f := integrand m 0 0) (C := (7 / 40 : ℝ) ^ m) fun x hx => ?_
+    · norm_num at h; exact (le_abs_self _).trans h
+    rw [Set.uIoc_of_le (by norm_num)] at hx
+    have hx' : 0 < x := by linarith [hx.1]
+    have hk : 0 ≤ kernelFn x :=
+      div_nonneg (mul_nonneg (by linarith [hx.1]) (by linarith [hx.2])) hx'.le
+    have hu : kernelFn x ≤ 7 / 40 := by
+      rw [kernelFn, div_le_iff₀ hx']
+      nlinarith [sq_nonneg (80 * x - 113)]
+    rw [he, Real.norm_of_nonneg (by positivity)]
+    exact (div_le_self (pow_nonneg hk _) hx.1.le).trans (pow_le_pow_left₀ hk hu _)
 
 private lemma large_bounds {t m : ℕ} (ht : 2048 ≤ t) (hm : m = t / 16) :
     6 ^ m * (12 * (t : ℝ) ^ 2 / 2 ^ t) < moment m 0 0 ∧
     (3 * (t : ℝ) + 1) * (m.lcmUpto * moment m 0 0) < 1 := by
-  obtain ⟨h1, h2⟩ := large_numerics m (by omega)
+  have hm' : 128 ≤ m := by omega
+  have hle : (t : ℝ) ≤ 32 * m := by exact_mod_cast (show t ≤ 32 * m by omega)
+  have ht' : (2048 : ℝ) ≤ t := by exact_mod_cast ht
   obtain ⟨hl, hu⟩ := moment_bounds m
   constructor
   · apply lt_of_lt_of_le _ hl
-    have hpow : (65536 : ℝ) ^ m ≤ 2 ^ t := by
-      rw [show (65536 : ℝ) = 2 ^ 16 by norm_num, ← pow_mul]
-      exact pow_le_pow_right₀ (by norm_num) (by omega)
-    have hle : (t : ℝ) ≤ 32 * m := by exact_mod_cast (show t ≤ 32 * m by omega)
+    have h := mul_pow_le_pow_of_base (C := 73 * 32 ^ 2) (b := 2 ^ 16 / 72) (by norm_num) 2
+      (by decide) (by norm_num) (by norm_num) hm'
+    rw [div_pow, le_div_iff₀ (by positivity), ← pow_mul] at h
     have hlt : 72 * (t : ℝ) ^ 2 * 72 ^ m < 2 ^ t := by
-      apply lt_of_le_of_lt _ (h1.trans_le hpow)
-      gcongr
+      refine lt_of_lt_of_le ?_ (h.trans (pow_le_pow_right₀ (by norm_num) (by omega)))
+      refine mul_lt_mul_of_pos_right ?_ (by positivity)
+      linarith only [pow_le_pow_left₀ (by positivity) hle 2, show 0 < (m : ℝ) ^ 2 by positivity]
     rw [div_pow, one_pow, div_div, ← mul_div_assoc, div_lt_div_iff₀ (by positivity) (by positivity)]
     rw [show (72 : ℝ) = 6 * 12 by norm_num, mul_pow] at hlt
     linarith only [hlt]
   · have hd : (m.lcmUpto : ℝ) ≤ 4 ^ m := by exact_mod_cast lcmUpto_le_four_pow m
+    have h := mul_pow_le_pow_of_base (C := 100) (b := 10 / 7) (by norm_num) 1
+      (by decide) (by norm_num) (by norm_num) hm'
     have hj : 0 ≤ moment m 0 0 := le_trans (by positivity) hl
-    have hprod := mul_le_mul hd hu hj (by positivity)
-    rw [← mul_pow, show (4 : ℝ) * (7 / 40) = 7 / 10 by norm_num] at hprod
-    have hle : 3 * (t : ℝ) + 1 ≤ 100 * m := by exact_mod_cast (show 3 * t + 1 ≤ 100 * m by omega)
-    exact lt_of_le_of_lt (mul_le_mul hle hprod (by positivity) (by positivity)) h2
+    calc
+      _ ≤ (3 * (t : ℝ) + 1) * (4 ^ m * (7 / 40) ^ m) := by gcongr
+      _ = (3 * (t : ℝ) + 1) / (10 / 7) ^ m := by
+        rw [← mul_pow, show (4 : ℝ) * (7 / 40) = (10 / 7)⁻¹ by norm_num, inv_pow, ← div_eq_mul_inv]
+      _ < 1 := (div_lt_one (by positivity)).mpr (by linarith only [h, hle, ht'])
 
 -- The integer `A d + B M` has absolute value less than one, so it vanishes.
 -- Positivity of the integral then contradicts the bound on the coefficient of `log 2`.
@@ -957,11 +922,9 @@ private lemma exclude_large {k n : ℕ} (hk : 128 ≤ k) {F : ℤ → ℤ}
   have h7 : 7 ≤ h := Nat.le_log_of_pow_le (by norm_num) hk
   have hl : 8 * h ≤ k := by
     apply le_trans _ (Nat.pow_log_le_self 2 (by omega : k ≠ 0))
-    change 8 * h ≤ 2 ^ h
-    clear_value h
-    induction h, h7 using Nat.le_induction with
-    | base => decide
-    | succ h h7 ih => rw [pow_succ]; omega
+    exact_mod_cast (show (8 : ℝ) * h ≤ 2 ^ h by
+      simpa using mul_pow_le_pow_of_base (C := 8) (b := 2) (s := 7) (by norm_num) 1
+        (by decide) (by norm_num) (by norm_num) h7)
   have hb := kGeneralizedFibonacci_discr_eq_index_bounds k (by omega) F hz ho hr n he
   obtain ⟨hnl, hnu⟩ := index_range hk rfl h7 hl hb
   have hn : 2 ≤ n := by nlinarith
