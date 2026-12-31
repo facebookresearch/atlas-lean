@@ -11,14 +11,10 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.GraphMotionPlanningDefs
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import Mathlib.Data.List.GetD
-import MathlibExt.Computability.TuringMachine.Composition
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.Metric
 
 /-!
@@ -27,8 +23,9 @@ import Mathlib.Combinatorics.SimpleGraph.Metric
 `MetaMathlibExt.Complexity.NPComplete.GraphMotionPlanning.graphMotionPlanning_mem_NP` proves
 membership in NP. Forgetting the identity of the robot gives short routes between occupied sets
 of the same size. Lifting those routes while tracking the robot bounds the length of a shortest
-feasible plan. The verifier checks a trace of configurations and a rooted spanning tree using
-polynomial-time operations on the canonical bitstring encoding.
+feasible plan. The verifier is a Boolean test on the decoded instance and certificate. It checks
+the configurations of a plan and, to see that the graph is connected, natural-number labels for
+which every vertex other than the start has a neighbor with a smaller label.
 -/
 
 @[expose] public section
@@ -143,7 +140,7 @@ private theorem slides_short [Fintype V] {G : SimpleGraph V} (hG : G.Connected)
     omega
 
 /-- A configuration records the full occupied set and singles out its robot. -/
-private abbrev Marked (V : Type) [DecidableEq V] := Σ S : Finset V, {r // r ∈ S}
+private abbrev Marked (V : Type) := Σ S : Finset V, {r // r ∈ S}
 
 private theorem slide_back {S : Finset V} {u v r : V} (hr : r ∈ S) (hv : v ∉ S) :
     (if (if r = u then v else r) = v then u else if r = u then v else r) = r := by
@@ -366,1091 +363,323 @@ private theorem short_feasible {i : GraphMotionPlanningInstance} (hw : WellForme
   · intro k hk
     exact step_of_marked (q.adj_getVert_succ hk)
 
-open BitstringEncoding ComplexityTheory
-open Computability (decodeNat)
-open Cslib.Complexity
-open Cslib.Complexity.PolynomialEncoding
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
+end Helpers
 
-private abbrev Bits := List Bool
+open BitstringEncoding Cslib.Complexity.PolynomialEncoding FrameLoop
 
-/-- A polynomial-time computation of a field from a successfully decoded input. -/
-private structure Field (A B : Type) [BitstringEncoding A] [BitstringEncoding B] where
-  value : A → B
-  bits : Bits → Bits
-  poly : IsPolyTime bits
-  sound : ∀ {x a}, bitDecode x = some a → bitDecode (bits x) = some (value a)
+/-- Test whether the edge list of `i` contains `(u, v)` or `(v, u)`. -/
+private def adjacent (i : GraphMotionPlanningInstance) (u v : ℕ) : Bool :=
+  decide ((u, v) ∈ i.2.1) || decide ((v, u) ∈ i.2.1)
 
-/-- A Boolean check and its specification on successfully decoded inputs. -/
-private structure Check (A : Type) [BitstringEncoding A] where
-  holds : A → Prop
-  bits : Bits → Bool
-  poly : IsPolyTime bits
-  sound : ∀ {x a}, bitDecode x = some a → (bits x = true ↔ holds a)
+/-- The clauses of `WellFormed i` other than connectedness, as a Boolean test. -/
+private def listsOK (i : GraphMotionPlanningInstance) : Bool :=
+  decide (i.2.1.dedup = i.2.1) &&
+    i.2.1.all (fun e => decide (e.1 < i.1) && decide (e.2 < i.1) && !decide (e.1 = e.2) &&
+      !decide ((e.2, e.1) ∈ i.2.1)) &&
+    decide (i.2.2.1 < i.1) && decide (i.2.2.2.1 < i.1) &&
+    decide (i.2.2.2.2.1.dedup = i.2.2.2.2.1) && i.2.2.2.2.1.all (fun w => decide (w < i.1)) &&
+    !decide (i.2.2.1 ∈ i.2.2.2.2.1) && decide (0 < i.2.2.2.2.2)
 
-private theorem poly_id_bits : IsPolyTime (id : Bits → Bits) := by
-  let step (_ : Unit) (b : Bool) := ((), [b])
-  convert polyScan step (fun _ => []) () using 1
-  funext x
-  induction x with
-  | nil => rfl
-  | cons b xs ih =>
-    change b :: xs = b :: scan step (fun _ => []) () xs
-    exact congrArg (b :: ·) ih
-
-private def Field.input (A : Type) [BitstringEncoding A] : Field A A :=
-  ⟨id, id, poly_id_bits, fun h => h⟩
-
-private def Field.const {A B : Type} [BitstringEncoding A] [BitstringEncoding B] (b : B) :
-    Field A B :=
-  ⟨fun _ => b, fun _ => bitEncode b, polyConst _, fun _ => bitDecode_bitEncode _⟩
-
-private def Field.left {A B C : Type} [BitstringEncoding A] [BitstringEncoding B]
-    [BitstringEncoding C] (f : Field A (B × C)) : Field A B :=
-  ⟨fun a => (f.value a).1, firstFrame ∘ f.bits, f.poly.comp polyFirstFrame,
-    fun h => (decode_pair_fields (f.sound h)).1⟩
-
-private def Field.right {A B C : Type} [BitstringEncoding A] [BitstringEncoding B]
-    [BitstringEncoding C] (f : Field A (B × C)) : Field A C :=
-  ⟨fun a => (f.value a).2, afterFrame ∘ f.bits, f.poly.comp polyAfterFrame,
-    fun h => (decode_pair_fields (f.sound h)).2⟩
-
-private theorem decode_nat_eq {x : Bits} {n : ℕ} (h : bitDecode x = some n) :
-    decodeNat x = n := Option.some.inj h
-
-private def Field.atIndex {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
-    [Inhabited B] (f : Field A (List B)) (j : Field A ℕ) : Field A B where
-  value a := (f.value a).getD (j.value a) default
-  bits x := if frameLt (j.bits x) (f.bits x) then frameAt (j.bits x) (f.bits x)
-    else bitEncode (default : B)
-  poly := polyIte (polyFrameLt j.poly f.poly) (polyFrameAt j.poly f.poly) (polyConst _)
-  sound := by
-    intro x a h
-    have hf := f.sound h
-    have hj := decode_nat_eq (j.sound h)
-    by_cases hl : j.value a < (f.value a).length
-    · have hi : decodeNat (j.bits x) < (f.value a).length := hj ▸ hl
-      simpa [frameLt_decode hf, hj, hl, List.getD_eq_getElem] using frameAt_decode hf hi
-    · simp [frameLt_decode hf, hj, hl]
-
-private def Check.both {A : Type} [BitstringEncoding A] (p q : Check A) : Check A :=
-  ⟨fun a => p.holds a ∧ q.holds a, fun x => p.bits x && q.bits x,
-    p.poly.combine Bool.and q.poly, fun h => by simp [p.sound h, q.sound h]⟩
-
-private def Check.either {A : Type} [BitstringEncoding A] (p q : Check A) : Check A :=
-  ⟨fun a => p.holds a ∨ q.holds a, fun x => p.bits x || q.bits x,
-    p.poly.combine Bool.or q.poly, fun h => by simp [p.sound h, q.sound h]⟩
-
-private def Check.negate {A : Type} [BitstringEncoding A] (p : Check A) : Check A :=
-  ⟨fun a => ¬ p.holds a, fun x => !p.bits x, polyNotB p.poly, fun h => by simp [← p.sound h]⟩
-
-private def Check.implies {A : Type} [BitstringEncoding A] (p q : Check A) : Check A where
-  holds a := p.holds a → q.holds a
-  bits := (p.negate.either q).bits
-  poly := (p.negate.either q).poly
-  sound h := by
-    classical
-    refine ((p.negate.either q).sound h).trans ?_
-    change (¬ p.holds _ ∨ q.holds _) ↔ (p.holds _ → q.holds _)
-    tauto
-
-private def Check.eqNat {A : Type} [BitstringEncoding A] (f g : Field A ℕ) : Check A :=
-  ⟨fun a => f.value a = g.value a,
-    fun x => decide (decodeNat (f.bits x) = decodeNat (g.bits x)),
-    polyNatEq f.poly g.poly,
-    fun h => by simp [decode_nat_eq (f.sound h), decode_nat_eq (g.sound h)]⟩
-
-private def Check.ltNat {A : Type} [BitstringEncoding A] (f g : Field A ℕ) : Check A :=
-  ⟨fun a => f.value a < g.value a,
-    fun x => decide (decodeNat (f.bits x) < decodeNat (g.bits x)),
-    polyNatLt f.poly g.poly,
-    fun h => by simp [decode_nat_eq (f.sound h), decode_nat_eq (g.sound h)]⟩
-
-private def Check.ltLength {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
-    (j : Field A ℕ) (f : Field A (List B)) : Check A :=
-  ⟨fun a => j.value a < (f.value a).length, fun x => frameLt (j.bits x) (f.bits x),
-    polyFrameLt j.poly f.poly,
-    fun h => by simp [frameLt_decode (f.sound h), decode_nat_eq (j.sound h)]⟩
-
-private def Check.eqLength {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
-    (j : Field A ℕ) (f : Field A (List B)) : Check A :=
-  ⟨fun a => (f.value a).length = j.value a, fun x => frameCountEq (j.bits x) (f.bits x),
-    polyFrameCountEq j.poly f.poly,
-    fun h => by simp [frameCountEq_decode (f.sound h), decode_nat_eq (j.sound h)]⟩
-
-private theorem decode_pack {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
-    {x y : Bits} {a : A} {b : B} (hx : bitDecode x = some a) (hy : bitDecode y = some b) :
-    bitDecode (delimit x ++ y) = some (a, b) := by
-  change (match undelimit (delimit x ++ y) with
-    | none => none
-    | some (p, r) => match bitDecode (α := A) p, bitDecode (α := B) r with
-      | some a, some b => some (a, b)
-      | _, _ => none) = _
-  simp [hx, hy]
-
-private def Check.every {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
-    (f : Field A (List B)) (p : Check (A × B)) : Check A where
-  holds a := ∀ b ∈ f.value a, p.holds (a, b)
-  bits x := allF (fun y z => p.bits (delimit y ++ z)) x (f.bits x)
-  poly := polyAllF (by simpa [Function.comp_def] using
-    (polyPack polyFirstFrame polyAfterFrame).comp p.poly) (Field.input A).poly f.poly
-  sound := by
-    intro x a h
-    classical
-    rw [allF_decode (Q := fun b => decide (p.holds (a, b))) (f.sound h)]
-    · simp
-    · intro z b hb
-      exact Bool.eq_iff_iff.mpr ((p.sound (decode_pack h hb)).trans decide_eq_true_iff.symm)
-
-private def Check.someIn {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
-    (f : Field A (List B)) (p : Check (A × B)) : Check A where
-  holds a := ∃ b ∈ f.value a, p.holds (a, b)
-  bits x := anyF (fun y z => p.bits (delimit y ++ z)) x (f.bits x)
-  poly := polyAnyF (by simpa [Function.comp_def] using
-    (polyPack polyFirstFrame polyAfterFrame).comp p.poly) (Field.input A).poly f.poly
-  sound := by
-    intro x a h
-    classical
-    rw [anyF_decode (Q := fun b => decide (p.holds (a, b))) (f.sound h)]
-    · simp
-    · intro z b hb
-      exact Bool.eq_iff_iff.mpr ((p.sound (decode_pack h hb)).trans decide_eq_true_iff.symm)
-
-private def Field.thenField {A B C : Type}
-    [BitstringEncoding A] [BitstringEncoding B] [BitstringEncoding C]
-    (f : Field A B) (g : Field B C) : Field A C :=
-  ⟨g.value ∘ f.value, g.bits ∘ f.bits, f.poly.comp g.poly, fun h => g.sound (f.sound h)⟩
-
-private def Field.inContext {A B C : Type}
-    [BitstringEncoding A] [BitstringEncoding B] [BitstringEncoding C]
-    (f : Field A B) : Field (A × C) B :=
-  ((Field.input (A × C)).left).thenField f
-
-private def Check.iffCheck {A : Type} [BitstringEncoding A] (p q : Check A) : Check A :=
-  (p.implies q).both (q.implies p)
-
-private theorem raw_list_parts {A : Type} [BitstringEncoding A]
-    {x : Bits} {as : List A} (h : bitDecode x = some as) :
-    ∃ bs : List Bits, x = (bs.map delimit).flatten ∧ bs.mapM bitDecode = some as := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨bs, blocks_decode_sound hb, hm⟩
-
-private theorem decode_raw_list {A : Type} [BitstringEncoding A]
-    (bs : List Bits) :
-    bitDecode (α := List A) ((bs.map delimit).flatten) = bs.mapM bitDecode := by
-  change (undelimitBlocks ((bs.map delimit).flatten)).bind _ = _
-  rw [undelimitBlocks_flatten_delimit]
-  rfl
-
-private theorem decode_tail {A : Type} [BitstringEncoding A]
-    {x : Bits} {as : List A} (h : bitDecode x = some as) :
-    bitDecode (afterFrame x) = some as.tail := by
-  obtain ⟨bs, rfl, hb⟩ := raw_list_parts h
-  cases bs with
-  | nil =>
-    simp at hb
-    subst as
-    rfl
-  | cons b bs =>
-    have hs := List.mapM_eq_some_iff_forall₂.mp hb
-    cases hs with
-    | cons _ hs =>
-      simpa only [List.map_cons, List.flatten_cons, afterFrame_delimit, List.tail_cons,
-        decode_raw_list] using List.mapM_eq_some_iff_forall₂.mpr hs
-
-private theorem decode_snoc {A : Type} [BitstringEncoding A]
-    {x y : Bits} {as : List A} {b : A} (hx : bitDecode x = some as)
-    (hy : bitDecode y = some b) :
-    bitDecode (x ++ delimit y) = some (as ++ [b]) := by
-  obtain ⟨bs, rfl, hb⟩ := raw_list_parts hx
-  have e : (bs.map delimit).flatten ++ delimit y = ((bs ++ [y]).map delimit).flatten := by
-    simp only [List.map_append, List.flatten_append, List.map_cons, List.map_nil,
-      List.flatten_cons, List.flatten_nil, List.append_nil]
-  rw [e, decode_raw_list, List.mapM_append]
-  simp [hb, hy]
-
-private def Field.tailList {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
-    (f : Field A (List B)) : Field A (List B) :=
-  ⟨List.tail ∘ f.value, afterFrame ∘ f.bits, f.poly.comp polyAfterFrame,
-    fun h => decode_tail (f.sound h)⟩
-
-private theorem adjacent_zip_iff (xs : List ℕ) (n : ℕ) (h : xs ≠ []) :
-    (∀ p ∈ xs.zip (xs.tail ++ [n]), p.1 < p.2) ↔ (xs ++ [n]).IsChain (· < ·) := by
-  induction xs with
-  | nil => exact (h rfl).elim
-  | cons x xs ih =>
-    cases xs with
-    | nil => simp [List.isChain_cons]
-    | cons y ys =>
-      rw [List.tail_cons, List.cons_append, List.zip_cons_cons]
-      simp only [List.mem_cons, forall_eq_or_imp]
-      have h' := ih (by simp)
-      simp only [List.tail_cons] at h'
-      rw [h']
-      simp [List.isChain_cons]
-
-/-- Check that the supplied index list is a nonempty increasing enumeration of exactly the natural
-numbers below its bound. -/
-private def indexCheck {A : Type} [BitstringEncoding A]
-    (xs : Field A (List ℕ)) (n : Field A ℕ) : Check A where
-  holds a := (xs.value a).length = n.value a ∧ xs.value a ≠ [] ∧
-    ((xs.value a) ++ [n.value a]).IsChain (· < ·)
-  bits x := frameCountEq (n.bits x) (xs.bits x) && frameLt [] (xs.bits x) &&
-    all2 (fun _ l r => decide (decodeNat l < decodeNat r)) [] (xs.bits x)
-      (afterFrame (xs.bits x) ++ delimit (n.bits x))
-  poly := ((polyFrameCountEq n.poly xs.poly).combine Bool.and
-    (polyFrameLt (polyConst []) xs.poly)).combine Bool.and
-      (polyAll2 (polyNatLt (polyAfterFrame.comp polyFirstFrame)
-        (polyAfterFrame.comp polyAfterFrame)) (polyConst []) xs.poly
-          (polyAppend (xs.poly.comp polyAfterFrame) (n.poly.comp polyDelimit)))
-  sound := by
-    intro x a h
-    have hx := xs.sound h
-    have hn := n.sound h
-    rw [Bool.and_eq_true, Bool.and_eq_true, frameCountEq_decode hx, decode_nat_eq hn,
-      frameLt_decode hx,
-      all2_decode hx (decode_snoc (decode_tail hx) hn)
-        (Q := fun l r => decide (l < r))
-        (fun _ _ _ _ hl hr => by rw [decode_nat_eq hl, decode_nat_eq hr])]
-    simp only [decide_eq_true_eq, List.all_eq_true, Bool.and_eq_true]
-    constructor
-    · rintro ⟨⟨hlen, hpos⟩, _, hz⟩
-      have he : xs.value a ≠ [] := by
-        intro he
-        rw [he] at hpos
-        exact (by decide : ¬ 0 < 0) hpos
-      exact ⟨hlen, he, (adjacent_zip_iff _ _ he).mp hz⟩
-    · rintro ⟨hlen, hnil, hc⟩
-      refine ⟨⟨hlen, ?_⟩, ?_, (adjacent_zip_iff _ _ hnil).mpr hc⟩
-      · change 0 < (xs.value a).length
-        cases e : xs.value a with
-        | nil => exact (hnil e).elim
-        | cons b bs => exact Nat.succ_pos _
-      · cases e : xs.value a <;> simp_all
-
-private theorem indices_coverage {l : List ℕ} {n : ℕ} (hlen : l.length = n)
-    (hc : (l ++ [n]).IsChain (· < ·)) : ∀ j < n, j ∈ l := by
-  classical
-  have hp : (l ++ [n]).Pairwise (· < ·) := hc.pairwise
-  rw [List.pairwise_append] at hp
-  have hn : l.Nodup := hp.1.imp (fun h => Nat.ne_of_lt h)
-  have hsub : l.toFinset ⊆ Finset.range n := by
-    intro j hj
-    exact Finset.mem_range.mpr (hp.2.2 _ (List.mem_toFinset.mp hj) _ (by simp))
-  have he : l.toFinset = Finset.range n :=
-    Finset.eq_of_subset_of_card_le hsub (by simp [List.toFinset_card_of_nodup hn, hlen])
-  intro j hj
-  exact List.mem_toFinset.mp (he ▸ Finset.mem_range.mpr hj)
-
-private def memberNat {A : Type} [BitstringEncoding A]
-    (v : Field A ℕ) (xs : Field A (List ℕ)) : Check A :=
-  Check.someIn xs (Check.eqNat v.inContext (Field.input (A × ℕ)).right)
-
-private theorem memberNat_spec {A : Type} [BitstringEncoding A]
-    (v : Field A ℕ) (xs : Field A (List ℕ)) (a : A) :
-    (memberNat v xs).holds a ↔ v.value a ∈ xs.value a := by
-  change (∃ b ∈ xs.value a, v.value a = b) ↔ _
-  simp
-
-private def edgeCheck {A : Type} [BitstringEncoding A] (u v : Field A ℕ)
-    (es : Field A (List (ℕ × ℕ))) : Check A :=
-  let e := (Field.input (A × (ℕ × ℕ))).right
-  let forward := (Check.eqNat u.inContext e.left).both (Check.eqNat v.inContext e.right)
-  let reverse := (Check.eqNat v.inContext e.left).both (Check.eqNat u.inContext e.right)
-  (Check.eqNat u v).negate.both (Check.someIn es (forward.either reverse))
-
-private theorem edgeCheck_spec {A : Type} [BitstringEncoding A] (u v : Field A ℕ)
-    (es : Field A (List (ℕ × ℕ))) (a : A) :
-    (edgeCheck u v es).holds a ↔ u.value a ≠ v.value a ∧
-      ((u.value a, v.value a) ∈ es.value a ∨ (v.value a, u.value a) ∈ es.value a) := by
-  change (u.value a ≠ v.value a ∧ ∃ e ∈ es.value a,
-    (u.value a = e.1 ∧ v.value a = e.2) ∨ (v.value a = e.1 ∧ u.value a = e.2)) ↔ _
-  constructor
-  · rintro ⟨hne, ⟨⟨j, k⟩, hj, he⟩⟩
-    rcases he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact ⟨hne, Or.inl hj⟩
-    · exact ⟨hne, Or.inr hj⟩
-  · rintro ⟨hne, h | h⟩
-    · exact ⟨hne, _, h, Or.inl ⟨rfl, rfl⟩⟩
-    · exact ⟨hne, _, h, Or.inr ⟨rfl, rfl⟩⟩
-
-private def Check.below {A : Type} [BitstringEncoding A]
-    (ix : Field A (List ℕ)) (n : Field A ℕ) (p : Check (A × ℕ)) : Check A :=
-  Check.every ix ((Check.ltNat (Field.input (A × ℕ)).right n.inContext).implies p)
-
-private def Check.positions {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
-    (ix : Field A (List ℕ)) (xs : Field A (List B)) (p : Check (A × ℕ)) : Check A :=
-  Check.every ix ((Check.ltLength (Field.input (A × ℕ)).right xs.inContext).implies p)
-
-private def distinctEntries {A B : Type} [BitstringEncoding A] [BitstringEncoding B] [Inhabited B]
-    (ix : Field A (List ℕ)) (xs : Field A (List B))
-    (eq : Field ((A × ℕ) × ℕ) B → Field ((A × ℕ) × ℕ) B → Check ((A × ℕ) × ℕ)) :
-    Check A :=
-  let j := (Field.input (A × ℕ)).right
-  let k := (Field.input ((A × ℕ) × ℕ)).right
-  let l := xs.inContext.inContext
-  Check.positions ix xs
-    (Check.positions ix.inContext xs.inContext
-      ((eq (l.atIndex j.inContext) (l.atIndex k)).implies (Check.eqNat j.inContext k)))
-
-private def eqEdge {A : Type} [BitstringEncoding A]
-    (u v : Field A (ℕ × ℕ)) : Check A :=
-  (Check.eqNat u.left v.left).both (Check.eqNat u.right v.right)
-
-private def orderedEdgeMem {A : Type} [BitstringEncoding A] (u v : Field A ℕ)
-    (es : Field A (List (ℕ × ℕ))) : Check A :=
-  let e := (Field.input (A × (ℕ × ℕ))).right
-  Check.someIn es ((Check.eqNat u.inContext e.left).both (Check.eqNat v.inContext e.right))
-
-private theorem orderedEdgeMem_spec {A : Type} [BitstringEncoding A]
-    (u v : Field A ℕ) (es : Field A (List (ℕ × ℕ))) (a : A) :
-    (orderedEdgeMem u v es).holds a ↔ (u.value a, v.value a) ∈ es.value a := by
-  change (∃ e ∈ es.value a, u.value a = e.1 ∧ v.value a = e.2) ↔ _
-  constructor
-  · rintro ⟨⟨j, k⟩, hj, rfl, rfl⟩
-    exact hj
-  · exact fun h => ⟨_, h, rfl, rfl⟩
-
-private def wellFormedCheck {A : Type} [BitstringEncoding A]
-    (i : Field A GraphMotionPlanningInstance) (ix : Field A (List ℕ)) : Check A :=
-  let n := i.left
-  let es := i.right.left
-  let s := i.right.right.left
-  let t := i.right.right.right.left
-  let W := i.right.right.right.right.left
-  let K := i.right.right.right.right.right
-  let ew := (Field.input (A × (ℕ × ℕ))).right
-  let w := (Field.input (A × ℕ)).right
-  let edgeOK := (Check.ltNat ew.left n.inContext).both
-    ((Check.ltNat ew.right n.inContext).both
-      ((Check.eqNat ew.left ew.right).negate.both
-        (orderedEdgeMem ew.right ew.left es.inContext).negate))
-  let verticesOK := (Check.ltNat s n).both ((Check.ltNat t n).both
-    ((distinctEntries ix W Check.eqNat).both ((Check.every W (Check.ltNat w n.inContext)).both
-      ((memberNat s W).negate.both (Check.ltNat (Field.const 0) K)))))
-  (distinctEntries ix es eqEdge).both ((Check.every es edgeOK).both verticesOK)
-
-private theorem nodup_iff_getD {A : Type} [Inhabited A] (xs : List A) :
-    xs.Nodup ↔ ∀ j < xs.length, ∀ k < xs.length, xs.getD j default = xs.getD k default → j = k := by
-  constructor
-  · exact fun h _ hj _ hk he => (h.getD_inj hj hk).mp he
-  · intro h
-    rw [List.nodup_iff_injective_get]
-    intro j k he
-    apply Fin.ext
-    exact h j j.isLt k k.isLt (by simpa [List.getD_eq_getElem, j.isLt, k.isLt] using he)
-
-private theorem wellFormedCheck_spec {A : Type} [BitstringEncoding A]
-    (i : Field A GraphMotionPlanningInstance) (ix : Field A (List ℕ)) (a : A)
-    (he : ∀ j < (i.value a).2.1.length, j ∈ ix.value a)
-    (hw : ∀ j < (i.value a).2.2.2.2.1.length, j ∈ ix.value a) :
-    (wellFormedCheck i ix).holds a ∧ (Graph (i.value a)).Connected ↔ WellFormed (i.value a) := by
-  let I := i.value a
-  let es := I.2.1
-  let ws := I.2.2.2.2.1
-  let l := ix.value a
-  have hd {B : Type} [Inhabited B] (xs : List B) (h : ∀ j < xs.length, j ∈ l) :
-      (∀ j ∈ l, j < xs.length → ∀ k ∈ l, k < xs.length →
-        xs.getD j default = xs.getD k default → j = k) ↔ xs.Nodup := by
-    rw [nodup_iff_getD]
-    exact ⟨fun h' j hj k hk => h' j (h j hj) hj k (h k hk) hk,
-      fun h' j _ hj k _ hk => h' j hj k hk⟩
-  simp only [wellFormedCheck, distinctEntries, eqEdge, Check.positions, Check.every,
-    Check.both, Check.implies, Check.ltLength, Check.ltNat, Check.eqNat, Check.negate,
-    orderedEdgeMem_spec, memberNat_spec, Field.input, Field.left, Field.right,
-    Field.inContext, Field.thenField, Field.atIndex, Field.const, Function.comp_apply,
-    id_eq, ← Prod.ext_iff]
-  rw [hd es he, hd ws hw]
-  unfold WellFormed
+private theorem wellFormed_iff (i : GraphMotionPlanningInstance) :
+    WellFormed i ↔ listsOK i = true ∧ (Graph i).Connected := by
+  simp only [WellFormed, listsOK, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
+    Bool.not_eq_true', decide_eq_false_iff_not, List.dedup_eq_self, ne_eq, and_assoc]
   tauto
 
-private def treeCheck {A : Type} [BitstringEncoding A]
-    (i : Field A GraphMotionPlanningInstance) (ix : Field A (List ℕ))
-    (tree : Field A (List (ℕ × ℕ))) : Check A :=
-  let j := (Field.input (A × ℕ)).right
-  let par := (tree.inContext.atIndex j).left
-  let rank := (tree.inContext.atIndex j).right
-  Check.below ix i.left
-    ((Check.eqNat j i.right.right.left.inContext).negate.implies
-      ((Check.ltNat par i.left.inContext).both
-        ((edgeCheck j par i.right.left.inContext).both
-          (Check.ltNat (tree.inContext.atIndex par).right rank))))
-
 private theorem graph_adj_iff {i : GraphMotionPlanningInstance} {u v : Fin i.1} :
-    (Graph i).Adj u v ↔ (u : ℕ) ≠ v ∧
-      ((u.val, v.val) ∈ i.2.1 ∨ (v.val, u.val) ∈ i.2.1) := by
-  simp [Graph, Cslib.Complexity.Karp.edgeGraph, Fin.ext_iff]
+    (Graph i).Adj u v ↔ (u : ℕ) ≠ v ∧ adjacent i u v = true := by
+  simp [Graph, Cslib.Complexity.Karp.edgeGraph, adjacent, Fin.ext_iff]
 
-private theorem treeCheck_sound {A : Type} [BitstringEncoding A]
-    {i : Field A GraphMotionPlanningInstance} {ix : Field A (List ℕ)}
-    {tree : Field A (List (ℕ × ℕ))} {a : A} (hs : (i.value a).2.2.1 < (i.value a).1)
-    (hix : ∀ j < (i.value a).1, j ∈ ix.value a)
-    (h : (treeCheck i ix tree).holds a) : (Graph (i.value a)).Connected := by
-  let I := i.value a
-  let s : Fin I.1 := ⟨I.2.2.1, hs⟩
-  let par (v : ℕ) := (tree.value a).getD v (0, 0)
-  have ht (v : Fin I.1) (hv : v ≠ s) :
-      ∃ w : Fin I.1, (Graph I).Adj v w ∧ (par w).2 < (par v).2 := by
-    have hh := h v (hix v v.isLt) v.isLt (fun he => hv (Fin.ext he))
-    obtain ⟨hp, ha, hr⟩ := hh
-    exact ⟨⟨(par v).1, hp⟩, graph_adj_iff.mpr ((edgeCheck_spec _ _ _ _).mp ha), hr⟩
-  have reach (v : Fin I.1) : (Graph I).Reachable v s := by
-    induction hv : (par v).2 using Nat.strong_induction_on generalizing v with
-    | ind d ih =>
-      by_cases he : v = s
-      · subst v
-        rfl
-      · obtain ⟨w, hw, hlt⟩ := ht v he
-        exact hw.reachable.trans (ih _ (hv ▸ hlt) _ rfl)
-  have : Nonempty (Fin I.1) := ⟨s⟩
-  exact SimpleGraph.Connected.mk (fun v w => (reach v).trans (reach w).symm)
+private theorem adjacent_iff {i : GraphMotionPlanningInstance} (hi : listsOK i = true) {u v : ℕ} :
+    adjacent i u v = true ↔ ∃ (hu : u < i.1) (hv : v < i.1), (Graph i).Adj ⟨u, hu⟩ ⟨v, hv⟩ := by
+  simp only [listsOK, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, Bool.not_eq_true',
+    decide_eq_false_iff_not] at hi
+  have he := hi.1.1.1.1.1.1.2
+  refine ⟨fun h => ?_, fun ⟨_, _, h⟩ => (graph_adj_iff.mp h).2⟩
+  have hb : u < i.1 ∧ v < i.1 ∧ u ≠ v := by
+    simp only [adjacent, Bool.or_eq_true, decide_eq_true_eq] at h
+    rcases h with h | h
+    · exact ⟨(he _ h).1.1.1, (he _ h).1.1.2, (he _ h).1.2⟩
+    · exact ⟨(he _ h).1.1.2, (he _ h).1.1.1, Ne.symm (he _ h).1.2⟩
+  exact ⟨hb.1, hb.2.1, graph_adj_iff.mpr ⟨hb.2.2, h⟩⟩
 
-private theorem treeCheck_complete {A : Type} [BitstringEncoding A]
-    {i : Field A GraphMotionPlanningInstance} {ix : Field A (List ℕ)}
-    {tree : Field A (List (ℕ × ℕ))} {a : A}
-    (h : (Graph (i.value a)).Connected) (hs : (i.value a).2.2.1 < (i.value a).1) :
-    ∃ rows : List (ℕ × ℕ), rows.length = (i.value a).1 ∧
-      (∀ e ∈ rows, e.1 < (i.value a).1 ∧ e.2 ≤ (i.value a).1) ∧
-      (∀ a', i.value a' = i.value a → tree.value a' = rows →
-        (treeCheck i ix tree).holds a') := by
-  classical
-  let I := i.value a
-  let G := Graph I
-  let s : Fin I.1 := ⟨I.2.2.1, hs⟩
-  have hpar (v : Fin I.1) : ∃ w : Fin I.1,
-      v ≠ s → G.Adj v w ∧ G.dist w s < G.dist v s := by
-    by_cases hv : v = s
-    · exact ⟨v, fun he => (he hv).elim⟩
+/-- Test that `d` has one entry for each vertex of `i` and that every vertex other than the start
+has a neighbor with a smaller entry. -/
+private def distancesOK (i : GraphMotionPlanningInstance) (d : List ℕ) : Bool :=
+  decide (d.length = i.1) && (List.range d.length).all fun j => decide (j = i.2.2.1) ||
+    (List.range d.length).any fun k => adjacent i j k && decide (d.getD k 0 < d.getD j 0)
+
+private theorem connected_of_distancesOK {i : GraphMotionPlanningInstance} {d : List ℕ}
+    (hi : listsOK i = true) (hs : i.2.2.1 < i.1) (h : distancesOK i d = true) :
+    (Graph i).Connected := by
+  simp only [distancesOK, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, List.all_eq_true,
+    List.any_eq_true, List.mem_range, adjacent_iff hi] at h
+  obtain ⟨hd, h⟩ := h
+  have reach (v : Fin i.1) : (Graph i).Reachable v ⟨i.2.2.1, hs⟩ := by
+    induction hv : d.getD v 0 using Nat.strong_induction_on generalizing v with
+    | ind m ih =>
+      rcases h v (v.isLt.trans_eq hd.symm) with he | ⟨w, _, ⟨_, hw, ha⟩, hlt⟩
+      · rw [show v = ⟨i.2.2.1, hs⟩ from Fin.ext he]
+      · exact ha.reachable.trans (ih _ (hv ▸ hlt) ⟨w, hw⟩ rfl)
+  have : Nonempty (Fin i.1) := ⟨⟨_, hs⟩⟩
+  exact .mk fun v w => (reach v).trans (reach w).symm
+
+private theorem exists_distancesOK {i : GraphMotionPlanningInstance} (h : (Graph i).Connected)
+    (hs : i.2.2.1 < i.1) :
+    ∃ d : List ℕ, d.length = i.1 ∧ (∀ k ∈ d, k ≤ i.1) ∧ distancesOK i d = true := by
+  let s : Fin i.1 := ⟨i.2.2.1, hs⟩
+  have hget (v : Fin i.1) :
+      (List.ofFn fun v => (Graph i).dist v s).getD v 0 = (Graph i).dist v s := by
+    simp
+  refine ⟨List.ofFn fun v => (Graph i).dist v s, List.length_ofFn, ?_, ?_⟩
+  · intro k hk
+    obtain ⟨v, rfl⟩ := List.mem_ofFn.mp hk
+    obtain ⟨p, hp, he⟩ := (h.preconnected v s).exists_path_of_dist
+    simpa only [he, Fintype.card_fin] using hp.length_lt.le
+  · simp only [distancesOK, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
+      List.all_eq_true, List.any_eq_true, List.mem_range, List.length_ofFn, true_and]
+    intro j hj
+    obtain ⟨v, rfl⟩ : ∃ v : Fin i.1, (v : ℕ) = j := ⟨⟨j, hj⟩, rfl⟩
+    refine or_iff_not_imp_left.mpr fun hne => ?_
     obtain ⟨p, _, hp⟩ := (h.preconnected v s).exists_path_of_dist
     cases p with
-    | nil => exact (hv rfl).elim
-    | cons e p =>
-      refine ⟨_, fun _ => ⟨e, ?_⟩⟩
-      exact (G.dist_le p).trans_lt (by rw [← hp, Walk.length_cons]; omega)
-  let par (v : Fin I.1) := (hpar v).choose
-  let rows := List.ofFn (fun v : Fin I.1 => ((par v : ℕ), G.dist v s))
-  have hrow (j : ℕ) (hj : j < I.1) :
-      rows.getD j default = ((par ⟨j, hj⟩ : ℕ), G.dist ⟨j, hj⟩ s) := by
-    rw [List.getD_eq_getElem _ _ (by simpa [rows] using hj)]
-    exact List.getElem_ofFn _
-  refine ⟨rows, by simp [rows, I], ?_, ?_⟩
-  · intro e he
-    have he' : e ∈ List.ofFn (fun v : Fin I.1 => ((par v : ℕ), G.dist v s)) := he
-    obtain ⟨v, rfl⟩ := List.mem_ofFn.mp he'
-    obtain ⟨p, hp, he⟩ := (h.preconnected v s).exists_path_of_dist
-    exact ⟨(par v).isLt, by rw [← he]; simpa only [Fintype.card_fin] using hp.length_lt.le⟩
-  · intro a' ha ht j _ hj hne
-    change j < (i.value a').1 at hj
-    change j ≠ (i.value a').2.2.1 at hne
-    rw [ha] at hj hne
-    let v : Fin I.1 := ⟨j, hj⟩
-    obtain ⟨he, hr⟩ := (hpar v).choose_spec (fun hv => hne (congrArg Fin.val hv))
-    have hrows : (tree.value a').getD j default = ((par v : ℕ), G.dist v s) :=
-      ht ▸ hrow j hj
-    refine ⟨?_, (edgeCheck_spec _ _ _ _).mpr ?_, ?_⟩
-    · change ((tree.value a').getD j default).1 < (i.value a').1
-      rw [hrows, ha]
-      exact (par v).isLt
-    · change j ≠ ((tree.value a').getD j default).1 ∧
-        ((j, ((tree.value a').getD j default).1) ∈ (i.value a').2.1 ∨
-          (((tree.value a').getD j default).1, j) ∈ (i.value a').2.1)
-      rw [hrows, ha]
-      exact graph_adj_iff.mp he
-    · change ((tree.value a').getD ((tree.value a').getD j default).1 default).2 <
-        ((tree.value a').getD j default).2
-      rw [hrows, ht, hrow _ (par v).isLt]
-      exact hr
+    | nil => exact (hne rfl).elim
+    | @cons _ w _ e p =>
+      refine ⟨w, w.isLt, (graph_adj_iff.mp e).2, ?_⟩
+      rw [hget w, hget v, ← hp, SimpleGraph.Walk.length_cons]
+      exact Nat.lt_succ_of_le ((Graph i).dist_le p)
 
-private abbrev State := ℕ × List ℕ
-private abbrev ConfigRecord := ℕ × List Bool × State
-private abbrev Certificate := ℕ × List ℕ × List (ℕ × ℕ) × ℕ × List ConfigRecord
+/-- The vertices of `Fin n` listed in `l`. -/
+private def obstacles (n : ℕ) (l : List ℕ) : Finset (Fin n) :=
+  Finset.univ.filter fun v => (v : ℕ) ∈ l
 
-private def stateEqCheck {A : Type} [BitstringEncoding A] (ix : Field A (List ℕ))
-    (n : Field A ℕ) (os ps : Field A (List ℕ)) : Check A :=
-  let v := (Field.input (A × ℕ)).right
-  Check.below ix n ((memberNat v os.inContext).iffCheck (memberNat v ps.inContext))
+private theorem mem_obstacles {n : ℕ} {l : List ℕ} {v : Fin n} :
+    v ∈ obstacles n l ↔ (v : ℕ) ∈ l := by
+  simp [obstacles]
 
-private theorem stateEqCheck_spec {A : Type} [BitstringEncoding A] (ix : Field A (List ℕ))
-    (n : Field A ℕ) (os ps : Field A (List ℕ)) (a : A)
-    (hi : ∀ v < n.value a, v ∈ ix.value a) :
-    (stateEqCheck ix n os ps).holds a ↔
-      ∀ v < n.value a, v ∈ os.value a ↔ v ∈ ps.value a := by
-  change (∀ v ∈ ix.value a, v < n.value a →
-      ((memberNat _ _).holds (a, v) → (memberNat _ _).holds (a, v)) ∧
-      ((memberNat _ _).holds (a, v) → (memberNat _ _).holds (a, v))) ↔ _
-  simp only [memberNat_spec, Field.inContext, Field.thenField, Field.input, Field.left, Field.right,
-    Function.comp_apply, id_eq, ← iff_def]
-  exact ⟨fun h v hv => h v (hi v hv) hv, fun h v _ hv => h v hv⟩
+/-- Test that `l` and `m` have the same entries and that these are all less than `n`. -/
+private def sameSet (n : ℕ) (l m : List ℕ) : Bool :=
+  (l ++ m).all fun w => decide (w < n) && decide (w ∈ l) && decide (w ∈ m)
 
-private def afterObstacleCheck {A : Type} [BitstringEncoding A] (ix : Field A (List ℕ))
-    (n : Field A ℕ) (src dst : Field A State) (u v : Field A ℕ) : Check A :=
-  let z := (Field.input (A × ℕ)).right
-  Check.below ix n ((memberNat z dst.right.inContext).iffCheck
-    ((Check.eqNat z v.inContext).either
-      ((Check.eqNat z u.inContext).negate.both (memberNat z src.right.inContext))))
+private theorem sameSet_iff {n : ℕ} {l m : List ℕ} : sameSet n l m = true ↔
+    (∀ w ∈ l, w < n) ∧ (∀ w ∈ m, w < n) ∧ obstacles n l = obstacles n m := by
+  simp only [sameSet, List.all_eq_true, List.mem_append, Bool.and_eq_true, decide_eq_true_eq,
+    Finset.ext_iff, mem_obstacles, Fin.forall_iff]
+  grind only
 
-private theorem afterObstacleCheck_spec {A : Type} [BitstringEncoding A]
-    (ix : Field A (List ℕ)) (n : Field A ℕ) (src dst : Field A State)
-    (u v : Field A ℕ) (a : A) (hi : ∀ z < n.value a, z ∈ ix.value a) :
-    (afterObstacleCheck ix n src dst u v).holds a ↔
-      ∀ z < n.value a, z ∈ (dst.value a).2 ↔
-        z = v.value a ∨ z ≠ u.value a ∧ z ∈ (src.value a).2 := by
-  simp only [afterObstacleCheck, Check.below, Check.every, Check.implies, Check.ltNat,
-    Check.iffCheck, Check.both, Check.either, Check.negate, Check.eqNat,
-    memberNat_spec, Field.inContext, Field.thenField, Field.input, Field.left, Field.right,
-    Function.comp_apply, id_eq, ← iff_def]
-  exact ⟨fun h z hz => h z (hi z hz) hz, fun h z _ hz => h z hz⟩
+/-- Test one move from `a` to `b`, where a configuration is the robot's vertex and a list of the
+obstacle vertices. Either the robot moves between `adjacent` vertices to one not listed in `a` and
+the set of obstacles stays the same, or the robot stays and one obstacle moves to an `adjacent`
+vertex that is neither listed in `a` nor the robot's. The obstacles listed in `b`, and those in `a`
+that did not move, must be less than `i.1`. -/
+private def stepOK (i : GraphMotionPlanningInstance) (a b : ℕ × List ℕ) : Bool :=
+  (adjacent i a.1 b.1 && !decide (b.1 ∈ a.2) && sameSet i.1 b.2 a.2) ||
+    (decide (b.1 = a.1) && a.2.any fun u => b.2.any fun v => adjacent i u v &&
+      !decide (v ∈ a.2) && !decide (v = a.1) &&
+      sameSet i.1 b.2 (v :: a.2.filter fun w => !decide (w = u)))
 
-private def slideCheck {A : Type} [BitstringEncoding A]
-    (i : Field A GraphMotionPlanningInstance) (ix : Field A (List ℕ))
-    (src dst : Field A State) : Check A :=
-  let e := i.right.left
-  let n := i.left
-  let r := src.left
-  let s := dst.left
-  let os := src.right
-  let ps := dst.right
-  let u := (Field.input (A × ℕ)).right
-  let v := (Field.input ((A × ℕ) × ℕ)).right
-  ((edgeCheck r s e).both ((memberNat s os).negate.both (stateEqCheck ix n os ps))).either
-    ((Check.eqNat s r).both (Check.someIn os (Check.someIn ps.inContext
-      ((edgeCheck u.inContext v e.inContext.inContext).both
-        ((memberNat v os.inContext.inContext).negate.both
-          ((Check.eqNat v r.inContext.inContext).negate.both
-            (afterObstacleCheck ix.inContext.inContext n.inContext.inContext
-              src.inContext.inContext dst.inContext.inContext u.inContext v)))))))
+private theorem obstacles_move {n : ℕ} (l : List ℕ) (u v : Fin n) :
+    obstacles n (v :: l.filter fun w => !decide (w = u)) =
+      insert v ((obstacles n l).erase u) := by
+  ext w
+  simp [mem_obstacles, Fin.ext_iff, and_comm]
 
-private def obstacles {i : GraphMotionPlanningInstance} (os : List ℕ) : Finset (Fin i.1) :=
-  Finset.univ.filter fun v => (v : ℕ) ∈ os
-
-private theorem slideCheck_spec {A : Type} [BitstringEncoding A]
-    (i : Field A GraphMotionPlanningInstance) (ix : Field A (List ℕ))
-    (src dst : Field A State) (a : A)
-    (hi : ∀ z < (i.value a).1, z ∈ ix.value a)
-    (hr : (src.value a).1 < (i.value a).1) (hs : (dst.value a).1 < (i.value a).1)
-    (ho : ∀ w ∈ (src.value a).2, w < (i.value a).1)
-    (hp : ∀ w ∈ (dst.value a).2, w < (i.value a).1) :
-    (slideCheck i ix src dst).holds a ↔
-      Step (Graph (i.value a)) ⟨(src.value a).1, hr⟩ (obstacles (src.value a).2)
-        ⟨(dst.value a).1, hs⟩ (obstacles (dst.value a).2) := by
-  let I := i.value a
-  let r : Fin I.1 := ⟨(src.value a).1, hr⟩
-  let s : Fin I.1 := ⟨(dst.value a).1, hs⟩
-  let os := (src.value a).2
-  let ps := (dst.value a).2
-  have hm (z : Fin I.1) (l : List ℕ) : z ∈ obstacles (i := I) l ↔ (z : ℕ) ∈ l := by
-    simp [obstacles]
-  have hsame := stateEqCheck_spec ix i.left src.right dst.right a hi
-  have hafter (u v : ℕ) :=
-    afterObstacleCheck_spec ix.inContext.inContext i.left.inContext.inContext
-      src.inContext.inContext dst.inContext.inContext (Field.input (A × ℕ)).right.inContext
-      (Field.input ((A × ℕ) × ℕ)).right ((a, u), v) (fun z hz => hi z hz)
-  simp only [slideCheck, Check.either, Check.both, Check.negate, Check.someIn, Check.eqNat,
-    edgeCheck_spec, memberNat_spec, hsame, hafter]
-  change ((r.val ≠ s.val ∧ ((r.val, s.val) ∈ I.2.1 ∨ (s.val, r.val) ∈ I.2.1)) ∧
-    s.val ∉ os ∧ (∀ z < I.1, z ∈ os ↔ z ∈ ps)) ∨
-    (s.val = r.val ∧ ∃ u ∈ os, ∃ v ∈ ps,
-      (u ≠ v ∧ ((u, v) ∈ I.2.1 ∨ (v, u) ∈ I.2.1)) ∧ v ∉ os ∧ v ≠ r.val ∧
-      ∀ z < I.1, z ∈ ps ↔ z = v ∨ z ≠ u ∧ z ∈ os) ↔
-    Step (Graph I) r (obstacles os) s (obstacles ps)
+private theorem stepOK_iff {i : GraphMotionPlanningInstance} (hi : listsOK i = true)
+    {a b : ℕ × List ℕ} (ha : a.1 < i.1) : stepOK i a b = true ↔
+      (∀ w ∈ a.2, w < i.1) ∧ (∀ w ∈ b.2, w < i.1) ∧ ∃ hb : b.1 < i.1,
+        Step (Graph i) ⟨a.1, ha⟩ (obstacles i.1 a.2) ⟨b.1, hb⟩ (obstacles i.1 b.2) := by
+  simp only [stepOK, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true,
+    Bool.not_eq_true', decide_eq_false_iff_not, adjacent_iff hi, sameSet_iff]
   constructor
-  · rintro (⟨he, hfree, heq⟩ | ⟨heq, u, hu, v, hv, he, hfree, hneq, hset⟩)
-    · exact Or.inl ⟨graph_adj_iff.mpr he, fun h => hfree ((hm s os).mp h),
-        Finset.ext fun z => (hm z ps).trans ((heq z z.isLt).symm.trans (hm z os).symm)⟩
-    · let U : Fin I.1 := ⟨u, ho u hu⟩
-      let V' : Fin I.1 := ⟨v, hp v hv⟩
-      refine Or.inr ⟨Fin.ext heq, U, (hm U os).mpr hu, V', graph_adj_iff.mpr he,
-        fun h => hfree ((hm V' os).mp h), fun e => hneq (congrArg Fin.val e), ?_⟩
-      ext z
-      rw [Finset.mem_insert, Finset.mem_erase, hm, hm, hset z z.isLt]
-      have hV : (z : ℕ) = v ↔ z = V' := (Fin.ext_iff (a := z) (b := V')).symm
-      have hU : (z : ℕ) = u ↔ z = U := (Fin.ext_iff (a := z) (b := U)).symm
-      exact or_congr hV (and_congr (not_congr hU) Iff.rfl)
-  · rintro (⟨he, hfree, heq⟩ | ⟨heq, u, hu, v, he, hfree, hneq, hset⟩)
-    · refine Or.inl ⟨graph_adj_iff.mp he, fun h => hfree ((hm s os).mpr h), ?_⟩
-      intro z hz
-      have hmem := Finset.ext_iff.mp heq (⟨z, hz⟩ : Fin I.1)
-      simpa only [hm] using hmem.symm
-    · refine Or.inr ⟨congrArg Fin.val heq, u, (hm u os).mp hu, v, ?_,
-        graph_adj_iff.mp he, fun h => hfree ((hm v os).mpr h), fun e => hneq (Fin.ext e), ?_⟩
-      · apply (hm v ps).mp
-        rw [hset]
-        exact Finset.mem_insert_self _ _
-      · intro z hz
-        have hmem := Finset.ext_iff.mp hset (⟨z, hz⟩ : Fin I.1)
-        rw [Finset.mem_insert, Finset.mem_erase, hm, hm] at hmem
-        exact hmem.trans (or_congr Fin.ext_iff (and_congr (not_congr Fin.ext_iff) Iff.rfl))
+  · rintro (⟨⟨⟨_, hb, h⟩, hf⟩, hvb, hva, he⟩ | ⟨hr, u, hu, v, _, ⟨⟨⟨hu', hv', h⟩, hf⟩, hne⟩, hvb,
+      hva, he⟩)
+    · exact ⟨hva, hvb, hb, .inl ⟨h, mt mem_obstacles.mp hf, he⟩⟩
+    · refine ⟨fun w hw => ?_, hvb, hr ▸ ha, .inr ⟨Fin.ext hr, ⟨u, hu'⟩, mem_obstacles.mpr hu,
+        ⟨v, hv'⟩, h, mt mem_obstacles.mp hf, fun e => hne (congrArg Fin.val e),
+        he.trans (obstacles_move a.2 ⟨u, hu'⟩ ⟨v, hv'⟩)⟩⟩
+      by_cases hwu : w = u
+      · exact hwu ▸ hu'
+      · exact hva w (by simp [hw, hwu])
+  · rintro ⟨hva, hvb, hb, ⟨h, hf, he⟩ | ⟨hr, u, hu, v, h, hf, hne, he⟩⟩
+    · exact .inl ⟨⟨⟨ha, hb, h⟩, mt (mem_obstacles (v := ⟨b.1, hb⟩)).mpr hf⟩, hvb, hva, he⟩
+    · refine .inr ⟨congrArg Fin.val hr, u, mem_obstacles.mp hu, v, mem_obstacles.mp ?_,
+        ⟨⟨⟨u.isLt, v.isLt, h⟩, mt mem_obstacles.mpr hf⟩, fun e => hne (Fin.ext e)⟩, hvb, ?_,
+        he.trans (obstacles_move a.2 u v).symm⟩
+      · exact he ▸ Finset.mem_insert_self _ _
+      · intro w hw
+        rcases List.mem_cons.mp hw with rfl | hw
+        · exact v.isLt
+        · exact hva w (List.mem_of_mem_filter hw)
 
-private def vertexStateCheck {A : Type} [BitstringEncoding A]
-    (n : Field A ℕ) (st : Field A State) : Check A :=
-  (Check.ltNat st.left n).both
-    (Check.every st.right (Check.ltNat (Field.input (A × ℕ)).right n.inContext))
+/-- For `j ≤ l.length`, the `j`-th configuration of the plan that starts with the robot and the
+obstacles where `i` puts them and continues with the configurations `l`. -/
+private def state (i : GraphMotionPlanningInstance) (l : List (ℕ × List ℕ)) (j : ℕ) : ℕ × List ℕ :=
+  ((i.2.2.1, i.2.2.2.2.1) :: l).getD j (0, [])
 
-private def traceCheck {A : Type} [BitstringEncoding A]
-    (i : Field A GraphMotionPlanningInstance) (ix : Field A (List ℕ))
-    (τ : Field A ℕ) (tr : Field A (List ConfigRecord)) : Check A :=
-  let zero : Field A ℕ := Field.const 0
-  let start := (tr.atIndex zero).right.right
-  let goal := (tr.atIndex τ).right.right
-  let j := (Field.input (A × ℕ)).right
-  let cur := tr.inContext.atIndex j
-  let prev := tr.inContext.atIndex cur.left
-  let transition := ((Check.eqNat j (Field.const 0)).negate).implies
-    ((Check.eqLength j cur.right.left).both
-      ((Check.eqLength cur.left cur.right.left.tailList).both
-        (slideCheck i.inContext ix.inContext prev.right.right cur.right.right)))
-  let rows := Check.positions ix tr ((vertexStateCheck i.left.inContext cur.right.right).both
-    transition)
-  ((Check.ltNat i.right.right.right.right.right τ).negate).both
-    ((Check.eqLength τ tr.tailList).both ((Check.ltLength zero tr).both
-      ((Check.eqNat start.left i.right.right.left).both
-        ((stateEqCheck ix i.left start.right i.right.right.right.right.left).both
-          ((Check.eqNat goal.left i.right.right.right.left).both rows)))))
+/-- Test that the plan `state i l` has at most as many moves as `i` allows, that each of its moves
+passes `stepOK`, and that it ends with the robot at the goal. -/
+private def planOK (i : GraphMotionPlanningInstance) (l : List (ℕ × List ℕ)) : Bool :=
+  decide (l.length < i.2.2.2.2.2 + 1) && decide ((state i l l.length).1 = i.2.2.2.1) &&
+    (List.range l.length).all fun j => stepOK i (state i l j) (state i l (j + 1))
 
-private theorem traceCheck_sound {A : Type} [BitstringEncoding A]
-    {i : Field A GraphMotionPlanningInstance} {ix : Field A (List ℕ)}
-    {τ : Field A ℕ} {tr : Field A (List ConfigRecord)} {a : A}
-    (hn : ∀ j < (i.value a).1, j ∈ ix.value a)
-    (hc : ∀ j < (tr.value a).length, j ∈ ix.value a)
-    (h : (traceCheck i ix τ tr).holds a) : GraphMotionPlanningFeasible (i.value a) := by
-  let I := i.value a
-  let t := τ.value a
-  let l := tr.value a
-  let state (j : ℕ) := (l.getD j default).2.2
-  obtain ⟨htK, hlen, hne, hstart, hobs, hgoal, hrows⟩ := h
-  have hlen' : l.length = t + 1 := by
-    change 0 < l.length at hne
-    change l.tail.length = t at hlen
-    rw [List.length_tail] at hlen
-    omega
-  have hvalid (j : ℕ) (hj : j < l.length) :
-      (state j).1 < I.1 ∧ ∀ w ∈ (state j).2, w < I.1 :=
-    (hrows j (hc j hj) hj).1
-  let R (j : ℕ) : Fin I.1 := if hj : j < l.length then ⟨(state j).1, (hvalid j hj).1⟩
-    else ⟨(state 0).1, (hvalid 0 (by omega)).1⟩
-  let O (j : ℕ) : Finset (Fin I.1) := obstacles (state j).2
-  have hR {j : ℕ} (hj : j < l.length) : R j = ⟨(state j).1, (hvalid j hj).1⟩ :=
-    dite_eq_left hj
-  change ¬ I.2.2.2.2.2 < t at htK
-  refine ⟨t, Nat.le_of_not_gt htK, R, O, ?_, ?_, ?_, ?_⟩
-  · rw [hR (by omega)]
-    exact hstart
-  · ext z
-    have hh := (stateEqCheck_spec _ _ _ _ _ hn).mp hobs z z.isLt
-    change (z : ℕ) ∈ (state 0).2 ↔ (z : ℕ) ∈ I.2.2.2.2.1 at hh
-    simpa only [O, obstacles, Finset.mem_filter, Finset.mem_univ, true_and] using hh
-  · rw [hR (by omega)]
-    exact hgoal
-  · intro j hj
-    change j < t at hj
-    have hj' : j + 1 < l.length := by omega
-    let entry := l.getD (j + 1) default
-    have hj0 : j + 1 ≠ 0 := Nat.succ_ne_zero j
-    obtain ⟨hcur, hprev, hslide⟩ := (hrows (j + 1) (hc _ hj') hj').2 hj0
-    change entry.2.1.length = j + 1 at hcur
-    change entry.2.1.tail.length = entry.1 at hprev
-    rw [List.length_tail, hcur] at hprev
-    have hindex : entry.1 = j := by omega
-    have hp : entry.1 < l.length := by omega
-    have hh := (slideCheck_spec _ _ _ _ (a, j + 1) (fun z hz => hn z hz)
-      (hvalid entry.1 hp).1 (hvalid (j + 1) hj').1
-      (hvalid entry.1 hp).2 (hvalid (j + 1) hj').2).mp hslide
-    change Step (Graph I) ⟨(state entry.1).1, (hvalid entry.1 hp).1⟩ (O entry.1)
-      ⟨(state (j + 1)).1, (hvalid (j + 1) hj').1⟩ (O (j + 1)) at hh
-    rw [← hR hp, ← hR hj', hindex] at hh
-    exact hh
+private theorem feasible_of_planOK {i : GraphMotionPlanningInstance} {l : List (ℕ × List ℕ)}
+    (hi : listsOK i = true) (hs : i.2.2.1 < i.1) (h : planOK i l = true) :
+    GraphMotionPlanningFeasible i := by
+  simp only [planOK, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range] at h
+  obtain ⟨⟨hK, hg⟩, h⟩ := h
+  have hr (j : ℕ) (hj : j ≤ l.length) : (state i l j).1 < i.1 := by
+    induction j with
+    | zero => exact hs
+    | succ j ih => exact ((stepOK_iff hi (ih (by omega))).mp (h j hj)).2.2.1
+  let R (j : ℕ) : Fin i.1 := if hj : j ≤ l.length then ⟨_, hr j hj⟩ else ⟨_, hs⟩
+  have hR {j : ℕ} (hj : j ≤ l.length) : R j = ⟨_, hr j hj⟩ := dite_eq_left hj
+  refine ⟨l.length, Nat.le_of_lt_succ hK, R, fun j => obstacles i.1 (state i l j).2,
+    congrArg Fin.val (hR (Nat.zero_le _)), rfl, (congrArg Fin.val (hR le_rfl)).trans hg, ?_⟩
+  intro j hj
+  rw [hR hj.le, hR hj]
+  exact ((stepOK_iff hi (hr j hj.le)).mp (h j hj)).2.2.2
 
-private noncomputable def makeTrace {n : ℕ} (t : ℕ) (R : ℕ → Fin n) (O : ℕ → Finset (Fin n)) :
-    List ConfigRecord :=
-  List.ofFn fun j : Fin (t + 1) =>
-    ((j : ℕ) - 1, List.replicate (j : ℕ) false, (R j : ℕ), (O j).toList.map Fin.val)
-
-private theorem get_makeTrace {n t : ℕ} (R : ℕ → Fin n) (O : ℕ → Finset (Fin n))
-    {j : ℕ} (hj : j ≤ t) :
-    (makeTrace t R O).getD j default =
-      (j - 1, List.replicate j false, (R j : ℕ), (O j).toList.map Fin.val) := by
-  have h : j < (makeTrace t R O).length := by simp [makeTrace]; omega
-  rw [List.getD_eq_getElem _ _ h]
-  exact List.getElem_ofFn _
-
-private theorem obstacles_toList {i : GraphMotionPlanningInstance} (O : Finset (Fin i.1)) :
-    obstacles (i := i) (O.toList.map Fin.val) = O := by
+private theorem obstacles_toList {n : ℕ} (O : Finset (Fin n)) :
+    obstacles n (O.toList.map Fin.val) = O := by
   ext v
-  simp only [obstacles, Finset.mem_filter, Finset.mem_univ, true_and, List.mem_map,
-    Finset.mem_toList]
-  exact ⟨fun ⟨w, hw, he⟩ => Fin.ext he ▸ hw, fun hv => ⟨v, hv, rfl⟩⟩
+  simp [mem_obstacles, Fin.val_inj]
 
-private theorem traceCheck_complete {A : Type} [BitstringEncoding A]
-    {i : Field A GraphMotionPlanningInstance} {ix : Field A (List ℕ)}
-    {τ : Field A ℕ} {tr : Field A (List ConfigRecord)} {a : A}
-    (hi : ∀ j < (i.value a).1, j ∈ ix.value a)
-    (R : ℕ → Fin (i.value a).1) (O : ℕ → Finset (Fin (i.value a).1))
-    (htr : tr.value a = makeTrace (τ.value a) R O)
-    (hk : τ.value a ≤ (i.value a).2.2.2.2.2)
-    (hs : (R 0 : ℕ) = (i.value a).2.2.1)
-    (ho : O 0 = obstacles (i.value a).2.2.2.2.1)
-    (hg : (R (τ.value a) : ℕ) = (i.value a).2.2.2.1)
-    (hstep : ∀ j < τ.value a, Step (Graph (i.value a)) (R j) (O j) (R (j + 1)) (O (j + 1))) :
-    (traceCheck i ix τ tr).holds a := by
-  let I := i.value a
-  let t := τ.value a
-  let l := tr.value a
-  have hl : l.length = t + 1 := by simp [l, t, htr, makeTrace]
-  have hget (j : ℕ) (hj : j ≤ t) : l.getD j default =
-      (j - 1, List.replicate j false, (R j : ℕ), (O j).toList.map Fin.val) :=
-    by change (tr.value a).getD j default = _; rw [htr]; exact get_makeTrace R O hj
-  have hvalid (j : ℕ) (hj : j ≤ t) : (l.getD j default).2.2.1 < I.1 ∧
-      ∀ w ∈ (l.getD j default).2.2.2, w < I.1 := by
-    rw [hget j hj]
-    refine ⟨(R j).isLt, ?_⟩
-    intro w hw
-    obtain ⟨v, _, rfl⟩ := List.mem_map.mp hw
-    exact v.isLt
-  refine ⟨Nat.not_lt_of_ge hk, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · change l.tail.length = t
-    simp [hl]
-  · change 0 < l.length
-    omega
-  · change (l.getD 0 default).2.2.1 = I.2.2.1
-    rwa [hget 0 (Nat.zero_le _)]
-  · apply (stateEqCheck_spec _ _ _ _ _ hi).mpr
-    intro v hv
-    change v ∈ (l.getD 0 default).2.2.2 ↔ v ∈ I.2.2.2.2.1
-    rw [hget 0 (Nat.zero_le _)]
-    let z : Fin I.1 := ⟨v, hv⟩
-    have he := Finset.ext_iff.mp ((obstacles_toList (i := I) (O 0)).trans ho) z
-    simpa only [obstacles, Finset.mem_filter, Finset.mem_univ, true_and] using he
-  · change (l.getD t default).2.2.1 = I.2.2.2.1
-    rwa [hget t le_rfl]
-  · intro j _ hj
-    have hjt : j ≤ t := by change j < l.length at hj; omega
-    refine ⟨hvalid j hjt, fun hne => ?_⟩
-    let entry := l.getD j default
-    have hjpos : 0 < j := Nat.pos_of_ne_zero hne
-    have hp : entry.1 = j - 1 := by change (l.getD j default).1 = _; rw [hget j hjt]
-    have hc : entry.2.1 = List.replicate j false := by
-      change (l.getD j default).2.1 = _
-      rw [hget j hjt]
-    refine ⟨?_, ?_, ?_⟩
-    · change entry.2.1.length = j
-      simp [hc]
-    · change entry.2.1.tail.length = entry.1
-      simp [hc, hp]
-    · have hpt : entry.1 ≤ t := by omega
-      let cur := tr.inContext.atIndex (Field.input (A × ℕ)).right
-      let prev := tr.inContext.atIndex cur.left
-      apply (slideCheck_spec i.inContext ix.inContext prev.right.right cur.right.right (a, j)
-        (fun v hv => hi v hv) (hvalid entry.1 hpt).1 (hvalid j hjt).1
-        (hvalid entry.1 hpt).2 (hvalid j hjt).2).mpr
-      have e : entry.1 + 1 = j := by omega
-      have hs' := hstep entry.1 (by omega)
-      rw [e] at hs'
-      change Step (Graph I) ⟨(l.getD entry.1 default).2.2.1, (hvalid entry.1 hpt).1⟩
-        (obstacles (l.getD entry.1 default).2.2.2)
-        ⟨(l.getD j default).2.2.1, (hvalid j hjt).1⟩ (obstacles (l.getD j default).2.2.2)
-      have hrobot (k : ℕ) (hk : k ≤ t) :
-          (⟨(l.getD k default).2.2.1, (hvalid k hk).1⟩ : Fin I.1) = R k :=
-        Fin.ext (congrArg (fun row : ConfigRecord => row.2.2.1) (hget k hk))
-      have hobstacles (k : ℕ) (hk : k ≤ t) :
-          obstacles (i := I) (l.getD k default).2.2.2 = O k := by
-        rw [hget k hk]
-        exact obstacles_toList (O k)
-      rw [hrobot entry.1 hpt, hrobot j hjt, hobstacles entry.1 hpt, hobstacles j hjt]
-      exact hs'
+/-- The configurations after the first of the plan `R`, `O` with `t` moves. -/
+private noncomputable def plan {n : ℕ} (t : ℕ) (R : ℕ → Fin n) (O : ℕ → Finset (Fin n)) :
+    List (ℕ × List ℕ) :=
+  (List.range t).map fun j => ((R (j + 1) : ℕ), (O (j + 1)).toList.map Fin.val)
 
-private abbrev VerifierInput := GraphMotionPlanningInstance × Certificate
+private theorem planOK_plan {i : GraphMotionPlanningInstance} (hi : listsOK i = true)
+    (hW : ∀ w ∈ i.2.2.2.2.1, w < i.1) {t : ℕ} {R : ℕ → Fin i.1} {O : ℕ → Finset (Fin i.1)}
+    (hK : t ≤ i.2.2.2.2.2) (hs : (R 0 : ℕ) = i.2.2.1) (hO : O 0 = obstacles i.1 i.2.2.2.2.1)
+    (hg : (R t : ℕ) = i.2.2.2.1)
+    (hstep : ∀ j < t, Step (Graph i) (R j) (O j) (R (j + 1)) (O (j + 1))) :
+    planOK i (plan t R O) = true := by
+  have hl : (plan t R O).length = t := by simp [plan]
+  have hst (j : ℕ) (hj : j ≤ t) : (state i (plan t R O) j).1 = R j ∧
+      (∀ w ∈ (state i (plan t R O) j).2, w < i.1) ∧
+        obstacles i.1 (state i (plan t R O) j).2 = O j := by
+    cases j with
+    | zero => exact ⟨hs.symm, hW, hO.symm⟩
+    | succ j =>
+      have he : state i (plan t R O) (j + 1) =
+          ((R (j + 1) : ℕ), (O (j + 1)).toList.map Fin.val) := by
+        simp [state, plan, Nat.lt_of_succ_le hj]
+      rw [he]
+      exact ⟨rfl, by simp, obstacles_toList _⟩
+  simp only [planOK, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range, hl]
+  refine ⟨⟨Nat.lt_succ_of_le hK, (hst t le_rfl).1.trans hg⟩, fun j hj => ?_⟩
+  obtain ⟨h₁, h₂, h₃⟩ := hst j hj.le
+  obtain ⟨h₄, h₅, h₆⟩ := hst (j + 1) hj
+  refine (stepOK_iff hi (h₁ ▸ (R j).isLt)).mpr ⟨h₂, h₅, h₄ ▸ (R (j + 1)).isLt, ?_⟩
+  simpa only [h₁, h₃, h₄, h₆] using hstep j hj
 
-private def instanceField : Field VerifierInput GraphMotionPlanningInstance :=
-  (Field.input VerifierInput).left
+/-- The verifier's test on an instance and a certificate, which consists of one label for each
+vertex (see `distancesOK`) and the configurations of a plan after the first (see `planOK`). -/
+private def check (z : GraphMotionPlanningInstance × List ℕ × List (ℕ × List ℕ)) : Bool :=
+  listsOK z.1 && distancesOK z.1 z.2.1 && planOK z.1 z.2.2
 
-private def certificateField : Field VerifierInput Certificate :=
-  (Field.input VerifierInput).right
+private theorem polyRaw_check : PolyRaw check := by
+  unfold check listsOK distancesOK planOK stepOK sameSet state adjacent
+  fun_prop
 
-private def certificateCheck : Check VerifierInput :=
-  let i := instanceField
-  let cert := certificateField
-  let L := cert.left
-  let ix := cert.right.left
-  let tree := cert.right.right.left
-  let τ := cert.right.right.right.left
-  let tr := cert.right.right.right.right
-  (indexCheck ix L).both
-    ((Check.ltNat L i.left).negate.both
-      ((Check.ltLength L i.right.left).negate.both
-        ((Check.ltLength L i.right.right.right.right.left).negate.both
-          ((Check.ltLength L tr).negate.both
-            ((wellFormedCheck i ix).both ((treeCheck i ix tree).both (traceCheck i ix τ tr)))))))
-
-private theorem certificateCheck_sound {i : GraphMotionPlanningInstance} {c : Certificate}
-    (h : certificateCheck.holds (i, c)) : WellFormed i ∧ GraphMotionPlanningFeasible i := by
-  obtain ⟨⟨hl, _, hchain⟩, hn, he, hw, hc, hwell, htree, htrace⟩ := h
-  have hi := indices_coverage hl hchain
-  have hnv : ∀ j < i.1, j ∈ c.2.1 :=
-    fun j hj => hi j (hj.trans_le (Nat.le_of_not_gt hn))
-  have hev : ∀ j < i.2.1.length, j ∈ c.2.1 :=
-    fun j hj => hi j (hj.trans_le (Nat.le_of_not_gt he))
-  have hwv : ∀ j < i.2.2.2.2.1.length, j ∈ c.2.1 :=
-    fun j hj => hi j (hj.trans_le (Nat.le_of_not_gt hw))
-  have hcv : ∀ j < c.2.2.2.2.length, j ∈ c.2.1 :=
-    fun j hj => hi j (hj.trans_le (Nat.le_of_not_gt hc))
-  have hs := hwell.2.2.1
-  have hg := treeCheck_sound (ix := certificateField.right.left) hs hnv htree
-  exact ⟨(wellFormedCheck_spec _ _ _ hev hwv).mp ⟨hwell, hg⟩,
-    traceCheck_sound (ix := certificateField.right.left) hnv hcv htrace⟩
-
-private theorem polyDecodable_instance : PolyDecodable GraphMotionPlanningInstance :=
-  polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod
-      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-      (polyDecodable_prod polyDecodable_nat
-        (polyDecodable_prod polyDecodable_nat
-          (polyDecodable_prod (polyDecodable_list polyDecodable_nat) polyDecodable_nat))))
-
-private theorem polyDecodable_certificate : PolyDecodable Certificate :=
-  polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod (polyDecodable_list polyDecodable_nat)
-      (polyDecodable_prod
-        (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-        (polyDecodable_prod polyDecodable_nat
-          (polyDecodable_list (polyDecodable_prod polyDecodable_nat
-            (polyDecodable_prod (polyDecodable_list polyDecodable_bool)
-              (polyDecodable_prod polyDecodable_nat (polyDecodable_list polyDecodable_nat))))))))
-
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := GraphMotionPlanningInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && certificateCheck.bits (delimit q.1 ++ q.2)
-
-private theorem verify_poly : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks [] (fun b => [b]) (fun _ => [])
-  let x := unframeBits ∘ firstFrame
-  let w := unframeBits ∘ afterFrame
-  have hx : IsPolyTime x := polyFirstFrame.comp hu
-  have hw : IsPolyTime w := polyAfterFrame.comp hu
-  have hp := ((polyDecodable_instance _ hx).combine Bool.and
-    (polyDecodable_certificate _ hw)).combine Bool.and
-      ((polyPack hx hw).comp certificateCheck.poly)
-  refine polyEncoded (hp.comp isPolyTime_singleton) (fun q => ?_)
-  rcases q with ⟨a, b⟩
-  change [_] = [verify (a, b)]
-  have he : bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b := rfl
-  rw [he]
-  simp [verify, x, w, firstFrame_delimit, afterFrame_delimit, unframeBits_encode]
-
-private theorem verify_sound {x w : Bits} (h : verify (x, w) = true) :
-    graphMotionPlanningDec x = true := by
-  unfold verify at h
-  cases hx : bitDecode (α := GraphMotionPlanningInstance) x with
-  | none => simp [hx] at h
-  | some i =>
-    cases hw : bitDecode (α := Certificate) w with
-    | none => simp [hw] at h
-    | some c =>
-      have hb : certificateCheck.bits (delimit x ++ w) = true := by simpa [hx, hw] using h
-      have hs := certificateCheck_sound ((certificateCheck.sound (decode_pack hx hw)).mp hb)
-      simp [graphMotionPlanningDec, hx, hs]
-
-private theorem verify_complete {x : Bits} {i : GraphMotionPlanningInstance} {c : Certificate}
-    (hx : bitDecode x = some i) (h : certificateCheck.holds (i, c)) :
-    verify (x, bitEncode c) = true := by
-  have hb := (certificateCheck.sound (decode_pack hx (bitDecode_bitEncode c))).mpr h
-  simp [verify, hx, hb]
+private theorem check_sound (i : GraphMotionPlanningInstance)
+    (c : List ℕ × List (ℕ × List ℕ)) (h : check (i, c) = true) :
+    WellFormed i ∧ GraphMotionPlanningFeasible i := by
+  simp only [check, Bool.and_eq_true] at h
+  obtain ⟨⟨hi, hd⟩, hp⟩ := h
+  have hs : i.2.2.1 < i.1 := by
+    simp only [listsOK, Bool.and_eq_true, decide_eq_true_eq] at hi
+    exact hi.1.1.1.1.1.2
+  exact ⟨(wellFormed_iff i).mpr ⟨hi, connected_of_distancesOK hi hs hd⟩,
+    feasible_of_planOK hi hs hp⟩
 
 private theorem vertex_count_bound {i : GraphMotionPlanningInstance} (h : (Graph i).Connected) :
-    i.1 ≤ 2 * i.2.1.length + 1 := by
-  let ends := i.2.1.flatMap fun e => [e.1, e.2]
-  have hends : ends.length = 2 * i.2.1.length := by
-    change (i.2.1.flatMap fun e => [e.1, e.2]).length = _
-    induction i.2.1 with
-    | nil => simp
-    | cons e es ih =>
-      simp only [List.flatMap_cons, List.length_append, List.length_cons, List.length_nil]
-      omega
-  have hsub : Finset.range i.1 ⊆ insert 0 ends.toFinset := by
-    intro j hj
-    by_cases hj0 : j = 0
-    · exact Finset.mem_insert.mpr (Or.inl hj0)
-    have hjn := Finset.mem_range.mp hj
-    let u : Fin i.1 := ⟨j, hjn⟩
-    let z : Fin i.1 := ⟨0, by omega⟩
-    have hne : u ≠ z := fun he => hj0 (congrArg Fin.val he)
-    have firstEdge {u v : Fin i.1} (p : (Graph i).Walk u v) (hne : u ≠ v) :
-        ∃ w, (Graph i).Adj u w := by
-      cases p with
-      | nil => exact (hne rfl).elim
-      | cons he _ => exact ⟨_, he⟩
-    obtain ⟨p⟩ := h.preconnected u z
-    obtain ⟨w, he⟩ := firstEdge p hne
-    apply Finset.mem_insert_of_mem
-    apply List.mem_toFinset.mpr
-    rcases (graph_adj_iff.mp he).2 with h₁ | h₂
-    · exact List.mem_flatMap.mpr ⟨_, h₁, by simp [u]⟩
-    · exact List.mem_flatMap.mpr ⟨_, h₂, by simp [u]⟩
-  calc
-    i.1 = (Finset.range i.1).card := (Finset.card_range _).symm
-    _ ≤ (insert 0 ends.toFinset).card := Finset.card_le_card hsub
-    _ ≤ 2 * i.2.1.length + 1 := by
-      have hl := (Finset.card_insert_le 0 ends.toFinset).trans
-        (Nat.add_le_add_right (List.toFinset_card_le ends) 1)
-      exact hl.trans_eq (congrArg (· + 1) hends)
+    i.1 ≤ i.2.1.length + 1 := by
+  have hc := h.card_vert_le_card_edgeSet_add_one
+  rw [Nat.card_fin] at hc
+  refine hc.trans (Nat.add_le_add_right ?_ 1)
+  have hsub : Sym2.map Fin.val '' (Graph i).edgeSet ⊆
+      ((i.2.1.map fun e => s(e.1, e.2)).toFinset : Set (Sym2 ℕ)) := by
+    rintro _ ⟨e, he, rfl⟩
+    induction e with
+    | _ u v =>
+      have ha := (graph_adj_iff.mp he).2
+      simp only [adjacent, Bool.or_eq_true, decide_eq_true_eq] at ha
+      simp only [Sym2.map_mk, List.coe_toFinset, List.mem_map, Set.mem_ofPred_eq]
+      exact ha.elim (fun ha => ⟨_, ha, rfl⟩) fun ha => ⟨_, ha, Sym2.eq_swap⟩
+  have hcard := Set.ncard_le_ncard hsub (Finset.finite_toSet _)
+  rw [Set.ncard_image_of_injective _ (Sym2.map.injective Fin.val_injective),
+    Set.ncard_coe_finset] at hcard
+  simpa using hcard.trans (List.toFinset_card_le _)
 
-private theorem list_lengths_of_decode {x : Bits} {i : GraphMotionPlanningInstance}
-    (h : bitDecode x = some i) : i.2.1.length ≤ x.length ∧ i.2.2.2.2.1.length ≤ x.length := by
-  obtain ⟨n, es, s, t, ws, k⟩ := i
-  have h₁ := (decode_pair_fields h).2
-  have h₂ := (decode_pair_fields h₁).2
-  have h₃ := (decode_pair_fields h₂).2
-  have h₄ := (decode_pair_fields h₃).2
-  have hl y : (afterFrame y).length ≤ y.length := length_afterFrame_le y
-  exact ⟨(decoded_fst_list_length_le h₁).trans (hl _),
-    (decoded_fst_list_length_le h₄).trans ((hl _).trans ((hl _).trans ((hl _).trans (hl _))))⟩
-
-private def indexLimit {R : Type} [Semiring R] (m : R) : R :=
-  let n := 2 * m + 1
-  n + slideBound n + 1 + m + m
-
-private def pairSize {R : Type} [Semiring R] (a b : R) : R := 2 * a + b + 1
-
-private def listSize {R : Type} [Semiring R] (n a : R) : R := n * (2 * a + 1)
-
-private def certificateSize {R : Type} [Semiring R] (m : R) : R :=
-  let st := pairSize m (listSize m m)
-  let row := pairSize m (pairSize (listSize m 1) st)
-  pairSize m (pairSize (listSize m m) (pairSize (listSize m (pairSize m m))
-    (pairSize m (listSize m row))))
-
-private theorem encode_nat_le (n : ℕ) : (bitEncode n).length ≤ n := by
+private theorem length_encode_nat_le {k N : ℕ} (h : k ≤ N) : (bitEncode k).length ≤ N := by
   rw [BinaryNatEncoding.length_bitEncode]
-  exact Nat.size_le.mpr Nat.lt_two_pow_self
+  exact (Nat.size_le.mpr Nat.lt_two_pow_self).trans h
 
-private theorem encode_pair_le {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
-    {a : A} {b : B} {m n : ℕ} (ha : (bitEncode a).length ≤ m) (hb : (bitEncode b).length ≤ n) :
-    (bitEncode (a, b)).length ≤ pairSize m n := by
-  change (delimit (bitEncode a) ++ bitEncode b).length ≤ _
-  rw [List.length_append, length_delimit, pairSize]
-  omega
+private theorem length_encode_nats_le {l : List ℕ} {N : ℕ} (hl : l.length ≤ N)
+    (h : ∀ k ∈ l, k ≤ N) : (bitEncode l).length ≤ N * (2 * N + 1) :=
+  (PolyRaw.length_encode_list_le l N fun k hk => length_encode_nat_le (h k hk)).trans
+    (Nat.mul_le_mul_right _ hl)
 
-private theorem encode_list_le {A : Type} [BitstringEncoding A]
-    {xs : List A} {n m : ℕ} (hl : xs.length ≤ n)
-    (hx : ∀ a ∈ xs, (bitEncode a).length ≤ m) : (bitEncode xs).length ≤ listSize n m := by
-  refine (Nat.mul_le_mul_right (2 * m + 1) hl).trans' ?_
-  change (bitEncode xs).length ≤ xs.length * (2 * m + 1)
-  clear hl
-  induction xs with
-  | nil => exact Nat.zero_le _
-  | cons a xs ih =>
-    have ha := hx a (by simp)
-    have hs := ih (fun b hb => hx b (List.mem_cons_of_mem _ hb))
-    change (delimit (bitEncode a) ++ bitEncode xs).length ≤ (xs.length + 1) * (2 * m + 1)
-    rw [List.length_append, length_delimit, Nat.add_mul, Nat.one_mul]
-    omega
+/-- A polynomial in `N`. For a well-formed feasible instance with at most `N` vertices, it bounds
+the encoded length of the certificate that `check_complete` builds. -/
+private def certificateSize {R : Type} [Semiring R] (N : R) : R :=
+  2 * (N * (2 * N + 1)) + 1 + slideBound N * (2 * (2 * N + 1 + N * (2 * N + 1)) + 1)
 
-private theorem trace_size {n t M : ℕ} (R : ℕ → Fin n) (O : ℕ → Finset (Fin n))
-    (hn : n ≤ M) (ht : t + 1 ≤ M) :
-    (bitEncode (makeTrace t R O)).length ≤
-      listSize M (pairSize M (pairSize (listSize M 1) (pairSize M (listSize M M)))) := by
-  apply encode_list_le (by simpa [makeTrace] using ht)
-  intro row hr
-  obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hr
-  have hj : (j : ℕ) ≤ M := j.isLt.le.trans ht
-  apply encode_pair_le ((encode_nat_le _).trans (by omega))
-  apply encode_pair_le
-  · apply encode_list_le (by simpa using hj)
-    intro b _
-    exact le_rfl
-  · apply encode_pair_le ((encode_nat_le _).trans ((R j).isLt.le.trans hn))
-    apply encode_list_le
-    · have hcard := (Finset.card_le_univ (O j)).trans (by simpa using hn)
-      simpa using hcard
+private theorem check_complete (i : GraphMotionPlanningInstance)
+    (h : WellFormed i ∧ GraphMotionPlanningFeasible i) :
+    ∃ c : List ℕ × List (ℕ × List ℕ), check (i, c) = true ∧
+      (bitEncode c).length ≤ (certificateSize (Polynomial.X + 1)).eval (bitEncode i).length := by
+  obtain ⟨hw, hf⟩ := h
+  obtain ⟨t, hK, ht, R, O, hR, hO, hg, hstep⟩ := short_feasible hw hf
+  have hi := ((wellFormed_iff i).mp hw).1
+  obtain ⟨d, hdl, hdB, hd⟩ := exists_distancesOK hw.2.1 hw.2.2.1
+  refine ⟨(d, plan t R O), ?_, ?_⟩
+  · simp only [check, hi, hd, Bool.and_self, Bool.true_and]
+    exact planOK_plan hi hw.2.2.2.2.2.1 hK hR hO hg hstep
+  have hn : i.1 ≤ (bitEncode i).length + 1 := (vertex_count_bound hw.2.1).trans <|
+    Nat.add_le_add_right ((PolyRaw.length_le_encode_list _).trans
+      ((PolyRaw.length_encode_fst_le i.2).trans (PolyRaw.length_encode_snd_le i))) 1
+  have he : (certificateSize (Polynomial.X + 1)).eval (bitEncode i).length =
+      certificateSize ((bitEncode i).length + 1) := by
+    simp [certificateSize, slideBound]
+  rw [he]
+  generalize (bitEncode i).length + 1 = N at hn
+  have hrow : ∀ a ∈ plan t R O, (bitEncode a).length ≤ 2 * N + 1 + N * (2 * N + 1) := by
+    intro a ha
+    obtain ⟨j, _, rfl⟩ := List.mem_map.mp ha
+    rw [PolyRaw.length_encode_prod]
+    refine Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_left 2
+      (length_encode_nat_le ((R _).isLt.le.trans hn))) 1) (length_encode_nats_le ?_ ?_)
+    · simpa using (Finset.card_le_univ (O (j + 1))).trans (by simpa using hn)
     · intro w hw
       obtain ⟨v, _, rfl⟩ := List.mem_map.mp hw
-      exact (encode_nat_le _).trans (v.isLt.le.trans hn)
-
-private theorem slideBound_mono {n m : ℕ} (h : n ≤ m) : slideBound n ≤ slideBound m := by
-  unfold slideBound
-  gcongr
-
-private theorem bounded_certificate {x : Bits} {i : GraphMotionPlanningInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i) (hf : GraphMotionPlanningFeasible i) :
-    ∃ c : Certificate, (bitEncode c).length ≤ certificateSize (indexLimit x.length) ∧
-      certificateCheck.holds (i, c) := by
-  obtain ⟨t, ht, ht', R, O, hR, hO, hgoal, hstep⟩ := short_feasible hw hf
-  have hn : i.1 ≤ 2 * x.length + 1 :=
-    (vertex_count_bound hw.2.1).trans (by have := (list_lengths_of_decode hx).1; omega)
-  have htm := ht'.trans (slideBound_mono hn)
-  have hs := hw.2.2.1
-  let M := indexLimit x.length
-  let T := makeTrace t R O
-  have hM : i.1 ≤ M ∧ t + 1 ≤ M ∧ x.length ≤ M := by
-    dsimp [M, indexLimit]
-    omega
-  obtain ⟨tree, htreeLen, htreeB, htree⟩ := treeCheck_complete (i := instanceField)
-    (ix := certificateField.right.left) (tree := certificateField.right.right.left)
-    (a := (i, (M, [], [], t, T))) hw.2.1 hs
-  let c : Certificate := (M, List.range M, tree, t, T)
-  refine ⟨c, ?_, ?_⟩
-  · change (bitEncode (M, List.range M, tree, t, T)).length ≤ certificateSize M
-    apply encode_pair_le (encode_nat_le M)
-    apply encode_pair_le
-    · apply encode_list_le (by simp)
-      intro j hj
-      exact (encode_nat_le _).trans (List.mem_range.mp hj).le
-    · apply encode_pair_le
-      · apply encode_list_le (htreeLen.trans_le hM.1)
-        intro e he
-        obtain ⟨ha, hb⟩ := htreeB e he
-        exact encode_pair_le ((encode_nat_le _).trans (ha.le.trans hM.1))
-          ((encode_nat_le _).trans (hb.trans hM.1))
-      · exact encode_pair_le ((encode_nat_le _).trans (Nat.le_of_succ_le hM.2.1))
-          (trace_size R O hM.1 hM.2.1)
-  · have hix {j : ℕ} (hj : j < i.1) : j ∈ List.range M :=
-      List.mem_range.mpr (hj.trans_le hM.1)
-    have hes (j : ℕ) (hj : j < i.2.1.length) : j ∈ List.range M :=
-      List.mem_range.mpr (hj.trans_le ((list_lengths_of_decode hx).1.trans hM.2.2))
-    have hws (j : ℕ) (hj : j < i.2.2.2.2.1.length) : j ∈ List.range M :=
-      List.mem_range.mpr (hj.trans_le ((list_lengths_of_decode hx).2.trans hM.2.2))
-    refine ⟨⟨List.length_range, ?_, ?_⟩, Nat.not_lt_of_ge hM.1, ?_, ?_, ?_,
-      (wellFormedCheck_spec _ _ _ hes hws).mpr hw |>.1, htree (i, c) rfl rfl, ?_⟩
-    · have h0 : 0 ∈ List.range M := hix (Nat.zero_lt_of_lt hs)
-      intro he
-      change List.range M = [] at he
-      rw [he] at h0
-      exact List.not_mem_nil h0
-    · change (List.range M ++ [M]).IsChain (· < ·)
-      rw [← List.range_succ, List.isChain_iff_getElem]
-      intro j hj
-      simp
-    · exact Nat.not_lt_of_ge ((list_lengths_of_decode hx).1.trans hM.2.2)
-    · exact Nat.not_lt_of_ge ((list_lengths_of_decode hx).2.trans hM.2.2)
-    · change ¬ M < T.length
-      exact Nat.not_lt_of_ge (by simpa [T, makeTrace] using hM.2.1)
-    · exact traceCheck_complete (fun _ hj => hix hj) R O rfl ht hR hO hgoal hstep
-
-private theorem certificate_polynomial_eval (m : ℕ) :
-    (certificateSize (indexLimit Polynomial.X) : Polynomial ℕ).eval m =
-      certificateSize (indexLimit m) := by
-  simp [certificateSize, pairSize, listSize, indexLimit, slideBound]
-
-end Helpers
+      exact v.isLt.le.trans hn
+  have hp := (PolyRaw.length_encode_list_le _ _ hrow).trans (Nat.mul_le_mul_right _
+    (show (plan t R O).length ≤ slideBound N by
+      simpa [plan] using ht.trans (by unfold slideBound; gcongr)))
+  rw [PolyRaw.length_encode_prod]
+  exact Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_left 2
+    (length_encode_nats_le (hdl.trans_le hn) fun k hk => (hdB k hk).trans hn)) 1) hp
 
 /-- **GRAPH MOTION PLANNING belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem graphMotionPlanning_mem_NP :
     graphMotionPlanningDec ∈ Cslib.Complexity.NP := by
-  refine ⟨certificateSize (indexLimit Polynomial.X), verify, verify_poly, fun x => ?_⟩
-  constructor
-  · intro h
-    cases hx : MetaMathlibExt.BitstringEncoding.bitDecode (α := GraphMotionPlanningInstance) x with
-    | none => simp [graphMotionPlanningDec, hx] at h
-    | some i =>
-      have hi : WellFormed i ∧ GraphMotionPlanningFeasible i := by
-        simpa [graphMotionPlanningDec, hx] using h
-      obtain ⟨c, hc, hv⟩ := bounded_certificate hx hi.1 hi.2
-      exact ⟨MetaMathlibExt.BitstringEncoding.bitEncode c,
-        (certificate_polynomial_eval x.length).symm ▸ hc, verify_complete hx hv⟩
-  · rintro ⟨w, _, hw⟩
-    exact verify_sound hw
+  have cN := polyCanonical_nat
+  have dN := polyDecodable_nat
+  have cL := polyCanonical_list cN
+  have dL := polyDecodable_list dN
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod cN (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cN cN))
+      (polyCanonical_prod cN (polyCanonical_prod cN (polyCanonical_prod cL cN)))))
+    (polyDecodable_prod dN (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dN dN))
+      (polyDecodable_prod dN (polyDecodable_prod dN (polyDecodable_prod dL dN)))))
+    (polyCanonical_prod cL (polyCanonical_list (polyCanonical_prod cN cL)))
+    (polyDecodable_prod dL (polyDecodable_list (polyDecodable_prod dN dL)))
+    (fun x => ?_) polyRaw_check check_sound _ check_complete
+  unfold graphMotionPlanningDec
+  split <;> simp_all
 
 end MetaMathlibExt.Complexity.NPComplete.GraphMotionPlanning
