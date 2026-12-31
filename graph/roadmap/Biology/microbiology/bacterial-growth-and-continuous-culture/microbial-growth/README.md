@@ -12,6 +12,8 @@ saturation by a carrying capacity.
 - [Specific growth rate of exponential growth is ln 2 over the generation time](specific-growth-rate-and-generation-time.md)
 - [Monod growth kinetics and batch-culture yield model](monod-growth-and-yield-model.md)
 - [Mass conservation and implicit trajectory of batch Monod growth](batch-monod-conservation-and-implicit-solution.md)
+- [Global solutions of batch Monod growth with a first-order death rate](global-solutions-of-batch-monod-growth-with-death.md)
+- [Decay rate of the live biomass in batch Monod growth with death](decay-rate-in-batch-monod-growth-with-death.md)
 - [Phases of batch Monod growth with a first-order death rate](batch-monod-growth-with-death.md)
 - [Pirt maintenance metabolism equation and observed growth yield](pirt-maintenance-metabolism-equation.md)
 - [Droop cell-quota model of variable-yield microbial growth](droop-cell-quota-growth-model.md)

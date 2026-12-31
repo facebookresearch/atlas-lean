@@ -23,13 +23,12 @@ By item 5 the per-capita growth rate stays close to the constant $\mu_{\max}-k_d
 ## Proof depends on
 
 - [Monod growth kinetics and batch-culture yield model](monod-growth-and-yield-model.md), for the monotonicity and the bounds of $\mu$
-- [Picard–Lindelöf theorem with an explicit existence interval](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/picard-lindelof-theorem.md), for existence and uniqueness
-- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md), for the continuation of the solution while it stays in a compact part of the domain
-- [Barbălat's lemma](../../../../Analysis/control-theory/optimal-robust-and-adaptive-control/adaptive-control/barbalat-s-lemma.md), for the integrable, uniformly continuous $X$ tending to $0$
+- [Global solutions of batch Monod growth with a first-order death rate](global-solutions-of-batch-monod-growth-with-death.md), for item 1
+- [Decay rate of the live biomass in batch Monod growth with death](decay-rate-in-batch-monod-growth-with-death.md), for items 2 and 3
 
 ## Expansion
 
-The model with a constant first-order death rate is a choice made here; a good expansion compares it with a model of batch growth with death from a refereed source, and states the global existence of item 1 as a step of its own.
+The global existence of item 1 and the limits of items 2 and 3 have pages, listed above; items 4 and 5 follow from them and from the formula for $\mu$. The model with a constant first-order death rate is a choice made here, so it remains to compare it with a model of batch growth with death from a refereed source.
 
 ## Related topics
 
