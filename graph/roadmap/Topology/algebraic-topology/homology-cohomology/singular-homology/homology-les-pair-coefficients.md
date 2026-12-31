@@ -10,15 +10,12 @@ is well defined and exact.
 
 Singular chains with coefficients give a sequence of chain complexes $0 \to C_\bullet(A;G) \to C_\bullet(X;G) \to C_\bullet(X,A;G) \to 0$. The first map is injective because a singular simplex in $A$ is a singular simplex in $X$. The relative complex is by definition the quotient, so the sequence is short exact. The long exact sequence in homology of a short exact sequence of chain complexes then gives the exact sequence. Its connecting homomorphism is the map $\partial$ described in the statement.
 
-## Expansion
-
-A good expansion of this node links each result it uses: Relative singular homology $H_n(X, A; G)$ of a pair of spaces with coefficients in an abelian group $G$: the homology of the chain complex $(C_n(X)/C_n(A)) \otimes G$.
-
 ## Depends on
 
 - [Exact pair of maps and exact sequences of groups](../../../../Algebra/modules/exact-sequence-groups.md)
 - [Singular homology functor](../singular-homology-functor.md)
 - [Homomorphisms $f_*\colon H_n(X, A; G) \to H_n(Y, B; G)$ induced on relative singular homology by a continuous map of pairs $f\colon (X, A) \to (Y, B)$](relative-homology-induced-homomorphism.md)
+- [Relative singular homology with coefficients](relative-homology-with-coefficients.md)
 - [Subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 
 ## Proof depends on
