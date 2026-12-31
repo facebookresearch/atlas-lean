@@ -1,5 +1,6 @@
 # Finite-rank approximation of compact operators
-- [Best finite-rank approximation of an eccentric circle trace](singular-values-of-an-eccentric-harmonic-trace.md)
+- [Eccentric harmonic traces in centered coordinates](eccentric-harmonic-traces-in-centered-coordinates.md)
+- [Normalized Hardy restriction to an eccentric circle](normalized-hardy-restriction-to-an-eccentric-circle.md)
 - [Optimal recovery of a half-strip harmonic trace from finitely many measurements](optimal-rank-for-a-half-strip-height-trace.md)
 
 - [The essential norm from orthonormal coordinate tails](essential-norm-from-orthonormal-coordinate-tails.md)
