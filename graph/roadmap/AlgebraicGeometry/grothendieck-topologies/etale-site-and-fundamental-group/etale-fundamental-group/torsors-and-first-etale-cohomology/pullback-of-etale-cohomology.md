@@ -33,7 +33,7 @@ $$g^*_{c\circ g^{-1}f}=g_c^*\circ f_*,\qquad
 
 - [The exact inverse image on small étale sites](exact-inverse-image-on-small-etale-sites.md)
 - [The constant sheaf on the small étale site](constant-sheaf-on-the-small-etale-site.md)
-- [Inverse image of a constant étale sheaf](inverse-image-of-constant-etale-sheaves.md), for $\varepsilon_A$
+- [Adjoint formula for inverse image of a constant module](adjoint-formula-for-inverse-image-of-a-constant-module.md), for $\varepsilon_A$
 - [Ext by shifted morphisms](../../../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/ext-and-tor/ext-by-shifted-morphisms/statement.md)
 - [Transport of Ext classes by exact functors](../../../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/ext-and-tor/transport-of-ext-classes-by-exact-functors/statement.md), for $T_g$
 
