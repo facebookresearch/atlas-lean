@@ -19,6 +19,7 @@
 - [Probability measures on the circle approach least mean squared circular distance $\pi^2/3$ exactly when they converge weakly to the uniform measure](sequences-approaching-the-largest-least-angle-variance.md)
 - [Intersample displacement enclosure](intersample-displacement-le.md)
 - [Positive circle velocities from sampled flow maps](positive-circle-velocities-from-sampled-flow-maps.md)
-- [Four thermometers for drifting circle heat](four-thermometers-for-drifting-circle-heat.md)
+- [A sensor-plane criterion for identifying all active heat modes](a-sensor-plane-criterion-for-identifying-all-active-heat-modes.md)
+- [Four labeled sensors, exact clock aliases and the three-sensor obstruction](four-labeled-sensors-exact-clock-aliases-and-the-three-sensor-obstruction.md)
 - [Band-limited signals and sampling](band-limited-signals-and-sampling/README.md)
 - [Optimal decay prefactors for pulsed circle transport](optimal-decay-prefactors-for-pulsed-circle-transport.md)
