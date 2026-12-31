@@ -5,9 +5,9 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Matrix.Mul
 
@@ -24,7 +24,10 @@ It belongs with the mixed-integer linear models of
 
 * [MOSEK, *Modeling Cookbook*, version 3.4.0][mosek-cookbook-v3-4-0] (not read; unverified)
 * [J. Linderoth, *Computational Integer Programming*][linderoth2007computational]
+  (not read; unverified)
 -/
+
+@[expose] public section
 
 namespace MathlibExt.Geometry.MixedIntegerLinearProgram
 
@@ -35,15 +38,17 @@ $a^{\mathsf T} y = \sum_{i=1}^{n} a_i y_i$ for $y = (y_1, \dots, y_n)$. Let $x \
 $z$ be a real number with $z \in \{0, 1\}$. Then the implication
 $z = 1 \implies a^{\mathsf T} x \le b$ holds if and only if $a^{\mathsf T} x \le b + M (1 - z)$.
 
-Sources:
-- [MOSEK, *Modeling Cookbook*, version 3.4.0 (chapter 9, §9.1.3, indicator
-  constraints)][mosek-cookbook-v3-4-0] (not read; unverified).
-- [J. Linderoth, *Computational Integer Programming* (slide 22)][linderoth2007computational],
-  where the indicator variable is written $\delta$ and $M$ is an upper bound on
-  $a^{\mathsf T} x - b$. -/
-public theorem_wanted indicator_iff_bigM_row {n : ℕ} {X : Set (Fin n → ℝ)} {a : Fin n → ℝ}
-    {b M : ℝ} (hM : ∀ y ∈ X, a ⬝ᵥ y - b ≤ M) {x : Fin n → ℝ} (hx : x ∈ X) {z : ℝ}
-    (hz : z ∈ ({0, 1} : Set ℝ)) :
-    (z = 1 → a ⬝ᵥ x ≤ b) ↔ a ⬝ᵥ x ≤ b + M * (1 - z)
+Source: [MOSEK, *Modeling Cookbook*, version 3.4.0 (chapter 9, §9.1.3, indicator
+constraints)][mosek-cookbook-v3-4-0] (not read; unverified); [J. Linderoth, *Computational Integer
+Programming* (slide 22)][linderoth2007computational] (not read; unverified), where the indicator
+variable is written $\delta$ and $M$ is an upper bound on $a^{\mathsf T} x - b$. -/
+public theorem indicator_iff_bigM_row {n : ℕ} {X : Set (Fin n → ℝ)} {a : Fin n → ℝ}
+    {b M : ℝ} (hM : ∀ y ∈ X, a ⬝ᵥ y - b ≤ M) {x : Fin n → ℝ} (hx : x ∈ X)
+    {z : ℝ} (hz : z ∈ ({0, 1} : Set ℝ)) :
+    (z = 1 → a ⬝ᵥ x ≤ b) ↔ a ⬝ᵥ x ≤ b + M * (1 - z) := by
+  rcases hz with rfl | rfl
+  · simp only [zero_ne_one, IsEmpty.forall_iff, true_iff, sub_zero, mul_one]
+    exact sub_le_iff_le_add'.mp (hM x hx)
+  · simp
 
 end MathlibExt.Geometry.MixedIntegerLinearProgram
