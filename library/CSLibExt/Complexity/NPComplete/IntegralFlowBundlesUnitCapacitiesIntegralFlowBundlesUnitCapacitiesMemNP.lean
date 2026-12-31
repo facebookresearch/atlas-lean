@@ -16,9 +16,12 @@ public import CSLibExt.Complexity.NPComplete.IntegralFlowBundlesUnitCapacitiesDe
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameChains
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTime.Arithmetic
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolyTimeKit.ListSlices
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
@@ -39,10 +42,9 @@ open IntegralFlowBundles (IntegralFlowBundlesInstance IntegralFlowBundlesFeasibl
 open BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolyTimeKit (polyAnd polyOr frameCount polyFlatMapFrames flatMapFrames_eq)
-open Cslib.Complexity.PolynomialEncoding.FrameChains (bitEncode_replicate_zero frameLt_replicate)
+open Cslib.Complexity.PolynomialEncoding.FrameChains (bitEncode_replicate_zero)
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend unframeBits unframeBits_encode)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 open MetaMathlibExt.ComplexityTheory.PolyTime renaming decodeNat_of_decode → nat_decoded
 open scoped BigOperators
 
@@ -149,67 +151,6 @@ theorem onceRaw_decode {A a : Bits} {L : List Arc} {e : Arc}
   rw [hcount]
   exact lengthEq_zero (L.count e) 1
 
-private def twoMemberRaw (c e : Bits) : Bool :=
-  arcEq (firstFrame c) e || arcEq (afterFrame c) e
-
-private def twoSecondRaw (c b : Bits) : Bool :=
-  !arcEq (firstFrame c) b && allF twoMemberRaw (delimit (firstFrame c) ++ b) (afterFrame c)
-
-private def twoFirstRaw (A a : Bits) : Bool := anyF twoSecondRaw (delimit a ++ A) A
-
-private def twoRaw (A : Bits) : Bool := anyF twoFirstRaw A A
-
-private theorem twoRaw_decode {A : Bits} {L : List Arc} (hA : bitDecode A = some L) :
-    twoRaw A = decide (L.toFinset.card = 2) := by
-  have hm (a b e : Bits) (u v w : Arc) (ha : bitDecode a = some u)
-      (hb : bitDecode b = some v) (he : bitDecode e = some w) :
-      twoMemberRaw (delimit a ++ b) e = (decide (u = w) || decide (v = w)) := by
-    simp only [twoMemberRaw, firstFrame_delimit, afterFrame_delimit, arcEq_decode ha he,
-      arcEq_decode hb he]
-  rw [twoRaw, anyF_decode hA (Q := fun u => L.any fun v =>
-    !decide (u = v) && L.all fun w => decide (u = w) || decide (v = w))]
-  · apply Bool.eq_iff_iff.mpr
-    simp only [List.any_eq_true, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
-      List.all_eq_true, Bool.or_eq_true, decide_eq_true_eq, Finset.card_eq_two]
-    constructor
-    · rintro ⟨u, hu, v, hv, hne, hs⟩
-      refine ⟨u, v, hne, Finset.ext fun w => ?_⟩
-      simp only [List.mem_toFinset, Finset.mem_insert, Finset.mem_singleton]
-      refine ⟨fun hw => (hs w hw).imp Eq.symm Eq.symm, ?_⟩
-      rintro (rfl | rfl) <;> assumption
-    · rintro ⟨u, v, hne, hs⟩
-      refine ⟨u, List.mem_toFinset.mp (by rw [hs]; simp), v,
-        List.mem_toFinset.mp (by rw [hs]; simp), hne, fun w hw => ?_⟩
-      have he : w ∈ ({u, v} : Finset Arc) := hs ▸ List.mem_toFinset.mpr hw
-      exact (show w = u ∨ w = v by simpa using he).imp Eq.symm Eq.symm
-  · intro a u ha
-    rw [twoFirstRaw, anyF_decode hA]
-    intro b v hb
-    simp only [twoSecondRaw, firstFrame_delimit, afterFrame_delimit, arcEq_decode ha hb]
-    rw [allF_decode hA (fun e w he => hm a b e u v w ha hb he)]
-
-private def bundleWellFormedRaw (A b : Bits) : Bool :=
-  decide (decodeNat (afterFrame b) = 1) && twoRaw (firstFrame b) &&
-    allF arcIn A (firstFrame b)
-
-private def coveredByRaw (a b : Bits) : Bool := arcIn (firstFrame b) a
-
-private def arcWellFormedRaw (c a : Bits) : Bool :=
-  decide (decodeNat (firstFrame a) < decodeNat (firstFrame c)) &&
-    decide (decodeNat (afterFrame a) < decodeNat (firstFrame c)) &&
-    !decide (decodeNat (firstFrame a) = decodeNat (afterFrame a)) &&
-    onceRaw (afterFrame c) a
-
-private def coveredRaw (B a : Bits) : Bool := anyF coveredByRaw a B
-
-private def wellFormedRaw (N A S T B R : Bits) : Bool :=
-  allF arcWellFormedRaw (delimit N ++ A) A &&
-    decide (decodeNat S < decodeNat N) && decide (decodeNat T < decodeNat N) &&
-    allF bundleWellFormedRaw A B && allF coveredRaw B A && decide (0 < decodeNat R)
-
-private def bundleCapacityRaw (F b : Bits) : Bool :=
-  !frameLt (encodeNat 1) (countFrames arcIn (firstFrame b) F)
-
 def endpointEq (incoming : Bool) (v a : Bits) : Bool :=
   decide (decodeNat v = decodeNat (if incoming then afterFrame a else firstFrame a))
 
@@ -219,29 +160,7 @@ def balancedRaw (c v : Bits) : Bool :=
     decide (decodeNat v = decodeNat (firstFrame (afterFrame c))) ||
     lengthEq (countFrames (endpointEq true) v F) (countFrames (endpointEq false) v F)
 
-private def arcBalancedRaw (c a : Bits) : Bool :=
-  balancedRaw c (firstFrame a) && balancedRaw c (afterFrame a)
-
-private def feasibleRaw (A S T B R F K : Bits) : Bool :=
-  allF arcIn A F && allF onceRaw F F && allF bundleCapacityRaw F B &&
-    allF arcBalancedRaw (delimit S ++ (delimit T ++ F)) A &&
-    lengthEq (countFrames (endpointEq true) T F) (countFrames (endpointEq false) T F ++ K) &&
-    frameLt R (false :: K)
-
 def tailFrames (k : ℕ) (x : Bits) : Bits := afterFrame^[k] x
-
-private def verify (q : Bits × Bits) : Bool :=
-  let x := q.1
-  let w := q.2
-  let N := firstFrame x
-  let A := firstFrame (tailFrames 1 x)
-  let S := firstFrame (tailFrames 2 x)
-  let T := firstFrame (tailFrames 3 x)
-  let B := firstFrame (tailFrames 4 x)
-  let R := tailFrames 5 x
-  (bitDecode (α := IntegralFlowBundlesInstance) x).isSome &&
-    (bitDecode (α := Certificate) w).isSome &&
-    wellFormedRaw N A S T B R && feasibleRaw A S T B R (firstFrame w) (afterFrame w)
 
 private theorem polyArcEq : IsPolyTime fun s => arcEq (firstFrame s) (afterFrame s) :=
   polyAnd (polyNatEq (polyFirst polyFirstFrame) (polyFirst polyAfterFrame))
@@ -254,45 +173,6 @@ theorem polyOnce {A a : Bits → Bits} (hA : IsPolyTime A) (ha : IsPolyTime a) :
     IsPolyTime fun s => onceRaw (A s) (a s) :=
   polyLengthEq (polyCountFrames polyArcEq ha hA) (polyConst [false])
 
-private theorem polyArcEqOf {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => arcEq (a s) (b s) := by
-  simpa only [Function.comp_def, firstFrame_delimit, afterFrame_delimit] using
-    (polyPack ha hb).comp polyArcEq
-
-private theorem polyTwo {A : Bits → Bits} (hA : IsPolyTime A) :
-    IsPolyTime fun s => twoRaw (A s) := by
-  have hF := polyFirstFrame
-  have hA' := polyAfterFrame
-  have hMember : IsPolyTime fun s => twoMemberRaw (firstFrame s) (afterFrame s) :=
-    polyOr (polyArcEqOf (polyFirst hF) hA') (polyArcEqOf (polyAfter hF) hA')
-  have hSecond : IsPolyTime fun s => twoSecondRaw (firstFrame s) (afterFrame s) :=
-    polyAnd (polyNotB (polyArcEqOf (polyFirst hF) hA'))
-      (polyAllF hMember (polyPack (polyFirst hF) hA') (polyAfter hF))
-  have hFirst : IsPolyTime fun s => twoFirstRaw (firstFrame s) (afterFrame s) :=
-    polyAnyF (P := twoSecondRaw) hSecond (polyPack hA' hF) hF
-  exact polyAnyF (P := twoFirstRaw) hFirst hA hA
-
-private theorem polyWellFormed {N A S T B R : Bits → Bits}
-    (hN : IsPolyTime N) (hA : IsPolyTime A) (hS : IsPolyTime S) (hT : IsPolyTime T)
-    (hB : IsPolyTime B) (hR : IsPolyTime R) :
-    IsPolyTime fun s => wellFormedRaw (N s) (A s) (S s) (T s) (B s) (R s) := by
-  have hF := polyFirstFrame
-  have hD := polyAfterFrame
-  have hArc : IsPolyTime fun s => arcWellFormedRaw (firstFrame s) (afterFrame s) :=
-    polyAnd (polyAnd (polyAnd
-      (polyNatLt (polyFirst hD) (polyFirst hF))
-      (polyNatLt (polyAfter hD) (polyFirst hF)))
-      (polyNotB (polyNatEq (polyFirst hD) (polyAfter hD))))
-      (polyOnce (polyAfter hF) hD)
-  have hBundle : IsPolyTime fun s => bundleWellFormedRaw (firstFrame s) (afterFrame s) :=
-    polyAnd (polyAnd (polyNatEq (polyAfter hD) (polyConst (encodeNat 1)))
-      (polyTwo (polyFirst hD))) (polyAllF (P := arcIn) (polyArcIn hF hD) hF (polyFirst hD))
-  have hCover : IsPolyTime fun s => coveredRaw (firstFrame s) (afterFrame s) :=
-    polyAnyF (P := coveredByRaw) (polyArcIn (polyFirst hD) hF) hD hF
-  exact polyAnd (polyAnd (polyAnd (polyAnd (polyAnd
-    (polyAllF hArc (polyPack hN hA) hA) (polyNatLt hS hN)) (polyNatLt hT hN))
-    (polyAllF hBundle hA hB)) (polyAllF hCover hB hA)) (polyNatLt (polyConst []) hR)
-
 theorem polyEndpoint (incoming : Bool) :
     IsPolyTime fun s => endpointEq incoming (firstFrame s) (afterFrame s) := by
   cases incoming
@@ -304,99 +184,6 @@ theorem polyBalanced {c v : Bits → Bits} (hc : IsPolyTime c) (hv : IsPolyTime 
   polyOr (polyOr (polyNatEq hv (polyFirst hc)) (polyNatEq hv (polyFirst (polyAfter hc))))
     (polyLengthEq (polyCountFrames (polyEndpoint true) hv (polyAfter (polyAfter hc)))
       (polyCountFrames (polyEndpoint false) hv (polyAfter (polyAfter hc))))
-
-private theorem polyFeasible {A S T B R F K : Bits → Bits}
-    (hA : IsPolyTime A) (hS : IsPolyTime S) (hT : IsPolyTime T) (hB : IsPolyTime B)
-    (hR : IsPolyTime R) (hF : IsPolyTime F) (hK : IsPolyTime K) :
-    IsPolyTime fun s => feasibleRaw (A s) (S s) (T s) (B s) (R s) (F s) (K s) := by
-  have hFirst := polyFirstFrame
-  have hAfter := polyAfterFrame
-  have hCapacity : IsPolyTime fun s => bundleCapacityRaw (firstFrame s) (afterFrame s) :=
-    polyNotB (polyFrameLt (polyConst (encodeNat 1))
-      (polyCountFrames (polyArcIn hFirst hAfter) (polyFirst hAfter) hFirst))
-  have hBalanced : IsPolyTime fun s => arcBalancedRaw (firstFrame s) (afterFrame s) :=
-    polyAnd (polyBalanced hFirst (polyFirst hAfter)) (polyBalanced hFirst (polyAfter hAfter))
-  exact polyAnd (polyAnd (polyAnd (polyAnd (polyAnd
-    (polyAllF (polyArcIn hFirst hAfter) hA hF) (polyAllF (polyOnce hFirst hAfter) hF hF))
-    (polyAllF hCapacity hF hB)) (polyAllF hBalanced (polyPack hS (polyPack hT hF)) hA))
-    (polyLengthEq (polyCountFrames (polyEndpoint true) hT hF)
-      (polyAppend (polyCountFrames (polyEndpoint false) hT hF) hK)))
-    (polyFrameLt hR (polyAppend (polyConst [false]) hK))
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits :=
-    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-  have hX : IsPolyTime fun s => unframeBits (firstFrame s) := polyFirstFrame.comp hu
-  have hW : IsPolyTime fun s => unframeBits (afterFrame s) := polyAfterFrame.comp hu
-  have h₁ := polyAfter hX
-  have h₂ := polyAfter h₁
-  have h₃ := polyAfter h₂
-  have h₄ := polyAfter h₃
-  have hR := polyAfter h₄
-  have hArc : PolyDecodable Arc := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have hInst : PolyDecodable IntegralFlowBundlesInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod (polyDecodable_list hArc)
-      (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat
-        (polyDecodable_prod (polyDecodable_list
-          (polyDecodable_prod (polyDecodable_list hArc) polyDecodable_nat)) polyDecodable_nat))))
-  have hCert : PolyDecodable Certificate :=
-    polyDecodable_prod (polyDecodable_list hArc) (polyDecodable_list polyDecodable_nat)
-  have h := polyAnd (polyAnd (polyAnd (hInst _ hX) (hCert _ hW))
-    (polyWellFormed (polyFirst hX) (polyFirst h₁) (polyFirst h₂) (polyFirst h₃) (polyFirst h₄) hR))
-    (polyFeasible (polyFirst h₁) (polyFirst h₂) (polyFirst h₃) (polyFirst h₄) hR
-      (polyFirst hW) (polyAfter hW))
-  refine polyFromRaw h fun ⟨x, w⟩ => ?_
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, firstFrame_delimit, afterFrame_delimit, unframeBits_encode]
-  rfl
-
-private theorem wellFormedRaw_correct {N A S T B R : Bits} {n s t r : ℕ}
-    {arcs : List Arc} {bundles : List (List Arc × ℕ)}
-    (hn : bitDecode N = some n) (ha : bitDecode A = some arcs) (hs : bitDecode S = some s)
-    (ht : bitDecode T = some t) (hb : bitDecode B = some bundles) (hr : bitDecode R = some r) :
-    wellFormedRaw N A S T B R = true ↔ WellFormed (n, arcs, s, t, bundles, r) := by
-  have hArc (p : Bits) (a : Arc) (hp : bitDecode p = some a) :
-      arcWellFormedRaw (delimit N ++ A) p =
-        (decide (a.1 < n) && decide (a.2 < n) && !decide (a.1 = a.2) &&
-          decide (arcs.count a = 1)) := by
-    obtain ⟨a₁, a₂⟩ := a
-    obtain ⟨h₁, h₂⟩ := decode_pair_fields hp
-    simp only [arcWellFormedRaw, firstFrame_delimit, afterFrame_delimit, nat_decoded hn,
-      nat_decoded h₁, nat_decoded h₂, onceRaw_decode ha hp]
-  have hBundle (p : Bits) (b : List Arc × ℕ) (hp : bitDecode p = some b) :
-      bundleWellFormedRaw A p =
-        (decide (b.2 = 1) && decide (b.1.toFinset.card = 2) &&
-          b.1.all fun a => decide (a ∈ arcs)) := by
-    obtain ⟨l, c⟩ := b
-    obtain ⟨hl, hc⟩ := decode_pair_fields hp
-    simp only [bundleWellFormedRaw, nat_decoded hc, twoRaw_decode hl]
-    rw [allF_decode hl fun e a he => arcIn_decode ha he]
-  have hCover (p : Bits) (a : Arc) (hp : bitDecode p = some a) :
-      coveredRaw B p = bundles.any fun b => decide (a ∈ b.1) := by
-    rw [coveredRaw, anyF_decode hb]
-    intro b pair hpair
-    obtain ⟨l, c⟩ := pair
-    exact arcIn_decode (decode_pair_fields hpair).1 hp
-  simp only [wellFormedRaw, allF_decode ha hArc, allF_decode hb hBundle, allF_decode ha hCover,
-    nat_decoded hn, nat_decoded hs, nat_decoded ht, nat_decoded hr, Bool.and_eq_true,
-    Bool.not_eq_true', List.all_eq_true, List.any_eq_true, decide_eq_true_eq,
-    decide_eq_false_iff_not, WellFormed, IntegralFlowBundles.WellFormed,
-    List.nodup_iff_count_of_mem]
-  constructor
-  · rintro ⟨⟨⟨⟨⟨hA, hS⟩, hT⟩, hB⟩, hC⟩, hR⟩
-    refine ⟨⟨⟨fun a ha' => (hA a ha').2, ?_⟩, hS, hT, ?_, hC, hR⟩,
-      fun b hb' => (hB b hb').1⟩
-    · intro a ha'
-      obtain ⟨⟨⟨h₁, h₂⟩, hne⟩, -⟩ := hA a ha'
-      exact ⟨h₁, h₂, hne⟩
-    · intro b hb'
-      obtain ⟨⟨hc, -⟩, hm⟩ := hB b hb'
-      exact ⟨hm, hc ▸ (by decide : 0 < (1 : ℕ))⟩
-  · rintro ⟨⟨⟨hnodup, hA⟩, hS, hT, hB, hC, hR⟩, hunit⟩
-    refine ⟨⟨⟨⟨⟨?_, hS⟩, hT⟩, fun b hb' => ⟨hunit b hb', (hB b hb').1⟩⟩, hC⟩, hR⟩
-    intro a ha'
-    obtain ⟨h₁, h₂, hne⟩ := hA a ha'
-    exact ⟨⟨⟨h₁, h₂⟩, hne⟩, hnodup a ha'⟩
 
 def inCount (F : List Arc) (v : ℕ) : ℕ := F.countP fun a => decide (v = a.2)
 
@@ -443,49 +230,6 @@ theorem frameLt_net_decode {R K : Bits} {r : ℕ} {net : List ℕ}
   change frameLt R (List.replicate 1 false ++ K) = _
   rw [frameLt_decode (decode_zero_append hk 1), nat_decoded hr]
   simp
-
-private theorem feasibleRaw_correct {A S T B R F K : Bits} {n s t r : ℕ}
-    {arcs flow : List Arc} {bundles : List (List Arc × ℕ)} {net : List ℕ}
-    (ha : bitDecode A = some arcs) (hs : bitDecode S = some s)
-    (ht : bitDecode T = some t) (hb : bitDecode B = some bundles)
-    (hr : bitDecode R = some r) (hf : bitDecode F = some flow) (hk : bitDecode K = some net) :
-    feasibleRaw A S T B R F K = true ↔ SparseFlow (n, arcs, s, t, bundles, r) flow net.length := by
-  have hCapacity (p : Bits) (b : List Arc × ℕ) (hp : bitDecode p = some b) :
-      bundleCapacityRaw F p = decide (bundleCount flow b.1 ≤ 1) := by
-    obtain ⟨l, c⟩ := b
-    obtain ⟨hl, -⟩ := decode_pair_fields hp
-    rw [bundleCapacityRaw, countFrames_decode hf (fun _ _ he => arcIn_decode hl he),
-      frameLt_replicate, decode_encodeNat]
-    apply Bool.eq_iff_iff.mpr
-    simp only [Bool.not_eq_true', decide_eq_false_iff_not, bundleCount, not_lt]
-    exact ⟨fun h => decide_eq_true h, of_decide_eq_true⟩
-  have hArc (p : Bits) (a : Arc) (hp : bitDecode p = some a) :
-      arcBalancedRaw (delimit S ++ (delimit T ++ F)) p =
-        (decide (Balanced flow s t a.1) && decide (Balanced flow s t a.2)) := by
-    obtain ⟨u, v⟩ := a
-    obtain ⟨h₁, h₂⟩ := decode_pair_fields hp
-    exact congrArg₂ (· && ·) (balancedRaw_decode hs ht hf h₁) (balancedRaw_decode hs ht hf h₂)
-  simp only [feasibleRaw, allF_decode hf (fun _ _ he => arcIn_decode ha he),
-    allF_decode hf (fun _ _ he => onceRaw_decode hf he), allF_decode hb hCapacity,
-    allF_decode ha hArc, inCount_decode hf ht, outCount_decode hf ht, lengthEq_zero_append hk,
-    frameLt_net_decode hr hk, SparseFlow, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
-    List.nodup_iff_count_of_mem]
-  tauto
-
-private theorem verify_correct {x w : Bits} {i : IntegralFlowBundlesInstance} {c : Certificate}
-    (hi : bitDecode x = some i) (hc : bitDecode w = some c) :
-    verify (x, w) = true ↔ WellFormed i ∧ SparseFlow i c.1 c.2.length := by
-  obtain ⟨n, A, s, t, B, r⟩ := i
-  obtain ⟨F, K⟩ := c
-  obtain ⟨hn, hi₁⟩ := decode_pair_fields hi
-  obtain ⟨ha, hi₂⟩ := decode_pair_fields hi₁
-  obtain ⟨hs, hi₃⟩ := decode_pair_fields hi₂
-  obtain ⟨ht, hi₄⟩ := decode_pair_fields hi₃
-  obtain ⟨hb, hr⟩ := decode_pair_fields hi₄
-  obtain ⟨hf, hk⟩ := decode_pair_fields hc
-  simp only [verify, hi, hc, Option.isSome_some, Bool.true_and, Bool.and_eq_true]
-  exact and_congr (wellFormedRaw_correct hn ha hs ht hb hr)
-    (feasibleRaw_correct ha hs ht hb hr hf hk)
 
 def indicator {n : ℕ} (F : List Arc) (u v : Fin n) : ℕ :=
   if (u.val, v.val) ∈ F then 1 else 0
@@ -591,7 +335,7 @@ private theorem sparse_sound {i : IntegralFlowBundlesInstance} {F : List Arc} {k
 
 private theorem sparse_complete {i : IntegralFlowBundlesInstance}
     (hw : WellFormed i) (h : IntegralFlowBundlesFeasible i) :
-    ∃ F k, SparseFlow i F k ∧ F.length ≤ i.2.1.length ∧ k ≤ F.length := by
+    ∃ F k, SparseFlow i F k ∧ F.Sublist i.2.1 ∧ k ≤ F.length := by
   classical
   obtain ⟨hs, ht, f, hf, hcap, hbal, hnet⟩ := h
   have hbinary (u v : Fin i.1) : f u v ≤ 1 := by
@@ -609,9 +353,7 @@ private theorem sparse_complete {i : IntegralFlowBundlesInstance}
       decide (f ⟨a.1, h.1⟩ ⟨a.2, h.2⟩ = 1)
     else false
   let F := i.2.1.filter P
-  have hsub : F ⊆ i.2.1 := by
-    intro a ha
-    exact (List.mem_filter.mp ha).1
+  have hsub : F ⊆ i.2.1 := List.filter_sublist.subset
   have hnodup : F.Nodup := hw.1.1.1.filter P
   have hrange a (ha : a ∈ F) : a.1 < i.1 ∧ a.2 < i.1 :=
     ⟨(hw.1.1.2 a (hsub ha)).1, (hw.1.1.2 a (hsub ha)).2.1⟩
@@ -643,7 +385,7 @@ private theorem sparse_complete {i : IntegralFlowBundlesInstance}
   have hnet' : (i.2.2.2.2.2 : ℤ) ≤ (inCount F i.2.2.2.1 : ℤ) - (outCount F i.2.2.2.1 : ℤ) :=
     hnet
   have hcount : inCount F i.2.2.2.1 ≤ F.length := List.countP_le_length
-  refine ⟨F, k, ⟨hsub, hnodup, ?_, ?_, ?_, ?_⟩, List.length_filter_le _ _, ?_⟩
+  refine ⟨F, k, ⟨hsub, hnodup, ?_, ?_, ?_, ?_⟩, List.filter_sublist, ?_⟩
   · intro b hb
     rw [← bundleCount_eq_sum hnodup hrange, ← (hw.2 b hb).1]
     exact hcap b hb
@@ -672,55 +414,62 @@ theorem length_arcList (F : List Arc) (m : ℕ)
       List.length_cons, Nat.add_mul]
     omega
 
-private theorem certificate_length {x : Bits} {i : IntegralFlowBundlesInstance} {F : List Arc}
-    {k : ℕ} (hi : bitDecode x = some i) (hw : WellFormed i)
-    (hs : SparseFlow i F k) (hF : F.length ≤ i.2.1.length) (hk : k ≤ F.length) :
-    (bitEncode (F, List.replicate k (0 : ℕ))).length ≤ 20 * (x.length + 1) ^ 2 := by
-  obtain ⟨n, A, s, t, B, r⟩ := i
-  obtain ⟨hn, htail⟩ := decode_pair_fields hi
-  have ha : A.length ≤ x.length :=
-    (decoded_fst_list_length_le htail).trans (length_afterFrame_le x)
-  have hn' : n.size ≤ x.length + 1 := by
-    have hb := Cslib.Complexity.FramedCNF.length_normalizeNat_le (firstFrame x)
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, nat_decoded hn,
-      BinaryNatEncoding.length_encodeNat] at hb
-    have := length_frames x
-    omega
-  have he (a : Arc) (ha' : a ∈ F) : a.1.size ≤ x.length + 1 ∧ a.2.size ≤ x.length + 1 := by
-    have h := hw.1.1.2 a (hs.1 ha')
-    exact ⟨(Nat.size_le_size h.1.le).trans hn', (Nat.size_le_size h.2.1.le).trans hn'⟩
-  have hb := (length_arcList F (x.length + 1) he).trans
-    (Nat.mul_le_mul_right (6 * (x.length + 1) + 3) (hF.trans ha))
-  change (delimit (bitEncode F) ++ bitEncode (List.replicate k (0 : ℕ))).length ≤ _
-  rw [List.length_append, length_delimit, bitEncode_replicate_zero, List.length_replicate]
-  have hk' := hk.trans (hF.trans ha)
-  nlinarith
+private def check (z : IntegralFlowBundlesInstance × Certificate) : Bool :=
+  @decide (WellFormed z.1 ∧ SparseFlow z.1 z.2.1 z.2.2.length) (by
+    unfold WellFormed IntegralFlowBundles.WellFormed SparseFlow
+    infer_instance)
+
+attribute [local fun_prop] PolyRaw.le
+
+private theorem polyCheck : PolyRaw check := by
+  unfold check WellFormed IntegralFlowBundles.WellFormed SparseFlow Balanced inCount outCount
+    bundleCount
+  simp only [List.subset_def, ← List.dedup_eq_self, List.card_toFinset,
+    List.countP_eq_length_filter, ne_eq, decide_not, Bool.decide_and, Bool.decide_or,
+    List.decide_forall_mem, List.decide_exists_mem]
+  fun_prop
 
 end Helpers
+
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_sublist
+  length_le_length_bitEncode)
 
 /-- **INTEGRAL FLOW WITH BUNDLES with unit capacities and two-arc bundles belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem integralFlowBundlesUnitCapacities_mem_NP :
     integralFlowBundlesUnitCapacitiesDec ∈ Cslib.Complexity.NP
     := by
-  classical
-  refine ⟨Polynomial.C 20 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hi : bitDecode (α := IntegralFlowBundlesInstance) x with
-  | none => simp [integralFlowBundlesUnitCapacitiesDec, verify, hi]
-  | some i =>
-    simp only [integralFlowBundlesUnitCapacitiesDec, hi, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨F, k, hs, hF, hk⟩ := sparse_complete hw hf
-      refine ⟨bitEncode (F, List.replicate k (0 : ℕ)), ?_, ?_⟩
-      · simpa using certificate_length hi hw hs hF hk
-      · exact (verify_correct hi (bitDecode_bitEncode _)).mpr
-          ⟨hw, by simpa using hs⟩
-    · rintro ⟨w, -, h⟩
-      cases hc : bitDecode (α := Certificate) w with
-      | none => simp [verify, hc] at h
-      | some c =>
-        obtain ⟨hw, hs⟩ := (verify_correct hi hc).mp h
-        exact ⟨hw, sparse_sound hw hs⟩
+  have hc := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have hd := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  have hcInst : PolyCanonical IntegralFlowBundlesInstance :=
+    polyCanonical_prod polyCanonical_nat (polyCanonical_prod hc
+      (polyCanonical_prod polyCanonical_nat (polyCanonical_prod polyCanonical_nat
+        (polyCanonical_prod (polyCanonical_list (polyCanonical_prod hc polyCanonical_nat))
+          polyCanonical_nat))))
+  have hdInst : PolyDecodable IntegralFlowBundlesInstance :=
+    polyDecodable_prod polyDecodable_nat (polyDecodable_prod hd
+      (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat
+        (polyDecodable_prod (polyDecodable_list (polyDecodable_prod hd polyDecodable_nat))
+          polyDecodable_nat))))
+  refine mem_NP_of_polyRaw hcInst hdInst
+    (polyCanonical_prod hc (polyCanonical_list polyCanonical_nat))
+    (polyDecodable_prod hd (polyDecodable_list polyDecodable_nat))
+    (P := fun i => WellFormed i ∧ IntegralFlowBundlesFeasible i) ?_ polyCheck ?_
+    (Polynomial.C 2 * Polynomial.X) ?_
+  · intro x
+    cases hi : bitDecode (α := IntegralFlowBundlesInstance) x <;>
+      simp [integralFlowBundlesUnitCapacitiesDec, hi]
+  · intro i c h
+    simp only [check, decide_eq_true_eq] at h
+    exact ⟨h.1, sparse_sound h.1 h.2⟩
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨F, k, hs, hF, hk⟩ := sparse_complete hw hf
+    refine ⟨(F, List.replicate k 0), ?_, ?_⟩
+    · simpa only [check, decide_eq_true_eq, List.length_replicate] using And.intro hw hs
+    · have hlen := length_bitEncode_sublist hF
+      have hnet := hk.trans (length_le_length_bitEncode F)
+      simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X, length_bitEncode_prod,
+        bitEncode_replicate_zero, List.length_replicate]
+      omega
 
 end MetaMathlibExt.Complexity.NPComplete.IntegralFlowBundlesUnitCapacities
