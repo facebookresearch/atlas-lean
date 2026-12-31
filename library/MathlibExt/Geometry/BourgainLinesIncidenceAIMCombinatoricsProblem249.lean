@@ -11,7 +11,8 @@ module
 public import MathlibExt.Geometry.LinesInEuclideanThreeSpaceShared
 import MathlibExt.Geometry.JointsThreeHalvesAIMCombinatoricsProblem250
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
-import Mathlib.Algebra.Polynomial.Derivative
+import Mathlib.Algebra.Polynomial.FieldDivision
+import Mathlib.RingTheory.Polynomial.Wronskian
 
 /-!
 # Bourgain's incidence bound for lines in three dimensions
@@ -82,9 +83,8 @@ private lemma along_deriv (P : Poly) (a v : E3) (t : ℝ) :
     (Polynomial.derivative (along P a v)).eval t = diff P (a + t • v) v := by
   have shift : along P (a + t • v) v =
       (along P a v).comp (Polynomial.X + Polynomial.C t) := by
-    apply Polynomial.eq_of_infinite_eval_eq
-    refine Set.infinite_univ.mono fun s _ => ?_
-    simp only [Set.mem_ofPred_eq, Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_X,
+    refine Polynomial.funext fun s => ?_
+    simp only [Polynomial.eval_comp, Polynomial.eval_add, Polynomial.eval_X,
       Polynomial.eval_C, along_eval, add_smul]
     rw [add_comm (s • v), add_assoc]
   have h := deriv_lineRestrict P (a + t • v) v
@@ -129,42 +129,18 @@ private lemma slope_degree (P : Poly) (a v w : E3) :
 open Polynomial in
 private lemma wronskian_zero {f g : Polynomial ℝ} (hf : f.eval 0 = 0) (hg : g.eval 0 ≠ 0)
     (h : derivative f * g - f * derivative g = 0) : f = 0 := by
-  have hd (n : ℕ) : Polynomial.X ^ (n + 1) ∣ f := by
-    induction n with
-    | zero =>
-      rw [pow_one, Polynomial.X_dvd_iff]
-      simpa [Polynomial.coeff_zero_eq_eval_zero] using hf
-    | succ n ih =>
-      obtain ⟨q, hq⟩ := ih
-      rw [hq, derivative_mul, derivative_X_pow, Nat.add_sub_cancel] at h
-      have hh : Polynomial.C (↑(n + 1) : ℝ) * q * g +
-          Polynomial.X * (derivative q * g - q * derivative g) = 0 := by
-        apply mul_left_cancel₀ (pow_ne_zero n (Polynomial.X_ne_zero (R := ℝ)))
-        rw [mul_zero, ← h, pow_succ]
-        ring
-      have he := congrArg (Polynomial.eval (0 : ℝ)) hh
-      simp [hg] at he
-      rw [hq, pow_succ]
-      apply mul_dvd_mul_left
-      rw [Polynomial.X_dvd_iff, Polynomial.coeff_zero_eq_eval_zero]
-      exact he.resolve_left (by positivity)
   by_contra hne
-  have := Polynomial.natDegree_le_of_dvd (hd f.natDegree) hne
-  rw [Polynomial.natDegree_X_pow] at this
-  omega
+  exact hg (isRoot_of_isRoot_of_dvd_derivative_mul hne ⟨derivative g, sub_eq_zero.mp h⟩
+    (a := 0) hf)
 
 private lemma line_vector {l : Flat} (hl : IsLine l) :
-    ∃ v ∈ l.direction, v ≠ (0 : E3) := by
-  obtain ⟨v, hv⟩ := Module.finrank_pos_iff_exists_ne_zero.mp
-    (show 0 < Module.finrank ℝ l.direction from hl.symm ▸ Nat.zero_lt_one)
-  exact ⟨v, v.property, fun e => hv (Subtype.ext e)⟩
+    ∃ v ∈ l.direction, v ≠ (0 : E3) :=
+  l.direction.ne_bot_iff.mp (Submodule.isAtom_iff_finrank_eq_one.mpr hl).ne_bot
 
 private lemma scalar {l : Flat} (hl : IsLine l) {v : E3} (hv : v ∈ l.direction)
     (hn : v ≠ 0) {w : E3} (hw : w ∈ l.direction) : ∃ c : ℝ, c • v = w := by
-  have hspan : Submodule.span ℝ {v} = l.direction :=
-    Submodule.eq_of_le_of_finrank_eq (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hv))
-      ((finrank_span_singleton hn).trans hl.symm)
-  exact Submodule.mem_span_singleton.mp (hspan.symm ▸ hw)
+  rw [eq_span_singleton_of_mem_of_finrank_eq_one hl hv hn] at hw
+  exact Submodule.mem_span_singleton.mp hw
 
 private lemma on_line {l : Flat} {a v : E3} (ha : a ∈ l) (hv : v ∈ l.direction) (t : ℝ) :
     a + t • v ∈ l := by
@@ -187,9 +163,7 @@ private lemma root_bound {l : Flat} (hl : IsLine l) {a v : E3} (ha : a ∈ l)
 
 private lemma along_zero {P : Poly} {l : Flat} {a v : E3} (ha : a ∈ l)
     (hv : v ∈ l.direction) (h : ∀ y ∈ l, ev y P = 0) : along P a v = 0 := by
-  apply Polynomial.eq_of_infinite_eval_eq
-  refine Set.infinite_univ.mono fun t _ => ?_
-  change (along P a v).eval t = Polynomial.eval t 0
+  refine Polynomial.funext fun t => ?_
   rw [along_eval, h _ (on_line ha hv t), Polynomial.eval_zero]
 
 private lemma tangent {P : Poly} {l : Flat} {x v : E3} (hx : x ∈ l)
@@ -198,21 +172,16 @@ private lemma tangent {P : Poly} {l : Flat} {x v : E3} (hx : x ∈ l)
   have he (t : ℝ) : diff P (x + t • v) v = 0 := by
     rw [← along_deriv, along_zero hx hv h, map_zero, Polynomial.eval_zero]
   have hs : slope P x v v = 0 := by
-    apply Polynomial.eq_of_infinite_eval_eq
-    refine Set.infinite_univ.mono fun t _ => ?_
-    change (slope P x v v).eval t = Polynomial.eval t 0
+    refine Polynomial.funext fun t => ?_
     rw [slope_eval, he, Polynomial.eval_zero]
   refine ⟨by simpa using he 0, ?_⟩
   simpa [hs] using (slope_deriv P x v v 0).symm
 
 private lemma ker_dim {g : E3 →ₗ[ℝ] ℝ} {e : E3} (he : g e ≠ 0) :
     Module.finrank ℝ (LinearMap.ker g) = 2 := by
-  have hr : LinearMap.range g = ⊤ := by
-    apply LinearMap.range_eq_top.mpr
-    intro t
-    exact ⟨(t / g e) • e, by simp [div_mul_cancel₀ _ he]⟩
-  have h := g.finrank_range_add_finrank_ker
-  rw [hr, finrank_top, Module.finrank_self, finrank_euclideanSpace_fin] at h
+  have hg : g ≠ 0 := DFunLike.ne_iff.mpr ⟨e, he⟩
+  have h := Module.Dual.finrank_ker_add_one_of_ne_zero hg
+  rw [finrank_euclideanSpace_fin] at h
   omega
 
 private lemma separate {l m : Flat} (hl : IsLine l) (hm : IsLine m) (hne : l ≠ m)
@@ -239,12 +208,11 @@ private lemma flat_at {P : Poly} {l m k : Flat} (hl : IsLine l) (hm : IsLine m)
     have lt : l.direction < l.direction ⊔ m.direction :=
       lt_of_le_not_ge le_sup_left fun h =>
         separate hm hl hlm.symm hxm hxl hb hb0 (le_trans le_sup_right h hb)
-    apply Submodule.eq_of_le_of_finrank_eq le
+    apply Submodule.eq_of_le_of_finrank_le le
     have lo := Submodule.finrank_lt_finrank_of_lt lt
-    have hi := Submodule.finrank_mono le
     rw [hl] at lo
-    rw [ker_dim he] at hi ⊢
-    omega
+    rw [ker_dim he]
+    exact lo
   obtain ⟨z, hz, hz0⟩ := line_vector hk
   have hsplit (w : E3) (hw : diff P x w = 0) :
       ∃ a ∈ l.direction, ∃ b ∈ m.direction, a + b = w :=
@@ -293,9 +261,8 @@ private def cost (S : Finset E3) (L : Finset Flat) :=
 
 open scoped Classical in
 private lemma through_erase (L : Finset Flat) (l : Flat) (x : E3) :
-    through (L.erase l) x = (through L x).erase l := by
-  ext m
-  simp [mem_through, and_assoc]
+    through (L.erase l) x = (through L x).erase l :=
+  Finset.filter_erase _ _ _
 
 open scoped Classical in
 private lemma cost_erase (S : Finset E3) {L : Finset Flat} {l : Flat} (hl : l ∈ L) :
@@ -406,23 +373,18 @@ private lemma transport {P : Poly} {L : Finset Flat} (hL : ∀ m ∈ L, IsLine m
   let f := slope P x v w
   let g := slope P x v e
   have hz : Polynomial.derivative f * g - f * Polynomial.derivative g = 0 := by
+    rw [← neg_sub, ← Polynomial.wronskian, neg_eq_zero]
     by_contra h
     have bound := root_bound (hL l hl) hxl hvl hn _ h (fun y hy => (hB y hy).1) (by
       intro t ht
       obtain ⟨hy, hr, hreg⟩ := hB _ ht
-      rw [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_mul]
+      rw [Polynomial.wronskian, Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_mul]
       simp only [f, g, slope_eval, slope_deriv]
-      exact parallel hL hv hl hy hvl hreg hr w)
+      exact sub_eq_zero.mpr (sub_eq_zero.mp (parallel hL hv hl hy hvl hreg hr w)).symm)
     have hf : f.natDegree ≤ P.totalDegree := slope_degree _ _ _ _
     have hg : g.natDegree ≤ P.totalDegree := slope_degree _ _ _ _
-    apply hd.not_ge
-    refine bound.trans ((Polynomial.natDegree_sub_le _ _).trans (max_le ?_ ?_))
-    · refine Polynomial.natDegree_mul_le.trans ?_
-      have := Polynomial.natDegree_derivative_le f
-      omega
-    · refine Polynomial.natDegree_mul_le.trans ?_
-      have := Polynomial.natDegree_derivative_le g
-      omega
+    have := Polynomial.natDegree_wronskian_lt_add h
+    omega
   have hf := wronskian_zero (f := f) (g := g) (by simpa [f, slope_eval] using hw)
     (by simpa [g, slope_eval] using he) hz
   obtain ⟨t, ht⟩ := scalar (hL l hl) hvl hn (AffineSubspace.vsub_mem_direction ha hxl)
@@ -566,10 +528,7 @@ public theorem bourgainLinesIncidenceCubeBound_holds : bourgainLinesIncidenceCub
     change 3 * cost S L < n ^ 3
     omega
   have hits_le (l) (hl : l ∈ L) : n ≤ (hits S l).card := by
-    have eq : {x | x ∈ S ∧ x ∈ l} = (↑(hits S l) : Set E3) := by
-      ext x
-      exact mem_hits.symm
-    rw [← Set.ncard_coe_finset, ← eq]
+    rw [← Set.ncard_coe_finset, hits, Finset.coe_filter]
     exact hS l hl
   obtain ⟨M, hM, hm, hr⟩ := prune hprune hits_le
   have hsize : S.card < (n / 24 + 1) ^ 3 := by
