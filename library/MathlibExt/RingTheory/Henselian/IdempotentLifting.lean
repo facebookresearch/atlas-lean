@@ -58,43 +58,12 @@ variable {T : Type*} [CommRing T]
 
 private noncomputable def poly {n : ℕ} (c : Fin n → T) : T[X] := ∑ i : Fin n, C (c i) * X ^ (i : ℕ)
 
-private theorem coeff_poly {n : ℕ} (c : Fin n → T) (j : ℕ) :
-    (poly c).coeff j = if h : j < n then c ⟨j, h⟩ else 0 := by
-  classical
-  unfold poly
-  rw [finsetSum_coeff]
-  simp only [coeff_C_mul_X_pow]
-  split_ifs with h
-  · rw [Finset.sum_eq_single ⟨j, h⟩]
-    · simp
-    · intro b _ hb
-      rw [ite_eq_right]
-      intro hj
-      apply hb
-      ext
-      exact hj.symm
-    · intro hj; exact absurd (Finset.mem_univ _) hj
-  · apply Finset.sum_eq_zero
-    intro i _
-    rw [ite_eq_right]
-    intro hj
-    exact h (hj ▸ i.2)
-
 private theorem coeff_poly_fin {n : ℕ} (c : Fin n → T) (i : Fin n) : (poly c).coeff i = c i := by
-  rw [coeff_poly, dite_eq_left i.2]
-
-private theorem degree_poly_lt {n : ℕ} (c : Fin n → T) : (poly c).degree < n :=
-  degree_sum_fin_lt c
+  simp [poly, Fin.val_eq_val]
 
 private theorem poly_coeff_eq_of_degree_lt {n : ℕ} (p : T[X]) (hp : p.degree < n) :
-    poly (fun i : Fin n => p.coeff i) = p := by
-  ext j
-  rw [coeff_poly]
-  split_ifs with h
-  · rfl
-  · symm
-    apply coeff_eq_zero_of_degree_lt
-    exact lt_of_lt_of_le hp (by exact_mod_cast not_lt.mp h)
+    poly (fun i : Fin n => p.coeff i) = p :=
+  (Polynomial.sum_fin (fun i a => C a * X ^ i) (by simp) hp).trans p.sum_C_mul_X_pow_eq
 
 private theorem poly_map {n : ℕ} (c : Fin n → T) {T' : Type*} [CommRing T'] (φ : T →+* T') :
     (poly c).map φ = poly (fun i => φ (c i)) := by
@@ -107,12 +76,9 @@ private theorem poly_injective {n : ℕ} {c c' : Fin n → T} (h : poly c = poly
 
 private theorem eq_of_dvd_sub_of_degree_lt {F p q : T[X]} (hF : F.Monic)
     (hp : p.degree < F.degree) (hq : q.degree < F.degree) (h : F ∣ p - q) : p = q := by
-  nontriviality T
-  have h1 : (p - q) %ₘ F = 0 := (modByMonic_eq_zero_iff_dvd hF).mpr h
-  have h2 : (p - q) %ₘ F = p - q :=
-    (modByMonic_eq_self_iff hF).mpr (lt_of_le_of_lt (degree_sub_le p q) (max_lt hp hq))
-  rw [h2] at h1
-  exact sub_eq_zero.mp h1
+  apply sub_eq_zero.mp
+  by_contra hne
+  exact hF.not_dvd_of_degree_lt hne ((degree_sub_le p q).trans_lt (max_lt hp hq)) h
 
 end poly
 
@@ -192,39 +158,38 @@ private theorem elemOf_comp {B' : Type*} [CommRing B'] [Algebra R B'] (χ : B �
   rfl
 
 private theorem degree_elemOf_lt (ψ : P f →ₐ[R] B) : (elemOf ψ).degree < f.natDegree :=
-  degree_poly_lt _
+  degree_sum_fin_lt _
 
 private theorem degree_map_eq (hf : f.Monic) [Nontrivial B] :
     (f.map (algebraMap R B)).degree = f.natDegree := by
   rw [degree_eq_natDegree (hf.map _).ne_zero, hf.natDegree_map]
 
-private theorem apply_X_eq_of_mk_eq (hf : f.Monic) {ψ₁ ψ₂ : P f →ₐ[R] B}
-    (h : AdjoinRoot.mk (f.map (algebraMap R B)) (elemOf ψ₁) =
-      AdjoinRoot.mk (f.map (algebraMap R B)) (elemOf ψ₂)) (i : Fin f.natDegree) :
-    ψ₁ (MvPolynomial.X i) = ψ₂ (MvPolynomial.X i) := by
+/-- For a monic polynomial `f` over a commutative ring `R` and a commutative `R`-algebra `B`,
+two `R`-algebra maps from `E f` to `B` are equal if their associated polynomials agree modulo
+the image of `f` in `B[X]`. -/
+private theorem algHom_eq_of_mk_eq (hf : f.Monic) {ψ₁ ψ₂ : E f →ₐ[R] B}
+    (h : AdjoinRoot.mk (f.map (algebraMap R B))
+        (elemOf (ψ₁.comp (Ideal.Quotient.mkₐ R (idemIdeal f)))) =
+      AdjoinRoot.mk (f.map (algebraMap R B))
+        (elemOf (ψ₂.comp (Ideal.Quotient.mkₐ R (idemIdeal f))))) :
+    ψ₁ = ψ₂ := by
+  apply Ideal.Quotient.algHom_ext
+  apply MvPolynomial.algHom_ext
+  intro i
   rcases subsingleton_or_nontrivial B with hB | hB
   · exact Subsingleton.elim _ _
   rw [AdjoinRoot.mk_eq_mk] at h
   have hdeg := degree_map_eq (B := B) hf
-  have heq : elemOf ψ₁ = elemOf ψ₂ :=
-    eq_of_dvd_sub_of_degree_lt (hf.map _) (hdeg ▸ degree_elemOf_lt ψ₁)
-      (hdeg ▸ degree_elemOf_lt ψ₂) h
+  have heq := eq_of_dvd_sub_of_degree_lt (hf.map _) (hdeg ▸ degree_elemOf_lt _)
+    (hdeg ▸ degree_elemOf_lt _) h
   exact congrFun (poly_injective heq) i
 
-private noncomputable def evalAt (c : Fin f.natDegree → B) : P f →ₐ[R] B := MvPolynomial.aeval c
-
-private theorem evalAt_X (c : Fin f.natDegree → B) (i : Fin f.natDegree) :
-    evalAt (f := f) c (MvPolynomial.X i) = c i :=
-  MvPolynomial.aeval_X c i
-
-private theorem elemOf_evalAt (c : Fin f.natDegree → B) : elemOf (evalAt (f := f) c) = poly c := by
-  unfold elemOf
-  congr 1
-  funext i
-  exact evalAt_X c i
-
-private theorem forall_idemIdeal_comp_mk (ψ : E f →ₐ[R] B) :
-    ∀ a ∈ idemIdeal f, (ψ.comp (Ideal.Quotient.mkₐ R (idemIdeal f))) a = 0 := by
+/-- For a monic polynomial over a commutative ring `R` and a commutative `R`-algebra `B`,
+each `R`-algebra map from `E f` to `B` gives an idempotent modulo the image of `f` in `B[X]`. -/
+private theorem isIdempotentElem_of_algHom (hf : f.Monic) (ψ : E f →ₐ[R] B) :
+    IsIdempotentElem (AdjoinRoot.mk (f.map (algebraMap R B))
+      (elemOf (ψ.comp (Ideal.Quotient.mkₐ R (idemIdeal f))))) := by
+  apply (forall_idemIdeal_iff hf _).mp
   intro a ha
   rw [AlgHom.comp_apply, Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.eq_zero_iff_mem.mpr ha, map_zero]
 
@@ -241,25 +206,16 @@ private theorem exists_algHom_of_isIdempotentElem (hf : f.Monic)
     (x : AdjoinRoot (f.map (algebraMap R B))) (hx : IsIdempotentElem x) :
     ∃ ψ : E f →ₐ[R] B, AdjoinRoot.mk (f.map (algebraMap R B))
       (elemOf (ψ.comp (Ideal.Quotient.mkₐ R (idemIdeal f)))) = x := by
-  rcases subsingleton_or_nontrivial B with hB | hB
-  · haveI : Subsingleton (AdjoinRoot (f.map (algebraMap R B))) :=
-      (AdjoinRoot.mk_surjective).subsingleton
-    refine ⟨Ideal.Quotient.liftₐ (idemIdeal f) (evalAt (f := f) fun _ => 0) ?_,
-      Subsingleton.elim _ _⟩
-    intro a _; exact Subsingleton.elim _ _
-
   obtain ⟨y, hydeg, hyx⟩ := exists_degree_lt_mk_eq (hf.map (algebraMap R B)) x
-  rw [hf.natDegree_map] at hydeg
-  set c : Fin f.natDegree → B := fun i => y.coeff i with hc
-  have hpoly : poly c = y := poly_coeff_eq_of_degree_lt y hydeg
-  have hkill : ∀ a ∈ idemIdeal f, evalAt (f := f) c a = 0 := by
-    rw [forall_idemIdeal_iff hf, elemOf_evalAt, hpoly, hyx]
+  let χ : P f →ₐ[R] B := MvPolynomial.aeval (fun i : Fin f.natDegree => y.coeff i)
+  have hχ : elemOf χ = y := by
+    simp only [elemOf, χ, MvPolynomial.aeval_X]
+    exact poly_coeff_eq_of_degree_lt y (hydeg.trans_le (Nat.cast_le.mpr natDegree_map_le))
+  have hkill : ∀ a ∈ idemIdeal f, χ a = 0 := by
+    rw [forall_idemIdeal_iff hf, hχ, hyx]
     exact hx
-  refine ⟨Ideal.Quotient.liftₐ (idemIdeal f) (evalAt (f := f) c) hkill, ?_⟩
-  have : (Ideal.Quotient.liftₐ (idemIdeal f) (evalAt (f := f) c) hkill).comp
-      (Ideal.Quotient.mkₐ R (idemIdeal f)) = evalAt (f := f) c :=
-    Ideal.Quotient.liftₐ_comp _ _ _
-  rw [this, elemOf_evalAt, hpoly, hyx]
+  refine ⟨Ideal.Quotient.liftₐ (idemIdeal f) χ hkill, ?_⟩
+  rw [Ideal.Quotient.liftₐ_comp, hχ, hyx]
 
 end points
 
@@ -290,40 +246,21 @@ private theorem formallyEtale_E (hf : f.Monic) : Algebra.FormallyEtale R (E f) :
     exact ⟨2, Ideal.mem_bot.mp hx2⟩
   constructor
   · intro ψ₁ ψ₂ h
-    apply Ideal.Quotient.algHom_ext
-    apply MvPolynomial.algHom_ext
-    intro i
-    have hi₁ := (forall_idemIdeal_iff hf _).mp (forall_idemIdeal_comp_mk ψ₁)
-    have hi₂ := (forall_idemIdeal_iff hf _).mp (forall_idemIdeal_comp_mk ψ₂)
-    have hcomp : (Ideal.Quotient.mkₐ R J).comp (ψ₁.comp (Ideal.Quotient.mkₐ R (idemIdeal f))) =
-        (Ideal.Quotient.mkₐ R J).comp (ψ₂.comp (Ideal.Quotient.mkₐ R (idemIdeal f))) := by
-      rw [← AlgHom.comp_assoc, ← AlgHom.comp_assoc]
-      exact congrArg (fun g => AlgHom.comp g (Ideal.Quotient.mkₐ R (idemIdeal f))) h
-    have hnil : IsNilpotent
-        (AdjoinRoot.mk (f.map (algebraMap R B))
-            (elemOf (ψ₁.comp (Ideal.Quotient.mkₐ R (idemIdeal f)))) -
-          AdjoinRoot.mk (f.map (algebraMap R B))
-            (elemOf (ψ₂.comp (Ideal.Quotient.mkₐ R (idemIdeal f))))) := by
-      apply hker
-      rw [RingHom.mem_ker, map_sub, hred, hred, hcomp, sub_self]
-    have heq := eq_of_isNilpotent_sub_of_isIdempotentElem hi₁ hi₂ hnil
-    exact apply_X_eq_of_mk_eq hf heq i
+    apply algHom_eq_of_mk_eq hf
+    apply eq_of_isNilpotent_sub_of_isIdempotentElem (isIdempotentElem_of_algHom hf ψ₁)
+      (isIdempotentElem_of_algHom hf ψ₂)
+    apply hker
+    rw [RingHom.mem_ker, map_sub, hred, hred, ← AlgHom.comp_assoc, ← AlgHom.comp_assoc, h,
+      sub_self]
   · intro g
-    have hi := (forall_idemIdeal_iff hf _).mp (forall_idemIdeal_comp_mk g)
+    have hi := isIdempotentElem_of_algHom hf g
     have hsurj : Function.Surjective red := e.surjective.comp Ideal.Quotient.mk_surjective
     obtain ⟨x, hx, hxred⟩ := exists_isIdempotentElem_eq_of_ker_isNilpotent red hker _
       (RingHom.mem_range.mpr (hsurj _)) hi
     obtain ⟨ψ, hψ⟩ := exists_algHom_of_isIdempotentElem hf x hx
     refine ⟨ψ, ?_⟩
-    apply Ideal.Quotient.algHom_ext
-    apply MvPolynomial.algHom_ext
-    intro i
-    have key : AdjoinRoot.mk (f.map (algebraMap R (B ⧸ J)))
-        (elemOf (((Ideal.Quotient.mkₐ R J).comp ψ).comp (Ideal.Quotient.mkₐ R (idemIdeal f)))) =
-        AdjoinRoot.mk (f.map (algebraMap R (B ⧸ J)))
-          (elemOf (g.comp (Ideal.Quotient.mkₐ R (idemIdeal f)))) := by
-      rw [← hxred, ← hψ, hred, AlgHom.comp_assoc]
-    exact apply_X_eq_of_mk_eq hf key i
+    apply algHom_eq_of_mk_eq hf
+    rw [← hxred, ← hψ, hred, AlgHom.comp_assoc]
 
 private theorem etale_E (hf : f.Monic) : Algebra.Etale R (E f) :=
   { formallyEtale := formallyEtale_E hf
@@ -337,39 +274,24 @@ variable {R : Type u} [CommRing R] [HenselianLocalRing R]
 
 open IsLocalRing
 
-private theorem exists_dvd_and_map_residue_eq {f : R[X]} (hf : f.Monic)
-    (e₀ : (ResidueField R)[X]) (hdeg : e₀.degree < f.natDegree)
-    (he₀ : f.map (residue R) ∣ e₀ * e₀ - e₀) :
-    ∃ e : R[X], e.degree < f.natDegree ∧ f ∣ e * e - e ∧ e.map (residue R) = e₀ := by
-
-  set c₀ : Fin f.natDegree → ResidueField R := fun i => e₀.coeff i with hc₀
-  have hpoly : poly c₀ = e₀ := poly_coeff_eq_of_degree_lt e₀ hdeg
-  have hres : algebraMap R (ResidueField R) = residue R := rfl
-  have hkill : ∀ a ∈ idemIdeal f, evalAt (f := f) c₀ a = 0 := by
-    rw [forall_idemIdeal_iff hf, elemOf_evalAt, hpoly, IsIdempotentElem, ← map_mul,
-      AdjoinRoot.mk_eq_mk, hres]
-    exact he₀
-  set φ : E f →ₐ[R] ResidueField R := Ideal.Quotient.liftₐ (idemIdeal f) (evalAt (f := f) c₀) hkill
-    with hφ
-  haveI : Algebra.Etale R (E f) := etale_E hf
+/-- For a monic polynomial `f` over a Henselian local ring `R`, any idempotent modulo the
+reduction of `f` over the residue field lifts to a polynomial over `R` idempotent modulo `f`. -/
+private theorem exists_dvd_and_mk_map_residue_eq {f : R[X]} (hf : f.Monic)
+    (x : AdjoinRoot (f.map (residue R))) (hx : IsIdempotentElem x) :
+    ∃ e : R[X], f ∣ e * e - e ∧ AdjoinRoot.mk (f.map (residue R)) (e.map (residue R)) = x := by
+  obtain ⟨φ, hφ⟩ := exists_algHom_of_isIdempotentElem (B := ResidueField R) hf x hx
+  have : Algebra.Etale R (E f) := etale_E hf
   obtain ⟨ψ, hψ⟩ := HenselianLocalRing.exists_algHom_lift_of_etale (E f) φ
-  set χ : P f →ₐ[R] R := ψ.comp (Ideal.Quotient.mkₐ R (idemIdeal f)) with hχ
-  refine ⟨elemOf χ, degree_elemOf_lt χ, ?_, ?_⟩
-  · have hi := (forall_idemIdeal_iff hf χ).mp (forall_idemIdeal_comp_mk ψ)
+  let χ := ψ.comp (Ideal.Quotient.mkₐ R (idemIdeal f))
+  refine ⟨elemOf χ, ?_, ?_⟩
+  · have hi := isIdempotentElem_of_algHom hf ψ
     rw [IsIdempotentElem, ← map_mul, AdjoinRoot.mk_eq_mk, Algebra.algebraMap_self,
       Polynomial.map_id] at hi
     exact hi
-  · have h1 : (elemOf χ).map (residue R) = elemOf ((Algebra.ofId R (ResidueField R)).comp χ) := by
-      rw [elemOf_comp (Algebra.ofId R (ResidueField R)) χ]
-      rfl
-    have h2 : (Algebra.ofId R (ResidueField R)).comp χ = evalAt (f := f) c₀ := by
-      apply MvPolynomial.algHom_ext
-      intro i
-      rw [hχ, AlgHom.comp_apply, AlgHom.comp_apply, Algebra.ofId_apply, hψ, hφ,
-        Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.liftₐ_apply]
-      change (evalAt (f := f) c₀) (MvPolynomial.X i) = (evalAt (f := f) c₀) (MvPolynomial.X i)
-      rfl
-    rw [h1, h2, elemOf_evalAt, hpoly]
+  · have hχ : (Algebra.ofId R (ResidueField R)).comp χ =
+        φ.comp (Ideal.Quotient.mkₐ R (idemIdeal f)) := AlgHom.ext fun a => hψ _
+    rw [← hχ, elemOf_comp] at hφ
+    exact hφ
 
 end hensel
 
@@ -480,35 +402,19 @@ private theorem existsUnique_isIdempotentElem_mk_eq {S : Type*} [CommRing S] [Al
       conv_lhs => rw [← hπcN, hcN, map_mul, hπcN]
     rw [← ha, ← hb']
 
-  rcases subsingleton_or_nontrivial κ with hκ | hκ
-  · haveI : Subsingleton (S ⧸ 𝔪S) := by
-      have h1 : (1 : S ⧸ 𝔪S) = 0 := by
-        rw [← map_one j, Subsingleton.elim (1 : κ) 0, map_zero]
-      exact subsingleton_of_zero_eq_one h1.symm
-    refine ⟨0, ⟨IsIdempotentElem.zero, Subsingleton.elim _ _⟩, ?_⟩
-    rintro e ⟨he, -⟩
-    apply eq_of_sub_mem_jacobson he IsIdempotentElem.zero
-    apply map_maximalIdeal_le_jacobson (R := R)
-    rw [sub_zero, ← Ideal.Quotient.eq_zero_iff_mem]
-    exact Subsingleton.elim _ _
-  obtain ⟨e₀, hdeg, he₀ε⟩ := exists_degree_lt_mk_eq hfκm ε
-  rw [hfκ, hf.natDegree_map] at hdeg
-  have hidem : fκ ∣ e₀ * e₀ - e₀ := by
-    rw [← AdjoinRoot.mk_eq_mk, map_mul, he₀ε]
-    exact hε
-  obtain ⟨e, -, hediv, hemap⟩ := exists_dvd_and_map_residue_eq hf e₀ hdeg hidem
+  obtain ⟨e, hediv, hemap⟩ := exists_dvd_and_mk_map_residue_eq hf ε hε
 
   have hidem' : IsIdempotentElem (e.eval₂ (algebraMap R S) s) := by
     obtain ⟨t, ht⟩ := hediv
     have := congrArg (fun p => p.eval₂ (algebraMap R S) s) ht
     simp only [Polynomial.eval₂_sub, Polynomial.eval₂_mul, hfs, zero_mul] at this
     exact sub_eq_zero.mp this
-  refine ⟨e.eval₂ (algebraMap R S) s, ⟨hidem', ?_⟩, ?_⟩
-  · rw [← hπmk, hemap, he₀ε, hπε]
-  · rintro e' ⟨he', he'mk⟩
-    apply eq_of_sub_mem_jacobson he' hidem'
-    apply map_maximalIdeal_le_jacobson (R := R)
-    rw [← Ideal.Quotient.eq, he'mk, ← hπmk, hemap, he₀ε, hπε]
+  have hmk : Ideal.Quotient.mk 𝔪S (e.eval₂ (algebraMap R S) s) = Ideal.Quotient.mk 𝔪S s := by
+    rw [← hπmk, hemap, hπε]
+  refine ⟨e.eval₂ (algebraMap R S) s, ⟨hidem', hmk⟩, ?_⟩
+  rintro e' ⟨he', he'mk⟩
+  apply eq_of_sub_mem_jacobson he' hidem'
+  exact map_maximalIdeal_le_jacobson (R := R) (Ideal.Quotient.eq.mp (he'mk.trans hmk.symm))
 
 end finite
 
