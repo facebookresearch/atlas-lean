@@ -167,8 +167,12 @@ private lemma measurable_eval_comp [MeasurableSpace Ω] [Countable 𝒜] [Measur
   exact h.comp (hX.prodMk hB)
 
 omit [Fintype 𝒜] in
--- Each observation is measurable.
-private lemma measurable_obs [MeasurableSpace Ω] [Countable 𝒜] [MeasurableSingletonClass 𝒜]
+/-- **Each observation is measurable.** For a countable set of actions $\mathcal A$ with measurable
+singletons, if the action $A_s$ and the outcome vector $Y_s$ of round $s$ are measurable, then the
+observation $Z_s = (A_s, Y_{s, A_s})$ is measurable.
+
+Source: derived here. -/
+lemma measurable_obs [MeasurableSpace Ω] [Countable 𝒜] [MeasurableSingletonClass 𝒜]
     {A : ℕ → Ω → 𝒜} {Y : ℕ → Ω → 𝒜 → 𝒴} (hA : ∀ s, Measurable (A s))
     (hY : ∀ s, Measurable (Y s)) (s : ℕ) :
     Measurable fun ω => (A s ω, Y s ω (A s ω)) :=
