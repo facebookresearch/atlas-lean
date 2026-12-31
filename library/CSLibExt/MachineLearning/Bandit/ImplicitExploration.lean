@@ -195,9 +195,12 @@ private theorem expect_exp_le_one (π : Policy k) {γ : ℝ} (hγ : 0 < γ)
     refine (mul_le_mul_of_nonneg_left (expect_exp_round_le_one _ _ _ (fun i ↦ hy _ i)
       (fun i ↦ hα _ _ i)) (Real.exp_pos _).le).trans (mul_one _).le
 
-/- Markov's inequality for a probability mass function on a finite type, in exponential form:
-the probability that `f ≥ c` is at most `exp (-c) 𝔼[exp f]`. -/
-private theorem toOuterMeasure_le_of_expect_exp {β : Type*} [Finite β] [MeasurableSpace β]
+/-- **Markov's inequality in exponential form, for a probability mass function $p$ on a finite
+type, a real function $f$ and a real number $c$: the probability that $f \ge c$ is at most
+$e^{-c} \, \mathbb{E}_p[e^f]$.**
+
+Source: derived here. -/
+theorem toOuterMeasure_le_of_expect_exp {β : Type*} [Finite β] [MeasurableSpace β]
     [MeasurableSingletonClass β] (p : PMF β) (f : β → ℝ) (c : ℝ) :
     p.toOuterMeasure {b | c ≤ f b} ≤
       ENNReal.ofReal (Real.exp (-c) * p.expect fun b ↦ Real.exp (f b)) := by
