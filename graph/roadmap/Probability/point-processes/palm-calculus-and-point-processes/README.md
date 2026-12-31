@@ -40,7 +40,8 @@ Palm theory and structural characterizations of point processes: Palm distributi
 
 ## Martingale characterization and time change
 
-- [Watanabe's characterization for a deterministic clock](watanabe-deterministic-clock.md)
+- [Exponential compensation for a continuous deterministic counting clock](exponential-compensation-for-a-continuous-deterministic-counting-clock.md)
+- [Independent Poisson increments relative to the given filtration](independent-poisson-increments-relative-to-the-given-filtration.md)
 - [Optional quadratic variation of a compensated count](optional-variation-of-a-compensated-count.md)
 - [Predictable quadratic variation of a compensated count](predictable-variation-of-a-compensated-count.md)
 - [Localization at inverse levels of a continuous compensator](localization-at-inverse-compensator-levels.md)

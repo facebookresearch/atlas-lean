@@ -20,7 +20,7 @@ The count is set to zero on the null set where the clock fails to diverge. Stric
 
 - [Martingales under the usual augmentation](../../martingales/stopping-times-and-martingale-problems/martingales-and-martingale-problems-are-preserve.md)
 - [Localization at inverse levels of a continuous compensator](localization-at-inverse-compensator-levels.md)
-- [Watanabe's characterization for a deterministic clock](watanabe-deterministic-clock.md)
+- [Independent Poisson increments relative to the given filtration](independent-poisson-increments-relative-to-the-given-filtration.md) for the clock $\Lambda(u)=u$
 
 ## Expansion
 
