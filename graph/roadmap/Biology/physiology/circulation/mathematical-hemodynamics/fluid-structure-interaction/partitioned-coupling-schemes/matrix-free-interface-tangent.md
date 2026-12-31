@@ -6,7 +6,7 @@ Use the following discrete conventions to make the input and output spaces expli
 
 For one GMRES solve, require fixed linear pressure and structure solution maps on the data used, with fixed transport, load assembly and trace. In particular, require the following action to be a single linear map $\widetilde R':D\to D$ throughout that solve. These are inputs to the definition, not assertions about arbitrary discretizations.
 
-1. Compute the pressure increment $\delta p$ on this geometry:
+1. Compute the pressure increment $\delta p=Pz$ in the discrete pressure space $V$, using the [fixed-gauge variational solve](discrete-pressure-increment-operator.md) for the boundary value problem
 
     $$
     \Delta\delta p=0\quad\text{in }\Omega,\qquad
@@ -14,14 +14,20 @@ For one GMRES solve, require fixed linear pressure and structure solution maps o
     \delta p=0\quad\text{on }\Gamma_F.
     $$
 
-2. Use the pressure load $\delta f$ on the structure. For a test displacement $\hat\varphi\in X$, put $\varphi=(T\hat\varphi)\circ A^{-1}$ on $\Sigma$. With $d\sigma$ the surface measure, the action is
+2. Assemble the [pressure load](transported-interface-pressure-load.md) $\delta f=L(\delta p)$ in the real linear dual $X^*$. For a test displacement $\hat\varphi\in X$, put $\varphi=(T\hat\varphi)\circ A^{-1}$ on $\Sigma$. With $\gamma$ the pressure trace and $d\sigma$ the surface measure, the action is
 
     $$
-    \langle\delta f,\hat\varphi\rangle=\int_\Sigma\delta p\,n\cdot\varphi\,d\sigma.
+    \langle\delta f,\hat\varphi\rangle=\int_\Sigma(\gamma\delta p)\,n\cdot\varphi\,d\sigma.
     $$
 
-3. Solve $DK\,\delta d=\delta f$ for the full structure increment $\delta d\in X$. Take its reference interface trace $\delta z=T\delta d\in D$.
-4. Return $\widetilde R'z=z-\delta z$ in the original reference coordinates.
+3. Let $C=(L\circ P)(D)\subseteq X^*$ be the subspace of loads used. Require $C\subseteq DK(X)$ for the retained linear tangent $DK:X\to X^*$. Fix a linear map $S:C\to X$ with $DK(Sf)=f$ for $f\in C$. Take $\delta d=S(\delta f)$ and its reference interface trace $\delta z=T\delta d\in D$.
+4. Return $\widetilde R'z=z-\delta z$ in the original reference coordinates. In other words, with $F:D\to C$ given by $Fz=L(Pz)$, the operator for the entire inner solve is
+
+    $$
+    \widetilde R'=I_D-T\circ S\circ F,
+    $$
+
+    where $I_D$ is the identity on $D$.
 
 The pressure problem here is for an increment. Its zero data on $\Gamma_F$ are not the prescribed traction data of the full fluid solve.
 
@@ -33,16 +39,14 @@ The pressure problem here is for an increment. Its zero data on $\Gamma_F$ are n
 - [Bochner integral](../../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md), with real values and the given surface measure.
 - [Linear map](../../../../../../Algebra/modules/linear-map.md), for the structure tangent and the load functional.
 - [Finite-dimensional vector space](../../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md), for the discrete displacement spaces.
-- The mesh map on the interface, the discrete structure trace and the transport of the trace to the moved interface.
-- The pressure-increment and structure-tangent solvers on the chosen discretization.
+- [Discrete pressure increment with a fixed gauge](discrete-pressure-increment-operator.md), for $P$ and the transport of $z$.
+- [Pressure load on a transported test trace](transported-interface-pressure-load.md), for $L$ and $T$.
+- [Linear functionals valued in the scalars](../../../../../../LinearAlgebra/linear-maps-and-duality/dual-spaces-and-linear-functionals/the-algebraic-dual-of-a-module/linear-functionals-valued-in-the-scalars.md), for $X^*$.
+- [Range of a linear map](../../../../../../Algebra/modules/range-linear-map.md), for the compatible structure loads.
 
 ## Proof depends on
 
 None; this is a definition.
-
-## Expansion
-
-Specify the discrete trace and the interface map used to transport both the trial increment and the test trace. Give the pressure solve, load assembly and structure solve on their discrete spaces, including how a pressure representative is chosen if needed. Check that these choices give one fixed linear response in the reference interface coordinates during each inner solve.
 
 ## Sources
 
