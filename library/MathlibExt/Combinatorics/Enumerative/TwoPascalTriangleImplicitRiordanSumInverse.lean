@@ -180,112 +180,30 @@ private theorem stepB {K : Type*} [Field K] (g b : PowerSeries K)
   simp_rw [coeff_kernel_mul_pow g hg]
   simp [ite_mul]
 
-/-- φ-adic expansion: if `ψ(0) ≠ 0`, every series is a polynomial in `φ = Xψ⁻¹`
-plus a remainder. -/
-private theorem phi_adic_expand {K : Type*} [Field K] (ψ : PowerSeries K)
-    (hψ : constantCoeff ψ ≠ 0) (W : PowerSeries K) (N : ℕ) :
-    ∃ (w : ℕ → K) (R : PowerSeries K),
-      W = (∑ j ∈ Finset.range N, C (w j) * (X * ψ⁻¹) ^ j)
-        + (X * ψ⁻¹) ^ N * R := by
-  induction N with
-  | zero => exact ⟨fun _ => 0, W, by simp⟩
-  | succ N ih =>
-    obtain ⟨w, R, hW⟩ := ih
-    have hUψ : ψ⁻¹ * ψ = 1 := PowerSeries.inv_mul_cancel ψ hψ
-    have hS0 : constantCoeff (R - C (constantCoeff R)) = 0 := by
-      rw [map_sub, constantCoeff_C, sub_self]
-    obtain ⟨Q, hQ⟩ := X_dvd_iff.mpr hS0
-    have hφQ : (X * ψ⁻¹) * (Q * ψ) = X * Q := by
-      have e : (X * ψ⁻¹) * (Q * ψ) = (X * Q) * (ψ⁻¹ * ψ) := by ring
-      rw [e, hUψ, mul_one]
-    have hR : R = C (constantCoeff R) + (X * ψ⁻¹) * (Q * ψ) := by
-      rw [hφQ, ← hQ]
-      exact (add_sub_cancel _ _).symm
-    refine ⟨Function.update w N (constantCoeff R), Q * ψ, ?_⟩
-    have hsum : (∑ j ∈ Finset.range N,
-          C (Function.update w N (constantCoeff R) j) * (X * ψ⁻¹) ^ j)
-        = ∑ j ∈ Finset.range N, C (w j) * (X * ψ⁻¹) ^ j := by
-      apply Finset.sum_congr rfl
-      intro j hj
-      rw [Finset.mem_range] at hj
-      rw [Function.update_of_ne (by omega : j ≠ N)]
-    rw [Finset.sum_range_succ, hsum, Function.update_self, hW]
-    nth_rewrite 1 [hR]
-    rw [mul_add, pow_succ]
-    ring
-
-/-- Residue formula for φ-adic coefficients below the expansion level. -/
-private theorem phi_adic_coeff {K : Type*} [Field K] (ψ : PowerSeries K)
-    (hψ : constantCoeff ψ ≠ 0) (W : PowerSeries K) (N j : ℕ) (hjN : j < N)
-    (w : ℕ → K) (R : PowerSeries K)
-    (hW : W = (∑ k ∈ Finset.range N, C (w k) * (X * ψ⁻¹) ^ k)
-      + (X * ψ⁻¹) ^ N * R) :
-    w j = coeff j (W * derivative (X * ψ⁻¹) * ψ ^ (j + 1)) := by
-  obtain ⟨hi, hii⟩ := constantCoeff_inv_ne_zero_and_inv_inv ψ hψ
-  have hdelta := coeff_kernel_mul_pow ψ⁻¹ hi j
-  rw [hii] at hdelta
-  have hrem : coeff j ((derivative (X * ψ⁻¹) * ψ ^ (j + 1)) * ((X * ψ⁻¹) ^ N * R)) = 0 := by
-    rw [mul_left_comm, coeff_X_mul_pow_mul, ite_eq_right (not_le.mpr hjN)]
-  rw [mul_assoc, mul_comm W, hW, mul_add, map_add, hrem, add_zero, Finset.mul_sum, map_sum]
-  simp_rw [mul_left_comm _ (C _), coeff_C_mul, hdelta]
-  simp [mul_ite, Finset.mem_range, hjN]
-
-/-- Diagonal identity: substituting `φ` into the diagonal series. -/
+/-- Diagonal identity: if `ψ(0) ≠ 0` and `φ = Xψ⁻¹`, substituting `φ` into the diagonal
+series `∑ᵢ [tⁱ](Jψⁱ) tⁱ` gives `Jψ(ψ - Xψ')⁻¹`. -/
 private theorem diag_subst {K : Type*} [Field K] (ψ J : PowerSeries K)
     (hψ : constantCoeff ψ ≠ 0) :
     subst (X * ψ⁻¹) (mk (fun i => coeff i (J * ψ ^ i)))
       = J * ψ * (ψ - X * derivative ψ)⁻¹ := by
-  have hφ0 : constantCoeff (X * ψ⁻¹) = 0 := by simp
-  have hψX : constantCoeff (ψ - X * derivative ψ) ≠ 0 := by
-    have e : constantCoeff (ψ - X * derivative ψ) = constantCoeff ψ := by
-      rw [map_sub, map_mul, constantCoeff_X, zero_mul, sub_zero]
-    rw [e]; exact hψ
-  have hWφ : J * ψ * (ψ - X * derivative ψ)⁻¹ * derivative (X * ψ⁻¹) * ψ = J := by
-    have hφ2 := phi_sq_deriv ψ hψ
-    have hinv : (ψ - X * derivative ψ)⁻¹ * (ψ - X * derivative ψ) = 1 :=
-      PowerSeries.inv_mul_cancel _ hψX
-    have e : J * ψ * (ψ - X * derivative ψ)⁻¹ * derivative (X * ψ⁻¹) * ψ
-        = J * ((ψ - X * derivative ψ)⁻¹ * (ψ ^ 2 * derivative (X * ψ⁻¹))) := by
-      ring
-    rw [e, hφ2, hinv, mul_one]
-  have hWj : ∀ j, J * ψ * (ψ - X * derivative ψ)⁻¹ * derivative (X * ψ⁻¹)
-      * ψ ^ (j + 1) = J * ψ ^ j := by
-    intro j
-    have e : J * ψ * (ψ - X * derivative ψ)⁻¹ * derivative (X * ψ⁻¹) * ψ ^ (j + 1)
-        = (J * ψ * (ψ - X * derivative ψ)⁻¹ * derivative (X * ψ⁻¹) * ψ) * ψ ^ j := by
-      rw [pow_succ]; ring
-    rw [e, hWφ]
-  have hsubst : ∀ m, coeff m (subst (X * ψ⁻¹) (mk (fun i => coeff i (J * ψ ^ i))))
-      = ∑ i ∈ Finset.range (m + 1),
-        coeff i (J * ψ ^ i) * coeff m ((X * ψ⁻¹) ^ i) := by
-    intro m
-    have h := MetaMathlibExt.riordan_array_sum_eq_coeff_subst 1 (X * ψ⁻¹)
-      (mk fun i => coeff i (J * ψ ^ i)) hφ0 m
-    simp only [one_mul, coeff_mk] at h
-    rw [← h]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [mul_comm]
-  apply PowerSeries.ext
-  intro m
-  obtain ⟨w, R, hW⟩ :=
-    phi_adic_expand ψ hψ (J * ψ * (ψ - X * derivative ψ)⁻¹) (m + 1)
-  have hWm : coeff m (J * ψ * (ψ - X * derivative ψ)⁻¹)
-      = ∑ j ∈ Finset.range (m + 1), w j * coeff m ((X * ψ⁻¹) ^ j) := by
-    rw [hW, map_add, map_sum]
-    have hrem : coeff m ((X * ψ⁻¹) ^ (m + 1) * R) = 0 := by
-      rw [coeff_X_mul_pow_mul, ite_eq_right (by omega : ¬ m + 1 ≤ m)]
-    rw [hrem, add_zero]
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [coeff_C_mul]
-  rw [hsubst m, hWm]
-  apply Finset.sum_congr rfl
-  intro j hj
-  rw [Finset.mem_range] at hj
-  have hwj := phi_adic_coeff ψ hψ _ (m + 1) j (by omega) w R hW
-  rw [hWj j] at hwj
-  rw [hwj]
+  obtain ⟨hi, hii⟩ := constantCoeff_inv_ne_zero_and_inv_inv ψ hψ
+  have hψX : constantCoeff (ψ - X * derivative ψ) ≠ 0 := by simpa using hψ
+  have hW (j : ℕ) : derivative (X * ψ⁻¹) * ψ ^ (j + 1) *
+      (J * ψ * (ψ - X * derivative ψ)⁻¹) = J * ψ ^ j := by
+    linear_combination J * ψ ^ j * (ψ - X * derivative ψ)⁻¹ * phi_sq_deriv ψ hψ +
+      J * ψ ^ j * PowerSeries.inv_mul_cancel _ hψX
+  -- Both sides have the same transformed coefficients, so their difference vanishes.
+  refine sub_eq_zero.mp (PowerSeries.ext fun n => ?_)
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    have h := stepB ψ⁻¹ (mk fun i => coeff i (J * ψ ^ i)) hi n
+    rw [hii, coeff_mk, ← hW n, eq_comm, ← sub_eq_zero, ← map_sub, ← mul_sub, coeff_mul,
+      Finset.sum_eq_single (0, n)] at h
+    · simpa [hψ] using h
+    · rintro ⟨i, j⟩ hij hne
+      rw [Finset.mem_antidiagonal] at hij
+      rw [ih j (by grind), map_zero, mul_zero]
+    · simp
 
 /-- Splitting the inverse of `fψᵏ⁺¹`. -/
 private theorem inv_f_mul_psi_pow {K : Type*} [Field K] (f ψ : PowerSeries K) (k : ℕ) :
