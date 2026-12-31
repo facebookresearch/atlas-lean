@@ -42,27 +42,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 open Classical in
-/-- **Relative bound for sifted shifted primes divisible by a large prime.** Let $a$ be a nonzero
-even integer. For real $x$ let $S(x)$ be the number of primes $n \le x$ such that no prime
-$q < x^{1/5}$ divides $n + a$, and for a prime $\ell$ let $S_\ell(x)$ be the number of those $n$
-for which moreover $\ell$ divides $n + a$. There is a constant $C$ such that for all sufficiently
-large $x$ and every prime $\ell$ with $x^{1/5} < \ell \le x^{1/2}$,
-$S_\ell(x) \le C S(x) / \varphi(\ell)$, where $\varphi$ is Euler's totient function.
-
-Source: Angel Calzado, *A Bombieri-Vinogradov Result to Address the Parity
-Problem*, INTEGERS 26 (2026), Article A117, Lemma 6
-(`integers-2026-A117-lem-6`). -/
-public theorem_wanted calzado_shifted_primes_sifted_multiple_le_sifted (a : ℤ)
-    (ha : Even a) (ha0 : a ≠ 0) :
-    ∃ C : ℝ, ∀ᶠ x : ℝ in atTop, ∀ ℓ : ℕ, ℓ.Prime →
-      x ^ ((1 : ℝ) / 5) < (ℓ : ℝ) → (ℓ : ℝ) ≤ x ^ ((1 : ℝ) / 2) →
-      (((Finset.range (⌊x⌋₊ + 1)).filter (fun n : ℕ => n.Prime ∧ (ℓ : ℤ) ∣ (n : ℤ) + a ∧
-          ∀ q : ℕ, q.Prime → (q : ℝ) < x ^ ((1 : ℝ) / 5) → ¬ (q : ℤ) ∣ (n : ℤ) + a)).card : ℝ)
-        ≤ C * (((Finset.range (⌊x⌋₊ + 1)).filter (fun n : ℕ => n.Prime ∧
-            ∀ q : ℕ, q.Prime → (q : ℝ) < x ^ ((1 : ℝ) / 5) →
-              ¬ (q : ℤ) ∣ (n : ℤ) + a)).card : ℝ) / (Nat.totient ℓ : ℝ)
-
-open Classical in
 /-- **Selberg's upper bound sieve.** For all real numbers $\kappa > 0$ and $C_0$ there is a
 constant $C$ with the following property. Let $P$ be a set of primes, $\omega$ a non-negative
 multiplicative arithmetic function with $\omega(p) < p$ for $p \in P$, $A$ a finite multiset of
