@@ -49,18 +49,23 @@ private theorem outOfRange : ¬ valid tied ([1, 1], [2]) := by
   intro h
   exact (by decide : ¬ (2 : ℕ) < 2) (h.2.2.2.1 ⟨0, by decide⟩)
 
--- Keep the same polynomial-time verifier for all five raw input pairs.
-example : ∃ V : List Bool × List Bool → Bool, MetaMathlibExt.ComplexityTheory.IsPolyTime V ∧
-    V (bitEncode tied, bitEncode (([1, 1], [1]) : Cert)) = true ∧
-    V (bitEncode tied, bitEncode (([0, 0], [1]) : Cert)) = false ∧
-    V (bitEncode tied, bitEncode (([1, 1], [2]) : Cert)) = false ∧
-    V (bitEncode tied, [true]) = false ∧ V ([true], bitEncode (([1, 1], [1]) : Cert)) = false := by
-  obtain ⟨V, hp, he⟩ := verifier
-  have hx : bitDecode (α := Game) [true] = none := rfl
-  have hw : bitDecode (α := Cert) [true] = none := rfl
-  refine ⟨V, hp, ?_⟩
-  simp only [← Bool.not_eq_true, he, bitDecode_bitEncode, hx, hw, Option.some.injEq,
-    reduceCtorEq, false_and, and_false, exists_false, not_false_eq_true, and_true]
-  simp [atThreshold, zeroTotal, outOfRange]
+example : check tied ([1, 1], [1]) = true := (check_iff _ _).mpr atThreshold
+
+example : check tied ([0, 0], [1]) = false := by
+  simpa only [← Bool.not_eq_true, check_iff] using zeroTotal
+
+example : check tied ([1, 1], [2]) = false := by
+  simpa only [← Bool.not_eq_true, check_iff] using outOfRange
+
+-- The other tied response misses the threshold; with weights 2:1, response 1 is not best.
+example : check tied ([1, 1], [0]) = false := by decide
+example : check tied ([2, 1], [1]) = false := by decide
+
+-- The paired decoder rejects a malformed certificate or game before running the check.
+example : bitDecode (α := Game × Cert) (delimit (bitEncode tied) ++ [true]) = none := by
+  decide +kernel
+
+example : bitDecode (α := Game × Cert)
+    (delimit [true] ++ bitEncode (([1, 1], [1]) : Cert)) = none := rfl
 
 end MetaMathlibExt.Complexity.NPComplete.BayesianStackelbergCommitment
