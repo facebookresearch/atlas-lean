@@ -13,10 +13,13 @@ For $p, q \in \mathbb R^2$ let $L_{pq} \subset \mathbb R^3$ be the [line of the 
 ## Proof depends on
 
 - [Rotations that carry one point to another form a line in space](rotations-between-points-as-lines-in-space.md), for the formula for $L_{pq}$
+- [The lines contained in a regulus](../../../../part-04/lines-in-three-dimensional-euclidean-space/lines-contained-in-a-regulus.md), for the two families and their Plücker coordinates
+- [The Plücker map is injective](../../../../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/injectivity-of-the-plucker-map/plucker-map-injective.md), so that proportional Plücker coordinates give the same line
+- [A polynomial over an integral domain has at most as many roots as its degree](../../../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md), for the zeros of a binary quadratic form
 
 ## Expansion
 
-A good expansion first finds the place of the bound in the paper of Guth and Katz. The proof writes the Plücker coordinates of the lines of a ruling as quadratic forms in two variables, and the condition that the first point is $p$ as two linear equations between Plücker coordinates.
+The two families of lines on a regulus and their Plücker coordinates have a page, listed above. The rest of the proof is short: the first point of a line is $p$ exactly if two linear equations hold between its Plücker coordinates. It remains to find the place of the bound in the paper of Guth and Katz.
 
 ## Sources
 
