@@ -85,21 +85,6 @@ noncomputable def residueUnitPartModEight (x : ℚ) : ZMod 8 :=
 
 private theorem p_ne_zero_rat : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.2 hp.out.ne_zero
 
-private theorem padicValRat_div_zpow_self {x : ℚ} (hx : x ≠ 0) :
-    padicValRat p (x / (p : ℚ) ^ padicValRat p x) = 0 := by
-  rw [padicValRat.div hx (zpow_ne_zero _ p_ne_zero_rat), padicValRat.zpow,
-    padicValRat.self hp.out.one_lt, mul_one, sub_self]
-
-private theorem div_zpow_ne_zero {x : ℚ} (hx : x ≠ 0) :
-    x / (p : ℚ) ^ padicValRat p x ≠ 0 :=
-  div_ne_zero hx (zpow_ne_zero _ p_ne_zero_rat)
-
-private theorem norm_cast_div_zpow {x : ℚ} (hx : x ≠ 0) :
-    ‖((x / (p : ℚ) ^ padicValRat p x : ℚ) : ℚ_[p])‖ = 1 := by
-  rw [Padic.eq_padicNorm, padicNorm.eq_zpow_of_ne_zero (div_zpow_ne_zero hx),
-    padicValRat_div_zpow_self hx]
-  simp
-
 /-- **Unit part of a rational number in $\mathbb{Q}_p$.** For a prime $p$ and a nonzero
 rational $x$, there is a unit $u$ of $\mathbb{Z}_p$ with $x = p^{v_p(x)} u$ in $\mathbb{Q}_p$;
 here $u$ is the image of $x p^{-v_p(x)}$.
@@ -111,16 +96,12 @@ and $b = p^\beta v$ (with
 $u, v$ $p$-adic units)". -/
 theorem exists_cast_eq_zpow_mul_unit (p : ℕ) [hp : Fact p.Prime] {x : ℚ} (hx : x ≠ 0) :
     ∃ u : ℤ_[p]ˣ, (x : ℚ_[p]) = (p : ℚ_[p]) ^ padicValRat p x * ((u : ℤ_[p]) : ℚ_[p]) := by
-  have hn := norm_cast_div_zpow (p := p) hx
-  have hu : IsUnit (⟨_, (PadicInt.mem_subring_iff p).2 hn.le⟩ : ℤ_[p]) :=
-    PadicInt.isUnit_iff.2 hn
-  refine ⟨hu.unit, ?_⟩
-  rw [IsUnit.unit_spec]
-  change (x : ℚ_[p]) = (p : ℚ_[p]) ^ padicValRat p x *
-    ((x / (p : ℚ) ^ padicValRat p x : ℚ) : ℚ_[p])
   have hp0 : (p : ℚ_[p]) ≠ 0 := Nat.cast_ne_zero.2 hp.out.ne_zero
-  push_cast
-  field_simp
+  have hn : ‖(x : ℚ_[p]) / (p : ℚ_[p]) ^ padicValRat p x‖ = 1 := by
+    rw [norm_div, Padic.norm_p_zpow, Padic.norm_eq_zpow_neg_valuation (Rat.cast_ne_zero.2 hx),
+      Padic.valuation_ratCast, div_self (zpow_ne_zero _ (Nat.cast_ne_zero.2 hp.out.ne_zero))]
+  refine ⟨PadicInt.mkUnits hn, ?_⟩
+  rw [PadicInt.mkUnits_eq, mul_div_cancel₀ _ (zpow_ne_zero _ hp0)]
 
 /-- **The exponent in $x = p^\alpha u$ is $v_p(x)$.** Let $p$ be a prime and $x$ a nonzero
 rational. If $x = p^\alpha u$ in $\mathbb{Q}_p$ with $\alpha \in \mathbb{Z}$ and $u$ a unit of
@@ -150,35 +131,20 @@ private theorem unit_cast_eq {x : ℚ} (hx : x ≠ 0) {α : ℤ} {u : ℤ_[p]ˣ}
   rw [h]
   field_simp
 
-private theorem unit_mul_den_eq_num {x : ℚ} (hx : x ≠ 0) {α : ℤ} {u : ℤ_[p]ˣ}
-    (h : (x : ℚ_[p]) = (p : ℚ_[p]) ^ α * ((u : ℤ_[p]) : ℚ_[p])) :
-    (u : ℤ_[p]) * ((x / (p : ℚ) ^ padicValRat p x).den : ℤ_[p]) =
-      ((x / (p : ℚ) ^ padicValRat p x).num : ℤ_[p]) := by
-  apply PadicInt.ext
-  rw [PadicInt.coe_mul, unit_cast_eq hx h, PadicInt.coe_natCast, PadicInt.coe_intCast]
-  set y := x / (p : ℚ) ^ padicValRat p x
-  have hd : (y.den : ℚ_[p]) ≠ 0 := Nat.cast_ne_zero.2 y.den_nz
-  rw [Rat.cast_def y]
-  field_simp
-
-private theorem toZMod_unit_mul_den {x : ℚ} (hx : x ≠ 0) {α : ℤ} {u : ℤ_[p]ˣ}
-    (h : (x : ℚ_[p]) = (p : ℚ_[p]) ^ α * ((u : ℤ_[p]) : ℚ_[p])) :
-    PadicInt.toZMod (u : ℤ_[p]) * ((x / (p : ℚ) ^ padicValRat p x).den : ZMod p) =
-      ((x / (p : ℚ) ^ padicValRat p x).num : ZMod p) := by
-  have := congrArg PadicInt.toZMod (unit_mul_den_eq_num hx h)
-  rwa [map_mul, map_natCast, map_intCast] at this
-
-private theorem not_dvd_den {x : ℚ} (hx : x ≠ 0) :
-    ¬p ∣ (x / (p : ℚ) ^ padicValRat p x).den := by
-  obtain ⟨u, hu⟩ := exists_cast_eq_zpow_mul_unit p hx
-  have key := toZMod_unit_mul_den hx hu
-  set y := x / (p : ℚ) ^ padicValRat p x
-  intro hd
-  rw [(ZMod.natCast_eq_zero_iff _ _).2 hd, mul_zero, eq_comm,
-    ZMod.intCast_zmod_eq_zero_iff_dvd] at key
-  have h1 : p ∣ y.num.natAbs := Int.natCast_dvd.1 key
-  have h2 : p ∣ 1 := Nat.Coprime.gcd_eq_one y.reduced ▸ Nat.dvd_gcd h1 hd
-  exact hp.out.not_dvd_one h2
+/-- For a prime $p$ and a natural number $n$, if a $p$-adic integer $u$ equals a rational
+$y$ in $\mathbb{Q}_p$, every ring homomorphism from $\mathbb{Z}_p$ to $\mathbb{Z}/n\mathbb{Z}$
+sends $u$ to the numerator of $y$ times the inverse of its denominator modulo $n$. -/
+private theorem num_mul_inv_den_eq_map {n : ℕ} (f : ℤ_[p] →+* ZMod n) {y : ℚ} {u : ℤ_[p]}
+    (hu : (u : ℚ_[p]) = (y : ℚ_[p])) : (y.num : ZMod n) * (y.den : ZMod n)⁻¹ = f u := by
+  have hd := (PadicInt.isUnit_den (p := p) y (by rw [← hu]; exact u.property)).map f
+  have h : u * (y.den : ℤ_[p]) = y.num := by
+    apply PadicInt.ext
+    rw [PadicInt.coe_mul, hu, PadicInt.coe_natCast, PadicInt.coe_intCast]
+    exact_mod_cast y.mul_den_eq_num
+  have key := congrArg f h
+  rw [map_natCast] at hd
+  rw [map_mul, map_natCast, map_intCast] at key
+  rw [← key, mul_assoc, ZMod.mul_inv_of_unit _ hd, mul_one]
 
 /-- **The residue of the unit part is the residue of the $p$-adic unit.** Let $p$ be a prime
 and $x$ a nonzero rational. If $x = p^\alpha u$ in $\mathbb{Q}_p$ with $\alpha \in \mathbb{Z}$ and
@@ -192,9 +158,7 @@ Theorem 1, is applied to $a = p^\alpha u$ through the Legendre symbol $\left(\fr
 theorem residueUnitPart_eq_toZMod {x : ℚ} (hx : x ≠ 0) {α : ℤ} {u : ℤ_[p]ˣ}
     (h : (x : ℚ_[p]) = (p : ℚ_[p]) ^ α * ((u : ℤ_[p]) : ℚ_[p])) :
     residueUnitPart p x = PadicInt.toZMod (u : ℤ_[p]) := by
-  have hd : ((x / (p : ℚ) ^ padicValRat p x).den : ZMod p) ≠ 0 :=
-    (ZMod.natCast_eq_zero_iff _ _).not.2 (not_dvd_den hx)
-  rw [residueUnitPart, ← toZMod_unit_mul_den hx h, mul_inv_cancel_right₀ hd]
+  exact num_mul_inv_den_eq_map PadicInt.toZMod (unit_cast_eq hx h)
 
 /-- **The residue of the unit part is nonzero.** For a prime $p$ and a nonzero rational $x$,
 `residueUnitPart p x ≠ 0` in $\mathbb{Z}/p\mathbb{Z}$.
@@ -221,16 +185,9 @@ theorem residueUnitPartModEight_eq_toZModPow {x : ℚ} (hx : x ≠ 0) {α : ℤ}
     residueUnitPartModEight x = PadicInt.toZModPow 3 (u : ℤ_[2]) := by
   have h' : (x : ℚ_[2]) = ((2 : ℕ) : ℚ_[2]) ^ α * ((u : ℤ_[2]) : ℚ_[2]) := by
     rw [h, Nat.cast_ofNat]
-  have key := congrArg (PadicInt.toZModPow 3) (unit_mul_den_eq_num hx h')
-  rw [map_mul, map_natCast, map_intCast] at key
-  have hcop : (x / ((2 : ℕ) : ℚ) ^ padicValRat 2 x).den.Coprime (2 ^ 3) :=
-    Nat.Coprime.pow_right 3 (Nat.coprime_comm.1
-      ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 (not_dvd_den hx)))
-  have hinv := ZMod.coe_mul_inv_eq_one _ hcop
-  rw [Nat.cast_ofNat] at key hinv
-  change ((x / 2 ^ padicValRat 2 x).num : ZMod (2 ^ 3)) *
-    ((x / 2 ^ padicValRat 2 x).den : ZMod (2 ^ 3))⁻¹ = _
-  rw [← key, mul_assoc, hinv, mul_one]
+  have key := num_mul_inv_den_eq_map (PadicInt.toZModPow 3) (unit_cast_eq hx h')
+  rw [Nat.cast_ofNat] at key
+  exact key
 
 private theorem isUnit_intCast {c : ℤ} (hc : ¬(p : ℤ) ∣ c) : IsUnit (c : ℤ_[p]) :=
   PadicInt.isUnit_iff.2 (le_antisymm (PadicInt.norm_le_one _)
@@ -645,25 +602,13 @@ private theorem sym_two_mul_sq_mul {a x : ℚ} {m : ℤ} (ha : a ≠ 0) (hx : x 
   unfold padicHilbertSymbol
   rw [hU, hilbertSymbol.mul_sq_left]
 
-private theorem not_two_dvd_num {a : ℚ} (ha : a ≠ 0) :
-    ¬(2 : ℤ) ∣ (a / 2 ^ padicValRat 2 a).num := by
-  obtain ⟨u, hu⟩ := exists_cast_eq_zpow_mul_unit 2 ha
-  have key := toZMod_unit_mul_den ha hu
-  have hd := not_dvd_den (p := 2) ha
-  rw [Nat.cast_ofNat] at key hd
-  intro hn
-  rw [← Nat.cast_ofNat, ← ZMod.intCast_zmod_eq_zero_iff_dvd] at hn
-  rw [hn] at key
-  rcases mul_eq_zero.1 key with h | h
-  · exact (u.isUnit.map PadicInt.toZMod).ne_zero h
-  · exact hd ((ZMod.natCast_eq_zero_iff _ _).1 h)
-
 private theorem exists_two_rep {a : ℚ} (ha : a ≠ 0) :
     ∃ e : ℕ, (e = 0 ∨ e = 1) ∧ ∃ c : ℤ, (c = 1 ∨ c = 3 ∨ c = 5 ∨ c = 15) ∧
       ∃ x : ℚ, x ≠ 0 ∧ ∃ m : ℤ, m ≡ 1 [ZMOD 8] ∧ a * x ^ 2 * m = 2 ^ e * c := by
-  have hd := not_dvd_den (p := 2) ha
-  have hn := not_two_dvd_num ha
-  rw [Nat.cast_ofNat] at hd
+  have hres := residueUnitPart_ne_zero (p := 2) ha
+  rw [residueUnitPart, Nat.cast_ofNat, ne_eq, mul_eq_zero, inv_eq_zero,
+    ZMod.intCast_zmod_eq_zero_iff_dvd, Nat.cast_ofNat, ZMod.natCast_eq_zero_iff] at hres
+  obtain ⟨hn, hd⟩ := not_or.mp hres
   set v := padicValRat 2 a
   set y := a / 2 ^ v with hydef
   set t : ℤ := y.num * y.den with ht
@@ -688,23 +633,17 @@ private theorem exists_two_rep {a : ℚ} (ha : a ≠ 0) :
     · exact ⟨3, by norm_num, by omega⟩
     · exact ⟨5, by norm_num, by omega⟩
     · exact ⟨15, by norm_num, by omega⟩
-  rcases Int.emod_two_eq v with he | he
-  · refine ⟨0, Or.inl rfl, c, hc, y.den / (2 ^ (v / 2) * t), ?_, c * t, hct, ?_⟩
-    · exact div_ne_zero hden0 (mul_ne_zero (zpow_ne_zero _ two_ne_zero) ht0)
-    · have h2v : (2 : ℚ) ^ v = 2 ^ (v / 2) * 2 ^ (v / 2) := by
-        rw [← zpow_add₀ two_ne_zero]; congr 1; omega
-      rw [ha', h2v, ht]
-      have hq : (2 : ℚ) ^ (v / 2) ≠ 0 := zpow_ne_zero _ two_ne_zero
-      push_cast
-      field_simp
-  · refine ⟨1, Or.inr rfl, c, hc, y.den / (2 ^ (v / 2) * t), ?_, c * t, hct, ?_⟩
-    · exact div_ne_zero hden0 (mul_ne_zero (zpow_ne_zero _ two_ne_zero) ht0)
-    · have h2v : (2 : ℚ) ^ v = 2 ^ (v / 2) * 2 ^ (v / 2) * 2 := by
-        rw [← zpow_add₀ two_ne_zero, ← zpow_add_one₀ two_ne_zero]; congr 1; omega
-      rw [ha', h2v, ht]
-      have hq : (2 : ℚ) ^ (v / 2) ≠ 0 := zpow_ne_zero _ two_ne_zero
-      push_cast
-      field_simp
+  let e := (v % 2).toNat
+  have he : e = 0 ∨ e = 1 := by omega
+  have hq : (2 : ℚ) ^ (v / 2) ≠ 0 := zpow_ne_zero _ two_ne_zero
+  refine ⟨e, he, c, hc, y.den / (2 ^ (v / 2) * t), div_ne_zero hden0 (mul_ne_zero hq ht0),
+    c * t, hct, ?_⟩
+  have h2v : (2 : ℚ) ^ v = 2 ^ (v / 2) * 2 ^ (v / 2) * 2 ^ e := by
+    rw [← zpow_natCast, ← zpow_add₀ two_ne_zero, ← zpow_add₀ two_ne_zero]
+    congr 1; omega
+  rw [ha', h2v, ht]
+  push_cast
+  field_simp
 
 private theorem table_of_sym_eq_neg_one {e f : ℕ} (he : e = 0 ∨ e = 1) (hf : f = 0 ∨ f = 1)
     {c d : ℤ} (hc : c = 1 ∨ c = 3 ∨ c = 5 ∨ c = 15) (hd : d = 1 ∨ d = 3 ∨ d = 5 ∨ d = 15)
