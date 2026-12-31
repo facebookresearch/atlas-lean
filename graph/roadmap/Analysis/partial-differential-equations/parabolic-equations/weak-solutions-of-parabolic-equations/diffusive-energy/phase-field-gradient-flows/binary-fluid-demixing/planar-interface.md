@@ -34,7 +34,7 @@ $$
 
 ## Expansion
 
-Establish the rescaling from the normalised profile to dimensional variables, equipartition of the two energy contributions and the excess-energy integral over the whole line.
+The rescaling from the normalised profile to dimensional variables, the equipartition of the two energy contributions and the excess-energy integral over the whole line follow from the pages listed under Proof depends on by direct computation; no further steps need pages. It remains to compare the dimensional formulas with (3.4)–(3.7) of the source.
 
 ## Sources
 
