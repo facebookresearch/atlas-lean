@@ -185,25 +185,6 @@ private theorem exists_plan (s₀ : List ℕ) :
     push_cast
     ring
 
--- A flip within a prefix leaves the rest of the stack in place.
-private theorem flip_append {r : ℕ} {u : List ℕ} (hr : r ≤ u.length) (v : List ℕ) :
-    PancakeFlipping.flip r (u ++ v) = PancakeFlipping.flip r u ++ v := by
-  simp only [PancakeFlipping.flip, List.take_append_of_le_length hr,
-    List.drop_append_of_le_length hr, List.append_assoc]
-
--- Flips within a prefix leave the rest of the stack in place.
-private theorem foldl_flip_append (v : List ℕ) :
-    ∀ (rs u : List ℕ), (∀ r ∈ rs, r ≤ u.length) →
-      rs.foldl (fun x r => PancakeFlipping.flip r x) (u ++ v) =
-        rs.foldl (fun x r => PancakeFlipping.flip r x) u ++ v
-  | [], _, _ => rfl
-  | r :: rs, u, h => by
-    simp only [List.foldl_cons]
-    rw [flip_append (h r (by simp)) v]
-    exact foldl_flip_append v rs _ fun x hx => by
-      rw [length_flip]
-      exact h x (by simp [hx])
-
 -- The flip down to a pancake brings it to the top.
 private theorem flip_to_top (a c : List ℕ) (x : ℕ) :
     PancakeFlipping.flip (a.length + 1) (a ++ x :: c) = x :: (a.reverse ++ c) := by
@@ -244,53 +225,27 @@ private theorem exists_sort :
       obtain ⟨rs, hr, hl, hf⟩ := exists_sort k a ((k + 1) :: v) (by simpa using hab)
       refine ⟨rs, fun r hr' => ⟨(hr r hr').1, by have := (hr r hr').2; omega⟩, by omega, ?_⟩
       rw [List.append_assoc, List.singleton_append, hf, hsuffix]
-    · by_cases ha : a = []
-      · subst ha
-        have hb' : b.length = k := by simpa using hlen
-        have hk : 1 ≤ k := by
-          rcases b with _ | ⟨y, b⟩
-          · exact absurd rfl hb
-          · simp at hb'
-            omega
-        obtain ⟨rs, hr, hl, hf⟩ := exists_sort k b.reverse ((k + 1) :: v)
-          ((List.reverse_perm b).trans (by simpa using hab))
-        refine ⟨(k + 1) :: rs, ?_, by simp; omega, ?_⟩
-        · intro r hr'
-          rcases List.mem_cons.1 hr' with rfl | hr'
-          · omega
-          · exact ⟨(hr r hr').1, by have := (hr r hr').2; omega⟩
-        · have hflip : PancakeFlipping.flip (k + 1) (([] ++ (k + 1) :: b) ++ v) =
-              b.reverse ++ (k + 1) :: v := by
-            have h := flip_length_append ((k + 1) :: b) v
-            simp only [List.length_cons, hb'] at h
-            simpa using h
-          simp only [List.foldl_cons, hflip, hf, hsuffix]
-      · have hk : 2 ≤ k := by
-          have ha' : a.length ≠ 0 := by simpa using ha
-          have hb' : b.length ≠ 0 := by simpa using hb
-          omega
-        obtain ⟨rs, hr, hl, hf⟩ := exists_sort k (a.reverse ++ b).reverse ((k + 1) :: v)
-          ((List.reverse_perm _).trans
-            (((List.reverse_perm a).append_right b).trans hab))
-        refine ⟨(a.length + 1) :: (k + 1) :: rs, ?_, by simp; omega, ?_⟩
-        · intro r hr'
-          simp only [List.mem_cons] at hr'
-          rcases hr' with rfl | rfl | hr'
-          · omega
-          · omega
-          · exact ⟨(hr r hr').1, by have := (hr r hr').2; omega⟩
-        · have h1 : PancakeFlipping.flip (a.length + 1) ((a ++ (k + 1) :: b) ++ v) =
-              ((k + 1) :: (a.reverse ++ b)) ++ v := by
-            rw [List.append_assoc, List.cons_append, flip_to_top]
-            simp
-          have h2 : PancakeFlipping.flip (k + 1) (((k + 1) :: (a.reverse ++ b)) ++ v) =
-              (a.reverse ++ b).reverse ++ (k + 1) :: v := by
-            have h := flip_length_append ((k + 1) :: (a.reverse ++ b)) v
-            simp only [List.length_cons, List.length_append, List.length_reverse] at h
-            rw [show a.length + b.length + 1 = k + 1 by omega] at h
-            rw [h]
-            simp
-          simp only [List.foldl_cons, h1, h2, hf, hsuffix]
+    · -- Once `k + 1` is on top, flip the whole prefix and sort the remaining pancakes.
+      obtain ⟨rs, hr, hl, hf⟩ := exists_sort k (a.reverse ++ b).reverse ((k + 1) :: v)
+        ((List.reverse_perm _).trans (((List.reverse_perm a).append_right b).trans hab))
+      have hvalid : ∀ r ∈ (k + 1) :: rs, 1 ≤ r ∧ r ≤ k + 1 :=
+        List.forall_mem_cons.2 ⟨by omega, fun r h => ⟨(hr r h).1, Nat.le_succ_of_le (hr r h).2⟩⟩
+      have hflip := flip_length_append ((k + 1) :: (a.reverse ++ b)) v
+      simp only [List.length_cons, List.length_append, List.length_reverse, hlen, List.reverse_cons,
+        List.append_assoc, List.singleton_append] at hflip
+      have hsort : ((k + 1) :: rs).foldl (fun x r => PancakeFlipping.flip r x)
+          (((k + 1) :: (a.reverse ++ b)) ++ v) = List.range' 1 (k + 1) ++ v := by
+        rw [List.foldl_cons, hflip, hf, hsuffix]
+      -- Only pay for the initial flip if there are pancakes above `k + 1`.
+      have hb' := List.length_pos_of_ne_nil hb
+      by_cases ha : a = []
+      · subst a
+        exact ⟨(k + 1) :: rs, hvalid, by simp; omega, hsort⟩
+      · have ha' := List.length_pos_of_ne_nil ha
+        refine ⟨(a.length + 1) :: (k + 1) :: rs, List.forall_mem_cons.2 ⟨by omega, hvalid⟩,
+          by simp; omega, ?_⟩
+        rw [List.foldl_cons, List.append_assoc, List.cons_append, flip_to_top]
+        simpa only [List.cons_append, List.append_assoc] using hsort
 
 /-! ### Results -/
 
@@ -367,10 +322,11 @@ theorem optimalCost_le_two_mul_sub_three (s : List ℕ) (hs : s.Perm (List.range
 
 -- No sequence of at most two flips sorts `(1, 3, 2)`.
 private theorem no_short_sort :
-    ¬ ([1, 3, 2] : List ℕ) = List.range' 1 3 ∧
-      (∀ r < 3, ¬ PancakeFlipping.flip (r + 1) [1, 3, 2] = List.range' 1 3) ∧
-      ∀ r < 3, ∀ r' < 3, ¬ PancakeFlipping.flip (r' + 1) (PancakeFlipping.flip (r + 1) [1, 3, 2]) =
-        List.range' 1 3 := by
+    let s : List ℕ := [1, 3, 2]
+    let P := pancakeProblem s
+    ¬ P.goal s ∧ (∀ a : P.Action s, ¬ P.goal (P.step s a)) ∧
+      ∀ (a : P.Action s) (b : P.Action (P.step s a)), ¬ P.goal (P.step (P.step s a) b) := by
+  dsimp [pancakeProblem]
   decide
 
 /-- **The stack $(1, 3, 2)$ has $2$ gaps and needs $3$ flips.** For the stack of pancakes
@@ -394,24 +350,8 @@ theorem gaps_one_three_two :
     obtain ⟨h0, h1, h2⟩ := no_short_sort
     rcases p with _ | ⟨a, _ | ⟨b, _ | ⟨c, q⟩⟩⟩
     · exact absurd hp h0
-    · have hp' : PancakeFlipping.flip (a.val + 1) [1, 3, 2] = List.range' 1 3 := by
-        have h := hp
-        change PancakeFlipping.flip (a.val + 1) [1, 3, 2] =
-          List.range' 1 (PancakeFlipping.flip (a.val + 1) [1, 3, 2]).length at h
-        simpa [length_flip] using h
-      exact absurd hp' (h1 a.val a.isLt)
-    · have hb : b.val < 3 := by
-        have := b.isLt
-        change b.val < (PancakeFlipping.flip (a.val + 1) [1, 3, 2]).length at this
-        simpa [length_flip] using this
-      have hp' : PancakeFlipping.flip (b.val + 1) (PancakeFlipping.flip (a.val + 1) [1, 3, 2]) =
-          List.range' 1 3 := by
-        have h := hp
-        change PancakeFlipping.flip (b.val + 1) (PancakeFlipping.flip (a.val + 1) [1, 3, 2]) =
-          List.range' 1 (PancakeFlipping.flip (b.val + 1)
-            (PancakeFlipping.flip (a.val + 1) [1, 3, 2])).length at h
-        simpa [length_flip] using h
-      exact absurd hp' (h2 a.val a.isLt b.val hb)
+    · exact absurd hp (h1 a)
+    · exact absurd hp (h2 a b)
     · change (3 : ℝ≥0∞) ≤ ((1 + (1 + (1 + q.cost)) : ℝ≥0) : ℝ≥0∞)
       have : (3 : ℝ≥0) ≤ 1 + (1 + (1 + q.cost)) := by
         calc (3 : ℝ≥0) = 1 + (1 + (1 + 0)) := by norm_num
