@@ -22,3 +22,4 @@ Reuse the native tangent-bundle metric, isolate the finite-order immersion and s
 ## Sources
 
 - OpenAI Math, [`smooth_isometric_immersion`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SurfaceImmersion.lean#L39-L43) (statement and local definitions).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

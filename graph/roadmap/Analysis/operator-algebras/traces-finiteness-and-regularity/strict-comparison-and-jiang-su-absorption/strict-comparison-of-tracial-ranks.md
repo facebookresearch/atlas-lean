@@ -37,3 +37,4 @@ In the nonunital model an extended trace is lower semicontinuous on the positive
 - [Definitions in `Model.lean`, lines 13–18](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/TracialSplitting/Model.lean#L13-L18).
 - [Definitions in `Model.lean`, lines 981–982](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/TracialSplitting/Model.lean#L981-L982).
 - [Definitions in `OrthogonalElements.lean`, lines 287–295](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/TracialSplitting/OrthogonalElements.lean#L287-L295).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

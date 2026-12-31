@@ -31,3 +31,4 @@ Verify the exact ambient form, graph derivative, timelike normal and induced for
 
 - OpenAI Math, [`schwarzschild_equality_examples`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CKSBondiPenrose.lean#L3568-L3593).
 - OpenAI Math, [advanced metric, graph and horizon conditions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CKSBondiPenrose.lean#L3150-L3219) and [initial-data hypotheses](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CKSBondiPenrose.lean#L3511-L3552).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

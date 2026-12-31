@@ -20,3 +20,4 @@ The squared operator norm of a finite-dimensional operator is at most its square
 
 - [`OAI.PartialPermutation.complementaryCosets_finite`, the operator-norm conjunct](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/RepresentationTheory/PartialPermutation/Main.lean#L39-L51), as specified in the [finite comparison statement](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/RepresentationTheory/PartialPermutation/Model.lean#L93-L108).
 - [Public record for `PartialPermutation`](https://github.com/carlostoledo1891/cert-machine/blob/9814e4c06281e34a113ce853d7d99ccce160b750/certs/openai-math-kernel.json).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision fd4aeeb2), which we have not read; we have not checked the statement against a source.

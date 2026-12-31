@@ -31,3 +31,4 @@ supply a positive lower density.
 - [PrimeGaps.lean — `large_gaps_and_ratio_density`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PrimeGaps.lean#L36-L42)
 - [Endpoint error and Bombieri–Vinogradov input](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/NumberTheory/PrimeGaps/MangoldtBounds.lean#L87-L105)
 - [Large-gap density from the average error estimate](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/NumberTheory/PrimeGaps/Main.lean#L158-L164)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

@@ -5,3 +5,4 @@ A rooted map on $m>0$ edges is a connected rotation system on $2m$ darts: edge r
 ## Sources
 
 - [Pinned source definition](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/FKCRT.lean#L36-L122)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

@@ -13,3 +13,4 @@ Fix a natural $r\ge2$. As the natural progression length $k$ tends to infinity, 
 ## Sources
 
 - OpenAI, [Fixed-color root limit](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/ProgressionColoring/Main.lean#L34-L38) and [Derivation from the quantitative bound](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/ProgressionColoring/GrowthConsequences.lean#L47-L58).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

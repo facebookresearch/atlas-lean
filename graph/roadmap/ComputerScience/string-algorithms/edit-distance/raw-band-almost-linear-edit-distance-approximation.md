@@ -24,3 +24,4 @@ First realize the branch, key spaces and all three output/cost functions in one 
 - [Claimed statement: `OAI.EditApproximation.almostLinearEditDistanceRawBand`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EditApproximation.lean#L19146-L19167)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/121.md)
 - [Raw-band target and bridge to the proved pipeline](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/EditApproximation/Specification/RawBandMain.lean)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

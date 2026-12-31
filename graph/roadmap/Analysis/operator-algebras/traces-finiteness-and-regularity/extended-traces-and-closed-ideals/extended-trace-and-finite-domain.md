@@ -15,3 +15,4 @@ The closure in this formula is a closure of sets. The additive, star-algebra and
 ## Sources
 
 - OpenAI, [positive cone and extended trace](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TraceIdealTransportSupport.lean#L13-L42), [finite square-trace domain and its closure](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TraceIdealTransportSupport.lean#L69-L95).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

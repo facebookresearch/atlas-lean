@@ -25,3 +25,4 @@ Separate both directions and the affine-span and field-descent prerequisites. Th
 
 - [Claimed statement: `OAI.EuclideanRamsey.classification`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EuclideanRamsey.lean#L42-L47)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/172.md)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

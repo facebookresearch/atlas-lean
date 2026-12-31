@@ -28,3 +28,4 @@ Separate the counting and norm inequalities, then check the marginal weighting s
 ## Sources
 
 - OpenAI, *Compatibility entropy and the spectrum of a Thorp sweep*, preprint, September 26, 2026, openai/math at commit 3344da59991ed94f9ba711217b29c1d760badfa6, [paper.pdf](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Compatibility-entropy-and-the-spectrum-of-a-Thorp-sweep-September-26-2026/paper.pdf): Section 1, Theorem 1.1 and equation (1), in the setting $n=2^d$ of Section 1.
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

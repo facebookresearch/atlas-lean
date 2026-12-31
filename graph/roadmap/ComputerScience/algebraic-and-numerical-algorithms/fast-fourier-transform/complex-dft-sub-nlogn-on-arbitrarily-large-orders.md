@@ -19,3 +19,4 @@ Define the scalar linear DAG with charge for scalar multiplication and prove the
 ## Sources
 
 - OpenAI, [ExactFourier.lean, scalar gates, positive-sign DFT and `main_theorem`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ExactFourier.lean#L12-L58).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

@@ -29,3 +29,4 @@ Make the indexed read law, normalization and per-key resource counters native be
 - [Raw-band work and final allocation](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EditApproximation.lean#L18167-L18204)
 - [Normalized raw-band space counter and branch footprints](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EditApproximation.lean#L19010-L19145)
 - [Proof via exact answer/work/footprint agreement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/EditApproximation/Specification/RawBandMain.lean#L1-L32)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.
