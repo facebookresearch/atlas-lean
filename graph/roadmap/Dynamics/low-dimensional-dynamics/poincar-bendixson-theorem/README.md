@@ -23,7 +23,8 @@
 
 ## Limit sets of planar trajectories
 
-- [Isolated crossings of an embedded planar arc](isolated-crossings-of-an-embedded-arc.md)
+- [Linear lower separation of two transverse parametrized arcs at one pair](linear-lower-separation-of-two-transverse-parametrized-arcs-at-one-pair.md)
+- [Distance from an embedded transverse arc controls crossing time](distance-from-an-embedded-transverse-arc-controls-crossing-time.md)
 - [Monotonicity of successive crossings of a transversal arc](monotonicity-of-successive-crossings.md)
 - [Approximating a limit point on a transversal arc by crossings](approximating-limit-points-by-crossings.md)
 - [A planar limit set meets a transversal arc in at most one point](limit-set-on-a-transversal-arc.md)
