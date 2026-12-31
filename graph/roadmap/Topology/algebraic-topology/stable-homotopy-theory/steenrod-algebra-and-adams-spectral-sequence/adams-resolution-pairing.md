@@ -41,7 +41,8 @@ product with $k\otimes_k k$ identified with $k$.
 - [Sphere spectrum](../../../not-yet-classified/stable-spectra-infinity-source/sphere-spectrum.md)
 - [Exact couple of the mod-p Adams tower](adams-tower-exact-couple.md)
 - [The first Adams page as a Hom complex over the Steenrod algebra](adams-first-page-complex.md)
-- [Cobar duality for Ext over the Steenrod algebra](steenrod-cobar-duality.md)
+- [Normalization with the terminal Steenrod coaction](normalization-with-the-terminal-steenrod-coaction.md)
+- [Degreewise duality of the Steenrod bar and cobar calculations](degreewise-duality-of-the-steenrod-bar-and-cobar-calculations.md)
 - [Bilinear composition of Ext classes](../../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/ext-and-tor/bilinear-composition-of-ext-classes/statement.md)
 
 ## Proof depends on

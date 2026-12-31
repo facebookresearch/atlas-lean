@@ -28,7 +28,7 @@ carries a graded-commutative associative pairing agreeing on $E_2$ with the Yone
 
 ## Expansion
 
-Extend the [exact couple](adams-tower-exact-couple.md), the [first-page Hom complex](adams-first-page-complex.md) and the [cobar comparison](steenrod-cobar-duality.md) from maps out of the sphere to maps out of a [finite spectrum](../finite-spectra.md) $X$, naturally in $X$. Lift maps of spectra to [Adams resolutions](adams-resolution.md) and compare the induced maps from $E_2$ onward for different lifts. Transport the [sphere pairing](adams-resolution-pairing.md) from the canonical resolution to any resolution of the sphere.
+Extend the [exact couple](adams-tower-exact-couple.md), the [first-page Hom complex](adams-first-page-complex.md) and the [cobar comparison](degreewise-duality-of-the-steenrod-bar-and-cobar-calculations.md) from maps out of the sphere to maps out of a [finite spectrum](../finite-spectra.md) $X$, naturally in $X$. Lift maps of spectra to [Adams resolutions](adams-resolution.md) and compare the induced maps from $E_2$ onward for different lifts. Transport the [sphere pairing](adams-resolution-pairing.md) from the canonical resolution to any resolution of the sphere.
 
 ## Depends on
 
@@ -47,7 +47,7 @@ Extend the [exact couple](adams-tower-exact-couple.md), the [first-page Hom comp
 - [Exact couples](../../../../CategoryTheory/homological-algebra/spectral-sequences/exact-couples.md)
 - [Exact couple of the mod-p Adams tower](adams-tower-exact-couple.md)
 - [The first Adams page as a Hom complex over the Steenrod algebra](adams-first-page-complex.md)
-- [Cobar duality for Ext over the Steenrod algebra](steenrod-cobar-duality.md)
+- [Degreewise duality of the Steenrod bar and cobar calculations](degreewise-duality-of-the-steenrod-bar-and-cobar-calculations.md)
 - [Pairing of Adams resolutions of the sphere](adams-resolution-pairing.md)
 
 ## Sources
