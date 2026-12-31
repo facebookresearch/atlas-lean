@@ -150,48 +150,31 @@ private theorem prefix_abs_gap (mask : ℕ → Bool) (a b : Digits) (n : ℕ) :
       abs_sub_comm (binaryPrefix (insertZeros mask a) n : ℝ)]
     exact aux b a h
 
+/-- For two binary sequences and any natural number $n$, truncating both expansions
+at $n$ digits changes their absolute difference by at most $2^{-n}$. -/
 private theorem digits_gap (a b : Digits) (n : ℕ) :
-    |Real.ofDigits a - Real.ofDigits b -
-      scale n * ((binaryPrefix a n : ℝ) - binaryPrefix b n)| ≤ scale n := by
-  rw [digits_split a n, digits_split b n]
-  rw [show scale n * ((binaryPrefix a n : ℝ) + Real.ofDigits (fun i ↦ a (i + n))) -
-      scale n * ((binaryPrefix b n : ℝ) + Real.ofDigits (fun i ↦ b (i + n))) -
-      scale n * ((binaryPrefix a n : ℝ) - binaryPrefix b n) =
-      scale n * (Real.ofDigits (fun i ↦ a (i + n)) - Real.ofDigits (fun i ↦ b (i + n))) by ring,
-    abs_mul, abs_of_pos (scale_pos n)]
+    abs (|Real.ofDigits a - Real.ofDigits b| -
+      scale n * |(binaryPrefix a n : ℝ) - binaryPrefix b n|) ≤ scale n := by
+  rw [← abs_of_pos (scale_pos n), ← abs_mul, abs_of_pos (scale_pos n)]
+  refine (abs_abs_sub_abs_le_abs_sub _ _).trans ?_
+  rw [digits_split a n, digits_split b n, ← mul_sub, ← mul_sub, add_sub_add_comm,
+    add_sub_cancel_left, abs_mul, abs_of_pos (scale_pos n)]
   apply mul_le_of_le_one_right (scale_pos n).le
-  simpa only [sub_zero] using (abs_sub_le_of_le_of_le
-    (Real.ofDigits_nonneg (fun i ↦ a (i + n))) (Real.ofDigits_le_one _)
-    (Real.ofDigits_nonneg (fun i ↦ b (i + n))) (Real.ofDigits_le_one _))
+  simpa using Real.abs_ofDigits_sub_ofDigits_le (x := fun i ↦ a (i + n))
+    (y := fun i ↦ b (i + n)) (n := 0) (by simp)
 
 private theorem decode_at_scale (mask : ℕ → Bool) (a b : Digits) (n : ℕ)
     (h : |encode mask a - encode mask b| ≤ scale n) :
     |Real.ofDigits a - Real.ofDigits b| ≤ 3 * scale (rank mask n) := by
-  have hd := digits_gap a b (rank mask n)
-  have he := digits_gap (insertZeros mask a) (insertZeros mask b) n
   have hp :
       |(binaryPrefix (insertZeros mask a) n : ℝ) - binaryPrefix (insertZeros mask b) n| ≤ 2 := by
-    let X := Real.ofDigits (insertZeros mask a) - Real.ofDigits (insertZeros mask b)
-    let Y := scale n *
-      ((binaryPrefix (insertZeros mask a) n : ℝ) - binaryPrefix (insertZeros mask b) n)
-    have ht := abs_add_le X (Y - X)
-    rw [show X + (Y - X) = Y by ring, abs_sub_comm Y X] at ht
-    have hh : |Y| ≤ 2 * scale n := by
-      have he' : |X - Y| ≤ scale n := he
-      have h' : |X| ≤ scale n := h
-      linarith
-    rw [show |Y| = scale n * |(binaryPrefix (insertZeros mask a) n : ℝ) -
-        binaryPrefix (insertZeros mask b) n| by simp [Y, abs_mul, abs_of_pos (scale_pos n)]] at hh
-    exact (mul_le_mul_iff_right₀ (scale_pos n)).mp (by simpa only [mul_comm] using hh)
+    have he := digits_gap (insertZeros mask a) (insertZeros mask b) n
+    apply (mul_le_mul_iff_right₀ (scale_pos n)).mp
+    unfold encode at h
+    linarith only [h, (abs_sub_le_iff.mp he).2]
   have hpp := (prefix_abs_gap mask a b n).trans hp
   have hmul := mul_le_mul_of_nonneg_left hpp (scale_pos (rank mask n)).le
-  rw [← abs_of_pos (scale_pos (rank mask n)), ← abs_mul,
-    abs_of_pos (scale_pos (rank mask n))] at hmul
-  have ht := abs_add_le (Real.ofDigits a - Real.ofDigits b -
-      scale (rank mask n) * ((binaryPrefix a (rank mask n) : ℝ) - binaryPrefix b (rank mask n)))
-    (scale (rank mask n) * ((binaryPrefix a (rank mask n) : ℝ) - binaryPrefix b (rank mask n)))
-  rw [sub_add_cancel] at ht
-  linarith
+  linarith only [hmul, (abs_sub_le_iff.mp (digits_gap a b (rank mask n))).1]
 
 /-- At stage `j` start at position `a`. The new free block ends at `cut j a`,
 so the earlier positions and the extra zeros at the end have negligible relative size. -/
@@ -230,13 +213,6 @@ private theorem cut_lt_boundary {c : ℝ} (hc : 2 ≤ c) (j : ℕ) :
 
 private theorem boundary_strictMono {c : ℝ} (hc : 2 ≤ c) : StrictMono (boundary c) :=
   strictMono_nat_of_lt_succ fun j ↦ (boundary_lt_cut c j).trans (cut_lt_boundary hc j)
-
-private theorem boundary_ge {c : ℝ} (hc : 2 ≤ c) (j : ℕ) : j ≤ boundary c j := by
-  induction j with
-  | zero => exact Nat.zero_le _
-  | succ j ih =>
-    have hj := boundary_strictMono hc (Nat.lt_succ_self j)
-    exact (Nat.succ_le_succ ih).trans (Nat.succ_le_of_lt hj)
 
 private noncomputable def active (c : ℝ) (n : ℕ) : Bool := by
   classical
@@ -281,16 +257,6 @@ private theorem rank_on_frozen {c : ℝ} (hc : 2 ≤ c) {j n : ℕ} (h₀ : cutA
     (fun i hi hi' ↦ active_frozen hc hi (by omega))
   simpa only [Nat.add_sub_of_le h₀, Bool.false_eq_true, ite_false, add_zero] using h
 
-private theorem stage_exists {c : ℝ} (hc : 2 ≤ c) (n : ℕ) :
-    ∃ j, boundary c j ≤ n ∧ n < boundary c (j + 1) := by
-  have ex : ∃ j, n < boundary c (j + 1) :=
-    ⟨n, (Nat.lt_succ_self _).trans_le (boundary_ge hc _)⟩
-  refine ⟨Nat.find ex, ?_, Nat.find_spec ex⟩
-  generalize he : Nat.find ex = j
-  cases j with
-  | zero => simp [boundary]
-  | succ j => exact le_of_not_gt (Nat.find_min ex (by omega : j < Nat.find ex))
-
 private theorem endpoint_density {c r : ℝ} (hc : 2 ≤ c) (hr : 0 ≤ r) (hr₁ : r ≤ 1)
     (hrc : r * c < 1) :
     ∀ᶠ j in atTop, r * (boundary c (j + 1) : ℝ) ≤ rank (active c) (boundary c (j + 1)) := by
@@ -333,10 +299,7 @@ private theorem density {c r : ℝ} (hc : 2 ≤ c) (hr : 0 ≤ r) (hr₁ : r ≤
     (hrc : r * c < 1) : ∀ᶠ n in atTop, r * ((n : ℕ) : ℝ) ≤ rank (active c) n := by
   obtain ⟨J, hJ⟩ := eventually_atTop.mp (endpoint_density hc hr hr₁ hrc)
   filter_upwards [eventually_ge_atTop (boundary c (J + 1))] with n hn
-  obtain ⟨j, hj₀, hj₁⟩ := stage_exists hc n
-  have hj : J < j := by
-    by_contra! h
-    exact (not_lt_of_ge (((boundary_strictMono hc).monotone (Nat.succ_le_succ h)).trans hn)) hj₁
+  obtain ⟨j, hj, hj₀, hj₁⟩ := (boundary_strictMono hc).tendsto_atTop.exists_le_lt_succ hn
   by_cases h : n ≤ cutAt c j
   · have hstart : r * (boundary c j : ℝ) ≤ rank (active c) (boundary c j) := by
       cases j with
@@ -348,7 +311,8 @@ private theorem density {c r : ℝ} (hc : 2 ≤ c) (hr : 0 ≤ r) (hr₁ : r ≤
     linarith
   · rw [rank_on_frozen hc (le_of_not_ge h) hj₁.le,
       ← rank_on_frozen hc (cut_lt_boundary hc j).le le_rfl]
-    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hj₁.le) hr).trans (hJ j hj.le)
+    exact (mul_le_mul_of_nonneg_left (by exact_mod_cast hj₁.le) hr).trans
+      (hJ j (Nat.le_of_succ_le hj))
 
 private theorem scale_rpow (n : ℕ) : scale n = (2 : ℝ) ^ (-(n : ℝ)) := by
   rw [scale_eq_inv, Real.rpow_neg (by norm_num : 0 ≤ (2 : ℝ)), Real.rpow_natCast]
@@ -375,11 +339,6 @@ private theorem decode_bound (mask : ℕ → Bool) {r : ℝ} (hr : 0 < r) (hr₁
       (3 * (2 : ℝ) ^ (N + 1)) * |encode mask a - encode mask b| ^ r := by
   let δ := |encode mask a - encode mask b|
   have hδ₀ : 0 ≤ δ := abs_nonneg _
-  have hδ₁ : δ ≤ 1 := by
-    unfold δ encode
-    simpa only [sub_zero] using (abs_sub_le_of_le_of_le
-      (Real.ofDigits_nonneg (insertZeros mask a)) (Real.ofDigits_le_one _)
-      (Real.ofDigits_nonneg (insertZeros mask b)) (Real.ofDigits_le_one _))
   have hbound (n : ℕ) (hn : δ ≤ scale n) :
       |Real.ofDigits a - Real.ofDigits b| ≤ (3 * (2 : ℝ) ^ (N + 1)) * scale (n + 1) ^ r :=
     (decode_at_scale mask a b n hn).trans (by have h := scale_rank_le mask hr₁ hN n; linarith)
@@ -392,17 +351,12 @@ private theorem decode_bound (mask : ℕ → Bool) {r : ℝ} (hr : 0 < r) (hr₁
       hbound n (hzero.symm.trans_le (scale_pos n).le))
     simpa using hh
   · have hex : ∃ n, scale n < δ := (scale_tendsto.eventually (gt_mem_nhds hpos)).exists
-    cases hn : Nat.find hex with
-    | zero =>
-      have hh := Nat.find_spec hex
-      rw [hn] at hh
-      exact False.elim ((not_lt_of_ge hδ₁) (by simpa [scale] using hh))
-    | succ n =>
-      have hn₀ := Nat.find_spec hex
-      rw [hn] at hn₀
-      have hn₁ := le_of_not_gt (Nat.find_min hex (by omega : n < Nat.find hex))
-      exact (hbound n hn₁).trans (mul_le_mul_of_nonneg_left
-        (Real.rpow_le_rpow (scale_pos _).le hn₀.le hr.le) (by positivity))
+    have hδ₁ : δ ≤ scale 0 := by
+      simpa [δ, encode, binaryPrefix] using digits_gap (insertZeros mask a) (insertZeros mask b) 0
+    obtain ⟨n, hn, hn'⟩ := Nat.exists_not_and_succ_of_not_zero_of_exists
+      (p := fun n ↦ scale n < δ) (not_lt.mpr hδ₁) hex
+    exact (hbound n (le_of_not_gt hn)).trans (mul_le_mul_of_nonneg_left
+      (Real.rpow_le_rpow (scale_pos _).le hn'.le hr.le) (by positivity))
 
 private noncomputable def decodeCoordinate (mask : ℕ → Bool) (x : ℝ) : ℝ :=
   Real.ofDigits (Function.invFun (encode mask) x)
@@ -521,16 +475,12 @@ private theorem upper_dimension {c : ℝ} {d : ℕ} (hc : 2 ≤ c) (hd : 1 ≤ d
     exact mem_iUnion.mpr ⟨u, mem_closedBall.mpr hu⟩
   have hdiam (j : ℕ) (u : Fin d → Fin (2 ^ cutAt c j)) :
       ediam (T j u) ≤ ENNReal.ofReal (2 * rad j) := by
-    apply ediam_le_iff.mpr
-    intro x hx y hy
-    rw [edist_dist]
-    exact ENNReal.ofReal_le_ofReal ((dist_triangle_right x y _).trans (by
-      have h₁ : dist x (latticePoint (cutAt c j) u) ≤ rad j := mem_closedBall.mp hx
-      have h₂ : dist y (latticePoint (cutAt c j) u) ≤ rad j := mem_closedBall.mp hy
-      linarith))
+    rw [two_mul]
+    exact ediam_le_of_forall_dist_le fun x hx y hy ↦ (dist_triangle_right x y _).trans
+      (add_le_add (mem_closedBall.mp hx) (mem_closedBall.mp hy))
   have hrad : Tendsto (fun j ↦ ENNReal.ofReal (2 * rad j)) atTop (𝓝 0) := by
     have hB : Tendsto (fun j ↦ boundary c (j + 1)) atTop atTop :=
-      tendsto_atTop_mono (fun j ↦ (Nat.le_succ j).trans (boundary_ge hc (j + 1))) tendsto_id
+      (boundary_strictMono hc).tendsto_atTop.comp (tendsto_add_atTop_nat 1)
     simpa only [ENNReal.ofReal_zero, mul_zero, Function.comp_apply, rad] using
       ENNReal.tendsto_ofReal (((scale_tendsto.comp hB).const_mul (d : ℝ)).const_mul 2)
   have hcost (j : ℕ) : ∑ u, ediam (T j u) ^ (s : ℝ) ≤ ENNReal.ofReal ((2 * d : ℝ) ^ (s : ℝ)) := by
