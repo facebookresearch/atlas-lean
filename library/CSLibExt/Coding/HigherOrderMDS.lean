@@ -162,48 +162,29 @@ private theorem isMDS_iff_forall (G : Matrix (Fin k) (Fin n) F) (hG : G.rank = k
       ∀ T : Finset (Fin n), T.card = k → columnSpan G T = ⊤ := by
   classical
   have hkn : k ≤ n := hG ▸ G.rank_le_width
-  have hdim : finrank F (LinearCode.ofGenerator G) = k :=
-    (LinearCode.finrank_ofGenerator G).trans hG
   have hinj : Function.Injective G.vecMul := by
     rw [Matrix.vecMul_injective_iff, linearIndependent_iff_card_eq_finrank_span, Fintype.card_fin]
     exact hG.symm.trans G.rank_eq_finrank_span_row
-  constructor
-  · intro h T hT
-    by_contra hne
-    obtain ⟨f, hf0, hfle⟩ := (columnSpan G T).exists_le_ker_of_lt_top (lt_top_iff_ne_top.2 hne)
-    set z : Fin k → F := fun i ↦ f fun j ↦ if i = j then 1 else 0
-    have hf : ∀ v, f v = z ⬝ᵥ v := fun v ↦ by
-      rw [LinearMap.pi_apply_eq_sum_univ f v, dotProduct]
-      exact Finset.sum_congr rfl fun i _ ↦ by rw [smul_eq_mul, mul_comm]
-    have hz : z ≠ 0 := fun hz ↦ hf0 (LinearMap.ext fun v ↦ by
-      rw [hf v, hz, zero_dotProduct, LinearMap.zero_apply])
-    refine hz (hinj ?_)
-    change z ᵥ* G = 0 ᵥ* G
-    rw [Matrix.zero_vecMul]
-    refine h Tᶜ (by rw [Finset.card_compl, Fintype.card_fin, hT, hdim]) _ ⟨z, rfl⟩ 0
-      (Submodule.zero_mem _) fun j hj ↦ ?_
-    have hjT : j ∈ T := by simpa using hj
-    have hmem := hfle (Submodule.subset_span ⟨j, hjT, rfl⟩ : G.col j ∈ columnSpan G T)
-    rw [LinearMap.mem_ker, hf] at hmem
-    exact hmem
-  · intro h S hS c₁ hc₁ c₂ hc₂ hagree
-    obtain ⟨x, rfl⟩ := hc₁
-    obtain ⟨y, rfl⟩ := hc₂
-    have hT : Sᶜ.card = k := by
-      rw [Finset.card_compl, Fintype.card_fin, hS, hdim]
-      omega
-    have hle : columnSpan G Sᶜ ≤ LinearMap.ker (dotForm (x - y)) :=
-      Submodule.span_le.2 (by
-        rintro _ ⟨j, hj, rfl⟩
-        have := hagree j (by simpa using hj)
-        rw [SetLike.mem_coe, LinearMap.mem_ker, dotForm_apply, sub_dotProduct, sub_eq_zero]
-        exact this)
-    rw [h Sᶜ hT] at hle
-    have hxy : x = y := by
-      funext i
-      have := LinearMap.mem_ker.1 (hle (Submodule.mem_top (x := Pi.single i (1 : F))))
-      rwa [dotForm_apply, dotProduct_single, mul_one, Pi.sub_apply, sub_eq_zero] at this
-    rw [hxy]
+  -- The columns in `T` span exactly when codewords that agree on `T` are equal: both say that the
+  -- submatrix `B` of these columns has linearly independent rows.
+  have key (T : Finset (Fin n)) : columnSpan G T = ⊤ ↔ ∀ c₁ ∈ LinearCode.ofGenerator G,
+      ∀ c₂ ∈ LinearCode.ofGenerator G, (∀ i ∈ T, c₁ i = c₂ i) → c₁ = c₂ := by
+    let B : Matrix (Fin k) T F := G.submatrix id (↑)
+    have hB : columnSpan G T = LinearMap.range B.mulVecLin := by
+      rw [range_mulVecLin, columnSpan, Set.image_eq_range]
+      rfl
+    rw [hB, LinearMap.range_eq_top, coe_mulVecLin, mulVec_surjective_iff_rank_eq_card,
+      rank_eq_finrank_span_row, eq_comm, ← Set.finrank,
+      ← linearIndependent_iff_card_eq_finrank_span, ← vecMul_injective_iff]
+    refine ⟨?_, fun h x y hxy ↦ hinj (h _ ⟨x, rfl⟩ _ ⟨y, rfl⟩ fun i hi ↦ congrFun hxy ⟨i, hi⟩)⟩
+    rintro h _ ⟨x, rfl⟩ _ ⟨y, rfl⟩ hxy
+    exact congrArg G.vecMul (h (funext fun i ↦ hxy i i.2))
+  rw [IsMDS, LinearCode.finrank_ofGenerator, hG, compl_surjective.forall]
+  refine forall_congr' fun T ↦ ?_
+  have := T.card_le_univ
+  rw [key, Finset.card_compl]
+  simp only [Finset.mem_compl, not_not, Fintype.card_fin] at this ⊢
+  exact imp_congr_left (by omega)
 
 private theorem isMDS_iff_minDist_eq [DecidableEq F] {C : LinearCode F (Fin n)} (hC : C ≠ ⊥) :
     IsMDS C ↔ C.minDist = (n - finrank F C + 1 : ℕ) := by
@@ -291,38 +272,20 @@ theorem isHigherOrderMDS_two_iff_isMDS_and_of_le
   -- generic matrix, a set `A` of columns spans a space of dimension `min |A| k`.
   have h2 : IsHigherOrderMDS 2 G ↔ IsMDS (LinearCode.ofGenerator G) := by
     rw [isMDS_iff_forall G hG]
-    constructor
-    · intro h T hT
-      apply Submodule.eq_top_of_finrank_eq
-      have hTT := h ![T, T]
-      have hG2 : ⨅ i, columnSpan G (![T, T] i) = columnSpan G T :=
-        le_antisymm (iInf_le _ 0) (le_iInf fun i ↦ by fin_cases i <;> simp)
-      have hW2 : ⨅ i, columnSpan (genericMatrix F k n) (![T, T] i) =
-          columnSpan (genericMatrix F k n) T :=
-        le_antisymm (iInf_le _ 0) (le_iInf fun i ↦ by fin_cases i <;> simp)
-      rw [hG2, hW2, finrank_columnSpan_of_forall _ hkn hW, hT, min_self] at hTT
+    refine ⟨fun h T hT ↦ Submodule.eq_top_of_finrank_eq ?_, fun hP A ↦ ?_⟩
+    · have hTT := h fun _ ↦ T
+      rw [iInf_const, iInf_const, finrank_columnSpan_of_forall _ hkn hW, hT, min_self] at hTT
       rw [hTT, Module.finrank_fin_fun]
-    · intro hP A
-      have hG2 : ⨅ i, columnSpan G (A i) = columnSpan G (A 0) ⊓ columnSpan G (A 1) :=
-        le_antisymm (le_inf (iInf_le _ 0) (iInf_le _ 1))
-          (le_iInf fun i ↦ by fin_cases i; exacts [inf_le_left, inf_le_right])
-      have hW2 : ⨅ i, columnSpan (genericMatrix F k n) (A i) =
-          columnSpan (genericMatrix F k n) (A 0) ⊓ columnSpan (genericMatrix F k n) (A 1) :=
-        le_antisymm (le_inf (iInf_le _ 0) (iInf_le _ 1))
-          (le_iInf fun i ↦ by fin_cases i; exacts [inf_le_left, inf_le_right])
+    · have hinf {α : Type _} [CompleteLattice α] (f : Fin 2 → α) : ⨅ i, f i = f 0 ⊓ f 1 :=
+        eq_of_forall_le_iff fun _ ↦ by rw [le_iInf_iff, Fin.forall_fin_two, le_inf_iff]
       have e1 := finrank_inf_columnSpan G hkn hP (A 0) (A 1)
       have e2 := finrank_inf_columnSpan (genericMatrix F k n) hkn hW (A 0) (A 1)
-      rw [hG2, hW2]
+      rw [hinf, hinf]
       omega
   refine ⟨h2, fun hC ↦ h2.trans (isMDS_iff_minDist_eq hC), fun ℓ ℓ' h1 hle h A' ↦ ?_⟩
-  have hpad : ∀ {K : Type _} [Field K] (M : Matrix (Fin k) (Fin n) K),
-      ⨅ i : Fin ℓ, columnSpan M (A' ⟨min i.val (ℓ' - 1), by omega⟩) =
-        ⨅ j, columnSpan M (A' j) := fun M ↦
-    le_antisymm
-      (le_iInf fun j ↦ iInf_le_of_le ⟨j.val, by omega⟩ (by
-        rw [show (⟨min j.val (ℓ' - 1), _⟩ : Fin ℓ') = j from Fin.ext (by simp; omega)]))
-      (le_iInf fun i ↦ iInf_le _ _)
-  have := h fun i ↦ A' ⟨min i.val (ℓ' - 1), by omega⟩
-  rwa [hpad, hpad] at this
+  have : Nonempty (Fin ℓ') := ⟨⟨0, h1⟩⟩
+  have hs := Function.invFun_surjective (Fin.castLE_injective hle)
+  have := h fun i ↦ A' (Function.invFun (Fin.castLE hle) i)
+  rwa [hs.iInf_comp fun j ↦ columnSpan G (A' j), hs.iInf_comp fun j ↦ columnSpan _ (A' j)] at this
 
 end Cslib.CodingTheory.HigherOrderMDS
