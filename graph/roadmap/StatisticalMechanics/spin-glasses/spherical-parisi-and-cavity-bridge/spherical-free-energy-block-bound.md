@@ -15,11 +15,12 @@ $$
 
 ## Proof depends on
 
-- [Jensen's inequality](../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md): a lower bound on $\log Z_N$.
-
-## Expansion
-
-The analytic prerequisite is integrability of $\log Z_N$ for each positive integer $N$.
+- [Integrability of a quenched log partition function](integrability-of-a-quenched-log-partition-function.md), for the two finite means in the expected log ratio.
+- [Finite sums of independent centred Gaussian variables](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/has-law-partial-sum.md), for the law of each finite truncation of the Hamiltonian.
+- [Integrability of a log-linear risk under a normal law](../../../Probability/linear-models-multivariate/logistic-negative-log-likelihood-convexity-gradi/measurement-error-in-logistic-regression/integrable-exp-affine-gaussian-real.md), for the exponential of a Gaussian term.
+- [Gaussian exponential integral](../../../Probability/linear-models-multivariate/logistic-negative-log-likelihood-convexity-gradi/measurement-error-in-logistic-regression/integral-exp-affine-gaussian-real.md), for each finite truncation of the Hamiltonian.
+- [Integrating a countable sum of nonnegative functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/nonnegative-series.md), for the sum of absolute values of the contributions of each order.
+- [Monotone convergence theorem with suprema](../../../MeasureTheory/integration/monotone-convergence-theorem/lintegral-i-sup.md), for the increasing tail infima of the exponentials of the truncations.
 
 ## Sources
 
