@@ -14,7 +14,6 @@ import MathlibExt.Analysis.SpecialFunctions.Elliptic.DiscriminantNeZero
 import MathlibExt.Analysis.SpecialFunctions.Elliptic.WeierstrassCurveUniformizationMetric
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Linarith
 
 /-!
 # Products of translates of half periods
@@ -216,17 +215,13 @@ private lemma multiplier_order (hb : b ≠ 0) (hu : u ∉ L.lattice) (hu2 : 2 * 
 
 private lemma limit_ratio {f : ℂ → ℂ} (h : Tendsto f (𝓝[≠] 0) (Bornology.cobounded ℂ))
     (r s : ℂ) : Tendsto (fun y ↦ (f y - r) / (f y - s)) (𝓝[≠] 0) (𝓝 1) := by
-  have hi : Tendsto (fun y ↦ (f y)⁻¹) (𝓝[≠] 0) (𝓝 0) := tendsto_inv₀_cobounded.comp h
-  have hne : ∀ᶠ y in 𝓝[≠] (0 : ℂ), f y ≠ 0 := h.eventually (Bornology.eventually_ne_cobounded 0)
-  have hh (a : ℂ) : Tendsto (fun y ↦ 1 - a * (f y)⁻¹) (𝓝[≠] 0) (𝓝 1) := by
-    simpa using (tendsto_const_nhds (x := (1 : ℂ))).sub (hi.const_mul a)
-  have hr := (hh r).div (hh s) one_ne_zero
-  rw [div_one] at hr
-  apply hr.congr'
-  filter_upwards [hne] with x hx
-  have e (a : ℂ) : 1 - a * (f x)⁻¹ = (f x - a) / f x := by
-    rw [sub_div, div_self hx, div_eq_mul_inv]
-  simp only [Pi.div_apply, e, div_div_div_cancel_right₀ hx]
+  have hs := (tendsto_sub_const_cobounded s).comp h
+  have ht := ((tendsto_inv₀_cobounded.comp hs).const_mul (s - r)).const_add 1
+  rw [mul_zero, add_zero] at ht
+  apply ht.congr'
+  filter_upwards [h.eventually (Bornology.eventually_ne_cobounded s)] with y hy
+  change 1 + (s - r) * (f y - s)⁻¹ = _
+  rw [← div_eq_mul_inv, ← div_self (sub_ne_zero.mpr hy), ← add_div, sub_add_sub_cancel]
 
 private lemma limit_branches (L : PeriodPair) (v : Fin d → ℂ) (u w : ℂ) :
     Tendsto (branches L v u / branches L v w) (𝓝[≠] 0) (𝓝 1) := by
@@ -284,22 +279,9 @@ private lemma product_relation (v : Fin d → ℂ) (hb0 : b ≠ 0)
       · simp [hz, hp _ hu hu2 hz, hp _ hw hw2 hz]
       · have hn : z ∉ L.lattice := fun h ↦ hz (hb z h)
         simp only [hz, hn, ite_false]; exact add_comm _ _
-    have ne : meromorphicOrderAt (T w u) z ≠ ⊤ := by
-      have he (r : ℂ) : ∀ᶠ y in 𝓝[≠] z, deltaP L r y ≠ 0 :=
-        (meromorphicOrderAt_ne_top_iff_eventually_ne_zero (delta_mer L r z)).mp
-          (L.meromorphicOrderAt_weierstrassP_sub_ne_top _ _)
-      have hg : ∀ᶠ y in 𝓝[≠] z, (deltaP L u ∘ (b * ·)) y ≠ 0 := by
-        rw [← meromorphicOrderAt_ne_top_iff_eventually_ne_zero (multiplier_mer ..),
-          multiplier_order hb0 hu hu2]; split_ifs <;> norm_cast
-      rw [meromorphicOrderAt_ne_top_iff_eventually_ne_zero (hm ..)]
-      filter_upwards [he w, hg, eventually_all.mpr (fun i ↦ he (w + v i))] with y hy hg' hi
-      simp only [T, branches, Pi.mul_apply, Pi.pow_apply, Finset.prod_apply]
-      exact mul_ne_zero (mul_ne_zero hy (pow_ne_zero _ (Finset.prod_ne_zero_iff.mpr
-        fun i _ ↦ hi i))) hg'
-    obtain ⟨m, hm'⟩ := WithTop.ne_top_iff_exists.mp ne
-    rw [show R = T u w * (T w u)⁻¹ from div_eq_mul_inv _ _,
-      meromorphicOrderAt_mul (hm ..) (hm w u z).inv, meromorphicOrderAt_inv, eq, ← hm']
-    norm_cast; simp
+    unfold R
+    rw [meromorphicOrderAt_div (hm u w z) (hm w u z), eq]
+    exact LinearOrderedAddCommGroupWithTop.sub_self_nonneg
   obtain ⟨c, hc⟩ := exists_eventuallyEq_const_of_nonneg_order L R hR ho
   have ht : Tendsto (L.weierstrassP ∘ (b * ·)) (𝓝[≠] 0) (Bornology.cobounded ℂ) := by
     rw [tendsto_cobounded_iff_meromorphicOrderAt_neg
@@ -432,16 +414,6 @@ public theorem legendre_differential {N D : ℂ[X]} {t r s : ℂ}
   exact differential_at (by exact mul_ne_zero (by norm_num : (4 : ℂ) ≠ 0) hs)
     (ha z hz').1 (ha _ hbz).1 (ha z hz').2 (ha _ hbz).2 hz
 
-private lemma small_multiple {q : ℕ} {n : ℤ} (h : (q : ℤ) ∣ n)
-    (hl : -(q : ℤ) < n) (hu : n < q) : n = 0 := by
-  obtain ⟨k, rfl⟩ := h
-  rcases lt_trichotomy k 0 with h | h | h
-  · have := mul_le_mul_of_nonneg_left (show k ≤ -1 by omega) (Int.natCast_nonneg q)
-    linarith
-  · rw [h, mul_zero]
-  · have := mul_le_mul_of_nonneg_left (show 1 ≤ k by omega) (Int.natCast_nonneg q)
-    linarith
-
 private lemma kernel_reps {q : ℕ} (hq : q = 2 * d + 1) (hb : b ≠ 0)
     (hper : ∀ n : ℤ, (n : ℂ) ∈ L.lattice)
     (hdiv : ∀ n : ℤ, (n : ℂ) / b ∈ L.lattice ↔ (q : ℤ) ∣ n)
@@ -457,7 +429,7 @@ private lemma kernel_reps {q : ℕ} (hq : q = 2 * d + 1) (hb : b ≠ 0)
     refine ⟨?_, ?_, ?_⟩
     · intro he
       have hd := (hdiv ((i.val : ℤ) + 1)).mp (by push_cast; exact he)
-      have := small_multiple hd (by omega) (by omega)
+      have := Int.eq_zero_of_dvd_of_natAbs_lt_natAbs hd (by omega)
       omega
     · dsimp [v]; rw [mul_div_cancel₀ _ hb]; simpa using hper (i.val + 1)
     · have h := (hdiv ((q : ℤ) * (i.val + 1))).mpr (dvd_mul_right _ _)
@@ -474,36 +446,29 @@ private lemma kernel_reps {q : ℕ} (hq : q = 2 * d + 1) (hb : b ≠ 0)
     rw [Int.cast_sub, sub_div] at h
     simpa using h
   have hr0 : r ≠ 0 := by intro h; exact hy (by simpa [h] using hmem)
+  have hmod (m : ℤ) : y - (m : ℂ) / b ∈ L.lattice ↔ (q : ℤ) ∣ r - m := by
+    conv_rhs => rw [← hdiv, Int.cast_sub, sub_div, ← add_mem_cancel_left hmem,
+      sub_add_sub_cancel]
   have hiff (i : Fin d) : y - v i ∈ L.lattice ∨ y + v i ∈ L.lattice ↔
       r = (i.val : ℤ) + 1 ∨ r + ((i.val : ℤ) + 1) = q := by
     have hi := i.isLt
-    have h₁ : y - v i ∈ L.lattice ↔ (q : ℤ) ∣ r - ((i.val : ℤ) + 1) := by
-      rw [← hdiv, ← add_mem_cancel_right (neg_mem hmem)]
-      push_cast
-      dsimp [v]; ring_nf
-    have h₂ : y + v i ∈ L.lattice ↔ (q : ℤ) ∣ r + ((i.val : ℤ) + 1) := by
-      rw [← hdiv, ← add_mem_cancel_right (neg_mem hmem)]
-      push_cast
-      dsimp [v]; ring_nf
-    rw [h₁, h₂]
+    have hpm := or_congr (hmod (i.val + 1)) (hmod (-(i.val + 1)))
+    simp only [Int.cast_add, Int.cast_natCast, Int.cast_one, Int.cast_neg, neg_div,
+      sub_neg_eq_add] at hpm
+    refine hpm.trans ?_
     constructor
     · rintro (h | h)
-      · exact .inl (sub_eq_zero.mp (small_multiple h (by omega) (by omega)))
-      · exact .inr (sub_eq_zero.mp (small_multiple (dvd_sub h (dvd_refl _))
-          (by omega) (by omega)))
+      · exact .inl (sub_eq_zero.mp (Int.eq_zero_of_dvd_of_natAbs_lt_natAbs h (by omega)))
+      · exact .inr (sub_eq_zero.mp (Int.eq_zero_of_dvd_of_natAbs_lt_natAbs
+          (dvd_sub h (dvd_refl _)) (by omega)))
     · rintro (h | h)
       · left; rw [h, sub_self]; exact dvd_zero _
       · right; rw [h]
   simp_rw [hiff]
-  by_cases h : r ≤ d
-  · refine ⟨⟨(r - 1).toNat, by omega⟩, Or.inl (by dsimp; omega), ?_⟩
-    intro i hi
-    apply Fin.ext
-    dsimp; omega
-  · refine ⟨⟨((q : ℤ) - r - 1).toNat, by omega⟩, Or.inr (by dsimp; omega), ?_⟩
-    intro i hi
-    apply Fin.ext
-    dsimp; omega
+  refine ⟨⟨(min r (q - r) - 1).toNat, by omega⟩, by dsimp; omega, ?_⟩
+  intro i hi
+  apply Fin.ext
+  dsimp; omega
 
 /-- On some complex torus the given multiplier fixes two-torsion and has $d$ kernel pairs. -/
 public theorem multiplier_lattice {q : ℕ} {k : ℤ} (hq : q = 2 * d + 1)
