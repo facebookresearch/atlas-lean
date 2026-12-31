@@ -20,4 +20,5 @@ Satisfiability of local first-order logic over structures whose nodes carry two 
 - [Tilings of a square torus are labellings of its two shifts](tilings-of-a-square-torus-label-its-two-shifts.md)
 - [Labellings of commuting permutations give torus tilings](labellings-of-commuting-permutations-give-torus-tilings.md)
 - [A domino system tiles some square torus exactly when its radius-2 sentence is satisfiable](domino-tiling-of-a-torus-iff-radius-2-sentence-satisfiable.md)
-- [Local first-order logic of radius 2 with two data values and one diagonal comparison is undecidable](radius-2-local-logic-with-a-diagonal-comparison-is-undecidable.md)
+- [Normal form of all finite models of the radius-two domino sentence](normal-form-of-all-finite-models-of-the-radius-two-domino-sentence.md)
+- [No computable small-model bound even for one outer universal quantifier](no-computable-small-model-bound-even-for-one-outer-universal-data-quantifier.md)
