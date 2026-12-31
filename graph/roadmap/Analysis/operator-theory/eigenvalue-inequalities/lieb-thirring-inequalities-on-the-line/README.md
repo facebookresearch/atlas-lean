@@ -3,6 +3,8 @@
 Bounds for moments of the negative eigenvalues of $-d^2/dx^2 - W$ on the real line by integrals of powers of $W$.
 
 - [Weak eigenvectors and moments of negative eigenvalues on the line](weak-eigenvectors-and-spectral-moments-on-the-line.md)
+- [The Schrödinger form of an $L^p$ potential on the line is closed](schrodinger-form-of-an-lp-potential-is-closed.md)
+- [Moments of negative eigenvalues on the line as sums with multiplicities](moments-of-negative-eigenvalues-as-sums-with-multiplicities.md)
 - [One-eigenvector Lieb–Thirring bound on the line](one-eigenvector-bound-on-the-line.md)
 - [The two orders of the hyperbolic tangent factors](the-two-orders-of-the-tanh-factors.md)
 - [Negative energies force the first-order equation](negative-energies-force-the-first-order-equation.md)
