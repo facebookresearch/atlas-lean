@@ -17,10 +17,11 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 # Sign disagreement probability for a one-sparse Gaussian signal
 
 For a centered Gaussian feature vector with independent coordinates of variances
-$\lambda_1, \dots, \lambda_d > 0$ and a weight vector $w$, this module states, as a wanted
-theorem, Muthukumar, Narang, Subramanian, Belkin, Hsu and Sahai's formula (Proposition 17,
-equation (18)) (not read; unverified) for the probability that the sign of $\langle w, Z\rangle$
-differs from the sign of the $t$-th standardized coordinate.
+$\lambda_1, \dots, \lambda_d > 0$ and a weight vector $w$ whose residual variance
+$\sum_{j \ne t} \lambda_j w_j^2$ off the $t$-th coordinate is positive, this module states, as a
+wanted theorem, the formula for the probability that the sign of $\langle w, Z\rangle$ differs
+from the sign of the $t$-th standardized coordinate, given by Muthukumar, Narang, Subramanian,
+Belkin, Hsu and Sahai (Proposition 17, equation (18)) (not read; unverified).
 
 ## References
 
