@@ -476,6 +476,10 @@ private lemma factor_gt_one (L : LucasSequenceParams) (hL : IsNondegenerateLucas
   rw [Complex.norm_real, Real.norm_of_nonneg hpos] at hnorm
   exact_mod_cast hnorm
 
+private lemma prime_not_dvd_unit_param (L : LucasSequenceParams) (hQ : L.q = 1 ∨ L.q = -1)
+    {p : ℕ} (hp : p.Prime) : ¬ (p : ℤ) ∣ L.q :=
+  (Nat.prime_iff_prime_int.mp hp).irreducible.not_dvd_isUnit (Int.isUnit_iff.mpr hQ)
+
 private lemma rank_le_prime_succ (L : LucasSequenceParams) (hQ : L.q = 1 ∨ L.q = -1)
     {p : ℕ} (hp : p.Prime) : lucasRankOfAppearance L p ≤ p + 1 := by
   by_cases h₂ : p = 2
@@ -487,9 +491,7 @@ private lemma rank_le_prime_succ (L : LucasSequenceParams) (hQ : L.q = 1 ∨ L.q
         ((ht.2.2.1 hP hq).1 2 |>.mpr (dvd_refl _))).trans (by decide)
     · exact lucasRankOfAppearance_le_of_dvd L (m := 2) (r := 3) (by decide)
         ((ht.2.2.2 hP hq 3).mpr (dvd_refl _))
-  · have hQ' : ¬ (p : ℤ) ∣ L.q :=
-      (Nat.prime_iff_prime_int.mp hp).coprime_iff_not_dvd.mp
-        (Int.isCoprime_iff_gcd_eq_one.mpr (gcd_unit_param L hQ p))
+  · have hQ' := prime_not_dvd_unit_param L hQ hp
     let ε := jacobiSym (L.p ^ 2 - 4 * L.q) p
     have hε : ε = 0 ∨ ε = 1 ∨ ε = -1 := jacobiSym.trichotomy _ _
     have hp₂ := hp.two_le
@@ -499,28 +501,31 @@ private lemma rank_le_prime_succ (L : LucasSequenceParams) (hQ : L.q = 1 ∨ L.q
       ((lucasRankOfAppearance_properties L).2.1 p hp h₂ hQ')).trans hi.2
 
 open scoped _root_.Nat in
-private lemma prime_dvd_ordCompl {p r n : ℕ} (hp : p.Prime) (hr : r.Prime) (hne : p ≠ r)
-    (hd : r ∣ n) : r ∣ ordCompl[p] n := by
-  rw [← Nat.ordProj_mul_ordCompl_eq_self n p] at hd
-  exact (hr.dvd_mul.mp hd).resolve_left fun h =>
-    hne ((Nat.prime_dvd_prime_iff_eq hr hp).mp (hr.dvd_of_dvd_pow h)).symm
+private lemma prime_le_ordCompl {p r n : ℕ} (hp : p.Prime) (hr : r.Prime) (hne : p ≠ r)
+    (hn : 0 < n) (hd : r ∣ n) : r ≤ ordCompl[p] n :=
+  Nat.le_of_dvd (Nat.ordCompl_pos p hn.ne')
+    (Nat.dvd_ordCompl_of_dvd_not_dvd hd (mt (Nat.prime_dvd_prime_iff_eq hp hr).mp hne))
 
-open scoped _root_.Nat in
+private lemma prime_bound_of_dvd_factor (L : LucasSequenceParams) (hQ : L.q = 1 ∨ L.q = -1)
+    {p r n : ℕ} (hp : p.Prime) (hr : r.Prime) (hn : 1 < n) (hd : r ∣ n)
+    (hf : (p : ℤ) ∣ lucasCyclotomic L n) : r ≤ p + 1 := by
+  by_cases h : p = r
+  · omega
+  have hle := prime_le_ordCompl hp hr h (by omega) hd
+  rw [← rank_of_prime_dvd_factor L hQ hn hp hf (hr.one_lt.trans_le hle)] at hle
+  exact hle.trans (rank_le_prime_succ L hQ hp)
+
 private lemma cyclotomic_large_prime_coprime (L : LucasSequenceParams)
     (hQ : L.q = 1 ∨ L.q = -1) {A n s : ℕ} (hA : 0 < A)
     (hs : s.Prime) (hsA : A + 1 < s) (hsn : s ∣ n) (hn : 1 < n) :
     IsCoprime (A : ℤ) (lucasCyclotomic L n) := by
-  rw [Int.isCoprime_iff_gcd_eq_one, Int.gcd, Int.natAbs_natCast, ← Nat.coprime_iff_gcd_eq_one]
+  rw [Int.isCoprime_iff_nat_coprime, Int.natAbs_natCast]
   by_contra hc
   obtain ⟨p, hp, hpA, hpn⟩ := Nat.Prime.not_coprime_iff_dvd.mp hc
-  have hp₀ : p ≤ A := Nat.le_of_dvd hA hpA
-  have hs' := prime_dvd_ordCompl hp hs (by omega) hsn
-  have hr := Nat.le_of_dvd (Nat.ordCompl_pos p (by omega)) hs'
   have hd : (p : ℤ) ∣ lucasCyclotomic L n := by
     simpa only [← Int.natAbs_dvd_natAbs, Int.natAbs_natCast] using hpn
-  have he := rank_of_prime_dvd_factor L hQ hn hp hd (by omega)
-  have hle := rank_le_prime_succ L hQ hp
-  omega
+  exact hsA.not_ge ((prime_bound_of_dvd_factor L hQ hp hs hn hsn hd).trans
+    (Nat.succ_le_succ (Nat.le_of_dvd hA hpA)))
 
 private lemma exists_factor_period (L : LucasSequenceParams) (hQ : L.q = 1 ∨ L.q = -1)
     {A : ℕ} (hA : 0 < A) :
@@ -588,10 +593,8 @@ private lemma factor_congr_rank (L : LucasSequenceParams) (hQ : L.q = 1 ∨ L.q 
       have hp₂ : p ≠ 2 := by
         rintro rfl
         exact hodd.not_two_dvd_nat hpd
-      have hq := (Nat.prime_iff_prime_int.mp hp).coprime_iff_not_dvd.mp
-        (Int.isCoprime_iff_gcd_eq_one.mpr (gcd_unit_param L hQ p))
       have hh := (lucasRankOfAppearance_properties L).2.2.2.2.2.2.2.2.2
-        (gcd_unit_param L hQ L.p) p hp hp₂ hq
+        (gcd_unit_param L hQ L.p) p hp hp₂ (prime_not_dvd_unit_param L hQ hp)
       simpa only [hr p hp hpd] using hh
     | mul u v hu hv =>
       intro h₀ hd
@@ -616,68 +619,46 @@ private lemma select_cyclotomic_factor (L : LucasSequenceParams) (hQ : L.q = 1 �
   have hrank {i ℓ : ℕ} (hℓ : ℓ.Prime) (hℓf : (ℓ : ℤ) ∣ lucasCyclotomic L (n i)) :
       lucasRankOfAppearance L ℓ = ordCompl[ℓ] (n i) := by
     apply rank_of_prime_dvd_factor L hQ (hn i) hℓ hℓf
-    have hpos := Nat.ordCompl_pos ℓ (hn₀ i).ne'
     by_cases h : ℓ = s
-    · have hdiv := prime_dvd_ordCompl hℓ hr (by omega) (hrT.trans (dvd_mul_left T (d ^ i)))
-      exact hr.one_lt.trans_le (Nat.le_of_dvd hpos hdiv)
-    · have hdiv := prime_dvd_ordCompl hℓ hs h (hsT.trans (dvd_mul_left T (d ^ i)))
-      exact hs.one_lt.trans_le (Nat.le_of_dvd hpos hdiv)
-  have hinj (i j : ℕ) (heq : n i = n j) : i = j :=
-    Nat.pow_right_injective hd.two_le (mul_right_cancel₀ hT.ne' heq)
-  have hpn (i : ℕ) : ¬ p ∣ n i := by
-    intro h
-    rcases hp.dvd_mul.mp h with h | h
-    · exact hpT ((hp.dvd_of_dvd_pow h).trans (dvd_mul_right d T))
-    · exact hpT (h.trans (dvd_mul_left T d))
+    · exact hr.one_lt.trans_le (prime_le_ordCompl hℓ hr (by omega) (hn₀ i)
+        (hrT.trans (dvd_mul_left _ _)))
+    · exact hs.one_lt.trans_le (prime_le_ordCompl hℓ hs h (hn₀ i) (hsT.trans (dvd_mul_left _ _)))
+  have index_eq_of_common_prime {ℓ : ℕ} (hℓ : ℓ.Prime) (hnd : ¬ ℓ ∣ d) {i j : ℕ}
+      (hi : (ℓ : ℤ) ∣ lucasCyclotomic L (n i)) (hj : (ℓ : ℤ) ∣ lucasCyclotomic L (n j)) :
+      i = j := by
+    have heq := (hrank hℓ hi).symm.trans (hrank hℓ hj)
+    have hpow (k : ℕ) : ordCompl[ℓ] (n k) = d ^ k * ordCompl[ℓ] T := by
+      dsimp only [n]
+      rw [Nat.ordCompl_mul, (Nat.ordCompl_eq_self_iff_zero_or_not_dvd _ hℓ).mpr
+        (.inr (mt hℓ.dvd_of_dvd_pow hnd))]
+    rw [hpow i, hpow j] at heq
+    exact Nat.pow_right_injective hd.two_le
+      (mul_right_cancel₀ (Nat.ordCompl_pos ℓ hT.ne').ne' heq)
   have hpinj {i j : ℕ} (hi : (p : ℤ) ∣ lucasCyclotomic L (n i))
-      (hj : (p : ℤ) ∣ lucasCyclotomic L (n j)) : i = j := by
-    have hi' := hrank hp hi
-    have hj' := hrank hp hj
-    rw [(Nat.ordCompl_eq_self_iff_zero_or_not_dvd (n i) hp).mpr (.inr (hpn i))] at hi'
-    rw [(Nat.ordCompl_eq_self_iff_zero_or_not_dvd (n j) hp).mpr (.inr (hpn j))] at hj'
-    exact hinj i j (hi'.symm.trans hj')
+      (hj : (p : ℤ) ∣ lucasCyclotomic L (n j)) : i = j :=
+    index_eq_of_common_prime hp (fun h => hpT (h.trans (dvd_mul_right d T))) hi hj
   let Bad (i : ℕ) := ∃ ℓ : ℕ, ℓ.Prime ∧ ℓ ∣ n i ∧ (ℓ : ℤ) ∣ lucasCyclotomic L (n i)
   have bad_gt {i ℓ : ℕ} (hℓ : ℓ.Prime) (hℓf : (ℓ : ℤ) ∣ lucasCyclotomic L (n i)) :
       d < ℓ := by
-    by_contra! hle
-    have hdiv := prime_dvd_ordCompl hℓ hs (by omega) (hsT.trans (dvd_mul_left T (d ^ i)))
-    have hsz : s ≤ ordCompl[ℓ] (n i) :=
-      Nat.le_of_dvd (Nat.ordCompl_pos ℓ (hn₀ i).ne') hdiv
-    have he := hrank hℓ hℓf
-    have hbound := rank_le_prime_succ L hQ hℓ
+    have hbound := prime_bound_of_dvd_factor L hQ hℓ hs (hn i) (hsT.trans (dvd_mul_left _ _)) hℓf
     omega
   have hbadinj {i j : ℕ} (hi : Bad i) (hj : Bad j) : i = j := by
     obtain ⟨ℓ, hℓ, hℓn, hℓf⟩ := hi
     obtain ⟨q, hq, hqn, hqf⟩ := hj
     have hdl := bad_gt hℓ hℓf
     have hdq := bad_gt hq hqf
-    have hnot {u k : ℕ} (hu : u.Prime) (hdu : d < u) : ¬ u ∣ d ^ k := by
-      intro h
-      exact hdu.not_ge (Nat.le_of_dvd hd.pos (hu.dvd_of_dvd_pow h))
-    have hℓT := (hℓ.dvd_mul.mp hℓn).resolve_left (hnot hℓ hdl)
-    have hqT := (hq.dvd_mul.mp hqn).resolve_left (hnot hq hdq)
-    have hlo {u v k : ℕ} (hu : u.Prime) (hv : v.Prime) (hdu : d < u) (hdv : d < v)
-        (hvn : v ∣ T) (hf : (u : ℤ) ∣ lucasCyclotomic L (n k)) : v ≤ u := by
-      by_contra! huv
-      have hdiv := prime_dvd_ordCompl hu hv huv.ne (hvn.trans (dvd_mul_left T (d ^ k)))
-      have hsz : v ≤ ordCompl[u] (n k) :=
-        Nat.le_of_dvd (Nat.ordCompl_pos u (hn₀ k).ne') hdiv
-      have he := hrank hu hf
-      have hbound := rank_le_prime_succ L hQ hu
+    have hlo {u v k l : ℕ} (hu : u.Prime) (hv : v.Prime) (hdu : d < u) (hdv : d < v)
+        (hvn : v ∣ n l) (hf : (u : ℤ) ∣ lucasCyclotomic L (n k)) : v ≤ u := by
+      have hvT := (hv.dvd_mul.mp hvn).resolve_left fun h =>
+        hdv.not_ge (Nat.le_of_dvd hd.pos (hv.dvd_of_dvd_pow h))
+      have hbound := prime_bound_of_dvd_factor L hQ hu hv (hn k) (hvT.trans (dvd_mul_left _ _)) hf
       have h₂ := hd.two_le
       have huo := Nat.odd_iff.mp (hu.odd_of_ne_two (by omega))
       have hvo := Nat.odd_iff.mp (hv.odd_of_ne_two (by omega))
       omega
-    have hsame : ℓ = q := le_antisymm (hlo hq hℓ hdq hdl hℓT hqf) (hlo hℓ hq hdl hdq hqT hℓf)
+    have hsame : ℓ = q := le_antisymm (hlo hq hℓ hdq hdl hℓn hqf) (hlo hℓ hq hdl hdq hqn hℓf)
     subst q
-    have heq := (hrank hℓ hℓf).symm.trans (hrank hℓ hqf)
-    have hpow (k : ℕ) : ordCompl[ℓ] (n k) = d ^ k * ordCompl[ℓ] T := by
-      dsimp only [n]
-      rw [Nat.ordCompl_mul,
-        (Nat.ordCompl_eq_self_iff_zero_or_not_dvd (d ^ k) hℓ).mpr (.inr (hnot hℓ hdl))]
-    rw [hpow i, hpow j] at heq
-    exact Nat.pow_right_injective hd.two_le
-      (mul_right_cancel₀ (Nat.ordCompl_pos ℓ hT.ne').ne' heq)
+    exact index_eq_of_common_prime hℓ (fun h => hdl.not_ge (Nat.le_of_dvd hd.pos h)) hℓf hqf
   suffices ∃ i ≤ 2, ¬ (p : ℤ) ∣ lucasCyclotomic L (n i) ∧ ¬ Bad i by
     obtain ⟨i, hi, hp', hb⟩ := this
     refine ⟨i, hi, hp', fun ℓ hℓ hℓf => ?_⟩
@@ -704,7 +685,21 @@ private lemma coprime_of_congr {a b m : ℕ} (h : a ≡ b [MOD m]) (hb : b.Copri
 
 private lemma coprime_int_of_natAbs {n : ℕ} {z : ℤ} (h : n.Coprime z.natAbs) :
     IsCoprime (n : ℤ) z := by
-  rwa [Int.isCoprime_iff_gcd_eq_one, Int.gcd, Int.natAbs_natCast, ← Nat.coprime_iff_gcd_eq_one]
+  rwa [Int.isCoprime_iff_nat_coprime, Int.natAbs_natCast]
+
+private lemma coprime_signed_shift {a b : ℕ} {ε : ℤ} (hε : ε = 1 ∨ ε = -1)
+    (ha : (a : ℤ) = b + ε) : a.Coprime b := by
+  rw [← Nat.isCoprime_iff_coprime, ha]
+  rcases hε with rfl | rfl
+  · exact IsCoprime.add_one_left_of_dvd (dvd_refl _)
+  · rw [← sub_eq_add_neg]
+    exact IsCoprime.sub_one_left_of_dvd (dvd_refl _)
+
+private lemma signed_index_of_odd {a : ℕ} {ε : ℤ} (ha : 1 < a) (ho : Odd a)
+    (hε : ε = 1 ∨ ε = -1) :
+    (((a : ℤ) - ε).toNat : ℤ) = a - ε ∧ 0 < ((a : ℤ) - ε).toNat ∧ 2 ∣ ((a : ℤ) - ε).toNat := by
+  have := Nat.odd_iff.mp ho
+  rcases hε with rfl | rfl <;> omega
 
 private lemma signed_index_congr {p b M : ℕ} {ε : ℤ} (h : p ≡ b [MOD M])
     (hp : 0 ≤ (p : ℤ) - ε) (hb : 0 ≤ (b : ℤ) - ε) :
@@ -720,19 +715,7 @@ private lemma prime_in_signed_class {C b T B : ℕ} (hC : 0 < C) (hb : b.Coprime
   let c := ((T : ℤ) + ε).toNat
   have ht : (c : ℤ) = (T : ℤ) + ε := Int.toNat_of_nonneg (by
     rcases hε with h | h <;> rw [h] <;> omega)
-  have htc : c.Coprime (T ^ 2) := by
-    by_contra h
-    obtain ⟨q, hq, hqc, hqT⟩ := Nat.Prime.not_coprime_iff_dvd.mp h
-    have hqT' := hq.dvd_of_dvd_pow hqT
-    have h₁ := Int.natCast_dvd_natCast.mpr hqc
-    have h₂ := Int.natCast_dvd_natCast.mpr hqT'
-    rw [ht] at h₁
-    have hl := (dvd_add_right h₂).mp h₁
-    rcases hε with h | h
-    · rw [h, ← Int.natCast_one, Int.natCast_dvd_natCast] at hl
-      exact hq.not_dvd_one hl
-    · rw [h, dvd_neg, ← Int.natCast_one, Int.natCast_dvd_natCast] at hl
-      exact hq.not_dvd_one hl
+  have htc : c.Coprime (T ^ 2) := (coprime_signed_shift hε ht).pow_right _
   obtain ⟨x, hxb, hxc⟩ := Nat.chineseRemainder (hc.pow_right 2) b c
   have hx : x.Coprime (C * T ^ 2) :=
     (coprime_of_congr hxb hb).mul_right (coprime_of_congr hxc htc)
@@ -754,8 +737,7 @@ private lemma recover_index_factors {m T v u : ℕ} (hT : Odd T) (hTpos : 0 < T)
     (hm₂.dvd_iff (pow_dvd_pow 2 (by omega))).mpr (dvd_mul_right _ _)
   have ht : T ∣ m :=
     (hmT.dvd_iff (dvd_pow_self _ (by decide))).mpr (dvd_refl _)
-  have hc : ((2 : ℕ) ^ v).Coprime T :=
-    (Nat.prime_two.coprime_iff_not_dvd.mpr hT.not_two_dvd_nat).pow_left _
+  have hc : ((2 : ℕ) ^ v).Coprime T := (Nat.coprime_two_left.mpr hT).pow_left _
   obtain ⟨t, he⟩ := hc.mul_dvd_of_dvd_of_dvd hp ht
   have hodd : Odd t := by
     by_contra hn
@@ -788,18 +770,10 @@ private lemma frobenius_of_progression_factor (L : LucasSequenceParams)
   let ε := jacobiSym D p
   have hep : ε = 1 ∨ ε = -1 :=
     jacobiSym.eq_one_or_neg_one (Int.isCoprime_iff_gcd_eq_one.mp hDp.symm)
-  have hp2 := hp.two_le
-  have hm : (m : ℤ) = (p : ℤ) - ε := by
-    change (((p : ℤ) - ε).toNat : ℤ) = _
-    apply Int.toNat_of_nonneg
-    rcases hep with h | h <;> rw [h] <;> omega
-  have hm₀ : 0 < m := by
-    rcases hep with h | h <;> rw [h] at hm <;> omega
-  obtain ⟨j, hj⟩ : Even m := by
-    apply even_iff_two_dvd.mpr
-    rcases hep with h | h <;> rw [h] at hm <;>
-      have hodd := Nat.odd_iff.mp hpo <;> omega
-  have hj' : m / 2 = j := by omega
+  obtain ⟨hm, hm₀, hm₂⟩ : (m : ℤ) = (p : ℤ) - ε ∧ 0 < m ∧ 2 ∣ m :=
+    signed_index_of_odd hp.one_lt hpo hep
+  let j := m / 2
+  have hj : 2 * j = m := Nat.mul_div_cancel' hm₂
   obtain ⟨x, hx⟩ := (Nat.modEq_iff_exists_eq_add hM.le).mp hMmod.symm
   have hN₀ : 1 < N := one_lt_mul_of_lt_of_le hp.one_lt hM.le
   have hNo : Odd N := hpo.mul hMo
@@ -817,39 +791,27 @@ private lemma frobenius_of_progression_factor (L : LucasSequenceParams)
       linear_combination -hm
     rw [he, Int.toNat_natCast]
   have hhalf : lucasPseudoprimeIndex L N / 2 = j * (1 + 2 * p * x) := by
-    rw [hidx, hj, ← two_mul, mul_assoc, Nat.mul_div_cancel_left _ (by decide)]
-  have hQp : ¬ (p : ℤ) ∣ L.q :=
-    (Nat.prime_iff_prime_int.mp hp).coprime_iff_not_dvd.mp
-      (Int.isCoprime_iff_gcd_eq_one.mpr (gcd_unit_param L hQ p))
-  have hpne : p ≠ 2 := by
-    intro h
-    have ho := Nat.odd_iff.mp hpo
-    omega
+    rw [hidx, ← hj, mul_assoc, Nat.mul_div_cancel_left _ (by decide)]
+  have hQp := prime_not_dvd_unit_param L hQ hp
+  have hpne := (Nat.coprime_primes hp Nat.prime_two).mp (Nat.coprime_two_right.mpr hpo)
   have hQDp : ¬ (p : ℤ) ∣ 2 * L.q * D := by
     have hprime := Nat.prime_iff_prime_int.mp hp
-    intro h
-    rcases hprime.dvd_mul.mp h with h | h
-    · rcases hprime.dvd_mul.mp h with h | h
-      · exact hpne ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp
-          (Int.natCast_dvd_natCast.mp h))
-      · exact hQp h
-    · exact (hprime.coprime_iff_not_dvd.mp hDp) h
+    have hp₂ : ¬ (p : ℤ) ∣ 2 := fun h =>
+      hpne ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (Int.natCast_dvd_natCast.mp h))
+    exact hprime.not_dvd_mul (hprime.not_dvd_mul hp₂ hQp) (hprime.coprime_iff_not_dvd.mp hDp)
   have hprimeU := (lucasRankOfAppearance_properties L).2.2.2.1 p hp hQDp
   have hprimeV (h : jacobiSym L.q p = -1) : (p : ℤ) ∣ lucasV L j := by
     have hdiv := (lucasRankOfAppearance_properties L).2.1 p hp
       hpne hQp
     change (p : ℤ) ∣ lucasU L m at hdiv
-    rw [hj, ← two_mul, (lucasU_two_mul_and_lucasU_dvd L).1] at hdiv
+    rw [← hj, (lucasU_two_mul_and_lucasU_dvd L).1] at hdiv
     apply ((Nat.prime_iff_prime_int.mp hp).dvd_mul.mp hdiv).resolve_left
-    rw [← hj']
-    change ¬ (p : ℤ) ∣ lucasU L (m / 2)
     exact fun hv => (by decide : (-1 : ℤ) ≠ 1) (h.symm.trans (hprimeU.mp hv))
   have hQN : jacobiSym L.q N = jacobiSym L.q p := by
     apply jacobi_modEq hNo hpo
-    rcases hQ with h | h <;> rw [h] <;> norm_num
-    all_goals
-      have hm4 : 4 ∣ 2 * m := ⟨j, by rw [hj]; ring⟩
-      simpa only [mul_one] using (Nat.ModEq.refl p).mul (hMmod.of_dvd hm4)
+    have hm4 : 4 ∣ 2 * m := Nat.mul_dvd_mul_left 2 hm₂
+    rw [show L.q.natAbs = 1 by rcases hQ with h | h <;> simp [h], mul_one]
+    simpa only [mul_one] using (Nat.ModEq.refl p).mul (hMmod.of_dvd hm4)
   have hhalfdiv := lucasU_dvd_and_lucasV_dvd_of_dvd L j _
     (hhalf ▸ dvd_mul_right j (1 + 2 * p * x))
   have hcop : IsCoprime (p : ℤ) M := by simpa using hpc
@@ -858,24 +820,15 @@ private lemma frobenius_of_progression_factor (L : LucasSequenceParams)
   · refine ⟨hNo, hN₀, hNp, Int.isCoprime_iff_gcd_eq_one.mp (hQu.mul_right hD), ?_, ?_⟩
     · intro h
       have hh := hQN.symm.trans h
-      have hp' : (p : ℤ) ∣ lucasU L j := by
-        rw [← hj']
-        exact hprimeU.mpr hh
-      have hM' := hu hh
-      change (M : ℤ) ∣ lucasU L (m / 2) at hM'
-      rw [hj'] at hM'
-      simpa only [N, Nat.cast_mul] using (hcop.mul_dvd hp' hM').trans hhalfdiv.1
+      simpa only [N, Nat.cast_mul] using (hcop.mul_dvd (hprimeU.mpr hh) (hu hh)).trans hhalfdiv.1
     · intro h
       have hh := hQN.symm.trans h
-      have hM' := hv hh
-      change (M : ℤ) ∣ lucasV L (m / 2) at hM'
-      rw [hj'] at hM'
       have hodd : Odd (lucasPseudoprimeIndex L N / 2 / j) := by
         have hj₀ : 0 < j := by omega
         rw [hhalf, Nat.mul_div_cancel_left _ hj₀]
         exact ⟨p * x, by ring⟩
       simpa only [N, Nat.cast_mul] using
-        (hcop.mul_dvd (hprimeV hh) hM').trans (hhalfdiv.2 hodd)
+        (hcop.mul_dvd (hprimeV hh) (hv hh)).trans (hhalfdiv.2 hodd)
   · exact ⟨hNo, hN₀, hNp, Int.isCoprime_iff_gcd_eq_one.mp hQu.symm,
       (unit_jacobi L hQ hNo).symm ▸ Int.ModEq.refl _⟩
   · exact Int.isCoprime_iff_gcd_eq_one.mp ((hP.mul_right hQu).mul_right hD)
@@ -921,21 +874,15 @@ public theorem infinite_frobenius_pseudoprimes_modEq
     hAge.trans ((Nat.le_mul_of_pos_left A hb).trans (Nat.le_add_left _ _))
   have hc₀a : c₀ ≡ b [MOD a] := (hc₀A.of_dvd haA).trans hcmod
   have hcC := coprime_of_congr hc₀A hc
-  have hco : Odd c₀ := Nat.not_even_iff_odd.mp fun h =>
-    (Nat.prime_two.coprime_iff_not_dvd.mp (hcC.coprime_dvd_right h2A).symm)
-      (even_iff_two_dvd.mp h)
+  have hco : Odd c₀ := Nat.coprime_two_right.mp (hcC.coprime_dvd_right h2A)
   let ε := jacobiSym D c₀
   have hε : ε = 1 ∨ ε = -1 :=
     jacobiSym.eq_one_or_neg_one (Int.isCoprime_iff_gcd_eq_one.mp
       (coprime_int_of_natAbs (hcC.coprime_dvd_right ((dvd_mul_left _ 4).trans hDA))).symm)
   let k := ((c₀ : ℤ) - ε).toNat
-  have hk : (k : ℤ) = (c₀ : ℤ) - ε := Int.toNat_of_nonneg (by
-    rcases hε with h | h <;> rw [h] <;> omega)
-  have hk₀ : k ≠ 0 := by rcases hε with h | h <;> rw [h] at hk <;> omega
-  have hk₂ : 2 ∣ k := by
-    have hodd := Nat.odd_iff.mp hco
-    rcases hε with h | h <;> rw [h] at hk <;> omega
-  obtain ⟨v, u, hu, hku⟩ := Nat.exists_eq_two_pow_mul_odd hk₀
+  obtain ⟨hk, hk₀, hk₂⟩ : (k : ℤ) = (c₀ : ℤ) - ε ∧ 0 < k ∧ 2 ∣ k :=
+    signed_index_of_odd (by omega) hco hε
+  obtain ⟨v, u, hu, hku⟩ := Nat.exists_eq_two_pow_mul_odd hk₀.ne'
   have hv : 0 < v := by
     by_contra! hn
     have hzero : v = 0 := by omega
@@ -944,8 +891,7 @@ public theorem infinite_frobenius_pseudoprimes_modEq
   let C := A * 2 ^ (v + 1)
   have hC : 0 < C := by dsimp [C]; positivity
   have hAC : A ∣ C := dvd_mul_right _ _
-  have hcc : c₀.Coprime C := hcC.mul_right
-    ((Nat.prime_two.coprime_iff_not_dvd.mpr hco.not_two_dvd_nat).symm.pow_right _)
+  have hcc : c₀.Coprime C := hcC.mul_right ((Nat.coprime_two_right.mpr hco).pow_right _)
   obtain ⟨d, hdC, hd⟩ := Nat.exists_infinite_primes (C + 2)
   have hd₂ : d ≠ 2 := by omega
   let G := C * d ^ 2
@@ -959,11 +905,11 @@ public theorem infinite_frobenius_pseudoprimes_modEq
   have hds : d + 1 < s := by omega
   let T := d ^ 2 * s * r
   have hCT : C.Coprime T := by
-    have h (z : ℕ) (hz : z.Prime) (hcz : C < z) : C.Coprime z :=
-      (hz.coprime_iff_not_dvd.mpr (fun hz' => hcz.not_ge (Nat.le_of_dvd hC hz'))).symm
     have hCG' := Nat.le_of_dvd hG hCG
-    exact ((h d hd (by omega)).pow_right 2 |>.mul_right (h s hs (by omega))).mul_right
-      (h r hr (by omega))
+    have hd' := Nat.coprime_of_lt_prime hC.ne' (by omega) hd
+    have hs' := Nat.coprime_of_lt_prime hC.ne' (by omega) hs
+    have hr' := Nat.coprime_of_lt_prime hC.ne' (by omega) hr
+    exact ((hd'.symm.pow_right 2).mul_right hs'.symm).mul_right hr'.symm
   have hT : 1 < T := one_lt_mul_of_le_of_lt
     (Nat.one_le_of_lt (Nat.mul_pos (pow_pos hd.pos _) hs.pos)) hr.one_lt
   have hTo : Odd T := ((hd.odd_of_ne_two hd₂).pow |>.mul
@@ -976,27 +922,20 @@ public theorem infinite_frobenius_pseudoprimes_modEq
   have hpco := coprime_of_congr hpA hcC
   have hεp : jacobiSym D p = ε := jacobi_modEq hpo hco (hpA.of_dvd hDA)
   let m := lucasPseudoprimeIndex L p
-  have hm : (m : ℤ) = (p : ℤ) - ε := by
-    dsimp only [m, lucasPseudoprimeIndex]
-    change (((p : ℤ) - jacobiSym D p).toNat : ℤ) = _
-    rw [hεp, Int.toNat_of_nonneg (by rcases hε with h | h <;> rw [h] <;> omega)]
-  have hmT' : m ≡ T [MOD T ^ 2] := by simpa only [m, lucasPseudoprimeIndex, ← hεp] using hmT
+  have hmdef : m = ((p : ℤ) - ε).toNat := by rw [← hεp]; rfl
+  obtain ⟨hm, _, hmeven⟩ : (m : ℤ) = (p : ℤ) - ε ∧ 0 < m ∧ 2 ∣ m := by
+    rw [hmdef]
+    exact signed_index_of_odd hp.one_lt hpo hε
+  have hmT' : m ≡ T [MOD T ^ 2] := hmdef.symm ▸ hmT
   have hm₂ : m ≡ 2 ^ v * u [MOD 2 ^ (v + 1)] := by
-    have h := signed_index_congr (ε := ε)
-      (hpc₀.of_dvd (dvd_mul_left (2 ^ (v + 1)) A)) (by omega : 0 ≤ (p : ℤ) - ε)
-      (by omega : 0 ≤ (c₀ : ℤ) - ε)
-    change ((p : ℤ) - jacobiSym D p).toNat ≡ 2 ^ v * u [MOD 2 ^ (v + 1)]
-    rw [hεp, ← hku]
-    exact h
+    rw [hmdef, ← hku]
+    exact signed_index_congr (hpc₀.of_dvd (dvd_mul_left _ A)) (by omega) (by omega)
   obtain ⟨t, ht, htT, hmt⟩ := recover_index_factors hTo (by omega : 0 < T) hu hm₂ hmT'
   let W := s * r * t
   have hform : m = 2 ^ v * d ^ 2 * W := by rw [hmt]; dsimp [T, W]; ring
   have hhalf : m / 2 = 2 ^ (v - 1) * d ^ 2 * W := by
-    have hv' : (2 : ℕ) ^ v = 2 ^ (v - 1) * 2 := by
-      conv_lhs => rw [show v = v - 1 + 1 by omega, pow_succ]
-    rw [hform, hv']
-    have he : 2 ^ (v - 1) * 2 * d ^ 2 * W = (2 ^ (v - 1) * d ^ 2 * W) * 2 := by ring
-    rw [he, Nat.mul_div_cancel _ (by decide)]
+    rw [hform, ← Nat.pow_pred_mul hv, mul_comm _ 2, mul_assoc 2, mul_assoc 2,
+      Nat.mul_div_cancel_left _ (by decide)]
   have hWo : Odd W := ((hs.odd_of_ne_two (by omega)).mul
     (hr.odd_of_ne_two (by omega))).mul ht
   have hdW : d.Coprime W :=
@@ -1022,15 +961,8 @@ public theorem infinite_frobenius_pseudoprimes_modEq
   have hdm : d ∣ m := by
     rw [hform]
     exact (dvd_pow_self _ (by decide)).trans ((dvd_mul_left _ _).trans (dvd_mul_right _ _))
-  have hpm : ¬ p ∣ m := by
-    intro h
-    have hz := Int.natCast_dvd_natCast.mpr h
-    rw [hm] at hz
-    have hh : (p : ℤ) ∣ ε := by
-      simpa only [sub_sub_cancel] using dvd_sub (dvd_refl (p : ℤ)) hz
-    rcases hε with he | he <;> rw [he] at hh
-    · exact (Nat.prime_iff_prime_int.mp hp).not_dvd_one hh
-    · exact (Nat.prime_iff_prime_int.mp hp).not_dvd_one (dvd_neg.mp hh)
+  have hpm : ¬ p ∣ m := hp.coprime_iff_not_dvd.mp
+    (coprime_signed_shift hε (sub_eq_iff_eq_add.mp hm.symm))
   have hpdK : ¬ p ∣ d * K := fun h =>
     (hp.dvd_mul.mp h).elim (fun hl => hpm (hl.trans hdm)) (fun hl => hpm (hl.trans hKm))
   obtain ⟨i, hi, hpf, hrf⟩ := select_cyclotomic_factor L hQ hd hr hs hds hrs hrK hsK hK hp hpdK
@@ -1046,14 +978,9 @@ public theorem infinite_frobenius_pseudoprimes_modEq
     rw [hnj]
     exact (by decide : 2 < 2 * 2).trans_le (Nat.mul_le_mul hj hr.two_le)
   have hrj : ¬ r ∣ j := by
-    have hr₂ : r ≠ 2 := by omega
-    have hrd : r ≠ d := by omega
-    intro h
-    rcases hr.dvd_mul.mp h with h | h
-    · exact hrd ((Nat.prime_dvd_prime_iff_eq hr hd).mp (hr.dvd_of_dvd_pow h))
-    · rcases hr.dvd_mul.mp h with h | h
-      · exact hr₂ ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp (hr.dvd_of_dvd_pow h))
-      · exact (hr.coprime_iff_not_dvd.mp hrst) h
+    have hrd := (Nat.coprime_primes hr hd).mpr (by omega)
+    have hr₂ := Nat.coprime_two_right.mpr (hr.odd_of_ne_two (by omega))
+    exact hr.coprime_iff_not_dvd.mp ((hrd.pow_right i).mul_right ((hr₂.pow_right w).mul_right hrst))
   have hfg : lucasCyclotomic L n ≡ 1 [ZMOD G] := by
     rw [hnj]
     exact hperiod hr hrmod hrj hs (by omega) hsj hj
@@ -1081,8 +1008,7 @@ public theorem infinite_frobenius_pseudoprimes_modEq
     dsimp [G, C]
     exact mul_dvd_mul (dvd_mul_left _ _) (dvd_refl _)
   have hcop : (2 ^ (v + 1) * d ^ 2).Coprime W :=
-    ((Nat.prime_two.coprime_iff_not_dvd.mpr hWo.not_two_dvd_nat).pow_left _).mul_left
-      (hdW.pow_left _)
+    ((Nat.coprime_two_left.mpr hWo).pow_left _).mul_left (hdW.pow_left _)
   have hMm : M ≡ 1 [MOD 2 * m] := by
     have h := Nat.mod_lcm (hMG.of_dvd hModG) hMW
     rw [hcop.lcm_eq_mul] at h
@@ -1099,33 +1025,21 @@ public theorem infinite_frobenius_pseudoprimes_modEq
   have hMD := coprime_int_of_natAbs
     (hcM.coprime_dvd_right ((dvd_mul_left _ 4).trans (hDA.trans (hAC.trans hCG))))
   have habs := factor_dvd_lucas L hQ (by omega : 1 < n) hFo (j := m / 2)
+  have hn_dvd : n ∣ 2 ^ w * d ^ 2 * W := by
+    rw [mul_comm (2 ^ w) (d ^ 2), mul_assoc]
+    exact mul_dvd_mul (pow_dvd_pow d hi) (dvd_refl K)
   have hnU (h : jacobiSym L.q p = 1) : n ∣ m / 2 := by
-    have hw' : w = v - 1 := by simp [w, h]
-    rw [hhalf]
-    dsimp only [n, K]
-    rw [hw', mul_comm (2 ^ (v - 1)) (d ^ 2), mul_assoc (d ^ 2)]
-    exact mul_dvd_mul (pow_dvd_pow d hi) (dvd_refl _)
+    rw [hhalf, ← show w = v - 1 by simp [w, h]]
+    exact hn_dvd
   have hnV (h : jacobiSym L.q p = -1) : n ∣ 2 * (m / 2) ∧ ¬ n ∣ m / 2 := by
     have hw' : w = v := by simp [w, h]
-    have hdiv : 2 * (m / 2) = m := by
-      have hv' : (2 : ℕ) ^ v = 2 ^ (v - 1) * 2 := by
-        conv_lhs => rw [show v = v - 1 + 1 by omega, pow_succ]
-      rw [hhalf, hform, hv']
-      ring
     constructor
-    · rw [hdiv, hform]
-      dsimp only [n, K]
-      rw [hw', mul_comm (2 ^ v) (d ^ 2), mul_assoc (d ^ 2)]
-      exact mul_dvd_mul (pow_dvd_pow d hi) (dvd_refl _)
+    · rw [Nat.mul_div_cancel' hmeven, hform, ← hw']
+      exact hn_dvd
     · intro hnd
-      have h2n : 2 ^ v ∣ n := by
-        dsimp [n, K]
-        rw [hw']
-        exact (dvd_mul_right _ _).trans (dvd_mul_left _ _)
+      have h2n : 2 ^ v ∣ n := hw' ▸ ((dvd_mul_right (2 ^ w) W).trans (dvd_mul_left K (d ^ i)))
       have h := h2n.trans hnd
-      have hv' : (2 : ℕ) ^ v = 2 ^ (v - 1) * 2 := by
-        conv_lhs => rw [show v = v - 1 + 1 by omega, pow_succ]
-      rw [hhalf, hv', mul_assoc] at h
+      rw [hhalf, ← Nat.pow_pred_mul hv, mul_assoc] at h
       have ho : Odd (d ^ 2 * W) := (hd.odd_of_ne_two hd₂).pow.mul hWo
       exact ho.not_two_dvd_nat (Nat.dvd_of_mul_dvd_mul_left (by positivity) h)
   have hFrob : IsLucasFrobeniusPseudoprime L (p * M) :=
