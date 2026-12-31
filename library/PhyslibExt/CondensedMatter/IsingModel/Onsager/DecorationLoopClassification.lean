@@ -440,21 +440,10 @@ lemma ons_decLoopRootFinset_card_of_squarefree
     (S : Finset (ons_DecEdge L))
     (hexponent : ons_decLoopExponent L d = ons_finsetExponent S) :
     (ons_decLoopRootFinset L d).card = 2 * n := by
-  let f := fun k : Fin n ↦ ons_portEdge L (d k)
-  have hfinj : Function.Injective f :=
-    ons_decLoop_portEdge_injective_of_squarefree
-      L d hvalid S hexponent
-  have hdinj : Function.Injective d := by
-    intro i j hij
-    apply hfinj
-    exact congrArg (ons_portEdge L) hij
-  have hrevinj : Function.Injective
-      (fun k : Fin n ↦ ons_dartRev L (d k)) := by
-    intro i j hij
-    apply hdinj
-    have h := congrArg (ons_dartRev L) hij
-    rw [ons_dartRev_involutive, ons_dartRev_involutive] at h
-    exact h
+  have hdinj : Function.Injective d := .of_comp (f := ons_portEdge L)
+    (ons_decLoop_portEdge_injective_of_squarefree L d hvalid S hexponent)
+  have hrevinj : Function.Injective (fun k : Fin n ↦ ons_dartRev L (d k)) :=
+    (ons_dartRev_involutive L).injective.comp hdinj
   have hdisj : Disjoint (Finset.univ.image d)
       (Finset.univ.image (fun k ↦ ons_dartRev L (d k))) := by
     rw [Finset.disjoint_left]
@@ -463,12 +452,9 @@ lemma ons_decLoopRootFinset_card_of_squarefree
     obtain ⟨j, -, hj⟩ := Finset.mem_image.mp hdartRev
     exact ons_decLoop_dart_ne_rev_of_squarefree
       L d hvalid S hexponent i j hj.symm
-  unfold ons_decLoopRootFinset
-  rw [Finset.card_union_of_disjoint hdisj,
+  rw [ons_decLoopRootFinset, Finset.card_union_of_disjoint hdisj,
     Finset.card_image_of_injective _ hdinj,
-    Finset.card_image_of_injective _ hrevinj]
-  simp
-  omega
+    Finset.card_image_of_injective _ hrevinj, Finset.card_fin, two_mul]
 
 lemma ons_decSquarefreeLoop_root_edge_mem
     (L : ℕ) [Fact (2 < L)] (a b : Fin 2)
@@ -519,27 +505,11 @@ lemma ons_external_root_mem_decLoopRootFinset
   rw [ons_decLoopWalk_externalDarts L d hvalid,
     List.mem_toFinset, List.mem_ofFn] at hdart
   obtain ⟨k, hk⟩ := hdart
+  have hdk : d (-k) = dart := by simpa [ons_decGeometricLoopStates] using hk
+  simp only [ons_decLoopRootFinset, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and]
   rcases (ons_portEdge_eq_iff L root dart).mp hprojection with heq | heq
-  · unfold ons_decLoopRootFinset
-    apply Finset.mem_union.mpr
-    left
-    apply Finset.mem_image.mpr
-    refine ⟨-k, Finset.mem_univ _, ?_⟩
-    calc
-      d (-k) = dart := by
-        simpa [ons_decGeometricLoopStates] using hk
-      _ = root := heq
-  · unfold ons_decLoopRootFinset
-    apply Finset.mem_union.mpr
-    right
-    apply Finset.mem_image.mpr
-    refine ⟨-k, Finset.mem_univ _, ?_⟩
-    calc
-      ons_dartRev L (d (-k)) = ons_dartRev L dart := by
-        exact congrArg (ons_dartRev L)
-          (by simpa [ons_decGeometricLoopStates] using hk)
-      _ = root := by
-        rw [heq, ons_dartRev_involutive]
+  · exact Or.inl ⟨-k, hdk.trans heq⟩
+  · exact Or.inr ⟨-k, by rw [hdk, heq, ons_dartRev_involutive]⟩
 
 /-- The `2n` rotations of a loop and of its reversal, indexed by `Fin n ⊕ Fin n`. -/
 def ons_decLoopOrientation
@@ -582,46 +552,16 @@ lemma ons_decLoopOrientation_injective
     Function.Injective (ons_decLoopOrientation L d) := by
   have hport := ons_decLoop_portEdge_injective_of_squarefree
     L d hvalid S hexponent
+  have hne := ons_decLoop_dart_ne_rev_of_squarefree L d hvalid S hexponent
   intro x y hxy
   have hzero := congrFun hxy 0
-  cases x with
-  | inl i =>
-      cases y with
-      | inl j =>
-          have hij : i = j := by
-            apply hport
-            simpa [ons_decLoopOrientation, ons_rotate] using
-              congrArg (ons_portEdge L) hzero
-          subst j
-          rfl
-      | inr j =>
-          exfalso
-          have hbad : d i = ons_dartRev L (d (-j)) := by
-            simpa [ons_decLoopOrientation, ons_rotate, ons_loopRev] using hzero
-          exact ons_decLoop_dart_ne_rev_of_squarefree
-            L d hvalid S hexponent i (-j) hbad
-  | inr i =>
-      cases y with
-      | inl j =>
-          exfalso
-          have hbad : d j = ons_dartRev L (d (-i)) := by
-            simpa [ons_decLoopOrientation, ons_rotate, ons_loopRev] using hzero.symm
-          exact ons_decLoop_dart_ne_rev_of_squarefree
-            L d hvalid S hexponent j (-i) hbad
-      | inr j =>
-          have hrev : d (-i) = d (-j) := by
-            have h := congrArg (ons_dartRev L) hzero
-            simp only [ons_decLoopOrientation, ons_rotate, ons_loopRev,
-              zero_add] at h
-            rw [ons_dartRev_involutive, ons_dartRev_involutive] at h
-            exact h
-          have hneg : -i = -j := by
-            apply hport
-            exact congrArg (ons_portEdge L) hrev
-          have hij : i = j := by
-            simpa using congrArg Neg.neg hneg
-          subst j
-          rfl
+  rcases x with i | i <;> rcases y with j | j <;>
+    simp only [ons_decLoopOrientation, ons_rotate, ons_loopRev, zero_add] at hzero
+  · exact congrArg Sum.inl (hport (congrArg (ons_portEdge L) hzero))
+  · exact (hne i (-j) hzero).elim
+  · exact (hne j (-i) hzero.symm).elim
+  · have hrev := (ons_dartRev_involutive L).injective hzero
+    exact congrArg Sum.inr (neg_injective (hport (congrArg (ons_portEdge L) hrev)))
 
 lemma ons_decSquarefreeLoopFinset_card_le
     (L : ℕ) [Fact (2 < L)] (a b : Fin 2)
@@ -629,28 +569,15 @@ lemma ons_decSquarefreeLoopFinset_card_le
     {d : Fin n → ons_Dart L}
     (hd : d ∈ ons_decSquarefreeLoopFinset (n := n) L a b S) :
     (ons_decSquarefreeLoopFinset (n := n) L a b S).card ≤ 2 * n := by
-  let loops := ons_decSquarefreeLoopFinset (n := n) L a b S
-  let roots := loops.image (fun e ↦ e 0)
-  have hcardRoots : roots.card = loops.card := by
-    apply Finset.card_image_of_injOn
-    exact ons_decSquarefreeLoop_eval_zero_injective L a b S
-  rw [ons_mem_decSquarefreeLoopFinset] at hd
-  let hvalid := ons_decLoop_valid_of_scalar_ne_zero L ons_turnRoot
-    (ons_spinPhase L a) (ons_spinPhase L b) d hd.2
-  have hsubset : roots ⊆ ons_decLoopRootFinset L d := by
-    intro root hroot
-    obtain ⟨e, he, rfl⟩ := Finset.mem_image.mp hroot
-    apply ons_external_root_mem_decLoopRootFinset
-      L d hvalid S hd.1 (e 0)
-    apply ons_decSquarefreeLoop_root_edge_mem L a b S
-    exact he
-  calc
-    (ons_decSquarefreeLoopFinset (n := n) L a b S).card = roots.card := by
-      exact hcardRoots.symm
-    _ ≤ (ons_decLoopRootFinset L d).card :=
-      Finset.card_le_card hsubset
-    _ = 2 * n := ons_decLoopRootFinset_card_of_squarefree
-      L d hvalid S hd.1
+  rw [← Finset.card_image_of_injOn (ons_decSquarefreeLoop_eval_zero_injective L a b S)]
+  have hd' := (ons_mem_decSquarefreeLoopFinset L a b S d).mp hd
+  have hvalid := ons_decLoop_valid_of_scalar_ne_zero L ons_turnRoot
+    (ons_spinPhase L a) (ons_spinPhase L b) d hd'.2
+  rw [← ons_decLoopRootFinset_card_of_squarefree L d hvalid S hd'.1]
+  refine Finset.card_le_card fun root hroot ↦ ?_
+  obtain ⟨e, he, rfl⟩ := Finset.mem_image.mp hroot
+  exact ons_external_root_mem_decLoopRootFinset L d hvalid S hd'.1 (e 0)
+    (ons_decSquarefreeLoop_root_edge_mem L a b S he)
 
 lemma ons_decSquarefreeLoopFinset_card_ge
     (L : ℕ) [Fact (2 < L)] (a b : Fin 2)
@@ -693,32 +620,19 @@ lemma ons_decLoopRootFinset_mem_external
     (root : ons_Dart L) :
     root ∈ ons_decLoopRootFinset L d ↔
       s(root, ons_dartRev L root) ∈ S := by
-  constructor
-  · intro hroot
-    unfold ons_decLoopRootFinset at hroot
-    rw [Finset.mem_union] at hroot
-    rcases hroot with hroot | hroot
-    · obtain ⟨k, -, rfl⟩ := Finset.mem_image.mp hroot
-      let q := ons_decLoopWalk L d hvalid
-      have hmem : d k ∈ ons_decWalkExternalDarts q := by
-        rw [ons_decLoopWalk_externalDarts L d hvalid, List.mem_ofFn]
-        exact ⟨-k, by simp [ons_decGeometricLoopStates]⟩
-      have hedge := ons_externalEdge_mem_edges_of_mem_decWalkExternalDarts q hmem
-      rw [← ons_decLoopWalk_edges_toFinset_of_squarefree
-        L d hvalid S hexponent]
-      exact List.mem_toFinset.mpr hedge
-    · obtain ⟨k, -, rfl⟩ := Finset.mem_image.mp hroot
-      rw [ons_dartRev_involutive, Sym2.eq_swap]
-      let q := ons_decLoopWalk L d hvalid
-      have hmem : d k ∈ ons_decWalkExternalDarts q := by
-        rw [ons_decLoopWalk_externalDarts L d hvalid, List.mem_ofFn]
-        exact ⟨-k, by simp [ons_decGeometricLoopStates]⟩
-      have hedge := ons_externalEdge_mem_edges_of_mem_decWalkExternalDarts q hmem
-      rw [← ons_decLoopWalk_edges_toFinset_of_squarefree
-        L d hvalid S hexponent]
-      exact List.mem_toFinset.mpr hedge
-  · exact ons_external_root_mem_decLoopRootFinset
-      L d hvalid S hexponent root
+  refine ⟨fun hroot ↦ ?_, ons_external_root_mem_decLoopRootFinset L d hvalid S hexponent root⟩
+  have key (k : Fin n) : s(d k, ons_dartRev L (d k)) ∈ S := by
+    rw [← ons_decLoopWalk_edges_toFinset_of_squarefree L d hvalid S hexponent]
+    refine List.mem_toFinset.mpr
+      (ons_externalEdge_mem_edges_of_mem_decWalkExternalDarts _ ?_)
+    rw [ons_decLoopWalk_externalDarts L d hvalid, List.mem_ofFn]
+    exact ⟨-k, by simp [ons_decGeometricLoopStates]⟩
+  simp only [ons_decLoopRootFinset, Finset.mem_union, Finset.mem_image, Finset.mem_univ,
+    true_and] at hroot
+  obtain ⟨k, rfl⟩ | ⟨k, rfl⟩ := hroot
+  · exact key k
+  · rw [ons_dartRev_involutive, Sym2.eq_swap]
+    exact key k
 
 lemma ons_decSquarefreeLoop_length_unique
     (L : ℕ) [Fact (2 < L)] (a b : Fin 2)
@@ -765,42 +679,11 @@ lemma ons_decSquarefreeLoop_scalar_eq
       ons_decLoopScalar L ons_turnRoot
         (ons_spinPhase L a) (ons_spinPhase L b) e := by
   rw [ons_mem_decSquarefreeLoopFinset] at hd he
-  let hdvalid := ons_decLoop_valid_of_scalar_ne_zero L ons_turnRoot
-    (ons_spinPhase L a) (ons_spinPhase L b) d hd.2
-  let hevalid := ons_decLoop_valid_of_scalar_ne_zero L ons_turnRoot
-    (ons_spinPhase L a) (ons_spinPhase L b) e he.2
-  have horiginal :
-      ons_walkOriginalEdges (ons_decLoopWalk L d hdvalid) =
-        ons_walkOriginalEdges (ons_decLoopWalk L e hevalid) := by
-    apply ons_walkOriginalEdges_eq_of_edges_toFinset_eq
-    rw [ons_decLoopWalk_edges_toFinset_of_squarefree
-        L d hdvalid S hd.1,
-      ons_decLoopWalk_edges_toFinset_of_squarefree
-        L e hevalid S he.1]
-  have hhomology :
-      ons_evenHomology L
-          (ons_walkOriginalEdges (ons_decLoopWalk L d hdvalid)) =
-        ons_evenHomology L
-          (ons_walkOriginalEdges (ons_decLoopWalk L e hevalid)) :=
-    congrArg (ons_evenHomology L) horiginal
-  have hdscalar := ons_decLoopScalar_eq_neg_spinCharacter_of_squarefree
-    L a b d S hd.1 hd.2
-  have hescalar := ons_decLoopScalar_eq_neg_spinCharacter_of_squarefree
-    L a b e S he.1 he.2
-  calc
-    ons_decLoopScalar L ons_turnRoot
-        (ons_spinPhase L a) (ons_spinPhase L b) d =
-        -((ons_spinCharacter a b
-          (ons_evenHomology L
-            (ons_walkOriginalEdges (ons_decLoopWalk L d hdvalid))) : ℂ)) := by
-      simpa only [hdvalid] using hdscalar
-    _ = -((ons_spinCharacter a b
-          (ons_evenHomology L
-            (ons_walkOriginalEdges (ons_decLoopWalk L e hevalid))) : ℂ)) := by
-      rw [hhomology]
-    _ = ons_decLoopScalar L ons_turnRoot
-        (ons_spinPhase L a) (ons_spinPhase L b) e := by
-      simpa only [hevalid] using hescalar.symm
+  rw [ons_decLoopScalar_eq_neg_spinCharacter_of_squarefree L a b d S hd.1 hd.2,
+    ons_decLoopScalar_eq_neg_spinCharacter_of_squarefree L a b e S he.1 he.2,
+    ons_walkOriginalEdges_eq_of_edges_toFinset_eq _ _
+      ((ons_decLoopWalk_edges_toFinset_of_squarefree L d _ S hd.1).trans
+        (ons_decLoopWalk_edges_toFinset_of_squarefree L e _ S he.1).symm)]
 
 /-- For `2 < L`, `n ≠ 0`, spin indices `a b : Fin 2`, an edge finset `S`, and a dart sequence
 `e : Fin n → ons_Dart L`, selecting the scalar by exponent `ons_finsetExponent S` gives the same
@@ -894,34 +777,9 @@ lemma ons_decFormalLogCoeff_squarefree_of_mem
   unfold ons_decFormalLogCoeff
   rw [Finset.sum_eq_single r]
   · rw [ons_decSquarefreeLoop_bucket_sum L a b S hd]
-    have hscalar := ons_decLoopScalar_eq_neg_spinCharacter_of_squarefree
-      L a b d S hddata.1 hddata.2
-    have hscalar' :
-        ons_decLoopScalar L ons_turnRoot
-            (ons_spinPhase L a) (ons_spinPhase L b) d =
-          -((ons_spinCharacter a b
-            (ons_evenHomology L
-              (ons_walkOriginalEdges
-                (ons_decLoopWalk L d hvalid))) : ℂ)) := by
-      simpa only [hvalid] using hscalar
-    calc
-      (-(2 * ((r + 1 : ℕ) : ℂ) *
-            ons_decLoopScalar L ons_turnRoot
-              (ons_spinPhase L a) (ons_spinPhase L b) d /
-            ((r : ℂ) + 1))) / 2 =
-          -ons_decLoopScalar L ons_turnRoot
-            (ons_spinPhase L a) (ons_spinPhase L b) d := by
-        push_cast
-        field_simp
-      _ = -(-((ons_spinCharacter a b
-            (ons_evenHomology L
-              (ons_walkOriginalEdges
-                (ons_decLoopWalk L d hvalid))) : ℂ))) :=
-        congrArg Neg.neg hscalar'
-      _ = (ons_spinCharacter a b
-            (ons_evenHomology L
-              (ons_walkOriginalEdges
-                (ons_decLoopWalk L d hvalid))) : ℂ) := by ring
+    rw [ons_decLoopScalar_eq_neg_spinCharacter_of_squarefree L a b d S hddata.1 hddata.2]
+    push_cast
+    field_simp
   · intro r' hr' hne
     apply div_eq_zero_iff.mpr
     left

@@ -84,101 +84,39 @@ lemma ons_decorated_split_cycle_at_external
     exact ⟨i, Finset.mem_univ i, hedge⟩
   have hCmem : C ∈ evenSubgraphs (ons_decGraph L) :=
     ons_cycle_edges_evenSubgraph (ons_decGraph L) (p i) (hpcycle i)
-  let Rfin := symmDiff D.1 C
-  have hRsubD : Rfin ⊆ D.1 := by
-    intro edge hedge
-    change edge ∈ symmDiff D.1 C at hedge
-    rw [Finset.mem_symmDiff] at hedge
-    rcases hedge with hedge | hedge
-    · exact hedge.1
-    · exact (hedge.2 (hCD hedge.1)).elim
-  have hDdata : D.1 ⊆ (ons_decGraph L).edgeFinset ∧
-      IsEvenSubgraph D.1 := by
-    have hmem : D.1 ∈
-        (ons_decGraph L).edgeFinset.powerset.filter IsEvenSubgraph := by
-      simpa only [evenSubgraphs] using D.2
-    have hdata := Finset.mem_filter.mp hmem
-    exact ⟨Finset.mem_powerset.mp hdata.1, hdata.2⟩
-  have hCdata : C ⊆ (ons_decGraph L).edgeFinset ∧
-      IsEvenSubgraph C := by
-    have hmem : C ∈
-        (ons_decGraph L).edgeFinset.powerset.filter IsEvenSubgraph := by
-      simpa only [evenSubgraphs] using hCmem
-    have hdata := Finset.mem_filter.mp hmem
-    exact ⟨Finset.mem_powerset.mp hdata.1, hdata.2⟩
-  have hRmem : Rfin ∈ evenSubgraphs (ons_decGraph L) := by
-    simpa [evenSubgraphs] using
-      (show Rfin ⊆ (ons_decGraph L).edgeFinset ∧ IsEvenSubgraph Rfin from
-        ⟨hRsubD.trans hDdata.1,
-          isEvenSubgraph_symmDiff hDdata.2 hCdata.2⟩)
-  let R : ons_DecoratedEvenSubgraph L := ⟨Rfin, hRmem⟩
-  have hsplit : D.1 = C ∪ Rfin := by
-    ext edge
-    by_cases heC : edge ∈ C
-    · have heD := hCD heC
-      simp [Rfin, heC, heD]
-    · simp only [Finset.mem_union, heC, false_or]
-      change edge ∈ D.1 ↔ edge ∈ symmDiff D.1 C
-      rw [Finset.mem_symmDiff]
-      tauto
-  have hdisj : Disjoint C Rfin := by
-    rw [Finset.disjoint_left]
-    intro edge heC heR
-    change edge ∈ symmDiff D.1 C at heR
-    rw [Finset.mem_symmDiff] at heR
-    rcases heR with heR | heR
-    · exact heR.2 heC
-    · exact heR.2 (hCD heC)
-  have hcountD (v : ons_Dart L)
-      (hv : s(d, ons_dartRev L d) ∈ D.1)
-      (hvend : v = d ∨ v = ons_dartRev L d) :
-      incCount D.1 v = 2 := by
-    rcases incCount_eq_zero_or_two_of_trivalent (ons_decGraph L)
-        (ons_decGraph_degree_le_three L) D.1 D.2 v with hzero | htwo
-    · have hpos : 0 < incCount D.1 v := by
-        unfold incCount
-        apply Finset.card_pos.mpr
-        refine ⟨s(d, ons_dartRev L d), Finset.mem_filter.mpr ⟨hv, ?_⟩⟩
-        rcases hvend with rfl | rfl <;> simp
-      omega
-    · exact htwo
-  have hcountC (v : ons_Dart L)
-      (hvend : v = d ∨ v = ons_dartRev L d) :
-      incCount C v = 2 := by
-    rcases incCount_eq_zero_or_two_of_trivalent (ons_decGraph L)
-        (ons_decGraph_degree_le_three L) C hCmem v with hzero | htwo
-    · have hpos : 0 < incCount C v := by
-        unfold incCount
-        apply Finset.card_pos.mpr
-        refine ⟨s(d, ons_dartRev L d), Finset.mem_filter.mpr ⟨hdi, ?_⟩⟩
-        rcases hvend with rfl | rfl <;> simp
-      omega
-    · exact htwo
-  have hcountR (v : ons_Dart L)
-      (hvend : v = d ∨ v = ons_dartRev L d) :
-      incCount Rfin v = 0 := by
-    have hsum : incCount (C ∪ Rfin) v = incCount C v + incCount Rfin v := by
+  have hdisj : Disjoint C (D.1 \ C) := Finset.disjoint_sdiff
+  have hRmem : D.1 \ C ∈ evenSubgraphs (ons_decGraph L) := by
+    have hD := D.2
+    simp only [evenSubgraphs, Finset.mem_filter, Finset.mem_powerset] at hD hCmem ⊢
+    exact ⟨Finset.sdiff_subset.trans hD.1,
+      symmDiff_of_ge hCD ▸ isEvenSubgraph_symmDiff hD.2 hCmem.2⟩
+  have hcount (F : Finset (Sym2 (ons_Dart L))) (hF : F ∈ evenSubgraphs (ons_decGraph L))
+      (hdF : s(d, ons_dartRev L d) ∈ F) (v : ons_Dart L)
+      (hvend : v ∈ s(d, ons_dartRev L d)) : incCount F v = 2 :=
+    (incCount_eq_zero_or_two_of_trivalent (ons_decGraph L)
+      (ons_decGraph_degree_le_three L) F hF v).resolve_left
+      (Finset.card_ne_zero_of_mem (Finset.mem_filter.mpr ⟨hdF, hvend⟩))
+  have hcountR (v : ons_Dart L) (hvend : v ∈ s(d, ons_dartRev L d)) :
+      incCount (D.1 \ C) v = 0 := by
+    have hsum : incCount (C ∪ D.1 \ C) v = incCount C v + incCount (D.1 \ C) v := by
       rw [incCount, Finset.filter_union, Finset.card_union_of_disjoint
         (hdisj.mono (Finset.filter_subset _ _) (Finset.filter_subset _ _))]
       rfl
-    rw [← hsplit, hcountD v hd hvend, hcountC v hvend] at hsum
+    rw [Finset.union_sdiff_of_subset hCD, hcount _ D.2 hd v hvend,
+      hcount _ hCmem hdi v hvend] at hsum
     omega
   have hcountRSupport (v : ons_Dart L) (hvq : v ∈ q.support) :
-      incCount Rfin v = 0 := by
+      incCount (D.1 \ C) v = 0 := by
     have hvpi : v ∈ (p i).toSubgraph.verts := by
       rw [SimpleGraph.Walk.mem_verts_toSubgraph]
       rw [q.mem_support_iff_exists_mem_edges_of_not_nil hqcycle.not_nil] at hvq
       obtain ⟨edge, hedgeq, hvedge⟩ := hvq
-      apply (p i).mem_support_of_mem_edges
-      · apply List.mem_toFinset.mp
-        rw [← hqedges]
-        exact List.mem_toFinset.mpr hedgeq
-      · exact hvedge
+      exact (p i).mem_support_of_mem_edges
+        (List.mem_toFinset.mp (hqedges ▸ List.mem_toFinset.mpr hedgeq)) hvedge
     unfold incCount
-    rw [Finset.card_eq_zero]
-    rw [Finset.filter_eq_empty_iff]
+    rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     intro edge hedgeR hvedge
-    have hedgeD : edge ∈ D.1 := hRsubD hedgeR
+    obtain ⟨hedgeD, hedgeC⟩ := Finset.mem_sdiff.mp hedgeR
     rw [hcover, Finset.mem_biUnion] at hedgeD
     obtain ⟨j, -, hedgej⟩ := hedgeD
     have hvpj : v ∈ (p j).toSubgraph.verts := by
@@ -187,16 +125,15 @@ lemma ons_decorated_split_cycle_at_external
         (List.mem_toFinset.mp hedgej) hvedge
     by_cases hij : i = j
     · subst j
-      exact (Finset.disjoint_left.mp hdisj) hedgej hedgeR
+      exact hedgeC hedgej
     · exact (Set.disjoint_left.mp
         (hvertDisj (Finset.mem_univ i) (Finset.mem_univ j) hij)) hvpi hvpj
-  refine ⟨q, R, hqcycle, hqsnd, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa [R, C, hqedges] using hsplit
-  · simpa [R, C, hqedges] using hdisj
-  · intro v hv
-    exact hcountRSupport v hv
-  · exact hcountR d (Or.inl rfl)
-  · exact hcountR (ons_dartRev L d) (Or.inr rfl)
+  refine ⟨q, ⟨D.1 \ C, hRmem⟩, hqcycle, hqsnd, ?_, ?_, hcountRSupport,
+    hcountR d (Sym2.mem_mk_left _ _), hcountR _ (Sym2.mem_mk_right _ _)⟩
+  · rw [hqedges]
+    exact (Finset.union_sdiff_of_subset hCD).symm
+  · rw [hqedges]
+    exact hdisj
 
 lemma ons_cycle_vertices_disjoint_of_incCount_zero
     {V : Type*} [DecidableEq V] (G : SimpleGraph V)
