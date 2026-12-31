@@ -19,6 +19,7 @@ Aggregate-combine graph neural networks and the decidability of satisfiability a
 - [Local modal formulas with two-hop Presburger quantifiers](local-two-hop-presburger-formulas.md)
 - [Local ReLU GNNs express local two-hop formulas](two-hop-formulas-in-local-relu-gnns.md)
 - [Universal satisfiability of local ReLU GNNs is undecidable](universal-satisfiability-of-local-relu-gnns.md)
+- [CM2 halting reduces to universal satisfiability of flat two-hop formulas on undirected graphs](cm2-halting-to-flat-two-hop-formulas-on-undirected-graphs.md)
 - [Universal satisfiability of local ReLU GNNs is undecidable over undirected graphs](universal-satisfiability-of-local-relu-gnns-on-undirected-graphs.md)
 - [Modal formulas with local and global Presburger counts](modal-presburger-counts.md)
 - [Finite satisfiability with global Presburger counts is undecidable](finite-satisfiability-of-modal-presburger-counts.md)
