@@ -55,62 +55,54 @@ private def level (x a y b t : ℝ) : ℝ := a + (t - x) * ((b - a) / (y - x))
 private def tile (x a y b : ℝ) : Set ℂ :=
   {z | z.re ∈ Icc x y ∧ |z.im| ≤ level x a y b z.re}
 
-private theorem level_mix {x a y b t : ℝ} (h : x < y) :
-    level x a y b t = (1 - (t - x) / (y - x)) * a + (t - x) / (y - x) * b := by
-  dsimp [level]
-  field_simp [ne_of_gt (sub_pos.mpr h)]
+/-- For `x < y` and any real `t`, the interpolated height at `t` is
+`((y - t) * a + (t - x) * b) / (y - x)`. -/
+private theorem level_eq {x a y b t : ℝ} (h : x < y) :
+    level x a y b t = ((y - t) * a + (t - x) * b) / (y - x) := by
+  unfold level
+  field_simp [(sub_pos.mpr h).ne']
   ring
-
-private theorem weights {x y t : ℝ} (h : x < y) (ht : t ∈ Icc x y) :
-    (t - x) / (y - x) ∈ Icc (0 : ℝ) 1 :=
-  ⟨div_nonneg (sub_nonneg.mpr ht.1) (sub_nonneg.mpr h.le),
-    (div_le_one (sub_pos.mpr h)).2 (by linarith [ht.2])⟩
 
 private theorem level_nonneg {x a y b t : ℝ} (h : x < y) (ha : 0 ≤ a) (hb : 0 ≤ b)
     (ht : t ∈ Icc x y) : 0 ≤ level x a y b t := by
-  rw [level_mix h]
-  have hw := weights h ht
-  positivity [hw.1, sub_nonneg.mpr hw.2]
+  rw [level_eq h]
+  exact div_nonneg (add_nonneg (mul_nonneg (sub_nonneg.mpr ht.2) ha)
+    (mul_nonneg (sub_nonneg.mpr ht.1) hb)) (sub_nonneg.mpr h.le)
+
+/-- For `x < y` and `t ∈ [x, y]`, if the line `s ↦ m * s + c` is at least `a` at `x` and at least
+`b` at `y`, then at `t` it is at least the height interpolated from `a` and `b`. -/
+private theorem level_le {x a y b m c t : ℝ} (h : x < y) (ht : t ∈ Icc x y)
+    (h₀ : a ≤ m * x + c) (h₁ : b ≤ m * y + c) : level x a y b t ≤ m * t + c := by
+  rw [level_eq h, div_le_iff₀ (sub_pos.mpr h)]
+  linarith only [mul_le_mul_of_nonneg_left h₀ (sub_nonneg.mpr ht.2),
+    mul_le_mul_of_nonneg_left h₁ (sub_nonneg.mpr ht.1)]
 
 private theorem tile_affine {x a y b A B C : ℝ} (h : x < y)
     (hl : |B| * a ≤ A * x + C) (hr : |B| * b ≤ A * y + C) {z : ℂ}
     (hz : z ∈ tile x a y b) : 0 ≤ A * z.re + B * z.im + C := by
-  let w := (z.re - x) / (y - x)
-  obtain ⟨hw₀, hw₁⟩ := weights h hz.1
-  have he : z.re = (1 - w) * x + w * y := by
-    dsimp [w]
-    field_simp [ne_of_gt (sub_pos.mpr h)]
-    ring
-  have h₁ := mul_le_mul_of_nonneg_left hl (show 0 ≤ 1 - w from sub_nonneg.mpr hw₁)
-  have h₂ := mul_le_mul_of_nonneg_left hr (show 0 ≤ w from hw₀)
-  have hlevel : level x a y b z.re = (1 - w) * a + w * b := level_mix h
-  have h₃ := mul_le_mul_of_nonneg_left hz.2 (abs_nonneg B)
-  rw [← abs_mul, hlevel] at h₃
-  have habs := neg_le_abs (B * z.im)
-  rw [he]
-  linarith only [h₁, h₂, h₃, habs]
+  have h₁ := mul_le_mul_of_nonneg_left hz.2 (abs_nonneg B)
+  rw [← abs_mul, show |B| * level x a y b z.re = level x (|B| * a) y (|B| * b) z.re by
+    unfold level; ring] at h₁
+  linarith only [h₁, level_le h hz.1 hl hr, neg_le_abs (B * z.im)]
 
-private theorem tile_regular {x a y b : ℝ} (h : x < y) (ha : 0 ≤ a) (hb : 0 ≤ b) :
+/-- For `x < y` and a nonnegative left height `a`, the tile is closed and connected.
+The right height `b` is arbitrary. -/
+private theorem tile_regular {x a y b : ℝ} (h : x < y) (ha : 0 ≤ a) :
     IsClosed (tile x a y b) ∧ IsConnected (tile x a y b) := by
   have hc : Continuous (level x a y b) := by unfold level; fun_prop
   refine ⟨(isClosed_Icc.preimage Complex.continuous_re).inter
-    (isClosed_le Complex.continuous_im.abs (hc.comp Complex.continuous_re)), ?_⟩
-  let f (p : ℝ × ℝ) : ℂ := Complex.equivRealProdCLM.symm
-    (p.1, max (-level x a y b p.1) (min (level x a y b p.1) p.2))
-  have hf : Continuous f := by unfold f; fun_prop
-  have he : f '' (Icc x y ×ˢ (univ : Set ℝ)) = tile x a y b := by
-    ext z
-    constructor
-    · rintro ⟨⟨t, u⟩, ⟨ht, -⟩, rfl⟩
-      refine ⟨ht, abs_le.mpr ⟨le_max_left .., max_le ?_ (min_le_left ..)⟩⟩
-      exact neg_le_self (level_nonneg h ha hb ht)
-    · intro hz
-      obtain ⟨hl, hu⟩ := abs_le.mp hz.2
-      exact ⟨(z.re, z.im), ⟨hz.1, mem_univ _⟩, Complex.ext rfl (by
-        change max _ (min _ _) = _
-        rw [min_eq_right hu, max_eq_right hl])⟩
-  rw [← he]
-  exact ((isConnected_Icc h.le).prod isConnected_univ).image _ hf.continuousOn
+    (isClosed_le Complex.continuous_im.abs (hc.comp Complex.continuous_re)),
+    Convex.isConnected (fun z hz w hw s t hs ht hst ↦ ?_)
+      ⟨x, ⟨le_rfl, h.le⟩, by simpa [level] using ha⟩⟩
+  refine ⟨by simpa using convex_Icc x y hz.1 hw.1 hs ht hst, ?_⟩
+  have e : level x a y b (s * z.re + t * w.re) =
+      s * level x a y b z.re + t * level x a y b w.re := by
+    unfold level
+    linear_combination (x * ((b - a) / (y - x)) - a) * hst
+  simpa [e, abs_mul, abs_of_nonneg hs, abs_of_nonneg ht] using
+    (abs_add_le (s * z.im) (t * w.im)).trans (add_le_add
+      (by simpa [abs_mul, abs_of_nonneg hs] using mul_le_mul_of_nonneg_left hz.2 hs)
+      (by simpa [abs_mul, abs_of_nonneg ht] using mul_le_mul_of_nonneg_left hw.2 ht))
 
 private theorem tile_area {x a y b : ℝ} (h : x < y) (ha : 0 ≤ a) (hb : 0 ≤ b) :
     ENNReal.ofReal ((y - x) * (a + b)) ≤ volume (tile x a y b) := by
@@ -173,28 +165,21 @@ private theorem upper_half {z : ℂ} {d : ℝ} (hz : z ∈ corridor) (hb : z.im 
     exact ⟨by linarith, by linarith, by linarith, by linarith⟩
 
 private theorem blend_in_channel {d : ℝ} {p q : Pose} {K : Set ℂ} (hrot : p.1 = q.1)
-    (h : ∀ z ∈ K, (place p z).re ∈ Icc 0 1 ∧ (place p z).im ∈ Icc 0 (2 + d))
-    (h' : ∀ z ∈ K, (place q z).re ∈ Icc 0 1 ∧ (place q z).im ∈ Icc 0 (2 + d)) :
+    (h : ∀ z ∈ K, place p z ∈ Icc 0 1 ×ℂ Icc 0 (2 + d))
+    (h' : ∀ z ∈ K, place q z ∈ Icc 0 1 ×ℂ Icc 0 (2 + d)) :
     JoinedIn (fits K (corridorZ d)) p q := by
   let f (t : ℝ) : Pose := (p.1, AffineMap.lineMap p.2 q.2 t)
   apply JoinedIn.ofLine (f := f) (by unfold f; simp only [AffineMap.lineMap_apply_module]; fun_prop)
     (by simp [f]) (by simp [f, hrot])
   rintro _ ⟨t, ht, rfl⟩ z hz
-  have he : place (f t) z = (1-t) • place p z + t • place q z := by
+  have he : place (f t) z = AffineMap.lineMap (place p z) (place q z) t := by
     simp only [place, f, AffineMap.lineMap_apply_module, ← hrot, smul_add]
     module
-  have ht' := sub_nonneg.mpr ht.2
-  obtain ⟨hx, hy⟩ := h z hz
-  obtain ⟨hx', hy'⟩ := h' z hz
-  apply Or.inl (Or.inr ?_)
-  rw [he]
-  change 0 ≤ _ ∧ _ ≤ 1 ∧ 0 ≤ _ ∧ _ ≤ 2 + d
-  simp only [Complex.add_re, Complex.add_im, Complex.real_smul, Complex.mul_re,
-    Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-  exact ⟨by nlinarith [mul_nonneg ht' hx.1, mul_nonneg ht.1 hx'.1],
-    by nlinarith [mul_nonneg ht' (sub_nonneg.mpr hx.2), mul_nonneg ht.1 (sub_nonneg.mpr hx'.2)],
-    by nlinarith [mul_nonneg ht' hy.1, mul_nonneg ht.1 hy'.1],
-    by nlinarith [mul_nonneg ht' (sub_nonneg.mpr hy.2), mul_nonneg ht.1 (sub_nonneg.mpr hy'.2)]⟩
+  have hconv : Convex ℝ (Icc (0 : ℝ) 1 ×ℂ Icc 0 (2 + d)) :=
+    ((convex_Icc 0 1).linear_preimage Complex.reLm).inter
+      ((convex_Icc 0 (2 + d)).linear_preimage Complex.imLm)
+  obtain ⟨⟨hx, hx'⟩, hy⟩ := he ▸ hconv.lineMap_mem (h z hz) (h' z hz) ht
+  exact Or.inl (Or.inr ⟨hx, hx', hy⟩)
 
 /-- A compact set symmetric about the origin that passes the ordinary corridor also passes
 all sufficiently long Z corridors. Join the ordinary path to its reversed half-turn by a
@@ -224,19 +209,13 @@ public theorem canPassZ_of_symmetry {K : Set ℂ} (hc : IsCompact K)
     change place (q t) z ∈ corridorZ d
     rw [flip]
     exact upper_half (hm t (mem_image_of_mem _ (hn z hz))) (hb t _ (hn z hz))
-  have middle := blend_in_channel (d := d) (K := K) (p := p 1) (q := q 1) rfl
-    (fun z hz ↦ by
-      obtain ⟨hx, hx', hy⟩ := he (mem_image_of_mem _ hz)
-      exact ⟨⟨hx, hx'⟩, (zero_le_one.trans hy), hb 1 z hz⟩)
-    (fun z hz ↦ by
-      rw [flip]
-      have hz' := hn z hz
-      obtain ⟨hx, hx', hy⟩ := he (mem_image_of_mem _ hz')
-      change 0 ≤ (place (p 1) (-z)).re at hx
-      change (place (p 1) (-z)).re ≤ 1 at hx'
-      change 1 ≤ (place (p 1) (-z)).im at hy
-      exact ⟨⟨by change 0 ≤ 1 - _; linarith, by change 1 - _ ≤ 1; linarith⟩,
-        ⟨by change 0 ≤ 2+d-_; linarith [hb 1 _ hz'], by change 2+d-_ ≤ 2+d; linarith⟩⟩)
+  have box (z) (hz : z ∈ K) : place (p 1) z ∈ Icc 0 1 ×ℂ Icc 0 (2 + d) := by
+    obtain ⟨hx, hx', hy⟩ := he (mem_image_of_mem _ hz)
+    exact ⟨⟨hx, hx'⟩, zero_le_one.trans hy, hb 1 z hz⟩
+  have middle := blend_in_channel (p := p 1) (q := q 1) rfl box fun z hz ↦ by
+    obtain ⟨⟨hx, hx'⟩, hy, hy'⟩ := box _ (hn z hz)
+    rw [flip]
+    exact ⟨⟨sub_nonneg.mpr hx', sub_le_self _ hx⟩, sub_nonneg.mpr hy', sub_le_self _ hy⟩
   obtain ⟨g, hg⟩ := (hp'.trans middle).trans hq.symm
   let motion : Motion := ⟨⟨fun t ↦ (g t).1, g.continuous.fst⟩,
     ⟨fun t ↦ (g t).2, g.continuous.snd⟩⟩
@@ -284,27 +263,12 @@ private def Mesh.valid : Mesh → Bool
 
 private theorem shape_height {s : Cell} {z : ℂ} (h : s.x < s.y) (hz : z ∈ s.shape) :
     |z.im| ≤ unit (max s.a s.b) := by
-  have hw := weights (unit_lt h) hz.1
-  apply hz.2.trans
-  rw [level_mix (unit_lt h)]
-  let w := (z.re - unit s.x) / (unit s.y - unit s.x)
-  have h₁ := mul_le_mul_of_nonneg_left (unit_le (le_max_left s.a s.b))
-    (show 0 ≤ 1 - w from sub_nonneg.mpr hw.2)
-  have h₂ := mul_le_mul_of_nonneg_left (unit_le (le_max_right s.a s.b))
-    (show 0 ≤ w from hw.1)
-  change (1-w)*_+w*_ ≤ _
-  linarith only [h₁, h₂]
+  simpa using hz.2.trans (level_le (m := 0) (c := unit (max s.a s.b)) (unit_lt h) hz.1
+    (by simpa using unit_le (le_max_left ..)) (by simpa using unit_le (le_max_right ..)))
 
 private theorem cover_height {s : Cell} {x h : ℤ} (hw : s.x < s.y) (he : s.covers x h) :
     unit h ≤ level (unit s.x) (unit s.a) (unit s.y) (unit s.b) (unit x) := by
-  have hp := sub_pos.mpr (unit_lt hw)
-  have eqn : level (unit s.x) (unit s.a) (unit s.y) (unit s.b) (unit x) =
-      ((unit s.y - unit x) * unit s.a + (unit x - unit s.x) * unit s.b) /
-        (unit s.y - unit s.x) := by
-    unfold level
-    field_simp [hp.ne']
-    ring
-  rw [eqn, le_div_iff₀ hp]
+  rw [level_eq (unit_lt hw), le_div_iff₀ (sub_pos.mpr (unit_lt hw))]
   have key : ((s.y : ℝ) - s.x) * h ≤ (s.y - (x : ℝ)) * s.a + (x - (s.x : ℝ)) * s.b := by
     exact_mod_cast of_decide_eq_true he
   dsimp [unit, scale]
@@ -314,19 +278,10 @@ private theorem cover_height {s : Cell} {x h : ℤ} (hw : s.x < s.y) (he : s.cov
 private theorem level_le_level {x a y b X A Y B t : ℝ} (h : x < y) (ht : t ∈ Icc x y)
     (h₀ : a ≤ level X A Y B x) (h₁ : b ≤ level X A Y B y) :
     level x a y b t ≤ level X A Y B t := by
-  let w := (t - x) / (y - x)
-  have hw := weights h ht
-  have he : t = (1 - w) * x + w * y := by
-    dsimp [w]
-    field_simp [ne_of_gt (sub_pos.mpr h)]
-    ring
-  have hv : level X A Y B t = (1 - w) * level X A Y B x + w * level X A Y B y := by
-    conv_lhs => rw [he]
-    unfold level
-    ring
-  rw [level_mix h, hv]
-  exact add_le_add (mul_le_mul_of_nonneg_left h₀ (sub_nonneg.mpr hw.2))
-    (mul_le_mul_of_nonneg_left h₁ hw.1)
+  have e (s : ℝ) : level X A Y B s =
+      (B - A) / (Y - X) * s + (A - X * ((B - A) / (Y - X))) := by unfold level; ring
+  rw [e] at h₀ h₁ ⊢
+  exact level_le h ht h₀ h₁
 
 private theorem vertical_null (x : ℝ) : volume {z : ℂ | z.re = x} = 0 := by
   let e := Complex.measurableEquivRealProd
@@ -353,7 +308,7 @@ private theorem mesh_facts (g : Mesh) (hg : g.valid) : Facts g := by
     have ux := unit_lt hx
     have ua : 0 ≤ unit s.a := by simpa [unit] using unit_le ha
     have ub : 0 ≤ unit s.b := by simpa [unit] using unit_le hb
-    obtain ⟨hc, hn⟩ := tile_regular ux ua ub
+    obtain ⟨hc, hn⟩ := tile_regular (b := unit s.b) ux ua
     refine ⟨hx, Subset.rfl, ?_, ?_, hc, hn,
       mul_nonneg (sub_nonneg.mpr hx.le) (add_nonneg ha hb), ?_⟩
     · exact ⟨⟨le_rfl, ux.le⟩, by simpa [Mesh.bounds] using level_nonneg ux ua ub ⟨le_rfl, ux.le⟩⟩
@@ -453,27 +408,25 @@ private theorem cell_good {s : Cell} {r t : Row} (hs : s.x < s.y) (hf : s.fits r
   have v₁ := co h₁; have v₂ := co h₂
   rw [inner_val] at v₁ v₂
   dsimp only [Good]
+  have outer := (((convex_Iic (floorNorm : ℝ)).linear_preimage Complex.reLm).inter
+    ((convex_Ici (-floorNorm : ℝ)).linear_preimage Complex.imLm)).lineMap_mem
+      (x := r.atPoint z) (y := t.atPoint z)
+      ⟨sub_nonneg.mp rx, neg_le_iff_add_nonneg'.mpr ry⟩
+      ⟨sub_nonneg.mp tx, neg_le_iff_add_nonneg'.mpr ty⟩ hu
+  refine ⟨outer.1, neg_le.mp outer.2, ?_⟩
   rw [lineMap_re, lineMap_im]
-  have outer := convex_Iic (𝕜 := ℝ) (floorNorm : ℝ)
-  refine ⟨outer (mem_Iic.mpr (sub_nonneg.mp rx)) (mem_Iic.mpr (sub_nonneg.mp tx))
-    (sub_nonneg.mpr hu.2) hu.1 (by ring), ?_, ?_⟩
-  · have hr : -(r.atPoint z).im ≤ floorNorm := by linarith only [ry]
-    have ht : -(t.atPoint z).im ≤ floorNorm := by linarith only [ty]
-    have bound : (1 - u) * (-(r.atPoint z).im) + u * (-(t.atPoint z).im) ≤ floorNorm :=
-      outer (mem_Iic.mpr hr) (mem_Iic.mpr ht) (sub_nonneg.mpr hu.2) hu.1 (by ring)
-    linarith only [bound]
-  · by_contra! hh
-    obtain ⟨hneg,hpos⟩ := hh
-    have p₁ := mul_nonneg (sub_nonneg.mpr hu.2) v₁
-    have p₂ := mul_nonneg hu.1 v₂
-    rcases lt_or_eq_of_le hv with h | h
-    · have hv' : (0:ℝ) < v := by exact_mod_cast h
-      have hw' : (0:ℝ) ≤ w := by exact_mod_cast hw
-      nlinarith only [p₁,p₂,mul_neg_of_pos_of_neg hv' hneg,mul_nonneg hw' hpos.le]
-    · have hw' : (0:ℝ) < w := by exact_mod_cast (show (0 : ℤ) < w by omega)
-      subst v
-      simp only [Int.cast_zero, zero_mul, zero_sub] at p₁ p₂
-      nlinarith only [p₁,p₂,mul_pos hw' hpos]
+  by_contra! hh
+  obtain ⟨hneg,hpos⟩ := hh
+  have p₁ := mul_nonneg (sub_nonneg.mpr hu.2) v₁
+  have p₂ := mul_nonneg hu.1 v₂
+  rcases lt_or_eq_of_le hv with h | h
+  · have hv' : (0:ℝ) < v := by exact_mod_cast h
+    have hw' : (0:ℝ) ≤ w := by exact_mod_cast hw
+    nlinarith only [p₁,p₂,mul_neg_of_pos_of_neg hv' hneg,mul_nonneg hw' hpos.le]
+  · have hw' : (0:ℝ) < w := by exact_mod_cast (show (0 : ℤ) < w by omega)
+    subst v
+    simp only [Int.cast_zero, zero_mul, zero_sub] at p₁ p₂
+    nlinarith only [p₁,p₂,mul_pos hw' hpos]
 
 private theorem mesh_good {g : Mesh} {r t : Row} (hv : g.valid) (hf : g.fits r t)
     {z : ℂ} (hz : z ∈ g.shape) {u : ℝ} (hu : u ∈ Icc 0 1) :
@@ -538,16 +491,17 @@ private theorem row_join {g : Mesh} {r t : Row} (hv : g.valid) (hd : directions 
   rw [he]
   exact mesh_good hv hf hz hu
 
-private theorem walk_join {g : Mesh} (hv : g.valid) (r : Row) (ts : List Row)
-    (hs : walkTest g r ts) (hr : r.raw ∈ safeRaw g.shape) :
-    JoinedIn (safeRaw g.shape) r.raw (ts.getLastD r).raw := by
+/-- For a valid mesh `g`, if every chord of the walk from `r` through the rows `ts` to `t` passes
+the tests, then the raw poses of `r` and `t` are joined in the safe set of `g.shape`. -/
+private theorem walk_join {g : Mesh} (hv : g.valid) (r t : Row) (ts : List Row)
+    (hs : walkTest g r (ts ++ [t])) : JoinedIn (safeRaw g.shape) r.raw t.raw := by
   induction ts generalizing r with
-  | nil => exact JoinedIn.refl hr
-  | cons t ts ih =>
-    simp only [walkTest, Bool.and_eq_true] at hs
-    have step := row_join hv hs.1.1 hs.1.2
-    have hj := step.trans (ih t hs.2 step.target_mem)
-    cases ts <;> exact hj
+  | nil =>
+    simp only [List.nil_append, walkTest, Bool.and_eq_true] at hs
+    exact row_join hv hs.1.1 hs.1.2
+  | cons u ts ih =>
+    simp only [List.cons_append, walkTest, Bool.and_eq_true] at hs
+    exact (row_join hv hs.1.1 hs.1.2).trans (ih u hs.2)
 
 private def mirrorTest : Mesh → Mesh → Bool
   | .leaf s, .leaf t => s.x == -t.y && s.y == -t.x && s.a == t.b && s.b == t.a
@@ -646,15 +600,10 @@ private theorem limits {g : Mesh} (hv : g.valid) (hs : small g) {z : ℂ} (hz : 
   exact ⟨⟨by norm_num [unit, scale] at hL ⊢; exact hL,
     by norm_num [unit, scale] at hR ⊢; exact hR⟩, by simpa [unit, scale] using hI⟩
 
-private theorem compact_shape {g : Mesh} (hv : g.valid) (hs : small g) : IsCompact g.shape := by
-  let box := Icc (-2:ℝ) 2 ×ˢ Icc (-1:ℝ) 1
-  have hc : IsCompact (Complex.equivRealProdCLM.symm '' box) :=
-    (isCompact_Icc.prod isCompact_Icc).image Complex.equivRealProdCLM.symm.continuous
-  apply hc.of_isClosed_subset (mesh_facts _ hv).closed
-  intro z hz
-  obtain ⟨hx, hy⟩ := limits hv hs hz
-  exact ⟨Complex.equivRealProdCLM z, ⟨hx, abs_le.mp (hy.trans (by norm_num))⟩,
-    Complex.equivRealProdCLM.symm_apply_apply z⟩
+private theorem compact_shape {g : Mesh} (hv : g.valid) (hs : small g) : IsCompact g.shape :=
+  (isCompact_Icc.reProdIm (isCompact_Icc (a := (-1 : ℝ)) (b := 1))).of_isClosed_subset
+    (mesh_facts _ hv).closed fun _ hz ↦
+      ⟨(limits hv hs hz).1, abs_le.mp ((limits hv hs hz).2.trans (by norm_num))⟩
 
 private theorem ends_of_route {g : Mesh} (hv : g.valid) (hs : small g) {z : ℂ} (hz : z ∈ g.shape) :
     Placed firstRow.raw z ∈ entrance ∧ Placed lastRow.raw z ∈ exit := by
@@ -688,23 +637,12 @@ private theorem from_grid {g : Mesh} (hv : g.valid) (hs : small g) (hm : mirrorT
   apply (div_le_div_iff₀ (by norm_num) (by norm_num [scale])).mpr
   exact_mod_cast (by simpa only [mul_comm (100000:ℤ)] using ha)
 
-private theorem join_chunk {g : Mesh} (hv : g.valid) (r t : Row) (ts : List Row)
-    (hn : ts ≠ []) (h : walkTest g r ts) (he : ts.getLastD r = t) :
-    JoinedIn (safeRaw g.shape) r.raw t.raw := by
-  subst t
-  cases ts with
-  | nil => contradiction
-  | cons t ts =>
-    have hd := h
-    simp only [walkTest, Bool.and_eq_true] at hd
-    exact walk_join hv _ _ h (row_join hv hd.1.1 hd.1.2).source_mem
-
 set_option maxRecDepth 8192 in
 private theorem polygon_valid : polygon.valid = true := by decide +kernel
 
 private theorem joined_span {r t : Row} (span : Span polygon r t) :
     JoinedIn (safeRaw polygon.shape) r.raw t.raw :=
-  join_chunk polygon_valid r t (span.interior ++ [t]) (by simp) span.checked (by simp)
+  walk_join polygon_valid r t span.interior span.checked
 
 -- Adjacent certified portions have definitionally equal endpoint rows.
 private theorem polygon_route : JoinedIn (safeRaw polygon.shape) firstRow.raw lastRow.raw := by
