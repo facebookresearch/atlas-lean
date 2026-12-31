@@ -23,7 +23,7 @@ The expectation includes client sampling, stochastic gradients and the output dr
 
 ## Proof depends on
 
-- [FedAvg descent recurrence for smooth non-convex objectives](fedavg-nonconvex-descent-recurrence.md)
+- [Descent with separate cohort and local stochastic errors](descent-with-separate-cohort-and-local-stochastic-errors.md)
 - [Capped step-size balance for a three-term bound](capped-step-size-balance.md)
 
 ## Expansion
