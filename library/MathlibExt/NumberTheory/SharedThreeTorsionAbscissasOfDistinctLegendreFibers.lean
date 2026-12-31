@@ -521,11 +521,6 @@ private instance instFix23 (t x : ZMod 23) : Decidable (fixes t x) := by
   unfold fixes
   infer_instance
 
-private lemma ex23 :
-    (univ.filter (fun x : ZMod 23 => (fixes 3 x) ∧ (fixes 21 x)) : Finset (ZMod 23)) =
-      { 4, 20 } :=
-  by unfold fixes den; decide +kernel
-
 /--
 **Shared three-torsion abscissas on two Legendre fibers.** Let $K$ be an algebraically closed
 field in which $2\ne0$ and $3\ne0$. For $t\in K$ let $E_t:y^2=x(x-1)(x-t)$ and let

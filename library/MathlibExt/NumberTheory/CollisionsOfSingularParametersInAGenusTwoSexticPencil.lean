@@ -275,10 +275,6 @@ private lemma addP {R : Type*} [Ring R] (a b : List R) :
     ofCoeffList (addL a b) = ofCoeffList a + ofCoeffList b :=
   ofCoeffList_zipWithAll_add ..
 
-private lemma subP {R : Type*} [Ring R] (a b : List R) :
-    ofCoeffList (subL a b) = ofCoeffList a - ofCoeffList b :=
-  ofCoeffList_zipWithAll_sub ..
-
 private lemma mulP {R : Type*} [CommRing R] (a b : List R) :
     ofCoeffList (mulL a b) = ofCoeffList a * ofCoeffList b := by
   induction a with

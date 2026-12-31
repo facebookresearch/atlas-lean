@@ -710,10 +710,6 @@ private def shape (u : Ordered n) (i : Fin n) : Shape n :=
     change offset u i ((idx u i).symm 0) = 0
     rw [← rank_self u i, Equiv.symm_apply_apply, offSelf], fun _ ↦ memOff ..⟩
 
-private lemma shape_eq (u : Ordered n) (i : Fin n) :
-    (shape u i).val ∘ idx u i = offset u i :=
-  funext fun j ↦ by simp [shape, comp_def]
-
 private lemma shape_perm (u : Ordered n) (e : Equiv.Perm (Fin n)) (i : Fin n) :
     shape (permute u e) i = shape u (e i) :=
   Subtype.ext (Tuple.comp_perm_comp_sort_eq_comp_sort (f := offset u (e i)) (σ := e))

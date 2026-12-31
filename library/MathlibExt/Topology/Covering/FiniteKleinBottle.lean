@@ -97,10 +97,6 @@ private abbrev hor (a : ℤ) :=
 private lemma hor_add (a b : ℤ) : hor (a + b) = hor a * hor b := by
   apply extG <;> simp [hor, pair, x, y]
 
-private lemma hor_inv (a : ℤ) : (hor a)⁻¹ = hor (-a) := by
-  apply inv_eq_of_mul_eq_one_right
-  rw [← hor_add]; simp
-
 private lemma hpz (a k : ℤ) : (hor a) ^ k = hor (k * a) := by
   let f : Z →* Grid := SemidirectProduct.inl
   exact (map_zpow f (Multiplicative.ofAdd a) k).symm.trans (congrArg hor (zsmul_eq_mul ..))

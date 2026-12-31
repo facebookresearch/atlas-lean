@@ -320,10 +320,6 @@ private lemma ballMass (μ : Measure R) [μ.IsAddHaarMeasure] [IsProbabilityMeas
 private def digits : Fin 3 → ℕ :=
   ![1, 2, 4]
 
-private lemma digunit (i : Fin 3) : IsUnit (digits i : R) :=
-  PadicInt.isUnit_iff.mpr
-    (PadicInt.norm_natCast_eq_one_iff.mpr (by fin_cases i <;> decide))
-
 private noncomputable def shell (k : ℕ) (i : Fin 3) : Set R :=
   ball (2 * k + 2) ((7 : R) ^ (2 * k + 1) * digits i)
 
