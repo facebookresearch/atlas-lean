@@ -9,7 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Dynamics.EllipticBilliardPonceletShared
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 
 @[expose] public section
 
@@ -38,7 +39,7 @@ private noncomputable def dot (k h t s : ℝ) : ℝ :=
 
 /-- The angular displacement of a unit-circle point under positive diagonal scaling. -/
 private noncomputable def tilt (k h t : ℝ) : ℝ :=
-  arctan ((h - k) * sin t * cos t / dot k h t t)
+  Complex.arg ⟨dot k h t t, (h - k) * sin t * cos t⟩
 
 private lemma dot_self_pos {k h : ℝ} (hk : 0 < k) (hh : 0 < h) (t : ℝ) :
     0 < dot k h t t := by
@@ -54,49 +55,39 @@ private lemma dot_self_gt_one {k h : ℝ} (hk : 1 < k) (hh : 1 < h) (t : ℝ) :
     nlinarith [sin_sq_add_cos_sq t]
   linarith [dot_self_pos (sub_pos.mpr hk) (sub_pos.mpr hh) t]
 
-private lemma phase {k h : ℝ} (hk : 0 < k) (hh : 0 < h) (t : ℝ) :
+private lemma radius_pos {k h : ℝ} (hk : 0 < k) (hh : 0 < h) (t : ℝ) :
+    0 < radius k h t := by
+  have hd := dot_self_pos (pow_pos hk 2) (pow_pos hh 2) t
+  exact sqrt_pos.mpr (by unfold dot at hd; linarith)
+
+/-- For `0 < k` and `0 < h`, the angular displacement `tilt k h t` lies strictly between `-π / 2`
+and `π / 2`. -/
+private lemma abs_tilt_lt {k h : ℝ} (hk : 0 < k) (hh : 0 < h) (t : ℝ) :
+    |tilt k h t| < π / 2 :=
+  Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl (dot_self_pos hk hh t))
+
+private lemma phase (k h t : ℝ) :
     radius k h t * cos (t + tilt k h t) = k * cos t ∧
       radius k h t * sin (t + tilt k h t) = h * sin t := by
-  let d := dot k h t t
-  let e := (h - k) * sin t * cos t
-  have hd : 0 < d := dot_self_pos hk hh t
-  have hrs : radius k h t ^ 2 = k ^ 2 * cos t ^ 2 + h ^ 2 * sin t ^ 2 := by
-    exact sq_sqrt (by positivity)
-  have he : d ^ 2 + e ^ 2 = radius k h t ^ 2 := by
-    rw [hrs]
-    dsimp [d, e, dot]
-    nlinarith [congrArg (fun x : ℝ => x * (k ^ 2 * cos t ^ 2 + h ^ 2 * sin t ^ 2))
-      (sin_sq_add_cos_sq t)]
-  have hs : √(1 + (e / d) ^ 2) = radius k h t / d := by
-    apply (sq_eq_sq₀ (sqrt_nonneg _) (div_nonneg (sqrt_nonneg _) hd.le)).mp
-    rw [sq_sqrt (by positivity)]
-    field_simp
-    exact he
-  have hr : 0 < radius k h t := by
-    by_contra! hn
-    have hz : radius k h t = 0 := le_antisymm hn (sqrt_nonneg _)
-    rw [hz] at he
-    nlinarith [sq_pos_of_pos hd, sq_nonneg e]
-  have hcos : radius k h t * cos (tilt k h t) = d := by
-    change radius k h t * cos (arctan (e / d)) = d
-    rw [cos_arctan, hs]
-    field_simp
-  have hsin : radius k h t * sin (tilt k h t) = e := by
-    change radius k h t * sin (arctan (e / d)) = e
-    rw [sin_arctan, hs]
-    field_simp
+  let z : ℂ := ⟨dot k h t t, (h - k) * sin t * cos t⟩
+  have hz : ‖z‖ = radius k h t := by
+    rw [Complex.norm_eq_sqrt_sq_add_sq]
+    unfold radius
+    congr 1
+    dsimp [z, dot]
+    linear_combination (k ^ 2 * cos t ^ 2 + h ^ 2 * sin t ^ 2) * sin_sq_add_cos_sq t
+  have hcos : radius k h t * cos (tilt k h t) = z.re := hz ▸ Complex.norm_mul_cos_arg z
+  have hsin : radius k h t * sin (tilt k h t) = z.im := hz ▸ Complex.norm_mul_sin_arg z
+  rw [cos_add, sin_add]
+  dsimp [z, dot] at hcos hsin
   constructor
-  · rw [cos_add, mul_sub, mul_left_comm _ (cos t), hcos, mul_left_comm _ (sin t), hsin]
-    dsimp [d, e, dot]
-    nlinarith [congrArg (fun x : ℝ => x * (k * cos t)) (sin_sq_add_cos_sq t)]
-  · rw [sin_add, mul_add, mul_left_comm _ (sin t), hcos, mul_left_comm _ (cos t), hsin]
-    dsimp [d, e, dot]
-    nlinarith [congrArg (fun x : ℝ => x * (h * sin t)) (sin_sq_add_cos_sq t)]
+  · linear_combination cos t * hcos - sin t * hsin + k * cos t * sin_sq_add_cos_sq t
+  · linear_combination sin t * hcos + cos t * hsin + h * sin t * sin_sq_add_cos_sq t
 
-private lemma dot_eq_cos {k h : ℝ} (hk : 0 < k) (hh : 0 < h) (t s : ℝ) :
+private lemma dot_eq_cos (k h t s : ℝ) :
     dot k h t s = radius k h t * cos (s - (t + tilt k h t)) := by
   rw [cos_sub, mul_add, mul_left_comm _ (cos s), mul_left_comm _ (sin s),
-    (phase hk hh t).1, (phase hk hh t).2]
+    (phase k h t).1, (phase k h t).2]
   unfold dot
   ring
 
@@ -113,7 +104,7 @@ private noncomputable def backward (k h t : ℝ) : ℝ := t + tilt k h t - apert
 private lemma radius_gt_one {k h : ℝ} (hk : 1 < k) (hh : 1 < h) (t : ℝ) :
     1 < radius k h t := by
   have hd := dot_self_gt_one hk hh t
-  rw [dot_eq_cos (by linarith : 0 < k) (by linarith : 0 < h)] at hd
+  rw [dot_eq_cos] at hd
   have hr : 0 ≤ radius k h t := sqrt_nonneg _
   nlinarith [mul_nonneg hr (sub_nonneg.mpr (cos_le_one (t - (t + tilt k h t))))]
 
@@ -129,25 +120,24 @@ private lemma root_data {k h : ℝ} (hk : 1 < k) (hh : 1 < h) (t : ℝ) :
   have hc : cos (aperture k h t) = 1 / radius k h t := cos_arccos (by linarith) hg.le
   have ht : |tilt k h t| < aperture k h t := by
     have hd := dot_self_gt_one hk hh t
-    rw [dot_eq_cos (by linarith : 0 < k) (by linarith : 0 < h)] at hd
+    rw [dot_eq_cos] at hd
     have he : t - (t + tilt k h t) = -tilt k h t := by ring
     rw [he, cos_neg, ← cos_abs] at hd
     have hd' : cos (aperture k h t) < cos |tilt k h t| := by
       rw [hc, div_lt_iff₀ (by linarith : 0 < radius k h t), mul_comm]
       exact hd
-    have hm := arctan_mem_Ioo ((h - k) * sin t * cos t / dot k h t t)
-    have hu : |tilt k h t| < π / 2 := abs_lt.mpr hm
+    have hu := abs_tilt_lt (by linarith : 0 < k) (by linarith : 0 < h) t
     by_contra! hn
     exact hd'.not_ge (antitoneOn_cos ⟨ha.le, by linarith [pi_pos]⟩
       ⟨abs_nonneg _, by linarith [pi_pos]⟩ hn)
   have he := abs_lt.mp ht
   refine ⟨by unfold backward; linarith, by unfold backward; linarith,
     by unfold forward; linarith, by unfold forward; linarith, ?_, ?_⟩
-  · rw [dot_eq_cos (by linarith : 0 < k) (by linarith : 0 < h)]
+  · rw [dot_eq_cos]
     rw [show backward k h t - (t + tilt k h t) = -aperture k h t by unfold backward; ring,
       cos_neg, hc]
     field_simp
-  · rw [dot_eq_cos (by linarith : 0 < k) (by linarith : 0 < h)]
+  · rw [dot_eq_cos]
     rw [show forward k h t - (t + tilt k h t) = aperture k h t by unfold forward; ring, hc]
     field_simp
 
@@ -159,26 +149,23 @@ private lemma root_mod {k h : ℝ} (hk : 1 < k) (hh : 1 < h) {t s : ℝ}
   have hq : 1 / radius k h t ≤ 1 := (div_le_iff₀ (by linarith : 0 < radius k h t)).2 (by linarith)
   have he : cos (aperture k h t) = cos (s - (t + tilt k h t)) := by
     rw [aperture, cos_arccos (by linarith) hq, div_eq_iff (by linarith : radius k h t ≠ 0)]
-    rw [mul_comm, ← dot_eq_cos (by linarith : 0 < k) (by linarith : 0 < h), hs]
+    rw [mul_comm, ← dot_eq_cos, hs]
   obtain ⟨m, hm | hm⟩ := cos_eq_cos_iff.mp he
   · exact ⟨m, Or.inl (by unfold forward; linarith)⟩
   · exact ⟨m, Or.inr (by unfold backward; linarith)⟩
 
+private lemma angle_eq {x y : ℝ} (hc : cos x = cos y) (hs : sin x = sin y)
+    (hl : -(2 * π) < x - y) (hu : x - y < 2 * π) : x = y := by
+  have he : cos (x - y) = 1 := by rw [cos_sub, hc, hs]; nlinarith [sin_sq_add_cos_sq y]
+  exact sub_eq_zero.mp ((cos_eq_one_iff_of_lt_of_lt hl hu).mp he)
+
 private lemma root_in_interval {k h : ℝ} (hk : 1 < k) (hh : 1 < h) {t s : ℝ}
     (hl : t - π < s) (hu : s < t + π) (hs : dot k h t s = 1) :
     s = forward k h t ∨ s = backward k h t := by
-  obtain ⟨m, hm⟩ := root_mod hk hh hs
   obtain ⟨hb₁, hb₂, hf₁, hf₂, _, _⟩ := root_data hk hh t
-  have hm0 : m = 0 := by
-    by_contra hn
-    rcases (show m ≤ -1 ∨ 1 ≤ m by omega) with hn | hn
-    · have hh' : (m : ℝ) ≤ -1 := by exact_mod_cast hn
-      have hh'' := mul_le_mul_of_nonneg_right hh' (show 0 ≤ 2 * π by positivity)
-      rcases hm with hm | hm <;> linarith
-    · have hh' : 1 ≤ (m : ℝ) := by exact_mod_cast hn
-      have hh'' := mul_le_mul_of_nonneg_right hh' (show 0 ≤ 2 * π by positivity)
-      rcases hm with hm | hm <;> linarith
-  simpa [hm0] using hm
+  obtain ⟨m, hm | hm⟩ := root_mod hk hh hs
+  · exact Or.inl (angle_eq (by simp [hm]) (by simp [hm]) (by linarith) (by linarith))
+  · exact Or.inr (angle_eq (by simp [hm]) (by simp [hm]) (by linarith) (by linarith))
 
 private lemma dot_symm (k h t s : ℝ) : dot k h t s = dot k h s t := by
   unfold dot
@@ -199,9 +186,7 @@ private lemma forward_backward {k h : ℝ} (hk : 1 < k) (hh : 1 < h) (t : ℝ) :
   exact (hs.resolve_right (by linarith [(root_data hk hh (backward k h t)).2.1])).symm
 
 private lemma tilt_add_pi (k h t : ℝ) : tilt k h (t + π) = tilt k h t := by
-  simp only [tilt, dot, sin_add_pi, cos_add_pi]
-  congr 1
-  ring
+  simp [tilt, dot, sin_add_pi, cos_add_pi]
 
 private lemma radius_add_pi (k h t : ℝ) : radius k h (t + π) = radius k h t := by
   simp [radius, sin_add_pi, cos_add_pi]
@@ -213,10 +198,11 @@ private lemma forward_add_pi (k h t : ℝ) : forward k h (t + π) = forward k h 
 
 private lemma continuous_tilt {k h : ℝ} (hk : 0 < k) (hh : 0 < h) :
     Continuous (tilt k h) := by
-  have hd : Continuous fun t => dot k h t t := by unfold dot; fun_prop
-  unfold tilt
-  exact continuous_arctan.comp ((by fun_prop : Continuous fun t =>
-    (h - k) * sin t * cos t).div hd fun t => (dot_self_pos hk hh t).ne')
+  refine continuous_iff_continuousAt.mpr fun t =>
+    (Complex.continuousAt_arg (Or.inl (dot_self_pos hk hh t))).comp
+      (Continuous.continuousAt ?_)
+  exact Complex.equivRealProdCLM.symm.continuous.comp
+    (f := fun t => (dot k h t t, (h - k) * sin t * cos t)) (by unfold dot; fun_prop)
 
 private lemma continuous_forward {k h : ℝ} (hk : 1 < k) (hh : 1 < h) :
     Continuous (forward k h) := by
@@ -225,26 +211,26 @@ private lemma continuous_forward {k h : ℝ} (hk : 1 < k) (hh : 1 < h) :
     continuous_arccos.comp (continuous_const.div hr fun t => by linarith [radius_gt_one hk hh t])
   exact (continuous_id.add (continuous_tilt (by linarith) (by linarith))).add ha
 
-private lemma forward_strictMono {k h : ℝ} (hk : 1 < k) (hh : 1 < h) :
-    StrictMono (forward k h) := by
-  refine ((continuous_forward hk hh).strictMono_of_inj (fun x y he => ?_)).resolve_right ?_
-  · simpa only [backward_forward hk hh] using congrArg (backward k h) he
-  · intro ha
-    have ht := ha (add_lt_add_right pi_pos (0 : ℝ))
-    rw [forward_add_pi, add_zero] at ht
-    linarith [pi_pos]
+/-- A continuous injective real function `f` with `f (t + π) = f t + π` for every `t` is strictly
+increasing. -/
+private lemma strictMono_of_add_pi {f : ℝ → ℝ} (hc : Continuous f) (hi : Injective f)
+    (hf : ∀ t, f (t + π) = f t + π) : StrictMono f := by
+  refine (hc.strictMono_of_inj hi).resolve_right fun ha => ?_
+  have ht := ha (add_lt_add_right pi_pos (0 : ℝ))
+  rw [hf, add_zero] at ht
+  linarith [pi_pos]
 
-private lemma angle_eq {x y : ℝ} (hc : cos x = cos y) (hs : sin x = sin y)
-    (hl : -(2 * π) < x - y) (hu : x - y < 2 * π) : x = y := by
-  have he : cos (x - y) = 1 := by rw [cos_sub, hc, hs]; nlinarith [sin_sq_add_cos_sq y]
-  exact sub_eq_zero.mp ((cos_eq_one_iff_of_lt_of_lt hl hu).mp he)
+private lemma forward_strictMono {k h : ℝ} (hk : 1 < k) (hh : 1 < h) :
+    StrictMono (forward k h) :=
+  strictMono_of_add_pi (continuous_forward hk hh)
+    (LeftInverse.injective (backward_forward hk hh)) (forward_add_pi k h)
 
 /-- The positive lift of a quarter turn following diagonal scaling by `q` and `p`. -/
 private noncomputable def quarter (p q t : ℝ) : ℝ := t + tilt q p t + π / 2
 
-private lemma quarter_bounds (p q t : ℝ) : t < quarter p q t ∧ quarter p q t < t + π := by
-  have hh := arctan_mem_Ioo ((p - q) * sin t * cos t / dot q p t t)
-  change -(π / 2) < tilt q p t ∧ tilt q p t < π / 2 at hh
+private lemma quarter_bounds {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (t : ℝ) :
+    t < quarter p q t ∧ quarter p q t < t + π := by
+  have hh := abs_lt.mp (abs_tilt_lt hq hp t)
   unfold quarter
   constructor <;> linarith [hh.1, hh.2]
 
@@ -262,14 +248,6 @@ private lemma radius_sq_weight (p q t : ℝ) : radius q p t ^ 2 = weight p q t :
   rw [sq_sqrt (by positivity)]
   ring
 
-private lemma radius_pos {k h : ℝ} (hk : 0 < k) (hh : 0 < h) (t : ℝ) :
-    0 < radius k h t := by
-  have hd := dot_self_pos hk hh t
-  rw [dot_eq_cos hk hh] at hd
-  by_contra! hz
-  rw [le_antisymm hz (sqrt_nonneg _ : 0 ≤ radius k h t), zero_mul] at hd
-  exact (lt_irrefl 0) hd
-
 private lemma quarter_trig {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (t : ℝ) :
     cos (quarter p q t) = -p * sin t / radius q p t ∧
       sin (quarter p q t) = q * cos t / radius q p t := by
@@ -277,8 +255,8 @@ private lemma quarter_trig {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (t : ℝ) :
   rw [cos_add_pi_div_two, sin_add_pi_div_two]
   have hr := radius_pos hq hp t
   constructor <;> apply (eq_div_iff hr.ne').mpr
-  · linarith [(phase hq hp t).2]
-  · linarith [(phase hq hp t).1]
+  · linarith [(phase q p t).2]
+  · linarith [(phase q p t).1]
 
 private lemma quarter_radius {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (t : ℝ) :
     radius q p t * radius q p (quarter p q t) = p * q := by
@@ -295,8 +273,8 @@ private lemma quarter_twice {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (t : ℝ) :
   have he := quarter_radius hp hq t
   have hr := radius_pos hq hp t
   have hs := radius_pos hq hp (quarter p q t)
-  obtain ⟨hl, hu⟩ := quarter_bounds p q t
-  obtain ⟨hl', hu'⟩ := quarter_bounds p q (quarter p q t)
+  obtain ⟨hl, hu⟩ := quarter_bounds hp hq t
+  obtain ⟨hl', hu'⟩ := quarter_bounds hp hq (quarter p q t)
   apply angle_eq _ _ (by linarith [pi_pos]) (by linarith [pi_pos])
   · rw [cos_add_pi, (quarter_trig hp hq _).1, (quarter_trig hp hq t).2]
     field_simp
@@ -305,16 +283,16 @@ private lemma quarter_twice {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (t : ℝ) :
     field_simp
     nlinarith [congrArg (fun z : ℝ => z * sin t) he]
 
+/-- For `0 < p` and `0 < q`, the quarter-turn lift `quarter p q` is continuous. -/
+private lemma continuous_quarter {p q : ℝ} (hp : 0 < p) (hq : 0 < q) :
+    Continuous (quarter p q) :=
+  (continuous_id.add (continuous_tilt hq hp)).add continuous_const
+
 private lemma quarter_strictMono {p q : ℝ} (hp : 0 < p) (hq : 0 < q) :
-    StrictMono (quarter p q) := by
-  have hc : Continuous (quarter p q) :=
-    (continuous_id.add (continuous_tilt hq hp)).add continuous_const
-  refine (hc.strictMono_of_inj (fun x y h => ?_)).resolve_right ?_
-  · simpa [quarter_twice hp hq] using congrArg (quarter p q) h
-  · intro ha
-    have ht := ha (add_lt_add_right pi_pos (0 : ℝ))
-    rw [quarter_add_pi, add_zero] at ht
-    linarith [pi_pos]
+    StrictMono (quarter p q) :=
+  strictMono_of_add_pi (continuous_quarter hp hq)
+    (fun x y h => by simpa [quarter_twice hp hq] using congrArg (quarter p q) h)
+    (quarter_add_pi p q)
 
 private lemma quarter_dot_sq {a b p q lam t s : ℝ}
     (hp : 0 < p) (hq : 0 < q) (ha : a ^ 2 = p ^ 2 + lam) (hb : b ^ 2 = q ^ 2 + lam)
@@ -354,8 +332,7 @@ private lemma quarter_commute {a b p q lam : ℝ}
     Function.Commute (quarter p q) (forward (a / p) (b / q)) := by
   let G := forward (a / p) (b / q)
   let J := quarter p q
-  have hc : Continuous J :=
-    (continuous_id.add (continuous_tilt hq hp)).add continuous_const
+  have hc : Continuous J := continuous_quarter hp hq
   let D := fun t => dot (a / p) (b / q) (J t) (J (G t))
   have hd : Continuous D := by
     have hg := continuous_forward hk hh
@@ -376,17 +353,11 @@ private lemma quarter_commute {a b p q lam : ℝ}
       (quarter_trig hp hq (G 0)).2]
     simp only [sin_zero, mul_zero, zero_div, zero_mul, cos_zero, mul_one, zero_add]
     positivity
-  have hpos (t : ℝ) : 0 < D t := by
-    by_contra! hn
-    have hmem : (0 : ℝ) ∈ Set.uIcc (D 0) (D t) := by
-      rw [Set.uIcc_comm, Set.uIcc_of_le (hn.trans hzero.le)]
-      exact ⟨hn, hzero.le⟩
-    obtain ⟨u, _, hu⟩ := intermediate_value_uIcc hd.continuousOn hmem
-    have := he u
-    rw [hu] at this
-    norm_num at this
+  have hone : D 0 = 1 := (sq_eq_sq₀ hzero.le zero_le_one).mp (by simpa using he 0)
   intro t
-  have hrel : D t = 1 := (sq_eq_sq₀ (hpos t).le zero_le_one).mp (by simpa using he t)
+  have hrel : D t = 1 := isPreconnected_univ.eq_of_sq_eq hd.continuousOn
+    (continuousOn_const (c := (1 : ℝ))) (fun u _ => by simpa using he u)
+    (fun _ => one_ne_zero) (Set.mem_univ 0) hone (Set.mem_univ t)
   have hf := root_data hk hh t
   have hJ := quarter_strictMono hp hq
   have hl : J t < J (G t) := hJ hf.2.2.1
@@ -416,50 +387,30 @@ private lemma other_root {k h t s u : ℝ} (hk : 1 < k) (hh : 1 < h)
     (ht : t < u) (hu : u < t + 2 * π) (he : dot k h t s = 1) (he' : dot k h u s = 1) :
     (u = forward k h (forward k h t) ∧
       cos s = cos (forward k h t) ∧ sin s = sin (forward k h t)) ∨
-    (u = backward k h (backward k h t) + 2 * π ∧
-      cos s = cos (backward k h t) ∧ sin s = sin (backward k h t)) := by
+    u = backward k h (backward k h t) + 2 * π := by
+  have hroot {v : ℝ} (hc : cos s = cos v) (hs : sin s = sin v) :=
+    root_mod hk hh (t := v) (s := u) (by rw [dot_symm]; simpa only [dot, hc, hs] using he')
+  have hne (n : ℤ) (hn : u = t + n * (2 * π)) : False := by
+    have : u = t := angle_eq (by simp [hn]) (by simp [hn]) (by linarith [pi_pos]) (by linarith)
+    linarith
+  obtain ⟨hf, hb⟩ := twice_bounds hk hh t
   obtain ⟨m, hm | hm⟩ := root_mod hk hh he
-  · have hcos : cos s = cos (forward k h t) := by rw [hm, cos_add_int_mul_two_pi]
-    have hsin : sin s = sin (forward k h t) := by rw [hm, sin_add_int_mul_two_pi]
-    have he'' : dot k h (forward k h t) u = 1 := by
-      rw [dot_symm]
-      simpa only [dot, hcos, hsin] using he'
-    obtain ⟨n, hn | hn⟩ := root_mod hk hh he''
-    · refine Or.inl ⟨?_, hcos, hsin⟩
-      have hf := (twice_bounds hk hh t).1
-      apply angle_eq _ _ (by linarith [hf.2, pi_pos]) (by linarith [hf.1])
-      · rw [hn, cos_add_int_mul_two_pi]
-      · rw [hn, sin_add_int_mul_two_pi]
-    · rw [backward_forward hk hh] at hn
-      have : u = t := angle_eq (by rw [hn, cos_add_int_mul_two_pi])
-        (by rw [hn, sin_add_int_mul_two_pi]) (by linarith [pi_pos]) (by linarith)
-      linarith
-  · have hcos : cos s = cos (backward k h t) := by rw [hm, cos_add_int_mul_two_pi]
-    have hsin : sin s = sin (backward k h t) := by rw [hm, sin_add_int_mul_two_pi]
-    have he'' : dot k h (backward k h t) u = 1 := by
-      rw [dot_symm]
-      simpa only [dot, hcos, hsin] using he'
-    obtain ⟨n, hn | hn⟩ := root_mod hk hh he''
-    · rw [forward_backward hk hh] at hn
-      have : u = t := angle_eq (by rw [hn, cos_add_int_mul_two_pi])
-        (by rw [hn, sin_add_int_mul_two_pi]) (by linarith [pi_pos]) (by linarith)
-      linarith
-    · refine Or.inr ⟨?_, hcos, hsin⟩
-      have hb := (twice_bounds hk hh t).2
-      apply angle_eq _ _ (by linarith [hb.2]) (by linarith [hb.1, pi_pos])
-      · rw [hn, cos_add_int_mul_two_pi, cos_add_two_pi]
-      · rw [hn, sin_add_int_mul_two_pi, sin_add_two_pi]
+  · have hcos : cos s = cos (forward k h t) := by simp [hm]
+    have hsin : sin s = sin (forward k h t) := by simp [hm]
+    obtain ⟨n, hn | hn⟩ := hroot hcos hsin
+    · exact Or.inl ⟨angle_eq (by simp [hn]) (by simp [hn]) (by linarith [hf.2, pi_pos])
+        (by linarith [hf.1]), hcos, hsin⟩
+    · exact (hne n (by rwa [backward_forward hk hh] at hn)).elim
+  · obtain ⟨n, hn | hn⟩ := hroot (v := backward k h t) (by simp [hm]) (by simp [hm])
+    · exact (hne n (by rwa [forward_backward hk hh] at hn)).elim
+    · exact Or.inr (angle_eq (by simp [hn]) (by simp [hn]) (by linarith [hb.2])
+        (by linarith [hb.1, pi_pos]))
 
 private lemma exists_parameter {x y : ℝ} (he : x ^ 2 + y ^ 2 = 1) :
     ∃ s : ℝ, cos s = x ∧ sin s = y := by
-  have hx₁ : -1 ≤ x := by nlinarith [sq_nonneg y]
-  have hx₂ : x ≤ 1 := by nlinarith [sq_nonneg y]
-  have hy : sin (arccos x) = |y| := by
-    rw [sin_arccos, show 1 - x ^ 2 = y ^ 2 by linarith, sqrt_sq_eq_abs]
-  by_cases h : 0 ≤ y
-  · exact ⟨arccos x, cos_arccos hx₁ hx₂, hy.trans (abs_of_nonneg h)⟩
-  · exact ⟨-arccos x, by rw [cos_neg, cos_arccos hx₁ hx₂],
-      by rw [sin_neg, hy, abs_of_neg (lt_of_not_ge h), neg_neg]⟩
+  have hn : ‖(⟨x, y⟩ : ℂ)‖ = 1 := by simp [Complex.norm_eq_sqrt_sq_add_sq, he]
+  exact ⟨Complex.arg ⟨x, y⟩, by simpa [hn] using Complex.norm_mul_cos_arg ⟨x, y⟩,
+    by simpa [hn] using Complex.norm_mul_sin_arg ⟨x, y⟩⟩
 
 private lemma contact_geometry {a b lam p q : ℝ} {N : ℕ} (O : PonceletOrbit a b lam N)
     (hp : 0 < p) (hq : 0 < q) (ha : a ^ 2 - lam = p ^ 2) (hb : b ^ 2 - lam = q ^ 2)
@@ -521,7 +472,7 @@ private lemma orbit_step {a b lam p q : ℝ} {N : ℕ} (O : PonceletOrbit a b la
     have h₁ := O.anomaly_strictMono (show j < j + 1 by omega)
     have h₂ := O.anomaly_strictMono (show j + 1 < j + N by omega)
     rw [O.anomaly_add_period] at h₂
-    obtain ⟨he, hcos, hsin⟩ | ⟨he, _, _⟩ := other_root hk hh h₁ h₂ hx hy
+    obtain ⟨he, hcos, hsin⟩ | he := other_root hk hh h₁ h₂ hx hy
     · exact Or.inl ⟨he, by rw [hc]; simp only [F, ellipsePoint, hcos, hsin]⟩
     · exact Or.inr he
   refine (step i).resolve_right ?_
@@ -581,42 +532,19 @@ private lemma euclidDist_comm (x y : ℝ × ℝ) : euclidDist x y = euclidDist y
   congr 1
   ring
 
-private lemma eq_of_double_comp {f g : ℝ → ℝ} {x : ℝ}
-    (hf : StrictMono f) (hg : StrictMono g) (hc : Function.Commute f g)
-    (he : f (f x) = g (g x)) : f x = g x := by
-  rcases lt_trichotomy (f x) (g x) with h | h | h
-  · have h₁ := hf h
-    have h₂ := hg h
-    rw [hc.eq x, he] at h₁
-    exact False.elim (lt_asymm h₁ h₂)
-  · exact h
-  · have h₁ := hf h
-    have h₂ := hg h
-    rw [hc.eq x, he] at h₁
-    exact False.elim (lt_asymm h₁ h₂)
-
 private lemma quarter_eq_iterate {a b p q lam t : ℝ} {m : ℕ}
     (hp : 0 < p) (hq : 0 < q) (ha : a ^ 2 = p ^ 2 + lam) (hb : b ^ 2 = q ^ 2 + lam)
     (hk : 1 < a / p) (hh : 1 < b / q)
     (hperiod : (forward (a / p) (b / q))^[m * 4] t = t + 2 * π) :
     (forward (a / p) (b / q))^[m] t = quarter p q t := by
-  let F := forward (a / p) (b / q)
-  let J := quarter p q
-  let G := F^[m]
-  have hG : StrictMono G := (forward_strictMono hk hh).iterate _
-  have hJ : StrictMono J := quarter_strictMono hp hq
-  have hc : Function.Commute G J := ((quarter_commute hp hq ha hb hk hh).iterate_right m).symm
-  have h₄ : G (G (G (G t))) = J (J (J (J t))) := by
-    change F^[m] (F^[m] (F^[m] (F^[m] t))) = J (J (J (J t)))
-    rw [← iterate_add_apply, ← iterate_add_apply, ← iterate_add_apply,
-      show m + m + m + m = m * 4 by omega, hperiod]
-    change t + 2 * π = quarter p q (quarter p q (quarter p q (quarter p q t)))
-    rw [quarter_twice hp hq, quarter_twice hp hq]
-    ring
+  have hc := (quarter_commute hp hq ha hb hk hh).symm.iterate_left m
   -- The two commuting increasing maps agree at this point after four applications.
-  have hcc : Function.Commute (G ∘ G) (J ∘ J) := (hc.comp_left hc).comp_right (hc.comp_left hc)
-  have h₂ := eq_of_double_comp (hG.comp hG) (hJ.comp hJ) hcc h₄
-  exact eq_of_double_comp hG hJ hc h₂
+  refine (hc.iterate_pos_eq_iff_map_eq ((forward_strictMono hk hh).iterate m).monotone
+    (quarter_strictMono hp hq) (n := 4) (by decide)).mp ?_
+  rw [← iterate_mul, hperiod]
+  change t + 2 * π = quarter p q (quarter p q (quarter p q (quarter p q t)))
+  rw [quarter_twice hp hq, quarter_twice hp hq]
+  ring
 
 private lemma prod_shift {f : ℕ → ℝ} {N : ℕ} (hf : ∀ i, 0 < f i)
     (hN : ∀ i, f (i + N) = f i) (d : ℕ) :
@@ -650,12 +578,8 @@ private lemma orbit_product_sq {a b lam : ℝ} {N : ℕ} (O : PonceletOrbit a b 
   have hq : 0 < q := sqrt_pos.mpr (sub_pos.mpr hlb)
   have ha : a ^ 2 - lam = p ^ 2 := (sq_sqrt hpa.le).symm
   have hb' : b ^ 2 - lam = q ^ 2 := (sq_sqrt (by linarith)).symm
-  have hk : 1 < a / p := (lt_div_iff₀ hp).mpr (by
-    by_contra! h
-    nlinarith [mul_nonneg (sub_nonneg.mpr (show a ≤ p by linarith)) (add_nonneg hp.le ha₀.le)])
-  have hh : 1 < b / q := (lt_div_iff₀ hq).mpr (by
-    by_contra! h
-    nlinarith [mul_nonneg (sub_nonneg.mpr (show b ≤ q by linarith)) (add_nonneg hq.le hb.le)])
+  have hk : 1 < a / p := (one_lt_div hp).mpr ((sqrt_lt' ha₀).mpr (by linarith))
+  have hh : 1 < b / q := (one_lt_div hq).mpr ((sqrt_lt' hb).mpr (by linarith))
   let F := forward (a / p) (b / q)
   let t := O.anomaly 0
   let T := fun n : ℕ => F^[n] t
@@ -740,23 +664,15 @@ private lemma orbit_product_sq {a b lam : ℝ} {N : ℕ} (O : PonceletOrbit a b 
     unfold PonceletOrbit.r PonceletOrbit.vertex
     rw [hcontact, hvertex]
     exact segment_sq hp hq (by linarith) (by linarith) hd
-  have hc : (lam / C) ^ N * C ^ N = lam ^ N := by
-    rw [← mul_pow, div_mul_cancel₀ _ hC.ne']
-  have huv : ∏ i ∈ Finset.range N, (W (2 * (i + 1)) * W (2 * i + 1)) =
-      ∏ i ∈ Finset.range N, (W (2 * i) * W (2 * i + 1)) := by
-    have hU (i : ℕ) : W (2 * (i + N)) = W (2 * i) := by
-      rw [Nat.mul_add, hWp]
-    rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib,
-      prod_shift (f := fun i => W (2 * i)) (fun i => hW _) hU 1]
+  have hc : ∏ i ∈ Finset.range N, lam / C * (W (2 * i) * W (2 * i + 1)) = lam ^ N := by
+    rw [Finset.prod_mul_distrib, ← prod_pairs W, hprod, Finset.prod_const, Finset.card_range,
+      ← mul_pow, div_mul_cancel₀ _ hC.ne']
+  have hU (i : ℕ) : W (2 * (i + N)) = W (2 * i) := by rw [Nat.mul_add, hWp]
   constructor
-  · rw [← Finset.prod_pow]
-    simp_rw [hL]
-    rw [Finset.prod_mul_distrib, ← prod_pairs W, hprod]
-    simpa only [Finset.prod_const, Finset.card_range] using hc
-  · rw [← Finset.prod_pow]
-    simp_rw [hR]
-    rw [Finset.prod_mul_distrib, huv, ← prod_pairs W, hprod]
-    simpa only [Finset.prod_const, Finset.card_range] using hc
+  · simpa only [← Finset.prod_pow, hL] using hc
+  · rw [← hc, ← Finset.prod_pow]
+    simp_rw [hR, Finset.prod_mul_distrib]
+    rw [prod_shift (f := fun i => W (2 * i)) (fun i => hW _) hU 1]
 
 end Helpers
 
@@ -786,10 +702,8 @@ public theorem evenSegmentProductsInvariant_holds : evenSegmentProductsInvariant
   intro a b lam N hb hba hlam hlamlt hN he O O'
   have h := orbit_product_sq O hb hba hlam hlamlt hN he
   have h' := orbit_product_sq O' hb hba hlam hlamlt hN he
-  constructor
-  · exact (sq_eq_sq₀ (Finset.prod_nonneg fun i _ => sqrt_nonneg _)
-      (Finset.prod_nonneg fun i _ => sqrt_nonneg _)).mp (h.1.trans h'.1.symm)
-  · exact (sq_eq_sq₀ (Finset.prod_nonneg fun i _ => sqrt_nonneg _)
-      (Finset.prod_nonneg fun i _ => sqrt_nonneg _)).mp (h.2.trans h'.2.symm)
+  refine ⟨(sq_eq_sq₀ ?_ ?_).mp (h.1.trans h'.1.symm),
+    (sq_eq_sq₀ ?_ ?_).mp (h.2.trans h'.2.symm)⟩ <;>
+    exact Finset.prod_nonneg fun i _ => sqrt_nonneg _
 
 end MathlibExt.Dynamics.EllipticBilliardEvenSegmentProductsAMR50Problem0008Wanted
