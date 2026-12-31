@@ -32,7 +32,8 @@ Restriction to a normal subgroup keeps track of conjugate simple constituents. T
 
 - [Character formula for restriction to a normal subgroup](clifford-restriction-character.md)
 - [Simple representations of finite p-groups are induced from lines](monomiality-of-p-group-representations.md)
-- [The degree of an irreducible projective representation divides the group order](projective-degree-divides-group-order.md)
+- [A bounded scalar kernel for all external powers of a projective action](a-bounded-scalar-kernel-for-all-external-powers-of-a-projective-action.md)
+- [Removing the scalar factor in projective degree divisibility](removing-the-scalar-factor-in-projective-degree-divisibility.md)
 - [Divisibility of Clifford multiplicities](clifford-multiplicity-divides-inertia-index.md)
 - [Itô’s divisibility theorem for abelian normal subgroups](ito-degree-divides-abelian-normal-index.md)
 

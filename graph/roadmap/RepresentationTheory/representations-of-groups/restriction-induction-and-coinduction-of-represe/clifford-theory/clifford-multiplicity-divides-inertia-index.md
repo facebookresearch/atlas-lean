@@ -24,7 +24,7 @@ Let $T=I_G(W)$ be the inertia group of $W$: the elements $g\in G$ for which repl
 - [Schur's lemma, dimension form](../../../finite-group-representations/schur-s-lemma-and-multiplicities/finrank-intertwining-map-eq-one-or-zero.md)
 - [Multiplicity equals the dimension of the intertwining space](../../../finite-group-representations/schur-s-lemma-and-multiplicities/multiplicity-eq-finrank-intertwining-map.md)
 - [Quotient group by a normal subgroup](../../../../GroupTheory/group-basics/quotient-group.md)
-- [The degree of an irreducible projective representation divides the group order](projective-degree-divides-group-order.md)
+- [Removing the scalar factor in projective degree divisibility](removing-the-scalar-factor-in-projective-degree-divisibility.md)
 
 ## Expansion
 
