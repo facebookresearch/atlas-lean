@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.InformationTheory.BinaryTestKLConverse
 import MathlibExt.InformationTheory.SharpKLAffinityGap
-import MathlibExt.InformationTheory.BoundedDensityDivergences
 import MathlibExt.InformationTheory.ChernoffInformation
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
@@ -286,54 +285,30 @@ theorem abs_arcsin_sqrt_sub_le_of_chain {Ω : Type*} [MeasurableSpace Ω] (P : �
 
 /-! ### Equal steps of the angle on two points -/
 
--- Two points: the binary relative entropy is at most the chi-square divergence.
-private theorem binaryRelativeEntropy_le_chiSq {x y : unitInterval} (hx1 : (x : ℝ) < 1)
-    (hy0 : 0 < (y : ℝ)) (hy1 : (y : ℝ) < 1) :
-    binaryRelativeEntropy x y ≤ ENNReal.ofReal (((x : ℝ) - y) ^ 2 / (y * (1 - y))) := by
-  have hy0' : (y : unitInterval) ≠ 0 := fun h ↦ by simp [h] at hy0
-  have hy1' : (y : unitInterval) ≠ 1 := fun h ↦ by simp [h] at hy1
-  rw [binaryRelativeEntropy_eq_ofReal x y (fun h ↦ absurd h hy0') (fun h ↦ absurd h hy1')]
-  apply ENNReal.ofReal_le_ofReal
-  have hx0 := x.2.1
-  have hchi : ((x : ℝ) - y) ^ 2 / (y * (1 - y)) =
-      ((x : ℝ) - y) ^ 2 / y + ((1 - x) - (1 - y)) ^ 2 / (1 - y) := by
-    field_simp [hy0.ne', (sub_pos.2 hy1).ne']
-    ring
-  rw [hchi]
-  rcases hx0.eq_or_lt with h0 | h0
-  · -- the first law puts no mass on the first point
-    rw [← h0]
-    have hy1' : (0 : ℝ) < 1 - y := sub_pos.2 hy1
-    have e1 : (0 : ℝ) * log (0 / y) + (1 - 0) * log ((1 - 0) / (1 - y)) = log (1 / (1 - y)) := by
-      simp
-    have e2 : ((0 : ℝ) - y) ^ 2 / y + ((1 - 0) - (1 - y)) ^ 2 / (1 - y) = 1 / (1 - y) - 1 := by
-      field_simp [hy0.ne', hy1'.ne']
-      ring
-    rw [e1, e2]
-    exact Real.log_le_sub_one_of_pos (div_pos one_pos hy1')
-  · -- both laws are interior: the bound of bounded densities
-    set c := min (min (x : ℝ) (1 - x)) (min (y : ℝ) (1 - y)) with hcdef
-    have hc : 0 < c := lt_min (lt_min h0 (by linarith)) (lt_min hy0 (by linarith))
-    have hf : ∀ b : Bool, c ≤ (if b then (x : ℝ) else 1 - x) ∧
-        (if b then (x : ℝ) else 1 - x) ≤ 1 := by
-      refine Bool.forall_bool.2 ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;>
-        simp only [Bool.false_eq_true, ite_false, ite_true]
-      · exact (min_le_left _ _).trans (min_le_right _ _)
-      · linarith
-      · exact (min_le_left _ _).trans (min_le_left _ _)
-      · exact x.2.2
-    have hg : ∀ b : Bool, c ≤ (if b then (y : ℝ) else 1 - y) ∧
-        (if b then (y : ℝ) else 1 - y) ≤ 1 := by
-      refine Bool.forall_bool.2 ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;>
-        simp only [Bool.false_eq_true, ite_false, ite_true]
-      · exact (min_le_right _ _).trans (min_le_right _ _)
-      · linarith
-      · exact (min_le_right _ _).trans (min_le_left _ _)
-      · exact y.2.2
-    obtain ⟨-, -, hD, -⟩ := InformationTheory.bounded_density_divergences
-      (fun _ : Bool ↦ (1 : ℝ)) _ _ (fun _ ↦ zero_le_one) hc hf hg (by simp) (by simp)
-    simp only [Fintype.sum_bool, ite_true, Bool.false_eq_true, ite_false, one_mul] at hD
-    linarith
+-- For `x, y ∈ [0, 1]` and `0 ≤ d ≤ √δ`, the bound `(x - y)² ≤ d² y (1 - y)` gives
+-- `KL(x ‖ y) ≤ max δ 0` for the Bernoulli laws.
+private theorem binaryRelativeEntropy_le_of_step {x y : unitInterval} {d δ : ℝ}
+    (hd : 0 ≤ d) (hδ : d ≤ √δ) (hstep : ((x : ℝ) - y) ^ 2 ≤ d ^ 2 * (y * (1 - y))) :
+    binaryRelativeEntropy x y ≤ ENNReal.ofReal δ := by
+  by_cases hxy : (x : ℝ) = y
+  · rw [(binaryRelativeEntropy_eq_zero_iff x y).2 (Subtype.ext hxy)]
+    exact zero_le
+  -- When `x ≠ y`, the step bound forces both reference masses to be positive.
+  have hpos := (sq_pos_of_ne_zero (sub_ne_zero.mpr hxy)).trans_le hstep
+  have hvar := pos_of_mul_pos_right hpos (sq_nonneg _)
+  have hy := pos_of_mul_pos_left hvar (sub_nonneg.mpr y.2.2)
+  have hy' := pos_of_mul_pos_right hvar y.2.1
+  rw [binaryRelativeEntropy_eq_ofReal x y (fun h ↦ by simp [h] at hy)
+    (fun h ↦ by simp [h] at hy'), ENNReal.ofReal_le_ofReal_iff', ← le_max_iff, ← Real.sq_sqrt']
+  have term {u v : ℝ} (hu : 0 ≤ u) (hv : 0 < v) : u * log (u / v) ≤ u * (u / v - 1) := by
+    rcases hu.eq_or_lt with rfl | hu'
+    · simp
+    exact mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos (div_pos hu' hv)) hu
+  refine (add_le_add (term x.2.1 hy) (term (sub_nonneg.mpr x.2.2) hy')).trans ?_
+  calc
+    _ = ((x : ℝ) - y) ^ 2 / (y * (1 - y)) := by field_simp; ring
+    _ ≤ d ^ 2 := (div_le_iff₀ hvar).2 hstep
+    _ ≤ √δ ^ 2 := pow_le_pow_left₀ hd hδ 2
 
 -- `sin² a - sin² b = sin (a + b) sin (a - b)`.
 private theorem sin_sq_sub_sin_sq (a b : ℝ) :
@@ -351,7 +326,7 @@ private theorem sin_sq_mul_one_sub (b : ℝ) : sin b ^ 2 * (1 - sin b ^ 2) = sin
 -- `4 s²` times the variance of the new one.
 private theorem sq_sub_le_forward {a s : ℝ} (ha : 0 ≤ a) (hs : 0 ≤ s) (has : a + s ≤ π / 4) :
     (sin a ^ 2 - sin (a + s) ^ 2) ^ 2 ≤
-      4 * s ^ 2 * (sin (a + s) ^ 2 * (1 - sin (a + s) ^ 2)) := by
+      (2 * s) ^ 2 * (sin (a + s) ^ 2 * (1 - sin (a + s) ^ 2)) := by
   rw [sin_sq_sub_sin_sq, sin_sq_mul_one_sub, show a - (a + s) = -s by ring, Real.sin_neg,
     show a + (a + s) = 2 * a + s by ring]
   have h1 : 0 ≤ sin (2 * a + s) :=
@@ -365,7 +340,7 @@ private theorem sq_sub_le_forward {a s : ℝ} (ha : 0 ≤ a) (hs : 0 ≤ s) (has
   calc (sin (2 * a + s) * -sin s) ^ 2 = sin (2 * a + s) ^ 2 * sin s ^ 2 := by ring
     _ ≤ sin (2 * (a + s)) ^ 2 * s ^ 2 :=
         mul_le_mul h5 h6 (sq_nonneg _) (sq_nonneg _)
-    _ = 4 * s ^ 2 * (sin (2 * (a + s)) ^ 2 / 4) := by ring
+    _ = (2 * s) ^ 2 * (sin (2 * (a + s)) ^ 2 / 4) := by ring
 
 -- `sin (2 a + s) ≤ (3 / 2) sin (2 a)` for `0 ≤ s ≤ a` and `a + s ≤ π / 4`.
 private theorem sin_two_mul_add_le {a s : ℝ} (hs : 0 ≤ s) (hsa : s ≤ a) (has : a + s ≤ π / 4) :
@@ -411,7 +386,7 @@ private theorem sin_two_mul_add_le {a s : ℝ} (hs : 0 ≤ s) (hsa : s ≤ a) (h
 -- One step of the angle, new law first: the squared difference of the probabilities is at most
 -- `9 s²` times the variance of the old one.
 private theorem sq_sub_le_reverse {a s : ℝ} (hs : 0 ≤ s) (hsa : s ≤ a) (has : a + s ≤ π / 4) :
-    (sin (a + s) ^ 2 - sin a ^ 2) ^ 2 ≤ 9 * s ^ 2 * (sin a ^ 2 * (1 - sin a ^ 2)) := by
+    (sin (a + s) ^ 2 - sin a ^ 2) ^ 2 ≤ (3 * s) ^ 2 * (sin a ^ 2 * (1 - sin a ^ 2)) := by
   rw [sin_sq_sub_sin_sq, sin_sq_mul_one_sub, show a + s - a = s by ring,
     show a + s + a = 2 * a + s by ring]
   have h1 : 0 ≤ sin (2 * a + s) :=
@@ -423,7 +398,7 @@ private theorem sq_sub_le_reverse {a s : ℝ} (hs : 0 ≤ s) (hsa : s ≤ a) (ha
   have h6 : sin s ^ 2 ≤ s ^ 2 := pow_le_pow_left₀ h3 h4 2
   calc (sin (2 * a + s) * sin s) ^ 2 = sin (2 * a + s) ^ 2 * sin s ^ 2 := by ring
     _ ≤ (3 / 2 * sin (2 * a)) ^ 2 * s ^ 2 := mul_le_mul h5 h6 (sq_nonneg _) (sq_nonneg _)
-    _ = 9 * s ^ 2 * (sin (2 * a) ^ 2 / 4) := by ring
+    _ = (3 * s) ^ 2 * (sin (2 * a) ^ 2 / 4) := by ring
 
 -- The probability `sin² (θ(p) + k s)` of the `k`-th law of the chain, `s = (π/4 - θ(p))/n`.
 private noncomputable def angleStep (p : ℝ) (n k : ℕ) : unitInterval :=
@@ -460,17 +435,6 @@ private theorem angleStep_facts {p : ℝ} (hp0 : 0 ≤ p) (hp : p ≤ 1 / 2) (n 
     rw [mul_div_cancel₀ _ hn0.ne'] at this
     linarith
 
--- For `0 < u ≤ π / 4`, `0 < sin² u ≤ 1 / 2`.
-private theorem sin_sq_mem {u : ℝ} (hu0 : 0 < u) (hu : u ≤ π / 4) :
-    0 < sin u ^ 2 ∧ sin u ^ 2 ≤ 1 / 2 := by
-  have h1 : 0 < sin u := Real.sin_pos_of_pos_of_lt_pi hu0 (by linarith [Real.pi_pos])
-  have h2 : sin u ≤ sin (π / 4) :=
-    Real.sin_le_sin_of_le_of_le_pi_div_two (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos])
-      hu
-  have h4 : sin (π / 4) ^ 2 = 1 / 2 := by
-    rw [Real.sin_pi_div_four, div_pow, Real.sq_sqrt (by norm_num)]; norm_num
-  exact ⟨by positivity, h4 ▸ pow_le_pow_left₀ h1.le h2 2⟩
-
 /-- **For $0 \le p \le 1/2$, $\delta \ge 0$ and $n \ge 0$ with
 $2(\pi/4 - \arcsin\sqrt p) \le n\sqrt\delta$, there are probability laws $P_0, P_1, \dots$ on two
 points with $P_0(A) = p$, $P_n(A) = 1/2$ and $\mathrm{KL}(P_k \,\|\, P_{k+1}) \le \delta$ for every
@@ -499,7 +463,6 @@ theorem exists_equal_angle_steps {p δ : ℝ} (hp0 : 0 ≤ p) (hp : p ≤ 1 / 2)
       ∀ k < n, InformationTheory.klDiv (P k) (P (k + 1)) ≤ ENNReal.ofReal δ := by
   set θ := arcsin √p with hθdef
   set s := (π / 4 - θ) / n with hsdef
-  have hθ0 := (arcsin_sqrt_mem p).1
   have hreal : ∀ k, (bernoulliMeasure true false (angleStep p n k)).real {true} =
       angleStep p n k := fun k ↦
     bernoulliMeasure_real_apply_of_mem_of_notMem _ (measurableSet_singleton _) rfl (by simp)
@@ -514,39 +477,9 @@ theorem exists_equal_angle_steps {p δ : ℝ} (hp0 : 0 ≤ p) (hp : p ≤ 1 / 2)
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (Nat.zero_le k).trans_lt hk
   have h2s : 2 * s ≤ √δ := by
     rw [hsdef, mul_div_assoc', div_le_iff₀ hn0]; linarith
-  rcases hs.eq_or_lt with h0 | h0
-  · -- equal laws
-    have : angleStep p n (k + 1) = angleStep p n k := by
-      apply Subtype.ext
-      simp only [angleStep, ← hθdef, ← hsdef]
-      rw [← h0]; simp
-    rw [this, binaryRelativeEntropy, InformationTheory.klDiv_self]
-    exact zero_le
-  set a := θ + k * s with ha_def
-  have hnext : (angleStep p n (k + 1) : ℝ) = sin (a + s) ^ 2 := by
-    simp only [angleStep, ← hθdef, ← hsdef, ha_def]; push_cast; ring_nf
-  have hcur : (angleStep p n k : ℝ) = sin a ^ 2 := by
-    simp only [angleStep, ← hθdef, ← hsdef]; rfl
-  obtain ⟨hy0, hy1⟩ := sin_sq_mem (by linarith) has
-  have hx1 : sin a ^ 2 < 1 := by
-    rcases ha.eq_or_lt with h | h
-    · rw [← h, Real.sin_zero]; norm_num
-    · linarith [(sin_sq_mem h (by linarith)).2]
-  have hchi := binaryRelativeEntropy_le_chiSq (x := angleStep p n k) (y := angleStep p n (k + 1))
-    (by rw [hcur]; exact hx1) (by rw [hnext]; exact hy0) (by rw [hnext]; linarith)
-  refine hchi.trans (ENNReal.ofReal_le_ofReal ?_)
-  rw [hcur, hnext, div_le_iff₀ (by nlinarith)]
-  have hstep := sq_sub_le_forward ha hs has
-  have hδ0 : 0 ≤ δ := by
-    by_contra h
-    rw [Real.sqrt_eq_zero'.2 (not_le.1 h).le] at h2s
-    linarith
-  have hδ : 4 * s ^ 2 ≤ δ := by
-    have hsq : (2 * s) ^ 2 ≤ √δ ^ 2 := pow_le_pow_left₀ (by linarith) h2s 2
-    rw [Real.sq_sqrt hδ0] at hsq
-    nlinarith
-  nlinarith [mul_le_mul_of_nonneg_right hδ (by nlinarith : (0 : ℝ) ≤ sin (a + s) ^ 2 *
-    (1 - sin (a + s) ^ 2))]
+  apply binaryRelativeEntropy_le_of_step (by positivity) h2s
+  simpa only [angleStep, Nat.cast_add, Nat.cast_one, add_mul, one_mul, ← add_assoc] using
+    sq_sub_le_forward ha hs has
 
 /-- **For $0 \le p \le 1/2$, $\delta \ge 0$ and $n \ge 0$ with
 $3(\pi/4 - \arcsin\sqrt p) \le n\sqrt\delta$ and $\sqrt\delta \le 3\arcsin\sqrt p$, there are
@@ -575,7 +508,6 @@ theorem exists_equal_angle_steps_rev {p δ : ℝ} (hp0 : 0 ≤ p) (hp : p ≤ 1 
       ∀ k < n, InformationTheory.klDiv (P (k + 1)) (P k) ≤ ENNReal.ofReal δ := by
   set θ := arcsin √p with hθdef
   set s := (π / 4 - θ) / n with hsdef
-  have hθ0 := (arcsin_sqrt_mem p).1
   have hreal : ∀ k, (bernoulliMeasure true false (angleStep p n k)).real {true} =
       angleStep p n k := fun k ↦
     bernoulliMeasure_real_apply_of_mem_of_notMem _ (measurableSet_singleton _) rfl (by simp)
@@ -584,45 +516,18 @@ theorem exists_equal_angle_steps_rev {p δ : ℝ} (hp0 : 0 ≤ p) (hp : p ≤ 1 
   refine ⟨fun k ↦ bernoulliMeasure true false (angleStep p n k), fun k ↦ inferInstance,
     fun k ↦ hreal k, by rw [hreal]; exact hfacts.1.1, by rw [hreal]; exact hfacts.1.2,
     fun k hk ↦ ?_⟩
-  obtain ⟨hs, ha, has⟩ := hfacts.2 k hk
-  simp only [← hθdef, ← hsdef] at hs ha has
+  obtain ⟨hs, -, has⟩ := hfacts.2 k hk
+  simp only [← hθdef, ← hsdef] at hs has
   change binaryRelativeEntropy (angleStep p n (k + 1)) (angleStep p n k) ≤ ENNReal.ofReal δ
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (Nat.zero_le k).trans_lt hk
   have h3s : 3 * s ≤ √δ := by
     rw [hsdef, mul_div_assoc', div_le_iff₀ hn0]; linarith
-  rcases hs.eq_or_lt with h0 | h0
-  · -- equal laws
-    have : angleStep p n (k + 1) = angleStep p n k := by
-      apply Subtype.ext
-      simp only [angleStep, ← hθdef, ← hsdef]
-      rw [← h0]; simp
-    rw [this, binaryRelativeEntropy, InformationTheory.klDiv_self]
-    exact zero_le
-  set a := θ + k * s with ha_def
-  have hsa : s ≤ a := by
+  have hsa : s ≤ θ + k * s := by
     have : (0 : ℝ) ≤ k * s := by positivity
     linarith
-  have hnext : (angleStep p n (k + 1) : ℝ) = sin (a + s) ^ 2 := by
-    simp only [angleStep, ← hθdef, ← hsdef, ha_def]; push_cast; ring_nf
-  have hcur : (angleStep p n k : ℝ) = sin a ^ 2 := by
-    simp only [angleStep, ← hθdef, ← hsdef]; rfl
-  obtain ⟨hy0, hy1⟩ := sin_sq_mem (u := a + s) (by linarith) has
-  obtain ⟨hx0, hx1⟩ := sin_sq_mem (u := a) (by linarith) (by linarith)
-  have hchi := binaryRelativeEntropy_le_chiSq (x := angleStep p n (k + 1)) (y := angleStep p n k)
-    (by rw [hnext]; linarith) (by rw [hcur]; exact hx0) (by rw [hcur]; linarith)
-  refine hchi.trans (ENNReal.ofReal_le_ofReal ?_)
-  rw [hcur, hnext, div_le_iff₀ (by nlinarith)]
-  have hstep := sq_sub_le_reverse hs hsa has
-  have hδ0 : 0 ≤ δ := by
-    by_contra h
-    rw [Real.sqrt_eq_zero'.2 (not_le.1 h).le] at h3s
-    linarith
-  have hδ : 9 * s ^ 2 ≤ δ := by
-    have hsq : (3 * s) ^ 2 ≤ √δ ^ 2 := pow_le_pow_left₀ (by linarith) h3s 2
-    rw [Real.sq_sqrt hδ0] at hsq
-    nlinarith
-  nlinarith [mul_le_mul_of_nonneg_right hδ (by nlinarith : (0 : ℝ) ≤ sin a ^ 2 *
-    (1 - sin a ^ 2))]
+  apply binaryRelativeEntropy_le_of_step (by positivity) h3s
+  simpa only [angleStep, Nat.cast_add, Nat.cast_one, add_mul, one_mul, ← add_assoc] using
+    sq_sub_le_reverse hs hsa has
 
 /-! ### One update, new law first -/
 
