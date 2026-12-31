@@ -18,11 +18,17 @@ For $n=0$ the profile $(0)$ occurs once, for the empty word.
 
 ## Proof depends on
 
-- [Two reductions have a common continuation](../../free-groups/confluence-of-free-group-word-reduction/common-continuation.md)
+- [Reduced-word normal form of an element of a free group](../../free-groups/reduced-words-and-normal-forms/normal-form-for-free-groups.md): $L_i(w)$ is the length of the reduced word $\operatorname{toWord}$ of the product of the first $i$ letters.
+- Multiplying words in the free group concatenates them (Mathlib, `FreeGroup.mul_mk`), so the product of the first $i+1$ letters is the product of the first $i$ times the next letter.
+- The reduced word of $g\cdot x$ for one letter $x$: it drops the last letter of $\operatorname{toWord}(g)$ when that letter is $x^{-1}$, and appends $x$ otherwise (Mathlib, `FreeGroup.toWord_mul_mk_eq`); the lengths are $h-1$ and $h+1$ (Lean core, `List.length_dropLast`, `List.length_concat`).
+- [Counting a finite Cartesian product](../../../SetTheory/finite-sets/cardinality-of-finite-sets/counting-a-finite-cartesian-product/counting-a-finite-cartesian-product.md): the $2d$ signed letters are the pairs of a generator and a sign, $d\cdot2$ of them.
+- Excluding the unique cancelling letter leaves $2d-1$ choices (Mathlib, `Finset.card_erase_of_mem`).
+- A nonempty word is its prefix followed by its last letter, and conversely (Mathlib and Lean core, `List.dropLast_append_getLast`, `List.dropLast_concat`, `List.getLast_concat'`), so the words of length $n+1$ split by their prefix of length $n$.
+- [Cardinality of a finite tagged union](../../../SetTheory/finite-sets/cardinality-of-finite-sets/cardinality-of-a-tagged-union.md): the number of words with a given profile is the sum, over the prefixes, of the number of admissible last letters; each summand is the same constant, which the sum evaluates (Mathlib, `Finset.sum_const`).
 
 ## Expansion
 
-- The number of one-letter extensions of a word of given reduced length for each possible new reduced length.
+- Formalize the statement, derived here.
 
 ## Sources
 
