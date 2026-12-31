@@ -31,7 +31,8 @@ $n \times n$ matrices for some $n$. Let $N$ be a unipotent algebraic group over 
 ## Proof depends on
 
 - [Central series of a unipotent group in characteristic zero](central-series-of-a-unipotent-group-in-characteristic-zero.md)
-- [Exponential map of a unipotent group in characteristic zero](exponential-map-of-a-unipotent-group-in-characteristic-zero.md)
+- [Polynomial exponential coordinates on a unipotent subgroup](polynomial-exponential-coordinates-on-a-unipotent-subgroup.md)
+- [Addition in exponential coordinates for a commutative unipotent group](addition-in-exponential-coordinates-for-a-commutative-unipotent-group.md)
 
 Its proof is that of the sources below, as the Expansion describes.
 
