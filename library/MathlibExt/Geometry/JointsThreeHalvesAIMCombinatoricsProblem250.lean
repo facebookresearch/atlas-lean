@@ -12,6 +12,7 @@ public import Mathlib.Algebra.MvPolynomial.PDeriv
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import MathlibExt.Geometry.LinesInEuclideanThreeSpaceShared
+import MathlibExt.Algebra.MvPolynomial.PDerivAeval
 import Mathlib.Algebra.Order.Archimedean.Real.Hom
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Combinatorics.SimpleGraph.Basic
@@ -100,45 +101,24 @@ theorem exists_vanishing (S : Finset E3) (d : ℕ) (h : S.card < (d + 1) ^ 3) :
   classical
   let e : (Fin 3 → Fin (d + 1)) → Fin 3 →₀ ℕ :=
     fun m => Finsupp.equivFunOnFinite.symm (fun i => (m i : ℕ))
-  have he : Function.Injective e := by
-    intro a b hab
+  have he : Function.Injective e := fun a b hab => by
     funext i
-    have := congrArg (fun f => f i) hab
-    simpa [e, Fin.ext_iff] using this
-  let T : ((Fin 3 → Fin (d + 1)) → ℝ) →ₗ[ℝ] (S → ℝ) :=
-    { toFun := fun c x => ∑ m, c m * ∏ i, (x.1 i) ^ (m i : ℕ)
-      map_add' := by intro a b; funext x; simp [add_mul, Finset.sum_add_distrib]
-      map_smul' := by intro r a; funext x; simp [Finset.mul_sum, mul_assoc] }
-  have hlt : Module.finrank ℝ (S → ℝ) < Module.finrank ℝ ((Fin 3 → Fin (d + 1)) → ℝ) := by
-    simp only [Module.finrank_fintype_fun_eq_card, Fintype.card_coe, Fintype.card_pi,
-      Fintype.card_fin, Finset.prod_const, Finset.card_univ]
-    exact h
-  obtain ⟨c, hc, hc0⟩ :=
-    (Submodule.exists_mem_ne_zero_of_ne_bot (LinearMap.ker_ne_bot_of_finrank_lt (f := T) hlt))
-  refine ⟨∑ m, monomial (e m) (c m), ?_, ?_, ?_⟩
-  · intro hP
-    apply hc0
-    funext m
-    have := congrArg (fun P : MvPolynomial (Fin 3) ℝ => P.coeff (e m)) hP
-    simp only [coeff_sum, coeff_monomial, AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero,
-      Pi.zero_apply] at this
-    rw [Finset.sum_eq_single m] at this
-    · simpa using this
-    · intro b _ hb; simp [he.eq_iff, hb]
-    · simp
-  · refine totalDegree_finsetSum_le fun m _ => (totalDegree_monomial_le _ _).trans ?_
+    simpa [e, Fin.ext_iff] using DFunLike.congr_fun hab i
+  let B := basisRestrictSupport ℝ (Set.range e)
+  have := Module.Finite.of_basis B
+  let T : restrictSupport ℝ (Set.range e) →ₗ[ℝ] (S → ℝ) :=
+    LinearMap.pi (fun x => (aeval fun i => x.1 i).toLinearMap) ∘ₗ Submodule.subtype _
+  have hlt : Module.finrank ℝ (S → ℝ) < Module.finrank ℝ (restrictSupport ℝ (Set.range e)) := by
+    rw [Module.finrank_eq_card_basis B, Set.card_range_of_injective he]
+    simpa using h
+  obtain ⟨⟨P, hP⟩, hT, hP0⟩ :=
+    Submodule.exists_mem_ne_zero_of_ne_bot (LinearMap.ker_ne_bot_of_finrank_lt (f := T) hlt)
+  refine ⟨P, by simpa using hP0, Finset.sup_le fun m hm => ?_, fun x hx => ?_⟩
+  · obtain ⟨m, rfl⟩ := hP hm
     rw [Finsupp.sum_fintype _ _ (by simp)]
-    calc ∑ i, (e m) i = ∑ i, (m i : ℕ) := by simp [e]
-      _ ≤ ∑ _i : Fin 3, d := Finset.sum_le_sum fun i _ => Nat.lt_succ_iff.mp (m i).2
+    calc ∑ i, (e m) i ≤ ∑ _i : Fin 3, d := Finset.sum_le_sum fun i _ => Nat.lt_succ_iff.mp (m i).2
       _ = 3 * d := by simp
-  · intro x hx
-    have := congrFun (LinearMap.mem_ker.mp hc) ⟨x, hx⟩
-    simp only [T, LinearMap.coe_mk, AddHom.coe_mk, Pi.zero_apply] at this
-    simp only [ev, map_sum, eval_monomial]
-    rw [← this]
-    refine Finset.sum_congr rfl fun m _ => ?_
-    rw [Finsupp.prod_fintype _ _ (by simp)]
-    simp [e]
+  · simpa [T, ev, aeval_eq_eval] using congrFun (LinearMap.mem_ker.mp hT) ⟨x, hx⟩
 
 end Vanish
 
@@ -146,62 +126,13 @@ section Core1
 open MvPolynomial
 /-- degree drops under a nonzero partial derivative -/
 theorem totalDegree_pderiv_lt {P : MvPolynomial (Fin 3) ℝ} (i : Fin 3) (h : pderiv i P ≠ 0) :
-    (pderiv i P).totalDegree < P.totalDegree := by
-  classical
-  have key : ∀ m ∈ (pderiv i P).support, (m.sum fun _ e => e) + 1 ≤ P.totalDegree := by
-    intro m hm
-    have hc : (pderiv i P).coeff m ≠ 0 := mem_support_iff.mp hm
-    rw [coeff_pderiv] at hc
-    have hP : P.coeff (m + Finsupp.single i 1) ≠ 0 := left_ne_zero_of_mul hc
-    have := le_totalDegree (mem_support_iff.mpr hP)
-    have e : ((m + Finsupp.single i 1).sum fun _ e => e) = (m.sum fun _ e => e) + 1 := by
-      rw [Finsupp.sum_add_index' (by simp) (by intros; rfl)]
-      simp
-    omega
-  obtain ⟨m, hm⟩ : (pderiv i P).support.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]; intro h0
-    exact h (MvPolynomial.support_eq_empty.mp h0)
-  have h1 := key m hm
-  have h2 : (pderiv i P).totalDegree ≤ P.totalDegree - 1 := by
-    refine Finset.sup_le ?_
-    intro m' hm'
-    have := key m' hm'
-    change (m'.sum fun _ e => e) ≤ P.totalDegree - 1
-    omega
-  have h3 := key m hm
-  omega
+    (pderiv i P).totalDegree < P.totalDegree :=
+  MvPolynomial.totalDegree_pderiv_lt P i h
 
 /-- if every partial derivative vanishes, the polynomial is constant -/
 theorem eq_C_of_pderiv_eq_zero {P : MvPolynomial (Fin 3) ℝ} (h : ∀ i, pderiv i P = 0) :
-    P.totalDegree = 0 := by
-  classical
-  by_contra hne
-  have hne' : 0 < P.totalDegree := Nat.pos_of_ne_zero hne
-  obtain ⟨m, hm, hmeq⟩ := Finset.exists_mem_eq_sup P.support
-    (by
-      rw [Finset.nonempty_iff_ne_empty]; intro h0
-      rw [MvPolynomial.support_eq_empty.mp h0] at hne'
-      simp at hne') (fun s => s.sum fun _ e => e)
-  have hdeg : (m.sum fun _ e => e) = P.totalDegree := hmeq.symm
-  have hm0 : m ≠ 0 := by
-    rintro rfl; simp at hdeg; omega
-  obtain ⟨i, hi⟩ : ∃ i, m i ≠ 0 := by
-    by_contra hall; push Not at hall; apply hm0; ext j; simpa using hall j
-  have hi' : 0 < m i := Nat.pos_of_ne_zero hi
-  -- m = m' + single i 1
-  set m' : Fin 3 →₀ ℕ := m - Finsupp.single i 1 with hm'
-  have hmm : m = m' + Finsupp.single i 1 := by
-    ext j
-    by_cases hj : j = i
-    · subst hj; simp [hm']; omega
-    · simp [hm', Ne.symm hj]
-  have := congrArg (fun Q => Q.coeff m') (h i)
-  have h0 : (0 : MvPolynomial (Fin 3) ℝ).coeff m' = 0 := rfl
-  simp only [coeff_pderiv, h0] at this
-  rw [← hmm] at this
-  have hcm : P.coeff m ≠ 0 := mem_support_iff.mp hm
-  have hpos : ((m' i : ℝ) + 1) ≠ 0 := by positivity
-  exact hcm ((mul_eq_zero.mp this).resolve_right hpos)
+    P.totalDegree = 0 :=
+  totalDegree_eq_zero_iff_eq_C.mpr ((pderiv_all_eq_zero_iff P).mp h)
 
 /-- restriction of a trivariate polynomial to the line `t ↦ a + t v` -/
 noncomputable def lineRestrict (P : MvPolynomial (Fin 3) ℝ) (a v : Fin 3 → ℝ) : Polynomial ℝ :=
@@ -209,44 +140,16 @@ noncomputable def lineRestrict (P : MvPolynomial (Fin 3) ℝ) (a v : Fin 3 → �
 
 theorem eval_lineRestrict (P : MvPolynomial (Fin 3) ℝ) (a v : Fin 3 → ℝ) (t : ℝ) :
     (lineRestrict P a v).eval t = MvPolynomial.eval (fun i => a i + t * v i) P := by
-  induction P using MvPolynomial.induction_on with
-  | C c => simp [lineRestrict]
-  | add p q hp hq => simp_all [lineRestrict]
-  | mul_X p j hp =>
-    have e1 : lineRestrict (p * X j) a v =
-        lineRestrict p a v * (Polynomial.C (a j) + Polynomial.C (v j) * Polynomial.X) := by
-      simp [lineRestrict]
-    rw [e1, Polynomial.eval_mul, hp]
-    simp only [Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_mul, Polynomial.eval_X,
-      map_mul, MvPolynomial.eval_X]
-    ring
+  induction P using MvPolynomial.induction_on <;> simp_all [lineRestrict, mul_comm t]
 
 theorem natDegree_lineRestrict_le (P : MvPolynomial (Fin 3) ℝ) (a v : Fin 3 → ℝ) :
     (lineRestrict P a v).natDegree ≤ P.totalDegree := by
-  classical
-  unfold lineRestrict
-  conv_lhs => rw [P.as_sum]
-  rw [map_sum]
-  apply Polynomial.natDegree_sum_le_of_forall_le
-  intro m hm
-  rw [aeval_monomial]
-  refine (Polynomial.natDegree_C_mul_le _ _).trans ?_
-  have hlin : ∀ i, (Polynomial.C (a i) + Polynomial.C (v i) * Polynomial.X).natDegree ≤ 1 := by
-    intro i; rw [add_comm]; exact Polynomial.natDegree_linear_le
-  have hprod : (m.prod fun i k =>
-      (Polynomial.C (a i) + Polynomial.C (v i) * Polynomial.X) ^ k).natDegree
-      ≤ m.sum fun _ k => k := by
-    unfold Finsupp.prod Finsupp.sum
-    refine (Polynomial.natDegree_prod_le _ _).trans ?_
-    apply Finset.sum_le_sum
-    intro i _
-    exact Polynomial.natDegree_pow_le.trans ((Nat.mul_le_mul_left _ (hlin i)).trans_eq (mul_one _))
-  exact hprod.trans (le_totalDegree hm)
+  simpa [lineRestrict] using aeval_natDegree_le (n := 1) P le_rfl _ fun i =>
+    add_comm (Polynomial.C (a i)) _ ▸ Polynomial.natDegree_linear_le
 
 theorem deriv_lineRestrict (P : MvPolynomial (Fin 3) ℝ) (a v : Fin 3 → ℝ) :
     (Polynomial.derivative (lineRestrict P a v)).eval 0 =
       ∑ i, v i * MvPolynomial.eval a (pderiv i P) := by
-  classical
   induction P using MvPolynomial.induction_on with
   | C c => simp [lineRestrict]
   | add p q hp hq => simp_all [lineRestrict, Finset.sum_add_distrib, mul_add]
@@ -254,33 +157,8 @@ theorem deriv_lineRestrict (P : MvPolynomial (Fin 3) ℝ) (a v : Fin 3 → ℝ) 
     have e1 : lineRestrict (p * X j) a v =
         lineRestrict p a v * (Polynomial.C (a j) + Polynomial.C (v j) * Polynomial.X) := by
       simp [lineRestrict]
-    have e0 : (lineRestrict p a v).eval 0 = MvPolynomial.eval a p := by
-      rw [eval_lineRestrict]; simp
-    have hD : Polynomial.derivative (Polynomial.C (a j) + Polynomial.C (v j) * Polynomial.X) =
-        Polynomial.C (v j) := by simp
-    have e2 : ∀ i, MvPolynomial.eval a (pderiv i (p * X j)) =
-        MvPolynomial.eval a (pderiv i p) * a j +
-          MvPolynomial.eval a p * (if i = j then 1 else 0) := by
-      intro i
-      rcases eq_or_ne i j with rfl | hij
-      · simp [Derivation.leibniz, pderiv_X]; ring
-      · simp [Derivation.leibniz, pderiv_X, hij, hij.symm]
-        ring
-    have h1 : ∑ i, v i * (MvPolynomial.eval a (pderiv i p) * a j) =
-        (∑ i, v i * MvPolynomial.eval a (pderiv i p)) * a j := by
-      rw [Finset.sum_mul]; exact Finset.sum_congr rfl (fun i _ => by ring)
-    have h2 : ∑ i, v i * (MvPolynomial.eval a p * (if i = j then 1 else 0)) =
-        MvPolynomial.eval a p * v j := by
-      rw [Finset.sum_eq_single j]
-      · simp; ring
-      · intro b _ hb; simp [hb]
-      · simp
-    rw [e1, Polynomial.derivative_mul, hD, Polynomial.eval_add, Polynomial.eval_mul,
-      Polynomial.eval_mul, hp, e0]
-    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
-      mul_zero, add_zero]
-    simp only [e2, mul_add, Finset.sum_add_distrib]
-    rw [h1, h2]
+    simp [e1, hp, eval_lineRestrict, pderiv_X, Pi.single_apply, mul_add, Finset.sum_add_distrib,
+      Finset.sum_mul, apply_ite, add_comm, mul_assoc, mul_comm (a j), mul_comm (v j)]
 
 end Core1
 
@@ -326,20 +204,15 @@ theorem exists_line_few_joints (L : Finset (AffineSubspace ℝ E3)) (hL : ∀ l 
     have := hmin Q h0 hv
     omega
   obtain ⟨i, hi⟩ : ∃ i, pderiv i P ≠ 0 := by
-    by_contra hall
-    push Not at hall
-    have h0 := eq_C_of_pderiv_eq_zero hall
-    rw [totalDegree_eq_zero_iff_eq_C] at h0
+    by_contra! hall
+    have h0 := totalDegree_eq_zero_iff_eq_C.mp (eq_C_of_pderiv_eq_zero hall)
     obtain ⟨x, hx⟩ := hne
     have h1 := hPv x hx
-    rw [ev, h0] at h1
-    simp only [eval_C] at h1
-    apply hP0
-    rw [h0, h1]; simp
+    rw [ev, h0, eval_C] at h1
+    exact hP0 (by rw [h0, h1, C_0])
   have hlt := totalDegree_pderiv_lt i hi
   obtain ⟨x, hxJ, hx⟩ : ∃ x ∈ Jf, ev x (pderiv i P) ≠ 0 := by
-    by_contra hall
-    push Not at hall
+    by_contra! hall
     have := hmin (pderiv i P) hi hall
     omega
   obtain ⟨l₁, h1, l₂, h2, l₃, h3, a1, a2, a3, hsup⟩ := (hJ x).mp hxJ
@@ -349,61 +222,31 @@ theorem exists_line_few_joints (L : Finset (AffineSubspace ℝ E3)) (hL : ∀ l 
   have hD : ∀ w : E3, D w = ∑ j, g j * w j := by
     intro w; simp [D, LinearMap.sum_apply]
   have hex : ∃ l ∈ L, x ∈ l ∧ ∃ w ∈ l.direction, D w ≠ 0 := by
-    by_contra hall
-    push Not at hall
-    have k1 : ∀ w ∈ l₁.direction, D w = 0 := fun w hw => by
-      exact hall l₁ h1 a1 w hw
-    have k2 : ∀ w ∈ l₂.direction, D w = 0 := fun w hw => by
-      exact hall l₂ h2 a2 w hw
-    have k3 : ∀ w ∈ l₃.direction, D w = 0 := fun w hw => by
-      exact hall l₃ h3 a3 w hw
+    by_contra! hall
     have hle : l₁.direction ⊔ l₂.direction ⊔ l₃.direction ≤ LinearMap.ker D :=
-      sup_le (sup_le (fun w hw => LinearMap.mem_ker.mpr (k1 w hw))
-        (fun w hw => LinearMap.mem_ker.mpr (k2 w hw))) (fun w hw => LinearMap.mem_ker.mpr (k3 w hw))
+      sup_le (sup_le (hall l₁ h1 a1) (hall l₂ h2 a2)) (hall l₃ h3 a3)
     rw [hsup] at hle
-    have hmem : EuclideanSpace.single i (1 : ℝ) ∈ LinearMap.ker D := hle Submodule.mem_top
-    rw [LinearMap.mem_ker, hD] at hmem
-    simp only [PiLp.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-      Finset.mem_univ, ↓reduceIte] at hmem
-    exact hx hmem
+    have hmem : D (EuclideanSpace.single i 1) = 0 := hle Submodule.mem_top
+    exact hx (by simpa [hD] using hmem)
   obtain ⟨l, hl, hxl, w, hw, hDw⟩ := hex
   refine ⟨l, hl, ?_⟩
   have hw0 : w ≠ 0 := by rintro rfl; simp at hDw
   set Q := lineRestrict P (fun j => x j) (fun j => w j) with hQ
   have hQd : (Polynomial.derivative Q).eval 0 = D w := by
-    rw [hQ, deriv_lineRestrict, hD]
-    refine Finset.sum_congr rfl (fun j _ => ?_)
-    simp only [hg, ev]; ring
+    simp only [hQ, deriv_lineRestrict, hD, hg, ev, mul_comm]
   have hQ0 : Q ≠ 0 := by
     intro h0
-    rw [h0] at hQd
-    simp at hQd
-    exact hDw hQd.symm
+    exact hDw (by simp [← hQd, h0])
   have hsub : Jf.filter (· ∈ l) ⊆ Q.roots.toFinset.image (fun t : ℝ => x + t • w) := by
     intro y hy
-    rw [Finset.mem_filter] at hy
-    obtain ⟨hyJ, hyl⟩ := hy
-    have hyx : y -ᵥ x ∈ l.direction := AffineSubspace.vsub_mem_direction hyl hxl
-    have hfr := hL l hl
-    have hone := (finrank_eq_one_iff_of_ne_zero' (⟨w, hw⟩ : l.direction)
-      (by intro h; apply hw0; exact congrArg Subtype.val h)).mp hfr ⟨y -ᵥ x, hyx⟩
-    obtain ⟨c, hc⟩ := hone
-    have hc' : c • w = y - x := by
-      have := congrArg Subtype.val hc
-      simpa using this
-    rw [Finset.mem_image]
-    refine ⟨c, ?_, ?_⟩
-    · rw [Multiset.mem_toFinset, Polynomial.mem_roots hQ0, Polynomial.IsRoot, hQ,
-        eval_lineRestrict]
-      have := hPv y hyJ
-      rw [ev] at this
-      have hfun : (fun i => x i + c * w i) = fun i => y i := by
-        funext j
-        have := congrArg (fun z : E3 => z j) hc'
-        simp at this
-        linarith
-      rw [hfun]; exact this
-    · rw [hc']; abel
+    obtain ⟨hyJ, hyl⟩ := Finset.mem_filter.mp hy
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨w, hw⟩ : l.direction)
+      (by simpa using hw0)).mp (hL l hl) ⟨y -ᵥ x, AffineSubspace.vsub_mem_direction hyl hxl⟩
+    have hc' : c • w = y - x := congrArg Subtype.val hc
+    obtain rfl : y = x + c • w := by rw [hc']; abel
+    refine Finset.mem_image_of_mem _ (Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hQ0).mpr ?_))
+    rw [Polynomial.IsRoot, hQ, eval_lineRestrict]
+    simpa [ev] using hPv _ hyJ
   calc (Jf.filter (· ∈ l)).card
       ≤ (Q.roots.toFinset.image (fun t : ℝ => x + t • w)).card := Finset.card_le_card hsub
     _ ≤ Q.roots.toFinset.card := Finset.card_image_le
@@ -614,51 +457,24 @@ theorem lineOf_injective {i i' : Fin 3} {a b a' b' : ℕ}
   rw [direction_lineOf, direction_lineOf] at hd
   have hii : i = i' := by
     by_contra hne
-    have hmem : e i ∈ Submodule.span ℝ {e i'} := by
-      rw [← hd]; exact Submodule.subset_span rfl
-    rw [Submodule.mem_span_singleton] at hmem
-    obtain ⟨t, ht⟩ := hmem
-    have := congrArg (fun v : E3 => v i) ht
-    simp [e_apply, hne] at this
+    obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.mp (hd ▸ Submodule.mem_span_singleton_self (e i))
+    simpa [e_apply, hne] using congrArg (fun v : E3 => v i) ht
   subst hii
-  have hp : (WithLp.toLp 2 (pt i a b) : E3) ∈ lineOf i a' b' := by
-    rw [← h]
-    exact AffineSubspace.self_mem_mk' _ _
+  have hp : (WithLp.toLp 2 (pt i a b) : E3) ∈ lineOf i a' b' := h ▸ AffineSubspace.self_mem_mk' _ _
   rw [mem_lineOf] at hp
-  refine ⟨rfl, ?_⟩
-  fin_cases i
-  · simp only [Fin.zero_eta, Fin.isValue, ne_eq, pt] at hp ⊢
-    have h1 := hp 1 (by decide)
-    have h2 := hp 2 (by decide)
-    simp only [Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_zero, Nat.cast_inj,
-      Matrix.cons_val] at h1 h2
-    exact ⟨by exact_mod_cast h1, by exact_mod_cast h2⟩
-  · simp only [Fin.mk_one, Fin.isValue, ne_eq, pt] at hp ⊢
-    have h1 := hp 0 (by decide)
-    have h2 := hp 2 (by decide)
-    simp only [Fin.isValue, Matrix.cons_val_zero, Nat.cast_inj, Matrix.cons_val] at h1 h2
-    exact ⟨by exact_mod_cast h1, by exact_mod_cast h2⟩
-  · simp only [Fin.reduceFinMk, ne_eq, Fin.isValue, pt] at hp ⊢
-    have h1 := hp 0 (by decide)
-    have h2 := hp 1 (by decide)
-    simp only [Fin.isValue, Matrix.cons_val_zero, Nat.cast_inj, Matrix.cons_val_one] at h1 h2
-    exact ⟨by exact_mod_cast h1, by exact_mod_cast h2⟩
+  fin_cases i <;> simpa [pt, Fin.forall_fin_succ] using hp
 
 theorem sup_top :
     Submodule.span ℝ {e 0} ⊔ Submodule.span ℝ {e 1} ⊔ Submodule.span ℝ {e 2} =
       (⊤ : Submodule ℝ E3) := by
-  rw [eq_top_iff]
-  intro v _
+  refine eq_top_iff.mpr fun v _ => ?_
   have hv : v = (v 0) • e 0 + (v 1) • e 1 + (v 2) • e 2 := by
     ext j
     fin_cases j <;> simp [e_apply]
   rw [hv]
-  refine Submodule.add_mem _ (Submodule.add_mem _ ?_ ?_) ?_
-  · exact Submodule.mem_sup_left (Submodule.mem_sup_left
-      (Submodule.smul_mem _ _ (Submodule.subset_span rfl)))
-  · exact Submodule.mem_sup_left (Submodule.mem_sup_right
-      (Submodule.smul_mem _ _ (Submodule.subset_span rfl)))
-  · exact Submodule.mem_sup_right (Submodule.smul_mem _ _ (Submodule.subset_span rfl))
+  have h (i : Fin 3) (c : ℝ) : c • e i ∈ Submodule.span ℝ {e i} :=
+    Submodule.smul_mem _ _ (Submodule.subset_span rfl)
+  exact Submodule.add_mem_sup (Submodule.add_mem_sup (h 0 _) (h 1 _)) (h 2 _)
 
 /-- If the three directions span everything, for every coordinate `j` one of the indices differs
 from `j`. -/
@@ -666,22 +482,12 @@ theorem exists_ne (i₁ i₂ i₃ : Fin 3)
     (h : Submodule.span ℝ {e i₁} ⊔ Submodule.span ℝ {e i₂} ⊔ Submodule.span ℝ {e i₃} =
       (⊤ : Submodule ℝ E3))
     (j : Fin 3) : i₁ ≠ j ∨ i₂ ≠ j ∨ i₃ ≠ j := by
-  by_contra hc
-  simp only [not_or, not_not] at hc
-  obtain ⟨h1, h2, h3⟩ := hc
-  rw [h1, h2, h3] at h
-  simp only [sup_idem] at h
-  set j' : Fin 3 := j + 1 with hj'
-  have hne : j' ≠ j := by
-    fin_cases j <;> simp [hj']
-  have hmem : e j' ∈ Submodule.span ℝ {e j} := by
-    have : e j' ∈ (⊤ : Submodule ℝ E3) := Submodule.mem_top
-    rw [← h] at this
-    exact this
-  rw [Submodule.mem_span_singleton] at hmem
-  obtain ⟨t, ht⟩ := hmem
-  have := congrArg (fun v : E3 => v j') ht
-  simp [e_apply, hne] at this
+  by_contra! hc
+  obtain ⟨rfl, rfl, rfl⟩ := hc
+  rw [sup_idem, sup_idem] at h
+  have := finrank_span_singleton (K := ℝ) (e_ne_zero i₃)
+  rw [h, finrank_top, finrank_euclideanSpace_fin] at this
+  omega
 
 /-- the grid point with integer coordinates `g`. -/
 noncomputable def gpt {k : ℕ} (g : Fin 3 → Fin k) : E3 := WithLp.toLp 2 (fun j => ((g j : ℕ) : ℝ))
@@ -722,40 +528,9 @@ theorem gpt_joint (k : ℕ) (g : Fin 3 → Fin k) : IsJoint (Lset k) (gpt g) := 
 
 theorem joint_finite (k : ℕ) : {x | IsJoint (Lset k) x}.Finite := by
   classical
-  apply Set.Finite.subset (Set.finite_range (gpt (k := k)))
-  intro x hx
-  obtain ⟨l₁, h₁, l₂, h₂, l₃, h₃, hx₁, hx₂, hx₃, hd⟩ := hx
-  obtain ⟨⟨i₁, a₁, b₁⟩, -, rfl⟩ := Finset.mem_image.1 h₁
-  obtain ⟨⟨i₂, a₂, b₂⟩, -, rfl⟩ := Finset.mem_image.1 h₂
-  obtain ⟨⟨i₃, a₃, b₃⟩, -, rfl⟩ := Finset.mem_image.1 h₃
-  simp only [direction_lineOf] at hd
-  rw [mem_lineOf] at hx₁ hx₂ hx₃
-  -- every coordinate of x is a natural number below k
-  have key : ∀ j, ∃ n : Fin k, x j = (n : ℕ) := by
-    intro j
-    rcases exists_ne i₁ i₂ i₃ hd j with h | h | h
-    · obtain ⟨n, hn, hn'⟩ := pt_cases i₁ j a₁ b₁ (Ne.symm h)
-      rw [hx₁ j (Ne.symm h), hn']
-      rcases hn with rfl | rfl | rfl
-      · exact ⟨⟨0, Fin.pos a₁⟩, by simp⟩
-      · exact ⟨a₁, rfl⟩
-      · exact ⟨b₁, rfl⟩
-    · obtain ⟨n, hn, hn'⟩ := pt_cases i₂ j a₂ b₂ (Ne.symm h)
-      rw [hx₂ j (Ne.symm h), hn']
-      rcases hn with rfl | rfl | rfl
-      · exact ⟨⟨0, Fin.pos a₂⟩, by simp⟩
-      · exact ⟨a₂, rfl⟩
-      · exact ⟨b₂, rfl⟩
-    · obtain ⟨n, hn, hn'⟩ := pt_cases i₃ j a₃ b₃ (Ne.symm h)
-      rw [hx₃ j (Ne.symm h), hn']
-      rcases hn with rfl | rfl | rfl
-      · exact ⟨⟨0, Fin.pos a₃⟩, by simp⟩
-      · exact ⟨a₃, rfl⟩
-      · exact ⟨b₃, rfl⟩
-  choose g hg using key
-  refine ⟨g, ?_⟩
-  ext j
-  simp [gpt, hg j]
+  refine joints_finite _ fun l hl => ?_
+  obtain ⟨t, -, rfl⟩ := Finset.mem_image.1 hl
+  exact isLine_lineOf _ _ _
 
 end Grid
 
