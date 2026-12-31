@@ -1,10 +1,10 @@
 # Partial repetition cuts are imitable
 
-In a winning strategy for a Petri game, if two transitions have the same last known marking and their last known cuts differ only in the places the two transitions produce, then either last known cut can take over the future of the other.
+In a winning strategy for a Petri game in which every transition produces at least one place, if two transitions have the same last known marking and their last known cuts differ only in the places the two transitions produce, then either last known cut can take over the future of the other.
 
 For transitions $t_1, t_2$ of a [branching process](petri-games-and-winning-strategies.md), with $\mathrm{lkc}$, $\mathrm{lkm}$ and $<$ as in [Cuts, futures and last known cuts of a branching process](cuts-futures-and-last-known-cuts.md), $\mathrm{lkc}(t_1)$ and $\mathrm{lkc}(t_2)$ are *partial repetition cuts*, written $\mathrm{prc}(t_1, t_2)$, if $\mathrm{lkm}(t_1) = \mathrm{lkm}(t_2)$ and $\mathrm{lkc}(t_1) \setminus \mathit{post}(t_1) = \mathrm{lkc}(t_2) \setminus \mathit{post}(t_2)$. They form a *loop*, written $\mathrm{prc}_{\mathrm{loop}}(t_1, t_2)$, if moreover $t_1 < t_2$.
 
-**Theorem.** Let $\sigma$ be a winning strategy for a [Petri game](petri-games-and-winning-strategies.md) and let $t_1, t_2$ be transitions of $\sigma$ with $\mathrm{prc}(t_1, t_2)$. Then $\mathrm{lkc}(t_2)$ is [imitable](cut-and-glue-and-imitable-cuts.md) by $\mathrm{lkc}(t_1)$, and $\mathrm{lkc}(t_1)$ is imitable by $\mathrm{lkc}(t_2)$.
+**Theorem.** Let $\sigma$ be a winning strategy for a [Petri game](petri-games-and-winning-strategies.md) in which every transition produces at least one place, that is, $\mathit{post}(t) \ne \varnothing$ for every transition $t$ of the game, and let $t_1, t_2$ be transitions of $\sigma$ with $\mathrm{prc}(t_1, t_2)$. Then $\mathrm{lkc}(t_2)$ is [imitable](cut-and-glue-and-imitable-cuts.md) by $\mathrm{lkc}(t_1)$, and $\mathrm{lkc}(t_1)$ is imitable by $\mathrm{lkc}(t_2)$.
 
 ## Depends on
 

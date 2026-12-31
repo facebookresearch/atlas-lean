@@ -11,7 +11,7 @@ Petri games model distributed systems by tokens moving on a Petri net, the syste
 - [Cut and glue of branching processes and imitable cuts](cut-and-glue-and-imitable-cuts.md)
 - [Partial repetition cuts are imitable](partial-repetition-cuts-are-imitable.md)
 - [Maximally repeated strategies, synchronisation segments and synchronisation equivalent cuts](synchronisation-segments-and-equivalent-cuts.md)
-- [Synchronisation equivalent cuts are imitable](synchronisation-equivalent-cuts-are-imitable.md)
+- [Synchronisation equivalent cuts need not be imitable](synchronisation-equivalent-cuts-are-imitable.md)
 - [3-SAT reduces to synthesis for two-player Petri games](three-sat-reduces-to-two-player-petri-games.md)
 - [Synthesis for Petri games with at most four players is in NEXP](petri-games-with-at-most-four-players-are-in-nexp.md)
 - [Synthesis for Petri games with at most four players is decidable](synthesis-for-petri-games-with-at-most-four-players-is-decidable.md)

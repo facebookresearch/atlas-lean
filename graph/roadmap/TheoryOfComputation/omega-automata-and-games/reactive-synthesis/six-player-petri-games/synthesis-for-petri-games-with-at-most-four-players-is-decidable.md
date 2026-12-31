@@ -23,6 +23,8 @@ For Petri games with a global safety condition, synthesis is NP-complete with tw
 
 A good expansion adds a page for: every decision problem in NEXP, in particular every one in NP, is decidable by a multi-stack machine, applied to an encoding of Petri games.
 
+Membership in NP and NEXP rests on [Synthesis for Petri games with at most four players is in NEXP](petri-games-with-at-most-four-players-are-in-nexp.md), whose proof outline has an open gap, described there.
+
 ## Sources
 
 - P. Hannibal, *(Un)decidability bounds of the synthesis problem for Petri games*, in *Proceedings of the 14th International Symposium on Games, Automata, Logics, and Formal Verification (GandALF 2023)*, Electronic Proceedings in Theoretical Computer Science 390, pp. 115–131, doi:10.4204/EPTCS.390.8, read as arXiv:2310.01000v1, the proceedings version: Lemma 3.1 (§3, p. 120); Theorem 3.4 (§3, p. 124). <https://arxiv.org/abs/2310.01000v1>
