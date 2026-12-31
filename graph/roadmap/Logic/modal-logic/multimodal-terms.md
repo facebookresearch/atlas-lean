@@ -28,7 +28,7 @@ Compare the grammar, with a constructor of its own for every connective, with th
 ## Related topics
 
 - [Expansion of raw multimodal terms preserves truth](multimodal-term-expansion.md), for the passage to indexed unary modal formulas
-- [ALC as multimodal $K_m$](alc-modal-translation.md), whose translation keeps every constructor
+- [Raw multimodal trees and ALC concepts as inverse translations](raw-multimodal-trees-and-alc-concepts-as-inverse-translations.md), whose translation keeps every constructor
 
 ## Sources
 
