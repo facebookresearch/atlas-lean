@@ -4,6 +4,7 @@ Rows index the entries in each column of a matrix of indeterminates. The graph c
 
 - [Admissible paths and antitone row labels](admissible-paths-and-antitone-labels.md)
 - [Monomials modulo a generalized binomial edge ideal](monomials-modulo-a-generalized-binomial-edge-ideal.md)
+- [Sorted matrices with given row and column sums](sorted-matrices-with-given-row-and-column-sums.md)
 - [Each monomial is congruent to exactly one sorted monomial, the least in its class](sorted-monomials-are-least-in-their-class.md)
 - [Path binomials lie in the generalized binomial edge ideal](path-binomials-lie-in-the-edge-ideal.md)
 - [An unsorted monomial is divisible by the leading monomial of a path binomial](unsorted-monomials-are-divisible-by-a-path-monomial.md)

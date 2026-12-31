@@ -16,10 +16,11 @@ For every monomial $m$ there is exactly one sorted monomial $m'$ with $m-m'\in I
 ## Proof depends on
 
 - [Monomials modulo a generalized binomial edge ideal](monomials-modulo-a-generalized-binomial-edge-ideal.md)
+- [Sorted matrices with given row and column sums](sorted-matrices-with-given-row-and-column-sums.md), for the exponents at the vertices of one connected component
 
 ## Expansion
 
-Find where the cited paper treats these normal forms and compare the conventions. The listed prerequisite suffices for the proof.
+The two steps of the proof have pages, listed above: the equivalence of monomials, and the sorted exponent matrix for one component. It remains to find where the cited paper treats these normal forms and to compare the conventions.
 
 ## Sources
 
