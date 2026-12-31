@@ -11,12 +11,13 @@ The *event times* are the finitely many start times $S_i$ and completion times $
 
 ## Proof depends on
 
+- [Active sets change only at event times](active-sets-change-only-at-event-times.md)
 - Every nonempty finite set of real numbers has a greatest element.
 - Finite sums over equal active sets agree, and a sum over an empty set is zero.
 
 ## Expansion
 
-Separate constancy on the interval from one distinct endpoint up to the next from the zero-load cases outside the endpoints. Use the last endpoint at or before a given time when one exists. Include coincident starts and finishes, zero durations and the empty schedule.
+The comparison of a time with the last event time at or before it, and the times before the first and after the last event, have a page, listed above. It includes coincident starts and finishes, zero durations and the empty schedule. It remains to look for the equivalence, for real times, in the literature on scheduling.
 
 ## Sources
 
