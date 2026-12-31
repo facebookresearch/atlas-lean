@@ -10,6 +10,7 @@ uniqueness, the maps of the flow on the phase space of positions and directions,
 - [First exit from a triangle and reflection at a side](first-exit-and-reflection.md)
 - [A phase point has at most one regular billiard chain](uniqueness-of-regular-chains.md)
 - [Unfolding a billiard chain into a straight line](unfolding-a-billiard-chain.md)
+- [Angular span of rays met in order by a line](angular-span-of-rays-met-in-order-by-a-line.md)
 - [Bound for the consecutive reflections near a vertex](reflections-near-a-vertex.md)
 - [The lines through the reflected vertices of a triangle are a null set](lines-through-unfolded-vertices.md)
 - [Almost every phase point of a triangle has a regular billiard chain](existence-of-regular-chains.md)
