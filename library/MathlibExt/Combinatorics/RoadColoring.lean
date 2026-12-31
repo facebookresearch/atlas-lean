@@ -154,46 +154,15 @@ private theorem rc_stable_trans {V : Type*} {k : ℕ} (delta : V → Fin k → V
   intro u
   obtain ⟨v1, hv1⟩ := hpq u
   obtain ⟨v2, hv2⟩ := hqs (u ++ v1)
-  refine ⟨v1 ++ v2, ?_⟩
-  have assoc : (u ++ v1) ++ v2 = u ++ (v1 ++ v2) := List.append_assoc u v1 v2
-  have ep : List.foldl delta p (u ++ (v1 ++ v2)) =
-      List.foldl delta (List.foldl delta p (u ++ v1)) v2 := by
-    rw [← assoc, List.foldl_append]
-  have es : List.foldl delta s (u ++ (v1 ++ v2)) =
-      List.foldl delta (List.foldl delta s (u ++ v1)) v2 := by
-    rw [← assoc, List.foldl_append]
-  have qe : List.foldl delta q ((u ++ v1) ++ v2) =
-      List.foldl delta (List.foldl delta q (u ++ v1)) v2 :=
-    List.foldl_append
-  have se : List.foldl delta s ((u ++ v1) ++ v2) =
-      List.foldl delta (List.foldl delta s (u ++ v1)) v2 :=
-    List.foldl_append
-  have hv2' : List.foldl delta (List.foldl delta q (u ++ v1)) v2 =
-      List.foldl delta (List.foldl delta s (u ++ v1)) v2 := by
-    rw [← qe, ← se]
-    exact hv2
-  calc List.foldl delta p (u ++ (v1 ++ v2))
-      = List.foldl delta (List.foldl delta p (u ++ v1)) v2 := ep
-    _ = List.foldl delta (List.foldl delta q (u ++ v1)) v2 := by rw [hv1]
-    _ = List.foldl delta (List.foldl delta s (u ++ v1)) v2 := hv2'
-    _ = List.foldl delta s (u ++ (v1 ++ v2)) := es.symm
+  exact ⟨v1 ++ v2, by
+    rw [← List.append_assoc, List.foldl_append, hv1, ← List.foldl_append, hv2]⟩
 
 private theorem rc_stable_foldl {V : Type*} {k : ℕ} (delta : V → Fin k → V)
     {p q : V} (h : rc_stable delta p q) (w : List (Fin k)) :
     rc_stable delta (List.foldl delta p w) (List.foldl delta q w) := by
   intro u
   obtain ⟨v, hv⟩ := h (w ++ u)
-  refine ⟨v, ?_⟩
-  have assoc : (w ++ u) ++ v = w ++ (u ++ v) := List.append_assoc w u v
-  have e1 : List.foldl delta p ((w ++ u) ++ v) =
-      List.foldl delta (List.foldl delta p w) (u ++ v) := by
-    rw [assoc, List.foldl_append, List.foldl_append]
-  have e2 : List.foldl delta q ((w ++ u) ++ v) =
-      List.foldl delta (List.foldl delta q w) (u ++ v) := by
-    rw [assoc, List.foldl_append, List.foldl_append]
-  rw [e1] at hv
-  rw [e2] at hv
-  exact hv
+  exact ⟨v, by rwa [← List.foldl_append, ← List.foldl_append, ← List.append_assoc]⟩
 
 private theorem rc_stable_merge {V : Type*} {k : ℕ} (delta : V → Fin k → V)
     {p q : V} (h : rc_stable delta p q) :
@@ -209,63 +178,25 @@ private theorem rc_exists_branching {V : Type*} [Fintype V] {k : ℕ}
   by_contra hncon
   have hno : ∀ v (a b : Fin k), delta v a = delta v b :=
     fun v a b => of_not_not (fun h => hncon ⟨v, a, b, h⟩)
-  have hneV : Nonempty V := Fintype.card_pos_iff.mp (by omega)
-  obtain ⟨u₀⟩ := hneV
-  obtain ⟨w₀, hne₀⟩ := Fintype.exists_ne_of_one_lt_card hcard u₀
-  have hne : u₀ ≠ w₀ := Ne.symm hne₀
-  have hk : 0 < k := by
-    by_contra hkpos
-    have hk0 : k = 0 := by omega
-    have hempty : ∀ x y : V, ¬ rc_adj delta x y := by
-      intro x y h
-      obtain ⟨a, _⟩ := h
-      exact Fin.elim0 (hk0 ▸ a)
-    have huw : u₀ = w₀ := by
-      have h := hcon u₀ w₀
-      induction h with
-      | refl => rfl
-      | tail _ hab _ => exact (hempty _ _ hab).elim
-    exact hne huw
-  classical
-  have a₀ : Fin k := ⟨0, hk⟩
-  set g : V → V := fun v => delta v a₀ with hg
-  have hgraph : ∀ v w : V, rc_adj delta v w ↔ g v = w := by
-    intro v w
-    constructor
-    · rintro ⟨a, ha⟩
-      exact (hno v a a₀).symm.trans ha
-    · intro h
-      exact ⟨a₀, h⟩
+  obtain ⟨u₀, w₀, hne⟩ := Fintype.exists_pair_of_one_lt_card hcard
+  obtain ⟨_ | ⟨a₀, t⟩, ht⟩ := rc_exists_word_of_reflTransGen delta (hcon u₀ w₀)
+  · exact hne ht
+  set g : V → V := fun v => delta v a₀
+  have hgraph : ∀ {v w : V}, rc_adj delta v w → g v = w :=
+    fun {v w} ⟨a, ha⟩ => (hno v a₀ a).trans ha
   have hit : ∀ u w : V, ∃ i : ℕ, g^[i] u = w := by
     intro u w
-    have h := hcon u w
-    induction h with
+    induction hcon u w with
     | refl => exact ⟨0, rfl⟩
     | tail _ hab ih =>
       obtain ⟨i, hi⟩ := ih
-      obtain ⟨a, ha⟩ := hab
-      refine ⟨i + 1, ?_⟩
-      rw [show i + 1 = i.succ from rfl, Function.iterate_succ_apply']
-      rw [hi]
-      exact (hno _ a₀ a).trans ha
+      exact ⟨i + 1, by rw [Function.iterate_succ_apply', hi, hgraph hab]⟩
   have hsurj : Function.Surjective g := by
     intro w
-    have hne_w : ∃ u : V, u ≠ w := by
-      by_contra hcon
-      have hall : ∀ u : V, u = w := fun u => of_not_not (fun hne => hcon ⟨u, hne⟩)
-      have hle : Fintype.card V ≤ 1 :=
-        Fintype.card_le_one_iff.mpr (fun a b => (hall a).trans (hall b).symm)
-      omega
-    obtain ⟨u, huw⟩ := hne_w
-    obtain ⟨i, hi⟩ := hit u w
-    cases i with
-    | zero =>
-      have huv : u = w := hi
-      exact absurd huv huw
-    | succ j =>
-      rw [Function.iterate_succ_apply'] at hi
-      exact ⟨g^[j] u, hi⟩
-  have hinj : Function.Injective g := Finite.injective_iff_surjective.mpr hsurj
+    obtain ⟨u, huw⟩ := Fintype.exists_ne_of_one_lt_card hcard w
+    obtain ⟨_ | j, hi⟩ := hit u w
+    · exact absurd hi huw
+    · exact ⟨g^[j] u, by rwa [Function.iterate_succ_apply'] at hi⟩
   have hgen : ∀ (w : List V) (u last : V), List.IsChain (rc_adj delta) (u :: w) →
       w.getLast? = some last → g^[w.length] u = last := by
     intro w
@@ -273,52 +204,24 @@ private theorem rc_exists_branching {V : Type*} [Fintype V] {k : ℕ}
     | nil => intro u last _ hlast; simp at hlast
     | cons x xs ih =>
       intro u last hchain hlast
-      rw [List.isChain_cons_cons] at hchain
-      obtain ⟨hhead, htail⟩ := hchain
-      have hux : g u = x := (hgraph u x).mp hhead
+      obtain ⟨hhead, htail⟩ := List.isChain_cons_cons.mp hchain
+      rw [List.length_cons, Function.iterate_succ_apply, hgraph hhead]
       cases xs with
-      | nil =>
-        cases hlast
-        have hlen : ([x]).length = 1 := rfl
-        rw [hlen, Function.iterate_one]
-        exact hux
-      | cons y ys =>
-        rw [List.getLast?_cons_cons] at hlast
-        have hih := ih x last htail hlast
-        have hlen : (x :: y :: ys).length = (y :: ys).length + 1 := rfl
-        rw [hlen, Function.iterate_succ_apply, hux]
-        exact hih
-  have hper_eq : ∀ x : V, Function.minimalPeriod g x = Fintype.card V := by
-    intro x
-    have hxper : x ∈ Function.periodicPts g := hinj.mem_periodicPts x
-    have hnpos : 0 < Function.minimalPeriod g x :=
-      Function.minimalPeriod_pos_of_mem_periodicPts hxper
-    have hsurj' : Function.Surjective
-        (fun i : Fin (Function.minimalPeriod g x) => g^[i.val] x) := by
-      intro w
-      obtain ⟨i, hi⟩ := hit x w
-      have hpern : g^[(Function.minimalPeriod g x) * (i / Function.minimalPeriod g x)] x = x :=
-        Function.isPeriodicPt_iff_minimalPeriod_dvd.mpr (Nat.dvd_mul_right _ _)
-      have hdecomp : i % Function.minimalPeriod g x +
-          Function.minimalPeriod g x * (i / Function.minimalPeriod g x) = i :=
-        Nat.mod_add_div i _
-      have hi2 : g^[i % Function.minimalPeriod g x +
-          Function.minimalPeriod g x * (i / Function.minimalPeriod g x)] x = w := by
-        rw [hdecomp]
-        exact hi
-      rw [Function.iterate_add_apply, hpern] at hi2
-      exact ⟨⟨i % Function.minimalPeriod g x, Nat.mod_lt i hnpos⟩, hi2⟩
-    have hfin : Fintype.card V ≤
-        Fintype.card (Fin (Function.minimalPeriod g x)) :=
-      Fintype.card_le_of_surjective _ hsurj'
-    rw [Fintype.card_fin] at hfin
-    exact Nat.le_antisymm (Function.minimalPeriod_le_card (f := g) (x := x)) hfin
+      | nil => simpa using hlast
+      | cons y ys => exact ih x last htail (by rwa [List.getLast?_cons_cons] at hlast)
   obtain ⟨u, w, hchain, hlast, hdiv⟩ := haper _ hcard
-  have hfix : g^[w.length] u = u := hgen w u u hchain hlast
-  have hdvd : Fintype.card V ∣ w.length := by
-    have h := Function.IsPeriodicPt.minimalPeriod_dvd hfix
-    rwa [hper_eq u] at h
-  exact hdiv hdvd
+  have hnpos : 0 < Function.minimalPeriod g u :=
+    Function.minimalPeriod_pos_of_mem_periodicPts
+      ((Finite.injective_iff_surjective.mpr hsurj).mem_periodicPts u)
+  have hsurj' : Function.Surjective
+      (fun i : Fin (Function.minimalPeriod g u) => g^[i.val] u) := by
+    intro v
+    obtain ⟨i, hi⟩ := hit u v
+    exact ⟨⟨i % _, Nat.mod_lt i hnpos⟩, Function.iterate_mod_minimalPeriod_eq.trans hi⟩
+  have hper_eq : Function.minimalPeriod g u = Fintype.card V :=
+    Nat.le_antisymm Function.minimalPeriod_le_card
+      (by simpa using Fintype.card_le_of_surjective _ hsurj')
+  exact hdiv (hper_eq ▸ Function.IsPeriodicPt.minimalPeriod_dvd (hgen w u u hchain hlast))
 
 private theorem rc_exists_merge_of_pairwise_stable {V : Type*} [Nonempty V]
     {k : ℕ} (delta : V → Fin k → V) :
@@ -405,16 +308,7 @@ private theorem rc_image_append {V : Type*} [Fintype V] [DecidableEq V] {k : ℕ
     (Finset.univ.image (fun v => List.foldl delta v w)).image
         (fun x => List.foldl delta x u) =
       Finset.univ.image (fun v => List.foldl delta v (w ++ u)) := by
-  classical
-  ext y
-  simp only [Finset.mem_image, Finset.mem_univ, true_and]
-  constructor
-  · rintro ⟨x, ⟨v, h1⟩, h2⟩
-    exact ⟨v, by rw [List.foldl_append, h1]; exact h2⟩
-  · rintro ⟨v, h⟩
-    refine ⟨List.foldl delta v w, ⟨v, rfl⟩, ?_⟩
-    rw [← List.foldl_append]
-    exact h
+  simp only [Finset.image_image, Function.comp_def, List.foldl_append]
 
 private theorem rc_injOn_of_minRank {V : Type*} [Fintype V] [DecidableEq V] {k : ℕ}
     (delta : V → Fin k → V) (w : List (Fin k))
@@ -424,29 +318,19 @@ private theorem rc_injOn_of_minRank {V : Type*} [Fintype V] [DecidableEq V] {k :
         (Finset.univ.image (fun v => List.foldl delta v w)) ∧
       (Finset.univ.image (fun v => List.foldl delta v (w ++ u))).card =
         rc_minRank delta := by
-  classical
-  have hJ : (Finset.univ.image (fun v => List.foldl delta v w)).image
-      (fun x => List.foldl delta x u) =
-      Finset.univ.image (fun v => List.foldl delta v (w ++ u)) :=
-    rc_image_append delta w u
-  have hge : rc_minRank delta ≤
-      ((Finset.univ.image (fun v => List.foldl delta v w)).image
-        (fun x => List.foldl delta x u)).card := by
-    rw [hJ]
-    exact rc_minRank_le delta (w ++ u)
-  have hle : ((Finset.univ.image (fun v => List.foldl delta v w)).image
-        (fun x => List.foldl delta x u)).card ≤
-      (Finset.univ.image (fun v => List.foldl delta v w)).card :=
-    Finset.card_image_le
-  have hJcard : ((Finset.univ.image (fun v => List.foldl delta v w)).image
-        (fun x => List.foldl delta x u)).card = rc_minRank delta := by
-    omega
-  refine ⟨Finset.card_image_iff.mp (by omega), by rw [← hJ]; exact hJcard⟩
+  have hge := rc_minRank_le delta (w ++ u)
+  rw [← rc_image_append] at hge ⊢
+  have hle := (Finset.card_image_le (s := Finset.univ.image fun v => List.foldl delta v w)
+    (f := fun x => List.foldl delta x u))
+  exact ⟨Finset.card_image_iff.mp (by omega), by omega⟩
 
+/-- Let `C` be a subset of the finite state set `V` and let `x ∉ C`. If the images of `V` under the
+words `w₁` and `w₂` are `insert x C` and `insert y C`, and each of them has the minimum rank as its
+cardinality, then `x` and `y` are stable. After any word `u`, a word `v` attaining the minimum rank
+merges them: `u ++ v` maps both `insert x C` and `insert y C` onto the image of `V` under `v`. -/
 private theorem rc_stable_of_one_difference {V : Type*} [Fintype V] [DecidableEq V]
     {k : ℕ} (delta : V → Fin k → V) (C : Finset V) (x y : V)
-    (hx : x ∉ C) (hy : y ∉ C) (hxy : x ≠ y)
-    (w₁ w₂ : List (Fin k))
+    (hx : x ∉ C) (w₁ w₂ : List (Fin k))
     (h1 : Finset.univ.image (fun v => List.foldl delta v w₁) = insert x C)
     (h2 : Finset.univ.image (fun v => List.foldl delta v w₂) = insert y C)
     (hc1 : (Finset.univ.image (fun v => List.foldl delta v w₁)).card =
@@ -454,233 +338,35 @@ private theorem rc_stable_of_one_difference {V : Type*} [Fintype V] [DecidableEq
     (hc2 : (Finset.univ.image (fun v => List.foldl delta v w₂)).card =
       rc_minRank delta) :
     rc_stable delta x y := by
-  classical
   intro u
-  by_contra hcon
-  have hnon : ∀ v : List (Fin k),
-      List.foldl delta x (u ++ v) ≠ List.foldl delta y (u ++ v) :=
-    fun v h => hcon ⟨v, h⟩
-  have e1 : ∀ v : List (Fin k), List.foldl delta x (u ++ v) =
-      List.foldl delta (List.foldl delta x u) v := by
-    intro v
-    rw [List.foldl_append]
-  have e2 : ∀ v : List (Fin k), List.foldl delta y (u ++ v) =
-      List.foldl delta (List.foldl delta y u) v := by
-    intro v
-    rw [List.foldl_append]
-  have hnon' : ∀ v : List (Fin k), List.foldl delta (List.foldl delta x u) v ≠
-      List.foldl delta (List.foldl delta y u) v := by
-    intro v hmerge
-    apply hnon v
-    rw [e1, e2]
-    exact hmerge
-  obtain ⟨hinj1, hcard1⟩ := rc_injOn_of_minRank delta w₁ hc1 u
-  obtain ⟨hinj2, hcard2⟩ := rc_injOn_of_minRank delta w₂ hc2 u
-  have hxw1 : x ∈ Finset.univ.image (fun v => List.foldl delta v w₁) := by
-    rw [h1]
-    exact Finset.mem_insert_self x C
-  have hyw2 : y ∈ Finset.univ.image (fun v => List.foldl delta v w₂) := by
-    rw [h2]
-    exact Finset.mem_insert_self y C
-  have hCw1 : ∀ c ∈ C,
-      c ∈ Finset.univ.image (fun v => List.foldl delta v w₁) := by
-    intro c hc
-    rw [h1]
-    exact Finset.mem_insert_of_mem hc
-  have hCw2 : ∀ c ∈ C,
-      c ∈ Finset.univ.image (fun v => List.foldl delta v w₂) := by
-    intro c hc
-    rw [h2]
-    exact Finset.mem_insert_of_mem hc
-  have hxy' : List.foldl delta x u ≠ List.foldl delta y u := by
-    have h := hnon []
-    rwa [List.append_nil] at h
-  have hxC' : List.foldl delta x u ∉ C.image (fun z => List.foldl delta z u) := by
-    intro hmem
-    obtain ⟨c, hc, hfc⟩ := Finset.mem_image.mp hmem
-    have hceq : c = x :=
-      hinj1 (Finset.mem_coe.mpr (hCw1 c hc)) (Finset.mem_coe.mpr hxw1) hfc
-    rw [hceq] at hc
-    exact hx hc
-  have hyC' : List.foldl delta y u ∉ C.image (fun z => List.foldl delta z u) := by
-    intro hmem
-    obtain ⟨c, hc, hfc⟩ := Finset.mem_image.mp hmem
-    have hceq : c = y :=
-      hinj2 (Finset.mem_coe.mpr (hCw2 c hc)) (Finset.mem_coe.mpr hyw2) hfc
-    rw [hceq] at hc
-    exact hy hc
-  have hinjJ1 : ∀ a b : V,
-      a ∈ (Finset.univ.image (fun v => List.foldl delta v w₁)).image
-        (fun z => List.foldl delta z u) →
-      b ∈ (Finset.univ.image (fun v => List.foldl delta v w₁)).image
-        (fun z => List.foldl delta z u) →
-      ∀ v : List (Fin k), List.foldl delta a v = List.foldl delta b v → a = b := by
-    intro a b ha hb v heq
-    have hJ : (Finset.univ.image (fun v => List.foldl delta v w₁)).image
-        (fun z => List.foldl delta z u) =
-        Finset.univ.image (fun v => List.foldl delta v (w₁ ++ u)) :=
-      rc_image_append delta w₁ u
-    rw [hJ] at ha hb
-    obtain ⟨hinj, _⟩ := rc_injOn_of_minRank delta (w₁ ++ u) hcard1 v
-    exact hinj (Finset.mem_coe.mpr ha) (Finset.mem_coe.mpr hb) heq
-  have hinjJ2 : ∀ a b : V,
-      a ∈ (Finset.univ.image (fun v => List.foldl delta v w₂)).image
-        (fun z => List.foldl delta z u) →
-      b ∈ (Finset.univ.image (fun v => List.foldl delta v w₂)).image
-        (fun z => List.foldl delta z u) →
-      ∀ v : List (Fin k), List.foldl delta a v = List.foldl delta b v → a = b := by
-    intro a b ha hb v heq
-    have hJ : (Finset.univ.image (fun v => List.foldl delta v w₂)).image
-        (fun z => List.foldl delta z u) =
-        Finset.univ.image (fun v => List.foldl delta v (w₂ ++ u)) :=
-      rc_image_append delta w₂ u
-    rw [hJ] at ha hb
-    obtain ⟨hinj, _⟩ := rc_injOn_of_minRank delta (w₂ ++ u) hcard2 v
-    exact hinj (Finset.mem_coe.mpr ha) (Finset.mem_coe.mpr hb) heq
-  have hxJ1 : List.foldl delta x u ∈
-      (Finset.univ.image (fun v => List.foldl delta v w₁)).image
-        (fun z => List.foldl delta z u) :=
-    Finset.mem_image.mpr ⟨x, hxw1, rfl⟩
-  have hyJ2 : List.foldl delta y u ∈
-      (Finset.univ.image (fun v => List.foldl delta v w₂)).image
-        (fun z => List.foldl delta z u) :=
-    Finset.mem_image.mpr ⟨y, hyw2, rfl⟩
-  have hCJ1 : ∀ b ∈ C.image (fun z => List.foldl delta z u),
-      b ∈ (Finset.univ.image (fun v => List.foldl delta v w₁)).image
-        (fun z => List.foldl delta z u) := by
-    intro b hb
-    obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hb
-    exact Finset.mem_image.mpr ⟨c, hCw1 c hc, rfl⟩
-  have hCJ2 : ∀ b ∈ C.image (fun z => List.foldl delta z u),
-      b ∈ (Finset.univ.image (fun v => List.foldl delta v w₂)).image
-        (fun z => List.foldl delta z u) := by
-    intro b hb
-    obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hb
-    exact Finset.mem_image.mpr ⟨c, hCw2 c hc, rfl⟩
-  have hno : ∀ a ∈ insert (List.foldl delta y u)
-        (insert (List.foldl delta x u) (C.image (fun z => List.foldl delta z u))),
-      ∀ b ∈ insert (List.foldl delta y u)
-        (insert (List.foldl delta x u) (C.image (fun z => List.foldl delta z u))),
-      ∀ v : List (Fin k),
-        List.foldl delta a v = List.foldl delta b v → a = b := by
-    intro a ha b hb v heq
-    rw [Finset.mem_insert] at ha hb
-    rcases ha with rfl | ha
-    · rcases hb with rfl | hb
-      · rfl
-      · rw [Finset.mem_insert] at hb
-        rcases hb with rfl | hb
-        · exact absurd heq.symm (hnon' v)
-        · exact hinjJ2 _ _ hyJ2 (hCJ2 _ hb) v heq
-    · rw [Finset.mem_insert] at ha
-      rcases hb with rfl | hb
-      · rcases ha with rfl | ha
-        · exact absurd heq (hnon' v)
-        · exact hinjJ2 _ _ (hCJ2 _ ha) hyJ2 v heq
-      · rw [Finset.mem_insert] at hb
-        rcases ha with rfl | ha
-        · rcases hb with rfl | hb
-          · rfl
-          · exact hinjJ1 _ _ hxJ1 (hCJ1 _ hb) v heq
-        · rcases hb with rfl | hb
-          · exact hinjJ1 _ _ (hCJ1 _ ha) hxJ1 v heq
-          · exact hinjJ1 _ _ (hCJ1 _ ha) (hCJ1 _ hb) v heq
-  have hsub_eq : insert (List.foldl delta x u)
-        (C.image (fun z => List.foldl delta z u)) =
-      (Finset.univ.image (fun v => List.foldl delta v w₁)).image
-        (fun z => List.foldl delta z u) := by
-    ext z
-    constructor
-    · intro hz
-      rw [Finset.mem_insert] at hz
-      rcases hz with rfl | hz
-      · exact Finset.mem_image.mpr ⟨x, hxw1, rfl⟩
-      · obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hz
-        exact Finset.mem_image.mpr ⟨c, hCw1 c hc, rfl⟩
-    · intro hz
-      obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hz
-      rw [h1, Finset.mem_insert] at hc
-      rcases hc with rfl | hc
-      · rw [Finset.mem_insert]
-        exact Or.inl rfl
-      · exact Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨c, hc, rfl⟩)
-  have hmin_sub : (insert (List.foldl delta x u)
-        (C.image (fun z => List.foldl delta z u))).card = rc_minRank delta := by
-    rw [hsub_eq, rc_image_append delta w₁ u]
-    exact hcard1
-  have hTss : insert (List.foldl delta x u)
-        (C.image (fun z => List.foldl delta z u)) ⊂
-      insert (List.foldl delta y u)
-        (insert (List.foldl delta x u)
-          (C.image (fun z => List.foldl delta z u))) :=
-    ⟨Finset.subset_insert _ _, fun hcon => by
-      have ymem : List.foldl delta y u ∈ insert (List.foldl delta y u)
-          (insert (List.foldl delta x u)
-            (C.image (fun z => List.foldl delta z u))) :=
-        Finset.mem_insert_self _ _
-      have ynot : List.foldl delta y u ∉ insert (List.foldl delta x u)
-          (C.image (fun z => List.foldl delta z u)) := by
-        rw [Finset.mem_insert]
-        intro h
-        rcases h with heq | hmem
-        · exact hxy' heq.symm
-        · exact hyC' hmem
-      exact ynot (hcon ymem)⟩
-  obtain ⟨w₀, hw₀⟩ := rc_minRank_attained delta
-  have hinjT : Set.InjOn (fun z => List.foldl delta z w₀)
-      ↑(insert (List.foldl delta y u)
-        (insert (List.foldl delta x u)
-          (C.image (fun z => List.foldl delta z u)))) := by
-    intro a ha b hb hab
-    exact hno a (Finset.mem_coe.mp ha) b (Finset.mem_coe.mp hb) w₀ hab
-  have hTimg : ((insert (List.foldl delta y u)
-        (insert (List.foldl delta x u)
-          (C.image (fun z => List.foldl delta z u)))).image
-        (fun z => List.foldl delta z w₀)).card =
-      (insert (List.foldl delta y u)
-        (insert (List.foldl delta x u)
-          (C.image (fun z => List.foldl delta z u)))).card :=
-    Finset.card_image_iff.mpr hinjT
-  have hTsub : (insert (List.foldl delta y u)
-        (insert (List.foldl delta x u)
-          (C.image (fun z => List.foldl delta z u)))).image
-        (fun z => List.foldl delta z w₀) ⊆
-      Finset.univ.image (fun v => List.foldl delta v w₀) := by
-    intro z hz
-    obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hz
-    exact Finset.mem_image.mpr ⟨a, Finset.mem_univ a, rfl⟩
-  have hTcard_le : (insert (List.foldl delta y u)
-        (insert (List.foldl delta x u)
-          (C.image (fun z => List.foldl delta z u)))).card ≤
-      rc_minRank delta := by
-    have h := Finset.card_le_card hTsub
-    omega
-  have hTgt := Finset.card_lt_card hTss
-  omega
+  obtain ⟨v, hv⟩ := rc_minRank_attained delta
+  have himg : ∀ (z : V) (w : List (Fin k)),
+      Finset.univ.image (fun p => List.foldl delta p w) = insert z C →
+      (Finset.univ.image (fun p => List.foldl delta p w)).card = rc_minRank delta →
+      insert (List.foldl delta z (u ++ v)) (C.image fun p => List.foldl delta p (u ++ v)) =
+        Finset.univ.image fun p => List.foldl delta p v := by
+    intro z w hw hc
+    rw [← Finset.image_insert (fun p => List.foldl delta p (u ++ v)), ← hw, rc_image_append]
+    refine Finset.eq_of_subset_of_card_le ?_
+      (by rw [hv, (rc_injOn_of_minRank delta w hc (u ++ v)).2])
+    rw [← List.append_assoc, ← rc_image_append]
+    exact Finset.image_subset_iff.mpr fun p _ => Finset.mem_image_of_mem _ (Finset.mem_univ p)
+  have hinj := (rc_injOn_of_minRank delta w₁ hc1 (u ++ v)).1
+  rw [h1] at hinj
+  refine ⟨v, (Finset.insert_inj fun hmem => ?_).mp
+    ((himg x w₁ h1 hc1).trans (himg y w₂ h2 hc2).symm)⟩
+  obtain ⟨c, hc, hcx⟩ := Finset.mem_image.mp hmem
+  exact hx (hinj (by simp [hc]) (by simp) hcx ▸ hc)
 
 private theorem rc_mem_minRank_image {V : Type*} [Fintype V] [DecidableEq V]
     {k : ℕ} (delta : V → Fin k → V) (hcon : rc_strongly delta) (p : V) :
     ∃ w : List (Fin k),
       (Finset.univ.image (fun v => List.foldl delta v w)).card = rc_minRank delta ∧
       p ∈ Finset.univ.image (fun v => List.foldl delta v w) := by
-  classical
   obtain ⟨w₀, hw₀⟩ := rc_minRank_attained delta
   obtain ⟨t, ht⟩ := rc_exists_word_of_reflTransGen delta (hcon (List.foldl delta p w₀) p)
-  refine ⟨w₀ ++ t, ?_, ?_⟩
-  · have hle1 : ((Finset.univ.image (fun v => List.foldl delta v w₀)).image
-        (fun x => List.foldl delta x t)).card ≤ rc_minRank delta := by
-      rw [← hw₀]
-      exact Finset.card_image_le
-    have hle2 : rc_minRank delta ≤
-        ((Finset.univ.image (fun v => List.foldl delta v w₀)).image
-          (fun x => List.foldl delta x t)).card := by
-      rw [rc_image_append delta w₀ t]
-      exact rc_minRank_le delta (w₀ ++ t)
-    rw [← rc_image_append delta w₀ t]
-    exact Nat.le_antisymm hle1 hle2
-  · refine Finset.mem_image.mpr ⟨p, Finset.mem_univ p, ?_⟩
-    rw [List.foldl_append]
-    exact ht
+  exact ⟨w₀ ++ t, (rc_injOn_of_minRank delta w₀ hw₀ t).2,
+    Finset.mem_image.mpr ⟨p, Finset.mem_univ p, by rw [List.foldl_append, ht]⟩⟩
 
 private theorem rc_exists_stable_pair_of_good_letter {V : Type*} [Finite V]
     {k : ℕ} (delta : V → Fin k → V)
@@ -798,28 +484,6 @@ private theorem rc_exists_stable_pair_of_good_letter {V : Type*} [Finite V]
     change f^[L - 1] z = f^[L - 1] p at hzx
     rw [hzx] at hzper
     exact htop hzper
-  have hr'C : f^[N - 1] r ∉ C := by
-    intro hmem
-    obtain ⟨z, hz, hzr⟩ := Finset.mem_image.mp hmem
-    have hzJ : z ∈ J := (Finset.mem_filter.mp hz).1
-    have hzper : f^[L - 1] z ∈ Function.periodicPts f :=
-      (Finset.mem_filter.mp hz).2
-    change f^[L - 1] z = f^[N - 1] r at hzr
-    have e1 : f^[L - 1 + N] z = f^[L - 1 + N] p := by
-      rw [hperimg z hzJ hzper, hzr]
-      exact (hnonimg p hpmem htop).symm
-    have zeq : z = p := hinjB (Finset.mem_coe.mpr hzJ)
-      (Finset.mem_coe.mpr hpmem) (by
-        change List.foldl delta z (List.replicate (L - 1 + N) a) =
-          List.foldl delta p (List.replicate (L - 1 + N) a)
-        have h1 := hrep (L - 1 + N) z
-        have h2 := hrep (L - 1 + N) p
-        rw [h1, h2]
-        exact e1)
-    have hxp : f^[L - 1] z = f^[L - 1] p :=
-      congrArg (fun zz => f^[L - 1] zz) zeq
-    rw [hxp] at hzper
-    exact htop hzper
   have hJ1eq : J.image (fun z => f^[L - 1] z) = insert (f^[L - 1] p) C := by
     ext z
     constructor
@@ -866,7 +530,7 @@ private theorem rc_exists_stable_pair_of_good_letter {V : Type*} [Finite V]
     rw [← e2]
     exact hJ2eq
   exact ⟨f^[L - 1] p, f^[N - 1] r, hxy,
-    rc_stable_of_one_difference delta C _ _ hxC hr'C hxy _ _ h1 h2 hcardA hcardB⟩
+    rc_stable_of_one_difference delta C _ _ hxC _ _ h1 h2 hcardA hcardB⟩
 
 private theorem rc_level_exists {V : Type*} [Finite V] (g : V → V) (v : V) :
     ∃ i : ℕ, g^[i] v ∈ Function.periodicPts g := by
@@ -1185,24 +849,12 @@ private theorem rc_translate_B_to_delta {V : Type*} {k : ℕ}
   induction u generalizing x y with
   | nil => exact ⟨[], rfl, rfl⟩
   | cons c t ih =>
-    have hclass : Quotient.mk (rc_stableSetoid delta) x = Quotient.mk _ y :=
-      Quotient.sound hst
-    have hsigP : sigma' (Quotient.mk _ y) = sigma' (Quotient.mk _ x) := by
-      rw [hclass]
-    have hst1 : rc_stable delta (delta x (sigma' (Quotient.mk _ x) c))
-        (delta y (sigma' (Quotient.mk _ x) c)) :=
-      rc_stable_foldl delta hst [sigma' (Quotient.mk _ x) c]
-    obtain ⟨t', ht1, ht2⟩ := ih _ _ hst1
-    refine ⟨sigma' (Quotient.mk _ x) c :: t', ?_, ?_⟩
-    · change List.foldl (rc_recolor delta (fun v => sigma' (Quotient.mk _ v)))
-          (delta x (sigma' (Quotient.mk _ x) c)) t =
-        List.foldl delta (delta x (sigma' (Quotient.mk _ x) c)) t'
-      exact ht1
-    · change List.foldl (rc_recolor delta (fun v => sigma' (Quotient.mk _ v)))
-          (delta y (sigma' (Quotient.mk _ y) c)) t =
-        List.foldl delta (delta y (sigma' (Quotient.mk _ x) c)) t'
-      rw [hsigP]
-      exact ht2
+    have hsig : sigma' (Quotient.mk _ y) = sigma' (Quotient.mk _ x) :=
+      congrArg sigma' (Quotient.sound hst).symm
+    obtain ⟨t', ht1, ht2⟩ := ih _ _ (rc_stable_foldl delta hst [sigma' (Quotient.mk _ x) c])
+    refine ⟨sigma' (Quotient.mk _ x) c :: t', ht1, ?_⟩
+    rw [List.foldl_cons, rc_recolor, hsig]
+    exact ht2
 
 private theorem rc_translate_delta_to_B {V : Type*} {k : ℕ}
     (delta : V → Fin k → V)
@@ -1216,35 +868,13 @@ private theorem rc_translate_delta_to_B {V : Type*} {k : ℕ}
   induction u' generalizing x y with
   | nil => exact ⟨[], rfl, rfl⟩
   | cons d t' ih =>
-    have hclass : Quotient.mk (rc_stableSetoid delta) x = Quotient.mk _ y :=
-      Quotient.sound hst
-    have hsigP : sigma' (Quotient.mk _ y) = sigma' (Quotient.mk _ x) := by
-      rw [hclass]
-    have hst1 : rc_stable delta (delta x d) (delta y d) :=
-      rc_stable_foldl delta hst [d]
-    obtain ⟨u_tail, ht1, ht2⟩ := ih _ _ hst1
-    have hBxc : (rc_recolor delta (fun v => sigma' (Quotient.mk _ v))) x
-        ((sigma' (Quotient.mk _ x)).symm d) = delta x d := by
-      change delta x (sigma' (Quotient.mk _ x) ((sigma' (Quotient.mk _ x)).symm d)) =
-        delta x d
-      rw [Equiv.apply_symm_apply]
-    have hByc : (rc_recolor delta (fun v => sigma' (Quotient.mk _ v))) y
-        ((sigma' (Quotient.mk _ x)).symm d) = delta y d := by
-      change delta y (sigma' (Quotient.mk _ y) ((sigma' (Quotient.mk _ x)).symm d)) =
-        delta y d
-      rw [hsigP, Equiv.apply_symm_apply]
-    refine ⟨(sigma' (Quotient.mk _ x)).symm d :: u_tail, ?_, ?_⟩
-    · change List.foldl delta (delta x d) t' =
-        List.foldl (rc_recolor delta (fun v => sigma' (Quotient.mk _ v)))
-          ((rc_recolor delta (fun v => sigma' (Quotient.mk _ v))) x
-            ((sigma' (Quotient.mk _ x)).symm d)) u_tail
-      rw [hBxc]
+    have hsig : sigma' (Quotient.mk _ y) = sigma' (Quotient.mk _ x) :=
+      congrArg sigma' (Quotient.sound hst).symm
+    obtain ⟨t, ht1, ht2⟩ := ih _ _ (rc_stable_foldl delta hst [d])
+    refine ⟨(sigma' (Quotient.mk _ x)).symm d :: t, ?_, ?_⟩
+    · rw [List.foldl_cons, List.foldl_cons, rc_recolor, Equiv.apply_symm_apply]
       exact ht1
-    · change List.foldl delta (delta y d) t' =
-        List.foldl (rc_recolor delta (fun v => sigma' (Quotient.mk _ v)))
-          ((rc_recolor delta (fun v => sigma' (Quotient.mk _ v))) y
-            ((sigma' (Quotient.mk _ x)).symm d)) u_tail
-      rw [hByc]
+    · rw [List.foldl_cons, List.foldl_cons, rc_recolor, hsig, Equiv.apply_symm_apply]
       exact ht2
 
 private theorem rc_lift_quot_foldl {V : Type*} {k : ℕ}
@@ -1285,21 +915,31 @@ private theorem rc_stable_lift {V : Type*} {k : ℕ}
 private def rc_isSSG {V : Type*} {k : ℕ} (delta : V → Fin k → V) (g : V → V) : Prop :=
   ∀ v : V, rc_adj delta v (g v)
 
+private theorem rc_update_agree_upto {V : Type*} [DecidableEq V]
+    (R : V → V) (x w v : V) (N : ℕ)
+    (havoid : ∀ s : ℕ, s < N → R^[s] v ≠ x) :
+    ∀ s : ℕ, s ≤ N → (Function.update R x w)^[s] v = R^[s] v := by
+  intro s
+  induction s with
+  | zero => intro _; rfl
+  | succ s ih =>
+    intro hs
+    have hs' : s ≤ N := by omega
+    have ih' := ih hs'
+    have hne : R^[s] v ≠ x := havoid s (by omega)
+    have e1 : (Function.update R x w)^[s + 1] v =
+        Function.update R x w ((Function.update R x w)^[s] v) := by
+      rw [show s + 1 = s.succ from rfl]
+      exact Function.iterate_succ_apply' _ _ _
+    have e2 : R^[s + 1] v = R (R^[s] v) := by
+      rw [show s + 1 = s.succ from rfl]
+      exact Function.iterate_succ_apply' _ _ _
+    rw [e1, e2, ih', Function.update_of_ne hne]
+
 private theorem rc_update_iterate_agree {V : Type*} [DecidableEq V] (R : V → V)
     (x y : V) (v : V) (havoid : ∀ i : ℕ, R^[i] v ≠ x) (j : ℕ) :
-    (Function.update R x y)^[j] v = R^[j] v := by
-  induction j with
-  | zero => rfl
-  | succ j ih =>
-    have e1 : (Function.update R x y)^[j + 1] v =
-        Function.update R x y ((Function.update R x y)^[j] v) := by
-      rw [show j + 1 = (j).succ from rfl]
-      exact Function.iterate_succ_apply' _ j v
-    have e2 : R^[j + 1] v = R (R^[j] v) := by
-      rw [show j + 1 = (j).succ from rfl]
-      exact Function.iterate_succ_apply' _ j v
-    rw [e1, e2, ih]
-    exact Function.update_of_ne (havoid j) y R
+    (Function.update R x y)^[j] v = R^[j] v :=
+  rc_update_agree_upto R x y v j (fun i _ => havoid i) j le_rfl
 
 private theorem rc_update_periodic {V : Type*} [DecidableEq V] (R : V → V) (x y : V)
     (z : V) (havoid : ∀ i : ℕ, R^[i] z ≠ x) (hper : z ∈ Function.periodicPts R) :
@@ -1815,58 +1455,22 @@ private theorem rc_Zmem_cycle_le {V : Type*} [Finite V]
       Function.iterate_injOn_Iio_minimalPeriod htm hum heq
     omega
 
+/-- If `q` has level `L` under the self-map `R` of the finite type `V` and `x` is a periodic point
+of `R`, then redirecting `x` to any `p` changes no iterate `R^[s] q` with `s ≤ L`. -/
 private theorem rc_R'_agree_tree {V : Type*} [Finite V] [DecidableEq V]
-    (R : V → V) (p : V) (L : ℕ) (hL : rc_level R p = L)
-    (x : V) (hxper : x ∈ Function.periodicPts R) :
-    ∀ s : ℕ, s ≤ L → (Function.update R x p)^[s] p = R^[s] p := by
-  intro s
-  induction s with
-  | zero => intro _; rfl
-  | succ s ih =>
-    intro hs
-    have hs' : s ≤ L := by omega
-    have ih' := ih hs'
-    have hne : R^[s] p ≠ x := by
-      intro heq
-      have hnp : R^[s] p ∉ Function.periodicPts R :=
-        rc_path_point_notMem R p (show s < rc_level R p by omega)
-      exact hnp (by rw [heq]; exact hxper)
-    have e1 : (Function.update R x p)^[s + 1] p =
-        Function.update R x p ((Function.update R x p)^[s] p) := by
-      rw [show s + 1 = s.succ from rfl]
-      exact Function.iterate_succ_apply' _ _ _
-    have e2 : R^[s + 1] p = R (R^[s] p) := by
-      rw [show s + 1 = s.succ from rfl]
-      exact Function.iterate_succ_apply' _ _ _
-    rw [e1, e2, ih', Function.update_of_ne hne]
+    (R : V → V) (q : V) (L : ℕ) (hL : rc_level R q = L)
+    (x p : V) (hxper : x ∈ Function.periodicPts R) :
+    ∀ s : ℕ, s ≤ L → (Function.update R x p)^[s] q = R^[s] q :=
+  rc_update_agree_upto R x p q L fun _ hs heq =>
+    rc_path_point_notMem R q (hL ▸ hs) (heq ▸ hxper)
 
 private theorem rc_R'_agree_cycle {V : Type*} [DecidableEq V]
     (R : V → V) (r : V)
     (j : ℕ) (hjm : j < Function.minimalPeriod R r)
     (x p : V) (hxj : R^[j] r = x) :
-    ∀ s : ℕ, s ≤ j → (Function.update R x p)^[s] r = R^[s] r := by
-  intro s
-  induction s with
-  | zero => intro _; rfl
-  | succ s ih =>
-    intro hs
-    have hs' : s ≤ j := by omega
-    have ih' := ih hs'
-    have hne : R^[s] r ≠ x := by
-      intro heq
-      rw [← hxj] at heq
-      have hsm : s < Function.minimalPeriod R r := by omega
-      have hsu : s = j :=
-        Function.iterate_injOn_Iio_minimalPeriod hsm hjm heq
-      omega
-    have e1 : (Function.update R x p)^[s + 1] r =
-        Function.update R x p ((Function.update R x p)^[s] r) := by
-      rw [show s + 1 = s.succ from rfl]
-      exact Function.iterate_succ_apply' _ _ _
-    have e2 : R^[s + 1] r = R (R^[s] r) := by
-      rw [show s + 1 = s.succ from rfl]
-      exact Function.iterate_succ_apply' _ _ _
-    rw [e1, e2, ih', Function.update_of_ne hne]
+    ∀ s : ℕ, s ≤ j → (Function.update R x p)^[s] r = R^[s] r :=
+  rc_update_agree_upto R x p r j fun _ hs heq =>
+    hs.ne (Function.iterate_injOn_Iio_minimalPeriod (hs.trans hjm) hjm (heq.trans hxj.symm))
 
 private theorem rc_caseC_setup {V : Type*} [Finite V]
     (R : V → V) (p : V) (L : ℕ) (hL : rc_level R p = L)
@@ -1914,32 +1518,11 @@ private theorem rc_caseC1 {V : Type*} [Fintype V] [DecidableEq V]
   have hj1m : j + 1 < Function.minimalPeriod R (rc_root R p) := by omega
   have hagree_y : ∀ s : ℕ, s ≤ Function.minimalPeriod R (rc_root R p) - j - 1 →
       (Function.update R x p)^[s] y = R^[s] y := by
-    intro s
-    induction s with
-    | zero => intro _; rfl
-    | succ s ih =>
-      intro hs
-      have hs' : s ≤ Function.minimalPeriod R (rc_root R p) - j - 1 := by omega
-      have ih' := ih hs'
-      have hne : R^[s] y ≠ x := by
-        intro heq
-        have e : R^[s] y = R^[j + 1 + s] (rc_root R p) := by
-          rw [hy]
-          have hdec : j + 1 + s = s + (j + 1) := by omega
-          rw [hdec]
-          exact (Function.iterate_add_apply R s (j + 1) _).symm
-        rw [e, ← hxj] at heq
-        have h1 : j + 1 + s < Function.minimalPeriod R (rc_root R p) := by omega
-        exact (by omega : j + 1 + s ≠ j)
-          (Function.iterate_injOn_Iio_minimalPeriod h1 hjm heq)
-      have e1 : (Function.update R x p)^[s + 1] y =
-          Function.update R x p ((Function.update R x p)^[s] y) := by
-        rw [show s + 1 = s.succ from rfl]
-        exact Function.iterate_succ_apply' _ _ _
-      have e2 : R^[s + 1] y = R (R^[s] y) := by
-        rw [show s + 1 = s.succ from rfl]
-        exact Function.iterate_succ_apply' _ _ _
-      rw [e1, e2, ih', Function.update_of_ne hne]
+    refine rc_update_agree_upto R x p y _ fun s hs heq => ?_
+    rw [hy, ← Function.iterate_add_apply, ← hxj] at heq
+    have hs' : s + (j + 1) < Function.minimalPeriod R (rc_root R p) := by omega
+    have := Function.iterate_injOn_Iio_minimalPeriod hs' hjm heq
+    omega
   have hY : (Function.update R x p)^[Function.minimalPeriod R (rc_root R p) - j - 1] y =
       rc_root R p := by
     rw [hagree_y _ le_rfl]
@@ -1970,7 +1553,7 @@ private theorem rc_caseC1 {V : Type*} [Fintype V] [DecidableEq V]
     rw [e, e2a]
     exact Function.update_self _ _ _
   have e3 : (Function.update R x p)^[L] p = rc_root R p := by
-    rw [rc_R'_agree_tree R p L hp x hxper L le_rfl, hrL]
+    rw [rc_R'_agree_tree R p L hp x p hxper L le_rfl, hrL]
   have hrper' : rc_root R p ∈ Function.periodicPts (Function.update R x p) := by
     refine Function.mem_periodicPts.mpr ⟨j + 1 + L, by omega, ?_⟩
     have e1 : (Function.update R x p)^[j + 1 + L] (rc_root R p) =
@@ -2072,7 +1655,7 @@ private theorem rc_R'_to_root {V : Type*} [Finite V] [DecidableEq V]
   have hrL : R^[L] p = rc_root R p := by
     unfold rc_root
     rw [hL]
-  rw [rc_R'_agree_tree R p L hL x hxper L le_rfl, hrL]
+  rw [rc_R'_agree_tree R p L hL x p hxper L le_rfl, hrL]
 
 private theorem rc_R'_to_p {V : Type*} [DecidableEq V]
     (R : V → V) (r : V) (j : ℕ) (hjm : j < Function.minimalPeriod R r)
@@ -2098,7 +1681,7 @@ private theorem rc_caseC2_tree_per {V : Type*} [Finite V] [DecidableEq V]
   have hpos : 0 < L + j + 1 := by omega
   refine Function.mem_periodicPts.mpr ⟨L + j + 1, hpos, ?_⟩
   have step1 : (Function.update R x p)^[L - s] (R^[s] p) = rc_root R p := by
-    have a1 := rc_R'_agree_tree R p L hp x hxper s (by omega)
+    have a1 := rc_R'_agree_tree R p L hp x p hxper s (by omega)
     have a2 := rc_R'_to_root R p L hp x hxper
     have hdec : L = (L - s) + s := by omega
     have e : (Function.update R x p)^[L] p =
@@ -2124,7 +1707,7 @@ private theorem rc_caseC2_tree_per {V : Type*} [Finite V] [DecidableEq V]
     exact Function.iterate_add_apply _ _ _ _
   have hfin : (Function.update R x p)^[L + j + 1] (R^[s] p) = R^[s] p := by
     rw [e, step2]
-    exact rc_R'_agree_tree R p L hp x hxper s (by omega)
+    exact rc_R'_agree_tree R p L hp x p hxper s (by omega)
   exact hfin
 
 private theorem rc_caseC2_seg_per {V : Type*} [Finite V] [DecidableEq V]
@@ -2178,37 +1761,6 @@ private theorem rc_caseC2_seg_per {V : Type*} [Finite V] [DecidableEq V]
     rw [e, step3]
     exact rc_R'_agree_cycle R _ j hjm x p hxj t ht
   exact hfin
-
-private theorem rc_update_agree_upto {V : Type*} [DecidableEq V]
-    (R : V → V) (x w v : V) (N : ℕ)
-    (havoid : ∀ s : ℕ, s < N → R^[s] v ≠ x) :
-    ∀ s : ℕ, s ≤ N → (Function.update R x w)^[s] v = R^[s] v := by
-  intro s
-  induction s with
-  | zero => intro _; rfl
-  | succ s ih =>
-    intro hs
-    have hs' : s ≤ N := by omega
-    have ih' := ih hs'
-    have hne : R^[s] v ≠ x := havoid s (by omega)
-    have e1 : (Function.update R x w)^[s + 1] v =
-        Function.update R x w ((Function.update R x w)^[s] v) := by
-      rw [show s + 1 = s.succ from rfl]
-      exact Function.iterate_succ_apply' _ _ _
-    have e2 : R^[s + 1] v = R (R^[s] v) := by
-      rw [show s + 1 = s.succ from rfl]
-      exact Function.iterate_succ_apply' _ _ _
-    rw [e1, e2, ih', Function.update_of_ne hne]
-
-private theorem rc_caseC2_qagree {V : Type*} [Finite V] [DecidableEq V]
-    (R : V → V) (q : V) (L : ℕ) (hq_top : rc_level R q = L)
-    (x p : V) (hxper : x ∈ Function.periodicPts R) :
-    ∀ s : ℕ, s ≤ L → (Function.update R x p)^[s] q = R^[s] q := by
-  apply rc_update_agree_upto R x p q L _
-  intro s' hs' heq
-  have hnp : R^[s'] q ∉ Function.periodicPts R :=
-    rc_path_point_notMem R q (show s' < rc_level R q by omega)
-  exact hnp (by rw [heq]; exact hxper)
 
 private theorem rc_caseC2_offcycle {V : Type*} [Finite V] [DecidableEq V]
     (R : V → V) (L : ℕ) (p : V)
@@ -2301,7 +1853,7 @@ private theorem rc_caseC2_oncycle_gt {V : Type*} [Fintype V] [DecidableEq V]
       rw [heq] at h
       exact h
   have hLq' : (Function.update R x p)^[L] q = R^[t] (rc_root R p) := by
-    rw [rc_caseC2_qagree R q L hq_top x p hxper L le_rfl, hLq, ← htq]
+    rw [rc_R'_agree_tree R q L hq_top x p hxper L le_rfl, hLq, ← htq]
   have hnper : (Function.update R x p)^[L] q ∉
       Function.periodicPts (Function.update R x p) := by
     intro hmem
@@ -2582,7 +2134,7 @@ private theorem rc_caseC2_oncycle_le {V : Type*} [Finite V] [DecidableEq V]
     rw [hp]
   have hagree_q : ∀ t : ℕ, t ≤ L →
       (Function.update R x p)^[t] q = R^[t] q :=
-    rc_caseC2_qagree R q L hq_top x p hxper
+    rc_R'_agree_tree R q L hq_top x p hxper
   have hag : (Function.update R x p)^[L - 1] q = R^[L - 1] q :=
     hagree_q (L - 1) (by omega)
   have hclosed : ∀ a : V, ((∃ s' : ℕ, s' < L ∧ R^[s'] p = a) ∨
@@ -2690,7 +2242,7 @@ private theorem rc_caseC2_oncycle_le {V : Type*} [Finite V] [DecidableEq V]
     have e2 : (Function.update R x p)^[j + 1] (rc_root R p) = p :=
       rc_R'_to_p R _ j hjm x p hxj
     have e3 : (Function.update R x p)^[L] p = rc_root R p := by
-      rw [rc_R'_agree_tree R p L hp x hxper L le_rfl, hrL]
+      rw [rc_R'_agree_tree R p L hp x p hxper L le_rfl, hrL]
     rw [e1, e2, e3]
   have hsper : (Function.update R x p)^[s] (rc_root R p) ∈
       Function.periodicPts (Function.update R x p) :=
@@ -3274,23 +2826,7 @@ private theorem rc_exists_good_ssg {V : Type*} [Fintype V] [DecidableEq V]
   classical
   have hpos : 0 < Fintype.card V := by omega
   have hneV : Nonempty V := Fintype.card_pos_iff.mp hpos
-  have hk : 0 < k := by
-    by_contra hk0
-    have hk0' : k = 0 := by omega
-    obtain ⟨v₀⟩ := hneV
-    obtain ⟨w₀, hne₀⟩ := Fintype.exists_ne_of_one_lt_card hcard v₀
-    have hne : v₀ ≠ w₀ := Ne.symm hne₀
-    have hempty : ∀ x y : V, ¬ rc_adj delta x y := by
-      intro x y h
-      obtain ⟨a, _⟩ := h
-      exact Fin.elim0 (hk0' ▸ a)
-    have heq : v₀ = w₀ := by
-      have h := hcon v₀ w₀
-      induction h with
-      | refl => rfl
-      | tail _ hab _ => exact (hempty _ _ hab).elim
-    exact hne heq
-  obtain ⟨a₀⟩ : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
+  obtain ⟨_, a₀, _⟩ := rc_exists_branching delta hcard hcon haper
   obtain ⟨R, hR, hHmax⟩ := rc_height_max_exists delta a₀
   obtain ⟨R', hR', hHR', hCmax⟩ :=
     rc_cyc_max_exists delta (rc_height R) R ⟨hR, rfl⟩
@@ -3359,24 +2895,9 @@ private theorem rc_sync_recolor_bounded {k : ℕ} (m : ℕ) :
       exact ⟨fun _ => 1, [], r, fun v => hr v⟩
     · have hpos : 0 < Fintype.card V := Fintype.card_pos_iff.mpr inferInstance
       have hlt1 : 1 < Fintype.card V := by omega
-      have hk : 0 < k := by
-        by_contra hk0
-        have hk0' : k = 0 := by omega
-        obtain ⟨v₀⟩ : Nonempty V := inferInstance
-        obtain ⟨w₀, hne₀⟩ := Fintype.exists_ne_of_one_lt_card hlt1 v₀
-        have hne : v₀ ≠ w₀ := Ne.symm hne₀
-        have hempty : ∀ x y : V, ¬ rc_adj delta x y := by
-          intro x y h
-          obtain ⟨a, _⟩ := h
-          exact Fin.elim0 (hk0' ▸ a)
-        have heq : v₀ = w₀ := by
-          have h := hcon v₀ w₀
-          induction h with
-          | refl => rfl
-          | tail _ hab _ => exact (hempty _ _ hab).elim
-        exact hne heq
+      obtain ⟨_, a₀, _⟩ := rc_exists_branching delta hlt1 hcon haper
       obtain ⟨sigma1, x, y, hne, hst⟩ :=
-        rc_exists_stable_recolor delta ⟨0, hk⟩ hcon haper hlt1
+        rc_exists_stable_recolor delta a₀ hcon haper hlt1
       have hAcon : rc_strongly (rc_recolor delta sigma1) :=
         (rc_strongly_recolor delta sigma1).mpr hcon
       have hAaper : rc_aperiodic (rc_recolor delta sigma1) :=
@@ -3388,7 +2909,6 @@ private theorem rc_sync_recolor_bounded {k : ℕ} (m : ℕ) :
           (Quotient (rc_stableSetoid (rc_recolor delta sigma1))) ≤ m := by omega
       obtain ⟨sigma', w', r', hw'⟩ := ih hQle (rc_quot (rc_recolor delta sigma1))
         (rc_quot_strongly _ hAcon) (rc_quot_aperiodic _ hAaper)
-      obtain ⟨y₀, hy₀⟩ := Quotient.exists_rep r'
       have hpair : ∀ s₁ ∈ Finset.univ.image
             (fun v => List.foldl (rc_recolor (rc_recolor delta sigma1)
               (fun v => sigma' (Quotient.mk _ v))) v w'),
@@ -3400,24 +2920,8 @@ private theorem rc_sync_recolor_bounded {k : ℕ} (m : ℕ) :
         intro s₁ hs₁ s₂ hs₂
         obtain ⟨v₁, _, rfl⟩ := Finset.mem_image.mp hs₁
         obtain ⟨v₂, _, rfl⟩ := Finset.mem_image.mp hs₂
-        have e1 : Quotient.mk (rc_stableSetoid (rc_recolor delta sigma1))
-            (List.foldl (rc_recolor (rc_recolor delta sigma1)
-              (fun v => sigma' (Quotient.mk _ v))) v₁ w') = r' := by
-          rw [rc_lift_quot_foldl]
-          exact hw' _
-        have e2 : Quotient.mk (rc_stableSetoid (rc_recolor delta sigma1))
-            (List.foldl (rc_recolor (rc_recolor delta sigma1)
-              (fun v => sigma' (Quotient.mk _ v))) v₂ w') = r' := by
-          rw [rc_lift_quot_foldl]
-          exact hw' _
-        have hsame : Quotient.mk (rc_stableSetoid (rc_recolor delta sigma1))
-            (List.foldl (rc_recolor (rc_recolor delta sigma1)
-              (fun v => sigma' (Quotient.mk _ v))) v₁ w') =
-            Quotient.mk (rc_stableSetoid (rc_recolor delta sigma1))
-            (List.foldl (rc_recolor (rc_recolor delta sigma1)
-              (fun v => sigma' (Quotient.mk _ v))) v₂ w') := by
-          rw [e1, e2]
-        exact rc_stable_lift _ _ (Quotient.exact hsame)
+        refine rc_stable_lift _ _ (Quotient.exact (s := rc_stableSetoid _) ?_)
+        rw [rc_lift_quot_foldl, rc_lift_quot_foldl, hw', hw']
       obtain ⟨vbar, rfin, hfin⟩ :=
         rc_exists_merge_of_pairwise_stable _ _ hpair
       refine ⟨fun v => sigma1 v * sigma' (Quotient.mk _ v), w' ++ vbar, rfin, ?_⟩
