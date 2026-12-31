@@ -24,5 +24,5 @@ $$
 
 ## Sources
 
-- S. P. Lalley, [*Notes on the Itô Calculus*](https://galton.uchicago.edu/~lalley/Courses/385/ItoIntegral.pdf), University of Chicago, November 14, 2016, §1.2, properties (B)–(C) on p. 6, §1.5, Proposition 7, and §2.2, pp. 12–13 (measurability and continuous version).
+- S. P. Lalley, [*Notes on the Itô Calculus*](https://www.stat.uchicago.edu/~lalley/Courses/385/ItoIntegral.pdf), University of Chicago, November 14, 2016, §1.2, properties (B)–(C) on p. 6, §1.5, Proposition 7, and §2.2, pp. 12–13 (measurability and continuous version).
 - A. Eberle, [*Stochastic Analysis*](https://wt.iam.uni-bonn.de/fileadmin/WT/Inhalt/people/Andreas_Eberle/StoAn_19/StochasticAnalysis2019.pdf), University of Bonn, November 1, 2019, §6.1, pp. 104–105, properties 1–2 of Lebesgue–Stieltjes integrals (variation and continuous part, with integrator $s\mapsto s$).

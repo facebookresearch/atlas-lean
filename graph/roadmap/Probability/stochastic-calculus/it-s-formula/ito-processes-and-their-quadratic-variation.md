@@ -46,5 +46,5 @@ where $X_0$ is $\mathcal F_0$-measurable and $b,\sigma$ are progressively measur
 ## Sources
 
 - I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*, 2nd ed., Graduate Texts in Mathematics 113, Springer (1991), <https://link.springer.com/book/10.1007/978-1-4612-0949-2>, Chapter 3, continuous semimartingales (definition and statement).
-- S. P. Lalley, [*Notes on the Itô Calculus*](https://galton.uchicago.edu/~lalley/Courses/385/ItoIntegral.pdf), University of Chicago, November 14, 2016, §1.2, property (G), §1.5, Proposition 7, and §2.2, (24)–(27) (compensated square, localization and the expression for $[X]$).
+- S. P. Lalley, [*Notes on the Itô Calculus*](https://www.stat.uchicago.edu/~lalley/Courses/385/ItoIntegral.pdf), University of Chicago, November 14, 2016, §1.2, property (G), §1.5, Proposition 7, and §2.2, (24)–(27) (compensated square, localization and the expression for $[X]$).
 - A. Eberle, [*Stochastic Analysis*](https://wt.iam.uni-bonn.de/fileadmin/WT/Inhalt/people/Andreas_Eberle/StoAn_19/StochasticAnalysis2019.pdf), University of Bonn, November 1, 2019, the remark following Definition 6.1, p. 102 (uniqueness of the continuous finite-variation and local martingale parts), and §6.3, Corollaries 6.19 and 6.22 and Theorem 6.23 (partition limit, constancy and martingale characterization).

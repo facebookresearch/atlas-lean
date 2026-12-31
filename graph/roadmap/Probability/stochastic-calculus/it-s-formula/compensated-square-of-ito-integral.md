@@ -29,4 +29,4 @@ $$
 
 ## Sources
 
-- S. P. Lalley, [*Notes on the Itô Calculus*](https://galton.uchicago.edu/~lalley/Courses/385/ItoIntegral.pdf), University of Chicago, November 14, 2016, §1.1, Proposition 2, pp. 3–4, and §1.2, property (G), (12), p. 6 (the integrand space is defined by approximation in (7)).
+- S. P. Lalley, [*Notes on the Itô Calculus*](https://www.stat.uchicago.edu/~lalley/Courses/385/ItoIntegral.pdf), University of Chicago, November 14, 2016, §1.1, Proposition 2, pp. 3–4, and §1.2, property (G), (12), p. 6 (the integrand space is defined by approximation in (7)).

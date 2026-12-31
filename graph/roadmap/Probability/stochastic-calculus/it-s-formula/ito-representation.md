@@ -15,7 +15,7 @@ X_t=\xi+A_t+M_t,\qquad
 A_t=\int_0^t b_s\,ds,\qquad M_t=\int_0^t\sigma_s\,dB_s,\qquad t\ge0.
 $$
 
-Here $A_t$ is the pathwise Lebesgue integral, [taken to be zero](../ordinary-integrals-of-progressive-processes/adapted-time-integral.md) when the path is not integrable on $(0,t]$. For $M$ take the continuous adapted version of the localized Itô integral. A real process of this form is called an **Itô process**.
+Here $A_t$ is the pathwise Lebesgue integral, [taken to be zero](../ordinary-integrals-of-progressive-processes/adapted-time-integral.md) when the path is not integrable on $(0,t]$. For $M$ take an adapted version with almost surely continuous paths of the localized Itô integral. A real process of this form is called an **Itô process**.
 
 ## Depends on
 
@@ -28,5 +28,5 @@ This is a definition.
 
 ## Sources
 
-- S. P. Lalley, [*Notes on the Itô Calculus*](https://galton.uchicago.edu/~lalley/Courses/385/ItoIntegral.pdf), University of Chicago, November 14, 2016, §1.5, (17)–(18) and Proposition 7, and §2.2, (24)–(26), pp. 12–13 (one driving coordinate, on each finite horizon).
+- S. P. Lalley, [*Notes on the Itô Calculus*](https://www.stat.uchicago.edu/~lalley/Courses/385/ItoIntegral.pdf), University of Chicago, November 14, 2016, §1.5, (17)–(18) and Proposition 7, and §2.2, (24)–(26), pp. 12–13 (one driving coordinate, on each finite horizon).
 - Mathlib, `intervalIntegral.integral_undef`, `Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic`, at the pinned revision (the convention on nonintegrable paths).
