@@ -22,6 +22,8 @@ longest link length.
 
 * J. Hopcroft, D. Joseph and S. Whitesides, "On the movement of robot arms in 2-dimensional bounded
   regions", SIAM Journal on Computing 14 (1985), 315-333, doi:10.1137/0214025.
+* J. Hopcroft, D. Joseph and S. Whitesides, "Movement problems for 2-dimensional linkages",
+  SIAM Journal on Computing 13(3) (1984), 610–629, doi:10.1137/0213038.
 * [G. Călinescu and A. Dumitrescu, *The carpenter's ruler folding problem*
   (Combinatorial and Computational Geometry, MSRI Publications 52, 2005,
   155–166)][calinescuDumitrescu2005]

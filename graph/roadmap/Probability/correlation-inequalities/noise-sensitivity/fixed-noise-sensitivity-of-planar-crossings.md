@@ -7,7 +7,7 @@ $$
 \qquad(n\to\infty).
 $$
 
-Taking $a=b=1$ gives square boxes. Theorem 1.2 of Benjamini–Kalai–Schramm separately gives the bond result for boxes with $(n+1)\times n$ vertices, namely $R(n,n-1)$. For fair bits, resampling with probability $\varepsilon$ is equivalent to flipping with probability $\varepsilon/2$. These are fixed positive noise statements, not bounds for noise levels tending to zero.
+Taking $a=b=1$ gives square boxes. Theorem 1.1 of Benjamini–Kalai–Schramm separately gives the bond result for boxes with $(n+1)\times n$ vertices, namely $R(n,n-1)$. For fair bits, resampling with probability $\varepsilon$ is equivalent to flipping with probability $\varepsilon/2$. These are fixed positive noise statements, not bounds for noise levels tending to zero.
 
 ## Depends on
 
@@ -27,5 +27,5 @@ The sum of squared influences tends to zero in each of the two crossing models, 
 
 ## Sources
 
-- I. Benjamini, G. Kalai, and O. Schramm, [*Noise sensitivity of Boolean functions and applications to percolation*](https://arxiv.org/abs/math/9811157), Publ. Math. IHÉS 90 (1999), 5–43, Theorem 1.2 and §4 for the bond crossing application, and Theorem 1.3 for the general criterion.
+- I. Benjamini, G. Kalai, and O. Schramm, [*Noise sensitivity of Boolean functions and applications to percolation*](https://arxiv.org/abs/math/9811157), Publ. Math. IHÉS 90 (1999), 5–43, Theorem 1.1 and §4 for the bond crossing application, and Theorem 1.2 for the general criterion.
 - C. Garban and J. E. Steif, [*Noise Sensitivity of Boolean Functions and Percolation*](https://doi.org/10.1017/CBO9781139924160), Cambridge University Press (2015), [authors' text](https://www.math.chalmers.se/~steif/book.pdf), Theorem I.21 and Chapter VI §§1–2, in particular Theorem VI.3 for triangular site percolation and §2.2 for square-lattice bond percolation.

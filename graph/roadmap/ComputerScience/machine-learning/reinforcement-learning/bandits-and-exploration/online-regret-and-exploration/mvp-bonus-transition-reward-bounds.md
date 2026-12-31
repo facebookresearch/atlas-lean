@@ -36,7 +36,7 @@ This node states a precise result. A good expansion adds a page for each pending
 - [Inverse batch sizes of modified Monotonic Value Propagation sum to at most $2SAH\log_2 K$ for $K\ge2$](mvp-inverse-batch-size-sum.md)
 - [Freedman's maximal inequality for adaptive supermartingales](../../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/freedman-maximal-inequality.md)
 - [Freedman's inequality on a filtered probability space](../../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/freedman-crossing-and-deviation-bounds.md)
-- [Empirical Bernstein inequality of Maurer and Pontil](../../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/maurer-pontil-bound-for-the-empirical-mean.md), for a variable $Z$ with values in $[0,1]$ and for $1-Z$; a union bound gives the two-sided form that the source uses as its Lemma 19, with probability at least $1-2\delta$
+- [Empirical Bernstein inequality of Maurer and Pontil](../../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/maurer-pontil-bound-for-the-empirical-mean.md), for a variable $Z$ with values in $[0,1]$ and for $1-Z$; a union bound gives the two-sided form that the source uses as its Lemma 19 in the proofs of its Lemmas 8 and 10, with probability at least $1-2\delta$
 
 ## Sources
 
