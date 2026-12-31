@@ -20,15 +20,25 @@ The empty sum gives $E_0(w)=1-w$. For an infinite list, the product converges un
 - [Factorization at a zero of a holomorphic function](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/factorization-at-a-holomorphic-zero.md): at each listed zero the numerator and the canonical product including the origin factor have equal vanishing orders $k$. Factor both as $(z-a)^k$ times a holomorphic function that does not vanish at $a$; cancelling $(z-a)^k$ leaves a quotient of these two factors, which is holomorphic near $a$ with nonzero value there.
 - [Primitive of a function on a plane region](../../cauchy-theory/contour-integrals-and-antiderivatives/primitive-on-a-plane-region.md): the entire function $h^{\prime}/h$ below has a primitive on the whole plane.
 - [A function with zero derivative on a region is constant](../../cauchy-theory/cauchy-riemann-equations/zero-derivative-on-region-is-constant.md): for the resulting zero-free entire quotient $h$, take an entire primitive $G$ of $h^{\prime}/h$. Then $he^{-G}$ has zero derivative and is a nonzero constant. Adding a logarithm of that constant to $G$ gives an entire logarithm of $h$.
+- [Identity theorem for a sequence of zeros](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/identity-theorem-for-a-sequence-of-zeros.md)
+- [Bolzano–Weierstrass in a proper pseudometric space](../../../sequences-and-series/limits-of-real-sequences/bolzano-weierstrass.md)
+- [Canonical product for a repeated list of nonzero zeros](canonical-product-for-a-repeated-list-of-nonzero-zeros.md)
+- [Equal meromorphic orders and holomorphic extension of a quotient](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/equal-orders-and-holomorphic-extension-of-a-quotient.md)
+- [Holomorphic functions are infinitely differentiable](../../cauchy-theory/cauchy-integral-theorem-and-formula/holomorphic-is-infinitely-differentiable.md): item 1, so $h'$ is holomorphic.
+- [Cauchy–Goursat on a filled triangle](../../cauchy-theory/cauchy-integral-theorem-and-formula/cauchy-goursat-on-a-filled-triangle.md)
+- [Vanishing triangle integrals give a primitive by integration along segments](../../cauchy-theory/cauchy-integral-theorem-and-formula/vanishing-triangle-integrals-give-a-primitive-by-integration-along-segments.md): the whole plane is star-shaped about $0$.
+- [Exponential of the principal logarithm](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/exponential-of-the-principal-logarithm.md): take the logarithm only of the nonzero constant.
+- [Addition law for the complex exponential](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md)
+- [Value of the complex exponential at zero](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/value-of-the-complex-exponential-at-zero.md)
 
 ## Expansion
 
-Attach the canonical-product construction in Theorem 8.2.4 (p. 201): for the repeated list of nonzero zeros it supplies elementary-factor indices giving uniform absolute convergence on compact sets and exactly the prescribed orders. Attach also the holomorphic logarithm of a zero-free entire function (Corollary 4.3.4, p. 100), which needs three facts: the derivative of a holomorphic function is holomorphic, so $h^{\prime}/h$ is entire; every entire function has an entire primitive; and every nonzero complex number $c$ satisfies $e^{\operatorname{Log} c}=c$.
+Check the product construction against Theorem 8.2.4 and the logarithm step against Corollary 4.3.4. An infinite repeated list escapes every bounded disc by the identity theorem and finite multiplicity. Divide by $z^mP(z)$, extending across the zeros by cancellation. For the resulting zero-free entire $h$, integrate $h'/h$ to obtain $G$ and take $g=G+\operatorname{Log}(h(0)e^{-G(0)})$.
 
 ## Related topics
 
 - [Weierstrass theorem on prescribed simple zeros](../weierstrass-factorization.md): prescribing simple zeros constructs some entire function; the factorization here recovers the given function and retains repeated zeros.
-- [Entire functions with prescribed zero multiplicities](prescribed-zero-multiplicities.md): the existence form of Theorem 8.2.4, on which the proof rests; it gives no product form, so the construction stays under Expansion.
+- [Entire functions with prescribed zero multiplicities](prescribed-zero-multiplicities.md): the existence form of Theorem 8.2.4, on which the proof rests; the product form is supplied separately above.
 
 ## Sources
 

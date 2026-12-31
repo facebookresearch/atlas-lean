@@ -9,6 +9,7 @@
 - [Erdős Problem 226 on entire functions preserving the rationals](nonlinear-entire-rational-iff.md)
 - [A transcendental entire function preserving rationality on the real line](nonlinear-entire-rational-iff-holds.md)
 - [Entire functions with prescribed zero multiplicities](prescribed-zero-multiplicities.md)
+- [Canonical product for a repeated list of nonzero zeros](canonical-product-for-a-repeated-list-of-nonzero-zeros.md)
 - [Factorization of an entire function by its zeros and an exponential](factorization-of-an-entire-function-by-its-zeros-and-an-exponential.md)
 - [Entire interpolation on the coordinate axes and the diagonal](entire-interpolation-on-the-coordinate-axes-and-the-diagonal.md)
 - [Elementary factors for products with prescribed zeros](../../weierstrass-products-on-open-sets/elementary-factor.md)
