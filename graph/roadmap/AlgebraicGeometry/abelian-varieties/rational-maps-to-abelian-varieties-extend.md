@@ -3,6 +3,7 @@
 Let $X$ be a smooth variety over a field $k$, let $A$ be an
 [abelian variety](abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over $k$, and let $U$ be a dense open
 subset of $X$. Every $k$-morphism $U \to A$ extends to a unique $k$-morphism $X \to A$.
+Here $X$ is irreducible, as the source assumes throughout Chapter I, Section 3 (p. 15).
 
 ## Depends on
 
