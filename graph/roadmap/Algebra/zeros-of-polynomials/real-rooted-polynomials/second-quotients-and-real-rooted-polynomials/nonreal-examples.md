@@ -12,13 +12,14 @@ These are separate existence assertions. The first shows that the even-degree re
 
 ## Proof depends on
 
-- [A multiple root at the even-degree threshold](even-equality.md)
-- [Descartes' rule of signs with parity](../../descartes-rule-of-signs/exists-sign-variations-eq-roots-count-p.md)
-- [Multiple roots near the odd-degree lower bound](odd-lower-example.md)
+- [Reducing the magnitude of the middle coefficient](reducing-the-magnitude-of-the-middle-coefficient.md): choose $\delta$ so that $b_{2n}(1-\delta)^2>b_{2n}-\varepsilon$.
+- [Second quotients after adding a linear factor](second-quotients-after-adding-a-linear-factor.md): starting with this perturbed polynomial, choose $\eta$ small enough for both bounds to exceed $b_{2n}-\varepsilon$ before choosing $h$.
 
 ## Expansion
 
-For even degree, use the sign changes and the double positive root of the symmetric example to control its values on the positive real axis. Perturb its middle coefficient while keeping the absolute second quotients above the stated lower bound. For odd degree the source indicates an analogous construction; distinguish preserving a nonreal root from preserving a multiple root.
+Compare the even construction and the scope of the odd assertion with Theorem 1.5
+and §5 of Bielenova, Nazarenko and Vishnyakova. The odd construction keeps an
+already nonreal root, not merely a multiple root.
 
 ## Sources
 

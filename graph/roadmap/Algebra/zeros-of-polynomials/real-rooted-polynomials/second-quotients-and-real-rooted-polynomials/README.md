@@ -25,6 +25,8 @@ For a polynomial in one variable with every coefficient nonzero, three consecuti
 
 - [A multiple root at the even-degree threshold](even-equality.md)
 - [Multiple roots near the odd-degree lower bound](odd-lower-example.md)
+- [Reducing the magnitude of the middle coefficient](reducing-the-magnitude-of-the-middle-coefficient.md)
+- [Second quotients after adding a linear factor](second-quotients-after-adding-a-linear-factor.md)
 - [Nonreal roots near the lower bounds](nonreal-examples.md)
 
 ## Related results
