@@ -155,14 +155,8 @@ private theorem exists_of_eq_leaf {t : PerfectInfoGame (Fin 2)} {p : Fin 2 → �
 private theorem margin_facts {s : ℝ} (hs : 1 < s) :
     1 ≤ margin s ∧ (margin s : ℝ) < s ∧ ∀ n : ℕ, margin s < n → s ≤ n := by
   have h1 : 1 < ⌈s⌉₊ := Nat.lt_ceil.2 (by exact_mod_cast hs)
-  have h2 : (⌈s⌉₊ : ℝ) < s + 1 := Nat.ceil_lt_add_one (by linarith)
-  refine ⟨by unfold margin; omega, ?_, fun n hn => ?_⟩
-  · unfold margin
-    rw [Nat.cast_sub (by omega)]
-    push_cast
-    linarith
-  · have : ⌈s⌉₊ ≤ n := by unfold margin at hn; omega
-    exact (Nat.le_ceil s).trans (by exact_mod_cast this)
+  unfold margin
+  exact ⟨by omega, Nat.lt_ceil.1 (by omega), fun n hn => Nat.ceil_le.1 (by omega)⟩
 
 -- After the raise `raiseBy`, the next mover passes; after a smaller raise, the next mover raises.
 private theorem raiseBy_facts {s : ℝ} {r : ℕ} (hm : 1 ≤ margin s) (hr : 1 ≤ r) :
@@ -229,89 +223,46 @@ private theorem choice_best {s : ℝ} (hs : 1 < s) {r l h : ℕ} (hlh : l ≤ h)
       else s - ((h + k : ℕ) : ℝ)) :
     (∀ k, V k ≤ V (choice s r l h)) ∧
       ((∀ n : ℕ, (n : ℝ) ≠ s) → ∀ k, k ≠ choice s r l h → V k < V (choice s r l h)) := by
-  obtain ⟨hm1, -, hmge⟩ := margin_facts hs
-  -- a raise to a bid that the next mover answers is worse than passing
-  have hlose : ∀ k : ℕ, k ≠ 0 → -((h + k : ℕ) : ℝ) < -(l : ℝ) := by
+  obtain ⟨hm1, hms, hmge⟩ := margin_facts hs
+  -- a raise that is answered is worse than passing; one that is not is at least `raiseBy s r`
+  have hraise : ∀ k : Fin (r + 1), (k : ℕ) ≠ 0 →
+      V k < -(l : ℝ) ∨ raiseBy s r ≤ k ∧ V k = s - ((h + k : ℕ) : ℝ) := by
     intro k hk
-    have : (l : ℝ) < ((h + k : ℕ) : ℝ) := by exact_mod_cast (by omega : l < h + k)
-    linarith
-  rcases Nat.eq_zero_or_pos r with hr0 | hr0
-  · -- no raise is possible
-    subst hr0
-    have hk : ∀ k : Fin (0 + 1), k = 0 := fun k => Fin.ext (by omega)
-    have hc : choice s 0 l h = 0 := hk _
-    refine ⟨fun k => by rw [hk k, hc], fun _ k hk' => absurd (hk k) (by rwa [hc] at hk')⟩
-  obtain ⟨hkr, hkm, hpass, hraise⟩ := raiseBy_facts (s := s) hm1 hr0
-  have hks0 : raiseBy s r ≠ 0 := by unfold raiseBy; omega
-  -- the value of the raise `raiseBy s r`
-  have hVks : ∀ k : Fin (r + 1), (k : ℕ) = raiseBy s r →
-      V k = s - ((h + raiseBy s r : ℕ) : ℝ) := by
-    intro k hk
-    rw [hV k (by omega), hk, ite_eq_right]
-    intro h'
-    exact hpass ⟨h'.1, by omega⟩
-  -- every other raise is worse than passing or than the raise `raiseBy s r`
-  have hother : ∀ k : Fin (r + 1), (k : ℕ) ≠ 0 → (k : ℕ) ≠ raiseBy s r →
-      V k < -(l : ℝ) ∨ V k < s - ((h + raiseBy s r : ℕ) : ℝ) := by
-    intro k hk0 hkks
-    rw [hV k hk0]
-    by_cases hlt : (k : ℕ) < raiseBy s r
-    · have := hraise k (by omega) hlt
-      rw [ite_eq_left ⟨this.1, by omega⟩]
-      exact Or.inl (hlose k hk0)
-    · split_ifs
-      · exact Or.inl (hlose k hk0)
-      · right
-        have : ((h + raiseBy s r : ℕ) : ℝ) < ((h + k : ℕ) : ℝ) := by exact_mod_cast (by omega)
+    obtain ⟨-, -, -, hsmall⟩ := raiseBy_facts (s := s) (r := r) hm1 (by omega)
+    rw [hV k hk]
+    split_ifs with hans
+    · exact .inl (neg_lt_neg (Nat.cast_lt.2 (by omega)))
+    · refine .inr ⟨not_lt.1 fun hlt => hans ?_, rfl⟩
+      have := hsmall k (by omega) hlt
+      omega
+  -- compare the choice with every other action once, strictly when `s` is not an integer
+  suffices hne : ∀ k, k ≠ choice s r l h → V k ≤ V (choice s r l h) ∧
+      ((∀ n : ℕ, (n : ℝ) ≠ s) → V k < V (choice s r l h)) from
+    ⟨fun k => (eq_or_ne k _).elim (fun hk => hk ▸ le_rfl) fun hk => (hne k hk).1,
+      fun hint k hk => (hne k hk).2 hint⟩
+  intro k
+  unfold choice
+  split_ifs with hc <;> intro hk
+  · -- the raise is strictly better than passing and than every larger raise
+    have hpass := (raiseBy_facts hm1 hc.1).2.2.1
+    have hgain : ((h + raiseBy s r : ℕ) : ℝ) ≤ l + margin s := by exact_mod_cast hc.2
+    rw [hV ⟨raiseBy s r, _⟩ (by simp [raiseBy]), ite_eq_right (by dsimp only; omega)]
+    suffices hlt : V k < s - ((h + raiseBy s r : ℕ) : ℝ) from ⟨hlt.le, fun _ => hlt⟩
+    obtain rfl | hk0 := eq_or_ne k 0
+    · linarith
+    · obtain h' | ⟨hle, h'⟩ := hraise k (Fin.val_ne_of_ne hk0)
+      · linarith
+      · have : ((h + raiseBy s r : ℕ) : ℝ) < (h + k : ℕ) :=
+          Nat.cast_lt.2 (Nat.add_lt_add_left (hle.lt_of_ne (Fin.val_ne_of_ne hk.symm)) h)
         linarith
-  have hlt1 : raiseBy s r < r + 1 := by omega
-  by_cases hc : 1 ≤ r ∧ h + raiseBy s r ≤ l + margin s
-  · -- the raise is strictly better than passing
-    have hch : choice s r l h = ⟨raiseBy s r, hlt1⟩ := by
-      unfold choice; rw [dite_eq_left hc]
-    have hgain : -(l : ℝ) < s - ((h + raiseBy s r : ℕ) : ℝ) := by
-      have h1 : ((h + raiseBy s r : ℕ) : ℝ) ≤ l + margin s := by exact_mod_cast hc.2
-      have h2 := (margin_facts hs).2.1
-      linarith
-    rw [hch, hVks ⟨raiseBy s r, hlt1⟩ rfl]
-    have hall : ∀ k : Fin (r + 1), k ≠ ⟨raiseBy s r, hlt1⟩ →
-        V k < s - ((h + raiseBy s r : ℕ) : ℝ) := by
-      intro k hk
-      have hkks : (k : ℕ) ≠ raiseBy s r := fun h' => hk (Fin.ext h')
-      by_cases hk0 : (k : ℕ) = 0
-      · rw [show k = 0 from Fin.ext hk0, hV0]; exact hgain
-      · rcases hother k hk0 hkks with h' | h' <;> linarith
-    refine ⟨fun k => ?_, fun _ k hk => hall k hk⟩
-    by_cases hk : k = ⟨raiseBy s r, hlt1⟩
-    · rw [hk, hVks ⟨raiseBy s r, hlt1⟩ rfl]
-    · exact (hall k hk).le
-  · -- passing is at least as good as the raise, strictly when `s` is not an integer
-    have hch : choice s r l h = 0 := by
-      unfold choice; rw [dite_eq_right hc]
-    have hge : margin s < h + raiseBy s r - l := by omega
-    have hcast : ((h + raiseBy s r : ℕ) : ℝ) = l + ((h + raiseBy s r - l : ℕ) : ℝ) := by
-      rw [Nat.cast_sub (by omega)]; push_cast; ring
-    have hle : s - ((h + raiseBy s r : ℕ) : ℝ) ≤ -(l : ℝ) := by
-      have := hmge _ hge; rw [hcast]; linarith
-    rw [hch, hV0]
-    have hstrict : (∀ n : ℕ, (n : ℝ) ≠ s) → s - ((h + raiseBy s r : ℕ) : ℝ) < -(l : ℝ) := by
-      intro hint
-      have h1 := hmge _ hge
-      have h2 : s < ((h + raiseBy s r - l : ℕ) : ℝ) :=
-        lt_of_le_of_ne h1 (fun h' => hint _ h'.symm)
-      rw [hcast]; linarith
-    refine ⟨fun k => ?_, fun hint k hk => ?_⟩
-    · by_cases hk0 : (k : ℕ) = 0
-      · rw [show k = 0 from Fin.ext hk0, hV0]
-      · by_cases hkks : (k : ℕ) = raiseBy s r
-        · rw [hVks k hkks]; exact hle
-        · rcases hother k hk0 hkks with h' | h' <;> linarith
-    · have hk0 : (k : ℕ) ≠ 0 := fun h' => hk (Fin.ext h')
-      by_cases hkks : (k : ℕ) = raiseBy s r
-      · rw [hVks k hkks]; exact hstrict hint
-      · rcases hother k hk0 hkks with h' | h'
-        · exact h'
-        · linarith [hstrict hint]
+  · -- passing is at least as good as every raise, strictly when `s` is not an integer
+    rw [hV0]
+    obtain h' | ⟨hle, h'⟩ := hraise k (Fin.val_ne_of_ne hk)
+    · exact ⟨h'.le, fun _ => h'⟩
+    · have hge := hmge (h + k - l) (by omega)
+      have hcast : ((h + k - l : ℕ) : ℝ) = (h + k : ℕ) - l := Nat.cast_sub (by omega)
+      rw [h']
+      exact ⟨by linarith, fun hint => by linarith [hge.lt_of_ne' (hint _)]⟩
 
 -- The outcome of the chosen action is `dollarOutcome`.
 private theorem outcome_choice {s : ℝ} (hs : 1 < s) {r : ℕ} (mover : Fin 2) (l h : ℕ)
@@ -319,18 +270,13 @@ private theorem outcome_choice {s : ℝ} (hs : 1 < s) {r : ℕ} (mover : Fin 2) 
     (hW : ∀ k : Fin (r + 1), (k : ℕ) ≠ 0 →
       W k = dollarOutcome s (r - k) (mover + 1) h (h + k)) :
     W (choice s r l h) = dollarOutcome s r mover l h := by
-  by_cases hc : 1 ≤ r ∧ h + raiseBy s r ≤ l + margin s
-  · obtain ⟨hm1, -, -⟩ := margin_facts hs
-    obtain ⟨hkr, -, hpass, -⟩ := raiseBy_facts (s := s) hm1 hc.1
-    have hch : choice s r l h = ⟨raiseBy s r, by omega⟩ := by
-      unfold choice; rw [dite_eq_left hc]
-    rw [hch, hW _ (by unfold raiseBy; simp)]
+  unfold choice
+  split_ifs with hc
+  · have hpass := (raiseBy_facts (margin_facts hs).1 hc.1).2.2.1
+    rw [hW _ (by simp [raiseBy])]
     exact dollarOutcome_after_raise mover l h (fun h' => hpass ⟨h'.1, by omega⟩) hc
-  · have hch : choice s r l h = 0 := by unfold choice; rw [dite_eq_right hc]
-    rw [hch, hW0]
-    funext i
-    unfold dollarOutcome
-    rw [ite_eq_right hc]
+  · rw [hW0]
+    exact funext fun i => (ite_eq_right hc).symm
 
 /-! ### Backward induction -/
 
