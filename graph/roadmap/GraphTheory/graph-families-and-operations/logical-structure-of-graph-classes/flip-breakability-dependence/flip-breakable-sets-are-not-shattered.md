@@ -22,4 +22,4 @@ The source's claims beyond the statement above. Its proof (STOC 2024, proof of L
 
 ## Sources
 
-- J. Dreier, N. Mählmann and S. Toruńczyk, *Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*, [STOC 2024](https://doi.org/10.1145/3618260.3649739), pp. 1550–1560, Section 4, Lemma 4.3 and its proof (pp. 1557–1558); full version, Section 8.2, Lemma 8.10 and its proof (pp. 31–32).
+- J. Dreier, N. Mählmann and S. Toruńczyk, *Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*, [STOC 2024](https://doi.org/10.1145/3618260.3649739), pp. 1550–1560, Section 4, Lemma 4.3 and its proof (pp. 1557–1558); [full version](https://arxiv.org/abs/2403.15201v2), Section 8.2, Lemma 8.10 and its proof (pp. 31–32).

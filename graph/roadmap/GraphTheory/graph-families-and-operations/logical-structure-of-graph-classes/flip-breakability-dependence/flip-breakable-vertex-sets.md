@@ -18,4 +18,4 @@ None.
 
 ## Sources
 
-- J. Dreier, N. Mählmann and S. Toruńczyk, *Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*, [STOC 2024](https://doi.org/10.1145/3618260.3649739), pp. 1550–1560, Section 4, notation $N^H_r(A)$ (p. 1557); full version, Section 4, paragraph “Graphs” (p. 15, path length and distance), and Section 8.1, definition before Lemma 8.2 (p. 28).
+- J. Dreier, N. Mählmann and S. Toruńczyk, *Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*, [STOC 2024](https://doi.org/10.1145/3618260.3649739), pp. 1550–1560, Section 4, notation $N^H_r(A)$ (p. 1557); [full version](https://arxiv.org/abs/2403.15201v2), Section 4, paragraph “Graphs” (p. 15, path length and distance), and Section 8.1, definition before Lemma 8.2 (p. 28).

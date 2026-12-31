@@ -18,4 +18,4 @@ If a class $\mathcal C$ of simple undirected graphs is [flip-breakable](flip-bre
 
 ## Sources
 
-- J. Dreier, N. Mählmann and S. Toruńczyk, *Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*, [STOC 2024](https://doi.org/10.1145/3618260.3649739), pp. 1550–1560, Section 4, Proposition 4.1, Fact 4.2 and Lemma 4.3 (p. 1557); full version, Section 4, paragraph “Graphs” (p. 15, graphs need not be finite), Section 8.2, Proposition 8.8, Fact 8.9 and Lemma 8.10 (p. 31), and Section 19.1, Definition 19.3 (p. 106, monadic dependence as not transducing the class of all finite graphs).
+- J. Dreier, N. Mählmann and S. Toruńczyk, *Flip-Breakability: A Combinatorial Dichotomy for Monadically Dependent Graph Classes*, [STOC 2024](https://doi.org/10.1145/3618260.3649739), pp. 1550–1560, Section 4, Proposition 4.1, Fact 4.2 and Lemma 4.3 (p. 1557); [full version](https://arxiv.org/abs/2403.15201v2), Section 4, paragraph “Graphs” (p. 15, graphs need not be finite), Section 8.2, Proposition 8.8, Fact 8.9 and Lemma 8.10 (p. 31), and Section 19.1, Definition 19.3 (p. 106, monadic dependence as not transducing the class of all finite graphs).

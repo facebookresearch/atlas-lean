@@ -23,4 +23,4 @@ Compare §5, p. 65 with the [two-way criterion on body occurrences](mutual-surje
 
 ## Sources
 
-- S. Chaudhuri and M. Y. Vardi, *Optimization of Real Conjunctive Queries*, PODS 1993, §5, p. 65 (not read; unverified).
+- Surajit Chaudhuri and Moshe Y. Vardi, "Optimization of Real Conjunctive Queries", Proceedings of the Twelfth ACM SIGACT-SIGMOD-SIGART Symposium on Principles of Database Systems (PODS 1993), pp. 59–70, <https://doi.org/10.1145/153850.153856>; §3.2 (the body as a bag of atoms, distinguished variables, p. 62), §4.2 (containment mappings and onto containment mappings, pp. 63–64) and §5 (isomorphic queries, p. 65), in the copy at <https://web.cs.ucdavis.edu/~green/courses/ecs289f-w10/p59-chaudhuri.pdf>.
