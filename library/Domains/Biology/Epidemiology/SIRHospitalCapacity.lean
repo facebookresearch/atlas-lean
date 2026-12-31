@@ -2446,22 +2446,6 @@ end Arc
 
 /-! ### Lines and their positivity -/
 
-/-- Along a climb that starts below susceptible fraction one, `y` decreases. -/
-private theorem lY_anti {s f δ u j : ℝ} (hδ : δ ≤ f) (hσ : f - δ < 1) {r q : ℝ} (hrq : r ≤ q)
-    (hx : lX f δ u j r ≤ 1) : lY s f δ u j q ≤ lY s f δ u j r := by
-  have h1 : lX f δ u j q = lX f δ u j r * Real.exp (-((f - δ) * (q - r))) := by
-    unfold lX xC
-    rw [← Real.exp_add]
-    ring_nf
-  have h2 := Real.add_one_le_exp (-((f - δ) * (q - r)))
-  have h3 := lX_pos f δ u j r
-  rw [lY_eq, lY_eq, h1]
-  have h4 : 0 ≤ q - r := sub_nonneg.2 hrq
-  have h5 : (f - δ) * (q - r) * lX f δ u j r ≤ 1 * (q - r) := by
-    have : (f - δ) * lX f δ u j r ≤ 1 := by nlinarith
-    nlinarith
-  nlinarith
-
 /-- `y` is concave in the removals at a fixed level: positivity passes to intermediate points. -/
 private theorem yC_concave_pos {s f J u v w : ℝ} (hu : 0 < yC s f u J) (hv : 0 < yC s f v J)
     (huw : u ≤ w) (hwv : w ≤ v) : 0 < yC s f w J := by

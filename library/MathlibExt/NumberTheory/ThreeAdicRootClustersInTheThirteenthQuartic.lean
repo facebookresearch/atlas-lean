@@ -403,9 +403,6 @@ private noncomputable def iso : V ≃ₗ[ℤ] T :=
     ⟨fun _ _ h ↦ ev_inj (congrArg Subtype.val h), fun x ↦ by
       obtain ⟨a, e⟩ := (T_mem _).mp x.property; exact ⟨a, Subtype.ext e⟩⟩
 
-private lemma iso_coe (a : V) : ((iso a : T) : O) = ev a :=
-  rfl
-
 private lemma iso_one : iso (fun _ ↦ -1) = 1 :=
   Subtype.ext oneE
 

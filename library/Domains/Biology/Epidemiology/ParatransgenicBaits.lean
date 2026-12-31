@@ -260,10 +260,6 @@ private theorem one_sub_removedFraction_pos : 0 < 1 - P.removedFraction := by
   have := P.meal_pos; have := P.δ_pos; have := P.θ_nonneg
   nlinarith
 
-private theorem removedFraction_nonneg : 0 ≤ P.removedFraction := by
-  rw [removedFraction]
-  exact div_nonneg P.baitTerm_nonneg P.removedDenom_pos.le
-
 -- The factors $A = \frac{a p}{p + q x} \frac{b m}{\mu}$ and
 -- $K = \frac{a p}{p + q x} \frac{c e^{-\Lambda \tau} (1 - r_{df})}{\delta}$, with $R_0 = A K$.
 private noncomputable def hostFactor : ℝ :=

@@ -121,11 +121,6 @@ private lemma map_affine (r : ℝ) {γ : ℝ} (hγ : 0 < γ) :
     abs_of_pos hγ]
 
 omit [Fintype S] [Fintype A] in
-private lemma qmp_affine (r : ℝ) {γ : ℝ} (hγ : 0 < γ) :
-    QuasiMeasurePreserving (fun z : ℝ => (z - r) / γ) volume volume :=
-  ⟨by fun_prop, by rw [map_affine r hγ]; exact Measure.smul_absolutelyContinuous⟩
-
-omit [Fintype S] [Fintype A] in
 -- `‖f((· - r)/γ)‖_p = γ^{1/p} ‖f‖_p`.
 private lemma eLpNorm_comp_affine {f : ℝ → ℝ} (hf : AEStronglyMeasurable f volume) (p : ℝ≥0∞)
     (r : ℝ) {γ : ℝ} (hγ : 0 < γ) :

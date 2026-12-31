@@ -737,17 +737,6 @@ private lemma rateProd_le_one [Nonempty J] {r : J → ℝ} (hr : ∀ j, 0 < r j)
     exact (mul_le_of_le_one_left h0 hle).trans ih
 
 omit [DecidableEq J] in
-private lemma alive_nonneg {r : J → ℝ} (hr : ∀ j, 0 < r j) (φ : J → σ → σ) (D : Set σ) (N : ℕ)
-    (a : σ) : 0 ≤ alive r φ D N a := by
-  have hR : 0 ≤ ∑ i, r i := Finset.sum_nonneg (fun i _ => (hr i).le)
-  induction N generalizing a with
-  | zero => simp only [alive]; split_ifs <;> norm_num
-  | succ N ih =>
-    simp only [alive]; split_ifs
-    · exact le_rfl
-    · exact Finset.sum_nonneg fun j _ => mul_nonneg (div_nonneg (hr j).le hR) (ih _)
-
-omit [DecidableEq J] in
 private lemma alive_step [Nonempty J] {r : J → ℝ} (hr : ∀ j, 0 < r j) {φ : J → σ → σ}
     {D I : Set σ} (hI : ∀ a ∈ I, a ∉ D → ∀ j, φ j a ∈ I) {M : ℝ} (hM : 0 ≤ M) {N : ℕ}
     (hN : ∀ n, N ≤ n → ∀ a ∈ I, alive r φ D n a ≤ M) (l : List J) {a : σ} (ha : a ∈ I)
