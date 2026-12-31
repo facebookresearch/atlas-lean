@@ -194,32 +194,6 @@ section Polynomial
 variable {C Γ Γ' : Type*} [Field C] [IsAlgClosed C] [LinearOrderedCommGroupWithZero Γ]
   [LinearOrderedCommGroupWithZero Γ'] {w : Valuation C Γ} {w' : Valuation C Γ'} {x : Γ} {x' : Γ'}
 
-private theorem le_mul_pow_iff (h : ∀ a b, w a ≤ w b ↔ w' a ≤ w' b)
-    (hx : ∀ b, w b ≤ x ↔ w' b ≤ x') (k l : C) (d : ℕ) :
-    w k ≤ w l * x ^ d ↔ w' k ≤ w' l * x' ^ d := by
-  obtain rfl | hd := eq_or_ne d 0
-  · simpa using h k l
-  obtain rfl | hl := eq_or_ne l 0
-  · simp
-  obtain ⟨b, hb⟩ := IsAlgClosed.exists_pow_nat_eq (k / l) (Nat.pos_of_ne_zero hd)
-  obtain rfl : k = l * b ^ d := by rw [hb, mul_div_cancel₀ _ hl]
-  rw [map_mul, map_mul, map_pow, map_pow, mul_le_mul_iff_right₀ (w.pos_iff.2 hl),
-    mul_le_mul_iff_right₀ (w'.pos_iff.2 hl), pow_le_pow_iff_left₀ zero_le zero_le hd,
-    pow_le_pow_iff_left₀ zero_le zero_le hd, hx]
-
-private theorem mul_pow_le_iff (h : ∀ a b, w a ≤ w b ↔ w' a ≤ w' b)
-    (hx : ∀ b, x ≤ w b ↔ x' ≤ w' b) (k l : C) (d : ℕ) :
-    w k * x ^ d ≤ w l ↔ w' k * x' ^ d ≤ w' l := by
-  obtain rfl | hd := eq_or_ne d 0
-  · simpa using h k l
-  obtain rfl | hk := eq_or_ne k 0
-  · simp
-  obtain ⟨b, hb⟩ := IsAlgClosed.exists_pow_nat_eq (l / k) (Nat.pos_of_ne_zero hd)
-  obtain rfl : l = k * b ^ d := by rw [hb, mul_div_cancel₀ _ hk]
-  rw [map_mul, map_mul, map_pow, map_pow, mul_le_mul_iff_right₀ (w.pos_iff.2 hk),
-    mul_le_mul_iff_right₀ (w'.pos_iff.2 hk), pow_le_pow_iff_left₀ zero_le zero_le hd,
-    pow_le_pow_iff_left₀ zero_le zero_le hd, hx]
-
 private theorem mul_pow_le_mul_pow_iff (h : ∀ a b, w a ≤ w b ↔ w' a ≤ w' b)
     (hx : ∀ b, x ≤ w b ↔ x' ≤ w' b) (hx' : ∀ b, w b ≤ x ↔ w' b ≤ x') (k l : C) (n m : ℕ) :
     w k * x ^ n ≤ w l * x ^ m ↔ w' k * x' ^ n ≤ w' l * x' ^ m := by
@@ -227,18 +201,23 @@ private theorem mul_pow_le_mul_pow_iff (h : ∀ a b, w a ≤ w b ↔ w' a ≤ w'
   obtain rfl | hx0 := eq_or_ne x 0
   · obtain rfl := h0.1 rfl
     simpa using h (k * 0 ^ n) (l * 0 ^ m)
-  have hx0' := h0.not.1 hx0
-  obtain hnm | hnm := le_total n m
-  · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le' hnm
-    rw [pow_add, pow_add, ← mul_assoc, ← mul_assoc,
-      mul_le_mul_iff_left₀ (pow_pos (zero_lt_iff.2 hx0) n),
-      mul_le_mul_iff_left₀ (pow_pos (zero_lt_iff.2 hx0') n)]
-    exact le_mul_pow_iff h hx' k l d
-  · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le' hnm
-    rw [pow_add, pow_add, ← mul_assoc, ← mul_assoc,
-      mul_le_mul_iff_left₀ (pow_pos (zero_lt_iff.2 hx0) m),
-      mul_le_mul_iff_left₀ (pow_pos (zero_lt_iff.2 hx0') m)]
-    exact mul_pow_le_iff h hx k l d
+  -- Cancel the smaller power once for both comparisons, then take a root of the ratio.
+  have step (k l : C) (n m : ℕ) (hmn : m ≤ n) :
+      (w k * x ^ n ≤ w l * x ^ m ↔ w' k * x' ^ n ≤ w' l * x' ^ m) ∧
+      (w l * x ^ m ≤ w k * x ^ n ↔ w' l * x' ^ m ≤ w' k * x' ^ n) := by
+    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le' hmn
+    simp only [pow_add, ← mul_assoc, mul_le_mul_iff_left₀ (pow_pos (zero_lt_iff.2 hx0) m),
+      mul_le_mul_iff_left₀ (pow_pos (zero_lt_iff.2 (h0.not.1 hx0)) m)]
+    obtain rfl | hd := eq_or_ne d 0
+    · simpa using And.intro (h k l) (h l k)
+    obtain rfl | hk := eq_or_ne k 0
+    · simp
+    obtain ⟨b, hb⟩ := IsAlgClosed.exists_pow_nat_eq (l / k) (Nat.pos_of_ne_zero hd)
+    obtain rfl : l = k * b ^ d := by rw [hb, mul_div_cancel₀ _ hk]
+    simp only [map_mul, map_pow, mul_le_mul_iff_right₀ (w.pos_iff.2 hk),
+      mul_le_mul_iff_right₀ (w'.pos_iff.2 hk), pow_le_pow_iff_left₀ zero_le zero_le hd]
+    exact ⟨hx b, hx' b⟩
+  exact (le_total m n).elim (fun hmn ↦ (step k l n m hmn).1) fun hnm ↦ (step l k m n hnm).2
 
 variable {L L' : Type*} [Field L] [Field L'] {v : Valuation L Γ} {v' : Valuation L' Γ'}
   {i : C →+* L} {i' : C →+* L'} {t : L} {t' : L'}
@@ -291,24 +270,15 @@ private theorem exists_algHom_comap_eq {K L M : Type*} [Field K] [Field L] [Fiel
     (W : ValuationSubring M) (h : V.comap (algebraMap K L) = W.comap (algebraMap K M)) :
     ∃ Φ : L →ₐ[K] M, W.comap (Φ : L →+* M) = V := by
   obtain ⟨E, _, i, j, Ω, hij, rfl, rfl⟩ := exists_common_extension V W h
-  have hi (x : L) : ∃ y, j y = i x := by
-    let := j.toAlgebra
-    have hx : IsIntegral M (i x) := by
-      refine ⟨(minpoly K x).map (algebraMap K M),
-        (minpoly.monic (Algebra.IsIntegral.isIntegral x)).map _, ?_⟩
-      rw [eval₂_map, RingHom.algebraMap_toAlgebra, ← hij, ← hom_eval₂, ← aeval_def, minpoly.aeval,
-        map_zero]
-    exact minpoly.mem_range_of_degree_eq_one M (i x)
-      (IsAlgClosed.degree_eq_one_of_irreducible M (minpoly.irreducible hx))
-  choose Φ hΦ using hi
-  refine ⟨{ toFun := Φ
-            map_one' := j.injective (by simp [hΦ])
-            map_mul' := fun x y ↦ j.injective (by simp [hΦ])
-            map_zero' := j.injective (by simp [hΦ])
-            map_add' := fun x y ↦ j.injective (by simp [hΦ])
-            commutes' := fun x ↦ j.injective ((hΦ _).trans congr($hij x)) }, ?_⟩
+  let := j.toAlgebra
+  let := (j.comp (algebraMap K M)).toAlgebra
+  have : IsScalarTower K M E := .of_algebraMap_eq fun _ ↦ rfl
+  let f : L →ₐ[K] E := { i with commutes' := fun x ↦ congr($hij x) }
+  obtain ⟨Φ, hΦ⟩ := (Algebra.IsAlgebraic.algHomEquivAlgHomOfSplits E M
+    (F := K) (K := L) fun _ ↦ IsAlgClosed.splits _).surjective f
+  refine ⟨Φ, ?_⟩
   ext x
-  exact iff_of_eq (congrArg (· ∈ Ω) (hΦ x))
+  exact iff_of_eq (congrArg (· ∈ Ω) congr($hΦ x))
 
 private theorem valuation_comap_le_iff {C L : Type*} [Field C] [Field L] (V : ValuationSubring L)
     (i : C →+* L) {a b : C} :
