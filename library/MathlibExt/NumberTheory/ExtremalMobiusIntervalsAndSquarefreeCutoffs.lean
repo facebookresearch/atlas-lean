@@ -3051,144 +3051,110 @@ private lemma allFacAt9442 : ∀ u : Fin 160, fac (9442 + u.val) := by decide +k
 private lemma allFacAt9602 : ∀ u : Fin 160, fac (9602 + u.val) := by decide +kernel
 private lemma allFacAt9762 : ∀ u : Fin 160, fac (9762 + u.val) := by decide +kernel
 private lemma allFacAt9922 : ∀ u : Fin 79, fac (9922 + u.val) := by decide +kernel
+
+/-- If `P` holds at `a + i` for every `i : Fin k`, it holds at each `n` with `a ≤ n < a + k`. -/
+private lemma ofFinBlock {P : ℕ → Prop} {a k : ℕ} (h : ∀ i : Fin k, P (a + i.val))
+    (n : ℕ) (lo : a ≤ n) (hi : n < a + k) : P n := by
+  exact Nat.add_sub_of_le lo ▸ h ⟨n - a, by omega⟩
+
+/-- If `P` holds on `[a, b)` and `[b, c)`, it holds at every `n` with `a ≤ n < c`. -/
+private lemma joinBlocks {P : ℕ → Prop} {a b c : ℕ}
+    (left : ∀ n, a ≤ n → n < b → P n) (right : ∀ n, b ≤ n → n < c → P n)
+    (n : ℕ) (lo : a ≤ n) (hi : n < c) : P n := by
+  rcases lt_or_ge n b with h | h
+  · exact left n lo h
+  · exact right n h hi
+
 private lemma allFacFrom2 (n : ℕ) (lo : 2 ≤ n) (hi : n < 1922) : fac n := by
-  by_cases h2 : n < 162
-  · exact (show 2 + (n-2) = n by omega) ▸ allFacAt2 ⟨n - 2, by omega⟩
-  by_cases h162 : n < 322
-  · exact (show 162 + (n-162) = n by omega) ▸ allFacAt162 ⟨n - 162, by omega⟩
-  by_cases h322 : n < 482
-  · exact (show 322 + (n-322) = n by omega) ▸ allFacAt322 ⟨n - 322, by omega⟩
-  by_cases h482 : n < 642
-  · exact (show 482 + (n-482) = n by omega) ▸ allFacAt482 ⟨n - 482, by omega⟩
-  by_cases h642 : n < 802
-  · exact (show 642 + (n-642) = n by omega) ▸ allFacAt642 ⟨n - 642, by omega⟩
-  by_cases h802 : n < 962
-  · exact (show 802 + (n-802) = n by omega) ▸ allFacAt802 ⟨n - 802, by omega⟩
-  by_cases h962 : n < 1122
-  · exact (show 962 + (n-962) = n by omega) ▸ allFacAt962 ⟨n - 962, by omega⟩
-  by_cases h1122 : n < 1282
-  · exact (show 1122 + (n-1122) = n by omega) ▸ allFacAt1122 ⟨n - 1122, by omega⟩
-  by_cases h1282 : n < 1442
-  · exact (show 1282 + (n-1282) = n by omega) ▸ allFacAt1282 ⟨n - 1282, by omega⟩
-  by_cases h1442 : n < 1602
-  · exact (show 1442 + (n-1442) = n by omega) ▸ allFacAt1442 ⟨n - 1442, by omega⟩
-  by_cases h1602 : n < 1762
-  · exact (show 1602 + (n-1602) = n by omega) ▸ allFacAt1602 ⟨n - 1602, by omega⟩
-  exact (show 1762 + (n-1762) = n by omega) ▸ allFacAt1762 ⟨n - 1762, by omega⟩
+  revert n
+  refine joinBlocks (ofFinBlock allFacAt2) ?_
+  refine joinBlocks (ofFinBlock allFacAt162) ?_
+  refine joinBlocks (ofFinBlock allFacAt322) ?_
+  refine joinBlocks (ofFinBlock allFacAt482) ?_
+  refine joinBlocks (ofFinBlock allFacAt642) ?_
+  refine joinBlocks (ofFinBlock allFacAt802) ?_
+  refine joinBlocks (ofFinBlock allFacAt962) ?_
+  refine joinBlocks (ofFinBlock allFacAt1122) ?_
+  refine joinBlocks (ofFinBlock allFacAt1282) ?_
+  refine joinBlocks (ofFinBlock allFacAt1442) ?_
+  refine joinBlocks (ofFinBlock allFacAt1602) ?_
+  exact ofFinBlock allFacAt1762
+
 private lemma allFacFrom1922 (n : ℕ) (lo : 1922 ≤ n) (hi : n < 3842) : fac n := by
-  by_cases h1922 : n < 2082
-  · exact (show 1922 + (n-1922) = n by omega) ▸ allFacAt1922 ⟨n - 1922, by omega⟩
-  by_cases h2082 : n < 2242
-  · exact (show 2082 + (n-2082) = n by omega) ▸ allFacAt2082 ⟨n - 2082, by omega⟩
-  by_cases h2242 : n < 2402
-  · exact (show 2242 + (n-2242) = n by omega) ▸ allFacAt2242 ⟨n - 2242, by omega⟩
-  by_cases h2402 : n < 2562
-  · exact (show 2402 + (n-2402) = n by omega) ▸ allFacAt2402 ⟨n - 2402, by omega⟩
-  by_cases h2562 : n < 2722
-  · exact (show 2562 + (n-2562) = n by omega) ▸ allFacAt2562 ⟨n - 2562, by omega⟩
-  by_cases h2722 : n < 2882
-  · exact (show 2722 + (n-2722) = n by omega) ▸ allFacAt2722 ⟨n - 2722, by omega⟩
-  by_cases h2882 : n < 3042
-  · exact (show 2882 + (n-2882) = n by omega) ▸ allFacAt2882 ⟨n - 2882, by omega⟩
-  by_cases h3042 : n < 3202
-  · exact (show 3042 + (n-3042) = n by omega) ▸ allFacAt3042 ⟨n - 3042, by omega⟩
-  by_cases h3202 : n < 3362
-  · exact (show 3202 + (n-3202) = n by omega) ▸ allFacAt3202 ⟨n - 3202, by omega⟩
-  by_cases h3362 : n < 3522
-  · exact (show 3362 + (n-3362) = n by omega) ▸ allFacAt3362 ⟨n - 3362, by omega⟩
-  by_cases h3522 : n < 3682
-  · exact (show 3522 + (n-3522) = n by omega) ▸ allFacAt3522 ⟨n - 3522, by omega⟩
-  exact (show 3682 + (n-3682) = n by omega) ▸ allFacAt3682 ⟨n - 3682, by omega⟩
+  revert n
+  refine joinBlocks (ofFinBlock allFacAt1922) ?_
+  refine joinBlocks (ofFinBlock allFacAt2082) ?_
+  refine joinBlocks (ofFinBlock allFacAt2242) ?_
+  refine joinBlocks (ofFinBlock allFacAt2402) ?_
+  refine joinBlocks (ofFinBlock allFacAt2562) ?_
+  refine joinBlocks (ofFinBlock allFacAt2722) ?_
+  refine joinBlocks (ofFinBlock allFacAt2882) ?_
+  refine joinBlocks (ofFinBlock allFacAt3042) ?_
+  refine joinBlocks (ofFinBlock allFacAt3202) ?_
+  refine joinBlocks (ofFinBlock allFacAt3362) ?_
+  refine joinBlocks (ofFinBlock allFacAt3522) ?_
+  exact ofFinBlock allFacAt3682
+
 private lemma allFacFrom3842 (n : ℕ) (lo : 3842 ≤ n) (hi : n < 5762) : fac n := by
-  by_cases h3842 : n < 4002
-  · exact (show 3842 + (n-3842) = n by omega) ▸ allFacAt3842 ⟨n - 3842, by omega⟩
-  by_cases h4002 : n < 4162
-  · exact (show 4002 + (n-4002) = n by omega) ▸ allFacAt4002 ⟨n - 4002, by omega⟩
-  by_cases h4162 : n < 4322
-  · exact (show 4162 + (n-4162) = n by omega) ▸ allFacAt4162 ⟨n - 4162, by omega⟩
-  by_cases h4322 : n < 4482
-  · exact (show 4322 + (n-4322) = n by omega) ▸ allFacAt4322 ⟨n - 4322, by omega⟩
-  by_cases h4482 : n < 4642
-  · exact (show 4482 + (n-4482) = n by omega) ▸ allFacAt4482 ⟨n - 4482, by omega⟩
-  by_cases h4642 : n < 4802
-  · exact (show 4642 + (n-4642) = n by omega) ▸ allFacAt4642 ⟨n - 4642, by omega⟩
-  by_cases h4802 : n < 4962
-  · exact (show 4802 + (n-4802) = n by omega) ▸ allFacAt4802 ⟨n - 4802, by omega⟩
-  by_cases h4962 : n < 5122
-  · exact (show 4962 + (n-4962) = n by omega) ▸ allFacAt4962 ⟨n - 4962, by omega⟩
-  by_cases h5122 : n < 5282
-  · exact (show 5122 + (n-5122) = n by omega) ▸ allFacAt5122 ⟨n - 5122, by omega⟩
-  by_cases h5282 : n < 5442
-  · exact (show 5282 + (n-5282) = n by omega) ▸ allFacAt5282 ⟨n - 5282, by omega⟩
-  by_cases h5442 : n < 5602
-  · exact (show 5442 + (n-5442) = n by omega) ▸ allFacAt5442 ⟨n - 5442, by omega⟩
-  exact (show 5602 + (n-5602) = n by omega) ▸ allFacAt5602 ⟨n - 5602, by omega⟩
+  revert n
+  refine joinBlocks (ofFinBlock allFacAt3842) ?_
+  refine joinBlocks (ofFinBlock allFacAt4002) ?_
+  refine joinBlocks (ofFinBlock allFacAt4162) ?_
+  refine joinBlocks (ofFinBlock allFacAt4322) ?_
+  refine joinBlocks (ofFinBlock allFacAt4482) ?_
+  refine joinBlocks (ofFinBlock allFacAt4642) ?_
+  refine joinBlocks (ofFinBlock allFacAt4802) ?_
+  refine joinBlocks (ofFinBlock allFacAt4962) ?_
+  refine joinBlocks (ofFinBlock allFacAt5122) ?_
+  refine joinBlocks (ofFinBlock allFacAt5282) ?_
+  refine joinBlocks (ofFinBlock allFacAt5442) ?_
+  exact ofFinBlock allFacAt5602
+
 private lemma allFacFrom5762 (n : ℕ) (lo : 5762 ≤ n) (hi : n < 7682) : fac n := by
-  by_cases h5762 : n < 5922
-  · exact (show 5762 + (n-5762) = n by omega) ▸ allFacAt5762 ⟨n - 5762, by omega⟩
-  by_cases h5922 : n < 6082
-  · exact (show 5922 + (n-5922) = n by omega) ▸ allFacAt5922 ⟨n - 5922, by omega⟩
-  by_cases h6082 : n < 6242
-  · exact (show 6082 + (n-6082) = n by omega) ▸ allFacAt6082 ⟨n - 6082, by omega⟩
-  by_cases h6242 : n < 6402
-  · exact (show 6242 + (n-6242) = n by omega) ▸ allFacAt6242 ⟨n - 6242, by omega⟩
-  by_cases h6402 : n < 6562
-  · exact (show 6402 + (n-6402) = n by omega) ▸ allFacAt6402 ⟨n - 6402, by omega⟩
-  by_cases h6562 : n < 6722
-  · exact (show 6562 + (n-6562) = n by omega) ▸ allFacAt6562 ⟨n - 6562, by omega⟩
-  by_cases h6722 : n < 6882
-  · exact (show 6722 + (n-6722) = n by omega) ▸ allFacAt6722 ⟨n - 6722, by omega⟩
-  by_cases h6882 : n < 7042
-  · exact (show 6882 + (n-6882) = n by omega) ▸ allFacAt6882 ⟨n - 6882, by omega⟩
-  by_cases h7042 : n < 7202
-  · exact (show 7042 + (n-7042) = n by omega) ▸ allFacAt7042 ⟨n - 7042, by omega⟩
-  by_cases h7202 : n < 7362
-  · exact (show 7202 + (n-7202) = n by omega) ▸ allFacAt7202 ⟨n - 7202, by omega⟩
-  by_cases h7362 : n < 7522
-  · exact (show 7362 + (n-7362) = n by omega) ▸ allFacAt7362 ⟨n - 7362, by omega⟩
-  exact (show 7522 + (n-7522) = n by omega) ▸ allFacAt7522 ⟨n - 7522, by omega⟩
+  revert n
+  refine joinBlocks (ofFinBlock allFacAt5762) ?_
+  refine joinBlocks (ofFinBlock allFacAt5922) ?_
+  refine joinBlocks (ofFinBlock allFacAt6082) ?_
+  refine joinBlocks (ofFinBlock allFacAt6242) ?_
+  refine joinBlocks (ofFinBlock allFacAt6402) ?_
+  refine joinBlocks (ofFinBlock allFacAt6562) ?_
+  refine joinBlocks (ofFinBlock allFacAt6722) ?_
+  refine joinBlocks (ofFinBlock allFacAt6882) ?_
+  refine joinBlocks (ofFinBlock allFacAt7042) ?_
+  refine joinBlocks (ofFinBlock allFacAt7202) ?_
+  refine joinBlocks (ofFinBlock allFacAt7362) ?_
+  exact ofFinBlock allFacAt7522
+
 private lemma allFacFrom7682 (n : ℕ) (lo : 7682 ≤ n) (hi : n < 9602) : fac n := by
-  by_cases h7682 : n < 7842
-  · exact (show 7682 + (n-7682) = n by omega) ▸ allFacAt7682 ⟨n - 7682, by omega⟩
-  by_cases h7842 : n < 8002
-  · exact (show 7842 + (n-7842) = n by omega) ▸ allFacAt7842 ⟨n - 7842, by omega⟩
-  by_cases h8002 : n < 8162
-  · exact (show 8002 + (n-8002) = n by omega) ▸ allFacAt8002 ⟨n - 8002, by omega⟩
-  by_cases h8162 : n < 8322
-  · exact (show 8162 + (n-8162) = n by omega) ▸ allFacAt8162 ⟨n - 8162, by omega⟩
-  by_cases h8322 : n < 8482
-  · exact (show 8322 + (n-8322) = n by omega) ▸ allFacAt8322 ⟨n - 8322, by omega⟩
-  by_cases h8482 : n < 8642
-  · exact (show 8482 + (n-8482) = n by omega) ▸ allFacAt8482 ⟨n - 8482, by omega⟩
-  by_cases h8642 : n < 8802
-  · exact (show 8642 + (n-8642) = n by omega) ▸ allFacAt8642 ⟨n - 8642, by omega⟩
-  by_cases h8802 : n < 8962
-  · exact (show 8802 + (n-8802) = n by omega) ▸ allFacAt8802 ⟨n - 8802, by omega⟩
-  by_cases h8962 : n < 9122
-  · exact (show 8962 + (n-8962) = n by omega) ▸ allFacAt8962 ⟨n - 8962, by omega⟩
-  by_cases h9122 : n < 9282
-  · exact (show 9122 + (n-9122) = n by omega) ▸ allFacAt9122 ⟨n - 9122, by omega⟩
-  by_cases h9282 : n < 9442
-  · exact (show 9282 + (n-9282) = n by omega) ▸ allFacAt9282 ⟨n - 9282, by omega⟩
-  exact (show 9442 + (n-9442) = n by omega) ▸ allFacAt9442 ⟨n - 9442, by omega⟩
+  revert n
+  refine joinBlocks (ofFinBlock allFacAt7682) ?_
+  refine joinBlocks (ofFinBlock allFacAt7842) ?_
+  refine joinBlocks (ofFinBlock allFacAt8002) ?_
+  refine joinBlocks (ofFinBlock allFacAt8162) ?_
+  refine joinBlocks (ofFinBlock allFacAt8322) ?_
+  refine joinBlocks (ofFinBlock allFacAt8482) ?_
+  refine joinBlocks (ofFinBlock allFacAt8642) ?_
+  refine joinBlocks (ofFinBlock allFacAt8802) ?_
+  refine joinBlocks (ofFinBlock allFacAt8962) ?_
+  refine joinBlocks (ofFinBlock allFacAt9122) ?_
+  refine joinBlocks (ofFinBlock allFacAt9282) ?_
+  exact ofFinBlock allFacAt9442
+
 private lemma allFacFrom9602 (n : ℕ) (lo : 9602 ≤ n) (hi : n < 10001) : fac n := by
-  by_cases h9602 : n < 9762
-  · exact (show 9602 + (n-9602) = n by omega) ▸ allFacAt9602 ⟨n - 9602, by omega⟩
-  by_cases h9762 : n < 9922
-  · exact (show 9762 + (n-9762) = n by omega) ▸ allFacAt9762 ⟨n - 9762, by omega⟩
-  exact (show 9922 + (n-9922) = n by omega) ▸ allFacAt9922 ⟨n - 9922, by omega⟩
+  revert n
+  refine joinBlocks (ofFinBlock allFacAt9602) ?_
+  refine joinBlocks (ofFinBlock allFacAt9762) ?_
+  exact ofFinBlock allFacAt9922
+
 private lemma allFac (n : ℕ) (lo : 2 ≤ n) (hi : n < 10001) : fac n := by
-  by_cases h2 : n < 1922
-  · exact allFacFrom2 n (by omega) (by omega)
-  by_cases h1922 : n < 3842
-  · exact allFacFrom1922 n (by omega) (by omega)
-  by_cases h3842 : n < 5762
-  · exact allFacFrom3842 n (by omega) (by omega)
-  by_cases h5762 : n < 7682
-  · exact allFacFrom5762 n (by omega) (by omega)
-  by_cases h7682 : n < 9602
-  · exact allFacFrom7682 n (by omega) (by omega)
-  exact allFacFrom9602 n (by omega) (by omega)
+  revert n
+  refine joinBlocks allFacFrom2 ?_
+  refine joinBlocks allFacFrom1922 ?_
+  refine joinBlocks allFacFrom3842 ?_
+  refine joinBlocks allFacFrom5762 ?_
+  refine joinBlocks allFacFrom7682 ?_
+  exact allFacFrom9602
+
 private lemma mu_eq (n : ℕ) (hn : n ≤ 10000) : moebius n = delta n := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
@@ -3292,181 +3258,117 @@ private lemma statAt9750 : ∀ u : Fin 125, stats (9750 + u.val) := by decide +k
 private lemma statAt9875 : ∀ u : Fin 125, stats (9875 + u.val) := by decide +kernel
 private lemma statAt10000 : ∀ u : Fin 1, stats (10000 + u.val) := by decide +kernel
 private lemma statFrom0 (n : ℕ) (lo : 0 ≤ n) (hi : n < 1500) : stats n := by
-  by_cases h0 : n < 125
-  · exact (show 0 + (n-0) = n by omega) ▸ statAt0 ⟨n - 0, by omega⟩
-  by_cases h125 : n < 250
-  · exact (show 125 + (n-125) = n by omega) ▸ statAt125 ⟨n - 125, by omega⟩
-  by_cases h250 : n < 375
-  · exact (show 250 + (n-250) = n by omega) ▸ statAt250 ⟨n - 250, by omega⟩
-  by_cases h375 : n < 500
-  · exact (show 375 + (n-375) = n by omega) ▸ statAt375 ⟨n - 375, by omega⟩
-  by_cases h500 : n < 625
-  · exact (show 500 + (n-500) = n by omega) ▸ statAt500 ⟨n - 500, by omega⟩
-  by_cases h625 : n < 750
-  · exact (show 625 + (n-625) = n by omega) ▸ statAt625 ⟨n - 625, by omega⟩
-  by_cases h750 : n < 875
-  · exact (show 750 + (n-750) = n by omega) ▸ statAt750 ⟨n - 750, by omega⟩
-  by_cases h875 : n < 1000
-  · exact (show 875 + (n-875) = n by omega) ▸ statAt875 ⟨n - 875, by omega⟩
-  by_cases h1000 : n < 1125
-  · exact (show 1000 + (n-1000) = n by omega) ▸ statAt1000 ⟨n - 1000, by omega⟩
-  by_cases h1125 : n < 1250
-  · exact (show 1125 + (n-1125) = n by omega) ▸ statAt1125 ⟨n - 1125, by omega⟩
-  by_cases h1250 : n < 1375
-  · exact (show 1250 + (n-1250) = n by omega) ▸ statAt1250 ⟨n - 1250, by omega⟩
-  exact (show 1375 + (n-1375) = n by omega) ▸ statAt1375 ⟨n - 1375, by omega⟩
+  revert n
+  refine joinBlocks (ofFinBlock statAt0) ?_
+  refine joinBlocks (ofFinBlock statAt125) ?_
+  refine joinBlocks (ofFinBlock statAt250) ?_
+  refine joinBlocks (ofFinBlock statAt375) ?_
+  refine joinBlocks (ofFinBlock statAt500) ?_
+  refine joinBlocks (ofFinBlock statAt625) ?_
+  refine joinBlocks (ofFinBlock statAt750) ?_
+  refine joinBlocks (ofFinBlock statAt875) ?_
+  refine joinBlocks (ofFinBlock statAt1000) ?_
+  refine joinBlocks (ofFinBlock statAt1125) ?_
+  refine joinBlocks (ofFinBlock statAt1250) ?_
+  exact ofFinBlock statAt1375
+
 private lemma statFrom1500 (n : ℕ) (lo : 1500 ≤ n) (hi : n < 3000) : stats n := by
-  by_cases h1500 : n < 1625
-  · exact (show 1500 + (n-1500) = n by omega) ▸ statAt1500 ⟨n - 1500, by omega⟩
-  by_cases h1625 : n < 1750
-  · exact (show 1625 + (n-1625) = n by omega) ▸ statAt1625 ⟨n - 1625, by omega⟩
-  by_cases h1750 : n < 1875
-  · exact (show 1750 + (n-1750) = n by omega) ▸ statAt1750 ⟨n - 1750, by omega⟩
-  by_cases h1875 : n < 2000
-  · exact (show 1875 + (n-1875) = n by omega) ▸ statAt1875 ⟨n - 1875, by omega⟩
-  by_cases h2000 : n < 2125
-  · exact (show 2000 + (n-2000) = n by omega) ▸ statAt2000 ⟨n - 2000, by omega⟩
-  by_cases h2125 : n < 2250
-  · exact (show 2125 + (n-2125) = n by omega) ▸ statAt2125 ⟨n - 2125, by omega⟩
-  by_cases h2250 : n < 2375
-  · exact (show 2250 + (n-2250) = n by omega) ▸ statAt2250 ⟨n - 2250, by omega⟩
-  by_cases h2375 : n < 2500
-  · exact (show 2375 + (n-2375) = n by omega) ▸ statAt2375 ⟨n - 2375, by omega⟩
-  by_cases h2500 : n < 2625
-  · exact (show 2500 + (n-2500) = n by omega) ▸ statAt2500 ⟨n - 2500, by omega⟩
-  by_cases h2625 : n < 2750
-  · exact (show 2625 + (n-2625) = n by omega) ▸ statAt2625 ⟨n - 2625, by omega⟩
-  by_cases h2750 : n < 2875
-  · exact (show 2750 + (n-2750) = n by omega) ▸ statAt2750 ⟨n - 2750, by omega⟩
-  exact (show 2875 + (n-2875) = n by omega) ▸ statAt2875 ⟨n - 2875, by omega⟩
+  revert n
+  refine joinBlocks (ofFinBlock statAt1500) ?_
+  refine joinBlocks (ofFinBlock statAt1625) ?_
+  refine joinBlocks (ofFinBlock statAt1750) ?_
+  refine joinBlocks (ofFinBlock statAt1875) ?_
+  refine joinBlocks (ofFinBlock statAt2000) ?_
+  refine joinBlocks (ofFinBlock statAt2125) ?_
+  refine joinBlocks (ofFinBlock statAt2250) ?_
+  refine joinBlocks (ofFinBlock statAt2375) ?_
+  refine joinBlocks (ofFinBlock statAt2500) ?_
+  refine joinBlocks (ofFinBlock statAt2625) ?_
+  refine joinBlocks (ofFinBlock statAt2750) ?_
+  exact ofFinBlock statAt2875
+
 private lemma statFrom3000 (n : ℕ) (lo : 3000 ≤ n) (hi : n < 4500) : stats n := by
-  by_cases h3000 : n < 3125
-  · exact (show 3000 + (n-3000) = n by omega) ▸ statAt3000 ⟨n - 3000, by omega⟩
-  by_cases h3125 : n < 3250
-  · exact (show 3125 + (n-3125) = n by omega) ▸ statAt3125 ⟨n - 3125, by omega⟩
-  by_cases h3250 : n < 3375
-  · exact (show 3250 + (n-3250) = n by omega) ▸ statAt3250 ⟨n - 3250, by omega⟩
-  by_cases h3375 : n < 3500
-  · exact (show 3375 + (n-3375) = n by omega) ▸ statAt3375 ⟨n - 3375, by omega⟩
-  by_cases h3500 : n < 3625
-  · exact (show 3500 + (n-3500) = n by omega) ▸ statAt3500 ⟨n - 3500, by omega⟩
-  by_cases h3625 : n < 3750
-  · exact (show 3625 + (n-3625) = n by omega) ▸ statAt3625 ⟨n - 3625, by omega⟩
-  by_cases h3750 : n < 3875
-  · exact (show 3750 + (n-3750) = n by omega) ▸ statAt3750 ⟨n - 3750, by omega⟩
-  by_cases h3875 : n < 4000
-  · exact (show 3875 + (n-3875) = n by omega) ▸ statAt3875 ⟨n - 3875, by omega⟩
-  by_cases h4000 : n < 4125
-  · exact (show 4000 + (n-4000) = n by omega) ▸ statAt4000 ⟨n - 4000, by omega⟩
-  by_cases h4125 : n < 4250
-  · exact (show 4125 + (n-4125) = n by omega) ▸ statAt4125 ⟨n - 4125, by omega⟩
-  by_cases h4250 : n < 4375
-  · exact (show 4250 + (n-4250) = n by omega) ▸ statAt4250 ⟨n - 4250, by omega⟩
-  exact (show 4375 + (n-4375) = n by omega) ▸ statAt4375 ⟨n - 4375, by omega⟩
+  revert n
+  refine joinBlocks (ofFinBlock statAt3000) ?_
+  refine joinBlocks (ofFinBlock statAt3125) ?_
+  refine joinBlocks (ofFinBlock statAt3250) ?_
+  refine joinBlocks (ofFinBlock statAt3375) ?_
+  refine joinBlocks (ofFinBlock statAt3500) ?_
+  refine joinBlocks (ofFinBlock statAt3625) ?_
+  refine joinBlocks (ofFinBlock statAt3750) ?_
+  refine joinBlocks (ofFinBlock statAt3875) ?_
+  refine joinBlocks (ofFinBlock statAt4000) ?_
+  refine joinBlocks (ofFinBlock statAt4125) ?_
+  refine joinBlocks (ofFinBlock statAt4250) ?_
+  exact ofFinBlock statAt4375
+
 private lemma statFrom4500 (n : ℕ) (lo : 4500 ≤ n) (hi : n < 6000) : stats n := by
-  by_cases h4500 : n < 4625
-  · exact (show 4500 + (n-4500) = n by omega) ▸ statAt4500 ⟨n - 4500, by omega⟩
-  by_cases h4625 : n < 4750
-  · exact (show 4625 + (n-4625) = n by omega) ▸ statAt4625 ⟨n - 4625, by omega⟩
-  by_cases h4750 : n < 4875
-  · exact (show 4750 + (n-4750) = n by omega) ▸ statAt4750 ⟨n - 4750, by omega⟩
-  by_cases h4875 : n < 5000
-  · exact (show 4875 + (n-4875) = n by omega) ▸ statAt4875 ⟨n - 4875, by omega⟩
-  by_cases h5000 : n < 5125
-  · exact (show 5000 + (n-5000) = n by omega) ▸ statAt5000 ⟨n - 5000, by omega⟩
-  by_cases h5125 : n < 5250
-  · exact (show 5125 + (n-5125) = n by omega) ▸ statAt5125 ⟨n - 5125, by omega⟩
-  by_cases h5250 : n < 5375
-  · exact (show 5250 + (n-5250) = n by omega) ▸ statAt5250 ⟨n - 5250, by omega⟩
-  by_cases h5375 : n < 5500
-  · exact (show 5375 + (n-5375) = n by omega) ▸ statAt5375 ⟨n - 5375, by omega⟩
-  by_cases h5500 : n < 5625
-  · exact (show 5500 + (n-5500) = n by omega) ▸ statAt5500 ⟨n - 5500, by omega⟩
-  by_cases h5625 : n < 5750
-  · exact (show 5625 + (n-5625) = n by omega) ▸ statAt5625 ⟨n - 5625, by omega⟩
-  by_cases h5750 : n < 5875
-  · exact (show 5750 + (n-5750) = n by omega) ▸ statAt5750 ⟨n - 5750, by omega⟩
-  exact (show 5875 + (n-5875) = n by omega) ▸ statAt5875 ⟨n - 5875, by omega⟩
+  revert n
+  refine joinBlocks (ofFinBlock statAt4500) ?_
+  refine joinBlocks (ofFinBlock statAt4625) ?_
+  refine joinBlocks (ofFinBlock statAt4750) ?_
+  refine joinBlocks (ofFinBlock statAt4875) ?_
+  refine joinBlocks (ofFinBlock statAt5000) ?_
+  refine joinBlocks (ofFinBlock statAt5125) ?_
+  refine joinBlocks (ofFinBlock statAt5250) ?_
+  refine joinBlocks (ofFinBlock statAt5375) ?_
+  refine joinBlocks (ofFinBlock statAt5500) ?_
+  refine joinBlocks (ofFinBlock statAt5625) ?_
+  refine joinBlocks (ofFinBlock statAt5750) ?_
+  exact ofFinBlock statAt5875
+
 private lemma statFrom6000 (n : ℕ) (lo : 6000 ≤ n) (hi : n < 7500) : stats n := by
-  by_cases h6000 : n < 6125
-  · exact (show 6000 + (n-6000) = n by omega) ▸ statAt6000 ⟨n - 6000, by omega⟩
-  by_cases h6125 : n < 6250
-  · exact (show 6125 + (n-6125) = n by omega) ▸ statAt6125 ⟨n - 6125, by omega⟩
-  by_cases h6250 : n < 6375
-  · exact (show 6250 + (n-6250) = n by omega) ▸ statAt6250 ⟨n - 6250, by omega⟩
-  by_cases h6375 : n < 6500
-  · exact (show 6375 + (n-6375) = n by omega) ▸ statAt6375 ⟨n - 6375, by omega⟩
-  by_cases h6500 : n < 6625
-  · exact (show 6500 + (n-6500) = n by omega) ▸ statAt6500 ⟨n - 6500, by omega⟩
-  by_cases h6625 : n < 6750
-  · exact (show 6625 + (n-6625) = n by omega) ▸ statAt6625 ⟨n - 6625, by omega⟩
-  by_cases h6750 : n < 6875
-  · exact (show 6750 + (n-6750) = n by omega) ▸ statAt6750 ⟨n - 6750, by omega⟩
-  by_cases h6875 : n < 7000
-  · exact (show 6875 + (n-6875) = n by omega) ▸ statAt6875 ⟨n - 6875, by omega⟩
-  by_cases h7000 : n < 7125
-  · exact (show 7000 + (n-7000) = n by omega) ▸ statAt7000 ⟨n - 7000, by omega⟩
-  by_cases h7125 : n < 7250
-  · exact (show 7125 + (n-7125) = n by omega) ▸ statAt7125 ⟨n - 7125, by omega⟩
-  by_cases h7250 : n < 7375
-  · exact (show 7250 + (n-7250) = n by omega) ▸ statAt7250 ⟨n - 7250, by omega⟩
-  exact (show 7375 + (n-7375) = n by omega) ▸ statAt7375 ⟨n - 7375, by omega⟩
+  revert n
+  refine joinBlocks (ofFinBlock statAt6000) ?_
+  refine joinBlocks (ofFinBlock statAt6125) ?_
+  refine joinBlocks (ofFinBlock statAt6250) ?_
+  refine joinBlocks (ofFinBlock statAt6375) ?_
+  refine joinBlocks (ofFinBlock statAt6500) ?_
+  refine joinBlocks (ofFinBlock statAt6625) ?_
+  refine joinBlocks (ofFinBlock statAt6750) ?_
+  refine joinBlocks (ofFinBlock statAt6875) ?_
+  refine joinBlocks (ofFinBlock statAt7000) ?_
+  refine joinBlocks (ofFinBlock statAt7125) ?_
+  refine joinBlocks (ofFinBlock statAt7250) ?_
+  exact ofFinBlock statAt7375
+
 private lemma statFrom7500 (n : ℕ) (lo : 7500 ≤ n) (hi : n < 9000) : stats n := by
-  by_cases h7500 : n < 7625
-  · exact (show 7500 + (n-7500) = n by omega) ▸ statAt7500 ⟨n - 7500, by omega⟩
-  by_cases h7625 : n < 7750
-  · exact (show 7625 + (n-7625) = n by omega) ▸ statAt7625 ⟨n - 7625, by omega⟩
-  by_cases h7750 : n < 7875
-  · exact (show 7750 + (n-7750) = n by omega) ▸ statAt7750 ⟨n - 7750, by omega⟩
-  by_cases h7875 : n < 8000
-  · exact (show 7875 + (n-7875) = n by omega) ▸ statAt7875 ⟨n - 7875, by omega⟩
-  by_cases h8000 : n < 8125
-  · exact (show 8000 + (n-8000) = n by omega) ▸ statAt8000 ⟨n - 8000, by omega⟩
-  by_cases h8125 : n < 8250
-  · exact (show 8125 + (n-8125) = n by omega) ▸ statAt8125 ⟨n - 8125, by omega⟩
-  by_cases h8250 : n < 8375
-  · exact (show 8250 + (n-8250) = n by omega) ▸ statAt8250 ⟨n - 8250, by omega⟩
-  by_cases h8375 : n < 8500
-  · exact (show 8375 + (n-8375) = n by omega) ▸ statAt8375 ⟨n - 8375, by omega⟩
-  by_cases h8500 : n < 8625
-  · exact (show 8500 + (n-8500) = n by omega) ▸ statAt8500 ⟨n - 8500, by omega⟩
-  by_cases h8625 : n < 8750
-  · exact (show 8625 + (n-8625) = n by omega) ▸ statAt8625 ⟨n - 8625, by omega⟩
-  by_cases h8750 : n < 8875
-  · exact (show 8750 + (n-8750) = n by omega) ▸ statAt8750 ⟨n - 8750, by omega⟩
-  exact (show 8875 + (n-8875) = n by omega) ▸ statAt8875 ⟨n - 8875, by omega⟩
+  revert n
+  refine joinBlocks (ofFinBlock statAt7500) ?_
+  refine joinBlocks (ofFinBlock statAt7625) ?_
+  refine joinBlocks (ofFinBlock statAt7750) ?_
+  refine joinBlocks (ofFinBlock statAt7875) ?_
+  refine joinBlocks (ofFinBlock statAt8000) ?_
+  refine joinBlocks (ofFinBlock statAt8125) ?_
+  refine joinBlocks (ofFinBlock statAt8250) ?_
+  refine joinBlocks (ofFinBlock statAt8375) ?_
+  refine joinBlocks (ofFinBlock statAt8500) ?_
+  refine joinBlocks (ofFinBlock statAt8625) ?_
+  refine joinBlocks (ofFinBlock statAt8750) ?_
+  exact ofFinBlock statAt8875
+
 private lemma statFrom9000 (n : ℕ) (lo : 9000 ≤ n) (hi : n < 10001) : stats n := by
-  by_cases h9000 : n < 9125
-  · exact (show 9000 + (n-9000) = n by omega) ▸ statAt9000 ⟨n - 9000, by omega⟩
-  by_cases h9125 : n < 9250
-  · exact (show 9125 + (n-9125) = n by omega) ▸ statAt9125 ⟨n - 9125, by omega⟩
-  by_cases h9250 : n < 9375
-  · exact (show 9250 + (n-9250) = n by omega) ▸ statAt9250 ⟨n - 9250, by omega⟩
-  by_cases h9375 : n < 9500
-  · exact (show 9375 + (n-9375) = n by omega) ▸ statAt9375 ⟨n - 9375, by omega⟩
-  by_cases h9500 : n < 9625
-  · exact (show 9500 + (n-9500) = n by omega) ▸ statAt9500 ⟨n - 9500, by omega⟩
-  by_cases h9625 : n < 9750
-  · exact (show 9625 + (n-9625) = n by omega) ▸ statAt9625 ⟨n - 9625, by omega⟩
-  by_cases h9750 : n < 9875
-  · exact (show 9750 + (n-9750) = n by omega) ▸ statAt9750 ⟨n - 9750, by omega⟩
-  by_cases h9875 : n < 10000
-  · exact (show 9875 + (n-9875) = n by omega) ▸ statAt9875 ⟨n - 9875, by omega⟩
-  exact (show 10000 + (n-10000) = n by omega) ▸ statAt10000 ⟨n - 10000, by omega⟩
+  revert n
+  refine joinBlocks (ofFinBlock statAt9000) ?_
+  refine joinBlocks (ofFinBlock statAt9125) ?_
+  refine joinBlocks (ofFinBlock statAt9250) ?_
+  refine joinBlocks (ofFinBlock statAt9375) ?_
+  refine joinBlocks (ofFinBlock statAt9500) ?_
+  refine joinBlocks (ofFinBlock statAt9625) ?_
+  refine joinBlocks (ofFinBlock statAt9750) ?_
+  refine joinBlocks (ofFinBlock statAt9875) ?_
+  exact ofFinBlock statAt10000
+
 private lemma stat (n : ℕ) (lo : 0 ≤ n) (hi : n < 10001) : stats n := by
-  by_cases h0 : n < 1500
-  · exact statFrom0 n (by omega) (by omega)
-  by_cases h1500 : n < 3000
-  · exact statFrom1500 n (by omega) (by omega)
-  by_cases h3000 : n < 4500
-  · exact statFrom3000 n (by omega) (by omega)
-  by_cases h4500 : n < 6000
-  · exact statFrom4500 n (by omega) (by omega)
-  by_cases h6000 : n < 7500
-  · exact statFrom6000 n (by omega) (by omega)
-  by_cases h7500 : n < 9000
-  · exact statFrom7500 n (by omega) (by omega)
-  exact statFrom9000 n (by omega) (by omega)
+  revert n
+  refine joinBlocks statFrom0 ?_
+  refine joinBlocks statFrom1500 ?_
+  refine joinBlocks statFrom3000 ?_
+  refine joinBlocks statFrom4500 ?_
+  refine joinBlocks statFrom6000 ?_
+  refine joinBlocks statFrom7500 ?_
+  exact statFrom9000
+
 private lemma calcMQ (n : ℕ) (hn : n ≤ 10000) : M n = mm n ∧ Q n = q0 n := by
   induction n with
   | zero => decide +kernel
