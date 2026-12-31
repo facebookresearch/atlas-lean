@@ -140,21 +140,47 @@ private theorem chuBlock_sum (k : ℕ) : (chuBlock k).sum = 4 * (k + 1) := by
   simp [chuBlock, List.sum_append]
   omega
 
+private theorem mem_replicate_four {a x : ℤ} (k : ℕ) :
+    x ∈ setOfConsecutiveDifferences a (List.replicate k 4) ↔
+      ∃ i : ℤ, 0 ≤ i ∧ i ≤ k ∧ x = a + 4 * i := by
+  induction k generalizing a with
+  | zero =>
+    simp only [List.replicate_zero, setOfConsecutiveDifferences, Finset.mem_singleton,
+      Int.natCast_zero]
+    exact ⟨fun h => ⟨0, by omega⟩, fun ⟨i, hi, hki, hx⟩ => by omega⟩
+  | succ k ih =>
+    simp only [List.replicate_succ, setOfConsecutiveDifferences_cons, Finset.mem_insert, ih,
+      Int.natCast_succ]
+    constructor
+    · rintro (h | ⟨i, hi, hki, hx⟩)
+      · exact ⟨0, by omega⟩
+      · exact ⟨i + 1, by omega⟩
+    · rintro ⟨i, hi, hki, hx⟩
+      by_cases h : i = 0
+      · left; omega
+      · exact Or.inr ⟨i - 1, by omega⟩
+
+private theorem mem_chuBlock {a x : ℤ} (k : ℕ) :
+    x ∈ setOfConsecutiveDifferences a (chuBlock k) ↔
+      x = a ∨ (∃ i : ℤ, 0 ≤ i ∧ i ≤ k ∧ x = a + 4 * i + 1) ∨
+        x = a + 4 * ((k : ℤ) + 1) := by
+  change x ∈ setOfConsecutiveDifferences a (1 :: (List.replicate k 4 ++ [3])) ↔ _
+  rw [setOfConsecutiveDifferences_cons, Finset.mem_insert, setOfConsecutiveDifferences_append,
+    Finset.mem_union, mem_replicate_four, List.sum_replicate, nsmul_eq_mul, Int.natCast_mul]
+  simp only [Nat.cast_id, setOfConsecutiveDifferences, Finset.mem_insert, Finset.mem_singleton]
+  apply or_congr_right
+  constructor
+  · rintro (⟨i, hi, hki, hx⟩ | h | h)
+    · exact Or.inl ⟨i, by omega⟩
+    · exact Or.inl ⟨k, by omega⟩
+    · right; omega
+  · rintro (⟨i, hi, hki, hx⟩ | h)
+    · exact Or.inl ⟨i, by omega⟩
+    · exact Or.inr (Or.inr (by omega))
+
 private theorem mem_chuBlock_grid (k : ℕ) (a : ℤ) (i : ℕ) (hi : i < k + 1) :
-    a + 4 * (i : ℤ) + 1 ∈ setOfConsecutiveDifferences a (chuBlock k) := by
-  have hsplit : List.replicate k 4 = List.replicate i 4 ++ List.replicate (k - i) 4 := by
-    rw [← List.replicate_add, Nat.add_sub_of_le (by omega)]
-  change a + 4 * (i : ℤ) + 1 ∈
-    setOfConsecutiveDifferences a (1 :: (List.replicate k 4 ++ [3]))
-  rw [setOfConsecutiveDifferences_cons, Finset.mem_insert, hsplit, List.append_assoc,
-    setOfConsecutiveDifferences_append, Finset.mem_union]
-  refine Or.inr (Or.inr ?_)
-  have ha : a + 4 * (i : ℤ) + 1 = a + 1 + ((List.replicate i 4).sum : ℤ) := by
-    rw [List.sum_replicate]
-    change a + 4 * (i : ℤ) + 1 = a + 1 + ((i * 4 : ℕ) : ℤ)
-    omega
-  rw [ha]
-  cases k - i <;> simp [List.replicate_succ, setOfConsecutiveDifferences]
+    a + 4 * (i : ℤ) + 1 ∈ setOfConsecutiveDifferences a (chuBlock k) :=
+  (mem_chuBlock k).2 (Or.inr (Or.inl ⟨i, Int.natCast_nonneg _, by omega, rfl⟩))
 
 /-- **Elements of the Kumar–Mohan–Pandey sets (Lemma 4).** Let $k$, $l$, $t$ be natural
 numbers, let $A = A_{k,l,t}$ be the Kumar–Mohan–Pandey set, and put $T = t(kl + l + 1)$. Then
@@ -373,18 +399,6 @@ private theorem mem_setOfConsecutiveDifferences_bounds {a x : ℤ} {l : List ℕ
         simp only [List.sum_cons, Nat.cast_add]
         omega
 
-private theorem mem_setOfConsecutiveDifferences_replicate {g n : ℕ} {a x : ℤ}
-    (hx : x ∈ setOfConsecutiveDifferences a (List.replicate n g)) :
-    ∃ i ≤ n, x = a + ((i * g : ℕ) : ℤ) := by
-  induction n generalizing a with
-  | zero => exact ⟨0, le_rfl, by simpa [setOfConsecutiveDifferences] using hx⟩
-  | succ n ih =>
-      rw [List.replicate_succ, setOfConsecutiveDifferences_cons, Finset.mem_insert] at hx
-      rcases hx with rfl | hx
-      · exact ⟨0, Nat.zero_le _, by simp⟩
-      · obtain ⟨i, hi, rfl⟩ := ih hx
-        exact ⟨i + 1, by omega, by push_cast; ring⟩
-
 -- An element of a repeated block lies in one copy of the block or is the final endpoint.
 private theorem mem_setOfConsecutiveDifferences_replicate_flatten {b : List ℕ} {n : ℕ}
     {a x : ℤ} (hx : x ∈ setOfConsecutiveDifferences a (List.replicate n b).flatten) :
@@ -402,22 +416,6 @@ private theorem mem_setOfConsecutiveDifferences_replicate_flatten {b : List ℕ}
         · refine Or.inr ⟨j + 1, by omega, ?_⟩
           convert hx using 2
           push_cast; ring
-
-private theorem mem_setOfConsecutiveDifferences_chuBlock {k : ℕ} {p x : ℤ}
-    (hx : x ∈ setOfConsecutiveDifferences p (chuBlock k)) :
-    x = p ∨ (∃ i ≤ k, x = p + 1 + 4 * (i : ℤ)) ∨ x = p + 4 * ((k + 1 : ℕ) : ℤ) := by
-  change x ∈ setOfConsecutiveDifferences p (1 :: (List.replicate k 4 ++ [3])) at hx
-  rw [setOfConsecutiveDifferences_cons, Finset.mem_insert, setOfConsecutiveDifferences_append,
-    Finset.mem_union] at hx
-  rcases hx with rfl | hx | hx
-  · exact Or.inl rfl
-  · obtain ⟨i, hi, rfl⟩ := mem_setOfConsecutiveDifferences_replicate hx
-    exact Or.inr (Or.inl ⟨i, hi, by push_cast; ring⟩)
-  · simp only [setOfConsecutiveDifferences, Finset.mem_insert, Finset.mem_singleton,
-      List.sum_replicate_nat] at hx
-    rcases hx with rfl | rfl
-    · exact Or.inr (Or.inl ⟨k, le_rfl, by push_cast; ring⟩)
-    · right; right; push_cast; ring
 
 private theorem chuFamilyKLT_block_sum (k l : ℕ) :
     ([1, 1, 2] ++ (List.replicate l (chuBlock k)).flatten).sum = 4 * (k * l + l + 1) := by
@@ -451,9 +449,10 @@ private theorem chuFamilyKLT_mem_cases {k l t m : ℕ} (hm : m = k * l + l + 1) 
     · refine Or.inr (Or.inr (Or.inr (Or.inr ⟨l, le_rfl, j, hj, ?_⟩)))
       rw [chuBlock_sum]; push_cast; ring
     rw [chuBlock_sum] at hx
-    rcases mem_setOfConsecutiveDifferences_chuBlock hx with rfl | ⟨i', -, rfl⟩ | rfl
+    rcases (mem_chuBlock k).1 hx with rfl | ⟨z, hz, -, rfl⟩ | rfl
     · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨i, hi.le, j, hj, by push_cast; ring⟩)))
-    · exact Or.inl ⟨m * j + 1 + (k + 1) * i + i', by push_cast; ring⟩
+    · obtain ⟨i', rfl⟩ := Int.eq_ofNat_of_zero_le hz
+      exact Or.inl ⟨m * j + 1 + (k + 1) * i + i', by push_cast; ring⟩
     · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨i + 1, hi, j, hj, by push_cast; ring⟩)))
   · have hs : (List.replicate t
         ([1, 1, 2] ++ (List.replicate l (chuBlock k)).flatten)).flatten.sum = 4 * (t * m) := by
@@ -696,44 +695,6 @@ private def chuBalancedTwo (p : ℤ) : Finset ℤ := {0, 2 * p}
 private def chuBalancedResidues (p : ℤ) : Finset ℤ :=
   chuResidue 0 (chuBalancedZero p) ∪ chuResidue 1 (Finset.Icc 0 (2 * p)) ∪
     chuResidue 2 (chuBalancedTwo p)
-
-private theorem mem_replicate_four {a x : ℤ} (k : ℕ) :
-    x ∈ setOfConsecutiveDifferences a (List.replicate k 4) ↔
-      ∃ i : ℤ, 0 ≤ i ∧ i ≤ k ∧ x = a + 4 * i := by
-  induction k generalizing a with
-  | zero =>
-    simp only [List.replicate_zero, setOfConsecutiveDifferences, Finset.mem_singleton,
-      Int.natCast_zero]
-    exact ⟨fun h => ⟨0, by omega⟩, fun ⟨i, hi, hki, hx⟩ => by omega⟩
-  | succ k ih =>
-    simp only [List.replicate_succ, setOfConsecutiveDifferences_cons, Finset.mem_insert, ih,
-      Int.natCast_succ]
-    constructor
-    · rintro (h | ⟨i, hi, hki, hx⟩)
-      · exact ⟨0, by omega⟩
-      · exact ⟨i + 1, by omega⟩
-    · rintro ⟨i, hi, hki, hx⟩
-      by_cases h : i = 0
-      · left; omega
-      · exact Or.inr ⟨i - 1, by omega⟩
-
-private theorem mem_chuBlock {a x : ℤ} (k : ℕ) :
-    x ∈ setOfConsecutiveDifferences a (chuBlock k) ↔
-      x = a ∨ (∃ i : ℤ, 0 ≤ i ∧ i ≤ k ∧ x = a + 4 * i + 1) ∨
-        x = a + 4 * ((k : ℤ) + 1) := by
-  change x ∈ setOfConsecutiveDifferences a (1 :: (List.replicate k 4 ++ [3])) ↔ _
-  rw [setOfConsecutiveDifferences_cons, Finset.mem_insert, setOfConsecutiveDifferences_append,
-    Finset.mem_union, mem_replicate_four, List.sum_replicate, nsmul_eq_mul, Int.natCast_mul]
-  simp only [Nat.cast_id, setOfConsecutiveDifferences, Finset.mem_insert, Finset.mem_singleton]
-  apply or_congr_right
-  constructor
-  · rintro (⟨i, hi, hki, hx⟩ | h | h)
-    · exact Or.inl ⟨i, by omega⟩
-    · exact Or.inl ⟨k, by omega⟩
-    · right; omega
-  · rintro (⟨i, hi, hki, hx⟩ | h)
-    · exact Or.inl ⟨i, by omega⟩
-    · exact Or.inr (Or.inr (by omega))
 
 private theorem chuBalanced_eq (k : ℕ) :
     setOfConsecutiveDifferences 0 ([1, 1, 2] ++ chuBlock k ++ chuBlock (k + 1) ++ [1, 1]) =
