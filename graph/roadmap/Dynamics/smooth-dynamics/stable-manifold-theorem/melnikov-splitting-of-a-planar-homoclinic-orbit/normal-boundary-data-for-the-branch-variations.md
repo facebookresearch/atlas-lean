@@ -25,6 +25,9 @@ When these hold, all bounded solutions on the line are the matched solution plus
 
 ## Proof depends on
 
+- [The variations of the cut solutions are bounded on their half-lines](bounded-variations-of-the-cut-solutions.md), for the boundedness of $\xi^\pm$
+- [Bounded solutions on a half-line of the linear equation along a saddle loop](bounded-solutions-on-a-half-line-along-a-saddle-loop.md), for the uniqueness
+- [Bounded solutions on the whole line of the forced equation along a saddle loop](bounded-solutions-on-the-line-along-a-saddle-loop.md), for the three equivalent conditions
 - [Smooth dependence on initial data](../../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/cont-diff-on-solutions.md)
 - [The bounded adjoint line along a planar saddle loop](weighted-normal-along-a-saddle-loop.md)
 - [Fundamental theorem of calculus on a finite interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
@@ -33,9 +36,7 @@ When these hold, all bounded solutions on the line are the matched solution plus
 
 ## Expansion
 
-- Boundedness of the fixed-time variations on their respective half-lines.
-- Uniqueness for each normal boundary problem.
-- The whole-line solvability criterion at a Melnikov zero.
+The boundedness of the variations, the uniqueness on each half-line and the criterion on the whole line have pages, listed above. It remains to compare the conventions with the places cited below.
 
 ## Sources
 
