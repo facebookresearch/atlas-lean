@@ -58,31 +58,17 @@ open MeasureTheory ProbabilityTheory Finset
 open MathlibExt.Probability.MarkovChainConstruction (markovChainMeasure)
 open MathlibExt.Probability.FiniteMarkovChain (finiteChainKernel)
 
--- a sum over the states of one weighted value
-private lemma sum_ite_val_mul {N : ℕ} (k : ℕ) (hk : k < N) (a : ℝ) (g : Fin N → ℝ) :
-    ∑ j : Fin N, (if (j : ℕ) = k then a else 0) * g j = a * g ⟨k, hk⟩ := by
-  rw [Finset.sum_eq_single ⟨k, hk⟩]
-  · simp
-  · intro j _ hj
-    have : (j : ℕ) ≠ k := fun h => hj (Fin.ext h)
-    simp [this]
-  · simp
-
 -- the three moves of an interior row, weighted by a function of the states
 private lemma sum_interior_mul {N : ℕ} (i : Fin N) (hi0 : 0 < (i : ℕ)) (hi : (i : ℕ) + 1 < N)
     (u v : ℝ) (g : Fin N → ℝ) :
     ∑ j : Fin N, ((if (j : ℕ) = i + 1 then u else 0) + (if (j : ℕ) + 1 = i then v else 0) +
       (if j = i then 1 - u - v else 0)) * g j =
       u * g ⟨i + 1, hi⟩ + v * g ⟨i - 1, by omega⟩ + (1 - u - v) * g i := by
-  have hB : ∀ j : Fin N, (if (j : ℕ) + 1 = i then v else 0) = (if (j : ℕ) = i - 1 then v else 0) :=
-    fun j => by
-      by_cases h : (j : ℕ) + 1 = i
-      · rw [ite_eq_left_iff.2 (fun h' => absurd h h'), ite_eq_left_iff.2 (fun h' => by omega)]
-      · rw [ite_eq_right_iff.2 (fun h' => absurd h' h), ite_eq_right_iff.2 (fun h' => by omega)]
-  have h1 := sum_ite_val_mul ((i : ℕ) + 1) hi u g
-  have h2 := sum_ite_val_mul ((i : ℕ) - 1) (by omega) v g
-  simp only [hB, add_mul, Finset.sum_add_distrib, h1, h2]
-  simp [ite_mul]
+  have hup (j : Fin N) : (j : ℕ) = i + 1 ↔ j = ⟨i + 1, hi⟩ := by simp only [Fin.ext_iff]
+  have hdown (j : Fin N) : (j : ℕ) + 1 = i ↔ j = ⟨i - 1, by omega⟩ := by
+    simp only [Fin.ext_iff]
+    omega
+  simp [hup, hdown, add_mul, Finset.sum_add_distrib, ite_mul]
 
 /-- **The lead as a Markov chain.** For $m \in \mathbb{N}$ and $u, v \ge 0$ with $u + v \le 1$, the
 transition matrix on the states $0, \dots, 2m$ in which state $k$ stands for the lead $k - m$ of A
@@ -137,107 +123,63 @@ section Proofs
 
 variable {m : ℕ} {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (huv : u + v ≤ 1)
 
--- the chain moves up from an interior state with probability `u`
-private lemma prob_up (i : Fin (2 * m + 1)) (hi0 : 0 < (i : ℕ)) (hi : (i : ℕ) < 2 * m) :
-    (leadChain m hu hv huv).prob i ⟨i + 1, by omega⟩ = u := by
-  change (if (i : ℕ) = 0 ∨ (i : ℕ) = 2 * m then _ else _) = u
-  rw [ite_eq_right_iff.2 (fun h => absurd h (by omega))]
-  have h1 : ¬ ((i : ℕ) + 1 + 1 = i) := by omega
-  have h2 : (⟨(i : ℕ) + 1, by omega⟩ : Fin (2 * m + 1)) ≠ i := fun h => by
-    have := congrArg Fin.val h; simp at this
-  simp [h1, h2]
-
--- the chain moves down from an interior state with probability `v`
-private lemma prob_down (i : Fin (2 * m + 1)) (hi0 : 0 < (i : ℕ)) (hi : (i : ℕ) < 2 * m) :
-    (leadChain m hu hv huv).prob i ⟨i - 1, by omega⟩ = v := by
-  change (if (i : ℕ) = 0 ∨ (i : ℕ) = 2 * m then _ else _) = v
-  rw [ite_eq_right_iff.2 (fun h => absurd h (by omega))]
-  have h1 : ¬ ((i : ℕ) - 1 = i + 1) := by omega
-  have h3 : (i : ℕ) - 1 + 1 = i := by omega
-  have h2 : (⟨(i : ℕ) - 1, by omega⟩ : Fin (2 * m + 1)) ≠ i := fun h => by
-    have := congrArg Fin.val h; simp at this; omega
-  simp [h1, h2, h3]
-
 -- one step from an interior state, weighted by a function of the states
-private lemma sum_prob_mul (i : Fin (2 * m + 1)) (hi0 : 0 < (i : ℕ)) (hi : (i : ℕ) < 2 * m)
-    (g : Fin (2 * m + 1) → ℝ) :
-    ∑ j, (leadChain m hu hv huv).prob i j * g j =
-      u * g ⟨i + 1, by omega⟩ + v * g ⟨i - 1, by omega⟩ + (1 - u - v) * g i := by
-  change ∑ j, (if (i : ℕ) = 0 ∨ (i : ℕ) = 2 * m then _ else _) * g j = _
-  have hne : ¬ ((i : ℕ) = 0 ∨ (i : ℕ) = 2 * m) := by omega
-  simp only [hne, ite_false]
-  exact sum_interior_mul i hi0 (by omega) u v g
+private lemma sum_prob_mul (x : Fin (2 * m + 1)) {i : ℕ} (hx : (x : ℕ) = i + 1)
+    (hi : i + 1 < 2 * m) (f : ℕ → ℝ) :
+    ∑ j : Fin (2 * m + 1), (leadChain m hu hv huv).prob x j * f j =
+      u * f (i + 2) + v * f i + (1 - u - v) * f (i + 1) := by
+  change ∑ j : Fin (2 * m + 1), (if (x : ℕ) = 0 ∨ (x : ℕ) = 2 * m then _ else _) * f j = _
+  simp only [show ¬ ((x : ℕ) = 0 ∨ (x : ℕ) = 2 * m) by omega, ite_false]
+  rw [sum_interior_mul x (by omega) (by omega) u v fun j => f j]
+  simp [hx]
 
--- from an interior state the chain reaches the top along the straight path
-private lemma pow_le_matPow_top : ∀ (n i : ℕ) (_hi0 : 0 < i) (hin : i + n = 2 * m),
-    u ^ n ≤ (leadChain m hu hv huv).matPow n ⟨i, by omega⟩ ⟨2 * m, by omega⟩
-  | 0, i, _, hin => by
-    simp only [StochasticMatrix.matPow, pow_zero]
-    rw [ite_eq_left_iff.2 (fun h => absurd (Fin.ext (by simp; omega)) h)]
-  | n + 1, i, hi0, hin => by
-    have ih := pow_le_matPow_top n (i + 1) (by omega) (by omega)
-    change u ^ (n + 1) ≤ ∑ k, (leadChain m hu hv huv).prob ⟨i, by omega⟩ k *
-      (leadChain m hu hv huv).matPow n k ⟨2 * m, by omega⟩
-    have hsingle := Finset.single_le_sum (f := fun k =>
-      (leadChain m hu hv huv).prob ⟨i, by omega⟩ k *
-      (leadChain m hu hv huv).matPow n k ⟨2 * m, by omega⟩)
-      (fun k _ => mul_nonneg ((leadChain m hu hv huv).nonneg _ _)
-        (StochasticMatrix.matPow_nonneg _ n k _))
-      (Finset.mem_univ (⟨i + 1, by omega⟩ : Fin (2 * m + 1)))
-    have hp := prob_up (m := m) hu hv huv ⟨i, by omega⟩ hi0 (by simp; omega)
-    simp only at hsingle hp
-    rw [hp] at hsingle
-    calc u ^ (n + 1) = u * u ^ n := by ring
-      _ ≤ u * (leadChain m hu hv huv).matPow n ⟨i + 1, by omega⟩ ⟨2 * m, by omega⟩ :=
-          mul_le_mul_of_nonneg_left ih hu
-      _ ≤ _ := hsingle
+-- a state off the ends is a successor below `2m`
+private lemma exists_of_notMem_ends {x : Fin (2 * m + 1)} (hx : x ∉ ends m) :
+    ∃ i, (x : ℕ) = i + 1 ∧ i + 1 < 2 * m := by
+  simp only [ends, Set.mem_ofPred_eq, not_or] at hx
+  exact ⟨x - 1, by omega, by omega⟩
 
--- from an interior state the chain reaches the bottom along the straight path
-private lemma pow_le_matPow_bottom : ∀ (n : ℕ) (hn : n < 2 * m),
-    v ^ n ≤ (leadChain m hu hv huv).matPow n ⟨n, by omega⟩ ⟨0, by omega⟩
-  | 0, _ => by simp [StochasticMatrix.matPow]
-  | n + 1, hn => by
-    have ih := pow_le_matPow_bottom n (by omega)
-    change v ^ (n + 1) ≤ ∑ k, (leadChain m hu hv huv).prob ⟨n + 1, by omega⟩ k *
-      (leadChain m hu hv huv).matPow n k ⟨0, by omega⟩
-    have hsingle := Finset.single_le_sum (f := fun k =>
-      (leadChain m hu hv huv).prob ⟨n + 1, by omega⟩ k *
-      (leadChain m hu hv huv).matPow n k ⟨0, by omega⟩)
-      (fun k _ => mul_nonneg ((leadChain m hu hv huv).nonneg _ _)
-        (StochasticMatrix.matPow_nonneg _ n k _))
-      (Finset.mem_univ (⟨n, by omega⟩ : Fin (2 * m + 1)))
-    have hp := prob_down (m := m) hu hv huv ⟨n + 1, by omega⟩ (by simp) (by simp; omega)
-    simp only [Nat.add_sub_cancel] at hsingle hp
-    rw [hp] at hsingle
-    calc v ^ (n + 1) = v * v ^ n := by ring
-      _ ≤ v * (leadChain m hu hv huv).matPow n ⟨n, by omega⟩ ⟨0, by omega⟩ :=
-          mul_le_mul_of_nonneg_left ih hv
-      _ ≤ _ := hsingle
+-- If each step along a path has probability at least r ≥ 0, the n-step transition probability
+-- from its start to its endpoint is at least rⁿ.
+private lemma pow_le_matPow {M : ℕ} (P : StochasticMatrix M) {r : ℝ} (hr : 0 ≤ r) :
+    ∀ (n : ℕ) (x : ℕ → Fin (M + 1)), (∀ k < n, r ≤ P.prob (x k) (x (k + 1))) →
+      r ^ n ≤ P.matPow n (x 0) (x n)
+  | 0, _, _ => by simp [StochasticMatrix.matPow]
+  | n + 1, x, h => by
+    have ih := pow_le_matPow P hr n (fun k => x (k + 1)) fun k hk => h (k + 1) (by omega)
+    rw [pow_succ']
+    exact (mul_le_mul (h 0 n.succ_pos) ih (pow_nonneg hr n) (P.nonneg _ _)).trans
+      (Finset.single_le_sum (f := fun k => P.prob (x 0) k * P.matPow n k (x (n + 1)))
+        (fun k _ => mul_nonneg (P.nonneg _ _) (P.matPow_nonneg n k _)) (Finset.mem_univ (x 1)))
+
+-- the chain moves up from an interior state with probability `u` and down with probability `v`
+private lemma prob_up {i j : Fin (2 * m + 1)} (hi0 : 0 < (i : ℕ)) (hi : (i : ℕ) < 2 * m)
+    (hj : (j : ℕ) = i + 1) : (leadChain m hu hv huv).prob i j = u := by
+  grind [leadChain]
+
+private lemma prob_down {i j : Fin (2 * m + 1)} (hi0 : 0 < (i : ℕ)) (hi : (i : ℕ) < 2 * m)
+    (hj : (i : ℕ) = j + 1) : (leadChain m hu hv huv).prob i j = v := by
+  grind [leadChain]
 
 -- the chain started at an interior state enters the ends with positive probability
 private lemma pos_measure_hitting (hpos : 0 < u + v) (x : Fin (2 * m + 1)) (hx : x ∉ ends m) :
     0 < markovChainMeasure (finiteChainKernel (leadChain m hu hv huv)) (Measure.dirac x)
       {ω | hittingAfter (fun n (ω : ℕ → Fin (2 * m + 1)) => ω n) (ends m) 0 ω < ⊤} := by
-  have hx' : 0 < (x : ℕ) ∧ (x : ℕ) < 2 * m := by
-    simp only [ends, Set.mem_ofPred_eq, not_or] at hx
-    omega
-  -- a state of the ends reached with positive probability at some time
+  obtain ⟨i, hxi, hi⟩ := exists_of_notMem_ends hx
+  -- a state of the ends reached with positive probability at some time, along the straight path
   obtain ⟨n, a, ha, hpow⟩ : ∃ n, ∃ a ∈ ends m, 0 < (leadChain m hu hv huv).matPow n x a := by
-    rcases lt_or_eq_of_le hu with hu' | hu'
-    · refine ⟨2 * m - x, ⟨2 * m, by omega⟩, Or.inr rfl, ?_⟩
-      have h := pow_le_matPow_top (m := m) hu hv huv (2 * m - x) x hx'.1 (by omega)
-      exact lt_of_lt_of_le (pow_pos hu' _) h
-    · have hv' : 0 < v := by linarith
-      refine ⟨x, ⟨0, by omega⟩, Or.inl rfl, ?_⟩
-      have h := pow_le_matPow_bottom (m := m) hu hv huv x hx'.2
-      exact lt_of_lt_of_le (pow_pos hv' _) h
-  have hmeas := MathlibExt.Probability.FiniteMarkovChain.measureReal_eval_eq_matPow
-    (leadChain m hu hv huv) n x a
-  have hpos' : 0 < markovChainMeasure (finiteChainKernel (leadChain m hu hv huv))
-      (Measure.dirac x) {ω | ω n = a} := by
-    rw [← hmeas] at hpow
-    exact ENNReal.toReal_pos_iff.1 hpow |>.1
-  refine lt_of_lt_of_le hpos' (measure_mono fun ω hω => ?_)
+    rcases hu.lt_or_eq with hu' | hu'
+    · have h := pow_le_matPow (leadChain m hu hv huv) hu (2 * m - x)
+        (fun k => ⟨min (x + k) (2 * m), by omega⟩) fun k hk => by
+          refine (prob_up hu hv huv ?_ ?_ ?_).ge <;> simp only <;> omega
+      simp only [Nat.add_zero, min_eq_left (show (x : ℕ) ≤ 2 * m by omega), Fin.eta] at h
+      exact ⟨_, _, Or.inr (by simp only; omega), (pow_pos hu' _).trans_le h⟩
+    · have h := pow_le_matPow (leadChain m hu hv huv) hv x
+        (fun k => ⟨x - k, by omega⟩) fun k hk => by
+          refine (prob_down hu hv huv ?_ ?_ ?_).ge <;> simp only <;> omega
+      exact ⟨_, _, Or.inl (Nat.sub_self _), (pow_pos (by linarith) _).trans_le h⟩
+  rw [← MathlibExt.Probability.FiniteMarkovChain.measureReal_eval_eq_matPow] at hpow
+  refine (ENNReal.toReal_pos_iff.1 hpow).1.trans_le (measure_mono fun ω hω => ?_)
   exact (MathlibExt.Probability.FiniteMarkovChain.hittingAfter_coord_lt_top_iff (ends m) ω).2
     ⟨n, by rw [show ω n = a from hω]; exact ha⟩
 
@@ -248,76 +190,76 @@ private lemma ae_hitting (hpos : 0 < u + v) (x : Fin (2 * m + 1)) :
   MathlibExt.Probability.FiniteMarkovChain.ae_hittingAfter_lt_top _ (ends m)
     (fun y hy => pos_measure_hitting hu hv huv hpos y hy) x
 
-omit hu hv huv in
--- the weights of the bottom end: `f(i) = ∑_{i ≤ j < 2m} v^j u^{2m - 1 - j}`
-private lemma botWeight_step (m : ℕ) (u v : ℝ) (i : ℕ) (hi : i < 2 * m) :
-    ∑ j ∈ Ico i (2 * m), v ^ j * u ^ (2 * m - 1 - j) =
-      v ^ i * u ^ (2 * m - 1 - i) + ∑ j ∈ Ico (i + 1) (2 * m), v ^ j * u ^ (2 * m - 1 - j) :=
-  Finset.sum_eq_sum_Ico_succ_bot hi _
+-- For nonnegative u and v with 0 < u + v ≤ 1, a solution of the interior Poisson equation
+-- vanishing at both ends gives the mean stopping time from the centre.
+private lemma toReal_lintegral_stopTime (hpos : 0 < u + v) (f : ℕ → ℝ) (h0 : f 0 = 0)
+    (h1 : f (2 * m) = 0) (h : ∀ i, i + 1 < 2 * m →
+      f (i + 1) = 1 + (u * f (i + 2) + v * f i + (1 - u - v) * f (i + 1))) :
+    (∫⁻ ω, (stopTime m ω : ENNReal) ∂leadLaw m hu hv huv).toReal = f m := by
+  have H := (MathlibExt.Probability.FiniteMarkovChain.lintegral_hittingAfter_unique
+    (leadChain m hu hv huv) (ends m) (ae_hitting hu hv huv hpos)).2.2.2 (fun x => f x)
+    (fun x hx => by
+      obtain ⟨i, hxi, hi⟩ := exists_of_notMem_ends hx
+      rw [sum_prob_mul hu hv huv x hxi hi, hxi, ← h i hi])
+    fun a ha => by rcases ha with ha | ha <;> simp only [ha, h0, h1]
+  exact (congrFun H ⟨m, by omega⟩).symm
+
+-- Unnormalised weight for reaching the bottom end first.
+private noncomputable def botWeight (m : ℕ) (u v : ℝ) (i : ℕ) : ℝ :=
+  ∑ j ∈ Ico i (2 * m), v ^ j * u ^ (2 * m - 1 - j)
 
 omit hu hv huv in
 -- the weights of the bottom end are harmonic for the chain
-private lemma botWeight_harmonic (m : ℕ) (u v : ℝ) (i : ℕ) (hi0 : 0 < i) (hi : i < 2 * m) :
-    u * ∑ j ∈ Ico (i + 1) (2 * m), v ^ j * u ^ (2 * m - 1 - j) +
-      v * ∑ j ∈ Ico (i - 1) (2 * m), v ^ j * u ^ (2 * m - 1 - j) +
-      (1 - u - v) * ∑ j ∈ Ico i (2 * m), v ^ j * u ^ (2 * m - 1 - j) =
-      ∑ j ∈ Ico i (2 * m), v ^ j * u ^ (2 * m - 1 - j) := by
-  have h1 := botWeight_step m u v i hi
-  have h2 := botWeight_step m u v (i - 1) (by omega)
-  rw [show i - 1 + 1 = i by omega] at h2
-  rw [h2, h1]
-  have hv' : v * v ^ (i - 1) = v ^ i := by rw [← pow_succ']; congr 1; omega
-  have hu' : u * u ^ (2 * m - 1 - i) = u ^ (2 * m - 1 - (i - 1)) := by
-    rw [← pow_succ']; congr 1; omega
-  linear_combination (u ^ (2 * m - 1 - (i - 1))) * hv' - (v ^ i) * hu'
+private lemma botWeight_harmonic {i : ℕ} (hi : i + 1 < 2 * m) :
+    u * botWeight m u v (i + 2) + v * botWeight m u v i + (1 - u - v) * botWeight m u v (i + 1) =
+      botWeight m u v (i + 1) := by
+  unfold botWeight
+  rw [Finset.sum_eq_sum_Ico_succ_bot (show i < 2 * m by omega),
+    Finset.sum_eq_sum_Ico_succ_bot hi, show 2 * m - 1 - i = 2 * m - 1 - (i + 1) + 1 by omega]
+  ring
 
 omit hu hv huv in
--- the weights at the start and at the centre
+-- Split the full sum at the centre to exhibit the common factor of the two weights.
 private lemma botWeight_zero_centre (m : ℕ) (u v : ℝ) :
-    ∑ j ∈ Ico 0 (2 * m), v ^ j * u ^ (2 * m - 1 - j) =
-      (u ^ m + v ^ m) * ∑ j ∈ range m, v ^ j * u ^ (m - 1 - j) ∧
-    ∑ j ∈ Ico m (2 * m), v ^ j * u ^ (2 * m - 1 - j) =
-      v ^ m * ∑ j ∈ range m, v ^ j * u ^ (m - 1 - j) := by
-  have hc : ∑ j ∈ Ico m (2 * m), v ^ j * u ^ (2 * m - 1 - j) =
-      v ^ m * ∑ j ∈ range m, v ^ j * u ^ (m - 1 - j) := by
-    rw [Finset.sum_Ico_eq_sum_range, show 2 * m - m = m by omega, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun k hk => ?_
-    rw [Finset.mem_range] at hk
-    rw [show 2 * m - 1 - (m + k) = m - 1 - k by omega, pow_add]
-    ring
-  refine ⟨?_, hc⟩
-  rw [← Finset.range_eq_Ico, show 2 * m = m + m by omega, Finset.sum_range_add,
-    show m + m = 2 * m by omega]
-  have hl : ∑ j ∈ range m, v ^ j * u ^ (2 * m - 1 - j) =
-      u ^ m * ∑ j ∈ range m, v ^ j * u ^ (m - 1 - j) := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun k hk => ?_
-    rw [Finset.mem_range] at hk
-    rw [show 2 * m - 1 - k = m + (m - 1 - k) by omega, pow_add]
-    ring
-  have hr : ∑ k ∈ range m, v ^ (m + k) * u ^ (2 * m - 1 - (m + k)) =
+    botWeight m u v 0 = (u ^ m + v ^ m) * ∑ j ∈ range m, v ^ j * u ^ (m - 1 - j) ∧
+      botWeight m u v m = v ^ m * ∑ j ∈ range m, v ^ j * u ^ (m - 1 - j) := by
+  have hc : ∑ k ∈ range m, v ^ (m + k) * u ^ (2 * m - 1 - (m + k)) =
       v ^ m * ∑ j ∈ range m, v ^ j * u ^ (m - 1 - j) := by
     rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun k hk => ?_
-    rw [Finset.mem_range] at hk
-    rw [show 2 * m - 1 - (m + k) = m - 1 - k by omega, pow_add]
-    ring
-  rw [hl, hr]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [show 2 * m - 1 - (m + k) = m - 1 - k by omega, pow_add, mul_assoc]
+  unfold botWeight
+  refine ⟨?_, by rw [Finset.sum_Ico_eq_sum_range, show 2 * m - m = m by omega, hc]⟩
+  rw [← Finset.range_eq_Ico, show range (2 * m) = range (m + m) by rw [two_mul],
+    Finset.sum_range_add, hc, add_mul, Finset.mul_sum (range m) _ (u ^ m)]
+  refine congrArg (· + _) (Finset.sum_congr rfl fun k hk => ?_)
+  rw [Finset.mem_range] at hk
+  rw [show 2 * m - 1 - k = m + (m - 1 - k) by omega, pow_add]
   ring
 
 include hu hv in
--- a sum of the form `∑_{j < n} v^j u^{n - 1 - j}` is positive
-private lemma geomSum_pos (hpos : 0 < u + v) {n : ℕ} (hn : 1 ≤ n) :
-    0 < ∑ j ∈ range n, v ^ j * u ^ (n - 1 - j) := by
-  have hnn : ∀ j ∈ range n, 0 ≤ v ^ j * u ^ (n - 1 - j) := fun j _ => by positivity
-  rcases lt_or_eq_of_le hu with hu' | hu'
-  · refine lt_of_lt_of_le ?_ (Finset.single_le_sum hnn (Finset.mem_range.2 (by omega : 0 < n)))
-    simp only [pow_zero, one_mul]
-    positivity
-  · have hv' : 0 < v := by linarith
-    refine lt_of_lt_of_le ?_ (Finset.single_le_sum hnn (Finset.mem_range.2 (by omega : n - 1 < n)))
-    rw [show n - 1 - (n - 1) = 0 by omega, pow_zero, mul_one]
-    positivity
+-- When u, v ≥ 0 and u + v > 0, at least one end term of this nonempty sum is positive.
+private lemma geomSum_pos (hpos : 0 < u + v) (hm : 1 ≤ m) :
+    0 < ∑ j ∈ range m, v ^ j * u ^ (m - 1 - j) := by
+  have hnn : ∀ j ∈ range m, 0 ≤ v ^ j * u ^ (m - 1 - j) := fun j _ => by positivity
+  rcases hu.lt_or_eq with hu' | hu'
+  · exact Finset.sum_pos' hnn ⟨0, Finset.mem_range.2 hm, by simpa using pow_pos hu' _⟩
+  · exact Finset.sum_pos' hnn ⟨m - 1, Finset.mem_range.2 (by omega), by
+      simpa using pow_pos (by linarith : 0 < v) _⟩
+
+include hu hv in
+private lemma botWeight_normalization (hpos : 0 < u + v) (hm : 1 ≤ m) :
+    0 < botWeight m u v 0 ∧ 0 < u ^ m + v ^ m ∧
+      botWeight m u v m / botWeight m u v 0 = v ^ m / (u ^ m + v ^ m) := by
+  obtain ⟨h0, hc⟩ := botWeight_zero_centre m u v
+  have hS := geomSum_pos hu hv hpos hm
+  have hF0 : 0 < botWeight m u v 0 := by
+    rw [botWeight, ← Finset.range_eq_Ico]
+    exact geomSum_pos hu hv hpos (m := 2 * m) (by omega)
+  refine ⟨hF0, ?_, ?_⟩
+  · rw [h0] at hF0
+    exact pos_of_mul_pos_left hF0 hS.le
+  · rw [hc, h0, mul_div_mul_right _ _ hS.ne']
 
 end Proofs
 
@@ -344,54 +286,23 @@ theorem leadLaw_stops_behind {m : ℕ} (hm : 1 ≤ m) {u v : ℝ} (hu : 0 ≤ u)
     (∀ᵐ ω ∂leadLaw m hu hv huv, stopTime m ω < ⊤) ∧
     (leadLaw m hu hv huv {ω | ∃ n : ℕ, stopTime m ω = n ∧ (ω n : ℕ) = 0}).toReal =
       v ^ m / (u ^ m + v ^ m) := by
-  have hT := fun x : Fin (2 * m + 1) => ae_hitting hu hv huv hpos x
+  have hT := ae_hitting (m := m) hu hv huv hpos
   refine ⟨hT ⟨m, by omega⟩, ?_⟩
-  have H := MathlibExt.Probability.FiniteMarkovChain.measure_hittingAfter_mem_unique
-    (leadChain m hu hv huv) (ends m) {i | (i : ℕ) = 0} (fun i hi => Or.inl hi) hT
-  dsimp only at H
-  obtain ⟨-, -, huniq⟩ := H
-  set F : ℕ → ℝ := fun i => ∑ j ∈ Ico i (2 * m), v ^ j * u ^ (2 * m - 1 - j) with hF
-  obtain ⟨h0, hc⟩ := botWeight_zero_centre m u v
-  have hS := geomSum_pos hu hv hpos hm
-  have hS2 : 0 < ∑ j ∈ range (2 * m), v ^ j * u ^ (2 * m - 1 - j) :=
-    geomSum_pos hu hv hpos (n := 2 * m) (by omega)
-  have hF0 : 0 < F 0 := by
-    simp only [hF]
-    rw [← Finset.range_eq_Ico]
-    exact hS2
-  have hg := huniq (fun i => F i / F 0) (fun x hx => ?_) (fun a ha => ?_)
-  · have key := congrFun hg ⟨m, by omega⟩
-    simp only at key
-    change ((markovChainMeasure (finiteChainKernel (leadChain m hu hv huv))
-        (Measure.dirac ⟨m, by omega⟩)) {ω | ∃ n : ℕ,
-          hittingAfter (fun k ω => ω k) (ends m) 0 ω = n ∧
-            ω n ∈ {i : Fin (2 * m + 1) | (i : ℕ) = 0}}).toReal = _
-    rw [← key]
-    have hm0 : 0 < u ^ m + v ^ m := by
-      have : 0 < (u ^ m + v ^ m) * ∑ j ∈ range m, v ^ j * u ^ (m - 1 - j) := by
-        rw [← h0]; exact hF0
-      exact pos_of_mul_pos_left this hS.le
-    simp only [hF]
-    rw [hc, h0]
-    field_simp
-  · have hx' : 0 < (x : ℕ) ∧ (x : ℕ) < 2 * m := by
-      simp only [ends, Set.mem_ofPred_eq, not_or] at hx
-      omega
-    rw [sum_prob_mul hu hv huv x hx'.1 hx'.2]
-    simp only
-    rw [show u * (F ((x : ℕ) + 1) / F 0) + v * (F ((x : ℕ) - 1) / F 0) +
-        (1 - u - v) * (F x / F 0) =
-        (u * F ((x : ℕ) + 1) + v * F ((x : ℕ) - 1) + (1 - u - v) * F x) / F 0 by ring]
-    rw [botWeight_harmonic m u v x hx'.1 hx'.2]
+  obtain ⟨hF0, -, hcentre⟩ := botWeight_normalization hu hv hpos hm
+  let f := fun i => botWeight m u v i / botWeight m u v 0
+  have H := (MathlibExt.Probability.FiniteMarkovChain.measure_hittingAfter_mem_unique
+    (leadChain m hu hv huv) (ends m) {i | (i : ℕ) = 0} (fun i hi => Or.inl hi) hT).2.2
+    (fun x => f x) (fun x hx => ?_) fun a ha => ?_
+  · exact (congrFun H ⟨m, by omega⟩).symm.trans hcentre
+  · obtain ⟨i, hxi, hi⟩ := exists_of_notMem_ends hx
+    rw [sum_prob_mul hu hv huv x hxi hi f, hxi]
+    unfold f
+    linear_combination (-1 / botWeight m u v 0) * botWeight_harmonic (u := u) (v := v) hi
   · rcases ha with ha | ha
-    · have hmem : a ∈ {i : Fin (2 * m + 1) | (i : ℕ) = 0} := ha
-      rw [Set.indicator_of_mem hmem]
-      simp only [ha, Pi.one_apply]
-      exact div_self hF0.ne'
-    · have hmem : a ∉ {i : Fin (2 * m + 1) | (i : ℕ) = 0} := by
-        simp only [Set.mem_ofPred_eq]; omega
-      rw [Set.indicator_of_notMem hmem]
-      simp only [ha, hF, Finset.Ico_self, Finset.sum_empty, zero_div]
+    · rw [Set.indicator_of_mem (show a ∈ {i : Fin (2 * m + 1) | (i : ℕ) = 0} from ha)]
+      simp [ha, f, hF0.ne']
+    · rw [Set.indicator_of_notMem (by simp only [Set.mem_ofPred_eq]; omega)]
+      simp [ha, f, botWeight]
 
 
 /-- **For $m \ge 1$ and $u, v \ge 0$ with $0 < u + v \le 1$, the mean number of pairs before one
@@ -417,83 +328,32 @@ theorem lintegral_stopTime {m : ℕ} (hm : 1 ≤ m) {u v : ℝ} (hu : 0 ≤ u) (
     (u ≠ v → (∫⁻ ω, (stopTime m ω : ENNReal) ∂leadLaw m hu hv huv).toReal =
       m * (u ^ m - v ^ m) / ((u - v) * (u ^ m + v ^ m))) ∧
     (u = v → (∫⁻ ω, (stopTime m ω : ENNReal) ∂leadLaw m hu hv huv).toReal = m ^ 2 / (u + v)) := by
-  have hT := fun x : Fin (2 * m + 1) => ae_hitting hu hv huv hpos x
-  have H := MathlibExt.Probability.FiniteMarkovChain.lintegral_hittingAfter_unique
-    (leadChain m hu hv huv) (ends m) hT
-  dsimp only at H
-  obtain ⟨hfin, -, -, huniq⟩ := H
-  refine ⟨hfin ⟨m, by omega⟩, fun huv' => ?_, fun huv' => ?_⟩
+  refine ⟨(MathlibExt.Probability.FiniteMarkovChain.lintegral_hittingAfter_unique
+    (leadChain m hu hv huv) (ends m) (ae_hitting hu hv huv hpos)).1 ⟨m, by omega⟩,
+    fun huv' => ?_, fun huv' => ?_⟩
   · -- `u ≠ v`: the candidate from the probability of stopping at the bottom
-    set F : ℕ → ℝ := fun i => ∑ j ∈ Ico i (2 * m), v ^ j * u ^ (2 * m - 1 - j) with hF
-    obtain ⟨h0, hc⟩ := botWeight_zero_centre m u v
-    have hS := geomSum_pos hu hv hpos hm
-    have hF0 : 0 < F 0 := by
-      simp only [hF]
-      rw [← Finset.range_eq_Ico]
-      exact geomSum_pos hu hv hpos (n := 2 * m) (by omega)
+    obtain ⟨hF0, hden, hcentre⟩ := botWeight_normalization hu hv hpos hm
     have hd : u - v ≠ 0 := sub_ne_zero.2 huv'
-    have hk := huniq (fun i => (2 * m * (1 - F i / F 0) - i) / (u - v)) (fun x hx => ?_)
-      (fun a ha => ?_)
-    · have key := congrFun hk ⟨m, by omega⟩
-      simp only at key
-      change (∫⁻ ω, ENat.toENNReal (hittingAfter (fun n (ω : ℕ → Fin (2 * m + 1)) => ω n)
-        (ends m) 0 ω) ∂markovChainMeasure (finiteChainKernel (leadChain m hu hv huv))
-          (Measure.dirac ⟨m, by omega⟩)).toReal = _
-      rw [← key]
-      have hm0 : 0 < u ^ m + v ^ m := by
-        have : 0 < (u ^ m + v ^ m) * ∑ j ∈ range m, v ^ j * u ^ (m - 1 - j) := by
-          rw [← h0]; exact hF0
-        exact pos_of_mul_pos_left this hS.le
-      simp only [hF]
-      rw [hc, h0]
+    rw [toReal_lintegral_stopTime hu hv huv hpos
+      (fun i => (2 * m * (1 - botWeight m u v i / botWeight m u v 0) - i) / (u - v))
+      (by simp [hF0.ne']) (by simp [botWeight]) fun i hi => ?_]
+    · rw [hcentre]
       field_simp
       ring
-    · have hx' : 0 < (x : ℕ) ∧ (x : ℕ) < 2 * m := by
-        simp only [ends, Set.mem_ofPred_eq, not_or] at hx
-        omega
-      rw [sum_prob_mul hu hv huv x hx'.1 hx'.2]
-      simp only
-      have hh : u * F ((x : ℕ) + 1) + v * F ((x : ℕ) - 1) + (1 - u - v) * F x = F x :=
-        botWeight_harmonic m u v x hx'.1 hx'.2
-      have hc1 : (((x : ℕ) + 1 : ℕ) : ℝ) = (x : ℝ) + 1 := by push_cast; ring
-      have hc2 : (((x : ℕ) - 1 : ℕ) : ℝ) = (x : ℝ) - 1 := by
-        rw [Nat.cast_sub (by omega)]; push_cast; ring
-      rw [hc1, hc2]
+    · have := botWeight_harmonic (u := u) (v := v) hi
+      push_cast
       field_simp
-      linear_combination (2 * (m : ℝ)) * hh
-    · rcases ha with ha | ha
-      · simp only [ha, CharP.cast_eq_zero, div_self hF0.ne', sub_self, mul_zero, zero_div]
-      · simp only [ha, hF, Finset.Ico_self, Finset.sum_empty, zero_div, sub_zero, mul_one]
-        push_cast
-        simp
+      linear_combination (2 * m : ℝ) * this
   · -- `u = v`: the parabola `i (2m - i) / (2u)`
     subst huv'
     have hu0 : 0 < u := by linarith
-    have hk := huniq (fun i => (i : ℝ) * (2 * m - i) / (2 * u)) (fun x hx => ?_) (fun a ha => ?_)
-    · have key := congrFun hk ⟨m, by omega⟩
-      simp only at key
-      change (∫⁻ ω, ENat.toENNReal (hittingAfter (fun n (ω : ℕ → Fin (2 * m + 1)) => ω n)
-        (ends m) 0 ω) ∂markovChainMeasure (finiteChainKernel (leadChain m hu hv huv))
-          (Measure.dirac ⟨m, by omega⟩)).toReal = _
-      rw [← key]
+    rw [toReal_lintegral_stopTime hu hv huv hpos (fun i => (i : ℝ) * (2 * m - i) / (2 * u))
+      (by simp) (by simp) fun i hi => ?_]
+    · field_simp
+      ring
+    · push_cast
       field_simp
       ring
-    · have hx' : 0 < (x : ℕ) ∧ (x : ℕ) < 2 * m := by
-        simp only [ends, Set.mem_ofPred_eq, not_or] at hx
-        omega
-      rw [sum_prob_mul hu hv huv x hx'.1 hx'.2]
-      simp only
-      have hc1 : (((x : ℕ) + 1 : ℕ) : ℝ) = (x : ℝ) + 1 := by push_cast; ring
-      have hc2 : (((x : ℕ) - 1 : ℕ) : ℝ) = (x : ℝ) - 1 := by
-        rw [Nat.cast_sub (by omega)]; push_cast; ring
-      rw [hc1, hc2]
-      field_simp
-      ring
-    · rcases ha with ha | ha
-      · simp [ha]
-      · simp only [ha]
-        push_cast
-        ring
 
 
 /-- **For $0 < q < p < 1$ and $0 < \delta < 1$: with the odds ratio $\theta = p(1 - q)/(q(1 - p))$,
