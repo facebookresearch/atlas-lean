@@ -222,50 +222,18 @@ theorem parallelLift_isBisimulation
     (hleft : (communicationLTS (Name := Name)).IsHomBisimulation leftRel)
     (hright : (communicationLTS (Name := Name)).IsHomBisimulation rightRel) :
     (communicationLTS (Name := Name)).IsHomBisimulation (ParallelLift leftRel rightRel) := by
-  intro source target hrel label
-  constructor
-  · intro next hstep
-    cases hrel with
-    | left hrel =>
-        obtain ⟨next', hnext', hrel'⟩ := (hleft hrel _).1 next hstep
-        exact ⟨next', hnext', .left hrel'⟩
-    | right hrel =>
-        obtain ⟨next', hnext', hrel'⟩ := (hright hrel _).1 next hstep
-        exact ⟨next', hnext', .right hrel'⟩
-    | parallel hleftRel hrightRel =>
-        cases hstep with
-        | parallelLeft step =>
-            obtain ⟨next', hnext', hrel'⟩ := (hleft hleftRel _).1 _ step
-            exact ⟨.parallel next' _, .parallelLeft hnext', .parallel hrel' hrightRel⟩
-        | parallelRight step =>
-            obtain ⟨next', hnext', hrel'⟩ := (hright hrightRel _).1 _ step
-            exact ⟨.parallel _ next', .parallelRight hnext', .parallel hleftRel hrel'⟩
-        | communicate leftStep rightStep syncs =>
-            obtain ⟨left', hleft', hleftRel'⟩ := (hleft hleftRel _).1 _ leftStep
-            obtain ⟨right', hright', hrightRel'⟩ := (hright hrightRel _).1 _ rightStep
-            exact ⟨.parallel left' right', .communicate hleft' hright' syncs,
-              .parallel hleftRel' hrightRel'⟩
-  · intro next hstep
-    cases hrel with
-    | left hrel =>
-        obtain ⟨next', hnext', hrel'⟩ := (hleft hrel _).2 next hstep
-        exact ⟨next', hnext', .left hrel'⟩
-    | right hrel =>
-        obtain ⟨next', hnext', hrel'⟩ := (hright hrel _).2 next hstep
-        exact ⟨next', hnext', .right hrel'⟩
-    | parallel hleftRel hrightRel =>
-        cases hstep with
-        | parallelLeft step =>
-            obtain ⟨next', hnext', hrel'⟩ := (hleft hleftRel _).2 _ step
-            exact ⟨.parallel next' _, .parallelLeft hnext', .parallel hrel' hrightRel⟩
-        | parallelRight step =>
-            obtain ⟨next', hnext', hrel'⟩ := (hright hrightRel _).2 _ step
-            exact ⟨.parallel _ next', .parallelRight hnext', .parallel hleftRel hrel'⟩
-        | communicate leftStep rightStep syncs =>
-            obtain ⟨left', hleft', hleftRel'⟩ := (hleft hleftRel _).2 _ leftStep
-            obtain ⟨right', hright', hrightRel'⟩ := (hright hrightRel _).2 _ rightStep
-            exact ⟨.parallel left' right', .communicate hleft' hright' syncs,
-              .parallel hleftRel' hrightRel'⟩
+  apply IsBisimulation.isSimulation_iff.mpr
+  refine ⟨parallelLift_isSimulation hleft.isSimulation hright.isSimulation, ?_⟩
+  have rev : flip (ParallelLift leftRel rightRel) =
+      ParallelLift (flip leftRel) (flip rightRel) := by
+    funext p q
+    apply propext
+    constructor <;> intro h <;> cases h with
+    | left h => exact ParallelLift.left h
+    | right h => exact ParallelLift.right h
+    | parallel h k => exact ParallelLift.parallel h k
+  rw [rev]
+  exact parallelLift_isSimulation hleft.flip_isSimulation hright.flip_isSimulation
 
 /-- **Parallel composition preserves strong bisimilarity.** For CCS processes $P_1$, $P_2$, $Q_1$,
 $Q_2$ with labels over a set of names: if $P_1$ and $P_2$ are strongly bisimilar and $Q_1$ and
@@ -276,10 +244,16 @@ theorem parallel_congr {left₁ left₂ right₁ right₂ : FiniteProcess (Label
     (hright : (communicationLTS (Name := Name)).HomBisimilarity right₁ right₂) :
     (communicationLTS (Name := Name)).HomBisimilarity
       (.parallel left₁ right₁) (.parallel left₂ right₂) := by
-  obtain ⟨leftRel, hleftRel, hleftBisim⟩ := hleft
-  obtain ⟨rightRel, hrightRel, hrightBisim⟩ := hright
-  exact ⟨ParallelLift leftRel rightRel, .parallel hleftRel hrightRel,
-    parallelLift_isBisimulation hleftBisim hrightBisim⟩
+  have hb := Bisimilarity.isBisimulation communicationLTS (communicationLTS (Name := Name))
+  exact ⟨_, .parallel hleft hright, parallelLift_isBisimulation hb hb⟩
+
+-- For prefix and choice, match each transition in both directions into bisimilarity itself.
+private theorem communication_bisimilar_of_step {p q : FiniteProcess (Label Name)}
+    (h : bisimulationStep communicationLTS communicationLTS communicationLTS.HomBisimilarity p q) :
+    communicationLTS.HomBisimilarity p q := by
+  have hfix := (bisimulationStep (communicationLTS (Name := Name)) communicationLTS).map_gfp
+  rw [bisimulationStep_gfp] at hfix
+  rwa [hfix] at h
 
 /-- **Prefix preserves strong bisimilarity in CCS with communication.** For every CCS label $a$ and
 all CCS processes $P$ and $Q$: if $P$ and $Q$ are strongly bisimilar in the labelled transition
@@ -289,24 +263,9 @@ theorem communication_prefix_congr (label : Label Name)
     (hcontinuation : (communicationLTS (Name := Name)).HomBisimilarity left right) :
     (communicationLTS (Name := Name)).HomBisimilarity
       (.prefix label left) (.prefix label right) := by
-  obtain ⟨relation, hrel, hbisim⟩ := hcontinuation
-  let lifted : FiniteProcess (Label Name) → FiniteProcess (Label Name) → Prop := fun p q =>
-    (p = .prefix label left ∧ q = .prefix label right) ∨ relation p q
-  refine ⟨lifted, Or.inl ⟨rfl, rfl⟩, ?_⟩
-  intro p q hpq action
-  constructor
-  · intro next hstep
-    rcases hpq with ⟨rfl, rfl⟩ | hpq
-    · cases hstep
-      exact ⟨right, .prefix _ _, Or.inr hrel⟩
-    · obtain ⟨q', hq', hpq'⟩ := (hbisim hpq action).1 next hstep
-      exact ⟨q', hq', Or.inr hpq'⟩
-  · intro next hstep
-    rcases hpq with ⟨rfl, rfl⟩ | hpq
-    · cases hstep
-      exact ⟨left, .prefix _ _, Or.inr hrel⟩
-    · obtain ⟨p', hp', hpq'⟩ := (hbisim hpq action).2 next hstep
-      exact ⟨p', hp', Or.inr hpq'⟩
+  apply communication_bisimilar_of_step
+  intro action
+  constructor <;> intro next hstep <;> cases hstep <;> exact ⟨_, .prefix _ _, hcontinuation⟩
 
 /-- **Choice preserves strong bisimilarity in CCS with communication.** For CCS processes $P_1$,
 $P_2$, $Q_1$, $Q_2$ with labels over a set of names: if $P_1$ and $P_2$ are strongly bisimilar and
@@ -317,42 +276,17 @@ theorem communication_choice_congr {left₁ left₂ right₁ right₂ : FinitePr
     (hright : (communicationLTS (Name := Name)).HomBisimilarity right₁ right₂) :
     (communicationLTS (Name := Name)).HomBisimilarity
       (.choice left₁ right₁) (.choice left₂ right₂) := by
-  obtain ⟨leftRel, hleftRel, hleftBisim⟩ := hleft
-  obtain ⟨rightRel, hrightRel, hrightBisim⟩ := hright
-  let lifted : FiniteProcess (Label Name) → FiniteProcess (Label Name) → Prop := fun p q =>
-    (∃ l₁ l₂ r₁ r₂, p = .choice l₁ r₁ ∧ q = .choice l₂ r₂ ∧
-      leftRel l₁ l₂ ∧ rightRel r₁ r₂) ∨ leftRel p q ∨ rightRel p q
-  refine ⟨lifted, Or.inl ⟨_, _, _, _, rfl, rfl, hleftRel, hrightRel⟩, ?_⟩
-  intro p q hpq action
+  apply communication_bisimilar_of_step
+  intro action
   constructor
   · intro next hstep
-    rcases hpq with ⟨l₁, l₂, r₁, r₂, rfl, rfl, hl, hr⟩ | hpq
-    · change CommunicationStep (.choice l₁ r₁) action next at hstep
-      rw [communication_choice_step_iff] at hstep
-      rcases hstep with hstep | hstep
-      · obtain ⟨next', hnext', hrel'⟩ := (hleftBisim hl action).1 next hstep
-        exact ⟨next', .choiceLeft hnext', Or.inr (Or.inl hrel')⟩
-      · obtain ⟨next', hnext', hrel'⟩ := (hrightBisim hr action).1 next hstep
-        exact ⟨next', .choiceRight hnext', Or.inr (Or.inr hrel')⟩
-    · rcases hpq with hpq | hpq
-      · obtain ⟨next', hnext', hrel'⟩ := (hleftBisim hpq action).1 next hstep
-        exact ⟨next', hnext', Or.inr (Or.inl hrel')⟩
-      · obtain ⟨next', hnext', hrel'⟩ := (hrightBisim hpq action).1 next hstep
-        exact ⟨next', hnext', Or.inr (Or.inr hrel')⟩
+    cases hstep with
+    | choiceLeft h => exact (hleft.follow_fst h).imp fun _ h' => ⟨.choiceLeft h'.1, h'.2⟩
+    | choiceRight h => exact (hright.follow_fst h).imp fun _ h' => ⟨.choiceRight h'.1, h'.2⟩
   · intro next hstep
-    rcases hpq with ⟨l₁, l₂, r₁, r₂, rfl, rfl, hl, hr⟩ | hpq
-    · change CommunicationStep (.choice l₂ r₂) action next at hstep
-      rw [communication_choice_step_iff] at hstep
-      rcases hstep with hstep | hstep
-      · obtain ⟨next', hnext', hrel'⟩ := (hleftBisim hl action).2 next hstep
-        exact ⟨next', .choiceLeft hnext', Or.inr (Or.inl hrel')⟩
-      · obtain ⟨next', hnext', hrel'⟩ := (hrightBisim hr action).2 next hstep
-        exact ⟨next', .choiceRight hnext', Or.inr (Or.inr hrel')⟩
-    · rcases hpq with hpq | hpq
-      · obtain ⟨next', hnext', hrel'⟩ := (hleftBisim hpq action).2 next hstep
-        exact ⟨next', hnext', Or.inr (Or.inl hrel')⟩
-      · obtain ⟨next', hnext', hrel'⟩ := (hrightBisim hpq action).2 next hstep
-        exact ⟨next', hnext', Or.inr (Or.inr hrel')⟩
+    cases hstep with
+    | choiceLeft h => exact (hleft.follow_snd h).imp fun _ h' => ⟨.choiceLeft h'.1, h'.2⟩
+    | choiceRight h => exact (hright.follow_snd h).imp fun _ h' => ⟨.choiceRight h'.1, h'.2⟩
 
 theorem equationClosure_isCommunicationBisimulation
     {equation : FiniteProcess (Label Name) → FiniteProcess (Label Name) → Prop}
@@ -363,16 +297,9 @@ theorem equationClosure_isCommunicationBisimulation
       equation left right → CommunicationStep right label next →
         ∃ next', CommunicationStep left label next' ∧ EquationClosure equation next' next) :
     (communicationLTS (Name := Name)).IsHomBisimulation (EquationClosure equation) := by
-  intro left right hrel label
-  constructor
-  · intro next hstep
-    rcases hrel with rfl | hrel
-    · exact ⟨next, hstep, Or.inl rfl⟩
-    · exact hforward hrel hstep
-  · intro next hstep
-    rcases hrel with rfl | hrel
-    · exact ⟨next, hstep, Or.inl rfl⟩
-    · exact hbackward hrel hstep
+  rintro left right (rfl | hrel) label
+  · exact ⟨fun next h => ⟨next, h, .inl rfl⟩, fun next h => ⟨next, h, .inl rfl⟩⟩
+  · exact ⟨fun _ h => hforward hrel h, fun _ h => hbackward hrel h⟩
 
 /-- **Parallel composition is commutative up to strong bisimilarity.** For all CCS processes $P$
 and $Q$ with labels over a set of names, $P \mid Q$ and $Q \mid P$ are strongly bisimilar in the
@@ -384,36 +311,16 @@ theorem parallel_comm (left right : FiniteProcess (Label Name)) :
     ∃ l r, p = .parallel l r ∧ q = .parallel r l
   refine ⟨EquationClosure equation, Or.inr ⟨left, right, rfl, rfl⟩,
     equationClosure_isCommunicationBisimulation ?_ ?_⟩
-  · rintro p q label next ⟨l, r, rfl, rfl⟩ hstep
+  all_goals
+    rintro p q label next ⟨l, r, rfl, rfl⟩ hstep
     cases hstep with
-    | parallelLeft step =>
-        exact ⟨.parallel r _, .parallelRight step,
-          Or.inr ⟨_, _, rfl, rfl⟩⟩
-    | parallelRight step =>
-        exact ⟨.parallel _ l, .parallelLeft step,
-          Or.inr ⟨_, _, rfl, rfl⟩⟩
+    | parallelLeft step => exact ⟨_, .parallelRight step, .inr ⟨_, _, rfl, rfl⟩⟩
+    | parallelRight step => exact ⟨_, .parallelLeft step, .inr ⟨_, _, rfl, rfl⟩⟩
     | communicate leftStep rightStep syncs =>
-        obtain ⟨rfl, complementary⟩ := Label.synchronize_eq_some_iff.mp syncs
-        exact ⟨.parallel _ _,
-          .communicate rightStep leftStep
-            (Label.synchronize_eq_some_iff.mpr
-              ⟨rfl, Label.complementary_symm complementary⟩),
-          Or.inr ⟨_, _, rfl, rfl⟩⟩
-  · rintro p q label next ⟨l, r, rfl, rfl⟩ hstep
-    cases hstep with
-    | parallelLeft step =>
-        exact ⟨.parallel l _, .parallelRight step,
-          Or.inr ⟨_, _, rfl, rfl⟩⟩
-    | parallelRight step =>
-        exact ⟨.parallel _ r, .parallelLeft step,
-          Or.inr ⟨_, _, rfl, rfl⟩⟩
-    | communicate leftStep rightStep syncs =>
-        obtain ⟨rfl, complementary⟩ := Label.synchronize_eq_some_iff.mp syncs
-        exact ⟨.parallel _ _,
-          .communicate rightStep leftStep
-            (Label.synchronize_eq_some_iff.mpr
-              ⟨rfl, Label.complementary_symm complementary⟩),
-          Or.inr ⟨_, _, rfl, rfl⟩⟩
+      obtain ⟨rfl, hc⟩ := Label.synchronize_eq_some_iff.mp syncs
+      exact ⟨_, .communicate rightStep leftStep
+        (Label.synchronize_eq_some_iff.mpr ⟨rfl, Label.complementary_symm hc⟩),
+        .inr ⟨_, _, rfl, rfl⟩⟩
 
 /-- **The inactive process is a left unit for parallel composition.** Let the names form a type
 with decidable equality. For every CCS process $P$ over input, output and silent labels on these
