@@ -246,40 +246,19 @@ theorem jcx_cross_not_isCycles : ¬ jcx_cross_G.IsCycles := by
     rw [Set.ncard_eq_toFinset_card']; decide] at h2
   exact absurd h2 (by decide)
 
+/-- Let `V` be a finite type and let the adjacency of the graph `K` on `V` be given by the Boolean
+relation `r` (hypothesis `h`). Then the neighbour set of a vertex `v` has as many elements as the
+finite set of all `w` for which `r v w` is true. -/
+private theorem ncard_neighborSet_eq_card_filter {V : Type*} [Fintype V] {K : SimpleGraph V}
+    {r : V → V → Bool} (h : ∀ i j, K.Adj i j ↔ r i j) (v : V) :
+    (K.neighborSet v).ncard = ({w | r v w} : Finset V).card := by
+  rw [← Set.ncard_coe_finset]
+  congr 1; ext w; simp [h]
+
 theorem jcx_cross_isEven : jcx_IsEven jcx_cross_G := by
   intro v
-  rw [Nat.card_coe_set_eq]
-  have key : (jcx_cross_G.neighborSet v).ncard = 2 ∨ (jcx_cross_G.neighborSet v).ncard = 4 := by
-    fin_cases v
-    · left; rw [show jcx_cross_G.neighborSet ⟨0, by omega⟩ = {1, 3} by
-        ext j; rw [SimpleGraph.mem_neighborSet, jcx_cross_G_adj]; fin_cases j <;>
-            simp [jcx_cross_rel]]
-      exact Set.ncard_pair (by decide)
-    · left; rw [show jcx_cross_G.neighborSet ⟨1, by omega⟩ = {0, 2} by
-        ext j; rw [SimpleGraph.mem_neighborSet, jcx_cross_G_adj]; fin_cases j <;>
-            simp [jcx_cross_rel]]
-      exact Set.ncard_pair (by decide)
-    · right; rw [show jcx_cross_G.neighborSet ⟨2, by omega⟩ = {1, 3, 4, 6} by
-        ext j; rw [SimpleGraph.mem_neighborSet, jcx_cross_G_adj]; fin_cases j <;>
-            simp [jcx_cross_rel]]
-      rw [Set.ncard_eq_toFinset_card']; decide
-    · left; rw [show jcx_cross_G.neighborSet ⟨3, by omega⟩ = {2, 0} by
-        ext j; rw [SimpleGraph.mem_neighborSet, jcx_cross_G_adj]; fin_cases j <;>
-            simp [jcx_cross_rel]]
-      exact Set.ncard_pair (by decide)
-    · left; rw [show jcx_cross_G.neighborSet ⟨4, by omega⟩ = {2, 5} by
-        ext j; rw [SimpleGraph.mem_neighborSet, jcx_cross_G_adj]; fin_cases j <;>
-            simp [jcx_cross_rel]]
-      exact Set.ncard_pair (by decide)
-    · left; rw [show jcx_cross_G.neighborSet ⟨5, by omega⟩ = {4, 6} by
-        ext j; rw [SimpleGraph.mem_neighborSet, jcx_cross_G_adj]; fin_cases j <;>
-            simp [jcx_cross_rel]]
-      exact Set.ncard_pair (by decide)
-    · left; rw [show jcx_cross_G.neighborSet ⟨6, by omega⟩ = {5, 2} by
-        ext j; rw [SimpleGraph.mem_neighborSet, jcx_cross_G_adj]; fin_cases j <;>
-            simp [jcx_cross_rel]]
-      exact Set.ncard_pair (by decide)
-  rcases key with h | h <;> rw [h] <;> decide
+  rw [Nat.card_coe_set_eq, ncard_neighborSet_eq_card_filter jcx_cross_G_adj, Nat.even_iff]
+  revert v; decide
 
 /-- The 4-cycle of the upper square, based at the shared vertex. -/
 def jcx_cross_cycB : jcx_cross_G.Walk 2 2 :=
@@ -330,23 +309,9 @@ theorem jcx_cross_cycB_iso : ∀ u ∈ jcx_cross_cycB.support, u ≠ 2 →
     | (revert hadj; fin_cases w <;> simp [jcx_cross_A_rel])
 
 theorem jcx_cross_A_isCycles : jcx_cross_A.IsCycles := by
-  intro v hv
-  rw [Set.ncard_eq_two]
-  fin_cases v
-  · exact ⟨1, 3, by decide,
-      by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet, jcx_cross_A_rel]⟩
-  · exact ⟨0, 2, by decide,
-      by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet, jcx_cross_A_rel]⟩
-  · exact ⟨1, 3, by decide,
-      by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet, jcx_cross_A_rel]⟩
-  · exact ⟨0, 2, by decide,
-      by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet, jcx_cross_A_rel]⟩
-  · exfalso; obtain ⟨w, hw⟩ := hv; rw [SimpleGraph.mem_neighborSet, jcx_cross_A_adj] at hw
-    revert hw; fin_cases w <;> simp [jcx_cross_A_rel]
-  · exfalso; obtain ⟨w, hw⟩ := hv; rw [SimpleGraph.mem_neighborSet, jcx_cross_A_adj] at hw
-    revert hw; fin_cases w <;> simp [jcx_cross_A_rel]
-  · exfalso; obtain ⟨w, hw⟩ := hv; rw [SimpleGraph.mem_neighborSet, jcx_cross_A_adj] at hw
-    revert hw; fin_cases w <;> simp [jcx_cross_A_rel]
+  intro v
+  rw [← Set.ncard_pos, ncard_neighborSet_eq_card_filter jcx_cross_A_adj]
+  revert v; decide
 
 theorem jcx_cross_isEvenPeelable : jcx_IsEvenPeelable jcx_cross_G := by
   refine jcx_IsEvenPeelable.cycle jcx_cross_isEven jcx_cross_cycB jcx_cross_cycB_isCycle
