@@ -10,11 +10,13 @@ Consider the [Turing machines with a left-end marker](turing-machines-with-a-lef
 ## Proof depends on
 
 - [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [Compiling a two-sided tape and its input for a machine with a left-end marker](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/compiling-a-two-sided-tape-for-the-write-or-move-marker-model.md): the source machine is fixed and the word is encoded in the target's initialization states.
+- [Mapping reductions computed by multi-stack machines](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 - [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
-## Expansion
+## Remarks
 
-The page [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md) gives a single-tape machine $M$, whose tape is infinite in both directions, such that no multi-stack machine decides on which input words $M$ halts. A good expansion adds a page, from a source that settles it, reducing the halting problem of that machine to halting with empty input of machines with a left-end marker.
+The source's claims beyond the statement above.
 
 The source uses the undecidability of halting with empty input for its machines (its problem HALTING, which it lists as $\Sigma^0_1$-hard), and of divergence with empty input (NON-HALTING, $\Pi^0_1$-hard), citing a textbook for both.
 
