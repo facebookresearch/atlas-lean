@@ -12,7 +12,6 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 public import MathlibExt.Combinatorics.Matching.BergeLemma
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
 import MathlibExt.Combinatorics.Matching.ShortAugmentingPath
 import MathlibExt.Combinatorics.HopcroftKarpAugmentingPathsLengthAddCardInterLe
 
@@ -67,90 +66,46 @@ private lemma augmenting_disjoint_symmDiff {V : Type*} [DecidableEq V]
     (hd : List.Disjoint q.support p.support) :
     IsAugmentingWalk (M ∆ p.edges.toFinset) q := by
   classical
-  have off (x : V) (hx : x ∈ q.support) (e : Sym2 V)
-      (he : e ∈ p.edges.toFinset) : x ∉ e := by
-    intro hxe
-    exact hd hx (p.mem_support_of_mem_edges (List.mem_toFinset.mp he) hxe)
-  have mem (e : Sym2 V) (he : e ∈ q.edges) :
+  have mem (e : Sym2 V) (x : V) (hx : x ∈ q.support) (hxe : x ∈ e) :
       e ∈ M ∆ p.edges.toFinset ↔ e ∈ M := by
-    have hn : e ∉ p.edges.toFinset := fun hp =>
-      off e.out.1 (q.mem_support_of_mem_edges he e.out_fst_mem) e hp e.out_fst_mem
+    have hn : e ∉ p.edges.toFinset := fun he =>
+      hd hx (p.mem_support_of_mem_edges (List.mem_toFinset.mp he) hxe)
     simp [Finset.mem_symmDiff, hn]
-  refine ⟨hq.1, hq.2.1, ?_, ?_, ?_, hq.2.2.2.2.2⟩
-  · intro e he
-    rcases Finset.mem_symmDiff.mp he with he | he
-    · exact hq.2.2.1 e he.1
-    · exact off u q.start_mem_support e he.1
-  · intro e he
-    rcases Finset.mem_symmDiff.mp he with he | he
-    · exact hq.2.2.2.1 e he.1
-    · exact off v q.end_mem_support e he.1
-  · exact hq.2.2.2.2.1.imp_of_mem_imp fun e f he hf h => by
-      simpa only [mem e he, mem f hf] using h
-
-private lemma unmatched_edge_at_support {V : Type*}
-    {G : SimpleGraph V} (M : Finset (Sym2 V)) {a b : V} (p : G.Walk a b)
-    (hpos : 0 < p.length)
-    (hfirst : ∀ e, p.edges.head? = some e → e ∉ M)
-    (hend : ∀ e ∈ M, b ∉ e)
-    (hchain : List.IsChain (fun e f => (e ∈ M) ≠ (f ∈ M)) p.edges) :
-    ∀ x ∈ p.support, ∃ e ∈ p.edges, e ∉ M ∧ x ∈ e := by
-  cases p with
-  | nil => simp at hpos
-  | @cons a c b hac r =>
-    have hacM : s(a, c) ∉ M := hfirst _ rfl
-    cases r with
-    | nil =>
-      intro x hx
-      refine ⟨s(a, b), by simp, hacM, ?_⟩
-      simpa only [SimpleGraph.Walk.support_cons, SimpleGraph.Walk.support_nil,
-        List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false, Sym2.mem_iff] using hx
-    | @cons c d b hcd t =>
-      have hc : (s(a, c) ∈ M) ≠ (s(c, d) ∈ M) :=
-        (List.isChain_cons_cons.mp hchain).1
-      have hcdM : s(c, d) ∈ M := by
-        by_contra h
-        exact hc (propext (iff_of_false hacM h))
-      have htpos : 0 < t.length := by
-        cases t with
-        | nil => exact False.elim (hend _ hcdM (Sym2.mem_mk_right _ _))
-        | cons h r => simp
-      have htchain := hchain.of_cons.of_cons
-      have htfirst : ∀ e, t.edges.head? = some e → e ∉ M := by
-        cases t with
-        | nil => simp
-        | cons h r =>
-          intro e he
-          have heq : e = s(d, _) := Option.some.inj he.symm
-          subst e
-          have hrel := (List.isChain_cons_cons.mp hchain.of_cons).1
-          intro hm
-          exact hrel (propext (iff_of_true hcdM hm))
-      intro x hx
-      simp only [SimpleGraph.Walk.support_cons, List.mem_cons] at hx
-      rcases hx with rfl | rfl | hx
-      · exact ⟨s(x, c), by simp, hacM, Sym2.mem_mk_left _ _⟩
-      · exact ⟨s(a, x), by simp, hacM, Sym2.mem_mk_right _ _⟩
-      · obtain ⟨e, he, hm, hx⟩ := unmatched_edge_at_support M t htpos htfirst hend htchain x hx
-        exact ⟨e, by simp [he], hm, hx⟩
-termination_by p.length
+  have mem' (e : Sym2 V) (he : e ∈ q.edges) : e ∈ M ∆ p.edges.toFinset ↔ e ∈ M :=
+    mem e _ (q.mem_support_of_mem_edges he e.out_fst_mem) e.out_fst_mem
+  refine ⟨hq.1, hq.2.1,
+    fun e he hu => hq.2.2.1 e ((mem e u q.start_mem_support hu).mp he) hu,
+    fun e he hv => hq.2.2.2.1 e ((mem e v q.end_mem_support hv).mp he) hv, ?_, hq.2.2.2.2.2⟩
+  exact hq.2.2.2.2.1.imp_of_mem_imp fun e f he hf h => by
+    simpa only [mem' e he, mem' f hf] using h
 
 private lemma augmenting_support_covered {V : Type*} [DecidableEq V]
     {G : SimpleGraph V} (M : Finset (Sym2 V)) {a b : V} (p : G.Walk a b)
     (hp : IsAugmentingWalk M p) :
     ∀ x ∈ p.support, ∃ e ∈ p.edges, e ∈ M ∆ p.edges.toFinset ∧ x ∈ e := by
-  have hfirst : ∀ e, p.edges.head? = some e → e ∉ M := by
-    cases p with
-    | nil => simp
-    | cons h r =>
-      intro e he hm
-      have heq := Option.some.inj he
-      subst e
-      exact hp.2.2.1 _ hm (Sym2.mem_mk_left _ _)
+  obtain ⟨-, -, hu, hv, hchain, hpos⟩ := hp
   intro x hx
-  obtain ⟨e, he, hm, hxe⟩ :=
-    unmatched_edge_at_support M p hp.2.2.2.2.2 hfirst hp.2.2.2.1 hp.2.2.2.2.1 x hx
-  exact ⟨e, he, Finset.mem_symmDiff.mpr (Or.inr ⟨List.mem_toFinset.mpr he, hm⟩), hxe⟩
+  suffices h : ∃ e ∈ p.edges, e ∉ M ∧ x ∈ e by
+    obtain ⟨e, he, hm, hxe⟩ := h
+    exact ⟨e, he, Finset.mem_symmDiff.mpr (Or.inr ⟨List.mem_toFinset.mpr he, hm⟩), hxe⟩
+  by_contra! h
+  obtain ⟨i, rfl, hi⟩ := SimpleGraph.Walk.mem_support_iff_exists_getVert.mp hx
+  have hlen := p.length_edges
+  have hmem (j : ℕ) (hj : j < p.edges.length) (hx : p.getVert i ∈ p.edges[j]) :
+      p.edges[j] ∈ M := by
+    by_contra hm
+    exact h _ (List.getElem_mem hj) hm hx
+  cases i with
+  | zero =>
+    have h0 : p.getVert 0 ∈ p.edges[0] := by simp [p.getElem_edges]
+    exact hu _ (hmem 0 (by omega) h0) (by simpa using h0)
+  | succ i =>
+    have hl : p.getVert (i + 1) ∈ p.edges[i] := by simp [p.getElem_edges]
+    have hlM := hmem i (by omega) hl
+    by_cases hnext : i + 1 < p.edges.length
+    · exact hchain.getElem i hnext
+        (propext (iff_of_true hlM (hmem (i + 1) hnext (by simp [p.getElem_edges]))))
+    · exact hv _ hlM (by simpa [p.getVert_of_length_le (by omega : p.length ≤ i + 1)] using hl)
 
 private lemma disjoint_support_of_disjoint_edges {V : Type*} [DecidableEq V]
     {G : SimpleGraph V} (M : Finset (Sym2 V))
@@ -235,12 +190,9 @@ private lemma augment_family {V I : Type*} [Finite V] [DecidableEq V]
     obtain ⟨hTG, hT, hcard, hrest, hafter⟩ := ih
     have hjp := hrest j hj
     have hnew := hjp.1.symmDiff_isMatching hTG hT
-    have hdis : Disjoint (paths j).2.2.edges.toFinset U := by
-      apply Finset.disjoint_left.mpr
-      intro e he hf
-      obtain ⟨i, hi, hei⟩ := Finset.mem_biUnion.mp hf
-      exact Finset.disjoint_left.mp
-        (disjoint_edges_of_support _ _ (hd j i (by intro h; exact hj (h ▸ hi)))) he hei
+    have hdis : Disjoint (paths j).2.2.edges.toFinset U :=
+      (Finset.disjoint_biUnion_right _ _ _).mpr fun i hi =>
+        disjoint_edges_of_support _ _ (hd j i fun h => hj (h ▸ hi))
     have hEq : M ∆ (insert j s).biUnion (fun i => (paths i).2.2.edges.toFinset) =
         T ∆ (paths j).2.2.edges.toFinset := by
       rw [Finset.biUnion_insert, ← Finset.symmDiff_eq_union hdis,
@@ -257,35 +209,24 @@ private lemma augment_family {V I : Type*} [Finite V] [DecidableEq V]
       refine ⟨augmenting_disjoint_symmDiff T (paths j).2.2 (paths i).2.2
         (hrest i his).1 (hd i j hij), ?_⟩
       intro u v q hq
-      have h := (shortest_after_single G T hTG hT (paths j).2.2 q hjp hq).1
-      rw [hlength j] at h
-      rw [hlength i]
-      exact h
+      simpa only [hlength] using
+        (shortest_after_single G T hTG hT (paths j).2.2 q hjp hq).1
     · intro u v q hq
       obtain ⟨hlen, hequal⟩ := shortest_after_single G T hTG hT (paths j).2.2 q hjp hq
       refine ⟨by simpa only [hlength j] using hlen, ?_⟩
       intro hqeq
       obtain ⟨hqT, hqj⟩ := hequal (hqeq.trans (hlength j).symm)
       obtain ⟨hqM, hqs⟩ := (hafter u v q hqT).2 hqeq
-      refine ⟨hqM, ?_⟩
-      intro i hi
-      rcases Finset.mem_insert.mp hi with rfl | hi
-      · exact hqj
-      · exact hqs i hi
+      exact ⟨hqM, (Finset.forall_mem_insert _ _ _).mpr ⟨hqj, hqs⟩⟩
 
 private lemma exists_shortest {V : Type*} {G : SimpleGraph V} (M : Finset (Sym2 V))
     (h : ∃ u v : V, ∃ p : G.Walk u v, IsAugmentingWalk M p) :
     ∃ u v : V, ∃ p : G.Walk u v, IsShortestAugmentingWalk M p := by
-  classical
-  let P (n : ℕ) := ∃ u v : V, ∃ p : G.Walk u v, IsAugmentingWalk M p ∧ p.length = n
-  have hex : ∃ n, P n := by
-    obtain ⟨u, v, p, hp⟩ := h
-    exact ⟨p.length, u, v, p, hp, rfl⟩
-  obtain ⟨u, v, p, hp, hlen⟩ := Nat.find_spec hex
-  refine ⟨u, v, p, hp, ?_⟩
-  intro a b q hq
-  rw [hlen]
-  exact Nat.find_min' hex ⟨a, b, q, hq, rfl⟩
+  obtain ⟨u, v, p, hp⟩ := h
+  obtain ⟨⟨u, v, p⟩, hp, hmin⟩ :=
+    (measure fun x : (u : V) × (v : V) × G.Walk u v => x.2.2.length).wf.has_min
+      {x | IsAugmentingWalk M x.2.2} ⟨⟨u, v, p⟩, hp⟩
+  exact ⟨u, v, p, hp, fun a b q hq => not_lt.mp (hmin ⟨a, b, q⟩ hq)⟩
 
 private lemma phase_strict {V : Type*} [Finite V] [DecidableEq V]
     (G : SimpleGraph V) (M M' : Finset (Sym2 V))
@@ -338,11 +279,8 @@ private lemma augmenting_length_odd {V : Type*}
   classical
   let E := p.edges.toFinset
   have hcard := (hp.symmDiff_isMatching hMG hM).2.2
-  have hd : Disjoint (M \ E) (E \ M) := Finset.disjoint_left.mpr (by
-    intro e he hf
-    exact (Finset.mem_sdiff.mp hf).2 (Finset.mem_sdiff.mp he).1)
   change ((M \ E) ∪ (E \ M)).card = M.card + 1 at hcard
-  rw [Finset.card_union_of_disjoint hd] at hcard
+  rw [Finset.card_union_of_disjoint disjoint_sdiff_sdiff] at hcard
   have hm := Finset.card_sdiff_add_card_inter M E
   have he := Finset.card_sdiff_add_card_inter E M
   rw [Finset.inter_comm E M] at he
@@ -358,36 +296,19 @@ private lemma finish_from {α : Type*} (M : ℕ → Finset α) (s : ℕ)
     (hstop : ∀ i, (M i).card = s → M (i + 1) = M i) (r : ℕ) :
     ∃ t, r ≤ t ∧ t ≤ r + (s - (M r).card) ∧ (M t).card = s ∧
       ∀ i, t ≤ i → M i = M t := by
-  have hex : ∃ d ≤ s - (M r).card, (M (r + d)).card = s := by
-    by_contra! hne
-    have hgrow : ∀ d, d ≤ s - (M r).card → (M r).card + d ≤ (M (r + d)).card := by
-      intro d
-      induction d with
-      | zero => simp
-      | succ d ih =>
-        intro hd
-        have hdi : d ≤ s - (M r).card := by omega
-        have hi := ih hdi
-        have hlt : (M (r + d)).card < s := by
-          have hb := hbound (r + d)
-          have hn := hne d hdi
-          omega
-        have hs := hstep (r + d) hlt
-        rw [Nat.add_assoc] at hs
-        omega
-    have hg := hgrow (s - (M r).card) (Nat.le_refl _)
-    have hb := hbound (r + (s - (M r).card))
-    have hr := hbound r
-    have hn := hne (s - (M r).card) (Nat.le_refl _)
-    omega
-  obtain ⟨d, hd, heq⟩ := hex
-  refine ⟨r + d, by omega, by omega, heq, ?_⟩
-  intro i hi
-  induction i, hi using Nat.le_induction with
-  | base => rfl
-  | succ i hi ih =>
-    have hc : (M i).card = s := by rw [ih]; exact heq
-    exact (hstop i hc).trans ih
+  have hstay (t : ℕ) (ht : (M t).card = s) : ∀ i, t ≤ i → M i = M t := by
+    intro i hi
+    induction i, hi using Nat.le_induction with
+    | base => rfl
+    | succ i _ ih => exact (hstop i (by rw [ih, ht])).trans ih
+  induction hd : s - (M r).card using Nat.strong_induction_on generalizing r with
+  | _ d ih =>
+    have hb := hbound r
+    by_cases hr : (M r).card = s
+    · exact ⟨r, le_rfl, by omega, hr, hstay r hr⟩
+    · have hs := hstep r (by omega)
+      obtain ⟨t, hrt, ht, h⟩ := ih _ (by omega) (r + 1) rfl
+      exact ⟨t, by omega, by omega, h⟩
 
 private lemma run_length {V : Type*} [Finite V] [DecidableEq V]
     (G : SimpleGraph V) (M : ℕ → Finset (Sym2 V))
@@ -416,49 +337,25 @@ private lemma deficit_bound (s m : ℕ) (hm : m ≤ s)
     s - m ≤ Nat.floor (Real.sqrt (s : ℝ)) := by
   have hmul : Nat.ceil (Real.sqrt (s : ℝ)) * (s - m) ≤ m :=
     (Nat.mul_le_mul_right _ hdiv).trans (Nat.div_mul_le_self m (s - m))
-  have hsum : m + (s - m) = s := by omega
-  have hr := Nat.le_ceil (Real.sqrt (s : ℝ))
-  have hsqrt := Real.sq_sqrt (Nat.cast_nonneg s : (0 : ℝ) ≤ s)
-  have hnonneg := Real.sqrt_nonneg (s : ℝ)
-  have hreal : (Nat.ceil (Real.sqrt (s : ℝ)) : ℝ) * ((s - m : ℕ) : ℝ) ≤ m := by
-    exact_mod_cast hmul
-  have hsumreal : (m : ℝ) + ((s - m : ℕ) : ℝ) = s := by exact_mod_cast hsum
-  apply Nat.le_floor
-  by_contra! hlt
-  have hprod := mul_nonneg (sub_nonneg.mpr hr)
-    (Nat.cast_nonneg (s - m) : (0 : ℝ) ≤ (s - m : ℕ))
-  have hprod' := mul_nonneg hnonneg (sub_nonneg.mpr hlt.le)
-  nlinarith
+  have hceil : s ≤ Nat.ceil (Real.sqrt (s : ℝ)) ^ 2 := by
+    exact_mod_cast (Real.sqrt_le_left (Nat.cast_nonneg _)).mp (Nat.le_ceil (Real.sqrt (s : ℝ)))
+  rw [Real.nat_floor_real_sqrt_eq_nat_sqrt, Nat.le_sqrt]
+  rcases le_total (s - m) (Nat.ceil (Real.sqrt (s : ℝ))) with h | h
+  · exact ((Nat.mul_le_mul_right _ h).trans hmul).trans hm
+  · have hsm : s ≤ m := (hceil.trans (by rw [sq]; exact Nat.mul_le_mul_left _ h)).trans hmul
+    simp [Nat.sub_eq_zero_of_le hsm]
 
 private lemma vertex_phase_bound (s n t : ℕ) (hsize : 2 * s ≤ n) (hts : t ≤ s)
     (ht : (t : ℝ) ≤ 2 * Real.sqrt (s : ℝ) + 1) :
     (t : ℝ) ≤ 2 * Real.sqrt (n : ℝ) := by
   have hs := Real.sqrt_nonneg (s : ℝ)
-  have hn := Real.sqrt_nonneg (n : ℝ)
   have hss := Real.sq_sqrt (Nat.cast_nonneg s : (0 : ℝ) ≤ s)
-  have hnn := Real.sq_sqrt (Nat.cast_nonneg n : (0 : ℝ) ≤ n)
   have hsize' : 2 * (s : ℝ) ≤ n := by exact_mod_cast hsize
   have hts' : (t : ℝ) ≤ s := by exact_mod_cast hts
-  by_cases hsmall : s ≤ 1
-  · by_cases htzero : t = 0
-    · subst t; simp
-    · have hsone : s = 1 := by omega
-      have htone : t = 1 := by omega
-      subst s; subst t
-      simp only [Nat.cast_one, mul_one] at hsize'
-      have h1 := Real.sqrt_le_sqrt (by linarith : (1 : ℝ) ≤ n)
-      rw [Real.sqrt_one] at h1
-      norm_num only [Nat.cast_one]
-      linarith
-  · have hslarge : (2 : ℝ) ≤ s := by exact_mod_cast (by omega : 2 ≤ s)
-    have hx : (5 / 4 : ℝ) ≤ Real.sqrt (s : ℝ) := by nlinarith
-    have hpoly := mul_nonneg (sub_nonneg.mpr hx) (by linarith :
-      (0 : ℝ) ≤ Real.sqrt (s : ℝ) + 1 / 4)
-    have hsq : (2 * Real.sqrt (s : ℝ) + 1) ^ 2 ≤ (2 * Real.sqrt (n : ℝ)) ^ 2 := by
-      nlinarith
-    have hle : 2 * Real.sqrt (s : ℝ) + 1 ≤ 2 * Real.sqrt (n : ℝ) := by
-      nlinarith
-    exact ht.trans hle
+  have hn : 5 / 4 * Real.sqrt (s : ℝ) ≤ Real.sqrt (n : ℝ) := Real.le_sqrt_of_sq_le (by nlinarith)
+  have ht' : (t : ℝ) ≤ 5 / 2 * Real.sqrt (s : ℝ) := by
+    rcases le_total (Real.sqrt (s : ℝ)) 2 with h | h <;> nlinarith
+  linarith
 
 /-- **Hopcroft–Karp phase bound in finite general graphs.** A run starting with the empty
 matching and taking inclusion-maximal families of vertex-disjoint shortest augmenting paths
@@ -512,15 +409,6 @@ public theorem shortest_augmenting_path_phase_bound {V : Type*} [Fintype V]
     exact phase_progress G (M i) (M (i + 1)) (hMG i) (hM i) (hphase i) ⟨u, v, p, hp⟩
   have hstop (i : ℕ) (hc : (M i).card = N.card) : M (i + 1) = M i :=
     phase_stationary G (M i) (M (i + 1)) (hphase i) (hno i hc)
-  obtain ⟨t₀, _, ht₀, hc₀, _⟩ := finish_from M N.card hbound hstep hstop 0
-  have hex : ∃ t, (M t).card = N.card := ⟨t₀, hc₀⟩
-  let t := Nat.find hex
-  have htc : (M t).card = N.card := Nat.find_spec hex
-  have hts : t ≤ N.card := by
-    have hmin := Nat.find_min' hex hc₀
-    rw [hstart, Finset.card_empty] at ht₀
-    dsimp [t]
-    omega
   let r := Nat.ceil (Real.sqrt (N.card : ℝ))
   have hdef : N.card - (M r).card ≤ Nat.floor (Real.sqrt (N.card : ℝ)) := by
     by_cases hc : (M r).card < N.card
@@ -532,19 +420,15 @@ public theorem shortest_augmenting_path_phase_bound {V : Type*} [Fintype V]
       omega
     · have heq : (M r).card = N.card := by have := hbound r; omega
       simp [heq]
-  obtain ⟨t₁, _, ht₁, hc₁, _⟩ := finish_from M N.card hbound hstep hstop r
-  have htbound : t ≤ Nat.ceil (Real.sqrt (N.card : ℝ)) +
-      Nat.floor (Real.sqrt (N.card : ℝ)) := by
-    have hmin : t ≤ t₁ := Nat.find_min' hex hc₁
-    change t ≤ r + Nat.floor (Real.sqrt (N.card : ℝ))
-    omega
-  have hstationary : ∀ i, t ≤ i → M i = M t := by
-    intro i hi
-    induction i, hi using Nat.le_induction with
-    | base => rfl
-    | succ i hi ih =>
-      have hc : (M i).card = N.card := by rw [ih]; exact htc
-      exact (hstop i hc).trans ih
+  obtain ⟨t₀, _, ht₀, h₀⟩ := finish_from M N.card hbound hstep hstop 0
+  rw [hstart, Finset.card_empty] at ht₀
+  obtain ⟨t₁, _, ht₁, h₁⟩ := finish_from M N.card hbound hstep hstop r
+  obtain ⟨t, hts, htbound, htc, hstationary⟩ : ∃ t, t ≤ N.card ∧
+      t ≤ r + Nat.floor (Real.sqrt (N.card : ℝ)) ∧ (M t).card = N.card ∧
+        ∀ i, t ≤ i → M i = M t := by
+    rcases le_total t₀ t₁ with h | h
+    · exact ⟨t₀, by omega, by omega, h₀⟩
+    · exact ⟨t₁, by omega, by omega, h₁⟩
   have hround : ((Nat.ceil (Real.sqrt (N.card : ℝ)) +
       Nat.floor (Real.sqrt (N.card : ℝ)) : ℕ) : ℝ) ≤ 2 * Real.sqrt (N.card : ℝ) + 1 := by
     have hc := Nat.ceil_lt_add_one (Real.sqrt_nonneg (N.card : ℝ))
@@ -553,23 +437,13 @@ public theorem shortest_augmenting_path_phase_bound {V : Type*} [Fintype V]
     linarith
   have hsize : 2 * N.card ≤ Fintype.card V :=
     twice_card_matching_le G N Finset.univ hNG hN (fun _ _ => Finset.subset_univ _)
-  have hsize' : 4 * (N.card : ℝ) ≤ 2 * (Fintype.card V : ℝ) := by
-    have h : 2 * (N.card : ℝ) ≤ Fintype.card V := by exact_mod_cast hsize
-    linarith
-  have hsqrt : 2 * Real.sqrt (N.card : ℝ) + 1 ≤
-      Real.sqrt (2 * (Fintype.card V : ℝ)) + 1 := by
-    have h := Real.sqrt_le_sqrt hsize'
-    have h4 : Real.sqrt (4 : ℝ) = 2 := by
-      have hsq := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 4)
-      have hn := Real.sqrt_nonneg (4 : ℝ)
-      nlinarith
-    rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4), h4] at h
-    linarith
+  have hsqrt : 2 * Real.sqrt (N.card : ℝ) ≤ Real.sqrt (2 * (Fintype.card V : ℝ)) := by
+    apply Real.le_sqrt_of_sq_le
+    rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
+    exact_mod_cast (by omega : 2 ^ 2 * N.card ≤ 2 * Fintype.card V)
   have htreal : (t : ℝ) ≤ 2 * Real.sqrt (N.card : ℝ) + 1 :=
-    (by exact_mod_cast htbound : (t : ℝ) ≤
-      ((Nat.ceil (Real.sqrt (N.card : ℝ)) + Nat.floor (Real.sqrt (N.card : ℝ)) : ℕ) : ℝ)).trans
-        hround
-  refine ⟨?_, ⟨t, htbound, htc, hstationary⟩, hround, hsqrt, ?_⟩
+    (Nat.cast_le.mpr htbound).trans hround
+  refine ⟨?_, ⟨t, htbound, htc, hstationary⟩, hround, by linarith, ?_⟩
   · intro i u v a b p q hp hq
     exact phase_strict G (M i) (M (i + 1)) (hMG i) (hM i) (hphase i) p q hp hq
   · intro _
