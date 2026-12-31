@@ -241,21 +241,9 @@ private theorem mulArchimedean_valueGroup₀ {L Γ₀ : Type*} [Field L]
   haveI := mulArchimedean_valueGroup₀ v
   (Valuation.nonempty_rankOne_iff_mulArchimedean.mpr inferInstance).some
 
-private theorem isNontrivial_valuation (hA : A ≠ ⊤) : A.valuation.IsNontrivial := by
-  obtain ⟨x, hx⟩ : ∃ x : K, x ∉ A := by
-    by_contra h
-    push Not at h
-    exact hA (_root_.eq_top_iff.mpr fun x _ => h x)
-  refine ⟨x, ?_, ?_⟩
-  · intro h0
-    rw [Valuation.zero_iff] at h0
-    exact hx (h0 ▸ A.zero_mem)
-  · intro h1
-    exact hx ((A.valuation_le_one_iff x).mp h1.le)
-
 private theorem isNontrivial_completion (hA : A ≠ ⊤) :
     (Valued.v (R := A.valuation.Completion)).IsNontrivial := by
-  obtain ⟨x, h0, h1⟩ := isNontrivial_valuation A hA
+  obtain ⟨x, h0, h1⟩ := not_not.mp (A.eq_top_iff.not.mp hA)
   refine ⟨((WithVal.toVal A.valuation x : WithVal A.valuation) : A.valuation.Completion), ?_, ?_⟩
   · rw [Valued.valuedCompletion_apply]; exact h0
   · rw [Valued.valuedCompletion_apply]; exact h1
@@ -296,13 +284,8 @@ private theorem isAlgClosed_completion_of_liesOverPrime
   have : MulArchimedean A.ValueGroup :=
     mulArchimedean_valueGroup_of_isAlgebraic_of_valuation_natCast_lt_one A hp hAp
   have hp0 : (p : AlgebraicClosure ℚ) ≠ 0 := by exact_mod_cast hp.ne_zero
-  have hAtop : A ≠ ⊤ := by
-    intro htop
-    have hmem : (p : AlgebraicClosure ℚ)⁻¹ ∈ A := by rw [htop]; exact ValuationSubring.mem_top _
-    have hle : A.valuation (p : AlgebraicClosure ℚ)⁻¹ ≤ 1 := (A.valuation_le_one_iff _).mpr hmem
-    rw [map_inv₀, inv_le_one₀ (zero_lt_iff.mpr ((map_ne_zero A.valuation).mpr hp0))] at hle
-    exact absurd hAp (not_lt.mpr hle)
-  exact isAlgClosed_completion_of_mulArchimedean_valueGroup A hAtop
+  have hnt : A.valuation.IsNontrivial := ⟨⟨_, (map_ne_zero _).mpr hp0, hAp.ne⟩⟩
+  exact isAlgClosed_completion_of_mulArchimedean_valueGroup A (fun h => A.eq_top_iff.mp h hnt)
 
 namespace ValuationSubring
 namespace CompletionCoe
@@ -335,6 +318,14 @@ private theorem v_ratCast (q : ℚ) : Valued.v (q : A.valuation.Completion) = A.
 private theorem v_natCast (n : ℕ) : Valued.v (n : A.valuation.Completion) = A.valuation
     (n : AlgebraicClosure ℚ) := by
   rw [← Rat.cast_natCast, v_ratCast, Rat.cast_natCast]
+
+/-- If a valuation subring of an algebraic closure of `ℚ` lies over a rational prime `r`,
+then the valuation of `r` in the completion is strictly between `0` and `1`. -/
+private theorem v_prime_mem_Ioo {r : ℕ} (hr : r.Prime) (hA : A.LiesOverPrime r) :
+    Valued.v (r : A.valuation.Completion) ∈ Set.Ioo 0 1 := by
+  rw [v_natCast]
+  exact ⟨zero_lt_iff.mpr ((map_ne_zero _).mpr (by exact_mod_cast hr.ne_zero)),
+    A.mem_nonunits_iff.mp hA⟩
 
 end CompletionCoe
 
@@ -426,64 +417,9 @@ namespace TwoSubfields
 
 open CompletionCoe
 
-section Coprime
-
-variable (A : ValuationSubring (AlgebraicClosure ℚ)) {r : ℕ}
-
-private theorem vA_natCast_le_one (n : ℕ) : A.valuation (n : AlgebraicClosure ℚ) ≤ 1 :=
-  (A.valuation_le_one_iff _).mpr (natCast_mem A n)
-
-private theorem vA_intCast_le_one (n : ℤ) : A.valuation (n : AlgebraicClosure ℚ) ≤ 1 :=
-  (A.valuation_le_one_iff _).mpr (intCast_mem A n)
-
-private theorem vA_natCast_eq_one_of_coprime (hA : A.LiesOverPrime r) {d : ℕ} (hd : d.Coprime r) :
-    A.valuation (d : AlgebraicClosure ℚ) = 1 := by
-  refine le_antisymm (vA_natCast_le_one A d) (not_lt.mp fun hlt => ?_)
-  have hAr : A.valuation (r : AlgebraicClosure ℚ) < 1 := A.mem_nonunits_iff.mp hA
-  obtain ⟨u, t, hut⟩ := Nat.isCoprime_iff_coprime.mpr hd
-  have h1 : (u : AlgebraicClosure ℚ) * d + t * r = 1 := by exact_mod_cast hut
-  have hv : A.valuation ((u : AlgebraicClosure ℚ) * d + t * r) < 1 := by
-    refine lt_of_le_of_lt (Valuation.map_add _ _ _) (max_lt ?_ ?_)
-    · rw [map_mul]; exact (mul_le_of_le_one_left zero_le (vA_intCast_le_one A u)).trans_lt hlt
-    · rw [map_mul]; exact (mul_le_of_le_one_left zero_le (vA_intCast_le_one A t)).trans_lt hAr
-  rw [h1, map_one] at hv
-  exact lt_irrefl _ hv
-
-end Coprime
-
 section ValuationOfRatClosure
 
 variable (A : ValuationSubring (AlgebraicClosure ℚ)) {r : ℕ}
-
-private theorem vA_natCast_eq_one_of_not_dvd (hr : r.Prime) (hA : A.LiesOverPrime r) {d : ℕ}
-    (hd : ¬ r ∣ d) :
-    A.valuation (d : AlgebraicClosure ℚ) = 1 :=
-  vA_natCast_eq_one_of_coprime A hA ((Nat.Prime.coprime_iff_not_dvd hr).mpr hd).symm
-
-private theorem vA_natCast_eq_zpow (hr : r.Prime) (hA : A.LiesOverPrime r) {n : ℕ} (hn : n ≠ 0) :
-    ∃ e : ℕ, A.valuation (n : AlgebraicClosure ℚ) = A.valuation (r : AlgebraicClosure ℚ) ^ e := by
-  obtain ⟨e, n', hnd, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn r hr.ne_one
-  refine ⟨e, ?_⟩
-  rw [Nat.cast_mul, Nat.cast_pow, map_mul, map_pow, vA_natCast_eq_one_of_not_dvd A hr hA hnd,
-      mul_one]
-
-private theorem vA_ratCast_eq_zpow (hr : r.Prime) (hA : A.LiesOverPrime r) {q : ℚ} (hq : q ≠ 0) :
-    ∃ n : ℤ, A.valuation (q : AlgebraicClosure ℚ) = A.valuation (r : AlgebraicClosure ℚ) ^ n := by
-  have hnum0 : q.num.natAbs ≠ 0 := by simpa using (Rat.num_ne_zero.mpr hq)
-  obtain ⟨a, ha⟩ := vA_natCast_eq_zpow A hr hA hnum0
-  obtain ⟨b, hb⟩ := vA_natCast_eq_zpow A hr hA q.den_nz
-  have hvnum :
-      A.valuation (q.num : AlgebraicClosure ℚ) = A.valuation (r : AlgebraicClosure ℚ) ^ a := by
-    have hcast : ((q.num.natAbs : ℕ) : AlgebraicClosure ℚ) =
-        ((q.num.natAbs : ℤ) : AlgebraicClosure ℚ) :=
-      (Int.cast_natCast _).symm
-    rcases Int.natAbs_eq q.num with hn | hn
-    · rw [hn, ← hcast]; exact ha
-    · rw [hn, Int.cast_neg, Valuation.map_neg, ← hcast]; exact ha
-  refine ⟨(a : ℤ) - b, ?_⟩
-  have hvr0 : A.valuation (r : AlgebraicClosure ℚ) ≠ 0 :=
-    (map_ne_zero _).mpr (by exact_mod_cast hr.ne_zero)
-  rw [Rat.cast_def, map_div₀, hvnum, hb, zpow_sub₀ hvr0, zpow_natCast, zpow_natCast]
 
 private theorem exists_rat_v_eq {x : A.valuation.Completion} (hx : x ∈ ratClosure A) (hx0 : x ≠ 0) :
     ∃ q : ℚ, Valued.v (q : A.valuation.Completion) = Valued.v x := by
@@ -497,11 +433,8 @@ private theorem exists_rat_v_eq {x : A.valuation.Completion} (hx : x ∈ ratClos
     bot_le
   obtain ⟨q, hq⟩ := RingHom.mem_fieldRange.mp (this hybot)
   refine ⟨q, ?_⟩
-  have hyx : Valued.v.restrict y = Valued.v.restrict x := hyV
-  have h1 : Valued.v y ≤ Valued.v x := (Valuation.restrict_le_iff _).mp hyx.le
-  have h2 : Valued.v x ≤ Valued.v y := (Valuation.restrict_le_iff _).mp hyx.ge
   rw [show (q : A.valuation.Completion) = y from hq]
-  exact le_antisymm h1 h2
+  exact (Valuation.restrict_inj _).mp hyV
 
 private theorem v_eq_zpow_of_mem_ratClosure (hr : r.Prime) (hA : A.LiesOverPrime r)
     {x : A.valuation.Completion}
@@ -512,7 +445,8 @@ private theorem v_eq_zpow_of_mem_ratClosure (hr : r.Prime) (hA : A.LiesOverPrime
     rintro rfl
     rw [Rat.cast_zero, map_zero] at hq
     exact hx0 ((map_eq_zero _).mp hq.symm)
-  obtain ⟨n, hn⟩ := vA_ratCast_eq_zpow A hr hA hq0
+  obtain ⟨n, hn⟩ := ValueGroupArch.exists_valuation_ratCast_eq_zpow A hr
+    (A.mem_nonunits_iff.mp hA) hq0
   exact ⟨n, by rw [← hq, v_ratCast, hn, v_natCast]⟩
 
 end ValuationOfRatClosure
@@ -525,12 +459,7 @@ private theorem pow_ne_natCast_of_mem_ratClosure (hr : r.Prime) (hA : A.LiesOver
     (hk : 2 ≤ k) {x : A.valuation.Completion} (hx : x ∈ ratClosure A) :
     x ^ k ≠ (r : A.valuation.Completion) := by
   intro hxk
-  have hvr : Valued.v ((r : A.valuation.Completion)) = A.valuation (r : AlgebraicClosure ℚ) :=
-    v_natCast A r
-  have hvr1 : Valued.v ((r : A.valuation.Completion)) < 1 := by
-    rw [hvr]; exact A.mem_nonunits_iff.mp hA
-  have hvr0 : 0 < Valued.v ((r : A.valuation.Completion)) := by
-    rw [hvr]; exact zero_lt_iff.mpr ((map_ne_zero _).mpr (by exact_mod_cast hr.ne_zero))
+  obtain ⟨hvr0, hvr1⟩ := v_prime_mem_Ioo A hr hA
   have hx0 : x ≠ 0 := by
     rintro rfl
     rw [zero_pow (by omega)] at hxk
@@ -644,15 +573,10 @@ private theorem not_countable_ratClosure (hr : r.Prime) (hA : A.LiesOverPrime r)
       ∃ n : ℕ, Valued.v x ^ n ≤ Valued.v y) :
     ¬ (ratClosure A : Set A.valuation.Completion).Countable := by
   classical
-  have hvr : Valued.v ((r : A.valuation.Completion)) = A.valuation (r : AlgebraicClosure ℚ) :=
-    v_natCast A r
-  have hvr1 : Valued.v ((r : A.valuation.Completion)) < 1 := by
-    rw [hvr]; exact A.mem_nonunits_iff.mp hA
-  have hvr0 : Valued.v ((r : A.valuation.Completion)) ≠ 0 := by
-    rw [hvr]; exact (map_ne_zero _).mpr (by exact_mod_cast hr.ne_zero)
-  have hrC0 : (r : A.valuation.Completion) ≠ 0 := fun h => hvr0 (by rw [h, map_zero])
+  obtain ⟨hvr0, hvr1⟩ := v_prime_mem_Ioo A hr hA
+  have hrC0 : (r : A.valuation.Completion) ≠ 0 := (map_ne_zero _).mp hvr0.ne'
   have hnt' : (Valued.v : Valuation A.valuation.Completion A.ValueGroup).IsNontrivial :=
-    ⟨⟨(r : A.valuation.Completion), hvr0, hvr1.ne⟩⟩
+    ⟨⟨(r : A.valuation.Completion), hvr0.ne', hvr1.ne⟩⟩
   have hMA := Valued.mulArchimedean_valueGroup₀_of_exists_pow_le hrk
   let hRO : Valuation.RankOne (Valued.v : Valuation A.valuation.Completion A.ValueGroup) :=
     (Valuation.nonempty_rankOne_iff_mulArchimedean.mpr hMA).some
@@ -706,14 +630,9 @@ private theorem isClosed_toSubfield (hr : r.Prime) (hA : A.LiesOverPrime r)
     (F : IntermediateField ↥(ratClosure A) A.valuation.Completion)
     [hF : FiniteDimensional ↥(ratClosure A) ↥F] :
     IsClosed (F.toSubfield : Set A.valuation.Completion) := by
-  have hvr : Valued.v ((r : A.valuation.Completion)) = A.valuation (r : AlgebraicClosure ℚ) :=
-    v_natCast A r
-  have hnt : ∃ x ∈ ratClosure A, x ≠ 0 ∧ Valued.v x < 1 := by
-    refine ⟨(r : A.valuation.Completion), natCast_mem_ratClosure A r, fun h => ?_, ?_⟩
-    · have : Valued.v ((r : A.valuation.Completion)) = 0 := by rw [h, map_zero]
-      rw [hvr] at this
-      exact (map_ne_zero A.valuation).mpr (by exact_mod_cast hr.ne_zero) this
-    · rw [hvr]; exact A.mem_nonunits_iff.mp hA
+  obtain ⟨hvr0, hvr1⟩ := v_prime_mem_Ioo A hr hA
+  have hnt : ∃ x ∈ ratClosure A, x ≠ 0 ∧ Valued.v x < 1 :=
+    ⟨_, natCast_mem_ratClosure A r, (map_ne_zero _).mp hvr0.ne', hvr1⟩
   have : FiniteDimensional ↥(ratClosure A) ↥(F.toSubalgebra.toSubmodule) :=
     Subalgebra.finiteDimensional_toSubmodule.mpr hF
   exact Valued.isClosed_submodule_of_finiteDimensional_of_isClosed_subfield
