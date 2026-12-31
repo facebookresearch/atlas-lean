@@ -111,11 +111,9 @@ private theorem exists_mul_eq_one {M : Affine p} {m : Space p M} (hm : IsClosedP
     rw [← map_pow, ← map_mul, ← Units.val_pow_eq_pow_val, Units.inv_mul, map_one]
   obtain ⟨e, b, he, hae, -, hab⟩ := hQ.exists_split (a * u)
   rw [mul_assoc] at hab
-  refine ⟨u * b, by rw [hab]; linear_combination he, ?_⟩
-  have hq : q.hom e = 0 ∨ q.hom e = 1 := by
-    let _ := hm.1.toField
-    exact (mul_eq_zero.mp (by rw [mul_sub, ← map_mul, he, mul_one, sub_self] :
-      q.hom e * (q.hom e - 1) = 0)).imp_right sub_eq_zero.mp
+  refine ⟨u * b, by rw [hab]; exact IsIdempotentElem.one_sub he, ?_⟩
+  let _ := hm.1.toField
+  have hq := IsIdempotentElem.iff_eq_zero_or_one.mp (IsIdempotentElem.map he q.hom)
   rw [hab, map_sub, map_one, hq.resolve_right fun h ↦ ?_, sub_zero]
   refine image_parameter_mul_ne_one q (M.plus.mul_mem hn (q.plus _ hae)) ?_
   rw [map_mul, map_mul, h, mul_one]
@@ -127,10 +125,9 @@ private theorem exists_plus_or_inverse {M : Affine p} {m : Space p M} (hm : IsCl
     (∃ b ∈ Q.plus, q.hom b = q.hom a) ∨ ∃ b ∈ Q.plus, q.hom (a * b) = 1 := by
   let _ := hm.1.toField
   obtain ⟨e, b, he, hae, hb, hab⟩ := hQ.exists_split a
-  have hq : q.hom e * (q.hom e - 1) = 0 := by rw [mul_sub, ← map_mul, he, mul_one, sub_self]
-  rcases mul_eq_zero.mp hq with hq | hq
+  rcases IsIdempotentElem.iff_eq_zero_or_one.mp (IsIdempotentElem.map he q.hom) with hq | hq
   · exact Or.inr ⟨b, hb, by rw [hab, map_sub, map_one, hq, sub_zero]⟩
-  · exact Or.inl ⟨a * e, hae, by rw [map_mul, sub_eq_zero.mp hq, mul_one]⟩
+  · exact Or.inl ⟨a * e, hae, by rw [map_mul, hq, mul_one]⟩
 
 -- The kernel at a valued field point is determined by the idempotents.
 private theorem ker_le {M : Affine p} {m : Space p M} (hm : IsClosedPoint M m) (q₁ q₂ : M ⟶ Q)
@@ -231,6 +228,25 @@ theorem IsPointProduct.exists_component {Y : Type} {B : Y → Affine p} {Q : Aff
   obtain ⟨a, ha⟩ := hQ.hasRoots g hg' (by rwa [hg])
   exact ⟨i.hom a, by rw [Polynomial.eval_map, Polynomial.eval₂_at_apply, ha, map_zero]⟩
 
+/-- In a complete uniform Tate Huber pair, let `t` be topologically nilpotent and `a - b` lie
+in the plus ring. If `a * t` has an inverse `y` in the plus ring, then so does `b * t`. -/
+private theorem exists_plus_inv_of_sub_mem (P : HuberPair) {t a b y : P.ring}
+    (ht : IsTopologicallyNilpotent t) (hab : a - b ∈ P.plus) (hy : y ∈ P.plus)
+    (ha : a * t * y = 1) : ∃ z ∈ P.plus, b * t * z = 1 := by
+  have hlarge (v : P.Space) : v.1.relation.vle 1 (b * t) := by
+    let _ := v.1.relation
+    have h := v.1.relation.mul_vle_mul_left (v.2.2 _ hy) (a * t)
+    rw [mul_comm y, ha, one_mul] at h
+    have h' := ValuativeRel.vle_add_cases ((a - b) * t) (b * t)
+    rw [← add_mul, sub_add_cancel] at h'
+    refine h.trans (h'.resolve_left fun he ↦ P.not_one_vle ht v ((h.trans he).trans ?_))
+    simpa using v.1.relation.mul_vle_mul_left (v.2.2 _ hab) t
+  have hu := (P.isUnit_iff (b * t)).mpr fun v h ↦
+    v.1.relation.not_vle_one_zero (v.1.relation.vle_trans (hlarge v) h)
+  obtain ⟨z, hz⟩ := hu.exists_right_inv
+  refine ⟨z, (P.mem_plus_iff _).mpr fun v ↦ ?_, hz⟩
+  simpa only [one_mul, hz] using v.1.relation.mul_vle_mul_left (hlarge v) z
+
 -- The restriction of a function on the hull to `Q` detects invertibility.
 private theorem isUnit_of_hull {J : Type} {Q P : Affine p} {g : Q ⟶ P} (V : J → EtaleNbhd g)
     (hunit : ∀ (i : J) (a : (V i).space.ring), IsUnit ((V i).point.hom a) →
@@ -241,82 +257,37 @@ private theorem isUnit_of_hull {J : Type} {Q P : Affine p} {g : Q ⟶ P} (V : J 
     (a : T.ring) (ha : IsUnit (q.hom a)) : IsUnit a := by
   have hinj := T.toHuberPair.injective_of_mem_plus_iff T.parameter_nilpotent hplus
   let ϖ := T.parameter
-  let π : Q.ringˣ := Units.map q.hom.toMonoidHom ϖ
-  have hπ : IsTopologicallyNilpotent (π : Q.ring) := T.parameter_nilpotent.map q.continuous
-  have hπv := Q.toHuberPair.not_one_vle hπ
+  have hπ : IsTopologicallyNilpotent (q.hom ϖ) := T.parameter_nilpotent.map q.continuous
   obtain ⟨z, hz⟩ := ha.exists_right_inv
   obtain ⟨n, hn⟩ := (Q.toHuberPair.eventually_pow_mul_mem hπ z).exists
-  obtain ⟨i, b, hb⟩ := hd ((↑(ϖ ^ (n + 1))⁻¹ : T.ring) * a)
+  let x : T.ring := a * ↑(ϖ ^ n)⁻¹ * ↑ϖ⁻¹
+  have hx : x * ↑ϖ * ↑(ϖ ^ n) = a := by
+    unfold x
+    rw [mul_assoc _ _ (ϖ : T.ring), Units.inv_mul, mul_one, mul_assoc, Units.inv_mul, mul_one]
+  obtain ⟨i, b, hb⟩ := hd x
+  obtain ⟨y, hy, hy'⟩ := exists_plus_inv_of_sub_mem Q.toHuberPair hπ hb hn (by
+    rw [← mul_assoc, ← map_pow, ← map_mul, ← map_mul, ← Units.val_pow_eq_pow_val, hx, hz])
   obtain ⟨c, hc'⟩ := hc i
   have hcb : q.hom (c.hom b) = (V i).point.hom b := congrArg (fun k : Q ⟶ _ ↦ k.hom b) hc'
-  have hpa : q.hom ((↑(ϖ ^ (n + 1))⁻¹ : T.ring) * a) * (π : Q.ring) =
-      (↑(π ^ n)⁻¹ : Q.ring) * q.hom a := by
-    have : q.hom (↑(ϖ ^ (n + 1))⁻¹ : T.ring) = (↑(π ^ (n + 1))⁻¹ : Q.ring) := by
-      change ((Units.map q.hom.toMonoidHom (ϖ ^ (n + 1))⁻¹ : Q.ringˣ) : Q.ring) = _
-      rw [map_inv, map_pow]
-    rw [map_mul, this, pow_succ, mul_inv_rev, Units.val_mul]
-    calc _ = (↑π⁻¹ * (π : Q.ring)) * (↑(π ^ n)⁻¹ * q.hom a) := by ring
-      _ = _ := by rw [Units.inv_mul, one_mul]
-  -- the approximation is large at every point of `Q`
-  have hlarge (v : Space p Q) : v.1.relation.vle 1 ((V i).point.hom b * π) := by
-    let _ := v.1.relation
-    have h₁ : v.1.relation.vle 1 ((↑(π ^ n)⁻¹ : Q.ring) * q.hom a) := by
-      have := v.1.relation.mul_vle_mul_left (v.2.2 _ hn) ((↑(π ^ n)⁻¹ : Q.ring) * q.hom a)
-      rw [one_mul] at this
-      convert this using 1
-      calc (1 : Q.ring) = (((π ^ n : Q.ringˣ) : Q.ring) * ↑(π ^ n)⁻¹) * (q.hom a * z) := by
-            rw [Units.mul_inv, hz, one_mul]
-        _ = _ := by rw [Units.val_pow_eq_pow_val]; ring
-    by_contra h₂
-    have h₃ : v.1.relation.vlt ((q.hom ((↑(ϖ ^ (n + 1))⁻¹ : T.ring) * a) -
-        (V i).point.hom b) * π) 1 := by
-      refine fun h ↦ hπv v (v.1.relation.vle_trans h ?_)
-      simpa using v.1.relation.mul_vle_mul_left (v.2.2 _ hb) (π : Q.ring)
-    have e : (↑(π ^ n)⁻¹ : Q.ring) * q.hom a = (q.hom ((↑(ϖ ^ (n + 1))⁻¹ : T.ring) * a) -
-        (V i).point.hom b) * π + (V i).point.hom b * π := by
-      rw [← hpa]
-      ring
-    rw [e] at h₁
-    rcases ValuativeRel.vle_add_cases ((q.hom ((↑(ϖ ^ (n + 1))⁻¹ : T.ring) * a) -
-      (V i).point.hom b) * π) ((V i).point.hom b * π) with h | h
-    · exact h₃ (v.1.relation.vle_trans h₁ h)
-    · exact h₂ (v.1.relation.vle_trans h₁ h)
-  have hub : IsUnit ((V i).point.hom b * (π : Q.ring)) := Q.toHuberPair.isUnit_iff _ |>.mpr
-    fun v h ↦ v.1.relation.not_vle_one_zero (v.1.relation.vle_trans (hlarge v) h)
-  obtain ⟨k, u, hu⟩ := hunit i b (isUnit_of_mul_isUnit_left hub)
+  obtain ⟨k, u, hu⟩ := hunit i b (isUnit_of_mul_isUnit_left (IsUnit.of_mul_eq_one y hy'))
   obtain ⟨d, hd'⟩ := hc k
   have hcd : c.hom b = d.hom (u.hom.hom b) := hinj (by
     rw [hcb, ← u.point]
     exact (congrArg (fun k : Q ⟶ _ ↦ k.hom (u.hom.hom b)) hd').symm)
-  have hx : IsUnit (c.hom b * (ϖ : T.ring)) := by
+  have hcunit : IsUnit (c.hom b * (ϖ : T.ring)) := by
     rw [hcd]
     exact (hu.map d.hom).mul ϖ.isUnit
-  obtain ⟨x, hx⟩ := hx
-  have hxi : (↑x⁻¹ : T.ring) ∈ T.plus := (hplus _).mpr <| Q.toHuberPair.mem_plus_iff _ |>.mpr
-    fun v ↦ by
-      have := v.1.relation.mul_vle_mul_left (hlarge v) (q.hom ↑x⁻¹)
-      have e : (V i).point.hom b * (π : Q.ring) * q.hom ↑x⁻¹ = 1 := by
-        rw [← hcb]
-        change q.hom (c.hom b) * q.hom ϖ * _ = 1
-        rw [← map_mul, ← hx, ← map_mul, Units.mul_inv, map_one]
-      rwa [one_mul, e] at this
-  refine T.toHuberPair.isUnit_iff _ |>.mpr fun w hw ↦
-    T.toHuberPair.not_one_vle T.parameter_nilpotent w ?_
-  let _ := w.1.relation
-  have h₁ : w.1.relation.vle 1 (c.hom b * (ϖ : T.ring)) := by
-    have := w.1.relation.mul_vle_mul_left (w.2.2 _ hxi) (x : T.ring)
-    rwa [Units.inv_mul, one_mul, hx] at this
-  have hy : (↑(ϖ ^ (n + 1))⁻¹ : T.ring) * a - c.hom b ∈ T.plus := (hplus _).mpr (by
-    rwa [map_sub, hcb])
-  have h₂ : w.1.relation.vle (c.hom b) 1 := by
-    have h0 : w.1.relation.vle ((↑(ϖ ^ (n + 1))⁻¹ : T.ring) * a) 1 := by
-      have := w.1.relation.mul_vle_mul_left hw (↑(ϖ ^ (n + 1))⁻¹ : T.ring)
-      rw [zero_mul, mul_comm] at this
-      exact this.trans (ValuativeRel.zero_vle 1)
-    have := w.1.relation.vle_add h0 (w.2.2 _ (T.plus.neg_mem hy))
-    simpa using this
-  refine h₁.trans ?_
-  simpa using w.1.relation.mul_vle_mul_left h₂ (ϖ : T.ring)
+  obtain ⟨r, hr⟩ := hcunit.exists_right_inv
+  have hrplus : r ∈ T.plus := by
+    apply (hplus _).mpr
+    have e : q.hom r = y := left_inv_eq_right_inv (by
+      rw [mul_comm, ← hcb, ← map_mul, ← map_mul, hr, map_one]) hy'
+    rwa [e]
+  have hdiff : x - c.hom b ∈ T.plus := (hplus _).mpr (by rwa [map_sub, hcb])
+  obtain ⟨s, -, hs⟩ := exists_plus_inv_of_sub_mem T.toHuberPair T.parameter_nilpotent
+    (show c.hom b - x ∈ T.plus by simpa using T.plus.neg_mem hdiff) hrplus hr
+  rw [← hx]
+  exact (IsUnit.of_mul_eq_one s hs).mul (ϖ ^ n).isUnit
 
 -- A point vanishing on the kernel of a surjective map of affine perfectoid rings, whose plus ring
 -- is the image of the plus ring, comes from the quotient.
@@ -463,7 +434,7 @@ private theorem IsPointProduct.surjective_of_hull {Y : Type} {B : Y → Affine p
   have ht' (a : T.ring) (ha : q.hom a * q.hom a = q.hom a) (hw : w.1.relation.vle a 0) :
       t.1.relation.vle (q.hom a) 0 := by
     rw [hprime _ ha]
-    refine Set.mem_iInter.mp ht ⟨1 - q.hom a, by linear_combination ha, 1 - a, by
+    refine Set.mem_iInter.mp ht ⟨1 - q.hom a, IsIdempotentElem.one_sub ha, 1 - a, by
       rw [map_sub, map_one], ?_⟩
     rwa [← hprime _ (hinj (by rw [map_mul, ha]))]
   obtain ⟨M, φ, m, hm, hφ, -⟩ := exists_geometricPoint Q t
@@ -580,23 +551,11 @@ theorem IsPointProduct.exists_hull {Y : Type} {B : Y → Affine p} {Q : Affine p
     obtain ⟨c, hc⟩ := hc i
     exact ⟨c.hom a, (congrArg (fun k : Q ⟶ (V i).space ↦ k.hom a) hc).trans ha⟩
   refine ⟨T, q, f, hf, hpro, hQ.surjective_of_hull q hTplus hE hU, hE, fun L l hl i ↦ ?_⟩
-  have hinv (a : T.ring) (ha : (i ≫ q).hom a ≠ 0) : ∃ b, (i ≫ q).hom (a * b) = 1 :=
-    hQ.exists_mul_eq_one_of_hull q hE hU hl i a ha
+  refine ⟨hQ.exists_mul_eq_one_of_hull q hE hU hl i, fun F hF hd ↦ ?_⟩
   obtain ⟨L₀, l₀, i₀, u, -, hl₀, hL₀, hu, -, hp₀⟩ := hQ.exists_component hl i i fun _ _ ↦ rfl
   have hu' (x : Q.ring) : i.hom x = u.hom (i₀.hom x) := (congrArg (fun k : L ⟶ Q ↦ k.hom x) hu).symm
-  refine ⟨hinv, fun F hF hd ↦ ?_⟩
-  have hinv₀ (a : T.ring) (ha : (i₀ ≫ q).hom a ≠ 0) : ∃ b, (i₀ ≫ q).hom (a * b) = 1 := by
-    have hinj₀ : Function.Injective u.hom := by
-      let _ := hl₀.1.toField
-      have : Nontrivial L.ring := CharP.nontrivial_of_char_ne_one (Fact.out : p.Prime).ne_one
-      exact u.hom.injective
-    obtain ⟨b, hb⟩ := hinv a fun h ↦ ha (hinj₀ (by
-      rw [map_zero]
-      exact (hu' _).symm.trans h))
-    exact ⟨b, hinj₀ ((hu' _).symm.trans (hb.trans (map_one _).symm))⟩
-  have hlift (a : T.ring) (ha : (i₀ ≫ q).hom a ∈ L₀.plus) :
-      ∃ b ∈ T.plus, (i₀ ≫ q).hom b = (i₀ ≫ q).hom a :=
-    hQ.exists_plus_of_hull q hTplus hE i₀ hp₀ a ha
+  have hinv₀ := hQ.exists_mul_eq_one_of_hull q hE hU hl₀ i₀
+  have hlift := hQ.exists_plus_of_hull q hTplus hE i₀ hp₀
   have hq (x : P.ring) : q.hom (f.hom x) = g.hom x := congrArg (fun k : Q ⟶ P ↦ k.hom x) hf
   have hfg : (i₀ ≫ q) ≫ f = i₀ ≫ g := by rw [Category.assoc, hf]
   have halg (a : T.ring) (n : ℕ) : ∃ y : L₀.ring,
