@@ -29,7 +29,8 @@ where $\lambda_i$ is the $i$-th Chern class of the Hodge bundle.
 
 ## Proof depends on
 
-- [Looijenga's bounds on powers of the universal curve](looijenga-bounds-on-universal-curve-powers.md)
+- [Looijenga's vanishing on powers of the universal curve](looijenga-bounds-on-universal-curve-powers.md), with $n=0$, for vanishing above codimension $g-2$.
+- [The top-degree dimension bound on powers of the universal curve](top-degree-bound-on-universal-curve-powers.md), with $n=0$, for the upper bound on the dimension in codimension $g-2$.
 - [Faber's top Hodge integral on $\overline{\mathcal{M}}_g$](faber-top-hodge-integral.md)
 - [Tautological rings and restriction to the smooth locus](tautological-ring-of-mbar-gn.md)
 - [The $\kappa$-classes](kappa-classes-on-mbar-gn.md)
