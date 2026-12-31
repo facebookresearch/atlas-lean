@@ -41,7 +41,7 @@ A good expansion contains:
 - [Weyl's eigenvalue counting law with sharp Hörmander remainder](sharp-weyl-eigenvalue-counting-law.md)
 - [Global principal symbol calculus, Maslov bundle, and clean FIO composition](../fourier-integral-operators/global-fio-principal-symbol-and-maslov-bundle.md)
 - [Semiclassical Egorov theorem](semiclassical-egorov-theorem.md)
-- [Positive-time Poisson relation for the half-wave trace](positive-time-poisson-relation.md): locate possible nonzero singular times for the Laplacian, without estimating their size.
+- [Period obstruction to a positive-time trace singularity](period-obstruction-to-a-positive-time-trace-singularity.md): locate possible nonzero singular times for the Laplacian, without estimating their size.
 
 ## Sources
 
