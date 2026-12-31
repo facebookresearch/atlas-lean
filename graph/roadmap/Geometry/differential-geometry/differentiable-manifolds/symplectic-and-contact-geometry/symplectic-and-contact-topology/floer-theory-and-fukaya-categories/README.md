@@ -6,7 +6,8 @@ Connects with [A three-fixed-point Hamiltonian counterexample on a projective qu
 
 - [Novikov rings and Novikov fields in symplectic topology](novikov-rings-and-novikov-fields.md)
 - [Sums that are finite below every action level form a free module over the Novikov ring](sums-finite-below-every-action-level.md)
-- [Linear maps over the Novikov ring from counts with bounded loss of action](linear-maps-from-counts-with-bounded-action-loss.md)
+- [Bounded-loss counts act on completed Novikov sums](bounded-loss-counts-act-on-completed-novikov-sums.md)
+- [Composition and chain equations for filtered counts](composition-and-chain-equations-for-filtered-counts.md)
 - [Symplectic action functional and Floer's equation](symplectic-action-functional-and-floer-equation.md)
 - [Conley–Zehnder index and Fredholm index of Floer cylinders](conley-zehnder-index-and-floer-fredholm-theory.md)
 - [Hamiltonian Floer chain complex and invariance of Floer homology](hamiltonian-floer-chain-complex-and-homology.md)

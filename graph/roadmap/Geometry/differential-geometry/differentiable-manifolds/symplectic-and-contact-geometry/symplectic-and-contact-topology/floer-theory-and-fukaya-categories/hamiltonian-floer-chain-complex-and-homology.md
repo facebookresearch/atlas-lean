@@ -42,7 +42,7 @@ Let $(M, \omega)$ be a closed $2n$-dimensional symplectic manifold ($n \ge 1$). 
 - [Symplectic action functional and Floer's equation](symplectic-action-functional-and-floer-equation.md)
 - [Conley–Zehnder index and Fredholm index of Floer cylinders](conley-zehnder-index-and-floer-fredholm-theory.md)
 - [Sums that are finite below every action level form a free module over the Novikov ring](sums-finite-below-every-action-level.md), for the chain module in item 1
-- [Linear maps over the Novikov ring from counts with bounded loss of action](linear-maps-from-counts-with-bounded-action-loss.md), for the algebra in items 2 and 3
+- [Bounded-loss counts act on completed Novikov sums](bounded-loss-counts-act-on-completed-novikov-sums.md) and [Composition and chain equations for filtered counts](composition-and-chain-equations-for-filtered-counts.md), for the algebra in items 2 and 3
 
 ## Expansion
 
