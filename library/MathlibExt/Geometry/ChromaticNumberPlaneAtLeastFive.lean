@@ -19,7 +19,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Data.Nat.Bitwise
-import Mathlib.Logic.Equiv.Basic
+import Mathlib.Data.Fintype.Perm
 
 /-!
 # A finite unit-distance obstruction to four colors
@@ -172,17 +172,9 @@ private def search (strong : Bool) : ℕ → ℕ → ℕ → ℕ
     else 0
 
 private theorem fold_zero (g : ℕ → ℕ → ℕ) (hg : ∀ i, g 0 i = 0) {i : ℕ} (hi : ∀ w, g w i = 0)
-    (l : List ℕ) (w : ℕ) (h : w = 0 ∨ i ∈ l) : l.foldl g w = 0 := by
-  induction l generalizing w with
-  | nil => simpa using h
-  | cons a l ih =>
-    rw [List.foldl_cons]
-    apply ih
-    rw [List.mem_cons] at h
-    rcases h with rfl | rfl | h
-    · exact Or.inl (hg _)
-    · exact Or.inl (hi _)
-    · exact Or.inr h
+    {l : List ℕ} (h : i ∈ l) (w : ℕ) : l.foldl g w = 0 := by
+  obtain ⟨s, t, rfl⟩ := List.append_of_mem h
+  rw [List.foldl_append, List.foldl_cons, hi, List.foldl_fixed' hg]
 
 private def Result (strong : Bool) (f : Grid) : Prop :=
   if strong then f 4 0 = 0 else patternAt f 0 0 ∈ masks
@@ -218,17 +210,11 @@ private theorem search_sound {f : Grid} (hf : Valid f) (strong : Bool)
     · rename_i hx
       generalize (↑(((w &&& 255) % 100 - 1) % 9) : ℤ) - 4 = x at hx ⊢
       generalize (↑(((w &&& 255) % 100 - 1) / 9) : ℤ) - 4 = y at hx ⊢
-      refine fold_zero _ ?_ (i := (f x y).val) ?_ _ _ ?_
-      · intro i
-        simp
-      · intro r
-        split
-        · rename_i he
-          simpa [unblocked hf hs] using he
-        · exact ih _ _ (add_mark hs hx)
-      · right
-        simp only [List.mem_cons, List.not_mem_nil, or_false]
-        omega
+      refine fold_zero _ (by simp) (i := (f x y).val) (fun r => ?_) (by simp; omega) _
+      split
+      · rename_i he
+        simpa [unblocked hf hs] using he
+      · exact ih _ _ (add_mark hs hx)
     · rfl
 
 private def initial : ℕ := mark (mark (mark 0 0 0 0) 1 0 1) 0 1 2
@@ -260,18 +246,8 @@ private theorem checked4 : search true 64 initial patch4 = 1 := by decide +kerne
 
 private theorem palette (a b c : Fin 4) (hab : b ≠ a) (hac : c ≠ a) (hbc : c ≠ b) :
     ∃ e : Equiv.Perm (Fin 4), e a = 0 ∧ e b = 1 ∧ e c = 2 := by
-  let u := Equiv.swap a 0
-  let v := u.trans (Equiv.swap (u b) 1)
-  have hu : u a = 0 := Equiv.swap_apply_left _ _
-  have h₀ : v a = 0 := by
-    rw [show v a = Equiv.swap (u b) 1 (u a) from rfl,
-      Equiv.swap_apply_of_ne_of_ne (u.injective.ne hab.symm) (by rw [hu]; decide), hu]
-  have h₁ : v b = 1 := Equiv.swap_apply_left _ _
-  refine ⟨v.trans (Equiv.swap (v c) 2), ?_, ?_, Equiv.swap_apply_left _ _⟩
-  · rw [Equiv.trans_apply, Equiv.swap_apply_of_ne_of_ne (v.injective.ne hac.symm)
-      (by rw [h₀]; decide), h₀]
-  · rw [Equiv.trans_apply, Equiv.swap_apply_of_ne_of_ne (v.injective.ne hbc.symm)
-      (by rw [h₁]; decide), h₁]
+  revert a b c
+  decide +kernel
 
 private theorem normalize {f : Grid} (hf : Valid f) :
     ∃ e : Equiv.Perm (Fin 4), Valid (fun x y => e (f x y)) ∧
@@ -294,9 +270,7 @@ private theorem mask_mem {f : Grid} (hf : Valid f) : patternAt f 0 0 ∈ masks :
   obtain ⟨e, hv, hs, _⟩ := normalize hf
   rw [← relabel f e]
   by_contra hn
-  have h := search_sound hv false (by simp) 64 initial patch3 hs hn
-  rw [checked3] at h
-  contradiction
+  exact one_ne_zero (checked3.symm.trans (search_sound hv false (by simp) _ _ _ hs hn))
 
 private theorem period {f : Grid} (hf : Valid f)
     (hop : ∀ x y, patternAt f x y ∈ opposite) : f 4 0 = f 0 0 := by
@@ -304,10 +278,8 @@ private theorem period {f : Grid} (hf : Valid f)
   apply e.injective
   rw [he]
   by_contra hn
-  have h := search_sound hv true (fun _ x y => by rw [relabel]; exact hop x y)
-    64 initial patch4 hs hn
-  rw [checked4] at h
-  contradiction
+  exact one_ne_zero (checked4.symm.trans (search_sound hv true
+    (fun _ x y => by rw [relabel]; exact hop x y) _ _ _ hs hn))
 
 /- Work with colorings pulled back to Cartesian coordinates. Changing the origin and
 rotating the axes preserve the only hypothesis on the coloring. -/
@@ -362,15 +334,15 @@ private theorem wheel {f : Paint} (hf : Proper f) :
   have h₂ := hp 6 0 6 0 0 0 0 0 (by decide)
   have h₃ := hp 6 0 6 0 12 0 0 0 (by decide)
   obtain ⟨e, ha, hb, hc⟩ := palette _ _ _ h₁ h₂ h₃
+  have conv (x y : ℤ) : point f (12 * x + 6 * y) 0 (6 * y) 0 = grid f x y := by
+    unfold point grid
+    push_cast
+    congr 1 <;> ring
   intro h h'
-  refine Wheel.obstruction (fun a b c d => e (point f a b c d))
-    (fun a b c d x y z t he => e.injective.ne (hp a b c d x y z t he)) ha hb ?_ ?_ hc
-  · rw [← hb]
-    apply congrArg e
-    convert h using 1 <;> unfold point grid <;> push_cast <;> congr 1 <;> ring
-  · rw [← hb]
-    apply congrArg e
-    convert h' using 1 <;> unfold point grid <;> push_cast <;> congr 1 <;> ring
+  exact Wheel.obstruction (fun a b c d => e (point f a b c d))
+    (fun a b c d x y z t he => e.injective.ne (hp a b c d x y z t he)) ha hb
+    ((congrArg e ((conv (-1) 1).trans (h.trans (conv 1 0).symm))).trans hb)
+    ((congrArg e ((conv 0 (-1)).trans (h'.trans (conv 1 0).symm))).trans hb) hc
 
 private noncomputable def centered (f : Paint) (x y : ℤ) := shift f (x + (y : ℝ) / 2) (y * √3 / 2)
 
@@ -509,17 +481,13 @@ public theorem finiteUnitDistanceObstructionNotFourColorable_holds :
   obtain ⟨hfin, hbad⟩ := Classical.not_imp.mp hS
   let := hfin.fintype
   let e := Fintype.equivFin S
-  let p : Fin (Fintype.card S) ↪ Plane := ⟨fun v => (e.symm v).val,
-    Subtype.val_injective.comp e.symm.injective⟩
-  let G : SimpleGraph (Fin (Fintype.card S)) :=
-    { Adj := fun x y => dist (p x) (p y) = 1
+  let G : SimpleGraph S :=
+    { Adj := fun x y => dist x.val y.val = 1
       symm := ⟨by intro x y h; rwa [dist_comm]⟩
       loopless := ⟨by intro x; simp⟩ }
-  refine ⟨_, G, ⟨p, fun h => h⟩, ?_⟩
+  refine ⟨_, G.comap e.symm,
+    ⟨⟨fun v => (e.symm v).val, Subtype.val_injective.comp e.symm.injective⟩, id⟩, ?_⟩
   rintro ⟨c⟩
-  apply hbad
-  refine ⟨fun x => c (e x), fun x y h => c.valid ?_⟩
-  change dist (e.symm (e x)).val (e.symm (e y)).val = 1
-  simpa using h
+  exact hbad ⟨fun x => c (e x), fun x y h => c.valid (by simpa [G] using h)⟩
 
 end MathlibExt.Geometry.ChromaticNumberPlaneAtLeastFiveWanted
