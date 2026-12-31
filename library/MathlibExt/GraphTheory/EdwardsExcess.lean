@@ -128,15 +128,14 @@ private lemma Robust.union (ha : Robust G s a) (hb : Robust G t b) (h : Disjoint
 private lemma small_block (ha : Attains G s a) (h : a ≤ 4) : Robust G s a :=
   ⟨ha, fun x _ ↦ (zero_score G (s.erase x)).weaken (by omega)⟩
 
-private lemma edge_score {x y : V} (h : G.Adj x y) : Robust G {x, y} 2 := by
-  refine small_block ⟨fun u ↦ decide (u = x), ?_⟩ (by decide)
-  simp [rect, signed, adjMatrix_apply, h.ne, h.ne.symm, h, h.symm]
-
-private lemma path_score {x y z : V} (hxy : G.Adj x y) (hxz : G.Adj x z) (hne : y ≠ z)
-    (hyz : ¬G.Adj y z) : Robust G {x, y, z} 4 := by
-  refine small_block ⟨fun u ↦ decide (u = x), ?_⟩ le_rfl
-  simp [rect, signed, adjMatrix_apply, hxy.ne, hxz.ne, hxy.ne.symm, hxz.ne.symm, hne,
-    hxy, hxz, hxy.symm, hxz.symm, hyz, mt Adj.symm hyz]
+/-- Sign each adjacency entry of `G` by a colouring `c`: negative when the two colours agree. If the
+vertex `x` is outside the finite set `s`, the sum over ordered pairs in `insert x s` is the sum over
+ordered pairs in `s` plus twice the sum of the entries from `x` to `s`. -/
+private lemma rect_insert (c : V → Bool) {x : V} (hx : x ∉ s) :
+    rect (signed G c) (insert x s) (insert x s) =
+      rect (signed G c) s s + 2 * ∑ y ∈ s, signed G c x y := by
+  rw [← singleton_union, rect_union (signed_symm G c) (by simpa)]
+  simp [rect, signed, adjMatrix_apply]
 
 private lemma star_score {x : V} (hx : x ∉ t) (ht : ∀ y ∈ t, ∀ z ∈ t, ¬G.Adj y z) :
     Attains G (insert x t) (2 * ∑ y ∈ t, G.adjMatrix ℤ x y) := by
@@ -144,12 +143,19 @@ private lemma star_score {x : V} (hx : x ∉ t) (ht : ∀ y ∈ t, ∀ z ∈ t, 
   have hzero : rect (signed G c) t t = 0 := by
     refine sum_eq_zero fun y hy ↦ sum_eq_zero fun z hz ↦ ?_
     simp [signed, adjMatrix_apply, ht y hy z hz]
-  have hcross : rect (signed G c) {x} t = ∑ y ∈ t, G.adjMatrix ℤ x y := by
-    rw [rect, sum_singleton]
-    exact sum_congr rfl fun y hy ↦ by simp [signed, c, ne_of_mem_of_not_mem hy hx]
   refine ⟨c, ?_⟩
-  rw [← singleton_union, rect_union (signed_symm G c) (by simpa), hzero, hcross]
-  simp [rect, signed, adjMatrix_apply]
+  rw [rect_insert c hx, hzero, zero_add, sum_congr rfl fun y hy ↦
+    show signed G c x y = G.adjMatrix ℤ x y by simp [signed, c, ne_of_mem_of_not_mem hy hx]]
+
+private lemma edge_score {x y : V} (h : G.Adj x y) : Robust G {x, y} 2 := by
+  have := star_score (G := G) (x := x) (t := {y}) (by simpa using h.ne) (by simp)
+  exact small_block (by simpa [-sum_boole, adjMatrix_apply, h] using this) (by decide)
+
+private lemma path_score {x y z : V} (hxy : G.Adj x y) (hxz : G.Adj x z) (hne : y ≠ z)
+    (hyz : ¬G.Adj y z) : Robust G {x, y, z} 4 := by
+  have := star_score (G := G) (x := x) (t := {y, z}) (by simp [hxy.ne, hxz.ne])
+    (by simp [hyz, mt Adj.symm hyz])
+  exact small_block (by simpa [-sum_boole, adjMatrix_apply, hxy, hxz, hne] using this) le_rfl
 
 omit [DecidableEq V] in
 private lemma maximal_subset (s : Finset V) (p : Finset V → Prop) {r : Finset V}
@@ -159,6 +165,12 @@ private lemma maximal_subset (s : Finset V) (p : Finset V → Prop) {r : Finset 
     ⟨r, mem_filter.mpr ⟨mem_powerset.mpr hr, hp⟩⟩
   simp only [mem_filter, mem_powerset] at ht hmax
   exact ⟨t, ht.1, ht.2, fun u hu hpu ↦ hmax u ⟨hu, hpu⟩⟩
+
+private lemma split_mass (G : SimpleGraph V) [DecidableRel G.Adj] (ht : t ⊆ s) :
+    rect (G.adjMatrix ℤ) s s = rect (G.adjMatrix ℤ) t t + rect (G.adjMatrix ℤ) (s \ t) (s \ t) +
+      2 * rect (G.adjMatrix ℤ) t (s \ t) := by
+  simpa only [union_sdiff_of_subset ht] using rect_union (w := G.adjMatrix ℤ)
+    (fun x y ↦ by simp [adjMatrix_apply, adj_comm]) (disjoint_sdiff (s := t) (t := s))
 
 -- Enlarge the initial packing by edges until the remainder is independent. Each vertex
 -- of the packing can be reassigned to a star with all its neighbours in the remainder.
@@ -190,10 +202,7 @@ private lemma cover_bound {p : ℤ} (cap : Capped G s b) (ht : t ⊆ s)
     omega
   have hzero : rect (G.adjMatrix ℤ) (s \ c) (s \ c) = 0 := by
     exact sum_eq_zero fun y hy ↦ sum_eq_zero fun z hz ↦ by simp [adjMatrix_apply, hi y hy z hz]
-  have hsplit := rect_union (w := G.adjMatrix ℤ) (fun x y ↦ by simp [adjMatrix_apply, adj_comm])
-    (disjoint_sdiff (s := c) (t := s))
-  rw [union_sdiff_of_subset hc, hzero] at hsplit
-  rw [hsplit, add_zero, add_le_add_iff_left]
+  rw [split_mass G hc, hzero, add_zero, add_le_add_iff_left]
   unfold rect
   rw [mul_sum, ← nsmul_eq_mul]
   exact sum_le_card_nsmul _ _ _ hstar
@@ -241,12 +250,6 @@ private lemma pack_paths (G : SimpleGraph V) [DecidableRel G.Adj] (s : Finset V)
     ⟨p + 1, by omega, by convert hnew using 1; omega⟩
   omega
 
-private lemma split_mass (G : SimpleGraph V) [DecidableRel G.Adj] (ht : t ⊆ s) :
-    rect (G.adjMatrix ℤ) s s = rect (G.adjMatrix ℤ) t t + rect (G.adjMatrix ℤ) (s \ t) (s \ t) +
-      2 * rect (G.adjMatrix ℤ) t (s \ t) := by
-  simpa only [union_sdiff_of_subset ht] using rect_union (w := G.adjMatrix ℤ)
-    (fun x y ↦ by simp [adjMatrix_apply, adj_comm]) (disjoint_sdiff (s := t) (t := s))
-
 -- If `2m = n²`, the packing bound forces the complement of the paths to contain
 -- a clique on at least `n - 6(k + 4)` vertices, isolated there from every other vertex.
 private lemma large_clique {n k : ℤ} (hn : 0 ≤ n) (hm : rect (G.adjMatrix ℤ) s s = n ^ 2)
@@ -258,12 +261,8 @@ private lemma large_clique {n k : ℤ} (hn : 0 ≤ n) (hm : rect (G.adjMatrix �
     (by simp)
   obtain ⟨c, hc, htc, hb, hcover⟩ := cover_bound cap ht hrob
   have hp : p ≤ k + 4 := by
-    have h := mass_bound cap ht hrob
-    rw [hm] at h
-    by_contra! h'
-    have hlt := mul_self_lt_mul_self (show 0 ≤ n + k - p + 4 by omega)
-      (show n + k - p + 4 < n by omega)
-    linarith
+    have := (pow_le_pow_iff_left₀ hn (by omega) two_ne_zero).mp (hm ▸ mass_bound cap ht hrob)
+    omega
   refine ⟨t, ht, q, hq, hcl, by omega, ?_, ?_⟩
   · have hrest : rect (G.adjMatrix ℤ) (c \ t) (c \ t) ≤ (#(c \ t) : ℤ) * #q := by
       unfold rect
@@ -277,27 +276,22 @@ private lemma large_clique {n k : ℤ} (hn : 0 ≤ n) (hm : rect (G.adjMatrix �
       obtain ⟨hy', hxy⟩ := mem_filter.mp hy
       obtain ⟨hz', hxz⟩ := mem_filter.mp hz
       exact hpath x (hsub hx) y (hsub hy') z (hsub hz') hne hxy hxz
-    have hsize : (#(c \ t) : ℤ) + #t = #c := by exact_mod_cast card_sdiff_add_card_eq_card htc
-    have hbound : n ^ 2 ≤ (#c : ℤ) * (#q + 2 * (#t : ℤ) + n + k - #c - p + 4) := by
-      rw [hm, split_mass G htc] at hcover
-      rw [show (#(c \ t) : ℤ) = #c - (#t : ℤ) by omega] at hrest
-      have hcross := rect_le G t (c \ t)
-      rw [show (#(c \ t) : ℤ) = #c - (#t : ℤ) by omega] at hcross
-      linarith only [hcover, hrest, hcross, rect_le G t t, sq_nonneg (#t : ℤ),
-        mul_nonneg (Int.natCast_nonneg #t) (Int.natCast_nonneg #q)]
+    have hsize : (#(c \ t) : ℤ) = #c - #t := by
+      have := card_sdiff_add_card_eq_card htc
+      omega
+    have hcross := rect_le G t (c \ t)
+    rw [hm, split_mass G htc] at hcover
+    rw [hsize] at hrest hcross
     by_contra! hsmall
-    have hpos : 0 < (#c : ℤ) := by
-      by_contra! h
-      rw [show (#c : ℤ) = 0 by omega, zero_mul] at hbound
-      have : 0 < n := by omega
-      exact (sq_pos_of_pos this).not_ge hbound
-    have hlt : (#q : ℤ) + 2 * #t + n + k - #c - p + 4 < 2 * n - #c := by omega
-    linarith only [hbound, mul_lt_mul_of_pos_left hlt hpos, sq_nonneg (n - #c)]
+    have hle : (#q : ℤ) + 2 * #t + n + k - #c - p + 4 ≤ 2 * n - #c - 1 := by omega
+    linarith only [hcover, hrest, hcross, rect_le G t t, sq_nonneg (#t : ℤ), hsmall, hn,
+      mul_nonneg (Int.natCast_nonneg #t) (Int.natCast_nonneg #q), Int.le_self_sq (n - #c),
+      mul_le_mul_of_nonneg_left hle (Int.natCast_nonneg #c), show 0 < n by omega]
   · intro x hx y hy hxy
     obtain ⟨hx', hxq⟩ := mem_sdiff.mp hx
     have hcl' : G.IsClique ↑(insert x q) := by
-      rw [coe_insert, isClique_insert]
-      refine ⟨hcl, fun z hz hne ↦ ?_⟩
+      rw [coe_insert]
+      refine hcl.insert fun z hz hne ↦ ?_
       by_cases he : y = z
       · exact he ▸ hxy
       exact hpath y (hq hy) x hx' z (hq hz) hne hxy.symm (hcl hy hz he)
@@ -306,46 +300,36 @@ private lemma large_clique {n k : ℤ} (hn : 0 ≤ n) (hm : rect (G.adjMatrix �
     omega
 
 omit [DecidableEq V] in
+/-- Sign each adjacency entry of `G` by a colouring `c`: negative when the two colours agree. If the
+finite set `s` is a clique of `G`, the sum over ordered pairs in `s` is the order of `s` minus the
+square of the colour imbalance, the sum over `s` of `1` where `c` is true and `-1` elsewhere. -/
+private lemma clique_signed (hcl : G.IsClique ↑s) (c : V → Bool) :
+    rect (signed G c) s s = #s - (∑ x ∈ s, if c x then 1 else -1 : ℤ) ^ 2 := by
+  classical
+  have hcard : (#s : ℤ) = ∑ x ∈ s, ∑ y ∈ s, if x = y then 1 else 0 := by simp
+  rw [hcard, sq, sum_mul_sum]
+  simp only [rect, ← sum_sub_distrib]
+  refine sum_congr rfl fun x hx ↦ sum_congr rfl fun y hy ↦ ?_
+  by_cases h : x = y
+  · cases hc : c y <;> simp [signed, h, hc]
+  · cases hc : c x <;> cases hd : c y <;> simp [signed, hcl hx hy h, h, hc, hd]
+
+omit [DecidableEq V] in
 private lemma clique_mass (hcl : G.IsClique ↑s) :
     rect (G.adjMatrix ℤ) s s = (#s : ℤ) * (#s - 1 : ℤ) := by
-  classical
+  have h := clique_signed hcl fun _ ↦ true
+  simp only [rect, signed, ite_true, sum_neg_distrib, sum_const, nsmul_one] at h
   unfold rect
-  rw [← nsmul_eq_mul]
-  apply sum_eq_card_nsmul
-  intro x hx
-  calc
-    _ = ∑ y ∈ s, (1 - if x = y then 1 else 0 : ℤ) := by
-      refine sum_congr rfl fun y hy ↦ ?_
-      by_cases h : x = y
-      · simp [adjMatrix_apply, h]
-      · simp [adjMatrix_apply, h, hcl hx hy h]
-    _ = _ := by rw [sum_sub_distrib, sum_ite_eq_of_mem _ _ _ hx]; simp
+  linarith
 
--- On a clique the score is its order minus the square of the colour imbalance.
 private lemma balanced_score (hcl : G.IsClique ↑s) (ht : t ⊆ s) (hcard : #t = (#s + 1) / 2) :
     (#s : ℤ) - 1 ≤ rect (signed G (fun x ↦ decide (x ∈ t))) s s := by
-  let w (x : V) : ℤ := if x ∈ t then 1 else -1
-  have hw : ∑ x ∈ s, w x = 2 * (#t : ℤ) - #s := by
-    have hxe (x) : w x = 2 * (if x ∈ t then 1 else 0) - 1 := by
-      by_cases hx : x ∈ t <;> simp [w, hx]
-    simp_rw [hxe]
-    rw [sum_sub_distrib, ← mul_sum, sum_boole, filter_mem_eq_inter, inter_eq_right.mpr ht]
-    simp
-  have hsq : (2 * (#t : ℤ) - #s) ^ 2 ≤ 1 := by
-    rcases show 2 * (#t : ℤ) - #s = 0 ∨ 2 * (#t : ℤ) - #s = 1 by omega with h | h <;> simp [h]
-  calc
-    _ ≤ (#s : ℤ) - (∑ x ∈ s, w x) ^ 2 := by rw [hw]; omega
-    _ = ∑ x ∈ s, ∑ y ∈ s, ((if x = y then 1 else 0) - w x * w y) := by
-      simp only [sum_sub_distrib, ← mul_sum, ← sum_mul, sq]
-      rw [sum_eq_card_nsmul (b := (1 : ℤ)) (fun x hx ↦ sum_ite_eq_of_mem _ x (fun _ ↦ 1) hx)]
-      simp
-    _ = _ := by
-      refine sum_congr rfl fun x hx ↦ sum_congr rfl fun y hy ↦ ?_
-      by_cases h : x = y
-      · subst y
-        by_cases hxt : x ∈ t <;> simp [adjMatrix_apply, signed, w, hxt]
-      · by_cases hxt : x ∈ t <;> by_cases hyt : y ∈ t <;>
-          simp [signed, adjMatrix_apply, hcl hx hy h, h, hxt, hyt, w]
+  have hw : (∑ x ∈ s, if decide (x ∈ t) then 1 else -1 : ℤ) = 2 * (#t : ℤ) - #s := by
+    have := card_sdiff_add_card_eq_card ht
+    simp [sum_ite, filter_mem_eq_inter, inter_eq_right.mpr ht, filter_notMem_eq_sdiff]
+    omega
+  rw [clique_signed hcl, hw]
+  rcases show 2 * (#t : ℤ) - #s = 0 ∨ 2 * (#t : ℤ) - #s = 1 by omega with h | h <;> simp [h]
 
 omit [DecidableEq V] in
 private lemma clique_score (hcl : G.IsClique ↑s) : Attains G s (#s - 1) := by
@@ -360,21 +344,14 @@ private lemma mixed_score (hcl : G.IsClique ↑s) {x : V} (hx : x ∉ s) :
     Attains G (insert x s) (#s - 1 + 2 * min d (#s - d)) := by
   let u := s.filter (G.Adj x)
   let m := (#s + 1) / 2
-  obtain ⟨t, ht, hcard, hbest⟩ : ∃ t ⊆ s, #t = m ∧ #(t.filter (G.Adj x)) = min #u m := by
-    rcases le_total #u m with h | h
-    · obtain ⟨t, hut, ht, hm⟩ := exists_subsuperset_card_eq (show u ⊆ s from filter_subset _ _) h
-        (by unfold m; omega)
-      have htu : t.filter (G.Adj x) = u := by
-        refine Subset.antisymm (filter_subset_filter _ ht) ?_
-        exact fun y hy ↦ mem_filter.mpr ⟨hut hy, (mem_filter.mp hy).2⟩
-      exact ⟨t, ht, hm, by rw [htu, min_eq_left h]⟩
-    · obtain ⟨t, _, htu, hm⟩ := exists_subsuperset_card_eq (empty_subset u) (by simp) h
-      have hf : t.filter (G.Adj x) = t := filter_true_of_mem fun _ hy ↦ (mem_filter.mp (htu hy)).2
-      exact ⟨t, htu.trans (filter_subset _ _), hm, by rw [hf, hm, min_eq_right h]⟩
+  obtain ⟨v, hvu, hv⟩ := exists_subset_card_eq (min_le_left #u m)
+  obtain ⟨t, hvt, ht, hcard⟩ := exists_subsuperset_card_eq (hvu.trans (filter_subset _ s))
+    (n := m) (by omega) (by omega)
+  have hbest : min #u m ≤ #(t.filter (G.Adj x)) := hv ▸ card_le_card fun y hy ↦
+    mem_filter.mpr ⟨hvt hy, (mem_filter.mp (hvu hy)).2⟩
   let c (y : V) := decide (y ∈ t)
   have hx' : x ∉ t := fun h ↦ hx (ht h)
-  have hc : rect (signed G c) {x} s = 2 * (#(t.filter (G.Adj x)) : ℤ) - #u := by
-    rw [rect, sum_singleton]
+  have hc : ∑ y ∈ s, signed G c x y = 2 * (#(t.filter (G.Adj x)) : ℤ) - #u := by
     calc
       _ = ∑ y ∈ s, (2 * (if y ∈ t then G.adjMatrix ℤ x y else 0) - G.adjMatrix ℤ x y) := by
         refine sum_congr rfl fun y _ ↦ ?_
@@ -382,13 +359,11 @@ private lemma mixed_score (hcl : G.IsClique ↑s) {x : V} (hx : x ∉ s) :
       _ = _ := by
         rw [sum_sub_distrib, ← mul_sum, ← sum_filter, filter_mem_eq_inter, inter_eq_right.mpr ht]
         simp only [adjMatrix_apply, sum_boole, u]
-  have hz : rect (signed G c) {x} {x} = 0 := by simp [rect, signed, adjMatrix_apply]
   have hb : (#s : ℤ) - 1 ≤ rect (signed G c) s s := balanced_score hcl ht hcard
   have hd : (∑ y ∈ s, G.adjMatrix ℤ x y) = (#u : ℤ) := by simp only [adjMatrix_apply, sum_boole, u]
   dsimp only
   refine ⟨c, ?_⟩
-  rw [← singleton_union, rect_union (signed_symm G c) (by simpa), hz, hc, hd, hbest]
-  unfold m at *
+  rw [rect_insert c hx, hc, hd]
   omega
 
 -- Round each degree into the clique to zero or the order of the clique.
@@ -396,28 +371,22 @@ private lemma round_cross {q : Finset V} (cap : Capped G s b) (hcl : G.IsClique 
     (hq : q ⊆ s) (ht : t ⊆ s \ q) :
     ∃ a : ℤ, 0 ≤ a ∧ a ≤ #t ∧
       |rect (G.adjMatrix ℤ) t q - a * #q| ≤ (#t : ℤ) * (b - #q + 1) := by
-  let d (x) := ∑ y ∈ q, G.adjMatrix ℤ x y
-  let big (x) := b - (#q : ℤ) + 1 < d x
-  let a (x) : ℤ := if big x then 1 else 0
-  have ha : ∑ x ∈ t, a x = (#(t.filter big) : ℤ) := sum_boole _ _
-  refine ⟨∑ x ∈ t, a x, by rw [ha]; omega, by rw [ha]; exact_mod_cast card_filter_le _ _, ?_⟩
-  unfold rect
-  rw [sum_mul, ← sum_sub_distrib, ← nsmul_eq_mul]
-  refine (abs_sum_le_sum_abs _ _).trans (sum_le_card_nsmul _ _ _ ?_)
-  intro x hx
-  obtain ⟨hxs, hxq⟩ := mem_sdiff.mp (ht hx)
-  have hm : (#q : ℤ) - 1 + 2 * min (d x) (#q - d x) ≤ b :=
-    cap (insert_subset hxs hq) (mixed_score hcl hxq)
-  have hd : d x = (#(q.filter (G.Adj x)) : ℤ) := by simp only [d, adjMatrix_apply, sum_boole]
-  have hle : d x ≤ #q := by rw [hd]; exact_mod_cast card_filter_le _ _
-  change |d x - a x * #q| ≤ _
-  by_cases h : big x
-  · rw [show a x = 1 by simp [a, h], one_mul, abs_le]
-    unfold big at h
-    omega
-  · rw [show a x = 0 by simp [a, h], zero_mul, abs_le]
-    unfold big at h
-    omega
+  induction t using Finset.induction_on with
+  | empty => exact ⟨0, by simp [rect]⟩
+  | @insert x t hx ih =>
+    obtain ⟨a, ha, hat, h⟩ := ih ((subset_insert _ _).trans ht)
+    obtain ⟨hxs, hxq⟩ := mem_sdiff.mp (ht (mem_insert_self _ _))
+    have hm := cap (insert_subset hxs hq) (mixed_score hcl hxq)
+    have hd : ∑ y ∈ q, G.adjMatrix ℤ x y ≤ #q := by simpa [rect] using rect_le G {x} q
+    have hd0 : 0 ≤ ∑ y ∈ q, G.adjMatrix ℤ x y := by simp [adjMatrix_apply]
+    have hins : rect (G.adjMatrix ℤ) (insert x t) q = _ + rect (G.adjMatrix ℤ) t q := sum_insert hx
+    rw [abs_le] at h
+    rw [hins, card_insert_of_notMem hx, Nat.cast_succ]
+    rcases le_total (∑ y ∈ q, G.adjMatrix ℤ x y) (#q - ∑ y ∈ q, G.adjMatrix ℤ x y) with hl | hl
+    · rw [min_eq_left hl] at hm
+      exact ⟨a, ha, by omega, abs_le.mpr ⟨by linarith, by linarith⟩⟩
+    · rw [min_eq_right hl] at hm
+      exact ⟨a + 1, by omega, by omega, abs_le.mpr ⟨by linarith, by linarith⟩⟩
 
 end Packing
 
@@ -454,23 +423,15 @@ private lemma near_product {n k : ℤ} (hn : 0 ≤ n) (hk : 0 ≤ k)
   have hsplit := split_mass G (show s \ q ⊆ s from sdiff_subset)
   rw [hm, Finset.sdiff_sdiff_eq_self hq, clique_mass hcl] at hsplit
   have ha2 := pow_le_pow_left₀ ha (hat.trans hsmall) 2
-  have hap : 0 ≤ a * (a - 1) := by
-    rcases show a = 0 ∨ 1 ≤ a by omega with h | h
-    · simp [h]
-    exact mul_nonneg ha (by omega)
   obtain ⟨hlo, hhi⟩ := abs_le.mp hround
   refine ⟨#q + a, by omega, abs_le.mpr ⟨?_, ?_⟩⟩ <;>
-    linarith only [hsplit, hnonneg, hupper, ha, ha2, hap, hlo, hhi, sq_nonneg (k + 4)]
+    linarith only [hsplit, hnonneg, hupper, ha, ha2, Int.le_self_sq a, hlo, hhi, sq_nonneg (k + 4)]
 
 private lemma square_gap {n r : ℤ} (hn : 0 ≤ n) (hr : 0 ≤ r) :
     n ≤ |n ^ 2 - r * (r - 1)| := by
   rcases le_or_gt r n with h | h
   · apply le_trans _ (le_abs_self _)
-    have hprod : 0 ≤ (n - r) * (n + r - 1) := by
-      rcases h.eq_or_lt with he | hl
-      · simp [he]
-      exact mul_nonneg (by omega) (by omega)
-    linarith
+    linarith [Int.le_self_sq (n - r), mul_nonneg hr (sub_nonneg.mpr h)]
   · apply le_trans _ (neg_le_abs _)
     linarith [mul_le_mul (show n + 1 ≤ r by omega) (show n ≤ r - 1 by omega) hn hr]
 
