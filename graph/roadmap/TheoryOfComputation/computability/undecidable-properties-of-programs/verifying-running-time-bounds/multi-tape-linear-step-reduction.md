@@ -17,18 +17,13 @@ $$
 
 - [Turing machines running within a time bound](turing-machines-running-within-a-time-bound.md)
 - [Time-bounded multi-tape machine](../../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/time-bounded-by.md)
+- [Turing computable equals recursive](../../../equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/computable-iff-nonempty-tm2-computable.md): computable functions, here on codes of machines
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-A good expansion starts by checking the construction and its step count against the source at the locator below. It then has pages for
-
-- the machine $\tilde{H}$, which moves its input head to the right while it simulates $H$ on the empty work tape, and its number of steps in both
-  cases;
-- the computability of $H \mapsto \tilde{H}$ on codes of machines.
+- [Clocked simulation of a one-tape machine on the empty input](clocked-simulation-on-the-empty-input.md): the machine $\tilde{H}$
+- [Halting time of the clocked simulation](halting-time-of-the-clocked-simulation.md)
+- [The clocked simulation is computable on codes of machines](clocked-simulation-is-computable-on-codes.md)
 
 ## Sources
 
