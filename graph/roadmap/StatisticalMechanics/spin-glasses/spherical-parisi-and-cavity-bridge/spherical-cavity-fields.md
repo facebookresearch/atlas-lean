@@ -32,14 +32,19 @@ $$
 - [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md): joint measurability in the randomness and the spin configuration.
 - [Multivariate normal distribution](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/multivariate-gaussian.md): the Gaussian laws of finite collections of field values.
 - [Surface measure of the unit sphere as a cone measure](../../../MeasureTheory/haar-measure/surface-measure-of-the-unit-sphere-as-a-cone-measure.md): surface measure in dimensions $n\ge 2$.
+- [Gaussian (normal) distribution on the real line](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/normal-distribution-on-the-real-line/gaussian-distribution-on-the-real-line.md): the law of the couplings.
+- [Independent random variables](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md): the couplings and the cavity fields.
+- [Joint Gaussian laws at finite sets of times](../../../Probability/stochastic-processes/gaussian-processes/joint-gaussian-laws-at-finite-sets-of-times.md): Gaussian processes, indexed here by the points of the sphere.
+- [The normalized exponential density](../../../MeasureTheory/absolute-continuity-densities/measures-with-a-density/exponential-tilting-of-a-measure/the-normalized-exponential-density.md): the cavity Gibbs measure.
 
 ## Proof depends on
 
-None: these are definitions.
+For the existence of these objects:
 
-## Expansion
-
-The separate objects are the spherical Hamiltonian and partition function, the cavity Gibbs measure, and the Gaussian fields with covariances $\xi'$ and $\theta$.
+- [Product measure for an arbitrary family of probability spaces](../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/infinite-pi.md): independent normal variables.
+- [Closure of Gaussian processes under $L^2$ limits](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/closure-of-gaussian-laws-under-l-limits/of-tendsto-e-lp-norm-2.md): the law of the random series.
+- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md): finite partition functions.
+- [Regression calibration is exact for a log-linear risk](../../../Probability/linear-models-multivariate/logistic-negative-log-likelihood-convexity-gradi/measurement-error-in-logistic-regression/integral-exp-affine-gaussian-real.md): the exponential moment of a normal variable.
 
 ## Sources
 
