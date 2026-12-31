@@ -2,7 +2,8 @@
 
 - [Monte Carlo estimate of a failure probability](monte-carlo-estimate-of-a-failure-probability.md)
 - [Reliability indices and design points](reliability-indices-and-design-points.md)
-- [Design-point bound for a convex Gaussian failure set](design-point-bound-for-a-convex-gaussian-failure-set.md)
+- [The least-probability supporting half-space for a standardized failure region](the-least-probability-supporting-half-space-for-a-standardized-failure-region.md)
+- [Reliability from the design-point norm and its sharp affine case](reliability-from-the-design-point-norm-and-its-sharp-affine-case.md)
 - [Annual loss from a Poisson occurrence model](annual-loss-from-a-poisson-occurrence-model.md)
 - [Availability of a two-state repairable component](availability-of-a-two-state-repairable-component.md)
 - [Expected truncated lifetime as a survival integral](expected-truncated-lifetime-as-a-survival-integral.md)

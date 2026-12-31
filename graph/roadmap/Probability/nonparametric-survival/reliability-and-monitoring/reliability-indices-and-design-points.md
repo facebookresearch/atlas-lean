@@ -5,7 +5,8 @@ first-order reliability method and its design-point search, and second-order cor
 
 ## Depends on
 
-- [Design-point bound for a convex Gaussian failure set](design-point-bound-for-a-convex-gaussian-failure-set.md)
+- [The least-probability supporting half-space for a standardized failure region](the-least-probability-supporting-half-space-for-a-standardized-failure-region.md)
+- [Reliability from the design-point norm and its sharp affine case](reliability-from-the-design-point-norm-and-its-sharp-affine-case.md)
 
 ## Proof depends on
 
