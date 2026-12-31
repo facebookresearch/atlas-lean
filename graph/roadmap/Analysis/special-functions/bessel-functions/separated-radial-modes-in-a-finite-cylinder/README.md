@@ -7,4 +7,5 @@ These pages compare the radial equations for Dirichlet Helmholtz modes and for h
 - [Recovering a continuous radial factor along one ray](radial-factor-from-a-fixed-ray.md)
 - [Radial equation for a harmonic cylinder mode](radial-equation-for-a-harmonic-cylinder-mode.md)
 - [The scaled first-kind series at the axis](scaled-first-kind-series-at-the-axis.md)
-- [Regular radial factors for harmonic side data](regular-radial-factors-for-harmonic-side-data.md)
+- [Integral second-kind cylinder mode and its singular end](integral-second-kind-cylinder-mode-and-its-singular-end.md)
+- [The bounded radial branch in a harmonic cylinder mode](the-bounded-radial-branch-in-a-harmonic-cylinder-mode.md)
