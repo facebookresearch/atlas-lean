@@ -27,6 +27,9 @@ For every $x\ge d$, $C(x)\le x$, and $\lim_{x\to\infty}C(x)=+\infty$.
 
 ## Proof depends on
 
+- [Discounted utility tails of the household decay uniformly](uniform-decay-of-discounted-utility-tails.md)
+- [The household with patient discounting has a unique integrable optimum](attainment-of-the-household-optimum.md), for the existence and the uniqueness
+- [Optimal consumption is a strictly increasing function of cash](strictly-increasing-consumption-in-cash.md), for the policy
 - [Bolzano–Weierstrass](../../../../Analysis/sequences-and-series/limits-of-real-sequences/bolzano-weierstrass.md)
 - [Geometric series](../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md)
 - [First-order condition for convexity](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
@@ -34,10 +37,7 @@ For every $x\ge d$, $C(x)\le x$, and $\lim_{x\to\infty}C(x)=+\infty$.
 
 ## Expansion
 
-- Uniform decay of positive discounted utility tails for bounded starting cash at $\beta R=1$.
-- The same tail bound for $\beta R>1$ under the summability hypothesis.
-- Attainment of the optimum with strictly positive consumption.
-- Strict monotonicity of the consumption policy on $[d,\infty)$, including at $d$.
+The steps of the proof have pages, listed above: the tail bounds in both cases, the attainment of the optimum and the strictly increasing policy. It remains to compare the statement with the cited article.
 
 ## Sources
 
