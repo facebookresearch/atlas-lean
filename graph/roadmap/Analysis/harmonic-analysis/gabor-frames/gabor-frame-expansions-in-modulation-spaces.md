@@ -31,10 +31,13 @@ There are constants $0 < C_1 \le C_2 < \infty$, independent of $p$ and $q$, such
 - [Canonical dual windows of Gabor frames with windows in Feichtinger's algebra](canonical-dual-window-in-feichtinger-algebra.md)
 - [Gabor analysis and synthesis operators on modulation spaces](gabor-analysis-and-synthesis-on-modulation-spaces.md)
 - [Frame operator, canonical dual, and minimal-norm reconstruction](hilbert-frame-operator-and-canonical-dual.md)
+- [Gabor reconstruction on the dual of Feichtinger's algebra](gabor-reconstruction-on-the-dual-of-feichtingers-algebra.md), with $\gamma=\tilde g$
+- [Gabor system and Gabor frame operator](gabor-system-and-frame-operator.md), for the canonical dual frame as the Gabor system of $\tilde g$
+- [Window independence and Banach structure of modulation spaces](../modulation-spaces-and-uncertainty/modulation-space-window-independence-and-banach-structure.md), for the inclusion $M^{p,q}(\mathbb R^d)\subset M^{\infty,\infty}(\mathbb R^d)$
 
 ## Expansion
 
-A good expansion first compares the statement with Theorem 12.2.4 of Gröchenig's book, then gives a page for the reconstruction identity on $S_0'(\mathbb R^d)$: the synthesis operator of $\tilde g$ composed with the analysis operator of $g$ is the identity of $S_0'(\mathbb R^d)$. The norm equivalence and the expansions follow from it and the two operator bounds.
+The reconstruction identity on $S_0'(\mathbb R^d)$ has a page, listed above, for every pair of dual windows in $S_0(\mathbb R^d)$. The norm equivalence and the expansions follow from it and the two operator bounds. It remains to compare the statement with Theorem 12.2.4 of Gröchenig's book.
 
 ## Sources
 

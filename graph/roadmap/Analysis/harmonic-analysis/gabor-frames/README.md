@@ -25,6 +25,7 @@ Countable Hilbert-space frames and canonical duals bridging [frames in Hilbert s
 - [Wiener's lemma for absolutely summable series of time-frequency shifts on a lattice](wiener-lemma-for-lattice-time-frequency-shifts.md)
 - [Canonical dual windows of Gabor frames with windows in Feichtinger's algebra](canonical-dual-window-in-feichtinger-algebra.md)
 - [Gabor analysis and synthesis operators on modulation spaces](gabor-analysis-and-synthesis-on-modulation-spaces.md)
+- [Gabor reconstruction on the dual of Feichtinger's algebra](gabor-reconstruction-on-the-dual-of-feichtingers-algebra.md)
 - [Gabor frame expansions and equivalent norms in modulation spaces](gabor-frame-expansions-in-modulation-spaces.md)
 - [Gaussian supremum Bargmann–Fock space](fock-gaussian-supremum-space.md)
 - [Local uniform sequential compactness of Fock norm balls](fock-balls-locally-uniform-compactness.md)
