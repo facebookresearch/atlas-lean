@@ -59,22 +59,8 @@ theorem sqfreeWeight_nonneg (W u : ℕ) : 0 ≤ sqfreeWeight W u := by
 /-- **The weights `μ(u)² 1_{(u, W) = 1} / φ(u)` are multiplicative.** -/
 private theorem sqfreeWeight_mul (W : ℕ) {m n : ℕ} (hmn : Nat.Coprime m n) :
     sqfreeWeight W (m * n) = sqfreeWeight W m * sqfreeWeight W n := by
-  unfold sqfreeWeight
-  by_cases h : Squarefree (m * n) ∧ Nat.Coprime (m * n) W
-  · have hm : Squarefree m ∧ Nat.Coprime m W :=
-      ⟨h.1.of_mul_left, Nat.Coprime.coprime_mul_right h.2⟩
-    have hn : Squarefree n ∧ Nat.Coprime n W :=
-      ⟨h.1.of_mul_right, Nat.Coprime.coprime_mul_left h.2⟩
-    rw [ite_eq_left h, ite_eq_left hm, ite_eq_left hn, Nat.totient_mul hmn]
-    push_cast
-    rw [one_div_mul_one_div]
-  · rw [ite_eq_right h]
-    by_cases hm : Squarefree m ∧ Nat.Coprime m W
-    · by_cases hn : Squarefree n ∧ Nat.Coprime n W
-      · exact absurd ⟨(Nat.squarefree_mul hmn).mpr ⟨hm.1, hn.1⟩,
-          Nat.coprime_mul_iff_left.mpr ⟨hm.2, hn.2⟩⟩ h
-      · rw [ite_eq_right hn, mul_zero]
-    · rw [ite_eq_right hm, zero_mul]
+  simp only [sqfreeWeight, Nat.squarefree_mul hmn, Nat.coprime_mul_iff_left, Nat.totient_mul hmn,
+    ite_zero_mul_ite_zero, Nat.cast_mul, one_div_mul_one_div, and_and_and_comm]
 
 theorem sqfreeWeight_one (W : ℕ) : sqfreeWeight W 1 = 1 := by
   simp [sqfreeWeight]
@@ -98,68 +84,41 @@ private theorem sqfreeWeight_prime_pow (W : ℕ) {p : ℕ} (hp : p.Prime) {j : �
     rw [← sq]; exact pow_dvd_pow p hj
   exact hp.one_lt.ne' (Nat.isUnit_iff.mp (h.1 p h2))
 
+/-- **Euler's product for the totient, over `ℝ`.** `φ(n) = n ∏_{p ∣ n} (1 - 1/p)`. -/
+private theorem totient_eq_mul_prod_one_sub_inv (n : ℕ) :
+    (Nat.totient n : ℝ) = n * ∏ p ∈ n.primeFactors, (1 - (p : ℝ)⁻¹) := by
+  have h := congrArg (Rat.cast (K := ℝ)) (Nat.totient_eq_mul_prod_factors n)
+  push_cast at h
+  exact h
+
 /- `φ(s) = ∏_{p ∣ s} (p - 1)` for squarefree `s`. -/
 theorem totient_eq_prod_primeFactors_of_squarefree {s : ℕ} (hs : Squarefree s) :
     (Nat.totient s : ℝ) = ∏ p ∈ s.primeFactors, ((p : ℝ) - 1) := by
-  have hs0 : s ≠ 0 := hs.ne_zero
-  rw [Nat.totient_eq_prod_factorization hs0, Finsupp.prod, Nat.support_factorization]
-  push_cast
+  have h := congrArg (Nat.cast (R := ℝ)) (Nat.prod_primeFactors_of_squarefree hs)
+  rw [totient_eq_mul_prod_one_sub_inv, ← h, Nat.cast_prod, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun p hp => ?_
-  have hp' := Nat.prime_of_mem_primeFactors hp
-  have h1 : s.factorization p = 1 := by
-    have hle := (Nat.squarefree_iff_factorization_le_one hs0).mp hs p
-    have hpos : 0 < s.factorization p :=
-      (Nat.Prime.factorization_pos_of_dvd hp' hs0 (Nat.dvd_of_mem_primeFactors hp))
-    omega
-  rw [h1, Nat.sub_self, pow_zero, one_mul, Nat.cast_sub hp'.one_le, Nat.cast_one]
+  have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).ne_zero
+  rw [mul_one_sub, mul_inv_cancel₀ hp0]
 
 /- `n/φ(n) = ∏_{p ∣ n} (1 + 1/(p - 1))` for `n ≠ 0`. -/
 theorem self_div_totient_eq_prod {n : ℕ} (hn : n ≠ 0) :
     (n : ℝ) / Nat.totient n = ∏ p ∈ n.primeFactors, (1 + 1 / ((p : ℝ) - 1)) := by
-  have h := Nat.totient_mul_prod_primeFactors n
-  have hcast : (Nat.totient n : ℝ) * ∏ p ∈ n.primeFactors, (p : ℝ) =
-      (n : ℝ) * ∏ p ∈ n.primeFactors, ((p : ℝ) - 1) := by
-    have := congrArg (fun x : ℕ => (x : ℝ)) h
-    push_cast at this
-    rw [this]
-    congr 1
-    refine Finset.prod_congr rfl fun p hp => ?_
-    rw [Nat.cast_sub (Nat.prime_of_mem_primeFactors hp).one_le, Nat.cast_one]
-  have hφ : (0 : ℝ) < Nat.totient n := by exact_mod_cast Nat.totient_pos.mpr (Nat.pos_of_ne_zero hn)
-  have hp1 : ∀ p ∈ n.primeFactors, (0 : ℝ) < (p : ℝ) - 1 := fun p hp => by
-    have := (Nat.prime_of_mem_primeFactors hp).one_lt
-    have : (1 : ℝ) < p := by exact_mod_cast this
-    linarith
-  have hprod1 : (0 : ℝ) < ∏ p ∈ n.primeFactors, ((p : ℝ) - 1) := Finset.prod_pos hp1
-  rw [div_eq_iff hφ.ne']
-  have e : ∀ p ∈ n.primeFactors, 1 + 1 / ((p : ℝ) - 1) = (p : ℝ) / ((p : ℝ) - 1) := by
-    intro p hp
-    have := hp1 p hp
-    field_simp
-    ring
-  rw [Finset.prod_congr rfl e, Finset.prod_div_distrib]
+  rw [totient_eq_mul_prod_one_sub_inv, div_mul_cancel_left₀ (by exact_mod_cast hn),
+    ← Finset.prod_inv_distrib]
+  refine Finset.prod_congr rfl fun p hp => ?_
+  have hp1 : (1 : ℝ) < p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).one_lt
+  have : (p : ℝ) - 1 ≠ 0 := by linarith
   field_simp
-  linarith [hcast]
+  ring
 
-/-- **A tail of `∑ 1/n²`.** For `D ≥ 2`, `∑_{D ≤ n < D + M} 1/n² ≤ 1/(D - 1)`. -/
-private theorem sum_inv_sq_Ico_le {D : ℕ} (hD : 2 ≤ D) (M : ℕ) :
-    ∑ n ∈ Finset.Ico D (D + M), (1 : ℝ) / (n : ℝ) ^ 2 ≤ 1 / ((D : ℝ) - 1) := by
-  have h : Finset.Ico D (D + M) = Finset.Ioc (D - 1) (D - 1 + M) := by
-    ext n
-    simp only [Finset.mem_Ico, Finset.mem_Ioc]
-    omega
-  have h1 := sum_Ioc_inv_sq_le_sub (α := ℝ) (show D - 1 ≠ 0 by omega) (Nat.le_add_right (D - 1) M)
-  rw [Nat.cast_sub (by omega : 1 ≤ D), Nat.cast_one] at h1
-  simp only [h, one_div]
-  exact h1.trans (sub_le_self _ (by positivity))
-
-/-- **`∑ 1/n² ≤ 2`.** For every `M`, `∑_{1 ≤ n < M} 1/n² ≤ 2`. -/
-private theorem sum_inv_sq_Ico_one_le (M : ℕ) :
-    ∑ n ∈ Finset.Ico 1 M, (1 : ℝ) / (n : ℝ) ^ 2 ≤ 2 := by
-  have h : Finset.Ico 1 M = Finset.Ioo 0 M := by
-    ext n
-    simp [Nat.succ_le_iff]
-  simpa [h] using sum_Ioo_inv_sq_le (α := ℝ) 0 M
+/-- **Shifting `∑ 1/(p - 1)²` to `∑ 1/n²`.** For a finite set `P` of natural numbers `p`
+with `k + 1 < p ≤ k + 1 + M`, `∑_{p ∈ P} 1/(p - 1)² ≤ ∑_{k < n ≤ k + M} 1/n²`. -/
+private theorem sum_inv_sub_one_sq_le_sum_Ioc {k M : ℕ} {P : Finset ℕ}
+    (hP : P ⊆ Finset.Ioc (k + 1) (k + 1 + M)) :
+    ∑ p ∈ P, 1 / ((p : ℝ) - 1) ^ 2 ≤ ∑ n ∈ Finset.Ioc k (k + M), ((n : ℝ) ^ 2)⁻¹ := by
+  refine (Finset.sum_le_sum_of_subset_of_nonneg hP fun p _ _ => by positivity).trans_eq ?_
+  rw [add_right_comm, ← Finset.map_add_right_Ioc, Finset.sum_map]
+  simp
 
 /- An Euler product bound for sums over rough squarefree numbers. For `x ≥ 0`,
 `∑_s ∏_{p ∣ s} x(p) ≤ exp(∑_{D₀ < p ≤ M} x(p)) - 1`, where `s` runs over the squarefree integers
@@ -213,28 +172,14 @@ theorem sum_rough_squarefree_prod_le (D₀ M : ℕ) {x : ℕ → ℝ} (hx0 : ∀
 theorem sum_primes_inv_sub_one_sq_le {D₀ : ℕ} (hD₀ : 2 ≤ D₀) (M : ℕ) :
     ∑ p ∈ (Finset.Icc 1 M).filter (fun p => p.Prime ∧ D₀ < p), 1 / ((p : ℝ) - 1) ^ 2 ≤
       1 / ((D₀ : ℝ) - 1) := by
-  set Ps := (Finset.Icc 1 M).filter fun p => p.Prime ∧ D₀ < p with hPs
-  have himg : ∑ p ∈ Ps, 1 / ((p : ℝ) - 1) ^ 2 =
-      ∑ n ∈ Ps.image (fun p : ℕ => (p - 1 : ℕ)), (1 : ℝ) / (n : ℝ) ^ 2 := by
-    rw [Finset.sum_image]
-    · refine Finset.sum_congr rfl fun p hp => ?_
-      rw [hPs, Finset.mem_filter] at hp
-      rw [Nat.cast_sub hp.2.1.one_le, Nat.cast_one]
-    · intro a ha b hb hab
-      rw [Finset.mem_coe, hPs, Finset.mem_filter] at ha hb
-      have := ha.2.1.one_le
-      have := hb.2.1.one_le
-      simp only at hab
-      omega
-  rw [himg]
-  refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg ?_ fun n _ _ => by positivity)
-    (sum_inv_sq_Ico_le hD₀ M)
-  intro n hn
-  rw [Finset.mem_image] at hn
-  obtain ⟨p, hp, rfl⟩ := hn
-  rw [hPs, Finset.mem_filter, Finset.mem_Icc] at hp
-  rw [Finset.mem_Ico]
-  omega
+  obtain ⟨k, rfl⟩ : ∃ k, D₀ = k + 1 := ⟨D₀ - 1, by omega⟩
+  refine (sum_inv_sub_one_sq_le_sum_Ioc (k := k) (M := M) fun p hp => ?_).trans
+    ((sum_Ioc_inv_sq_le_sub (by omega) (Nat.le_add_right k M)).trans ?_)
+  · rw [Finset.mem_filter, Finset.mem_Icc] at hp
+    rw [Finset.mem_Ioc]
+    omega
+  · rw [Nat.cast_succ, add_sub_cancel_right, one_div]
+    exact sub_le_self _ (by positivity)
 
 /-- For `D₀ ≥ 2` and every `M`, the tail `sqfreeTotientSqTail (primorial D₀) M` is at most
 `4 / D₀`, where `primorial D₀` is the product of the primes `p ≤ D₀`. -/
@@ -289,28 +234,26 @@ theorem sum_inv_sub_one_sq_le_sqfreeTotientSqTail (W M : ℕ) :
     _ ≤ ∑ s ∈ Finset.Icc 2 M, sqfreeWeight W s ^ 2 :=
         Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun s _ _ => sq_nonneg _
 
+/-- **Sums over multiples.** For `d ≥ 1`,
+`∑_{1 ≤ t ≤ M, d ∣ t} f(t) = ∑_{1 ≤ s ≤ ⌊M/d⌋} f(ds)`. -/
+private theorem sum_multiples_eq {d : ℕ} (hd : 0 < d) (M : ℕ) (f : ℕ → ℝ) :
+    ∑ t ∈ (Finset.Icc 1 M).filter (fun t => d ∣ t), f t =
+      ∑ s ∈ Finset.Icc 1 (M / d), f (d * s) := by
+  refine (Finset.sum_nbij (d * ·) (fun s hs => ?_)
+    (fun _ _ _ _ h => Nat.eq_of_mul_eq_mul_left hd h) (fun t ht => ?_) fun _ _ => rfl).symm
+  · obtain ⟨h1, hs⟩ := Finset.mem_Icc.mp hs
+    exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨Nat.mul_pos hd h1,
+      (Nat.mul_le_mul_left d hs).trans (Nat.mul_div_le M d)⟩, dvd_mul_right d s⟩
+  · obtain ⟨ht, s, rfl⟩ := Finset.mem_filter.mp ht
+    obtain ⟨h1, hM⟩ := Finset.mem_Icc.mp ht
+    exact ⟨s, Finset.mem_coe.mpr (Finset.mem_Icc.mpr ⟨Nat.pos_of_mul_pos_left h1,
+      (Nat.le_div_iff_mul_le hd).mpr (by rwa [Nat.mul_comm])⟩), rfl⟩
+
 /-- **Harmonic sums over multiples.** For `m ≥ 1`, `∑_{t ≤ M, m ∣ t} 1/t = (1/m) H_{⌊M/m⌋}`. -/
 private theorem sum_inv_multiples_eq {m : ℕ} (hm : 0 < m) (M : ℕ) :
     ∑ t ∈ (Finset.Icc 1 M).filter (fun t => m ∣ t), (1 : ℝ) / t =
       1 / m * ((harmonic (M / m) : ℚ) : ℝ) := by
-  have himg : (Finset.Icc 1 M).filter (fun t => m ∣ t) =
-      (Finset.Icc 1 (M / m)).image (fun s => m * s) := by
-    ext t
-    simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_image]
-    constructor
-    · rintro ⟨⟨h1, hM⟩, ⟨s, rfl⟩⟩
-      refine ⟨s, ⟨?_, ?_⟩, rfl⟩
-      · rcases Nat.eq_zero_or_pos s with h0 | h0
-        · subst h0; simp at h1
-        · exact h0
-      · exact (Nat.le_div_iff_mul_le hm).mpr (by linarith [Nat.mul_comm m s])
-    · rintro ⟨s, ⟨h1, hs⟩, rfl⟩
-      refine ⟨⟨Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero hm.ne' (by omega)), ?_⟩,
-        dvd_mul_right _ _⟩
-      have := (Nat.le_div_iff_mul_le hm).mp hs
-      linarith [Nat.mul_comm m s]
-  rw [himg, Finset.sum_image (fun a _ b _ h => Nat.eq_of_mul_eq_mul_left hm h),
-    harmonic_eq_sum_Icc, Rat.cast_sum, Finset.mul_sum]
+  rw [sum_multiples_eq hm, harmonic_eq_sum_Icc, Rat.cast_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun s _ => ?_
   push_cast
   rw [← one_div, one_div_mul_one_div]
@@ -339,11 +282,7 @@ theorem sum_inv_totient_le (M : ℕ) :
     have : (1 : ℝ) < p := by exact_mod_cast hp.2.one_lt
     simp only [hx]
     exact div_nonneg zero_le_one (by linarith)
-  have hlog0 : 0 ≤ 1 + Real.log M := by
-    rcases Nat.eq_zero_or_pos M with h0 | h0
-    · subst h0; simp
-    · have : (1 : ℝ) ≤ M := by exact_mod_cast h0
-      linarith [Real.log_nonneg this]
+  have hlog0 : 0 ≤ 1 + Real.log M := by linarith [Real.log_natCast_nonneg M]
   -- expand `n/φ(n)` as an Euler product
   have h1 : ∀ t ∈ Finset.Icc 1 M, (1 : ℝ) / Nat.totient t =
       ∑ S ∈ P.powerset, if S ⊆ t.primeFactors then (1 / (t : ℝ)) * ∏ p ∈ S, x p else 0 := by
@@ -404,31 +343,21 @@ theorem sum_inv_totient_le (M : ℕ) :
             show ((m : ℕ) : ℝ) = ∏ p ∈ S, (p : ℝ) by rw [hm]; push_cast; rfl]
           ring
   have hsumx : ∑ p ∈ P, x p / p ≤ 2 := by
-    have himg : ∑ p ∈ P, x p / p ≤
-        ∑ n ∈ P.image (fun p : ℕ => (p - 1 : ℕ)), (1 : ℝ) / (n : ℝ) ^ 2 := by
-      rw [Finset.sum_image]
-      · refine Finset.sum_le_sum fun p hp => ?_
-        rw [hP, Finset.mem_filter] at hp
-        have hp1 : (1 : ℝ) < p := by exact_mod_cast hp.2.one_lt
-        simp only [hx]
-        rw [Nat.cast_sub hp.2.one_le, Nat.cast_one]
-        rw [div_div, div_le_div_iff₀ (by nlinarith) (by nlinarith)]
-        nlinarith
-      · intro a ha b hb hab
-        rw [Finset.mem_coe, hP, Finset.mem_filter] at ha hb
-        have := ha.2.one_le
-        have := hb.2.one_le
-        simp only at hab
-        omega
-    refine himg.trans (le_trans (Finset.sum_le_sum_of_subset_of_nonneg ?_ fun n _ _ => by
-      positivity) (sum_inv_sq_Ico_one_le M))
-    intro n hn
-    rw [Finset.mem_image] at hn
-    obtain ⟨p, hp, rfl⟩ := hn
-    rw [hP, Finset.mem_filter, Finset.mem_Icc] at hp
-    have := hp.2.two_le
-    rw [Finset.mem_Ico]
-    omega
+    calc ∑ p ∈ P, x p / p ≤ ∑ p ∈ P, 1 / ((p : ℝ) - 1) ^ 2 := by
+          refine Finset.sum_le_sum fun p hp => ?_
+          rw [hP, Finset.mem_filter] at hp
+          have hp1 : (1 : ℝ) < p := by exact_mod_cast hp.2.one_lt
+          simp only [hx]
+          rw [div_div, div_le_div_iff₀ (by nlinarith) (by nlinarith)]
+          nlinarith
+      _ ≤ ∑ n ∈ Finset.Ioc 0 (0 + M), ((n : ℝ) ^ 2)⁻¹ :=
+          sum_inv_sub_one_sq_le_sum_Ioc fun p hp => by
+            rw [hP, Finset.mem_filter, Finset.mem_Icc] at hp
+            have := hp.2.two_le
+            rw [Finset.mem_Ioc]
+            omega
+      _ ≤ 2 := by
+          simpa [Finset.Ioo_add_one_right_eq_Ioc] using sum_Ioo_inv_sq_le (α := ℝ) 0 (M + 1)
   calc ∑ S ∈ P.powerset, ∑ t ∈ Finset.Icc 1 M,
         (if S ⊆ t.primeFactors then (1 / (t : ℝ)) * ∏ p ∈ S, x p else 0)
       ≤ ∑ S ∈ P.powerset, (1 + Real.log M) * ∏ p ∈ S, (x p / p) := Finset.sum_le_sum hS
@@ -452,25 +381,22 @@ theorem mul_sum_dvd_inv_totient_le {d M : ℕ} (hd : Squarefree d) :
   classical
   have hd0 : d ≠ 0 := hd.ne_zero
   have hdpos : 0 < d := Nat.pos_of_ne_zero hd0
-  set Rs := (Finset.Icc 1 M).filter (fun r => d ∣ r ∧ Squarefree r) with hRs
+  set T := (Finset.Icc 1 (M / d)).filter (fun t => Squarefree (d * t)) with hT
   set Pw := d.primeFactors.powerset with hPw
-  set g : ℕ × Finset ℕ → ℕ := fun x => (∏ p ∈ x.2, p) * (x.1 / d) with hg
+  set g : ℕ × Finset ℕ → ℕ := fun x => (∏ p ∈ x.2, p) * x.1 with hg
   have hSprime : ∀ S ∈ Pw, ∀ p ∈ S, p.Prime := fun S hS p hp =>
     Nat.prime_of_mem_primeFactors (Finset.mem_powerset.mp hS hp)
   have hSdvd : ∀ S ∈ Pw, (∏ p ∈ S, p) ∣ d := fun S hS =>
     Finset.prod_primes_dvd d (fun p hp => (hSprime S hS p hp).prime)
       fun p hp => Nat.dvd_of_mem_primeFactors (Finset.mem_powerset.mp hS hp)
-  have hstep : ∀ r ∈ Rs, (d : ℝ) * ((1 : ℝ) / Nat.totient r) =
-      ∑ S ∈ Pw, (1 : ℝ) / Nat.totient (g (r, S)) := by
-    intro r hr
-    rw [hRs, Finset.mem_filter, Finset.mem_Icc] at hr
-    obtain ⟨⟨hr1, hrM⟩, ⟨t, rfl⟩, hsq⟩ := hr
-    have hcop : Nat.Coprime d t := Nat.coprime_of_squarefree_mul hsq
-    have ht0 : t ≠ 0 := by rintro rfl; simp at hr1
+  have hstep : ∀ t ∈ T, (d : ℝ) * ((1 : ℝ) / Nat.totient (d * t)) =
+      ∑ S ∈ Pw, (1 : ℝ) / Nat.totient (g (t, S)) := by
+    intro t ht
+    rw [hT, Finset.mem_filter, Finset.mem_Icc] at ht
+    have hcop : Nat.Coprime d t := Nat.coprime_of_squarefree_mul ht.2
     have hφd : (0 : ℝ) < Nat.totient d := by exact_mod_cast Nat.totient_pos.mpr hdpos
-    have hφt : (0 : ℝ) < Nat.totient t := by
-      exact_mod_cast Nat.totient_pos.mpr (Nat.pos_of_ne_zero ht0)
-    simp only [hg, Nat.mul_div_cancel_left t hdpos]
+    have hφt : (0 : ℝ) < Nat.totient t := by exact_mod_cast Nat.totient_pos.mpr ht.1.1
+    simp only [hg]
     rw [Nat.totient_mul hcop]
     have e1 : (d : ℝ) * ((1 : ℝ) / ((Nat.totient d * Nat.totient t : ℕ) : ℝ)) =
         ((d : ℝ) / Nat.totient d) * (1 / Nat.totient t) := by
@@ -478,10 +404,7 @@ theorem mul_sum_dvd_inv_totient_le {d M : ℕ} (hd : Squarefree d) :
     rw [e1, self_div_totient_eq_prod hd0, Finset.prod_one_add, Finset.sum_mul]
     refine Finset.sum_congr rfl fun S hS => ?_
     have hcopS : Nat.Coprime (∏ p ∈ S, p) t := Nat.Coprime.coprime_dvd_left (hSdvd S hS) hcop
-    have hsqS : Squarefree (∏ p ∈ S, p) := Finset.squarefree_prod_of_pairwise_isCoprime
-      (fun p hp q hq hpq => Nat.coprime_iff_isRelPrime.mp
-        ((Nat.coprime_primes (hSprime S hS p hp) (hSprime S hS q hq)).mpr hpq))
-      fun p hp => (hSprime S hS p hp).squarefree
+    have hsqS : Squarefree (∏ p ∈ S, p) := hd.squarefree_of_dvd (hSdvd S hS)
     rw [Nat.totient_mul hcopS]
     have hφS : (Nat.totient (∏ p ∈ S, p) : ℝ) = ∏ p ∈ S, ((p : ℝ) - 1) := by
       rw [totient_eq_prod_primeFactors_of_squarefree hsqS, Nat.primeFactors_prod (hSprime S hS)]
@@ -491,17 +414,14 @@ theorem mul_sum_dvd_inv_totient_le {d M : ℕ} (hd : Squarefree d) :
       have : (1 : ℝ) < p := by exact_mod_cast (hSprime S hS p hp).one_lt
       linarith
     field_simp
-  have hinj : Set.InjOn g ((Rs ×ˢ Pw : Finset (ℕ × Finset ℕ)) : Set (ℕ × Finset ℕ)) := by
-    rintro ⟨r, S⟩ hx ⟨r', S'⟩ hy hxy
-    rw [Finset.mem_coe, Finset.mem_product] at hx hy
-    obtain ⟨hr, hS⟩ := hx
-    obtain ⟨hr', hS'⟩ := hy
-    rw [hRs, Finset.mem_filter] at hr hr'
-    obtain ⟨-, ⟨t, rfl⟩, hsq⟩ := hr
-    obtain ⟨-, ⟨t', rfl⟩, hsq'⟩ := hr'
+  have hinj : Set.InjOn g ((T ×ˢ Pw : Finset (ℕ × Finset ℕ)) : Set (ℕ × Finset ℕ)) := by
+    rintro ⟨t, S⟩ hx ⟨t', S'⟩ hy hxy
+    rw [Finset.mem_coe, Finset.mem_product, hT, Finset.mem_filter] at hx hy
+    obtain ⟨⟨-, hsq⟩, hS⟩ := hx
+    obtain ⟨⟨-, hsq'⟩, hS'⟩ := hy
     have hcop : Nat.Coprime t d := (Nat.coprime_of_squarefree_mul hsq).symm
     have hcop' : Nat.Coprime t' d := (Nat.coprime_of_squarefree_mul hsq').symm
-    simp only [hg, Nat.mul_div_cancel_left _ hdpos] at hxy
+    simp only [hg] at hxy
     have hgcd : ∏ p ∈ S, p = ∏ p ∈ S', p := by
       have h1 := congrArg (fun n => Nat.gcd n d) hxy
       rw [Nat.Coprime.gcd_mul_right_cancel _ hcop, Nat.Coprime.gcd_mul_right_cancel _ hcop',
@@ -513,72 +433,40 @@ theorem mul_sum_dvd_inv_totient_le {d M : ℕ} (hd : Squarefree d) :
     have hpos : 0 < ∏ p ∈ S, p := Finset.prod_pos fun p hp => (hSprime S hS p hp).pos
     have htt : t = t' := Nat.eq_of_mul_eq_mul_left hpos hxy
     rw [htt]
-  calc (d : ℝ) * ∑ r ∈ Rs, (1 : ℝ) / Nat.totient r
-      = ∑ r ∈ Rs, ∑ S ∈ Pw, (1 : ℝ) / Nat.totient (g (r, S)) := by
-        rw [Finset.mul_sum]
+  calc (d : ℝ) * ∑ r ∈ (Finset.Icc 1 M).filter (fun r => d ∣ r ∧ Squarefree r),
+        (1 : ℝ) / Nat.totient r
+      = ∑ t ∈ T, ∑ S ∈ Pw, (1 : ℝ) / Nat.totient (g (t, S)) := by
+        rw [← Finset.filter_filter, Finset.sum_filter, sum_multiples_eq hdpos, ← Finset.sum_filter,
+          Finset.mul_sum]
         exact Finset.sum_congr rfl hstep
-    _ = ∑ x ∈ Rs ×ˢ Pw, (1 : ℝ) / Nat.totient (g x) := (Finset.sum_product' _ _ _).symm
-    _ = ∑ n ∈ (Rs ×ˢ Pw).image g, (1 : ℝ) / Nat.totient n :=
+    _ = ∑ x ∈ T ×ˢ Pw, (1 : ℝ) / Nat.totient (g x) := (Finset.sum_product' _ _ _).symm
+    _ = ∑ n ∈ (T ×ˢ Pw).image g, (1 : ℝ) / Nat.totient n :=
         (Finset.sum_image (f := fun n => (1 : ℝ) / Nat.totient n) hinj).symm
     _ ≤ ∑ n ∈ Finset.Icc 1 M, (1 : ℝ) / Nat.totient n := by
         refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun n _ _ => by positivity
         intro n hn
         rw [Finset.mem_image] at hn
-        obtain ⟨⟨r, S⟩, hx, rfl⟩ := hn
-        rw [Finset.mem_product] at hx
-        obtain ⟨hr, hS⟩ := hx
-        rw [hRs, Finset.mem_filter, Finset.mem_Icc] at hr
-        obtain ⟨⟨hr1, hrM⟩, ⟨t, rfl⟩, -⟩ := hr
-        simp only [hg, Nat.mul_div_cancel_left _ hdpos]
+        obtain ⟨⟨t, S⟩, hx, rfl⟩ := hn
+        rw [Finset.mem_product, hT, Finset.mem_filter, Finset.mem_Icc] at hx
+        obtain ⟨⟨⟨ht, htM⟩, -⟩, hS⟩ := hx
         have hpos : 0 < ∏ p ∈ S, p := Finset.prod_pos fun p hp => (hSprime S hS p hp).pos
         have hle : ∏ p ∈ S, p ≤ d := Nat.le_of_dvd hdpos (hSdvd S hS)
-        have ht : 0 < t := by
-          rcases Nat.eq_zero_or_pos t with h0 | h0
-          · subst h0; simp at hr1
-          · exact h0
         rw [Finset.mem_Icc]
-        exact ⟨Nat.mul_pos hpos ht, le_trans (Nat.mul_le_mul_right t hle) hrM⟩
+        exact ⟨Nat.mul_pos hpos ht, (Nat.mul_le_mul hle htM).trans (Nat.mul_div_le M d)⟩
 
 /-- For `d ≥ 1`, the sum of `sqfreeWeight W v` over the multiples `v` of `d` in `[1, M]` is at most
 `sqfreeWeight W d * sqfreeTotientSum W M`. -/
 theorem sum_sqfreeWeight_multiples_le {W M d : ℕ} (hd : 0 < d) :
     ∑ v ∈ (Finset.Icc 1 M).filter (fun v => d ∣ v), sqfreeWeight W v ≤
       sqfreeWeight W d * sqfreeTotientSum W M := by
-  classical
-  have key : ∀ v ∈ (Finset.Icc 1 M).filter (fun v => d ∣ v),
-      sqfreeWeight W v ≤ sqfreeWeight W d * sqfreeWeight W (v / d) := by
-    intro v hv
-    rw [Finset.mem_filter] at hv
-    obtain ⟨w, rfl⟩ := hv.2
-    rw [Nat.mul_div_cancel_left w hd]
-    by_cases hsq : Squarefree (d * w)
-    · rw [sqfreeWeight_mul W (Nat.coprime_of_squarefree_mul hsq)]
-    · have : sqfreeWeight W (d * w) = 0 := ite_eq_right fun h => hsq h.1
-      rw [this]
-      exact mul_nonneg (sqfreeWeight_nonneg W d) (sqfreeWeight_nonneg W w)
-  have hinj : Set.InjOn (fun v => v / d) (((Finset.Icc 1 M).filter (fun v => d ∣ v)) : Set ℕ) := by
-    intro a ha b hb hab
-    rw [Finset.mem_coe, Finset.mem_filter] at ha hb
-    obtain ⟨a', rfl⟩ := ha.2
-    obtain ⟨b', rfl⟩ := hb.2
-    simp only [Nat.mul_div_cancel_left _ hd] at hab
-    rw [hab]
-  refine (Finset.sum_le_sum key).trans ?_
-  rw [← Finset.mul_sum]
-  refine mul_le_mul_of_nonneg_left ?_ (sqfreeWeight_nonneg W d)
-  rw [← Finset.sum_image hinj]
-  refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun w _ _ => sqfreeWeight_nonneg W w
-  intro w hw
-  rw [Finset.mem_image] at hw
-  obtain ⟨v, hv, rfl⟩ := hw
-  rw [Finset.mem_filter, Finset.mem_Icc] at hv
-  obtain ⟨⟨hv1, hvM⟩, ⟨c, rfl⟩⟩ := hv
-  rw [Nat.mul_div_cancel_left _ hd, Finset.mem_Icc]
-  constructor
-  · rcases Nat.eq_zero_or_pos c with h0 | h0
-    · subst h0; simp at hv1
-    · exact h0
-  · exact le_trans (Nat.le_mul_of_pos_left c hd) hvM
+  rw [sum_multiples_eq hd, sqfreeTotientSum, Finset.mul_sum]
+  refine (Finset.sum_le_sum fun w _ => ?_).trans (Finset.sum_le_sum_of_subset_of_nonneg
+    (Finset.Icc_subset_Icc_right (Nat.div_le_self M d)) fun w _ _ =>
+      mul_nonneg (sqfreeWeight_nonneg W d) (sqfreeWeight_nonneg W w))
+  by_cases hsq : Squarefree (d * w)
+  · rw [sqfreeWeight_mul W (Nat.coprime_of_squarefree_mul hsq)]
+  · rw [show sqfreeWeight W (d * w) = 0 from ite_eq_right fun h => hsq h.1]
+    exact mul_nonneg (sqfreeWeight_nonneg W d) (sqfreeWeight_nonneg W w)
 
 /- `∑_{v ≤ M, p ∣ v} w(v) ≤ A_W(M) / (p - 1)` for a prime `p`, with `w = sqfreeWeight W`. -/
 theorem sum_sqfreeWeight_dvd_le {W M p : ℕ} (hp : p.Prime) :
@@ -850,13 +738,8 @@ private theorem tsum_sqfreeRatioMoebius_div {W : ℕ} (hW : 0 < W) :
   have h1 : ∏ p ∈ W.primeFactors, (if p ∣ W then 1 - (p : ℝ)⁻¹ else 1) =
       ∏ p ∈ W.primeFactors, (1 - (p : ℝ)⁻¹) :=
     Finset.prod_congr rfl fun p hp => ite_eq_left (Nat.dvd_of_mem_primeFactors hp)
-  have h2 := Nat.totient_eq_mul_prod_factors W
-  have h3 : (Nat.totient W : ℝ) = W * ∏ p ∈ W.primeFactors, (1 - (p : ℝ)⁻¹) := by
-    have := congrArg (Rat.cast (K := ℝ)) h2
-    push_cast at this
-    exact this
   have hW0 : (W : ℝ) ≠ 0 := by exact_mod_cast hW.ne'
-  rw [h1, h3]
+  rw [h1, totient_eq_mul_prod_one_sub_inv W]
   field_simp
 
 /-- **`A_W` as a sum of harmonic numbers.** `A_W(M) = ∑_{d ≤ M} (g(d)/d) H_{⌊M/d⌋}`. -/
