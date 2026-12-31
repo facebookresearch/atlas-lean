@@ -116,10 +116,23 @@ private lemma dfsMean_succ {d : ℕ} (S : Finset (Fin (d + 1) → Bool)) :
         (if 0 < #(subtree true S) then dfsMean d (subtree true S)
           else 2 ^ d + dfsMean d (subtree false S))) / 2 := rfl
 
--- the inequality between the harmonic and arithmetic means of two positive numbers
-private lemma amhm_le {a b : ℝ} (ha : 0 < a) (hb : 0 < b) : 4 / (a + b) ≤ 1 / a + 1 / b := by
-  rw [div_add_div _ _ ha.ne' hb.ne', div_le_div_iff₀ (by positivity) (by positivity)]
-  nlinarith [sq_nonneg (a - b)]
+/-- For positive `a` and `b` and nonnegative `n`, the ratio of `n` to their arithmetic mean
+is at most the average of `n / a` and `n / b`. -/
+private lemma amhm_le {n a b : ℝ} (hn : 0 ≤ n) (ha : 0 < a) (hb : 0 < b) :
+    n * 2 / (a + b) ≤ (n / a + n / b) / 2 := by
+  field_simp
+  linarith [mul_nonneg hn (sq_nonneg (a - b))]
+
+/-- If `g ≥ 1` and `t` satisfies the DFS bounds for `n` leaves and `g` solutions, the mean
+`(t + (n + t)) / 2` with an empty sibling satisfies the bounds for twice as many leaves. -/
+private lemma dfsMean_bounds_one_child {n g t : ℝ} (hg : 1 ≤ g)
+    (h : (n / g + 1) / 2 ≤ t ∧ t ≤ (n - g) / 2 + 1) :
+    (n * 2 / g + 1) / 2 ≤ (t + (n + t)) / 2 ∧ (t + (n + t)) / 2 ≤ (n * 2 - g) / 2 + 1 := by
+  rw [mul_two, add_div n n]
+  constructor
+  · have : n / g ≤ n := by linarith only [h.1, h.2, hg]
+    linarith only [h.1, this]
+  · linarith only [h.2]
 
 -- the set of all leaves
 private lemma card_univ_leaves (d : ℕ) : #(univ : Finset (Fin d → Bool)) = 2 ^ d := by
@@ -127,11 +140,6 @@ private lemma card_univ_leaves (d : ℕ) : #(univ : Finset (Fin d → Bool)) = 2
 
 private lemma subtree_univ {d : ℕ} (b : Bool) :
     subtree b (univ : Finset (Fin (d + 1) → Bool)) = univ := by
-  ext ω
-  simp [subtree]
-
-private lemma subtree_empty {d : ℕ} (b : Bool) :
-    subtree b (∅ : Finset (Fin (d + 1) → Bool)) = ∅ := by
   ext ω
   simp [subtree]
 
@@ -149,23 +157,12 @@ private lemma clustered_self (d : ℕ) : clustered d d = univ := by
 private lemma clustered_succ_left {d k : ℕ} (hk : k ≤ d) :
     subtree false (clustered (d + 1) k) = clustered d k := by
   ext ω
-  simp only [subtree, clustered, Finset.mem_filter, Finset.mem_univ, true_and]
-  rw [Fin.forall_fin_succ]
-  simp only [Fin.cons_zero, Fin.cons_succ, Fin.val_succ, Fin.val_zero]
-  constructor
-  · rintro ⟨-, h⟩ j hj
-    exact h j (by omega)
-  · intro h
-    exact ⟨fun _ => trivial, fun j hj => h j (by omega)⟩
+  simp [subtree, clustered, Fin.forall_fin_succ, Nat.succ_sub hk]
 
 private lemma clustered_succ_right {d k : ℕ} (hk : k ≤ d) :
     subtree true (clustered (d + 1) k) = ∅ := by
   ext ω
-  simp only [subtree, clustered, Finset.mem_filter, Finset.mem_univ, true_and,
-    Finset.notMem_empty, iff_false]
-  intro h
-  have := h 0 (by simp; omega)
-  simp at this
+  simp [subtree, clustered, Fin.forall_fin_succ, Nat.succ_sub hk]
 
 -- with one solution, the two layouts agree
 private lemma spread_zero (d : ℕ) : spread d 0 = clustered d 0 := by
@@ -176,14 +173,7 @@ private lemma spread_zero (d : ℕ) : spread d 0 = clustered d 0 := by
 private lemma spread_succ (d k : ℕ) (b : Bool) :
     subtree b (spread (d + 1) (k + 1)) = spread d k := by
   ext ω
-  simp only [subtree, spread, Finset.mem_filter, Finset.mem_univ, true_and]
-  rw [Fin.forall_fin_succ]
-  simp only [Fin.cons_zero, Fin.cons_succ, Fin.val_succ, Fin.val_zero]
-  constructor
-  · rintro ⟨-, h⟩ j hj
-    exact h j (by omega)
-  · intro h
-    exact ⟨fun h0 => absurd h0 (by omega), fun j hj => h j (by omega)⟩
+  simp [subtree, spread, Fin.forall_fin_succ]
 
 end Proofs
 
@@ -238,63 +228,25 @@ theorem dfsMean_bounds {d : ℕ} (S : Finset (Fin d → Bool)) (hS : 0 < #S) :
     simp [dfsMean, h1]
   | succ d ih =>
     have hsum := card_subtree S
-    have hle := card_le (subtree false S)
-    have hre := card_le (subtree true S)
-    have hd : (0 : ℝ) < 2 ^ d := by positivity
-    rw [dfsMean_succ, hsum]
+    have hd : (0 : ℝ) ≤ 2 ^ d := by positivity
+    rw [dfsMean_succ, hsum, pow_succ]
     push_cast
     by_cases hL : 0 < #(subtree false S) <;> by_cases hR : 0 < #(subtree true S)
     · obtain ⟨l1, l2⟩ := ih (subtree false S) hL
       obtain ⟨r1, r2⟩ := ih (subtree true S) hR
       simp only [hL, hR, ↓reduceIte]
-      have hL' : (0 : ℝ) < #(subtree false S) := by exact_mod_cast hL
-      have hR' : (0 : ℝ) < #(subtree true S) := by exact_mod_cast hR
-      have hm := amhm_le hL' hR'
-      have hle' : (#(subtree false S) : ℝ) ≤ 2 ^ d := by exact_mod_cast hle
-      have hre' : (#(subtree true S) : ℝ) ≤ 2 ^ d := by exact_mod_cast hre
       constructor
-      · have : (2 : ℝ) ^ (d + 1) / (#(subtree false S) + #(subtree true S)) ≤
-            (2 ^ d / #(subtree false S) + 2 ^ d / #(subtree true S)) / 2 := by
-          have e1 : (2 : ℝ) ^ (d + 1) / (#(subtree false S) + #(subtree true S)) =
-              2 ^ d / 2 * (4 / (#(subtree false S) + #(subtree true S))) := by
-            rw [pow_succ]; ring
-          have e2 : ((2 : ℝ) ^ d / #(subtree false S) + 2 ^ d / #(subtree true S)) / 2 =
-              2 ^ d / 2 * (1 / #(subtree false S) + 1 / #(subtree true S)) := by ring
-          rw [e1, e2]
-          exact mul_le_mul_of_nonneg_left hm (by positivity)
-        linarith
-      · rw [pow_succ]
-        linarith
-    · obtain ⟨l1, l2⟩ := ih (subtree false S) hL
-      have h0 : #(subtree true S) = 0 := by omega
-      simp only [hL, hR, ↓reduceIte]
-      rw [h0]
-      have hL' : (1 : ℝ) ≤ #(subtree false S) := by exact_mod_cast hL
-      push_cast
-      rw [add_zero]
-      constructor
-      · have : (2 : ℝ) ^ (d + 1) / #(subtree false S) ≤ 2 ^ d / #(subtree false S) + 2 ^ d := by
-          rw [pow_succ, mul_two, add_div]
-          have : (2 : ℝ) ^ d / #(subtree false S) ≤ 2 ^ d := div_le_self hd.le hL'
-          linarith
-        linarith
-      · rw [pow_succ]
-        linarith
-    · obtain ⟨r1, r2⟩ := ih (subtree true S) hR
-      have h0 : #(subtree false S) = 0 := by omega
-      simp only [hL, hR, ↓reduceIte]
-      rw [h0]
-      have hR' : (1 : ℝ) ≤ #(subtree true S) := by exact_mod_cast hR
-      push_cast
-      rw [zero_add]
-      constructor
-      · have : (2 : ℝ) ^ (d + 1) / #(subtree true S) ≤ 2 ^ d / #(subtree true S) + 2 ^ d := by
-          rw [pow_succ, mul_two, add_div]
-          have : (2 : ℝ) ^ d / #(subtree true S) ≤ 2 ^ d := div_le_self hd.le hR'
-          linarith
-        linarith
-      · rw [pow_succ]
-        linarith
+      · have hL' : (0 : ℝ) < #(subtree false S) := by exact_mod_cast hL
+        have hR' : (0 : ℝ) < #(subtree true S) := by exact_mod_cast hR
+        linarith only [l1, r1, amhm_le hd hL' hR']
+      · have hle : (#(subtree false S) : ℝ) ≤ 2 ^ d := by exact_mod_cast card_le (subtree false S)
+        have hre : (#(subtree true S) : ℝ) ≤ 2 ^ d := by exact_mod_cast card_le (subtree true S)
+        linarith only [l2, r2, hle, hre]
+    · rw [ite_eq_left hL, ite_eq_right hR, Nat.eq_zero_of_not_pos hR, Nat.cast_zero, add_zero]
+      exact dfsMean_bounds_one_child (by exact_mod_cast hL) (ih _ hL)
+    · rw [ite_eq_right hL, ite_eq_left hR, Nat.eq_zero_of_not_pos hL, Nat.cast_zero, zero_add,
+        add_comm (2 ^ d + _)]
+      exact dfsMean_bounds_one_child (by exact_mod_cast hR) (ih _ hR)
     · exfalso
       omega
 
