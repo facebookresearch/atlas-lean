@@ -153,12 +153,17 @@ private def num2_1 (n : ℕ) : ℕ := ((#[num2_1Part0,num2_1Part1,num2_1Part2,nu
     num2_1Part7,num2_1Part8,num2_1Part9,num2_1Part10] : Array (Array ℕ))[n/32]!).getD (n%32) 0
 private def tab (e : Fin 3) (u : Bool) : ℕ → ℕ := if u then (![num0_1,num1_1,num2_1]:Fin 3 → ℕ →
     ℕ) e else (![num0_0,num1_0,num2_0]:Fin 3 → ℕ → ℕ) e
+/-- To prove `P n` for every `n` with `a ≤ n < N`, check it on the block of `k` values `a + t`
+with `t < k`, and prove it for every `n` with `a + k ≤ n < N`. -/
+private lemma blockCases {P : ℕ → Prop} {a k N : ℕ} (block : ∀ t : Fin k, P (a+t.val))
+    (rest : ∀ n, a+k ≤ n → n < N → P n) (n : ℕ) (ha : a ≤ n) (hN : n < N) : P n := by
+  by_cases h : n < a+k
+  · simpa [Nat.add_sub_cancel' ha] using block ⟨n-a, by omega⟩
+  · exact rest n (not_lt.mp h) hN
 private lemma part0at0 : ∀ (u:Bool) (t:Fin 7),(tSet 0 u (0+t.val)).card=tab 0 u (0+t.val) := by
   decide +kernel
 private lemma part0 (u : Bool) (x : Fin 7) : (tSet 0 u x.val).card=tab 0 u x.val := by
-  let t:Fin 7:=⟨x.val-0,by omega⟩
-  have e : 0+t.val=x.val := by dsimp [t]; omega
-  exact e ▸ part0at0 u t
+  exact x.val.zero_add ▸ part0at0 u x
 private lemma part1at0 : ∀ (u:Bool) (t:Fin 12),(tSet 1 u (0+t.val)).card=tab 1 u (0+t.val) := by
   decide +kernel
 private lemma part1at12 : ∀ (u:Bool) (t:Fin 12),(tSet 1 u (12+t.val)).card=tab 1 u (12+t.val) := by
@@ -170,25 +175,11 @@ private lemma part1at36 : ∀ (u:Bool) (t:Fin 12),(tSet 1 u (36+t.val)).card=tab
 private lemma part1at48 : ∀ (u:Bool) (t:Fin 1),(tSet 1 u (48+t.val)).card=tab 1 u (48+t.val) := by
   decide +kernel
 private lemma part1 (u : Bool) (x : Fin 49) : (tSet 1 u x.val).card=tab 1 u x.val := by
-  by_cases h0:x.val<12
-  · let t:Fin 12:=⟨x.val-0,by omega⟩
-    have e : 0+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part1at0 u t
-  by_cases h12:x.val<24
-  · let t:Fin 12:=⟨x.val-12,by omega⟩
-    have e : 12+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part1at12 u t
-  by_cases h24:x.val<36
-  · let t:Fin 12:=⟨x.val-24,by omega⟩
-    have e : 24+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part1at24 u t
-  by_cases h36:x.val<48
-  · let t:Fin 12:=⟨x.val-36,by omega⟩
-    have e : 36+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part1at36 u t
-  let t:Fin 1:=⟨x.val-48,by omega⟩
-  have e : 48+t.val=x.val := by dsimp [t]; omega
-  exact e ▸ part1at48 u t
+  suffices h : ∀ n, 0 ≤ n → n < 49 → (tSet 1 u n).card=tab 1 u n
+    from h x.val x.val.zero_le x.isLt
+  exact
+    blockCases (part1at0 u) <| blockCases (part1at12 u) <| blockCases (part1at24 u) <|
+    blockCases (part1at36 u) <| blockCases (part1at48 u) <| fun _ h h' => absurd h h'.not_ge
 private lemma part2at0 : ∀ (u:Bool) (t:Fin 12),(tSet 2 u (0+t.val)).card=tab 2 u (0+t.val) := by
   decide +kernel
 private lemma part2at12 : ∀ (u:Bool) (t:Fin 12),(tSet 2 u (12+t.val)).card=tab 2 u (12+t.val) := by
@@ -268,121 +259,19 @@ private lemma part2at336 : ∀ (u:Bool) (t:Fin 7),(tSet 2 u (336+t.val)).card=ta
     (336+t.val) := by
   decide +kernel
 private lemma part2 (u : Bool) (x : Fin 343) : (tSet 2 u x.val).card=tab 2 u x.val := by
-  by_cases h0:x.val<12
-  · let t:Fin 12:=⟨x.val-0,by omega⟩
-    have e : 0+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at0 u t
-  by_cases h12:x.val<24
-  · let t:Fin 12:=⟨x.val-12,by omega⟩
-    have e : 12+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at12 u t
-  by_cases h24:x.val<36
-  · let t:Fin 12:=⟨x.val-24,by omega⟩
-    have e : 24+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at24 u t
-  by_cases h36:x.val<48
-  · let t:Fin 12:=⟨x.val-36,by omega⟩
-    have e : 36+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at36 u t
-  by_cases h48:x.val<60
-  · let t:Fin 12:=⟨x.val-48,by omega⟩
-    have e : 48+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at48 u t
-  by_cases h60:x.val<72
-  · let t:Fin 12:=⟨x.val-60,by omega⟩
-    have e : 60+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at60 u t
-  by_cases h72:x.val<84
-  · let t:Fin 12:=⟨x.val-72,by omega⟩
-    have e : 72+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at72 u t
-  by_cases h84:x.val<96
-  · let t:Fin 12:=⟨x.val-84,by omega⟩
-    have e : 84+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at84 u t
-  by_cases h96:x.val<108
-  · let t:Fin 12:=⟨x.val-96,by omega⟩
-    have e : 96+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at96 u t
-  by_cases h108:x.val<120
-  · let t:Fin 12:=⟨x.val-108,by omega⟩
-    have e : 108+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at108 u t
-  by_cases h120:x.val<132
-  · let t:Fin 12:=⟨x.val-120,by omega⟩
-    have e : 120+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at120 u t
-  by_cases h132:x.val<144
-  · let t:Fin 12:=⟨x.val-132,by omega⟩
-    have e : 132+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at132 u t
-  by_cases h144:x.val<156
-  · let t:Fin 12:=⟨x.val-144,by omega⟩
-    have e : 144+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at144 u t
-  by_cases h156:x.val<168
-  · let t:Fin 12:=⟨x.val-156,by omega⟩
-    have e : 156+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at156 u t
-  by_cases h168:x.val<180
-  · let t:Fin 12:=⟨x.val-168,by omega⟩
-    have e : 168+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at168 u t
-  by_cases h180:x.val<192
-  · let t:Fin 12:=⟨x.val-180,by omega⟩
-    have e : 180+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at180 u t
-  by_cases h192:x.val<204
-  · let t:Fin 12:=⟨x.val-192,by omega⟩
-    have e : 192+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at192 u t
-  by_cases h204:x.val<216
-  · let t:Fin 12:=⟨x.val-204,by omega⟩
-    have e : 204+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at204 u t
-  by_cases h216:x.val<228
-  · let t:Fin 12:=⟨x.val-216,by omega⟩
-    have e : 216+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at216 u t
-  by_cases h228:x.val<240
-  · let t:Fin 12:=⟨x.val-228,by omega⟩
-    have e : 228+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at228 u t
-  by_cases h240:x.val<252
-  · let t:Fin 12:=⟨x.val-240,by omega⟩
-    have e : 240+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at240 u t
-  by_cases h252:x.val<264
-  · let t:Fin 12:=⟨x.val-252,by omega⟩
-    have e : 252+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at252 u t
-  by_cases h264:x.val<276
-  · let t:Fin 12:=⟨x.val-264,by omega⟩
-    have e : 264+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at264 u t
-  by_cases h276:x.val<288
-  · let t:Fin 12:=⟨x.val-276,by omega⟩
-    have e : 276+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at276 u t
-  by_cases h288:x.val<300
-  · let t:Fin 12:=⟨x.val-288,by omega⟩
-    have e : 288+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at288 u t
-  by_cases h300:x.val<312
-  · let t:Fin 12:=⟨x.val-300,by omega⟩
-    have e : 300+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at300 u t
-  by_cases h312:x.val<324
-  · let t:Fin 12:=⟨x.val-312,by omega⟩
-    have e : 312+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at312 u t
-  by_cases h324:x.val<336
-  · let t:Fin 12:=⟨x.val-324,by omega⟩
-    have e : 324+t.val=x.val := by dsimp [t]; omega
-    exact e ▸ part2at324 u t
-  let t:Fin 7:=⟨x.val-336,by omega⟩
-  have e : 336+t.val=x.val := by dsimp [t]; omega
-  exact e ▸ part2at336 u t
+  suffices h : ∀ n, 0 ≤ n → n < 343 → (tSet 2 u n).card=tab 2 u n
+    from h x.val x.val.zero_le x.isLt
+  exact
+    blockCases (part2at0 u) <| blockCases (part2at12 u) <| blockCases (part2at24 u) <|
+    blockCases (part2at36 u) <| blockCases (part2at48 u) <| blockCases (part2at60 u) <|
+    blockCases (part2at72 u) <| blockCases (part2at84 u) <| blockCases (part2at96 u) <|
+    blockCases (part2at108 u) <| blockCases (part2at120 u) <| blockCases (part2at132 u) <|
+    blockCases (part2at144 u) <| blockCases (part2at156 u) <| blockCases (part2at168 u) <|
+    blockCases (part2at180 u) <| blockCases (part2at192 u) <| blockCases (part2at204 u) <|
+    blockCases (part2at216 u) <| blockCases (part2at228 u) <| blockCases (part2at240 u) <|
+    blockCases (part2at252 u) <| blockCases (part2at264 u) <| blockCases (part2at276 u) <|
+    blockCases (part2at288 u) <| blockCases (part2at300 u) <| blockCases (part2at312 u) <|
+    blockCases (part2at324 u) <| blockCases (part2at336 u) <| fun _ h h' => absurd h h'.not_ge
 private lemma tabEq (e : Fin 3) (u : Bool) (x : Fin (modulus e)) : (tSet e u x.val).card=tab e u
     x.val := by
   fin_cases e
@@ -412,9 +301,7 @@ private lemma sum0at0 : ∀ t:Fin 7,let c:=0+t.val
 (∑ s ∈ Finset.range 7,tab 0 (decide (s%7≠0)) (res 7 c s))=7^0*expect c := by decide +kernel
 private lemma sum0 (c : Fin 7) : (∑ s∈Finset.range 7,tab 0 (decide (s%7≠0))
     (res 7 c.val s))=7^0*expect c.val := by
-  let t:Fin 7:=⟨c.val-0,by omega⟩
-  have eq : 0+t.val=c.val := by dsimp [t]; omega
-  exact eq ▸ sum0at0 t
+  exact c.val.zero_add ▸ sum0at0 c
 private lemma sum1at0 : ∀ t:Fin 12,let c:=0+t.val
 (∑ s ∈ Finset.range 49,tab 1 (decide (s%7≠0)) (res 49 c s))=7^1*expect c := by decide +kernel
 private lemma sum1at12 : ∀ t:Fin 12,let c:=12+t.val
@@ -427,25 +314,12 @@ private lemma sum1at48 : ∀ t:Fin 1,let c:=48+t.val
 (∑ s ∈ Finset.range 49,tab 1 (decide (s%7≠0)) (res 49 c s))=7^1*expect c := by decide +kernel
 private lemma sum1 (c : Fin 49) : (∑ s∈Finset.range 49,tab 1 (decide (s%7≠0))
     (res 49 c.val s))=7^1*expect c.val := by
-  by_cases h0:c.val<12
-  · let t:Fin 12:=⟨c.val-0,by omega⟩
-    have eq : 0+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum1at0 t
-  by_cases h12:c.val<24
-  · let t:Fin 12:=⟨c.val-12,by omega⟩
-    have eq : 12+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum1at12 t
-  by_cases h24:c.val<36
-  · let t:Fin 12:=⟨c.val-24,by omega⟩
-    have eq : 24+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum1at24 t
-  by_cases h36:c.val<48
-  · let t:Fin 12:=⟨c.val-36,by omega⟩
-    have eq : 36+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum1at36 t
-  let t:Fin 1:=⟨c.val-48,by omega⟩
-  have eq : 48+t.val=c.val := by dsimp [t]; omega
-  exact eq ▸ sum1at48 t
+  suffices h : ∀ n, 0 ≤ n → n < 49 → (∑ s ∈ Finset.range 49,
+      tab 1 (decide (s%7≠0)) (res 49 n s))=7^1*expect n
+    from h c.val c.val.zero_le c.isLt
+  exact
+    blockCases sum1at0 <| blockCases sum1at12 <| blockCases sum1at24 <| blockCases sum1at36 <|
+    blockCases sum1at48 <| fun _ h h' => absurd h h'.not_ge
 private lemma sum2at0 : ∀ t:Fin 12,let c:=0+t.val
 (∑ s ∈ Finset.range 343,tab 2 (decide (s%7≠0)) (res 343 c s))=7^2*expect c := by decide +kernel
 private lemma sum2at12 : ∀ t:Fin 12,let c:=12+t.val
@@ -506,121 +380,19 @@ private lemma sum2at336 : ∀ t:Fin 7,let c:=336+t.val
 (∑ s ∈ Finset.range 343,tab 2 (decide (s%7≠0)) (res 343 c s))=7^2*expect c := by decide +kernel
 private lemma sum2 (c : Fin 343) : (∑ s∈Finset.range 343,tab 2 (decide (s%7≠0))
     (res 343 c.val s))=7^2*expect c.val := by
-  by_cases h0:c.val<12
-  · let t:Fin 12:=⟨c.val-0,by omega⟩
-    have eq : 0+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at0 t
-  by_cases h12:c.val<24
-  · let t:Fin 12:=⟨c.val-12,by omega⟩
-    have eq : 12+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at12 t
-  by_cases h24:c.val<36
-  · let t:Fin 12:=⟨c.val-24,by omega⟩
-    have eq : 24+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at24 t
-  by_cases h36:c.val<48
-  · let t:Fin 12:=⟨c.val-36,by omega⟩
-    have eq : 36+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at36 t
-  by_cases h48:c.val<60
-  · let t:Fin 12:=⟨c.val-48,by omega⟩
-    have eq : 48+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at48 t
-  by_cases h60:c.val<72
-  · let t:Fin 12:=⟨c.val-60,by omega⟩
-    have eq : 60+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at60 t
-  by_cases h72:c.val<84
-  · let t:Fin 12:=⟨c.val-72,by omega⟩
-    have eq : 72+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at72 t
-  by_cases h84:c.val<96
-  · let t:Fin 12:=⟨c.val-84,by omega⟩
-    have eq : 84+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at84 t
-  by_cases h96:c.val<108
-  · let t:Fin 12:=⟨c.val-96,by omega⟩
-    have eq : 96+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at96 t
-  by_cases h108:c.val<120
-  · let t:Fin 12:=⟨c.val-108,by omega⟩
-    have eq : 108+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at108 t
-  by_cases h120:c.val<132
-  · let t:Fin 12:=⟨c.val-120,by omega⟩
-    have eq : 120+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at120 t
-  by_cases h132:c.val<144
-  · let t:Fin 12:=⟨c.val-132,by omega⟩
-    have eq : 132+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at132 t
-  by_cases h144:c.val<156
-  · let t:Fin 12:=⟨c.val-144,by omega⟩
-    have eq : 144+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at144 t
-  by_cases h156:c.val<168
-  · let t:Fin 12:=⟨c.val-156,by omega⟩
-    have eq : 156+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at156 t
-  by_cases h168:c.val<180
-  · let t:Fin 12:=⟨c.val-168,by omega⟩
-    have eq : 168+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at168 t
-  by_cases h180:c.val<192
-  · let t:Fin 12:=⟨c.val-180,by omega⟩
-    have eq : 180+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at180 t
-  by_cases h192:c.val<204
-  · let t:Fin 12:=⟨c.val-192,by omega⟩
-    have eq : 192+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at192 t
-  by_cases h204:c.val<216
-  · let t:Fin 12:=⟨c.val-204,by omega⟩
-    have eq : 204+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at204 t
-  by_cases h216:c.val<228
-  · let t:Fin 12:=⟨c.val-216,by omega⟩
-    have eq : 216+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at216 t
-  by_cases h228:c.val<240
-  · let t:Fin 12:=⟨c.val-228,by omega⟩
-    have eq : 228+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at228 t
-  by_cases h240:c.val<252
-  · let t:Fin 12:=⟨c.val-240,by omega⟩
-    have eq : 240+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at240 t
-  by_cases h252:c.val<264
-  · let t:Fin 12:=⟨c.val-252,by omega⟩
-    have eq : 252+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at252 t
-  by_cases h264:c.val<276
-  · let t:Fin 12:=⟨c.val-264,by omega⟩
-    have eq : 264+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at264 t
-  by_cases h276:c.val<288
-  · let t:Fin 12:=⟨c.val-276,by omega⟩
-    have eq : 276+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at276 t
-  by_cases h288:c.val<300
-  · let t:Fin 12:=⟨c.val-288,by omega⟩
-    have eq : 288+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at288 t
-  by_cases h300:c.val<312
-  · let t:Fin 12:=⟨c.val-300,by omega⟩
-    have eq : 300+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at300 t
-  by_cases h312:c.val<324
-  · let t:Fin 12:=⟨c.val-312,by omega⟩
-    have eq : 312+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at312 t
-  by_cases h324:c.val<336
-  · let t:Fin 12:=⟨c.val-324,by omega⟩
-    have eq : 324+t.val=c.val := by dsimp [t]; omega
-    exact eq ▸ sum2at324 t
-  let t:Fin 7:=⟨c.val-336,by omega⟩
-  have eq : 336+t.val=c.val := by dsimp [t]; omega
-  exact eq ▸ sum2at336 t
+  suffices h : ∀ n, 0 ≤ n → n < 343 → (∑ s ∈ Finset.range 343,
+      tab 2 (decide (s%7≠0)) (res 343 n s))=7^2*expect n
+    from h c.val c.val.zero_le c.isLt
+  exact
+    blockCases sum2at0 <| blockCases sum2at12 <| blockCases sum2at24 <| blockCases sum2at36 <|
+    blockCases sum2at48 <| blockCases sum2at60 <| blockCases sum2at72 <| blockCases sum2at84 <|
+    blockCases sum2at96 <| blockCases sum2at108 <| blockCases sum2at120 <| blockCases sum2at132 <|
+    blockCases sum2at144 <| blockCases sum2at156 <| blockCases sum2at168 <|
+    blockCases sum2at180 <| blockCases sum2at192 <| blockCases sum2at204 <|
+    blockCases sum2at216 <| blockCases sum2at228 <| blockCases sum2at240 <|
+    blockCases sum2at252 <| blockCases sum2at264 <| blockCases sum2at276 <|
+    blockCases sum2at288 <| blockCases sum2at300 <| blockCases sum2at312 <|
+    blockCases sum2at324 <| blockCases sum2at336 <| fun _ h h' => absurd h h'.not_ge
 private lemma law (e : Fin 3) (c : Fin (modulus e)) : fibers e c.val=7^e.val*expect c.val := by
   rw [fibEq]; fin_cases e
   · exact sum0 c
