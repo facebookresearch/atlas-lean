@@ -16,7 +16,8 @@ Set $h_0(b)=\operatorname{sech}^2(\pi b/2)B(b)$. This function is even in $b$; f
 
 ## Proof depends on
 
-- [The detuned product: convergence, bound on the strip, and the odd combination](detuned-product-of-the-attaining-functional.md)
+- [Detuned strip sites and locally uniform paired hyperbolic product](detuned-strip-sites-and-locally-uniform-paired-hyperbolic-product.md)
+- [Schwartz radial lift and Fourier-odd detuning](schwartz-radial-lift-and-fourier-odd-detuning.md)
 
 ## Sources
 

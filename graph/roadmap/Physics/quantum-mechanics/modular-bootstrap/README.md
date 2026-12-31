@@ -16,7 +16,8 @@ Virasoro primary-gap bounds at zero angular potential. The setting is positive s
 - [Odd radial functionals, vacuum feasibility, and last sign threshold](functional-class.md)
 - [Best gap certificate in the Virasoro functional class](best-gap-certificate.md)
 - [The slit-strip extremal potential and zero law](strip-potential-and-zero-law.md)
-- [The detuned product: convergence, bound on the strip, and the odd combination](detuned-product-of-the-attaining-functional.md)
+- [Detuned strip sites and locally uniform paired hyperbolic product](detuned-strip-sites-and-locally-uniform-paired-hyperbolic-product.md)
+- [Schwartz radial lift and Fourier-odd detuning](schwartz-radial-lift-and-fourier-odd-detuning.md)
 - [The explicit detuned attaining functional](explicit-attaining-functional.md)
 
 ## Results
