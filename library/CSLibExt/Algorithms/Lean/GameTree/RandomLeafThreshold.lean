@@ -260,14 +260,6 @@ private theorem levelMap_mem {b : ℕ} {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
   have h3 : (1 - x ^ b) ^ b ≤ 1 := pow_le_one₀ h2 (by linarith [pow_nonneg hx0 b])
   exact ⟨by rw [levelMap]; linarith, by rw [levelMap]; linarith [pow_nonneg h2 b]⟩
 
-private theorem levelMap_mono {b : ℕ} {x y : ℝ} (hx0 : 0 ≤ x) (hxy : x ≤ y) (hy1 : y ≤ 1) :
-    levelMap b x ≤ levelMap b y := by
-  have h1 : x ^ b ≤ y ^ b := pow_le_pow_left₀ hx0 hxy b
-  have h2 : 0 ≤ 1 - y ^ b := by linarith [pow_le_one₀ (hx0.trans hxy) hy1 (n := b)]
-  have h3 : (1 - y ^ b) ^ b ≤ (1 - x ^ b) ^ b := pow_le_pow_left₀ h2 (by linarith) b
-  rw [levelMap, levelMap]
-  linarith
-
 private theorem continuous_levelMap (b : ℕ) : Continuous (levelMap b) := by
   unfold levelMap
   fun_prop

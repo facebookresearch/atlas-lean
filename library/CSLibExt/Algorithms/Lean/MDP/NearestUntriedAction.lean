@@ -357,22 +357,6 @@ Source: introduced here. -/
 def chain (n : ℕ) [NeZero n] (i : Fin n) (b : Fin 2) : Fin n :=
   if b = 1 then 0 else if h : i.val + 1 < n then ⟨i.val + 1, h⟩ else i
 
--- The chain is strongly connected.
-private theorem chain_connected (n : ℕ) [NeZero n] (s t : Fin n) :
-    Relation.ReflTransGen (fun u v => ∃ a, chain n u a = v) s t := by
-  have h0 : Relation.ReflTransGen (fun u v => ∃ a, chain n u a = v) s 0 :=
-    Relation.ReflTransGen.single ⟨1, by simp [chain]⟩
-  have hup : ∀ j (hj : j < n),
-      Relation.ReflTransGen (fun u v => ∃ a, chain n u a = v) 0 ⟨j, hj⟩ := by
-    intro j
-    induction j with
-    | zero => intro _; exact Relation.ReflTransGen.refl
-    | succ j ih =>
-      intro hj
-      refine (ih (by omega)).tail ⟨0, ?_⟩
-      simp [chain, hj]
-  exact h0.trans (hup t.val t.isLt)
-
 /-- **On a chain of $n$ states where the action $0$ moves one step to the right and the action $1$
 goes back to the first state, every sequence of actions from the first state that tries the action
 $1$ at every state takes at least $n(n + 1)/2$ steps.** Let $n \ge 1$, take the states

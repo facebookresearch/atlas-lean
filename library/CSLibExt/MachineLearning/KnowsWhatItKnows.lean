@@ -175,14 +175,6 @@ private theorem mem_versionSpace {C : Finset (X → Bool)} {S : List (X × Bool)
     c ∈ versionSpace C S ↔ c ∈ C ∧ ∀ e ∈ S, c e.1 = e.2 := by
   simp [versionSpace, List.all_eq_true]
 
--- A target is consistent with its own labels.
-private theorem consistent_labeled (c : X → Bool) (xs : List X) :
-    ∀ e ∈ labeled c xs, c e.1 = e.2 := by
-  intro e he
-  simp only [labeled, List.mem_map] at he
-  obtain ⟨x, -, rfl⟩ := he
-  rfl
-
 -- Labels of the first `i + 1` inputs.
 private theorem labeled_take_succ (c : X → Bool) (xs : List X) (i : ℕ) (hi : i < xs.length) :
     labeled c (xs.take (i + 1)) = labeled c (xs.take i) ++ [(xs[i], c xs[i])] := by

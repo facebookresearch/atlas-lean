@@ -211,10 +211,6 @@ private lemma chap9r_nonneg (n : ℕ) : 0 ≤ chap9r n := by
 private lemma chap9r_lt_one (n : ℕ) : chap9r n < 1 :=
   (chap9r_mem_Ico n).2
 
-private lemma chap9r_norm_lt_one (n : ℕ) : ‖chap9r n‖ < 1 := by
-  rw [Real.norm_eq_abs, abs_of_nonneg (chap9r_nonneg n)]
-  exact chap9r_lt_one n
-
 private lemma chap9r_tendsto : Filter.Tendsto chap9r Filter.atTop (nhds 1) := by
   have h0 : Filter.Tendsto (fun n : ℕ => (1 : ℝ) / (((n : ℝ) + 1))) Filter.atTop (nhds 0) :=
     tendsto_one_div_add_atTop_nhds_zero_nat

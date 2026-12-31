@@ -226,11 +226,6 @@ private theorem ratio_eq_one_iff {q p : PMF Y} {y : Y} (hq : q y ≠ 0) :
   rw [ratio, div_eq_one_iff_eq this.ne', eq_comm]
   exact ENNReal.toReal_eq_toReal_iff' (q.apply_ne_top y) (p.apply_ne_top y)
 
--- The ratio is positive where both laws charge the answer.
-private theorem ratio_pos {q p : PMF Y} {y : Y} (hq : q y ≠ 0) (hp : p y ≠ 0) :
-    0 < ratio q p y :=
-  div_pos (ENNReal.toReal_pos hp (p.apply_ne_top y)) (ENNReal.toReal_pos hq (q.apply_ne_top y))
-
 -- If `|r - 1| ≤ c < 1` at every answer, both laws charge every answer.
 private theorem ne_zero_of_ratio {q p : PMF Y} {c : ℝ} (hc : c < 1)
     (hr : ∀ y, |ratio q p y - 1| ≤ c) (y : Y) : q y ≠ 0 ∧ p y ≠ 0 := by
