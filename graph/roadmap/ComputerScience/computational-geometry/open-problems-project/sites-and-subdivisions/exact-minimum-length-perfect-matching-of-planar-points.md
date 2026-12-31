@@ -18,7 +18,7 @@ The question does not assume an answer.
 
 ## Remarks
 
-TOPP listed the exact complexity question as open on 13 December 2001 (Statement and Status/Conjectures) and surveyed approximation algorithms (Partial and Related Results). The later account in ESA 2026, Section 1, reports an $O(n\sqrt n\log^5 n)$ planar bound.
+The source's claims beyond the statement above, as of the TOPP entry's last revision, 13 December 2001. The entry asks about the complexity of finding, on $2n$ points of the plane, a Euclidean matching of least total edge length (Statement) and lists this exact question as open (Status/Conjectures). It records an exact algorithm, known for a long time by then, with running time nearly $O(n^{2.5})$, and its improvement to $O(n^{1.5} \log^5 n)$ (Partial and Related Results). A later account, by de Berg, Schmidt-Kraepelin and Ştef (ESA 2026, Section 1), credits Varadarajan (its reference [17]) with solving the problem for points of $\mathbb{R}^2$ in $O(n\sqrt n\log^5 n)$ time, as an improvement on Vaidya's work (its reference [16]). For approximations, the TOPP entry records Arora's then recent $(1+\epsilon)$-approximation, with running time $n (\log n)^{O(1/\epsilon)}$, and its improvement to $O((n/\epsilon^3) \log^6 n)$ (Partial and Related Results).
 
 ## Sources
 

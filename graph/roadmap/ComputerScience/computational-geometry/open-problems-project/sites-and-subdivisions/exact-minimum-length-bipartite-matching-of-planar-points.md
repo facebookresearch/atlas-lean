@@ -18,7 +18,7 @@ The question does not assume an answer.
 
 ## Remarks
 
-The TOPP entry of 13 December 2001 asks about exact Euclidean matching and lists the general problem as open (Statement and Status/Conjectures). For bipartite matching it records an $O(n^{2+\epsilon})$ bound and a faster approximation (Partial and Related Results).
+The source's claims beyond the statement above, as of the TOPP entry's last revision, 13 December 2001. The entry asks about the complexity of finding, on $2n$ points of the plane, a Euclidean matching of least total edge length (Statement) and lists this general problem as open (Status/Conjectures). For bipartite matching, where every edge joins a red point to a blue one, it records an $O(n^{2+\epsilon})$ time bound and a $(1+\epsilon)$-approximation in $O((n/\epsilon)^{1.5} \log^5 n)$ time (Partial and Related Results).
 
 ## Sources
 
