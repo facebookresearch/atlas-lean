@@ -10,7 +10,7 @@ module
 
 public import CSLibExt.MachineLearning.PACLearning.UniformBooleanExamples
 public import MathlibExt.Analysis.Fourier.BooleanCube
-import MathlibExt.Complexity.DegreeWalshGranularity
+import MathlibExt.Analysis.Fourier.BooleanCubeInfluence
 import MathlibExt.Probability.HoeffdingBounded
 
 /-!
@@ -290,6 +290,54 @@ private theorem reconstruction_eq_of_coefficients (n k m : ℕ)
       · simp [hS, hf S (Nat.lt_of_not_ge hS)]
     _ = (cubeVal ∘ f) x := sum_boolFourierCoeff_mul_cubeChi (cubeVal ∘ f) x
 
+/-- For an integer-valued function `b` on the cube and a coordinate set `S`, the sum of the Fourier
+coefficients of `b` over the sets containing `S`, multiplied by `2^|S|`, is an integer. -/
+private theorem two_pow_mul_sum_superset_mem (n : ℕ) (b : BoolCube n → ℝ)
+    (hb : ∀ x, b x ∈ (Int.castRingHom ℝ).range) (S : Finset (Fin n)) :
+    2 ^ S.card * ∑ T with S ⊆ T, boolFourierCoeff n b T ∈ (Int.castRingHom ℝ).range := by
+  induction S using Finset.induction_on generalizing b with
+  | empty => simpa [← sum_boolFourierCoeff_mul_cubeChi b, cubeChi] using hb fun _ => true
+  | insert i S hi ih =>
+    convert ih (fun x => b x - b (flipCoord x i)) (fun x => sub_mem (hb x) (hb _)) using 1
+    simp only [boolFourierCoeff_sub b (fun x => b (flipCoord x i)), boolFourierCoeff_comp_flipCoord,
+      Finset.card_insert_of_notMem hi, Finset.sum_filter, Finset.mul_sum, Finset.insert_subset_iff]
+    refine Finset.sum_congr rfl fun T _ => ?_
+    by_cases hT : i ∈ T <;> by_cases hS : S ⊆ T <;> simp [hT, hS]
+    ring
+
+/-- If `k ≥ 1` and the sign representation of a Boolean function `f` has Fourier degree at most
+`k`, then each of its Fourier coefficients is an integer multiple of `2 / 2^k`. -/
+private theorem coefficient_granularity (n k : ℕ) (hk : 1 ≤ k)
+    (f : BoolCube n → Bool) (hf : MultilinearDegreeLE n (cubeVal ∘ f) k) (S : Finset (Fin n)) :
+    ∃ z : ℤ, boolFourierCoeff n (cubeVal ∘ f) S = (2 / (2 : ℝ) ^ k) * z := by
+  let b : BoolCube n → ℝ := fun x => if f x then 0 else 1
+  have hco (T) : boolFourierCoeff n (cubeVal ∘ f) T =
+      (if T = ∅ then 1 else 0) - 2 * boolFourierCoeff n b T := by
+    rw [← boolFourierCoeff_const, ← boolFourierCoeff_const_mul, ← boolFourierCoeff_sub]
+    congr 1; funext x
+    cases h : f x <;> norm_num [b, h]
+  have hint (T) : (2 : ℝ) ^ k * boolFourierCoeff n b T ∈ (Int.castRingHom ℝ).range := by
+    induction T using WellFoundedGT.induction with
+    | ind T ih =>
+      by_cases hT : k < T.card
+      · have h := hco T
+        rw [hf T hT, ite_eq_right (Finset.card_pos.mp (by omega)).ne_empty] at h
+        simp [show boolFourierCoeff n b T = 0 by linarith]
+      · have h := mul_mem (pow_mem (ofNat_mem _ 2) (k - T.card)) (two_pow_mul_sum_superset_mem n b
+          (fun x => by cases h : f x <;> simp [b, h]) T)
+        rw [← mul_assoc, ← pow_add, Nat.sub_add_cancel (not_lt.mp hT), Finset.mul_sum,
+          ← Finset.add_sum_erase _ _ (by simp : T ∈ _)] at h
+        refine (add_mem_cancel_right (sum_mem fun U hU => ih U ?_)).mp h
+        simp only [Finset.mem_erase, Finset.mem_filter] at hU
+        exact hU.2.2.ssubset_of_ne hU.1.symm
+  obtain ⟨z, hz⟩ := hint S
+  refine ⟨(if S = ∅ then 2 ^ (k - 1) else 0) - z, ?_⟩
+  have hp : (2 : ℝ) ^ k = 2 * 2 ^ (k - 1) := by rw [← pow_succ', Nat.sub_add_cancel hk]
+  rw [eq_intCast] at hz
+  push_cast
+  rw [hco, hz, mul_sub]
+  split_ifs <;> field_simp <;> linarith
+
 private theorem recovery_of_close (n k m : ℕ) (hk : 1 ≤ k)
     (f : BoolCube n → Bool) (s : Fin m → BoolCube n)
     (hf : MultilinearDegreeLE n (cubeVal ∘ f) k)
@@ -300,14 +348,8 @@ private theorem recovery_of_close (n k m : ℕ) (hk : 1 ≤ k)
       boolFourierCoeff n (cubeVal ∘ f) S) ∧
     reconstruction n k m (fun j => (s j, f (s j))) = cubeVal ∘ f ∧
     fourierLearner n k m (fun j => (s j, f (s j))) = f := by
-  have hg := (degree_walsh_granularity (cubeVal ∘ f) hk
-    (fun x => mul_self_eq_one_iff.mp (cubeVal_mul_self (f x))) hf).1
-  have hcoeff := roundedCoeff_eq_of_close n k m f s hf (by
-    intro S _
-    obtain ⟨z, hz⟩ := hg S
-    refine ⟨z, ?_⟩
-    rw [← hz, ← mul_assoc, div_mul_eq_mul_div, ← pow_succ', Nat.sub_add_cancel hk,
-      div_self (by positivity), one_mul]) hc
+  have hcoeff := roundedCoeff_eq_of_close n k m f s hf
+    (fun S _ => coefficient_granularity n k hk f hf S) hc
   have hr := reconstruction_eq_of_coefficients n k m f s hf hcoeff
   exact ⟨hcoeff, hr, fourierLearner_eq_of_reconstruction n k m f s hr⟩
 
