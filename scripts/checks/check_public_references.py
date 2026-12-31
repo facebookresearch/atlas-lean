@@ -1092,11 +1092,12 @@ def check_range(root, base, head, metadata=None, public=()):
     }
 
 
-def get_pr(repo, number, token):
+def github_json(repo, path, token, what):
+    """One resource of the repository in GitHub's REST API."""
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         raise IncompleteScan("Invalid repository name")
     request = urllib.request.Request(
-        f"https://api.github.com/repos/{repo}/pulls/{number}",
+        f"https://api.github.com/repos/{repo}/{path}",
         headers={
             "Authorization": "Bearer " + token,
             "Accept": "application/vnd.github+json",
@@ -1107,7 +1108,30 @@ def get_pr(repo, number, token):
         with urllib.request.urlopen(request, timeout=45) as response:
             return json.load(response)
     except (urllib.error.URLError, ValueError) as error:
-        raise IncompleteScan("Could not read current PR metadata") from error
+        raise IncompleteScan(f"Could not read {what}") from error
+
+
+def get_pr(repo, number, token):
+    return github_json(repo, f"pulls/{number}", token, "current PR metadata")
+
+
+def comparison_count(repo, base, head, token):
+    """How many commits GitHub counts in base..head, those a merge brought in
+    included.
+
+    A pull request's own "commits" can be smaller than that, as for #59458, so
+    a complete scan would look incomplete.
+    """
+    path = f"compare/{oid(base)}...{oid(head)}?per_page=1"
+    comparison = github_json(repo, path, token, "the PR's commit range")
+    count = (
+        comparison.get("total_commits")
+        if isinstance(comparison, dict)
+        else None
+    )
+    if type(count) is not int or count < 0:
+        raise IncompleteScan("Incomplete commit range")
+    return count
 
 
 def pr_snapshot(pr):
@@ -1118,7 +1142,6 @@ def pr_snapshot(pr):
             "title": pr["title"],
             "body": pr["body"] or "",
             "branch": pr["head"]["ref"],
-            "commits": pr["commits"],
         }
     except (KeyError, TypeError) as error:
         raise IncompleteScan("Incomplete PR metadata") from error
@@ -1135,7 +1158,9 @@ def check_pr(root, repo, number, token, expected_head=None):
     if fetched != before["head"]:
         raise IncompleteScan("PR head moved before its scan")
     result = check_range(root, before["base"], before["head"], before)
-    if result["commits"] != before["commits"]:
+    if result["commits"] != comparison_count(
+        repo, before["base"], before["head"], token
+    ):
         raise IncompleteScan(
             "Commit count differs from the PR's complete range"
         )

@@ -3464,6 +3464,15 @@ class Repository(unittest.TestCase):
 
 
 class RemoteSnapshot(unittest.TestCase):
+    def setUp(self):
+        network = patch.object(
+            gate.urllib.request,
+            "urlopen",
+            side_effect=AssertionError("a test asked GitHub"),
+        )
+        network.start()
+        self.addCleanup(network.stop)
+
     def test_old_event_head_is_rejected(self):
         snapshot = {
             "base": {"sha": "a" * 40},
@@ -3496,23 +3505,67 @@ class RemoteSnapshot(unittest.TestCase):
             gate, "git", return_value=("b" * 40 + "\n").encode()
         ), patch.object(
             gate, "check_range", return_value={"commits": 1}
-        ):
-            with self.assertRaises(gate.IncompleteScan):
+        ), patch.object(gate, "comparison_count", return_value=1):
+            with self.assertRaisesRegex(gate.IncompleteScan, "PR content moved"):
                 gate.check_pr(Path.cwd(), "example/repository", 1, "unused")
 
-    def test_commit_count_mismatch_is_not_success(self):
+    def scan(self, scanned, comparison, summary):
+        """check_pr on a pull request whose own "commits" is summary, with
+        scanned commits read here and GitHub answering comparison."""
         snapshot = {
             "base": {"sha": "a" * 40},
             "head": {"sha": "b" * 40, "ref": "topic"},
             "title": "Title",
             "body": "",
-            "commits": 870,
+            "commits": summary,
         }
-        with patch.object(gate, "get_pr", return_value=snapshot), patch.object(
+        asked = []
+
+        def answer(request, timeout):
+            asked.append(request.full_url)
+            body = snapshot if "/pulls/" in asked[-1] else comparison
+            return io.BytesIO(json.dumps(body).encode())
+
+        with patch.object(
+            gate.urllib.request, "urlopen", side_effect=answer
+        ), patch.object(
             gate, "git", return_value=("b" * 40 + "\n").encode()
-        ), patch.object(gate, "check_range", return_value={"commits": 250}):
-            with self.assertRaises(gate.IncompleteScan):
-                gate.check_pr(Path.cwd(), "example/repository", 1, "unused")
+        ), patch.object(
+            gate, "check_range", return_value={"commits": scanned}
+        ):
+            result = gate.check_pr(
+                Path.cwd(), "example/repository", 1, "unused"
+            )
+        return result, asked
+
+    def test_commit_count_is_that_of_the_whole_range(self):
+        # The pull request's own count can be smaller.
+        result, asked = self.scan(8, {"total_commits": 8}, summary=6)
+        self.assertEqual(result, {"commits": 8})
+        api = "https://api.github.com/repos/example/repository/"
+        self.assertEqual(
+            asked,
+            [
+                api + "pulls/1",
+                api + f"compare/{'a' * 40}...{'b' * 40}?per_page=1",
+                api + "pulls/1",
+            ],
+        )
+
+    def test_commit_count_mismatch_is_not_success(self):
+        for scanned, whole in ((250, 870), (6, 8), (9, 8)):
+            with self.subTest(scanned=scanned, whole=whole):
+                with self.assertRaisesRegex(gate.IncompleteScan, "count"):
+                    self.scan(scanned, {"total_commits": whole}, scanned)
+
+    def test_commit_count_must_be_a_number(self):
+        wrong = [{"total_commits": n} for n in (None, True, "1", -1)]
+        for comparison in ({}, [], *wrong):
+            with self.subTest(comparison=comparison):
+                with self.assertRaisesRegex(
+                    gate.IncompleteScan, "Incomplete commit range"
+                ):
+                    self.scan(1, comparison, 1)
 
     def test_head_changed_before_scan(self):
         snapshot = {
