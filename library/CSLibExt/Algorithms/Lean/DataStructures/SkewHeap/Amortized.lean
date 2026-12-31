@@ -124,14 +124,8 @@ theorem Gexp (t : Tree α) : (2 : ℕ) ^ lrh t ≤ size t + 1 := by
   induction t with
   | leaf => simp
   | node l a r ihl _ =>
-    rw [lrh_node, size_node]
-    rcases rh_cases l r with h | h
-    · rw [h, pow_add, pow_one]
-      have hlt : size l < size r := (rh_eq_one_iff l r).mp h
-      have hih : (2 : ℕ) ^ lrh l ≤ size l + 1 := ihl
-      calc 2 * (2 : ℕ) ^ lrh l ≤ 2 * (size l + 1) := Nat.mul_le_mul_left 2 hih
-        _ ≤ size l + size r + 2 := by omega
-    · rw [h]; simp; omega
+    rw [lrh_node, size_node, rh, pow_add]
+    split <;> simp <;> omega
 
 /-- For every tree `t`, `(2 : ℕ) ^ rlh t ≤ size t + 1`.
 (T. Nipkow, "Amortized Complexity", AFP 2014,
@@ -140,14 +134,8 @@ theorem Dexp (t : Tree α) : (2 : ℕ) ^ rlh t ≤ size t + 1 := by
   induction t with
   | leaf => simp
   | node l a r _ ihr =>
-    rw [rlh_node, size_node]
-    rcases rh_cases l r with h | h
-    · rw [h]; simp; omega
-    · have hge : ¬ size l < size r := (rh_eq_zero_iff l r).mp h
-      have heq : (1 - 0 + rlh r) = 1 + rlh r := by simp
-      rw [h, heq, pow_add, pow_one]
-      calc 2 * (2 : ℕ) ^ rlh r ≤ 2 * (size r + 1) := Nat.mul_le_mul_left 2 ihr
-        _ ≤ size l + size r + 2 := by omega
+    rw [rlh_node, size_node, rh, pow_add]
+    split <;> simp <;> omega
 
 /-- The natural-number size convention defined recursively by
 `size1Nat .leaf = 1` and
@@ -198,30 +186,16 @@ theorem size1_pos (t : Tree α) : 0 < size1 t := by rw [size1_eq]; positivity
 `Skew_Heap_Analysis.thy`, `Glog`; T. Nipkow (ed.), *Functional Data
 Structures and Algorithms*, 2025, equation (22.1).) -/
 theorem Glog (t : Tree α) : (lrh t : ℝ) ≤ Real.logb 2 (size1 t) := by
-  have h := Gexp (α := α) t
-  have hcast : (2 : ℝ) ^ lrh t ≤ size1 t := by
-    rw [size1_eq]
-    have h' : ((2 ^ lrh t : ℕ) : ℝ) ≤ ((size t + 1 : ℕ) : ℝ) := by exact_mod_cast h
-    push_cast at h'; exact h'
-  have hlog : Real.logb 2 ((2 : ℝ) ^ lrh t) = (lrh t : ℝ) := by
-    rw [Real.logb_pow]; simp
-  rw [← hlog]
-  exact (Real.logb_le_logb (by norm_num) (by positivity) (size1_pos t)).mpr hcast
+  rw [Real.le_logb_iff_rpow_le one_lt_two (size1_pos t), Real.rpow_natCast, size1_eq]
+  exact_mod_cast Gexp t
 
 /-- For every tree `t`, `(rlh t : ℝ) ≤ Real.logb 2 (size1 t)`.
 (T. Nipkow, "Amortized Complexity", AFP 2014,
 `Skew_Heap_Analysis.thy`, `Dlog`; T. Nipkow (ed.), *Functional Data
 Structures and Algorithms*, 2025, equation (22.1).) -/
 theorem Dlog (t : Tree α) : (rlh t : ℝ) ≤ Real.logb 2 (size1 t) := by
-  have h := Dexp (α := α) t
-  have hcast : (2 : ℝ) ^ rlh t ≤ size1 t := by
-    rw [size1_eq]
-    have h' : ((2 ^ rlh t : ℕ) : ℝ) ≤ ((size t + 1 : ℕ) : ℝ) := by exact_mod_cast h
-    push_cast at h'; exact h'
-  have hlog : Real.logb 2 ((2 : ℝ) ^ rlh t) = (rlh t : ℝ) := by
-    rw [Real.logb_pow]; simp
-  rw [← hlog]
-  exact (Real.logb_le_logb (by norm_num) (by positivity) (size1_pos t)).mpr hcast
+  rw [Real.le_logb_iff_rpow_le one_lt_two (size1_pos t), Real.rpow_natCast, size1_eq]
+  exact_mod_cast Dexp t
 
 variable {α : Type u} [LinearOrder α]
 
@@ -288,13 +262,7 @@ theorem lrh_node_int (l : Tree α) (a : α) (r : Tree α) :
 omit [LinearOrder α] in
 theorem rlh_node_int (l : Tree α) (a : α) (r : Tree α) :
     (rlh (.node l a r) : ℤ) = (1 - (rh l r : ℤ)) + (rlh r : ℤ) := by
-  rw [rlh_node]
-  have h : ((1 - rh l r + rlh r : ℕ) : ℤ) = ((1 - rh l r : ℕ) : ℤ) + (rlh r : ℤ) := by
-    push_cast; ring
-  rw [h]
-  have h2 : ((1 - rh l r : ℕ) : ℤ) = 1 - (rh l r : ℤ) := by
-    rw [Nat.cast_sub (rh_le_one l r)]; simp
-  rw [h2]
+  rw [rlh_node, Nat.cast_add, Nat.cast_sub (rh_le_one l r), Nat.cast_one]
 
 /-- For all trees `t1` and `t2` over a linearly ordered type, with no
 heap hypothesis,
@@ -307,57 +275,8 @@ Data Structures and Algorithms*, 2025, Lemma 22.1.) -/
 theorem amor_le (t1 t2 : Tree α) :
     (T_merge t1 t2 : ℤ) + Phi (merge t1 t2) - Phi t1 - Phi t2 ≤
       (lrh (merge t1 t2) : ℤ) + (rlh t1 : ℤ) + (rlh t2 : ℤ) + 1 := by
-  induction t1, t2 using merge.induct with
-  | case1 t =>
-    rw [merge_leaf_left]
-    have hT : T_merge (Tree.leaf : Tree α) t = 1 := T_merge_leaf_left t
-    rw [hT]; simp [rlh_leaf]; omega
-  | case2 t ht =>
-    rw [merge_leaf_right]
-    have hT : T_merge t (Tree.leaf : Tree α) = 1 := T_merge_leaf_right t
-    rw [hT]; simp [rlh_leaf]; omega
-  | case3 l1 a1 r1 l2 a2 r2 h ih =>
-    have e_merge : merge (.node l1 a1 r1) (.node l2 a2 r2) =
-        .node (merge (.node l2 a2 r2) r1) a1 l1 := by simp [merge, h]
-    have e_T : T_merge (.node l1 a1 r1) (.node l2 a2 r2) =
-        T_merge (.node l2 a2 r2) r1 + 1 := by simp [T_merge, h]
-    have hPhiMerge : Phi (merge (.node l1 a1 r1) (.node l2 a2 r2)) =
-        Phi (merge (.node l2 a2 r2) r1) + Phi l1 +
-          (rh (merge (.node l2 a2 r2) r1) l1 : ℤ) := by rw [e_merge, Phi_node]
-    have hPhi1 : Phi (.node l1 a1 r1) = Phi l1 + Phi r1 + (rh l1 r1 : ℤ) :=
-      Phi_node l1 a1 r1
-    have hLrh : (lrh (merge (.node l1 a1 r1) (.node l2 a2 r2)) : ℤ) =
-        (rh (merge (.node l2 a2 r2) r1) l1 : ℤ) +
-          (lrh (merge (.node l2 a2 r2) r1) : ℤ) := by rw [e_merge, lrh_node_int]
-    have hRlh1 : (rlh (.node l1 a1 r1) : ℤ) = (1 - (rh l1 r1 : ℤ)) + (rlh r1 : ℤ) :=
-      rlh_node_int l1 a1 r1
-    rw [hPhiMerge, hPhi1, hLrh, hRlh1, e_T]
-    push_cast
-    have hrh1 : (rh l1 r1 : ℤ) ≤ 1 := by exact_mod_cast rh_le_one l1 r1
-    have hrhm : (rh (merge (.node l2 a2 r2) r1) l1 : ℤ) ≤ 1 := by
-      exact_mod_cast rh_le_one _ _
-    omega
-  | case4 l1 a1 r1 l2 a2 r2 h ih =>
-    have e_merge : merge (.node l1 a1 r1) (.node l2 a2 r2) =
-        .node (merge (.node l1 a1 r1) r2) a2 l2 := by simp [merge, h]
-    have e_T : T_merge (.node l1 a1 r1) (.node l2 a2 r2) =
-        T_merge (.node l1 a1 r1) r2 + 1 := by simp [T_merge, h]
-    have hPhiMerge : Phi (merge (.node l1 a1 r1) (.node l2 a2 r2)) =
-        Phi (merge (.node l1 a1 r1) r2) + Phi l2 +
-          (rh (merge (.node l1 a1 r1) r2) l2 : ℤ) := by rw [e_merge, Phi_node]
-    have hPhi2 : Phi (.node l2 a2 r2) = Phi l2 + Phi r2 + (rh l2 r2 : ℤ) :=
-      Phi_node l2 a2 r2
-    have hLrh : (lrh (merge (.node l1 a1 r1) (.node l2 a2 r2)) : ℤ) =
-        (rh (merge (.node l1 a1 r1) r2) l2 : ℤ) +
-          (lrh (merge (.node l1 a1 r1) r2) : ℤ) := by rw [e_merge, lrh_node_int]
-    have hRlh2 : (rlh (.node l2 a2 r2) : ℤ) = (1 - (rh l2 r2 : ℤ)) + (rlh r2 : ℤ) :=
-      rlh_node_int l2 a2 r2
-    rw [hPhiMerge, hPhi2, hLrh, hRlh2, e_T]
-    push_cast
-    have hrh2 : (rh l2 r2 : ℤ) ≤ 1 := by exact_mod_cast rh_le_one l2 r2
-    have hrhm : (rh (merge (.node l1 a1 r1) r2) l2 : ℤ) ≤ 1 := by
-      exact_mod_cast rh_le_one _ _
-    omega
+  induction t1, t2 using merge.induct <;>
+    grind only [merge, T_merge, Phi, lrh_node_int, rlh_node_int]
 
 /-- For all trees `t1` and `t2` over a linearly ordered type, with no
 heap or worst-case-height hypothesis,
@@ -370,25 +289,12 @@ wall-clock runtime or a persistent-reuse cost.
 theorem a_merge (t1 t2 : Tree α) :
     (T_merge t1 t2 : ℝ) + (Phi (merge t1 t2) : ℝ) - (Phi t1 : ℝ) - (Phi t2 : ℝ) ≤
       3 * Real.logb 2 (size1 t1 + size1 t2) + 1 := by
-  have h1 : (T_merge t1 t2 : ℝ) + (Phi (merge t1 t2) : ℝ) - (Phi t1 : ℝ) -
-        (Phi t2 : ℝ) ≤
-      (lrh (merge t1 t2) : ℝ) + (rlh t1 : ℝ) + (rlh t2 : ℝ) + 1 := by
-    exact_mod_cast amor_le t1 t2
-  have hG : (lrh (merge t1 t2) : ℝ) ≤ Real.logb 2 (size1 (merge t1 t2)) := Glog _
-  have hD1 : (rlh t1 : ℝ) ≤ Real.logb 2 (size1 t1) := Dlog _
-  have hD2 : (rlh t2 : ℝ) ≤ Real.logb 2 (size1 t2) := Dlog _
-  have hsize : size1 (merge t1 t2) = size1 t1 + size1 t2 - 1 := by
-    rw [size1_eq, size1_eq, size1_eq, size_merge]; push_cast; ring
-  have hpos1 : 0 < size1 (merge t1 t2) := size1_pos _
-  have hpos2 : 0 < size1 t1 + size1 t2 := by
-    have h1' := size1_pos t1; have h2' := size1_pos t2; linarith
-  have hlog1 : Real.logb 2 (size1 (merge t1 t2)) ≤ Real.logb 2 (size1 t1 + size1 t2) := by
-    apply (Real.logb_le_logb (by norm_num) hpos1 hpos2).mpr
-    rw [hsize]; linarith [size1_pos t1, size1_pos t2]
-  have hplus : Real.logb 2 (size1 t1) + Real.logb 2 (size1 t2) ≤
-      2 * Real.logb 2 (size1 t1 + size1 t2) :=
-    Real.plus_log_le_2log_plus (by norm_num) (size1_pos t1) (size1_pos t2)
-  linarith
+  have hcost : (T_merge t1 t2 : ℝ) + Phi (merge t1 t2) - Phi t1 - Phi t2 ≤
+      (lrh (merge t1 t2) : ℝ) + rlh t1 + rlh t2 + 1 := mod_cast amor_le t1 t2
+  have hlog : Real.logb 2 (size1 (merge t1 t2)) ≤ Real.logb 2 (size1 t1 + size1 t2) :=
+    Real.logb_le_logb_of_le one_lt_two (size1_pos _) (by simp [size1_eq, size_merge]; linarith)
+  linarith [Glog (merge t1 t2), Dlog t1, Dlog t2,
+    Real.plus_log_le_2log_plus one_lt_two (size1_pos t1) (size1_pos t2)]
 
 /-- The natural-number recursive-equation count assigned to insertion,
 with the singleton first:
@@ -417,19 +323,9 @@ theorem a_insert (a : α) (t : Tree α) :
     (T_insert a t : ℝ) + (Phi (insert a t) : ℝ) - (Phi t : ℝ) ≤
       3 * Real.logb 2 (size1 t + 2) + 1 := by
   have h := a_merge (.node .leaf a .leaf : Tree α) t
-  have hPhi : Phi (.node .leaf a .leaf : Tree α) = 0 := by
-    simp [Phi_node, Phi_leaf, rh]
-  have hsize1 : size1 (.node .leaf a .leaf : Tree α) = 2 := by
-    have hs : size (.node .leaf a .leaf : Tree α) = 1 := by simp [size_node, size_leaf]
-    rw [size1_eq, hs]; norm_num
-  have hins : insert a t = merge (.node .leaf a .leaf) t := rfl
-  have hT : T_insert a t = T_merge (.node .leaf a .leaf) t := rfl
-  rw [hPhi, hsize1] at h
-  have h2 : (2 : ℝ) + size1 t = size1 t + 2 := by ring
-  rw [h2] at h
-  simp only [Int.cast_zero, sub_zero] at h
-  rw [hins, hT]
-  linarith
+  rw [show Phi (.node .leaf a .leaf : Tree α) = 0 by simp [Phi_node, rh],
+    show size1 (.node .leaf a .leaf : Tree α) = 2 by norm_num [size1_eq], add_comm 2] at h
+  simpa only [Int.cast_zero, sub_zero] using! h
 
 /-- For every tree `t` over a linearly ordered type, with no heap
 hypothesis,
@@ -443,29 +339,16 @@ theorem a_delMin (t : Tree α) :
       3 * Real.logb 2 (size1 t + 2) + 1 := by
   cases t with
   | leaf =>
-    have hgoal : (T_delMin (Tree.leaf : Tree α) : ℝ) +
-        (Phi (delMin (Tree.leaf : Tree α)) : ℝ) - (Phi (Tree.leaf : Tree α) : ℝ) = 0 := by
-      simp [T_delMin, delMin, Phi_leaf]
-    have hsize : size1 (Tree.leaf : Tree α) = 1 := by rw [size1_eq]; simp [size_leaf]
-    rw [hgoal, hsize]
-    have hlog : 0 ≤ Real.logb 2 ((1 : ℝ) + 2) :=
-      Real.logb_nonneg (by norm_num) (by norm_num)
+    have hlog := Real.logb_nonneg one_lt_two (by norm_num : (1 : ℝ) ≤ 1 + 2)
+    simp [T_delMin, delMin, size1]
     linarith
   | node l a r =>
     have h := a_merge l r
-    have hT : T_delMin (.node l a r) = T_merge l r := rfl
-    have hD : delMin (.node l a r) = merge l r := rfl
-    have hsize : size1 (.node l a r) = size1 l + size1 r := by
-      simp only [size1, size1Nat_node, Nat.cast_add]
-    have hPhi : Phi (.node l a r) = Phi l + Phi r + (rh l r : ℤ) := Phi_node l a r
-    rw [hT, hD, hPhi, hsize]
-    have hpos : 0 < size1 l + size1 r := by
-      have h1' := size1_pos l; have h2' := size1_pos r; linarith
-    have hlog : Real.logb 2 (size1 l + size1 r) ≤
-        Real.logb 2 ((size1 l + size1 r) + 2) := by
-      apply (Real.logb_le_logb (by norm_num) hpos (by linarith)).mpr; linarith
-    have hrh : (0 : ℝ) ≤ ((rh l r : ℤ) : ℝ) := by
-      exact_mod_cast Nat.zero_le (rh l r)
+    have hlog : Real.logb 2 (size1 l + size1 r) ≤ Real.logb 2 (size1 (.node l a r) + 2) :=
+      Real.logb_le_logb_of_le one_lt_two (add_pos (size1_pos l) (size1_pos r))
+        (by simp [size1_eq]; linarith)
+    have hrh : (0 : ℝ) ≤ rh l r := Nat.cast_nonneg _
+    simp only [T_delMin, delMin_node, Phi_node]
     push_cast
     linarith
 
@@ -476,16 +359,8 @@ theorem a_delMin (t : Tree α) :
 theorem height_insert_min {a : α} {t : Tree α}
     (h : ∀ x ∈ toSet t, a ≤ x) : height (insert a t) = height t + 1 := by
   cases t with
-  | leaf =>
-    have e : insert a (Tree.leaf : Tree α) = .node .leaf a .leaf := by
-      simp [insert, merge_leaf_right]
-    rw [e]; simp
-  | node l b r =>
-    have hab : a ≤ b := h b (by simp [toSet_node])
-    have e : insert a (.node l b r) = .node (.node l b r) a .leaf := by
-      simp [insert, merge, hab, merge_leaf_right]
-    rw [e]
-    simp [height_node, height_leaf]
+  | leaf => simp [insert, merge_leaf_right]
+  | node l b r => simp [insert, merge, h b (by simp), merge_leaf_right]
 
 /-- A recursively defined tree over `ℕ`: `rangeTree m 0 = .leaf` and
 `rangeTree m (k + 1) = insert m (rangeTree (m + 1) k)`. For positive
@@ -500,32 +375,22 @@ theorem toSet_rangeTree_ge (m k : ℕ) (x : ℕ) (hx : x ∈ toSet (rangeTree m 
   induction k generalizing m with
   | zero => simp [rangeTree] at hx
   | succ k ih =>
-    have e : rangeTree m (k + 1) = insert m (rangeTree (m + 1) k) := rfl
-    rw [e, toSet_insert] at hx
-    rcases hx with hx | hx
-    · simp at hx; omega
-    · have := ih (m + 1) hx; omega
+    rcases (toSet_insert ..).subset hx with hx | hx
+    · exact hx.ge
+    · exact Nat.le_of_succ_le (ih (m + 1) hx)
 
 theorem height_rangeTree (m k : ℕ) : height (rangeTree m k) = k := by
   induction k generalizing m with
   | zero => rfl
   | succ k ih =>
-    have e : rangeTree m (k + 1) = insert m (rangeTree (m + 1) k) := rfl
-    rw [e, height_insert_min (t := rangeTree (m + 1) k) (a := m)]
-    · rw [ih (m + 1)]
-    · intro x hx
-      have := toSet_rangeTree_ge (m + 1) k x hx; omega
+    rw [rangeTree, height_insert_min, ih]
+    exact fun x hx => Nat.le_of_succ_le (toSet_rangeTree_ge _ _ x hx)
 
 theorem foldr_insert_range' (m k : ℕ) :
     List.foldr (fun a t => insert a t) .leaf (List.range' m k) = rangeTree m k := by
   induction k generalizing m with
   | zero => rfl
-  | succ k ih =>
-    have e : List.range' m (k + 1) = m :: List.range' (m + 1) k := rfl
-    rw [e]
-    simp only [List.foldr_cons]
-    rw [ih (m + 1)]
-    rfl
+  | succ k ih => simp [List.range'_succ, ih, rangeTree]
 
 /-- For every natural number `k`, there is a list `ns` of `k` natural
 numbers such that inserting its elements into the empty skew heap,
@@ -799,20 +664,9 @@ theorem amortizedCost_insert (a : α) (t : Tree α) :
 theorem amortizedCost_delMin (t : Tree α) :
     acost skewAmortized (.delMin : PQOp α) [t] =
       ((T_delMin t : ℝ) + 1) + (Phi (delMin t) : ℝ) - (Phi t : ℝ) := by
-  cases t with
-  | leaf =>
-    change ((skewCost (.delMin : PQOp α) [Tree.leaf] : ℕ) : ℝ) +
-        (Phi (skewExec (.delMin : PQOp α) [Tree.leaf]) : ℝ) -
-          ((Phi (Tree.leaf : Tree α) : ℝ) + 0) = _
-    rw [skewCost_delMin_leaf, skewExec_delMin]
-    simp [delMin, Phi_leaf, T_delMin]
-  | node l a r =>
-    change ((skewCost (.delMin : PQOp α) [.node l a r] : ℕ) : ℝ) +
-        (Phi (skewExec (.delMin : PQOp α) [.node l a r]) : ℝ) -
-          ((Phi (.node l a r) : ℝ) + 0) = _
-    rw [skewCost_delMin_node, skewExec_delMin, delMin_node]
-    push_cast
-    ring
+  change ((skewCost (.delMin : PQOp α) [t] : ℕ) : ℝ) +
+      (Phi (skewExec (.delMin : PQOp α) [t]) : ℝ) - ((Phi t : ℝ) + 0) = _
+  simp [skewCost, skewExec]
 
 /-- For every well-formed skew-heap operation history `ot`,
 `cost_sum skewAmortized ot =
