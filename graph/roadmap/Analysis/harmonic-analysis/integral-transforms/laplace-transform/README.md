@@ -15,7 +15,8 @@
 - [Laplace transform of square-integrable inputs](laplace-transform-of-square-integrable-inputs.md)
 
 - [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](uniqueness-of-laplace-transforms-for-finite-nonn.md)
-- [Sums of k exponentials are determined by 2k equally spaced values](exponential-sums-determined-by-equally-spaced-values.md)
+- [Unknown order reconstruction for signed real exponential samples](unknown-order-reconstruction-for-signed-real-exponential-samples.md)
+- [Sharp support separation for two exponential records on a grid](sharp-support-separation-for-two-exponential-records-on-a-grid.md)
 - [Mixtures of exponentials with disjoint rates and close Laplace transforms](mixtures-of-exponentials-with-disjoint-rates-and-close-laplace-transforms.md)
 - [Large-time Laplace determinants recover the lowest distinct support levels](laplace-determinants-detect-the-lowest-support-levels.md)
 - [Laplace transform of a causal convolution](laplace-transform-of-a-causal-convolution.md)

@@ -34,7 +34,7 @@ $\varepsilon$, which does tend to zero.
 
 ## Proof depends on
 
-- [Sums of k exponentials are determined by 2k equally spaced values](../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/exponential-sums-determined-by-equally-spaced-values.md), for the uniqueness: a nonempty open interval contains $2k$ equally spaced points
+- [Sharp support separation for two exponential records on a grid](../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/sharp-support-separation-for-two-exponential-records-on-a-grid.md), for the uniqueness: a nonempty open interval contains $2k$ equally spaced points
 - [Mixtures of exponentials with disjoint rates and close Laplace transforms](../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/mixtures-of-exponentials-with-disjoint-rates-and-close-laplace-transforms.md), the case $n=2$, for the bound
 - [Wasserstein distance as an infimum over couplings](../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein-eq-i-inf.md), for the distance $\varepsilon$: the product is the only coupling with a point mass
 

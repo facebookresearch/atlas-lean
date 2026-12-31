@@ -31,7 +31,7 @@ A good expansion adds a lower bound of the same order in $\varepsilon$ for all p
 
 ## Related topics
 
-- [Sums of k exponentials are determined by 2k equally spaced values](exponential-sums-determined-by-equally-spaced-values.md): two different mixtures as here have different values at one of any $2k$ equally spaced points.
+- [Sharp support separation for two exponential records on a grid](sharp-support-separation-for-two-exponential-records-on-a-grid.md): two different mixtures as here have different values at one of any $2k$ equally spaced points.
 
 ## Sources
 
