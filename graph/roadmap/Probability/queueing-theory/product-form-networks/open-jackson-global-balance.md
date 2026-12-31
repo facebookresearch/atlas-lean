@@ -10,17 +10,26 @@ Each side has only finitely many nonzero terms. A service completion at station 
 
 ## Expansion
 
-Separate the sum of the traffic equations over the stations, which gives $\sum_i\Lambda_ip_{i0}=\sum_i\lambda_i$, the lift of the identity $\mu_i\,\pi(n+e_i)=\Lambda_i\,\pi(n)$ from one factor to the product weights, and the grouping of the rates into $n$ by the station at which a customer arrives.
+Formalize the partition of the incoming transitions into exits from
+$n+e_i$ and arrivals at occupied stations. Compare their total with the
+outgoing rate, omitting feedback on both sides.
 
 ## Depends on
 
 - [Queue-length chain of an open Jackson network](open-jackson-queue-length-chain.md)
 - [Traffic equations for an open Jackson network](open-jackson-traffic-equations.md)
 - [Product weights for an open Jackson network](open-jackson-product-weights.md)
+- [Open Jackson network with single servers](open-jackson-network.md): the routing probabilities include a possible return to the same station.
 
 ## Proof depends on
 
 - [Balance distribution of the M/M/1 queue](../markovian-queues/mm1-balance-distribution.md): for the identity $\mu_i\,\pi(n+e_i)=\Lambda_i\,\pi(n)$ of each geometric factor, which involves no division by $\Lambda_i$.
+- [Traffic across a set of Jackson stations](traffic-across-a-set-of-jackson-stations.md): take all stations to match exits with the total external input.
+- [One-customer shift of Jackson product weights](one-customer-shift-of-jackson-product-weights.md): the exit from $n+e_i$ contributes $\pi(n)\Lambda_i p_{i0}$.
+- [Incoming rates by destination with immediate feedback](incoming-rates-by-destination-with-immediate-feedback.md): for each occupied station $i$, the arrival group contributes $\pi(n)\mu_i(1-p_{ii})$.
+- [Sum over a union of pairwise disjoint finite sets](../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-bi-union.md): group the finitely many predecessors and successors by their distinct changes in queue lengths.
+- [Reindexing a finite sum by a bijection](../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-nbij.md): index exits by their station and internal transfers by the ordered pair of distinct stations.
+- [Multiplying a finite sum by a constant](../../../Algebra/big-operators/finite-sums-and-products-in-rings/mul-sum.md): factor out $\pi(n)$ and use $p_{i0}+\sum_{j\ne i}p_{ij}=1-p_{ii}$.
 
 ## Related results
 
