@@ -19,12 +19,18 @@ $R_n=P_n/Q_n$ converges to $\psi$ as $n\to\infty$, with $R_n=0$ when $Q_n=0$.
 
 ## Proof depends on
 
-- [Moments of the stratified cross-product contrast](contrast-moments.md)
-- [First Borel–Cantelli lemma](../../../foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
+- [Moments of the stratified cross-product contrast](contrast-moments.md): each contrast $F_i$ has mean $0$.
+- [Strong law for bounded row-independent triangular arrays](../../../laws-of-large-numbers/strong-law-of-large-numbers/bounded-row-independent-triangular-arrays.md): applied to the contrasts and to centred indicators.
+- [Conditional law of the exposed-case count](conditional-law.md) and [the extended hypergeometric distribution](../../../distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/extended-hypergeometric/ext-hypergeom.md): every value of $A_i$ in the support interval has positive probability.
+- [Composition of measurable maps](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/composition.md): $Y_i$ and $J_i$ are measurable functions of the table.
+- [Expectation of a sum of indicators](../../../laws-of-large-numbers/strong-law-of-large-numbers/indicator-sums/integral-partial-sum-indicators.md): the expectation of an indicator is the probability of its event.
+- [Additivity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md): linearity of expectation, with constant factors (Mathlib, `MeasureTheory.integral_const_mul`).
+- [Measurable functions of independent random variables are independent](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-comp.md): functions of independent variables are independent.
+- A function on a nonempty finite set attains its minimum (Mathlib, `Set.exists_min_image`), so a minimum of finitely many positive numbers is positive; there are finitely many margin triples with $T\le L$ (plain text).
 
 ## Expansion
 
-Separate the fourth-moment estimate for bounded independent contrasts from almost sure control of the ratio.
+- Formalize the strong consistency of the Mantel–Haenszel odds ratio with many bounded strata.
 
 ## Sources
 
