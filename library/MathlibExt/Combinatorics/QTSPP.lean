@@ -488,9 +488,22 @@ private theorem pA_mem_E (n : ℕ) (S : Finset Cell) : S ∈ pA_E n ↔ pA_cl n 
 /-- The length of the row `e` in the bottom layer. -/
 private def pA_N (S : Finset Cell) (e : ℕ) : ℕ := (S.filter fun c => c.2.1 = e ∧ c.2.2 = 0).card
 
-private theorem pA_down {n : ℕ} {S : Finset Cell} (h : pA_cl n S) {i e m : ℕ}
-    (hi : (i + 1, e, m) ∈ S) :
-    (i, e, m) ∈ S := h.2.2.2 _ _ _ (h.2.2.1 _ _ _ (h.2.1 _ _ _ hi))
+/-- A set satisfying the closure conditions `pA_cl n` that contains `(i', e', m')` contains every
+`(i, e, m)` with `i ≤ i'`, `i + e ≤ i' + e'` and `i + e + m ≤ i' + e' + m'`. -/
+private theorem pA_mono {n : ℕ} {S : Finset Cell} (h : pA_cl n S) {i' e' m' i e m : ℕ}
+    (hc : (i', e', m') ∈ S) (hi : i ≤ i') (hj : i + e ≤ i' + e')
+    (hk : i + e + m ≤ i' + e' + m') : (i, e, m) ∈ S := by
+  rcases hi.lt_or_eq with hi | rfl
+  · obtain ⟨a, rfl⟩ := Nat.exists_eq_add_of_lt hi
+    exact pA_mono h (h.2.1 _ _ _ hc) (by omega) (by omega) (by omega)
+  rcases (Nat.add_le_add_iff_left.1 hj).lt_or_eq with he | rfl
+  · obtain ⟨a, rfl⟩ := Nat.exists_eq_add_of_lt he
+    exact pA_mono h (h.2.2.1 _ _ _ hc) le_rfl (by omega) (by omega)
+  rcases (Nat.add_le_add_iff_left.1 hk).lt_or_eq with hm | rfl
+  · obtain ⟨a, rfl⟩ := Nat.exists_eq_add_of_lt hm
+    exact pA_mono h (h.2.2.2 _ _ _ hc) le_rfl le_rfl (by omega)
+  · exact hc
+termination_by 3 * i' + 2 * e' + m'
 
 private theorem pA_N_eq {S : Finset Cell} {e k : ℕ} (h : ∀ i, (i, e, 0) ∈ S ↔ i < k)
     : pA_N S e = k := by
@@ -513,19 +526,8 @@ private theorem pA_row {n : ℕ} {S : Finset Cell} (h : pA_cl n S) (i e : ℕ) :
   have key : ∀ i, (i, e, 0) ∈ S ↔ i < Nat.find hex := by
     intro i
     rw [Nat.lt_find_iff]
-    constructor
-    · intro hi m hm
-      rw [not_not]
-      induction i with
-      | zero =>
-        obtain rfl : m = 0 := by omega
-        exact hi
-      | succ i ih =>
-        rcases Nat.le_succ_iff.1 hm with hm | rfl
-        · exact ih (pA_down h hi) hm
-        · exact hi
-    · intro hi
-      simpa using hi i le_rfl
+    exact ⟨fun hi m hm => not_not.2 (pA_mono h hi hm (by omega) (by omega)),
+      fun hi => not_not.1 (hi i le_rfl)⟩
   rw [pA_N_eq key]
   exact key i
 
@@ -870,40 +872,6 @@ private def pA_srt (c : Cell) : Cell :=
     max c.1 (max c.2.1 c.2.2)
       - (c.1 + c.2.1 + c.2.2 - min c.1 (min c.2.1 c.2.2) - max c.1 (max c.2.1 c.2.2)))
 
-private theorem pA_mono {n : ℕ} {S : Finset Cell} (h : pA_cl n S) :
-    ∀ i' e' m' i e m, (i', e', m') ∈ S → i ≤ i' → i + e ≤ i' + e' → i + e + m ≤ i' + e' + m' →
-      (i, e, m) ∈ S := by
-  have h3 : ∀ d i e m, (i, e, m + d) ∈ S → (i, e, m) ∈ S := by
-    intro d
-    induction d with
-    | zero => exact fun _ _ _ h => h
-    | succ d ih => exact fun i e m h' => ih _ _ _ (h.2.2.2 _ _ _ h')
-  have h2 : ∀ d i e m, (i, e + d, m) ∈ S → (i, e, m + d) ∈ S := by
-    intro d
-    induction d with
-    | zero => exact fun _ _ _ h => h
-    | succ d ih =>
-      intro i e m h'
-      have := ih i e (m + 1) (h.2.2.1 _ _ _ h')
-      rwa [add_assoc, add_comm 1] at this
-  have h1 : ∀ d i e m, (i + d, e, m) ∈ S → (i, e + d, m) ∈ S := by
-    intro d
-    induction d with
-    | zero => exact fun _ _ _ h => h
-    | succ d ih =>
-      intro i e m h'
-      have := ih i (e + 1) m (h.2.1 _ _ _ h')
-      rwa [add_assoc, add_comm 1] at this
-  intro i' e' m' i e m hc hi hj hk
-  obtain ⟨a, rfl⟩ := Nat.exists_eq_add_of_le hi
-  obtain ⟨b, hb⟩ : ∃ b, e' + a = e + b := ⟨e' + a - e, by omega⟩
-  obtain ⟨d, hd⟩ : ∃ d, m' + b = m + d := ⟨m' + b - m, by omega⟩
-  have := h1 _ _ _ _ hc
-  rw [hb] at this
-  have := h2 _ _ _ _ this
-  rw [hd] at this
-  exact h3 _ _ _ _ this
-
 /-- The closed set of a totally symmetric plane partition. -/
 private def pA_to (n : ℕ) (π : Finset Cell) : Finset Cell :=
   (box n).filter fun c => (c.1, c.1 + c.2.1, c.1 + c.2.1 + c.2.2) ∈ π
@@ -941,6 +909,11 @@ private theorem pA_mem_of {n : ℕ} {S : Finset Cell} (h : pA_cl n S) (c : Cell)
   simp only at this
   omega
 
+/-- The sorted version of the cell `(i, i + e, i + e + m)` has the coordinates `(i, e, m)`. -/
+private theorem pA_srt_sorted (i e m : ℕ) : pA_srt (i, i + e, i + e + m) = (i, e, m) := by
+  simp only [pA_srt, Prod.mk.injEq]
+  omega
+
 private theorem pA_srt_swap (i j k : ℕ) : pA_srt (i, k, j) = pA_srt (i, j, k) := by
   simp only [pA_srt, min_comm k j, max_comm k j, add_right_comm i k j]
 
@@ -953,7 +926,7 @@ private theorem pA_tspp_of {n : ℕ} {S : Finset Cell} (h : pA_cl n S) : pA_of n
   · rintro ⟨a, b, c⟩ ⟨a', b', c'⟩ ⟨h1, h2, h3⟩ hc
     rw [mem_coe, pA_mem_of h] at hc ⊢
     simp only at h1 h2 h3
-    refine pA_mono h _ _ _ _ _ _ hc ?_ ?_ ?_ <;> simp only <;> omega
+    refine pA_mono h hc ?_ ?_ ?_ <;> simp only <;> omega
   · intro i j k hc
     rw [pA_mem_of h] at hc
     simp only [pA_mem_of h]
@@ -966,46 +939,32 @@ private theorem pA_tspp_of {n : ℕ} {S : Finset Cell} (h : pA_cl n S) : pA_of n
 
 private theorem pA_to_of {n : ℕ} {S : Finset Cell} (h : pA_cl n S) : pA_to n (pA_of n S) = S := by
   ext ⟨i, e, m⟩
-  rw [pA_mem_to (π := pA_of n S) (filter_subset _ _), pA_mem_of h]
-  have : pA_srt (i, i + e, i + e + m) = (i, e, m) := by
-    simp only [pA_srt, Prod.mk.injEq]
-    omega
-  rw [this]
+  rw [pA_mem_to (π := pA_of n S) (filter_subset _ _), pA_mem_of h, pA_srt_sorted]
 
 private theorem pA_of_to {n : ℕ} {π : Finset Cell} (h : π ∈ tspps n) : pA_of n (pA_to n π) = π := by
   rw [pA_mem_tspps] at h
   obtain ⟨h1, h2, h3⟩ := h
+  have s (i j k : ℕ) : (i, k, j) ∈ π ↔ (i, j, k) ∈ π :=
+    ⟨fun h => (h3 _ _ _ h).1, fun h => (h3 _ _ _ h).1⟩
+  have s' (i j k : ℕ) : (j, i, k) ∈ π ↔ (i, j, k) ∈ π :=
+    ⟨fun h => (h3 _ _ _ h).2.1, fun h => (h3 _ _ _ h).2.1⟩
+  have hs (a b c : ℕ) (hab : a ≤ b) (hbc : b ≤ c) :
+      pA_srt (a, b, c) ∈ pA_to n π ↔ (a, b, c) ∈ π := by
+    obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_le hab
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hbc
+    rw [pA_srt_sorted, pA_mem_to h1]
   ext ⟨a, b, c⟩
-  rw [pA_mem_of (pA_cl_to h1 h2), pA_srt, pA_mem_to h1]
-  have key : ∀ x y z x' y' z' : ℕ, (x, y, z) ∈ π → x = x' → y = y' → z = z' → (x', y', z') ∈ π := by
-    rintro x y z _ _ _ hc rfl rfl rfl
-    exact hc
-  simp only
-  constructor
-  · intro hc
-    obtain ⟨s1, s2, s3, s4, s5⟩ := h3 _ _ _ hc
-    rcases le_total a b with hab | hab <;> rcases le_total b c with hbc | hbc <;>
-      rcases le_total a c with hac | hac
-    · exact key _ _ _ _ _ _ hc (by omega) (by omega) (by omega)
-    · exact key _ _ _ _ _ _ hc (by omega) (by omega) (by omega)
-    · exact key _ _ _ _ _ _ s1 (by omega) (by omega) (by omega)
-    · exact key _ _ _ _ _ _ s3 (by omega) (by omega) (by omega)
-    · exact key _ _ _ _ _ _ s2 (by omega) (by omega) (by omega)
-    · exact key _ _ _ _ _ _ s4 (by omega) (by omega) (by omega)
-    · exact key _ _ _ _ _ _ s5 (by omega) (by omega) (by omega)
-    · exact key _ _ _ _ _ _ s5 (by omega) (by omega) (by omega)
-  · intro hc
-    obtain ⟨s1, s2, s3, s4, s5⟩ := h3 _ _ _ hc
-    rcases le_total a b with hab | hab <;> rcases le_total b c with hbc | hbc <;>
-      rcases le_total a c with hac | hac
-    · exact key _ _ _ _ _ _ hc (by omega) (by omega) (by omega)
-    · exact key _ _ _ _ _ _ hc (by omega) (by omega) (by omega)
-    · exact key _ _ _ _ _ _ s1 (by omega) (by omega) (by omega)
-    · exact key _ _ _ _ _ _ s4 (by omega) (by omega) (by omega)
-    · exact key _ _ _ _ _ _ s2 (by omega) (by omega) (by omega)
-    · exact key _ _ _ _ _ _ s3 (by omega) (by omega) (by omega)
-    · exact key _ _ _ _ _ _ s5 (by omega) (by omega) (by omega)
-    · exact key _ _ _ _ _ _ s5 (by omega) (by omega) (by omega)
+  rw [pA_mem_of (pA_cl_to h1 h2)]
+  wlog hab : a ≤ b generalizing a b
+  · rw [← pA_srt_swap', ← s']
+    exact this b a (le_of_not_ge hab)
+  rcases le_total b c with hbc | hbc
+  · exact hs a b c hab hbc
+  rw [← pA_srt_swap, ← s]
+  rcases le_total a c with hac | hac
+  · exact hs a c b hac hbc
+  rw [← pA_srt_swap', ← s']
+  exact hs c a b hac hab
 
 private theorem pA_card_to {n : ℕ} {π : Finset Cell} (h : π ⊆ box n) :
     orbitCount π = (pA_to n π).card := by
@@ -2810,7 +2769,6 @@ private def pD_QB (M X : K) : K :=
 private def pD_z (q M X u v : K) : K :=
   (-M * (X - M) * pD_QA q M X * u + (X - 1 / (q * M)) * pD_QB M X * v) / (X * (1 / M - X))
 
-set_option maxRecDepth 4000 in
 /-- The ladder vector satisfies the recurrence of index `n - 1`. -/
 private lemma pD_z_rec (q M J y0 y1 y2 y3 : K) (h0 : q ≠ 0) (hM : M ≠ 0) (hJ : J ≠ 0)
     (hM1 : 1 + M ≠ 0)
@@ -2827,73 +2785,12 @@ private lemma pD_z_rec (q M J y0 y1 y2 y3 : K) (h0 : q ≠ 0) (hM : M ≠ 0) (hJ
       + q * ((q * J) ^ 2 - (q / M + M) * (q * J) + q) * pD_z q M J y0 y1
       = ((q / M + M) * (q ^ 2 * J) ^ 2 / q - 2 * (q / M + M) * (q ^ 2 * J) + q + q ^ 2)
         * pD_z q M (q * J) y1 y2 := by
-  have b0 : 1 - M * J ≠ 0 := fun h => a0 (by field_simp; linear_combination h)
-  have b1 : 1 - q * M * J ≠ 0 := fun h => a1 (by field_simp; linear_combination h)
-  have b2 : 1 - q ^ 2 * M * J ≠ 0 := fun h => a2 (by field_simp; linear_combination h)
-  have z : ∀ X u v, 1 - M * X ≠ 0 → X ≠ 0 → pD_z q M X u v =
-      -M * (X - M) * pD_QA q M X * M / (X * (1 - M * X)) * u
-        + (X - 1 / (q * M)) * pD_QB M X * M / (X * (1 - M * X)) * v := by
-    intro X u v hX hX0
-    have : 1 / M - X = (1 - M * X) / M := by field_simp
-    simp only [pD_z, this]
-    field_simp
-  rw [z J y0 y1 b0 hJ, z (q * J) y1 y2 (by rwa [mul_left_comm, ← mul_assoc]) (mul_ne_zero h0 hJ),
-    z (q ^ 2 * J) y2 y3 (by rwa [mul_left_comm, ← mul_assoc]) (mul_ne_zero (pow_ne_zero 2 h0) hJ)]
-  have hM1' : M + 1 ≠ 0 := by rwa [add_comm]
-  have b1' : q * M * J - 1 ≠ 0 := by rwa [← neg_ne_zero, neg_sub]
-  have c0 : 1 - J * M ≠ 0 := by rwa [mul_comm J]
-  have c1 : J * q * M - 1 ≠ 0 := by rwa [mul_assoc, mul_comm J]
-  have c1' : q * J * M - 1 ≠ 0 := by have := b1'; rwa [mul_right_comm q M J] at this
-  have c2 : 1 - J * q * M ≠ 0 := by rwa [mul_assoc, mul_comm J]
-  have c2' : 1 - q * J * M ≠ 0 := by have := b1; rwa [mul_right_comm q M J] at this
-  have c3 : 1 - J * q ^ 2 * M ≠ 0 := by rwa [mul_assoc, mul_comm J]
-  have c3' : 1 - q ^ 2 * J * M ≠ 0 := by have := b2; rwa [mul_right_comm (q ^ 2) M J] at this
-  have k0 : q * ((q * J) ^ 2 - (q / M + M) * (q * J) + q) *
-        (-M * (J - M) * pD_QA q M J * M / (J * (1 - M * J)))
-      = M ^ 2 * pD_QA q M J * (q * J - M) / ((q * M * J - 1) * J) *
-        (q * ((q * J) ^ 2 - (1 / M + q * M) * (q * J) + q)) := by
-    generalize pD_QA q M J = Q
-    field_simp
-    ring
-  have k3 : ((q ^ 2 * J) ^ 2 - (q / M + M) * (q ^ 2 * J) + q) *
-        ((q ^ 2 * J - 1 / (q * M)) * pD_QB M (q ^ 2 * J) * M / (q ^ 2 * J * (1 - M * (q ^ 2 * J))))
-      = pD_QB M (q ^ 2 * J) * (q * M * J - 1) / (q ^ 3 * J * (1 - q ^ 2 * M * J)) *
-        ((q ^ 2 * (q * J)) ^ 2 - (1 / M + q * M) * (q ^ 2 * (q * J)) + q) := by
-    generalize pD_QB M (q ^ 2 * J) = Q
-    have : 1 - M * (q ^ 2 * J) = 1 - q ^ 2 * M * J := by ring
-    rw [this]
-    field_simp
-    ring
-  have k1 : q * ((q * J) ^ 2 - (q / M + M) * (q * J) + q) *
-        ((J - 1 / (q * M)) * pD_QB M J * M / (J * (1 - M * J)))
-      - ((q / M + M) * (q ^ 2 * J) ^ 2 / q - 2 * (q / M + M) * (q ^ 2 * J) + q + q ^ 2) *
-        (-M * (q * J - M) * pD_QA q M (q * J) * M / (q * J * (1 - q * M * J)))
-      = -(M ^ 2 * pD_QA q M J * (q * J - M) / ((q * M * J - 1) * J) *
-          ((1 / M + q * M) * (q ^ 2 * J) ^ 2 / q - 2 * (1 / M + q * M) * (q ^ 2 * J) + q + q ^ 2))
-        + pD_QB M (q ^ 2 * J) * (q * M * J - 1) / (q ^ 3 * J * (1 - q ^ 2 * M * J)) *
-          (q * ((q * (q * J)) ^ 2 - (1 / M + q * M) * (q * (q * J)) + q)) := by
-    simp only [pD_QA, pD_QB]
-    field_simp
-    ring
-  have k2 : ((q ^ 2 * J) ^ 2 - (q / M + M) * (q ^ 2 * J) + q) *
-        (-M * (q ^ 2 * J - M) * pD_QA q M (q ^ 2 * J) * M / (q ^ 2 * J * (1 - q ^ 2 * M * J)))
-      - ((q / M + M) * (q ^ 2 * J) ^ 2 / q - 2 * (q / M + M) * (q ^ 2 * J) + q + q ^ 2) *
-        ((q * J - 1 / (q * M)) * pD_QB M (q * J) * M / (q * J * (1 - q * M * J)))
-      = M ^ 2 * pD_QA q M J * (q * J - M) / ((q * M * J - 1) * J) *
-          ((q ^ 2 * J) ^ 2 - (1 / M + q * M) * (q ^ 2 * J) + q)
-        - pD_QB M (q ^ 2 * J) * (q * M * J - 1) / (q ^ 3 * J * (1 - q ^ 2 * M * J)) *
-          ((1 / M + q * M) * (q ^ 2 * (q * J)) ^ 2 / q - 2 * (1 / M + q * M) * (q ^ 2 * (q * J)) + q
-            + q ^ 2) := by
-    simp only [pD_QA, pD_QB]
-    field_simp
-    ring
-  have m1 : 1 - M * (q * J) = 1 - q * M * J := by ring
-  have m2 : 1 - M * (q ^ 2 * J) = 1 - q ^ 2 * M * J := by ring
-  rw [m2] at k3
-  rw [m1, m2]
-  linear_combination y0 * k0 + y1 * k1 + y2 * k2 + y3 * k3
-    + M ^ 2 * pD_QA q M J * (q * J - M) / ((q * M * J - 1) * J) * r1
-    + pD_QB M (q ^ 2 * J) * (q * M * J - 1) / (q ^ 3 * J * (1 - q ^ 2 * M * J)) * r2
+  have b0 : 1 - J * M ≠ 0 := fun h => a0 (by field_simp; linear_combination h)
+  have b1 : 1 - q * J * M ≠ 0 := fun h => a1 (by field_simp; linear_combination h)
+  have b2 : 1 - q ^ 2 * J * M ≠ 0 := fun h => a2 (by field_simp; linear_combination h)
+  linear_combination (norm := (simp only [pD_z, pD_QA, pD_QB]; field_simp [b0, b1, b2]; ring))
+    -(M ^ 2 * pD_QA q M J * (q * J - M) / ((1 - q * J * M) * J)) * r1
+    - pD_QB M (q ^ 2 * J) * (1 - q * J * M) / (q ^ 3 * J * (1 - q ^ 2 * J * M)) * r2
 
 /-- Ratio of the transforms of the ladder vector and of `y` at `q T`, for `q T = M`. -/
 private def pD_DD (q M : K) : K := (M - 1) * (q * M ^ 2 - 1) / (q * M ^ 2)
