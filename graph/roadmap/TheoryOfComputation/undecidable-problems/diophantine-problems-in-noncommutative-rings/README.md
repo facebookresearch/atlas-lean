@@ -10,5 +10,7 @@ Hilbert's tenth problem, the solvability of systems of polynomial equations, ove
 - [Restricting solutions to the letters of an equation](restricting-free-algebra-solutions.md)
 - [Combining equations in a free associative algebra](combining-free-algebra-equations.md)
 - [The Diophantine problem in a free associative algebra on a nonempty set over any field is undecidable](diophantine-problem-in-free-associative-algebras.md)
+- [The Carlitz module identifies F_q[T] with the centralizer of τ in a twisted polynomial ring](centralizer-of-tau-in-twisted-polynomials.md)
+- [The Carlitz module identifies F_q(T) with the centralizer of τ in the twisted division ring](centralizer-of-tau-in-twisted-fractions.md)
 - [Hilbert's tenth problem over twisted polynomial rings in positive characteristic is undecidable](hilbert-s-tenth-problem-over-twisted-polynomials.md)
 - [Hilbert's tenth problem over rings of differential polynomials is undecidable](h10-over-differential-polynomial-rings.md)
