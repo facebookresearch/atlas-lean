@@ -12,7 +12,7 @@ Adding a transitive closure operator to two-variable first-order logic, which is
 
 ## Proof depends on
 
-- [Two-variable logic with transitive closure expresses tilings of the quadrant](two-variable-transitive-closure-logic-expresses-tilings.md)
+- [Quadrant tilings from serial commuting relations in two-variable logic](quadrant-tilings-from-serial-commuting-relations-in-two-variable-logic.md)
 - [Quadrant tiling is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-is-undecidable.md)
 
 ## Remarks
