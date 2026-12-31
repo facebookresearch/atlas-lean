@@ -17,11 +17,23 @@ $$
 - [Divergence of a vector field](../../../Probability/stochastic-calculus/fokker-planck-equation/divergence.md)
 - [Outward unit normal](../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/is-outward-unit-normal.md)
 - [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
+- [Lebesgue measure on $\mathbb R^n$](../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-rn.md)
+- [Counting measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/counting-measure.md) — for $n=1$.
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
 - [Heine–Borel theorem](../../../Topology/metric-spaces/heine-borel.md)
+- [Compactness by finite subcovers](../../../Topology/compactness/compact-subsets/finite-subcover.md)
+- [A preconnected set meets the frontier of every set it crosses](../../../Topology/general-topology/connectedness/inter-frontier-nonempty-of-inter-compl.md)
+- [Lebesgue measure of a closed interval](../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/closed-interval.md)
+- [Integral against counting measure](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/counting-integral.md)
+- [Lebesgue measure of a half-open box](../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-of-a-half-open-box.md)
+- [Extreme value theorem](../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md)
+- [Continuous maps are Borel measurable](../../../MeasureTheory/measurable-spaces/borel-algebras-and-continuous-maps/continuous-maps-are-borel-measurable/borel-measurable.md)
+- [Integrability of bounded test functions](../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/integrable-of-bounded.md)
+- [Countable subadditivity of a measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
+- [Monotonicity of the lower integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono.md)
 - [Smooth partitions of unity subordinate to a finite open cover](../../distributions/test-function-partition-of-unity.md)
 - [Product rule for partial derivatives](../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md)
 - [Fréchet derivative of a composition](../../calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/composition.md)
@@ -29,13 +41,15 @@ $$
 - [Product integral as an iterated integral](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md)
 - [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 - [Hausdorff measure on an embedded $C^1$ submanifold](../../../MeasureTheory/geometric-measure-theory/euclidean-hausdorff-measure/hausdorff-measure-on-an-embedded-c1-submanifold.md) — for $n\ge 2$.
+- [Existence of an orthonormal basis in finite dimension](../../hilbert-spaces/orthonormal-basis-existence-finite-dimensional.md)
+- [Strict differentiability from continuous partial derivatives in two blocks](../../calculus-in-normed-spaces/frechet-derivatives/geometry-and-regularity-of-first-derivatives/strict-differentiation-from-continuous-partials/adding-the-two-partial-derivatives.md)
+- [Divergence is the trace of the Jacobian](../../../ComputerScience/machine-learning/diffusion-and-flow-generative-models/divergence-eq-trace-jacobian.md)
+- [Trace of a product in either order](../../../LinearAlgebra/linear-maps-and-duality/trace-of-a-linear-map/trace-mul-comm.md)
+- [Matrix determinant lemma for invertible matrices](../../../LinearAlgebra/determinants-and-matrix-identities/block-determinants-and-schur-complements/matrix-determinant-lemma/det-add-vec-mul-vec-of-is-unit-det.md)
+- [Integrating against a measure with a density](../../../MeasureTheory/absolute-continuity-densities/measures-with-a-density/lintegral-with-density-eq-lintegral-mul.md)
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Integrability of a sum](../../../MeasureTheory/integration/integrability-of-sums-and-constant-multiples/integrable-add.md)
 - [Additivity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
-
-## Expansion
-
-- Endpoint flux on a finite union of intervals.
-- Local flux formula on a $C^1$ boundary graph in dimensions $n\ge 2$.
-- Finiteness of surface measure on a compact $C^1$ boundary.
 
 ## Related topics
 
