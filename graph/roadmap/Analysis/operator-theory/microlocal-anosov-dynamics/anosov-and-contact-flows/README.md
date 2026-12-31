@@ -7,6 +7,7 @@ Uniformly hyperbolic smooth flows on closed manifolds, contact Anosov flows, can
 - [Canonical contact structure on the unit tangent bundle](canonical-contact-structure-on-unit-tangent-bundle.md)
 - [Horizontal–vertical splitting of the unit tangent bundle](horizontal-vertical-is-compl.md)
 - [Contact and Reeb properties of the canonical Liouville form on $SM$](geodesic-vector-field-is-reeb-field.md)
+- [Crossing coordinates for the transverse Liouville density](liouville-crossing-coordinates.md)
 - [Geodesic flows on negatively curved manifolds are contact Anosov](geodesic-flow-negative-curvature-is-contact-anosov.md)
 - [Anosov closing lemma for smooth flows](anosov-closing-lemma-for-flows.md)
 - [Hyperbolicity and finiteness of periodic orbits for Anosov flows](periodic-orbit-nondegeneracy-and-poincare-map.md)

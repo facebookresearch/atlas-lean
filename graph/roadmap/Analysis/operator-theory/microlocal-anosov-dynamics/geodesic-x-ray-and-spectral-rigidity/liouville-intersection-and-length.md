@@ -14,22 +14,18 @@ $$
 i(L_g,c)=L_g(E_g(x,y))=\mathcal L_g(c).
 $$
 
-## Expansion
-
-- The crossing coordinates given by arclength on a line and angle in $(0,\pi)$.
-- The transverse Liouville density in crossing coordinates.
-- The axis of a deck transformation representing a nontrivial free homotopy class.
-
 ## Depends on
 
 - [The Liouville current](liouville-current-of-a-surface.md) with one half of the absolute transverse two-form.
+- [The canonical Liouville form](../anosov-and-contact-flows/canonical-contact-structure-on-unit-tangent-bundle.md) on a unit tangent bundle.
 - [Marked length spectrum](marked-length-spectrum-and-burns-katok-conjecture.md): the length of the closed geodesic in each class.
 
 ## Proof depends on
 
-- [The canonical Liouville form](../anosov-and-contact-flows/canonical-contact-structure-on-unit-tangent-bundle.md) on a unit tangent bundle.
-- [Cartan–Hadamard theorem](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/sphere-theorem/comparison-geometry/cartan-hadamard-theorem.md): uniqueness and minimality of segments in the cover.
-- [Shortest geodesics in a free homotopy class](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/geodesic-flow/shortest-geodesics-in-a-free-homotopy-class.md): the full traversal of a representative.
+- [Cartan–Hadamard theorem](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/sphere-theorem/comparison-geometry/cartan-hadamard-theorem.md): the segment from $x$ to $y$ lies on a unique line.
+- [Crossing coordinates for the transverse Liouville density](../anosov-and-contact-flows/liouville-crossing-coordinates.md), with one direction per unoriented line.
+- [Product integral as an iterated integral](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md) and [integration of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md), for the angular factor.
+- [A closed geodesic lifts to an axis of its deck transformation](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/geodesic-flow/deck-axis-of-a-closed-geodesic.md), for the entire marked traversal.
 
 ## Sources
 
