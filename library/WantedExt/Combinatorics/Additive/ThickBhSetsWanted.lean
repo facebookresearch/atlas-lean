@@ -14,6 +14,7 @@ public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import MathlibExt.Combinatorics.Additive.BhMaxCard
 public import MathlibExt.Combinatorics.Additive.BoseSet
 public import MathlibExt.Combinatorics.Additive.ThickBhSets
+public import MathlibExt.Combinatorics.Additive.ThickBhSetsBhminlengthLtAndBhmaxcardGeExplicit
 
 /-!
 # Constructing thick `B_h`-sets
@@ -26,7 +27,8 @@ affinely equivalent (proved in `MathlibExt.Combinatorics.Additive.SingerSet` and
 `MathlibExt.Combinatorics.Additive.BoseSet`), the prime-gap results the paper quotes, and the
 resulting bounds on `R_h(n)` and `R_h⁻¹(k)` (`bhMaxCard` and `bhMinLength`, defined in
 `MathlibExt.Combinatorics.Additive.BhMaxCard`; the unconditional bounds of Theorem 5(a) are proved
-in `MathlibExt.Combinatorics.Additive.ThickBhSetsBounds`).
+in `MathlibExt.Combinatorics.Additive.ThickBhSetsBounds`, and those of Theorem 7 in
+`MathlibExt.Combinatorics.Additive.ThickBhSetsBhminlengthLtAndBhmaxcardGeExplicit`).
 
 The paper fixes the generator `θ` to be a root of a Conway polynomial; the statements here
 are made for every generator `θ` of `K^×`, which is what the paper's proofs use. Residues
@@ -106,21 +108,6 @@ public theorem_wanted bhMaxCard_bhMinLength_bounds_of_RH (hRH : RiemannHypothesi
         2 * (k : ℝ) ^ (h - 1) * Real.log (20 * k) ^ (2 * h)) ∧
     ∀ n : ℕ, (n : ℝ) ^ (1 / (h : ℝ)) - (7 + Real.log n / h) * (n : ℝ) ^ (1 / (2 * (h : ℝ))) ≤
       bhMaxCard h n
-
-/-- **Unconditional bounds for $R_h^{-1}(k)$, $k \ge 4$, and $R_h(n)$, $n \ge h + 3$.** Let
-$h \ge 2$. Write $R_h(n)$ for the largest size of a $B_h$-set contained in $\{1, \dots, n\}$ and
-$R_h^{-1}(k)$ for the least $n$ such that $\{1, \dots, n\}$ contains a $B_h$-set with $k$
-elements. Then every natural number $k \ge 4$ satisfies
-$R_h^{-1}(k) < k^h + 3^{155h} k^{h - 1/155}$, and every natural number $n \ge h + 3$ satisfies
-$R_h(n) \ge n^{1/h} - 2^{44} n^{154/(155h)}$.
-
-Source: Kevin O'Bryant, *Constructing Thick `B_h`-Sets*, Journal of Integer Sequences 27
-(2024), Article 24.1.2, Theorem 7 (`jis-2024-24.1.2-thm-7`). -/
-public theorem_wanted bhMinLength_lt_and_bhMaxCard_ge_explicit {h : ℕ} (hh : 2 ≤ h) :
-    (∀ k : ℕ, 4 ≤ k → (bhMinLength h k : ℝ) <
-      (k : ℝ) ^ h + 3 ^ (155 * h) * (k : ℝ) ^ ((h : ℝ) - 1 / 155)) ∧
-    ∀ n : ℕ, h + 3 ≤ n →
-      (n : ℝ) ^ (1 / (h : ℝ)) - 2 ^ 44 * (n : ℝ) ^ ((154 : ℝ) / (155 * h)) ≤ bhMaxCard h n
 
 /-- **Cully-Hugill's theorem for cubes.** For every natural number $n > \exp(\exp(32.537))$ there
 is a prime $p$ with $n^3 < p < (n + 1)^3$.
