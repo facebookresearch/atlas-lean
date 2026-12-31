@@ -23,7 +23,7 @@ $$
 
 ## Proof depends on
 
-- [Extension of the stochastic integral in $L^2$](../../it-integral/stochastic-integral-extension-for-the-given-filtration.md)
+- [Adapted pathwise limits of elementary integrals before augmentation](../../it-integral/adapted-pathwise-limits-of-elementary-integrals-before-augmentation.md)
 - [Kunita–Watanabe inequality](../continuous-semimartingales-bdg-and-girsanov/kunita-watanabe-inequality.md)
 - [A continuous local martingale with zero bracket](zero-bracket.md)
 
