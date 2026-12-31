@@ -418,8 +418,9 @@ private theorem weight_cancel {p q n a b : ℕ} {f f' : ⦋p⦌ ⟶ ⦋n⦌} {g 
   rw [weight, weight, hf, hg, neg_one_pow_congr he, pow_succ, mul_neg, mul_one, neg_smul]
 
 local macro "sign_parity" : tactic => `(tactic| (
-  simp only [cutExp, Nat.even_add, Nat.even_mul, Nat.not_even_one, Even.zero, not_false_eq_true]
-  tauto))
+  simp only [cutExp, Nat.even_add, Nat.even_mul, Nat.not_even_one, even_two, Even.zero,
+    not_false_eq_true]
+  grind only))
 
 private def boundaryD (p q n r t : ℕ) (x : F.obj ⦋p⦌) (y : F.obj ⦋q⦌) :=
   weight F (t + cutExp p q r) (outerFace p n r q ≫ skipFace n t)
@@ -432,58 +433,6 @@ private def boundaryL (p q n r t : ℕ) (x : F.obj ⦋p⦌) (y : F.obj ⦋q⦌) 
 private def boundaryR (p q n r t : ℕ) (x : F.obj ⦋p⦌) (y : F.obj ⦋q⦌) :=
   weight F (p + (cutExp p (q + 1) r + t)) (outerFace p (n + 1) r (q + 1))
     (skipFace q t ≫ segment (q + 1) (n + 1) r) x y
-
-local macro "cancel_faces" : tactic => `(tactic| (
-  apply weight_cancel
-  · sign_parity
-  · vertices
-  · vertices))
-
-set_option maxHeartbeats 1200000 in
--- Check the two composite simplex maps on every position of a vertex relative to the cut.
-private theorem cancel_before (p q n : ℕ) (h : p + q = n + 1)
-    (x : F.obj ⦋p⦌) (y : F.obj ⦋q⦌) (r : ℕ) (hr : r < p) (t : ℕ) (ht : t < r + 1) :
-    boundaryL F p q n (r + 1) t x y = -boundaryD F p q n r t x y := by
-  unfold boundaryL boundaryD
-  cancel_faces
-
-set_option maxHeartbeats 1200000 in
--- Check the two composite simplex maps on every position of a vertex relative to the cut.
-private theorem cancel_inside (p q n : ℕ) (h : p + q = n + 1)
-    (x : F.obj ⦋p⦌) (y : F.obj ⦋q⦌) (r : ℕ) (hr : r < p) (t : ℕ) (ht : t < q) :
-    boundaryR F p q n r (1 + t) x y = -boundaryD F p q n r (r + 1 + t) x y := by
-  unfold boundaryR boundaryD
-  cancel_faces
-
-set_option maxHeartbeats 1200000 in
--- Check the two composite simplex maps on every position of a vertex relative to the cut.
-private theorem cancel_after (p q n : ℕ) (h : p + q = n + 1)
-    (x : F.obj ⦋p⦌) (y : F.obj ⦋q⦌) (r : ℕ) (hr : r < p) (t : ℕ) :
-    boundaryL F p q n r (r + 2 + t) x y = -boundaryD F p q n r (r + 1 + q + t) x y := by
-  unfold boundaryL boundaryD
-  apply weight_cancel
-  · have e : cutExp (p + 1) q r + (r + 2 + t) = r + 1 + q + t + cutExp p q r + 1 := by
-      unfold cutExp
-      ring
-    rw [e]
-  · vertices
-  · vertices
-
-set_option maxHeartbeats 1200000 in
--- Check the two composite simplex maps on every position of a vertex relative to the cut.
-private theorem cancel_start (p q n : ℕ) (h : p + q = n + 1)
-    (x : F.obj ⦋p⦌) (y : F.obj ⦋q⦌) (r : ℕ) (hr : r < p) :
-    boundaryL F p q n (r + 1) (r + 1) x y = -boundaryR F p q n r 0 x y := by
-  unfold boundaryL boundaryR
-  cancel_faces
-
-set_option maxHeartbeats 1200000 in
--- Check the two composite simplex maps on every position of a vertex relative to the cut.
-private theorem cancel_stop (p q n : ℕ) (h : p + q = n + 1)
-    (x : F.obj ⦋p⦌) (y : F.obj ⦋q⦌) (r : ℕ) :
-    boundaryL F p q n r (r + 1) x y = -boundaryR F p q n r (q + 1) x y := by
-  unfold boundaryL boundaryR
-  cancel_faces
 
 set_option maxHeartbeats 2500000 in
 -- Expanding both finite sums and comparing the two end faces yields the full boundary.
@@ -508,10 +457,16 @@ private theorem cupOne_d {p q n : ℕ} (h : p + q = n + 1) (x : F.obj ⦋p⦌) (
       ∑ r ∈ Finset.range p, ∑ t ∈ Finset.range (q + 2), R r t := by
     simp only [R, boundaryR, weight, cupOne, cutValue, coboundary_range, map_sum, map_zsmul,
       Finset.mul_sum, mul_smul_comm, Finset.smul_sum, smul_smul, ← pow_add, push_push]
-  rw [hd, hl, hr, cuts_cancel p q D L R
-    (cancel_before F p q n h x y) (cancel_inside F p q n h x y)
-    (fun r hr t _ => cancel_after F p q n h x y r hr t) (cancel_start F p q n h x y)
-    (fun r _ => cancel_stop F p q n h x y r)]
+  rw [hd, hl, hr]
+  trans L 0 0 + L p (p + 1)
+  · apply cuts_cancel p q D L R
+    -- Before, inside, after and at either endpoint, compare signs and both simplex maps.
+    all_goals
+      intros
+      apply weight_cancel
+      · sign_parity
+      · vertices
+      · vertices
   · have h₀ : L 0 0 = (-1 : ℤ) ^ (p * q) • paired F (show q + p = n + 1 by omega) y x := by
       have e : Even (cutExp (p + 1) q 0 + 0) ↔ Even (p * q) := by sign_parity
       dsimp only [L, boundaryL, weight, paired]
