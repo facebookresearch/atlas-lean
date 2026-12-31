@@ -181,6 +181,15 @@ private theorem sum_Ici_zero {K : ℕ} (τ : Equiv.Perm (Fin (K + 1))) (F : Fin 
     simp
   rw [h0, Equiv.sum_comp τ F]
 
+-- A sum over the answers still there at a later stage of a ranking, as a sum over the answers still
+-- there at the stage before in the ranking of the rest.
+private theorem sum_Ici_succ {K : ℕ} (y : Fin (K + 1) → Y) (p : Fin (K + 1))
+    (e : Equiv.Perm (Fin K)) (k : Fin K) (F : Y → ℝ) :
+    ∑ j ∈ Ici k.succ, F (y (Equiv.Perm.decomposeFin.symm (p, e) j)) =
+      ∑ j ∈ Ici k, F (rest y p (e j)) := by
+  rw [← Fin.map_succEmb_Ici, sum_map]
+  simp only [Fin.coe_succEmb, y_decompose_succ]
+
 -- The probability of a ranking is the probability of its first choice times that of the ranking
 -- of the rest.
 private theorem rankLaw_decompose {K : ℕ} (r : Y → ℝ) (y : Fin (K + 1) → Y) (p : Fin (K + 1))
@@ -191,8 +200,7 @@ private theorem rankLaw_decompose {K : ℕ} (r : Y → ℝ) (y : Fin (K + 1) →
     sum_Ici_zero (Equiv.Perm.decomposeFin.symm (p, e)) fun j => exp (r (y j)), bestLaw, softmax]
   congr 1
   refine prod_congr rfl fun k _ => ?_
-  rw [← Fin.map_succEmb_Ici, sum_map]
-  simp only [Fin.coe_succEmb, y_decompose_succ]
+  rw [y_decompose_succ y p e k, sum_Ici_succ y p e k fun a => exp (r a)]
 
 -- The derivative of the log-probability of a ranking.
 private noncomputable def score (r d : Y → ℝ) {K : ℕ} (y : Fin K → Y)
@@ -217,10 +225,9 @@ private theorem score_decompose (r d : Y → ℝ) {K : ℕ} (y : Fin (K + 1) →
     sum_Ici_zero (Equiv.Perm.decomposeFin.symm (p, e))
       fun j => exp (r (y j)) / (∑ l, exp (r (y l))) * d (y j)]
   congr 1
-  rw [score]
   refine sum_congr rfl fun k _ => ?_
-  rw [← Fin.map_succEmb_Ici]
-  simp only [sum_map, Fin.coe_succEmb, y_decompose_succ]
+  rw [y_decompose_succ y p e k, sum_Ici_succ y p e k fun a => exp (r a),
+    sum_Ici_succ y p e k fun a => exp (r a) / (∑ l ∈ Ici k, exp (r (rest y p (e l)))) * d a]
 
 private theorem stages_decompose (r d : Y → ℝ) {K : ℕ} (y : Fin (K + 1) → Y) (p : Fin (K + 1))
     (e : Equiv.Perm (Fin K)) :
@@ -234,7 +241,6 @@ private theorem stages_decompose (r d : Y → ℝ) {K : ℕ} (y : Fin (K + 1) �
     sum_Ici_zero (Equiv.Perm.decomposeFin.symm (p, e)) fun j => exp (r (y j)) /
       (∑ l, exp (r (y l))) * (d (y j) - ∑ l, exp (r (y l)) / (∑ m, exp (r (y m))) * d (y l)) ^ 2]
   congr 1
-  rw [stages]
   refine sum_congr rfl fun k _ => ?_
   rw [← Fin.map_succEmb_Ici]
   simp only [sum_map, Fin.coe_succEmb, y_decompose_succ]
@@ -243,6 +249,16 @@ private theorem stages_decompose (r d : Y → ℝ) {K : ℕ} (y : Fin (K + 1) �
 private theorem sum_bestLaw {K : ℕ} (r : Y → ℝ) (y : Fin (K + 1) → Y) : ∑ p, bestLaw r y p = 1 :=
   sum_softmax _
 
+-- The mean, over the first choice and the ranking of the rest, of a function `V` of the first
+-- choice plus a function `S` of both.
+private theorem sum_first {K : ℕ} (r : Y → ℝ) (y : Fin (K + 1) → Y) (V : Fin (K + 1) → ℝ)
+    (S : Fin (K + 1) → Equiv.Perm (Fin K) → ℝ) :
+    ∑ p, ∑ e, bestLaw r y p * rankLaw r (rest y p) e * (V p + S p e) =
+      ∑ p, bestLaw r y p * V p + ∑ p, bestLaw r y p * ∑ e, rankLaw r (rest y p) e * S p e := by
+  have h1 : ∀ p, ∑ e, rankLaw r (rest y p) e = 1 := fun p =>
+    Cslib.MachineLearning.sum_plackettLuce _ _ _
+  simp only [mul_add, sum_add_distrib, ← sum_mul, mul_assoc, ← mul_sum, h1, one_mul]
+
 -- The score of a ranking has mean zero.
 private theorem sum_rankLaw_score (r d : Y → ℝ) :
     ∀ {K : ℕ} (y : Fin K → Y), ∑ τ, rankLaw r y τ * score r d y τ = 0
@@ -250,18 +266,9 @@ private theorem sum_rankLaw_score (r d : Y → ℝ) :
   | K + 1, y => by
     rw [sum_perm_succ]
     simp only [rankLaw_decompose, score_decompose]
-    have h1 : ∀ p, ∑ e, rankLaw r (rest y p) e = 1 := fun p =>
-      Cslib.MachineLearning.sum_plackettLuce _ _ _
-    have h2 := fun p => sum_rankLaw_score r d (rest y p)
-    calc ∑ p, ∑ e, bestLaw r y p * rankLaw r (rest y p) e *
-          ((d (y p) - ∑ j, bestLaw r y j * d (y j)) + score r d (rest y p) e)
-        = ∑ p, bestLaw r y p * (d (y p) - ∑ j, bestLaw r y j * d (y j)) := by
-          refine sum_congr rfl fun p _ => ?_
-          simp only [mul_add, sum_add_distrib, mul_assoc, ← mul_sum, ← sum_mul]
-          rw [h1, h2]
-          ring
-      _ = 0 := by
-          simp only [mul_sub, sum_sub_distrib, ← sum_mul, sum_bestLaw, one_mul, sub_self]
+    rw [sum_first]
+    simp only [sum_rankLaw_score r d, mul_sub, sum_sub_distrib, ← sum_mul, sum_bestLaw, one_mul,
+      sub_self, mul_zero, sum_const_zero, add_zero]
 
 -- The mean square of the score of a ranking is the mean of the sum over its stages of the
 -- information of a best-of label among the answers still there.
@@ -292,15 +299,7 @@ private theorem sum_rankLaw_score_sq (r d : Y → ℝ) :
           rw [h1, h2, h3]
           ring
       _ = ∑ p, ∑ e, bestLaw r y p * rankLaw r (rest y p) e * (V + stages r d (rest y p) e) := by
-          have e2 : ∀ p, ∑ e, bestLaw r y p * rankLaw r (rest y p) e *
-              (V + stages r d (rest y p) e) = bestLaw r y p * V +
-                bestLaw r y p * ∑ e, rankLaw r (rest y p) e * stages r d (rest y p) e := by
-            intro p
-            calc _ = ∑ e, (bestLaw r y p * V * rankLaw r (rest y p) e +
-                  bestLaw r y p * (rankLaw r (rest y p) e * stages r d (rest y p) e)) :=
-                  sum_congr rfl fun e _ => by ring
-              _ = _ := by rw [sum_add_distrib, ← mul_sum, ← mul_sum, h1, mul_one]
-          rw [sum_congr rfl fun p _ => e2 p, sum_add_distrib, ← sum_mul, sum_bestLaw, one_mul]
+          rw [sum_first, ← sum_mul, sum_bestLaw, one_mul]
           simp only [mul_add, sum_add_distrib, hV]
 
 /-! ### Two identities on finite sums -/
@@ -321,28 +320,11 @@ private theorem sum_mul_sub_sq {ι : Type*} (S : Finset ι) (q x : ι → ℝ) (
 -- A symmetric double sum is twice the sum over the pairs `i < j` plus the diagonal.
 private theorem sum_Ioi_eq_half {K : ℕ} (f : Fin K → Fin K → ℝ) (hsymm : ∀ i j, f i j = f j i) :
     ∑ i, ∑ j ∈ Ioi i, f i j = (∑ i, ∑ j, f i j - ∑ i, f i i) / 2 := by
-  have hsplit : ∀ i j, f i j = (if i < j then f i j else 0) + (if j < i then f i j else 0) +
-      (if i = j then f i j else 0) := by
-    intro i j
-    rcases lt_trichotomy i j with h | rfl | h
-    · simp [h, h.not_gt, h.ne]
-    · simp
-    · simp [h, h.not_gt, h.ne']
-  have hIoi : ∀ i, ∑ j ∈ Ioi i, f i j = ∑ j, if i < j then f i j else 0 := fun i => by
-    rw [← sum_filter]
-    congr 1
-    ext j
-    simp
-  have hswap : ∑ i, ∑ j, (if j < i then f i j else 0) = ∑ i, ∑ j, if i < j then f i j else 0 := by
-    rw [sum_comm]
-    exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by rw [hsymm]
-  have hdiag : ∑ i, ∑ j, (if i = j then f i j else 0) = ∑ i, f i i :=
-    sum_congr rfl fun i _ => by rw [sum_ite_eq]; simp
-  simp only [hIoi]
-  conv_rhs => rw [show ∑ i, ∑ j, f i j = ∑ i, ∑ j, ((if i < j then f i j else 0) +
-    (if j < i then f i j else 0) + (if i = j then f i j else 0)) from
-      sum_congr rfl fun i _ => sum_congr rfl fun j _ => hsplit i j]
-  simp only [sum_add_distrib, hswap, hdiag]
+  have h1 : ∀ i, ∑ j, f i j = f i i + ∑ j ∈ {i}ᶜ, f i j := fun i =>
+    Fintype.sum_eq_add_sum_compl i _
+  have h2 := sum_sum_Ioi_add_eq_sum_sum_off_diag fun i j => f j i
+  simp only [fun i j => show f i j + f j i = 2 * f i j by rw [hsymm j i, two_mul], ← mul_sum] at h2
+  simp only [h1, sum_add_distrib, ← h2]
   ring
 
 /-! ### The information of a ranking as a sum over its stages -/
@@ -391,6 +373,29 @@ theorem information_eq_fisherInformation {O : Type*} [Fintype O] [MeasurableSpac
   have := (hP o).ne'
   field_simp
 
+-- The information of a comparison of `a` and `b`.
+private noncomputable def pairInfo (r d : Y → ℝ) (a b : Y) : ℝ :=
+  exp (r a) / (exp (r a) + exp (r b)) * (1 - exp (r a) / (exp (r a) + exp (r b))) * (d a - d b) ^ 2
+
+private theorem pairInfo_comm (r d : Y → ℝ) (a b : Y) : pairInfo r d a b = pairInfo r d b a := by
+  have ha := exp_pos (r a)
+  have hb := exp_pos (r b)
+  simp only [pairInfo]
+  field_simp
+  ring
+
+-- The information of a comparison of `y i` and `y j` times the square of the sum of their
+-- probabilities under a best-of label.
+private theorem sq_mul_pairInfo {K : ℕ} (r d : Y → ℝ) (y : Fin K → Y) (i j : Fin K) :
+    (bestLaw r y i + bestLaw r y j) ^ 2 * pairInfo r d (y i) (y j) =
+      bestLaw r y i * bestLaw r y j * (d (y i) - d (y j)) ^ 2 := by
+  have hU : 0 < ∑ l, exp (r (y l)) := sum_pos (fun _ _ => exp_pos _) ⟨i, mem_univ i⟩
+  have ha := exp_pos (r (y i))
+  have hb := exp_pos (r (y j))
+  simp only [pairInfo, bestLaw, softmax]
+  field_simp
+  ring
+
 /-- **The information of a comparison of two answers $a$ and $b$ in a direction $d$ is
 $s(1 - s)(d(a) - d(b))^2$, where $s = e^{r(a)} / (e^{r(a)} + e^{r(b)})$ is the probability that $a$
 comes first.** Let $Y$ be a set, $r : Y \to \mathbb{R}$ scores and $y_0, \dots, y_{K-1}$ answers in
@@ -425,10 +430,7 @@ theorem information_pair (r d : Y → ℝ) (a b : Y) :
     simp only [sum_singleton, div_self (exp_pos _).ne', one_mul, sub_self, ne_eq,
       OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, add_zero, Fin.sum_univ_succ,
       Fin.sum_univ_zero, Matrix.cons_val_zero, Matrix.cons_val_succ]
-    have ha := exp_pos (r a)
-    have hb := exp_pos (r b)
-    field_simp
-    ring
+    grind
   simp only [hst, ← sum_mul]
   rw [show ∑ τ, rankLaw r ![a, b] τ = 1 from Cslib.MachineLearning.sum_plackettLuce _ _ _, one_mul]
 
@@ -476,7 +478,7 @@ theorem information_best {K : ℕ} (r d : Y → ℝ) (y : Fin K → Y) :
   · refine ⟨h1, by simp [h1], by simp [h1], fun h => absurd h (by norm_num),
       fun h => absurd h (by norm_num), fun h => absurd h (by norm_num)⟩
   have : Nonempty (Fin K) := ⟨⟨0, hK⟩⟩
-  set q := bestLaw r y with hq_def
+  set q := bestLaw r y
   have hq : ∑ i, q i = 1 := sum_softmax _
   have hq0 : ∀ i, 0 ≤ q i := fun i => (softmax_pos _ i).le
   have hK0 : (0 : ℝ) < K := by exact_mod_cast hK
@@ -488,15 +490,9 @@ theorem information_best {K : ℕ} (r d : Y → ℝ) (y : Fin K → Y) :
     simp
   -- the information of a pair weighted by the square of the probability of the pair
   have hpair : ∀ i j, (q i + q j) ^ 2 * information (fun r => rankLaw r ![y i, y j]) r d =
-      q i * q j * (d (y i) - d (y j)) ^ 2 := by
-    intro i j
+      q i * q j * (d (y i) - d (y j)) ^ 2 := fun i j => by
     rw [information_pair]
-    have hU : 0 < ∑ l, exp (r (y l)) := sum_pos (fun _ _ => exp_pos _) univ_nonempty
-    have ha := exp_pos (r (y i))
-    have hb := exp_pos (r (y j))
-    simp only [hq_def, bestLaw, softmax]
-    field_simp
-    ring
+    exact sq_mul_pairInfo r d y i j
   -- the mean of the squares of the probabilities and its deviation from `1 / K`
   set Q := ∑ i, q i ^ 2 with hQ
   have hdev : ∑ i, (q i - 1 / K) ^ 2 = Q - 1 / K := by
@@ -536,29 +532,21 @@ theorem information_best {K : ℕ} (r d : Y → ℝ) (y : Fin K → Y) :
         have e : (K - 2) * (Q - 1 / K) = 0 := by
           field_simp at h ⊢
           linarith
-        rcases mul_eq_zero.1 e with h' | h'
-        · linarith
-        · linarith
-      have hz : ∀ i, q i = 1 / K := fun i => by
-        have hs : ∑ i, (q i - 1 / K) ^ 2 = 0 := by rw [hdev, hQK, sub_self]
-        have := (sum_eq_zero_iff_of_nonneg fun j _ => sq_nonneg (q j - 1 / K)).1 hs i
-          (mem_univ i)
-        nlinarith [sq_nonneg (q i - 1 / K)]
+        rcases mul_eq_zero.1 e with h' | h' <;> grind
+      have hz := (sum_eq_zero_iff_of_nonneg fun j _ => sq_nonneg (q j - 1 / K)).1
+        (hdev.trans (sub_eq_zero.2 hQK))
       intro i j
-      rw [hz i, hz j]
+      rw [sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 (hz i (mem_univ i))),
+        sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 (hz j (mem_univ j)))]
     · intro h
       have hz : ∀ i, q i = 1 / K := fun i => by
-        have : ∑ j, q j = K * q i := by
-          rw [sum_congr rfl fun j _ => h j i, sum_const, card_univ, Fintype.card_fin,
-            nsmul_eq_mul]
-        rw [hq] at this
-        field_simp
-        linarith
-      have hQK : Q = 1 / K := by
-        rw [hQ, sum_congr rfl fun i _ => by rw [hz i], sum_const, card_univ, Fintype.card_fin,
-          nsmul_eq_mul]
-        field_simp
-      rw [hQK]
+        rw [sum_congr rfl fun j _ => h j i, sum_const, card_univ, Fintype.card_fin,
+          nsmul_eq_mul] at hq
+        rw [eq_div_iff hK0.ne', mul_comm, hq]
+      have hQK : Q - 1 / K = 0 := by
+        rw [← hdev]
+        exact sum_eq_zero fun i _ => by rw [hz i, sub_self, sq, mul_zero]
+      rw [sub_eq_zero.1 hQK]
       field_simp
       ring
 
@@ -589,8 +577,6 @@ private theorem pairWeight_succ [DecidableEq Y] {K : ℕ} (r : Y → ℝ) (y : F
     pairWeight r y a b = (if (∃ j, y j = a) ∧ ∃ j, y j = b then
       ((exp (r a) + exp (r b)) / ∑ j, exp (r (y j))) ^ 2 else 0) +
       ∑ p, bestLaw r y p * pairWeight r (rest y p) a b := by
-  have h1 : ∀ p, ∑ e, rankLaw r (rest y p) e = 1 := fun p =>
-    Cslib.MachineLearning.sum_plackettLuce _ _ _
   rw [pairWeight, sum_perm_succ]
   have hτ : ∀ p e, (∑ k : Fin (K + 1),
       if (∃ j, k ≤ j ∧ y (Equiv.Perm.decomposeFin.symm (p, e) j) = a) ∧
@@ -606,24 +592,15 @@ private theorem pairWeight_succ [DecidableEq Y] {K : ℕ} (r : Y → ℝ) (y : F
       sum_Ici_zero (Equiv.Perm.decomposeFin.symm (p, e)) fun j => exp (r (y j))]
     simp only [exists_ge_zero_iff, exists_ge_succ_iff]
     congr 1
-    refine sum_congr rfl fun k _ => ?_
-    rw [← Fin.map_succEmb_Ici]
-    simp only [sum_map, Fin.coe_succEmb, y_decompose_succ]
-  simp only [rankLaw_decompose, hτ, mul_add, sum_add_distrib]
-  congr 1
-  · simp only [← sum_mul, ← mul_sum, h1, mul_one, sum_bestLaw, one_mul]
-  · refine sum_congr rfl fun p _ => ?_
-    rw [pairWeight, mul_sum]
-    exact sum_congr rfl fun e _ => by rw [mul_assoc]
+    exact sum_congr rfl fun k _ => by rw [sum_Ici_succ y p e k fun c => exp (r c)]
+  simp only [rankLaw_decompose, hτ]
+  rw [sum_first, ← sum_mul, sum_bestLaw, one_mul]
+  rfl
 
 -- A pair with an answer that is not there has the weight `0`.
 private theorem pairWeight_of_not_left [DecidableEq Y] {K : ℕ} (r : Y → ℝ) (y : Fin K → Y)
     {a : Y} (ha : ¬∃ j, y j = a) (b : Y) : pairWeight r y a b = 0 := by
-  refine sum_eq_zero fun τ _ => ?_
-  rw [sum_eq_zero fun k _ => ?_, mul_zero]
-  rw [ite_eq_right_iff]
-  rintro ⟨⟨j, _, h⟩, _⟩
-  exact absurd ⟨τ j, h⟩ ha
+  simp_all [pairWeight]
 
 private theorem pairWeight_comm [DecidableEq Y] {K : ℕ} (r : Y → ℝ) (y : Fin K → Y) (a b : Y) :
     pairWeight r y a b = pairWeight r y b a := by
@@ -639,19 +616,30 @@ private theorem not_exists_rest {K : ℕ} {y : Fin (K + 1) → Y} (hy : Function
     (p : Fin (K + 1)) : ¬∃ m, rest y p m = y p := by
   rintro ⟨m, h⟩
   have h1 : Equiv.swap 0 p m.succ = p := hy h
-  have h2 : m.succ = 0 := by
-    have := congrArg (Equiv.swap 0 p) h1
-    rwa [Equiv.swap_apply_self, Equiv.swap_apply_right] at this
-  exact Fin.succ_ne_zero m h2
+  grind
 
 private theorem exists_rest {K : ℕ} (y : Fin (K + 1) → Y) {p i : Fin (K + 1)} (hi : i ≠ p) :
     ∃ m, rest y p m = y i := by
-  have h0 : Equiv.swap 0 p i ≠ 0 := by
-    intro h
-    apply hi
-    rw [← Equiv.swap_apply_self 0 p i, h, Equiv.swap_apply_left]
+  have h0 : Equiv.swap 0 p i ≠ 0 := by grind
   obtain ⟨m, hm⟩ := Fin.exists_succ_eq.2 h0
   exact ⟨m, by rw [rest, hm, Equiv.swap_apply_self]⟩
+
+-- For distinct answers, the mean weight of a pair among the rest is a sum over the first choices
+-- that are neither answer of the pair.
+private theorem sum_rest [DecidableEq Y] {K : ℕ} (r : Y → ℝ) {y : Fin (K + 1) → Y}
+    (hy : Function.Injective y) (i j : Fin (K + 1)) :
+    ∑ p, bestLaw r y p * pairWeight r (rest y p) (y i) (y j) =
+      ∑ p ∈ univ \ {i, j}, bestLaw r y p * pairWeight r (rest y p) (y i) (y j) := by
+  refine (sum_subset (subset_univ _) fun p _ hp => ?_).symm
+  obtain rfl | rfl : p = i ∨ p = j := or_iff_not_imp_left.2 (by simpa using hp)
+  · rw [pairWeight_of_not_left r _ (not_exists_rest hy p), mul_zero]
+  · rw [pairWeight_comm, pairWeight_of_not_left r _ (not_exists_rest hy p), mul_zero]
+
+-- For `i ≠ j`, the chance that the first choice is neither `i` nor `j`.
+private theorem sum_bestLaw_sdiff {K : ℕ} (r : Y → ℝ) (y : Fin (K + 1) → Y) {i j : Fin (K + 1)}
+    (hij : i ≠ j) :
+    ∑ p ∈ univ \ {i, j}, bestLaw r y p = 1 - (bestLaw r y i + bestLaw r y j) := by
+  rw [← sum_bestLaw r y, ← sum_pair hij, sum_sdiff_eq_sub (subset_univ _)]
 
 -- If the weights of the pair among the rest are at most one, their mean is at most the chance
 -- that the first choice is neither answer of the pair.
@@ -660,27 +648,8 @@ private theorem sum_rest_le [DecidableEq Y] {K : ℕ} (r : Y → ℝ) {y : Fin (
     (IH : ∀ p, pairWeight r (rest y p) (y i) (y j) ≤ 1) :
     ∑ p, bestLaw r y p * pairWeight r (rest y p) (y i) (y j) ≤
       1 - (bestLaw r y i + bestLaw r y j) := by
-  have hq0 : ∀ p, 0 ≤ bestLaw r y p := fun p => (softmax_pos _ p).le
-  have hle : ∀ p, bestLaw r y p * pairWeight r (rest y p) (y i) (y j) ≤
-      bestLaw r y p - (if p = i then bestLaw r y p else 0) -
-        (if p = j then bestLaw r y p else 0) := by
-    intro p
-    by_cases hpi : p = i
-    · subst hpi
-      rw [pairWeight_of_not_left r _ (not_exists_rest hy p), ite_eq_left rfl,
-        ite_eq_right hij]
-      simp
-    by_cases hpj : p = j
-    · subst hpj
-      rw [pairWeight_comm, pairWeight_of_not_left r _ (not_exists_rest hy p),
-        ite_eq_right hpi, ite_eq_left rfl]
-      simp
-    rw [ite_eq_right hpi, ite_eq_right hpj, sub_zero, sub_zero]
-    exact mul_le_of_le_one_right (hq0 p) (IH p)
-  refine (sum_le_sum fun p _ => hle p).trans_eq ?_
-  rw [sum_sub_distrib, sum_sub_distrib, sum_ite_eq', sum_ite_eq', sum_bestLaw]
-  simp only [mem_univ, ↓reduceIte]
-  ring
+  rw [sum_rest r hy, ← sum_bestLaw_sdiff r y hij]
+  exact sum_le_sum fun p _ => mul_le_of_le_one_right (softmax_pos _ p).le (IH p)
 
 -- The chance that the first choice is one of the answers `y i` and `y j`.
 private theorem chance_pair {K : ℕ} (r : Y → ℝ) (y : Fin (K + 1) → Y) (i j : Fin (K + 1)) :
@@ -717,17 +686,6 @@ private theorem pairWeight_le_one [DecidableEq Y] (r : Y → ℝ) :
 
 /-! ### The information of a ranking as a sum over the pairs -/
 
--- The information of a comparison of `a` and `b`.
-private noncomputable def pairInfo (r d : Y → ℝ) (a b : Y) : ℝ :=
-  exp (r a) / (exp (r a) + exp (r b)) * (1 - exp (r a) / (exp (r a) + exp (r b))) * (d a - d b) ^ 2
-
-private theorem pairInfo_comm (r d : Y → ℝ) (a b : Y) : pairInfo r d a b = pairInfo r d b a := by
-  have ha := exp_pos (r a)
-  have hb := exp_pos (r b)
-  simp only [pairInfo]
-  field_simp
-  ring
-
 private theorem pairInfo_nonneg (r d : Y → ℝ) (a b : Y) : 0 ≤ pairInfo r d a b := by
   have ha := exp_pos (r a)
   have hb := exp_pos (r b)
@@ -735,95 +693,56 @@ private theorem pairInfo_nonneg (r d : Y → ℝ) (a b : Y) : 0 ≤ pairInfo r d
     rw [div_le_one (by positivity)]; linarith
   exact mul_nonneg (mul_nonneg (by positivity) (by linarith)) (sq_nonneg _)
 
--- A sum over the positions from the stage `k` of a ranking, as a sum over the answers.
-private theorem sum_Ici_perm {K : ℕ} (τ : Equiv.Perm (Fin K)) (k : Fin K) (G : Fin K → ℝ) :
-    ∑ j ∈ Ici k, G (τ j) = ∑ i, if k ≤ τ.symm i then G i else 0 := by
-  rw [← Equiv.sum_comp τ (fun i => if k ≤ τ.symm i then G i else 0)]
-  simp only [Equiv.symm_apply_apply]
-  rw [← sum_filter]
-  congr 1
-  ext j
-  simp
+-- For distinct answers, the mean over the rankings of the information of their stages is half the
+-- sum over the ordered pairs of answers of the weight of the pair times the information of its
+-- comparison, by induction on the number of answers.
+private theorem sum_rankLaw_stages [DecidableEq Y] (r d : Y → ℝ) :
+    ∀ {K : ℕ} (y : Fin K → Y), Function.Injective y → ∑ τ, rankLaw r y τ * stages r d y τ =
+      (∑ i, ∑ j, pairWeight r y (y i) (y j) * pairInfo r d (y i) (y j)) / 2
+  | 0, y, _ => by simp [stages]
+  | K + 1, y, hy => by
+    have hs : ∀ p (F : Fin (K + 1) → ℝ), ∑ i, F i = F p + ∑ m : Fin K, F (Equiv.swap 0 p m.succ) :=
+      fun p F => by
+        rw [← Equiv.sum_comp (Equiv.swap 0 p) F, Fin.sum_univ_succ, Equiv.swap_apply_left]
+    have h0 : ∀ p b, pairWeight r (rest y p) (y p) b = 0 := fun p =>
+      pairWeight_of_not_left r _ (not_exists_rest hy p)
+    have hrest : ∀ p, ∑ i, ∑ j, pairWeight r (rest y p) (y i) (y j) * pairInfo r d (y i) (y j) =
+        2 * ∑ e, rankLaw r (rest y p) e * stages r d (rest y p) e := fun p => by
+      rw [sum_rankLaw_stages r d (rest y p) (rest_injective hy p), hs p,
+        mul_div_cancel₀ _ two_ne_zero]
+      simp only [h0, zero_mul, sum_const_zero, zero_add]
+      refine sum_congr rfl fun m _ => ?_
+      rw [hs p, pairWeight_comm, h0, zero_mul, zero_add]
+      rfl
+    have hW : ∀ i j, pairWeight r y (y i) (y j) * pairInfo r d (y i) (y j) =
+        bestLaw r y i * bestLaw r y j * (d (y i) - d (y j)) ^ 2 +
+          ∑ p, bestLaw r y p * (pairWeight r (rest y p) (y i) (y j) * pairInfo r d (y i) (y j)) :=
+      fun i j => by
+        rw [pairWeight_succ, ite_eq_left ⟨⟨i, rfl⟩, ⟨j, rfl⟩⟩, chance_pair, add_mul,
+          sq_mul_pairInfo, sum_mul]
+        simp only [mul_assoc]
+    have h3 : ∑ i, ∑ j, ∑ p, bestLaw r y p * (pairWeight r (rest y p) (y i) (y j) *
+        pairInfo r d (y i) (y j)) = ∑ p, bestLaw r y p *
+          (2 * ∑ e, rankLaw r (rest y p) e * stages r d (rest y p) e) := by
+      rw [sum_congr rfl fun i _ => sum_comm, sum_comm]
+      simp only [← mul_sum, hrest]
+    rw [sum_perm_succ]
+    simp only [rankLaw_decompose, stages_decompose, hW, sum_add_distrib]
+    rw [sum_first, ← sum_mul, sum_bestLaw, one_mul, sum_mul_sub_sq univ _ _ (sum_bestLaw r y), h3,
+      add_div]
+    congr 1
+    rw [sum_div]
+    exact sum_congr rfl fun p _ => by ring
 
--- For distinct answers, an answer is still there at the stage `k` when its position is `k` or
--- later.
-private theorem le_symm_iff {K : ℕ} {y : Fin K → Y} (hy : Function.Injective y)
-    (τ : Equiv.Perm (Fin K)) (k i : Fin K) : k ≤ τ.symm i ↔ ∃ j, k ≤ j ∧ y (τ j) = y i :=
-  ⟨fun h => ⟨τ.symm i, h, by simp⟩, fun ⟨j, hj, h⟩ => by
-    rw [← hy h, Equiv.symm_apply_apply]
-    exact hj⟩
-
--- The information of a best-of label at the stage `k` of a ranking of distinct answers, as a sum
--- over the pairs of answers still there.
-private theorem stage_eq [DecidableEq Y] {K : ℕ} (r d : Y → ℝ) {y : Fin K → Y}
-    (hy : Function.Injective y) (τ : Equiv.Perm (Fin K)) (k : Fin K) :
-    ∑ j ∈ Ici k, exp (r (y (τ j))) / (∑ l ∈ Ici k, exp (r (y (τ l)))) *
-      (d (y (τ j)) - ∑ l ∈ Ici k, exp (r (y (τ l))) / (∑ m ∈ Ici k, exp (r (y (τ m)))) *
-        d (y (τ l))) ^ 2 =
-    (∑ i, ∑ i', (if (∃ j, k ≤ j ∧ y (τ j) = y i) ∧ ∃ j, k ≤ j ∧ y (τ j) = y i' then
-      ((exp (r (y i)) + exp (r (y i'))) / ∑ l ∈ Ici k, exp (r (y (τ l)))) ^ 2 else 0) *
-        pairInfo r d (y i) (y i')) / 2 := by
-  set U := ∑ l ∈ Ici k, exp (r (y (τ l))) with hU
-  have hUpos : 0 < U := sum_pos (fun _ _ => exp_pos _) ⟨k, mem_Ici.2 le_rfl⟩
-  have hq : ∑ j ∈ Ici k, exp (r (y (τ j))) / U = 1 := by
-    rw [← sum_div, ← hU, div_self hUpos.ne']
-  have h1 := sum_mul_sub_sq (Ici k) (fun j => exp (r (y (τ j))) / U) (fun j => d (y (τ j))) hq
-  rw [h1]
-  congr 1
-  have h2 : ∀ j, ∑ l ∈ Ici k, exp (r (y (τ j))) / U * (exp (r (y (τ l))) / U) *
-      (d (y (τ j)) - d (y (τ l))) ^ 2 = ∑ i', if k ≤ τ.symm i' then
-        exp (r (y (τ j))) / U * (exp (r (y i')) / U) * (d (y (τ j)) - d (y i')) ^ 2 else 0 :=
-    fun j => sum_Ici_perm τ k fun i' =>
-      exp (r (y (τ j))) / U * (exp (r (y i')) / U) * (d (y (τ j)) - d (y i')) ^ 2
-  rw [sum_congr rfl fun j _ => h2 j, sum_Ici_perm τ k fun i => ∑ i', if k ≤ τ.symm i' then
-    exp (r (y i)) / U * (exp (r (y i')) / U) * (d (y i) - d (y i')) ^ 2 else 0]
-  refine sum_congr rfl fun i _ => ?_
-  by_cases hi : k ≤ τ.symm i
-  · rw [ite_eq_left hi]
-    refine sum_congr rfl fun i' _ => ?_
-    by_cases hi' : k ≤ τ.symm i'
-    · rw [ite_eq_left hi', ite_eq_left ⟨(le_symm_iff hy τ k i).1 hi,
-        (le_symm_iff hy τ k i').1 hi'⟩]
-      have ha := exp_pos (r (y i))
-      have hb := exp_pos (r (y i'))
-      simp only [pairInfo]
-      field_simp
-      ring
-    · rw [ite_eq_right hi', ite_eq_right fun h => hi' ((le_symm_iff hy τ k i').2 h.2), zero_mul]
-  · rw [ite_eq_right hi, eq_comm]
-    exact sum_eq_zero fun i' _ => by
-      rw [ite_eq_right fun h => hi ((le_symm_iff hy τ k i).2 h.1), zero_mul]
-
--- For distinct answers, the information of a ranking is half the sum over the ordered pairs of
--- answers of the weight of the pair times the information of its comparison.
+-- For distinct answers, the information of a ranking is the sum over the pairs of answers of the
+-- weight of the pair times the information of its comparison.
 private theorem information_rankLaw_pairs [DecidableEq Y] {K : ℕ} (r d : Y → ℝ) {y : Fin K → Y}
     (hy : Function.Injective y) :
     information (fun r => rankLaw r y) r d =
       ∑ i, ∑ j ∈ Ioi i, pairWeight r y (y i) (y j) * pairInfo r d (y i) (y j) := by
-  rw [sum_Ioi_eq_half _ fun i j => by rw [pairWeight_comm, pairInfo_comm]]
-  have hdiag : ∑ i, pairWeight r y (y i) (y i) * pairInfo r d (y i) (y i) = 0 :=
-    sum_eq_zero fun i _ => by simp [pairInfo]
-  rw [hdiag, sub_zero, information_rankLaw]
-  simp only [stages, stage_eq r d hy, ← sum_div, mul_div_assoc']
-  congr 1
-  simp only [pairWeight, mul_sum, sum_mul]
-  calc ∑ τ, ∑ k, ∑ i, ∑ i', rankLaw r y τ *
-        ((if (∃ j, k ≤ j ∧ y (τ j) = y i) ∧ ∃ j, k ≤ j ∧ y (τ j) = y i' then
-          ((exp (r (y i)) + exp (r (y i'))) / ∑ l ∈ Ici k, exp (r (y (τ l)))) ^ 2 else 0) *
-            pairInfo r d (y i) (y i'))
-      = ∑ τ, ∑ i, ∑ i', ∑ k, rankLaw r y τ *
-        ((if (∃ j, k ≤ j ∧ y (τ j) = y i) ∧ ∃ j, k ≤ j ∧ y (τ j) = y i' then
-          ((exp (r (y i)) + exp (r (y i'))) / ∑ l ∈ Ici k, exp (r (y (τ l)))) ^ 2 else 0) *
-            pairInfo r d (y i) (y i')) := by
-        refine sum_congr rfl fun τ _ => ?_
-        rw [sum_comm]
-        exact sum_congr rfl fun i _ => sum_comm
-    _ = _ := by
-        rw [sum_comm]
-        refine sum_congr rfl fun i _ => ?_
-        rw [sum_comm]
-        refine sum_congr rfl fun i' _ => sum_congr rfl fun τ _ => sum_congr rfl fun k _ => ?_
-        ring
+  rw [sum_Ioi_eq_half _ fun i j => by rw [pairWeight_comm, pairInfo_comm], information_rankLaw,
+    sum_rankLaw_stages r d y hy]
+  simp [pairInfo]
 
 -- The weight of a pair of distinct answers is one exactly when there are two answers.
 private theorem pairWeight_eq_one_iff [DecidableEq Y] (r : Y → ℝ) {K : ℕ} {y : Fin K → Y}
@@ -838,51 +757,26 @@ private theorem pairWeight_eq_one_iff [DecidableEq Y] (r : Y → ℝ) {K : ℕ} 
   · intro h
     by_contra hn
     -- a third answer has positive probability, so the chance of the pair is less than one
-    obtain ⟨p₀, hp₀i, hp₀j⟩ : ∃ p₀, p₀ ≠ i ∧ p₀ ≠ j := by
-      by_contra hno
-      push Not at hno
-      have hsub : (univ : Finset (Fin (n + 1))) ⊆ {i, j} := fun p _ => by
-        by_cases hpi : p = i
-        · simp [hpi]
-        · simp [hno p hpi]
-      have := card_le_card hsub
-      rw [card_univ, Fintype.card_fin] at this
-      have h2 := card_insert_le i ({j} : Finset (Fin (n + 1)))
-      rw [card_singleton] at h2
-      have : 2 ≤ n + 1 := by
-        have := Fin.val_ne_of_ne hij
-        omega
-      omega
-    have hc : bestLaw r y i + bestLaw r y j + bestLaw r y p₀ ≤ 1 := by
-      rw [← sum_bestLaw r y]
-      have hs : ∑ p ∈ ({i, j, p₀} : Finset (Fin (n + 1))), bestLaw r y p =
-          bestLaw r y i + bestLaw r y j + bestLaw r y p₀ := by
-        rw [sum_insert (by simp [hij, hp₀i.symm]), sum_pair hp₀j.symm, add_assoc]
-      rw [← hs]
-      exact sum_le_sum_of_subset_of_nonneg (subset_univ _) fun p _ _ => (hq0 p).le
-    have hc1 : bestLaw r y i + bestLaw r y j < 1 := by linarith [hq0 p₀]
+    have hne : (univ \ {i, j} : Finset (Fin (n + 1))).Nonempty := by
+      have := le_card_sdiff {i, j} (univ : Finset (Fin (n + 1)))
+      rw [card_univ, Fintype.card_fin, card_pair hij] at this
+      exact card_pos.1 (by omega)
+    have hc1 : bestLaw r y i + bestLaw r y j < 1 := by
+      linarith [sum_bestLaw_sdiff r y hij, sum_pos (fun p _ => hq0 p) hne]
     have hc0 : 0 < bestLaw r y i + bestLaw r y j := add_pos (hq0 i) (hq0 j)
     nlinarith
   · intro hn
     obtain rfl : n = 1 := by omega
-    have hall : ∀ p : Fin 2, p = i ∨ p = j := fun p => by
-      have := Fin.val_ne_of_ne hij
-      have hp := p.isLt
-      have hi := i.isLt
-      have hj := j.isLt
-      rw [Fin.ext_iff, Fin.ext_iff]
+    have hU : univ \ {i, j} = (∅ : Finset (Fin 2)) := by
+      ext p
+      simp only [mem_sdiff, mem_univ, mem_insert, mem_singleton, notMem_empty, iff_false]
       omega
     have hzero : ∑ p, bestLaw r y p * pairWeight r (rest y p) (y i) (y j) = 0 := by
-      refine sum_eq_zero fun p _ => ?_
-      rcases hall p with rfl | rfl
-      · rw [pairWeight_of_not_left r _ (not_exists_rest hy p), mul_zero]
-      · rw [pairWeight_comm, pairWeight_of_not_left r _ (not_exists_rest hy p), mul_zero]
+      rw [sum_rest r hy, hU, sum_empty]
     have hone : bestLaw r y i + bestLaw r y j = 1 := by
-      rw [← sum_bestLaw r y, ← sum_pair hij]
-      congr 1
-      ext p
-      simp only [mem_univ, iff_true, mem_insert, mem_singleton]
-      exact hall p
+      have := sum_bestLaw_sdiff r y hij
+      rw [hU, sum_empty] at this
+      linarith
     rw [hzero, hone]
     norm_num
 
@@ -961,37 +855,18 @@ private theorem pairWeight_equal [DecidableEq Y] (r : Y → ℝ) :
       push_cast
       field_simp
     set F := 4 * ((K : ℝ) - harmonic K) / (K * (K - 1)) with hF
-    have hw : ∀ p, bestLaw r y p * pairWeight r (rest y p) (y i) (y j) =
-        1 / (K + 1) * (F - (if p = i then F else 0) - (if p = j then F else 0)) := by
-      intro p
-      rw [hq]
-      congr 1
-      by_cases hpi : p = i
-      · subst hpi
-        rw [pairWeight_of_not_left r _ (not_exists_rest hy p), ite_eq_left rfl, ite_eq_right hij]
-        ring
-      by_cases hpj : p = j
-      · subst hpj
-        rw [pairWeight_comm, pairWeight_of_not_left r _ (not_exists_rest hy p), ite_eq_right hpi,
-          ite_eq_left rfl]
-        ring
-      rw [ite_eq_right hpi, ite_eq_right hpj, sub_zero, sub_zero]
-      obtain ⟨mi, hmi⟩ := exists_rest y (Ne.symm hpi)
-      obtain ⟨mj, hmj⟩ := exists_rest y (Ne.symm hpj)
-      rw [← hmi, ← hmj]
-      have hm : mi ≠ mj := fun h => hij (hy (by rw [← hmi, ← hmj, h]))
-      exact pairWeight_equal r (rest y p) (rest_injective hy p) (fun a b => hr _ _) mi mj hm
-    rw [sum_congr rfl fun p _ => hw p, ← mul_sum, sum_sub_distrib, sum_sub_distrib, sum_ite_eq',
-      sum_ite_eq', sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, hq, hq]
-    simp only [mem_univ, ↓reduceIte]
+    have hw : ∀ p ∈ univ \ {i, j}, bestLaw r y p * pairWeight r (rest y p) (y i) (y j) =
+        bestLaw r y p * F := fun p hp => by
+      obtain ⟨hpi, hpj⟩ : p ≠ i ∧ p ≠ j := by simpa using hp
+      obtain ⟨mi, hmi⟩ := exists_rest y hpi.symm
+      obtain ⟨mj, hmj⟩ := exists_rest y hpj.symm
+      rw [← hmi, ← hmj, pairWeight_equal r (rest y p) (rest_injective hy p) (fun a b => hr _ _)
+        mi mj fun h => hij (hy (by rw [← hmi, ← hmj, h]))]
+    rw [sum_rest r hy, sum_congr rfl hw, ← sum_mul, sum_bestLaw_sdiff r y hij, hq, hq]
     rw [harmonic_succ]
     push_cast
     rcases Nat.lt_or_ge K 2 with hK | hK
-    · obtain rfl : K = 1 := by
-        have := Fin.val_ne_of_ne hij
-        have := i.isLt
-        have := j.isLt
-        omega
+    · obtain rfl : K = 1 := by omega
       rw [hF]
       norm_num [harmonic_succ]
     · have hK0 : (K : ℝ) ≠ 0 := by
@@ -1000,10 +875,7 @@ private theorem pairWeight_equal [DecidableEq Y] (r : Y → ℝ) :
       have hK1 : (K : ℝ) - 1 ≠ 0 := by
         have : (2 : ℝ) ≤ K := by exact_mod_cast hK
         linarith
-      have hK2 : (K : ℝ) + 1 ≠ 0 := by positivity
-      rw [hF, show (K : ℝ) + 1 - 1 = K by ring]
-      field_simp
-      ring
+      grind
 
 /-- **At equal scores of $K$ distinct answers, every pair of answers has the weight
 $4(K - H_K)/(K(K - 1))$ in a ranking, with $H_K = 1 + 1/2 + \dots + 1/K$, and the information of a
@@ -1050,10 +922,7 @@ theorem information_equal_scores [DecidableEq Y] {K : ℕ} (r d : Y → ℝ) (y 
     · rfl
     · rw [pairWeight_equal r y hy hr i j h]
   simp only [hpair]
-  rw [sum_Ioi_eq_half _ fun i j => by
-    by_cases h : i = j
-    · subst h; rfl
-    · rw [ite_eq_right h, ite_eq_right (Ne.symm h)]; ring]
+  rw [sum_Ioi_eq_half _ fun i j => by grind]
   simp only [sub_self, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_div, mul_zero,
     sum_const_zero, sub_zero]
   rcases Nat.eq_zero_or_pos K with rfl | hK
@@ -1061,11 +930,7 @@ theorem information_equal_scores [DecidableEq Y] {K : ℕ} (r d : Y → ℝ) (y 
   have hK0 : (K : ℝ) ≠ 0 := by exact_mod_cast hK.ne'
   have hoff : ∀ i j, (if i = j then pairWeight r y (y i) (y j) else
       4 * (K - harmonic K) / (K * (K - 1))) * ((d (y i) - d (y j)) ^ 2 / 4) =
-      4 * (K - harmonic K) / (K * (K - 1)) * ((d (y i) - d (y j)) ^ 2 / 4) := by
-    intro i j
-    split_ifs with h
-    · subst h; simp
-    · rfl
+      4 * (K - harmonic K) / (K * (K - 1)) * ((d (y i) - d (y j)) ^ 2 / 4) := by grind
   simp only [hoff, ← mul_sum]
   have e1 : ∀ i j, (d (y i) - d (y j)) ^ 2 / 4 =
       d (y i) ^ 2 / 4 + d (y j) ^ 2 / 4 - 2 * (d (y i) * d (y j)) / 4 := fun i j => by ring
