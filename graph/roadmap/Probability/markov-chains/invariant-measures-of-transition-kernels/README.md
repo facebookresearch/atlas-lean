@@ -9,3 +9,5 @@ An invariant population need not consist of fixed individuals. Mass can leave ev
 ## Statements
 
 - [Applying one transition leaves the measure unchanged](applying-one-transition-leaves-the-measure-uncha.md) (`ProbabilityTheory.Kernel.Invariant`)
+- [No invariant mass on sets that the chain leaves](no-invariant-mass-on-sets-that-the-chain-leaves.md)
+- [Invariant laws with a fresh draw in every step](invariant-laws-with-a-fresh-draw-in-every-step.md)

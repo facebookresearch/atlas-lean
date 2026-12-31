@@ -27,12 +27,13 @@ for all such $D$. In particular, no stationary asset law with finite mean exists
 ## Proof depends on
 
 - [Almost sure divergence of consumption and assets when β(1 + r) ≥ 1](precautionary-asset-divergence.md)
-- [Dominated convergence theorem](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [No invariant mass on sets that the chain leaves](../../../../Probability/markov-chains/invariant-measures-of-transition-kernels/no-invariant-mass-on-sets-that-the-chain-leaves.md), for the sets of bounded assets
+- [Invariant laws with a fresh draw in every step](../../../../Probability/markov-chains/invariant-measures-of-transition-kernels/invariant-laws-with-a-fresh-draw-in-every-step.md), for the relation of $Q$ and $P$
+- [Dominated convergence theorem](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md), for the passage from almost sure divergence of the assets to $Q^t(z,B_k)\to0$ for the sets $B_k$ of pairs with assets at most $k$
 
 ## Expansion
 
-- Vanishing mass of bounded asset intervals under any invariant law for $Q$.
-- Invariance of $\nu\times\pi$ under $Q$ for any $P$-invariant probability $\nu$, without moment assumptions.
+The two steps have pages, listed above. The first holds for every Markov kernel: an invariant law gives no mass to a set that the chain leaves. The second is for kernels of the form of $P$ and $Q$, with a fresh draw from $\pi$ in every step: $\nu\times\pi$ is invariant under $Q$ for every $P$-invariant $\nu$. It remains to compare the statement with footnote 20 of the article cited below.
 
 ## Sources
 
