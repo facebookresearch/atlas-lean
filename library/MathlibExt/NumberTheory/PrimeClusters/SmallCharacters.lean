@@ -18,8 +18,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 import Mathlib.NumberTheory.LSeries.Nonvanishing
-import MathlibExt.NumberTheory.MonotoneCharacterSums
-import MathlibExt.NumberTheory.LSeries.AbelContinuation
+import MathlibExt.NumberTheory.LSeries.DirichletCharacterAbelBounds
 import MathlibExt.NumberTheory.LSeries.LindelofOfRiemannHypothesis
 import MathlibExt.NumberTheory.TotientSigmaDistribution
 import MathlibExt.NumberTheory.SumsOfCyclicNumbers
@@ -35,53 +34,10 @@ bound on the half plane and the absolute convergence bound just to the right of 
 
 namespace MathlibExt.NumberTheory.PrimeClusters
 
-open Complex Finset Filter Asymptotics MeasureTheory DirichletCharacter
+open Complex Finset Filter MeasureTheory DirichletCharacter
 open MetaMathlibExt.card_totient_sigma_ge_div_isBigO
 
 variable {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} {s : ℂ}
-
-private lemma partialSum_le (hχ : χ ≠ 1) (n : ℕ) : ‖abelPartialSum (χ ·) n‖ ≤ q := by
-  cases n with
-  | zero => simp [abelPartialSum]
-  | succ n =>
-    have h := norm_sum_monotone_weights hχ (fun _ ↦ 1) 1 n (Or.inl monotoneOn_const)
-    rw [abelPartialSum, ← Ico_add_one_right_eq_Icc,
-      ← sum_Ico_add' (fun k : ℕ ↦ χ k) 0 (n+1) (c := 1), ← range_eq_Ico]
-    simpa [Nat.add_comm] using h
-
-private lemma abel_eq (hχ : χ ≠ 1) (hs : 0 < s.re) :
-    abelContinuation (χ ·) s = χ.LFunction s := by
-  have hO : (fun n ↦ abelPartialSum (χ ·) n) =O[atTop] fun n ↦ (n : ℝ) ^ (0 : ℝ) := by
-    exact IsBigO.of_bound (q : ℝ) (Eventually.of_forall fun n ↦ by simpa using partialSum_le hχ n)
-  have ho := isOpen_lt (continuous_const (y := (0 : ℝ))) continuous_re
-  have ha := ho.analyticOn_iff_analyticOnNhd.mp (analyticOn_abelContinuation _ hO)
-  refine ha.eqOn_of_preconnected_of_eventuallyEq
-    (fun z _ ↦ (differentiable_LFunction hχ).analyticAt z)
-    (convex_halfSpace_re_gt 0).isPreconnected (z₀ := 2) (by norm_num) ?_ hs
-  filter_upwards [(isOpen_lt continuous_const continuous_re).mem_nhds
-    (by norm_num : (1 : ℝ) < (2 : ℂ).re)] with z hz
-  rw [χ.LFunction_eq_LSeries hz]
-  exact abelContinuation_eq_LSeries _ le_rfl (zero_lt_one.trans hz)
-    (χ.LSeriesSummable_of_one_lt_re hz) hO
-
-private lemma norm_nonprincipal_le (hχ : χ ≠ 1) (hs : 1 / 2 ≤ s.re) :
-    ‖χ.LFunction s‖ ≤ 2 * q * ‖s‖ := by
-  have hs' : 0 < s.re := by linarith
-  rw [← abel_eq hχ hs', abelContinuation, norm_mul]
-  have hi := (integrableOn_Ioi_rpow_of_lt (show -(s.re + 1) < -1 by linarith)
-    (show (0 : ℝ) < 1 by norm_num)).const_mul (q : ℝ)
-  have he := norm_integral_le_of_norm_le (f := fun t : ℝ ↦
-    abelSummatory (χ ·) t * (t : ℂ) ^ (-(s + 1))) hi
-    ((ae_restrict_mem (μ := volume) measurableSet_Ioi).mono fun t ht ↦ by
-      rw [norm_mul, norm_cpow_eq_rpow_re_of_pos (zero_lt_one.trans ht), neg_re, add_re, one_re]
-      exact mul_le_mul_of_nonneg_right (partialSum_le hχ _)
-        (Real.rpow_nonneg (zero_lt_one.trans ht).le _))
-  rw [integral_const_mul, integral_Ioi_rpow_of_lt (by linarith) zero_lt_one, Real.one_rpow,
-      show -(s.re + 1) + 1 = -s.re by ring, neg_div_neg_eq] at he
-  rw [mul_comm (2 * q : ℝ)]
-  refine mul_le_mul_of_nonneg_left (he.trans ?_) (norm_nonneg _)
-  rw [mul_comm (2 : ℝ)]
-  exact mul_le_mul_of_nonneg_left ((div_le_iff₀ hs').mpr (by linarith)) (by positivity)
 
 private lemma norm_absolute_le (χ : DirichletCharacter ℂ q) (hs : 1 < s.re) :
     ‖χ.LFunction s‖ ≤ 1 + (s.re - 1)⁻¹ := by
@@ -156,9 +112,11 @@ private lemma regular_poly (χ : DirichletCharacter ℂ q) (hs : 1 / 2 ≤ s.re)
     rw [mul_add, mul_add, mul_one_div_cancel hc.ne'] at h
     nlinarith [mul_le_mul_of_nonneg_right hb (norm_nonneg s), norm_nonneg s]
   rw [regular, ite_eq_right hχ]
-  refine (norm_nonprincipal_le hχ hs).trans ?_
-  have hq : 0 ≤ (q : ℝ) := by positivity
-  nlinarith [mul_nonneg hq (norm_nonneg s)]
+  refine (QuadraticLValues.norm_LFunction_le_of_re_pos hχ hp).trans ?_
+  rw [mul_comm ‖s‖]
+  refine mul_le_mul ?_ (le_add_of_nonneg_left zero_le_one) (norm_nonneg _) (by positivity)
+  rw [div_le_iff₀ hp, mul_comm 4, mul_assoc]
+  exact le_mul_of_one_le_right (Nat.cast_nonneg _) (by linarith)
 
 private lemma regular_diff (χ : DirichletCharacter ℂ q) (hs : 0 < s.re) :
     DifferentiableAt ℂ (regular χ) s := by
@@ -338,6 +296,15 @@ public theorem exceptional_level_unique {r : ℕ} [NeZero r] {ψ : DirichletChar
   field_simp at hh
   linarith
 
+/-- If `z` is within `r` of `s` and `|Re s - 1| ≤ r`, then `|Im z| ≤ r + |Im s|`
+and `|Re z - 1| ≤ 2r`. -/
+private lemma strip_of_norm_sub_le {z : ℂ} {r : ℝ} (hz : ‖z - s‖ ≤ r)
+    (hs : |s.re - 1| ≤ r) : |z.im| ≤ r + |s.im| ∧ |z.re - 1| ≤ r + r := by
+  have hi : |z.im - s.im| ≤ r := (abs_im_le_norm (z - s)).trans hz
+  have hr : |z.re - s.re| ≤ r := (abs_re_le_norm (z - s)).trans hz
+  refine ⟨?_, (abs_sub_le _ s.re _).trans (add_le_add hr hs)⟩
+  simpa using (abs_add_le (z.im - s.im) s.im).trans (add_le_add_left hi |s.im|)
+
 private lemma deriv_strip (hχ : χ ≠ 1) {J : ℝ} (hJ : 16 ≤ J)
     (hC : 12 * Real.exp 12 ≤ J) (hq : (q : ℝ) ≤ Real.exp J)
     (ht : |s.im| + 1 ≤ Real.exp J) (hs : |s.re - 1| ≤ 1 / (2 * J)) :
@@ -348,17 +315,8 @@ private lemma deriv_strip (hχ : χ ≠ 1) {J : ℝ} (hJ : 16 ≤ J)
     (by positivity : 0 < 1 / (2 * J)) (differentiable_LFunction hχ).diffContOnCl ?_).trans ?_
   · intro z hz
     rw [Metric.mem_sphere, dist_eq_norm] at hz
-    have hi := (abs_im_le_norm (z - s)).trans hz.le
-    have hr := (abs_re_le_norm (z - s)).trans hz.le
-    rw [sub_im] at hi
-    rw [sub_re] at hr
-    refine norm_LFunction_strip hχ hJ hq ?_ ?_
-    · rw [← sub_add_cancel z.im s.im]
-      exact (abs_add_le ..).trans (by linarith)
-    rw [show z.re - 1 = z.re - s.re + (s.re - 1) by ring]
-    refine (abs_add_le ..).trans ((add_le_add hr hs).trans_eq ?_)
-    field_simp
-    ring
+    obtain ⟨hi, hr⟩ := strip_of_norm_sub_le hz.le hs
+    exact norm_LFunction_strip hχ hJ hq (by linarith) (hr.trans_eq (by ring))
   rw [one_div, div_inv_eq_mul]
   calc
     _ = 12 * Real.exp 12 * J ^ 2 := by ring
@@ -439,18 +397,9 @@ private lemma move_bound (hχ : χ ≠ 1) {J : ℝ} (hJ : 16 ≤ J) (hC : 12 * R
   have hb (z : ℂ) (hz : z ∈ Metric.closedBall s (1 / (4 * J))) :
       ‖deriv χ.LFunction z‖ ≤ J ^ 3 := by
     rw [Metric.mem_closedBall, dist_eq_norm] at hz
-    have hre := (abs_re_le_norm _).trans hz
-    have him := (abs_im_le_norm _).trans hz
-    rw [sub_re] at hre
-    rw [sub_im] at him
-    refine deriv_strip hχ hJ hC hq ?_ ?_
-    · have ha : |z.im| ≤ |z.im - s.im| + |s.im| := by
-        simpa using abs_add_le (z.im - s.im) s.im
-      linarith [Real.add_one_le_exp J]
-    rw [show z.re - 1 = z.re - s.re + (s.re - 1) by ring]
-    refine (abs_add_le ..).trans ((add_le_add hre
-      (hs.trans (one_div_le_one_div_of_le (by positivity) hm))).trans_eq ?_)
-    ring
+    obtain ⟨hi, hr⟩ := strip_of_norm_sub_le hz
+      (hs.trans (one_div_le_one_div_of_le (by positivity) hm))
+    exact deriv_strip hχ hJ hC hq (by linarith [Real.add_one_le_exp J]) (hr.trans_eq (by ring))
   exact (norm_le_norm_sub_add _ _).trans (add_le_add_left
     ((convex_closedBall _ _).norm_image_sub_le_of_norm_deriv_le
       (fun z _ ↦ differentiable_LFunction hχ z) hb (Metric.mem_closedBall_self (by positivity))
@@ -472,45 +421,40 @@ public theorem norm_LFunction_lower (hχ : χ ≠ 1) {J : ℝ} (hJ : 16 ≤ J)
       (pow_le_pow_right₀ hj' (by decide))
     rw [div_le_div_iff₀ (by positivity) (by positivity)]
     linarith
-  have h80 := one_div_le_one_div_of_le (show 0 < J ^ 12 by positivity)
-    (pow_le_pow_right₀ hj' (by decide : 12 ≤ 80))
-  by_cases h : χ.IsQuadratic → 1 / J ^ 28 ≤ |s.im|
-  · let w := 1 + ((1 / J ^ 80 : ℝ) : ℂ) + I * s.im
-    have hw : ‖w - s‖ ≤ 2 * (1 / J ^ 80) := by
+  have inv_le {m n : ℕ} (hmn : m ≤ n) : 1 / J ^ n ≤ 1 / J ^ m :=
+    one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ hj' hmn)
+  have transfer (n : ℕ) (hn : 8 ≤ n) (hn' : n ≤ 69) {w : ℂ}
+      (hw : 1 / J ^ n ≤ ‖χ.LFunction w‖) (hr : |w.re - 1| ≤ 1 / J ^ (n + 4))
+      (hi : |w.im - s.im| ≤ 1 / J ^ (n + 4)) : 1 / J ^ 70 ≤ ‖χ.LFunction s‖ := by
+    have hd : ‖w - s‖ ≤ 3 * (1 / J ^ (n + 4)) := by
       refine (norm_le_abs_re_add_abs_im _).trans ?_
-      simp only [w, sub_re, sub_im, add_re, add_im, one_re, one_im, ofReal_re, ofReal_im,
-        mul_re, mul_im, I_re, I_im]
-      simp only [mul_zero, zero_mul, zero_add, one_mul, sub_self, abs_zero, add_zero]
-      rw [abs_le]
-      constructor <;> linarith [(abs_le.mp hs).1, (abs_le.mp hs).2, abs_nonneg (s.re - 1)]
-    have hm := move_bound hχ hJ hC hq ht hs
-      (hw.trans (by linarith [show 0 ≤ 1 / J ^ 12 by positivity]))
-    have hg : J ^ 3 * (2 * (1 / J ^ 80)) = 2 * (1 / J ^ 77) := by field_simp
-    have h69 : 1 / J ^ 69 = J * (1 / J ^ 70) := by field_simp
-    have hl := one_div_le_one_div_of_le (show 0 < J ^ 70 by positivity)
-      (pow_le_pow_right₀ hj' (by decide : 70 ≤ 77))
-    have hh := (right_line χ hJ hC hq ht h).trans hm
-    have hm' := (mul_le_mul_of_nonneg_left hw (by positivity : 0 ≤ J ^ 3)).trans_eq hg
-    have hn : 0 ≤ 1 / J ^ 70 := by positivity
-    linarith only [hl, hh, h69, hm', hn, mul_le_mul_of_nonneg_right hJ hn]
+      rw [sub_re, sub_im]
+      have hsr := hs.trans (inv_le (show n + 4 ≤ 80 by omega))
+      rw [abs_sub_comm] at hsr
+      linarith only [abs_sub_le w.re 1 s.re, hr, hsr, hi]
+    have hrad := hd.trans ((mul_le_mul_of_nonneg_left (inv_le (show 12 ≤ n + 4 by omega))
+      (by norm_num : (0 : ℝ) ≤ 3)).trans hsmall)
+    have hm := hw.trans (move_bound hχ hJ hC hq ht hs hrad)
+    have herr : J ^ 3 * ‖w - s‖ ≤ 3 * (1 / J ^ (n + 1)) := by
+      refine (mul_le_mul_of_nonneg_left hd (by positivity : 0 ≤ J ^ 3)).trans_eq ?_
+      rw [pow_add, pow_succ J n]
+      field_simp
+    refine (inv_le (show n + 1 ≤ 70 by omega)).trans ?_
+    rw [show 1 / J ^ n = J * (1 / J ^ (n + 1)) by rw [pow_succ]; field_simp] at hm
+    have hp : 0 ≤ 1 / J ^ (n + 1) := by positivity
+    linarith only [hm, herr, hp, mul_le_mul_of_nonneg_right hJ hp]
+  by_cases h : χ.IsQuadratic → 1 / J ^ 28 ≤ |s.im|
+  · let x := 1 / J ^ 80
+    have hx : 0 < x := by unfold x; positivity
+    refine transfer 69 (by decide) le_rfl (w := 1 + (x : ℂ) + I * s.im)
+      (right_line χ hJ hC hq ht h) ?_ ?_
+    · simpa [abs_of_pos hx] using (show x ≤ 1 / J ^ 73 from inv_le (by decide : 73 ≤ 80))
+    · simpa using (show 0 ≤ 1 / J ^ 73 by positivity)
   push Not at h
-  have hl := one_div_le_one_div_of_le (show 0 < J ^ 12 by positivity)
-    (pow_le_pow_right₀ hj' (by decide : 12 ≤ 28))
-  have hw : ‖((1 + 1 / J ^ 12 : ℝ) : ℂ) - s‖ ≤ 3 * (1 / J ^ 12) := by
-    refine (norm_le_abs_re_add_abs_im _).trans ?_
-    rw [sub_re, sub_im, ofReal_re, ofReal_im, zero_sub, abs_neg]
-    have hh : |1 + 1 / J ^ 12 - s.re| ≤ 2 * (1 / J ^ 12) := by
-      rw [abs_le]
-      constructor <;> linarith [(abs_le.mp hs).1, (abs_le.mp hs).2, abs_nonneg (s.re - 1)]
-    linarith [h.2]
-  have hm := (he h.1).trans (move_bound hχ hJ hC hq ht hs (hw.trans hsmall))
-  have hg : J ^ 3 * (3 * (1 / J ^ 12)) = 3 * (1 / J ^ 9) := by field_simp
-  have h8 : 1 / J ^ 8 = J * (1 / J ^ 9) := by field_simp
-  have h9 := one_div_le_one_div_of_le (show 0 < J ^ 9 by positivity)
-    (pow_le_pow_right₀ hj' (by decide : 9 ≤ 70))
-  have hm' := (mul_le_mul_of_nonneg_left hw (by positivity : 0 ≤ J ^ 3)).trans_eq hg
-  have hn : 0 ≤ 1 / J ^ 9 := by positivity
-  linarith only [h9, hm, h8, hm', hn, mul_le_mul_of_nonneg_right hJ hn]
+  refine transfer 8 le_rfl (by decide) (he h.1) ?_ ?_
+  · rw [ofReal_re, add_sub_cancel_left, abs_of_pos (by positivity)]
+  · rw [ofReal_im, zero_sub, abs_neg]
+    exact h.2.le.trans (inv_le (by decide))
 
 /-- Let `χ ≠ 1` have modulus `0 < q ≤ exp J`, with `J ≥ 16` and `J ≥ 12 exp(12)`.
 If `χ` is quadratic, assume `‖Lχ(1 + J⁻¹²)‖ ≥ J⁻⁸`. For `2 |Im s| ≤ exp J` and
