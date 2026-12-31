@@ -43,16 +43,11 @@ private theorem pr_union_sets_le {n N₂ N₄ : ℕ} {E : Finset (Sym2 (Fin n))}
   let I₁ : Finset (Finset (Fin n)) := {Z ∈ (univ : Finset (Fin n)).powerset | #Z ≤ N₂}
   let I₂ : Finset (Finset (Sym2 (Fin n))) := {Z ∈ (completeBoard n).powerset | #Z ≤ N₄}
   let I : Finset (Finset (Fin n) × Finset (Sym2 (Fin n)) × ℕ) := I₁ ×ˢ I₂ ×ˢ range (n + 1)
-  have hone : ∀ i ∈ I, pr E ρ (Q i.1 i.2.1 i.2.2) ≤ b := by
-    rintro ⟨X, A, k⟩ hi
-    obtain ⟨h2, h3⟩ := mem_product.mp hi
-    exact hQ X A k (mem_filter.mp h2).2
-  have h2 := pr_exists_card_le h0 h1 I _ hone
+  have h2 := pr_exists_card_le h0 h1 I (fun i => Q i.1 i.2.1 i.2.2) fun i hi =>
+    hQ _ _ _ (mem_filter.mp (mem_product.mp hi).1).2
   refine (pr_mono h0 h1 fun S _ h => ?_).trans (h2.trans ?_)
   · obtain ⟨X, A, k, h3, h4, h5, h6, h7⟩ := h
-    exact ⟨(X, A, k), mem_product.mpr ⟨mem_filter.mpr ⟨mem_powerset.mpr (subset_univ _), h3⟩,
-      mem_product.mpr ⟨mem_filter.mpr ⟨mem_powerset.mpr h4, h5⟩,
-        mem_range.mpr (Nat.lt_succ_of_le h6)⟩⟩, h7⟩
+    exact ⟨(X, A, k), by simp [I, I₁, I₂, h3, h4, h5, Nat.lt_succ_of_le h6], h7⟩
   · gcongr
     have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
     have hcB : 1 ≤ #(completeBoard n) := by
@@ -105,16 +100,11 @@ private theorem pr_midFail_le {n : ℕ} {S₁ : Finset (Sym2 (Fin n))} {m N₃ q
   · obtain ⟨hA, a, W, F, h1, h2, h3, h4, h5⟩ := hG
     have hpool : closingPool n S₁ X = closingPool n (S₁ ∪ A) X := by
       ext e
-      rw [mem_closingPool, mem_closingPool, mem_union]
-      constructor
-      · rintro ⟨⟨h6, h7⟩, h8⟩
-        refine ⟨⟨h6, ?_⟩, h8⟩
-        rintro (h9 | h9)
-        · exact h7 h9
-        · obtain ⟨x, hx, hxe⟩ := hA e h9
-          exact h8 x hxe hx
-      · rintro ⟨⟨h6, h7⟩, h8⟩
-        exact ⟨⟨h6, fun h9 => h7 (.inl h9)⟩, h8⟩
+      simp only [mem_closingPool, mem_union, not_or]
+      refine ⟨fun ⟨⟨h6, h7⟩, h8⟩ => ⟨⟨h6, h7, fun h9 => ?_⟩, h8⟩,
+        fun ⟨⟨h6, h7, _⟩, h8⟩ => ⟨⟨h6, h7⟩, h8⟩⟩
+      obtain ⟨x, hx, hxe⟩ := hA e h9
+      exact h8 x hxe hx
     refine le_trans (pr_mono hρ0 hρ1 fun S _ h => h.2) (le_trans (le_of_eq
       (pr_inter_eq (A := closingPool n S₁ X) (filter_subset _ _) ρ fun C =>
         NiceGraph n ((S₁ ∪ A) ∪ C) X q Δ ∧ (∀ v, #{u | s(v, u) ∈ C} ≤ N₃) ∧
@@ -243,20 +233,16 @@ private theorem packing_of_mid {n T t₀ N₂ N₃ q m κ κ₀ : ℕ} {S₁ S�
   have hsize := hsetup k (by linarith) (by linarith)
   have hHX : ∀ x ∈ X, ∀ u, s(x, u) ∈ S₁ ∪ S₂ → s(x, u) ∈ S₁ ∪ A := by
     intro x hx u h
-    rcases mem_union.mp h with h | h
-    · exact mem_union_left _ h
-    · refine mem_union_right _ ?_
-      rw [hA]; exact mem_pairsTouching.mpr ⟨h, x, hx, Sym2.mem_mk_left _ _⟩
+    simp only [hA, mem_union, mem_pairsTouching] at h ⊢
+    exact h.imp_right fun h => ⟨h, x, hx, Sym2.mem_mk_left _ _⟩
   have hoff : ∀ v ∉ X, 2 * (k : ℝ) + s ≤ #{u | s(v, u) ∈ S₁ ∪ A} := by
     intro v hv
     have h1 : T < #{u | s(v, u) ∈ S₁ ∪ S₂} := by
       rw [hX, mem_lowSet, not_le] at hv; exact hv
     have h2 : #{u | s(v, u) ∈ S₁ ∪ S₂} ≤ #{u | s(v, u) ∈ S₁ ∪ A} + #{u | s(v, u) ∈ S₂} := by
       refine (card_le_card fun u hu => ?_).trans (card_union_le _ _)
-      have h3 := (mem_filter.mp hu).2
-      rcases mem_union.mp h3 with h | h
-      · exact mem_union_left _ (mem_filter.mpr ⟨mem_univ _, mem_union_left _ h⟩)
-      · exact mem_union_right _ (mem_filter.mpr ⟨mem_univ _, h⟩)
+      simp only [mem_union, mem_filter, mem_univ, true_and] at hu ⊢
+      exact hu.imp_left .inl
     have h3 := hdeg₂ v
     obtain ⟨u, hu⟩ := hlow
     have h4 := (hk1 u).trans hu
@@ -273,16 +259,14 @@ private theorem packing_of_mid {n T t₀ N₂ N₃ q m κ κ₀ : ℕ} {S₁ S�
   have hall : ∀ v, 2 * k ≤ #{u | s(v, u) ∈ S₁ ∪ A} := by
     intro v
     by_cases hv : v ∈ X
-    · exact (hk1 v).trans (card_le_card fun u hu => mem_filter.mpr
-        ⟨mem_univ _, hHX v hv u (mem_filter.mp hu).2⟩)
+    · exact (hk1 v).trans (card_le_card (monotone_filter_right _ fun u _ => hHX v hv u))
     · have h1 := hoff v hv
       have h2 : ((2 * k : ℕ) : ℝ) ≤ #{u | s(v, u) ∈ S₁ ∪ A} := by push_cast; linarith
       exact_mod_cast h2
   have hup : ∀ v, (#{u | s(v, u) ∈ S₁ ∪ A} : ℝ) + 1 ≤ 2 * k + 2 * (10 * Y) := by
     intro v
     have h1 : (#{u | s(v, u) ∈ S₁ ∪ A} : ℝ) ≤ #{u | s(v, u) ∈ S₁ ∪ S₂} := by
-      exact_mod_cast card_le_card fun u hu => mem_filter.mpr
-        ⟨mem_univ _, hHG (mem_filter.mp hu).2⟩
+      exact_mod_cast card_le_card (monotone_filter_right _ fun u _ h => hHG h)
     have h2 := (abs_le.mp (hdev v)).2
     linarith
   obtain ⟨U, u1, u2, u3, u4, u5⟩ := hU
@@ -300,12 +284,12 @@ private theorem packing_of_mid {n T t₀ N₂ N₃ q m κ κ₀ : ℕ} {S₁ S�
   · rw [hA]
     exact (card_pairsTouching_le hdeg₂ X).trans
       (Nat.mul_le_mul_right _ hcard)
-  · have h1 : #{u | s(x₀, u) ∈ S₁ ∪ S₂} ≤ #(univ : Finset (Fin n)) := card_filter_le _ _
-    rw [card_univ, Fintype.card_fin] at h1
+  · have h1 := card_le_univ {u | s(x₀, u) ∈ S₁ ∪ S₂}
+    rw [Fintype.card_fin] at h1
     omega
   · rw [hA] at he; exact (mem_pairsTouching.mp he).2
-  · exact (card_le_card fun u hu => mem_filter.mpr
-      ⟨mem_univ _, (mem_inter.mp (mem_filter.mp hu).2).1⟩).trans (hdeg₂ v)
+  · exact (card_le_card (monotone_filter_right _ fun u _ h =>
+      inter_subset_left h)).trans (hdeg₂ v)
   · exact (h.mono (union_subset hHG (inter_subset_left.trans subset_union_right))).hasHamPacking
       (by omega)
 
@@ -317,14 +301,12 @@ private theorem second_density {w n : ℝ} {m : ℕ} (hn : 0 < n) (hw0 : 0 ≤ w
   have h2 : 0 ≤ w / n := by positivity
   have h3 : 0 ≤ 1 - w / n := by linarith
   have h4 : (1 - w / n) ^ (m + 1) ≤ 1 := pow_le_one₀ h3 (by linarith)
-  have h5 : 0 ≤ (1 - w / n) ^ (m + 1) := by positivity
   have h6 := one_add_mul_le_pow (show -2 ≤ -(w / n) by linarith) (m + 1)
-  refine ⟨by linarith, by linarith, ?_⟩
-  have h7 : 1 - (1 - w / n) ^ (m + 1) ≤ (m + 1) * (w / n) := by
-    have h8 : 1 + -(w / n) = 1 - w / n := by ring
-    rw [h8] at h6; push_cast at h6; linarith
-  calc (1 - (1 - w / n) ^ (m + 1)) * n ≤ (m + 1) * (w / n) * n := by gcongr
-    _ = _ := by field_simp
+  rw [← sub_eq_add_neg] at h6
+  push_cast at h6
+  refine ⟨by linarith, by linarith [pow_nonneg h3 (m + 1)], ?_⟩
+  rw [← le_div_iff₀ hn, mul_div_assoc]
+  linarith
 
 /- The densities of the two rounds. -/
 private theorem mid_rounds {n p d w : ℝ} {m : ℕ} (hn : 0 < n) (hd : d = p * n)
@@ -439,39 +421,25 @@ private theorem pr_mid_failure_le {n m q κ κ₀ N₂ N₃ T t₀ L : ℕ} {c :
   obtain ⟨p1, p2, p3, p4, hε1, hνY, hY1, hc₀Y, hm₀Y, hYd, hYd', hYγ, hεδ⟩ := mid_basic hM F
   have hY0 := F.Y0
   have hw0 : 0 ≤ w := by rw [hw]; have := hM.C0; positivity
-  have key := pr_two_rounds_le (E := completeBoard n) (p₁ := p₁) (p₂ := ρ) (b₂ := η) (b₄ := η)
-    (F := fun G => ¬ ∃ x₀, (∀ v, #{u | s(x₀, u) ∈ G} ≤ #{u | s(v, u) ∈ G}) ∧
-      HasHamPacking (SimpleGraph.fromEdgeSet (G : Set (Sym2 (Fin n)))) (#{u | s(x₀, u) ∈ G} / 2))
-    (A₁ := fun G => ¬ MidEvent n G T t₀ N₂ q (l ^ 80) d (8 * Y + 2))
-    (A₂ := fun S₂ => ¬ ∀ v, #{u | s(v, u) ∈ S₂} ≤ N₃)
-    (A₃ := fun G => ¬ ∃ U : ℕ → Finset (Sym2 (Fin n)), U 0 = G ∧
-      (∀ i < m + 1, U (i + 1) ⊆ U i) ∧ IsCorrector n (U 0 \ U 1) (p₁ / 4) (2 * p₁) (48 * l) κ₀ ∧
-      (∀ j < m, MidPiece n (U (j + 1) \ U (j + 1 + 1)) (p₁ / 2 ^ (j + 2)) ε₁ l κ) ∧
-      MidPiece n (U (m + 1)) (p₁ / 2 ^ (m + 1)) ε₁ l κ)
-    (J := fun S₁ S₂ => ∃ (X : Finset (Fin n)) (A : Finset (Sym2 (Fin n))) (k : ℕ), #X ≤ N₂ ∧
-      A ⊆ completeBoard n ∧ #A ≤ N₂ * N₃ ∧ k ≤ n ∧ MidFail n S₁ m N₃ q δ C₁ w (l ^ 80) X A k S₂)
-    hp₁0.le hp₁1 hρ0 hρ1 (fun S₁ hS₁ S₂ hS₂ hF => ?_) (fun S₁ _ => ?_) (fun S₁ _ => ?_)
-  · rw [hp] at key
-    have hF3 := (pr_no_midChain_le (n := n) (κ := κ) (κ₀ := κ₀) hM F hn hln hp₁0 hp₁1 hP1 k1 k2 k3
-      k4).trans (mid_chain_small hl hη hn hnl hm)
-    exact key.trans ((add_le_add hEv (add_le_add le_rfl (add_le_add hF3 le_rfl))).trans
-      (le_of_eq (by ring)))
+  subst hp
+  -- each exceptional event is the one bounded by the estimate supplied for it
+  refine (pr_two_rounds_le hp₁0.le hp₁1 hρ0 hρ1 (fun S₁ hS₁ S₂ hS₂ hF => ?_)
+    (fun S₁ _ => pr_mid_second_degree_le (N₃ := N₃) hnl hρ0 hρ1 ?_ ?_ (hl.small hη (by norm_num)))
+    fun S₁ _ => (pr_union_sets_le (N₄ := N₂ * N₃) (by omega) hρ0 hρ1 (by positivity) _
+      (hfail S₁)).trans ?_).trans
+    ((add_le_add hEv (add_le_add le_rfl (add_le_add ((pr_no_midChain_le hM F hn hln hp₁0 hp₁1 hP1
+      k1 k2 k3 k4).trans (mid_chain_small hl hη hn hnl hm)) le_rfl))).trans (le_of_eq (by ring)))
   · -- without a failure there is a packing
     by_contra hall
     simp only [not_or, not_not] at hall
     obtain ⟨g₁, g₂, g₃, g₄⟩ := hall
     exact hF (packing_of_mid hn hS₁ (hS₂.trans sdiff_subset) g₁ g₂ g₃ hT (by linarith) (by linarith)
       hsetup hX1 g₄)
-  · refine pr_mid_second_degree_le hnl hρ0 hρ1 ?_ ?_ (hl.small hη (by norm_num))
-    · have h5 : 6 * l * ((m : ℝ) + 1) ≤ ((N₃ : ℝ) + 1) * (m + 1) := F.m2.trans k6
-      exact le_of_mul_le_mul_right h5 (by positivity)
-    · have hw2 := F.w2
-      rw [← hw] at hw2
-      have h6 := le_of_mul_le_mul_right (hw2.trans k6) (by positivity)
-      linarith
-  · refine (pr_union_sets_le (by omega) hρ0 hρ1 (by positivity) _ fun X A k hX =>
-      hfail S₁ X A k hX).trans ?_
-    rw [hw]
+  · exact le_of_mul_le_mul_right (F.m2.trans k6) (by positivity)
+  · have hw2 := F.w2
+    rw [← hw] at hw2
+    linarith [le_of_mul_le_mul_right (hw2.trans k6) (by positivity)]
+  · rw [hw]
     exact mid_union_small hη hl hc₁ hM.C0 hnl hd hN₂ hN₃ hm
 
 open Filter Topology unitInterval in
