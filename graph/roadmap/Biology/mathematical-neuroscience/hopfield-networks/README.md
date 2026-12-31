@@ -7,6 +7,7 @@
 - [Asymptotic independence of row-sum violations in the outer-product Hopfield memory](hopfield-row-sum-violations-asymptotic-independence.md)
 - [Stability of one stored pattern near n/(2 ln n) patterns in the Hopfield associative memory](hopfield-single-pattern-stability-threshold.md)
 - [Stability of all stored patterns near n/(4 ln n) patterns in the Hopfield associative memory](hopfield-all-patterns-stability-threshold.md)
+- [Overlaps of random sign patterns](overlaps-of-random-sign-patterns.md)
 - [Converse capacity bounds for the Hopfield associative memory](hopfield-capacity-converse-bounds.md)
 - [Direct attraction of Hamming spheres around stored patterns in the Hopfield associative memory](hopfield-direct-attraction-of-hamming-spheres.md)
 - [Cohen–Grossberg Lyapunov function for competitive networks](cohen-grossberg-theorem-global-lyapunov-function-and-convergence-for-s.md)

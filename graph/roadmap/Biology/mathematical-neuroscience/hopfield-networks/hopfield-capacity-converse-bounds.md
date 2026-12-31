@@ -13,10 +13,10 @@ McEliece, Posner, Rodemich and Venkatesh (1987) state the following converses. L
 
 ## Proof depends on
 
-- [Stability of one stored pattern near n/(2 ln n) patterns in the Hopfield associative memory](hopfield-single-pattern-stability-threshold.md)
-- [Stability of all stored patterns near n/(4 ln n) patterns in the Hopfield associative memory](hopfield-all-patterns-stability-threshold.md)
-- [Probability of a row-sum violation in the outer-product Hopfield memory](hopfield-row-sum-violation-probability.md)
-- [Asymptotic independence of row-sum violations in the outer-product Hopfield memory](hopfield-row-sum-violations-asymptotic-independence.md)
+- [Row sums of the outer-product Hopfield matrix as sums of independent signs](hopfield-outer-product-row-sums-as-sign-sums.md)
+- [Overlaps of random sign patterns](overlaps-of-random-sign-patterns.md)
+- [A sharp lower bound for the tail of a weighted sum of signs](../../../Probability/concentration-inequalities/lower-bound-for-the-tail-of-a-weighted-sum-of-signs.md)
+- [Exponential moment of a Rademacher sum](../../../ComputerScience/machine-learning/generalization-bounds-and-concentration/rademacher-complexity/average-exp-sign-corr-le.md), for the upper bounds of tails
 
 ## Remarks
 
@@ -24,9 +24,9 @@ Other pages state these related results. Below the thresholds, [Retrieval below 
 
 ## Expansion
 
-1. Pattern counts just above each threshold: the source's proof takes the Big Theorem with a parameter $t$ that grows with $n$ ($t = n^{\eta}$ for the first statement, $t = n^{2\eta}$ for the second) instead of a fixed $t$; this needs the row-sum lemmas with the matching uniformity in $t$.
-2. All larger pattern counts: a comparison between different numbers of patterns, in a form valid for both parities of $n$, replacing the source's remark after Lemma 1 that more patterns make row-sum violations more likely.
-3. The two statements above.
+A proof for all pattern counts above the thresholds at once needs the two pages on overlaps and on the tail of a weighted sum of signs, listed above, and no further steps need pages. The statements for one $\eta$ imply those for every greater one, so let $\eta\le1/2$. The proof looks only at about $n^{1-\eta/6}$ rows, and in the second statement at as many patterns, and it takes the coordinates in the other rows as given. Only the truncated noise events of the chosen rows, in which the row sums run over the other rows alone, are then independent. The full row sums of two chosen rows share terms; a separate bound shows that the part of the row sums inside the chosen rows is small.
+
+The source's proof is different. It takes the theorems on [one stored pattern](hopfield-single-pattern-stability-threshold.md) and on [all stored patterns](hopfield-all-patterns-stability-threshold.md) with a parameter $t$ that grows with $n$ ($t = n^{\eta}$ for the first statement, $t = n^{2\eta}$ for the second) instead of a fixed $t$, which needs the lemmas on the [probability](hopfield-row-sum-violation-probability.md) and the [asymptotic independence](hopfield-row-sum-violations-asymptotic-independence.md) of row-sum violations with the matching uniformity in $t$, and it reaches larger pattern counts by the remark after Lemma 1 that more patterns make row-sum violations more likely. It remains to compare the two statements with the places cited below.
 
 ## Sources
 

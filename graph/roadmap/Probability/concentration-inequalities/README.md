@@ -15,6 +15,7 @@ Non-asymptotic tail and moment bounds: Hoeffding, Azuma, McDiarmid, Kim–Vu, Ta
 - [Sub-exponential variables and Bernstein's inequality](sub-exponential-variables-and-bernstein-s-inequa/README.md)
 - [Khintchine inequality](khintchine-inequality.md)
 - [The Paley–Zygmund inequality](paley-zygmund.md)
+- [A sharp lower bound for the tail of a weighted sum of signs](lower-bound-for-the-tail-of-a-weighted-sum-of-signs.md)
 - [Talagrand's transport inequality for the Gaussian measure](talagrand-std-gaussian.md)
 - [Transport-cost inequalities](transport-cost-inequalities/README.md)
 - [Haar concentration on the special orthogonal groups](haar-concentration-on-special-orthogonal-groups.md)
