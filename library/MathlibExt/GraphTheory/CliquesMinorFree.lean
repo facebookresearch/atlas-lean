@@ -80,16 +80,16 @@ private lemma grow_branch (s : Finset V) (hs : s.Nonempty) (q : ℕ) (hq : 0 < q
   let cover (b : Finset V) := s.filter fun y ↦ y ∈ b ∨ ∃ z ∈ b, G.Adj z y
   let good (b : Finset V) := (G.induce (b : Set V)).Connected ∧
     #s + q * #b ≤ #(cover b) + q * q + q
+  have hnear {b z} (hz : z ∈ b) : nbr G s z ⊆ cover b := fun y hy ↦
+    mem_filter.mpr ⟨(mem_filter.mp hy).1, .inr ⟨z, hz, (mem_filter.mp hy).2⟩⟩
   obtain ⟨x, hx⟩ := hs
   have hstart : {x} ∈ s.powerset.filter good := by
-    have hsub : nbr G s x ⊆ cover {x} := fun y hy ↦
-      mem_filter.mpr ⟨(mem_filter.mp hy).1, .inr ⟨x, by simp, (mem_filter.mp hy).2⟩⟩
     refine mem_filter.mpr ⟨mem_powerset.mpr (singleton_subset_iff.mpr hx), ?_, ?_⟩
     · rw [coe_singleton]
       exact Connected.of_subsingleton
     · rw [card_singleton, mul_one]
       have := hm x hx
-      have := card_le_card hsub
+      have := card_le_card (hnear (mem_singleton_self x))
       omega
   obtain ⟨b, hb, hmax⟩ := exists_max_image _ card ⟨_, hstart⟩
   obtain ⟨hbs, hc, hsize⟩ := mem_filter.mp hb
@@ -105,40 +105,25 @@ private lemma grow_branch (s : Finset V) (hs : s.Nonempty) (q : ℕ) (hq : 0 < q
     exact ⟨hyb, (mem_filter.mp hyc).2.resolve_left hyb⟩
   refine ⟨b, r, hc, mem_powerset.mp hbs, ?_, sdiff_subset.trans hcs, fun _ hy ↦ hr hy, ?_⟩
   · obtain ⟨z, hz⟩ := hc.nonempty
-    have hz' : z ∈ s := mem_powerset.mp hbs hz
-    by_contra hn
-    have hsub : nbr G s z ⊆ b := by
-      intro w hw
-      by_contra hnw
-      exact hn ⟨w, mem_sdiff.mpr ⟨mem_filter.mpr
-        ⟨(mem_filter.mp hw).1, .inr ⟨z, hz, (mem_filter.mp hw).2⟩⟩, hnw⟩⟩
-    have := card_le_card hsub
-    have := hd z hz'
+    refine sdiff_nonempty.mpr fun hn ↦ ?_
+    have := card_le_card ((hnear hz).trans hn)
+    have := hd z (mem_powerset.mp hbs hz)
     omega
   · intro y hy
     obtain ⟨hyb, z, hz, hzy⟩ := hr hy
     have hys := hcs (mem_sdiff.mp hy).1
     have hnew : #(nbr G s y \ cover b) < q := by
       by_contra! hmany
-      have hcov : cover b ∪ nbr G s y ⊆ cover (insert y b) := by
-        intro w hw
-        rcases mem_union.mp hw with hw | hw
-        · obtain ⟨hws, hw⟩ := mem_filter.mp hw
-          refine mem_filter.mpr ⟨hws, ?_⟩
-          rcases hw with hw | ⟨v, hv, hvw⟩
-          · exact .inl (mem_insert_of_mem hw)
-          · exact .inr ⟨v, mem_insert_of_mem hv, hvw⟩
-        · exact mem_filter.mpr ⟨(mem_filter.mp hw).1,
-            .inr ⟨y, mem_insert_self .., (mem_filter.mp hw).2⟩⟩
+      have hcov : nbr G s y ∪ cover b ⊆ cover (insert y b) :=
+        union_subset (hnear (mem_insert_self ..)) (monotone_filter_right s fun _ _ hw ↦
+          hw.imp mem_insert_of_mem fun ⟨v, hv, hvw⟩ ↦ ⟨v, mem_insert_of_mem hv, hvw⟩)
       have hg : insert y b ∈ s.powerset.filter good := by
         refine mem_filter.mpr ⟨mem_powerset.mpr (insert_subset hys (mem_powerset.mp hbs)), ?_, ?_⟩
         · rw [coe_insert, ← Set.union_singleton]
           exact connected_induce_union hc.preconnected
             (show (G.induce {y}).Connected from Connected.of_subsingleton).preconnected hz rfl hzy
         · have := card_le_card hcov
-          have hu := card_union_add_card_inter (cover b) (nbr G s y)
-          rw [inter_comm] at hu
-          have := card_sdiff_add_card_inter (nbr G s y) (cover b)
+          have := card_sdiff_add_card (nbr G s y) (cover b)
           rw [card_insert_of_notMem hyb, Nat.mul_add, mul_one]
           omega
       have hle := hmax _ hg
@@ -247,13 +232,11 @@ private lemma induce_minor {V : Type} [Finite V] (G : SimpleGraph V) (s : Set V)
 private lemma low_degree {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (hn : 0 < Nat.card V) (k : ℕ) (he : Nat.card G.edgeSet ≤ k * Nat.card V) :
     ∃ x, G.degree x ≤ 2 * k := by
-  rw [Nat.card_eq_fintype_card] at hn
   rw [Nat.card_eq_fintype_card, ← edgeFinset_card, Nat.card_eq_fintype_card] at he
-  by_contra! hh
-  have hl : ∑ _ : V, 2 * k < ∑ x, G.degree x :=
-    sum_lt_sum_of_nonempty (card_pos.mp (by simpa using hn)) (fun x _ ↦ hh x)
-  rw [sum_const, card_univ, smul_eq_mul, G.sum_degrees_eq_twice_card_edges] at hl
-  nlinarith
+  have := (Nat.card_pos_iff.mp hn).1
+  obtain ⟨x, -, hx⟩ := exists_le_of_sum_le (f := (G.degree ·)) (g := fun _ ↦ 2 * k) univ_nonempty
+    (by rw [G.sum_degrees_eq_twice_card_edges, sum_const, card_univ, smul_eq_mul]; linarith)
+  exact ⟨x, hx⟩
 
 private lemma edge_bound {t : ℕ} (ht : 0 < t) (A : FinGraph.{0})
     (h : ¬IsMinor (cliqueFinGraph t) A) :
@@ -261,11 +244,8 @@ private lemma edge_bound {t : ℕ} (ht : 0 < t) (A : FinGraph.{0})
   classical
   let _ := Fintype.ofFinite A.V
   by_contra! he
-  have hp : 0 < Nat.card A.G.edgeSet := by omega
-  obtain ⟨u, v, huv⟩ := ne_bot_iff_exists_adj.mp (show A.G ≠ ⊥ by
-    intro ha
-    simp [ha] at hp)
-  have hn : 0 < Nat.card A.V := Nat.card_pos_iff.mpr ⟨⟨u⟩, inferInstance⟩
+  obtain ⟨⟨e, _⟩⟩ := (Nat.card_pos_iff.mp (Nat.zero_lt_of_lt he)).1
+  have hn : 0 < Nat.card A.V := Nat.card_pos_iff.mpr ⟨⟨e.out.1⟩, inferInstance⟩
   let k := (Nat.card A.G.edgeSet - 1) / Nat.card A.V
   have hk : 64 * t ^ 2 ≤ k := (Nat.le_div_iff_mul_le hn).mpr (by omega)
   have hlo : k * Nat.card A.V < Nat.card A.G.edgeSet := by
@@ -278,10 +258,7 @@ private lemma edge_bound {t : ℕ} (ht : 0 < t) (A : FinGraph.{0})
   by_cases hz : A.G.degree x = 0
   · let S := ({x} : Set A.V)ᶜ
     let J : FinGraph := ⟨S, A.G.induce S⟩
-    have hlt : Nat.card J.V < Nat.card A.V := by
-      change Nat.card S < Nat.card A.V
-      rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-      exact Fintype.card_subtype_lt (x := x) (by simp [S])
+    have hlt : Nat.card J.V < Nat.card A.V := Finite.card_subtype_lt (x := x) (by simp [S])
     have hi := edge_bound ht J (fun hh ↦ h (hh.trans (induce_minor A.G S)))
     have heq : Nat.card J.G.edgeSet = Nat.card A.G.edgeSet := by
       change Nat.card (A.G.induce ({x} : Set A.V)ᶜ).edgeSet = _
@@ -300,12 +277,8 @@ private lemma edge_bound {t : ℕ} (ht : 0 < t) (A : FinGraph.{0})
     rw [card_neighborFinset_eq_degree]; omega)
   have hs := degree_sq A.G h _ hne k (by
     intro y hy
-    refine (hall y ((A.G.mem_neighborFinset x y).mp hy)).trans ?_
-    rw [Nat.card_eq_fintype_card, ← Set.toFinset_card]
-    apply card_le_card
-    intro z hz'
-    obtain ⟨hxz, hyz⟩ := A.G.mem_commonNeighbors.mp (Set.mem_toFinset.mp hz')
-    exact mem_filter.mpr ⟨(A.G.mem_neighborFinset _ _).mpr hxz, hyz⟩)
+    refine (hall y ((A.G.mem_neighborFinset x y).mp hy)).trans_eq (Nat.subtype_card _ fun z ↦ ?_)
+    simp [nbr, mem_commonNeighbors])
   rw [card_neighborFinset_eq_degree] at hs
   have hk2 : 2 ≤ k := by nlinarith
   have hle := hs.trans (Nat.mul_le_mul_left _ (show A.G.degree x - k ≤ 2 * k by omega))
@@ -324,14 +297,12 @@ private lemma sparse_vertex {V : Type} [Finite V] (G : SimpleGraph V) [Decidable
     exact card_pos.mpr hs
   have he := edge_bound ht ⟨S, G.induce S⟩ (fun hh ↦ h (hh.trans (induce_minor G S)))
   obtain ⟨x, hx⟩ := low_degree (G.induce S) hp (64 * t ^ 2) he
-  have hle : #(nbr G s x) ≤ (G.induce S).degree x := by
-    rw [← card_neighborFinset_eq_degree,
-      ← card_map (Function.Embedding.subtype (fun y ↦ y ∈ S))]
-    apply card_le_card
-    intro y hy
-    obtain ⟨hys, hxy⟩ := mem_filter.mp hy
-    exact mem_map.mpr ⟨⟨y, hys⟩, (mem_neighborFinset _ _ _).mpr hxy, rfl⟩
-  exact ⟨x, x.property, hle.trans (by omega)⟩
+  have hle : #(nbr G s x) = (G.induce S).degree x := by
+    rw [← card_neighborFinset_eq_degree, ← card_map (Function.Embedding.subtype (· ∈ S))]
+    congr 1
+    ext y
+    simp [nbr, S, and_comm]
+  exact ⟨x, x.property, hle.trans_le (by omega)⟩
 
 end
 
@@ -461,39 +432,23 @@ private lemma family_empty : family G ∅ = {∅} := by
 
 private lemma count_univ [Fintype V] : numCliques G + 1 = #(family G univ) := by
   classical
-  have he : ∅ ∈ family G univ := (mem_family G).mpr ⟨empty_subset _, by
-    rw [coe_empty]; exact isClique_empty⟩
-  have heq : numCliques G = #((family G univ).erase ∅) := by
-    unfold numCliques
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    congr 1
-    ext a
-    simp [mem_family, nonempty_iff_ne_empty]
-  rw [heq, card_erase_add_one he]
+  have heq : numCliques G = #((family G univ).erase ∅) :=
+    Nat.subtype_card _ fun a ↦ by simp [mem_family, nonempty_iff_ne_empty]
+  rw [heq, card_erase_add_one (by simp [mem_family])]
 
 private lemma split_family [DecidableRel G.Adj] [DecidableEq V] (s : Finset V) (x : V) :
     (#(family G s) : ℝ) ≤ #(family G (s.erase x)) + (#(family G (nbr G s x)) : ℝ) := by
-  have ha : #{a ∈ family G s | x ∈ a} ≤ #(family G (nbr G s x)) := by
-    apply card_le_card_of_injOn (fun a ↦ a.erase x)
-    · intro a ha
-      obtain ⟨ha, hx⟩ := mem_filter.mp ha
-      obtain ⟨has, hc⟩ := (mem_family G).mp ha
-      refine (mem_family G).mpr ⟨?_, hc.subset (by exact erase_subset x a)⟩
-      intro y hy
+  have hsub : family G s ⊆ family G (s.erase x) ∪ (family G (nbr G s x)).image (insert x) := by
+    intro a ha
+    obtain ⟨has, hc⟩ := (mem_family G).mp ha
+    by_cases hx : x ∈ a
+    · refine mem_union_right _ (mem_image.mpr ⟨a.erase x, (mem_family G).mpr
+        ⟨fun y hy ↦ ?_, hc.subset (by exact erase_subset x a)⟩, insert_erase hx⟩)
       obtain ⟨hyx, hya⟩ := mem_erase.mp hy
       exact mem_filter.mpr ⟨has hya, (G.isClique_iff.mp hc) hx hya hyx.symm⟩
-    · intro a ha b hb hab
-      exact (insert_erase (mem_filter.mp ha).2).symm.trans
-        ((congrArg (insert x) hab).trans (insert_erase (mem_filter.mp hb).2))
-  have hb : #{a ∈ family G s | x ∉ a} ≤ #(family G (s.erase x)) := by
-    apply card_le_card
-    intro a ha
-    obtain ⟨ha, hx⟩ := mem_filter.mp ha
-    obtain ⟨has, hc⟩ := (mem_family G).mp ha
-    exact (mem_family G).mpr ⟨fun y hy ↦ mem_erase.mpr ⟨fun e ↦ hx (e ▸ hy), has hy⟩, hc⟩
-  have he := card_filter_add_card_filter_not (s := family G s) (fun a ↦ x ∈ a)
-  exact_mod_cast (show #(family G s) ≤ #(family G (s.erase x)) + #(family G (nbr G s x)) by
-    omega)
+    · exact mem_union_left _ ((mem_family G).mpr ⟨subset_erase.mpr ⟨has, hx⟩, hc⟩)
+  exact_mod_cast (card_le_card hsub).trans
+    ((card_union_le _ _).trans (Nat.add_le_add_left card_image_le _))
 
 variable [Finite V] {t : ℕ}
 
