@@ -77,10 +77,16 @@ theorem rademacherComplexity_marginCosts_convexHull_le {B : Set (Fin n → ℝ)}
 in between. -/
 noncomputable def ramp (θ u : ℝ) : ℝ := min 1 (max 0 (1 - u / θ))
 
-private theorem ramp_nonneg (θ u : ℝ) : 0 ≤ ramp θ u :=
+/-- **The ramp cost is nonnegative** for all real $\theta$ and $u$.
+
+Source: derived here. -/
+theorem ramp_nonneg (θ u : ℝ) : 0 ≤ ramp θ u :=
   le_min zero_le_one (le_max_left _ _)
 
-private theorem ramp_le_one (θ u : ℝ) : ramp θ u ≤ 1 := min_le_left _ _
+/-- **The ramp cost is at most $1$** for all real $\theta$ and $u$.
+
+Source: derived here. -/
+theorem ramp_le_one (θ u : ℝ) : ramp θ u ≤ 1 := min_le_left _ _
 
 /-- **The ramp dominates the zero-one loss**: `1[u ≤ 0] ≤ ρ_θ(u)` for `θ > 0`. -/
 theorem indicator_le_ramp {θ : ℝ} (hθ : 0 < θ) (u : ℝ) :
