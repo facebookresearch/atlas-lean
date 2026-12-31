@@ -14,6 +14,7 @@ Uniformly hyperbolic smooth flows on closed manifolds, contact Anosov flows, can
 - [Livšic cohomological theorem for Hölder observables](holder-livsic-cohomological-theorem.md)
 - [Smooth Livšic regularity theorem](smooth-livsic-theorem.md)
 - [Strong and weak foliations of an Anosov flow](strong-and-weak-foliations-of-an-anosov-flow.md)
-- [Absolute continuity of strong holonomies of an Anosov flow](absolute-continuity-of-strong-holonomies.md)
+- [Uniform weak-leaf volume distortion at stable returns](uniform-weak-leaf-volume-distortion-at-stable-returns.md)
+- [Null sets under both strong holonomies](null-sets-under-both-strong-holonomies.md)
 - [Restrictions of the contact form and its derivative to Anosov leaves](contact-form-on-strong-and-weak-leaves.md)
 - [Ergodicity of volume-preserving Anosov flows and mixing of contact Anosov flows](volume-ergodicity-and-contact-mixing.md)
