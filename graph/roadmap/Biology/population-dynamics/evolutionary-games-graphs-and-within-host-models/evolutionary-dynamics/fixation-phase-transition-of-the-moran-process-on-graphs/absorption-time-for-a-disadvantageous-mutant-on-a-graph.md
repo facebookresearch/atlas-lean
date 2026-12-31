@@ -13,8 +13,7 @@ In particular $\mathbb{E}[\tau] \le \dfrac{n(n-1)^2}{1-r}$ if the process starts
 
 ## Expansion
 
-A good expansion links pages for the expected absorption time as the least nonnegative solution of its first-step
-equations.
+- Formalize the statement.
 
 ## Depends on
 
@@ -23,8 +22,11 @@ equations.
 
 ## Proof depends on
 
-- [Expected one-step change of the degree potential in the birth-death Moran process](../../moran-processes-and-fixation-on-graphs/moran-fixation-on-undirected-graphs/sum-transition-matrix-mul-potential.md)
-- [Additive drift theorem](../../../../../Probability/markov-chains/foster-lyapunov-criteria/expected-hitting-time-le-of-drift.md)
+- [Expected one-step change of the degree potential in the birth-death Moran process](../../moran-processes-and-fixation-on-graphs/moran-fixation-on-undirected-graphs/sum-transition-matrix-mul-potential.md), for the expected change $\frac{r-1}{n+(r-1)|S|}\,\mathrm{Dr}(S,V\setminus S)$ of $\varphi(S)=\sum_{v\in S}1/\deg v$ in one step.
+- [Additive drift theorem](../../../../../Probability/markov-chains/foster-lyapunov-criteria/expected-hitting-time-le-of-drift.md), with $A=\{\emptyset,V\}$, $g=\varphi\ge0$ and $c=(1-r)/(n\Delta^2)$, for the bound $\varphi(S)/c$ on the tail sum.
+- [First-step recursion outside a set](../../../../../Probability/markov-chains/foster-lyapunov-criteria/hitting-survival.md), [Finite-horizon law of a Markov chain with transition rewards](../../../../../Probability/markov-chains/finite-dimensional-distributions-of-markov-chain/path-law.md) and [Tail-sum formula for a random time](../../../../../Probability/hypothesis-testing/sequential-tests-and-quickest-change-detection/lintegral-enat-eq-tsum.md), for identifying the tail sum with $\mathbb E_S[\tau]$: the path-law page reads entry $(T,S)$ for a move from $S$ to $T$, so it is applied to the transpose $P^{\top}$ with reward law $\delta_0$, keeping the state coordinates, while $P$ itself is unchanged in the drift and the survival recursion; conditioning on the first step in that path law gives $\Pr_S(\tau>t+1)=\sum_TP(S,T)\Pr_T(\tau>t)$ for $S\notin A$, so by induction on $t$ the recursion is $\Pr_S(\tau>t)$; each event $\{\tau>t\}$ is a finite union of cylinder sets on the finite state space, hence measurable; and the expectation of $\tau$ is the sum of these probabilities.
+- [An edge leaves every nonempty proper vertex set of a preconnected graph](../../../../../GraphTheory/paths-cycles-connectivity/reachability-and-connectedness/exists-adj-of-mem-of-not-mem.md), for an edge between $S$ and $V\setminus S$ when $\emptyset\ne S\ne V$.
+- Each row of the transition matrix sums to $1$ for positive fitness when every vertex has a neighbour, as $\sum_v q(u,v)=1$ for each $u$ and the reproducer weights sum to $1$ (plain text; Mathlib, `Finset.sum_comm`, `Finset.sum_div`); in a connected graph on $n\ge2$ vertices $1\le\deg v\le\Delta\le n-1$ (plain text; Mathlib, `SimpleGraph.Preconnected.degree_pos_of_nontrivial`, `SimpleGraph.degree_le_maxDegree`, `SimpleGraph.degree_lt_card_verts`); and $\mathrm{Dr}(S,V\setminus S)\ge1/\Delta^2$, as one of its nonnegative terms is $1/(\deg x\deg y)\ge1/\Delta^2$ (plain text; Mathlib, `Finset.single_le_sum`, `one_div_le_one_div_of_le`).
 
 ## Sources
 
