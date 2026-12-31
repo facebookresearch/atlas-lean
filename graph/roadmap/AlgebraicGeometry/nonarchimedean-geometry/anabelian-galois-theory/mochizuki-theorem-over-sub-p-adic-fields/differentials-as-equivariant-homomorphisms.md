@@ -1,7 +1,7 @@
 # Differentials on a $p$-adic curve as Galois-equivariant homomorphisms to $C(1)$
 
 Let $K$, $G_K$ and $C$ be as in the
-[Hodge–Tate decomposition of the first cohomology of a curve](hodge-tate-decomposition-for-curves.md): $K$ is a
+[degree-one Hodge–Tate extension of a smooth proper curve](the-degree-one-hodgetate-extension-of-a-smooth-proper-curve.md): $K$ is a
 $p$-adic field and $C$ the completion of an algebraic closure. Let $X$ be a smooth proper geometrically connected curve
 over $K$, let $\Pi_X^{(p)}$ be its [geometrically pro-$p$ étale fundamental group](geometrically-pro-p-fundamental-group.md),
 and let $\operatorname{Hom}_{G_K}(\Delta_X^{(p)}, C(1))$ be the $K$-vector space of continuous homomorphisms
@@ -30,12 +30,12 @@ which is injective, and which is $f^*$ when $\varphi$ is induced by $f$.
 ## Depends on
 
 - [Geometrically pro-$p$ étale fundamental group](geometrically-pro-p-fundamental-group.md)
-- [Hodge–Tate decomposition of the first cohomology of a curve](hodge-tate-decomposition-for-curves.md), for the setting
+- [The degree-one Hodge–Tate extension of a smooth proper curve](the-degree-one-hodgetate-extension-of-a-smooth-proper-curve.md), for the setting
 - [Cyclotomic character and Tate twists](../../../../NumberTheory/algebraic-number-theory/galois-representations/cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for $C(1)$
 
 ## Proof depends on
 
-- [Hodge–Tate decomposition of the first cohomology of a curve](hodge-tate-decomposition-for-curves.md)
+- [Unique natural splitting of the two curve weights](unique-natural-splitting-of-the-two-curve-weights.md)
 - [Tate–Sen theorem on the Galois cohomology of C(i)](../../../../NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/tate-sen-theorem.md),
   for $C^{G_K} = K$ and $C(1)^{G_K} = 0$, which leave the differentials as the invariants of the decomposition
   twisted by $C(1)$

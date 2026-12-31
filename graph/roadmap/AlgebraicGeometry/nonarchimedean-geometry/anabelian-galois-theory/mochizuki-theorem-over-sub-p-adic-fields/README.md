@@ -22,7 +22,8 @@ differentials of a curve from its fundamental group, and is then extended to cur
 
 ## Curves over finite extensions of the p-adic numbers
 
-- [Hodge–Tate decomposition of the first cohomology of a curve](hodge-tate-decomposition-for-curves.md)
+- [The degree-one Hodge–Tate extension of a smooth proper curve](the-degree-one-hodgetate-extension-of-a-smooth-proper-curve.md)
+- [Unique natural splitting of the two curve weights](unique-natural-splitting-of-the-two-curve-weights.md)
 - [Differentials on a $p$-adic curve as Galois-equivariant homomorphisms to $C(1)$](differentials-as-equivariant-homomorphisms.md)
 - [An open homomorphism of $p$-adic curve groups is geometric at the generic point](open-homomorphisms-are-geometric-at-the-generic-point.md)
 - [Mochizuki's theorem for hyperbolic curves over a finite extension of $\mathbb{Q}_p$](mochizuki-theorem-over-p-adic-local-fields.md)
