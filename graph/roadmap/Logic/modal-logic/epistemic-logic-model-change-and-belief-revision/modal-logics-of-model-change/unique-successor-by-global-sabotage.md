@@ -15,11 +15,14 @@ if and only if there is exactly one $u\in W$ with $(w,u)\in R$ and $u\in V(s)$. 
 
 ## Proof depends on
 
-- [Delete rel](delete-rel.md)
+- [Delete rel](delete-rel.md): after deleting $(v,u')$, a pair is an edge exactly when it was one and differs from $(v,u')$.
+- [Update valuation](update-valuation.md): deleting an edge leaves the valuation unchanged, so $s$ holds at the same worlds.
+- [Semantics of possibility](../../kripke-semantics/satisfies-dia.md): $\Diamond s$ holds at $w$ exactly when some $R$-successor of $w$ satisfies $s$.
+- The atom, negation and conjunction clauses of satisfaction in the relation-changing language (main, the clauses of `Cslib.Modal.RelationChanging.Formula.Satisfies`), and equality of ordered pairs componentwise, $(w,x)=(v,u')$ iff $w=v$ and $x=u'$ (Mathlib, `Prod.mk_inj`).
 
 ## Expansion
 
-A good expansion proves the two directions from the clause for the deletion of an edge, and separately that the deleted edge is unique.
+- Formalize the characterization of a unique successor with a given letter by global sabotage.
 
 ## Sources
 
