@@ -15,10 +15,10 @@ import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameRows
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # NP membership for two multipurpose machines with chains and unit times
@@ -30,8 +30,10 @@ The table need not be complete: the verifier uses it only to discard arcs with a
 vertex before testing uniqueness of predecessors and successors. The full transitive closure
 suffices for completeness.
 
-Only the schedule part of the certificate must use canonical numbers, so that counting equal
-frames detects collisions. Input numbers, including arc endpoints, are compared by decoded value.
+The NP verifier checks the decoded schedule and table. On decodable instances and certificates,
+`checkRaw` tests the same conditions and additionally requires the schedule to be canonically
+encoded, so that counting equal frames detects collisions. Its polynomial-time implementation
+therefore works on the canonical encodings of the typed verifier's inputs.
 -/
 
 @[expose] public section
@@ -349,10 +351,6 @@ private def uniqueTest (S : Bits) : Bool :=
     all2 rowTest (afterFrame data) (firstFrame data) S && uniqueTest S &&
     allF arcTest S E && allF justifyTest c (afterFrame w) && allF forksTest c E
 
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := Inst) q.1).isSome && (bitDecode (α := Pairs × Pairs) q.2).isSome &&
-    checkRaw q.1 q.2
-
 /-! ### Relating the raw checks to decoded data -/
 
 private theorem all_spec {α : Type} [BitstringEncoding α] {P : Bits → Bits → Bool}
@@ -465,14 +463,12 @@ private theorem canonical_iff {p : Bits} {n : ℕ} (h : bitDecode p = some n) :
 private theorem canonical_pair {p : Bits} {e : ℕ × ℕ} (h : bitDecode p = some e) :
     (canonical (firstFrame p) && canonical (afterFrame p)) = true ↔ p = bitEncode e := by
   obtain ⟨a, b, rfl, ha, hb⟩ := decoded_pair_parts h
-  rw [Bool.and_eq_true, firstFrame_delimit, afterFrame_delimit, canonical_iff ha, canonical_iff hb]
+  rw [Bool.and_eq_true, firstFrame_delimit, afterFrame_delimit, canonical_iff ha, canonical_iff hb,
+    PolyRaw.encode_prod e]
   constructor
-  · rintro ⟨rfl, rfl⟩
-    rfl
+  · rintro ⟨rfl, rfl⟩; rfl
   · intro he
-    change delimit a ++ b = delimit (bitEncode e.1) ++ bitEncode e.2 at he
-    exact ⟨by simpa only [firstFrame_delimit] using congrArg firstFrame he,
-      by simpa only [afterFrame_delimit] using congrArg afterFrame he⟩
+    simpa only [undelimit_delimit, Option.some.injEq, Prod.mk.injEq] using congrArg undelimit he
 
 private theorem uniqueTest_iff {s : Bits} {S : Pairs} (hs : bitDecode s = some S) :
     uniqueTest s = true ↔ s = bitEncode S ∧ S.Nodup := by
@@ -486,36 +482,16 @@ private theorem uniqueTest_iff {s : Bits} {S : Pairs} (hs : bitDecode s = some S
     | nil => simp
     | cons he _ ih => simp only [List.forall_mem_cons, canonical_pair he, ih, List.map_cons,
         List.cons.injEq]
-  have hbits : ∀ L : Pairs, ((L.map bitEncode).map delimit).flatten = bitEncode L := by
-    intro L
-    induction L with
-    | nil => rfl
-    | cons a l ih => rw [List.map_cons, List.map_cons, List.flatten_cons, ih]; rfl
-  have hcount : (∀ p ∈ bs, (decide (2 ≤ bs.count p) == false) = true) ↔ bs.Nodup := by
-    simp only [beq_iff_eq, decide_eq_false_iff_not, List.nodup_iff_count_eq_one]
-    exact forall_congr' fun p => forall_congr' fun hp => by
-      have := List.count_pos_iff.mpr hp
-      omega
-  have hraw := blocks_decode_sound hb
+  have hblocks : bs = S.map bitEncode ↔ s = bitEncode S := by
+    constructor
+    · rintro rfl
+      exact blocks_decode_sound hb
+    · intro he
+      rw [he, PolyRaw.encode_list, undelimitBlocks_flatten_delimit] at hb
+      exact (Option.some.inj hb).symm
   rw [uniqueTest, Bool.and_eq_true]
-  simp only [allF, FrameCount.countCheck, hb, List.all_eq_true,
-    List.length_cons, List.length_nil, hcanon, hcount]
-  constructor
-  · rintro ⟨rfl, hd⟩
-    exact ⟨hraw.trans (hbits S), hd.of_map bitEncode⟩
-  · rintro ⟨he, hd⟩
-    have hblocks : ∀ L : Pairs, undelimitBlocks (bitEncode L) = some (L.map bitEncode) := by
-      intro L
-      induction L with
-      | nil => rfl
-      | cons a l ih =>
-        change undelimitBlocks (delimit (bitEncode a) ++ bitEncode l) = _
-        rw [blocks_delimit, ih]; rfl
-    rw [he, hblocks] at hb
-    have hinj : Function.Injective (bitEncode (α := ℕ × ℕ)) := fun a b h => by
-      simpa using congrArg (bitDecode (α := ℕ × ℕ)) h
-    have hbs := (Option.some.inj hb).symm
-    exact ⟨hbs, hbs.symm ▸ hd.map hinj⟩
+  simp only [allF, hb, List.all_eq_true, hcanon, hblocks]
+  exact and_congr_right fun he => by rw [he, FrameRows.countCheck_bitEncode, decide_eq_true_eq]
 
 public theorem checkRaw_iff {x w : Bits} {i : Inst} {S R : Pairs} (hx : bitDecode x = some i)
     (hw : bitDecode w = some (S, R)) :
@@ -615,38 +591,32 @@ public theorem polyCheck {X W : Bits → Bits} (hX : IsPolyTime X) (hW : IsPolyT
     (combine Bool.and machines rows) (polyUnique S)) (polyAllF arc S E)) (polyAllF just c R))
     (polyAllF polyForks c E)
 
-private theorem polyVerify : IsPolyTime verify := by
-  have unframe : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have X := polyFirstFrame.comp unframe
-  have W := polyAfterFrame.comp unframe
-  have pairs : PolyDecodable Pairs :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have job : PolyDecodable Job := polyDecodable_list
-    (polyDecodable_prod polyDecodable_nat (polyDecodable_list polyDecodable_nat))
-  have inst : PolyDecodable Inst := polyDecodable_prod (polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod (polyDecodable_list job) polyDecodable_nat)) pairs
-  have h := combine Bool.and (combine Bool.and (inst _ X) (polyDecodable_prod pairs pairs _ W))
-    (polyCheck X W)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h ?_
-  rintro ⟨x, w⟩
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify]
+private instance instDecidableGood (i : Inst) (S R : Pairs) : Decidable (good i S R) := by
+  letI : Decidable (forks i.2 R) := by unfold forks via; infer_instance
+  unfold good row respects justified via
+  infer_instance
+
+private def check (z : Inst × Pairs × Pairs) : Bool := decide (good z.1 z.2.1 z.2.2)
+
+private theorem polyCheckDecoded : PolyRaw check := by
+  have h := polyCheck polyFirstFrame polyAfterFrame
+  refine ⟨_, h.comp (PolyRaw.singleton PolyRaw.id).isPolyTime, ?_⟩
+  rintro ⟨i, S, R⟩
+  simp only [Function.comp_apply, PolyRaw.encode_pair i, firstFrame_delimit, afterFrame_delimit,
+    PolyRaw.encode_bool, List.cons.injEq, and_true]
+  rw [Bool.eq_iff_iff, checkRaw_iff (bitDecode_bitEncode i) (bitDecode_bitEncode (S, R)),
+    PolyRaw.encode_pair, firstFrame_delimit, check, decide_eq_true_eq, eq_self, true_and]
 
 /-! ### Certificate length -/
 
 private theorem pairs_bound (L : Pairs) (B : ℕ)
     (h : ∀ p ∈ L, p.1.size ≤ B ∧ p.2.size ≤ B) :
     (bitEncode L).length ≤ L.length * (6 * B + 3) := by
-  induction L with
-  | nil => exact Nat.zero_le _
-  | cons p L ih =>
-    obtain ⟨hp, hL⟩ := List.forall_mem_cons.mp h
-    have := ih hL
-    change (delimit (bitEncode p) ++ bitEncode L).length ≤ _
-    rw [List.length_append, length_delimit, BinaryNatEncoding.bitEncode_pair_nat_length,
-      List.length_cons, Nat.add_mul L.length 1, Nat.one_mul]
-    omega
+  rw [show 6 * B + 3 = 2 * (3 * B + 1) + 1 by omega]
+  refine PolyRaw.length_encode_list_le L _ fun p hp => ?_
+  rw [BinaryNatEncoding.bitEncode_pair_nat_length]
+  have := h p hp
+  omega
 
 private theorem data_bound {x : Bits} {i : Inst} (hx : bitDecode x = some i) :
     i.1.2.1.length ≤ x.length ∧ i.1.2.2.size ≤ x.length + 1 := by
@@ -708,25 +678,25 @@ public theorem short {x : Bits} {i : Inst} {S : Pairs} (hx : bitDecode x = some 
 certificate checkable in polynomial time. -/
 public theorem multipurposeParallelTwoMachinesUnitChainsMakespan_mem_NP :
     multipurposeParallelTwoMachinesUnitChainsMakespanDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨budget, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := Inst) x with
-  | none => simp [multipurposeParallelTwoMachinesUnitChainsMakespanDec, hx, verify]
-  | some i =>
-    simp only [multipurposeParallelTwoMachinesUnitChainsMakespanDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hs⟩
-      obtain ⟨S, h⟩ := complete hw hs
-      let R := table i.1.2.1.length i.2
-      refine ⟨bitEncode (S, R), short hx h, ?_⟩
-      simp only [verify, hx, bitDecode_bitEncode, Option.isSome_some, Bool.true_and]
-      refine (checkRaw_iff hx (bitDecode_bitEncode (S, R))).mpr ⟨?_, h⟩
-      exact firstFrame_delimit (bitEncode S) (bitEncode R)
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Pairs × Pairs) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        simp only [verify, hx, hw, Option.isSome_some, Bool.true_and] at hv
-        exact sound ((checkRaw_iff hx hw).mp hv).2
+  have canonPairs := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have decodePairs := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  have canonJob := polyCanonical_list
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_list polyCanonical_nat))
+  have decodeJob := polyDecodable_list
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_list polyDecodable_nat))
+  have canonInst := polyCanonical_prod (polyCanonical_prod polyCanonical_nat
+    (polyCanonical_prod (polyCanonical_list canonJob) polyCanonical_nat)) canonPairs
+  have decodeInst := polyDecodable_prod (polyDecodable_prod polyDecodable_nat
+    (polyDecodable_prod (polyDecodable_list decodeJob) polyDecodable_nat)) decodePairs
+  refine mem_NP_of_polyRaw canonInst decodeInst (polyCanonical_prod canonPairs canonPairs)
+    (polyDecodable_prod decodePairs decodePairs)
+    (P := fun i => WellFormed i ∧ MultipurposeParallelTwoMachinesUnitChainsMakespanFeasible i)
+    ?_ polyCheckDecoded (fun _ _ h => sound (of_decide_eq_true h)) budget ?_
+  · intro x
+    unfold multipurposeParallelTwoMachinesUnitChainsMakespanDec
+    cases bitDecode (α := Inst) x <;> simp
+  · rintro i ⟨hw, hs⟩
+    obtain ⟨S, h⟩ := complete hw hs
+    exact ⟨(S, table i.1.2.1.length i.2), decide_eq_true h, short (bitDecode_bitEncode i) h⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesUnitChainsMakespan
