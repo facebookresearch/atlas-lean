@@ -6,6 +6,7 @@ The Radau IIA methods, which use the right end of the step as a node, have order
 
 - [Gauss method](gauss-method.md)
 - [Order and A-stability of the Gauss methods](order-and-a-stability-of-the-gauss-methods.md)
+- [Normalized polynomial pair for diagonal exponential contact](normalized-polynomial-pair-for-diagonal-exponential-contact.md)
 - [Stability function of the Gauss methods](stability-function-of-the-gauss-methods.md)
 
 ## Collocation
