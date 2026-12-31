@@ -22,6 +22,8 @@ Countable Hilbert-space frames and canonical duals bridging [frames in Hilbert s
 - [Seip–Wallstén characterization of Bargmann–Fock sampling sets](seip-bargmann-fock-sampling-characterization.md)
 - [Seip–Wallstén characterization of Bargmann–Fock interpolation sets](seip-bargmann-fock-interpolation-characterization.md)
 - [Lyubarskii–Seip–Wallstén theorem for Gaussian Gabor frames](lyubarskii-seip-wallsten-gaussian-gabor-frame-theorem.md)
+- [Conjugating a lattice series of time-frequency shifts gives an operator-valued Fourier series](conjugating-a-lattice-series-by-time-frequency-shifts.md)
+- [The twisted convolution algebra of a phase-space lattice](twisted-convolution-algebra-of-a-phase-space-lattice.md)
 - [Wiener's lemma for absolutely summable series of time-frequency shifts on a lattice](wiener-lemma-for-lattice-time-frequency-shifts.md)
 - [Canonical dual windows of Gabor frames with windows in Feichtinger's algebra](canonical-dual-window-in-feichtinger-algebra.md)
 - [Gabor analysis and synthesis operators on modulation spaces](gabor-analysis-and-synthesis-on-modulation-spaces.md)

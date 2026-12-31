@@ -22,15 +22,13 @@ By the commutation relations of time-frequency shifts, the operators $\pi(a)$ wi
 
 - [Wiener's lemma for Fourier series with coefficients in a Banach algebra](../fourier-series/absolutely-convergent-fourier-series/wiener-lemma-with-banach-algebra-coefficients.md)
 - [Heisenberg commutation relations and Fourier intertwining](../time-frequency-representations/heisenberg-commutation-relations.md)
-- [Moyal orthogonality relation for the Short-Time Fourier Transform](../time-frequency-representations/moyal-orthogonality-relation.md)
+- [Conjugating a lattice series of time-frequency shifts gives an operator-valued Fourier series](conjugating-a-lattice-series-by-time-frequency-shifts.md)
+- [Bounded operators that commute with all time-frequency shifts are scalar](../time-frequency-representations/operators-commuting-with-all-time-frequency-shifts.md), used in the previous page
+- [The twisted convolution algebra of a phase-space lattice](twisted-convolution-algebra-of-a-phase-space-lattice.md), for the subalgebra in the last paragraph
 
 ## Expansion
 
-A good expansion first compares the statement with Theorem 1.1 of Gröchenig and Leinert, then gives pages for:
-
-- the twisted convolution and involution that make $\ell^1(\Lambda)$ a Banach $*$-algebra, and its faithful representation $a \mapsto \pi(a)$;
-- the irreducibility of the time-frequency shifts: a bounded operator on $L^2(\mathbb R^d)$ that commutes with $\pi(z)$ for every $z \in \mathbb R^{2d}$ is a multiple of the identity;
-- the operator-valued Fourier series on a torus obtained by conjugating $\pi(a)$ with all time-frequency shifts, whose coefficients are the terms $a_\lambda \pi(\lambda)$.
+The three steps of the proof have pages, listed above: the twisted convolution algebra with its injective representation, the time-frequency shifts having only scalar operators as their commutant, and the operator-valued Fourier series obtained by conjugating $\pi(a)$ with all time-frequency shifts. It remains to compare the statement with Theorem 1.1 of Gröchenig and Leinert.
 
 ## Sources
 
