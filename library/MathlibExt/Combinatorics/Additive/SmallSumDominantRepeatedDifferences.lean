@@ -82,12 +82,12 @@ private theorem card_add_le_card_sub_of_affine {n : ℕ} (a : Fin n → ℝ) (m 
     Finset.card_image_of_injective _ (hinj _)]
   exact hm
 
-/-- `rigid a hm` proves `CardAddLECardSub a` from `hm : CardAddLECardSub m` for integers `m i`, when
-`linarith` shows from the hypotheses in context that `a 1 - a 0 ≠ 0` and that
+/-- `rigid a m` proves `CardAddLECardSub a` by checking `CardAddLECardSub m` with `decide` for
+an explicit integer vector `m` and using `linarith` to show that `a 1 - a 0 ≠ 0` and
 `a i = a 0 + (a 1 - a 0) * m i` for every `i`. -/
-local macro "rigid " a:ident ppSpace hm:ident : tactic =>
-  `(tactic| exact card_add_le_card_sub_of_affine $a _ ($a 0) ($a 1 - $a 0)
-    (by linarith) (fun i => by fin_cases i <;> simp <;> linarith) $hm)
+local macro "rigid " a:ident ppSpace m:term : tactic =>
+  `(tactic| exact card_add_le_card_sub_of_affine $a $m ($a 0) ($a 1 - $a 0)
+    (by linarith) (fun i => by fin_cases i <;> simp <;> linarith) (by decide))
 
 /-- **Three disjoint pairs with a common sum.** If no real number is the sum of more than five
 ordered pairs of elements of $A = \{a_i\}$ ($a$ strictly increasing), then there are no six distinct
@@ -149,88 +149,6 @@ local macro "other_pair " h:ident ppSpace i:num ppSpace j:num " with " e:ident :
     all_goals simp at hne
     any_goals (exfalso; linarith)))
 
-/-! ### Rigid configurations -/
-
-/-- The set `{0, 1, 2, 3, 5, 6}` has 13 sums and 13 differences. -/
-private theorem model_six_0_1_2_3_5_6 :
-    CardAddLECardSub (![0, 1, 2, 3, 5, 6] : Fin 6 → ℤ) := by
-  decide
-
-/-- The set `{0, 1, 2, 3, 6, 7}` has 14 sums and 15 differences. -/
-private theorem model_six_0_1_2_3_6_7 :
-    CardAddLECardSub (![0, 1, 2, 3, 6, 7] : Fin 6 → ℤ) := by
-  decide
-
-/-- The set `{0, 1, 2, 4, 6, 7}` has 15 sums and 15 differences. -/
-private theorem model_six_0_1_2_4_6_7 :
-    CardAddLECardSub (![0, 1, 2, 4, 6, 7] : Fin 6 → ℤ) := by
-  decide
-
-/-- The set `{0, 1, 3, 4, 5, 6}` has 13 sums and 13 differences. -/
-private theorem model_six_0_1_3_4_5_6 :
-    CardAddLECardSub (![0, 1, 3, 4, 5, 6] : Fin 6 → ℤ) := by
-  decide
-
-/-- The set `{0, 1, 3, 5, 6, 7}` has 15 sums and 15 differences. -/
-private theorem model_six_0_1_3_5_6_7 :
-    CardAddLECardSub (![0, 1, 3, 5, 6, 7] : Fin 6 → ℤ) := by
-  decide
-
-/-- The set `{0, 1, 4, 5, 6, 7}` has 14 sums and 15 differences. -/
-private theorem model_six_0_1_4_5_6_7 :
-    CardAddLECardSub (![0, 1, 4, 5, 6, 7] : Fin 6 → ℤ) := by
-  decide
-
-/-- The set `{0, 1, 2, 3, 4, 7, 8}` has 16 sums and 17 differences. -/
-private theorem model_seven_0_1_2_3_4_7_8 :
-    CardAddLECardSub (![0, 1, 2, 3, 4, 7, 8] : Fin 7 → ℤ) := by
-  decide
-
-/-- The set `{0, 1, 2, 3, 4, 8, 9}` has 17 sums and 19 differences. -/
-private theorem model_seven_0_1_2_3_4_8_9 :
-    CardAddLECardSub (![0, 1, 2, 3, 4, 8, 9] : Fin 7 → ℤ) := by
-  decide
-
-/-- The set `{0, 1, 2, 3, 5, 8, 9}` has 18 sums and 19 differences. -/
-private theorem model_seven_0_1_2_3_5_8_9 :
-    CardAddLECardSub (![0, 1, 2, 3, 5, 8, 9] : Fin 7 → ℤ) := by
-  decide
-
-/-- The set `{0, 1, 2, 5, 6, 8, 9}` has 19 sums and 19 differences. -/
-private theorem model_seven_0_1_2_5_6_8_9 :
-    CardAddLECardSub (![0, 1, 2, 5, 6, 8, 9] : Fin 7 → ℤ) := by
-  decide
-
-/-- The set `{0, 1, 2, 6, 7, 9, 10}` has 20 sums and 21 differences. -/
-private theorem model_seven_0_1_2_6_7_9_10 :
-    CardAddLECardSub (![0, 1, 2, 6, 7, 9, 10] : Fin 7 → ℤ) := by
-  decide
-
-/-- The set `{0, 1, 3, 4, 7, 8, 9}` has 19 sums and 19 differences. -/
-private theorem model_seven_0_1_3_4_7_8_9 :
-    CardAddLECardSub (![0, 1, 3, 4, 7, 8, 9] : Fin 7 → ℤ) := by
-  decide
-
-/-- The set `{0, 1, 3, 4, 8, 9, 10}` has 20 sums and 21 differences. -/
-private theorem model_seven_0_1_3_4_8_9_10 :
-    CardAddLECardSub (![0, 1, 3, 4, 8, 9, 10] : Fin 7 → ℤ) := by
-  decide
-
-/-- The set `{0, 1, 4, 5, 6, 7, 8}` has 16 sums and 17 differences. -/
-private theorem model_seven_0_1_4_5_6_7_8 :
-    CardAddLECardSub (![0, 1, 4, 5, 6, 7, 8] : Fin 7 → ℤ) := by
-  decide
-
-/-- The set `{0, 1, 4, 6, 7, 8, 9}` has 18 sums and 19 differences. -/
-private theorem model_seven_0_1_4_6_7_8_9 :
-    CardAddLECardSub (![0, 1, 4, 6, 7, 8, 9] : Fin 7 → ℤ) := by
-  decide
-
-/-- The set `{0, 1, 5, 6, 7, 8, 9}` has 17 sums and 19 differences. -/
-private theorem model_seven_0_1_5_6_7_8_9 :
-    CardAddLECardSub (![0, 1, 5, 6, 7, 8, 9] : Fin 7 → ℤ) := by
-  decide
-
 /-! ### The case trees -/
 
 /-- Every difference $a_j - a_i$ ($i < j$) except $a_{n-1} - a_0$ is the difference of another
@@ -269,11 +187,9 @@ private theorem case_six_3 (a : Fin 6 → ℝ) (ha : StrictMono a) (hrep : Repea
       -- `a 3 - a 2` is also the difference of another pair
       other_pair hrep 2 3 with e5
     · -- `a 4 - a 2 = a 3 - a 0`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 2, 3, 5, 6]`
-      rigid a model_six_0_1_2_3_5_6
+      rigid a ![0, 1, 2, 3, 5, 6]
     · -- `a 4 - a 2 = a 5 - a 3`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 2, 3, 5, 6]`
-      rigid a model_six_0_1_2_3_5_6
+      rigid a ![0, 1, 2, 3, 5, 6]
 
 /-- The branch of the case tree with `a 4 - a 0 = a 5 - a 1` and `a 3 - a 0 = a 4 - a 1`. -/
 private theorem case_six_2 (a : Fin 6 → ℝ) (ha : StrictMono a) (hrep : Repeated a)
@@ -289,19 +205,16 @@ private theorem case_six_2 (a : Fin 6 → ℝ) (ha : StrictMono a) (hrep : Repea
     · -- `a 5 - a 2 = a 3 - a 0`: three pairs with sum `a 0 + a 5`
       cases false_of_three_pairs ha hsmall 0 5 1 4 2 3 (by decide) (by linarith) (by linarith)
     · -- `a 5 - a 2 = a 3 - a 1`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 3, 5, 6, 7]`
-      rigid a model_six_0_1_3_5_6_7
+      rigid a ![0, 1, 3, 5, 6, 7]
     · -- `a 5 - a 2 = a 4 - a 1`: three pairs with sum `a 0 + a 5`
       cases false_of_three_pairs ha hsmall 0 5 1 4 2 3 (by decide) (by linarith) (by linarith)
   · -- `a 4 - a 2 = a 2 - a 1`
     -- `a 3 - a 1` is also the difference of another pair
     other_pair hrep 1 3 with e4
     · -- `a 3 - a 1 = a 2 - a 0`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 3, 4, 5, 6]`
-      rigid a model_six_0_1_3_4_5_6
+      rigid a ![0, 1, 3, 4, 5, 6]
     · -- `a 3 - a 1 = a 5 - a 2`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 3, 4, 5, 6]`
-      rigid a model_six_0_1_3_4_5_6
+      rigid a ![0, 1, 3, 4, 5, 6]
     · -- `a 3 - a 1 = a 5 - a 3`
       -- `a 3 - a 2` is also the difference of another pair
       other_pair hrep 2 3 with e5
@@ -315,16 +228,13 @@ private theorem case_six_2 (a : Fin 6 → ℝ) (ha : StrictMono a) (hrep : Repea
     · -- `a 2 - a 1 = a 3 - a 2`: three pairs with sum `a 0 + a 5`
       cases false_of_three_pairs ha hsmall 0 5 1 4 2 3 (by decide) (by linarith) (by linarith)
     · -- `a 2 - a 1 = a 4 - a 2`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 3, 4, 5, 6]`
-      rigid a model_six_0_1_3_4_5_6
+      rigid a ![0, 1, 3, 4, 5, 6]
     · -- `a 2 - a 1 = a 5 - a 2`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 4, 5, 6, 7]`
-      rigid a model_six_0_1_4_5_6_7
+      rigid a ![0, 1, 4, 5, 6, 7]
     · -- `a 2 - a 1 = a 4 - a 3`: three pairs with sum `a 0 + a 5`
       cases false_of_three_pairs ha hsmall 0 5 1 4 2 3 (by decide) (by linarith) (by linarith)
     · -- `a 2 - a 1 = a 5 - a 3`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 3, 4, 5, 6]`
-      rigid a model_six_0_1_3_4_5_6
+      rigid a ![0, 1, 3, 4, 5, 6]
     · -- `a 2 - a 1 = a 5 - a 4`: three pairs with sum `a 0 + a 5`
       cases false_of_three_pairs ha hsmall 0 5 1 4 2 3 (by decide) (by linarith) (by linarith)
 
@@ -344,14 +254,11 @@ private theorem case_six_1 (a : Fin 6 → ℝ) (ha : StrictMono a) (hrep : Repea
       -- `a 3 - a 1` is also the difference of another pair
       other_pair hrep 1 3 with e4
       · -- `a 3 - a 1 = a 2 - a 0`
-        -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 2, 3, 5, 6]`
-        rigid a model_six_0_1_2_3_5_6
+        rigid a ![0, 1, 2, 3, 5, 6]
       · -- `a 3 - a 1 = a 4 - a 3`
-        -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 2, 3, 5, 6]`
-        rigid a model_six_0_1_2_3_5_6
+        rigid a ![0, 1, 2, 3, 5, 6]
       · -- `a 3 - a 1 = a 5 - a 3`
-        -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 2, 4, 6, 7]`
-        rigid a model_six_0_1_2_4_6_7
+        rigid a ![0, 1, 2, 4, 6, 7]
   · -- `a 3 - a 0 = a 5 - a 2`: three pairs with sum `a 0 + a 5`
     cases false_of_three_pairs ha hsmall 0 5 1 4 2 3 (by decide) (by linarith) (by linarith)
   · -- `a 3 - a 0 = a 4 - a 3`
@@ -361,8 +268,7 @@ private theorem case_six_1 (a : Fin 6 → ℝ) (ha : StrictMono a) (hrep : Repea
       -- `a 4 - a 1` is also the difference of another pair
       other_pair hrep 1 4 with e4
       · -- `a 4 - a 1 = a 5 - a 2`
-        -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 2, 3, 6, 7]`
-        rigid a model_six_0_1_2_3_6_7
+        rigid a ![0, 1, 2, 3, 6, 7]
   · -- `a 3 - a 0 = a 5 - a 3`
     exact case_six_3 a ha hrep e1 e2
 
@@ -408,14 +314,12 @@ private theorem case_seven_12 (a : Fin 7 → ℝ) (ha : StrictMono a) (hrep : Re
     -- `a 4 - a 2` is also the difference of another pair
     other_pair hrep 2 4 with e5
     · -- `a 4 - a 2 = a 2 - a 0`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 2, 3, 4, 7, 8]`
-      rigid a model_seven_0_1_2_3_4_7_8
+      rigid a ![0, 1, 2, 3, 4, 7, 8]
     · -- `a 4 - a 2 = a 3 - a 0`
       -- `a 5 - a 3` is also the difference of another pair
       other_pair hrep 3 5 with e6
     · -- `a 4 - a 2 = a 3 - a 1`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 2, 3, 4, 7, 8]`
-      rigid a model_seven_0_1_2_3_4_7_8
+      rigid a ![0, 1, 2, 3, 4, 7, 8]
 
 /-- The branch of the case tree with `a 5 - a 0 = a 6 - a 1` and `a 4 - a 0 = a 6 - a 4`. -/
 private theorem case_seven_11 (a : Fin 7 → ℝ) (ha : StrictMono a) (hrep : Repeated a)
@@ -441,8 +345,7 @@ private theorem case_seven_10 (a : Fin 7 → ℝ) (ha : StrictMono a) (hrep : Re
       -- `a 5 - a 2` is also the difference of another pair
       other_pair hrep 2 5 with e5
       · -- `a 5 - a 2 = a 6 - a 3`
-        -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 2, 3, 4, 8, 9]`
-        rigid a model_seven_0_1_2_3_4_8_9
+        rigid a ![0, 1, 2, 3, 4, 8, 9]
 
 /-- The branch of the case tree with `a 5 - a 0 = a 6 - a 1` and `a 4 - a 0 = a 5 - a 3`. -/
 private theorem case_seven_9 (a : Fin 7 → ℝ) (ha : StrictMono a) (hrep : Repeated a)
@@ -458,14 +361,11 @@ private theorem case_seven_9 (a : Fin 7 → ℝ) (ha : StrictMono a) (hrep : Rep
       -- `a 4 - a 1` is also the difference of another pair
       other_pair hrep 1 4 with e5
       · -- `a 4 - a 1 = a 3 - a 0`
-        -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 2, 3, 4, 7, 8]`
-        rigid a model_seven_0_1_2_3_4_7_8
+        rigid a ![0, 1, 2, 3, 4, 7, 8]
       · -- `a 4 - a 1 = a 5 - a 4`
-        -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 2, 3, 4, 7, 8]`
-        rigid a model_seven_0_1_2_3_4_7_8
+        rigid a ![0, 1, 2, 3, 4, 7, 8]
       · -- `a 4 - a 1 = a 6 - a 4`
-        -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 2, 3, 5, 8, 9]`
-        rigid a model_seven_0_1_2_3_5_8_9
+        rigid a ![0, 1, 2, 3, 5, 8, 9]
 
 /-- The branch of the case tree with `a 5 - a 0 = a 6 - a 1`, `a 4 - a 0 = a 5 - a 2` and
 `a 6 - a 2 = a 5 - a 1`. -/
@@ -491,16 +391,13 @@ private theorem case_seven_8 (a : Fin 7 → ℝ) (ha : StrictMono a) (hrep : Rep
     · -- `a 3 - a 2 = a 4 - a 3`: three pairs with sum `a 0 + a 6`
       cases false_of_three_pairs ha hsmall 0 6 1 5 3 4 (by decide) (by linarith) (by linarith)
     · -- `a 3 - a 2 = a 5 - a 3`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 2, 5, 6, 8, 9]`
-      rigid a model_seven_0_1_2_5_6_8_9
+      rigid a ![0, 1, 2, 5, 6, 8, 9]
     · -- `a 3 - a 2 = a 6 - a 3`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 2, 6, 7, 9, 10]`
-      rigid a model_seven_0_1_2_6_7_9_10
+      rigid a ![0, 1, 2, 6, 7, 9, 10]
     · -- `a 3 - a 2 = a 5 - a 4`: three pairs with sum `a 1 + a 6`
       cases false_of_three_pairs ha hsmall 1 6 2 5 3 4 (by decide) (by linarith) (by linarith)
     · -- `a 3 - a 2 = a 6 - a 4`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 2, 5, 6, 8, 9]`
-      rigid a model_seven_0_1_2_5_6_8_9
+      rigid a ![0, 1, 2, 5, 6, 8, 9]
     · -- `a 3 - a 2 = a 6 - a 5`: three pairs with sum `a 0 + a 6`
       cases false_of_three_pairs ha hsmall 0 6 1 5 3 4 (by decide) (by linarith) (by linarith)
   · -- `a 3 - a 1 = a 4 - a 3`
@@ -524,8 +421,7 @@ private theorem case_seven_8 (a : Fin 7 → ℝ) (ha : StrictMono a) (hrep : Rep
     -- `a 4 - a 1` is also the difference of another pair
     other_pair hrep 1 4 with e5
     · -- `a 4 - a 1 = a 3 - a 0`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 2, 5, 6, 8, 9]`
-      rigid a model_seven_0_1_2_5_6_8_9
+      rigid a ![0, 1, 2, 5, 6, 8, 9]
   · -- `a 3 - a 1 = a 5 - a 4`: three pairs with sum `a 0 + a 6`
     cases false_of_three_pairs ha hsmall 0 6 1 5 3 4 (by decide) (by linarith) (by linarith)
   · -- `a 3 - a 1 = a 6 - a 4`: three pairs with sum `a 1 + a 6`
@@ -589,18 +485,15 @@ private theorem case_seven_5 (a : Fin 7 → ℝ) (ha : StrictMono a) (hrep : Rep
     · -- `a 2 - a 1 = a 4 - a 2`: three pairs with sum `a 0 + a 6`
       cases false_of_three_pairs ha hsmall 0 6 1 5 2 3 (by decide) (by linarith) (by linarith)
     · -- `a 2 - a 1 = a 5 - a 2`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 4, 5, 6, 7, 8]`
-      rigid a model_seven_0_1_4_5_6_7_8
+      rigid a ![0, 1, 4, 5, 6, 7, 8]
     · -- `a 2 - a 1 = a 6 - a 2`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 5, 6, 7, 8, 9]`
-      rigid a model_seven_0_1_5_6_7_8_9
+      rigid a ![0, 1, 5, 6, 7, 8, 9]
     · -- `a 2 - a 1 = a 4 - a 3`: three pairs with sum `a 0 + a 5`
       cases false_of_three_pairs ha hsmall 0 5 1 4 2 3 (by decide) (by linarith) (by linarith)
     · -- `a 2 - a 1 = a 5 - a 3`: three pairs with sum `a 0 + a 6`
       cases false_of_three_pairs ha hsmall 0 6 1 5 2 3 (by decide) (by linarith) (by linarith)
     · -- `a 2 - a 1 = a 6 - a 3`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 4, 5, 6, 7, 8]`
-      rigid a model_seven_0_1_4_5_6_7_8
+      rigid a ![0, 1, 4, 5, 6, 7, 8]
     · -- `a 2 - a 1 = a 5 - a 4`: three pairs with sum `a 0 + a 5`
       cases false_of_three_pairs ha hsmall 0 5 1 4 2 3 (by decide) (by linarith) (by linarith)
     · -- `a 2 - a 1 = a 6 - a 4`: three pairs with sum `a 0 + a 6`
@@ -615,18 +508,15 @@ private theorem case_seven_5 (a : Fin 7 → ℝ) (ha : StrictMono a) (hrep : Rep
     · -- `a 3 - a 0 = a 4 - a 1`: three pairs with sum `a 0 + a 6`
       cases false_of_three_pairs ha hsmall 0 6 1 5 2 3 (by decide) (by linarith) (by linarith)
     · -- `a 3 - a 0 = a 4 - a 2`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 3, 4, 7, 8, 9]`
-      rigid a model_seven_0_1_3_4_7_8_9
+      rigid a ![0, 1, 3, 4, 7, 8, 9]
     · -- `a 3 - a 0 = a 5 - a 2`: three pairs with sum `a 0 + a 5`
       cases false_of_three_pairs ha hsmall 0 5 1 4 2 3 (by decide) (by linarith) (by linarith)
     · -- `a 3 - a 0 = a 6 - a 2`: three pairs with sum `a 0 + a 6`
       cases false_of_three_pairs ha hsmall 0 6 1 5 2 3 (by decide) (by linarith) (by linarith)
     · -- `a 3 - a 0 = a 4 - a 3`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 3, 4, 8, 9, 10]`
-      rigid a model_seven_0_1_3_4_8_9_10
+      rigid a ![0, 1, 3, 4, 8, 9, 10]
     · -- `a 3 - a 0 = a 5 - a 3`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 3, 4, 7, 8, 9]`
-      rigid a model_seven_0_1_3_4_7_8_9
+      rigid a ![0, 1, 3, 4, 7, 8, 9]
     · -- `a 3 - a 0 = a 6 - a 3`: three pairs with sum `a 0 + a 5`
       cases false_of_three_pairs ha hsmall 0 5 1 4 2 3 (by decide) (by linarith) (by linarith)
   · -- `a 4 - a 1 = a 6 - a 3`: three pairs with sum `a 0 + a 6`
@@ -652,11 +542,9 @@ private theorem case_seven_4 (a : Fin 7 → ℝ) (ha : StrictMono a) (hrep : Rep
     -- `a 3 - a 1` is also the difference of another pair
     other_pair hrep 1 3 with e5
     · -- `a 3 - a 1 = a 2 - a 0`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 4, 5, 6, 7, 8]`
-      rigid a model_seven_0_1_4_5_6_7_8
+      rigid a ![0, 1, 4, 5, 6, 7, 8]
     · -- `a 3 - a 1 = a 6 - a 2`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 4, 5, 6, 7, 8]`
-      rigid a model_seven_0_1_4_5_6_7_8
+      rigid a ![0, 1, 4, 5, 6, 7, 8]
     · -- `a 3 - a 1 = a 6 - a 3`
       -- `a 3 - a 2` is also the difference of another pair
       other_pair hrep 2 3 with e6
@@ -677,8 +565,7 @@ private theorem case_seven_3 (a : Fin 7 → ℝ) (ha : StrictMono a) (hrep : Rep
     · -- `a 6 - a 2 = a 3 - a 0`: three pairs with sum `a 0 + a 6`
       cases false_of_three_pairs ha hsmall 0 6 1 5 2 3 (by decide) (by linarith) (by linarith)
     · -- `a 6 - a 2 = a 3 - a 1`
-      -- rigid: `a i = a 0 + (a 1 - a 0) * m i` with `m = ![0, 1, 4, 6, 7, 8, 9]`
-      rigid a model_seven_0_1_4_6_7_8_9
+      rigid a ![0, 1, 4, 6, 7, 8, 9]
     · -- `a 6 - a 2 = a 4 - a 1`: three pairs with sum `a 0 + a 6`
       cases false_of_three_pairs ha hsmall 0 6 1 5 2 3 (by decide) (by linarith) (by linarith)
   · -- `a 3 - a 0 = a 6 - a 2`: three pairs with sum `a 0 + a 6`
