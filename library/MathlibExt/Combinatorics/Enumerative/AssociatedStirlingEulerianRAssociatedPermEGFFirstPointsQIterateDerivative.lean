@@ -41,95 +41,53 @@ namespace MetaMathlibExt
 
 section Helpers
 
-private theorem long_iff {r n : ℕ} (σ : Equiv.Perm (Fin n)) :
-    IsRAssociatedCyclePerm r n σ ↔
-      ∀ i : Fin n, r < (Finset.univ.filter (σ.SameCycle i)).card := by
-  have key : ∀ i, σ i ≠ i →
-      Finset.univ.filter (σ.SameCycle i) = (σ.cycleOf i).support := by
-    intro i hi
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rw [Equiv.Perm.mem_support_cycleOf_iff]
-    exact ⟨fun h => ⟨h, Equiv.Perm.mem_support.mpr hi⟩, fun h => h.1⟩
-  have fixed : ∀ i, σ i = i → Finset.univ.filter (σ.SameCycle i) = {i} := by
-    intro i hi
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-    constructor
-    · intro h
-      exact (h.eq_of_left hi).symm
-    · rintro rfl
-      exact Equiv.Perm.SameCycle.refl σ j
-  constructor
-  · rintro ⟨h1, h2⟩ i
-    by_cases hi : σ i = i
-    · rw [fixed i hi, Finset.card_singleton]
-      exact h1 i hi
-    · rw [key i hi]
-      apply h2
-      rw [Multiset.mem_toFinset, Equiv.Perm.cycleType_def, Multiset.mem_map]
-      exact ⟨σ.cycleOf i, Finset.mem_val.mpr
-        (Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.mpr (Equiv.Perm.mem_support.mpr hi)),
-        rfl⟩
-  · intro h
-    constructor
-    · intro i hi
-      have hle := h i
-      rw [fixed i hi, Finset.card_singleton] at hle
-      exact hle
-    · intro k hk
-      rw [Multiset.mem_toFinset, Equiv.Perm.cycleType_def, Multiset.mem_map] at hk
-      obtain ⟨c, hc, rfl⟩ := hk
-      have hc' : c ∈ σ.cycleFactorsFinset := Finset.mem_val.mp hc
-      obtain ⟨a, ha⟩ := (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc').1.nonempty_support
-      have hca : c = σ.cycleOf a := Equiv.Perm.cycle_is_cycleOf ha hc'
-      have hσa : σ a ≠ a :=
-        Equiv.Perm.mem_support.mp (Equiv.Perm.mem_cycleFactorsFinset_support_le hc' ha)
-      simp only [Function.comp_apply]
-      rw [hca, ← key a hσa]
-      exact h a
-
+-- A permutation of `Fin n` has all cycles longer than `r`, fixed points counted as cycles of
+-- length one, exactly when the orbit of every point has more than `r` points. The proof adapts
+-- `long_iff_orbits` of `AssociatedStirlingEulerianRAssociatedPermEGFQEqPow`.
 private theorem long_orbits {r n : ℕ} (σ : Equiv.Perm (Fin n)) :
     IsRAssociatedCyclePerm r n σ ↔ ∀ i, r < (orbitFinset σ i).card := by
-  classical
-  have he (i : Fin n) : orbitFinset σ i = Finset.univ.filter (σ.SameCycle i) := by
-    ext; simp [mem_orbitFinset]
-  simp only [he, long_iff]
+  have moved (i : Fin n) (hi : σ i ≠ i) : orbitFinset σ i = (σ.cycleOf i).support := by
+    ext j
+    rw [mem_orbitFinset, Equiv.Perm.mem_support_cycleOf_iff' hi]
+  have fixed (i : Fin n) (hi : σ i = i) : orbitFinset σ i = {i} := by
+    ext j
+    rw [mem_orbitFinset, Finset.mem_singleton]
+    exact ⟨fun h => (h.eq_of_left hi).symm, fun h => h.symm.sameCycle σ⟩
+  simp only [IsRAssociatedCyclePerm, Multiset.mem_toFinset, Equiv.Perm.cycleType_def,
+    Multiset.mem_map, Finset.mem_val, Function.comp_apply]
+  constructor
+  · rintro ⟨hf, hc⟩ i
+    by_cases hi : σ i = i
+    · simpa [fixed i hi] using hf i hi
+    · rw [moved i hi]
+      exact hc _ ⟨_, Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.mpr (by simpa using hi), rfl⟩
+  · refine fun h => ⟨fun i hi => by simpa [fixed i hi] using h i, ?_⟩
+    rintro _ ⟨c, hc, rfl⟩
+    obtain ⟨i, hi⟩ := (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc).1.nonempty_support
+    have hm := Equiv.Perm.mem_support.mp (Equiv.Perm.mem_cycleFactorsFinset_support_le hc hi)
+    simpa only [Equiv.Perm.cycle_is_cycleOf hi hc, ← moved i hm] using h i
 
--- Increasing relabelling fixes every point below the mark when all of them remain.
+-- If the `b` points of `S` include every point below the mark `d`, their increasing enumeration
+-- sends `u` below `d` exactly when `u` is below `d`: compare the numbers of smaller points, as in
+-- `AssociatedStirlingEulerianRMinusAssociatedPermEGFFirstPointsQIterateDerivative`.
 private theorem initial_segment {N b : ℕ} (d : Fin N) (S : Finset (Fin N))
     (hb : S.card = b) (hs : ∀ i < d, i ∈ S) (u : Fin b) :
     S.orderEmbOfFin hb u < d ↔ u.val < d.val := by
   let e := S.orderEmbOfFin hb
-  have fix (k : ℕ) (hk : k < d.val) : ∀ v : Fin b, (e v).val = k → v.val = k := by
-    induction k using Nat.strong_induction_on with
-    | ind k ih =>
-      intro v hv
-      apply le_antisymm
-      · by_contra! h
-        let w : Fin b := ⟨k, by omega⟩
-        have hlt : e w < e v := e.strictMono (show w < v from h)
-        have hw : (e w).val < k := by omega
-        have := ih _ hw (by omega) w rfl
-        exact (Nat.ne_of_lt hw) this.symm
-      · by_contra! h
-        let i : Fin N := ⟨v.val, by omega⟩
-        obtain ⟨w, hw⟩ : i ∈ Set.range e := by
-          simpa [e] using hs i (show i.val < d.val from h.trans hk)
-        have hw' : (e w).val = v.val := by rw [hw]
-        have he := ih _ h (by omega) w hw'
-        have : w = v := Fin.ext he
-        rw [this] at hw'
-        omega
   constructor
   · intro h
-    exact (fix _ h u rfl).trans_lt h
-  · intro h
-    let i : Fin N := ⟨u.val, by omega⟩
-    obtain ⟨w, hw⟩ : i ∈ Set.range e := by
-      simpa [e] using hs i h
-    have he : w = u := Fin.ext (fix _ h w (by rw [hw]))
-    exact (show e u = i by rw [← he, hw]) ▸ (show i < d from h)
+    have hc := Finset.card_le_card (show (Finset.Iio u).map e.toEmbedding ⊆ Finset.Iio (e u) by
+      simp [Finset.subset_iff])
+    rw [Finset.card_map, Fin.card_Iio, Fin.card_Iio] at hc
+    exact hc.trans_lt h
+  · contrapose!
+    intro h
+    have hc := Finset.card_le_card (show Finset.Iio d ⊆ (Finset.Iio u).map e.toEmbedding by
+      intro i hi
+      rw [Finset.mem_Iio] at hi
+      obtain ⟨v, rfl⟩ : i ∈ Set.range e := by simpa [e] using hs i hi
+      exact Finset.mem_map_of_mem _ (Finset.mem_Iio.mpr (e.lt_iff_lt.mp (hi.trans_le h))))
+    simpa using hc
 
 private abbrev good (r s n : ℕ) (σ : Equiv.Perm (Fin n)) :=
   IsRAssociatedCyclePerm r n σ ∧ FirstPointsInDistinctCycles s n σ
