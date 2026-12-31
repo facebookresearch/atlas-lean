@@ -64,38 +64,10 @@ private lemma isClosedEmbedding_of_transfiniteCompositionOfShape_aux
       (Types.FilteredColimit.isColimit_eq_iff'
           (isColimitOfPreserves (forget TopCat.{u}) hc) _ _).1 h
     exact h' _ hk
-  have closed {F : Set (X.obj ⊥)} (hF : IsClosed F) :
-      IsClosed (c.ι.app ⊥ '' F) := by
-    rw [isClosed_iff_of_isColimit c hc]
-    intro j
-    convert (hX j).isClosedMap _ hF
-    ext x
-    simp only [Set.mem_preimage, Set.mem_image, homOfLE_leOfHom]
-    constructor
-    · rintro ⟨y, hy, h⟩
-      refine ⟨y, hy, inj _ ?_⟩
-      rw [← h]
-      exact
-        ConcreteCategory.congr_hom
-          ((forget TopCat.{u}).congr_map (c.w (homOfLE (bot_le : (⊥ : J) ≤ j)))) y
-    · rintro ⟨y, hy, rfl⟩
-      exact
-        ⟨y, hy,
-          ConcreteCategory.congr_hom
-            ((forget TopCat.{u}).congr_map
-                (c.w (homOfLE (bot_le : (⊥ : J) ≤ j))).symm) y⟩
-  exact
-    { eq_induced := by
-        rw [TopologicalSpace.ext_iff_isClosed]
-        intro F
-        simp only [isClosed_induced_iff]
-        constructor
-        · intro hF
-          exact ⟨c.ι.app ⊥ '' F, closed hF, (inj ⊥).preimage_image F⟩
-        · rintro ⟨V, hV, rfl⟩
-          exact IsClosed.preimage (by continuity) hV
-      injective := inj ⊥
-      isClosed_range := by simpa using closed isClosed_univ }
+  refine .of_continuous_injective_isClosedMap (c.ι.app ⊥).hom.continuous (inj ⊥) fun F hF => ?_
+  refine (isClosed_iff_of_isColimit c hc _).mpr fun j => ?_
+  rw [← c.w (homOfLE (bot_le : (⊥ : J) ≤ j)), coe_comp, Set.image_comp, (inj j).preimage_image]
+  exact (hX j).isClosedMap _ hF
 
 /-- A transfinite composition of closed embeddings, indexed by a well-ordered type `J`, is a closed
 embedding. -/

@@ -11,6 +11,7 @@ module
 public import Mathlib.Topology.Category.TopCat.Sphere
 public import Mathlib.Topology.Homotopy.Equiv
 public import MathlibExt.Topology.Category.TopCat.PushoutComplement
+import MathlibExt.Topology.Category.TopCat.Embedding.ClosedEmbedding
 import MathlibExt.Topology.Homotopy.DiskCylinderRetraction
 import Mathlib.Topology.CompactOpen
 
@@ -151,26 +152,8 @@ universe u
 
 theorem pushoutClosedEmbedding {A D X Y : TopCat.{u}}
     {a : A ⟶ X} {i : A ⟶ D} {r : X ⟶ Y} {c : D ⟶ Y}
-    (sq : IsPushout a i r c) (hi : IsClosedEmbedding i) : IsClosedEmbedding r := by
-  let H := sq.flip.map (forget TopCat)
-  have hr : Function.Injective r :=
-    Types.pushoutCocone_inr_injective_of_isColimit H.isColimit hi.injective
-  refine IsClosedEmbedding.isClosedEmbedding_iff_continuous_injective_isClosedMap.mpr
-    ⟨r.hom.continuous, hr, ?_⟩
-  intro F hF
-  have hpre : c ⁻¹' (r '' F) = i '' (a ⁻¹' F) := by
-    ext y; constructor
-    · rintro ⟨x, hx, he⟩
-      obtain ⟨z, iz, az⟩ :=
-        (Types.pushoutCocone_inl_eq_inr_iff_of_isColimit H.isColimit hi.injective y x).mp he.symm
-      have e : a z = x := az
-      exact ⟨z, show a z ∈ F from e.symm ▸ hx, iz⟩
-    · rintro ⟨z, hz, rfl⟩; exact ⟨a z, hz, ConcreteCategory.congr_hom sq.w z⟩
-  apply (TopCat.isQuotientMap_sumElim_of_isPushout sq).isCoinducing.isClosed_preimage.mp
-  rw [isClosed_sum_iff]
-  change IsClosed (r ⁻¹' (r '' F)) ∧ IsClosed (c ⁻¹' (r '' F))
-  rw [hpre, Set.preimage_image_eq _ hr]
-  exact ⟨hF, hi.isClosedMap _ (hF.preimage a.hom.continuous)⟩
+    (sq : IsPushout a i r c) (hi : IsClosedEmbedding i) : IsClosedEmbedding r :=
+  TopCat.isClosedEmbedding_of_isPushout sq.flip hi
 
 -- The usual inclusion, with the concrete topology on the bundled disk and its boundary.
 lemma boundaryEmbedding (d : ℕ) : IsClosedEmbedding (TopCat.diskBoundaryInclusion.{0} d) := by
