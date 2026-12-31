@@ -41,84 +41,50 @@ variable {n k : Nat} {Δ Ε : List Kind}
 theorem fromSystemF_congr {φ ψ : Fin n → Ty Δ .star}
     (h : ∀ i, φ i = ψ i) (t : SystemF.Ty n) :
     fromSystemF φ t = fromSystemF ψ t := by
-  have e : φ = ψ := funext h
-  rw [e]
+  rw [funext h]
 
 /-- Target kind-preserving renaming commutes with the System F translation. -/
 theorem fromSystemF_target_rename (φ : Fin n → Ty Δ .star)
     (ρ : KRen Δ Ε) (t : SystemF.Ty n) :
     (fromSystemF φ t).rename ρ =
       fromSystemF (fun i => (φ i).rename ρ) t := by
-  induction t generalizing Δ Ε with
-  | var => rfl
-  | arr A B ihA ihB => simp [fromSystemF, rename, ihA, ihB]
-  | all B ih =>
-    simp only [fromSystemF, rename]
-    congr 1
-    rw [ih]
-    apply fromSystemF_congr
-    intro i
-    induction i using Fin.cases with
-    | zero => rfl
-    | succ i =>
-      simp only [liftTypes, Fin.cases_succ, rename_rename]
-      apply rename_congr
-      intro ν x
-      rfl
+  induction t generalizing Δ Ε <;> simp only [fromSystemF, rename, *]
+  congr 1
+  apply fromSystemF_congr
+  refine Fin.cases rfl fun i => ?_
+  simp only [liftTypes, Fin.cases_succ, rename_rename]
+  rfl
 
 /-- Target type substitution commutes with the System F translation. -/
 theorem fromSystemF_target_subst (φ : Fin n → Ty Δ .star)
     (σ : Sub Δ Ε) (t : SystemF.Ty n) :
     (fromSystemF φ t).subst σ =
       fromSystemF (fun i => (φ i).subst σ) t := by
-  induction t generalizing Δ Ε with
-  | var => rfl
-  | arr A B ihA ihB => simp [fromSystemF, subst, ihA, ihB]
-  | all B ih =>
-    simp only [fromSystemF, subst]
-    congr 1
-    rw [ih]
-    apply fromSystemF_congr
-    intro i
-    induction i using Fin.cases with
-    | zero => rfl
-    | succ i => exact subst_lift_rename σ (φ i)
+  induction t generalizing Δ Ε <;> simp only [fromSystemF, subst, *]
+  congr 1
+  apply fromSystemF_congr
+  exact Fin.cases rfl fun i => subst_lift_rename σ (φ i)
 
 /-- Source type renaming is precomposition of the translated variable images. -/
 theorem fromSystemF_source_rename (φ : Fin k → Ty Δ .star)
     (ρ : Fin n → Fin k) (t : SystemF.Ty n) :
     fromSystemF φ (t.rename ρ) = fromSystemF (fun i => φ (ρ i)) t := by
-  induction t generalizing k Δ with
-  | var => rfl
-  | arr A B ihA ihB => simp [fromSystemF, ihA, ihB]
-  | all B ih =>
-    simp only [fromSystemF, SystemF.Ty.rename]
-    congr 1
-    rw [ih]
-    apply fromSystemF_congr
-    intro i
-    induction i using Fin.cases <;> rfl
+  induction t generalizing k Δ <;> simp only [fromSystemF, SystemF.Ty.rename, *]
+  congr 1
+  apply fromSystemF_congr
+  exact Fin.cases rfl fun _ => rfl
 
 /-- Source type substitution translates to simultaneous operator images. -/
 theorem fromSystemF_source_subst (φ : Fin k → Ty Δ .star)
     (σ : Fin n → SystemF.Ty k) (t : SystemF.Ty n) :
     fromSystemF φ (t.subst σ) =
       fromSystemF (fun i => fromSystemF φ (σ i)) t := by
-  induction t generalizing k Δ with
-  | var => rfl
-  | arr A B ihA ihB => simp [fromSystemF, ihA, ihB]
-  | all B ih =>
-    simp only [fromSystemF, SystemF.Ty.subst]
-    congr 1
-    rw [ih]
-    apply fromSystemF_congr
-    intro i
-    induction i using Fin.cases with
-    | zero => rfl
-    | succ i =>
-      simpa only [SystemF.Ty.liftSub, liftTypes, Fin.cases_succ,
-        fromSystemF_source_rename] using
-        (fromSystemF_target_rename φ KVar.succ (σ i)).symm
+  induction t generalizing k Δ <;> simp only [fromSystemF, SystemF.Ty.subst, *]
+  congr 1
+  apply fromSystemF_congr
+  refine Fin.cases rfl fun i => ?_
+  simpa only [SystemF.Ty.liftSub, liftTypes, Fin.cases_succ, fromSystemF_source_rename] using
+    (fromSystemF_target_rename φ KVar.succ (σ i)).symm
 
 /-- The System F translation commutes with type-binder instantiation. -/
 theorem fromSystemF_instantiate (φ : Fin n → Ty Δ .star)
@@ -128,10 +94,7 @@ theorem fromSystemF_instantiate (φ : Fin n → Ty Δ .star)
   simp only [SystemF.Ty.instantiate, fromSystemF_source_subst,
     instantiate, fromSystemF_target_subst]
   apply fromSystemF_congr
-  intro i
-  induction i using Fin.cases with
-  | zero => rfl
-  | succ i => exact (instantiate_rename_succ (φ i) (fromSystemF φ A)).symm
+  exact Fin.cases rfl fun i => (instantiate_rename_succ (φ i) (fromSystemF φ A)).symm
 
 end Ty
 
@@ -189,29 +152,18 @@ theorem Tm.embed_typing {n m : Nat} {Γ : SystemF.Ctx n m}
 theorem Tm.fromSystemF_congr {n m : Nat} {Δ : List Kind}
     {φ ψ : Fin n → Ty Δ .star} (h : ∀ i, φ i = ψ i) (t : SystemF.Tm n m) :
     fromSystemF φ t = fromSystemF ψ t := by
-  have e : φ = ψ := funext h
-  rw [e]
+  rw [funext h]
 
 /-- Operator substitution commutes with translating System F terms. -/
 theorem Tm.fromSystemF_target_tySubst {n m : Nat} {Δ Ε : List Kind}
     (φ : Fin n → Ty Δ .star) (σ : Ty.Sub Δ Ε) (t : SystemF.Tm n m) :
     (fromSystemF φ t).tySubst σ =
       fromSystemF (fun i => (φ i).subst σ) t := by
-  induction t generalizing Δ Ε with
-  | var => rfl
-  | lam A b ih =>
-    simp [fromSystemF, Ty.fromSystemF_target_subst, ih]
-  | app f a ihf iha => simp [fromSystemF, ihf, iha]
-  | tapp f A ih => simp [fromSystemF, Ty.fromSystemF_target_subst, ih]
-  | tabs b ih =>
-    simp only [fromSystemF, tySubst]
-    congr 1
-    rw [ih]
-    apply fromSystemF_congr
-    intro i
-    induction i using Fin.cases with
-    | zero => rfl
-    | succ i => exact Ty.subst_lift_rename σ (φ i)
+  induction t generalizing Δ Ε <;>
+    simp only [fromSystemF, tySubst, Ty.fromSystemF_target_subst, *]
+  congr 1
+  apply fromSystemF_congr
+  exact Fin.cases rfl fun i => Ty.subst_lift_rename σ (φ i)
 
 /-- Source type substitution commutes with the pure-term translation. -/
 theorem Tm.fromSystemF_source_tySubst {n k m : Nat} {Δ : List Kind}
@@ -219,23 +171,13 @@ theorem Tm.fromSystemF_source_tySubst {n k m : Nat} {Δ : List Kind}
     (t : SystemF.Tm n m) :
     fromSystemF φ (t.tySubst σ) =
       fromSystemF (fun i => Ty.fromSystemF φ (σ i)) t := by
-  induction t generalizing k Δ with
-  | var => rfl
-  | lam A b ih => simp [fromSystemF, Ty.fromSystemF_source_subst, ih]
-  | app f a ihf iha => simp [fromSystemF, ihf, iha]
-  | tapp f A ih => simp [fromSystemF, Ty.fromSystemF_source_subst, ih]
-  | tabs b ih =>
-    simp only [fromSystemF, SystemF.Tm.tySubst]
-    congr 1
-    rw [ih]
-    apply fromSystemF_congr
-    intro i
-    induction i using Fin.cases with
-    | zero => rfl
-    | succ i =>
-      simpa only [SystemF.Ty.liftSub, liftTypes, Fin.cases_succ,
-        Ty.fromSystemF_source_rename] using
-        (Ty.fromSystemF_target_rename φ KVar.succ (σ i)).symm
+  induction t generalizing k Δ <;>
+    simp only [fromSystemF, SystemF.Tm.tySubst, Ty.fromSystemF_source_subst, *]
+  congr 1
+  apply fromSystemF_congr
+  refine Fin.cases rfl fun i => ?_
+  simpa only [SystemF.Ty.liftSub, liftTypes, Fin.cases_succ, Ty.fromSystemF_source_rename] using
+    (Ty.fromSystemF_target_rename φ KVar.succ (σ i)).symm
 
 /-- Weakening beneath a type binder agrees in both calculus presentations. -/
 theorem Tm.fromSystemF_tyRename_succ {n m : Nat} {Δ : List Kind}
@@ -250,12 +192,7 @@ theorem Tm.fromSystemF_tyRename_succ {n m : Nat} {Δ : List Kind}
 theorem Tm.fromSystemF_rename {n m k : Nat} {Δ : List Kind}
     (φ : Fin n → Ty Δ .star) (ρ : Fin m → Fin k) (t : SystemF.Tm n m) :
     fromSystemF φ (t.rename ρ) = (fromSystemF φ t).rename ρ := by
-  induction t generalizing k Δ with
-  | var => rfl
-  | lam A b ih => simp [fromSystemF, ih]
-  | app f a ihf iha => simp [fromSystemF, ihf, iha]
-  | tabs b ih => simp [fromSystemF, ih]
-  | tapp f A ih => simp [fromSystemF, ih]
+  induction t generalizing k Δ <;> simp only [fromSystemF, SystemF.Tm.rename, rename, *]
 
 private theorem fromSystemF_liftSub {n m k : Nat} {Δ : List Kind}
     (φ : Fin n → Ty Δ .star) (σ : Fin m → SystemF.Tm n k)
@@ -274,17 +211,10 @@ theorem Tm.fromSystemF_subst {n m k : Nat} {Δ : List Kind}
     (t : SystemF.Tm n m) :
     fromSystemF φ (t.subst σ) =
       (fromSystemF φ t).subst (fun i => fromSystemF φ (σ i)) := by
-  induction t generalizing k Δ with
-  | var => rfl
-  | app f a ihf iha => simp [fromSystemF, ihf, iha]
-  | tapp f A ih => simp [fromSystemF, ih]
-  | tabs b ih => simp [fromSystemF, ih, fromSystemF_tyRename_succ]
-  | lam A b ih =>
-    simp only [SystemF.Tm.subst, fromSystemF, Tm.subst, ih]
-    congr 1
-    congr 1
-    funext i
-    exact fromSystemF_liftSub φ σ i
+  induction t generalizing k Δ <;>
+    simp only [fromSystemF, SystemF.Tm.subst, subst, fromSystemF_tyRename_succ, *]
+  congr 1
+  rw [funext (fromSystemF_liftSub φ σ)]
 
 /-- Term-binder instantiation commutes with the System F translation. -/
 theorem Tm.fromSystemF_instantiate {n m : Nat} {Δ : List Kind}
@@ -305,11 +235,7 @@ theorem Tm.fromSystemF_tyInstantiate {n m : Nat} {Δ : List Kind}
       (fromSystemF (liftTypes φ) b).tySubst (Ty.single (Ty.fromSystemF φ A)) := by
   simp only [fromSystemF_source_tySubst, fromSystemF_target_tySubst]
   apply fromSystemF_congr
-  intro i
-  induction i using Fin.cases with
-  | zero => rfl
-  | succ i =>
-    exact (Ty.instantiate_rename_succ (φ i) (Ty.fromSystemF φ A)).symm
+  exact Fin.cases rfl fun i => (Ty.instantiate_rename_succ (φ i) (Ty.fromSystemF φ A)).symm
 
 /-- The System F translation preserves both weak-CBV value forms. -/
 theorem Tm.fromSystemF_value {n m : Nat} {Δ : List Kind}
