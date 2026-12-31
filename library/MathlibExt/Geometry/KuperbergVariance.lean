@@ -102,12 +102,9 @@ private lemma boxBound {x : Space n} (hx : ∀ i, |x i| ≤ 4) :
     x ∈ Metric.closedBall (0 : Space n) (4 * (n + 1 : ℝ)) := by
   rw [EuclideanSpace.closedBall_zero_eq _ (by positivity)]
   change ∑ i, x i ^ 2 ≤ _
-  calc
-    _ ≤ ∑ _i : Fin (n + 1), (4 : ℝ) ^ 2 := by
-      apply Finset.sum_le_sum
-      intro i _
-      simpa using pow_le_pow_left₀ (abs_nonneg _) (hx i) 2
-    _ ≤ _ := by simp; nlinarith [Nat.cast_nonneg (α := ℝ) n]
+  refine (Finset.sum_le_card_nsmul _ _ ((4 : ℝ) ^ 2) fun i _ ↦
+    sq_le_sq.mpr ((hx i).trans (le_abs_self _))).trans ?_
+  simp; nlinarith [Nat.cast_nonneg (α := ℝ) n]
 
 private lemma cutCube_small {x : Space n} (hx : ‖x‖ ≤ 1 / 4) : x ∈ cutCube n := by
   have h (i : Fin (n + 1)) : |x i| ≤ 1 / 4 := by
@@ -183,14 +180,26 @@ private lemma mass_bound {S T : Set (Space n)} (hs : IsCompact S) (ht : Measurab
       ((ae_restrict_mem hs.measurableSet).mono fun x hx ↦ hp x hx)
       (Filter.Eventually.of_forall fun _ hx ↦ hst hx))
 
-private lemma translation_volume (T : Set (Space n)) (v : Space n) :
-    volume.real ((fun x ↦ x + v) ⁻¹' T) = volume.real T := by
-  rw [measureReal_def, measure_preimage_add_right, measureReal_def]
+/-- In Euclidean space, if $U$ and $T$ have finite volume and $U$ together with two translates
+of $T$ covers $S$, then the volume of $S$ is at most the volume of $U$ plus twice that of $T$. -/
+private lemma volume_cover {S U T : Set (Space n)} (hu : volume U ≠ ⊤) (ht : volume T ≠ ⊤)
+    (v w : Space n) (h : S ⊆ U ∪ ((fun x ↦ x + v) ⁻¹' T ∪ (fun x ↦ x + w) ⁻¹' T)) :
+    volume.real S ≤ volume.real U + 2 * volume.real T := by
+  have hm := (measure_mono (μ := volume) h).trans ((measure_union_le _ _).trans
+    (add_le_add le_rfl (measure_union_le _ _)))
+  rw [measure_preimage_add_right, measure_preimage_add_right] at hm
+  simpa only [measureReal_def, ENNReal.toReal_add hu (ENNReal.add_ne_top.mpr ⟨ht, ht⟩),
+    ENNReal.toReal_add ht ht, two_mul] using ENNReal.toReal_mono (by finiteness) hm
 
+/-- Let $S$ be compact in Euclidean space, $a,c>0$, and $f$ continuous, nonnegative on $S$,
+with $\int_S f \le (1-p)c|S|$. If at each point of $S$ with $f\le c$ the first coordinate can
+be replaced by any value in $[-4a,4a]$ without leaving $S$, then
+$\int_S x_0^2\,dx \ge a^2 p |S|/2$. -/
 private lemma shift_moment {S : Set (Space n)} (hs : IsCompact S)
     {a c p : ℝ} (ha : 0 < a) (hc : 0 < c) {f : Space n → ℝ} (hf : Continuous f)
     (hp : ∀ x ∈ S, 0 ≤ f x) (hcost : (∫ x in S, f x) ≤ (1 - p) * c * volume.real S)
-    (hshift : ∀ x ∈ S, f x ≤ c → |x 0| < a → x + EuclideanSpace.single 0 (2 * a) ∈ S) :
+    (hshift : ∀ x ∈ S, f x ≤ c → ∀ w : Space n, |w 0| ≤ 4 * a →
+      (∀ i : Fin n, w i.succ = x i.succ) → w ∈ S) :
     a ^ 2 * p / 2 * volume.real S ≤ ∫ x in S, x 0 ^ 2 := by
   let T := S ∩ {x | a ≤ |x 0|}
   let U := S ∩ {x | c ≤ f x}
@@ -209,18 +218,16 @@ private lemma shift_moment {S : Set (Space n)} (hs : IsCompact S)
     · exact Or.inl ⟨hx, h⟩
     by_cases h' : a ≤ |x 0|
     · exact Or.inr (Or.inl ⟨hx, h'⟩)
-    refine Or.inr (Or.inr ⟨hshift x hx (le_of_not_ge h) (lt_of_not_ge h'), ?_⟩)
-    change a ≤ |(x + v) 0|
-    simp only [v, PiLp.add_apply, EuclideanSpace.single, PiLp.single_apply, ite_true]
-    exact le_trans (by linarith [(abs_lt.mp (lt_of_not_ge h')).1]) (le_abs_self _)
-  have hfin : volume T ≠ ⊤ := measure_ne_top_of_subset inter_subset_left hs.measure_lt_top.ne
-  have hm := measureReal_mono (μ := volume) sub (measure_union_ne_top
+    have hsmall := abs_lt.mp (lt_of_not_ge h')
+    have hv : (x + v) 0 = x 0 + 2 * a := by simp [v, EuclideanSpace.single]
+    refine Or.inr (Or.inr ⟨hshift x hx (le_of_not_ge h) (x + v) ?_
+      (fun i ↦ by simp [v, EuclideanSpace.single]), ?_⟩)
+    · rw [hv, abs_le]; constructor <;> linarith
+    · exact le_trans (by linarith) (le_abs_self ((x + v) 0))
+  have hcvr := volume_cover (S := S) (U := U) (T := T)
     (measure_ne_top_of_subset inter_subset_left hs.measure_lt_top.ne)
-    (measure_union_ne_top hfin (by rw [measure_preimage_add_right]; exact hfin)))
-  have hcvr := hm.trans (measureReal_union_le _ _)
-  have htv := measureReal_union_le (μ := volume) T ((fun x ↦ x + v) ⁻¹' T)
-  rw [translation_volume] at htv
-  have hT : p * volume.real S ≤ 2 * volume.real T := by linarith only [hU, hcvr, htv]
+    (measure_ne_top_of_subset inter_subset_left hs.measure_lt_top.ne) 0 v (by simpa using sub)
+  have hT : p * volume.real S ≤ 2 * volume.real T := by linarith only [hU, hcvr]
   have hq := mass_bound hs ht inter_subset_left (f := fun x ↦ x 0 ^ 2) (by fun_prop)
     (fun _ _ ↦ sq_nonneg _) (c := a ^ 2) fun x hx ↦ by
       simpa using pow_le_pow_left₀ ha.le (show a ≤ |x 0| from hx.2) 2
@@ -257,13 +264,8 @@ private lemma coordinate_cost (i : Fin (n + 1)) :
     · exact Or.inr (Or.inl (hmove x hx _ (le_of_not_ge h) (abs_le.mpr ⟨by linarith, by linarith⟩)))
     · exact Or.inr (Or.inr (hmove x hx _ (le_of_not_ge h) (abs_le.mpr ⟨by linarith, by linarith⟩)))
   have ht : volume T ≠ ⊤ := measure_ne_top_of_subset inter_subset_left hs.measure_lt_top.ne
-  have hA (r : ℝ) : volume (A r) ≠ ⊤ := by unfold A; rw [measure_preimage_add_right]; exact ht
-  have h₁ := (measureReal_mono sub (measure_union_ne_top ht
-    (measure_union_ne_top (hA _) (hA _)))).trans (measureReal_union_le _ _)
-  have h₂ := measureReal_union_le (μ := volume) (A (1 / 2)) (A (-1 / 2))
-  unfold A at h₂
-  rw [translation_volume, translation_volume] at h₂
-  have h₃ : volume.real (cutCube n) ≤ 3 * volume.real T := by linarith only [h₁, h₂]
+  have h₃ := volume_cover ht ht (EuclideanSpace.single i (1 / 2))
+    (EuclideanSpace.single i (-1 / 2)) sub
   have hct : Continuous (fun x : Space n ↦ |x i|) := by fun_prop
   have h₄ := mass_bound hs (T := T) (hs.measurableSet.inter
     (isClosed_le hct continuous_const).measurableSet) inter_subset_left
@@ -286,19 +288,10 @@ private lemma cube_moment (hn : 0 < (n : ℝ)) :
     refine (Finset.sum_le_sum fun i _ ↦ coordinate_cost i.succ).trans ?_
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     exact le_of_eq (by ring)
-  intro x hx hcost hsmall
-  have h : |x 0 + 2 * (1 / 64)| ≤ 1 / 16 := by
-    rw [abs_lt] at hsmall
-    exact abs_le.mpr ⟨by linarith, by linarith⟩
-  constructor
-  · intro i
-    by_cases e : i = 0
-    · subst i; simpa [EuclideanSpace.single, PiLp.single_apply] using h.trans (by norm_num :
-        (1 : ℝ) / 16 ≤ 1)
-    · simpa [EuclideanSpace.single, PiLp.single_apply, e] using hx.1 i
-  · simp only [PiLp.add_apply, EuclideanSpace.single, PiLp.single_apply, Fin.succ_ne_zero,
-      ite_false, add_zero, ite_true]
-    linarith only [hcost, mul_le_mul_of_nonneg_left h hn.le]
+  intro x hx hcost w hw he
+  refine ⟨Fin.cases (hw.trans (by norm_num)) (fun i ↦ by rw [he]; exact hx.1 _), ?_⟩
+  simp only [he]
+  linarith only [hcost, mul_le_mul_of_nonneg_left hw hn.le]
 
 /-! ### Packing translates of slabs in a dilate of the polar -/
 
@@ -358,12 +351,11 @@ private lemma polar_slab (hn : 1 ≤ (n : ℝ)) (i : Fin (n + 1)) :
     rw [real_inner_smul_right, inv_mul_le_iff₀ hr, mul_one]
     unfold r
     linarith [mul_le_mul_of_nonneg_left (abs_le.mp (hx.1 i)).1 hd₁]
-  have hf : volume (r • S) ≠ ⊤ := by
-    rw [Measure.addHaar_smul_of_nonneg volume hr.le]
-    exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top (polar_compact n).measure_lt_top.ne
+  have hf : volume (r • S) ≠ ⊤ := ((polar_compact n).smul r).measure_lt_top.ne
   have h := (measureReal_mono sub hf).trans (polar_dilate hn)
   have hm (k : Fin 256) : MeasurableSet (A k) := hT.preimage (by fun_prop)
-  have hv (k : Fin 256) : volume.real (A k) = volume.real T := translation_volume _ _
+  have hv (k : Fin 256) : volume.real (A k) = volume.real T :=
+    (measurePreserving_add_right _ _).measureReal_preimage hT.nullMeasurableSet
   rw [measureReal_iUnion_fintype (fun j k hjk ↦ (lt_or_gt_of_ne hjk).elim (hd j k)
     (fun hkj ↦ (hd k j hkj).symm)) hm (fun k ↦ measure_ne_top_of_subset
       ((subset_iUnion A k).trans sub) hf)] at h
@@ -380,25 +372,16 @@ absorb any small change of the first coordinate. -/
 private lemma shortfall_integral (hn : 1 ≤ (n : ℝ)) (i : Fin (n + 1)) :
     (∫ y in polarSet (cutCube n), max 0 (width n - |y i|)) ≤
       6 / 256 * volume.real (polarSet (cutCube n)) * width n := by
-  let T := {y : Space n | |y i| ≤ width n}
   have hs := polar_compact n
-  have ht : MeasurableSet T := (isClosed_le
-    (by fun_prop : Continuous (fun x : Space n ↦ |x i|)) continuous_const).measurableSet
   have hw : 0 ≤ width n := by unfold width; positivity
-  calc
-    _ ≤ ∫ y in polarSet (cutCube n), T.indicator (fun _ ↦ width n) y := by
-      apply integral_mono ((show Continuous (fun y : Space n ↦ max 0 (width n - |y i|))
-        by fun_prop).continuousOn.integrableOn_compact hs)
-        ((continuous_const.continuousOn.integrableOn_compact hs).indicator ht)
-      intro y
-      by_cases hy : y ∈ T
-      · rw [indicator_of_mem hy]
-        exact max_le hw (sub_le_self _ (abs_nonneg _))
-      · rw [indicator_of_notMem hy]
-        exact max_le le_rfl (sub_nonpos.mpr (le_of_not_ge hy))
-    _ ≤ _ := by
-      rw [setIntegral_indicator ht, setIntegral_const, smul_eq_mul]
-      exact mul_le_mul_of_nonneg_right (polar_slab hn i) hw
+  refine le_trans ?_ (mul_le_mul_of_nonneg_right (polar_slab hn i) hw)
+  rw [setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hs.measurableSet inter_subset_left,
+    mul_comm]
+  · refine (Real.le_norm_self _).trans (norm_setIntegral_le_of_norm_le_const
+      (lt_of_le_of_lt (measure_mono inter_subset_left) hs.measure_lt_top) fun y _ ↦ ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (le_max_left _ _)]
+    exact max_le hw (sub_le_self _ (abs_nonneg _))
+  · exact fun y hy ↦ max_eq_left (sub_nonpos.mpr (le_of_not_ge fun h ↦ hy.2 ⟨hy.1, h⟩))
 
 private lemma split_inner (x y : Space n) :
     inner ℝ x y = x 0 * y 0 + ∑ i : Fin n, x i.succ * y i.succ := by
@@ -427,24 +410,17 @@ private lemma polar_replace (hn : 0 < (n : ℝ)) {y w : Space n} (hy : y ∈ pol
       unfold u
       nlinarith [hx.1 0, hx.1 j.succ]
     · rw [hz₀, abs_zero, mul_zero, add_zero]
+      have hle (i : Fin n) : u i ≤ |x 0| :=
+        mul_le_of_le_one_right (abs_nonneg _) (sub_le_self _ (abs_nonneg _))
       refine le_trans ?_ hx.2
-      calc
-        _ ≤ ∑ i : Fin n, (|x i.succ| + |x 0|) := by
-          apply Finset.sum_le_sum
-          intro i _
-          refine (hzu i).trans ?_
-          unfold u
-          nlinarith [mul_nonneg (abs_nonneg (x 0)) (abs_nonneg (x i.succ))]
-        _ = _ := by simp [Finset.sum_add_distrib]
+      simpa [Finset.sum_add_distrib] using Finset.sum_le_sum (s := Finset.univ)
+        (fun i _ ↦ (hzu i).trans (add_le_add le_rfl (hle i)))
   have hgain (i : Fin n) :
       x i.succ * y i.succ + |x 0| * (width n - width n * |x i.succ| -
         max 0 (width n - |y i.succ|)) ≤ z i.succ * y i.succ := by
-    have hz' : z i.succ * y i.succ = x i.succ * y i.succ + u i * |y i.succ| := by
-      rw [hzi]
-      split
-      · rename_i h; rw [abs_of_nonneg h]; ring
-      · rename_i h; rw [abs_of_neg (lt_of_not_ge h)]; ring
-    rw [hz']
+    have hsign : (if 0 ≤ y i.succ then y i.succ else -y i.succ) = |y i.succ| := by
+      rw [abs_eq_max_neg, max_comm, max_def]; simp only [neg_le_self_iff]
+    rw [hzi, add_mul, ite_mul, neg_mul, ← mul_neg, ← mul_ite, hsign]
     apply add_le_add le_rfl
     unfold u
     rw [mul_assoc]
@@ -488,12 +464,8 @@ private lemma polar_moment (hn : 1 ≤ (n : ℝ)) :
     refine (Finset.sum_le_sum fun i _ ↦ shortfall_integral hn i.succ).trans ?_
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     exact le_of_eq (by ring)
-  intro y hy hcost hsmall
-  apply polar_replace hn' hy hcost
-  · simp only [PiLp.add_apply, EuclideanSpace.single, PiLp.single_apply, ite_true]
-    rw [abs_lt] at hsmall
-    exact abs_le.mpr ⟨by linarith, by linarith⟩
-  · intro i; simp [EuclideanSpace.single]
+  intro y hy hcost w hw he
+  exact polar_replace hn' hy hcost (hw.trans (by norm_num)) he
 
 /-! ### Comparing second moments by reflection -/
 
@@ -569,10 +541,8 @@ private lemma cutCube_lower (hn : 1 ≤ (n : ℝ)) :
       innerProductVariance (cutCube n) := by
   have hk := (cutCube_body n).1
   have hd := polar_compact n
-  have hpos : 0 < volume.real (cutCube n) := by
-    apply ENNReal.toReal_pos _ hk.measure_lt_top.ne
-    exact ne_of_gt ((isOpen_interior.measure_pos volume (cutCube_body n).2.2).trans_le
-      (measure_mono interior_subset))
+  have hpos : 0 < volume.real (cutCube n) := ENNReal.toReal_pos
+    (Measure.measure_pos_of_nonempty_interior volume (cutCube_body n).2.2).ne' hk.measure_lt_top.ne
   have hdpos := polar_volume_pos n
   simp only [innerProductVariance, cutCube_mean, zero_div, ne_eq, OfNat.ofNat_ne_zero,
     not_false_eq_true, zero_pow, sub_zero]
@@ -604,11 +574,9 @@ private lemma ball_section {x : Space n} (hx : x ∈ Metric.closedBall (0 : Spac
       (continuous_const.continuousOn.integrableOn_compact hb) hb.measurableSet ?_
     intro y hy
     simp only [real_inner_smul_left, mul_pow, ← Finset.mul_sum, b.sum_sq_inner_right]
-    have hm : ‖x‖ * ‖y‖ ≤ 1 := by
-      simpa using mul_le_mul (mem_closedBall_zero_iff.mp hx) (mem_closedBall_zero_iff.mp hy)
-        (norm_nonneg y) zero_le_one
     rw [← mul_pow]
-    simpa using pow_le_pow_left₀ (by positivity) hm 2
+    exact pow_le_one₀ (by positivity) ((mul_le_of_le_one_right (norm_nonneg x)
+      (mem_closedBall_zero_iff.mp hy)).trans (mem_closedBall_zero_iff.mp hx))
   rw [integral_finsetSum _ (fun i _ ↦ (hi i).continuousOn.integrableOn_compact hb),
     setIntegral_const] at h
   simp only [rot, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
