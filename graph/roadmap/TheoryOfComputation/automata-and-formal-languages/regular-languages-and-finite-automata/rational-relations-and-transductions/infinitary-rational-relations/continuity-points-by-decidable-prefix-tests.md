@@ -14,6 +14,7 @@ Let $\mathcal T$ be a Büchi transducer over finite alphabets $\Sigma$ and $\Gam
 
 ## Proof depends on
 
+- [Restricting a Büchi transducer to the inputs with a given prefix](restricting-a-buchi-transducer-to-an-input-prefix.md), for item 1
 - [Computable projections](../part-02/computable-projections.md): regular domain and image, effectively
 - [Correctness of the Büchi emptiness test](../../../../omega-automata-and-games/emptiness-of-b-chi-automata/is-empty-b-iff.md)
 - [Tm2 Decidable functional](../part-02/tm2-decidable-functional.md): functionality is decidable
@@ -21,7 +22,7 @@ Let $\mathcal T$ be a Büchi transducer over finite alphabets $\Sigma$ and $\Gam
 
 ## Expansion
 
-Compare the statement with the membership part of the cited proof. A formal proof also needs the product of a transducer with an automaton that checks a fixed input prefix.
+The product of a transducer with an automaton that checks a fixed input prefix has a page of its own, listed first under Proof depends on. No further steps need pages. A source check compares the statement with the membership part of the cited proof.
 
 ## Sources
 
