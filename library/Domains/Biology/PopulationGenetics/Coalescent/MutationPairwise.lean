@@ -1982,10 +1982,6 @@ theorem card_update_splitA_succ {t : ℕ} (ht : t < n - 1) {a b c : Fin n} (f : 
     card_lineagePair_mem _ hS, Finset.card_singleton]
   simp
 
-private theorem ite_mul_ite_eq {p q : Prop} [Decidable p] [Decidable q] :
-    (if p then (1 : ℝ) else 0) * (if q then 1 else 0) = if p ∧ q then 1 else 0 := by
-  by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq]
-
 /-- **Two pairs sharing a gene, from three distinct lineages**: for `t ≤ n - 1` and anything
 determined by the first `t` steps, the remaining coalescence times of `{a, b}` and `{a, c}` have
 product moment

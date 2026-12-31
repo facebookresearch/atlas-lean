@@ -222,12 +222,6 @@ private lemma eq_add_mul_of_hasDerivAt_const (f : ℝ → ℝ) (c : ℝ)
     (by simp)
   exact h t ⟨ht, le_rfl⟩
 
-/-- A function with zero derivative on `t ≥ 0` is determined by its value at `0`. -/
-private lemma eq_of_hasDerivAt_zero (g : ℝ → ℝ)
-    (hg : ∀ t : ℝ, 0 ≤ t → HasDerivAt g 0 t) (hg0 : g 0 = 0)
-    (t : ℝ) (ht : 0 ≤ t) : g t = 0 := by
-  simpa [hg0] using eq_add_mul_of_hasDerivAt_const g 0 hg t ht
-
 /-- Zero-order integrated law (before depletion): `[A]₀ - kt`. -/
 def zeroOrderSol (A0 k : ℝ) (t : ℝ) : ℝ := A0 - k * t
 

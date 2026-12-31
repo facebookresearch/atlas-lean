@@ -406,13 +406,6 @@ private theorem integrable_ipwCellMean {ι : Type*} [Fintype ι] [DecidableEq ι
   exact integrable_finsetSum Finset.univ
     (fun i _ => integrable_ipwCellMean_term Y π i c)
 
-/-- Halving commutes with integration. -/
-private theorem integral_div_two {ι : Type*} {g : (ι → Fin 4) → ℝ}
-    {μ : Measure (ι → Fin 4)} :
-    (∫ f, g f / 2 ∂μ) = (∫ f, g f ∂μ) / 2 := by
-  have hdiv : ∀ f, g f / 2 = (2⁻¹ : ℝ) * g f := fun f => div_eq_inv_mul _ _
-  simp only [hdiv, integral_const_mul, div_eq_inv_mul]
-
 /-- IPW cell means are unbiased for the population cell means: the integral of
 `ipwCellMean Y π c` over the product assignment law equals `popMean Y`.
 

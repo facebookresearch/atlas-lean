@@ -218,9 +218,6 @@ def embed : N →* cover U where
   map_mul' x y := cover_ext U (map_mul (inside U) x y) (map_mul U.ρ x y)
 
 omit [Finite G] [Simple U] in
-private theorem proj_embed (t : N) : proj U (embed U t) = inside U t := rfl
-
-omit [Finite G] [Simple U] in
 private theorem action_embed (t : N) : action U (embed U t) = U.ρ t := rfl
 
 /-- For a simple complex representation `U` of a perfect normal subgroup of a finite group, the

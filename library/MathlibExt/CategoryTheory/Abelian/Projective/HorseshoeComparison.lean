@@ -1232,17 +1232,6 @@ private noncomputable def horseshoeComparisonMiddleComponent (n : ℕ) :
       hS hS' P₁ P₃ P₁' P₃' H H' sH sH' φ u w n ≫
     (sH'.middleXIso n).inv
 
-private theorem horseshoeComparisonMiddleComponent_coordinate (n : ℕ) :
-    (sH.middleXIso n).inv ≫
-        horseshoeComparisonMiddleComponent
-          hS hS' P₁ P₃ P₁' P₃' H H' sH sH' φ u w n ≫
-        (sH'.middleXIso n).hom =
-      horseshoeComparisonMiddleMatrix
-        hS hS' P₁ P₃ P₁' P₃' H H' sH sH' φ u w n := by
-  unfold horseshoeComparisonMiddleComponent
-  simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id]
-  exact Category.comp_id _
-
 private theorem horseshoeComparisonMiddleComponent_comm (n : ℕ) :
     horseshoeComparisonMiddleComponent
         hS hS' P₁ P₃ P₁' P₃' H H' sH sH' φ u w (n + 1) ≫
