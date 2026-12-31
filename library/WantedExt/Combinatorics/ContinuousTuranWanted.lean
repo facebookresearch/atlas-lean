@@ -238,12 +238,13 @@ public theorem_wanted exists_opxD_isBigO_rpow {d : ℕ} {P : Set (Fin d → ℝ)
 finite set of at least two points with pairwise distinct $x$-coordinates and pairwise distinct
 $y$-coordinates, and for $i \in \{2, 3\}$ let
 $P_i = \{(x, y, j) : (x, y) \in P,\ j \in \{1, \dots, i\}\} \subseteq \mathbb{R}^3$. Then, as $n$
-tends to infinity through the natural numbers, $\mathrm{opx}(n, P_2, 3) = \Theta(n^{5/2})$ and
-$\mathrm{opx}(n, P_3, 3) = \Theta(n^{8/3})$.
+tends to infinity through the natural numbers, $\mathrm{opx}(n, P_2, 3) = \Theta(n^{5/2})$ and,
+if $P$ has at least three points, $\mathrm{opx}(n, P_3, 3) = \Theta(n^{8/3})$.
 
 The requirement of at least two points is the paper's standing assumption on the permutation
 matrix: for a single point, $P_2$ is two points on a vertical line and
-$\mathrm{opx}(n, P_2, 3) \le n^2$.
+$\mathrm{opx}(n, P_2, 3) \le n^2$. The paper states the second estimate for two points as well;
+the condition of at least three points is added here.
 
 Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 5.15
 (`integers-2024-A1-cor-5-15`). -/
@@ -251,8 +252,9 @@ public theorem_wanted opxD_permutation_stack_isTheta {P : Finset (ℝ × ℝ)} (
     (hx : Set.InjOn Prod.fst (P : Set (ℝ × ℝ))) (hy : Set.InjOn Prod.snd (P : Set (ℝ × ℝ))) :
     (fun n : ℕ => opxD 3 n {v | (v 0, v 1) ∈ P ∧ ∃ j : ℕ, 1 ≤ j ∧ j ≤ 2 ∧ v 2 = j})
         =Θ[Filter.atTop] (fun n : ℕ => (n : ℝ) ^ (5 / 2 : ℝ)) ∧
-      (fun n : ℕ => opxD 3 n {v | (v 0, v 1) ∈ P ∧ ∃ j : ℕ, 1 ≤ j ∧ j ≤ 3 ∧ v 2 = j})
-        =Θ[Filter.atTop] (fun n : ℕ => (n : ℝ) ^ (8 / 3 : ℝ))
+      (3 ≤ P.card →
+        (fun n : ℕ => opxD 3 n {v | (v 0, v 1) ∈ P ∧ ∃ j : ℕ, 1 ≤ j ∧ j ≤ 3 ∧ v 2 = j})
+          =Θ[Filter.atTop] (fun n : ℕ => (n : ℝ) ^ (8 / 3 : ℝ)))
 
 /-- **Upper bound for continuous Turán numbers of stacked patterns.** Let $d \ge 2$ and $t \ge 2$
 be natural numbers and let $c > 0$. For $P \subseteq \mathbb{R}^d$ let
