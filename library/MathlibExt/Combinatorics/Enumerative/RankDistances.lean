@@ -34,7 +34,6 @@ public import Mathlib.Order.Interval.Finset.Fin
 public import MathlibExt.Combinatorics.Enumerative.PermutationInversions
 public import MathlibExt.Order.StrictTotalOrder
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Int.NatAbs
 import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic.Ring
 
@@ -153,46 +152,19 @@ of items the same way. -/
 theorem order_iff_of_no_discordant {n : ℕ} (σ τ : Equiv.Perm (Fin n))
     (h : ∀ i j : Fin n, i < j → ¬ Discordant σ τ i j)
     (i j : Fin n) : (σ i < σ j) ↔ (τ i < τ j) := by
-  have hne : ∀ {a b : Fin n}, a ≠ b → ¬ Discordant σ τ a b := by
-    intro a b hab hd
-    rcases lt_or_gt_of_ne hab with hlt | hlt
-    · exact h a b hlt hd
-    · exact h b a hlt ((discordant_pair_comm σ τ a b).mp hd)
-  constructor
-  · intro hs
-    by_cases heq : i = j
-    · subst heq
-      exact absurd hs (lt_irrefl _)
-    · rcases lt_trichotomy (τ i) (τ j) with hlt | hlt | hlt
-      · exact hlt
-      · exact absurd (τ.injective hlt) heq
-      · exact absurd (Or.inl ⟨hs, hlt⟩) (hne heq)
-  · intro ht
-    by_cases heq : i = j
-    · subst heq
-      exact absurd ht (lt_irrefl _)
-    · rcases lt_trichotomy (σ i) (σ j) with hlt | hlt | hlt
-      · exact hlt
-      · exact absurd (σ.injective hlt) heq
-      · exact absurd (Or.inr ⟨hlt, ht⟩) (hne heq)
+  rcases eq_or_ne i j with rfl | hij
+  · simp only [lt_irrefl]
+  have hne : ¬ Discordant σ τ i j :=
+    hij.lt_or_gt.elim (h i j) fun hlt => mt (discordant_pair_comm σ τ i j).mp (h j i hlt)
+  exact ⟨fun hs => (τ.injective.ne hij).lt_or_gt.resolve_right fun ht => hne (Or.inl ⟨hs, ht⟩),
+    fun ht => (σ.injective.ne hij).lt_or_gt.resolve_right fun hs => hne (Or.inr ⟨hs, ht⟩)⟩
 
 /-- A rank equals the number of items ranked strictly before it. -/
 theorem val_eq_card_filter_lt {n : ℕ} (σ : Equiv.Perm (Fin n)) (i : Fin n) :
     (σ i).val = (Finset.univ.filter (fun j => σ j < σ i)).card := by
-  have himg : Finset.image σ (Finset.univ.filter (fun j => σ j < σ i)) =
-      Finset.Iio (σ i) := by
-    ext k
-    simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and,
-      Finset.mem_Iio]
-    constructor
-    · rintro ⟨j, hlt, rfl⟩
-      exact hlt
-    · intro hlt
-      exact ⟨σ.symm k, by simpa using hlt, Equiv.apply_symm_apply σ k⟩
-  have hcard := Finset.card_image_of_injective
-    (Finset.univ.filter (fun j => σ j < σ i)) σ.injective
-  rw [himg, Fin.card_Iio] at hcard
-  exact hcard
+  rw [← Fin.card_Iio (σ i)]
+  exact (Finset.card_equiv σ (by
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_Iio, implies_true])).symm
 
 /-- Kendall's tau is `0` exactly for equal rankings. -/
 theorem kendallTau_eq_zero_iff {n : ℕ} {σ τ : Equiv.Perm (Fin n)} :
@@ -289,57 +261,14 @@ above-diagonal pairs are in bijection via swapping coordinates. -/
 theorem card_filter_discordant_all {n : ℕ} (σ τ : Equiv.Perm (Fin n)) :
     (Finset.univ.filter (fun p : Fin n × Fin n => Discordant σ τ p.1 p.2)).card =
       kendallTau σ τ + kendallTau σ τ := by
-  have hswap : Finset.image Prod.swap
-        (Finset.univ.filter
-          (fun p : Fin n × Fin n => p.2 < p.1 ∧ Discordant σ τ p.1 p.2)) =
-        Finset.univ.filter
-          (fun p : Fin n × Fin n => p.1 < p.2 ∧ Discordant σ τ p.1 p.2) := by
-    ext q
-    simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor
-    · rintro ⟨p, ⟨hlt, hdp⟩, rfl⟩
-      exact ⟨hlt, (discordant_pair_comm σ τ p.1 p.2).mp hdp⟩
-    · rintro ⟨hlt, hdp⟩
-      exact ⟨Prod.swap q, ⟨hlt, (discordant_pair_comm σ τ q.1 q.2).mp hdp⟩, rfl⟩
-  have hcardA : (Finset.univ.filter
-        (fun p : Fin n × Fin n => p.1 < p.2 ∧ Discordant σ τ p.1 p.2)).card =
-      kendallTau σ τ := rfl
-  have hcardB : (Finset.univ.filter
-        (fun p : Fin n × Fin n => p.2 < p.1 ∧ Discordant σ τ p.1 p.2)).card =
-      kendallTau σ τ := by
-    have hinj : Function.Injective (Prod.swap : Fin n × Fin n → Fin n × Fin n) := by
-      apply Function.Involutive.injective
-      intro p
-      rfl
-    have h := Finset.card_image_of_injective
-      (Finset.univ.filter
-        (fun p : Fin n × Fin n => p.2 < p.1 ∧ Discordant σ τ p.1 p.2)) hinj
-    rw [hswap] at h
-    exact h.symm.trans hcardA
-  have hunion : Finset.univ.filter (fun p : Fin n × Fin n => Discordant σ τ p.1 p.2) =
-      Finset.univ.filter
-        (fun p : Fin n × Fin n => p.1 < p.2 ∧ Discordant σ τ p.1 p.2) ∪
-      Finset.univ.filter
-        (fun p : Fin n × Fin n => p.2 < p.1 ∧ Discordant σ τ p.1 p.2) := by
-    ext q
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union]
-    constructor
-    · intro hd
-      rcases lt_or_gt_of_ne (discordant_ne σ τ hd) with hlt | hlt
-      · exact Or.inl ⟨hlt, hd⟩
-      · exact Or.inr ⟨hlt, hd⟩
-    · rintro (⟨-, hd⟩ | ⟨-, hd⟩) <;> exact hd
-  have hdisj : Disjoint
-      (Finset.univ.filter
-        (fun p : Fin n × Fin n => p.1 < p.2 ∧ Discordant σ τ p.1 p.2))
-      (Finset.univ.filter
-        (fun p : Fin n × Fin n => p.2 < p.1 ∧ Discordant σ τ p.1 p.2)) := by
-    rw [Finset.disjoint_left]
-    intro q hq
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hq ⊢
-    rintro ⟨hlt, -⟩
-    exact absurd (lt_trans hq.1 hlt) (lt_irrefl _)
-  rw [hunion, Finset.card_union_of_disjoint hdisj, hcardA, hcardB]
+  have hswap : (Finset.univ.filter
+      (fun p : Fin n × Fin n => Discordant σ τ p.1 p.2 ∧ ¬ p.1 < p.2)).card =
+      kendallTau σ τ :=
+    Finset.card_equiv (Equiv.prodComm (Fin n) (Fin n)) (by
+      grind [discordant_pair_comm, discordant_irrefl])
+  rw [← Finset.card_filter_add_card_filter_not (fun p : Fin n × Fin n => p.1 < p.2),
+    Finset.filter_filter, Finset.filter_filter, hswap, kendallTau]
+  simp only [and_comm]
 
 /-- The ordered discordant pairs are preserved under relabeling items
 by `τ`. -/
@@ -347,33 +276,9 @@ theorem card_all_relabel {n : ℕ} (σ τ : Equiv.Perm (Fin n)) :
     (Finset.univ.filter (fun p : Fin n × Fin n => Discordant σ τ p.1 p.2)).card =
     (Finset.univ.filter
       (fun p : Fin n × Fin n => Discordant (σ * τ.symm) 1 p.1 p.2)).card := by
-  have himg : Finset.image (fun p : Fin n × Fin n => (τ p.1, τ p.2))
-      (Finset.univ.filter (fun p : Fin n × Fin n => Discordant σ τ p.1 p.2)) =
-      Finset.univ.filter
-        (fun p : Fin n × Fin n => Discordant (σ * τ.symm) 1 p.1 p.2) := by
-    ext q
-    simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor
-    · rintro ⟨p, hdp, rfl⟩
-      exact (discordant_relabel σ τ p.1 p.2).mp hdp
-    · intro hdp
-      have e1 : τ (τ.symm q.1) = q.1 := Equiv.apply_symm_apply τ q.1
-      have e2 : τ (τ.symm q.2) = q.2 := Equiv.apply_symm_apply τ q.2
-      refine ⟨(τ.symm q.1, τ.symm q.2), ?_, ?_⟩
-      · have hmem : Discordant (σ * τ.symm) 1 (τ (τ.symm q.1)) (τ (τ.symm q.2)) := by
-          rw [e1, e2]
-          exact hdp
-        exact (discordant_relabel σ τ _ _).mpr hmem
-      · exact Prod.ext e1 e2
-  have hinj : Function.Injective (fun p : Fin n × Fin n => (τ p.1, τ p.2)) := by
-    intro p q h
-    simp only [Prod.mk.injEq] at h
-    obtain ⟨h1, h2⟩ := h
-    exact Prod.ext (τ.injective h1) (τ.injective h2)
-  have h := Finset.card_image_of_injective
-    (Finset.univ.filter (fun p : Fin n × Fin n => Discordant σ τ p.1 p.2)) hinj
-  rw [himg] at h
-  exact h.symm
+  exact Finset.card_equiv (Equiv.prodCongr τ τ) (by
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Equiv.prodCongr_apply,
+      Prod.map_fst, Prod.map_snd, discordant_relabel σ τ, implies_true])
 
 /-- Kendall's tau is invariant under simultaneous relabeling of items:
 it suffices to compare one permutation against the identity. -/
@@ -448,83 +353,26 @@ def rightCount {n : ℕ} (π : Equiv.Perm (Fin n)) (j : Fin n) : ℕ :=
 predecessors of `j` in rank and in index, split at `j`. -/
 theorem disp_balance {n : ℕ} (π : Equiv.Perm (Fin n)) (j : Fin n) :
     (π j).val + leftCount π j = j.val + rightCount π j := by
-  have e1 : (π j).val =
-      (Finset.univ.filter (fun k => k < j ∧ π k < π j)).card + rightCount π j := by
-    have hunion : Finset.univ.filter (fun k => π k < π j) =
-        Finset.univ.filter (fun k => k < j ∧ π k < π j) ∪
-        Finset.univ.filter (fun k => j < k ∧ π k < π j) := by
-      ext k
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union]
-      constructor
-      · intro hk
-        have hne : k ≠ j := by
-          intro heq
-          subst heq
-          exact lt_irrefl _ hk
-        rcases lt_or_gt_of_ne hne with hlt | hlt
-        · exact Or.inl ⟨hlt, hk⟩
-        · exact Or.inr ⟨hlt, hk⟩
-      · rintro (⟨-, hk⟩ | ⟨-, hk⟩) <;> exact hk
-    have hdisj : Disjoint
-        (Finset.univ.filter (fun k => k < j ∧ π k < π j))
-        (Finset.univ.filter (fun k => j < k ∧ π k < π j)) := by
-      rw [Finset.disjoint_left]
-      intro k hk
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk ⊢
-      rintro ⟨hlt, -⟩
-      exact absurd (lt_trans hk.1 hlt) (lt_irrefl _)
-    have hval := val_eq_card_filter_lt π j
-    rw [hunion, Finset.card_union_of_disjoint hdisj] at hval
-    unfold rightCount
-    exact hval
-  have e2 : j.val =
-      (Finset.univ.filter (fun k => k < j ∧ π k < π j)).card + leftCount π j := by
-    have hunion : Finset.univ.filter (fun k => k < j) =
-        Finset.univ.filter (fun k => k < j ∧ π k < π j) ∪
-        Finset.univ.filter (fun k => k < j ∧ π j < π k) := by
-      ext k
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union]
-      constructor
-      · intro hk
-        have hne : π k ≠ π j := fun heq => ne_of_lt hk (π.injective heq)
-        rcases lt_or_gt_of_ne hne with hlt | hlt
-        · exact Or.inl ⟨hk, hlt⟩
-        · exact Or.inr ⟨hk, hlt⟩
-      · rintro (⟨hk, -⟩ | ⟨hk, -⟩) <;> exact hk
-    have hdisj : Disjoint
-        (Finset.univ.filter (fun k => k < j ∧ π k < π j))
-        (Finset.univ.filter (fun k => k < j ∧ π j < π k)) := by
-      rw [Finset.disjoint_left]
-      intro k hk
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk ⊢
-      rintro ⟨-, hlt⟩
-      exact absurd (lt_trans hk.2 hlt) (lt_irrefl _)
-    have hval : (Finset.univ.filter (fun k : Fin n => k < j)).card = j.val := by
-      have hIio : Finset.univ.filter (fun k : Fin n => k < j) = Finset.Iio j := by
-        ext k
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_Iio]
-      rw [hIio]
-      exact Fin.card_Iio j
-    rw [hunion, Finset.card_union_of_disjoint hdisj] at hval
-    unfold leftCount
-    exact hval.symm
+  have e1 := Finset.card_filter_add_card_filter_not
+    (s := Finset.univ.filter (fun k => π k < π j)) (fun k => k < j)
+  have e2 := Finset.card_filter_add_card_filter_not
+    (s := Finset.univ.filter (fun k => k < j)) (fun k => π k < π j)
+  have hR : (Finset.univ.filter (fun k => π k < π j)).filter (fun k => ¬ k < j) =
+      Finset.univ.filter (fun k => j < k ∧ π k < π j) := by
+    grind
+  have hL : (Finset.univ.filter (fun k => k < j)).filter (fun k => ¬ π k < π j) =
+      Finset.univ.filter (fun k => k < j ∧ π j < π k) := by
+    grind [π.injective.eq_iff]
+  rw [hR, ← val_eq_card_filter_lt] at e1
+  rw [hL, Finset.filter_comm, Finset.filter_gt_eq_Iio, Fin.card_Iio] at e2
+  unfold leftCount rightCount
   omega
 
 /-- Each displacement is bounded by `L j + R j`. -/
 theorem natAbs_disp_le {n : ℕ} (π : Equiv.Perm (Fin n)) (j : Fin n) :
     Int.natAbs (((π j).val : ℤ) - (j.val : ℤ)) ≤ leftCount π j + rightCount π j := by
   have hbal := disp_balance π j
-  have heq : (((π j).val : ℤ) - (j.val : ℤ)) =
-      ((rightCount π j : ℕ) : ℤ) - ((leftCount π j : ℕ) : ℤ) := by
-    omega
-  rw [heq]
-  calc Int.natAbs (((rightCount π j : ℕ) : ℤ) - ((leftCount π j : ℕ) : ℤ))
-      ≤ Int.natAbs ((rightCount π j : ℕ) : ℤ)
-        + Int.natAbs ((leftCount π j : ℕ) : ℤ) :=
-        Int.natAbs_sub_le _ _
-    _ = leftCount π j + rightCount π j := by
-        rw [Int.natAbs_natCast, Int.natAbs_natCast]
-        omega
+  omega
 
 /-- Fibers of the inversion set over the first coordinate count `R`. -/
 theorem fiber_fst_card {n : ℕ} (π : Equiv.Perm (Fin n)) (b : Fin n) :
@@ -543,27 +391,17 @@ theorem fiber_snd_card {n : ℕ} (π : Equiv.Perm (Fin n)) (b : Fin n) :
 /-- Summing `R` over all positions gives the inversion count. -/
 theorem sum_rightCount_eq {n : ℕ} (π : Equiv.Perm (Fin n)) :
     ∑ j, rightCount π j = MetaMathlibExt.permInversionCount π := by
-  have hmaps : Set.MapsTo Prod.fst
-      ((↑(Finset.univ.filter
-        (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1)) : Set (Fin n × Fin n)))
-      ((↑(Finset.univ : Finset (Fin n)) : Set (Fin n))) :=
-    fun x _ => Finset.mem_coe.mpr (Finset.mem_univ _)
-  have hfib := Finset.card_eq_sum_card_fiberwise hmaps
   unfold MetaMathlibExt.permInversionCount MetaMathlibExt.permInversions
-  rw [hfib]
+  rw [Finset.card_eq_sum_card_fiberwise (f := Prod.fst) (t := Finset.univ)
+    fun _ _ => Finset.mem_univ _]
   exact Finset.sum_congr rfl (fun b _ => (fiber_fst_card π b).symm)
 
 /-- Summing `L` over all positions gives the inversion count. -/
 theorem sum_leftCount_eq {n : ℕ} (π : Equiv.Perm (Fin n)) :
     ∑ j, leftCount π j = MetaMathlibExt.permInversionCount π := by
-  have hmaps : Set.MapsTo Prod.snd
-      ((↑(Finset.univ.filter
-        (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1)) : Set (Fin n × Fin n)))
-      ((↑(Finset.univ : Finset (Fin n)) : Set (Fin n))) :=
-    fun x _ => Finset.mem_coe.mpr (Finset.mem_univ _)
-  have hfib := Finset.card_eq_sum_card_fiberwise hmaps
   unfold MetaMathlibExt.permInversionCount MetaMathlibExt.permInversions
-  rw [hfib]
+  rw [Finset.card_eq_sum_card_fiberwise (f := Prod.snd) (t := Finset.univ)
+    fun _ _ => Finset.mem_univ _]
   exact Finset.sum_congr rfl (fun b _ => (fiber_snd_card π b).symm)
 
 /-- Diaconis-Graham upper bound against the identity. -/
@@ -581,12 +419,7 @@ theorem upper_bound_one {n : ℕ} (π : Equiv.Perm (Fin n)) :
 /-- Every absolute difference splits into upward plus downward parts. -/
 theorem natAbs_sub_eq (A J : ℕ) :
     Int.natAbs ((A : ℤ) - (J : ℤ)) = (A - J) + (J - A) := by
-  by_cases h : J ≤ A
-  · rw [Int.natAbs_natCast_sub_natCast_of_ge h, Nat.sub_eq_zero_of_le h, add_zero]
-  · have hle : A ≤ J := le_of_not_ge h
-    rw [Nat.sub_eq_zero_of_le hle, zero_add]
-    have hflip : ((A : ℤ) - J) = -(((J : ℤ) - A)) := by ring
-    rw [hflip, Int.natAbs_neg, Int.natAbs_natCast_sub_natCast_of_ge hle]
+  omega
 
 /-- Type-`A` fibers over the second coordinate fit in the downward gap:
 inversions `(i, b)` with `π b < i` are counted by `b.val - (π b).val`. -/
@@ -613,69 +446,17 @@ one-sided displacement. -/
 theorem lower_bound_one {n : ℕ} (π : Equiv.Perm (Fin n)) :
     kendallTau π 1 ≤ spearmanFootrule π 1 := by
   rw [kendallTau_one_eq, spearmanFootrule_one_eq]
-  have hunion : (Finset.univ.filter
-        (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1)) =
-      (Finset.univ.filter
-        (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1 ∧ π p.2 < p.1)) ∪
-      (Finset.univ.filter
-        (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1 ∧ p.1 ≤ π p.2)) := by
-    ext q
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union]
-    constructor
-    · rintro ⟨hlt1, hlt2⟩
-      rcases lt_or_ge (π q.2) (q.1) with hlt | hle
-      · exact Or.inl ⟨hlt1, hlt2, hlt⟩
-      · exact Or.inr ⟨hlt1, hlt2, hle⟩
-    · rintro (⟨hlt1, hlt2, -⟩ | ⟨hlt1, hlt2, -⟩) <;> exact ⟨hlt1, hlt2⟩
-  have hdisj : Disjoint
-      (Finset.univ.filter
-        (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1 ∧ π p.2 < p.1))
-      (Finset.univ.filter
-        (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1 ∧ p.1 ≤ π p.2)) := by
-    rw [Finset.disjoint_left]
-    intro q hq
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hq ⊢
-    rintro ⟨-, -, hle⟩
-    exact absurd hle (not_le_of_gt hq.2.2)
-  have hinv : MetaMathlibExt.permInversionCount π =
-      (Finset.univ.filter
-        (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1 ∧ π p.2 < p.1)).card +
-      (Finset.univ.filter
-        (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1 ∧ p.1 ≤ π p.2)).card := by
-    unfold MetaMathlibExt.permInversionCount MetaMathlibExt.permInversions
-    rw [hunion, Finset.card_union_of_disjoint hdisj]
-  have hsumA : (Finset.univ.filter
-        (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1 ∧ π p.2 < p.1)).card ≤
-      ∑ i, (i.val - (π i).val) := by
-    have hmaps : Set.MapsTo Prod.snd
-        ((↑(Finset.univ.filter
-          (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1 ∧ π p.2 < p.1)) :
-          Set (Fin n × Fin n)))
-        ((↑(Finset.univ : Finset (Fin n)) : Set (Fin n))) :=
-      fun x _ => Finset.mem_coe.mpr (Finset.mem_univ _)
-    have hfib := Finset.card_eq_sum_card_fiberwise hmaps
-    rw [hfib]
-    exact Finset.sum_le_sum (fun b _ => fiberA_card π b)
-  have hsumB : (Finset.univ.filter
-        (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1 ∧ p.1 ≤ π p.2)).card ≤
-      ∑ i, ((π i).val - i.val) := by
-    have hmaps : Set.MapsTo Prod.fst
-        ((↑(Finset.univ.filter
-          (fun p : Fin n × Fin n => p.1 < p.2 ∧ π p.2 < π p.1 ∧ p.1 ≤ π p.2)) :
-          Set (Fin n × Fin n)))
-        ((↑(Finset.univ : Finset (Fin n)) : Set (Fin n))) :=
-      fun x _ => Finset.mem_coe.mpr (Finset.mem_univ _)
-    have hfib := Finset.card_eq_sum_card_fiberwise hmaps
-    rw [hfib]
+  unfold MetaMathlibExt.permInversionCount MetaMathlibExt.permInversions
+  rw [← Finset.card_filter_add_card_filter_not (fun p : Fin n × Fin n => π p.2 < p.1)]
+  simp only [Finset.filter_filter, and_assoc, not_lt, natAbs_sub_eq, Finset.sum_add_distrib]
+  rw [add_comm]
+  apply add_le_add
+  · rw [Finset.card_eq_sum_card_fiberwise (f := Prod.fst) (t := Finset.univ)
+      fun _ _ => Finset.mem_univ _]
     exact Finset.sum_le_sum (fun a _ => fiberB_card π a)
-  have hF : (∑ i, Int.natAbs (((π i).val : ℤ) - (i.val : ℤ))) =
-      (∑ i, ((π i).val - i.val)) + (∑ i, (i.val - (π i).val)) := by
-    have hpt : ∀ i ∈ Finset.univ, Int.natAbs (((π i).val : ℤ) - (i.val : ℤ)) =
-        ((π i).val - i.val) + (i.val - (π i).val) :=
-      fun i _ => natAbs_sub_eq _ _
-    rw [Finset.sum_congr rfl hpt]
-    exact Finset.sum_add_distrib
-  omega
+  · rw [Finset.card_eq_sum_card_fiberwise (f := Prod.snd) (t := Finset.univ)
+      fun _ _ => Finset.mem_univ _]
+    exact Finset.sum_le_sum (fun b _ => fiberA_card π b)
 
 /-- Diaconis-Graham, lower bound: Kendall's tau is at most Spearman's
 footrule. -/
