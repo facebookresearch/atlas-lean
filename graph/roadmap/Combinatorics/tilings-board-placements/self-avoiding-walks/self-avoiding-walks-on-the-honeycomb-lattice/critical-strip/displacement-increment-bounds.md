@@ -80,13 +80,13 @@ The factor of $E_s$ is $e^{5\mathrm i\pi/8}$. Multiply by $\mathrm i$ and take
 imaginary parts: $\sin(5\pi/8)(A^+_s-A^-_s)+\cos(5\pi/8)E_s=0$. This is the
 claim, since $-\cos(5\pi/8)/\sin(5\pi/8)=\tan(\pi/8)$.
 
-**Step 2: sum over the position of the step.** For $k\ge1$ let $K_s(k)$ and
-$K_s(-k)$ be the total weights of the walks in $\Omega_s$ that end at $U_{k,0}$
+**Step 2: sum over the position of the step.** For $k\ge1$ let $H_s(k)$ and
+$H_s(-k)$ be the total weights of the walks in $\Omega_s$ that end at $U_{k,0}$
 and at $U_{-k,0}$. Reverse a walk that ends at $U_{-k,0}$ and add $k$ to every
 first index: this gives a walk in $\Omega_{s+k}$ that ends at $U_{k,0}$. So
-$K_s(-k)=K_{s+k}(k)$. The number $K_s(k)$ does not increase with $s$. It tends to
+$H_s(-k)=H_{s+k}(k)$. The number $H_s(k)$ does not increase with $s$. It tends to
 $K_{N+1}(k)$ as $s\to-\infty$ and to $K_N(k)$ as $s\to\infty$. So the
-nonnegative terms $K_s(k)-K_{s+k}(k)$ add up over all $s$ to
+nonnegative terms $H_s(k)-H_{s+k}(k)$ add up over all $s$ to
 $k\,(K_{N+1}(k)-K_N(k))$. Sum over $k\ge1$ and exchange the two sums. Both
 moments are finite, so
 
