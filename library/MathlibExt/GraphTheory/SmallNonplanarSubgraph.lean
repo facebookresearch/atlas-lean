@@ -98,10 +98,8 @@ private lemma grow_hub {A U : Finset V} {i : ℕ} (ha : A ⊆ U) (h : Hub G A i)
   · obtain ⟨p, hp, hs⟩ := h x hx'
     exact ⟨p, by omega, fun z hz ↦ hsub (hs z hz)⟩
   · obtain ⟨p, hp, hs⟩ := h y hy
-    refine ⟨.cons hxy p, by simpa using hp, fun z hz ↦ ?_⟩
-    rcases List.mem_cons.mp hz with rfl | hz
-    · exact hx
-    · exact hsub (hs z hz)
+    exact ⟨.cons hxy p, by simpa using hp,
+      List.forall_mem_cons.mpr ⟨hx, fun z hz ↦ hsub (hs z hz)⟩⟩
 
 private lemma initial_bound {F : Finset (V × V)} {U : Finset V} (hf : Supported G F U)
     (r : V) : (touches F {r}).card ≤ 2 * (grow G U {r}).card := by
@@ -119,56 +117,43 @@ private lemma initial_bound {F : Finset (V × V)} {U : Finset V} (hf : Supported
 -- A new edge in the next ball is outside the old ball, but an endpoint touches it.
 -- Keep the more frequent of the two possible ends.
 private lemma layer_step {F : Finset (V × V)} {U A : Finset V} (hf : Supported G F U)
-    (ha : A ⊆ U) {d : ℝ} (hd : 0 ≤ d)
+    {d : ℝ} (hd : 0 ≤ d)
     (hs : let B := grow G U A
           ((touches F A).card : ℝ) + 2 * d * (grow G U B).card < (touches F B).card) :
     ∃ W ⊆ U, Disjoint A W ∧ ∃ E ⊆ F, Supported G E W ∧ d * W.card < E.card ∧
-      ((∀ p ∈ E, Near G A p.1) ∨ (∀ p ∈ E, Near G A p.2)) := by
+      ∃ i : Bool, ∀ p ∈ E, Near G A (if i then p.1 else p.2) := by
   classical
   let B := grow G U A
   let C := grow G U B
   let D := touches F B \ touches F A
   let W := C \ A
-  have hD (p) (hp : p ∈ D) : p ∈ F ∧ p.1 ∈ W ∧ p.2 ∈ W ∧ (Near G A p.1 ∨ Near G A p.2) := by
+  have hD (p) (hp : p ∈ D) : (p.1 ∈ W ∧ p.2 ∈ W ∧ G.Adj p.1 p.2) ∧
+      ∃ i : Bool, Near G A (if i then p.1 else p.2) := by
     obtain ⟨hb, hna⟩ := mem_sdiff.mp hp
     obtain ⟨he, hor⟩ := mem_filter.mp hb
     obtain ⟨hx, hy, hadj⟩ := hf _ he
-    have hn : ¬(p.1 ∈ A ∨ p.2 ∈ A) := fun h ↦ hna (mem_filter.mpr ⟨he, h⟩)
-    have h1 : p.1 ∉ A := fun h ↦ hn (.inl h)
-    have h2 : p.2 ∉ A := fun h ↦ hn (.inr h)
-    refine ⟨he, mem_sdiff.mpr ⟨mem_filter.mpr ⟨hx, ?_⟩, h1⟩,
-      mem_sdiff.mpr ⟨mem_filter.mpr ⟨hy, ?_⟩, h2⟩, ?_⟩
+    have hn : p.1 ∉ A ∧ p.2 ∉ A := not_or.mp fun h ↦ hna (mem_filter.mpr ⟨he, h⟩)
+    refine ⟨⟨mem_sdiff.mpr ⟨mem_filter.mpr ⟨hx, ?_⟩, hn.1⟩,
+      mem_sdiff.mpr ⟨mem_filter.mpr ⟨hy, ?_⟩, hn.2⟩, hadj⟩, ?_⟩
     · exact hor.imp_right fun h ↦ ⟨_, h, hadj⟩
     · exact hor.symm.imp_right fun h ↦ ⟨_, h, hadj.symm⟩
-    · exact hor.imp (fun h ↦ (mem_filter.mp h).2.resolve_left h1)
-        (fun h ↦ (mem_filter.mp h).2.resolve_left h2)
-  have hsub : touches F A ⊆ touches F B := by
-    have hab : A ⊆ B := fun _ hx ↦ mem_filter.mpr ⟨ha hx, Or.inl hx⟩
-    intro p hp
-    exact mem_filter.mpr ⟨(mem_filter.mp hp).1, (mem_filter.mp hp).2.imp (@hab _) (@hab _)⟩
-  have hsize : 2 * (d * W.card) < (D.card : ℝ) := by
-    have hle : (W.card : ℝ) ≤ C.card := by
-      exact_mod_cast card_le_card (show W ⊆ C from sdiff_subset)
+    · exact hor.elim (fun h ↦ ⟨true, (mem_filter.mp h).2.resolve_left hn.1⟩)
+        (fun h ↦ ⟨false, (mem_filter.mp h).2.resolve_left hn.2⟩)
+  choose! side hside using fun p hp ↦ (hD p hp).2
+  have hsize : (univ : Finset Bool).card • (d * W.card) < (D.card : ℝ) := by
+    have hcount : ((touches F B).card : ℝ) ≤ D.card + ((touches F A).card : ℝ) := by
+      exact_mod_cast card_le_card_sdiff_add_card
     change ((touches F A).card : ℝ) + 2 * d * C.card < (touches F B).card at hs
-    unfold D
-    rw [card_sdiff_of_subset hsub, Nat.cast_sub (card_le_card hsub)]
+    rw [card_univ, Fintype.card_bool, two_smul]
+    have hle : (W.card : ℝ) ≤ C.card := Nat.cast_le.mpr (card_le_card sdiff_subset)
     linarith [mul_le_mul_of_nonneg_left hle hd]
-  have hhalf := card_filter_add_card_filter_not (s := D) (fun p ↦ Near G A p.1)
-  have hchoice : ∃ E ⊆ D, d * W.card < E.card ∧
-      ((∀ p ∈ E, Near G A p.1) ∨ (∀ p ∈ E, Near G A p.2)) := by
-    by_cases h : d * W.card < (D.filter fun p ↦ Near G A p.1).card
-    · exact ⟨_, filter_subset _ _, h, .inl fun _ hp ↦ (mem_filter.mp hp).2⟩
-    · refine ⟨D.filter fun p ↦ ¬ Near G A p.1, filter_subset _ _, ?_, .inr fun p hp ↦ ?_⟩
-      · rw [← hhalf, Nat.cast_add] at hsize
-        linarith
-      · obtain ⟨hp, hn⟩ := mem_filter.mp hp
-        exact (hD p hp).2.2.2.resolve_left hn
-  obtain ⟨E, hE, hlarge, hor⟩ := hchoice
-  refine ⟨W, sdiff_subset.trans (filter_subset _ _), disjoint_sdiff_self_right, E,
-    fun p hp ↦ (hD p (hE hp)).1, ?_, hlarge, hor⟩
-  intro p hp
-  obtain ⟨he, hx, hy, _⟩ := hD p (hE hp)
-  exact ⟨hx, hy, (hf p he).2.2⟩
+  obtain ⟨i, _, hi⟩ := exists_lt_card_fiber_of_nsmul_lt_card_of_maps_to
+    (fun p _ ↦ mem_univ (side p)) hsize
+  refine ⟨W, sdiff_subset.trans (filter_subset _ _), disjoint_sdiff_self_right, _,
+    (filter_subset _ D).trans (sdiff_subset.trans (filter_subset _ _)),
+    fun p hp ↦ (hD p (mem_filter.mp hp).1).1, hi, i, fun p hp ↦ ?_⟩
+  rw [← (mem_filter.mp hp).2]
+  exact hside p (mem_filter.mp hp).1
 
 -- Without a useful layer, the incident edges of each ball are bounded by the sum of
 -- the layer budgets so far. The core inequality then forces growth by a factor of t.
@@ -176,7 +161,7 @@ private lemma extract_hub [Fintype V] {E : Finset (V × V)} {W : Finset V}
     (he : Supported G E W) {k : ℕ} {t d : ℝ} (ht : 1 ≤ t) (hn : Fintype.card V < t ^ k)
     (hd : 1 ≤ d) (hsize : 2 * (k + 1 : ℝ) * t * d * W.card < E.card) :
     ∃ A ⊆ W, Hub G A k ∧ ∃ W' ⊆ W, Disjoint A W' ∧ ∃ E' ⊆ E, Supported G E' W' ∧
-      d * W'.card < E'.card ∧ ((∀ p ∈ E', Near G A p.1) ∨ (∀ p ∈ E', Near G A p.2)) := by
+      d * W'.card < E'.card ∧ ∃ i : Bool, ∀ p ∈ E', Near G A (if i then p.1 else p.2) := by
   classical
   obtain ⟨U, hu, ⟨r, hr⟩, F, hf, hs, hcore⟩ := dense_core he hsize
   have ht' : 0 < t := by linarith
@@ -213,7 +198,7 @@ private lemma extract_hub [Fintype V] {E : Finset (V × V)} {W : Finset V}
       · have hstep : ((touches F B).card : ℝ) ≤
             (touches F A).card + 2 * d * (grow G U B).card := by
           by_contra! h
-          obtain ⟨W', hw, hdis, E', he', hs', hdens, hor⟩ := layer_step hs ha hd'.le h
+          obtain ⟨W', hw, hdis, E', he', hs', hdens, hor⟩ := layer_step hs (A := A) hd'.le h
           apply hno
           refine ⟨A, ha.trans hu, ⟨a, hma, fun x hx ↦ ?_⟩, W', hw.trans hu, hdis, E',
             he'.trans hf, hs', hdens, hor⟩
@@ -256,10 +241,10 @@ private lemma two_hubs [Fintype V] {E : Finset (V × V)} {W : Finset V}
     (one_le_mul_of_one_le_of_one_le (by norm_num) (by simp)) ht
   have h₁ : 1 ≤ L * 4 := one_le_mul_of_one_le_of_one_le hl (by norm_num)
   have h₂ : 1 ≤ L * (L * 4) := one_le_mul_of_one_le_of_one_le hl h₁
-  obtain ⟨A, _, ha, W₁, _, da, E₁, _, s₁, hd₁, a⟩ :=
+  obtain ⟨A, _, ha, W₁, _, da, E₁, _, s₁, hd₁, i, a⟩ :=
     extract_hub he ht hn h₂ (by convert hsize using 1; dsimp [L]; ring)
-  obtain ⟨B, hb, hb', W₂, hw₂, db, E₂, he₂, s₂, hd₂, b⟩ := extract_hub s₁ ht hn h₁ hd₁
-  obtain ⟨C, hc, hc', W₃, hw₃, dc, E₃, he₃, s₃, hd₃, c⟩ :=
+  obtain ⟨B, hb, hb', W₂, hw₂, db, E₂, he₂, s₂, hd₂, j, b⟩ := extract_hub s₁ ht hn h₁ hd₁
+  obtain ⟨C, hc, hc', W₃, hw₃, dc, E₃, he₃, s₃, hd₃, l, hl⟩ :=
     extract_hub s₂ ht hn (show (1 : ℝ) ≤ 4 by norm_num) hd₂
   have hcard : W₃.card * 4 < E₃.card := by rw [mul_comm]; exact_mod_cast hd₃
   have pair (X Y : Finset V) (dx : Disjoint X W₃) (dy : Disjoint Y W₃) (i : Bool)
@@ -269,11 +254,10 @@ private lemma two_hubs [Fintype V] {E : Finset (V × V)} {W : Finset V}
         Near G X w ∧ Near G Y w := by
     let f (p : V × V) := if i then p.2 else p.1
     let g (p : V × V) := if i then p.1 else p.2
-    have hi : ∀ p q, f p = f q → g p = g q → p = q := by
-      intro p q
-      cases i <;> simp [f, g, Prod.ext_iff] <;> tauto
-    have hs : ∀ p ∈ E₃, f p ∈ W₃ ∧ g p ∈ W₃ ∧ G.Adj (f p) (g p) := by
-      intro p hp
+    have hi (p q) : f p = f q → g p = g q → p = q := by
+      cases i
+      exacts [Prod.ext, fun h k ↦ Prod.ext k h]
+    have hs (p) (hp : p ∈ E₃) : f p ∈ W₃ ∧ g p ∈ W₃ ∧ G.Adj (f p) (g p) := by
       obtain ⟨hx, hy, h⟩ := s₃ p hp
       cases i
       · exact ⟨hx, hy, h⟩
@@ -286,14 +270,8 @@ private lemma two_hubs [Fintype V] {E : Finset (V × V)} {W : Finset V}
     exact ⟨v, avoid hv, h⟩
   have da' := da.mono_right (hw₃.trans hw₂)
   have db' := db.mono_right hw₃
-  have orient (X : Finset V) {J : Finset (V × V)} (hj : E₃ ⊆ J)
-      (ho : (∀ p ∈ J, Near G X p.1) ∨ (∀ p ∈ J, Near G X p.2)) :
-      ∃ i : Bool, ∀ p ∈ E₃, Near G X (if i then p.1 else p.2) := by
-    exact ho.elim (fun h ↦ ⟨true, fun p hp ↦ h p (hj hp)⟩)
-      (fun h ↦ ⟨false, fun p hp ↦ h p (hj hp)⟩)
-  obtain ⟨i, hi⟩ := orient A (he₃.trans he₂) a
-  obtain ⟨j, hj⟩ := orient B he₃ b
-  obtain ⟨l, hl⟩ := orient C (Subset.refl _) c
+  have hi (p) (hp : p ∈ E₃) := a p (he₂ (he₃ hp))
+  have hj (p) (hp : p ∈ E₃) := b p (he₃ hp)
   have eq : i = j ∨ i = l ∨ j = l := by cases i <;> cases j <;> cases l <;> decide
   rcases eq with rfl | rfl | rfl
   · exact ⟨A, B, ha, hb', da.mono_right hb, pair A B da' db' _ hi hj⟩
@@ -309,16 +287,11 @@ private lemma short_links {A T : Finset V} {k : ℕ} (h : Hub G A k)
     ∃ D ⊆ A, D.card ≤ 1 + T.card * (k + 1) ∧ Links G T D := by
   classical
   obtain ⟨r, hr, hpath⟩ := h
-  have hex (w : T) : ∃ y ∈ A, G.Adj w.val y ∧ ∃ p : G.Walk y r, p.length ≤ k ∧
-      ∀ z ∈ p.support, z ∈ A := by
-    obtain ⟨y, hy, hwy⟩ := hn _ w.prop
-    exact ⟨y, hy, hwy, hpath _ hy⟩
-  choose y hy he p hp hs using hex
+  choose y hy he using fun w : T ↦ hn _ w.prop
+  choose p hp hs using fun w ↦ hpath _ (hy w)
   let f (w : T) := (p w).support.toFinset
   refine ⟨insert r (T.attach.biUnion f), insert_subset hr ?_, ?_, r, mem_insert_self _ _, ?_⟩
-  · intro z hz
-    obtain ⟨w, _, hw⟩ := mem_biUnion.mp hz
-    exact hs w z (List.mem_toFinset.mp hw)
+  · exact biUnion_subset_iff_forall_subset.mpr fun w _ z hz ↦ hs w z (List.mem_toFinset.mp hz)
   · have hle := card_biUnion_le_card_mul T.attach f (k + 1) (fun w _ ↦
       (List.toFinset_card_le _).trans (by rw [Walk.length_support]; exact Nat.succ_le_succ (hp w)))
     rw [card_attach] at hle
@@ -326,10 +299,8 @@ private lemma short_links {A T : Finset V} {k : ℕ} (h : Hub G A k)
   · intro x hx
     let w : T := ⟨x, hx⟩
     refine ⟨.cons (he w) (p w), fun z hz ↦ ?_⟩
-    rcases List.mem_cons.mp hz with h | h
-    · exact .inl h
-    · exact .inr (mem_insert_of_mem (mem_biUnion.mpr
-        ⟨w, mem_attach _ _, List.mem_toFinset.mpr h⟩))
+    exact (List.mem_cons.mp hz).imp_right fun h ↦ mem_insert_of_mem
+      (mem_biUnion.mpr ⟨w, mem_attach _ _, List.mem_toFinset.mpr h⟩)
 
 open MetaMathlibExt.FiveColor
 
@@ -443,15 +414,11 @@ private lemma small_obstruction [Fintype V] {k : ℕ} {t : ℝ} (ht : 1 ≤ t)
     (fun hm ↦ hv (mem_union_left _ (hx hm))) (fun hm ↦ hv (mem_union_right _ (hy hm)))
     (hd.mono hx hy) (fun w hw hm ↦ (h w hw).2.1 (mem_union_left _ (hx hm)))
     (fun w hw hm ↦ (h w hw).2.1 (mem_union_right _ (hy hm))) lx ly⟩
-  · have h₁ := card_insert_le v (T ∪ (X ∪ Y))
-    have h₂ := card_union_le T (X ∪ Y)
+  · have h₂ := card_union_le T (X ∪ Y)
     have h₃ := card_union_le X Y
     rw [ht'] at hx' hy'
-    dsimp only [S]
-    omega
-  · exact fun _ hm ↦ mem_insert_of_mem (mem_union_left _ hm)
-  · exact fun _ hm ↦ mem_insert_of_mem (mem_union_right _ (mem_union_left _ hm))
-  · exact fun _ hm ↦ mem_insert_of_mem (mem_union_right _ (mem_union_right _ hm))
+    exact (card_insert_le v _).trans (by omega)
+  all_goals simp +contextual [S, Finset.subset_iff]
 
 public section
 
