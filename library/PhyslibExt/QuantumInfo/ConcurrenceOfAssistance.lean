@@ -11,7 +11,7 @@ module
 public import QuantumInfo.States.Mixed.Fidelity
 public import QuantumInfo.States.Pure.Qubit
 import MathlibExt.LinearAlgebra.Matrix.AutonneTakagi
-import MathlibExt.LinearAlgebra.Matrix.GramIsometry
+import MathlibExt.LinearAlgebra.Matrix.GramContraction
 
 /-!
 # Two-qubit concurrence of assistance
@@ -159,7 +159,6 @@ private lemma canonical (ρ : MState B) : ∃ (Z : M) (s : B → ℝ), Z * Zᴴ 
   obtain ⟨U, s, hs, hU⟩ := takagi _ symR
   let Z := R * U.val
   have uu : U.val * U.valᴴ = 1 := mem_unitaryGroup_iff.mp U.2
-  have u'u : U.valᴴ * U.val = 1 := mem_unitaryGroup_iff'.mp U.2
   have fact : Z * Zᴴ = ρ.m := by simp only [Z, conjTranspose_mul, hR, Matrix.mul_assoc,
     ← Matrix.mul_assoc U.val U.valᴴ R, uu, one_mul, rr]
   let D := diagonal (fun i ↦ (s i : ℂ))
@@ -167,73 +166,42 @@ private lemma canonical (ρ : MState B) : ∃ (Z : M) (s : B → ℝ), Z * Zᴴ 
     change (R * U.val)ᵀ * S * (R * U.val) = _
     rw [transpose_mul]; simpa only [Matrix.mul_assoc] using hU
   refine ⟨Z, s, fact, diag, hs, ?_⟩
-  let H := (spinFlip ρ).M.conj R
-  let T := U.val * D * U.valᴴ
-  have dh : Dᴴ = D := by ext i j; by_cases e : i = j <;> simp [D, e, Ne.symm]
   have dp : D.PosSemidef := PosSemidef.diagonal (fun i ↦ by
     change (0 : ℂ) ≤ (s i : ℂ); exact_mod_cast hs i)
-  have tp : T.PosSemidef := dp.mul_mul_conjTranspose_same _
-  have sq : T * T = H.mat := by
-    have e := gram_square ρ Z fact; rw [diag, dh] at e
-    have h : D * D = U.valᴴ * H.mat * U.val := by
-      rw [e]; dsimp only [Z, H]; rw [conjTranspose_mul, HermitianMat.conj_apply_mat, hR]
-      simp only [Matrix.mul_assoc]; rfl
-    calc _ = U.val * D * (U.valᴴ * U.val) * D * U.valᴴ := by dsimp [T]; simp only [Matrix.mul_assoc]
-         _ = U.val * (D * D) * U.valᴴ := by rw [u'u, mul_one]; simp only [Matrix.mul_assoc]
-         _ = (U.val * U.valᴴ) * H.mat * (U.val * U.valᴴ) := by rw [h]; simp only [Matrix.mul_assoc]
-         _ = H.mat := by rw [uu, one_mul, mul_one]
-  have root : H.sqrt.mat = T := by
-    have hpos : 0 ≤ H :=
-      HermitianMat.zero_le_iff.mpr ((spinFlip ρ).psd.mul_mul_conjTranspose_same R)
-    exact (CFC.sqrt_unique (HermitianMat.sqrt_sq hpos)
-      (HermitianMat.zero_le_iff.mp H.sqrt_nonneg).nonneg).symm.trans
-      (CFC.sqrt_unique sq tp.nonneg)
-  change _ = H.sqrt.trace; rw [HermitianMat.trace_eq_re_trace, root]
-  change _ = (U.val * D * U.valᴴ).trace.re
-  rw [trace_mul_cycle, u'u, one_mul]; simp [D, Matrix.trace]
-
--- Extend the isometry defined by two families of columns with the same Gram matrix.
-private lemma align {κ : Type*} [Fintype κ] [DecidableEq κ] (u v : B → κ → ℂ)
-    (h : ∀ i j, star (u i) ⬝ᵥ u j = star (v i) ⬝ᵥ v j) :
-    ∃ L : Matrix κ κ ℂ, Lᴴ * L = 1 ∧ ∀ i, L *ᵥ u i = v i := by
-  let a i := toLp 2 (u i); let b i := toLp 2 (v i)
-  have g : Matrix.gram ℂ a = Matrix.gram ℂ b := by
-    ext i j; change u j ⬝ᵥ star (u i) = v j ⬝ᵥ star (v i); simpa only [dotProduct_comm] using h i j
-  obtain ⟨e, he⟩ := (Matrix.gram_eq_iff_exists_linearIsometryEquiv_span a b).mp g
-  let f := (Submodule.span ℂ (Set.range b)).subtypeₗᵢ.comp e.toLinearIsometry
-  let L := Matrix.toEuclideanLin.symm f.extend.toLinearMap
-  have act (x : κ → ℂ) : toLp 2 (L *ᵥ x) = f.extend (toLp 2 x) := by
-    change Matrix.toEuclideanLin L (toLp 2 x) = _; rw [LinearEquiv.apply_symm_apply]; rfl
-  have col (j : κ) : toLp 2 (L.col j) = f.extend (toLp 2 (Pi.single j 1)) := by
-    simpa only [mulVec_single_one] using act (Pi.single j 1)
-  refine ⟨L, ?_, fun i ↦ ?_⟩
-  · ext i j; rw [← inner_matrix_col_col]; change inner ℂ (toLp 2 (L.col i)) (toLp 2 (L.col j)) = _
-    rw [col, col, f.extend.inner_map_map]; change Pi.single j (1 : ℂ) ⬝ᵥ star (Pi.single i 1) = _
-    by_cases hij : i = j <;> simp [dotProduct, Pi.single_apply, Matrix.one_apply, hij]
-  · let x : Submodule.span ℂ (Set.range a) := ⟨a i, Submodule.subset_span (Set.mem_range_self i)⟩
-    exact congrArg ofLp ((act _).trans ((f.extend_apply x).trans (he i)))
+  let A : M := (spinFlip ρ).M.sqrt.mat
+  have gram : Dᴴ * D = (A * Z)ᴴ * (A * Z) := by
+    have sq : A * A = (spinFlip ρ).m := HermitianMat.sqrt_sq (spinFlip ρ).nonneg
+    rw [← diag, gram_square ρ Z fact, conjTranspose_mul A Z,
+      show Aᴴ = A from (spinFlip ρ).M.sqrt.H, ← Matrix.mul_assoc (Zᴴ * A),
+      Matrix.mul_assoc Zᴴ A A, sq]
+  have eq : D.traceNorm = (A * Z).traceNorm := by unfold traceNorm; rw [gram]
+  have tr := congrArg Complex.re dp.traceNorm_eq_trace
+  change D.traceNorm = D.trace.re at tr
+  rw [MState.fidelity_eq_traceNorm_sqrt_mul_sqrt, ← traceNorm_isometry_right (u := U.valᴴ),
+    conjTranspose_conjTranspose, Matrix.mul_assoc, ← eq, tr]
+  · simp [D, Matrix.trace]
+  · unfold Matrix.Isometry
+    rw [conjTranspose_conjTranspose, uu]
+    congr!
 
 private lemma compare {κ : Type*} [Fintype κ] (Z : M) (X : Matrix B κ ℂ)
     (h : Z * Zᴴ = X * Xᴴ) : ∃ C : Matrix B κ ℂ, X = Z * C ∧ ∀ i, ∑ j, ‖C i j‖ ^ 2 ≤ 1 := by
-  classical
-  let u i : B ⊕ κ → ℂ := Sum.elim (star (Z i)) 0
-  let v i : B ⊕ κ → ℂ := Sum.elim 0 (star (X i))
-  have grams (i j) : star (u i) ⬝ᵥ u j = star (v i) ⬝ᵥ v j := by
-    simpa [u, v, dotProduct, Fintype.sum_sum_type, Matrix.mul_apply] using congrFun₂ h i j
-  obtain ⟨L, hl, act⟩ := align u v grams
-  let C : Matrix B κ ℂ := of fun i j ↦ star (L (.inr j) (.inl i))
-  refine ⟨C, Matrix.ext fun i j ↦ ?_, fun i ↦ ?_⟩
-  · have e := congrArg (starRingEnd ℂ) (congrFun (act i) (.inr j))
-    simpa [C, u, v, mulVec, dotProduct, Fintype.sum_sum_type,
-      Matrix.mul_apply, mul_comm] using e.symm
-  · have e := congrArg Complex.re (congrFun₂ hl (.inl i) (.inl i))
-    have ids (x : ℂ) : (star x * x).re = ‖x‖ ^ 2 := by
-      rw [mul_comm]; change (x * (starRingEnd ℂ) x).re = _
-      rw [Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
-    simp only [Matrix.mul_apply, conjTranspose_apply, Fintype.sum_sum_type, Complex.add_re,
-      Complex.re_sum, ids, Matrix.one_apply_eq, Complex.one_re] at e
-    simp only [C, of_apply, norm_star]; linarith [Finset.sum_nonneg (s := Finset.univ)
-      (fun a _ ↦ sq_nonneg ‖L (Sum.inl a) (Sum.inl i)‖)]
+  let u i := toLp 2 (Z i)
+  let v i := toLp 2 (X i)
+  have hg : gram ℂ u = gram ℂ v := by
+    ext i j
+    simp only [gram_apply, u, v, inner_matrix_row_row, h]
+  obtain ⟨T, hT, act⟩ := (posSemidef_gram_sub_gram_iff_exists_contraction (K := ℂ) u v).mp
+    (by rw [hg, sub_self]; exact PosSemidef.zero)
+  let e := EuclideanSpace.basisFun B ℂ
+  refine ⟨of fun i j ↦ T (e i) j, Matrix.ext fun i j ↦ ?_, fun i ↦ ?_⟩
+  · have row := congrArg (fun z ↦ EuclideanSpace.projₗ j (T z)) (e.sum_repr (u i))
+    simp only [map_sum, map_smul, act, smul_eq_mul] at row
+    exact row.symm
+  · have hTi := T.le_of_opNorm_le hT (e i)
+    rw [one_mul, e.norm_eq_one] at hTi
+    simpa only [of_apply, PiLp.norm_sq_eq_of_L2, one_pow] using
+      pow_le_pow_left₀ (norm_nonneg _) hTi 2
 
 private lemma upper {κ : Type*} [Fintype κ] (Z : M) (X : Matrix B κ ℂ)
     (h : Z * Zᴴ = X * Xᴴ) (s : B → ℝ) (hs : ∀ i, 0 ≤ s i)
