@@ -46,6 +46,29 @@ private def test (m n : ℕ) : Bool :=
 private def periodC (m p : ℕ) : Prop :=
   ∀ n : Fin 1728, test m ((n.val + p) % 1728) = test m n.val
 
+/-- If `P (a + t)` holds for every `t < w`, then `P n` holds whenever `a ≤ n < a + w`. -/
+private theorem of_block {P : ℕ → Prop} {a w n : ℕ} (h : ∀ t : Fin w, P (a + t.val))
+    (ha : a ≤ n) (hn : n < a + w) : P n :=
+  Nat.add_sub_cancel' ha ▸ h ⟨n - a, by omega⟩
+
+/-- If `p` divides `1728` and, for every `n < 1728`, the divisibility test by `m` holds at `n`
+exactly when `n % p` lies in the list `a`, then `p` is a cyclic period of that test. -/
+private theorem periodC_of_residues {m p : ℕ} {a : List ℕ} (hp : p ∣ 1728)
+    (ha : ∀ n < 1728, (test m n = true ↔ n % p ∈ a)) : periodC m p := fun n ↦ by
+  rw [Bool.eq_iff_iff, ha _ (Nat.mod_lt _ (by omega)), ha _ n.isLt, Nat.mod_mod_of_dvd _ hp,
+    Nat.add_mod_right]
+
+/-- Suppose that for every shift `p < q`, either `p = 0` or `wit p < 1728` is a representative at
+which the divisibility test by `m` changes under the cyclic shift by `p`. Then every positive
+cyclic period `p` of that test is at least `q`. -/
+private theorem le_period_of_witness {m q : ℕ} (wit : ℕ → ℕ)
+    (hwit : ∀ p < q, p = 0 ∨ test m ((wit p + p) % 1728) ≠ test m (wit p) ∧ wit p < 1728)
+    (p : ℕ) (hp : 0 < p) (h : periodC m p) : q ≤ p := by
+  by_contra hn
+  rcases hwit p (by omega) with hz | ⟨hne, hw⟩
+  · omega
+  · exact hne (h ⟨wit p, hw⟩)
+
 private theorem termEq (n : ℕ) :
     factTerm n =
       (((n : ℚ) + 5) * ((n : ℚ) + 6) * ((n : ℚ) + 7) * ((n : ℚ) + 8)) /
@@ -215,121 +238,9 @@ private theorem small16C1 : ∀ t : Fin 16, fail16 (48 + t.val) := by
   decide +kernel
 
 private theorem small16 (n : ℕ) (hn : n ≤ 63) : fail16 n := by
-  by_cases high : 48 ≤ n
-  · let t : Fin 16 := ⟨n - 48, by omega⟩; have e : 48 + t.val = n := by dsimp [t]; omega
-    exact e ▸ small16C1 t
-  let b : Fin 1 := ⟨n / 48, by omega⟩; let t : Fin 48 := Fin.ofNat 48 n;
-  have h : ∀ b : Fin 1, fail16 (48 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact small16C0 t
-  have e : 48 * b.val + t.val = n := by change 48 * (n / 48) + n % 48 = n; omega
-  exact e ▸ h b
-
-private theorem min16 : ∀ p : ℕ, 0 < p → periodC 16 p → 64 ≤ p := by
-  intro p hp h; by_contra hn
-  rcases small16 p (by omega) with hz | ⟨hne, hw⟩
-  · omega
-  · exact hne (h ⟨wit16 p, hw⟩)
-
-private def shift16 (n : ℕ) : Prop :=
-  test 16 ((n + 64) % 1728) = test 16 n
-
-private theorem pass16C0 : ∀ t : Fin 96, shift16 (0 + t.val) := by
-  unfold shift16
-  decide +kernel
-
-private theorem pass16C1 : ∀ t : Fin 96, shift16 (96 + t.val) := by
-  unfold shift16
-  decide +kernel
-
-private theorem pass16C2 : ∀ t : Fin 96, shift16 (192 + t.val) := by
-  unfold shift16
-  decide +kernel
-
-private theorem pass16C3 : ∀ t : Fin 96, shift16 (288 + t.val) := by
-  unfold shift16
-  decide +kernel
-
-private theorem pass16C4 : ∀ t : Fin 96, shift16 (384 + t.val) := by
-  unfold shift16
-  decide +kernel
-
-private theorem pass16C5 : ∀ t : Fin 96, shift16 (480 + t.val) := by
-  unfold shift16
-  decide +kernel
-
-private theorem pass16C6 : ∀ t : Fin 96, shift16 (576 + t.val) := by
-  unfold shift16
-  decide +kernel
-
-private theorem pass16C7 : ∀ t : Fin 96, shift16 (672 + t.val) := by
-  unfold shift16
-  decide +kernel
-
-private theorem pass16C8 : ∀ t : Fin 96, shift16 (768 + t.val) := by
-  unfold shift16
-  decide +kernel
-
-private theorem pass16C9 : ∀ t : Fin 96, shift16 (864 + t.val) := by
-  unfold shift16
-  decide +kernel
-
-private theorem pass16C10 : ∀ t : Fin 96, shift16 (960 + t.val) := by
-  unfold shift16
-  decide +kernel
-
-private theorem pass16C11 : ∀ t : Fin 96, shift16 (1056 + t.val) := by
-  unfold shift16
-  decide +kernel
-
-private theorem pass16C12 : ∀ t : Fin 96, shift16 (1152 + t.val) := by
-  unfold shift16
-  decide +kernel
-
-private theorem pass16C13 : ∀ t : Fin 96, shift16 (1248 + t.val) := by
-  unfold shift16
-  decide +kernel
-
-private theorem pass16C14 : ∀ t : Fin 96, shift16 (1344 + t.val) := by
-  unfold shift16
-  decide +kernel
-
-private theorem pass16C15 : ∀ t : Fin 96, shift16 (1440 + t.val) := by
-  unfold shift16
-  decide +kernel
-
-private theorem pass16C16 : ∀ t : Fin 96, shift16 (1536 + t.val) := by
-  unfold shift16
-  decide +kernel
-
-private theorem pass16C17 : ∀ t : Fin 96, shift16 (1632 + t.val) := by
-  unfold shift16
-  decide +kernel
-
-private theorem pass16 (n : ℕ) (hn : n ≤ 1727) : shift16 n := by
-  let b : Fin 18 := ⟨n / 96, by omega⟩; let t : Fin 96 := Fin.ofNat 96 n;
-  have h : ∀ b : Fin 18, shift16 (96 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact pass16C0 t
-    · exact pass16C1 t
-    · exact pass16C2 t
-    · exact pass16C3 t
-    · exact pass16C4 t
-    · exact pass16C5 t
-    · exact pass16C6 t
-    · exact pass16C7 t
-    · exact pass16C8 t
-    · exact pass16C9 t
-    · exact pass16C10 t
-    · exact pass16C11 t
-    · exact pass16C12 t
-    · exact pass16C13 t
-    · exact pass16C14 t
-    · exact pass16C15 t
-    · exact pass16C16 t
-    · exact pass16C17 t
-  have e : 96 * b.val + t.val = n := by change 96 * (n / 96) + n % 96 = n; omega
-  exact e ▸ h b
+  rcases lt_or_ge n 48 with h | h
+  · exact of_block small16C0 (by omega) (by omega)
+  · exact of_block small16C1 h (by omega)
 
 private def wit27G0 : Array ℕ :=
   #[0, 3, 2, 1, 0, 0, 0, 4, 4, 11, 3, 2, 1, 0, 0, 0, 7, 3, 2, 1]
@@ -348,120 +259,8 @@ private theorem small27C0 : ∀ t : Fin 27, fail27 (0 + t.val) := by
   unfold fail27
   decide +kernel
 
-private theorem small27 (n : ℕ) (hn : n ≤ 26) : fail27 n := by
-  by_cases high : 0 ≤ n
-  · let t : Fin 27 := ⟨n - 0, by omega⟩; have e : 0 + t.val = n := by dsimp [t]; omega
-    exact e ▸ small27C0 t
-  let b : Fin 0 := ⟨n / 48, by omega⟩; let t : Fin 48 := Fin.ofNat 48 n;
-  have h : ∀ b : Fin 0, fail27 (48 * b.val + t.val) := by intro b; fin_cases b
-  have e : 48 * b.val + t.val = n := by change 48 * (n / 48) + n % 48 = n; omega
-  exact e ▸ h b
-
-private theorem min27 : ∀ p : ℕ, 0 < p → periodC 27 p → 27 ≤ p := by
-  intro p hp h; by_contra hn
-  rcases small27 p (by omega) with hz | ⟨hne, hw⟩
-  · omega
-  · exact hne (h ⟨wit27 p, hw⟩)
-
-private def shift27 (n : ℕ) : Prop :=
-  test 27 ((n + 27) % 1728) = test 27 n
-
-private theorem pass27C0 : ∀ t : Fin 96, shift27 (0 + t.val) := by
-  unfold shift27
-  decide +kernel
-
-private theorem pass27C1 : ∀ t : Fin 96, shift27 (96 + t.val) := by
-  unfold shift27
-  decide +kernel
-
-private theorem pass27C2 : ∀ t : Fin 96, shift27 (192 + t.val) := by
-  unfold shift27
-  decide +kernel
-
-private theorem pass27C3 : ∀ t : Fin 96, shift27 (288 + t.val) := by
-  unfold shift27
-  decide +kernel
-
-private theorem pass27C4 : ∀ t : Fin 96, shift27 (384 + t.val) := by
-  unfold shift27
-  decide +kernel
-
-private theorem pass27C5 : ∀ t : Fin 96, shift27 (480 + t.val) := by
-  unfold shift27
-  decide +kernel
-
-private theorem pass27C6 : ∀ t : Fin 96, shift27 (576 + t.val) := by
-  unfold shift27
-  decide +kernel
-
-private theorem pass27C7 : ∀ t : Fin 96, shift27 (672 + t.val) := by
-  unfold shift27
-  decide +kernel
-
-private theorem pass27C8 : ∀ t : Fin 96, shift27 (768 + t.val) := by
-  unfold shift27
-  decide +kernel
-
-private theorem pass27C9 : ∀ t : Fin 96, shift27 (864 + t.val) := by
-  unfold shift27
-  decide +kernel
-
-private theorem pass27C10 : ∀ t : Fin 96, shift27 (960 + t.val) := by
-  unfold shift27
-  decide +kernel
-
-private theorem pass27C11 : ∀ t : Fin 96, shift27 (1056 + t.val) := by
-  unfold shift27
-  decide +kernel
-
-private theorem pass27C12 : ∀ t : Fin 96, shift27 (1152 + t.val) := by
-  unfold shift27
-  decide +kernel
-
-private theorem pass27C13 : ∀ t : Fin 96, shift27 (1248 + t.val) := by
-  unfold shift27
-  decide +kernel
-
-private theorem pass27C14 : ∀ t : Fin 96, shift27 (1344 + t.val) := by
-  unfold shift27
-  decide +kernel
-
-private theorem pass27C15 : ∀ t : Fin 96, shift27 (1440 + t.val) := by
-  unfold shift27
-  decide +kernel
-
-private theorem pass27C16 : ∀ t : Fin 96, shift27 (1536 + t.val) := by
-  unfold shift27
-  decide +kernel
-
-private theorem pass27C17 : ∀ t : Fin 96, shift27 (1632 + t.val) := by
-  unfold shift27
-  decide +kernel
-
-private theorem pass27 (n : ℕ) (hn : n ≤ 1727) : shift27 n := by
-  let b : Fin 18 := ⟨n / 96, by omega⟩; let t : Fin 96 := Fin.ofNat 96 n;
-  have h : ∀ b : Fin 18, shift27 (96 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact pass27C0 t
-    · exact pass27C1 t
-    · exact pass27C2 t
-    · exact pass27C3 t
-    · exact pass27C4 t
-    · exact pass27C5 t
-    · exact pass27C6 t
-    · exact pass27C7 t
-    · exact pass27C8 t
-    · exact pass27C9 t
-    · exact pass27C10 t
-    · exact pass27C11 t
-    · exact pass27C12 t
-    · exact pass27C13 t
-    · exact pass27C14 t
-    · exact pass27C15 t
-    · exact pass27C16 t
-    · exact pass27C17 t
-  have e : 96 * b.val + t.val = n := by change 96 * (n / 96) + n % 96 = n; omega
-  exact e ▸ h b
+private theorem small27 (n : ℕ) (hn : n ≤ 26) : fail27 n :=
+  of_block small27C0 (by omega) (by omega)
 
 private def wit432G0 : Array ℕ :=
   #[0, 3, 2, 1, 0, 4, 4, 4, 4, 5, 3, 2, 1, 0, 0, 4, 10, 3, 2, 1]
@@ -929,112 +728,6 @@ private theorem small432 (n : ℕ) (hn : n ≤ 1727) : fail432 n := by
   have e : 48 * b.val + t.val = n := by change 48 * (n / 48) + n % 48 = n; omega
   exact e ▸ h b
 
-private theorem min432 : ∀ p : ℕ, 0 < p → periodC 432 p → 1728 ≤ p := by
-  intro p hp h; by_contra hn
-  rcases small432 p (by omega) with hz | ⟨hne, hw⟩
-  · omega
-  · exact hne (h ⟨wit432 p, hw⟩)
-
-private def shift432 (n : ℕ) : Prop :=
-  test 432 ((n + 1728) % 1728) = test 432 n
-
-private theorem pass432C0 : ∀ t : Fin 96, shift432 (0 + t.val) := by
-  unfold shift432
-  decide +kernel
-
-private theorem pass432C1 : ∀ t : Fin 96, shift432 (96 + t.val) := by
-  unfold shift432
-  decide +kernel
-
-private theorem pass432C2 : ∀ t : Fin 96, shift432 (192 + t.val) := by
-  unfold shift432
-  decide +kernel
-
-private theorem pass432C3 : ∀ t : Fin 96, shift432 (288 + t.val) := by
-  unfold shift432
-  decide +kernel
-
-private theorem pass432C4 : ∀ t : Fin 96, shift432 (384 + t.val) := by
-  unfold shift432
-  decide +kernel
-
-private theorem pass432C5 : ∀ t : Fin 96, shift432 (480 + t.val) := by
-  unfold shift432
-  decide +kernel
-
-private theorem pass432C6 : ∀ t : Fin 96, shift432 (576 + t.val) := by
-  unfold shift432
-  decide +kernel
-
-private theorem pass432C7 : ∀ t : Fin 96, shift432 (672 + t.val) := by
-  unfold shift432
-  decide +kernel
-
-private theorem pass432C8 : ∀ t : Fin 96, shift432 (768 + t.val) := by
-  unfold shift432
-  decide +kernel
-
-private theorem pass432C9 : ∀ t : Fin 96, shift432 (864 + t.val) := by
-  unfold shift432
-  decide +kernel
-
-private theorem pass432C10 : ∀ t : Fin 96, shift432 (960 + t.val) := by
-  unfold shift432
-  decide +kernel
-
-private theorem pass432C11 : ∀ t : Fin 96, shift432 (1056 + t.val) := by
-  unfold shift432
-  decide +kernel
-
-private theorem pass432C12 : ∀ t : Fin 96, shift432 (1152 + t.val) := by
-  unfold shift432
-  decide +kernel
-
-private theorem pass432C13 : ∀ t : Fin 96, shift432 (1248 + t.val) := by
-  unfold shift432
-  decide +kernel
-
-private theorem pass432C14 : ∀ t : Fin 96, shift432 (1344 + t.val) := by
-  unfold shift432
-  decide +kernel
-
-private theorem pass432C15 : ∀ t : Fin 96, shift432 (1440 + t.val) := by
-  unfold shift432
-  decide +kernel
-
-private theorem pass432C16 : ∀ t : Fin 96, shift432 (1536 + t.val) := by
-  unfold shift432
-  decide +kernel
-
-private theorem pass432C17 : ∀ t : Fin 96, shift432 (1632 + t.val) := by
-  unfold shift432
-  decide +kernel
-
-private theorem pass432 (n : ℕ) (hn : n ≤ 1727) : shift432 n := by
-  let b : Fin 18 := ⟨n / 96, by omega⟩; let t : Fin 96 := Fin.ofNat 96 n;
-  have h : ∀ b : Fin 18, shift432 (96 * b.val + t.val) := by
-    intro b; fin_cases b
-    · exact pass432C0 t
-    · exact pass432C1 t
-    · exact pass432C2 t
-    · exact pass432C3 t
-    · exact pass432C4 t
-    · exact pass432C5 t
-    · exact pass432C6 t
-    · exact pass432C7 t
-    · exact pass432C8 t
-    · exact pass432C9 t
-    · exact pass432C10 t
-    · exact pass432C11 t
-    · exact pass432C12 t
-    · exact pass432C13 t
-    · exact pass432C14 t
-    · exact pass432C15 t
-    · exact pass432C16 t
-    · exact pass432C17 t
-  have e : 96 * b.val + t.val = n := by change 96 * (n / 96) + n % 96 = n; omega
-  exact e ▸ h b
-
 /-- **Determine the least cyclic divisibility periods of the eighth unitary moment factor**
 
 Take the eighth unitary moment factor $U_N=\prod_{j=1}^{N}(j-1)!(j+7)!/(j+3)!^2$ on the finite
@@ -1078,8 +771,13 @@ public theorem least_cyclic_divisibility_periods_of_the_eighth_unitary_moment_fa
             periodC 432 1728 ∧ ∀ t : ℕ, 0 < t → periodC 432 t → 1728 ≤ t) := by
   intro raw u factTerm a16 a27 test periodC
   refine ⟨fun n ↦ ⟨valueC n, condC n (by omega)⟩, ?_, ?_, ?_⟩
-  · exact ⟨by decide +kernel, fun n ↦ pass16 n (by omega), min16⟩
-  · exact ⟨by decide +kernel, fun n ↦ pass27 n (by omega), min27⟩
-  · exact ⟨by decide +kernel, fun n ↦ pass432 n (by omega), min432⟩
+  · exact ⟨by decide +kernel,
+      periodC_of_residues (by decide) fun n hn ↦ (condC n (by omega)).2.1,
+      le_period_of_witness wit16 fun p _ ↦ small16 p (by omega)⟩
+  · exact ⟨by decide +kernel,
+      periodC_of_residues (by decide) fun n hn ↦ (condC n (by omega)).2.2.1,
+      le_period_of_witness wit27 fun p _ ↦ small27 p (by omega)⟩
+  · exact ⟨by decide +kernel, fun n ↦ congrArg (test 432) (by omega),
+      le_period_of_witness wit432 fun p _ ↦ small432 p (by omega)⟩
 
 end MetaMathlibExt
