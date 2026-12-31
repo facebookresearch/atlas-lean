@@ -10,7 +10,9 @@ module
 
 public import PhyslibExt.QuantumInfo.Channels
 public import MathlibExt.Quantum.BernsteinVazirani
+import MathlibExt.Analysis.Fourier.BooleanCubeInfluence
 import Mathlib.Analysis.Complex.Circle
+import Mathlib.Logic.Equiv.Bool
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
 /-!
@@ -72,9 +74,6 @@ private lemma card : (Fintype.card (B n) : ℝ) = N n := by simp [N]
 
 private lemma posN : 0 < N n := by unfold N; positivity
 
-/-- The one-qubit Walsh sign: negative only for two one bits. -/
-private def t (a b : Bool) : ℝ := if a && b then -1 else 1
-
 /-- **Walsh sign of two Boolean strings.** It is $-1$ if an odd number of coordinates
 have a one in both strings, and $1$ otherwise.
 
@@ -84,36 +83,19 @@ Source: S. Bandyopadhyay et al., *Conclusive exclusion of quantum states*, Physi
 abbrev character (i x : B n) : ℝ :=
   (MathlibExt.Quantum.BernsteinVazirani.chi i x).re
 
-private lemma character_prod (i x : B n) :
-    character i x = ∏ j, if i j && x j then (-1 : ℝ) else 1 := by
-  have h : MathlibExt.Quantum.BernsteinVazirani.chi i x =
-      ((∏ j, if i j && x j then (-1 : ℝ) else 1 : ℝ) : ℂ) := by
-    rw [MathlibExt.Quantum.BernsteinVazirani.chi_eq_prod, Complex.ofReal_prod]
-    apply Finset.prod_congr rfl
-    intro j _
-    cases i j <;> cases x j <;> simp
-  rw [character, h, Complex.ofReal_re]
+private lemma character_eq_cubeChi (i x : B n) :
+    character i x = BooleanCube.cubeChi n (univ.filter fun j ↦ x j = true) (fun j ↦ !i j) := rfl
 
 private lemma csq (i x : B n) : character i x * character i x = 1 := by
-  rw [character_prod]
-  change (∏ j, t (i j) (x j)) * (∏ j, t (i j) (x j)) = 1
-  rw [← Finset.prod_mul_distrib]
-  exact Finset.prod_eq_one fun j _ ↦ by cases i j <;> cases x j <;> norm_num [t]
+  simp [character_eq_cubeChi]
 
-private lemma c0 (i : B n) : character i (o n) = 1 := by simp [character_prod, o]
+private lemma c0 (i : B n) : character i (o n) = 1 := by simp [character_eq_cubeChi, o]
 
 private lemma orth (x y : B n) : ∑ i, character i x * character i y = if x = y then N n else 0 := by
-  simp only [character_prod]
-  change (∑ i : B n, (∏ j, t (i j) (x j)) * (∏ j, t (i j) (y j))) = _
-  simp only [← Finset.prod_mul_distrib]
-  rw [← Fintype.prod_sum (fun j (a : Bool) ↦ t a (x j)*t a (y j))]
-  have he (a b : Bool) : ∑ k : Bool, t k a*t k b = if a = b then 2 else 0 := by
-    cases a <;> cases b <;> norm_num [t, Fintype.sum_bool]
-  simp_rw [he]; by_cases h : x = y
-  · simp [h, N]
-  · rw [ite_eq_right h]
-    obtain ⟨j, hj⟩ := Function.ne_iff.mp h
-    exact Finset.prod_eq_zero (mem_univ j) (by simp [hj])
+  let flipBits : B n ≃ B n := Equiv.piCongrRight fun _ ↦ Equiv.boolNot
+  rw [← flipBits.sum_comp (fun i ↦ character i x * character i y)]
+  simp [character_eq_cubeChi, flipBits, BooleanCube.sum_cubeChi_mul_cubeChi_eq_ite,
+    Finset.filter_inj', funext_iff, N]
 
 /-- **Computational amplitude before applying the label sign.** For a string $x$, multiply
 $s$ on its one bits and $c$ on its zero bits. The resulting real amplitude is $c^{n-|x|}s^{|x|}$.
@@ -159,8 +141,9 @@ Source: S. Bandyopadhyay et al., *Conclusive exclusion of quantum states*, Physi
 lemma preparation_apply (c s : ℝ) (hn : c ^ 2 + s ^ 2 = 1) (i x : B n) :
     preparation c s hn i x = ((∏ j, if x j then (if i j then -s else s) else c : ℝ) : ℂ) := by
   change ((character i x * magnitude c s x : ℝ) : ℂ) = _
-  congr 1; rw [character_prod]; unfold magnitude; rw [← Finset.prod_mul_distrib]
-  apply Finset.prod_congr rfl; intro j _; cases x j <;> cases i j <;> simp
+  congr 1
+  rw [character_eq_cubeChi, BooleanCube.cubeChi, prod_filter, magnitude, ← prod_mul_distrib]
+  exact prod_congr rfl fun j _ ↦ by cases x j <;> cases i j <;> simp
 
 /-- The pure density matrix of a string-selected product preparation. -/
 private def rho (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) (i : B n) := MState.pure (preparation c s h i)
@@ -279,12 +262,10 @@ private def diagVal (e : X) (v : X → ℝ) (j : X) := if j = e then v j else -v
 private def dual (e : X) (v : X → ℝ) : HermitianMat X ℂ :=
   gap e v • HermitianMat.diagonal ℂ (diagVal e v)
 
-private lemma sum_rest (e : X) (v : X → ℝ) : ∑ j, v j = v e + mass e v := by
-  have h (j : X) : v j = (if j = e then v e else 0) + rest e v j := by
-    by_cases hj : j = e <;> simp [rest, hj]
-  calc
-    _ = ∑ j, ((if j = e then v e else 0) + rest e v j) := Finset.sum_congr rfl fun j _ ↦ h j
-    _ = _ := by simp [Finset.sum_add_distrib, mass]
+private lemma update_sum {A : Type*} [inst : AddCommGroup A] (f : X → A) (e : X) (a : A) :
+    (∑ x, if x = e then a else f x) = a + (∑ x, f x) - f e := by
+  rw [add_sub_right_comm, ← sub_eq_iff_eq_add, ← Finset.sum_sub_distrib]
+  simp only [ite_sub, sub_self, Fintype.sum_ite_eq']
 
 private lemma dual_trace (e : X) (v : X → ℝ) : (dual e v).trace = (gap e v)^2 := by
   rw [dual, HermitianMat.trace_smul, HermitianMat.trace_diagonal]
@@ -346,28 +327,9 @@ end dual
 private def delta (n : ℕ) (c s : ℝ) := 2 * c^n - (c+s)^n
 
 private lemma gap_eq (n : ℕ) (c s : ℝ) : gap (o n) (magnitude c s) = delta n c s := by
-  have h := sum_rest (o n) (magnitude c s)
-  rw [r0, rsum] at h
-  unfold gap delta
-  rw [r0]
-  linarith
-
-private lemma error_lb (c s : ℝ) (hn : c ^ 2 + s ^ 2 = 1) (hc : 0 ≤ c) (hs : 0 ≤ s)
-    (hd : 0 ≤ delta n c s) (E : POVM (B n) (B n)) :
-    delta n c s^2 / N n ≤ errorProbability c s hn E := by
-  let Y := dual (o n) (magnitude c s)
-  have lower (i : B n) : inner ℝ (E.mats i) Y ≤ (E.measure (rho c s hn i) i : ℝ) := by
-    change _ ≤ inner ℝ _ (square (fun x ↦ character i x*magnitude c s x))
-    apply HermitianMat.inner_mono (E.nonneg i)
-    exact dual_le (o n) (magnitude c s) (character i)
-      (fun x ↦ Finset.prod_nonneg (fun j _ ↦ by split_ifs <;> assumption))
-      (gap_eq n c s ▸ hd) (c0 i) (csq i)
-  change _ / N n ≤ (∑ i, (E.measure (rho c s hn i) i : ℝ)) / N n
-  apply div_le_div_of_nonneg_right _ posN.le
-  have ht := Finset.sum_le_sum (fun i (_ : i ∈ Finset.univ) ↦ lower i)
-  rw [← sum_inner, E.normalized, HermitianMat.one_inner,
-    show Y.trace = delta n c s ^2 from (dual_trace ..).trans (congrArg (·^2) (gap_eq ..))] at ht
-  exact ht
+  unfold gap mass rest delta
+  rw [update_sum, r0, rsum]
+  ring
 
 /-- **Diagonal dual witness in the nonnegative-gap regime.** For the uniform product ensemble
 with $c,s≥0$ and $c^2+s^2=1$, write $r_x=c^{n-|x|}s^{|x|}$, $a=c^n$ and $\Delta=2a-(c+s)^n$.
@@ -400,6 +362,15 @@ theorem diagonal_certificate (n : ℕ) (c s : ℝ) (hn : c ^ 2 + s ^ 2 = 1) (hc 
       (fun x ↦ Finset.prod_nonneg (fun j _ ↦ by split_ifs <;> assumption))
       (gap_eq n c s ▸ hd) (c0 i) (csq i)
 
+private lemma error_lb (c s : ℝ) (hn : c ^ 2 + s ^ 2 = 1) (hc : 0 ≤ c) (hs : 0 ≤ s)
+    (hd : 0 ≤ delta n c s) (E : POVM (B n) (B n)) :
+    delta n c s^2 / N n ≤ errorProbability c s hn E := by
+  obtain ⟨htr, hle⟩ := diagonal_certificate n c s hn hc hs hd
+  have h := Finset.sum_le_sum fun i (_ : i ∈ univ) ↦ HermitianMat.inner_mono (E.nonneg i) (hle i)
+  rw [← sum_inner, E.normalized, HermitianMat.one_inner, htr] at h
+  simp only [real_inner_smul_right, ← div_eq_inv_mul, ← Finset.sum_div] at h
+  exact h
+
 /-! ## D. Measurement attaining the minimum on both sides of the threshold -/
 
 /-- Candidate false-exclusion probability, clipping the amplitude gap at zero. -/
@@ -410,15 +381,6 @@ private def flip (e x : B n) : ℂ := if x = e then 1 else -1
 
 private lemma flip_unit (x : B n) : Complex.normSq (flip (o n) x) = 1 := by
   unfold flip; split_ifs <;> norm_num
-
-private lemma update_sum {X : Type*} [Fintype X] [DecidableEq X] (f : X → ℂ) (e : X) (a : ℂ) :
-    (∑ x, if x = e then a else f x) = a + (∑ x, f x) - f e := by
-  rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ e),
-    ← Finset.add_sum_erase Finset.univ f (Finset.mem_univ e)]
-  simp only [ite_true]
-  have h (x : X) (hx : x ∈ Finset.univ.erase e) : (if x = e then a else f x) = f x :=
-    ite_eq_right (Finset.ne_of_mem_erase hx)
-  rw [Finset.sum_congr rfl h]; ring
 
 private lemma flip_prob (c s : ℝ) (hn : c ^ 2 + s ^ 2 = 1) (i : B n) :
     ((walshPOVM (flip (o n)) flip_unit).measure (rho c s hn i) i : ℝ) = (delta n c s)^2 / N n := by
