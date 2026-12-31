@@ -31,43 +31,24 @@ private def blk (p : X × Bool) : List (Option X × Bool) :=
 def psi0 : FreeGroup X →* FreeGroup (Option X) :=
   FreeGroup.lift fun w => if w = x then FreeGroup.of none ^ β else FreeGroup.of (some w)
 
-private theorem mk_blk (p : X × Bool) :
-    FreeGroup.mk (blk x β p) = if p.2 then psi0 x β (FreeGroup.of p.1)
-      else (psi0 x β (FreeGroup.of p.1))⁻¹ := by
-  obtain ⟨w, b⟩ := p
-  by_cases hw : w = x
-  · subst hw
-    cases b <;> simp [blk, psi0, mk_powList, zpow_neg]
-  · cases b <;> simp [blk, psi0, hw, FreeGroup.of, FreeGroup.inv_mk, FreeGroup.invRev]
-
 private theorem psi0_mk (L : List (X × Bool)) :
     psi0 x β (FreeGroup.mk L) = FreeGroup.mk (L.flatMap (blk x β)) := by
   induction L with
   | nil => rfl
   | cons p L ih =>
     conv_lhs => rw [← List.singleton_append, ← FreeGroup.mul_mk, _root_.map_mul, ih]
-    rw [List.flatMap_cons, ← FreeGroup.mul_mk, mk_blk]
+    rw [List.flatMap_cons, ← FreeGroup.mul_mk]
     congr 1
     obtain ⟨w, b⟩ := p
-    cases b
-    · rw [show FreeGroup.mk [(w, false)] = (FreeGroup.of w)⁻¹ by
-        simp [FreeGroup.of, FreeGroup.inv_mk, FreeGroup.invRev], _root_.map_inv]
-      rfl
-    · rfl
+    by_cases hw : w = x <;> cases b <;>
+      simp [blk, psi0, FreeGroup.lift_mk, hw, mk_powList, zpow_neg,
+        FreeGroup.of, FreeGroup.inv_mk, FreeGroup.invRev]
 
 variable {x β}
 
 private theorem blk_ne_nil (hβ : β ≠ 0) (p : X × Bool) : blk x β p ≠ [] := by
   unfold blk
-  split_ifs with h1 h2
-  · simp [powList, Int.natAbs_eq_zero, hβ]
-  · simp [powList, Int.natAbs_eq_zero, hβ]
-  · exact List.cons_ne_nil _ _
-
-private theorem blk_x (p : X × Bool) (hp : p.1 = x) :
-    blk x β p = List.replicate β.natAbs (none, decide (0 < (if p.2 then β else -β))) := by
-  have : (if p.2 then β else -β).natAbs = β.natAbs := by split_ifs <;> simp
-  simp only [blk, hp, ite_true, powList, this]
+  split_ifs <;> simp [powList, hβ]
 
 private theorem blk_ne (p : X × Bool) (hp : p.1 ≠ x) : blk x β p = [(some p.1, p.2)] := by
   simp [blk, hp]
@@ -78,53 +59,35 @@ private theorem sgn_injective (hβ : β ≠ 0) : Function.Injective (sgn β) := 
   intro b c h
   cases b <;> cases c <;> simp_all [sgn] <;> omega
 
-private theorem blk_x' (p : X × Bool) (hp : p.1 = x) :
-    blk x β p = List.replicate β.natAbs (none, sgn β p.2) := blk_x p hp
+private theorem blk_x (p : X × Bool) (hp : p.1 = x) :
+    blk x β p = List.replicate β.natAbs (none, sgn β p.2) := by
+  unfold blk powList sgn
+  split_ifs <;> simp_all
 
 private theorem head_blk (hβ : β ≠ 0) (p : X × Bool) :
     (blk x β p).head? = some (if p.1 = x then (none, sgn β p.2) else (some p.1, p.2)) := by
   by_cases hp : p.1 = x
-  · rw [blk_x' p hp]
-    simp only [hp, ↓reduceIte]
-    obtain ⟨k, hk⟩ : ∃ k, β.natAbs = k + 1 := ⟨β.natAbs - 1, by omega⟩
-    rw [hk, List.replicate_succ]
-    rfl
-  · rw [blk_ne p hp]
-    simp only [hp, ↓reduceIte]
-    rfl
+  · rw [blk_x p hp, List.head?_replicate]
+    simp [hβ, hp]
+  · simp [blk_ne p hp, hp]
 
 private theorem last_blk (hβ : β ≠ 0) (p : X × Bool) :
     (blk x β p).getLast? = some (if p.1 = x then (none, sgn β p.2) else (some p.1, p.2)) := by
-  by_cases hp : p.1 = x
-  · rw [blk_x' p hp]
-    simp only [hp, ↓reduceIte]
-    obtain ⟨k, hk⟩ : ∃ k, β.natAbs = k + 1 := ⟨β.natAbs - 1, by omega⟩
-    rw [hk, List.getLast?_replicate]
-    simp
-  · rw [blk_ne p hp]
-    simp only [hp, ↓reduceIte]
-    rfl
+  rw [← List.head?_reverse]
+  have e : (blk x β p).reverse = blk x β p := by unfold blk powList; split <;> simp
+  rw [e, head_blk hβ]
 
 private theorem isReduced_blk (p : X × Bool) : FreeGroup.IsReduced (blk x β p) := by
   by_cases hp : p.1 = x
-  · rw [blk_x' p hp]
+  · rw [blk_x p hp]
     exact List.isChain_replicate_of_rel _ (fun _ => rfl)
   · rw [blk_ne p hp]
     exact FreeGroup.IsReduced.singleton
 
 private theorem junction (hβ : β ≠ 0) (p q : X × Bool) (h : p.1 = q.1 → p.2 = q.2) :
     ∀ a ∈ (blk x β p).getLast?, ∀ b ∈ (blk x β q).head?, a.1 = b.1 → a.2 = b.2 := by
-  intro a ha b hb hab
-  rw [last_blk hβ, Option.mem_def, Option.some.injEq] at ha
-  rw [head_blk hβ, Option.mem_def, Option.some.injEq] at hb
-  subst ha hb
-  by_cases hp : p.1 = x <;> by_cases hq : q.1 = x
-  · simp only [hp, hq, ite_true] at hab ⊢
-    rw [h (hp.trans hq.symm)]
-  · simp [hp, hq] at hab
-  · simp [hp, hq] at hab
-  · simp only [hp, hq, ite_false, Option.some.injEq] at hab ⊢
-    exact h hab
+  rw [last_blk hβ, head_blk hβ]
+  split_ifs <;> simp <;> grind
 
 private theorem head_flatMap (hβ : β ≠ 0) (q : X × Bool) (L : List (X × Bool)) :
     ((q :: L).flatMap (blk x β)).head? = (blk x β q).head? := by
@@ -147,15 +110,11 @@ private theorem isReduced_flatMap (hβ : β ≠ 0) (L : List (X × Bool)) (hL : 
 
 private theorem last_flatMap (hβ : β ≠ 0) (L : List (X × Bool)) (hL : L ≠ []) :
     (L.flatMap (blk x β)).getLast? = (blk x β (L.getLast hL)).getLast? := by
-  induction L with
-  | nil => exact absurd rfl hL
-  | cons p L ih =>
-    rcases L with _ | ⟨q, L⟩
-    · simp
-    · rw [List.flatMap_cons, List.getLast?_append_of_ne_nil _
-        (by rw [List.flatMap_cons]; exact List.append_ne_nil_of_left_ne_nil (blk_ne_nil hβ q) _),
-        ih (List.cons_ne_nil _ _)]
-      simp
+  induction L using List.reverseRecOn with
+  | nil => contradiction
+  | append_singleton L p _ =>
+    rw [List.flatMap_append, List.flatMap_singleton, List.getLast?_append_of_ne_nil _
+      (blk_ne_nil hβ p), List.getLast_append_singleton]
 
 private theorem isCyclicallyReduced_flatMap (hβ : β ≠ 0) (L : List (X × Bool))
     (hL : FreeGroup.IsCyclicallyReduced L) :
@@ -171,42 +130,27 @@ private theorem isCyclicallyReduced_flatMap (hβ : β ≠ 0) (L : List (X × Boo
 
 private theorem blk_eq_of_append (hβ : β ≠ 0) (p q : X × Bool) (s s' : List (Option X × Bool))
     (h : blk x β p ++ s = blk x β q ++ s') : p = q := by
-  have h1 : (blk x β p ++ s).head? = (blk x β q ++ s').head? := by rw [h]
+  have he := congrArg List.head? h
   rw [List.head?_append_of_ne_nil _ (blk_ne_nil hβ p),
-    List.head?_append_of_ne_nil _ (blk_ne_nil hβ q), head_blk hβ, head_blk hβ,
-    Option.some.injEq] at h1
-  obtain ⟨w, b⟩ := p
-  obtain ⟨w', b'⟩ := q
-  by_cases hp : w = x <;> by_cases hq : w' = x
-  · simp only [hp, hq, ite_true, Prod.mk.injEq, true_and] at h1
-    rw [hp, hq, sgn_injective hβ h1]
-  · simp [hp, hq] at h1
-  · simp [hp, hq] at h1
-  · simp only [hp, hq, ite_false, Prod.mk.injEq, Option.some.injEq] at h1
-    rw [h1.1, h1.2]
+    List.head?_append_of_ne_nil _ (blk_ne_nil hβ q), head_blk hβ, head_blk hβ] at he
+  split_ifs at he <;> simp [(sgn_injective hβ).eq_iff] at he <;> grind
 
 private theorem flatMap_injective (hβ : β ≠ 0) :
     Function.Injective (fun L : List (X × Bool) => L.flatMap (blk x β)) := by
   intro L₁
   induction L₁ with
   | nil =>
-    intro L₂ h
-    simp only [List.flatMap_nil] at h
-    rcases L₂ with _ | ⟨q, L₂⟩
+    rintro (_ | ⟨q, L₂⟩) h
     · rfl
-    · rw [List.flatMap_cons] at h
-      exact absurd h.symm (List.append_ne_nil_of_left_ne_nil (blk_ne_nil hβ q) _)
+    · simp [blk_ne_nil hβ] at h
   | cons p L₁ ih =>
-    intro L₂ h
-    simp only at h
-    rcases L₂ with _ | ⟨q, L₂⟩
-    · rw [List.flatMap_cons, List.flatMap_nil] at h
-      exact absurd h (List.append_ne_nil_of_left_ne_nil (blk_ne_nil hβ p) _)
-    · rw [List.flatMap_cons, List.flatMap_cons] at h
-      obtain rfl := blk_eq_of_append hβ p q _ _ h
-      rw [ih (List.append_cancel_left h)]
+    rintro (_ | ⟨q, L₂⟩) h
+    · simp [blk_ne_nil hβ] at h
+    simp only [List.flatMap_cons] at h
+    obtain rfl := blk_eq_of_append hβ p q _ _ h
+    rw [ih (List.append_cancel_left h)]
 
-private theorem parse (_hβ : β ≠ 0) (L : List (X × Bool)) (A B : List (Option X × Bool))
+private theorem parse (L : List (X × Bool)) (A B : List (Option X × Bool))
     (hAB : A ++ B = L.flatMap (blk x β)) (hB : ∀ c ∈ B.head?, c.1 ≠ none) :
     ∃ L₁ L₂, L = L₁ ++ L₂ ∧ L₁.flatMap (blk x β) = A ∧ L₂.flatMap (blk x β) = B := by
   induction L generalizing A with
@@ -227,32 +171,15 @@ private theorem parse (_hβ : β ≠ 0) (L : List (X × Bool)) (A B : List (Opti
       · exfalso
         have hpx : p.1 = x := by
           by_contra hpx
-          rw [blk_ne p hpx] at hC1
           have := congrArg List.length hC1
-          simp at this
+          simp [blk_ne p hpx] at this
         have hc : c ∈ blk x β p := by rw [hC1]; simp
-        rw [blk_x' p hpx] at hc
-        have hc' : c.1 = none := by rw [List.eq_of_mem_replicate hc]
-        have hBh : B.head? = some c := by rw [hC2]; rfl
-        exact hB c (by rw [hBh]; rfl) hc'
+        rw [blk_x p hpx] at hc
+        exact hB c (by rw [hC2]; rfl) (by rw [List.eq_of_mem_replicate hc])
     · -- `A` is longer than the block
       obtain ⟨L₁, L₂, hL, h1, h2⟩ := ih C hC2.symm
       refine ⟨p :: L₁, L₂, by rw [hL]; rfl, ?_, h2⟩
       rw [List.flatMap_cons, h1, hC1]
-
-private theorem flatMap_flatten_replicate (L : List (X × Bool)) (n : ℕ) :
-    (List.flatten (List.replicate n L)).flatMap (blk x β) =
-      List.flatten (List.replicate n (L.flatMap (blk x β))) := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [List.replicate_succ, List.flatten_cons, List.flatMap_append, ih,
-      List.replicate_succ, List.flatten_cons]
-
-private theorem mk_flatten_replicate {α : Type*} (L : List (α × Bool)) (n : ℕ) :
-    FreeGroup.mk (List.flatten (List.replicate n L)) = (FreeGroup.mk L) ^ n := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [List.replicate_succ, List.flatten_cons, ← FreeGroup.mul_mk, ih, pow_succ']
 
 -- Preservation of non-power words under the substitution, for β ≠ 0 and cyclically reduced r
 -- involving a letter other than x.
@@ -299,48 +226,27 @@ theorem psi0_not_pow (hβ : β ≠ 0) (r : FreeGroup X) (hr : IsCyclicallyReduce
     at hpow
   -- the head of the image is a `some` letter
   obtain ⟨q, hq, hqx⟩ := hhead
-  have hLne : L ≠ [] := by
-    intro h
-    rw [h] at hq
-    simp at hq
-  obtain ⟨L', hL'⟩ : ∃ L', L = q :: L' := by
-    rcases hL : L with _ | ⟨q', L'⟩
-    · exact absurd hL hLne
-    · rw [hL] at hq
-      simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hq
-      exact ⟨L', by rw [hq]⟩
+  obtain ⟨L', hL'⟩ : ∃ L', L = q :: L' := List.head?_eq_some_iff.mp hq
   have hWhead : (L.flatMap (blk x β)).head? = some (some q.1, q.2) := by
     rw [hL', head_flatMap hβ, blk_ne q hqx]
     rfl
-  have hRne : R ≠ [] := by
-    intro h
-    rw [h] at hpow
-    simp only [List.flatten_replicate_nil] at hpow
-    rw [hpow] at hWhead
-    simp at hWhead
-  have hRhead : R.head? = some (some q.1, q.2) := by
-    rw [hpow] at hWhead
-    obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-    rw [List.replicate_succ, List.flatten_cons, List.head?_append_of_ne_nil _ hRne] at hWhead
-    exact hWhead
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 2 := ⟨k - 2, by omega⟩
-  have hsplit : R ++ List.flatten (List.replicate (j + 1) R) = L.flatMap (blk x β) := by
-    rw [hpow, List.replicate_succ (n := j + 1), List.flatten_cons]
-  obtain ⟨L₁, L₂, hL, h1, h2⟩ := parse hβ L R _ hsplit (by
-    intro c hc
-    rw [List.replicate_succ, List.flatten_cons, List.head?_append_of_ne_nil _ hRne,
-      hRhead] at hc
-    rw [Option.mem_def, Option.some.injEq] at hc
-    rw [← hc]
+  rw [hpow] at hWhead
+  have hRne : R ≠ [] := fun h => by simp [h] at hWhead
+  rw [List.replicate_succ (n := j + 1), List.flatten_cons] at hpow hWhead
+  rw [List.head?_append_of_ne_nil _ hRne] at hWhead
+  obtain ⟨L₁, L₂, hL, h1, h2⟩ := parse L R _ hpow.symm (by
+    rw [List.replicate_succ, List.flatten_cons, List.head?_append_of_ne_nil _ hRne, hWhead]
     simp)
   have hL₂ : L₂ = List.flatten (List.replicate (j + 1) L₁) := by
     refine flatMap_injective (x := x) hβ ?_
     change L₂.flatMap (blk x β) = (List.flatten (List.replicate (j + 1) L₁)).flatMap (blk x β)
-    rw [h2, flatMap_flatten_replicate, h1]
+    rw [List.flatten_eq_flatMap, List.flatMap_assoc, List.flatMap_replicate, h2]
+    simp only [id_eq, h1]
   have hLpow : L = List.flatten (List.replicate (j + 2) L₁) := by
     rw [hL, hL₂, List.replicate_succ (n := j + 1), List.flatten_cons]
   have hr'pow : r' = (FreeGroup.mk L₁) ^ (j + 2) := by
-    rw [← mk_flatten_replicate, ← hLpow, hLdef, FreeGroup.mk_toWord]
+    rw [FreeGroup.pow_mk, ← hLpow, hLdef, FreeGroup.mk_toWord]
   have := hroot (g⁻¹ * FreeGroup.mk L₁ * g) (j + 2) (by
     have hc : (g⁻¹ * FreeGroup.mk L₁ * g) ^ (j + 2) = g⁻¹ * (FreeGroup.mk L₁) ^ (j + 2) * g := by
       simpa using conj_pow (a := g⁻¹) (b := FreeGroup.mk L₁) (i := j + 2)
