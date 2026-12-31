@@ -357,9 +357,6 @@ private lemma geometricKernel (b : Bool) (r : K) (hr : r ^ 2 = if b then -1 else
         exact (Point.some.injEq ..).mpr ⟨ex.symm, ey.symm⟩
   exact (Nat.card_congr (Equiv.ofBijective g ⟨inj, sur⟩).symm).trans (by simp)
 
-private lemma rationalValues : Xmap false (-2 : ℚ) = 22 ∧ Yscale false (-2 : ℚ) * 9 = 117 ∧
-    Xmap true (22 : ℚ) = 2134 / 625 ∧ Yscale true (22 : ℚ) * 117 = 60723 / 15625 := by
-      norm_num [Xmap, Yscale]
 end GaussianDual
 open GaussianDual WeierstrassCurve Affine
 

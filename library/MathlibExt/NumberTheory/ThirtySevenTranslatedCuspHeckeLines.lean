@@ -253,12 +253,6 @@ private def tCols : Fin 3 → Fin 3 → ℤ :=
 /-- The four determinant-two summands on the relative symbol module. -/
 public noncomputable def T₂ : Symbols →ₗ[ℚ] Symbols :=
   (iso.symm.toLinearMap.comp (lin (fun j => castV (tCols j)))).comp iso.toLinearMap
-private lemma Tedge (i : Fin 38) : T₂ (edge i)=((hrows i).map edge).sum := by
-  apply iso.injective; change iso (iso.symm (lin _ (iso (edge i))))=_
-  rw [LinearEquiv.apply_symm_apply,isoEdge,lin_apply]
-  simp only [map_list_sum,List.map_map,Function.comp_def,isoEdge]
-  exact (by decide +kernel : ∀ j : Fin 38, (∑ k,castV (co j) k • castV (tCols k))=
-    ((hrows j).map (fun i => castV (co i))).sum) i
 private lemma Tgen (j : Fin 3) : iso (T₂ (gen j))=castV (tCols j) := by
   change iso (iso.symm (lin (fun i => castV (tCols i)) (iso (gen j))))=_
   rw [LinearEquiv.apply_symm_apply,frameCoord,lin_δ]

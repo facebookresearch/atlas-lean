@@ -161,7 +161,6 @@ private lemma full (z : K) : IsIntegral ℤ z ↔ ∃ a : A,embed a=z := by
 
 
 private def ordMap : A →+* 𝓞 K := embed.codRestrict (integralClosure ℤ K).toSubring integralA
-private lemma ordApply (a : A) : (ordMap a).val=embed a := rfl
 private noncomputable def ordEquiv : A ≃+* 𝓞 K := RingEquiv.ofBijective ordMap
   ⟨fun _ _ h => inject (congrArg Subtype.val h),fun x => by
     obtain ⟨a,ha⟩ := (full x.val).mp x.property; exact ⟨a,Subtype.ext ha⟩⟩

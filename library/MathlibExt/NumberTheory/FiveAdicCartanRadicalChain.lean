@@ -110,7 +110,6 @@ private noncomputable def fieldMap (r : ℕ) : order (r+1) →+* K where
       rw [eq,X,Y]; simp [cart]
 
 
-private lemma cart_mem {R : Type*} [CommRing R] (a b : R) : cart a b ∈ C R := rfl
 private lemma commute_iff {R : Type*} [CommRing R] (x : M R) :
     x*cart 0 1=cart 0 1*x ↔ shape x := by
   constructor
