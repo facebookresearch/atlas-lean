@@ -24,7 +24,7 @@ The tests check `minimumKConnectedSubgraphDec` on:
 * degenerate and malformed instances (empty graph, single vertex, zero parameters, duplicate and
   reversed edges, self-loops, out-of-range endpoints, and undecodable bit strings).
 
-Direct tests of the internal concrete verifier on encoded inputs live in
+Direct tests of the private check on decoded instances and certificates live in
 `CSLibExt.Complexity.NPComplete.MinimumKConnectedSubgraphMemNP`.
 -/
 
