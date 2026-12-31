@@ -57,23 +57,14 @@ A batch of `l` independent trials misses at most half the time. -/
 
 private lemma half_bound {m g l : ℕ} (hp : 0 < m + g) (h : m + g ≤ l * g) :
     2 * m ^ l ≤ (m + g) ^ l := by
-  have aux (n : ℕ) : m ^ n * (m + n * g) ≤ (m + g) ^ n * m := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [pow_succ, pow_succ]
-      calc
-        _ ≤ m ^ n * (m + n * g) * (m + g) := by
-          nlinarith only [Nat.zero_le (m ^ n * n * g ^ 2)]
-        _ ≤ _ := by simpa only [mul_right_comm _ m (m + g)] using Nat.mul_le_mul_right (m + g) ih
-  by_cases hm : m = 0
-  · cases l with
-    | zero => simp only [zero_mul] at h; omega
-    | succ l => simp [hm]
-  apply Nat.le_of_mul_le_mul_right _ (Nat.pos_of_ne_zero hm)
-  calc
-    _ = m ^ l * (m + m) := by ring
-    _ ≤ _ := (Nat.mul_le_mul_left _ (show m + m ≤ m + l * g by omega)).trans (aux l)
+  cases l with
+  | zero => omega
+  | succ l =>
+    have b := pow_add_mul_le_add_pow (Nat.zero_le m) (Nat.zero_le (2 * m + g)) (l + 1)
+    rw [Nat.add_sub_cancel, Nat.cast_id] at b
+    refine le_trans ?_ b
+    rw [two_mul, pow_succ, mul_comm (l + 1), mul_assoc]
+    exact Nat.add_le_add_left (Nat.mul_le_mul_left _ ((Nat.le_add_right m g).trans h)) _
 
 private lemma hit {A I J X Y : Type} [Fintype A] [Fintype I] [Fintype J] [Finite X]
     [Fintype Y] [Nonempty Y] [DecidableEq I] (l e : ℕ) (targets : card A < 2 ^ e)
@@ -183,15 +174,21 @@ private lemma Q_upper (k : ℕ) : Q 0 k ≤ 2 ^ (60000 * k ^ 2 + k) := by
       pow_add, Q, prod_Ico_succ_top (Nat.zero_le k)]
     exact Nat.mul_le_mul ih (q_spec k).2.2
 
-private lemma mod_product {x y : ℕ} (s : Finset ℕ)
-    (h : ∀ i ∈ s, x ≡ y [MOD q i]) : x ≡ y [MOD ∏ i ∈ s, q i] := by
-  induction s using Finset.induction_on with
-  | empty => simp [Nat.ModEq, Nat.mod_one]
-  | @insert i s hi ih =>
-    rw [prod_insert hi, ← Nat.modEq_and_modEq_iff_modEq_mul]
-    · exact ⟨h i (mem_insert_self _ _), ih fun j hj => h j (mem_insert_of_mem hj)⟩
-    · exact Nat.Coprime.prod_right fun j hj => (Nat.coprime_primes (q_spec i).1 (q_spec j).1).2
-        fun e => hi (q_mono.injective e ▸ hj)
+/-- Two numbers with equal residues modulo every auxiliary prime `q i`, `l ≤ i < k`, are
+congruent modulo the product `Q l k` of these primes. -/
+private lemma modEq_Q {l k x y : ℕ} (h : ∀ i, l ≤ i → i < k → (x : ZMod (q i)) = y) :
+    x ≡ y [MOD Q l k] := by
+  rw [Nat.modEq_iff_dvd, Q, Nat.cast_prod]
+  refine prod_dvd_of_coprime (fun i _ j _ hij => Nat.isCoprime_iff_coprime.mpr
+    ((Nat.coprime_primes (q_spec i).1 (q_spec j).1).2 (q_mono.injective.ne hij))) fun i hi => ?_
+  have hi := mem_Ico.mp hi
+  exact Nat.modEq_iff_dvd.mp ((ZMod.natCast_eq_natCast_iff _ _ _).mp (h i hi.1 hi.2))
+
+/-- If `3 * a ^ 2 < 5 * b ^ 2`, then the product of the label bounds `P a` and `P b` is smaller
+than the product `Q 0 b` of the first `b` auxiliary primes. -/
+private lemma P_mul_lt {a b : ℕ} (h : 3 * a ^ 2 < 5 * b ^ 2) : P a * P b < Q 0 b := by
+  rw [P, P, ← pow_add]
+  exact (Nat.pow_lt_pow_right (by decide : 1 < 2) (by omega)).trans_le (Q_lower (Nat.zero_le b))
 
 private lemma primes_many {k : ℕ} (h : Large k) : 4 * count k ≤ #(P k).primesLE := by
   have hk := h.big
@@ -263,27 +260,19 @@ private lemma power_add (i : ℕ) (a b : ZMod (m i)) :
 private def coord (p i : ℕ) : ZMod (m i) :=
   if h : p.Coprime (q i) then ((powerEquiv i).symm (ZMod.unitOfCoprime p h)).toAdd else 0
 
-private lemma power_coord {k : ℕ} (h : Large k) (s : Pool k) (a : Label k) {i : ℕ} (hi : i < k) :
-    power i (coord (s.p a) i) = s.p a := by
+private lemma label_coprime {k : ℕ} (h : Large k) (s : Pool k) (a : Label k) {i : ℕ}
+    (hi : i < k) : (s.p a).Coprime (q i) := by
   have hk := h.big
   have e : q i < s.p a := (q_spec i).2.2.trans_lt ((Nat.pow_lt_pow_right (by decide : 1 < 2)
     (show 60000 * (2 * i + 1) + 1 < 21000 * k ^ 2 - k by
       have : 120000 * k + k < 21000 * k ^ 2 := by nlinarith
       omega)).trans_le (s.lo a))
-  have c := (Nat.coprime_primes (s.prime a) (q_spec i).1).2 e.ne'
-  rw [coord, dite_eq_left c]
-  simp [power]
+  exact (Nat.coprime_primes (s.prime a) (q_spec i).1).2 e.ne'
 
-private lemma factors {a b c d : ℕ} (pa : a.Prime) (pc : c.Prime) (pd : d.Prime)
-    (e : a * b = c * d) : (a = c ∧ b = d) ∨ (a = d ∧ b = c) := by
-  rcases pa.dvd_mul.mp (show a ∣ c * d by rw [← e]; exact dvd_mul_right _ _) with h | h
-  · have := (Nat.prime_dvd_prime_iff_eq pa pc).mp h
-    subst c
-    exact Or.inl ⟨rfl, Nat.eq_of_mul_eq_mul_left pa.pos e⟩
-  · have := (Nat.prime_dvd_prime_iff_eq pa pd).mp h
-    subst d
-    rw [mul_comm c] at e
-    exact Or.inr ⟨rfl, Nat.eq_of_mul_eq_mul_left pa.pos e⟩
+private lemma power_coord {k : ℕ} (h : Large k) (s : Pool k) (a : Label k) {i : ℕ} (hi : i < k) :
+    power i (coord (s.p a) i) = s.p a := by
+  rw [coord, dite_eq_left (label_coprime h s a hi)]
+  simp [power]
 
 private abbrev Triple (k : ℕ) := Fin 3 → Fin (count k)
 
@@ -294,77 +283,43 @@ private def vec {k : ℕ} (s : Pool k) (a : Label k) : G k := fun i => coord (s.
 private def total {k : ℕ} (s : Pool k) (t : Triple k) : G k :=
   vec s (atRole t 0) + vec s (atRole t 1) + vec s (atRole t 2)
 
-private def value {k : ℕ} (s : Pool k) (t : Triple k) : ℕ :=
-  s.p (atRole t 0) * s.p (atRole t 1) * s.p (atRole t 2)
+private def value {k : ℕ} (s : Pool k) (t : Triple k) : ℕ := ∏ r, s.p (atRole t r)
 
-private lemma value_le {k : ℕ} (s : Pool k) (t : Triple k) : value s t ≤ P k ^ 3 := by
-  rw [value, pow_succ, sq]
-  exact Nat.mul_le_mul (Nat.mul_le_mul (s.hi _) (s.hi _)) (s.hi _)
+private lemma value_le {k : ℕ} (s : Pool k) (t : Triple k) : value s t ≤ P k ^ 3 :=
+  prod_le_pow_card _ _ _ fun _ _ => s.hi _
 
 private lemma value_inj {k : ℕ} (s : Pool k) : Function.Injective (value s) := by
   intro t u e
-  have ne (i j : Fin 3) (h : i ≠ j) : s.p (atRole t i) ≠ s.p (atRole u j) :=
-    fun eq => h (congrArg Prod.fst (s.p.injective eq))
-  have d := (s.prime (atRole t 2)).dvd_mul.mp (show s.p (atRole t 2) ∣ value s u by
-    rw [← e]; exact dvd_mul_left _ _)
-  have e₂ : s.p (atRole t 2) = s.p (atRole u 2) := by
-    rcases d with d | d
-    · rcases (s.prime _).dvd_mul.mp d with d | d
-      · exact (ne 2 0 (by decide) ((Nat.prime_dvd_prime_iff_eq (s.prime _) (s.prime _)).mp d)).elim
-      · exact (ne 2 1 (by decide) ((Nat.prime_dvd_prime_iff_eq (s.prime _) (s.prime _)).mp d)).elim
-    · exact (Nat.prime_dvd_prime_iff_eq (s.prime _) (s.prime _)).mp d
-  rw [value, value, e₂] at e
-  have e' := Nat.eq_of_mul_eq_mul_right (s.prime _).pos e
-  rcases factors (s.prime _) (s.prime _) (s.prime _) e' with ⟨e₀, e₁⟩ | ⟨e₀, _⟩
-  · funext r
-    fin_cases r
-    · exact congrArg Prod.snd (s.p.injective e₀)
-    · exact congrArg Prod.snd (s.p.injective e₁)
-    · exact congrArg Prod.snd (s.p.injective e₂)
-  · exact (ne 0 1 (by decide) e₀).elim
+  funext r
+  have d : s.p (atRole t r) ∣ value s u := e ▸ dvd_prod_of_mem _ (mem_univ r)
+  obtain ⟨j, _, hj⟩ := (s.prime _).prime.exists_mem_finset_dvd d
+  have a := s.p.injective ((Nat.prime_dvd_prime_iff_eq (s.prime _) (s.prime _)).mp hj)
+  obtain rfl : r = j := congrArg Prod.fst a
+  exact congrArg Prod.snd a
 
 private lemma value_mod {k : ℕ} (h : Large k) (s : Pool k) {t u : Triple k}
     (eq : total s t = total s u) : value s t ≡ value s u [MOD Q 0 k] := by
-  apply mod_product
-  intro i hi
-  have hi' := (mem_Ico.mp hi).2
-  have e := congrArg (power i) (congrFun eq ⟨i, hi'⟩)
-  apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
-  simpa only [total, vec, Pi.add_apply, power_add, power_coord h s _ hi', value, Nat.cast_mul]
-    using e
+  refine modEq_Q fun i _ hi => ?_
+  simpa only [total, vec, Pi.add_apply, power_add, power_coord h s _ hi, value, Fin.prod_univ_three,
+    Nat.cast_mul] using congrArg (power i) (congrFun eq ⟨i, hi⟩)
 
 /-- Two triples in the same fiber that share a label coincide. Cancelling the common
 factor leaves two products smaller than the modulus. -/
 private lemma fiber_disjoint {k : ℕ} (h : Large k) (s : Pool k) {t u : Triple k}
     (eq : total s t = total s u) {r : Fin 3} (hr : t r = u r) : t = u := by
   have hk := h.big
-  have upper : P k * P k < Q 0 k := by
-    rw [P, ← pow_add]
-    exact lt_of_lt_of_le (Nat.pow_lt_pow_right (by decide : 1 < 2) (by simp; nlinarith))
-      (Q_lower (Nat.zero_le k))
-  have aux (a b : Fin 3) (ht : ∀ v : Triple k,
-      total s v = vec s (atRole v a) + vec s (atRole v b) + vec s (atRole v r))
-      (hv : ∀ v : Triple k,
-      value s v = s.p (atRole v a) * s.p (atRole v b) * s.p (atRole v r)) : t = u := by
-    have er : atRole t r = atRole u r := Prod.ext rfl hr
-    rw [ht, ht u, er, add_left_inj] at eq
-    have e : s.p (atRole t a) * s.p (atRole t b) ≡ s.p (atRole u a) * s.p (atRole u b)
-        [MOD Q 0 k] := by
-      apply mod_product
-      intro i hi
-      have hi' := (mem_Ico.mp hi).2
-      apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
-      simpa only [vec, Pi.add_apply, power_add, power_coord h s _ hi', Nat.cast_mul]
-        using congrArg (power i) (congrFun eq ⟨i, hi'⟩)
-    have bound (x y : Label k) := (Nat.mul_le_mul (s.hi x) (s.hi y)).trans_lt upper
-    apply value_inj s
-    rw [hv, hv u, er, e.eq_of_lt_of_lt (bound _ _) (bound _ _)]
-  fin_cases r
-  · exact aux 1 2 (fun v => by rw [total, add_assoc, add_comm]; rfl)
-      (fun v => by rw [value, mul_assoc, mul_comm]; rfl)
-  · exact aux 0 2 (fun v => by rw [total, add_right_comm]; rfl)
-      (fun v => by rw [value, mul_right_comm]; rfl)
-  · exact aux 0 1 (fun _ => rfl) (fun _ => rfl)
+  have split (v : Triple k) := mul_prod_erase univ (fun i => s.p (atRole v i)) (mem_univ r)
+  have er : atRole t r = atRole u r := Prod.ext rfl hr
+  have e := value_mod h s eq
+  rw [value, value, ← split, ← split u, er] at e
+  have e' := e.cancel_left_of_coprime (Nat.Coprime.prod_left fun i hi =>
+    (label_coprime h s _ (mem_Ico.mp hi).2).symm)
+  have bound (v : Triple k) : ∏ i ∈ univ.erase r, s.p (atRole v i) < Q 0 k := by
+    refine (prod_le_pow_card _ _ _ fun _ _ => s.hi _).trans_lt ?_
+    rw [card_erase_of_mem (mem_univ r), card_univ, Fintype.card_fin, sq]
+    exact P_mul_lt (by nlinarith)
+  apply value_inj s
+  rw [value, value, ← split, ← split u, er, e'.eq_of_lt_of_lt (bound t) (bound u)]
 
 private def fiber {k : ℕ} (s : Pool k) (x : G k) := univ.filter fun t => total s t = x
 
@@ -378,13 +333,8 @@ private lemma fiber_bound {k : ℕ} (h : Large k) (s : Pool k) (x : G k) :
     refine card_le_card_of_injOn (fun t => value s t / Q 0 k)
       (fun t _ => mem_range.mpr (Nat.lt_succ_of_le (Nat.div_le_div_right (value_le s t)))) ?_
     intro t ht u hu e
-    have eq := value_mod h s (((mem_filter.mp ht).2).trans (mem_filter.mp hu).2.symm)
-    apply value_inj s
-    change value s t / Q 0 k = value s u / Q 0 k at e
-    calc
-      _ = _ := (Nat.mod_add_div (value s t) (Q 0 k)).symm
-      _ = value s u := by rw [e, show value s t % Q 0 k = value s u % Q 0 k from eq,
-        Nat.mod_add_div]
+    exact value_inj s (Nat.ext_div_modEq e
+      (value_mod h s ((mem_filter.mp ht).2.trans (mem_filter.mp hu).2.symm)))
   have qle : Q 0 k ≤ P k ^ 3 := by
     rw [P, ← pow_mul]
     exact (Q_upper k).trans (Nat.pow_le_pow_right (by decide : 0 < 2) (by nlinarith))
@@ -1183,14 +1133,11 @@ private lemma tail_eq {a b c d : Entry} (e : a.n + b.n = c.n + d.n) (ac : a.num 
     refine lt_of_lt_of_le (Nat.pow_lt_pow_right (by decide : 1 < 2) ?_) (Q_lower gap)
     omega
   have congr : a.p ≡ c.p [MOD Q (l + 2) a.k] := by
-    apply mod_product
-    intro i hi
-    obtain ⟨lo, ha⟩ := mem_Ico.mp hi
+    refine modEq_Q fun i lo ha => ?_
     have hc := ha.trans_eq ek
     have he := (compare e (Or.inl ha) (Or.inr (by omega)) (Or.inl hc) (Or.inr (by omega))).2
     simp only [read, ite_eq_left ha, ite_eq_left hc, ite_eq_right (show ¬i < b.k by omega),
       ite_eq_right (show ¬i < d.k by omega), add_zero, eo, add_left_inj] at he
-    apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
     rw [← a.power_p ha, ← c.power_p hc, he]
   exact same (congr.eq_of_lt_of_lt (a.upper.trans_lt large)
     (c.upper.trans_lt (by rwa [← ek])))
@@ -1201,26 +1148,22 @@ private lemma product_eq {a b c d : Entry} (e : a.n + b.n = c.n + d.n) (ac : a.n
     a.n = c.n ∨ a.n = d.n := by
   obtain ⟨ek, eo⟩ := aligned ac
   obtain ⟨el, ef⟩ := aligned bd
-  have large : P a.k * P b.k < Q 0 b.k := by
-    rw [P, P, ← pow_add]
-    exact lt_of_lt_of_le (Nat.pow_lt_pow_right (by decide : 1 < 2) (by simp; nlinarith))
-      (Q_lower (Nat.zero_le b.k))
+  have large := P_mul_lt big
   have congr : a.p * b.p ≡ c.p * d.p [MOD Q 0 b.k] := by
-    apply mod_product
-    intro i hi
-    have hb := (mem_Ico.mp hi).2
+    refine modEq_Q fun i _ hb => ?_
     have ha := hb.trans_le ba
     have hc := ha.trans_eq ek
     have hd := hb.trans_eq el
     have he := (compare e (Or.inl ha) (Or.inl hb) (Or.inl hc) (Or.inl hd)).2
     simp only [read, ite_eq_left ha, ite_eq_left hb, ite_eq_left hc, ite_eq_left hd, eo, ef] at he
     rw [add_add_add_comm, add_add_add_comm (coord c.p i), add_left_inj] at he
-    apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
     rw [Nat.cast_mul, Nat.cast_mul, ← a.power_p ha, ← b.power_p hb, ← c.power_p hc, ← d.power_p hd,
       ← power_add, ← power_add, he]
   have eq := congr.eq_of_lt_of_lt ((Nat.mul_le_mul a.upper b.upper).trans_lt large)
     ((Nat.mul_le_mul c.upper d.upper).trans_lt (by rwa [← ek, ← el]))
-  exact (factors a.prime c.prime d.prime eq).imp (fun h => same h.1) (fun h => same h.1)
+  exact (a.prime.dvd_mul.mp (Dvd.intro _ eq)).imp
+    (fun h => same ((Nat.prime_dvd_prime_iff_eq a.prime c.prime).mp h))
+    (fun h => same ((Nat.prime_dvd_prime_iff_eq a.prime d.prime).mp h))
 
 private lemma matched {a b c d : Entry} (e : a.n + b.n = c.n + d.n) (ba : b.k ≤ a.k)
     {i : ℕ} (hi : i ≤ a.k / 2) (ac : (a.visible i).2 = (c.visible i).2)
