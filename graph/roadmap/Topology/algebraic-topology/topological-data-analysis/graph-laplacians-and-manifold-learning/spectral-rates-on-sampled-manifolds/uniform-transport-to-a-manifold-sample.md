@@ -16,11 +16,17 @@ Here $C$ depends on $K,i_0,m,V(M)$ and $B$ may depend also on $a,\beta$.
 
 ## Proof depends on
 
-- [Two-sided Hoeffding inequality for Bernoulli sums](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/hoeffding-bernoulli-sum-abs-tail.md)
+- [Two-sided Hoeffding inequality for Bernoulli sums](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/hoeffding-bernoulli-sum-abs-tail.md), for the numbers of sample points in the cells
+- [Covering a closed manifold by normal cubes](../../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-exponential-map-injectivity-radius-an/covering-a-closed-manifold-by-normal-cubes.md)
+- [Uniform transport between nearby densities on a closed manifold](../../../../../MeasureTheory/optimal-transport/wasserstein-distances/uniform-transport-between-nearby-densities-on-a-manifold.md), for the adjustment of the masses
+- [Uniform transport to an independent sample in a cube](../../../../../MeasureTheory/optimal-transport/wasserstein-distances/uniform-transport-to-an-independent-sample-in-a-cube.md), for the transport inside each cell
+- [Sierpiński's theorem on atomless measures](../../../../../MeasureTheory/measures/atomless-measures/is-atomless-exists-subset-measure-eq.md), for a transport map in place of a coupling
+- [Gluing lemma](../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/exists-gluing.md), to compose couplings
+- [Prokhorov's theorem](../../../../../Probability/convergence-of-measures/prokhorov-theorem-on-a-polish-space.md), [Portmanteau: upper bound on closed sets](../../../../../MeasureTheory/measures/space-of-probability-measures-on-a-polish-space/portmanteau-upper-bound-on-closed-sets.md) and [Probability measures on a separable space form a metrizable space](../../../../../MeasureTheory/measures/space-of-probability-measures-on-a-polish-space/probability-measures-on-a-separable-space-are-metrizable.md), for the measurability of the event that a transport map exists
 
 ## Expansion
 
-Separate the bi-Lipschitz charts for the Voronoi cells, the transport cost of adjusting their masses and the Euclidean uniform transport bound inside each chart.
+The steps of a proof have pages, listed above: charts with controlled constants, the transport cost of adjusting the masses, and the Euclidean transport bound inside each chart. The proof uses overlapping normal cubes, to which the sample points are assigned at random, in place of the Voronoi cells of the source. It remains to settle the Euclidean bound and to compare the proof with §2.1 of the article cited below.
 
 ## Sources
 
