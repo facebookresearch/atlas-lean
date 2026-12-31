@@ -177,26 +177,14 @@ private theorem mem_sol_addToken {T : Type u} {V : Type v} [DecidableEq T] [Deci
     {x w : V} {s : SolverState T V} :
     t' ∈ (s.addToken t x).sol w ↔ t' ∈ s.sol w ∨ (w = x ∧ t' = t) := by
   unfold SolverState.addToken
-  split_ifs with h
-  · constructor
-    · exact Or.inl
-    · rintro (h' | ⟨rfl, rfl⟩)
-      · exact h'
-      · exact h
-  · simp only [Function.update_apply]
-    split_ifs with hw
-    · subst hw
-      simp [or_comm]
-    · simp [hw]
+  split <;> grind [Function.update_apply]
 
 /-- **A pair is pushed only when its token is new.** -/
 private theorem mem_work_addToken {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V] {t : T}
     {x : V} {s : SolverState T V} {p : T × V} :
     p ∈ (s.addToken t x).work ↔ p ∈ s.work ∨ (p = (t, x) ∧ t ∉ s.sol x) := by
   unfold SolverState.addToken
-  split_ifs with h
-  · simp [h]
-  · simp [h, or_comm]
+  split <;> simp_all [or_comm]
 
 /-- **Solutions grow under adding a token.** -/
 private theorem sol_subset_addToken {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V]
@@ -221,39 +209,21 @@ private theorem tinv_addToken {T : Type u} {V : Type v} [DecidableEq T] [Decidab
     {B : Finset V} {s : SolverState T V} {t : T} {x : V} (hs : TInv A B s) (ht : t ∈ A)
     (hx : x ∈ B) :
     TInv A B (s.addToken t x) ∧ remaining A B (s.addToken t x) = remaining A B s := by
-  obtain ⟨h1, h2, h3, h4, h5⟩ := hs
   by_cases hm : t ∈ s.sol x
-  · have he : s.addToken t x = s := by simp [SolverState.addToken, hm]
-    rw [he]
-    exact ⟨⟨h1, h2, h3, h4, h5⟩, rfl⟩
-  · have hw : (s.addToken t x).work = (t, x) :: s.work := by simp [SolverState.addToken, hm]
+  · simpa only [SolverState.addToken, ite_eq_left hm, and_true] using hs
+  · obtain ⟨h1, h2, h3, h4, h5⟩ := hs
+    have hw : (s.addToken t x).work = (t, x) :: s.work := by simp [SolverState.addToken, hm]
     refine ⟨⟨fun w t' ht' => ?_, ?_, ?_, fun p hp => ?_, ?_⟩, ?_⟩
-    · rcases mem_sol_addToken.1 ht' with ht' | ⟨rfl, rfl⟩
-      · exact h1 w t' ht'
-      · exact ⟨ht, hx⟩
-    · rw [(succ_addToken t x s).1]
-      exact h2
-    · rw [(succ_addToken t x s).2]
-      exact h3
-    · rcases mem_work_addToken.1 hp with hp | ⟨rfl, -⟩
-      · exact sol_subset_addToken t x _ s (h4 p hp)
-      · exact mem_sol_addToken.2 (Or.inr ⟨rfl, rfl⟩)
+    · grind [mem_sol_addToken]
+    · rwa [(succ_addToken t x s).1]
+    · rwa [(succ_addToken t x s).2]
+    · grind [mem_work_addToken, mem_sol_addToken]
     · rw [hw]
       exact h5.cons fun h => hm (h4 _ h)
     · have hf : (A ×ˢ B).filter (fun p => p.1 ∉ (s.addToken t x).sol p.2) =
           ((A ×ˢ B).filter (fun p => p.1 ∉ s.sol p.2)).erase (t, x) := by
         ext p
-        simp only [Finset.mem_filter, Finset.mem_erase, mem_sol_addToken]
-        constructor
-        · rintro ⟨hp, hn⟩
-          refine ⟨?_, hp, fun h => hn (Or.inl h)⟩
-          rintro rfl
-          exact hn (Or.inr ⟨rfl, rfl⟩)
-        · rintro ⟨hne, hp, hn⟩
-          refine ⟨hp, ?_⟩
-          rintro (h | ⟨h₁, h₂⟩)
-          · exact hn h
-          · exact hne (Prod.ext h₂ h₁)
+        grind [mem_sol_addToken]
       have hmem : (t, x) ∈ (A ×ˢ B).filter (fun p => p.1 ∉ s.sol p.2) :=
         Finset.mem_filter.2 ⟨Finset.mem_product.2 ⟨ht, hx⟩, hm⟩
       have hpos := Finset.card_pos.2 ⟨_, hmem⟩
@@ -265,11 +235,7 @@ private theorem tinv_addToken {T : Type u} {V : Type v} [DecidableEq T] [Decidab
 is a successor of `w` if and only if it was one before, or `w = x` and `z = y`. -/
 private theorem mem_succ_update {V : Type v} [DecidableEq V] {f : V → List V} {x y z w : V} :
     z ∈ Function.update f x (y :: f x) w ↔ z ∈ f w ∨ (w = x ∧ z = y) := by
-  rw [Function.pred_update (fun {_} (ys : List V) => z ∈ ys)]
-  by_cases hw : w = x
-  · subst hw
-    simp [or_comm]
-  · simp [hw]
+  grind [Function.update_apply]
 
 /-- **Adding an edge keeps the termination invariant and the count.** -/
 private theorem tinv_addEdge {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V]
@@ -374,15 +340,8 @@ private theorem mem_cond_update {T : Type u} {V : Type v} [DecidableEq T] [Decid
     {c : V → T → List (V × V)} {x w y z : V} {t t' : T} {p : V × V} :
     p ∈ Function.update c x (Function.update (c x) t ((y, z) :: c x t)) w t' ↔
       p ∈ c w t' ∨ (w = x ∧ t' = t ∧ p = (y, z)) := by
-  rw [Function.update_apply]
-  split_ifs with hw
-  · subst hw
-    rw [Function.update_apply]
-    split_ifs with ht
-    · subst ht
-      simp [or_comm]
-    · simp [ht]
-  · simp [hw]
+  simp only [Function.update_apply]
+  grind
 
 /-- **Processing a constraint of `cs` empties the worklist.** -/
 private theorem process_tinv {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V]
@@ -453,16 +412,9 @@ private theorem propagate_induction {T : Type u} {V : Type v} [DecidableEq T] [D
   induction n with
   | zero => intro s hs; exact hs
   | succ n ih =>
-    rintro ⟨sol, succ, cond, work⟩ hs
-    cases work with
-    | nil => exact hs
-    | cons p w =>
-      obtain ⟨t, x⟩ := p
-      have he : SolverState.propagate (n + 1) (⟨sol, succ, cond, (t, x) :: w⟩ : SolverState T V) =
-          SolverState.propagate n ((⟨sol, succ, cond, w⟩ : SolverState T V).propagateStep t x) :=
-        rfl
-      rw [he]
-      exact ih _ (h sol succ cond t x w hs)
+    rintro ⟨sol, succ, cond, _ | ⟨⟨t, x⟩, w⟩⟩ hs
+    · exact hs
+    · exact ih _ (h sol succ cond t x w hs)
 
 /-- **Folding `addToken` over pairs.** -/
 private theorem foldl_addToken {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V]
@@ -482,23 +434,8 @@ private theorem foldl_addToken {T : Type u} {V : Type v} [DecidableEq T] [Decida
     simp only [List.foldl_cons]
     refine ⟨h1.trans (succ_addToken _ _ s).1, h2.trans (succ_addToken _ _ s).2,
       fun w t' => ?_, fun p hp => h4 p (mem_work_addToken.2 (Or.inl hp)), fun w t' ht' => ?_⟩
-    · rw [h3, mem_sol_addToken, List.mem_cons]
-      constructor
-      · rintro ((h | ⟨rfl, rfl⟩) | h)
-        · exact Or.inl h
-        · exact Or.inr (Or.inl rfl)
-        · exact Or.inr (Or.inr h)
-      · rintro (h | rfl | h)
-        · exact Or.inl (Or.inl h)
-        · exact Or.inl (Or.inr ⟨rfl, rfl⟩)
-        · exact Or.inr h
-    · rcases h5 w t' ht' with h | h
-      · rcases mem_sol_addToken.1 h with h | ⟨rfl, rfl⟩
-        · exact Or.inl h
-        · by_cases hm : q.1 ∈ s.sol q.2
-          · exact Or.inl hm
-          · exact Or.inr (h4 _ (mem_work_addToken.2 (Or.inr ⟨rfl, hm⟩)))
-      · exact Or.inr h
+    · grind [mem_sol_addToken]
+    · grind [mem_sol_addToken, mem_work_addToken]
 
 /-- **Adding an edge.** -/
 private theorem addEdge_eq {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V] {x y : V}
@@ -523,10 +460,7 @@ private theorem grows_addEdge {T : Type u} {V : Type v} [DecidableEq T] [Decidab
     · rw [h1]
       exact mem_succ_update.2 (Or.inr ⟨rfl, rfl⟩)
   · rw [SolverState.addEdge, ite_eq_right h]
-    refine ⟨Grows.refl s, ?_⟩
-    by_cases hxy : x = y
-    · exact Or.inl hxy
-    · exact Or.inr (by simpa [hxy] using h)
+    exact ⟨Grows.refl s, by tauto⟩
 
 /-- **Adding a token grows the state.** -/
 private theorem grows_addToken {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V] (t : T)
@@ -559,11 +493,7 @@ private def DoneC {T : Type u} {V : Type v} (s : SolverState T V) : Constraint T
 private theorem DoneC.mono {T : Type u} {V : Type v} {s s' : SolverState T V} (h : Grows s s') :
     ∀ {c : Constraint T V}, DoneC s c → DoneC s' c
   | .mem t x, hc => h.1 x hc
-  | .cond t x y z, hc => by
-    rcases hc with hc | hc | hc
-    · exact Or.inl (h.2.2 x t hc)
-    · exact Or.inr (Or.inl hc)
-    · exact Or.inr (Or.inr (h.2.1 y hc))
+  | .cond t x y z, hc => by grind [DoneC, Grows]
 
 /-- **Processing a constraint grows the state and accounts for it.** -/
 private theorem process_grows_done {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V] (n : ℕ)
@@ -578,9 +508,7 @@ private theorem process_grows_done {T : Type u} {V : Type v} [DecidableEq T] [De
     split_ifs with h
     · obtain ⟨hg, he⟩ := grows_addEdge y z s
       refine ⟨hg.trans (grows_propagate n _), ?_⟩
-      rcases he with he | he
-      · exact Or.inr (Or.inl he)
-      · exact Or.inr (Or.inr ((grows_propagate n _).2.1 y he))
+      exact .inr (he.imp_right fun hz => (grows_propagate n _).2.1 y hz)
     · refine ⟨⟨fun w _ h => h, fun w _ h => h, fun w t' p hp => ?_⟩, ?_⟩
       · exact mem_cond_update.2 (Or.inl hp)
       · exact Or.inl (mem_cond_update.2 (Or.inr ⟨rfl, rfl, rfl⟩))
@@ -594,17 +522,8 @@ private def Below {T : Type u} {V : Type v} (σ : V → Set T) (s : SolverState 
 private theorem below_addToken {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V]
     {σ : V → Set T} {s : SolverState T V} {t : T} {x : V} (h : Below σ s) (ht : t ∈ σ x) :
     Below σ (s.addToken t x) := by
-  refine ⟨fun w t' ht' => ?_, ?_, ?_, fun p hp => ?_⟩
-  · rcases mem_sol_addToken.1 ht' with ht' | ⟨rfl, rfl⟩
-    · exact h.1 w t' ht'
-    · exact ht
-  · rw [(succ_addToken t x s).1]
-    exact h.2.1
-  · rw [(succ_addToken t x s).2]
-    exact h.2.2.1
-  · rcases mem_work_addToken.1 hp with hp | ⟨rfl, -⟩
-    · exact h.2.2.2 p hp
-    · exact ht
+  simp only [Below, succ_addToken, mem_sol_addToken, mem_work_addToken] at h ⊢
+  grind
 
 /-- **Adding an edge allowed by `σ` stays below `σ`.** -/
 private theorem below_addEdge {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V]
@@ -663,28 +582,7 @@ private theorem closedW_mono {T : Type u} {V : Type v} {s s' : SolverState T V} 
     (hnew : ∀ w, ∀ z ∈ s'.succ w, z ∉ s.succ w → ∀ t ∈ s'.sol w, t ∈ s'.sol z ∨ (t, w) ∈ s'.work)
     (hcond : ∀ w t, ∀ p ∈ s'.cond w t, p ∈ s.cond w t ∨ t ∉ s'.sol w) :
     ClosedW s' (X ++ s'.work) := by
-  refine ⟨fun y z hz t ht => ?_, fun x t p hp ht => ?_⟩
-  · by_cases hzo : z ∈ s.succ y
-    · rcases hsol y t ht with ht | ht
-      · rcases h.1 y z hzo t ht with h' | h'
-        · exact Or.inl (hg.1 z h')
-        · rcases List.mem_append.1 h' with h' | h'
-          · exact Or.inr (List.mem_append_left _ h')
-          · exact Or.inr (List.mem_append_right _ (hwork _ h'))
-      · exact Or.inr (List.mem_append_right _ ht)
-    · rcases hnew y z hz hzo t ht with h' | h'
-      · exact Or.inl h'
-      · exact Or.inr (List.mem_append_right _ h')
-  · rcases hcond x t p hp with hp | hp
-    · rcases hsol x t ht with ht | ht
-      · rcases h.2 x t p hp ht with h' | h' | h'
-        · rcases List.mem_append.1 h' with h' | h'
-          · exact Or.inl (List.mem_append_left _ h')
-          · exact Or.inl (List.mem_append_right _ (hwork _ h'))
-        · exact Or.inr (Or.inl h')
-        · exact Or.inr (Or.inr (hg.2.1 _ h'))
-      · exact Or.inl (List.mem_append_right _ ht)
-    · exact absurd ht hp
+  grind [ClosedW, Grows]
 
 /-- **Adding tokens keeps closure.** -/
 private theorem closedW_foldl_addToken {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V]
@@ -709,14 +607,8 @@ private theorem closedW_addEdge {T : Type u} {V : Type v} [DecidableEq T] [Decid
     refine closedW_mono h (fun w t ht => ?_) hge h4 (fun w z hz hzo t ht => ?_)
       (fun w t p hp => Or.inl (h2 ▸ hp))
     · exact h5 w t ht
-    · rw [h1] at hz
-      rcases mem_succ_update.1 hz with hz | ⟨rfl, rfl⟩
-      · exact absurd hz hzo
-      · refine Or.inl ((h3 z t).2 (Or.inr ?_))
-        rcases (h3 w t).1 ht with ht | ht
-        · exact List.mem_map.2 ⟨t, ht, rfl⟩
-        · obtain ⟨t', -, he⟩ := List.mem_map.1 ht
-          exact absurd (Prod.mk.inj he).2.symm hg.1
+    · rw [h1, mem_succ_update] at hz
+      grind
   · rw [SolverState.addEdge, ite_eq_right hg]
     exact h
 
@@ -766,23 +658,7 @@ private theorem closedW_propagateStep {T : Type u} {V : Type v} [DecidableEq T] 
   obtain ⟨k1, k2, k3, -, -⟩ := foldl_addToken ((s₁.succ x).map fun y => (t, y)) s₁
   generalize ((s₁.succ x).map fun y => (t, y)).foldl (fun s q => s.addToken q.1 q.2) s₁ = s₂
     at h₂ k1 k2 k3 ⊢
-  refine ⟨fun y z hz t' ht' => ?_, fun x' t' p hp ht' => ?_⟩
-  · rcases h₂.1 y z hz t' ht' with h' | h'
-    · exact Or.inl h'
-    · rcases List.mem_cons.1 h' with h' | h'
-      · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h'
-        exact Or.inl ((k3 z t').2 (Or.inr (List.mem_map.2 ⟨z, k1 ▸ hz, rfl⟩)))
-      · exact Or.inr h'
-  · rcases h₂.2 x' t' p hp ht' with h' | h' | h'
-    · rcases List.mem_cons.1 h' with h' | h'
-      · obtain ⟨rfl, rfl⟩ := Prod.mk.inj h'
-        rw [k2, hc₁] at hp
-        rcases he₁ p hp with he | he
-        · exact Or.inr (Or.inl he)
-        · exact Or.inr (Or.inr (k1 ▸ he))
-      · exact Or.inl h'
-    · exact Or.inr (Or.inl h')
-    · exact Or.inr (Or.inr h')
+  grind [ClosedW]
 
 /-- **Propagation keeps closure.** -/
 private theorem closedW_propagate {T : Type u} {V : Type v} [DecidableEq T] [DecidableEq V] (n : ℕ)
@@ -805,9 +681,7 @@ private theorem closedW_process {T : Type u} {V : Type v} [DecidableEq T] [Decid
     · refine closedW_mono (X := []) h (fun w t' ht' => Or.inl ht') ⟨fun w _ h => h,
         fun w _ h => h, fun w t' p hp => mem_cond_update.2 (Or.inl hp)⟩ (fun p hp => hp)
         (fun w z hz hzo => absurd hz hzo) (fun w t' p hp => ?_)
-      rcases mem_cond_update.1 hp with hp | ⟨rfl, rfl, rfl⟩
-      · exact Or.inl hp
-      · exact Or.inr ht
+      grind [mem_cond_update]
 
 /-- **The cubic algorithm computes the least solution.** For decidable tokens `T` and variables
 `V` and every list of constraints `cs`, the tokens that `solve cs` lists for a variable `x` are
