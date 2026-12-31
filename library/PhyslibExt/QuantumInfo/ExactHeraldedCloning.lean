@@ -334,51 +334,6 @@ private def sectors (W : E A →ₗ[ℂ] E (Ambient A B))
     exact Equiv.sum_comp (Fintype.equivFin (Option A)).symm
       (fun i : Option A ↦ ∑ b, star (W u (.inr (i,b))) * W v (.inr (i,b)))
 
-private lemma separated (u : E A) (y : E B) (c d : ℂ) (b₀ : B) [DecidableEq B] [DecidableEq A] :
-    inner ℂ (pad b₀ u) (outVec y c d b₀) = 0 := by
-  rw [ein, Fintype.sum_sum_type, Fintype.sum_prod_type]
-  simp [pad, outVec, Fintype.sum_option, apply_ite, ite_mul]
-
--- The Gram map is fixed on the span of the two inputs. Send the orthogonal residual into
--- fresh failure coordinates. This specifies an isometry on *all* inputs, not only on the pair.
-private lemma dilation (b₀ : B) [DecidableEq B] (X : Fin 2 → E A) (Y : Fin 2 → E (Ambient A B))
-    (hG : ∀ i j, inner ℂ (X i) (X j) = inner ℂ (Y i) (Y j))
-    (horth : ∀ x i, inner ℂ (pad b₀ x) (Y i) = 0) :
-    ∃ W : E A →ₗ[ℂ] E (Ambient A B), (∀ x y, inner ℂ (W x) (W y) = inner ℂ x y) ∧
-      ∀ i, W (X i) = Y i := by
-  classical
-  let S := Submodule.span ℂ (Set.range X); let T := Submodule.span ℂ (Set.range Y)
-  obtain ⟨L,hL⟩ := (Matrix.gram_eq_iff_exists_linearIsometryEquiv_span X Y).mp (Matrix.ext hG)
-  let pro : E A →ₗ[ℂ] S := S.orthogonalProjectionOnto.toLinearMap
-  let P : E A →ₗ[ℂ] E A := S.subtype.comp pro
-  let F : E A →ₗ[ℂ] E (Ambient A B) := T.subtype.comp (L.toLinearEquiv.toLinearMap.comp pro)
-  let W := F + (inputMap b₀).comp (LinearMap.id - P)
-  have orth (x y : E A) : inner ℂ (pad b₀ x) (F y) = 0 := by
-    have inc : T ≤ LinearMap.ker (innerSL ℂ (pad b₀ x)).toLinearMap := by
-      apply Submodule.span_le.mpr; rintro _ ⟨i,rfl⟩; exact horth _ _
-    exact inc (L (pro y)).property
-  have cross (x y : E A) : inner ℂ (x-P x) (P y) = 0 :=
-    Submodule.starProjection_inner_eq_zero (K := S) x (P y) (pro y).property
-  refine ⟨W, ?_, ?_⟩
-  · intro x y
-    change inner ℂ (F x + pad b₀ (x-P x)) (F y + pad b₀ (y-P y)) = _
-    have oo : inner ℂ (F x) (pad b₀ (y-P y)) = 0 := by rw [← inner_conj_symm, orth]; simp
-    have co : inner ℂ (P x) (y-P y) = 0 := by rw [← inner_conj_symm, cross]; simp
-    have eqff : inner ℂ (F x) (F y) = inner ℂ (P x) (P y) := L.inner_map_map ..
-    rw [inner_add_left, inner_add_right, inner_add_right, oo, orth, pad_inner, eqff, add_zero,
-      zero_add]
-    calc
-      _ = inner ℂ (P x + (x-P x)) (P y + (y-P y)) := by
-        rw [inner_add_left, inner_add_right, inner_add_right, cross, co, add_zero, zero_add]
-      _ = _ := by simp
-  · intro i; have mem : X i ∈ S := Submodule.subset_span (Set.mem_range_self i)
-    have he : P (X i) = X i := Submodule.starProjection_eq_self_iff.mpr mem
-    have hpro : pro (X i) = ⟨X i,mem⟩ := Subtype.ext he
-    change F (X i) + pad b₀ (X i - P (X i)) = _
-    have pad0 : pad b₀ (0 : E A) = 0 := (inputMap b₀).map_zero
-    rw [he, sub_self, pad0, add_zero]; change (L (pro (X i)) : E (Ambient A B)) = _
-    rw [hpro]; exact hL i
-
 private lemma gramFlags (x₀ x₁ : E A) (y₀ y₁ : E B) (b₀ : B)
     (hx₀ : ‖x₀‖ = 1) (hx₁ : ‖x₁‖ = 1) (hy₀ : ‖y₀‖ = 1) (hy₁ : ‖y₁‖ = 1)
     (p : ℝ) (hp : 0 ≤ p) (hp' : p ≤ 1) (g k : ℂ) (hg : ‖g‖ = 1) (hk : ‖k‖ = 1)
@@ -418,9 +373,14 @@ private lemma gramFlags (x₀ x₁ : E A) (y₀ y₁ : E B) (b₀ : B)
       have hg' := un g hg; have hk' := un k hk
       linear_combination (norm := (push_cast; ring))
         -(star g*g)*hu - (star k*k)*hv - (p:ℂ)*hg' - ((1-p:ℝ):ℂ)*hk'
-  have orth (x : E A) (i : Fin 2) : inner ℂ (pad b₀ x) (Y i) = 0 := by
-    fin_cases i <;> exact separated ..
-  obtain ⟨W,hW,hWxy⟩ := dilation b₀ X Y hGram orth
+  -- Pad the inputs into the output space, and extend the isometry from their span to all of it.
+  obtain ⟨e,he⟩ := (Matrix.gram_eq_iff_exists_linearIsometryEquiv_span (fun i ↦ pad b₀ (X i)) Y).mp
+    (Matrix.ext fun i j ↦ (pad_inner ..).trans (hGram i j))
+  let L := (Submodule.span ℂ (Set.range Y)).subtypeₗᵢ.comp e.toLinearIsometry
+  let W : E A →ₗ[ℂ] E (Ambient A B) := L.extend.toLinearMap.comp (inputMap b₀)
+  have hW (x y : E A) : inner ℂ (W x) (W y) = inner ℂ x y :=
+    (L.extend.inner_map_map ..).trans (pad_inner ..)
+  have hWxy (i : Fin 2) : W (X i) = Y i := (L.extend_apply ⟨_,_⟩).trans (he i)
   let I := sectors W hW
   refine ⟨I, rfl, ?_, ?_⟩
   · intro w; change (∑ _ : Fin 1, ‖inner ℂ w (goodMap (W x₀))‖^2) = _
