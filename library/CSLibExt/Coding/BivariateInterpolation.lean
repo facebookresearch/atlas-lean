@@ -11,6 +11,7 @@ module
 public import CSLibExt.Coding.GuruswamiSudan
 public import MathlibExt.Data.Nat.CeilSqrt
 import Mathlib.Algebra.Polynomial.Bivariate
+import Mathlib.RingTheory.Polynomial.Ideal
 
 /-!
 # Bivariate interpolation: closed-form degree choices
@@ -50,50 +51,8 @@ theorem hasRootMult_one_iff (F : Type*) [Field F] (Q : F[X][X])
     Cslib.CodingTheory.GuruswamiSudan.HasRootMult Q a b 1 ↔
       (Q.eval (C b)).eval a = 0 := by
   unfold Cslib.CodingTheory.GuruswamiSudan.HasRootMult
-  unfold Cslib.CodingTheory.GuruswamiSudan.pointIdeal
-  rw [pow_one (Ideal.span ({C (X - C a), X - C (C b)} : Set F[X][X]))]
-  constructor
-  · intro h
-    let φ : F[X][X] →+* F :=
-      (Polynomial.evalRingHom a).comp (Polynomial.evalRingHom (C b))
-    have hsub : ({C (X - C a), X - C (C b)} : Set F[X][X])
-        ⊆ RingHom.ker φ := by
-      intro x hx
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl
-      · apply RingHom.mem_ker.mpr
-        change ((C (X - C a)).eval (C b)).eval a = 0
-        rw [Polynomial.eval_C, Polynomial.eval_sub, Polynomial.eval_X,
-          Polynomial.eval_C, sub_self]
-      · apply RingHom.mem_ker.mpr
-        change ((X - C (C b)).eval (C b)).eval a = 0
-        rw [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C,
-          sub_self, Polynomial.eval_zero]
-    have hker : Ideal.span ({C (X - C a), X - C (C b)} : Set F[X][X])
-        ≤ RingHom.ker φ := Ideal.span_le.mpr hsub
-    exact RingHom.mem_ker.mp (hker h)
-  · intro h
-    have hQ := Polynomial.modByMonic_add_div Q (X - C (C b))
-    rw [Polynomial.modByMonic_X_sub_C_eq_C_eval] at hQ
-    have hQ' : Q = (X - C (C b))
-        * (Polynomial.divByMonic Q (X - C (C b))) + C (Q.eval (C b)) :=
-      hQ.symm.trans (add_comm _ _)
-    set r : F[X] := Q.eval (C b) with hr_def
-    have hr := Polynomial.modByMonic_add_div r (X - C a)
-    rw [Polynomial.modByMonic_X_sub_C_eq_C_eval, h, Polynomial.C_0,
-      zero_add] at hr
-    have hr' : r = (X - C a) * (Polynomial.divByMonic r (X - C a)) :=
-      hr.symm
-    have hg1 : C (X - C a)
-        ∈ Ideal.span ({C (X - C a), X - C (C b)} : Set F[X][X]) :=
-      Ideal.subset_span (by simp)
-    have hg2 : X - C (C b)
-        ∈ Ideal.span ({C (X - C a), X - C (C b)} : Set F[X][X]) :=
-      Ideal.subset_span (by simp)
-    rw [hQ', hr', Polynomial.C_mul, mul_comm (X - C (C b)) _,
-      mul_comm (C (X - C a)) _]
-    exact Ideal.add_mem _ (Ideal.mul_mem_left _ _ hg2)
-      (Ideal.mul_mem_left _ _ hg1)
+  rw [pow_one (Cslib.CodingTheory.GuruswamiSudan.pointIdeal a b)]
+  exact Polynomial.mem_span_C_X_sub_C_X_sub_C_iff_eval_eval_eq_zero
 
 /-- The weighted monomial count is at least `D + 1` (the `j = 0` row). -/
 theorem card_weighted_monomials_ge (w D : ℕ) :
@@ -118,20 +77,11 @@ theorem card_weighted_monomials_ge (w D : ℕ) :
 
 private theorem sum_two_mul_succ_sub (D : ℕ) :
     ∑ i ∈ range (D + 1), 2 * (D - i + 1) = (D + 1) * (D + 2) := by
-  induction D with
-  | zero => simp
-  | succ D ih =>
-    rw [Finset.sum_range_succ]
-    have hlast : 2 * (D + 1 - (D + 1) + 1) = 2 := by omega
-    have hterm : ∀ i ∈ range (D + 1),
-        2 * (D + 1 - i + 1) = 2 * (D - i + 1) + 2 := by
-      intro i hi
-      rw [Finset.mem_range] at hi
-      omega
-    rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib, hlast]
-    have htwo : ∑ _i ∈ range (D + 1), 2 = (D + 1) * 2 := by simp
-    rw [htwo, ih]
-    ring
+  have hreflect := Finset.sum_range_reflect (fun i => i + 1) (D + 1)
+  rw [Nat.add_sub_cancel] at hreflect
+  rw [← Finset.mul_sum, hreflect, Finset.sum_add_distrib, mul_comm 2, add_mul,
+    Finset.sum_range_id_mul_two]
+  simp [mul_add]
 
 /-- Lower bound on the weighted monomial count from the row sums. -/
 theorem two_mul_card_weighted_monomials_ge (w D : ℕ) (hw : 0 < w) :
