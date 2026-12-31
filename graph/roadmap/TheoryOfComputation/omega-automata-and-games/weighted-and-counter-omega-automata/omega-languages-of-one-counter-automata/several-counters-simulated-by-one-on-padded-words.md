@@ -20,9 +20,17 @@ Nothing is asserted about words over $\Sigma\cup\{0\}$ that are not of the form 
 
 - [Real-time Büchi one-counter automata](real-time-buchi-one-counter-automata.md), also for Büchi automata with several counters.
 
+## Proof depends on
+
+- [Euclid's lemma: a prime dividing a product of integers divides one of the factors](../../../../NumberTheory/primes-primality/divisibility-factorization/integer-division-parity-and-units/euclid-lemma.md), for $p_i\mid p_1^{c_1}\cdots p_k^{c_k}$ exactly when $c_i\ge1$, the $p_j$ being distinct primes.
+- A product of distinct primes each dividing $v$ divides $v$ (plain text; Mathlib, `Finset.prod_primes_dvd`), and for $p_i\mid C$ one has $p_i\mid v$ exactly when $p_i\mid(v\bmod C)$ (plain text; Mathlib, `Nat.dvd_mod_iff`). A subproduct of the $p_j^{c_j}$ divides the full product (Mathlib, `Finset.prod_dvd_prod_of_subset`), a product of powers is the power of the product (Mathlib, `Finset.prod_pow`), and $(Cv)\bmod C^2=C\,(v\bmod C)$ (Lean core, `Nat.mul_mod_mul_left`).
+- Exact division: $aC/b$, $KCb/a$ and $av/b$ are integers with $(av/b)\,b=av$ when $b\mid C$, $a\mid C$ and $b\mid v$ (plain text; Mathlib, `Nat.div_mul_cancel`).
+- The power bounds $v_n\le C^n$ and $C^{n+1}\le C^{2n}$ for $n\ge1$ (plain text; Mathlib, `Finset.prod_le_prod`, `pow_le_pow_right₀`).
+- A finite automaton can count modulo a fixed integer and compose finitely many such counts with its states (plain text).
+
 ## Expansion
 
-A good expansion codes the contents $c_1,\dots,c_k$ of the counters by $v=p_1^{c_1}\cdots p_k^{c_k}$ and states which function of $v$ and $n$ the single counter contains after the $n$-th block of zeros. One such function cannot serve for all blocks, because a real-time counter changes by at most one per letter; blocks with odd and with even number are treated differently.
+- Formalize the statement.
 
 ## Sources
 
