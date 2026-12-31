@@ -12,6 +12,7 @@
 - [Computable predicates are closed under precomposition with pairing](computable-pred-comp-prod.md)
 - [The hierarchy is closed under computable precomposition](comp-closure.md)
 - [Bounded universal quantification preserves the classes Σₘ and Πₘ](bounded-universal-quantification-preserves-sigma-and-pi.md)
+- [An existential quantifier over a Σₙ set stays in Σₙ](an-existential-quantifier-over-a-sigma-n-set-stays-in-sigma-n.md)
 - [Every Σₙ predicate is Πₙ₊₁](sigma-subset-pi-succ.md)
 - [Every Πₙ set is Σₙ₊₁](pi-subset-sigma-succ.md)
 - [Monotonicity of the hierarchy](mono-aux.md)

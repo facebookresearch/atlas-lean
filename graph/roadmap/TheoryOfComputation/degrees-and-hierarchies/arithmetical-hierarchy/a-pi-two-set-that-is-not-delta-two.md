@@ -11,16 +11,15 @@ $A \in \Pi_2$ and $A \notin \Sigma_2$. In particular $A \notin \Delta_2$, and it
 
 ## Proof depends on
 
-- [The arithmetical hierarchy is strict](../hierarchy-strict.md), at $n = 2$
-- [The hierarchy is closed under computable precomposition](comp-closure.md)
-- [The pairing function is computable](computable-pair.md)
-- [The first projection of the pairing function is computable](computable-unpair-fst.md)
-- [The second projection of the pairing function is computable](computable-unpair-snd.md)
+- [The arithmetical hierarchy is strict](../hierarchy-strict.md): at $n=2$, a set $A\in\Sigma_3$ with $A\notin\Sigma_2$.
+- [The arithmetical class $\Sigma_n$](is-sigma.md): $A\in\Sigma_3$ is $\{x:\exists y\ \langle x,y\rangle\in B\}$ for some $B\in\Pi_2$.
+- [An existential quantifier over a Σₙ set stays in Σₙ](an-existential-quantifier-over-a-sigma-n-set-stays-in-sigma-n.md): an existential quantifier over a $\Sigma_2$ set gives a $\Sigma_2$ set.
+- [The class Δₙ of the arithmetical hierarchy](is-delta.md): $\Delta_2=\Sigma_2\cap\Pi_2$.
+- Complements exchange $\Sigma_m$ and $\Pi_m$ (main's Lean proof of the strictness of the hierarchy, private `compl_aux`, library/CSLibExt/TheoryOfComputation/HierarchyStrictness.lean:43–58; plain text), and double negation $\neg\neg P\leftrightarrow P$ (Mathlib, `not_not`) recovers a set from the complement of its complement.
 
 ## Expansion
 
-A good expansion adds a page for one step: a set defined by an existential quantifier over a set of $\Sigma_n$, with $n \ge 1$, is in $\Sigma_n$. With it, a class $\Pi_2$
-contained in $\Sigma_2$ would give $\Sigma_3 = \Sigma_2$, against the strictness of the hierarchy.
+- Formalize the statement, derived here.
 
 ## Sources
 
