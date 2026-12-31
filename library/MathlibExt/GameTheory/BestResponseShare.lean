@@ -153,62 +153,6 @@ theorem anticoordinationStep_mem_band (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hs0 :
   · rw [anticoordinationStep_self]; constructor <;> nlinarith
   · rw [anticoordinationStep_of_gt h]; constructor <;> nlinarith
 
--- Below the band, the state reaches the band after finitely many steps.
-private lemma exists_mem_band_of_lt (hα0 : 0 < α) (hα1 : α ≤ 1) (hs0 : 0 ≤ xs)
-    (hs1 : xs < 1) :
-    ∀ (n : ℕ) (x : ℝ), x < xs → (1 - α) * xs - x ≤ n * (α * (1 - xs)) →
-      ∃ t, (anticoordinationStep α xs)^[t] x ∈ Icc ((1 - α) * xs) (xs + α * (1 - xs)) := by
-  intro n
-  induction n with
-  | zero =>
-    intro x hx hd
-    simp only [Nat.cast_zero, zero_mul] at hd
-    exact ⟨0, by simp only [Function.iterate_zero, id]; constructor <;> nlinarith⟩
-  | succ n ih =>
-    intro x hx hd
-    by_cases hb : (1 - α) * xs ≤ x
-    · exact ⟨0, by simp only [Function.iterate_zero, id]; constructor <;> nlinarith⟩
-    push Not at hb
-    by_cases hx' : xs ≤ anticoordinationStep α xs x
-    · refine ⟨1, ?_⟩
-      simp only [Function.iterate_one]
-      rw [anticoordinationStep_of_lt hx] at hx' ⊢
-      constructor <;> nlinarith
-    · push Not at hx'
-      obtain ⟨t, ht⟩ := ih (anticoordinationStep α xs x) hx' (by
-        rw [anticoordinationStep_of_lt hx]
-        push_cast at hd
-        nlinarith)
-      exact ⟨t + 1, by rw [Function.iterate_succ_apply]; exact ht⟩
-
--- Above the band, the state reaches the band after finitely many steps.
-private lemma exists_mem_band_of_gt (hα0 : 0 < α) (hα1 : α ≤ 1) (hs0 : 0 < xs)
-    (hs1 : xs ≤ 1) :
-    ∀ (n : ℕ) (x : ℝ), xs < x → x - (xs + α * (1 - xs)) ≤ n * (α * xs) →
-      ∃ t, (anticoordinationStep α xs)^[t] x ∈ Icc ((1 - α) * xs) (xs + α * (1 - xs)) := by
-  intro n
-  induction n with
-  | zero =>
-    intro x hx hd
-    simp only [Nat.cast_zero, zero_mul] at hd
-    exact ⟨0, by simp only [Function.iterate_zero, id]; constructor <;> nlinarith⟩
-  | succ n ih =>
-    intro x hx hd
-    by_cases hb : x ≤ xs + α * (1 - xs)
-    · exact ⟨0, by simp only [Function.iterate_zero, id]; constructor <;> nlinarith⟩
-    push Not at hb
-    by_cases hx' : anticoordinationStep α xs x ≤ xs
-    · refine ⟨1, ?_⟩
-      simp only [Function.iterate_one]
-      rw [anticoordinationStep_of_gt hx] at hx' ⊢
-      constructor <;> nlinarith
-    · push Not at hx'
-      obtain ⟨t, ht⟩ := ih (anticoordinationStep α xs x) hx' (by
-        rw [anticoordinationStep_of_gt hx]
-        push_cast at hd
-        nlinarith)
-      exact ⟨t + 1, by rw [Function.iterate_succ_apply]; exact ht⟩
-
 /-- **In an anticoordination game with threshold $0 < x^* < 1$, when a share $0 < \alpha \le 1$ of
 the population switches to the best reply in each period, the share enters the band
 $[(1 - \alpha) x^*, x^* + \alpha (1 - x^*)]$ from every start and stays in it.** A large population
@@ -228,27 +172,39 @@ best-reply dynamics of I. Gilboa and A. Matsui, *Social stability and equilibriu
 theorem eventually_mem_band (hα0 : 0 < α) (hα1 : α ≤ 1) (hs0 : 0 < xs) (hs1 : xs < 1) (x₀ : ℝ) :
     ∃ T, ∀ t, T ≤ t →
       (anticoordinationStep α xs)^[t] x₀ ∈ Icc ((1 - α) * xs) (xs + α * (1 - xs)) := by
-  have hband : ∃ T,
-      (anticoordinationStep α xs)^[T] x₀ ∈ Icc ((1 - α) * xs) (xs + α * (1 - xs)) := by
-    rcases lt_trichotomy x₀ xs with h | rfl | h
-    · obtain ⟨n, hn⟩ := exists_nat_ge (((1 - α) * xs - x₀) / (α * (1 - xs)))
-      refine exists_mem_band_of_lt hα0 hα1 hs0.le hs1 n x₀ h ?_
-      rw [div_le_iff₀ (mul_pos hα0 (by linarith))] at hn
-      exact hn
-    · exact ⟨0, by simp only [Function.iterate_zero, id]; constructor <;> nlinarith⟩
-    · obtain ⟨n, hn⟩ := exists_nat_ge ((x₀ - (xs + α * (1 - xs))) / (α * xs))
-      refine exists_mem_band_of_gt hα0 hα1 hs0 hs1.le n x₀ h ?_
-      rw [div_le_iff₀ (mul_pos hα0 hs0)] at hn
-      exact hn
-  obtain ⟨T, hT⟩ := hband
+  have hup := mul_pos hα0 (sub_pos.mpr hs1)
+  have hdown := mul_pos hα0 hs0
+  -- Divide each signed distance to the band by a lower bound on the step from that side.
+  obtain ⟨T, hT⟩ := exists_nat_ge (max (((1 - α) * xs - x₀) / (α * (1 - xs)))
+    ((x₀ - (xs + α * (1 - xs))) / (α * xs)))
+  rw [max_le_iff, div_le_iff₀ hup, div_le_iff₀ hdown] at hT
+  have hentry : (anticoordinationStep α xs)^[T] x₀ ∈
+      Icc ((1 - α) * xs) (xs + α * (1 - xs)) := by
+    induction T generalizing x₀ with
+    | zero => simpa [sub_nonpos] using hT
+    | succ n ih =>
+      rw [Function.iterate_succ_apply]
+      apply ih
+      obtain ⟨hl, hu⟩ := hT
+      push_cast at hl hu
+      have hnl := mul_nonneg (Nat.cast_nonneg (α := ℝ) n) hup.le
+      have hnu := mul_nonneg (Nat.cast_nonneg (α := ℝ) n) hdown.le
+      rcases lt_trichotomy x₀ xs with h | rfl | h
+      · rw [anticoordinationStep_of_lt h]
+        constructor
+        · linarith only [hl, mul_le_mul_of_nonneg_left h.le hα0.le]
+        · linarith only [hnu, mul_le_mul_of_nonneg_left h.le (sub_nonneg.mpr hα1)]
+      · rw [anticoordinationStep_self]
+        constructor <;> linarith only [hnl, hnu, hup, hdown]
+      · rw [anticoordinationStep_of_gt h]
+        constructor
+        · linarith only [hnl, mul_le_mul_of_nonneg_left h.le (sub_nonneg.mpr hα1)]
+        · linarith only [hu, mul_le_mul_of_nonneg_left h.le hα0.le]
   refine ⟨T, fun t ht => ?_⟩
   obtain ⟨s, rfl⟩ := Nat.exists_eq_add_of_le ht
-  rw [show T + s = s + T from add_comm _ _, Function.iterate_add_apply]
-  induction s with
-  | zero => rw [Function.iterate_zero, id]; exact hT
-  | succ s ih =>
-    rw [Function.iterate_succ_apply']
-    exact anticoordinationStep_mem_band hα0.le hα1 hs0.le hs1.le (ih (by omega))
+  rw [add_comm T s, Function.iterate_add_apply]
+  exact MapsTo.iterate (f := anticoordinationStep α xs)
+    (fun _ hx => anticoordinationStep_mem_band hα0.le hα1 hs0.le hs1.le hx) s hentry
 
 /-- **In an anticoordination game with threshold $0 < x^* < 1$, when a share $\alpha > 0$ of the
 population switches to the best reply in each period, a path that never reaches $x^*$ moves by at
