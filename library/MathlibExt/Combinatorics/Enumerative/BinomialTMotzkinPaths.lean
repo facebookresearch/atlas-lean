@@ -14,11 +14,10 @@ public import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Algebra.Order.Star.Int
 import Mathlib.Algebra.Order.Star.Rat
-import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
+import MathlibExt.RingTheory.PowerSeries.LagrangeSolutionCoefficients
 
 @[expose] public section
 
@@ -56,23 +55,6 @@ private theorem binomialTMotzkinCount_of_neg (t n : ℕ) (h : ℤ) (hh : h < 0) 
       rw [Fin.val_last]; exact i.isLt
     rw [ite_eq_left hi]
   rw [heq, htot] at hlast
-  omega
-
-private theorem binomialTMotzkinCount_of_gt (t n : ℕ) (h : ℤ) (hh : (n : ℤ) < h) :
-    binomialTMotzkinCount t n h = 0 := by
-  unfold binomialTMotzkinCount
-  rw [Fintype.card_eq_zero_iff]
-  constructor
-  rintro ⟨p, _, htot⟩
-  have hle : ∑ i : Fin n, binomialTMotzkinHeight t (p i) ≤ (n : ℤ) := by
-    calc ∑ i : Fin n, binomialTMotzkinHeight t (p i)
-        ≤ Finset.card (Finset.univ : Finset (Fin n)) • (1 : ℤ) := by
-          apply Finset.sum_le_card_nsmul
-          intro i _
-          change (1 : ℤ) - ((p i).1 : ℤ) ≤ 1
-          have hnn : (0 : ℤ) ≤ (((p i).1 : ℤ)) := by positivity
-          omega
-      _ = (n : ℤ) := by simp
   omega
 
 private theorem snoc_total (t n : ℕ) (q : Fin n → binomialTMotzkinStep t)
@@ -153,42 +135,6 @@ private theorem binomialTMotzkinStep_sum (t : ℕ) (f : ℤ → ℕ) :
   rw [Fintype.sum_sigma, ← Fin.sum_univ_eq_sum_range fun k => Nat.choose t k * f (1 - (k : ℤ))]
   simp [binomialTMotzkinHeight]
 
-private noncomputable def binomialTMotzkinDeficitPoly (t N : ℕ) : Polynomial ℚ :=
-  (1 + Polynomial.X) ^ (t * N) - Polynomial.C (t : ℚ) * Polynomial.X * (1 + Polynomial.X) ^
-      (t * N - 1)
-
-private theorem binomialTMotzkinDeficitPoly_succ (t N : ℕ) (ht : 1 ≤ t) (hN : 1 ≤ N) :
-    binomialTMotzkinDeficitPoly t (N + 1)
-      = (1 + Polynomial.X) ^ t * binomialTMotzkinDeficitPoly t N := by
-  unfold binomialTMotzkinDeficitPoly
-  have hpos : 1 ≤ t * N := by
-    calc 1 = 1 * 1 := by ring
-    _ ≤ t * N := Nat.mul_le_mul ht hN
-  have h1 : t * (N + 1) = t * N + t := by ring
-  have h2 : t * (N + 1) - 1 = t + (t * N - 1) := by omega
-  rw [h2, h1, pow_add]
-  ring
-
-private theorem binomialTMotzkinDeficitPoly_coeff_zero (t N : ℕ) :
-    (binomialTMotzkinDeficitPoly t N).coeff 0 = 1 := by
-  unfold binomialTMotzkinDeficitPoly
-  rw [Polynomial.coeff_sub]
-  have hX : (Polynomial.C (t : ℚ) * Polynomial.X * (1 + Polynomial.X) ^ (t * N - 1)).coeff 0 =
-      0 := by
-    rw [mul_assoc, Polynomial.coeff_C_mul]
-    simp
-  rw [hX, sub_zero]
-  rw [Polynomial.coeff_one_add_X_pow]
-  simp
-
-private theorem binomialTMotzkinDeficitPoly_coeff_succ (t N r : ℕ) :
-    (binomialTMotzkinDeficitPoly t N).coeff (r + 1)
-      = (Nat.choose (t * N) (r + 1) : ℚ) - (t : ℚ) * (Nat.choose (t * N - 1) r : ℚ) := by
-  unfold binomialTMotzkinDeficitPoly
-  rw [Polynomial.coeff_sub, Polynomial.coeff_one_add_X_pow]
-  congr 1
-  rw [mul_assoc, Polynomial.coeff_C_mul, Polynomial.coeff_X_mul, Polynomial.coeff_one_add_X_pow]
-
 private theorem powerSeries_coeff_mul_congr_of_coeff_eq {R : Type*} [CommSemiring R]
     (U V W : PowerSeries R) (N : ℕ) (h : ∀ m ≤ N, U.coeff m = V.coeff m) :
     (W * U).coeff N = (W * V).coeff N := by
@@ -251,79 +197,6 @@ private theorem binomialTMotzkinCount_succ_zero (t n : ℕ) :
     add_zero] at hmain
   simpa [← add_assoc] using hmain
 
-private theorem binomialTMotzkinCount_succ_deficit (t n r : ℕ) (hr : r ≤ n + 1) :
-    binomialTMotzkinCount t (n + 1) ((((n + 1 : ℕ)) : ℤ) - (((r : ℕ)) : ℤ))
-      = ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal r,
-        Nat.choose t ij.1 * binomialTMotzkinCount t n ((((n : ℕ)) : ℤ) - (((ij.2 : ℕ)) : ℤ)) := by
-  rw [← Int.natCast_sub hr, binomialTMotzkinCount_succ_height,
-    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
-    ← Finset.eventually_constant_sum (N := t + 1) (n := t + 1 + r)
-      (fun k hk => by rw [Nat.choose_eq_zero_of_lt hk, zero_mul]) (by omega),
-    Finset.eventually_constant_sum (N := r + 1)
-      (fun k hk => by rw [binomialTMotzkinCount_of_gt t n _ (by omega), mul_zero]) (by omega)]
-  refine Finset.sum_congr rfl fun k hk => ?_
-  have hkr := Finset.mem_range.mp hk
-  congr 2
-  omega
-
-/-- The absorption identity `a * C(a - 1, k) = C(a, k + 1) * (k + 1)` for `0 < a`, cast to `ℚ`. -/
-private theorem cast_mul_choose_pred (a k : ℕ) (ha : 0 < a) :
-    (a : ℚ) * (Nat.choose (a - 1) k : ℚ) = (Nat.choose a (k + 1) : ℚ) * ((k + 1 : ℕ) : ℚ) := by
-  have key := Nat.add_one_mul_choose_eq (a - 1) k
-  rw [Nat.sub_add_cancel ha] at key
-  exact_mod_cast key
-
-private theorem binomialTMotzkinDeficitPoly_coeff_top (t N : ℕ) (ht : 1 ≤ t) (hN : 1 ≤ N) :
-    (binomialTMotzkinDeficitPoly t N).coeff N = 0 := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hN
-  have habs := cast_mul_choose_pred (t * (m + 1)) m (Nat.mul_pos ht hN)
-  rw [binomialTMotzkinDeficitPoly_coeff_succ, sub_eq_zero]
-  push_cast at habs
-  refine mul_right_cancel₀ (Nat.cast_add_one_ne_zero (R := ℚ) m) ?_
-  linear_combination -habs
-
-private theorem binomialTMotzkinDeficitPoly_coeff_pred (t n : ℕ) (ht : 1 ≤ t) :
-    (binomialTMotzkinDeficitPoly t (n + 1)).coeff n
-      = ((((Nat.choose (t * (n + 1)) (n + 1) : ℕ))) : ℚ)
-        / (((((t - 1) * (n + 1) + 1 : ℕ))) : ℚ) := by
-  obtain ⟨s, rfl⟩ := Nat.exists_eq_add_of_le' ht
-  rw [Nat.add_sub_cancel, eq_div_iff (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero _))]
-  cases n with
-  | zero => simp [binomialTMotzkinDeficitPoly_coeff_zero]
-  | succ m =>
-    have habs := cast_mul_choose_pred ((s + 1) * (m + 1 + 1)) m (by positivity)
-    have hsucc := congrArg (Nat.cast (R := ℚ))
-      (Nat.choose_succ_right_eq ((s + 1) * (m + 1 + 1)) (m + 1))
-    rw [show (s + 1) * (m + 1 + 1) - (m + 1) = s * (m + 1 + 1) + 1 by
-      rw [Nat.succ_mul]; omega] at hsucc
-    rw [binomialTMotzkinDeficitPoly_coeff_succ]
-    push_cast at habs hsucc ⊢
-    refine mul_right_cancel₀ (b := (m : ℚ) + 1 + 1) (by positivity) ?_
-    linear_combination -((s : ℚ) * (m + 1 + 1) + 1) * habs - hsucc
-
-private theorem binomialTMotzkinCount_eq_deficitPoly_coeff (t n : ℕ) (ht : 1 ≤ t) :
-    ∀ r : ℕ, r ≤ n + 1 →
-      ((((binomialTMotzkinCount t n ((((n : ℕ)) : ℤ) - ((((r : ℕ))) : ℤ)) : ℕ))) : ℚ)
-      = (binomialTMotzkinDeficitPoly t (n + 1)).coeff r := by
-  induction n with
-  | zero =>
-    intro r hr
-    interval_cases r
-    · simp [binomialTMotzkinCount_zero, binomialTMotzkinDeficitPoly_coeff_zero]
-    · rw [binomialTMotzkinDeficitPoly_coeff_top t _ ht le_rfl,
-        binomialTMotzkinCount_of_neg t 0 _ (by simp), Nat.cast_zero]
-  | succ n ih =>
-    intro r hr
-    by_cases hr' : r ≤ n + 1
-    · rw [binomialTMotzkinCount_succ_deficit t n r hr', Nat.cast_sum,
-        binomialTMotzkinDeficitPoly_succ t (n + 1) ht (by omega), Polynomial.coeff_mul]
-      refine Finset.sum_congr rfl fun ij hij => ?_
-      have hsum := Finset.mem_antidiagonal.mp hij
-      rw [Nat.cast_mul, ih ij.2 (by omega), Polynomial.coeff_one_add_X_pow]
-    · obtain rfl : r = n + 1 + 1 := by omega
-      rw [binomialTMotzkinDeficitPoly_coeff_top t _ ht (by omega),
-        binomialTMotzkinCount_of_neg t (n + 1) _ (by omega), Nat.cast_zero]
-
 private noncomputable abbrev binomialTMotzkinPS (t : ℕ) : PowerSeries ℚ :=
   PowerSeries.mk (fun n => ((((binomialTMotzkinCount t n 0 : ℕ))) : ℚ))
 
@@ -331,17 +204,6 @@ private theorem binomialTMotzkinPS_coeff (t n : ℕ) :
     (binomialTMotzkinPS t).coeff n = ((((binomialTMotzkinCount t n 0 : ℕ))) : ℚ) := by
   unfold binomialTMotzkinPS
   rw [PowerSeries.coeff_mk]
-
-private theorem binomialTMotzkin_catalanGF_eq (t : ℕ) (ht : 1 ≤ t) :
-    PowerSeries.mk (fun n => ((((Nat.choose (t * n) n : ℕ))) : ℚ) / (((((t - 1) * n + 1 : ℕ))) : ℚ))
-      = 1 + PowerSeries.X * binomialTMotzkinPS t := by
-  ext n
-  cases n with
-  | zero => simp
-  | succ n =>
-    have hcount := binomialTMotzkinCount_eq_deficitPoly_coeff t n ht n (Nat.le_succ n)
-    rw [sub_self, binomialTMotzkinDeficitPoly_coeff_pred t n ht] at hcount
-    simp [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_one, hcount]
 
 private theorem binomialTMotzkin_fixedPoint (t : ℕ) :
     binomialTMotzkinPS t = (1 + PowerSeries.X * binomialTMotzkinPS t) ^ t := by
@@ -381,6 +243,51 @@ private theorem binomialTMotzkin_fixedPoint (t : ℕ) :
         rw [Nat.cast_mul, show ((m + 1 : ℕ) : ℤ) + k - 1 = (m + k : ℕ) by omega, ih.2,
           Nat.add_sub_cancel, Nat.add_right_comm]
   exact PowerSeries.ext fun n => (key n).1 n le_rfl
+
+/-- Over a commutative ring, for a natural number `t`, two power series `A` and `B` satisfying
+`A = X * (1 + A) ^ t` and `B = X * (1 + B) ^ t` are equal. -/
+private theorem eq_of_eq_X_mul_one_add_pow {R : Type*} [CommRing R] (t : ℕ) {A B : PowerSeries R}
+    (hA : A = PowerSeries.X * (1 + A) ^ t) (hB : B = PowerSeries.X * (1 + B) ^ t) : A = B := by
+  have hdvd : ∀ n : ℕ, PowerSeries.X ^ n ∣ A - B := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [← add_sub_add_left_eq_sub A B 1] at ih
+      rw [hA, hB, ← mul_sub, pow_succ']
+      exact mul_dvd_mul_left _ (ih.trans (sub_dvd_pow_sub_pow _ _ t))
+  exact PowerSeries.ext fun n => sub_eq_zero.mp <| by
+    simpa using PowerSeries.X_pow_dvd_iff.mp (hdvd (n + 1)) n n.lt_succ_self
+
+private theorem binomialTMotzkin_catalanGF_eq (t : ℕ) (ht : 1 ≤ t) :
+    PowerSeries.mk (fun n => ((((Nat.choose (t * n) n : ℕ))) : ℚ) / (((((t - 1) * n + 1 : ℕ))) : ℚ))
+      = 1 + PowerSeries.X * binomialTMotzkinPS t := by
+  have hf : PowerSeries.constantCoeff ((1 + PowerSeries.X : PowerSeries ℚ) ^ t) ≠ 0 := by simp
+  obtain ⟨h0, hY⟩ := PowerSeries.lagrangeSolution_spec _ hf
+  have hs := PowerSeries.HasSubst.of_constantCoeff_zero' h0
+  rw [PowerSeries.subst_pow hs, PowerSeries.subst_add hs, PowerSeries.subst_X hs,
+    ← PowerSeries.coe_substAlgHom hs, map_one] at hY
+  rw [eq_of_eq_X_mul_one_add_pow t
+    (congrArg (PowerSeries.X * ·) (binomialTMotzkin_fixedPoint t)) hY]
+  obtain ⟨s, rfl⟩ := Nat.exists_eq_add_of_le' ht
+  ext n
+  cases n with
+  | zero => simp [h0]
+  | succ n =>
+    have hcoeff := PowerSeries.factorial_coeff_lagrangeSolution _ hf n
+    have hchoose := congrArg (Nat.cast (R := ℚ)) (Nat.choose_succ_right_eq ((s + 1) * (n + 1)) n)
+    have hpow : PowerSeries.coeff n ((1 + PowerSeries.X : PowerSeries ℚ) ^ ((s + 1) * (n + 1)))
+        = (Nat.choose ((s + 1) * (n + 1)) n : ℚ) := by
+      simp [← Polynomial.coeff_one_add_X_pow, ← Polynomial.coeff_coe]
+    rw [← pow_mul, hpow, Nat.factorial_succ] at hcoeff
+    rw [show (s + 1) * (n + 1) - n = s * (n + 1) + 1 by rw [Nat.succ_mul]; omega] at hchoose
+    simp only [PowerSeries.coeff_mk, map_add, PowerSeries.coeff_one, Nat.add_sub_cancel,
+      n.succ_ne_zero, ite_false, zero_add]
+    rw [div_eq_iff (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero _))]
+    refine mul_left_cancel₀ (Nat.cast_ne_zero.mpr (n + 1).factorial_ne_zero) ?_
+    rw [Nat.factorial_succ]
+    push_cast at hcoeff hchoose ⊢
+    linear_combination (n.factorial : ℚ) * hchoose - ((s : ℚ) * (n + 1) + 1) * hcoeff
 
 /--
 **Generating function of binomial Motzkin paths.** Let $t \ge 1$. A binomial $[t]$-Motzkin step
