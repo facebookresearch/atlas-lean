@@ -10,10 +10,13 @@ accepting. Without this condition the problem is undecidable from level $2$ on:
 
 ## Expansion
 
-- Check both statements, and the reductions for which hardness is meant, against Theorem 9 of the source.
-- For decidability: the configurations, as forests of bounded depth labelled by states, with the order given by
-  embedding of forests, form a well-structured transition system, and emptiness is a coverability question.
-- For hardness: the reduction from coverability in reset nets, and the hardness of that problem, each on its page.
+The steps have pages, linked below. For decidability: the configurations, as forests of bounded depth labelled by
+states, with the order given by embedding of forests, form a well-structured transition system, and emptiness is a
+coverability question. For hardness: the reduction from coverability in reset nets, and the hardness of that problem.
+The one premise that is not proved is the hardness of coverability in reset nets under primitive recursive many-one
+reductions. It gives the hardness of the question whether some data word is accepted, and of its complement, emptiness.
+It remains to settle this premise, and to check both statements, and the reductions for which hardness is
+meant, against Theorem 9 of the source.
 
 ## Depends on
 
@@ -22,6 +25,8 @@ accepting. Without this condition the problem is undecidable from level $2$ on:
 ## Proof depends on
 
 - [Coverability is decidable for well-structured transition systems](../../../../../../Logic/temporal-logic/model-checking-and-infinite-state-verification/timed-and-infinite-state-verification/coverability-is-decidable-for-well-structured.md)
+- [Weak nested data class memory automata are well-structured](../../../../../../ComputerScience/concurrent-systems-and-protocols/well-structured-transition-systems/weak-nested-class-memory-automata-are-well-structured.md), for decidability
+- [Coverability in reset nets reduces to nonemptiness of weak nested class memory automata](../../../../../../ComputerScience/concurrent-systems-and-protocols/well-structured-transition-systems/reset-net-coverability-reduces-to-weak-nested-automata.md) and [Coverability in reset nets is Ackermann-hard](../../../../../../ComputerScience/concurrent-systems-and-protocols/well-structured-transition-systems/reset-net-coverability-is-ackermann-hard.md), for hardness
 
 ## Sources
 

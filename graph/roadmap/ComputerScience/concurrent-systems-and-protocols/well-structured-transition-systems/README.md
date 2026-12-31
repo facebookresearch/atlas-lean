@@ -14,6 +14,12 @@
 
 - [To WSTS](to-wsts.md)
 
+## Reset nets and nested class memory automata
+
+- [Coverability in reset nets is Ackermann-hard](reset-net-coverability-is-ackermann-hard.md)
+- [Weak nested data class memory automata are well-structured](weak-nested-class-memory-automata-are-well-structured.md)
+- [Coverability in reset nets reduces to nonemptiness of weak nested class memory automata](reset-net-coverability-reduces-to-weak-nested-automata.md)
+
 ## Notation
 
 A transition system $(S, \to)$ consists of a state set $S$ and a step
