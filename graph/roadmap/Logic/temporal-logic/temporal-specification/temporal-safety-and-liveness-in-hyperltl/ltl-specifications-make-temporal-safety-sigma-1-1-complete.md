@@ -21,7 +21,7 @@ The source's claims beyond the statement above.
 ## Proof depends on
 
 - [Satisfiability of LTL specifications with ∀∃*.G HyperLTL formulas lies in Σ¹₁](specification-satisfiability-is-in-sigma-1-1.md): membership.
-- [Recurring computations of two-counter machines with saturating decrements are Σ¹₁-hard](recurring-computations-with-saturating-decrements.md): hardness of the machine problem.
+- [Recurrence reflection and analytic hardness for the saturated instruction set](recurrence-reflection-and-analytic-hardness-for-the-saturated-instruction-set.md): hardness of the machine problem.
 - [Recurring two-counter computations reduce to single-globally specifications](recurring-machines-to-single-globally.md): the reduction from machines to specifications.
 - [Many-one reducibility is transitive](../../../../TheoryOfComputation/degrees-and-hierarchies/many-one-reducible-trans.md): composing the reductions.
 
