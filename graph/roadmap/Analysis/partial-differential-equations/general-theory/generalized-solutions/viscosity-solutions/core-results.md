@@ -20,7 +20,7 @@ A good expansion replaces this node by pages that each state one result and cite
 1. Viscosity subsolutions and supersolutions of degenerate elliptic second-order equations
 2. Second-order semijets and their closures
 3. Crandall–Ishii lemma on sums
-4. Viscosity comparison on bounded domains under strict monotonicity in the value variable and the Crandall–Ishii–Lions continuity condition
+4. Viscosity comparison on bounded domains for continuous operators that increase in the value variable at least at a fixed positive rate and satisfy the Crandall–Ishii–Lions continuity condition
 5. Ishii's Perron method
 6. Barles–Perthame half-relaxed limits
 7. Jensen's comparison theorem for uniformly elliptic fully nonlinear equations

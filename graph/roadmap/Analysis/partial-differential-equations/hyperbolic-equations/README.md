@@ -1,6 +1,6 @@
 # Hyperbolic equations
 
-Equations of wave type, in which signals travel at finite speed: linear equations and systems of every order, nonlinear waves and shocks, degenerate and singular cases, and unilateral problems.
+Equations of wave type and their relatives: linear equations and systems of every order, nonlinear waves and shocks, degenerate and singular cases, and unilateral problems. Finite speed of signals is typical of the classical wave equations, though not of every equation here.
 
 Mathematics Subject Classification (MSC2020): subjects of class 35L.
 

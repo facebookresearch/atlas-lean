@@ -19,7 +19,7 @@ A good expansion replaces this node by pages that each state one result and cite
 1. Nehari's theorem on the distance from a bounded function to $H^\infty$
 2. Commutant lifting theorem and Sarason's interpolation
 3. Schur functions are the transfer functions of contractive systems
-4. Inner–outer and spectral factorization of a rational matrix positive on the axis
+4. Inner–outer factorisation of a stable proper rational transfer matrix, and spectral factorisation of a rational matrix positive on the imaginary axis
 5. Carleson's corona theorem and coprime factors of a transfer function in $H^\infty$
 6. Ball–Helton theorem on parametrization of interpolants by an indefinite inner product space
 

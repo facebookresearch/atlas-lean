@@ -23,7 +23,7 @@ A good expansion replaces this node by pages that each state one result and cite
 1. Integrator backstepping
 2. Jurdjevic–Quinn damping control of a system with a conserved energy
 3. Stabilisation through the centre manifold when the linear part has uncontrollable critical modes
-4. Coron's theorem: periodic time-varying feedback stabilises controllable driftless systems
+4. Coron's theorem: periodic time-varying feedback stabilises smooth driftless systems on $\mathbb{R}^n$ whose control fields are bracket-generating at every nonzero point
 5. Asymptotic controllability implies stabilisation by a discontinuous sampled feedback (Clarke–Ledyaev–Sontag–Subbotin)
 6. Sussmann–Sontag–Yang stabilization of linear systems by bounded feedback
 7. Semiglobal stabilization with saturated low-gain feedback

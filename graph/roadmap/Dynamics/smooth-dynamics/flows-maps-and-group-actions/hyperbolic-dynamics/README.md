@@ -1,6 +1,6 @@
 # Hyperbolic dynamics
 
-Smooth systems whose tangent space splits into contracted and expanded directions: hyperbolic sets, Axiom A and Anosov systems, Morse–Smale systems, nonuniform and partial hyperbolicity, and geodesic flows.
+Smooth systems that contract and expand along invariant bundles over a set or the whole manifold, with a neutral flow direction along non-stationary orbits of flows and a possible centre bundle: hyperbolic sets, Axiom A and Anosov systems, Morse–Smale systems, nonuniform and partial hyperbolicity, and geodesic flows in negative curvature.
 
 Mathematics Subject Classification (MSC2020): class 37D.
 
