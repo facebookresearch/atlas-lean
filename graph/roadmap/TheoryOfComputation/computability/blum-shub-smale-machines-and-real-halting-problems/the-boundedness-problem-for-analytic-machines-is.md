@@ -24,7 +24,8 @@ BSS many-one reducible to $\mathbb{H}^{\mathbb{H}}$ by Cucker's characterization
 
 ## Proof depends on
 
-- [Semidecidability relative to the real halting problem as an exists-forall condition](semidecidability-relative-to-the-real-halting-problem.md)
+- [An exists-forall form for halting with the real halting oracle](exists-forall-form-of-oracle-bss-halting.md)
+- [Oracle search for an exists-forall witness over the reals](oracle-bss-search-for-an-exists-forall-witness.md)
 
 ## Sources
 
