@@ -26,7 +26,7 @@ Here the unstable branch approaches the continued orbit backwards in time, the s
 ## Related topics
 
 - [Parameter-dependent local charts at a periodic orbit](../phase-tracking-at-periodic-orbits/local-manifold-charts-for-a-parameter-family.md)
-- [Uniform error in the signed normal distance](uniform-error-in-the-normal-distance.md)
+- [A uniform two-cut error for the signed Melnikov normal distance](a-uniform-two-cut-error-for-the-signed-melnikov-normal-distance.md)
 
 ## Sources
 
