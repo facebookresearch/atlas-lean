@@ -26,6 +26,7 @@
 - [Periodicity of the complex tangent](periodicity-of-the-complex-tangent.md)
 - [Periodicity of the complex cotangent](periodicity-of-the-complex-cotangent.md)
 - [Complex hyperbolic sine](complex-hyperbolic-sine.md)
+- [Zeros of the complex hyperbolic sine](zeros-of-the-complex-hyperbolic-sine.md)
 - [Real hyperbolic sine](real-hyperbolic-sine.md)
 - [Complex hyperbolic cosine](complex-hyperbolic-cosine.md)
 - [Complex hyperbolic tangent](complex-hyperbolic-tangent.md)
