@@ -146,47 +146,20 @@ theorem greenFunction_eq_selectionGreen (σ : ℝ) {p : ℝ} (hp : p ∈ Icc (0 
     {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
     greenFunction (fun x => σ * x * (1 - x)) (fun x => x * (1 - x)) p x =
       selectionGreen σ p x := by
-  have hS_eq : ∀ y ∈ Icc (0 : ℝ) 1,
-      scaleFunction (fun x => σ * x * (1 - x)) (fun x => x * (1 - x)) y =
-        kimuraFixation σ y / kimuraSlope σ := by
-    intro y hy
-    have hψ : (∫ t in (0 : ℝ)..y,
-        scaleDensity (fun x => σ * x * (1 - x)) (fun x => x * (1 - x)) t) =
-        ∫ t in (0 : ℝ)..y, exp (-2 * σ * t) := by
-      apply intervalIntegral.integral_congr
-      intro t ht
-      rw [uIcc_of_le hy.1] at ht
-      exact scaleDensity_wrightFisher σ ⟨ht.1, le_trans ht.2 hy.2⟩
-    have hFTC : (∫ t in (0 : ℝ)..y, exp (-2 * σ * t)) =
-        kimuraFixation σ y / kimuraSlope σ - kimuraFixation σ 0 / kimuraSlope σ :=
-      intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le (a := (0 : ℝ)) (b := y)
-        (f := fun z => kimuraFixation σ z / kimuraSlope σ)
-        (f' := fun t => exp (-2 * σ * t)) hy.1
-        ((continuous_kimuraFixation σ).continuousOn.div_const _)
-        (fun z hz => by
-          have h := (hasDerivAt_kimuraFixation σ z).div_const (kimuraSlope σ)
-          rwa [mul_div_cancel_left₀ _ (kimuraSlope_pos σ).ne'] at h)
-        ((by fun_prop : Continuous fun t : ℝ => exp (-2 * σ * t)).intervalIntegrable 0 y)
-    calc scaleFunction (fun x => σ * x * (1 - x)) (fun x => x * (1 - x)) y
-        = ∫ t in (0 : ℝ)..y,
-            scaleDensity (fun x => σ * x * (1 - x)) (fun x => x * (1 - x)) t := rfl
-      _ = ∫ t in (0 : ℝ)..y, exp (-2 * σ * t) := hψ
-      _ = kimuraFixation σ y / kimuraSlope σ := by
-          rw [hFTC, kimuraFixation_zero_right, zero_div, sub_zero]
-  have hS1 : scaleFunction (fun x => σ * x * (1 - x)) (fun x => x * (1 - x)) 1 =
-      1 / kimuraSlope σ := by
-    rw [hS_eq 1 ⟨zero_le_one, le_rfl⟩, kimuraFixation_one_right, one_div]
-  have hψx : scaleDensity (fun x => σ * x * (1 - x)) (fun x => x * (1 - x)) x =
-      exp (-2 * σ * x) :=
-    scaleDensity_wrightFisher σ ⟨hx.1.le, hx.2.le⟩
+  have hreg := isRegularDiffusion_wrightFisher σ
+  have hS1 := hreg.scaleFunction_one_pos
+  have hS : ∀ y ∈ Icc (0 : ℝ) 1, scaleFunction (fun x => σ * x * (1 - x)) (fun x => x * (1 - x)) y =
+      scaleFunction (fun x => σ * x * (1 - x)) (fun x => x * (1 - x)) 1 * kimuraFixation σ y :=
+    fun y hy => by rw [← fixationProb_wrightFisher σ hy, fixationProb, mul_div_cancel₀ _ hS1.ne']
+  have hψ := (hreg.hasDerivAt_scaleFunction hx).unique
+    (((hasDerivAt_kimuraFixation σ x).const_mul _).congr_of_eventuallyEq
+      (eventually_of_mem (Icc_mem_nhds hx.1 hx.2) hS))
   have hmin : min p x ∈ Icc (0 : ℝ) 1 :=
     ⟨le_min hp.1 hx.1.le, le_trans (min_le_left _ _) hp.2⟩
   have hmax : max p x ∈ Icc (0 : ℝ) 1 :=
     ⟨le_max_of_le_left hp.1, max_le hp.2 hx.2.le⟩
-  have hslope : kimuraSlope σ ≠ 0 := (kimuraSlope_pos σ).ne'
-  have hA : x * (1 - x) ≠ 0 := mul_ne_zero hx.1.ne' (sub_pos.2 hx.2).ne'
-  have hexp : exp (-2 * σ * x) ≠ 0 := Real.exp_ne_zero _
-  simp only [greenFunction, selectionGreen, hS_eq _ hmin, hS_eq _ hmax, hS1, hψx]
+  have hslope := kimuraSlope_pos σ
+  rw [greenFunction, selectionGreen, hS _ hmin, hS _ hmax, hψ]
   field_simp
 
 /-- The difference quotients of Kimura's fixation probability at a point are continuous. -/
@@ -198,6 +171,22 @@ private theorem continuous_dslope_kimuraFixation (σ a : ℝ) :
   · subst x
     exact continuousAt_dslope_same.mpr (hasDerivAt_kimuraFixation σ a).differentiableAt
   · exact (continuousAt_dslope_of_ne hx).mpr (continuous_kimuraFixation σ).continuousAt
+
+/-- For `q ≤ x`, `Ψ(q, x) = c · u(q)` with `c = 2 (1 - u(x)) / (x (1 - x) u'(x))`, where
+`u = kimuraFixation σ`. -/
+private theorem selectionGreen_of_le (σ : ℝ) {q x : ℝ} (h : q ≤ x) :
+    selectionGreen σ q x = 2 * (1 - kimuraFixation σ x) /
+      (x * (1 - x) * (kimuraSlope σ * exp (-2 * σ * x))) * kimuraFixation σ q := by
+  rw [selectionGreen, min_eq_left h, max_eq_right h]
+  ring
+
+/-- For `x ≤ q`, `Ψ(q, x) = c · (1 - u(q))` with `c = 2 u(x) / (x (1 - x) u'(x))`, where
+`u = kimuraFixation σ`. -/
+private theorem selectionGreen_of_ge (σ : ℝ) {q x : ℝ} (h : x ≤ q) :
+    selectionGreen σ q x = 2 * kimuraFixation σ x /
+      (x * (1 - x) * (kimuraSlope σ * exp (-2 * σ * x))) * (1 - kimuraFixation σ q) := by
+  rw [selectionGreen, min_eq_right h, max_eq_left h]
+  ring
 
 /-- The integrand left of the starting point, `u(x) g(x) / (x (1 - x) u'(x))`, written with
 `dslope` so that it is continuous on `(-∞, 1)`. -/
@@ -274,15 +263,13 @@ private theorem integral_selectionGreen_split (σ : ℝ) {g : ℝ → ℝ}
       (fun x => 2 * (1 - kimuraFixation σ q) * greenLeft σ g x) (Ioo 0 q) := by
     intro x hx
     dsimp only
-    rw [selectionGreen, min_eq_right hx.2.le, max_eq_left hx.2.le,
-      greenLeft_eq σ g (ne_of_gt hx.1)]
+    rw [selectionGreen_of_ge σ hx.2.le, greenLeft_eq σ g (ne_of_gt hx.1)]
     ring
   have hr : EqOn (fun x => selectionGreen σ q x * g x)
       (fun x => 2 * kimuraFixation σ q * greenRight σ g x) (Ioo q 1) := by
     intro x hx
     dsimp only
-    rw [selectionGreen, min_eq_left hx.1.le, max_eq_right hx.1.le,
-      greenRight_eq σ g (ne_of_lt hx.2)]
+    rw [selectionGreen_of_le σ hx.1.le, greenRight_eq σ g (ne_of_lt hx.2)]
     ring
   have hil := (intervalIntegrable_greenLeft σ hg hq).const_mul
     (2 * (1 - kimuraFixation σ q))
@@ -386,8 +373,7 @@ theorem generator_integral_selectionGreen (σ : ℝ) {g : ℝ → ℝ} (hg : Con
 `∫₀¹ Ψ(0, x) g(x) dx = 0` for every `g`. -/
 theorem integral_selectionGreen_left (σ : ℝ) (g : ℝ → ℝ) :
     ∫ x in (0 : ℝ)..1, selectionGreen σ 0 x * g x = 0 := by
-  refine (intervalIntegral.integral_congr_ae (g := fun _ => (0 : ℝ))
-    (MeasureTheory.ae_of_all _ fun x hx => ?_)).trans (by simp)
+  refine intervalIntegral.integral_zero_ae (ae_of_all _ fun x hx => ?_)
   rw [uIoc_of_le zero_le_one] at hx
   simp [selectionGreen, min_eq_left hx.1.le]
 
@@ -395,8 +381,7 @@ theorem integral_selectionGreen_left (σ : ℝ) (g : ℝ → ℝ) :
 `∫₀¹ Ψ(1, x) g(x) dx = 0` for every `g`. -/
 theorem integral_selectionGreen_right (σ : ℝ) (g : ℝ → ℝ) :
     ∫ x in (0 : ℝ)..1, selectionGreen σ 1 x * g x = 0 := by
-  refine (intervalIntegral.integral_congr_ae (g := fun _ => (0 : ℝ))
-    (MeasureTheory.ae_of_all _ fun x hx => ?_)).trans (by simp)
+  refine intervalIntegral.integral_zero_ae (ae_of_all _ fun x hx => ?_)
   rw [uIoc_of_le zero_le_one] at hx
   simp [selectionGreen, max_eq_left hx.2]
 
@@ -427,8 +412,7 @@ theorem generator_selectionGreen_of_lt (σ : ℝ) {p x : ℝ} (hpx : p < x) :
     (x * (1 - x) * (kimuraSlope σ * exp (-2 * σ * x))) * kimuraFixation σ q)]
   · exact generator_affine_kimuraFixation σ _ _ p
   · filter_upwards [Iio_mem_nhds hpx] with q hq
-    simp only [selectionGreen, min_eq_left (le_of_lt hq), max_eq_right (le_of_lt hq)]
-    ring
+    rw [selectionGreen_of_le σ (le_of_lt hq), zero_add]
 
 /-- Above the target frequency: `L_σ Ψ(·, x) = 0` at every `p > x`. -/
 theorem generator_selectionGreen_of_gt (σ : ℝ) {p x : ℝ} (hxp : x < p) :
@@ -438,7 +422,7 @@ theorem generator_selectionGreen_of_gt (σ : ℝ) {p x : ℝ} (hxp : x < p) :
     (x * (1 - x) * (kimuraSlope σ * exp (-2 * σ * x)))) * kimuraFixation σ q)]
   · exact generator_affine_kimuraFixation σ _ _ p
   · filter_upwards [Ioi_mem_nhds hxp] with q hq
-    simp only [selectionGreen, min_eq_right (le_of_lt hq), max_eq_left (le_of_lt hq)]
+    rw [selectionGreen_of_ge σ (le_of_lt hq)]
     ring
 
 /-- The sojourn density is continuous in the starting frequency (in particular at `p = x`). -/
@@ -453,36 +437,23 @@ theorem continuous_selectionGreen_left (σ x : ℝ) : Continuous fun p => select
 theorem hasDerivWithinAt_selectionGreen_Iic (σ : ℝ) {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
     HasDerivWithinAt (fun p => selectionGreen σ p x)
       (2 * (1 - kimuraFixation σ x) / (x * (1 - x))) (Iic x) x := by
-  have hK := (kimuraSlope_pos σ).ne'
-  have hE := (exp_pos (-2 * σ * x)).ne'
+  have hK := kimuraSlope_ne_zero σ
   have h0 : x ≠ 0 := hx.1.ne'
   have h1 : 1 - x ≠ 0 := (sub_pos.2 hx.2).ne'
-  have hc := ((hasDerivAt_kimuraFixation σ x).const_mul (2 * (1 - kimuraFixation σ x) /
-    (x * (1 - x) * (kimuraSlope σ * exp (-2 * σ * x))))).hasDerivWithinAt (s := Iic x)
-  refine (hc.congr (fun q hq => ?_) ?_).congr_deriv ?_
-  · simp only [selectionGreen, min_eq_left (show q ≤ x from hq), max_eq_right (show q ≤ x from hq)]
-    ring
-  · simp only [selectionGreen, min_self, max_self]
-    ring
-  · field_simp
+  refine (((hasDerivAt_kimuraFixation σ x).const_mul _).hasDerivWithinAt.congr
+    (fun q hq => selectionGreen_of_le σ hq) (selectionGreen_of_le σ le_rfl)).congr_deriv ?_
+  field_simp
 
 /-- Right derivative at the diagonal: `∂_p Ψ(x⁺, x) = -2 u(x) / (x (1 - x))`. -/
 theorem hasDerivWithinAt_selectionGreen_Ici (σ : ℝ) {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
     HasDerivWithinAt (fun p => selectionGreen σ p x)
       (-(2 * kimuraFixation σ x / (x * (1 - x)))) (Ici x) x := by
-  have hK := (kimuraSlope_pos σ).ne'
-  have hE := (exp_pos (-2 * σ * x)).ne'
+  have hK := kimuraSlope_ne_zero σ
   have h0 : x ≠ 0 := hx.1.ne'
   have h1 : 1 - x ≠ 0 := (sub_pos.2 hx.2).ne'
-  have hc := (((hasDerivAt_kimuraFixation σ x).const_mul (-(2 * kimuraFixation σ x /
-    (x * (1 - x) * (kimuraSlope σ * exp (-2 * σ * x)))))).const_add (2 * kimuraFixation σ x /
-    (x * (1 - x) * (kimuraSlope σ * exp (-2 * σ * x))))).hasDerivWithinAt (s := Ici x)
-  refine (hc.congr (fun q hq => ?_) ?_).congr_deriv ?_
-  · simp only [selectionGreen, min_eq_right (show x ≤ q from hq), max_eq_left (show x ≤ q from hq)]
-    ring
-  · simp only [selectionGreen, min_self, max_self]
-    ring
-  · field_simp
+  refine ((((hasDerivAt_kimuraFixation σ x).const_sub 1).const_mul _).hasDerivWithinAt.congr
+    (fun q hq => selectionGreen_of_ge σ hq) (selectionGreen_of_ge σ le_rfl)).congr_deriv ?_
+  field_simp
 
 /-- The Maruyama–Kimura conditional sojourn density (the paper's `Ψ_z(p, z)`): given the initial
 frequency `p` and the current frequency `x`, the density of mean time spent at frequency `z`
@@ -594,11 +565,9 @@ theorem ageDensity_of_le_of_le (σ : ℝ) {p x z : ℝ} (hp : 0 < p) (hpz : p �
   have hx1 : 1 - x ≠ 0 := (sub_pos.2 hx).ne'
   have hup := (kimuraFixation_pos σ hp).ne'
   have hux := (sub_pos.2 (kimuraFixation_lt_one σ hx)).ne'
-  have hK := (kimuraSlope_pos σ).ne'
-  have hE := (exp_pos (-2 * σ * x)).ne'
-  rw [maruyamaBelow_eq hz]
-  simp only [ageDensity, selectionGreen, min_eq_left hpz, max_eq_right hpz, min_eq_left hzx,
-    max_eq_right hzx, min_eq_left (hpz.trans hzx), max_eq_right (hpz.trans hzx)]
+  have hK := kimuraSlope_ne_zero σ
+  rw [maruyamaBelow_eq hz, ageDensity, selectionGreen_of_le σ hpz, selectionGreen_of_le σ hzx,
+    selectionGreen_of_le σ (hpz.trans hzx)]
   field_simp
 
 /-- **Closed form above the current frequency.** For `0 < p ≤ x ≤ z < 1` the conditional sojourn
@@ -611,12 +580,9 @@ theorem ageDensity_of_le_of_ge (σ : ℝ) {p x z : ℝ} (hp : 0 < p) (hpx : p �
   have hx1 : 1 - x ≠ 0 := (sub_pos.2 hx.2).ne'
   have hup := (kimuraFixation_pos σ hp).ne'
   have hux := (sub_pos.2 (kimuraFixation_lt_one σ hx.2)).ne'
-  have hK := (kimuraSlope_pos σ).ne'
-  have hE := (exp_pos (-2 * σ * x)).ne'
-  rw [maruyamaAbove_eq hx hz']
-  simp only [ageDensity, selectionGreen, min_eq_left (hpx.trans hxz),
-    max_eq_right (hpx.trans hxz), min_eq_right hxz, max_eq_left hxz, min_eq_left hpx,
-    max_eq_right hpx]
+  have hK := kimuraSlope_ne_zero σ
+  rw [maruyamaAbove_eq hx hz', ageDensity, selectionGreen_of_le σ (hpx.trans hxz),
+    selectionGreen_of_ge σ hxz, selectionGreen_of_le σ hpx]
   field_simp
 
 /-- **Paper units.** With `N` diploid individuals, selection coefficient `s ≠ 0` and time in
@@ -682,10 +648,29 @@ private theorem one_sub_exp_neg_two_mul (u : ℝ) : 1 - exp (-2 * u) = 2 * exp (
   linear_combination (-1 : ℝ) * e2
 
 private theorem exp_two_mul_sub_one (u : ℝ) : exp (2 * u) - 1 = 2 * exp u * sinh u := by
-  have e : exp (2 * u) = exp u * exp u := by rw [← exp_add]; ring_nf
-  have e2 : exp (-u) * exp u = 1 := by rw [← exp_add]; simp
-  rw [sinh_eq, e]
-  linear_combination e2
+  have h := one_sub_exp_neg_two_mul (-u)
+  rw [neg_mul_neg, neg_neg, sinh_neg] at h
+  linarith
+
+/-- `u(x) = e^{-σx} sinh(σx) / (e^{-σ} sinh σ)` for `σ ≠ 0`. -/
+private theorem kimuraFixation_eq_sinh {σ : ℝ} (hσ : σ ≠ 0) (x : ℝ) :
+    kimuraFixation σ x = exp (-(σ * x)) * sinh (σ * x) / (exp (-σ) * sinh σ) := by
+  rw [kimuraFixation, ite_eq_right hσ, mul_assoc, one_sub_exp_neg_two_mul,
+    one_sub_exp_neg_two_mul, mul_assoc, mul_assoc, mul_div_mul_left _ _ two_ne_zero]
+
+/-- `1 - u(x) = e^{-σx} sinh(σ(1 - x)) / sinh σ` for `σ ≠ 0`. -/
+private theorem one_sub_kimuraFixation_eq_sinh {σ : ℝ} (hσ : σ ≠ 0) (x : ℝ) :
+    1 - kimuraFixation σ x = exp (-(σ * x)) * sinh (σ * (1 - x)) / sinh σ := by
+  have e : exp (σ * (1 - x)) = exp σ * exp (-(σ * x)) := by rw [← exp_add]; ring_nf
+  rw [one_sub_kimuraFixation hσ, mul_assoc, exp_two_mul_sub_one, exp_two_mul_sub_one, e]
+  field_simp
+
+/-- `u'(x) = σ e^{-2σx} / (e^{-σ} sinh σ)` for `σ ≠ 0`. -/
+private theorem kimuraSlope_mul_exp_eq_sinh {σ : ℝ} (hσ : σ ≠ 0) (x : ℝ) :
+    kimuraSlope σ * exp (-2 * σ * x) = σ * exp (-(σ * x)) ^ 2 / (exp (-σ) * sinh σ) := by
+  have e : exp (-2 * σ * x) = exp (-(σ * x)) ^ 2 := by rw [sq, ← exp_add]; ring_nf
+  rw [kimuraSlope, ite_eq_right hσ, one_sub_exp_neg_two_mul, e]
+  field_simp
 
 /-- `Ψ₁` in hyperbolic form: `2 sinh(σz) sinh(σ(1 - z)) / (σ z (1 - z) sinh σ)` for `σ ≠ 0`. -/
 theorem maruyamaBelow_eq_sinh {σ z : ℝ} (hσ : σ ≠ 0) (hz : z ∈ Ioo (0 : ℝ) 1) :
@@ -693,17 +678,8 @@ theorem maruyamaBelow_eq_sinh {σ z : ℝ} (hσ : σ ≠ 0) (hz : z ∈ Ioo (0 :
   have h0 : z ≠ 0 := hz.1.ne'
   have h1 : 1 - z ≠ 0 := (sub_pos.2 hz.2).ne'
   have hs : sinh σ ≠ 0 := fun h => hσ (sinh_eq_zero.1 h)
-  have a1 := one_sub_exp_neg_two_mul (σ * (1 - z))
-  have a2 := one_sub_exp_neg_two_mul (σ * z)
-  have a3 := one_sub_exp_neg_two_mul σ
-  have e : exp (-σ) = exp (-(σ * (1 - z))) * exp (-(σ * z)) := by rw [← exp_add]; ring_nf
-  rw [show -2 * (σ * (1 - z)) = -2 * σ * (1 - z) by ring] at a1
-  rw [show -2 * (σ * z) = -2 * σ * z by ring] at a2
-  simp only [maruyamaBelow, hσ, ↓reduceIte]
-  rw [show exp (-2 * σ * (1 - z)) - 1 = -(1 - exp (-2 * σ * (1 - z))) by ring,
-    show exp (-2 * σ * z) - 1 = -(1 - exp (-2 * σ * z)) by ring, a1, a2, a3, e]
-  have p1 := (exp_pos (-(σ * (1 - z)))).ne'
-  have p2 := (exp_pos (-(σ * z))).ne'
+  rw [maruyamaBelow_eq hz, one_sub_kimuraFixation_eq_sinh hσ, kimuraFixation_eq_sinh hσ,
+    kimuraSlope_mul_exp_eq_sinh hσ]
   field_simp
 
 /-- `Ψ₂` in hyperbolic form:
@@ -717,27 +693,8 @@ theorem maruyamaAbove_eq_sinh {σ x z : ℝ} (hσ : σ ≠ 0) (hx : x ∈ Ioo (0
   have hs : sinh σ ≠ 0 := fun h => hσ (sinh_eq_zero.1 h)
   have hsx : sinh (σ * (1 - x)) ≠ 0 := fun h =>
     mul_ne_zero hσ (sub_pos.2 hx.2).ne' (sinh_eq_zero.1 h)
-  have a1 := one_sub_exp_neg_two_mul (σ * (1 - z))
-  have a2 := exp_two_mul_sub_one (σ * (1 - z))
-  have a3 := exp_two_mul_sub_one (σ * x)
-  have a4 := one_sub_exp_neg_two_mul (σ * (1 - x))
-  have a5 := exp_two_mul_sub_one σ
-  rw [show -2 * (σ * (1 - z)) = -2 * σ * (1 - z) by ring] at a1
-  rw [show 2 * (σ * (1 - z)) = 2 * σ * (1 - z) by ring] at a2
-  rw [show 2 * (σ * x) = 2 * σ * x by ring] at a3
-  rw [show -2 * (σ * (1 - x)) = -2 * σ * (1 - x) by ring] at a4
-  have e1 : exp (-(σ * (1 - z))) * exp (σ * (1 - z)) = 1 := by rw [← exp_add]; simp
-  have e2 : exp σ = exp (σ * x) * exp (σ * (1 - x)) := by rw [← exp_add]; ring_nf
-  have e3 : exp (-(σ * (1 - x))) * exp (σ * (1 - x)) = 1 := by rw [← exp_add]; simp
-  simp only [maruyamaAbove, hσ, ↓reduceIte]
-  rw [show exp (-2 * σ * (1 - z)) - 1 = -(1 - exp (-2 * σ * (1 - z))) by ring,
-    show 1 - exp (2 * σ * x) = -(exp (2 * σ * x) - 1) by ring,
-    show exp (-2 * σ * (1 - x)) - 1 = -(1 - exp (-2 * σ * (1 - x))) by ring,
-    show 1 - exp (2 * σ) = -(exp (2 * σ) - 1) by ring, a1, a2, a3, a4, a5, e2]
-  have p1 := (exp_pos (σ * x)).ne'
-  have p2 := (exp_pos (σ * (1 - x))).ne'
-  have p3 := (exp_pos (-(σ * (1 - x)))).ne'
-  rw [exp_neg (σ * (1 - z)), exp_neg (σ * (1 - x))]
+  rw [maruyamaAbove_eq hx hz, one_sub_kimuraFixation_eq_sinh hσ, one_sub_kimuraFixation_eq_sinh hσ,
+    kimuraFixation_eq_sinh hσ, kimuraSlope_mul_exp_eq_sinh hσ]
   field_simp
 
 /-- **Symmetry.** `Ψ₁` is the same for `σ` and `-σ`. -/
@@ -800,21 +757,15 @@ private theorem maruyamaBelow_lt_two {σ z : ℝ} (hσ : 0 < σ) (hz : z ∈ Ioo
     linarith
   linarith [lt_of_mul_lt_mul_left this hσ.le]
 
-private theorem maruyamaBelow_pos_of_pos {σ z : ℝ} (hσ : 0 < σ) (hz : z ∈ Ioo (0 : ℝ) 1) :
-    0 < maruyamaBelow σ z := by
-  have hz1 := sub_pos.2 hz.2
-  rw [maruyamaBelow_eq_sinh hσ.ne' hz]
-  exact div_pos (mul_pos (mul_pos two_pos (sinh_pos_iff.2 (mul_pos hσ hz.1)))
-    (sinh_pos_iff.2 (mul_pos hσ hz1))) (mul_pos (mul_pos (mul_pos hσ hz.1) hz1)
-    (sinh_pos_iff.2 hσ))
-
 /-- `Ψ₁` is positive on `(0, 1)`. -/
 theorem maruyamaBelow_pos (σ : ℝ) {z : ℝ} (hz : z ∈ Ioo (0 : ℝ) 1) : 0 < maruyamaBelow σ z := by
-  rcases lt_trichotomy σ 0 with h | rfl | h
-  · rw [← maruyamaBelow_neg σ hz]
-    exact maruyamaBelow_pos_of_pos (neg_pos.2 h) hz
-  · simp [maruyamaBelow]
-  · exact maruyamaBelow_pos_of_pos h hz
+  have hz0 := hz.1
+  have hz1 := sub_pos.2 hz.2
+  have hu := kimuraFixation_pos σ hz0
+  have hu1 := sub_pos.2 (kimuraFixation_lt_one σ hz.2)
+  have hK := kimuraSlope_pos σ
+  rw [maruyamaBelow_eq hz]
+  positivity
 
 /-- **Maruyama effect, below the current frequency.** For `σ ≠ 0`, `Ψ₁(z) < 2`, its neutral
 value, for every `z ∈ (0, 1)`. -/
@@ -861,27 +812,17 @@ theorem maruyamaAbove_lt {σ x z : ℝ} (hσ : σ ≠ 0) (hx : 0 < x) (hxz : x <
     exact maruyamaAbove_lt_of_pos (neg_pos.2 h) hx hxz hz
   · exact maruyamaAbove_lt_of_pos h hx hxz hz
 
-private theorem maruyamaAbove_pos_of_pos {σ x z : ℝ} (hσ : 0 < σ) (hx : 0 < x) (hxz : x < z)
-    (hz : z < 1) : 0 < maruyamaAbove σ x z := by
-  have hz1 := sub_pos.2 hz
-  have hx1 := sub_pos.2 (hxz.trans hz)
-  rw [maruyamaAbove_eq_sinh hσ.ne' ⟨hx, hxz.trans hz⟩ ⟨hx.trans hxz, hz⟩]
-  exact div_pos (mul_pos (mul_pos two_pos (pow_pos (sinh_pos_iff.2 (mul_pos hσ hz1)) 2))
-    (sinh_pos_iff.2 (mul_pos hσ hx))) (mul_pos (mul_pos (mul_pos (mul_pos hσ
-    (sinh_pos_iff.2 hσ)) (sinh_pos_iff.2 (mul_pos hσ hx1))) (hx.trans hxz)) hz1)
-
 /-- `Ψ₂` is positive for `0 < x < z < 1`. -/
 theorem maruyamaAbove_pos (σ : ℝ) {x z : ℝ} (hx : 0 < x) (hxz : x < z) (hz : z < 1) :
     0 < maruyamaAbove σ x z := by
-  rcases lt_trichotomy σ 0 with h | rfl | h
-  · rw [← maruyamaAbove_neg σ ⟨hx, hxz.trans hz⟩ ⟨hx.trans hxz, hz⟩]
-    exact maruyamaAbove_pos_of_pos (neg_pos.2 h) hx hxz hz
-  · simp only [maruyamaAbove, ↓reduceIte]
-    have := sub_pos.2 hz
-    have := sub_pos.2 (hxz.trans hz)
-    have := hx.trans hxz
-    positivity
-  · exact maruyamaAbove_pos_of_pos h hx hxz hz
+  have hz0 := hx.trans hxz
+  have hz1 := sub_pos.2 hz
+  have hu := kimuraFixation_pos σ hx
+  have hux := sub_pos.2 (kimuraFixation_lt_one σ (hxz.trans hz))
+  have huz := sub_pos.2 (kimuraFixation_lt_one σ hz)
+  have hK := kimuraSlope_pos σ
+  rw [maruyamaAbove_eq ⟨hx, hxz.trans hz⟩ ⟨hz0, hz⟩]
+  positivity
 
 /-- At `z = 1` the closed form `Ψ₂` vanishes (a null set for the integral). -/
 @[simp]
@@ -1017,11 +958,9 @@ private theorem ageDensity_of_le_of_le' (σ : ℝ) {p x z : ℝ} (hz : 0 < z) (h
   have hx1 : 1 - x ≠ 0 := (sub_pos.2 hx).ne'
   have hup := (kimuraFixation_pos σ hp).ne'
   have hux := (sub_pos.2 (kimuraFixation_lt_one σ hx)).ne'
-  have hK := (kimuraSlope_pos σ).ne'
-  have hE := (exp_pos (-2 * σ * x)).ne'
-  simp only [ageDensity, selectionGreen, min_eq_right hzp, max_eq_left hzp,
-    min_eq_left (hzp.trans hpx), max_eq_right (hzp.trans hpx), min_eq_left hpx,
-    max_eq_right hpx]
+  have hK := kimuraSlope_ne_zero σ
+  rw [ageDensity, selectionGreen_of_ge σ hzp, selectionGreen_of_le σ (hzp.trans hpx),
+    selectionGreen_of_le σ hpx]
   field_simp
 
 /-- A uniform bound below the initial frequency, for `z ≤ 1/2`. -/
