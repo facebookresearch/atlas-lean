@@ -330,11 +330,8 @@ theorem mixedColumnMap_comp {M : ChainComplex C ℕ} (g : L ⟶ M) (p : ℕ) :
     mixedColumnMap (f ≫ g) p = mixedColumnMap f p ≫ mixedColumnMap g p := by
   apply HomologicalComplex.hom_ext
   intro q
-  exact congrArg
-    (fun a : K.extend (c' := ComplexShape.down ℕ) (ComplexShape.embeddingDown'Add (1 : ℕ) p) ⟶
-      M.extend (c' := ComplexShape.down ℕ) (ComplexShape.embeddingDown'Add (1 : ℕ) p) => a.f q)
-        (HomologicalComplex.extendMap_comp f g (c' := ComplexShape.down ℕ)
-          (ComplexShape.embeddingDown'Add (1 : ℕ) p))
+  exact HomologicalComplex.congr_hom (HomologicalComplex.extendMap_comp f g
+    (c' := ComplexShape.down ℕ) (ComplexShape.embeddingDown'Add (1 : ℕ) p)) q
 
 variable {H hSquare} (H' : Homotopy (0 : L ⟶ L) 0)
   (hSquare' : ∀ n, H'.hom n (n + 1) ≫ H'.hom (n + 1) (n + 2) = 0)
@@ -485,24 +482,9 @@ theorem mixedColumnFunctorObjIso_hom_eq (F : C ⥤ D) [F.PreservesZeroMorphisms]
     (mixedColumnFunctorObjIso F K p q).hom =
       F.map (mixedColumnIso K p n q h).hom ≫
         (mixedColumnIso ((F.mapHomologicalComplex (ComplexShape.down ℕ)).obj K) p n q h).inv := by
-  let E : (ComplexShape.down ℕ).Embedding (ComplexShape.down ℕ) :=
-    ComplexShape.embeddingDown'Add (1 : ℕ) p
-  let L := (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj K
-  let e : (L.extend E).X q ≅ F.obj ((K.extend E).X q) :=
-    (HomologicalComplex.eval D (ComplexShape.down ℕ) q).mapIso
-      ((F.mapHomologicalComplexExtendIso E).app K)
-  let a := K.extendXIso E h
-  let b := L.extendXIso E h
-  have he : e.hom ≫ F.map a.hom = b.hom :=
-    F.mapHomologicalComplexExtendIso_hom_app_f E K n q h
-  change e.inv = F.map a.hom ≫ b.inv
-  apply (cancel_mono b.hom).1
-  calc
-    e.inv ≫ b.hom = e.inv ≫ (e.hom ≫ F.map a.hom) :=
-      congrArg (fun f => e.inv ≫ f) he.symm
-    _ = F.map a.hom := e.inv_hom_id_assoc _
-    _ = (F.map a.hom ≫ b.inv) ≫ b.hom := by
-      simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  rw [Iso.eq_comp_inv, ← Iso.eq_inv_comp]
+  exact (F.mapHomologicalComplexExtendIso_hom_app_f
+    (ComplexShape.embeddingDown'Add (1 : ℕ) p) K n q h).symm
 
 /-- The inverse supported coordinate restores the original zero-extension object. -/
 theorem mixedColumnFunctorObjIso_inv_eq (F : C ⥤ D) [F.PreservesZeroMorphisms]
@@ -510,23 +492,10 @@ theorem mixedColumnFunctorObjIso_inv_eq (F : C ⥤ D) [F.PreservesZeroMorphisms]
     (mixedColumnFunctorObjIso F K p q).inv =
       (mixedColumnIso ((F.mapHomologicalComplex (ComplexShape.down ℕ)).obj K) p n q h).hom ≫
         F.map (mixedColumnIso K p n q h).inv := by
-  let E : (ComplexShape.down ℕ).Embedding (ComplexShape.down ℕ) :=
-    ComplexShape.embeddingDown'Add (1 : ℕ) p
   let L := (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj K
-  let e : (L.extend E).X q ≅ F.obj ((K.extend E).X q) :=
-    (HomologicalComplex.eval D (ComplexShape.down ℕ) q).mapIso
-      ((F.mapHomologicalComplexExtendIso E).app K)
-  let a := K.extendXIso E h
-  let b := L.extendXIso E h
-  have he : e.hom ≫ F.map a.hom = b.hom :=
-    F.mapHomologicalComplexExtendIso_hom_app_f E K n q h
-  change e.hom = b.hom ≫ F.map a.inv
-  apply (cancel_mono (F.map a.hom)).1
-  calc
-    e.hom ≫ F.map a.hom = b.hom := he
-    _ = (b.hom ≫ F.map a.inv) ≫ F.map a.hom := by
-      rw [Category.assoc, ← F.map_comp, a.inv_hom_id, F.map_id]
-      simpa only [L, Functor.mapHomologicalComplex_obj_X] using (Category.comp_id b.hom).symm
+  exact (Iso.inv_eq_inv (mixedColumnFunctorObjIso F K p q)
+    (F.mapIso (mixedColumnIso K p n q h) ≪≫ (mixedColumnIso L p n q h).symm)).2
+      (mixedColumnFunctorObjIso_hom_eq F K p n q h)
 
 /-- The original signed translated column commutes with any additive functor. -/
 def mixedColumnFunctorIso (F : C ⥤ D) [F.Additive]
@@ -572,30 +541,9 @@ theorem mixedColumnFunctorIso_hom_naturality (F : C ⥤ D) [F.Additive]
         mixedColumnMap ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map f) p := by
   let E : (ComplexShape.down ℕ).Embedding (ComplexShape.down ℕ) :=
     ComplexShape.embeddingDown'Add (1 : ℕ) p
-  let e := F.mapHomologicalComplexExtendIso E
-  let FL := (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj L
-  have hn : (F.mapHomologicalComplex (ComplexShape.down ℕ)).map
-        (HomologicalComplex.extendMap f E) ≫ e.inv.app L =
-      e.inv.app K ≫ HomologicalComplex.extendMap
-        ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map f) E :=
-    e.inv.naturality f
   apply HomologicalComplex.hom_ext
   intro q
-  have hq := congrArg (fun g :
-      (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj (K.extend E) ⟶ FL.extend E =>
-        g.f q) hn
-  change F.map ((HomologicalComplex.extendMap f E).f q) ≫ (e.inv.app L).f q =
-    (e.inv.app K).f q ≫
-      (HomologicalComplex.extendMap ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map f) E).f q
-    at hq
-  have hK : (mixedColumnFunctorObjIso F K p q).hom = (e.inv.app K).f q := rfl
-  have hL : (mixedColumnFunctorObjIso F L p q).hom = (e.inv.app L).f q := rfl
-  change F.map ((HomologicalComplex.extendMap f E).f q) ≫
-      (mixedColumnFunctorIso F L p).hom.f q =
-    (mixedColumnFunctorIso F K p).hom.f q ≫
-      (HomologicalComplex.extendMap ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map f) E).f q
-  rw [mixedColumnFunctorIso_hom_f, mixedColumnFunctorIso_hom_f, hL, hK]
-  exact hq
+  exact HomologicalComplex.congr_hom ((F.mapHomologicalComplexExtendIso E).inv.naturality f) q
 
 omit [HasZeroObject C] [HasZeroObject D] in
 /-- The target square-zero law is from the mapped source components. -/
@@ -764,36 +712,11 @@ theorem mixedBicomplexFunctorMap_component (F : C ⥤ E) [F.Additive]
     ((mixedBicomplexFunctorMap F G K L H H' hSquare hSquare' HF HG hF hG φ hφ).f p).f q =
       F.map (mixedColumnIso K p n q h).hom ≫ φ.f n ≫
         G.map (mixedColumnIso L p n q h).inv := by
-  let FK := (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj K
-  let GL := (G.mapHomologicalComplex (ComplexShape.down ℕ)).obj L
-  let hFK := mixedFunctorHomotopySquare F K H hSquare HF hF
-  let hGL := mixedFunctorHomotopySquare G L H' hSquare' HG hG
-  let eF := mixedBicomplexFunctorIso F K H hSquare HF hF
-  let eG := mixedBicomplexFunctorIso G L H' hSquare' HG hG
-  let m : mixedBicomplex FK HF hFK ⟶ mixedBicomplex GL HG hGL :=
-    mixedBicomplexMap (H := HF) (hSquare := hFK) (f := φ)
-      (H' := HG) (hSquare' := hGL) (hComponent := hφ)
-  let M := mixedBicomplexFunctorMap F G K L H H' hSquare hSquare' HF HG hF hG φ hφ
-  let a := mixedColumnIso K p n q h
-  let b := mixedColumnIso L p n q h
-  let a' := mixedColumnIso FK p n q h
-  let b' := mixedColumnIso GL p n q h
-  have hPack : M = eF.hom ≫ m ≫ eG.inv := rfl
-  have hFields : (M.f p).f q = (eF.hom.f p).f q ≫ (m.f p).f q ≫ (eG.inv.f p).f q :=
-    (congrArg (fun f => (f.f p).f q) hPack).trans (by rfl)
-  have heF : (eF.hom.f p).f q = F.map a.hom ≫ a'.inv := by
-    simpa only [eF, mixedBicomplexFunctorIso_hom_f, mixedColumnFunctorIso_hom_f,
-      a, a', FK] using mixedColumnFunctorObjIso_hom_eq F K p n q h
-  have hm : (m.f p).f q = a'.hom ≫ φ.f n ≫ b'.inv := by
-    simpa only [m, mixedBicomplexMap_f, a', b', FK, GL] using
-      mixedColumnMap_f_eq φ p n q h
-  have heG : (eG.inv.f p).f q = b'.hom ≫ G.map b.inv := by
-    simpa only [eG, mixedBicomplexFunctorIso_inv_f, mixedColumnFunctorIso_inv_f,
-      b, b', GL] using mixedColumnFunctorObjIso_inv_eq G L p n q h
-  change (M.f p).f q = F.map a.hom ≫ φ.f n ≫ G.map b.inv
-  exact hFields.trans
-    ((congrArg₂ (fun f g => f ≫ g) heF (congrArg₂ (fun f g => f ≫ g) hm heG)).trans
-      (by simp only [Category.assoc, Iso.inv_hom_id_assoc]))
+  change (mixedColumnFunctorObjIso F K p q).hom ≫ (mixedColumnMap φ p).f q ≫
+    (mixedColumnFunctorObjIso G L p q).inv = _
+  rw [mixedColumnFunctorObjIso_hom_eq F K p n q h, mixedColumnMap_f_eq φ p n q h,
+    mixedColumnFunctorObjIso_inv_eq G L p n q h]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc]
 
 end FunctorColumns
 
