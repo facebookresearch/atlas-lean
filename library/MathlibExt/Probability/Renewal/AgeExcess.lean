@@ -152,13 +152,12 @@ theorem age_excessLife_eq_of_gap_eq {ω' : Ω} (h : ∀ i, p.gap i ω = p.gap i 
 positive mean, almost surely every gap is positive and the epochs diverge. On the same
 event, the count starts at zero and is the greatest index reached by each nonnegative
 time. Age lies between zero and that time, excess life and covering length are positive,
-and all three paths are right-continuous with left limits. The mean condition specifies
-the positive recurrent setting, although these path properties only need positive gaps.
+and all three paths are right-continuous with left limits. The cited setting assumes finite
+positive mean (positive recurrence); these path properties need only almost-surely positive gaps.
 
 Source: [Robert Gallager, *Discrete Stochastic Processes* (MIT 6.262, 2011, Chapter 4,
 residual life, age and duration)][gallager2011discrete] (not read; unverified). -/
-theorem ae_age_excessLife (hpos : ∀ᵐ ω ∂P, 0 < p.gap 0 ω)
-    (_hmean : p.IsPositiveRecurrent) :
+theorem ae_age_excessLife (hpos : ∀ᵐ ω ∂P, 0 < p.gap 0 ω) :
     ∀ᵐ ω ∂P, (∀ i, 0 < p.gap i ω) ∧
       Tendsto (fun i => arrivalTime p.gap i ω) atTop atTop ∧
       count p.gap 0 ω = 0 ∧

@@ -33,7 +33,7 @@ example :
   let _ := Fintype.ofEquiv (ZMod 2) e.symm.toEquiv
   have hq := (Fintype.card_congr e.toEquiv).trans (ZMod.card 2)
   obtain ⟨rep, lift, hr, hs, hl, θ, h, H, F, ht, hθ, hh, hH, _, _, clear⟩ :=
-    products V K PowerSeries.X PowerSeries.maximalIdeal_eq_span_X 2 le_rfl
+    products V K PowerSeries.X PowerSeries.maximalIdeal_eq_span_X 2
   refine ⟨rep, lift, θ, h, H, F, ht, ?_, ?_, ?_, by simpa only [hq] using clear⟩
   · rw [hθ]
     exact monic_prod_of_monic _ _ (fun p _ => (hl p).2.2.pow _)

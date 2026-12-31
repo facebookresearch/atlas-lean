@@ -96,13 +96,12 @@ def stiffness (EA GJ EIy EIz L : ℝ) : Matrix Axes Axes ℝ :=
   fromBlocks (fromBlocks (axialStiffness EA L) 0 0 (axialStiffness GJ L)) 0 0
     (fromBlocks (beamStiffness EIz L) 0 0 (Dᵀ * beamStiffness EIy L * D))
 
-/-- For positive length and rigidities, the twelve coordinates give the axial, torsional,
-`EIz` and signed `EIy` submatrices of `stiffness`. Each entry of the last block carries both
-its row and column signs, and entries between different blocks vanish. Positivity specifies
-the physical regime but is not needed for these identities, derived here from `Matrix.fromBlocks`,
-`Matrix.diagonal_transpose`, `Matrix.mul_diagonal` and `Matrix.diagonal_mul`. -/
-lemma rules (EA GJ EIy EIz L : ℝ) (_ha : 0 < EA) (_ht : 0 < GJ) (_hy : 0 < EIy)
-    (_hz : 0 < EIz) (_hl : 0 < L) :
+/-- For real parameters `EA, GJ, EIy, EIz, L` (positive in the physical regime), the twelve
+coordinates give the axial, torsional, `EIz` and signed `EIy` submatrices of `stiffness`. Each
+entry of the last block carries both its row and column signs, and entries between different blocks
+vanish, derived here from `Matrix.fromBlocks`, `Matrix.diagonal_transpose`, `Matrix.mul_diagonal`
+and `Matrix.diagonal_mul`. -/
+lemma rules (EA GJ EIy EIz L : ℝ) :
     let K := stiffness EA GJ EIy EIz L
     let D := diagonal signs
     Fintype.card Axes = 12 ∧

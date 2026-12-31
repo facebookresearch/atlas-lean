@@ -21,14 +21,14 @@ filtration vanishes after its initial term.
 
 open scoped DirectSum
 
-/-- **Intrinsic completion of a direct sum of groups of order $p$.**
-For a prime $p$, let $A=\bigoplus_{n\ge 1}\mathbb Z/p\mathbb Z$. The canonical map
+/-- **Intrinsic completion of a direct sum of cyclic groups $\mathbb Z/p\mathbb Z$.**
+For any natural number $p$, let $A=\bigoplus_{n\ge 1}\mathbb Z/p\mathbb Z$. The canonical map
 $A\to\varprojlim_m A/p^mA$ sending each element to its compatible residues is bijective.
-Primality specifies the groups in the statement; the argument only uses that $pA=0$.
+The cited exercise states prime $p$; the proof only uses $pA = 0$.
 
 Source: [A. Altman and S. Kleiman, *A Term of Commutative Algebra*
 (Exercise (22.19)(1), p. 134; solution, p. 235)][altman2013term]. -/
-public theorem AdicCompletion.of_bijective_directSum_zmod (p : ℕ) (_hp : p.Prime) :
+public theorem AdicCompletion.of_bijective_directSum_zmod (p : ℕ) :
     Function.Bijective (AdicCompletion.of (Ideal.span {(p : ℤ)}) (⨁ _ : ℕ+, ZMod p)) := by
   apply AdicCompletion.of_bijective_iff.mpr
   apply (IsAdicComplete.map_algebraMap_iff (S := ZMod p) _ _).mp

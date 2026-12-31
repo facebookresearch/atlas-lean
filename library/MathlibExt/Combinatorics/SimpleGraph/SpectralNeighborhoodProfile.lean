@@ -113,8 +113,8 @@ $a\ge0$ in Euclidean norm. For nonempty $S$ of density $s$, put $T=\Gamma^t(S)$ 
 exactly $t$ steps. Then $|T|\ge |S|/(s+(1-s)a^{2t})$. Equality holds precisely when the forward
 image of the indicator is constant $|S|/|T|$ on $T$ and $P^t$ attains the squared contraction
 bound on the centered indicator. The first condition means a uniformly chosen starting vertex of
-$S$ produces a uniform endpoint on $T$. The hypothesis $a\ge0$ is kept for the reading of $a$ as
-a contraction factor; the proof does not use it.
+$S$ produces a uniform endpoint on $T$ (in the expander reading $a \ge 0$, though the bound and
+characterization hold for every real $a$ satisfying the spectral bound).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.1, Theorem 4.6 and Lemma 4.8(2), pp. 85–86: the text proves the one-step bound and identifies
@@ -122,7 +122,7 @@ uniform support as the collision equality case. Here exact t-step reachability g
 s+(1−s)a^(2t); equality also requires the centered indicator to attain the powered spectral
 bound. -/
 theorem reachable_profile [Nonempty V] [Nonempty L] (g : V → L → V)
-    (hg : ∀ w, ∑ v, #{l | g v l = w} = Fintype.card L) {a : ℝ} (_ha : 0 ≤ a)
+    (hg : ∀ w, ∑ v, #{l | g v l = w} = Fintype.card L) {a : ℝ}
     (hb : IsSpectralBound (forward g) a) (S : Finset V) (hS : S.Nonempty) (t : ℕ) :
     let P := forward g ^ t
     let s := (S.card : ℝ) / Fintype.card V
@@ -229,7 +229,7 @@ theorem neighborhood_at_density [Nonempty V] [Nonempty L] (g : V → L → V)
     nlinarith [mul_nonneg (sub_nonneg.mpr ha1) (by linarith : 0 ≤ 1 + a)]
   have cut (α : ℝ) (hα : s ≤ α) :
       S.card / (α + (1 - α) * a ^ 2) ≤ ((reachable g S 1).card : ℝ) := by
-    have h := (reachable_profile g hg ha hb S hs 1).1
+    have h := (reachable_profile g hg hb S hs 1).1
     rw [pow_one] at h
     exact (div_le_div_of_nonneg_left (Nat.cast_nonneg _) (add_pos_of_pos_of_nonneg hp
       (mul_nonneg (sub_nonneg.mpr hs1) (sq_nonneg a))) (by

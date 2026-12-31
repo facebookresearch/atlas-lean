@@ -22,7 +22,7 @@ example :
     K (wθy 0) (wθy 3) = -30 ∧ K (wθy 1) (wθy 3) = 10 := by
   intro K
   obtain ⟨_, _, _, hv, _, hw, _⟩ :=
-    rules 2 3 5 7 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    rules 2 3 5 7 1
   change K.submatrix vθz vθz 0 1 = _ ∧ _
   unfold K
   rw [hv, hw, hw, hw]

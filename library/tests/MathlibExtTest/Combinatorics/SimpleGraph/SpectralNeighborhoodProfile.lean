@@ -41,7 +41,7 @@ private lemma half : IsSpectralBound (forward g) (1 / 2) := by
 example : reachable g S 1 = {0, 1} ∧
     ∀ i ∈ reachable g S 1, (forward g *ᵥ (fun v ↦ if v ∈ S then 1 else 0)) i = 1 / 2 := by
   refine ⟨by decide, ?_⟩
-  have he := (reachable_profile g indeg (by norm_num) half S (by decide) 1).2
+  have he := (reachable_profile g indeg half S (by decide) 1).2
   have hS : S.card = 1 := by decide
   have hT : (reachable g S 1).card = 2 := by decide
   have h := (he.mp (by norm_num [hS, hT])).1
@@ -52,7 +52,7 @@ example : reachable g S 1 = {0, 1} ∧
 example : (8 / 3 : ℝ) ≤ (reachable g S 2).card ∧
     (forward g ^ 2) *ᵥ (![1, 0, 0] : V → ℝ) = ![1 / 4, 1 / 2, 1 / 4] := by
   constructor
-  · have h := (reachable_profile g indeg (by norm_num) half S (by decide) 2).1
+  · have h := (reachable_profile g indeg half S (by decide) 2).1
     norm_num [S] at h ⊢; linarith
   · rw [mat, pow_two, ← mulVec_mulVec]; funext i; fin_cases i <;>
       norm_num [mulVec, M, dotProduct, Fin.sum_univ_three]

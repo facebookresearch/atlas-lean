@@ -31,7 +31,7 @@ example (f : E → ℝ) :
   have hzero : ∀ B ∈ F, (0 : E) ∈ B := by
     rintro _ ⟨x, _, rfl⟩
     exact mem_closedBall'.mpr (le_add_of_nonneg_right (abs_nonneg _))
-  obtain ⟨P, Q, _, hQ, cover⟩ := ClosedCenters.cover 1 le_rfl
+  obtain ⟨P, Q, _, hQ, cover⟩ := ClosedCenters.cover 1
   have hA : Bornology.IsBounded A := isBounded_ball.subset fun _ h => h.1
   have hF : ∀ B ∈ F, ∃ x r, 0 < r ∧ B = closedBall x r := by
     rintro _ ⟨x, hx, rfl⟩

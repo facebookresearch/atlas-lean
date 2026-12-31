@@ -162,18 +162,18 @@ Write $F=D_aX$ and $V=\partial_t X$. If the Lagrangian momentum equation
 $F^{\mathsf T}\partial_t V=-\nabla_a\Phi-\nabla_a p/R(p)$ holds in every direction, then the
 oriented time integral `chi` of $h(p)+\Phi-\lVert V\rVert^2/2$ is differentiable in `a` and
 $F^{\mathsf T}V=V(a,0)-\nabla_a\chi$ at every label and time, tested against every `w`.
-The hypotheses `_hc` and `_int` record the component and pressure interval conventions;
-once `h` is given on `J`, the proof does not use connectedness of `U` or `J`.
+Once `h` is given on `J`, the proof does not require `U` to be preconnected or `J` to be
+order-connected.
 
 Source: [H. Lamb, *Hydrodynamics* (6th ed. (1932), Dover printing (1945), Art. 10 (1), p. 8;
 Art. 13, pp. 12–13 (unnumbered equations); Art. 14 (1), p. 14; Art. 15 (1)–(3) and footnote,
 pp. 14–15)][lamb1932hydrodynamics] (not read; unverified). -/
-theorem weber {U : Set Space} {I : Set ℝ} (hu : IsOpen U) (_hc : IsPreconnected U)
+theorem weber {U : Set Space} {I : Set ℝ} (hu : IsOpen U)
     (hi : IsOpen I) (hi' : I.OrdConnected) (zero : 0 ∈ I)
     (X : State → Space) (p Φ : State → ℝ) (R h : ℝ → ℝ)
     (cx : ContDiffOn ℝ 2 X (U ×ˢ I)) (cp : ContDiffOn ℝ 1 p (U ×ˢ I))
     (cf : ContDiffOn ℝ 1 Φ (U ×ˢ I)) (init : ∀ a ∈ U, X (a, 0) = a)
-    (J : Set ℝ) (_int : J.OrdConnected) (hp : MapsTo p (U ×ˢ I) J)
+    (J : Set ℝ) (hp : MapsTo p (U ×ˢ I) J)
     (rc : ContinuousOn R J) (rp : ∀ q ∈ J, 0 < R q)
     (prim : ∀ q ∈ J, HasDerivWithinAt h (1 / R q) J q)
     (law : ∀ x ∈ U ×ˢ I, ∀ w, ⟪da X x w, dt (dt X) x⟫_ℝ =

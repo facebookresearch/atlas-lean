@@ -48,14 +48,13 @@ disjoint within each subfamily. Empty layers are allowed. All balls keep their o
 This version uses `Besicovitch.exist_disjoint_covering_families` with
 `Besicovitch.one_lt_goodτ` and `Besicovitch.isEmpty_satelliteConfig_multiplicity`. Unlike the
 indexed theorem, it requires no bound on the radii and includes countability and finite overlap.
-Countability uses `Set.PairwiseDisjoint.countable_of_nonempty_interior`. The dimension
-restriction matches the stated setting but is not needed for the argument, which also works
-in dimension zero.
+Countability uses `Set.PairwiseDisjoint.countable_of_nonempty_interior`. The cited theorem states
+$n \ge 1$; the argument also holds in dimension $n = 0$.
 
 Source: [J. Kinnunen, *Real Analysis*, Aalto University, 2 April 2026 (§4.1, Theorem 4.2(1–2),
 p. 87 and interpretation, p. 88; the volume proof on pp. 90–93 uses Lemma 4.5,
 pp. 89–90)][kinnunen2026real] (not read; unverified). -/
-public theorem cover (n : ℕ) (_hn : 1 ≤ n) :
+public theorem cover (n : ℕ) :
     ∃ P Q : ℕ, 0 < P ∧ 0 < Q ∧ ∀ A : Set (EuclideanSpace ℝ (Fin n)), Bornology.IsBounded A →
     ∀ F : Set (Set (EuclideanSpace ℝ (Fin n))),
       (∀ B ∈ F, ∃ x r, 0 < r ∧ B = closedBall x r) →

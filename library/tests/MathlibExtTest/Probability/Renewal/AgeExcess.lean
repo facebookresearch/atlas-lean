@@ -63,7 +63,5 @@ example : p.age path 3 = 1 ∧ p.excessLife path 3 = 2 ∧ p.coveringLength path
 
 example : ∀ᵐ ω ∂P, IsCadlag (p.age ω) ∧ IsCadlag (p.excessLife ω) ∧
     IsCadlag (p.coveringLength ω) := by
-  have hi := (coord 0).integrable_comp (integrable_bernoulliMeasure _ _ _ gap)
   have h := p.ae_age_excessLife (ae_of_all _ fun _ ↦ gap_pos _)
-    (p.isPositiveRecurrent_iff_integrable.mpr hi)
   filter_upwards [h] with ω hω using hω.2.2.2.2

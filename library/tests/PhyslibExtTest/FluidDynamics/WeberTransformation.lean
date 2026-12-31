@@ -68,9 +68,9 @@ example (a : Space) : chi expansion (fun _ => 0) (fun _ => 0) id (-1 / 2) a = �
 example (a w : Space) (t : ℝ) :
     fderiv ℝ (chi expansion (fun _ => 0) (fun _ => 0) id t) a w = -t * ⟪w, a⟫_ℝ := by
   have cx : ContDiff ℝ 2 expansion := (contDiff_const.add contDiff_snd).smul contDiff_fst
-  have result := weber isOpen_univ isPreconnected_univ isOpen_univ ordConnected_univ (mem_univ 0)
+  have result := weber isOpen_univ isOpen_univ ordConnected_univ (mem_univ 0)
     expansion (fun _ => 0) (fun _ => 0) (fun _ => 1) id cx.contDiffOn contDiffOn_const
-    contDiffOn_const (by simp [expansion]) {0} ordConnected_singleton (fun _ _ => rfl)
+    contDiffOn_const (by simp [expansion]) {0} (fun _ _ => rfl)
     continuousOn_const (fun _ _ => zero_lt_one)
     (fun q _ => by simpa using (hasDerivAt_id q).hasDerivWithinAt (s := ({0} : Set ℝ)))
     (by intro x _ u; rw [velocity]; simp [dt, da, fderiv_fst]) a (mem_univ _) t (mem_univ _)
