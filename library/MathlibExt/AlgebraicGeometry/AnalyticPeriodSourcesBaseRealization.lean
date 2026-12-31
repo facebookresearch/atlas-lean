@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.AlgebraicGeometry.AnalyticProperSmoothSources
 import MathlibExt.AlgebraicGeometry.AnalyticAdicDiamondification
+import MathlibExt.RingTheory.UniformTatePair
 import Mathlib.Topology.Algebra.Valued.NormedValued
 import Mathlib.RingTheory.Valuation.LocalSubring
 import Mathlib.Topology.Sheaves.Skyscraper
@@ -47,21 +48,6 @@ private theorem inverse_nil {F : Type} [NormedField F] {x : F} (hx : ¬ ‖x‖ 
     rw [norm_inv]
     exact inv_lt_one_of_one_lt₀ (not_le.mp hx))
 
-private theorem norm_powerBounded {F : Type} [NormedField F] (x : F) :
-    ‖x‖ ≤ 1 ↔ IsPowerBounded F x := by
-  constructor
-  · intro hx U hU
-    obtain ⟨ε, hε, hsub⟩ := Metric.mem_nhds_iff.mp hU
-    refine ⟨Metric.ball 0 ε, Metric.ball_mem_nhds _ hε, ?_⟩
-    rintro v hv _ ⟨n, rfl⟩
-    apply hsub
-    rw [Metric.mem_ball, dist_zero_right, norm_mul, norm_pow]
-    exact lt_of_le_of_lt (mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hx))
-      (by simpa only [Metric.mem_ball, dist_zero_right] using hv)
-  · intro hx
-    by_contra h
-    exact not_powerBounded (inverse_nil h) (inv_mul_cancel₀ (by rintro rfl; simp at h)) hx
-
 private def tateId {p : ℕ} (P : TatePair p) : TateRingMap p P P :=
   ⟨RingHom.id _, continuous_id, fun _ h => h⟩
 
@@ -87,58 +73,32 @@ private theorem integers_open : IsOpen (O : Set F) := by
   simpa only [Metric.closedBall, dist_zero_right] using
     IsUltrametricDist.isOpen_closedBall (0 : F) one_ne_zero
 
-private theorem integers_adic : IsAdic (Ideal.span {(p : O)}) := by
-  have balls (n : ℕ) : ((Ideal.span {(p : O)} ^ n : Ideal O) : Set O) =
-      Subtype.val ⁻¹' Metric.closedBall (0 : F) ‖(p : F) ^ n‖ := by
-    ext x
-    rw [Ideal.span_singleton_pow, SetLike.mem_coe, Ideal.mem_span_singleton,
-      Set.mem_preimage, Metric.mem_closedBall, dist_zero_right]
-    constructor
-    · rintro ⟨y, rfl⟩
-      rw [Subring.coe_mul, Subring.coe_pow, Subring.coe_natCast, norm_mul]
-      exact mul_le_of_le_one_right (norm_nonneg _) y.property
-    · intro hx
-      have hn := pow_ne_zero n (base_p_ne p K)
-      refine ⟨⟨x.val / (p : F) ^ n, ?_⟩, ?_⟩
-      · change ‖x.val / (p : F) ^ n‖ ≤ 1
-        rw [norm_div, div_le_one (norm_pos_iff.mpr hn)]
-        exact hx
-      · apply Subtype.ext
-        rw [Subring.coe_mul, Subring.coe_pow, Subring.coe_natCast]
-        exact (mul_div_cancel₀ x.val hn).symm
-  apply isAdic_iff.mpr
-  constructor
-  · intro n
-    rw [balls]
-    exact (IsUltrametricDist.isOpen_closedBall _
-      (norm_ne_zero_iff.mpr (pow_ne_zero n (base_p_ne p K)))).preimage continuous_subtype_val
-  · intro s hs
-    obtain ⟨ε, hε, hsub⟩ := Metric.mem_nhds_iff.mp hs
-    obtain ⟨n, hn⟩ := (base_p_nil p K).exists_pow_mem_of_mem_nhds (Metric.ball_mem_nhds _ hε)
-    refine ⟨n, ?_⟩
-    rw [balls]
-    intro x hx
-    apply hsub
-    exact lt_of_le_of_lt (show dist x.val (0 : F) ≤ ‖(p : F) ^ n‖ from hx)
-      (by simpa only [Metric.mem_ball, dist_zero_right] using hn)
+/-- For a prime `p` and a base field `K` over `p`, with field `F` and norm-unit subring `O`, the
+subring `O` is bounded in `F`: every neighbourhood `U` of zero has a neighbourhood `V` of zero with
+`v * x ∈ U` for all `v ∈ V` and `x ∈ O`. -/
+private theorem integers_bounded : IsBoundedSet F O := by
+  intro U hU
+  obtain ⟨ε, hε, hsub⟩ := Metric.mem_nhds_iff.mp hU
+  refine ⟨Metric.ball 0 ε, Metric.ball_mem_nhds _ hε, fun v hv x hx => hsub ?_⟩
+  rw [mem_ball_zero_iff] at hv ⊢
+  exact (norm_mul_le_of_le le_rfl hx).trans_lt (by rwa [mul_one])
 
 private theorem integers_closed : IsIntegrallyClosedIn O F := by
   let A := (NormedField.valuation (K := F)).valuationSubring
   exact (isIntegrallyClosed_iff_isIntegrallyClosedIn (R := A) F).mp inferInstance
 
-private def basePair : TatePair p where
-  ring := CommRingCat.of F
-  definition := ⟨O, integers_open p K, Ideal.span {(p : O)}, Submodule.fg_span_singleton _,
-    integers_adic p K⟩
-  powerbounded := O
-  powerbounded_mem := @norm_powerBounded F _
-  plus := O
-  plus_open := integers_open p K
-  plus_integral := integers_closed p K
-  plus_bound := le_rfl
-  parameter := Units.mk0 (p : F) (base_p_ne p K)
-  parameter_nilpotent := base_p_nil p K
-  p_nilpotent := base_p_nil p K
+private def basePair : TatePair p :=
+  let H := HuberPair.ofBounded O (Units.mk0 (p : F) (base_p_ne p K)) (integers_open p K)
+    (integers_closed p K) (integers_bounded p K) (base_p_nil p K)
+  { H with
+    powerbounded := O
+    powerbounded_mem := fun (x : F) => by
+      refine ⟨fun hx => (H.powerbounded_mem x).mp (H.plus_bound hx), fun hx => ?_⟩
+      by_contra h
+      exact not_powerBounded (inverse_nil h)
+        (inv_mul_cancel₀ (by rintro rfl; exact h (zero_mem _))) hx
+    plus_bound := le_rfl
+    p_nilpotent := base_p_nil p K }
 
 private def normPoint : Spa O := by
   refine ⟨⟨ValuativeRel.ofValuation (NormedField.valuation (K := F))⟩, ?_, ?_⟩
@@ -387,13 +347,9 @@ private theorem rational_coordinates (D : RationalTateModel p P) (U : Opens X.sp
     subst U
     have := empty_sections X
     let := X.sectionTopology ⊥
-    let i : D.pair.ring ≃+* X.space.presheaf.obj (op ⊥) :=
-      { toFun := fun _ => 0
-        invFun := fun _ => 0
-        left_inv := fun _ => Subsingleton.elim _ _
-        right_inv := fun _ => Subsingleton.elim _ _
-        map_mul' := fun _ _ => Subsingleton.elim _ _
-        map_add' := fun _ _ => Subsingleton.elim _ _ }
+    let := uniqueOfSubsingleton (0 : D.pair.ring)
+    let := uniqueOfSubsingleton (0 : X.space.presheaf.obj (op ⊥))
+    let i : D.pair.ring ≃+* X.space.presheaf.obj (op ⊥) := .ofUnique
     refine ⟨i, continuous_of_discreteTopology, continuous_of_discreteTopology,
       fun _ => Subsingleton.elim _ _, fun a => ?_⟩
     exact ⟨fun _ _ hy => hy.elim, fun _ => Subsingleton.elim (0 : D.pair.ring) a ▸
