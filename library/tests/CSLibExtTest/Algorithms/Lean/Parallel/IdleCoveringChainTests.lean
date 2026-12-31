@@ -41,7 +41,7 @@ private theorem fixed : FollowsPriorityList [1, 0] (· < ·) duration starts cpu
 -- Processor 1 is always idle. Coverage at 0 and 1/2 forces both jobs into the chain.
 example : ∃ c : Finset (Fin 2), IsChain (· < ·) (c : Set (Fin 2)) ∧ 0 ∈ c ∧ 1 ∈ c := by
   have hp (u) : 0 < duration u := by norm_num [duration]
-  obtain ⟨c, _, _, hc, cover⟩ := fixed.exists_idle_covering_chain (by decide) hp
+  obtain ⟨c, _, _, hc, cover⟩ := fixed.exists_idle_covering_chain hp
   have hmax := le_sup' (s := univ) (fun u => starts u + duration u) (mem_univ (1 : Fin 2))
   have idle (t : ℝ) : ¬ ∃ u, cpu u = 1 ∧ t ∈ Set.Ico (starts u) (starts u + duration u) := by
     simp [cpu]

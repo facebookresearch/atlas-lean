@@ -24,7 +24,7 @@ example :
     (∫ᶜ w in circlePath 0 3, w⁻¹ • ContinuousLinearMap.id ℂ ℂ) = 2 * Real.pi * I := by
   rw [curveIntegral_circlePath, curveIntegral_circlePath]
   have h : (∮ w in C(0, 1), w⁻¹) = ∮ w in C(0, 3), w⁻¹ := by
-    simpa using OffPatch.shift (d := 2) le_rfl (z₀, 2) (by simp) {z₀} (by simp)
+    simpa using OffPatch.shift (d := 2) (z₀, 2) {z₀}
       1 3 one_pos (by norm_num) (by norm_num) (fun _ => 1) Set.univ isOpen_univ
       (Set.subset_univ _) (differentiableOn_const _) z₀ (by simp) 0
   rw [← h, and_self]
@@ -33,7 +33,7 @@ example :
 /-- The joint domain can exclude the entire hyperplane where the last coordinate vanishes. -/
 example : (∮ w in C(0, 1), (1 + w⁻¹) * w ^ (-3 : ℤ)) =
     ∮ w in C(0, 3), (1 + w⁻¹) * w ^ (-3 : ℤ) := by
-  refine OffPatch.shift (d := 2) le_rfl (z₀, 2) (by simp) {z₀} (by simp)
+  refine OffPatch.shift (d := 2) (z₀, 2) {z₀}
     1 3 one_pos (by norm_num) (by norm_num) (fun q => q.1 0 + q.2⁻¹) {q | q.2 ≠ 0}
     (isOpen_ne_fun continuous_snd continuous_const)
     (fun _ h => norm_pos_iff.mp (one_pos.trans_le h.2.1)) ?_ z₀ (by simp) 2

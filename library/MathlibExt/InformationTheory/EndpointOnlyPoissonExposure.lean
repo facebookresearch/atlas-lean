@@ -19,7 +19,9 @@ namespace InformationTheory
 open Real MeasureTheory Set
 
 /-- **Effective exposure when a Poisson window retains only its first and last events.**
-In a window of length $T>0$ report no event, one timestamp, or the two outer timestamps.
+In a window of parameter $T \in \mathbb{R}$ (the Poisson model takes $T > 0$; the identities
+also hold algebraically for all $T \in \mathbb{R}$, with `Icc 0 T` empty for $T < 0$), report
+no event, one timestamp, or the two outer timestamps.
 For a pair with span $s$, summing over all possible interior counts gives likelihood
 density $r^2\exp(-r(T-s))$ at positive rate $r$. Empty and single-event windows instead
 have likelihoods $\exp(-rT)$ and $r\exp(-rT)$, respectively. For a log likelihood of the
@@ -32,7 +34,7 @@ Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, 
 of August 16, 2024, Exercise I.12, p. 177 (Poisson count probabilities).
 Proved here: endpoint-only likelihood, exposure reduction and its expected size.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
-public theorem endpoint_only_poisson_exposure (r T : ℝ) (hr : 0 < r) (_ht : 0 < T) :
+public theorem endpoint_only_poisson_exposure (r T : ℝ) (hr : 0 < r) :
     let q := exp (-r*T)
     let E := 2*(1-q)/r-T*q
     let C := (r*T)*q+2*(1-q-(r*T)*q)

@@ -36,7 +36,7 @@ example (c : (GaloisField 2 4)ˣ) :
   let V := Submodule.span (ZMod 2) (Set.range b)
   have hV : finrank (ZMod 2) V = 3 := by simpa [V] using finrank_span_eq_card hb
   obtain ⟨-, hW, e, hfwd, hinv, -⟩ :=
-    SubspaceScale.scalarImage (by decide) (by decide) hn V hV c
+    SubspaceScale.scalarImage V hV c
   refine ⟨V, hV, hW, fun y => ⟨fun hy => ?_, fun hy => ?_⟩⟩
   · exact hinv ⟨y, hy⟩ ▸ (e.symm ⟨y, hy⟩).property
   · have h := (hfwd ⟨_, hy⟩).trans (mul_inv_cancel_left₀ c.ne_zero y)

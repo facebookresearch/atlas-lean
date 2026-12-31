@@ -155,8 +155,7 @@ theorem greedy_iff_eventFull {G : Digraph J} {q : J → ℕ} (S : PrecedenceSche
 
 /-- Let a finite nonempty set of tasks have strict precedence order $R$, positive real
 durations $p$, nonnegative start times $s$ respecting precedence, and assignments $π$ to
-$m \ge 1$ identical processors. The processor count is explicit although the assignment
-of a nonempty set already implies positivity.
+$m$ identical processors (the assignment of a nonempty task set already implies $m \ge 1$).
 
 Assume the stopping rule after all assignments at zero and at each completion time.
 This covers every fixed priority list with first ready task and lowest free processor.
@@ -170,7 +169,7 @@ processor is idle, a chain task $u$ is executing on its interval $[s(u),s(u)+p(u
 Source: R. L. Graham, “Bounds on Multiprocessing Timing Anomalies”, SIAM Journal on Applied
 Mathematics 17(2), March 1969 journal version, pp. 416–429, §2, p. 416, and §3, proof of
 Theorem 1, pp. 419–420, chain construction before inequality (2) (not read; unverified). -/
-theorem exists_idle_covering_chain [Nonempty J] [IsStrictOrder J R] (_hm : 0 < m)
+theorem exists_idle_covering_chain [Nonempty J] [IsStrictOrder J R]
     (hs : ∀ u, 0 ≤ s u) (hp : ∀ u, 0 < p u)
     (hprec : ∀ u v, R u v → s u + p u ≤ s v) (h : EventFull R p s π) :
     ∃ c : Finset J, c.Nonempty ∧ c.card ≤ Fintype.card J ∧ IsChain R (c : Set J) ∧
@@ -232,7 +231,7 @@ Source: R. L. Graham, “Bounds on Multiprocessing Timing Anomalies”, SIAM Jou
 Mathematics 17(2), March 1969 journal version, pp. 416–429, §2, p. 416, and §3, proof of
 Theorem 1, pp. 419–420, chain construction before inequality (2) (not read; unverified). -/
 theorem FollowsPriorityList.exists_idle_covering_chain [Nonempty J] [IsStrictOrder J R]
-    {order : List J} (h : FollowsPriorityList order R p s π) (hm : 0 < m)
+    {order : List J} (h : FollowsPriorityList order R p s π)
     (hp : ∀ u, 0 < p u) :
     ∃ c : Finset J, c.Nonempty ∧ c.card ≤ Fintype.card J ∧ IsChain R (c : Set J) ∧
       ∀ t ∈ Set.Ico 0 (univ.sup' univ_nonempty fun u => s u + p u),
@@ -246,6 +245,6 @@ theorem FollowsPriorityList.exists_idle_covering_chain [Nonempty J] [IsStrictOrd
     have ready := (List.of_mem_zip pair).1
     simp only [List.mem_filter, decide_eq_true_eq] at ready
     exact ready.2.2 u huv
-  exact PrecedenceSchedule.exists_idle_covering_chain hm hs hp hprec full
+  exact PrecedenceSchedule.exists_idle_covering_chain hs hp hprec full
 
 end Cslib.Algorithms.Lean.Parallel.PrecedenceSchedule

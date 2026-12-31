@@ -20,10 +20,10 @@ namespace RegularDifferences
 
 open Finset Polynomial
 
-/-- Let $s$ be a nonempty finite subset of a commutative ring $R$ with identity. Suppose that
-for distinct $u,v\in s$ and any $a\in R$, $(u-v)a=0$ implies $a=0$. For every nonzero
-polynomial $p\in R[X]$, each such difference is a non-zero-divisor, and the number of distinct
-roots of $p$ in $s$ is at most its degree.
+/-- Let $s$ be a finite subset of a commutative ring $R$ with identity (the cited paper assumes
+$s$ nonempty; the empty case is trivial). Suppose that for distinct $u,v\in s$ and any $a\in R$,
+$(u-v)a=0$ implies $a=0$. For every nonzero polynomial $p\in R[X]$, each such difference is a
+non-zero-divisor, and the number of distinct roots of $p$ in $s$ is at most its degree.
 
 Source: Anurag Bishnoi, Pete L. Clark, Aditya Potukuchi and John R. Schmitt,
 [*On Zeros of a Polynomial in a Finite Grid*](https://doi.org/10.1017/S0963548317000566),
@@ -34,7 +34,7 @@ Source: Anurag Bishnoi, Pete L. Clark, Aditya Potukuchi and John R. Schmitt,
 [arXiv:1508.06020v2](https://arxiv.org/abs/1508.06020v2), §3.2, base case of the proof of
 Theorem 1.2, p. 8 (not read; unverified). -/
 public theorem bound {R : Type*} [CommRing R] [DecidableEq R] (s : Finset R)
-    (_hs : s.Nonempty) (h : ∀ u ∈ s, ∀ v ∈ s, u ≠ v → ∀ a : R, (u - v) * a = 0 → a = 0)
+    (h : ∀ u ∈ s, ∀ v ∈ s, u ≠ v → ∀ a : R, (u - v) * a = 0 → a = 0)
     (p : R[X]) (hp : p ≠ 0) :
     (∀ u ∈ s, ∀ v ∈ s, u ≠ v → u - v ∈ nonZeroDivisors R) ∧
       (s.filter (fun u => p.eval u = 0)).card ≤ p.natDegree := by

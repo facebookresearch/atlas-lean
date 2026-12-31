@@ -17,7 +17,7 @@ example : (1 : ZMod 4) - 0 ∈ nonZeroDivisors (ZMod 4) ∧
     (({0, 1} : Finset (ZMod 4)).filter (fun x => (C (2 : ZMod 4) * X).eval x = 0)).card ≤ 1 := by
   have hd := natDegree_C_mul_X (2 : ZMod 4) (by decide)
   have hp : C (2 : ZMod 4) * X ≠ 0 := ne_zero_of_natDegree_gt (hd.symm ▸ Nat.zero_lt_one)
-  obtain ⟨hreg, hcard⟩ := RegularDifferences.bound {0, 1} (by simp) (by decide) _ hp
+  obtain ⟨hreg, hcard⟩ := RegularDifferences.bound {0, 1} (by decide) _ hp
   exact ⟨hreg 1 (by decide) 0 (by decide) (by decide), hcard.trans_eq hd⟩
 
 -- On {0, 2} the difference 2 kills 2, and both points are roots of the same linear polynomial.

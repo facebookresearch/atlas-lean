@@ -74,7 +74,7 @@ example :
     simpa [hne] using hspan.ge
   have htwo : erSpudGreedyRows S 2 = [a, c] := by
     simp [erSpudGreedyRows, hord, q, ha, hb, hc]
-  refine ⟨?_, htwo, (erSpudGreedyRows_spec S 2 (by decide) (by decide) (by decide) hdim).2.2,
+  refine ⟨?_, htwo, (erSpudGreedyRows_spec S 2 hdim).2.2,
     (erSpudGreedyRows_eq_filter_matroidGreedyScan S 2).symm.trans htwo⟩
   simp [erSpudGreedyRows, hord, q, ha]
 

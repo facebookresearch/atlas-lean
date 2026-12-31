@@ -18,21 +18,19 @@ open Metric
 
 namespace OffPatch
 
-/-- **Contour shift on the off-patch set.** Let $d \ge 2$ and let $p=(p',p_d)$ have $d$
-nonzero complex coordinates. Suppose $K$ is any subset of the torus given by
-$|z_i|=|p_i|$ in the first $d-1$ coordinates. Let $0 < r < |p_d| < R$ and let $F$ be
-holomorphic on an open set containing the product of $K$ with the closed annulus
-$r \le |w| \le R$. For every $z\in K$ and integer $j\ge 0$, the integrals of
-$F(z,w)w^{-j-1}$ along the circles centered at zero with radii $r$ and $R$ are equal,
-both taken once counterclockwise. The dimension and torus hypotheses specify the
-application but are not needed for the fixed-slice argument.
+/-- **Contour shift on the off-patch set.** Let $d \in \mathbb{N}$, $p=(p',p_d) \in
+\mathbb{C}^{d-1} \times \mathbb{C}$, and $K \subseteq \mathbb{C}^{d-1}$. Let
+$0 < r < |p_d| < R$ and let $F$ be holomorphic on an open set containing the product of $K$ with
+the closed annulus $r \le |w| \le R$. For every $z\in K$ and integer $j\ge 0$, the integrals of
+$F(z,w)w^{-j-1}$ along the circles centered at zero with radii $r$ and $R$ are equal, both taken
+once counterclockwise. The cited application assumes $d \ge 2$, nonzero coordinates of $p'$, and
+$K$ in the torus $|z_i| = |p_i|$; the fixed-slice argument needs none of those.
 
 Source: [Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in
 Several Variables* (expanded second edition, Cambridge University Press, 2024,
 proof of Lemma 10.57, printed pp. 345–346)][pemantle2024acsv] (not read; unverified). -/
-public lemma shift {d : ℕ} (_hd : 2 ≤ d) (p : (Fin (d - 1) → ℂ) × ℂ)
-    (_hp : ∀ i, p.1 i ≠ 0) (K : Set (Fin (d - 1) → ℂ))
-    (_ht : ∀ z ∈ K, ∀ i, ‖z i‖ = ‖p.1 i‖)
+public lemma shift {d : ℕ} (p : (Fin (d - 1) → ℂ) × ℂ)
+    (K : Set (Fin (d - 1) → ℂ))
     (r R : ℝ) (hr : 0 < r) (hi : r < ‖p.2‖) (ho : ‖p.2‖ < R)
     (F : (Fin (d - 1) → ℂ) × ℂ → ℂ) (U : Set ((Fin (d - 1) → ℂ) × ℂ)) (hu : IsOpen U)
     (hs : K ×ˢ {w : ℂ | r ≤ ‖w‖ ∧ ‖w‖ ≤ R} ⊆ U) (hf : DifferentiableOn ℂ F U)

@@ -124,17 +124,17 @@ theorem erSpudGreedyRows_eq_filter_matroidGreedyScan (n : ℕ) :
         decide_eq_true_eq, ite_eq_right hdrop]
       exact ih a hd' hi
 
-/-- **ER-SpUD selects a full list of independent rows.** For $1 \le n \le p$, let $S$ be
-a finite set of real $p$-vectors whose real span has dimension at least $n$. For any strict
-total tie order on $S$, the greedy output has length $n$, has no repetitions and is linearly
-independent over the reals. Positivity and the bound $n \le p$ record the problem domain.
-The span dimension bound alone suffices for the proof.
+/-- **ER-SpUD selects a full list of independent rows.** Let $n, p \in \mathbb{N}$ and let $S$ be
+a finite set of real $p$-vectors whose real span has dimension at least $n$ (which already forces
+$n \le p$). For any strict total tie order on $S$, the greedy output has length $n$, has no
+repetitions, and is linearly independent over the reals (at $n = 0$ the output is `[]`). The cited
+algorithm assumes $1 \le n \le p$; the span-dimension bound alone suffices.
 
 Source: D. A. Spielman, H. Wang, and J. Wright,
 [Exact Recovery of Sparsely-Used Dictionaries](https://proceedings.mlr.press/v23/spielman12.html),
 Proceedings of the 25th Annual Conference on Learning Theory (COLT 2012), PMLR 23, published
 proceedings version, Section 5.2, algorithm Greedy, steps 1–2, p. 37.7 (not read; unverified). -/
-theorem erSpudGreedyRows_spec (n : ℕ) (_hp : 0 < p) (_hn : 0 < n) (_hle : n ≤ p)
+theorem erSpudGreedyRows_spec (n : ℕ)
     (hrank : n ≤ finrank ℝ (span ℝ (S : Set (Fin p → ℝ)))) :
     let rows := erSpudGreedyRows S n
     rows.length = n ∧ rows.Nodup ∧ LinearIndepOn ℝ id (rows.toFinset : Set (Fin p → ℝ)) := by
