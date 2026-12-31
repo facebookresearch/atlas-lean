@@ -11,11 +11,10 @@ module
 public import CSLibExt.Complexity.NPComplete.MinimumAreaPolygonalizationDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Algorithms.Lean.Geometry.SegmentIntersection
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
-import MathlibExt.Computability.TuringMachine.Composition
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # MINIMUM AREA POLYGONALIZATION belongs to NP
@@ -30,7 +29,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.MinimumAreaPolygonalization
 open Cslib.Algorithms.Lean.Geometry
 open Cslib.Complexity.PolynomialEncoding
 open MathlibExt.Geometry.SegmentVisibilityShared (edge IsSimplePolygon)
-open MetaMathlibExt BitstringEncoding ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open QuadraticProgramming (RatCode ratVal)
 
 private abbrev Signed := ℕ × ℕ
@@ -384,241 +383,22 @@ private theorem check_spec (i : MinimumAreaPolygonalizationInstance) (w : List �
   · rintro ⟨hf, σ, hw, hs, ha⟩
     exact ⟨⟨⟨hf, σ, hw⟩, (hv σ hw).symm ▸ hs⟩, (areaOK_spec i w σ hw hf.2).2 ha⟩
 
-abbrev Bits := List Bool
-
-def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := MinimumAreaPolygonalizationInstance × List ℕ) (delimit q.1 ++ q.2)).elim
-    false check
-
 /-! ### Polynomial time on the canonical bit encodings -/
 
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum
+
+private theorem polyCheck : PolyRaw check := by
+  unfold check
+  simp only [formedOK, orderOK, simpleOK, distinct, allIdx, Bool.decide_or]
+  fun_prop [areaOK, twiceArea, entries, next, pointEq, adjacentOK, intersects, hits, opposite,
+    between, orient, det, vector, eq, le, lt, sub, mul, add, neg]
+
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (unframeBits unframeBits_encode polyBlocks)
-open Cslib.Complexity.PolynomialEncoding.PolyRaw (encode_pair encode_cons)
 
-section PolyTime
-
-variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
-
-private theorem pfst {f : α → β × γ} (hf : PolyRaw f) :
-    PolyRaw (fun a => (f a).1) := hf.comp PolyRaw.fst
-
-private theorem psnd {f : α → β × γ} (hf : PolyRaw f) :
-    PolyRaw (fun a => (f a).2) := hf.comp PolyRaw.snd
-
-private theorem pLt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => decide (f a < g a)) := (hf.pair hg).comp PolyRaw.natLt
-
-private theorem pEq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => decide (f a = g a)) := (hf.pair hg).comp PolyRaw.natEq
-
-private theorem pNot {f : α → Bool} (hf : PolyRaw f) : PolyRaw (fun a => !(f a)) :=
-  PolyRaw.boolOp (fun b _ => !b) hf (PolyRaw.const false)
-
-private theorem pLength {f : α → List β} (hf : PolyRaw f) :
-    PolyRaw (fun a => (f a).length) := hf.comp PolyRaw.length
-
-private theorem pGetD {l : α → List β} {j : α → ℕ} (hl : PolyRaw l) (hj : PolyRaw j) (d : β) :
-    PolyRaw (fun a => (l a).getD (j a) d) := by
-  have h : PolyRaw (fun xs : List β => xs.headD d) := by
-    refine ⟨fun w => if w.isEmpty then bitEncode d else firstFrame w,
-      polyIte polyIsEmpty (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst _)
-        polyFirstFrame, ?_⟩
-    intro xs
-    cases xs with
-    | nil => rfl
-    | cons x xs =>
-      have he : (delimit (bitEncode x) ++ bitEncode xs).isEmpty = false := by
-        rw [List.isEmpty_eq_false_iff]
-        intro hz
-        have := congrArg List.length hz
-        simp [length_delimit] at this
-      simp [encode_cons, he]
-  refine (((hl.pair hj).comp PolyRaw.dropTakeOne).comp h).congr fun a => ?_
-  simp [List.getD, List.head?_take]
-
-private theorem pAll {l : α → List β} {f : α → β → Bool} (hl : PolyRaw l)
-    (hf : PolyRaw (fun p : α × β => f p.1 p.2)) : PolyRaw (fun a => (l a).all (f a)) := by
-  have h : PolyRaw (fun xs : List Bool => xs.all id) := by
-    let P : Bits → Bits → Bool := fun _ s => s.headD false
-    refine ⟨fun w => [allF P [] w], polyBit (polyAllF (polyHead polyAfterFrame)
-      (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []) polyId), ?_⟩
-    intro xs
-    change [allF P [] (bitEncode xs)] = [xs.all id]
-    rw [allF_decode (Q := id) (bitDecode_bitEncode xs)]
-    intro s b hb
-    rw [bool_eq_of_decode hb]
-    rfl
-  refine (PolyRaw.listMap hl hf |>.comp h).congr (fun a => ?_)
-  simp [List.all_map]
-
-private theorem pAllIdx {l : α → List β} {f : α → ℕ → Bool} (hl : PolyRaw l)
-    (hf : PolyRaw (fun p : α × ℕ => f p.1 p.2)) :
-    PolyRaw (fun a => allIdx (l a).length (f a)) := pAll (hl.comp PolyRaw.rangeLength) hf
-
-private theorem pNext {n j : α → ℕ} (hn : PolyRaw n) (hj : PolyRaw j) :
-    PolyRaw (fun a => next (n a) (j a)) := by
-  have hs := hj.comp PolyRaw.succ
-  exact (PolyRaw.ite (pLt hs hn) hs (PolyRaw.const 0)).congr fun a => by simp [next]
-
-private theorem pDistinct {l : α → List β} {get : α → ℕ → γ} {cmp : γ → γ → Bool}
-    (hl : PolyRaw l) (hg : PolyRaw (fun p : α × ℕ => get p.1 p.2))
-    (hc : PolyRaw (fun p : γ × γ => cmp p.1 p.2)) :
-    PolyRaw (fun a => distinct cmp (l a).length (get a)) := by
-  refine pAllIdx hl (pAllIdx (PolyRaw.fst.comp hl) ?_)
-  exact PolyRaw.boolOp Bool.or (pEq (psnd PolyRaw.fst) PolyRaw.snd) (pNot
-    (((PolyRaw.fst.comp hg).pair ((pfst PolyRaw.fst |>.pair PolyRaw.snd).comp hg)).comp hc))
-
-private theorem pAdd {f g : α → Signed} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => add (f a) (g a)) :=
-  (pfst hf |>.natAdd (pfst hg)).pair (psnd hf |>.natAdd (psnd hg))
-
-private theorem pNeg {f : α → Signed} (hf : PolyRaw f) : PolyRaw (fun a => neg (f a)) :=
-  (psnd hf).pair (pfst hf)
-
-private theorem pSub {f g : α → Signed} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => sub (f a) (g a)) := pAdd hf (pNeg hg)
-
-private theorem pMul {f g : α → Signed} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => mul (f a) (g a)) :=
-  ((pfst hf |>.natMul (pfst hg)).natAdd (psnd hf |>.natMul (psnd hg))).pair
-    ((pfst hf |>.natMul (psnd hg)).natAdd (psnd hf |>.natMul (pfst hg)))
-
-private theorem pLtSigned {f g : α → Signed} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => lt (f a) (g a)) :=
-  pLt (pfst hf |>.natAdd (psnd hg)) (pfst hg |>.natAdd (psnd hf))
-
-private theorem pLe {f g : α → Signed} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => le (f a) (g a)) := pNot (pLtSigned hg hf)
-
-private theorem pEqSigned {f g : α → Signed} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => eq (f a) (g a)) :=
-  pNot (PolyRaw.boolOp Bool.or (pLtSigned hf hg) (pLtSigned hg hf))
-
-private theorem pPointEq {f g : α → PointCode} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => pointEq (f a) (g a)) :=
-  PolyRaw.boolOp Bool.and (pEqSigned (pfst hf) (pfst hg)) (pEqSigned (psnd hf) (psnd hg))
-
-private theorem pDet {f g : α → PointCode} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => det (f a) (g a)) :=
-  pSub (pMul (pfst hf) (psnd hg)) (pMul (pfst hg) (psnd hf))
-
-private theorem pOrient {f g h : α → PointCode} (hf : PolyRaw f) (hg : PolyRaw g) (hh : PolyRaw h) :
-    PolyRaw (fun a => orient (f a) (g a) (h a)) :=
-  pDet ((pSub (pfst hh) (pfst hf)).pair (pSub (psnd hh) (psnd hf)))
-    ((pSub (pfst hg) (pfst hf)).pair (pSub (psnd hg) (psnd hf)))
-
-private theorem pBetween {f g h : α → Signed} (hf : PolyRaw f) (hg : PolyRaw g) (hh : PolyRaw h) :
-    PolyRaw (fun a => between (f a) (g a) (h a)) :=
-  PolyRaw.boolOp Bool.or (PolyRaw.boolOp Bool.and (pLe hf hh) (pLe hh hg))
-    (PolyRaw.boolOp Bool.and (pLe hg hh) (pLe hh hf))
-
-private theorem pHits {f g h : α → PointCode} (hf : PolyRaw f) (hg : PolyRaw g) (hh : PolyRaw h) :
-    PolyRaw (fun a => hits (f a) (g a) (h a)) :=
-  PolyRaw.boolOp Bool.and (pEqSigned (pOrient hf hg hh) (PolyRaw.const (0, 0)))
-    (PolyRaw.boolOp Bool.and (pBetween (pfst hf) (pfst hg) (pfst hh))
-      (pBetween (psnd hf) (psnd hg) (psnd hh)))
-
-private theorem pOpposite {f g : α → Signed} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => opposite (f a) (g a)) :=
-  let h₀ : PolyRaw (fun _ : α => ((0, 0) : Signed)) := PolyRaw.const _
-  PolyRaw.boolOp Bool.or (PolyRaw.boolOp Bool.and (pLtSigned h₀ hf) (pLtSigned hg h₀))
-    (PolyRaw.boolOp Bool.and (pLtSigned hf h₀) (pLtSigned h₀ hg))
-
-private theorem pIntersects {a b c d : α → PointCode} (ha : PolyRaw a) (hb : PolyRaw b)
-    (hc : PolyRaw c) (hd : PolyRaw d) :
-    PolyRaw (fun x => intersects (a x) (b x) (c x) (d x)) :=
-  PolyRaw.boolOp Bool.or (PolyRaw.boolOp Bool.or (PolyRaw.boolOp Bool.or
-    (PolyRaw.boolOp Bool.or (PolyRaw.boolOp Bool.and
-      (pOpposite (pOrient hc hd ha) (pOrient hc hd hb))
-      (pOpposite (pOrient ha hb hc) (pOrient ha hb hd)))
-      (pHits hc hd ha)) (pHits hc hd hb)) (pHits ha hb hc)) (pHits ha hb hd)
-
-private theorem pSimple {l : α → List β} {v : α → ℕ → PointCode} (hl : PolyRaw l)
-    (hv : PolyRaw (fun p : α × ℕ => v p.1 p.2)) :
-    PolyRaw (fun a => simpleOK (l a).length (v a)) := by
-  have h₁ := pNext (pLength (PolyRaw.fst.comp hl)) PolyRaw.snd
-  have h₂ := pNext (pLength (PolyRaw.fst.comp hl)) h₁
-  have hv₁ := (PolyRaw.fst.pair h₁).comp hv
-  have hv₂ := (PolyRaw.fst.pair h₂).comp hv
-  have hstep := PolyRaw.boolOp Bool.and (pNot (pPointEq hv hv₁))
-    (pNot (PolyRaw.boolOp Bool.or (pHits hv₁ hv₂ hv) (pHits hv hv₁ hv₂)))
-  have hlen := pLength ((pfst (PolyRaw.fst (α := α × ℕ) (β := ℕ))).comp hl)
-  have hj : PolyRaw (fun p : (α × ℕ) × ℕ => p.1.2) := psnd PolyRaw.fst
-  have hk : PolyRaw (fun p : (α × ℕ) × ℕ => p.2) := PolyRaw.snd
-  have houter : PolyRaw (fun p : (α × ℕ) × ℕ => p.1) := PolyRaw.fst
-  have hj' := pNext hlen hj
-  have hk' := pNext hlen hk
-  have hvj := houter.comp hv
-  have hvj' := houter.comp hv₁
-  have hvk := ((pfst houter).pair hk).comp hv
-  have hvk' := ((pfst houter).pair hk').comp hv
-  have hpair := PolyRaw.boolOp Bool.or (PolyRaw.boolOp Bool.or (pEq hj hk)
-    (PolyRaw.boolOp Bool.or (pEq hk hj') (pEq hj hk')))
-    (pNot (pIntersects hvj hvj' hvk hvk'))
-  have h₃ : PolyRaw (fun a => decide (3 ≤ (l a).length)) := by
-    refine (pNot (pLt (pLength hl) (PolyRaw.const 3))).congr fun a => ?_
-    by_cases h : 3 ≤ (l a).length
-    · simp [h, Nat.not_lt.mpr h]
-    · simp [h, Nat.lt_of_not_ge h]
-  refine PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and h₃ (pAllIdx hl hstep))
-    (pAllIdx hl (pAllIdx (PolyRaw.fst.comp hl) ?_))
-  exact hpair.congr fun p => by simp
-
-private theorem pArea {l : α → List β} {v : α → ℕ → PointCode} {A : α → RatCode} (hl : PolyRaw l)
-    (hv : PolyRaw (fun p : α × ℕ => v p.1 p.2)) (hA : PolyRaw A) :
-    PolyRaw (fun a => areaOK (l a).length (v a) (A a)) := by
-  have hnext := pNext (pLength (PolyRaw.fst.comp hl)) PolyRaw.snd
-  have hds := PolyRaw.listMap (f := fun a j => det (v a j) (v a (next (l a).length j)))
-    (hl.comp PolyRaw.rangeLength) (pDet hv ((PolyRaw.fst.pair hnext).comp hv))
-  have htotal := ((PolyRaw.listMap (f := fun _ (s : Signed) => s.1) hds PolyRaw.snd_fst).comp
-    PolyRaw.listSumNat).pair ((PolyRaw.listMap (f := fun _ (s : Signed) => s.2) hds
-      PolyRaw.snd_snd).comp PolyRaw.listSumNat)
-  have ht := pMul htotal ((psnd hA).pair (PolyRaw.const 0))
-  have hb := pMul (PolyRaw.const (2, 0)) (pfst hA)
-  exact PolyRaw.boolOp Bool.and (pLe ht hb) (pLe (pNeg ht) hb)
-
-end PolyTime
-
-private theorem pFormed : PolyRaw formedOK := by
-  have hget : PolyRaw (fun p : MinimumAreaPolygonalizationInstance × ℕ => entries p.1 p.2) :=
-    pGetD (pfst PolyRaw.fst) PolyRaw.snd ((0, 0), (0, 0))
-  exact PolyRaw.boolOp Bool.and (pDistinct PolyRaw.fst hget (pPointEq PolyRaw.fst PolyRaw.snd))
-    (pLt (PolyRaw.const 0) (psnd PolyRaw.snd))
-
-private theorem pOrder : PolyRaw (fun q : List PointCode × List ℕ => orderOK q.1.length q.2) := by
-  have hl : PolyRaw (fun q : List PointCode × List ℕ => q.1) := PolyRaw.fst
-  have hw : PolyRaw (fun q : List PointCode × List ℕ => q.2) := PolyRaw.snd
-  have hidx : PolyRaw (fun p : (List PointCode × List ℕ) × ℕ => p.1.2.getD p.2 0) :=
-    pGetD (psnd PolyRaw.fst) PolyRaw.snd 0
-  have hvalid := pAll hw (f := fun q a => decide (a < q.1.length))
-    (pLt PolyRaw.snd (pLength (PolyRaw.fst.comp hl)))
-  have hlen := pEq (pLength hw) (pLength hl)
-  exact PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and hlen hvalid)
-    (pDistinct hl hidx PolyRaw.natEq)
-
-private abbrev CheckInput := MinimumAreaPolygonalizationInstance × List ℕ
-
-private theorem polyCheck : PolyRaw (α := CheckInput) check := by
-  have hi : PolyRaw (fun q : CheckInput => q.1) := PolyRaw.fst
-  have hl := pfst hi
-  have hw : PolyRaw (fun q : CheckInput => q.2) := PolyRaw.snd
-  have hA := psnd hi
-  have hget : PolyRaw (fun p : CheckInput × ℕ => entries p.1.1 p.2) :=
-    pGetD (PolyRaw.fst.comp hl) PolyRaw.snd ((0, 0), (0, 0))
-  have hidx : PolyRaw (fun p : CheckInput × ℕ => p.1.2.getD p.2 0) :=
-    pGetD (PolyRaw.fst.comp hw) PolyRaw.snd 0
-  let vertices (q : CheckInput) (j : ℕ) := entries q.1 (q.2.getD j 0)
-  have hfst : PolyRaw (fun p : CheckInput × ℕ => p.1) := PolyRaw.fst
-  have hv : PolyRaw (fun p : CheckInput × ℕ => vertices p.1 p.2) := (hfst.pair hidx).comp hget
-  have hformed := hi.comp pFormed
-  have horder := (hl.pair hw).comp pOrder
-  have hs := pSimple (v := vertices) hl hv
-  have ha := pArea (v := vertices) hl hv hA
-  exact PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and hformed horder)
-    hs) ha
-
-private theorem polyVerify : IsPolyTime verify := by
+/-- **MINIMUM AREA POLYGONALIZATION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem minimumAreaPolygonalization_mem_NP :
+    minimumAreaPolygonalizationDec ∈ Cslib.Complexity.NP := by
   have hn := polyCanonical_nat
   have hp := polyCanonical_prod hn hn
   have hi := polyCanonical_prod (polyCanonical_list (polyCanonical_prod hp hp))
@@ -627,51 +407,23 @@ private theorem polyVerify : IsPolyTime verify := by
   have hp' := polyDecodable_prod hn' hn'
   have hi' := polyDecodable_prod (polyDecodable_list (polyDecodable_prod hp' hp'))
     (polyDecodable_prod hp' hn')
-  have hd := PolyRaw.decodeElim (polyCanonical_prod hi (polyCanonical_list hn))
-    (polyDecodable_prod hi' (polyDecodable_list hn')) polyCheck false
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  exact MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw
-    ((polyPack (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)).comp hd)
-    (by
-      rintro ⟨x, w⟩
-      simp only [Function.comp_apply, encode_pair, firstFrame_delimit, afterFrame_delimit,
-        unframeBits_encode, verify])
-
-private theorem verify_decode (x w : Bits) : verify (x, w) =
-    match bitDecode (α := MinimumAreaPolygonalizationInstance) x, bitDecode (α := List ℕ) w with
-    | some i, some order => check (i, order)
-    | _, _ => false := by
-  rw [verify, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
-  simp only [Option.bind_some]
-  cases bitDecode (α := MinimumAreaPolygonalizationInstance) x <;>
-    cases bitDecode (α := List ℕ) w <;> rfl
-
-/-- **MINIMUM AREA POLYGONALIZATION belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem minimumAreaPolygonalization_mem_NP :
-    minimumAreaPolygonalizationDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.X * (Polynomial.C 2 * Polynomial.X + 1), verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := MinimumAreaPolygonalizationInstance) x with
-  | none => simp [minimumAreaPolygonalizationDec, hx, verify_decode]
-  | some i =>
-    simp only [minimumAreaPolygonalizationDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hf, σ, hs, ha⟩
-      refine ⟨bitEncode (order σ), ?_, ?_⟩
-      · have h := decoded_fst_list_length_le hx
-        simpa using bounded_nat_list_encode_length_le (order σ) x.length
-          (by simpa [order] using h) (by
-            intro a ha
-            obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ha
-            exact (σ j).isLt.trans_le h)
-      · simp only [verify_decode, hx, bitDecode_bitEncode, check_spec]
-        exact ⟨hf, σ, rfl, hs, ha⟩
-    · rintro ⟨w, -, hv⟩
-      rw [verify_decode, hx] at hv
-      cases hw : bitDecode (α := List ℕ) w with
-      | none => simp [hw] at hv
-      | some ws =>
-        obtain ⟨hf, σ, -, hs, ha⟩ := (check_spec i ws).1 (by simpa [hw] using hv)
-        exact ⟨hf, σ, hs, ha⟩
+  refine mem_NP_of_polyRaw hi hi' (polyCanonical_list hn) (polyDecodable_list hn')
+    (P := fun i => WellFormed i ∧ MinimumAreaPolygonalizationFeasible i)
+    ?_ polyCheck ?_ (Polynomial.X * (Polynomial.C 2 * Polynomial.X + 1)) ?_
+  · intro x
+    cases hx : bitDecode (α := MinimumAreaPolygonalizationInstance) x <;>
+      simp [minimumAreaPolygonalizationDec, hx]
+  · intro i w hw
+    obtain ⟨hf, σ, -, hs, ha⟩ := (check_spec i w).1 hw
+    exact ⟨hf, σ, hs, ha⟩
+  · rintro i ⟨hf, σ, hs, ha⟩
+    refine ⟨order σ, (check_spec i _).2 ⟨hf, σ, rfl, hs, ha⟩, ?_⟩
+    have h : i.1.length ≤ (bitEncode i).length :=
+      decoded_fst_list_length_le (bitDecode_bitEncode i)
+    simpa using bounded_nat_list_encode_length_le (order σ) (bitEncode i).length
+      (by simpa [order] using h) (by
+        intro a ha
+        obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ha
+        exact (σ j).isLt.trans_le h)
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumAreaPolygonalization

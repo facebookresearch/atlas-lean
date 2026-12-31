@@ -13,14 +13,11 @@ import all CSLibExt.Complexity.NPComplete.MinimumAreaPolygonalizationMemNP
 
 namespace MetaMathlibExt.Complexity.NPComplete.MinimumAreaPolygonalization
 
-open MetaMathlibExt.BitstringEncoding (bitEncode)
+open MetaMathlibExt.BitstringEncoding (bitDecode)
 open QuadraticProgramming (RatCode)
 
--- The round trip through the nested point encodings needs more reduction depth than the default.
-set_option maxRecDepth 4096
-
 private def run (ps : List PointCode) (a : RatCode) (w : List ℕ) : Bool :=
-  verify (bitEncode ((ps, a) : MinimumAreaPolygonalizationInstance), bitEncode w)
+  check ((ps, a), w)
 
 private def triangle : List PointCode := [((0, 1), (0, 0)), ((0, 0), (0, 0)), ((0, 1), (1, 0))]
 
@@ -46,8 +43,9 @@ example : run [((0, 0), (0, 0)), ((1, 0), (1, 0)), ((1, 0), (0, 0)), ((0, 0), (1
     ((1, 0), 1) [0, 1, 2, 3] = false := by decide
 
 example : run (((1, 1), (0, 0)) :: triangle) ((1, 0), 2) [0, 1, 2, 3] = false := by decide
-example : verify ([true], []) = false := by decide
-example : verify (bitEncode ((triangle, ((1, 0), 2)) : MinimumAreaPolygonalizationInstance),
-    [true]) = false := by decide
+
+-- The instance and certificate decoders reject the truncated inputs.
+example : minimumAreaPolygonalizationDec [true] = false := by rfl
+example : bitDecode (α := List ℕ) [true] = none := by rfl
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumAreaPolygonalization
