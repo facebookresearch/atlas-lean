@@ -8,10 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+import MathlibExt.Combinatorics.SimpleGraph.CharpolyLowCoeffs
 
 /-!
 # Low-order coefficients of the characteristic polynomial
@@ -33,13 +33,15 @@ Source: H. Sachs, [*Beziehungen zwischen den in einem Graphen enthaltenen Kreise
 these are the cases $k \le 3$ of the formula $a_k = \sum_U (-1)^{c(U)} 2^{r(U)}$ there, the sum
 running over the subgraphs $U$ with $k$ vertices whose components are edges and cycles, with
 $c(U)$ components of which $r(U)$ are cycles; the four cases are not stated separately there. -/
-public theorem_wanted sachs_coeff_low {V : Type*} [Fintype V] [DecidableEq V]
+public theorem sachs_coeff_low {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
     (G.adjMatrix ℤ).charpoly.coeff (Fintype.card V) = 1 ∧
       (1 ≤ Fintype.card V → (G.adjMatrix ℤ).charpoly.coeff (Fintype.card V - 1) = 0) ∧
       (2 ≤ Fintype.card V →
         (G.adjMatrix ℤ).charpoly.coeff (Fintype.card V - 2) = -(G.edgeFinset.card : ℤ)) ∧
       (3 ≤ Fintype.card V →
-        (G.adjMatrix ℤ).charpoly.coeff (Fintype.card V - 3) = -2 * ((G.cliqueFinset 3).card : ℤ))
+        (G.adjMatrix ℤ).charpoly.coeff (Fintype.card V - 3) =
+          -2 * ((G.cliqueFinset 3).card : ℤ)) :=
+  G.adjMatrix_charpoly_coeff_low
 
 end WantedExt.Chemistry.SpectralMolecularGraphTheory
