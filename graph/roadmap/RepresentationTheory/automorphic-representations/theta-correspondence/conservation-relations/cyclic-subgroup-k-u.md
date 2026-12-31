@@ -1,6 +1,6 @@
 # The cyclic subgroup K_U of Witt towers in the archimedean case
 
-This node covers the subgroup $K_U$ of the group $W_U$ of [Witt towers of enhanced oscillator representations](witt-towers-form-an-abelian-group.md) that Sun and Zhu attach, for $F = \mathbb{R}$, to a space $U$ that is a symplectic space over $\mathbb{R}$, a Hermitian or skew-Hermitian space over $D = \mathbb{C}$ with complex conjugation, or a skew-Hermitian space over the real quaternion algebra $D$ with its main involution. They form, as for the [anti-split Witt tower](anti-split-witt-tower.md), the inverse limit $W_\infty$ of the groups $W_U$ and the inverse limit $\widehat{W}_\infty$ of the Grothendieck groups $\widehat{W}_U$ of the monoids $\widehat{W}^+_U$, with Kudla homomorphisms $\xi_\infty$ on $W_\infty$ and $\widehat\xi_\infty$ on $\widehat{W}_\infty$; $K_U$ is the image of $\ker \xi_\infty$ under the natural homomorphism $W_\infty \to W_U$. Identifying $\widehat{W}_\infty$ with the group of their Table 5, they state that
+This node covers the subgroup $K_U$ of the group $W_U$ of [Witt towers of enhanced oscillator representations](anisotropic-representatives-and-inverses-in-enhanced-witt-towers.md) that Sun and Zhu attach, for $F = \mathbb{R}$, to a space $U$ that is a symplectic space over $\mathbb{R}$, a Hermitian or skew-Hermitian space over $D = \mathbb{C}$ with complex conjugation, or a skew-Hermitian space over the real quaternion algebra $D$ with its main involution. They form, as for the [anti-split Witt tower](anti-split-witt-tower.md), the inverse limit $W_\infty$ of the groups $W_U$ and the inverse limit $\widehat{W}_\infty$ of the Grothendieck groups $\widehat{W}_U$ of the monoids $\widehat{W}^+_U$, with Kudla homomorphisms $\xi_\infty$ on $W_\infty$ and $\widehat\xi_\infty$ on $\widehat{W}_\infty$; $K_U$ is the image of $\ker \xi_\infty$ under the natural homomorphism $W_\infty \to W_U$. Identifying $\widehat{W}_\infty$ with the group of their Table 5, they state that
 
 $$\ker \widehat\xi_\infty = \{a\varpi_+ + b\varpi_- : a, b \in \mathbb{Z},\ a - b \in d_{D,\epsilon}\mathbb{Z}\},$$
 
@@ -8,7 +8,7 @@ where $\varpi_+$ and $\varpi_-$ are the two elements of $\mathbb{R}^\times / \ma
 
 ## Depends on
 
-- [Witt towers of enhanced oscillator representations form an abelian group](witt-towers-form-an-abelian-group.md)
+- [Witt towers of enhanced oscillator representations form an abelian group](anisotropic-representatives-and-inverses-in-enhanced-witt-towers.md)
 - [Anti-split Witt tower](anti-split-witt-tower.md), for the inverse limits and the Kudla homomorphism
 
 ## Proof depends on

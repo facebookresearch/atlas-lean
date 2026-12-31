@@ -1,6 +1,6 @@
 # Anti-split Witt tower
 
-This node covers the anti-split Witt tower $t^\circ_U$, an element of the group $W_U$ of [Witt towers of enhanced oscillator representations](witt-towers-form-an-abelian-group.md) of Sun and Zhu. They form the inverse limit $W_\infty$ of the groups $W_U$ along the restriction homomorphisms attached to isometric embeddings of $\epsilon$-Hermitian spaces, define a homomorphism $\xi_\infty : W_\infty \to K^*$, the Kudla homomorphism, to the character group of a compact abelian group $K$ attached to $(F, D, \epsilon)$, and prove for non-archimedean $F$ that $\xi_\infty$ is surjective with kernel of order $2$. The anti-split Witt tower $t^\circ_U$ is the image in $W_U$ of the nonzero element of $\ker \xi_\infty$. For real and complex symmetric bilinear spaces $U$ the kernel again has order $2$ and $t^\circ_U$ is defined in the same way.
+This node covers the anti-split Witt tower $t^\circ_U$, an element of the group $W_U$ of [Witt towers of enhanced oscillator representations](anisotropic-representatives-and-inverses-in-enhanced-witt-towers.md) of Sun and Zhu. They form the inverse limit $W_\infty$ of the groups $W_U$ along the restriction homomorphisms attached to isometric embeddings of $\epsilon$-Hermitian spaces, define a homomorphism $\xi_\infty : W_\infty \to K^*$, the Kudla homomorphism, to the character group of a compact abelian group $K$ attached to $(F, D, \epsilon)$, and prove for non-archimedean $F$ that $\xi_\infty$ is surjective with kernel of order $2$. The anti-split Witt tower $t^\circ_U$ is the image in $W_U$ of the nonzero element of $\ker \xi_\infty$. For real and complex symmetric bilinear spaces $U$ the kernel again has order $2$ and $t^\circ_U$ is defined in the same way.
 
 ## Remarks
 
@@ -8,7 +8,7 @@ The source's claims beyond the statement above. Let $F$ be non-archimedean. When
 
 ## Depends on
 
-- [Witt towers of enhanced oscillator representations form an abelian group](witt-towers-form-an-abelian-group.md)
+- [Witt towers of enhanced oscillator representations form an abelian group](anisotropic-representatives-and-inverses-in-enhanced-witt-towers.md)
 
 ## Proof depends on
 

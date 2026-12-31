@@ -2,7 +2,8 @@
 
 - [Enhanced oscillator representations](enhanced-oscillator-representations.md)
 - [Witt towers of enhanced oscillator representations](witt-towers-of-enhanced-oscillator-representations.md)
-- [Witt towers of enhanced oscillator representations form an abelian group](witt-towers-form-an-abelian-group.md)
+- [Differences and complements of oscillator enhancements](differences-and-complements-of-oscillator-enhancements.md)
+- [Anisotropic representatives and inverses in enhanced Witt towers](anisotropic-representatives-and-inverses-in-enhanced-witt-towers.md)
 - [Occurrence of a representation in an enhanced oscillator representation](occurrence-in-enhanced-oscillator-representations.md)
 - [Occurrence in the stable range and Kudla's persistence principle](stable-range-occurrence-and-persistence.md)
 - [First occurrence index of a representation in a Witt tower](first-occurrence-index.md)

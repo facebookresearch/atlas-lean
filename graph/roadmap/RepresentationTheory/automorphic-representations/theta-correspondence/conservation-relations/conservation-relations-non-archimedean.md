@@ -1,6 +1,6 @@
 # Conservation relations for the non-archimedean local theta correspondence
 
-Let $F$ be a non-archimedean local field of characteristic $0$, and let $U$, $\bar G(U)$, the abelian group $W_U$ of [Witt towers](witt-towers-form-an-abelian-group.md), the sets $\mathrm{Irr}(\bar G(U))$ and genuineness of [occurrence](occurrence-in-enhanced-oscillator-representations.md), the [first occurrence index](first-occurrence-index.md) $n_t(\pi)$ and the [anti-split Witt tower](anti-split-witt-tower.md) $t^\circ_U \in W_U$ be as there. Let $d_{D,\epsilon}$ be $0$, $1$, $2$, $3$ or $4$ according as the $-\epsilon$-Hermitian left $D$-vector spaces are symplectic ($D = F$, $\epsilon = 1$), quaternionic Hermitian, Hermitian or skew-Hermitian over a quadratic extension, quaternionic skew-Hermitian, or symmetric bilinear ($D = F$, $\epsilon = -1$).
+Let $F$ be a non-archimedean local field of characteristic $0$, and let $U$, $\bar G(U)$, the abelian group $W_U$ of [Witt towers](anisotropic-representatives-and-inverses-in-enhanced-witt-towers.md), the sets $\mathrm{Irr}(\bar G(U))$ and genuineness of [occurrence](occurrence-in-enhanced-oscillator-representations.md), the [first occurrence index](first-occurrence-index.md) $n_t(\pi)$ and the [anti-split Witt tower](anti-split-witt-tower.md) $t^\circ_U \in W_U$ be as there. Let $d_{D,\epsilon}$ be $0$, $1$, $2$, $3$ or $4$ according as the $-\epsilon$-Hermitian left $D$-vector spaces are symplectic ($D = F$, $\epsilon = 1$), quaternionic Hermitian, Hermitian or skew-Hermitian over a quadratic extension, quaternionic skew-Hermitian, or symmetric bilinear ($D = F$, $\epsilon = -1$).
 
 Let $t_1, t_2 \in W_U$ with $t_1 - t_2 = t^\circ_U$, and let $\pi \in \mathrm{Irr}(\bar G(U))$ be genuine with respect to $t_1$. Then $\pi$ is genuine with respect to $t_2$, and
 
@@ -12,7 +12,7 @@ The source's claims beyond the statement above. The inequality $n_{t_1}(\pi) + n
 
 ## Depends on
 
-- [Witt towers of enhanced oscillator representations form an abelian group](witt-towers-form-an-abelian-group.md)
+- [Witt towers of enhanced oscillator representations form an abelian group](anisotropic-representatives-and-inverses-in-enhanced-witt-towers.md)
 - [Occurrence of a representation in an enhanced oscillator representation](occurrence-in-enhanced-oscillator-representations.md)
 - [First occurrence index of a representation in a Witt tower](first-occurrence-index.md)
 - [Anti-split Witt tower](anti-split-witt-tower.md)

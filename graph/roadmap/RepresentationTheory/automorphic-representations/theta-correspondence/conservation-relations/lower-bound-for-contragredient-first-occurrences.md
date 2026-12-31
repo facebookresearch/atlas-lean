@@ -25,7 +25,7 @@ $$
 ## Depends on
 
 - [Enhanced oscillator representations](enhanced-oscillator-representations.md)
-- [Witt towers of enhanced oscillator representations form an abelian group](witt-towers-form-an-abelian-group.md)
+- [Witt towers of enhanced oscillator representations form an abelian group](anisotropic-representatives-and-inverses-in-enhanced-witt-towers.md)
 - [Occurrence of a representation in an enhanced oscillator representation](occurrence-in-enhanced-oscillator-representations.md)
 - [First occurrence index of a representation in a Witt tower](first-occurrence-index.md)
 - [Anti-split Witt tower](anti-split-witt-tower.md)

@@ -1,6 +1,6 @@
 # Conservation relations for the archimedean local theta correspondence
 
-Let $F = \mathbb{R}$, and let $U$ be a symplectic space over $\mathbb{R}$, a Hermitian or skew-Hermitian space over $D = \mathbb{C}$ with complex conjugation, or a skew-Hermitian space over the real quaternion algebra $D$ with its main involution. Let $\bar G(U)$, the abelian group $W_U$ of [Witt towers](witt-towers-form-an-abelian-group.md), the sets $\mathrm{Irr}(\bar G(U))$ and genuineness of [occurrence](occurrence-in-enhanced-oscillator-representations.md), the [first occurrence index](first-occurrence-index.md) $n_t(\pi)$ and the infinite cyclic subgroup [$K_U$](cyclic-subgroup-k-u.md) of $W_U$ be as there. Let $d_{D,\epsilon}$ be $4$, $2$ or $1$ according as $U$ is symplectic, Hermitian or skew-Hermitian over $\mathbb{C}$, or quaternionic skew-Hermitian; the $-\epsilon$-Hermitian spaces are then symmetric bilinear, skew-Hermitian or Hermitian over $\mathbb{C}$, or quaternionic Hermitian. For $t \in K_U$ let $|t| \ge 0$ be the integer such that $t$ is $|t|$ times a generator of $K_U$, up to sign.
+Let $F = \mathbb{R}$, and let $U$ be a symplectic space over $\mathbb{R}$, a Hermitian or skew-Hermitian space over $D = \mathbb{C}$ with complex conjugation, or a skew-Hermitian space over the real quaternion algebra $D$ with its main involution. Let $\bar G(U)$, the abelian group $W_U$ of [Witt towers](anisotropic-representatives-and-inverses-in-enhanced-witt-towers.md), the sets $\mathrm{Irr}(\bar G(U))$ and genuineness of [occurrence](occurrence-in-enhanced-oscillator-representations.md), the [first occurrence index](first-occurrence-index.md) $n_t(\pi)$ and the infinite cyclic subgroup [$K_U$](cyclic-subgroup-k-u.md) of $W_U$ be as there. Let $d_{D,\epsilon}$ be $4$, $2$ or $1$ according as $U$ is symplectic, Hermitian or skew-Hermitian over $\mathbb{C}$, or quaternionic skew-Hermitian; the $-\epsilon$-Hermitian spaces are then symmetric bilinear, skew-Hermitian or Hermitian over $\mathbb{C}$, or quaternionic Hermitian. For $t \in K_U$ let $|t| \ge 0$ be the integer such that $t$ is $|t|$ times a generator of $K_U$, up to sign.
 
 Let $T \subseteq W_U$ be a coset of $K_U$, and let $\pi \in \mathrm{Irr}(\bar G(U))$ be genuine with respect to one element of $T$, hence with respect to all of them.
 
@@ -19,7 +19,7 @@ The source's claims beyond the statement above. When $F = \mathbb{C}$ and $U$ is
 
 ## Depends on
 
-- [Witt towers of enhanced oscillator representations form an abelian group](witt-towers-form-an-abelian-group.md)
+- [Witt towers of enhanced oscillator representations form an abelian group](anisotropic-representatives-and-inverses-in-enhanced-witt-towers.md)
 - [Occurrence of a representation in an enhanced oscillator representation](occurrence-in-enhanced-oscillator-representations.md)
 - [First occurrence index of a representation in a Witt tower](first-occurrence-index.md)
 - [The cyclic subgroup K_U of Witt towers in the archimedean case](cyclic-subgroup-k-u.md)
