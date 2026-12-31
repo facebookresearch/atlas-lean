@@ -1,6 +1,6 @@
 # The universal time-bounded sampler hits every x with probability about 2^{−pK^t(x|y)}
 
-Define the **universal time-bounded sampler** $\mathrm{USamp}(1^n,1^t,y)$: pick $k$ uniformly from $\{0,1,\dots,c n\}$, a uniformly random program $p\in\{0,1\}^k$ and a uniformly random $w\in\{0,1\}^t$; run $U(p,y,w)$ for $t$ steps and output the first $n$ bits it prints (or a fixed default string). It runs in time $\mathrm{poly}(n,t)$. For all $n,t$, all $x\in\{0,1\}^n$ and all $y$:
+Define the **universal time-bounded sampler** $\mathrm{USamp}(1^n,1^t,y)$: pick a uniformly random $r\in\{0,1\}^m$, where $m$ is the number of binary digits of $n$, and let $k$ be the number with the binary digits $r$, so that $k$ is uniform on $\{0,1,\dots,2^m-1\}$ and $n<2^m\le 2n+1$; pick a uniformly random program $p\in\{0,1\}^k$ and a uniformly random $w\in\{0,1\}^t$; run $U(p,y,w)$ for $t$ steps and output the first $n$ bits it prints (or a fixed default string). It runs in time $\mathrm{poly}(n,t)$ and uses only fair random bits. For all $n,t$, all $x\in\{0,1\}^n$ and all $y$ with $\mathrm{pK}^t(x\mid y)\le n$:
 
 $$
 \mathrm{pK}^t(x\mid y)\le k\ \Longrightarrow\ \Pr\bigl[\mathrm{USamp}(1^n,1^t,y)=x\bigr]\ \ge\ \Omega\!\left(\frac{1}{n\cdot 2^{k}}\right).
