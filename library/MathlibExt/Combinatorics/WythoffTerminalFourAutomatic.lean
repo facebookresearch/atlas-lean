@@ -100,67 +100,35 @@ private theorem cnt_succ (n : ℕ) :
   · left
     omega
 
--- `a n = n + 5 + cnt n`: every `m` with `4 < m < n + 5 + cnt n` is some `a i` or `a i + i + 5`
--- with `i < n`, and `n + 5 + cnt n` is neither.
+-- `a n = n + 5 + cnt n`: this value is no `a i` or `a i + i + 5` with `i < n`, so `a n` is at most
+-- it. For the lower bound, `5 ≤ a 0` and `a n < a (n + 1)`; if `cnt (n + 1) = cnt n + 1`, then
+-- `a (n + 1)` also differs from `a j + j + 5 = a n + 1`, where `j = cnt n` and `a j = n + 1`.
 private theorem mex_eq (n : ℕ) : a n = n + 5 + cnt n := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
-    obtain ⟨h4, hfresh, hmin⟩ := mex_spec n
+    obtain ⟨-, hfresh, hmin⟩ := mex_spec n
     apply le_antisymm
     · apply hmin _ (by omega)
       intro i hi
       have hai := ih i hi
-      have hci : cnt i ≤ cnt n := cnt_le (by have := lt_cnt n; omega)
+      have hci : cnt i ≤ cnt n := cnt_le (hi.trans (lt_cnt n))
       refine ⟨by omega, ?_⟩
       rcases le_or_gt (a i) n with h | h
-      · have : i < cnt n := by
-          by_contra hc
-          have := mex_strictMono.monotone (not_lt.mp hc)
-          have := lt_cnt n
-          omega
+      · have : i < cnt n := mex_strictMono.lt_iff_lt.mp (h.trans_lt (lt_cnt n))
         omega
       · have := cnt_le h
         omega
-    · by_contra hlt
-      have hcover : ∀ m, 4 < m → m < n + 5 + cnt n →
-          ∃ i < n, m = a i ∨ m = a i + i + 5 := by
-        intro m hm4 hmM
-        have hex : ∃ j, m ≤ a j := ⟨m, by have := mex_ge m; omega⟩
-        obtain ⟨j, hj1, hj2⟩ : ∃ j, m ≤ a j ∧ ∀ i < j, a i < m :=
-          ⟨Nat.find hex, Nat.find_spec hex, fun i hi => not_le.mp (Nat.find_min hex hi)⟩
-        rcases Nat.lt_or_ge j n with hjn | hjn
-        · rcases hj1.lt_or_eq with hlt' | heq
-          · cases j with
-            | zero =>
-              have h0 : a 0 = 5 := wythoffMexA_zero 4
-              omega
-            | succ j =>
-              have hj := hj2 j (Nat.lt_succ_self j)
-              have e1 := ih (j + 1) hjn
-              have e2 := ih j (by omega)
-              rcases cnt_succ j with hc | ⟨hc, hac⟩
-              · omega
-              · refine ⟨cnt j, ?_, Or.inr ?_⟩
-                · have := mex_ge (cnt j)
-                  omega
-                · omega
-          · exact ⟨j, hjn, Or.inl heq⟩
-        · obtain _ | n := n
-          · have : cnt 0 = 0 := by
-              have := cnt_le (show 0 < a 0 by have := mex_ge 0; omega)
-              omega
-            omega
-          · have hl := hj2 n (by omega)
-            have e := ih n (Nat.lt_succ_self n)
-            rcases cnt_succ n with hc | ⟨hc, hac⟩
-            · omega
-            · refine ⟨cnt n, ?_, Or.inr ?_⟩
-              · have := mex_ge (cnt n)
-                omega
-              · omega
-      obtain ⟨i, hi, h | h⟩ := hcover (a n) h4 (by omega)
-      · exact (hfresh i hi).1 h
-      · exact (hfresh i hi).2 h
+    · obtain _ | n := n
+      · have h0 := mex_ge 0
+        have := cnt_le (show 0 < a 0 by omega)
+        omega
+      · have hn := ih n (Nat.lt_add_one n)
+        have hlt := mex_strictMono (Nat.lt_add_one n)
+        rcases cnt_succ n with hc | ⟨hc, hac⟩
+        · omega
+        · have := mex_ge (cnt n)
+          have := (hfresh (cnt n) (by omega)).2
+          omega
 
 -- If exactly `k` terms of the mex sequence are at most `n`, then `a n = n + 5 + k`.
 private theorem mex_rec {n k : ℕ} (hlo : k = 0 ∨ a (k - 1) ≤ n) (hhi : n < a k) :
@@ -294,51 +262,20 @@ private theorem propagateE {g : ℕ} {O : List ℕ} {m s e : ℕ} (he : e ≤ 1)
     have h0 := hval 0 hlen1
     have := mex_ge (m - 1 - 0)
     omega
-  have hcomplete : O.length ≤ 7 →
-      O.length = m ∧ 4 + O.getD (O.length - 1) 0 - g + e = s + e := by
-    intro h7
-    have hm : O.length = m := by rcases hcomp with h | h <;> omega
-    refine ⟨hm, ?_⟩
-    rw [getD_of_lt (by omega)]
-    have := hval (O.length - 1) (by omega)
-    rw [show m - 1 - (O.length - 1) = 0 by omega, wythoffMexA_zero] at this
-    omega
-  have hlen : (nextE (g, O) e).2.length =
-      if O.length ≤ 7 then min 8 (4 + O.getD (O.length - 1) 0 - g + e) else 8 := by
-    simp [nextE]
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [hlen]
-    split_ifs <;> omega
-  · rw [hlen]
+  have hlen : (nextE (g, O) e).2.length = min 8 (s + e) := by
+    simp only [nextE, List.length_map, List.length_range]
     split_ifs with h7
-    · have := hcomplete h7
+    · have := hval (O.length - 1) (by omega)
+      rw [show m - 1 - (O.length - 1) = 0 by omega, wythoffMexA_zero] at this
+      rw [getD_of_lt (by omega)]
       omega
     · omega
-  · rw [hlen]
-    split_ifs with h7
-    · have := hcomplete h7
-      omega
-    · omega
-  · intro k hk
-    have hk' := hk
-    rw [hlen] at hk'
-    have hks : k < s + e := by
-      split_ifs at hk' with h7
-      · have := hcomplete h7
-        omega
-      · omega
-    have hcase : O.length ≤ 7 ∨ 1 + g - e + k < O.getD 7 0 := by
-      by_cases h7 : O.length ≤ 7
-      · exact Or.inl h7
-      · simp only [h7, ↓reduceIte] at hk'
-        rcases hfull with hf | hf
-        · exact absurd hf h7
-        · exact Or.inr (by omega)
-    have hak := key k hks hcase
-    have hmono := firstAbove_mono O (show 1 + g - e ≤ 1 + g - e + k by omega)
-    have hNk := firstAbove_le_length O (1 + g - e + k)
-    simp only [nextE, List.getElem_map, List.getElem_range]
-    omega
+  refine ⟨by omega, by dsimp only; omega, by dsimp only; omega, fun k hk => ?_⟩
+  have hak := key k (by omega) (hfull.imp_right fun hf => by omega)
+  have hmono := firstAbove_mono O (show 1 + g - e ≤ 1 + g - e + k by omega)
+  have hNk := firstAbove_le_length O (1 + g - e + k)
+  simp only [nextE, List.getElem_map, List.getElem_range]
+  omega
 
 private theorem propagate {x : ℕ × List ℕ} {p : ℕ × ℕ} (b : Bool) (hx : Window x p)
     (hs : side x b = true) : Window (next x b) (fibValuePairStep p b) := by
